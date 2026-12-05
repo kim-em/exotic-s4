@@ -29,7 +29,8 @@ is kept as a cross-check only.
 | `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, full twist on the components of the overlap; see "Sign of the transition over `C`"). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
 | `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
 | `CornerMeridian.lean` | `bundleQ_homotopic_cornerLocalQ` identifies the marked global `q` with the filling annular generator, using a positive-radius homotopy from `1/8` to `1/64` and an explicit upper-half-plane base tail to `w = 1 + i/8`. The attaching-chart equality is proved pointwise in `OSpace`. No enclosing-word or node base-circle comparison is assumed. |
-| `NodeBasing.lean` | `cornerNodeLoop` is the regular fiber based by a straight tail to `cornerFiberPoint = 1 + i/64`. `loopX7_homotopic_cornerNode` proves it is homotopic to the original `loopX7`, by an upper-half-plane tail homotopy and transport through the region fixed by the full twist. The homotopy and class equality persist in `OSpace`. `fillInv_corner_reference` identifies the point with the fiber coordinate at `(α, β) = (i/8, -i)` in the attaching chart. The meridian-radius comparison is proved in `CornerMeridian.lean`; the node base-circle comparison remains open. |
+| `NodeBasing.lean` | `cornerNodeLoop` is the regular fiber based by a straight tail to `cornerFiberPoint = 1 + i/64`. `loopX7_homotopic_cornerNode` proves it is homotopic to the original `loopX7`, by an upper-half-plane tail homotopy and transport through the region fixed by the full twist. The homotopy and class equality persist in `OSpace`. `fillInv_corner_reference` identifies the point with the fiber coordinate at `(α, β) = (i/8, -i)` in the attaching chart. The meridian-radius comparison is proved in `CornerMeridian.lean`; `NodeCircle.lean` completes the node base-circle comparison. |
+| `NodeCircle.lean` | `loopCAt_cornerBaseLoop` compares the triangular node base loop with the small C circle using star-convex homotopies in the two slit charts. The two semicircles agree pointwise with the filling coordinates, with one negative annular turn on each half. `loopX7_homotopic_bundleQ_invSquare_inO` and `ospace_corner` prove the global corner relation `x₇ = q⁻²`, using exactly the same approach tail as the marked q-meridian. No enclosing-word comparison is assumed. |
 | `PathSquare.lean` | `pathOn`; `pathOn_homotopic_of_starConvex`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
 | `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = 3i`, above the holes so that straight-tailed Artin loops have product `p q y` counterclockwise; fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and the same for fiber paths between points fixed by the twist (`loopBAt_conj`, `loopCAt_conj`), and `loopBAt_comm`, `loopCAt_comm` for paths fixed pointwise (`[b, y] = 1`, `[x₅, p] = 1`, `[x₇, y] = 1`). `fibA_homotopic_of_starConvex`. `ptA`, `ptB`, `ptA_eq_ptB`. |
 | `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
@@ -322,8 +323,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
 4. **`π₁`** (partial: explicit meridians, all three commutators, the first planar Artin
-   comparison, and the path-order conversion are proved; two planar comparisons and the global
-   corner basing remain).
+   comparison, the global corner basing, and the path-order conversion are proved; two planar
+   enclosing-word comparisons remain).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
    all `Pi1.exterior_theorem` uses; groupoid van Kampen is needed for a full presentation.
    a. **Explicit loops done** in `FiberMeridians.lean` and `ArtinLoops.lean`: `artinP`, `artinQ`,
@@ -345,7 +346,7 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       `bundleY_comm_loopB` and `bundleP_comm_loopC` prove the other two commutators in
       (2.4)–(2.5). `nodeLoop_homotopic` proves the node identity before identifying the
       twisted-tail loop with the word `q y`.
-   c. **Local filling done; global comparison partial.** `CornerLoops.lean` proves that every
+   c. **Local filling and global corner comparison done.** `CornerLoops.lean` proves that every
       loop at fixed `β` contracts in the `α` disc (`fillSlice_nullhomotopic`), and proves the
       local coordinate relation `(δ, γ⁻²) = (constant, γ)⁻²` in `π₁ OSpace`
       (`fillProductLoop_corner_relation`). For once-winding coordinate loops these are the
@@ -357,8 +358,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       followed by an upper-half-plane base tail to `w = 1 + i/8`. The radius shrinks from `1/8`
       to `1/64` through positive radii; every intermediate loop misses all punctures, and the
       attaching-chart equality is proved pointwise in `OSpace`.
-      **Still open:** comparing the node's triangular base loop with the local circle about
-      `w = 1`, with these basing tails. Thus the global statement `x₇ = q⁻²` is not yet proved.
+      **Base-circle comparison done** in `NodeCircle.lean`: the two slit charts are proved
+      star-convex; three chart homotopies compare the triangular node loop with the small C
+      circle along the same upper-half-plane base tail. The two semicircles agree pointwise
+      with the filling coordinates, where the disc coordinate contracts and the annular
+      coordinate makes two negative turns. `loopX7_homotopic_bundleQ_invSquare_inO` and
+      `ospace_corner` prove `x₇ = q⁻²` for the explicit globally based marked loops, without
+      either remaining planar enclosing-word comparison.
    d. **Conversion done** in `PathGroup.lean` and `BundleRelations.lean`: `PathGroup` is the
       opposite of Mathlib's `FundamentalGroup`, `pathClass_trans` respects path order, and
       `pathGroupEquiv` reverses the marked loops to return to Mathlib's group.
