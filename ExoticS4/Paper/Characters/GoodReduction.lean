@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Paper.Characters.GoodPrime
+public import ExoticS4.Paper.Characters.CyclotomicReduction
 public import Mathlib.RingTheory.Ideal.GoingUp
 public import Mathlib.NumberTheory.NumberField.Basic
 import Mathlib.Data.Nat.Prime.Infinite
@@ -60,6 +61,33 @@ theorem exists_common_good_prime {A : Type*} [CommRing A] [IsDomain A] [CharZero
   obtain ⟨ℓ, hlt, hℓ⟩ := Nat.exists_infinite_primes (max B b + 1)
   obtain ⟨⟨Q, hmax, hover⟩, hgood⟩ := hB ℓ hℓ (by omega)
   exact ⟨ℓ, hℓ, by omega, Q, hmax, hover, hgood Q hover⟩
+
+/-- The two requirements at the auxiliary points use the same place: the
+finite algebraic tests remain nonzero and all the selected eigenvalues retain
+their orders in the residue field. -/
+theorem exists_good_place_preserving_orders {A ι : Type*} [CommRing A] [IsDomain A] [CharZero A]
+    [Module.Free ℤ A] [Module.Finite ℤ A] [Finite ι] (T : Finset A) (hT : ∀ a ∈ T, a ≠ 0)
+    (z : ι → A) (n : ι → ℕ) (hn : ∀ i, 0 < n i) (hz : ∀ i, IsPrimitiveRoot (z i) (n i))
+    (b : ℕ) :
+    ∃ ℓ : ℕ, ℓ.Prime ∧ b < ℓ ∧ ∃ Q : Ideal A, Q.IsMaximal ∧ Q.LiesOver (span {(ℓ : ℤ)}) ∧
+      (∀ a ∈ T, Ideal.Quotient.mk Q a ≠ 0) ∧
+      ∀ i, IsPrimitiveRoot (Ideal.Quotient.mk Q (z i)) (n i) := by
+  classical
+  let := Fintype.ofFinite ι
+  let U := T ∪ Finset.univ.image (fun i ↦ (n i : A))
+  have hU : ∀ a ∈ U, a ≠ 0 := by
+    intro a ha
+    rcases Finset.mem_union.mp ha with h | h
+    · exact hT a h
+    · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp h
+      exact Nat.cast_ne_zero.mpr (hn i).ne'
+  obtain ⟨ℓ, hℓ, hb, Q, hmax, hover, hgood⟩ := exists_common_good_prime U hU b
+  refine ⟨ℓ, hℓ, hb, Q, hmax, hover, fun a ha ↦ hgood a (Finset.mem_union_left _ ha), fun i ↦ ?_⟩
+  let _ := Ideal.Quotient.field Q
+  have hni := hgood (n i) (Finset.mem_union_right T
+    (Finset.mem_image_of_mem (fun j ↦ (n j : A)) (Finset.mem_univ i)))
+  let : NeZero ((n i : ℕ) : A ⧸ Q) := ⟨by simpa only [map_natCast] using hni⟩
+  exact isPrimitiveRoot_specialize (Ideal.Quotient.mk Q) (hz i)
 
 /-- At one common finite place, any prescribed finite family of nonzero
 auxiliary number-field values admits fractions with both numerator and
