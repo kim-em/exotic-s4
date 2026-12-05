@@ -114,11 +114,11 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- **Lemma 6.6** (node II.19; X l.3464-3530): "Localizing the middle Heegaard surface from
   `A` to `A^a` is an equivalence on the composite of the two compression modules". -/
   lemma_6_6 : locMid.QuasiIso
-  /-- **Theorem 6.8** (Vertical reduction; nodes II.20, II.21; X l.3742-3788): "the neutral
-  sewing with individual vacuum denominators admits a vacuum-preserving map
-  `W^red → W^clv := N ⊗^L_R K`." It uses the evaluation functors of Lemma 6.7
-  (X l.3549-3718) at the pinned local systems. -/
-  vert : GComplex.Hom We (DGCat.barTensor N Kmod)
+  /-- The last step of **Theorem 6.8** (Vertical reduction; nodes II.20, II.21;
+  X l.3742-3788): from the localized vertical model, "apply the cap transformations of
+  Lemma 6.7 to the inner compression and the remaining positive handlebody", change the index
+  of the pairing and pair with `K` (X l.3757-3773; Lemma 6.7: X l.3549-3718). -/
+  vertA : GComplex.Hom WvertA (DGCat.barTensor N Kmod)
   /-- The empty filling `k_O` of `O`. -/
   kO : (Kmod.obj pt).V
   kO_closed : (Kmod.obj pt).d kO = 0
@@ -140,7 +140,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   the `j`-th power of the paired torus insertion. The vertical comparisons act away from the
   cap, and both they and the localization maps preserve the units" (X l.8168-8171). -/
   vert_torus : ∀ j,
-    vert.mapH (proj0.mapH (zeroToW.mapH (torusZero j))) =
+    vertA.mapH (locMid.mapH (prop_6_5.mapH (proj0.mapH (zeroToW.mapH (torusZero j))))) =
       DGCat.barClass N Kmod pt (torusN j) kO (torusN_closed j) kO_closed kO_deg
 
 attribute [instance] VacuumSewing.chargeGroup
@@ -150,13 +150,22 @@ namespace VacuumSewing
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
 
+/-- **Theorem 6.8** (Vertical reduction; X l.3742-3745): "the neutral sewing with individual
+vacuum denominators admits a vacuum-preserving map `W^red → W^clv := N ⊗^L_R K`", on
+cohomology. "By Proposition 6.5 we may use the vertical handle coefficient", then the
+equivalence of Lemma 6.6, then the evaluation step `vertA` (X l.3750-3773). On cohomology the
+equivalences of Proposition 6.5 and Lemma 6.6 are isomorphisms, so the direction in which the
+paper uses them does not matter here. -/
+noncomputable def vert : S.We.H →ₗ[k] (DGCat.barTensor S.N S.Kmod).H :=
+  S.vertA.mapH ∘ₗ S.locMid.mapH ∘ₗ S.prop_6_5.mapH
+
 /-- The complex `W^clv = N ⊗^L_R K` (Theorem 6.8; X l.3744). -/
 noncomputable abbrev Wclv : GComplex k := DGCat.barTensor S.N S.Kmod
 
 /-- The map `H V(X) → H W^clv` of X l.8162-8165: through `W^ini`, the inverse of the
 Theorem 5.A equivalence, the vacuum projection and the vertical reduction. -/
 noncomputable def toClv : (G.eval K.X K.o K.cutY).V.H →ₗ[k] S.Wclv.H :=
-  S.vert.mapH ∘ₗ S.proj0.mapH ∘ₗ S.zeroToW.mapH ∘ₗ
+  S.vert ∘ₗ S.proj0.mapH ∘ₗ S.zeroToW.mapH ∘ₗ
     (LinearEquiv.ofBijective S.zeroIncl.mapH S.thm_5A).symm.toLinearMap ∘ₗ S.toIni.mapH
 
 /-- **Node G.1, first half** (X l.8162-8171): under `V(X) → W^clv` the class `c_j` of `j` torus
@@ -169,7 +178,7 @@ theorem toClv_torusClass (j : ℕ) :
       (S.toIni.mapH (G.torusClass K.X K.o K.cutY (K.cap 0) j)) = S.torusZero j := by
     rw [LinearEquiv.symm_apply_eq]
     exact (S.torus_width_zero j).symm
-  simp only [toClv, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]
+  simp only [toClv, vert, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]
   exact S.vert_torus j
 
 end VacuumSewing

@@ -67,15 +67,32 @@ def ExternalWord.eval {B : BarGroups} {i : Fin 3} : ExternalWord B i → B.H i
 /-- A narrow Heegaard marking of one bar (**Proposition 3.4**, node I.24; X l.1456-1629):
 cuffs of a pants decomposition of a (stabilized) Heegaard surface, such that in each pair of
 pants the three eigenvalue ratios of the cuffs are multiplicatively independent modulo
-algebraic constants. -/
+algebraic constants.
+
+* `two_le_genus`: the Heegaard surface has genus at least two, the case of the thickened
+  once-punctured torus, "parallel to its genus-two boundary" (X l.1474-1475). So there are at
+  least three cuffs and two pairs of pants.
+* `pants_cover`: the pants are those of a pants decomposition of a closed surface, so every
+  cuff is a leg of pants exactly twice.
+* `independent`: Proposition 3.4(2) (X l.1464-1468).
+
+With these the structure cannot be instantiated with no pants (review
+`blueprint/astra-skeleton-review.md`, item 9), and `independent` forces the traces of the
+cuffs to be transcendental over `ℚ`; in particular no marking exists over `ℚ̄`, which is why
+`exists_detectionSetup` is stated over `ℂ`. The Heegaard surface, its disk systems and
+Proposition 3.4(1) ("each pants curve has a representative in a single vertex group",
+X l.1462-1463) are not recorded: the three-manifold `H` is not formalized. -/
 structure NarrowMarking [CharZero k] {G : Type} [Group G]
     (ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k) where
   /-- The genus of the Heegaard surface. -/
   genus : ℕ
+  two_le_genus : 2 ≤ genus
   /-- The cuffs, as conjugacy class representatives. -/
   cuff : Fin (3 * genus - 3) → G
   /-- The three cuffs of each pair of pants. -/
   pants : Fin (2 * genus - 2) → Fin 3 → Fin (3 * genus - 3)
+  pants_cover : ∀ c : Fin (3 * genus - 3),
+    Nat.card {l : Fin (2 * genus - 2) × Fin 3 // pants l.1 l.2 = c} = 2
   independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → k),
     (∀ i, r i ≠ 0 ∧ r i + (r i)⁻¹ = (ρ (cuff (pants P i))).val.trace ^ 2 - 2) →
     ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ i, r i ^ e i)

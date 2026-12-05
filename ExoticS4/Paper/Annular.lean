@@ -19,8 +19,11 @@ derived theory and its comparison with graded representations of the arc group
   cohomology of the heart are not available; the groups `Π` and `J^g` are recorded through
   their groups of `k`-points. The arc group `PGL₂[[u]]` and its rational cohomology (Lemma 7.9)
   are genuine: see `ExoticS4.Lib.ArcGroup.Basic`.
-* The structure is not tied by types to a `DerivedGluingTheory`, because the latter only
-  records closed cutting faces; the tie is made in `exists_annularTheory`.
+* The structure is not tied to a `DerivedGluingTheory`: the latter only records closed cutting
+  faces, and the solid torus is not one. The tie has to be the coend formula
+  `Hom_T(x^P, x^Q) ≃ HH(B(P, Q))` of Claim 4.0 (X l.1752-1756), which needs Hochschild
+  complexes of the disk categories of the local theory. Until then the structure documents
+  the statements of Sections 4 and 7; it is not used in the proof of `Main.lean`.
 -/
 
 @[expose] public section
@@ -137,9 +140,10 @@ structure AnnularTheory (k : Type) [Field k] where
 
 attribute [instance] AnnularTheory.piGroup
 
-/-- **Construct node C9** (paper X, Sections 4 and 7): the annular theory of a derived gluing
-theory exists. -/
-theorem exists_annularTheory {k : Type} [Field k] [CharZero k] (_G : DerivedGluingTheory k) :
+/-- **Construct node C9** (paper X, Sections 4 and 7): an annular theory exists. The statement
+does not take a `DerivedGluingTheory`: an unused argument would not tie the two (review
+`blueprint/astra-skeleton-review.md`, item 10; see the interface warnings above). -/
+theorem exists_annularTheory (k : Type) [Field k] [CharZero k] :
     Nonempty (AnnularTheory k) := by
   sorry
 
