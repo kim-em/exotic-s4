@@ -60,7 +60,7 @@ bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolu
 `swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
 homotopies remain to be constructed (worker k4r2).
 
-Not stated: Reidemeister III, the 15 concrete movie comparisons, sweep-around, and general
+Not stated: the 15 concrete movie comparisons, sweep-around, and general
 cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
@@ -85,6 +85,12 @@ already proved by `DiagramContext.map_homotopic`. No projectivization is permitt
   theorem.
 * Which smoothing is "oriented" needs the orientation of the tangle. A web here is oriented by
   its shading, so `posCrossing` and `negCrossing` take the smoothing as an argument.
+
+The braid-form R3 endpoints are defined in `Reidemeister/Three.lean`: three-strand
+checkerboard stacking and both uniform-sign braid words. `decide` checks the local oriented
+smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The single theorem
+`ReidemeisterThree.reidemeisterThree` is admitted scaffolding. No normalized forward/inverse
+R3 matrices are selected from it. Mixed-sign variants and geometric realization remain open.
 
 ## The fibre `T = 0`
 
