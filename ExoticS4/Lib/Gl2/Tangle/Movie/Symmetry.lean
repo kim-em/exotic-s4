@@ -91,10 +91,15 @@ namespace Movie
 
 /-- Evaluated endpoints and both actual maps of a comparison. No comparison is assumed. -/
 structure ComparisonData where
+  /-- The retained cut-label type of both evaluated diagrams. -/
   boundary : Type
+  /-- The exact common source complex. -/
   source : Cx (FoamCat P k boundary)
+  /-- The exact common target complex. -/
   target : Cx (FoamCat P k boundary)
+  /-- The evaluated first clip, with its specified normalization. -/
   left : source ⟶ target
+  /-- The evaluated second clip on the same endpoints. -/
   right : source ⟶ target
 
 namespace ComparisonData
