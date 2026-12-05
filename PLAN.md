@@ -173,7 +173,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input |
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | done (identities), todo (pin fields) | early target |
-| I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | todo | `exists_tangent` is an S target |
+| I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | done (`exists_tangent`), todo (pin fields) | |
 | I.22 | Proposition 3.2(2) X l.1208-1313 | `ExternalWord`, `ExternalWord.eval`, `BarGroups.piece`, `.incl`, `MatchedPin.rigid` | same, `Paper/Construction.lean` | F (C7) | L | I.17, I.20, I.21 | todo | restricted to external words (review item 1); partial results in `Paper/Characters/Matching.lean`, external inputs in `External.lean` |
 | I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
 | I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | |
