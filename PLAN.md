@@ -260,7 +260,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Tool | File | Status | Scope |
 |---|---|---|---|---|
-| K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | in-progress (mmtools) | context functor laws, explicit cup/cap exteriors, local map naturality; geometric isotopy is separate |
+| K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | partial (mmtools, #222) | proved context functor laws, closure exteriors, endpoint transport, disjoint naturality and placed antiparallel R2 example; common bent/overlap MM endpoints and geometric isotopy remain open |
 | K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | reduced-model bound and examples; no rank-one assumption disguised as a proof |
 | K.4.tools.coefficient | coefficient-one computations | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | explicit coefficient functional and small examples |
 | K.4.tools.normalization | ETW comparison audit | `Lib/Gl2/Tangle/STATUS.md` | in-progress (mmtools) | determine whether shaded maps carry ETW normalization |
