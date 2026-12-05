@@ -85,11 +85,21 @@ namespace MarkedCap
 
 variable (P : MarkedCap D)
 
-/-- The nonempty balanced two-wire block; its two positions remain in the syntax. -/
-def twoWires : D := P.positive ⊗ P.negative
+/-- Objects at the six boundary positions of the PR #108 routing test. -/
+def endpointObject (i : Fin 6) : D :=
+  if balancedSigns i = 1 then P.positive else P.negative
 
-/-- The cap block, a different occurrence of the same signed boundary word. -/
-def capBlock : D := P.positive ⊗ P.negative
+/-- The two retained input positions are exactly `1,3` in the obstruction test. -/
+def twoWires : D := P.endpointObject 1 ⊗ P.endpointObject 3
+
+/-- The named cap occupies exactly the pair `0,2` in the obstruction test. -/
+def capBlock : D := P.endpointObject 0 ⊗ P.endpointObject 2
+
+omit [BraidedCategory D] in
+theorem twoWires_eq : P.twoWires = P.positive ⊗ P.negative := rfl
+
+omit [BraidedCategory D] in
+theorem capBlock_eq : P.capBlock = P.positive ⊗ P.negative := rfl
 
 /-- The cap/two-wire slide in the prescribed crossing direction, with arbitrary exterior input. -/
 def twoWireSlide (exterior : D) :

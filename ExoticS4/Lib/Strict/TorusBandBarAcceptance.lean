@@ -54,6 +54,13 @@ noncomputable def slide (a b exterior : D) :
       (E.kernel ((a ⊗ b) ⊗ exterior)).complex :=
   (E.operation (markedSlide a b exterior).hom).chainMap
 
+/-- The realized slide retains the finite bar-length filtration. -/
+theorem slide_preserves_length (a b exterior : D) (n : ℕ)
+    {x : CoherentBar.Chains (E.layer ((b ⊗ a) ⊗ exterior))}
+    (hx : x ∈ CoherentBar.length (E.layer ((b ⊗ a) ⊗ exterior)) n) :
+    (E.slide a b exterior).f x ∈ CoherentBar.length (E.layer ((a ⊗ b) ⊗ exterior)) n :=
+  (E.operation (markedSlide a b exterior).hom).preserves_length n hx
+
 /-- The inverse crossing is realized by a coherent chain map as well. -/
 noncomputable def slideInv (a b exterior : D) :
     GComplex.Hom (E.kernel ((a ⊗ b) ⊗ exterior)).complex
@@ -73,6 +80,14 @@ theorem slide_H_inv (a b exterior : D) :
   (E.map_comp (markedSlide a b exterior).inv (markedSlide a b exterior).hom).symm.trans
     ((congrArg (fun f => (E.operation f).chainMap.mapH)
       (markedSlide a b exterior).inv_hom_id).trans (E.map_id _))
+
+/-- The marked slide is a quasi-isomorphism of the enhanced complexes. -/
+theorem slide_quasiIso (a b exterior : D) : (E.slide a b exterior).QuasiIso :=
+  ⟨fun x y h => (LinearMap.congr_fun (E.slide_inv_H a b exterior) x).symm.trans
+    ((congrArg (E.slideInv a b exterior).mapH h).trans
+      (LinearMap.congr_fun (E.slide_inv_H a b exterior) y)),
+    fun y => ⟨(E.slideInv a b exterior).mapH y,
+      LinearMap.congr_fun (E.slide_H_inv a b exterior) y⟩⟩
 
 /-- Front stacking is respected by the coherent-bar realization on cohomology.
 `map_comp` expands the named paste into the composition of its actual enhanced maps. -/
