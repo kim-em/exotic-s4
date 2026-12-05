@@ -36,7 +36,7 @@ two-sided bar construction, which are `sorry` and are tracked as nodes `H.6`-`H.
 * `barTensor_restrict_injective_of_strict` (H.6)
 * `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict`
   (H.7)
-* `DGFunctor.IsStrict.comp`, `DGFunctor.IsStrict.of_isQuasiFullyFaithful` (H.8)
+* `DGFunctor.IsStrict.comp` (H.8)
 * `SectorSplitting.barTensor_split` (H.9), `SectorSplitting.right_cohGE` (H.10),
   `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` (H.11)
 * `GComplex.CohGE.of_quasiIsomorphic` (H.12)
@@ -171,10 +171,11 @@ theorem DGFunctor.IsStrict.comp {F : DGFunctor C D} {G : DGFunctor D E} (hF : F.
   sorry
 
 /-- **Node H.8: a quasi-equivalence is strict.** Its cofibres are objectwise acyclic, and over
-a field the bar construction of an acyclic module is acyclic. -/
+a field the bar construction with an objectwise acyclic module on either side is acyclic. -/
 theorem DGFunctor.IsStrict.of_isQuasiFullyFaithful {F : DGFunctor C D}
-    (hF : F.IsQuasiFullyFaithful) : F.IsStrict := by
-  sorry
+    (hF : F.IsQuasiFullyFaithful) : F.IsStrict := fun a =>
+  ⟨fun M _ => (barTensor_acyclic M _ fun b => (F.map a b).acyclic_cone (hF a b)).cohGE 1,
+    fun L _ => (barTensor_acyclic_right _ L fun b => (F.map b a).acyclic_cone (hF b a)).cohGE 1⟩
 
 /-! ### The survival lemma in one sector -/
 
