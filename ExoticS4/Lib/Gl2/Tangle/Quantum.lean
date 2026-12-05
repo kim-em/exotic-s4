@@ -374,7 +374,7 @@ def dgCatOn {I : Type} (F : I → Cx (FoamCat P k C)) : DGCat k where
   assoc a b c e f g h := homCompL_assoc (F a) (F b) (F c) (F e) f g h
 
 /-- Small finite web representatives with their actual generic foam arrows. -/
-abbrev finCategory (P : Pigments R) (k : Type) [CommRing k] [Algebra k R] (C : Type) :=
+abbrev finCategory (P : Pigments R) (k : Type) (C : Type) :=
   InducedCategory (FoamCat P k C) fun W : FinWeb C => W.toFoam P k
 
 /-- A canonical small dg category of finite foam complexes, with all quantum degrees. -/
