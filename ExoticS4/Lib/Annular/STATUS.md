@@ -65,44 +65,63 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
 No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
 arc multiplication; they do not assume a replacement multiplication or a cut model.
 
+## Cut-presentation operations and unreduced differential
+
+- `PlanarStack.lean` explicitly exchanges the two copies of the middle boundary in
+  `(A ⊕ B) ⊕ (B ⊕ D)` and closes them, retaining `A ⊕ D`. The actual FoamCat
+  morphisms satisfy identity, composition/interchange and biadditivity; both middle
+  successor formulas are proved. Complex stacking uses the existing signed planar
+  tensor and preserves chain homotopy equivalences.
+- `OrientedCore.lean` retains the cut and a componentwise tangle direction as
+  `SeamedWeb`. `core P` is the straight-interval presentation of parallel oriented
+  cores, with its direction, successor and signed seam-crossing formulas proved.
+  `cutDGCat` uses PR #165's actual all-quantum-degree FoamCat Hom complexes.
+  `closeDisk` is the existing sewing functor on actual foams; it is explicitly a
+  disk shadow, not an annular category or a geometric comparison.
+- `Hochschild/UnreducedBoundary.lean`, `UnreducedDifferential.lean` and
+  `UnreducedDescent.lean` construct the unreduced cyclic differential, prove all-length
+  square-zero before multilinearity, and descend it through every tensor relation.
+  This differential is independent of the transported normalized differential.
+- `Hochschild/UnreducedInclusion.lean` proves that the existing inclusion of positive
+  cyclic tensors commutes with that independently constructed differential in every
+  length. This is an actual chain embedding; no cyclic normalization
+  quasi-isomorphism is inferred from it.
+- `Hochschild/UnreducedUnits.lean` proves actual source/target unit laws for
+  homogeneous arrows and the identity-insertion contraction of the **open** raw
+  internal/last-face bar complex, in every length. This does not contract the
+  cyclic degenerate subcomplex.
+
 ## Remaining construction and later external input
 
-1. Construct the differential on unreduced cyclic tensors, check preservation of the
-   degenerate submodule using the scalar-identity degree-zero theorem, and contract that
-   degenerate subcomplex. The relative normalized quotient/positive **chain isomorphism**
-   is now proved and bundled; it does not assert a quasi-isomorphism from the unreduced
-   bar complex. The quotient differential is transported from the proved positive cyclic
-   boundary, not descended from a newly constructed unreduced boundary.
-2. Construct the annular dg closure, including stacking composition, identities, core
-   objects for oriented words `P,Q`, and the orientation/bending comparisons. The current
-   `Arc₀` API supplies disk composition, not annular stacking. X:3982–3993 also uses
-   transverse braiding and an identification with the blue foam/disk category; the
-   layer-one arc model does not supply that geometric comparison. Merged Route S PR #156
-   constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
-   and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
-   Merged Route S PR #169 adds strict maps of bar composites, and #185 adds the natural
-   left-unit map; #193 adds the natural right-unit map. PR #209 supplies only a linear Fubini equivalence; dg reassociation and K.0
-   coherence remain open. Merged PR #192 constructs normalized general-dg ordinary and twisted
-   trace tensor modules and their square-zero internal differential, but explicitly leaves
-   the cyclic boundary, shuffle composition, category-valued trace, and dg Fubini open.
-   It does not identify those modules with the positive matching chains above.
-   Merged bar-worker #159 (change of rings) and #175 (bar-length filtration) do not supply
-   that trace. The evaluations from positive chains in #187 likewise do not construct an
-   enhanced disk coend or geometric trace. These interfaces cannot yet supply annular
-   stacking or oriented cores.
-3. Construct the named chain comparison (and prove it a quasi-isomorphism) from
-   `Ann.Hom (core P) (core Q)` to the normalized complex. The current
-   `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
-   spanning property; it supplies no full comparison map. The cut formula invoked at
-   X:3980–3984 is not proved by the cyclic tensor construction.
+1. Check preservation of cyclic degenerates using the scalar-identity degree-zero
+   theorem, and contract that cyclic degenerate subcomplex. The unreduced cyclic
+   differential and the open bar contraction above do not yet prove that the
+   existing relative normalized quotient is quasi-isomorphic to the unreduced bar.
+2. Construct the geometric annular dg category from cut presentations. The supplied
+   `PlanarStack` pairing now gives explicit planar stacking, and `core P` retains
+   orientations and the seam. Associativity/unit comparisons for different cut
+   presentations, the annular isotopy quotient, bending and transverse-braiding
+   comparisons remain open. Sewing to `FoamCat ... Empty` discards the seam and
+   supplies only a disk category, so that operation cannot be substituted for the
+   annular category. The all-quantum dg category of cut foam generators alone
+   does not supply the category-valued trace or its shuffle composition.
+3. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
+   matching chains and prove it is a quasi-isomorphism (X l.3980–3993). Merged
+   PR #191 proves an injective graded realization `arcToFoam`, but explicitly
+   leaves its surjectivity, the integral generated-lattice normal form, and the
+   FoamCat₀–Arc₀ equivalence/dg comparison open. It therefore does not yet supply
+   the matching-category equivalence needed here. The length-zero
+   `AnnularComparison` also does not supply the full comparison. No
+   `AnnularCutModel` instance is asserted.
 4. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
-   embedding and maximal-length cycle bound, X:3996–4012. They remain external, as
-   before. This additional input is not a field or prerequisite of `AnnularCutModel`.
+   embedding and maximal-length cycle bound, X l.3996–4012. They remain external;
+   this additional input is not a field or prerequisite of `AnnularCutModel`.
 
 III.2c's general spine/vertex actions and III.2e's Alexander–Whitney/Eilenberg–Zilber
-comparison (X:4035–4067, 4115–4127) are also untouched. None of III.2c/III.2f's requested
-model or geometric quasi-isomorphism is discharged by this prerequisite PR. No new
-`AnnularCutModel` is asserted, and no proof obligation is hidden in a new structure field.
+comparison (X l.4035–4067, 4115–4127) are also open. The new code neither adds an
+assumed comparison nor moves a missing proof into a new structure field.
+`SeamedWeb.direction_next` only specifies compatible orientation of the input
+presentation; it does not assert an embedding, an isotopy theorem, or a cut formula.
 
-No contradiction in the paper was found. The line references above identify unformalized
-inputs, rather than counterexamples to paper statements.
+No contradiction in the paper was found. X l.3980–3993 and 4035–4067 invoke geometric
+comparisons not yet proved here; this is an implementation gap, not a counterexample.
