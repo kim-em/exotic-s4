@@ -106,8 +106,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.1 | | `Prop` fields of `GComplex.shift`, `unshift`, `qshift`, `tensor`, `sum`, `cone`, `coneIncl`, `unit`, `ofModule` | same | T | M | H.0 | done | via `isInternal_of_proj`; also `proj`, `hom_ext`, `sgn_d`, `tensorDeg`, `sumDeg` |
 | H.2 | bar construction F l.214-216, X l.253-258 | `DGCat`, `LeftModule`, `RightModule`, `barTensor`, `barPairWith`, `barClass`, `yoneda`, `ofAlgebra`, cones | `Lib/Homological/DGCat.lean` | D+T | M | H.1 | todo | data done; `barTensor.d_sq` checks the sign conventions and should be proved first |
 | H.3 | | `barTensor_mapLeft_exists`, `barTensor_mapRight_exists` | same | T | M | H.2 | todo | |
-| III.1 | Def relative bound, strict; bar-shift lemma X l.3800-3812 | `LeftModule.HasRelativeBound`, `DGFunctor.IsStrict`, `LeftModule.hasRelativeBound_of_strict` | `Lib/Homological/RelativeBound.lean` | D+T | M | H.2 | todo | early target |
-| H.4 | | `LeftModule.HasRelativeBound.of_quasiIso`, `yoneda_hasRelativeBound`, `barTensor_yoneda_quasiIso` | same | T | M | H.2 | todo | |
+| III.1 | Def relative bound, strict; bar-shift lemma X l.3800-3812 | `LeftModule.HasRelativeBound`, `DGFunctor.IsStrict`, `LeftModule.hasRelativeBound_of_strict` | `Lib/Homological/RelativeBound.lean` | D+T | M | H.2 | todo | early target; statement restricted to `Field k` (Astra skeleton review, item 12) |
+| H.4 | | `LeftModule.HasRelativeBound.of_quasiIso`, `yoneda_hasRelativeBound`, `barTensor_yoneda_quasiIso` | same | T | M | H.2 | todo | `of_quasiIso` restricted to `Field k`: false over `ℤ` (Astra skeleton review, item 12) |
 | H.5 | X l.6753-6757 | `LeftModule.pair_injective_of_cofiber_bound` | same | T | M | H.4 | todo | abstract form of the injection from Theorem 11.1 |
 | H.6 | X l.8147-8151 | `barTensor_restrict_injective_of_strict` | `Lib/Homological/Survival.lean` | T | M-L | H.2, III.1 | todo | relative bar filtration; length zero injects on `H_δ^0` |
 | H.7 | X l.8138-8141 | `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict` | same | T | M | H.4 | todo | restriction along a strict functor |
@@ -142,7 +142,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | todo | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` is a theorem from the fields |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -161,7 +161,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
 | F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | done | early target |
 | F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory`, `.pole_bound`, `.leading`; `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | trace identities and left/right comparison not recorded |
-| F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | todo | simplest case only |
+| F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | done | simplest case only |
 | F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
 | F.23 | Section F:5.2 F l.3088-3112 | `SweepTheory.vacValue`, `.vacValue_class` | same | D+F | L | F.20 | todo | |
 | F.24 | Section F:5.3, Lemma F:5.3 F l.3113-3179 | `VacuumSewing.locEnd`, `PolygonModule.fin` | `Paper/Sewing.lean`, `Paper/Polygon.lean` | D | M-L | F.20 | todo | localizations are data |
@@ -181,7 +181,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
 | I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
 | I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
-| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem is an S target |
+| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem done |
 | I.11 | Proposition 2.3 X l.889-907 | `KnotBarSphere.simplyConnected`, `.euler`, `KnotBarSphere.homotopyEquiv_sphere` | same | F, T | M | I.9, I.10, T.6 | done (theorem), todo (fields) | |
 | I.12 | `D(n)`, `K(p)` X l.926-963 | `KnotBarSphere.bars` (parameters `p₁ p₂`) | same | D (C6) | M | | todo | knots not formalized |
 | I.13 | surgery description X l.964-978 | none | | | M | | todo | off path |
@@ -228,7 +228,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | III.1 | see H table | | | | | | | |
-| III.2 | Proposition 7.2 X l.3934-4201 | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` | `Paper/Annular.lean` | F (C9) | XL | II.1, F.2, F.8 | todo | owner `Paper/PlanarHom/`; spheres with 2-4 holes not typed |
+| III.2 | Proposition 7.2 X l.3934-4201 | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` | `Paper/Annular.lean` | F (C9) | XL | II.1, F.2, F.8 | todo | owner `Paper/PlanarHom/`; spheres with 2-4 holes not typed; split into III.2a-III.2f |
+| III.2a | degrees in the cut complex X l.4035-4057 | `PlanarHom.twiceDelta_nonneg`, `PlanarHom.twiceDelta_eq_zero_iff` | `Paper/PlanarHom/Degree.lean` | T | S | | done | arithmetic only; the degree formula itself is part of III.2c |
+| III.2b | propagation along a track X l.4059-4114 | `PlanarHom.Spine.Word.not_respects_endFace`, `.endFace_eq_cases`, `.endFace_fiber`, `.not_digon_endFace`, `PlanarHom.Spine.respects_of_closed`, `PlanarHom.Spine.respects_of_endBoundary` | `Paper/PlanarHom/{CutWords,Propagation,Cycle}.lean` | T | L | | done | sign-independent; tested by `Paper/PlanarHom/Model.lean` |
+| III.2c | cut complex of a spine, model faithfulness X l.4016-4062 | `PlanarHom.CutComplexModel` (construct an instance for the spine data of two multicurves in normal form, with a quasi-isomorphism from the Hom complex of the two planar generators to `C`) | `Paper/PlanarHom/Recovery.lean` | D | L-XL | F.1, F.2, F.8 | todo | owner `Lib/Gl2/`; the fields are the complete list of facts about basis words and faces that III.2b, III.2d use: (1) `A → C` injective and degree-reflecting; (2) no chains in `δ < 0`; (3) `δ = 0` chains spanned by `Spine.Word` (flip bars, undotted digons); (4) the coefficient of each undotted flip-letter basis word in `d` of a degree-zero word is the sum of unit signs over the ports whose end face it is; (5) `A` is spanned by track-respecting basis words. The surface Hom complex is not typed in the skeleton |
+| III.2d | no degree-zero cycles in `C/A`; placement cofiber bound X l.4114, 4128-4130 | `PlanarHom.CutComplexModel.mem_range_of_d_mem_range`, `.cocycle_mem_range`, `.cone_cohGE` | same | T | M | III.2b, III.2c | done | `cone_cohGE` inherits `sorryAx` from the proof fields of `GComplex.cone` (H table) |
+| III.2e | `A` is the tensor product of the annular Hom complexes X l.4064-4067, 4115-4127 | none | | D+T | L | III.2c, F.2 | todo | owner `Paper/PlanarHom/`; needs non-interleaving of tracks on the bent boundary, the product decomposition of track-respecting matchings, Eilenberg-Zilber for normalized bars |
+| III.2f | annular bound at `δ = 0`; padding X l.3980-4012, 4137-4201 | `PlanarHom.Incidence.d_comp_h_add`, `.ker_d_eq_range_d` (simplex contraction only) | `Paper/PlanarHom/Simplex.lean` | T | XL | EXT Brundan-Stroppel | todo | the annular bound is what yields `AnnularTheory.hom_delta`, `.end_rank`; padding is off the characteristic-zero path |
 | III.3 | Proposition 7.3 X l.4202-4293 | `AnnularTheory.pure`, `.prop_7_3` | same | D+F | L-XL | III.2 | todo | |
 | III.4 | fiber functor, `Π` X l.4294-4398 | `AnnularTheory.Pi`, `.nu` | same | D | XL | III.2, III.3, F.13, F.16 | todo | points only; owner `Lib/ArcGroup/` |
 | III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |

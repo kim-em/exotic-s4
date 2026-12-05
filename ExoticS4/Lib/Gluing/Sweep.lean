@@ -79,6 +79,18 @@ statement along a bar string, with separate symbol rings on the factors. -/
 theorem support_tensorProduct_subset {R M L : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup L] [Module R L] :
     Module.support R (M ⊗[R] L) ⊆ Module.support R M ∩ Module.support R L := by
-  sorry
+  intro p hp
+  rw [Module.mem_support_iff] at hp
+  simp only [Set.mem_inter_iff, Module.mem_support_iff]
+  -- `(M ⊗ L)_p` is `(R_p ⊗ M) ⊗ L` and also `(R_p ⊗ L) ⊗ M`
+  have e := (LocalizedModule.equivTensorProduct p.asIdeal.primeCompl (M ⊗[R] L)).restrictScalars R
+  have eM := e ≪≫ₗ (TensorProduct.assoc R _ M L).symm
+  have eL := e ≪≫ₗ TensorProduct.congr (LinearEquiv.refl R _) (TensorProduct.comm R M L) ≪≫ₗ
+    (TensorProduct.assoc R _ L M).symm
+  refine ⟨?_, ?_⟩ <;> by_contra h <;> rw [not_nontrivial_iff_subsingleton] at h
+  · have := (LocalizedModule.equivTensorProduct p.asIdeal.primeCompl M).symm.subsingleton
+    exact not_subsingleton _ eM.subsingleton
+  · have := (LocalizedModule.equivTensorProduct p.asIdeal.primeCompl L).symm.subsingleton
+    exact not_subsingleton _ eL.subsingleton
 
 end ExoticS4

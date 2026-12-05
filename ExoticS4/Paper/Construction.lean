@@ -92,12 +92,25 @@ structure BarGroups where
 attribute [instance] BarGroups.grp BarGroups.pieceGrp
 
 /-- **Node I.10**, group theory (X l.880-888): in `F(a, b) *_{ab = μ} π₁ E(K)` the two free
-generators normally generate, because the meridian normally generates the knot group. -/
+generators normally generate, because the meridian normally generates the knot group.
+`ExoticS4.Pi1.normalClosure_selfCircles` is the same statement with the two generators given by
+a homomorphism from `FreeGroup (Fin 2)`. -/
 theorem normalClosure_eq_top_of_amalgam {G P : Type} [Group G] [Group P] (μ : G)
     (hμ : Subgroup.normalClosure {μ} = ⊤) (a b : P) (ψ : G →* P) (hab : a * b = ψ μ)
     (hgen : Subgroup.closure ({a, b} ∪ Set.range ψ) = ⊤) :
     Subgroup.normalClosure {a, b} = ⊤ := by
-  sorry
+  have ha : a ∈ Subgroup.normalClosure {a, b} := Subgroup.subset_normalClosure (by simp)
+  have hb : b ∈ Subgroup.normalClosure {a, b} := Subgroup.subset_normalClosure (by simp)
+  have hψ : Subgroup.normalClosure {μ} ≤ (Subgroup.normalClosure {a, b}).comap ψ := by
+    refine Subgroup.normalClosure_le_normal fun x hx => ?_
+    rw [Set.mem_singleton_iff.mp hx, SetLike.mem_coe, Subgroup.mem_comap, ← hab]
+    exact mul_mem ha hb
+  rw [hμ] at hψ
+  rw [eq_top_iff, ← hgen, Subgroup.closure_le]
+  rintro x (hx | ⟨g, rfl⟩)
+  · rcases hx with rfl | rfl
+    exacts [ha, hb]
+  · exact hψ (Subgroup.mem_top g)
 
 /-- **The knot-bar sphere** `X(K(p₁), K(p₂))` (nodes I.1-I.12; X Section 2 and l.926-963).
 
