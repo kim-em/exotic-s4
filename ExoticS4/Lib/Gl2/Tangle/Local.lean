@@ -250,10 +250,15 @@ no reduced differential or chain maps are supplied (F l.1272–1283). -/
 structure GaussianData (K : Cx A) where
   /-- The surviving finite family. -/
   M : Mat_ A
+  /-- The homological degree of each surviving term. -/
   deg : M.ι → ℤ
+  /-- The raw inclusion of the surviving terms. -/
   j : M ⟶ K.X
+  /-- The raw projection onto the surviving terms. -/
   q : K.X ⟶ M
+  /-- The embedded forward pivot block, of degree one. -/
   t : K.X ⟶ K.X
+  /-- The embedded inverse pivot block, of degree minus one. -/
   h : K.X ⟶ K.X
   j_deg : IsHomog deg K.deg 0 j
   q_deg : IsHomog K.deg deg 0 q
@@ -343,13 +348,21 @@ structure SplitPivot (K : Cx A) where
   T : Mat_ A
   /-- The surviving finite family. -/
   M : Mat_ A
+  /-- The homological degree of the source pivot block. -/
   n : ℤ
+  /-- The homological degree of each surviving term. -/
   deg : M.ι → ℤ
+  /-- The raw inclusion of the source pivot block. -/
   ιS : S ⟶ K.X
+  /-- The raw projection onto the source pivot block. -/
   πS : K.X ⟶ S
+  /-- The raw inclusion of the target pivot block. -/
   ιT : T ⟶ K.X
+  /-- The raw projection onto the target pivot block. -/
   πT : K.X ⟶ T
+  /-- The raw inclusion of the surviving terms. -/
   j : M ⟶ K.X
+  /-- The raw projection onto the surviving terms. -/
   q : K.X ⟶ M
   /-- The isomorphism equal to the source-to-target differential block. -/
   pivot : S ≅ T
