@@ -117,6 +117,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
