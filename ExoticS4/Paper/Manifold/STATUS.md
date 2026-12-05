@@ -204,7 +204,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    annulus (X l.500–512). `stationaryRegionOSpaceChart` also handles arbitrary stationary open
    regions depending on both coordinates. These charts do not yet identify any Table 1 class.
    Left: collars for seams 0, 3, 6, 7, compatible slot coordinates, and geometric Table 1 markings.
-2. **Bars** (coefficient checks and smooth shears done; geometric bars not started). Open bars
+2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
+   Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
    bar 45; a cable seam times an interval for bar 67; `H(K)°` for bars 03, 12. `H(K)` needs a
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
@@ -218,9 +219,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `2 section − fiber`. `PantsShear.lean` now constructs the explicit maps
    `(u,z) ↦ (u phase(z)^a phase(z−1)^b,z)` on annulus-times-pants coordinates. They preserve
    fiber radius, are smooth both ways, have exact inverses, and compose by adding exponents.
-   The winding-number comparison with the three marked boundary legs remains open;
-   `boundaryExponent = (a,b,−a−b)` records an exponent convention, not a degree theorem.
-   The `KnotBarPiece` interface, its unknot instance and geometric bar attachments remain open.
+   `PantsDegree.lean` proves actual `Circle.degree` values `(a,b,−a−b)` on explicit
+   counterclockwise circles about `0,1` and a clockwise outer circle. `exists_shear_degrees`
+   realizes every zero-sum triple; `exists_coefficientChange_shear` realizes any change
+   preserving the Euler sum; `sectionCoefficient_shear` applies this to the chosen `h_ir`
+   relative to the reference coefficients `(0,0,e_i)`. All are proved without `sorry`.
+   Identification of these planar legs with the geometric seam markings still belongs to
+   the seam collars. The `KnotBarPiece` interface, its unknot instance and geometric bar
+   attachments remain open.
 3. **Caps and the closed manifold** (not started). Glue `O°` and the bars to `W°`; glue each cap
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
