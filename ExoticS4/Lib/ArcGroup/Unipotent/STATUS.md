@@ -1,5 +1,11 @@
 # Step B: unipotent Hochschild–Chevalley–Eilenberg comparison
 
+Latest increment (#189): finite congruence-kernel coordinate Hopf algebras,
+truncation, their intrinsic tangent kernels, and the smooth arc-kernel quotient
+are constructed. The full rational/CE comparison remains open. Earlier sections
+below record the state at their respective PRs; the latest continuation supersedes
+their lists of open coordinate-kernel prerequisites.
+
 Owner: arcB. Scope: this directory only, apart from the PLAN.md claim.
 The rest of Lib/ArcGroup belongs to the arc-group worker; its STATUS.md was read.
 
@@ -247,3 +253,55 @@ audit with only `propext`, `Classical.choice`, and `Quot.sound`, no `sorryAx`.
 Final #158 validation after adding the categorical CE bridge and merging main
 containing #168: `nice -n 10 lake build` passed (21,971 jobs). All three new
 modules have no warnings. No new dependency source compilation was needed.
+
+
+## Continuation: scheme-theoretic jet kernels (PR #189)
+
+`JetKernels.lean` now constructs `jetKernelHopfAlgebra k H N` for any commutative
+Hopf algebra over any commutative base ring. Level `N` is the kernel of
+`J_(N+1) G → J_1 G`, with `J_1 G` identified on points with `G`. Thus it retains
+positive modes through `u^N`; it is not the whole jet group.
+
+- `jetKernelIdeal` is the extension of the first-jet augmentation ideal, and the
+  coordinate ring is its actual Hopf quotient. It is of finite type when `H` is.
+- `jetKernelPointsEquiv` identifies its points with the reduction kernel over
+  every test algebra, including nonreduced algebras. `jetToFirst_points` and
+  `firstJetPointsEquiv_reduction` identify reduction with coefficient reduction
+  and evaluation at zero.
+- `jetKernelTruncation`, `jetKernelTruncation_inclusion`, and
+  `jetKernelTruncation_points` restrict genuine jet truncations to the coordinate
+  kernels. `jetKernelPointsInclusion_naturality` checks coefficient naturality.
+- `jetKernelLieEquiv` identifies the intrinsic tangent Lie algebra with the
+  kernel of the first-jet differential. This does **not** yet identify that
+  differential kernel with truncated positive currents.
+
+`ArcKernelJets.lean` connects this construction to arcs:
+
+- `jetProjection_surjective` proves positive-jet lifting for formally smooth
+  `H`, using completeness of power series for the positive power of `(u)` and
+  the formally smooth lifting theorem. This holds over every test algebra.
+- `firstJetProjection_ker` identifies the source with the usual evaluation-zero
+  kernel `K₁`. `arcKernelJetProjection_surjective` restricts the lifting to `K₁`.
+- `arcKernelJetProjection_ker` identifies its kernel with `K_(N+1)` inside `K₁`.
+  `arcKernelQuotientEquiv` therefore identifies the actual point quotient
+  `K₁/K_(N+1)` with the points of the coordinate Hopf kernel. Smoothness is
+  essential for the lifting assertion; it is not assumed for the coordinate
+  kernel or its point-kernel representation.
+
+Remaining Step B obligations: prove these kernels unipotent for the rank-two
+jet groups; identify their intrinsic tangent Lie algebras with the positive
+current quotients; prove general unipotent H¹ surjectivity and the all-degree
+rational/CE comparison; construct conjugation/rotation equivariance; prove the
+group-side Hochschild grading, weightwise stabilization and colimit passage.
+The invariant de Rham resolution and its all-degree acyclicity (or compatible
+Hochschild–Serre comparisons) remain the obstruction to the comparison itself.
+None of these missing results is supplied as a theorem hypothesis or a sorry.
+The existing vector-group H¹ bijectivity and Lie-side stabilization still do not
+close this gap. Lemma 7.9 remains unproved.
+
+arcA's open #173 (“construct comodule resolution comparison”) was checked and
+left untouched. No new axioms, `native_decide`, or sorry declarations are added.
+No contradiction with X was found: lines 4892–4901 require the fixed-weight
+passage, and lines 4830–4832 include characteristics beyond the characteristic-zero
+comparison route. The present kernel constructions themselves work over arbitrary
+commutative base rings, subject only to formal smoothness for quotient surjectivity.
