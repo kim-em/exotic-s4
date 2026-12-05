@@ -17,7 +17,9 @@ import ExoticS4.Lib.ArcGroup.CurrentLaplacian
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
+import ExoticS4.Lib.ArcGroup.WeightInverse
 import ExoticS4.Lib.Gl2.Arc
 import ExoticS4.Lib.Gl2.Basis
 import ExoticS4.Lib.Gl2.Colour
@@ -36,6 +38,9 @@ import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.Planar
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.Sweep
@@ -45,6 +50,7 @@ import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
 import ExoticS4.Lib.Homological.DGCat.BarMap
+import ExoticS4.Lib.Homological.DGCat.BarMapRight
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.Filtration
@@ -198,6 +204,7 @@ import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
@@ -207,6 +214,10 @@ import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
+import ExoticS4.Paper.Handles.Pages
+import ExoticS4.Paper.Handles.Relative
+import ExoticS4.Paper.Handles.Sewing
+import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleLoops
 import ExoticS4.Paper.Manifold.Core
@@ -216,9 +227,15 @@ import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.PathSquare
+import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.Page
+import ExoticS4.Paper.PageEstimate.Braid
+import ExoticS4.Paper.PageEstimate.Framing
+import ExoticS4.Paper.PageEstimate.Interfaces
+import ExoticS4.Paper.PageEstimate.Results
+import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PlanarHom
 import ExoticS4.Paper.PlanarHom.AnnularBound
 import ExoticS4.Paper.PlanarHom.BottomKunneth
@@ -241,6 +258,7 @@ import ExoticS4.Paper.PlanarHom.Tracks
 import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
+import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
