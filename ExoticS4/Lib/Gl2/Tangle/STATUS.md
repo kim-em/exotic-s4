@@ -29,5 +29,5 @@ matrices instead of functions.
 
 | File | Content |
 |---|---|
-| `Web.lean` | `Web`, `Web.Adm`, surgery, `addCircle`, `relabel`; matrices on colourings, `Web.Supported`, `Web.proj`. |
-| `Foam.lean` | generator matrices, `IsFoam`, `IsFoam.supported`, the `k`-linear category `FoamCat P k C`. |
+| `Web.lean` | `Web`, `Web.Adm`, surgery, `addCircle`, `relabel`, and the planar operations `tensor` (disjoint union), `reindex` (glue ends), `reglue` (permute incoming ends); matrices on colourings, `Web.Supported`, `Web.proj`, `Web.tmul` with the interchange law `tmul_mul_tmul`. |
+| `Foam.lean` | generator matrices, `IsFoam` (closed under the planar operations by construction), `IsFoam.supported`, the `k`-linear category `FoamCat P k C`. |
