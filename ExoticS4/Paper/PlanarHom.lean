@@ -11,6 +11,11 @@ import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.BottomKunneth
 import ExoticS4.Paper.PlanarHom.GradedTransfer
 import ExoticS4.Paper.PlanarHom.AnnularBound
+import ExoticS4.Paper.PlanarHom.SwapMid
+import ExoticS4.Paper.PlanarHom.Shuffle
+import ExoticS4.Paper.PlanarHom.TensorModel
+import ExoticS4.Paper.PlanarHom.TensorBound
+import ExoticS4.Paper.PlanarHom.VertexSplit
 
 /-!
 # The combinatorial core of the planar Hom estimate (paper X, Proposition 7.2)
