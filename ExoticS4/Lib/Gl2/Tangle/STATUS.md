@@ -51,6 +51,8 @@ matrices instead of functions.
 | `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
+| `Reidemeister/Contraction.lean` | `Cx.RIIDiamond.equiv`: explicit signed projection, inclusion and homotopy for a four-term diamond satisfying cancellation, sphere and middle-vertex identities. |
+| `Reidemeister/TwoFoams.lean` | `FoamCat.RII`: four concrete vertex isomorphisms and their colouring matrices; actual bigon cap/cup, both outside saddle cancellations, and the zero cup-cap composite. No `sorry`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -63,8 +65,10 @@ matrices instead of functions.
 The curl statements were derived by hand and still need their resolution checks. The four
 bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
 `00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
-`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
-homotopies remain to be constructed (worker k4r2).
+`swapArcs`. No correction to the RII statements was needed. The signed diamond contraction is proved in
+`Reidemeister/Contraction.lean`; concrete cup/cap matrices, both outside saddle cancellations
+and the sphere composite are proved in `Reidemeister/TwoFoams.lean`. The middle-vertex
+identity and transport to the full RII equivalences remain in progress (worker k4r2).
 
 Not stated: the 15 concrete movie comparisons, sweep-around, and general
 cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
