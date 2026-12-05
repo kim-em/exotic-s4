@@ -220,7 +220,7 @@ theorem isSubst_radial_scale (G : BallFilling H ℓ) {R : ℝ} (hR : 0 < R)
     (radial ℓ s (hR.trans hs) v).IsSubst (0 : Fin 1) (G.scale s⁻¹ (inv_pos.2 (hR.trans hs))) G := by
   have hs0 : 0 < s := hR.trans hs
   have hE : IsEmpty {j : Fin (radial (H := H) ℓ s hs0 v).n // j ≠ (0 : Fin 1)} :=
-    ⟨fun j => j.2 (Subsingleton.elim (α := Fin 1) _ _)⟩
+    ⟨fun j => j.property (Subsingleton.elim (α := Fin 1) _ _)⟩
   have key : ∀ z : E4, (scaleDiffeo s⁻¹ (inv_pos.2 hs0)).toEquiv.symm z = s • z := fun z => by
     change (s⁻¹)⁻¹ • z = s • z
     rw [inv_inv]
