@@ -21,7 +21,9 @@ local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2)
 
 variable {k K : Type*} [Field k] [IsAlgClosed k] [CharZero k] [Field K] [Algebra k K]
 
-private theorem tr_zpow_eq_chebyshevC {R : Type*} [CommRing R] (g : SL₂ R) (m : ℤ) :
+/-- The trace of an integer power evaluates the normalized Chebyshev polynomial
+at the trace of the matrix. -/
+theorem tr_zpow_eq_chebyshevC {R : Type*} [CommRing R] (g : SL₂ R) (m : ℤ) :
     SL2.tr (g ^ m) = (Chebyshev.C R m).eval (SL2.tr g) := by
   have hr := congrArg (Polynomial.eval (SL2.tr g)) (Chebyshev.S_eq R m)
   rw [Chebyshev.C_eq_S_sub_X_mul_S]

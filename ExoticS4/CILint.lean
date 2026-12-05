@@ -377,6 +377,7 @@ import ExoticS4.Paper.Characters.DoubleTwistDiscriminant
 import ExoticS4.Paper.Characters.DoubleTwistGeneric
 import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
+import ExoticS4.Paper.Characters.DoubleTwistSpecialization
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.Generic
@@ -387,6 +388,8 @@ import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
+import ExoticS4.Paper.Characters.TwoPrimeCharacters
+import ExoticS4.Paper.Characters.VaryingPrimes
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
 import ExoticS4.Paper.Handles.Pages
