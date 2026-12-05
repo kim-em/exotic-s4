@@ -37,6 +37,8 @@ matrices instead of functions.
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
 | `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
 | `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+| `Parameter.lean` | `Web.dotMat_mul_dotMat`, `birthMat_threeDots_deathMat`; `IsFoam.parameter`, `IsFoam.tee_mul`: T is a degree-four local foam, including on the empty web. |
+| `Fibre.lean` | `FoamCat₀`, the degree-aware quotient by T; `reduce` (additive, k-linear, surjective on Homs), `map_eq_zero_iff`; `reduceCx`, `reduceHEquiv`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -77,9 +79,17 @@ its cube of resolutions); `compose` only joins two complexes. See row K.4.D of `
 Per decision S5 (`blueprint/blueprint-F.md` 5.7) only `T = 0` over a field is needed. `FoamCat`
 is the lattice over `k[T]` in the generic fibre, like `Arc` in layer 1. All complexes, chain maps
 and homotopies are built in `FoamCat`; `Cx.map` and `HEquiv.map` carry them through any additive
-functor, in particular through reduction modulo `T`. Not done: the quotient `FoamCat₀` (as
-`Arc₀` in `Lib/Gl2/Fibre.lean`), and the comparison functor from the full subcategory of
-`FoamCat` on webs without closed components to `Arc`.
+functor, in particular through reduction modulo `T`. `Fibre.lean` now constructs `FoamCat₀`:
+its degree-d relation module is T times the degree-(d-4) foam module. `Parameter.lean`
+proves that this is a submodule of the degree-d foams, using a three-dotted sphere in
+an arbitrary exterior. No transcendence assumption is needed for the quotient.
+
+Still missing: the graded linear comparison on matching objects with `Arc₀`. Support
+of the generic matrix is insufficient: one must prove that generated foams lie in
+exactly the graded arc lattice, and that all dotted arc generators are generated
+foams. Also missing is the dg adapter assembling matrices of every homological and
+quantum degree, with the commutator differential (K.1d, worker k1d). The matching
+comparison remains an obligation; it is not an assumption of this reduction.
 
 ## Not done
 
