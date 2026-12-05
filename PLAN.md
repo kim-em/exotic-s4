@@ -173,7 +173,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.14 | | `Prop` fields of `DGFunctor.restrictLeft`, `.restrictRight`, `.yonedaMap`, `.coyonedaMap` | `Lib/Homological/RelativeBound.lean` | T | S | H.1 | done | via `GComplex.Hom.tensorMap` |
 | H.6 | X l.8147-8151 | `barTensor_restrict_injective_of_strict` | `Lib/Homological/Survival.lean` | T | M-L | H.2, III.1 | todo | relative bar filtration; length zero injects on `H_δ^0` |
 | H.7 | X l.8138-8141 | `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict` | same | T | M | H.4 | todo | restriction along a strict functor |
-| H.8 | X l.8017-8018 | `DGFunctor.IsStrict.comp`, `DGFunctor.IsStrict.of_isQuasiFullyFaithful` | same | T | M | H.7 | todo | |
+| H.8 | X l.8017-8018 | `DGFunctor.IsStrict.comp`, `DGFunctor.IsStrict.of_isQuasiFullyFaithful` | same | T | M | H.7 | partial: `of_isQuasiFullyFaithful` done, `comp` todo | quasi-equivalence: both cofibres objectwise acyclic; `barTensor_acyclic_right` (`DGCat/BarAcyclic.lean`) contracts the right module with an odd contraction (`GComplex.Acyclic.exists_odd_contraction`) |
 | H.9 | X l.8153 | `SectorSplitting.barTensor_split` | same | T | L | H.2 | todo | bar construction over a product of two categories; Morita invariance |
 | H.10 | X l.8145 | `SectorSplitting.right_cohGE` | same | T | S | H.12 | done | |
 | H.11 | X l.8141-8144 | `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` | same | T | M | H.4 | todo | |
