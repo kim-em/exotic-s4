@@ -302,7 +302,7 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    concrete bar instances, seam pairs, their closed-graph certificates, orientation and Table 1
    identifications remain open, so no unconditional smooth exterior `W` is yet asserted.
    `BarFundamentalGroup.lean` computes the actual path-order fundamental group of every
-   certified product bar as `ℤ × π₁ H`, with the counterclockwise fiber sent to `+1` and
+   certified handle bar as `ℤ × π₁ H`, with the counterclockwise fiber sent to `+1` and
    the actual based cuff loops preserved. Composing with the certified (2.6) comparison
    gives the marked bar presentation. The positive fiber and the two geometric self cuffs
    normally generate the actual four-dimensional group, and the fiber is central.

@@ -17,7 +17,7 @@ namespace ExoticS4.KnotBar
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The product-bar fundamental group, in path order. Two inversions on the circle
+/-- The fundamental group of a circle times a space, in path order. Two inversions on the circle
 cancel, so a positive circle loop gives `+1`, rather than the convention from
 `pathGroupEquiv`, which reverses marked paths (X l.736). -/
 noncomputable def circleProductPathGroupEquiv (x : X) :
@@ -49,12 +49,12 @@ theorem circleProductPathGroupEquiv_prod (x : X) (α : Path (1 : Circle) 1)
       (Multiplicative.ofAdd (Circle.degree α), pathClass β) :=
   circleProductPathGroupEquiv_pathClass x (α.prod β)
 
-/-- The positive fiber loop based at any point of a product bar (X l.652–656). -/
+/-- The positive fiber loop based at any point of a circle times a space (X l.652–656). -/
 noncomputable def circleFiberAt (p : Circle × X) : Path p p :=
   ((Circle.expLoop.mul (Path.refl p.1)).prod (Path.refl p.2)).cast
     (Prod.ext (one_mul p.1).symm rfl) (Prod.ext (one_mul p.1).symm rfl)
 
-/-- A product bar transports its positively oriented fiber along every path,
+/-- A circle times a space transports its positively oriented fiber along every path,
 including paths with a varying circle coordinate (X l.746–760). This is an actual
 path homotopy and does not assume a seam-side identification. -/
 theorem circleFiberAt_transport {p q : Circle × X} (γ : Path p q) :
@@ -104,7 +104,7 @@ noncomputable def barGroupEquiv (H : KnotBarPiece) :
       Multiplicative ℤ × PathGroup H.space.carrier H.space.basepoint :=
   circleProductPathGroupEquiv H.space.basepoint
 
-/-- The marked product bar has the group `ℤ × (F(a,b) *_{ab=μ} π₁ E(K))`
+/-- The marked handle bar has the group `ℤ × (F(a,b) *_{ab=μ} π₁ E(K))`
 of X l.857–888. The three-dimensional comparison is the explicit input in `H`. -/
 noncomputable def barPresentationEquiv (H : KnotBarPiece) :
     PathGroup H.Bar H.barBasepoint ≃*
