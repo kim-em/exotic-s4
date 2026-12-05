@@ -32,7 +32,7 @@ variable {k : Type} [Field k]
 
 /-- **Sweep operators on a face category** (nodes F.13-F.20, F.22-F.25).
 
-* `Word`: the framed curves along which the second colour is swept; `one` is the trivial loop.
+* `Word`: the group of loops along which the second colour is swept.
 * `width g l`: the number of strands of the link `l` through the cutting torus of `g`
   (X l.2025-2028). The empty link and the trivial loop have width zero.
 * `coeff g l n`: the coefficient of `uⁿ` of the paired sweep `P_g(u)` on the object `l`, a
@@ -52,21 +52,37 @@ variable {k : Type} [Field k]
   statement that the coefficient of `u⁰` on the vacuum is the class of `vacValue g`.
 
 The words and widths are abstract: `FaceTheory.Link` does not carry the geometry of curves in
-the face. The fields `one`, `coeff_one` rule out the empty theory, and `leading` is a
-statement about the leading coefficient itself (review `blueprint/astra-skeleton-review.md`,
-item 8); a theory with all widths zero is still not excluded. -/
+the face, so `width` cannot be stated to be a geometric intersection number. `coeff_one` rules
+out the empty theory, and `leading` is a statement about the leading coefficient itself
+(review `blueprint/astra-skeleton-review.md`, item 8). The structure still has a formal
+instance (trivial group of words, all widths zero, constant sweep `4`; second review, item 1).
+Such an instance cannot occur in a `VacuumSewing`: there `VacuumSewing.torus_sweep` identifies
+the vacuum value of the sweep of a polygon circuit with the paired torus insertion, and
+`VacuumSewing.pinned` compares the vacuum values with the pin. The trace identities of
+Theorem F:4.4 for the unpaired sweeps `T_g` (F l.2461-2464) are not recorded: they need the
+unlifted operations and the product on `H End(l)`. -/
 structure SweepTheory (k : Type) [Field k] (F : FaceTheory k) where
-  /-- External words. -/
+  /-- The loops along which the second colour is swept: the fundamental group of the page.
+  The sweeps depend on the "oriented free homotopy class" only (F l.2458), see `coeff_conj`. -/
   Word : Type
-  /-- The trivial loop. -/
-  one : Word
+  [wordGroup : Group Word]
   /-- The width of a link at the cutting torus of a word. -/
   width : Word → F.Link → ℕ
-  width_one : ∀ l, width one l = 0
+  width_one : ∀ l, width 1 l = 0
+  width_inv : ∀ g l, width g⁻¹ l = width g l
+  width_conj : ∀ g h l, width (h * g * h⁻¹) l = width g l
   width_vac : ∀ g, width g F.vac = 0
   /-- Coefficients of the paired sweep. -/
   coeff : Word → (l : F.Link) → ℤ → (F.C.Hom (F.obj l) (F.obj l)).H
-  coeff_one : ∀ l (n : ℤ), coeff one l n =
+  /-- The paired sweep has bidegree zero (F l.2459), and `u` has bidegree `(2, -2)`: the
+  coefficient of `uⁿ` has bidegree `(-2n, 2n)`. In particular the leading coefficient, at
+  `n = -m`, "has bidegree `(2m, -2m)`" (F l.2488). -/
+  coeff_deg : ∀ g l (n : ℤ), coeff g l n ∈ (F.C.Hom (F.obj l) (F.obj l)).Hdeg (-2 * n) (2 * n)
+  /-- `P_g = T_g T_{g⁻¹}` with commuting coefficients (F l.2460, 2469), so `P_{g⁻¹} = P_g`. -/
+  coeff_inv : ∀ g l n, coeff g⁻¹ l n = coeff g l n
+  /-- The sweep depends on the free homotopy class (F l.2458). -/
+  coeff_conj : ∀ g h l n, coeff (h * g * h⁻¹) l n = coeff g l n
+  coeff_one : ∀ l (n : ℤ), coeff 1 l n =
     if n = 0 then (4 : k) • (F.C.Hom (F.obj l) (F.obj l)).cls (F.C.id _) (F.C.id_closed _)
     else 0
   pole_bound : ∀ g l (n : ℤ), n < -(width g l : ℤ) → coeff g l n = 0
@@ -88,6 +104,8 @@ structure SweepTheory (k : Type) [Field k] (F : FaceTheory k) where
   vacValue_closed : ∀ g, (F.C.Hom F.vacObj F.vacObj).d (vacValue g) = 0
   vacValue_class : ∀ g,
     (F.C.Hom F.vacObj F.vacObj).cls (vacValue g) (vacValue_closed g) = coeff g F.vac 0
+
+attribute [instance] SweepTheory.wordGroup
 
 /-- **Construct node C4** (paper F, Sections 3-4; Theorem F:4.4): sweep operators exist on the
 face category of every cut. -/
