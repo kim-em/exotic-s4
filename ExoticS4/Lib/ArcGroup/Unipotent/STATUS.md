@@ -109,7 +109,7 @@ The full build also passed after rebasing onto the main branch containing Step C
 (21,357 jobs). The proof-dependency audit is unchanged.
 
 
-## Continuation: fixed weights and current jets (PR #128)
+## Continuation: fixed weights and current jets (PR #147)
 
 The following are now proved, without new axioms or sorry declarations:
 
@@ -162,7 +162,7 @@ X lines 4892–4901 checks out and is essential to the formal statements above.
 The route remains characteristic zero and does not address the paper's
 positive-characteristic assertion at lines 4830–4832.
 
-Validation for PR #128: both required cache-fetch commands succeeded; no Mathlib
+Validation for PR #147: both required cache-fetch commands succeeded; no Mathlib
 or TauCeti source was built. `nice -n 10 lake build` passed after rebasing onto
 `41f8140cf` (21,801 jobs). The new modules have no warnings. `#print axioms` for
 `d_weightProject`, `weightRelativeCohomologyVanishes`, `jetWeightEquiv`,
