@@ -113,7 +113,7 @@ of the generic matrix is insufficient: one must prove that generated foams lie i
 exactly the graded arc lattice, and that all dotted arc generators are generated
 foams. `CxDG.lean` and `Shift.lean` now supply the actual commutator Hom complexes,
 including all homological and quantum degrees and the reduction map. Composition
-across quantum degrees as a full `DGCat` remains (K.1d, worker k1d). The matching
+across quantum degrees is bundled in `Quantum.lean` and `QuantumFibre.lean` (K.1d, worker k1d). The matching
 comparison remains an obligation; it is not an assumption of this reduction.
 
 ## Not done
@@ -155,8 +155,8 @@ including specialization once the reduction of PR #119 is available.
 The subscript zero means that the input category's arrows preserve quantum degree;
 all homological degrees are present. `Cx.FinModel`, `finModel` and `dgCat₀` give a
 small object model using `Fin n` indices, as required by the current `DGCat` universe.
-`Shift.lean` now assembles every quantum degree as a `GComplex`; its full dg
-composition is still missing. The adapter also does not prove
+`Shift.lean` assembles every quantum degree as a `GComplex`; `Quantum.lean` and
+`QuantumFibre.lean` bundle its full dg composition, before and after reduction. The adapter also does not prove
 the normal-form comparison of generated foam lattices with `Arc₀`; K.1d remains
 incomplete. No claim about the geometric realization of the annular complex in
 PR #111 follows from this adapter.
@@ -175,7 +175,30 @@ generic-fibre constructions are provided too.
 `Small.lean` supplies finite web codes, their full reduced linear category,
 realization into existing foam complexes, and a small `finDGCat₀` of finite
 complexes with quantum-preserving arrows. The full graded Hom complexes can be
-used independently of that small-object restriction. What remains is composition
-between all quantum summands as a `DGCat`, coherent shifts on that model, and the
-graded matching/arc normal-form comparison. All supplied definitions and proofs
+used independently of that small-object restriction. Composition
+between all quantum summands is bundled in `Quantum.lean` and `QuantumFibre.lean`.
+Coherent shift equivalences on that model and the graded matching/arc normal-form
+comparison remain. All supplied definitions and proofs
 are free of sorry; none of those remaining obligations is assumed as a field.
+
+
+## Full dg composition before and after specialization (K.1d, k1d)
+
+`Quantum.lean` proves quantum-homogeneous matrix composition is bilinear, adds
+both degrees, and satisfies the commutator Leibniz rule. It extends composition
+to the full direct sums and proves the identity and associativity laws.
+`FoamCat.dgCatOn F` is a `DGCat` on any small family of actual foam complexes;
+`FoamCat.finDGCat` supplies canonical finite web and complex codes.
+
+`QuantumFibre.lean` descends homogeneous composition through the degree-aware
+T relation and proves reduction preserves full composition. Reduction is
+surjective on full Homs and on each bidegree. `FoamCat.Reduced.dgCatOn F` and
+`Reduced.finDGCat` have the actual reduced Hom complexes, in all degrees, with
+proved dg laws. Their object codes retain generic differentials; every tangle
+complex built in this layer specializes canonically. This construction does not
+assert that an arbitrary reduced differential has a generic square-zero lift.
+
+All definitions and proofs in these modules are free of sorry. The matching
+normal-form comparison is not assumed and remains open (K.1c/K.1d, F Lemma 2.2,
+l.1201-1247). `ForgetDegree.lean` is only a faithful equality-checking target for
+generic matrices; its supported matrices do not replace the foam lattices.
