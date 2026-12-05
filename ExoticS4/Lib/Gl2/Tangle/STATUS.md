@@ -95,33 +95,54 @@ matrices instead of functions.
 | `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
 | `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
 | `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
-| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. |
+| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. General Gaussian cancellation is `Cx.SplitPivot.homotopyEquiv`, with explicit Schur complement and both corrected maps. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` | Both framed R1 homotopy equivalences, with the four named chain maps from #155. Saddle decomposition, cap/cup contractions, and both homotopies are proved over the equivariant lattice; no sorry. `CurlMaps.lean` preserves the movie import path. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
+| `Reidemeister/Two.lean` | Both RII orientations: explicit `antiparallelEquiv` and `parallelEquiv`, projection, inclusion, and contracting homotopy; all cap/cup, sphere, and signed middle identities proved in `TwoFoams`, `TwoRelations`, and `TwoParallel`. `Contraction`, `FourTerm`, and `FourTermSwap` connect the actual cubes to the diamond contraction. No `sorry` or assumed RII maps (F l.1272-1283). |
 | `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
 | `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. The second positive pivot is proved in `ThreeSecondPivot.lean`; negative pivots and Gaussian cancellation remain open. No new `sorry`. |
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no cancellation or R3 equivalence is asserted. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
+## General Gaussian elimination (k4r1)
+
+`Local.lean` now provides `Cx.SplitPivot`: a raw splitting of a finite graded complex into
+surviving terms and two blocks in adjacent homological degrees, together with an isomorphism
+equal to the differential between those blocks. Its fields are only the graded raw
+inclusions/projections, their elementary split identities, and the pivot equation.
+
+`SplitPivot.homotopyEquiv` constructs the reduced complex and both chain maps. The old
+complex contracts to it by the negative embedded inverse pivot. `complex_d`, `hom_f` and
+`inv_f` give the Schur-complement differential and the two correction formulas. Square-zero,
+chain-map equations, exact survivor cancellation and the original-side homotopy are all
+proved, rather than supplied as hypotheses. This works over any preadditive category and
+passes through additive functors using `Cx.HEquiv.map`.
+
+Callers supply their finite splitting and chosen pivot; the API does not search for pivots
+or choose an index complement. Applying it to the concrete RII/RIII cubes remains with their
+workers. No geometric or movie-sign assertion follows from this algebraic cancellation.
+
 ## Skeleton (statements with `sorry`)
 
 | File | Statement |
 |---|---|
-| `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
+| `Reidemeister/Three.lean` | `reidemeisterThree`: the comparison between braid words remains scaffolded; vertex delooping is proved. |
 
 Both curl statements and their resolutions are proved. The four
 bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
 `00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
-`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
-homotopies remain to be constructed (worker k4r2).
+`swapArcs`. No correction to the RII statements was needed. Both orientations now have
+explicit chain maps and contracting homotopies in `Two.lean`, with no `sorry` in either
+equivalence.
 
 The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
 The algebraic sweep-around target and its remaining geometric inputs are recorded below.
-The diagram evaluator, Morse maps and four R1 chain maps now exist. **Parallel R2 and R3 forward
-and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
-definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
+The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2 forward and inverse
+maps are available** as `antiparallelEquiv.hom` / `.inv` and `parallelEquiv.hom` / `.inv`.
+R3 maps and the remaining event-map packaging are still open (K.4.D.Rmaps); never choose
+explicit maps from an admitted `Nonempty` statement.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
 arbitrary chain maps given the name of a movie move. After constructing those clips, use
 Bar-Natan Section 8.3 / Astra 3.E: bending and cancellation, simple local Hom space, then a
@@ -253,7 +274,7 @@ generic matrices; its supported matrices do not replace the foam lattices.
 
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
    expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
-2. Reidemeister II and III as `Cx.HEquiv`, and general Gaussian elimination. Both R1
+2. Parallel Reidemeister II and Reidemeister III as `Cx.HEquiv`. Both R1
    equivalences are proved in `Reidemeister/One.lean`, with the named maps from #155.
    Neck cutting, delooping and elementary split two-term cancellation are proved in
    `Local.lean`.
