@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Our own build outputs, keyed on the dependency pins; Mathlib and Tau Ceti
+      # oleans come from their own caches below.
+      - name: Restore project build
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Fetch dependencies
+        run: lake env true
+
+      - name: Mathlib cache
+        run: lake exe cache get
+
+      - name: Tau Ceti cache
+        working-directory: .lake/packages/TauCeti
+        run: bash scripts/lake-cache-get.sh .
+
+      - name: Build
+        run: lake build 2>&1 | tee build.log
+
+      - name: Summarise sorries
+        if: always()
+        run: |
+          echo "declarations using sorry: $(grep -c "declaration uses 'sorry'" build.log || true)" >> "$GITHUB_STEP_SUMMARY"
