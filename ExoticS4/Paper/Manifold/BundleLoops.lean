@@ -17,7 +17,7 @@ the two conjugation relations proved here for `BundleSpace`:
 * `loopB_conj`: `γ · b ≃ b · (halfTwist 1 ∘ γ)`, that is `b⁻¹ γ b = σ₁(γ)` in path order,
 * `loopC_conj`: `γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)`, that is `x₅⁻¹ γ x₅ = σ₂²(γ)`,
 
-for every loop `γ` in the fiber `ℂ ∖ {-1, 1, 3}` based at `fiberBase = -3i`, a point fixed by
+for every loop `γ` in the fiber `ℂ ∖ {-1, 1, 3}` based at `fiberBase = 3i`, a point fixed by
 both twists ("the basepoint near `z` in the stationary part", X l.734). Here `b = loopB` and
 `x₅ = loopC` are the loops at the fixed fiber coordinate `fiberBase` whose base coordinates run
 once counterclockwise around `0`, respectively `1`, along three straight segments. These are the
@@ -110,8 +110,11 @@ theorem pw_of_lowerRight (s : ℝ) {w : ℂ} (h : w.im < 0) (h' : 1 / 2 < w.re) 
 
 /-! ### Base points -/
 
-/-- The base point of the fiber: a point fixed by both twists. -/
-noncomputable def fiberBase : ℂ := ⟨0, -3⟩
+/-- The base point of the fiber: a point fixed by both twists. It lies above the holes, so that
+the Artin loops with straight tails to `p, q, y` have product `p q y` (in path order) enclosing
+the three holes counterclockwise, as in X l.734-735; with this choice `σ₁(q) = p` and
+`σ₁(p) = p q p⁻¹`, the form of (2.4). -/
+noncomputable def fiberBase : ℂ := ⟨0, 3⟩
 
 /-- Corners of the base loops: upper left, lower left, the point `1/4` of the interval `(0, 1)`,
 lower right and upper right. -/
