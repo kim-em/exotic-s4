@@ -15,6 +15,9 @@ jobs:
     name: build
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      # Tau Ceti uses Lake's artifact store; retain it with the pinned packages.
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/packages/.lake-cache
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +44,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .lake/packages
-          key: packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          key: packages-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
       - name: Fetch dependencies
         if: steps.packages.outputs.cache-hit != 'true'
@@ -54,7 +57,12 @@ jobs:
       - name: Tau Ceti cache
         if: steps.packages.outputs.cache-hit != 'true'
         working-directory: .lake/packages/TauCeti
-        run: bash scripts/lake-cache-get.sh .
+        run: |
+          bash scripts/lake-cache-get.sh .
+          if grep -q '^LAKE_ARTIFACT_CACHE=false$' "$GITHUB_ENV"; then
+            echo "Tau Ceti cache fetch failed; refusing a source rebuild."
+            exit 1
+          fi
 
       # Save complete dependency caches before project checks, so a lint failure
       # does not force another dependency download on the next run.
@@ -69,6 +77,7 @@ jobs:
         shell: bash
         run: |
           python3 scripts/generate-lint-imports.py
+          python3 scripts/check-dependency-cache.py
           lake build 2>&1 | tee build.log
 
       - name: Lint

@@ -20,3 +20,9 @@ After fixing existing violations, regenerate imports, build, and run
 `lake lint -- --update`, then `lake lint` to verify. The update command may exit
 with status 1 while recording new violations. Review the baseline diff rather
 than accepting new exceptions without checking whether they are trivial to fix.
+
+CI sets `LAKE_CACHE_DIR` to `.lake/packages/.lake-cache` so the manifest-keyed
+package cache includes Tau Ceti's downloaded artifacts as well as its sources.
+Before compiling the project, `check-dependency-cache.py` restores all directly
+imported Mathlib/Tau Ceti modules using `lake --no-build build`; a missing artifact
+fails CI instead of starting a dependency source build.
