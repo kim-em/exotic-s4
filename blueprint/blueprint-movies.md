@@ -258,6 +258,28 @@ it does not make those theorems consequences of matching-object categories.
   against the standard Euclidean orientation. Neither pole-change ambient isotopy
   nor K.7 transport/evaluation invariance follows from this diffeomorphism.
 
+* `EmbeddedPerturbation.lean` (GM.2e): a smooth ambient displacement with Lipschitz
+  constant below one gives an explicit straight-line isotopy through embeddings.
+  For compactly supported displacements, relative isotopy extension realizes that
+  motion on any prescribed compact set, after `smoothTransition`, by a compactly
+  supported diffeotopy fixing the entire complement of a supplied open region.
+  The height-direction specialization realizes a supplied ambient scalar increment
+  exactly. No arbitrary surface-height perturbation has yet been extended to such
+  an ambient increment.
+* `FramedPerturbation.lean` (GM.2e): applies that construction to the actual compact
+  `SurfaceData` carrier, including carriers with holes. The full defining function
+  is transported by the inverse diffeomorphism and is unchanged on the protected
+  exterior; the holes move by the same map. A collar is protected by placing it in
+  that exterior. This does not yet assemble labelled filling charts or adapt a cut
+  hierarchy.
+* `EmbeddedHeight.lean` (GM.2e): a **supplied small ambient Morse lift** gives an
+  actual relatively ambient-isotopic embedding with finite regular critical bands.
+  This uses the factored `nonempty_heightBands_of_isMorse` in `Height.lean`.
+  Existence of a small ambient lift of an arbitrary relative scalar perturbation,
+  separation of critical point heights, and generic double/triple/branch projection
+  strata are still open. Bands do not assert product slabs or single elementary
+  events, so GM.2 and K.12 remain incomplete.
+
 ### 6.1 Frozen framed event specification (GM.1e)
 
 `FramedDiagram.lean` and `FramedVocabulary.lean` freeze the **interface and required

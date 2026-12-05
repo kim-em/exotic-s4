@@ -50,6 +50,18 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
   are degenerate, and proves both chain support bounds. The degree-zero identity theorem
   above identifies the removed arrow module with the matching-idempotent part.
 
+- `Hochschild/LengthZero.lean`: diagonal coefficient functionals descend through all
+  tensor multilinearity relations, and split the inclusion of named object identities.
+- `IdentitySector.lean`: specializes those functionals to actual undotted disk coordinates,
+  proves independence of the matching identity tensors, proves that they span precisely
+  bidegree `(0,0)`, and constructs free-module equivalences for both positive and relative
+  normalized chains. The equivalence has its named-generator formula proved.
+- `Paper/PlanarHom/AnnularIdentityRank.lean`: the existing crossingless-matching count gives
+  `catalan m` for both chain sectors and both `H^{0,0}` sectors. The elementary cohomology
+  argument in `AnnularBound.lean` is factored as
+  `GComplex.finrank_Hdeg_zero_of_adjacent`, independent of a cut-model instance or the
+  Brundan–Stroppel input.
+
 No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
 arc multiplication; they do not assume a replacement multiplication or a cut model.
 
@@ -69,7 +81,11 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
    and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
    Merged Route S PR #169 adds strict maps of bar composites, and #185 adds the natural
-   left-unit map; reassociation/coherence and K.9 remain open and currently unclaimed.
+   left-unit map; #193 adds the natural right-unit map. PR #209 supplies only a linear Fubini equivalence; dg reassociation and K.0
+   coherence remain open. Merged PR #192 constructs normalized general-dg ordinary and twisted
+   trace tensor modules and their square-zero internal differential, but explicitly leaves
+   the cyclic boundary, shuffle composition, category-valued trace, and dg Fubini open.
+   It does not identify those modules with the positive matching chains above.
    Merged bar-worker #159 (change of rings) and #175 (bar-length filtration) do not supply
    that trace. The evaluations from positive chains in #187 likewise do not construct an
    enhanced disk coend or geometric trace. These interfaces cannot yet supply annular
