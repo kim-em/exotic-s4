@@ -29,8 +29,9 @@ cobordisms in an arbitrary ambient web, and planar composition is functorial by 
 `IsFoam P k W W' d M` says that `M` is a `k`-linear combination of composites of these, of
 degree `d`. The degree is `-χ` plus half the number of boundary points (F l.1279-1280), so that
 identities have degree `0`. The matrices of this form are the morphisms of the category
-`FoamCat P k C` of webs with `C` cut points and a quantum shift. A web with shift `n` is `qⁿ W`
-in the convention of F l.1200: a cobordism of degree `d` is a morphism `qⁿ W ⟶ q^(n+d) W'`.
+`FoamCat P k C` of webs with `C` cut points and a quantum shift. A cobordism of degree `d` is a
+morphism from `W` with shift `n` to `W'` with shift `n + d`. In the convention of F l.1200,
+where `qʲ` raises the degrees of a Hom space by `j`, the web `W` with shift `n` is `q⁻ⁿ W`.
 
 Because the generic fibre is faithful on cobordisms modulo Bar-Natan's relations (the morphism
 spaces are free over `k[T]`, F Lemma 2.2), this lattice is the Bar-Natan category of flat tangles
@@ -64,10 +65,10 @@ noncomputable def dotMat [Invertible (2 : R)] (W : Web C E) (p : E) :
     Matrix (E → Bool) (E → Bool) R :=
   Matrix.diagonal fun σ => chi (W.Adm σ) * P.dot p σ
 
-/-- The saddle at the tails of the arcs `a` and `a'`. -/
+/-- The saddle at the tails of the arcs `a` and `a'`. A colouring with `σ a = σ a'` is a state
+of `W` exactly when it is a state of `W.surgery a a'` (`Web.surgery_adm_iff`). -/
 noncomputable def saddleMat (W : Web C E) (a a' : E) : Matrix (E → Bool) (E → Bool) R :=
-  Matrix.diagonal fun σ =>
-    chi (W.Adm σ ∧ (W.surgery a a').Adm σ ∧ σ a = σ a') * (P.r (σ a) : R)
+  Matrix.diagonal fun σ => chi (W.Adm σ ∧ σ a = σ a') * (P.r (σ a) : R)
 
 /-- The birth of a circle. -/
 noncomputable def birthMat (W : Web C E) : Matrix (E → Bool) (Option E → Bool) R :=
@@ -89,8 +90,8 @@ theorem supported_saddleMat (W : Web C E) (a a' : E) :
     Supported W (W.surgery a a') (W.saddleMat P a a') := by
   rw [saddleMat]
   refine supported_diagonal (W := W) (W' := W.surgery a a') rfl fun σ h => ?_
-  obtain ⟨h₁, h₂, h₃⟩ := of_chi_mul_ne_zero h
-  exact ⟨h₁, h₂, funext fun c => (apply_swap_of_eq h₃ _).symm⟩
+  obtain ⟨h₁, h₂⟩ := of_chi_mul_ne_zero h
+  exact ⟨h₁, (surgery_adm_iff h₂).2 h₁, funext fun c => (apply_swap_of_eq h₂ _).symm⟩
 
 theorem supported_birthMat (W : Web C E) : Supported W W.addCircle (W.birthMat P) := by
   intro σ τ h
@@ -208,7 +209,8 @@ structure FoamCat {R : Type*} [CommRing R] (P : Pigments R) (k : Type*) (C : Typ
   [decEq : DecidableEq E]
   /-- The web. -/
   web : Web C E
-  /-- The quantum shift: the object is `q ^ shift` times the web. -/
+  /-- The quantum shift: a cobordism of degree `d` raises it by `d`. The object is `q ^ (-shift)`
+  times the web in the convention of F l.1200. -/
   shift : ℤ
 
 namespace FoamCat

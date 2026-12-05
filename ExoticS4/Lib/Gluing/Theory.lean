@@ -33,7 +33,7 @@ general form.
 namespace ExoticS4
 
 open scoped Manifold ContDiff
-open TensorProduct
+open TensorProduct Metric
 
 variable {k : Type}
 
@@ -45,6 +45,24 @@ structure Cut (X : ClosedSmooth4) where
   f : X → ℝ
   smooth : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ f
   regular : ∀ x, f x = 0 → mfderiv (𝓡 4) 𝓘(ℝ, ℝ) f x ≠ 0
+
+/-- A lasagna filling of `X` lies on the positive side of a cut: its surface and its input
+balls are contained in `{f > 0}`. Such a filling is transverse to the cutting face, with empty
+cut tangle, and its part in `{f ≤ 0}` is the empty filling. -/
+def Filling.IsPositive {H : FramedLink → Type} {X : ClosedSmooth4} {o : X.Orientation}
+    {c : SurfaceData X} (cut : Cut X) (F : Filling H X o c) : Prop :=
+  (∀ x ∈ F.surface.carrier, 0 < cut.f x) ∧
+    ∀ i, ∀ y ∈ closedBall (0 : E4) 1, 0 < cut.f (F.chart i y)
+
+/-- Parallel torus pairs in a cap on the positive side of a cut lie on the positive side. -/
+theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmooth4}
+    (o : X.Orientation) (cut : Cut X) (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p))
+    (j : ℕ) :
+    (Filling.torusPairs H o (SurfaceData.empty X) cap.injective cap.isLocalDiffeomorph
+      j).IsPositive cut := by
+  refine ⟨?_, fun i => i.elim0⟩
+  rintro x ⟨p, -, rfl⟩
+  exact h p
 
 /-- **Nodes F.7, F.8(1)**: the lifted one-colour tangle category `C(M)` of a closed cutting face
 (F l.231-236, 313-376), with its objects coming from actual links.
@@ -71,11 +89,16 @@ oriented four-manifold cut in two pieces.
   category ("reflection identifies their actions there as a right and a left action",
   X l.246-248).
 * `V = capPos ⊗^L_{C(M)} capNeg`: the pasting formula (1.2) for a closed face (X l.249-262).
-* `fromLasagna`: "There is a linear map from ordinary fillings ... to its cohomology"
-  (F l.275-277).
-* `fromLasagna_torus`: "A transverse filling maps to the length-zero pairing at its actual cut
-  tangle" (F l.277), for parallel torus pairs inside a cap on the positive side, where the cut
-  tangle is empty. -/
+* `evalFilling`: "There is a linear map from ordinary fillings ... to its cohomology"
+  (F l.275-277), as a function on the lasagna fillings of `X` which respects the three relations
+  of the skein module (`evalFilling_isotopic`, `evalFilling_subst`, `evalFilling_add`,
+  `evalFilling_smul`). The linear map `ClosedEvaluation.fromLasagna` out of the skein quotient
+  is constructed from it by `Skein.lift`.
+* `pos`, `evalFilling_pos`: "A transverse filling maps to the length-zero pairing at its actual
+  cut tangle" (F l.277), for the fillings lying in `{f > 0}`: the cut tangle is empty, the part
+  in `{f ≤ 0}` is the empty filling, and `pos F` is the class of `F` in the cap of `{f ≥ 0}`.
+  The torus classes `ClosedEvaluation.torusPos` are the values of `pos` on the fillings
+  `Filling.torusPairs`. Transverse fillings with non-empty cut tangle are not recorded. -/
 structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : ClosedSmooth4)
     (o : X.Orientation) (cut : Cut X) where
   /-- The theory of the cutting face. -/
@@ -88,16 +111,70 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
   emptyNeg : (capNeg.obj face.vacObj).V
   emptyNeg_closed : (capNeg.obj face.vacObj).d emptyNeg = 0
   emptyNeg_deg : emptyNeg ∈ (capNeg.obj face.vacObj).deg 0 0
-  /-- The filling of `{f ≥ 0}` by `j` parallel torus pairs in a cap on that side. -/
-  torusPos : ∀ cap : TorusCap X, (∀ p, 0 < cut.f (cap.ι p)) → ℕ → (capPos.obj face.vacObj).V
-  torusPos_closed : ∀ cap h j, (capPos.obj face.vacObj).d (torusPos cap h j) = 0
-  torusPos_deg : ∀ cap h j, torusPos cap h j ∈ (capPos.obj face.vacObj).deg 0 0
-  /-- The map from the ordinary lasagna module. -/
-  fromLasagna : L.S X o →ₗ[k] (DGCat.barTensor capPos capNeg).H
-  fromLasagna_torus : ∀ cap h j,
-    fromLasagna (L.torusPairs X o cap j) =
-      DGCat.barClass capPos capNeg face.vacObj (torusPos cap h j) emptyNeg
-        (torusPos_closed cap h j) emptyNeg_closed emptyNeg_deg
+  /-- The element of the cap of `{f ≥ 0}` defined by a filling lying in `{f > 0}`. -/
+  pos : ∀ F : Filling L.algebra.H X o (SurfaceData.empty X), F.IsPositive cut →
+    (capPos.obj face.vacObj).V
+  pos_closed : ∀ F hF, (capPos.obj face.vacObj).d (pos F hF) = 0
+  pos_deg : ∀ F hF, pos F hF ∈ (capPos.obj face.vacObj).deg 0 0
+  /-- The evaluation of a lasagna filling of `X`. -/
+  evalFilling : Filling L.algebra.H X o (SurfaceData.empty X) →
+    (DGCat.barTensor capPos capNeg).H
+  evalFilling_isotopic : ∀ F F', F.Isotopic F' → evalFilling F = evalFilling F'
+  evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
+    (G : BallFilling L.algebra.H (F.link i))
+    (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
+    L.algebra.ev G = F.label i → evalFilling F = evalFilling F'
+  evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
+    (v w : L.algebra.H (F.link i)),
+    evalFilling (F.updateLabel i (v + w)) =
+      evalFilling (F.updateLabel i v) + evalFilling (F.updateLabel i w)
+  evalFilling_smul : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
+    (a : k) (v : L.algebra.H (F.link i)),
+    evalFilling (F.updateLabel i (a • v)) = a • evalFilling (F.updateLabel i v)
+  evalFilling_pos : ∀ F hF,
+    evalFilling F =
+      DGCat.barClass capPos capNeg face.vacObj (pos F hF) emptyNeg
+        (pos_closed F hF) emptyNeg_closed emptyNeg_deg
+
+namespace ClosedEvaluation
+
+variable [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut X}
+  (E : ClosedEvaluation k L X o cut)
+
+/-- **The map from the ordinary lasagna module** (F l.275-277), constructed from the evaluation
+of fillings: it is the linear map out of the skein quotient induced by `evalFilling`. -/
+noncomputable def fromLasagna : L.S X o →ₗ[k] (DGCat.barTensor E.capPos E.capNeg).H :=
+  Skein.lift E.evalFilling E.evalFilling_isotopic E.evalFilling_subst E.evalFilling_add
+    E.evalFilling_smul
+
+/-- On the class of a filling the map is the evaluation of the filling. -/
+@[simp] theorem fromLasagna_cls (F : Filling L.algebra.H X o (SurfaceData.empty X)) :
+    E.fromLasagna (L.cls F) = E.evalFilling F :=
+  Skein.lift_mk _ _ _ _ _ F
+
+/-- The filling of `{f ≥ 0}` by `j` parallel torus pairs in a cap on that side: the value of
+`pos` on the filling `Filling.torusPairs`. -/
+noncomputable def torusPos (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
+    (E.capPos.obj E.face.vacObj).V :=
+  E.pos _ (Filling.torusPairs_isPositive L.algebra.H o cut cap h j)
+
+theorem torusPos_closed (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
+    (E.capPos.obj E.face.vacObj).d (E.torusPos cap h j) = 0 :=
+  E.pos_closed _ _
+
+theorem torusPos_deg (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
+    E.torusPos cap h j ∈ (E.capPos.obj E.face.vacObj).deg 0 0 :=
+  E.pos_deg _ _
+
+/-- "A transverse filling maps to the length-zero pairing at its actual cut tangle" (F l.277),
+for parallel torus pairs inside a cap on the positive side, where the cut tangle is empty. -/
+theorem fromLasagna_torus (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
+    E.fromLasagna (L.torusPairs X o cap j) =
+      DGCat.barClass E.capPos E.capNeg E.face.vacObj (E.torusPos cap h j) E.emptyNeg
+        (E.torusPos_closed cap h j) E.emptyNeg_closed E.emptyNeg_deg :=
+  (E.fromLasagna_cls _).trans (E.evalFilling_pos _ _)
+
+end ClosedEvaluation
 
 /-- The complex `V(X)` of a two-piece decomposition (X l.260-262). -/
 noncomputable abbrev ClosedEvaluation.V [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4}

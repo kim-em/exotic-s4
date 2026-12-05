@@ -23,7 +23,8 @@ matrices instead of functions.
   saddles (`r_s`, degree 1), births and deaths (`r_s⁻¹`, degree -1) and renamings, with
   `P : Pigments R` from layer 1. This is the image of the cobordism category in the generic
   fibre, which is faithful because the morphism spaces are free over `k[T]` (F Lemma 2.2).
-* `FoamCat P k C`: webs with a quantum shift; a `k`-linear category.
+* `FoamCat P k C`: webs with a quantum shift; a `k`-linear category. A cobordism of degree `d`
+  raises the shift by `d`.
 
 ## Done (builds, no `sorry`)
 
@@ -31,3 +32,48 @@ matrices instead of functions.
 |---|---|
 | `Web.lean` | `Web`, `Web.Adm`, surgery, `addCircle`, `relabel`, and the planar operations `tensor` (disjoint union), `reindex` (glue ends), `reglue` (permute incoming ends); matrices on colourings, `Web.Supported`, `Web.proj`, `Web.tmul` with the interchange law `tmul_mul_tmul`. |
 | `Foam.lean` | generator matrices, `IsFoam` (closed under the planar operations by construction), `IsFoam.supported`, the `k`-linear category `FoamCat P k C`. |
+| `Cx.lean` | `Cx A`: finite complexes over the additive envelope `Mat_ A` with a degree function; chain maps, `Cx.Homotopic`, `Cx.HEquiv` (refl, symm, trans); additive functors act (`Cx.map`, `HEquiv.map`). `Pairing`: biadditive functors of two variables. |
+| `Planar.lean` | the functors `FoamCat.reindex f` (glue ends), `FoamCat.reglue θ` (permute incoming ends) and the pairing `FoamCat.tensor` (disjoint union; functoriality is the interchange law). |
+| `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
+| `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
+| `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+
+## Conventions checked against F
+
+* Degrees: F l.1279-1280 gives `-χ + (|P| + |Q|)/2` plus 2 per dot. Saddle between two-strand
+  tangles: `-1 + 2 = 1`; birth and death: `-1`; identity: `0`. These are the degrees in `IsFoam`.
+* Shift convention. In `FoamCat` a cobordism of degree `d` goes from shift `n` to shift `n + d`.
+  F l.1200 has `qʲ` raising the degrees of Hom spaces by `j`, so shift `n` here is F's `q⁻ⁿ`.
+* F l.1281-1282 (positive crossing: oriented smoothing at `h = 0`, other at `h = -1`; positive
+  curl shifts by `q⁻¹` with no shift in `h`) determine the quantum shifts: the positive crossing
+  is `q (other) ⟶ (oriented)` in F's notation, shifts `-1, 0` here. See the module docstring of
+  `Crossing.lean` for the curl computation. F does not state the shifts of the crossing complex
+  itself, only the curl normalization; the two sentences are consistent with each other and with
+  the degree formula. No convention problem found so far, but the curl computation is not yet a
+  theorem.
+* Which smoothing is "oriented" needs the orientation of the tangle. A web here is oriented by
+  its shading, so `posCrossing` and `negCrossing` take the smoothing as an argument.
+
+## The fibre `T = 0`
+
+Per decision S5 (`blueprint/blueprint-F.md` 5.7) only `T = 0` over a field is needed. `FoamCat`
+is the lattice over `k[T]` in the generic fibre, like `Arc` in layer 1. All complexes, chain maps
+and homotopies are built in `FoamCat`; `Cx.map` and `HEquiv.map` carry them through any additive
+functor, in particular through reduction modulo `T`. Not done: the quotient `FoamCat₀` (as
+`Arc₀` in `Lib/Gl2/Fibre.lean`), and the comparison functor from the full subcategory of
+`FoamCat` on webs without closed components to `Arc`.
+
+## Not done
+
+1. The complex of a whole tangle diagram as an iterated `compose` of crossings (a diagram
+   datatype and its evaluation). `compose` handles two inputs.
+2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Missing for R I: neck cutting
+   (`proj` of a web with a circle is the sum of the two dotted death-birth composites), hence
+   delooping, and Gaussian elimination in `Cx`. R II and R III then follow Bar-Natan's
+   arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
+3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
+   and its matrix is `r_s` with no sign choice; the claim to be checked is that this is the
+   sign-coherent choice, i.e. that the Reidemeister and movie maps built from these saddles
+   satisfy the movie moves on the nose.
+4. Composition of `reindex` functors and associativity of `tensor` up to relabelling (operad
+   axioms of the planar algebra).
