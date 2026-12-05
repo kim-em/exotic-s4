@@ -32,7 +32,8 @@ The cyclotomic degrees and disjointness are treated in `CyclotomicTrace.lean` an
 bounds their field degree by a divisor of four. `GaussVariable.lean` proves independence of
 the two residue parameters and preservation of the value group. `CyclotomicReduction.lean`
 proves that the active markers remain distinct up to inversion after good reduction.
-The simultaneous choice of good reduction and assembly of the proposition remain open.
+`GoodReduction.lean` selects one good place for finitely many integral tests before choosing
+both prime sequences. Assembling the geometric inputs to Proposition 3.3 remains open.
 -/
 
 @[expose] public section

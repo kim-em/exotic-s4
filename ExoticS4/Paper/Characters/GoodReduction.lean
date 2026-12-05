@@ -1,0 +1,88 @@
+module
+
+public import ExoticS4.Paper.Characters.GoodPrime
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.NumberTheory.NumberField.Basic
+import Mathlib.Data.Nat.Prime.Infinite
+import Mathlib.RingTheory.Norm.Basic
+import TauCeti.RingTheory.Norm.NonZeroDivisors
+
+/-!
+# A common residue characteristic for the auxiliary tests
+
+In Proposition 3.3 finitely many denominators, discriminants and nonvanishing
+tests are evaluated at algebraic auxiliary points before the prime is chosen.
+In an integral model finite and free over the integers, the norm of the product
+of these values bounds all exceptional residue characteristics.
+-/
+
+@[expose] public section
+
+namespace ExoticS4.Characters
+
+open Ideal
+
+/-- Every residue characteristic larger than the norm bound preserves all the
+specified nonzero values, at every prime above it. This applies in particular
+with `A` the ring of integers of the auxiliary number field. -/
+theorem exists_good_reduction_bound {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
+    [Module.Free ℤ A] [Module.Finite ℤ A] (T : Finset A) (hT : ∀ a ∈ T, a ≠ 0) :
+    ∃ B : ℕ, ∀ ℓ : ℕ, ℓ.Prime → B < ℓ →
+      (∃ Q : Ideal A, Q.IsMaximal ∧ Q.LiesOver (span {(ℓ : ℤ)})) ∧
+      ∀ Q : Ideal A, Q.LiesOver (span {(ℓ : ℤ)}) → ∀ a ∈ T, Ideal.Quotient.mk Q a ≠ 0 := by
+  classical
+  let x := ∏ a ∈ T, a
+  let N := Algebra.norm ℤ x
+  have hx : x ≠ 0 := Finset.prod_ne_zero_iff.mpr hT
+  have hN : N ≠ 0 := Algebra.norm_ne_zero_iff.mpr hx
+  refine ⟨N.natAbs, fun ℓ hℓ hlarge ↦ ?_⟩
+  have hp : Prime (ℓ : ℤ) := Nat.prime_iff_prime_int.mp hℓ
+  let : (span {(ℓ : ℤ)}).IsMaximal :=
+    ((span_singleton_prime hp.ne_zero).mpr hp).isMaximal (by simpa using hp.ne_zero)
+  refine ⟨exists_maximal_ideal_liesOver_of_isIntegral (S := A) _, ?_⟩
+  intro Q hQ a ha hzero
+  have hm : a ∈ Q := Ideal.Quotient.eq_zero_iff_mem.mp hzero
+  have hax : a ∣ x := Finset.dvd_prod_of_mem id ha
+  obtain ⟨c, hc⟩ := hax.trans (Algebra.dvd_algebraMap_norm (R := ℤ) x)
+  have hnQ : algebraMap ℤ A N ∈ Q := hc ▸ Q.mul_mem_right c hm
+  have hn : N ∈ span {(ℓ : ℤ)} := hQ.over ▸ (show N ∈ Q.under ℤ from hnQ)
+  have hd : ℓ ∣ N.natAbs := Int.natCast_dvd.mp (mem_span_singleton.mp hn)
+  exact (Nat.not_le_of_lt hlarge) (Nat.le_of_dvd (Int.natAbs_pos.mpr hN) hd)
+
+/-- The residue prime can meet an arbitrary lower bound at the same time as
+all the tests. -/
+theorem exists_common_good_prime {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
+    [Module.Free ℤ A] [Module.Finite ℤ A] (T : Finset A) (hT : ∀ a ∈ T, a ≠ 0) (b : ℕ) :
+    ∃ ℓ : ℕ, ℓ.Prime ∧ b < ℓ ∧ ∃ Q : Ideal A, Q.IsMaximal ∧ Q.LiesOver (span {(ℓ : ℤ)}) ∧
+      ∀ a ∈ T, Ideal.Quotient.mk Q a ≠ 0 := by
+  obtain ⟨B, hB⟩ := exists_good_reduction_bound T hT
+  obtain ⟨ℓ, hlt, hℓ⟩ := Nat.exists_infinite_primes (max B b + 1)
+  obtain ⟨⟨Q, hmax, hover⟩, hgood⟩ := hB ℓ hℓ (by omega)
+  exact ⟨ℓ, hℓ, by omega, Q, hmax, hover, hgood Q hover⟩
+
+/-- In the order of choices of Proposition 3.3, first fix a common place at
+which all integral tests survive. Then choose the two interlaced sequences of
+distinct primes with their prescribed periodicity and growing `ℓ`-parts. -/
+theorem exists_good_prime_pairs {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
+    [Module.Free ℤ A] [Module.Finite ℤ A] (T : Finset A) (hT : ∀ a ∈ T, a ≠ 0)
+    {a₁ a₂ r₁ r₂ : ℕ} (ha₁ : a₁ ≠ 0) (ha₂ : a₂ ≠ 0)
+    (hr₁ : r₁.Coprime a₁) (hr₂ : r₂.Coprime a₂) (b : ℕ) :
+    ∃ ℓ : ℕ, ℓ.Prime ∧ max 2 b < ℓ ∧ ¬ ℓ ∣ a₁ ∧ ¬ ℓ ∣ a₂ ∧
+      ∃ Q : Ideal A, Q.IsMaximal ∧ Q.LiesOver (span {(ℓ : ℤ)}) ∧
+      (∀ a ∈ T, Ideal.Quotient.mk Q a ≠ 0) ∧ ∃ p q : ℕ → ℕ, ℓ < p 0 ∧
+        ∀ i, p i < q i ∧ q i < p (i + 1) ∧
+          (p i).Prime ∧ p i ≡ r₁ [MOD a₁] ∧ ℓ ^ i ∣ p i - 1 ∧
+          (q i).Prime ∧ q i ≡ r₂ [MOD a₂] ∧ ℓ ^ i ∣ q i - 1 := by
+  obtain ⟨ℓ, hℓ, hbound, Q, hQ, hplace, hgood⟩ :=
+    exists_common_good_prime T hT (max (max 2 b) (max a₁ a₂))
+  have h₁ : ¬ ℓ ∣ a₁ := fun h ↦ (by omega : a₁ < ℓ).not_ge (Nat.le_of_dvd (by omega) h)
+  have h₂ : ¬ ℓ ∣ a₂ := fun h ↦ (by omega : a₂ < ℓ).not_ge (Nat.le_of_dvd (by omega) h)
+  choose p hp using fun i m ↦ exists_prime_congruent ha₁ hℓ h₁ hr₁ i m
+  choose q hq using fun i m ↦ exists_prime_congruent ha₂ hℓ h₂ hr₂ i (p i m)
+  let bound : ℕ → ℕ := Nat.rec ℓ q
+  refine ⟨ℓ, hℓ, by omega, h₁, h₂, Q, hQ, hplace, hgood, fun i ↦ p i (bound i),
+    fun i ↦ q i (bound i), (hp 0 ℓ).1, fun i ↦ ?_⟩
+  exact ⟨(hq i _).1, (hp (i + 1) (q i (bound i))).1, (hp i _).2.1, (hp i _).2.2.1,
+    (hp i _).2.2.2, (hq i _).2⟩
+
+end ExoticS4.Characters
