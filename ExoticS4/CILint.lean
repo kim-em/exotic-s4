@@ -330,8 +330,10 @@ import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.CriticalHeights
 import ExoticS4.Lib.Movie.CutMorse
 import ExoticS4.Lib.Movie.DiscPlacement
+import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
 import ExoticS4.Lib.Movie.Fragmentation
