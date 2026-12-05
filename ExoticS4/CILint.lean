@@ -70,6 +70,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
@@ -95,6 +96,7 @@ import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
+import ExoticS4.Lib.Homological.DGCat.BarFiltration
 import ExoticS4.Lib.Homological.DGCat.BarLength
 import ExoticS4.Lib.Homological.DGCat.BarMap
 import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
@@ -115,6 +117,7 @@ import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.RelativeBound
+import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.Basic
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.ConcentratedHomology
@@ -248,6 +251,8 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.FramedDiagram
+import ExoticS4.Lib.Movie.FramedVocabulary
 import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
