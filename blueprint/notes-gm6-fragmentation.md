@@ -29,8 +29,8 @@ ambient diffeotopy. A source search at the pinned TauCeti revision
 control, shrinking, finite disc configurations and composition, but no smooth
 fragmentation implementation. Isotopy extension on one compact subset alone does
 not construct finitely many local factors covering an arbitrary motion. A proof
-still needs spatial localization and finite time subdivision, with control of the
-residual motion after each factor. The adapter requires one supplied oriented ball
+still needs spatial localization and control of the residual motion after each
+factor. Finite time subdivision is proved in the continuation below. The adapter requires one supplied oriented ball
 for the stationary terminal discrepancy; a general local-chart existence lemma will
 also discharge that routine input when the ambient fragmentation theorem is built.
 
@@ -76,8 +76,8 @@ construction.
 This is fragmentation for the constructed ball-clearing motion. It is not a
 factorization of an arbitrary supplied diffeotopy, and the arbitrary endpoint and
 terminal germ/reindex discrepancy of GM.6a are not discharged by it. The remaining
-step is still the finite time subdivision and spatial localization of arbitrary
-motions, including residual control after each local extension.
+step is spatial localization of arbitrary motions, including residual control after
+each local extension. The continuation below supplies finite C¹ time subdivision.
 
 Paper audit: no counterexample or contradiction was found. F l.587–601 compresses
 the local reduction and relative movie argument; the stronger ambient-fragmentation
@@ -88,3 +88,33 @@ parameter-relative cut, event and collar-pasting assertions remain separate. The
 remaining unverified steps are not demonstrated defects in the paper. No claim about
 Carter–Saito completeness, a cut transverse for all isotopy times, arbitrary chart
 isotopy, or movie-functor realization is made.
+
+## GM.6a continuation: time subdivision
+
+`Movie/TimeSubdivision.lean` constructs the actual subinterval diffeotopy
+`φ_{(1-t)a+tb} ∘ φ_a⁻¹` using TauCeti reparametrization. Its endpoint is exactly
+`φ_b ∘ φ_a⁻¹`. The finite ordered product telescopes to the original final
+map, and each increment fixes every point fixed at all times by the original
+motion. An open neighbourhood of the time diagonal contains a finite monotone
+subdivision, with exact initial/final times. Compactness makes open conditions
+uniform over compact spatial sets. A direct application gives uniform `C⁰`
+control throughout every subinterval of an arbitrary supplied ambient motion.
+
+`Movie/TimeCharts.lean` proves the `C¹` strengthening needed for GM.6a step 1.
+For any finite collection of smooth coordinate charts, compact coordinate subsets
+of their sources, and positive tolerances, one finite subdivision gives strict
+bounds on both displacement and the operator norm of the spatial derivative minus
+the identity. The moved point stays in the chart target. The bounds hold for every
+time in each subinterval, including its endpoints. The spatial derivative depends
+continuously on both time parameters by `ContMDiffAt.fderiv_right`; at equal times
+the coordinate quotient agrees with the identity on an open neighbourhood. Time
+boundary points cause no loss of regularity.
+
+The charts and compact coordinate subsets are inputs to this theorem, rather than
+an asserted partition of unity or spatial factorization. No `C¹` smallness hypothesis
+is assumed: the theorem derives the estimates from the actual smooth diffeotopy.
+No statement in `Geometric.lean` is changed. Spatial fragmentation must still
+construct a finite covering family, localized displacement interpolations with
+jointly smooth inverses, and residual support control. Protected exterior points
+are retained by the time increments; local factors preserving the protected data
+are not yet constructed for an arbitrary isotopy.
