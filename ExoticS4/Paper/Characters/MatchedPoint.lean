@@ -19,33 +19,47 @@ local notation "SL" R => Matrix.SpecialLinearGroup (Fin 2) R
 /-- The two group-presentation comparisons used in X l.857–888, 956–961, one
 for each knot bar. These are geometric data on the existing `BarGroups`. -/
 structure KnotBarPresentation (B : BarGroups) (i : Fin 2) where
-  /-- Meridian and signed longitude on the link component being satellited. -/
+  /-- Meridian on the link component being satellited. -/
   mD : B.piece i.castSucc 1
+  /-- Signed longitude on the link component being satellited. -/
   lD : B.piece i.castSucc 1
-  /-- Meridian and longitude on the crossing circle. -/
+  /-- Meridian on the crossing circle. -/
   mJ : B.piece i.castSucc 1
+  /-- Longitude on the crossing circle. -/
   lJ : B.piece i.castSucc 1
-  /-- Meridian and longitude on the companion. -/
+  /-- Meridian on the companion. -/
   mT : B.piece i.castSucc 2
+  /-- Longitude on the companion. -/
   lT : B.piece i.castSucc 2
+  /-- The peripheral pair on the satellited component commutes. -/
   peripheralD : Commute lD mD
+  /-- The crossing-circle peripheral pair commutes. -/
   peripheralJ : Commute mJ lJ
+  /-- The companion peripheral pair commutes. -/
   peripheralT : Commute lT mT
   /-- The free-pair generators correspond to the two marked self circles. -/
   freeBasis : FreeGroup (Fin 2) ≃* B.piece i.castSucc 0
   /-- The bar group with the two successive peripheral identifications. -/
   equiv : BarGroupOf mD mJ lJ mT lT ≃* B.H i.castSucc
+  /-- The presentation comparison preserves the link-group inclusion. -/
   link_word : ∀ g, equiv (SatelliteRealization.KnotBar.knot (link mJ lJ mT lT mD)
     (link mJ lJ mT lT g)) = B.incl i.castSucc 1 g
+  /-- The presentation comparison preserves the companion inclusion. -/
   companion_word : ∀ g, equiv (SatelliteRealization.KnotBar.knot (link mJ lJ mT lT mD)
     (companion mJ lJ mT lT g)) = B.incl i.castSucc 2 g
+  /-- The presentation comparison reads free words in the chosen free basis. -/
   free_word : ∀ w, equiv (SatelliteRealization.KnotBar.free (link mJ lJ mT lT mD) w) =
     B.incl i.castSucc 0 (freeBasis w)
+  /-- The first free generator represents the first marked self circle. -/
   first_self : B.incl i.castSucc 0 (freeBasis (FreeGroup.of 0)) = B.selfA i.castSucc
+  /-- The second free generator represents the second marked self circle. -/
   second_self : B.incl i.castSucc 0 (freeBasis (FreeGroup.of 1)) = B.selfB i.castSucc
+  /-- The crossing-circle longitude is the recorded companion gluing meridian. -/
   crossing_meridian : B.incl i.castSucc 1 lJ = B.gluingMeridian i
+  /-- The chosen signed longitude agrees with one orientation of the marked longitude. -/
   longitude : B.incl i.castSucc 1 lD = B.long i.castSucc ∨
     B.incl i.castSucc 1 lD = (B.long i.castSucc)⁻¹
+  /-- The external circle is the commutator of the first self circle and signed longitude. -/
   external_circle : B.ext i.castSucc =
     B.selfA i.castSucc * B.incl i.castSucc 1 lD *
       (B.selfA i.castSucc)⁻¹ * (B.incl i.castSucc 1 lD)⁻¹

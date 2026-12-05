@@ -24,7 +24,7 @@ variable {Γ k : Type*} [Group Γ] [Field k]
 noncomputable def linearTrace (T : RankTwoTrace Γ k) : k[Γ] →ₗ[k] k :=
   Finsupp.linearCombination k T.trace ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
-@[simp] theorem linearTrace_of (T : RankTwoTrace Γ k) (g : Γ) :
+theorem linearTrace_of (T : RankTwoTrace Γ k) (g : Γ) :
     T.linearTrace (MonoidAlgebra.of k Γ g) = T.trace g := by
   simp [linearTrace]
 
