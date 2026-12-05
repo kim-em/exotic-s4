@@ -150,6 +150,18 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.10b | `C(x × U; e)` for the pair of pants and the four-holed sphere: two annular pieces glued over three or four strictly commuting actions (inner, outer, front, back) | | `Lib/Strict/` | D+T | M | K.1, K.9 | todo (blocked on K.1, K.9) | blueprint-F 5.9 item 6 (ii); replaces the factorization homology of Lemma X:6.2 |
 | K.5b | interchange slide of a front band and a back band at a torus face, natural in both variables, with its pasting relation | | `Lib/Strict/` | D+T | L | K.2q, K.4, K.5 | todo | needed for positive width (X l.1988-1990, 2026-2030; Theorem F:4.4); blueprint-F 5.9 item 6 (iii) |
 | K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 settled in blueprint-F 5.9 item 6: width zero is strict, positive width needs K.5b; rectification stays conditional on the restatement of F.20 |
+| K.1a | cobordism category of flat tangles, planar operations, signed tensor product of complexes, F l.1181-1200, 1283 | `Web`, `IsFoam`, `FoamCat`, `FoamCat.reindex`, `reglue`, `tensor`, `Cx`, `Cx.HEquiv`, `Pairing.tensor`, `tensorHEquiv`, `FoamCat.compose`, `composeHEquiv` | `Lib/Gl2/Tangle/{Web,Foam,Planar,Cx,CxTensor,Crossing}.lean` | D+T | L | | done | generic fibre lattice over `k[T]`; status in `Lib/Gl2/Tangle/STATUS.md` |
+| K.1b | crossing complexes, F l.1281-1282 | `FoamCat.posCrossing`, `negCrossing` | `Lib/Gl2/Tangle/Crossing.lean` | D | S | K.1a | done | shifts forced by the curl normalization; shift `n` is F's `q⁻ⁿ` |
+| K.1c | fibre `T = 0` of `FoamCat` and comparison with `Arc₀` | new: `FoamCat₀`, functor from webs without closed components to `Arc` | new file under `Lib/Gl2/Tangle/` | D+T | M-L | K.1a | todo | claimable; follow `Lib/Gl2/Fibre.lean` |
+| K.4.loc | neck cutting, delooping, Gaussian elimination in `Cx` | new | `Lib/Gl2/Tangle/Relations.lean` and new files | T | M | K.1a | in progress (tangle agent) | sphere relations done |
+| K.4.R1+ | Reidemeister I, positive curl, F l.1282 | `FoamCat.reidemeisterOne_pos` | `Lib/Gl2/Tangle/Reidemeister/One.lean` | T | M | K.4.loc | in progress (tangle agent) | `sorry` |
+| K.4.R1- | Reidemeister I, negative curl | `FoamCat.reidemeisterOne_neg` | same | T | M | K.4.loc | todo | `sorry`; claimable |
+| K.4.R2a | Reidemeister II, antiparallel | `FoamCat.reidemeisterTwo_antiparallel` | `Lib/Gl2/Tangle/Reidemeister/Two.lean` | T | M-L | K.4.loc | todo | `sorry`; claimable. First step: check the four resolutions listed in `Reidemeister/Basic.lean` |
+| K.4.R2p | Reidemeister II, parallel | `FoamCat.reidemeisterTwo_parallel` | same | T | M-L | K.4.loc | todo | `sorry`; claimable |
+| K.4.D | diagram datatype: a web with a list of signed crossing sites, its cube complex, and elementary movies (Reidemeister and Morse moves at a site) with their chain maps as data | new | new files under `Lib/Gl2/Tangle/` | D | L | K.1a, K.1b | todo | NOT in the skeleton. Blocks the statements of R III, the 15 movie moves, sweep-around and the laws for cobordism maps: these need the chain maps of the moves as definitions, and none is defined yet |
+| K.4.R3 | Reidemeister III | not stated | | T | L | K.4.D or a three-fold `compose` | todo | statement missing |
+| K.4.MM1-15 | Carter-Saito movie moves, one node each | not stated | | T | XL | K.4.D | todo | statements missing |
+| K.7 | sweep-around | not stated | | T | L | K.4.D | todo | statement missing |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 

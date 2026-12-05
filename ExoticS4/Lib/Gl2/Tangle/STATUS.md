@@ -37,6 +37,24 @@ matrices instead of functions.
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
 | `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
 | `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+| `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
+
+## Skeleton (statements with `sorry`)
+
+| File | Statement |
+|---|---|
+| `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
+| `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
+
+These statements were derived by hand from the gluing combinatorics described in
+`Reidemeister/Basic.lean` and have not been validated by a proof or a computation. Whoever
+claims one should first check the resolutions.
+
+Not stated: Reidemeister III, the 15 movie moves, sweep-around, and the identity and composition
+laws for cobordism maps. The movie moves are equalities between composites of the chain maps of
+the Reidemeister and Morse moves, so they need those maps as definitions, inside a diagram with
+other crossings. That needs a diagram datatype (a web with a list of signed crossing sites and
+its cube of resolutions); `compose` only joins two complexes. See row K.4.D of `PLAN.md`.
 
 ## Conventions checked against F
 
