@@ -34,6 +34,8 @@ import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstCE
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstComparison
+import ExoticS4.Lib.ArcGroup.Unipotent.FirstJet
+import ExoticS4.Lib.ArcGroup.Unipotent.FirstJetComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.JetKernels
 import ExoticS4.Lib.ArcGroup.Unipotent.LowDegree
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
@@ -146,6 +148,8 @@ import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.Words
+import ExoticS4.Lib.Homological.Koszul
+import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
@@ -293,10 +297,13 @@ import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.GermTransport
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
+import ExoticS4.Lib.Movie.InputBoundary
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkPole
+import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.Motion
 import ExoticS4.Lib.Movie.NormalFraming
+import ExoticS4.Lib.Movie.NormalGauge
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
 import ExoticS4.Lib.Movie.RadialCollars
@@ -330,6 +337,7 @@ import ExoticS4.Lib.Strict.TorusBandObstruction
 import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
 import ExoticS4.Lib.Strict.TraceFubini
+import ExoticS4.Lib.Strict.TraceGrading
 import ExoticS4.Lib.Strict.TraceInternal
 import ExoticS4.Lib.Strict.TraceModules
 import ExoticS4.Lib.Strict.Unipotent
@@ -361,6 +369,7 @@ import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
 import ExoticS4.Paper.Manifold.BarAttachment
+import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
