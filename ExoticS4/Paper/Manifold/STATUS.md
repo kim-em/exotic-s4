@@ -10,8 +10,8 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. The seam charts, bars, caps, the closed manifold and all
-of the topology (`π₁`, `χ`) are not done.
+model of `O°`, and the torus-linear maps. Four stationary seam collars and two local slots are
+constructed; the other seam collars, geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -26,8 +26,10 @@ is kept as a cross-check only.
 | `Twist.lean` | `twist c θ ρ`: rotation about `c` by `θ ρ(|z - c|²)`; exact inverse `twist c (-θ) ρ`; smoothness; `profile`, `twist_of_le` (rigid rotation inside), `twist_of_ge` (identity outside). |
 | `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, full twist on the components of the overlap; see "Sign of the transition over `C`"). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
 | `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
+| `NodeBasing.lean` | `cornerNodeLoop` is the regular fiber based by a straight tail to `cornerFiberPoint = 1 + i/64`. `loopX7_homotopic_cornerNode` proves it is homotopic to the original `loopX7`, by an upper-half-plane tail homotopy and transport through the region fixed by the full twist. The homotopy and class equality persist in `OSpace`. `fillInv_corner_reference` identifies the point with the fiber coordinate at `(α, β) = (i/8, -i)` in the attaching chart. The base-circle and meridian-radius comparisons with the local filling loops are still open. |
 | `PathSquare.lean` | `pathOn`; `pathOn_homotopic_of_starConvex`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
 | `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = 3i`, above the holes so that straight-tailed Artin loops have product `p q y` counterclockwise; fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and the same for fiber paths between points fixed by the twist (`loopBAt_conj`, `loopCAt_conj`), and `loopBAt_comm`, `loopCAt_comm` for paths fixed pointwise (`[b, y] = 1`, `[x₅, p] = 1`, `[x₇, y] = 1`). `fibA_homotopic_of_starConvex`. `ptA`, `ptB`, `ptA_eq_ptB`. |
+| `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 
@@ -203,8 +205,18 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `{f ∉ punctures, 2 < |f−2|} × {0 < |w−1| < 1/4}`: the stationary pants times a base-end
    annulus (X l.500–512). `stationaryRegionOSpaceChart` also handles arbitrary stationary open
    regions depending on both coordinates. These charts do not yet identify any Table 1 class.
-   Left: collars for seams 0, 3, 6, 7, compatible slot coordinates, and geometric Table 1 markings.
-2. **Bars** (coefficient checks and smooth shears done; geometric bars not started). Open bars
+   `SlotCompatibility.lean` proves exact equality of inverse coordinates on stationary overlaps,
+   including comparison with the earlier fiber-only seam charts. `StationarySlots.lean` gives
+   smooth slot charts `1|4` and `1|7` with target the product of two radius-`1/4` punctured discs,
+   in coordinates `(f−3,w)` and `(f−3,w−1)`. Both agree exactly with seam 1; `1|4` also agrees
+   exactly with seam 4. No seam 7 collar is inferred from the local `1|7` chart.
+   Left: collars for seams 0, 3, 6, 7, the other nine slots, and geometric Table 1 markings.
+   Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
+   l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
+   The exchanged-hole and exceptional-fiber collars also need coordinate descent and the
+   extension through the corner filling.
+2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
+   Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
    bar 45; a cable seam times an interval for bar 67; `H(K)°` for bars 03, 12. `H(K)` needs a
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
@@ -218,25 +230,50 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `2 section − fiber`. `PantsShear.lean` now constructs the explicit maps
    `(u,z) ↦ (u phase(z)^a phase(z−1)^b,z)` on annulus-times-pants coordinates. They preserve
    fiber radius, are smooth both ways, have exact inverses, and compose by adding exponents.
-   The winding-number comparison with the three marked boundary legs remains open;
-   `boundaryExponent = (a,b,−a−b)` records an exponent convention, not a degree theorem.
-   The `KnotBarPiece` interface, its unknot instance and geometric bar attachments remain open.
-3. **Caps and the closed manifold** (not started). Glue `O°` and the bars to `W°`; glue each cap
+   `PantsDegree.lean` proves actual `Circle.degree` values `(a,b,−a−b)` on explicit
+   counterclockwise circles about `0,1` and a clockwise outer circle. `exists_shear_degrees`
+   realizes every zero-sum triple; `exists_coefficientChange_shear` realizes any change
+   preserving the Euler sum; `sectionCoefficient_shear` applies this to the chosen `h_ir`
+   relative to the reference coefficients `(0,0,e_i)`. All are proved without `sorry`.
+   Identification of these planar legs with the geometric seam markings still belongs to
+   the seam collars. `KnotBarPiece.lean` now supplies the geometric input interface:
+   a compact connected oriented smooth genus-two marking (singular Euler characteristic `−2`),
+   three disjoint smooth annular cuff collars, the complementary attaching pants with their
+   exact positive-leg collar coordinates, and an open smooth three-manifold with this collared
+   end and a compact core. The actual based cuff loops are mapped to the marked generators by
+   an explicit isomorphism with (2.6); normal generation of the two actual self-circle classes
+   is then proved from meridian normal generation, rather than assumed separately. The two
+   attaching pants collars and the collars in the actual product bar `S¹ × H` are constructed
+   and proved smooth in both directions. **No instance of this interface is asserted**:
+   the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
+   and satellite instances and attachments into `OSpace` remain open. The smooth bar is currently
+   expressed in its product model, before identification with the common gluing model.
+3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
+   `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
+   and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
+   the identity on `(ℂ ∖ {0})²`. The lists put the unique central minus sign first. These maps
+   have not yet been identified with the transitions around a constructed exterior `W°`.
+   Glue `O°` and the bars to `W°`; glue each cap
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
-4. **`π₁`** (partial: explicit meridians, all three commutators, and the path-order
-   conversion are proved; the planar Artin comparisons and the global corner basing remain).
+4. **`π₁`** (partial: explicit meridians, all three commutators, the first planar Artin
+   comparison, and the path-order conversion are proved; two planar comparisons and the global
+   corner basing remain).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
    all `Pi1.exterior_theorem` uses; groupoid van Kampen is needed for a full presentation.
    a. **Explicit loops done** in `FiberMeridians.lean` and `ArtinLoops.lean`: `artinP`, `artinQ`,
       `artinY` are counterclockwise radius-`1/8` circles with straight tails from `fiberBase = 3i`;
       `bundleP`, `bundleQ`, `bundleY` are their images in the fiber of `BundleSpace`. All paths
       are proved to miss the punctures. The `y` meridian is fixed by the half-twist and the `p`
-      meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`). **Still open:** the
-      three planar comparisons `σ₁(q) ≃ p`, `σ₁(p) ≃ p q p⁻¹`, and
-      `σ₂²(τ) τ⁻¹ ≃ q y`. These require splitting paths into star-convex pieces, using
-      `fibA_homotopic_of_starConvex`; their proofs have not been supplied.
+      meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`).
+      **First Artin comparison done** in `ArtinComparison.lean`:
+      `artinQ_halfTwist_homotopic` proves `σ₁(q) ≃ p` by moving `q` on the upper semicircle
+      and applying the residual half-twist. Joint continuity and avoidance of all punctures
+      are proved throughout the motion. `bundleQ_trans_loopB_homotopic` proves `q b ≃ b p`;
+      `ospace_braid_q` gives the first field of `BundleRel` unconditionally after filling.
+      **Still open:** `σ₁(p) ≃ p q p⁻¹` and `σ₂²(τ) τ⁻¹ ≃ q y`. These need the enclosing-loop
+      comparisons with the ordered marked meridians; the first comparison does not assume them.
    b. **Done:** `loopX7` is the regular fiber at `meridianTop 3`, based along the same tail as
       `bundleY`; `loopX7_comm_bundleY` proves `[x₇,y] = 1`, and
       `loopX7_comm_bundleY_inO` transports it into `OSpace`. This uses `nodeLoop_comm` in
@@ -244,13 +281,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       `bundleY_comm_loopB` and `bundleP_comm_loopC` prove the other two commutators in
       (2.4)–(2.5). `nodeLoop_homotopic` proves the node identity before identifying the
       twisted-tail loop with the word `q y`.
-   c. **Local filling done; global comparison open.** `CornerLoops.lean` proves that every
+   c. **Local filling done; global comparison partial.** `CornerLoops.lean` proves that every
       loop at fixed `β` contracts in the `α` disc (`fillSlice_nullhomotopic`), and proves the
       local coordinate relation `(δ, γ⁻²) = (constant, γ)⁻²` in `π₁ OSpace`
       (`fillProductLoop_corner_relation`). For once-winding coordinate loops these are the
-      slopes `x₇` and `q`, since `ζ = α²β`, `ω = α`. **Still open:** the based comparison of
-      those coordinate loops with the global `loopX7` and `bundleQ`, so the global statement
-      `x₇ = q⁻²` is not yet proved.
+      slopes `x₇` and `q`, since `ζ = α²β`, `ω = α`. `NodeBasing.lean` now proves
+      `loopX7 ≃ cornerNodeLoop`, whose inner point `1 + i/64` is exactly the fiber coordinate
+      at `(α, β) = (i/8, -i)` of the attaching chart. Both tails lie above the punctures; the
+      connector is fixed pointwise by the full twist. **Still open:** comparing its triangular
+      base loop with the local circle about `w = 1`, and comparing the radius-`1/64` local
+      fiber meridian with `bundleQ`. Thus the global statement `x₇ = q⁻²` is not yet proved.
    d. **Conversion done** in `PathGroup.lean` and `BundleRelations.lean`: `PathGroup` is the
       opposite of Mathlib's `FundamentalGroup`, `pathClass_trans` respects path order, and
       `pathGroupEquiv` reverses the marked loops to return to Mathlib's group.

@@ -13,8 +13,9 @@ idempotents (paper X, lines 3980-3984). No normalization theorem for a general d
 asserted here.
 
 This constructs chain *modules*. Square-zero of `rawBoundary` in all lengths is proved in
-`Differential.lean`. Descent through multilinearity is proved in `Descent.lean`; assembly into a
-`GComplex` remains a separate obligation; this file postulates neither those obligations nor a geometric comparison.
+`Differential.lean`. Descent through multilinearity is proved in `Descent.lean`;
+`Complex.lean` bundles the internal bigrading and differential as a `GComplex`.
+The geometric comparison is separate.
 -/
 
 @[expose] public section
@@ -58,7 +59,7 @@ inductive Relation : Raw C → Prop
 /-- The submodule of tensor relations. -/
 def relations : Submodule k (Raw C) := Submodule.span k {x | Relation C x}
 
-/-- Normalized positive cyclic tensors. No homological differential is bundled yet. -/
+/-- Positive cyclic tensors. The differential is constructed in `Descent.lean`. -/
 abbrev Chains := Raw C ⧸ relations C
 
 /-- The universal multilinear cyclic tensor of a word. -/

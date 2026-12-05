@@ -1,7 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Disk
-public import ExoticS4.Lib.Homological.Hochschild.Descent
+public import ExoticS4.Lib.Homological.Hochschild.Complex
 
 /-!
 # Positive cyclic chains of the matching arc category
@@ -12,8 +12,8 @@ Khovanov's surgery product from `Gl2/Saddle.lean` (paper X, lines 3980-3995).
 
 This is a library prerequisite for the annular cut model, not an `AnnularTheory` or an
 identification with geometric annular Homs. The raw boundary squares to zero in all lengths
-(`Hochschild/Differential.lean`) and descends through multilinearity (`Descent.lean`);
-it must still be assembled as a bigraded complex.
+(`Hochschild/Differential.lean`), descends through multilinearity (`Descent.lean`), and
+is assembled with its internal bigrading in `Hochschild/Complex.lean`.
 -/
 
 @[expose] public section
@@ -67,7 +67,12 @@ def boundary {m : ℕ} (r : Matching m) : chains hT r →ₗ[k] chains hT r :=
 theorem boundary_sq {m : ℕ} (r : Matching m) :
     boundary hT r ∘ₗ boundary hT r = 0 := Hochschild.boundary_sq _
 
-/-- Its homogeneous piece, before a differential has been bundled. -/
+/-- The actual positive cyclic tensor `GComplex` of the matching disk category
+(X:3980–3984). Relative idempotent normalization and the geometric comparison are separate. -/
+def complex {m : ℕ} (r : Matching m) : GComplex k :=
+  Hochschild.complex (matchingDisk hT r)
+
+/-- Its homogeneous piece, defined on the same underlying tensor quotient. -/
 def degree {m : ℕ} (r : Matching m) (h q : ℤ) :
     Submodule k (chains hT r) := Hochschild.degree (matchingDisk hT r) h q
 
@@ -78,5 +83,13 @@ theorem degree_h {m : ℕ} (r : Matching m) {h q : ℤ} (hh : 0 < h) :
 /-- The annular combined-degree support bound holds for the constructed tensor modules. -/
 theorem degree_delta {m : ℕ} (r : Matching m) {h q : ℤ} (hq : h + q < 0) :
     degree hT r h q = ⊥ := Hochschild.degree_delta _ hq
+
+/-- The assembled complex has no chains in positive homological degrees. -/
+theorem complex_degree_h {m : ℕ} (r : Matching m) {h q : ℤ} (hh : 0 < h) :
+    (complex hT r).deg h q = ⊥ := degree_h hT r hh
+
+/-- The assembled complex has no chains in negative combined degrees. -/
+theorem complex_degree_delta {m : ℕ} (r : Matching m) {h q : ℤ} (hq : h + q < 0) :
+    (complex hT r).deg h q = ⊥ := degree_delta hT r hq
 
 end ExoticS4.Gl2.Annular
