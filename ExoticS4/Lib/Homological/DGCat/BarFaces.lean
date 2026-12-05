@@ -453,23 +453,6 @@ theorem barOuterW_sq (M : C.RightModule) (W : C.Obj → GComplex k)
 
 /-! ### Degrees -/
 
-theorem compL_mem (C : DGCat k) (a b c : C.Obj) {g : (C.Hom b c).V} {f : (C.Hom a b).V}
-    {h₁ q₁ h₂ q₂ h q : ℤ} (hg : g ∈ (C.Hom b c).deg h₁ q₁) (hf : f ∈ (C.Hom a b).deg h₂ q₂)
-    (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) : C.compL a b c g f ∈ (C.Hom a c).deg h q :=
-  (C.comp a b c).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hg hf hh hq)
-
-theorem LeftModule.actL_mem (L : C.LeftModule) (a b : C.Obj) {f : (C.Hom a b).V}
-    {x : (L.obj a).V} {h₁ q₁ h₂ q₂ h q : ℤ} (hf : f ∈ (C.Hom a b).deg h₁ q₁)
-    (hx : x ∈ (L.obj a).deg h₂ q₂) (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) :
-    L.actL a b f x ∈ (L.obj b).deg h q :=
-  (L.act a b).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hf hx hh hq)
-
-theorem RightModule.actR_mem (M : C.RightModule) (a b : C.Obj) {x : (M.obj b).V}
-    {f : (C.Hom a b).V} {h₁ q₁ h₂ q₂ h q : ℤ} (hx : x ∈ (M.obj b).deg h₁ q₁)
-    (hf : f ∈ (C.Hom a b).deg h₂ q₂) (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) :
-    M.actR a b x f ∈ (M.obj a).deg h q :=
-  (M.act a b).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hx hf hh hq)
-
 theorem barGen_mem (W : C.Obj → GComplex k) (c c' : C.Obj) {a : (C.Hom c' c).V} {t : (W c').V}
     {h₁ q₁ h₂ q₂ h q : ℤ} (ha : a ∈ (C.Hom c' c).deg (h₁ + 1) q₁) (ht : t ∈ (W c').deg h₂ q₂)
     (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) : barGen C W c c' a t ∈ (barStep C W c).deg h q := by
@@ -586,6 +569,13 @@ theorem barSum_ext {M : C.RightModule} {L : C.LeftModule} {P : Type} [AddCommGro
 theorem barSum_d_incl (M : C.RightModule) (L : C.LeftModule) (s : ℕ) (x : (barLayer M L s).V) :
     (barSum M L).d (barSumIncl M L s x) = barSumIncl M L s ((barLayer M L s).d x) :=
   GComplex.sum_d_incl (barLayer M L) s x
+
+/-- The summand inclusions of a direct sum do not depend on the decidability instance. -/
+theorem lof_dec_irrel {ι : Type} {N : ι → Type} [∀ i, AddCommGroup (N i)] [∀ i, Module k (N i)]
+    (d₁ d₂ : DecidableEq ι) (i : ι) (x : N i) :
+    (letI := d₁; DirectSum.lof k ι N i x) = (letI := d₂; DirectSum.lof k ι N i x) := by
+  cases Subsingleton.elim d₁ d₂
+  rfl
 
 /-- `barFaceTotalAux` on a summand, for any decidability instance used to form the summand
 inclusion. (`GComplex.sum` uses the classical instance, `barFaceLayer` the one of `ℕ`.) -/
