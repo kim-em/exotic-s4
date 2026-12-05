@@ -341,6 +341,8 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
+import ExoticS4.Lib.Movie.TimeCharts
+import ExoticS4.Lib.Movie.TimeSubdivision
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
