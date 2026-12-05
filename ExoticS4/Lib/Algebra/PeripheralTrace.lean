@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Paper.Characters.Trace
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Peripheral trace matching
@@ -27,8 +28,8 @@ private theorem nonscalar_of_regular {M : Mat} (hdet : M.det = 1)
     (hreg : M.trace ^ 2 ≠ 4) (a : K) : M ≠ a • 1 := by
   rintro rfl
   apply hreg
-  simp [Matrix.det_smul] at hdet
-  simp [Matrix.trace_fin_two]
+  simp only [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one] at hdet
+  simp
   linear_combination 4 * hdet
 
 /-- In the basis with columns `v, Mv`, a nonscalar matrix has a companion
@@ -50,7 +51,7 @@ private theorem exists_companion_basis (M : Mat) (hM : ∀ a : K, M ≠ a • 1)
       · exact ⟨0, 1, by simpa [B, Matrix.det_fin_two] using hb⟩
     · exact ⟨1, 0, by simpa [B, Matrix.det_fin_two] using hc⟩
   obtain ⟨x, y, hxy⟩ := basis
-  refine ⟨GeneralLinearGroup.mkOfDetNeZero (B x y) hxy, ?_⟩
+  refine ⟨Matrix.nonsingInvUnit (B x y) (isUnit_iff_ne_zero.mpr hxy), ?_⟩
   change M * B x y = B x y * !![0, -M.det; 1, M.trace]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -74,7 +75,7 @@ theorem exists_meridian_intertwiner (m n : SL₂)
       _ = ((↑(Q⁻¹) : Mat) * ((Q : Mat) * J)) * (↑(Q⁻¹) : Mat) := by simp [← mul_assoc]
       _ = _ := by rw [← hQ]; simp [mul_assoc]
   refine ⟨P * Q⁻¹, ?_⟩
-  change (m : Mat) * ((P : Mat) * ↑(Q⁻¹)) = ((P : Mat) * ↑(Q⁻¹)) * (n : Mat)
+  rw [Units.val_mul]
   rw [← mul_assoc, hP, mul_assoc, hi, mul_assoc]
 
 section Ring
@@ -129,12 +130,11 @@ theorem external_trace_cleared (a b l : SL₂R) (hc : Commute l (a * b)) :
     abel
   have hdet := congrArg Matrix.det hcross
   simp only [Matrix.det_smul, Fintype.card_fin] at hdet
-  have hcomm : m * l * m⁻¹ * l⁻¹ = 1 := by rw [← hc.eq]; simp [mul_assoc]
-  have hfr := trace_commutator m l
-  rw [hcomm, tr_one] at hfr
+  have hcomm : m * l * m⁻¹ * l⁻¹ = 1 := by
+    rw [show m * l = l * m from hc.eq.symm, mul_assoc l m m⁻¹, mul_inv_cancel, mul_one,
+      mul_inv_cancel]
   have hu : u ^ 2 = Δ * (tr l ^ 2 - 4) := by
-    dsimp only [u, Δ]
-    linear_combination -4 * hfr
+    simpa only [hcomm, tr_one, sub_self, mul_zero, add_zero] using fricke_discriminant_form m l
   rw [hu] at hdet
   have ha := trace_commutator_sub_two a l
   have hb := trace_commutator_sub_two a m
@@ -183,7 +183,8 @@ theorem exists_peripheral_intertwiner {Γ : Type*} [CommGroup Γ] (ρ σ : Γ �
   refine ⟨C, fun g => ?_⟩
   have commute (τ : Γ →* SL₂) : Commute (τ g : Mat) (τ m : Mat) := by
     change (τ g : Mat) * (τ m : Mat) = (τ m : Mat) * (τ g : Mat)
-    rw [← SpecialLinearGroup.coe_mul, ← SpecialLinearGroup.coe_mul, ← map_mul, ← map_mul, mul_comm g m]
+    rw [← SpecialLinearGroup.coe_mul, ← SpecialLinearGroup.coe_mul, ← map_mul, ← map_mul,
+      mul_comm g m]
   apply intertwines_of_trace_pairings (ρ m) (σ m) _ _ _ (htr m) hreg hC
     (commute ρ) (commute σ) (htr g)
   simpa only [map_mul, SpecialLinearGroup.coe_mul] using htr (m * g)

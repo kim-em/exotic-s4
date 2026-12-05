@@ -69,13 +69,14 @@ private theorem exists_point_over [Algebra.IsIntegral R A] [FaithfulSMul R A]
     [IsAlgClosed K] (χ : R →+* K) :
     ∃ ψ : A →+* K, ψ.comp (algebraMap R A) = χ := by
   let p := RingHom.ker χ
+  let _ : p.IsPrime := RingHom.ker_isPrime χ
   obtain ⟨⟨q, hq, hqp⟩⟩ := (inferInstance : Nonempty (p.primesOver A))
-  letI : q.IsPrime := hq
-  letI : q.LiesOver p := hqp
-  letI : Algebra (R ⧸ p) K := χ.kerLift.toAlgebra
-  letI : Module.IsTorsionFree (R ⧸ p) K :=
+  let _ : q.IsPrime := hq
+  let _ : q.LiesOver p := hqp
+  let _ : Algebra (R ⧸ p) K := χ.kerLift.toAlgebra
+  let _ : Module.IsTorsionFree (R ⧸ p) K :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr χ.kerLift_injective
-  letI : Module.IsTorsionFree (R ⧸ p) (A ⧸ q) :=
+  let _ : Module.IsTorsionFree (R ⧸ p) (A ⧸ q) :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr
       (FaithfulSMul.algebraMap_injective _ _)
   let lift : (A ⧸ q) →ₐ[R ⧸ p] K := IsAlgClosed.lift
@@ -94,8 +95,8 @@ theorem exists_trace_point {ι : Type*} (t : ι → A)
       (pinDenominators ψ).comap i = pinDenominators χ := by
   let S := squareAlgebra (R := R) t
   let T := traceAlgebra (R := R) t
-  letI : Algebra.IsIntegral S T := traceAlgebra_isIntegral t
-  letI : FaithfulSMul S T := (faithfulSMul_iff_algebraMap_injective S T).mpr
+  let _ : Algebra.IsIntegral S T := traceAlgebra_isIntegral t
+  let _ : FaithfulSMul S T := (faithfulSMul_iff_algebraMap_injective S T).mpr
     (fun _ _ h => Subtype.ext (congrArg (fun x : T => (x : A)) h))
   obtain ⟨ψ, hψ⟩ := exists_point_over (A := T) ((algebraMap K (AlgebraicClosure K)).comp χ)
   refine ⟨ψ, hψ, ?_⟩

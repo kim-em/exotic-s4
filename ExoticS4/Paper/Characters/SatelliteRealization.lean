@@ -1,7 +1,5 @@
-module
-
-public import ExoticS4.Lib.Algebra.PeripheralTrace
-public import ExoticS4.Paper.Manifold.SatelliteGroup
+import ExoticS4.Lib.Algebra.PeripheralTrace
+import ExoticS4.Paper.Manifold.SatelliteGroup
 
 /-!
 # Gluing vertex representations on a knot bar
@@ -11,8 +9,6 @@ X l.956-961, and then attaches the free pair along the meridian (X l.857-888).
 Both constructions below act on the groups presented by the indicated
 relations. The input consists of actual determinant-one representations.
 -/
-
-@[expose] public section
 
 namespace ExoticS4.Characters.SatelliteRealization
 
@@ -29,18 +25,22 @@ def changeBasis (C : Matˣ) : SL₂ →* SL₂ where
     rw [Matrix.det_mul, Matrix.det_mul, g.det_coe, mul_one, ← Matrix.det_mul]
     simp⟩
   map_one' := Subtype.ext (by simp)
-  map_mul' g h := Subtype.ext (by simp [mul_assoc])
+  map_mul' g h := by
+    apply Subtype.ext
+    change (C : Mat) * ((g : Mat) * h) * (↑(C⁻¹) : Mat) =
+      ((C : Mat) * g * (↑(C⁻¹) : Mat)) * ((C : Mat) * h * (↑(C⁻¹) : Mat))
+    simp [mul_assoc]
 
 @[simp] theorem trace_changeBasis (C : Matˣ) (g : SL₂) :
     tr (changeBasis C g) = tr g := by
-  change ((C : Mat) * (g : Mat) * ↑(C⁻¹)).trace = (g : Mat).trace
+  change ((C : Mat) * (g : Mat) * (↑(C⁻¹) : Mat)).trace = (g : Mat).trace
   rw [Matrix.trace_mul_comm, ← mul_assoc]
   simp
 
 private theorem eq_changeBasis_of_intertwines (C : Matˣ) (g h : SL₂)
     (hc : (g : Mat) * C = (C : Mat) * h) : g = changeBasis C h := by
   apply Subtype.ext
-  change (g : Mat) = (C : Mat) * (h : Mat) * ↑(C⁻¹)
+  change (g : Mat) = (C : Mat) * (h : Mat) * (↑(C⁻¹) : Mat)
   rw [← hc, mul_assoc]
   simp
 
@@ -86,7 +86,10 @@ theorem exists_knotBar_rep {π : Type*} [Group π] (μ : π) (ρ : π →* SL₂
   have hf : Subgroup.normalClosure {Pi1.knotBarRel π μ} ≤ f.ker := by
     apply Subgroup.normalClosure_le_normal
     apply Set.singleton_subset_iff.mpr
-    simp [MonoidHom.mem_ker, f, Pi1.knotBarRel, he]
+    change f (Monoid.Coprod.inl (FreeGroup.of 0 * FreeGroup.of 1) * (Monoid.Coprod.inr μ)⁻¹) = 1
+    rw [map_mul, map_inv]
+    change σ' (FreeGroup.of 0 * FreeGroup.of 1) * (ρ μ)⁻¹ = 1
+    rw [he, mul_inv_cancel]
   refine ⟨QuotientGroup.lift _ f hf, C, ?_, ?_⟩
   · intro x
     simp [f]
