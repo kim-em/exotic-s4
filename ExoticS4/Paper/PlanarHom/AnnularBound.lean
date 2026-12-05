@@ -1,0 +1,134 @@
+import ExoticS4.Paper.PlanarHom.GradedTransfer
+
+/-!
+# The annular bound of Proposition 7.2 and its external input (paper X, lines 3980-4012)
+
+For powers on one annulus, the proof of Proposition 7.2 of "Exotic four-spheres detected by
+Khovanov homology" computes the Hom complex by the cut formula as the normalized Hochschild
+chains of the graded matching (arc) algebra `H`, relative to its matching idempotents (lines
+3980-3984).  A chain of length `r` lies in `h = -r`; every reduced letter has quantum weight at
+least one and the coefficient in the cyclic slot has weight at least zero, so chains live in
+`h ≤ 0` and `δ = q + h ≥ 0`.
+
+The remaining assertion, that cohomology on `δ = 0` is concentrated at `q = 0`, is equivalent to
+the absence of nonzero cycles of length `q` in weight `q > 0`.  The paper obtains it from the
+literature (lines 3984-4012):
+
+1. `H` is the matching corner of the positively graded Brundan-Stroppel extended arc algebra
+   `K = K^m_m` ([51, Equations (6.7)-(6.8)]);
+2. `K` is split quasi-hereditary ([51, Corollary 5.4]), so its Hochschild homology is spanned by
+   the scalar identities and vanishes in weight `q > 0`;
+3. `K` has no normalized chains of length `q + 1` in weight `q`, so a cycle of length `q` in
+   weight `q`, being a boundary, is zero;
+4. the normalized chains of the corner embed in those of `K`.
+
+`GComplex.BrundanStroppelBound` is the resulting statement about the annular cut complex.  It is
+the single external input of the annular case; everything else in
+`AnnularCutModel` is the cut formula and the degree count.  From them we derive the three fields
+`hom_h`, `hom_delta`, `end_rank` of the skeleton's `AnnularTheory`
+(`AnnularCutModel.cohHLE`, `.cohGE`, `.finrank_Hdeg_zero`), and the concentration at `q = 0`
+(`AnnularCutModel.Hdeg_eq_bot`).
+-/
+
+namespace ExoticS4
+
+open ExoticS4
+
+variable {k : Type} [Field k]
+
+/-- **The Brundan-Stroppel bound** (external input; paper X, lines 3984-4012, from
+[51, Equations (6.7)-(6.8) and Corollary 5.4]).  For `C` the normalized Hochschild chains of the
+graded arc algebra relative to its matching idempotents (bar length `r` in `h = -r`, quantum
+weight `q`), there is no nonzero cycle of length `q` in weight `q > 0`: on the line
+`δ = h + q = 0`, away from `h = 0`, the differential is injective. -/
+def GComplex.BrundanStroppelBound (C : GComplex k) : Prop :=
+  ∀ h q : ℤ, h + q = 0 → h < 0 → ∀ x ∈ C.deg h q, C.d x = 0 → x = 0
+
+/-- **The annular cut complex** of a Hom complex `X` between powers on one annulus (paper X,
+lines 3980-3984): a complex `C` quasi-isomorphic to `X` (the cut formula, Theorem F:1.1), with
+chains only in `h ≤ 0` (bar length is nonnegative) and in `δ ≥ 0` (reduced letters have weight
+at least one, all weights are nonnegative). -/
+structure AnnularCutModel (X : GComplex k) where
+  /-- The normalized Hochschild chains of the matching algebra. -/
+  C : GComplex k
+  quasiIso : X.QuasiIsomorphic C
+  deg_h : ∀ h q : ℤ, 0 < h → C.deg h q = ⊥
+  deg_delta : ∀ h q : ℤ, h + q < 0 → C.deg h q = ⊥
+
+namespace AnnularCutModel
+
+variable {X : GComplex k} (M : AnnularCutModel X)
+
+omit M in
+theorem Hdeg_eq_bot_of_deg {C : GComplex k} {h q : ℤ} (hC : C.deg h q = ⊥) :
+    C.Hdeg h q = ⊥ := by
+  rw [eq_bot_iff]
+  intro y hy
+  obtain ⟨x, hx, hdeg, rfl⟩ := GComplex.mem_Hdeg.1 hy
+  rw [hC, Submodule.mem_bot] at hdeg
+  exact (GComplex.cls_eq_zero_iff hx).2 ⟨0, by rw [map_zero, hdeg]⟩
+
+include M in
+/-- Proposition 7.2(1), annular powers: Hom is supported in `h ≤ 0`
+(`AnnularTheory.hom_h`). -/
+theorem cohHLE : X.CohHLE 0 :=
+  (GComplex.QuasiIsomorphic.cohHLE_iff M.quasiIso 0).2 fun h q hh => Hdeg_eq_bot_of_deg (M.deg_h h q hh)
+
+include M in
+/-- Proposition 7.2(1), annular powers: Hom is supported in `δ ≥ 0`
+(`AnnularTheory.hom_delta`). -/
+theorem cohGE : X.CohGE 0 :=
+  (GComplex.QuasiIsomorphic.cohGE_iff M.quasiIso 0).2 (GComplex.cohGE_iff.2 fun h q hh =>
+    Hdeg_eq_bot_of_deg (M.deg_delta h q hh))
+
+/-- Proposition 7.2(1), annular powers: "On `δ = 0` it is concentrated at `q = 0`", from the
+Brundan-Stroppel bound. -/
+theorem Hdeg_eq_bot (hBS : M.C.BrundanStroppelBound) {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
+    X.Hdeg h q = ⊥ := by
+  rw [GComplex.QuasiIsomorphic.Hdeg_eq_bot_iff M.quasiIso]
+  rcases lt_or_gt_of_ne hh with hlt | hgt
+  · rw [eq_bot_iff]
+    intro y hy
+    obtain ⟨x, hx, hdeg, rfl⟩ := GComplex.mem_Hdeg.1 hy
+    exact (GComplex.cls_eq_zero_iff hx).2 ⟨0, by rw [map_zero, hBS h q hq hlt x hdeg hx]⟩
+  · exact Hdeg_eq_bot_of_deg (M.deg_h h q hgt)
+
+/-- The part of bidegree `(0, 0)` of the cohomology is the space of chains of length zero and
+weight zero: the span of the matching idempotents.  With the count of crossingless matchings
+this is `AnnularTheory.end_rank`. -/
+theorem finrank_Hdeg_zero :
+    Module.finrank k ↥(X.Hdeg 0 0) = Module.finrank k ↥(M.C.deg 0 0) := by
+  rw [GComplex.QuasiIsomorphic.finrank_Hdeg M.quasiIso]
+  have hd : ∀ x ∈ M.C.deg 0 0, M.C.d x = 0 := by
+    intro x hx
+    have := M.C.d_deg 0 0 x hx
+    rw [M.deg_h (0 + 1) 0 (by omega), Submodule.mem_bot] at this
+    exact this
+  let f : ↥(M.C.deg 0 0) →ₗ[k] M.C.H :=
+    (Submodule.mkQ _) ∘ₗ ((M.C.deg 0 0).subtype.codRestrict M.C.cocycles fun x =>
+      LinearMap.mem_ker.2 (hd x.1 x.2))
+  have hf : ∀ x : ↥(M.C.deg 0 0), f x = M.C.cls x.1 (hd x.1 x.2) := fun _ => rfl
+  have hinj : Function.Injective f := by
+    rw [← LinearMap.ker_eq_bot, eq_bot_iff]
+    intro x hx
+    rw [LinearMap.mem_ker, hf] at hx
+    obtain ⟨c, hc⟩ := (GComplex.cls_eq_zero_iff _).1 hx
+    obtain ⟨c', hc', hdc'⟩ := GComplex.exists_homogeneous_primitive x.2 c hc
+    rw [M.deg_delta (0 - 1) 0 (by omega), Submodule.mem_bot] at hc'
+    rw [Submodule.mem_bot]
+    apply Subtype.ext
+    rw [← hdc', hc', map_zero]
+    rfl
+  have hrange : LinearMap.range f = M.C.Hdeg 0 0 := by
+    ext y
+    rw [GComplex.mem_Hdeg]
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact ⟨x.1, hd x.1 x.2, x.2, rfl⟩
+    · rintro ⟨x, hx, hdeg, rfl⟩
+      exact ⟨⟨x, hdeg⟩, rfl⟩
+  rw [← hrange, LinearMap.finrank_range_of_inj hinj]
+
+end AnnularCutModel
+
+end ExoticS4
