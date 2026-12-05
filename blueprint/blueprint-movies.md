@@ -353,3 +353,17 @@ explicitly counts ends without classifying components as circles/intervals; that
 module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
 remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
+
+### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
+
+`Motion.lean` constructs the actual transported filling, retaining links, dependent
+labels, chart germs and the full surface defining function. `Fragmentation.lean`
+lifts a supplied finite list of supported ambient factors to finite ball comparisons
+of these actual fillings, including the terminal reindexing/germ discrepancy.
+`DiscPlacement.lean` uses TauCeti's relative ambient disc-configuration theorem to
+clear any supplied forbidden set, assuming explicit source and target embeddings.
+These adapters have no admitted proofs or data. Both original admitted targets in
+`Geometric.lean` remain open: the finite ambient factors and the disc configurations
+from arbitrary input charts/regular cuts are unconstructed. See
+[`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
+paper lines. No new paper defect is asserted.
