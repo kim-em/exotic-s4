@@ -99,8 +99,9 @@ an arbitrary exterior. No transcendence assumption is needed for the quotient.
 Still missing: the graded linear comparison on matching objects with `Arc₀`. Support
 of the generic matrix is insufficient: one must prove that generated foams lie in
 exactly the graded arc lattice, and that all dotted arc generators are generated
-foams. Also missing is the dg adapter assembling matrices of every homological and
-quantum degree, with the commutator differential (K.1d, worker k1d). The matching
+foams. `CxDG.lean` and `Shift.lean` now supply the actual commutator Hom complexes,
+including all homological and quantum degrees and the reduction map. Composition
+across quantum degrees as a full `DGCat` remains (K.1d, worker k1d). The matching
 comparison remains an obligation; it is not an assumption of this reduction.
 
 ## Not done
@@ -142,7 +143,27 @@ including specialization once the reduction of PR #119 is available.
 The subscript zero means that the input category's arrows preserve quantum degree;
 all homological degrees are present. `Cx.FinModel`, `finModel` and `dgCat₀` give a
 small object model using `Fin n` indices, as required by the current `DGCat` universe.
-This does not yet assemble arrows of every quantum degree. It also does not prove
+`Shift.lean` now assembles every quantum degree as a `GComplex`; its full dg
+composition is still missing. The adapter also does not prove
 the normal-form comparison of generated foam lattices with `Arc₀`; K.1d remains
 incomplete. No claim about the geometric realization of the annular complex in
 PR #111 follows from this adapter.
+
+## All quantum degrees and small foam objects (K.1d, k1d)
+
+`Shift.lean` constructs the linear quantum shift functors on `FoamCat` and
+`FoamCat₀`. In the grading of F l.1200, an arrow of quantum degree q has underlying
+foam degree `target.shift + q - source.shift`. `FoamCat₀.homComplex` is the direct
+sum over these q-labelled commutator Hom complexes; `reduceHomComplex` is an
+actual bigraded chain map from the generic foam complex model to its reduction.
+`homIncl_deg` and `homIncl_closed` check homogeneous chain maps have bidegree
+(0,q) and are closed after inclusion in the full complex. The corresponding
+generic-fibre constructions are provided too.
+
+`Small.lean` supplies finite web codes, their full reduced linear category,
+realization into existing foam complexes, and a small `finDGCat₀` of finite
+complexes with quantum-preserving arrows. The full graded Hom complexes can be
+used independently of that small-object restriction. What remains is composition
+between all quantum summands as a `DGCat`, coherent shifts on that model, and the
+graded matching/arc normal-form comparison. All supplied definitions and proofs
+are free of sorry; none of those remaining obligations is assumed as a field.
