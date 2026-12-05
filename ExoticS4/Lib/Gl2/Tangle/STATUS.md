@@ -37,6 +37,9 @@ matrices instead of functions.
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
 | `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
 | `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+| `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
+| `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
+| `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -50,11 +53,15 @@ These statements were derived by hand from the gluing combinatorics described in
 `Reidemeister/Basic.lean` and have not been validated by a proof or a computation. Whoever
 claims one should first check the resolutions.
 
-Not stated: Reidemeister III, the 15 movie moves, sweep-around, and the identity and composition
-laws for cobordism maps. The movie moves are equalities between composites of the chain maps of
-the Reidemeister and Morse moves, so they need those maps as definitions, inside a diagram with
-other crossings. That needs a diagram datatype (a web with a list of signed crossing sites and
-its cube of resolutions); `compose` only joins two complexes. See row K.4.D of `PLAN.md`.
+Not stated: Reidemeister III, the 15 concrete movie comparisons, sweep-around, and general
+cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
+and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
+definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
+Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
+arbitrary chain maps given the name of a movie move. After constructing those clips, use
+Bar-Natan Section 8.3 / Astra 3.E: bending and cancellation, simple local Hom space, then a
+nonzero coefficient computation fixing the scalar to **+1**. The generic locality step is
+already proved by `DiagramContext.map_homotopic`. No projectivization is permitted.
 
 ## Conventions checked against F
 
@@ -83,8 +90,8 @@ functor, in particular through reduction modulo `T`. Not done: the quotient `Foa
 
 ## Not done
 
-1. The complex of a whole tangle diagram as an iterated `compose` of crossings (a diagram
-   datatype and its evaluation). `compose` handles two inputs.
+1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
+   expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
 2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Missing for R I: neck cutting
    (`proj` of a web with a circle is the sum of the two dotted death-birth composites), hence
    delooping, and Gaussian elimination in `Cx`. R II and R III then follow Bar-Natan's
