@@ -327,6 +327,7 @@ import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
 import ExoticS4.Lib.Movie.CutMorse
+import ExoticS4.Lib.Movie.CutoffFactors
 import ExoticS4.Lib.Movie.DiscPlacement
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
@@ -353,6 +354,7 @@ import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.TimeCharts

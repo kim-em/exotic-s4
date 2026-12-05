@@ -118,3 +118,43 @@ construct a finite covering family, localized displacement interpolations with
 jointly smooth inverses, and residual support control. Protected exterior points
 are retained by the time increments; local factors preserving the protected data
 are not yet constructed for an arbitrary isotopy.
+
+## GM.6a continuation: actual local cutoff factors
+
+`Movie/SmallDisplacement.lean` constructs the diffeotopy
+`x ↦ x + smoothTransition(t) • u(x)` for a smooth `u` whose global Lipschitz
+constant is below one. Its inverse is jointly smooth by the parametric inverse
+function theorem; no inverse smoothness or ambient motion is assumed. Compact
+support allows extension through any oriented global disc. The actual support
+lies in the disc image of `tsupport u`, and a collared oriented ball enclosing
+that compact set supplies an actual `SupportedMotion`. The entire ball chart
+stays inside the original disc, so the disc can be chosen as small as desired.
+
+`Movie/CutoffFactors.lean` derives a positive threshold from the value and first
+derivative bounds of any fixed smooth compact cutoff `χ`. A coordinate map `g`
+within that threshold of the identity in value and first derivative near
+`tsupport χ` gives the globally smooth compact displacement `χ • (g - id)`
+with Lipschitz constant at most `1/2`. The ambient motion has the exact
+interpolation formula throughout the source disc and agrees with `g` at its
+endpoint where `χ = 1`. Every zero of `g - id` remains fixed at every time.
+The cutoff is an input, but neither the smallness threshold nor the resulting
+ambient motion is assumed. No new sorry or axiom is introduced.
+
+The residual order is explicit: removing a correction `a` gives
+`a.final⁻¹ ∘ Φ.final`. It fixes every point where `a.final = Φ.final` and
+recovers the original endpoint when followed by `a.final`. Fixed protected
+points survive the correction and its residual throughout time. These are
+local residual facts; they do not assert that later residuals meet the next
+cutoff's `C¹` threshold.
+
+Remaining obstruction: build a finite covering by nested compact coordinate
+cores and cutoff supports, then propagate quantitative coordinate estimates
+through *all* previous corrections and chart changes. This must supply one
+initial threshold valid for the complete finite induction, construct the list
+of local factors, and prove the residual is globally the identity. Applying
+the local cutoff theorem repeatedly without this estimate would leave an
+unproved hypothesis at every stage. `exists_time_subdivision_charts` supplies
+smallness for the original increments, not automatically for their residuals.
+The actual-filling and framed-germ lifting adapters of #214 are ready once
+that list exists. `isotopic_local_generation` remains unchanged and admitted.
+No new defect was found in F l.587–601 or 700–713.
