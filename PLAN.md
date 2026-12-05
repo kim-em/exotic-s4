@@ -206,7 +206,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
 | I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
 | I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
-| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem done |
+| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | done (theorem), todo (`BarGroups` data) | |
 | I.11 | Proposition 2.3 X l.889-907 | `KnotBarSphere.simplyConnected`, `.euler`, `KnotBarSphere.homotopyEquiv_sphere` | same | F, T | M | I.9, I.10, T.6 | done (theorem), todo (fields) | |
 | I.12 | `D(n)`, `K(p)` X l.926-963 | `KnotBarSphere.bars`, `.companion₁`, `.companion₂` (parameters `p₁ p₂`) | same | D (C6) | M | | todo | the companion constituents are the groups of `T(2, p₁)`, `T(2, p₂)`; the link `L` is not formalized |
 | I.13 | surgery description X l.964-978 | none | | | M | | todo | off path |
@@ -231,22 +231,22 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_torus`) | |
 | II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
 | II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl`, `.extWord`, `.pinned`, `.capWord`, `.torus_sweep` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE; `pinned` ties `R` to the pin on external words; `torus_sweep` identifies the vacuum value of the polygon sweep with the paired torus insertion |
-| II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | |
+| II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
 | II.7 | `W`, comparison X l.2254-2362 | `VacuumSewing.W`, `.zeroToW` | same | D | XL | II.6, F.24, F.25 | todo | NO FORMULA IN SOURCE |
 | II.8 | Theorem 5.B X l.2397-2691 | `VacuumSewing.torusBand`, `.line`, `.thm_5B_generate`, `.thm_5B_orthogonal` | same | D+F | XL | II.2-II.4, F.17, F.18, F.24, F.25 | todo | stacking and seam offsets not typed |
 | II.9 | charge groups X l.2692-2794 | `VacuumSewing.Charge` | same | D | S | II.8 | todo | carrier only |
 | II.10 | Proposition 5.1 X l.2719-2762 | `VacuumSewing.R`, `.pt`, `.locEnd`, `.seamAlg`, `.slotAlg`, `.seamToR`, `.slotToR`; `Excision` | same | D | L | II.8, II.9, F.25 | todo | graph tensor recorded as functors only |
 | II.11 | Proposition 5.2 X l.2795-2844 | none | | | S-M | | todo | off path |
 | II.12 | Proposition 5.3 X l.2851-3015 | none | | | XL | | todo | off path |
-| II.13 | `W^e`, Proposition 5.4 X l.3016-3082 | `VacuumSewing.We`, `.incl0`, `.proj0`, `.prop_5_4` | same | D+F | L | II.10, II.8 | todo | |
+| II.13 | `W^e`, Proposition 5.4 X l.3016-3082 | `VacuumSewing.We`, `.incl0`, `.proj0`, `.prop_5_4` | same | D+F | L | II.10, II.8 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
 | II.14 | Lemma 6.1(i) X l.3147-3193 | `VacuumSewing.We` (identified with `W^red`) | same | D | S | II.13 | todo | NO SEPARATE STATEMENT |
 | II.15 | `V(U)`, Lemma 6.2 X l.3194-3242 | `VacuumSewing.Wvert` | same | D | L-XL | F.8 | todo | NO SEPARATE STATEMENT |
 | II.16 | Lemma 6.3 X l.3244-3272 | `VacuumSewing.Wvert` | same | D | M-L | II.15 | todo | NO SEPARATE STATEMENT |
 | II.17 | Lemma 6.4 X l.3274-3375 | `VacuumSewing.Wvert` | same | D | L | II.8, II.15 | todo | NO SEPARATE STATEMENT |
 | II.18 | Proposition 6.5 X l.3376-3420 | `VacuumSewing.prop_6_5`, `.prop_6_5_qi` | same | D+F | L | II.14-II.17 | todo | |
-| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.WvertA`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | todo | |
+| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.WvertA`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
 | II.20 | Lemma 6.7 X l.3549-3718 | `VacuumSewing.vertA` | same | D | L | II.15, II.3 | todo | NO SEPARATE STATEMENT |
-| II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vertA`, `.kO`, `.torusN`, `VacuumSewing.vert` (composite of `prop_6_5`, `locMid`, `vertA` on cohomology), `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | todo | |
+| II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vertA`, `.kO`, `.torusN`, `VacuumSewing.vert` (composite of `prop_6_5`, `locMid`, `vertA` on cohomology), `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
 
 ### Part III (X Sections 7-10)
 
@@ -266,7 +266,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |
 | III.6 | Lemmas 7.5, 7.6 X l.4471-4635 | `AnnularTheory.iwahori` | same | D | M-L | F.2, F.17, III.2 | todo | NO SEPARATE STATEMENT |
 | III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.iwahori_eq`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT; `iwahori_eq` pins `I^g` as the preimage of the Borel |
-| III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
+| III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | done (`weyl_conj_upper`), todo (fields) | |
 | III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_bijective` | same | F | M-L | III.5, III.8, III.10 | todo | bijective on `k`-points (Astra review 2, finding 3) |
 | III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.defectUnit_invariant`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | DEFECT NOT TIED TO `Ann`: `RL(X) ≃ D ⊗ X` is untyped |
