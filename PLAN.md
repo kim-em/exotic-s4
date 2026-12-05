@@ -38,9 +38,10 @@ are added here.
    on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
    over all `G`: `G.lasagna.algebra` is a parameter, non-zero by
    `LasagnaTheory.empty_ne_zero` but not required to be Khovanov homology (it may be
-   `LasagnaAlgebra.scalar`), and the local package does not exclude a chosen evaluation with zero face
-   categories and caps, on which every torus class vanishes, so no detection
-   setup exists on it (review item 4). It is over `ℂ`, not over every algebraically closed
+   `LasagnaAlgebra.scalar`). Local data alone do not supply a compatible fixed evaluation or
+   the nonvanishing comparison chain required by `DetectionSetup`. A chosen evaluation with
+   zero face categories and caps has vanishing torus classes, contradicting `torus_detection`
+   (review item 4). It is over `ℂ`, not over every algebraically closed
    field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
    constructed it should be a definition `theGluingTheory`, and the statement should become
    `Nonempty (DetectionSetup theGluingTheory)`.
@@ -101,8 +102,8 @@ Its existence node still requires characteristic zero. The closed evaluation is 
 knot-bar manifold and cut. The removed universal `eval` and decomposition `invariance`
 fields had no other consumers (`rg` audit of `ExoticS4/`). The required comparisons remain
 explicitly enumerated by `toIni`, `zeroIncl`/`thm_5A`, `zeroToW`, `incl0`/`proj0`,
-`prop_6_5`, `locMid`, `vertA`, and `PolygonModule.fin`; their torus compatibility fields
-are retained. `SweepTheory` still supplies its auxiliary weighted-colour sweep interface.
+`prop_6_5`, `locMid`, `vertA`, and `PolygonModule.fin`; the marked-cap locality fields and derived torus compatibility
+theorems from PR #92 are retained. `SweepTheory` still supplies its auxiliary weighted-colour sweep interface.
 This follows F l.284-286: fixed-decomposition evaluation needs no decomposition comparison.
 C3 alone now constructs only the local package; the chosen evaluation is a C8 obligation
 inside the existing joint `exists_detectionSetup` node.
@@ -110,7 +111,8 @@ inside the existing joint `exists_detectionSetup` node.
 `Lib/Topology/TorusBallCompression.lean` adds an alternative endpoint, leaving `Main` on
 the ordinary lasagna route. `detect none` is the empty class; `detect (some c)` evaluates
 the opposite torus pair of **every** embedded torus cap `c` in the same fixed space `V`.
-The compression law quantifies over every containing smooth ball in `X`, regardless of cuts.
+The compression law for the distinguished pair quantifies over every containing smooth ball
+in `X`, regardless of cuts.
 The endpoint uses the existing missed-point theorem and stereographic ball construction;
 it does not assume diffeomorphism invariance of `V` or a detector on every manifold.
 
@@ -128,9 +130,9 @@ Existing fields would supply an instance as follows:
   strictly below `1` in any containing open unit ball; multilinearity is already built into
   the quotient. No new geometric assertion is hidden in this route.
 - A detector built directly on torus pairs could avoid C5/C5a, but must separately prove
-  the same **arbitrary-ball** compression law. Current `torus_sweep`, `torus_width_zero`,
-  `torus_vacuum`, `vert_torus`, and `fin_pair` only follow the displayed cap through the
-  specified comparisons (X l.8164-8172); they do not prove arbitrary-ball compression.
+  the same **arbitrary-ball** compression law. Current `torus_sweep`, `capToPos_marked`,
+  `cap_initial`, `cap_neutral`, `cap_vertical`, and `fin_pair` only follow the displayed cap
+  through the specified comparisons (X l.8164-8172); they do not prove arbitrary-ball compression.
 
 No instance of this new endpoint is asserted. The C3/C8 construction and
 `exists_detectionSetup` remain admitted. No new discrepancy in the papers is claimed;

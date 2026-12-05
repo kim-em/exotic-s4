@@ -60,7 +60,8 @@ insufficient to construct detection: the local package does not specify the chos
 evaluation, and zero face categories and caps give vanishing torus classes. Detection also
 requires the fixed evaluation and the comparisons in `VacuumSewing`, with nonvanishing supplied
 by `DetectionSetup.torus_detection` (review `blueprint/astra-skeleton-review.md`, item 4).
-The proof is to be given by constructing the theory of paper F (node C3) and then the five components on that theory.
+The proof is to be given by constructing the local theory of paper F (node C3) and then
+the five components on that theory, including the chosen closed evaluation in C8.
 
 The field is `ℂ` rather than an arbitrary algebraically closed field of characteristic zero:
 the pin needs eigenvalue ratios that are multiplicatively independent modulo algebraic constants
