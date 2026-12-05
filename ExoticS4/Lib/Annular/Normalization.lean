@@ -7,7 +7,9 @@ public import ExoticS4.Lib.Annular.ArcChains
 
 The positive cyclic complex uses strictly positive bar letters. To relate that reduction
 to normalization relative to matching idempotents (X:3980–3984), its degree-zero morphisms
-must first be identified. Nonnegative grading by itself does not prove this identification.
+must first be identified. We prove that degree-zero morphisms are scalar identities and
+identify the quotient by that part with the positive-weight submodule. The full
+normalized/unnormalized chain comparison remains separate.
 -/
 
 @[expose] public section
@@ -110,5 +112,48 @@ theorem matching_hom_zero_of_ne {m : ℕ} (r a b : Matching m) (hab : a ≠ b) :
     ((matchingDisk hT r).Hom a b).deg 0 0 = ⊥ := by
   exact homDeg_zero_of_ne hT (Matching.toArc P k r a) (Matching.toArc P k r b)
       (fun h => hab (matching_toArc_injective r h))
+
+/-- The full positive-weight arrow module, with arbitrary finite sums of weights. -/
+def positiveHom (a b : Arc P k O) :
+    Submodule k ((Arc₀.reduce P k O).obj a ⟶ (Arc₀.reduce P k O).obj b) :=
+  ⨆ q : ℤ, ⨆ (_ : 0 < q), Arc₀.homDeg hT a b q
+
+/-- Nonzero quantum weights are positive, since the negative pieces vanish. -/
+theorem nonzero_degree_sup (a b : Arc P k O) :
+    (⨆ q : ℤ, ⨆ (_ : q ≠ 0), Arc₀.homDeg hT a b q) = positiveHom hT a b := by
+  apply le_antisymm
+  · refine iSup₂_le fun q hq => ?_
+    by_cases hp : 0 < q
+    · exact le_iSup_of_le q (le_iSup_of_le hp le_rfl)
+    · simp only [homDeg_neg hT a b (show q < 0 by omega), bot_le]
+  · exact iSup₂_le fun q hq => le_iSup_of_le q (le_iSup_of_le (ne_of_gt hq) le_rfl)
+
+/-- The idempotent part and positive-weight arrows are complementary. -/
+theorem hom_zero_isCompl_positive (a b : Arc P k O) :
+    IsCompl (Arc₀.homDeg hT a b 0) (positiveHom hT a b) := by
+  rw [← nonzero_degree_sup hT a b]
+  exact ⟨(Arc₀.isInternal_homDeg hT a b).submodule_iSupIndep 0,
+    codisjoint_iff.2 (eq_top_iff.2 ((Arc₀.isInternal_homDeg hT a b).submodule_iSup_eq_top ▸
+      (show (⨆ q : ℤ, Arc₀.homDeg hT a b q) ≤
+          Arc₀.homDeg hT a b 0 ⊔ (⨆ q : ℤ, ⨆ (_ : q ≠ 0), Arc₀.homDeg hT a b q) from
+        iSup_le fun q => by
+          by_cases hq : q = 0
+          · simpa only [hq] using (le_sup_left : Arc₀.homDeg hT a b 0 ≤ _)
+          · exact (le_iSup_of_le q (le_iSup_of_le hq le_rfl) :
+              Arc₀.homDeg hT a b q ≤ ⨆ j : ℤ, ⨆ (_ : j ≠ 0), Arc₀.homDeg hT a b j).trans
+                le_sup_right)))⟩
+
+/-- Relative reduction by the scalar identity part is the positive-weight arrow module.
+This identifies the bar-letter module; it does not assert an unnormalized-bar comparison. -/
+def reducedHomEquivPositive (a b : Arc P k O) :
+    (((Arc₀.reduce P k O).obj a ⟶ (Arc₀.reduce P k O).obj b) ⧸ Arc₀.homDeg hT a b 0) ≃ₗ[k]
+      positiveHom hT a b :=
+  (Arc₀.homDeg hT a b 0).quotientEquivOfIsCompl (positiveHom hT a b)
+    (hom_zero_isCompl_positive hT a b)
+
+/-- A positive arrow represents itself under relative reduction. -/
+theorem reducedHomEquivPositive_mk {a b : Arc P k O} (x : positiveHom hT a b) :
+    reducedHomEquivPositive hT a b (Submodule.Quotient.mk x.val) = x :=
+  Submodule.quotientEquivOfIsCompl_apply_mk_right _ x
 
 end ExoticS4.Gl2.Annular
