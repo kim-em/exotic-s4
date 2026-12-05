@@ -28,6 +28,8 @@ import ExoticS4.Lib.ArcGroup.JetNormalGeneration
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.RationalJetAction
+import ExoticS4.Lib.ArcGroup.RationalProjectiveAction
 import ExoticS4.Lib.ArcGroup.Reduction.ArcKernel
 import ExoticS4.Lib.ArcGroup.Reduction.Fixed
 import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
