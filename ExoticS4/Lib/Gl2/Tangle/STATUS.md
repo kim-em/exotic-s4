@@ -591,6 +591,20 @@ are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-orien
 template is constructed here; K.4.MM11 remains partial under the ledger's
 complete local-certificate requirements.
 
+Both MM11 coefficient tests now descend through homotopy. With faithful coefficient
+scalars, each clip has a unique scalar relative to its stationary cylinder, and that
+scalar is directly +1. Both long clips are non-nullhomotopic over nontrivial `R`.
+These statements concern the actual clips; they do not assert spanning for every map.
+`Movie/HomScope.lean` exhibits the actual degree-zero circle projector
+`circleCap ≫ circleDotCup` and proves it is not any scalar identity in the generated
+`k`-foam lattice, without assuming faithful scalars. Consequently the
+identity-generator `CrossinglessCertificateTarget` is false for `X.circleObject`
+whenever `X` has an admissible state and `R` is nontrivial. The Hom request for MM11
+must concern the interval in the support disc, not its unrestricted exterior `X`.
+This agrees with Bar-Natan Lemma 8.6 (shared text lines 1765–1767), which explicitly
+excludes closed components. The pending integral matching normal form is #234;
+#270 owns the bridge and bent endpoints. Neither supplies the oriented template yet.
+
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
 exactly as chain maps and hence up to homotopy, and extend through every
