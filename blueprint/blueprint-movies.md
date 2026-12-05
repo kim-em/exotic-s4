@@ -508,6 +508,25 @@ collar germs remain unproved. The arbitrary-hole continuation theorem by itself
 cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
 new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
 
+
+### GM.0 smooth radial boundary comparison
+
+`Movie/BoundaryComparison.lean` upgrades the boundary homeomorphism of #237 to
+a diffeomorphism between the canonical manifold-boundary atlas of the radial
+exterior and the original spherical link's regular-level atlas. The map and its
+inverse are the identity on ambient points. The exterior inclusion has injective
+differential at every point, including the boundary; the canonical boundary
+therefore embeds smoothly into four-space. Its tangent line is exactly the kernel
+of the combined original framing and squared-radius equation, and the derivative
+of the comparison preserves each ambient tangent vector. No component
+parametrization or alteration of the defining normal germ is used.
+
+This resolves the separately constructed boundary/link smooth-structure comparison
+from the previous section. It does not assemble the filling's global half-space
+atlas, show local constancy of its tangent-first orientation, compare induced
+boundary orientations, or construct relative tubular extensions matching prescribed
+framings and complete collar germs. Those remain GM.0 gaps. There are no new sorry
+declarations or axioms, and no new paper defect is asserted (F l.590-598).
 ### 6.4 Uniform time subdivision (GM.6a)
 
 `Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
