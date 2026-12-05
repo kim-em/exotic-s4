@@ -160,7 +160,7 @@ theorem barCone_exact {h q : ℤ} (hcone : (barTensor M (LeftModule.cone φ)).Hd
     (z : (barTensor M L).V) (hz : (barTensor M L).d z = 0) (hdeg : z ∈ (barTensor M L).deg h q)
     (w : (barTensor M L').V) (hw : (barTensor M L').d w = (barMap M φ).f z) :
     ∃ v, (barTensor M L).d v = z := by
-  obtain ⟨w', hw'deg, hw'⟩ := (barTensor M L').exists_homogeneous_primitive
+  obtain ⟨w', hw'deg, hw'⟩ := (barTensor M L').exists_primitive_of_mem_deg
     ((barMap M φ).deg_le h q hdeg) w hw
   have hu : (barTensor M (LeftModule.cone φ)).d (barConeJ M φ z - barConeI M φ w') = 0 := by
     have h1 := barConeJ_d M φ z
@@ -169,7 +169,7 @@ theorem barCone_exact {h q : ℤ} (hcone : (barTensor M (LeftModule.cone φ)).Hd
   have hmem : (barTensor M (LeftModule.cone φ)).cls _ hu ∈
       (barTensor M (LeftModule.cone φ)).Hdeg (h - 1) q :=
     GComplex.cls_mem_Hdeg _ hu (sub_mem (barConeJ_mem M φ hdeg) (barConeI_mem M φ hw'deg))
-  rw [hcone, Submodule.mem_bot, GComplex.cls_eq_zero_iff] at hmem
+  rw [hcone, Submodule.mem_bot, GComplex.cls_eq_zero_iff_exists] at hmem
   obtain ⟨u, hu'⟩ := hmem
   refine ⟨-barConeP M φ u, ?_⟩
   have h2 := barConeP_d M φ u

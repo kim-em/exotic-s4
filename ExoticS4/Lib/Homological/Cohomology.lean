@@ -249,7 +249,7 @@ theorem CohGE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH) {
 /-! ### Coboundaries and homogeneous representatives -/
 
 /-- A class vanishes exactly when its cocycle is a coboundary. -/
-theorem cls_eq_zero_iff (A : GComplex k) (x : A.V) (hx : A.d x = 0) :
+theorem cls_eq_zero_iff_exists (A : GComplex k) (x : A.V) (hx : A.d x = 0) :
     A.cls x hx = 0 ↔ ∃ y, A.d y = x := by
   change Submodule.Quotient.mk (p := A.coboundaries.comap A.cocycles.subtype)
     (⟨x, hx⟩ : A.cocycles) = 0 ↔ _
@@ -271,7 +271,7 @@ theorem Hdeg_le_Hδ (A : GComplex k) {h q n : ℤ} (e : h + q = n) : A.Hdeg h q 
   exact le_iSup (fun h : ℤ => A.Hdeg h (n - h)) h
 
 /-- A homogeneous coboundary has a homogeneous primitive. -/
-theorem exists_homogeneous_primitive (A : GComplex k) {h q : ℤ} {x : A.V} (hx : x ∈ A.deg h q)
+theorem exists_primitive_of_mem_deg (A : GComplex k) {h q : ℤ} {x : A.V} (hx : x ∈ A.deg h q)
     (y : A.V) (hy : A.d y = x) : ∃ y' ∈ A.deg (h - 1) q, A.d y' = x := by
   refine ⟨A.proj (h - 1, q) y, A.proj_mem (h - 1, q) y, ?_⟩
   rw [A.d_proj_shift]
