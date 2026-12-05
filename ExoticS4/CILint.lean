@@ -380,6 +380,7 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CompanionMatching
+import ExoticS4.Paper.Characters.CompanionSignGluing
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
