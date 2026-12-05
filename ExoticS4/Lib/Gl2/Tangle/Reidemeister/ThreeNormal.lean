@@ -156,6 +156,13 @@ theorem normalBits_avoids (leftWord : Bool) (i : Fin 5) :
       normalBits leftWord i ≠ ((false, true), true) := by
   decide +revert
 
+/-- Complementing the vertex bits gives the opposite shifts in the negative cube. -/
+theorem normalBits_negative_degree (leftWord : Bool) (i : Fin 5) :
+    let b := normalBits leftWord i
+    (crossingDegree false (!b.1.1) + crossingDegree false (!b.1.2)) +
+      crossingDegree false (!b.2) = -normalDegree i := by
+  decide +revert
+
 variable {R : Type*} [CommRing R] {P : Pigments R} {k : Type*} [CommRing k]
   [Algebra k R] [Invertible (2 : R)]
 
@@ -206,5 +213,34 @@ def normalVertexComparison (i : Fin 5) :
     (word (P := P) (k := k) true true).complex.X.X (normalVertex true i) ≅
       (word false true).complex.X.X (normalVertex false i) :=
   (normalVertexCylinder true i).symm ≪≫ normalVertexCylinder false i
+
+/-- The complementary actual vertex in the negative cube. -/
+def negativeNormalVertex (leftWord : Bool) (i : Fin 5) :
+    (word (P := P) (k := k) leftWord false).complex.X.ι :=
+  let b := normalBits leftWord i
+  vertex leftWord false (!b.1.1) (!b.1.2) (!b.2)
+
+/-- The corresponding negative object has the same web and opposite shift. -/
+theorem normal_negative_vertex_obj (leftWord : Bool) (i : Fin 5) :
+    (word (P := P) (k := k) leftWord false).complex.X.X (negativeNormalVertex leftWord i) =
+      (⟨Arcs, normalResolution leftWord i, -normalDegree i⟩ : FoamCat P k (Fin 3)) :=
+  (resolution_obj leftWord false (!(normalBits leftWord i).1.1)
+    (!(normalBits leftWord i).1.2) (!(normalBits leftWord i).2)).trans
+    (congrArg (fun n => (⟨Arcs, normalResolution leftWord i, n⟩ : FoamCat P k (Fin 3)))
+      (normalBits_negative_degree leftWord i))
+
+/-- The same explicit subdivision cylinder at the exact negative cube object. -/
+def negativeNormalVertexCylinder (leftWord : Bool) (i : Fin 5) :
+    (⟨Fin 3, normalWeb i, -normalDegree i⟩ : FoamCat P k (Fin 3)) ≅
+      (word leftWord false).complex.X.X (negativeNormalVertex leftWord i) :=
+  normalCylinder leftWord i (-normalDegree i) ≪≫
+    (eqToIso (normal_negative_vertex_obj leftWord i)).symm
+
+/-- The five complementary negative objects also have explicit termwise comparisons.
+No equation with a reduced differential is assumed here. -/
+def negativeNormalVertexComparison (i : Fin 5) :
+    (word (P := P) (k := k) true false).complex.X.X (negativeNormalVertex true i) ≅
+      (word false false).complex.X.X (negativeNormalVertex false i) :=
+  (negativeNormalVertexCylinder true i).symm ≪≫ negativeNormalVertexCylinder false i
 
 end ExoticS4.Gl2.Tangle.ReidemeisterThree

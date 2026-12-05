@@ -200,7 +200,7 @@ matrices instead of functions.
 | `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. The second positive pivot is proved in `ThreeSecondPivot.lean`; both positive pivots are explicitly cancelled in `ThreeCancellation.lean`. Negative pivots are proved in `ThreeNegativePivots.lean`. No new `sorry`. |
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no R3 equivalence is asserted; `ThreeCancellation.lean` applies the two positive pivots. |
 | `CxCancel.lean`, `Reidemeister/ThreeCancellation.lean` | `Cx.entryPivot` supplies the finite index complement to `SplitPivot` and proves the entrywise Schur formula. `positiveReductionEquiv` explicitly contracts each positive R3 cube to a five-term complex, with both maps and homotopies. The second pivot survives the first correction by grading; 9→7→5 term counts are proved. No new `sorry`, assumed maps or R3 inter-word comparison. |
-| `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
+| `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors and complementary negative vertices on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## General Gaussian elimination (k4r1)
@@ -861,7 +861,10 @@ therefore the identification cannot be supplied by a term-index permutation alon
 `normalCylinder` composes actual subdivision foam isomorphisms and their inverses,
 and `normalVertexCylinder` identifies the exact original cube object, including its
 quantum shift. `normalVertexComparison` gives the five resulting termwise
-isomorphisms between the words. All maps belong to the generated foam lattice.
+isomorphisms between the words. `negativeNormalVertexCylinder` and
+`negativeNormalVertexComparison` use the same verified webs at the complementary
+negative cube vertices, with the shifts proved opposite. All maps belong to the
+generated foam lattice.
 
 The remaining positive obligation is to put these cylinders on the surviving index
 families of `ThreeCancellation.lean` and prove commutation with its actual Schur
