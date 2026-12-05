@@ -386,6 +386,7 @@ import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Recovery
+import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
