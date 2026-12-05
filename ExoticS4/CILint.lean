@@ -23,13 +23,16 @@ import ExoticS4.Lib.ArcGroup.CurrentLaplacian
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.Reduction.ArcKernel
 import ExoticS4.Lib.ArcGroup.Reduction.Fixed
 import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
 import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
 import ExoticS4.Lib.ArcGroup.Reduction.Induced
 import ExoticS4.Lib.ArcGroup.Reduction.Injective
+import ExoticS4.Lib.ArcGroup.Reduction.KernelResolution
 import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
 import ExoticS4.Lib.ArcGroup.Reduction.Shapiro
+import ExoticS4.Lib.ArcGroup.Reduction.SplitKernel
 import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
