@@ -6,6 +6,7 @@ module
 
 public import ExoticS4.Lib.Gluing.Sweep
 public import ExoticS4.Lib.ArcGroup.FlagGeneration
+public import ExoticS4.Lib.ArcGroup.Jg
 
 /-!
 # The annular category (paper X, Sections 4 and 7)

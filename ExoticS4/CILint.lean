@@ -18,6 +18,7 @@ import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
 import ExoticS4.Lib.ArcGroup.CobracketCocycle
 import ExoticS4.Lib.ArcGroup.Codifferential
+import ExoticS4.Lib.ArcGroup.ConstantDeterminant
 import ExoticS4.Lib.ArcGroup.CurrentCohomology
 import ExoticS4.Lib.ArcGroup.CurrentLaplacian
 import ExoticS4.Lib.ArcGroup.ElementaryJets

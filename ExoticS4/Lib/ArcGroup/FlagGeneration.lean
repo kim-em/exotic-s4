@@ -1,9 +1,11 @@
 module
 
 public import ExoticS4.Lib.ArcGroup.ElementaryJets
-public import ExoticS4.Lib.ArcGroup.Jg
+public import ExoticS4.Lib.ArcGroup.ConstantDeterminant
 import Mathlib.Algebra.Ring.Commute
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 /-!
 # From flag reflection to finite-jet surjectivity
@@ -15,6 +17,13 @@ constant square and therefore is itself constant. This works over every field.
 When the image contains the constant matrices, the reflection and the constant
 Weyl element generate all root monomials. The elementary generation theorem
 then gives the entrywise conclusion of blueprint III.9.
+
+The paper constructs the reflection on the Iwahori in `P = Π/𝔾ₘ` and states
+its identity in projective matrices over Laurent series. The theorem below
+uses the lift `σ : I →* I` in the repository's `AnnularTheory` interface and
+its matrix identity up to a power-series unit. Its target is `J^g(k)`.
+For the paper's separate passage from determinant-one to arbitrary projective
+jets (X lines 4800–4808), the field is algebraically closed and two is invertible.
 -/
 
 @[expose] public section
@@ -56,15 +65,13 @@ private lemma upper_val {A : Type*} [CommRing A] (t : A) :
     (upper t).val = !![1, t; 0, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [upper, elementary, SpecialLinearGroup.transvection_coe, Matrix.one_apply,
-      Matrix.single_apply]
+    simp [upper, elementary, SpecialLinearGroup.transvection_coe]
 
 private lemma lower_val {A : Type*} [CommRing A] (t : A) :
     (lower t).val = !![1, 0; t, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [lower, elementary, SpecialLinearGroup.transvection_coe, Matrix.one_apply,
-      Matrix.single_apply]
+    simp [lower, elementary, SpecialLinearGroup.transvection_coe]
 
 private lemma map_elementary {A B : Type*} [CommRing A] [CommRing B]
     (f : A →+* B) {i j : Fin 2} (h : i ≠ j) (t : A) :
@@ -74,8 +81,11 @@ private lemma map_elementary {A B : Type*} [CommRing A] [CommRing B]
     (1 : Matrix (Fin 2) (Fin 2) B) p q + Matrix.single i j (f t) p q
   simp [Matrix.one_apply, Matrix.single_apply, apply_ite f]
 
-private def swapAxes (A : Type*) [CommRing A] : GL (Fin 2) A :=
-  ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by simp, by simp⟩
+private def swapAxes (A : Type*) [CommRing A] : GL (Fin 2) A := by
+  have h : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) A) * !![0, 1; 1, 0] = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  exact ⟨_, _, h, h⟩
 
 private lemma map_swapAxes {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) :
     GeneralLinearGroup.map f (swapAxes A) = swapAxes B := by
@@ -85,7 +95,9 @@ private lemma map_swapAxes {A B : Type*} [CommRing A] [CommRing B] (f : A →+* 
 private lemma swap_lower {A : Type*} [CommRing A] (t : A) :
     swapAxes A * lower t * swapAxes A = upper t := by
   apply Units.ext
-  simp [swapAxes, lower_val, upper_val]
+  change !![0, 1; 1, 0] * (lower t).val * !![0, 1; 1, 0] = (upper t).val
+  rw [lower_val, upper_val]
+  simp
 
 private lemma mul_reflection_injective {A : Type*} [CommRing A] [IsDomain A]
     {d : A} (hd : d ≠ 0) : Function.Injective
@@ -99,6 +111,8 @@ private lemma mul_reflection_injective {A : Type*} [CommRing A] [IsDomain A]
 
 variable {k : Type*} [Field k]
 
+/-- Take the square root before truncating: the two square roots agree up to
+sign in the domain of arcs, including in characteristic two. -/
 private lemma constant_unit_of_constant_square (s : k⟦X⟧ˣ) {d : k}
     (hs : (s : k⟦X⟧) ^ 2 = C d) :
     ∃ b : kˣ, (s : k⟦X⟧) = C (b : k) := by
@@ -122,10 +136,11 @@ private lemma mem_of_projective_equality (H : Subgroup (GL (Fin 2) k⟦X⟧))
       _ = ((s : k⟦X⟧) ^ 2 * C (d : k)) * C (↑d⁻¹ : k) := by simp [mul_assoc, ← map_mul]
       _ = _ := by rw [← hdet, one_mul]
   obtain ⟨b, hb⟩ := constant_unit_of_constant_square s hs
-  have hb' : s = Units.map (C : k →+* k⟦X⟧).toMonoidHom b := Units.ext hb
   have hscalar : GeneralLinearGroup.scalar (Fin 2) s ∈ H := by
-    rw [hb', ← GeneralLinearGroup.map_scalar]
-    exact hc _
+    have h := hc (GeneralLinearGroup.scalar (Fin 2) b)
+    rw [GeneralLinearGroup.map_scalar] at h
+    convert h using 2
+    exact Units.ext hb
   have hprod : g = GeneralLinearGroup.scalar (Fin 2) s * z := by
     apply Units.ext
     rw [Units.val_mul, GeneralLinearGroup.coe_scalar, he]
@@ -135,8 +150,8 @@ private lemma mem_of_projective_equality (H : Subgroup (GL (Fin 2) k⟦X⟧))
 
 /-- The matrix input of X Lemma 7.8 and the constant subgroup imply finite-jet
 surjectivity (X lines 4796–4808). The flag identity allows an arbitrary unit
-multiple over the power series ring. The target consists of constant-determinant
-arcs. No group-scheme or infinite-jet surjectivity is asserted. -/
+multiple over the power series ring. The conclusion compares entries modulo
+`uᴺ` for constant-determinant arcs on field-valued points. -/
 theorem exists_trunc_eq_of_flag_reflection {G : Type*} [Group G]
     (ν : G →* constDetSubgroup k) (I : Subgroup G) (σ : I →* I) (c : kˣ)
     (hI : ∀ x : G, x ∈ I ↔ constantCoeff ((ν x).val.val 1 0) = 0)
@@ -149,19 +164,19 @@ theorem exists_trunc_eq_of_flag_reflection {G : Type*} [Group G]
   let f := (constDetSubgroup k).subtype.comp ν
   let H := f.range
   have hconst (b : GL (Fin 2) k) : GeneralLinearGroup.map C b ∈ H := hc b
-  have hswap : swapAxes k⟦X⟧ ∈ H := map_swapAxes C ▸ hconst (swapAxes k)
+  have hswap : swapAxes k⟦X⟧ ∈ H := map_swapAxes (C : k →+* k⟦X⟧) ▸ hconst (swapAxes k)
   have hstep (n : ℕ) (a : k) (hu : upper (C a * X ^ n) ∈ H) :
       lower (C ((c : k) * a) * X ^ (n + 1)) ∈ H := by
     obtain ⟨x, hx⟩ := hu
     change (ν x).val = upper (C a * X ^ n) at hx
-    have hxI : x ∈ I := (hI x).mpr (by simp [hx, upper_val])
+    have hxI : x ∈ I := (hI x).mpr (by rw [hx, upper_val]; simp)
     let y : I := ⟨x, hxI⟩
     obtain ⟨s, hs⟩ := hσ y
     change _ * (ν x).val.val = _ at hs
     rw [hx, upper_val, ExoticS4.weyl_conj_upper] at hs
     apply mem_of_projective_equality H hconst (z := (ν (σ y)).val) ⟨σ y, rfl⟩
-      (ν (σ y)).property (by simp [lower_val]) s
-    have hc₀ : C (c : k) ≠ 0 := by simpa using C_injective.ne c.ne_zero
+      (ν (σ y)).property (by simp) s
+    have hc₀ : C (c : k) ≠ 0 := by simp
     apply mul_reflection_injective (mul_ne_zero hc₀ X_ne_zero)
     simpa only [lower_val, Matrix.smul_mul] using hs
   have hroots (n : ℕ) (a : k) :
@@ -175,7 +190,7 @@ theorem exists_trunc_eq_of_flag_reflection {G : Type*} [Group G]
       have hl := hstep n ((↑c⁻¹ : k) * a) (ih _).1
       have hl' : lower (C a * X ^ (n + 1)) ∈ H := by
         simpa [← mul_assoc] using hl
-      exact ⟨swap_lower _ ▸ H.mul_mem (H.mul_mem hswap hl') hswap, hl'⟩
+      exact ⟨swap_lower (C a * X ^ (n + 1)) ▸ H.mul_mem (H.mul_mem hswap hl') hswap, hl'⟩
   cases N with
   | zero => exact ⟨1, by simp⟩
   | succ N =>

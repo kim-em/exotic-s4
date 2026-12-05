@@ -41,9 +41,7 @@ private theorem mem_of_topLeft_one (H : Subgroup SL(2, R))
     refine Subtype.ext (Matrix.ext fun i j ↦ ?_)
     fin_cases i <;> fin_cases j <;>
       simp [SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.one_apply, Matrix.single_apply] <;> first
-      | exact hg
-      | simpa [add_comm] using hd
+        Matrix.one_apply, Matrix.single_apply, hg, hd]
   rw [heq]
   exact H.mul_mem (h _ _ _ _) (h _ _ _ _)
 
@@ -56,10 +54,10 @@ theorem eq_top_of_transvections [IsLocalRing R] (H : Subgroup SL(2, R))
     let t := (1 - g 0 0) * (↑u⁻¹ : R)
     apply (H.mul_mem_cancel_left (h 0 1 zero_ne_one t)).mp
     apply mem_of_topLeft_one H h
-    change (Matrix.transvection 0 1 t * g.val) 0 0 = 1
+    change (Matrix.transvection (0 : Fin 2) 1 t * g.val : Matrix (Fin 2) (Fin 2) R) 0 0 = 1
     rw [Matrix.transvection_mul_apply_same]
     change g 0 0 + ((1 - g 0 0) * (↑u⁻¹ : R)) * g 1 0 = 1
-    simp [← hu, mul_assoc] <;> ring
+    simp [← hu, mul_assoc]
   apply top_unique
   intro g _
   obtain ⟨a, b, hab⟩ := g.isCoprime_col 0
@@ -68,11 +66,11 @@ theorem eq_top_of_transvections [IsLocalRing R] (H : Subgroup SL(2, R))
     let t := (1 - g 1 0) * (↑u⁻¹ : R)
     apply (H.mul_mem_cancel_left (h 1 0 one_ne_zero t)).mp
     apply of_lower_unit
-    change IsUnit ((Matrix.transvection 1 0 t * g.val) 1 0)
+    change IsUnit ((Matrix.transvection (1 : Fin 2) 0 t * g.val : Matrix (Fin 2) (Fin 2) R) 1 0)
     rw [Matrix.transvection_mul_apply_same]
     change IsUnit (g 1 0 + ((1 - g 1 0) * (↑u⁻¹ : R)) * g 0 0)
     have hp : g 1 0 + ((1 - g 1 0) * (↑u⁻¹ : R)) * g 0 0 = 1 := by
-      simp [← hu, mul_assoc] <;> ring
+      simp [← hu, mul_assoc]
     rw [hp]
     exact isUnit_one
   · exact of_lower_unit g (isUnit_of_mul_isUnit_right hb)
