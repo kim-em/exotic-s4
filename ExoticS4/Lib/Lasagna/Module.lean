@@ -76,10 +76,19 @@ structure LasagnaTheory (k : Type) [Field k] where
   /-- The homology of the empty link is spanned by the evaluation of the empty diagram. -/
   span_empty : ∀ v : algebra.H FramedLink.empty,
     ∃ a : k, v = a • algebra.ev (Filling.emptyBall algebra.H)
+  /-- The evaluation of the empty diagram is not zero, so that the homology of the empty link
+  is one-dimensional, as for Khovanov homology. The zero algebra is excluded. -/
+  empty_ne_zero : algebra.ev (Filling.emptyBall algebra.H) ≠ 0
 
 namespace LasagnaTheory
 
 variable {k : Type} [Field k] (T : LasagnaTheory k)
+
+/-- The homology of the empty link is one-dimensional. -/
+theorem finrank_empty : Module.finrank k (T.algebra.H FramedLink.empty) = 1 :=
+  finrank_eq_one _ T.empty_ne_zero fun w => by
+    obtain ⟨a, ha⟩ := T.span_empty w
+    exact ⟨a, ha.symm⟩
 
 /-- **The skein lasagna module** `S₀²(X; k)` of a closed oriented four-manifold: the skein
 quotient of the lasagna fillings of `X` with empty boundary condition. -/

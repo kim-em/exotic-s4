@@ -36,9 +36,10 @@ are added here.
    the field and record it here.
 2. `exists_detectionSetup` asserts one gluing theory over `ℂ` together with a detection setup
    on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
-   over all `G`: the fields of `DerivedGluingTheory` hold for a theory with the zero lasagna
-   algebra (`G.lasagna.S` is the skein quotient of `G.lasagna.algebra`, which may be zero),
-   zero face categories and caps, on which every torus class vanishes, so no detection
+   over all `G`: `G.lasagna.algebra` is a parameter, non-zero by
+   `LasagnaTheory.empty_ne_zero` but not required to be Khovanov homology (it may be
+   `LasagnaAlgebra.scalar`), and the fields of `DerivedGluingTheory` hold with zero face
+   categories and caps, on which every torus class vanishes, so no detection
    setup exists on it (review item 4). It is over `ℂ`, not over every algebraically closed
    field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
    constructed it should be a definition `theGluingTheory`, and the statement should become
@@ -80,7 +81,7 @@ are added here.
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
 | C5 | `LasagnaTheory k`: a `LasagnaAlgebra k` with `span_empty`; `S`, `invariance`, `sphere_rank`, `torusPairs` are constructed from `Skein A X o ∅` (done, no sorry) | `Lib/Lasagna/Module.lean`; `Lib/Lasagna/{Surface,Filling,Skein,Map,Compress,Sphere,Torus}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴`, torus pairs; open: the algebra is a parameter (C5a) | XL |
-| C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
+| C5a | `LasagnaAlgebra k` of Khovanov homology, then `khovanovLasagnaTheory : LasagnaTheory k` and the requirement `DerivedGluingTheory.lasagna = khovanovLasagnaTheory` | `Lib/Lasagna/Skein.lean`, `Lib/Lasagna/Module.lean` | none. BLOCKED on `Lib/Gl2`: `FunctorialGl2Theory` has only the disk categories on matching objects, with no crossings, link diagrams or cobordism maps, so no link homology can be extracted from it. Needs blueprint-F K.4 (sign-correct functoriality for tangle diagrams and movies), K.7 (sweep-around, MWW Theorem 1.1) and K.12's smooth movie theory (a framed link given as a subset of `S³` has a diagram; a surface in `S³ × I` has a movie). Consistency witness only: `LasagnaAlgebra.scalar` in `Lib/Lasagna/Scalar.lean`, which is not Khovanov homology | MWW Theorems 1.1, 4.4, 5.2: functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |

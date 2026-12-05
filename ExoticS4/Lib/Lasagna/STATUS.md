@@ -63,6 +63,7 @@ of `Skein.rank_sphere_le_one`, true for Khovanov homology since `Kh(∅) = k`.
 | `Sphere.lean` | `Filling.exists_notMem` (a filling of a connected manifold misses a point), `exists_isBallChart_sphere` (stereographic ball, orientation corrected by a reflection), `Skein.rank_sphere_le_one`, `Skein.rank_standardS4_le_one` |
 | `Torus.lean` | `torusGerm`, `torusSurface`, `isFramedSurface_torusSurface`, `Filling.torusPairs` (`j` oppositely oriented pairs of parallel copies of the core of an injective local diffeomorphism `T² × ℝ² → W`, product framing, no input balls), `Skein.mk_torusPairs_zero` |
 | `Module.lean` | `TorusCap` (injective local diffeomorphism; `TorusCap.bijective_mfderiv`), `LasagnaTheory` (a lasagna algebra with `span_empty`), `LasagnaTheory.S`, `.cls`, `.invariance`, `.sphere_rank`, `.torusPairs`, `.torusPairs_zero`, `.isEmpty_diffeo_of_linearIndependent` |
+| `Scalar.lean` | `LasagnaAlgebra.scalar` (every link has homology `k`, evaluation is the product of the labels), `LasagnaTheory.scalar`: a non-zero inhabitant, not Khovanov homology |
 | `Ball.lean` | `Filling.radial`, `Filling.scale`, `Filling.isSubst_radial_scale`, `Skein.ev_scale`, `Skein.mk_eq_mk_radial`, `Skein.ballEquiv : Skein A ℝ⁴ std (cone ℓ) ≃ₗ[k] A.H ℓ` (MWW Example 5.4) |
 
 ## Not done
@@ -76,6 +77,15 @@ of `Skein.rank_sphere_le_one`, true for Khovanov homology since `Kh(∅) = k`.
    `Skein.lift` of it, and `torusPos` is the value of `pos` on `Filling.torusPairs`. What remains
    is the construction of `evalFilling` and `pos` (part of node C3), and the rule for transverse
    fillings with non-empty cut tangle, which is not recorded.
-3. A `LasagnaAlgebra` from Khovanov homology (see above), and a definition
+3. A `LasagnaAlgebra` from Khovanov homology (node C5a), and a definition
    `khovanovLasagnaTheory : LasagnaTheory k` so that `DerivedGluingTheory.lasagna` can be
-   required to equal it.
+   required to equal it. This is blocked: `FunctorialGl2Theory` (node C1) consists of the disk
+   categories on matching objects and contains no crossings, link diagrams or cobordism maps,
+   so it does not determine a link homology. What is needed, in order: (a) Khovanov homology of
+   tangle and link diagrams with sign-correct functoriality under movies (blueprint-F K.4);
+   (b) the sweep-around move (K.7, MWW Theorem 1.1); (c) a smooth-to-diagram layer: a
+   `FramedLink` (a cone in `ℝ⁴`) has a diagram, isotopic links have diagrams related by
+   Reidemeister moves, and the surface of a `BallFilling` with one input ball has a movie;
+   (d) MWW Theorem 5.2, the tree construction for several input balls. `LasagnaAlgebra.scalar`
+   (`Scalar.lean`) is a non-zero inhabitant used only to show that the axioms are consistent;
+   `LasagnaTheory.empty_ne_zero` excludes the zero algebra.
