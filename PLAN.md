@@ -71,7 +71,7 @@ are added here.
 | `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
 | `ExoticS4/Lib/Strict/` | Route S agent | `blueprint/blueprint-F.md` Section 5 (kernel nodes K.0-K.12); targets `exists_derivedGluingTheory` (C3) |
 | `ExoticS4/Paper/Handles/` | sec8 | relative graph, page and sewing bounds; audit `blueprint/sec8-9.md` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/` | sweep | in-progress (sweep algebra): F.14 matrix, F.15-F.18 algebraic shadows, F.20 trace/poles/width, F.22-F.24 filtration/localization; independent of interface repair #91 |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/` | sweep | done (sweep algebra, PR #96): independent F.14-F.24 algebra; geometric inputs remain explicit; see `Lib/Gluing/SweepAlgebra/README.md`; interface repair #91 owns `Sweep.lean` |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
 ## 2. Structure parameters still to be constructed
@@ -212,6 +212,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.23 | Section F:5.2 F l.3088-3112 | `SweepTheory.vacValue`, `.vacValue_class` | same | D+F | L | F.20 | todo | |
 | F.24 | Section F:5.3, Lemma F:5.3 F l.3113-3179 | `VacuumSewing.locEnd`, `PolygonModule.fin` | `Paper/Sewing.lean`, `Paper/Polygon.lean` | D | M-L | F.20 | todo | localizations are data |
 | F.25 | Lemmas F:5.4, F:5.6 F l.3235-3513 | (inside C8, torus band) | | | L | | todo | NO SEPARATE STATEMENT |
+| F.SA | Independent algebra of F.14-F.24 | `RankTwoTrace.det_mul`, `.paired_mul_det`, `Crossing.passage_intertwines`, `PoleSeries.leading_mul_unit_mod`, `bijective_smul_of_unit_mod`, `LengthFiltration.locallyNilpotent`, `isUnit_unit_sub`, `traceAlgebra_isIntegral` | `Lib/Gluing/SweepAlgebra/` | D+T | M | Mathlib | done | PR #96; no sorry; geometric sweep construction, smoothing cones, bar comparisons, pseudocharacter realization and categorical localization remain inputs; precise obligations in directory README |
 | F.26 | F:6.1-F:6.9 F l.3562-4267 | none | | | L-XL | | todo | not needed for the headline |
 
 ### Part I (X Sections 2-3)
