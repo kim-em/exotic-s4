@@ -24,6 +24,7 @@ open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar
 
+/-- The filled bundle charted-space structure inherited from `OSpace` (X l.493-500). -/
 noncomputable local instance : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
   inferInstanceAs (ChartedSpace (ℂ × ℂ) OSpace)
 
