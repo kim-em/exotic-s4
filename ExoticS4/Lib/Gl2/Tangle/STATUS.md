@@ -40,6 +40,8 @@ matrices instead of functions.
 | `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
 | `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
 | `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
+| `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
+| `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -49,9 +51,11 @@ matrices instead of functions.
 | `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
 | `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
 
-These statements were derived by hand from the gluing combinatorics described in
-`Reidemeister/Basic.lean` and have not been validated by a proof or a computation. Whoever
-claims one should first check the resolutions.
+The curl statements were derived by hand and still need their resolution checks. The four
+bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
+`00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
+`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
+homotopies remain to be constructed (worker k4r2).
 
 Not stated: Reidemeister III, the 15 concrete movie comparisons, sweep-around, and general
 cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
