@@ -134,7 +134,11 @@ The steps:
 
 Step C is complete. Step A has checked cofree/injective coefficient acyclicity and
 acyclicity of induction from linearly reductive subgroups in `Reduction/` (see `Reduction/STATUS.md`); the Shapiro
-and resolution comparison are still open. Step B is being developed separately by arcB.
+comparison with actual Hochschild cochains and concrete kernel identifications are still open.
+`Reduction/Homogeneous.lean` constructs an exact equivariant homogeneous resolution for an
+abstract comodule algebra; `Reduction/Shapiro.lean` proves Shapiro for fixed complexes of injective
+resolutions under an explicit exact-induction hypothesis. Neither instantiates the arc kernel.
+Step B is being developed separately by arcB.
 
 ## What steps A and B must deliver, given step C as proved
 
