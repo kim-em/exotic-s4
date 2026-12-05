@@ -13,6 +13,7 @@ PR #91; these files do not modify `Sweep.lean`.
 | `Trace.lean` | Abstract polarized trace, conjugation invariance, recurrence; with 2 invertible, multiplicative unit determinant and paired trace times determinant equals trace squared; matrix identities and matrix representation model | l.2461–2464, 2609–2619 |
 | `Pole.lean` | Regularized numerators interpreted as Laurent series; pole bounds, product and leading coefficient, specialization, units modulo an ideal, constant residue test | l.2485–2491, 2817–2827, 3125–3138 |
 | `Width.lean` | Monotone lower-width ideals; inverse modulo the ideal; bijective action on modules annihilated by the ideal; filtration lowering implies local nilpotence | l.2805–2811, 2920–2933, 3069–3079 |
+| `PolynomialComparison.lean` | Locally nilpotent scalar actions form an ideal; polynomial differences of commuting end insertions are locally nilpotent | l.2475–2479, 3165–3172 |
 | `Localization.lean` | Elementwise geometric series; unit minus a commuting locally nilpotent map is a unit | l.3161–3176 |
 | `WeightChange.lean` | Finite-order inverse, nilpotent perturbation of units, collision substitution, commuting projectors, red homology correction | Sections 3.5–3.6 and 4.1–4.2 |
 | `Character.lean` | Integral extension from squared traces to traces; multiplicative pin tests and preservation under field extension | l.3095–3112, 3120–3145 |
@@ -71,8 +72,9 @@ finite-dimensionality or uniform nilpotence exponent is silently assumed.
    deck-displacement zero (l.3100–3109), extension of the square-algebra point
    by lying over, and the rank-two pseudocharacter realization theorem
    (l.3109–3112). Integrality alone does not produce a representation. For
-   localization, prove source/target polynomial differences locally nilpotent,
-   identify compact-generator Homs into telescopes with ordinary fractions,
+   localization, supply a common commutative action algebra and the generator
+   end comparisons; `PolynomialComparison.lean` proves their polynomial extension.
+   Still identify compact-generator Homs into telescopes with ordinary fractions,
    and identify cap Kan extension with those fractions (l.3155–3179).
    `isUnit_unit_sub` supplies the geometric-series step once the commuting
    local-nilpotence hypotheses hold. Weight-change and sewing compatibility
