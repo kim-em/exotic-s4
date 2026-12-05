@@ -51,7 +51,7 @@ matrices instead of functions.
 | `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
-| `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
+| `Reidemeister/One.lean` | Both framed R1 homotopy equivalences, with the four named chain maps from #155. Saddle decomposition, cap/cup contractions, and both homotopies are proved over the equivariant lattice; no sorry. `CurlMaps.lean` preserves the movie import path. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
@@ -59,10 +59,9 @@ matrices instead of functions.
 
 | File | Statement |
 |---|---|
-| `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
 | `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
 
-The curl statements were derived by hand and still need their resolution checks. The four
+Both curl statements and their resolutions are proved. The four
 bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
 `00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
 `swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
@@ -90,8 +89,7 @@ already proved by `DiagramContext.map_homotopic`. No projectivization is permitt
   is `q (other) ⟶ (oriented)` in F's notation, shifts `-1, 0` here. See the module docstring of
   `Crossing.lean` for the curl computation. F does not state the shifts of the crossing complex
   itself, only the curl normalization; the two sentences are consistent with each other and with
-  the degree formula. No convention problem found so far, but the curl computation is not yet a
-  theorem.
+  the degree formula. No convention problem found so far, but both curl normalizations are now proved in `Reidemeister/One.lean`.
 * Which smoothing is "oriented" needs the orientation of the tangle. A web here is oriented by
   its shading, so `posCrossing` and `negCrossing` take the smoothing as an argument.
 
@@ -128,8 +126,10 @@ comparison remains an obligation; it is not an assumption of this reduction.
 
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
    expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
-2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Neck cutting is proved in
-   `Local.lean`. Delooping and elementary two-term cancellation are proved in `Local.lean`; the concrete R1 chain maps and their differential compatibility are proved in `Reidemeister/CurlMaps.lean`, while the curl-side contracting homotopies remain.
+2. Reidemeister II and III as `Cx.HEquiv`, and general Gaussian elimination. Both R1
+   equivalences are proved in `Reidemeister/One.lean`, with the named maps from #155.
+   Neck cutting, delooping and elementary split two-term cancellation are proved in
+   `Local.lean`.
    R II and R III then follow Bar-Natan's
    arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
 3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
@@ -235,16 +235,18 @@ addition to planar functoriality. No contradiction in F lines 1190–1300 was fo
 
 ## Explicit R1 chain maps (rmaps)
 
-`Reidemeister/CurlMaps.lean` packages the four component foams of `One.lean` as actual
-chain maps, without choosing witnesses from the admitted equivalence statements. The
+`Reidemeister/One.lean` defines the four component foams, the named chain maps introduced
+in #155, and both homotopy equivalences together. `CurlMaps.lean` preserves the public
+import path for movie events; no map is chosen from an existence statement. The
 dotted-cap correction annihilates the saddle image, and reflection proves the negative
 chain condition. Insertion followed by removal is exactly the identity on the shifted
 strand, for both signs. `Movie/Reidemeister.lean` supplies four concrete R1 events,
-their evaluator and both strand-side round-trip clips, with locality in every exterior.
+their evaluator and both strand-side and curl-side round-trip clips, with locality in every
+exterior. The strand-side identities are exact; the curl-side identities use explicit
+negative cap/cup homotopies.
 All of these new declarations are free of `sorry` and `sorryAx` dependencies.
 
 These formulas have not yet been compared with ETW's simple-resolution normalization.
-The curl-side round trips still require k4r1's contracting homotopies. R2/R3 maps and
-the full MM1–MM15 certificates remain open; these strand-side identities are supporting
-local checks, not a claim of complete Carter–Saito invariance. The geometric blue-boundary
+R2/R3 maps and the full MM1–MM15 certificates remain open. The four R1 round-trip
+identities do not by themselves establish complete Carter–Saito invariance. The geometric blue-boundary
 and writhe dictionary remains separate from the presented diagram syntax.

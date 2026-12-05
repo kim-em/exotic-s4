@@ -11,7 +11,8 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 
 These four R1 events use the actual chain maps of `CurlMaps`, with no map-valued parameter.
 The positive curl removes to shift `1` (F's `q⁻¹`) and the negative curl to shift `-1`.
-The two displayed insertion/removal clips evaluate exactly to the strand identity.
+Both strand-side insertion/removal clips are exact identities; both curl-side round trips
+are identities up to explicit cap/cup homotopies, also in every presented exterior.
 
 The labels refer to F's mirrored-movie convention (l.1273, 1281–1282). The cut-permutation
 syntax does not itself encode oriented blue crossings, writhe, or normal framings. Geometric
@@ -106,6 +107,36 @@ theorem negativeRoundTrip_inContext {C : Type} (H : DiagramContext P k Unit C) :
     Cx.Homotopic (H.map ((negativeRoundTrip (P := P) (k := k)).map map))
       (H.map ((Movie.identity negativeStrand).map map)) :=
   H.map_homotopic (.of_eq map_negativeRoundTrip)
+
+/-- Positive curl removal followed by insertion, at the actual curl endpoints (F l.1282). -/
+def positiveCurlRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) positiveCurl
+    positiveCurl := .then (.event .r1PositiveRemove) (.event .r1PositiveInsert)
+
+/-- Negative curl removal followed by insertion, at the actual curl endpoints (F l.1282). -/
+def negativeCurlRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) negativeCurl
+    negativeCurl := .then (.event .r1NegativeRemove) (.event .r1NegativeInsert)
+
+/-- The positive curl-side round trip is the identity up to the explicit cap homotopy. -/
+theorem map_positiveCurlRoundTrip :
+    Cx.Homotopic ((positiveCurlRoundTrip (P := P) (k := k)).map map)
+      (𝟙 positiveCurl.complex) := FoamCat.positiveCurl_hom_inv
+
+/-- The negative curl-side round trip is the identity up to the explicit cup homotopy. -/
+theorem map_negativeCurlRoundTrip :
+    Cx.Homotopic ((negativeCurlRoundTrip (P := P) (k := k)).map map)
+      (𝟙 negativeCurl.complex) := FoamCat.negativeCurl_hom_inv
+
+/-- The positive curl-side homotopy extends through every presented exterior. -/
+theorem positiveCurlRoundTrip_inContext {C : Type} (H : DiagramContext P k Unit C) :
+    Cx.Homotopic (H.map ((positiveCurlRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity positiveCurl).map map)) :=
+  H.map_homotopic map_positiveCurlRoundTrip
+
+/-- The negative curl-side homotopy extends through every presented exterior. -/
+theorem negativeCurlRoundTrip_inContext {C : Type} (H : DiagramContext P k Unit C) :
+    Cx.Homotopic (H.map ((negativeCurlRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity negativeCurl).map map)) :=
+  H.map_homotopic map_negativeCurlRoundTrip
 
 end ReidemeisterEvent
 end ExoticS4.Gl2.Tangle
