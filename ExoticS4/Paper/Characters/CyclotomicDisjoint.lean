@@ -1,7 +1,9 @@
 module
 
 public import ExoticS4.Paper.Characters.CyclotomicTrace
+public import ExoticS4.Paper.Characters.TranscendentalDegree
 public import Mathlib.FieldTheory.LinearDisjoint
+import Mathlib.Data.Fintype.Pi
 
 /-!
 # Coprime cyclotomic conductors in Proposition 3.3
@@ -88,5 +90,45 @@ theorem pow_dvd_natDegree_cyclotomicTrace_over_coprime {p n ℓ i : ℕ}
   rw [natDegree_cyclotomicTrace_over_coprime hp hp2 hn hpn hζ hβ]
   apply ((hℓ.odd_of_ne_two hodd).coprime_two_right.pow_left i).dvd_of_dvd_mul_right
   rwa [Nat.div_mul_cancel (hp.even_sub_one hp2.ne').two_dvd]
+
+/-- A finite tuple in a normal algebraic extension has finite orbit, even
+when the splitting field itself has infinite degree. -/
+theorem finite_tuple_orbit {F E ι : Type*} [Field F] [Field E] [Algebra F E] [Normal F E]
+    [Finite ι] (v : ι → E) : (MulAction.orbit Gal(E/F) v).Finite := by
+  have h := Set.Finite.pi' fun i ↦ (minpoly F (v i)).rootSet_finite E
+  apply h.subset
+  rintro w ⟨g, rfl⟩ i
+  apply (isConjRoot_iff_mem_minpoly_rootSet (Normal.isIntegral (inferInstance : Normal F E) _)).mp
+  apply isConjRoot_iff_orbitRel.mpr
+  exact MulAction.mem_orbit_symm.mp ⟨g, rfl⟩
+
+/-- In the coefficient tower of Proposition 3.3, the actual active squared
+trace forces the joint Galois orbit to have cardinality divisible by `ℓ^i`.
+The stages are the other cyclotomic conductors, a finite extension of degree
+prime to `ℓ`, a free parameter, and another prime-to-`ℓ` finite extension. -/
+theorem active_sq_trace_pow_dvd_tuple_orbit [IsAlgClosed K] {p n ℓ i : ℕ}
+    (hp : p.Prime) (hp2 : 2 < p) (hn : 0 < n) (hpn : p.Coprime n) (hℓ : ℓ.Prime)
+    (hodd : ℓ ≠ 2) (hdiv : ℓ ^ i ∣ p - 1) {β : K} (hβ : IsPrimitiveRoot β n)
+    (B : Type*) [Field B] [Algebra ℚ⟮β⟯ B] [Algebra B K] [IsScalarTower ℚ⟮β⟯ B K]
+    [FiniteDimensional ℚ⟮β⟯ B] (hB : ¬ ℓ ∣ finrank ℚ⟮β⟯ B)
+    (t : K) (ht : Transcendental B t) (F : Type*) [Field F] [CharZero F]
+    [Algebra B⟮t⟯ F] [Algebra F K] [IsScalarTower B⟮t⟯ F K] [FiniteDimensional B⟮t⟯ F]
+    (hF : ¬ ℓ ∣ finrank B⟮t⟯ F) [Normal F K] {ι : Type*} [Finite ι] (v : ι → K) (j : ι)
+    {r b : Matrix.SpecialLinearGroup (Fin 2) K} (hrel : r ^ p = b ^ 2)
+    (hirr : ¬ IsReduciblePair r.val b.val) (hv : v j = SL2.tr r ^ 2) :
+    (MulAction.orbit Gal(K/F) v).Finite ∧ ℓ ^ i ∣ (MulAction.orbit Gal(K/F) v).ncard := by
+  obtain ⟨_, _, _, _, _, ζ, hζ, htr⟩ :=
+    companion_active (by norm_num) hp (hp.odd_of_ne_two hp2.ne') (Nat.cast_ne_zero.mpr hp.ne_zero)
+      hrel hirr
+  have hi : IsIntegral B (ζ + ζ⁻¹) :=
+    ((hζ.isIntegral hp.pos).add (hζ.inv.isIntegral hp.pos)).tower_top
+  have hdeg := pow_dvd_natDegree_cyclotomicTrace_over_coprime hp hp2 hn hpn hℓ hodd hdiv hζ hβ B hB
+  rw [← natDegree_minpoly_adjoin_transcendental ht hi] at hdeg
+  have hlift := pow_dvd_natDegree_minpoly (F := B⟮t⟯) (F' := F) hi.tower_top hℓ hF hdeg
+  have hcoord : v j = (ζ + ζ⁻¹) + algebraMap F K 2 := by rw [hv, htr, map_ofNat]; abel
+  refine ⟨finite_tuple_orbit v, Dvd.dvd.trans ?_ (natDegree_minpoly_dvd_tuple_orbit v j
+    (IsSeparable.of_integral F (v j)))⟩
+  simpa only [hcoord, minpoly.add_algebraMap, natDegree_comp, natDegree_X_sub_C, mul_one]
+    using hlift
 
 end ExoticS4.Characters
