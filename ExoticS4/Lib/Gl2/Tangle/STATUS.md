@@ -197,6 +197,8 @@ of RIII representatives establish it. `SweepAround/ZeroCrossing.lean` checks MWW
 term vanishes and the circle-dot term is +identity. Both shifted component composites
 are +identity before specialization. `scripts/check-sweep-around.py` independently computes
 both pigment coefficients over Q(i) at T=1/4, and detects negating either component.
+This sphere coefficient cannot distinguish X+Y from Y-X; transporting MWW’s dot conventions
+to the shaded R1 matrices is still required, and no full R1 chain-map sign is certified here.
 All three Lean modules are free of sorry.
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized

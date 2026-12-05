@@ -35,7 +35,12 @@ print("old pigment | cup ; decorated cap | decorated cup ; cap")
 for s in range(2):
     front = sum((cup[c] * ((dot[s] + dot[c]) * cap[c]) for c in range(2)), zero)
     back = sum(((cup[c] * (dot[s] + dot[c])) * cap[c] for c in range(2)), zero)
-    assert front == back == one
+    alternate = sum((cup[c] * ((dot[c] + -dot[s]) * cap[c])
+                     for c in range(2)), zero)
+    assert front == back == alternate == one
+    # Old-strand-dot transport is invisible to the sphere coefficient.
+    assert dot[s] + -dot[s] == zero
+    assert dot[s] + dot[s] != zero
     assert -front != one  # The check detects a global sign error.
     print(f"{s:11} | {front!s:19} | {back!s}")
 
@@ -44,3 +49,5 @@ assert (-1) ** 1 * (-1) ** 1 == 1
 # Dropping preservation of the half-state allows a genuine minus sign.
 assert (-1) ** 0 * (-1) ** 1 == -1
 print("RII signs: odd/odd = +1; mismatched half-states = -1")
+
+print("Both X+Y and Y-X normalize to +1: shaded R1 dot transport remains unchecked")
