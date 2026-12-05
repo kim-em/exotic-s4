@@ -1,8 +1,12 @@
-import ExoticS4.Paper.Characters.Trace
-import Mathlib.NumberTheory.LSeries.PrimesInAP
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Algebraic
-import Mathlib.GroupTheory.OrderOfElement
+module
+
+public import ExoticS4.Paper.Characters.Trace
+public import Mathlib.NumberTheory.LSeries.PrimesInAP
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Algebraic
+public import Mathlib.FieldTheory.Minpoly.IsConjRoot
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Elementary steps of Proposition 3.3 (a common prime of good reduction)
@@ -19,11 +23,15 @@ detected by Khovanov homology" (paper lines 1327–1414).
 * `natDegree_minpoly_dvd`, `pow_dvd_natDegree_minpoly`: the orbit-size argument (lines 1407–1411):
   a finite extension of degree prime to `ℓ` preserves the `ℓ`-part of the degree of an element.
 
-Not formalised here: the degree `(p - 1)/2` of `ℚ(ζ_p + ζ_p⁻¹)`, the linear disjointness of
-cyclotomic fields at coprime conductors, the preservation of degrees under adjoining independent
-variables, and the valuation-theoretic parts of the proof (good reduction, Gauss valuations and
-henselian lifting, lines 1378–1406).
+* `natDegree_minpoly_dvd_tuple_orbit`: the orbit degree of any separable coordinate divides the
+  size of the joint Galois orbit (line 1411).
+
+The cyclotomic degrees and disjointness are treated in `CyclotomicTrace.lean` and
+`CyclotomicDisjoint.lean`, and the independent-variable step in `TranscendentalDegree.lean`.
+The good reduction, Gauss valuation and henselian lifting steps (lines 1378–1406) remain open.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -153,5 +161,24 @@ theorem pow_dvd_natDegree_minpoly [FiniteDimensional F F'] {α : L} (hα : IsInt
     (h.trans (natDegree_minpoly_dvd hα))
 
 end Degree
+
+/-- X, line 1411. The degree of any separable coordinate divides the size of the
+joint orbit of the tuple in a normal extension. -/
+theorem natDegree_minpoly_dvd_tuple_orbit {F L ι : Type*} [Field F] [Field L] [Algebra F L]
+    [Normal F L] (v : ι → L) (i : ι) (h : IsSeparable F (v i)) :
+    (minpoly F (v i)).natDegree ∣ (MulAction.orbit Gal(L/F) v).ncard := by
+  classical
+  have hr : MulAction.orbit Gal(L/F) (v i) = (minpoly F (v i)).rootSet L := by
+    ext y
+    exact (MulAction.mem_orbit_symm.trans isConjRoot_iff_orbitRel.symm).trans
+      (isConjRoot_iff_mem_minpoly_rootSet h.isIntegral)
+  have hs : MulAction.stabilizer Gal(L/F) v ≤ MulAction.stabilizer Gal(L/F) (v i) := by
+    intro g hg
+    exact congrFun (MulAction.mem_stabilizer_iff.mp hg) i
+  have hd := Subgroup.index_dvd_of_le hs
+  rw [MulAction.index_stabilizer, MulAction.index_stabilizer, hr,
+    ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card,
+    Polynomial.card_rootSet_eq_natDegree h (Normal.splits inferInstance (v i))] at hd
+  exact hd
 
 end ExoticS4.Characters

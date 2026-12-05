@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Characters.Companion
-import ExoticS4.Paper.Characters.GoodPrime
-import Mathlib.Algebra.Polynomial.Degree.SmallDegree
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+module
+
+public import ExoticS4.Paper.Characters.Companion
+public import ExoticS4.Paper.Characters.GoodPrime
+public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 /-!
 # The real cyclotomic degree in Proposition 3.3
@@ -13,6 +15,8 @@ For a primitive root of unity `ζ` of order `n > 2`, the trace `ζ + ζ⁻¹` ha
 For the primes of Proposition 3.3, this supplies the initial degree in the orbit-size
 argument (X, lines 1407–1411).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -31,7 +35,7 @@ theorem two_mul_natDegree_cyclotomicTrace {n : ℕ} (hn : 2 < n) {ζ : K}
   let E := ℚ⟮ζ⟯
   let η : E := AdjoinSimple.gen ℚ ζ
   have hcoe : E.val η = ζ := rfl
-  letI : FiniteDimensional ℚ E := adjoin.finiteDimensional hz
+  let : FiniteDimensional ℚ E := adjoin.finiteDimensional hz
   let F := ℚ⟮η + η⁻¹⟯
   -- The inverse root gives the second embedding of the cyclotomic field.
   have hroot : ζ⁻¹ ∈ (minpoly ℚ ζ).aroots K := by
@@ -68,7 +72,8 @@ theorem two_mul_natDegree_cyclotomicTrace {n : ℕ} (hn : 2 < n) {ζ : K}
       rw [← hcoe, h, map_zero]
     have ht : algebraMap F E t = η + η⁻¹ := rfl
     simp only [Q, map_add, map_mul, map_pow, aeval_C, map_one, one_mul, aeval_X, map_neg, ht]
-    field_simp [hη0] <;> ring
+    field_simp [hη0]
+    ring
   have hquadratic : (minpoly F η).natDegree = 2 := by
     refine le_antisymm ?_ ((minpoly.two_le_natDegree_iff hη).mpr hnot)
     rw [← hdegQ]
@@ -78,7 +83,10 @@ theorem two_mul_natDegree_cyclotomicTrace {n : ℕ} (hn : 2 < n) {ζ : K}
     adjoin_eq_top_of_adjoin_eq_top ℚ
       (adjoin_eq_top_of_algebra ℚ {η} (adjoin.powerBasis hz).adjoin_gen_eq_top)
   have hrel : finrank F E = 2 := by
-    simpa only [hgen, IntermediateField.finrank_top'] using (adjoin.finrank hη).trans hquadratic
+    calc
+      finrank F E = finrank F (⊤ : IntermediateField F E) := IntermediateField.finrank_top'.symm
+      _ = finrank F F⟮η⟯ := by rw [hgen]
+      _ = 2 := (adjoin.finrank hη).trans hquadratic
   have htrace : finrank ℚ F = (minpoly ℚ (ζ + ζ⁻¹)).natDegree := by
     rw [adjoin.finrank (Algebra.IsIntegral.isIntegral (R := ℚ) (η + η⁻¹))]
     apply congrArg natDegree

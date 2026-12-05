@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.CyclotomicTrace
-import Mathlib.FieldTheory.LinearDisjoint
+module
+
+public import ExoticS4.Paper.Characters.CyclotomicTrace
+public import Mathlib.FieldTheory.LinearDisjoint
 
 /-!
 # Coprime cyclotomic conductors in Proposition 3.3
@@ -8,6 +10,8 @@ At the orbit-size step of Proposition 3.3 (X, lines 1407–1411), the other cond
 are prime to the active prime `p`. The two cyclotomic fields are linearly disjoint
 over `ℚ`, so the active trace keeps its full degree over the other cyclotomic field.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -30,16 +34,16 @@ theorem linearDisjoint_adjoin_primitiveRoots {m n : ℕ} (hm : 0 < m) (hn : 0 < 
   let B := ℚ⟮β⟯
   have hiα : IsIntegral ℚ α := (hα.isIntegral hm).tower_top
   have hiβ : IsIntegral ℚ β := (hβ.isIntegral hn).tower_top
-  letI : FiniteDimensional ℚ A := adjoin.finiteDimensional hiα
-  letI : FiniteDimensional ℚ B := adjoin.finiteDimensional hiβ
+  let : FiniteDimensional ℚ A := adjoin.finiteDimensional hiα
+  let : FiniteDimensional ℚ B := adjoin.finiteDimensional hiβ
   have hαβ : IsPrimitiveRoot (α * β) (m * n) := by
     rw [IsPrimitiveRoot.iff_orderOf, hα.eq_orderOf, hβ.eq_orderOf]
     exact (Commute.all α β).orderOf_mul_eq_mul_orderOf_of_coprime
       (by simpa only [← hα.eq_orderOf, ← hβ.eq_orderOf] using hmn)
   have hle : ℚ⟮α * β⟯ ≤ A ⊔ B := by
     apply adjoin_simple_le_iff.mpr
-    exact (A ⊔ B).mul_mem (le_sup_left (mem_adjoin_simple_self ℚ α))
-      (le_sup_right (mem_adjoin_simple_self ℚ β))
+    exact (A ⊔ B).mul_mem ((le_sup_left : A ≤ A ⊔ B) (mem_adjoin_simple_self ℚ α))
+      ((le_sup_right : B ≤ A ⊔ B) (mem_adjoin_simple_self ℚ β))
   change A.LinearDisjoint B
   apply IntermediateField.LinearDisjoint.of_finrank_sup
   refine le_antisymm (finrank_sup_le A B) ?_

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.RingTheory.Polynomial.GaussLemma
+module
+
+public import Mathlib.Algebra.Polynomial.Bivariate
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.RingTheory.Polynomial.GaussLemma
 
 /-!
 # Adjoining an independent variable in Proposition 3.3
@@ -10,6 +12,8 @@ In the orbit-size calculation (X, lines 1407–1411), adjoining a rational
 function variable preserves the degree of an algebraic element. We work in a
 common overfield containing the element and the rational function field.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -46,5 +50,22 @@ independent variable. The statement can be iterated along a rational tower. -/
 theorem natDegree_minpoly_ratFunc (ha : IsIntegral K a) :
     (minpoly (RatFunc K) a).natDegree = (minpoly K a).natDegree := by
   rw [minpoly_ratFunc_eq_map ha, natDegree_map]
+
+open IntermediateField in
+/-- In the ambient field of the character calculation, adjoining a transcendental
+parameter preserves the degree of every algebraic trace. -/
+theorem natDegree_minpoly_adjoin_transcendental {E : Type*} [Field E] [Algebra K E]
+    {t x : E} (ht : Transcendental K t) (hx : IsIntegral K x) :
+    (minpoly K⟮t⟯ x).natDegree = (minpoly K x).natDegree := by
+  let e := RatFunc.algEquivOfTranscendental t ht
+  have hirr := irreducible_map_ratFunc (minpoly.monic hx) (minpoly.irreducible hx)
+  have hadj : Irreducible ((minpoly K x).map (algebraMap K K⟮t⟯)) := by
+    rw [← e.toAlgHom.comp_algebraMap, ← Polynomial.map_map]
+    change Irreducible (Polynomial.mapEquiv e.toRingEquiv _)
+    rw [MulEquiv.irreducible_iff]
+    exact hirr
+  have hp := minpoly.eq_of_irreducible_of_monic (x := x) hadj
+    (by rw [aeval_map_algebraMap, minpoly.aeval]) ((minpoly.monic hx).map _)
+  rw [← hp, natDegree_map]
 
 end ExoticS4.Characters
