@@ -55,6 +55,7 @@ matrices instead of functions.
 | `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
+| `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. Other pivots and Gaussian cancellation remain open. No new `sorry`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -293,3 +294,22 @@ events, the round-trip clip and its extension through every exterior. Cube size 
 forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
 These maps and comparisons have no `sorryAx` dependencies. The parallel case,
 full bigon-side homotopy, ETW comparison and MM certificates remain open.
+
+## First R3 Gaussian pivot (K.4.R3.pivots)
+
+`ReidemeisterThree.positiveFirstPivotIso` is the actual `000 → 010[true]`
+component of the circle-vertex delooping, for both positive braid words.
+`positive_first_edge_val` proves its negative Koszul sign, and
+`positiveFirstMatrix_apply` proves that saddle and cap coefficients cancel to
+minus the state cylinder. `positiveFirstMatrix_mul_transpose` and
+`positiveFirstMatrix_transpose_mul` prove both inverse equations.
+`IsFoam.transpose` and `FoamCat.reverseCylinder` construct the reverse arrow
+in the generated lattice; no isomorphism is selected from an existence theorem.
+
+The second positive pivot and both negative pivots still need their concrete
+identities. The chosen-pivot cancellation API is tracked in PR #201. It has not
+yet been instantiated on these R3 cubes; comparison of the surviving complexes,
+normalized R3 chain maps, homotopies, and `reidemeisterThree` remain open.
+The prior coordination with rmaps reserves its movie-event adapter while k4r3
+owns the R3 matrix/cancellation implementation. No competing normalized R3
+map is introduced here. No discrepancy was found in F l.1272–1283.
