@@ -19,6 +19,8 @@ the two general facts used for that, in an arbitrary topological space.
 * `ExoticS4.KnotBar.homotopic_of_square`: for a continuous map `H` of the square, going along
   the bottom and up the right side is homotopic to going up the left side and along the top.
 * `ExoticS4.KnotBar.conj_of_three_squares`: three such squares placed side by side.
+* `ExoticS4.KnotBar.pathOn_homotopic_of_starConvex`: paths in a star-convex set with the same
+  endpoints have homotopic images.
 -/
 
 @[expose] public section
@@ -69,18 +71,37 @@ theorem homotopic_of_square (H : C(I × I, X)) {a b c d : X} (bot : Path a b) (r
   rw [e₁, e₂]
   exact h
 
-/-- Three squares side by side: if `g₀ u₁ ≃ u₁ g₁`, `g₁ u₂ ≃ u₂ g₂` and `g₂ u₃ ≃ u₃ g₃`, then
-`g₀ (u₁ u₂ u₃) ≃ (u₁ u₂ u₃) g₃`. -/
-theorem conj_of_three_squares {x₀ x₁ x₂ x₃ : X} {g₀ : Path x₀ x₀} {g₁ : Path x₁ x₁}
-    {g₂ : Path x₂ x₂} {g₃ : Path x₃ x₃} {u₁ : Path x₀ x₁} {u₂ : Path x₁ x₂} {u₃ : Path x₂ x₃}
-    (h₁ : (g₀.trans u₁).Homotopic (u₁.trans g₁)) (h₂ : (g₁.trans u₂).Homotopic (u₂.trans g₂))
-    (h₃ : (g₂.trans u₃).Homotopic (u₃.trans g₃)) :
-    (g₀.trans ((u₁.trans u₂).trans u₃)).Homotopic (((u₁.trans u₂).trans u₃).trans g₃) := by
+/-- Three squares side by side: if `g₀ v₁ ≃ u₁ g₁`, `g₁ v₂ ≃ u₂ g₂` and `g₂ v₃ ≃ u₃ g₃`, then
+`g₀ (v₁ v₂ v₃) ≃ (u₁ u₂ u₃) g₃`. -/
+theorem conj_of_three_squares {x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃ : X} {g₀ : Path x₀ y₀} {g₁ : Path x₁ y₁}
+    {g₂ : Path x₂ y₂} {g₃ : Path x₃ y₃} {u₁ : Path x₀ x₁} {u₂ : Path x₁ x₂} {u₃ : Path x₂ x₃}
+    {v₁ : Path y₀ y₁} {v₂ : Path y₁ y₂} {v₃ : Path y₂ y₃}
+    (h₁ : (g₀.trans v₁).Homotopic (u₁.trans g₁)) (h₂ : (g₁.trans v₂).Homotopic (u₂.trans g₂))
+    (h₃ : (g₂.trans v₃).Homotopic (u₃.trans g₃)) :
+    (g₀.trans ((v₁.trans v₂).trans v₃)).Homotopic (((u₁.trans u₂).trans u₃).trans g₃) := by
   rw [← Path.Homotopic.Quotient.eq] at h₁ h₂ h₃ ⊢
   simp only [Path.Homotopic.Quotient.mk_trans] at h₁ h₂ h₃ ⊢
   rw [← Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.trans_assoc, h₁,
     Path.Homotopic.Quotient.trans_assoc _ (.mk g₁), h₂,
     ← Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.trans_assoc _ (.mk g₂), h₃,
     ← Path.Homotopic.Quotient.trans_assoc]
+
+/-- Two paths with the same endpoints inside a star-convex set have homotopic images under any
+function that is continuous on that set. -/
+theorem pathOn_homotopic_of_starConvex {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E] {S : Set E} {c : E}
+    (hS : StarConvex ℝ c S) {j : E → X} (hj : ContinuousOn j S) {a b : E} (γ γ' : Path a b)
+    (h : ∀ t, γ t ∈ S) (h' : ∀ t, γ' t ∈ S) :
+    (pathOn γ hj h).Homotopic (pathOn γ' hj h') := by
+  have hne : S.Nonempty := ⟨_, h 0⟩
+  have : ContractibleSpace S := hS.contractibleSpace hne
+  have ha : a ∈ S := by simpa using h 0
+  have hb : b ∈ S := by simpa using h 1
+  let δ : Path (⟨a, ha⟩ : S) ⟨b, hb⟩ :=
+    ⟨⟨fun t ↦ ⟨γ t, h t⟩, by fun_prop⟩, by simp, by simp⟩
+  let δ' : Path (⟨a, ha⟩ : S) ⟨b, hb⟩ :=
+    ⟨⟨fun t ↦ ⟨γ' t, h' t⟩, by fun_prop⟩, by simp, by simp⟩
+  have hc : Continuous (S.domRestrict j) := continuousOn_iff_continuous_domRestrict.1 hj
+  exact (SimplyConnectedSpace.paths_homotopic δ δ').map ⟨_, hc⟩
 
 end ExoticS4.KnotBar
