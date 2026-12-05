@@ -206,7 +206,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.3 | bars, matches, (2.2), Table 2 X l.610-656 | `barSeams`, `barTwistSum`, `barTwistSum_eq` | same | D+T | S | I.1, I.2 | done | geometric matches not formalized |
 | I.4 | polygon circuits, monodromy X l.658-715 | `matchMatrix`, `matchMatrix_two_one_sq`, `_one_two_sq`, `_one_cube`, `_zero_sq`; `KnotBarSphere.euler` | `Lib/Algebra/Trace.lean`, `Paper/Construction.lean` | T, F | S+M | I.3 | done (matrices), todo (`euler`) | |
 | I.5 | `X = W ∪ caps = O ∪_Y Z` X l.457-462, 711-715 | `KnotBarSphere.X`, `.o`, `.cap`, `.cap_pos`, `.cap_disjoint` | `Paper/Construction.lean` | D (C6) | M | I.1-I.4 | todo | |
-| I.6 | presentation (2.4)-(2.5) X l.732-745 | `KnotBarSphere.exterior_free` | same | F | M | I.1 | todo | owner `Topology/` |
+| I.6 | presentation (2.4)-(2.5) X l.732-745 | `KnotBarSphere.exterior_free` | same | F | M | I.1 | in-progress (mfdpi1: manifold step 4, pi1) | owner `Topology/`; geometric relations in `Paper/Manifold/` |
 | I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
 | I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
 | I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
