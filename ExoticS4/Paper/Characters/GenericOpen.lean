@@ -21,8 +21,8 @@ This file completes the step of the proof of Proposition 3.2 at lines 1220–122
 
 The statements are for fields in `Type`, the universe of the pin's field in
 `ExoticS4.Paper.MatchedPin`. The open set is in the coordinates `(q, Q, h, H')` with
-`c = q + q⁻¹`, `C = Q + Q⁻¹`; the paper's remark that the condition descends to `(c, h, C, H')`
-(lines 1233–1235) is not formalised here.
+`c = q + q⁻¹`, `C = Q + Q⁻¹`; the descent of the condition to `(c, h, C, H')` (lines 1233–1235)
+is `ExoticS4.Characters.Descent.exists_open_j_degree_descended`.
 -/
 
 open Polynomial
