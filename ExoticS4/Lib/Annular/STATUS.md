@@ -26,7 +26,7 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
 No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
 arc multiplication; they do not assume a replacement multiplication or a cut model.
 
-## Still needed before an `AnnularCutModel` exists
+## Remaining construction and later external input
 
 1. Show the raw boundary preserves the tensor relations. Its square-zero in every length
    is now proved. Bundle the induced differential and the internal direct-sum grading
@@ -45,8 +45,9 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
    spanning property; it supplies no full comparison map. The cut formula invoked at
    X:3980–3984 is not proved by the cyclic tensor construction.
-5. Supply the Brundan–Stroppel corner embedding and maximal-length cycle bound,
-   X:3996–4012. They remain external, as before.
+5. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
+   embedding and maximal-length cycle bound, X:3996–4012. They remain external, as
+   before. This additional input is not a field or prerequisite of `AnnularCutModel`.
 
 III.2c's general spine/vertex actions and III.2e's Alexander–Whitney/Eilenberg–Zilber
 comparison (X:4035–4067, 4115–4127) are also untouched. None of III.2c/III.2f's requested
