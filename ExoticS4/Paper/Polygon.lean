@@ -6,7 +6,8 @@ module
 public import ExoticS4.Paper.Sewing
 public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
-public import ExoticS4.Lib.Homological.Filtration
+public import ExoticS4.Paper.Handles.Pages
+public import ExoticS4.Paper.Handles.Sewing
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
@@ -19,9 +20,11 @@ injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
 * Jet rings and arc spaces of character varieties are not formalized; `Af`, `SH`, `slotJet`,
   `Jlegs` are carriers with ring structures, and the comparison maps are dg functors from
   `DGCat.ofAlgebra`.
-* Corollary 8.4 and Theorem 8.5(2),(3) are stated in the paper as bounds `n - p` on the layers
-  of a double filtration (X l.5388-5405, 5471-5721); they are recorded as strictness of the
-  classical comparison, which is how Section 13 uses them (X l.7989-8038).
+* Corollary 8.4 retains the relative layer bounds `n - p`. Theorem 8.5 has additional
+  intermediate collar comparisons and a punctured-torus bound over the joint jet ring;
+  `thm_8_5_1` and `thm_8_5_3` below record only the strictness consequences used downstream.
+  `Handles/Pages.lean` exposes the other relative proof obligations; the E₂ structure and
+  central-bar formulas are not yet typed. See `blueprint/sec8-9.md`.
 * "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is asserted where
   it is used. It enters through the bar skeleta `skel` of `N_f` and their layers `word`.
 * The scalar injection of Theorem 10.6 and the strictness of Corollary 8.4 are theorems
@@ -113,9 +116,8 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   /-- **Proposition 9.3** (node III.18; X l.5840-6010): "`R_cab` and `cofib(J_legs → R_cab)`
   have relative bound zero over `J_legs` after localization". Lemma 10.5 (node III.20;
   X l.6314-6355) is the same statement for `R_c` over `J_c`. -/
-  prop_9_3 : Rcab.HasRelativeBound 0 ∧
-    (DGCat.LeftModule.cone
-      (Rcab.ofElement () cabUnit cabUnit_closed cabUnit_deg)).HasRelativeBound 0
+  cableResolution : Handles.CableResolution
+    (Rcab.ofElement () cabUnit cabUnit_closed cabUnit_deg)
   /-- The localized ring `A_f` of functions on arcs of matched holonomies, with the first jets
   of the four polygon traces inverted (X l.311-315, Lemma 10.1). -/
   Af : Type
@@ -188,9 +190,20 @@ one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016
 inclusion `S_H → R_H` is strict. From the double filtration of Proposition 8.3 and the bounds
 `n - p ≥ p ≥ 1` on its terms. -/
 theorem cor_8_4 : M.classicalToHandle.IsStrict := fun _ =>
-  ⟨fun T hT => (M.handle_filtration T hT).cohGE fun p n =>
-      (M.cor_8_4_layer (p + 1) (2 * (p + 1) + n) T hT).mono (by push_cast; omega),
-    M.cor_8_4_right⟩
+  ⟨Handles.positive_left_bound M.handle_filtration M.cor_8_4_layer, M.cor_8_4_right⟩
+
+/-- Corollary 8.4 for any feasible positive index, before passing to the total comparison
+(X l.5391–5393). The quantifier over every connective test module is preserved. -/
+theorem cor_8_4_positive (p n : ℕ) (hp : 0 < p) (hn : 2 * p ≤ n) :
+    (M.layer p n).HasRelativeBound 1 :=
+  fun T hT => (M.cor_8_4_layer p n T hT).mono (Handles.positive_degree hp hn)
+
+/-- Proposition 9.3's target and unit-cofiber bounds from their separate tested
+filtrations (X l.6003–6010). This does not assert the untyped geometric trace formula. -/
+theorem prop_9_3 : M.Rcab.HasRelativeBound 0 ∧
+    (DGCat.LeftModule.cone
+      (M.Rcab.ofElement () M.cabUnit M.cabUnit_closed M.cabUnit_deg)).HasRelativeBound 0 :=
+  M.cableResolution.bounds
 
 /-- **Theorem 10.6**, first sentence, for `N_f` (node III.22; X l.6380, 6445): "Nonnegativity
 of the layers proves both bounds on `N`." -/
@@ -268,16 +281,35 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
     fin.mapH (DGCat.barClass S.N S.Kmod S.pt n S.kO hn S.kO_closed S.kO_deg) =
       (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH
         (locN.mapH ((S.N.obj S.pt).cls n hn))
-  /-- **Theorem 10.6, the torus insertion** (node III.22; X l.6380-6382, 8171-8172): "By
-  Theorem 10.6 this insertion in the polygon coefficient is `t^j`". -/
-  thm_10_6_torus : ∀ j : ℕ,
-    locN.mapH ((S.N.obj S.pt).cls (S.torusN j) (S.torusN_closed j)) =
-      toPolygonData.scal (t 0 ^ j)
+  /-- Adding one pair in the polygon-0 cap of the localized positive coefficient
+  (X l.6381-6383, 6451-6453, 8171-8172). This local insertion is still construction data. -/
+  polygonPair : (Nf.obj ptf).H →ₗ[k] (Nf.obj ptf).H
+  /-- Final localization and exterior pasting intertwine insertion in the untouched cap
+  (X l.8170-8171). Retaining the coefficient is essential; fixing its empty vector alone
+  does not imply this identity. -/
+  loc_cap_pair : (locN.mapH ∘ₗ S.capToN.mapH) ∘ₗ S.polygonCap.pair.mapH =
+    polygonPair ∘ₗ (locN.mapH ∘ₗ S.capToN.mapH)
+  /-- Theorem 10.6's vacuum normalization (X l.6381-6382, 6451-6452). -/
+  scalar_empty : locN.mapH (S.capToN.mapH (S.polygonCap.cls 0)) = toPolygonData.scal 1
+  /-- Theorem 10.6's single-pair normalization: the squared polygon trace acts by the local
+  paired torus insertion (X l.6381-6383, 6451-6453). Powers will be proved by induction. -/
+  scalar_pair : ∀ a : Af, polygonPair (toPolygonData.scal a) = toPolygonData.scal (t 0 * a)
 
 namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The scalar normalization computes all parallel-pair insertions, by induction on the
+number of pairs (Theorem 10.6; X l.6451-6453, 8171-8172). This replaces an independent
+assumption about every power. -/
+theorem thm_10_6_torus (j : ℕ) :
+    M.locN.mapH ((S.N.obj S.pt).cls (S.torusN j) (S.torusN_closed j)) =
+      M.scal (M.t 0 ^ j) := by
+  simpa only [LinearMap.comp_apply,
+    S.polygonCap.map_cls S.capToN j (S.torusN_closed j), VacuumSewing.torusN]
+    using S.polygonCap.map_cls_eq_powers (M.locN.mapH ∘ₗ S.capToN.mapH)
+      M.polygonPair M.scal (M.t 0) M.scalar_empty M.loc_cap_pair M.scalar_pair j
 
 /-- Node G.1, second half (X l.8170-8173): "The vertical comparisons act away from the cap, and
 both they and the localization maps preserve the units. By Theorem 10.6 this insertion in the

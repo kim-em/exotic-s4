@@ -206,7 +206,9 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   are cut out by idempotents `p_χ` that are central only on cohomology ("The projection to the
   `χ` factor agrees with localization at `p_χ`", X l.8068-8073), so after projection the
   square is recorded up to a natural quasi-isomorphism, not as an equality;
-  `DGFunctor.NatQuasiIso.ofEq` gives the datum when it commutes strictly. -/
+  `DGFunctor.NatQuasiIso.ofEq` gives the datum when it commutes strictly. The common-bar
+  argument and its required coherent gluing/dg-model input are audited in
+  `blueprint/sec12-13.md` §§2-3; this field is still construction input. -/
   diagram : ∀ χ, DGCat.DGFunctor.NatQuasiIso (((toF1 χ).comp (f12 χ)).comp (f2R χ))
     ((lower.comp omit3f).comp (M.sectors.proj χ))
   /-- **The sign of the empty filling** (node IV.11; X l.8095-8127): "The page vacuum `k_O`

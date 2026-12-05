@@ -217,6 +217,11 @@ at a generic point of the matching equations.
   smooth surface at this point and `x, y, X, Y` each have nonzero differential" (node I.21;
   X l.1158-1160): deleting the column of any one of `x, y, X, Y` leaves a matrix of rank three.
 * `generic`: `c² ≠ 4`, `h ≠ 0` and likewise on the second knot (node I.18; X l.1079-1101).
+* `regular_gluing`: the link-companion meridian `W = λ_J = μ_T` has `tr(W)² ≠ 4` on each
+  knot bar (X l.1025). This is a separate peripheral curve from the satellite longitude in
+  `h_def` and `H'_def`. In Section 3.2, `s = tr W` is the character-curve coordinate
+  (X l.1036-1043, 1068-1078); the generic active characters of Proposition 3.2 avoid `s = ±2`
+  (X l.1153-1155). These are the additional open conditions used at X l.2130-2138.
 * `rigid`: **Proposition 3.2(2)** (node I.22; X l.1161-1163, proof l.1208-1313): "Over any
   algebraically closed extension of the resulting field of characteristic zero, a family of
   external characters on any nonempty open subset of `P¹` through this point is constant if
@@ -254,6 +259,9 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
   H'_def : H' * (C ^ 2 - 4) = (ρ 1 (B.long 1)).val.trace ^ 2 - 4
   Z_def : Z = 2 * (ρ 2 (B.selfA 2 * B.selfB 2)).val.trace - X * x
   generic : c ^ 2 ≠ 4 ∧ h ≠ 0 ∧ C ^ 2 ≠ 4 ∧ H' ≠ 0
+  /-- Regular semisimplicity of the link-companion gluing meridians at the pin
+  (X l.1025, 2130-2138), separate from the knot-meridian conditions in `generic`. -/
+  regular_gluing : ∀ i : Fin 2, (ρ i.castSucc (B.gluingMeridian i)).val.trace ^ 2 ≠ 4
   dense : ∀ (i : Fin 3) (P : MvPolynomial (Fin 2 × Fin 2) k),
     (∀ g, MvPolynomial.eval (fun ij => (ρ i g).val ij.1 ij.2) P = 0) →
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) k, MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0

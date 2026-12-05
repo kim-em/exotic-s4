@@ -14,7 +14,7 @@ in degree 0 and vanishes in positive degrees.
 | Constant groups `SL₂`, `PGL₂` have no higher cohomology in char 0 | `Basic.lean` |
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
 | Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
-| Statement `RelativeCurrentCohomologyVanishes k` (step C below) | `CurrentCohomology.lean` |
+| Step C: `relativeCurrentCohomologyVanishes : RelativeCurrentCohomologyVanishes k` for `k` a field of characteristic zero | `CurrentCohomology.lean` (statement), `RelativeVanishing.lean` (proof) |
 | Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
 Lemma 7.9 itself is **not proved**.
@@ -105,7 +105,7 @@ For `𝔰𝔩₂[u]`, `C` = forms vanishing on constants, `T = 2 L_E - ½ Ω`:
 `bracket(δ(z uᵐ)) = -2 (m - 1) z uᵐ`, and (b) says the antisymmetrisation of `s(x, y)` lies in
 `const ∧ L`. Both are verified in exact arithmetic for modes up to 5 by `cocycle_check.py`.
 
-To do, in order:
+The steps:
 
 1. **Operators.** DONE in `LaplacianOperators.lean`, for any Lie algebra, `E : L → L`, elements
    `e f h` and scalar `c`: `laplacianRHS = 2 L_E - c Ω`, `rhsDefect`, `rhsTensor`, with
@@ -119,17 +119,49 @@ To do, in order:
    equivariant for constants), `contract₂_sTensor`, and the full identity
    `currentLaplacian_eq : laplacian (cobracket k) n ω = currentRHS k n ω` for
    `ω ∈ vanishOnConst k n`.
-   Still to do here: `∂` preserves relative cochains (from `cocycleDefect_const` and
-   `cobracket_const`).
-4. **Inverting `L_E`.** On forms vanishing on constants, `L_E` is invertible in degree `≥ 1`:
-   `Q ω (x₁ u^{m₁}, …) = ω(…) / (m₁ + ⋯ + mₙ)`. `Q` commutes with `d` and with constants. Needs a
-   construction of alternating maps on `k[u] ⊗ 𝔤 ≅ ℕ →₀ 𝔤` from their values on modes
-   (Mathlib: `MultilinearMap` on `DFinsupp`/`Finsupp`, or base change to `k[t]` and formal
-   integration of `t ↦ ω(x₁(t u), …, xₙ(t u))`).
-5. **Conclusion.** For a relative cocycle `ω` of degree `n + 1`: `Ω ω = 0`, so
-   `ω = d (½ ∂ Q ω)` and `½ ∂ Q ω` is a relative cochain. This gives
-   `RelativeCurrentCohomologyVanishes k` through
-   `TauCeti.LieModule.Cohomology.relativeCochainComplex`.
+4. **Inverting `L_E`.** DONE in `WeightInverse.lean`: `weightInv s n ω`, with values
+   `ω(…) / (s + m₁ + ⋯ + mₙ)` on modes (`weightInv_modes`), built by base change of `ω` to
+   `k[T]` (`baseChangeAlt`, from Mathlib's base change of exterior powers), the scaling map
+   `z uᵐ ↦ Tᵐ ⊗ z uᵐ` and the functional `Tᵐ ↦ (s + m)⁻¹`. It commutes with `d`
+   (`d_weightInv`), shifts `s` under interior products and Lie derivatives along modes
+   (`curryLeft_weightInv`, `lie_weightInv`), and `euler_weightInv : L_E (weightInv 0 ω) = ω`
+   on forms of positive degree vanishing on constants.
+5. **Conclusion.** DONE in `RelativeVanishing.lean`: `codiff_mem_relativeCochains` (`∂`
+   preserves relative cochains), `weightInv_mem_relativeCochains`,
+   `exists_relativeCochain_d_eq` (a relative cocycle `ω` of degree `n + 1` is
+   `d (½ ∂ (weightInv 0 ω))`), and `relativeCurrentCohomologyVanishes`.
+
+Step C is complete. Steps A and B are not started.
+
+## What steps A and B must deliver, given step C as proved
+
+Step C is proved for the relative Chevalley-Eilenberg complex on the full dual of `𝔰𝔩₂[u]`. The
+comparison with the Hochschild complex of the arc Hopf algebra goes weight by weight, and the
+operators of the proof respect weights (`weightInv` by `weightInv_modes`; `d` and `∂` because the
+bracket and the cobracket are homogeneous). The weight `w` part of the relative cochains is
+finite-dimensional, the dual of `(⋀ⁿ(u 𝔤[u]))_w`, and is the part that occurs in step B.
+
+A formulation of step A that does not need a `G`-comodule structure on the cohomology of `K₁`:
+
+* `O(L⁺G) ≅ O(K₁) ⊗ O(G)` as a Hopf algebra (semidirect product), and `O(K₁)` is a
+  `O(G)`-comodule algebra by conjugation, so the Hochschild cochains `O(K₁)^{⊗ n}` of `K₁` form a
+  complex of `O(G)`-comodules.
+* Claim: the Hochschild complex of `O(L⁺G)` with trivial coefficients is quasi-isomorphic to the
+  complex of `O(G)`-coinvariants `(O(K₁)^{⊗ •})^G`, when `O(G)` has a normalized invariant
+  integral. In group terms: homogeneous cochains on `(L⁺G / G)^{n+1} = K₁^{n+1}` invariant under
+  `L⁺G`.
+* Proof route: `O(K₁)^{⊗ (n+1)} = O((L⁺G/G)^{n+1})` is a resolution of `k` by comodules induced
+  from `G`, which are acyclic for `L⁺G` because `G` is linearly reductive (Shapiro's lemma plus
+  `Coalgebra.IsLinearlyReductive.isZero_cohomology_succ`). Needed and not in Tau Ceti: Shapiro's
+  lemma for Hochschild cohomology of comodules, and the comparison of two acyclic resolutions.
+  Present in Tau Ceti: the averaging homotopy `Comodule.Cohomology.homotopyEquivFixed`, the long
+  exact sequence, cofree comodules and their fixed points, corestriction of comodules along a
+  coalgebra map.
+
+Step B then identifies the weight `w` part of `(O(K₁)^{⊗ •})^G` with the weight `w` relative
+Chevalley-Eilenberg cochains up to quasi-isomorphism (`O(K₁)` is the graded dual of the enveloping
+algebra of `u 𝔤[u]` in characteristic zero; the Hochschild complex of `O(K₁)` is the graded dual of
+the bar complex, and the Koszul resolution compares it with `⋀(u 𝔤[u])`).
 
 ## Characteristic p
 

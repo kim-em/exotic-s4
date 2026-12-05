@@ -60,7 +60,10 @@ three vertex groups: `piece i 0` the free pair `F(a, b)`, `piece i 1` the link g
 handlebody itself: `incl 2 0` is surjective (the other two pieces are unused there). The
 constituents generate `π₁ H`, the two self circles lie in the free pair, and the meridian and
 preferred longitude of the knot lie in the link group ("Its meridian and preferred longitude
-are represented by those of `D(0)` on the link side", X l.960-961). -/
+are represented by those of `D(0)` on the link side", X l.960-961).
+The other gluing meridian is `gluingMeridian i = λ_J = μ_T` (X l.956-958, 1015-1027);
+it lies in both the link and companion images and differs from the preferred longitude
+`long i` of the satellite knot. -/
 structure BarGroups where
   /-- `π₁ H` for the three handle bars. -/
   H : Fin 3 → Type
@@ -84,6 +87,13 @@ structure BarGroups where
   self_mem : ∀ i, selfA i ∈ (incl i 0).range ∧ selfB i ∈ (incl i 0).range
   meridian_mem : ∀ i, i ≠ 2 → selfA i * selfB i ∈ (incl i 1).range
   long_mem : ∀ i, i ≠ 2 → long i ∈ (incl i 1).range
+  /-- The link-companion gluing meridian `W = λ_J = μ_T` on each knot bar
+  (X l.956-958, 1015-1027). There is no such gluing on product bar `45`. -/
+  gluingMeridian : ∀ i : Fin 2, H i.castSucc
+  /-- The common peripheral word belongs to both constituent images. -/
+  gluingMeridian_mem : ∀ i : Fin 2,
+    gluingMeridian i ∈ (incl i.castSucc 1).range ∧
+      gluingMeridian i ∈ (incl i.castSucc 2).range
   /-- On the product bar `45` the single constituent is the handlebody group itself. -/
   handle_surjective : Function.Surjective (incl 2 0)
   /-- "The self circles normally generate `π₁ H`" (hypothesis of Theorem 2.2, X l.816-818). -/
