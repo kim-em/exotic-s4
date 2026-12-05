@@ -170,3 +170,44 @@ or TauCeti source was built. `nice -n 10 lake build` passed after rebasing onto
 `exists_jetWeightRelativeCochain_d_eq`, and
 `restrictedRelativeCohomologyVanishes` reports only `propext`, `Classical.choice`,
 and `Quot.sound`, without `sorryAx`.
+
+
+## Continuation: degree-one bijectivity foundations (PR #158)
+
+`FirstComparison.lean` constructs the additive character of a primitive function
+on coordinate Hopf algebras and proves that equality of differentiated primitives
+gives equality of the characters' Lie differentials. In characteristic zero,
+`primitiveDifferentiation_injective_of_connected` then proves injectivity for
+every geometrically connected finite-type affine group, using TauCeti's
+homomorphism rigidity theorem. No unipotent comparison is assumed.
+
+`VectorFirst.lean` proves the additive base case:
+
+- `vectorPrimitiveEquiv` identifies primitive functions of `SymmetricAlgebra k M`
+  with `M` in characteristic zero, without a dimension restriction.
+- For finite-dimensional `M`, `vectorDifferentiationEquiv` is the perfect
+  evaluation pairing with the tangent space. `vectorDifferentiationEquiv_eq`
+  identifies it with the existing `primitiveDifferentiation`, and
+  `vectorPrimitiveDifferentiation_bijective` proves that map bijective.
+- `vectorFirstCohomologyEquiv` identifies the actual categorical first rational
+  cohomology with TauCeti's low-degree first Lie cohomology quotient.
+  `vectorFirstCohomologyEquiv_eq` identifies it with the existing map from #95;
+  `vectorFirstCohomologyDifferentiation_bijective` proves that map bijective.
+
+This is the vector-group degree-one base case, **not** the comparison for arbitrary
+noncommutative unipotent groups. General degree-one surjectivity, transport from
+the low-degree Lie quotient to categorical CE cohomology, and all higher-degree
+comparisons remain open. No new theorem assumptions stand in for those gaps.
+The jet-kernel coordinate algebras, tangent identification, group-side grading,
+Hochschild stabilization and equivariance remain open as listed above. The Lie
+stabilization of #147 is not a substitute for these group-side statements.
+
+arcA's #124 was checked again after it merged as “feat: prove cofree and injective
+acyclicity for rational cochains”; its step A work was not duplicated. The
+remaining invariant de Rham resolution and its all-degree acyclicity, or a paired
+Hochschild–Serre comparison, still block a proof of full step B. These new
+results contain no axioms, `native_decide`, or sorry declarations.
+
+No contradiction with paper X was found. The alternative route remains limited
+to characteristic zero; X lines 4892–4901 still require the weight-by-weight
+passage, and X lines 4830–4832 include a stronger characteristic range.
