@@ -6,9 +6,13 @@ import ExoticS4.Certificate.ListPoly
 import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
 import ExoticS4.Lib.Algebra.PeripheralTrace
+import ExoticS4.Lib.Algebra.PoleRescaling
+import ExoticS4.Lib.Algebra.ReciprocalPoint
+import ExoticS4.Lib.Algebra.RescaledRelations
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.Trace
+import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.Normalization
@@ -379,6 +383,7 @@ import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.ExternalPoles
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
@@ -389,6 +394,7 @@ import ExoticS4.Paper.Characters.MatchedPoint
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.PinPoint
 import ExoticS4.Paper.Characters.Recovery
+import ExoticS4.Paper.Characters.ReducedPoint
 import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.Trace
