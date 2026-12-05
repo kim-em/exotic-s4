@@ -136,7 +136,9 @@ private theorem transcendental_seriesParameter :
   have h := hx.aeval (X + Polynomial.C 2 : k[X]) (by simp) (by simp)
   simpa [ι, Polynomial.coeToPowerSeries.algHom_apply, map_ofNat, add_comm] using h
 
-private theorem exists_eigenvalue_of_trace {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+/-- A trace with square different from four has a nonzero meridian eigenvalue
+whose square differs from one. -/
+theorem exists_eigenvalue_of_trace {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
     {c : K} (hc : c ^ 2 ≠ 4) : ∃ q : K, q ≠ 0 ∧ q ^ 2 ≠ 1 ∧ q + q⁻¹ = c := by
   obtain ⟨q, hq, hq1, h⟩ := exists_trace_parameter hc
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with he | he

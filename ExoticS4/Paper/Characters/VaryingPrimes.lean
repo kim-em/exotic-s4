@@ -36,6 +36,15 @@ def IsPeripheralPoint {K : Type*} [Field K] (n m : ℤ) (z : K × K) : Prop :=
 
 variable {k : Type*} [Field k]
 
+/-- The meridian of a peripheral point has distinct eigenvalues, with the given trace. -/
+theorem IsPeripheralPoint.exists_meridian_eigenvalue [IsAlgClosed k] [CharZero k]
+    {n m : ℤ} {z : k × k} (hz : IsPeripheralPoint n m z) :
+    ∃ q : k, q ≠ 0 ∧ q ^ 2 ≠ 1 ∧ q + q⁻¹ = z.1 := by
+  obtain ⟨_, _, _, _, _, _, hquot, hnz⟩ := hz
+  apply exists_eigenvalue_of_trace
+  intro h
+  exact hnz (by simpa [h] using hquot.symm)
+
 private noncomputable def branchEmbedding : k⟦X⟧ →ₐ[k] SpecializationField k :=
   IsScalarTower.toAlgHom k k⟦X⟧ (SpecializationField k)
 
