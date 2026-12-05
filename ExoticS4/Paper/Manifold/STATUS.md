@@ -16,6 +16,7 @@ and all of the topology (`π₁`, `χ`) are not done.
 | File | Content |
 |---|---|
 | `OpenGlue.lean` | `OpenGlue e`: two spaces glued along an open partial homeomorphism `e`. Both pieces are open subspaces; Hausdorff if the graph of `e` is closed in `M × N` (`OpenGlue.t2Space`); compact if covered by two compact images (`OpenGlue.compactSpace`); a `C^n` manifold with both inclusions local diffeomorphisms if `e` and `e.symm` are `C^n` (`OpenGlue.chartedSpace`, `OpenGlue.isManifold`, `isLocalDiffeomorph_inl/inr`). Built on `TauCeti.chartedSpaceOfIsOpenEmbedding`. |
+| `OpenGlueMap.lean` | Maps out of a gluing: `OpenGlue.lift`; `OpenPartialHomeomorph.unionOfCompatible`; `OpenGlue.partialHomeomorph` (an open partial homeomorphism out of `OpenGlue e` from compatible ones on the two pieces, i.e. the attaching map of the next piece when its attaching region lies across earlier pieces) with `contMDiffOn_partialHomeomorph` and `contMDiffOn_partialHomeomorph_symm`; `OpenGlue.preconnectedSpace`. With `OpenGlue.lean` this is everything needed to attach pieces one at a time. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 
@@ -136,6 +137,16 @@ circuit). There are two ways to get such coordinates.
 `Core.lean` remains correct and useful under either route (it gives `H₁`, `χ` and Table 1 by
 inspection), but Route B does not depend on it.
 
+### Representation of blocks
+
+With a circle times an interval written as an annulus in `ℂ ∖ 0`, the blocks `T² × I × I`,
+`S¹ × D² × I`, `S¹ × (planar surface) × I` and (planar surface) × (planar surface) are open subsets
+of `ℂ² ≅ ℝ⁴`, so they are manifolds modelled on `EuclideanSpace ℝ (Fin 4)` for free and their
+transitions are `monomial` maps or products of planar maps. The caps `T² × D²` have no interval
+factor and are not open subsets of `ℝ⁴`; take them as the quotient of `ℝ² × D²` by `ℤ²`
+(`TauCeti/Geometry/Manifold/Instances/Quotient.lean`) or as an `OpenGlue` of two copies of
+`S¹ × I × D²`. `Σ₁,₁ × S¹ × I` is likewise an `OpenGlue` of planar blocks.
+
 ### Steps
 
 1. **Blocks and seam charts** (not started). Under Route B: the blocks of `O°`
@@ -155,8 +166,7 @@ inspection), but Route B does not depend on it.
 3. **Caps and the closed manifold** (not started). Glue `O°` and the bars to `W°`; glue each cap
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
-   Needs one more generic lemma: an open partial homeomorphism out of an `OpenGlue` assembled
-   from compatible ones on the two pieces.
+   Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
 4. **`π₁`** (not started). Loops `p, q, y, b, x₅`; `Pi1.BundleRel` from van Kampen on the blocks of
    `O°`. Groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
    gives the graph-of-groups presentation (`hrel` of `Pi1.exterior_theorem`); each transport of
