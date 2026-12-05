@@ -19,7 +19,7 @@ and quantum gradings, not only closed morphisms of degree zero.
 
 namespace ExoticS4.Strict.Bimodule
 
-open TensorProduct DGCat
+open TensorProduct DGCat DGCat.BarEndpoint
 variable {k : Type} [CommRing k] {C D : DGCat k}
 
 /-- The right action on the last factor, as a family linear in the arrow. -/

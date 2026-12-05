@@ -16,8 +16,9 @@ this equation does not interchange the ordered tensor factors `g, x, f`.
 
 This file constructs the diagonal and the bimodule represented by a dg functor,
 and the bar complex of a composable pair at each pair of external objects.
-It does **not** assert bar associativity, construct the external dg actions on
-that bar complex, or identify strict maps with all derived 2-morphisms.
+The external dg actions on that bar complex are constructed in `BarCompose`.
+This file does **not** assert bar associativity or identify strict maps with
+all derived 2-morphisms.
 -/
 
 @[expose] public section
@@ -117,7 +118,7 @@ def ofFunctor (F : DGFunctor C D) : Bimodule C D where
   commute a b d e g x f := (D.assoc (F.obj a) (F.obj b) d e ((F.map a b).f f) x g).symm
 
 /-- The objectwise derived composite: `Q(-,e) ⊗^L_D P(c,-)`.
-External actions and reassociation are further obligations of K.0. -/
+The external actions are added in `BarCompose`; reassociation remains open. -/
 noncomputable def tensorObj (P : Bimodule C D) (Q : Bimodule D E)
     (c : C.Obj) (e : E.Obj) : GComplex k :=
   barTensor (Q.right e) (P.left c)
@@ -129,8 +130,8 @@ noncomputable def leftUnit (P : Bimodule C D) (c : C.Obj) (d : D.Obj) :
   yonedaAug (P.right d) c
 
 /-- The diagonal is an objectwise left unit for derived composition.
-This does not assert naturality as a dg bimodule map before the residual
-actions on `tensorObj` have been constructed. -/
+This is an objectwise unit statement; it does not assert naturality of the
+augmentation as a dg bimodule map. -/
 theorem leftUnit_quasiIso (P : Bimodule C D) (c : C.Obj) (d : D.Obj) :
     (leftUnit P c d).QuasiIso := yonedaAug_quasiIso (P.right d) c
 
