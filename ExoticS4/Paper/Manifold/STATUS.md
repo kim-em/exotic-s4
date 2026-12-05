@@ -24,8 +24,10 @@ is kept as a cross-check only.
 | `OpenGlueMap.lean` | (also `isClosed_graph_partialHomeomorph`: the Hausdorff property of the next gluing is checked on the two pieces separately.) Maps out of a gluing: `OpenGlue.lift`; `OpenPartialHomeomorph.unionOfCompatible`; `OpenGlue.partialHomeomorph` (an open partial homeomorphism out of `OpenGlue e` from compatible ones on the two pieces, i.e. the attaching map of the next piece when its attaching region lies across earlier pieces) with `contMDiffOn_partialHomeomorph` and `contMDiffOn_partialHomeomorph_symm`; `OpenGlue.preconnectedSpace`. With `OpenGlue.lean` this is everything needed to attach pieces one at a time. |
 | `OpensGlue.lean` | `Opens.restr`: the open partial homeomorphism between two open subsets of a vector space induced by an ambient one, with smoothness both ways. `OpenGlue.isClosed_graph_of_proj`: the closed-graph (Hausdorff) criterion for gluing two charts of a bundle fiberwise over the overlap of their bases. |
 | `Twist.lean` | `twist c θ ρ`: rotation about `c` by `θ ρ(|z - c|²)`; exact inverse `twist c (-θ) ρ`; smoothness; `profile`, `twist_of_le` (rigid rotation inside), `twist_of_ge` (identity outside). |
-| `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, inverse full twist on the components of the overlap). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
+| `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, full twist on the components of the overlap; see "Sign of the transition over `C`"). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
 | `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
+| `PathSquare.lean` | `pathOn`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
+| `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = -3i`, fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and `loopB_comm`, `loopC_comm` for loops fixed by the twist (`[b, y] = 1`, `[x₅, p] = 1`). `ptA`, `ptB`, `ptA_eq_ptB`. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 
@@ -201,8 +203,25 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
-4. **`π₁`** (not started). Loops `p, q, y, b, x₅`; `Pi1.BundleRel` from van Kampen on the blocks of
-   `O°`. Groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
+4. **`π₁`** (monodromy relations done; fiber computation next). Done: `loopB_conj`, `loopC_conj`
+   (proved directly from maps of squares into the two blocks, which gives the relations that
+   *hold*; this is all `Pi1.exterior_theorem` uses, so `TauCeti.isPushout_fundamentalGroupoidOn`
+   is only needed if a full presentation of `π₁ O` is wanted). Left for `Pi1.BundleRel`:
+   a. Artin loops `p, q, y` in the fiber `ℂ ∖ {-1, 1, 3}` at `fiberBase` and the three planar
+      facts `σ₁(q) = p`, `σ₁(p) = p q p⁻¹` (for (2.4)) and `σ₂²(τ) τ⁻¹ = q y` for the tail `τ` into
+      the rotating disc at `C` (the node relation `x₇ = x₅ (q y)` of (2.5)). Each says two explicit
+      paths in the punctured plane are homotopic; plan: both paths lie in a star-convex open
+      subset (complement of rays from the punctures), or split into such pieces. Only coarse
+      information on the twisted paths is needed (inside the annulus the angle stays in an
+      interval of length `θ`).
+   b. `[x₇, y] = 1`: the region `{|f - 2| < 3/2} × (neighbourhood of C)` is a product on which
+      the transition is trivial (`fullTwist` is the identity on the inner disc); apply
+      `square_A`/`square_B` at an inner base point and conjugate by the tail `τ`.
+   c. `x₇ = q⁻²` in `OSpace`: the loop `α ↦ (α, β₀)` of `fillBlock` bounds a disc and equals
+      `x₇ + 2x₀` in the torus near the hole `q` over `C`.
+   d. Convert to `FundamentalGroup` (Mathlib multiplies in composition order, the paper in path
+      order: state `BundleRel` in the opposite group or on inverses).
+   Then groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
    gives the graph-of-groups presentation (`hrel` of `Pi1.exterior_theorem`); each transport of
    `Pi1.BarTransport` is a path identity inside one bar. Then the caps: `Pi1.fillingEquiv`.
 5. **`χ`** (not started). Either Mayer-Vietoris for `HasEulerCharacteristic` over the cover by
