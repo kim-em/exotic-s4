@@ -44,6 +44,26 @@ structure PolygonMatched (B : BarGroups) {K : Type} (τ : ∀ i, B.H i → K) (t
   p2 : τ 1 (B.selfA 1) = t 2 ∧ τ 2 (B.selfA 2) = t 2
   p3 : τ 1 (B.selfB 1) = t 3 ∧ τ 2 (B.ext 2) = t 3
 
+/-- **External words** of a bar (X l.1146-1152): "By an external character of a knot bar we mean
+the tuple of squared traces of all words on its link exterior, companion exterior and free pair.
+This includes the two gluing peripheral groups. We also retain the squared trace of the external
+circle. For bar 45 we retain all squared traces on the handlebody."
+
+An external word of bar `i` is either a word of one of its constituent groups or the external
+circle. Mixed words of the amalgamated bar group are *not* external: their traces change when a
+constituent representation is conjugated by the centralizer of the subgroup along which it is
+glued (X l.1026-1027, 1151-1152), and Proposition 3.2 says nothing about them. -/
+inductive ExternalWord (B : BarGroups) (i : Fin 3) : Type
+  /-- A word of the `j`-th constituent group. -/
+  | piece (j : Fin 3) (g : B.piece i j)
+  /-- The external circle. -/
+  | circle
+
+/-- The element of the bar group read by an external word. -/
+def ExternalWord.eval {B : BarGroups} {i : Fin 3} : ExternalWord B i → B.H i
+  | .piece j g => B.incl i j g
+  | .circle => B.ext i
+
 /-- A narrow Heegaard marking of one bar (**Proposition 3.4**, node I.24; X l.1456-1629):
 cuffs of a pants decomposition of a (stabilized) Heegaard surface, such that in each pair of
 pants the three eigenvalue ratios of the cuffs are multiplicatively independent modulo
@@ -71,10 +91,29 @@ at a generic point of the matching equations.
   smooth surface at this point and `x, y, X, Y` each have nonzero differential" (node I.21;
   X l.1158-1160): deleting the column of any one of `x, y, X, Y` leaves a matrix of rank three.
 * `generic`: `c² ≠ 4`, `h ≠ 0` and likewise on the second knot (node I.18; X l.1079-1101).
-* `rigid`: **Proposition 3.2(2)** (node I.22; X l.1161-1163, proof l.1208-1313): "a family of
+* `rigid`: **Proposition 3.2(2)** (node I.22; X l.1161-1163, proof l.1208-1313): "Over any
+  algebraically closed extension of the resulting field of characteristic zero, a family of
   external characters on any nonempty open subset of `P¹` through this point is constant if
   its squared traces are regular and its generic point comes from projective representations
   of the three bars with matching polygon squared traces."
+
+  Encoding: `L` is the algebraically closed extension of the pin's field `k`. The open subset
+  of `P¹` is the complement of the finite set `bad` in the affine line over `L`, and `s₀ ∉ bad`
+  is the parameter of the pin. The family is the collection `r i w ∈ L(τ)` of squared traces of
+  the *external words* `w` (`ExternalWord`), each regular off `bad`, with value at `s₀` the
+  squared trace of the pin. The generic point comes from representations `ρ'` of the three bar
+  groups over an algebraic closure of `L(τ)` whose polygon squared traces match. The
+  conclusion is that every `r i w` is constant.
+
+  Only external words are constrained. For arbitrary words of the amalgamated bar group the
+  statement would be false: conjugating the knot-group constituent by `diag(z, z⁻¹)` in an
+  eigenbasis of the meridian preserves every hypothesis and moves mixed traces.
+
+  Two deviations from the text. The generic point is taken from `SL₂` rather than projective
+  representations; the paper reduces to this case ("Projective representations of each
+  `π₁(H)` lift over an algebraically closed field", X l.1271-1275). An open subset of `P¹`
+  containing the point at infinity is not covered directly; it reduces to the stated case by a
+  fractional linear change of parameter.
 * `marking`: Proposition 3.4 (node I.24). -/
 structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
   /-- The representations of the three bar groups. -/
@@ -94,14 +133,16 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) k, MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0
   jacobian : ∀ v : Fin 4,
     ((matchingJacobian c h C H' x y X Y Z).submatrix id (Fin.succAbove v.castSucc)).rank = 3
-  rigid : ∀ (ρ' : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc k)))
-    (r : ∀ i, B.H i → RatFunc k) (t' : Fin 4 → AlgebraicClosure (RatFunc k)) (s₀ : k),
-    (∀ i g, algebraMap (RatFunc k) (AlgebraicClosure (RatFunc k)) (r i g) =
-      (ρ' i g).val.trace ^ 2) →
-    (∀ i g, (r i g).denom.eval s₀ ≠ 0 ∧
-      (r i g).eval (RingHom.id k) s₀ = (ρ i g).val.trace ^ 2) →
+  rigid : ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L]
+    (ρ' : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
+    (r : ∀ i, ExternalWord B i → RatFunc L) (t' : Fin 4 → AlgebraicClosure (RatFunc L))
+    (bad : Finset L) (s₀ : L), s₀ ∉ bad →
+    (∀ i w, algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (r i w) =
+      (ρ' i w.eval).val.trace ^ 2) →
+    (∀ i w, ∀ a ∉ bad, (r i w).denom.eval a ≠ 0) →
+    (∀ i w, (r i w).eval (RingHom.id L) s₀ = algebraMap k L ((ρ i w.eval).val.trace ^ 2)) →
     PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
-    ∀ i g, ∃ a : k, r i g = RatFunc.C a
+    ∀ i w, ∃ a : L, r i w = RatFunc.C a
   /-- Narrow Heegaard markings of the three bars. -/
   marking : ∀ i, NarrowMarking (ρ i)
 
@@ -122,6 +163,22 @@ theorem MatchedPin.exists_tangent [CharZero k] {B : BarGroups} (P : MatchedPin k
     (v : Fin 4) :
     ∃ ξ : Fin 5 → k, (matchingJacobian P.c P.h P.C P.H' P.x P.y P.X P.Y P.Z).mulVec ξ = 0 ∧
       ξ v.castSucc ≠ 0 := by
-  sorry
+  set J := matchingJacobian P.c P.h P.C P.H' P.x P.y P.X P.Y P.Z with hJ
+  set M := J.submatrix id (Fin.succAbove v.castSucc) with hM
+  have hr : Module.finrank k (LinearMap.range M.mulVecLin) = Module.finrank k (Fin 3 → k) := by
+    rw [Matrix.finrank_range_mulVecLin, hM, hJ, P.jacobian v]; simp
+  have htop : LinearMap.range M.mulVecLin = ⊤ := Submodule.eq_top_of_finrank_eq hr
+  obtain ⟨η, hη⟩ : ∃ η, M.mulVec η = J.mulVec (Pi.single v.castSucc 1) := by
+    have : J.mulVec (Pi.single v.castSucc 1) ∈ LinearMap.range M.mulVecLin := by
+      rw [htop]; trivial
+    exact this
+  have hins : J.mulVec (Fin.insertNth v.castSucc (0 : k) η) = M.mulVec η := by
+    ext i
+    simp only [Matrix.mulVec, dotProduct, hM, Matrix.submatrix_apply, id]
+    rw [Fin.sum_univ_succAbove _ v.castSucc]
+    simp
+  refine ⟨Pi.single v.castSucc 1 - Fin.insertNth v.castSucc (0 : k) η, ?_, ?_⟩
+  · rw [Matrix.mulVec_sub, hins, hη, sub_self]
+  · simp
 
 end ExoticS4

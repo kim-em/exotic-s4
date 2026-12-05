@@ -15,7 +15,8 @@ IV.1-IV.12.
 Theorem 11.1 is assembled here from the fields by induction on node intersection numbers.
 Theorem 13.1 is stated as a theorem about the structure; its proof in the paper
 (X l.8137-8155) is pure homological algebra from Theorem 11.1 at the final localization,
-strictness of the arrows of (13.1), the sector decomposition and Theorem 10.6.
+strictness of the arrows of (13.1), the sector decomposition and Theorem 10.6. It is proved
+here from the fields through `DGCat.sector_survival`.
 
 **Interface warnings.**
 * The transfer of Theorem 11.1 from the ordinary to the final localization is one sentence in
@@ -25,7 +26,13 @@ strictness of the arrows of (13.1), the sector decomposition and Theorem 10.6.
 * The framing and shift table of Section 11.5 (X l.7289-7456, table at l.7449-7452) is read
   off Figures 7 and 8 and cannot be transcribed from the text; `two_intersection` is the
   conclusion of that section.
-* Commutativity of diagram (13.1) (X l.7989-8001) is recorded on objects only.
+* Diagram (13.1) is recorded sector by sector (review `blueprint/astra-skeleton-review.md`,
+  item 3): the unprojected map `F' → F₁` adjoins a square root and is not strict, so only the
+  projections `F' → F₁^χ → F₂^χ → R_f^χ` appear, and commutativity is an equality of dg
+  functors, not of object maps. A homotopy-coherent commutativity would need a transport of
+  modules along a natural quasi-isomorphism; the paper says "The diagram commutes"
+  (X l.7988).
+* Every functor along which a bound is transported is surjective on objects (review item 2).
 -/
 
 @[expose] public section
@@ -78,40 +85,63 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
     (∀ l', (nodeInt l').1 + (nodeInt l').2 < (nodeInt l).1 + (nodeInt l).2 →
       (test l').HasRelativeBound 0) →
     (test l).HasRelativeBound 0
-  /-- `R'_f`: the boundary algebra with seam 3 omitted, at the final localization. -/
+  /-- `R'_f = R̂₃ = B ⊗_{E_b} R_H`: the boundary algebra with seam 3 omitted, at the final
+  localization (X l.7979). -/
   R3f : DGCat k
-  /-- Its object. -/
-  pt3f : R3f.Obj
-  /-- The map `R'_f → R_f`. -/
+  /-- The map `R'_f → R_f`, inserting the unit of `R_A` (X l.7979, 7999-8000). It covers the
+  objects of `R_f`. -/
   omit3f : DGCat.DGFunctor R3f M.Rf
-  /-- The empty filling at the final localization. -/
-  kO3f : ((omit3f.restrictLeft M.Kf).obj pt3f).V
-  kO3f_closed : ((omit3f.restrictLeft M.Kf).obj pt3f).d kO3f = 0
-  kO3f_deg : kO3f ∈ ((omit3f.restrictLeft M.Kf).obj pt3f).deg 0 0
-  omit3f_pt : omit3f.obj pt3f = M.ptf
-  kO3f_eq : HEq kO3f M.kOf
-  /-- **"Theorem 11.1_f"** (node IV.9; X l.7624-7632, 7688-7689, 7962-7964; unnumbered): the
-  page estimate at the final localization. -/
-  thm_11_1_f : (omit3f.restrictLeft M.Kf).HasRelativeBound 0 ∧
-    (DGCat.LeftModule.cone ((omit3f.restrictLeft M.Kf).ofElement pt3f kO3f kO3f_closed
-      kO3f_deg)).HasRelativeBound 0
-  /-- The algebra `F'` at the source of diagram (13.1) (node IV.10; X l.7954-8001). -/
+  omit3f_surj : Function.Surjective omit3f.obj
+  /-- The algebra `F' = B ⊗_{C_b} S_H` at the source of diagram (13.1) (node IV.10;
+  X l.7979): "In `F'` the three neighboring pants are classical and `A` is absent". -/
   Fp : DGCat k
-  /-- The lower path `F' → R'_f`. -/
+  /-- The base object of `F'`. -/
+  ptF : Fp.Obj
+  /-- The lower path `F' → R̂₃` (X l.7985-7987): "we first replace the neighboring pants by
+  their full algebras, reaching the algebra of the page estimate". -/
   lower : DGCat.DGFunctor Fp R3f
-  /-- The upper path `F' → F₁ → F₂ → R_f`. -/
-  upper : DGCat.DGFunctor Fp M.Rf
-  /-- Diagram (13.1) commutes (X l.7989-8001), on objects. -/
-  diagram : ∀ a, omit3f.obj (lower.obj a) = upper.obj a
-  /-- "each arrow strict" (node IV.10; X l.8002-8038). -/
+  lower_surj : Function.Surjective lower.obj
+  /-- "The arrow `F' → R̂₃` is strict" (node IV.10; X l.8013-8016). -/
   lower_strict : lower.IsStrict
-  omit3f_strict : omit3f.IsStrict
-  upper_strict : upper.IsStrict
-  /-- The seam-volume involution on `H K_f` (node IV.11; X l.8039-8127). -/
-  uK : (M.Kf.obj M.ptf).H →ₗ[k] (M.Kf.obj M.ptf).H
-  uK_sq : ∀ ξ, uK (uK ξ) = ξ
-  /-- "`u_j k_O = k_O`" (X l.8120-8127). -/
-  uK_kO : uK ((M.Kf.obj M.ptf).cls M.kOf M.kOf_closed) = (M.Kf.obj M.ptf).cls M.kOf M.kOf_closed
+  /-- The base objects correspond under the lower path. -/
+  lower_pt : omit3f.obj (lower.obj ptF) = M.ptf
+  /-- **"Theorem 11.1_f"** (node IV.9; X l.7624-7632, 7688-7689, 7962-7964; unnumbered): the
+  page estimate at the final localization, for `K_f` restricted to `R'_f` and for the cofibre
+  of the unit given by the empty filling `k_O`. -/
+  thm_11_1_f : (omit3f.restrictLeft M.Kf).HasRelativeBound 0 ∧
+    (DGCat.LeftModule.cone ((omit3f.restrictLeft M.Kf).ofElement (lower.obj ptF)
+      (M.Kf.elemAt lower_pt M.kOf) (M.Kf.elemAt_closed lower_pt M.kOf_closed)
+      (M.Kf.elemAt_deg lower_pt M.kOf_deg))).HasRelativeBound 0
+  /-- The sector factors `F₁^χ` of `F₁ = S_A ⊗_{J_a} F'` (X l.7982, 8068-8072). -/
+  F1 : Bool → DGCat k
+  /-- The sector factors `F₂^χ` of `F₂ = R_A ⊗_{C_a} F'` (X l.7982, 8068-8072). -/
+  F2 : Bool → DGCat k
+  /-- The map `F' → F₁^χ`. -/
+  toF1 : ∀ χ, DGCat.DGFunctor Fp (F1 χ)
+  toF1_surj : ∀ χ, Function.Surjective (toF1 χ).obj
+  /-- "For each `χ`, the natural map `F' → F₁^χ` is an equivalence" (X l.8080-8087). The
+  unprojected map `F' → F₁` is not: it adjoins a square root (X l.8040). -/
+  toF1_equiv : ∀ χ, (toF1 χ).IsQuasiFullyFaithful
+  /-- The map `F₁^χ → F₂^χ`: change (1) at `A`, from `C_a ⊗_{J_a} S_A` to `R_A`
+  (X l.8019-8023), projected to the sector. -/
+  f12 : ∀ χ, DGCat.DGFunctor (F1 χ) (F2 χ)
+  f12_surj : ∀ χ, Function.Surjective (f12 χ).obj
+  /-- The map `F₂^χ → R_f^χ`: change (2) at the three pants of `H` (X l.8024-8028), projected
+  to the sector. -/
+  f2R : ∀ χ, DGCat.DGFunctor (F2 χ) (M.sectors.alg χ)
+  /-- "the remaining strict maps stay strict on projection to the sector" (X l.8146-8147;
+  strictness of the unprojected arrows `F₁ → F₂ → R`: X l.8017-8038). -/
+  f12_strict : ∀ χ, (f12 χ).IsStrict
+  f2R_strict : ∀ χ, (f2R χ).IsStrict
+  /-- "The diagram commutes" (X l.7988, 7989-8001), projected to each sector, as an equality
+  of dg functors: the upper path `F' → F₁^χ → F₂^χ → R_f^χ` is the lower path
+  `F' → R̂₃ → R_f` followed by the projection to the sector. -/
+  diagram : ∀ χ, ((toF1 χ).comp (f12 χ)).comp (f2R χ) =
+    (lower.comp omit3f).comp (M.sectors.proj χ)
+  /-- **The sign of the empty filling** (node IV.11; X l.8095-8127): "The page vacuum `k_O`
+  lies in `K^+`"; its class has no component in the negative sector. -/
+  kO_plus : ((M.sectors.toLeft false).app M.ptf).mapH
+    ((M.Kf.obj M.ptf).cls M.kOf M.kOf_closed) = 0
 
 namespace PageEstimate
 
@@ -141,20 +171,42 @@ theorem thm_11_1 :
         P.kO3_deg)).HasRelativeBound 0 :=
   P.lemma_11_2 P.test_hasRelativeBound
 
+/-- "Thus `F' → R^χ` is strict" (X l.8147): in each sector the composite of the lower path
+with the projection is strict, because it equals the upper path, an equivalence followed by
+two strict maps. -/
+theorem sector_strict (χ : Bool) :
+    ((P.lower.comp P.omit3f).comp (M.sectors.proj χ)).IsStrict := by
+  rw [← P.diagram χ]
+  exact ((DGCat.DGFunctor.IsStrict.of_isQuasiFullyFaithful (P.toF1_equiv χ)).comp
+    (P.toF1_surj χ) (P.f12_strict χ)).comp
+    ((P.f12_surj χ).comp (P.toF1_surj χ)) (P.f2R_strict χ)
+
 /-- **Theorem 13.1** (node IV.12; X l.8132-8155): "`W^fin = N_f ⊗_{R_f} K_f` has nonnegative
 `δ`-cohomology. Sewing with `k_O` gives an injection `H_δ^0 N_f^+ ↪ H_δ^0 W^fin` at length
-zero." -/
-theorem thm_13_1 (_P : PageEstimate M) :
+zero."
+
+The positive sector `N_f^+` is the kernel of the projection to the negative sector. The proof
+is `DGCat.sector_survival`: the lower path of (13.1) transports the page estimate to `F'`
+(X l.8137-8144), and in each sector the upper path is strict (X l.8145-8153). -/
+theorem thm_13_1 (P : PageEstimate M) :
     M.Wfin.CohGE 0 ∧
-      ∀ ξ ∈ (M.Nf.obj M.ptf).Hδ 0, M.u ξ = ξ → M.sewKO ξ = 0 → ξ = 0 := by
-  sorry
+      ∀ ξ ∈ (M.Nf.obj M.ptf).Hδ 0, ((M.sectors.toRight false).app M.ptf).mapH ξ = 0 →
+        M.sewKO ξ = 0 → ξ = 0 :=
+  DGCat.sector_survival (P.lower.comp P.omit3f) M.Nf M.Kf M.sectors P.ptF M.ptf P.lower_pt
+    M.kOf M.kOf_closed M.kOf_deg P.sector_strict
+    (fun χ => (M.sectors.proj_surj χ).comp (P.omit3f_surj.comp P.lower_surj))
+    (DGCat.LeftModule.HasRelativeBound.restrict_of_strict P.lower P.lower_surj P.lower_strict
+      P.omit3f P.thm_11_1_f.1)
+    (DGCat.LeftModule.cone_ofElement_restrict_of_strict P.lower P.lower_surj P.lower_strict
+      P.omit3f M.Kf P.ptF _ _ _ P.thm_11_1_f.2)
+    P.kO_plus M.thm_10_6_Nf
 
 /-- Theorem 13.1, last sentence (X l.8135-8136): "In particular the map from the one-color
 ring `A_f` of matched scalars to `H_δ^0 W^fin` is injective". -/
 theorem scalFin_injective (P : PageEstimate M) : Function.Injective M.scalFin := by
   rw [injective_iff_map_eq_zero]
   intro a ha
-  have h := (thm_13_1 P).2 (M.scal a) (M.thm_10_6_degree a) (M.thm_10_6_positive a) ha
+  have h := P.thm_13_1.2 (M.scal a) (M.thm_10_6_degree a) (M.thm_10_6_positive a) ha
   exact (injective_iff_map_eq_zero M.scal).mp M.thm_10_6_injective a h
 
 end PageEstimate

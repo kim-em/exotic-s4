@@ -9,11 +9,12 @@ public import ExoticS4.Paper.Page
 # Torus detection (paper X, Theorems 1.1 and 1.2)
 
 `DetectionSetup G` bundles the constructions of the paper for one pair of primes: the knot-bar
-sphere, the pin, the vacuum sewing, the polygon module and the page estimate. Its existence
-(`exists_detectionSetup`) is the construct node for the structure parameters
-`C6`-`C8`, `C10`, `C11` of `PLAN.md`. The components are dependent (each is built from the
-previous one), so their construction is one existence statement; it is to be proved by
-defining the five components in turn and proving their fields.
+sphere, the pin, the vacuum sewing, the polygon module and the page estimate. The existence
+of a gluing theory with a detection setup (`exists_detectionSetup`) is the construct node for
+the structure parameters `C3`, `C6`-`C8`, `C10`, `C11` of `PLAN.md`. The components are
+dependent (each is built from the previous one), so their construction is one existence
+statement; it is to be proved by constructing the gluing theory, defining the five components
+in turn and proving their fields.
 
 From a `DetectionSetup` the theorems below are proved, not assumed: equality of images
 (node G.1), Theorem 1.2 (node G.2), Theorem 1.1(1) (node G.3a) and the headline (node G.3b).
@@ -47,11 +48,22 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   /-- The page estimate (C11). -/
   page : PageEstimate polygon
 
-/-- **Construct nodes C6-C8, C10, C11** (paper X, Sections 2-13): the constructions exist over
-an algebraically closed field of characteristic zero ("extending scalars as needed to use the
-chosen pin", X l.8157-8158). -/
-theorem exists_detectionSetup [IsAlgClosed k] (G : DerivedGluingTheory k) :
-    Nonempty (DetectionSetup G) := by
+/-- **Construct nodes C3, C6-C8, C10, C11** (paper F, Sections 1-2; paper X, Sections 2-13):
+there is a derived gluing theory over `ℂ` together with the constructions of paper X on it.
+
+The statement is an existence statement for one theory together with its detection setup. It is
+not quantified over all `G : DerivedGluingTheory ℂ`: the fields of `DerivedGluingTheory` are
+satisfied by a theory with zero lasagna modules, zero face categories and zero caps, for which
+every `G.torusClass` vanishes, so that `DetectionSetup.torus_detection` rules out any detection
+setup on it (review `blueprint/astra-skeleton-review.md`, item 4). The proof is to be given by
+constructing the theory of paper F (node C3) and then the five components on that theory.
+
+The field is `ℂ` rather than an arbitrary algebraically closed field of characteristic zero:
+the pin needs eigenvalue ratios that are multiplicatively independent modulo algebraic constants
+(Proposition 3.4(2), X l.1464-1468), which is impossible over `ℚ̄`; the paper extends scalars
+"as needed to use the chosen pin" (X l.8157-8158). -/
+theorem exists_detectionSetup :
+    ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
   sorry
 
 namespace DetectionSetup
