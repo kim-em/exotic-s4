@@ -575,8 +575,11 @@ theorem cone_isInternal (A B : GComplex k) :
     simp [ha, hb]
 
 /-- The cone (cofibre) of a chain map `φ : A → B`: `A[1] ⊕ B` with differential
-`(a, b) ↦ (-d a, φ a + d b)`. -/
-def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
+`(a, b) ↦ (-d a, φ a + d b)`.
+
+This definition is reducible, so that `(cone φ).V` is seen as `A.V × B.V` by instance search,
+`rw` and `simp`. -/
+@[reducible] def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
   V := A.V × B.V
   deg h q := (A.deg (h + 1) q).prod (B.deg h q)
   d := LinearMap.coprod (LinearMap.prod (-A.d) φ.f) (LinearMap.inr k A.V B.V ∘ₗ B.d)
@@ -599,6 +602,18 @@ def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
     simp only [LinearMap.prodMap_apply, LinearMap.neg_apply, Prod.smul_mk]
     rw [A.sgn_deg _ _ a ha, B.sgn_deg _ _ b hb, Int.negOnePow_succ, Units.val_neg, neg_smul,
       neg_neg]
+
+theorem cone_d_apply {A B : GComplex k} (φ : Hom A B) (a : A.V) (b : B.V) :
+    (cone φ).d ((a, b) : A.V × B.V) = ((-A.d a, φ.f a + B.d b) : A.V × B.V) := by
+  change (LinearMap.coprod (LinearMap.prod (-A.d) φ.f) (LinearMap.inr k A.V B.V ∘ₗ B.d)) (a, b) = _
+  simp
+
+theorem cone_sgn_apply {A B : GComplex k} (φ : Hom A B) (a : A.V) (b : B.V) :
+    (cone φ).sgn ((a, b) : A.V × B.V) = ((-A.sgn a, B.sgn b) : A.V × B.V) := rfl
+
+theorem mem_cone_deg {A B : GComplex k} (φ : Hom A B) {h q : ℤ} {a : A.V} {b : B.V} :
+    ((a, b) : A.V × B.V) ∈ (cone φ).deg h q ↔ a ∈ A.deg (h + 1) q ∧ b ∈ B.deg h q :=
+  Iff.rfl
 
 /-- The inclusion `B → cone φ`. -/
 def coneIncl {A B : GComplex k} (φ : Hom A B) : Hom B (cone φ) where
@@ -654,6 +669,16 @@ def ofModule (W : Type) [AddCommGroup W] [Module k W] : GComplex k where
   d_sq := by simp
   d_deg := by intro h q x _; simp
   sgn_deg := concentrated_sgn_deg W
+
+theorem mem_ofModule_deg_zero (W : Type) [AddCommGroup W] [Module k W] (x : W) :
+    x ∈ (ofModule (k := k) W).deg 0 0 := by
+  change x ∈ (if (0 : ℤ) = 0 ∧ (0 : ℤ) = 0 then ⊤ else ⊥ : Submodule k W)
+  simp
+
+theorem eq_zero_of_mem_ofModule_deg (W : Type) [AddCommGroup W] [Module k W] {h q : ℤ}
+    (hne : ¬(h = 0 ∧ q = 0)) {x : W} (hx : x ∈ (ofModule (k := k) W).deg h q) : x = 0 := by
+  change x ∈ (if h = 0 ∧ q = 0 then ⊤ else ⊥ : Submodule k W) at hx
+  simpa [hne] using hx
 
 end GComplex
 

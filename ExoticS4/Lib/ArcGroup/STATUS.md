@@ -88,30 +88,34 @@ Done:
 | `codiff δ n`, the codifferential of a cobracket `δ : L → L ⊗ L`, with `ι_x ∂ ω = ι_{δ x} ω - ∂ ι_x ω` (`curryLeft_codiff_succ`) | `Codifferential.lean` |
 | `cobracket k`: `δ(z uᵐ) = ½ ∑_{i=1}^{m-1} ∑_a (x_a uⁱ) ⊗ ([z, x^a] u^{m-i})`; `currentCodiff` | `Cobracket.lean` |
 
+| `lie_contract₂`, `lie_codiff`: `[L_x, ∂] = codiff (cocycleDefect δ x)` | `Laplacian.lean` |
+| `laplacian δ n = d∂ + ∂d`; its commutators with `ι_x` (`curryLeft_laplacian_succ`, `curryLeft_laplacianDefect_succ`) | `Laplacian.lean` |
+| `laplacian_eq_of`: reduction of `d∂ + ∂d = T` to degree one and a tensor identity | `Laplacian.lean` |
+
+`laplacian_eq_of` is the abstract form of the "order at most two" argument, valid on full duals.
+Given operators `T` with `ι_x T = T ι_x + U_x` and `ι_y U_x = ι_{u(x,y)} - U_x ι_y`, the identity
+`d∂ + ∂d = T` on a family `C` of forms stable under interior products follows from
+
+* (a) `d∂ + ∂d = T` on 1-forms in `C`;
+* (b) the tensors `s(x, y) = x · δ y - δ [x, y] - y · δ x - u(x, y)` contract to zero against
+  forms in `C`.
+
+For `𝔰𝔩₂[u]`, `C` = forms vanishing on constants, `T = 2 L_E - ½ Ω`:
+`u(x, y) = -½ ∑_a ([x^a, x] ⊗ [x_a, y] + [x_a, x] ⊗ [x^a, y])`, (a) says
+`bracket(δ(z uᵐ)) = -2 (m - 1) z uᵐ`, and (b) says the antisymmetrisation of `s(x, y)` lies in
+`const ∧ L`. Both are verified in exact arithmetic for modes up to 5 by `cocycle_check.py`.
+
 To do, in order:
 
-1. **Operators.** `E = u d/du` as a derivation of `L` and `L_E` on forms
-   (`ι_x L_E = L_E ι_x + ι_{E x}`); the Casimir `Ω = L_e L_f + L_f L_e + ½ L_h L_h` of the constant
-   currents, using Tau Ceti's Lie derivative on forms (`AlternatingMap.instLieRingModule`,
-   `curryLeft_lie`).
-2. **`∂` preserves relative cochains.** `δ` kills constants (`cobracket_const`) and is
-   equivariant for the constant `𝔰𝔩₂`; hence `[L_a, ∂] = 0` for constant `a` and `∂` preserves
-   forms vanishing on constants.
-3. **Laplacian identity** `D := d ∂ + ∂ d - 2 L_E + ½ Ω = 0` on forms vanishing on constants.
-   Three nested inductions on the degree:
-   * `R_x := ι_x D - D ι_x`. Using Cartan's formula `ι_x d = L_x - d ι_x`
-     (`curryLeft_d_succ`) and `curryLeft_codiff_succ`,
-     `ι_x (d∂ + ∂d) - (d∂ + ∂d) ι_x = [L_x, ∂] + [ι_{δ x}, d]`, and
-     `[ι_{a ⊗ b}, d] = ι_b L_a - L_b ι_a`.
-   * `S_{x,y} := ι_y R_x + R_x ι_y`, a sum of terms `ι ι L`, `ι ∂`-type.
-   * `ι_z S_{x,y} - S_{x,y} ι_z` is contraction with an element `c(x, y, z) ∈ L ⊗ L ⊗ L`.
-   So `D = 0` follows from: (a) `D = 0` on 1-forms, which is
-   `bracket(δ(z uᵐ)) = -2 (m - 1) z uᵐ`, i.e. the adjoint Casimir of `𝔰𝔩₂` is `4`;
-   (b) `R_x = 0` on 2-forms; (c) the antisymmetrisation of `c(x, y, z)` vanishes. Each of (a)-(c)
-   is a computation with the structure constants of `𝔰𝔩₂` and sums over mode splittings
-   `i + j = m`; it suffices to take `x, y, z` among the modes `e uᵐ, f uᵐ, h uᵐ`.
-   This replaces the "order at most two" argument, which is about multiplication operators and
-   is not available on full duals.
+1. **Operators.** `L_E = E.alternatingDerivation` for `E = u d/du`
+   (`LinearMap.alternatingDerivation`), and the Casimir
+   `Ω = L_e L_f + L_f L_e + ½ L_h L_h` of the constant currents; compute `U_x` and `u(x, y)` from
+   `curryLeft_lie` and check `hT`, `hU` of `laplacian_eq_of`.
+2. **Identity (a)**: `bracket ∘ δ = -2 (E - 1)` on modes `z uᵐ`, `m ≥ 1`; uses that the adjoint
+   Casimir of `𝔰𝔩₂` is `4`.
+3. **Identity (b)**: for modes `x = z uᵐ`, `y = z' u^{m'}`. A computation with `casimirBracket`,
+   `splitPow` and the Jacobi identity; by bilinearity `z, z'` may be taken in `{e, f, h}`.
+   Also here: `δ` is equivariant for constants, so `∂` preserves relative cochains.
 4. **Inverting `L_E`.** On forms vanishing on constants, `L_E` is invertible in degree `≥ 1`:
    `Q ω (x₁ u^{m₁}, …) = ω(…) / (m₁ + ⋯ + mₙ)`. `Q` commutes with `d` and with constants. Needs a
    construction of alternating maps on `k[u] ⊗ 𝔤 ≅ ℕ →₀ 𝔤` from their values on modes
