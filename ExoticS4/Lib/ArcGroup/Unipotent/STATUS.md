@@ -392,5 +392,7 @@ Validation: both dependency cache fetches succeeded, and the targeted build of
 `FirstJetComparison` passed without warnings. All new comparison statements,
 coordinate and tangent equivalences and naturality pass the axiom audit with
 only `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. No Mathlib or
-TauCeti source was compiled. Final full-build and lint results are recorded
-below after validation on the rebased branch.
+TauCeti source was compiled. Final `nice -n 10 lake build` passed after rebasing onto `68cb9c950`
+(23,173 jobs), and `nice -n 10 lake lint` passed with generated imports covering
+every module. The two missing local-instance docstrings found by the first lint
+run were added before the final successful build and lint.

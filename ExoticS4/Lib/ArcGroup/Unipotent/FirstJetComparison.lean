@@ -108,6 +108,7 @@ theorem vectorModelPrimitiveDifferentiation_bijective (e : S ≃ₐc[k] B) :
   simpa only [← vectorModelDifferentiationEquiv_eq k M B e, LinearEquiv.coe_toLinearMap] using
     (vectorModelDifferentiationEquiv k M B e).bijective
 
+/-- Trivial rational coefficients for a vector-group coordinate model. -/
 local instance vectorModelCoefficients : Comodule k B k := Comodule.trivial
 
 /-- Differentiation on actual first rational cohomology is bijective for a vector model. -/
@@ -151,6 +152,7 @@ variable (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgebra k H]
   [Algebra.FiniteType k H]
 
 local notation "K" => jetKernelHopfAlgebra k H 1
+/-- Trivial rational coefficients for the first congruence kernel. -/
 local instance firstJetCoefficients : Comodule k K k := Comodule.trivial
 
 /-- Differentiation of primitive functions on `ker(J₂G → G)` is bijective in characteristic zero. -/
