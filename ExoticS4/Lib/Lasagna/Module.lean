@@ -4,7 +4,7 @@ linear-algebra obstruction to being the standard four-sphere.
 -/
 module
 
-public import ExoticS4.Lib.Topology.Manifold4
+public import ExoticS4.Lib.Lasagna.Surface
 
 /-!
 # The skein lasagna module
@@ -24,9 +24,6 @@ not characterize the module. Its construction is node `C5` of `PLAN.md`.
 namespace ExoticS4
 
 open scoped Manifold ContDiff
-
-/-- The model `ℝ²` of the normal disk. -/
-abbrev E2 : Type := EuclideanSpace ℝ (Fin 2)
 
 /-- An embedded `T² × D²` (with open normal disk) in a closed smooth four-manifold: the
 neighbourhood of a torus with its product framing (X l.269-271). -/
