@@ -48,6 +48,22 @@ theorem gaussRatFunc_C (a : K) : gaussRatFunc v (RatFunc.C a) = v a := by
 theorem gaussRatFunc_X : gaussRatFunc v RatFunc.X = 1 := by
   rw [← RatFunc.algebraMap_X, gaussRatFunc_polynomial, gaussValuation_X]
 
+/-- Adjoining the independent parameter leaves the value group unchanged.
+In particular a surjective discrete valuation stays surjective with the same
+normalization. -/
+theorem range_gaussRatFunc : Set.range (gaussRatFunc v) = Set.range v := by
+  ext γ
+  constructor
+  · rintro ⟨x, rfl⟩
+    obtain ⟨i, hi, -⟩ := exists_min_eq_gaussValuation v 1 x.num
+    obtain ⟨j, hj, -⟩ := exists_min_eq_gaussValuation v 1 x.denom
+    refine ⟨x.num.coeff i / x.denom.coeff j, ?_⟩
+    conv_rhs => rw [← x.num_div_denom]
+    simp only [map_div₀, gaussRatFunc_polynomial]
+    simpa only [one_pow, mul_one] using congrArg₂ (· / ·) hi hj
+  · rintro ⟨a, rfl⟩
+    exact ⟨RatFunc.C a, gaussRatFunc_C v a⟩
+
 /-- Evaluate an integral-coefficient polynomial in the Gauss valuation ring. -/
 noncomputable def gaussIntegralEval :
     v.valuationSubring[X] →+* (gaussRatFunc v).valuationSubring :=
@@ -92,5 +108,23 @@ theorem exists_injective_gauss_residue_polynomial :
   change i (f q) = 0 at hp
   rw [hi] at hp
   exact not_ne_iff.mp fun h ↦ (gauss_residue_ne_zero_iff v q).mpr h hp
+
+/-- The two independent parameters used for the two knot bars retain every
+nonzero bivariate residue-polynomial condition after the two Gauss extensions. -/
+theorem exists_injective_two_gauss_residue_polynomial :
+    ∃ i : (ResidueField v.valuationSubring)[X][X] →+*
+        ResidueField (gaussRatFunc (gaussRatFunc v)).valuationSubring,
+      Function.Injective i ∧ ∀ q : v.valuationSubring[X][X],
+        i (q.map (mapRingHom (residue v.valuationSubring))) =
+          residue _ (gaussIntegralEval (gaussRatFunc v) (q.map (gaussIntegralEval v))) := by
+  obtain ⟨i, hi, hcomp⟩ := exists_injective_gauss_residue_polynomial v
+  obtain ⟨j, hj, hjcomp⟩ := exists_injective_gauss_residue_polynomial (gaussRatFunc v)
+  refine ⟨j.comp (mapRingHom i), hj.comp (map_injective i hi), fun q ↦ ?_⟩
+  rw [← hjcomp]
+  apply congrArg j
+  change (q.map (mapRingHom (residue v.valuationSubring))).map i = _
+  rw [map_map, map_map]
+  congr 1
+  exact RingHom.ext hcomp
 
 end ExoticS4.Characters

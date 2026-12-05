@@ -29,7 +29,9 @@ detected by Khovanov homology" (paper lines 1327–1414).
 The cyclotomic degrees and disjointness are treated in `CyclotomicTrace.lean` and
 `CyclotomicDisjoint.lean`, and the independent-variable step in `TranscendentalDegree.lean`.
 `QuadraticBranch.lean` lifts the coordinates of (3.4) above a prescribed residue point and
-bounds their field degree by a divisor of four. `GaussVariable.lean` proves that a free parameter has transcendental residue.
+bounds their field degree by a divisor of four. `GaussVariable.lean` proves independence of
+the two residue parameters and preservation of the value group. `CyclotomicReduction.lean`
+proves that the active markers remain distinct up to inversion after good reduction.
 The simultaneous choice of good reduction and assembly of the proposition remain open.
 -/
 

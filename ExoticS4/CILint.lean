@@ -371,6 +371,7 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CyclotomicDisjoint
+import ExoticS4.Paper.Characters.CyclotomicReduction
 import ExoticS4.Paper.Characters.CyclotomicTrace
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DoubleTwist
