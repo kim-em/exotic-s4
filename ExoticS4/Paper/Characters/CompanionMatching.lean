@@ -11,7 +11,11 @@ and `z² ≠ 1`. For meridian trace `t`, take `r = diag(z,z⁻¹)` and
 `b r⁻ᵐ` then has trace `t`. The two entries off the diagonal are both
 nonzero precisely when `t² ≠ 2 + z + z⁻¹`. For a regular meridian, a
 change of basis identifies the matrix itself with the prescribed one.
-This is the companion converse of X §3, following Lemma 3.1.
+In an eigenbasis of `r`, the meridian and axis traces determine the
+diagonal entries of `b`, and the determinant fixes the product of its
+off-diagonal entries. Diagonal conjugation then identifies every pair
+with the displayed model. This gives existence and uniqueness of the
+companion character in X §3, following Lemma 3.1.
 -/
 
 noncomputable section
@@ -83,10 +87,9 @@ private theorem conjSL_trace (C : GL (Fin 2) K) (g : SL₂) :
   rw [conjSL_toGL]
   exact Matrix.trace_units_conj C _
 
-private theorem model_pair (m : ℕ) (z t : K) (hzp : z ^ (2 * m + 1) = -1)
+private theorem model_parameters (m : ℕ) (z t : K) (hzp : z ^ (2 * m + 1) = -1)
     (hz : z ^ 2 ≠ 1) (ht : t ^ 2 ≠ 2 + (z + z⁻¹)) :
-    ∃ r b : SL₂, r ^ (2 * m + 1) = b ^ 2 ∧ tr b = 0 ∧ tr r = z + z⁻¹ ∧
-      tr (b * (r ^ m)⁻¹) = t ∧ tr (r * b * r⁻¹ * b⁻¹) ≠ 2 := by
+    z ≠ 0 ∧ (z ^ m)⁻¹ - z ^ m ≠ 0 ∧ 1 + (t / ((z ^ m)⁻¹ - z ^ m)) ^ 2 ≠ 0 ∧ z - z⁻¹ ≠ 0 := by
   have hz0 : z ≠ 0 := by rintro rfl; simp at hzp
   let u := z ^ m
   have hu : u ≠ 0 := pow_ne_zero m hz0
@@ -120,6 +123,16 @@ private theorem model_pair (m : ℕ) (z t : K) (hzp : z ^ (2 * m + 1) = -1)
   have hzz : z - z⁻¹ ≠ 0 := by
     intro h
     exact hz (by simpa only [pow_two, ← sub_eq_zero.mp h] using mul_inv_cancel₀ hz0)
+  exact ⟨hz0, hd, ha, hzz⟩
+
+private theorem model_pair (m : ℕ) (z t : K) (hzp : z ^ (2 * m + 1) = -1)
+    (hz : z ^ 2 ≠ 1) (ht : t ^ 2 ≠ 2 + (z + z⁻¹)) :
+    ∃ r b : SL₂, r ^ (2 * m + 1) = b ^ 2 ∧ tr b = 0 ∧ tr r = z + z⁻¹ ∧
+      tr (b * (r ^ m)⁻¹) = t ∧ tr (r * b * r⁻¹ * b⁻¹) ≠ 2 := by
+  obtain ⟨hz0, hd, ha, hzz⟩ := model_parameters m z t hzp hz ht
+  let u := z ^ m
+  let d := u⁻¹ - u
+  let a := t / d
   let r := axis z hz0
   let b := halfTurn a
   refine ⟨r, b, Subtype.ext ?_, halfTurn_trace a, ?_, ?_, ?_⟩
@@ -196,6 +209,13 @@ def companionMeridian (p : ℕ) : CompanionPresentation p :=
 def companionLongitude (p : ℕ) : CompanionPresentation p :=
   PresentedGroup.of 0 ^ 2 * (companionMeridian p ^ (2 * p))⁻¹
 
+private theorem active_axis_regular {z : K} {p : ℕ} (hzp : z ^ p = -1) (hz : z ≠ -1) :
+    z ^ 2 ≠ 1 := by
+  intro he
+  rcases sq_eq_one_iff.mp he with hz1 | hneg
+  · exact hz (hz1.trans (by simpa only [hz1, one_pow] using hzp))
+  · exact hz hneg
+
 /-- For every admissible axis eigenvalue and every regular meridian away from
 the exceptional trace equation, the actual companion presentation has an
 irreducible representation with the prescribed meridian and active marker. -/
@@ -206,15 +226,10 @@ theorem exists_companion_representation_of_regular_meridian {p : ℕ} (hodd : Od
       ρ (companionMeridian p) = W ∧ tr (ρ (PresentedGroup.of 1)) = z + z⁻¹ ∧
       ↑ₘ(ρ (PresentedGroup.of 0) ^ 2) = -1 ∧ ↑ₘ(ρ (companionLongitude p)) = -↑ₘ((W ^ (2 * p))⁻¹) ∧
       ¬ IsReduciblePair ↑ₘ(ρ (PresentedGroup.of 1)) ↑ₘ(ρ (PresentedGroup.of 0)) := by
-  have hz2 : z ^ 2 ≠ 1 := by
-    intro he
-    rcases sq_eq_one_iff.mp he with hz1 | hneg
-    · exact hz (hz1.trans (by simpa only [hz1, one_pow] using hzp))
-    · exact hz hneg
   obtain ⟨m, hp⟩ := hodd
   have hhalf : (p - 1) / 2 = m := by omega
   obtain ⟨r, b, hrb, hb, hr, hw, hi⟩ := exists_companion_pair_of_regular_meridian m z W
-    (hp ▸ hzp) hz2 hreg hexc
+    (hp ▸ hzp) (active_axis_regular hzp hz) hreg hexc
   let g : Fin 2 → SL₂ := ![b, r]
   have hrel : ∀ s ∈ ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p)⁻¹} : Set (FreeGroup (Fin 2))),
       FreeGroup.lift g s = 1 := by
@@ -231,5 +246,123 @@ theorem exists_companion_representation_of_regular_meridian {p : ℕ} (hodd : Od
     change ↑ₘ(b ^ 2) * ↑ₘ((W ^ (2 * p))⁻¹) = _
     rw [hb, neg_one_mul]
   · simpa [ρ, g] using hi
+
+private theorem conjSL_mul (C D : GL (Fin 2) K) (x : SL₂) :
+    conjSL (C * D) x = conjSL C (conjSL D x) := by
+  apply SpecialLinearGroup.toGL_injective
+  simp [conjSL_toGL, mul_assoc]
+
+private theorem conjSL_inv_cancel (C : GL (Fin 2) K) (x : SL₂) :
+    conjSL C⁻¹ (conjSL C x) = x := by
+  apply SpecialLinearGroup.toGL_injective
+  simp [conjSL_toGL, mul_assoc]
+
+private theorem normalize_halfTurn (m : ℕ) {z t : K} (hz0 : z ≠ 0)
+    (hd : (z ^ m)⁻¹ - z ^ m ≠ 0) (ha : 1 + (t / ((z ^ m)⁻¹ - z ^ m)) ^ 2 ≠ 0)
+    (B : SL₂) (hB : tr B = 0) (hw : tr (B * (axis z hz0 ^ m)⁻¹) = t) :
+    ∃ S : GL (Fin 2) K, conjSL S (axis z hz0) = axis z hz0 ∧
+      conjSL S (halfTurn (t / ((z ^ m)⁻¹ - z ^ m))) = B := by
+  let a := t / ((z ^ m)⁻¹ - z ^ m)
+  have h11 : B 1 1 = -B 0 0 := by
+    rw [tr, trace_fin_two] at hB
+    linear_combination hB
+  have h00 : B 0 0 = a := by
+    apply (eq_div_iff hd).2
+    rw [tr_mul_inv, hB, zero_mul, zero_sub] at hw
+    change -(↑ₘB * ↑ₘ(axis z hz0 ^ m)).trace = t at hw
+    rw [axis_pow] at hw
+    simp only [trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val_zero,
+      cons_val_one, cons_val_fin_one, mul_zero, add_zero, zero_add, h11] at hw
+    linear_combination hw
+  rw [h00] at h11
+  have hp := B.det_coe
+  rw [det_fin_two, h00, h11] at hp
+  have h10 : B 0 1 * B 1 0 = -1 - a ^ 2 := by linear_combination -hp
+  have hu : B 0 1 ≠ 0 := by
+    intro h0
+    rw [h0, zero_mul] at h10
+    exact ha (by linear_combination h10)
+  let S := GeneralLinearGroup.mkOfDetNeZero (!![B 0 1, 0; 0, 1] : M₂)
+    (by simpa [det_fin_two] using hu)
+  refine ⟨S, ?_, ?_⟩
+  · apply SpecialLinearGroup.toGL_injective
+    rw [conjSL_toGL, mul_inv_eq_iff_eq_mul]
+    apply Units.ext
+    change !![B 0 1, 0; 0, 1] * !![z, 0; 0, z⁻¹] = !![z, 0; 0, z⁻¹] * !![B 0 1, 0; 0, 1]
+    simp [mul_comm]
+  · apply SpecialLinearGroup.toGL_injective
+    rw [conjSL_toGL, mul_inv_eq_iff_eq_mul]
+    apply Units.ext
+    change !![B 0 1, 0; 0, 1] * !![a, 1; -1 - a ^ 2, -a] = ↑ₘB * !![B 0 1, 0; 0, 1]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, h00, h11, mul_comm, h10]
+
+private theorem conjugate_model (m : ℕ) {z t : K} (hz0 : z ≠ 0) (hz : z - z⁻¹ ≠ 0)
+    (hd : (z ^ m)⁻¹ - z ^ m ≠ 0) (ha : 1 + (t / ((z ^ m)⁻¹ - z ^ m)) ^ 2 ≠ 0)
+    (r b : SL₂) (hr : tr r = z + z⁻¹) (hb : tr b = 0) (hw : tr (b * (r ^ m)⁻¹) = t) :
+    ∃ C : GL (Fin 2) K, conjSL C r = axis z hz0 ∧
+      conjSL C b = halfTurn (t / ((z ^ m)⁻¹ - z ^ m)) := by
+  have haxis : tr (axis z hz0) = z + z⁻¹ := by simp [tr, axis, trace_fin_two]
+  have hreg : (z + z⁻¹) ^ 2 ≠ 4 := by
+    intro he
+    exact (pow_ne_zero 2 hz) (by linear_combination he - 4 * (mul_inv_cancel₀ hz0))
+  obtain ⟨Q, hQ⟩ := isConj_iff.mp ((TauCeti.isConj_iff_of_notMem_range_scalar
+    (g := SpecialLinearGroup.toGL r) (h := SpecialLinearGroup.toGL (axis z hz0))
+    (not_scalar_of_regular (hr ▸ hreg)) (not_scalar_of_regular (haxis ▸ hreg))).mpr
+      ⟨hr.trans haxis.symm, by simp⟩)
+  have hQr : conjSL Q r = axis z hz0 :=
+    SpecialLinearGroup.toGL_injective ((conjSL_toGL Q r).trans hQ)
+  have hw' : tr (conjSL Q b * (axis z hz0 ^ m)⁻¹) = t := by
+    rw [← hQr, ← map_pow, ← map_inv, ← map_mul, conjSL_trace, hw]
+  obtain ⟨S, hSr, hSb⟩ := normalize_halfTurn m hz0 hd ha (conjSL Q b)
+    ((conjSL_trace Q b).trans hb) hw'
+  refine ⟨S⁻¹ * Q, ?_, ?_⟩
+  · rw [conjSL_mul, hQr, ← hSr, conjSL_inv_cancel, hSr]
+  · rw [conjSL_mul, ← hSb, conjSL_inv_cancel]
+
+private theorem trace_zero_of_sq_neg_one (b : SL₂) (h : ↑ₘ(b ^ 2) = -1) : tr b = 0 := by
+  rw [pow_two] at h
+  change ↑ₘb * ↑ₘb = -1 at h
+  have he := coe_mul_self b
+  rw [h] at he
+  have hsv : tr b • ↑ₘb = 0 := by
+    have := sub_eq_iff_eq_add.mp he.symm
+    simpa using this
+  apply (smul_eq_zero.mp hsv).resolve_right
+  intro hzero
+  have hd := b.det_coe
+  rw [hzero, det_zero] at hd
+  exact zero_ne_one hd
+
+/-- Two active representations with the same axis trace and meridian trace
+away from the exceptional equation are simultaneously conjugate over the
+ground field. Consequently their characters agree on every companion word. -/
+theorem companion_representations_conjugate {p : ℕ} (hodd : Odd p) {z t : K}
+    (hzp : z ^ p = -1) (hz : z ≠ -1) (hexc : t ^ 2 ≠ 2 + (z + z⁻¹))
+    (ρ σ : CompanionPresentation p →* SL₂)
+    (hρb : ↑ₘ(ρ (PresentedGroup.of 0) ^ 2) = -1) (hσb : ↑ₘ(σ (PresentedGroup.of 0) ^ 2) = -1)
+    (hρr : tr (ρ (PresentedGroup.of 1)) = z + z⁻¹) (hσr : tr (σ (PresentedGroup.of 1)) = z + z⁻¹)
+    (hρμ : tr (ρ (companionMeridian p)) = t) (hσμ : tr (σ (companionMeridian p)) = t) :
+    ∃ C : GL (Fin 2) K, ∀ x, C * SpecialLinearGroup.toGL (ρ x) * C⁻¹ =
+      SpecialLinearGroup.toGL (σ x) := by
+  obtain ⟨m, hm⟩ := hodd
+  have hhalf : (p - 1) / 2 = m := by omega
+  obtain ⟨hz0, hd, ha, hzz⟩ := model_parameters m z t (hm ▸ hzp) (active_axis_regular hzp hz) hexc
+  simp only [companionMeridian, map_mul, map_inv, map_pow, hhalf] at hρμ hσμ
+  obtain ⟨A, hAr, hAb⟩ := conjugate_model m hz0 hzz hd ha _ _ hρr
+    (trace_zero_of_sq_neg_one _ hρb) hρμ
+  obtain ⟨B, hBr, hBb⟩ := conjugate_model m hz0 hzz hd ha _ _ hσr
+    (trace_zero_of_sq_neg_one _ hσb) hσμ
+  have he : (conjSL A).comp ρ = (conjSL B).comp σ := by
+    apply PresentedGroup.ext
+    intro i
+    fin_cases i
+    · exact hAb.trans hBb.symm
+    · exact hAr.trans hBr.symm
+  refine ⟨B⁻¹ * A, fun x ↦ ?_⟩
+  rw [← conjSL_toGL, conjSL_mul]
+  have hx : conjSL A (ρ x) = conjSL B (σ x) := DFunLike.congr_fun he x
+  rw [hx, conjSL_inv_cancel]
 
 end ExoticS4.Characters
