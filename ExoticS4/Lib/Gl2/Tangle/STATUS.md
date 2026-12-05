@@ -197,7 +197,7 @@ matrices instead of functions.
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `Reidemeister/Two.lean` | Both RII orientations: explicit `antiparallelEquiv` and `parallelEquiv`, projection, inclusion, and contracting homotopy; all cap/cup, sphere, and signed middle identities proved in `TwoFoams`, `TwoRelations`, and `TwoParallel`. `Contraction`, `FourTerm`, and `FourTermSwap` connect the actual cubes to the diamond contraction. No `sorry` or assumed RII maps (F l.1272-1283). |
 | `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
-| `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. The second positive pivot is proved in `ThreeSecondPivot.lean`; both positive pivots are explicitly cancelled in `ThreeCancellation.lean`. Negative pivots remain open. No new `sorry`. |
+| `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. The second positive pivot is proved in `ThreeSecondPivot.lean`; both positive pivots are explicitly cancelled in `ThreeCancellation.lean`. Negative pivots are proved in `ThreeNegativePivots.lean`. No new `sorry`. |
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no R3 equivalence is asserted; `ThreeCancellation.lean` applies the two positive pivots. |
 | `CxCancel.lean`, `Reidemeister/ThreeCancellation.lean` | `Cx.entryPivot` supplies the finite index complement to `SplitPivot` and proves the entrywise Schur formula. `positiveReductionEquiv` explicitly contracts each positive R3 cube to a five-term complex, with both maps and homotopies. The second pivot survives the first correction by grading; 9→7→5 term counts are proved. No new `sorry`, assumed maps or R3 inter-word comparison. |
 | `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
@@ -554,6 +554,22 @@ middle matrix is not asserted to be a chain map. All three modules have no sorry
 These are presented R1 clips, not a geometric realization of the full sweep (3.1).
 No discrepancy with the cited paper statements was found.
 
+`SweepAround/R1Dots.lean` proves the local endpoint comparison of MWW Lemma 3.9
+(`k7-mww.txt`, lines 505–533) for the actual named R1 maps, through their
+subdivision and relabelling cylinders. `r1DotComparison` is a chain map from
+the positive curl to the negative curl shifted by `2`: its only component is
+the circle dot minus the strand dot in external degree zero. The insertion and
+removal factorizations are exact, and the existing undotted cap and cup give
+an explicit homotopy inverse. The transported decoration is proved to have
+exactly this dot-difference matrix, with no extra cylinder sign. A check on
+the actual negative curl differential rejects the shaded dot sum over every
+nontrivial coefficient ring, so it distinguishes the signs that a sphere
+coefficient cannot detect. All declarations are free of sorry. The two-unit
+shift balances the existing framed strands (`1` and `-1`); these are not
+unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
+foams with these shaded dots and realizing the geometric sweep clips remain
+open. No discrepancy with MWW lines 505–533 was found.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
@@ -655,6 +671,20 @@ all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s
 are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
 template is constructed here; K.4.MM11 remains partial under the ledger's
 complete local-certificate requirements.
+
+Both MM11 coefficient tests now descend through homotopy. With faithful coefficient
+scalars, each clip has a unique scalar relative to its stationary cylinder, and that
+scalar is directly +1. Both long clips are non-nullhomotopic over nontrivial `R`.
+These statements concern the actual clips; they do not assert spanning for every map.
+`Movie/HomScope.lean` exhibits the actual degree-zero circle projector
+`circleCap ≫ circleDotCup` and proves it is not any scalar identity in the generated
+`k`-foam lattice, without assuming faithful scalars. Consequently the
+identity-generator `CrossinglessCertificateTarget` is false for `X.circleObject`
+whenever `X` has an admissible state and `R` is nontrivial. The Hom request for MM11
+must concern the interval in the support disc, not its unrestricted exterior `X`.
+This agrees with Bar-Natan Lemma 8.6 (shared text lines 1765–1767), which explicitly
+excludes closed components. The pending integral matching normal form is #234;
+#270 owns the bridge and bent endpoints. Neither supplies the oriented template yet.
 
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
@@ -759,6 +789,30 @@ construct an oriented foam comparison, or settle which geometric move increases 
 in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
 R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
 No new `sorry`, axiom or paper discrepancy is introduced.
+
+## Negative R3 Gaussian pivots (K.4.R3.pivots.negative)
+
+`Reidemeister/ThreeNegativePivots.lean` proves the two actual negative-cube
+entries, on each of the `121` and `212` words. The incoming last-factor pivot
+is `100 → 101[true]` (undotted cap), and the outgoing middle-factor pivot is
+`101[false] → 111` (undotted cup). The tensor signs are negative in both cases.
+Their actual matrices are transposes of the previously proved positive second
+and first pivots, respectively. The proof computes the signed edges and composes
+the existing circle cylinders; it does not posit a duality on chain complexes.
+
+`negativeFirstMatrix_apply` and `negativeSecondMatrix_apply` give every entry:
+minus the admissible-state indicator with matching boundary colours. The
+encoded components are exactly `-1`, nonzero over any nontrivial coefficient
+ring. Both matrix inverse equations and both `negative*PivotIso` definitions
+are proved over the full foam lattice, without specialization or `sorry`.
+
+This supplies pivots, not their Gaussian cancellation or the surviving-complex
+comparison. Positive cancellation stays with k4r3 in #258; negative cancellation
+needs that finite-complement API. Actual cross-word R3 maps, both-direction movie
+events, their surviving coefficients, mixed signs and reflected/bent/oriented
+variants remain open. The existing `reidemeisterThree` scaffold is untouched.
+No ETW normalization comparison was attempted. No discrepancy was found in F
+lines 1272–1283.
 
 ## Bent endpoints and computed Hom reductions (mmtools)
 
