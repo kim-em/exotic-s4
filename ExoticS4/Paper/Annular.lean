@@ -90,6 +90,12 @@ structure AnnularTheory (k : Type) [Field k] where
   radial-strand category (nodes III.6, III.7; Lemmas 7.5, 7.6, Proposition 7.7,
   X l.4471-4745). -/
   iwahori : Subgroup Pi
+  /-- `I^g` is the preimage of the Borel subgroup under evaluation at `u = 0`: the elements
+  whose image under `ν` has upper triangular constant term ("the subgroup of `Π` preserving that line", X l.4474; "the constant upper root
+  group belongs to `I`", X l.4797-4801). Without
+  this, `iwahori = ⊥` would make Lemma 7.8 vacuous (review `astra-review2.md`, finding 3). -/
+  iwahori_eq : ∀ x : Pi, x ∈ iwahori ↔
+    PowerSeries.constantCoeff ((nu x).val.val 1 0) = 0
   /-- The automorphism `σ` of `I` from the two placements (Proposition 7.7). -/
   sigma : iwahori →* iwahori
   /-- The constant of the affine Weyl element. -/
@@ -117,12 +123,18 @@ structure AnnularTheory (k : Type) [Field k] where
   `ArcGroup.CohomologyOfRankTwoArcs k`, recorded here until that statement is proved. -/
   lemma_7_9 : ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k)
   /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
-  `Rep_gr(J^g)`, `J^g(A) = {g ∈ GL₂(A[[u]]) : det g ∈ Aˣ}`; on points, `ν` is injective. -/
-  thm_7_1_injective : Function.Injective nu
+  `Rep_gr(J^g)`, `J^g(A) = {g ∈ GL₂(A[[u]]) : det g ∈ Aˣ}`: "`K` is trivial, and the faithfully
+  flat map `ν` is an isomorphism ... `ν^g` ... is an isomorphism as well" (X l.4918-4921). On
+  `k`-points, `ν` is bijective. Injectivity together with `nu_surjective` would not be enough:
+  `GL₂(k[u]) ⊆ J^g(k)` is injective and surjective at every jet order (review
+  `astra-review2.md`, finding 3). -/
+  thm_7_1_bijective : Function.Bijective nu
   /-- The defect `D = R(1)` of the derived comparison `L : D^b Rep_gr J → B` (X l.3890-3895).
   **Not yet tied to `Ann`**: the defining property `RL(X) ≃ D ⊗ X`, that is
   `Hom_B(L X, L Y) ≃ RHom_J(X, D ⊗ Y)`, needs the derived category of rational `J`-modules
-  and is not typed. The fields below record only the consequences stated in Theorem 7.1. -/
+  and is not typed. The fields below record only the consequences stated in Theorem 7.1, and
+  are satisfied by `defect = 1`, `defectUnit = id` with the trivial action (review
+  `astra-review2.md`, finding 3): they say nothing about `Ann` until that property is typed. -/
   defect : GComplex k
   /-- The unit `1 → D`. -/
   defectUnit : GComplex.Hom (GComplex.unit k) defect

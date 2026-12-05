@@ -257,9 +257,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.4 | fiber functor, `Π` X l.4294-4398 | `AnnularTheory.Pi`, `.nu` | same | D | XL | III.2, III.3, F.13, F.16 | todo | points only; owner `Lib/ArcGroup/` |
 | III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |
 | III.6 | Lemmas 7.5, 7.6 X l.4471-4635 | `AnnularTheory.iwahori` | same | D | M-L | F.2, F.17, III.2 | todo | NO SEPARATE STATEMENT |
-| III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT |
+| III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.iwahori_eq`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT; `iwahori_eq` pins `I^g` as the preimage of the Borel |
 | III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
-| III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_injective` | same | F | M-L | III.5, III.8, III.10 | todo | |
+| III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_bijective` | same | F | M-L | III.5, III.8, III.10 | todo | bijective on `k`-points (Astra review 2, finding 3) |
 | III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.defectUnit_invariant`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | DEFECT NOT TIED TO `Ann`: `RL(X) ≃ D ⊗ X` is untyped |
 | III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
