@@ -211,3 +211,13 @@ results contain no axioms, `native_decide`, or sorry declarations.
 No contradiction with paper X was found. The alternative route remains limited
 to characteristic zero; X lines 4892–4901 still require the weight-by-weight
 passage, and X lines 4830–4832 include a stronger characteristic range.
+
+
+Validation for #158: both dependency cache commands succeeded. Newly used
+TauCeti dependencies were restored with `lake --no-build build`, with no
+Mathlib or TauCeti source compilation. `nice -n 10 lake build` passed after
+rebasing onto the main branch containing arcA #124 (21,943 jobs); both new
+modules have no warnings. The proof-dependency audit of connected injectivity,
+vector differentiation bijectivity, and the identities and bijectivity of the
+first-cohomology map reports only `propext`, `Classical.choice`, and `Quot.sound`,
+without `sorryAx`. Existing project scaffolding warnings remain elsewhere.
