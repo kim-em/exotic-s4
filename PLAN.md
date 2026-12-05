@@ -76,7 +76,7 @@ are added here.
 
 ## 2. Structure parameters still to be constructed
 
-- in-progress (endgame): Astra Section 3 A/C — restrict C3 to the chosen knot-bar cut; add the arbitrary-ball torus compression endpoint. Branch `codex-endgame-scope`; no edits to the existing lasagna endpoint.
+- done (endgame, PR #109): Astra Section 3 A/C — C3 scope reduction and a proved arbitrary-ball torus compression endpoint. No endpoint instance is asserted; `Main` retains the lasagna route.
 
 | Id | Structure | File | Construct node | Covers | Size |
 |---|---|---|---|---|---|
@@ -102,8 +102,9 @@ Its existence node still requires characteristic zero. The closed evaluation is 
 knot-bar manifold and cut. The removed universal `eval` and decomposition `invariance`
 fields had no other consumers (`rg` audit of `ExoticS4/`). The required comparisons remain
 explicitly enumerated by `toIni`, `zeroIncl`/`thm_5A`, `zeroToW`, `incl0`/`proj0`,
-`prop_6_5`, `locMid`, `vertA`, and `PolygonModule.fin`; the marked-cap locality fields and derived torus compatibility
-theorems from PR #92 are retained. `SweepTheory` still supplies its auxiliary weighted-colour sweep interface.
+`prop_6_5`, `locMid`, `vertA`, and `PolygonModule.fin`; the marked-cap locality fields and
+derived torus compatibility theorems from PR #92 are retained. `SweepTheory` still supplies
+its auxiliary weighted-colour sweep interface.
 This follows F l.284-286: fixed-decomposition evaluation needs no decomposition comparison.
 C3 alone now constructs only the local package; the chosen evaluation is a C8 obligation
 inside the existing joint `exists_detectionSetup` node.
@@ -112,8 +113,7 @@ inside the existing joint `exists_detectionSetup` node.
 the ordinary lasagna route. `detect none` is the empty class; `detect (some c)` evaluates
 the opposite torus pair of **every** embedded torus cap `c` in the same fixed space `V`.
 The compression law for the distinguished pair quantifies over every containing smooth ball
-in `X`, regardless of cuts.
-The endpoint uses the existing missed-point theorem and stereographic ball construction;
+in `X`, regardless of cuts. The endpoint uses the existing missed-point theorem and stereographic ball construction;
 it does not assume diffeomorphism invariance of `V` or a detector on every manifold.
 
 Existing fields would supply an instance as follows:
@@ -370,7 +370,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | G.2 | Theorem 1.2 X l.269-272, 8156-8180 | `DetectionSetup.torus_detection` | `Paper/Detection.lean` | T | S | G.1, IV.12, III.19, A.1, A.2 | done | |
 | G.3a | Theorem 1.1(1) X l.273-280 | `ClosedEvaluation.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
 | G.3b | Theorem 1.1(2), not diffeomorphic X l.281-293 | `LasagnaTheory.isEmpty_diffeo_of_linearIndependent`, `DetectionSetup.isEmpty_diffeo` | `Lib/Lasagna/Module.lean`, `Paper/Detection.lean` | T | S | G.3a, C5 | done | ordinary route |
-| G.3ball | arbitrary-ball alternative, Astra Section 3 C; X l.62-64 | `TorusBallCompression.isEmpty_diffeo` | `Lib/Topology/TorusBallCompression.lean` | T | S | explicit detector, independence, arbitrary-ball compression | in-progress (endgame) | additional endpoint; instance still to be constructed |
+| G.3ball | arbitrary-ball alternative, Astra Section 3 C; X l.62-64 | `TorusBallCompression.isEmpty_diffeo` | `Lib/Topology/TorusBallCompression.lean` | T | S | explicit detector, independence, arbitrary-ball compression | done | additional endpoint; instance still to be constructed |
 | G.3c | homeomorphic to `S⁴` X l.292-293 | none | | | | | | not needed: target is a homotopy equivalence |
 | G.4 | handles X l.297-300 | none | | | | F.26 | | not needed |
 | G.5 | embeddings X l.301-306 | none | | | | | | not needed |
