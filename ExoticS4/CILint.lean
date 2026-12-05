@@ -384,6 +384,7 @@ import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Paper.Characters.Marking
+import ExoticS4.Paper.Characters.MatchedPoint
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.SatellitePoint
