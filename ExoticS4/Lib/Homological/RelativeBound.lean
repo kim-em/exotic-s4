@@ -110,23 +110,43 @@ def IsQuasiFullyFaithful (F : DGFunctor C D) : Prop := ∀ a b, (F.map a b).Quas
 
 end DGFunctor
 
+/-! ### Statements that need field coefficients
+
+`barTensor` uses the plain tensor product over `k`, which is the derived one only when `k` is a
+field. Over a general commutative ring the two statements below are false or unsupported. For
+`k = ℤ`, the one-object category `ℤ` and the acyclic complex `L = (ℤ → ℤ → ℤ/2)` in degrees
+`-2, -1, 0` (multiplication by `2`, then the quotient map), the map `L → 0` is a
+quasi-isomorphism, the zero module has relative bound zero, and `L` does not: tensoring with the
+module `ℤ/2` in degree zero gives cohomology in degree `-2`. (Astra's review of the skeleton,
+item 12.) Both statements are therefore over a field. The paper works over a field of
+characteristic zero (X l.267, l.307), so nothing is lost. -/
+
+section Field
+
+variable {K : Type} [Field K] {C D : DGCat K}
+
 /-- **Bar-shift lemma** (node III.1; X l.3806-3810). "For a strict map, suppose `M, L` are right
 and left `A'`-modules, `M` is supported in `δ ≥ 0`, and `L` has relative bound `d` over `A`.
 In the relative bar for `M ⊗^L_{A'} L`, tensoring `M` over `A` with `s` copies of the cofiber
 raises the lower bound to `s`. Tensoring next with `L` raises it to `s + d`. Thus even after
 the bar shift the bound is `d`."
 
-Stated for a dg functor that is the identity on objects up to bijection. -/
+Stated over a field, for a dg functor that is surjective on objects. Surjectivity cannot be
+dropped: a `D`-module can be nonzero only at objects outside the image of `F`, and then its
+restriction to `C` is zero and has every relative bound. -/
 theorem LeftModule.hasRelativeBound_of_strict (F : DGFunctor C D)
     (hsurj : Function.Surjective F.obj) (hF : F.IsStrict) (L : D.LeftModule) (d : ℤ)
     (hL : (F.restrictLeft L).HasRelativeBound d) : L.HasRelativeBound d := by
   sorry
 
-/-- Relative bounds are invariant under quasi-isomorphism of left modules. -/
+/-- Relative bounds are invariant under quasi-isomorphism of left modules. Stated over a
+field: over `ℤ` it is false, see the section comment. -/
 theorem LeftModule.HasRelativeBound.of_quasiIso {L L' : C.LeftModule} (φ : L.Hom L')
     (hφ : ∀ c, (φ.app c).QuasiIso) (d : ℤ) :
     L.HasRelativeBound d ↔ L'.HasRelativeBound d := by
   sorry
+
+end Field
 
 /-- A representable left module has relative bound zero: `M ⊗^L_C Hom(a, -) ≃ M a`. -/
 theorem yoneda_hasRelativeBound (C : DGCat k) (a : C.Obj) :
