@@ -1,6 +1,7 @@
 import Mathlib
 import ExoticS4.Certificate.Quartic
 import ExoticS4.Paper.Characters.Trace
+import ExoticS4.Paper.Characters.DoubleTwistCurve
 
 /-!
 # External inputs of Section 3 (scaffolding: every theorem here is `sorry`)
@@ -16,7 +17,7 @@ Nothing here is proved. No definition in this file is `sorry`.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
-| `doubleTwist_rational_constant` | Macasieb–Petersen–van Luijk [36, Theorem 1.1] | 1068–1078, 1282 |
+| `DoubleTwist.rational_constant` (in `DoubleTwistCurve.lean`) | Macasieb–Petersen–van Luijk [36, Theorem 1.1] | 1068–1078, 1282 |
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
 | `lang_weil` | Lang–Weil [40] | 1538–1541 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
@@ -27,7 +28,7 @@ theorem, phrased in elementary terms, because the objects of the cited theorem (
 surface, uniruled) cannot be stated with Mathlib as it stands. The docstrings record how each
 form follows from the cited source. These derivations have been checked only on paper.
 
-Sanity check for `doubleTwist_rational_constant`, independent of [36]: by (3.4) the curve is
+Sanity check for `DoubleTwist.rational_constant`, independent of [36]: by (3.4) the curve is
 the double cover `z² = (s - 2)² S_{n-1}(s)² + 4 (S_{n-1}(s) - S_{n-2}(s))²` of the `s`-line; the
 right-hand side has degree `2|n|`, and a computer algebra check shows that it is squarefree for
 `n = ±10, ±14, ±22`, which gives a geometrically irreducible hyperelliptic curve of genus
@@ -39,32 +40,6 @@ open Polynomial
 namespace ExoticS4.Characters.External
 
 open ExoticS4.Certificate
-
-/-! ### The character curve of the double-twist knots -/
-
-/-- **External (Macasieb–Petersen–van Luijk [36, Theorem 1.1]); paper lines 1068–1078, 1282.**
-
-Paper: "In characteristic zero the curve in `(s, y_t)` is geometrically irreducible and its smooth
-projective model has genus `|n| - 1`. […] Since `|n| ≥ 10`, a map from an open rational curve to
-this locus is constant, even after extending the algebraically closed ground field."
-
-Form stated: over an algebraically closed field `k` of characteristic zero, for `n = ±2p` with
-`p ≥ 5` prime, any `k(τ)`-valued point `(s, t, c²)` of the equations (3.2)–(3.3) with `d₀ ≠ 0`
-is constant. A geometrically irreducible curve whose smooth projective model has genus
-`|n| - 1 ≥ 9` admits no nonconstant rational map from `ℙ¹`; by
-`DoubleTwist.curve_of_relation` and `DoubleTwist.relation_of_curve` the equations (3.2)–(3.3)
-with `d₀ ≠ 0` are equivalent to (3.4), in which `t = 1/y_t` and `c²` are functions of
-`(s, y_t)`.
-
-The Chebyshev polynomials `S_j` of the paper are `Polynomial.Chebyshev.S`. -/
-theorem doubleTwist_rational_constant {k : Type*} [Field k] [IsAlgClosed k] [CharZero k] {p : ℕ}
-    (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℤ} (hn : n = 2 * p ∨ n = -(2 * p)) {s t c2 : RatFunc k}
-    (h32 : s = 2 + t ^ 2 * ((t - 2) * (t + 2 - c2)))
-    (h33 : (Chebyshev.S (RatFunc k) (n - 2)).eval s =
-      (Chebyshev.S (RatFunc k) (n - 1)).eval s * (1 - t * (t - 1) * (t + 2 - c2)))
-    (hd : (t - 2) * (t + 2 - c2) ≠ 0) :
-    ∃ s₀ t₀ c₀ : k, s = RatFunc.C s₀ ∧ t = RatFunc.C t₀ ∧ c2 = RatFunc.C c₀ := by
-  sorry
 
 /-! ### The matching surface is not uniruled -/
 

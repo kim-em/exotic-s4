@@ -59,13 +59,9 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    additive in the degree (follows from `lam_mul_lam_mul_theta` and
    `∑_K 2 (g(K) + n_{τρ}(K) - 1) = m - c_ρ - c_τ + c_{τρ}`). An intrinsic alternative: for graded
    pigments (`r b` of degree 1), `f` has degree `d` when its values have degree `d - m`.
-3. **Noncrossing matchings.** `Arc` allows all permutations of `O`. To link with the skeleton's
-   `Matching m` (involutions of `Fin (2 * m)`): (i) a noncrossing matching sends odd points to
-   even points (the points strictly between `i` and `σ i` are matched among themselves), so it
-   gives a bijection odd → even, hence a permutation of `Fin m`; (ii) the orbits of `⟨a.σ, b.σ⟩`
-   on `Fin (2 * m)` correspond to the cycles of `b⁻¹ a` on odd points, so
-   `Matching.circleCount a b = Arc₀.circles`. Neither is formalized.
-4. **`FunctorialGl2Theory` instance (C1).** Needs item 3, then `disk m` as a `DGCat` with Hom
+3. **Noncrossing matchings.** Done in `Matching.lean`. The object of a matching depends on a
+   reference matching `r`; Homs do not (`Matching.toArc_perm`).
+4. **`FunctorialGl2Theory` instance (C1).** Needs `disk m` as a `DGCat` with Hom
    complexes `Arc₀` Homs in `h = 0` graded by `homDeg`, and `generate` (which needs the perfect
    closure, or a proof that the matching objects generate the chosen `DGCat` in the skeleton's
    sense). `end_web` and the `hom_finite` field are handled in
