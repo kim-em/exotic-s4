@@ -176,6 +176,51 @@ def report (q : Nat) : Nat × Nat × Nat × Bool × Bool × Nat :=
   let faceBad := (X.faces bad).all fun (w, P) => !X.respects (endFace w P)
   (ws.length, bad.length, maxFiber, edgesDiffer, faceBad, (X.peel ws.length bad).length)
 
+/-! ### The planarity data of `Spine.Planar` on the model -/
+
+/-- The level of a foot. -/
+def level (x : PF) : Nat := ((X.feet x.1)[x.2.2]!).2.1
+
+/-- The position of a foot across its edge: the bent index on level one, reversed on level
+two. -/
+def pos (x : PF) : Nat := if X.level x == 1 then x.2.2 else X.k x.1 - 1 - x.2.2
+
+/-- The feet at a port. -/
+def portFeet (P : Nat × Bool) : List PF := (List.range (X.k P.1)).map fun i => (P.1, P.2, i)
+
+def portOf (x : PF) : Nat × Bool := (x.1, x.2.1)
+
+/-- The hypotheses `parallel` and `diverge` of `Spine.Planar`, checked at every port. -/
+def planarOK : Bool :=
+  X.ports.all fun P =>
+    let fs := X.portFeet P
+    fs.all fun x => fs.all fun y => fs.all fun x' => fs.all fun y' =>
+      if X.level x == X.level y && X.level x' == X.level y' &&
+          portOf (X.iota x') == portOf (X.iota x) then
+        if portOf (X.iota x) == portOf (X.iota y) then
+          if portOf (X.iota y') == portOf (X.iota x) then
+            (decide (X.pos x < X.pos y) == decide (X.pos (X.iota x) < X.pos (X.iota y))) ==
+              (decide (X.pos x' < X.pos y') == decide (X.pos (X.iota x') < X.pos (X.iota y')))
+          else true
+        else if portOf (X.iota y') == portOf (X.iota y) then
+          decide (X.pos x < X.pos y) == decide (X.pos x' < X.pos y')
+        else true
+      else true
+
+/-- Equality of tracks of two feet on an edge. -/
+def sameTrack (e i j : Nat) : Bool :=
+  let bound := X.allPF.length * X.allPF.length + 1
+  X.agree bound (e, false, i) (e, false, j) && X.agree bound (e, true, i) (e, true, j)
+
+/-- The conclusion of `Spine.Planar.nonInterleaving_track`, checked at every edge. -/
+def nonInterleavingOK : Bool :=
+  (List.range X.nE).all fun e =>
+    let r := List.range (X.k e)
+    r.all fun a => r.all fun b => r.all fun c => r.all fun d =>
+      if a < b && b < c && c < d && X.sameTrack e a c && X.sameTrack e b d then
+        X.sameTrack e a b
+      else true
+
 end Example
 
 /-- Four-holed sphere, spine with four parallel edges.  Level one carries two copies each of the
@@ -211,5 +256,11 @@ set_option linter.hashCommand false
 #guard [0, 2].map ex1.report = [(1, 0, 0, true, true, 0), (4, 4, 1, true, true, 0)]
 #guard [0, 2].map ex2.report = [(2, 0, 0, true, true, 0), (14, 8, 2, true, true, 0)]
 #guard [0, 2].map ex3.report = [(2, 0, 0, true, true, 0), (11, 5, 2, true, true, 0)]
+
+/-! The local planarity hypotheses of `Spine.Planar` (`TrackOrder.lean`) and its conclusion hold
+on the three examples. -/
+
+#guard ex1.planarOK && ex2.planarOK && ex3.planarOK
+#guard ex1.nonInterleavingOK && ex2.nonInterleavingOK && ex3.nonInterleavingOK
 
 end ExoticS4.PlanarHom.Model
