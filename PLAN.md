@@ -282,6 +282,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 ### GM.2/GM.3 leaves (gm3)
 
+GM.3 critical-value crossings: in-progress (gm3, `codex-gm3-height-collisions`): audit and prove the distinct-critical-value path leaf without introducing competing movie templates. Full relative projection classification remains open.
+
+
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | GM.2h | F l.582-598 | relative Morse heights and finite regular bands | `Lib/Movie/Height.lean` | T | S | TauCeti relative Morse, critical bands | done (gm3: scalar leaf) | relative Morse perturbation stationary near a closed set and finite regular height bands; several critical points can share one value; embedded perturbation/projection strata remain |
