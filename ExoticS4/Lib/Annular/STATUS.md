@@ -22,8 +22,17 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
 - `Hochschild/Descent.lean`: every face preserves tensor multilinearity, in the coefficient
   and at every positive bar position. The induced `Hochschild.boundary` on `Chains` has
   square zero in every length.
+- `Hochschild/Grading.lean`: tensor relations are homogeneous, the quotient degrees form
+  an internal direct sum, and the parity operator is defined from this decomposition.
+- `Hochschild/Complex.lean`: every face has bidegree `(1,0)`; the actual quotient,
+  internal grading, parity, and square-zero boundary assemble into `Hochschild.complex`.
+- `Normalization.lean`: degree-zero dotted arrows are undotted and diagonal; degree-zero
+  endomorphisms are scalar identities and off-diagonal degree-zero Homs vanish. The map
+  from matchings to arc objects is injective. The quotient of the full arrow module by
+  its degree-zero part is linearly equivalent to its positive-weight submodule
+  (`reducedHomEquivPositive`), identifying the relative bar-letter module.
 - `ArcChains.lean`: restrict `Arc₀.dgCat` to noncrossing matching objects, and specialize
-  the cyclic tensor module to that category. Also proves nonnegativity of all dotted
+  the cyclic tensor `GComplex` to that category, with proved chain support. Also proves nonnegativity of all dotted
   basis degrees and vanishing of negative-degree arc Homs.
 
 No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
@@ -31,24 +40,25 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 
 ## Remaining construction and later external input
 
-1. Bundle the constructed quotient differential and the internal direct-sum grading into
-   a `GComplex`. Boundary descent and square-zero are now proved; the internal grading
-   and differential bidegree still need to be bundled.
-2. Identify the positive bar-letter module with the quotient by the matching identities:
-   prove the degree-zero Hom category is exactly the scalar object identities, and
-   establish the normalized/unnormalized Hochschild comparison. Nonnegative grading
-   alone, which is proved here, is not this normalization theorem.
-3. Construct the annular dg closure, including stacking composition, identities, core
+1. Promote the proved relative bar-letter identification to the full normalized/unnormalized
+   Hochschild chain comparison, including the degenerate subcomplex and its contraction.
+   The degree-zero identity theorem and the arrow-module quotient equivalence are now proved;
+   no chain-level normalization equivalence is yet bundled.
+2. Construct the annular dg closure, including stacking composition, identities, core
    objects for oriented words `P,Q`, and the orientation/bending comparisons. The current
    `Arc₀` API supplies disk composition, not annular stacking. X:3982–3993 also uses
    transverse braiding and an identification with the blue foam/disk category; the
-   layer-one arc model does not supply that geometric comparison.
-4. Construct the named chain comparison (and prove it a quasi-isomorphism) from
+   layer-one arc model does not supply that geometric comparison. Merged Route S PR #156
+   constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
+   and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
+   Bar-worker PR #159 concerns change of rings, not that trace. These interfaces cannot
+   yet supply annular stacking or oriented core objects.
+3. Construct the named chain comparison (and prove it a quasi-isomorphism) from
    `Ann.Hom (core P) (core Q)` to the normalized complex. The current
    `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
    spanning property; it supplies no full comparison map. The cut formula invoked at
    X:3980–3984 is not proved by the cyclic tensor construction.
-5. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
+4. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
    embedding and maximal-length cycle bound, X:3996–4012. They remain external, as
    before. This additional input is not a field or prerequisite of `AnnularCutModel`.
 

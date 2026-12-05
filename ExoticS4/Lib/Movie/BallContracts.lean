@@ -1,0 +1,108 @@
+/-
+Relative ball movie targets on the existing filling geometry (F l.582-601).
+-/
+module
+
+public import ExoticS4.Lib.Movie.Contracts
+public import ExoticS4.Lib.Movie.Geometric
+
+/-!
+# Relative ball movie obligations
+
+These are propositions to prove for a supplied geometric movie language, not a
+construction of that language or a list of Carter-Saito templates. The GM.1/K.4
+language must retain oriented endpoints and framing corrections; no new event enum
+is introduced here. Both `step` and `localStep` must be independently defined by
+templates, rather than by isotopy of their realizations.
+
+The restriction puts the protected-collar condition on every intermediate movie in
+the finite relation closure. Soundness asks for a motion in the same specified ball,
+fixing the protected open set throughout; it does not merely assert unrestricted
+isotopy of the endpoints. The labelled charts and defining germs move together by
+`RealizesMotion`. Relative genericity is allowed to require the supplied collar data
+to be generic already, via `admissible`.
+-/
+
+@[expose] public section
+
+namespace ExoticS4.Movie
+
+open scoped Manifold ContDiff
+
+universe u v
+
+namespace Syntax
+
+/-- Restrict both geometry and presentations before taking relation closure.
+The two additional predicates record geometric collar realization and the local
+template with its exterior; neither is supplied by this definition (F l.587-601). -/
+def relativeRestriction {G : Type u} (S : Syntax.{u, v} G)
+    (admissible : G → Prop) (adapted : S.Presentation → Prop)
+    (representsRel : S.Presentation → G → Prop)
+    (localStep : S.Presentation → S.Presentation → Prop) :
+    Syntax {g : G // admissible g} where
+  Presentation := {m : S.Presentation // adapted m}
+  represents m g := S.represents m.val g.val ∧ representsRel m.val g.val
+  step m n := S.step m.val n.val ∧ localStep m.val n.val
+
+end Syntax
+
+variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
+  {c : SurfaceData X}
+
+/-- F l.587-601: one specified smooth filling motion fixes the exterior of `β`
+and the protected set at every time. Labels and full framed germs are retained.
+The ball-chart hypothesis is imposed in `BallMovieTargets`, not inferred here. -/
+def RelativeBallIsotopic (β : E4 → X) (collars : Set X)
+    (F G : Filling H X o c) : Prop :=
+  ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (e : Fin F.n ≃ Fin G.n),
+    RealizesMotion F G Φ e ∧
+      (∀ t, ∀ x ∉ β '' Metric.ball (0 : E4) 1, Φ (t, x) = x) ∧
+      ∀ t, ∀ x ∈ collars, Φ (t, x) = x
+
+/-- Forgetting the support constraint gives the project's existing filling isotopy. -/
+theorem RelativeBallIsotopic.isotopic {β : E4 → X} {collars : Set X}
+    {F G : Filling H X o c} (h : RelativeBallIsotopic β collars F G) : F.Isotopic G :=
+  h.elim fun Φ hΦ => hΦ.elim fun e he => ⟨Φ, e, he.1⟩
+
+/-- F l.587-601: a relative motion in a specified oriented chart is one of the
+existing geometric ball-supported comparisons, before any syntactic completeness. -/
+theorem RelativeBallIsotopic.ballSupportedChange {β : E4 → X} {collars : Set X}
+    (hβ : IsBallChart o β) {F G : Filling H X o c}
+    (h : RelativeBallIsotopic β collars F G) : BallSupportedChange F G :=
+  h.elim fun Φ hΦ => hΦ.elim fun e he => ⟨β, hβ, Φ, e, he.1, he.2.1⟩
+
+/-- The precise relative GM.2/GM.3 statement envelope for a supplied language.
+`presents` is existence, `complete` is finite local generation, and `sound` is
+geometric validity of each template. `realizes` prevents unrealizable intermediate
+syntax from making soundness vacuous; `coherent` handles multiple realizations of
+the same movie, including the reflexive case of relation closure.
+No inhabitant of this structure is asserted.
+
+`representsRel` must certify the actual chosen exterior/collar data, and `localStep`
+must enumerate the oriented/framed relative templates, reparametrizations,
+subdivisions, planar-isotopy/support relations and distant exchanges. A scalar
+Cerf theorem alone supplies none of these projected-surface templates (F l.599-601). -/
+structure BallMovieTargets (S : Syntax (Filling H X o c))
+    (admissible : Filling H X o c → Prop) (adapted : S.Presentation → Prop)
+    (representsRel : S.Presentation → Filling H X o c → Prop)
+    (localStep : S.Presentation → S.Presentation → Prop)
+    (β : {β : E4 → X // IsBallChart o β}) (collars : TopologicalSpace.Opens X) : Prop where
+  /-- Relative presentation of every admissible filling, not just a chosen torus. -/
+  presents : (S.relativeRestriction admissible adapted representsRel localStep).Presents
+  /-- Every adapted presentation has an admissible geometric realization. -/
+  realizes : ∀ m, ∃ F,
+    (S.relativeRestriction admissible adapted representsRel localStep).represents m F
+  /-- Two realizations of the same movie agree up to the required relative motion. -/
+  coherent : ∀ m F G,
+    (S.relativeRestriction admissible adapted representsRel localStep).represents m F →
+    (S.relativeRestriction admissible adapted representsRel localStep).represents m G →
+      RelativeBallIsotopic β.val collars F.val G.val
+  /-- All intermediate presentations retain the fixed exterior and collars. -/
+  complete : (S.relativeRestriction admissible adapted representsRel localStep).Complete
+    (fun F G => RelativeBallIsotopic β.val collars F.val G.val)
+  /-- Each generating comparison is realized in the specified ball, rel collars. -/
+  sound : (S.relativeRestriction admissible adapted representsRel localStep).Sound
+    (fun F G => RelativeBallIsotopic β.val collars F.val G.val)
+
+end ExoticS4.Movie

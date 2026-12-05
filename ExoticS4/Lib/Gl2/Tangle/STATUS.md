@@ -51,8 +51,8 @@ matrices instead of functions.
 | `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
-| `Reidemeister/Contraction.lean` | `Cx.RIIDiamond.equiv`: explicit signed projection, inclusion and homotopy for a four-term diamond satisfying cancellation, sphere and middle-vertex identities. |
-| `Reidemeister/TwoFoams.lean` | `FoamCat.RII`: four concrete vertex isomorphisms and their colouring matrices; actual bigon cap/cup, both outside saddle cancellations, and the zero cup-cap composite. No `sorry`. |
+| `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
+| `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -65,13 +65,11 @@ matrices instead of functions.
 The curl statements were derived by hand and still need their resolution checks. The four
 bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
 `00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
-`swapArcs`. No correction to the RII statements was needed. The signed diamond contraction is proved in
-`Reidemeister/Contraction.lean`; concrete cup/cap matrices, both outside saddle cancellations
-and the sphere composite are proved in `Reidemeister/TwoFoams.lean`. The middle-vertex
-identity and transport to the full RII equivalences remain in progress (worker k4r2).
+`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
+homotopies remain to be constructed (worker k4r2).
 
-Not stated: the 15 concrete movie comparisons, sweep-around, and general
-cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
+The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
+The algebraic sweep-around target and its remaining geometric inputs are recorded below. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
@@ -100,7 +98,12 @@ The braid-form R3 endpoints are defined in `Reidemeister/Three.lean`: three-stra
 checkerboard stacking and both uniform-sign braid words. `decide` checks the local oriented
 smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The single theorem
 `ReidemeisterThree.reidemeisterThree` is admitted scaffolding. No normalized forward/inverse
-R3 matrices are selected from it. Mixed-sign variants and geometric realization remain open.
+R3 matrices are selected from it. `Reidemeister/ThreeResolution.lean` now proves the full
+nine-arc successor table and connects every signed cube vertex to it. Its `circleCylinder`
+and `circleVertexDelooping` construct actual foam matrices for the circle at positive `010` /
+negative `101`, on both sides, by five subdivision cylinders and local delooping. Gaussian
+elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
+variants and geometric realization remain open.
 
 ## The fibre `T = 0`
 
@@ -183,3 +186,33 @@ used independently of that small-object restriction. What remains is composition
 between all quantum summands as a `DGCat`, coherent shifts on that model, and the
 graded matching/arc normal-form comparison. All supplied definitions and proofs
 are free of sorry; none of those remaining obligations is assumed as a field.
+
+## Sweep-around (K.7, k7)
+
+`SweepAround/Basic.lean` records the closed right/left diagram endpoints of MWW
+arXiv:1907.12194 §3.2 (3.1). Both front and back transfers go right-to-left; the spherical
+loop is front followed by inverse back. `TransferPair.IdentityLaw` demands homotopy to
+**+identity**. The Corollary 3.4 implication and the algebraic conjugacy argument of
+Proposition 3.2 are proved, with all comparisons and inverse homotopies explicit hypotheses.
+The supplied movies are not certified as geometric sweeps by this interface.
+
+`SweepAround/Signs.lean` proves the paired `(-1)^κ` cancellation used in MWW §3.6,
+including off-diagonal middle entries preserving the half-state count `κ`. Preserving that
+count on the support is essential; neither a Hom dimension bound nor arbitrary choices
+of RIII representatives establish it. `SweepAround/ZeroCrossing.lean` checks MWW §3.3's
+`X+Y` gl₂ decorated cup/cap components in the actual foam lattice: the old-strand-dot
+term vanishes and the circle-dot term is +identity. Both shifted component composites
+are +identity before specialization. `scripts/check-sweep-around.py` independently computes
+both pigment coefficients over Q(i) at T=1/4, and detects negating either component.
+This sphere coefficient cannot distinguish X+Y from Y-X; transporting MWW’s dot conventions
+to the shaded R1 matrices is still required, and no full R1 chain-map sign is certified here.
+All three Lean modules are free of sorry.
+
+**K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
+closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
+RIII external-filtration monotonicity and agreement of its filtration-preserving components;
+preservation of the half-state along nonzero RIII paths; dot transport; and relative
+almost-braid reduction/conjugacy. Mixed-sign RIII maps are needed, beyond the uniform-sign
+braid endpoints currently available. MWW Theorem 1.1 is not asserted for arbitrary supplied
+movies. F lines 1294–1302's ball-presentation independence needs this spherical input in
+addition to planar functoriality. No contradiction in F lines 1190–1300 was found.

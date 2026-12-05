@@ -229,7 +229,41 @@ it does not make those theorems consequences of matching-object categories.
   functions. The latter uses a countable union of null critical-value sets, **not**
   intersection of dense sets. No movie/pasting theorem is used. This is GM.L0.
 
-Start next with the germ-to-parametrized surface/link dictionary GM.0 and the
-framed oriented event/realization language GM.1. In parallel ownership terms, the
-three concrete admitted targets can be claimed independently. Do not mark K.12,
+* `PolygonProjection.lean` (GM.1b, #131): a finite family of polygons has a single
+  globally regular nonzero projection and finitely many double points on the entire
+  union, including mixed-component crossings. Good directions are dense. The proof
+  covers all edges by one auxiliary walk and reuses TauCeti; joining segments are
+  discarded before realizing the link.
+* `PolygonLink.lean` (GM.1c, #146): explicit closed embedding of `Fin count × Circle`
+  onto a disjoint finite polygonal support, a homeomorphism onto that support,
+  compactness, local connectedness and finite actual connected components. Its
+  support-preserving adapter uses GM.1b. No smooth framed-germ comparison is asserted.
+* `LinkCharts.lean` (GM.1d): the **original** `FramedLink` support has an explicit
+  smooth one-manifold atlas and smooth inclusion, and is compact and locally connected,
+  hence has finitely many connected components. Positive radial invariance gives
+  `df_y(y)=0`; the squared-radius differential sends `y` to `2` on the unit sphere,
+  so `(L.f, norm²)` has rank three. TauCeti supplies the regular-level atlas after
+  restricting to the supplied germ's genuine open zero-set neighbourhood. This does
+  not yet give smooth circle parametrizations or framed polygonal approximation.
+
+GM.1 convention handoff (gm1 with the Reidemeister-map worker, #155): retain the
+actual `Gl2.Tangle.Diagram`, `Morse`, and parameterized `Movie Event` endpoints.
+Positive/negative curl removal targets the existing strand with FoamCat shifts
+`+1`/`-1`; shift `n` is F's `q^(-n)`. Framing corrections are measured against
+component **self-writhe** and compensate a curl by the negative of its sign; mixed
+crossings do not contribute to self-framing. The algebra follows F:1273, 1276–1282,
+including mirrored movies. These are agreed conventions, not a proof that the
+cut-permutation expressions encode oriented geometric crossings. No blue boundary-word
+convention or geometric oriented-template dictionary is yet proved/agreed, so the
+full framed oriented event vocabulary is **not frozen**. GM.3 must continue to
+parameterize over supplied actual templates until this gate is closed.
+
+Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 and the
+framed oriented event/realization language GM.1. A finite set of spherical components
+is now proved; smooth parametrizations by circles, simultaneous relative framed
+polygonal approximation, integer normal-twist classification, endpoint collars and
+sphere-pole comparison remain. The surveyed TauCeti one-manifold boundary module
+explicitly counts ends without classifying components as circles/intervals; that
+module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
+remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.

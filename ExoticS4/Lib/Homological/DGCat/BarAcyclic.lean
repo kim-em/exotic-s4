@@ -154,38 +154,38 @@ theorem barTensor_acyclic {K : Type} [Field K] {D : DGCat K}
 
 /-! ### Additivity of the maps induced by objectwise linear maps -/
 
-private theorem mapStep_add (o : Bool) {W W' : C.Obj → GComplex k}
+private theorem acyclicMapStep_add (o : Bool) {W W' : C.Obj → GComplex k}
     (g₁ g₂ : ∀ c, (W c).V →ₗ[k] (W' c).V) (c : C.Obj) :
     mapStep o (fun c => g₁ c + g₂ c) c = mapStep o g₁ c + mapStep o g₂ c := by
   refine barStep_ext fun c' a t => ?_
   simp only [mapStep_gen, LinearMap.add_apply, map_add]
 
-private theorem mapT_add (o : Bool) {L L' : C.LeftModule}
+private theorem acyclicMapT_add (o : Bool) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
     ∀ (s : ℕ) (c : C.Obj), mapT o (fun c => g₁ c + g₂ c) s c =
       mapT o g₁ s c + mapT o g₂ s c
   | 0 => fun _ => rfl
   | s + 1 => fun c =>
-    (congrArg (fun f => mapStep o f c) (funext fun c => mapT_add o g₁ g₂ s c)).trans
-      (mapStep_add o (mapT o g₁ s) (mapT o g₂ s) c)
+    (congrArg (fun f => mapStep o f c) (funext fun c => acyclicMapT_add o g₁ g₂ s c)).trans
+      (acyclicMapStep_add o (mapT o g₁ s) (mapT o g₂ s) c)
 
-private theorem mapLayerW_add (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
+private theorem acyclicMapLayerW_add (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
     (g₁ g₂ : ∀ c, (W c).V →ₗ[k] (W' c).V) :
     mapLayerW o M (fun c => g₁ c + g₂ c) = mapLayerW o M g₁ + mapLayerW o M g₂ := by
   refine layerW_ext fun c m t => ?_
   simp only [mapLayerW_gen, LinearMap.add_apply, map_add]
 
-private theorem mapLayer_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+private theorem acyclicMapLayer_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) (s : ℕ) :
     mapLayer o M (fun c => g₁ c + g₂ c) s = mapLayer o M g₁ s + mapLayer o M g₂ s :=
-  (congrArg (fun f => mapLayerW o M f) (funext fun c => mapT_add o g₁ g₂ s c)).trans
-    (mapLayerW_add o M (mapT o g₁ s) (mapT o g₂ s))
+  (congrArg (fun f => mapLayerW o M f) (funext fun c => acyclicMapT_add o g₁ g₂ s c)).trans
+    (acyclicMapLayerW_add o M (mapT o g₁ s) (mapT o g₂ s))
 
-private theorem barMapV_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+private theorem acyclicBarMapV_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
     barMapV o M (fun c => g₁ c + g₂ c) = barMapV o M g₁ + barMapV o M g₂ := by
   refine barTensor_ext fun s x => ?_
-  simp only [barMapV_incl, mapLayer_add, LinearMap.add_apply, map_add]
+  simp only [barMapV_incl, acyclicMapLayer_add, LinearMap.add_apply, map_add]
 
 /-! ### Exactness of the bar cone on total cohomology -/
 
@@ -210,7 +210,7 @@ theorem barCone_decomp (M : C.RightModule) (φ : L.Hom L')
     (u : (barTensor M (LeftModule.cone φ)).V) :
     barConeJ M φ (barConeP M φ u) + barConeI M φ (barConeQ M φ u) = u := by
   rw [barConeJ, barConeP, barConeI, barConeQ, barMapV_comp, barMapV_comp,
-    Bool.xor_self, Bool.xor_self, ← LinearMap.add_apply, ← barMapV_add]
+    Bool.xor_self, Bool.xor_self, ← LinearMap.add_apply, ← acyclicBarMapV_add]
   exact (barMapV_congr (L := LeftModule.cone φ) (L' := LeftModule.cone φ)
     false M (g' := fun _ => LinearMap.id)
     (fun _ p => Prod.ext (add_zero p.1) (zero_add p.2)) u).trans (barMapV_id M u)
