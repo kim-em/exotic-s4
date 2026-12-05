@@ -1,8 +1,8 @@
-# GM.6a and GM.5b: actual-filling adapters and remaining existence
+# GM.6a and GM.5b: constructed local factors, cut clearing, remaining fragmentation
 
-Scope: F l.587–601 and 700–701. The original statements of
-`isotopic_local_generation` and `exists_isotopic_balls_off_cut` remain admitted.
-None of the new modules adds a `sorry`, axiom or admitted definition.
+Scope: F l.587–601 and 700–701. `exists_isotopic_balls_off_cut` is now proved
+with its original statement. `isotopic_local_generation` remains admitted.
+The new constructions add no `sorry`, axiom or admitted definition.
 
 `Movie/Motion.lean` keeps `RealizesMotion` and `BallSupportedChange` unchanged and
 constructs `Movie.move F Φ` using the existing orientation-preserving
@@ -44,20 +44,47 @@ target ranges avoid a supplied forbidden set `Z`, every transported input ball a
 `Z`. The realizing motion has compact support inside `U`, protecting its complement
 throughout. This result is proved for arbitrary `Z`, with no transversality premise.
 
-The unproved GM.5b step is constructing those configurations from the project's
-collared `IsBallChart` data and the fixed regular cut. In particular the original
-chart maps are only smooth and injective near the closed unit ball; they cannot be
-passed directly as global `SmoothEmbedding E4 X` values. One must extend their
-parametrizations to global source embeddings covering the compact input balls with
-pairwise disjoint open ranges, choose small target embeddings off the regular cut,
-and provide a common compact source set covering all input balls. The new theorem
-then handles every label, chart and framed-germ obligation.
+`Movie/BallCharts.lean` constructs the previously missing configurations. For each
+input chart, an open neighbourhood of its closed unit ball contains a slightly
+larger round ball. Composing with Mathlib's smooth global parametrization of that
+open ball gives a genuine `SmoothEmbedding E4 X`; the arbitrary chart values outside
+the collar never enter the construction. The inverse parametrization sends the
+closed unit ball to a compact source set. An orthogonal source reparametrization
+corrects orientation when necessary. Finitely many disjoint compact input balls
+have pairwise disjoint open neighbourhoods, so the source embeddings have disjoint
+ranges. The finite union of their compact source sets is a common compact `A`.
+
+A regular ambient zero level has dense complement: if height vanished on a nonempty
+open set, its derivative would vanish there, contradicting regularity. Every source
+disc therefore contains a point off the cut. Oriented coordinate balls and radial
+contraction supply a small global target embedding in the source disc off the cut.
+The more general `exists_disc_placements_avoiding` only requires a closed forbidden
+set with dense complement.
+
+`Movie/LocalFactors.lean` constructs each ambient motion by TauCeti's relative disc
+theorem inside its own source range. Its compact support lies in that range. Pulling
+back the support to `E4` and enclosing it in a large parameter ball produces an
+actual oriented `IsBallChart`, so the result is a `SupportedMotion` with a proved
+support certificate. A finite-set induction assembles these independent local
+factors into an ordered list and proves its endpoint matches every target disc on
+`A`. Thus `exists_supported_factors_balls_avoiding` has no supplied-factor or
+supplied-configuration hypothesis. Transporting the whole filling gives both
+`F.Isotopic G` and `Relation.EqvGen BallSupportedChange F G`, retaining links, labels,
+collars and framed germs. The original regular-cut target follows from this stronger
+construction.
+
+This is fragmentation for the constructed ball-clearing motion. It is not a
+factorization of an arbitrary supplied diffeotopy, and the arbitrary endpoint and
+terminal germ/reindex discrepancy of GM.6a are not discharged by it. The remaining
+step is still the finite time subdivision and spatial localization of arbitrary
+motions, including residual control after each local extension.
 
 Paper audit: no counterexample or contradiction was found. F l.587–601 compresses
 the local reduction and relative movie argument; the stronger ambient-fragmentation
 statement in `Geometric.lean` remains a formalization obligation, not an explicit
 statement proved there. F l.700–701 invokes shrinking and collar extension to clear
-a level; the required configurations have not yet been constructed in Lean. These
-are unverified steps, not demonstrated defects in the paper. No claim about
+a level; the fixed regular-cut ball-clearing claim is now proved in Lean. The
+parameter-relative cut, event and collar-pasting assertions remain separate. These
+remaining unverified steps are not demonstrated defects in the paper. No claim about
 Carter–Saito completeness, a cut transverse for all isotopy times, arbitrary chart
 isotopy, or movie-functor realization is made.
