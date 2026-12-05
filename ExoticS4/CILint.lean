@@ -377,6 +377,7 @@ import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.Galois
+import ExoticS4.Paper.Characters.GaussVariable
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
