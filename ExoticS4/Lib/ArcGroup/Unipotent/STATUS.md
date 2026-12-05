@@ -305,3 +305,13 @@ No contradiction with X was found: lines 4892–4901 require the fixed-weight
 passage, and lines 4830–4832 include characteristics beyond the characteristic-zero
 comparison route. The present kernel constructions themselves work over arbitrary
 commutative base rings, subject only to formal smoothness for quotient surjectivity.
+
+Validation for #189: both required cache-fetch commands succeeded. After rebasing
+onto `e85cf68f9`, the dependency-only `--no-build` check passed (21,806 jobs),
+without Mathlib or TauCeti source compilation. `nice -n 10 lake build` passed
+(22,553 jobs), including both new modules without warnings. `nice -n 10 lake lint`
+passed with generated imports covering every module. The proof-dependency audit
+of the coordinate algebra, truncation identities and naturality, point-kernel
+and tangent-kernel equivalences, coefficient-reduction identity, smooth jet and
+arc-kernel lifting, the higher-kernel identity and `arcKernelQuotientEquiv`
+reports only `propext`, `Classical.choice`, and `Quot.sound`, without `sorryAx`.
