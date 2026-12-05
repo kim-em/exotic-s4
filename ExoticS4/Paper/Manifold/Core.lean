@@ -209,6 +209,53 @@ theorem contDiff_cornerMap : ContDiff ℝ ∞ cornerMap :=
   (contDiff_const.add contDiff_fst).prodMk
     (((contDiff_const.add contDiff_fst).pow 2).add (contDiff_snd.mul (contDiff_fst.pow 3)))
 
+/-! ### The three curves removed from `ℂ²`
+
+`O°` is the complement of `curve0` (the parabola, seam `0`), `curve4` (the line `w = 0`, seam
+`4`) and `curve5` (the line `w = 1`, seam `5`). Seam `0` meets seam `5` transversally in one
+point (slot `0|5`), is tangent to seam `4` in one point (resolved by seam `6`, slots `0|6` and
+`4|6`), and seams `4` and `5` do not meet in this chart (their slots with seams `1`, `2` are at
+infinity). Compare the leg labels of Table 1 (X l.580-595). -/
+
+/-- The parabola `z² = w` in the coordinates `(α, β)`. -/
+def curve0 : Set (ℂ × ℂ) := {p | p.2 = 0}
+
+/-- The line `w = 0` in the coordinates `(α, β)`. -/
+def curve4 : Set (ℂ × ℂ) := {p | (1 + p.1) ^ 2 + p.2 * p.1 ^ 3 = 0}
+
+/-- The line `w = 1` in the coordinates `(α, β)`. -/
+def curve5 : Set (ℂ × ℂ) := {p | 2 + p.1 + p.2 * p.1 ^ 2 = 0}
+
+theorem coreSet_eq_compl : coreSet = (curve0 ∪ curve4 ∪ curve5)ᶜ := by
+  ext p
+  simp [coreSet, curve0, curve4, curve5, and_assoc]
+
+theorem curve0_inter_curve4 : curve0 ∩ curve4 = {(-1, 0)} := by
+  ext ⟨a, b⟩
+  simp only [curve0, curve4, mem_inter_iff, mem_ofPred_eq, mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · rintro ⟨rfl, h⟩
+    have : (1 + a) ^ 2 = 0 := by simpa using h
+    exact ⟨by linear_combination pow_eq_zero_iff (two_ne_zero) |>.1 this, rfl⟩
+  · rintro ⟨rfl, rfl⟩
+    norm_num
+
+theorem curve0_inter_curve5 : curve0 ∩ curve5 = {(-2, 0)} := by
+  ext ⟨a, b⟩
+  simp only [curve0, curve5, mem_inter_iff, mem_ofPred_eq, mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · rintro ⟨rfl, h⟩
+    exact ⟨by linear_combination h, rfl⟩
+  · rintro ⟨rfl, rfl⟩
+    norm_num
+
+theorem curve4_inter_curve5 : curve4 ∩ curve5 = ∅ := by
+  ext ⟨a, b⟩
+  simp only [curve4, curve5, mem_inter_iff, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+  intro h4 h5
+  have : (1 : ℂ) = 0 := by linear_combination h4 - a * h5
+  exact one_ne_zero this
+
 /-- The coordinates `(α, β)` on the bundle, as an open partial homeomorphism of `ℂ²` from
 `coreSet ∖ {α = 0}` onto `bundleSet`. -/
 noncomputable def cornerChart : OpenPartialHomeomorph (ℂ × ℂ) (ℂ × ℂ) where
