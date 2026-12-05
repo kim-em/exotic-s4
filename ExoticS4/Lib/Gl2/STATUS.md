@@ -26,6 +26,7 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
 | `Fibre.lean` | `Arc₀ P k O`: the fibre `T = 0` (Khovanov's arc category) as the quotient category of `Arc` by morphisms divisible by `T`, with `Preadditive` and `Linear k`; `Arc₀.reduce`, `Arc₀.map_eq_zero_iff`; `Arc₀.dotted₀Basis`: for `T` transcendental the classes of the `dotted π S` are a `k`-basis of `Hom₀(a, b)`. |
 | `Rank.lean` | `Arc₀.circles`, `Arc₀.degree`, `Arc₀.homDeg hT a b q` (span of the classes of dotted generators of quantum degree `q = m - c + 2|S|`), `A## API for layer 2 (`Tangle/`)
 | `Disk.lean` | `GComplex.degEquivHdeg` (zero differential: `H^{h,q} ≃ deg h q`); `DGCat.pullback` (full dg subcategory on a family of objects); `Arc₀.homComplex hT a b : GComplex k` (`Hom₀(a, b)` in homological degree `0`, zero differential, graded by `homDeg`); `Arc₀.dgCat hT : DGCat k`; `Arc₀.homDegEquivHdeg`; **`exists_functorialGl2Theory`** (node C1) over any field of characteristic `0`, with `K` an algebraic closure. |
+| `Saddle.lean` | `Pigments.lam_swap_mul_theta_apply` (the saddle function `λ_t Θ`); the merge and split rules `Pigments.lam_mul_lam_swap_mul_theta_of_not_sameCycle`, `..._of_sameCycle`; `extProd`, `diagPush`, `Pigments.saddles_extProd`, `Pigments.saddles_extProd_apply`: the composition `f g Θ` is the composite of the `m` saddles of Khovanov's arc algebra. |
 
 - Deformed theory over `k[T]`: `Arc P k O`, a `Linear k` category; `a ⟶ b` is the submodule
   `P.homSub k (b.perm⁻¹ * a.perm)` of functions on colourings, `(f ≫ g).val = f.val * g.val *
@@ -48,11 +49,16 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    `K` (iterated comultiplication `Δ(x) = x (X ⊗ 1 + 1 ⊗ X)`). This is the normal form of the
    value of the Frobenius-algebra TQFT on a connected cobordism of genus `g(K)`, with
    `g(K)` fixed by `|K| + 2 = n_ρ + n_τ + n_{τρ} + 2g` (`orbitGenus_spec`).
-   Not proved: a saddle-by-saddle definition of Khovanov's composition (`m` saddles along the
-   arcs of `b`) and its equality with this normal form. That needs (i) the normal-form theorem
-   for 2D TQFTs in the form "any order of the `m` saddles gives merge, handle^g, split", and
-   (ii) that the saddle cobordism over `K` has Euler characteristic `-|K|`. TauCeti's
-   `Khovanov/{Merge, Split, Frobenius}` and `NilPreFoam/Evaluation` are the natural tools.
+   Saddles, in `Saddle.lean`: the saddle joining points `p ≠ q` is multiplication by `λ_t Θ`,
+   `t = swap p q`. It merges (`λ_ρ a ↦ λ_{tρ} a`, `lam_mul_lam_swap_mul_theta_of_not_sameCycle`)
+   or splits (`λ_ρ a ↦ λ_{tρ} a (X_p + X_q)`, `lam_mul_lam_swap_mul_theta_of_sameCycle`): the
+   multiplication and comultiplication of `k[T][X]/(X² - T)`. Khovanov's composition is the
+   composite of the saddles joining the two copies of each point in `O ⊕ O`, applied to `f ⊗ g`
+   (`extProd`); `saddles_extProd` and `saddles_extProd_apply` prove that it is `f g Θ`.
+   Not proved: the bookkeeping that `extProd` maps `λ_ρ 𝔸 ⊗ λ_τ 𝔸` onto `λ_{ρ ⊔ τ} 𝔸` on `O ⊕ O`
+   and that `σ ↦ (σ, σ ∘ ρ⁻¹)` identifies the final state space on `O ⊕ O` with `λ_{τρ} 𝔸`; and
+   the comparison of this algebraic model with cobordisms themselves (that the arcs of `b` give
+   these `m` saddles is the definition here, not a theorem about surfaces).
    Also not formalized: the equivalence of gl₂ foams with Bar-Natan cobordisms
    (Beliakova-Hogancamp-Putyra-Wehrli, arXiv:1903.12194, Thm 1.2) that F l.1213-1219 relies on.
 2. **Grading.** Done in `Grading.lean` and `GradedFibre.lean`: `Arc₀` is a `ℤ`-graded `k`-linear
