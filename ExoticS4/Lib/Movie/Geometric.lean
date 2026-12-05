@@ -3,7 +3,8 @@ Concrete geometric targets for K.12geo (F l.578-605, 692-713).
 -/
 module
 
-public import ExoticS4.Lib.Lasagna.Filling
+public import ExoticS4.Lib.Movie.Fragmentation
+public import ExoticS4.Lib.Movie.DiscPlacement
 public import Mathlib.Logic.Relation
 public import TauCeti.Geometry.Manifold.RegularValue.Level.Open
 public import TauCeti.Geometry.Manifold.Sard.Basic
@@ -111,35 +112,20 @@ theorem dense_transverseLevels (S : SurfaceData X) (hS : IsFramedSurface S ∅)
     Prod.fst_add, Prod.snd_add, add_zero]
   simpa only [ContinuousLinearMap.comp_apply, add_comm] using (eq_sub_iff_add_eq.mp hw)
 
-/-- A specified ambient motion realizes exactly the existing filling-isotopy relation.
-Keeping the motion explicit allows imposing support conditions below. -/
-def RealizesMotion (F G : Filling H X o c) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
-    (e : Fin F.n ≃ Fin G.n) : Prop :=
-  (∃ K : Set X, IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
-    (∀ i, G.tag (e i) = F.tag i) ∧
-    (∀ i, ∀ᶠ y in 𝓝ˢ (closedBall (0 : E4) 1), G.chart (e i) y = Φ.final (F.chart i y)) ∧
-    G.surface.carrier = Φ.final '' F.surface.carrier ∧
-    ∀ᶠ x in 𝓝ˢ F.surface.carrier, G.surface.f (Φ.final x) = F.surface.f x
-
-/-- One geometric comparison supported inside an oriented ball chart. The labels and
-framed germs are transported by the same ambient motion, not discarded. -/
-def BallSupportedChange (F G : Filling H X o c) : Prop :=
-  ∃ β : E4 → X, IsBallChart o β ∧
-    ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (e : Fin F.n ≃ Fin G.n),
-      RealizesMotion F G Φ e ∧
-        ∀ t, ∀ x ∉ β '' ball (0 : E4) 1, Φ (t, x) = x
-
 /-- F l.587-601, geometric local reduction, restricted to closed `X` as consumed by
 `ClosedEvaluation.evalFilling_isotopic`. Finite equivalence closure includes inverse
 comparisons and harmless reindexing/germ changes. This does not assert Carter-Saito
-completeness. Scaffolding: relative fragmentation plus intermediate framed fillings. -/
+completeness. Scaffolding: existence of supported ambient factors. The actual intermediate
+fillings and terminal germ/reindex change are handled by the proved adapter
+`SupportedMotion.eqvGen_of_factorization`. -/
 theorem isotopic_local_generation (F G : Filling H X o c) (h : F.Isotopic G) :
     Relation.EqvGen BallSupportedChange F G := by sorry
 
 /-- F l.588-598, 700-701: shrink/move labelled balls off a regular cutting face, transporting
 the entire filling. The cut is fixed; this does not assert that every intermediate
-filling in an isotopy is transverse. Scaffolding: shrinking, collar extension and
-relative isotopy extension must preserve the link germs and labels. -/
+filling in an isotopy is transverse. Scaffolding: construct disjoint source disc collars
+and target placements off the regular cut. The proved adapter
+`exists_isotopic_balls_avoid_of_disc_placements` retains the links, labels and framed germs. -/
 theorem exists_isotopic_balls_off_cut (F : Filling H X o c) (height : X → ℝ)
     (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height)
     (hr : ∀ x, height x = 0 → mfderiv (𝓡 4) 𝓘(ℝ, ℝ) height x ≠ 0) :
