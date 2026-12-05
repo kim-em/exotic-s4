@@ -4,19 +4,21 @@ Concrete curl movie events in the framed convention (paper F l.1272–1283).
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 
 /-!
 # Explicit Reidemeister movie events
 
-These four R1 events use the actual chain maps of `CurlMaps`, with no map-valued parameter.
+The four R1 and two antiparallel R2 events use the actual chain maps of `CurlMaps` and
+`TwoMaps`, with no map-valued parameter.
 The positive curl removes to shift `1` (F's `q⁻¹`) and the negative curl to shift `-1`.
-The two displayed insertion/removal clips evaluate exactly to the strand identity.
+The displayed insertion/removal clips evaluate exactly to the strand or matching identity.
 
 The labels refer to F's mirrored-movie convention (l.1273, 1281–1282). The cut-permutation
 syntax does not itself encode oriented blue crossings, writhe, or normal framings. Geometric
-realization and comparison with the ETW normalization remain obligations. R2/R3 events and
-the complete Carter–Saito movie comparisons are not asserted here.
+realization and comparison with the ETW normalization remain obligations. Parallel R2 and R3
+events and the complete Carter–Saito movie comparisons are not asserted here.
 -/
 
 @[expose] public noncomputable section
@@ -44,6 +46,25 @@ def positiveStrand : Diagram P k Unit := .flat (FoamCat.curlStrand.shiftBy 1)
 /-- The strand remaining after negative curl removal. -/
 def negativeStrand : Diagram P k Unit := .flat (FoamCat.curlStrand.shiftBy (-1))
 
+/-- The antiparallel RII bigon, in the existing signed cube convention. -/
+def antiparallelBigon : Diagram P k Bool :=
+  Diagram.compose FoamCat.bigonPerm FoamCat.bigonEmb
+    (.positive FoamCat.twoArcs false true Bool.false_ne_true)
+    (.negative FoamCat.twoArcs false true Bool.false_ne_true)
+
+/-- The exchanged matching remaining after RII removal. -/
+def r2Strands : Diagram P k Bool := .flat FoamCat.swapArcs
+
+/-- The antiparallel bigon has exactly four resolutions. -/
+theorem antiparallel_cube_size :
+    Fintype.card (antiparallelBigon (P := P) (k := k)).complex.X.ι = 4 :=
+  show Fintype.card (Bool × Bool) = 4 from by decide
+
+/-- The surviving RII matching and the crossingless target both lie in degree zero. -/
+theorem antiparallel_survivor_degrees :
+    ((antiparallelBigon (P := P) (k := k)).complex.deg (false, true),
+      (r2Strands (P := P) (k := k)).complex.deg ()) = (0, 0) := rfl
+
 /-- Both curl expressions evaluate to the existing two-vertex crossing cubes. -/
 theorem cube_sizes :
     (Fintype.card (positiveCurl (P := P) (k := k)).complex.X.ι,
@@ -61,12 +82,14 @@ end ReidemeisterDiagram
 
 open ReidemeisterDiagram
 
-/-- Concrete local events with their actual endpoints; currently the four R1 directions. -/
+/-- Concrete local events: the four R1 and two antiparallel R2 directions. -/
 inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C → Type
   | r1PositiveRemove : ReidemeisterEvent positiveCurl positiveStrand
   | r1PositiveInsert : ReidemeisterEvent positiveStrand positiveCurl
   | r1NegativeRemove : ReidemeisterEvent negativeCurl negativeStrand
   | r1NegativeInsert : ReidemeisterEvent negativeStrand negativeCurl
+  | r2AntiparallelRemove : ReidemeisterEvent antiparallelBigon r2Strands
+  | r2AntiparallelInsert : ReidemeisterEvent r2Strands antiparallelBigon
 
 namespace ReidemeisterEvent
 
@@ -76,6 +99,8 @@ def map {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → (D.complex 
   | .r1PositiveInsert => FoamCat.positiveCurlInclusion
   | .r1NegativeRemove => FoamCat.negativeCurlProjection
   | .r1NegativeInsert => FoamCat.negativeCurlInclusion
+  | .r2AntiparallelRemove => FoamCat.RII.antiparallelProjection
+  | .r2AntiparallelInsert => FoamCat.RII.antiparallelInclusion
 
 /-- The actual positive-curl insertion followed by removal. -/
 def positiveRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) positiveStrand
@@ -106,6 +131,21 @@ theorem negativeRoundTrip_inContext {C : Type} (H : DiagramContext P k Unit C) :
     Cx.Homotopic (H.map ((negativeRoundTrip (P := P) (k := k)).map map))
       (H.map ((Movie.identity negativeStrand).map map)) :=
   H.map_homotopic (.of_eq map_negativeRoundTrip)
+
+/-- The actual antiparallel RII insertion followed by removal. -/
+def antiparallelRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) r2Strands
+    r2Strands := .then (.event .r2AntiparallelInsert) (.event .r2AntiparallelRemove)
+
+/-- Antiparallel RII cancellation is exactly the matching identity, with coefficient +1. -/
+theorem map_antiparallelRoundTrip :
+    (antiparallelRoundTrip (P := P) (k := k)).map map = 𝟙 r2Strands.complex :=
+  FoamCat.RII.antiparallelInclusion_projection
+
+/-- The exact local RII cancellation extends through every presented exterior. -/
+theorem antiparallelRoundTrip_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic (H.map ((antiparallelRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity r2Strands).map map)) :=
+  H.map_homotopic (.of_eq map_antiparallelRoundTrip)
 
 end ReidemeisterEvent
 end ExoticS4.Gl2.Tangle

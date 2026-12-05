@@ -9,7 +9,8 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 `Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
-round trips. R2/R3 events and complete Carter–Saito certificates remain open.
+round trips. Antiparallel R2 events also exist; parallel R2/R3 events and complete Carter–Saito
+certificates remain open.
 
 ## Design
 
@@ -70,7 +71,7 @@ homotopies remain to be constructed (worker k4r2).
 
 The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
 The algebraic sweep-around target and its remaining geometric inputs are recorded below.
-The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2/R3 forward
+The diagram evaluator, Morse maps and four R1 chain maps now exist. **Parallel R2 and R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
@@ -233,3 +234,16 @@ The curl-side round trips still require k4r1's contracting homotopies. R2/R3 map
 the full MM1–MM15 certificates remain open; these strand-side identities are supporting
 local checks, not a claim of complete Carter–Saito invariance. The geometric blue-boundary
 and writhe dictionary remains separate from the presented diagram syntax.
+
+## Explicit antiparallel R2 chain maps (rmaps)
+
+`Reidemeister/TwoMaps.lean` constructs projection and inclusion on the actual signed
+antiparallel bigon cube. The projection's circle component is minus cap-then-edge,
+and the inclusion has the signed edge-then-cup correction. The two split saddle
+identities prove the chain conditions without the unfinished middle-vertex contraction.
+The cup-cap sphere identity proves insertion followed by removal is exactly the
+identity on the surviving matching. `Movie/Reidemeister.lean` supplies both actual
+events, the round-trip clip and its extension through every exterior. Cube size and
+forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
+These maps and comparisons have no `sorryAx` dependencies. The parallel case,
+full bigon-side homotopy, ETW comparison and MM certificates remain open.
