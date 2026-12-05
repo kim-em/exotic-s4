@@ -19,6 +19,7 @@ variable {R : Type*} [CommRing R]
 For geometric sweeps these three properties must be proved by the cyclic insertion movie.
 No realization by a representation is included in this definition. -/
 structure RankTwoTrace (Γ : Type*) [Group Γ] (R : Type*) [CommRing R] where
+  /-- The rank-two trace function satisfying the polarized identity (F l.2609-2619). -/
   trace : Γ → R
   one : trace 1 = 2
   cyclic : ∀ a b, trace (a * b) = trace (b * a)

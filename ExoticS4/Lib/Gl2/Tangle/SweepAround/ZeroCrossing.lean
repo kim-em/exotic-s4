@@ -16,6 +16,8 @@ or decorated cup
 followed by cap. Both give the identity, with coefficient +1 on both pigments. The transport
 of these oriented-web dot conventions to shaded R1 matrices is not constructed here: since
 the old-strand-dot sphere term vanishes, this test cannot distinguish `X+Y` from `Y-X`.
+`SweepAround/DotTransport.lean` supplies a saddle kernel check that does distinguish them:
+the shaded difference kills the saddle, while the shaded sum has a nonzero coefficient.
 
 Here these component calculations use the actual `Web.birthMat`, `deathMat`, `dotMat`
 and `FoamCat` shifts of F lines 1279–1283. They hold before specializing `T`, so they also

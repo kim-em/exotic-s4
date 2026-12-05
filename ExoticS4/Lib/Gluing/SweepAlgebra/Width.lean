@@ -57,6 +57,7 @@ end Module
 The geometric content needed to apply it is that the difference of insertions lowers
 this filtration on cohomology, with no uniform bound on lengths required. -/
 structure LengthFiltration (M : Type*) [AddCommGroup M] [Module R M] where
+  /-- The submodule in each bar-length stage (F:5.2, F l.3069-3079). -/
   piece : ℕ → Submodule R M
   exhaustive : ∀ x, ∃ n, x ∈ piece n
 
