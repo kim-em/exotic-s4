@@ -4,12 +4,14 @@ the transformation complex of `blueprint/blueprint-F.md`, Section 3.2 (paper F, 
 -/
 module
 
-public import ExoticS4.Lib.Homological.DGCat
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.Tactic.Abel
 
 /-!
 # Families of modules over the objects of a category, and cochains on strings
 
-For a dg category `C` (only its underlying modules and composition are used here) and a family
+For a `k`-linear category `C` (`LinCat`: modules of arrows and an associative composition) and a
+family
 `W` of `k`-modules indexed by the objects of `C`, the family `W.cofree` has
 `W.cofree a = ∏_{a'} Hom_k(C(a, a'), W a')`. Iterating `cofree` `s` times on a family `W` gives
 the cochains on strings `a → a₁ → ⋯ → a_s` with values in `W a_s`, curried from the first arrow:
@@ -30,25 +32,35 @@ The currying makes every construction a recursion over one step:
 
 namespace ExoticS4.Strict
 
-open TensorProduct
-
 variable {k : Type} [CommRing k]
 
-/-- Composition of a dg category as a bilinear map, `g ↦ f ↦ g ∘ f`. -/
-def comp₂ (C : DGCat k) (a b c : C.Obj) :
-    (C.Hom b c).V →ₗ[k] (C.Hom a b).V →ₗ[k] (C.Hom a c).V :=
-  TensorProduct.curry (C.comp a b c).f
+/-- A `k`-linear category: the part of a dg category that the cochain constructions use.
+Units are not needed. -/
+structure LinCat (k : Type) [CommRing k] where
+  /-- Objects. -/
+  Obj : Type
+  /-- Morphism modules. -/
+  Hom : Obj → Obj → Type
+  [acg : ∀ a b, AddCommGroup (Hom a b)]
+  [mod : ∀ a b, Module k (Hom a b)]
+  /-- Composition `g ↦ f ↦ g ∘ f`. -/
+  comp : ∀ a b c, Hom b c →ₗ[k] Hom a b →ₗ[k] Hom a c
+  assoc : ∀ {a b c e} (f : Hom a b) (g : Hom b c) (h : Hom c e),
+    comp a b e (comp b c e h g) f = comp a c e h (comp a b c g f)
 
-theorem comp₂_apply (C : DGCat k) (a b c : C.Obj) (g : (C.Hom b c).V)
-    (f : (C.Hom a b).V) : comp₂ C a b c g f = (C.comp a b c).f (g ⊗ₜ f) := rfl
+attribute [instance] LinCat.acg LinCat.mod
 
-theorem comp₂_assoc (C : DGCat k) {a b c e : C.Obj} (f : (C.Hom a b).V) (g : (C.Hom b c).V)
-    (h : (C.Hom c e).V) :
+/-- Composition as a bilinear map, `g ↦ f ↦ g ∘ f`. -/
+abbrev comp₂ (C : LinCat k) (a b c : C.Obj) : C.Hom b c →ₗ[k] C.Hom a b →ₗ[k] C.Hom a c :=
+  C.comp a b c
+
+theorem comp₂_assoc (C : LinCat k) {a b c e : C.Obj} (f : C.Hom a b) (g : C.Hom b c)
+    (h : C.Hom c e) :
     comp₂ C a b e (comp₂ C b c e h g) f = comp₂ C a c e h (comp₂ C a b c g f) :=
-  C.assoc a b c e f g h
+  C.assoc f g h
 
 /-- A family of `k`-modules indexed by the objects of `C`. -/
-structure Fam (C : DGCat k) where
+structure Fam (C : LinCat k) where
   /-- The modules. -/
   X : C.Obj → Type
   [acg : ∀ a, AddCommGroup (X a)]
@@ -58,14 +70,14 @@ attribute [instance] Fam.acg Fam.mod
 
 namespace Fam
 
-variable {C : DGCat k}
+variable {C : LinCat k}
 
 /-- A map of families. -/
 abbrev Hom (W W' : Fam C) : Type := ∀ a, W.X a →ₗ[k] W'.X a
 
 /-- One-step cochains: `W.cofree a = ∏_{a'} Hom_k(C(a, a'), W a')`. -/
 def cofree (W : Fam C) : Fam C where
-  X a := ∀ a', (C.Hom a a').V →ₗ[k] W.X a'
+  X a := ∀ a', C.Hom a a' →ₗ[k] W.X a'
 
 @[simp] theorem cofree_add_apply {W : Fam C} {a : C.Obj} (φ ψ : W.cofree.X a) (a' : C.Obj) :
     (φ + ψ) a' = φ a' + ψ a' := rfl
@@ -86,45 +98,45 @@ def cofreeMap {W W' : Fam C} (r : Hom W W') : Hom W.cofree W'.cofree := fun _ =>
     map_smul' := fun c φ => by funext a'; ext f; exact map_smul (r a') c _ }
 
 @[simp] theorem cofreeMap_apply {W W' : Fam C} (r : Hom W W') {a : C.Obj} (φ : W.cofree.X a)
-    (a' : C.Obj) (f : (C.Hom a a').V) : cofreeMap r a φ a' f = r a' (φ a' f) := rfl
+    (a' : C.Obj) (f : C.Hom a a') : cofreeMap r a φ a' f = r a' (φ a' f) := rfl
 
 /-- A submodule of each `W a` induces the submodule of cochains with values in it. -/
 def cofreeSub {W : Fam C} (S : ∀ a, Submodule k (W.X a)) (a : C.Obj) :
     Submodule k (W.cofree.X a) where
-  carrier := {φ | ∀ a' (f : (C.Hom a a').V), φ a' f ∈ S a'}
+  carrier := {φ | ∀ a' (f : C.Hom a a'), φ a' f ∈ S a'}
   add_mem' ha hb a' f := add_mem (ha a' f) (hb a' f)
   zero_mem' _ _ := zero_mem _
   smul_mem' c _ ha a' f := Submodule.smul_mem _ c (ha a' f)
 
 theorem mem_cofreeSub {W : Fam C} {S : ∀ a, Submodule k (W.X a)} {a : C.Obj}
-    {φ : W.cofree.X a} : φ ∈ cofreeSub S a ↔ ∀ a' (f : (C.Hom a a').V), φ a' f ∈ S a' :=
+    {φ : W.cofree.X a} : φ ∈ cofreeSub S a ↔ ∀ a' (f : C.Hom a a'), φ a' f ∈ S a' :=
   Iff.rfl
 
 /-- Precomposition of the first arrow: `pre f φ = φ(- ∘ f)`. -/
-def pre (W : Fam C) {a a' : C.Obj} (f : (C.Hom a a').V) : W.cofree.X a →ₗ[k] W.cofree.X a' where
+def pre (W : Fam C) {a a' : C.Obj} (f : C.Hom a a') : W.cofree.X a →ₗ[k] W.cofree.X a' where
   toFun φ a'' := (φ a'').comp ((comp₂ C a a' a'').flip f)
   map_add' φ ψ := by funext a''; ext g; rfl
   map_smul' c φ := by funext a''; ext g; rfl
 
-@[simp] theorem pre_apply (W : Fam C) {a a' a'' : C.Obj} (f : (C.Hom a a').V)
-    (φ : W.cofree.X a) (g : (C.Hom a' a'').V) :
+@[simp] theorem pre_apply (W : Fam C) {a a' a'' : C.Obj} (f : C.Hom a a')
+    (φ : W.cofree.X a) (g : C.Hom a' a'') :
     W.pre f φ a'' g = φ a'' (comp₂ C a a' a'' g f) := rfl
 
-theorem pre_add (W : Fam C) {a a' : C.Obj} (f f' : (C.Hom a a').V) (φ : W.cofree.X a) :
+theorem pre_add (W : Fam C) {a a' : C.Obj} (f f' : C.Hom a a') (φ : W.cofree.X a) :
     W.pre (f + f') φ = W.pre f φ + W.pre f' φ := by
   funext a''; ext g; simp
 
-theorem pre_smul (W : Fam C) {a a' : C.Obj} (c : k) (f : (C.Hom a a').V) (φ : W.cofree.X a) :
+theorem pre_smul (W : Fam C) {a a' : C.Obj} (c : k) (f : C.Hom a a') (φ : W.cofree.X a) :
     W.pre (c • f) φ = c • W.pre f φ := by
   funext a''; ext g; simp
 
-theorem pre_pre (W : Fam C) {a a' a'' : C.Obj} (f : (C.Hom a a').V) (g : (C.Hom a' a'').V)
+theorem pre_pre (W : Fam C) {a a' a'' : C.Obj} (f : C.Hom a a') (g : C.Hom a' a'')
     (φ : W.cofree.X a) : W.pre g (W.pre f φ) = W.pre (comp₂ C a a' a'' g f) φ := by
   funext b; ext h
   simp only [pre_apply]
   rw [comp₂_assoc]
 
-theorem cofreeMap_pre {W W' : Fam C} (r : Hom W W') {a a' : C.Obj} (f : (C.Hom a a').V)
+theorem cofreeMap_pre {W W' : Fam C} (r : Hom W W') {a a' : C.Obj} (f : C.Hom a a')
     (φ : W.cofree.X a) : cofreeMap r a' (W.pre f φ) = W'.pre f (cofreeMap r a φ) := rfl
 
 /-- The recursion step for the Hochschild differential without its zeroth coface:
@@ -146,7 +158,7 @@ def next {W : Fam C} (D : Hom W W.cofree) : Hom W.cofree W.cofree.cofree := fun 
       rw [map_smul, map_smul, smul_neg, smul_add] }
 
 @[simp] theorem next_apply {W : Fam C} (D : Hom W W.cofree) {a a' : C.Obj} (φ : W.cofree.X a)
-    (f : (C.Hom a a').V) : next D a φ a' f = -(W.pre f φ + D a' (φ a' f)) := rfl
+    (f : C.Hom a a') : next D a φ a' f = -(W.pre f φ + D a' (φ a' f)) := rfl
 
 /-- If `next D ∘ D = 0` then `next (next D) ∘ next D = 0`: the inductive step of `∂ ∘ ∂ = 0`.
 It uses associativity of composition in `C`. -/
