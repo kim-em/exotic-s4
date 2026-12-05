@@ -50,7 +50,17 @@ theorem barTwistSum_eq (b : Fin 4) :
 /-- **Node I.10** (X l.857-888, formula (2.6)): the fundamental groups of the three handle bars
 `S¹ × H` (index `0`: bar `03` with `H = H(K₀)`; `1`: bar `12` with `H = H(K₁)`; `2`: the
 product bar `45`, `H = Σ_{1,1} × I`), with their two self circles, external circle and, on a
-knot bar, the meridian `μ = a b` and longitude of the knot. -/
+knot bar, the meridian `μ = a b` and longitude of the knot.
+
+The fields `piece`, `incl` record the *constituents* of each bar (X l.1146-1152 and
+l.1436-1441). For a knot bar, `π₁ H(K) = F(a, b) *_{ab = μ} π₁ E(K)` and `E(K(p))` is the union
+of the link exterior `E(L)` and the companion exterior `E(T(2, p))` (X l.926-963), so there are
+three vertex groups: `piece i 0` the free pair `F(a, b)`, `piece i 1` the link group and
+`piece i 2` the companion group. For the product bar `45` the only constituent is the
+handlebody itself: `incl 2 0` is surjective (the other two pieces are unused there). The
+constituents generate `π₁ H`, the two self circles lie in the free pair, and the meridian and
+preferred longitude of the knot lie in the link group ("Its meridian and preferred longitude
+are represented by those of `D(0)` on the link side", X l.960-961). -/
 structure BarGroups where
   /-- `π₁ H` for the three handle bars. -/
   H : Fin 3 → Type
@@ -64,10 +74,22 @@ structure BarGroups where
   /-- The longitude of the knot (for `i = 0, 1`). -/
   long : ∀ i, H i
   long_comm : ∀ i, Commute (long i) (selfA i * selfB i)
+  /-- The constituent (vertex) groups of each bar: `0` the free pair, `1` the link group,
+  `2` the companion group. -/
+  piece : Fin 3 → Fin 3 → Type
+  [pieceGrp : ∀ i j, Group (piece i j)]
+  /-- The maps of the constituent groups to `π₁ H`. -/
+  incl : ∀ i j, piece i j →* H i
+  generated : ∀ i, ⨆ j, (incl i j).range = ⊤
+  self_mem : ∀ i, selfA i ∈ (incl i 0).range ∧ selfB i ∈ (incl i 0).range
+  meridian_mem : ∀ i, i ≠ 2 → selfA i * selfB i ∈ (incl i 1).range
+  long_mem : ∀ i, i ≠ 2 → long i ∈ (incl i 1).range
+  /-- On the product bar `45` the single constituent is the handlebody group itself. -/
+  handle_surjective : Function.Surjective (incl 2 0)
   /-- "The self circles normally generate `π₁ H`" (hypothesis of Theorem 2.2, X l.816-818). -/
   normallyGenerated : ∀ i, Subgroup.normalClosure {selfA i, selfB i} = ⊤
 
-attribute [instance] BarGroups.grp
+attribute [instance] BarGroups.grp BarGroups.pieceGrp
 
 /-- **Node I.10**, group theory (X l.880-888): in `F(a, b) *_{ab = μ} π₁ E(K)` the two free
 generators normally generate, because the meridian normally generates the knot group. -/
