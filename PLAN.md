@@ -70,6 +70,7 @@ are added here.
 | `ExoticS4/Paper/Characters/` | characters agent | `Paper/MatchedPin.lean` (I.14-I.24) |
 | `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
 | `ExoticS4/Lib/Strict/` | Route S agent | `blueprint/blueprint-F.md` Section 5 (kernel nodes K.0-K.12); targets `exists_derivedGluingTheory` (C3) |
+| `ExoticS4/Paper/Handles/` | sec8 | relative graph, page and sewing bounds; audit `blueprint/sec8-9.md` |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
 ## 2. Structure parameters still to be constructed
@@ -274,13 +275,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_bijective` | same | F | M-L | III.5, III.8, III.10 | todo | bijective on `k`-points (Astra review 2, finding 3) |
 | III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.defectUnit_invariant`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | DEFECT NOT TIED TO `Ann`: `RL(X) ≃ D ⊗ X` is untyped |
-| III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
-| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonData.layer`, `.handle_filtration` | same | D | XL | III.12, II.15 | todo | the terms `(p, n)` are `S_H`-modules; the double filtration is stated for the tested cofibre of `S_H → R_H` |
-| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonData.cor_8_4_layer`, `.cor_8_4_right`, `.SH`, `.handleAlg`, `.classicalToHandle`; `PolygonData.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo (fields), done (`cor_8_4`) | strictness of `S_H → R_H` is a theorem from the double filtration |
-| III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
-| III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
-| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `CellResolution` (`.cell`, `.label`, `.shift`, `.filtration`, `.retract`), `CellResolution.hasRelativeBound`; fields `PageEstimate.resK`, `.resCone` | `Paper/Page.lean` | D+F, T | L | III.2, III.3 | todo (fields), done (theorem) | the counit resolution, with cells that are retracts of shifted test modules (11.3); the dangling `sewingLayer` is removed |
-| III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
+| III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo (construction), audit done (sec8) | coherent realization, projection formula, equivariant `H²(D) ≃ H²(D_+)`, nontrivial rational cohomology and weight arguments are absent from the annular interface; detailed proof obligations in `blueprint/sec8-9.md` |
+| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonData.layer`, `.handle_filtration`; `Handles.PositiveComparison` | `Paper/Polygon.lean`, `Paper/Handles/Pages.lean` | D+T | XL | III.12, II.15 | partial (sec8) | tested double filtrations and relative propagation on both sides typed and proved; filtered disk operations, graph charts and their construction remain inputs |
+| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `Handles.graph_degree`, `.positive_degree`, `.positive_left_bound`, `.positive_right_bound`; `PolygonData.cor_8_4_positive`, `.cor_8_4` | `Paper/Handles/Relative.lean`, `Paper/Polygon.lean` | D+T | L-XL | III.13, I.21 | partial (sec8) | numerical estimates and passage from tested double filtrations to strictness proved; layer bounds and handle chart remain fields; retains EVERY connective test module |
+| III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1`; `Handles.PositiveComparison.strict` | `Paper/Polygon.lean`, `Paper/Handles/Pages.lean` | D+F, T | L | III.11-III.14 | partial (sec8) | strictness from positive tested filtrations proved; intermediate classical collar, E₂ jet map, H⁰ identification, label retractions and coherent axis actions remain to construct; full clauses audited |
+| III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `Handles.PuncturedTorusBounds`, `.BoundaryComparison`; `PolygonModule.thm_8_5_3` | `Paper/Handles/Pages.lean`, `Paper/Polygon.lean` | D+F | L-XL | III.15 | partial (sec8) | punctured-torus bounds explicitly over joint jet ring; proper/full-boundary and first-jet-localized maps distinguished; central bar formulas, exceptional `(1,2)` local systems, density and gauge actions remain obligations |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `CellResolution` (`.cell`, `.label`, `.shift`, `.filtration`, `.retract`), `CellResolution.hasRelativeBound`; `Handles.CounitResolution.bound`; fields `PageEstimate.resK`, `.resCone` | `Paper/Page.lean`, `Paper/Handles/Sewing.lean` | D+F, T | L | III.2, III.3 | partial (endgame, sec8) | the counit resolution, with cells that are retracts of shifted test modules (11.3); the dangling `sewingLayer` is removed; generic tested-filtration propagation and detailed Section 9 audit added; geometric block/retraction and coend constructions remain obligations |
+| III.18 | Proposition 9.3 X l.5840-6010 | `Handles.CableResolution.bounds`; `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.cableResolution`; `PolygonData.prop_9_3` | `Paper/Handles/Sewing.lean`, `Paper/Polygon.lean` | D+F, T | L-XL | III.17, III.15 | partial (sec8) | target and specified unit-cofiber bound ZERO proved from separate tested filtrations; geometric trace, cyclic boundary actions, unit identification and h-upper bound remain to construct |
 | III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
 | III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
 | III.21 | involution `u_j` (10.1) X l.6359-6379 | `PolygonModule.sectors` | same | D | M | III.20 | todo | see IV.11 |
@@ -352,8 +353,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 10. **I.1, I.3, I.5, I.12.** "Seam", "slot", "bar", "match", "page", "pin" are defined in
     running prose (X l.467-715). The geometry is not formalized; `KnotBarSphere` does not
     characterize the manifold.
-11. **III.14, III.16.** The bounds "`(p, n)` terms have relative bound `n - p`"
-    (X l.5388-5405, 5471-5721) are recorded as strictness of the classical comparison.
+11. **III.14-III.18.** `Paper/Handles/` retains full relative test quantifiers, proves
+    numerical graph estimates and filtration propagation, and distinguishes the additional
+    relative comparisons of Theorem 8.5. `PolygonData` now ties cable estimates to its target and unit-cofiber tested
+    filtrations; `PageEstimate` carries the action-preserving sewing cell resolutions. The geometric layer formulas, coherent collars
+    and central bars, exceptional `(1,2)` chain calculation, and trace/cyclic comparisons
+    remain construction obligations, not vagueness in the numerical bound. See
+    `blueprint/sec8-9.md` for the complete line-by-line conditional proof and limitations.
 12. **III.4-III.11.** Missing infrastructure rather than vagueness: affine group schemes,
     Tannakian reconstruction, rational cohomology (the latter now defined in `Lib/ArcGroup/Basic.lean`).
 
