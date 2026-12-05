@@ -28,7 +28,9 @@ detected by Khovanov homology" (paper lines 1327–1414).
 
 The cyclotomic degrees and disjointness are treated in `CyclotomicTrace.lean` and
 `CyclotomicDisjoint.lean`, and the independent-variable step in `TranscendentalDegree.lean`.
-The good reduction, Gauss valuation and henselian lifting steps (lines 1378–1406) remain open.
+`QuadraticBranch.lean` lifts the coordinates of (3.4) above a prescribed residue point and
+bounds their field degree by a divisor of four. The simultaneous choice of good reduction and
+the Gauss valuation comparison remain open.
 -/
 
 @[expose] public section
