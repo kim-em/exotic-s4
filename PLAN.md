@@ -36,8 +36,9 @@ are added here.
    the field and record it here.
 2. `exists_detectionSetup` asserts one gluing theory over `ℂ` together with a detection setup
    on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
-   over all `G`: the fields of `DerivedGluingTheory` hold for a theory with zero lasagna
-   modules, face categories and caps, on which every torus class vanishes, so no detection
+   over all `G`: the fields of `DerivedGluingTheory` hold for a theory with the zero lasagna
+   algebra (`G.lasagna.S` is the skein quotient of `G.lasagna.algebra`, which may be zero),
+   zero face categories and caps, on which every torus class vanishes, so no detection
    setup exists on it (review item 4). It is over `ℂ`, not over every algebraically closed
    field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
    constructed it should be a definition `theGluingTheory`, and the statement should become
@@ -78,7 +79,7 @@ are added here.
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
-| C5 | `LasagnaTheory k`, in-progress (lasagna): being constructed from `Skein A W o c` for `A : LasagnaAlgebra k`, with `TorusCap` repaired | `Lib/Lasagna/Module.lean`; definition in `Lib/Lasagna/{Surface,Filling,Skein}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module (defined), invariance, `S⁴` | XL |
+| C5 | `LasagnaTheory k`: a `LasagnaAlgebra k` with `span_empty`; `S`, `invariance`, `sphere_rank`, `torusPairs` are constructed from `Skein A X o ∅` (done, no sorry) | `Lib/Lasagna/Module.lean`; `Lib/Lasagna/{Surface,Filling,Skein,Map,Compress,Sphere,Torus}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴`, torus pairs; open: the algebra is a parameter (C5a) | XL |
 | C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
@@ -358,7 +359,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 The detection conclusion uses: `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree`,
 `thm_10_6_positive`, `sectors`, `fin_torus`, `t_nonconstant` (C10); every field of C11 from
 `R3f` on; `thm_5A`, `torus_width_zero`, `vert_torus` (C8); `fromLasagna_torus` and
-`LasagnaTheory.invariance`, `sphere_rank` (C3, C5). Zero or empty data cannot satisfy these
+`LasagnaTheory.invariance`, `sphere_rank` (C3; both are theorems of C5). Zero or empty data cannot satisfy these
 together: `Af` is a domain containing a non-constant element and injects into `H N_f`, and
 `thm_13_1` then forces `H W^fin ≠ 0`.
 
