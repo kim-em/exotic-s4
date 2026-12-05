@@ -573,4 +573,4 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 
 | ID | Scope | Status | Dependencies and remaining work |
 |---|---|---|---|
-| GM.2l | F l.587–598: construct controlled ambient Morse lifts | in-progress (gm2: controlled ambient lift) | Branch `codex-gm2-controlled-morse-lift`; ambient realization adapter #199 is prerequisite; projection strata and event/slab classification remain open |
+| GM.2l | F l.587–598: construct controlled ambient Morse lifts | done (gm2: compact boundaryless source) | `Movie/{AmbientLift,MorseRealization}.lean`; any positive ambient Lipschitz budget, compact support in prescribed open region, original height Morse on protected exterior; combines with #199 for actual embeddings and bands. Boundary strata, distinct critical values, projection strata and event/slab classification remain open |

@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 /-!
 # Supported ambient lifts
 
-Extend compactly supported data from a boundaryless embedded manifold inside a
+Extend compactly supported data from a compact boundaryless embedded manifold inside a
 prescribed ambient open set. Fixed vector-valued extensions give quantitative
 control of every scalar covector perturbation. These analytic constructions do
 not classify surface projections or elementary movie events.
@@ -49,8 +49,7 @@ theorem exists_supportedAmbientExtension
       𝓘(ℝ, V) hU hs
   refine ⟨fun y => χ y • G y, (hχ.smul hG).contDiff, hχc.smul_right,
     (tsupport_smul_subset_left χ G).trans hχs, ?_⟩
-  apply funext
-  exact fun x => if hx : x ∈ tsupport f then
+  exact funext fun x => if hx : x ∈ tsupport f then
     (congrArg (fun t : ℝ => t • G (e x))
       (hχone.self_of_nhdsSet (e x) ⟨x, hx, rfl⟩)).trans
         ((one_smul ℝ (G (e x))).trans (congrFun hGe x))
@@ -105,12 +104,12 @@ theorem exists_smallAmbientMorsePatch
     simpa only [← β.bumpCovectorCLM_apply, map_zero, sub_zero] using hfamily.tendsto 0
   have hnearA : ∀ᶠ a : E →L[ℝ] ℝ in 𝓝 0,
       ∀ x ∈ A, x ∈ criticalPoints I (f - β.bumpCovector (n := ⊤) a) →
-        IsManifoldNondegenerateCriticalPoint I (f - β.bumpCovector (n := ⊤) a) x := by
-    exact ht
+        IsManifoldNondegenerateCriticalPoint I (f - β.bumpCovector (n := ⊤) a) x :=
+    ht
       (eventually_forall_isManifoldNondegenerateCriticalPoint (by simp) hA
         (isMorseOn_iff_criticalPoints.mp hfA).2)
-  have hsmall : ∀ᶠ a : E →L[ℝ] ℝ in 𝓝 0, ‖a‖₊ * L < ε := by
-    exact (continuous_nnNorm.mul_const L).continuousAt.eventually
+  have hsmall : ∀ᶠ a : E →L[ℝ] ℝ in 𝓝 0, ‖a‖₊ * L < ε :=
+    (continuous_nnNorm.mul_const L).continuousAt.eventually
       (gt_mem_nhds (by simpa using hε))
   have hWeq : φ '' W = φ.target ∩ φ.symm ⁻¹' W :=
     φ.image_eq_target_inter_inv_preimage (by
