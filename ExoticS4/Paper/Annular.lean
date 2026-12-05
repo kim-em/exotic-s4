@@ -131,6 +131,8 @@ theorem weyl_conj_upper {k : Type} [Field k] (c a : k) (j : ℕ) :
         !![1, PowerSeries.C a * PowerSeries.X ^ j; 0, 1] =
       !![1, 0; PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1), 1] *
         !![0, 1; PowerSeries.C c * PowerSeries.X, 0] := by
-  sorry
+  refine Matrix.ext fun i j => ?_
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, pow_succ]
+  ring
 
 end ExoticS4

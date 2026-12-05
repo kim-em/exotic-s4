@@ -123,7 +123,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | todo | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` is a theorem from the fields |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -162,7 +162,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
 | I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
 | I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
-| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem is an S target |
+| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem done |
 | I.11 | Proposition 2.3 X l.889-907 | `KnotBarSphere.simplyConnected`, `.euler`, `KnotBarSphere.homotopyEquiv_sphere` | same | F, T | M | I.9, I.10, T.6 | done (theorem), todo (fields) | |
 | I.12 | `D(n)`, `K(p)` X l.926-963 | `KnotBarSphere.bars` (parameters `p₁ p₂`) | same | D (C6) | M | | todo | knots not formalized |
 | I.13 | surgery description X l.964-978 | none | | | M | | todo | off path |
@@ -173,7 +173,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input |
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | todo | early target |
-| I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | todo | `exists_tangent` is an S target |
+| I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | todo | `exists_tangent` waits for the repair of `MatchedPin.rigid` (Astra review item 1) |
 | I.22 | Proposition 3.2(2) X l.1208-1313 | `MatchedPin.rigid` | same | F (C7) | L | I.17, I.20, I.21 | todo | owners `Certificate/`, `Paper/Characters/` |
 | I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
 | I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | |
@@ -215,7 +215,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |
 | III.6 | Lemmas 7.5, 7.6 X l.4471-4635 | `AnnularTheory.iwahori` | same | D | M-L | F.2, F.17, III.2 | todo | NO SEPARATE STATEMENT |
 | III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT |
-| III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
+| III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` done |
 | III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_injective` | same | F | M-L | III.5, III.8, III.10 | todo | |
 | III.10 | Lemma 7.9 X l.4830-4913 | `AnnularTheory.arcCoh`, `.lemma_7_9` | same | D+F | XL | | todo | CARRIER UNSPECIFIED; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | |
