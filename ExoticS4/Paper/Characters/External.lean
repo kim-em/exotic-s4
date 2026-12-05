@@ -19,6 +19,8 @@ Nothing here is proved. No definition in this file is `sorry`.
 |---|---|---|
 | `DoubleTwist.rational_constant` (in `DoubleTwistCurve.lean`) | Macasieb–Petersen–van Luijk [36, Theorem 1.1] | 1068–1078, 1282 |
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
+| `longitude_trace_ne` | hyperbolicity of `J(4, 2n)` [36, proof of Theorem 7.2]; [37, Lemma 4.1] | 1088–1100 |
+| `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
 | `lang_weil` | Lang–Weil [40] | 1538–1541 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
 | `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
@@ -87,6 +89,59 @@ theorem matchingSurface_not_uniruled {k : Type*} [Field k] [IsAlgClosed k] [Char
         + a₂ (ι q) (ι Q) (ι h) (ι H') T * U ^ 2 + a₁ (ι q) (ι Q) (ι h) (ι H') T * U
         + a₀ (ι q) (ι Q) (ι h) (ι H') T) :
     ∃ T₀ U₀ Z₀ : L, T = RatFunc.C T₀ ∧ U = RatFunc.C U₀ ∧ Z = RatFunc.C Z₀ := by
+  sorry
+
+/-! ### Generic nonvanishing of `h` and Zariski density -/
+
+open Matrix in
+/-- **External (hyperbolicity of `J(4, 2n)`, [36, proof of Theorem 7.2]; Neumann–Zagier
+[37, Lemma 4.1]); paper lines 1088–1100.**
+
+Paper: "we use the fact that `J(4, 2n)` is hyperbolic for the values of `n` in question. […] At
+complete holonomy, the derivative of the logarithmic longitude eigenvalue with respect to the
+logarithmic meridian eigenvalue is nonreal. Hence the longitude, and also any nonzero power of
+it, has nonconstant trace there. Irreducibility of the projective character curve now gives
+generic nonvanishing of `h`."
+
+Form stated: for `n = ±2p` and every `m ≠ 0` there is an irreducible `SL₂(ℂ)` representation of
+the group of `D(n)` (a pair `u, v` of equal trace satisfying the relator, with commutator trace
+`≠ 2`) at which the `m`-th power of the peripheral element `ℓ = w(v,u)ⁿ w(u,v)ⁿ` has
+`(tr ℓᵐ)² ≠ 4`. By (3.5) this says that `h`, computed with `ℓᵐ` as longitude, does not vanish
+identically on the character curve.
+
+The paper does not display its longitude. `ℓ` is the standard longitude of the two-bridge
+presentation `⟨u, v | W u = v W⟩`, `W = wⁿ`: the product of `W` and its reverse word, which here
+equals `w(v,u)ⁿ` (the exponent sum of `u` in `w` is zero). It commutes with `u` by
+`ExoticS4.Characters.DoubleTwist.longitude_commute`. The paper's longitude is a nonzero power
+of the preferred longitude (lines 1090–1093), whence the quantification over `m`. -/
+theorem longitude_trace_ne {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℤ}
+    (hn : n = 2 * p ∨ n = -(2 * p)) {m : ℤ} (hm : m ≠ 0) :
+    ∃ u v : SpecialLinearGroup (Fin 2) ℂ, SL2.tr u = SL2.tr v ∧
+      DoubleTwist.w u v ^ n * u * (DoubleTwist.w u v ^ n)⁻¹ = v ∧
+      SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2 ∧
+      SL2.tr ((DoubleTwist.w v u ^ n * DoubleTwist.w u v ^ n) ^ m) ^ 2 ≠ 4 := by
+  sorry
+
+open Matrix in
+/-- **External (classification of the algebraic subgroups of `SL₂`); paper lines 1200–1205.**
+
+Paper: "An infinite proper algebraic subgroup of `SL₂` preserving no line normalizes a torus.
+Its connected component is solvable, and if it has unipotent radical the entire group fixes the
+line fixed by that radical. This proves density, also on the generic good reductions."
+
+Form stated: over an algebraically closed field, an infinite subgroup of `SL₂(K)` which fixes
+no line and preserves no unordered pair of lines is Zariski dense: a polynomial in the four
+matrix entries vanishing on the subgroup vanishes on `SL₂(K)`. (The Zariski closure of a
+subgroup is an algebraic subgroup; it is infinite, fixes no line and normalizes no torus.) -/
+theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
+    (G : Subgroup (SpecialLinearGroup (Fin 2) K)) (hinf : Infinite G)
+    (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
+    (hpair : ¬ ∃ v w : Fin 2 → K, LinearIndependent K ![v, w] ∧ ∀ g ∈ G,
+      ((∃ c : K, g.val *ᵥ v = c • v) ∧ ∃ c : K, g.val *ᵥ w = c • w) ∨
+        ((∃ c : K, g.val *ᵥ v = c • w) ∧ ∃ c : K, g.val *ᵥ w = c • v))
+    (P : MvPolynomial (Fin 2 × Fin 2) K)
+    (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (A : SpecialLinearGroup (Fin 2) K) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
   sorry
 
 /-! ### Finite fields: point counts and subgroups of `SL₂` -/

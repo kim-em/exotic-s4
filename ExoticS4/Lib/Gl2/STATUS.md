@@ -25,6 +25,7 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
 | `Free.lean` | `linearIndependent_tee_pow_mul_dotted` and `homBasis`: for `T` transcendental over `k`, the `T^j · dotted π S` are a `k`-basis of `homSub k π` (so the `dotted π S` are a `k[T]`-basis). `Pigments.laurent_transcendental`: holds for the Laurent pigments over a domain. `card_filter_degree`: the count of `S` with `m - c + 2|S| = q`, which is the skeleton's `arcRank m c q`. |
 | `Fibre.lean` | `Arc₀ P k O`: the fibre `T = 0` (Khovanov's arc category) as the quotient category of `Arc` by morphisms divisible by `T`, with `Preadditive` and `Linear k`; `Arc₀.reduce`, `Arc₀.map_eq_zero_iff`; `Arc₀.dotted₀Basis`: for `T` transcendental the classes of the `dotted π S` are a `k`-basis of `Hom₀(a, b)`. |
 | `Rank.lean` | `Arc₀.circles`, `Arc₀.degree`, `Arc₀.homDeg hT a b q` (span of the classes of dotted generators of quantum degree `q = m - c + 2|S|`), `A## API for layer 2 (`Tangle/`)
+| `Disk.lean` | `GComplex.degEquivHdeg` (zero differential: `H^{h,q} ≃ deg h q`); `DGCat.pullback` (full dg subcategory on a family of objects); `Arc₀.homComplex hT a b : GComplex k` (`Hom₀(a, b)` in homological degree `0`, zero differential, graded by `homDeg`); `Arc₀.dgCat hT : DGCat k`; `Arc₀.homDegEquivHdeg`; **`exists_functorialGl2Theory`** (node C1) over any field of characteristic `0`, with `K` an algebraic closure. |
 
 - Deformed theory over `k[T]`: `Arc P k O`, a `Linear k` category; `a ⟶ b` is the submodule
   `P.homSub k (b.perm⁻¹ * a.perm)` of functions on colourings, `(f ≫ g).val = f.val * g.val *
@@ -58,17 +59,13 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    category with the ranks of F:2.2.
 3. **Noncrossing matchings.** Done in `Matching.lean`. The object of a matching depends on a
    reference matching `r`; Homs do not (`Matching.toArc_perm`).
-4. **`FunctorialGl2Theory` instance (C1).** Needs `disk m` as a `DGCat` with Hom
-   complexes `Arc₀` Homs in `h = 0` graded by `homDeg`, and `generate` (which needs the perfect
-   closure, or a proof that the matching objects generate the chosen `DGCat` in the skeleton's
-   sense). `end_web` and the `hom_finite` field are handled in
-   https://github.com/kim-em/exotic-s4/pull/22 (another agent); `finrank_homDeg` and the
-   `Module.Finite` instance supply those fields.
+4. **`FunctorialGl2Theory` instance (C1).** Done in `Disk.lean`: `exists_functorialGl2Theory`.
+   `disk m` is `Arc₀.dgCat` restricted to the noncrossing matchings, so its only objects are the
+   matching webs and `generate` is immediate. Not formalized: the category of all disk webs
+   (webs with bare circles, delooping, F l.1211-1212) and its comparison with this model; layer 2
+   needs tangles with crossings as complexes over `Arc₀`, which is a different enlargement.
 5. **Signs.** The arc category is that of a commutative Frobenius algebra, so it carries no sign
    choices. The gl₂ signs of Blanchet and Ehrig-Tubbenhauer-Wedrich (arXiv:1703.06691) enter in
-   layer 2, in the saddle maps of the crossing complexes and the Reidemeister and movie maps.
-
-  choices. The gl₂ signs of Blanchet and Ehrig-Tubbenhauer-Wedrich (arXiv:1703.06691) enter in
    layer 2, in the saddle maps of the crossing complexes and the Reidemeister and movie maps.
    Nothing about sign-correct functoriality is established yet.
 
