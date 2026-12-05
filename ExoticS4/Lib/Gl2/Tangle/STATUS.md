@@ -23,7 +23,8 @@ matrices instead of functions.
   saddles (`r_s`, degree 1), births and deaths (`r_s⁻¹`, degree -1) and renamings, with
   `P : Pigments R` from layer 1. This is the image of the cobordism category in the generic
   fibre, which is faithful because the morphism spaces are free over `k[T]` (F Lemma 2.2).
-* `FoamCat P k C`: webs with a quantum shift; a `k`-linear category.
+* `FoamCat P k C`: webs with a quantum shift; a `k`-linear category. A cobordism of degree `d`
+  raises the shift by `d`.
 
 ## Done (builds, no `sorry`)
 
@@ -34,6 +35,24 @@ matrices instead of functions.
 | `Cx.lean` | `Cx A`: finite complexes over the additive envelope `Mat_ A` with a degree function; chain maps, `Cx.Homotopic`, `Cx.HEquiv` (refl, symm, trans); additive functors act (`Cx.map`, `HEquiv.map`). `Pairing`: biadditive functors of two variables. |
 | `Planar.lean` | the functors `FoamCat.reindex f` (glue ends), `FoamCat.reglue θ` (permute incoming ends) and the pairing `FoamCat.tensor` (disjoint union; functoriality is the interchange law). |
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
+| `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
+| `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+
+## Conventions checked against F
+
+* Degrees: F l.1279-1280 gives `-χ + (|P| + |Q|)/2` plus 2 per dot. Saddle between two-strand
+  tangles: `-1 + 2 = 1`; birth and death: `-1`; identity: `0`. These are the degrees in `IsFoam`.
+* Shift convention. In `FoamCat` a cobordism of degree `d` goes from shift `n` to shift `n + d`.
+  F l.1200 has `qʲ` raising the degrees of Hom spaces by `j`, so shift `n` here is F's `q⁻ⁿ`.
+* F l.1281-1282 (positive crossing: oriented smoothing at `h = 0`, other at `h = -1`; positive
+  curl shifts by `q⁻¹` with no shift in `h`) determine the quantum shifts: the positive crossing
+  is `q (other) ⟶ (oriented)` in F's notation, shifts `-1, 0` here. See the module docstring of
+  `Crossing.lean` for the curl computation. F does not state the shifts of the crossing complex
+  itself, only the curl normalization; the two sentences are consistent with each other and with
+  the degree formula. No convention problem found so far, but the curl computation is not yet a
+  theorem.
+* Which smoothing is "oriented" needs the orientation of the tangle. A web here is oriented by
+  its shading, so `posCrossing` and `negCrossing` take the smoothing as an argument.
 
 ## The fibre `T = 0`
 
@@ -46,9 +65,12 @@ functor, in particular through reduction modulo `T`. Not done: the quotient `Foa
 
 ## Not done
 
-1. Crossing complexes (cone of the saddle, shifts of F l.1272-1283) and the complex of a tangle
-   diagram as an iterated tensor product followed by `reindex`.
-2. Reidemeister I, II, III as `Cx.HEquiv`.
+1. The complex of a whole tangle diagram as an iterated `compose` of crossings (a diagram
+   datatype and its evaluation). `compose` handles two inputs.
+2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Missing for R I: neck cutting
+   (`proj` of a web with a circle is the sum of the two dotted death-birth composites), hence
+   delooping, and Gaussian elimination in `Cx`. R II and R III then follow Bar-Natan's
+   arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
 3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
    and its matrix is `r_s` with no sign choice; the claim to be checked is that this is the
    sign-coherent choice, i.e. that the Reidemeister and movie maps built from these saddles

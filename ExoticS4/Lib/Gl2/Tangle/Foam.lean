@@ -29,8 +29,9 @@ cobordisms in an arbitrary ambient web, and planar composition is functorial by 
 `IsFoam P k W W' d M` says that `M` is a `k`-linear combination of composites of these, of
 degree `d`. The degree is `-χ` plus half the number of boundary points (F l.1279-1280), so that
 identities have degree `0`. The matrices of this form are the morphisms of the category
-`FoamCat P k C` of webs with `C` cut points and a quantum shift. A web with shift `n` is `qⁿ W`
-in the convention of F l.1200: a cobordism of degree `d` is a morphism `qⁿ W ⟶ q^(n+d) W'`.
+`FoamCat P k C` of webs with `C` cut points and a quantum shift. A cobordism of degree `d` is a
+morphism from `W` with shift `n` to `W'` with shift `n + d`. In the convention of F l.1200,
+where `qʲ` raises the degrees of a Hom space by `j`, the web `W` with shift `n` is `q⁻ⁿ W`.
 
 Because the generic fibre is faithful on cobordisms modulo Bar-Natan's relations (the morphism
 spaces are free over `k[T]`, F Lemma 2.2), this lattice is the Bar-Natan category of flat tangles
@@ -208,7 +209,8 @@ structure FoamCat {R : Type*} [CommRing R] (P : Pigments R) (k : Type*) (C : Typ
   [decEq : DecidableEq E]
   /-- The web. -/
   web : Web C E
-  /-- The quantum shift: the object is `q ^ shift` times the web. -/
+  /-- The quantum shift: a cobordism of degree `d` raises it by `d`. The object is `q ^ (-shift)`
+  times the web in the convention of F l.1200. -/
   shift : ℤ
 
 namespace FoamCat
