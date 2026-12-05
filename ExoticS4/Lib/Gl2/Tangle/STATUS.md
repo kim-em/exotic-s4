@@ -54,6 +54,7 @@ matrices instead of functions.
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
+| `Reidemeister/Two.lean` | Both RII orientations: explicit `antiparallelEquiv` and `parallelEquiv`, projection, inclusion, and contracting homotopy; all cap/cup, sphere, and signed middle identities proved in `TwoFoams`, `TwoRelations`, and `TwoParallel`. `Contraction`, `FourTerm`, and `FourTermSwap` connect the actual cubes to the diamond contraction. No `sorry` or assumed RII maps (F l.1272-1283). |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -61,19 +62,20 @@ matrices instead of functions.
 | File | Statement |
 |---|---|
 | `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
-| `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
 
 The curl statements were derived by hand and still need their resolution checks. The four
 bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
 `00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
-`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
-homotopies remain to be constructed (worker k4r2).
+`swapArcs`. No correction to the RII statements was needed. Both orientations now have
+explicit chain maps and contracting homotopies in `Two.lean`, with no `sorry` in either
+equivalence.
 
 The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
 The algebraic sweep-around target and its remaining geometric inputs are recorded below.
-The diagram evaluator, Morse maps and four R1 chain maps now exist. **Parallel R2 and R3 forward
-and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
-definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
+The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2 forward and inverse
+maps are available** as `antiparallelEquiv.hom` / `.inv` and `parallelEquiv.hom` / `.inv`.
+R3 maps and the remaining event-map packaging are still open (K.4.D.Rmaps); never choose
+explicit maps from an admitted `Nonempty` statement.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
 arbitrary chain maps given the name of a movie move. After constructing those clips, use
 Bar-Natan Section 8.3 / Astra 3.E: bending and cancellation, simple local Hom space, then a
