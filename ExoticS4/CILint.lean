@@ -349,6 +349,7 @@ import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RelativeValueCrossings
