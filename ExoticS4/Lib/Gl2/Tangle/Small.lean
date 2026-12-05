@@ -14,9 +14,9 @@ and `FoamCat₀.finCategory` has the actual reduced foam morphisms between
 these representatives. Its quantum-preserving dg enhancement is
 `FoamCat₀.finDGCat₀`, using finite representatives for the complex summands too.
 
-This module does not identify the generated foam lattice with the arc lattice,
-nor bundle composition across every quantum degree into a dg category.
-The full bigraded Hom complexes and reduction map are in `Shift.lean`.
+This module supplies the object codes for the full dg categories in
+`Quantum.lean` and `QuantumFibre.lean`. The full bigraded Hom complexes and
+reduction map are in `Shift.lean`; the matching lattice comparison remains open.
 -/
 
 @[expose] public noncomputable section

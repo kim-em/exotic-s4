@@ -261,7 +261,17 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    an explicit isomorphism with (2.6); normal generation of the two actual self-circle classes
    is then proved from meridian normal generation, rather than assumed separately. The two
    attaching pants collars and the collars in the actual product bar `S¹ × H` are constructed
-   and proved smooth in both directions. **No instance of this interface is asserted**:
+   and proved smooth in both directions. `BarPantsCollar.lean` realizes the coefficient changes
+   on the actual `Circle × (pants × ℝ)` parameter manifold as global smooth diffeomorphisms,
+   with exact inverses and additive composition. Composing them with the geometric collars
+   gives two disjoint attaching images, combined into one open partial homeomorphism from
+   the disjoint union of parameter manifolds, proved smooth in both directions. The actual
+   boundary section loops have fiber degree increased by `(a,b,−a−b)`, realizing all Euler-sum
+   preserving changes and the chosen `h_ir` relative to the reference coefficients. The exact
+   images of these legs in the marked self/external cuff collars are proved, including their
+   reversals. This supplies the bar side of an attachment; it does not identify the reference
+   coefficients with a geometric seam marking or prove the closed-graph gluing criterion.
+   **No instance of this interface is asserted**:
    the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
    and satellite instances and attachments into `OSpace` remain open. The smooth bar is currently
    expressed in its product model, before identification with the common gluing model.
