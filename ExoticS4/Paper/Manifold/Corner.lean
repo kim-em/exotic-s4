@@ -128,7 +128,11 @@ theorem pw_eq_self {s : ℝ} (hs : s = 1 ∨ s = -1) {w f : ℂ} (hw : ‖w - 1�
     have hsq : Complex.normSq (f - 2) ≤ (3 / 2 : ℝ) ^ 2 := by
       rw [Complex.normSq_eq_norm_sq]
       nlinarith [norm_nonneg (f - 2)]
-    rw [fullTwist, twistProfile, twist_of_le 2 _ twistProfile_lt hsq, exp_sign_two_pi hs]
+    have hs' : -s = 1 ∨ -s = -1 := by
+      rcases hs with rfl | rfl
+      · exact .inr rfl
+      · exact .inl (by norm_num)
+    rw [fullTwist, twistProfile, twist_of_le 2 _ twistProfile_lt hsq, exp_sign_two_pi hs']
     ring
 
 theorem one_notMem_baseA : (1 : ℂ) ∉ baseA := by simp [baseA]

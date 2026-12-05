@@ -75,7 +75,7 @@ are added here.
 
 | Id | Structure | File | Construct node | Covers | Size |
 |---|---|---|---|---|---|
-| C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory` (sorry) | F.1-F.3 | L-XL |
+| C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory`, proved in `Lib/Gl2/Disk.lean` (matching objects only) | F.1-F.3 | L-XL |
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
@@ -166,8 +166,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | in-progress (Lib/Gl2) | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | in-progress (Lib/Gl2) | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
+| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | done | owner `Lib/Gl2/`; `T = 0` only; `disk m` is the arc category `Arc₀.dgCat` on the matching webs, not all disk webs (`Lib/Gl2/Disk.lean`) |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | done | proved for the model of `Lib/Gl2/Disk.lean` (`Matching.finrank_homDeg_toArc`, `Arc₀.isInternal_homDeg`); `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -218,8 +218,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct`, `.five_le₁`, `.five_le₂` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | polynomial step proved: `eq_zero_of_vanish_on_curves` (`Recovery.lean`), `DoubleTwist.limit_point` |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | done (identities), todo (pin fields) | early target |
 | I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | done (`exists_tangent`), todo (pin fields) | density: `not_isReduciblePair_of_trace_commutator`, `trace_eq_zero_of_normalizes_torus`, `isIntegral_tr_of_pow_eq_one` proved; `External.zariski_dense_SL2` external |
-| I.22 | Proposition 3.2(2) X l.1208-1313 | `ExternalWord`, `ExternalWord.eval`, `BarGroups.piece`, `.incl`, `MatchedPin.rigid` | same, `Paper/Construction.lean` | F (C7) | L | I.17, I.20, I.21 | todo | restricted to external words (review item 1); partial results in `Paper/Characters/Matching.lean`; degree 36 on a nonempty Zariski open set proved in `GenericOpen.lean` (`exists_open_j_degree`), external inputs in `External.lean` |
-| I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
+| I.22 | Proposition 3.2(2) X l.1208-1313 | `ExternalWord`, `ExternalWord.eval`, `BarGroups.piece`, `.incl`, `MatchedPin.rigid` | same, `Paper/Construction.lean` | F (C7) | L | I.17, I.20, I.21 | todo | restricted to external words (review item 1); partial results in `Paper/Characters/Matching.lean`; degree 36 on a nonempty Zariski open set proved in `GenericOpen.lean` (`exists_open_j_degree`) and descended to the knot data `(c, C, h, H')` in `Descent.lean` (`exists_open_j_degree_descended`), external inputs in `External.lean` |
+| I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | `Characters.matched_family_constant` (3.2(3)), `exists_prime_congruent`, `SL2.pow_eq_one_of_eigenvalue`, `SL2.zpow_eq_zpow_of_modEq`, `natDegree_minpoly_dvd`, `pow_dvd_natDegree_minpoly` | `Paper/Characters/Matching.lean`, `Paper/Characters/GoodPrime.lean` | T | L | | partial | off path except through I.24; proved: choice of the primes (Dirichlet), periodicity at the auxiliary points, survival of the `ℓ`-part of a degree; not formalised: the statement of Proposition 3.3, cyclotomic degrees and disjointness, good reduction and henselian lifting |
 | I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | `NarrowMarking` restated on a triangulation with `g + 1` vertices, genus at least two, cuffs in single vertex groups (review item 9), eigenvalue ratios in `AlgebraicClosure k` (review 2 finding 2), with `NarrowMarking.pants_relation` and `NarrowMarking.transcendental_sq_trace` proved; group theory of the proof in `Paper/Characters/Marking.lean`, external inputs in `External.lean` |
 
 ### Part II (X Sections 4-6)
@@ -394,6 +394,6 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 8. I.10: `normalClosure_eq_top_of_amalgam`; III.8: `weyl_conj_upper`; I.21:
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
-9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`).
+9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`): proved in `Lib/Gl2/Disk.lean`.
 10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
     to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
