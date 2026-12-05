@@ -80,11 +80,13 @@ import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
+import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
+import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
@@ -102,6 +104,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
+import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
@@ -119,6 +122,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
@@ -138,6 +142,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
@@ -327,11 +332,15 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
+import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.CriticalHeights
 import ExoticS4.Lib.Movie.CutMorse
+import ExoticS4.Lib.Movie.CutoffFactors
 import ExoticS4.Lib.Movie.DiscPlacement
+import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
 import ExoticS4.Lib.Movie.Fragmentation
@@ -358,6 +367,7 @@ import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.TimeCharts
