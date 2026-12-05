@@ -96,6 +96,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar

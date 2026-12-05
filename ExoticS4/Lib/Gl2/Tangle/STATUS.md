@@ -79,6 +79,15 @@ The generated foam Hom calculation remains mmtools-owned; #265 reuses the merged
 rebuilding their endpoint or foam-Hom files. The local handoff is
 `~/spc4-work/mmA-mmtools-rendezvous.md`.
 
+After #256 merged, `Movie/TypeIBent.lean` directly reuses its `Bent.bigon`,
+`homReduction` and `toCommonStrand` APIs for the actual MM4 removal/insertion
+clips. Both R2 alignments and both retained-cut exteriors are proved homotopic
+to their exact stationary clips; the specified common-strand reductions have
+coefficient `+1` at every admissible state and common quantum offset. These
+comparisons extend through any further exterior. No new cylinder, endpoint or
+foam-Hom proof is duplicated from mmtools. The raw unbent matching Hom bound
+does not follow merely by applying a closing functor.
+
 Full blue-oriented, rotated/reflected and mirrored geometric templates remain
 open under `blueprint/blueprint-movies.md` §6. A common quantum offset is not a
 proof of those variants. Agreement with ETW's individual normalization also
