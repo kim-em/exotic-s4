@@ -38,7 +38,8 @@ restricted to the smaller field, is linearly independent over the smaller field.
 theorem LinearIndependent.restrictScalars_field {k K V ι : Type*} [Field k] [Field K]
     [Algebra k K] [AddCommGroup V] [Module k V] [Module K V] [IsScalarTower k K V]
     {v : ι → V} (hv : LinearIndependent K v) : LinearIndependent k v := by
-  sorry
+  refine hv.restrict_scalars ?_
+  simpa [Algebra.smul_def] using (algebraMap k K).injective
 
 /-- **Transcendental powers** (X l.8177-8180; blueprint 4.1 item 12). The powers of a
 transcendental element are linearly independent. -/
@@ -58,33 +59,102 @@ is therefore transcendental over the constants). -/
 theorem algebraMap_surjective_of_isAlgebraic {k A : Type*} [Field k] [IsAlgClosed k]
     [CommRing A] [IsDomain A] [Algebra k A] (t : A) (ht : IsAlgebraic k t) :
     ∃ c : k, algebraMap k A c = t := by
-  sorry
+  have hint : IsIntegral k t := ht.isIntegral
+  have hdeg := IsAlgClosed.degree_eq_one_of_irreducible k (minpoly.irreducible hint)
+  have h := minpoly.aeval k t
+  rw [eq_X_add_C_of_degree_eq_one hdeg, (minpoly.monic hint).leadingCoeff, map_one, one_mul] at h
+  simp only [map_add, aeval_X, aeval_C] at h
+  exact ⟨-(minpoly k t).coeff 0, by rw [map_neg]; exact (eq_neg_of_add_eq_zero_left h).symm⟩
 
 /-- **Local nilpotence** (blueprint 4.1 item 11; F l.2770-2787; X l.6955-6957). A module with
 an endomorphism that is both bijective and locally nilpotent is zero. -/
 theorem subsingleton_of_bijective_of_locallyNilpotent {R M : Type*} [Ring R] [AddCommGroup M]
     [Module R M] (f : M →ₗ[R] M) (hf : Function.Injective f)
     (hnil : ∀ x, ∃ n : ℕ, (f ^ n) x = 0) : Subsingleton M := by
-  sorry
+  refine subsingleton_of_forall_eq 0 fun x => ?_
+  obtain ⟨n, hn⟩ := hnil x
+  have : Function.Injective (f ^ n) := by
+    rw [FunLike.coe_pow_eq_iterate]; exact hf.iterate n
+  exact this (by simpa using hn)
 
 /-- The sum of two commuting locally nilpotent endomorphisms is locally nilpotent. -/
 theorem locallyNilpotent_add {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (f g : M →ₗ[R] M) (hfg : Commute f g) (hf : ∀ x, ∃ n : ℕ, (f ^ n) x = 0)
     (hg : ∀ x, ∃ n : ℕ, (g ^ n) x = 0) : ∀ x, ∃ n : ℕ, ((f + g) ^ n) x = 0 := by
-  sorry
+  intro x
+  obtain ⟨n, hn⟩ := hf x
+  -- a uniform exponent for `g` on `x, f x, ..., f^(n-1) x`
+  have hbound : ∀ N : ℕ, ∃ m : ℕ, ∀ i < N, (g ^ m) ((f ^ i) x) = 0 := by
+    intro N
+    induction N with
+    | zero => exact ⟨0, by simp⟩
+    | succ N ih =>
+      obtain ⟨m, hm⟩ := ih
+      obtain ⟨m', hm'⟩ := hg ((f ^ N) x)
+      refine ⟨m + m', fun i hi => ?_⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | rfl
+      · rw [add_comm, pow_add, mul_apply_eq_comp, hm i h, map_zero]
+      · rw [pow_add, mul_apply_eq_comp, hm', map_zero]
+  obtain ⟨m, hm⟩ := hbound n
+  refine ⟨n + m, ?_⟩
+  rw [hfg.add_pow, LinearMap.sum_apply]
+  refine Finset.sum_eq_zero fun i hi => ?_
+  have hi' : i ≤ n + m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  have hcomm : Commute (f ^ i) (g ^ (n + m - i)) := hfg.pow_pow _ _
+  suffices h : (f ^ i * g ^ (n + m - i)) x = 0 by
+    rw [← Nat.cast_comm, mul_apply_eq_comp, h, map_zero]
+  by_cases hin : i < n
+  · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (show m ≤ n + m - i by omega)
+    rw [hcomm.eq, hd, add_comm m d, pow_add, mul_assoc, mul_apply_eq_comp, mul_apply_eq_comp,
+      hm i hin, map_zero]
+  · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (not_lt.mp hin)
+    rw [hd, add_comm n d, pow_add, mul_assoc, (hfg.pow_pow n _).eq, ← mul_assoc,
+      mul_apply_eq_comp, hn, map_zero]
 
 /-- **Central involutions** (part of node IV.11; X l.8073-8094). If `u² = 1`, `2` is invertible
 and `ad u` is locally nilpotent, then `u` is central. -/
 theorem central_of_sq_eq_one_of_ad_locallyNilpotent {R : Type*} [Ring R] [Invertible (2 : R)]
     (u : R) (hu : u * u = 1)
     (hnil : ∀ x : R, ∃ n : ℕ, (fun y => u * y - y * u)^[n] x = 0) (x : R) : u * x = x * u := by
-  sorry
+  -- `ad u` of anything anticommutes with `u`
+  have anti : ∀ y : R, u * (u * y - y * u) = -((u * y - y * u) * u) := by
+    intro y
+    rw [mul_sub, sub_mul, ← mul_assoc, hu, mul_assoc y u u, hu]
+    noncomm_ring
+  -- on elements anticommuting with `u`, `ad u` is `y ↦ 2 u y`, which is injective
+  have key : ∀ (n : ℕ) (y : R), u * y = -(y * u) →
+      (fun y => u * y - y * u)^[n] y = 0 → y = 0 := by
+    intro n
+    induction n with
+    | zero => intro y _ h; simpa using h
+    | succ n ih =>
+      intro y hy h
+      rw [Function.iterate_succ_apply] at h
+      have h4 := ih _ (anti y) h
+      have h2 : u * y - y * u = 2 * (u * y) := by rw [hy]; noncomm_ring
+      rw [h2] at h4
+      have h5 : u * y = 0 := by
+        have := congrArg (fun z => ⅟(2 : R) * z) h4
+        simpa [← mul_assoc] using this
+      have := congrArg (fun z => u * z) h5
+      simpa [← mul_assoc, hu] using this
+  obtain ⟨n, hn⟩ := hnil x
+  cases n with
+  | zero => simp only [Function.iterate_zero, id] at hn; simp [hn]
+  | succ n =>
+    rw [Function.iterate_succ_apply] at hn
+    exact sub_eq_zero.mp (key n _ (anti x) hn)
 
 /-- The idempotent `(1 + u)/2` of a central involution: the projection to the `+1` sector
 (node IV.11; X l.8073-8094). -/
 theorem isIdempotentElem_half_one_add {R : Type*} [Ring R] [Invertible (2 : R)]
     (u : R) (hu : u * u = 1) : IsIdempotentElem (⅟(2 : R) * (1 + u)) := by
-  sorry
+  have hc : Commute (⅟(2 : R)) (1 + u) := (Commute.ofNat_left 2 (1 + u)).invOf_left
+  have hsq : (1 + u) * (1 + u) = 2 * (1 + u) := by
+    rw [mul_add, add_mul, add_mul, hu]; noncomm_ring
+  change ⅟(2 : R) * (1 + u) * (⅟(2 : R) * (1 + u)) = ⅟(2 : R) * (1 + u)
+  rw [mul_assoc, ← mul_assoc (1 + u), ← hc.eq, mul_assoc (⅟(2 : R)) (1 + u), hsq,
+    invOf_mul_cancel_left]
 
 /-- The total residue of `F / D^a` (Lemma F:4.3, F l.2418-2421): the coefficient of
 `u^{a·deg D - 1}` in the remainder of `F` modulo `D^a`. -/
@@ -97,7 +167,25 @@ noncomputable def totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) (F 
 theorem totalResidue_mul {R : Type*} [CommRing R] (D : R[X]) (hD : D.Monic)
     (hdeg : 0 < D.natDegree) (a : ℕ) (ha : 1 ≤ a) (F : R[X]) :
     totalResidue D (a + 1) (D * F) = totalResidue D a F := by
-  sorry
+  nontriviality R
+  have hDa : (D ^ a).Monic := hD.pow a
+  have hnat : (D ^ a).natDegree = a * D.natDegree := hD.natDegree_pow a
+  have hpos : 0 < a * D.natDegree := Nat.mul_pos ha hdeg
+  have hne : D ^ a ≠ 1 := fun h => by rw [h, natDegree_one] at hnat; omega
+  have hA : (F %ₘ D ^ a).natDegree ≤ a * D.natDegree - 1 := by
+    have := natDegree_modByMonic_lt F hDa hne
+    omega
+  have hmod : (D * F) %ₘ D ^ (a + 1) = (F %ₘ D ^ a) * D := by
+    refine (div_modByMonic_unique (F /ₘ D ^ a) _ (hD.pow (a + 1)) ⟨?_, ?_⟩).2
+    · conv_rhs => rw [← modByMonic_add_div F (D ^ a)]
+      ring
+    · rw [pow_succ, hD.degree_mul, hD.degree_mul]
+      exact WithBot.add_lt_add_right (degree_ne_bot.mpr hD.ne_zero)
+        (degree_modByMonic_lt F hDa)
+  unfold totalResidue
+  rw [hmod, show (a + 1) * D.natDegree - 1 = (a * D.natDegree - 1) + D.natDegree by
+    rw [add_mul, one_mul]; omega, coeff_mul_add_eq_of_natDegree_le hA le_rfl, hD.coeff_natDegree,
+    mul_one]
 
 /-- **Lemma F:4.3**, the moments determine the principal part (node F.19; F l.2424-2426,
 2436-2441): if all moments `Res_D(u^j f du)`, `0 ≤ j < a·deg D`, vanish, then `D^a` divides
@@ -106,6 +194,32 @@ basis.) -/
 theorem dvd_of_totalResidue_eq_zero {R : Type*} [CommRing R] (D : R[X]) (hD : D.Monic)
     (a : ℕ) (F : R[X]) (h : ∀ j < a * D.natDegree, totalResidue D a (X ^ j * F) = 0) :
     D ^ a ∣ F := by
-  sorry
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · rw [Subsingleton.elim F 0]; exact dvd_zero _
+  have hDa : (D ^ a).Monic := hD.pow a
+  have hnat : (D ^ a).natDegree = a * D.natDegree := hD.natDegree_pow a
+  rcases Nat.eq_zero_or_pos (a * D.natDegree) with h0 | hpos
+  · rw [hDa.natDegree_eq_zero.mp (hnat.trans h0)]; exact one_dvd F
+  have hne : D ^ a ≠ 1 := fun h => by rw [h, natDegree_one] at hnat; omega
+  rw [← modByMonic_eq_zero_iff_dvd hDa]
+  have hF := modByMonic_add_div F (D ^ a)
+  have hlt := natDegree_modByMonic_lt F hDa hne
+  generalize F %ₘ D ^ a = A at hF hlt h ⊢
+  by_contra hA
+  -- shift the remainder so that its leading coefficient sits in degree `a·deg D - 1`
+  obtain ⟨j, hj⟩ : ∃ j, A.natDegree + j = a * D.natDegree - 1 :=
+    ⟨a * D.natDegree - 1 - A.natDegree, by omega⟩
+  have hmod : (X ^ j * F) %ₘ D ^ a = X ^ j * A := by
+    refine (div_modByMonic_unique (X ^ j * (F /ₘ D ^ a)) _ hDa ⟨?_, ?_⟩).2
+    · linear_combination X ^ j * hF
+    · rw [degree_eq_natDegree hDa.ne_zero, hnat]
+      refine degree_le_natDegree.trans_lt ?_
+      have : (X ^ j * A).natDegree ≤ j + A.natDegree :=
+        natDegree_mul_le.trans (by rw [natDegree_X_pow])
+      exact_mod_cast (show (X ^ j * A).natDegree < a * D.natDegree by omega)
+  have := h j (by omega)
+  unfold totalResidue at this
+  rw [hmod, ← hj, coeff_X_pow_mul] at this
+  exact hA (leadingCoeff_eq_zero.mp this)
 
 end ExoticS4

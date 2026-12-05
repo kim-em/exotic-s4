@@ -100,10 +100,10 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.5 | X l.6753-6757 | `LeftModule.pair_injective_of_cofiber_bound` | same | T | M | H.4 | todo | abstract form of the injection from Theorem 11.1 |
 | A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
 | A.2 | X l.8177-8180 | `linearIndependent_pow_of_transcendental` | same | T | S | | done | |
-| A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | todo | |
-| A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | todo | |
-| A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | todo | part of IV.11 |
-| A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | todo | not used by Main |
+| A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | done | |
+| A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | done | |
+| A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | done | part of IV.11 |
+| A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | done | not used by Main |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
@@ -140,7 +140,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.16 | Prop F:3.6 F l.2103-2171 | (inside C4) | same | | M-L | F.15 | todo | NO SEPARATE STATEMENT |
 | F.17 | Lemma F:4.1 F l.2245-2370 | (inside C4) | same | | L | F.2, F.8 | todo | NO SEPARATE STATEMENT |
 | F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
-| F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | todo | early target |
+| F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | done | early target |
 | F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory`, `.pole_bound`, `.leading`; `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | trace identities and left/right comparison not recorded |
 | F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | todo | simplest case only |
 | F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
