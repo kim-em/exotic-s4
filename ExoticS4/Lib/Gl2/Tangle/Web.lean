@@ -140,6 +140,14 @@ theorem apply_swap_of_eq {σ : E → Bool} [DecidableEq E] {a a' : E} (h : σ a 
   · rw [h₂, h]
   · rfl
 
+theorem surgery_adm_iff [DecidableEq E] {W : Web C E} {a a' : E} {σ : E → Bool}
+    (h : σ a = σ a') : (W.surgery a a').Adm σ ↔ W.Adm σ := by
+  constructor
+  · intro h' p hp
+    rw [← h' p hp, surgery_next, apply_swap_of_eq h]
+  · intro h' p hp
+    rw [surgery_next, apply_swap_of_eq h, h' p hp]
+
 theorem addCircle_adm {W : Web C E} {τ : Option E → Bool} :
     W.addCircle.Adm τ ↔ W.Adm (τ ∘ some) := by
   constructor
