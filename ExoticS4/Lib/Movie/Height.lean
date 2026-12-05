@@ -45,6 +45,24 @@ structure HeightBands (I : ModelWithCorners ℝ E H) (f : M → ℝ) where
 variable {I : ModelWithCorners ℝ E H} [I.Boundaryless] [FiniteDimensional ℝ E]
   [IsManifold I ∞ M] [T2Space M] [CompactSpace M]
 
+omit [I.Boundaryless] [FiniteDimensional ℝ E] [T2Space M] in
+/-- F l.582-598: a Morse height on a compact manifold admits finite regular
+critical bands. Several critical points may still share one critical value. -/
+theorem nonempty_heightBands_of_isMorse {f : M → ℝ} (hm : IsMorse I f) :
+    Nonempty (HeightBands I f) := by
+  obtain ⟨s, N, -, hlo, hhi, hband, hreg⟩ :=
+    exists_monotone_isCriticalBand_of_finite_image_criticalPoints
+      hm.contMDiff.continuous (hm.finite_criticalPoints.image f)
+  have hs : StrictMono s := strictMono_nat_of_lt_succ fun j => (hband j).lt
+  exact ⟨{
+    count := N
+    level := fun i => s i
+    strictMono := fun _ _ hij => hs hij
+    lower := hlo
+    upper := hhi
+    regular := fun i => hreg i
+    band := fun i => hband i }⟩
+
 /-- F l.582-598, scalar genericity leaf: any smooth height already Morse on a
 closed protected set admits an arbitrarily small Morse perturbation stationary
 on a neighbourhood of that set, with finitely many regular critical bands.
@@ -62,17 +80,6 @@ theorem exists_relativeMorseHeightBands (f : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯)
       fun _ hx hxt => hgs hxt hx,
       fun _ hx => sub_eq_zero.mp
         (image_eq_zero_of_notMem_tsupport (f := fun y => g y - f y) hx)⟩
-  obtain ⟨s, N, -, hlo, hhi, hband, hreg⟩ :=
-    exists_monotone_isCriticalBand_of_finite_image_criticalPoints
-      hm.contMDiff.continuous (hm.finite_criticalPoints.image g)
-  have hs : StrictMono s := strictMono_nat_of_lt_succ fun j => (hband j).lt
-  exact ⟨g, hg, hm, hstat, ⟨{
-    count := N
-    level := fun i => s i
-    strictMono := fun _ _ hij => hs hij
-    lower := hlo
-    upper := hhi
-    regular := fun i => hreg i
-    band := fun i => hband i }⟩⟩
+  exact ⟨g, hg, hm, hstat, nonempty_heightBands_of_isMorse hm⟩
 
 end ExoticS4.Movie

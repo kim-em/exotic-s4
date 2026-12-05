@@ -31,33 +31,57 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   induced coefficients from a linearly reductive coalgebra, without an explicit
   injectivity or finite-dimensionality hypothesis on the coefficient.
 
+* `Homogeneous.lean`: constructs the actual equivariant homogeneous complex
+  `A^{⊗(n+1)}` (right-associated, with a final scalar tensor factor), with diagonal
+  coaction, alternating unit-insertion differential, and equivariant augmentation
+  from the trivial comodule. The input is a comodule algebra's invariant unit;
+  multiplicativity is not needed for the construction. For faithfully flat `A`,
+  exactness at the augmentation and all positive degrees, monicity of the
+  augmentation, and its quasi-isomorphism are proved in `ComoduleCat`, by comparison
+  with the existing Amitsur differential. No equivariant contracting homotopy is
+  assumed. `injectiveResolution` packages this as a genuine injective resolution
+  **if its terms are injective**. `term_injective_of_induced` supplies this once
+  an explicit isomorphism to induction from a linearly reductive stabilizer is given.
+* `Fixed.lean`: `fixedFunctor` is the additive functor on the actual fixed
+  submodules. `fixedResolutionHomotopyEquiv` compares fixed complexes of genuine
+  injective resolutions. `Homogeneous.fixedComparison` applies it to the constructed
+  homogeneous resolution, conditional only on termwise injectivity.
+* `Shapiro.lean`: `inducedFixedEquiv` proves degree-zero Shapiro for the cotensor
+  equalizer, by counit evaluation and constant tensors, assuming the coalgebra map
+  preserves `1`. Naturality gives `inducedFixedIso` and `inducedFixedComplexIso`.
+  If induction preserves homology (the explicit exactness hypothesis),
+  `inducedInjectiveResolution` constructs the induced injective resolution and
+  `shapiroResolutionHomotopyEquiv` proves Shapiro for fixed complexes of injective
+  resolutions. This is **not yet Shapiro for the actual Hochschild complex**.
+
 All definitions and proofs are free of sorrys, new axioms and native_decide.
-These results concern rational comodule cochains, not abstract group cochains.
+These results concern rational comodules, not abstract group cochains.
 
 ## Still required
 
-1. Connect the actual Hochschild cohomology functors (including the existing
-   long exact sequence) to derived fixed points by effacement / acyclic-resolution
-   comparison. Injective and cofree acyclicity are now available for this complex;
-   neither a comparison theorem nor an acyclic-resolution structure is assumed here.
-2. Supply the fixed-point identification for cotensor induction and prove Shapiro
-   when induction is exact. For general coalgebra maps induction is only known
-   to be left exact; its adjunction alone does not prove Shapiro.
-3. Construct the semidirect-product homogeneous resolution
-   `O(K₁)^{⊗(n+1)}` in arc-group comodules, its augmentation and exactness,
-   identify its fixed complex with `(O(K₁)^{⊗•})^G`, and apply comparison.
-   No `K₁` Hopf algebra, conjugation coaction or comparison map is defined here.
+1. Construct the standard cofree resolution in `ComoduleCat` and identify its
+   fixed complex with the **actual** `Comodule.Cohomology.cochainComplex` used by
+   `ArcGroup.rationalCohomology`. The comparison of fixed complexes of injective
+   resolutions is now available; the missing input is this concrete resolution
+   and identification, not another definition of rational cohomology. The two
+   Hochschild complexes are already compared by `hochschildIso`.
+2. Construct `O(K₁)` and its arc-group coaction, and the conjugation coaction of
+   the constant group. Instantiate `Homogeneous.complex` and its invariant-unit
+   hypothesis with these data. The abstract homogeneous resolution is now
+   constructed and exact, but no `K₁` Hopf algebra or coaction is defined here.
+3. Identify its homogeneous terms as inductions from the constant group, then use
+   `term_injective_of_induced` and `fixedComparison`. Identify the fixed homogeneous
+   complex with the kernel-invariant inhomogeneous cochains
+   `(O(K₁)^{⊗•})^G`, including the differential, to obtain step A.
+4. For arbitrary-coefficient Hochschild Shapiro, use item 1 together with
+   `shapiroResolutionHomotopyEquiv`, after proving exact induction in the intended
+   setting. General cotensor induction is only left exact. For the homogeneous
+   route in item 3, injectivity of the induced terms suffices and arbitrary-
+   coefficient Shapiro need not be invoked.
 
-An alternative to proving arbitrary-coefficient Shapiro is now available: once
-the homogeneous terms are identified as inductions, they are injective, so the
-existing `CategoryTheory.InjectiveResolution.homotopyEquiv` can compare genuine
-injective resolutions. This still requires constructing both resolutions in
-`ComoduleCat`, their augmentations and exactness, and identifying their fixed
-complexes with the actual Hochschild and kernel-invariant complexes. None of
-those complexes or identifications is silently assumed here.
-
-The next target is the resolution comparison in item 1, not another definition
-of rational cohomology. Characteristic zero is sufficient for the intended
-arc-group application; the library results in this increment hold more generally.
-No error in the paper was established. In particular X lines 4892–4901 require
-weightwise stabilization, which these coefficient-acyclicity results do not replace.
+The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
+this directory implements the alternative characteristic-zero algebraic route
+explained in `../STATUS.md`. No error in the paper was established. The weightwise
+stabilization at X lines 4892–4901 remains necessary and is not replaced by these
+resolution results. No arc-group application, full step-A quasi-isomorphism, or
+positive-characteristic result is claimed.
