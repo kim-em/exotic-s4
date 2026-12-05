@@ -768,8 +768,9 @@ equivalence to the same exact single-term `curlStrand` complex, using the merged
 cap/cup contraction and an explicit relabelling cylinder. `homReduction` therefore
 compares maps between any of these four endpoints without caller-supplied endpoint
 isomorphisms. These are concrete bent R2 endpoints; the different overlapping
-placements inside the actual MM7/MM9 clips, the bent R1/saddle endpoints of MM13,
-and their geometric identifications remain open. In particular, replacing a
+placements inside the actual MM7/MM9 clips and their geometric identifications
+remain open. `BentMorse` now supplies the closed R1 and turned saddle endpoints
+described below; composing the full MM13 clips remains with the move owner. In particular, replacing a
 missing stationary overlap identification by `toCommonStrand` would not certify MM9.
 
 `Movie/Reduction.lean` supplies finite `ReductionToSingle` programs. Gaussian steps
@@ -791,3 +792,35 @@ alone do not supply that theorem. The matching spanning work remains with K.1d.
 No new sorry, axiom or `native_decide` is introduced. No discrepancy was found in
 F lines 1201–1247 or 1272–1283; F's invocation of a signed functor is still an
 implementation target, not a theorem obtained from the present helpers.
+
+
+## Using the closed R1 and saddle tools
+
+Import `Movie/BentMorse.lean` and use namespace `MovieTool.BentMorse`.
+`closedCurl positive` closes the actual standard R1 complex; `closedCurlToBare positive`
+computes its inclusion, projection and both homotopies to `single (bareCircle
+(curlShift positive)) 0`. The positive and negative raw shifts are +1 and -1.
+`bareCircleIso` and `barePairIso` provide actual subdivision/relabeling cylinders
+to the newborn-circle and two-circle arc presentations used by MM12. The exact
+`positiveInclusion_cup` and `negativeProjection_cap` equalities identify the
+closed standard R1 components with the undotted cup and cap in core coordinates.
+`reindex_circleCup` and `reindex_circleCap` work for every closure embedding.
+
+For a Morse merge/split with either retained cut, use `saddleSource split b`,
+`saddleTarget split b` and `saddle split b`. The source and target cylinders
+are `saddleSourceIso` and `saddleTargetIso`; `commonSaddle` has their exact common
+endpoints. The target has raw shift +1. `saddleMap` lifts the actual foam to a
+chain map, and `closedSaddle` closes the remaining cut. These are presented shaded
+maps; their geometric variants and the full MM13–MM15 clips remain unproved.
+MM7/MM9 overlapping placements belong to mmB.
+
+Import `Movie/ZeroHom.lean` for `ReductionToSingle.homotopic_of_ne` and
+`nullhomotopic_of_ne`: two Gaussian/delooping programs ending in different
+homological degrees give the rank-zero Hom conclusion without a base-Hom input,
+over the integers as well as other coefficient rings. For equal surviving degrees,
+`ReductionToSingle.compare_one` still needs the integral base-Hom equivalence.
+The general integral rank-one bound is **open**, including mmA's `curlStrand` and
+`swapArcs` targets. Matching generated-lattice spanning/integrality is owned by
+#234. No assumption of that spanning theorem, or of faithful scalar descent,
+is hidden in these tools. No discrepancy with F lines 1201–1247 or 1272–1283
+was found in this addition.
