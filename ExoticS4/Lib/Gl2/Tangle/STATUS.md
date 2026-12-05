@@ -584,3 +584,28 @@ Gaussian elimination. The negative pivots, actual reductions and homotopies,
 the surviving-complex comparison, normalized cross-word R3 maps and
 `reidemeisterThree` remain open. No new sorry, axiom or native_decide is used,
 and no discrepancy was found in F l.1272–1283.
+
+## R1 simple-resolution coefficient arithmetic (rmaps)
+
+`Reidemeister/OneCoefficients.lean` transports the four **actual named R1 maps** to
+the core-strand/bare-circle coordinates using the proved subdivision and relabeling
+cylinders. For strand pigment `s` and complementary circle pigment `t = !s`:
+
+| Actual transported component | Coefficient |
+|---|---|
+| Positive insertion (cup) | `r_t⁻¹` |
+| Positive removal (decorated cap) | `r_t` |
+| Negative insertion (decorated cup) | `r_t` |
+| Negative removal (cap) | `r_t⁻¹` |
+
+Both decorated coefficients vanish when the circle and strand pigments agree.
+The singleton two-root factor `λ_t - λ_(!t)` is proved to be `r_t²`, and
+`positiveRemoval_factor` identifies the decorated-cap coefficient with this factor
+times the undotted-cap coefficient. This is the arithmetic in ETW Lemmas 2.30–2.31
+(shared text lines 910–931) and Lemma 3.18 (lines 1400–1410).
+
+This does **not** identify the shaded circle pigment with ETW's geometric color `A`,
+construct an oriented foam comparison, or settle which geometric move increases writhe
+in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
+R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
+No new `sorry`, axiom or paper discrepancy is introduced.

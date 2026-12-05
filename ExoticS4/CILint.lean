@@ -81,6 +81,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
+import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
@@ -95,6 +96,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTermSwap
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.OneCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
@@ -113,6 +115,7 @@ import ExoticS4.Lib.Gl2.Tangle.Small
 import ExoticS4.Lib.Gl2.Tangle.Subdivision
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
@@ -392,6 +395,7 @@ import ExoticS4.Paper.Manifold.BarAttachment
 import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarFundamentalGroup
 import ExoticS4.Paper.Manifold.BarPantsCollar
+import ExoticS4.Paper.Manifold.BarVanKampen
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleLoops
@@ -420,6 +424,8 @@ import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenSections
+import ExoticS4.Paper.Manifold.SeamSix
+import ExoticS4.Paper.Manifold.SeamSixSections
 import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySlots
