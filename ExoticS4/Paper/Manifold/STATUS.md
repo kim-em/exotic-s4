@@ -180,7 +180,7 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
 
 ### Steps
 
-1. **Blocks and seam charts** (bundle and corner done: `OSpace`; collars for seams 1 and 2 done). The bundle is
+1. **Blocks and seam charts** (bundle and corner done: `OSpace`; collars for seams 1, 2, 4 and 5 done). The bundle is
    `BundleSpace` (two blocks; the twists are explicit cutoff rotations `twist`, whose inverses
    are exact, so no chart interpolation is needed). In block coordinates the holes are fixed, so
    the regions near the holes over the whole base, and the inner and outer parts of the fiber
@@ -197,7 +197,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `seamOneChart` has target `{0 < |f−3| < 1/4} × (ℂ ∖ {0,1})`, and `seamTwoChart` has target
    `{5 < |f|} × (ℂ ∖ {0,1})`. Both directions are proved smooth, and corner filling is proved
    to preserve their exact targets. These are the annulus-times-pants collars for seams 1 and 2.
-   Left: the other six collars, compatible slot coordinates, and the geometric Table 1 markings.
+   `BaseEndSeams.lean` constructs charts for seams 4 and 5 across both slit blocks and into
+   `OSpace`, with smoothness both ways. Their exact targets are respectively
+   `{f ∉ punctures, 2 < |f|} × {0 < |w| < 1/4}` and
+   `{f ∉ punctures, 2 < |f−2|} × {0 < |w−1| < 1/4}`: the stationary pants times a base-end
+   annulus (X l.500–512). `stationaryRegionOSpaceChart` also handles arbitrary stationary open
+   regions depending on both coordinates. These charts do not yet identify any Table 1 class.
+   Left: collars for seams 0, 3, 6, 7, compatible slot coordinates, and geometric Table 1 markings.
 2. **Bars** (coefficient checks and smooth shears done; geometric bars not started). Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
    bar 45; a cable seam times an interval for bar 67; `H(K)°` for bars 03, 12. `H(K)` needs a
