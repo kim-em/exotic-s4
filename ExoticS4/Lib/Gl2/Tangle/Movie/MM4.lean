@@ -14,8 +14,9 @@ Bar-Natan Figure 11 and Section 8.3 (`mmA-bn.txt` l.1695–1699,
 1857–1860). The two clips start on the bigon, unlike MM3. The homotopy
 must compare the *named* projection/inclusion maps of PR #190, rather
 than unrelated witnesses of an R2 existence theorem. PR #194 supplies
-the negative cap/cup contraction used here. Parallel R2 and the full
-oriented/geometric template family remain separate obligations.
+the negative cap/cup contraction used here. For parallel R2, PR #207
+supplies the named matrices together with their explicit equivalence. The full
+oriented/geometric template family and local Hom bound remain separate obligations.
 -/
 
 @[expose] public noncomputable section
@@ -118,6 +119,12 @@ theorem antiparallel_coefficient :
     (FoamCat.reduced_roundTrip_coefficient (FoamCat.swapArcs (P := P) (k := k))
       (fun _ => false) (fun _ _ => rfl) FoamCat.antiparallelEquiv)
 
+/-- The stationary antiparallel clip has coefficient `+1` under the same reduction. -/
+theorem stationary_coefficient :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (reduction.bend (stationary.map ReidemeisterEvent.map)) = 1 :=
+  FoamCat.reduced_identity_coefficient _ _ (fun _ _ => rfl) FoamCat.antiparallelEquiv
+
 /-- The tested reduced MM4 coefficient is nonzero over a nontrivial ring. -/
 theorem antiparallel_coefficient_ne_zero [Nontrivial R] :
     FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
@@ -128,19 +135,51 @@ theorem antiparallel_coefficient_ne_zero [Nontrivial R] :
 def CertificateTarget : Prop :=
   FoamCat.CrossinglessCertificateTarget (FoamCat.swapArcs (P := P) (k := k))
 
-/-- The parallel bigon-side clip, awaiting the PR #207 event matrices. -/
-def parallel : Movie (MM3.ParallelEvent (P := P) (k := k))
-    MM3.parallelBigon MM3.parallelBigon :=
-  .then (.event .remove) (.event .insert)
+/-- Remove the actual parallel bigon and insert it again (F l.1272–1283). -/
+def parallel : Movie (ReidemeisterEvent (P := P) (k := k))
+    parallelBigon parallelBigon :=
+  .then (.event .r2ParallelRemove) (.event .r2ParallelInsert)
 
-/-- The stationary parallel bigon clip. -/
-def parallelIdentity : Movie (MM3.ParallelEvent (P := P) (k := k))
-    MM3.parallelBigon MM3.parallelBigon := .identity MM3.parallelBigon
+/-- The stationary clip on the same parallel four-vertex bigon. -/
+def parallelIdentity : Movie (ReidemeisterEvent (P := P) (k := k))
+    parallelBigon parallelBigon := .identity parallelBigon
 
-/-- The pending parallel MM4 target for a future concrete evaluator. -/
-def ParallelComparison
-    (eventMap : ∀ {C : Type} {D E : Diagram P k C}, MM3.ParallelEvent D E →
-      (D.complex ⟶ E.complex)) : Prop :=
-  Cx.Homotopic ((parallel (P := P) (k := k)).map eventMap) (parallelIdentity.map eventMap)
+/-- Cancel both parallel bigon endpoints by the equivalence with the named maps. -/
+def parallelReduction : Cx.LocalHomReduction
+    (parallelBigon (P := P) (k := k)).complex parallelBigon.complex
+    (Cx.single FoamCat.swapArcs 0) (Cx.single FoamCat.swapArcs 0) :=
+  .ofHEquivs FoamCat.RII.Parallel.equiv FoamCat.RII.Parallel.equiv
+
+/-- The actual parallel MM4 clip is homotopic to positive identity. -/
+theorem parallel_comparison :
+    Cx.Homotopic ((parallel (P := P) (k := k)).map ReidemeisterEvent.map)
+      (parallelIdentity.map ReidemeisterEvent.map) :=
+  FoamCat.RII.Parallel.projection_inclusion
+
+/-- Parallel MM4 extends through every presented exterior. -/
+theorem parallel_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic ((Movie.inContext H parallel).map ReidemeisterEvent.map)
+      ((Movie.inContext H parallelIdentity).map ReidemeisterEvent.map) :=
+  Movie.inContext_homotopic ReidemeisterEvent.map H parallel parallelIdentity
+    parallel_comparison
+
+/-- The actual reduced parallel MM4 coefficient is positive one. -/
+theorem parallel_coefficient :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (parallelReduction.bend (parallel.map ReidemeisterEvent.map)) = 1 :=
+  FoamCat.reduced_roundTrip_coefficient (FoamCat.swapArcs (P := P) (k := k))
+    (fun _ => false) (fun _ _ => rfl) FoamCat.RII.Parallel.equiv
+
+/-- The stationary parallel clip has reduced coefficient `+1` as well. -/
+theorem parallelIdentity_coefficient :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (parallelReduction.bend (parallelIdentity.map ReidemeisterEvent.map)) = 1 :=
+  FoamCat.reduced_identity_coefficient _ _ (fun _ _ => rfl) FoamCat.RII.Parallel.equiv
+
+/-- The reduced parallel MM4 coefficient is nonzero over a nontrivial ring. -/
+theorem parallel_coefficient_ne_zero [Nontrivial R] :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (parallelReduction.bend (parallel.map ReidemeisterEvent.map)) ≠ 0 :=
+  fun h => one_ne_zero (parallel_coefficient.symm.trans h)
 
 end ExoticS4.Gl2.Tangle.Movie.MM4

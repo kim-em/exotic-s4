@@ -14,7 +14,8 @@ performs R3 then its inverse. The clips below fix both uniform-sign braid
 endpoints and both time directions. `Event` has no constructed map evaluator.
 In particular the admitted `reidemeisterThree` theorem is never used to select
 maps. The normalized matrices and their cancellation homotopies are awaited
-from k4r3 (PR #184) and rmaps. Mixed signs, bent/rotated templates, geometric
+from k4r3 and rmaps. PR #184 deloops individual cubes and PR #243 proves
+both positive Gaussian pivots, without maps between the braid words. Mixed signs, bent/rotated templates, geometric
 realization, bending and the rank-one coefficient certificate remain open.
 These data alone prove no MM5 invariance statement.
 -/

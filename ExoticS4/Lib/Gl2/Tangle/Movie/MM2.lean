@@ -82,6 +82,18 @@ theorem negative_coefficient :
       (fun _ => false) (negativeReduction.bend (negative.map ReidemeisterEvent.map)) = 1 :=
   FoamCat.reduced_roundTrip_coefficient _ _ (fun _ _ => rfl) FoamCat.reidemeisterOneNeg
 
+/-- The stationary positive curl has the same reduced coefficient `+1`. -/
+theorem positiveIdentity_coefficient :
+    FoamCat.singleCoefficient ((FoamCat.curlStrand (P := P) (k := k)).shiftBy 1)
+      (fun _ => false) (positiveReduction.bend (positiveIdentity.map ReidemeisterEvent.map)) = 1 :=
+  FoamCat.reduced_identity_coefficient _ _ (fun _ _ => rfl) FoamCat.reidemeisterOnePos
+
+/-- The stationary negative curl also tests to `+1` after cancellation. -/
+theorem negativeIdentity_coefficient :
+    FoamCat.singleCoefficient ((FoamCat.curlStrand (P := P) (k := k)).shiftBy (-1))
+      (fun _ => false) (negativeReduction.bend (negativeIdentity.map ReidemeisterEvent.map)) = 1 :=
+  FoamCat.reduced_identity_coefficient _ _ (fun _ _ => rfl) FoamCat.reidemeisterOneNeg
+
 /-- The tested reduced MM2 coefficient is nonzero over a nontrivial ring. -/
 theorem positive_coefficient_ne_zero [Nontrivial R] :
     FoamCat.singleCoefficient ((FoamCat.curlStrand (P := P) (k := k)).shiftBy 1)

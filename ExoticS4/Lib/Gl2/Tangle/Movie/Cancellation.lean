@@ -54,6 +54,14 @@ theorem reduced_roundTrip_coefficient (X : FoamCat P k C) (σ : X.E → Bool)
   (congrArg (singleCoefficient X σ) (Cx.single_homotopic_eq (Cx.reduced_roundTrip e))).trans
     (singleCoefficient_id X σ hσ)
 
+/-- The stationary clip also has coefficient `+1` after the same endpoint cancellation. -/
+theorem reduced_identity_coefficient (X : FoamCat P k C) (σ : X.E → Bool)
+    (hσ : X.web.Adm σ) {K : Cx (FoamCat P k C)} (e : Cx.HEquiv K (Cx.single X 0)) :
+    singleCoefficient X σ (e.inv ≫ (𝟙 K) ≫ e.hom) = 1 := by
+  simpa only [Category.id_comp] using
+    (congrArg (singleCoefficient X σ) (Cx.single_homotopic_eq e.inv_hom)).trans
+      (singleCoefficient_id X σ hσ)
+
 /-- The remaining local Hom certificate target, including its identity generator.
 No inhabitant is supplied: this includes the unproved `SimpleLocalHom.spans` bound
 and a `k`-valued homotopy-invariant functional, stronger than an `R`-valued entry. -/

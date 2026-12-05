@@ -10,10 +10,10 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 
 Bar-Natan Figure 11 (`mmA-bn.txt` l.1695–1699) distinguishes MM3
 (insertion then removal) from MM4 (removal then insertion). This module
-uses the actual antiparallel R2 matrices of PR #190. The circle term's
-cup-cap sphere coefficient vanishes, leaving exactly the surviving matching.
-Parallel R2, geometric oriented templates and the local Hom bound are still
-separate obligations. No arbitrary chain-map pair is declared to be an R2 event.
+uses the actual antiparallel R2 matrices of PR #190 and parallel matrices of
+PR #207. The circle term's cup-cap sphere coefficient vanishes, leaving exactly
+the surviving matching. Geometric oriented templates and the local Hom bound
+remain separate obligations. No arbitrary chain-map pair is declared to be an R2 event.
 -/
 
 @[expose] public noncomputable section
@@ -72,30 +72,44 @@ theorem antiparallel_coefficient_ne_zero [Nontrivial R] :
 def CertificateTarget : Prop :=
   FoamCat.CrossinglessCertificateTarget (FoamCat.swapArcs (P := P) (k := k))
 
-/-- Parallel R2's actual raw cube, matching `reidemeisterTwo_parallel`.
-Its movie map formulas are pending in rmaps PR #207. -/
-def parallelBigon : Diagram P k Bool :=
-  Diagram.compose FoamCat.bigonPerm FoamCat.bigonEmb
-    (.positive FoamCat.swapArcs false true Bool.false_ne_true)
-    (.negative FoamCat.swapArcs false true Bool.false_ne_true)
+/-- Parallel R2 insertion/removal using the named matrices of PR #207. -/
+def parallel : Movie (ReidemeisterEvent (P := P) (k := k)) r2Strands r2Strands :=
+  .then (.event .r2ParallelInsert) (.event .r2ParallelRemove)
 
-/-- Fixed pending parallel-R2 endpoints. No map evaluator is constructed here. -/
-inductive ParallelEvent : {C : Type} → Diagram P k C → Diagram P k C → Type
-  | insert : ParallelEvent r2Strands parallelBigon
-  | remove : ParallelEvent parallelBigon r2Strands
+/-- The stationary clip for parallel MM3, on exactly the same matching. -/
+def parallelIdentity : Movie (ReidemeisterEvent (P := P) (k := k))
+    r2Strands r2Strands := .identity r2Strands
 
-/-- The parallel MM3 clip, awaiting its explicit event matrices. -/
-def parallel : Movie (ParallelEvent (P := P) (k := k)) r2Strands r2Strands :=
-  .then (.event .insert) (.event .remove)
+/-- The explicit parallel MM3 map is positive identity exactly (F l.1272–1283). -/
+theorem parallel_map : (parallel (P := P) (k := k)).map ReidemeisterEvent.map =
+    (parallelIdentity (P := P) (k := k)).map ReidemeisterEvent.map :=
+  FoamCat.RII.Parallel.inclusion_projection
 
-/-- The stationary clip for parallel MM3. -/
-def parallelIdentity : Movie (ParallelEvent (P := P) (k := k)) r2Strands r2Strands :=
-  .identity r2Strands
+/-- Parallel MM3 uses the same identity reduction on the surviving matching. -/
+theorem parallel_comparison :
+    Cx.Homotopic ((parallel (P := P) (k := k)).map ReidemeisterEvent.map)
+      (parallelIdentity.map ReidemeisterEvent.map) :=
+  reduction.reflect (.of_eq (congrArg reduction.bend parallel_map))
 
-/-- Exact target for a future concrete parallel-R2 evaluator, not an assumption. -/
-def ParallelComparison
-    (eventMap : ∀ {C : Type} {D E : Diagram P k C}, ParallelEvent D E →
-      (D.complex ⟶ E.complex)) : Prop :=
-  Cx.Homotopic ((parallel (P := P) (k := k)).map eventMap) (parallelIdentity.map eventMap)
+/-- The parallel MM3 homotopy extends through every presented exterior. -/
+theorem parallel_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic ((Movie.inContext H parallel).map ReidemeisterEvent.map)
+      ((Movie.inContext H parallelIdentity).map ReidemeisterEvent.map) :=
+  Movie.inContext_homotopic ReidemeisterEvent.map H parallel parallelIdentity
+    parallel_comparison
+
+/-- The surviving constant-false parallel matching coefficient is positive one. -/
+theorem parallel_coefficient :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k))
+      (fun _ => false) ((parallel (P := P) (k := k)).map ReidemeisterEvent.map) = 1 :=
+  (congrArg (FoamCat.singleCoefficient FoamCat.swapArcs (fun _ => false))
+    parallel_map).trans
+    (FoamCat.singleCoefficient_id FoamCat.swapArcs (fun _ => false) (fun _ _ => rfl))
+
+/-- The tested parallel MM3 coefficient is nonzero over a nontrivial ring. -/
+theorem parallel_coefficient_ne_zero [Nontrivial R] :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k))
+      (fun _ => false) ((parallel (P := P) (k := k)).map ReidemeisterEvent.map) ≠ 0 :=
+  fun h => one_ne_zero (parallel_coefficient.symm.trans h)
 
 end ExoticS4.Gl2.Tangle.Movie.MM3

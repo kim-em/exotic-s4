@@ -24,17 +24,21 @@ are the frozen endpoints in `blueprint/blueprint-movies.md`, F l.1272–1283.
 |---|---|---|
 | `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Full local Hom certificate and geometric oriented variants. |
 | `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Full local Hom certificate and geometric oriented variants. |
-| `Movie/MM3.lean` | Antiparallel matching-side clip equals identity exactly; local reduction, coefficient `+1`, and locality. | Parallel evaluator (#207), full local Hom certificate and geometric variants. |
-| `Movie/MM4.lean` | Both named #190 maps equal the corresponding maps of #194's explicit equivalence. This proves the actual bigon-side homotopy, its reduction, reduced coefficient `+1`, and locality. | Parallel evaluator (#207), full local Hom certificate and geometric variants. |
+| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | Full local Hom certificate, ETW dictionary and geometric variants. |
+| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | Full local Hom certificate, ETW dictionary and geometric variants. |
 | `Movie/MM5.lean` | Both uniform-sign braid words have explicit R3/inverse clips and stationary clips as formal movies. | No evaluator is constructed. #184 deloops each individual cube but does not supply R3 maps between words. Await k4r3/rmaps; mixed signs, geometric variants and the full certificate remain open. |
 
-Parallel MM3/MM4 clips have fixed actual endpoints and their own **unevaluated** event
-family. MM5 likewise has no supplied evaluator. These definitions assert no invariance.
-No map is chosen from the admitted parallel-R2 or R3 existence theorems.
+Parallel MM3/MM4 now use the actual shared `ReidemeisterEvent` constructors and
+named maps merged in #207. The former unevaluated parallel-event family is removed.
+MM5 still has no supplied evaluator: #243 proves the second positive Gaussian pivot,
+but actual R3 maps between braid words remain unconstructed. No map is chosen from
+the admitted R3 existence theorem.
 
 `Movie/Cancellation.lean` reuses the shared `SingleHom.lean` equality lemma and checks
 the actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses the explicit
-homotopy equivalences, not an existence witness. The coefficient is `1` and is proved
+homotopy equivalences, not an existence witness. Both the round-trip and stationary
+MM2/MM4 clips test to coefficient `1` after the same cancellation. The round-trip
+coefficient is proved
 nonzero when `R` is nontrivial. `CrossinglessCertificateTarget` and each MM1–MM4
 `CertificateTarget` explicitly state the **unconstructed** `k`-valued `SimpleLocalHom`
 with identity generator: its spanning bound and scalar functional have not been supplied.
