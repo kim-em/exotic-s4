@@ -54,11 +54,8 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    `Khovanov/{Merge, Split, Frobenius}` and `NilPreFoam/Evaluation` are the natural tools.
    Also not formalized: the equivalence of gl₂ foams with Bar-Natan cobordisms
    (Beliakova-Hogancamp-Putyra-Wehrli, arXiv:1903.12194, Thm 1.2) that F l.1213-1219 relies on.
-2. **Grading.** `Arc₀.homDeg` is defined through the basis. Not proved: the pieces form an
-   internal direct sum (follows from `dotted₀Basis` by partitioning the index set); composition is
-   additive in the degree (follows from `lam_mul_lam_mul_theta` and
-   `∑_K 2 (g(K) + n_{τρ}(K) - 1) = m - c_ρ - c_τ + c_{τρ}`). An intrinsic alternative: for graded
-   pigments (`r b` of degree 1), `f` has degree `d` when its values have degree `d - m`.
+2. **Grading.** Done in `Grading.lean` and `GradedFibre.lean`: `Arc₀` is a `ℤ`-graded `k`-linear
+   category with the ranks of F:2.2.
 3. **Noncrossing matchings.** Done in `Matching.lean`. The object of a matching depends on a
    reference matching `r`; Homs do not (`Matching.toArc_perm`).
 4. **`FunctorialGl2Theory` instance (C1).** Needs `disk m` as a `DGCat` with Hom
