@@ -37,6 +37,9 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   prime₁ : p₁.Prime
   prime₂ : p₂.Prime
   distinct : p₁ ≠ p₂
+  /-- "For an odd prime `p ≥ 5`" (X l.951). -/
+  five_le₁ : 5 ≤ p₁
+  five_le₂ : 5 ≤ p₂
   /-- The knot-bar sphere (C6). -/
   sphere : KnotBarSphere p₁ p₂
   /-- The pin (C7). -/
