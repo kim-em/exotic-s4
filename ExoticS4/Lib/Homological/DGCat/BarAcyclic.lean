@@ -154,13 +154,13 @@ theorem barTensor_acyclic {K : Type} [Field K] {D : DGCat K}
 
 /-! ### Additivity of the maps induced by objectwise linear maps -/
 
-theorem mapStep_add (o : Bool) {W W' : C.Obj → GComplex k}
+private theorem mapStep_add (o : Bool) {W W' : C.Obj → GComplex k}
     (g₁ g₂ : ∀ c, (W c).V →ₗ[k] (W' c).V) (c : C.Obj) :
     mapStep o (fun c => g₁ c + g₂ c) c = mapStep o g₁ c + mapStep o g₂ c := by
   refine barStep_ext fun c' a t => ?_
   simp only [mapStep_gen, LinearMap.add_apply, map_add]
 
-theorem mapT_add (o : Bool) {L L' : C.LeftModule}
+private theorem mapT_add (o : Bool) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
     ∀ (s : ℕ) (c : C.Obj), mapT o (fun c => g₁ c + g₂ c) s c =
       mapT o g₁ s c + mapT o g₂ s c
@@ -169,19 +169,19 @@ theorem mapT_add (o : Bool) {L L' : C.LeftModule}
     (congrArg (fun f => mapStep o f c) (funext fun c => mapT_add o g₁ g₂ s c)).trans
       (mapStep_add o (mapT o g₁ s) (mapT o g₂ s) c)
 
-theorem mapLayerW_add (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
+private theorem mapLayerW_add (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
     (g₁ g₂ : ∀ c, (W c).V →ₗ[k] (W' c).V) :
     mapLayerW o M (fun c => g₁ c + g₂ c) = mapLayerW o M g₁ + mapLayerW o M g₂ := by
   refine layerW_ext fun c m t => ?_
   simp only [mapLayerW_gen, LinearMap.add_apply, map_add]
 
-theorem mapLayer_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+private theorem mapLayer_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) (s : ℕ) :
     mapLayer o M (fun c => g₁ c + g₂ c) s = mapLayer o M g₁ s + mapLayer o M g₂ s :=
   (congrArg (fun f => mapLayerW o M f) (funext fun c => mapT_add o g₁ g₂ s c)).trans
     (mapLayerW_add o M (mapT o g₁ s) (mapT o g₂ s))
 
-theorem barMapV_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+private theorem barMapV_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g₁ g₂ : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
     barMapV o M (fun c => g₁ c + g₂ c) = barMapV o M g₁ + barMapV o M g₂ := by
   refine barTensor_ext fun s x => ?_
