@@ -374,6 +374,8 @@ import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.DoubleTwistDiscriminant
+import ExoticS4.Paper.Characters.DoubleTwistGeneric
+import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.Galois

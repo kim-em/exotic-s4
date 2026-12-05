@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwist
+import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.External
@@ -33,6 +34,8 @@ import ExoticS4.Paper.Characters.Galois
   knot, sign recovery from squared traces, and the density argument.
 * `ExoticS4.Paper.Characters.DoubleTwistCurve`: constancy of rational families for both signs,
   from the squarefree discriminant and the positive genus of the double cover.
+* `ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation`: representations at a
+  transcendental word trace, with nonzero longitude parameter for each nonzero power.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/
