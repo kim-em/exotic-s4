@@ -6,6 +6,7 @@ module
 public import ExoticS4.Paper.Sewing
 public import ExoticS4.Paper.Annular
 public import ExoticS4.Lib.Algebra.Toolkit
+public import ExoticS4.Lib.Homological.Survival
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
@@ -122,10 +123,17 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   kOf_deg : kOf ∈ (Kf.obj ptf).deg 0 0
   /-- The final localization `W^clv → W^fin` (X l.8165). -/
   fin : GComplex.Hom S.Wclv (DGCat.barTensor Nf Kf)
-  /-- The seam-volume involution `u` of (10.1) (nodes III.20, III.21; X l.6281-6313,
-  6359-6379): `u = ∏ b_i / ∏ t_e` with `b_i² = ∏_{e ∋ i} t_e`, acting on `H N_f`. -/
-  u : (Nf.obj ptf).H →ₗ[k] (Nf.obj ptf).H
-  u_sq : ∀ ξ, u (u ξ) = ξ
+  /-- The splitting of `R_f`, `N_f`, `K_f` into the two eigen-sectors of the seam-volume
+  involution `u` of (10.1) (nodes III.20, III.21, IV.11; X l.6359-6379, 8039-8094):
+  `u = ∏ b_i / ∏ t_e` with `b_i² = ∏_{e ∋ i} t_e`, so `u² = 1`; `u` is central on the cohomology
+  of the sewn algebra (X l.8050-8066), and "splitting the regular module by the `p_χ` splits
+  its endomorphism algebra ... each algebra from `F₁` through `F₂` to `R` splits into these
+  factors" (X l.8068-8072). In one colour there is one sign; `true` is the positive sector.
+
+  The involution is recorded through the splitting it induces, an algebra-level datum
+  compatible with the module actions, and not as a linear involution of a single cohomology
+  group (review item 3). -/
+  sectors : DGCat.SectorSplitting Rf Nf Kf
   /-- **Theorem 10.6**, first sentence (node III.22; X l.6380): "Both `N` and `N_f` have
   cohomology in `δ ≥ 0`." -/
   thm_10_6_N : S.N.CohGE 0
@@ -139,7 +147,7 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   thm_10_6_degree : ∀ a, scal a ∈ (Nf.obj ptf).Hδ 0
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
-  thm_10_6_positive : ∀ a, u (scal a) = scal a
+  thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (scal a) = 0
   /-- Node G.1, second half (X l.8171-8173): "By Theorem 10.6 this insertion in the polygon
   coefficient is `t^j`, paired with `k_O` on the other side." -/
   fin_torus : ∀ j : ℕ,

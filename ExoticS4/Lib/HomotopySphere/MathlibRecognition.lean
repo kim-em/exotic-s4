@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.HomotopySphere.Main
 public import ExoticS4.Lib.HomotopySphere.MathlibComparison
+public import ExoticS4.Lib.HomotopySphere.Finiteness
 
 /-!
 # Homotopy-sphere recognition in terms of Mathlib's singular homology
@@ -112,5 +113,28 @@ theorem isZero_singularHomology_two_of_euler
   have hs : Subsingleton (singularHomology ℚ X 2) := Module.finrank_zero_iff.1 h2
   rw [isZero_singularHomology_iff]
   exact H2_of_rational ((singularHomologyEquiv ℚ X 2).toEquiv.subsingleton_congr.1 hs)
+
+section Finite
+
+open scoped Manifold ContDiff
+
+/-- The zeroth rational singular homology of a path-connected space is finite-dimensional. -/
+theorem finite_singularHomology_zero (X : Type) [TopologicalSpace X] [PathConnectedSpace X] :
+    Module.Finite ℚ (singularHomology ℚ X 0) :=
+  have e : SingularChains.Homology ℚ X 0 ≃ₗ[ℚ] ℚ :=
+    (AugmentedSingular.Paths.hom0 (k := ℚ) (X := X)).some
+  Module.Finite.equiv ((singularHomologyEquiv ℚ X 0).trans e).symm
+
+/-- The rational singular homology of a compact smooth manifold without boundary is
+finite-dimensional in positive degrees. -/
+theorem finite_singularHomology_succ_of_manifold {E H : Type} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [I.Boundaryless] (X : Type) [TopologicalSpace X] [ChartedSpace H X] [CompactSpace X]
+    [T2Space X] [IsManifold I ∞ X] (i : ℕ) : Module.Finite ℚ (singularHomology ℚ X (i + 1)) :=
+  have : FiniteDimensional ℚ (SingularChains.Homology ℚ X (i + 1)) :=
+    finiteDimensional_homology_of_manifold (X := X) I (i + 2)
+  Module.Finite.equiv (singularHomologyEquiv ℚ X (i + 1)).symm
+
+end Finite
 
 end ExoticS4.HomotopySphere

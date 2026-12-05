@@ -17,7 +17,7 @@ The target is the model `𝕊⁴` of `Mathlib/Geometry/Manifold/PoincareConjectu
 ## Route
 
 Neither Mathlib nor TauCeti has the Poincaré duality / Whitehead chain for manifolds, so the
-98 files here are a port of the import closure of
+files here are a port of the import closure of
 `OAI.AlgebraicTopology.HomotopySphere.Recognition` and
 `OAI.AlgebraicTopology.AugmentedSingular.FourManifold` from the OpenAI mathematics library
 (https://github.com/openai/math, Apache 2.0, Lean v4.34.1), with an attribution header in each
@@ -45,7 +45,7 @@ a few renamed lemmas. The Mathlib style linters are switched off in the ported f
   `isZero_singularHomology_two_of_euler` (from `Module.Finite ℚ (singularHomology ℚ X 2)` and
   `Σ_{i<5} (-1)^i finrank H_i(X; ℚ) = 2`).
 
-`ExoticS4/Lib/Interfaces/HomotopySphere.lean` is proved from these, except `ratHomology_finite`.
+`ExoticS4/Lib/Interfaces/HomotopySphere.lean` is proved from these and `Finiteness.lean`.
 
 ## Conventions the caller must match
 
@@ -57,13 +57,17 @@ a few renamed lemmas. The Mathlib style linters are switched off in the ported f
   covers (`HasEulerCharacteristic.open_cover`).
 * Universe: `X : Type` only.
 
+## Finiteness
+
+`Finiteness.lean`: `finiteDimensional_homology_of_manifold`, the rational homology of a compact
+smooth boundaryless manifold is finite-dimensional. The manifold is a retract of a finite union
+of open balls in a Euclidean space (`OAI.DifferentialTopology.exists_retract_of_manifold`, ported
+with its 15-file closure into `DifferentialTopology/` and `GeometricTopology/`), and finite
+unions of convex open sets have finite homology by Mayer-Vietoris
+(`exists_euler_biUnion_convex`). This is the one place where smoothness is used.
+
 ## Remaining
 
-* `ratHomology_finite` (node T.1) in `Lib/Interfaces/HomotopySphere.lean`. The recognition uses
-  only `Module.Finite ℚ (H₂(X; ℚ))`, needed because `Module.finrank` is zero on
-  infinite-dimensional spaces, so `eulerChar4 X = 2` alone does not give `H₂(X; ℚ) = 0`. Neither
-  the ported library nor a search of TauCeti turned up finite generation of the homology of a
-  compact manifold. Two ways to close it: prove it in general (compact manifolds are Euclidean
-  neighbourhood retracts), or have the construction side supply finiteness for the specific
-  manifold, where it falls out of the Mayer-Vietoris computation of `χ`.
-* Universe-polymorphic statements, if a caller needs `M : Type u`.
+Nothing on the recognition path: `ExoticS4/Lib/Interfaces/HomotopySphere.lean` and
+`ExoticS4/Lib/Topology/Manifold4.lean` have no `sorry`. Possible follow-up: universe-polymorphic
+statements, if a caller needs `M : Type u`.
