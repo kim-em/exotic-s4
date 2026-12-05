@@ -460,6 +460,26 @@ construction `Cx.mapNatTrans` in `CxNatural.lean` acts diagonally and proves nat
 with all matrices, including the differential. Both modules have no sorry. The geometric
 identification of the sweep clips with closures of movies retaining those marks remains.
 
+`SweepAround/ContextGrading.lean` splits the degree of a context resolution into
+its spectator (internal) degree and the degree of the hole (external). Both are
+preserved independently by every placed local chain map, including through closure
+and regluing. Local support conditions also lift through contexts, separately from
+the existing spectator-state support theorem.
+
+`SweepAround/R1Clips.lean` proves MWW Lemma 3.8 (`k7-mww.txt`, lines 511–517)
+for all four actual rmaps R1 event movies in every presented context: internal degree
+is preserved and both external endpoint degrees are zero on support. Forbidden
+external-degree entries vanish exactly. The existing quantum shifts `1` and `-1`
+are retained; no new R1 maps or framing identifications are introduced.
+`SweepAround/ZeroSupport.lean` proves the endpoint matrix reduction of MWW §3.6
+(lines 713–722), and `r1_sandwich_gradePart` applies it to actual placed R1 maps:
+the intervening matrix can be replaced by its grade-preserving part. This reduction
+needs no filtration assumption; multiplicativity of grade-preserving parts still
+requires the separate local filtration inputs in `Filtration.lean`. The restricted
+middle matrix is not asserted to be a chain map. All three modules have no sorry.
+These are presented R1 clips, not a geometric realization of the full sweep (3.1).
+No discrepancy with the cited paper statements was found.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
