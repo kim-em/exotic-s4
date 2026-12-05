@@ -29,6 +29,7 @@ import ExoticS4.Lib.ArcGroup.JetNormalGeneration
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.ProjectiveQuotientJets
 import ExoticS4.Lib.ArcGroup.RationalFixedVectors
 import ExoticS4.Lib.ArcGroup.RationalJetAction
 import ExoticS4.Lib.ArcGroup.RationalProjectiveAction
@@ -377,6 +378,7 @@ import ExoticS4.Lib.Topology.TorusBallCompression
 import ExoticS4.Main
 import ExoticS4.Paper.Annular
 import ExoticS4.Paper.AnnularClosure
+import ExoticS4.Paper.AnnularProjectiveQuotient
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.Descent
