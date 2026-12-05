@@ -36,14 +36,18 @@ variable {k : Type} [Field k] [CharZero k]
 /-- **Vacuum sewing for a knot-bar sphere** (paper X, Part II; nodes II.5-II.21). -/
 structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂)
     (pin : MatchedPin k K.bars) where
+  /-- The fixed-decomposition filling map (F l.275-286) for this knot-bar sphere and its
+  chosen cut only. All required comparisons are enumerated in this structure (X l.8162-8171),
+  rather than assumed for arbitrary decompositions. -/
+  eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY
   /-- Sweep operators on `C(Y)` (Theorem F:4.4), used to define the localizations and the
   width (node II.5; X l.1984-2028). -/
-  sweeps : SweepTheory k (G.eval K.X K.o K.cutY).face
+  sweeps : SweepTheory k eval.face
   /-- `W^ini`: the sewing along `Y` and the Heegaard pages, localized at the pinned values of
   the paired sweeps of external words (node II.5; X l.1984-2028). -/
   Wini : GComplex k
   /-- The comparison `V(X) → W^ini` (X l.2023-2024). -/
-  toIni : GComplex.Hom (G.eval K.X K.o K.cutY).V Wini
+  toIni : GComplex.Hom eval.V Wini
   /-- The width-zero sewing (node II.5; X l.2025-2028). -/
   Wzero : GComplex k
   /-- The inclusion of width zero. -/
@@ -91,8 +95,8 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   pt : R.Obj
   /-- The localization map from the endomorphisms of the empty link on `Y` to `R`. -/
   locEnd : GComplex.Hom
-    ((G.eval K.X K.o K.cutY).face.C.Hom (G.eval K.X K.o K.cutY).face.vacObj
-      (G.eval K.X K.o K.cutY).face.vacObj) (R.Hom pt pt)
+    (eval.face.C.Hom eval.face.vacObj
+      eval.face.vacObj) (R.Hom pt pt)
   /-- The external words of the three bars as sweep words (X l.1997-2003): "An external word on
   a knot page reads in its bar, up to conjugacy, as a word in a single link, companion or
   free-pair group, or as the external circle `d` with either orientation. On page 45 use
@@ -115,7 +119,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
     ∀ c : k, c ≠ (pin.ρ i g).val.trace ^ 2 →
       ∃ y z, (R.Hom pt pt).d y = 0 ∧
         (R.comp pt pt pt).f (y ⊗ₜ locEnd.f (sweeps.vacValue (extWord i g) -
-          c • (G.eval K.X K.o K.cutY).face.C.id (G.eval K.X K.o K.cutY).face.vacObj)) =
+          c • eval.face.C.id eval.face.vacObj)) =
         R.id pt + (R.Hom pt pt).d z
   /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
   capWord : sweeps.Word
@@ -130,12 +134,12 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   This reads the two quoted sentences as saying that the torus pair inserted at the face is
   isotopic in `Z` to a parallel pair in the cap; the source does not display the isotopy. -/
   torus_sweep : ∀ j : ℕ, ∃ z,
-    ((G.eval K.X K.o K.cutY).capPos.act (G.eval K.X K.o K.cutY).face.vacObj
-        (G.eval K.X K.o K.cutY).face.vacObj).f
-      ((G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) j ⊗ₜ
+    (eval.capPos.act eval.face.vacObj
+        eval.face.vacObj).f
+      (eval.torusPos (K.cap 0) (K.cap_pos 0) j ⊗ₜ
         sweeps.vacValue capWord) =
-    (G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) (j + 1) +
-      ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj).d z
+    eval.torusPos (K.cap 0) (K.cap_pos 0) (j + 1) +
+      (eval.capPos.obj eval.face.vacObj).d z
   /-- The vacuum algebra of seam `i`. -/
   seamAlg : Fin 8 → DGCat k
   /-- The vacuum algebra of slot `e`. -/
@@ -181,15 +185,15 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- Paste the marked product cap into the original positive piece (F:1.1(4), F l.275-280).
   This map, and the next marking equation, connect the local model to actual fillings. -/
   capToPos : GComplex.Hom polygonCap.C
-    ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj)
+    (eval.capPos.obj eval.face.vacObj)
   /-- Ordinary filling marking: the local iterated pair is the actual parallel-pair filling
   on the positive side (X l.8164-8169). This is geometric input, not a claim inferred from
   the names of arbitrary cycles or from preservation of the empty vector. -/
   capToPos_marked : ∀ j,
     capToPos.mapH (polygonCap.cls j) =
-      ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj).cls
-        ((G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) j)
-        ((G.eval K.X K.o K.cutY).torusPos_closed (K.cap 0) (K.cap_pos 0) j)
+      (eval.capPos.obj eval.face.vacObj).cls
+        (eval.torusPos (K.cap 0) (K.cap_pos 0) j)
+        (eval.torusPos_closed (K.cap 0) (K.cap_pos 0) j)
   /-- Pasting into the cleaved positive piece, with its knot exterior changed by Theorem 6.8
   while the polygon cap remains an argument (X l.3764-3774, 8170-8171). -/
   capToN : GComplex.Hom polygonCap.C (N.obj pt)
@@ -202,10 +206,10 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   Unlike the old G.1 field, this specifies the comparison on every local coefficient. -/
   cap_initial : zeroIncl.mapH ∘ₗ capToZero =
     toIni.mapH ∘ₗ
-      (DGCat.barPairWith (G.eval K.X K.o K.cutY).capPos
-        (G.eval K.X K.o K.cutY).capNeg (G.eval K.X K.o K.cutY).face.vacObj
-        (G.eval K.X K.o K.cutY).emptyNeg (G.eval K.X K.o K.cutY).emptyNeg_closed
-        (G.eval K.X K.o K.cutY).emptyNeg_deg).mapH ∘ₗ capToPos.mapH
+      (DGCat.barPairWith eval.capPos
+        eval.capNeg eval.face.vacObj
+        eval.emptyNeg eval.emptyNeg_closed
+        eval.emptyNeg_deg).mapH ∘ₗ capToPos.mapH
   /-- The local cap is pasted with empty arrows at all interfaces, so its width-zero
   pasting factors through the neutral inclusion (X l.8165-8168). This concerns local cap
   coefficients, not every filling with empty exterior boundary. -/
@@ -249,10 +253,10 @@ theorem cap_proj (x : S.polygonCap.C.H) :
 universal local pasting identity (X l.8164-8168; F l.275-280). -/
 theorem torus_width_zero (j : ℕ) :
     S.zeroIncl.mapH (S.torusZero j) =
-      S.toIni.mapH (G.torusClass K.X K.o K.cutY (K.cap 0) j) := by
+      S.toIni.mapH (S.eval.torusClass (K.cap 0) j) := by
   simpa only [LinearMap.comp_apply, torusZero, S.capToPos_marked,
-    DerivedGluingTheory.torusClass,
-    (G.eval K.X K.o K.cutY).fromLasagna_torus (K.cap 0) (K.cap_pos 0), DGCat.barClass]
+    ClosedEvaluation.torusClass,
+    S.eval.fromLasagna_torus (K.cap 0) (K.cap_pos 0), DGCat.barClass]
     using LinearMap.congr_fun S.cap_initial (S.polygonCap.cls j)
 
 /-- The old G.1 vacuum field, now a consequence of the neutral factorization and the
@@ -288,18 +292,18 @@ noncomputable abbrev Wclv : GComplex k := DGCat.barTensor S.N S.Kmod
 
 /-- The map `H V(X) → H W^clv` of X l.8162-8165: through `W^ini`, the inverse of the
 Theorem 5.A equivalence, the vacuum projection and the vertical reduction. -/
-noncomputable def toClv : (G.eval K.X K.o K.cutY).V.H →ₗ[k] S.Wclv.H :=
+noncomputable def toClv : S.eval.V.H →ₗ[k] S.Wclv.H :=
   S.vert ∘ₗ S.proj0.mapH ∘ₗ S.zeroToW.mapH ∘ₗ
     (LinearEquiv.ofBijective S.zeroIncl.mapH S.thm_5A).symm.toLinearMap ∘ₗ S.toIni.mapH
 
 /-- **Node G.1, first half** (X l.8162-8171): under `V(X) → W^clv` the class `c_j` of `j` torus
 pairs goes to the pairing of the `j`-th torus insertion in `N` with the empty filling `k_O`. -/
 theorem toClv_torusClass (j : ℕ) :
-    S.toClv (G.torusClass K.X K.o K.cutY (K.cap 0) j) =
+    S.toClv (S.eval.torusClass (K.cap 0) j) =
       DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
         S.kO_deg := by
   have h : (LinearEquiv.ofBijective S.zeroIncl.mapH S.thm_5A).symm
-      (S.toIni.mapH (G.torusClass K.X K.o K.cutY (K.cap 0) j)) = S.torusZero j := by
+      (S.toIni.mapH (S.eval.torusClass (K.cap 0) j)) = S.torusZero j := by
     rw [LinearEquiv.symm_apply_eq]
     exact (S.torus_width_zero j).symm
   simp only [toClv, vert, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]

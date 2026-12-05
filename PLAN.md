@@ -38,7 +38,7 @@ are added here.
    on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
    over all `G`: `G.lasagna.algebra` is a parameter, non-zero by
    `LasagnaTheory.empty_ne_zero` but not required to be Khovanov homology (it may be
-   `LasagnaAlgebra.scalar`), and the fields of `DerivedGluingTheory` hold with zero face
+   `LasagnaAlgebra.scalar`), and the local package does not exclude a chosen evaluation with zero face
    categories and caps, on which every torus class vanishes, so no detection
    setup exists on it (review item 4). It is over `ℂ`, not over every algebraically closed
    field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
@@ -81,7 +81,7 @@ are added here.
 |---|---|---|---|---|---|
 | C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory`, proved in `Lib/Gl2/Disk.lean` (matching objects only) | F.1-F.3 | L-XL |
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
-| C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
+| C3 | `DerivedGluingTheory k` (local inputs only) | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry); chosen evaluation is `VacuumSewing.eval` (C8) | F.1-F.6, includes C1, C2, C5; F.7-F.9 restricted to C8 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | field `sweeps` of C8 (no existence statement of its own: the interface has a formal instance, and sweeps need the face to be a circle times a page) | F.13-F.25 | XL |
 | C5 | `LasagnaTheory k`: a `LasagnaAlgebra k` with `span_empty`; `S`, `invariance`, `sphere_rank`, `torusPairs` are constructed from `Skein A X o ∅` (done, no sorry) | `Lib/Lasagna/Module.lean`; `Lib/Lasagna/{Surface,Filling,Skein,Map,Compress,Sphere,Torus}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴`, torus pairs; open: the algebra is a parameter (C5a) | XL |
 | C5a | `LasagnaAlgebra k` of Khovanov homology, then `khovanovLasagnaTheory : LasagnaTheory k` and the requirement `DerivedGluingTheory.lasagna = khovanovLasagnaTheory` | `Lib/Lasagna/Skein.lean`, `Lib/Lasagna/Module.lean` | none. BLOCKED on `Lib/Gl2`: `FunctorialGl2Theory` has only the disk categories on matching objects, with no crossings, link diagrams or cobordism maps, so no link homology can be extracted from it. Needs blueprint-F K.4 (sign-correct functoriality for tangle diagrams and movies), K.7 (sweep-around, MWW Theorem 1.1) and K.12's smooth movie theory (a framed link given as a subset of `S³` has a diagram; a surface in `S³ × I` has a movie). Consistency witness only: `LasagnaAlgebra.scalar` in `Lib/Lasagna/Scalar.lean`, which is not Khovanov homology | MWW Theorems 1.1, 4.4, 5.2: functorial link homology in `S³` with sweep-around, lasagna operations | XL |
@@ -92,6 +92,49 @@ are added here.
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
 | C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and the five dependent components | XL |
+
+### Endgame scope reduction (Astra Section 3 A/C)
+
+The local `DerivedGluingTheory` package retains `gl2` at `T = 0`, `disks`, and `lasagna`.
+Its existence node still requires characteristic zero. The closed evaluation is now
+`VacuumSewing.eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY`, for the single chosen
+knot-bar manifold and cut. The removed universal `eval` and decomposition `invariance`
+fields had no other consumers (`rg` audit of `ExoticS4/`). The required comparisons remain
+explicitly enumerated by `toIni`, `zeroIncl`/`thm_5A`, `zeroToW`, `incl0`/`proj0`,
+`prop_6_5`, `locMid`, `vertA`, and `PolygonModule.fin`; their torus compatibility fields
+are retained. `SweepTheory` still supplies its auxiliary weighted-colour sweep interface.
+This follows F l.284-286: fixed-decomposition evaluation needs no decomposition comparison.
+C3 alone now constructs only the local package; the chosen evaluation is a C8 obligation
+inside the existing joint `exists_detectionSetup` node.
+
+`Lib/Topology/TorusBallCompression.lean` adds an alternative endpoint, leaving `Main` on
+the ordinary lasagna route. `detect none` is the empty class; `detect (some c)` evaluates
+the opposite torus pair of **every** embedded torus cap `c` in the same fixed space `V`.
+The compression law quantifies over every containing smooth ball in `X`, regardless of cuts.
+The endpoint uses the existing missed-point theorem and stereographic ball construction;
+it does not assume diffeomorphism invariance of `V` or a detector on every manifold.
+
+Existing fields would supply an instance as follows:
+
+- Take `V = S.eval.V.H` for `S = D.sewing`, `v0` the image of the empty filling, `v1` the
+  image of `G.lasagna.torusPairs K.X K.o (K.cap 0) 1`, and `detect (some c)` the image under
+  `S.eval.fromLasagna` of `G.lasagna.torusPairs K.X K.o c 1`. This is defined for every cap.
+- `LasagnaTheory.torusPairs_zero` identifies the empty class, and `D.torus_detection`
+  restricted to indices `0,1` supplies independence. Alternatively apply `D.toFin` and use
+  `D.toFin_torusClass`, `D.page.scalFin_injective`, and `D.polygon.t_pow_linearIndependent`.
+- `S.eval.evalFilling_subst` (descended by `Skein.lift`), together with
+  `G.lasagna.span_empty`, supplies compression through the existing
+  `Skein.exists_mk_eq_smul_mk_empty` for a pair inside a ball. Compactness permits a radius
+  strictly below `1` in any containing open unit ball; multilinearity is already built into
+  the quotient. No new geometric assertion is hidden in this route.
+- A detector built directly on torus pairs could avoid C5/C5a, but must separately prove
+  the same **arbitrary-ball** compression law. Current `torus_sweep`, `torus_width_zero`,
+  `torus_vacuum`, `vert_torus`, and `fin_pair` only follow the displayed cap through the
+  specified comparisons (X l.8164-8172); they do not prove arbitrary-ball compression.
+
+No instance of this new endpoint is asserted. The C3/C8 construction and
+`exists_detectionSetup` remain admitted. No new discrepancy in the papers is claimed;
+the unit/torus compatibility obligation at X l.8168-8172 remains as documented in Section 4.
 
 Smaller carriers inside these: `FaceTheory`, `ClosedEvaluation`, `Excision`, `Cut`
 (`Lib/Gluing/Theory.lean`), `TorusCap` (`Lib/Lasagna/Module.lean`), `BarGroups`
@@ -196,9 +239,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.6 | reflection, adjunctions, turns F l.1455-1546 | `CoherentDiskAlgebra.turn`, `.turn_ff` | same | D+F (C2) | XL | F.4, F.5 | todo | dg shadow only |
 | F.7 | Def `C(M;p)`, `A(S)` F l.313-376 | `FaceTheory` | same | D (C3) | XL | F.4-F.6 | todo | closed faces only |
 | F.8 | Theorem F:1.1(1)-(3) F l.237-266 | `FaceTheory.generate`, `Excision`, `Excision.glue` | same | F | XL | F.7 | todo | (2) band adjoints not recorded |
-| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
+| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `VacuumSewing.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
 | F.10 | Lemma F:1.2 F l.726-860 | (inside C3 and C8) | | | XL | F.8, F.6 | todo | NO SEPARATE STATEMENT; used at X l.1997 for cut conventions |
-| F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | `DerivedGluingTheory.invariance` | same | F | XL | F.9, F.10 | todo | not used by Main |
+| F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | no constructor field | | | XL | F.9, F.10 | out of scope | universal decomposition invariance removed; F l.284-286 allows fixed-decomposition filling map |
 | F.12 | lifts, orbit decomposition F l.922-996 | `FaceTheory.Link` (lifted links) | same | D | L | F.8 | todo | orbit decomposition not recorded |
 | F.13 | Prop F:3.1 F l.1614-1724 | (inside C4) | `Lib/Gluing/Sweep.lean` | | XL | F.4-F.6, F.2 | todo | NO SEPARATE STATEMENT |
 | F.14 | Lemma F:3.2 F l.1734-1780 | (inside C4) | same | | L | F.13 | todo | NO SEPARATE STATEMENT; matrix part is an S target |
@@ -323,8 +366,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | S | IV.9-IV.11, III.22, H.13 | done | proved from the fields through `DGCat.sector_survival` |
 | G.1 | equality of images X l.8156-8173 | `Survival.ProductCap`, `VacuumSewing.cap_initial`, `.cap_neutral`, `.cap_vertical`, `PolygonModule.loc_cap_pair`, `.scalar_empty`, `.scalar_pair`; theorems `.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `.thm_10_6_torus`, `.fin_torus`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (conditional theorems and proof audit); todo (geometric cap/locality construction) | PR #92 (sec13): marked ProductCap defines all torusN/torusZero representatives; all four old G.1 fields are theorems. Powers follow from single-pair normalization. Page.diagram remains input until actual seam bars/rectification exist; proof audit in blueprint/sec12-13.md |
 | G.2 | Theorem 1.2 X l.269-272, 8156-8180 | `DetectionSetup.torus_detection` | `Paper/Detection.lean` | T | S | G.1, IV.12, III.19, A.1, A.2 | done | |
-| G.3a | Theorem 1.1(1) X l.273-280 | `DerivedGluingTheory.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
+| G.3a | Theorem 1.1(1) X l.273-280 | `ClosedEvaluation.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
 | G.3b | Theorem 1.1(2), not diffeomorphic X l.281-293 | `LasagnaTheory.isEmpty_diffeo_of_linearIndependent`, `DetectionSetup.isEmpty_diffeo` | `Lib/Lasagna/Module.lean`, `Paper/Detection.lean` | T | S | G.3a, C5 | done | ordinary route |
+| G.3ball | arbitrary-ball alternative, Astra Section 3 C; X l.62-64 | `TorusBallCompression.isEmpty_diffeo` | `Lib/Topology/TorusBallCompression.lean` | T | S | explicit detector, independence, arbitrary-ball compression | in-progress (endgame) | additional endpoint; instance still to be constructed |
 | G.3c | homeomorphic to `S⁴` X l.292-293 | none | | | | | | not needed: target is a homotopy equivalence |
 | G.4 | handles X l.297-300 | none | | | | F.26 | | not needed |
 | G.5 | embeddings X l.301-306 | none | | | | | | not needed |
