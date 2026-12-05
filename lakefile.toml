@@ -16,3 +16,5 @@ rev = "1b626015c500a5dcdeedabfe87e3fcd52cf28248"
 
 [[lean_lib]]
 name = "ExoticS4"
+# Build every module under ExoticS4/, so new files never need an import in ExoticS4.lean.
+globs = ["ExoticS4.+"]
