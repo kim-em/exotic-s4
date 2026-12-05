@@ -12,7 +12,7 @@ public import ExoticS4.Lib.ArcGroup.Jg
 
 `AnnularTheory k` is the structure parameter for the solid-torus (annular) link category of the
 derived theory and its comparison with graded representations of the arc group
-`J^g = GL₂[[u]]` (Theorem 7.1). Blueprint nodes II.1-II.4 and III.2-III.11.
+`J^g = {g ∈ GL₂[[u]] : det g constant}` and `J = PGL₂[[u]]` (Theorem 7.1). Blueprint nodes II.1-II.4 and III.2-III.11.
 
 **Interface warnings.**
 * Affine group schemes, their representation categories, Tannakian reconstruction and rational
@@ -78,9 +78,11 @@ structure AnnularTheory (k : Type) [Field k] where
   X l.4294-4398; external: Deligne-Milne, Theorem 2.11). -/
   Pi : Type
   [piGroup : Group Pi]
-  /-- The moving-wire homomorphism `ν : Π → GL₂[[u]]` (node III.4; X l.4363-4398). Lemma 7.4
+  /-- The moving-wire homomorphism `ν^g : Π^g → J^g` on `k`-points (node III.4;
+  X l.4363-4398), where `J^g(k) = {g ∈ GL₂(k[[u]]) : det g ∈ kˣ}` is
+  `ArcGroup.constDetSubgroup k` (X l.3884). Lemma 7.4
   (node III.5; X l.4399-4470) says `ν^* : Ad^* → O(U)₂` is an isomorphism. -/
-  nu : Pi →* GL (Fin 2) (PowerSeries k)
+  nu : Pi →* ArcGroup.constDetSubgroup k
   /-- The Iwahori-type subgroup `I^g`, the preimage of the Borel, reconstructed from the
   radial-strand category (nodes III.6, III.7; Lemmas 7.5, 7.6, Proposition 7.7,
   X l.4471-4745). -/
@@ -90,14 +92,19 @@ structure AnnularTheory (k : Type) [Field k] where
   /-- The constant of the affine Weyl element. -/
   weylConst : kˣ
   /-- **Lemma 7.8** (node III.8; X l.4755-4794): `ν(σ(x)) = w_c ν(x) w_c⁻¹` with
-  `w_c = [[0, 1], [c u, 0]]`. -/
-  lemma_7_8 : ∀ x : iwahori,
+  `w_c = [[0, 1], [c u, 0]]`. "The equation holds on projective matrices over Laurent series"
+  (X l.4761): it is an identity of matrices over `k[[u]]` up to a unit scalar `s`. -/
+  lemma_7_8 : ∀ x : iwahori, ∃ s : (PowerSeries k)ˣ,
     (!![0, 1; PowerSeries.C (weylConst : k) * PowerSeries.X, 0] :
-        Matrix (Fin 2) (Fin 2) (PowerSeries k)) * (nu x).val =
-      (nu (sigma x)).val * !![0, 1; PowerSeries.C (weylConst : k) * PowerSeries.X, 0]
-  /-- Node III.9 (X l.4796-4808): `ν` is surjective at each jet order. -/
-  nu_surjective : ∀ (N : ℕ) (g : GL (Fin 2) (PowerSeries k)), ∃ x : Pi, ∀ i j,
-    PowerSeries.trunc N ((nu x).val i j) = PowerSeries.trunc N (g.val i j)
+        Matrix (Fin 2) (Fin 2) (PowerSeries k)) * (nu x).val.val =
+      (s : PowerSeries k) •
+        ((nu (sigma x)).val.val * !![0, 1; PowerSeries.C (weylConst : k) * PowerSeries.X, 0])
+  /-- Node III.9 (X l.4796-4808): `ν` is surjective onto `J^g` at each jet order. (The paper
+  proves this for `P → J = PGL₂[[u]]`; the scalar torus gives the statement for `J^g`,
+  X l.4919-4922. It would be false for all of `GL₂(k[[u]])`: `diag(1 + u, 1)` has nonconstant
+  determinant.) -/
+  nu_surjective : ∀ (N : ℕ) (g : ArcGroup.constDetSubgroup k), ∃ x : Pi, ∀ i j,
+    PowerSeries.trunc N ((nu x).val.val i j) = PowerSeries.trunc N (g.val.val i j)
   /-- **Lemma 7.9** (node III.10; X l.4830-4913): `H^*(PGL₂[[u]], k) = k`. The cohomology is
   the Hochschild cohomology `ArcGroup.rationalCohomology` of the coordinate Hopf algebra
   `ArcGroup.PGL2Arc k` of the arc group with trivial coefficients; `H⁰ = k` is
@@ -107,17 +114,25 @@ structure AnnularTheory (k : Type) [Field k] where
   `ArcGroup.CohomologyOfRankTwoArcs k`, recorded here until that statement is proved. -/
   lemma_7_9 : ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k)
   /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
-  `Rep_gr(J^g)`, `J^g = GL₂[[u]]`; on points, `ν` is injective. -/
+  `Rep_gr(J^g)`, `J^g(A) = {g ∈ GL₂(A[[u]]) : det g ∈ Aˣ}`; on points, `ν` is injective. -/
   thm_7_1_injective : Function.Injective nu
-  /-- The defect `D = R(1)` of the derived comparison `L : D^b Rep_gr J → B`. -/
+  /-- The defect `D = R(1)` of the derived comparison `L : D^b Rep_gr J → B` (X l.3890-3895).
+  **Not yet tied to `Ann`**: the defining property `RL(X) ≃ D ⊗ X`, that is
+  `Hom_B(L X, L Y) ≃ RHom_J(X, D ⊗ Y)`, needs the derived category of rational `J`-modules
+  and is not typed. The fields below record only the consequences stated in Theorem 7.1. -/
   defect : GComplex k
   /-- The unit `1 → D`. -/
   defectUnit : GComplex.Hom (GComplex.unit k) defect
   /-- Theorem 7.1: "`cofib(1 → D)` in `δ ≥ 2`". -/
   thm_7_1_cofib : (GComplex.cone defectUnit).CohGE 2
-  /-- The action of the arc group on the cohomology of the defect. -/
-  defectAct : GL (Fin 2) (PowerSeries k) →* (defect.H ≃ₗ[k] defect.H)
-  /-- Theorem 7.1: "`(H²_δ D)^J = 0`". -/
+  /-- The action of `J(k) = PGL₂(k[[u]])` on the cohomology of the defect ("`D` has scalar
+  degree zero", X l.3896, so `J^g` acts through `J`). As `k[[u]]` is local, the `k`-points of
+  the group scheme `PGL₂[[u]]` are the quotient `GL₂(k[[u]]) / k[[u]]ˣ`. -/
+  defectAct : Matrix.ProjGenLinGroup (Fin 2) (PowerSeries k) →* (defect.H ≃ₗ[k] defect.H)
+  /-- The unit `1 → D` is `J`-equivariant for the trivial action on `1`: its image in
+  cohomology is invariant. -/
+  defectUnit_invariant : ∀ g c, defectAct g (defectUnit.mapH c) = defectUnit.mapH c
+  /-- Theorem 7.1: "`(H²_δ D)^J = 0`" (X l.3895, 4923-4926). -/
   thm_7_1_invariants : ∀ x ∈ defect.Hδ 2, (∀ g, defectAct g x = x) → x = 0
 
 attribute [instance] AnnularTheory.piGroup
