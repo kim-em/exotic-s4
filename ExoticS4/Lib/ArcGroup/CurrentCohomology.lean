@@ -23,7 +23,8 @@ trivial coefficients. The relative cochains are `Hom_{𝔰𝔩₂}(⋀ⁿ(u 𝔰
 The statement `RelativeCurrentCohomologyVanishes k` is a `Prop`-valued definition; it is proved
 for fields of characteristic zero as `relativeCurrentCohomologyVanishes` in
 `ExoticS4/Lib/ArcGroup/RelativeVanishing.lean`. The proof is a contracting homotopy in each
-loop-rotation weight `w > 0`: with `∂` the Koszul boundary of `u⁻¹ 𝔰𝔩₂[u⁻¹]` transported by the residue pairing with the trace form,
+loop-rotation weight `w > 0`: with `∂` the Koszul boundary of `u⁻¹ 𝔰𝔩₂[u⁻¹]` transported by the
+residue pairing with the trace form,
 
   `d ∂ + ∂ d = 2 w - ½ Ω`
 
