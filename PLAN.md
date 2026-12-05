@@ -79,7 +79,7 @@ are added here.
 
 | Task | Owner | Status | Scope |
 |---|---|---|---|
-| Environment lint and dependency cache | ci-lint | in-progress (ci-lint) | `lake lint`, existing-code lint baseline, manifest-keyed `.lake/packages` cache, CI timing comparison |
+| Environment lint and dependency cache | ci-lint | done (ci-lint) | [PR #103](https://github.com/kim-em/exotic-s4/pull/103): `lake lint`, explicit lint baseline, exact toolchain/manifest package cache; CI validation and step timings in the PR body |
 
 ## 2. Structure parameters still to be constructed
 
