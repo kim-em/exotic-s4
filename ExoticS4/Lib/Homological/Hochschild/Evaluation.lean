@@ -46,14 +46,15 @@ variable (E : Evaluation C V)
 def linearMap : Chains C →ₗ[k] V.V := lift C E.raw E.multilinear
 
 @[simp] theorem linearMap_mkQ (x : Raw C) :
-    E.linearMap ((relations C).mkQ x) = E.raw x := rfl
+    E.linearMap (Submodule.Quotient.mk x) = E.raw x := rfl
 
 @[simp] theorem linearMap_tensor (w : Word C) :
     E.linearMap (tensor C w) = E.raw (Finsupp.single w 1) := rfl
 
 theorem comm_tensor (w : Word C) :
     E.linearMap (boundary C (tensor C w)) = V.d (E.linearMap (tensor C w)) := by
-  simpa only [boundary_tensor, boundaryEval, linearMap_mkQ, linearMap_tensor] using E.equation w
+  simpa only [boundary_tensor, boundaryEval, Submodule.mkQ_apply, linearMap_mkQ,
+    linearMap_tensor] using E.equation w
 
 theorem comm (x : Chains C) : E.linearMap (boundary C x) = V.d (E.linearMap x) := by
   exact mem_of_tensors
@@ -127,5 +128,13 @@ takes the identity class to the specified length-zero component. -/
 theorem Evaluation.mapH_identityClass (E : Evaluation C V) (a : C.Obj) :
     E.chainMap.mapH (identityClass C a) =
       V.cls (E.raw (Finsupp.single (identityWord C a) 1)) (E.identity_value_closed a) := rfl
+
+/-- The marking contract for an independently prescribed insertion: identifying
+its actual length-zero word value suffices, without assuming the desired map on H. -/
+theorem Evaluation.mapH_identityClass_of_marking (E : Evaluation C V) (a : C.Obj)
+    (insertion : V.V) (hi : V.d insertion = 0)
+    (hmark : E.raw (Finsupp.single (identityWord C a) 1) = insertion) :
+    E.chainMap.mapH (identityClass C a) = V.cls insertion hi :=
+  (E.mapH_identityClass a).trans (V.cls_congr (E.identity_value_closed a) hi hmark)
 
 end ExoticS4.Hochschild

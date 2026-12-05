@@ -27,6 +27,7 @@ variable {k : Type} [CommRing k] {C : DGCat k} {V : GComplex k}
 `a` is `trace a (C.id a)`. These are local algebraic hypotheses, not a claimed
 geometric realization. -/
 structure BalancedInsertion (C : DGCat k) (V : GComplex k) where
+  /-- The endomorphism evaluation at each specified disk object. -/
   trace : ∀ a, (C.Hom a a).V →ₗ[k] V.V
   closed : ∀ a (g : Arrow C a a), V.d (trace a g.val) = 0
   homogeneous : ∀ a (g : Arrow C a a), trace a g.val ∈ V.deg 0 g.weight
@@ -132,6 +133,13 @@ theorem mapH_identityClass (a : C.Obj) :
       V.cls (T.trace a (C.id a)) (T.closed a (identityArrow C a)) := by
   simpa only [chainMap, evaluation, raw_single, one_smul, identityWord, cyclic,
     value, identityArrow] using T.evaluation.mapH_identityClass a
+
+/-- Identify the image with a separately prescribed marked insertion by checking
+the trace on the identity at chain level. -/
+theorem mapH_identityClass_of_marking (a : C.Obj) (insertion : V.V)
+    (hi : V.d insertion = 0) (hmark : T.trace a (C.id a) = insertion) :
+    T.chainMap.mapH (identityClass C a) = V.cls insertion hi :=
+  (T.mapH_identityClass a).trans (V.cls_congr (T.closed a (identityArrow C a)) hi hmark)
 
 end BalancedInsertion
 
