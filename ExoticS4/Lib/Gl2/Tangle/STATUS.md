@@ -114,3 +114,20 @@ See `PLAN.md` rows K.1c, K.1d, K.4.D, K.4.cert, C1.movie.
 2. Movie moves as local certificates (rank one Hom space after bending, plus one coefficient).
    Needs the Reidemeister and Morse chain maps as definitions (K.4.D).
 3. Movie-functor fields for `FunctorialGl2Theory`.
+
+## Commutator adapter (K.1d, k1d)
+
+`CxDG.lean` constructs `Cx.homComplex₀ K L` from all matrices, with differential
+`f ≫ d - d ≫ sgn f` and parity given by the difference of target and source
+degrees. It proves square-zero, the Leibniz rule, the internal grading, and that
+existing chain maps are cocycles and existing homotopies are precisely boundaries.
+`Cx.homComplexMap₀` makes the construction compatible with any linear functor,
+including specialization once the reduction of PR #119 is available.
+
+The subscript zero means that the input category's arrows preserve quantum degree;
+all homological degrees are present. `Cx.FinModel`, `finModel` and `dgCat₀` give a
+small object model using `Fin n` indices, as required by the current `DGCat` universe.
+This does not yet assemble arrows of every quantum degree. It also does not prove
+the normal-form comparison of generated foam lattices with `Arc₀`; K.1d remains
+incomplete. No claim about the geometric realization of the annular complex in
+PR #111 follows from this adapter.
