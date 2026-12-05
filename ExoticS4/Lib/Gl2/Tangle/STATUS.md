@@ -52,6 +52,7 @@ matrices instead of functions.
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
+| `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -97,7 +98,12 @@ The braid-form R3 endpoints are defined in `Reidemeister/Three.lean`: three-stra
 checkerboard stacking and both uniform-sign braid words. `decide` checks the local oriented
 smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The single theorem
 `ReidemeisterThree.reidemeisterThree` is admitted scaffolding. No normalized forward/inverse
-R3 matrices are selected from it. Mixed-sign variants and geometric realization remain open.
+R3 matrices are selected from it. `Reidemeister/ThreeResolution.lean` now proves the full
+nine-arc successor table and connects every signed cube vertex to it. Its `circleCylinder`
+and `circleVertexDelooping` construct actual foam matrices for the circle at positive `010` /
+negative `101`, on both sides, by five subdivision cylinders and local delooping. Gaussian
+elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
+variants and geometric realization remain open.
 
 ## The fibre `T = 0`
 
