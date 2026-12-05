@@ -15,6 +15,7 @@ in degree 0 and vanishes in positive degrees.
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
 | Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
 | Statement `RelativeCurrentCohomologyVanishes k` (step C below) | `CurrentCohomology.lean` |
+| Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
 Lemma 7.9 itself is **not proved**.
 
@@ -72,15 +73,54 @@ Why a proof is short in principle: `d` is an odd derivation and `∂` a second-o
 `d ∂ + ∂ d` has order at most 2 and kills `1`; so do `E` (weight) and `Ω`. The identity therefore
 only has to be checked on `⋀¹` and `⋀²`, a computation with the structure constants of `𝔰𝔩₂`.
 
-Formalisation plan for step C:
+### Formalisation of step C: state and plan
 
-1. Work with the truncations `𝔫_N = 𝔫 / u^{N+1}` (finite-dimensional), or directly with
-   alternating maps on `u 𝔤[u]`; cochains of weight `≤ N` agree.
-2. Define `∂` on alternating forms. Either through `ExteriorAlgebra` and
-   `CliffordAlgebra.contractLeft`, or as an explicit sum over the modes `x_a u^j`.
-3. Prove the Laplacian identity (order-two argument, or a direct mode computation).
-4. Deduce exactness of the relative complex. With full-dual cochains the complex is the product
-   over `w` of the weight parts, so weightwise homotopies assemble.
+Everything is done on alternating forms on `L = 𝔰𝔩₂[u]` (`PolyCurrents k`), the full dual, in the
+style of Tau Ceti's Chevalley-Eilenberg complex: operators are characterised by their commutation
+with interior products `ι_x` (`AlternatingMap.curryLeft`), and identities are proved by induction
+on the degree with `AlternatingMap.curryLeft_injective`.
+
+Done:
+
+| What | Where |
+|---|---|
+| `contract₂ t ω`, contraction with `t : L ⊗ L`; `ι_x` commutes with it | `Codifferential.lean` |
+| `codiff δ n`, the codifferential of a cobracket `δ : L → L ⊗ L`, with `ι_x ∂ ω = ι_{δ x} ω - ∂ ι_x ω` (`curryLeft_codiff_succ`) | `Codifferential.lean` |
+| `cobracket k`: `δ(z uᵐ) = ½ ∑_{i=1}^{m-1} ∑_a (x_a uⁱ) ⊗ ([z, x^a] u^{m-i})`; `currentCodiff` | `Cobracket.lean` |
+
+To do, in order:
+
+1. **Operators.** `E = u d/du` as a derivation of `L` and `L_E` on forms
+   (`ι_x L_E = L_E ι_x + ι_{E x}`); the Casimir `Ω = L_e L_f + L_f L_e + ½ L_h L_h` of the constant
+   currents, using Tau Ceti's Lie derivative on forms (`AlternatingMap.instLieRingModule`,
+   `curryLeft_lie`).
+2. **`∂` preserves relative cochains.** `δ` kills constants (`cobracket_const`) and is
+   equivariant for the constant `𝔰𝔩₂`; hence `[L_a, ∂] = 0` for constant `a` and `∂` preserves
+   forms vanishing on constants.
+3. **Laplacian identity** `D := d ∂ + ∂ d - 2 L_E + ½ Ω = 0` on forms vanishing on constants.
+   Three nested inductions on the degree:
+   * `R_x := ι_x D - D ι_x`. Using Cartan's formula `ι_x d = L_x - d ι_x`
+     (`curryLeft_d_succ`) and `curryLeft_codiff_succ`,
+     `ι_x (d∂ + ∂d) - (d∂ + ∂d) ι_x = [L_x, ∂] + [ι_{δ x}, d]`, and
+     `[ι_{a ⊗ b}, d] = ι_b L_a - L_b ι_a`.
+   * `S_{x,y} := ι_y R_x + R_x ι_y`, a sum of terms `ι ι L`, `ι ∂`-type.
+   * `ι_z S_{x,y} - S_{x,y} ι_z` is contraction with an element `c(x, y, z) ∈ L ⊗ L ⊗ L`.
+   So `D = 0` follows from: (a) `D = 0` on 1-forms, which is
+   `bracket(δ(z uᵐ)) = -2 (m - 1) z uᵐ`, i.e. the adjoint Casimir of `𝔰𝔩₂` is `4`;
+   (b) `R_x = 0` on 2-forms; (c) the antisymmetrisation of `c(x, y, z)` vanishes. Each of (a)-(c)
+   is a computation with the structure constants of `𝔰𝔩₂` and sums over mode splittings
+   `i + j = m`; it suffices to take `x, y, z` among the modes `e uᵐ, f uᵐ, h uᵐ`.
+   This replaces the "order at most two" argument, which is about multiplication operators and
+   is not available on full duals.
+4. **Inverting `L_E`.** On forms vanishing on constants, `L_E` is invertible in degree `≥ 1`:
+   `Q ω (x₁ u^{m₁}, …) = ω(…) / (m₁ + ⋯ + mₙ)`. `Q` commutes with `d` and with constants. Needs a
+   construction of alternating maps on `k[u] ⊗ 𝔤 ≅ ℕ →₀ 𝔤` from their values on modes
+   (Mathlib: `MultilinearMap` on `DFinsupp`/`Finsupp`, or base change to `k[t]` and formal
+   integration of `t ↦ ω(x₁(t u), …, xₙ(t u))`).
+5. **Conclusion.** For a relative cocycle `ω` of degree `n + 1`: `Ω ω = 0`, so
+   `ω = d (½ ∂ Q ω)` and `½ ∂ Q ω` is a relative cochain. This gives
+   `RelativeCurrentCohomologyVanishes k` through
+   `TauCeti.LieModule.Cohomology.relativeCochainComplex`.
 
 ## Characteristic p
 
