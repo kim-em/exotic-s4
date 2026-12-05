@@ -217,8 +217,9 @@ it does not make those theorems consequences of matching-object categories.
   submersion of the framed germ. `dense_transverseLevels` uses the actual carrier's
   regular-level atlas, Sard for the restricted height, and the tangent-kernel equation
   to obtain rank three for `(S.f, height)`. It needs no new germ dictionary assumption
-  and concerns closed surfaces without input holes. Two concrete targets remain admitted:
-  `isotopic_local_generation`, `exists_isotopic_balls_off_cut`. Definitions of
+  and concerns closed surfaces without input holes. `exists_isotopic_balls_off_cut`
+  is proved by constructed disjoint disc configurations and finite supported local factors.
+  The concrete target `isotopic_local_generation` remains admitted. Definitions of
   `TransverseLevel`, `RealizesMotion`, `BallSupportedChange` are explicit, with no
   admitted data. These isolate genuine geometry without pretending that a finite
   event enum is a realization theorem. Fragmentation is a proposed stronger local
@@ -421,9 +422,16 @@ lifts a supplied finite list of supported ambient factors to finite ball compari
 of these actual fillings, including the terminal reindexing/germ discrepancy.
 `DiscPlacement.lean` uses TauCeti's relative ambient disc-configuration theorem to
 clear any supplied forbidden set, assuming explicit source and target embeddings.
-These adapters have no admitted proofs or data. Both original admitted targets in
-`Geometric.lean` remain open: the finite ambient factors and the disc configurations
-from arbitrary input charts/regular cuts are unconstructed. See
+`BallCharts.lean` now constructs the disjoint oriented source embeddings from arbitrary
+collared input charts, a common compact source set, and small targets avoiding any
+closed set with dense complement. Each target lies in its own source disc.
+`LocalFactors.lean` applies relative disc extension to construct actual ball-supported
+ambient factors, assembles them into a finite list, and clears all labelled balls
+through actual intermediate fillings. This proves `exists_isotopic_balls_off_cut`
+with its original statement, and additionally proves finite ball-supported generation
+for the constructed clearing motion. These constructions have no admitted proofs or
+data. The arbitrary-isotopy target `isotopic_local_generation` remains open: spatial
+localization, time subdivision and residual-motion control are still unconstructed. See
 [`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
 paper lines. No new paper defect is asserted.
 
