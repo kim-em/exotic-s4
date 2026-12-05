@@ -68,6 +68,7 @@ import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
@@ -75,6 +76,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
@@ -341,6 +343,7 @@ import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
+import ExoticS4.Paper.Manifold.OuterSlots
 import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
