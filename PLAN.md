@@ -185,7 +185,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.17 | Lemma F:4.1 F l.2245-2370 | (inside C4) | same | | L | F.2, F.8 | todo | NO SEPARATE STATEMENT |
 | F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
 | F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | done | early target |
-| F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory` (`.Word` a group, `.coeff_deg`, `.coeff_inv`, `.coeff_conj`, `.coeff_one`, `.width_one`, `.width_vac`, `.pole_bound`, `.leading`); `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | bidegree `(2m, -2m)` of the leading coefficient follows from `coeff_deg`; a formal instance still exists (second review, item 1): widths are not geometric, trace identities for `T_g` not recorded |
+| F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory` (`.Word` a group, `.coeff_deg`, `.coeff_inv`, `.coeff_conj`, `.coeff_one`, `.width_one`, `.width_vac`, `.pole_bound`, `.leading`); `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | in-progress (endgame interfaces) | bidegree `(2m, -2m)` of the leading coefficient follows from `coeff_deg`; a formal instance still exists (second review, item 1): widths are not geometric, trace identities for `T_g` not recorded |
 | F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | done | simplest case only |
 | F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
 | F.23 | Section F:5.2 F l.3088-3112 | `SweepTheory.vacValue`, `.vacValue_class` | same | D+F | L | F.20 | todo | |
@@ -275,7 +275,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonData.cor_8_4_layer`, `.cor_8_4_right`, `.SH`, `.handleAlg`, `.classicalToHandle`; `PolygonData.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo (fields), done (`cor_8_4`) | strictness of `S_H → R_H` is a theorem from the double filtration |
 | III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
 | III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
-| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | todo | `sewingLayer` is still not tied to a sewing complex (review item 11) |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | in-progress (endgame interfaces) | `sewingLayer` is still not tied to a sewing complex (review item 11) |
 | III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
 | III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
 | III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
@@ -287,7 +287,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | IV.1 | pasting at a page X l.6764-6839 | `PageEstimate.R3o`, `.omit3o`, `.kO3`, `.PageLabel`, `.nodeInt`, `.test` | `Paper/Page.lean` | D (C11) | L | II.10, II.21, III.17 | todo | |
-| IV.2 | Lemma 11.2 X l.6840-6870 | `PageEstimate.lemma_11_2` | same | F | M | IV.1 | todo | |
+| IV.2 | Lemma 11.2 X l.6840-6870 | `PageEstimate.lemma_11_2` | same | F | M | IV.1 | in-progress (endgame interfaces) | |
 | IV.3 | Lemma 11.3 X l.6904-6958 | `PageEstimate.lemma_11_3`, case `(0,0)` of `.two_intersection` | same | F | L | II.10, III.15, F.20 | todo | |
 | IV.4 | Lemma 11.4 X l.6970-7067 | `PageEstimate.crossing_stacks` | same | F | L | III.2, III.3, III.11 | todo | NO SEPARATE STATEMENT |
 | IV.5 | Lemma 11.5 X l.7075-7152 | `PageEstimate.two_intersection` | same | F | L | III.2, II.4 | todo | NO SEPARATE STATEMENT |
