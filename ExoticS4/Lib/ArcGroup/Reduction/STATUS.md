@@ -54,6 +54,24 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   `shapiroResolutionHomotopyEquiv` proves Shapiro for fixed complexes of injective
   resolutions. This is **not yet Shapiro for the actual Hochschild complex**.
 
+* `ArcKernel.lean`: Yoneda recovers evaluation at zero and the constant section
+  as actual coordinate Hopf morphisms, and proves their splitting identity.
+  `arcKernelHopfAlgebra` is the quotient by the scheme-kernel Hopf ideal.
+* `SplitKernel.lean`: for any split affine-group map, constructs the algebraic
+  right action on its actual kernel, `x · g = s(p(g))⁻¹ x g`, proves its action
+  laws and naturality, and packages its universal algebra map as a comodule
+  algebra. Restriction to the kernel is ordinary translation (including equality
+  of algebra coactions with the Hopf comultiplication); restriction to the section
+  is inverse conjugation. No quotient-space representability theorem is assumed.
+* `KernelResolution.lean`: instantiates this with the actual arc Hopf algebra.
+  The represented points are proved isomorphic to the ordinary first congruence
+  subgroup over every test algebra. It defines both the arc-group coaction and
+  the constant-group conjugation coaction, including its algebra map.
+  `arcKernelComplex` and `arcKernelAugmentation` instantiate the existing
+  homogeneous resolution; `arcKernelAugmentation_quasiIso` proves exactness in
+  rational arc-group comodules over a field, before taking invariants. This
+  result does **not** assert that its terms are injective.
+
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
@@ -65,14 +83,15 @@ These results concern rational comodules, not abstract group cochains.
    resolutions is now available; the missing input is this concrete resolution
    and identification, not another definition of rational cohomology. The two
    Hochschild complexes are already compared by `hochschildIso`.
-2. Construct `O(K₁)` and its arc-group coaction, and the conjugation coaction of
-   the constant group. Instantiate `Homogeneous.complex` and its invariant-unit
-   hypothesis with these data. The abstract homogeneous resolution is now
-   constructed and exact, but no `K₁` Hopf algebra or coaction is defined here.
-3. Identify its homogeneous terms as inductions from the constant group, then use
-   `term_injective_of_induced` and `fixedComparison`. Identify the fixed homogeneous
-   complex with the kernel-invariant inhomogeneous cochains
-   `(O(K₁)^{⊗•})^G`, including the differential, to obtain step A.
+2. Identify the concrete terms of `arcKernelComplex` as inductions from the
+   constant group, then use `term_injective_of_induced` and `fixedComparison`.
+   The kernel Hopf algebra, both coactions, invariant unit, and exact augmented
+   homogeneous complex are now constructed; termwise injectivity remains open.
+3. Identify its actual fixed homogeneous complex with the kernel-invariant
+   inhomogeneous cochains `(O(K₁)^{⊗•})^G`, including the differential, to obtain
+   step A. The translation/conjugation restrictions above supply the concrete
+   action conventions; they do not yet supply the all-degree tensor-coordinate
+   change or the resulting isomorphism of complexes.
 4. For arbitrary-coefficient Hochschild Shapiro, use item 1 together with
    `shapiroResolutionHomotopyEquiv`, after proving exact induction in the intended
    setting. General cotensor induction is only left exact. For the homogeneous
@@ -83,5 +102,6 @@ The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
 this directory implements the alternative characteristic-zero algebraic route
 explained in `../STATUS.md`. No error in the paper was established. The weightwise
 stabilization at X lines 4892–4901 remains necessary and is not replaced by these
-resolution results. No arc-group application, full step-A quasi-isomorphism, or
-positive-characteristic result is claimed.
+resolution results. No fixed-complex step-A quasi-isomorphism, full Lemma 7.9, or
+positive-characteristic cohomology vanishing is claimed. The concrete coactions
+work over arbitrary commutative base rings; the augmented exactness is over a field.

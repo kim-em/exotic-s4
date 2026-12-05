@@ -35,3 +35,9 @@ implementation was copied or replaced. Coherent traces, the lower-width **thick
 subcategories**, higher kernel unit/substitution laws, and realization using the
 gl₂ DGCat and R maps are still open. Equality of coefficient-ring ideals would not
 discharge the categorical lower-width requirement.
+
+Subsequent independent checkpoints: #200 proves categorical lower-width thick
+closure and quotient transport, leaving the geometric generator comparison open.
+#215 proves the normalized higher endpoint substitution algebra described in
+`notes-k5c-higher.md`. Neither checkpoint supplies the full enhanced disk coend or
+the geometric kernel hierarchy.

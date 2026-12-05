@@ -322,3 +322,77 @@ implementation was rejected, and the shell then incorrectly continued to ready
 and auto-merge the claim. The implementation commits were preserved and moved
 to replacement PR #202 from current main. The earlier PR body was corrected;
 no comparison result was merged by that claim-only PR.
+
+
+## Continuation: the first congruence layer and its actual H¹ comparison (PR #212)
+
+`FirstJet.lean` proves that the **whole** scheme-theoretic first congruence
+kernel `ker(J₂G → G)` has coordinate Hopf algebra
+`SymmetricAlgebra k (Bialgebra.CotangentSpace k H)`. This is a genuine
+bialgebra equivalence, recovered from a natural group-functor isomorphism by
+fully faithful Yoneda. It holds for arbitrary commutative base rings, without
+smoothness, and on all test algebras, including nonreduced ones. Without a
+finite projective cotangent hypothesis this is the displayed symmetric-algebra
+statement; it does not assert a locally free tangent bundle.
+
+- `secondJetCoefficientEquiv` identifies `R[u]/u²` with dual numbers, and
+  `secondJetPointsEquiv_reduction` checks the constant-term reduction square.
+- `firstJetKernelTangentEquiv`, `firstJetKernelDerivationEquiv` and
+  `firstJetKernelCotangentEquiv` identify the actual kernel points with the
+  additive tangent group, counit-valued derivations and cotangent functionals.
+- `firstJetKernelCotangentEquiv_apply` computes this identification by extracting
+  the coefficient of `u`; `firstJetKernelCotangentEquiv_naturality` proves
+  coefficient naturality. `firstJetKernelVectorEquiv` is the resulting actual
+  coordinate Hopf-algebra equivalence.
+
+`FirstJetComparison.lean` then transports the **existing differentiation map**,
+not just the isomorphism types of its source and target:
+
+- `coordinatePrimitiveEquiv` and `coordinateTangentEquiv` transport primitives
+  and intrinsic tangent Lie algebras along any coordinate bialgebra equivalence.
+- `vectorModelDifferentiationEquiv_eq` identifies the transported perfect pairing
+  with `primitiveDifferentiation`. `vectorModelFirstCohomologyCE_bijective`
+  proves bijectivity into actual categorical CE H¹ for any finite vector-group
+  coordinate presentation in characteristic zero.
+- `firstJetKernelTangentLinearEquiv` identifies intrinsic tangents of the first
+  kernel with the original tangent **module**, and
+  `firstJetKernelTangentIsAbelian` proves the source bracket is zero. This is
+  the first positive current layer `u Lie(G)/u² Lie(G)`; it is not a Lie
+  equivalence with the possibly nonabelian original `Lie(G)`.
+- `firstJetKernelPrimitiveDifferentiation_bijective`,
+  `firstJetKernelFirstCohomologyDifferentiation_bijective`, and
+  `firstJetKernelFirstCohomologyCE_bijective` prove the first-layer comparison for
+  every finite-type `H` over a field of characteristic zero, with no extra
+  connectedness or smoothness assumption. The last result targets the actual
+  all-degree CE complex. `firstJetKernelFirstCohomologyCEEquiv` packages it.
+
+Scope decision: the initial claim covered general jet tangent/current
+identification and structure. The available Weil-restriction API does not
+supply a general jet tangent theorem; this increment closes its first
+congruence layer and proves H¹ bijectivity there. It does **not** identify the
+intrinsic tangents of higher jet kernels with all positive current quotients,
+prove their unipotence, or prove H¹ surjectivity for noncommutative unipotent
+groups. In particular the first-layer result is not an induction through the
+jet tower. It also does not prove the higher-degree comparison even for vector
+groups, group-side rotation grading/stabilization, conjugation equivariance or
+the rational-cochain colimit passage. The all-degree invariant de Rham
+resolution and its acyclicity, or a compatible pair of Hochschild–Serre
+comparisons, remain unconstructed. No missing comparison is replaced by a
+hypothesis, axiom, or sorry. Lemma 7.9 remains open.
+
+arcA's #173 merged during this continuation. Its new #223 claims concrete K₁
+coactions and the fixed/Hochschild comparison; both PR bodies were checked,
+and their work was not duplicated. No GitHub comments were posted.
+No contradiction with X was found: lines 4892–4901 require the fixed-weight
+passage, and lines 4830–4832 include characteristics beyond this
+characteristic-zero cohomological comparison. The first-layer coordinate and
+tangent constructions themselves are valid over general commutative rings.
+
+Validation: both dependency cache fetches succeeded, and the targeted build of
+`FirstJetComparison` passed without warnings. All new comparison statements,
+coordinate and tangent equivalences and naturality pass the axiom audit with
+only `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. No Mathlib or
+TauCeti source was compiled. Final `nice -n 10 lake build` passed after rebasing onto `68cb9c950`
+(23,173 jobs), and `nice -n 10 lake lint` passed with generated imports covering
+every module. The two missing local-instance docstrings found by the first lint
+run were added before the final successful build and lint.

@@ -8,6 +8,7 @@ public import ExoticS4.Lib.Gl2.Tangle.Local
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoParallel
 
 /-!
 # Reidemeister II
@@ -74,13 +75,19 @@ theorem reidemeisterTwo_antiparallel :
     Nonempty (Cx.HEquiv (bigon (posCrossing₀ (P := P) (k := k)) negCrossing₀)
       (Cx.single swapArcs 0)) := ⟨antiparallelEquiv⟩
 
+/-- The explicit parallel RII equivalence, with the reversed cap/cup contraction
+of F l.1272-1283. -/
+def parallelEquiv : Cx.HEquiv
+    (bigon ((swapArcs (P := P) (k := k)).posCrossing Bool.false_ne_true)
+      (swapArcs.negCrossing Bool.false_ne_true))
+    (Cx.single swapArcs 0) := RII.parallelEquiv
+
 /-- Reidemeister II for parallel strands: the oriented resolution is `(twoArcs, swapArcs)`, the
-diagram after the move. -/
+diagram after the move (F l.1272-1283). -/
 theorem reidemeisterTwo_parallel :
     Nonempty (Cx.HEquiv
       (bigon ((swapArcs (P := P) (k := k)).posCrossing Bool.false_ne_true)
         (swapArcs.negCrossing Bool.false_ne_true))
-      (Cx.single swapArcs 0)) := by
-  sorry
+      (Cx.single swapArcs 0)) := ⟨parallelEquiv⟩
 
 end ExoticS4.Gl2.Tangle.FoamCat
