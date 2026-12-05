@@ -2,9 +2,10 @@ import Mathlib
 import ExoticS4.Certificate.Quartic
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwistCurve
+import ExoticS4.Paper.Characters.Longitude
 
 /-!
-# External inputs of Section 3 (scaffolding: every theorem here is `sorry`)
+# Inputs of Section 3 from algebraic geometry and finite group theory
 
 Section 3 of "Exotic four-spheres detected by Khovanov homology" uses several theorems from
 algebraic geometry and finite group theory which are not in Mathlib (checked against the Mathlib
@@ -12,14 +13,14 @@ revision pinned by this repository: there is no Lang–Weil estimate, no theory 
 surfaces, of the geometric genus or of uniruledness, no genus of a curve over a general field, no
 classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
 
-This file states, as theorems with proof `sorry`, the exact forms in which the paper uses them.
-Nothing here is proved. No definition in this file is `sorry`.
+This file states the forms in which the paper uses these results. The longitude
+nonvanishing is proved in `Longitude.lean`. The remaining external inputs are admitted.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
 | `DoubleTwist.rational_constant` (in `DoubleTwistCurve.lean`) | Macasieb–Petersen–van Luijk [36, Theorem 1.1] | 1068–1078, 1282 |
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
-| `longitude_trace_ne` | hyperbolicity of `J(4, 2n)` [36, proof of Theorem 7.2]; [37, Lemma 4.1] | 1088–1100 |
+| `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
 | `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
 | `lang_weil` | Lang–Weil [40] | 1538–1541 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
@@ -94,8 +95,8 @@ theorem matchingSurface_not_uniruled {k : Type*} [Field k] [IsAlgClosed k] [Char
 /-! ### Generic nonvanishing of `h` and Zariski density -/
 
 open Matrix in
-/-- **External (hyperbolicity of `J(4, 2n)`, [36, proof of Theorem 7.2]; Neumann–Zagier
-[37, Lemma 4.1]); paper lines 1088–1100.**
+/-- **Longitude nonvanishing, paper lines 1088–1100.** The point at `tr w = -2`
+constructed in `DoubleTwist.exists_longitude_trace_ne` has longitude trace greater than two.
 
 Paper: "we use the fact that `J(4, 2n)` is hyperbolic for the values of `n` in question. […] At
 complete holonomy, the derivative of the logarithmic longitude eigenvalue with respect to the
@@ -120,7 +121,13 @@ theorem longitude_trace_ne {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℤ}
       DoubleTwist.w u v ^ n * u * (DoubleTwist.w u v ^ n)⁻¹ = v ∧
       SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2 ∧
       SL2.tr ((DoubleTwist.w v u ^ n * DoubleTwist.w u v ^ n) ^ m) ^ 2 ≠ 4 := by
-  sorry
+  have hn0 : n ≠ 0 := by rcases hn with h | h <;> omega
+  have heven : Even n := by
+    rcases hn with h | h
+    · exact ⟨p, by omega⟩
+    · exact ⟨-(p : ℤ), by omega⟩
+  obtain ⟨u, v, htr, hrel, hirr, hpow⟩ := DoubleTwist.exists_longitude_trace_ne hn0 heven
+  exact ⟨u, v, htr, hrel, hirr, hpow m hm⟩
 
 open Matrix in
 /-- **External (classification of the algebraic subgroups of `SL₂`); paper lines 1200–1205.**
