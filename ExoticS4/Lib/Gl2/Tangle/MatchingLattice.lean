@@ -90,10 +90,12 @@ omit [DecidableEq O] in
 theorem decode_encode (f : ColFun O R) : decode (k := k) P (encode (k := k) P f) = f := by
   rw [decode_apply, encode_apply, Matrix.diag_diagonal, ← mul_assoc, P.lam_one_mul_theta, one_mul]
 
+omit [DecidableEq O] in
 /-- Encoding is injective without any transcendence assumption. -/
 theorem encode_injective : Function.Injective (encode (k := k) (O := O) P) :=
   Function.LeftInverse.injective (decode_encode P)
 
+omit [DecidableEq O] in
 /-- Normalization recovers every supported matching matrix. -/
 theorem encode_decode {a b : Perm O} {M : Matrix (O → Bool) (O → Bool) R}
     (hM : Supported (web a) (web b) M) : encode (k := k) P (decode (k := k) P M) = M := by
