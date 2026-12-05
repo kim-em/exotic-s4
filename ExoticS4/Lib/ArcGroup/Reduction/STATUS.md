@@ -2,7 +2,7 @@
 
 This directory is arcA's step-A work for ledger III.10 (X lines 4830–4913).
 It does not prove step A or Lemma 7.9. Step B remains in `../Unipotent/` (arcB,
-PR #95); step C is already proved in `../RelativeVanishing.lean`.
+PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -24,6 +24,13 @@ PR #95); step C is already proved in `../RelativeVanishing.lean`.
   `isZero_cohomology_induced_of_injective` gives positive-degree acyclicity
   of the induction of an injective coefficient.
 
+* `LinearlyReductive.lean`: every embedding into a completely reducible comodule
+  has an equivariant retraction; every coefficient comodule over a linearly
+  reductive coalgebra is injective. Therefore
+  `isZero_cohomology_induced_of_linearlyReductive` proves acyclicity for **all**
+  induced coefficients from a linearly reductive coalgebra, without an explicit
+  injectivity or finite-dimensionality hypothesis on the coefficient.
+
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodule cochains, not abstract group cochains.
 
@@ -36,14 +43,18 @@ These results concern rational comodule cochains, not abstract group cochains.
 2. Supply the fixed-point identification for cotensor induction and prove Shapiro
    when induction is exact. For general coalgebra maps induction is only known
    to be left exact; its adjunction alone does not prove Shapiro.
-3. For a linearly reductive subgroup, prove every coefficient comodule injective,
-   or otherwise establish acyclicity of all induced coefficients. The present
-   theorem has an explicit `[Injective M]` hypothesis and does not discharge it
-   using reductivity.
-4. Construct the semidirect-product homogeneous resolution
+3. Construct the semidirect-product homogeneous resolution
    `O(K₁)^{⊗(n+1)}` in arc-group comodules, its augmentation and exactness,
    identify its fixed complex with `(O(K₁)^{⊗•})^G`, and apply comparison.
    No `K₁` Hopf algebra, conjugation coaction or comparison map is defined here.
+
+An alternative to proving arbitrary-coefficient Shapiro is now available: once
+the homogeneous terms are identified as inductions, they are injective, so the
+existing `CategoryTheory.InjectiveResolution.homotopyEquiv` can compare genuine
+injective resolutions. This still requires constructing both resolutions in
+`ComoduleCat`, their augmentations and exactness, and identifying their fixed
+complexes with the actual Hochschild and kernel-invariant complexes. None of
+those complexes or identifications is silently assumed here.
 
 The next target is the resolution comparison in item 1, not another definition
 of rational cohomology. Characteristic zero is sufficient for the intended
