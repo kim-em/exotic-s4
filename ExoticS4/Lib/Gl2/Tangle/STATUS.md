@@ -101,7 +101,8 @@ matrices instead of functions.
 | `Reidemeister/One.lean` | Both framed R1 homotopy equivalences, with the four named chain maps from #155. Saddle decomposition, cap/cup contractions, and both homotopies are proved over the equivariant lattice; no sorry. `CurlMaps.lean` preserves the movie import path. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
 | `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
-| `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. Other pivots and Gaussian cancellation remain open. No new `sorry`. |
+| `Reflection.lean`, `Reidemeister/ThreePivots.lean` | Reflection preserves the generated foam lattice. The first positive R3 pivot `000 → 010[true]` is an explicit isomorphism on both words, with coefficient minus the state cylinder and inverse equations in both directions. The second positive pivot is proved in `ThreeSecondPivot.lean`; negative pivots and Gaussian cancellation remain open. No new `sorry`. |
+| `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no cancellation or R3 equivalence is asserted. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -435,8 +436,8 @@ minus the state cylinder. `positiveFirstMatrix_mul_transpose` and
 `IsFoam.transpose` and `FoamCat.reverseCylinder` construct the reverse arrow
 in the generated lattice; no isomorphism is selected from an existence theorem.
 
-The second positive pivot and both negative pivots still need their concrete
-identities. The chosen-pivot cancellation API is tracked in PR #201. It has not
+Both positive pivots now have concrete inverse identities. Both negative pivots
+still need their concrete identities. The chosen-pivot cancellation API is tracked in PR #201. It has not
 yet been instantiated on these R3 cubes; comparison of the surviving complexes,
 normalized R3 chain maps, homotopies, and `reidemeisterThree` remain open.
 The prior coordination with rmaps reserves its movie-event adapter while k4r3
@@ -499,3 +500,20 @@ foam evaluation comparison and exact source lines are documented in
 [the normalization audit](../../../../blueprint/notes-mmtools-normalization.md).
 No mathematical contradiction in F or ETW was found; the unverified invocation is
 F lines 1272–1275, with individual normalization factors in ETW lines 1400–1473.
+
+## Second positive R3 Gaussian pivot (K.4.R3.pivots.second)
+
+`ReidemeisterThree.positiveSecondPivotIso` proves the actual
+`010[false] → 011` component on either positive braid word. Its forward map is
+the `false` (undotted-cup) component of `circleVertexDelooping.inv` followed by
+the actual outgoing last-factor differential. The sign is negative because the
+upper two factors have total homological degree -1. `positiveSecondMatrix_apply`
+identifies it with minus the target-state cylinder, and the two transposed
+matrix products prove both inverse equations. Its inverse reuses
+`FoamCat.reverseCylinder` from the first-pivot increment.
+
+This completes the two concrete positive pivot identities, before applying
+Gaussian elimination. The negative pivots, actual reductions and homotopies,
+the surviving-complex comparison, normalized cross-word R3 maps and
+`reidemeisterThree` remain open. No new sorry, axiom or native_decide is used,
+and no discrepancy was found in F l.1272–1283.
