@@ -10,9 +10,11 @@ public import ExoticS4.Lib.Homological.DGCat.BarCone
 # Acyclic bar constructions
 
 For the direct-sum totalization prescribed in X l.253-258 and F l.214-216, a cycle has
-finite bar support. A linear contraction on each object of the left module contracts the
-internal differential in each layer. The error with respect to the full differential
-lowers bar length, so induction removes it. No boundedness of the internal complexes and
+finite bar support. A linear contraction of the internal differential in each layer has an
+error with respect to the full differential that lowers bar length, so induction removes it
+(`barTensor_acyclic_of_layer_contractions`). Such contractions come from either side: from a
+contraction on each object of the left module, or from one on each object of the right module
+that anticommutes with the parity operator. No boundedness of the internal complexes and
 no module-linearity of the chosen contractions are required.
 -/
 
@@ -56,6 +58,92 @@ theorem barStageV_exhaustive (M : C.RightModule) (L : C.LeftModule)
       add_mem (barStageV_mono M L (le_max_left n m) hn)
         (barStageV_mono M L (le_max_right n m) hm)⟩)
 
+open DirectSum in
+/-- A family of length-preserving maps, one on each layer, as an endomorphism of the bar. -/
+noncomputable def barLayerMap (M : C.RightModule) (L : C.LeftModule)
+    (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V) :
+    (barTensor M L).V →ₗ[k] (barTensor M L).V :=
+  show (⨁ s : ℕ, (barLayer M L s).V) →ₗ[k] (⨁ s : ℕ, (barLayer M L s).V) from
+    DirectSum.lmap G
+
+theorem barLayerMap_incl (M : C.RightModule) (L : C.LeftModule)
+    (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V) (s : ℕ) (x : (barLayer M L s).V) :
+    barLayerMap M L G (barLayerIncl M L s x) = barLayerIncl M L s (G s x) :=
+  DirectSum.lmap_lof G s x
+
+/-- Error of a family of length-preserving maps against the full differential. When each map
+contracts the internal differential of its layer, this lowers bar length (X l.253-258). -/
+noncomputable def barResidual (M : C.RightModule) (L : C.LeftModule)
+    (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V) :
+    (barTensor M L).V →ₗ[k] (barTensor M L).V :=
+  LinearMap.id - ((barTensor M L).d ∘ₗ barLayerMap M L G +
+    barLayerMap M L G ∘ₗ (barTensor M L).d)
+
+theorem barResidual_apply (M : C.RightModule) (L : C.LeftModule)
+    (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V) (x : (barTensor M L).V) :
+    barResidual M L G x = x - ((barTensor M L).d (barLayerMap M L G x) +
+      barLayerMap M L G ((barTensor M L).d x)) := rfl
+
+/-- The residual is a chain endomorphism, independently of the contraction identity. -/
+theorem barResidual_d (M : C.RightModule) (L : C.LeftModule)
+    (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V) (x : (barTensor M L).V) :
+    (barTensor M L).d (barResidual M L G x) = barResidual M L G ((barTensor M L).d x) := by
+  simp only [barResidual_apply, map_sub, map_add, GComplex.d_d, map_zero, zero_add, add_zero]
+
+section Layerwise
+
+variable (M : C.RightModule) (L : C.LeftModule)
+  (G : ∀ s, (barLayer M L s).V →ₗ[k] (barLayer M L s).V)
+  (hG : ∀ s x, (barLayer M L s).d (G s x) + G s ((barLayer M L s).d x) = x)
+include hG
+
+theorem barResidual_incl_zero (x : (barLayer M L 0).V) :
+    barResidual M L G (barLayerIncl M L 0 x) = 0 := by
+  simp only [barResidual_apply, barLayerMap_incl, barTensor_d_layerIncl_zero]
+  rw [← map_add, hG 0 x, sub_self]
+
+theorem barResidual_incl_succ (s : ℕ) (x : (barLayer M L (s + 1)).V) :
+    barResidual M L G (barLayerIncl M L (s + 1) x) =
+      -barLayerIncl M L s (barOuter M L s (G (s + 1) x) + G s (barOuter M L s x)) := by
+  simp only [barResidual_apply, barLayerMap_incl, barTensor_d_layerIncl_succ, map_add]
+  rw [eq_sub_of_add_eq (hG (s + 1) x), map_sub]
+  abel
+
+/-- The contraction error lowers the actual bar filtration by one (X l.253-258). -/
+theorem barResidual_stage (n : ℕ) :
+    barStageV M L (n + 1) ≤ (barStageV M L n).comap (barResidual M L G) := by
+  refine barStageV_le M L (n + 1) fun s hs x => ?_
+  cases s with
+  | zero => simp only [Submodule.mem_comap, barResidual_incl_zero M L G hG, Submodule.zero_mem]
+  | succ s =>
+    rw [Submodule.mem_comap, barResidual_incl_succ M L G hG]
+    exact neg_mem (barLayerIncl_mem_stage M L (Nat.lt_of_succ_lt_succ hs) _)
+
+/-- A cycle of finite bar length bounds when the internal layers contract. The induction
+is on actual support, so unbounded complexes cause no convergence problem (X l.253-258). -/
+theorem barStageV_cycle_bounds (n : ℕ) (x : (barTensor M L).V) (hx : x ∈ barStageV M L n)
+    (hc : (barTensor M L).d x = 0) : ∃ y, (barTensor M L).d y = x := by
+  induction n generalizing x with
+  | zero =>
+    exact ⟨0, by simpa only [map_zero] using
+      (show x = 0 from by simpa only [barStageV_zero, Submodule.mem_bot] using hx).symm⟩
+  | succ n ih =>
+    obtain ⟨y, hy⟩ := ih (barResidual M L G x) (barResidual_stage M L G hG n hx)
+      (by rw [barResidual_d, hc, map_zero])
+    refine ⟨barLayerMap M L G x + y, ?_⟩
+    rw [map_add, hy, barResidual_apply, hc, map_zero, add_zero]
+    abel
+
+/-- If every internal bar layer is contractible, the bar tensor is acyclic, over any commutative
+ring (X l.253-258). -/
+theorem barTensor_acyclic_of_layer_contractions : (barTensor M L).Acyclic :=
+  GComplex.acyclic_of_cycles_bound fun x hc =>
+    (barStageV_exhaustive M L x).elim fun n hx => barStageV_cycle_bounds M L G hG n x hx hc
+
+end Layerwise
+
+/-! ### Contracting the left module -/
+
 /-- An objectwise linear contraction induces contractions of all internal bar layers.
 The Koszul signs are supplied by `mapLayer true` (X l.253-258). -/
 theorem mapLayer_contraction (M : C.RightModule) (L : C.LeftModule)
@@ -69,80 +157,13 @@ theorem mapLayer_contraction (M : C.RightModule) (L : C.LeftModule)
       (fun c x => by simpa only [sg_true, neg_smul, one_smul, sub_neg_eq_add,
         LinearMap.id_apply] using hg c x) s x
 
-/-- Error of the length-preserving internal contraction against the full differential.
-With contracting `g`, this lowers bar length (X l.253-258). -/
-noncomputable def barResidual (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V) :
-    (barTensor M L).V →ₗ[k] (barTensor M L).V :=
-  LinearMap.id - ((barTensor M L).d ∘ₗ barMapV true M g +
-    barMapV true M g ∘ₗ (barTensor M L).d)
-
-theorem barResidual_apply (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V) (x : (barTensor M L).V) :
-    barResidual M L g x = x - ((barTensor M L).d (barMapV true M g x) +
-      barMapV true M g ((barTensor M L).d x)) := rfl
-
-/-- The residual is a chain endomorphism, independently of the contraction identity. -/
-theorem barResidual_d (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V) (x : (barTensor M L).V) :
-    (barTensor M L).d (barResidual M L g x) = barResidual M L g ((barTensor M L).d x) := by
-  simp only [barResidual_apply, map_sub, map_add, GComplex.d_d, map_zero, zero_add, add_zero]
-
-theorem barResidual_incl_zero (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
-    (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x)
-    (x : (barLayer M L 0).V) : barResidual M L g (barLayerIncl M L 0 x) = 0 := by
-  simp only [barResidual_apply, barMapV_incl, barTensor_d_layerIncl_zero]
-  rw [← map_add, mapLayer_contraction M L g hg, sub_self]
-
-theorem barResidual_incl_succ (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
-    (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x)
-    (s : ℕ) (x : (barLayer M L (s + 1)).V) :
-    barResidual M L g (barLayerIncl M L (s + 1) x) =
-      -barLayerIncl M L s (barOuter M L s (mapLayer true M g (s + 1) x) +
-        mapLayer true M g s (barOuter M L s x)) := by
-  simp only [barResidual_apply, barMapV_incl, barTensor_d_layerIncl_succ, map_add]
-  rw [eq_sub_of_add_eq (mapLayer_contraction M L g hg (s + 1) x), map_sub]
-  abel
-
-/-- The contraction error lowers the actual bar filtration by one (X l.253-258). -/
-theorem barResidual_stage (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
-    (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x) (n : ℕ) :
-    barStageV M L (n + 1) ≤ (barStageV M L n).comap (barResidual M L g) := by
-  refine barStageV_le M L (n + 1) fun s hs x => ?_
-  cases s with
-  | zero => simp only [Submodule.mem_comap, barResidual_incl_zero M L g hg, Submodule.zero_mem]
-  | succ s =>
-    rw [Submodule.mem_comap, barResidual_incl_succ M L g hg]
-    exact neg_mem (barLayerIncl_mem_stage M L (Nat.lt_of_succ_lt_succ hs) _)
-
-/-- A cycle of finite bar length bounds when the internal layers contract. The induction
-is on actual support, so unbounded complexes cause no convergence problem (X l.253-258). -/
-theorem barStageV_cycle_bounds (M : C.RightModule) (L : C.LeftModule)
-    (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
-    (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x)
-    (n : ℕ) (x : (barTensor M L).V) (hx : x ∈ barStageV M L n)
-    (hc : (barTensor M L).d x = 0) : ∃ y, (barTensor M L).d y = x := by
-  induction n generalizing x with
-  | zero =>
-    exact ⟨0, by simpa only [map_zero] using
-      (show x = 0 from by simpa only [barStageV_zero, Submodule.mem_bot] using hx).symm⟩
-  | succ n ih =>
-    obtain ⟨y, hy⟩ := ih (barResidual M L g x) (barResidual_stage M L g hg n hx)
-      (by rw [barResidual_d, hc, map_zero])
-    refine ⟨barMapV true M g x + y, ?_⟩
-    rw [map_add, hy, barResidual_apply, hc, map_zero, add_zero]
-    abel
-
 /-- Contractible objectwise left modules have acyclic bar tensors with every right
 module, over any commutative ring (X l.253-258). -/
 theorem barTensor_acyclic_of_contractions (M : C.RightModule) (L : C.LeftModule)
     (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
     (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x) :
-    (barTensor M L).Acyclic := GComplex.acyclic_of_cycles_bound fun x hc =>
-  (barStageV_exhaustive M L x).elim fun n hx => barStageV_cycle_bounds M L g hg n x hx hc
+    (barTensor M L).Acyclic :=
+  barTensor_acyclic_of_layer_contractions M L (mapLayer true M g) (mapLayer_contraction M L g hg)
 
 /-- Over a field, the actual direct-sum bar tensor with an objectwise acyclic left module
 is acyclic. No connective hypothesis is needed on the right module (X l.253-258). -/
@@ -151,6 +172,57 @@ theorem barTensor_acyclic {K : Type} [Field K] {D : DGCat K}
     (barTensor M L).Acyclic := by
   choose g hg using fun c => (hL c).exists_contraction
   exact barTensor_acyclic_of_contractions M L g hg
+
+/-! ### Contracting the right module -/
+
+/-- Objectwise linear maps of a right module, acting on the first factor of a layer:
+`m ⊗ t ↦ f m ⊗ t`. -/
+noncomputable def mapRLayerV (M : C.RightModule) (W : C.Obj → GComplex k)
+    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V) : (layerW M W).V →ₗ[k] (layerW M W).V :=
+  show BarLayerV M W →ₗ[k] BarLayerV M W from
+    DirectSum.lmap (fun c => TensorProduct.map (f c) (LinearMap.id : (W c).V →ₗ[k] (W c).V))
+
+open TensorProduct in
+theorem mapRLayerV_gen (M : C.RightModule) (W : C.Obj → GComplex k)
+    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V) (c : C.Obj) (m : (M.obj c).V) (t : (W c).V) :
+    mapRLayerV M W f (layerGen M W c m t) = layerGen M W c (f c m) t := by
+  classical
+  exact DirectSum.lmap_lof
+    (fun c => TensorProduct.map (f c) (LinearMap.id : (W c).V →ₗ[k] (W c).V)) c (m ⊗ₜ[k] t)
+
+/-- A contraction of the first factor contracts a layer when it anticommutes with the parity
+operator, which the Koszul sign `d (m ⊗ t) = d m ⊗ t + sgn m ⊗ d t` requires. -/
+theorem mapRLayerV_contraction (M : C.RightModule) (W : C.Obj → GComplex k)
+    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V)
+    (hf : ∀ c x, (M.obj c).d (f c x) + f c ((M.obj c).d x) = x)
+    (hodd : ∀ c x, f c ((M.obj c).sgn x) = -(M.obj c).sgn (f c x)) (x : (layerW M W).V) :
+    (layerW M W).d (mapRLayerV M W f x) + mapRLayerV M W f ((layerW M W).d x) = x := by
+  suffices h : (layerW M W).d ∘ₗ mapRLayerV M W f + mapRLayerV M W f ∘ₗ (layerW M W).d =
+      LinearMap.id from LinearMap.congr_fun h x
+  refine layerW_ext fun c m t => ?_
+  simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.id_apply, mapRLayerV_gen,
+    layerW_d_gen, map_add, hodd, map_neg, LinearMap.neg_apply]
+  conv_rhs => rw [← hf c m]
+  rw [map_add, LinearMap.add_apply]
+  abel
+
+/-- Contractible objectwise right modules have acyclic bar tensors with every left module, when
+the contractions anticommute with the parity operators (X l.253-258). -/
+theorem barTensor_acyclic_of_right_contractions (M : C.RightModule) (L : C.LeftModule)
+    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V)
+    (hf : ∀ c x, (M.obj c).d (f c x) + f c ((M.obj c).d x) = x)
+    (hodd : ∀ c x, f c ((M.obj c).sgn x) = -(M.obj c).sgn (f c x)) :
+    (barTensor M L).Acyclic :=
+  barTensor_acyclic_of_layer_contractions M L (fun s => mapRLayerV M (barT L s) f)
+    (fun s => mapRLayerV_contraction M (barT L s) f hf hodd)
+
+/-- Over a field, the actual direct-sum bar tensor with an objectwise acyclic right module
+is acyclic, for arbitrary left modules (X l.253-258). -/
+theorem barTensor_acyclic_right {K : Type} [Field K] {D : DGCat K}
+    (M : D.RightModule) (L : D.LeftModule) (hM : ∀ c, (M.obj c).Acyclic) :
+    (barTensor M L).Acyclic := by
+  choose f hf hodd using fun c => (hM c).exists_odd_contraction
+  exact barTensor_acyclic_of_right_contractions M L f hf hodd
 
 /-! ### Additivity of the maps induced by objectwise linear maps -/
 
