@@ -113,9 +113,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.7 | X l.8138-8141 | `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict` | same | T | M | H.4 | todo | restriction along a strict functor |
 | H.8 | X l.8017-8018 | `DGFunctor.IsStrict.comp`, `DGFunctor.IsStrict.of_isQuasiFullyFaithful` | same | T | M | H.7 | todo | |
 | H.9 | X l.8153 | `SectorSplitting.barTensor_split` | same | T | L | H.2 | todo | bar construction over a product of two categories; Morita invariance |
-| H.10 | X l.8145 | `SectorSplitting.right_cohGE` | same | T | S | H.12 | in-progress | |
+| H.10 | X l.8145 | `SectorSplitting.right_cohGE` | same | T | S | H.12 | done | |
 | H.11 | X l.8141-8144 | `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` | same | T | M | H.4 | todo | |
-| H.12 | | `GComplex.CohGE.of_quasiIsomorphic` | same | T | S | H.1 | in-progress | needs `H = ⨁ H_δ^m` |
+| H.12 | | `GComplex.CohGE.of_quasiIsomorphic` | same | T | S | H.1 | done | via `GComplex.HProj`, `Hom.exists_mem_Hδ_of_mapH_mem`, `CohGE.of_surjective` |
 | H.13 | X l.8137-8155 | `survival_of_strict`, `SectorSplitting`, `sector_survival` | same | D+T | S | H.5-H.12, III.1 | done | the abstract survival lemma; proved from H.5-H.12 and III.1 |
 | A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
 | A.2 | X l.8177-8180 | `linearIndependent_pow_of_transcendental` | same | T | S | | done | |
