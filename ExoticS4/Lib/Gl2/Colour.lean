@@ -241,8 +241,9 @@ theorem weight_exponent_aux {G : Type*} [CommGroup G] (x : G) {N a b c g : ℕ}
     (h : N + 2 = a + b + c + 2 * g) (hc : 0 < c) :
     x⁻¹ ^ a * x⁻¹ ^ b * x ^ N = x⁻¹ ^ c * ((x ^ 2) ^ g * (x ^ 2) ^ (c - 1)) := by
   obtain ⟨j, rfl⟩ : ∃ j, c = j + 1 := ⟨c - 1, by omega⟩
-  simp only [inv_pow, ← zpow_natCast, ← zpow_neg, ← zpow_add, ← zpow_mul]
-  congr 1
+  simp only [inv_pow, ← pow_mul, ← pow_add]
+  simp only [← zpow_natCast, ← zpow_neg, ← zpow_add]
+  refine congrArg (x ^ ·) ?_
   push_cast
   omega
 
@@ -304,7 +305,7 @@ theorem lam_mul_lam_mul_theta [Invertible (2 : R)] :
       · simp
       · rw [Pi.add_apply, P.dot_add_dot_apply_of_eq (hcyc (mul_mem_closure ρ τ) C)]
         simp [s]
-    rw [hw, ← Units.coe_prod, ← Units.val_mul, ← Units.val_mul, ← Units.val_mul, U]
+    rw [hw, Pigments.theta, ← Units.coe_prod, ← Units.val_mul, ← Units.val_mul, ← Units.val_mul, U]
   · by_cases hτρ : τ * ρ ∈ colourStabilizer σ
     · have hzero : P.lam ρ σ * P.lam τ σ = 0 := by
         rcases not_and_or.1 hρτ with h | h
@@ -328,8 +329,8 @@ theorem lam_mul_lam_mul_theta [Invertible (2 : R)] :
           (Quotient.exact (s := Perm.SameCycle.setoid (τ * ρ)) ?_))
         rw [Quotient.out_eq]
         exact h
-      rw [weight, Pi.mul_apply, Finset.prod_apply,
-        Finset.prod_eq_zero (Finset.mem_univ C), mul_zero, mul_zero]
+      simp only [weight, Pi.mul_apply, Finset.prod_apply]
+      rw [Finset.prod_eq_zero (Finset.mem_univ C), mul_zero, mul_zero]
       rw [if_neg hne, Pi.add_apply, P.dot_add_dot_apply_of_ne hC]
     · have hzero : P.lam ρ σ * P.lam τ σ = 0 := by
         rcases not_and_or.1 (fun h : ρ ∈ colourStabilizer σ ∧ τ ∈ colourStabilizer σ =>
