@@ -17,7 +17,6 @@ Nothing here is proved. No definition in this file is `sorry`.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
-| `DoubleTwist.rational_constant` (in `DoubleTwistCurve.lean`) | Macasieb–Petersen–van Luijk [36, Theorem 1.1] | 1068–1078, 1282 |
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
 | `longitude_trace_ne` | hyperbolicity of `J(4, 2n)` [36, proof of Theorem 7.2]; [37, Lemma 4.1] | 1088–1100 |
 | `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
@@ -30,11 +29,9 @@ theorem, phrased in elementary terms, because the objects of the cited theorem (
 surface, uniruled) cannot be stated with Mathlib as it stands. The docstrings record how each
 form follows from the cited source. These derivations have been checked only on paper.
 
-Sanity check for `DoubleTwist.rational_constant`, independent of [36]: by (3.4) the curve is
-the double cover `z² = (s - 2)² S_{n-1}(s)² + 4 (S_{n-1}(s) - S_{n-2}(s))²` of the `s`-line; the
-right-hand side has degree `2|n|`, and a computer algebra check shows that it is squarefree for
-`n = ±10, ±14, ±22`, which gives a geometrically irreducible hyperelliptic curve of genus
-`|n| - 1`, in agreement with the statement.
+The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
+lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
+of (3.4) and Lüroth's theorem.
 -/
 
 open Polynomial

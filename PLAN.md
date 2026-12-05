@@ -381,7 +381,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.15 | passing to the double twist knot X l.1009-1027 | `MatchedPin.ρ`, `.tr_c`, `.tr_C` | `Paper/MatchedPin.lean` | D+F (C7) | M | I.12 | todo | owner `Paper/Characters/` |
 | I.15r | link-companion gluing meridian regularity X l.1025, 2130-2138 | `BarGroups`, `MatchedPin` | `Paper/Construction.lean`, `Paper/MatchedPin.lean` | D+F (C7) | S | I.15 | done (interface) | `BarGroups.gluingMeridian`, `.gluingMeridian_mem`, `MatchedPin.regular_gluing`; X l.1025, generic `s = tr W` in Section 3.2; pin construction remains an obligation |
 | I.16 | identities (3.2)-(3.4) X l.1040-1066 | `doubleTwistWord`, `trace_doubleTwistWord`, `doubleTwistWord_mul_sub`, `chebS`, `pow_eq_chebS` | `Lib/Algebra/Trace.lean` | T | S | | done | proved from `Paper/Characters/Trace.lean`, `DoubleTwist.lean` (which also have (3.3), (3.4), the `ℤ`-indexed Chebyshev form and the matrix realisation) |
-| I.17 | genus of the `D(n)` curve X l.1068-1078 | `Characters.DoubleTwist.rational_constant` (external, sorry), `chebS_eq`, `doubleTwistCurve_rational_constant`, `doubleTwistCurve_rational_constant_neg` | `Paper/Characters/DoubleTwistCurve.lean` | T | XL (external) | I.16 | done (both signs, from the external statement); external statement todo | external: Macasieb-Petersen-van Luijk, stated for `n = ±2p`, `p ≥ 5` prime |
+| I.17 | genus of the `D(n)` curve X l.1068-1078 | `Characters.DoubleTwist.rational_constant_of_natAbs`, `Characters.DoubleTwist.rational_constant`, `doubleTwistCurve_rational_constant`, `doubleTwistCurve_rational_constant_neg` | `Paper/Characters/DoubleTwist{Discriminant,RationalPoint,Curve}.lean` | T | XL | I.16 | done (rational-family constancy, both signs) | A bound on the squarefree discriminant degree gives a positive-genus double cover when the absolute twist exponent is at least five. Lüroth's theorem rules out nonconstant rational families. |
 | I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input; explicit longitude `DoubleTwist.longitude_commute` (`Recovery.lean`), external statement `External.longitude_trace_ne` |
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct`, `.five_le₁`, `.five_le₂` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | polynomial step proved: `eq_zero_of_vanish_on_curves` (`Recovery.lean`), `DoubleTwist.limit_point` |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | done (identities), todo (pin fields) | early target |
@@ -573,8 +573,8 @@ together: `Af` is a domain containing a non-constant element and injects into `H
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
 9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`): proved in `Lib/Gl2/Disk.lean`.
-10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
-    to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
+10. (done) I.17: `Characters.DoubleTwist.rational_constant` and its two signed `chebS`
+    specializations follow from the squarefree hyperelliptic model.
 
 ### GM.2 controlled ambient lift (gm2)
 
