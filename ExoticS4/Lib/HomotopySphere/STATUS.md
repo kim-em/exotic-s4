@@ -29,9 +29,28 @@ Porting changes: `Compat.lean` restores (scoped to `OAI`) the removed coercion t
 `FundamentalGroup` is now a structure (`VanKampen/Paths.lean`, `PathDescent/Transport.lean`);
 a few renamed lemmas. The Mathlib style linters are switched off in the ported files.
 
+## Mathlib's singular homology
+
+`MathlibComparison.lean`: `homologyEquiv R X n`, a linear equivalence between Mathlib's
+`((singularChains R).obj (TopCat.of X)).homology n` and `OAI...SingularChains.Homology R X n`
+(any commutative ring `R`, `X : Type`).
+
+`MathlibRecognition.lean`, with `singularHomology R X i` an abbreviation for Mathlib's
+`((singularHomologyFunctor (ModuleCat R) i).obj (ModuleCat.of R R)).obj (TopCat.of X)`:
+
+* `isZero_singularHomology_one`: `H₁ = 0` for simply connected spaces.
+* For closed simply connected topological four-manifolds: `finrank_singularHomology_zero`,
+  `isZero_singularHomology_three`, `finrank_singularHomology_four`,
+  `isZero_singularHomology_of_gt`, `homotopyEquiv_sphere_of_isZero_singularHomology_two`, and
+  `isZero_singularHomology_two_of_euler` (from `Module.Finite ℚ (singularHomology ℚ X 2)` and
+  `Σ_{i<5} (-1)^i finrank H_i(X; ℚ) = 2`).
+
+`ExoticS4/Lib/Interfaces/HomotopySphere.lean` is proved from these, except `ratHomology_finite`.
+
 ## Conventions the caller must match
 
-* Euler characteristic is `OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic ℚ X 2`
+* In `Main.lean` the Euler characteristic is
+  `OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic ℚ X 2`
   (`AugmentedSingular/EulerOpenCover.lean`): finite-dimensional rational singular homology,
   eventually zero, alternating sum of Betti numbers equal to `2`. It is invariant under homotopy
   equivalence (`HasEulerCharacteristic.homotopyEquiv`) and has a Mayer-Vietoris rule for open
@@ -40,6 +59,11 @@ a few renamed lemmas. The Mathlib style linters are switched off in the ported f
 
 ## Remaining
 
-* Relate `HasEulerCharacteristic` to whichever Euler characteristic the construction of the
-  manifold produces (not started; depends on the construction side).
-* Universe-polymorphic statement, if a caller needs `M : Type u`.
+* `ratHomology_finite` (node T.1) in `Lib/Interfaces/HomotopySphere.lean`. The recognition uses
+  only `Module.Finite ℚ (H₂(X; ℚ))`, needed because `Module.finrank` is zero on
+  infinite-dimensional spaces, so `eulerChar4 X = 2` alone does not give `H₂(X; ℚ) = 0`. Neither
+  the ported library nor a search of TauCeti turned up finite generation of the homology of a
+  compact manifold. Two ways to close it: prove it in general (compact manifolds are Euclidean
+  neighbourhood retracts), or have the construction side supply finiteness for the specific
+  manifold, where it falls out of the Mayer-Vietoris computation of `χ`.
+* Universe-polymorphic statements, if a caller needs `M : Type u`.

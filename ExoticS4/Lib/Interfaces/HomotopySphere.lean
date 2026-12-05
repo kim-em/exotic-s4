@@ -5,6 +5,7 @@ Euler characteristic two is homotopy equivalent to the four-sphere.
 module
 
 public import ExoticS4.Lib.Topology.Manifold4
+public import ExoticS4.Lib.HomotopySphere.MathlibRecognition
 
 /-!
 # Homotopy-sphere recognition
@@ -13,6 +14,13 @@ Paper X, proof of Proposition 2.3 (l.889-907): "X(K₀, K₁) is a closed smooth
 connected 4-manifold with χ = 2, hence a homotopy 4-sphere", by Poincaré duality, universal
 coefficients, Hurewicz and Whitehead (l.905-907). The target of the final theorem is a
 homotopy equivalence, so Freedman's theorem is not used.
+
+The proofs here do not follow that route. They call `ExoticS4/Lib/HomotopySphere/`, a port of
+the recognition chain of the OpenAI mathematics library (local homology and orientation in place
+of Poincaré duality, a rational-to-integral coefficient argument in place of universal
+coefficients, and a chart-ball collapse in place of Hurewicz and Whitehead), through the
+comparison with Mathlib's singular homology in `MathlibComparison.lean`. The only statement left
+open is `ratHomology_finite`, of which the recognition uses the degree-two case.
 
 Blueprint node I.11 (recognition half). Nodes here: `T.1`-`T.5` of `PLAN.md`.
 -/
@@ -49,49 +57,44 @@ theorem ratHomology_finite (X : ClosedSmooth4) (i : ℕ) :
 
 /-- Node T.2 (Hurewicz in degree one). A simply connected space has `H₁(X; ℤ) = 0`. -/
 theorem intHomology_one_isZero (X : Type) [TopologicalSpace X] [SimplyConnectedSpace X] :
-    Limits.IsZero (intHomology X 1) := by
-  sorry
+    Limits.IsZero (intHomology X 1) :=
+  HomotopySphere.isZero_singularHomology_one ℤ X
 
-/-- Node T.3 (Poincaré duality and universal coefficients; X l.905-906). For a closed simply
-connected four-manifold, `H₃(X; ℤ) = 0` and `H₂(X; ℤ)` is free of finite rank. -/
-theorem intHomology_three_isZero_and_two_free (X : ClosedSmooth4)
-    [SimplyConnectedSpace X] :
-    Limits.IsZero (intHomology X 3) ∧ Module.Free ℤ (intHomology X 2) ∧
-      Module.Finite ℤ (intHomology X 2) := by
-  sorry
+/-- Node T.3 (X l.905-906). For a closed simply connected four-manifold, `H₃(X; ℤ) = 0`. -/
+theorem intHomology_three_isZero (X : ClosedSmooth4) [SimplyConnectedSpace X] :
+    Limits.IsZero (intHomology X 3) :=
+  HomotopySphere.isZero_singularHomology_three ℤ
 
-/-- Node T.4. For a closed simply connected four-manifold, `χ = 2 + rank H₂(X; ℤ)`. -/
-theorem eulerChar4_eq (X : ClosedSmooth4) [SimplyConnectedSpace X] :
-    eulerChar4 X = 2 + (Module.finrank ℤ (intHomology X 2) : ℤ) := by
-  sorry
+/-- Node T.4 (X l.905-906). For a closed simply connected four-manifold with `χ = 2`,
+`H₂(X; ℤ) = 0`. -/
+theorem intHomology_two_isZero_of_eulerChar (X : ClosedSmooth4) [SimplyConnectedSpace X]
+    (hχ : eulerChar4 X = 2) : Limits.IsZero (intHomology X 2) :=
+  HomotopySphere.isZero_singularHomology_two_of_euler (ratHomology_finite X 2).1 hχ
 
 /-- A free module of finite rank zero over `ℤ` is a zero object. -/
 theorem isZero_of_free_of_finrank_eq_zero (M : ModuleCat.{0} ℤ) [Module.Free ℤ M]
-    [Module.Finite ℤ M] (h : Module.finrank ℤ M = 0) : Limits.IsZero M := by
-  sorry
+    [Module.Finite ℤ M] (h : Module.finrank ℤ M = 0) : Limits.IsZero M :=
+  have : Subsingleton M := Module.finrank_zero_iff.1 h
+  ModuleCat.isZero_of_subsingleton M
 
 /-- A closed simply connected four-manifold with `χ = 2` is an integral homology sphere
 (X l.905-906). -/
 theorem isIntegralHomologySphere4_of_eulerChar (X : ClosedSmooth4)
     [SimplyConnectedSpace X] (hχ : eulerChar4 X = 2) :
     IsIntegralHomologySphere4 X := by
-  obtain ⟨h3, hfree, hfin⟩ := intHomology_three_isZero_and_two_free X
-  have h2 : Module.finrank ℤ (intHomology X 2) = 0 := by
-    have := eulerChar4_eq X
-    omega
   intro i hi hi4
   have : i = 1 ∨ i = 2 ∨ i = 3 := by omega
   rcases this with rfl | rfl | rfl
   · exact intHomology_one_isZero X
-  · exact isZero_of_free_of_finrank_eq_zero _ h2
-  · exact h3
+  · exact intHomology_two_isZero_of_eulerChar X hχ
+  · exact intHomology_three_isZero X
 
 /-- Node T.5 (Hurewicz and Whitehead; X l.906-907). A closed simply connected four-manifold
 that is an integral homology sphere is homotopy equivalent to `S⁴`. -/
 theorem homotopyEquiv_sphere_of_homologySphere (X : ClosedSmooth4)
     [SimplyConnectedSpace X] (h : IsIntegralHomologySphere4 X) :
-    Nonempty (ContinuousMap.HomotopyEquiv X S4) := by
-  sorry
+    Nonempty (ContinuousMap.HomotopyEquiv X S4) :=
+  HomotopySphere.homotopyEquiv_sphere_of_isZero_singularHomology_two (h 2 (by omega) (by omega))
 
 /-- **Homotopy-sphere recognition** (X, proof of Proposition 2.3, l.903-907): a closed smooth
 simply connected four-manifold with Euler characteristic two is homotopy equivalent to `S⁴`. -/

@@ -1,10 +1,12 @@
 /-
 The arc groups `SL₂[[u]]` and `PGL₂[[u]]` of paper X, Section 7, and the statement of Lemma 7.9.
 -/
-import TauCeti.Algebra.AlgebraicGroup.LoopGroup.Jet
-import TauCeti.Algebra.AlgebraicGroup.ProjectiveGeneralLinear.LinearlyReductive
-import TauCeti.Algebra.AlgebraicGroup.SpecialLinear.LinearlyReductive.Basic
-import TauCeti.Algebra.Coalgebra.Comodule.Cohomology.Averaging
+module
+
+public import TauCeti.Algebra.AlgebraicGroup.LoopGroup.Jet
+public import TauCeti.Algebra.AlgebraicGroup.ProjectiveGeneralLinear.LinearlyReductive
+public import TauCeti.Algebra.AlgebraicGroup.SpecialLinear.LinearlyReductive.Basic
+public import TauCeti.Algebra.Coalgebra.Comodule.Cohomology.Averaging
 
 /-!
 # Arc groups of rank two and their rational cohomology
@@ -74,6 +76,8 @@ In characteristic zero there is a purely algebraic alternative, which avoids coh
 
 Neither route is available in Mathlib or Tau Ceti at present.
 -/
+
+@[expose] public section
 
 noncomputable section
 
