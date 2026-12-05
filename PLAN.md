@@ -217,7 +217,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT |
 | III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
 | III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_injective` | same | F | M-L | III.5, III.8, III.10 | todo | |
-| III.10 | Lemma 7.9 X l.4830-4913 | `AnnularTheory.arcCoh`, `.lemma_7_9` | same | D+F | XL | | todo | CARRIER UNSPECIFIED; owner `Lib/ArcGroup/` |
+| III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | |
 | III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
 | III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | todo | sketch in source |
@@ -293,7 +293,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 11. **III.14, III.16.** The bounds "`(p, n)` terms have relative bound `n - p`"
     (X l.5388-5405, 5471-5721) are recorded as strictness of the classical comparison.
 12. **III.4-III.11.** Missing infrastructure rather than vagueness: affine group schemes,
-    Tannakian reconstruction, rational cohomology. `arcCoh` is an unspecified carrier.
+    Tannakian reconstruction, rational cohomology (the latter now defined in `Lib/ArcGroup/Basic.lean`).
 
 ## 5. Suggested first hand-outs
 

@@ -1,8 +1,10 @@
 /-
 The group functor `J^g` of paper X, Theorem 7.1.
 -/
-import ExoticS4.Lib.ArcGroup.Basic
-import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.FunctorOfPoints
+module
+
+public import ExoticS4.Lib.ArcGroup.Basic
+public import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.FunctorOfPoints
 
 /-!
 # The arc group `J^g` with constant determinant
@@ -27,6 +29,8 @@ group scheme. Its coordinate Hopf algebra is not constructed here.
 * `ExoticS4.ArcGroup.Jg k`: the group functor `J^g`.
 * `ExoticS4.ArcGroup.scalarTorus`: the constant scalar torus `Aˣ → J^g(A)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
