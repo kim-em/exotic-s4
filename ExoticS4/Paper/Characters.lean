@@ -1,6 +1,8 @@
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.Matching
+import ExoticS4.Paper.Characters.Marking
+import ExoticS4.Paper.Characters.External
 
 /-!
 # Section 3 of the paper: knot parameters and simultaneous characters
@@ -12,6 +14,10 @@ import ExoticS4.Paper.Characters.Matching
 * `ExoticS4.Paper.Characters.Matching`: the matching equations (3.6)–(3.7), the double cover
   `(UZ)² = F(U)`, constancy of matched families on the affine line (Proposition 3.2(3)), and the
   `j`-invariant of the Jacobian of the binary quartic.
+* `ExoticS4.Paper.Characters.Marking`: the Goursat-type group theory and the diagonal calculation
+  in the proof of Proposition 3.4.
+* `ExoticS4.Paper.Characters.External`: the external inputs of Section 3 (Macasieb–Petersen–van
+  Luijk, elliptic surfaces, Lang–Weil, Dickson, Steinberg), stated with proof `sorry`.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/

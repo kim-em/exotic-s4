@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Characters.Trace
+module
+
+public import ExoticS4.Paper.Characters.Trace
 
 /-!
 # The double-twist character curve (Section 3.2 of the paper)
@@ -35,6 +37,8 @@ Not formalised here: the genus of the curve (3.4) (see `ExoticS4.Paper.Character
 the hyperbolicity input for the generic nonvanishing of `h` (lines 1088–1100), and the density
 argument "Varying the prime" beyond `limit_point`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 

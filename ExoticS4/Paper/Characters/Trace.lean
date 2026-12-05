@@ -1,11 +1,13 @@
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.Polynomial.Chebyshev
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Trace identities for `SL₂` (Section 3 of the paper)
@@ -40,6 +42,8 @@ Paper statements covered:
 * `SL2.coe_zpow`: `wⁿ = S_{n-1}(s) w - S_{n-2}(s) I` with the Chebyshev polynomials `S` of the
   paper (line 1054), which are Mathlib's `Polynomial.Chebyshev.S`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -151,14 +155,16 @@ theorem sq_trace_identity :
 /-- The **Fricke relation**: `tr [g, h] = x² + y² + z² - x y z - 2` for `x, y, z` the traces of
 `g, h, gh`. -/
 theorem trace_commutator :
-    tr (g * h * g⁻¹ * h⁻¹) = tr g ^ 2 + tr h ^ 2 + tr (g * h) ^ 2 - tr g * tr h * tr (g * h) - 2 := by
+    tr (g * h * g⁻¹ * h⁻¹) =
+      tr g ^ 2 + tr h ^ 2 + tr (g * h) ^ 2 - tr g * tr h * tr (g * h) - 2 := by
   simp only [tr, coe_mul, coe_inv, trace_commutator_fin_two, det_coe]; ring
 
 /-- A commutator trace is a polynomial in squared traces when two is invertible (paper line
 1278): `2 tr [g, h]` is a polynomial in the squares of the traces of `g, h, gh, gh⁻¹`. -/
 theorem trace_commutator_sq :
     2 * tr (g * h * g⁻¹ * h⁻¹) =
-      2 * tr g ^ 2 + 2 * tr h ^ 2 + tr (g * h) ^ 2 + tr (g * h⁻¹) ^ 2 - tr g ^ 2 * tr h ^ 2 - 4 := by
+      2 * tr g ^ 2 + 2 * tr h ^ 2 + tr (g * h) ^ 2 + tr (g * h⁻¹) ^ 2
+        - tr g ^ 2 * tr h ^ 2 - 4 := by
   rw [trace_commutator, tr_mul_inv]; ring
 
 /-- `tr [a, B] - 2 = - det (aB - Ba)` for determinant-one matrices (paper line 1125). -/
