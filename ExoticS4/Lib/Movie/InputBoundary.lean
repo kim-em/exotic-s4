@@ -47,6 +47,7 @@ theorem cover : L.cone ⊆ (patch L).domain := (exists_framedConePatch L).choose
 def chartedSpace : ChartedSpace (Fin 2 → ℝ) L.cone :=
   (patch L).chartedSpaceOfCover (cover L)
 
+/-- The regular-level atlas used locally on the original cone. -/
 local instance : ChartedSpace (Fin 2 → ℝ) L.cone := chartedSpace L
 
 /-- The open radial cone is a smooth surface. -/
@@ -128,6 +129,7 @@ def sublevelChartedSpace : ChartedSpace (EuclideanHalfSpace 2)
   scalarRegularSublevelChartedSpace ((smooth_radius L).of_le (by simp))
     (regularValue_radius L) (by simp)
 
+/-- The preferred half-space atlas used locally on the radial sublevel. -/
 local instance : ChartedSpace (EuclideanHalfSpace 2)
     {y : L.cone | radius L y ≤ -1} := sublevelChartedSpace L
 
@@ -210,6 +212,7 @@ def exteriorBoundaryHomeomorph :
 
 section ExteriorDifferential
 
+/-- The pulled-back half-space atlas used for exterior tangent calculations. -/
 local instance : ChartedSpace (EuclideanHalfSpace 2) (exterior L) := exteriorChartedSpace L
 local instance : IsManifold (𝓡∂ 2) ∞ (exterior L) := exterior_isManifold L
 
@@ -224,6 +227,35 @@ theorem exteriorToCone_contMDiff : ContMDiff (𝓡∂ 2) 𝓘(ℝ, Fin 2 → ℝ
   simp only [Homeomorph.coe_pullbackDiffeomorph] at h
   convert h using 1
   rfl
+
+/-- Cutting at unit radius does not change the tangent plane, even at the boundary. -/
+theorem exteriorToCone_isInvertible (y : exterior L) :
+    (mfderiv (𝓡∂ 2) 𝓘(ℝ, Fin 2 → ℝ) (exteriorToCone L) y).IsInvertible := by
+  let := sublevelChartedSpace L
+  have h := ((exteriorHomeomorph L).pullbackDiffeomorph (𝓡∂ 2) ∞).isLocalDiffeomorph y
+  simp only [Homeomorph.coe_pullbackDiffeomorph] at h
+  exact isInvertible_mfderiv_comp
+    (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (n := 1)
+      ((smooth_radius L).of_le (by simp)) (regularValue_radius L) (by simp)
+      ((exteriorHomeomorph L) y)) (h.isInvertible_mfderiv (by simp))
+
+/-- F l.596-598: the original defining differential cuts out the full tangent plane
+of the exterior, including its boundary points. -/
+theorem exterior_range_mfderiv (y : exterior L) :
+    (mfderiv (𝓡∂ 2) (𝓡 4) (Subtype.val : exterior L → E4) y).range =
+      (mfderiv (𝓡 4) 𝓘(ℝ, E2) L.f (y : E4)).ker := by
+  have hcomp := mfderiv_comp y
+    ((embedding L).contMDiff.mdifferentiableAt (by simp))
+    ((exteriorToCone_contMDiff L).mdifferentiableAt (by simp))
+  change mfderiv (𝓡∂ 2) (𝓡 4) (Subtype.val : exterior L → E4) y = _ at hcomp
+  rw [hcomp]
+  change LinearMap.range
+    ((mfderiv 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4) (Subtype.val : L.cone → E4)
+      (exteriorToCone L y)).toLinearMap.comp
+      (mfderiv (𝓡∂ 2) 𝓘(ℝ, Fin 2 → ℝ) (exteriorToCone L) y).toLinearMap) = _
+  rw [LinearMap.range_comp_of_range_eq_top _
+    (LinearMap.range_eq_top.mpr (exteriorToCone_isInvertible L y).surjective)]
+  exact (patch L).range_mfderivOfCover (cover L) (exteriorToCone L y)
 
 end ExteriorDifferential
 
@@ -266,6 +298,41 @@ theorem filling_exists_inputModel (F : Filling H W o c) (i : Fin F.n) :
     hinj.mono inter_subset_right,
     fun y hy => ⟨(hdiff y hy.2).1, (hdiff y hy.2).2,
       (hmodel y hy.1).1.1, (hmodel y hy.1).2⟩⟩
+
+/-- The input model is carried by one actual open ambient embedding around the
+whole input sphere; its normal map and exterior carrier are unchanged (F l.590-598). -/
+theorem filling_exists_inputEmbeddingModel (F : Filling H W o c) (i : Fin F.n) :
+    ∃ U : TopologicalSpace.Opens E4, sphere (0 : E4) 1 ⊆ U ∧
+      Topology.IsOpenEmbedding (fun y : U => F.chart i y) ∧ ∀ y : U,
+        F.surface.f (F.chart i y) = (F.link i).f y ∧
+        (F.chart i y ∈ F.surface.carrier ↔ y.val ∈ FramedCone.exterior (F.link i)) := by
+  obtain ⟨U, hU, hinj, hmodel⟩ := filling_exists_inputModel F i
+  have hlocal : IsLocalDiffeomorph (𝓡 4) (𝓡 4) ∞ (fun y : U => F.chart i y) :=
+    fun y => IsLocalDiffeomorphAt.comp (hg := (hmodel y y.property).1)
+      (hf := isLocalDiffeomorph_subtype_val y)
+  exact ⟨U, hU, hlocal.isLocalHomeomorph.isOpenEmbedding_of_injective
+    (fun y z h => Subtype.ext (hinj y.property z.property h)),
+    fun y => (hmodel y y.property).2.2⟩
+
+/-- F l.590-598: an open piece of the original radial exterior is homeomorphic to
+an open piece of the original filling carrier, by exactly the supplied input chart.
+The homeomorphism covers the whole input sphere and uses the subspace topologies. -/
+theorem filling_exists_inputSurfaceHomeomorph (F : Filling H W o c) (i : Fin F.n) :
+    ∃ (U : TopologicalSpace.Opens E4) (V : TopologicalSpace.Opens W),
+      sphere (0 : E4) 1 ⊆ U ∧
+      ∃ e : {y : U | y.val ∈ FramedCone.exterior (F.link i)} ≃ₜ
+        {x : V | x.val ∈ F.surface.carrier},
+        ∀ y, ((e y).val : W) = F.chart i y.val.val := by
+  obtain ⟨U, hU, hemb, hmodel⟩ := filling_exists_inputEmbeddingModel F i
+  let V : TopologicalSpace.Opens W := ⟨range (fun y : U => F.chart i y), hemb.isOpen_range⟩
+  let e : U ≃ₜ V := hemb.isEmbedding.toHomeomorph
+  have he (y : U) : (e y : W) = F.chart i y :=
+    hemb.isEmbedding.toHomeomorph_apply_coe y
+  let e' : {y : U | y.val ∈ FramedCone.exterior (F.link i)} ≃ₜ
+      {x : V | x.val ∈ F.surface.carrier} :=
+    e.subtype (fun y => by simpa only [Set.mem_ofPred_eq, he] using (hmodel y).2.symm)
+  exact ⟨U, V, hU, e', fun y => by
+    simpa only [e', Homeomorph.subtype_apply_coe] using he y.val⟩
 
 end Filling
 

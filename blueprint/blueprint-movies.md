@@ -471,7 +471,9 @@ alignment to be constructed; no new contradiction in the paper was found.
 its regular-level atlas and proves that negative squared radius is regular at
 every cone point. Its exterior `cone ∩ {1 ≤ ‖y‖}` therefore has a smooth
 half-space atlas, on its original subspace topology, and includes smoothly into
-four-space, including at its boundary. The manifold boundary is exactly the
+four-space, including at its boundary. The inclusion into the uncut cone has
+invertible tangent map, so the exterior tangent plane is the kernel of the
+unchanged normal defining differential even at boundary points. The manifold boundary is exactly the
 unit-radius slice and is homeomorphic, by the identity on ambient points, to the
 original spherical link support. No circle parametrization is assumed.
 
@@ -482,6 +484,10 @@ not by an additional collar hypothesis. `filling_exists_inputModel` constructs
 one open neighbourhood of the entire sphere on which its original ball chart is
 injective, smoothly locally invertible and ambient orientation preserving, and
 both its full defining map and its carrier agree with the original link model.
+`filling_exists_inputEmbeddingModel` upgrades this to a single open ambient
+embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
+homeomorphism of open pieces of the original radial exterior and original filling
+carrier. The map is exactly the supplied input chart, on the whole input sphere.
 
 This does not yet construct a global half-space atlas on the original filling
 carrier: the input models and the continuation's interior charts still need one
