@@ -105,11 +105,13 @@ import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.Filtration
 import ExoticS4.Lib.Homological.GComplex
+import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
 import ExoticS4.Lib.Homological.Hochschild.Complex
 import ExoticS4.Lib.Homological.Hochschild.Descent
 import ExoticS4.Lib.Homological.Hochschild.Differential
+import ExoticS4.Lib.Homological.Hochschild.Evaluation
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.Words
