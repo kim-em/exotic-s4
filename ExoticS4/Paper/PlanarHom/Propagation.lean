@@ -168,6 +168,47 @@ theorem port_eq_of_endFace_eq (w w' : S.Word) (P P' : E × Bool)
   apply endMap_congr
   simpa [endFace, Function.update_of_ne (Ne.symm hne)] using (congrFun hF P.1).symm
 
+/-- The end matching deleted by an end face differs from the exposed one at some foot. -/
+theorem exists_endMap_ne_endFace (w : S.Word) (P : E × Bool) (h : 2 ≤ (w.bar P.1).length) :
+    ∃ i : Fin (S.k P.1), S.endMap w.bar ⟨P, i⟩ ≠ S.endMap (S.endFace w.bar P) ⟨P, i⟩ := by
+  obtain ⟨m₀, m₁, hm₀, hm₁, hne⟩ := endAt?_ne_endAt?_dropEnd (s := P.2)
+    ((w.chain P.1).imp fun _ _ hab => hab.ne) h
+  obtain ⟨i, hi⟩ : ∃ i, m₀ i ≠ m₁ i := by
+    by_contra hcon
+    push Not at hcon
+    exact hne (Matching.ext (funext hcon))
+  refine ⟨i, ?_⟩
+  have hm₁' : endAt? P.2 (S.endFace w.bar P P.1) = some m₁ := by simpa [endFace] using hm₁
+  rw [endMap_of_endAt? (x := ⟨P, i⟩) hm₀, endMap_of_endAt? (x := ⟨P, i⟩) hm₁']
+  simpa using hi
+
+/-- **An end face is not a word with only digons** (paper lines 4076-4077, 4083): the end face
+of a degree-zero word has a vertex circle that is not a digon.  Internal bar faces do not change
+the end matchings, hence keep all vertex circles digons; so an end face is never equal to a basis
+word occurring in an internal face, and the end faces computed by `Spine.endFace` are the only
+contributions to their coefficient in the differential. -/
+theorem not_digon_endFace (w : S.Word) (P : E × Bool) (h : 2 ≤ (w.bar P.1).length) :
+    ¬ ∀ x, S.ι (S.endMap (S.endFace w.bar P) (S.ι (S.endMap (S.endFace w.bar P) x))) = x := by
+  intro hd
+  obtain ⟨i, hi⟩ := w.exists_endMap_ne_endFace P h
+  apply hi
+  have hne : ∀ e, S.endFace w.bar P e ≠ [] := by
+    intro e
+    by_cases he : e = P.1
+    · subst he
+      have : dropEnd P.2 (w.bar P.1) ≠ [] :=
+        List.ne_nil_of_length_pos (by rw [length_dropEnd]; omega)
+      simpa [endFace] using this
+    · simpa [endFace, Function.update_of_ne he] using w.ne_nil e
+  have h1 := w.endMap_ι (S.ι ⟨P, i⟩)
+  have h2 := endMap_ι_of_digon hne hd (S.ι ⟨P, i⟩)
+  rw [S.ι_ι] at h1 h2
+  rw [h1, h2]
+  congr 1
+  apply endMap_congr
+  have hedge : (S.ι ⟨P, i⟩).1.1 ≠ P.1 := S.ι_edge _
+  simp [endFace, Function.update_of_ne hedge]
+
 /-- **Classification of the words with a given end face** (paper lines 4083-4094): besides
 `(w, P)` itself there is at most one pair of a degree-zero word and a port with the same end
 face.  So an end face of a degree-zero word occurs in the differential of at most two basis
@@ -184,19 +225,7 @@ theorem endFace_fiber (w w₁ w₂ : S.Word) (P P₁ P₂ : E × Bool) (h : 2 �
     rcases w.endFace_eq_cases w₂ P P₂ h h₂ hF₂ with ⟨rfl, rfl⟩ | h
     · exact absurd rfl hne₂
     · exact h
-  -- a foot at which the deleted and the exposed matching differ
-  obtain ⟨i, hi⟩ : ∃ i : Fin (S.k P.1),
-      S.endMap w.bar ⟨P, i⟩ ≠ S.endMap (S.endFace w.bar P) ⟨P, i⟩ := by
-    obtain ⟨m₀, m₁, hm₀, hm₁, hne⟩ := endAt?_ne_endAt?_dropEnd (s := P.2)
-      ((w.chain P.1).imp fun _ _ hab => hab.ne) h
-    obtain ⟨i, hi⟩ : ∃ i, m₀ i ≠ m₁ i := by
-      by_contra hcon
-      push Not at hcon
-      exact hne (Matching.ext (funext hcon))
-    refine ⟨i, ?_⟩
-    have hm₁' : endAt? P.2 (S.endFace w.bar P P.1) = some m₁ := by simpa [endFace] using hm₁
-    rw [endMap_of_endAt? (x := ⟨P, i⟩) hm₀, endMap_of_endAt? (x := ⟨P, i⟩) hm₁']
-    simpa using hi
+  obtain ⟨i, hi⟩ := w.exists_endMap_ne_endFace P h
   have hP₁ := w.port_eq_of_endFace_eq w₁ P P₁ h₁ hF₁ he₁ i hi
   have hP₂ := w.port_eq_of_endFace_eq w₂ P P₂ h₂ hF₂ he₂ i hi
   obtain rfl : P₁ = P₂ := hP₁.trans hP₂.symm

@@ -176,16 +176,23 @@ theorem endMap_endMap {b : S.Bars} (hb : ∀ e, b e ≠ []) (x : S.PFoot) :
   rw [hx, endMap_of_endAt? (x := ⟨x.1, m x.2⟩) hm]
   simp
 
+/-- If all bars are nonempty and all vertex circles are digons, the end matchings commute with
+the strand intervals. -/
+theorem endMap_ι_of_digon {b : S.Bars} (hb : ∀ e, b e ≠ [])
+    (hd : ∀ x, S.ι (S.endMap b (S.ι (S.endMap b x))) = x) (x : S.PFoot) :
+    S.endMap b (S.ι x) = S.ι (S.endMap b x) := by
+  have h := congrArg (S.endMap b) (congrArg S.ι (hd x))
+  rw [S.ι_ι, endMap_endMap hb] at h
+  exact h.symm
+
 namespace Word
 
 /-- In a degree-zero word the end matchings commute with the strand intervals.  Consequently the
 end matching at a port is determined by the end matchings at the other edges: this is the source
 of every uniqueness statement in the propagation argument. -/
 theorem endMap_ι (w : S.Word) (x : S.PFoot) :
-    S.endMap w.bar (S.ι x) = S.ι (S.endMap w.bar x) := by
-  have h := congrArg (S.endMap w.bar) (congrArg S.ι (w.digon x))
-  rw [S.ι_ι, endMap_endMap w.ne_nil] at h
-  exact h.symm
+    S.endMap w.bar (S.ι x) = S.ι (S.endMap w.bar x) :=
+  endMap_ι_of_digon w.ne_nil w.digon x
 
 /-- If two degree-zero words have the same bars away from the edge `e`, then they have the same
 end matchings at both ends of `e`. -/
