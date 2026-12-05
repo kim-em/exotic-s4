@@ -107,6 +107,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
