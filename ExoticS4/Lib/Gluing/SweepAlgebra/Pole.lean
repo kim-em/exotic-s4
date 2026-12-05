@@ -20,6 +20,7 @@ variable (R : Type*) [CommRing R]
 
 /-- A formal series with a specified pole bound. No division or choice of expansion. -/
 structure PoleSeries (m : ℕ) where
+  /-- The regularized numerator after the pole shift (F:4.4, F l.2811-2827). -/
   numerator : PowerSeries R
 
 namespace PoleSeries

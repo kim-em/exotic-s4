@@ -6,6 +6,7 @@ module
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 public import ExoticS4.Lib.Gl2.Tangle.Local
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 
 /-!
 # Reidemeister II
