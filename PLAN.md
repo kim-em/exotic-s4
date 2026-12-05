@@ -66,6 +66,7 @@ are added here.
 | `ExoticS4/Paper/PlanarHom/` | planar-hom agent | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` (III.2; X l.3980-4199) |
 | `ExoticS4/Paper/Characters/` | characters agent | `Paper/MatchedPin.lean` (I.14-I.24) |
 | `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
+| `ExoticS4/Lib/Strict/` | Route S agent | `blueprint/blueprint-F.md` Section 5 (kernel nodes K.0-K.12); targets `exists_derivedGluingTheory` (C3) |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
 ## 2. Structure parameters still to be constructed
@@ -123,6 +124,20 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | done | |
 | A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | done | part of IV.11 |
 | A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | done | not used by Main |
+
+### Route S kernel (`blueprint/blueprint-F.md`, Section 5)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| K.2a | column filtration of a product totalization | `Strict.Tower`, `Tower.D`, `Tower.exists_extension`, `exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_extending` | `Lib/Strict/Totalization.lean` | D+T | S | | done | Mathlib only, no `sorry` |
+| K.2b | Hochschild cochain tower of a complex of bimodules | `Strict.Fam.cofree`, `Fam.next`, `Strict.Coeff`, `Coeff.tower`, `Coeff.exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_of_natural`, `natural_of_cocycle` | `Lib/Strict/Cofree.lean`, `Lib/Strict/Hochschild.lean` | D+T | M | K.2a | done | arrows of the source treated as closed of degree 0; projective arrow modules |
+| K.2 | rigidity lemma, F l.1330-1340 | `DGCat.IsLinear`, `Strict.natCoeff`, `Strict.NoNegHom`, `Strict.rigidity_neg`, `rigidity_unique`, `rigidity_exists` | `Lib/Strict/NatTrans.lean` | D+T | S | K.2b | done | linear source, homological grading only; the totalization is a `Tower`, not a `GComplex` (a product is not the direct sum of its graded parts) |
+| K.2q | quantum-graded rigidity | | `Lib/Strict/` | T | S | K.2 | todo | restrict the tower to quantum degree 0; needed before K.5 |
+| K.0 | Bim: bimodules, dg functors as bimodules, 2-morphisms as `H^0` of the transformation tower, `barTensor` associativity | | `Lib/Strict/` | D+T | L | H.2, H.3, K.2 | todo | waits on H.2 (`barTensor.d_sq`), owned by the homological agent |
+| K.3 | generator reduction (Morita invariance of the transformation tower), F l.1328-1330 | | `Lib/Strict/` | T | M | K.0 | todo | |
+| F.6a | unipotence and dot-algebra lemmas, F l.1466-1491 | | `Lib/Strict/` | T | S+S | K.3 | todo | now a hard dependency of K.6 (blueprint-F 5.7, decision S5) |
+| K.9 | glued categories: relative tensor product and (twisted) trace of dg bicategories | | `Lib/Strict/` | D+T | L | K.0 | todo | twisted trace for a strict automorphism is what the cable space needs (blueprint-F 5.7, S4) |
+| K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 (combings) to be decided on paper first |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
