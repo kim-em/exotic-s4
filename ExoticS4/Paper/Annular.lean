@@ -74,8 +74,12 @@ structure AnnularTheory (k : Type) [Field k] where
   (node III.3). -/
   pure : ℕ × ℤ → Ann.Obj
   /-- **Proposition 7.3** (node III.3; X l.4202-4293): "Shifted irreducible labels are the
-  simples of a bounded finite-length heart for `δ`". -/
+  simples of a bounded finite-length heart for `δ`". The finiteness conjunct makes the rank
+  formula meaningful for `a ≠ b`: `Module.finrank` of an infinite-dimensional space is `0`, so
+  without it the formula would not give `H_δ^0 Hom(pure a, pure b) = 0` (see
+  `AnnularTheory.hom_pure_eq_bot`). -/
   prop_7_3 : ∀ a b, (Ann.Hom (pure a) (pure b)).CohGE 0 ∧
+    Module.Finite k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) ∧
     Module.finrank k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) = if a = b then 1 else 0
   /-- The `k`-points of the Tannakian group `Π = GL₂ ⋉ U` of the heart (node III.4;
   X l.4294-4398; external: Deligne-Milne, Theorem 2.11). -/
@@ -139,6 +143,14 @@ structure AnnularTheory (k : Type) [Field k] where
   thm_7_1_invariants : ∀ x ∈ defect.Hδ 2, (∀ g, defectAct g x = x) → x = 0
 
 attribute [instance] AnnularTheory.piGroup
+
+/-- Proposition 7.3, consequence (X l.4202-4293): there are no degree-zero maps between
+distinct pure labels. -/
+theorem AnnularTheory.hom_pure_eq_bot {k : Type} [Field k] (T : AnnularTheory k) {a b : ℕ × ℤ}
+    (hab : a ≠ b) : ((T.Ann.Hom (T.pure a) (T.pure b)).Hδ 0) = ⊥ := by
+  obtain ⟨-, hfin, hrank⟩ := T.prop_7_3 a b
+  simp only [hab, ↓reduceIte] at hrank
+  exact Submodule.finrank_eq_zero.mp hrank
 
 /-- **Construct node C9** (paper X, Sections 4 and 7): an annular theory exists. The statement
 does not take a `DerivedGluingTheory`: an unused argument would not tie the two (review

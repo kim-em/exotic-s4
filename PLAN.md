@@ -252,7 +252,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.2d | no degree-zero cycles in `C/A`; placement cofiber bound X l.4114, 4128-4130 | `PlanarHom.CutComplexModel.mem_range_of_d_mem_range`, `.cocycle_mem_range`, `.cone_cohGE` | same | T | M | III.2b, III.2c | done | `cone_cohGE` inherits `sorryAx` from the proof fields of `GComplex.cone` (H table) |
 | III.2e | `A` is the tensor product of the annular Hom complexes X l.4064-4067, 4115-4127 | none | | D+T | L | III.2c, F.2 | todo | owner `Paper/PlanarHom/`; needs non-interleaving of tracks on the bent boundary, the product decomposition of track-respecting matchings, Eilenberg-Zilber for normalized bars |
 | III.2f | annular bound at `δ = 0`; padding X l.3980-4012, 4137-4201 | `PlanarHom.Incidence.d_comp_h_add`, `.ker_d_eq_range_d` (simplex contraction only) | `Paper/PlanarHom/Simplex.lean` | T | XL | EXT Brundan-Stroppel | todo | the annular bound is what yields `AnnularTheory.hom_delta`, `.end_rank`; padding is off the characteristic-zero path |
-| III.3 | Proposition 7.3 X l.4202-4293 | `AnnularTheory.pure`, `.prop_7_3` | same | D+F | L-XL | III.2 | todo | |
+| III.3 | Proposition 7.3 X l.4202-4293 | `AnnularTheory.pure`, `.prop_7_3`, `AnnularTheory.hom_pure_eq_bot` | same | D+F | L-XL | III.2 | todo | |
 | III.4 | fiber functor, `Π` X l.4294-4398 | `AnnularTheory.Pi`, `.nu` | same | D | XL | III.2, III.3, F.13, F.16 | todo | points only; owner `Lib/ArcGroup/` |
 | III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |
 | III.6 | Lemmas 7.5, 7.6 X l.4471-4635 | `AnnularTheory.iwahori` | same | D | M-L | F.2, F.17, III.2 | todo | NO SEPARATE STATEMENT |
