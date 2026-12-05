@@ -37,8 +37,9 @@ import ExoticS4.Paper.Characters.Galois
   from the squarefree discriminant and the positive genus of the double cover.
 * `ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation`: representations at a
   transcendental word trace, with nonzero longitude parameter for each nonzero power.
-* `ExoticS4.Paper.Characters.TwoPrimeCharacters`: peripheral trace coordinates for two
-  distinct, arbitrarily large prime twists meet every nonempty principal open.
+* `ExoticS4.Paper.Characters.PeripheralSpecialization`: peripheral trace coordinates for
+  two distinct, arbitrarily large prime twists meet every nonempty principal open over
+  the given algebraically closed field of characteristic zero.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/
