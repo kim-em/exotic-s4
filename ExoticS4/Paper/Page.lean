@@ -4,6 +4,7 @@ Paper X, Part IV, Sections 11 and 13: the page estimate and survival under sewin
 module
 
 public import ExoticS4.Paper.Polygon
+public import ExoticS4.Lib.Homological.Filtration
 
 /-!
 # The page estimate and Theorem 13.1 (paper X, Sections 11 and 13)
@@ -21,17 +22,17 @@ here from the fields through `DGCat.sector_survival`.
 **Interface warnings.**
 * The transfer of Theorem 11.1 from the ordinary to the final localization is one sentence in
   the source: "Its estimate extends across first-jet inversion by restricting the localized
-  test module to the ordinary algebra before tensoring" (X l.7962-7964). It is the field
-  `thm_11_1_f`, not a theorem, because the two localizations are separate data here.
+  test module to the ordinary algebra before tensoring" (X l.7962-7964; also l.7687-7688).
+  That sentence is the pair of fields `first_jet`, `first_jet_cone`; `thm_11_1_f` is a theorem
+  from them and Theorem 11.1.
 * The framing and shift table of Section 11.5 (X l.7289-7456, table at l.7449-7452) is read
   off Figures 7 and 8 and cannot be transcribed from the text; `two_intersection` is the
   conclusion of that section.
 * Diagram (13.1) is recorded sector by sector (review `blueprint/astra-skeleton-review.md`,
   item 3): the unprojected map `F' → F₁` adjoins a square root and is not strict, so only the
-  projections `F' → F₁^χ → F₂^χ → R_f^χ` appear, and commutativity is an equality of dg
-  functors, not of object maps. A homotopy-coherent commutativity would need a transport of
-  modules along a natural quasi-isomorphism; the paper says "The diagram commutes"
-  (X l.7988).
+  projections `F' → F₁^χ → F₂^χ → R_f^χ` appear. Commutativity is a natural quasi-isomorphism
+  of dg functors (`DGFunctor.NatQuasiIso`), see the field `diagram`; strictness is transported
+  along it by `DGFunctor.IsStrict.of_natQuasiIso`.
 * Every functor along which a bound is transported is surjective on objects (review item 2).
 -/
 
@@ -105,13 +106,26 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   lower_strict : lower.IsStrict
   /-- The base objects correspond under the lower path. -/
   lower_pt : omit3f.obj (lower.obj ptF) = M.ptf
-  /-- **"Theorem 11.1_f"** (node IV.9; X l.7624-7632, 7688-7689, 7962-7964; unnumbered): the
-  page estimate at the final localization, for `K_f` restricted to `R'_f` and for the cofibre
-  of the unit given by the empty filling `k_O`. -/
-  thm_11_1_f : (omit3f.restrictLeft M.Kf).HasRelativeBound 0 ∧
-    (DGCat.LeftModule.cone ((omit3f.restrictLeft M.Kf).ofElement (lower.obj ptF)
-      (M.Kf.elemAt lower_pt M.kOf) (M.Kf.elemAt_closed lower_pt M.kOf_closed)
-      (M.Kf.elemAt_deg lower_pt M.kOf_deg))).HasRelativeBound 0
+  /-- The further inversion of first jets `R'_o → R'_f` (X l.7605-7606: "the subscript `o`
+  denotes ordinary localization and `f` the further inversion of first jets"). -/
+  loc3 : DGCat.DGFunctor R3o R3f
+  /-- **Transfer across first-jet inversion** (node IV.9; X l.7687-7688, 7962-7964): "tensoring
+  a localized test module with `V_f` is equivalent to restricting the test to `R'_o` and
+  tensoring with `V_o`", for `V = K_O(e)`. -/
+  first_jet : ∀ T : R3f.RightModule, GComplex.QuasiIsomorphic
+    (DGCat.barTensor (loc3.restrictRight T) (omit3o.restrictLeft S.Kmod))
+    (DGCat.barTensor T (omit3f.restrictLeft M.Kf))
+  /-- The same transfer for `V` the cofibre of the unit given by the empty filling
+  (X l.7687-7688, 7962-7964; the two cofibres correspond because the localization sends the
+  ordinary empty filling to `k_O`, X l.7628-7630). -/
+  first_jet_cone : ∀ T : R3f.RightModule, GComplex.QuasiIsomorphic
+    (DGCat.barTensor (loc3.restrictRight T)
+      (DGCat.LeftModule.cone ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed
+        kO3_deg)))
+    (DGCat.barTensor T
+      (DGCat.LeftModule.cone ((omit3f.restrictLeft M.Kf).ofElement (lower.obj ptF)
+        (M.Kf.elemAt lower_pt M.kOf) (M.Kf.elemAt_closed lower_pt M.kOf_closed)
+        (M.Kf.elemAt_deg lower_pt M.kOf_deg))))
   /-- The sector factors `F₁^χ` of `F₁ = S_A ⊗_{J_a} F'` (X l.7982, 8068-8072). -/
   F1 : Bool → DGCat k
   /-- The sector factors `F₂^χ` of `F₂ = R_A ⊗_{C_a} F'` (X l.7982, 8068-8072). -/
@@ -133,11 +147,19 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   strictness of the unprojected arrows `F₁ → F₂ → R`: X l.8017-8038). -/
   f12_strict : ∀ χ, (f12 χ).IsStrict
   f2R_strict : ∀ χ, (f2R χ).IsStrict
-  /-- "The diagram commutes" (X l.7988, 7989-8001), projected to each sector, as an equality
-  of dg functors: the upper path `F' → F₁^χ → F₂^χ → R_f^χ` is the lower path
-  `F' → R̂₃ → R_f` followed by the projection to the sector. -/
-  diagram : ∀ χ, ((toF1 χ).comp (f12 χ)).comp (f2R χ) =
-    (lower.comp omit3f).comp (M.sectors.proj χ)
+  /-- "The diagram commutes" (X l.7988, 7989-8001), projected to each sector: the upper path
+  `F' → F₁^χ → F₂^χ → R_f^χ` is naturally quasi-isomorphic to the lower path `F' → R̂₃ → R_f`
+  followed by the projection to the sector.
+
+  Before projection the two composites are the same map of bar constructions: "Both composites
+  apply the inclusion `S_H → R_H`, sew the b-slots to `B` and insert the unit of `R_A`. In the
+  bar at the a-slots this last operation has length zero" (X l.7998-8000). The sector factors
+  are cut out by idempotents `p_χ` that are central only on cohomology ("The projection to the
+  `χ` factor agrees with localization at `p_χ`", X l.8068-8073), so after projection the
+  square is recorded up to a natural quasi-isomorphism, not as an equality;
+  `DGFunctor.NatQuasiIso.ofEq` gives the datum when it commutes strictly. -/
+  diagram : ∀ χ, DGCat.DGFunctor.NatQuasiIso (((toF1 χ).comp (f12 χ)).comp (f2R χ))
+    ((lower.comp omit3f).comp (M.sectors.proj χ))
   /-- **The sign of the empty filling** (node IV.11; X l.8095-8127): "The page vacuum `k_O`
   lies in `K^+`"; its class has no component in the negative sector. -/
   kO_plus : ((M.sectors.toLeft false).app M.ptf).mapH
@@ -171,12 +193,27 @@ theorem thm_11_1 :
         P.kO3_deg)).HasRelativeBound 0 :=
   P.lemma_11_2 P.test_hasRelativeBound
 
+/-- **"Theorem 11.1_f"** (node IV.9; X l.7624-7632, 7687-7689, 7962-7964; unnumbered): the
+page estimate at the final localization, for `K_f` restricted to `R'_f` and for the cofibre of
+the unit given by the empty filling `k_O`. "In one color the input is Theorem 11.1. Its
+estimate extends across first-jet inversion by restricting the localized test module to the
+ordinary algebra before tensoring." -/
+theorem thm_11_1_f :
+    (P.omit3f.restrictLeft M.Kf).HasRelativeBound 0 ∧
+      (DGCat.LeftModule.cone ((P.omit3f.restrictLeft M.Kf).ofElement (P.lower.obj P.ptF)
+        (M.Kf.elemAt P.lower_pt M.kOf) (M.Kf.elemAt_closed P.lower_pt M.kOf_closed)
+        (M.Kf.elemAt_deg P.lower_pt M.kOf_deg))).HasRelativeBound 0 :=
+  ⟨fun T hT => GComplex.CohGE.of_quasiIsomorphic (P.first_jet T)
+      (P.thm_11_1.1 (P.loc3.restrictRight T) (fun _ => hT _)),
+    fun T hT => GComplex.CohGE.of_quasiIsomorphic (P.first_jet_cone T)
+      (P.thm_11_1.2 (P.loc3.restrictRight T) (fun _ => hT _))⟩
+
 /-- "Thus `F' → R^χ` is strict" (X l.8147): in each sector the composite of the lower path
 with the projection is strict, because it equals the upper path, an equivalence followed by
 two strict maps. -/
 theorem sector_strict (χ : Bool) :
     ((P.lower.comp P.omit3f).comp (M.sectors.proj χ)).IsStrict := by
-  rw [← P.diagram χ]
+  refine DGCat.DGFunctor.IsStrict.of_natQuasiIso (P.diagram χ) ?_
   exact ((DGCat.DGFunctor.IsStrict.of_isQuasiFullyFaithful (P.toF1_equiv χ)).comp
     (P.toF1_surj χ) (P.f12_strict χ)).comp
     ((P.f12_surj χ).comp (P.toF1_surj χ)) (P.f2R_strict χ)
