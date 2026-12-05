@@ -133,6 +133,36 @@ The steps:
 
 Step C is complete. Steps A and B are not started.
 
+## What steps A and B must deliver, given step C as proved
+
+Step C is proved for the relative Chevalley-Eilenberg complex on the full dual of `𝔰𝔩₂[u]`. The
+comparison with the Hochschild complex of the arc Hopf algebra goes weight by weight, and the
+operators of the proof respect weights (`weightInv` by `weightInv_modes`; `d` and `∂` because the
+bracket and the cobracket are homogeneous). The weight `w` part of the relative cochains is
+finite-dimensional, the dual of `(⋀ⁿ(u 𝔤[u]))_w`, and is the part that occurs in step B.
+
+A formulation of step A that does not need a `G`-comodule structure on the cohomology of `K₁`:
+
+* `O(L⁺G) ≅ O(K₁) ⊗ O(G)` as a Hopf algebra (semidirect product), and `O(K₁)` is a
+  `O(G)`-comodule algebra by conjugation, so the Hochschild cochains `O(K₁)^{⊗ n}` of `K₁` form a
+  complex of `O(G)`-comodules.
+* Claim: the Hochschild complex of `O(L⁺G)` with trivial coefficients is quasi-isomorphic to the
+  complex of `O(G)`-coinvariants `(O(K₁)^{⊗ •})^G`, when `O(G)` has a normalized invariant
+  integral. In group terms: homogeneous cochains on `(L⁺G / G)^{n+1} = K₁^{n+1}` invariant under
+  `L⁺G`.
+* Proof route: `O(K₁)^{⊗ (n+1)} = O((L⁺G/G)^{n+1})` is a resolution of `k` by comodules induced
+  from `G`, which are acyclic for `L⁺G` because `G` is linearly reductive (Shapiro's lemma plus
+  `Coalgebra.IsLinearlyReductive.isZero_cohomology_succ`). Needed and not in Tau Ceti: Shapiro's
+  lemma for Hochschild cohomology of comodules, and the comparison of two acyclic resolutions.
+  Present in Tau Ceti: the averaging homotopy `Comodule.Cohomology.homotopyEquivFixed`, the long
+  exact sequence, cofree comodules and their fixed points, corestriction of comodules along a
+  coalgebra map.
+
+Step B then identifies the weight `w` part of `(O(K₁)^{⊗ •})^G` with the weight `w` relative
+Chevalley-Eilenberg cochains up to quasi-isomorphism (`O(K₁)` is the graded dual of the enveloping
+algebra of `u 𝔤[u]` in characteristic zero; the Hochschild complex of `O(K₁)` is the graded dual of
+the bar complex, and the Koszul resolution compares it with `⋀(u 𝔤[u])`).
+
 ## Characteristic p
 
 X uses Lemma 7.9 in good odd characteristic as well. The route above is characteristic zero
