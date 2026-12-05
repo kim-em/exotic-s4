@@ -553,6 +553,22 @@ middle matrix is not asserted to be a chain map. All three modules have no sorry
 These are presented R1 clips, not a geometric realization of the full sweep (3.1).
 No discrepancy with the cited paper statements was found.
 
+`SweepAround/R1Dots.lean` proves the local endpoint comparison of MWW Lemma 3.9
+(`k7-mww.txt`, lines 505–533) for the actual named R1 maps, through their
+subdivision and relabelling cylinders. `r1DotComparison` is a chain map from
+the positive curl to the negative curl shifted by `2`: its only component is
+the circle dot minus the strand dot in external degree zero. The insertion and
+removal factorizations are exact, and the existing undotted cap and cup give
+an explicit homotopy inverse. The transported decoration is proved to have
+exactly this dot-difference matrix, with no extra cylinder sign. A check on
+the actual negative curl differential rejects the shaded dot sum over every
+nontrivial coefficient ring, so it distinguishes the signs that a sphere
+coefficient cannot detect. All declarations are free of sorry. The two-unit
+shift balances the existing framed strands (`1` and `-1`); these are not
+unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
+foams with these shaded dots and realizing the geometric sweep clips remain
+open. No discrepancy with MWW lines 505–533 was found.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
