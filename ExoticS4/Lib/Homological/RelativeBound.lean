@@ -28,6 +28,26 @@ open TensorProduct DirectSum
 
 variable {k : Type} [CommRing k]
 
+/-- The tensor product of two chain maps. -/
+def GComplex.Hom.tensorMap {A A' B B' : GComplex k} (φ : GComplex.Hom A A')
+    (ψ : GComplex.Hom B B') : GComplex.Hom (A.tensor B) (A'.tensor B') where
+  f := TensorProduct.map φ.f ψ.f
+  comm := by
+    refine TensorProduct.ext' fun x y => ?_
+    change TensorProduct.map φ.f ψ.f (A.d x ⊗ₜ[k] y + A.sgn x ⊗ₜ[k] B.d y) =
+      A'.d (φ.f x) ⊗ₜ[k] ψ.f y + A'.sgn (φ.f x) ⊗ₜ[k] B'.d (ψ.f y)
+    rw [map_add, TensorProduct.map_tmul, TensorProduct.map_tmul, φ.comm_apply, ψ.comm_apply,
+      φ.sgn_apply]
+  deg_le h q := by
+    refine GComplex.tensorDeg_le A B fun a b x y hx hy => ?_
+    exact GComplex.tmul_mem_tensorDeg A' B' (φ.deg_le a b hx) (ψ.deg_le _ _ hy) (by ring)
+      (by ring)
+
+@[simp] theorem GComplex.Hom.tensorMap_tmul {A A' B B' : GComplex k} (φ : GComplex.Hom A A')
+    (ψ : GComplex.Hom B B') (x : A.V) (y : B.V) :
+    (φ.tensorMap ψ).f (x ⊗ₜ[k] y) = φ.f x ⊗ₜ[k] ψ.f y :=
+  rfl
+
 namespace DGCat
 
 variable {C D : DGCat k}
@@ -65,32 +85,48 @@ def restrictLeft (F : DGFunctor C D) (L : D.LeftModule) : C.LeftModule where
   obj a := L.obj (F.obj a)
   act a b :=
     { f := (L.act (F.obj a) (F.obj b)).f ∘ₗ TensorProduct.map (F.map a b).f LinearMap.id
-      comm := sorry
-      deg_le := sorry }
-  id_act := sorry
-  act_act := sorry
+      comm := ((L.act (F.obj a) (F.obj b)).comp
+        ((F.map a b).tensorMap (GComplex.Hom.id _))).comm
+      deg_le := ((L.act (F.obj a) (F.obj b)).comp
+        ((F.map a b).tensorMap (GComplex.Hom.id _))).deg_le }
+  id_act a x := by
+    change (L.act (F.obj a) (F.obj a)).f ((F.map a a).f (C.id a) ⊗ₜ[k] x) = x
+    rw [F.map_id, L.id_act]
+  act_act a b c f g x := by
+    change (L.act (F.obj b) (F.obj c)).f ((F.map b c).f g ⊗ₜ[k]
+        (L.act (F.obj a) (F.obj b)).f ((F.map a b).f f ⊗ₜ[k] x)) =
+      (L.act (F.obj a) (F.obj c)).f ((F.map a c).f ((C.comp a b c).f (g ⊗ₜ[k] f)) ⊗ₜ[k] x)
+    rw [F.map_comp, L.act_act]
 
 /-- Restriction of a right module along a dg functor. -/
 def restrictRight (F : DGFunctor C D) (M : D.RightModule) : C.RightModule where
   obj a := M.obj (F.obj a)
   act a b :=
     { f := (M.act (F.obj a) (F.obj b)).f ∘ₗ TensorProduct.map LinearMap.id (F.map a b).f
-      comm := sorry
-      deg_le := sorry }
-  act_id := sorry
-  act_act := sorry
+      comm := ((M.act (F.obj a) (F.obj b)).comp
+        ((GComplex.Hom.id _).tensorMap (F.map a b))).comm
+      deg_le := ((M.act (F.obj a) (F.obj b)).comp
+        ((GComplex.Hom.id _).tensorMap (F.map a b))).deg_le }
+  act_id a x := by
+    change (M.act (F.obj a) (F.obj a)).f (x ⊗ₜ[k] (F.map a a).f (C.id a)) = x
+    rw [F.map_id, M.act_id]
+  act_act a b c f g x := by
+    change (M.act (F.obj a) (F.obj b)).f
+        ((M.act (F.obj b) (F.obj c)).f (x ⊗ₜ[k] (F.map b c).f g) ⊗ₜ[k] (F.map a b).f f) =
+      (M.act (F.obj a) (F.obj c)).f (x ⊗ₜ[k] (F.map a c).f ((C.comp a b c).f (g ⊗ₜ[k] f)))
+    rw [F.map_comp, M.act_act]
 
 /-- The map of left `C`-modules `Hom_C(a, -) → Hom_D(F a, F -)`. -/
 def yonedaMap (F : DGFunctor C D) (a : C.Obj) :
     (C.yoneda a).Hom (F.restrictLeft (D.yoneda (F.obj a))) where
   app b := F.map a b
-  natural := sorry
+  natural b c f x := F.map_comp a b c x f
 
 /-- The map of right `C`-modules `Hom_C(-, a) → Hom_D(F -, F a)`. -/
 def coyonedaMap (F : DGFunctor C D) (a : C.Obj) :
     (C.coyoneda a).Hom (F.restrictRight (D.coyoneda (F.obj a))) where
   app b := F.map b a
-  natural := sorry
+  natural b c f x := F.map_comp b c a f x
 
 /-- The cofibre of `C → D` as a left `C`-module, at the object `a`. -/
 def leftCofiber (F : DGFunctor C D) (a : C.Obj) : C.LeftModule :=

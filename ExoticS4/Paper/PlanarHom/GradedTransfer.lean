@@ -29,6 +29,24 @@ theorem Hom.proj_comm {A B : GComplex k} (φ : Hom A B) (p : ℤ × ℤ) :
   · rw [A.proj_of_mem_ne (r := (h, q)) hp hx,
       B.proj_of_mem_ne (r := (h, q)) hp (φ.deg_le _ _ hx), map_zero]
 
+/-- The differential shifts the bidegree projections. -/
+theorem d_proj' (A : GComplex k) (h q : ℤ) (x : A.V) :
+    A.d (A.proj (h, q) x) = A.proj (h + 1, q) (A.d x) := by
+  have : A.d ∘ₗ A.proj (h, q) = A.proj (h + 1, q) ∘ₗ A.d := by
+    apply A.hom_ext
+    intro h' q' x hx
+    simp only [LinearMap.comp_apply]
+    by_cases hp : ((h', q') : ℤ × ℤ) = (h, q)
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
+      rw [A.proj_of_mem (h', q') hx, A.proj_of_mem (h' + 1, q') (A.d_deg _ _ x hx)]
+    · have hp' : ((h' + 1, q') : ℤ × ℤ) ≠ (h + 1, q) := by
+        intro h''
+        obtain ⟨h1, h2⟩ := Prod.mk.inj h''
+        exact hp (by rw [h2, show h' = h by omega])
+      rw [A.proj_of_mem_ne (r := (h', q')) hp hx, map_zero,
+        A.proj_of_mem_ne (r := (h' + 1, q')) hp' (A.d_deg _ _ x hx)]
+  exact LinearMap.congr_fun this x
+
 /-- Membership in `H^{h,q}`: the class of a homogeneous cocycle. -/
 theorem mem_Hdeg {A : GComplex k} {h q : ℤ} {y : A.H} :
     y ∈ A.Hdeg h q ↔ ∃ (x : A.V) (hx : A.d x = 0), x ∈ A.deg h q ∧ A.cls x hx = y := by
@@ -47,9 +65,7 @@ theorem cls_eq_zero_iff {A : GComplex k} {x : A.V} (hx : A.d x = 0) :
 theorem exists_homogeneous_primitive {A : GComplex k} {h q : ℤ} {x : A.V} (hx : x ∈ A.deg h q)
     (c : A.V) (hc : A.d c = x) : ∃ c' ∈ A.deg (h - 1) q, A.d c' = x := by
   refine ⟨A.proj (h - 1, q) c, A.proj_mem (h - 1, q) c, ?_⟩
-  rw [A.d_proj, hc]
-  exact (congrArg (fun r : ℤ => A.proj (r, q) x) (sub_add_cancel h 1)).trans
-    (A.proj_of_mem (h, q) hx)
+  rw [A.d_proj', hc, sub_add_cancel, A.proj_of_mem (h, q) hx]
 
 /-- A quasi-isomorphism is surjective on each `H^{h,q}`. -/
 theorem Hom.QuasiIso.exists_mem_Hdeg {A B : GComplex k} {φ : Hom A B} (hφ : φ.QuasiIso)
@@ -58,7 +74,7 @@ theorem Hom.QuasiIso.exists_mem_Hdeg {A B : GComplex k} {φ : Hom A B} (hφ : φ
   obtain ⟨x, hx⟩ := hφ.2 (B.cls b hb)
   obtain ⟨⟨a, ha⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   have ha : A.d a = 0 := ha
-  have hpa : A.d (A.proj (h, q) a) = 0 := by rw [A.d_proj, ha, map_zero]
+  have hpa : A.d (A.proj (h, q) a) = 0 := by rw [A.d_proj', ha, map_zero]
   have hcomm : ∀ z, B.d (φ.f z) = φ.f (A.d z) := fun z =>
     (LinearMap.congr_fun φ.comm z).symm
   have hpa' : B.d (φ.f (A.proj (h, q) a)) = 0 := by rw [hcomm, hpa, map_zero]
@@ -78,10 +94,7 @@ theorem Hom.QuasiIso.exists_mem_Hdeg {A B : GComplex k} {φ : Hom A B} (hφ : φ
   refine ⟨B.proj (h - 1, q) c, ?_⟩
   have e1 := LinearMap.congr_fun (φ.proj_comm (h, q)) a
   simp only [LinearMap.comp_apply] at e1
-  rw [B.d_proj, hc]
-  have e2 : B.proj (h - 1 + 1, q) (φ.f a - b) = B.proj (h, q) (φ.f a - b) :=
-    congrArg (fun r : ℤ => B.proj (r, q) (φ.f a - b)) (sub_add_cancel h 1)
-  exact e2.trans (by rw [map_sub, B.proj_of_mem (h, q) hdeg, e1])
+  rw [B.d_proj', hc, sub_add_cancel, map_sub, B.proj_of_mem (h, q) hdeg, e1]
 
 /-- **A quasi-isomorphism is a bijection on each `H^{h,q}`.** -/
 noncomputable def Hom.QuasiIso.hdegEquiv {A B : GComplex k} {φ : Hom A B} (hφ : φ.QuasiIso)

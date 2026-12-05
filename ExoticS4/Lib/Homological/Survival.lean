@@ -145,7 +145,7 @@ theorem CohGE.of_jointlyQuasiIso {f : Hom A B} {g : Hom A C} (h : JointlyQuasiIs
 /-! ### Homogeneous projections on cohomology -/
 
 /-- The differential intertwines the homogeneous projections. -/
-theorem d_proj (A : GComplex k) (p : ℤ × ℤ) (x : A.V) :
+theorem d_proj_shift (A : GComplex k) (p : ℤ × ℤ) (x : A.V) :
     A.d (A.proj p x) = A.proj (p.1 + 1, p.2) (A.d x) := by
   suffices h : A.d ∘ₗ A.proj p = A.proj (p.1 + 1, p.2) ∘ₗ A.d from LinearMap.congr_fun h x
   refine A.hom_ext fun h q x hx => ?_
@@ -187,20 +187,20 @@ noncomputable def HProj (A : GComplex k) (p : ℤ × ℤ) : A.H →ₗ[k] A.H :=
   Submodule.mapQ _ _
     ((A.proj p).restrict (p := A.cocycles) (q := A.cocycles) (fun x hx => by
       simp only [cocycles, LinearMap.mem_ker] at hx ⊢
-      rw [A.d_proj, hx, map_zero]))
+      rw [A.d_proj_shift, hx, map_zero]))
     (by
       rintro ⟨x, hx⟩ ⟨y, hy⟩
       refine ⟨A.proj (p.1 - 1, p.2) y, ?_⟩
       simp only [Submodule.coe_subtype] at hy
-      simp [A.d_proj, hy])
+      simp [A.d_proj_shift, hy])
 
 theorem HProj_cls (A : GComplex k) (p : ℤ × ℤ) (x : A.V) (hx : A.d x = 0) :
-    A.HProj p (A.cls x hx) = A.cls (A.proj p x) (by rw [A.d_proj, hx, map_zero]) :=
+    A.HProj p (A.cls x hx) = A.cls (A.proj p x) (by rw [A.d_proj_shift, hx, map_zero]) :=
   rfl
 
 theorem HProj_mem (A : GComplex k) (p : ℤ × ℤ) (ξ : A.H) : A.HProj p ξ ∈ A.Hdeg p.1 p.2 := by
   obtain ⟨x, hx, rfl⟩ := exists_cls ξ
-  exact ⟨⟨A.proj p x, by simp [cocycles, A.d_proj, hx]⟩, A.proj_mem p x, rfl⟩
+  exact ⟨⟨A.proj p x, by simp [cocycles, A.d_proj_shift, hx]⟩, A.proj_mem p x, rfl⟩
 
 theorem HProj_of_mem_ne (A : GComplex k) {p r : ℤ × ℤ} (hne : r ≠ p) {ξ : A.H}
     (hξ : ξ ∈ A.Hdeg r.1 r.2) : A.HProj p ξ = 0 := by
@@ -232,7 +232,7 @@ theorem exists_sum_HProj (A : GComplex k) (ξ : A.H) :
   obtain ⟨s, hs⟩ := A.exists_sum_proj x
   refine ⟨s, ?_⟩
   have h : (⟨x, hx⟩ : A.cocycles) =
-      ∑ p ∈ s, ⟨A.proj p x, by simp [cocycles, A.d_proj, hx]⟩ := by
+      ∑ p ∈ s, ⟨A.proj p x, by simp [cocycles, A.d_proj_shift, hx]⟩ := by
     apply Subtype.ext
     rw [Submodule.coe_sum]
     exact hs

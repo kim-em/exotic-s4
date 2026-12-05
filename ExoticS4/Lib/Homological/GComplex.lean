@@ -420,6 +420,12 @@ def tensor (A B : GComplex k) : GComplex k where
 @[simp] theorem tensor_deg (A B : GComplex k) (h q : ℤ) :
     (A.tensor B).deg h q = tensorDeg A B h q := rfl
 
+theorem tensor_d_tmul (A B : GComplex k) (x : A.V) (y : B.V) :
+    (A.tensor B).d (x ⊗ₜ[k] y) = (A.d x ⊗ₜ[k] y + A.sgn x ⊗ₜ[k] B.d y : A.V ⊗[k] B.V) := rfl
+
+theorem tensor_sgn_tmul (A B : GComplex k) (x : A.V) (y : B.V) :
+    (A.tensor B).sgn (x ⊗ₜ[k] y) = (A.sgn x ⊗ₜ[k] B.sgn y : A.V ⊗[k] B.V) := rfl
+
 /-! ### Direct sums -/
 
 section Sum
@@ -499,6 +505,39 @@ open Classical in
 @[simp] theorem sum_deg (ι : Type) (A : ι → GComplex k) (h q : ℤ) :
     (sum ι A).deg h q = sumDeg A h q := rfl
 
+open Classical in
+/-- The inclusion of a summand into a direct sum of complexes. -/
+noncomputable def sumIncl {ι : Type} (A : ι → GComplex k) (i : ι) : (A i).V →ₗ[k] (sum ι A).V :=
+  DirectSum.lof k ι (fun i => (A i).V) i
+
+theorem sum_ext {ι : Type} {A : ι → GComplex k} {P : Type} [AddCommGroup P] [Module k P]
+    {f g : (sum ι A).V →ₗ[k] P} (h : ∀ i x, f (sumIncl A i x) = g (sumIncl A i x)) : f = g := by
+  classical
+  exact DirectSum.linearMap_ext k (M := fun i => (A i).V) fun i => LinearMap.ext fun x => h i x
+
+theorem sum_d_incl {ι : Type} (A : ι → GComplex k) (i : ι) (x : (A i).V) :
+    (sum ι A).d (sumIncl A i x) = sumIncl A i ((A i).d x) := by
+  classical
+  exact DirectSum.lmap_lof (fun i => (A i).d) i x
+
+theorem sum_sgn_incl {ι : Type} (A : ι → GComplex k) (i : ι) (x : (A i).V) :
+    (sum ι A).sgn (sumIncl A i x) = sumIncl A i ((A i).sgn x) := by
+  classical
+  exact DirectSum.lmap_lof (fun i => (A i).sgn) i x
+
+theorem sumIncl_mem {ι : Type} (A : ι → GComplex k) (i : ι) {h q : ℤ} {x : (A i).V}
+    (hx : x ∈ (A i).deg h q) : sumIncl A i x ∈ (sum ι A).deg h q := by
+  classical
+  exact lof_mem_sumDeg A i hx
+
+/-- To show that a degree of a direct sum lies in a submodule it suffices to check the
+homogeneous elements of the summands. -/
+theorem sum_deg_le {ι : Type} {A : ι → GComplex k} {h q : ℤ} {S : Submodule k (sum ι A).V}
+    (hS : ∀ i (x : (A i).V), x ∈ (A i).deg h q → sumIncl A i x ∈ S) :
+    (sum ι A).deg h q ≤ S := by
+  classical
+  exact sumDeg_le A hS
+
 /-! ### Cones -/
 
 theorem cone_isInternal (A B : GComplex k) :
@@ -536,8 +575,11 @@ theorem cone_isInternal (A B : GComplex k) :
     simp [ha, hb]
 
 /-- The cone (cofibre) of a chain map `φ : A → B`: `A[1] ⊕ B` with differential
-`(a, b) ↦ (-d a, φ a + d b)`. -/
-def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
+`(a, b) ↦ (-d a, φ a + d b)`.
+
+This definition is reducible, so that `(cone φ).V` is seen as `A.V × B.V` by instance search,
+`rw` and `simp`. -/
+@[reducible] def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
   V := A.V × B.V
   deg h q := (A.deg (h + 1) q).prod (B.deg h q)
   d := LinearMap.coprod (LinearMap.prod (-A.d) φ.f) (LinearMap.inr k A.V B.V ∘ₗ B.d)
@@ -560,6 +602,18 @@ def cone {A B : GComplex k} (φ : Hom A B) : GComplex k where
     simp only [LinearMap.prodMap_apply, LinearMap.neg_apply, Prod.smul_mk]
     rw [A.sgn_deg _ _ a ha, B.sgn_deg _ _ b hb, Int.negOnePow_succ, Units.val_neg, neg_smul,
       neg_neg]
+
+theorem cone_d_apply {A B : GComplex k} (φ : Hom A B) (a : A.V) (b : B.V) :
+    (cone φ).d ((a, b) : A.V × B.V) = ((-A.d a, φ.f a + B.d b) : A.V × B.V) := by
+  change (LinearMap.coprod (LinearMap.prod (-A.d) φ.f) (LinearMap.inr k A.V B.V ∘ₗ B.d)) (a, b) = _
+  simp
+
+theorem cone_sgn_apply {A B : GComplex k} (φ : Hom A B) (a : A.V) (b : B.V) :
+    (cone φ).sgn ((a, b) : A.V × B.V) = ((-A.sgn a, B.sgn b) : A.V × B.V) := rfl
+
+theorem mem_cone_deg {A B : GComplex k} (φ : Hom A B) {h q : ℤ} {a : A.V} {b : B.V} :
+    ((a, b) : A.V × B.V) ∈ (cone φ).deg h q ↔ a ∈ A.deg (h + 1) q ∧ b ∈ B.deg h q :=
+  Iff.rfl
 
 /-- The inclusion `B → cone φ`. -/
 def coneIncl {A B : GComplex k} (φ : Hom A B) : Hom B (cone φ) where
@@ -615,6 +669,16 @@ def ofModule (W : Type) [AddCommGroup W] [Module k W] : GComplex k where
   d_sq := by simp
   d_deg := by intro h q x _; simp
   sgn_deg := concentrated_sgn_deg W
+
+theorem mem_ofModule_deg_zero (W : Type) [AddCommGroup W] [Module k W] (x : W) :
+    x ∈ (ofModule (k := k) W).deg 0 0 := by
+  change x ∈ (if (0 : ℤ) = 0 ∧ (0 : ℤ) = 0 then ⊤ else ⊥ : Submodule k W)
+  simp
+
+theorem eq_zero_of_mem_ofModule_deg (W : Type) [AddCommGroup W] [Module k W] {h q : ℤ}
+    (hne : ¬(h = 0 ∧ q = 0)) {x : W} (hx : x ∈ (ofModule (k := k) W).deg h q) : x = 0 := by
+  change x ∈ (if h = 0 ∧ q = 0 then ⊤ else ⊥ : Submodule k W) at hx
+  simpa [hne] using hx
 
 end GComplex
 

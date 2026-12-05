@@ -109,11 +109,96 @@ open DGCat
 
 variable {C C' : DGCat k}
 
+/-- The underlying linear category of a dg category. -/
+@[reducible] def _root_.ExoticS4.DGCat.toLin (C : DGCat k) : LinCat k where
+  Obj := C.Obj
+  Hom a b := (C.Hom a b).V
+  comp a b c := TensorProduct.curry (C.comp a b c).f
+  assoc f g h := C.assoc _ _ _ _ f g h
+
+theorem comp₂_apply (C : DGCat k) (a b c : C.Obj) (g : (C.Hom b c).V) (f : (C.Hom a b).V) :
+    comp₂ C.toLin a b c g f = (C.comp a b c).f (g ⊗ₜ[k] f : (C.Hom b c).V ⊗[k] (C.Hom a b).V) :=
+  rfl
+
 /-- The Leibniz rule for composition. -/
 theorem d_comp₂ (C : DGCat k) {a b c : C.Obj} (g : (C.Hom b c).V) (f : (C.Hom a b).V) :
-    (C.Hom a c).d (comp₂ C a b c g f) =
-      comp₂ C a b c ((C.Hom b c).d g) f + comp₂ C a b c ((C.Hom b c).sgn g) ((C.Hom a b).d f) :=
+    (C.Hom a c).d (comp₂ C.toLin a b c g f) =
+      comp₂ C.toLin a b c ((C.Hom b c).d g) f +
+        comp₂ C.toLin a b c ((C.Hom b c).sgn g) ((C.Hom a b).d f) :=
   (C.comp a b c).d_tmul g f
+
+/-- Composition adds bidegrees. -/
+theorem comp₂_mem_deg (C : DGCat k) {a b c : C.Obj} {s t q q' : ℤ} {g : (C.Hom b c).V}
+    {f : (C.Hom a b).V} (hg : g ∈ (C.Hom b c).deg s q) (hf : f ∈ (C.Hom a b).deg t q') :
+    comp₂ C.toLin a b c g f ∈ (C.Hom a c).deg (s + t) (q + q') :=
+  (C.comp a b c).deg_le (s + t) (q + q') (GComplex.tmul_mem_deg hg hf)
+
+/-- Composition adds homological degrees. -/
+theorem comp₂_mem_hPart (C : DGCat k) {a b c : C.Obj} {s t : ℤ} {g : (C.Hom b c).V}
+    {f : (C.Hom a b).V} (hg : g ∈ (C.Hom b c).hPart s) (hf : f ∈ (C.Hom a b).hPart t) :
+    comp₂ C.toLin a b c g f ∈ (C.Hom a c).hPart (s + t) :=
+  (C.comp a b c).tmul_mem_hPart hg hf
+
+/-- Two linear functors from a linear category `L` to a dg category `C'` whose values on arrows
+are closed (and, for the second, fixed by the parity operator), with a grading of the complexes
+`C'(u a, v b)` that the differential and the two actions respect. This is the common input of
+the ungraded and the quantum-graded transformation complexes. -/
+structure HomData (L : LinCat k) (C' : DGCat k) where
+  /-- The first functor on objects. -/
+  u : L.Obj → C'.Obj
+  /-- The second functor on objects. -/
+  v : L.Obj → C'.Obj
+  /-- The first functor on arrows. -/
+  U : ∀ a b, L.Hom a b →ₗ[k] (C'.Hom (u a) (u b)).V
+  /-- The second functor on arrows. -/
+  V : ∀ a b, L.Hom a b →ₗ[k] (C'.Hom (v a) (v b)).V
+  U_comp : ∀ {a b c} (f : L.Hom a b) (g : L.Hom b c),
+    U a c (L.comp a b c g f) = comp₂ C'.toLin _ _ _ (U b c g) (U a b f)
+  V_comp : ∀ {a b c} (f : L.Hom a b) (g : L.Hom b c),
+    V a c (L.comp a b c g f) = comp₂ C'.toLin _ _ _ (V b c g) (V a b f)
+  U_closed : ∀ {a b} (f : L.Hom a b), (C'.Hom _ _).d (U a b f) = 0
+  V_closed : ∀ {a b} (f : L.Hom a b), (C'.Hom _ _).d (V a b f) = 0
+  V_sgn : ∀ {a b} (f : L.Hom a b), (C'.Hom _ _).sgn (V a b f) = V a b f
+  /-- The grading of `C'(u a, v b)`. -/
+  deg : ∀ a b, ℤ → Submodule k (C'.Hom (u a) (v b)).V
+  d_deg : ∀ a b t, ∀ x ∈ deg a b t, (C'.Hom _ _).d x ∈ deg a b (t + 1)
+  l_deg : ∀ a {b b'} (g : L.Hom b b') t, ∀ x ∈ deg a b t,
+    comp₂ C'.toLin _ _ _ (V b b' g) x ∈ deg a b' t
+  r_deg : ∀ {a a'} b (f : L.Hom a a') t, ∀ x ∈ deg a' b t,
+    comp₂ C'.toLin _ _ _ x (U a a' f) ∈ deg a b t
+
+/-- The bimodule `B a b = C'(u a, v b)` of a pair of linear functors, with `g · x = V g ∘ x`
+and `x · f = x ∘ U f`. -/
+def HomData.coeff {L : LinCat k} (H : HomData L C') : Coeff L where
+  B a := { X := fun b => (C'.Hom (H.u a) (H.v b)).V }
+  l a b b' := (comp₂ C'.toLin (H.u a) (H.v b) (H.v b')).comp (H.V b b')
+  r {a a'} b := (comp₂ C'.toLin (H.u a) (H.u a') (H.v b)).flip.comp (H.U a a')
+  d a b := (C'.Hom (H.u a) (H.v b)).d
+  deg := H.deg
+  l_l a b b' b'' g g' x := by
+    change comp₂ C'.toLin _ _ _ (H.V b' b'' g') (comp₂ C'.toLin _ _ _ (H.V b b' g) x) =
+      comp₂ C'.toLin _ _ _ (H.V b b'' (L.comp b b' b'' g' g)) x
+    rw [H.V_comp, comp₂_assoc]
+  r_r {a a' a''} b f f' x := by
+    change comp₂ C'.toLin _ _ _ (comp₂ C'.toLin _ _ _ x (H.U a' a'' f')) (H.U a a' f) =
+      comp₂ C'.toLin _ _ _ x (H.U a a'' (L.comp a a' a'' f' f))
+    rw [H.U_comp, comp₂_assoc]
+  l_r {a a' b b'} f g x := by
+    change comp₂ C'.toLin _ _ _ (H.V b b' g) (comp₂ C'.toLin _ _ _ x (H.U a a' f)) =
+      comp₂ C'.toLin _ _ _ (comp₂ C'.toLin _ _ _ (H.V b b' g) x) (H.U a a' f)
+    rw [comp₂_assoc]
+  d_d a b x := LinearMap.congr_fun (C'.Hom (H.u a) (H.v b)).d_sq x
+  d_l a b b' g x := by
+    change (C'.Hom _ _).d (comp₂ C'.toLin _ _ _ (H.V b b' g) x) =
+      comp₂ C'.toLin _ _ _ (H.V b b' g) ((C'.Hom _ _).d x)
+    rw [d_comp₂, H.V_closed, map_zero, LinearMap.zero_apply, zero_add, H.V_sgn]
+  d_r {a a'} b f x := by
+    change (C'.Hom _ _).d (comp₂ C'.toLin _ _ _ x (H.U a a' f)) =
+      comp₂ C'.toLin _ _ _ ((C'.Hom _ _).d x) (H.U a a' f)
+    rw [d_comp₂, H.U_closed, map_zero, add_zero]
+  d_deg := H.d_deg
+  l_deg a b b' g t x hx := H.l_deg a g t x hx
+  r_deg {a a'} b f t x hx := H.r_deg b f t x hx
 
 theorem map_closed (hC : C.IsLinear) (U : DGFunctor C C') {a b : C.Obj} (f : (C.Hom a b).V) :
     (C'.Hom (U.obj a) (U.obj b)).d ((U.map a b).f f) = 0 := by
@@ -125,45 +210,32 @@ theorem map_sgn (hC : C.IsLinear) (U : DGFunctor C C') {a b : C.Obj} (f : (C.Hom
     (C'.Hom (U.obj a) (U.obj b)).sgn ((U.map a b).f f) = (U.map a b).f f :=
   GComplex.sgn_of_mem_hPart_zero _ ((U.map a b).map_mem_hPart (hC.mem_hPart a b f))
 
+/-- The input for the transformation complex of two dg functors out of a linear category,
+graded by homological degree with all quantum degrees together. -/
+def natData (hC : C.IsLinear) (U V : DGFunctor C C') : HomData C.toLin C' where
+  u := U.obj
+  v := V.obj
+  U a b := (U.map a b).f
+  V a b := (V.map a b).f
+  U_comp f g := U.map_comp _ _ _ f g
+  V_comp f g := V.map_comp _ _ _ f g
+  U_closed f := map_closed hC U f
+  V_closed f := map_closed hC V f
+  V_sgn f := map_sgn hC V f
+  deg a b t := (C'.Hom (U.obj a) (V.obj b)).hPart t
+  d_deg a b t x hx := GComplex.d_mem_hPart _ hx
+  l_deg a b b' g t x hx := by
+    have := comp₂_mem_hPart C' ((V.map b b').map_mem_hPart (hC.mem_hPart b b' g)) hx
+    rwa [zero_add] at this
+  r_deg {a a'} b f t x hx := by
+    have := comp₂_mem_hPart C' hx ((U.map a a').map_mem_hPart (hC.mem_hPart a a' f))
+    rwa [add_zero] at this
+
 /-- **The bimodule of two dg functors**: `B a b = C'(U a, V b)`, with `g · x = V g ∘ x` and
 `x · f = x ∘ U f`. Its Hochschild tower computes the derived natural transformations `U → V`
 (F l.1331-1332). -/
-def natCoeff (hC : C.IsLinear) (U V : DGFunctor C C') : Coeff C where
-  B a := { X := fun b => (C'.Hom (U.obj a) (V.obj b)).V }
-  l a b b' := (comp₂ C' (U.obj a) (V.obj b) (V.obj b')).comp (V.map b b').f
-  r {a a'} b := (comp₂ C' (U.obj a) (U.obj a') (V.obj b)).flip.comp (U.map a a').f
-  d a b := (C'.Hom (U.obj a) (V.obj b)).d
-  deg a b t := (C'.Hom (U.obj a) (V.obj b)).hPart t
-  l_l a b b' b'' g g' x := by
-    change comp₂ C' _ _ _ ((V.map b' b'').f g') (comp₂ C' _ _ _ ((V.map b b').f g) x) =
-      comp₂ C' _ _ _ ((V.map b b'').f (comp₂ C b b' b'' g' g)) x
-    rw [comp₂_apply C, V.map_comp, ← comp₂_apply C', comp₂_assoc]
-  r_r {a a' a''} b f f' x := by
-    change comp₂ C' _ _ _ (comp₂ C' _ _ _ x ((U.map a' a'').f f')) ((U.map a a').f f) =
-      comp₂ C' _ _ _ x ((U.map a a'').f (comp₂ C a a' a'' f' f))
-    rw [comp₂_apply C, U.map_comp, ← comp₂_apply C', comp₂_assoc]
-  l_r {a a' b b'} f g x := by
-    change comp₂ C' _ _ _ ((V.map b b').f g) (comp₂ C' _ _ _ x ((U.map a a').f f)) =
-      comp₂ C' _ _ _ (comp₂ C' _ _ _ ((V.map b b').f g) x) ((U.map a a').f f)
-    rw [comp₂_assoc]
-  d_d a b x := LinearMap.congr_fun (C'.Hom (U.obj a) (V.obj b)).d_sq x
-  d_l a b b' g x := by
-    change (C'.Hom _ _).d (comp₂ C' _ _ _ ((V.map b b').f g) x) =
-      comp₂ C' _ _ _ ((V.map b b').f g) ((C'.Hom _ _).d x)
-    rw [d_comp₂, map_closed hC, map_zero, LinearMap.zero_apply, zero_add, map_sgn hC]
-  d_r {a a'} b f x := by
-    change (C'.Hom _ _).d (comp₂ C' _ _ _ x ((U.map a a').f f)) =
-      comp₂ C' _ _ _ ((C'.Hom _ _).d x) ((U.map a a').f f)
-    rw [d_comp₂, map_closed hC, map_zero, add_zero]
-  d_deg a b t x hx := GComplex.d_mem_hPart _ hx
-  l_deg a b b' g t x hx := by
-    have := (C'.comp (U.obj a) (V.obj b) (V.obj b')).tmul_mem_hPart
-      ((V.map b b').map_mem_hPart (hC.mem_hPart b b' g)) hx
-    rwa [zero_add] at this
-  r_deg {a a'} b f t x hx := by
-    have := (C'.comp (U.obj a) (U.obj a') (V.obj b)).tmul_mem_hPart hx
-      ((U.map a a').map_mem_hPart (hC.mem_hPart a a' f))
-    rwa [add_zero] at this
+def natCoeff (hC : C.IsLinear) (U V : DGFunctor C C') : Coeff C.toLin :=
+  (natData hC U V).coeff
 
 variable (hC : C.IsLinear) (U V : DGFunctor C C')
 
@@ -179,7 +251,9 @@ variable {U V}
 theorem natCoeff_negExact (h : NoNegHom U V) : (natCoeff hC U V).NegExact :=
   fun t ht a b x hx hd => h a b t ht x hx hd
 
-variable [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V]
+variable [hP : ∀ a b : C.Obj, Module.Projective k (C.Hom a b).V]
+
+instance : ∀ a b : C.toLin.Obj, Module.Projective k (C.toLin.Hom a b) := hP
 
 /-- **Rigidity lemma, vanishing** (`blueprint-F.md` K.2; F l.1337-1340): the complex of derived
 natural transformations has no cohomology in negative degrees. -/

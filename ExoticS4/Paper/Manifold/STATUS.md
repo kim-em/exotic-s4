@@ -8,15 +8,24 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 `KnotBarSphere` (`Paper/Construction.lean`) by these constructions.
 
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
-foundation, the piece `O°`, and the torus-linear maps. The seams, bars, caps, the closed manifold
-and all of the topology (`π₁`, `χ`) are not done.
+foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
+manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
+model of `O°`, and the torus-linear maps. The seam charts, bars, caps, the closed manifold and all
+of the topology (`π₁`, `χ`) are not done.
+
+**Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
+is kept as a cross-check only.
 
 ## Done (builds, no `sorry`, no axioms beyond the standard three)
 
 | File | Content |
 |---|---|
 | `OpenGlue.lean` | `OpenGlue e`: two spaces glued along an open partial homeomorphism `e`. Both pieces are open subspaces; Hausdorff if the graph of `e` is closed in `M × N` (`OpenGlue.t2Space`); compact if covered by two compact images (`OpenGlue.compactSpace`); a `C^n` manifold with both inclusions local diffeomorphisms if `e` and `e.symm` are `C^n` (`OpenGlue.chartedSpace`, `OpenGlue.isManifold`, `isLocalDiffeomorph_inl/inr`). Built on `TauCeti.chartedSpaceOfIsOpenEmbedding`. |
-| `OpenGlueMap.lean` | Maps out of a gluing: `OpenGlue.lift`; `OpenPartialHomeomorph.unionOfCompatible`; `OpenGlue.partialHomeomorph` (an open partial homeomorphism out of `OpenGlue e` from compatible ones on the two pieces, i.e. the attaching map of the next piece when its attaching region lies across earlier pieces) with `contMDiffOn_partialHomeomorph` and `contMDiffOn_partialHomeomorph_symm`; `OpenGlue.preconnectedSpace`. With `OpenGlue.lean` this is everything needed to attach pieces one at a time. |
+| `OpenGlueMap.lean` | (also `isClosed_graph_partialHomeomorph`: the Hausdorff property of the next gluing is checked on the two pieces separately.) Maps out of a gluing: `OpenGlue.lift`; `OpenPartialHomeomorph.unionOfCompatible`; `OpenGlue.partialHomeomorph` (an open partial homeomorphism out of `OpenGlue e` from compatible ones on the two pieces, i.e. the attaching map of the next piece when its attaching region lies across earlier pieces) with `contMDiffOn_partialHomeomorph` and `contMDiffOn_partialHomeomorph_symm`; `OpenGlue.preconnectedSpace`. With `OpenGlue.lean` this is everything needed to attach pieces one at a time. |
+| `OpensGlue.lean` | `Opens.restr`: the open partial homeomorphism between two open subsets of a vector space induced by an ambient one, with smoothness both ways. `OpenGlue.isClosed_graph_of_proj`: the closed-graph (Hausdorff) criterion for gluing two charts of a bundle fiberwise over the overlap of their bases. |
+| `Twist.lean` | `twist c θ ρ`: rotation about `c` by `θ ρ(|z - c|²)`; exact inverse `twist c (-θ) ρ`; smoothness; `profile`, `twist_of_le` (rigid rotation inside), `twist_of_ge` (identity outside). |
+| `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, inverse full twist on the components of the overlap). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
+| `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 
@@ -147,12 +156,28 @@ factor and are not open subsets of `ℝ⁴`; take them as the quotient of `ℝ²
 (`TauCeti/Geometry/Manifold/Instances/Quotient.lean`) or as an `OpenGlue` of two copies of
 `S¹ × I × D²`. `Σ₁,₁ × S¹ × I` is likewise an `OpenGlue` of planar blocks.
 
+### Fibers in block coordinates
+
+In `BundleSpace` the holes are fixed and the twists live in the annuli `3/2 ≤ |f - c| ≤ 2`. Over
+a small circle around an end of the base, the loop `ℓ_r(t) = (θ₀ - θ ρ(r) t, t)` (angle about the
+twist centre, base angle) is closed for every radius `r`, and interpolates between the loop at
+fixed `f` outside the annulus and (loop at fixed `f` inside) `- (θ/2π) w`, where `w` is the
+angular loop. So at `C` (`θ = 2π`): `x₇ = x₅ + w_C` is the loop at fixed `f` in the inner disc,
+and seam `7` is a product in block coordinates; at `B` (`θ = π`) the inner part is the quotient
+by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlue` uses the loop of
+`ω = w - 1` at fixed `f` for `x₇`.
+
 ### Steps
 
-1. **Blocks and seam charts** (not started). Under Route B: the blocks of `O°`
-   (`F`-stationary × base pieces, rotating discs over `B` and `C`, node blocks, the corner block
-   `S¹ × D² × I` with meridian `x₇ + 2x₀`), and for each seam `i` its product chart
-   `S¹ × Pᵢ × (0, 1)` with the leg sections of Table 1. Each seam should come with the Lean
+1. **Blocks and seam charts** (bundle and corner done: `OSpace`; seam charts not started). The bundle is
+   `BundleSpace` (two blocks; the twists are explicit cutoff rotations `twist`, whose inverses
+   are exact, so no chart interpolation is needed). In block coordinates the holes are fixed, so
+   the regions near the holes over the whole base, and the inner and outer parts of the fiber
+   over the ends of the base, are literal products, and the node annuli carry the twist as
+   `(r, θ - θ₀ ρ(r) t, t)`. Next: the corner block `S¹ × D² × I` with meridian `x₇ + 2x₀`, glued
+   by a `monomial` chart to the product region `{f near q} × {w near 1}` (which lies across both
+   blocks: use `OpenGlue.partialHomeomorph`), giving `O°`; then for each seam `i` its product
+   chart `S¹ × Pᵢ × (0, 1)` with the leg sections of Table 1. Each seam should come with the Lean
    statement of its row of Table 1 (sections and Euler number), since a wrong twist produces a
    different manifold.
 2. **Bars** (not started). Open bars `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for

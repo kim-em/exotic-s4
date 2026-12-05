@@ -135,6 +135,14 @@ structure KnotBarSphere (p₁ p₂ : ℕ) where
   cap_disjoint : ∀ i j, i ≠ j → Disjoint (Set.range (cap i).ι) (Set.range (cap j).ι)
   /-- The groups of the three handle bars. -/
   bars : BarGroups
+  /-- The companion of `K(p)` is the torus knot `T(2, p)` (node I.12; X l.951-957: "replace a
+  neighborhood of `J` by the exterior of `T = T(2, p)`"): the companion constituents of the two
+  knot bars are the groups `⟨a, b | a² = b^p⟩` of `T(2, p₁)` and `T(2, p₂)`. This is where the
+  parameters `p₁`, `p₂` enter the structure. -/
+  companion₁ : Nonempty (bars.piece 0 2 ≃* PresentedGroup
+    ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₁)⁻¹} : Set (FreeGroup (Fin 2))))
+  companion₂ : Nonempty (bars.piece 1 2 ≃* PresentedGroup
+    ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₂)⁻¹} : Set (FreeGroup (Fin 2))))
   exterior_free : ∀ w : ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ,
     Nonempty (FundamentalGroup ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ w ≃* FreeGroup (Fin 4))
   simplyConnected : SimplyConnectedSpace X
