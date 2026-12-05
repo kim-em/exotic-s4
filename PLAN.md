@@ -272,8 +272,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Tool | File | Status | Scope |
 |---|---|---|---|---|
-| K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | partial (mmtools, #222) | proved context functor laws, closure exteriors, endpoint transport, disjoint naturality and placed antiparallel R2 example; common bent/overlap MM endpoints and geometric isotopy remain open |
-| K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | partial (mmtools, #227) | single-term reduction constructor and free rank-one example proved; actual generated foam lattice bound remains open |
+| K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | in-progress (mmtools: concrete bent endpoints) | proved context functor laws, closure exteriors, endpoint transport, disjoint naturality and placed antiparallel R2 example; common bent/overlap MM endpoints and geometric isotopy remain open |
+| K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools: Gaussian/delooping Hom reductions) | single-term reduction constructor and free rank-one example proved; actual generated foam lattice bound remains open |
 | K.4.tools.coefficient | coefficient-one computations | `Lib/Gl2/Tangle/Movie/` | partial (mmtools, #230) | raw generic-fibre coefficient-one detection and R1/R2 cancellation examples proved; full MM clips remain open |
 | K.4.tools.normalization | ETW comparison audit | `Lib/Gl2/Tangle/STATUS.md` | blocked (mmtools, #235 audit) | orientation/mirror/evaluation dictionary to ETW is missing; inverse identities do not fix event signs |
 
