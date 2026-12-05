@@ -107,6 +107,9 @@ of a scalar function or embedded surface. In particular:
   Carter-Saito template, distant-support exchange, or inhabitant of any field of
   `BallMovieTargets`.
 
+All seven public theorems in the new module were checked with `#print axioms`;
+they use only `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
+
 The existing TauCeti Cerf, collar and isotopy-extension APIs therefore still do
 not supply the full one-parameter projection classification required by GM.3.
 The next construction must work on configurations of distinct surface points,
