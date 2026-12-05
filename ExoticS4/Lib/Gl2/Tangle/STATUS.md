@@ -9,8 +9,9 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 `Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
-round trips. Antiparallel R2 events also exist; parallel R2/R3 events and complete Carter–Saito
-certificates remain open.
+round trips. Both R2 alignments have explicit events. The parallel case has an exact
+matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
+events and complete Carter–Saito certificates remain open.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
@@ -29,8 +30,8 @@ supply these Type II clips.
 | K.4.MM9 | R2 creation followed by R2 removal at a different pair | The overlap diagram and both distinct placements, including the bent antiparallel and parallel variants. `antiparallelRoundTrip` cancels at the same placement and proves a different comparison. |
 | K.4.MM10 | Eight R3 events around the six-crossing four-strand clip | Explicit R3 maps, their placements, and the required variants. Its 64-vertex complexes cannot be replaced by the existing three-crossing braid equivalence statements. |
 
-The concrete `ReidemeisterEvent` currently has only four R1 and two antiparallel R2
-constructors. `DiagramContext.map` extends a supplied map but does not identify different
+The concrete `ReidemeisterEvent` has four R1 and four R2 constructors, including both
+parallel R2 directions. `DiagramContext.map` extends a supplied map but does not identify different
 expression trees by planar isotopy. A reassociation, subdivision, bending, or relocation
 used between successive events needs an actual chain comparison matching the selected
 endpoints; a picture or `LocalTemplates` parameter does not supply it. Parallel R2/R3
@@ -409,7 +410,7 @@ negative cap/cup homotopies.
 All of these new declarations are free of `sorry` and `sorryAx` dependencies.
 
 These formulas have not yet been compared with ETW's simple-resolution normalization.
-R2/R3 maps and the full MM1–MM15 certificates remain open. The four R1 round-trip
+R3 maps, placed R2 comparisons and the full MM1–MM15 certificates remain open. The four R1 round-trip
 identities do not by themselves establish complete Carter–Saito invariance. The geometric blue-boundary
 and writhe dictionary remains separate from the presented diagram syntax.
 
@@ -423,8 +424,31 @@ The cup-cap sphere identity proves insertion followed by removal is exactly the
 identity on the surviving matching. `Movie/Reidemeister.lean` supplies both actual
 events, the round-trip clip and its extension through every exterior. Cube size and
 forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
-These maps and comparisons have no `sorryAx` dependencies. The parallel case,
-full bigon-side homotopy, ETW comparison and MM certificates remain open.
+These maps and comparisons have no `sorryAx` dependencies. Their identification with
+the antiparallel full contraction maps, the ETW comparison and MM certificates remain
+open. The parallel case is delivered below.
+
+## Explicit parallel R2 maps and both round trips (rmaps, #207)
+
+`Reidemeister/ParallelMaps.lean` reuses the generated-lattice cap, cup and actual
+signed tensor edges from k4r2's `TwoParallel.lean` (#216). The surviving vertex is
+`(true, false)`, and the circle correction lies at `(false, true)`. Projection and
+inclusion are given component by component, with no extraction from an admitted
+existence theorem. Their matching-side composite is exactly the identity.
+
+`projection_eq_contraction` and `inclusion_eq_contraction` identify those matrices
+with the forward and backward maps of the proved full contraction. Consequently
+`projection_inclusion` supplies the bigon-side homotopy, and `equiv` bundles the
+named maps with both round trips. `Movie/Reidemeister.lean` supplies the two actual
+parallel R2 events, both movie round trips and their comparisons through every
+`DiagramContext`. This closes K.4.D.Rmaps.RIIp algebraically.
+
+This is not a complete oriented MM3/MM4 certificate or an ETW normalization
+comparison. ETW Lemma 3.18 (local text lines 1400–1435) specifies rescalings on
+favourite idempotent-coloured simple resolutions; identifying those foams with
+these shaded matrices still needs the oriented/simple-resolution dictionary.
+No discrepancy was found in F lines 1272–1283. The remaining R3 maps and
+cancellations stay with k4r3 (#220); #184 only deloops the individual cubes.
 
 ## MM11–MM15 (mmC)
 
