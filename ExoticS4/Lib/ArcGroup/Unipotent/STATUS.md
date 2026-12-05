@@ -1,6 +1,6 @@
 # Step B: unipotent Hochschild–Chevalley–Eilenberg comparison
 
-Latest increment (#189): finite congruence-kernel coordinate Hopf algebras,
+Latest increment (#202): finite congruence-kernel coordinate Hopf algebras,
 truncation, their intrinsic tangent kernels, and the smooth arc-kernel quotient
 are constructed. The full rational/CE comparison remains open. Earlier sections
 below record the state at their respective PRs; the latest continuation supersedes
@@ -255,7 +255,7 @@ containing #168: `nice -n 10 lake build` passed (21,971 jobs). All three new
 modules have no warnings. No new dependency source compilation was needed.
 
 
-## Continuation: scheme-theoretic jet kernels (PR #189)
+## Continuation: scheme-theoretic jet kernels (PR #202)
 
 `JetKernels.lean` now constructs `jetKernelHopfAlgebra k H N` for any commutative
 Hopf algebra over any commutative base ring. Level `N` is the kernel of
@@ -306,7 +306,7 @@ passage, and lines 4830–4832 include characteristics beyond the characteristic
 comparison route. The present kernel constructions themselves work over arbitrary
 commutative base rings, subject only to formal smoothness for quotient surjectivity.
 
-Validation for #189: both required cache-fetch commands succeeded. After rebasing
+Validation for #202: both required cache-fetch commands succeeded. After rebasing
 onto `e85cf68f9`, the dependency-only `--no-build` check passed (21,806 jobs),
 without Mathlib or TauCeti source compilation. `nice -n 10 lake build` passed
 (22,553 jobs), including both new modules without warnings. `nice -n 10 lake lint`
@@ -315,3 +315,10 @@ of the coordinate algebra, truncation identities and naturality, point-kernel
 and tangent-kernel equivalences, coefficient-reduction identity, smooth jet and
 arc-kernel lifting, the higher-kernel identity and `arcKernelQuotientEquiv`
 reports only `propext`, `Classical.choice`, and `Quot.sound`, without `sorryAx`.
+
+
+PR #189 merged only the tiny claim commit: a lease-protected push of the tested
+implementation was rejected, and the shell then incorrectly continued to ready
+and auto-merge the claim. The implementation commits were preserved and moved
+to replacement PR #202 from current main. The earlier PR body was corrected;
+no comparison result was merged by that claim-only PR.
