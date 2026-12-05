@@ -19,7 +19,7 @@ follows from properness of the joint collar parametrization, checked separately 
 
 No seam collar, properness certificate, geometric knot exterior or unknot handlebody is
 invented here. Smoothness of the attaching map is proved in the two pieces' native models;
-putting the quotient in a common four-dimensional model is a separate remaining step.
+the common four-dimensional atlas is supplied separately in `BarFourModel`.
 -/
 
 open Set Topology
@@ -62,7 +62,7 @@ theorem target_eq_range (S : SeamPair M) : S.chart.target = range S.chart := by
 
 end SeamPair
 
-/-- The attaching diffeomorphism from the two seam collars to the two sheared bar collars.
+/-- The attaching partial homeomorphism from the two seam collars to the sheared bar collars.
 The exponents specify the changes `(a,b,−a−b)` of the two reference pants sections. -/
 noncomputable def attachment (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ) :
     OpenPartialHomeomorph M H.Bar :=
