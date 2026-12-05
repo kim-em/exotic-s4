@@ -42,7 +42,7 @@ matrices instead of functions.
 | `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
 | `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
 | `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
-| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. |
+| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
@@ -108,7 +108,7 @@ comparison remains an obligation; it is not an assumption of this reduction.
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
    expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
 2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Neck cutting is proved in
-   `Local.lean`. Missing for R I: packaging delooping and Gaussian elimination in `Cx`.
+   `Local.lean`. Missing for R I: packaging delooping and the concrete R1 foam matrices; elementary two-term cancellation is now in `Cx.twoTermRetraction`.
    R II and R III then follow Bar-Natan's
    arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
 3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
