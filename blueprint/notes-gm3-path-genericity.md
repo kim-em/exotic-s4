@@ -64,6 +64,60 @@ regularity predicate. Neither is a geometric template or a movie comparison. The
 theorems have been checked with `#print axioms`: their only axioms are
 `propext`, `Classical.choice` and `Quot.sound`; no `sorryAx` occurs.
 
+## Checked parameter-relative value-crossing result (#229)
+
+`Movie/RelativeValueCrossings.lean` removes the parameter-support obstruction for
+**supplied finite differentiable value paths**. Its main theorem,
+`exists_relativeValuePaths`, accepts any closed protected parameter set `C` on
+which the original values are pairwise distinct. Given a compact parameter set
+`K`, a countable set `T` of forbidden parameters, and `ε > 0`, it constructs
+new differentiable paths that agree exactly with the old ones on `C`, differ
+uniformly by less than `ε`, have only transverse nonsimultaneous crossings,
+and have finitely many crossings in `K`, disjoint from `T`. Taking `C` to
+contain the exterior of an active bounded interval fixes open parameter collars
+at the ends and makes the difference compactly supported. Agreement on an
+arbitrary closed `C` alone does not assert agreement on a neighborhood of `C`.
+
+The stronger underlying almost-everywhere theorem uses the family
+`wᵢ(t) = vᵢ(t) + χ(t) aᵢ` for any supplied differentiable cutoff `χ`, provided
+the old values are distinct wherever `χ = 0`. On the nonzero set, coincidences
+are the regular-value equations `(vᵢ - vⱼ)/χ = aⱼ - aᵢ`. Restricted-source
+Sard proves transversality there without requiring division to extend smoothly
+through the cutoff boundary. The derivative of the actual difference at a
+crossing is `χ` times the quotient derivative. Lower-dimensional Sard excludes
+two simultaneous pair equations, and nullity of countable sets excludes all
+specified parameter values. The zero set is fixed and has no coincidences by
+the explicit hypothesis. Compactness then gives finiteness using #205.
+
+This is stronger than constant value offsets, but is still not a perturbation
+of a scalar function or embedded surface. In particular:
+
+* The finite global branch system remains supplied; it has not been constructed
+  through birth-death times.
+* Pairwise distinct values on the protected set are required, not proved from
+  collar smoothness or Morse nondegeneracy.
+* Avoiding a supplied finite list of birth-death times is valid only when the
+  relevant differentiable value branches have separately been supplied there.
+  This does not produce birth-death parameters for a modified scalar family or
+  prove that they stay fixed under a spatial realization of the offsets.
+* Smallness is of the coefficient vector and uniform scalar value error; no
+  derivative norm, spatial support, framing transport, or ambient-motion
+  certificate is asserted.
+* The theorem gives no sheet-rank/multiple-point stratification, local geometric
+  Carter-Saito template, distant-support exchange, or inhabitant of any field of
+  `BallMovieTargets`.
+
+All seven public theorems in the new module were checked with `#print axioms`;
+they use only `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
+
+The existing TauCeti Cerf, collar and isotopy-extension APIs therefore still do
+not supply the full one-parameter projection classification required by GM.3.
+The next construction must work on configurations of distinct surface points,
+control approach to their diagonals and protected boundary strata, and prove
+local models for the projection together with the height on its singular loci.
+Scalar Sard can separate supplied value equations after these constructions;
+it cannot identify those geometric loci or establish the move list.
+
 ## Exact limits of the Cerf shortcut
 
 The following distinctions prevent applying the scalar result as GM.3.
@@ -73,8 +127,8 @@ The following distinctions prevent applying the scalar result as GM.3.
 | Spatial support and protected collars | The Cerf cutoff is in the **isotopy parameter**. A cubic perturbation is generally nonzero throughout the spatial chart. A spatially supported version, compatible on overlapping charts and stationary on the protected collars, is still needed. |
 | Embedded framed family | The result changes scalar functions, not a path of embedded framed surfaces with labelled holes. Realize perturbations by the allowed relative ambient motions and transport the full germs and labels. |
 | Projection strata | Simultaneous control of sheet rank, double and triple loci, branch points, exceptional quadruple points and their incidences is not in the scalar predicate. A relative multijet transversality and normal-form proof is needed. |
-| Distinct event values | Finite degenerate critical times do not imply finite coincidences of critical values. The constant family `(x² - 1)²` has nondegenerate critical points but its two minima have the same value for every parameter. Perturbing the differential alone does not state the required separation. `ValueCrossings.lean` now handles supplied finite differentiable value paths by independent constant offsets; construction and relative embedded realization of that branch system remain. |
-| One exceptional local model at a time | Different degeneracies may share a parameter. `ValueCrossings.lean` separates pairwise coincidences of supplied branches, but does not separate birth-death parameters from other events or supply distant-support exchanges. |
+| Distinct event values | Finite degenerate critical times do not imply finite coincidences of critical values. The constant family `(x² - 1)²` has nondegenerate critical points but its two minima have the same value for every parameter. Perturbing the differential alone does not state the required separation. `ValueCrossings.lean` handles supplied finite differentiable value paths by constant offsets, and `RelativeValueCrossings.lean` fixes protected parameter sets by cutoffs; construction and relative embedded realization of the branch system remain. |
+| One exceptional local model at a time | Different degeneracies may share a parameter. `ValueCrossings.lean` separates pairwise coincidences of supplied branches, and `RelativeValueCrossings.lean` avoids supplied countable exceptional times. Neither constructs the branch system through birth-death times, controls birth-death parameters after spatial realization, or supplies distant-support exchanges. |
 | Finite global comparison | `K` is one compact coordinate region. Patch the protected charts, control approach to configuration-space diagonals, and obtain finitely many relative local comparisons, with adapted intermediate movies. |
 | Soundness | Construct each oriented/framed local template as an actual motion in the specified ball, fixing its exterior and open collars. A scalar birth–death chart does not provide this. |
 
