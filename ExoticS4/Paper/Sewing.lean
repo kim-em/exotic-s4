@@ -48,7 +48,13 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The inclusion of width zero. -/
   zeroIncl : GComplex.Hom Wzero Wini
   /-- **Theorem 5.A** (node II.6; X l.2032-2253): "The inclusion of the width-zero sewing into
-  `W^ini` is an equivalence, preserving the empty tuple and insertions away from the cuts." -/
+  `W^ini` is an equivalence, preserving the empty tuple and insertions away from the cuts."
+
+  Only the case of one colour over a field of characteristic zero with the individual
+  denominator test is recorded. The precise statement, the inputs it needs from paper F, and
+  written proofs of the quotient-persistence step (X l.2221-2245) and the realization step
+  (X l.2130-2138) are in `blueprint/sec5-6.md`; the algebraic steps are proved in
+  `ExoticS4/Lib/Algebra/Support.lean`. -/
   thm_5A : zeroIncl.QuasiIso
   /-- `W = G ⊗_{U ⊗ A} (K ⊗ F)`, the balanced sewing over torus bands (node II.7;
   X l.2254-2362). -/
@@ -155,7 +161,9 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The localization of the middle surface. -/
   locMid : GComplex.Hom Wvert WvertA
   /-- **Lemma 6.6** (node II.19; X l.3464-3530): "Localizing the middle Heegaard surface from
-  `A` to `A^a` is an equivalence on the composite of the two compression modules". -/
+  `A` to `A^a` is an equivalence on the composite of the two compression modules". The proof
+  uses the representation-recovery part of the proof of Theorem 5.A, not its valuation
+  argument; see `blueprint/sec5-6.md`, Section 4. -/
   lemma_6_6 : locMid.QuasiIso
   /-- The last step of **Theorem 6.8** (Vertical reduction; nodes II.20, II.21;
   X l.3742-3788): from the localized vertical model, "apply the cap transformations of

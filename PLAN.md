@@ -131,6 +131,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | done | |
 | A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | done | part of IV.11 |
 | A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | done | not used by Main |
+| A.7 | X l.2064-2068, 2105-2109, 2186-2196, 2236-2243, 3480-3481 | `mem_of_mem_support_of_locallyNilpotent`, `locallyNilpotent_iff_forall_mem_support`, `support_subset_of_exact`, `locallyNilpotent_of_exact`, `locallyNilpotent_of_filtration`, `exists_mem_of_subsingleton_localizedModule`, `subsingleton_of_forall_exists_comap_le`, `quasiIso_of_stages`, `two_mul_sq_eq_zero_of_belt`, `exists_scale`, `eq_or_eq_inv_of_add_inv_eq` | `Lib/Algebra/Support.lean` | T | S | | done | algebraic steps of Theorem 5.A and Lemma 6.6; see `blueprint/sec5-6.md` |
 
 ### Route S kernel (`blueprint/blueprint-F.md`, Section 5)
 
@@ -231,22 +232,22 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_torus`) | |
 | II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
 | II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl`, `.extWord`, `.pinned`, `.capWord`, `.torus_sweep` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE; `pinned` ties `R` to the pin on external words; `torus_sweep` identifies the vacuum value of the polygon sweep with the paired torus insertion |
-| II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
+| II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | statement, inputs and the thin steps (persistence, realization) written out in `blueprint/sec5-6.md`; algebraic steps proved in `Lib/Algebra/Support.lean`; the field stays a property of carriers until `W^ini` is defined |
 | II.7 | `W`, comparison X l.2254-2362 | `VacuumSewing.W`, `.zeroToW` | same | D | XL | II.6, F.24, F.25 | todo | NO FORMULA IN SOURCE |
 | II.8 | Theorem 5.B X l.2397-2691 | `VacuumSewing.torusBand`, `.line`, `.thm_5B_generate`, `.thm_5B_orthogonal` | same | D+F | XL | II.2-II.4, F.17, F.18, F.24, F.25 | todo | stacking and seam offsets not typed |
 | II.9 | charge groups X l.2692-2794 | `VacuumSewing.Charge` | same | D | S | II.8 | todo | carrier only |
 | II.10 | Proposition 5.1 X l.2719-2762 | `VacuumSewing.R`, `.pt`, `.locEnd`, `.seamAlg`, `.slotAlg`, `.seamToR`, `.slotToR`; `Excision` | same | D | L | II.8, II.9, F.25 | todo | graph tensor recorded as functors only |
 | II.11 | Proposition 5.2 X l.2795-2844 | none | | | S-M | | todo | off path |
 | II.12 | Proposition 5.3 X l.2851-3015 | none | | | XL | | todo | off path |
-| II.13 | `W^e`, Proposition 5.4 X l.3016-3082 | `VacuumSewing.We`, `.incl0`, `.proj0`, `.prop_5_4` | same | D+F | L | II.10, II.8 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
+| II.13 | `W^e`, Proposition 5.4 X l.3016-3082 | `VacuumSewing.We`, `.incl0`, `.proj0`, `.prop_5_4` | same | D+F | L | II.10, II.8 | todo | direct-summand step is the bar splitting of H.9 (`blueprint/sec5-6.md`, Section 5) |
 | II.14 | Lemma 6.1(i) X l.3147-3193 | `VacuumSewing.We` (identified with `W^red`) | same | D | S | II.13 | todo | NO SEPARATE STATEMENT |
 | II.15 | `V(U)`, Lemma 6.2 X l.3194-3242 | `VacuumSewing.Wvert` | same | D | L-XL | F.8 | todo | NO SEPARATE STATEMENT |
 | II.16 | Lemma 6.3 X l.3244-3272 | `VacuumSewing.Wvert` | same | D | M-L | II.15 | todo | NO SEPARATE STATEMENT |
 | II.17 | Lemma 6.4 X l.3274-3375 | `VacuumSewing.Wvert` | same | D | L | II.8, II.15 | todo | NO SEPARATE STATEMENT |
 | II.18 | Proposition 6.5 X l.3376-3420 | `VacuumSewing.prop_6_5`, `.prop_6_5_qi` | same | D+F | L | II.14-II.17 | todo | |
-| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.WvertA`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
+| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.WvertA`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | todo | proof structure checked in `blueprint/sec5-6.md`, Section 4; uses `exists_mem_of_subsingleton_localizedModule`, `two_mul_sq_eq_zero_of_belt` |
 | II.20 | Lemma 6.7 X l.3549-3718 | `VacuumSewing.vertA` | same | D | L | II.15, II.3 | todo | NO SEPARATE STATEMENT |
-| II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vertA`, `.kO`, `.torusN`, `VacuumSewing.vert` (composite of `prop_6_5`, `locMid`, `vertA` on cohomology), `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | in-progress (sec5-6: abstract steps and `blueprint/sec5-6.md`) | |
+| II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vertA`, `.kO`, `.torusN`, `VacuumSewing.vert` (composite of `prop_6_5`, `locMid`, `vertA` on cohomology), `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | todo | see `blueprint/sec5-6.md`, Section 5 |
 
 ### Part III (X Sections 7-10)
 
