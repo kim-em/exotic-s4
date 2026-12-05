@@ -163,6 +163,24 @@ theorem MatchedPin.exists_tangent [CharZero k] {B : BarGroups} (P : MatchedPin k
     (v : Fin 4) :
     ∃ ξ : Fin 5 → k, (matchingJacobian P.c P.h P.C P.H' P.x P.y P.X P.Y P.Z).mulVec ξ = 0 ∧
       ξ v.castSucc ≠ 0 := by
-  sorry
+  set J := matchingJacobian P.c P.h P.C P.H' P.x P.y P.X P.Y P.Z with hJ
+  -- the other four columns span `k³`, so column `v` is a combination of them
+  have hrange : LinearMap.range (J.submatrix id (Fin.succAbove v.castSucc)).mulVecLin = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    rw [Matrix.finrank_range_mulVecLin, P.jacobian v, Module.finrank_fin_fun]
+  obtain ⟨η, hη⟩ : ∃ η : Fin 4 → k,
+      (J.submatrix id (Fin.succAbove v.castSucc)).mulVec η = fun i => J i v.castSucc := by
+    have : (fun i => J i v.castSucc) ∈
+        LinearMap.range (J.submatrix id (Fin.succAbove v.castSucc)).mulVecLin := by
+      rw [hrange]; trivial
+    exact this
+  refine ⟨Fin.insertNth v.castSucc (-1) η, ?_, by simp⟩
+  funext i
+  have h := congrFun hη i
+  simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, id] at h
+  simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
+  rw [Fin.sum_univ_succAbove _ v.castSucc]
+  simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
+  rw [h]; ring
 
 end ExoticS4
