@@ -84,9 +84,13 @@ end Path
 
 /-- An unreduced cyclic word, with the source and target of every actual arrow retained. -/
 structure Word (C : DGCat k) where
+  /-- The object at which the cyclic tensor is based. -/
   base : C.Obj
+  /-- The target of the bar path and source of the closing coefficient. -/
   endObj : C.Obj
+  /-- The unrestricted homogeneous cyclic coefficient. -/
   coeff : Arrow C endObj base
+  /-- The ordered bar letters, including possible weight-zero letters. -/
   path : Path C base endObj
 
 /-- The unreduced word corresponding to a positive cyclic word. -/

@@ -32,7 +32,7 @@ def evaluate {a b : C.Obj} (g : Arrow C b a) (p : Path C a b) : Hochschild.Chain
     (hp : ¬ p.Positive) : evaluate g p = 0 := dite_eq_right hp
 
 /-- Positive words survive unchanged. -/
-@[simp] theorem evaluate_forget {a b : C.Obj} (g : Arrow C b a) (p : Hochschild.Path C a b) :
+theorem evaluate_forget {a b : C.Obj} (g : Arrow C b a) (p : Hochschild.Path C a b) :
     evaluate g (Path.forget p) = Hochschild.tensor C (Hochschild.cyclic C g p) := by
   simp [evaluate]
 
@@ -108,7 +108,7 @@ theorem projectRaw_relation {x : Raw C} (hx : Relation C x) : projectRaw C x = 0
 def project : Chains C →ₗ[k] Hochschild.Chains C :=
   (relations C).liftQ (projectRaw C) (Submodule.span_le.2 fun _ hx => projectRaw_relation C hx)
 
-@[simp] theorem project_mkQ (x : Raw C) :
+theorem project_mkQ (x : Raw C) :
     project C ((relations C).mkQ x) = projectRaw C x := rfl
 
 @[simp] theorem project_tensor (w : Word C) :
@@ -150,7 +150,7 @@ theorem insertRaw_relation {x : Hochschild.Raw C} (hx : Hochschild.Relation C x)
 def insert : Hochschild.Chains C →ₗ[k] Chains C :=
   Hochschild.lift C (insertRaw C) (fun _ hx => insertRaw_relation C hx)
 
-@[simp] theorem insert_mkQ (x : Hochschild.Raw C) :
+theorem insert_mkQ (x : Hochschild.Raw C) :
     insert C ((Hochschild.relations C).mkQ x) = insertRaw C x := rfl
 
 @[simp] theorem insert_tensor (w : Hochschild.Word C) :
@@ -188,7 +188,7 @@ theorem degenerates_le_ker_project : degenerates C ≤ LinearMap.ker (project C)
 def normalizedProject : Normalized C →ₗ[k] Hochschild.Chains C :=
   (degenerates C).liftQ (project C) (degenerates_le_ker_project C)
 
-@[simp] theorem normalizedProject_mkQ (x : Chains C) :
+theorem normalizedProject_mkQ (x : Chains C) :
     normalizedProject C ((degenerates C).mkQ x) = project C x := rfl
 
 /-- Include positive chains into the relative quotient. -/

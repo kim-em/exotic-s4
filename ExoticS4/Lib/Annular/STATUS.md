@@ -68,9 +68,12 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    layer-one arc model does not supply that geometric comparison. Merged Route S PR #156
    constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
    and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
-   Merged Route S PR #169 adds strict maps of bar composites, with reassociation/coherence still open.
-   Bar-worker PR #159 (change of rings) and merged #175 (bar-length filtration) do not
-   supply that trace. These interfaces cannot yet supply annular stacking or oriented cores.
+   Merged Route S PR #169 adds strict maps of bar composites, and #185 adds the natural
+   left-unit map; reassociation/coherence and K.9 remain open and currently unclaimed.
+   Merged bar-worker #159 (change of rings) and #175 (bar-length filtration) do not supply
+   that trace. The evaluations from positive chains in #187 likewise do not construct an
+   enhanced disk coend or geometric trace. These interfaces cannot yet supply annular
+   stacking or oriented cores.
 3. Construct the named chain comparison (and prove it a quasi-isomorphism) from
    `Ann.Hom (core P) (core Q)` to the normalized complex. The current
    `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
