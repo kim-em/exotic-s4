@@ -67,7 +67,9 @@ noncomputable def homSub (π : Perm O) : Submodule k (ColFun O R) :=
 variable {k}
 
 theorem mem_homSub {π : Perm O} {f : ColFun O R} :
-    f ∈ P.homSub k π ↔ ∃ a ∈ P.dotAlg k O, P.lam π * a = f := Iff.rfl
+    f ∈ P.homSub k π ↔ ∃ a ∈ P.dotAlg k O, P.lam π * a = f := by
+  rw [homSub, Submodule.mem_map]
+  rfl
 
 theorem weight_mem (ρ τ : Perm O) : weight P ρ τ ∈ P.dotAlg k O := by
   classical
@@ -81,9 +83,9 @@ theorem weight_mem (ρ τ : Perm O) : weight P ρ τ ∈ P.dotAlg k O := by
 /-- Composites of morphisms are morphisms. -/
 theorem mul_mul_theta_mem {ρ τ : Perm O} {f g : ColFun O R} (hf : f ∈ P.homSub k ρ)
     (hg : g ∈ P.homSub k τ) : f * g * P.theta ∈ P.homSub k (τ * ρ) := by
-  obtain ⟨a, ha, rfl⟩ := hf
-  obtain ⟨b, hb, rfl⟩ := hg
-  refine ⟨weight P ρ τ * (a * b), mul_mem (P.weight_mem ρ τ) (mul_mem ha hb), ?_⟩
+  obtain ⟨a, ha, rfl⟩ := P.mem_homSub.1 hf
+  obtain ⟨b, hb, rfl⟩ := P.mem_homSub.1 hg
+  refine P.mem_homSub.2 ⟨weight P ρ τ * (a * b), mul_mem (P.weight_mem ρ τ) (mul_mem ha hb), ?_⟩
   rw [← mul_assoc, ← lam_mul_lam_mul_theta]
   ring
 
@@ -92,17 +94,18 @@ theorem lam_one_mul_theta : P.lam (1 : Perm O) * P.theta = 1 := by
   funext σ
   rw [Pi.mul_apply, P.lam_apply_of_mem (one_mem _), theta, ← Units.coe_prod, ← Units.val_mul,
     Pi.one_apply, Units.val_eq_one]
-  have e : O ≃ Quotient (Perm.SameCycle.setoid (1 : Perm O)) :=
+  let e : O ≃ Quotient (Perm.SameCycle.setoid (1 : Perm O)) :=
     Equiv.ofBijective (Quotient.mk _) ⟨fun p q h => by
       obtain ⟨i, hi⟩ := Quotient.exact (s := Perm.SameCycle.setoid (1 : Perm O)) h
       simpa using hi, Quotient.mk_surjective⟩
-  rw [← Fintype.prod_equiv e (fun p => (P.r (σ p))⁻¹) _ fun p => by
-    rw [← eq_of_sameCycle (one_mem (colourStabilizer σ)) (sameCycle_out 1 p)]; rfl,
+  have hσ : ∀ p, σ (e p).out = σ p := fun p =>
+    (eq_of_sameCycle (one_mem (colourStabilizer σ)) (sameCycle_out 1 p)).symm
+  rw [← Fintype.prod_equiv e (fun p => (P.r (σ p))⁻¹) _ fun p => by rw [hσ p],
     ← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun p _ => inv_mul_cancel _
 
 theorem lam_one_mem : P.lam (1 : Perm O) ∈ P.homSub k 1 :=
-  ⟨1, one_mem _, mul_one _⟩
+  P.mem_homSub.2 ⟨1, one_mem _, mul_one _⟩
 
 end Pigments
 
@@ -127,7 +130,7 @@ noncomputable def id (a : Arc P k O) : Hom a a :=
 noncomputable def comp {a b c : Arc P k O} (f : Hom a b) (g : Hom b c) : Hom a c :=
   ⟨f.val * g.val * P.theta, by
     have h := P.mul_mul_theta_mem f.property g.property
-    rwa [mul_assoc, inv_mul_cancel_left] at h⟩
+    rwa [mul_assoc, mul_inv_cancel_left] at h⟩
 
 noncomputable instance : Category (Arc P k O) where
   Hom := Hom
