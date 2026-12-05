@@ -268,16 +268,35 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
     fin.mapH (DGCat.barClass S.N S.Kmod S.pt n S.kO hn S.kO_closed S.kO_deg) =
       (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH
         (locN.mapH ((S.N.obj S.pt).cls n hn))
-  /-- **Theorem 10.6, the torus insertion** (node III.22; X l.6380-6382, 8171-8172): "By
-  Theorem 10.6 this insertion in the polygon coefficient is `t^j`". -/
-  thm_10_6_torus : ∀ j : ℕ,
-    locN.mapH ((S.N.obj S.pt).cls (S.torusN j) (S.torusN_closed j)) =
-      toPolygonData.scal (t 0 ^ j)
+  /-- Adding one pair in the polygon-0 cap of the localized positive coefficient
+  (X l.6381-6383, 6451-6453, 8171-8172). This local insertion is still construction data. -/
+  polygonPair : (Nf.obj ptf).H →ₗ[k] (Nf.obj ptf).H
+  /-- Final localization and exterior pasting intertwine insertion in the untouched cap
+  (X l.8170-8171). Retaining the coefficient is essential; fixing its empty vector alone
+  does not imply this identity. -/
+  loc_cap_pair : (locN.mapH ∘ₗ S.capToN.mapH) ∘ₗ S.polygonCap.pair.mapH =
+    polygonPair ∘ₗ (locN.mapH ∘ₗ S.capToN.mapH)
+  /-- Theorem 10.6's vacuum normalization (X l.6381-6382, 6451-6452). -/
+  scalar_empty : locN.mapH (S.capToN.mapH (S.polygonCap.cls 0)) = toPolygonData.scal 1
+  /-- Theorem 10.6's single-pair normalization: the squared polygon trace acts by the local
+  paired torus insertion (X l.6381-6383, 6451-6453). Powers will be proved by induction. -/
+  scalar_pair : ∀ a : Af, polygonPair (toPolygonData.scal a) = toPolygonData.scal (t 0 * a)
 
 namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The scalar normalization computes all parallel-pair insertions, by induction on the
+number of pairs (Theorem 10.6; X l.6451-6453, 8171-8172). This replaces an independent
+assumption about every power. -/
+theorem thm_10_6_torus (j : ℕ) :
+    M.locN.mapH ((S.N.obj S.pt).cls (S.torusN j) (S.torusN_closed j)) =
+      M.scal (M.t 0 ^ j) := by
+  simpa only [LinearMap.comp_apply,
+    S.polygonCap.map_cls S.capToN j (S.torusN_closed j), VacuumSewing.torusN]
+    using S.polygonCap.map_cls_eq_powers (M.locN.mapH ∘ₗ S.capToN.mapH)
+      M.polygonPair M.scal (M.t 0) M.scalar_empty M.loc_cap_pair M.scalar_pair j
 
 /-- Node G.1, second half (X l.8170-8173): "The vertical comparisons act away from the cap, and
 both they and the localization maps preserve the units. By Theorem 10.6 this insertion in the
