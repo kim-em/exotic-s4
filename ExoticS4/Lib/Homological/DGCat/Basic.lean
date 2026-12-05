@@ -82,8 +82,9 @@ structure RightModule.Hom (M M' : C.RightModule) where
   natural : ∀ a b (f : (C.Hom a b).V) (x : (M.obj b).V),
     (app a).f ((M.act a b).f (x ⊗ₜ f)) = (M'.act a b).f ((app b).f x ⊗ₜ f)
 
-/-- The representable left module `Hom(a, -)`. -/
-def yoneda (C : DGCat k) (a : C.Obj) : C.LeftModule where
+/-- The representable left module `Hom(a, -)`. Reducible, so that `((C.yoneda a).obj b).V` is seen
+as `(C.Hom a b).V`. -/
+@[reducible] def yoneda (C : DGCat k) (a : C.Obj) : C.LeftModule where
   obj b := C.Hom a b
   act b c := C.comp a b c
   id_act b x := C.id_comp a b x
