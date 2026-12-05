@@ -5,6 +5,7 @@ homological lemmas behind Theorem 11.1 (l.6753-6757) and Theorem 13.1 (l.8132-81
 module
 
 public import ExoticS4.Lib.Homological.DGCat
+public import ExoticS4.Lib.Homological.Cohomology
 
 /-!
 # Relative bounds and strict maps
