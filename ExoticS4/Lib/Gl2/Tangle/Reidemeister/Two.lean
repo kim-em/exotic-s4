@@ -6,7 +6,8 @@ module
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 public import ExoticS4.Lib.Gl2.Tangle.Local
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
-public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
 
 /-!
 # Reidemeister II
@@ -51,10 +52,27 @@ variable {R : Type*} [CommRing R] {P : Pigments R} {k : Type*} [CommRing k]
 
 /-- Reidemeister II for antiparallel strands: the oriented resolution is `(swapArcs, twoArcs)`,
 with the circle. -/
+def antiparallelEquiv :
+    Cx.HEquiv (bigon (posCrossing₀ (P := P) (k := k)) negCrossing₀)
+      (Cx.single swapArcs 0) := by
+  let K := RII.antiCx (P := P) (k := k)
+  have hd : ∀ p, K.deg p = Cx.RIIDiamond.degree p := by
+    rintro ⟨(_ | _), (_ | _)⟩ <;> rfl
+  let e := Cx.FourCube.extractIso K.X.X K.deg K.d K.d_deg K.d_comp_d hd
+  have es : K ≅ Cx.FourCube.target K.d_deg K.d_comp_d hd := e
+  let r := Cx.RIIDiamond.equiv RII.edgeA RII.edgeB RII.edgeC RII.edgeD
+    (Cx.FourCube.square K.d_deg K.d_comp_d hd) RII.beta RII.gamma
+    RII.edgeA_beta RII.gamma_edgeC RII.gamma_beta
+    (by simpa only [RII.neck, CategoryTheory.Category.assoc] using
+      (RII.neck_id (P := P) (k := k)))
+  exact ((Cx.HEquiv.ofIso es).trans r).trans
+    (Cx.HEquiv.ofIso (Cx.singleIso RII.isoC.symm 0))
+
+/-- Reidemeister II for antiparallel strands (F l.1272-1283), witnessed by the explicit
+cap/cup contraction `antiparallelEquiv`. -/
 theorem reidemeisterTwo_antiparallel :
     Nonempty (Cx.HEquiv (bigon (posCrossing₀ (P := P) (k := k)) negCrossing₀)
-      (Cx.single swapArcs 0)) := by
-  sorry
+      (Cx.single swapArcs 0)) := ⟨antiparallelEquiv⟩
 
 /-- Reidemeister II for parallel strands: the oriented resolution is `(twoArcs, swapArcs)`, the
 diagram after the move. -/
