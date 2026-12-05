@@ -63,6 +63,7 @@ import ExoticS4.Lib.Gl2.Saddle
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
 import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
+import ExoticS4.Lib.Gl2.Tangle.CxCancel
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxExpand
 import ExoticS4.Lib.Gl2.Tangle.CxNatural
@@ -82,6 +83,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
@@ -97,6 +99,8 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
+import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
@@ -112,6 +116,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.OneCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
@@ -347,12 +352,15 @@ import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
+import ExoticS4.Lib.Movie.TimeCharts
+import ExoticS4.Lib.Movie.TimeSubdivision
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
