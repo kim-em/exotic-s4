@@ -827,8 +827,10 @@ asserted invariant under arbitrary homotopies.
 
 For MM6/MM8/MM10, primitive maps and those direct normalization audits are still
 needed, followed by each move's actual bent/rotated/spectator placements and the
-full-clip coefficient calculation. Current #258 and #267 claim positive and
-negative Gaussian work; neither PR body claims a cross-word map delivery yet.
+full-clip coefficient calculation. Merged #258 supplies `positiveReductionEquiv leftWord` to each five-term
+`positiveReducedComplex leftWord`; the two five-term complexes still require an
+explicit comparison. Open #267 claims negative Gaussian pivots. Neither supplies
+a cross-word map delivery yet.
 No discrepancy was found in F lines 1272–1283 or Bar-Natan Section 8.3 (local
 `mmA-bn.txt` lines 1760–1873). Bar-Natan's argument is up to sign; the direct +1
 checks remain formalization obligations.
