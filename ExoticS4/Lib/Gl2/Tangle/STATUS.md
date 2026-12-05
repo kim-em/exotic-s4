@@ -51,6 +51,52 @@ and all required placements remain separate. Bar-Natan's general Section 8.3 res
 up to sign; these particular named shaded round trips are checked against **positive**
 identity. No discrepancy with F l.1272–1283 or Bar-Natan's Type I argument was found.
 
+### Type I quantum offsets and the two remaining Hom bounds (#265)
+
+`Movie/Framing.lean` proves `shiftHomEquiv` on the actual generated foam lattice,
+transports the entire `SimpleLocalHom` in both directions, and proves that an
+identity-generator certificate is equivalent before and after any simultaneous
+quantum shift. The coefficient ring stays `k`; no generic-fibre rank bound is
+substituted for the integral bound. Every selected foam matrix entry is retained.
+
+`Movie/TypeICertificates.lean` collects the eight existing MM1–MM4 clips with their
+exact endpoints and explicit cancellation maps. It proves coefficient `+1` at
+**every admissible reduced state**, including mixed matching states, on both
+clips. All eight homotopies survive any presented exterior (including the already
+available closure/bending contexts) and any common quantum offset. F l.1282–1283
+is the grading reference. This is algebraic transport of the evaluated complexes;
+no new geometric movie or realization of a normal framing twist is asserted.
+
+The four old `CertificateTarget`s reduce to exactly two base obligations:
+
+* MM1 and MM2: `CrossinglessCertificateTarget FoamCat.curlStrand`, without a shift.
+* MM3 and MM4, both alignments: `CrossinglessCertificateTarget FoamCat.swapArcs`.
+
+Neither bound is proved here. The mmtools #256 empty-web certificate over `R`
+is a different endpoint and coefficient ring; it cannot discharge either target.
+The generated foam Hom calculation remains mmtools-owned; #265 reuses the merged
+#227 certificate constructor and #222 placement infrastructure rather than
+rebuilding their endpoint or foam-Hom files. The local handoff is
+`~/spc4-work/mmA-mmtools-rendezvous.md`.
+
+After #256 merged, `Movie/TypeIBent.lean` directly reuses its `Bent.bigon`,
+`homReduction` and `toCommonStrand` APIs for the actual MM4 removal/insertion
+clips. Both R2 alignments and both retained-cut exteriors are proved homotopic
+to their exact stationary clips; the specified common-strand reductions have
+coefficient `+1` at every admissible state and common quantum offset. These
+comparisons extend through any further exterior. No new cylinder, endpoint or
+foam-Hom proof is duplicated from mmtools. The raw unbent matching Hom bound
+does not follow merely by applying a closing functor.
+
+Full blue-oriented, rotated/reflected and mirrored geometric templates remain
+open under `blueprint/blueprint-movies.md` §6. A common quantum offset is not a
+proof of those variants. Agreement with ETW's individual normalization also
+remains unproved; it is not an extra prerequisite if all required shaded variants
+are instead proved directly with scalar `+1`. Thus MM1–MM4 remain partial. R3
+matrices remain pending in #258, so MM5 stays blocked. MM6–MM15 are already
+claimed by mmB/mmC; no overlapping row was taken. No contradiction with F
+l.1272–1283 or Bar-Natan §8.3 was found in this continuation.
+
 ## MM6–MM10 dependency audit (worker mmB)
 
 These rows remain **incomplete**, not certified. The numbering is Bar-Natan's Section 8.3,
