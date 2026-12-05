@@ -112,6 +112,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.1 | Def relative bound, strict; bar-shift lemma X l.3800-3812 | `LeftModule.HasRelativeBound`, `DGFunctor.IsStrict`, `LeftModule.hasRelativeBound_of_strict` | `Lib/Homological/RelativeBound.lean` | D+T | M | H.2 | todo | early target; statement restricted to `Field k` (Astra skeleton review, item 12) |
 | H.4 | | `LeftModule.HasRelativeBound.of_quasiIso`, `yoneda_hasRelativeBound`, `barTensor_yoneda_quasiIso` | same | T | M | H.2 | todo | `of_quasiIso` restricted to `Field k`: false over `ℤ` (Astra skeleton review, item 12) |
 | H.5 | X l.6753-6757 | `LeftModule.pair_injective_of_cofiber_bound` | same | T | M | H.4 | todo | abstract form of the injection from Theorem 11.1 |
+| H.14 | | `Prop` fields of `DGFunctor.restrictLeft`, `.restrictRight`, `.yonedaMap`, `.coyonedaMap` | `Lib/Homological/RelativeBound.lean` | T | S | H.1 | in-progress (toolkit) | 10 `sorry` in `Prop` fields; does not touch `DGCat.lean` |
 | H.6 | X l.8147-8151 | `barTensor_restrict_injective_of_strict` | `Lib/Homological/Survival.lean` | T | M-L | H.2, III.1 | todo | relative bar filtration; length zero injects on `H_δ^0` |
 | H.7 | X l.8138-8141 | `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict` | same | T | M | H.4 | todo | restriction along a strict functor |
 | H.8 | X l.8017-8018 | `DGFunctor.IsStrict.comp`, `DGFunctor.IsStrict.of_isQuasiFullyFaithful` | same | T | M | H.7 | todo | |
