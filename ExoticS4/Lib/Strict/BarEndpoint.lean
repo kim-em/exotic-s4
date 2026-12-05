@@ -22,7 +22,7 @@ namespace ExoticS4.DGCat.BarEndpoint
 open TensorProduct DirectSum
 variable {k : Type} [CommRing k] {C : DGCat k}
 
-theorem mapStep_add (o : Bool) {W W' : C.Obj → GComplex k}
+theorem mapStep_add_endpoint (o : Bool) {W W' : C.Obj → GComplex k}
     (g g' : ∀ c, (W c).V →ₗ[k] (W' c).V) (c : C.Obj) :
     mapStep o (g + g') c = mapStep o g c + mapStep o g' c :=
   barStep_ext fun c' a t => by
@@ -34,13 +34,13 @@ theorem mapStep_smul (o : Bool) {W W' : C.Obj → GComplex k}
   barStep_ext fun c' a t => by
     simp only [mapStep_gen, Pi.smul_apply, LinearMap.smul_apply, map_smul]
 
-theorem mapT_add (o : Bool) {L L' : C.LeftModule}
+theorem mapT_add_endpoint (o : Bool) {L L' : C.LeftModule}
     (g g' : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) : ∀ s c,
     mapT o (g + g') s c = mapT o g s c + mapT o g' s c
   | 0, _ => rfl
   | s + 1, c =>
-    (congrArg (fun gs => mapStep o gs c) (funext (mapT_add o g g' s))).trans
-      (mapStep_add o (mapT o g s) (mapT o g' s) c)
+    (congrArg (fun gs => mapStep o gs c) (funext (mapT_add_endpoint o g g' s))).trans
+      (mapStep_add_endpoint o (mapT o g s) (mapT o g' s) c)
 
 theorem mapT_smul (o : Bool) {L L' : C.LeftModule}
     (r : k) (g : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) : ∀ s c,
@@ -50,7 +50,7 @@ theorem mapT_smul (o : Bool) {L L' : C.LeftModule}
     (congrArg (fun gs => mapStep o gs c) (funext (mapT_smul o r g s))).trans
       (mapStep_smul o r (mapT o g s) c)
 
-theorem mapLayerW_add (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
+theorem mapLayerW_add_endpoint (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex k}
     (g g' : ∀ c, (W c).V →ₗ[k] (W' c).V) :
     mapLayerW o M (g + g') = mapLayerW o M g + mapLayerW o M g' :=
   layerW_ext fun c m t => by
@@ -62,11 +62,11 @@ theorem mapLayerW_smul (o : Bool) (M : C.RightModule) {W W' : C.Obj → GComplex
   layerW_ext fun c m t => by
     simp only [mapLayerW_gen, Pi.smul_apply, LinearMap.smul_apply, map_smul]
 
-theorem mapLayer_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+theorem mapLayer_add_endpoint (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g g' : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) (s : ℕ) :
     mapLayer o M (g + g') s = mapLayer o M g s + mapLayer o M g' s :=
-  (congrArg (fun gs => mapLayerW o M gs) (funext (mapT_add o g g' s))).trans
-    (mapLayerW_add o M (mapT o g s) (mapT o g' s))
+  (congrArg (fun gs => mapLayerW o M gs) (funext (mapT_add_endpoint o g g' s))).trans
+    (mapLayerW_add_endpoint o M (mapT o g s) (mapT o g' s))
 
 theorem mapLayer_smul (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (r : k) (g : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) (s : ℕ) :
@@ -74,11 +74,11 @@ theorem mapLayer_smul (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
   (congrArg (fun gs => mapLayerW o M gs) (funext (mapT_smul o r g s))).trans
     (mapLayerW_smul o M r (mapT o g s))
 
-theorem barMapV_add (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
+theorem barMapV_add_endpoint (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (g g' : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
     barMapV o M (g + g') = barMapV o M g + barMapV o M g' :=
   barTensor_ext fun s y => by
-    simp only [barMapV_incl, LinearMap.add_apply, mapLayer_add, map_add]
+    simp only [barMapV_incl, LinearMap.add_apply, mapLayer_add_endpoint, map_add]
 
 theorem barMapV_smul (o : Bool) (M : C.RightModule) {L L' : C.LeftModule}
     (r : k) (g : ∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) :
@@ -90,7 +90,7 @@ noncomputable def barMapLinear (o : Bool) (M : C.RightModule) (L L' : C.LeftModu
     (∀ c, (L.obj c).V →ₗ[k] (L'.obj c).V) →ₗ[k]
       ((barTensor M L).V →ₗ[k] (barTensor M L').V) where
   toFun := barMapV o M
-  map_add' := barMapV_add o M
+  map_add' := barMapV_add_endpoint o M
   map_smul' := barMapV_smul o M
 
 theorem barStep_sgn_gen (W : C.Obj → GComplex k) (c c' : C.Obj)
