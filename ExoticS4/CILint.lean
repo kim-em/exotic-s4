@@ -149,6 +149,7 @@ import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
+import ExoticS4.Lib.Gluing.SweepAlgebra.FiniteCharacter
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
@@ -411,6 +412,8 @@ import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.ExternalPoles
+import ExoticS4.Paper.Characters.FiniteExternal
+import ExoticS4.Paper.Characters.FiniteTrace
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
