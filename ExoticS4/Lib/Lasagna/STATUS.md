@@ -52,15 +52,14 @@ moreover have `H ∅ = k` spanned by the evaluation of the empty diagram (the hy
 | `Surface.lean` | `E2`, `stdOrientation`, `FramedLink`, `SurfaceData`, `IsFramedSurface`, `IsBallChart` |
 | `Filling.lean` | `Filling`, `BallFilling`, `Filling.updateLabel`, `Filling.Isotopic`, `Filling.IsInUnitBall`, `Filling.IsSubst`, `Filling.IsRadial` |
 | `Skein.lean` | `LasagnaAlgebra`, `Skein.Rel`, `Skein`, `Skein.mk`, `Skein.span_range_mk`, `Skein.lift` and the relations as equalities of classes |
+| `Map.lean` | `Filling.map` (push-forward along an orientation-preserving diffeomorphism), `Filling.Isotopic.map`, `Filling.IsSubst.map`, `Skein.mapEquiv`, `Skein.mapEquivOfCompact`, `Skein.exists_mapEquiv_of_diffeomorph` (the form `∃ o'` used by the headline) |
+| `Ball.lean` | `Filling.radial`, `Filling.scale`, `Filling.isSubst_radial_scale`, `Skein.ev_scale`, `Skein.mk_eq_mk_radial`, `Skein.ballEquiv : Skein A ℝ⁴ std (cone ℓ) ≃ₗ[k] A.H ℓ` (MWW Example 5.4) |
 
 ## Not done
 
-1. Diffeomorphism invariance: `Filling.map` along an orientation-preserving diffeomorphism and
-   the induced linear equivalence of skein modules.
-2. `Skein A ℝ⁴ std (cone ℓ) ≃ₗ A.H ℓ` (MWW Example 5.4).
-3. `Module.rank k (Skein A S⁴ o c) ≤ 1` when `A.H ∅` is spanned by the evaluation of the empty
+1. `Module.rank k (Skein A S⁴ o c) ≤ 1` when `A.H ∅` is spanned by the evaluation of the empty
    diagram (X l.62-64).
-4. Rewire `Module.lean`: `TorusCap` with a genuine embedding, `torusPairs` as actual fillings,
+2. Rewire `Module.lean`: `TorusCap` with a genuine embedding, `torusPairs` as actual fillings,
    and `LasagnaTheory` replaced by `Skein`. Needs coordination with `Lib/Gluing/Theory.lean` and
    `Paper/Detection.lean`.
-5. A `LasagnaAlgebra` from Khovanov homology (see above).
+3. A `LasagnaAlgebra` from Khovanov homology (see above).
