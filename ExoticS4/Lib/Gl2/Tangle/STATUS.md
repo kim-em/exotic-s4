@@ -53,6 +53,7 @@ matrices instead of functions.
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
+| `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -102,7 +103,13 @@ smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The singl
 R3 matrices are selected from it. `Reidemeister/ThreeResolution.lean` now proves the full
 nine-arc successor table and connects every signed cube vertex to it. Its `circleCylinder`
 and `circleVertexDelooping` construct actual foam matrices for the circle at positive `010` /
-negative `101`, on both sides, by five subdivision cylinders and local delooping. Gaussian
+negative `101`, on both sides, by five subdivision cylinders and local delooping.
+`ThreeDelooping.lean` now lifts that vertex isomorphism to the whole cube by explicit
+forward and inverse chain maps, with exact identity round trips. Its `deloopedComplex`
+has nine summands, retains each original homological degree, and has entries
+`projection ≫ original differential ≫ inclusion`; it introduces no new edges between
+originally disconnected vertices. These are basis changes for individual cubes, not the
+normalized R3 forward and inverse maps between the two words. Gaussian pivot identities,
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
