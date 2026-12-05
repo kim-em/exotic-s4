@@ -471,3 +471,38 @@ self-writhe-plus-correction ledger are still required. No geometric `LocalTempla
 instance, new elementary event, R-map normalization, or movie completeness is
 introduced. F l.590–598 still leaves the general relative straightening and frame
 alignment to be constructed; no new contradiction in the paper was found.
+
+
+### GM.0 radial half-space input model
+
+`Movie/InputBoundary.lean` equips the original cone over every `FramedLink` with
+its regular-level atlas and proves that negative squared radius is regular at
+every cone point. Its exterior `cone ∩ {1 ≤ ‖y‖}` therefore has a smooth
+half-space atlas, on its original subspace topology, and includes smoothly into
+four-space, including at its boundary. The inclusion into the uncut cone has
+invertible tangent map, so the exterior tangent plane is the kernel of the
+unchanged normal defining differential even at boundary points. The manifold boundary is exactly the
+unit-radius slice and is homeomorphic, by the identity on ambient points, to the
+original spherical link support. No circle parametrization is assumed.
+
+For every actual filling and input index, `filling_inputCarrierGerm` proves that
+the carrier agrees with this exterior model on **both** sides of the input
+sphere. The omitted interior side is excluded by the filling's actual hole,
+not by an additional collar hypothesis. `filling_exists_inputModel` constructs
+one open neighbourhood of the entire sphere on which its original ball chart is
+injective, smoothly locally invertible and ambient orientation preserving, and
+both its full defining map and its carrier agree with the original link model.
+`filling_exists_inputEmbeddingModel` upgrades this to a single open ambient
+embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
+homeomorphism of open pieces of the original radial exterior and original filling
+carrier. The map is exactly the supplied input chart, on the whole input sphere.
+
+This does not yet construct a global half-space atlas on the original filling
+carrier: the input models and the continuation's interior charts still need one
+compatible assembly. The boundary homeomorphism above is a topological comparison,
+not yet a diffeomorphism to the separately constructed link atlas or an induced
+boundary-orientation comparison. Local constancy of the tangent-first orientation
+and the general relative tubular extension matching prescribed framings and full
+collar germs remain unproved. The arbitrary-hole continuation theorem by itself
+cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
+new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
