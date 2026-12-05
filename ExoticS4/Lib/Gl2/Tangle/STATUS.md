@@ -255,10 +255,28 @@ The geometric identification of MWW's oriented `X+Y` dots with shaded dots remai
 no contradiction in MWW Section 3.3, lines 505–509 of `k7-mww.txt`, is asserted.
 All four sweep modules are free of sorry.
 
+`SweepAround/Support.lean` proves `DiagramContext.map_preserves_spectator`: every
+actual contextual chain map preserves all exterior cube indices on nonzero entries,
+including after reglue and closure. `Preserves.comp` propagates the property through
+composites, and `Preserves.postcomp` gives any function of the spectator state, such as
+the half-state count. Identifying MWW §3.6's spatially separated first-half crossings
+with those exterior factors still requires the geometric sweep clips.
+
+`SweepAround/Filtration.lean` proves the matrix algebra of MWW Corollary 3.14 and
+§3.6, lines 674–701 and 713–726 of `k7-mww.txt`. `Filtered.middle_degree` forces
+every nonzero two-step contribution between equal-degree endpoints to have that
+middle degree. `gradePart_comp` proves multiplicativity of the grade-preserving
+part. `FilteredComparison.comp` then composes local front/back agreements over
+any finite sequence; each side has its own external grading, allowing the opposite
+front/back conventions. These statements apply to actual foam-valued matrices in
+any preadditive category. The grade-preserving part need not be a chain map.
+The local RIII filtration and agreement properties are explicit hypotheses, with
+no extraction from homotopy equivalences. Both new modules are free of sorry.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
-preservation of the half-state along nonzero RIII paths; geometric identification of marked
+identification of the half-state with the proved exterior-state support; geometric identification of marked
 dots with boundary labels (the boundary matrix transport is proved); and relative
 almost-braid reduction/conjugacy. Mixed-sign RIII maps are needed, beyond the uniform-sign
 braid endpoints currently available. MWW Theorem 1.1 is not asserted for arbitrary supplied
