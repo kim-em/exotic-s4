@@ -15,19 +15,19 @@ events and complete Carter–Saito certificates remain open.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
-These rows remain **blocked**, not certified. The numbering is Bar-Natan's Section 8.3,
-[Figure 12](https://www.math.toronto.edu/~drorbn/papers/Cobordism/Cobordism.pdf#page=24)
-(printed p.24), as also used by [ETW Figure 11](https://arxiv.org/pdf/1703.06691). Both sources depict circular
+These rows remain **incomplete**, not certified. The numbering is Bar-Natan's Section 8.3,
+[Figure 12](https://www.math.toronto.edu/~drorbn/papers/Cobordism/Cobordism.pdf#page=34)
+(printed p.1476), as also used by [ETW Figure 11](https://arxiv.org/pdf/1703.06691). Both sources depict circular
 Reidemeister clips compared with the stationary clip; there are no Morse events in this
 range. Existing strand-side R1/R2 inverse cancellations are Type I comparisons and do not
 supply these Type II clips.
 
 | Row | Events in the displayed circular clip | Missing work before a certificate can be constructed |
 |---|---|---|
-| K.4.MM6 | R2 creation, R3, R3, R2 removal | Explicit R3 maps and the actual placements in a three-strand exterior. R3 work is in [#184](https://github.com/kim-em/exotic-s4/pull/184); the oriented variants also require both R2 alignments. |
+| K.4.MM6 | R2 creation, R3, R3, R2 removal | Explicit R3 maps and the actual placements in a three-strand exterior. Positive R3 cancellation work is in [#258](https://github.com/kim-em/exotic-s4/pull/258); both R2 alignments are now available. |
 | K.4.MM7 | Two R1 creations, then R2 removal on the bent strand | Bent/placed R1 and antiparallel R2 instances with a common exact diagram presentation. The two curls are removed together by R2; this is not `positiveRoundTrip` or `negativeRoundTrip`. |
-| K.4.MM8 | R1 creation, R2 creation, R3, R2 removal, R1 removal | Explicit R3 maps, both R2 alignments and the placed curl maps. Parallel R2 work is in [#207](https://github.com/kim-em/exotic-s4/pull/207). |
-| K.4.MM9 | R2 creation followed by R2 removal at a different pair | The overlap diagram and both distinct placements, including the bent antiparallel and parallel variants. `antiparallelRoundTrip` cancels at the same placement and proves a different comparison. |
+| K.4.MM8 | R1 creation, R2 creation, R3, R2 removal, R1 removal | Explicit R3 maps and the placed curl maps. Both R2 alignments and their movie events are merged in [#207](https://github.com/kim-em/exotic-s4/pull/207). |
+| K.4.MM9 | R2 creation followed by R2 removal at a different pair | The common three-crossing overlap diagram and both distinct placements, including the bent antiparallel and parallel variants. `antiparallelRoundTrip` cancels at the same placement and proves a different comparison. |
 | K.4.MM10 | Eight R3 events around the six-crossing four-strand clip | Explicit R3 maps, their placements, and the required variants. Its 64-vertex complexes cannot be replaced by the existing three-crossing braid equivalence statements. |
 
 The concrete `ReidemeisterEvent` has four R1 and four R2 constructors, including both
@@ -45,15 +45,25 @@ foam lattice normal form open. No degree-zero rank-one result for these local fo
 models was located in the merged implementation. The matching normal form is a possible
 route to that bound, rather than an asserted necessary dependency or a proved bound.
 
-Sign normalization must also be checked against ETW Lemma 3.18 (R1/R2), Lemmas 3.19–3.21
-(R3), and Lemmas 4.12–4.16 (these moves). Bar-Natan Section 8.3 alone gives the
-comparison up to sign. ETW Remark 4.21 removes the scalar for its normalized maps;
-applying that result to the current shaded matrices requires a comparison with those
-maps. The existing R-map PRs explicitly leave that normalization comparison open.
+There are two routes to sign coherence. We may prove every oriented/framed movie move
+**directly with scalar +1 in the shaded model**, with its actual clips and all variants;
+then agreement with ETW's particular normalized maps is **optional**, not an additional
+functoriality obligation. Alternatively, importing ETW's sign-coherent theorem requires
+comparison with ETW Lemma 3.18 (R1/R2), Lemmas 3.19–3.21 (R3), and Lemmas 4.12–4.16.
+Bar-Natan Section 8.3 alone gives comparisons up to sign. ETW Remark 4.21 removes the
+scalar for its normalized maps, so using that result on our matrices requires the
+orientation/evaluation dictionary. Neither inverse cancellation nor a rank bound fixes
+an event's sign. The direct route still needs geometric oriented/framed realization,
+the full move list, locality and the scalar +1 computations.
 
-No MM6–MM10 clip, homotopy, Hom bound, or coefficient computation is claimed here;
-there are no new assumptions or admitted theorem declarations. The next implementation
-should begin with MM7/MM9 once their endpoint presentations and placed maps are
+`Movie/MM9.lean` now proves direct surviving coefficients +1 for the actual R2
+insertion/removal maps in both alignments, for every boundary colouring. For distinct
+pigments, the incoming differential column and outgoing row vanish on that state,
+so all four selected coefficients are homotopy-invariant. These computations use
+the event matrices and their subdivision cylinders, without inverse-pair tests.
+They are local ingredients: no full MM6–MM10 clip, homotopy, Hom bound, or full-clip
+coefficient computation is claimed here. There are no new assumptions or admitted
+theorem declarations. The next implementation should begin with MM7/MM9 once their endpoint presentations and placed maps are
 constructed, then use the R3 delivery for MM6/MM8/MM10. All frozen blue-orientation,
 framing-correction and exterior conventions of `blueprint/blueprint-movies.md` still
 apply. No discrepancy with F lines 1272–1283 or ETW's stated normalization was found;
