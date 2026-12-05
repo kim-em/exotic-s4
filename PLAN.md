@@ -75,6 +75,8 @@ are added here.
 
 ## 2. Structure parameters still to be constructed
 
+- in-progress (endgame): Astra Section 3 A/C — restrict C3 to the chosen knot-bar cut; add the arbitrary-ball torus compression endpoint. Branch `codex-endgame-scope`; no edits to the existing lasagna endpoint.
+
 | Id | Structure | File | Construct node | Covers | Size |
 |---|---|---|---|---|---|
 | C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory`, proved in `Lib/Gl2/Disk.lean` (matching objects only) | F.1-F.3 | L-XL |
