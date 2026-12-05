@@ -277,7 +277,8 @@ The discriminant of the second quadratic is
 `punctured_torus_discriminant`, and `punctured_torus_norm` in `TraceCharts.lean`.
 The pants reducibility factorization is `pants_reducibility`. With the indicated
 norms, traces and irreducibility denominators inverted, both equations are monic
-with invertible derivative; their extensions are finite étale and nonzero, hence
+with invertible derivative. The monic presentations give positive constant finite
+rank; after inverting the indicated norms the extensions are finite étale and
 faithfully flat. Formal étaleness gives the jet charts. Identifying this presentation
 with the free quotient still needs the diagonalization/framing calculation.
 
@@ -292,8 +293,14 @@ actions on double associated graded, so their difference is locally nilpotent on
 cohomology. Apply the commuting-action localization lemma; do not infer equality
 of coherent actions just from equality on cohomology.
 
-**Jets and labels (5547–5572).** Connectivity plus the degree-zero identification
-provide the truncation map `J->E`. Its E₂ coherence needs the operadic truncation
+**Jets and labels (5547–5572).** Testing strictness of `J->E` against the regular
+module and using Yoneda identifies its tested cofiber with the ordinary Hom cone.
+That cone has no cohomology below one. The long exact sequence therefore gives
+connectivity and identifies the induced map `J -> H^0(E)` as an isomorphism (at
+the image of the unique source object). Thus the degree-zero identification follows
+from strictness and the cone formalism; it is not an independent geometric hypothesis.
+The canonical algebraic/coherent identification still needs to be typed. This
+connectivity and degree-zero identification provide the truncation map `J->E`. Its E₂ coherence needs the operadic truncation
 argument on even-quantum, flat discrete inputs; an ordinary dg functor is not this
 argument. Over `k[v]/v^s`, realize the moving pair `V(v) tensor V(v)^dual`, then
 contract to obtain `tr(g(v))tr(g(v)^-1)=t(g(v))`. Increasing `s` recovers every jet
@@ -518,9 +525,10 @@ and specified unit cone; constructing its fields still requires ALL these compar
   check out after accounting for the zero higher-filtration pieces in total degree three.
 * **5155–5249, 5375–5387:** action-preserving double filtrations, flat finite-stage
   graph terms and compatible passage to the colimit ring remain assumptions.
-* **5458–5475:** the E₂ jet map, intermediate `C`, degree-zero identification, étale
-  charts, and punctured-torus bounds are additional clauses, not consequences of an
-  unspecified strict `J->E` map.
+* **5458–5475:** the E₂ jet map, intermediate `C`, étale charts, and punctured-torus
+  bounds are additional clauses, not consequences of an unspecified strict `J->E`
+  map. The induced degree-zero identification DOES follow from strictness by regular
+  testing and the cone sequence, but its coherent algebraic realization is not typed.
 * **5587–5644, 5645–5716:** local-system chain identification, duality, fiberwise jet
   density, locally split invariant vanishing, geometric shear action, and its reversal
   sign remain obligations. Full-boundary strictness without first-jet inversion was
