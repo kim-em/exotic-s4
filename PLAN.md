@@ -218,11 +218,11 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank` | `Paper/Annular.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | todo | |
+| II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank` | `Paper/Annular.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | in-progress (endgame interfaces: review items 10, 11) | |
 | II.2 | formula (4.1) X l.1818-1832 | `AnnularTheory.surface`, `.fibre`, `.formula_4_1` | same | D+F | M + XL | II.1 | todo | only the bounds are typed |
 | II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_torus`) | |
 | II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
-| II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE |
+| II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | in-progress (endgame interfaces: review items 10, 11) | NO FORMULA IN SOURCE |
 | II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | |
 | II.7 | `W`, comparison X l.2254-2362 | `VacuumSewing.W`, `.zeroToW` | same | D | XL | II.6, F.24, F.25 | todo | NO FORMULA IN SOURCE |
 | II.8 | Theorem 5.B X l.2397-2691 | `VacuumSewing.torusBand`, `.line`, `.thm_5B_generate`, `.thm_5B_orthogonal` | same | D+F | XL | II.2-II.4, F.17, F.18, F.24, F.25 | todo | stacking and seam offsets not typed |
@@ -263,16 +263,16 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.defectUnit_invariant`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | DEFECT NOT TIED TO `Ann`: `RL(X) ≃ D ⊗ X` is untyped |
 | III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
-| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | todo | sketch in source |
-| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonModule.graph_estimate`, `.SH`, `.handleAlg`, `.classicalToHandle`, `.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo | bounds recorded as strictness |
+| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | in-progress (endgame interfaces: review items 10, 11) | sketch in source |
+| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonModule.graph_estimate`, `.SH`, `.handleAlg`, `.classicalToHandle`, `.cor_8_4` | same | D+F | L-XL | III.13, I.21 | in-progress (endgame interfaces: review items 10, 11) | bounds recorded as strictness |
 | III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
 | III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
-| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | todo | |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | in-progress (endgame interfaces: review items 10, 11) | |
 | III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
 | III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
 | III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
 | III.21 | involution `u_j` (10.1) X l.6359-6379 | `PolygonModule.sectors` | same | D | M | III.20 | todo | see IV.11 |
-| III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonModule.thm_10_6_N`, `.thm_10_6_Nf`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`, `.thm_10_6_positive` (vanishing of the negative-sector component) | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | todo | |
+| III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonModule.thm_10_6_N`, `.thm_10_6_Nf`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`, `.thm_10_6_positive` (vanishing of the negative-sector component) | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | in-progress (endgame interfaces: review items 10, 11) | |
 
 ### Part IV (X Sections 11-13) and end-game
 
@@ -286,8 +286,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | IV.6 | Section 11.5 X l.7153-7468 | `PageEstimate.two_intersection` | same | F | L-XL | IV.3-IV.5, F.17 | todo | framing table from figures |
 | IV.7 | Section 11.6 X l.7469-7586 | `PageEstimate.crossing_stacks`, `PageEstimate.test_hasRelativeBound` | same | F, T | L | IV.4, IV.6 | done (theorem), todo (field) | |
 | IV.8 | Theorem 11.1 X l.6741-6752 | `PageEstimate.thm_11_1` | same | T | S | IV.2, IV.7 | done | |
-| IV.9 | "Theorem 11.1_f" X l.7624-7632, 7962-7964 | `PageEstimate.R3f`, `.omit3f`, `.omit3f_surj`, `.thm_11_1_f` | same | D+F | M | IV.8, III.15, F.24 | todo | needs writing in the source; not yet derived from IV.8 by a localization comparison (review item 11) |
-| IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | todo (fields), done (`sector_strict`) | sector by sector; commutativity is an equality of dg functors |
+| IV.9 | "Theorem 11.1_f" X l.7624-7632, 7962-7964 | `PageEstimate.R3f`, `.omit3f`, `.omit3f_surj`, `.thm_11_1_f` | same | D+F | M | IV.8, III.15, F.24 | in-progress (endgame interfaces: review items 10, 11) | needs writing in the source; not yet derived from IV.8 by a localization comparison (review item 11) |
+| IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | in-progress (endgame interfaces: review items 10, 11) | sector by sector; commutativity is an equality of dg functors |
 | IV.11 | sector decomposition X l.8039-8127 | `PolygonModule.sectors`, `PageEstimate.kO_plus`; A.5 | `Paper/Polygon.lean`, `Paper/Page.lean` | D+F | L | III.21, III.16 | todo | the involution is recorded as a `DGCat.SectorSplitting` of `R_f`, `N_f`, `K_f` |
 | IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | S | IV.9-IV.11, III.22, H.13 | done | proved from the fields through `DGCat.sector_survival` |
 | G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (theorems), todo (fields) | twelve lines in the source |
