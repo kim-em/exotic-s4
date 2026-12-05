@@ -1,0 +1,106 @@
+/-
+Concrete geometric targets for K.12geo (F l.578-605, 692-713).
+-/
+module
+
+public import ExoticS4.Lib.Lasagna.Filling
+public import Mathlib.Logic.Relation
+
+/-!
+# Geometric leaves and local reduction
+
+These targets use the actual framed germs, oriented ball charts, and ambient isotopies
+of `Lib/Lasagna`. All definitions are explicit. The admitted theorems are scaffolding,
+not a construction of a diagrammatic movie functor. See `blueprint/blueprint-movies.md`.
+
+The local-fragmentation target reduces ambient isotopy to isotopies supported in a
+ball. A separate theorem must identify those local geometric isotopies with the
+syntactic movie comparisons of K.4. Neither implication is automatic.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace ExoticS4.Movie
+
+open Set Metric Filter
+open scoped Manifold ContDiff Topology
+
+/-- The spherical support of the project's cone-and-germ framed link. -/
+def linkSupport (L : FramedLink) : Set E4 := L.cone ∩ sphere 0 1
+
+/-- F l.590-591: the spherical link admits a choice of pole disjoint from it.
+This is only pole avoidance, not regular diagram projection or change-of-pole invariance.
+If the whole sphere were covered, radial invariance would make the defining germ
+locally zero at a cone point, contradicting its surjective derivative. -/
+theorem exists_link_pole (L : FramedLink) :
+    ∃ p : E4, p ∈ sphere 0 1 ∧ p ∉ linkSupport L := by
+  by_contra! h
+  have hnorm (y : E4) (hy : y ≠ 0) : ‖‖y‖⁻¹ • y‖ = 1 := by
+    simp [norm_smul, norm_inv, norm_ne_zero_iff.mpr hy]
+  have hz (y : E4) (hy : y ≠ 0) : L.f y = 0 :=
+    (L.f_smul ‖y‖⁻¹ (inv_pos.mpr (norm_pos_iff.mpr hy)) y).symm.trans
+      (L.f_eq_zero _ (h _ (by simpa [mem_sphere, dist_zero_right] using hnorm y hy)).1)
+  let p : E4 := EuclideanSpace.single 0 1
+  have heq : L.f =ᶠ[𝓝 p] fun _ => (0 : E2) :=
+    (eventually_ne_nhds (show p ≠ 0 by simp [p])).mono hz
+  have hsurj := L.submersion p (h p (by simp [p])).1
+  rw [heq.fderiv_eq, fderiv_const_apply] at hsurj
+  obtain ⟨v, hv⟩ := hsurj (EuclideanSpace.single 0 1)
+  simpa using congrArg (fun w : E2 => w 0) hv
+
+variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
+  {c : SurfaceData X}
+
+/-- A cut at height `t` is transverse to the framed surface when the derivative of
+`(S.f, height)` has rank three there. This explicitly imposes transversality to the
+surface, which ambient regularity of `height` alone does not imply (F l.692). -/
+def TransverseLevel (S : SurfaceData X) (height : X → ℝ) (t : ℝ) : Prop :=
+  ∀ x ∈ S.carrier, height x = t →
+    Function.Surjective ((mfderiv (𝓡 4) 𝓘(ℝ, E2) S.f x).prod
+      (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) height x))
+
+/-- F l.692-700: generic parallel cuts are transverse to a closed framed surface.
+The surface has no input holes here; the labelled version requires clearing the balls.
+Scaffolding: construct the manifold of the zero germ and apply Sard on that manifold. -/
+theorem dense_transverseLevels (S : SurfaceData X) (hS : IsFramedSurface S ∅)
+    (height : X → ℝ) (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height) :
+    Dense {t | TransverseLevel S height t} := by sorry
+
+/-- A specified ambient motion realizes exactly the existing filling-isotopy relation.
+Keeping the motion explicit allows imposing support conditions below. -/
+def RealizesMotion (F G : Filling H X o c) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
+    (e : Fin F.n ≃ Fin G.n) : Prop :=
+  (∃ K : Set X, IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
+    (∀ i, G.tag (e i) = F.tag i) ∧
+    (∀ i, ∀ᶠ y in 𝓝ˢ (closedBall (0 : E4) 1), G.chart (e i) y = Φ.final (F.chart i y)) ∧
+    G.surface.carrier = Φ.final '' F.surface.carrier ∧
+    ∀ᶠ x in 𝓝ˢ F.surface.carrier, G.surface.f (Φ.final x) = F.surface.f x
+
+/-- One geometric comparison supported inside an oriented ball chart. The labels and
+framed germs are transported by the same ambient motion, not discarded. -/
+def BallSupportedChange (F G : Filling H X o c) : Prop :=
+  ∃ β : E4 → X, IsBallChart o β ∧
+    ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (e : Fin F.n ≃ Fin G.n),
+      RealizesMotion F G Φ e ∧
+        ∀ t, ∀ x ∉ β '' ball (0 : E4) 1, Φ (t, x) = x
+
+/-- F l.587-601, geometric local reduction, restricted to closed `X` as consumed by
+`ClosedEvaluation.evalFilling_isotopic`. Finite equivalence closure includes inverse
+comparisons and harmless reindexing/germ changes. This does not assert Carter-Saito
+completeness. Scaffolding: relative fragmentation plus intermediate framed fillings. -/
+theorem isotopic_local_generation (F G : Filling H X o c) (h : F.Isotopic G) :
+    Relation.EqvGen BallSupportedChange F G := by sorry
+
+/-- F l.588-598, 700-701: shrink/move labelled balls off a regular cutting face, transporting
+the entire filling. The cut is fixed; this does not assert that every intermediate
+filling in an isotopy is transverse. Scaffolding: shrinking, collar extension and
+relative isotopy extension must preserve the link germs and labels. -/
+theorem exists_isotopic_balls_off_cut (F : Filling H X o c) (height : X → ℝ)
+    (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height)
+    (hr : ∀ x, height x = 0 → mfderiv (𝓡 4) 𝓘(ℝ, ℝ) height x ≠ 0) :
+    ∃ G : Filling H X o c, F.Isotopic G ∧
+      ∀ i, Disjoint (G.chart i '' closedBall (0 : E4) 1) (height ⁻¹' {0}) := by sorry
+
+end ExoticS4.Movie

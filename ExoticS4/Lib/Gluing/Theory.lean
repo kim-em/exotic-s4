@@ -15,9 +15,11 @@ configuration `p` a stable category `C(M; p)`, to a four-dimensional piece a mod
 its boundary category, and to a pasting a derived tensor product (formula (1.2)); it gives a
 linear map from ordinary lasagna fillings to the cohomology of the result.
 
-`DerivedGluingTheory k` is the structure parameter for that theorem. It records the fragment
-used for the headline: closed cutting faces, two-piece decompositions, the lifted one-colour
-theory. Its construction is node `C3` of `PLAN.md`.
+`DerivedGluingTheory k` records the local inputs used for the headline. The evaluation
+`ClosedEvaluation` is required only for the chosen knot-bar manifold and cut, as a field of
+`VacuumSewing`; that structure also lists the comparisons used in X. No evaluation of every
+manifold or comparison between arbitrary decompositions is required (F l.284-286).
+Its construction is node `C3` of `PLAN.md`.
 
 **Interface warning.** The source statement is about homotopy-coherent actions of an operad of
 three-balls on stable categories (F Sections 2.3-2.4, l.1307-1546; "we assume a coherent system
@@ -208,33 +210,24 @@ structure Excision (k : Type) [Field k] (F : FaceTheory k) where
   right : band.LeftModule
   glue : GComplex.QuasiIsomorphic (DGCat.barTensor left right) (F.C.Hom F.vacObj F.vacObj)
 
-/-- **The derived gluing theory of paper F** (Theorem F:1.1; nodes F.1-F.12).
+/-- **The local inputs to the derived gluing calculation** (paper F, Theorem F:1.1).
 
-* `gl2`: the local theory (F.1-F.3).
-* `disks`: the coherent disk algebra (F.4-F.6), dg shadow only.
-* `lasagna`: the ordinary skein lasagna module (Morrison-Walker-Wedrich), over `k`.
-* `eval`: Theorem F:1.1(4), first paragraph, for each cut (F.7-F.9).
-* `invariance`: Theorem F:1.1(4), second paragraph (F l.281-287; node F.11): "Any two
-  decompositions by product caps and pasting give equivalent boundary functors, by an
-  equivalence intertwining the two maps on ordinary fillings." Existence only. Not used by
-  `Main.lean`, which takes the ordinary route for the end-game. -/
+The primary disk theory remains undeformed (`T = 0`). The auxiliary weighted colour used
+by sweeps remains in `SweepTheory` (F Sections 3-4); this restriction removes no sweep input.
+The chosen `ClosedEvaluation` is supplied by `VacuumSewing` for `KnotBarSphere.cutY`, along
+with precisely the comparisons used in X. F l.284-286 explicitly separates the
+fixed-decomposition filling map from comparisons between decompositions. -/
 structure DerivedGluingTheory (k : Type) [Field k] where
-  /-- The local gl₂ theory. -/
+  /-- The local undeformed gl₂ theory. -/
   gl2 : FunctorialGl2Theory k
-  /-- The coherent disk algebra. -/
+  /-- The coherent disk algebra (dg shadow). -/
   disks : CoherentDiskAlgebra k gl2
   /-- The ordinary lasagna module. -/
   lasagna : LasagnaTheory k
-  /-- The evaluation of a cut closed four-manifold. -/
-  eval : ∀ (X : ClosedSmooth4) (o : X.Orientation) (cut : Cut X),
-    ClosedEvaluation k lasagna X o cut
-  invariance : ∀ (X : ClosedSmooth4) (o : X.Orientation) (c c' : Cut X),
-    ∃ e : (eval X o c).V.H ≃ₗ[k] (eval X o c').V.H,
-      ∀ s, e ((eval X o c).fromLasagna s) = (eval X o c').fromLasagna s
 
-/-- **Construct node C3** (paper F, Sections 1-2; nodes F.1-F.12): the derived gluing theory
-exists over a field of characteristic zero ("Over a field of characteristic zero the following
-assignments exist", F l.238-239). -/
+/-- **Construct node C3** (paper F, Sections 1-2): the local inputs to the chosen gluing
+calculation exist over a field of characteristic zero ("Over a field of characteristic zero
+the following assignments exist", F l.238-239). -/
 theorem exists_derivedGluingTheory (k : Type) [Field k] [CharZero k] :
     Nonempty (DerivedGluingTheory k) := by
   sorry
@@ -242,18 +235,19 @@ theorem exists_derivedGluingTheory (k : Type) [Field k] [CharZero k] :
 /-- The class in `H V(X)` of `j` parallel torus pairs in a cap (X l.8158-8160: "Write `c_j`
 for the class in `H^{0,0} V(X_i)` of the `j` parallel pairs on polygon 0, with `c_0` the empty
 filling"). -/
-noncomputable def DerivedGluingTheory.torusClass [Field k] (G : DerivedGluingTheory k)
-    (X : ClosedSmooth4) (o : X.Orientation) (cut : Cut X) (cap : TorusCap X) (j : ℕ) :
-    (G.eval X o cut).V.H :=
-  (G.eval X o cut).fromLasagna (G.lasagna.torusPairs X o cap j)
+noncomputable def ClosedEvaluation.torusClass [Field k] {L : LasagnaTheory k}
+    {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut X}
+    (E : ClosedEvaluation k L X o cut) (cap : TorusCap X) (j : ℕ) : E.V.H :=
+  E.fromLasagna (L.torusPairs X o cap j)
 
 /-- **Node G.3a** (Theorem 1.1(1), X l.273-280): "a rational linear relation in the ordinary
 module would give the same relation in the derived evaluation". If the classes of the torus
 pairs are independent in `H V(X)`, they are independent in the lasagna module. -/
-theorem DerivedGluingTheory.torusPairs_linearIndependent [Field k] (G : DerivedGluingTheory k)
-    (X : ClosedSmooth4) (o : X.Orientation) (cut : Cut X) (cap : TorusCap X)
-    (h : LinearIndependent k (G.torusClass X o cut cap)) :
-    LinearIndependent k (G.lasagna.torusPairs X o cap) :=
-  LinearIndependent.of_comp (G.eval X o cut).fromLasagna h
+theorem ClosedEvaluation.torusPairs_linearIndependent [Field k] {L : LasagnaTheory k}
+    {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut X}
+    (E : ClosedEvaluation k L X o cut) (cap : TorusCap X)
+    (h : LinearIndependent k (E.torusClass cap)) :
+    LinearIndependent k (L.torusPairs X o cap) :=
+  LinearIndependent.of_comp E.fromLasagna h
 
 end ExoticS4

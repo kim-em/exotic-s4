@@ -188,13 +188,6 @@ def ofAlgebra (A : Type) [Ring A] [Algebra k A] : DGCat k where
       LinearMap.mul' k A (h ⊗ₜ[k] LinearMap.mul' k A (g ⊗ₜ[k] f))
     simp [mul_assoc]
 
-/-- Functoriality of the bar construction in the right variable. -/
-theorem barTensor_mapRight_exists {M M' : C.RightModule} (φ : M.Hom M') (L : C.LeftModule) :
-    ∃ Φ : GComplex.Hom (barTensor M L) (barTensor M' L),
-      ∀ (c : C.Obj) (m : (M.obj c).V) (x : (L.obj c).V),
-        Φ.f ((barPair M L c).f (m ⊗ₜ x)) = (barPair M' L c).f ((φ.app c).f m ⊗ₜ x) := by
-  sorry
-
 end DGCat
 
 end ExoticS4

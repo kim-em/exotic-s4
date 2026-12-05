@@ -56,10 +56,12 @@ there is a derived gluing theory over `ℂ` together with the constructions of p
 
 The statement is an existence statement for one theory together with its detection setup. It is
 not quantified over all `G : DerivedGluingTheory ℂ`: the fields of `DerivedGluingTheory` are
-satisfied by a theory with zero lasagna modules, zero face categories and zero caps, for which
-every `G.torusClass` vanishes, so that `DetectionSetup.torus_detection` rules out any detection
-setup on it (review `blueprint/astra-skeleton-review.md`, item 4). The proof is to be given by
-constructing the theory of paper F (node C3) and then the five components on that theory.
+insufficient to construct detection: the local package does not specify the chosen closed
+evaluation, and zero face categories and caps give vanishing torus classes. Detection also
+requires the fixed evaluation and the comparisons in `VacuumSewing`, with nonvanishing supplied
+by `DetectionSetup.torus_detection` (review `blueprint/astra-skeleton-review.md`, item 4).
+The proof is to be given by constructing the local theory of paper F (node C3) and then
+the five components on that theory, including the chosen closed evaluation in C8.
 
 The field is `ℂ` rather than an arbitrary algebraically closed field of characteristic zero:
 the pin needs eigenvalue ratios that are multiplicatively independent modulo algebraic constants
@@ -74,12 +76,12 @@ namespace DetectionSetup
 variable {G : DerivedGluingTheory k} (D : DetectionSetup G)
 
 /-- The class `c_j ∈ H V(X)` of `j` parallel torus pairs on polygon `0` (X l.8158-8160). -/
-noncomputable abbrev torusClass (j : ℕ) : (G.eval D.sphere.X D.sphere.o D.sphere.cutY).V.H :=
-  G.torusClass D.sphere.X D.sphere.o D.sphere.cutY (D.sphere.cap 0) j
+noncomputable abbrev torusClass (j : ℕ) : D.sewing.eval.V.H :=
+  D.sewing.eval.torusClass (D.sphere.cap 0) j
 
 /-- The left map `H V(X) → H W^fin` of X l.8161-8165. -/
 noncomputable def toFin :
-    (G.eval D.sphere.X D.sphere.o D.sphere.cutY).V.H →ₗ[k] D.polygon.Wfin.H :=
+    D.sewing.eval.V.H →ₗ[k] D.polygon.Wfin.H :=
   D.polygon.fin.mapH ∘ₗ D.sewing.toClv
 
 /-- **Node G.1, equality of images** (X l.8160-8173): "under the two maps
@@ -102,7 +104,7 @@ linearly independent in the skein lasagna module. -/
 theorem torusPairs_linearIndependent [IsAlgClosed k] :
     LinearIndependent k
       (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) :=
-  G.torusPairs_linearIndependent D.sphere.X D.sphere.o D.sphere.cutY (D.sphere.cap 0)
+  D.sewing.eval.torusPairs_linearIndependent (D.sphere.cap 0)
     D.torus_detection
 
 /-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the

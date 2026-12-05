@@ -289,6 +289,18 @@ theorem eq_zero_of_HProj_eq_zero (A : GComplex k) {n : ℤ} {ξ : A.H} (hξ : ξ
   · exact h0 p hp
   · exact A.HProj_of_mem_Hδ hp hξ
 
+/-- Cocycles that differ by a coboundary have the same class. -/
+theorem cls_eq_of_sub_eq_d (A : GComplex k) {x y : A.V} (hx : A.d x = 0) (hy : A.d y = 0)
+    (u : A.V) (hu : A.d u = x - y) : A.cls x hx = A.cls y hy := by
+  change Submodule.Quotient.mk (p := A.coboundaries.comap A.cocycles.subtype)
+    (⟨x, hx⟩ : A.cocycles) = Submodule.Quotient.mk (⟨y, hy⟩ : A.cocycles)
+  rw [Submodule.Quotient.eq]
+  exact ⟨u, hu⟩
+
+theorem Hom.mapH_id (A : GComplex k) (ξ : A.H) : (Hom.id A).mapH ξ = ξ := by
+  obtain ⟨x, hx, rfl⟩ := exists_cls ξ
+  rfl
+
 end GComplex
 
 end ExoticS4

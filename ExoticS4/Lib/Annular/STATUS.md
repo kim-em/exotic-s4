@@ -1,0 +1,55 @@
+# Annular cut construction: partial prerequisite
+
+Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
+
+## Constructed, without new sorry or axioms
+
+- `Hochschild/Words.lean`: actual homogeneous arrows of a `DGCat`, positive composable
+  paths, and cyclic words. Only arrows of homological degree zero are used. Composition
+  is the input category's composition, with its quantum grading and associativity.
+- `Hochschild/Boundary.lean`: the cyclic Hochschild boundary on formal sums in every bar
+  length. The initial face moves the base object; the last face multiplies the cyclic
+  coefficient on the other side. Length one gives `gf - fg`.
+- `Hochschild/Chains.lean`: the quotient by tensor multilinearity in the coefficient and
+  every bar position, its universal property, and the induced homogeneous submodules.
+  No trace relation is imposed on this chain module. Actual words have `h = -length`
+  and `q = coefficient.weight + sum(letter.weight)`; the quotient has no chains in
+  `h > 0` or `h + q < 0`.
+- `Hochschild/Identities.lean`: the three length-two faces and square-zero on length-two
+  words, using associativity of actual morphisms before any tensor quotient.
+- `ArcChains.lean`: restrict `Arc₀.dgCat` to noncrossing matching objects, and specialize
+  the cyclic tensor module to that category. Also proves nonnegativity of all dotted
+  basis degrees and vanishing of negative-degree arc Homs.
+
+No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
+arc multiplication; they do not assume a replacement multiplication or a cut model.
+
+## Still needed before an `AnnularCutModel` exists
+
+1. Show the raw boundary preserves the tensor relations and squares to zero in **all**
+   bar lengths. Bundle the induced differential and the internal direct-sum grading
+   into a `GComplex`. There is currently **no differential on `Hochschild.Chains`**.
+2. Identify the positive bar-letter module with the quotient by the matching identities:
+   prove the degree-zero Hom category is exactly the scalar object identities, and
+   establish the normalized/unnormalized Hochschild comparison. Nonnegative grading
+   alone, which is proved here, is not this normalization theorem.
+3. Construct the annular dg closure, including stacking composition, identities, core
+   objects for oriented words `P,Q`, and the orientation/bending comparisons. The current
+   `Arc₀` API supplies disk composition, not annular stacking. X:3982–3993 also uses
+   transverse braiding and an identification with the blue foam/disk category; the
+   layer-one arc model does not supply that geometric comparison.
+4. Construct the named chain comparison (and prove it a quasi-isomorphism) from
+   `Ann.Hom (core P) (core Q)` to the normalized complex. The current
+   `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
+   spanning property; it supplies no full comparison map. The cut formula invoked at
+   X:3980–3984 is not proved by the cyclic tensor construction.
+5. Supply the Brundan–Stroppel corner embedding and maximal-length cycle bound,
+   X:3996–4012. They remain external, as before.
+
+III.2c's general spine/vertex actions and III.2e's Alexander–Whitney/Eilenberg–Zilber
+comparison (X:4035–4067, 4115–4127) are also untouched. None of III.2c/III.2f's requested
+model or geometric quasi-isomorphism is discharged by this prerequisite PR. No new
+`AnnularCutModel` is asserted, and no proof obligation is hidden in a new structure field.
+
+No contradiction in the paper was found. The line references above identify unformalized
+inputs, rather than counterexamples to paper statements.

@@ -189,15 +189,15 @@ end Field
 
 /-- A representable left module has relative bound zero: `M ⊗^L_C Hom(a, -) ≃ M a`. -/
 theorem yoneda_hasRelativeBound (C : DGCat k) (a : C.Obj) :
-    (C.yoneda a).HasRelativeBound 0 := by
-  sorry
+    (C.yoneda a).HasRelativeBound 0 := fun M hM =>
+  GComplex.CohGE.of_injective (yonedaAug M a) (yonedaAug_quasiIso M a).1 (hM a)
 
 /-- The comparison `M a → M ⊗^L_C Hom(a, -)`, `m ↦ m ⊗ id_a`, is a quasi-isomorphism
 (extra degeneracy of the bar construction). -/
 theorem barTensor_yoneda_quasiIso (M : C.RightModule) (a : C.Obj) :
     ∃ φ : GComplex.Hom (M.obj a) (barTensor M (C.yoneda a)),
-      φ.QuasiIso ∧ ∀ m, φ.f m = (barPair M (C.yoneda a) a).f (m ⊗ₜ C.id a) := by
-  sorry
+      φ.QuasiIso ∧ ∀ m, φ.f m = (barPair M (C.yoneda a) a).f (m ⊗ₜ C.id a) :=
+  ⟨yonedaUnit M a, yonedaUnit_quasiIso M a, fun _ => rfl⟩
 
 /-- **Injection from a cofibre bound** (X l.6753-6757). "For `N` with `H_δ^{<0}(N) = 0`, the
 cofiber estimate gives an injection `H_δ^0(N) → H_δ^0(N ⊗ K)` by vanishing of `H_δ^{-1}` of the
