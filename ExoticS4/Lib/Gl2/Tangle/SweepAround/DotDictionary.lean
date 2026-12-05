@@ -67,6 +67,13 @@ def conventionDotMat (W : Web C E) (c : DotConvention) (a : E) :
   | .ordinary => W.dotMat P a
   | .dual => -W.dotMat P a
 
+omit [DecidableEq E] in
+/-- The dual matrix evaluates the same dot after complementing the pigment labels. -/
+theorem conventionDotMat_dual_eq (W : Web C E) (a : E) :
+    W.conventionDotMat P .dual a =
+      Matrix.diagonal (fun σ => chi (W.Adm σ) * P.dot a (fun p => !σ p)) := by
+  simp only [conventionDotMat, Pigments.dot_complement, mul_neg, Matrix.diagonal_neg, dotMat]
+
 /-- The gl₂ polynomial `X+Y` after supplying each dot's comparison convention.
 The first convention belongs to the old strand and the second to the added circle. -/
 def r1DotDecoration (W : Web C E) (strand circle : DotConvention) (a : E) :
