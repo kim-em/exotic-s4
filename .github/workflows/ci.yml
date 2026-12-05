@@ -66,6 +66,7 @@ jobs:
           key: ${{ steps.packages.outputs.cache-primary-key }}
 
       - name: Build
+        shell: bash
         run: |
           python3 scripts/generate-lint-imports.py
           lake build 2>&1 | tee build.log
