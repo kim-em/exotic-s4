@@ -265,6 +265,55 @@ theorem partialHomeomorph_symm_right [Nonempty M] [Nonempty N] (e₁ : OpenParti
     (by simpa [inrHomeomorph] using hz)]
   simp [inrHomeomorph]
 
+/-- The graph of the open partial homeomorphism assembled from `e₁` and `e₂` is closed when the
+graphs of `e₁` and `e₂` are, provided that on the glued region `e₁` is defined at `x` exactly
+when `e₂` is defined at `e x`. So the Hausdorff property of the next gluing is checked on the
+two pieces separately. -/
+theorem isClosed_graph_partialHomeomorph {Z : Type u} [TopologicalSpace Z] [Nonempty M]
+    [Nonempty N]
+    (e₁ : OpenPartialHomeomorph M Z) (e₂ : OpenPartialHomeomorph N Z)
+    (hagree : ∀ x ∈ e.source, x ∈ e₁.source → e x ∈ e₂.source → e₁ x = e₂ (e x))
+    (hinj : ∀ x ∈ e₁.source, ∀ y ∈ e₂.source, e₁ x = e₂ y → x ∈ e.source ∧ e x = y)
+    (hsrc : ∀ x ∈ e.source, x ∈ e₁.source ↔ e x ∈ e₂.source) (h₁ : IsClosed (graph e₁))
+    (h₂ : IsClosed (graph e₂)) :
+    IsClosed (graph (partialHomeomorph (e := e) e₁ e₂ hagree hinj)) := by
+  set F := partialHomeomorph (e := e) e₁ e₂ hagree hinj with hF
+  have hl : ∀ x z, (inl e x, z) ∈ graph F → (x, z) ∈ graph e₁ := by
+    rintro x z ⟨hx, hz⟩
+    rw [hF, partialHomeomorph_source] at hx
+    have hx1 : x ∈ e₁.source := by
+      rcases hx with ⟨x', hx', h⟩ | ⟨y, hy, h⟩
+      · rwa [← inl_injective h]
+      · obtain ⟨hxs, rfl⟩ := inr_eq_inl_iff.1 h
+        exact (hsrc x hxs).2 hy
+    exact ⟨hx1, by rw [← hz, hF, partialHomeomorph_inl _ _ _ _ hx1]⟩
+  have hr : ∀ y z, (inr e y, z) ∈ graph F → (y, z) ∈ graph e₂ := by
+    rintro y z ⟨hy, hz⟩
+    rw [hF, partialHomeomorph_source] at hy
+    have hy2 : y ∈ e₂.source := by
+      rcases hy with ⟨x, hx, h⟩ | ⟨y', hy', h⟩
+      · obtain ⟨hxs, rfl⟩ := inl_eq_inr_iff.1 h
+        exact (hsrc x hxs).1 hx
+      · rwa [← inr_injective h]
+    exact ⟨hy2, by rw [← hz, hF, partialHomeomorph_inr _ _ _ _ hy2]⟩
+  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+  rintro ⟨p, z⟩ hpz
+  obtain ⟨a | a, rfl⟩ := mk_surjective p
+  · have ho : IsOpen (Prod.map (inl e) (id : Z → Z) '' (graph e₁)ᶜ) :=
+      (isOpenEmbedding_inl.isOpenMap.prodMap IsOpenMap.id) _ h₁.isOpen_compl
+    refine Filter.mem_of_superset (ho.mem_nhds ⟨(a, z), fun h ↦ hpz ?_, rfl⟩) ?_
+    · exact ⟨by rw [hF, partialHomeomorph_source]; exact .inl ⟨a, h.1, rfl⟩,
+        by rw [hF]; exact (partialHomeomorph_inl _ _ _ _ h.1).trans h.2⟩
+    · rintro _ ⟨⟨x, z'⟩, hxz, rfl⟩ hg
+      exact hxz (hl x z' hg)
+  · have ho : IsOpen (Prod.map (inr e) (id : Z → Z) '' (graph e₂)ᶜ) :=
+      (isOpenEmbedding_inr.isOpenMap.prodMap IsOpenMap.id) _ h₂.isOpen_compl
+    refine Filter.mem_of_superset (ho.mem_nhds ⟨(a, z), fun h ↦ hpz ?_, rfl⟩) ?_
+    · exact ⟨by rw [hF, partialHomeomorph_source]; exact .inr ⟨a, h.1, rfl⟩,
+        by rw [hF]; exact (partialHomeomorph_inr _ _ _ _ h.1).trans h.2⟩
+    · rintro _ ⟨⟨y, z'⟩, hyz, rfl⟩ hg
+      exact hyz (hr y z' hg)
+
 /-- Gluing two preconnected spaces along a nonempty set gives a preconnected space. -/
 theorem preconnectedSpace [PreconnectedSpace M] [PreconnectedSpace N] (h : e.source.Nonempty) :
     PreconnectedSpace (OpenGlue e) := by
