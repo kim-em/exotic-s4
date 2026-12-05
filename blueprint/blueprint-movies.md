@@ -217,8 +217,9 @@ it does not make those theorems consequences of matching-object categories.
   submersion of the framed germ. `dense_transverseLevels` uses the actual carrier's
   regular-level atlas, Sard for the restricted height, and the tangent-kernel equation
   to obtain rank three for `(S.f, height)`. It needs no new germ dictionary assumption
-  and concerns closed surfaces without input holes. Two concrete targets remain admitted:
-  `isotopic_local_generation`, `exists_isotopic_balls_off_cut`. Definitions of
+  and concerns closed surfaces without input holes. `exists_isotopic_balls_off_cut`
+  is proved by constructed disjoint disc configurations and finite supported local factors.
+  The concrete target `isotopic_local_generation` remains admitted. Definitions of
   `TransverseLevel`, `RealizesMotion`, `BallSupportedChange` are explicit, with no
   admitted data. These isolate genuine geometry without pretending that a finite
   event enum is a realization theorem. Fragmentation is a proposed stronger local
@@ -278,7 +279,31 @@ it does not make those theorems consequences of matching-object categories.
   Existence of a small ambient lift of an arbitrary relative scalar perturbation,
   separation of critical point heights, and generic double/triple/branch projection
   strata are still open. Bands do not assert product slabs or single elementary
-  events, so GM.2 and K.12 remain incomplete.
+  events, so GM.2 and K.12 remain incomplete. The constructed compact boundaryless
+  case is supplied by GM.2l below.
+
+* `AmbientLift.lean` and `MorseRealization.lean` (GM.2l): for a **compact
+  boundaryless** embedded source, construct a smooth compactly supported ambient
+  scalar increment inside any prescribed open region, with arbitrarily small
+  ambient Lipschitz constant, making the height Morse. The original height must
+  already be Morse on the protected exterior. Fixed vector-valued extensions of
+  chart bumps give a uniform coefficient bound; local Morse density, persistence
+  and a finite compact cover produce the increment. This constructs the input
+  to GM.2e, rather than assuming a small lift of an arbitrary scalar perturbation.
+  The resulting actual relatively ambient-isotopic embedding has finite regular
+  height bands. Source boundary strata, the actual ball/cut surface adapter,
+  distinct critical heights, projected double/triple/branch strata, elementary
+  events, product slabs and labels remain open. No finite adapted movie is claimed.
+
+* `NormalGauge.lean` and `LinkTwist.lean` (GM.1g): actual smooth nonzero radial
+  multipliers construct new `FramedLink` germs on exactly the original cone. The
+  full differential changes by the displayed complex multiplication; its kernel
+  and rank are preserved, and its real determinant is positive. Unit gauges on
+  supplied protected regions leave the full germ unchanged. Integer powers reuse
+  TauCeti smoothness and loop-degree results. The explicit first-coordinate phase
+  works near any cone avoiding the complementary axis and restricts to the usual
+  degree-one rotation on the actual standard first-plane circle. No arbitrary
+  componentwise relative extension or framing classification is inferred.
 
 ### 6.1 Frozen framed event specification (GM.1e)
 
@@ -301,7 +326,7 @@ no geometric movie theorem.
 | Component framing | Actual components are labelled by `Fin components`, including closed components. Crossing sheets and boundary points have component labels. Framing number is **self-writhe + integer correction**, relative to the fixed endpoint framing/reference closure for arcs. Mixed-component crossings contribute zero. Labels must be identified with actual components, not the smoothing components or arbitrary expression arcs. |
 | Quantum shifts | Stored FoamCat shift `n` is F's `q^(-n)`; do not identify it with a homological shift. Positive/negative raw curl removal lands in `flat (curlStrand.shiftBy 1)` / `flat (curlStrand.shiftBy (-1))`, at `h=0`. The source is exactly `close curlEmb (positive swapArcs false true _)` / `close curlEmb (negative twoArcs false true _)`. `CurlEndpoints.source_complex` and `.target_complex` check these exact endpoints. |
 | Fixed-framing normalization | Curl creation of sign `s` adds `s` to self-writhe and subtracts `s` from the normal correction; removal reverses both changes. `CurlTransport` enforces these equations on the single active component, plus a boundary-preserving component bijection. The algebraic endpoint's stored shifts must encode the correction consistently. Erasing decorations evaluates the stored **raw** shifts and proves no independent normalization theorem; adding the correction again to an already shifted endpoint would double count it. |
-| Genuine twists | A full normal twist changes framing. It is **not** a framed-isotopy event. `FrameLedger.twist` only records its numerical effect. Geometric classification/realization of integer twists, including relative endpoint conditions, remains to be constructed. |
+| Genuine twists | A full normal twist changes framing. It is **not** a framed-isotopy event. `FrameLedger.twist` only records its numerical effect. `NormalGauge.reframe` now realizes supplied ambient gauges, and `LinkTwist.lean` constructs integer-power axis models with proved loop degree. Arbitrary componentwise relative twist extension/classification, including endpoint conditions, remains open. The defining normal coordinates and dual normal-vector frame have opposite rotation signs. |
 
 The complete event families, including their variants, are fixed as follows. A
 local instance always has ordered **actual decorated endpoints**, an oriented
@@ -345,13 +370,18 @@ twist realization, a geometric template, or a movie relation.
 Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 and the
 geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
 is now proved; smooth parametrizations by circles, simultaneous relative framed
-polygonal approximation, integer normal-twist classification, endpoint collars and
+polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
 pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
 coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
-TauCeti one-manifold boundary module
-explicitly counts ends without classifying components as circles/intervals; that
-module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
-remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
+TauCeti `Boundary/OneDimensional.lean` counts ends and alone supplies no smooth
+circle-parametrization theorem. The pinned revision **does** provide the needed
+oriented compact connected boundaryless one-manifold theorem in
+`Orientation/OneDimensional.lean`, namely
+`exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`.
+The earlier boundary-module survey missed this separate theorem. Its application
+still needs the actual component atlases, compactness and induced orientation,
+and compatibility with the original ordered normal germ. In parallel ownership
+terms, the remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
 
 ### GM.0 global continuation and tubular converse
@@ -392,8 +422,119 @@ lifts a supplied finite list of supported ambient factors to finite ball compari
 of these actual fillings, including the terminal reindexing/germ discrepancy.
 `DiscPlacement.lean` uses TauCeti's relative ambient disc-configuration theorem to
 clear any supplied forbidden set, assuming explicit source and target embeddings.
-These adapters have no admitted proofs or data. Both original admitted targets in
-`Geometric.lean` remain open: the finite ambient factors and the disc configurations
-from arbitrary input charts/regular cuts are unconstructed. See
+`BallCharts.lean` now constructs the disjoint oriented source embeddings from arbitrary
+collared input charts, a common compact source set, and small targets avoiding any
+closed set with dense complement. Each target lies in its own source disc.
+`LocalFactors.lean` applies relative disc extension to construct actual ball-supported
+ambient factors, assembles them into a finite list, and clears all labelled balls
+through actual intermediate fillings. This proves `exists_isotopic_balls_off_cut`
+with its original statement, and additionally proves finite ball-supported generation
+for the constructed clearing motion. These constructions have no admitted proofs or
+data. The arbitrary-isotopy target `isotopic_local_generation` remains open: spatial
+localization and residual-motion control remain. Uniform chartwise C¹ time subdivision
+is proved in `TimeCharts.lean`. See
 [`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
 paper lines. No new paper defect is asserted.
+
+### 6.3 Realized normal-germ rotations and the integer sign (GM.1g)
+
+For an actual `L : FramedLink`, `NormalGauge L` contains an ambient complex-valued
+function `g`, smooth and nonzero on a genuine neighbourhood of the original cone,
+and invariant under every positive rescaling. Its realized defining function is
+`f_g(y) = normalComplex.symm (g(y) * normalComplex (L.f y))`. The cone is retained
+exactly; smoothness, the local zero-set property, submersion and the full radial
+collar are proved. At an original cone point the derivative is exactly
+`normalMul (g(y)) ∘ df_y`: the product-rule term involving `dg` vanishes because
+`L.f y = 0`. Nonzero multiplication preserves the tangent kernel and has real
+determinant `‖g(y)‖² > 0`. This is a linear normal-orientation certificate; it does
+not complete the manifold-orientation assembly of GM.0 or orient a pole chart.
+
+`NormalGauge.zpow` realizes all integer powers, including negative powers.
+`NormalGauge.twist n` deliberately uses `g^(-n)` in the **defining coordinates**.
+The inverse ordered normal-vector frame then rotates by `g^n`, as checked by
+`normalMul_inv_cancel`. A general gauge can have any degree on a component; the
+exponent alone does not certify `n` turns there. The explicit `axisNormalGauge`
+uses the phase of TauCeti's first complex coordinate and requires the actual cone
+to avoid its zero axis. This avoidance hypothesis is not proved for arbitrary
+links. The phase has unit norm and restricts to `z` on the actual first-plane
+circle `axisCircle z`. Its powers give `normalRotationLoop n` with degree exactly
+`n`, including negative integers. Homotopies through loops in this fixed
+normal-coordinate circle preserve that integer; this is not a classification of
+ambient framed-link isotopies.
+
+If a supplied gauge equals one on a protected set, `eqOn_equation` and
+`eqOn_twist_f` keep the entire defining function fixed there, and the framing
+differential is fixed at protected link points. These are preservation laws for
+already supplied endpoint/cut/label collars. Constructing a gauge with arbitrary
+specified component degrees, extending it while fixing all required collars,
+classifying all smooth framings, and identifying its degree with the frozen
+self-writhe-plus-correction ledger are still required. No geometric `LocalTemplates`
+instance, new elementary event, R-map normalization, or movie completeness is
+introduced. F l.590–598 still leaves the general relative straightening and frame
+alignment to be constructed; no new contradiction in the paper was found.
+
+
+### GM.0 radial half-space input model
+
+`Movie/InputBoundary.lean` equips the original cone over every `FramedLink` with
+its regular-level atlas and proves that negative squared radius is regular at
+every cone point. Its exterior `cone ∩ {1 ≤ ‖y‖}` therefore has a smooth
+half-space atlas, on its original subspace topology, and includes smoothly into
+four-space, including at its boundary. The inclusion into the uncut cone has
+invertible tangent map, so the exterior tangent plane is the kernel of the
+unchanged normal defining differential even at boundary points. The manifold boundary is exactly the
+unit-radius slice and is homeomorphic, by the identity on ambient points, to the
+original spherical link support. No circle parametrization is assumed.
+
+For every actual filling and input index, `filling_inputCarrierGerm` proves that
+the carrier agrees with this exterior model on **both** sides of the input
+sphere. The omitted interior side is excluded by the filling's actual hole,
+not by an additional collar hypothesis. `filling_exists_inputModel` constructs
+one open neighbourhood of the entire sphere on which its original ball chart is
+injective, smoothly locally invertible and ambient orientation preserving, and
+both its full defining map and its carrier agree with the original link model.
+`filling_exists_inputEmbeddingModel` upgrades this to a single open ambient
+embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
+homeomorphism of open pieces of the original radial exterior and original filling
+carrier. The map is exactly the supplied input chart, on the whole input sphere.
+
+This does not yet construct a global half-space atlas on the original filling
+carrier: the input models and the continuation's interior charts still need one
+compatible assembly. The boundary homeomorphism above is a topological comparison,
+not yet a diffeomorphism to the separately constructed link atlas or an induced
+boundary-orientation comparison. Local constancy of the tangent-first orientation
+and the general relative tubular extension matching prescribed framings and full
+collar germs remain unproved. The arbitrary-hole continuation theorem by itself
+cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
+new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
+
+
+### GM.0 smooth radial boundary comparison
+
+`Movie/BoundaryComparison.lean` upgrades the boundary homeomorphism of #237 to
+a diffeomorphism between the canonical manifold-boundary atlas of the radial
+exterior and the original spherical link's regular-level atlas. The map and its
+inverse are the identity on ambient points. The exterior inclusion has injective
+differential at every point, including the boundary; the canonical boundary
+therefore embeds smoothly into four-space. Its tangent line is exactly the kernel
+of the combined original framing and squared-radius equation, and the derivative
+of the comparison preserves each ambient tangent vector. No component
+parametrization or alteration of the defining normal germ is used.
+
+This resolves the separately constructed boundary/link smooth-structure comparison
+from the previous section. It does not assemble the filling's global half-space
+atlas, show local constancy of its tangent-first orientation, compare induced
+boundary orientations, or construct relative tubular extensions matching prescribed
+framings and complete collar germs. Those remain GM.0 gaps. There are no new sorry
+declarations or axioms, and no new paper defect is asserted (F l.590-598).
+### 6.4 Uniform time subdivision (GM.6a)
+
+`Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
+proves their exact telescoping endpoint identity and preserves the original fixed
+exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallness
+of every relative subinterval motion on any supplied finite family of compact
+coordinate subsets, with chart-domain control. The finite subdivision is
+constructed from compactness, not supplied as a hypothesis. Spatial cutoff
+fragmentation and residual control are still required to prove the unchanged
+`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
+
