@@ -63,7 +63,7 @@ def positiveFirstTarget (leftWord : Bool) :
     (deloopedComplex (P := P) (k := k) leftWord true).X.ι :=
   splitCircleIndex leftWord true true
 
-private theorem object_cast {A : Type*} [Category A] {M N : Mat_ A}
+private theorem object_cast {A : Type*} {M N : Mat_ A}
     (h : M = N) (j : N.ι) : M.X (cast (congrArg Mat_.ι h).symm j) = N.X j := by
   cases h
   rfl
