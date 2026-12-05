@@ -19,6 +19,9 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
 - `Hochschild/Differential.lean`: square-zero of the raw boundary in **all** bar lengths,
   using categorical associativity before any tensor quotient. The internal/last-face map
   squares to zero and the cyclic first-face map satisfies `F² = FT + TF`.
+- `Hochschild/Descent.lean`: every face preserves tensor multilinearity, in the coefficient
+  and at every positive bar position. The induced `Hochschild.boundary` on `Chains` has
+  square zero in every length.
 - `ArcChains.lean`: restrict `Arc₀.dgCat` to noncrossing matching objects, and specialize
   the cyclic tensor module to that category. Also proves nonnegativity of all dotted
   basis degrees and vanishing of negative-degree arc Homs.
@@ -28,9 +31,9 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 
 ## Remaining construction and later external input
 
-1. Show the raw boundary preserves the tensor relations. Its square-zero in every length
-   is now proved. Bundle the induced differential and the internal direct-sum grading
-   into a `GComplex`. There is currently **no differential on `Hochschild.Chains`**.
+1. Bundle the constructed quotient differential and the internal direct-sum grading into
+   a `GComplex`. Boundary descent and square-zero are now proved; the internal grading
+   and differential bidegree still need to be bundled.
 2. Identify the positive bar-letter module with the quotient by the matching identities:
    prove the degree-zero Hom category is exactly the scalar object identities, and
    establish the normalized/unnormalized Hochschild comparison. Nonnegative grading

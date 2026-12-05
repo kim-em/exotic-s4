@@ -3,7 +3,9 @@ Reidemeister II for the gl₂ tangle complexes (paper F, l.1272-1283).
 -/
 module
 
-public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
+public import ExoticS4.Lib.Gl2.Tangle.Local
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
 
 /-!
 # Reidemeister II
@@ -16,6 +18,30 @@ antiparallel.
 -/
 
 @[expose] public noncomputable section
+
+namespace ExoticS4.Gl2.Tangle.Web
+
+variable {C E : Type} [Fintype E] [DecidableEq E] {R : Type*} [CommRing R]
+  [Invertible (2 : R)] (P : Pigments R)
+
+/-- The two successive saddle maps give the sum of dots on the two strands.
+This is the local Frobenius relation used in the RII cancellation (F l.1272-1283). -/
+private theorem rii_double_saddle (W : Web C E) (a b : E) :
+    W.saddleMat P a b ⬝ (W.surgery a b).saddleMat P a b =
+      W.dotMat P a + W.dotMat P b := by
+  rw [surgery_saddleMat]
+  simp only [saddleMat, dotMat, Matrix.diagonal_mul_diagonal, Matrix.diagonal_add]
+  apply congrArg Matrix.diagonal
+  funext σ
+  by_cases hA : W.Adm σ
+  · by_cases h : σ a = σ b
+    · simpa [chi, hA, h, pow_two] using
+        (P.dot_add_dot_apply_of_eq h).symm
+    · simpa only [chi_pos hA, chi_neg (p := W.Adm σ ∧ σ a = σ b) (fun hc => h hc.2),
+        zero_mul, one_mul] using (P.dot_add_dot_apply_of_ne h).symm
+  · simp [chi, hA]
+
+end ExoticS4.Gl2.Tangle.Web
 
 namespace ExoticS4.Gl2.Tangle.FoamCat
 

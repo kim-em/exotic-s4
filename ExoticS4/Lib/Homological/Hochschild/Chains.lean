@@ -13,8 +13,8 @@ idempotents (paper X, lines 3980-3984). No normalization theorem for a general d
 asserted here.
 
 This constructs chain *modules*. Square-zero of `rawBoundary` in all lengths is proved in
-`Differential.lean`. Descent through multilinearity and assembly into a `GComplex` remain
-separate obligations; this file postulates neither those obligations nor a geometric comparison.
+`Differential.lean`. Descent through multilinearity is proved in `Descent.lean`; assembly into a
+`GComplex` remains a separate obligation; this file postulates neither those obligations nor a geometric comparison.
 -/
 
 @[expose] public section

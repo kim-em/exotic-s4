@@ -70,6 +70,16 @@ theorem birth_saddle_eq_insertMat (W : Web C E) (a : E) :
   ext σ τ
   exact chi_congr (by simp [eq_extend_iff, and_comm, and_left_comm])
 
+/-- Left multiplication by the insertion cylinder extends the source colouring uniquely. -/
+theorem insertMat_mul_apply {ι : Type*} (W : Web C E) (a : E)
+    (M : Matrix (Option E → Bool) ι R) (σ : E → Bool) (τ : ι) :
+    (W.insertMat a ⬝ M) σ τ = chi (W.Adm σ) * M (extend (σ a) σ) τ := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single (extend (σ a) σ)]
+  · by_cases hA : W.Adm σ <;> simp [insertMat, chi, hA]
+  · intro b _ hb
+    simp [insertMat, chi, hb]
+  · simp
+
 /-- Inserting and then removing a subdivision is the identity cylinder. -/
 theorem insertMat_mul_transpose (W : Web C E) (a : E) :
     W.insertMat a ⬝ (W.insertMat a).transpose = (W.proj : Matrix _ _ R) := by

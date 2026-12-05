@@ -28,9 +28,6 @@ namespace DGCat
 
 variable [CommRing k]
 
-/-- A complex is acyclic. -/
-def _root_.ExoticS4.GComplex.Acyclic (A : GComplex k) : Prop := ∀ x : A.H, x = 0
-
 /-- A set of objects generates `C` (under sums, shifts, cones and retracts; F l.212-213): a map
 of right modules that is a quasi-isomorphism on the set is a quasi-isomorphism everywhere. -/
 def Generates (C : DGCat k) (S : Set C.Obj) : Prop :=

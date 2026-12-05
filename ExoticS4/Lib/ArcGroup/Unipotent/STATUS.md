@@ -107,3 +107,66 @@ No files owned by the main ArcGroup worker were edited.
 
 The full build also passed after rebasing onto the main branch containing Step C
 (21,357 jobs). The proof-dependency audit is unchanged.
+
+
+## Continuation: fixed weights and current jets (PR #147)
+
+The following are now proved, without new axioms or sorry declarations:
+
+- `Weights.lean` constructs `weightProject w s` on the **full dual** using the
+  existing polynomial scaling construction. Its mode formula selects precisely
+  `s + ∑ mᵢ = w`. The projectors are idempotent, commute with the actual CE
+  differential in all degrees, and preserve relative cochains.
+- `exists_weightRelativeCochain_d_eq` projects the primitive supplied by Step C
+  back into the cocycle's weight. `weightRelativeCohomologyVanishes` proves
+  vanishing of the categorical cohomology of every fixed-weight relative complex
+  in positive degrees (characteristic zero).
+- `CurrentJets.lean` constructs the Lie ideal spanned by modes of degree at least
+  `N` and its actual Lie quotient `CurrentJet k N = sl₂[u]/u^N sl₂[u]`.
+  `exists_currentJetCochain` and `jetWeightEquiv` prove unique descent and
+  bijectivity on weight-`w` cochains in **every degree** for `N > w`.
+  `jetCochainPullback_d` identifies the differentials with the genuine CE
+  differentials; `currentJetTruncation_cochain` proves compatibility with
+  truncation. These statements hold over any field.
+- `exists_jetWeightRelativeCochain_d_eq` proves relative exactness at the same
+  jet level in characteristic zero for weights `w < N`. Here
+  `jetWeightRelativeCochains` tests horizontality and invariance after surjective
+  pullback to polynomial currents. Identification with the independently defined
+  relative complex of the image of the constant subalgebra is not yet packaged.
+  There is no assertion that all finite-jet cohomology vanishes.
+- `Restricted.lean` constructs the external direct sum over weights of the
+  relative cochain spaces, its square-zero differential, and its actual
+  cochain complex. `restrictedRelativeCohomologyVanishes` proves vanishing of
+  its positive categorical cohomology. Thus Step C supplies finite sums of
+  primitives for finite sums of weights, without replacing a restricted sum
+  by a full completed dual.
+
+The new `jetWeightEquiv` is a **Lie-cochain** bijection, not bijectivity of the
+rational/Lie differentiation map. The coordinate Hopf algebras of unipotent jet
+kernels, their unipotence, their intrinsic tangent identification with positive
+current quotients, degree-one differentiation bijectivity, and the higher-degree
+rational/CE comparison are **still open**. The group-side rotation grading,
+fixed-weight Hochschild stabilization, group conjugation equivariance, and the
+passage from group invariants to Lie invariants also remain to be constructed.
+No such statements are supplied as hypotheses of a claimed comparison theorem.
+
+The finite-unipotent comparison remains the obstruction identified in the
+previous handoff: local nilpotence and exponential curves do not by themselves
+supply an algebraic exponential/logarithm equivalence, the invariant de Rham
+resolution, or all-degree acyclicity of that resolution. The alternative induction
+would require paired Hochschild–Serre comparisons not constructed here. arcA's
+Step A work is separate in PR #124 and was checked rather than duplicated.
+
+No contradiction with paper X was established. The fixed-weight restriction in
+X lines 4892–4901 checks out and is essential to the formal statements above.
+The route remains characteristic zero and does not address the paper's
+positive-characteristic assertion at lines 4830–4832.
+
+Validation for PR #147: both required cache-fetch commands succeeded; no Mathlib
+or TauCeti source was built. `nice -n 10 lake build` passed after rebasing onto
+`41f8140cf` (21,801 jobs). The new modules have no warnings. `#print axioms` for
+`d_weightProject`, `weightRelativeCohomologyVanishes`, `jetWeightEquiv`,
+`jetCochainPullback_d`, `currentJetTruncation_cochain`,
+`exists_jetWeightRelativeCochain_d_eq`, and
+`restrictedRelativeCohomologyVanishes` reports only `propext`, `Classical.choice`,
+and `Quot.sound`, without `sorryAx`.
