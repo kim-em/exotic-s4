@@ -71,6 +71,7 @@ are added here.
 | `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
 | `ExoticS4/Lib/Strict/` | Route S agent | `blueprint/blueprint-F.md` Section 5 (kernel nodes K.0-K.12); targets `exists_derivedGluingTheory` (C3) |
 | `ExoticS4/Paper/Handles/` | sec8 | relative graph, page and sewing bounds; audit `blueprint/sec8-9.md` |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/` | sweep | in-progress (sweep algebra): F.14 matrix, F.15-F.18 algebraic shadows, F.20 trace/poles/width, F.22-F.24 filtration/localization; independent of interface repair #91 |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
 ## 2. Structure parameters still to be constructed
