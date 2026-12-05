@@ -134,12 +134,12 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.2a | column filtration of a product totalization | `Strict.Tower`, `Tower.D`, `Tower.exists_extension`, `exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_extending` | `Lib/Strict/Totalization.lean` | D+T | S | | done | Mathlib only, no `sorry` |
 | K.2b | Hochschild cochain tower of a complex of bimodules | `Strict.Fam.cofree`, `Fam.next`, `Strict.Coeff`, `Coeff.tower`, `Coeff.exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_of_natural`, `natural_of_cocycle` | `Lib/Strict/Cofree.lean`, `Lib/Strict/Hochschild.lean` | D+T | M | K.2a | done | arrows of the source treated as closed of degree 0; projective arrow modules |
 | K.2 | rigidity lemma, F l.1330-1340 | `DGCat.IsLinear`, `Strict.natCoeff`, `Strict.NoNegHom`, `Strict.rigidity_neg`, `rigidity_unique`, `rigidity_exists` | `Lib/Strict/NatTrans.lean` | D+T | S | K.2b | done | linear source, homological grading only; the totalization is a `Tower`, not a `GComplex` (a product is not the direct sum of its graded parts) |
-| K.2q | quantum-graded rigidity | | `Lib/Strict/` | T | S | K.2 | todo | restrict the tower to quantum degree 0; needed before K.5 |
+| K.2q | quantum-graded rigidity | | `Lib/Strict/` | T | S | K.2 | in-progress (Route S) | restrict the tower to quantum degree 0; needed before K.5 |
 | K.0 | Bim: bimodules, dg functors as bimodules, 2-morphisms as `H^0` of the transformation tower, `barTensor` associativity | | `Lib/Strict/` | D+T | L | H.2, H.3, K.2 | todo | waits on H.2 (`barTensor.d_sq`), owned by the homological agent |
-| K.3 | generator reduction (Morita invariance of the transformation tower), F l.1328-1330 | | `Lib/Strict/` | T | M | K.0 | todo | |
-| F.6a | unipotence and dot-algebra lemmas, F l.1466-1491 | | `Lib/Strict/` | T | S+S | K.3 | todo | now a hard dependency of K.6 (blueprint-F 5.7, decision S5) |
+| K.3 | generator reduction (Morita invariance of the transformation tower), F l.1328-1330 | | `Lib/Strict/` | T | M | K.0 | in-progress (Route S) | |
+| F.6a | unipotence and dot-algebra lemmas, F l.1466-1491 | `Strict.natTrans_pow_eq_zero_of_distinguished`, `natTrans_pow_eq_zero_of_retract` (triangle and retract steps, done) | `Lib/Strict/Unipotent.lean` | T | S+S | K.3 | in-progress (Route S) | now a hard dependency of K.6 (blueprint-F 5.7, decision S5) |
 | K.9 | glued categories: relative tensor product and (twisted) trace of dg bicategories | | `Lib/Strict/` | D+T | L | K.0 | todo | twisted trace for a strict automorphism is what the cable space needs (blueprint-F 5.7, S4) |
-| K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 (combings) to be decided on paper first |
+| K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 (combings): paper design in-progress (Route S), in blueprint-F |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
