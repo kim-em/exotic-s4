@@ -8,8 +8,8 @@ F l.1272-1283, their composition, and Reidemeister invariance.
 The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.lean` and
 `Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
-to honest homotopy. Additional events and their actual maps are explicit parameters. No
-concrete Reidemeister-map instance or Carter–Saito certificate is supplied; K.4.cert remains open.
+to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
+round trips. R2/R3 events and complete Carter–Saito certificates remain open.
 
 ## Design
 
@@ -68,7 +68,8 @@ bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolu
 homotopies remain to be constructed (worker k4r2).
 
 The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
-The algebraic sweep-around target and its remaining geometric inputs are recorded below. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
+The algebraic sweep-around target and its remaining geometric inputs are recorded below.
+The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2/R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
@@ -122,7 +123,7 @@ comparison remains an obligation; it is not an assumption of this reduction.
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
    expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
 2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Neck cutting is proved in
-   `Local.lean`. Delooping and elementary two-term cancellation are proved in `Local.lean`; the concrete R1 foam matrices and their compatibility with the curl differential remain.
+   `Local.lean`. Delooping and elementary two-term cancellation are proved in `Local.lean`; the concrete R1 chain maps and their differential compatibility are proved in `Reidemeister/CurlMaps.lean`, while the curl-side contracting homotopies remain.
    R II and R III then follow Bar-Natan's
    arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
 3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
@@ -210,3 +211,19 @@ almost-braid reduction/conjugacy. Mixed-sign RIII maps are needed, beyond the un
 braid endpoints currently available. MWW Theorem 1.1 is not asserted for arbitrary supplied
 movies. F lines 1294–1302's ball-presentation independence needs this spherical input in
 addition to planar functoriality. No contradiction in F lines 1190–1300 was found.
+
+## Explicit R1 chain maps (rmaps)
+
+`Reidemeister/CurlMaps.lean` packages the four component foams of `One.lean` as actual
+chain maps, without choosing witnesses from the admitted equivalence statements. The
+dotted-cap correction annihilates the saddle image, and reflection proves the negative
+chain condition. Insertion followed by removal is exactly the identity on the shifted
+strand, for both signs. `Movie/Reidemeister.lean` supplies four concrete R1 events,
+their evaluator and both strand-side round-trip clips, with locality in every exterior.
+All of these new declarations are free of `sorry` and `sorryAx` dependencies.
+
+These formulas have not yet been compared with ETW's simple-resolution normalization.
+The curl-side round trips still require k4r1's contracting homotopies. R2/R3 maps and
+the full MM1–MM15 certificates remain open; these strand-side identities are supporting
+local checks, not a claim of complete Carter–Saito invariance. The geometric blue-boundary
+and writhe dictionary remains separate from the presented diagram syntax.
