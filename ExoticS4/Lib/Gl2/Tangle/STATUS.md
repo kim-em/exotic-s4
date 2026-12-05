@@ -453,3 +453,29 @@ supply the +1 check requested by F. In `~/spc4-work/mmC-bn.txt`, lines 1897–19
 unchanged, not a contradiction of F lines 1272–1283, which invoke the signed ETW functor.
 The frozen oriented-template and framing conventions of `blueprint-movies.md` still apply.
 No full Carter–Saito invariance follows from the current MM11 calculation.
+
+## Shared certificate tools (mmtools)
+
+[Placement #222](https://github.com/kim-em/exotic-s4/pull/222) and
+[single-term reduction #227](https://github.com/kim-em/exotic-s4/pull/227) are merged.
+`Movie/Placement.lean` proves the context functor laws, closure-exterior map formula,
+transport of homotopy equivalences, endpoint transport for successive placements,
+disjoint naturality and a placed antiparallel R2 inverse-cancellation example.
+Concrete common bent/overlapping MM7/MM9 endpoint presentations remain open.
+`Movie/SingleHom.lean` constructs certificates from proved base-Hom linear equivalences,
+proves scalar uniqueness and comparison after explicit cancellation, and gives a free
+rank-one module example with finrank one. This is not the actual foam Hom bound.
+
+[Coefficient #230](https://github.com/kim-em/exotic-s4/pull/230) supplies a raw matrix-entry
+scalar test with explicit homotopy-boundary vanishing and faithful coefficient-ring
+hypotheses, plus positive/negative R1 and antiparallel R2 cancellation coefficients +1.
+The actual movie clips and their spanning results are still required.
+
+[Normalization audit #235](https://github.com/kim-em/exotic-s4/pull/235) proves that
+simultaneously negating both maps of a homotopy equivalence preserves its inverse tests,
+while individual coefficients change sign (rfl/decide integer example).
+No ETW agreement or Carter–Saito certificate is asserted. The missing oriented/mirrored
+foam evaluation comparison and exact source lines are documented in
+[the normalization audit](../../../../blueprint/notes-mmtools-normalization.md).
+No mathematical contradiction in F or ETW was found; the unverified invocation is
+F lines 1272–1275, with individual normalization factors in ETW lines 1400–1473.

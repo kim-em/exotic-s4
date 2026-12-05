@@ -258,7 +258,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.4.cert | movie moves as local certificates (Bar-Natan arXiv:math/0410495 Section 8.3): for each move, after bending, the local Hom space of degree `(0, 0)` chain maps modulo homotopy is of rank one, and one named coefficient of each side equals `1` | not stated | one file per move family under `Lib/Gl2/Tangle/Movie/` | T | XL | K.4.D, K.4.R1-R3 | todo | needs the Reidemeister maps as data first; the sign is the coefficient check, not the rank statement |
 | C1.movie | movie-functor fields of `FunctorialGl2Theory` needed by the lasagna construction (C5a): link homology of a framed link from the disk category, cobordism maps, invariance under isotopy, sweep-around | not stated | `Lib/Interfaces/Gl2Disk.lean` | field | M | K.4.D, K.7 | todo | the interface currently has no movie functor; adding fields changes a shared structure and its instance in `Lib/Gl2/Disk.lean`, so coordinate with the `Lib/Gl2/` owner |
 | K.4.tools.hom.base | single-term Hom certificates after cancellation | `Cx.singleSimpleLocalHom` (planned) | `Lib/Gl2/Tangle/Movie/SingleHom.lean` | D+T | M | K.4.cert.core | partial (mmtools, #227) | proved single-term certificate constructor, unique scalar, cancellation comparison and free rank-one example with finrank one; actual foam lattice bound remains open |
-| K.4.tools.normalization.audit | ETW normalization comparison and sign ambiguity | `Cx.negatedHEquiv` (planned) | `Lib/Gl2/Tangle/Movie/NormalizationAudit.lean`, `blueprint/notes-mmtools-normalization.md` | D+T | M | K.4.D.Rmaps | in-progress (mmtools) | prove sign ambiguity of inverse tests and identify missing orientation/evaluation comparison; no ETW agreement asserted |
+| K.4.tools.normalization.audit | ETW normalization comparison and sign ambiguity | `Cx.negatedHEquiv` (planned) | `Lib/Gl2/Tangle/Movie/NormalizationAudit.lean`, `blueprint/notes-mmtools-normalization.md` | D+T | M | K.4.D.Rmaps | partial (mmtools, #235) | proved inverse-test sign ambiguity with rfl/decide examples; exact ETW orientation/evaluation comparison remains open |
 | K.4.cert.core | formal movie evaluation and the algebraic local-certificate implication | `Movie.map`, `inContext_homotopic`, `Cx.SimpleLocalHom`, `Cx.LocalHomReduction.ofHEquivs`, `compare_one`, `movie_comparison_in_context` | `Lib/Gl2/Tangle/Movie/{Basic,Certificate}.lean` | D+T | M | K.4.D.syntax, K.4.D.Morse | done | k4d; no sorry; `Event` and its matrices are explicit parameters, no concrete Reidemeister instance or MM claim |
 
 ### Shared movie tools (owner mmtools)
@@ -266,9 +266,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Tool | File | Status | Scope |
 |---|---|---|---|---|
 | K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | partial (mmtools, #222) | proved context functor laws, closure exteriors, endpoint transport, disjoint naturality and placed antiparallel R2 example; common bent/overlap MM endpoints and geometric isotopy remain open |
-| K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | reduced-model bound and examples; no rank-one assumption disguised as a proof |
-| K.4.tools.coefficient | coefficient-one computations | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | explicit coefficient functional and small examples |
-| K.4.tools.normalization | ETW comparison audit | `Lib/Gl2/Tangle/STATUS.md` | in-progress (mmtools) | determine whether shaded maps carry ETW normalization |
+| K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | partial (mmtools, #227) | single-term reduction constructor and free rank-one example proved; actual generated foam lattice bound remains open |
+| K.4.tools.coefficient | coefficient-one computations | `Lib/Gl2/Tangle/Movie/` | partial (mmtools, #230) | raw generic-fibre coefficient-one detection and R1/R2 cancellation examples proved; full MM clips remain open |
+| K.4.tools.normalization | ETW comparison audit | `Lib/Gl2/Tangle/STATUS.md` | blocked (mmtools, #235 audit) | orientation/mirror/evaluation dictionary to ETW is missing; inverse identities do not fix event signs |
 
 ### Geometric movies (owner geomovies)
 
