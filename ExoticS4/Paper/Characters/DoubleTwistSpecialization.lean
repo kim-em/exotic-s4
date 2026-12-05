@@ -29,8 +29,11 @@ noncomputable def longitudeCoordinate {R : Type*} [CommRing R] (n : ℤ) (s t : 
 longitude power `m`. Its three coordinates are the product trace, the meridian trace
 and the longitude parameter (3.5). -/
 structure SpecializationBranch (k : Type*) [Field k] (n m : ℤ) where
+  /-- Trace of the product of the first meridian with the inverse second meridian. -/
   t : k⟦X⟧
+  /-- Common meridian trace along the branch. -/
   c : k⟦X⟧
+  /-- Longitude parameter (3.5) for the chosen power. -/
   h : k⟦X⟧
   t_zero : PowerSeries.constantCoeff t = 2
   c_zero_sq : (PowerSeries.constantCoeff c) ^ 2 = 4 - 1 / (2 * (n : k))
