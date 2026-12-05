@@ -26,6 +26,7 @@ is kept as a cross-check only.
 | `Twist.lean` | `twist c θ ρ`: rotation about `c` by `θ ρ(|z - c|²)`; exact inverse `twist c (-θ) ρ`; smoothness; `profile`, `twist_of_le` (rigid rotation inside), `twist_of_ge` (identity outside). |
 | `Bundle.lean` | **`BundleSpace`**: the interior of the bundle of X l.467-475, glued from `blockA = fiber × baseA` and `blockB = fiber × baseB` (open subsets of `ℂ²`; fiber `ℂ ∖ {-1, 1, 3}`, base `ℂ ∖ {0, 1}`) by the fiberwise map `pw (-1)` (identity, inverse half-twist, full twist on the components of the overlap; see "Sign of the transition over `C`"). Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `BundleSpace.proj` with `range_proj = ℂ ∖ {0, 1}`. `halfTwist_punctures`, `fullTwist_punctures`. |
 | `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
+| `NodeBasing.lean` | `cornerNodeLoop` is the regular fiber based by a straight tail to `cornerFiberPoint = 1 + i/64`. `loopX7_homotopic_cornerNode` proves it is homotopic to the original `loopX7`, by an upper-half-plane tail homotopy and transport through the region fixed by the full twist. The homotopy and class equality persist in `OSpace`. `fillInv_corner_reference` identifies the point with the fiber coordinate at `(α, β) = (i/8, -i)` in the attaching chart. The base-circle and meridian-radius comparisons with the local filling loops are still open. |
 | `PathSquare.lean` | `pathOn`; `pathOn_homotopic_of_starConvex`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
 | `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = 3i`, above the holes so that straight-tailed Artin loops have product `p q y` counterclockwise; fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and the same for fiber paths between points fixed by the twist (`loopBAt_conj`, `loopCAt_conj`), and `loopBAt_comm`, `loopCAt_comm` for paths fixed pointwise (`[b, y] = 1`, `[x₅, p] = 1`, `[x₇, y] = 1`). `fibA_homotopic_of_starConvex`. `ptA`, `ptB`, `ptA_eq_ptB`. |
 | `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
@@ -256,13 +257,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       `bundleY_comm_loopB` and `bundleP_comm_loopC` prove the other two commutators in
       (2.4)–(2.5). `nodeLoop_homotopic` proves the node identity before identifying the
       twisted-tail loop with the word `q y`.
-   c. **Local filling done; global comparison open.** `CornerLoops.lean` proves that every
+   c. **Local filling done; global comparison partial.** `CornerLoops.lean` proves that every
       loop at fixed `β` contracts in the `α` disc (`fillSlice_nullhomotopic`), and proves the
       local coordinate relation `(δ, γ⁻²) = (constant, γ)⁻²` in `π₁ OSpace`
       (`fillProductLoop_corner_relation`). For once-winding coordinate loops these are the
-      slopes `x₇` and `q`, since `ζ = α²β`, `ω = α`. **Still open:** the based comparison of
-      those coordinate loops with the global `loopX7` and `bundleQ`, so the global statement
-      `x₇ = q⁻²` is not yet proved.
+      slopes `x₇` and `q`, since `ζ = α²β`, `ω = α`. `NodeBasing.lean` now proves
+      `loopX7 ≃ cornerNodeLoop`, whose inner point `1 + i/64` is exactly the fiber coordinate
+      at `(α, β) = (i/8, -i)` of the attaching chart. Both tails lie above the punctures; the
+      connector is fixed pointwise by the full twist. **Still open:** comparing its triangular
+      base loop with the local circle about `w = 1`, and comparing the radius-`1/64` local
+      fiber meridian with `bundleQ`. Thus the global statement `x₇ = q⁻²` is not yet proved.
    d. **Conversion done** in `PathGroup.lean` and `BundleRelations.lean`: `PathGroup` is the
       opposite of Mathlib's `FundamentalGroup`, `pathClass_trans` respects path order, and
       `pathGroupEquiv` reverses the marked loops to return to Mathlib's group.
