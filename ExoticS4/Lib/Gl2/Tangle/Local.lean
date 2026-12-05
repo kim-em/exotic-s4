@@ -1,5 +1,5 @@
 /-
-Local neck cutting and cancellation for the foam complexes of F, Section 2.2.
+Local neck cutting, delooping and cancellation for the foam complexes of F, Section 2.2.
 -/
 module
 
@@ -16,6 +16,10 @@ equivariant lattice, before specialization.
 `Cx.twoTermRetraction` constructs the explicit projection, inclusion, and negative contracting
 homotopy for a split two-term complex. This is the elementary cancellation needed for the
 Reidemeister I normalization of F lines 1281–1282.
+
+`FoamCat.delooping` realizes a bare circle as the direct sum of the shifts `1` and `-1`,
+using the four explicit cup/cap maps. Its inverse equations use neck cutting and the
+equivariant sphere relations.
 -/
 
 @[expose] public noncomputable section
@@ -156,5 +160,104 @@ def twoTermRetraction (f : X ⟶ Y) (g : Y ⟶ X) (p : Y ⟶ Z) (i : Z ⟶ Y)
 end Cancellation
 
 end Cx
+
+section Delooping
+
+set_option backward.isDefEq.respectTransparency false
+
+namespace Web
+variable {C E : Type} {R : Type*} [CommRing R] [Fintype E] [DecidableEq E]
+  (P : Pigments R) (W : Web C E) [Invertible (2 : R)]
+/-- Two dots on an arc act by the equivariant parameter. -/
+theorem dotMat_mul_dotMat (p : E) :
+    W.dotMat P p ⬝ W.dotMat P p = P.tee (fun _ : E => false) • W.proj := by
+  ext σ τ
+  by_cases h : σ = τ <;> simp [dotMat, proj, h]
+  by_cases hA : W.Adm τ <;> simp [chi, hA]
+  exact congrFun (P.dot_mul_dot p) τ
+/-- A sphere with two dots vanishes also over the equivariant lattice. -/
+theorem birthMat_mul_dotMat_mul_dotMat_mul_deathMat :
+    ((W.birthMat P ⬝ W.addCircle.dotMat P none) ⬝ W.addCircle.dotMat P none) ⬝
+      W.deathMat P = 0 := by
+  rw [Matrix.mul_assoc (W.birthMat P), dotMat_mul_dotMat]
+  rw [Matrix.mul_smul, Matrix.smul_mul, (supported_birthMat P W).mul_proj,
+    birthMat_mul_deathMat, smul_zero]
+end Web
+open Web
+namespace FoamCat
+variable {C : Type} {R : Type*} [CommRing R] {P : Pigments R} {k : Type*}
+  [CommRing k] [Algebra k R] [Invertible (2 : R)]
+/-- Adjoin a bare circle, without changing the quantum shift. -/
+def circleObject (X : FoamCat P k C) : FoamCat P k C :=
+  ⟨Option X.E, X.web.addCircle, X.shift⟩
+/-- Undotted cup, landing in the bare-circle object. -/
+def circleCup (X : FoamCat P k C) : X.shiftBy 1 ⟶ X.circleObject :=
+  homMk (X.web.birthMat P) ((IsFoam.birth X.web).of_eq (by
+    change (-1 : ℤ) = X.shift - (X.shift + 1)
+    omega))
+/-- Dotted cup, landing in the bare-circle object. -/
+def circleDotCup (X : FoamCat P k C) : X.shiftBy (-1) ⟶ X.circleObject :=
+  homMk (X.web.birthMat P ⬝ X.web.addCircle.dotMat P none)
+    (((IsFoam.birth X.web).comp (IsFoam.dot X.web.addCircle none)).of_eq (by
+      change (-1 + 2 : ℤ) = X.shift - (X.shift + (-1))
+      omega))
+/-- Undotted cap from the bare-circle object. -/
+def circleCap (X : FoamCat P k C) : X.circleObject ⟶ X.shiftBy (-1) :=
+  homMk (X.web.deathMat P) ((IsFoam.death X.web).of_eq (by
+    change (-1 : ℤ) = X.shift + (-1) - X.shift
+    omega))
+/-- Dotted cap from the bare-circle object. -/
+def circleDotCap (X : FoamCat P k C) : X.circleObject ⟶ X.shiftBy 1 :=
+  homMk (X.web.addCircle.dotMat P none ⬝ X.web.deathMat P)
+    (((IsFoam.dot X.web.addCircle none).comp (IsFoam.death X.web)).of_eq (by
+      change (2 + (-1) : ℤ) = X.shift + 1 - X.shift
+      omega))
+/-- Complementary undotted cup and dotted cap compose to the identity. -/
+theorem circleCup_dotCap (X : FoamCat P k C) :
+    X.circleCup ≫ X.circleDotCap = 𝟙 (X.shiftBy 1) :=
+  hom_ext ((Matrix.mul_assoc _ _ _).symm.trans
+    (Web.birthMat_mul_dotMat_mul_deathMat P X.web))
+/-- Complementary dotted cup and undotted cap compose to the identity. -/
+theorem circleDotCup_cap (X : FoamCat P k C) :
+    X.circleDotCup ≫ X.circleCap = 𝟙 (X.shiftBy (-1)) :=
+  hom_ext (Web.birthMat_mul_dotMat_mul_deathMat P X.web)
+/-- The undotted off-diagonal component vanishes. -/
+theorem circleCup_cap (X : FoamCat P k C) : X.circleCup ≫ X.circleCap = 0 :=
+  hom_ext (Web.birthMat_mul_deathMat P X.web)
+/-- The twice-dotted off-diagonal component vanishes equivariantly. -/
+theorem circleDotCup_dotCap (X : FoamCat P k C) : X.circleDotCup ≫ X.circleDotCap = 0 :=
+  hom_ext ((Matrix.mul_assoc _ _ _).symm.trans
+    (Web.birthMat_mul_dotMat_mul_dotMat_mul_deathMat P X.web))
+/-- The two circle summands account for the whole identity (F lines 1233–1247). -/
+theorem circle_resolution (X : FoamCat P k C) :
+    X.circleDotCap ≫ X.circleCup + X.circleCap ≫ X.circleDotCup = 𝟙 X.circleObject := by
+  apply hom_ext
+  change (X.web.addCircle.dotMat P none ⬝ X.web.deathMat P) ⬝ X.web.birthMat P +
+    X.web.deathMat P ⬝ (X.web.birthMat P ⬝ X.web.addCircle.dotMat P none) = X.web.addCircle.proj
+  rw [Matrix.mul_assoc (X.web.addCircle.dotMat P none),
+    ← Matrix.mul_assoc (X.web.deathMat P), add_comm, Web.neck_cutting]
+/-- The two shifted summands in the bare-circle decomposition. -/
+def circlePair (X : FoamCat P k C) : Mat_ (FoamCat P k C) :=
+  ⟨Bool, fun b => bif b then X.shiftBy (-1) else X.shiftBy 1⟩
+/-- Delooping in the equivariant foam category (F lines 1211–1212, 1233–1247). -/
+def delooping (X : FoamCat P k C) :
+    (Mat_.embedding (FoamCat P k C)).obj X.circleObject ≅ X.circlePair where
+  hom := fun _ b => match b with | false => X.circleDotCap | true => X.circleCap
+  inv := fun b _ => match b with | false => X.circleCup | true => X.circleDotCup
+  hom_inv_id := by
+    refine Mat_.hom_ext _ _ fun (a b : PUnit) => ?_
+    cases a; cases b
+    simp [Mat_.comp_apply, circlePair, add_comm]
+    change X.circleDotCap ≫ X.circleCup + X.circleCap ≫ X.circleDotCup = 𝟙 X.circleObject
+    exact circle_resolution X
+  inv_hom_id := by
+    refine Mat_.hom_ext _ _ fun (a b : Bool) => ?_
+    cases a <;> cases b
+    all_goals simp [Mat_.comp_apply, circlePair, circleCup_dotCap,
+      circleDotCup_cap, circleCup_cap, circleDotCup_dotCap]
+    all_goals rfl
+end FoamCat
+
+end Delooping
 
 end ExoticS4.Gl2.Tangle

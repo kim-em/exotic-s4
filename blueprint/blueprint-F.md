@@ -317,6 +317,12 @@ nonempty endpoint configurations and their Hom complexes has been constructed he
 must remain open. Nor is the scalar countermodel a counterexample to F: its arbitrary slide
 lacks the specified movie marking, while F l.1355-1371 explicitly checks equality of pastings.
 
+**Selected plan: option (c), restricted coherent bar/trace construction.**
+K.5r is **NOT the plan**. Follow [Astra’s full recommendation](astra-k5r.md): construct the
+coherent kernels and direct-sum bars for the cuts and operations used by X, with the marked
+slide, both stacking laws, insertion maps and smaller-width compatibility. The first algebraic
+step is the bar-length cohomological nilpotence bridge; this does not complete K.5b.
+
 **Minimum additional contract and proposed rectification theorem (K.5r, unproved).** Fix just
 the finite hierarchy used by X, with all balanced endpoint configurations at its torus faces,
 including nonempty ones. For configurations `p,q`, a band model `M(p,q)` must carry front

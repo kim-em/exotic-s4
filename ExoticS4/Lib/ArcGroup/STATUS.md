@@ -14,6 +14,7 @@ in degree 0 and vanishes in positive degrees.
 | Constant groups `SL₂`, `PGL₂` have no higher cohomology in char 0 | `Basic.lean` |
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
 | Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
+| Step A prerequisites: comparison of the two Hochschild complexes, cofree and injective acyclicity, induction of injectives | `Reduction/` (see its `STATUS.md`) |
 | Step C: `relativeCurrentCohomologyVanishes : RelativeCurrentCohomologyVanishes k` for `k` a field of characteristic zero | `CurrentCohomology.lean` (statement), `RelativeVanishing.lean` (proof) |
 | Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
@@ -131,7 +132,9 @@ The steps:
    `exists_relativeCochain_d_eq` (a relative cocycle `ω` of degree `n + 1` is
    `d (½ ∂ (weightInv 0 ω))`), and `relativeCurrentCohomologyVanishes`.
 
-Step C is complete. Steps A and B are not started.
+Step C is complete. Step A has checked cofree/injective coefficient acyclicity and
+induction of injectives in `Reduction/` (see `Reduction/STATUS.md`); the Shapiro
+and resolution comparison are still open. Step B is being developed separately by arcB.
 
 ## What steps A and B must deliver, given step C as proved
 
