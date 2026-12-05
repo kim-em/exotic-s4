@@ -165,8 +165,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | todo | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
+| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | in-progress (Lib/Gl2) | owner `Lib/Gl2/`; `T = 0` only |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | in-progress (Lib/Gl2) | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -212,14 +212,14 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.14 | Lemma 3.1 X l.991-1007 | none | | | S-M | | todo | off path; owner `Paper/Characters/` |
 | I.15 | passing to the double twist knot X l.1009-1027 | `MatchedPin.ρ`, `.tr_c`, `.tr_C` | `Paper/MatchedPin.lean` | D+F (C7) | M | I.12 | todo | owner `Paper/Characters/` |
 | I.16 | identities (3.2)-(3.4) X l.1040-1066 | `doubleTwistWord`, `trace_doubleTwistWord`, `doubleTwistWord_mul_sub`, `chebS`, `pow_eq_chebS` | `Lib/Algebra/Trace.lean` | T | S | | done | proved from `Paper/Characters/Trace.lean`, `DoubleTwist.lean` (which also have (3.3), (3.4), the `ℤ`-indexed Chebyshev form and the matrix realisation) |
-| I.17 | genus of the `D(n)` curve X l.1068-1078 | `doubleTwistCurve_rational_constant` | `Paper/MatchedPin.lean` | T | XL (external) | I.16 | todo | external: Macasieb-Petersen-van Luijk; `ℤ`-indexed form for `n = ±2p` in `Paper/Characters/External.lean` |
+| I.17 | genus of the `D(n)` curve X l.1068-1078 | `Characters.DoubleTwist.rational_constant` (external, sorry), `chebS_eq`, `doubleTwistCurve_rational_constant`, `doubleTwistCurve_rational_constant_neg` | `Paper/Characters/DoubleTwistCurve.lean` | T | XL (external) | I.16 | done (both signs, from the external statement); external statement todo | external: Macasieb-Petersen-van Luijk, stated for `n = ±2p`, `p ≥ 5` prime |
 | I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input |
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct`, `.five_le₁`, `.five_le₂` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | done (identities), todo (pin fields) | early target |
 | I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | done (`exists_tangent`), todo (pin fields) | |
 | I.22 | Proposition 3.2(2) X l.1208-1313 | `ExternalWord`, `ExternalWord.eval`, `BarGroups.piece`, `.incl`, `MatchedPin.rigid` | same, `Paper/Construction.lean` | F (C7) | L | I.17, I.20, I.21 | todo | restricted to external words (review item 1); partial results in `Paper/Characters/Matching.lean`; degree 36 on a nonempty Zariski open set proved in `GenericOpen.lean` (`exists_open_j_degree`), external inputs in `External.lean` |
 | I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
-| I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | `NarrowMarking` restated on a triangulation with `g + 1` vertices, genus at least two, cuffs in single vertex groups (review item 9); group theory of the proof in `Paper/Characters/Marking.lean`, external inputs in `External.lean` |
+| I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | `NarrowMarking` restated on a triangulation with `g + 1` vertices, genus at least two, cuffs in single vertex groups (review item 9), eigenvalue ratios in `AlgebraicClosure k` (review 2 finding 2), with `NarrowMarking.pants_relation` and `NarrowMarking.transcendental_sq_trace` proved; group theory of the proof in `Paper/Characters/Marking.lean`, external inputs in `External.lean` |
 
 ### Part II (X Sections 4-6)
 
@@ -360,7 +360,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | 3 (unprojected strictness) | resolved | `PolygonModule.sectors : DGCat.SectorSplitting`; `PageEstimate` has the sector factors `F1 χ`, `F2 χ`, sectorwise strictness, `toF1_equiv`, and `diagram` as an equality of dg functors. |
 | 4 (universal detection) | resolved | `exists_detectionSetup : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. |
 | 8 (`SweepTheory` empty) | partly | `coeff_one` (`T_1 = 2`), `width_vac`, `coeff_deg` (bidegree), `coeff_inv`, `coeff_conj` (words form a group, sweeps depend on the free homotopy class); `leading` states invertibility of the leading coefficient itself. A formal instance still exists; inside a `VacuumSewing` it is excluded by `torus_sweep` and `pinned`. Geometric widths need links as geometric objects in `FaceTheory`. |
-| 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`. The Heegaard surface and its disk systems need the three-manifold `H`. |
+| 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`; eigenvalue ratios quantified in `AlgebraicClosure k`, so cuffs have transcendental squared traces over every field. The Heegaard surface and its disk systems need the three-manifold `H`. |
 | 10 (annular data disconnected) | partly | `AnnularComparison G.gl2 annular` ties `Ann` to the local theory by the coend formula of Claim 4.0 (length-zero terms, first coend relation, span in `h = 0`). The defect is still not the defect of a comparison functor: `RL(X) ≃ D ⊗ X` needs the derived category of graded rational `J`-modules, or rational cohomology with coefficients in complexes of comodules. |
 | 11 (chain links replaced by conclusions) | mostly | `toClv` composes `prop_6_5`, `locMid`, `vertA`. `VacuumSewing.pinned` uses the pin. `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree` are theorems from finer fields (`first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`). Open: `sewingLayer` is not tied to a sewing complex; the finer fields are still statements about data (`layer`, `word`, `Wini`), not about formulas. |
 
@@ -394,5 +394,5 @@ together: `Af` is a domain containing a non-constant element and injects into `H
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
 9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`).
-10. I.17: `doubleTwistCurve_rational_constant` (owner `Paper/Characters/`; decide whether to
-    cite or prove).
+10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
+    to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
