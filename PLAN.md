@@ -75,7 +75,7 @@ are added here.
 
 | Id | Structure | File | Construct node | Covers | Size |
 |---|---|---|---|---|---|
-| C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory` (sorry) | F.1-F.3 | L-XL |
+| C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory`, proved in `Lib/Gl2/Disk.lean` (matching objects only) | F.1-F.3 | L-XL |
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
@@ -166,8 +166,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | in-progress (Lib/Gl2) | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | in-progress (Lib/Gl2) | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
+| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | done | owner `Lib/Gl2/`; `T = 0` only; `disk m` is the arc category `Arc₀.dgCat` on the matching webs, not all disk webs (`Lib/Gl2/Disk.lean`) |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | done | proved for the model of `Lib/Gl2/Disk.lean` (`Matching.finrank_homDeg_toArc`, `Arc₀.isInternal_homDeg`); `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -394,6 +394,6 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 8. I.10: `normalClosure_eq_top_of_amalgam`; III.8: `weyl_conj_upper`; I.21:
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
-9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`).
+9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`): proved in `Lib/Gl2/Disk.lean`.
 10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
     to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
