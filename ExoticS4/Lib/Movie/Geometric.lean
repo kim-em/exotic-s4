@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Movie.Fragmentation
 public import ExoticS4.Lib.Movie.DiscPlacement
+public import ExoticS4.Lib.Movie.LocalFactors
 public import Mathlib.Logic.Relation
 public import TauCeti.Geometry.Manifold.RegularValue.Level.Open
 public import TauCeti.Geometry.Manifold.Sard.Basic
@@ -123,13 +124,16 @@ theorem isotopic_local_generation (F G : Filling H X o c) (h : F.Isotopic G) :
 
 /-- F l.588-598, 700-701: shrink/move labelled balls off a regular cutting face, transporting
 the entire filling. The cut is fixed; this does not assert that every intermediate
-filling in an isotopy is transverse. Scaffolding: construct disjoint source disc collars
-and target placements off the regular cut. The proved adapter
-`exists_isotopic_balls_avoid_of_disc_placements` retains the links, labels and framed germs. -/
+filling in an isotopy is transverse. Global source discs and small targets off the cut
+are constructed from the existing collared charts; the ambient disc theorem transports
+the links, dependent labels and full framed germs. -/
 theorem exists_isotopic_balls_off_cut (F : Filling H X o c) (height : X → ℝ)
     (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height)
     (hr : ∀ x, height x = 0 → mfderiv (𝓡 4) 𝓘(ℝ, ℝ) height x ≠ 0) :
     ∃ G : Filling H X o c, F.Isotopic G ∧
-      ∀ i, Disjoint (G.chart i '' closedBall (0 : E4) 1) (height ⁻¹' {0}) := by sorry
+      ∀ i, Disjoint (G.chart i '' closedBall (0 : E4) 1) (height ⁻¹' {0}) := by
+  obtain ⟨G, hFG, -, hclear⟩ := exists_isotopic_locally_generated_balls_avoiding F
+    (isClosed_singleton.preimage hh.continuous) (dense_compl_regular_cut height hr)
+  exact ⟨G, hFG, hclear⟩
 
 end ExoticS4.Movie
