@@ -21,6 +21,7 @@ of these values bounds all exceptional residue characteristics.
 namespace ExoticS4.Characters
 
 open Ideal
+open scoped NumberField
 
 /-- Every residue characteristic larger than the norm bound preserves all the
 specified nonzero values, at every prime above it. This applies in particular
@@ -59,6 +60,30 @@ theorem exists_common_good_prime {A : Type*} [CommRing A] [IsDomain A] [CharZero
   obtain ⟨ℓ, hlt, hℓ⟩ := Nat.exists_infinite_primes (max B b + 1)
   obtain ⟨⟨Q, hmax, hover⟩, hgood⟩ := hB ℓ hℓ (by omega)
   exact ⟨ℓ, hℓ, by omega, Q, hmax, hover, hgood Q hover⟩
+
+/-- At one common finite place, any prescribed finite family of nonzero
+auxiliary number-field values admits fractions with both numerator and
+denominator nonzero in the residue field. Thus the values and their inverses
+can all be used at the same place. -/
+theorem exists_good_place_numberField {K ι : Type*} [Field K] [NumberField K] [Finite ι]
+    (x : ι → K) (hx : ∀ i, x i ≠ 0) (b : ℕ) :
+    ∃ ℓ : ℕ, ℓ.Prime ∧ b < ℓ ∧ ∃ Q : Ideal (𝓞 K),
+      Q.IsMaximal ∧ Q.LiesOver (span {(ℓ : ℤ)}) ∧ ∀ i, ∃ u v : 𝓞 K,
+        (u : K) / (v : K) = x i ∧ Ideal.Quotient.mk Q u ≠ 0 ∧ Ideal.Quotient.mk Q v ≠ 0 := by
+  classical
+  let := Fintype.ofFinite ι
+  choose u v hv huv using fun i ↦ IsFractionRing.div_surjective (𝓞 K) (x i)
+  let T := Finset.univ.image u ∪ Finset.univ.image v
+  have hT : ∀ a ∈ T, a ≠ 0 := by
+    intro a ha
+    rcases Finset.mem_union.mp ha with h | h <;> obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp h
+    · intro h
+      exact hx i (by simpa only [h, map_zero, zero_div] using (huv i).symm)
+    · exact nonZeroDivisors.ne_zero (hv i)
+  obtain ⟨ℓ, hℓ, hbound, Q, hQ, hplace, hgood⟩ := exists_common_good_prime T hT b
+  refine ⟨ℓ, hℓ, hbound, Q, hQ, hplace, fun i ↦ ⟨u i, v i, huv i, ?_, ?_⟩⟩
+  · exact hgood _ (Finset.mem_union_left _ (Finset.mem_image_of_mem u (Finset.mem_univ i)))
+  · exact hgood _ (Finset.mem_union_right _ (Finset.mem_image_of_mem v (Finset.mem_univ i)))
 
 /-- In the order of choices of Proposition 3.3, first fix a common place at
 which all integral tests survive. Then choose the two interlaced sequences of
