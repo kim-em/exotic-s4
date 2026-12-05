@@ -4,6 +4,7 @@ public import ExoticS4.Paper.Characters.Companion
 public import ExoticS4.Paper.Characters.GoodPrime
 public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # The real cyclotomic degree in Proposition 3.3
@@ -106,6 +107,34 @@ theorem natDegree_cyclotomicTrace_prime {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
   have h := two_mul_natDegree_cyclotomicTrace hp2 hζ
   rw [Nat.totient_prime hp] at h
   omega
+
+/-- In the auxiliary-point choice of Proposition 3.3, a trace of a regular
+finite-order element can avoid any prescribed nonzero polynomial in the
+word-trace coordinate. All sufficiently large prime orders work, for every
+primitive root of that order. -/
+theorem eventually_torsion_trace_avoids (P : K[X]) (hP : P ≠ 0) :
+    ∃ B : ℕ, ∀ p : ℕ, p.Prime → B < p → ∀ ζ : K,
+      IsPrimitiveRoot ζ p → P.eval (ζ + ζ⁻¹) ≠ 0 := by
+  classical
+  let d := P.roots.toFinset.sup fun x ↦ (minpoly ℚ x).natDegree
+  refine ⟨2 * d + 2, fun p hp hb ζ hζ hzero ↦ ?_⟩
+  have hmem : ζ + ζ⁻¹ ∈ P.roots.toFinset :=
+    Multiset.mem_toFinset.mpr ((mem_roots hP).mpr hzero)
+  have hle : (minpoly ℚ (ζ + ζ⁻¹)).natDegree ≤ d :=
+    Finset.le_sup (f := fun x ↦ (minpoly ℚ x).natDegree) hmem
+  rw [natDegree_cyclotomicTrace_prime hp (by omega) hζ] at hle
+  omega
+
+/-- Over algebraically closed constants, the torsion traces meeting a given
+nonempty principal open have arbitrarily large prime orders. -/
+theorem exists_torsion_trace_on_open [IsAlgClosed K] (P : K[X]) (hP : P ≠ 0) (N : ℕ) :
+    ∃ p : ℕ, p.Prime ∧ max 2 N < p ∧ ∃ ζ : K, IsPrimitiveRoot ζ p ∧
+      P.eval (ζ + ζ⁻¹) ≠ 0 := by
+  obtain ⟨B, hB⟩ := eventually_torsion_trace_avoids P hP
+  obtain ⟨p, hpN, hp⟩ := Nat.exists_infinite_primes (max B (max 2 N) + 1)
+  let : NeZero (p : K) := ⟨Nat.cast_ne_zero.mpr hp.ne_zero⟩
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot K p
+  exact ⟨p, hp, by omega, ζ, hζ, hB p hp (by omega) ζ hζ⟩
 
 /-- The `ℓ`-part of the cyclotomic trace degree survives a finite base extension of
 degree prime to `ℓ`. The hypothesis `ℓ ^ i ∣ p - 1` is supplied by `exists_prime_congruent`. -/
