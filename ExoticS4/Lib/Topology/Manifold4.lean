@@ -57,6 +57,9 @@ end ClosedSmooth4
 /-- The standard four-sphere as a `ClosedSmooth4`. -/
 noncomputable def standardS4 : ClosedSmooth4 where
   carrier := S4
-  connected := sorry
+  connected := isConnected_iff_connectedSpace.1
+    (isConnected_sphere (by
+      rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
+      norm_num) _ zero_le_one)
 
 end ExoticS4

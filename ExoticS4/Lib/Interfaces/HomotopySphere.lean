@@ -19,8 +19,9 @@ The proofs here do not follow that route. They call `ExoticS4/Lib/HomotopySphere
 the recognition chain of the OpenAI mathematics library (local homology and orientation in place
 of Poincaré duality, a rational-to-integral coefficient argument in place of universal
 coefficients, and a chart-ball collapse in place of Hurewicz and Whitehead), through the
-comparison with Mathlib's singular homology in `MathlibComparison.lean`. The only statement left
-open is `ratHomology_finite`, of which the recognition uses the degree-two case.
+comparison with Mathlib's singular homology in `MathlibComparison.lean`. Finiteness of the
+rational homology (`ratHomology_finite`) comes from `Finiteness.lean`: a compact smooth manifold
+is a retract of a finite union of balls in a Euclidean space.
 
 Blueprint node I.11 (recognition half). Nodes here: `T.1`-`T.5` of `PLAN.md`.
 -/
@@ -30,6 +31,7 @@ Blueprint node I.11 (recognition half). Nodes here: `T.1`-`T.5` of `PLAN.md`.
 namespace ExoticS4
 
 open CategoryTheory AlgebraicTopology
+open scoped Manifold
 
 /-- Singular homology `H_i(X; ℤ)`. -/
 noncomputable def intHomology (X : Type) [TopologicalSpace X] (i : ℕ) : ModuleCat.{0} ℤ :=
@@ -52,8 +54,15 @@ def IsIntegralHomologySphere4 (X : Type) [TopologicalSpace X] : Prop :=
 /-- Node T.1. The rational homology of a closed manifold is finite-dimensional, and vanishes
 above the dimension. -/
 theorem ratHomology_finite (X : ClosedSmooth4) (i : ℕ) :
-    Module.Finite ℚ (ratHomology X i) ∧ (4 < i → Limits.IsZero (ratHomology X i)) := by
-  sorry
+    Module.Finite ℚ (ratHomology X i) ∧ (4 < i → Limits.IsZero (ratHomology X i)) :=
+  ⟨by
+    cases i with
+    | zero =>
+      have : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace E4 X
+      have : PathConnectedSpace X := pathConnectedSpace_iff_connectedSpace.2 inferInstance
+      exact HomotopySphere.finite_singularHomology_zero X
+    | succ i => exact HomotopySphere.finite_singularHomology_succ_of_manifold (𝓡 4) X i,
+    HomotopySphere.isZero_singularHomology_of_gt ℚ i⟩
 
 /-- Node T.2 (Hurewicz in degree one). A simply connected space has `H₁(X; ℤ) = 0`. -/
 theorem intHomology_one_isZero (X : Type) [TopologicalSpace X] [SimplyConnectedSpace X] :
