@@ -114,9 +114,13 @@ To do, in order:
 2. **Identity (a)**. DONE: `bracket_cobracket_monomial` and `laplacian_one_eq`
    (`CurrentLaplacian.lean`), using `casAd_sl2` and the invariant Casimir tensor
    (`Sl2Casimir.lean`).
-3. **Identity (b)**: for modes `x = z uᵐ`, `y = z' u^{m'}`. A computation with `casimirBracket`,
-   `splitPow` and the Jacobi identity; by bilinearity `z, z'` may be taken in `{e, f, h}`.
-   Also here: `δ` is equivariant for constants, so `∂` preserves relative cochains.
+3. **Identity (b)**. DONE in `CobracketCocycle.lean`: `sTensor_modes` (for modes `z uᵐ`,
+   `z' uⁿ` with `m, n ≥ 1` the tensor `s` is symmetric), `cocycleDefect_const` (`δ` is
+   equivariant for constants), `contract₂_sTensor`, and the full identity
+   `currentLaplacian_eq : laplacian (cobracket k) n ω = currentRHS k n ω` for
+   `ω ∈ vanishOnConst k n`.
+   Still to do here: `∂` preserves relative cochains (from `cocycleDefect_const` and
+   `cobracket_const`).
 4. **Inverting `L_E`.** On forms vanishing on constants, `L_E` is invertible in degree `≥ 1`:
    `Q ω (x₁ u^{m₁}, …) = ω(…) / (m₁ + ⋯ + mₙ)`. `Q` commutes with `d` and with constants. Needs a
    construction of alternating maps on `k[u] ⊗ 𝔤 ≅ ℕ →₀ 𝔤` from their values on modes
