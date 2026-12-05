@@ -24,6 +24,7 @@ open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar
 
+/-- The filled bundle charted-space structure inherited from `OSpace` (X l.493-500). -/
 noncomputable local instance : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
   inferInstanceAs (ChartedSpace (ℂ × ℂ) OSpace)
 
@@ -134,15 +135,15 @@ theorem contMDiffOn_stationaryChart_symm :
     (contMDiffOn_stationaryBlockChart_symm _ _) (contMDiffOn_stationaryBlockChart_symm _ _)
 
 /-- The bundle is an open submanifold of the corner-filled manifold. -/
-noncomputable def bundleInclusion : OpenPartialHomeomorph BundleSpace OSpace :=
+noncomputable def bundleOpenInclusion : OpenPartialHomeomorph BundleSpace OSpace :=
   OpenGlue.inlHomeomorph fillGlue
 
 @[simp]
-theorem bundleInclusion_source : bundleInclusion.source = Set.univ := rfl
+theorem bundleInclusion_source : bundleOpenInclusion.source = Set.univ := rfl
 
 /-- The same product chart in the corner-filled manifold `O°`. -/
 noncomputable def stationaryOSpaceChart : OpenPartialHomeomorph OSpace (ℂ × ℂ) :=
-  bundleInclusion.symm.trans (stationaryChart U hfix)
+  bundleOpenInclusion.symm.trans (stationaryChart U hfix)
 
 /-- Corner filling leaves the stationary coordinate range intact. -/
 theorem stationaryOSpaceChart_target :
@@ -152,8 +153,8 @@ theorem stationaryOSpaceChart_target :
 
 /-- Smoothness of the inverse bundle inclusion on its open image in `O°`. -/
 theorem contMDiffOn_bundleInclusion_symm :
-    ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ bundleInclusion.symm
-      bundleInclusion.target := by
+    ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ bundleOpenInclusion.symm
+      bundleOpenInclusion.target := by
   rintro _ ⟨x, -, rfl⟩
   refine (OpenGlue.contMDiffAt_of_comp_isLocalDiffeomorphAt
     (OpenGlue.isLocalDiffeomorph_inl OSpace.contMDiffOn_fillGlue

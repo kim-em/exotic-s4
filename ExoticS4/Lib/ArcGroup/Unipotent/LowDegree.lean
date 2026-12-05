@@ -126,7 +126,8 @@ universe u
 
 variable (k A : Type u) [CommRing k] [CommRing A] [Bialgebra k A]
 
-local instance : Comodule k A k := Comodule.trivial
+/-- The scalar comodule with trivial coaction, used for Hochschild cohomology. -/
+local instance trivialScalarComodule : Comodule k A k := Comodule.trivial
 
 /-- The trivial-coefficient Hochschild complex has zero differential in degree zero. -/
 theorem hochschild_d_zero (a : k) : Comodule.Cohomology.d k A k 0 a = 0 := by

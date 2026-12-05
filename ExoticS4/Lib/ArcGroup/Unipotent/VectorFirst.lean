@@ -82,7 +82,8 @@ theorem vectorPrimitiveDifferentiation_bijective :
   simpa only [← vectorDifferentiationEquiv_eq k M, LinearEquiv.coe_toLinearMap] using
     (vectorDifferentiationEquiv k M).bijective
 
-local instance : Comodule k S k := Comodule.trivial
+/-- Trivial coefficients for vector-group rational first cohomology. -/
+local instance vectorFirstCoefficients : Comodule k S k := Comodule.trivial
 
 /-- The actual first rational cohomology of a vector group is linearly equivalent
 to its first Lie cohomology, with the quotient of cocycles as target. -/

@@ -34,10 +34,13 @@ open Function LinearMap
 universe u v w w' w''
 variable (k : Type u) [CommRing k]
 
+/-- A chain complex graded by natural numbers, with degree zero as the augmentation term. -/
 structure AugmentedComplex where
+  /-- The module in each degree. -/
   M : ℕ → Type v
   [modA : ∀ n, AddCommGroup (M n)]
   [modB : ∀ n, Module k (M n)]
+  /-- The differential lowers degree by one. -/
   d : ∀ {n}, M (n+1) →ₗ[k] M n
   sq : ∀ {n} (x : M (n+2)), d (d x) = 0
 
@@ -47,10 +50,13 @@ variable {k}
 variable {A : AugmentedComplex.{u, v} k} {B : AugmentedComplex.{u, w} k} {C : AugmentedComplex.{u, w'} k}
 variable {i j n : ℕ}
 
+/-- Cycles in a given degree; every element in degree zero is a cycle. -/
 def Z (A : AugmentedComplex k) (n) : Submodule k (A.M n) := match n with
   | 0 => ⊤
   | _+1 => ker A.d
+/-- An element is a cycle if it belongs to the cycle submodule. -/
 abbrev Cycle (A : AugmentedComplex k) {n} (x : A.M n) := x ∈ A.Z n
+/-- An element is a boundary if it lies in the image of the differential. -/
 abbrev IsBoundary (A : AugmentedComplex k) {n} (x : A.M n) : Prop := x ∈ LinearMap.range A.d
 -- dot-resolution via (proof) for Cycle... as long as definitional type includes Cycle, lemma in .Cycle ...
 variable {x y : A.M n}
