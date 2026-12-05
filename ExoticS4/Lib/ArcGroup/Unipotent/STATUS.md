@@ -195,9 +195,10 @@ homomorphism rigidity theorem. No unipotent comparison is assumed.
   `vectorFirstCohomologyDifferentiation_bijective` proves that map bijective.
 
 This is the vector-group degree-one base case, **not** the comparison for arbitrary
-noncommutative unipotent groups. General degree-one surjectivity, transport from
-the low-degree Lie quotient to categorical CE cohomology, and all higher-degree
-comparisons remain open. No new theorem assumptions stand in for those gaps.
+noncommutative unipotent groups. General degree-one surjectivity and all
+higher-degree comparisons remain open. The categorical CE target bridge is
+now supplied by `FirstCE.lean`, as described below. No new theorem assumptions
+stand in for those gaps.
 The jet-kernel coordinate algebras, tangent identification, group-side grading,
 Hochschild stabilization and equivariance remain open as listed above. The Lie
 stabilization of #147 is not a substitute for these group-side statements.
@@ -221,3 +222,28 @@ modules have no warnings. The proof-dependency audit of connected injectivity,
 vector differentiation bijectivity, and the identities and bijectivity of the
 first-cohomology map reports only `propext`, `Classical.choice`, and `Quot.sound`,
 without `sorryAx`. Existing project scaffolding warnings remain elsewhere.
+
+
+The final #158 update also adds `FirstCE.lean`. For any commutative coefficient
+ring and trivial Lie module, `lieFirstCohomologyEquivLowDegree` identifies the
+actual categorical first cohomology of TauCeti's all-degree CE complex with its
+low-degree cocycle quotient. `firstCohomologyCEDifferentiation` therefore targets
+the actual all-degree complex. Connected finite-type affine groups in
+characteristic zero have injective differentiation on actual first rational
+cohomology, both into the low-degree quotient and into actual categorical CE
+cohomology. `vectorFirstCohomologyCE_bijective` and
+`vectorFirstCohomologyCEEquiv` prove the vector-group first comparison with this
+actual target. Thus the degree-one target bridge is closed; general unipotent
+surjectivity and the comparison in higher degrees remain open.
+
+The initial #158 CI run passed, but GitHub found a PLAN.md conflict after arcA's
+#168 merged. The update merges main, preserves both workers' ledger entries,
+and includes the independently checked categorical bridge. arcA's #173 claims
+the next resolution comparison and was checked rather than duplicated.
+The new CE and connected-cohomology results also pass the proof-dependency
+audit with only `propext`, `Classical.choice`, and `Quot.sound`, no `sorryAx`.
+
+
+Final #158 validation after adding the categorical CE bridge and merging main
+containing #168: `nice -n 10 lake build` passed (21,971 jobs). All three new
+modules have no warnings. No new dependency source compilation was needed.
