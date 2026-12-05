@@ -1,0 +1,176 @@
+# Status: the manifold `X(K₀, K₁)` of paper X, Section 2 (`ExoticS4/Paper/Manifold/`)
+
+Goal (item 5 of `blueprint/astra-skeleton-review.md`): construct the closed smooth four-manifold
+`X = O ∪_Y Z = W ∪ (four caps T² × D²)` of X l.457-462 as a type with
+`ChartedSpace (EuclideanSpace ℝ (Fin 4))` and `IsManifold (𝓡 4) ∞` instances, prove a marked
+presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `π₁(X) = 1`, and prove
+`χ(X) = 2`. Then replace the fields `simplyConnected`, `euler`, `exterior_free`, `bars` of
+`KnotBarSphere` (`Paper/Construction.lean`) by these constructions.
+
+**Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
+foundation, the piece `O°`, and the torus-linear maps. The seams, bars, caps, the closed manifold
+and all of the topology (`π₁`, `χ`) are not done.
+
+## Done (builds, no `sorry`, no axioms beyond the standard three)
+
+| File | Content |
+|---|---|
+| `OpenGlue.lean` | `OpenGlue e`: two spaces glued along an open partial homeomorphism `e`. Both pieces are open subspaces; Hausdorff if the graph of `e` is closed in `M × N` (`OpenGlue.t2Space`); compact if covered by two compact images (`OpenGlue.compactSpace`); a `C^n` manifold with both inclusions local diffeomorphisms if `e` and `e.symm` are `C^n` (`OpenGlue.chartedSpace`, `OpenGlue.isManifold`, `isLocalDiffeomorph_inl/inr`). Built on `TauCeti.chartedSpaceOfIsOpenEmbedding`. |
+| `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
+| `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
+
+## The model of `O` (new; not in the paper)
+
+The paper describes `O` by monodromy and a handle attachment. We use an algebraic model, which
+gives every seam and slot explicit holomorphic coordinates.
+
+* Bundle: `{(z, w) ∈ ℂ² : w ≠ 0, 1; z² ≠ w; z ≠ 1}`. Base `w ∈ ℂ ∖ {0, 1}` (ends `B` at `0`, `C`
+  at `1`, `A` at `∞`), fiber `ℂ ∖ {±√w, 1}` (holes `p, q = ∓√w`, `y = 1`, outer hole `z = ∞`).
+  Around `w = 0` the roots exchange by a positive half-turn (`σ₁`); around `w = 1` the root `√w`
+  circles `y = 1` once (`σ₂²`).
+* The eight seams are the links of the curves at infinity of a normal crossing compactification,
+  and `xᵢ` is the meridian of curve `i`:
+  `0`: parabola `z² = w`; `1`: `z = 1`; `2`: `z = ∞`; `3`: `w = ∞`; `4`: `w = 0`; `5`: `w = 1`;
+  `6`: second exceptional curve `E₂` of the tangency of the parabola with `w = 0` at the origin;
+  `7`: exceptional curve `E` of the triple point `(1, 1)`.
+  Auxiliary slopes: `x₁₀` is the meridian of the first exceptional curve `E₁` at the origin (a
+  `(-2)`-curve, giving the order-two fiber of seam `6`); `x₈`, `x₉` are the meridians of the
+  `(-2)`-curves resolving the two `ℤ/2` quotient points on `w = ∞` (coordinates `w = s⁻²`,
+  `z = t/s`, `(s, t) ∼ (-s, -t)`).
+* Corner filling with meridian `x₇ + 2x₀` = adding the open orbit of the toric divisor with ray
+  `(2, 1)` at the crossing of the parabola with `E`. In `α = z - 1`, `β = (w - z²)/(z - 1)³` this
+  is `{α = 0, β ≠ 0}`, and `O° = {β ≠ 0, (1+α)² + βα³ ≠ 0, 2 + α + βα² ≠ 0} ⊂ ℂ²`.
+
+Checks done by hand against the paper (not yet Lean statements):
+* Meridian classes: `x₆ = 2b + 2x` (multiplicities of parabola, line and `E₁` on `E₂`),
+  `x₁₀ = b + x`, `x₇ = x + y + x₅`, and with the corner relation `x₅ = -3x - y`, `x₇ = -2x`;
+  winding of `β` gives `x₃ ↦ 1 = 4·1 + (-3)`, agreeing with `x₃ = 4x + y - 2b`. All agree with
+  Table 1 (X l.580-595).
+* Leg labels of Table 1 are the crossing patterns of the curves (e.g. seam `0` after filling
+  meets `3, 6, 5`; seam `7` meets `1, 5` and the corner divisor).
+* `χ = 1 - χ(curves) = 1 - (1 + 0 + 0 - 1 - 1) = 2`, as in X l.706-709.
+
+The certificate that this is the paper's bundle will be the relations (2.4)-(2.5)
+(`Pi1.BundleRel`) for explicit loops; see step 4.
+
+## Is `X` one of the OpenAI library's `X(p, q, r)`? No.
+
+`/home/kim/openai-math/lean/OAI/Yamabe/Surgery` constructs `filling = X(3, 4, 0)` of "The exact
+Yamabe invariant of an exotic four-sphere". Section 4 of that paper says so directly ("The
+construction in [X] also uses a bundle over a pair of pants, with different monodromy", l.458),
+and the data differ: there the core is `M_{0,5} ∪ ℂ*` with eight product seams, twelve slots, each
+seam meeting three others, three ordinary bars and one crossing bar; here `Y` has six product
+seams and two cable seams with an exceptional fiber, eleven slots, three handle bars and one
+cable bar, and two bars are replaced by `S¹ × H(K)` for knots.
+
+Reuse of its machinery:
+* The OAI construction is not a gluing of the paper's pieces: it glues two closed blocks
+  (`BlockAssembly`, `StarGlue`) into a closed manifold and then performs two torus surgeries
+  (`TorusSurgery`, a point-set regluing with `mark : X ≃ manifold`). It lives in a private
+  manifold language (`Yamabe.Manifolds.Space/Model/MeasuredManifold`, 364 files) with one adapter
+  to Mathlib. Porting that stack to Lean v4.37 costs more than using TauCeti's gluing, which is
+  native Mathlib `ChartedSpace`. Not ported.
+* Worth porting when the topology starts (generic parts):
+  `OAI/Yamabe/Surgery/DiscreteConnection/{HorizontalSections,SimpleConnectivity}.lean`
+  (`DiscreteConnection.simply`: a connected space on which every flat discrete connection has a
+  horizontal section is simply connected), and the cell-counting Euler characteristic
+  `EulerValuation` of `OAI/Yamabe/Surgery/EulerCharacteristic/{HomologicalFormula,Valuation,Pants}.lean`
+  (`EulerValuation.value`: on a compact space the valuation computed from open cells is the
+  singular Euler characteristic; values for convex bodies, tori and the pair of pants). The Euler
+  characteristic predicate itself is already ported
+  (`Lib/HomotopySphere/AugmentedSingular/EulerOpenCover.lean`, with homotopy invariance).
+
+## Available infrastructure (survey)
+
+* Mathlib: no gluing of manifolds, no collars, no van Kampen. `ChartedSpace` on `Opens`, products,
+  disjoint sums, `Circle`.
+* TauCeti (`.lake/packages/TauCeti/TauCeti`):
+  `Geometry/Manifold/Gluing/Basic.lean` (`chartedSpaceOfIsOpenEmbedding`,
+  `isManifold_chartedSpaceOfIsOpenEmbedding`: a space covered by open embeddings of manifolds
+  with smooth transitions is a manifold; used here), `Gluing/GlueData.lean` (same for
+  `TopCat.GlueData`), `Gluing/Boundary.lean` (`BoundaryPushout`: two manifolds with boundary and
+  collars glued along a boundary diffeomorphism; needs half-space models and collars, so not used),
+  `Instances/Quotient.lean` (quotient by a free properly discontinuous action),
+  `ConnectedSum/Basic.lean` (same open-gluing pattern with a Hausdorff proof).
+  `AlgebraicTopology/FundamentalGroup/VanKampen/{Basic,Cover,Presentation/*}.lean` (based van
+  Kampen for covers with path-connected triple intersections, as a presentation),
+  `FundamentalGroupoid/Pushout.lean` (`isPushout_fundamentalGroupoidOn`: two-set groupoid van
+  Kampen on a set of basepoints, no connectedness assumption: this is the form needed for the
+  graph of spaces of Theorem 2.2), `FundamentalGroupoid/CoverGeneration.lean`.
+* This repository: `Lib/HomotopySphere` (recognition from `SimplyConnectedSpace` and
+  `HasEulerCharacteristic ℚ X 2`), `Topology/Pi1` (all group theory of Lemma 2.1, Theorem 2.2,
+  Proposition 2.3, conditional on `BundleRel`, `BarTransport` and a graph-of-groups presentation).
+
+## Plan
+
+All pieces are open manifolds; all attachments are gluings along open sets (`OpenGlue`), so no
+boundary, corner or smoothing occurs. `X` is `O°`, four open bars and four open caps.
+
+### The open design decision: how to coordinatize the ends of `O°`
+
+The bars attach along the seams and the caps along slot collars, and the cap gluing is only well
+defined if, around each polygon, the transitions slot chart → seam chart → strip → seam chart →
+slot chart are *exactly* torus-linear (then `monomial_mul` and `polygon_monodromy` close the
+circuit). There are two ways to get such coordinates.
+
+* **Route A (algebraic `Core`, as in `Core.lean`).** Seam `i` gets a chart (base coordinate on
+  curve `i`, defining function of curve `i`): `β` for seam `0`; `(1+α)² + βα³` for `4`;
+  `2 + α + βα²` for `5`; `z - 1` for `1`; `1/z` for `2`; `s` (mod `±`) for `3`; blow-up
+  coordinates for `6`, `7`. At a slot the two defining functions are coordinates `(u, v)`.
+  Problem: the base projection of a seam chart must agree near each of its three legs with the
+  level sets of the neighbouring defining function, and three such germs do not come from one
+  holomorphic function. One has to interpolate with cutoff functions and prove that the
+  interpolated chart is still a diffeomorphism onto a product (a quantitative inverse function
+  argument for each seam). This is analysis, and it is where Route A is expensive.
+* **Route B (synthetic blocks; recommended).** Build `O°` itself from product blocks, following
+  the paper's own description (X l.493-523): over each base end the fiber splits into a
+  stationary part and a rotating disc, the mapping torus of a rigid rotation is a quotient of a
+  product by a translation, and the transition annulus is a block `T² × I × I` whose two gluings
+  absorb the twist (`(a, t, r) ↦ (r, a, t)` on the stationary side, `(a, t, r) ↦ [(r, a + πt), t]`
+  on the rotating side: this is (2.1), `x₆ = 2x₄ + w_B`). No cutoff function is needed, every
+  transition is affine on torus coordinates, and the relations (2.4)-(2.5) come out of groupoid
+  van Kampen as HNN relations, as in the paper. Cost: `O°` is then a glued space, so its
+  Hausdorff property is a (routine, closed-graph) proof, and `Core.lean` becomes a cross-check
+  rather than the definition. The OAI library made the same choice (`BlockAssembly`, `StarGlue`).
+
+`Core.lean` remains correct and useful under either route (it gives `H₁`, `χ` and Table 1 by
+inspection), but Route B does not depend on it.
+
+### Steps
+
+1. **Blocks and seam charts** (not started). Under Route B: the blocks of `O°`
+   (`F`-stationary × base pieces, rotating discs over `B` and `C`, node blocks, the corner block
+   `S¹ × D² × I` with meridian `x₇ + 2x₀`), and for each seam `i` its product chart
+   `S¹ × Pᵢ × (0, 1)` with the leg sections of Table 1. Each seam should come with the Lean
+   statement of its row of Table 1 (sections and Euler number), since a wrong twist produces a
+   different manifold.
+2. **Bars** (not started). Open bars `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
+   bar 45; a cable seam times an interval for bar 67; `H(K)°` for bars 03, 12. `H(K)` needs a
+   smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
+   interface (`structure KnotBarPiece`: an open three-manifold with the genus-two boundary
+   marking of X l.652-656 given by collar embeddings, and `π₁` generated as in (2.6)),
+   instantiated by `Σ₁,₁ × I` for the unknot and by the satellite construction of X l.926-963
+   for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
+   with the boundary degrees `h_{ir}` of X l.636-648.
+3. **Caps and the closed manifold** (not started). Glue `O°` and the bars to `W°`; glue each cap
+   `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
+   strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
+   Needs one more generic lemma: an open partial homeomorphism out of an `OpenGlue` assembled
+   from compatible ones on the two pieces.
+4. **`π₁`** (not started). Loops `p, q, y, b, x₅`; `Pi1.BundleRel` from van Kampen on the blocks of
+   `O°`. Groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
+   gives the graph-of-groups presentation (`hrel` of `Pi1.exterior_theorem`); each transport of
+   `Pi1.BarTransport` is a path identity inside one bar. Then the caps: `Pi1.fillingEquiv`.
+5. **`χ`** (not started). Either Mayer-Vietoris for `HasEulerCharacteristic` over the cover by
+   blocks (every overlap, bar and cap has a circle factor; the bundle contributes
+   `χ(F) χ(pants) = 2`), or a port of OAI's `EulerValuation` cell count.
+
+Steps 1-3 are the bulk (the comparable part of `OAI/Yamabe/Surgery` is several tens of thousands
+of lines).
+
+## Risks and open points
+
+* The orientation and sign conventions of the monodromy (X l.469-470) are matched by eye; the
+  mirror convention would give `-X`. Step 4 settles this, since (2.4) distinguishes them.
+* `Paper/Construction.lean` asks for `Cut X` and `TorusCap X` (interfaces of `Lib/Gluing`); these
+  can be produced from the open pieces once step 3 exists.
