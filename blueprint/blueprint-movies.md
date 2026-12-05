@@ -248,9 +248,11 @@ It has no constructed inhabitant, no concrete template list, and no generic exis
 assertion for arbitrary supplied syntax.
 
 The vocabulary handoff with gm1 reuses `Gl2.Tangle.Diagram`, `Morse` and `Movie Event`
-with geometric orientation/framing certificates. Crossing/blue orientation, boundary
-words and RI framing correction still need agreement with K.4; these statements do
-not declare those conventions frozen or replace that worker's event definitions.
+with geometric orientation/framing certificates. The gm1/rmaps handoff agrees the
+algebraic curl shifts and compensation by component self-writhe. Oriented blue
+boundary words and the geometric oriented-template dictionary remain missing;
+these statements do not declare the full vocabulary frozen or replace that
+worker's event definitions.
 
 `Height.lean` proves only the scalar part: an arbitrarily small relative Morse
 perturbation fixed on a neighbourhood of a closed protected set, followed by a finite
