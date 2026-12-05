@@ -40,7 +40,8 @@ theorem mapRLayerW_gen {M M' : C.RightModule} (φ : M.Hom M') (W : C.Obj → GCo
     (c : C.Obj) (m : (M.obj c).V) (t : (W c).V) :
     mapRLayerW φ W (layerGen M W c m t) = layerGen M' W c ((φ.app c).f m) t := by
   classical
-  exact DirectSum.lmap_lof (fun c => TensorProduct.map (φ.app c).f (LinearMap.id : (W c).V →ₗ[k] (W c).V)) c (m ⊗ₜ[k] t)
+  exact DirectSum.lmap_lof
+    (fun c => TensorProduct.map (φ.app c).f (LinearMap.id : (W c).V →ₗ[k] (W c).V)) c (m ⊗ₜ[k] t)
 
 theorem mapRLayerW_d {M M' : C.RightModule} (φ : M.Hom M') (W : C.Obj → GComplex k)
     (x : (layerW M W).V) :
