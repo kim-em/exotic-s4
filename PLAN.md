@@ -164,6 +164,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.4.R3 | Reidemeister III | not stated | | T | L | K.4.D or a three-fold `compose` | todo | statement missing |
 | K.4.MM1-15 | Carter-Saito movie moves, one node each | not stated | | T | XL | K.4.D | todo | statements missing |
 | K.7 | sweep-around | not stated | | T | L | K.4.D | todo | statement missing |
+| K.1d | adapter from tangle complexes to `DGCat`/`GComplex`: the dg category of `Cx (FoamCat₀)` (Hom complexes of matrices with the commutator differential) and the comparison with `Arc₀.dgCat` on matching webs | not stated | new file under `Lib/Gl2/Tangle/` | D+T | L | K.1a, K.1c | todo | claimable; requested by `astra-critical-path.md` Section 5 (Tangle model). Unblocks K.1 and the annular model |
+| K.4.cert | movie moves as local certificates (Bar-Natan arXiv:math/0410495 Section 8.3): for each move, after bending, the local Hom space of degree `(0, 0)` chain maps modulo homotopy is of rank one, and one named coefficient of each side equals `1` | not stated | one file per move family under `Lib/Gl2/Tangle/Movie/` | T | XL | K.4.D, K.4.R1-R3 | todo | needs the Reidemeister maps as data first; the sign is the coefficient check, not the rank statement |
+| C1.movie | movie-functor fields of `FunctorialGl2Theory` needed by the lasagna construction (C5a): link homology of a framed link from the disk category, cobordism maps, invariance under isotopy, sweep-around | not stated | `Lib/Interfaces/Gl2Disk.lean` | field | M | K.4.D, K.7 | todo | the interface currently has no movie functor; adding fields changes a shared structure and its instance in `Lib/Gl2/Disk.lean`, so coordinate with the `Lib/Gl2/` owner |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 

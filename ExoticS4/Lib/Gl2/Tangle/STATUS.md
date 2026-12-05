@@ -95,3 +95,14 @@ functor, in particular through reduction modulo `T`. Not done: the quotient `Foa
    satisfy the movie moves on the nose.
 4. Composition of `reindex` functors and associativity of `tensor` up to relabelling (operad
    axioms of the planar algebra).
+
+## Next steps requested by the coordinator (not started)
+
+See `PLAN.md` rows K.1c, K.1d, K.4.D, K.4.cert, C1.movie.
+
+1. `FoamCat₀` and the adapter to `DGCat`/`GComplex`, with the comparison to `Arc₀`. `Cx` here is
+   a category of complexes with chain maps, not a dg category; the adapter is the Hom complex
+   of matrices of all degrees with the commutator differential.
+2. Movie moves as local certificates (rank one Hom space after bending, plus one coefficient).
+   Needs the Reidemeister and Morse chain maps as definitions (K.4.D).
+3. Movie-functor fields for `FunctorialGl2Theory`.
