@@ -77,9 +77,11 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
 import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
+import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
+import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
@@ -89,6 +91,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
+import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Parameter

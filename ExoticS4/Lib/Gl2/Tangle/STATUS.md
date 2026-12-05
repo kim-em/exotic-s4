@@ -83,11 +83,16 @@ foam lattice normal form open. No degree-zero rank-one result for these local fo
 models was located in the merged implementation. The matching normal form is a possible
 route to that bound, rather than an asserted necessary dependency or a proved bound.
 
-Sign normalization must also be checked against ETW Lemma 3.18 (R1/R2), Lemmas 3.19–3.21
-(R3), and Lemmas 4.12–4.16 (these moves). Bar-Natan Section 8.3 alone gives the
-comparison up to sign. ETW Remark 4.21 removes the scalar for its normalized maps;
-applying that result to the current shaded matrices requires a comparison with those
-maps. The existing R-map PRs explicitly leave that normalization comparison open.
+There are two routes to sign coherence. We may prove every oriented/framed movie move
+**directly with scalar +1 in the shaded model**, with its actual clips and all variants;
+then agreement with ETW's particular normalized maps is **optional**, not an additional
+functoriality obligation. Alternatively, importing ETW's sign-coherent theorem requires
+comparison with ETW Lemma 3.18 (R1/R2), Lemmas 3.19–3.21 (R3), and Lemmas 4.12–4.16.
+Bar-Natan Section 8.3 alone gives comparisons up to sign. ETW Remark 4.21 removes the
+scalar for its normalized maps, so using that result on our matrices requires the
+orientation/evaluation dictionary. Neither inverse cancellation nor a rank bound fixes
+an event's sign. The direct route still needs geometric oriented/framed realization,
+the full move list, locality and the scalar +1 computations.
 
 No MM6–MM10 clip, homotopy, Hom bound, or coefficient computation is claimed here;
 there are no new assumptions or admitted theorem declarations. The next implementation
@@ -648,3 +653,36 @@ construct an oriented foam comparison, or settle which geometric move increases 
 in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
 R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
 No new `sorry`, axiom or paper discrepancy is introduced.
+
+## Bent endpoints and computed Hom reductions (mmtools)
+
+`Movie/Bent.lean` fixes both `Unit ↪ Bool` turnback embeddings. Its four-arc
+resolution endpoints have checked retained arcs and colour equations. For each
+R2 alignment and either retained cut, `toCommonStrand` computes a homotopy
+equivalence to the same exact single-term `curlStrand` complex, using the merged
+cap/cup contraction and an explicit relabelling cylinder. `homReduction` therefore
+compares maps between any of these four endpoints without caller-supplied endpoint
+isomorphisms. These are concrete bent R2 endpoints; the different overlapping
+placements inside the actual MM7/MM9 clips, the bent R1/saddle endpoints of MM13,
+and their geometric identifications remain open. In particular, replacing a
+missing stationary overlap identification by `toCommonStrand` would not certify MM9.
+
+`Movie/Reduction.lean` supplies finite `ReductionToSingle` programs. Gaussian steps
+take raw `SplitPivot` data and compute their corrected maps and contraction via
+PR #201; expansion steps take explicit vertex isomorphisms such as `FoamCat.delooping`.
+`equiv`, `homReduction`, and `compare_one` compose those steps automatically. The
+program does not search for pivots or assert that every foam complex reduces to one term.
+
+`Movie/EmptyHom.lean` computes an actual generated foam base-Hom equivalence for
+the empty web over **the full matrix coefficient ring**, `FoamCat P R`. Every arrow
+is its unique entry times the identity; no spanning assumption is used. Combined
+with a reduction program ending at this empty web, this supplies both the computed
+cancellation and the base-Hom coordinate. It does **not** prove the general degree-zero
+matching Hom bound for the integral lattice `FoamCat P k` inside a larger `R`.
+That still requires coefficient descent/integrality (and a faithful coefficient map),
+or a direct generated-lattice spanning proof. Delooping and Gaussian cancellation
+alone do not supply that theorem. The matching spanning work remains with K.1d.
+
+No new sorry, axiom or `native_decide` is introduced. No discrepancy was found in
+F lines 1201–1247 or 1272–1283; F's invocation of a signed functor is still an
+implementation target, not a theorem obtained from the present helpers.
