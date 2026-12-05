@@ -156,6 +156,15 @@ factor and are not open subsets of `ℝ⁴`; take them as the quotient of `ℝ²
 (`TauCeti/Geometry/Manifold/Instances/Quotient.lean`) or as an `OpenGlue` of two copies of
 `S¹ × I × D²`. `Σ₁,₁ × S¹ × I` is likewise an `OpenGlue` of planar blocks.
 
+### Sign of the transition over `C` (fixed)
+
+A counterclockwise loop around `w = 0` crosses the slit `(-∞, 0]` of `baseA` downwards, and one
+around `w = 1` crosses the slit `[1, ∞)` upwards. With the same sign of twist on both lower
+quadrants the two monodromies therefore have opposite handedness (`σ₁` and `σ₂⁻²`), which is
+not the bundle of the paper. `pw s` now uses `halfTwist s` on the lower left quadrant and
+`fullTwist (-s)` on the lower right quadrant. The check is the relation
+`x₇ = x₅ (q y)` of (2.5): with the wrong sign it reads `x₇ = x₅ (q y)⁻¹`.
+
 ### Fibers in block coordinates
 
 In `BundleSpace` the holes are fixed and the twists live in the annuli `3/2 ≤ |f - c| ≤ 2`. Over
