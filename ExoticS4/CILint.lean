@@ -95,6 +95,7 @@ import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
+import ExoticS4.Lib.Homological.DGCat.BarFiltration
 import ExoticS4.Lib.Homological.DGCat.BarLength
 import ExoticS4.Lib.Homological.DGCat.BarMap
 import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
@@ -115,6 +116,7 @@ import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.RelativeBound
+import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.Basic
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.ConcentratedHomology
@@ -248,6 +250,8 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.FramedDiagram
+import ExoticS4.Lib.Movie.FramedVocabulary
 import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
@@ -262,6 +266,7 @@ import ExoticS4.Lib.Strict.BarComposeMap
 import ExoticS4.Lib.Strict.BarEndpoint
 import ExoticS4.Lib.Strict.BarFirst
 import ExoticS4.Lib.Strict.BarRightAction
+import ExoticS4.Lib.Strict.BarRightUnit
 import ExoticS4.Lib.Strict.BarUnit
 import ExoticS4.Lib.Strict.Bimodule
 import ExoticS4.Lib.Strict.Cofree
