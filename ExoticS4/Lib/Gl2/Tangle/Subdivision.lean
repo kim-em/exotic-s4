@@ -144,6 +144,15 @@ theorem relabel_relabel_symm (W : Web C E) (e : E ≃ E') :
     (W.relabel e).relabel e.symm = W := by
   ext p <;> simp [relabel]
 
+omit [Fintype E'] [DecidableEq E'] in
+/-- Right multiplication by a relabelling evaluates the intermediate colouring uniquely. -/
+theorem mul_relabelMat_apply (W : Web C E) (e : E ≃ E')
+    (M : Matrix ι (E → Bool) R) (σ : ι) (τ : E' → Bool) :
+    (M ⬝ W.relabelMat e) σ τ = M σ (τ ∘ e) * chi (W.Adm (τ ∘ e)) := by
+  classical
+  rw [Matrix.mul_apply, Finset.sum_eq_single (τ ∘ e)]
+  all_goals simp [relabelMat, chi, eq_comm]
+
 omit [Fintype E] [DecidableEq E] [Fintype E'] [DecidableEq E'] in
 /-- The matrix of the inverse renaming is the transpose matrix. -/
 theorem transpose_relabelMat (W : Web C E) (e : E ≃ E') :

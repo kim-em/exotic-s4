@@ -91,7 +91,7 @@ as `(C.Hom a b).V`. -/
   act_act b c e f g x := (C.assoc a b c e x f g).symm
 
 /-- The representable right module `Hom(-, a)`. -/
-def coyoneda (C : DGCat k) (a : C.Obj) : C.RightModule where
+@[reducible] def coyoneda (C : DGCat k) (a : C.Obj) : C.RightModule where
   obj b := C.Hom b a
   act b c := C.comp b c a
   act_id b x := C.comp_id b a x
