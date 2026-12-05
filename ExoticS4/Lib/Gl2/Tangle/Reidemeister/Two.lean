@@ -3,7 +3,8 @@ Reidemeister II for the gl₂ tangle complexes (paper F, l.1272-1283).
 -/
 module
 
-public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
+public import ExoticS4.Lib.Gl2.Tangle.Local
 
 /-!
 # Reidemeister II
