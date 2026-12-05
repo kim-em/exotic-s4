@@ -305,7 +305,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 |---|---|---|---|---|---|---|---|---|
 | I.1 | bundle `O`, seams, slots X l.467-523 | `KnotBarSphere.cutY` | `Paper/Construction.lean` | D (C6) | L | | in-progress (mfdbars: steps 1–3) | Route B seam charts, bars and caps; step 4 reserved to mfdpi1 |
 | I.2 | Table 1 X l.580-609 | `seamEuler` | same | D | S | I.1 | done | |
-| I.3 | bars, matches, (2.2), Table 2 X l.610-656 | `barSeams`, `barTwistSum`, `barTwistSum_eq` | same | D+T | S | I.1, I.2 | done | geometric matches not formalized |
+| I.3 | bars, matches, (2.2), Table 2 X l.610-656 | `barSeams`, `barTwistSum`, `barTwistSum_eq` | same | D+T | S | I.1, I.2 | done (combinatorics); in-progress (mfdbars: smooth shears) | full geometric matches not formalized |
 | I.4 | polygon circuits, monodromy X l.658-715 | `matchMatrix`, `matchMatrix_two_one_sq`, `_one_two_sq`, `_one_cube`, `_zero_sq`; `KnotBarSphere.euler` | `Lib/Algebra/Trace.lean`, `Paper/Construction.lean` | T, F | S+M | I.3 | done (matrices), todo (`euler`) | |
 | I.5 | `X = W ∪ caps = O ∪_Y Z` X l.457-462, 711-715 | `KnotBarSphere.X`, `.o`, `.cap`, `.cap_pos`, `.cap_disjoint` | `Paper/Construction.lean` | D (C6) | M | I.1-I.4 | todo | |
 | I.6 | presentation (2.4)-(2.5) X l.732-745 | `KnotBarSphere.exterior_free` | same | F | M | I.1 | todo | owner `Topology/` |
