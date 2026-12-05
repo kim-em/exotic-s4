@@ -64,10 +64,10 @@ noncomputable def dotMat [Invertible (2 : R)] (W : Web C E) (p : E) :
     Matrix (E → Bool) (E → Bool) R :=
   Matrix.diagonal fun σ => chi (W.Adm σ) * P.dot p σ
 
-/-- The saddle at the tails of the arcs `a` and `a'`. -/
+/-- The saddle at the tails of the arcs `a` and `a'`. A colouring with `σ a = σ a'` is a state
+of `W` exactly when it is a state of `W.surgery a a'` (`Web.surgery_adm_iff`). -/
 noncomputable def saddleMat (W : Web C E) (a a' : E) : Matrix (E → Bool) (E → Bool) R :=
-  Matrix.diagonal fun σ =>
-    chi (W.Adm σ ∧ (W.surgery a a').Adm σ ∧ σ a = σ a') * (P.r (σ a) : R)
+  Matrix.diagonal fun σ => chi (W.Adm σ ∧ σ a = σ a') * (P.r (σ a) : R)
 
 /-- The birth of a circle. -/
 noncomputable def birthMat (W : Web C E) : Matrix (E → Bool) (Option E → Bool) R :=
@@ -89,8 +89,8 @@ theorem supported_saddleMat (W : Web C E) (a a' : E) :
     Supported W (W.surgery a a') (W.saddleMat P a a') := by
   rw [saddleMat]
   refine supported_diagonal (W := W) (W' := W.surgery a a') rfl fun σ h => ?_
-  obtain ⟨h₁, h₂, h₃⟩ := of_chi_mul_ne_zero h
-  exact ⟨h₁, h₂, funext fun c => (apply_swap_of_eq h₃ _).symm⟩
+  obtain ⟨h₁, h₂⟩ := of_chi_mul_ne_zero h
+  exact ⟨h₁, (surgery_adm_iff h₂).2 h₁, funext fun c => (apply_swap_of_eq h₂ _).symm⟩
 
 theorem supported_birthMat (W : Web C E) : Supported W W.addCircle (W.birthMat P) := by
   intro σ τ h
