@@ -12,9 +12,9 @@ part consists of scalar object identities, this is precisely normalization relat
 idempotents (paper X, lines 3980-3984). No normalization theorem for a general dg category is
 asserted here.
 
-This constructs chain *modules*. Descent and square-zero of `rawBoundary` and assembly into
-a `GComplex` are separate obligations; this file does not postulate those obligations or a
-geometric annular comparison.
+This constructs chain *modules*. Square-zero of `rawBoundary` in all lengths is proved in
+`Differential.lean`. Descent through multilinearity and assembly into a `GComplex` remain
+separate obligations; this file postulates neither those obligations nor a geometric comparison.
 -/
 
 @[expose] public section

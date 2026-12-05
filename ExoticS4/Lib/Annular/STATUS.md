@@ -15,8 +15,10 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
   No trace relation is imposed on this chain module. Actual words have `h = -length`
   and `q = coefficient.weight + sum(letter.weight)`; the quotient has no chains in
   `h > 0` or `h + q < 0`.
-- `Hochschild/Identities.lean`: the three length-two faces and square-zero on length-two
-  words, using associativity of actual morphisms before any tensor quotient.
+- `Hochschild/Identities.lean`: the three length-two faces and their concrete cancellation.
+- `Hochschild/Differential.lean`: square-zero of the raw boundary in **all** bar lengths,
+  using categorical associativity before any tensor quotient. The internal/last-face map
+  squares to zero and the cyclic first-face map satisfies `F² = FT + TF`.
 - `ArcChains.lean`: restrict `Arc₀.dgCat` to noncrossing matching objects, and specialize
   the cyclic tensor module to that category. Also proves nonnegativity of all dotted
   basis degrees and vanishing of negative-degree arc Homs.
@@ -26,8 +28,8 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 
 ## Still needed before an `AnnularCutModel` exists
 
-1. Show the raw boundary preserves the tensor relations and squares to zero in **all**
-   bar lengths. Bundle the induced differential and the internal direct-sum grading
+1. Show the raw boundary preserves the tensor relations. Its square-zero in every length
+   is now proved. Bundle the induced differential and the internal direct-sum grading
    into a `GComplex`. There is currently **no differential on `Hochschild.Chains`**.
 2. Identify the positive bar-letter module with the quotient by the matching identities:
    prove the degree-zero Hom category is exactly the scalar object identities, and
