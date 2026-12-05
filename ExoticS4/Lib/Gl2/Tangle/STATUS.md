@@ -5,6 +5,12 @@ Goal: layer 2 of the gl₂ foundation (Route S nodes K.1 and the complexes that 
 planar composition, the crossing complexes in the grading and framing conventions of
 F l.1272-1283, their composition, and Reidemeister invariance.
 
+The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.lean` and
+`Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
+local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
+to honest homotopy. Additional events and their actual maps are explicit parameters. No
+concrete Reidemeister-map instance or Carter–Saito certificate is supplied; K.4.cert remains open.
+
 ## Design
 
 Layer 1 (`ExoticS4/Lib/Gl2/{Colour,Arc,Basis}.lean`) builds the arc algebra in the colouring
