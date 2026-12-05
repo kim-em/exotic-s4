@@ -23,6 +23,7 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
 | `Basis.lean` | `Pigments.dotted π S = λ_π ∏_{C ∈ S} X_C` lies in `homSub k π`; `dotted_injective`: the `dotted π S` are linearly independent over `R`, by orthogonality of characters on colourings constant on cycles; `homSub_eq_span`: `homSub k π` is the `k`-span of the `T^j · dotted π S`. |
 | `Laurent.lean` | `Pigments.laurent i hi`: the pigments `t`, `i t` in `K[t, t⁻¹]`, so `Pigments` is inhabited. |
 | `Free.lean` | `linearIndependent_tee_pow_mul_dotted` and `homBasis`: for `T` transcendental over `k`, the `T^j · dotted π S` are a `k`-basis of `homSub k π` (so the `dotted π S` are a `k[T]`-basis). `Pigments.laurent_transcendental`: holds for the Laurent pigments over a domain. `card_filter_degree`: the count of `S` with `m - c + 2|S| = q`, which is the skeleton's `arcRank m c q`. |
+| `Fibre.lean` | `Arc₀ P k O`: the fibre `T = 0` (Khovanov's arc category) as the quotient category of `Arc` by morphisms divisible by `T`, with `Preadditive` and `Linear k`; `Arc₀.reduce`, `Arc₀.map_eq_zero_iff`; `Arc₀.dotted₀Basis`: for `T` transcendental the classes of the `dotted π S` are a `k`-basis of `Hom₀(a, b)`. |
 | `Arc.lean` | `Pigments.dotAlg`, `Pigments.homSub`, and the `k`-linear category `Arc P k O` (objects: permutations of `O`; `Hom(a,b) = λ_{b⁻¹a} 𝔸`). |
 
 ## Not done, and what is only argued in prose
