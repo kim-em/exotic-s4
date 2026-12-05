@@ -10,8 +10,8 @@ is the alternating sum of internal and last faces. We prove `T² = 0` by inducti
 positive paths and `F² = FT + TF` by associativity of actual categorical products. Thus
 `rawBoundary_sq` holds before tensor multilinearity is imposed, in every bar length.
 
-This does not yet descend the differential to `Hochschild.Chains` or construct a
-normalized `GComplex`; in particular it supplies no geometric annular comparison.
+The differential descends to `Hochschild.Chains` in `Descent.lean`. Graded complex
+assembly and the geometric annular comparison are separate constructions.
 -/
 
 @[expose] public section

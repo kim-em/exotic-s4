@@ -1,7 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Disk
-public import ExoticS4.Lib.Homological.Hochschild.Chains
+public import ExoticS4.Lib.Homological.Hochschild.Descent
 
 /-!
 # Positive cyclic chains of the matching arc category
@@ -12,8 +12,8 @@ Khovanov's surgery product from `Gl2/Saddle.lean` (paper X, lines 3980-3995).
 
 This is a library prerequisite for the annular cut model, not an `AnnularTheory` or an
 identification with geometric annular Homs. The raw boundary squares to zero in all lengths
-(`Hochschild/Differential.lean`); it must still descend through multilinearity and be assembled
-as a bigraded complex.
+(`Hochschild/Differential.lean`) and descends through multilinearity (`Descent.lean`);
+it must still be assembled as a bigraded complex.
 -/
 
 @[expose] public section
@@ -58,6 +58,14 @@ def matchingDisk {m : ℕ} (r : Matching m) : DGCat k :=
 
 /-- Cyclic tensor chain module of the actual matching disk category. -/
 abbrev chains {m : ℕ} (r : Matching m) := Hochschild.Chains (matchingDisk hT r)
+
+/-- The cyclic boundary on the actual matching tensor quotient (X:3980–3984). -/
+def boundary {m : ℕ} (r : Matching m) : chains hT r →ₗ[k] chains hT r :=
+  Hochschild.boundary (matchingDisk hT r)
+
+/-- The matching tensor boundary squares to zero in every bar length. -/
+theorem boundary_sq {m : ℕ} (r : Matching m) :
+    boundary hT r ∘ₗ boundary hT r = 0 := Hochschild.boundary_sq _
 
 /-- Its homogeneous piece, before a differential has been bundled. -/
 def degree {m : ℕ} (r : Matching m) (h q : ℤ) :
