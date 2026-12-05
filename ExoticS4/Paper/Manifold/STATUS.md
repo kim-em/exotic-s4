@@ -180,19 +180,24 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
 
 ### Steps
 
-1. **Blocks and seam charts** (bundle and corner done: `OSpace`; seam charts not started). The bundle is
+1. **Blocks and seam charts** (bundle and corner done: `OSpace`; collars for seams 1 and 2 done). The bundle is
    `BundleSpace` (two blocks; the twists are explicit cutoff rotations `twist`, whose inverses
    are exact, so no chart interpolation is needed). In block coordinates the holes are fixed, so
    the regions near the holes over the whole base, and the inner and outer parts of the fiber
    over the ends of the base, are literal products, and the node annuli carry the twist as
-   `(r, θ - θ₀ ρ(r) t, t)`. Next: the corner block `S¹ × D² × I` with meridian `x₇ + 2x₀`, glued
+   `(r, θ - θ₀ ρ(r) t, t)`. The corner block `S¹ × D² × I` with meridian `x₇ + 2x₀` is glued
    by a `monomial` chart to the product region `{f near q} × {w near 1}` (which lies across both
-   blocks: use `OpenGlue.partialHomeomorph`), giving `O°`; then for each seam `i` its product
+   blocks: `OpenGlue.partialHomeomorph`), giving `O°`. What remains is for each seam `i` its product
    chart `S¹ × Pᵢ × (0, 1)` with the leg sections of Table 1. Each seam should come with the Lean
    statement of its row of Table 1 (sections and Euler number), since a wrong twist produces a
    different manifold. `SeamData.lean` now states every row integrally (`tableOne`), together
    with midpoint and exceptional-meridian identities and the local Euler relation. These are
    proved in free lattices; the identification with geometric seam classes is still to be built.
+   `StationarySeams.lean` constructs smooth charts across both bundle blocks and into `OSpace`:
+   `seamOneChart` has target `{0 < |f−3| < 1/4} × (ℂ ∖ {0,1})`, and `seamTwoChart` has target
+   `{5 < |f|} × (ℂ ∖ {0,1})`. Both directions are proved smooth, and corner filling is proved
+   to preserve their exact targets. These are the annulus-times-pants collars for seams 1 and 2.
+   Left: the other six collars, compatible slot coordinates, and the geometric Table 1 markings.
 2. **Bars** (not started). Open bars `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
    bar 45; a cable seam times an interval for bar 67; `H(K)°` for bars 03, 12. `H(K)` needs a
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
