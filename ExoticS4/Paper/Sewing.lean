@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.MatchedPin
 public import ExoticS4.Lib.Gluing.Sweep
+public import ExoticS4.Paper.Survival.ProductCap
 
 /-!
 # Reduction to vacuum sewing (paper X, Part II)
@@ -174,25 +175,47 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   kO : (Kmod.obj pt).V
   kO_closed : (Kmod.obj pt).d kO = 0
   kO_deg : kO ∈ (Kmod.obj pt).deg 0 0
-  /-- The `j`-th power of the paired torus insertion of polygon `0` on the vacuum of `N`. -/
-  torusN : ℕ → (N.obj pt).V
-  torusN_closed : ∀ j, (N.obj pt).d (torusN j) = 0
-  torusN_deg : ∀ j, torusN j ∈ (N.obj pt).deg 0 0
-  /-- The classes of the torus pairs in width zero. -/
-  torusZero : ℕ → Wzero.H
-  /-- "Thus every cut sees the vacuum, with empty arrows on the interfaces. In particular the
-  original coend term already belongs to width zero" (X l.8165-8167). -/
-  torus_width_zero : ∀ j,
-    zeroIncl.mapH (torusZero j) = toIni.mapH (G.torusClass K.X K.o K.cutY (K.cap 0) j)
-  /-- "... and to the vacuum summand" (X l.8167). -/
-  torus_vacuum : ∀ j,
-    incl0.mapH (proj0.mapH (zeroToW.mapH (torusZero j))) = zeroToW.mapH (torusZero j)
-  /-- "On this term the product-cap cylinder and the ordinary filling map of Theorem F:1.1 give
-  the `j`-th power of the paired torus insertion. The vertical comparisons act away from the
-  cap, and both they and the localization maps preserve the units" (X l.8168-8171). -/
-  vert_torus : ∀ j,
-    vertA.mapH (locMid.mapH (prop_6_5.mapH (proj0.mapH (zeroToW.mapH (torusZero j))))) =
-      DGCat.barClass N Kmod pt (torusN j) kO (torusN_closed j) kO_closed kO_deg
+  /-- The marked polygon-0 product cap, retained as a coefficient through the exterior
+  comparisons (X l.8164-8171). Construction input; see `blueprint/sec12-13.md` §1. -/
+  polygonCap : Survival.ProductCap k
+  /-- Paste the marked product cap into the original positive piece (F:1.1(4), F l.275-280).
+  This map, and the next marking equation, connect the local model to actual fillings. -/
+  capToPos : GComplex.Hom polygonCap.C
+    ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj)
+  /-- Ordinary filling marking: the local iterated pair is the actual parallel-pair filling
+  on the positive side (X l.8164-8169). This is geometric input, not a claim inferred from
+  the names of arbitrary cycles or from preservation of the empty vector. -/
+  capToPos_marked : ∀ j,
+    capToPos.mapH (polygonCap.cls j) =
+      ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj).cls
+        ((G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) j)
+        ((G.eval K.X K.o K.cutY).torusPos_closed (K.cap 0) (K.cap_pos 0) j)
+  /-- Pasting into the cleaved positive piece, with its knot exterior changed by Theorem 6.8
+  while the polygon cap remains an argument (X l.3764-3774, 8170-8171). -/
+  capToN : GComplex.Hom polygonCap.C (N.obj pt)
+  /-- Pasting a cap coefficient into the empty-cut width-zero term (X l.8165-8168). -/
+  capToZero : polygonCap.C.H →ₗ[k] Wzero.H
+  /-- Pasting that same coefficient into the neutral sewing (X l.8167-8168). -/
+  capToNeutral : polygonCap.C.H →ₗ[k] We.H
+  /-- Marked excision with the cap as an argument, before width-zero inclusion. Empty cuts
+  and the lift supported in the cap are essential (X l.8164-8168; F l.275-280).
+  Unlike the old G.1 field, this specifies the comparison on every local coefficient. -/
+  cap_initial : zeroIncl.mapH ∘ₗ capToZero =
+    toIni.mapH ∘ₗ
+      (DGCat.barPairWith (G.eval K.X K.o K.cutY).capPos
+        (G.eval K.X K.o K.cutY).capNeg (G.eval K.X K.o K.cutY).face.vacObj
+        (G.eval K.X K.o K.cutY).emptyNeg (G.eval K.X K.o K.cutY).emptyNeg_closed
+        (G.eval K.X K.o K.cutY).emptyNeg_deg).mapH ∘ₗ capToPos.mapH
+  /-- The local cap is pasted with empty arrows at all interfaces, so its width-zero
+  pasting factors through the neutral inclusion (X l.8165-8168). This concerns local cap
+  coefficients, not every filling with empty exterior boundary. -/
+  cap_neutral : zeroToW.mapH ∘ₗ capToZero = incl0.mapH ∘ₗ capToNeutral
+  /-- The extra locality property needed from the construction of Theorem 6.8
+  (X l.3764-3777, 8170-8171): retain the untouched cap as an argument through the vertical
+  comparison and pair its image with the empty filling of `O`. Vacuum preservation alone
+  (X l.3742-3745) does not imply this identity of linear maps. -/
+  cap_vertical : vertA.mapH ∘ₗ locMid.mapH ∘ₗ prop_6_5.mapH ∘ₗ capToNeutral =
+    (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
 
 attribute [instance] VacuumSewing.chargeGroup
 
@@ -200,6 +223,56 @@ namespace VacuumSewing
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
+
+/-- The `j`-pair filling in the cleaved positive coefficient, obtained by the local cap
+pasting map (X l.8169-8171). Its representatives are defined, not an arbitrary new family. -/
+noncomputable def torusN (j : ℕ) : (S.N.obj S.pt).V :=
+  S.capToN.f (S.polygonCap.term j)
+
+theorem torusN_closed (j : ℕ) : (S.N.obj S.pt).d (S.torusN j) = 0 := by
+  simp only [torusN, ← S.capToN.comm_apply, S.polygonCap.term_closed, map_zero]
+
+theorem torusN_deg (j : ℕ) : S.torusN j ∈ (S.N.obj S.pt).deg 0 0 :=
+  S.capToN.deg_le 0 0 (S.polygonCap.term_deg j)
+
+/-- The marked local cap filling in width zero (X l.8165-8168). -/
+noncomputable def torusZero (j : ℕ) : S.Wzero.H := S.capToZero (S.polygonCap.cls j)
+
+/-- The neutral factorization and Proposition 5.4 compute the vacuum projection on every
+local cap coefficient (X l.8165-8168). -/
+theorem cap_proj (x : S.polygonCap.C.H) :
+    S.proj0.mapH (S.zeroToW.mapH (S.capToZero x)) = S.capToNeutral x := by
+  rw [show S.zeroToW.mapH (S.capToZero x) = S.incl0.mapH (S.capToNeutral x) from
+    LinearMap.congr_fun S.cap_neutral x, S.prop_5_4]
+
+/-- The old G.1 width-zero field, now a consequence of marked ordinary excision and the
+universal local pasting identity (X l.8164-8168; F l.275-280). -/
+theorem torus_width_zero (j : ℕ) :
+    S.zeroIncl.mapH (S.torusZero j) =
+      S.toIni.mapH (G.torusClass K.X K.o K.cutY (K.cap 0) j) := by
+  simpa only [LinearMap.comp_apply, torusZero, S.capToPos_marked,
+    DerivedGluingTheory.torusClass,
+    (G.eval K.X K.o K.cutY).fromLasagna_torus (K.cap 0) (K.cap_pos 0), DGCat.barClass]
+    using LinearMap.congr_fun S.cap_initial (S.polygonCap.cls j)
+
+/-- The old G.1 vacuum field, now a consequence of the neutral factorization and the
+splitting in Proposition 5.4 (X l.8167-8168). -/
+theorem torus_vacuum (j : ℕ) :
+    S.incl0.mapH (S.proj0.mapH (S.zeroToW.mapH (S.torusZero j))) =
+      S.zeroToW.mapH (S.torusZero j) := by
+  simpa only [torusZero, S.cap_proj, LinearMap.comp_apply]
+    using (LinearMap.congr_fun S.cap_neutral (S.polygonCap.cls j)).symm
+
+/-- The old G.1 vertical torus field, now a consequence of naturality in the untouched cap
+coefficient, rather than vacuum preservation alone (X l.3764-3777, 8169-8171). -/
+theorem vert_torus (j : ℕ) :
+    S.vertA.mapH (S.locMid.mapH
+      (S.prop_6_5.mapH (S.proj0.mapH (S.zeroToW.mapH (S.torusZero j))))) =
+      DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
+        S.kO_deg := by
+  simpa only [torusZero, S.cap_proj, LinearMap.comp_apply, DGCat.barClass,
+    S.polygonCap.map_cls S.capToN j (S.torusN_closed j), torusN]
+    using LinearMap.congr_fun S.cap_vertical (S.polygonCap.cls j)
 
 /-- **Theorem 6.8** (Vertical reduction; X l.3742-3745): "the neutral sewing with individual
 vacuum denominators admits a vacuum-preserving map `W^red → W^clv := N ⊗^L_R K`", on

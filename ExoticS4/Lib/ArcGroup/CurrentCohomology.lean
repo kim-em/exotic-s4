@@ -20,9 +20,11 @@ the relative Chevalley-Eilenberg cohomology (`TauCeti.LieModule.Cohomology.relat
 of the polynomial current algebra `𝔰𝔩₂[u] = k[u] ⊗ 𝔰𝔩₂` relative to the constant currents, with
 trivial coefficients. The relative cochains are `Hom_{𝔰𝔩₂}(⋀ⁿ(u 𝔰𝔩₂[u]), k)`.
 
-The statement `RelativeCurrentCohomologyVanishes k` is a `Prop`-valued definition, not a theorem.
-The intended proof is a contracting homotopy in each loop-rotation weight `w > 0`: with `∂` the
-Koszul boundary of `u⁻¹ 𝔰𝔩₂[u⁻¹]` transported by the residue pairing with the trace form,
+The statement `RelativeCurrentCohomologyVanishes k` is a `Prop`-valued definition; it is proved
+for fields of characteristic zero as `relativeCurrentCohomologyVanishes` in
+`ExoticS4/Lib/ArcGroup/RelativeVanishing.lean`. The proof is a contracting homotopy in each
+loop-rotation weight `w > 0`: with `∂` the Koszul boundary of `u⁻¹ 𝔰𝔩₂[u⁻¹]` transported by the
+residue pairing with the trace form,
 
   `d ∂ + ∂ d = 2 w - ½ Ω`
 
@@ -57,7 +59,7 @@ def constCurrents : LieSubalgebra k (PolyCurrents k) where
 
 /-- **`H^{>0}(𝔰𝔩₂[u], 𝔰𝔩₂; k) = 0`**: the relative Lie algebra cohomology of the polynomial
 current algebra of `𝔰𝔩₂` relative to the constant currents, with trivial coefficients, vanishes
-in positive degrees. A statement, not a theorem; see the module docstring. -/
+in positive degrees. Proved in characteristic zero as `relativeCurrentCohomologyVanishes`. -/
 def RelativeCurrentCohomologyVanishes : Prop :=
   ∀ n : ℕ, CategoryTheory.Limits.IsZero
     (relativeCohomology k (TrivialLieModule k (PolyCurrents k) k) (constCurrents k) (n + 1))

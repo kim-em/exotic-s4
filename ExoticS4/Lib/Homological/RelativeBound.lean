@@ -6,6 +6,8 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat
 public import ExoticS4.Lib.Homological.Cohomology
+public import ExoticS4.Lib.Homological.DGCat.BarCone
+public import ExoticS4.Lib.Homological.DGCat.Yoneda
 
 /-!
 # Relative bounds and strict maps
@@ -209,7 +211,26 @@ theorem LeftModule.pair_injective_of_cofiber_bound (L : C.LeftModule) (a : C.Obj
     (N : C.RightModule) (hN : N.CohGE 0)
     (ξ : (N.obj a).H) (hξ : ξ ∈ (N.obj a).Hδ 0)
     (h0 : (barPairWith N L a x hx hdeg).mapH ξ = 0) : ξ = 0 := by
-  sorry
+  refine GComplex.eq_zero_of_HProj_eq_zero _ hξ fun p hp => ?_
+  have hp0 : (barPairWith N L a x hx hdeg).mapH ((N.obj a).HProj p ξ) = 0 := by
+    rw [GComplex.Hom.mapH_HProj, h0, map_zero]
+  obtain ⟨m, hm, hmdeg, hcls⟩ := (N.obj a).exists_cls_of_mem_Hdeg ((N.obj a).HProj_mem p ξ)
+  rw [← hcls] at hp0 ⊢
+  rw [GComplex.Hom.mapH_cls, GComplex.cls_eq_zero_iff_exists] at hp0
+  obtain ⟨w, hw⟩ := hp0
+  have key : (barMap N (L.ofElement a x hx hdeg)).f ((yonedaUnit N a).f m) =
+      (barPairWith N L a x hx hdeg).f m := by
+    rw [yonedaUnit_f, barMap_pair, LeftModule.ofElement_app, L.id_actL]
+    rfl
+  have hcone : (barTensor N (LeftModule.cone (L.ofElement a x hx hdeg))).Hdeg (p.1 - 1) p.2 =
+      ⊥ := by
+    rw [eq_bot_iff, ← hcof N hN (-1) (by norm_num)]
+    exact GComplex.Hdeg_le_Hδ _ (by omega)
+  obtain ⟨v, hv⟩ := barCone_exact N (L.ofElement a x hx hdeg) hcone ((yonedaUnit N a).f m)
+    ((yonedaUnit N a).map_closed hm) ((yonedaUnit N a).deg_le _ _ hmdeg) w (hw.trans key.symm)
+  rw [GComplex.cls_eq_zero_iff_exists]
+  refine ⟨(yonedaAug N a).f v, ?_⟩
+  rw [← (yonedaAug N a).comm_apply, hv, yonedaAug_unit]
 
 /-- A module with relative bound zero, tested against a module in `δ ≥ 0`, gives a complex in
 `δ ≥ 0`. (Restatement of the definition, for use in Theorem 13.1.) -/

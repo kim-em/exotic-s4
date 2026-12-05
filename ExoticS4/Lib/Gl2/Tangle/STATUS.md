@@ -37,6 +37,24 @@ matrices instead of functions.
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
 | `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
 | `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+| `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
+
+## Skeleton (statements with `sorry`)
+
+| File | Statement |
+|---|---|
+| `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
+| `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
+
+These statements were derived by hand from the gluing combinatorics described in
+`Reidemeister/Basic.lean` and have not been validated by a proof or a computation. Whoever
+claims one should first check the resolutions.
+
+Not stated: Reidemeister III, the 15 movie moves, sweep-around, and the identity and composition
+laws for cobordism maps. The movie moves are equalities between composites of the chain maps of
+the Reidemeister and Morse moves, so they need those maps as definitions, inside a diagram with
+other crossings. That needs a diagram datatype (a web with a list of signed crossing sites and
+its cube of resolutions); `compose` only joins two complexes. See row K.4.D of `PLAN.md`.
 
 ## Conventions checked against F
 
@@ -77,3 +95,14 @@ functor, in particular through reduction modulo `T`. Not done: the quotient `Foa
    satisfy the movie moves on the nose.
 4. Composition of `reindex` functors and associativity of `tensor` up to relabelling (operad
    axioms of the planar algebra).
+
+## Next steps requested by the coordinator (not started)
+
+See `PLAN.md` rows K.1c, K.1d, K.4.D, K.4.cert, C1.movie.
+
+1. `FoamCat₀` and the adapter to `DGCat`/`GComplex`, with the comparison to `Arc₀`. `Cx` here is
+   a category of complexes with chain maps, not a dg category; the adapter is the Hom complex
+   of matrices of all degrees with the commutator differential.
+2. Movie moves as local certificates (rank one Hom space after bending, plus one coefficient).
+   Needs the Reidemeister and Morse chain maps as definitions (K.4.D).
+3. Movie-functor fields for `FunctorialGl2Theory`.

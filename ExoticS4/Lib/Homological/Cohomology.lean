@@ -246,6 +246,49 @@ theorem CohGE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH) {
   rw [Submodule.mem_bot] at hξ' ⊢
   rw [← h, hξ', map_zero]
 
+/-! ### Coboundaries and homogeneous representatives -/
+
+/-- A class vanishes exactly when its cocycle is a coboundary. -/
+theorem cls_eq_zero_iff_exists (A : GComplex k) (x : A.V) (hx : A.d x = 0) :
+    A.cls x hx = 0 ↔ ∃ y, A.d y = x := by
+  change Submodule.Quotient.mk (p := A.coboundaries.comap A.cocycles.subtype)
+    (⟨x, hx⟩ : A.cocycles) = 0 ↔ _
+  rw [Submodule.Quotient.mk_eq_zero]
+  simp [coboundaries]
+
+theorem cls_mem_Hdeg (A : GComplex k) {h q : ℤ} {x : A.V} (hx : A.d x = 0)
+    (hdeg : x ∈ A.deg h q) : A.cls x hx ∈ A.Hdeg h q :=
+  ⟨⟨x, hx⟩, hdeg, rfl⟩
+
+/-- A class in `H^{h,q}` is the class of a homogeneous cocycle. -/
+theorem exists_cls_of_mem_Hdeg (A : GComplex k) {h q : ℤ} {ξ : A.H} (hξ : ξ ∈ A.Hdeg h q) :
+    ∃ (x : A.V) (hx : A.d x = 0), x ∈ A.deg h q ∧ A.cls x hx = ξ := by
+  obtain ⟨⟨x, hx⟩, hdeg, rfl⟩ := hξ
+  exact ⟨x, hx, hdeg, rfl⟩
+
+theorem Hdeg_le_Hδ (A : GComplex k) {h q n : ℤ} (e : h + q = n) : A.Hdeg h q ≤ A.Hδ n := by
+  obtain rfl : q = n - h := by omega
+  exact le_iSup (fun h : ℤ => A.Hdeg h (n - h)) h
+
+/-- A homogeneous coboundary has a homogeneous primitive. -/
+theorem exists_primitive_of_mem_deg (A : GComplex k) {h q : ℤ} {x : A.V} (hx : x ∈ A.deg h q)
+    (y : A.V) (hy : A.d y = x) : ∃ y' ∈ A.deg (h - 1) q, A.d y' = x := by
+  refine ⟨A.proj (h - 1, q) y, A.proj_mem (h - 1, q) y, ?_⟩
+  rw [A.d_proj_shift]
+  simp only [sub_add_cancel]
+  rw [hy, A.proj_of_mem (h, q) hx]
+
+/-- A class in `H_δ^n` vanishes as soon as its components in the bidegrees `(h, q)` with
+`h + q = n` vanish. -/
+theorem eq_zero_of_HProj_eq_zero (A : GComplex k) {n : ℤ} {ξ : A.H} (hξ : ξ ∈ A.Hδ n)
+    (h0 : ∀ p : ℤ × ℤ, p.1 + p.2 = n → A.HProj p ξ = 0) : ξ = 0 := by
+  obtain ⟨s, hs⟩ := A.exists_sum_HProj ξ
+  rw [hs]
+  refine Finset.sum_eq_zero fun p _ => ?_
+  by_cases hp : p.1 + p.2 = n
+  · exact h0 p hp
+  · exact A.HProj_of_mem_Hδ hp hξ
+
 end GComplex
 
 end ExoticS4

@@ -7,6 +7,7 @@ import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.GoodPrime
+import ExoticS4.Paper.Characters.Galois
 
 /-!
 # Section 3 of the paper: knot parameters and simultaneous characters
@@ -26,6 +27,7 @@ import ExoticS4.Paper.Characters.GoodPrime
   parameters; the degree-36 condition holds on a nonempty Zariski open set of parameters.
 * `ExoticS4.Paper.Characters.Descent`: descent of that open set from `(q, Q)` to `(c, C)`.
 * `ExoticS4.Paper.Characters.GoodPrime`: elementary steps of Proposition 3.3.
+* `ExoticS4.Paper.Characters.Galois`: the Galois step of Proposition 3.4(2).
 * `ExoticS4.Paper.Characters.Companion`: the algebraic half of Lemma 3.1.
 * `ExoticS4.Paper.Characters.Recovery`: irreducibility criteria, the longitude of the double-twist
   knot, sign recovery from squared traces, and the density argument.
