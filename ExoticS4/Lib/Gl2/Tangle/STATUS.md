@@ -9,7 +9,8 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 `Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
-round trips. R2/R3 events and complete Carter–Saito certificates remain open.
+round trips. Antiparallel R2 events also exist; parallel R2/R3 events and complete Carter–Saito
+certificates remain open.
 
 ## Design
 
@@ -53,6 +54,7 @@ matrices instead of functions.
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` | Both framed R1 homotopy equivalences, with the four named chain maps from #155. Saddle decomposition, cap/cup contractions, and both homotopies are proved over the equivariant lattice; no sorry. `CurlMaps.lean` preserves the movie import path. |
 | `Reidemeister/ThreeResolution.lean` | Nine-arc successor table and vertex formulas for both R3 words and uniform signs; exact `101` turnback-plus-circle presentation; five explicit subdivision cylinders and `circleVertexDelooping` at positive `010` / negative `101`. No R3 chain maps or homotopies. |
+| `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -69,7 +71,7 @@ homotopies remain to be constructed (worker k4r2).
 
 The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
 The algebraic sweep-around target and its remaining geometric inputs are recorded below.
-The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2/R3 forward
+The diagram evaluator, Morse maps and four R1 chain maps now exist. **Parallel R2 and R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
 Each MM1–MM15 has its own claimable PLAN row. Each needs its two *actual* clips, not a pair of
@@ -100,7 +102,13 @@ smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The singl
 R3 matrices are selected from it. `Reidemeister/ThreeResolution.lean` now proves the full
 nine-arc successor table and connects every signed cube vertex to it. Its `circleCylinder`
 and `circleVertexDelooping` construct actual foam matrices for the circle at positive `010` /
-negative `101`, on both sides, by five subdivision cylinders and local delooping. Gaussian
+negative `101`, on both sides, by five subdivision cylinders and local delooping.
+`ThreeDelooping.lean` now lifts that vertex isomorphism to the whole cube by explicit
+forward and inverse chain maps, with exact identity round trips. Its `deloopedComplex`
+has nine summands, retains each original homological degree, and has entries
+`vertex inverse ≫ original differential ≫ vertex forward`; it introduces no new edges between
+originally disconnected vertices. These are basis changes for individual cubes, not the
+normalized R3 forward and inverse maps between the two words. Gaussian pivot identities,
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
@@ -119,8 +127,29 @@ of the generic matrix is insufficient: one must prove that generated foams lie i
 exactly the graded arc lattice, and that all dotted arc generators are generated
 foams. `CxDG.lean` and `Shift.lean` now supply the actual commutator Hom complexes,
 including all homological and quantum degrees and the reduction map. Composition
-across quantum degrees as a full `DGCat` remains (K.1d, worker k1d). The matching
+across quantum degrees is bundled in `Quantum.lean` and `QuantumFibre.lean` (K.1d, worker k1d). The matching
 comparison remains an obligation; it is not an assumption of this reduction.
+
+## Full dg composition before and after specialization (K.1d, k1d)
+
+`Quantum.lean` proves quantum-homogeneous matrix composition is bilinear, adds
+both degrees, and satisfies the commutator Leibniz rule. It extends composition
+to the full direct sums and proves the identity and associativity laws.
+`FoamCat.dgCatOn F` is a `DGCat` on any small family of actual foam complexes;
+`FoamCat.finDGCat` supplies canonical finite web and complex codes.
+
+`QuantumFibre.lean` descends homogeneous composition through the degree-aware
+T relation and proves reduction preserves full composition. Reduction is
+surjective on full Homs and on each bidegree. `FoamCat.Reduced.dgCatOn F` and
+`Reduced.finDGCat` have the actual reduced Hom complexes, in all degrees, with
+proved dg laws. Their object codes retain generic differentials; every tangle
+complex built in this layer specializes canonically. This construction does not
+assert that an arbitrary reduced differential has a generic square-zero lift.
+
+All definitions and proofs in these modules are free of sorry. The matching
+normal-form comparison is not assumed and remains open (K.1c/K.1d, F Lemma 2.2,
+l.1201-1247). `ForgetDegree.lean` is only a faithful equality-checking target for
+generic matrices; its supported matrices do not replace the foam lattices.
 
 ## Not done
 
@@ -163,8 +192,8 @@ including specialization once the reduction of PR #119 is available.
 The subscript zero means that the input category's arrows preserve quantum degree;
 all homological degrees are present. `Cx.FinModel`, `finModel` and `dgCat₀` give a
 small object model using `Fin n` indices, as required by the current `DGCat` universe.
-`Shift.lean` now assembles every quantum degree as a `GComplex`; its full dg
-composition is still missing. The adapter also does not prove
+`Shift.lean` assembles every quantum degree as a `GComplex`; `Quantum.lean` and
+`QuantumFibre.lean` bundle its full dg composition, before and after reduction. The adapter also does not prove
 the normal-form comparison of generated foam lattices with `Arc₀`; K.1d remains
 incomplete. No claim about the geometric realization of the annular complex in
 PR #111 follows from this adapter.
@@ -183,10 +212,13 @@ generic-fibre constructions are provided too.
 `Small.lean` supplies finite web codes, their full reduced linear category,
 realization into existing foam complexes, and a small `finDGCat₀` of finite
 complexes with quantum-preserving arrows. The full graded Hom complexes can be
-used independently of that small-object restriction. What remains is composition
-between all quantum summands as a `DGCat`, coherent shifts on that model, and the
-graded matching/arc normal-form comparison. All supplied definitions and proofs
+used independently of that small-object restriction. Composition
+between all quantum summands is bundled in `Quantum.lean` and `QuantumFibre.lean`.
+Coherent shift equivalences on that model and the graded matching/arc normal-form
+comparison remain. All supplied definitions and proofs
 are free of sorry; none of those remaining obligations is assumed as a field.
+
+
 
 ## Sweep-around (K.7, k7)
 
@@ -250,3 +282,16 @@ These formulas have not yet been compared with ETW's simple-resolution normaliza
 R2/R3 maps and the full MM1–MM15 certificates remain open. The four R1 round-trip
 identities do not by themselves establish complete Carter–Saito invariance. The geometric blue-boundary
 and writhe dictionary remains separate from the presented diagram syntax.
+
+## Explicit antiparallel R2 chain maps (rmaps)
+
+`Reidemeister/TwoMaps.lean` constructs projection and inclusion on the actual signed
+antiparallel bigon cube. The projection's circle component is minus cap-then-edge,
+and the inclusion has the signed edge-then-cup correction. The two split saddle
+identities prove the chain conditions without the unfinished middle-vertex contraction.
+The cup-cap sphere identity proves insertion followed by removal is exactly the
+identity on the surviving matching. `Movie/Reidemeister.lean` supplies both actual
+events, the round-trip clip and its extension through every exterior. Cube size and
+forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
+These maps and comparisons have no `sorryAx` dependencies. The parallel case,
+full bigon-side homotopy, ETW comparison and MM certificates remain open.

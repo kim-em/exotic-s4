@@ -245,6 +245,18 @@ it does not make those theorems consequences of matching-object categories.
   so `(L.f, norm²)` has rank three. TauCeti supplies the regular-level atlas after
   restricting to the supplied germ's genuine open zero-set neighbourhood. This does
   not yet give smooth circle parametrizations or framed polygonal approximation.
+* `LinkPole.lean` (GM.1f, #197): an admissible pole gives a compact smooth embedded
+  one-manifold in actual Euclidean three-space, explicitly homeomorphic to the
+  original spherical carrier. The normal equation is exactly `L.f` pulled back by
+  TauCeti's inverse stereographic chart. Its derivative still has rank two: the
+  inverse chart's derivative maps onto the sphere tangent hyperplane, and the
+  original rank-three `(L.f, norm²)` equation supplies every normal value there.
+  On open overlaps, the actual defining maps and their full ordered differentials
+  transport exactly; the changes satisfy the cocycle identity on the link and
+  give diffeomorphisms of its projected carriers. This is chart comparison only.
+  The arbitrary orthonormal bases in stereographic charts have not been certified
+  against the standard Euclidean orientation. Neither pole-change ambient isotopy
+  nor K.7 transport/evaluation invariance follows from this diffeomorphism.
 
 ### 6.1 Frozen framed event specification (GM.1e)
 
@@ -312,7 +324,9 @@ Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 
 geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
 is now proved; smooth parametrizations by circles, simultaneous relative framed
 polygonal approximation, integer normal-twist classification, endpoint collars and
-sphere-pole comparison remain. The surveyed TauCeti one-manifold boundary module
+pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
+coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
+TauCeti one-manifold boundary module
 explicitly counts ends without classifying components as circles/intervals; that
 module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
 remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,

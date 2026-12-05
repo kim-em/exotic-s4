@@ -35,15 +35,32 @@ Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
   the cyclic tensor `GComplex` to that category, with proved chain support. Also proves nonnegativity of all dotted
   basis degrees and vanishing of negative-degree arc Homs.
 
+- `Hochschild/Unreduced.lean`: cyclic tensor chains permitting zero-weight bar letters,
+  their actual multilinearity quotient, and the degenerate tensor submodule.
+- `Hochschild/Normalization.lean`: projection to positive words respects every tensor
+  relation. Inclusion and projection split; the normalization endomorphism is idempotent,
+  and its kernel is exactly the degenerate submodule. `normalizationEquiv` identifies
+  the quotient by degenerates with the positive cyclic tensors.
+- `GComplexTransport.lean`, `Hochschild/RelativeComplex.lean`: the proved linear
+  equivalence puts the actual positive cyclic differential, internal grading and parity
+  on the relative quotient itself. The maps in both directions are inverse chain maps,
+  and the differential on surviving words uses the already proved cyclic faces.
+- `RelativeChains.lean`: specializes this quotient `GComplex` and its inverse chain maps
+  to matching objects, proves that matching identities in any suspended bar position
+  are degenerate, and proves both chain support bounds. The degree-zero identity theorem
+  above identifies the removed arrow module with the matching-idempotent part.
+
 No existing file under `Lib/Gl2/` was edited. These constructions use the already proved
 arc multiplication; they do not assume a replacement multiplication or a cut model.
 
 ## Remaining construction and later external input
 
-1. Promote the proved relative bar-letter identification to the full normalized/unnormalized
-   Hochschild chain comparison, including the degenerate subcomplex and its contraction.
-   The degree-zero identity theorem and the arrow-module quotient equivalence are now proved;
-   no chain-level normalization equivalence is yet bundled.
+1. Construct the differential on unreduced cyclic tensors, check preservation of the
+   degenerate submodule using the scalar-identity degree-zero theorem, and contract that
+   degenerate subcomplex. The relative normalized quotient/positive **chain isomorphism**
+   is now proved and bundled; it does not assert a quasi-isomorphism from the unreduced
+   bar complex. The quotient differential is transported from the proved positive cyclic
+   boundary, not descended from a newly constructed unreduced boundary.
 2. Construct the annular dg closure, including stacking composition, identities, core
    objects for oriented words `P,Q`, and the orientation/bending comparisons. The current
    `Arc₀` API supplies disk composition, not annular stacking. X:3982–3993 also uses
@@ -51,8 +68,12 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    layer-one arc model does not supply that geometric comparison. Merged Route S PR #156
    constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
    and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
-   Bar-worker PR #159 concerns change of rings, not that trace. These interfaces cannot
-   yet supply annular stacking or oriented core objects.
+   Merged Route S PR #169 adds strict maps of bar composites, and #185 adds the natural
+   left-unit map; reassociation/coherence and K.9 remain open and currently unclaimed.
+   Merged bar-worker #159 (change of rings) and #175 (bar-length filtration) do not supply
+   that trace. The evaluations from positive chains in #187 likewise do not construct an
+   enhanced disk coend or geometric trace. These interfaces cannot yet supply annular
+   stacking or oriented cores.
 3. Construct the named chain comparison (and prove it a quasi-isomorphism) from
    `Ann.Hom (core P) (core Q)` to the normalized complex. The current
    `AnnularComparison` only has length-zero closure, a trace relation, and a cohomology
