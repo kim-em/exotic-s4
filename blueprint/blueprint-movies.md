@@ -431,7 +431,8 @@ through actual intermediate fillings. This proves `exists_isotopic_balls_off_cut
 with its original statement, and additionally proves finite ball-supported generation
 for the constructed clearing motion. These constructions have no admitted proofs or
 data. The arbitrary-isotopy target `isotopic_local_generation` remains open: spatial
-localization, time subdivision and residual-motion control are still unconstructed. See
+localization and residual-motion control remain. Uniform chartwise C¹ time subdivision
+is proved in `TimeCharts.lean`. See
 [`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
 paper lines. No new paper defect is asserted.
 
@@ -506,3 +507,15 @@ and the general relative tubular extension matching prescribed framings and full
 collar germs remain unproved. The arbitrary-hole continuation theorem by itself
 cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
 new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
+
+### 6.4 Uniform time subdivision (GM.6a)
+
+`Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
+proves their exact telescoping endpoint identity and preserves the original fixed
+exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallness
+of every relative subinterval motion on any supplied finite family of compact
+coordinate subsets, with chart-domain control. The finite subdivision is
+constructed from compactness, not supplied as a hypothesis. Spatial cutoff
+fragmentation and residual control are still required to prove the unchanged
+`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
+
