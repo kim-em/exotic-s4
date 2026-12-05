@@ -18,7 +18,7 @@ facts allow an exterior dg action to pass through the bar construction.
 
 @[expose] public section
 
-namespace ExoticS4.DGCat
+namespace ExoticS4.DGCat.BarEndpoint
 open TensorProduct DirectSum
 variable {k : Type} [CommRing k] {C : DGCat k}
 
@@ -195,4 +195,4 @@ theorem barMapV_bideg (o : Bool) (n r : ℤ) (M : C.RightModule)
         (mapLayerW_bideg o n r M (mapT o g s) (mapT_bideg o n r g hg s)
           h q y hy)) hx
 
-end ExoticS4.DGCat
+end ExoticS4.DGCat.BarEndpoint
