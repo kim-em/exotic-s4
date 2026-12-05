@@ -236,8 +236,18 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    preserving the Euler sum; `sectionCoefficient_shear` applies this to the chosen `h_ir`
    relative to the reference coefficients `(0,0,e_i)`. All are proved without `sorry`.
    Identification of these planar legs with the geometric seam markings still belongs to
-   the seam collars. The `KnotBarPiece` interface, its unknot instance and geometric bar
-   attachments remain open.
+   the seam collars. `KnotBarPiece.lean` now supplies the geometric input interface:
+   a compact connected oriented smooth genus-two marking (singular Euler characteristic `−2`),
+   three disjoint smooth annular cuff collars, the complementary attaching pants with their
+   exact positive-leg collar coordinates, and an open smooth three-manifold with this collared
+   end and a compact core. The actual based cuff loops are mapped to the marked generators by
+   an explicit isomorphism with (2.6); normal generation of the two actual self-circle classes
+   is then proved from meridian normal generation, rather than assumed separately. The two
+   attaching pants collars and the collars in the actual product bar `S¹ × H` are constructed
+   and proved smooth in both directions. **No instance of this interface is asserted**:
+   the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
+   and satellite instances and attachments into `OSpace` remain open. The smooth bar is currently
+   expressed in its product model, before identification with the common gluing model.
 3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
    `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
    and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly

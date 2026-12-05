@@ -254,12 +254,13 @@ theorem normallyGenerated (H : KnotBarPiece) :
   have h := Pi1.KnotBarGroup.normalClosure_selfCircles H.knotGroup H.meridian
     H.meridian_normal
   have hA : H.groupEquiv.symm
-      (QuotientGroup.mk (Monoid.Coprod.inl (FreeGroup.of (0 : Fin 2)) )) =
+      (QuotientGroup.mk (Monoid.Coprod.inl (FreeGroup.of (0 : Fin 2)))) =
       H.space.cuffClass 0 := H.groupEquiv.symm_apply_eq.mpr H.selfA_eq.symm
   have hB : H.groupEquiv.symm
-      (QuotientGroup.mk (Monoid.Coprod.inl (FreeGroup.of (1 : Fin 2)) )) =
+      (QuotientGroup.mk (Monoid.Coprod.inl (FreeGroup.of (1 : Fin 2)))) =
       H.space.cuffClass 1 := H.groupEquiv.symm_apply_eq.mpr H.selfB_eq.symm
-  simpa only [Subgroup.map_normalClosure _ H.groupEquiv.symm.toMonoidHom H.groupEquiv.symm.surjective,
+  simpa only [Subgroup.map_normalClosure _ H.groupEquiv.symm.toMonoidHom
+      H.groupEquiv.symm.surjective,
     Set.image_insert_eq, Set.image_singleton, MulEquiv.coe_toMonoidHom, hA, hB,
     Subgroup.map_top_of_surjective H.groupEquiv.symm.toMonoidHom H.groupEquiv.symm.surjective] using
     congrArg (Subgroup.map H.groupEquiv.symm.toMonoidHom) h
