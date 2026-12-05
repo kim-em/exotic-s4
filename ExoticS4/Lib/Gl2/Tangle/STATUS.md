@@ -522,13 +522,28 @@ are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-orien
 template is constructed here; K.4.MM11 remains partial under the ledger's
 complete local-certificate requirements.
 
+`Movie/MM12.lean` now constructs the two downward positive and two upward negative
+undotted closed clips, with both crossing resolutions retained. Both pairs agree
+exactly as chain maps and hence up to homotopy, and extend through every
+`DiagramContext`. The two births start at empty quantum shift +2; the two deaths
+end at empty shift -2. An explicit two-circle exchange cylinder compares the placements.
+The normalized entry is +1 for every pigment state and is nonzero before normalization
+over a nontrivial ring. For the upward clips the mixed-pigment saddle row vanishes,
+so the test descends through homotopy; with faithful coefficient scalars it forces
+the scalar to +1. The displayed upward map is not nullhomotopic.
+These are bare-circle undotted R1 component formulas. Transport to closed instances
+of `One.lean`'s standard curl presentation, the decorated variants, geometric
+blue-oriented templates, ETW normalization and the local Hom reduction/spanning
+package are still unconstructed. None is assumed by the proved equalities.
+K.4.MM12 therefore remains partial; this does not establish the full movie move.
+
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
 | Row | Clips and remaining work |
 | --- | --- |
-| K.4.MM12 | Birth followed by curl insertion at the two positions on the newborn circle (and the upward curl-removal/death clips). The four raw R1 maps exist, but the placements, common endpoints, frame shifts and oriented ETW sign comparison have not been instantiated. No MM12 theorem is asserted. |
+| K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Standard R1 presentation transport, decorated variants, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
-| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Antiparallel R2 maps exist; parallel R2 is owned by rmaps in #207. Both orientations and placement comparisons are required. |
+| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Both R2 alignments now have explicit maps and homotopies (#190/#194/#207/#216), with shared placement/coefficient checks (#222/#230/#245). Common bent endpoints, both orientations, Hom bound and ETW comparison are still required. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
 
 Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
@@ -536,7 +551,7 @@ supply the +1 check requested by F. In `~/spc4-work/mmC-bn.txt`, lines 1897–19
 (p.1480) explicitly use `F_L + F_R = 0`. This is a limitation of importing that proof
 unchanged, not a contradiction of F lines 1272–1283, which invoke the signed ETW functor.
 The frozen oriented-template and framing conventions of `blueprint-movies.md` still apply.
-No full Carter–Saito invariance follows from the current MM11 calculation.
+No full Carter–Saito invariance follows from these MM11/MM12 calculations.
 
 ## Shared certificate tools (mmtools)
 
