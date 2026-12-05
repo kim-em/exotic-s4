@@ -62,6 +62,7 @@ are added here.
 | `ExoticS4/Topology/` | topology agent (Lemma 2.1-Prop 2.3 group theory) | `KnotBarSphere.exterior_free`, `.simplyConnected` (I.6-I.11) |
 | `ExoticS4/Lib/Gl2/` | gl2 agent | `Lib/Interfaces/Gl2Disk.lean` (C1, F.1-F.3) |
 | `ExoticS4/Lib/ArcGroup/` | arc-group agent | `Paper/Annular.lean` (`lemma_7_9`, `nu_surjective`, `thm_7_1_*`; III.4-III.11) |
+| `ExoticS4/Lib/Lasagna/` | lasagna agent (status in `Lib/Lasagna/STATUS.md`) | `Lib/Gluing/Theory.lean` (field `lasagna`), `Paper/Detection.lean` (G.3a, G.3b), `Lib/Gl2` (a `LasagnaAlgebra` from Khovanov homology) |
 | `ExoticS4/Lib/HomotopySphere/` | recognition agent | `Lib/Interfaces/HomotopySphere.lean` (T.1-T.5) |
 | `ExoticS4/Paper/PlanarHom/` | planar-hom agent | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` (III.2; X l.3980-4199) |
 | `ExoticS4/Paper/Characters/` | characters agent | `Paper/MatchedPin.lean` (I.14-I.24) |
@@ -76,7 +77,8 @@ are added here.
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
-| C5 | `LasagnaTheory k` | `Lib/Lasagna/Module.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴` | XL |
+| C5 | `LasagnaTheory k`, to be replaced by `Skein A W o c` for `A : LasagnaAlgebra k` | `Lib/Lasagna/Module.lean`; definition in `Lib/Lasagna/{Surface,Filling,Skein}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module (defined), invariance, `S⁴` | XL |
+| C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |

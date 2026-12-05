@@ -1,0 +1,66 @@
+# Status of `ExoticS4/Lib/Lasagna/`
+
+Goal: the skein lasagna module of Morrison-Walker-Wedrich ("MWW", arXiv:1907.12194, Section 5.2)
+as an actual definition, parametrized by a lasagna algebra, with the properties the end-game
+uses: diffeomorphism invariance, `S₀(B⁴; L) ≅ H(L)`, and `rank S₀(S⁴) ≤ 1`. This replaces the
+interface `LasagnaTheory` of `Module.lean` (review `blueprint/astra-skeleton-review.md`,
+items 4, 5 last paragraph, 6, 11), which a zero theory satisfies.
+
+## Design
+
+| MWW | Here |
+|---|---|
+| framed oriented link in `S³` | `FramedLink`: the cone in `ℝ⁴ ∖ 0` and a scale-invariant defining germ `f : ℝ⁴ → ℝ²` |
+| framed oriented surface | `IsFramedSurface`: closed set, zero set of a submersion germ `f : W → ℝ²` |
+| input ball | `IsBallChart`: `β : ℝ⁴ → W`, near the closed unit ball injective, `IsLocalDiffeomorphAt`, orientation preserving |
+| `W` with boundary, `L ⊂ ∂W` | `W` without boundary, reference germ `c`; fillings agree with `c` outside a compact set |
+| lasagna filling (Def 5.2) | `Filling H W o c` |
+| lasagna diagram of `B⁴` with labels | `BallFilling H ℓ = Filling H ℝ⁴ std (cone ℓ)` |
+| isotopy rel boundary | `Filling.Isotopic` (compactly supported `TauCeti.Diffeotopy`) |
+| replacing a ball by a filling | `Filling.IsSubst`, a relation between `F`, `G`, `F'` |
+| lasagna algebra (Def 5.1) | `LasagnaAlgebra k`: `H`, `ev`, multilinearity, `ev_isotopic`, `ev_radial`, `ev_subst` |
+| `S₀(W; L)` (Def 5.3) | `Skein A W o c`, quotient of the free module by `Skein.Rel` |
+
+Points where the encoding differs from the text of MWW, and why it is the same module:
+
+1. Surfaces are radial near the boundary spheres ("relative to the collar", X l.202-210).
+2. Ambient isotopies may move the input balls and reindex them. In MWW this follows from the
+   naturality of the lasagna algebra under diffeomorphisms isotopic to the identity
+   (Definition 5.1, fourth item); here it is part of `ev_isotopic`.
+3. Diffeomorphisms of `S³` do not act as separate data: the action of `g` is the evaluation of
+   the mapping cylinder of `g` (MWW Definition 5.1, fifth item). Reparametrizing a ball chart
+   is therefore a consequence of `IsSubst`, not a separate relation.
+4. Naturality under diffeomorphisms of the ball rel boundary that are not isotopic to the
+   identity (part of MWW Definition 5.1, fourth item) is not required of a `LasagnaAlgebra`. The
+   skein module does not use it.
+5. Gradings are dropped.
+
+## Interface to `Lib/Gl2`
+
+`LasagnaAlgebra k` is the parameter. Its one-input-ball part is a functorial link homology for
+links in `S³` and cobordisms in `S³ × I` up to isotopy rel boundary, which includes the
+sweep-around move. Building a `LasagnaAlgebra` from Khovanov homology is MWW Theorems 1.1, 4.4
+and 5.2: functoriality in `ℝ³ × I`, the sweep-around move, monoidality, and the tree
+construction for several input balls. None of this is done. For detection the algebra must
+moreover have `H ∅ = k` spanned by the evaluation of the empty diagram (the hypothesis of the
+`S⁴` rank bound).
+
+## Done (builds, no `sorry`)
+
+| File | Content |
+|---|---|
+| `Surface.lean` | `E2`, `stdOrientation`, `FramedLink`, `SurfaceData`, `IsFramedSurface`, `IsBallChart` |
+| `Filling.lean` | `Filling`, `BallFilling`, `Filling.updateLabel`, `Filling.Isotopic`, `Filling.IsInUnitBall`, `Filling.IsSubst`, `Filling.IsRadial` |
+| `Skein.lean` | `LasagnaAlgebra`, `Skein.Rel`, `Skein`, `Skein.mk`, `Skein.span_range_mk`, `Skein.lift` and the relations as equalities of classes |
+
+## Not done
+
+1. Diffeomorphism invariance: `Filling.map` along an orientation-preserving diffeomorphism and
+   the induced linear equivalence of skein modules.
+2. `Skein A ℝ⁴ std (cone ℓ) ≃ₗ A.H ℓ` (MWW Example 5.4).
+3. `Module.rank k (Skein A S⁴ o c) ≤ 1` when `A.H ∅` is spanned by the evaluation of the empty
+   diagram (X l.62-64).
+4. Rewire `Module.lean`: `TorusCap` with a genuine embedding, `torusPairs` as actual fillings,
+   and `LasagnaTheory` replaced by `Skein`. Needs coordination with `Lib/Gluing/Theory.lean` and
+   `Paper/Detection.lean`.
+5. A `LasagnaAlgebra` from Khovanov homology (see above).
