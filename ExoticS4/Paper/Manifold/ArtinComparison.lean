@@ -229,18 +229,18 @@ theorem bundleQ_trans_loopB_homotopic :
 
 /-- The first braid relation persists after the corner filling (X l.738–743). -/
 theorem bundleQ_trans_loopB_homotopic_inO :
-    ((bundleQ.map bundleInclusion.continuous).trans
-      (loopB.map bundleInclusion.continuous)).Homotopic
-    ((loopB.map bundleInclusion.continuous).trans (bundleP.map bundleInclusion.continuous)) := by
-  simpa only [Path.map_trans] using bundleQ_trans_loopB_homotopic.map bundleInclusion
+    ((bundleQ.map bundleContinuousInclusion.continuous).trans
+      (loopB.map bundleContinuousInclusion.continuous)).Homotopic
+    ((loopB.map bundleContinuousInclusion.continuous).trans (bundleP.map bundleContinuousInclusion.continuous)) := by
+  simpa only [Path.map_trans] using bundleQ_trans_loopB_homotopic.map bundleContinuousInclusion
 
 /-- The first field of `Pi1.BundleRel` holds unconditionally on the explicit marked loops
 of `OSpace`, in the paper's path-order convention (X l.738–739). -/
 theorem ospace_braid_q :
-    (pathClass (loopB.map bundleInclusion.continuous))⁻¹ *
-      pathClass (bundleQ.map bundleInclusion.continuous) *
-      pathClass (loopB.map bundleInclusion.continuous) =
-      pathClass (bundleP.map bundleInclusion.continuous) := by
+    (pathClass (loopB.map bundleContinuousInclusion.continuous))⁻¹ *
+      pathClass (bundleQ.map bundleContinuousInclusion.continuous) *
+      pathClass (loopB.map bundleContinuousInclusion.continuous) =
+      pathClass (bundleP.map bundleContinuousInclusion.continuous) := by
   exact pathClass_conj bundleQ_trans_loopB_homotopic_inO
 
 end ExoticS4.KnotBar

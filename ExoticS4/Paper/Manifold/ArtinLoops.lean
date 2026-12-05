@@ -78,14 +78,14 @@ theorem bundleP_comm_loopC :
   loopCAt_comm artinP (artinMeridian_notMem (.inl rfl)) artinP_fullTwist
 
 /-- Inclusion of the bundle in the corner-filled manifold. -/
-noncomputable def bundleInclusion : C(BundleSpace, OSpace) :=
+noncomputable def bundleContinuousInclusion : C(BundleSpace, OSpace) :=
   ⟨OpenGlue.inl fillGlue, OpenGlue.continuous_inl⟩
 
 /-- The inner commutator also holds in the corner-filled manifold `O`. -/
 theorem loopX7_comm_bundleY_inO :
-    ((loopX7.map bundleInclusion.continuous).trans
-      (bundleY.map bundleInclusion.continuous)).Homotopic
-      ((bundleY.map bundleInclusion.continuous).trans (loopX7.map bundleInclusion.continuous)) := by
-  simpa only [Path.map_trans] using loopX7_comm_bundleY.map bundleInclusion
+    ((loopX7.map bundleContinuousInclusion.continuous).trans
+      (bundleY.map bundleContinuousInclusion.continuous)).Homotopic
+      ((bundleY.map bundleContinuousInclusion.continuous).trans (loopX7.map bundleContinuousInclusion.continuous)) := by
+  simpa only [Path.map_trans] using loopX7_comm_bundleY.map bundleContinuousInclusion
 
 end ExoticS4.KnotBar
