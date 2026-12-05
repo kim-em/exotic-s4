@@ -373,6 +373,22 @@ The geometric identification of MWW's oriented `X+Y` dots with shaded dots remai
 no contradiction in MWW Section 3.3, lines 505–509 of `k7-mww.txt`, is asserted.
 All four sweep modules are free of sorry.
 
+`SweepAround/DotDictionary.lean` proves the algebraic part of the oriented-to-shaded
+comparison: at `h=0`, BHPW's dual dot (`h-X`, equation (2.12), lines 532–536 of
+`k7-bhpw.txt`) is pigment complementation and negates the shaded dot. A dual strand dot
+and ordinary circle dot turn MWW's `X+Y` (lines 505–509 of `k7-mww.txt`) into `Y-X`.
+For arbitrary coefficients `uX+vY`, the sphere composite is `v` times the identity,
+whereas the retained constant-pigment saddle coefficient is `(u+v)/2 * r_s²`.
+The two tests therefore force `u=-1`, `v=1`, even over rings with zero divisors.
+The translated decoration passes both tests and agrees exactly with the existing
+rmaps dotted cap/cup minus core-dot corrections before their presentation cylinders.
+No new R1 maps are defined. These signs are relative to the fixed unsigned birth,
+death and saddle matrices; simultaneous sign changes of geometric event maps still
+require the ETW comparison. The assignment of dual/ordinary dots to MWW's geometric
+clip, including the undotted cup/cap signs, remains unproved. This is an algebraic
+dictionary with explicit comparison data, not a geometric orientation certificate.
+There is no sorry in the new module and no discrepancy with either paper is asserted.
+
 `SweepAround/Support.lean` proves `DiagramContext.map_preserves_spectator`: every
 actual contextual chain map preserves all exterior cube indices on nonzero entries,
 including after reglue and closure. `Preserves.comp` propagates the property through
