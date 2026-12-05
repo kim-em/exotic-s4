@@ -301,6 +301,15 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    consumes the original `ℂ × ℂ` seam smoothness certificates. This adds no geometric input:
    concrete bar instances, seam pairs, their closed-graph certificates, orientation and Table 1
    identifications remain open, so no unconditional smooth exterior `W` is yet asserted.
+   `BarFundamentalGroup.lean` computes the actual path-order fundamental group of every
+   certified product bar as `ℤ × π₁ H`, with the counterclockwise fiber sent to `+1` and
+   the actual based cuff loops preserved. Composing with the certified (2.6) comparison
+   gives the marked bar presentation. The positive fiber and the two geometric self cuffs
+   normally generate the actual four-dimensional group, and the fiber is central.
+   An explicit square transports the positive fiber along every path in `Circle × H`,
+   even with varying circle coordinate; the homotopy persists under any continuous
+   attachment map. These results do not identify seam-side loops or assert `BarTransport`
+   for the exterior: the required seam markings and a concrete bar are still missing.
    `SatelliteGroup.lean` constructs the actual quotient of the link/companion coproduct
    imposing `μ_J = λ_T` and `λ_J = μ_T` (X l.956–961), with its constituent maps, torus-word
    matching and universal property. Meridian normal generation, and then self-circle normal
