@@ -10,6 +10,7 @@ import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.Normalization
+import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
 import ExoticS4.Lib.ArcGroup.CobracketCocycle
@@ -70,6 +71,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
@@ -95,6 +97,7 @@ import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
+import ExoticS4.Lib.Homological.DGCat.BarFiltration
 import ExoticS4.Lib.Homological.DGCat.BarLength
 import ExoticS4.Lib.Homological.DGCat.BarMap
 import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
@@ -104,6 +107,7 @@ import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.Filtration
 import ExoticS4.Lib.Homological.GComplex
+import ExoticS4.Lib.Homological.GComplexTransport
 import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
@@ -113,8 +117,12 @@ import ExoticS4.Lib.Homological.Hochschild.Differential
 import ExoticS4.Lib.Homological.Hochschild.Evaluation
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
+import ExoticS4.Lib.Homological.Hochschild.Normalization
+import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
+import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.RelativeBound
+import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.Basic
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.ConcentratedHomology
@@ -248,6 +256,8 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.FramedDiagram
+import ExoticS4.Lib.Movie.FramedVocabulary
 import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
@@ -256,12 +266,14 @@ import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
+import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Strict.BarCompose
 import ExoticS4.Lib.Strict.BarComposeMap
 import ExoticS4.Lib.Strict.BarEndpoint
 import ExoticS4.Lib.Strict.BarFirst
 import ExoticS4.Lib.Strict.BarRightAction
+import ExoticS4.Lib.Strict.BarRightUnit
 import ExoticS4.Lib.Strict.BarUnit
 import ExoticS4.Lib.Strict.Bimodule
 import ExoticS4.Lib.Strict.Cofree
@@ -325,6 +337,8 @@ import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SeamData
+import ExoticS4.Paper.Manifold.SeamSeven
+import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySlots
