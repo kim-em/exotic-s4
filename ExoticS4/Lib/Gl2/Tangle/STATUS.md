@@ -106,6 +106,35 @@ negative `101`, on both sides, by five subdivision cylinders and local delooping
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
+## Matching lattice normalization (K.1c, k1d; partial)
+
+`MatchingLattice.lean` presents a permutation a by the fully cut web with next
+permutation a⁻¹. It proves that boundary-supported matrices are diagonal and
+that their diagonal support is invariant under b⁻¹a. Multiplication by Θ turns
+arc functions into matrices: normalization is reversible on supported matrices,
+is injective on arc functions, and preserves the weighted arc composition.
+The identity, dot and transposition/saddle generator matrices agree exactly.
+`foamEquivDecoded` is a linear equivalence from each actual generated homogeneous
+foam module onto its normalized image; it does not identify that image with Arc.
+`decoded_teeSub` identifies the normalized degree-d T relation as T times the
+normalized degree-(d-4) lattice.
+
+The missing statement is `MatchingModel.MatchingNormalForm`, the equality of
+this image with the graded arc lattice on the actual noncrossing matching
+family (F Lemma 2.2, l.1201-1247). `NormalFormOn` permits a specified object
+family; `NormalForm` is the stronger all-permutation target. These are propositions,
+not hypotheses of the supplied constructions, and no normal-form theorem is
+admitted. No graded FoamCat₀–Arc₀ equivalence is claimed.
+
+Proof obstruction: induction on a matching-only `IsFoam` statement does not
+close at composition through an arbitrary intermediate web, especially one with
+closed components. Reindexing also changes the boundary. One needs an integral
+normal form for general webs or a proved comparison with the integral TQFT.
+The available circle-algebra basis theorems do not themselves identify its
+lattice with this generated `IsFoam` matrix model. Boundary support and the
+checked elementary matrices alone do not establish the required integrality.
+No contradiction with the paper was found. All results here are free of sorry.
+
 ## The fibre `T = 0`
 
 Per decision S5 (`blueprint/blueprint-F.md` 5.7) only `T = 0` over a field is needed. `FoamCat`
