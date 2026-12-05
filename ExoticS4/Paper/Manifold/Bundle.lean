@@ -24,8 +24,8 @@ We build the interior of this bundle from two product blocks (Route B of `STATUS
   open quadrants `{Re w ≠ 1/2, Im w ≠ 0}`.
 * Blocks: `blockA = fiber × baseA` and `blockB = fiber × baseB`, open subsets of `ℂ²`.
 * Gluing: `(f, w) ∈ blockA` is identified with `(pw (-1) w f, w) ∈ blockB`, where `pw (-1) w` is
-  the identity for `Im w > 0`, the inverse of `halfTwist` for `Im w < 0`, `Re w < 1/2`, and the
-  inverse of `fullTwist` for `Im w < 0`, `Re w > 1/2`.
+  the identity for `Im w > 0`, the inverse of `halfTwist` for `Im w < 0`, `Re w < 1/2`, and
+  `fullTwist` itself for `Im w < 0`, `Re w > 1/2`.
 
 Here `halfTwist` is the rotation by `π` about `0` on the disc of radius `3/2` (exchanging `p` and
 `q`), damped to the identity outside radius `2` (so fixing `y`), and `fullTwist` is the rotation
@@ -34,10 +34,14 @@ outside radius `2` (so fixing `p`): the Dehn twist about a curve enclosing `q` a
 
 **Convention.** Carrying a point of the fiber once counterclockwise around `w = 0`, keeping its
 block coordinate fixed in each block, returns it moved by `halfTwist`; around `w = 1`, by
-`fullTwist`. (Leaving `baseA` through the upper half-plane the coordinates agree; coming back
-through the lower half-plane the `blockA` coordinate is `pw 1 w` of the `blockB` coordinate.)
-This is the sense in which the monodromy is the positive half-twist over `B` and the positive
-full twist over `C`.
+`fullTwist`. A counterclockwise loop around `0` leaves `baseA` through the upper half-plane,
+where the coordinates agree, and comes back through the lower half-plane, where the `blockA`
+coordinate is `halfTwist` of the `blockB` coordinate. A counterclockwise loop around `1` crosses
+the slit `[1, ∞)` in the other direction: it leaves `baseA` through the lower half-plane, where
+the `blockB` coordinate is `fullTwist` of the `blockA` coordinate, and comes back through the
+upper half-plane. This is why the two twists enter `pw` with opposite signs, and it is the sense
+in which the monodromy is the positive half-twist over `B` and the positive full twist over `C`.
+The relations (2.4)-(2.5) are proved from this convention in `BundleLoops.lean`.
 
 In these coordinates the holes do not move, so the neighbourhoods of the holes over the whole
 base and the inner and outer parts of the fiber over the ends of the base are products: these
@@ -121,22 +125,27 @@ theorem fullTwist_punctures {s : ℝ} (hs : s = 1 ∨ s = -1) :
     norm_num
 
 /-- The transition map of the bundle over the base point `w`, with sign `s`: the identity over
-the upper half-plane, the half-twist over the lower left quadrant and the full twist over the
-lower right quadrant. -/
+the upper half-plane, the half-twist over the lower left quadrant and the inverse full twist
+over the lower right quadrant. The signs are opposite because a counterclockwise loop around `0`
+crosses the slit `(-∞, 0]` downwards and one around `1` crosses the slit `[1, ∞)` upwards. -/
 noncomputable def pw (s : ℝ) (w f : ℂ) : ℂ :=
-  if 0 < w.im then f else if w.re < 1 / 2 then halfTwist s f else fullTwist s f
+  if 0 < w.im then f else if w.re < 1 / 2 then halfTwist s f else fullTwist (-s) f
 
 theorem pw_neg_pw (s : ℝ) (w f : ℂ) : pw (-s) w (pw s w f) = f := by
   unfold pw
   split_ifs
   · rfl
   · simpa [halfTwist, neg_mul] using twist_neg_twist 0 (s * Real.pi) twistProfile f
-  · simpa [fullTwist, neg_mul] using twist_neg_twist 2 (s * (2 * Real.pi)) twistProfile f
+  · simpa [fullTwist, neg_mul] using twist_twist_neg 2 (s * (2 * Real.pi)) twistProfile f
 
 theorem pw_mem_punctures {s : ℝ} (hs : s = 1 ∨ s = -1) (w : ℂ) {f : ℂ} (hf : f ∈ punctures) :
     pw s w f ∈ punctures := by
+  have hs' : -s = 1 ∨ -s = -1 := by
+    rcases hs with rfl | rfl
+    · exact .inr rfl
+    · exact .inl (by norm_num)
   obtain ⟨h1, h2, h3⟩ := halfTwist_punctures hs
-  obtain ⟨h4, h5, h6⟩ := fullTwist_punctures hs
+  obtain ⟨h4, h5, h6⟩ := fullTwist_punctures hs'
   unfold pw
   simp only [punctures, mem_insert_iff, mem_singleton_iff] at hf ⊢
   split_ifs
@@ -233,7 +242,7 @@ theorem isOpen_overlapSet : IsOpen overlapSet :=
 theorem contDiffOn_pw (s : ℝ) :
     ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ (pw s p.2 p.1, p.2)) overlapSet := by
   have hH : ContDiff ℝ ∞ (halfTwist s) := contDiff_twist _ _ (contDiff_profile _ _)
-  have hF : ContDiff ℝ ∞ (fullTwist s) := contDiff_twist _ _ (contDiff_profile _ _)
+  have hF : ContDiff ℝ ∞ (fullTwist (-s)) := contDiff_twist _ _ (contDiff_profile _ _)
   have him : Continuous fun p : ℂ × ℂ ↦ p.2.im := Complex.continuous_im.comp continuous_snd
   have hre : Continuous fun p : ℂ × ℂ ↦ p.2.re := Complex.continuous_re.comp continuous_snd
   rintro p ⟨-, hpre, hpim⟩
@@ -246,7 +255,7 @@ theorem contDiffOn_pw (s : ℝ) :
       filter_upwards [(isOpen_lt him continuous_const).mem_nhds him',
         (isOpen_lt hre continuous_const).mem_nhds hre'] with q hq hq'
       simp only [pw, not_lt.2 hq.le, hq', ↓reduceIte]
-    · have h : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ (fullTwist s p.1, p.2)) p :=
+    · have h : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ (fullTwist (-s) p.1, p.2)) p :=
         ((hF.comp contDiff_fst).prodMk contDiff_snd).contDiffAt
       refine h.congr_of_eventuallyEq ?_
       filter_upwards [(isOpen_lt him continuous_const).mem_nhds him',

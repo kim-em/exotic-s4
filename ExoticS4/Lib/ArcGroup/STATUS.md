@@ -107,10 +107,10 @@ For `𝔰𝔩₂[u]`, `C` = forms vanishing on constants, `T = 2 L_E - ½ Ω`:
 
 To do, in order:
 
-1. **Operators.** `L_E = E.alternatingDerivation` for `E = u d/du`
-   (`LinearMap.alternatingDerivation`), and the Casimir
-   `Ω = L_e L_f + L_f L_e + ½ L_h L_h` of the constant currents; compute `U_x` and `u(x, y)` from
-   `curryLeft_lie` and check `hT`, `hU` of `laplacian_eq_of`.
+1. **Operators.** DONE in `LaplacianOperators.lean`, for any Lie algebra, `E : L → L`, elements
+   `e f h` and scalar `c`: `laplacianRHS = 2 L_E - c Ω`, `rhsDefect`, `rhsTensor`, with
+   `laplacianRHS_zero`, `curryLeft_laplacianRHS`, `curryLeft_rhsDefect` (the hypotheses `hT0`,
+   `hT`, `hU` of `laplacian_eq_of`).
 2. **Identity (a)**: `bracket ∘ δ = -2 (E - 1)` on modes `z uᵐ`, `m ≥ 1`; uses that the adjoint
    Casimir of `𝔰𝔩₂` is `4`.
 3. **Identity (b)**: for modes `x = z uᵐ`, `y = z' u^{m'}`. A computation with `casimirBracket`,
