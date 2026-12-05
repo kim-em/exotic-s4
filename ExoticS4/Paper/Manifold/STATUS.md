@@ -10,8 +10,8 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. The seam charts, bars, caps, the closed manifold and all
-of the topology (`π₁`, `χ`) are not done.
+model of `O°`, and the torus-linear maps. Four stationary seam collars and two local slots are
+constructed; the other seam collars, geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -204,7 +204,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `{f ∉ punctures, 2 < |f−2|} × {0 < |w−1| < 1/4}`: the stationary pants times a base-end
    annulus (X l.500–512). `stationaryRegionOSpaceChart` also handles arbitrary stationary open
    regions depending on both coordinates. These charts do not yet identify any Table 1 class.
-   Left: collars for seams 0, 3, 6, 7, compatible slot coordinates, and geometric Table 1 markings.
+   `SlotCompatibility.lean` proves exact equality of inverse coordinates on stationary overlaps,
+   including comparison with the earlier fiber-only seam charts. `StationarySlots.lean` gives
+   smooth slot charts `1|4` and `1|7` with target the product of two radius-`1/4` punctured discs,
+   in coordinates `(f−3,w)` and `(f−3,w−1)`. Both agree exactly with seam 1; `1|4` also agrees
+   exactly with seam 4. No seam 7 collar is inferred from the local `1|7` chart.
+   Left: collars for seams 0, 3, 6, 7, the other nine slots, and geometric Table 1 markings.
+   Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
+   l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
+   The exchanged-hole and exceptional-fiber collars also need coordinate descent and the
+   extension through the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
    Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
@@ -228,7 +237,12 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    Identification of these planar legs with the geometric seam markings still belongs to
    the seam collars. The `KnotBarPiece` interface, its unknot instance and geometric bar
    attachments remain open.
-3. **Caps and the closed manifold** (not started). Glue `O°` and the bars to `W°`; glue each cap
+3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
+   `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
+   and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
+   the identity on `(ℂ ∖ {0})²`. The lists put the unique central minus sign first. These maps
+   have not yet been identified with the transitions around a constructed exterior `W°`.
+   Glue `O°` and the bars to `W°`; glue each cap
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
