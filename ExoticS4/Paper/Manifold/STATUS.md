@@ -11,7 +11,9 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
 model of `O°`, and the torus-linear maps. Four stationary seam collars and two local slots are
-constructed; the other seam collars, geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
+constructed. The seam 7 rotating product chart and its exceptional corner rotation, including
+the local section 11 and meridian, are also constructed. The remaining full seam collars,
+global geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -210,7 +212,22 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    smooth slot charts `1|4` and `1|7` with target the product of two radius-`1/4` punctured discs,
    in coordinates `(f−3,w)` and `(f−3,w−1)`. Both agree exactly with seam 1; `1|4` also agrees
    exactly with seam 4. No seam 7 collar is inferred from the local `1|7` chart.
-   Left: collars for seams 0, 3, 6, 7, the other nine slots, and geometric Table 1 markings.
+   `SeamSeven.lean` adds the smooth rotating product chart over C, with exact target
+   `{f ∉ punctures, |f−2| < 3/2} × {0 < |w−1| < 1/4}`, and exact inverse agreement with
+   slot `1|7`. Every non-core point of the filling lies in this product region; its inverse
+   coordinates agree exactly with the filling inclusion in `OSpace`. The regular-fiber
+   rotation extends in the corner chart as `(α,β) ↦ (λα,λ⁻²β)`, jointly smoothly in `λ ∈ S¹`.
+   It is free off `α=0`; at a core point its stabilizer in `OSpace` is exactly `{1,−1}`.
+   `SeamSevenSections.lean` constructs torus-slope loops inside the actual filling block,
+   proves their normalized coordinate winding numbers using `Circle.degree`, and realizes
+   section 11 with weights `(1,−1)`. The identities `x₁₁=x₇+x₀` and
+   `2x₁₁=x₇+meridian` hold as pointwise identities of the torus parametrizations.
+   The orbit coordinate `α²β` is invariant under the fiber, rotates once under section 11,
+   and twice under the meridian. The meridian bounds an explicit disk in the filling block.
+   All these results are proved without `sorry`; no global Table 1 class is assumed.
+   Left: collars for seams 0, 3, 6, the global identification of the filled seam 7 region
+   with a cable-seam collar, the other nine slots, and the global geometric Table 1 markings
+   (including the full three-leg Euler relation for seam 7).
    Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
    l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
    The exchanged-hole and exceptional-fiber collars also need coordinate descent and the
