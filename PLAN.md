@@ -78,7 +78,7 @@ are added here.
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
-| C5 | `LasagnaTheory k`, to be replaced by `Skein A W o c` for `A : LasagnaAlgebra k` | `Lib/Lasagna/Module.lean`; definition in `Lib/Lasagna/{Surface,Filling,Skein}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module (defined), invariance, `S⁴` | XL |
+| C5 | `LasagnaTheory k`, in-progress (lasagna): being constructed from `Skein A W o c` for `A : LasagnaAlgebra k`, with `TorusCap` repaired | `Lib/Lasagna/Module.lean`; definition in `Lib/Lasagna/{Surface,Filling,Skein}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module (defined), invariance, `S⁴` | XL |
 | C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
