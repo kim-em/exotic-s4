@@ -214,8 +214,10 @@ it does not make those theorems consequences of matching-object categories.
   syntax, so `Relative` presentation alone does not prove it. Substitution/pasting
   compatibility remains a separate obligation, not a consequence of `.Complete`.
 * `Geometric.lean`: proved `exists_link_pole` directly from radial invariance and
-  submersion of the framed germ; three concrete admitted targets on existing types:
-  `dense_transverseLevels`,
+  submersion of the framed germ. `dense_transverseLevels` uses the actual carrier's
+  regular-level atlas, Sard for the restricted height, and the tangent-kernel equation
+  to obtain rank three for `(S.f, height)`. It needs no new germ dictionary assumption
+  and concerns closed surfaces without input holes. Two concrete targets remain admitted:
   `isotopic_local_generation`, `exists_isotopic_balls_off_cut`. Definitions of
   `TransverseLevel`, `RealizesMotion`, `BallSupportedChange` are explicit, with no
   admitted data. These isolate genuine geometry without pretending that a finite

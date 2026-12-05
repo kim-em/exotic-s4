@@ -5,6 +5,8 @@ module
 
 public import ExoticS4.Lib.Lasagna.Filling
 public import Mathlib.Logic.Relation
+public import TauCeti.Geometry.Manifold.RegularValue.Level.Open
+public import TauCeti.Geometry.Manifold.Sard.Basic
 
 /-!
 # Geometric leaves and local reduction
@@ -63,10 +65,51 @@ def TransverseLevel (S : SurfaceData X) (height : X → ℝ) (t : ℝ) : Prop :=
 
 /-- F l.692-700: generic parallel cuts are transverse to a closed framed surface.
 The surface has no input holes here; the labelled version requires clearing the balls.
-Scaffolding: construct the manifold of the zero germ and apply Sard on that manifold. -/
+The carrier has TauCeti's regular-level atlas; Sard is applied to the restriction of
+`height` to that two-dimensional manifold, not to the ambient four-manifold. -/
 theorem dense_transverseLevels (S : SurfaceData X) (hS : IsFramedSurface S ∅)
     (height : X → ℝ) (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height) :
-    Dense {t | TransverseLevel S height t} := by sorry
+    Dense {t | TransverseLevel S height t} := by
+  obtain ⟨U, hU, hSU, hUz⟩ := mem_nhdsSet_iff_exists.mp hS.zeros
+  have hp : ∀ x, x ∈ S.carrier ↔ x ∈ (⟨U, hU⟩ : TopologicalSpace.Opens X) ∧ S.f x = 0 :=
+    fun x => ⟨fun hx => ⟨hSU hx, hS.f_eq_zero x hx⟩,
+      fun hx => (hUz hx.1 hx.2).resolve_right (notMem_empty x)⟩
+  have hf : ∀ x, x ∈ S.carrier → ContMDiffAt (𝓡 4) 𝓘(ℝ, E2) ∞ S.f x :=
+    fun _ hx => subset_of_mem_nhdsSet hS.smooth hx
+  have hr : ∀ x, x ∈ S.carrier → TauCeti.IsRegularPoint (𝓡 4) 𝓘(ℝ, E2) S.f x :=
+    fun x hx => TauCeti.isRegularPoint_iff.mpr (hS.submersion x hx)
+  let := TauCeti.regularLevelOnChartedSpace (fun x hx => (hf x hx).of_le (by simp))
+    hp hr (show Module.finrank ℝ E4 - Module.finrank ℝ E2 = 2 by simp)
+  have := TauCeti.isManifold_regularLevelOn (by simp : (1 : ℕ∞ω) ≤ ∞) hf hp hr
+    (show Module.finrank ℝ E4 - Module.finrank ℝ E2 = 2 by simp)
+  have : CompactSpace S.carrier := isCompact_iff_compactSpace.mp hS.isClosed.isCompact
+  have he := TauCeti.isSmoothEmbedding_coe_regularLevelOn (by simp : (1 : ℕ∞ω) ≤ ∞)
+    hf hp hr (show Module.finrank ℝ E4 - Module.finrank ℝ E2 = 2 by simp)
+  have hheight : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, ℝ) ∞
+      (fun x : S.carrier => height x) := hh.comp he.contMDiff
+  refine (hheight.dense_isRegularValue (by simp)).mono ?_
+  intro t ht x hx hxt
+  have hsurj := TauCeti.isRegularPoint_iff.mp (ht.isRegularPoint (x := ⟨x, hx⟩) hxt)
+  have hcomp := mfderiv_comp (f := (Subtype.val : S.carrier → X)) (g := height)
+    ⟨x, hx⟩ ((hh x).mdifferentiableAt (by simp))
+    ((he.contMDiff ⟨x, hx⟩).mdifferentiableAt (by simp))
+  simp only [Function.comp_def] at hcomp
+  rw [hcomp] at hsurj
+  have hker := TauCeti.range_mfderiv_coe_regularLevelOn
+    (fun x hx => (hf x hx).of_le (by simp)) hp hr
+    (show Module.finrank ℝ E4 - Module.finrank ℝ E2 = 2 by simp) ⟨x, hx⟩
+  rintro ⟨a, b⟩
+  obtain ⟨v, hv⟩ := hS.submersion x hx a
+  obtain ⟨w, hw⟩ := hsurj (b - mfderiv (𝓡 4) 𝓘(ℝ, ℝ) height x v)
+  have hwzero : mfderiv (𝓡 4) 𝓘(ℝ, E2) S.f x
+      (mfderiv 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4) (Subtype.val : S.carrier → X) ⟨x, hx⟩ w) = 0 :=
+    LinearMap.mem_ker.mp (hker ▸ (LinearMap.mem_range.mpr ⟨w, rfl⟩))
+  refine ⟨v + mfderiv 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4)
+    (Subtype.val : S.carrier → X) ⟨x, hx⟩ w, ?_⟩
+  apply Prod.ext
+  all_goals simp only [ContinuousLinearMap.prod_apply, map_add, hv, hwzero,
+    Prod.fst_add, Prod.snd_add, add_zero]
+  simpa only [ContinuousLinearMap.comp_apply, add_comm] using (eq_sub_iff_add_eq.mp hw)
 
 /-- A specified ambient motion realizes exactly the existing filling-isotopy relation.
 Keeping the motion explicit allows imposing support conditions below. -/
