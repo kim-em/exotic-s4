@@ -49,7 +49,7 @@ matrices instead of functions.
 | `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
 | `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
 | `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
-| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. |
+| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. `FoamCat.delooping` splits a bare circle into shifts `1` and `-1` using four explicit cup/cap maps. General Gaussian cancellation is `Cx.SplitPivot.homotopyEquiv`, with explicit Schur complement and both corrected maps. |
 | `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
 | `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/One.lean` (preparation) | All four curl resolutions and both saddle matrices checked; explicit shifted core comparison isomorphisms and candidate inclusion/projection/contraction foams. `positiveCurl_survivor` and `negativeCurl_survivor` normalize their composites on the surviving strand. No new `sorry`. |
@@ -293,3 +293,21 @@ events, the round-trip clip and its extension through every exterior. Cube size 
 forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
 These maps and comparisons have no `sorryAx` dependencies. The parallel case,
 full bigon-side homotopy, ETW comparison and MM certificates remain open.
+
+## General Gaussian elimination (k4r1)
+
+`Local.lean` now provides `Cx.SplitPivot`: a raw splitting of a finite graded complex into
+surviving terms and two blocks in adjacent homological degrees, together with an isomorphism
+equal to the differential between those blocks. Its fields are only the graded raw
+inclusions/projections, their elementary split identities, and the pivot equation.
+
+`SplitPivot.homotopyEquiv` constructs the reduced complex and both chain maps. The old
+complex contracts to it by the negative embedded inverse pivot. `complex_d`, `hom_f` and
+`inv_f` give the Schur-complement differential and the two correction formulas. Square-zero,
+chain-map equations, exact survivor cancellation and the original-side homotopy are all
+proved, rather than supplied as hypotheses. This works over any preadditive category and
+passes through additive functors using `Cx.HEquiv.map`.
+
+Callers supply their finite splitting and chosen pivot; the API does not search for pivots
+or choose an index complement. Applying it to the concrete RII/RIII cubes remains with their
+workers. No geometric or movie-sign assertion follows from this algebraic cancellation.
