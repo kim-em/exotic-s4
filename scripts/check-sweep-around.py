@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Exact empty-braid gl2 coefficient check (MWW Section 3.3, N=2).
+"""Exact gl2 sphere and sign-sensitive saddle checks (MWW Section 3.3, N=2).
 
-This evaluates the degree-zero components, not a full geometric movie.
+This evaluates component matrices, not a full geometric movie.
 Pigments r=(1,i), dot eigenvalues=(1/2,-1/2), cup=cap=(1,-i).
-The decorated cup/cap uses X+Y. Arithmetic is in Q(i), at the generic value T=1/4.
+Sphere composites test X+Y and Y-X; saddle kernels distinguish the shaded signs.
+Arithmetic is in Q(i), at the generic value T=1/4.
 """
 from fractions import Fraction as Q
 from typing import NamedTuple
@@ -50,4 +51,25 @@ assert (-1) ** 1 * (-1) ** 1 == 1
 assert (-1) ** 0 * (-1) ** 1 == -1
 print("RII signs: odd/odd = +1; mismatched half-states = -1")
 
-print("Both X+Y and Y-X normalize to +1: shaded R1 dot transport remains unchecked")
+# Retain the circle pigment instead of summing it out against a sphere.
+# The shaded curl saddle has coefficient r_s on c=s and zero on c!=s.
+# Thus Y-X is required by both the decorated-cup and decorated-cap kernel equations.
+saddle = (one, Gaussian(Q(0), Q(1)))
+print("old pigment | (decorated cup) ; saddle, difference / sum")
+for s in range(2):
+    for c in range(2):
+        d = saddle[s] if c == s else zero
+        difference = dot[c] + -dot[s]
+        total = dot[c] + dot[s]
+        cup_kernel = cup[c] * difference * d
+        cap_kernel = d * difference * cap[c]
+        wrong_cup = cup[c] * total * d
+        wrong_cap = d * total * cap[c]
+        assert cup_kernel == cap_kernel == zero
+        if c == s:
+            assert wrong_cup == wrong_cap == saddle[s] * saddle[s] != zero
+        else:
+            assert wrong_cup == wrong_cap == zero
+        print(f"{s:11}, circle {c}: {cup_kernel} / {wrong_cup}")
+print("Relative shaded R1 sign detected: Y-X kills the saddle; X+Y does not")
+print("The oriented-to-shaded identification of MWW dots still requires geometry")

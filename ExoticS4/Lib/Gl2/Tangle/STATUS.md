@@ -205,14 +205,29 @@ of RIII representatives establish it. `SweepAround/ZeroCrossing.lean` checks MWW
 term vanishes and the circle-dot term is +identity. Both shifted component composites
 are +identity before specialization. `scripts/check-sweep-around.py` independently computes
 both pigment coefficients over Q(i) at T=1/4, and detects negating either component.
-This sphere coefficient cannot distinguish X+Y from Y-X; transporting MWW’s dot conventions
-to the shaded R1 matrices is still required, and no full R1 chain-map sign is certified here.
-All three Lean modules are free of sorry.
+This sphere coefficient cannot distinguish X+Y from Y-X.
+
+`SweepAround/DotTransport.lean` supplies the missing sign-sensitive check. The shaded
+`Y-X` decorated cup and cap kill the curl saddle, and both cup/cap normalization composites
+are +identity. The shaded `X+Y` decorated cup fails the saddle kernel equation: its
+constant-colour coefficient is `r_s²`, a unit and therefore nonzero over any nontrivial
+coefficient ring. The corresponding undecorated-boundary saddle entry is `r_s³`.
+`scripts/check-sweep-around.py` checks both decorated cup and cap kernel equations over
+Q(i), distinguishing the two relative signs that the sphere test cannot distinguish.
+The module also proves dot transport through every supported matrix when the marked
+pigment is preserved; outgoing and incoming boundary transport consequently hold for every
+actual generated foam, without an extra support assumption. These are matrix component
+checks, not newly defined normalized Reidemeister maps. They are compatible with the curl
+components of #164 and intended for reuse by the normalized-map work in #155.
+The geometric identification of MWW's oriented `X+Y` dots with shaded dots remains open;
+no contradiction in MWW Section 3.3, lines 505–509 of `k7-mww.txt`, is asserted.
+All four sweep modules are free of sorry.
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
-preservation of the half-state along nonzero RIII paths; dot transport; and relative
+preservation of the half-state along nonzero RIII paths; geometric identification of marked
+dots with boundary labels (the boundary matrix transport is proved); and relative
 almost-braid reduction/conjugacy. Mixed-sign RIII maps are needed, beyond the uniform-sign
 braid endpoints currently available. MWW Theorem 1.1 is not asserted for arbitrary supplied
 movies. F lines 1294–1302's ball-presentation independence needs this spherical input in

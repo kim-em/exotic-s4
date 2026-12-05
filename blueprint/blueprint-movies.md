@@ -246,20 +246,70 @@ it does not make those theorems consequences of matching-object categories.
   restricting to the supplied germ's genuine open zero-set neighbourhood. This does
   not yet give smooth circle parametrizations or framed polygonal approximation.
 
-GM.1 convention handoff (gm1 with the Reidemeister-map worker, #155): retain the
-actual `Gl2.Tangle.Diagram`, `Morse`, and parameterized `Movie Event` endpoints.
-Positive/negative curl removal targets the existing strand with FoamCat shifts
-`+1`/`-1`; shift `n` is F's `q^(-n)`. Framing corrections are measured against
-component **self-writhe** and compensate a curl by the negative of its sign; mixed
-crossings do not contribute to self-framing. The algebra follows F:1273, 1276–1282,
-including mirrored movies. These are agreed conventions, not a proof that the
-cut-permutation expressions encode oriented geometric crossings. No blue boundary-word
-convention or geometric oriented-template dictionary is yet proved/agreed, so the
-full framed oriented event vocabulary is **not frozen**. GM.3 must continue to
-parameterize over supplied actual templates until this gate is closed.
+### 6.1 Frozen framed event specification (GM.1e)
+
+`FramedDiagram.lean` and `FramedVocabulary.lean` freeze the **interface and required
+conventions** below. They retain the actual `Gl2.Tangle.Diagram`, `Morse`, and
+parameterized `Movie Event`; `FramedMovie.toAlgebra` is an explicit recursive adapter,
+including the original one-hole contexts. This freezes the vocabulary, not its
+geometric realization. `LocalTemplates` has **no constructed geometric instance**.
+The geometric oriented-template dictionary and the presentation/completeness gate
+remain open; GM.3 must still parameterize over actual supplied templates. An event
+tag, framing ledger or arbitrary inhabitant of an unrelated template family proves
+no geometric movie theorem.
+
+| Item | Frozen convention / required certificate |
+| --- | --- |
+| Boundary word | Marked cyclic order `C ⊕ C ≃ Fin (2*n)`. The two summands are checkerboard outgoing/incoming ends, at even/odd slots. Display order is clockwise in an ordinary rectangle, matching the top-1, top-2, top-3, bottom-3, bottom-2, bottom-1 order in `Reidemeister/Three.lean`; it is not the induced oriented-manifold boundary orientation. Blue arrows are independent, with equally many inward and outward ends. A geometric certificate identifies the actual points, cyclic order and full fixed endpoint germs. |
+| Crossing boundary | The existing cyclic order `in false, out false, in true, out true` from `Reidemeister/Basic.lean`, rotated to start at `out false`, gives slots `out false, in true, out true, in false`. Checkerboard arc directions are never substituted for blue tangent directions. |
+| Blue orientation | Retain the supplied geometric orientation. For a regular defining germ it is the orientation induced by the ambient orientation and the ordered normal coordinates. A model must identify its blue sheets and oriented smoothing; a cut permutation alone supplies neither. Orientation reversals are distinct oriented template instances, not an implicit quotient. |
+| Crossing signs | Signs are those of F's **mirrored** diagrams/movies (F:1273). `Diagram.positive` takes the other smoothing and has the oriented smoothing at `h=0`; `Diagram.negative` takes the oriented smoothing at `h=0` (F:1281–1282). Each chart must prove its over/under sheets and blue arrows match that smoothing and sign. Reflection exchanges signs and requires its own transported template; it is not a free planar isotopy. |
+| Component framing | Actual components are labelled by `Fin components`, including closed components. Crossing sheets and boundary points have component labels. Framing number is **self-writhe + integer correction**, relative to the fixed endpoint framing/reference closure for arcs. Mixed-component crossings contribute zero. Labels must be identified with actual components, not the smoothing components or arbitrary expression arcs. |
+| Quantum shifts | Stored FoamCat shift `n` is F's `q^(-n)`; do not identify it with a homological shift. Positive/negative raw curl removal lands in `flat (curlStrand.shiftBy 1)` / `flat (curlStrand.shiftBy (-1))`, at `h=0`. The source is exactly `close curlEmb (positive swapArcs false true _)` / `close curlEmb (negative twoArcs false true _)`. `CurlEndpoints.source_complex` and `.target_complex` check these exact endpoints. |
+| Fixed-framing normalization | Curl creation of sign `s` adds `s` to self-writhe and subtracts `s` from the normal correction; removal reverses both changes. `CurlTransport` enforces these equations on the single active component, plus a boundary-preserving component bijection. The algebraic endpoint's stored shifts must encode the correction consistently. Erasing decorations evaluates the stored **raw** shifts and proves no independent normalization theorem; adding the correction again to an already shifted endpoint would double count it. |
+| Genuine twists | A full normal twist changes framing. It is **not** a framed-isotopy event. `FrameLedger.twist` only records its numerical effect. Geometric classification/realization of integer twists, including relative endpoint conditions, remains to be constructed. |
+
+The complete event families, including their variants, are fixed as follows. A
+local instance always has ordered **actual decorated endpoints**, an oriented
+support-disc/ball chart, blue orientations, normal-frame transport, unchanged
+exterior and protected endpoint/cut/label collars. Placement changes must retain
+their chosen paths. All required variants must be supplied and proved; no general
+variant is inferred from an unproved symmetry or from the braid case alone.
+
+| Family | Variants and algebra interface |
+| --- | --- |
+| Stationary / planar-isotopy interval | Identity, or `AdditionalKind.planarIsotopy` carrying the actual boundary-fixed path. It preserves component self-writhes and corrections via `BlackboardTransport`. Reparametrizations and subdivision are comparisons of movies. |
+| R1 | Both signs and both `CreationDirection` values, every compatible blue orientation and chart placement. `CurlTransport` is mandatory. The normalized R-map instance must match the displayed raw curl endpoints and the fixed-framing correction; no R map is selected from an admitted equivalence. |
+| R2 | Both time directions and both `StrandAlignment` values, with actual over/under sheets, crossing signs and blue arrows. Opposite signs cancel; self-writhe and correction are unchanged componentwise. The parallel/antiparallel smoothing conventions are the existing ones in `Reidemeister/Two.lean`. |
+| R3 | Ordered endpoints, each time direction, all compatible blue orientations and over/under height orders, and their required chart variants. `BlackboardTransport` is mandatory. The existing all-positive/all-negative braid expressions of `Reidemeister/Three.lean` cover only those cases; mixed-sign, rotated, reflected and bent variants require explicit models and algebra comparisons. |
+| Birth / death | Existing `Morse.birth` / `.death` and their exact shifted flat endpoints. The template certifies the actual oriented disc, extending its framing and fixing the exterior. Raw stored shift difference is `-1` (F's `q`) in either direction. A newborn circle cannot be assigned an arbitrary nonextending normal framing. |
+| Saddle | Existing `Morse.saddle` with its actual distinct surgery arcs and exact endpoint shifts. The template certifies the oriented band and extending normal frame, including component merging/splitting and blue orientations. Raw stored shift difference is `+1` (F's `q^(-1)`). Both saddle time directions need actual instances; an unsigned shaded saddle is not the orientation certificate. |
+| Labelled coupon | `AdditionalKind.coupon label`, with its actual input sphere link, chart, label, normal frame and product/radial collar identifications. This is a charted labelled hole (F:587–598), **not** a birth/death or an unlabelled Morse critical point. Evaluation comes from the marking of that label. |
+
+Support-disc changes, distant exchanges (with Koszul signs), relative oriented
+Carter–Saito variants, chart/pole transport and cut/overlap comparisons belong to
+the **comparison language** of GM.3–GM.6. They are not extra elementary movie
+events. A sphere pole is a presentation choice; its comparison needs K.7 transport,
+not a declaration that every pole choice is the same planar chart.
+
+Autonomous decisions in this freeze: clockwise marked display order, independent
+balanced blue boundary arrows, explicit component transport and collar references,
+and a separate labelled-coupon family. These extend the prior gm1/rmaps agreement
+on exact raw curl endpoints, F's mirrored signs, and compensation of self-writhe.
+No new peer agreement or ETW normalization proof is claimed. The rmaps handoff
+confirms its concrete four-event R1 API uses these exact endpoints; a renewed mailbox
+request asks for review of the additional boundary conventions. The shared handoff is
+`~/spc4-work/gm1-vocabulary-rendezvous.md`; gm3's old endpoint is unavailable.
+No algebra worker's files are modified.
+
+Proved bookkeeping: mixed crossings contribute zero; compensated curl insertion,
+`CurlTransport` and `BlackboardTransport` preserve recorded component framing;
+genuine twist bookkeeping changes it by the prescribed integer. The recursive
+adapter preserves concatenation and exterior insertion exactly. None proves normal
+twist realization, a geometric template, or a movie relation.
 
 Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 and the
-framed oriented event/realization language GM.1. A finite set of spherical components
+geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
 is now proved; smooth parametrizations by circles, simultaneous relative framed
 polygonal approximation, integer normal-twist classification, endpoint collars and
 sphere-pole comparison remain. The surveyed TauCeti one-manifold boundary module
