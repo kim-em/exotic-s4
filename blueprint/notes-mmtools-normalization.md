@@ -69,3 +69,21 @@ simplicity from a proved base-Hom equivalence and has a rank-one free-module exa
 The separate coefficient tool PR [#230](https://github.com/kim-em/exotic-s4/pull/230)
 provides scalar detection and actual inverse-cancellation examples. None of these replaces
 the missing movie-specific foam bound or oriented ETW comparison.
+
+## Verified R1 coefficient arithmetic
+
+[`OneCoefficients.lean`](../ExoticS4/Lib/Gl2/Tangle/Reidemeister/OneCoefficients.lean)
+now computes the four actual named R1 components after transporting by the proved
+core-strand and bare-circle cylinders. On strand pigment `s` and circle pigment
+`t = !s`, positive insertion / negative removal have coefficient `r_t⁻¹`, and
+positive removal / negative insertion have coefficient `r_t`. Both decorated maps
+vanish on equal pigments. The two dot eigenvalues satisfy
+`λ_t - λ_(!t) = r_t²`, the singleton factor from ETW Lemmas 2.30–2.31 (lines 910–931).
+The decorated-cap coefficient is exactly this factor times the undotted-cap
+coefficient (`positiveRemoval_factor`), as required by the arithmetic of Lemma 3.18.
+
+The factor here belongs to the **circle pigment**. Identifying it with the geometric
+color `A` in Figure 7, choosing the oriented/mirrored writhe convention, and comparing
+the undotted generating foams remain unproved. Thus this delivers part of step 3
+above in fixed shaded coordinates, with steps 1–2 and the full signed comparison
+still open. It supplies no MM certificate and makes no new paper discrepancy claim.

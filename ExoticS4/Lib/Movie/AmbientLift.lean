@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 /-!
 # Supported ambient lifts
 
-Extend compactly supported data from a compact boundaryless embedded manifold inside a
+Extend compactly supported data from a locally compact boundaryless embedded manifold inside a
 prescribed ambient open set. Fixed vector-valued extensions give quantitative
 control of every scalar covector perturbation. These analytic constructions do
 not classify surface projections or elementary movie events.
@@ -28,7 +28,7 @@ open scoped Manifold ContDiff Topology NNReal TauCeti.ManifoldWeakWhitney
 
 variable {E H M V F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
-  {I : ModelWithCorners ℝ E H} [I.Boundaryless] [CompactSpace M]
+  {I : ModelWithCorners ℝ E H} [I.Boundaryless] [LocallyCompactSpace M]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -42,20 +42,34 @@ theorem exists_supportedAmbientExtension
     ∃ G : V → F, ContDiff ℝ ∞ G ∧ HasCompactSupport G ∧
       tsupport G ⊆ U ∧ G ∘ e = f := by
   classical
-  obtain ⟨G, hG, hGe⟩ := he.exists_contMDiff_extension_of_isClosed_range
-    (by simpa only [image_univ] using (isCompact_univ.image he.isEmbedding.continuous).isClosed) hf
+  obtain ⟨L, hL, hsupport, -⟩ := exists_compact_between hc.isCompact isOpen_univ
+    (subset_univ _)
+  obtain ⟨W, hW, hWe⟩ := he.isEmbedding.isInducing.isOpen_iff.mp
+    (isOpen_interior : IsOpen (interior L))
+  obtain ⟨G, hGe, -, -⟩ :=
+    (SmoothEmbedding.ofIsSmoothEmbedding e he).exists_contMDiffMap_extension_hasCompactSupport
+      ⟨f, hf⟩ hL isOpen_univ (subset_univ _)
   obtain ⟨χ, hχ, hχone, hχc, hχs, -⟩ :=
     (hc.isCompact.image he.isEmbedding.continuous).exists_contMDiff_one_nhds_tsupport_subset
-      𝓘(ℝ, V) hU hs
-  refine ⟨fun y => χ y • G y, (hχ.smul hG).contDiff, hχc.smul_right,
-    (tsupport_smul_subset_left χ G).trans hχs, ?_⟩
-  exact funext fun x => if hx : x ∈ tsupport f then
-    (congrArg (fun t : ℝ => t • G (e x))
+      𝓘(ℝ, V) (hU.inter hW)
+      (fun y ⟨x, hx, hxy⟩ => ⟨hs ⟨x, hx, hxy⟩,
+        hxy ▸ (hWe.symm ▸ hsupport hx : x ∈ e ⁻¹' W)⟩)
+  refine ⟨fun y => χ y • G y, (hχ.smul G.contMDiff).contDiff, hχc.smul_right,
+    (tsupport_smul_subset_left χ G).trans (hχs.trans inter_subset_left),
+    funext fun x => ?_⟩
+  by_cases hx : x ∈ tsupport f
+  · exact (congrArg (fun t : ℝ => t • G (e x))
       (hχone.self_of_nhdsSet (e x) ⟨x, hx, rfl⟩)).trans
-        ((one_smul ℝ (G (e x))).trans (congrFun hGe x))
-    else by simpa only [comp_apply, congrFun hGe x,
-      image_eq_zero_of_notMem_tsupport hx, smul_zero] using
-      congrArg (fun y : F => χ (e x) • y) (congrFun hGe x)
+        ((one_smul ℝ (G (e x))).trans (by
+          simpa only [SmoothEmbedding.coe_ofIsSmoothEmbedding, comp_apply,
+            ContMDiffMap.coeFn_mk] using hGe (interior_subset (hsupport hx))))
+  · by_cases hy : e x ∈ tsupport χ
+    · have hxL : x ∈ L := interior_subset (hWe ▸ (hχs hy).2 : x ∈ interior L)
+      simpa only [SmoothEmbedding.ofIsSmoothEmbedding_apply, comp_apply,
+        ContMDiffMap.coeFn_mk, image_eq_zero_of_notMem_tsupport hx, smul_zero] using
+          congrArg (fun z : F => χ (e x) • z) (hGe hxL)
+    · simp only [comp_apply, image_eq_zero_of_notMem_tsupport hy, zero_smul,
+        image_eq_zero_of_notMem_tsupport hx]
 
 /-- F l.587-598: one fixed vector-valued ambient extension controls every
 covector perturbation. Its Lipschitz constant is bounded by `‖a‖ * L`, so it
@@ -201,11 +215,37 @@ theorem exists_smallAmbientMorseOn_union
       Finset.set_biUnion_insert, union_assoc, union_left_comm, union_comm] using
         hm'.mono (union_subset_union_right (A ∪ ⋃ y ∈ s, L y) (hLW x))
 
+/-- F l.587-598: a compact portion of a possibly noncompact continued sheet admits
+an arbitrarily small supported ambient Morse increment relative to its protected
+exterior. No cap of the source or boundary atlas on the compact portion is assumed.
+The height must already be Morse where that portion meets the protected exterior. -/
+theorem exists_smallRelativeAmbientMorseOn
+    {e : M → V} (he : Manifold.IsSmoothEmbedding I 𝓘(ℝ, V) ∞ e)
+    (f : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯) {K : Set M} (hK : IsCompact K)
+    {U : Set V} (hU : IsOpen U) (hfKC : IsMorseOn I f (K \ e ⁻¹' U))
+    (ε : ℝ≥0) (hε : 0 < ε) :
+    ∃ δ : V → ℝ, ∃ k : ℝ≥0, ContDiff ℝ ∞ δ ∧ HasCompactSupport δ ∧
+      tsupport δ ⊆ U ∧ LipschitzWith k δ ∧ k < ε ∧
+      IsMorseOn I (fun x => f x + δ (e x)) K := by
+  obtain ⟨Q, hQ, hCQ, hfQ⟩ :=
+    hfKC.exists_isOpen_superset (.of_forall fun _ => f.contMDiff.contMDiffAt)
+  obtain ⟨O, hO, hCO, hOQ⟩ :=
+    (hK.diff (hU.preimage he.isEmbedding.continuous)).exists_isOpen_closure_subset
+      (hQ.mem_nhdsSet.mpr hCQ)
+  have hKU : K \ O ⊆ e ⁻¹' U :=
+    fun x hx => not_not.mp fun hn => hx.2 (hCO ⟨hx.1, hn⟩)
+  obtain ⟨δ, k, hδ, hδc, hδs, hδlip, hk, hm⟩ :=
+    exists_smallAmbientMorseOn_union he f hU (hK.diff hO) hKU
+      (hK.inter_right isClosed_closure) (hfQ.mono (inter_subset_right.trans hOQ)) ε hε
+  exact ⟨δ, k, hδ, hδc, hδs, hδlip, hk,
+    hm.mono fun x hx => (Classical.em (x ∈ O)).elim
+      (fun hxO => Or.inl ⟨hx, subset_closure hxO⟩) (fun hxO => Or.inr ⟨hx, hxO⟩)⟩
+
 /-- F l.587-598: construct a compactly supported ambient Morse increment with
 any prescribed positive Lipschitz bound. The original height must already be
 Morse on the protected exterior. The source here is compact and boundaryless;
 no assertion about the boundary strata of ball/cut surfaces is inferred. -/
-theorem exists_smallRelativeAmbientMorse
+theorem exists_smallRelativeAmbientMorse [CompactSpace M]
     {e : M → V} (he : Manifold.IsSmoothEmbedding I 𝓘(ℝ, V) ∞ e)
     (f : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯) {U : Set V} (hU : IsOpen U)
     (hfC : IsMorseOn I f (e ⁻¹' U)ᶜ) (ε : ℝ≥0) (hε : 0 < ε) :
