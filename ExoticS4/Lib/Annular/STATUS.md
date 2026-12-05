@@ -81,8 +81,8 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    constructs bar composition of strict dg bimodules, but explicitly leaves reassociation
    and its coherence open (K.0); no coherent dg bicategory trace (K.9) is constructed.
    Merged Route S PR #169 adds strict maps of bar composites, and #185 adds the natural
-   left-unit map; #193 adds the natural right-unit map. Draft #209 now owns K.0
-   reassociation/coherence. PR #192 constructs normalized general-dg ordinary and twisted
+   left-unit map; #193 adds the natural right-unit map. PR #209 supplies only a linear Fubini equivalence; dg reassociation and K.0
+   coherence remain open. Merged PR #192 constructs normalized general-dg ordinary and twisted
    trace tensor modules and their square-zero internal differential, but explicitly leaves
    the cyclic boundary, shuffle composition, category-valued trace, and dg Fubini open.
    It does not identify those modules with the positive matching chains above.
