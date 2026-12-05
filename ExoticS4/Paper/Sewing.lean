@@ -86,6 +86,30 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   locEnd : GComplex.Hom
     ((G.eval K.X K.o K.cutY).face.C.Hom (G.eval K.X K.o K.cutY).face.vacObj
       (G.eval K.X K.o K.cutY).face.vacObj) (R.Hom pt pt)
+  /-- The external words of the three bars as sweep words (X l.1997-2003): "An external word on
+  a knot page reads in its bar, up to conjugacy, as a word in a single link, companion or
+  free-pair group, or as the external circle `d` with either orientation. On page 45 use
+  every word." -/
+  extWord : ∀ i, K.bars.H i → sweeps.Word
+  /-- **The localization is at the pin** (node II.5; X l.2003-2005, 2022-2023): "For each such
+  word `g` we use the paired sweep `P_g(u)` ... The denominator test is to substitute for
+  `P_g(u)` the constant `p_g` given by the pinned squared trace"; the denominators are the
+  polynomials in these values "that evaluate to a nonzero value", and `R` is localized at
+  them. Recorded for the denominators of degree one in a single word: for a scalar `c`
+  different from the pinned squared trace `tr ρ(g)²`, the image in `R` of `P_g - c` on the
+  vacuum is invertible on cohomology.
+
+  The words are the two self circles (free-pair words) and the external circle of each bar,
+  and every word of the product bar `45`. The remaining external words of the knot bars
+  (words in the link group and in the companion group) are not available, because
+  `BarGroups` does not record the vertex groups. -/
+  pinned : ∀ (i : Fin 3) (g : K.bars.H i),
+    (i = 2 ∨ g = K.bars.selfA i ∨ g = K.bars.selfB i ∨ g = K.bars.ext i) →
+    ∀ c : k, c ≠ (pin.ρ i g).val.trace ^ 2 →
+      ∃ y z, (R.Hom pt pt).d y = 0 ∧
+        (R.comp pt pt pt).f (y ⊗ₜ locEnd.f (sweeps.vacValue (extWord i g) -
+          c • (G.eval K.X K.o K.cutY).face.C.id (G.eval K.X K.o K.cutY).face.vacObj)) =
+        R.id pt + (R.Hom pt pt).d z
   /-- The vacuum algebra of seam `i`. -/
   seamAlg : Fin 8 → DGCat k
   /-- The vacuum algebra of slot `e`. -/

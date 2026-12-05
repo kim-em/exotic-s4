@@ -85,7 +85,7 @@ are added here.
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |
 | C9 | `AnnularTheory k` | `Paper/Annular.lean` | `exists_annularTheory` (sorry); also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
-| C10 | `PolygonModule S` | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
+| C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
 | C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and the five dependent components | XL |
 
@@ -122,6 +122,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.11 | X l.8141-8144 | `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` | same | T | M | H.4 | todo | |
 | H.12 | | `GComplex.CohGE.of_quasiIsomorphic` | same | T | S | H.1 | done | via `GComplex.HProj`, `Hom.exists_mem_Hδ_of_mapH_mem`, `CohGE.of_surjective` |
 | H.13 | X l.8137-8155 | `survival_of_strict`, `SectorSplitting`, `sector_survival` | same | D+T | S | H.5-H.12, III.1 | done | the abstract survival lemma; proved from H.5-H.12 and III.1 |
+| H.14 | X l.8000-8001 | `DGFunctor.NatQuasiIso`, `DGFunctor.IsStrict.of_natQuasiIso` | `Lib/Homological/Filtration.lean` | D+T | M | H.4 | todo | strictness transported along a natural quasi-isomorphism; for the homological agent |
+| H.15 | | `GComplex.cohGE_of_cone`, `GComplex.injective_of_cone_cohGE` | same | T | S-M | H.1 | todo | long exact sequence of a cone; for the homological agent |
+| H.16 | X l.5155-5160, 6445-6447 | `GComplex.Filtration`, `.cohGE`, `.incl_zero_injective`, `GComplex.Filtered`, `GComplex.DoubleFiltered` | same | D+T | S | H.15, H.12 | done | proved from H.15 and H.12 |
 | A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
 | A.2 | X l.8177-8180 | `linearIndependent_pow_of_transcendental` | same | T | S | | done | |
 | A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | done | |
@@ -135,13 +138,16 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 |---|---|---|---|---|---|---|---|---|
 | K.2a | column filtration of a product totalization | `Strict.Tower`, `Tower.D`, `Tower.exists_extension`, `exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_extending` | `Lib/Strict/Totalization.lean` | D+T | S | | done | Mathlib only, no `sorry` |
 | K.2b | Hochschild cochain tower of a complex of bimodules | `Strict.Fam.cofree`, `Fam.next`, `Strict.Coeff`, `Coeff.tower`, `Coeff.exists_primitive_of_neg`, `exists_primitive_of_zeroth`, `exists_cocycle_of_natural`, `natural_of_cocycle` | `Lib/Strict/Cofree.lean`, `Lib/Strict/Hochschild.lean` | D+T | M | K.2a | done | arrows of the source treated as closed of degree 0; projective arrow modules |
-| K.2 | rigidity lemma, F l.1330-1340 | `DGCat.IsLinear`, `Strict.natCoeff`, `Strict.NoNegHom`, `Strict.rigidity_neg`, `rigidity_unique`, `rigidity_exists` | `Lib/Strict/NatTrans.lean` | D+T | S | K.2b | done | linear source, homological grading only; the totalization is a `Tower`, not a `GComplex` (a product is not the direct sum of its graded parts) |
-| K.2q | quantum-graded rigidity | | `Lib/Strict/` | T | S | K.2 | todo | restrict the tower to quantum degree 0; needed before K.5 |
+| K.2 | rigidity lemma, F l.1330-1340 | `DGCat.IsLinear`, `Strict.natCoeff`, `Strict.NoNegHom`, `Strict.rigidity_neg`, `rigidity_unique`, `rigidity_exists` | `Lib/Strict/NatTrans.lean` | D+T | S | K.2b | done | linear source, homological grading only; no `sorryAx` since H.1; the totalization is a `Tower`, not a `GComplex` (a product is not the direct sum of its graded parts) |
+| K.2q | quantum-graded rigidity, F l.1336-1340 | `LinCat`, `DGCat.toLin`, `DGCat.grLin`, `Strict.HomData`, `qCoeff`, `NoNegHomQ`, `qRigidity_neg`, `qRigidity_unique`, `qRigidity_exists` | `Lib/Strict/QGraded.lean`, `Lib/Strict/NatTrans.lean` | D+T | S | K.2 | done | source replaced by objects with formal quantum shifts; bigraded hypothesis; no `sorry`, no `sorryAx` |
 | K.0 | Bim: bimodules, dg functors as bimodules, 2-morphisms as `H^0` of the transformation tower, `barTensor` associativity | | `Lib/Strict/` | D+T | L | H.2, H.3, K.2 | todo | waits on H.2 (`barTensor.d_sq`), owned by the homological agent |
-| K.3 | generator reduction (Morita invariance of the transformation tower), F l.1328-1330 | | `Lib/Strict/` | T | M | K.0 | todo | |
-| F.6a | unipotence and dot-algebra lemmas, F l.1466-1491 | | `Lib/Strict/` | T | S+S | K.3 | todo | now a hard dependency of K.6 (blueprint-F 5.7, decision S5) |
+| K.3 | generator reduction, F l.1328-1330, for split generators under the rigidity hypothesis | `LinCat.Units`, `Strict.Split`, `Coeff.Unital`, `Coeff.exists_primitive_of_generators`, `Coeff.exists_cocycle_of_generators` | `Lib/Strict/Generators.lean` | D+T | M | K.2b | done | retracts of finite sums only, `H^0` and below; no `sorry` |
+| K.3m | Morita invariance of the transformation complex for perfect hulls (cones, all degrees) | | `Lib/Strict/` | T | M | K.0 | todo | waits on H.2 |
+| F.6a | unipotence and dot-algebra lemmas, F l.1466-1491 | `Strict.natTrans_pow_eq_zero_of_distinguished`, `natTrans_pow_eq_zero_of_retract` (triangle and retract steps, done) | `Lib/Strict/Unipotent.lean` | T | S+S | K.3 | todo | triangle and retract steps done; the dot-algebra half is open and needs the arc algebras of Lemma F:2.2; now a hard dependency of K.6 (blueprint-F 5.7, decision S5) |
 | K.9 | glued categories: relative tensor product and (twisted) trace of dg bicategories | | `Lib/Strict/` | D+T | L | K.0 | todo | twisted trace for a strict automorphism is what the cable space needs (blueprint-F 5.7, S4) |
-| K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 (combings) to be decided on paper first |
+| K.9b | excision of a disk along an arc for the planar algebra | | `Lib/Strict/` | T | M-L | K.1, K.9 | todo | blueprint-F 5.9 |
+| K.10a | `D(Sigma)`: link category of a thickened surface as a strict module over its collar categories | | `Lib/Strict/` | D+T | M | K.1, K.9 | todo | blueprint-F 5.9 item 2; this is what X l.5733-5739 uses |
+| K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 analysed in blueprint-F 5.9; item 4 there is open and decides whether a rectification node is needed |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
@@ -220,11 +226,11 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank` | `Paper/Annular.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | todo | |
+| II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank` | `Paper/Annular.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | in-progress (endgame interfaces: review item 10) | |
 | II.2 | formula (4.1) X l.1818-1832 | `AnnularTheory.surface`, `.fibre`, `.formula_4_1` | same | D+F | M + XL | II.1 | todo | only the bounds are typed |
 | II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_torus`) | |
 | II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
-| II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE |
+| II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl`, `.extWord`, `.pinned` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE; `pinned` ties `R` to the pin for degree-one denominators |
 | II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | |
 | II.7 | `W`, comparison X l.2254-2362 | `VacuumSewing.W`, `.zeroToW` | same | D | XL | II.6, F.24, F.25 | todo | NO FORMULA IN SOURCE |
 | II.8 | Theorem 5.B X l.2397-2691 | `VacuumSewing.torusBand`, `.line`, `.thm_5B_generate`, `.thm_5B_orthogonal` | same | D+F | XL | II.2-II.4, F.17, F.18, F.24, F.25 | todo | stacking and seam offsets not typed |
@@ -265,16 +271,16 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.defectUnit_invariant`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | DEFECT NOT TIED TO `Ann`: `RL(X) ≃ D ⊗ X` is untyped |
 | III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
-| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | todo | sketch in source |
-| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonModule.graph_estimate`, `.SH`, `.handleAlg`, `.classicalToHandle`, `.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo | bounds recorded as strictness |
+| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonData.layer`, `.handle_filtration` | same | D | XL | III.12, II.15 | todo | the terms `(p, n)` are `S_H`-modules; the double filtration is stated for the tested cofibre of `S_H → R_H` |
+| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonData.cor_8_4_layer`, `.cor_8_4_right`, `.SH`, `.handleAlg`, `.classicalToHandle`; `PolygonData.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo (fields), done (`cor_8_4`) | strictness of `S_H → R_H` is a theorem from the double filtration |
 | III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
 | III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
-| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | todo | |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | todo | `sewingLayer` is still not tied to a sewing complex (review item 11) |
 | III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
 | III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
 | III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
 | III.21 | involution `u_j` (10.1) X l.6359-6379 | `PolygonModule.sectors` | same | D | M | III.20 | todo | see IV.11 |
-| III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonModule.thm_10_6_N`, `.thm_10_6_Nf`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`, `.thm_10_6_positive` (vanishing of the negative-sector component) | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | todo | |
+| III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonData.thm_10_6_N`, `.afMod`, `.afCls`, `.word`, `.word_cohGE`, `.skel`, `.skel_zero`, `.skel_layer`, `.v0`, `.v0_lowest`; `PolygonData.thm_10_6_Nf`, `.cableScal_injective`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`; `PolygonModule.thm_10_6_positive` | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | todo (fields), done (theorems) | the injection is `A_f ↪ H_δ^0 V_{0,f}` (Proposition 9.3 and H.5) followed by the bar skeleta |
 
 ### Part IV (X Sections 11-13) and end-game
 
@@ -288,8 +294,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | IV.6 | Section 11.5 X l.7153-7468 | `PageEstimate.two_intersection` | same | F | L-XL | IV.3-IV.5, F.17 | todo | framing table from figures |
 | IV.7 | Section 11.6 X l.7469-7586 | `PageEstimate.crossing_stacks`, `PageEstimate.test_hasRelativeBound` | same | F, T | L | IV.4, IV.6 | done (theorem), todo (field) | |
 | IV.8 | Theorem 11.1 X l.6741-6752 | `PageEstimate.thm_11_1` | same | T | S | IV.2, IV.7 | done | |
-| IV.9 | "Theorem 11.1_f" X l.7624-7632, 7962-7964 | `PageEstimate.R3f`, `.omit3f`, `.omit3f_surj`, `.thm_11_1_f` | same | D+F | M | IV.8, III.15, F.24 | todo | needs writing in the source; not yet derived from IV.8 by a localization comparison (review item 11) |
-| IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | todo (fields), done (`sector_strict`) | sector by sector; commutativity is an equality of dg functors |
+| IV.9 | "Theorem 11.1_f" X l.7624-7632, 7962-7964 | `PageEstimate.R3f`, `.omit3f`, `.omit3f_surj`, `.loc3`, `.first_jet`, `.first_jet_cone`; `PageEstimate.thm_11_1_f` | same | D+F | M | IV.8, III.15, F.24 | todo (fields), done (`thm_11_1_f`) | the sentence X l.7687-7688, 7962-7964 is the two fields; the theorem follows from IV.8 |
+| IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | todo (fields), done (`sector_strict`) | sector by sector; `diagram` is a `DGFunctor.NatQuasiIso`, transported by H.14 |
 | IV.11 | sector decomposition X l.8039-8127 | `PolygonModule.sectors`, `PageEstimate.kO_plus`; A.5 | `Paper/Polygon.lean`, `Paper/Page.lean` | D+F | L | III.21, III.16 | todo | the involution is recorded as a `DGCat.SectorSplitting` of `R_f`, `N_f`, `K_f` |
 | IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | S | IV.9-IV.11, III.22, H.13 | done | proved from the fields through `DGCat.sector_survival` |
 | G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (theorems), todo (fields) | twelve lines in the source |
@@ -326,9 +332,11 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
    bundle" (X l.7330-7332). Not transcribable from the text.
 7. **IV.10.** "Both composites apply the inclusion `S_H → R_H`, sew the b-slots to `B` and
    insert the unit of `R_A`" (X l.7989-8001). Commutativity is recorded as an equality of dg
-   functors in each sign sector. If the construction only gives a homotopy between the two
-   composites, `PageEstimate.diagram` has to become a natural quasi-isomorphism and
-   `DGCat.sector_survival` needs a transport of relative bounds along it.
+   natural quasi-isomorphism of dg functors in each sign sector (`DGFunctor.NatQuasiIso`).
+   Before projection the two composites are the same map of bar constructions (X l.7998-8000);
+   the sector projections are localizations at idempotents that are central only on cohomology
+   (X l.8068-8073), so after projection only a comparison is available. Strictness is
+   transported by `DGFunctor.IsStrict.of_natQuasiIso` (H.14).
 8. **I.18.** The longitude trace of `K(p)` in the coordinates of the character curve is never
    displayed ("The longitude trace is polynomial in the meridian and product traces",
    X l.1100-1101). `h` is tied to a longitude element of the bar group (`BarGroups.long`).
@@ -355,9 +363,9 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | 8 (`SweepTheory` empty) | partly | `one`, `coeff_one` (`T_1 = 2`), `width_vac`; `leadingCone` removed and `leading` states invertibility of the leading coefficient itself. Words and widths are still abstract (a theory with all widths zero is not excluded): needs links as geometric objects in `FaceTheory`. |
 | 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`. The Heegaard surface and its disk systems need the three-manifold `H`. |
 | 10 (annular data disconnected) | partly | `lemma_7_9` is the actual cohomology statement (arc-group agent); the unused argument of `exists_annularTheory` is removed. The defect is still not the defect of a comparison functor, and `Ann` is not tied to the gluing theory. `AnnularTheory` is not used by `Main.lean`. |
-| 11 (chain links replaced by conclusions) | partly | `toClv` now composes `prop_6_5`, `locMid` and `vertA`. Open: `pin` does not occur in the fields of `VacuumSewing` (the localizations are data); `layer`, `sewingLayer` are not tied to `N`, `K`; `thm_10_6_injective` and `thm_11_1_f` are fields, not derived from Sections 8-10 and from Theorem 11.1. |
+| 11 (chain links replaced by conclusions) | mostly | `toClv` composes `prop_6_5`, `locMid`, `vertA`. `VacuumSewing.pinned` uses the pin. `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree` are theorems from finer fields (`first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`). Open: `sewingLayer` is not tied to a sewing complex; the finer fields are still statements about data (`layer`, `word`, `Wini`), not about formulas. |
 
-The detection conclusion uses: `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree`,
+The detection conclusion uses: the fields of `PolygonData` behind `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree`,
 `thm_10_6_positive`, `sectors`, `fin_torus`, `t_nonconstant` (C10); every field of C11 from
 `R3f` on; `thm_5A`, `torus_width_zero`, `vert_torus` (C8); `fromLasagna_torus` and
 `LasagnaTheory.invariance`, `sphere_rank` (C3; both are theorems of C5). Zero or empty data cannot satisfy these
