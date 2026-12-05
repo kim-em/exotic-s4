@@ -90,6 +90,7 @@ private theorem boundary_expandB (σ : Option Bool → Bool) :
   funext b
   cases b <;> rfl
 
+/-- The middle RII endomorphism: the two cancellations and their matching correction. -/
 def neck : resolution (P := P) (k := k) true false 0 ⟶ resolution true false 0 :=
   beta ≫ edgeA + edgeC ≫ gamma + beta ≫ edgeB ≫ edgeD ≫ gamma
 

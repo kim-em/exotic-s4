@@ -14,16 +14,20 @@ complex with the explicit RII diamond (F l.1272-1283).
 namespace ExoticS4.Gl2.Tangle.Cx.FourCube
 open CategoryTheory
 variable {A : Type*} [Category A] [Preadditive A]
+/-- The matrix object of the original two-crossing cube. -/
 abbrev obj (W : Bool × Bool → A) : Mat_ A := ⟨Bool × Bool, W⟩
+/-- The same four objects presented as an RII diamond. -/
 abbrev normal (W : Bool × Bool → A) : Mat_ A :=
   RIIDiamond.obj (W (false, false)) (W (true, false)) (W (false, true)) (W (true, true))
 
+/-- The diagonal forward change of presentation. -/
 def toMatrix (W : Bool × Bool → A) : obj W ⟶ normal W := fun p => match p with
   | (false, false) => fun | (false, false) => 𝟙 _ | _ => 0
   | (true, false) => fun | (true, false) => 𝟙 _ | _ => 0
   | (false, true) => fun | (false, true) => 𝟙 _ | _ => 0
   | (true, true) => fun | (true, true) => 𝟙 _ | _ => 0
 
+/-- The inverse diagonal change of presentation. -/
 def fromMatrix (W : Bool × Bool → A) : normal W ⟶ obj W := fun p => match p with
   | (false, false) => fun | (false, false) => 𝟙 _ | _ => 0
   | (true, false) => fun | (true, false) => 𝟙 _ | _ => 0
@@ -46,6 +50,7 @@ theorem from_to (W : Bool × Bool → A) : fromMatrix W ≫ toMatrix W = 𝟙 (n
   rcases p with ⟨(_ | _), (_ | _)⟩ <;> rcases q with ⟨(_ | _), (_ | _)⟩ <;>
     simp [toMatrix, fromMatrix]
 
+/-- The original cube with its supplied differential and homological degrees. -/
 def source (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
     (δ : obj W ⟶ obj W) (hd : IsHomog n n 1 δ) (hsq : δ ≫ δ = 0) : Cx A :=
   ⟨obj W, n, δ, hd, hsq⟩
@@ -68,12 +73,14 @@ theorem square {W : Bool × Bool → A} {n : Bool × Bool → ℤ}
     Limits.comp_zero, Limits.zero_comp, zero_add, add_zero] at h
   exact h
 
+/-- The RII diamond built from the four potentially nonzero differential entries. -/
 def target {W : Bool × Bool → A} {n : Bool × Bool → ℤ}
     {δ : obj W ⟶ obj W} (hd : IsHomog n n 1 δ) (hsq : δ ≫ δ = 0)
     (hdeg : ∀ p, n p = RIIDiamond.degree p) : Cx A :=
   RIIDiamond.complex (δ (false, false) (true, false)) (δ (false, false) (false, true))
     (δ (true, false) (true, true)) (δ (false, true) (true, true)) (square hd hsq hdeg)
 
+/-- The diagonal forward chain map to the four-term model. -/
 def toHom (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
     (δ : obj W ⟶ obj W) (hd : IsHomog n n 1 δ) (hsq : δ ≫ δ = 0)
     (hdeg : ∀ p, n p = RIIDiamond.degree p) :
@@ -104,6 +111,7 @@ def toHom (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
         zero_add, add_zero, Category.id_comp, Category.comp_id]
     all_goals exact d_zero hd hdeg _ _ (by decide)
 
+/-- The diagonal inverse chain map from the four-term model. -/
 def fromHom (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
     (δ : obj W ⟶ obj W) (hd : IsHomog n n 1 δ) (hsq : δ ≫ δ = 0)
     (hdeg : ∀ p, n p = RIIDiamond.degree p) :
@@ -134,6 +142,7 @@ def fromHom (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
         zero_add, add_zero, Category.id_comp, Category.comp_id]
     all_goals exact (d_zero hd hdeg _ _ (by decide)).symm
 
+/-- Identify a two-crossing complex with its four-term RII model (F l.1272-1283). -/
 def extractIso (W : Bool × Bool → A) (n : Bool × Bool → ℤ)
     (δ : obj W ⟶ obj W) (hd : IsHomog n n 1 δ) (hsq : δ ≫ δ = 0)
     (hdeg : ∀ p, n p = RIIDiamond.degree p) :
@@ -148,6 +157,7 @@ end ExoticS4.Gl2.Tangle.Cx.FourCube
 namespace ExoticS4.Gl2.Tangle.Cx
 open CategoryTheory
 variable {A : Type*} [Category A] [Preadditive A]
+/-- An object isomorphism induces an isomorphism of complexes concentrated in one degree. -/
 def singleIso {X Y : A} (e : X ≅ Y) (n : ℤ) : single X n ≅ single Y n where
   hom := singleMap e.hom n
   inv := singleMap e.inv n
