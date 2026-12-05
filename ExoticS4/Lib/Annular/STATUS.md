@@ -82,6 +82,10 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   `UnreducedDescent.lean` construct the unreduced cyclic differential, prove all-length
   square-zero before multilinearity, and descend it through every tensor relation.
   This differential is independent of the transported normalized differential.
+- `Hochschild/UnreducedInclusion.lean` proves that the existing inclusion of positive
+  cyclic tensors commutes with that independently constructed differential in every
+  length. This is an actual chain embedding; no cyclic normalization
+  quasi-isomorphism is inferred from it.
 - `Hochschild/UnreducedUnits.lean` proves actual source/target unit laws for
   homogeneous arrows and the identity-insertion contraction of the **open** raw
   internal/last-face bar complex, in every length. This does not contract the

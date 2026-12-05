@@ -11,6 +11,8 @@ import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.Normalization
+import ExoticS4.Lib.Annular.OrientedCore
+import ExoticS4.Lib.Annular.PlanarStack
 import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
@@ -58,6 +60,7 @@ import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxExpand
+import ExoticS4.Lib.Gl2.Tangle.CxNatural
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Diagram
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
@@ -96,6 +99,7 @@ import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
 import ExoticS4.Lib.Gl2.Tangle.Subdivision
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
@@ -143,6 +147,11 @@ import ExoticS4.Lib.Homological.Hochschild.LengthZero
 import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
+import ExoticS4.Lib.Homological.Hochschild.UnreducedBoundary
+import ExoticS4.Lib.Homological.Hochschild.UnreducedDescent
+import ExoticS4.Lib.Homological.Hochschild.UnreducedDifferential
+import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
+import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
@@ -279,8 +288,10 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.DiscPlacement
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FramedDiagram
 import ExoticS4.Lib.Movie.FramedPerturbation
 import ExoticS4.Lib.Movie.FramedVocabulary
@@ -290,6 +301,7 @@ import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkPole
+import ExoticS4.Lib.Movie.Motion
 import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection

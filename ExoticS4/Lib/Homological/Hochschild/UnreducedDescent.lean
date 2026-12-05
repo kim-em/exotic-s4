@@ -71,7 +71,7 @@ def evalPrefix {a b : C.Obj} (p : Path C a b) :
   (relations C).mkQ ∘ₗ Finsupp.lmapDomain k k
     (fun w : OpenWord (C := C) a b => cyclic C w.coeff (p.append w.path))
 
-@[simp] theorem evalPrefix_single {a b : C.Obj} (p : Path C a b)
+theorem evalPrefix_single {a b : C.Obj} (p : Path C a b)
     (w : OpenWord (C := C) a b) :
     evalPrefix p (Finsupp.single w 1) = tensor C (cyclic C w.coeff (p.append w.path)) := by
   simp [evalPrefix, tensor]
@@ -345,7 +345,7 @@ theorem boundary_relation_zero {x : Raw C} (hx : Relation C x) :
 def boundary (C : DGCat k) : Chains C →ₗ[k] Chains C :=
   lift C ((relations C).mkQ ∘ₗ rawBoundary C) (fun _ hx => boundary_relation_zero hx)
 
-@[simp] theorem boundary_mkQ (x : Raw C) :
+theorem boundary_mkQ (x : Raw C) :
     boundary C ((relations C).mkQ x) = (relations C).mkQ (rawBoundary C x) := rfl
 
 @[simp] theorem boundary_tensor (w : Word C) : boundary C (tensor C w) = boundaryEval w := by

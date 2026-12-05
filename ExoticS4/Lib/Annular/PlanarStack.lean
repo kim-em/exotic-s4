@@ -63,6 +63,9 @@ variable {R : Type} [CommRing R] {P : Gl2.Pigments R}
 def glue : FoamCat P k ((A ⊕ B) ⊕ (B ⊕ D)) ⥤ FoamCat P k (A ⊕ D) :=
   FoamCat.reglue seam ⋙ FoamCat.reindex exterior
 
+instance : (glue (P := P) (k := k) (A := A) (B := B) (D := D)).Additive :=
+  inferInstanceAs ((FoamCat.reglue seam ⋙ FoamCat.reindex exterior).Additive)
+
 /-- Stacking two planar generators at the specified cut. -/
 def obj (X : FoamCat P k (A ⊕ B)) (Y : FoamCat P k (B ⊕ D)) :
     FoamCat P k (A ⊕ D) := glue.obj (FoamCat.tensorObj X Y)
@@ -93,9 +96,9 @@ def pairing : Pairing (FoamCat P k (A ⊕ B)) (FoamCat P k (B ⊕ D))
   map_id := map_id
   map_comp := map_comp
   map_add_left f f' g := (congrArg glue.map
-    (FoamCat.tensor.map_add_left f f' g)).trans (glue.map_add _ _)
+    (FoamCat.tensor.map_add_left f f' g)).trans glue.map_add
   map_add_right f g g' := (congrArg glue.map
-    (FoamCat.tensor.map_add_right f g g')).trans (glue.map_add _ _)
+    (FoamCat.tensor.map_add_right f g g')).trans glue.map_add
 
 /-- The incoming end on the first middle boundary is now the end on the second. -/
 theorem middle_next_left (X : FoamCat P k (A ⊕ B)) (Y : FoamCat P k (B ⊕ D)) (b : B) :
