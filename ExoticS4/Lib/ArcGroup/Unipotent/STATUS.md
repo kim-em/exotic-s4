@@ -161,3 +161,12 @@ No contradiction with paper X was established. The fixed-weight restriction in
 X lines 4892–4901 checks out and is essential to the formal statements above.
 The route remains characteristic zero and does not address the paper's
 positive-characteristic assertion at lines 4830–4832.
+
+Validation for PR #128: both required cache-fetch commands succeeded; no Mathlib
+or TauCeti source was built. `nice -n 10 lake build` passed after rebasing onto
+`41f8140cf` (21,801 jobs). The new modules have no warnings. `#print axioms` for
+`d_weightProject`, `weightRelativeCohomologyVanishes`, `jetWeightEquiv`,
+`jetCochainPullback_d`, `currentJetTruncation_cochain`,
+`exists_jetWeightRelativeCochain_d_eq`, and
+`restrictedRelativeCohomologyVanishes` reports only `propext`, `Classical.choice`,
+and `Quot.sound`, without `sorryAx`.
