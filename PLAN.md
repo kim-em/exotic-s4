@@ -301,7 +301,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | todo (fields), done (`sector_strict`) | sector by sector; `diagram` is a `DGFunctor.NatQuasiIso`, transported by H.14 |
 | IV.11 | sector decomposition X l.8039-8127 | `PolygonModule.sectors`, `PageEstimate.kO_plus`; A.5 | `Paper/Polygon.lean`, `Paper/Page.lean` | D+F | L | III.21, III.16 | todo | the involution is recorded as a `DGCat.SectorSplitting` of `R_f`, `N_f`, `K_f` |
 | IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | S | IV.9-IV.11, III.22, H.13 | done | proved from the fields through `DGCat.sector_survival` |
-| G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | in-progress (sec13, Paper/Survival) | sec13 audits X 7989–8001 and 8162–8173; owns blueprint/sec12-13.md and replacement of four G.1 fields; coordinate Page/Sewing interfaces here |
+| G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | in-progress (sec13, Paper/Survival) | PR #92: marked ProductCap and universal cap_initial/cap_neutral/cap_vertical identities; preserve toClv and torusN/torusZero theorem API. Polygon fin_torus becomes theorem from fin_pair and single-pair scalar normalization. Page.diagram remains input until actual seam bars/rectification exist; proof audit in blueprint/sec12-13.md |
 | G.2 | Theorem 1.2 X l.269-272, 8156-8180 | `DetectionSetup.torus_detection` | `Paper/Detection.lean` | T | S | G.1, IV.12, III.19, A.1, A.2 | done | |
 | G.3a | Theorem 1.1(1) X l.273-280 | `DerivedGluingTheory.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
 | G.3b | Theorem 1.1(2), not diffeomorphic X l.281-293 | `LasagnaTheory.isEmpty_diffeo_of_linearIndependent`, `DetectionSetup.isEmpty_diffeo` | `Lib/Lasagna/Module.lean`, `Paper/Detection.lean` | T | S | G.3a, C5 | done | ordinary route |
@@ -322,10 +322,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
    "Thus the action includes the comparisons needed on strings of arbitrary length"). These
    complexes are data of `VacuumSewing`; Theorem 5.A is a field.
 3. **G.1.** X l.8162-8173. Theorem 6.8 is stated only as "vacuum-preserving" (X l.3742-3745);
-   "The vertical comparisons act away from the cap, and both they and the localization maps
-   preserve the units" (X l.8170-8171) is the whole argument that torus insertions are
-   preserved. The four fields `torus_width_zero`, `torus_vacuum`, `vert_torus`, `fin_pair` are
-   what that sentence must mean; none is a numbered statement in the source.
+   preservation of the empty vector alone does not imply preservation of torus pairs.
+   PR #92 replaces the four invented fields with a marked local product cap, universal
+   naturality in its coefficient (needed from X l.3764-3774), localization of length-zero
+   pairings, and the single-pair scalar normalization of Theorem 10.6. See
+   `blueprint/sec12-13.md` for the complete conditional proof and the construction debt.
+   `PageEstimate.diagram` still requires actual coherent seam bars and compatible dg models;
+   the audit gives its common-bar formula, not an unconditional proof for arbitrary DGCat data.
 4. **III.22.** "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is
    asserted where it is used. No field.
 5. **IV.9.** "Its estimate extends across first-jet inversion by restricting the localized test
