@@ -26,10 +26,13 @@ one parallel pair (X l.8164-8170; F:1.1(1),(4), F l.245-250, 267-280).
 This is local geometric input, still to be constructed from the gluing theory. In particular
 the insertion is a degree-zero chain map, not an arbitrary sequence of closed vectors. -/
 structure ProductCap (k : Type) [CommRing k] where
+  /-- The local cap coefficient complex (X l.8164-8170). -/
   C : GComplex k
+  /-- The cycle of the empty cap filling (X l.8164-8169). -/
   empty : C.V
   empty_closed : C.d empty = 0
   empty_deg : empty ∈ C.deg 0 0
+  /-- Insertion of one oppositely oriented parallel pair (X l.8164-8170). -/
   pair : GComplex.Hom C C
 
 namespace ProductCap

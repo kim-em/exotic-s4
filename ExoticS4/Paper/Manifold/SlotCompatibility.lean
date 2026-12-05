@@ -76,7 +76,7 @@ theorem stationaryRegionOSpaceChart_symm_eq
     (hf : p.1 ∉ punctures) (hw : p.2 ≠ 0 ∧ p.2 ≠ 1) (hU : p ∈ U) (hV : p ∈ V) :
     (stationaryRegionOSpaceChart U hfix).symm p =
       (stationaryRegionOSpaceChart V hfixV).symm p :=
-  congrArg bundleInclusion (stationaryRegionChart_symm_eq U hfix V hfixV p hf hw hU hV)
+  congrArg bundleOpenInclusion (stationaryRegionChart_symm_eq U hfix V hfixV p hf hw hU hV)
 
 /-- A fiber-only stationary region, written as an open region of the product. -/
 def stationaryFiberRegion (V : TopologicalSpace.Opens ℂ) :

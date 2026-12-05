@@ -124,6 +124,27 @@ including all homological and quantum degrees and the reduction map. Composition
 across quantum degrees is bundled in `Quantum.lean` and `QuantumFibre.lean` (K.1d, worker k1d). The matching
 comparison remains an obligation; it is not an assumption of this reduction.
 
+## Full dg composition before and after specialization (K.1d, k1d)
+
+`Quantum.lean` proves quantum-homogeneous matrix composition is bilinear, adds
+both degrees, and satisfies the commutator Leibniz rule. It extends composition
+to the full direct sums and proves the identity and associativity laws.
+`FoamCat.dgCatOn F` is a `DGCat` on any small family of actual foam complexes;
+`FoamCat.finDGCat` supplies canonical finite web and complex codes.
+
+`QuantumFibre.lean` descends homogeneous composition through the degree-aware
+T relation and proves reduction preserves full composition. Reduction is
+surjective on full Homs and on each bidegree. `FoamCat.Reduced.dgCatOn F` and
+`Reduced.finDGCat` have the actual reduced Hom complexes, in all degrees, with
+proved dg laws. Their object codes retain generic differentials; every tangle
+complex built in this layer specializes canonically. This construction does not
+assert that an arbitrary reduced differential has a generic square-zero lift.
+
+All definitions and proofs in these modules are free of sorry. The matching
+normal-form comparison is not assumed and remains open (K.1c/K.1d, F Lemma 2.2,
+l.1201-1247). `ForgetDegree.lean` is only a faithful equality-checking target for
+generic matrices; its supported matrices do not replace the foam lattices.
+
 ## Not done
 
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
@@ -190,26 +211,6 @@ comparison remain. All supplied definitions and proofs
 are free of sorry; none of those remaining obligations is assumed as a field.
 
 
-## Full dg composition before and after specialization (K.1d, k1d)
-
-`Quantum.lean` proves quantum-homogeneous matrix composition is bilinear, adds
-both degrees, and satisfies the commutator Leibniz rule. It extends composition
-to the full direct sums and proves the identity and associativity laws.
-`FoamCat.dgCatOn F` is a `DGCat` on any small family of actual foam complexes;
-`FoamCat.finDGCat` supplies canonical finite web and complex codes.
-
-`QuantumFibre.lean` descends homogeneous composition through the degree-aware
-T relation and proves reduction preserves full composition. Reduction is
-surjective on full Homs and on each bidegree. `FoamCat.Reduced.dgCatOn F` and
-`Reduced.finDGCat` have the actual reduced Hom complexes, in all degrees, with
-proved dg laws. Their object codes retain generic differentials; every tangle
-complex built in this layer specializes canonically. This construction does not
-assert that an arbitrary reduced differential has a generic square-zero lift.
-
-All definitions and proofs in these modules are free of sorry. The matching
-normal-form comparison is not assumed and remains open (K.1c/K.1d, F Lemma 2.2,
-l.1201-1247). `ForgetDegree.lean` is only a faithful equality-checking target for
-generic matrices; its supported matrices do not replace the foam lattices.
 
 ## Sweep-around (K.7, k7)
 
@@ -228,14 +229,29 @@ of RIII representatives establish it. `SweepAround/ZeroCrossing.lean` checks MWW
 term vanishes and the circle-dot term is +identity. Both shifted component composites
 are +identity before specialization. `scripts/check-sweep-around.py` independently computes
 both pigment coefficients over Q(i) at T=1/4, and detects negating either component.
-This sphere coefficient cannot distinguish X+Y from Y-X; transporting MWW’s dot conventions
-to the shaded R1 matrices is still required, and no full R1 chain-map sign is certified here.
-All three Lean modules are free of sorry.
+This sphere coefficient cannot distinguish X+Y from Y-X.
+
+`SweepAround/DotTransport.lean` supplies the missing sign-sensitive check. The shaded
+`Y-X` decorated cup and cap kill the curl saddle, and both cup/cap normalization composites
+are +identity. The shaded `X+Y` decorated cup fails the saddle kernel equation: its
+constant-colour coefficient is `r_s²`, a unit and therefore nonzero over any nontrivial
+coefficient ring. The corresponding undecorated-boundary saddle entry is `r_s³`.
+`scripts/check-sweep-around.py` checks both decorated cup and cap kernel equations over
+Q(i), distinguishing the two relative signs that the sphere test cannot distinguish.
+The module also proves dot transport through every supported matrix when the marked
+pigment is preserved; outgoing and incoming boundary transport consequently hold for every
+actual generated foam, without an extra support assumption. These are matrix component
+checks, not newly defined normalized Reidemeister maps. They are compatible with the curl
+components of #164 and intended for reuse by the normalized-map work in #155.
+The geometric identification of MWW's oriented `X+Y` dots with shaded dots remains open;
+no contradiction in MWW Section 3.3, lines 505–509 of `k7-mww.txt`, is asserted.
+All four sweep modules are free of sorry.
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
-preservation of the half-state along nonzero RIII paths; dot transport; and relative
+preservation of the half-state along nonzero RIII paths; geometric identification of marked
+dots with boundary labels (the boundary matrix transport is proved); and relative
 almost-braid reduction/conjugacy. Mixed-sign RIII maps are needed, beyond the uniform-sign
 braid endpoints currently available. MWW Theorem 1.1 is not asserted for arbitrary supplied
 movies. F lines 1294–1302's ball-presentation independence needs this spherical input in

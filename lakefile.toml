@@ -2,6 +2,9 @@ name = "exotic-s4"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["ExoticS4"]
+lintDriver = "batteries/runLinter"
+# Check every module in one environment instead of repeatedly loading each glob match.
+lintDriverArgs = ["ExoticS4.CILint"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
