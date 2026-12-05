@@ -23,9 +23,11 @@ open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar
 
+/-- Use the constructed `OSpace` charts on the underlying open gluing. -/
 noncomputable local instance : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
   inferInstanceAs (ChartedSpace (ℂ × ℂ) OSpace)
 
+/-- The underlying open gluing has the constructed `OSpace` smooth structure. -/
 local instance : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenGlue fillGlue) :=
   inferInstanceAs (IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ OSpace)
 
