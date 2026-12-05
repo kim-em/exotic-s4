@@ -129,6 +129,10 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
+import ExoticS4.Lib.Gluing.SweepAlgebra.TracePoint
+import ExoticS4.Lib.Gluing.SweepAlgebra.TraceQuotient
+import ExoticS4.Lib.Gluing.SweepAlgebra.TraceRealization
+import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
 import ExoticS4.Lib.Gluing.Theory
