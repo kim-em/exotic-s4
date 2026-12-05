@@ -194,10 +194,12 @@ The output controls actual sheet differences for every chart-pair core. -/
 structure SupportedProjectionAtlasPerturbation {ι : Type*}
     (π : V →L[ℝ] W) (e e₁ : ι → ℝ × X → V)
     (Q : ι → Set (ℝ × (X × X))) (U : Set V) where
+  /-- The common actual ambient displacement, smooth in space and movie time. -/
   displacement : ℝ × V → V
   smooth : ContDiff ℝ ∞ displacement
   compact : HasCompactSupport displacement
   support : tsupport displacement ⊆ Ioo 0 1 ×ˢ U
+  /-- A uniform Lipschitz bound for the displacement on space-time. -/
   bound : ℝ≥0
   lipschitz : LipschitzWith bound displacement
   small : bound < 1
