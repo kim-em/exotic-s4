@@ -29,7 +29,9 @@ local instance : Fact (Module.finrank ℝ E4 = 3 + 1) := ⟨by simp⟩
 /-- A specified pole outside the actual spherical carrier, not outside a surrogate
 polygonal link. F l.590–591. -/
 structure LinkPole (L : FramedLink) where
+  /-- The specified point of the original unit sphere used as projection centre. -/
   point : sphere (0 : E4) 1
+  /-- The entire original spherical link avoids this projection centre. -/
   avoids : (point : E4) ∉ linkSupport L
 
 /-- Every supplied framed link has an admissible stereographic chart. -/
