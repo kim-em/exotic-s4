@@ -23,41 +23,65 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
 | `Basis.lean` | `Pigments.dotted π S = λ_π ∏_{C ∈ S} X_C` lies in `homSub k π`; `dotted_injective`: the `dotted π S` are linearly independent over `R`, by orthogonality of characters on colourings constant on cycles; `homSub_eq_span`: `homSub k π` is the `k`-span of the `T^j · dotted π S`. |
 | `Laurent.lean` | `Pigments.laurent i hi`: the pigments `t`, `i t` in `K[t, t⁻¹]`, so `Pigments` is inhabited. |
 | `Free.lean` | `linearIndependent_tee_pow_mul_dotted` and `homBasis`: for `T` transcendental over `k`, the `T^j · dotted π S` are a `k`-basis of `homSub k π` (so the `dotted π S` are a `k[T]`-basis). `Pigments.laurent_transcendental`: holds for the Laurent pigments over a domain. `card_filter_degree`: the count of `S` with `m - c + 2|S| = q`, which is the skeleton's `arcRank m c q`. |
-| `Arc.lean` | `Pigments.dotAlg`, `Pigments.homSub`, and the `k`-linear category `Arc P k O` (objects: permutations of `O`; `Hom(a,b) = λ_{b⁻¹a} 𝔸`). |
+| `Fibre.lean` | `Arc₀ P k O`: the fibre `T = 0` (Khovanov's arc category) as the quotient category of `Arc` by morphisms divisible by `T`, with `Preadditive` and `Linear k`; `Arc₀.reduce`, `Arc₀.map_eq_zero_iff`; `Arc₀.dotted₀Basis`: for `T` transcendental the classes of the `dotted π S` are a `k`-basis of `Hom₀(a, b)`. |
+| `Rank.lean` | `Arc₀.circles`, `Arc₀.degree`, `Arc₀.homDeg hT a b q` (span of the classes of dotted generators of quantum degree `q = m - c + 2|S|`), `A## API for layer 2 (`Tangle/`)
+
+- Deformed theory over `k[T]`: `Arc P k O`, a `Linear k` category; `a ⟶ b` is the submodule
+  `P.homSub k (b.perm⁻¹ * a.perm)` of functions on colourings, `(f ≫ g).val = f.val * g.val *
+  P.theta`, `(𝟙 a).val = P.lam 1`. `T` acts by `Arc₀.teeMul`.
+- Khovanov theory: `Arc₀ P k O` with `Arc₀.reduce P k O : Arc P k O ⥤ Arc₀ P k O` (full,
+  `Linear k`). Define morphisms upstairs and reduce.
+- Concrete parameters: `P = Pigments.laurent i hi` over `K = ℚ(i)` (any domain with `i² = -1` and
+  `2` invertible), `k = ℚ`; `hT = Pigments.laurent_transcendental i hi hinj`.
+- Every morphism `a ⟶ b` is `λ_π` times an element of the dot algebra, `π = b⁻¹ a`
+  (`Pigments.mem_homSub`), with basis `T^j · dotted π S` (`Pigments.homBasis`,
+  `Arc₀.dotted₀Basis`). The minimal cobordism is `dotted π ∅ = λ_π`; see `weight` for the normal
+  form of a composite (handle element `2X` per genus, `X_C + X_{C'}` per split).
 
 ## Not done, and what is only argued in prose
 
-1. **Identification with the cobordism composition.** That `f ≫ g = f g Θ` is the composition
-   of Khovanov's arc algebra is explained in the module docstring of `Colour.lean` (idempotent
-   basis of `k[c][X]/(X² - c²)`), not formalized. Nothing downstream needs it as a theorem if the
-   arc category is taken as the definition, but faithfulness to F l.1191-1195 (webs and foams)
-   rests on that argument and on Beliakova-Hogancamp-Putyra-Wehrli, arXiv:1903.12194, Thm 1.2.
-2. **Freeness and rank** (F:2.2 formula). Independence over `R` is `dotted_injective` and spanning over
-   `k` by `T^j · dotted π S` is `homSub_eq_span`. Still to prove: (b) for `Pigments.laurent`, `tee = t⁴/4` is transcendental over `k`, so the `dotted π S` are a
-   `k[T]`-basis; (c) the rank formula `arcRank` in each quantum degree.
-3. **Quantum grading.** `deg λ_π = |O| - #cycles(π)`, `deg X = 2`, `deg T = 4`, `deg Θ = 0` in the
-   convention of F:2.2; with `deg t = 1` this is the `t`-degree shifted by `|O|`.
-4. **The fibre `T = 0`.** The category above is the lattice over `k[T]` inside the generic fibre
-   (`u` invertible). Khovanov theory is `homSub / T · homSub`. Needs item 2.
-5. **Noncrossing matchings.** `Arc` allows all permutations. The disk category on `2m` points is
-   the full subcategory on noncrossing matchings (odd-to-even bijections). Connect to
-   `ExoticS4.Matching` and `Matching.circleCount`: the circles of `a ∪ b̄` are the cycles of
-   `b⁻¹ a` on odd points.
-6. **`FunctorialGl2Theory`.** `hom_rank` uses `Module.finrank` and
-   `FunctorialGl2Theory.end_web` is false as stated (`astra-skeleton-review.md` item 7). Do not
-   prove `end_web`; the interface needs finiteness fields or the actual graded Hom identification
-   before an instance is built. `disk m` should be `Arc` on noncrossing matchings at `T = 0`,
-   with `Hom` complexes concentrated in `h = 0`; `generate` then needs the perfect closure, not
-   just the arc category, as `DGCat`.
-7. **Signs.** The arc category is that of a commutative Frobenius algebra, so it carries no sign
+1. **(b) Identification with the cobordism composition.** Proved: `lam_mul_lam_mul_theta`, which
+   says that on each component (orbit `K` of `⟨ρ, τ⟩`) the composite of `λ_ρ a` and `λ_τ b` is
+   `λ_{τρ}` times the product `a b` (merge), times `(2X)^{g(K)}` (handle element of
+   `k[X]/(X² - T)` to the genus), times `∏ (X_C + X_root)` over the non-root circles of `τρ` in
+   `K` (iterated comultiplication `Δ(x) = x (X ⊗ 1 + 1 ⊗ X)`). This is the normal form of the
+   value of the Frobenius-algebra TQFT on a connected cobordism of genus `g(K)`, with
+   `g(K)` fixed by `|K| + 2 = n_ρ + n_τ + n_{τρ} + 2g` (`orbitGenus_spec`).
+   Not proved: a saddle-by-saddle definition of Khovanov's composition (`m` saddles along the
+   arcs of `b`) and its equality with this normal form. That needs (i) the normal-form theorem
+   for 2D TQFTs in the form "any order of the `m` saddles gives merge, handle^g, split", and
+   (ii) that the saddle cobordism over `K` has Euler characteristic `-|K|`. TauCeti's
+   `Khovanov/{Merge, Split, Frobenius}` and `NilPreFoam/Evaluation` are the natural tools.
+   Also not formalized: the equivalence of gl₂ foams with Bar-Natan cobordisms
+   (Beliakova-Hogancamp-Putyra-Wehrli, arXiv:1903.12194, Thm 1.2) that F l.1213-1219 relies on.
+2. **Grading.** `Arc₀.homDeg` is defined through the basis. Not proved: the pieces form an
+   internal direct sum (follows from `dotted₀Basis` by partitioning the index set); composition is
+   additive in the degree (follows from `lam_mul_lam_mul_theta` and
+   `∑_K 2 (g(K) + n_{τρ}(K) - 1) = m - c_ρ - c_τ + c_{τρ}`). An intrinsic alternative: for graded
+   pigments (`r b` of degree 1), `f` has degree `d` when its values have degree `d - m`.
+3. **Noncrossing matchings.** `Arc` allows all permutations of `O`. To link with the skeleton's
+   `Matching m` (involutions of `Fin (2 * m)`): (i) a noncrossing matching sends odd points to
+   even points (the points strictly between `i` and `σ i` are matched among themselves), so it
+   gives a bijection odd → even, hence a permutation of `Fin m`; (ii) the orbits of `⟨a.σ, b.σ⟩`
+   on `Fin (2 * m)` correspond to the cycles of `b⁻¹ a` on odd points, so
+   `Matching.circleCount a b = Arc₀.circles`. Neither is formalized.
+4. **`FunctorialGl2Theory` instance (C1).** Needs item 3, then `disk m` as a `DGCat` with Hom
+   complexes `Arc₀` Homs in `h = 0` graded by `homDeg`, and `generate` (which needs the perfect
+   closure, or a proof that the matching objects generate the chosen `DGCat` in the skeleton's
+   sense). `end_web` and the `hom_finite` field are handled in
+   https://github.com/kim-em/exotic-s4/pull/22 (another agent); `finrank_homDeg` and the
+   `Module.Finite` instance supply those fields.
+5. **Signs.** The arc category is that of a commutative Frobenius algebra, so it carries no sign
    choices. The gl₂ signs of Blanchet and Ehrig-Tubbenhauer-Wedrich (arXiv:1703.06691) enter in
+   layer 2, in the saddle maps of the crossing complexes and the Reidemeister and movie maps.
+
+  choices. The gl₂ signs of Blanchet and Ehrig-Tubbenhauer-Wedrich (arXiv:1703.06691) enter in
    layer 2, in the saddle maps of the crossing complexes and the Reidemeister and movie maps.
    Nothing about sign-correct functoriality is established yet.
 
 ## Next layers
 
-- **Layer 1b**: items 2-5; additive graded envelope and bounded complexes over `Arc`
-  (Mathlib `CochainComplex`, or the skeleton's `GComplex`/`DGCat`).
+- **Layer 1b**: items 1-4 above; additive graded envelope and bounded complexes over `Arc₀`.
 - **Layer 2 (K.1)**: planar composition. Flat tangles act on colourings by restriction along the
   strands, so a planar arc diagram is a multilinear map of colour functions; crossings are cones
   of saddles with the framing shift of F l.1272-1283 (positive crossing: oriented smoothing at
