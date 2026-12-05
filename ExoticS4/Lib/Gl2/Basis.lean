@@ -16,7 +16,8 @@ linearly independent over the constants `R`, for any pigments. On the colouring 
 on cycles with values `s`, `b_S` is a unit times the character `∏_{C ∈ S} (-1)^{s C}`, and
 characters of `(ℤ/2)^{cycles}` are orthogonal.
 
-Spanning, and freeness over `k[T]` for pigments with `T` transcendental, are not proved here.
+`homSub_eq_span` is the spanning half: `Hom` is spanned over `k` by the `T^j b_S`. Freeness over
+`k[T]` for pigments with `T` transcendental is not proved here.
 -/
 
 @[expose] public section
@@ -143,6 +144,79 @@ theorem dotted_injective (π : Perm O)
       ((isUnit_of_invertible (2 : R)).pow _)
   rw [mul_assoc] at key'
   exact hunit.mul_left_eq_zero.1 key'
+
+/-- On the support of `λ_π`, a dot may be moved to the chosen point of its cycle. -/
+theorem lam_mul_dot (π : Perm O) (p : O) :
+    P.lam π * P.dot p = P.lam π * P.dot (Quotient.mk (Perm.SameCycle.setoid π) p).out := by
+  funext σ
+  by_cases h : π ∈ colourStabilizer σ
+  · rw [Pi.mul_apply, Pi.mul_apply, dot, dot, eq_of_sameCycle h (sameCycle_out π p)]
+  · rw [Pi.mul_apply, Pi.mul_apply, P.lam_apply_of_not_mem h, zero_mul, zero_mul]
+
+open Classical in
+/-- Multiplying a dotted generator by a dot gives a dotted generator, or `T` times one. -/
+theorem dot_mul_dotted (π : Perm O) (p : O) (S : Finset (Quotient (Perm.SameCycle.setoid π))) :
+    P.dot p * P.dotted π S =
+      if Quotient.mk _ p ∈ S then P.tee * P.dotted π (S.erase (Quotient.mk _ p))
+      else P.dotted π (insert (Quotient.mk _ p) S) := by
+  rw [dotted, mul_left_comm, ← mul_assoc, P.lam_mul_dot, mul_assoc]
+  split_ifs with h
+  · rw [dotted, ← Finset.mul_prod_erase S _ h, ← mul_assoc (P.dot _), P.dot_mul_dot]
+    ring
+  · rw [dotted, Finset.prod_insert h]
+
+variable (k : Type*) [CommRing k] [Algebra k R]
+
+/-- The `k`-span of the generators `T^j b_S`. -/
+noncomputable def dottedSpan (π : Perm O) : Submodule k (ColFun O R) :=
+  Submodule.span k (Set.range fun x : ℕ × Finset (Quotient (Perm.SameCycle.setoid π)) =>
+    P.tee ^ x.1 * P.dotted π x.2)
+
+/-- **Spanning.** `Hom` is spanned over `k` by the dotted generators times powers of `T`
+(F l.1217-1232). -/
+theorem homSub_eq_span (π : Perm O) : P.homSub k π = P.dottedSpan k π := by
+  classical
+  apply le_antisymm
+  · have hmul : ∀ a ∈ P.dotAlg k O, ∀ x ∈ P.dottedSpan k π, a * x ∈ P.dottedSpan k π := by
+      intro a ha
+      induction ha using Algebra.adjoin_induction with
+      | mem a ha =>
+        intro x hx
+        induction hx using Submodule.span_induction with
+        | mem x hx =>
+          obtain ⟨⟨j, S⟩, rfl⟩ := hx
+          rcases ha with rfl | ⟨p, rfl⟩
+          · exact Submodule.subset_span ⟨(j + 1, S), by simp only [pow_succ]; ring⟩
+          · rw [mul_left_comm, P.dot_mul_dotted]
+            split_ifs
+            · exact Submodule.subset_span ⟨(j + 1, _), by simp only [pow_succ]; ring⟩
+            · exact Submodule.subset_span ⟨(j, insert (Quotient.mk _ p) S), rfl⟩
+        | zero => rw [mul_zero]; exact zero_mem _
+        | add x y _ _ hx hy => rw [mul_add]; exact add_mem hx hy
+        | smul r x _ hx => rw [mul_smul_comm]; exact Submodule.smul_mem _ r hx
+      | algebraMap r =>
+        intro x hx
+        rw [← Algebra.smul_def]
+        exact Submodule.smul_mem _ r hx
+      | add a b _ _ iha ihb =>
+        intro x hx
+        rw [add_mul]
+        exact add_mem (iha x hx) (ihb x hx)
+      | mul a b _ _ iha ihb =>
+        intro x hx
+        rw [mul_assoc]
+        exact iha _ (ihb x hx)
+    intro f hf
+    obtain ⟨a, ha, rfl⟩ := P.mem_homSub.1 hf
+    rw [mul_comm]
+    refine hmul a ha _ (Submodule.subset_span ⟨(0, ∅), ?_⟩)
+    simp [dotted]
+  · rw [dottedSpan, Submodule.span_le]
+    rintro _ ⟨⟨j, S⟩, rfl⟩
+    refine P.mem_homSub.2 ⟨P.tee ^ j * ∏ C ∈ S, P.dot C.out,
+      mul_mem (pow_mem P.tee_mem _) (prod_mem fun _ _ => P.dot_mem _), ?_⟩
+    simp only [dotted]
+    ring
 
 end Pigments
 

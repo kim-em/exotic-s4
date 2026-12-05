@@ -20,7 +20,7 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
 |---|---|
 | `OrbitGenus.lean` | `exists_genus`: on each orbit `K` of `⟨ρ, τ⟩`, `|K| + 2 = n_ρ + n_τ + n_{τρ} + 2g` with `g : ℕ`. Uses TauCeti's Euler bound for pairs of permutations. |
 | `Colour.lean` | `Pigments`, the functions `dot`, `tee`, `theta`, `lam`; `dot_mul_dot : X_p² = T`; `weight`; `lam_mul_lam_mul_theta : λ_ρ λ_τ Θ = λ_{τρ} · weight`. |
-| `Basis.lean` | `Pigments.dotted π S = λ_π ∏_{C ∈ S} X_C` lies in `homSub k π`; `dotted_injective`: the `dotted π S` are linearly independent over `R`, by orthogonality of characters on colourings constant on cycles. |
+| `Basis.lean` | `Pigments.dotted π S = λ_π ∏_{C ∈ S} X_C` lies in `homSub k π`; `dotted_injective`: the `dotted π S` are linearly independent over `R`, by orthogonality of characters on colourings constant on cycles; `homSub_eq_span`: `homSub k π` is the `k`-span of the `T^j · dotted π S`. |
 | `Laurent.lean` | `Pigments.laurent i hi`: the pigments `t`, `i t` in `K[t, t⁻¹]`, so `Pigments` is inhabited. |
 | `Arc.lean` | `Pigments.dotAlg`, `Pigments.homSub`, and the `k`-linear category `Arc P k O` (objects: permutations of `O`; `Hom(a,b) = λ_{b⁻¹a} 𝔸`). |
 
@@ -31,10 +31,8 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    basis of `k[c][X]/(X² - c²)`), not formalized. Nothing downstream needs it as a theorem if the
    arc category is taken as the definition, but faithfulness to F l.1191-1195 (webs and foams)
    rests on that argument and on Beliakova-Hogancamp-Putyra-Wehrli, arXiv:1903.12194, Thm 1.2.
-2. **Freeness and rank** (F:2.2 formula). Independence over `R` is `dotted_injective`. Still to
-   prove: (a) spanning, `homSub k π = span_{k[tee]} {dotted π S}` (use `dot_mul_dot`, and that
-   on `π`-invariant colourings dots on one cycle agree, so `λ_π X_p = λ_π X_{[p].out}`);
-   (b) for `Pigments.laurent`, `tee = t⁴/4` is transcendental over `k`, so the `dotted π S` are a
+2. **Freeness and rank** (F:2.2 formula). Independence over `R` is `dotted_injective` and spanning over
+   `k` by `T^j · dotted π S` is `homSub_eq_span`. Still to prove: (b) for `Pigments.laurent`, `tee = t⁴/4` is transcendental over `k`, so the `dotted π S` are a
    `k[T]`-basis; (c) the rank formula `arcRank` in each quantum degree.
 3. **Quantum grading.** `deg λ_π = |O| - #cycles(π)`, `deg X = 2`, `deg T = 4`, `deg Θ = 0` in the
    convention of F:2.2; with `deg t = 1` this is the `t`-degree shifted by `|O|`.
