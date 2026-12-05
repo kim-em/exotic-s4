@@ -98,7 +98,9 @@ theorem gradePart_comp {f : M ⟶ N} {g : N ⟶ K} (hf : Filtered dM dN f)
 particular the two gradings may have opposite signs on corresponding webs. The
 agreement field is only about grade-preserving components, as in MWW Proposition 3.13. -/
 structure FilteredComparison (pM mM : M.ι → ℤ) (pN mN : N.ι → ℤ) where
+  /-- The specified front passage matrix, in MWW Proposition 3.13. -/
   front : M ⟶ N
+  /-- The specified back passage matrix, in MWW Proposition 3.13. -/
   back : M ⟶ N
   front_filtered : Filtered pM pN front
   back_filtered : Filtered mM mN back
