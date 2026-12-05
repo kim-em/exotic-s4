@@ -88,7 +88,8 @@ def lieFirstCohomologyEquivLowDegree :
 
 section Rational
 variable (k A : Type) [CommRing k] [CommRing A] [Bialgebra k A]
-local instance : Comodule k A k := Comodule.trivial
+/-- Trivial coefficients for rational-to-CE differentiation. -/
+local instance rationalCECoefficients : Comodule k A k := Comodule.trivial
 
 /-- Differentiation from actual rational first cohomology to actual categorical CE first
 cohomology. -/
@@ -102,7 +103,8 @@ end Rational
 section Connected
 variable (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgebra k H]
   [Algebra.FiniteType k H]
-local instance : Comodule k H k := Comodule.trivial
+/-- Trivial coefficients for the connected-group first-cohomology comparison. -/
+local instance connectedCECoefficients : Comodule k H k := Comodule.trivial
 
 /-- Connected finite-type affine groups in characteristic zero have injective first-cohomology
 differentiation into the low-degree quotient. -/
@@ -131,7 +133,8 @@ variable (k M : Type) [Field k] [CharZero k] [AddCommGroup M] [Module k M] [Modu
 local notation "S" => SymmetricAlgebra k M
 local notation "T" => TangentLie k S
 local notation "V" => TrivialLieModule k T k
-local instance : Comodule k S k := Comodule.trivial
+/-- Trivial coefficients for the vector-group CE comparison. -/
+local instance vectorCECoefficients : Comodule k S k := Comodule.trivial
 
 /-- For finite-dimensional vector groups in characteristic zero, first-cohomology differentiation
 into the actual CE complex is bijective. -/
