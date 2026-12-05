@@ -133,7 +133,7 @@ theorem contMDiffOn_stationaryRegionChart_symm :
 
 /-- The same product chart in the corner-filled manifold `O°`. -/
 noncomputable def stationaryRegionOSpaceChart : OpenPartialHomeomorph OSpace (ℂ × ℂ) :=
-  bundleInclusion.symm.trans (stationaryRegionChart U hfix)
+  bundleOpenInclusion.symm.trans (stationaryRegionChart U hfix)
 
 /-- Corner filling leaves the stationary coordinate range intact. -/
 theorem stationaryRegionOSpaceChart_target :

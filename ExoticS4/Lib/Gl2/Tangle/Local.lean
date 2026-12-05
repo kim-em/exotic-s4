@@ -169,7 +169,7 @@ namespace Web
 variable {C E : Type} {R : Type*} [CommRing R] [Fintype E] [DecidableEq E]
   (P : Pigments R) (W : Web C E) [Invertible (2 : R)]
 /-- Two dots on an arc act by the equivariant parameter. -/
-theorem dotMat_mul_dotMat (p : E) :
+private theorem dotMat_mul_dotMat (p : E) :
     W.dotMat P p ⬝ W.dotMat P p = P.tee (fun _ : E => false) • W.proj := by
   ext σ τ
   by_cases h : σ = τ <;> simp [dotMat, proj, h]
