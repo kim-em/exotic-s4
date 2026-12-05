@@ -4,7 +4,7 @@ Paper X, Part III, Sections 8-10: handles, the cable space and the polygon modul
 module
 
 public import ExoticS4.Paper.Sewing
-public import ExoticS4.Paper.Annular
+public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Lib.Homological.Filtration
 
@@ -46,6 +46,9 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   Proposition 8.1 and Lemma 8.2 (node III.12; X l.4971-5073): "`H^*(D_+)` vanishes below
   degree 2, `M = H²(D_+)` has no invariants". -/
   annular : AnnularTheory k
+  /-- The annular theory is that of the gluing theory `G`: Claim 4.0 (node II.1;
+  X l.1752-1760). -/
+  annularTie : AnnularComparison G.gl2 annular
   /-- The arc ring `S_H` of the free-pair character variety of the handles (Corollary 8.4). -/
   SH : Type
   [shRing : CommRing SH]
