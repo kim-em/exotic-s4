@@ -107,7 +107,7 @@ negative `101`, on both sides, by five subdivision cylinders and local delooping
 `ThreeDelooping.lean` now lifts that vertex isomorphism to the whole cube by explicit
 forward and inverse chain maps, with exact identity round trips. Its `deloopedComplex`
 has nine summands, retains each original homological degree, and has entries
-`projection ≫ original differential ≫ inclusion`; it introduces no new edges between
+`vertex inverse ≫ original differential ≫ vertex forward`; it introduces no new edges between
 originally disconnected vertices. These are basis changes for individual cubes, not the
 normalized R3 forward and inverse maps between the two words. Gaussian pivot identities,
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
