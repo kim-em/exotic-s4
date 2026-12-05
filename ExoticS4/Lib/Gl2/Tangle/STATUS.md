@@ -97,6 +97,90 @@ matrices remain pending in #258, so MM5 stays blocked. MM6–MM15 are already
 claimed by mmB/mmC; no overlapping row was taken. No contradiction with F
 l.1272–1283 or Bar-Natan §8.3 was found in this continuation.
 
+## Algebraic symmetry templates (mmA, #274)
+
+`Dual.lean`, `CxDual.lean` and `Movie/Symmetry.lean` provide reusable,
+scalar-preserving transport. They contain no new admitted theorem or axiom.
+The exact conventions are:
+
+* `FoamCat.dualObj` retains the shaded web and negates the stored quantum
+  shift. `dualMap` transposes a foam. `dualHomEquiv` is a `k`-linear
+  bijection of the actual generated Hom lattices, not just generic fibres.
+  Closing cuts and regluing commute with these maps. Tensor foam matrices
+  transpose without a scalar; their object shifts negate additively.
+* `Cx.dual F` for an additive `F : Aᵒᵖ ⥤ B` negates homological degree
+  and transposes the differential. This is the **unsigned opposite-complex
+  convention**. `Cx.dualHom`, `Homotopy.dual`, `Homotopic.dual` and
+  `HEquiv.dual` retain the actual maps and homotopies. No sign is added
+  to degree-zero chain maps or their scalar coefficients.
+* `FoamCat.dualChain_coefficient` exchanges both cube and pigment indices
+  and retains the actual entry. `dualChain_smul` preserves every `k` scalar.
+  Thus +1 stays +1. This does not identify a geometric mirrored event with
+  the chosen dual map; that identification can carry its own normalization.
+
+For mmB/mmC, package two already specified maps with
+`Movie.ComparisonData.ofMaps φ ψ`. A `Movie.SymmetryOrbit base d` is a finite
+program of dualizations, additive foam functors, specified endpoint chain
+isomorphisms, and actual `DiagramContext` placements. Given
+`h : Cx.Homotopic φ ψ`, use `o.holds h` to obtain `d.Holds`, an honest
+homotopy with scalar +1. Its constructors never assume a new movie comparison.
+To use a geometric variant, first prove that its **actual** two evaluated maps
+are this transported pair. For just one dualization use
+`FoamCat.dualChain_homotopic h`. For a planar presentation change use
+`DiagramContext.mapIso` and `mapIso_naturality`: a supplied iso and commuting
+square extend through every PR #222 placement. No geometric iso is selected
+from an existence theorem.
+
+`Movie/Reversal.lean` constructs `ReversibleClip`, the R1/R2-only fragment
+with concatenation and all contexts. `toMovie` retains the actual named
+Reidemeister events; `reverse` swaps events and reverses concatenation order.
+`reverse_map_eq_inv` identifies the reversed movie's evaluated map with the
+computed inverse of `equiv`, and `reverse_comparison` transports any proved
+comparison of two such clips. Both inverse identities have scalar +1.
+R3 is absent because no concrete R3 event evaluator has landed here. Morse
+events are intentionally outside this invertible fragment.
+
+`Movie/MorseDual.lean` proves the exact circle quantum-endpoint equations,
+`dual_birth_val` / `dual_death_val`, and the reverse-surgery endpoint and
+matrix equations for a saddle. Birth/death are algebraic adjoints under this
+duality, not inverses. These endpoint and matrix equations do not supply
+geometric oriented bands or an extending normal frame.
+
+`Movie/TypeISymmetry.lean` applies the machinery to **all eight actual
+MM1–MM4 presentations**. Use `TypeI.orbit_comparison c o` for an arbitrary
+constructed orbit. `dual_comparison` and `framed_placed_dual_comparison`
+cover duals, all exteriors, and quantum offsets. `dual_reduced_map` uses the
+exact old cancellation maps in their forced opposite order;
+`dual_reduced_coefficient` and `framed_dual_reduced_coefficient` prove +1
+at every admissible reduced state. `reversible_toMovie` checks that the
+invertible fragment is the original clip; every displayed Type I cancellation
+is syntactically fixed by time reversal, and `reversed_comparison` proves
+its comparison. No new Hom spanning bound is asserted.
+
+**Geometric symmetry closure remains blocked.** The blueprint §6 requires
+both R1 signs and creation/removal directions with every compatible blue
+orientation and chart placement; both R2 directions/alignments with actual
+sheets and signs; every R3 orientation, height order, time direction and
+mixed-sign/rotated/reflected/bent chart; both oriented Morse directions;
+and actual boundary-fixed planar paths with their collars and framing
+transport. The current `Diagram` does not encode blue tangent orientations,
+planar embeddings, or those paths. There is no constructed geometric mirror
+or strand-reversal action, no general mirror-diagram/dual-complex iso, and
+no event-equivariance theorem identifying geometric reflected clips with the
+transported maps above. The frozen `LocalTemplates` still has no constructed
+geometric instance. The algebraic orbit theorem cannot replace that data.
+Consequently MM1–MM4's **geometric orientation/mirror templates remain open**.
+
+There is also a variance issue to retain in future implementations: duality
+sends `D → E` to `E* → D*`. Spatially mirroring a clip without reversing
+time has endpoints `mirror D → mirror E`. An identification with a dual map
+therefore needs time reversal as well, or an explicit pairing/adjoint
+formulation; the two maps cannot simply be equated. This is a restriction on
+the proposed API, not a contradiction in F l.1272–1283, which invokes the
+signed functor on mirrored movies without asserting that naive equality.
+No discrepancy with those paper lines was found. The integral strand/matching
+Hom bounds, geometric realization, and ETW event normalization remain open.
+
 ## MM6–MM10 dependency audit (worker mmB)
 
 These rows remain **incomplete**, not certified. The numbering is Bar-Natan's Section 8.3,
