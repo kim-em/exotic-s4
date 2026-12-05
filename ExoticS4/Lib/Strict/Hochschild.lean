@@ -49,7 +49,7 @@ preserved by all maps and is handled by restricting to its degree-zero part.
 
 namespace ExoticS4.Strict
 
-variable {k : Type} [CommRing k] {C : DGCat k}
+variable {k : Type} [CommRing k] {C : LinCat k}
 
 namespace Fam
 
@@ -116,7 +116,7 @@ theorem iterMap_mem {W W' : Fam C} (r : Hom W W') {S : ∀ a, Submodule k (W.X a
   | zero => exact h
   | succ s ih => exact fun a x hx a' f => ih a' _ (hx a' f)
 
-theorem pre_mem (W : Fam C) {S : ∀ a, Submodule k (W.X a)} {a a' : C.Obj} (f : (C.Hom a a').V)
+theorem pre_mem (W : Fam C) {S : ∀ a, Submodule k (W.X a)} {a a' : C.Obj} (f : C.Hom a a')
     {φ : W.cofree.X a} (hφ : φ ∈ cofreeSub S a) : W.pre f φ ∈ cofreeSub S a' :=
   fun a'' _ => hφ a'' _
 
@@ -131,11 +131,11 @@ theorem next_mem {W : Fam C} (D : Hom W W.cofree) {S : ∀ a, Submodule k (W.X a
 
 /-- A one-step cochain all of whose values are of the form `d y` with `y ∈ S` is `d` of a
 cochain with values in `S`. This uses projectivity of the arrow modules. -/
-theorem exists_cofree_lift [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V] {W : Fam C}
+theorem exists_cofree_lift [∀ a b : C.Obj, Module.Projective k (C.Hom a b)] {W : Fam C}
     (d : Hom W W) (S : ∀ a, Submodule k (W.X a)) {a : C.Obj} (φ : W.cofree.X a)
-    (h : ∀ a' (f : (C.Hom a a').V), ∃ y ∈ S a', d a' y = φ a' f) :
+    (h : ∀ a' (f : C.Hom a a'), ∃ y ∈ S a', d a' y = φ a' f) :
     ∃ ψ ∈ cofreeSub S a, cofreeMap d a ψ = φ := by
-  have key : ∀ a', ∃ ψ : (C.Hom a a').V →ₗ[k] W.X a',
+  have key : ∀ a', ∃ ψ : C.Hom a a' →ₗ[k] W.X a',
       (∀ f, ψ f ∈ S a') ∧ (d a').comp ψ = φ a' := by
     intro a'
     let p : S a' →ₗ[k] W.X a' := (d a').comp (S a').subtype
@@ -153,7 +153,7 @@ theorem exists_cofree_lift [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V] 
   exact ⟨ψ, fun a' f => h1 a' f, funext h2⟩
 
 /-- Exactness passes to one-step cochains. -/
-theorem cofree_exact [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V] {W : Fam C}
+theorem cofree_exact [∀ a b : C.Obj, Module.Projective k (C.Hom a b)] {W : Fam C}
     (d : Hom W W) (S S' : ∀ a, Submodule k (W.X a))
     (h : ∀ a, ∀ x ∈ S a, d a x = 0 → ∃ y ∈ S' a, d a y = x) (a : C.Obj) (φ : W.cofree.X a)
     (hφ : φ ∈ cofreeSub S a) (hd : cofreeMap d a φ = 0) :
@@ -162,7 +162,7 @@ theorem cofree_exact [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V] {W : F
     h a' _ (hφ a' f) (LinearMap.congr_fun (congrFun hd a') f)
 
 /-- Exactness passes to `s`-step cochains. -/
-theorem iter_exact [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V] {W : Fam C}
+theorem iter_exact [∀ a b : C.Obj, Module.Projective k (C.Hom a b)] {W : Fam C}
     (d : Hom W W) (S S' : ∀ a, Submodule k (W.X a))
     (h : ∀ a, ∀ x ∈ S a, d a x = 0 → ∃ y ∈ S' a, d a y = x) (s : ℕ) :
     ∀ a, ∀ φ ∈ iterSub S s a, iterMap d s a φ = 0 → ∃ ψ ∈ iterSub S' s a, iterMap d s a ψ = φ := by
@@ -174,29 +174,29 @@ end Fam
 
 /-- A complex of bimodules over (the underlying linear category of) `C`: `B a b` is covariant
 in `b` through `l` and contravariant in `a` through `r`. -/
-structure Coeff (C : DGCat k) where
+structure Coeff (C : LinCat k) where
   /-- The values, as a family in the covariant variable for each contravariant one. -/
   B : C.Obj → Fam C
   /-- The left action `g · x`. -/
-  l : ∀ (a : C.Obj) {b b' : C.Obj}, (C.Hom b b').V →ₗ[k] (B a).X b →ₗ[k] (B a).X b'
+  l : ∀ (a : C.Obj) {b b' : C.Obj}, C.Hom b b' →ₗ[k] (B a).X b →ₗ[k] (B a).X b'
   /-- The right action `x · f`. -/
-  r : ∀ {a a' : C.Obj} (b : C.Obj), (C.Hom a a').V →ₗ[k] (B a').X b →ₗ[k] (B a).X b
+  r : ∀ {a a' : C.Obj} (b : C.Obj), C.Hom a a' →ₗ[k] (B a').X b →ₗ[k] (B a).X b
   /-- The differential. -/
   d : ∀ a, Fam.Hom (B a) (B a)
   /-- The part of homological degree `t`. -/
   deg : ∀ a b, ℤ → Submodule k ((B a).X b)
-  l_l : ∀ a {b b' b''} (g : (C.Hom b b').V) (g' : (C.Hom b' b'').V) (x : (B a).X b),
+  l_l : ∀ a {b b' b''} (g : C.Hom b b') (g' : C.Hom b' b'') (x : (B a).X b),
     l a g' (l a g x) = l a (comp₂ C b b' b'' g' g) x
-  r_r : ∀ {a a' a''} b (f : (C.Hom a a').V) (f' : (C.Hom a' a'').V) (x : (B a'').X b),
+  r_r : ∀ {a a' a''} b (f : C.Hom a a') (f' : C.Hom a' a'') (x : (B a'').X b),
     r b f (r b f' x) = r b (comp₂ C a a' a'' f' f) x
-  l_r : ∀ {a a' b b'} (f : (C.Hom a a').V) (g : (C.Hom b b').V) (x : (B a').X b),
+  l_r : ∀ {a a' b b'} (f : C.Hom a a') (g : C.Hom b b') (x : (B a').X b),
     l a g (r b f x) = r b' f (l a' g x)
   d_d : ∀ a b (x : (B a).X b), d a b (d a b x) = 0
-  d_l : ∀ a {b b'} (g : (C.Hom b b').V) (x : (B a).X b), d a b' (l a g x) = l a g (d a b x)
-  d_r : ∀ {a a'} b (f : (C.Hom a a').V) (x : (B a').X b), d a b (r b f x) = r b f (d a' b x)
+  d_l : ∀ a {b b'} (g : C.Hom b b') (x : (B a).X b), d a b' (l a g x) = l a g (d a b x)
+  d_r : ∀ {a a'} b (f : C.Hom a a') (x : (B a').X b), d a b (r b f x) = r b f (d a' b x)
   d_deg : ∀ a b t, ∀ x ∈ deg a b t, d a b x ∈ deg a b (t + 1)
-  l_deg : ∀ a {b b'} (g : (C.Hom b b').V) t, ∀ x ∈ deg a b t, l a g x ∈ deg a b' t
-  r_deg : ∀ {a a'} b (f : (C.Hom a a').V) t, ∀ x ∈ deg a' b t, r b f x ∈ deg a b t
+  l_deg : ∀ a {b b'} (g : C.Hom b b') t, ∀ x ∈ deg a b t, l a g x ∈ deg a b' t
+  r_deg : ∀ {a a'} b (f : C.Hom a a') t, ∀ x ∈ deg a' b t, r b f x ∈ deg a b t
 
 namespace Coeff
 
@@ -205,16 +205,16 @@ open Fam
 variable (M : Coeff C)
 
 /-- The right action by `f : a → a'` as a map of families `B a' → B a`. -/
-def rho {a a' : C.Obj} (f : (C.Hom a a').V) : Fam.Hom (M.B a') (M.B a) := fun b => M.r b f
+def rho {a a' : C.Obj} (f : C.Hom a a') : Fam.Hom (M.B a') (M.B a) := fun b => M.r b f
 
-theorem rho_add {a a' : C.Obj} (f f' : (C.Hom a a').V) :
+theorem rho_add {a a' : C.Obj} (f f' : C.Hom a a') :
     M.rho (f + f') = M.rho f + M.rho f' := by
   funext b; exact map_add (M.r b) f f'
 
-theorem rho_smul {a a' : C.Obj} (c : k) (f : (C.Hom a a').V) : M.rho (c • f) = c • M.rho f := by
+theorem rho_smul {a a' : C.Obj} (c : k) (f : C.Hom a a') : M.rho (c • f) = c • M.rho f := by
   funext b; exact map_smul (M.r b) c f
 
-theorem rho_rho {a a' a'' : C.Obj} (f : (C.Hom a a').V) (f' : (C.Hom a' a'').V) :
+theorem rho_rho {a a' a'' : C.Obj} (f : C.Hom a a') (f' : C.Hom a' a'') :
     (fun b => M.rho f b ∘ₗ M.rho f' b) = M.rho (comp₂ C a a' a'' f' f) := by
   funext b; ext x; exact M.r_r b f f' x
 
@@ -230,7 +230,7 @@ def D0 (a : C.Obj) : Fam.Hom (M.B a) (M.B a).cofree := fun _ =>
       change -M.l a g (c • x) = c • -M.l a g x
       rw [map_smul, smul_neg] }
 
-@[simp] theorem D0_apply (a : C.Obj) {b b' : C.Obj} (x : (M.B a).X b) (g : (C.Hom b b').V) :
+@[simp] theorem D0_apply (a : C.Obj) {b b' : C.Obj} (x : (M.B a).X b) (g : C.Hom b b') :
     M.D0 a b x b' g = -M.l a g x := rfl
 
 /-- The inner cofaces and the last coface on `s`-cochains starting at `a`. -/
@@ -261,7 +261,7 @@ theorem Ds_iterMap {a a' : C.Obj} (ρ : Fam.Hom (M.B a') (M.B a))
   | zero => exact h
   | succ s ih => exact fun b x => next_cofreeMap (M.Ds a' s) (M.Ds a s) (iterMap ρ s) ih b x
 
-theorem D0_rho {a a' : C.Obj} (f : (C.Hom a a').V) (b : C.Obj) (x : (M.B a').X b) :
+theorem D0_rho {a a' : C.Obj} (f : C.Hom a a') (b : C.Obj) (x : (M.B a').X b) :
     M.D0 a b (M.rho f b x) = cofreeMap (M.rho f) b (M.D0 a' b x) := by
   funext b'; ext g : 1
   change -M.l a g (M.r b f x) = M.r b' f (-M.l a' g x)
@@ -298,7 +298,7 @@ def δ0 (s : ℕ) : M.Col s →ₗ[k] M.Col (s + 1) where
     funext a a'; ext f
     exact map_smul (iterMap (M.rho f) s a') c _
 
-@[simp] theorem δ0_apply (s : ℕ) (φ : M.Col s) (a a' : C.Obj) (f : (C.Hom a a').V) :
+@[simp] theorem δ0_apply (s : ℕ) (φ : M.Col s) (a a' : C.Obj) (f : C.Hom a a') :
     M.δ0 s φ a a' f = iterMap (M.rho f) s a' (φ a') := rfl
 
 /-- The remaining cofaces. -/
@@ -400,7 +400,7 @@ def NegExact : Prop := ∀ t : ℤ, t < 0 → M.Exact t
 /-- The zeroth component of a degree-zero cocycle is a family of cocycles, natural up to the
 coboundary of its first component. -/
 theorem natural_of_cocycle {φ : M.tower.Tot} (hD : M.tower.D φ = 0) (a a' : C.Obj)
-    (f : (C.Hom a a').V) :
+    (f : C.Hom a a') :
     M.d a a (φ 0 a) = 0 ∧
       M.d a a' (φ 1 a a' f) = M.r a' f (φ 0 a') - M.l a f (φ 0 a) := by
   obtain ⟨h0, h1⟩ := M.tower.zeroth_of_cocycle hD
@@ -408,7 +408,7 @@ theorem natural_of_cocycle {φ : M.tower.Tot} (hD : M.tower.D φ = 0) (a a' : C.
   have := LinearMap.congr_fun (congrFun (congrFun h1 a) a') f
   exact this.symm.trans (sub_eq_add_neg _ _).symm
 
-variable [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V]
+variable [∀ a b : C.Obj, Module.Projective k (C.Hom a b)]
 
 theorem tower_colExact {t : ℤ} (h : M.Exact t) (s : ℕ) : M.tower.ColExact s t := by
   intro φ hφ hd
@@ -442,7 +442,7 @@ theorem exists_primitive_of_zeroth (h : M.NegExact) {φ : M.tower.Tot}
 up to coboundaries is the zeroth component of a degree-zero cocycle of the totalization. -/
 theorem exists_cocycle_of_natural (h : M.NegExact) (x : ∀ a, (M.B a).X a)
     (hx : ∀ a, x a ∈ M.deg a a 0) (hdx : ∀ a, M.d a a (x a) = 0)
-    (hnat : ∀ a a' (f : (C.Hom a a').V),
+    (hnat : ∀ a a' (f : C.Hom a a'),
       ∃ y ∈ M.deg a a' (-1), M.d a a' y = M.r a' f (x a') - M.l a f (x a)) :
     ∃ φ ∈ M.tower.totDeg 0, M.tower.D φ = 0 ∧ φ 0 = x := by
   have key : ∀ a, ∃ ψ ∈ cofreeSub (fun b => M.deg a b (-1)) a,

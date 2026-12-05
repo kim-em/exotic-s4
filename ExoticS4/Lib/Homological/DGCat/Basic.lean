@@ -96,50 +96,6 @@ def coyoneda (C : DGCat k) (a : C.Obj) : C.RightModule where
   act_id b x := C.comp_id b a x
   act_act b c e f g x := C.assoc b c e a f g x
 
-/-- The map of left modules `Hom(a, -) → L` determined by a closed element of `L a` of
-bidegree `(0, 0)`: `f ↦ f • x`. -/
-def LeftModule.ofElement (L : C.LeftModule) (a : C.Obj) (x : (L.obj a).V)
-    (_hx : (L.obj a).d x = 0) (_hdeg : x ∈ (L.obj a).deg 0 0) : (C.yoneda a).Hom L where
-  app b :=
-    { f := (L.act a b).f ∘ₗ (TensorProduct.mk k (C.Hom a b).V (L.obj a).V).flip x
-      comm := sorry
-      deg_le := sorry }
-  natural := sorry
-
-/-- The cone of a map of left modules, objectwise the cone of complexes. The action on the
-shifted summand carries the Koszul sign: `f • (s x) = s((sgn f) • x)`. -/
-def LeftModule.cone {L L' : C.LeftModule} (φ : L.Hom L') : C.LeftModule where
-  obj a := GComplex.cone (φ.app a)
-  act a b :=
-    { f := TensorProduct.lift
-        { toFun := fun f =>
-            LinearMap.prodMap
-              ((L.act a b).f ∘ₗ TensorProduct.mk k _ _ ((C.Hom a b).sgn f))
-              ((L'.act a b).f ∘ₗ TensorProduct.mk k _ _ f)
-          map_add' := sorry
-          map_smul' := sorry }
-      comm := sorry
-      deg_le := sorry }
-  id_act := sorry
-  act_act := sorry
-
-/-- The cone of a map of right modules, objectwise the cone of complexes. -/
-def RightModule.cone {M M' : C.RightModule} (φ : M.Hom M') : C.RightModule where
-  obj a := GComplex.cone (φ.app a)
-  act a b :=
-    { f := TensorProduct.lift
-        { toFun := fun x =>
-            { toFun := fun f =>
-                ((M.act a b).f (x.1 ⊗ₜ f), (M'.act a b).f (x.2 ⊗ₜ f))
-              map_add' := sorry
-              map_smul' := sorry }
-          map_add' := sorry
-          map_smul' := sorry }
-      comm := sorry
-      deg_le := sorry }
-  act_id := sorry
-  act_act := sorry
-
 /-! ### Composition and the actions as bilinear maps -/
 
 variable (C)
@@ -168,6 +124,21 @@ theorem compL_assoc (a b c e : C.Obj) (f : (C.Hom a b).V) (g : (C.Hom b c).V)
     (h : (C.Hom c e).V) :
     C.compL a b e (C.compL b c e h g) f = C.compL a c e h (C.compL a b c g f) :=
   C.assoc a b c e f g h
+
+theorem sgn_id (a : C.Obj) : (C.Hom a a).sgn (C.id a) = C.id a := by
+  rw [(C.Hom a a).sgn_deg 0 0 _ (C.id_deg a)]
+  simp
+
+theorem id_compL (a b : C.Obj) (f : (C.Hom a b).V) : C.compL a b b (C.id b) f = f :=
+  C.id_comp a b f
+
+theorem compL_id (a b : C.Obj) (f : (C.Hom a b).V) : C.compL a a b f (C.id a) = f :=
+  C.comp_id a b f
+
+theorem compL_mem (a b c : C.Obj) {g : (C.Hom b c).V} {f : (C.Hom a b).V}
+    {h₁ q₁ h₂ q₂ h q : ℤ} (hg : g ∈ (C.Hom b c).deg h₁ q₁) (hf : f ∈ (C.Hom a b).deg h₂ q₂)
+    (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) : C.compL a b c g f ∈ (C.Hom a c).deg h q :=
+  (C.comp a b c).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hg hf hh hq)
 
 variable {C}
 
@@ -213,6 +184,192 @@ theorem RightModule.actR_actR (M : C.RightModule) (a b c : C.Obj) (f : (C.Hom a 
     (g : (C.Hom b c).V) (x : (M.obj c).V) :
     M.actR a b (M.actR b c x g) f = M.actR a c x (C.compL a b c g f) :=
   M.act_act a b c f g x
+
+
+theorem LeftModule.id_actL (L : C.LeftModule) (a : C.Obj) (x : (L.obj a).V) :
+    L.actL a a (C.id a) x = x :=
+  L.id_act a x
+
+theorem LeftModule.actL_mem (L : C.LeftModule) (a b : C.Obj) {f : (C.Hom a b).V}
+    {x : (L.obj a).V} {h₁ q₁ h₂ q₂ h q : ℤ} (hf : f ∈ (C.Hom a b).deg h₁ q₁)
+    (hx : x ∈ (L.obj a).deg h₂ q₂) (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) :
+    L.actL a b f x ∈ (L.obj b).deg h q :=
+  (L.act a b).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hf hx hh hq)
+
+theorem LeftModule.Hom.app_actL {L L' : C.LeftModule} (φ : L.Hom L') (a b : C.Obj)
+    (f : (C.Hom a b).V) (x : (L.obj a).V) :
+    (φ.app b).f (L.actL a b f x) = L'.actL a b f ((φ.app a).f x) :=
+  φ.natural a b f x
+
+theorem RightModule.actR_id (M : C.RightModule) (a : C.Obj) (x : (M.obj a).V) :
+    M.actR a a x (C.id a) = x :=
+  M.act_id a x
+
+theorem RightModule.actR_mem (M : C.RightModule) (a b : C.Obj) {x : (M.obj b).V}
+    {f : (C.Hom a b).V} {h₁ q₁ h₂ q₂ h q : ℤ} (hx : x ∈ (M.obj b).deg h₁ q₁)
+    (hf : f ∈ (C.Hom a b).deg h₂ q₂) (hh : h₁ + h₂ = h) (hq : q₁ + q₂ = q) :
+    M.actR a b x f ∈ (M.obj a).deg h q :=
+  (M.act a b).deg_le h q (GComplex.tmul_mem_tensorDeg _ _ hx hf hh hq)
+
+theorem RightModule.Hom.app_actR {M M' : C.RightModule} (φ : M.Hom M') (a b : C.Obj)
+    (f : (C.Hom a b).V) (x : (M.obj b).V) :
+    (φ.app a).f (M.actR a b x f) = M'.actR a b ((φ.app b).f x) f :=
+  φ.natural a b f x
+
+/-! ### Maps out of representables, and cones -/
+
+/-- The component at `b` of the map `Hom(a, -) → L`, `f ↦ f • x`. -/
+def LeftModule.ofElementApp (L : C.LeftModule) (a : C.Obj) (x : (L.obj a).V)
+    (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0) (b : C.Obj) :
+    GComplex.Hom (C.Hom a b) (L.obj b) where
+  f := (L.act a b).f ∘ₗ (TensorProduct.mk k (C.Hom a b).V (L.obj a).V).flip x
+  comm := by
+    refine LinearMap.ext fun f => ?_
+    change L.actL a b ((C.Hom a b).d f) x = (L.obj b).d (L.actL a b f x)
+    rw [L.d_actL, hx, map_zero, add_zero]
+  deg_le := fun h q _ hf => L.actL_mem a b hf hdeg (add_zero h) (add_zero q)
+
+/-- The map of left modules `Hom(a, -) → L` determined by a closed element of `L a` of
+bidegree `(0, 0)`: `f ↦ f • x`. -/
+def LeftModule.ofElement (L : C.LeftModule) (a : C.Obj) (x : (L.obj a).V)
+    (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0) : (C.yoneda a).Hom L where
+  app b := L.ofElementApp a x hx hdeg b
+  natural := fun b c f g => (L.actL_actL a b c g f x).symm
+
+theorem LeftModule.ofElement_app (L : C.LeftModule) (a : C.Obj) (x : (L.obj a).V)
+    (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0) (b : C.Obj) (f : (C.Hom a b).V) :
+    ((L.ofElement a x hx hdeg).app b).f f = L.actL a b f x := rfl
+
+/-- The action on the cone of a map of left modules, as a bilinear map:
+`f • (s x, y) = (s((sgn f) • x), f • y)`. -/
+def LeftModule.coneAct (L L' : C.LeftModule) (a b : C.Obj) :
+    (C.Hom a b).V →ₗ[k] (L.obj a).V × (L'.obj a).V →ₗ[k] (L.obj b).V × (L'.obj b).V :=
+  LinearMap.mk₂ k (fun f p => (L.actL a b ((C.Hom a b).sgn f) p.1, L'.actL a b f p.2))
+    (by intros; simp [map_add]) (by intros; simp [map_smul])
+    (by intros; simp [map_add]) (by intros; simp [map_smul])
+
+theorem LeftModule.coneAct_apply (L L' : C.LeftModule) (a b : C.Obj) (f : (C.Hom a b).V)
+    (x : (L.obj a).V) (y : (L'.obj a).V) :
+    L.coneAct L' a b f (x, y) = (L.actL a b ((C.Hom a b).sgn f) x, L'.actL a b f y) := rfl
+
+/-- The action on the cone of a map of left modules, as a chain map. -/
+def LeftModule.coneActHom {L L' : C.LeftModule} (φ : L.Hom L') (a b : C.Obj) :
+    GComplex.Hom ((C.Hom a b).tensor (GComplex.cone (φ.app a))) (GComplex.cone (φ.app b)) where
+  f := TensorProduct.lift (L.coneAct L' a b)
+  comm := by
+    refine TensorProduct.ext' fun f p => ?_
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (L.coneAct L' a b)
+        ((C.Hom a b).d f ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V) +
+          (C.Hom a b).sgn f ⊗ₜ[k]
+            ((GComplex.cone (φ.app a)).d (x, y) : (L.obj a).V × (L'.obj a).V)) =
+      (GComplex.cone (φ.app b)).d (TensorProduct.lift (L.coneAct L' a b)
+        (f ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V)))
+    rw [map_add, GComplex.cone_d_apply, TensorProduct.lift.tmul, TensorProduct.lift.tmul,
+      TensorProduct.lift.tmul, L.coneAct_apply, L.coneAct_apply, L.coneAct_apply,
+      GComplex.cone_d_apply]
+    refine Prod.ext ?_ ?_
+    · simp only [Prod.fst_add, L.d_actL, GComplex.sgn_sgn, GComplex.d_sgn, map_neg,
+        LinearMap.neg_apply]
+      abel
+    · simp only [Prod.snd_add, L'.d_actL, φ.app_actL, map_add]
+      abel
+  deg_le := fun h q z hz => by
+    refine GComplex.tensorDeg_le (C.Hom a b) (GComplex.cone (φ.app a))
+      (S := ((GComplex.cone (φ.app b)).deg h q).comap (TensorProduct.lift (L.coneAct L' a b)))
+      (fun h₁ q₁ f p hf hp => ?_) hz
+    obtain ⟨x, y⟩ := p
+    obtain ⟨hx, hy⟩ := (GComplex.mem_cone_deg (φ.app a)).1 hp
+    change TensorProduct.lift (L.coneAct L' a b)
+      (f ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V)) ∈ (GComplex.cone (φ.app b)).deg h q
+    rw [TensorProduct.lift.tmul, L.coneAct_apply]
+    exact (GComplex.mem_cone_deg (φ.app b)).2
+      ⟨L.actL_mem a b ((C.Hom a b).sgn_mem hf) hx (by ring) (by ring),
+        L'.actL_mem a b hf hy (by ring) (by ring)⟩
+
+/-- The cone of a map of left modules, objectwise the cone of complexes. The action on the
+shifted summand carries the Koszul sign: `f • (s x) = s((sgn f) • x)`. -/
+def LeftModule.cone {L L' : C.LeftModule} (φ : L.Hom L') : C.LeftModule where
+  obj a := GComplex.cone (φ.app a)
+  act a b := LeftModule.coneActHom φ a b
+  id_act := fun a p => by
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (L.coneAct L' a a)
+      (C.id a ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V)) = (x, y)
+    rw [TensorProduct.lift.tmul, L.coneAct_apply, C.sgn_id, L.id_actL, L'.id_actL]
+  act_act := fun a b c f g p => by
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (L.coneAct L' b c) (g ⊗ₜ[k]
+        (TensorProduct.lift (L.coneAct L' a b) (f ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V)))) =
+      TensorProduct.lift (L.coneAct L' a c)
+        (C.compL a b c g f ⊗ₜ[k] ((x, y) : (L.obj a).V × (L'.obj a).V))
+    rw [TensorProduct.lift.tmul, TensorProduct.lift.tmul, TensorProduct.lift.tmul,
+      L.coneAct_apply, L.coneAct_apply, L.coneAct_apply, L.actL_actL, L'.actL_actL,
+      C.sgn_compL]
+
+/-- The action on the cone of a map of right modules, as a bilinear map:
+`(s x, y) • f = (s(x • f), y • f)`. -/
+def RightModule.coneAct (M M' : C.RightModule) (a b : C.Obj) :
+    (M.obj b).V × (M'.obj b).V →ₗ[k] (C.Hom a b).V →ₗ[k] (M.obj a).V × (M'.obj a).V :=
+  LinearMap.mk₂ k (fun p f => (M.actR a b p.1 f, M'.actR a b p.2 f))
+    (by intros; simp [map_add]) (by intros; simp [map_smul])
+    (by intros; simp [map_add]) (by intros; simp [map_smul])
+
+theorem RightModule.coneAct_apply (M M' : C.RightModule) (a b : C.Obj) (x : (M.obj b).V)
+    (y : (M'.obj b).V) (f : (C.Hom a b).V) :
+    M.coneAct M' a b (x, y) f = (M.actR a b x f, M'.actR a b y f) := rfl
+
+/-- The action on the cone of a map of right modules, as a chain map. -/
+def RightModule.coneActHom {M M' : C.RightModule} (φ : M.Hom M') (a b : C.Obj) :
+    GComplex.Hom ((GComplex.cone (φ.app b)).tensor (C.Hom a b)) (GComplex.cone (φ.app a)) where
+  f := TensorProduct.lift (M.coneAct M' a b)
+  comm := by
+    refine TensorProduct.ext' fun p f => ?_
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (M.coneAct M' a b)
+        (((GComplex.cone (φ.app b)).d (x, y) : (M.obj b).V × (M'.obj b).V) ⊗ₜ[k] f +
+          ((GComplex.cone (φ.app b)).sgn (x, y) : (M.obj b).V × (M'.obj b).V) ⊗ₜ[k]
+            (C.Hom a b).d f) =
+      (GComplex.cone (φ.app a)).d (TensorProduct.lift (M.coneAct M' a b)
+        (((x, y) : (M.obj b).V × (M'.obj b).V) ⊗ₜ[k] f))
+    rw [map_add, GComplex.cone_d_apply, GComplex.cone_sgn_apply, TensorProduct.lift.tmul,
+      TensorProduct.lift.tmul, TensorProduct.lift.tmul, M.coneAct_apply, M.coneAct_apply,
+      M.coneAct_apply, GComplex.cone_d_apply]
+    refine Prod.ext ?_ ?_
+    · simp only [Prod.fst_add, M.d_actR, map_neg, LinearMap.neg_apply]
+      abel
+    · simp only [Prod.snd_add, M'.d_actR, φ.app_actR, map_add, LinearMap.add_apply]
+      abel
+  deg_le := fun h q z hz => by
+    refine GComplex.tensorDeg_le (GComplex.cone (φ.app b)) (C.Hom a b)
+      (S := ((GComplex.cone (φ.app a)).deg h q).comap (TensorProduct.lift (M.coneAct M' a b)))
+      (fun h₁ q₁ p f hp hf => ?_) hz
+    obtain ⟨x, y⟩ := p
+    obtain ⟨hx, hy⟩ := (GComplex.mem_cone_deg (φ.app b)).1 hp
+    change TensorProduct.lift (M.coneAct M' a b)
+      (((x, y) : (M.obj b).V × (M'.obj b).V) ⊗ₜ[k] f) ∈ (GComplex.cone (φ.app a)).deg h q
+    rw [TensorProduct.lift.tmul, M.coneAct_apply]
+    exact (GComplex.mem_cone_deg (φ.app a)).2
+      ⟨M.actR_mem a b hx hf (by ring) (by ring), M'.actR_mem a b hy hf (by ring) (by ring)⟩
+
+/-- The cone of a map of right modules, objectwise the cone of complexes. -/
+def RightModule.cone {M M' : C.RightModule} (φ : M.Hom M') : C.RightModule where
+  obj a := GComplex.cone (φ.app a)
+  act a b := RightModule.coneActHom φ a b
+  act_id := fun a p => by
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (M.coneAct M' a a)
+      (((x, y) : (M.obj a).V × (M'.obj a).V) ⊗ₜ[k] C.id a) = (x, y)
+    rw [TensorProduct.lift.tmul, M.coneAct_apply, M.actR_id, M'.actR_id]
+  act_act := fun a b c f g p => by
+    obtain ⟨x, y⟩ := p
+    change TensorProduct.lift (M.coneAct M' a b)
+        ((TensorProduct.lift (M.coneAct M' b c)
+          (((x, y) : (M.obj c).V × (M'.obj c).V) ⊗ₜ[k] g)) ⊗ₜ[k] f) =
+      TensorProduct.lift (M.coneAct M' a c)
+        (((x, y) : (M.obj c).V × (M'.obj c).V) ⊗ₜ[k] C.compL a b c g f)
+    rw [TensorProduct.lift.tmul, TensorProduct.lift.tmul, TensorProduct.lift.tmul,
+      M.coneAct_apply, M.coneAct_apply, M.coneAct_apply, M.actR_actR, M'.actR_actR]
 
 end DGCat
 

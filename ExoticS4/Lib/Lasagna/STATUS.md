@@ -42,8 +42,8 @@ links in `S³` and cobordisms in `S³ × I` up to isotopy rel boundary, which in
 sweep-around move. Building a `LasagnaAlgebra` from Khovanov homology is MWW Theorems 1.1, 4.4
 and 5.2: functoriality in `ℝ³ × I`, the sweep-around move, monoidality, and the tree
 construction for several input balls. None of this is done. For detection the algebra must
-moreover have `H ∅ = k` spanned by the evaluation of the empty diagram (the hypothesis of the
-`S⁴` rank bound).
+moreover have `H ∅` spanned by the evaluation of the empty diagram: this is the hypothesis `hA`
+of `Skein.rank_sphere_le_one`, true for Khovanov homology since `Kh(∅) = k`.
 
 ## Done (builds, no `sorry`)
 
@@ -53,12 +53,15 @@ moreover have `H ∅ = k` spanned by the evaluation of the empty diagram (the hy
 | `Filling.lean` | `Filling`, `BallFilling`, `Filling.updateLabel`, `Filling.Isotopic`, `Filling.IsInUnitBall`, `Filling.IsSubst`, `Filling.IsRadial` |
 | `Skein.lean` | `LasagnaAlgebra`, `Skein.Rel`, `Skein`, `Skein.mk`, `Skein.span_range_mk`, `Skein.lift` and the relations as equalities of classes |
 | `Map.lean` | `Filling.map` (push-forward along an orientation-preserving diffeomorphism), `Filling.Isotopic.map`, `Filling.IsSubst.map`, `Skein.mapEquiv`, `Skein.mapEquivOfCompact`, `Skein.exists_mapEquiv_of_diffeomorph` (the form `∃ o'` used by the headline) |
+| `Compress.lean` | `Filling.empty`, `Filling.capped`, `Filling.pullback` (a filling inside a ball, read in the chart of the ball), `IsBallChart.exists_factor`, `Skein.exists_mk_eq_smul_mk_empty`: a filling inside an embedded ball is a multiple of the empty filling |
+| `Sphere.lean` | `Filling.exists_notMem` (a filling of a connected manifold misses a point), `exists_isBallChart_sphere` (stereographic ball, orientation corrected by a reflection), `Skein.rank_sphere_le_one`, `Skein.rank_standardS4_le_one` |
 | `Ball.lean` | `Filling.radial`, `Filling.scale`, `Filling.isSubst_radial_scale`, `Skein.ev_scale`, `Skein.mk_eq_mk_radial`, `Skein.ballEquiv : Skein A ℝ⁴ std (cone ℓ) ≃ₗ[k] A.H ℓ` (MWW Example 5.4) |
 
 ## Not done
 
-1. `Module.rank k (Skein A S⁴ o c) ≤ 1` when `A.H ∅` is spanned by the evaluation of the empty
-   diagram (X l.62-64).
+1. `S₀(S⁴) ≠ 0` (so `S₀(S⁴) ≅ k`). Not used by the headline. It needs an evaluation of
+   fillings of `S⁴` that is independent of the ball, which is more than the three relations give
+   directly.
 2. Rewire `Module.lean`: `TorusCap` with a genuine embedding, `torusPairs` as actual fillings,
    and `LasagnaTheory` replaced by `Skein`. Needs coordination with `Lib/Gluing/Theory.lean` and
    `Paper/Detection.lean`.
