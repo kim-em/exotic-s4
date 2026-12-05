@@ -84,6 +84,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
@@ -319,6 +320,7 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
+import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
