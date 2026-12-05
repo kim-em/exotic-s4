@@ -1,0 +1,73 @@
+module
+
+public import ExoticS4.Lib.Gl2.Disk
+public import ExoticS4.Lib.Homological.Hochschild.Chains
+
+/-!
+# Positive cyclic chains of the matching arc category
+
+This file specializes the actual cyclic tensor modules to `Arc₀`, restricted to the
+noncrossing matchings. Composition is inherited from `Arc₀.dgCat`, so every face uses
+Khovanov's surgery product from `Gl2/Saddle.lean` (paper X, lines 3980-3995).
+
+This is a library prerequisite for the annular cut model, not an `AnnularTheory` or an
+identification with geometric annular Homs. The chain differential must still descend
+through multilinearity, satisfy square-zero, and be assembled as a bigraded complex.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace ExoticS4.Gl2.Annular
+
+open CategoryTheory Equiv
+
+variable {O : Type} [Fintype O] {R : Type} [CommRing R] [Invertible (2 : R)]
+  {k : Type} [CommRing k] [Algebra k R] {P : Pigments R}
+
+omit [Invertible (2 : R)] [CommRing k] [Algebra k R] in
+/-- The number of cycles of a permutation is at most the number of points. -/
+theorem circles_le (a b : Arc P k O) : Arc₀.circles a b ≤ Fintype.card O := by
+  classical
+  exact Fintype.card_le_of_surjective (Quotient.mk _) Quotient.mk_surjective
+
+omit [Invertible (2 : R)] [CommRing k] [Algebra k R] in
+/-- Every dotted basis arrow has nonnegative quantum degree. -/
+theorem dotted_degree_nonneg (a b : Arc P k O)
+    (S : Finset (Quotient (Perm.SameCycle.setoid (b.perm⁻¹ * a.perm)))) :
+    0 ≤ Arc₀.degree a b S := by
+  have := circles_le a b
+  dsimp [Arc₀.degree]
+  omega
+
+variable (hT : Transcendental k P.teeVal)
+
+/-- There are no negative-degree morphisms in the arc category. -/
+theorem homDeg_neg (a b : Arc P k O) {q : ℤ} (hq : q < 0) :
+    Arc₀.homDeg hT a b q = ⊥ := by
+  apply Submodule.span_eq_bot.2
+  rintro _ ⟨⟨S, hS⟩, rfl⟩
+  exact (not_lt_of_ge (hS ▸ dotted_degree_nonneg a b S) hq).elim
+
+/-- The disk category with actual matching objects and actual `Arc₀` morphisms. The
+reference matching only chooses representatives in the permutation model. -/
+def matchingDisk {m : ℕ} (r : Matching m) : DGCat k :=
+  (Arc₀.dgCat hT).pullback (Matching.toArc P k r)
+
+/-- Cyclic tensor chain module of the actual matching disk category. -/
+abbrev chains {m : ℕ} (r : Matching m) := Hochschild.Chains (matchingDisk hT r)
+
+/-- Its homogeneous piece, before a differential has been bundled. -/
+def degree {m : ℕ} (r : Matching m) (h q : ℤ) :
+    Submodule k (chains hT r) := Hochschild.degree (matchingDisk hT r) h q
+
+/-- The annular homological support bound holds for the constructed tensor modules. -/
+theorem degree_h {m : ℕ} (r : Matching m) {h q : ℤ} (hh : 0 < h) :
+    degree hT r h q = ⊥ := Hochschild.degree_h _ hh
+
+/-- The annular combined-degree support bound holds for the constructed tensor modules. -/
+theorem degree_delta {m : ℕ} (r : Matching m) {h q : ℤ} (hq : h + q < 0) :
+    degree hT r h q = ⊥ := Hochschild.degree_delta _ hq
+
+end ExoticS4.Gl2.Annular

@@ -368,10 +368,15 @@ paper beyond that sentence.
    to lose.** Without it the final contradiction is invalid for localization support
    (Section 2.3, with a counterexample).
 3. **X l.2130-2138 (realization) holds up** with the proof of Section 3.3. It uses a
-   hypothesis that the Lean interface does not record: at the pin the link-companion gluing
-   meridian has squared trace different from four (`tr W ≠ ±2`, X l.1025).
-   `MatchedPin.generic` records only `c² ≠ 4` and `C² ≠ 4`. A field should be added when the
-   constituent groups of the knot bars are given their peripheral subgroups.
+   hypothesis now recorded by `MatchedPin.regular_gluing`: at the pin the link-companion
+   gluing meridian `BarGroups.gluingMeridian` has squared trace different from four
+   (`tr W ≠ ±2`, X l.1025). Here `W = λ_J = μ_T` lies in both constituent images. It is
+   different from the satellite longitude `BarGroups.long`, so the nonvanishing of `h` and
+   `H'` in `MatchedPin.generic` does not supply this condition. Section 3.2 identifies
+   `s = tr W` as the character-curve coordinate (X l.1036-1043, 1068-1078); the generic active
+   knot characters chosen in Proposition 3.2 (X l.1153-1155) avoid the fibers `s = ±2`.
+   The interface records this open condition as a hypothesis; construction of the pin
+   remains to be formalized.
 4. **X l.3480-3481 (Lemma 6.6)** is stated at "the resulting point" without saying which
    prime. Read at the exterior prime it would be a non sequitur, by the direction of F:5.1.
    Read through the factor clause it is correct (Section 4, step 3).

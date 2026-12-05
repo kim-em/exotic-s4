@@ -246,7 +246,7 @@ X never uses the deformation: `grep -n -i 'Lee\|T = 1\|k\[T\]'` on X finds only 
 
 ### 5.9 S3: combings, the pair of pants, and what X uses
 
-Status: analysis on paper. Items marked "checked" were verified against the cited lines; the rest is argument that has not been tested in Lean or on an example computation.
+Status: analysis on paper, with the finite obstruction certificates of item 7 now checked in Lean. No geometric nonempty torus-band model, trace replacement, or rectification theorem is constructed. Items marked "checked" were verified against the cited lines; the other geometric arguments remain unformalized.
 
 **1. What X uses (checked).** The surface categories of X are link categories, with no endpoints on the two ends of the thickened surface. "Let F be a sphere with two, three or four boundary components and D its lifted link category on F × I. Choose boundary collars and write L for the tensor product of their winding-zero annular categories" (X l.5733-5736). The cable space is cut "along the pair of pants, with the empty configuration at both ends" (X l.5860). In Part IV, L^c is "the tensor product of the three annular band categories at the trivially lifted empty configurations" and D^c = C(F × I) enters through the page embeddings i, j of links (X l.6803-6812). The local model is the category B of links in the solid torus "with the braided product obtained by placing parallel cores in a transverse disk" (X l.3861-3863), and X uses the braiding ("Use transverse braiding to make the feet alternate on the bent word", X l.3987; the symmetric structure on the heart, Theorem X:7.1).
 
@@ -256,8 +256,8 @@ Status: analysis on paper. Items marked "checked" were verified against the cite
 - the half-turn of 5.7 is strict in an invariant cut system.
 So K.10 for the categories D(F) that X names is L0, given K.1 and K.9.
 
-**3. Where a combing is forced (argument, with an example).** Endpoints on the ends Sigma × {0, 1} project to interior points of the diagram. To keep them on the boundary one must project the piece along a direction of Sigma instead, and then a side face that meets the piece at two depths appears: two cut faces, one in front of the other, land on the same edge of the diagram. Band tangles on the front face act by diagrams whose strands pass over the strands of the back face. Each of the two actions is strict. They do not commute strictly: the two orders differ by sliding the front band across the back band, which is an isotopy with variable inputs on both, that is, a slide (K.5). Example: three points u_1, d, u_2 on an edge, in this order by height, with u_1, u_2 on the front face and d on the back face; a cap on (u_1, u_2) crosses the strand of d once, and the result is a two-term complex, not a web. There is no choice of cut system for the pair of pants that avoids this, because three faces must be distributed on the two ends of the projection line: a pair of pants times an interval with points on its ends is the E_2 multiplication.
-Consequence: band categories A(Sigma)(p, q) with nonempty p, q in the interior of Sigma, for Sigma with at least three boundary circles, cannot be built from the strict planar algebra alone. They need the interchange slide of a front band and a back band, natural in both, and its compatibility with stacking in each variable (the pasting relation of K.6). A strict module structure over the tensor product of the two face categories would further need a rectification theorem (an action up to slides, on categories whose transformation complexes have no negative cohomology, is equivalent to a strict one). That theorem is the dg form of F's claim C7; it is not in F in checkable form, and it would be a new node, size L. It should be avoided if 4 below holds.
+**3. Where a combing is forced (argument, with an example).** Endpoints on the ends Sigma × {0, 1} project to interior points of the diagram. To keep them on the boundary one must project the piece along a direction of Sigma instead, and then a side face that meets the piece at two depths appears: two cut faces, one in front of the other, land on the same edge of the diagram. Band tangles on the front face act by diagrams whose strands pass over the strands of the back face. Each of the two actions is strict. They do not commute strictly: the two orders differ by sliding the front band across the back band, which is an isotopy with variable inputs on both, that is, a slide (K.5). Example: three points u_1, d, u_2 on an edge, in this order by height, with u_1, u_2 on the front face and d on the back face; a cap on (u_1, u_2) and a continuing strand from d have alternating boundary endpoints in this chart, so they cannot both be disjoint planar arcs. A crossing can be represented by a complex in K.1; this example alone is not a no-go theorem for strict dg models (see item 7). There is no choice of cut system for the pair of pants that avoids this, because three faces must be distributed on the two ends of the projection line: a pair of pants times an interval with points on its ends is the E_2 multiplication.
+Consequence: band categories A(Sigma)(p, q) with nonempty p, q in the interior of Sigma, for Sigma with at least three boundary circles, are not constructed by simply declaring these projected face actions to commute. They need the interchange slide of a front band and a back band, natural in both, and its compatibility with stacking in each variable (the pasting relation of K.6). A strict module structure over the tensor product of the two face categories would further need a rectification theorem (an action up to slides, on categories whose transformation complexes have no negative cohomology, is equivalent to a strict one). That would be a new rectification theorem, size L. It is stronger than C7: F l.1372-1383 constructs a coherent enriched transformation after checking its pasting, rather than a replacement by strictly commuting dg actions. Negative-Hom vanishing alone supplies neither the comparison nor its pasting (item 7). It should be avoided if 4 below holds.
 
 **4. Does X need A(Sigma) at nonempty configurations? (settled in item 6: yes, at positive width).** Three places to check, in this order.
 - (a) The seams S^1 × (pair of pants) and the pages S^1 × Sigma are evaluated by cutting along tori and along annuli S^1 × arc, and the categories at the cut faces are torus and annular band categories. A torus band category at a nonempty configuration is a category of tangles in T^2 × I with endpoints on both boundary tori; cutting T^2 along a circle and an arc gives a cube with endpoints on two opposite faces and four side faces glued in pairs. Projecting along the arc direction puts the two end faces and one pair of side faces on the boundary of the diagram, and the other pair of side faces at two depths. This is the same T-junction as in 3. So torus band categories at nonempty configurations already need the interchange slide. By the correction to 5.7 (b), X does use them, until Proposition X:5.1 has been applied.
@@ -273,6 +273,95 @@ Consequence: band categories A(Sigma)(p, q) with nonempty p, q in the interior o
 - *(iii) The proposal 4(c) fails at torus faces with wires.* In the model of (ii) the lateral faces x × (cuff arc) of a hexagon piece sit between an inner or outer face and a front or back face. A wire ending there has its endpoint at a corner of the projection, on no boundary of the diagram, and three cuff arcs cannot all be placed at the two ends of the diameter. So objects of positive width at a cutting torus (X l.2026-2030) are not objects of the strict model. They cannot be supplied by generation statements either, because X uses them as objects with their full morphism complexes: the sweep operators of Theorem F:4.4 act on band tangles that cross the cutting tori, and the reduction to width zero is by a pole argument on those operators (X l.1988-1990), carried out inside the localized category (Lemma F:5.3). So for positive width Route S needs band categories of tori at nonempty configurations with an interchange slide that is natural in both variables, as a 2-morphism of Bim, and its pasting relation; whether a rectification theorem is also needed depends on how F.20 is restated (5.5, order of work item 6). This is the place where the strict model stops, and it coincides with the part of F that 5.5 already lists as not restated.
 
 Summary for the plan. Theorem X:7.1 and Section 8: K.2 in the δ grading on the heart, plus K.4 and K.5 on generators. Seams and pages at width zero: strict, K.9 with four face types (K.10b below). Positive width and the sweep argument (X Section 5, F Section 4): open, needs the interchange slide as a 2-morphism; the rectification node stays conditional.
+
+
+**7. K.5b acceptance audit (torusband; finite Lean tests, geometric acceptance still open).**
+
+The tests are in `ExoticS4/Lib/Strict/TorusBandObstruction.lean`, with no new axioms or `sorry`.
+They work independently of `Lib/Gl2/Tangle`: `PlanarRouting` retains exactly the nonalternation
+condition needed for the boundary test, and `OrderedLayers` retains monoidal composition without
+adding a braiding. These are deliberately weaker inputs than the signed movie theory K.4.
+
+- `not_capAndWire` rules out the local endpoint routing `(0,2), (1,3)` in a crossingless disk
+  chart. `not_capAndTwoWires` rules out `(0,2), (1,4), (3,5)` as well. In the latter example the
+  two through-wires have opposite signs at the input (`balancedSigns_input`), and every joined
+  pair has opposite endpoint signs (`balancedSigns_pairs`). Thus the local issue persists for
+  balanced positive width; it is not an artifact of an unbalanced one-wire example. These are
+  finite combinatorial statements, not a formal proof about embedded arcs or torus isotopy.
+- `OrderedLayers` is the discrete monoidal category of free words in front, back and wire.
+  `insertLayers` is a functor, with associative stacking and a unit. Both face actions insert
+  a layer on the left, retaining the wire. Their two orders give the words `back front wire`
+  and `front back wire`. `no_ordered_slide_component` and `no_ordered_slide` prove that there
+  is not even an arrow, hence no natural interchange, between them. This is a countermodel to
+  *deriving slides from planar composition alone*. It is not claimed to model the torus, the
+  gl₂ perfect category, adjunctions, or K.4. One must supply the geometric slide before it can
+  be lifted or rectified.
+- Pasting remains an independent obligation even once invertible natural components exist.
+  In the one-object rational linear category with endomorphisms `ℚ`, take every front and back
+  action to be the identity, indexed by the discrete band monoid `ℕ`. Its Hom complex is
+  `GComplex.ofModule ℚ`, concentrated in `(0,0)`; `scalar_no_negative_chains` proves a stronger
+  bound than negative-Hom vanishing. Set `s(m,n)=1` if either index is zero and `s(m,n)=-1`
+  otherwise. `badSlide` is an actual natural isomorphism, with strict individual face actions;
+  the scalar components are natural in all three arrow variables (`comparison_natural`),
+  invertible, closed, degree zero and normalized at units. Nevertheless
+  `s(1+1,1)=-1 ≠ 1=s(1,1)s(1,1)`, and likewise in the back variable.
+  `badComparison_not_frontPasting`, `badComparison_not_backPasting`, and
+  `badSlide_not_front_pasting` certify this. The face-index categories in this countermodel
+  are discrete; this is a logical independence test, not the geometric slide with its marking.
+
+**Precise outcome.** The naive proposal “use strict planar composition, declare the two face
+actions commuting, and obtain their coherence from K.2” fails these tests. The stronger claim
+“no equivalent strict dg model can exist” has **not** been established. In particular, the
+crossing-complex observation in item 3 is not such a proof. No replacement trace with the
+nonempty endpoint configurations and their Hom complexes has been constructed here, so K.5b
+must remain open. Nor is the scalar countermodel a counterexample to F: its arbitrary slide
+lacks the specified movie marking, while F l.1355-1371 explicitly checks equality of pastings.
+
+**Minimum additional contract and proposed rectification theorem (K.5r, unproved).** Fix just
+the finite hierarchy used by X, with all balanced endpoint configurations at its torus faces,
+including nonempty ones. For configurations `p,q`, a band model `M(p,q)` must carry front
+functors `F_a : M(p,q) → M(p',q)` and back functors
+`B_b : M(p,q) → M(p,q')` for composable bands `a:p→p'`, `b:q→q'`. They must be exact dg
+operations with the stated grading and signs. Before asking for rectification, construct
+closed degree-`(0,0)` invertible comparisons
+
+```
+σ[a,b] : B_b F_a ⇒ F_a B_b
+σ[a₂ a₁,b] = (F_a₂ σ[a₁,b]) ∘ (σ[a₂,b] F_a₁)
+σ[a,b₂ b₁] = (σ[a,b₂] B_b₁) ∘ (B_b₂ σ[a,b₁])
+σ[1,b] = id,   σ[a,1] = id.
+```
+
+The superscripts recording the other configuration are suppressed in these typed equations.
+Naturality must hold in both band variables and in the argument, on every homogeneous arrow,
+as a class in the **product-totalized** transformation complex; equality of two object images
+or of degree-zero scalar components is insufficient. The two displayed pastings are equalities
+in `H^0` with all exterior inputs retained. K.2q can lift suitable natural generator components
+only after its projectivity and all-pairs negative-Hom bounds have been proved. Its uniqueness
+can identify the pastings only after their components have been checked. Extension through
+cones is an additional perfect-hull obligation; `Generators.Split` covers only sums/retracts.
+
+For K.5r, restrict to the characteristic-zero field of Route S, small dg categories and
+fixed two-sided bar resolutions for the tensors in this finite hierarchy. The proposed theorem
+should assert: **this geometrically marked coherent system admits a replacement dg hierarchy**
+with strictly commuting face actions and a specified equivalence of bimodule diagrams to the original system. The comparison must respect both stacking operations,
+reflection/normalized adjoints where used, and the nonempty configurations. It must induce
+quasi-isomorphisms on the relative bar tensors and ordinary/twisted traces used in this
+hierarchy, preserving the empty class, the paired torus insertion, and the filtration by
+factorization through smaller widths. Allow the replacement to change objects and complexes;
+there is no claim of strict equality on the original projected diagrams. This is a proposed
+theorem, not a consequence of negative-Hom vanishing, and no instance is assumed in Lean.
+An explicit homotopy-coherent bar/trace construction with these same properties could replace
+K.5r; a trace at the vacuum alone cannot.
+
+Why these compatibility clauses are necessary: X l.1988-1990 and 2026-2030 require the full
+positive-width category *before* localization; X l.2711-2713 uses band indices inside Hom
+excision. F l.2591-2595 needs the chosen slide natural in a disk variable to define its map out
+of a Hochschild coend. F l.2729-2756 then uses equality on band tangles and length-lowering
+higher components on the self-gluing bar. F l.2491-2496 and 2797-2977 formulate the width
+quotient and leading-pole test. A rectification or trace comparison that forgets this
+filtration cannot justify width reduction. These are missing Route S construction/proof
+obligations; this audit demonstrates no false theorem in X or F.
 
 ## 6. Node-level blueprint
 

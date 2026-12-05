@@ -28,10 +28,10 @@ one bar skeleton to the next injective").
 
 ## Status of the proofs
 
-Proved here from the two statements `GComplex.cohGE_of_cone` and
-`GComplex.injective_of_cone_cohGE` about the long exact sequence of a cone, which are `sorry`
-(node `H.15` of `PLAN.md`), and from `DGFunctor.IsStrict.of_natQuasiIso` (node `H.14`), also
-`sorry`. The docstrings give the arguments.
+The two statements `GComplex.cohGE_of_cone` and `GComplex.injective_of_cone_cohGE` about the
+long exact sequence of a cone (node `H.15` of `PLAN.md`) are proved here, so the filtration
+results are proved. `DGFunctor.IsStrict.of_natQuasiIso` (node `H.14`) is still `sorry`; its
+docstring gives the argument.
 -/
 
 @[expose] public section
@@ -48,6 +48,72 @@ variable {k : Type} [Field k] {A B : GComplex k}
 theorem CohGE.mono {n m : ℤ} (h : A.CohGE n) (hm : m ≤ n) : A.CohGE m :=
   fun j hj => h j (lt_of_lt_of_le hj hm)
 
+/-- A class vanishes exactly when its cocycle is a coboundary. -/
+theorem cls_eq_zero_iff (A : GComplex k) {x : A.V} (hx : A.d x = 0) :
+    A.cls x hx = 0 ↔ ∃ y, A.d y = x := by
+  unfold cls
+  rw [Submodule.Quotient.mk_eq_zero]
+  simp [coboundaries, LinearMap.mem_range]
+
+/-- **Exactness of `H(A) → H(B) → H(cone φ)` at `H(B)`.** A class of `B` that dies in
+`cone φ` comes from `A`: if `(0, b) = d(a', b') = (-d a', φ a' + d b')`, then `a'` is a cocycle
+and `[b] = φ[a']`. -/
+theorem exists_mapH_eq_of_coneIncl (φ : Hom A B) {η : B.H}
+    (hη : (coneIncl φ).mapH η = 0) : ∃ ξ, φ.mapH ξ = η := by
+  obtain ⟨b, hb, rfl⟩ := exists_cls η
+  rw [Hom.mapH_cls, cls_eq_zero_iff] at hη
+  obtain ⟨⟨a', b'⟩, he⟩ := hη
+  rw [cone_d_apply] at he
+  have h1 : A.d a' = 0 := by
+    have := congrArg Prod.fst he
+    simpa [coneIncl] using this
+  have h2 : φ.f a' + B.d b' = b := by
+    have := congrArg Prod.snd he
+    simpa [coneIncl] using this
+  refine ⟨A.cls a' h1, ?_⟩
+  rw [Hom.mapH_cls]
+  unfold cls
+  rw [Submodule.Quotient.eq]
+  refine ⟨-b', ?_⟩
+  simp only [map_neg, Submodule.coe_subtype, AddSubgroupClass.coe_sub]
+  rw [← h2]
+  abel
+
+/-- **Exactness of `H^{d-1}(cone φ) → H^d(A) → H^d(B)` at `H^{h,q}(A)`, `h + q = d`.** If
+`a` is a cocycle of bidegree `(h, q)` with `φ a = d b`, then `b` may be replaced by its part
+`b₀` of bidegree `(h - 1, q)`, and `(a, -b₀)` is a cocycle of `cone φ` of diagonal degree
+`d - 1`; if that class vanishes, `(a, -b₀) = d(a'', b'')` and `a = d(-a'')`. -/
+theorem eq_zero_of_mem_Hdeg_of_cone (φ : Hom A B) {d : ℤ} (hC : (cone φ).CohGE d) {h q : ℤ}
+    (hd : h + q = d) {ξ : A.H} (hξ : ξ ∈ A.Hdeg h q) (h0 : φ.mapH ξ = 0) : ξ = 0 := by
+  obtain ⟨⟨a, ha⟩, hdeg, rfl⟩ := hξ
+  have ha' : A.d a = 0 := ha
+  change A.cls a ha' = 0
+  change φ.mapH (A.cls a ha') = 0 at h0
+  rw [Hom.mapH_cls, cls_eq_zero_iff] at h0
+  obtain ⟨b, hb⟩ := h0
+  have hb₀ : B.d (B.proj (h - 1, q) b) = φ.f a := by
+    rw [B.d_proj_shift, hb]
+    have e : (((h - 1, q) : ℤ × ℤ).1 + 1, ((h - 1, q) : ℤ × ℤ).2) = ((h, q) : ℤ × ℤ) := by
+      ext <;> simp
+    rw [e]
+    exact B.proj_of_mem (h, q) (φ.deg_le h q hdeg)
+  have hc : (cone φ).d ((a, -B.proj (h - 1, q) b) : A.V × B.V) = 0 := by
+    rw [cone_d_apply, ha', map_neg, hb₀]
+    simp
+  have hmem : (cone φ).cls _ hc ∈ (cone φ).Hδ (d - 1) := by
+    refine (le_iSup (fun h' : ℤ => (cone φ).Hdeg h' (d - 1 - h')) (h - 1)) ?_
+    refine ⟨⟨_, hc⟩, ?_, rfl⟩
+    rw [show d - 1 - (h - 1) = q by omega]
+    refine (mem_cone_deg φ).mpr ⟨?_, neg_mem (B.proj_mem (h - 1, q) b)⟩
+    rw [sub_add_cancel]
+    exact hdeg
+  rw [hC (d - 1) (by omega), Submodule.mem_bot, cls_eq_zero_iff] at hmem
+  obtain ⟨⟨a'', b''⟩, he⟩ := hmem
+  rw [cone_d_apply] at he
+  have e1 := congrArg Prod.fst he
+  simp only at e1
+  exact (cls_eq_zero_iff A ha').mpr ⟨-a'', by rw [map_neg, e1]⟩
+
 /-- **Node H.15, exactness at `H(B)`.** For `φ : A → B`, the long exact sequence
 `H^m(A) → H^m(B) → H^m(cone φ)` shows that a lower bound on `A` and on `cone φ` gives the same
 bound on `B`.
@@ -58,7 +124,17 @@ cocycle and `[b] = φ[a']`. By `Hom.exists_mem_Hδ_of_mapH_mem` the class `[a']`
 `H_δ^{h+q}(A) = 0`. -/
 theorem cohGE_of_cone (φ : Hom A B) {n : ℤ} (hA : A.CohGE n) (hC : (cone φ).CohGE n) :
     B.CohGE n := by
-  sorry
+  intro m hm
+  rw [eq_bot_iff]
+  intro η hη
+  rw [Submodule.mem_bot]
+  have hz : (coneIncl φ).mapH η = 0 := by
+    have := (coneIncl φ).mapH_mem_Hδ hη
+    rwa [hC m hm, Submodule.mem_bot] at this
+  obtain ⟨ξ, rfl⟩ := exists_mapH_eq_of_coneIncl φ hz
+  obtain ⟨ξ', hξ', h⟩ := φ.exists_mem_Hδ_of_mapH_mem hη
+  rw [hA m hm, Submodule.mem_bot] at hξ'
+  rw [← h, hξ', map_zero]
 
 /-- **Node H.15, exactness at `H(A)`.** For `φ : A → B`, the long exact sequence
 `H^{d-1}(cone φ) → H^d(A) → H^d(B)` shows that `φ` is injective on `H_δ^d(A)` when
@@ -70,7 +146,13 @@ cocycle of `cone φ` of bidegree `(h - 1, q)`, hence a coboundary `d(a'', b'')`,
 `a = -d a''`. -/
 theorem injective_of_cone_cohGE (φ : Hom A B) {d : ℤ} (hC : (cone φ).CohGE d)
     (ξ : A.H) (hξ : ξ ∈ A.Hδ d) (h0 : φ.mapH ξ = 0) : ξ = 0 := by
-  sorry
+  obtain ⟨s, hs⟩ := A.exists_sum_HProj ξ
+  rw [hs]
+  refine Finset.sum_eq_zero fun p _ => ?_
+  by_cases hp : p.1 + p.2 = d
+  · exact eq_zero_of_mem_Hdeg_of_cone φ hC hp (A.HProj_mem p ξ)
+      (by rw [φ.mapH_HProj, h0, map_zero])
+  · exact A.HProj_of_mem_Hδ hp hξ
 
 /-- The iterated transition map on cohomology, `H(stage n) → H(stage (n + m))`, of a sequence
 of complexes and chain maps. -/
