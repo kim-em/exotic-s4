@@ -118,7 +118,9 @@ theorem longitude_trace_ne {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℤ}
       DoubleTwist.w u v ^ n * u * (DoubleTwist.w u v ^ n)⁻¹ = v ∧
       SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2 ∧
       SL2.tr ((DoubleTwist.w v u ^ n * DoubleTwist.w u v ^ n) ^ m) ^ 2 ≠ 4 := by
-  have hn0 : n ≠ 0 := by rcases hn with h | h <;> omega
+  have hsize : 5 ≤ 2 * p := by simpa [two_mul] using Nat.add_le_add hp5 hp.pos.le
+  have hpos : (0 : ℤ) < 2 * p := by exact_mod_cast lt_of_lt_of_le (by decide : 0 < 5) hsize
+  have hn0 : n ≠ 0 := hn.elim (fun h ↦ h ▸ hpos.ne') (fun h ↦ h ▸ neg_ne_zero.mpr hpos.ne')
   have heven : Even n := by
     rcases hn with h | h
     · exact ⟨p, by omega⟩
