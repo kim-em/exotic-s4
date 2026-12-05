@@ -5,6 +5,12 @@ Goal: layer 2 of the gl₂ foundation (Route S nodes K.1 and the complexes that 
 planar composition, the crossing complexes in the grading and framing conventions of
 F l.1272-1283, their composition, and Reidemeister invariance.
 
+The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.lean` and
+`Movie/Certificate.lean` (K.4.cert.core): recursive movie evaluation, extension to exteriors,
+local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
+to honest homotopy. Additional events and their actual maps are explicit parameters. No
+concrete Reidemeister-map instance or Carter–Saito certificate is supplied; K.4.cert remains open.
+
 ## Design
 
 Layer 1 (`ExoticS4/Lib/Gl2/{Colour,Arc,Basis}.lean`) builds the arc algebra in the colouring
@@ -37,9 +43,14 @@ matrices instead of functions.
 | `CxTensor.lean` | `Pairing.tensor`: tensor product of complexes with `d(x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy` (F l.1283); `tensorMap`, functoriality, invariance under homotopy in each variable, `Pairing.tensorHEquiv`. |
 | `Crossing.lean` | `Cx.twoTerm`; `FoamCat.saddle`; `FoamCat.posCrossing` (other smoothing with shift `-1` at `h = -1`, oriented at `h = 0`) and `negCrossing` (oriented at `h = 0`, other with shift `1` at `h = 1`); `FoamCat.compose` (planar composition of two complexes) and `composeHEquiv` (it preserves homotopy equivalences). |
 | `Relations.lean` | Bar-Natan's sphere relations in the model: `Web.birthMat_mul_deathMat` (sphere is zero), `Web.birthMat_mul_dotMat_mul_deathMat` (dotted sphere is the identity). |
+| `Parameter.lean` | `Web.dotMat_mul_dotMat`, `birthMat_threeDots_deathMat`; `IsFoam.parameter`, `IsFoam.tee_mul`: T is a degree-four local foam, including on the empty web. |
+| `Fibre.lean` | `FoamCat₀`, the degree-aware quotient by T; `reduce` (additive, k-linear, surjective on Homs), `map_eq_zero_iff`; `reduceCx`, `reduceHEquiv`. |
 | `Diagram.lean` | `Diagram`: flat web and signed-crossing leaves; tensor, reglue and close constructors; `Diagram.complex` evaluates recursively using the signed tensor. `DiagramContext.map` extends any local chain map; `map_homotopic` proves locality of homotopies. These are cut-permutation expressions; planarity and geometric realization are not certified. |
 | `Morse.lean` | Explicit birth, death and saddle matrices as chain maps between shifted flat diagrams; `Morse` event syntax and its map evaluator. |
 | `DiagramChecks.lean` | Two-crossing cube cardinality/degrees and the Koszul minus sign at the bottom vertex; Morse map entries are definitionally the generator matrices. |
+| `Local.lean` | `Web.deathMat_mul_birthMat_apply` and `Web.neck_cutting`: the identity of a web with an extra circle is the sum of the two complementary dotted cap-cup composites, over the equivariant lattice. `Cx.twoTermProjection`, `twoTermInclusion`, and `twoTermRetraction` construct explicit cancellation of a split first term, including the contracting homotopy. |
+| `Subdivision.lean` | `FoamCat.subdivisionIso` and `relabelIso`: explicit degree-zero cylinder maps and their inverses. No `sorry`. |
+| `Reidemeister/Resolution.lean` | Exact permutation, admissible states, and subdivision presentations of all four bigon resolutions; `antiparallel_resolution_obj`, `parallel_resolution_obj` identify the vertices of the actual crossing complexes. No `sorry`. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## Skeleton (statements with `sorry`)
@@ -49,11 +60,13 @@ matrices instead of functions.
 | `Reidemeister/One.lean` | `reidemeisterOne_pos`, `reidemeisterOne_neg`: the curls are the strand with shift `1`, `-1` (F's `q⁻¹`, `q`) at `h = 0`. |
 | `Reidemeister/Two.lean` | `reidemeisterTwo_antiparallel`, `reidemeisterTwo_parallel`. |
 
-These statements were derived by hand from the gluing combinatorics described in
-`Reidemeister/Basic.lean` and have not been validated by a proof or a computation. Whoever
-claims one should first check the resolutions.
+The curl statements were derived by hand and still need their resolution checks. The four
+bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolution.lean`:
+`00`, `11` are subdivided `twoArcs`; `10` is `twoArcs` with a bare circle; `01` is subdivided
+`swapArcs`. No correction to the RII statements was needed. Their chain maps and contracting
+homotopies remain to be constructed (worker k4r2).
 
-Not stated: Reidemeister III, the 15 concrete movie comparisons, sweep-around, and general
+Not stated: the 15 concrete movie comparisons, sweep-around, and general
 cobordism functoriality. The diagram evaluator and Morse maps now exist, but **R1/R2/R3 forward
 and inverse chain maps are still missing** (K.4.D.Rmaps). They cannot be obtained as explicit
 definitions by choosing witnesses from the admitted `Nonempty (Cx.HEquiv ...)` statements.
@@ -79,22 +92,36 @@ already proved by `DiagramContext.map_homotopic`. No projectivization is permitt
 * Which smoothing is "oriented" needs the orientation of the tangle. A web here is oriented by
   its shading, so `posCrossing` and `negCrossing` take the smoothing as an argument.
 
+The braid-form R3 endpoints are defined in `Reidemeister/Three.lean`: three-strand
+checkerboard stacking and both uniform-sign braid words. `decide` checks the local oriented
+smoothings and eight-vertex cube sizes; `rfl` checks oriented degrees. The single theorem
+`ReidemeisterThree.reidemeisterThree` is admitted scaffolding. No normalized forward/inverse
+R3 matrices are selected from it. Mixed-sign variants and geometric realization remain open.
+
 ## The fibre `T = 0`
 
 Per decision S5 (`blueprint/blueprint-F.md` 5.7) only `T = 0` over a field is needed. `FoamCat`
 is the lattice over `k[T]` in the generic fibre, like `Arc` in layer 1. All complexes, chain maps
 and homotopies are built in `FoamCat`; `Cx.map` and `HEquiv.map` carry them through any additive
-functor, in particular through reduction modulo `T`. Not done: the quotient `FoamCat₀` (as
-`Arc₀` in `Lib/Gl2/Fibre.lean`), and the comparison functor from the full subcategory of
-`FoamCat` on webs without closed components to `Arc`.
+functor, in particular through reduction modulo `T`. `Fibre.lean` now constructs `FoamCat₀`:
+its degree-d relation module is T times the degree-(d-4) foam module. `Parameter.lean`
+proves that this is a submodule of the degree-d foams, using a three-dotted sphere in
+an arbitrary exterior. No transcendence assumption is needed for the quotient.
+
+Still missing: the graded linear comparison on matching objects with `Arc₀`. Support
+of the generic matrix is insufficient: one must prove that generated foams lie in
+exactly the graded arc lattice, and that all dotted arc generators are generated
+foams. Also missing is the dg adapter assembling matrices of every homological and
+quantum degree, with the commutator differential (K.1d, worker k1d). The matching
+comparison remains an obligation; it is not an assumption of this reduction.
 
 ## Not done
 
 1. Geometric planarity, oriented blue boundaries and realization of the presented diagram
    expressions. `Diagram.complex` now evaluates expressions with arbitrarily many crossings.
-2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Missing for R I: neck cutting
-   (`proj` of a web with a circle is the sum of the two dotted death-birth composites), hence
-   delooping, and Gaussian elimination in `Cx`. R II and R III then follow Bar-Natan's
+2. Reidemeister I, II, III as `Cx.HEquiv`. None is proved. Neck cutting is proved in
+   `Local.lean`. Missing for R I: packaging delooping and the concrete R1 foam matrices; elementary two-term cancellation is now in `Cx.twoTermRetraction`.
+   R II and R III then follow Bar-Natan's
    arXiv:math/0410495 Section 4; `composeHEquiv` already makes them local.
 3. The gl₂ signs of Ehrig-Tubbenhauer-Wedrich. In the shaded model every saddle is orientable
    and its matrix is `r_s` with no sign choice; the claim to be checked is that this is the
@@ -103,13 +130,31 @@ functor, in particular through reduction modulo `T`. Not done: the quotient `Foa
 4. Composition of `reindex` functors and associativity of `tensor` up to relabelling (operad
    axioms of the planar algebra).
 
-## Next steps requested by the coordinator (not started)
+## Remaining steps requested by the coordinator
 
 See `PLAN.md` rows K.1c, K.1d, K.4.D, K.4.cert, C1.movie.
 
-1. `FoamCat₀` and the adapter to `DGCat`/`GComplex`, with the comparison to `Arc₀`. `Cx` here is
+1. The adapter from `FoamCat₀` to `DGCat`/`GComplex`, with the comparison to `Arc₀`
+   (reduction itself is done above). `Cx` here is
    a category of complexes with chain maps, not a dg category; the adapter is the Hom complex
    of matrices of all degrees with the commutator differential.
 2. Movie moves as local certificates (rank one Hom space after bending, plus one coefficient).
    Needs the Reidemeister and Morse chain maps as definitions (K.4.D).
 3. Movie-functor fields for `FunctorialGl2Theory`.
+
+## Commutator adapter (K.1d, k1d)
+
+`CxDG.lean` constructs `Cx.homComplex₀ K L` from all matrices, with differential
+`f ≫ d - d ≫ sgn f` and parity given by the difference of target and source
+degrees. It proves square-zero, the Leibniz rule, the internal grading, and that
+existing chain maps are cocycles and existing homotopies are precisely boundaries.
+`Cx.homComplexMap₀` makes the construction compatible with any linear functor,
+including specialization once the reduction of PR #119 is available.
+
+The subscript zero means that the input category's arrows preserve quantum degree;
+all homological degrees are present. `Cx.FinModel`, `finModel` and `dgCat₀` give a
+small object model using `Fin n` indices, as required by the current `DGCat` universe.
+This does not yet assemble arrows of every quantum degree. It also does not prove
+the normal-form comparison of generated foam lattices with `Arc₀`; K.1d remains
+incomplete. No claim about the geometric realization of the annular complex in
+PR #111 follows from this adapter.

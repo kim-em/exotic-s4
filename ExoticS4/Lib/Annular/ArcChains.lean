@@ -11,8 +11,9 @@ noncrossing matchings. Composition is inherited from `Arc₀.dgCat`, so every fa
 Khovanov's surgery product from `Gl2/Saddle.lean` (paper X, lines 3980-3995).
 
 This is a library prerequisite for the annular cut model, not an `AnnularTheory` or an
-identification with geometric annular Homs. The chain differential must still descend
-through multilinearity, satisfy square-zero, and be assembled as a bigraded complex.
+identification with geometric annular Homs. The raw boundary squares to zero in all lengths
+(`Hochschild/Differential.lean`); it must still descend through multilinearity and be assembled
+as a bigraded complex.
 -/
 
 @[expose] public section

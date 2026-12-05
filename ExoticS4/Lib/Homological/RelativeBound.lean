@@ -6,7 +6,7 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat
 public import ExoticS4.Lib.Homological.Cohomology
-public import ExoticS4.Lib.Homological.DGCat.BarCone
+public import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 public import ExoticS4.Lib.Homological.DGCat.Yoneda
 
 /-!
@@ -182,8 +182,11 @@ theorem LeftModule.hasRelativeBound_of_strict (F : DGFunctor C D)
 field: over `ℤ` it is false, see the section comment. -/
 theorem LeftModule.HasRelativeBound.of_quasiIso {L L' : C.LeftModule} (φ : L.Hom L')
     (hφ : ∀ c, (φ.app c).QuasiIso) (d : ℤ) :
-    L.HasRelativeBound d ↔ L'.HasRelativeBound d := by
-  sorry
+    L.HasRelativeBound d ↔ L'.HasRelativeBound d :=
+  ⟨fun hL M hM => GComplex.CohGE.of_surjective (barMap M φ)
+      (barMap_quasiIso M φ hφ).2 (hL M hM),
+    fun hL M hM => GComplex.CohGE.of_injective (barMap M φ)
+      (barMap_quasiIso M φ hφ).1 (hL M hM)⟩
 
 end Field
 

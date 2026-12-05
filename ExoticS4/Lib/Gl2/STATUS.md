@@ -75,6 +75,14 @@ theorem is that composition preserves the integral lattices (`lam_mul_lam_mul_th
    layer 2, in the saddle maps of the crossing complexes and the Reidemeister and movie maps.
    Nothing about sign-correct functoriality is established yet.
 
+## Tangle reduction
+
+`Tangle/Fibre.lean` now defines the homogeneous quotient `Tangle.FoamCat₀` at T = 0,
+with additive k-linear reduction and specialization of finite complexes and homotopy
+equivalences. Since deg T = 4, its relations in degree d come from foams of degree d-4.
+The graded comparison with `Arc₀` on matching webs is still missing: it requires a
+normal-form theorem for the generated foam lattice, beyond matrix support.
+
 ## Next layers
 
 - **Layer 1b**: items 1-4 above; additive graded envelope and bounded complexes over `Arc₀`.
