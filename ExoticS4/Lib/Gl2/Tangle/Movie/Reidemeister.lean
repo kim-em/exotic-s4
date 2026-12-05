@@ -5,13 +5,14 @@ module
 
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 
 /-!
 # Explicit Reidemeister movie events
 
-The four R1 and two antiparallel R2 events use the actual chain maps of `CurlMaps` and
-`TwoMaps`, with no map-valued parameter.
+The four R1 and four R2 events use the actual chain maps of `CurlMaps`,
+`TwoMaps` and `ParallelMaps`, with no map-valued parameter.
 The positive curl removes to shift `1` (F's `q⁻¹`) and the negative curl to shift `-1`.
 Both strand-side insertion/removal clips are exact identities; both curl-side round trips
 are identities up to explicit cap/cup homotopies, also in every presented exterior.
@@ -19,8 +20,8 @@ The antiparallel R2 matching-side round trip is also an exact identity.
 
 The labels refer to F's mirrored-movie convention (l.1273, 1281–1282). The cut-permutation
 syntax does not itself encode oriented blue crossings, writhe, or normal framings. Geometric
-realization and comparison with the ETW normalization remain obligations. Parallel R2 and R3
-events and the complete Carter–Saito movie comparisons are not asserted here.
+realization and comparison with the ETW normalization remain obligations. R3 events and
+the complete Carter–Saito movie comparisons are not asserted here.
 -/
 
 @[expose] public noncomputable section
@@ -54,6 +55,12 @@ def antiparallelBigon : Diagram P k Bool :=
     (.positive FoamCat.twoArcs false true Bool.false_ne_true)
     (.negative FoamCat.twoArcs false true Bool.false_ne_true)
 
+/-- The parallel RII bigon, with both crossing smoothings exchanged. -/
+def parallelBigon : Diagram P k Bool :=
+  Diagram.compose FoamCat.bigonPerm FoamCat.bigonEmb
+    (.positive FoamCat.swapArcs false true Bool.false_ne_true)
+    (.negative FoamCat.swapArcs false true Bool.false_ne_true)
+
 /-- The exchanged matching remaining after RII removal. -/
 def r2Strands : Diagram P k Bool := .flat FoamCat.swapArcs
 
@@ -65,6 +72,11 @@ theorem antiparallel_cube_size :
 /-- The surviving RII matching and the crossingless target both lie in degree zero. -/
 theorem antiparallel_survivor_degrees :
     ((antiparallelBigon (P := P) (k := k)).complex.deg (false, true),
+      (r2Strands (P := P) (k := k)).complex.deg ()) = (0, 0) := rfl
+
+/-- The surviving parallel matching lies in homological degree zero. -/
+theorem parallel_survivor_degrees :
+    ((parallelBigon (P := P) (k := k)).complex.deg (true, false),
       (r2Strands (P := P) (k := k)).complex.deg ()) = (0, 0) := rfl
 
 /-- Both curl expressions evaluate to the existing two-vertex crossing cubes. -/
@@ -84,7 +96,7 @@ end ReidemeisterDiagram
 
 open ReidemeisterDiagram
 
-/-- Concrete local events: the four R1 and two antiparallel R2 directions. -/
+/-- Concrete local events: the four R1 and four R2 directions. -/
 inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C → Type
   | r1PositiveRemove : ReidemeisterEvent positiveCurl positiveStrand
   | r1PositiveInsert : ReidemeisterEvent positiveStrand positiveCurl
@@ -92,6 +104,8 @@ inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C →
   | r1NegativeInsert : ReidemeisterEvent negativeStrand negativeCurl
   | r2AntiparallelRemove : ReidemeisterEvent antiparallelBigon r2Strands
   | r2AntiparallelInsert : ReidemeisterEvent r2Strands antiparallelBigon
+  | r2ParallelRemove : ReidemeisterEvent parallelBigon r2Strands
+  | r2ParallelInsert : ReidemeisterEvent r2Strands parallelBigon
 
 namespace ReidemeisterEvent
 
@@ -103,6 +117,8 @@ def map {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → (D.complex 
   | .r1NegativeInsert => FoamCat.negativeCurlInclusion
   | .r2AntiparallelRemove => FoamCat.RII.antiparallelProjection
   | .r2AntiparallelInsert => FoamCat.RII.antiparallelInclusion
+  | .r2ParallelRemove => FoamCat.RII.Parallel.projection
+  | .r2ParallelInsert => FoamCat.RII.Parallel.inclusion
 
 /-- The actual positive-curl insertion followed by removal. -/
 def positiveRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) positiveStrand
@@ -178,6 +194,36 @@ theorem antiparallelRoundTrip_inContext {C : Type} (H : DiagramContext P k Bool 
     Cx.Homotopic (H.map ((antiparallelRoundTrip (P := P) (k := k)).map map))
       (H.map ((Movie.identity r2Strands).map map)) :=
   H.map_homotopic (.of_eq map_antiparallelRoundTrip)
+
+/-- The actual parallel RII insertion followed by removal. -/
+def parallelRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) r2Strands
+    r2Strands := .then (.event .r2ParallelInsert) (.event .r2ParallelRemove)
+
+/-- Parallel RII cancellation is exactly the matching identity, with coefficient +1. -/
+theorem map_parallelRoundTrip :
+    (parallelRoundTrip (P := P) (k := k)).map map = 𝟙 r2Strands.complex :=
+  FoamCat.RII.Parallel.inclusion_projection
+
+/-- Exact parallel RII cancellation extends through every presented exterior. -/
+theorem parallelRoundTrip_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic (H.map ((parallelRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity r2Strands).map map)) :=
+  H.map_homotopic (.of_eq map_parallelRoundTrip)
+
+/-- Parallel RII removal followed by insertion at the actual bigon endpoints. -/
+def parallelBigonRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) parallelBigon
+    parallelBigon := .then (.event .r2ParallelRemove) (.event .r2ParallelInsert)
+
+/-- The parallel bigon-side round trip is the identity up to the explicit contraction. -/
+theorem map_parallelBigonRoundTrip :
+    Cx.Homotopic ((parallelBigonRoundTrip (P := P) (k := k)).map map)
+      (𝟙 parallelBigon.complex) := FoamCat.RII.Parallel.projection_inclusion
+
+/-- The parallel bigon-side homotopy extends through every presented exterior. -/
+theorem parallelBigonRoundTrip_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic (H.map ((parallelBigonRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity parallelBigon).map map)) :=
+  H.map_homotopic map_parallelBigonRoundTrip
 
 end ReidemeisterEvent
 end ExoticS4.Gl2.Tangle

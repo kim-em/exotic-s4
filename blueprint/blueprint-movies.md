@@ -278,7 +278,21 @@ it does not make those theorems consequences of matching-object categories.
   Existence of a small ambient lift of an arbitrary relative scalar perturbation,
   separation of critical point heights, and generic double/triple/branch projection
   strata are still open. Bands do not assert product slabs or single elementary
-  events, so GM.2 and K.12 remain incomplete.
+  events, so GM.2 and K.12 remain incomplete. The constructed compact boundaryless
+  case is supplied by GM.2l below.
+
+* `AmbientLift.lean` and `MorseRealization.lean` (GM.2l): for a **compact
+  boundaryless** embedded source, construct a smooth compactly supported ambient
+  scalar increment inside any prescribed open region, with arbitrarily small
+  ambient Lipschitz constant, making the height Morse. The original height must
+  already be Morse on the protected exterior. Fixed vector-valued extensions of
+  chart bumps give a uniform coefficient bound; local Morse density, persistence
+  and a finite compact cover produce the increment. This constructs the input
+  to GM.2e, rather than assuming a small lift of an arbitrary scalar perturbation.
+  The resulting actual relatively ambient-isotopic embedding has finite regular
+  height bands. Source boundary strata, the actual ball/cut surface adapter,
+  distinct critical heights, projected double/triple/branch strata, elementary
+  events, product slabs and labels remain open. No finite adapted movie is claimed.
 
 * `NormalGauge.lean` and `LinkTwist.lean` (GM.1g): actual smooth nonzero radial
   multipliers construct new `FramedLink` germs on exactly the original cone. The
