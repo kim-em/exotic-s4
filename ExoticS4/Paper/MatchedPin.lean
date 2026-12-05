@@ -5,6 +5,7 @@ and their rigidity (Proposition 3.2), and narrow Heegaard markings (Proposition 
 module
 
 public import ExoticS4.Paper.Construction
+public import ExoticS4.Paper.Characters.DoubleTwistCurve
 
 /-!
 # Matched characters and the pin (paper X, Section 3)
@@ -64,38 +65,146 @@ def ExternalWord.eval {B : BarGroups} {i : Fin 3} : ExternalWord B i → B.H i
   | .piece j g => B.incl i j g
   | .circle => B.ext i
 
-/-- A narrow Heegaard marking of one bar (**Proposition 3.4**, node I.24; X l.1456-1629):
-cuffs of a pants decomposition of a (stabilized) Heegaard surface, such that in each pair of
-pants the three eigenvalue ratios of the cuffs are multiplicatively independent modulo
-algebraic constants.
+/-- A narrow Heegaard marking of bar `i` (**Proposition 3.4**, node I.24; X l.1456-1629), in
+the combinatorial form produced by its proof ("Realizing the cuff words", X l.1491-1500).
 
-* `two_le_genus`: the Heegaard surface has genus at least two, the case of the thickened
-  once-punctured torus, "parallel to its genus-two boundary" (X l.1474-1475). So there are at
-  least three cuffs and two pairs of pants.
-* `pants_cover`: the pants are those of a pants decomposition of a closed surface, so every
-  cuff is a leg of pants exactly twice.
-* `independent`: Proposition 3.4(2) (X l.1464-1468).
+The positive handlebody of a (stabilized) Heegaard splitting of genus `g` is identified with the
+exterior of the planar trivalent graph dual to a triangulation of the sphere with `g + 1`
+vertices. "Taking the crossing through face 0 as reference gives a free basis `x₁, …, x_g` of
+the exterior group. Put `x₀ = 1`. The meridian for a triangulation edge `ij` reads `x_i x_j⁻¹`
+up to conjugation and inversion. The three legs of a pair of pants correspond to the sides of
+one triangle." The triangulation has `3g - 3` edges (the cuffs) and `2g - 2` triangles (the
+pairs of pants).
 
-With these the structure cannot be instantiated with no pants (review
-`blueprint/astra-skeleton-review.md`, item 9), and `independent` forces the traces of the
-cuffs to be transcendental over `ℚ`; in particular no marking exists over `ℚ̄`, which is why
-`exists_detectionSetup` is stated over `ℂ`. The Heegaard surface, its disk systems and
-Proposition 3.4(1) ("each pants curve has a representative in a single vertex group",
-X l.1462-1463) are not recorded: the three-manifold `H` is not formalized. -/
-structure NarrowMarking [CharZero k] {G : Type} [Group G]
-    (ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k) where
+* `word`: the images in `π₁ H` of `x₀ = 1, x₁, …, x_g`. They generate, because "the inclusion of
+  the positive handlebody induces a surjection on fundamental groups" (X l.1519-1520).
+* `edge`, `pants`, `triangle`, `two_faces`: the triangulation. Every pair of pants is a triangle
+  on three distinct vertices and every edge lies on exactly two triangles.
+* `narrow`: Proposition 3.4(1), "The conjugacy class of each pants curve has a representative in
+  a single vertex group."
+* `independent`: Proposition 3.4(2) in characteristic zero, "In each pair of pants the three
+  eigenvalue ratios at the pin are multiplicatively independent modulo algebraic constants."
+  An eigenvalue ratio `r` of a determinant-one matrix of trace `τ` satisfies
+  `r + r⁻¹ = τ² - 2`. The ratios are taken in an algebraic closure of `k`, where they always
+  exist: quantifying over ratios in `k` would make the condition vacuous for a cuff whose
+  eigenvalues are not in `k`. In particular every cuff has a transcendental squared trace
+  (`NarrowMarking.transcendental_sq_trace`), which is the form used at X l.1464-1468.
+
+`two_le_genus` excludes the empty marking: the handlebody of a bar has genus at least two (bar `45`
+uses the genus-two boundary itself, X l.1470-1471, with the theta graph: three vertices, three
+edges, two triangles).
+
+Not encoded: that the triangulation is of a sphere beyond the edge and face counts and
+`two_faces`; the identification of the handlebody with one side of a Heegaard splitting of `H`
+and the complete disk systems with nonseparating boundaries; the statements at the residue
+characteristic `ℓ` in Proposition 3.4(2) and (3). The independence statement cannot hold over a
+field which is algebraic over `ℚ`; the pin is constructed over a larger field. -/
+structure NarrowMarking [CharZero k] (B : BarGroups) (i : Fin 3)
+    (ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k) where
   /-- The genus of the Heegaard surface. -/
   genus : ℕ
   two_le_genus : 2 ≤ genus
-  /-- The cuffs, as conjugacy class representatives. -/
-  cuff : Fin (3 * genus - 3) → G
-  /-- The three cuffs of each pair of pants. -/
+  /-- The images of `x₀ = 1, x₁, …, x_g` in `π₁ H`. -/
+  word : Fin (genus + 1) → B.H i
+  word_zero : word 0 = 1
+  generates : Subgroup.closure (Set.range word) = ⊤
+  /-- The two vertices of each edge of the triangulation. -/
+  edge : Fin (3 * genus - 3) → Fin (genus + 1) × Fin (genus + 1)
+  /-- The three edges of each triangle. -/
   pants : Fin (2 * genus - 2) → Fin 3 → Fin (3 * genus - 3)
-  pants_cover : ∀ c : Fin (3 * genus - 3),
-    Nat.card {l : Fin (2 * genus - 2) × Fin 3 // pants l.1 l.2 = c} = 2
-  independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → k),
-    (∀ i, r i ≠ 0 ∧ r i + (r i)⁻¹ = (ρ (cuff (pants P i))).val.trace ^ 2 - 2) →
-    ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ i, r i ^ e i)
+  triangle : ∀ P, ∃ a b c : Fin (genus + 1), a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
+    s((edge (pants P 0)).1, (edge (pants P 0)).2) = s(a, b) ∧
+    s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(b, c) ∧
+    s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(a, c)
+  two_faces : ∀ e, (Finset.univ.filter fun P => ∃ t, pants P t = e).card = 2
+  narrow : ∀ e, ∃ (j : Fin 3) (g : B.H i),
+    g * (word (edge e).1 * (word (edge e).2)⁻¹) * g⁻¹ ∈ (B.incl i j).range
+  independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → AlgebraicClosure k),
+    (∀ t, r t ≠ 0 ∧ r t + (r t)⁻¹ = algebraMap k (AlgebraicClosure k)
+      ((ρ (word (edge (pants P t)).1 * (word (edge (pants P t)).2)⁻¹)).val.trace ^ 2 - 2)) →
+    ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
+
+/-- The cuff word of an edge of the triangulation: `x_i x_j⁻¹` (X l.1498-1499). -/
+def NarrowMarking.cuff [CharZero k] {B : BarGroups} {i : Fin 3}
+    {ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k} (M : NarrowMarking B i ρ)
+    (e : Fin (3 * M.genus - 3)) : B.H i :=
+  M.word (M.edge e).1 * (M.word (M.edge e).2)⁻¹
+
+/-- The three cuffs of a pair of pants satisfy the boundary relation of the pair of pants: up to
+inversion they are `x_a x_b⁻¹`, `x_b x_c⁻¹` and `x_a x_c⁻¹`, and
+`(x_a x_b⁻¹) (x_b x_c⁻¹) = x_a x_c⁻¹`. -/
+theorem NarrowMarking.pants_relation [CharZero k] {B : BarGroups} {i : Fin 3}
+    {ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k} (M : NarrowMarking B i ρ)
+    (P : Fin (2 * M.genus - 2)) :
+    ∃ u v w : B.H i, u * v = w ∧
+      (M.cuff (M.pants P 0) = u ∨ M.cuff (M.pants P 0) = u⁻¹) ∧
+      (M.cuff (M.pants P 1) = v ∨ M.cuff (M.pants P 1) = v⁻¹) ∧
+      (M.cuff (M.pants P 2) = w ∨ M.cuff (M.pants P 2) = w⁻¹) := by
+  obtain ⟨a, b, c, -, -, -, h0, h1, h2⟩ := M.triangle P
+  refine ⟨M.word a * (M.word b)⁻¹, M.word b * (M.word c)⁻¹, M.word a * (M.word c)⁻¹,
+    by group, ?_, ?_, ?_⟩
+  · rcases Sym2.eq_iff.mp h0 with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp [NarrowMarking.cuff, h, h']
+  · rcases Sym2.eq_iff.mp h1 with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp [NarrowMarking.cuff, h, h']
+  · rcases Sym2.eq_iff.mp h2 with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp [NarrowMarking.cuff, h, h']
+
+/-- Every cuff of a narrow marking that lies on a pair of pants has a transcendental squared
+trace at the pin (X l.1464-1468). -/
+theorem NarrowMarking.transcendental_sq_trace [CharZero k] {B : BarGroups} {i : Fin 3}
+    {ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k} (M : NarrowMarking B i ρ)
+    (P : Fin (2 * M.genus - 2)) (t : Fin 3) :
+    Transcendental ℚ ((ρ (M.cuff (M.pants P t))).val.trace ^ 2) := by
+  classical
+  intro halg
+  let K := AlgebraicClosure k
+  let τ : Fin 3 → k := fun t => (ρ (M.cuff (M.pants P t))).val.trace ^ 2 - 2
+  have hex : ∀ t, ∃ r : K, r ≠ 0 ∧ r + r⁻¹ = algebraMap k K (τ t) := by
+    intro t
+    obtain ⟨r, hr⟩ := IsAlgClosed.exists_root
+      (Polynomial.X ^ 2 - Polynomial.C (algebraMap k K (τ t)) * Polynomial.X + 1)
+      (by
+        have : (Polynomial.X ^ 2 - Polynomial.C (algebraMap k K (τ t)) * Polynomial.X + 1
+            : Polynomial K).degree = 2 := by compute_degree!
+        rw [this]; norm_num)
+    have hr' : r ^ 2 - algebraMap k K (τ t) * r + 1 = 0 := by simpa using hr
+    have hr0 : r ≠ 0 := by rintro rfl; simp at hr'
+    refine ⟨r, hr0, ?_⟩
+    field_simp
+    linear_combination hr'
+  choose r hr0 hr using hex
+  refine M.independent P r (fun t => ⟨hr0 t, hr t⟩) (Pi.single t 1) (by simp) ?_
+  have hprod : ∏ s, r s ^ (Pi.single t (1 : ℤ) : Fin 3 → ℤ) s = r t := by
+    rw [Finset.prod_eq_single t] <;> simp +contextual
+  rw [hprod]
+  have hτ : IsIntegral ℚ (algebraMap k K (τ t)) := by
+    have h2 : IsAlgebraic ℚ (τ t) := by
+      have := halg.sub (isAlgebraic_algebraMap (R := ℚ) (A := k) 2)
+      simpa [τ] using this
+    exact (h2.algebraMap (A := K)).isIntegral
+  have hint : IsAlgebraic ℚ (r t) := by
+    have h2 : r t ^ 2 - algebraMap k K (τ t) * r t + 1 = 0 := by
+      have := hr t
+      have h0 := hr0 t
+      field_simp at this
+      linear_combination this
+    let A := integralClosure ℚ K
+    let a : A := ⟨algebraMap k K (τ t), hτ⟩
+    have hA : IsIntegral A (r t) := by
+      refine ⟨Polynomial.X ^ 2 - Polynomial.C a * Polynomial.X + 1, ?_, ?_⟩
+      · monicity!
+      · simpa [a, Polynomial.eval₂_sub, Polynomial.eval₂_add, Polynomial.eval₂_mul] using h2
+    have hmem : r t ∈ integralClosure A K := hA
+    rw [integralClosure_idem] at hmem
+    obtain ⟨y, hy⟩ := Algebra.mem_bot.mp hmem
+    rw [← hy]
+    exact y.property.isAlgebraic
+  exact hint
+
+/-- A narrow marking has at least one pair of pants and at least three cuffs. -/
+theorem NarrowMarking.pos [CharZero k] {B : BarGroups} {i : Fin 3}
+    {ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k} (M : NarrowMarking B i ρ) :
+    0 < 2 * M.genus - 2 ∧ 3 ≤ 3 * M.genus - 3 := by
+  have := M.two_le_genus
+  omega
 
 /-- **The pin** (nodes I.15, I.18-I.24): matched `SL₂` representations of the three handle bars
 at a generic point of the matching equations.
@@ -161,18 +270,7 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
     PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
   /-- Narrow Heegaard markings of the three bars. -/
-  marking : ∀ i, NarrowMarking (ρ i)
-
-/-- **Node I.17** (X l.1068-1078; external: Macasieb-Petersen-van Luijk, Theorem 1.1): the
-character curve (3.2)-(3.3) of the double twist knot `D(n)` has genus `|n| - 1`, so "a map from
-an open rational curve to this locus is constant". Stated for rational functions
-`(s, t, c²)` satisfying the two relations away from the reducible locus. -/
-theorem doubleTwistCurve_rational_constant [CharZero k] [IsAlgClosed k] (n : ℕ) (hn : 10 ≤ n)
-    (s t c2 : RatFunc k) (hs : s = 2 + t ^ 2 * ((t - 2) * (t + 2 - c2)))
-    (hrel : chebS s (n - 1) = chebS s n * (1 - t * (t - 1) * (t + 2 - c2)))
-    (hirr : (t - 2) * (t + 2 - c2) ≠ 0) (ht : t ≠ 0) :
-    ∃ a b : k, t = RatFunc.C a ∧ c2 = RatFunc.C b := by
-  sorry
+  marking : ∀ i, NarrowMarking B i (ρ i)
 
 /-- **Node I.21**, linear algebra: the Jacobian condition of the pin says that each of the four
 polygon traces has nonzero differential on the tangent space of the matching surface. -/

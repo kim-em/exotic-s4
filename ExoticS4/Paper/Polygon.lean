@@ -4,9 +4,9 @@ Paper X, Part III, Sections 8-10: handles, the cable space and the polygon modul
 module
 
 public import ExoticS4.Paper.Sewing
-public import ExoticS4.Paper.Annular
+public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
-public import ExoticS4.Lib.Homological.Survival
+public import ExoticS4.Lib.Homological.Filtration
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
@@ -23,7 +23,13 @@ injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
   of a double filtration (X l.5388-5405, 5471-5721); they are recorded as strictness of the
   classical comparison, which is how Section 13 uses them (X l.7989-8038).
 * "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is asserted where
-  it is used; the structure has no field for it.
+  it is used. It enters through the bar skeleta `skel` of `N_f` and their layers `word`.
+* The scalar injection of Theorem 10.6 and the strictness of Corollary 8.4 are theorems
+  (`PolygonData.thm_10_6_injective`, `PolygonData.cor_8_4`), assembled from the steps of the
+  paper's proofs: the double filtration of Proposition 8.3, the bounds on its terms, the bar
+  skeleta, Proposition 9.3 for the cable unit. Those steps are fields. An interface cannot do
+  more: the terms `layer p n` and the words `word c s` are data, not formulas in the annular
+  defect and the jet rings.
 -/
 
 @[expose] public section
@@ -32,19 +38,17 @@ namespace ExoticS4
 
 variable {k : Type} [Field k] [CharZero k]
 
-/-- **The polygon module and the final localization** (nodes III.12-III.22). -/
-structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+/-- **The data of the polygon module and the final localization** (nodes III.12-III.22),
+before the sign sectors. `PolygonModule` extends this structure. -/
+structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
     {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin) where
   /-- The annular theory (Theorem 7.1), whose defect `D` gives the coefficient object of
   Proposition 8.1 and Lemma 8.2 (node III.12; X l.4971-5073): "`H^*(D_+)` vanishes below
   degree 2, `M = H²(D_+)` has no invariants". -/
   annular : AnnularTheory k
-  /-- The layers `(p, n)` of the double filtration of the vertical vacuum complexes
-  (**Proposition 8.3**, node III.13; X l.5155-5249). -/
-  layer : ℕ → ℕ → GComplex k
-  /-- The graph estimate (8.2) (node III.14; X l.5250-5387): the layer `(p, n)` is in
-  `δ ≥ n - p`. -/
-  graph_estimate : ∀ p n : ℕ, (layer p n).CohGE ((n : ℤ) - p)
+  /-- The annular theory is that of the gluing theory `G`: Claim 4.0 (node II.1;
+  X l.1752-1760). -/
+  annularTie : AnnularComparison G.gl2 annular
   /-- The arc ring `S_H` of the free-pair character variety of the handles (Corollary 8.4). -/
   SH : Type
   [shRing : CommRing SH]
@@ -53,9 +57,28 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   handleAlg : DGCat k
   /-- The inclusion `S_H → R_H`. -/
   classicalToHandle : DGCat.DGFunctor (DGCat.ofAlgebra SH) handleAlg
-  /-- **Corollary 8.4** (node III.14; X l.5388-5405): "classical term is the arc ring `S_H`;
-  `(p, n)` terms have relative bound `n - p` over `S_H`". -/
-  cor_8_4 : classicalToHandle.IsStrict
+  /-- The terms of indices `(p, n)` of the double filtration of **Proposition 8.3** (node
+  III.13; X l.5155-5174) of the handle coefficient, as modules over `S_H`: `p` counts the
+  occurrences of `D_+` and `n` their total cohomological degree. -/
+  layer : ℕ → ℕ → (DGCat.ofAlgebra (k := k) SH).LeftModule
+  /-- **Corollary 8.4** (node III.14; X l.5388-5393, from the graph estimate (8.2),
+  X l.5250-5387): "On the term of indices `(p, n)` ... Derived tensor with any ordinary
+  `S_H`-module leaves this term in degrees `δ ≥ n - p`." -/
+  cor_8_4_layer : ∀ p n : ℕ, (layer p n).HasRelativeBound ((n : ℤ) - p)
+  /-- **Proposition 8.3** for the handle comparison (X l.5167-5174, 5388-5390): the cofibre of
+  `S_H → R_H`, tested against a module `T`, "admit[s] an exhaustive increasing filtration
+  indexed by `p ≥ 0`. Its associated graded has an exhaustive increasing filtration indexed by
+  `n ≥ 0`", with the terms `layer p n` as double associated graded. "Its classical term is
+  the arc ring `S_H`", so the cofibre has only the terms with `p ≥ 1`; a mark has degree
+  `j ≥ 2` (X l.5162-5166: `Q = 1 ⊕ ⨁_{j ≥ 2} H_δ^j(D_+)[-j]`, indices `(1, j)`), so
+  `n ≥ 2p`. -/
+  handle_filtration : ∀ T : (DGCat.ofAlgebra (k := k) SH).RightModule, T.CohGE 0 →
+    GComplex.DoubleFiltered (DGCat.barTensor T (classicalToHandle.leftCofiber ()))
+      (fun p n => DGCat.barTensor T (layer (p + 1) (2 * (p + 1) + n)))
+  /-- The bound on the cofibre of `S_H → R_H` as a right module ("The filtrations respect
+  collar actions, radial duality", X l.5172-5173; the two sides are exchanged by radial
+  duality). -/
+  cor_8_4_right : (classicalToHandle.rightCofiber ()).HasRelativeBound 1
   /-- The jet ring `J_e` of the squared trace at slot `e`. -/
   slotJet : Fin 11 → Type
   [slotJetRing : ∀ e, CommRing (slotJet e)]
@@ -123,6 +146,108 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   kOf_deg : kOf ∈ (Kf.obj ptf).deg 0 0
   /-- The final localization `W^clv → W^fin` (X l.8165). -/
   fin : GComplex.Hom S.Wclv (DGCat.barTensor Nf Kf)
+  /-- **Theorem 10.6**, first sentence, for `N` (node III.22; X l.6380, 6436-6445): "Both `N`
+  and `N_f` have cohomology in `δ ≥ 0`." -/
+  thm_10_6_N : S.N.CohGE 0
+  /-- `A_f` as a right module over the cable leg jets `J_legs`: the derived scalar extension
+  "to `A` from the polygon, match, and cable rings" (X l.6424-6428); it is discrete
+  (Lemma 10.1). -/
+  afMod : (DGCat.ofAlgebra (k := k) Jlegs).RightModule
+  afMod_cohGE : afMod.CohGE 0
+  /-- `A_f` is the cohomology of `afMod`, in bidegree zero. -/
+  afCls : Af →ₗ[k] (afMod.obj ()).H
+  afCls_injective : Function.Injective afCls
+  afCls_deg : ∀ a, afCls a ∈ (afMod.obj ()).Hδ 0
+  /-- The shifted words of the normalized relative bar over `J_m` for
+  `N = P ⊗_{E_m} (Q_H ⊗_B R_c)` (X l.6401, 6421-6434), after first-jet localization. -/
+  word : Rf.Obj → ℕ → GComplex k
+  /-- "Every shifted word is nonnegative, before and after first-jet localization"
+  (X l.6435-6439). -/
+  word_cohGE : ∀ c s, (word c s).CohGE 0
+  /-- The bar skeleta of `N_f` (X l.6421-6422, 6445-6447). -/
+  skel : ∀ c, GComplex.Filtration (Nf.obj c)
+  skel_zero : ∀ c, GComplex.QuasiIsomorphic (word c 0) ((skel c).stage 0)
+  skel_layer : ∀ c s, GComplex.QuasiIsomorphic (word c (s + 1))
+    (GComplex.cone ((skel c).next s))
+  /-- The map from `V_{0,f} = A_f ⊗_{J_c} R_c` to the length-zero skeleton (X l.6441-6444). -/
+  v0 : GComplex.Hom (DGCat.barTensor afMod Rcab) ((skel ptf).stage 0)
+  /-- "A positive handle piece has zero lowest cohomology. Replacing `P` by `J_pol` likewise
+  preserves the lowest cohomology because the polygon unit has cofiber of relative bound one.
+  Thus the lowest cohomology of the shifted word comes from `V_s`" (X l.6439-6444), at
+  `s = 0`: `H_δ^0(V_{0,f}) ↪ H_δ^0` of the length-zero skeleton. -/
+  v0_lowest : ∀ η ∈ (DGCat.barTensor afMod Rcab).Hδ 0, v0.mapH η = 0 → η = 0
+
+attribute [instance] PolygonData.shRing PolygonData.shAlg PolygonData.slotJetRing
+  PolygonData.slotJetAlg PolygonData.seamClassicalRing PolygonData.seamClassicalAlg
+  PolygonData.jlegsRing PolygonData.jlegsAlg PolygonData.afRing PolygonData.afAlg
+  PolygonData.afDomain
+
+namespace PolygonData
+
+variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+  {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonData S)
+
+/-- **Corollary 8.4**, "In particular every term with `p > 0` has relative lower bound at least
+one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016): the
+inclusion `S_H → R_H` is strict. From the double filtration of Proposition 8.3 and the bounds
+`n - p ≥ p ≥ 1` on its terms. -/
+theorem cor_8_4 : M.classicalToHandle.IsStrict := fun _ =>
+  ⟨fun T hT => (M.handle_filtration T hT).cohGE fun p n =>
+      (M.cor_8_4_layer (p + 1) (2 * (p + 1) + n) T hT).mono (by push_cast; omega),
+    M.cor_8_4_right⟩
+
+/-- **Theorem 10.6**, first sentence, for `N_f` (node III.22; X l.6380, 6445): "Nonnegativity
+of the layers proves both bounds on `N`." -/
+theorem thm_10_6_Nf : M.Nf.CohGE 0 := fun c =>
+  (M.skel c).cohGE (GComplex.CohGE.of_quasiIsomorphic (M.skel_zero c) (M.word_cohGE c 0))
+    (fun s => GComplex.CohGE.of_quasiIsomorphic (M.skel_layer c s) (M.word_cohGE c (s + 1)))
+
+/-- The first arrow `A_f → H_δ^0(V_{0,f})` of X l.6447-6448: pairing with the unit of the
+cable algebra in bar length zero. -/
+noncomputable def cableScal : M.Af →ₗ[k] (DGCat.barTensor M.afMod M.Rcab).H :=
+  (DGCat.barPairWith M.afMod M.Rcab () M.cabUnit M.cabUnit_closed M.cabUnit_deg).mapH ∘ₗ
+    M.afCls
+
+/-- "The first arrow is injective because the cofiber of the cable unit has relative bound
+zero over `J_c` (Proposition 9.3), so it still has no degree `-1` after extension to `A_f`"
+(X l.6449-6450). -/
+theorem cableScal_injective : Function.Injective M.cableScal := by
+  rw [injective_iff_map_eq_zero]
+  intro a ha
+  exact (injective_iff_map_eq_zero M.afCls).mp M.afCls_injective a
+    (DGCat.LeftModule.pair_injective_of_cofiber_bound M.Rcab () M.cabUnit M.cabUnit_closed
+      M.cabUnit_deg M.prop_9_3.2 M.afMod M.afMod_cohGE (M.afCls a) (M.afCls_deg a) ha)
+
+/-- The map of Theorem 10.6 from matched scalars to `H N_f` at bar length zero: the composite
+`A_f → H_δ^0(V_{0,f}) → H_δ^0 N_f` of X l.6447-6448. -/
+noncomputable def scal : M.Af →ₗ[k] (M.Nf.obj M.ptf).H :=
+  ((M.skel M.ptf).incl 0).mapH ∘ₗ M.v0.mapH ∘ₗ M.cableScal
+
+/-- **Theorem 10.6** (X l.6381-6383, proof l.6445-6451): "there is an injection of `A_f` in
+`H_δ^0 N_f` at length zero, carrying `1` to the vacuum and powers of polygon squared traces to
+their insertion on the vacuum." -/
+theorem thm_10_6_degree (a : M.Af) : M.scal a ∈ (M.Nf.obj M.ptf).Hδ 0 :=
+  GComplex.Hom.mapH_mem_Hδ _ (GComplex.Hom.mapH_mem_Hδ _
+    (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a)))
+
+theorem thm_10_6_injective : Function.Injective M.scal := by
+  rw [injective_iff_map_eq_zero]
+  intro a ha
+  have h1 : M.v0.mapH (M.cableScal a) = 0 :=
+    (M.skel M.ptf).incl_zero_injective
+      (fun s => GComplex.CohGE.of_quasiIsomorphic (M.skel_layer M.ptf s)
+        (M.word_cohGE M.ptf (s + 1))) _
+      (GComplex.Hom.mapH_mem_Hδ _ (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a))) ha
+  exact (injective_iff_map_eq_zero M.cableScal).mp M.cableScal_injective a
+    (M.v0_lowest _ (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a)) h1)
+
+end PolygonData
+
+/-- **The polygon module and the final localization** (nodes III.12-III.22): the data of
+`PolygonData` with the sign sectors of the seam-volume involution and the two statements that
+refer to the scalar injection. -/
+structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin) extends PolygonData S where
   /-- The splitting of `R_f`, `N_f`, `K_f` into the two eigen-sectors of the seam-volume
   involution `u` of (10.1) (nodes III.20, III.21, IV.11; X l.6359-6379, 8039-8094):
   `u = ∏ b_i / ∏ t_e` with `b_i² = ∏_{e ∋ i} t_e`, so `u² = 1`; `u` is central on the cohomology
@@ -134,31 +259,15 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   compatible with the module actions, and not as a linear involution of a single cohomology
   group (review item 3). -/
   sectors : DGCat.SectorSplitting Rf Nf Kf
-  /-- **Theorem 10.6**, first sentence (node III.22; X l.6380): "Both `N` and `N_f` have
-  cohomology in `δ ≥ 0`." -/
-  thm_10_6_N : S.N.CohGE 0
-  thm_10_6_Nf : Nf.CohGE 0
-  /-- The map of Theorem 10.6 from matched scalars to `H N_f` at bar length zero. -/
-  scal : Af →ₗ[k] (Nf.obj ptf).H
-  /-- **Theorem 10.6** (X l.6381-6383): "there is an injection of `A_f` in `H_δ^0 N_f` at length
-  zero, carrying `1` to the vacuum and powers of polygon squared traces to their insertion on
-  the vacuum." -/
-  thm_10_6_injective : Function.Injective scal
-  thm_10_6_degree : ∀ a, scal a ∈ (Nf.obj ptf).Hδ 0
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
-  thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (scal a) = 0
+  thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonData.scal a) = 0
   /-- Node G.1, second half (X l.8171-8173): "By Theorem 10.6 this insertion in the polygon
   coefficient is `t^j`, paired with `k_O` on the other side." -/
   fin_torus : ∀ j : ℕ,
     fin.mapH (DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
         S.kO_deg) =
-      (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH (scal (t 0 ^ j))
-
-attribute [instance] PolygonModule.shRing PolygonModule.shAlg PolygonModule.slotJetRing
-  PolygonModule.slotJetAlg PolygonModule.seamClassicalRing PolygonModule.seamClassicalAlg
-  PolygonModule.jlegsRing PolygonModule.jlegsAlg PolygonModule.afRing PolygonModule.afAlg
-  PolygonModule.afDomain
+      (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH (toPolygonData.scal (t 0 ^ j))
 
 namespace PolygonModule
 

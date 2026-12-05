@@ -195,7 +195,7 @@ theorem BrundanStroppelBound.tensor {A B : GComplex k} (hA : A.BrundanStroppelBo
     · by_cases hp' : 0 ≤ p.1
       · simp [Z, N, hp, hp']
       · have : C.proj p z = 0 :=
-          hC p.1 p.2 hp (by omega) _ (C.proj_mem p z) (by rw [C.d_proj, hz, map_zero])
+          hC p.1 p.2 hp (by omega) _ (C.proj_mem p z) (by rw [C.d_proj_shift, hz, map_zero])
         rw [this]
         simp
     · simp [Z, N, hp]

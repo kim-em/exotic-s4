@@ -86,6 +86,49 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   locEnd : GComplex.Hom
     ((G.eval K.X K.o K.cutY).face.C.Hom (G.eval K.X K.o K.cutY).face.vacObj
       (G.eval K.X K.o K.cutY).face.vacObj) (R.Hom pt pt)
+  /-- The external words of the three bars as sweep words (X l.1997-2003): "An external word on
+  a knot page reads in its bar, up to conjugacy, as a word in a single link, companion or
+  free-pair group, or as the external circle `d` with either orientation. On page 45 use
+  every word." -/
+  extWord : ∀ i, K.bars.H i → sweeps.Word
+  /-- **The localization is at the pin** (node II.5; X l.2003-2005, 2022-2023): "For each such
+  word `g` we use the paired sweep `P_g(u)` ... The denominator test is to substitute for
+  `P_g(u)` the constant `p_g` given by the pinned squared trace"; the denominators are the
+  polynomials in these values "that evaluate to a nonzero value", and `R` is localized at
+  them. Recorded for the denominators of degree one in a single word: for a scalar `c`
+  different from the pinned squared trace `tr ρ(g)²`, the image in `R` of `P_g - c` on the
+  vacuum is invertible on cohomology.
+
+  The words are those in the image of one constituent group `BarGroups.piece i j` (free pair,
+  link group, companion group) and the external circle with either orientation. On the
+  product bar `45` the single constituent is the whole group (`BarGroups.handle_surjective`),
+  so every word is used. -/
+  pinned : ∀ (i : Fin 3) (g : K.bars.H i),
+    ((∃ j, g ∈ (K.bars.incl i j).range) ∨ g = K.bars.ext i ∨ g = (K.bars.ext i)⁻¹) →
+    ∀ c : k, c ≠ (pin.ρ i g).val.trace ^ 2 →
+      ∃ y z, (R.Hom pt pt).d y = 0 ∧
+        (R.comp pt pt pt).f (y ⊗ₜ locEnd.f (sweeps.vacValue (extWord i g) -
+          c • (G.eval K.X K.o K.cutY).face.C.id (G.eval K.X K.o K.cutY).face.vacObj)) =
+        R.id pt + (R.Hom pt pt).d z
+  /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
+  capWord : sweeps.Word
+  /-- **The vacuum value of the sweep of the polygon circuit is the paired torus insertion**
+  (F l.2483-2484: "If the collar has no intersections, `P_g` is regular, and its value at
+  `u = z_i` is the paired color-`i` torus insertion on the width-zero band"; X l.8168-8169:
+  "On this term the product-cap cylinder and the ordinary filling map of Theorem F:1.1 give
+  the `j`-th power of the paired torus insertion"). Acting on the cap of `Z` with the vacuum
+  value of the sweep of the polygon circuit adds one parallel pair of tori in the cap of
+  polygon `0`.
+
+  This reads the two quoted sentences as saying that the torus pair inserted at the face is
+  isotopic in `Z` to a parallel pair in the cap; the source does not display the isotopy. -/
+  torus_sweep : ∀ j : ℕ, ∃ z,
+    ((G.eval K.X K.o K.cutY).capPos.act (G.eval K.X K.o K.cutY).face.vacObj
+        (G.eval K.X K.o K.cutY).face.vacObj).f
+      ((G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) j ⊗ₜ
+        sweeps.vacValue capWord) =
+    (G.eval K.X K.o K.cutY).torusPos (K.cap 0) (K.cap_pos 0) (j + 1) +
+      ((G.eval K.X K.o K.cutY).capPos.obj (G.eval K.X K.o K.cutY).face.vacObj).d z
   /-- The vacuum algebra of seam `i`. -/
   seamAlg : Fin 8 → DGCat k
   /-- The vacuum algebra of slot `e`. -/

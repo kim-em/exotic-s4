@@ -145,7 +145,7 @@ theorem bar_length_of_cocycle (z : S.Word →₀ k) (hd : M.C.d (M.zero z) = 0) 
   have hzero : M.aw c = 0 := by
     refine M.bs (-w₀.len) w₀.len (by omega) (by omega) _ ?_ ?_
     · rw [hproj]; exact M.P.proj_mem (-w₀.len, w₀.len) _
-    · rw [hproj, M.P.d_proj, M.aw_d z hpres hd, map_zero]
+    · rw [hproj, M.P.d_proj_shift, M.aw_d z hpres hd, map_zero]
   have hc0 := M.aw_indep c (fun w hw => by
     rw [hc, Finsupp.support_filter, Finset.mem_filter] at hw
     exact ⟨hw.2.1, hpres w hw.1⟩) hzero
