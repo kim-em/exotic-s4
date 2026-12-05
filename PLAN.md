@@ -92,7 +92,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | H.0 | conventions X l.211-217, F l.205-217 | `GComplex`, `Hom`, `H`, `Hdeg`, `Hδ`, `CohGE`, `QuasiIso` | `Lib/Homological/GComplex.lean` | D | S | | done | |
-| H.1 | | `Prop` fields of `GComplex.shift`, `unshift`, `qshift`, `tensor`, `sum`, `cone`, `coneIncl`, `unit`, `ofModule` | same | T | M | H.0 | todo | 27 `sorry` in `Prop` fields |
+| H.1 | | `Prop` fields of `GComplex.shift`, `unshift`, `qshift`, `tensor`, `sum`, `cone`, `coneIncl`, `unit`, `ofModule` | same | T | M | H.0 | done | via `isInternal_of_proj`; also `proj`, `hom_ext`, `sgn_d`, `tensorDeg`, `sumDeg` |
 | H.2 | bar construction F l.214-216, X l.253-258 | `DGCat`, `LeftModule`, `RightModule`, `barTensor`, `barPairWith`, `barClass`, `yoneda`, `ofAlgebra`, cones | `Lib/Homological/DGCat.lean` | D+T | M | H.1 | todo | data done; `barTensor.d_sq` checks the sign conventions and should be proved first |
 | H.3 | | `barTensor_mapLeft_exists`, `barTensor_mapRight_exists` | same | T | M | H.2 | todo | |
 | III.1 | Def relative bound, strict; bar-shift lemma X l.3800-3812 | `LeftModule.HasRelativeBound`, `DGFunctor.IsStrict`, `LeftModule.hasRelativeBound_of_strict` | `Lib/Homological/RelativeBound.lean` | D+T | M | H.2 | todo | early target |
