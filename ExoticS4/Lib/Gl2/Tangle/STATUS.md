@@ -493,6 +493,10 @@ rank-one module example with finrank one. This is not the actual foam Hom bound.
 scalar test with explicit homotopy-boundary vanishing and faithful coefficient-ring
 hypotheses, plus positive/negative R1 and antiparallel R2 cancellation coefficients +1.
 The actual movie clips and their spanning results are still required.
+[Parallel examples #245](https://github.com/kim-em/exotic-s4/pull/245) apply the same
+placement/coefficient tools to the explicit equivalence from #216. The coefficient check
+uses the homotopy-invariance theorem, with both differential conditions discharged by rfl,
+and does not assume an exact matching-side round trip. Both R2 alignments are covered.
 
 [Normalization audit #235](https://github.com/kim-em/exotic-s4/pull/235) proves that
 simultaneously negating both maps of a homotopy equivalence preserves its inverse tests,
