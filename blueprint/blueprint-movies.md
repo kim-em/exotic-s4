@@ -296,9 +296,11 @@ Autonomous decisions in this freeze: clockwise marked display order, independent
 balanced blue boundary arrows, explicit component transport and collar references,
 and a separate labelled-coupon family. These extend the prior gm1/rmaps agreement
 on exact raw curl endpoints, F's mirrored signs, and compensation of self-writhe.
-No new peer agreement or ETW normalization proof is claimed. The existing bridge
-endpoints were unavailable; the shared handoff is
-`~/spc4-work/gm1-vocabulary-rendezvous.md`. No algebra worker's files are modified.
+No new peer agreement or ETW normalization proof is claimed. The rmaps handoff
+confirms its concrete four-event R1 API uses these exact endpoints; a renewed mailbox
+request asks for review of the additional boundary conventions. The shared handoff is
+`~/spc4-work/gm1-vocabulary-rendezvous.md`; gm3's old endpoint is unavailable.
+No algebra worker's files are modified.
 
 Proved bookkeeping: mixed crossings contribute zero; compensated curl insertion,
 `CurlTransport` and `BlackboardTransport` preserve recorded component framing;
