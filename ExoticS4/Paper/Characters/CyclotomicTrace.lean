@@ -125,8 +125,8 @@ theorem eventually_torsion_trace_avoids (P : K[X]) (hP : P ≠ 0) :
   rw [natDegree_cyclotomicTrace_prime hp (by omega) hζ] at hle
   omega
 
-/-- Over algebraically closed constants, the torsion traces meeting a given
-nonempty principal open have arbitrarily large prime orders. -/
+/-- Over algebraically closed constants, every nonempty principal open contains
+a trace of the form `ζ + ζ⁻¹` for `ζ` of arbitrarily large prime order. -/
 theorem exists_torsion_trace_on_open [IsAlgClosed K] (P : K[X]) (hP : P ≠ 0) (N : ℕ) :
     ∃ p : ℕ, p.Prime ∧ max 2 N < p ∧ ∃ ζ : K, IsPrimitiveRoot ζ p ∧
       P.eval (ζ + ζ⁻¹) ≠ 0 := by
