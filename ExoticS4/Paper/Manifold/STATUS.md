@@ -28,6 +28,7 @@ is kept as a cross-check only.
 | `Corner.lean` | **`OSpace`**: the interior of `O` (X l.513-518), `BundleSpace` glued to `fillBlock = {|α| < 1/4, 1/2 < |β| < 2}` (`S¹ × D² × I`) by `fillGlue`: `α = w - 1`, `β = (f - 1)/(w - 1)²`, so the loop of `α` is `x₇ + 2x₀`. Instances `ChartedSpace (ℂ × ℂ)`, `IsManifold 𝓘(ℝ, ℂ × ℂ) ∞`, `T2Space`. `pw_eq_self`: the bundle transitions are trivial near the hole `q` over the end `C`. |
 | `PathSquare.lean` | `pathOn`; `pathOn_homotopic_of_starConvex`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
 | `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = 3i`, above the holes so that straight-tailed Artin loops have product `p q y` counterclockwise; fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and the same for fiber paths between points fixed by the twist (`loopBAt_conj`, `loopCAt_conj`), and `loopBAt_comm`, `loopCAt_comm` for paths fixed pointwise (`[b, y] = 1`, `[x₅, p] = 1`, `[x₇, y] = 1`). `fibA_homotopic_of_starConvex`. `ptA`, `ptB`, `ptA_eq_ptB`. |
+| `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 
@@ -225,18 +226,23 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
-4. **`π₁`** (partial: explicit meridians, all three commutators, and the path-order
-   conversion are proved; the planar Artin comparisons and the global corner basing remain).
+4. **`π₁`** (partial: explicit meridians, all three commutators, the first planar Artin
+   comparison, and the path-order conversion are proved; two planar comparisons and the global
+   corner basing remain).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
    all `Pi1.exterior_theorem` uses; groupoid van Kampen is needed for a full presentation.
    a. **Explicit loops done** in `FiberMeridians.lean` and `ArtinLoops.lean`: `artinP`, `artinQ`,
       `artinY` are counterclockwise radius-`1/8` circles with straight tails from `fiberBase = 3i`;
       `bundleP`, `bundleQ`, `bundleY` are their images in the fiber of `BundleSpace`. All paths
       are proved to miss the punctures. The `y` meridian is fixed by the half-twist and the `p`
-      meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`). **Still open:** the
-      three planar comparisons `σ₁(q) ≃ p`, `σ₁(p) ≃ p q p⁻¹`, and
-      `σ₂²(τ) τ⁻¹ ≃ q y`. These require splitting paths into star-convex pieces, using
-      `fibA_homotopic_of_starConvex`; their proofs have not been supplied.
+      meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`).
+      **First Artin comparison done** in `ArtinComparison.lean`:
+      `artinQ_halfTwist_homotopic` proves `σ₁(q) ≃ p` by moving `q` on the upper semicircle
+      and applying the residual half-twist. Joint continuity and avoidance of all punctures
+      are proved throughout the motion. `bundleQ_trans_loopB_homotopic` proves `q b ≃ b p`;
+      `ospace_braid_q` gives the first field of `BundleRel` unconditionally after filling.
+      **Still open:** `σ₁(p) ≃ p q p⁻¹` and `σ₂²(τ) τ⁻¹ ≃ q y`. These need the enclosing-loop
+      comparisons with the ordered marked meridians; the first comparison does not assume them.
    b. **Done:** `loopX7` is the regular fiber at `meridianTop 3`, based along the same tail as
       `bundleY`; `loopX7_comm_bundleY` proves `[x₇,y] = 1`, and
       `loopX7_comm_bundleY_inO` transports it into `OSpace`. This uses `nodeLoop_comm` in
