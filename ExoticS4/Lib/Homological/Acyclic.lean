@@ -19,13 +19,22 @@ namespace ExoticS4.GComplex
 
 variable {k : Type} [CommRing k]
 
-/-- Every cocycle is a coboundary. -/
-def Acyclic (A : GComplex k) : Prop := ∀ x, A.d x = 0 → ∃ y, A.d y = x
+/-- A complex is acyclic: every total cohomology class vanishes (X l.253-258). -/
+def Acyclic (A : GComplex k) : Prop := ∀ ξ : A.H, ξ = 0
 
-/-- Every class of an acyclic complex vanishes. -/
-theorem Acyclic.eq_zero {A : GComplex k} (hA : A.Acyclic) (ξ : A.H) : ξ = 0 := by
+/-- Vanishing of all classes says every cycle bounds. -/
+theorem Acyclic.cycle_bounds {A : GComplex k} (hA : A.Acyclic)
+    (x : A.V) (hx : A.d x = 0) : ∃ y, A.d y = x :=
+  (cls_eq_zero_iff_exists A x hx).mp (hA _)
+
+/-- If every cycle bounds, all total cohomology classes vanish. -/
+theorem acyclic_of_cycles_bound {A : GComplex k}
+    (hA : ∀ x, A.d x = 0 → ∃ y, A.d y = x) : A.Acyclic := fun ξ => by
   obtain ⟨x, hx, rfl⟩ := exists_cls ξ
   exact (cls_eq_zero_iff_exists A x hx).mpr (hA x hx)
+
+/-- Every class of an acyclic complex vanishes. -/
+theorem Acyclic.eq_zero {A : GComplex k} (hA : A.Acyclic) (ξ : A.H) : ξ = 0 := hA ξ
 
 /-- An acyclic complex has zero cohomology in every bidegree. -/
 theorem Acyclic.Hdeg_eq_bot {A : GComplex k} (hA : A.Acyclic) (h q : ℤ) :
@@ -35,6 +44,7 @@ theorem Acyclic.Hdeg_eq_bot {A : GComplex k} (hA : A.Acyclic) (h q : ℤ) :
 /-- The cone of a quasi-isomorphism is acyclic (X l.253-258, bar comparison input). -/
 theorem Hom.acyclic_cone {A B : GComplex k} (φ : Hom A B) (hφ : φ.QuasiIso) :
     (cone φ).Acyclic := by
+  apply acyclic_of_cycles_bound
   rintro ⟨a, b⟩ hab
   have hab' : -A.d a = 0 ∧ φ.f a + B.d b = 0 := by simpa [cone] using hab
   have ha : A.d a = 0 := neg_eq_zero.mp hab'.1
@@ -62,7 +72,8 @@ or grading condition is asserted; bar-length elimination needs only this identit
 theorem Acyclic.exists_contraction {A : GComplex K} (hA : A.Acyclic) :
     ∃ h : A.V →ₗ[K] A.V, ∀ x, A.d (h x) + h (A.d x) = x := by
   let dZ : A.V →ₗ[K] A.cocycles := A.d.codRestrict A.cocycles (fun x => A.d_d x)
-  have hsurj : Function.Surjective dZ := fun z => (hA z z.property).imp fun y hy => Subtype.ext hy
+  have hsurj : Function.Surjective dZ := fun z =>
+    (hA.cycle_bounds z z.property).imp fun y hy => Subtype.ext hy
   obtain ⟨r, hr⟩ := dZ.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hsurj)
   have hdr (z : A.cocycles) : A.d (r z) = z := congrArg Subtype.val (LinearMap.congr_fun hr z)
   let p : A.V →ₗ[K] A.cocycles := (LinearMap.id - r ∘ₗ dZ).codRestrict A.cocycles

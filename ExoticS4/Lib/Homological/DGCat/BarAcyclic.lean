@@ -141,7 +141,7 @@ module, over any commutative ring (X l.253-258). -/
 theorem barTensor_acyclic_of_contractions (M : C.RightModule) (L : C.LeftModule)
     (g : ∀ c, (L.obj c).V →ₗ[k] (L.obj c).V)
     (hg : ∀ c x, (L.obj c).d (g c x) + g c ((L.obj c).d x) = x) :
-    (barTensor M L).Acyclic := fun x hc =>
+    (barTensor M L).Acyclic := GComplex.acyclic_of_cycles_bound fun x hc =>
   (barStageV_exhaustive M L x).elim fun n hx => barStageV_cycle_bounds M L g hg n x hx hc
 
 /-- Over a field, the actual direct-sum bar tensor with an objectwise acyclic left module
@@ -228,7 +228,7 @@ theorem barCone_exact_total (M : C.RightModule) (φ : L.Hom L')
   have hu : (barTensor M (LeftModule.cone φ)).d
       (barConeJ M φ z - barConeI M φ w) = 0 := by
     rw [map_sub, hJ, barConeI_d, hw, sub_self]
-  obtain ⟨u, hu'⟩ := hcone _ hu
+  obtain ⟨u, hu'⟩ := hcone.cycle_bounds _ hu
   have hP : (barTensor M L).d (barConeP M φ u) + z = 0 := by
     simpa only [hu', map_sub, barConeP_J, barConeP_I, sub_zero] using barConeP_d M φ u
   exact ⟨-barConeP M φ u, (map_neg _ _).trans
@@ -248,7 +248,7 @@ theorem barMap_surjective_of_cone (M : C.RightModule) (φ : L.Hom L')
     Function.Surjective (barMap M φ).mapH := by
   intro ξ
   obtain ⟨w, hw, rfl⟩ := GComplex.exists_cls ξ
-  obtain ⟨u, hu⟩ := hcone (barConeI M φ w) (by rw [barConeI_d, hw, map_zero])
+  obtain ⟨u, hu⟩ := hcone.cycle_bounds (barConeI M φ w) (by rw [barConeI_d, hw, map_zero])
   have hp : (barTensor M L).d (barConeP M φ u) = 0 := by
     simpa only [hu, barConeP_I, add_zero] using barConeP_d M φ u
   have hJ : (barTensor M (LeftModule.cone φ)).d (barConeJ M φ (barConeP M φ u)) =
