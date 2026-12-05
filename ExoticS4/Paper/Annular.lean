@@ -5,6 +5,7 @@ the arc group `PGL₂[[u]]`.
 module
 
 public import ExoticS4.Lib.Gluing.Sweep
+public import ExoticS4.Lib.ArcGroup.Jg
 
 /-!
 # The annular category (paper X, Sections 4 and 7)
@@ -15,9 +16,9 @@ derived theory and its comparison with graded representations of the arc group
 
 **Interface warnings.**
 * Affine group schemes, their representation categories, Tannakian reconstruction and rational
-  cohomology are not available; the groups `Π` and `J^g` are recorded through their groups of
-  `k`-points, and `arcCoh` (the rational cohomology of `PGL₂[[u]]`, Lemma 7.9) is a carrier
-  whose definition belongs to the construction of an instance.
+  cohomology of the heart are not available; the groups `Π` and `J^g` are recorded through
+  their groups of `k`-points. The arc group `PGL₂[[u]]` and its rational cohomology (Lemma 7.9)
+  are genuine: see `ExoticS4.Lib.ArcGroup.Basic`.
 * The structure is not tied by types to a `DerivedGluingTheory`, because the latter only
   records closed cutting faces; the tie is made in `exists_annularTheory`.
 -/
@@ -97,11 +98,14 @@ structure AnnularTheory (k : Type) [Field k] where
   /-- Node III.9 (X l.4796-4808): `ν` is surjective at each jet order. -/
   nu_surjective : ∀ (N : ℕ) (g : GL (Fin 2) (PowerSeries k)), ∃ x : Pi, ∀ i j,
     PowerSeries.trunc N ((nu x).val i j) = PowerSeries.trunc N (g.val i j)
-  /-- The rational cohomology `H^i(PGL₂[[u]], k)` (carrier; node III.10). -/
-  arcCoh : ℕ → Type
-  /-- **Lemma 7.9** (node III.10; X l.4830-4913): `H^*(PGL₂[[u]], k) = k`; degrees `1` to `4`
-  are used. -/
-  lemma_7_9 : ∀ i, 1 ≤ i → i ≤ 4 → Subsingleton (arcCoh i)
+  /-- **Lemma 7.9** (node III.10; X l.4830-4913): `H^*(PGL₂[[u]], k) = k`. The cohomology is
+  the Hochschild cohomology `ArcGroup.rationalCohomology` of the coordinate Hopf algebra
+  `ArcGroup.PGL2Arc k` of the arc group with trivial coefficients; `H⁰ = k` is
+  `ArcGroup.rationalCohomologyZeroIso`. Degree `2` is used in the conclusion of Theorem 7.1
+  (X l.4915, via (7.5)) and degree `4` in Lemma 8.2 (X l.5053). This field does not depend on
+  the other data of the structure: it is the `PGL₂` clause of
+  `ArcGroup.CohomologyOfRankTwoArcs k`, recorded here until that statement is proved. -/
+  lemma_7_9 : ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k)
   /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
   `Rep_gr(J^g)`, `J^g = GL₂[[u]]`; on points, `ν` is injective. -/
   thm_7_1_injective : Function.Injective nu
@@ -131,6 +135,10 @@ theorem weyl_conj_upper {k : Type} [Field k] (c a : k) (j : ℕ) :
         !![1, PowerSeries.C a * PowerSeries.X ^ j; 0, 1] =
       !![1, 0; PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1), 1] *
         !![0, 1; PowerSeries.C c * PowerSeries.X, 0] := by
-  sorry
+  have h : PowerSeries.C c * PowerSeries.X * (PowerSeries.C a * PowerSeries.X ^ j) =
+      PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1) := by
+    rw [map_mul]
+    ring
+  simp [h]
 
 end ExoticS4

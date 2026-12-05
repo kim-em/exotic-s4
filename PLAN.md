@@ -100,23 +100,23 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.5 | X l.6753-6757 | `LeftModule.pair_injective_of_cofiber_bound` | same | T | M | H.4 | todo | abstract form of the injection from Theorem 11.1 |
 | A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
 | A.2 | X l.8177-8180 | `linearIndependent_pow_of_transcendental` | same | T | S | | done | |
-| A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | todo | |
-| A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | todo | |
-| A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | todo | part of IV.11 |
-| A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | todo | not used by Main |
+| A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | done | |
+| A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | done | |
+| A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | done | part of IV.11 |
+| A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | done | not used by Main |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | T.0 | | `ClosedSmooth4`, `standardS4` (`connected` is `sorry`) | `Lib/Topology/Manifold4.lean` | D | S | | todo | |
-| T.1 | | `ratHomology_finite` | `Lib/Interfaces/HomotopySphere.lean` | T | L | | todo | not used by Main; makes `eulerChar4` meaningful |
-| T.2 | Hurewicz, X l.906 | `intHomology_one_isZero` | same | T | M | | todo | |
-| T.3 | Poincaré duality, UCT, X l.905 | `intHomology_three_isZero_and_two_free` | same | T | XL | | todo | |
-| T.4 | | `eulerChar4_eq` | same | T | L | T.3 | todo | |
-| T.4' | | `isZero_of_free_of_finrank_eq_zero` | same | T | S | | todo | |
-| T.5 | Hurewicz, Whitehead, X l.906-907 | `homotopyEquiv_sphere_of_homologySphere` | same | T | XL | | todo | |
-| T.6 | X l.903-907 | `isIntegralHomologySphere4_of_eulerChar`, `homotopyEquiv_sphere_of_simplyConnected_of_eulerChar` | same | T | S | T.2-T.5 | done | |
+| T.1 | | `ratHomology_finite` | `Lib/Interfaces/HomotopySphere.lean` | T | L | | todo | the degree-two finiteness is used by T.4, so by Main; for simply connected `X` every other part follows from `Lib/HomotopySphere/MathlibRecognition.lean` |
+| T.2 | Hurewicz, X l.906 | `intHomology_one_isZero` | same | T | M | | done | via `HomotopySphere.isZero_singularHomology_one` |
+| T.3 | X l.905 | `intHomology_three_isZero` | same | T | XL | | done | replaces `intHomology_three_isZero_and_two_free`; freeness of `H₂` is no longer needed |
+| T.4 | X l.905-906 | `intHomology_two_isZero_of_eulerChar` | same | T | L | T.1 | done | replaces `eulerChar4_eq`; via `HomotopySphere.isZero_singularHomology_two_of_euler` |
+| T.4' | | `isZero_of_free_of_finrank_eq_zero` | same | T | S | | done | no longer used |
+| T.5 | Hurewicz, Whitehead, X l.906-907 | `homotopyEquiv_sphere_of_homologySphere` | same | T | XL | | done | via `HomotopySphere.homotopyEquiv_sphere_of_isZero_singularHomology_two` |
+| T.6 | X l.903-907 | `isIntegralHomologySphere4_of_eulerChar`, `homotopyEquiv_sphere_of_simplyConnected_of_eulerChar` | same | T | S | T.1-T.5 | done | |
 
 ### Layer F (paper F)
 
@@ -140,7 +140,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.16 | Prop F:3.6 F l.2103-2171 | (inside C4) | same | | M-L | F.15 | todo | NO SEPARATE STATEMENT |
 | F.17 | Lemma F:4.1 F l.2245-2370 | (inside C4) | same | | L | F.2, F.8 | todo | NO SEPARATE STATEMENT |
 | F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
-| F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | todo | early target |
+| F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | done | early target |
 | F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory`, `.pole_bound`, `.leading`; `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | trace identities and left/right comparison not recorded |
 | F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | todo | simplest case only |
 | F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
@@ -217,7 +217,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT |
 | III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
 | III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_injective` | same | F | M-L | III.5, III.8, III.10 | todo | |
-| III.10 | Lemma 7.9 X l.4830-4913 | `AnnularTheory.arcCoh`, `.lemma_7_9` | same | D+F | XL | | todo | CARRIER UNSPECIFIED; owner `Lib/ArcGroup/` |
+| III.10 | Lemma 7.9 X l.4830-4913 | `ArcGroup.PGL2Arc`, `ArcGroup.rationalCohomology`, `ArcGroup.CohomologyOfRankTwoArcs`; `AnnularTheory.lemma_7_9` | `Lib/ArcGroup/Basic.lean`, same | D+F | XL | | statement done, proof todo | carrier is now the Hochschild cohomology of the arc Hopf algebra; constant-group vanishing and `H⁰ = k` proved; owner `Lib/ArcGroup/` |
 | III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | |
 | III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
 | III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | todo | sketch in source |
@@ -295,7 +295,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 11. **III.14, III.16.** The bounds "`(p, n)` terms have relative bound `n - p`"
     (X l.5388-5405, 5471-5721) are recorded as strictness of the classical comparison.
 12. **III.4-III.11.** Missing infrastructure rather than vagueness: affine group schemes,
-    Tannakian reconstruction, rational cohomology. `arcCoh` is an unspecified carrier.
+    Tannakian reconstruction, rational cohomology (the latter now defined in `Lib/ArcGroup/Basic.lean`).
 
 ## 5. Suggested first hand-outs
 
@@ -307,7 +307,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
    `PolygonModule` and `PageEstimate` is strong enough).
 5. I.16, I.20, II.3: the seven trace identities in `Lib/Algebra/Trace.lean`.
 6. A.3-A.5, F.19: the toolkit lemmas in `Lib/Algebra/Toolkit.lean`.
-7. T.2-T.5 (owner `Lib/HomotopySphere/`).
+7. T.1: `ratHomology_finite`, of which Main uses the degree-two finiteness (owner
+   `Lib/HomotopySphere/`).
 8. I.10: `normalClosure_eq_top_of_amalgam`; III.8: `weyl_conj_upper`; I.21:
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
