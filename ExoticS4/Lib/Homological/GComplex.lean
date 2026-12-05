@@ -420,6 +420,12 @@ def tensor (A B : GComplex k) : GComplex k where
 @[simp] theorem tensor_deg (A B : GComplex k) (h q : ℤ) :
     (A.tensor B).deg h q = tensorDeg A B h q := rfl
 
+theorem tensor_d_tmul (A B : GComplex k) (x : A.V) (y : B.V) :
+    (A.tensor B).d (x ⊗ₜ[k] y) = (A.d x ⊗ₜ[k] y + A.sgn x ⊗ₜ[k] B.d y : A.V ⊗[k] B.V) := rfl
+
+theorem tensor_sgn_tmul (A B : GComplex k) (x : A.V) (y : B.V) :
+    (A.tensor B).sgn (x ⊗ₜ[k] y) = (A.sgn x ⊗ₜ[k] B.sgn y : A.V ⊗[k] B.V) := rfl
+
 /-! ### Direct sums -/
 
 section Sum
@@ -498,6 +504,39 @@ noncomputable def sum (ι : Type) (A : ι → GComplex k) : GComplex k where
 open Classical in
 @[simp] theorem sum_deg (ι : Type) (A : ι → GComplex k) (h q : ℤ) :
     (sum ι A).deg h q = sumDeg A h q := rfl
+
+open Classical in
+/-- The inclusion of a summand into a direct sum of complexes. -/
+noncomputable def sumIncl {ι : Type} (A : ι → GComplex k) (i : ι) : (A i).V →ₗ[k] (sum ι A).V :=
+  DirectSum.lof k ι (fun i => (A i).V) i
+
+theorem sum_ext {ι : Type} {A : ι → GComplex k} {P : Type} [AddCommGroup P] [Module k P]
+    {f g : (sum ι A).V →ₗ[k] P} (h : ∀ i x, f (sumIncl A i x) = g (sumIncl A i x)) : f = g := by
+  classical
+  exact DirectSum.linearMap_ext k (M := fun i => (A i).V) fun i => LinearMap.ext fun x => h i x
+
+theorem sum_d_incl {ι : Type} (A : ι → GComplex k) (i : ι) (x : (A i).V) :
+    (sum ι A).d (sumIncl A i x) = sumIncl A i ((A i).d x) := by
+  classical
+  exact DirectSum.lmap_lof (fun i => (A i).d) i x
+
+theorem sum_sgn_incl {ι : Type} (A : ι → GComplex k) (i : ι) (x : (A i).V) :
+    (sum ι A).sgn (sumIncl A i x) = sumIncl A i ((A i).sgn x) := by
+  classical
+  exact DirectSum.lmap_lof (fun i => (A i).sgn) i x
+
+theorem sumIncl_mem {ι : Type} (A : ι → GComplex k) (i : ι) {h q : ℤ} {x : (A i).V}
+    (hx : x ∈ (A i).deg h q) : sumIncl A i x ∈ (sum ι A).deg h q := by
+  classical
+  exact lof_mem_sumDeg A i hx
+
+/-- To show that a degree of a direct sum lies in a submodule it suffices to check the
+homogeneous elements of the summands. -/
+theorem sum_deg_le {ι : Type} {A : ι → GComplex k} {h q : ℤ} {S : Submodule k (sum ι A).V}
+    (hS : ∀ i (x : (A i).V), x ∈ (A i).deg h q → sumIncl A i x ∈ S) :
+    (sum ι A).deg h q ≤ S := by
+  classical
+  exact sumDeg_le A hS
 
 /-! ### Cones -/
 
