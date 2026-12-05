@@ -550,3 +550,9 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`): proved in `Lib/Gl2/Disk.lean`.
 10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
     to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
+
+### GM.2 controlled ambient lift (gm2)
+
+| ID | Scope | Status | Dependencies and remaining work |
+|---|---|---|---|
+| GM.2l | F l.587–598: construct controlled ambient Morse lifts | in-progress (gm2: controlled ambient lift) | Branch `codex-gm2-controlled-morse-lift`; ambient realization adapter #199 is prerequisite; projection strata and event/slab classification remain open |
