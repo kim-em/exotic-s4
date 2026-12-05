@@ -281,8 +281,19 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    coefficients with a geometric seam marking or prove the closed-graph gluing criterion.
    **No instance of this interface is asserted**:
    the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
-   and satellite instances and attachments into `OSpace` remain open. The smooth bar is currently
-   expressed in its product model, before identification with the common gluing model.
+   and satellite instances and concrete seam inputs for attachments into `OSpace` remain open.
+   `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
+   from an explicit seam-side open embedding of the full disconnected collar parameters.
+   Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
+   collars above. The attaching source, target, point identifications and intersections are exact;
+   both pieces remain open embedded subspaces, and preconnectedness is preserved. For a Hausdorff
+   receiving space the quotient is Hausdorff exactly when the joint seam/bar collar image is
+   closed; properness, which can be checked separately on each pants, is sufficient.
+   These certificates are not asserted for missing
+   geometric seams. The attaching map and its inverse are smooth in the pieces' native models
+   given smooth seam coordinates. `AttachToO` specializes the construction to `OSpace`, but does
+   not supply a geometric seam input. The common four-dimensional gluing model, orientation and
+   Table 1 identifications remain open, so no smooth exterior `W` is yet asserted.
    `SatelliteGroup.lean` constructs the actual quotient of the link/companion coproduct
    imposing `μ_J = λ_T` and `λ_J = μ_T` (X l.956–961), with its constituent maps, torus-word
    matching and universal property. Meridian normal generation, and then self-circle normal

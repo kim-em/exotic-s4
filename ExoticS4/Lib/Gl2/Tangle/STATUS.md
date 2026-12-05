@@ -103,6 +103,24 @@ matrices instead of functions.
 | `CxExpand.lean`, `Reidemeister/ThreeDelooping.lean` | Whole-complex expansion by explicit vertex isomorphisms, with entry formula and support preservation; `deloopIso` identifies each actual R3 cube with a nine-summand complex, for both words and uniform signs. Exact chain-map round trips, cardinality and degree checks; no Gaussian pivots or R3 comparison yet. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
+## General Gaussian elimination (k4r1)
+
+`Local.lean` now provides `Cx.SplitPivot`: a raw splitting of a finite graded complex into
+surviving terms and two blocks in adjacent homological degrees, together with an isomorphism
+equal to the differential between those blocks. Its fields are only the graded raw
+inclusions/projections, their elementary split identities, and the pivot equation.
+
+`SplitPivot.homotopyEquiv` constructs the reduced complex and both chain maps. The old
+complex contracts to it by the negative embedded inverse pivot. `complex_d`, `hom_f` and
+`inv_f` give the Schur-complement differential and the two correction formulas. Square-zero,
+chain-map equations, exact survivor cancellation and the original-side homotopy are all
+proved, rather than supplied as hypotheses. This works over any preadditive category and
+passes through additive functors using `Cx.HEquiv.map`.
+
+Callers supply their finite splitting and chosen pivot; the API does not search for pivots
+or choose an index complement. Applying it to the concrete RII/RIII cubes remains with their
+workers. No geometric or movie-sign assertion follows from this algebraic cancellation.
+
 ## Skeleton (statements with `sorry`)
 
 | File | Statement |
@@ -360,20 +378,33 @@ forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
 These maps and comparisons have no `sorryAx` dependencies. The parallel case,
 full bigon-side homotopy, ETW comparison and MM certificates remain open.
 
-## General Gaussian elimination (k4r1)
+## MM11–MM15 (mmC)
 
-`Local.lean` now provides `Cx.SplitPivot`: a raw splitting of a finite graded complex into
-surviving terms and two blocks in adjacent homological degrees, together with an isomorphism
-equal to the differential between those blocks. Its fields are only the graded raw
-inclusions/projections, their elementary split identities, and the pivot equation.
+`Movie/MM11.lean` presents the birth–saddle and saddle–death cancellation clips of
+Bar-Natan Section 8.3, Figure 13. The short clips are stationary subdivision cylinders:
+a formal diagram retains its extra uncut arc, so calling the short clip an identity
+between different presentations would give the wrong endpoints. The upward long clip
+includes an explicit stationary identification of the successor table after two surgeries.
+All event matrices are defined from the existing foams; none is supplied as an arbitrary map.
+The comparison is by exact matrix equality, which is stronger than homotopy. The two
+constant-pigment coefficients are +1 before specialization, and homotopies extend through
+all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s, and all four reduced maps
+are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
+template is constructed here; K.4.MM11 remains partial under the ledger's
+complete local-certificate requirements.
 
-`SplitPivot.homotopyEquiv` constructs the reduced complex and both chain maps. The old
-complex contracts to it by the negative embedded inverse pivot. `complex_d`, `hom_f` and
-`inv_f` give the Schur-complement differential and the two correction formulas. Square-zero,
-chain-map equations, exact survivor cancellation and the original-side homotopy are all
-proved, rather than supplied as hypotheses. This works over any preadditive category and
-passes through additive functors using `Cx.HEquiv.map`.
+The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
-Callers supply their finite splitting and chosen pivot; the API does not search for pivots
-or choose an index complement. Applying it to the concrete RII/RIII cubes remains with their
-workers. No geometric or movie-sign assertion follows from this algebraic cancellation.
+| Row | Clips and remaining work |
+| --- | --- |
+| K.4.MM12 | Birth followed by curl insertion at the two positions on the newborn circle (and the upward curl-removal/death clips). The four raw R1 maps exist, but the placements, common endpoints, frame shifts and oriented ETW sign comparison have not been instantiated. No MM12 theorem is asserted. |
+| K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
+| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Antiparallel R2 maps exist; parallel R2 is owned by rmaps in #207. Both orientations and placement comparisons are required. |
+| K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
+
+Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
+supply the +1 check requested by F. In `~/spc4-work/mmC-bn.txt`, lines 1897–1922
+(p.1480) explicitly use `F_L + F_R = 0`. This is a limitation of importing that proof
+unchanged, not a contradiction of F lines 1272–1283, which invoke the signed ETW functor.
+The frozen oriented-template and framing conventions of `blueprint-movies.md` still apply.
+No full Carter–Saito invariance follows from the current MM11 calculation.
