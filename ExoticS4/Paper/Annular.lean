@@ -5,7 +5,7 @@ the arc group `PGL₂[[u]]`.
 module
 
 public import ExoticS4.Lib.Gluing.Sweep
-public import ExoticS4.Lib.ArcGroup.Jg
+public import ExoticS4.Lib.ArcGroup.FlagGeneration
 
 /-!
 # The annular category (paper X, Sections 4 and 7)
@@ -170,18 +170,5 @@ does not take a `DerivedGluingTheory`: an unused argument would not tie the two 
 theorem exists_annularTheory (k : Type) [Field k] [CharZero k] :
     Nonempty (AnnularTheory k) := by
   sorry
-
-/-- Node III.8/III.9, matrix part (blueprint 4.1 item 8; X l.4755-4808): the affine Weyl element
-conjugates the upper root group `1 + a uʲ E₁₂` to the lower root group `1 + c a u^{j+1} E₂₁`. -/
-theorem weyl_conj_upper {k : Type} [Field k] (c a : k) (j : ℕ) :
-    (!![0, 1; PowerSeries.C c * PowerSeries.X, 0] : Matrix (Fin 2) (Fin 2) (PowerSeries k)) *
-        !![1, PowerSeries.C a * PowerSeries.X ^ j; 0, 1] =
-      !![1, 0; PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1), 1] *
-        !![0, 1; PowerSeries.C c * PowerSeries.X, 0] := by
-  have h : PowerSeries.C c * PowerSeries.X * (PowerSeries.C a * PowerSeries.X ^ j) =
-      PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1) := by
-    rw [map_mul]
-    ring
-  simp [h]
 
 end ExoticS4
