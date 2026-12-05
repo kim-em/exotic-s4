@@ -153,6 +153,12 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.5b | interchange slide of a front band and a back band at a torus face, natural in both variables, with its pasting relation | | `Lib/Strict/` | D+T | L | K.2q, K.4, K.5 | todo | needed for positive width (X l.1988-1990, 2026-2030; Theorem F:4.4); blueprint-F 5.9 item 6 (iii) |
 | K.1, K.4-K.8, K.10-K.12 | see blueprint-F 5.3 | | | | L-XL | | todo | S3 settled in blueprint-F 5.9 item 6: width zero is strict, positive width needs K.5b; rectification stays conditional on the restatement of F.20 |
 
+### Geometric movies (owner geomovies)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| K.12geo | F l.578-605, 692-713 | geometric movie presentation/completeness and relative descent | `Lib/Movie/`, `blueprint/blueprint-movies.md` | D+T | XL | Mathlib smooth geometry | in-progress (geomovies) | sizing, minimal statements, leaf proof; separate from algebraic K.4 |
+
 ### Recognition (owner `Lib/HomotopySphere/`)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
