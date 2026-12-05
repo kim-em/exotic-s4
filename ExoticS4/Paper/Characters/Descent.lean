@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Characters.GenericOpen
-import ExoticS4.Paper.Characters.TwoPrimeCharacters
+import ExoticS4.Paper.Characters.PeripheralSpecialization
 import Mathlib.RingTheory.Polynomial.Chebyshev
 import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.RingTheory.Localization.FractionRing
@@ -26,8 +26,9 @@ the norm `P(q) P(q⁻¹)` written as a polynomial in `c = q + q⁻¹`.
 * `exists_open_j_degree_descended`: the open condition of
   `ExoticS4.Characters.Generic.exists_open_j_degree` holds on the complement of the zero set of a
   nonzero polynomial in `(c, C, h, H')`.
-* `exists_prime_knots_with_j_degree`: actual characters of distinct prime twists meet this
-  open, for all choices of their meridian eigenvalues.
+* `exists_prime_knots_with_j_degree_over_base`: actual characters of distinct prime twists
+  meet this open over the given algebraically closed characteristic-zero field, for all
+  choices of their meridian eigenvalues.
 -/
 
 open Polynomial
@@ -230,5 +231,20 @@ theorem exists_prime_knots_with_j_degree (k : Type) [Field k] [IsAlgClosed k] [C
   obtain ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hnonzero⟩ :=
     exists_two_prime_peripheralPoints N twist power htwist hpower R hR
   exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen K z z' hnonzero⟩
+
+/-- **Proposition 3.2(2) over the ground field.** The two prime-knot characters and their
+degree-36 matching Jacobian can be chosen over any algebraically closed characteristic-zero
+field, in particular over the algebraic closure of the rationals. -/
+theorem exists_prime_knots_with_j_degree_over_base (k : Type) [Field k] [IsAlgClosed k]
+    [CharZero k] (N : ℕ) (twist power : ℕ → ℤ)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < r ∧
+      ∃ z z' : k × k, IsPeripheralPoint (twist p) (power p) z ∧
+        IsPeripheralPoint (twist r) (power r) z' ∧ HasDegree36Jacobian z z' := by
+  obtain ⟨R, hR, hopen⟩ := exists_degree36_condition k
+  obtain ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hnonzero⟩ :=
+    exists_two_prime_peripheralPoints_over_base k N twist power htwist hpower R hR
+  exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen k z z' hnonzero⟩
 
 end ExoticS4.Characters.DoubleTwist
