@@ -245,6 +245,40 @@ it does not make those theorems consequences of matching-object categories.
   so `(L.f, norm²)` has rank three. TauCeti supplies the regular-level atlas after
   restricting to the supplied germ's genuine open zero-set neighbourhood. This does
   not yet give smooth circle parametrizations or framed polygonal approximation.
+* `LinkPole.lean` (GM.1f, #197): an admissible pole gives a compact smooth embedded
+  one-manifold in actual Euclidean three-space, explicitly homeomorphic to the
+  original spherical carrier. The normal equation is exactly `L.f` pulled back by
+  TauCeti's inverse stereographic chart. Its derivative still has rank two: the
+  inverse chart's derivative maps onto the sphere tangent hyperplane, and the
+  original rank-three `(L.f, norm²)` equation supplies every normal value there.
+  On open overlaps, the actual defining maps and their full ordered differentials
+  transport exactly; the changes satisfy the cocycle identity on the link and
+  give diffeomorphisms of its projected carriers. This is chart comparison only.
+  The arbitrary orthonormal bases in stereographic charts have not been certified
+  against the standard Euclidean orientation. Neither pole-change ambient isotopy
+  nor K.7 transport/evaluation invariance follows from this diffeomorphism.
+
+* `EmbeddedPerturbation.lean` (GM.2e): a smooth ambient displacement with Lipschitz
+  constant below one gives an explicit straight-line isotopy through embeddings.
+  For compactly supported displacements, relative isotopy extension realizes that
+  motion on any prescribed compact set, after `smoothTransition`, by a compactly
+  supported diffeotopy fixing the entire complement of a supplied open region.
+  The height-direction specialization realizes a supplied ambient scalar increment
+  exactly. No arbitrary surface-height perturbation has yet been extended to such
+  an ambient increment.
+* `FramedPerturbation.lean` (GM.2e): applies that construction to the actual compact
+  `SurfaceData` carrier, including carriers with holes. The full defining function
+  is transported by the inverse diffeomorphism and is unchanged on the protected
+  exterior; the holes move by the same map. A collar is protected by placing it in
+  that exterior. This does not yet assemble labelled filling charts or adapt a cut
+  hierarchy.
+* `EmbeddedHeight.lean` (GM.2e): a **supplied small ambient Morse lift** gives an
+  actual relatively ambient-isotopic embedding with finite regular critical bands.
+  This uses the factored `nonempty_heightBands_of_isMorse` in `Height.lean`.
+  Existence of a small ambient lift of an arbitrary relative scalar perturbation,
+  separation of critical point heights, and generic double/triple/branch projection
+  strata are still open. Bands do not assert product slabs or single elementary
+  events, so GM.2 and K.12 remain incomplete.
 
 ### 6.1 Frozen framed event specification (GM.1e)
 
@@ -312,7 +346,9 @@ Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 
 geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
 is now proved; smooth parametrizations by circles, simultaneous relative framed
 polygonal approximation, integer normal-twist classification, endpoint collars and
-sphere-pole comparison remain. The surveyed TauCeti one-manifold boundary module
+pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
+coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
+TauCeti one-manifold boundary module
 explicitly counts ends without classifying components as circles/intervals; that
 module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
 remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,

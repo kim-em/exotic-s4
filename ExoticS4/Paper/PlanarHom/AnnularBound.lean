@@ -55,6 +55,42 @@ structure AnnularCutModel (X : GComplex k) where
   deg_h : ∀ h q : ℤ, 0 < h → C.deg h q = ⊥
   deg_delta : ∀ h q : ℤ, h + q < 0 → C.deg h q = ⊥
 
+/-- With no adjacent chains in weight zero, the `(0,0)` chains already compute
+`H^{0,0}`. This is independent of any geometric cut comparison (X lines 3980–3984). -/
+theorem GComplex.finrank_Hdeg_zero_of_adjacent (C : GComplex k)
+    (hnext : C.deg (0 + 1) 0 = ⊥) (hprev : C.deg (0 - 1) 0 = ⊥) :
+    Module.finrank k ↥(C.Hdeg 0 0) = Module.finrank k ↥(C.deg 0 0) := by
+  have hd : ∀ x ∈ C.deg 0 0, C.d x = 0 := by
+    intro x hx
+    have := C.d_deg 0 0 x hx
+    rw [hnext, Submodule.mem_bot] at this
+    exact this
+  let f : ↥(C.deg 0 0) →ₗ[k] C.H :=
+    (Submodule.mkQ _) ∘ₗ ((C.deg 0 0).subtype.codRestrict C.cocycles fun x =>
+      LinearMap.mem_ker.2 (hd x.1 x.2))
+  have hf : ∀ x : ↥(C.deg 0 0), f x = C.cls x.1 (hd x.1 x.2) := fun _ => rfl
+  have hinj : Function.Injective f := by
+    rw [← LinearMap.ker_eq_bot, eq_bot_iff]
+    intro x hx
+    rw [LinearMap.mem_ker, hf] at hx
+    obtain ⟨c, hc⟩ := (GComplex.cls_eq_zero_iff _).1 hx
+    obtain ⟨c', hc', hdc'⟩ := GComplex.exists_homogeneous_primitive x.2 c hc
+    rw [hprev, Submodule.mem_bot] at hc'
+    rw [Submodule.mem_bot]
+    apply Subtype.ext
+    rw [← hdc', hc', map_zero]
+    rfl
+  have hrange : LinearMap.range f = C.Hdeg 0 0 := by
+    ext y
+    rw [GComplex.mem_Hdeg]
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact ⟨x.1, hd x.1 x.2, x.2, rfl⟩
+    · rintro ⟨x, hx, hdeg, rfl⟩
+      exact ⟨⟨x, hdeg⟩, rfl⟩
+  rw [← hrange, LinearMap.finrank_range_of_inj hinj]
+
+
 namespace AnnularCutModel
 
 variable {X : GComplex k} (M : AnnularCutModel X)
@@ -97,37 +133,10 @@ theorem Hdeg_eq_bot (hBS : M.C.BrundanStroppelBound) {h q : ℤ} (hq : h + q = 0
 weight zero: the span of the matching idempotents.  With the count of crossingless matchings
 this is `AnnularTheory.end_rank`. -/
 theorem finrank_Hdeg_zero :
-    Module.finrank k ↥(X.Hdeg 0 0) = Module.finrank k ↥(M.C.deg 0 0) := by
-  rw [GComplex.QuasiIsomorphic.finrank_Hdeg M.quasiIso]
-  have hd : ∀ x ∈ M.C.deg 0 0, M.C.d x = 0 := by
-    intro x hx
-    have := M.C.d_deg 0 0 x hx
-    rw [M.deg_h (0 + 1) 0 (by omega), Submodule.mem_bot] at this
-    exact this
-  let f : ↥(M.C.deg 0 0) →ₗ[k] M.C.H :=
-    (Submodule.mkQ _) ∘ₗ ((M.C.deg 0 0).subtype.codRestrict M.C.cocycles fun x =>
-      LinearMap.mem_ker.2 (hd x.1 x.2))
-  have hf : ∀ x : ↥(M.C.deg 0 0), f x = M.C.cls x.1 (hd x.1 x.2) := fun _ => rfl
-  have hinj : Function.Injective f := by
-    rw [← LinearMap.ker_eq_bot, eq_bot_iff]
-    intro x hx
-    rw [LinearMap.mem_ker, hf] at hx
-    obtain ⟨c, hc⟩ := (GComplex.cls_eq_zero_iff _).1 hx
-    obtain ⟨c', hc', hdc'⟩ := GComplex.exists_homogeneous_primitive x.2 c hc
-    rw [M.deg_delta (0 - 1) 0 (by omega), Submodule.mem_bot] at hc'
-    rw [Submodule.mem_bot]
-    apply Subtype.ext
-    rw [← hdc', hc', map_zero]
-    rfl
-  have hrange : LinearMap.range f = M.C.Hdeg 0 0 := by
-    ext y
-    rw [GComplex.mem_Hdeg]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x.1, hd x.1 x.2, x.2, rfl⟩
-    · rintro ⟨x, hx, hdeg, rfl⟩
-      exact ⟨⟨x, hdeg⟩, rfl⟩
-  rw [← hrange, LinearMap.finrank_range_of_inj hinj]
+    Module.finrank k ↥(X.Hdeg 0 0) = Module.finrank k ↥(M.C.deg 0 0) :=
+  (GComplex.QuasiIsomorphic.finrank_Hdeg M.quasiIso 0 0).trans
+    (M.C.finrank_Hdeg_zero_of_adjacent (M.deg_h (0 + 1) 0 (by omega))
+      (M.deg_delta (0 - 1) 0 (by omega)))
 
 end AnnularCutModel
 
