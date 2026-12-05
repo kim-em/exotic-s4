@@ -168,9 +168,7 @@ theorem edgePB_val : (edgePB (P := P) (k := k)).val =
   change (Web.bigonResolution true true).proj ⬝ Web.tmul ((Web.smoothing true).saddleMat P false
     true)
     (Web.smoothing true).proj = _
-
   rw [edgeD_val, Matrix.diagonal_transpose]
-
   simp only [Web.saddleMat, Web.proj, tmul_diagonal, Matrix.diagonal_mul_diagonal]
   apply congrArg Matrix.diagonal
   funext σ
@@ -192,7 +190,6 @@ theorem edgePC_val : (edgePC (P := P) (k := k)).val =
     ((Web.smoothing true).surgery false true).proj = _
   erw [par_webB]
   rw [edgeA_val, Matrix.diagonal_transpose]
-
   simp only [Web.saddleMat, Web.proj]
   erw [tmul_diagonal, Matrix.diagonal_mul_diagonal]
   apply congrArg Matrix.diagonal
