@@ -157,7 +157,20 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| K.12geo | F l.578-605, 692-713 | geometric movie presentation/completeness and relative descent | `Lib/Movie/`, `blueprint/blueprint-movies.md` | D+T | XL | Mathlib smooth geometry | in-progress (geomovies) | sizing, minimal statements, leaf proof; separate from algebraic K.4 |
+| K.12geo | F l.578-605, 692-713 | sizing and statement of geometric movies | `Lib/Movie/`, `blueprint/blueprint-movies.md` | D+T | XL | GM.0-GM.6 | done (sizing only, geomovies) | estimate 40-100k+ new lines; K.12 itself remains open; supplied syntax contracts are not a realization construction |
+| GM.L0 | F l.588, 698-700 | `Movie.exists_regularLevel_avoiding`, `dense_commonRegularLevels` | `Lib/Movie/RegularLevels.lean` | T | S | TauCeti Sard | done | no sorry; countably many functions, finite forbidden heights; does not prove overlap cylinders |
+| GM.L1 | F l.601-605 | `Movie.Syntax.eval_eq_of_moves`, `eval_eq_of_isotopic` | `Lib/Movie/Contracts.lean` | D+T | S | Mathlib relation closure | done | logical descent only; explicit `Presents`, `Complete`, `Sound`, `Relative` obligations on unconstructed syntax |
+| GM.0 | germ-to-collared manifold dictionary | | `Lib/Movie/` | D+T | L | `Lasagna.Surface`, TauCeti level manifolds | todo | 1.5-4k lines; dictionary for existing framed germ types, not a new unrelated embedding notion |
+| GM.1a | F l.590-591 | `Movie.exists_link_pole` | `Lib/Movie/Geometric.lean` | T | S | radial germ rank | done | proved directly from radial invariance and surjective derivative; no diagram or sweep-around theorem |
+| GM.1 | framed oriented relative link diagrams and realization | `Movie.Syntax.Presents` specialized to links | `Lib/Movie/Contracts.lean` | D+T | XL | GM.0, TauCeti polygons | todo | concrete syntax/realization not yet constructed; 4-10k lines |
+| GM.2 | F l.582-598 | `Movie.Syntax.Presents` specialized to framed fillings | `Lib/Movie/Contracts.lean` | D+T | XL | GM.0, GM.1, Morse/Cerf | todo | 6-15k lines; elementary event models, finite slabs and labels |
+| GM.3 | F l.599-601 | `Movie.Syntax.Complete`, `.Sound` for ball movies | `Lib/Movie/Contracts.lean` | D+T | XL | GM.2, surface projection singularities | todo | 12-30k lines; schemas only; oriented/framed relative Carter-Saito variants and distant exchanges |
+| GM.4 | F l.585-598 | moving charts, label collars, spherical pole transport | `Lib/Movie/` | D+T | L-XL | GM.1-GM.3, K.7 geometry | todo | 4-10k lines; only specified placement paths; not all ball charts isotopic |
+| GM.5a | F l.692-700 | `Movie.dense_transverseLevels` | `Lib/Movie/Geometric.lean` | T | M-L | GM.0, GM.L0 | todo (sorry) | rank three for `(S.f, height)`; no holes; not just ambient regularity |
+| GM.5b | F l.588-598, 700-701 | `Movie.exists_isotopic_balls_off_cut` | `Lib/Movie/Geometric.lean` | T | L | TauCeti shrinking/extension, GM.0 | todo (sorry) | fixed regular cut; labels and germs retained |
+| GM.5 | F l.698-713 | relative cut descent and overlap cylinders/bands/corners | `Lib/Movie/Contracts.lean` | D+T | XL | GM.2-GM.4, GM.5a-b | todo | 7-18k lines; `Relative` states only relative presentation; completeness and pasting still needed |
+| GM.6a | F l.587-601 | `Movie.isotopic_local_generation` | `Lib/Movie/Geometric.lean` | T | L-XL | relative fragmentation, actual intermediate fillings | todo (sorry) | 2-6k lines; ball-supported geometric comparisons, not syntactic Carter-Saito completeness |
+| GM.6b | F l.601-605, 700-713 | substitution, rounding, bends and pasting realization | `Lib/Movie/` | D+T | L-XL | GM.3, GM.5 | todo | 2.5-6.5k lines; includes common-surface compatibility for three caps |
 
 ### Recognition (owner `Lib/HomotopySphere/`)
 
