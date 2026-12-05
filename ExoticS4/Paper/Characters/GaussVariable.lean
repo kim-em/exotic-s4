@@ -3,6 +3,8 @@ module
 public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 public import Mathlib.RingTheory.Valuation.ExtendToLocalization
 public import TauCeti.RingTheory.Polynomial.Gauss.Valuation.ResidueField
+public import TauCeti.RingTheory.Valuation.Discrete.HasExtension
+import TauCeti.RingTheory.Valuation.Discrete.Basic
 
 /-!
 # A free parameter over a valued field
@@ -126,5 +128,19 @@ theorem exists_injective_two_gauss_residue_polynomial :
   rw [map_map, map_map]
   congr 1
   exact RingHom.ext hcomp
+
+/-- Every finite extension of the two-parameter Gauss field carries a
+rank-one discrete valuation at each place above the base valuation, provided
+the initial valuation is normalized onto a nontrivial cyclic value group. -/
+theorem isRankOneDiscrete_of_finite_two_gauss [IsCyclic Γ₀ˣ] [Nontrivial Γ₀ˣ]
+    (hv : Function.Surjective v) {E Δ : Type*} [Field E] [LinearOrderedCommGroupWithZero Δ]
+    [Algebra (RatFunc (RatFunc K)) E] [FiniteDimensional (RatFunc (RatFunc K)) E]
+    (w : Valuation E Δ) [(gaussRatFunc (gaussRatFunc v)).HasExtension w] :
+    w.IsRankOneDiscrete := by
+  have hsurj : Function.Surjective (gaussRatFunc (gaussRatFunc v)) := by
+    rw [← Set.range_eq_univ, range_gaussRatFunc, range_gaussRatFunc, Set.range_eq_univ]
+    exact hv
+  have := Valuation.IsRankOneDiscrete.of_surjective hsurj
+  exact Valuation.IsRankOneDiscrete.of_finite (gaussRatFunc (gaussRatFunc v)) w
 
 end ExoticS4.Characters
