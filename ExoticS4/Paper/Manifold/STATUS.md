@@ -203,26 +203,39 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
-4. **`π₁`** (monodromy relations done; fiber computation next). Done: `loopB_conj`, `loopC_conj`
-   (proved directly from maps of squares into the two blocks, which gives the relations that
-   *hold*; this is all `Pi1.exterior_theorem` uses, so `TauCeti.isPushout_fundamentalGroupoidOn`
-   is only needed if a full presentation of `π₁ O` is wanted). Left for `Pi1.BundleRel`:
-   a. Artin loops `p, q, y` in the fiber `ℂ ∖ {-1, 1, 3}` at `fiberBase` and the three planar
-      facts `σ₁(q) = p`, `σ₁(p) = p q p⁻¹` (for (2.4)) and `σ₂²(τ) τ⁻¹ = q y` for the tail `τ` into
-      the rotating disc at `C` (the node relation `x₇ = x₅ (q y)` of (2.5)). Each says two explicit
-      paths in the punctured plane are homotopic; plan: both paths lie in a star-convex open
-      subset (complement of rays from the punctures), or split into such pieces. Only coarse
-      information on the twisted paths is needed (inside the annulus the angle stays in an
-      interval of length `θ`).
-   b. `[x₇, y] = 1`: available as `loopCAt_comm` with `fullTwist_of_inner` (the full twist is
-      the identity on the rotating disc), once `y` is written as tail · inner loop · tail⁻¹ and
-      `x₇` as tail · `loopCAt f₁` · tail⁻¹ for an inner base point `f₁`. The node relation is then
-      `loopCAt_conj` applied to the tail `τ : fiberBase → f₁`, plus the planar fact in (a).
-      Homotopies inside the fiber go through `fibA_homotopic_of_starConvex`.
-   c. `x₇ = q⁻²` in `OSpace`: the loop `α ↦ (α, β₀)` of `fillBlock` bounds a disc and equals
-      `x₇ + 2x₀` in the torus near the hole `q` over `C`.
-   d. Convert to `FundamentalGroup` (Mathlib multiplies in composition order, the paper in path
-      order: state `BundleRel` in the opposite group or on inverses).
+4. **`π₁`** (partial: explicit meridians, all three commutators, and the path-order
+   conversion are proved; the planar Artin comparisons and the global corner basing remain).
+   The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
+   all `Pi1.exterior_theorem` uses; groupoid van Kampen is needed for a full presentation.
+   a. **Explicit loops done** in `FiberMeridians.lean` and `ArtinLoops.lean`: `artinP`, `artinQ`,
+      `artinY` are counterclockwise radius-`1/8` circles with straight tails from `fiberBase = 3i`;
+      `bundleP`, `bundleQ`, `bundleY` are their images in the fiber of `BundleSpace`. All paths
+      are proved to miss the punctures. The `y` meridian is fixed by the half-twist and the `p`
+      meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`). **Still open:** the
+      three planar comparisons `σ₁(q) ≃ p`, `σ₁(p) ≃ p q p⁻¹`, and
+      `σ₂²(τ) τ⁻¹ ≃ q y`. These require splitting paths into star-convex pieces, using
+      `fibA_homotopic_of_starConvex`; their proofs have not been supplied.
+   b. **Done:** `loopX7` is the regular fiber at `meridianTop 3`, based along the same tail as
+      `bundleY`; `loopX7_comm_bundleY` proves `[x₇,y] = 1`, and
+      `loopX7_comm_bundleY_inO` transports it into `OSpace`. This uses `nodeLoop_comm` in
+      `TransportLoops.lean`, `loopCAt_comm`, and the bound `meridianCircleY_inner`.
+      `bundleY_comm_loopB` and `bundleP_comm_loopC` prove the other two commutators in
+      (2.4)–(2.5). `nodeLoop_homotopic` proves the node identity before identifying the
+      twisted-tail loop with the word `q y`.
+   c. **Local filling done; global comparison open.** `CornerLoops.lean` proves that every
+      loop at fixed `β` contracts in the `α` disc (`fillSlice_nullhomotopic`), and proves the
+      local coordinate relation `(δ, γ⁻²) = (constant, γ)⁻²` in `π₁ OSpace`
+      (`fillProductLoop_corner_relation`). For once-winding coordinate loops these are the
+      slopes `x₇` and `q`, since `ζ = α²β`, `ω = α`. **Still open:** the based comparison of
+      those coordinate loops with the global `loopX7` and `bundleQ`, so the global statement
+      `x₇ = q⁻²` is not yet proved.
+   d. **Conversion done** in `PathGroup.lean` and `BundleRelations.lean`: `PathGroup` is the
+      opposite of Mathlib's `FundamentalGroup`, `pathClass_trans` respects path order, and
+      `pathGroupEquiv` reverses the marked loops to return to Mathlib's group.
+      `bundleRel_of_homotopies` checks all six fields of `Pi1.BundleRel` from explicit path
+      identities; `bundleRel_map` and `bundleRel_inverses` give functoriality and the inverse-loop
+      convention. **This is conditional on the geometric path identities**, not an unconditional
+      `BundleRel` theorem for `OSpace`. All six new Lean files have no `sorry` or new axioms.
    Then groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
    gives the graph-of-groups presentation (`hrel` of `Pi1.exterior_theorem`); each transport of
    `Pi1.BarTransport` is a path identity inside one bar. Then the caps: `Pi1.fillingEquiv`.
