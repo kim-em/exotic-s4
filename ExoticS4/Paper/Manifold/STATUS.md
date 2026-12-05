@@ -292,8 +292,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    These certificates are not asserted for missing
    geometric seams. The attaching map and its inverse are smooth in the pieces' native models
    given smooth seam coordinates. `AttachToO` specializes the construction to `OSpace`, but does
-   not supply a geometric seam input. The common four-dimensional gluing model, orientation and
-   Table 1 identifications remain open, so no smooth exterior `W` is yet asserted.
+   not supply a geometric seam input. `BarFourModel.lean` now transports the certified bar's
+   product atlas and the existing `OSpace` atlas to `EuclideanSpace ℝ (Fin 4)`, with identity
+   diffeomorphisms comparing the native and transported atlases. It supplies a common-model
+   `ChartedSpace` and proves `IsManifold (𝓡 4) ∞` for each simultaneous bar attachment from
+   smooth seam parameters; both inclusions are local diffeomorphisms. The `OSpace` specialization
+   consumes the original `ℂ × ℂ` seam smoothness certificates. This adds no geometric input:
+   concrete bar instances, seam pairs, their closed-graph certificates, orientation and Table 1
+   identifications remain open, so no unconditional smooth exterior `W` is yet asserted.
    `SatelliteGroup.lean` constructs the actual quotient of the link/companion coproduct
    imposing `μ_J = λ_T` and `λ_J = μ_T` (X l.956–961), with its constituent maps, torus-word
    matching and universal property. Meridian normal generation, and then self-circle normal
