@@ -10,7 +10,7 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. Four stationary seam collars and two local slots are
+model of `O°`, and the torus-linear maps. Four stationary seam collars and four local slots are
 constructed. The seam 7 rotating product chart and its exceptional corner rotation, including
 the local section 11 and meridian, are also constructed. The remaining full seam collars,
 global geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
@@ -227,8 +227,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    The orbit coordinate `α²β` is invariant under the fiber, rotates once under section 11,
    and twice under the meridian. The meridian bounds an explicit disk in the filling block.
    All these results are proved without `sorry`; no global Table 1 class is assumed.
+   `OuterSlots.lean` constructs the remaining directly stationary slots `2|4` and `2|5`.
+   Their coordinates `(1/f,w)` and `(1/f,w−1)` use the positive outer-hole meridian, and
+   their exact targets are a radius-`1/8` punctured disk times a radius-`1/4` punctured disk.
+   Both directions are smooth across both bundle blocks and in `OSpace`; their inverse
+   coordinates agree exactly with seam 2 and, respectively, seams 4 and 5. No global
+   Table 1 class is assigned by these local chart theorems. All proofs are without `sorry`.
    Left: collars for seams 0, 3, 6, the global identification of the filled seam 7 region
-   with a cable-seam collar, the other nine slots, and the global geometric Table 1 markings
+   with a cable-seam collar, the other seven slots, and the global geometric Table 1 markings
    (including the full three-leg Euler relation for seam 7).
    Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
    l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
@@ -275,8 +281,19 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    coefficients with a geometric seam marking or prove the closed-graph gluing criterion.
    **No instance of this interface is asserted**:
    the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
-   and satellite instances and attachments into `OSpace` remain open. The smooth bar is currently
-   expressed in its product model, before identification with the common gluing model.
+   and satellite instances and concrete seam inputs for attachments into `OSpace` remain open.
+   `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
+   from an explicit seam-side open embedding of the full disconnected collar parameters.
+   Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
+   collars above. The attaching source, target, point identifications and intersections are exact;
+   both pieces remain open embedded subspaces, and preconnectedness is preserved. For a Hausdorff
+   receiving space the quotient is Hausdorff exactly when the joint seam/bar collar image is
+   closed; properness, which can be checked separately on each pants, is sufficient.
+   These certificates are not asserted for missing
+   geometric seams. The attaching map and its inverse are smooth in the pieces' native models
+   given smooth seam coordinates. `AttachToO` specializes the construction to `OSpace`, but does
+   not supply a geometric seam input. The common four-dimensional gluing model, orientation and
+   Table 1 identifications remain open, so no smooth exterior `W` is yet asserted.
    `SatelliteGroup.lean` constructs the actual quotient of the link/companion coproduct
    imposing `μ_J = λ_T` and `λ_J = μ_T` (X l.956–961), with its constituent maps, torus-word
    matching and universal property. Meridian normal generation, and then self-circle normal

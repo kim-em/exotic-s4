@@ -29,7 +29,7 @@ convention of F l.1200. The conventions of F l.1272-1283 are:
   `0`, mapping to the other smoothing with shift `1` in degree `1` (`FoamCat.negCrossing`, where
   `X` is the oriented smoothing). In F's notation it is `(oriented) ⟶ q⁻¹ (other)`.
 
-The curl computation above is not yet a theorem (Reidemeister I is not formalized).
+The curl computation above is proved in `Reidemeister/One.lean` for both signs.
 
 Which smoothing of a crossing is oriented depends on the orientation of the tangle, which is not
 part of a web: the orientation of a web is that of its shading. Both complexes are therefore
