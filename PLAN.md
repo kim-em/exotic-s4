@@ -78,7 +78,7 @@ are added here.
 | C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory` (sorry) | F.1-F.3 | L-XL |
 | C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
-| C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
+| C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | field `sweeps` of C8 (no existence statement of its own: the interface has a formal instance, and sweeps need the face to be a circle times a page) | F.13-F.25 | XL |
 | C5 | `LasagnaTheory k`: a `LasagnaAlgebra k` with `span_empty`; `S`, `invariance`, `sphere_rank`, `torusPairs` are constructed from `Skein A X o ∅` (done, no sorry) | `Lib/Lasagna/Module.lean`; `Lib/Lasagna/{Surface,Filling,Skein,Map,Compress,Sphere,Torus}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴`, torus pairs; open: the algebra is a parameter (C5a) | XL |
 | C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
@@ -94,7 +94,7 @@ Smaller carriers inside these: `FaceTheory`, `ClosedEvaluation`, `Excision`, `Cu
 (`Paper/Construction.lean`), `NarrowMarking` (`Paper/MatchedPin.lean`).
 
 The final theorem is free of structure parameters once C3 and `DetectionSetup` are constructed.
-C1, C4, C9 are not used by `Main.lean` directly; they are inputs to the constructions of C3,
+C1, C9 are not used by `Main.lean` directly; they are inputs to the constructions of C3,
 C8 and C10.
 
 ## 3. Ledger
@@ -185,7 +185,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.17 | Lemma F:4.1 F l.2245-2370 | (inside C4) | same | | L | F.2, F.8 | todo | NO SEPARATE STATEMENT |
 | F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
 | F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | done | early target |
-| F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory` (`.Word` a group, `.coeff_deg`, `.coeff_inv`, `.coeff_conj`, `.coeff_one`, `.width_one`, `.width_vac`, `.pole_bound`, `.leading`); `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | in-progress (endgame interfaces) | bidegree `(2m, -2m)` of the leading coefficient follows from `coeff_deg`; a formal instance still exists (second review, item 1): widths are not geometric, trace identities for `T_g` not recorded |
+| F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory` (`.Word` a group, `.coeff_deg`, `.coeff_inv`, `.coeff_conj`, `.coeff_one`, `.width_one`, `.width_vac`, `.pole_bound`, `.leading`; trace identities at the vacuum: `.Lift`, `.vacT`, `.vacT_one`, `.vacT_conj`, `.vacT_comm`, `.vacT_trace`, `.vacValue_paired`) | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | constructed inside C8. Bidegree `(2m, -2m)` of the leading coefficient follows from `coeff_deg`. The interface does not characterise sweeps (second review, item 1): widths are not geometric intersection numbers because `FaceTheory.Link` has no geometry; the trace identities are recorded only at the vacuum |
 | F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | done | simplest case only |
 | F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
 | F.23 | Section F:5.2 F l.3088-3112 | `SweepTheory.vacValue`, `.vacValue_class` | same | D+F | L | F.20 | todo | |
@@ -228,7 +228,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 |---|---|---|---|---|---|---|---|---|
 | II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank`; `AnnularComparison` (`.closure`, `.closure_trace`, `.closure_span`), `exists_annularComparison`, `PolygonData.annularTie` | `Paper/Annular.lean`, `Paper/AnnularClosure.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | todo | the coend formula X l.1752-1760 in length zero and `h = 0`; the full `HH(B(P, Q))` needs Hochschild complexes |
 | II.2 | formula (4.1) X l.1818-1832 | `AnnularTheory.surface`, `.fibre`, `.formula_4_1` | same | D+F | M + XL | II.1 | todo | only the bounds are typed |
-| II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_torus`) | |
+| II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_pair`, `.thm_10_6_torus`, theorem `.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | done (algebra), todo (`fin_pair`, `thm_10_6_torus`) | |
 | II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
 | II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl`, `.extWord`, `.pinned`, `.capWord`, `.torus_sweep` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE; `pinned` ties `R` to the pin on external words; `torus_sweep` identifies the vacuum value of the polygon sweep with the paired torus insertion |
 | II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | |
@@ -275,7 +275,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonData.cor_8_4_layer`, `.cor_8_4_right`, `.SH`, `.handleAlg`, `.classicalToHandle`; `PolygonData.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo (fields), done (`cor_8_4`) | strictness of `S_H → R_H` is a theorem from the double filtration |
 | III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
 | III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
-| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | in-progress (endgame interfaces) | `sewingLayer` is still not tied to a sewing complex (review item 11) |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `CellResolution` (`.cell`, `.label`, `.shift`, `.filtration`, `.retract`), `CellResolution.hasRelativeBound`; fields `PageEstimate.resK`, `.resCone` | `Paper/Page.lean` | D+F, T | L | III.2, III.3 | todo (fields), done (theorem) | the counit resolution, with cells that are retracts of shifted test modules (11.3); the dangling `sewingLayer` is removed |
 | III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
 | III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
 | III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
@@ -287,7 +287,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | IV.1 | pasting at a page X l.6764-6839 | `PageEstimate.R3o`, `.omit3o`, `.kO3`, `.PageLabel`, `.nodeInt`, `.test` | `Paper/Page.lean` | D (C11) | L | II.10, II.21, III.17 | todo | |
-| IV.2 | Lemma 11.2 X l.6840-6870 | `PageEstimate.lemma_11_2` | same | F | M | IV.1 | in-progress (endgame interfaces) | |
+| IV.2 | Lemma 11.2 X l.6840-6870 | `PageEstimate.lemma_11_2` | same | T | M | IV.1, III.17 | done | from `resK`, `resCone` and `GComplex.DoubleFiltered.cohGE` (H.15) |
 | IV.3 | Lemma 11.3 X l.6904-6958 | `PageEstimate.lemma_11_3`, case `(0,0)` of `.two_intersection` | same | F | L | II.10, III.15, F.20 | todo | |
 | IV.4 | Lemma 11.4 X l.6970-7067 | `PageEstimate.crossing_stacks` | same | F | L | III.2, III.3, III.11 | todo | NO SEPARATE STATEMENT |
 | IV.5 | Lemma 11.5 X l.7075-7152 | `PageEstimate.two_intersection` | same | F | L | III.2, II.4 | todo | NO SEPARATE STATEMENT |
@@ -298,7 +298,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.ptF`, `.lower`, `.lower_surj`, `.lower_strict`, `.lower_pt`, `.F1`, `.F2`, `.toF1`, `.toF1_equiv`, `.f12`, `.f2R`, `.f12_strict`, `.f2R_strict`, `.diagram`; `PageEstimate.sector_strict` | same | D+F, T | L | III.16, III.15, III.1 | todo (fields), done (`sector_strict`) | sector by sector; `diagram` is a `DGFunctor.NatQuasiIso`, transported by H.14 |
 | IV.11 | sector decomposition X l.8039-8127 | `PolygonModule.sectors`, `PageEstimate.kO_plus`; A.5 | `Paper/Polygon.lean`, `Paper/Page.lean` | D+F | L | III.21, III.16 | todo | the involution is recorded as a `DGCat.SectorSplitting` of `R_f`, `N_f`, `K_f` |
 | IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | S | IV.9-IV.11, III.22, H.13 | done | proved from the fields through `DGCat.sector_survival` |
-| G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (theorems), todo (fields) | twelve lines in the source |
+| G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_pair`, `.thm_10_6_torus`; `PolygonModule.fin_torus`, `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (theorems), todo (fields) | twelve lines in the source |
 | G.2 | Theorem 1.2 X l.269-272, 8156-8180 | `DetectionSetup.torus_detection` | `Paper/Detection.lean` | T | S | G.1, IV.12, III.19, A.1, A.2 | done | |
 | G.3a | Theorem 1.1(1) X l.273-280 | `DerivedGluingTheory.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
 | G.3b | Theorem 1.1(2), not diffeomorphic X l.281-293 | `LasagnaTheory.isEmpty_diffeo_of_linearIndependent`, `DetectionSetup.isEmpty_diffeo` | `Lib/Lasagna/Module.lean`, `Paper/Detection.lean` | T | S | G.3a, C5 | done | ordinary route |
@@ -321,7 +321,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 3. **G.1.** X l.8162-8173. Theorem 6.8 is stated only as "vacuum-preserving" (X l.3742-3745);
    "The vertical comparisons act away from the cap, and both they and the localization maps
    preserve the units" (X l.8170-8171) is the whole argument that torus insertions are
-   preserved. The four fields `torus_width_zero`, `torus_vacuum`, `vert_torus`, `fin_torus` are
+   preserved. The four fields `torus_width_zero`, `torus_vacuum`, `vert_torus`, `fin_pair` are
    what that sentence must mean; none is a numbered statement in the source.
 4. **III.22.** "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is
    asserted where it is used. No field.
@@ -360,21 +360,21 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | 2 (`thm_13_1` not provable) | resolved | Coverage fields on every functor; `thm_13_1` is proved from the fields and `DGCat.sector_survival`, modulo H.5-H.12 and III.1. |
 | 3 (unprojected strictness) | resolved | `PolygonModule.sectors : DGCat.SectorSplitting`; `PageEstimate` has the sector factors `F1 χ`, `F2 χ`, sectorwise strictness, `toF1_equiv`, and `diagram` as an equality of dg functors. |
 | 4 (universal detection) | resolved | `exists_detectionSetup : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. |
-| 8 (`SweepTheory` empty) | partly | `coeff_one` (`T_1 = 2`), `width_vac`, `coeff_deg` (bidegree), `coeff_inv`, `coeff_conj` (words form a group, sweeps depend on the free homotopy class); `leading` states invertibility of the leading coefficient itself. A formal instance still exists; inside a `VacuumSewing` it is excluded by `torus_sweep` and `pinned`. Geometric widths need links as geometric objects in `FaceTheory`. |
+| 8 (`SweepTheory` empty) | partly | `coeff_one` (`T_1 = 2`), `width_vac`, `coeff_deg` (bidegree), `coeff_inv`, `coeff_conj` (words form a group, sweeps depend on the free homotopy class); `leading` states invertibility of the leading coefficient itself; the trace identities of Theorem F:4.4 at the vacuum (`vacT_trace` and its companions). A formal instance still exists; inside a `VacuumSewing` it is excluded by `torus_sweep` and `pinned`, and `exists_sweepTheory` is removed. Geometric widths need links as geometric objects in `FaceTheory`. |
 | 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`; eigenvalue ratios quantified in `AlgebraicClosure k`, so cuffs have transcendental squared traces over every field. The Heegaard surface and its disk systems need the three-manifold `H`. |
 | 10 (annular data disconnected) | partly | `AnnularComparison G.gl2 annular` ties `Ann` to the local theory by the coend formula of Claim 4.0 (length-zero terms, first coend relation, span in `h = 0`). The defect is still not the defect of a comparison functor: `RL(X) ≃ D ⊗ X` needs the derived category of graded rational `J`-modules, or rational cohomology with coefficients in complexes of comodules. |
-| 11 (chain links replaced by conclusions) | mostly | `toClv` composes `prop_6_5`, `locMid`, `vertA`. `VacuumSewing.pinned` uses the pin. `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree` are theorems from finer fields (`first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`). Open: `sewingLayer` is not tied to a sewing complex; the finer fields are still statements about data (`layer`, `word`, `Wini`), not about formulas. |
+| 11 (chain links replaced by conclusions) | mostly | `toClv` composes `prop_6_5`, `locMid`, `vertA`. `VacuumSewing.pinned` uses the pin. `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree` are theorems from finer fields (`first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`). `lemma_11_2` and `fin_torus` are theorems from `resK`, `resCone` (Proposition 9.2), `fin_pair`, `thm_10_6_torus`. Open: the finer fields are still statements about data (`layer`, `word`, `cell`, `Wini`), not about formulas. |
 
 ### Second review (`blueprint/astra-skeleton-review-2.md`)
 
 | Finding | Status | What was done, what remains |
 |---|---|---|
-| 1 (formal `SweepTheory`) | partly | See item 8 above. The dummy instance `Word := Unit`, constant sweep `4`, is excluded from every `VacuumSewing` whose torus classes are independent (`torus_sweep` would give `c_{j+1} = 4 c_j`) and whose pin has an external word with `tr² ≠ 4` (`pinned` would make `0` invertible in `R`). `exists_sweepTheory` alone is still satisfiable formally. |
+| 1 (formal `SweepTheory`) | partly | See item 8 above. Bidegree and the trace identities are imposed; the geometric intersection number is not expressible. The dummy instance `Word := Unit`, `T = 2`, `P = 4` still satisfies `SweepTheory`, so the interface does not characterise sweeps. No theorem can be discharged by it any more: `exists_sweepTheory` is removed, and the instance is excluded from every `VacuumSewing` whose torus classes are independent (`torus_sweep` would give `c_{j+1} = 4 c_j`) and whose pin has an external word with `tr² ≠ 4` (`pinned` would make `0` invertible in `R`). Positive widths cannot be faked by the identity: `coeff_deg` puts the leading coefficient in bidegree `(2m, -2m)`. Remaining: make `FaceTheory.Link` geometric (owner `Lib/Gluing/`), then state `width` as the intersection number with the torus of the word. |
 | 4 (pin and primes disconnected) | partly | `VacuumSewing.pinned` uses `pin.ρ` on external words; `KnotBarSphere.companion₁`, `.companion₂` use `p₁`, `p₂` (torus knot groups of the companions); `DetectionSetup.five_le₁`, `.five_le₂`. `BarGroups` still has no amalgam property and `MatchedPin.dense` is about the whole bar (owner `Paper/Characters/`). |
-| 5 (polygon estimates not used) | mostly | `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective` are theorems from `first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`. Open: `PageLabel := Empty` still leaves `lemma_11_2` carrying Theorem 11.1; `sewingLayer` is not tied to a sewing complex; `fin_torus` is assumed. |
+| 5 (polygon estimates not used) | mostly | `thm_11_1_f`, `cor_8_4`, `thm_10_6_Nf`, `thm_10_6_injective` are theorems from `first_jet`, `handle_filtration`, `cor_8_4_layer`, `skel`, `word_cohGE`, `v0_lowest`, `prop_9_3`. `lemma_11_2` is a theorem from the counit resolutions `resK`, `resCone` (`CellResolution`: cells are retracts of shifted test modules), so `PageLabel := Empty` no longer satisfies the interface; `sewingLayer` is replaced by `CellResolution`; `fin_torus` is a theorem from `fin_pair` (localization on the two factors) and `thm_10_6_torus` (Theorem 10.6: the torus insertion is `t^j`). Open: `test`, `cell` and `layer` are abstract modules, not the Homs (11.3) of a constructed category; `thm_10_6_torus` is not derived from multiplicativity of `scal`. |
 
 The detection conclusion uses: the fields of `PolygonData` behind `thm_10_6_Nf`, `thm_10_6_injective`, `thm_10_6_degree`,
-`thm_10_6_positive`, `sectors`, `fin_torus`, `t_nonconstant` (C10); every field of C11 from
+`thm_10_6_positive`, `sectors`, `fin_pair`, `thm_10_6_torus`, `t_nonconstant` (C10); every field of C11 from
 `R3f` on; `thm_5A`, `torus_width_zero`, `vert_torus` (C8); `fromLasagna_torus` and
 `LasagnaTheory.invariance`, `sphere_rank` (C3; both are theorems of C5). Zero or empty data cannot satisfy these
 together: `Af` is a domain containing a non-constant element and injects into `H N_f`, and

@@ -100,10 +100,6 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   /-- **Theorem 8.5(2),(3)** (node III.16; X l.5471-5721): "`S → R_U` strict for pants;
   full-boundary strictness after inverting first jets". -/
   thm_8_5_3 : ∀ i, (classicalToSeam i).IsStrict
-  /-- The counit filtration of the sewing complex by representables (Lemma 9.1,
-  **Proposition 9.2**, node III.17; X l.5762-5839). -/
-  sewingLayer : ℕ → S.R.RightModule
-  prop_9_2 : ∀ n, (sewingLayer n).CohGE 0
   /-- The ring `J_legs` of leg jets of the cable space. -/
   Jlegs : Type
   [jlegsRing : CommRing Jlegs]
@@ -262,17 +258,36 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
   thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonData.scal a) = 0
-  /-- Node G.1, second half (X l.8171-8173): "By Theorem 10.6 this insertion in the polygon
-  coefficient is `t^j`, paired with `k_O` on the other side." -/
-  fin_torus : ∀ j : ℕ,
-    fin.mapH (DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
-        S.kO_deg) =
-      (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH (toPolygonData.scal (t 0 ^ j))
+  /-- The localization `N → N_f` at the base objects (X l.6357-6358). -/
+  locN : GComplex.Hom (S.N.obj S.pt) (Nf.obj ptf)
+  /-- **The final localization is the localization of the two factors** (X l.8165, 8170-8171:
+  "both they and the localization maps preserve the units"): on a length-zero class paired
+  with the empty filling, `W^clv → W^fin` localizes the polygon coefficient and sends `k_O` to
+  its image `k_O ∈ K_f`. -/
+  fin_pair : ∀ (n : (S.N.obj S.pt).V) (hn : (S.N.obj S.pt).d n = 0),
+    fin.mapH (DGCat.barClass S.N S.Kmod S.pt n S.kO hn S.kO_closed S.kO_deg) =
+      (DGCat.barPairWith Nf Kf ptf kOf kOf_closed kOf_deg).mapH
+        (locN.mapH ((S.N.obj S.pt).cls n hn))
+  /-- **Theorem 10.6, the torus insertion** (node III.22; X l.6380-6382, 8171-8172): "By
+  Theorem 10.6 this insertion in the polygon coefficient is `t^j`". -/
+  thm_10_6_torus : ∀ j : ℕ,
+    locN.mapH ((S.N.obj S.pt).cls (S.torusN j) (S.torusN_closed j)) =
+      toPolygonData.scal (t 0 ^ j)
 
 namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- Node G.1, second half (X l.8170-8173): "The vertical comparisons act away from the cap, and
+both they and the localization maps preserve the units. By Theorem 10.6 this insertion in the
+polygon coefficient is `t^j`, paired with `k_O` on the other side." -/
+theorem fin_torus (j : ℕ) :
+    M.fin.mapH (DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
+        S.kO_deg) =
+      (DGCat.barPairWith M.Nf M.Kf M.ptf M.kOf M.kOf_closed M.kOf_deg).mapH
+        (M.scal (M.t 0 ^ j)) := by
+  rw [M.fin_pair, M.thm_10_6_torus]
 
 /-- The complex `W^fin = N_f ⊗^L_{R_f} K_f` (X l.308-310, 8134). -/
 noncomputable abbrev Wfin : GComplex k := DGCat.barTensor M.Nf M.Kf

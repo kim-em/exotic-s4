@@ -42,6 +42,51 @@ namespace ExoticS4
 
 variable {k : Type} [Field k] [CharZero k]
 
+/-- **A resolution by cells that are retracts of shifted test modules** (Proposition 9.2,
+node III.17; X l.5805-5811): "It has an increasing filtration induced by the counit
+resolution. Each layer is built by retracts and successive extensions, allowing filtered
+colimits, from sums of representable presheaves ... shifted up in `δ` by nonnegative amounts."
+
+* `filtration`: the filtration by bar length of the counit resolution, and inside each layer
+  the filtration by cells, after tensoring with a test module (X l.6845-6847: "Evaluation at
+  `b` respects its endomorphism action, so this gives a filtration by modules").
+* `retract`: each cell is a summand of a test module shifted up in `δ` by `shift p n ≥ 0`
+  (X l.6847-6851). Recorded on cohomology after tensoring: an injection that lowers the degree
+  `δ` by the shift.
+
+The index type of the test modules must be inhabited for a resolution to exist. -/
+structure CellResolution {C : DGCat k} {ι : Type} (test : ι → C.LeftModule)
+    (V : C.LeftModule) where
+  /-- The cells of the resolution: `cell p n` is the `n`-th cell of bar length `p`. -/
+  cell : ℕ → ℕ → C.LeftModule
+  /-- The test module of which a cell is a shifted summand. -/
+  label : ℕ → ℕ → ι
+  /-- The shift of a cell, up in `δ`. -/
+  shift : ℕ → ℕ → ℕ
+  filtration : ∀ T : C.RightModule, T.CohGE 0 →
+    GComplex.DoubleFiltered (DGCat.barTensor T V) (fun p n => DGCat.barTensor T (cell p n))
+  retract : ∀ (p n : ℕ) (T : C.RightModule),
+    ∃ r : (DGCat.barTensor T (cell p n)).H →ₗ[k] (DGCat.barTensor T (test (label p n))).H,
+      Function.Injective r ∧ ∀ (d : ℤ), ∀ x ∈ (DGCat.barTensor T (cell p n)).Hδ d,
+        r x ∈ (DGCat.barTensor T (test (label p n))).Hδ (d - shift p n)
+
+omit [CharZero k] in
+/-- **Lemma 11.2, the estimate** (node IV.2; X l.6866-6868): "After tensoring with any
+nonnegative right test module, the layers of both filtrations therefore have nonnegative
+cohomology. The bound passes to each finite skeleton and then to their filtered colimit." -/
+theorem CellResolution.hasRelativeBound {C : DGCat k} {ι : Type} {test : ι → C.LeftModule}
+    {V : C.LeftModule} (R : CellResolution test V) (h : ∀ l, (test l).HasRelativeBound 0) :
+    V.HasRelativeBound 0 := by
+  intro T hT
+  refine (R.filtration T hT).cohGE fun p n m hm => ?_
+  rw [eq_bot_iff]
+  intro ξ hξ
+  obtain ⟨r, hr, hdeg⟩ := R.retract p n T
+  have h1 := hdeg m ξ hξ
+  rw [h (R.label p n) T hT (m - R.shift p n) (by omega), Submodule.mem_bot] at h1
+  rw [Submodule.mem_bot]
+  exact hr (h1.trans (map_zero r).symm)
+
 /-- **The page estimate and the seam comparison** (nodes IV.1-IV.11). -/
 structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
     {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S) where
@@ -64,12 +109,16 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   nodeInt : PageLabel → ℕ × ℕ
   /-- The test modules (11.3) (node IV.1; X l.6826-6839). -/
   test : PageLabel → R3o.LeftModule
-  /-- **Lemma 11.2** (node IV.2; X l.6840-6870): "If every module (11.3) has bound zero over
-  `R'_o` then Theorem 11.1 holds." -/
-  lemma_11_2 : (∀ l, (test l).HasRelativeBound 0) →
-    (omit3o.restrictLeft S.Kmod).HasRelativeBound 0 ∧
-      (DGCat.LeftModule.cone ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed
-        kO3_deg)).HasRelativeBound 0
+  /-- **Proposition 9.2 for the cap of the filling** (nodes III.17, IV.2; X l.5805-5811,
+  6842-6851): the counit resolution of `K_O(e)_o`, evaluated at the vacuum pair, has cells that
+  are "shifts and summands of the Homs in (11.3)". -/
+  resK : CellResolution test (omit3o.restrictLeft S.Kmod)
+  /-- **The same resolution for the cofibre of the free module** (node IV.2; X l.6852-6868):
+  "the regular summand maps to the cap by the ordinary vacuum map of Theorem 11.1. Forming the
+  cofiber removes exactly this summand from the length-zero term. The other blocks there, and
+  every positive-length layer, retain the cell bound." -/
+  resCone : CellResolution test
+    (DGCat.LeftModule.cone ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed kO3_deg))
   /-- **Lemma 11.3(2)** (node IV.3; X l.6923-6958): a uniform upper bound on `h`, "via an
   invertible torus insertion that is locally nilpotent". Lemma 11.3(1) (X l.6904-6922), the
   case of links disjoint from the nodes, is the case `nodeInt l = (0, 0)` of
@@ -183,6 +232,14 @@ theorem test_hasRelativeBound (l : P.PageLabel) : (P.test l).HasRelativeBound 0 
       rcases not_and_or.mp hl with h1 | h2
       · exact Or.inl (not_le.mp h1)
       · exact Or.inr (not_le.mp h2)
+
+/-- **Lemma 11.2** (node IV.2; X l.6840-6870): "If every module in (11.3) has bound zero,
+then Theorem 11.1 holds." From the counit resolutions `resK` and `resCone`. -/
+theorem lemma_11_2 (h : ∀ l, (P.test l).HasRelativeBound 0) :
+    (P.omit3o.restrictLeft S.Kmod).HasRelativeBound 0 ∧
+      (DGCat.LeftModule.cone ((P.omit3o.restrictLeft S.Kmod).ofElement P.pt3o P.kO3 P.kO3_closed
+        P.kO3_deg)).HasRelativeBound 0 :=
+  ⟨P.resK.hasRelativeBound h, P.resCone.hasRelativeBound h⟩
 
 /-- **Theorem 11.1** (node IV.8; X l.6741-6752): "Over `R'_o`, both `K_O(e)_o` and the cofiber
 of the map `R'_o → K_O(e)_o` sending the unit to the ordinary empty filling have bound

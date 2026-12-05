@@ -30,6 +30,15 @@ open TensorProduct
 
 variable {k : Type} [Field k]
 
+/-- The product of two endomorphisms of the vacuum. -/
+noncomputable def FaceTheory.vacMul (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) :
+    (F.C.Hom F.vacObj F.vacObj).V :=
+  (F.C.comp F.vacObj F.vacObj F.vacObj).f (a ⊗ₜ b)
+
+/-- Two endomorphisms of the vacuum differ by a coboundary. -/
+def FaceTheory.VacCohomologous (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) : Prop :=
+  ∃ z, a - b = (F.C.Hom F.vacObj F.vacObj).d z
+
 /-- **Sweep operators on a face category** (nodes F.13-F.20, F.22-F.25).
 
 * `Word`: the group of loops along which the second colour is swept.
@@ -51,16 +60,29 @@ variable {k : Type} [Field k]
   paired sweeps on the vacuum are `tr² / det` of a projective representation; recorded as the
   statement that the coefficient of `u⁰` on the vacuum is the class of `vacValue g`.
 
+* `Lift`, `vacT`: **Theorem F:4.4, trace identities** (F l.2457-2466), at the vacuum, where
+  "the series is regular": the values of the unlifted sweeps `T_g`. They satisfy `T_1 = 2`,
+  commute, depend on the free homotopy class, satisfy
+  `T_g T_h T_j - T_g T_{hj} - T_h T_{jg} - T_j T_{gh} + T_{ghj} + T_{gjh} = 0`, and
+  `P_g = T_g T_{g⁻¹}`. The unlifted operations exist "on a page with `∂Q ≠ ∅`"; the paired
+  sweep "is defined also for closed `Q`, with the identities in the paired traces obtained on
+  punctured subsurfaces" (F l.2468-2470). So the `T_g` are indexed by a group `Lift` mapping
+  onto `Word`: the fundamental group of the page when it has boundary (`Lift = Word`), of the
+  page with a disk removed when it is closed. This reads F l.2468-2470 as providing the
+  unlifted operations on the complement of a disk; the source does not say which subsurfaces
+  are meant.
+
 The words and widths are abstract: `FaceTheory.Link` does not carry the geometry of curves in
-the face, so `width` cannot be stated to be a geometric intersection number. `coeff_one` rules
-out the empty theory, and `leading` is a statement about the leading coefficient itself
-(review `blueprint/astra-skeleton-review.md`, item 8). The structure still has a formal
-instance (trivial group of words, all widths zero, constant sweep `4`; second review, item 1).
-Such an instance cannot occur in a `VacuumSewing`: there `VacuumSewing.torus_sweep` identifies
-the vacuum value of the sweep of a polygon circuit with the paired torus insertion, and
-`VacuumSewing.pinned` compares the vacuum values with the pin. The trace identities of
-Theorem F:4.4 for the unpaired sweeps `T_g` (F l.2461-2464) are not recorded: they need the
-unlifted operations and the product on `H End(l)`. -/
+the face, so `width` cannot be stated to be a geometric intersection number, and the structure
+does not characterise sweeps. It has a formal instance (trivial group of words, all widths
+zero, `T = 2`, `P = 4`; review `blueprint/astra-skeleton-review-2.md`, item 1). For this
+reason there is no existence statement for `SweepTheory` on its own: sweeps are constructed
+as the field `VacuumSewing.sweeps` (construct node C8), where `VacuumSewing.torus_sweep`
+identifies the vacuum value of the sweep of a polygon circuit with the paired torus insertion,
+and `VacuumSewing.pinned` compares the vacuum values with the pin. The formal instance
+satisfies neither. Positive widths cannot be faked either: by `coeff_deg` the leading
+coefficient at a link of width `m > 0` has bidegree `(2m, -2m)`, and by `leading` it acts
+invertibly modulo smaller width. -/
 structure SweepTheory (k : Type) [Field k] (F : FaceTheory k) where
   /-- The loops along which the second colour is swept: the fundamental group of the page.
   The sweeps depend on the "oriented free homotopy class" only (F l.2458), see `coeff_conj`. -/
@@ -104,14 +126,39 @@ structure SweepTheory (k : Type) [Field k] (F : FaceTheory k) where
   vacValue_closed : ∀ g, (F.C.Hom F.vacObj F.vacObj).d (vacValue g) = 0
   vacValue_class : ∀ g,
     (F.C.Hom F.vacObj F.vacObj).cls (vacValue g) (vacValue_closed g) = coeff g F.vac 0
+  /-- The loops along which the unlifted sweeps are defined: the fundamental group of the
+  page, punctured if it is closed (F l.2457, 2468-2470). -/
+  Lift : Type
+  [liftGroup : Group Lift]
+  /-- Filling the puncture. -/
+  proj : Lift →* Word
+  proj_surjective : Function.Surjective proj
+  /-- The value at the vacuum of the unlifted sweep `T_g` (F l.2465-2467: "At the vacuum the
+  series is regular ... The value is the insertion of the product of this knot with
+  `S¹_x`"). -/
+  vacT : Lift → (F.C.Hom F.vacObj F.vacObj).V
+  vacT_closed : ∀ g, (F.C.Hom F.vacObj F.vacObj).d (vacT g) = 0
+  /-- "of bidegree zero" (F l.2459). -/
+  vacT_deg : ∀ g, vacT g ∈ (F.C.Hom F.vacObj F.vacObj).deg 0 0
+  /-- "`T_1 = 2`" (F l.2462). -/
+  vacT_one : F.VacCohomologous (vacT 1) ((2 : k) • F.C.id F.vacObj)
+  /-- "each oriented free homotopy class `g` of loops gives an unlifted operation"
+  (F l.2457-2458). -/
+  vacT_conj : ∀ g h, F.VacCohomologous (vacT (h * g * h⁻¹)) (vacT g)
+  /-- "Its coefficients commute with the coefficients of every other sweep" (F l.2460). -/
+  vacT_comm : ∀ g h, F.VacCohomologous (F.vacMul (vacT g) (vacT h)) (F.vacMul (vacT h) (vacT g))
+  /-- **The trace identity** (F l.2461-2464): "for loops `g, h, j` based at a common point,
+  they satisfy ... `T_g T_h T_j − T_g T_{hj} − T_h T_{jg} − T_j T_{gh} + T_{ghj} + T_{gjh}
+  = 0`." -/
+  vacT_trace : ∀ g h j, F.VacCohomologous
+    (F.vacMul (F.vacMul (vacT g) (vacT h)) (vacT j) + vacT (g * h * j) + vacT (g * j * h))
+    (F.vacMul (vacT g) (vacT (h * j)) + F.vacMul (vacT h) (vacT (j * g)) +
+      F.vacMul (vacT j) (vacT (g * h)))
+  /-- "The paired sweep `P_g = T_g T_{g⁻¹}`" (F l.2468), at the vacuum. -/
+  vacValue_paired : ∀ g, F.VacCohomologous (vacValue (proj g))
+    (F.vacMul (vacT g) (vacT g⁻¹))
 
-attribute [instance] SweepTheory.wordGroup
-
-/-- **Construct node C4** (paper F, Sections 3-4; Theorem F:4.4): sweep operators exist on the
-face category of every cut. -/
-theorem exists_sweepTheory (G : DerivedGluingTheory k) (X : ClosedSmooth4) (o : X.Orientation)
-    (cut : Cut X) : Nonempty (SweepTheory k (G.eval X o cut).face) := by
-  sorry
+attribute [instance] SweepTheory.wordGroup SweepTheory.liftGroup
 
 /-- **Lemma F:5.1, simplest case** (node F.21; F l.3001-3008): a prime in the support of a
 tensor product lies in the support of both factors. The lemma of the paper is the derived
