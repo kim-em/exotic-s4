@@ -69,9 +69,9 @@ are added here.
 | `ExoticS4/Paper/PlanarHom/` | planar-hom agent | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` (III.2; X l.3980-4199) |
 | `ExoticS4/Paper/Characters/` | characters agent | `Paper/MatchedPin.lean` (I.14-I.24) |
 | `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/` | sweep | done (sweep algebra, PR #96): independent F.14-F.24 algebra; geometric inputs remain explicit; see `Lib/Gluing/SweepAlgebra/README.md`; interface repair #91 owns `Sweep.lean` |
 | `ExoticS4/Lib/Strict/` | Route S agent | `blueprint/blueprint-F.md` Section 5 (kernel nodes K.0-K.12); targets `exists_derivedGluingTheory` (C3) |
 | `ExoticS4/Paper/Handles/` | sec8 | relative graph, page and sewing bounds; audit `blueprint/sec8-9.md` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/` | sweep | done (sweep algebra, PR #96): independent F.14-F.24 algebra; geometric inputs remain explicit; see `Lib/Gluing/SweepAlgebra/README.md`; interface repair #91 owns `Sweep.lean` |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
 ## 2. Structure parameters still to be constructed
