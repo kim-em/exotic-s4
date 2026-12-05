@@ -110,13 +110,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | T.0 | | `ClosedSmooth4`, `standardS4` (`connected` is `sorry`) | `Lib/Topology/Manifold4.lean` | D | S | | todo | |
-| T.1 | | `ratHomology_finite` | `Lib/Interfaces/HomotopySphere.lean` | T | L | | todo | not used by Main; makes `eulerChar4` meaningful |
-| T.2 | Hurewicz, X l.906 | `intHomology_one_isZero` | same | T | M | | todo | |
-| T.3 | Poincaré duality, UCT, X l.905 | `intHomology_three_isZero_and_two_free` | same | T | XL | | todo | |
-| T.4 | | `eulerChar4_eq` | same | T | L | T.3 | todo | |
-| T.4' | | `isZero_of_free_of_finrank_eq_zero` | same | T | S | | todo | |
-| T.5 | Hurewicz, Whitehead, X l.906-907 | `homotopyEquiv_sphere_of_homologySphere` | same | T | XL | | todo | |
-| T.6 | X l.903-907 | `isIntegralHomologySphere4_of_eulerChar`, `homotopyEquiv_sphere_of_simplyConnected_of_eulerChar` | same | T | S | T.2-T.5 | done | |
+| T.1 | | `ratHomology_finite` | `Lib/Interfaces/HomotopySphere.lean` | T | L | | todo | the degree-two finiteness is used by T.4, so by Main; for simply connected `X` every other part follows from `Lib/HomotopySphere/MathlibRecognition.lean` |
+| T.2 | Hurewicz, X l.906 | `intHomology_one_isZero` | same | T | M | | done | via `HomotopySphere.isZero_singularHomology_one` |
+| T.3 | X l.905 | `intHomology_three_isZero` | same | T | XL | | done | replaces `intHomology_three_isZero_and_two_free`; freeness of `H₂` is no longer needed |
+| T.4 | X l.905-906 | `intHomology_two_isZero_of_eulerChar` | same | T | L | T.1 | done | replaces `eulerChar4_eq`; via `HomotopySphere.isZero_singularHomology_two_of_euler` |
+| T.4' | | `isZero_of_free_of_finrank_eq_zero` | same | T | S | | done | no longer used |
+| T.5 | Hurewicz, Whitehead, X l.906-907 | `homotopyEquiv_sphere_of_homologySphere` | same | T | XL | | done | via `HomotopySphere.homotopyEquiv_sphere_of_isZero_singularHomology_two` |
+| T.6 | X l.903-907 | `isIntegralHomologySphere4_of_eulerChar`, `homotopyEquiv_sphere_of_simplyConnected_of_eulerChar` | same | T | S | T.1-T.5 | done | |
 
 ### Layer F (paper F)
 
@@ -305,7 +305,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
    `PolygonModule` and `PageEstimate` is strong enough).
 5. I.16, I.20, II.3: the seven trace identities in `Lib/Algebra/Trace.lean`.
 6. A.3-A.5, F.19: the toolkit lemmas in `Lib/Algebra/Toolkit.lean`.
-7. T.2-T.5 (owner `Lib/HomotopySphere/`).
+7. T.1: `ratHomology_finite`, of which Main uses the degree-two finiteness (owner
+   `Lib/HomotopySphere/`).
 8. I.10: `normalClosure_eq_top_of_amalgam`; III.8: `weyl_conj_upper`; I.21:
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
