@@ -358,10 +358,15 @@ is now proved; smooth parametrizations by circles, simultaneous relative framed
 polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
 pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
 coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
-TauCeti one-manifold boundary module
-explicitly counts ends without classifying components as circles/intervals; that
-module alone supplies no smooth circle-parametrization theorem. In parallel ownership terms, the
-remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
+TauCeti `Boundary/OneDimensional.lean` counts ends and alone supplies no smooth
+circle-parametrization theorem. The pinned revision **does** provide the needed
+oriented compact connected boundaryless one-manifold theorem in
+`Orientation/OneDimensional.lean`, namely
+`exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`.
+The earlier boundary-module survey missed this separate theorem. Its application
+still needs the actual component atlases, compactness and induced orientation,
+and compatibility with the original ordered normal germ. In parallel ownership
+terms, the remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
 
 ### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
