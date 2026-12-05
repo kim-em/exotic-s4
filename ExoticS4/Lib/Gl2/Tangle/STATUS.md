@@ -158,34 +158,55 @@ normalized R3 forward and inverse maps between the two words. Gaussian pivot ide
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
-## Matching lattice normalization (K.1c, k1d; partial)
+## Matching lattice comparison (K.1c/K.1d, k1d; partial)
 
 `MatchingLattice.lean` presents a permutation a by the fully cut web with next
-permutation a⁻¹. It proves that boundary-supported matrices are diagonal and
-that their diagonal support is invariant under b⁻¹a. Multiplication by Θ turns
-arc functions into matrices: normalization is reversible on supported matrices,
-is injective on arc functions, and preserves the weighted arc composition.
-The identity, dot and transposition/saddle generator matrices agree exactly.
-`foamEquivDecoded` is a linear equivalence from each actual generated homogeneous
-foam module onto its normalized image; it does not identify that image with Arc.
-`decoded_teeSub` identifies the normalized degree-d T relation as T times the
-normalized degree-(d-4) lattice.
+permutation a⁻¹. Boundary-supported matrices are diagonal, with diagonal support
+invariant under b⁻¹a. Multiplication by Θ turns arc functions into matrices,
+preserves composition, and is reversible on supported matrices. Identities,
+dots and transposition/saddle generators agree exactly. `foamEquivDecoded`
+identifies the generated homogeneous foam module with its normalized image,
+and `decoded_teeSub` identifies the actual homogeneous T relation with T times
+the normalized degree-(d-4) lattice.
 
-The missing statement is `MatchingModel.MatchingNormalForm`, the equality of
-this image with the graded arc lattice on the actual noncrossing matching
-family (F Lemma 2.2, l.1201-1247). `NormalFormOn` permits a specified object
-family; `NormalForm` is the stronger all-permutation target. These are propositions,
-not hypotheses of the supplied constructions, and no normal-form theorem is
-admitted. No graded FoamCat₀–Arc₀ equivalence is claimed.
+`MatchingGenerators.lean` proves the constructive inclusion
+`arcDegree_le_decodedFoamSub`, before reduction modulo T. Its undotted generator
+is a composite of merging saddles, with degree |O| - c(b⁻¹a). The induction
+removes a moved point from a permutation; reversing this step is a merging
+saddle, whose composition weight is one. Lists of dots and local three-dotted
+spheres realize all homogeneous arc monomials, including the empty-strand case.
+The concrete map `arcToFoam` is linear, has matrix formula `encode`, and is
+injective. This does not assert injectivity after reduction modulo T.
 
-Proof obstruction: induction on a matching-only `IsFoam` statement does not
-close at composition through an arbitrary intermediate web, especially one with
-closed components. Reindexing also changes the boundary. One needs an integral
-normal form for general webs or a proved comparison with the integral TQFT.
-The available circle-algebra basis theorems do not themselves identify its
-lattice with this generated `IsFoam` matrix model. Boundary support and the
-checked elementary matrices alone do not establish the required integrality.
-No contradiction with the paper was found. All results here are free of sorry.
+`CircleFactor.lean` uses the existing Bar-Natan delooping to give explicit
+linear equivalences for Hom into and out of a bare-circle object: each is a
+pair of Hom modules for the underlying web with shifts +1 and -1.
+`comp_through_circle` removes an intermediate bare circle from a composite.
+These constructions survive any additive linear functor, in particular
+`FoamCat₀.reduce`. `comp_through_circle_mem` reduces a lattice-membership
+obligation for such a composite to the two composites through the shifted
+underlying web. These results concern the actual foam lattice, not an assumed
+TQFT model.
+
+**Remaining:** `MatchingModel.MatchingNormalForm`, hence the graded
+FoamCat₀–Arc₀ equivalence and its dg comparison, is unproved. Precisely, for
+noncrossing matching endpoints a,b and every degree d one still needs
+`IsFoam P k (web a.perm) (web b.perm) d M` to imply
+`decode P M ∈ arcDegree P a b d`.
+`matchingNormalForm_iff_surjective` identifies this with surjectivity of the
+already constructed injective map `arcToFoam` on the matching family.
+No general-web lattice normal form is required by this target or assumed here.
+
+The circle step alone does not close an induction on `IsFoam`: its intermediate
+web may first require subdivision/relabeling normalization, and its `reindex`
+constructor changes the boundary by gluing cuts. Integrality under these
+operations has not been proved. Also, `Matching.finrank_homDeg_toArc` is an Arc₀
+rank theorem; there is no corresponding rank theorem for the generated
+`foamSub` lattice available here. The paper uses an external foam/MOY rank
+result at F l.1214-1216, then a perfect pairing at l.1217-1229. Reusing the Arc
+rank formula as a foam rank theorem would assume the missing comparison.
+No discrepancy with F l.1201-1247 was found. These modules contain no sorries,
+new axioms, or normal-form assumptions.
 
 ## The fibre `T = 0`
 
