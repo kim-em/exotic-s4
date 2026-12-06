@@ -1161,6 +1161,7 @@ import ExoticS4.Paper.Characters.RationalSpecialization
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.ReducedPoint
 import ExoticS4.Paper.Characters.RuledDifferential
+import ExoticS4.Paper.Characters.SL2TraceFiniteness
 import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.TorsionFiber
