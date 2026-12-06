@@ -52,6 +52,7 @@ private theorem negative_retained_hom_zero (v w : Bool) (i j : Fin 5)
     simpa only [Category.assoc, Limits.zero_comp, Limits.comp_zero] using hz))
 
 set_option maxHeartbeats 600000 in
+-- Unfold the nested tensor differential while retaining the dependent cube indices.
 private theorem positive_d010_101_zero :
     (word (P := P) (k := k) true true).complex.d (vertex true true false true false)
       (vertex true true true false true) = 0 := by
