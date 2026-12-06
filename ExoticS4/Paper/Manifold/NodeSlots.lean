@@ -31,11 +31,11 @@ local instance nodeSlotsIsManifold : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenG
   inferInstanceAs (IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ OSpace)
 
 /-- The part of the first base slit over a given node annulus. -/
-noncomputable def nodeBaseA (b : ℂ) : TopologicalSpace.Opens ℂ :=
+noncomputable def nodeSlotBaseA (b : ℂ) : TopologicalSpace.Opens ℂ :=
   ⟨baseA ∩ baseEndAnnulus b, isOpen_baseA.inter (baseEndAnnulus b).isOpen⟩
 
 /-- The part of the second base slit over a given node annulus. -/
-noncomputable def nodeBaseB (b : ℂ) : TopologicalSpace.Opens ℂ :=
+noncomputable def nodeSlotBaseB (b : ℂ) : TopologicalSpace.Opens ℂ :=
   ⟨baseB ∩ baseEndAnnulus b, isOpen_baseB.inter (baseEndAnnulus b).isOpen⟩
 
 private noncomputable def nodeBlock (B : TopologicalSpace.Opens (ℂ × ℂ)) [Nonempty B]
@@ -78,14 +78,14 @@ private theorem nodeBlock_smooth (B : TopologicalSpace.Opens (ℂ × ℂ)) [None
   ⟨e.contMDiffOn_subtypeRestr inferInstance hs.1.contMDiffOn,
     e.contMDiffOn_subtypeRestr_symm inferInstance hs.2.contMDiffOn⟩
 
-private noncomputable def frameA (c b : ℂ) (θ : ℂ → ℝ) (h : ContDiffOn ℝ ∞ θ (nodeBaseA b)) :
-    OpenPartialHomeomorph blockA (ℂ × ℂ) := nodeBlock blockA c (nodeBaseA b) θ h
+private noncomputable def frameA (c b : ℂ) (θ : ℂ → ℝ) (h : ContDiffOn ℝ ∞ θ (nodeSlotBaseA b)) :
+    OpenPartialHomeomorph blockA (ℂ × ℂ) := nodeBlock blockA c (nodeSlotBaseA b) θ h
 
-private noncomputable def frameB (c b : ℂ) (θ : ℂ → ℝ) (h : ContDiffOn ℝ ∞ θ (nodeBaseB b)) :
-    OpenPartialHomeomorph blockB (ℂ × ℂ) := nodeBlock blockB c (nodeBaseB b) θ h
+private noncomputable def frameB (c b : ℂ) (θ : ℂ → ℝ) (h : ContDiffOn ℝ ∞ θ (nodeSlotBaseB b)) :
+    OpenPartialHomeomorph blockB (ℂ × ℂ) := nodeBlock blockB c (nodeSlotBaseB b) θ h
 
 variable (c b : ℂ) (θA θB : ℂ → ℝ)
-  (hA : ContDiffOn ℝ ∞ θA (nodeBaseA b)) (hB : ContDiffOn ℝ ∞ θB (nodeBaseB b))
+  (hA : ContDiffOn ℝ ∞ θA (nodeSlotBaseA b)) (hB : ContDiffOn ℝ ∞ θB (nodeSlotBaseB b))
   (hFrame : ∀ {f w : ℂ}, w ∈ baseEndAnnulus b → w.im ≠ 0 →
     nodeFrame c θA (f, w) = nodeFrame c θB (pw (-1) w f, w))
 
@@ -94,20 +94,20 @@ private theorem node_agree (x : blockA) (hx : x ∈ bundleGlue.source)
     (h₁ : x ∈ (frameA c b θA hA).source) (_h₂ : bundleGlue x ∈ (frameB c b θB hB).source) :
     frameA c b θA hA x = frameB c b θB hB (bundleGlue x) := by
   rw [frameA, frameB, nodeBlock_apply, nodeBlock_apply, bundleGlue_apply hx]
-  exact hFrame ((nodeBlock_source blockA c (nodeBaseA b) θA hA x).1 h₁).2.2 hx.2.2
+  exact hFrame ((nodeBlock_source blockA c (nodeSlotBaseA b) θA hA x).1 h₁).2.2 hx.2.2
 
 include hA hB hFrame in
 private theorem node_inj (x : blockA) (hx : x ∈ (frameA c b θA hA).source)
     (y : blockB) (hy : y ∈ (frameB c b θB hB).source)
     (h : frameA c b θA hA x = frameB c b θB hB y) :
     x ∈ bundleGlue.source ∧ bundleGlue x = y := by
-  have hp := (nodeBlock_source blockA c (nodeBaseA b) θA hA x).1 hx
+  have hp := (nodeBlock_source blockA c (nodeSlotBaseA b) θA hA x).1 hx
   have hw : (x : ℂ × ℂ).2 = (y : ℂ × ℂ).2 := by
     simpa only [frameA, frameB, nodeBlock_apply, nodeFrame] using congrArg Prod.snd h
   have hx' : x ∈ bundleGlue.source := ⟨x.property.1,
     mem_baseA_and_baseB.1 ⟨x.property.2, hw ▸ y.property.2⟩⟩
   have hg : bundleGlue x ∈ (frameB c b θB hB).source := by
-    apply (nodeBlock_source blockB c (nodeBaseB b) θB hB (bundleGlue x)).2
+    apply (nodeBlock_source blockB c (nodeSlotBaseB b) θB hB (bundleGlue x)).2
     have he : nodeFrame c θA x = nodeFrame c θB (bundleGlue x) := by
       rw [bundleGlue_apply hx']
       exact hFrame hp.2.2 hx'.2.2
@@ -137,9 +137,9 @@ private theorem nodeBundleChart_target (hc : c = 0 ∨ c = 2)
     (hb : ∀ w ∈ baseEndAnnulus b, w ≠ 0 ∧ w ≠ 1) :
     (nodeBundleChart c b θA θB hA hB hFrame).target =
       (nodeAnnulus c : Set ℂ) ×ˢ (baseEndAnnulus b : Set ℂ) := by
-  have ha' : ((nodeAnnulus c : Set ℂ) ×ˢ (nodeBaseA b : Set ℂ)) ⊆ blockA :=
+  have ha' : ((nodeAnnulus c : Set ℂ) ×ˢ (nodeSlotBaseA b : Set ℂ)) ⊆ blockA :=
     fun _ hp ↦ ⟨nodeAnnulus_avoids hc hp.1, hp.2.1⟩
-  have hb' : ((nodeAnnulus c : Set ℂ) ×ˢ (nodeBaseB b : Set ℂ)) ⊆ blockB :=
+  have hb' : ((nodeAnnulus c : Set ℂ) ×ˢ (nodeSlotBaseB b : Set ℂ)) ⊆ blockB :=
     fun _ hp ↦ ⟨nodeAnnulus_avoids hc hp.1, hp.2.1⟩
   rw [nodeBundleChart, OpenGlue.partialHomeomorph_target, frameA, frameB,
     nodeBlock_target _ _ _ _ _ ha', nodeBlock_target _ _ _ _ _ hb']
@@ -153,8 +153,8 @@ private theorem nodeBundleChart_smooth :
     let e := nodeBundleChart c b θA θB hA hB hFrame
     ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ e e.source ∧
     ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ e.symm e.target :=
-  let ha := nodeBlock_smooth blockA c (nodeBaseA b) θA hA
-  let hb := nodeBlock_smooth blockB c (nodeBaseB b) θB hB
+  let ha := nodeBlock_smooth blockA c (nodeSlotBaseA b) θA hA
+  let hb := nodeBlock_smooth blockB c (nodeSlotBaseB b) θB hB
   ⟨OpenGlue.contMDiffOn_partialHomeomorph BundleSpace.contMDiffOn_bundleGlue
       BundleSpace.contMDiffOn_bundleGlue_symm _ _ _ _ ha.1 hb.1,
     OpenGlue.contMDiffOn_partialHomeomorph_symm BundleSpace.contMDiffOn_bundleGlue
@@ -165,18 +165,18 @@ private theorem nodeBundleChart_apply_A (x : blockA)
     (ha : (x : ℂ × ℂ).1 ∈ nodeAnnulus c) (hw : (x : ℂ × ℂ).2 ∈ baseEndAnnulus b) :
     nodeBundleChart c b θA θB hA hB hFrame (OpenGlue.inl bundleGlue x) = nodeFrame c θA x := by
   have hx : x ∈ (frameA c b θA hA).source :=
-    (nodeBlock_source blockA c (nodeBaseA b) θA hA x).2 ⟨ha, x.property.2, hw⟩
+    (nodeBlock_source blockA c (nodeSlotBaseA b) θA hA x).2 ⟨ha, x.property.2, hw⟩
   exact (OpenGlue.partialHomeomorph_inl _ _ _ _ hx).trans
-    (nodeBlock_apply blockA c (nodeBaseA b) θA hA x)
+    (nodeBlock_apply blockA c (nodeSlotBaseA b) θA hA x)
 
 include hA hB hFrame in
 private theorem nodeBundleChart_apply_B (x : blockB)
     (ha : (x : ℂ × ℂ).1 ∈ nodeAnnulus c) (hw : (x : ℂ × ℂ).2 ∈ baseEndAnnulus b) :
     nodeBundleChart c b θA θB hA hB hFrame (OpenGlue.inr bundleGlue x) = nodeFrame c θB x := by
   have hx : x ∈ (frameB c b θB hB).source :=
-    (nodeBlock_source blockB c (nodeBaseB b) θB hB x).2 ⟨ha, x.property.2, hw⟩
+    (nodeBlock_source blockB c (nodeSlotBaseB b) θB hB x).2 ⟨ha, x.property.2, hw⟩
   exact (OpenGlue.partialHomeomorph_inr _ _ _ _ hx).trans
-    (nodeBlock_apply blockB c (nodeBaseB b) θB hB x)
+    (nodeBlock_apply blockB c (nodeSlotBaseB b) θB hB x)
 
 include hA hB hFrame in
 private theorem nodeBundleChart_outer (U : TopologicalSpace.Opens (ℂ × ℂ))
@@ -187,7 +187,7 @@ private theorem nodeBundleChart_outer (U : TopologicalSpace.Opens (ℂ × ℂ))
   rcases (Set.ext_iff.mp baseA_union_baseB q.2).2 hbase with ha' | hb'
   · let x : blockA := ⟨q, hf, ha'⟩
     have hx : x ∈ (frameA c b θA hA).source :=
-      (nodeBlock_source blockA c (nodeBaseA b) θA hA x).2 ⟨ha, ha', hw⟩
+      (nodeBlock_source blockA c (nodeSlotBaseA b) θA hA x).2 ⟨ha, ha', hw⟩
     have he : frameA c b θA hA x = q := by
       rw [frameA, nodeBlock_apply]
       exact nodeFrame_outer θA hr
@@ -199,7 +199,7 @@ private theorem nodeBundleChart_outer (U : TopologicalSpace.Opens (ℂ × ℂ))
       _ = _ := by rw [hi, stationaryRegionChart_symm_of_mem_baseA U hfix q hf ha' hU]
   · let x : blockB := ⟨q, hf, hb'⟩
     have hx : x ∈ (frameB c b θB hB).source :=
-      (nodeBlock_source blockB c (nodeBaseB b) θB hB x).2 ⟨ha, hb', hw⟩
+      (nodeBlock_source blockB c (nodeSlotBaseB b) θB hB x).2 ⟨ha, hb', hw⟩
     have he : frameB c b θB hB x = q := by
       rw [frameB, nodeBlock_apply]
       exact nodeFrame_outer θB hr
@@ -210,19 +210,19 @@ private theorem nodeBundleChart_outer (U : TopologicalSpace.Opens (ℂ × ℂ))
         OpenGlue.partialHomeomorph_symm_right _ _ _ _ ht
       _ = _ := by rw [hi, stationaryRegionChart_symm_of_mem_baseB U hfix q hf hb' hU]
 
-private theorem nodeAngleBA_smooth : ContDiffOn ℝ ∞ (fun w : ℂ ↦ Complex.arg w / 2) (nodeBaseA 0) :=
-  let h : ContDiffOn ℝ ∞ Complex.arg (nodeBaseA 0) :=
+private theorem nodeAngleBA_smooth : ContDiffOn ℝ ∞ (fun w : ℂ ↦ Complex.arg w / 2) (nodeSlotBaseA 0) :=
+  let h : ContDiffOn ℝ ∞ Complex.arg (nodeSlotBaseA 0) :=
     contDiffOn_nodeArg.mono fun _ hw ↦ baseA_mem_halfTurnSlit hw.1
   h.div_const 2
 
 private theorem nodeAngleBB_smooth :
-    ContDiffOn ℝ ∞ (fun w : ℂ ↦ oppositeNodeArg w / 2) (nodeBaseB 0) :=
-  let h : ContDiffOn ℝ ∞ oppositeNodeArg (nodeBaseB 0) :=
+    ContDiffOn ℝ ∞ (fun w : ℂ ↦ oppositeNodeArg w / 2) (nodeSlotBaseB 0) :=
+  let h : ContDiffOn ℝ ∞ oppositeNodeArg (nodeSlotBaseB 0) :=
     contDiffOn_oppositeNodeArg.mono fun _ hw ↦ baseB_mem_halfTurnSlit hw.1 hw.2
   h.div_const 2
 
 private theorem nodeAngleCA_smooth :
-    ContDiffOn ℝ ∞ (fun w : ℂ ↦ oppositeNodeArg (w - 1)) (nodeBaseA 1) := by
+    ContDiffOn ℝ ∞ (fun w : ℂ ↦ oppositeNodeArg (w - 1)) (nodeSlotBaseA 1) := by
   apply contDiffOn_oppositeNodeArg.comp (contDiff_id.sub contDiff_const).contDiffOn
   intro w hw
   change -(w - 1) ∈ Complex.slitPlane
@@ -234,7 +234,7 @@ private theorem nodeAngleCA_smooth :
     linarith [h.2]
 
 private theorem nodeAngleCB_smooth :
-    ContDiffOn ℝ ∞ (fun w : ℂ ↦ Complex.arg (w - 1)) (nodeBaseB 1) := by
+    ContDiffOn ℝ ∞ (fun w : ℂ ↦ Complex.arg (w - 1)) (nodeSlotBaseB 1) := by
   apply contDiffOn_nodeArg.comp (contDiff_id.sub contDiff_const).contDiffOn
   intro w hw
   change w - 1 ∈ Complex.slitPlane
