@@ -20,7 +20,6 @@ has been defined over a larger common constant field.
 namespace ExoticS4.Characters.Marking
 
 open Finset Polynomial
-open scoped Classical
 
 private theorem sum_mod41_powers_le (m : ℕ) :
     (∑ r ∈ range m, 41 ^ (r + 1)) ≤ 2 * 41 ^ m := by
@@ -30,6 +29,7 @@ private theorem sum_mod41_powers_le (m : ℕ) :
     rw [sum_range_succ, pow_succ']
     omega
 
+open scoped Classical in
 private theorem card_mod41_frobenius_fixed (E : Type*) [Field E] [Fintype E]
     (r : ℕ) :
     (univ.filter fun a : E ↦ a ^ 41 ^ (r + 1) = a).card ≤ 41 ^ (r + 1) := by
@@ -75,6 +75,7 @@ private theorem pow_eq_of_mem_proper_subfield {E : Type*} [Field E] [Fintype E]
   rw [hindex, ← hr]
   exact congrArg S.subtype (FiniteField.pow_card (⟨a, ha⟩ : S))
 
+open scoped Classical in
 /-- The union of all proper subfields of a characteristic-41 test field has at most
 `2√q` elements (X l.1539–1543). This includes subfields that omit the constants of the slice. -/
 theorem card_nongenerating_mod41_le {E : Type*} [Field E] [Fintype E] [CharP E 41] :
@@ -100,6 +101,7 @@ theorem card_nongenerating_mod41_le {E : Type*} [Field E] [Fintype E] [CharP E 4
   exact (by exact_mod_cast hcard : _ ≤ (2 : ℝ) * 41 ^ ((N : ℕ) / 2)).trans
     (mul_le_mul_of_nonneg_left hsqrt (by norm_num))
 
+open scoped Classical in
 open scoped TensorProduct in
 /-- A finite free trace chart of rank `d` has at most `d` points above any specified trace
 value (X l.1539–1541). Base change to the value's field gives the bound even for an
@@ -125,6 +127,7 @@ theorem card_pin_trace_fiber_le_finrank {B A E : Type*} [Field B] [CommRing A] [
   exact hcard.trans ((card_algHom_le_finrank E (E ⊗[B[X]] A) E).trans_eq
     (Module.finrank_baseChange ..))
 
+open scoped Classical in
 /-- X l.1537–1545. If the points of the open slice have the Hasse–Weil lower estimate
 with genus `g` and boundary loss `R`, the bounded trace fibers give at least `q / 2 + 1`
 usable points for all sufficiently large fields. The same bound therefore applies in odd
