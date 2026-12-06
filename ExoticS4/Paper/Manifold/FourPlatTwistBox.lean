@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
-import TauCeti.Topology.Circle.Degree
+import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
 import TauCeti.Analysis.Normed.Module.Ball.Radial.OrderIso
 
 /-!
@@ -608,6 +608,140 @@ theorem twistBoxAnnularArc_transport :
       (twistBoxAnnularSweep.evalAt 1)).Homotopic
     ((twistBoxAnnularSweep.evalAt 0).trans (Path.id.map (twistBoxAnnularArc 1).continuous)) :=
   Path.Homotopic.map_trans_evalAt twistBoxAnnularSweep Path.id
+
+private theorem twistBoxInnerBoundary_mem (u : Circle) :
+    ((5 / 8 : ℝ) • Complex.I) * (u : ℂ) ∈ (range boxModelPuncture)ᶜ := by
+  have hn : ‖((5 / 8 : ℝ) • Complex.I) * (u : ℂ)‖ = 5 / 8 := by
+    rw [norm_mul, Circle.norm_coe, mul_one, norm_smul, Complex.norm_I]
+    norm_num
+  exact boxModel_mem_of_annulus (by rw [hn]) (by rw [hn]; norm_num)
+
+/-- The positive boundary circle at the inner edge of the supporting annulus. -/
+def twistBoxInnerBoundary : C(Circle, ↥((range boxModelPuncture)ᶜ)) where
+  toFun u := ⟨((5 / 8 : ℝ) • Complex.I) * (u : ℂ), twistBoxInnerBoundary_mem u⟩
+  continuous_toFun :=
+    (continuous_const.mul continuous_subtypeVal).subtype_mk twistBoxInnerBoundary_mem
+
+/-- The original basepoint outside the active rotation. -/
+abbrev twistBoxAnnularBase := twistBoxAnnularArc 0 0
+
+/-- The point on the inner circle reached by the basing arc. -/
+abbrev twistBoxInnerAnnularBase := twistBoxInnerBoundary 1
+
+private theorem twistBoxAnnularArc_outer (t : I) :
+    twistBoxAnnularArc t 0 = twistBoxAnnularBase := by
+  apply Subtype.ext
+  exact (twistBoxAnnularSweep_eval_outer t).trans (twistBoxAnnularSweep_eval_outer 0).symm
+
+private theorem twistBoxAnnularArc_inner_zero :
+    twistBoxAnnularArc 0 1 = twistBoxInnerAnnularBase := by
+  apply Subtype.ext
+  rw [show ((twistBoxAnnularArc 0 1 : _) : ℂ) =
+      (twistBoxAnnularSweep.evalAt 1 0 : ℂ) from rfl, twistBoxAnnularSweep_eval_inner,
+    twistBoxInnerPhase.source]
+  rfl
+
+private theorem twistBoxAnnularArc_inner_one :
+    twistBoxAnnularArc 1 1 = twistBoxInnerAnnularBase := by
+  apply Subtype.ext
+  rw [show ((twistBoxAnnularArc 1 1 : _) : ℂ) =
+      (twistBoxAnnularSweep.evalAt 1 1 : ℂ) from rfl, twistBoxAnnularSweep_eval_inner,
+    twistBoxInnerPhase.target]
+  rfl
+
+/-- The positive single circuit of the inner boundary, based at the end of
+the incoming basing arc. -/
+def twistBoxInnerBoundaryLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase :=
+  Circle.expLoop.map twistBoxInnerBoundary.continuous
+
+/-- The basing arc before the angular twist. -/
+def twistBoxIncomingBasing : Path twistBoxAnnularBase twistBoxInnerAnnularBase :=
+  (Path.id.map (twistBoxAnnularArc 0).continuous).cast rfl twistBoxAnnularArc_inner_zero.symm
+
+/-- The image of the same basing arc after the angular twist. -/
+def twistBoxOutgoingBasing : Path twistBoxAnnularBase twistBoxInnerAnnularBase :=
+  (Path.id.map (twistBoxAnnularArc 1).continuous).cast
+    (twistBoxAnnularArc_outer 1).symm twistBoxAnnularArc_inner_one.symm
+
+/-- The outgoing basing arc is the pointwise image of the incoming one
+under the normalized angular endpoint map (X l.1034–1037). -/
+theorem twistBoxOutgoingBasing_apply (t : I) :
+    (twistBoxOutgoingBasing t : ℂ) = twistBoxEndpoint (twistBoxIncomingBasing t : ℂ) := by
+  change twistAtRadius (twistBoxAngle 1) (boxAnnulusRay t) =
+    twistBoxEndpoint (twistAtRadius (twistBoxAngle 0) (boxAnnulusRay t))
+  rw [twistBoxAngle_one, twistBoxAngle_zero]
+  have h : twistAtRadius 0 (boxAnnulusRay t) = boxAnnulusRay t := by simp [twistAtRadius]
+  rw [h]
+  rfl
+
+private theorem twistBoxInnerPhase_homotopic_double :
+    twistBoxInnerPhase.Homotopic (Circle.expLoop.trans Circle.expLoop) := by
+  have hh : Circle.fundamentalGroupMulEquiv 1
+      (FundamentalGroup.fromPath (.mk twistBoxInnerPhase)) =
+        Circle.fundamentalGroupMulEquiv 1
+          (FundamentalGroup.fromPath (.mk (Circle.expLoop.trans Circle.expLoop))) := by
+    rw [Circle.fundamentalGroupMulEquiv_fromPath, Circle.fundamentalGroupMulEquiv_fromPath,
+      twistBoxInnerPhase_degree, Circle.degree_trans, Circle.degree_expLoop]
+    rfl
+  exact Path.Homotopic.Quotient.eq.mp
+    (congrArg FundamentalGroup.toPath ((Circle.fundamentalGroupMulEquiv 1).injective hh))
+
+/-- In the normalized plane the outgoing basing arc is the incoming arc
+followed by two positive circuits of the inner boundary (X l.1034–1037). -/
+theorem twistBoxOutgoingBasing_homotopic :
+    (twistBoxIncomingBasing.trans (twistBoxInnerBoundaryLoop.trans
+      twistBoxInnerBoundaryLoop)).Homotopic twistBoxOutgoingBasing := by
+  have houter : (twistBoxAnnularSweep.evalAt 0).cast rfl (twistBoxAnnularArc_outer 1).symm =
+      Path.refl twistBoxAnnularBase := by
+    apply Path.ext
+    funext t
+    apply Subtype.ext
+    exact (twistBoxAnnularSweep_eval_outer t).trans (twistBoxAnnularSweep_eval_outer 0).symm
+  have hinner : (twistBoxAnnularSweep.evalAt 1).cast twistBoxAnnularArc_inner_zero.symm
+      twistBoxAnnularArc_inner_one.symm =
+      twistBoxInnerPhase.map twistBoxInnerBoundary.continuous := by
+    apply Path.ext
+    funext t
+    apply Subtype.ext
+    change (twistBoxAnnularSweep.evalAt 1 t : ℂ) =
+      ((5 / 8 : ℝ) • Complex.I) * (twistBoxInnerPhase t : ℂ)
+    exact twistBoxAnnularSweep_eval_inner t
+  have h := twistBoxAnnularArc_transport.pathCast rfl twistBoxAnnularArc_inner_one.symm
+  rw [Path.cast_trans _ _ rfl twistBoxAnnularArc_inner_zero.symm,
+    Path.cast_trans _ _ rfl (twistBoxAnnularArc_outer 1).symm, houter, hinner] at h
+  have hd := twistBoxInnerPhase_homotopic_double.map twistBoxInnerBoundary
+  rw [Path.map_trans] at hd
+  exact ((Path.Homotopic.refl twistBoxIncomingBasing).hcomp hd.symm).trans
+    (h.trans (Path.Homotopic.refl_trans twistBoxOutgoingBasing))
+
+/-- Transporting a basing arc through the box conjugates a loop at the inner
+endpoint by the square of the based boundary loop (X l.1034–1037). -/
+theorem twistBox_conj_inner_loop
+    (γ : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase) :
+    pathClass ((twistBoxOutgoingBasing.trans γ).trans twistBoxOutgoingBasing.symm) =
+      (pathClass ((twistBoxIncomingBasing.trans twistBoxInnerBoundaryLoop).trans
+        twistBoxIncomingBasing.symm)) ^ 2 *
+      pathClass ((twistBoxIncomingBasing.trans γ).trans twistBoxIncomingBasing.symm) *
+      ((pathClass ((twistBoxIncomingBasing.trans twistBoxInnerBoundaryLoop).trans
+        twistBoxIncomingBasing.symm)) ^ 2)⁻¹ := by
+  have h := twistBoxOutgoingBasing_homotopic
+  rw [pow_two, ← pathClass_trans, ← pathClass_symm, ← pathClass_trans, ← pathClass_trans]
+  have hc : ((twistBoxOutgoingBasing.trans γ).trans twistBoxOutgoingBasing.symm).Homotopic
+      ((((twistBoxIncomingBasing.trans
+        (twistBoxInnerBoundaryLoop.trans twistBoxInnerBoundaryLoop)).trans γ).trans
+        (twistBoxIncomingBasing.trans
+          (twistBoxInnerBoundaryLoop.trans twistBoxInnerBoundaryLoop)).symm)) :=
+    (h.symm.hcomp (Path.Homotopic.refl γ)).hcomp h.symm.symm₂
+  rw [pathClass_eq hc]
+  apply pathClass_eq
+  rw [← Path.Homotopic.Quotient.eq]
+  simp only [Path.trans_symm, Path.Homotopic.Quotient.mk_trans,
+    Path.Homotopic.Quotient.mk_symm, Path.Homotopic.Quotient.trans_assoc,
+    Path.Homotopic.Quotient.symm_symm]
+  simp only [← Path.Homotopic.Quotient.trans_assoc
+    (Path.Homotopic.Quotient.mk twistBoxIncomingBasing).symm
+    (Path.Homotopic.Quotient.mk twistBoxIncomingBasing),
+    Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
 
 end
 
