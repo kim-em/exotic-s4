@@ -64,8 +64,8 @@ noncomputable def slotWidth (a : S.localized.Obj) (e : Fin 11) (i : Fin Y.geomet
   (S.presentation a).1.width (S.slotIndex e) i
 
 /-- The page width counts at the actual marked pants cuffs (X l.2025–2028). -/
-noncomputable def cuffWidth (a : S.localized.Obj) (j : Fin 3) (e : Fin (3 * (pin.marking j).genus - 3))
-    (i : Fin (P.geometry j).geometry.numColors) : ℕ :=
+noncomputable def cuffWidth (a : S.localized.Obj) (j : Fin 3)
+    (e : Fin (3 * (pin.marking j).genus - 3)) (i : Fin (P.geometry j).geometry.numColors) : ℕ :=
   ((S.presentation a).2 j).width (P.cuffIndex j e) i
 
 /-- Eligibility for the width-zero full subcategory (X l.2025–2028). -/
@@ -85,7 +85,8 @@ theorem zero_iff_disjoint (a : S.localized.Obj) : S.Zero a ↔
     (∀ e i, Disjoint ((S.presentation a).1.toLiftedPresentation.wire i)
       (range (S.slotTorus e))) ∧
     (∀ j e i, Disjoint (((S.presentation a).2 j).toLiftedPresentation.wire i)
-      (range (fun z : Circle × Circle => P.chart j (z.1, (pin.marking j).embeddedPants.cuff e z.2)))) := by
+      (range (fun z : Circle × Circle =>
+        P.chart j (z.1, (pin.marking j).embeddedPants.cuff e z.2)))) := by
   simp only [Zero, slotWidth, cuffWidth, width_zero_iff_disjoint, S.slotSlice_eq, P.cuffSlice_eq]
 
 /-- The tuple of the actual empty presentations on the four faces (X l.2036). -/
