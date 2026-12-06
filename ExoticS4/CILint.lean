@@ -505,7 +505,9 @@ import ExoticS4.Paper.Manifold.BarAttachment
 import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarFundamentalGroup
 import ExoticS4.Paper.Manifold.BarPantsCollar
+import ExoticS4.Paper.Manifold.BarSelfTransport
 import ExoticS4.Paper.Manifold.BarVanKampen
+import ExoticS4.Paper.Manifold.BarVanKampenCollapse
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleLoops
@@ -516,11 +518,13 @@ import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.FiberMeridians
+import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
 import ExoticS4.Paper.Manifold.OSpaceBundleRel
+import ExoticS4.Paper.Manifold.OSpaceVanKampen
 import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
