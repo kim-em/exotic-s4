@@ -79,11 +79,11 @@ theorem seamFour_commute_of_range_le {G A : Type*} [Group G] [Group A]
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl
-    · exact Subgroup.subset_closure (by simp [Pi1.subL])
-    · exact Subgroup.subset_closure (by simp [Pi1.subL])
+    · exact Subgroup.subset_closure (by simp)
+    · exact Subgroup.subset_closure (by simp)
     · have hw : q * p⁻¹ ∈ Pi1.subL p q y b :=
-        Subgroup.subset_closure (by simp [Pi1.subL])
-      have hp : p ^ 2 ∈ Pi1.subL p q y b := Subgroup.subset_closure (by simp [Pi1.subL])
+        Subgroup.subset_closure (by simp)
+      have hp : p ^ 2 ∈ Pi1.subL p q y b := Subgroup.subset_closure (by simp)
       have heq : p * q = (q * p⁻¹)⁻¹ * p ^ 2 := by rw [hsq]; group
       rw [heq]
       exact mul_mem (inv_mem hw) hp
