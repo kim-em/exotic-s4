@@ -915,6 +915,7 @@ import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.FlagRotation
 import ExoticS4.Lib.Movie.FlagShellCore
 import ExoticS4.Lib.Movie.FlagShellEndpoints
+import ExoticS4.Lib.Movie.FlagSourceJetTransversality
 import ExoticS4.Lib.Movie.FlagSquaredSeparation
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
@@ -1546,6 +1547,7 @@ import ExoticS4.Paper.Manifold.ProductBarDiskTransport
 import ExoticS4.Paper.Manifold.ProductBarExternal
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
+import ExoticS4.Paper.Manifold.ProductBarNormalizedReturn
 import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarOppositePaths
 import ExoticS4.Paper.Manifold.ProductBarPants
