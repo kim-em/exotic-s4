@@ -99,6 +99,25 @@ these coordinates are injective, so every point has exactly one coordinate. -/
 def feet (t : Fin G.numCuts) (s : ℝ) (i : Fin G.numColors) : Set (Circle × Circle) :=
   {x | G.collar t (x, s) ∈ p.wire i}
 
+/-- The collar coordinates enumerate exactly the actual feet at an interior level. -/
+def feetEquivConfiguration (t : Fin G.numCuts) {s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1)
+    (i : Fin G.numColors) : p.feet t s i ≃ p.configuration (G.slice t s) i :=
+  Equiv.ofBijective
+    (fun x => ⟨G.collar t (x, s), x.property, ⟨(x, s), ⟨mem_univ _, rfl⟩, rfl⟩⟩) (by
+      constructor
+      · intro x y h
+        apply Subtype.ext
+        exact congrArg Prod.fst ((G.collar t).injOn
+          (by rw [G.collar_source]; exact ⟨mem_univ _, hs⟩)
+          (by rw [G.collar_source]; exact ⟨mem_univ _, hs⟩) (congrArg Subtype.val h))
+      · rintro ⟨y, hy, ⟨x, u⟩, ⟨_, rfl⟩, rfl⟩
+        exact ⟨⟨x, hy⟩, rfl⟩)
+
+/-- The determinant of the framed normal derivative in the product torus
+coordinates. Its sign orients a transverse foot (F l.2814–2817). -/
+def footDet (t : Fin G.numCuts) (s : ℝ) (x : Circle × Circle) : ℝ :=
+  (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) (p.sliceFrame t s) x).toLinearMap.det
+
 /-- The unsigned count of the actual intersections. Used at transverse levels,
 where the intersection types are finite. -/
 def widthAt (t : Fin G.numCuts) (s : ℝ) (i : Fin G.numColors) : ℕ :=
@@ -114,10 +133,28 @@ def Transverse (t : Fin G.numCuts) (s : ℝ) : Prop :=
 /-- The two orientations of the feet have equal counts, independently in each color.
 The sign is obtained from the normal framing, using the product orientation of the torus. -/
 def Balanced (t : Fin G.numCuts) (s : ℝ) : Prop :=
-  ∀ i,
-    let d := fun x => (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal)
-      (p.sliceFrame t s) x).toLinearMap.det
-    Nat.card {x : p.feet t s i // 0 < d x} = Nat.card {x : p.feet t s i // d x < 0}
+  ∀ i, Nat.card {x : p.feet t s i // 0 < p.footDet t s x} =
+    Nat.card {x : p.feet t s i // p.footDet t s x < 0}
+
+/-- At a transverse cut, every actual intersection contributes to exactly
+one of the two orientation counts (F l.2491–2496 and 2814–2817). -/
+theorem widthAt_eq_signedCounts (t : Fin G.numCuts) {s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1)
+    (i : Fin G.numColors) (h : p.Transverse t s) :
+    p.widthAt t s i = Nat.card {x : p.feet t s i // 0 < p.footDet t s x} +
+      Nat.card {x : p.feet t s i // p.footDet t s x < 0} := by
+  classical
+  let e := p.feetEquivConfiguration t hs i
+  let : Finite (p.configuration (G.slice t s) i) := (h i).1
+  let : Finite (p.feet t s i) := Finite.of_equiv _ e.symm
+  have negative (x : p.feet t s i) : ¬ 0 < p.footDet t s x ↔ p.footDet t s x < 0 := by
+    have hdet : p.footDet t s x ≠ 0 := by
+      intro hz
+      exact ((LinearMap.range_lt_top_of_det_eq_zero hz).ne
+        (LinearMap.range_eq_top.mpr ((h i).2 x x.property).2))
+    exact not_lt.trans (le_iff_lt_or_eq.trans (or_iff_left hdet))
+  let split := (Equiv.sumCompl (fun x : p.feet t s i => 0 < p.footDet t s x)).symm.trans
+    (Equiv.sumCongr (Equiv.refl _) (Equiv.subtypeEquivRight negative))
+  exact (Nat.card_congr (e.symm.trans split)).trans Nat.card_sum
 
 /-- The tangle in the band is a product of plain framed wires. Compare the defining
 germs on an open neighborhood of the product wires in the collar (F l.2491–2492). -/
@@ -176,6 +213,18 @@ theorem width_pos_iff (t : Fin G.numCuts) (i : Fin G.numColors) :
     0 < p.width t i ↔ (p.toLiftedPresentation.configuration (G.slice t 0) i).Nonempty :=
   ⟨fun h => Set.nonempty_coe_sort.mp (Nat.card_pos_iff.mp h).1,
     fun h => Nat.card_pos_iff.mpr ⟨Set.nonempty_coe_sort.mpr h, (p.transverse t i).1⟩⟩
+
+/-- In a balanced color each orientation accounts for half the geometric
+width. This gives the foot count for the two passage directions in
+F l.2814–2822. -/
+theorem width_eq_twice_signedCounts (t : Fin G.numCuts) (i : Fin G.numColors)
+    (h : p.toLiftedPresentation.Balanced t 0) :
+    let L := p.toLiftedPresentation
+    p.width t i = 2 * Nat.card {x : L.feet t 0 i // 0 < L.footDet t 0 x} ∧
+      p.width t i = 2 * Nat.card {x : L.feet t 0 i // L.footDet t 0 x < 0} := by
+  have count := p.toLiftedPresentation.widthAt_eq_signedCounts t (s := 0) (by norm_num) i
+    (p.transverse t)
+  exact ⟨by rw [width, count, ← h i, two_mul], by rw [width, count, h i, two_mul]⟩
 
 /-- The smaller-width generator condition in F l.2491–2496, 2954–2976. The specified
 two outer lifts are retained. At the selected cut measure the actual middle configuration.
