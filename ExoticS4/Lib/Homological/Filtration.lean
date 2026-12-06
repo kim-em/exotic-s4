@@ -4,7 +4,7 @@ functors.
 -/
 module
 
-public import ExoticS4.Lib.Homological.Survival
+public import ExoticS4.Lib.Homological.RelativeBound
 
 /-!
 # Filtrations and natural quasi-isomorphisms

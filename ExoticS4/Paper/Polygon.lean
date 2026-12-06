@@ -8,6 +8,7 @@ public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
+public import ExoticS4.Lib.Homological.Survival
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
