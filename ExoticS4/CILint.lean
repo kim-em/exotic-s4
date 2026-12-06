@@ -528,6 +528,8 @@ import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
+import ExoticS4.Lib.Movie.MM7ProductCylinder
+import ExoticS4.Lib.Movie.MM7RecutRealizations
 import ExoticS4.Lib.Movie.MM9Endpoints
 import ExoticS4.Lib.Movie.MorseModel
 import ExoticS4.Lib.Movie.MorseModelEndpoints
@@ -810,6 +812,7 @@ import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.MM13Overpass
+import ExoticS4.Spikes.MM7CompletedCup
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
