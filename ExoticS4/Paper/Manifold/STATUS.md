@@ -447,9 +447,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    complement of the actual cuffs. It uses a smooth radial comparison of the cut
    and punctured tori, then stereographic and exponential polar coordinates on the
    slit cylinder, followed by a fractional linear change of the puncture labels.
-   The pointwise comparison at the prescribed cuff levels and directions, the
-   based external cuff comparison, the full `CollaredGenusTwoEnd` construction,
-   and the geometric knot bars including `K(1)` remain open.
+   `ProductBarPantsLegs.lean` gives the six signed cuff levels on their correct
+   sheets and proves the pointwise normalization on the four self legs, with the
+   external end fixed. The proof computes their fractional linear parametrizations
+   and adjusts each through its centered disk. The external strip and radial-cut
+   comparison preserve the half-angle direction. Pointwise normalization of the
+   two external legs, the based external cuff comparison, the full
+   `CollaredGenusTwoEnd` construction, and the geometric knot bars including
+   `K(1)` remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
