@@ -175,6 +175,8 @@ Shared task 1, signed meridional cylinder and bank absorptions — partial (f1).
 
 Shared task 1 continuation — partial (f1d, #999). The [signed product cylinder](ExoticS4/Lib/Annular/MeridionalCoreLift.lean) has an integral lift stationary on the outer collar. [Sewing the marked germs](ExoticS4/Lib/Annular/MeridionalLiftSewing.lean) commutes with time stacking. [Two disjoint product inputs](ExoticS4/Lib/Annular/MeridionalExteriorPlacement.lean) admit independent replacements in a fixed exterior, preserving the four-foot matching on both meridians. For a fixed surface, [restriction is a homeomorphism on the spaces of Thom lifts](ExoticS4/Lib/Annular/MeridionalLiftChains.lean) and an isomorphism on their ordinary singular chains. Evaluation on signed foam chains in the independent annular Hom, its shuffle law, and both finite cone reductions remain open.
 
+Shared task 1 exterior action on meridional foam Hom chains — in-progress (f1e). Build on the routed disk action and compare the signed stacks before fractions.
+
 ### Homological algebra and toolkit (added nodes)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
