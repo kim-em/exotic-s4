@@ -3,8 +3,8 @@ Explicit construction obligations behind X 10.6 and 11.1. No existence assertion
 -/
 module
 
-public import ExoticS4.Paper.Page
-public import ExoticS4.Paper.PageEstimate.Framing
+public import ExoticS4.Lib.Homological.Filtration
+public import ExoticS4.Paper.PageEstimate.Geometry
 public import ExoticS4.Paper.PageEstimate.Support
 
 /-! # Explicit cleaved tensors, first-jet transfer, and support criteria -/
@@ -82,32 +82,51 @@ theorem cohGE_of_lifted_raise {Lift : Type} (D : Lift → GComplex k) (upper : �
     (fun h q ⟨a, ha⟩ => le_of_not_gt (fun hu => ha (bounded a h q hu)))
     (fun h q ⟨a, ha⟩ hn => raise a h q ha hn) h q ⟨a, hne⟩)
 
-/-- The construction obligations for testing page labels. `value` is the tested
-link complex for a bounded-above truncation and a lift. `detect` is the precise
-colimit/truncation consequence needed for arbitrary right tests. Each geometric
-support calculation must use the actual node intersection counts. No existence
-of these data is asserted. -/
-structure PageTestModel {R : DGCat k} {Label : Type} (test : Label → R.LeftModule) where
-  nodeInt : Label → ℕ × ℕ
-  Lift : Label → Type
-  value : R.RightModule → ℕ → (l : Label) → Lift l → GComplex k
-  detect : ∀ T, T.CohGE 0 → ∀ l h q,
-    (DGCat.barTensor T (test l)).Hdeg h q ≠ ⊥ →
-    ∃ n a, (value T n l a).Hdeg h q ≠ ⊥
-  geometry : ∀ T, T.CohGE 0 → ∀ n,
-    IntersectionSupport (fun l h q => ∃ a, (value T n l a).Hdeg h q ≠ ⊥)
-  nodeInt_eq : ∀ T hT n l, (geometry T hT n).nodeInt l = nodeInt l
+/-- Labels over the same framed link and planar curves after changing the full integral lift
+(X l.6886–6903, l.6910–6911, l.7573–7575). The simple reading at each lift is itself
+realized on the placed parallel power. -/
+def PageTestGeometry.Label.Relift {R : DGCat k} {pt : R.Obj} {G : PageTestGeometry R pt}
+    (l : G.Label) :=
+  {l' : G.Label // l'.link = l.link ∧ l'.presentation.curve = l.presentation.curve}
 
-/-- Theorem 11.1's page-test bound from the smaller grading, movie and
-truncation interfaces, rather than a `crossing_stacks` bound assumption. -/
-theorem PageTestModel.relative_bound {R : DGCat k} {Label : Type}
-    {test : Label → R.LeftModule} (C : PageTestModel test) :
-    ∀ l, (test l).HasRelativeBound 0 := by
+/-- Changing the lift of a fixed pair of parallel presentations cannot alter either node
+intersection count (X l.6886–6903, l.7153–7155). -/
+theorem PageTestGeometry.Label.Relift.nodeInt_eq {R : DGCat k} {pt : R.Obj}
+    {G : PageTestGeometry R pt} {l : G.Label} (a : l.Relift) :
+    G.nodeInt a.val = G.nodeInt l := by
+  have carriers := a.val.presentation.carrier_eq.trans
+    ((congrArg (fun curve => ⋃ i, G.pages.place i '' curve i) a.property.2).trans
+      l.presentation.carrier_eq.symm)
+  simp only [PageTestGeometry.nodeInt, PlacedPages.PairPresentation.nodeInt,
+    PlacedPages.PairPresentation.width, PlacedPages.PairPresentation.feet, carriers]
+
+/-- The tests of (11.3) for X l.6877–6885 and l.7469–7586. Each value is the derived
+bar on a right test truncation and the reflected Hom of an actual lifted label. The
+truncation comparison and the uniform support of the geometric movies are inputs. -/
+structure PageTestModel {R : DGCat k} {pt : R.Obj} (G : PageTestGeometry R pt) where
+  /-- The good upper homological truncations of the chosen right test. -/
+  truncate : R.RightModule → ℕ → R.RightModule
+  truncate_connective : ∀ T, T.CohGE 0 → ∀ n, (truncate T n).CohGE 0
+  truncate_upper : ∀ T n c, ((truncate T n).obj c).CohHLE n
+  /-- A nonzero class in the full tested degree occurs already at a finite truncation
+  of the same right test, with the marked link and its lift held fixed. -/
+  detect : ∀ T, T.CohGE 0 → ∀ l h q,
+    (DGCat.barTensor T (G.test l)).Hdeg h q ≠ ⊥ →
+    ∃ n, (DGCat.barTensor (truncate T n) (G.test l)).Hdeg h q ≠ ⊥
+  /-- The upper bound, base case and crossing-stack comparison at the actual node cuts. -/
+  geometry : ∀ T, T.CohGE 0 → ∀ n,
+    IntersectionSupport G.nodeInt (fun l h q => ∃ a : l.Relift,
+      (DGCat.barTensor (truncate T n) (G.test a.val)).Hdeg h q ≠ ⊥)
+
+/-- Theorem 11.1's page-test bound from the fixed geometric counts, the marked
+movies and the truncation comparison (X l.7573–7586). -/
+theorem PageTestModel.relative_bound {R : DGCat k} {pt : R.Obj} {G : PageTestGeometry R pt}
+    (C : PageTestModel G) : ∀ l, (G.test l).HasRelativeBound 0 := by
   intro l T hT
-  refine cohGE_of_bidegrees (DGCat.barTensor T (test l)) ?_
+  refine cohGE_of_bidegrees (DGCat.barTensor T (G.test l)) ?_
   intro h q hn
   by_contra hne
-  obtain ⟨n, a, ha⟩ := C.detect T hT l h q hne
-  exact (not_le.mpr hn) ((C.geometry T hT n).nonnegative l h q ⟨a, ha⟩)
+  obtain ⟨n, ha⟩ := C.detect T hT l h q hne
+  exact (not_le.mpr hn) ((C.geometry T hT n).nonnegative l h q ⟨⟨l, rfl, rfl⟩, ha⟩)
 
 end ExoticS4.PageCalculation

@@ -820,6 +820,8 @@ import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.Page
 import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.Framing
+import ExoticS4.Paper.PageEstimate.Geometry
+import ExoticS4.Paper.PageEstimate.MarkedHom
 import ExoticS4.Paper.PageEstimate.Interfaces
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
@@ -876,6 +878,7 @@ import ExoticS4.Spikes.T1
 import ExoticS4.Spikes.T2BarTwo
 import ExoticS4.Spikes.T8
 import ExoticS4.Spikes.U01
+import ExoticS4.Spikes.U12
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
