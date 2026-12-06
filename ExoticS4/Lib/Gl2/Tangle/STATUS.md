@@ -801,13 +801,28 @@ also survives duality. Geometric orientation/mirror/rotation templates are still
 constructed by #274, so these orbit theorems do not close the oriented-template rows.
 K.4.MM12 therefore remains partial; this does not establish the full movie move.
 
+`Movie/MM14.lean` now constructs eight actual circle-bearing placed clips: both
+R2 alignments, both retained cuts, and birth/insertion versus removal/death. The
+boundary is reglued before closure, so the R2 survivor is an interval **plus a
+circle**, with explicit cylinders from `curlCore.circleObject`. The four-term
+bigons contract using the original R2 maps. `reduced_down` and `reduced_up` prove
+exact cup/cap formulas, and the placed clips are exactly compatible across their
+computed R2-induced `endpointComparison`. That equivalence has not been identified
+with MM14's geometric planar cylinder, so it is not used to declare the whole move
+proved. The integral certificate inputs are exactly
+`(curlCore.shiftBy 1 ⟶ curlCore.circleObject) ≃ₗ[k] k`, sending `circleCup` to 1,
+and `(curlCore.circleObject ⟶ curlCore.shiftBy (-1)) ≃ₗ[k] k`, sending `circleCap`
+to 1. These are visible inputs to the coordinate-one tests, not asserted instances.
+An endomorphism coordinate for an arbitrary exterior or circle is not substituted.
+No ETW normalization is inferred from these R2 cancellation tests.
+
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
 | Row | Clips and remaining work |
 | --- | --- |
 | K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Both closed-core decorated standard R1 formulas and the negative decorated birth clips are proved; the latter have raw coefficients +1/-1 and agree after an explicit minus-one correction. Positive decorated reverse clips, the final bare-coordinate standard-event identification, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
-| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Both R2 alignments now have explicit maps and homotopies (#190/#194/#207/#216), with shared placement/coefficient checks (#222/#230/#245). Common bent endpoints, both orientations, Hom bound and ETW comparison are still required. |
+| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. Its identification with the geometric planar cylinder, the normalized integral cup/cap Hom coordinates, and oriented ETW comparison remain open. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
 
 Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
@@ -936,6 +951,32 @@ and the full geometric orientation templates remain open. The existing R3
 existence scaffold in `Three.lean` remains admitted and is not used here. No
 ETW normalization comparison is attempted. No discrepancy was found in F
 lines 1272–1283.
+
+## Common coordinates for actual reduced R3 differentials (K.4.R3.chain)
+
+`Reidemeister/ThreeChainComparison.lean` identifies the five actual surviving
+indices on each word and each uniform sign with the common order of #277.
+`normalReducedIndex` and `negativeNormalReducedIndex` are proved bijections;
+their object and homological-degree formulas and the actual subdivision
+cylinders are explicit. The common positive degrees are `[-2,-2,-1,-1,0]`,
+and the negative degrees are their opposites.
+
+`normalReducedDifferential` and `negativeNormalReducedDifferential` conjugate
+the actual Gaussian differentials by those cylinders. Exactly six positions
+can be nonzero: `(0,2),(0,3),(1,2),(1,3),(2,4),(3,4)` for the positive sign,
+and the reversed pairs for the negative sign. All nineteen other entries are
+proved zero for either word. The positive first Schur correction vanishes on
+retained sources; the negative second correction vanishes on retained targets.
+`normalReduced_d_schur` and `negativeNormalReduced_d_schur` express the single
+remaining correction using the original nine-term delooping.
+
+The six cross-word coefficient equations are still open. The two differential
+extensionality lemmas only reduce the comparison to those equations; they do
+not assert them. k4r3 #284 owns the cylinder/entry coefficient formulas, while
+rmaps retains chain assembly and the actual movie adapter. No cross-word chain
+map, movie coefficient, mixed-sign or geometric variant is selected from the
+admitted `reidemeisterThree`. No new sorry, axiom or native_decide occurs here,
+and no discrepancy was found in F lines 1272–1283. No ETW comparison is attempted.
 
 ## Bent endpoints and computed Hom reductions (mmtools)
 
