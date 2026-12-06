@@ -9,7 +9,7 @@ public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
-public import ExoticS4.Lib.Homological.Survival
+public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
@@ -391,6 +391,22 @@ namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The normalized geometric volume as a cohomology class (X l.8050–8066). -/
+def volumeClass (a : M.Rf.Obj) : (M.Rf.Hom a a).H :=
+  (M.Rf.Hom a a).cls (M.volume a) (M.volume_closed a)
+
+/-- The sign boundary in the final polygon model identifies its Hom and
+endpoint projections via the sheet projector theorems (X l.8081–8086). -/
+theorem sectors_readsVolume : M.sectors.ReadsVolume M.volumeClass := by
+  intro χ a
+  let D := M.sectors.alg χ
+  let F := M.sectors.proj χ
+  let b := F.obj a
+  let s : k := if χ then 1 else -1
+  have hs : (D.Hom b b).d (s • D.id b) = 0 := by rw [map_smul, D.id_closed, smul_zero]
+  obtain ⟨w, hw⟩ := M.volume_proj χ a
+  exact (D.Hom b b).cls_eq_of_sub_eq_d ((F.map a a).map_closed (M.volume_closed a)) hs w hw
 
 /-- The scalar normalization computes all parallel-pair insertions, by induction on the
 number of pairs (Theorem 10.6; X l.6451-6453, 8171-8172). This replaces an independent
