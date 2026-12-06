@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.MatchedPin
 public import ExoticS4.Lib.Gluing.Sweep
+public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 public import ExoticS4.Paper.Survival.ProductCap
 
 /-!
@@ -32,6 +33,12 @@ namespace ExoticS4
 open TensorProduct
 
 variable {k : Type} [Field k] [CharZero k]
+
+/-- External bar words for the one-color pin test (X l.1998–2005). The single constituent
+of bar 45 surjects onto the bar group, so every word on that bar is tested. -/
+abbrev ExternalPinWord (B : BarGroups) :=
+  Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨
+    g = B.ext i ∨ g = (B.ext i)⁻¹}
 
 /-- **Vacuum sewing for a knot-bar sphere** (paper X, Part II; nodes II.5-II.21). -/
 structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂)
@@ -102,26 +109,21 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   free-pair group, or as the external circle `d` with either orientation. On page 45 use
   every word." -/
   extWord : ∀ i, K.bars.H i → sweeps.Word
-  /-- **The localization is at the pin** (node II.5; X l.2003-2005, 2022-2023): "For each such
-  word `g` we use the paired sweep `P_g(u)` ... The denominator test is to substitute for
-  `P_g(u)` the constant `p_g` given by the pinned squared trace"; the denominators are the
-  polynomials in these values "that evaluate to a nonzero value", and `R` is localized at
-  them. Recorded for the rational denominators of degree one in a single word (X l.2017-2024).
-  If the image of `c : ℚ` differs from the pinned squared trace `tr ρ(g)²`, the image of
-  `P_g - c` has a left inverse on vacuum cohomology. The joint polynomial test and geometric
-  localization are construction obligations (see `blueprint/spikes/U17.md`).
-
-  The words are those in the image of one constituent group `BarGroups.piece i j` (free pair,
-  link group, companion group) and the external circle with either orientation. On the
-  product bar `45` the single constituent is the whole group (`BarGroups.handle_surjective`),
-  so every word is used. -/
-  pinned : ∀ (i : Fin 3) (g : K.bars.H i),
-    ((∃ j, g ∈ (K.bars.incl i j).range) ∨ g = K.bars.ext i ∨ g = (K.bars.ext i)⁻¹) →
-    ∀ c : ℚ, (c : k) ≠ (pin.ρ i g).val.trace ^ 2 →
-      ∃ y z, (R.Hom pt pt).d y = 0 ∧
-        (R.comp pt pt pt).f (y ⊗ₜ locEnd.f (sweeps.vacValue (extWord i g) -
-          (c : k) • eval.face.C.id eval.face.vacObj)) =
-        R.id pt + (R.Hom pt pt).d z
+  /-- The joint action on localized vacuum cohomology, by the paired coefficients
+  on the designated words (F l.3124–3158, X l.1998–2024). An action by algebra
+  homomorphism requires all of these operators to commute. -/
+  vacuumAction : MvPolynomial (ExternalPinWord K.bars × ℤ) k →ₐ[k] Module.End k (R.Hom pt pt).H
+  /-- Each variable acts by composing with the image of its sweep coefficient. -/
+  vacuumAction_X : ∀ (w : ExternalPinWord K.bars) (n : ℤ),
+    vacuumAction (MvPolynomial.X (w, n)) = (R.comp pt pt pt).mapH₂
+      (locEnd.mapH (sweeps.coeff (extWord w.1 w.2.val) eval.face.vac n))
+  /-- Every joint bidegree-zero rational denominator acts invertibly. The polynomial
+  is tested at the constant pin before mapping its coefficients to `k`
+  (F l.3124–3158, X l.2014–2024). The fraction comparisons on geometric page Homs
+  and both cap modules require their own construction. -/
+  pinned : ∀ f ∈ SweepAlgebra.oneColorDenominators
+      (fun w : ExternalPinWord K.bars => (pin.ρ w.1 w.2.val).val.trace ^ 2),
+    IsUnit (vacuumAction (MvPolynomial.map (algebraMap ℚ k) f))
   /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
   capWord : sweeps.Word
   /-- **The vacuum value of the sweep of the polygon circuit is the paired torus insertion**
