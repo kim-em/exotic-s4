@@ -516,6 +516,7 @@ import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkStability
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
+import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM9Endpoints

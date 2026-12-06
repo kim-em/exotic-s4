@@ -132,6 +132,25 @@ and rounding. Those comparisons require additional constructions.
 
 ## Graph bends and rounded graph profiles
 
+[LocalGraphPasting](../../ExoticS4/Lib/Movie/LocalGraphPasting.lean) constructs
+a framed chart from the full-rank map that reads the defining function and
+two normal coordinates. The chart can lie entirely in a specified open
+region disjoint from the labeled balls. Within common product coordinates,
+two independently given smooth defining equations through a point are read
+as graphs on the same open neighborhood when both are transverse to the
+chosen vertical direction. The inverse function theorem retains the base,
+which includes the framing coordinates.
+
+For a compact region of disagreement in the base, the same bump function
+extends both local profiles to the model space. The vertical comparison
+restricts to the open chart and extends to the actual filling, fixing its
+exterior and all closed input charts. It preserves the sides over the compact
+region, the full surface data and the dependent labels. A local chart
+suffices, so the framed defining coordinates need only read the actual
+framing in its range. Comparing different marking choices over overlaps,
+and reducing arbitrary independently rounded gluings to a finite sequence
+of common graph comparisons, remain open.
+
 [GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
 isotopy between any two smooth graph profiles which agree outside a compact
 base and have their compact track inside a chosen open region. It fixes the
