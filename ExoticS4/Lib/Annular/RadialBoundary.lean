@@ -119,7 +119,9 @@ The two triangles use the same realization of the empty annular core. -/
 structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
   /-- The cofiber of the actual realization unit. -/
   Dplus : DerivedCategory D.coordinates.Rep
+  /-- The canonical arrow from the defect in the specified unit triangle. -/
   toDplus : D.defect ⟶ Dplus
+  /-- The third arrow of the annular unit triangle. -/
   unitBoundary : Dplus ⟶ D.coordinates.unit⟦(1 : ℤ)⟧
   unitTriangle : Triangle.mk D.defectUnit toDplus unitBoundary ∈ distTriang _
   cofiberBound : Dplus.IsGE 2
@@ -129,7 +131,9 @@ structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C on
   compare : D.coordinates.forgetDerived.obj D.defect ⟶ radialDefect
   /-- The comparison cofiber of X lines 4673–4678. -/
   comparisonCone : DerivedCategory (ModuleCat k)
+  /-- The arrow from the radial defect to the comparison cofiber. -/
   fromRadial : radialDefect ⟶ comparisonCone
+  /-- The third arrow of the radial comparison triangle. -/
   radialBoundary : comparisonCone ⟶ (D.coordinates.forgetDerived.obj D.defect)⟦(1 : ℤ)⟧
   radialTriangle : Triangle.mk compare fromRadial radialBoundary ∈ distTriang _
   boundaryLine : Module.finrank k ((DerivedCategory.homologyFunctor (ModuleCat k) 1).obj

@@ -84,6 +84,7 @@ structure AnnularTheory (k : Type) [Field k] where
   heart : Annular.AugmentedHeart Ann (core []) (core [true])
   /-- The shifted pure labels are the simples of this realized heart (X l.4202–4222). -/
   heartPure : ℕ × ℤ → heart.Obj
+  /-- The heart simple has the corresponding annular representable as its realization. -/
   heartPureIso : ∀ a, heart.inclusion.obj (heartPure a) ≅ Ann.derivedRepresentable (pure a)
   heartPureSimple : ∀ a, Simple (heartPure a)
   heartSimpleCovered : ∀ X : heart.Obj, Simple X → ∃ a, Nonempty (X ≅ heartPure a)

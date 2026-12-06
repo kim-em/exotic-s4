@@ -39,6 +39,7 @@ structure AugmentedHeart (C : DGCat k) (one positive : C.Obj) where
   [rigid : RigidCategory Obj]
   /-- The inclusion in derived modules of the given annular category. -/
   inclusion : Obj ⥤ C.DerivedRightModules
+  /-- Heart arrows are the degree-zero arrows between the realized objects. -/
   inclusionFullyFaithful : inclusion.FullyFaithful
   /-- All objects of the heart are represented by annular objects. -/
   representable : ∀ H : Obj, Σ a : C.Obj, inclusion.obj H ≅ C.derivedRepresentable a
@@ -46,6 +47,7 @@ structure AugmentedHeart (C : DGCat k) (one positive : C.Obj) where
   unitIso : inclusion.obj (𝟙_ Obj) ≅ C.derivedRepresentable one
   /-- The positive core in the heart. -/
   core : Obj
+  /-- The realization of the positive core is its annular representable. -/
   coreIso : inclusion.obj core ≅ C.derivedRepresentable positive
   /-- The shifts of the tensor unit in the even-quantum subsystem. -/
   unitShift : ℤ → Obj
@@ -95,7 +97,9 @@ structure HeartReconstruction (H : AugmentedHeart C one positive) where
       H.actOn B (act B (Pi.map f g)) a (TensorProduct.map f.hom.toLinearMap LinearMap.id v)
   /-- The moving core transported from colour (u\bmod u^{s+1}) to colour zero. -/
   wire : ℕ → H.Obj
+  /-- At order one the transported wire is the ordinary positive core. -/
   residueIso : wire 0 ≅ H.core
+  /-- Reduction from wire order `s + 2` to order `s + 1`. -/
   reduction : ∀ s, wire (s + 1) ⟶ wire s
   /-- The two homogeneous lifts and their translates by the wire parameter. -/
   wireBasis : ∀ s, Module.Basis (Fin 2 × Fin (s + 1)) k (H.fiber.obj (wire s))
