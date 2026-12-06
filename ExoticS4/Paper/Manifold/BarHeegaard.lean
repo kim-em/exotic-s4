@@ -95,11 +95,11 @@ structure BarHeegaardSplitting (H : CollaredGenusTwoEnd) (g : ℕ) where
   /-- The complete disk system of the negative compression body. -/
   negativeDisks : BarDiskSystem surface negative (g - 2)
   /-- Cutting all positive disks leaves a three-ball. -/
-  positive_complete : positiveDisks.cutSide ≃ₜ closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1
+  positiveComplete : positiveDisks.cutSide ≃ₜ closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1
   /-- Cutting all negative disks leaves a product on the marked boundary. -/
-  negative_complete : negativeDisks.cutSide ≃ₜ (H.boundary.carrier × I)
+  negativeComplete : negativeDisks.cutSide ≃ₜ (H.boundary.carrier × I)
   negative_boundary : ∀ p : negativeDisks.cutSide,
-    p.val ∈ range H.boundaryMap ↔ (negative_complete p).2 = 0
+    p.val ∈ range H.boundaryMap ↔ (negativeComplete p).2 = 0
 
 /-- Actual cuffs and complementary smooth pants, with the indicated leg on the specified side of
 the corresponding cuff collar (X l.1456–1464 and 1490–1496). -/
