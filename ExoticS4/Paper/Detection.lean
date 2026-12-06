@@ -3,8 +3,7 @@ Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
 -/
 module
 
-public import ExoticS4.Paper.DetectionComparison
-public import ExoticS4.Paper.BasedPageLoops
+public import ExoticS4.Paper.DetectionPageSewing
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -60,6 +59,8 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   eval_eq : sewing.eval = cutEvaluation
   /-- The integral lifts used for every marked insertion (X l.8164–8169). -/
   lifts : ∀ j, CapLift sewing.eval j
+  /-- The three actual page cuts refine this fixed cut, with the same cap-supported lifts. -/
+  pageSewing : DetectionPageSewing sewing loops lifts
   /-- Joint rational action at this pin (X l.1998–2024). -/
   pinAction : VacuumPinAction sewing
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
