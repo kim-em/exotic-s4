@@ -14,6 +14,7 @@ are added here.
 | ID | Scope | Status |
 |---|---|---|
 | OBS.sign | X/F bend, winding, crossing, frame, bar and cut conventions | proved for the normalized closed coefficient diagram (obs-sign); geometric mixed placement open. [Sign conventions, two cuts and counterexamples](blueprint/sign-conventions.md) |
+| OBS.sign2 | Mixed geometric sign test, exchange comparison and sensitivity of the final obstruction | in-progress (obs-sign2) |
 
 ## 0. How the skeleton is organized
 
