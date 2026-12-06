@@ -154,6 +154,15 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   agree, while winding separation and the nonzero weight-zero identity force
   distinct annular objects.
 
+- `MeridionalCut.lean` constructs the quotient map from the cut disk slab to
+  the solid torus and identifies its fibers, so sewing and cutting invert each
+  other on closed supports with matched banks. Both operations commute with
+  transverse placement. For a string of oriented cut arcs the signed bank
+  count is the degree of its actual sewn longitudinal loop and survives free
+  homotopy and placement. The two single-core orientations realize the same
+  support with degrees (+1) and (-1), and `core_winding_eq_longitude` identifies
+  the combinatorial core winding with the sum of those geometric degrees.
+
 ## Remaining construction and later external input
 
 1. Construct the geometric annular dg category / Hom complex from cut presentations.

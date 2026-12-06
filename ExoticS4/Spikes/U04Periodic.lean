@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Spikes.LinkGram
@@ -85,6 +86,13 @@ theorem exists_periodic_pair (i N : ℕ) :
     (by decide) (by decide) (by decide) (by decide) i p
   exact ⟨p, q, hpN, hqp, hp, hq, hp40, hq42, hp41, hq41⟩
 
+/-- The signed powers of the actual ordered detection parameters agree with the two
+tested branches (X l.1364–1376). -/
+theorem detection_powers :
+    w₁ ^ (-(2 * (DetectionPrimes.bar03 : ℤ))) = w₁ ^ (-14 : ℤ) ∧
+    w₂ ^ (-(2 * (DetectionPrimes.bar12 : ℤ))) = w₂ ^ (-26 : ℤ) :=
+  residue_periodic DetectionPrimes.periodic.1 DetectionPrimes.periodic.2
+
 private def params : Params F := Params.ofField 2 2 16 31
 
 /-- The first conic's trace numerators at the periodic specialization (X 1177–1185). -/
@@ -97,6 +105,17 @@ theorem conic_coordinates :
     show params.q ^ 2 * params.e * params.b = 3 by decide +kernel,
     show params.q * params.e * params.b = 22 by decide +kernel,
       ofList_cons, ofList_nil, Int.cast_ofNat, mul_zero, add_zero]; ring)
+
+/-- Simple disjoint zeros of the two cuff discriminants for the selected bar 03
+(X l.1595–1603), using its own periodic conic coordinates. -/
+theorem detection_cuff_discriminants :
+    let a := xT params ^ 2 - 4 * (X : F[X]) ^ 2
+    let b := yT params ^ 2 - 4 * (X : F[X]) ^ 2
+    a.eval 29 = 0 ∧ a.derivative.eval 29 = 40 ∧ b.eval 29 = 2 ∧
+      b.eval 38 = 0 ∧ b.derivative.eval 38 = 11 ∧ a.eval 38 = 13 := by
+  norm_num [conic_coordinates.1, conic_coordinates.2, ofList, derivative_sub, derivative_mul,
+    derivative_pow, eval_sub, eval_add, eval_mul, eval_pow]
+  decide +kernel
 
 private def aCoeffs : List ℤ := [9, 27, 4, 38, 32]
 private def bCoeffs : List ℤ := [6, 2, 11]
@@ -191,5 +210,45 @@ theorem specialization_j_degree :
   obtain ⟨_, hn, hd⟩ := j_degree_of_disc_ne_zero (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) specialization_in_open
   simpa only [hn] using max_eq_left hd
+
+private theorem bar03_gram :
+    (.of fun i j : Fin 9 =>
+      (LinkGram.word u.val v₁.val i * LinkGram.word u.val v₁.val j).trace ^ 2 - 1) =
+    !![35, 35, 39, 35, 36, 17, 39, 17, 7;
+       35, 36, 17, 39, 17, 7, 15, 7, 7;
+       39, 17, 7, 15, 7, 7, 32, 4, 17;
+       35, 39, 15, 36, 17, 7, 17, 7, 7;
+       36, 17, 7, 17, 7, 7, 7, 7, 15;
+       17, 7, 7, 7, 7, 15, 4, 17, 8;
+       39, 15, 32, 17, 7, 4, 7, 7, 17;
+       17, 7, 4, 7, 7, 17, 7, 15, 8;
+       7, 7, 17, 7, 15, 8, 17, 8, 8] := by decide +kernel
+
+/-- The nine marked strand words on the periodic bar03 branch have nonzero
+adjoint trace determinant (X l.2086–2095, 3500–3501). -/
+theorem bar03_minor : LinkGram.minor u.val v₁.val = 37 := by
+  rw [LinkGram.minor, bar03_gram]
+  eval_det
+  decide
+
+private theorem bar12_gram :
+    (.of fun i j : Fin 9 =>
+      (LinkGram.word u.val v₂.val i * LinkGram.word u.val v₂.val j).trace ^ 2 - 1) =
+    !![35, 15, 15, 15, 40, 15, 15, 15, 31;
+       15, 40, 15, 15, 15, 31, 35, 17, 17;
+       15, 15, 31, 35, 17, 17, 38, 30, 3;
+       15, 15, 35, 40, 15, 17, 15, 31, 17;
+       40, 15, 17, 15, 31, 17, 17, 17, 35;
+       15, 31, 17, 17, 17, 35, 30, 3, 9;
+       15, 35, 38, 15, 17, 30, 31, 17, 3;
+       15, 17, 30, 31, 17, 3, 17, 35, 9;
+       31, 17, 3, 17, 35, 9, 3, 9, 0] := by decide +kernel
+
+/-- The nine marked strand words on the periodic bar12 branch have nonzero
+adjoint trace determinant (X l.2086–2095, 3500–3501). -/
+theorem bar12_minor : LinkGram.minor u.val v₂.val = 23 := by
+  rw [LinkGram.minor, bar12_gram]
+  eval_det
+  decide
 
 end ExoticS4.Spikes.U04Periodic

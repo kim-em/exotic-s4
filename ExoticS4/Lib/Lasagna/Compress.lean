@@ -195,10 +195,11 @@ theorem capped_updateLabel (hc : ∀ᶠ x in cocompact W, (0 : E2) = c.f x ∧ x
 theorem isSubst_capped_emptyBall
     (hc : ∀ᶠ x in cocompact W, (0 : E2) = c.f x ∧ x ∉ c.carrier)
     {β : E4 → W} (hβ : IsBallChart o β) (w : H FramedLink.empty) :
-    (capped c hc hβ w).IsSubst (0 : Fin 1) (emptyBall H) (empty H o c hc) := by
+    (capped c hc hβ w).IsOrderedSubst (0 : Fin 1) (emptyBall H) (empty H o c hc) := by
   have hE : IsEmpty {j : Fin (capped (H := H) c hc hβ w).n // j ≠ (0 : Fin 1)} :=
     ⟨fun j => j.property (Subsingleton.elim (α := Fin 1) _ _)⟩
-  refine ⟨(@Equiv.emptySum _ (Fin 0) hE).symm, fun j => hE.elim j, fun j => j.elim0, ?_, ?_, ?_⟩
+  refine ⟨(@Equiv.emptySum _ (Fin 0) hE).symm, fun j => j.elim0, fun j => hE.elim j,
+    fun j => j.elim0, ?_, ?_, ?_⟩
   · simp [capped, empty, emptyBall, SurfaceData.empty]
   · simp [capped, SurfaceData.empty]
   · simp [emptyBall, empty, SurfaceData.empty]
@@ -340,11 +341,14 @@ theorem pullback_isInUnitBall :
 /-- **A filling inside a ball is a substitution into the capped ball.** -/
 theorem isSubst_capped_pullback
     (hc : ∀ᶠ x in cocompact W, (0 : E2) = c.f x ∧ x ∉ c.carrier) (w : H FramedLink.empty) :
-    (capped c hc hβ w).IsSubst (0 : Fin 1) (F.pullback hβ hρ hsurf γ hγ hγρ hγβ) F := by
+    (capped c hc hβ w).IsOrderedSubst (0 : Fin 1) (F.pullback hβ hρ hsurf γ hγ hγρ hγβ) F := by
   have hE : IsEmpty {j : Fin (capped (H := H) c hc hβ w).n // j ≠ (0 : Fin 1)} :=
     ⟨fun j => j.property (Subsingleton.elim (α := Fin 1) _ _)⟩
-  refine ⟨(@Equiv.emptySum _ (Fin F.n) hE).symm, fun j => hE.elim j,
+  refine ⟨(@Equiv.emptySum _ (Fin F.n) hE).symm, ?_, fun j => hE.elim j,
     fun j => ⟨rfl, hγβ j⟩, ?_, ?_, ?_⟩
+  · intro a b hab
+    change 0 * (F.n + 1) + a.val < 0 * (F.n + 1) + b.val
+    simpa using hab
   · ext x
     simp only [capped, SurfaceData.empty, empty_union, pullback, pullbackSurface, mem_image,
       mem_inter_iff, mem_preimage]
