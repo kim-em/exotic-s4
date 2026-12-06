@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 public import ExoticS4.Lib.Lasagna.Scalar
 public import ExoticS4.Paper.Detection
+public import ExoticS4.Paper.Characters.DetectionPrimes
 public import Mathlib.RingTheory.TensorProduct.Nontrivial
 
 /-!
@@ -22,37 +23,13 @@ namespace ExoticS4.Spikes.U17
 
 open SweepAlgebra
 
-/-- Change only the labels in the same collared ball (F l.1294–1302). -/
-def relabelBall {H H' : FramedLink → Type} {ℓ : FramedLink}
-    (e : ∀ u, H u → H' u) (B : BallFilling H ℓ) : BallFilling H' ℓ :=
-  { B with label := fun i => e (B.link i) (B.label i) }
-
-/-- Necessary ordinary comparison with the already constructed signed movie theory
-(F l.199–210, 1272–1302). Its construction must supply the geometric movie theory. -/
-structure BallMarking (G : DerivedGluingTheory ℂ) (Lmovie : LasagnaTheory ℂ) where
-  /-- Linkwise linear comparison with the homology of the rounded movie (F l.1294–1300). -/
-  label : ∀ u, G.lasagna.algebra.H u ≃ₗ[ℂ] Lmovie.algebra.H u
-  /-- The comparison intertwines the two evaluations on this labeled ball (F l.1300–1302). -/
-  ball_eq : ∀ {ℓ : FramedLink} (B : BallFilling G.lasagna.algebra.H ℓ),
-    label ℓ (G.lasagna.algebra.ev B) =
-      Lmovie.algebra.ev (relabelBall (fun u => label u) B)
-
-/-- The matching with a single arc on two endpoints (F l.1201–1212). -/
-def oneArc : Matching 1 where
-  σ := Equiv.swap 0 1
-  invol := by decide
-  noFix := by decide
-  noncrossing := by decide
-
-/-- Even with the disk and its turns held fixed, C3 admits one scalar label on
-every link. It fails the bent one-arc test of F l.1205–1212, 1294–1302 before
-any choice of pin, cut or sewing. The two factors retain the unit and dot degrees. -/
-theorem scalar_fails_bend (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T)
-    (link : FramedLink) :
-    let G : DerivedGluingTheory ℂ := ⟨T, U, LasagnaTheory.scalar ℂ⟩
-    let C := (G.gl2.disk 1).Hom (G.gl2.web oneArc) (G.gl2.web oneArc)
-    IsEmpty (G.lasagna.algebra.H link ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) := by
-  intro G C
+/-- The two graded pieces of the bent one-arc Hom exclude a scalar label
+(F l.1205–1212, 1294–1302). -/
+theorem scalar_fails_bend (T : Gl2DiskTheory ℂ) :
+    let oneArc := Matching.oneArc
+    let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
+    IsEmpty (ℂ ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) := by
+  intro oneArc C
   have ranks (q : ℤ) : Module.finrank ℂ (C.Hdeg 0 q) = arcRank 1 1 q :=
     (T.hom_rank 1 oneArc oneArc q).trans (congrArg (arcRank 1 · q) oneArc.circleCount_self)
   have (q : ℤ) : Module.Finite ℂ (C.Hdeg 0 q) := T.hom_finite 1 oneArc oneArc q
@@ -61,14 +38,12 @@ theorem scalar_fails_bend (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T
   rw [Module.finrank_self, Module.finrank_prod, ranks, ranks] at dim
   exact (by decide : 1 ≠ arcRank 1 1 0 + arcRank 1 1 2) dim
 
-/-- The independent scalar choice in C3 cannot be marked by a movie theory passing
-the bent unknot comparison (F l.1294–1302). -/
-theorem no_scalar_marking (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T)
-    (Lmovie : LasagnaTheory ℂ) (u : FramedLink)
-    (bend : let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
-      Lmovie.algebra.H u ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) :
-    IsEmpty (BallMarking ⟨T, U, LasagnaTheory.scalar ℂ⟩ Lmovie) :=
-  ⟨fun marking => (scalar_fails_bend T U u).false ((marking.label u).trans bend)⟩
+/-- The production C3 marking cannot be instantiated with the scalar lasagna algebra
+(F l.1205–1212, 1294–1302). -/
+theorem no_scalar_marking (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T) :
+    IsEmpty (SignedBallMarking U (LasagnaTheory.scalar ℂ)) :=
+  ⟨fun M => (scalar_fails_bend T).false (((M.label _).trans
+    (M.evaluator.bend Matching.oneArc Matching.oneArc).symm).trans M.evaluator.oneArcParts.symm)⟩
 
 /-- Over the two evaluations of a common rational variable, balancing identifies the
 letters. Both evaluations are injective, so the balanced algebra is nonzero.
@@ -141,10 +116,10 @@ theorem cuff45_counterexample {B : BarGroups} (pin : MatchedPin ℂ B) :
   exact ⟨fun h => hp.ne_zero (CharZero.neg_eq_self_iff.mp h),
     not_isUnit_after_localization v a hneg hp⟩
 
-/-- Remaining constructors for the R09 candidate once the cut evaluation and disk-to-annulus
+/-- Remaining constructors for a fixed ordered pair once the cut evaluation and disk-to-annulus
 comparison have been chosen (F l.275–280, X l.1752–1760, 8156–8173). Equalities here specify a
 common chain model. Using different models requires transporting their markings first. -/
-structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 13)
+structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotBarSphere p q)
     (pin : MatchedPin ℂ K.bars) (E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY)
     (A : AnnularTheory ℂ) (tie : AnnularComparison G.gl2 A) where
   /-- Each pin marking belongs to the same factor placed in the cut sphere (X l.1456–1461). -/
@@ -161,36 +136,81 @@ structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 1
   tie_eq : (annular_eq ▸ polygon.annularTie) = tie
   /-- The page, including its pointed comparisons on this coefficient (X l.8132–8155). -/
   page : PageEstimate polygon
+  /-- The supported integral lifts on the fixed cut. -/
+  lifts : ∀ j, CapLift sewing.eval j
+  /-- The based representatives in the chosen Heegaard pages. -/
+  loops : BasedPageLoops pin
+  /-- The peripheral and based group markings of the same sphere. -/
+  groups : SphereGroupMarking K
+  /-- The ordinary rational theory and its maps after extending to the pin field. -/
+  ordinary : RationalFillingComparison G.lasagna K
+  /-- The rational fraction actions on the two vacuum caps. -/
+  pinAction : VacuumPinAction sewing
+  /-- The marked chart and its four-polygon first-jet localization. -/
+  traceLocalization : PolygonTraceLocalization polygon
+  /-- The pointed module comparisons used by the final page estimate. -/
+  finalComparison : FinalSewingComparison page
 
-variable {G : DerivedGluingTheory ℂ} {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+variable {p q : ℕ} {G : DerivedGluingTheory ℂ} {K : KnotBarSphere p q} {pin : MatchedPin ℂ K.bars}
     {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} {A : AnnularTheory ℂ}
     {tie : AnnularComparison G.gl2 A}
 
 /-- Assemble the original existential's inner record over this fixed theory (X l.8156–8180).
 The construction keeps the supplied polygon and page, including their pointed comparisons. -/
-def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionSetup G where
-  p₁ := 7
-  p₂ := 13
-  prime₁ := by decide
-  prime₂ := by decide
-  distinct := by decide
-  five_le₁ := by decide
-  five_le₂ := by decide
+def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
+    (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) (hp5 : 5 ≤ p) (hq5 : 5 ≤ q) :
+    DetectionSetup G where
+  p₁ := p
+  p₂ := q
+  prime₁ := hp
+  prime₂ := hq
+  distinct := hne
+  five_le₁ := hp5
+  five_le₂ := hq5
+  lifts := C.lifts
+  ordinary := C.ordinary
+  loops := C.loops
+  groups := C.groups
   sphere := K
   pin := pin
+  cutEvaluation := E
+  eval_eq := C.eval_eq
+  annular := A
+  annularComparison := tie
+  annular_eq := C.annular_eq
+  annularComparison_eq := C.tie_eq
+  pinAction := C.pinAction
+  traceLocalization := C.traceLocalization
+  finalComparison := C.finalComparison
   pin_bar := C.pin_bar
   sewing := C.sewing
   polygon := C.polygon
   page := C.page
 
+/-- Historical (7,13) assembly regression, X l.8156–8173. -/
+def FixedConstructors.setup {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+    DetectionSetup G :=
+  C.setupAt (by decide) (by decide) (by decide) (by decide) (by decide)
+
+open Characters.DetectionPrimes in
+/-- The ordered periodic characteristic-zero candidate of U04, with local residue prime 41.
+All geometric and representation constructors remain explicit inputs (X l.442–446,
+1330–1331, 1359–1363). -/
+def FixedConstructors.periodicSetup {K : KnotBarSphere bar03 bar12} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+    DetectionSetup G :=
+  C.setupAt admissible.1 admissible.2.1 admissible.2.2.2.2 admissible.2.2.1 admissible.2.2.2.1
+
 /-- On the independently specified cut evaluation the same map works for the empty
 filling and every nonempty insertion (X l.8156–8173). -/
-theorem FixedConstructors.marked_square (C : FixedConstructors G K pin E A tie) :
+theorem FixedConstructors.marked_square {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by
-  rcases C with ⟨hbar, S, rfl, M, rfl, rfl, P⟩
-  let D := (FixedConstructors.mk hbar S rfl M rfl rfl P).setup
-  exact ⟨D.toFin, D.toFin_torusClass⟩
+  exact Eq.rec (motive := fun E' _ => ∃ Φ : E'.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
+    Φ (E'.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
+      C.polygon.scalFin (C.polygon.t 0 ^ j)) ⟨C.setup.toFin, C.setup.toFin_torusClass⟩ C.eval_eq
 
 end ExoticS4.Spikes.U17
