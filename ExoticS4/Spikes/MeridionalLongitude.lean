@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Spikes.MeridionalThroughBraid
 public import ExoticS4.Lib.Gluing.CollarPathCategory
+public import ExoticS4.Lib.Gluing.SweepBankRecut
 public import ExoticS4.Lib.Gluing.MarkedExcisionReading
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
 public import TauCeti.Topology.Circle.Normalize
@@ -179,12 +180,8 @@ comparison in the independent Hom (F 563–581, 1346–1350). -/
 theorem rotation_recut {p q : FramedFeet} (γ : Path p p) (δ : Path q q) (join : Path p q)
     (h : ribbonWinding γ = ribbonWinding δ) (a : K.Obj) :
     (linearRotation r.functor J γ).η a =
-      (linearRotation r.functor J (join.trans (δ.trans join.symm))).η a := by
-  let cyl := fun f : FundamentalGroupoid.mk p ⟶ FundamentalGroupoid.mk p =>
-    ((J.comp r.functor).map (⟨p⟩, a) (⟨p⟩, a)).f
-      ((basisCycle k f).val ⊗ₜ[k] K.id a)
-  rw [linearRotation_component, linearRotation_component]
-  exact congrArg cyl (Quotient.sound (ribbon_recut γ δ join h))
+      (linearRotation r.functor J (join.trans (δ.trans join.symm))).η a :=
+  linearRotation_congr r.functor J (ribbon_recut γ δ join h) a
 
 /-- Source and target may use different longitude presentations on the
 same coupon. The three windings and the marked path identify them in
@@ -198,5 +195,99 @@ theorem bank_actions {p q : FramedFeet} (γ : Path p p) (δ : Path q q) (join : 
         ((linearRotation r.functor J (join.trans (δ.trans join.symm))).η a) :=
   ((linearRotation r.functor J γ).natural a b f).trans
     (congrArg (F.C.compL _ _ _ _) (rotation_recut r J γ δ join h a))
+
+/-- At any number of labelled feet each fibre records the actual distinct
+centres and a planar frame phase for each centre (F 1317–1324). -/
+abbrev FramedConfiguration (Label : Type) :=
+  {v : Label → Disk // Function.Injective v} × (Label → Circle)
+
+/-- Read the entire longitude of disjoint framed graph strands, keeping the
+same labels as the meridional point moves (F 1317–1324, 1346–1350). -/
+def framedLongitude {Label : Type} (z : Label → C(Circle, Disk)) (φ : Label → C(Circle, Circle))
+    (disjoint : ∀ x, Function.Injective (fun i => z i x)) : C(Circle, FramedConfiguration Label) :=
+  ⟨fun x => (⟨fun i => z i x, disjoint x⟩, fun i => φ i x),
+    (Continuous.subtype_mk (continuous_pi fun i => (z i).continuous) _).prodMk
+      (continuous_pi fun i => (φ i).continuous)⟩
+
+/-- One positively oriented circuit starting at the given bank (F 1346–1350). -/
+def circuit (x : Circle) : Path x x :=
+  ((Path.refl x).mul Circle.expLoop).cast (mul_one x).symm (mul_one x).symm
+
+private theorem degree_circuit (x : Circle) : Circle.degree (circuit x) = 1 := by
+  rw [Circle.degree_congr (circuit x) ((Path.refl x).mul Circle.expLoop) (fun _ => rfl),
+    Circle.degree_mul, Circle.degree_refl, Circle.degree_expLoop, zero_add]
+
+/-- Two marks on one physical longitude have conjugate based braid paths.
+This uses the whole family of positions and frames at every longitude.
+It applies to any number of labelled strands without a classification
+of pure braid conjugacy classes (F 1317–1324, 1346–1350). -/
+theorem longitude_recut {V : Type} [TopologicalSpace V] (L : C(Circle, V))
+    {p q : Circle} (mark : Path p q) :
+    ((circuit p).map L.continuous).Homotopic ((mark.map L.continuous).trans
+      (((circuit q).map L.continuous).trans (mark.map L.continuous).symm)) := by
+  have h := (circle_recut (circuit p) (circuit q) mark
+    ((degree_circuit p).trans (degree_circuit q).symm)).map L
+  simpa only [Path.map_trans, ← Path.map_symm] using h
+
+/-- A global family of disjoint strands produces the same forward action
+on both banks of any coupon. The connector is the image of the actual arc
+between the marks. No equality of braid invariants is an input (F 1346–1350). -/
+theorem framed_bank_actions {Label : Type} (z : Label → C(Circle, Disk))
+    (φ : Label → C(Circle, Circle))
+    (disjoint : ∀ x, Function.Injective (fun i => z i x))
+    (place : DGFunctor ((pathCategory k (FramedConfiguration Label)).tensor K)
+      (B.bands.relTensor B.negative B.positive)) {p q : Circle} (mark : Path p q)
+    (a b : K.Obj) (f : (K.Hom a b).V) :
+    let L := framedLongitude z φ disjoint
+    let j := mark.map L.continuous
+    let bank := atMark (place.comp r.functor) ⟨L p⟩
+    F.C.compL _ _ _ ((linearRotation r.functor place ((circuit p).map L.continuous)).η b)
+        ((bank.map a b).f f) =
+      F.C.compL _ _ _ ((bank.map a b).f f)
+        ((linearRotation r.functor place
+          (j.trans (((circuit q).map L.continuous).trans j.symm))).η a) := by
+  intro L j bank
+  apply ((linearRotation r.functor place ((circuit p).map L.continuous)).natural a b f).trans
+  apply congrArg (F.C.compL _ _ _ _)
+  exact linearRotation_congr r.functor place (longitude_recut L mark) a
+
+/-- Place the forward reduction from one mark and the reversed reduction
+from the other on adjacent bar banks. Their common physical longitude
+gives the inverse equation on chains, so the correction at bar length
+zero can be chosen zero. The formula includes both internal differentials
+of the exterior (F 1346–1350, 2567–2574). -/
+theorem longitude_bar_recut {V : Type} [TopologicalSpace V] (longitude : C(Circle, V))
+    (place : DGFunctor ((pathCategory k V).tensor K) (B.bands.relTensor B.negative B.positive))
+    {p q : Circle} (mark : Path p q) (a : K.Obj) (M : F.C.RightModule) (N : F.C.LeftModule) :
+    let j := mark.map longitude.continuous
+    let γ := (circuit p).map longitude.continuous
+    let δ := j.trans (((circuit q).map longitude.continuous).trans j.symm)
+    let e := (linearRotation r.functor place γ).η a
+    let v := (linearRotation r.functor place δ.symm).η a
+    let t := (place.comp r.functor).obj (⟨longitude p⟩, a)
+    ∀ (m : (M.obj t).V) (x : (N.obj t).V),
+      (barTensor M N).d (recutPrimitive M N e v 0 m x) +
+        recutPrimitive M N e v 0 ((M.obj t).d m) x +
+        recutPrimitive M N e v 0 ((M.obj t).sgn m) ((N.obj t).d x) =
+      (barPair M N t).f (M.actR t t m v ⊗ₜ[k] N.actL t t e x) -
+        (barPair M N t).f (m ⊗ₜ[k] x) := by
+  intro j γ δ e v t m x
+  have h : γ.Homotopic δ := longitude_recut longitude mark
+  have cancel : F.C.compL t t t v e = F.C.id t := by
+    change F.C.compL _ _ _ _ ((linearRotation r.functor place γ).η a) = _
+    rw [linearRotation_congr r.functor place h a]
+    exact linearRotation_reverse r.functor place δ a
+  apply recutPrimitive_d
+  · exact (linearRotation r.functor place γ).η_closed a
+  · exact (linearRotation r.functor place δ.symm).η_closed a
+  · change (F.C.Hom t t).sgn e = e
+    exact ((F.C.Hom t t).sgn_deg 0 0 e ((linearRotation r.functor place γ).η_deg a)).trans
+      (one_zsmul (show (F.C.Hom t t).V from e))
+  · change (F.C.Hom t t).sgn v = v
+    exact ((F.C.Hom t t).sgn_deg 0 0 v ((linearRotation r.functor place δ.symm).η_deg a)).trans
+      (one_zsmul (show (F.C.Hom t t).V from v))
+  · simp
+  · change (F.C.Hom t t).d 0 = F.C.compL t t t v e - F.C.id t
+    rw [cancel, sub_self, map_zero]
 
 end ExoticS4.Spikes.MeridionalThroughBraid
