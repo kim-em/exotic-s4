@@ -112,10 +112,9 @@ def GeometricLabelCut.labelFiberZero (s : ShiftedPureLabel) :
   cut.labelFiber s 0 ≪≫ (LinearEquiv.ofBijective (ordinaryClass _) (ordinaryClass_bijective _)
     ).toModuleIso.symm
 
-/-- Outside perverse degree zero, every shifted geometric label has zero fiber. -/
-theorem GeometricLabelCut.labelFiber_vanishes (s : ShiftedPureLabel) {n : ℤ} (hn : n ≠ 0) :
-    Limits.IsZero ((derivedCutFiber cut.coefficient n).obj (s.module pure)) := by
-  let W := irrep (s.highestWeight, s.determinantTwist)
+/-- A module placed at bidegree zero has no other perverse cohomology (X 4294–4298). -/
+theorem ofModule_perverse_isZero (W : ModuleCat k) {n : ℤ} (hn : n ≠ 0) :
+    Limits.IsZero (ModuleCat.of k ↥((GComplex.ofModule (k := k) W).Hδ n)) := by
   let A := GComplex.ofModule (k := k) W
   have hz : A.Hδ n = ⊥ := by
     apply iSup_eq_bot.2
@@ -126,6 +125,12 @@ theorem GeometricLabelCut.labelFiber_vanishes (s : ShiftedPureLabel) {n : ℤ} (
       (h := h) (q := n - h) (by omega) hdeg
     exact (A.cls_eq_zero_iff_exists x hx).2 ⟨0, (map_zero _).trans he.symm⟩
   have : Subsingleton ↥(A.Hδ n) := Submodule.subsingleton_iff_eq_bot.2 hz
-  exact (ModuleCat.isZero_of_subsingleton (ModuleCat.of k ↥(A.Hδ n))).of_iso (cut.labelFiber s n)
+  exact ModuleCat.isZero_of_subsingleton _
+
+/-- Outside perverse degree zero, every shifted geometric label has zero fiber. -/
+theorem GeometricLabelCut.labelFiber_vanishes (s : ShiftedPureLabel) {n : ℤ} (hn : n ≠ 0) :
+    Limits.IsZero ((derivedCutFiber cut.coefficient n).obj (s.module pure)) :=
+  (ofModule_perverse_isZero (irrep (s.highestWeight, s.determinantTwist)) hn).of_iso
+    (cut.labelFiber s n)
 
 end ExoticS4.Annular
