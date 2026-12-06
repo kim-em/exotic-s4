@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Spikes.KnotCapStrip
 public import ExoticS4.Lib.Gluing.CutGeometry
+public import ExoticS4.Lib.Gluing.CollaredCut
 public import ExoticS4.Lib.Movie.Motion
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 
@@ -104,6 +105,28 @@ theorem moveStripLift_at_image (F : Filling H X o c)
   have back : movedExteriorBack F motion q = p :=
     Subtype.ext ((congrArg motion.final.symm image.symm).trans (motion.final.symm_apply_apply _))
   simpa only [back] using moveStripLift_reading F motion L q s
+
+open Cut.Seam.ProductCollar in
+/-- A placed appending chart carries its entire framed and lifted reading
+through the strip motion. This applies to both feet and the outer cuff,
+in their chosen coordinate order (F l.692–713, X l.3613–3619). -/
+theorem moveStripLift_reads (F : Filling H X o c) (motion : Diffeotopy (𝓡 4) ∞ X)
+    {T : ThomModel} (L : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X)))
+    {W : Type} [TopologicalSpace W] {B : SurfaceData W} {localLift : FramedLift T B}
+    {p : C(W, F.Exterior)} {q : C(W, (Movie.move F motion).Exterior)}
+    (image : ∀ x, motion.final (p x).val = (q x).val) (h : Reads p L localLift) :
+    Reads q (moveStripLift F motion L) localLift := by
+  have back : (movedExteriorBack F motion).comp q = p :=
+    ContinuousMap.ext fun x => Subtype.ext
+      ((congrArg motion.final.symm (image x).symm).trans (motion.final.symm_apply_apply _))
+  let exterior := F.surface.pullback (Subtype.val : F.Exterior → X)
+  exact ⟨(congrArg (fun s : SurfaceData _ => s.pullback q)
+      (movedExterior_surface F motion)).symm.trans
+      ((congrArg (fun f : C(_, _) => exterior.pullback f) back).trans h.surface_eq),
+    fun x => (moveStripLift_at_image F motion L (p x) (q x) (image x) 0).2.1.trans
+      (h.collapse_eq x),
+    fun s x => (moveStripLift_at_image F motion L (p x) (q x) (image x) s).2.2.trans
+      (h.path_eq s x)⟩
 
 /-- The time-one placed motion compares both annular profiles at every marked
 radius and height (X l.3599–3605, 3613–3619). -/

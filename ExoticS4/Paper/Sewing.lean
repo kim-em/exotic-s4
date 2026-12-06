@@ -111,13 +111,6 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   vacuumAction_X : ∀ (w : ExternalPinWord K.bars) (n : ℤ),
     vacuumAction (MvPolynomial.X (w, n)) = (R.comp pt pt pt).mapH₂
       (locEnd.mapH (sweeps.vacuumCoeff (extWord w.1 w.2.val) n))
-  /-- Every joint bidegree-zero rational denominator acts invertibly. The polynomial
-  is tested at the constant pin before mapping its coefficients to `k`
-  (F l.3124–3158, X l.2014–2024). The fraction comparisons on geometric page Homs
-  and both cap modules require their own construction. -/
-  pinned : ∀ f ∈ SweepAlgebra.oneColorDenominators
-      (fun w : ExternalPinWord K.bars => (pin.ρ w.1 w.2.val).val.trace ^ 2),
-    IsUnit (vacuumAction (MvPolynomial.map (algebraMap ℚ k) f))
   /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
   capWord : sweeps.Word
   /-- **The vacuum value of the sweep of the polygon circuit is the paired torus insertion**

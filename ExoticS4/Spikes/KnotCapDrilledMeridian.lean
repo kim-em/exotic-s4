@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.SatelliteDrilledTube
+import ExoticS4.Paper.Manifold.DrilledBarBoundary
 import ExoticS4.Spikes.KnotCapPlacement
 
 /-!
@@ -56,6 +56,31 @@ theorem drilledMeridian_trace {k : Type} [Field k] [CharZero k] {B : BarGroups}
       pin.c ^ 2 := by
   dsimp only
   rw [drilledMeridian_read p hp mark readA readB access]
+  exact trace_bar03_meridian pin
+
+/-- The closed reading is the pinned value for the selected sphere's own
+bar 03 placement and its marked lower basing tail. The same calibrated
+round strand words determine the result at every height of the annulus
+(X l.864–879, 1079–1090, 3599–3605, 3621–3627). -/
+theorem placedDrilledMeridian_trace {k : Type} [Field k] [CharZero k]
+    {p p₂ : ℕ} {hp : Odd p} (S : KnotBarSphere p p₂) (pin : MatchedPin k S.bars)
+    (f : C(physicalExterior p hp, (S.placedBar 0).marked.space.carrier))
+    (tail : Path (S.placedBar 0).marked.space.basepoint (f (endBase p hp 0)))
+    (ha : placedReading S f tail (endWord p hp 0 innerMeridianOne) = S.bars.selfA 0)
+    (hb : placedReading S f tail (endWord p hp 0 innerMeridianZero) = S.bars.selfB 0)
+    {t : I} (access : Path ((1 : Circle), (0 : I)) (1, t)) :
+    let loop := PathGroup.map (physicalAnnulus p hp) _ (pathClass (circleFiberAt (1, t)))
+    (pairedTransport (pin.ρ 0
+      (placedReading S f tail
+        (PathGroup.conjPath (access.map (physicalAnnulus p hp).continuous) loop)))).trace =
+      pin.c ^ 2 := by
+  have word :
+      PathGroup.conjPath (access.map (physicalAnnulus p hp).continuous)
+        (PathGroup.map (physicalAnnulus p hp) _ (pathClass (circleFiberAt (1, t)))) =
+      endWord p hp 0 innerMeridianOne * endWord p hp 0 innerMeridianZero :=
+    meridian_transport_from p hp access
+  dsimp only
+  rw [word, map_mul, ha, hb]
   exact trace_bar03_meridian pin
 
 end ExoticS4.Sewing.KnotCapCocone

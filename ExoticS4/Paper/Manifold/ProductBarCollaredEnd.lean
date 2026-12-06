@@ -1,6 +1,7 @@
 /-
 The rounded product bar as a marked collared genus-two end.
 -/
+import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
 import ExoticS4.Paper.Manifold.GenusTwoEuler
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
@@ -830,6 +831,29 @@ theorem roundedEnd_normallyGenerated :
     ← FreeGroup.closure_range_of, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   fin_cases i <;> exact Subgroup.subset_normalClosure (by simp)
+
+/-- Each real level has one basing path comparing all projected words there with
+the free basis of the marked end (X l.1619–1624). -/
+theorem roundedEnd_wordTail {p : RoundedBoundary}
+    (hp : roundedBoundaryTorusProjection p = torusBase) (h : ℝ) :
+    let j : C(RoundedBoundary, roundedCollaredGenusTwoEnd.carrier) :=
+      ⟨fun q => roundedCollaredGenusTwoEnd.collar (q, h),
+        roundedCollaredGenusTwoEnd.continuous_collar.comp (continuous_id.prodMk continuous_const)⟩
+    ∃ t : Path roundedCollaredGenusTwoEnd.basepoint (j p), ∀ l : Path p p,
+      roundedEndGroupEquiv (pathClass ((t.trans (l.map j.continuous)).trans t.symm)) =
+        torusGroupEquiv (PathGroup.mapOfEq roundedBoundaryTorusProjection hp (pathClass l)) := by
+  let d := endDepth h
+  have hd : d.val.val 0 ≠ 0 := (endDepth_coordinate h).trans_ne (endDepthReal_mem h).1.ne'
+  let : PathConnectedSpace (Ico (0 : ℝ) 1) :=
+    isPathConnected_iff_pathConnectedSpace.mp
+      ((convex_Ico (𝕜 := ℝ) 0 1).isPathConnected ⟨0, le_rfl, zero_lt_one⟩)
+  let : PathConnectedSpace (normalIioOpens 1) :=
+    (homeomorphNormalIioOpens 1).symm.pathConnectedSpace
+  obtain ⟨t, ht⟩ := roundedCollarPush_wordTail hp d hd
+    (PathConnectedSpace.somePath (normalIioOpensZero one_pos) d)
+  refine ⟨t.map interiorComparison.continuous, fun l => ?_⟩
+  rw [← ht, ← roundedEndGroupEquiv_map, Path.map_trans, Path.map_trans, ← Path.map_symm]
+  rfl
 
 end
 
