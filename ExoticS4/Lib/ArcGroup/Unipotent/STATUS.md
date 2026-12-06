@@ -1,10 +1,12 @@
 # Step B: unipotent Hochschild–Chevalley–Eilenberg comparison
 
-Latest increment (#202): finite congruence-kernel coordinate Hopf algebras,
-truncation, their intrinsic tangent kernels, and the smooth arc-kernel quotient
-are constructed. The full rational/CE comparison remains open. Earlier sections
-below record the state at their respective PRs; the latest continuation supersedes
-their lists of open coordinate-kernel prerequisites.
+Latest increment (#244): algebraic de Rham interior contraction and Cartan homotopy,
+arbitrary-variable characteristic-zero polynomial Poincaré contracting homotopy,
+equivariant Hopf de Rham coaction with cofree positive-degree Hochschild acyclicity,
+and the all-degree right-invariant Maurer–Cartan cochain map into Chevalley–Eilenberg
+cochains are constructed. Double-complex assembly, basis bijectivity, general unipotent
+polynomial coordinates, and higher jet tangent identifications remain open. Earlier sections
+below record the state at their respective PRs.
 
 Owner: arcB. Scope: this directory only, apart from the PLAN.md claim.
 The rest of Lib/ArcGroup belongs to the arc-group worker; its STATUS.md was read.
@@ -396,3 +398,51 @@ TauCeti source was compiled. Final `nice -n 10 lake build` passed after rebasing
 (23,173 jobs), and `nice -n 10 lake lint` passed with generated imports covering
 every module. The two missing local-instance docstrings found by the first lint
 run were added before the final successful build and lint.
+
+
+## Continuation: equivariant de Rham complex and Maurer–Cartan cochain map (PR #244)
+
+Four new modules under `ExoticS4/Lib/ArcGroup/Unipotent/` build the two core
+pieces of the choice-free all-degree rational/CE comparison, without new axioms,
+`native_decide`, or `sorry`:
+
+- `DeRhamContraction.lean` constructs interior multiplication `deRhamContraction`
+  on `ExteriorAlgebra S Ω[S⁄k]` for any commutative `k`-algebra `S` and derivation
+  `δ : Derivation k S S`, proving integer form degree `-1`, odd Leibniz rule,
+  anticommutativity, `deRhamContraction_self`, Cartan's formula `deRham_cartan`,
+  commutator identity `deRhamLieDeriv_deRhamContraction`, and covariant naturality
+  `map_deRhamContraction`.
+- `PolynomialDeRham.lean` constructs the explicit `k`-linear Poincaré contracting
+  homotopy `radialHomotopy` on `ExteriorAlgebra (MvPolynomial σ k) Ω[MvPolynomial σ k⁄k]`
+  for arbitrary (possibly infinite) variable sets `σ` in characteristic zero via
+  the internal total-degree decomposition `radialPiece_isInternal`, proving
+  `extDeriv_radialHomotopy_add_radialHomotopy_extDeriv`,
+  `extDeriv_radialHomotopy_add_radialHomotopy_extDeriv_of_pos`, and
+  `polynomial_ker_le_constants_sup_range`.
+- `HopfDeRham.lean` lifts comultiplication `Δ : A → A ⊗[k] A` to a right `A`-coaction
+  `deRhamCoactAlgHom` on `ExteriorAlgebra A Ω[A⁄k]` commuting with `extDeriv` and
+  natural in bialgebra morphisms `f : A →ₐc[k] B`. Each homogeneous form piece
+  `grading k A n` is a right `A`-comodule and a relative `(A, A)`-Hopf module;
+  for any flat commutative Hopf algebra `A` over `k`, Hopf–Galois descent
+  (`deRhamCofreeComoduleHom`, `deRhamCofreeComoduleInv`) identifies `grading k A n`
+  with the cofree comodule `invariantForms k A n ⊗[k] A`, yielding positive-degree
+  Hochschild acyclicity `exactAt_deRhamGrading` in every form degree.
+- `InvariantFormsCE.lean` constructs the Lie algebra homomorphism
+  `rightInvariantDerivation : TangentLie k A →ₗ⁅k⁆ Derivation k A A`
+  (`a ↦ -∑ d(a₍₁₎) a₍₂₎`) over any commutative bialgebra `A` without antipode,
+  proves equivariance of contraction and Lie derivative on `Ω`, constructs the
+  all-degree Maurer–Cartan cochain map `invariantFormToCE` /
+  `invariantFormsToCECochainMap` into `TauCeti.LieModule.Cohomology.cochainComplex`,
+  proves naturality `invariantFormToCE_map` along any `f : A →ₐc[k] B`, and proves
+  degree-one sign agreement `oneCochainEquiv_invariantFormToCE_primitive` sending
+  `-dp` to `primitiveDifferentiation k A p`.
+
+Remaining for Step B:
+1. Basis bijectivity of `invariantFormToCE` for finite polynomial models and
+   assembly of the Hochschild–de Rham double complex `C^p_Hoch(A, Ω^q_{A/k})`
+   quasi-isomorphisms, plus polynomial exponential coordinates for general
+   finite-type unipotent groups in characteristic zero.
+2. Explicit polynomial coordinates, unipotence, and `u sl₂[u]/u^{N+1}` tangent
+   Lie algebra identification for `SL₂` and `PGL₂` (`2 ≠ 0`) congruence jet kernels.
+3. Group-side conjugation and loop-rotation weight projectors, fixed-weight
+   Hochschild stabilization, and combination with Step C and Step A.
