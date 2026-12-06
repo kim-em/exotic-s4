@@ -61,6 +61,16 @@ theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
   rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
     first | exact Commute.refl _ | assumption | exact hpy.symm | exact hpb.symm | exact hyb.symm
 
+/-- The four late-stage relations give a commutative image of the whole core,
+so Table 1 readings apply to any based loop of the core (X l.800–839). -/
+theorem ospace_range_commutative_of_generators {G : Type*} [Group G] (i : PathGroup OSpace oBase →* G)
+    (hpq : i (pathClass oLoopP) = i (pathClass oLoopQ))
+    (hpy : Commute (i (pathClass oLoopP)) (i (pathClass oLoopY)))
+    (hpb : Commute (i (pathClass oLoopP)) (i (pathClass oLoopB)))
+    (hyb : Commute (i (pathClass oLoopY)) (i (pathClass oLoopB))) :
+    IsMulCommutative i.range :=
+  (ospace_imageP_map_eq_range i) ▸ imageP_commutative hpq hpy hpb hyb
+
 private theorem seamRead {G : Type*} [Group G] {X : Type} [TopologicalSpace X]
     (f : C(OSpace, X)) (φ : PathGroup X (f oBase) →* G)
     [IsMulCommutative (φ.comp (PathGroup.map f oBase)).range]
@@ -91,7 +101,7 @@ theorem barTwelve_globalTransport {G : Type*} [Group G] (H : KnotBarPiece) (a b 
   let f := coreMap S H a b
   let s := seamInCore S 1
   let C := seamMap S H a b 1
-  let : IsMulCommutative i.range := (ospace_imageP_map_eq_range i) ▸ imageP_commutative hpq hpy hpB hyB
+  let : IsMulCommutative i.range := ospace_range_commutative_of_generators i hpq hpy hpB hyB
   let η : Path oBase (s (legParamBase 0)) := PathConnectedSpace.somePath _ _
   let δ : Path (legParamBase 0) (legParamBase 1) := PathConnectedSpace.somePath _ _
   let η₀ : Path (f oBase) (C (legParamBase 0)) := η.map f.continuous
