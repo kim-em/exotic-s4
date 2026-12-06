@@ -92,7 +92,8 @@ theorem DGFunctor.graph_sheet_action (F : DGFunctor C D)
         (congrArg (fun z => (D.comp (F.obj a) (F.obj a) d).mapH₂ z
           ((F.map a a).mapH (p a))) (GComplex.Hom.mapH_id _ ξ)))).symm
 
-@[instance_reducible] private noncomputable def cohEndRing (C : DGCat k) (a : C.Obj) :
+/-- The ring on total cohomology of an endomorphism complex. -/
+@[instance_reducible] noncomputable def cohEndRing (C : DGCat k) (a : C.Obj) :
     Ring (C.Hom a a).H :=
   let H := C.cohomologyCategory
   { __ := (inferInstance : AddCommGroup (C.Hom a a).H)
@@ -106,12 +107,13 @@ theorem DGFunctor.graph_sheet_action (F : DGFunctor C D)
     left_distrib x y z := (H.compL a a a x).map_add y z
     right_distrib x y z := LinearMap.map_add₂ (H.compL a a a) x y z }
 
-private theorem cohEnd_mul (C : DGCat k) (a : C.Obj) (x y : (C.Hom a a).H) :
+theorem cohEnd_mul (C : DGCat k) (a : C.Obj) (x y : (C.Hom a a).H) :
     letI := cohEndRing C a
     x * y = (C.comp a a a).mapH₂ x y :=
   (C.comp a a a).cohomologyTensor_tmul x y
 
-private noncomputable def cohEndMap (F : DGFunctor C D) (a : C.Obj) :
+/-- The map on cohomological endomorphism rings of a dg functor. -/
+noncomputable def cohEndMap (F : DGFunctor C D) (a : C.Obj) :
     letI := cohEndRing C a
     letI := cohEndRing D (F.obj a)
     (C.Hom a a).H →+* (D.Hom (F.obj a) (F.obj a)).H :=
