@@ -552,7 +552,7 @@ import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.HandleMatch
-import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.S1

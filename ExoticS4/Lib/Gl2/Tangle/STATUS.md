@@ -1003,6 +1003,36 @@ remain unconstructed. R10 remains REPAIR, TRL 5 unchanged. No ETW functor is
 assumed, no geometric instance or sign choice is asserted, and no new admission
 is introduced by this module.
 
+## Equal-degree integral local Hom lines (k1d, #323)
+
+Import `Movie/IntegralHom.lean`. `FoamCat.matchingHomEquiv`,
+`curlStrandHomEquiv` and `swapArcsHomEquiv` identify the actual degree-zero
+endomorphism modules with the original coefficient ring `k`, for any common
+quantum shift. Their hypotheses are the existing pigment setup and injectivity
+of `algebraMap k R`; the integral versions require only characteristic zero
+of `R`. The spanning theorem is supplied by merged #234, rather than requested
+as a new assumption. `curlStrand_scalar` uses the actual `curlStrandIso`
+subdivision cylinder to transport the one-arc interval bound.
+
+`matchingSimple`, `curlStrandSimple`, `swapArcsSimple` and the two named
+`*_certificate` theorems supply the single-term simplicity targets with positive
+identity generators. `scalar_existsUnique` proves scalar uniqueness.
+`identityHomEquiv_entry` and `identityHomEquiv_eq_one_iff` convert an admissible
+raw matrix coefficient into the integral coordinate and its coefficient-one test.
+The three `compare_*_programs` theorems attach these proved Hom lines to the
+existing computed Gaussian/delooping programs; no base-Hom equivalence parameter
+remains in these concrete wrappers. `localHomEquivOfIso` also handles two
+presentations related by a displayed actual cylinder.
+
+These are local interval/matching results, including their subdivision cylinders.
+The circle obstruction in `Movie/HomScope.lean` still applies to an unrestricted
+exterior. This does not construct missing geometric clips, ETW identifications,
+or cancellation programs for the open movie cases. General matching-to-matching
+integrality, the reduced category equivalence and the dg comparison remain open.
+No new sorry or rank assumption is used. No discrepancy was found in F lines
+1201–1232 or 1272–1283.
+
+
 ## Integral degree-zero matching spanning (K.1c, k1d)
 
 `ClosedStates.lean` proves `MatchingModel.degree_zero_matching_span`: for any
