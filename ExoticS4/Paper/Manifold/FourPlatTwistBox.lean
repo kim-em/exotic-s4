@@ -489,6 +489,10 @@ theorem twistBoxPlane_top (z : ℂ) : twistBoxPlane 0 z = boxRadial (twistBoxHei
   change boxRadial (twistBoxHeight 0) (twistAtRadius (twistBoxAngle 0) z) = _
   simp [twistBoxAngle_zero, twistAtRadius]
 
+/-- The radial normalization of the first slice maps the real axis into itself. -/
+theorem twistBoxPlane_top_real (x : ℝ) : (twistBoxPlane 0 (x : ℂ)).im = 0 := by
+  simp [twistBoxPlane_top, boxRadial_apply, Complex.real_smul]
+
 /-- The normalized map at the bottom is exactly the annular twist. -/
 theorem twistBoxPlane_bottom (z : ℂ) :
     twistBoxPlane 1 z = boxRadial (twistBoxHeight 1) (twistBoxEndpoint z) := by
@@ -747,13 +751,15 @@ theorem twistBox_conj_inner_loop
 private theorem twistBox_circle_exp_pi : Circle.exp Real.pi = -1 :=
   Circle.ext (by simp [Circle.coe_exp, Complex.exp_pi_mul_I])
 
-private def twistBoxLeftHalfCircle : Path (1 : Circle) (-1) where
+/-- The counterclockwise left half of the inner boundary, in circle parameters. -/
+def twistBoxLeftHalfCircle : Path (1 : Circle) (-1) where
   toFun t := Circle.exp (Real.pi * (t : ℝ))
   continuous_toFun := by fun_prop
   source' := by simp
   target' := by simpa using twistBox_circle_exp_pi
 
-private def twistBoxRightHalfCircle : Path (-1 : Circle) 1 where
+/-- The counterclockwise right half of the inner boundary, in circle parameters. -/
+def twistBoxRightHalfCircle : Path (-1 : Circle) 1 where
   toFun t := Circle.exp (Real.pi + Real.pi * (t : ℝ))
   continuous_toFun := by fun_prop
   source' := by simpa using twistBox_circle_exp_pi
@@ -789,7 +795,8 @@ private theorem twistBoxReturningDiameter_mem (t : I) :
   rw [hz] at he
   fin_cases i <;> norm_num [boxModelPuncture] at he
 
-private def twistBoxDiameter : Path (twistBoxInnerBoundary (-1)) twistBoxInnerAnnularBase where
+/-- The returning vertical chord common to the two inner disk loops. -/
+def twistBoxDiameter : Path (twistBoxInnerBoundary (-1)) twistBoxInnerAnnularBase where
   toFun t := ⟨twistBoxReturningDiameter t, twistBoxReturningDiameter_mem t⟩
   continuous_toFun := by
     apply Continuous.subtype_mk

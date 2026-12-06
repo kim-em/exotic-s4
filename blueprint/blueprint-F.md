@@ -571,7 +571,11 @@ obligations; this audit demonstrates no false theorem in X or F.
 
 ### 6.6 Section 5 (notes)
 
-**F.21 Lemma 5.1 (F l.3001-3048).** Compatible primes along a bar. Homological and commutative algebra over K.0. M-L, early target.
+**F.21 Lemma 5.1 (F l.3001-3048).** Compatible primes along a bar. At F l.3014–3017
+use the balanced tensor after resolving one cap by the free ground-field bar.
+Both exterior actions are retained. The derived diagonal at each symbol vertex
+in F l.3027–3033 can contribute higher Tor, including for a string with no arrows.
+See [S3-03](spikes/S3-03-ground-bar-balancing.md).
 
 **F.22 Lemma 5.2 (F l.3052-3079).** Transport and compression of sweeps: differences act locally nilpotently. M given F.20.
 
