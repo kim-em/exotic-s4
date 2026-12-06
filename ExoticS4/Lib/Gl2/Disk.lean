@@ -14,7 +14,7 @@ public import ExoticS4.Lib.Gl2.Matching
 `0` with zero differential, and `Arc₀.dgCat hT` is the dg category of the graded linear category
 `Arc₀ P k O`.
 
-`exists_functorialGl2Theory` constructs the `FunctorialGl2Theory` of
+`exists_gl2DiskTheory` constructs the `Gl2DiskTheory` of
 `ExoticS4/Lib/Interfaces/Gl2Disk.lean`: `disk m` is the full dg subcategory of
 `Arc₀.dgCat` on the noncrossing matchings of `2m` points, over the Laurent pigments with
 coefficients in an algebraic closure of `k`.
@@ -23,9 +23,11 @@ Faithfulness. F l.1191-1195 defines the Hom categories as "perfect closures" of 
 disk webs and foams. Here `disk m` has the matching webs `z_a` as its only objects, with the
 morphism spaces of Lemma F:2.2. By that lemma the `z_a` split-generate the perfect closure, so the
 two have the same dg modules; the field `generate` is immediate for this model because every
-object is a matching web. Delooping (a web with `j` bare circles is `(q + q⁻¹)^j` copies of
-`z_a`, F l.1211-1212) and the comparison of webs and foams with arcs and dotted surfaces are not
-formalized.
+object is a matching web. The actual matching-generator foam comparison, including integral
+spanning and inverse dg functors, is proved in `Tangle/MatchingSpanning.lean`,
+`Tangle/MatchingFibre.lean` and `Tangle/MatchingDG.lean`. Bare-circle delooping
+(F l.1211-1212) is implemented in `Tangle/Local.lean`. An equivalence with a perfect closure
+and the corresponding Morita theorem are not asserted here.
 -/
 
 @[expose] public section
@@ -217,8 +219,8 @@ for the Laurent pigments over an algebraic closure of `k`; its morphism complexe
 `Hom₀(z_a, z_b)` of Lemma F:2.2 in homological degree `0`, with zero differential. Every object
 is a matching web, so `generate` holds trivially: this is a model of the perfect closure of F
 l.1191-1195 up to Morita equivalence, not the category of all disk webs. -/
-theorem exists_functorialGl2Theory (k : Type) [Field k] [CharZero k] :
-    Nonempty (FunctorialGl2Theory k) := by
+theorem exists_gl2DiskTheory (k : Type) [Field k] [CharZero k] :
+    Nonempty (Gl2DiskTheory k) := by
   classical
   obtain ⟨i, hi⟩ : ∃ i : AlgebraicClosure k, i ^ 2 = -1 :=
     IsAlgClosed.exists_pow_nat_eq (-1) (by norm_num)

@@ -13,9 +13,8 @@ The middle diagram has three crossings. These are direct coefficient computation
 on the actual local R2 event maps needed in that clip; they do not use an inverse
 round trip or agreement with the ETW maps.
 
-The full overlapping movie is not yet instantiated: the distinct placements and
-common three-crossing presentation are being constructed by the shared placement
-worker. In particular, no MM9 homotopy or Hom spanning theorem is asserted here.
+These local entries are used by the placed comparison in `MM9Clip.lean`. The
+circle corrections carry opposite signs before the middle Koszul transposition.
 -/
 
 @[expose] public noncomputable section
@@ -191,5 +190,48 @@ theorem parallel_remove_coefficient_homotopic
       movieCoefficient (true, false) () (RII.expandC σ) σ ψ :=
   coefficient_homotopic_of_zero_row_column h (true, false) () (RII.expandC σ) σ
     (parallel_outgoing_zero σ hσ) (fun _ _ => rfl)
+
+/-- At the circle vertex of the actual parallel inclusion both retained colors
+must agree. The freely chosen circle color contributes the indicated unit. -/
+theorem parallel_circle_insert_entry (σ : Bool → Bool) (τ : Bool ⊕ Bool → Bool) :
+    ((RII.Parallel.inclusion (P := P) (k := k)).f () (false, true)).val σ τ =
+      -(Web.chi ((Web.bigonResolution true false).Adm τ ∧
+        RII.boundary τ = σ ∧ σ false = σ true) *
+        (P.r (σ false) : R) * (((P.r (τ (.inl false)))⁻¹ : Rˣ) : R)) := by
+  simp only [RII.Parallel.inclusion, comp_val, neg_val, parallel_survivor_hom_val,
+    Matrix.mul_neg, Matrix.neg_apply, neg_inj, RII.edgePD_val, RII.edgeB_val,
+    Matrix.transpose_neg, neg_neg, Matrix.diagonal_transpose,
+    RII.gammaActual_val]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (RII.expandC σ)]
+  · simp only [RII.isoC_hom_apply, Matrix.diagonal_mul, Matrix.transpose_apply]
+    rw [RII.beta_apply]
+    by_cases hσ : σ false = σ true
+    · simp [Web.bigonResolution_adm, RII.expandC, RII.expandA, funext_iff, Sum.forall,
+        Web.chi, hσ, ← ite_and, and_comm, eq_comm]
+    · simp [RII.expandC, Web.chi, hσ]
+  · intro a _ ha
+    simp [RII.isoC_hom_apply, Web.chi, ha]
+  · simp
+
+/-- At the circle vertex of the actual parallel projection the cap has the
+opposite overall sign to the inclusion, with the same support and units. -/
+theorem parallel_circle_remove_entry (τ : Bool ⊕ Bool → Bool) (σ : Bool → Bool) :
+    ((RII.Parallel.projection (P := P) (k := k)).f (false, true) ()).val τ σ =
+      Web.chi ((Web.bigonResolution true false).Adm τ ∧
+        RII.boundary τ = σ ∧ σ false = σ true) *
+        (P.r (σ false) : R) * (((P.r (τ (.inl false)))⁻¹ : Rˣ) : R) := by
+  simp only [RII.Parallel.projection, comp_val, neg_val, parallel_survivor_inv_val,
+    RII.betaActual_val, RII.edgePB_val, RII.edgeD_val,
+    Matrix.neg_mul, neg_neg, Matrix.diagonal_transpose]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (RII.expandC σ)]
+  · simp only [RII.isoC_inv_apply, Matrix.mul_diagonal, Matrix.transpose_apply]
+    rw [RII.gamma_apply]
+    by_cases hσ : σ false = σ true
+    · simp [Web.bigonResolution_adm, RII.expandC, RII.boundary, funext_iff,
+        Bool.forall_bool, Web.chi, hσ, mul_comm, ← ite_and]
+    · simp [RII.expandC, Web.chi, hσ, Ne.symm hσ]
+  · intro a _ ha
+    simp [RII.isoC_inv_apply, Web.chi, ha]
+  · simp
 
 end ExoticS4.Gl2.Tangle.MovieMove.MM9

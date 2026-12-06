@@ -10,6 +10,9 @@ PR #91; these files do not modify `Sweep.lean`.
 | File | Proved content | Paper F |
 |---|---|---|
 | `Crossing.lean` | Positive/negative block differentials have equal curvature; invertible scalar passage intertwines them; cleared maps specialize through complementary summands | l.1641–1661, 1741–1745 |
+| `ParallelCurvature.lean` | Shifted crossing saddles and perturbations have the signed port curvature. Reflection uses the negative transpose on the perturbation | l.1599–1606, 1638–1661 |
+| `ParallelPassage.lean` | The cleared and regular passages on the actual parallel resolution cylinders intertwine the crossing matrices, with complementary coincidence coefficients | l.1734–1745 |
+| `SignedBend.lean` | Planar sewing of the negative transpose, disjoint Morse interchange, and signed adjoint circle matrices in compatible grid references | l.1633–1640, 1775–1780, 2659–2687 |
 | `Trace.lean` | Abstract polarized trace, conjugation invariance, recurrence; with 2 invertible, multiplicative unit determinant and paired trace times determinant equals trace squared; matrix identities and matrix representation model | l.2461–2464, 2609–2619 |
 | `Pole.lean` | Regularized numerators interpreted as Laurent series; pole bounds, product and leading coefficient, specialization, units modulo an ideal, constant residue test | l.2485–2491, 2817–2827, 3125–3138 |
 | `Width.lean` | Monotone lower-width ideals; inverse modulo the ideal; bijective action on modules annihilated by the ideal; filtration lowering implies local nilpotence | l.2805–2811, 2920–2933, 3069–3079 |
@@ -25,11 +28,14 @@ finite-dimensionality or uniform nilpotence exponent is silently assumed.
 
 ## Inputs needed to apply these results to geometry
 
-1. **Curved saddles and passage (F:3.1–3.2).** Supply actual modules of smoothing
-   morphisms, the saddle maps, and the neck-cutting equalities identifying the
-   computed diagonal curvature with `W` (l.1652–1661). Prove passage is independent
-   of its chart/normalization and respects paths, bending and placement
-   (l.1746–1780). The algebraic inverse does not prove movie invariance.
+1. **Curved saddles and passage (F:3.1–3.2).** The parallel shaded chart has both
+   curvature blocks, with normalization `a = -1` for its chosen saddles
+   (l.1641–1661). The two actual shifted saddle entries and their reflected
+   curvature are checked in these coordinates. The regular and cleared
+   passages intertwine the parallel matrices. The geometric comparisons
+   still require identification with arbitrary placed oriented foams,
+   transport around chart loops, and both normalized annular bends
+   (l.1746–1780, 2669–2687).
 2. **Gluing and collisions (F:3.5–3.6).** Construct scalar-extension comparisons
    for disk systems, caps and closed evaluations (l.2055–2086). Identify the
    finite-order comparisons with the collision substitution, prove finite
