@@ -139,4 +139,107 @@ theorem SupportedFlagJets.exists_projectedSourceJetSubmersion
     ⟨a, funext fun i => Subtype.ext (funext fun k => (hR a i k).trans (ha i k))⟩
   exact ⟨J, fun a => J.hasFDerivAt.fderiv.symm ▸ hJ, hR⟩
 
+section JointIncidence
+
+open ContinuousLinearMap
+
+/-- At distinct active track centres one coefficient family supplies jointly
+the projection differences and the spatial height derivatives on the
+participating sheets. The universal equations are affine in these
+coefficients, with a surjective coefficient derivative (F l.587–601). -/
+theorem SupportedFlagJets.surjective_fderiv_projectedIncidenceHeight
+    [FiniteDimensional ℝ X] [FiniteDimensional ℝ E] [FiniteDimensional ℝ W]
+    {k : ℕ} {e : Fin (k + 1) → X → E} {p : Fin (k + 1) → X} {U : Set E}
+    (F : SupportedFlagJets (V := V) 1 (fun i => e i (p i)) U)
+    (he : ∀ i, ContDiffAt ℝ ∞ (e i) (p i))
+    (hinj : ∀ i, Injective (fderiv ℝ (e i) (p i)))
+    (π : V →L[ℝ] W) (hπ : Surjective π)
+    (height : W →L[ℝ] ℝ) (hheight : Surjective height)
+    (base : Fin (k + 1) → X → W) (hbase : ∀ i, DifferentiableAt ℝ (base i) (p i))
+    (a : FlagJetCoefficients E V (Fin (k + 1)) 1) :
+    let displaced b i x := base i x + π (F.family (e i x) b)
+    Surjective (fderiv ℝ (fun b =>
+      ((fun i : Fin k => displaced b i.succ (p i.succ) - displaced b 0 (p 0)),
+        fun i : Fin (k + 1) => fderiv ℝ (fun x => height (displaced b i x)) (p i))) a) := by
+  let A := FlagJetCoefficients E V (Fin (k + 1)) 1
+  let B := FlagJetCoefficients X W (Fin (k + 1)) 1
+  let Out := (Fin k → W) × (Fin (k + 1) → X →L[ℝ] ℝ)
+  obtain ⟨J, hJs, hJ⟩ := F.exists_projectedSourceJetSubmersion he hinj π hπ
+  have hJsurj : Surjective J := J.hasFDerivAt.fderiv ▸ hJs a
+  let firstJet :
+      symmetricJets ℝ X W 1 ≃L[ℝ] W × (X →L[ℝ] W) :=
+    (ContinuousLinearEquiv.ofContinuousLinearMap (symmetricJets ℝ X W 1).subtypeL
+      ((ContinuousLinearMap.id ℝ _).codRestrict _ SymmetricJet.mem_symmetricJets_one)
+      rfl rfl).trans
+      ((ContinuousLinearEquiv.piFinTwo ℝ fun i : Fin 2 => X [×i.val]→L[ℝ] W).trans
+        ((continuousMultilinearCurryFin0 ℝ X W).toContinuousLinearEquiv.prodCongr
+          (continuousMultilinearCurryFin1 ℝ X W).toContinuousLinearEquiv))
+  let decode (i : Fin (k + 1)) : B →L[ℝ] W × (X →L[ℝ] W) :=
+    firstJet.toContinuousLinearMap.comp (proj i)
+  let value (i : Fin (k + 1)) := (fst ℝ W (X →L[ℝ] W)).comp (decode i)
+  let slope (i : Fin (k + 1)) :=
+    (compL ℝ X W ℝ height).comp ((snd ℝ W (X →L[ℝ] W)).comp (decode i))
+  let read : B →L[ℝ] Out :=
+    (pi fun i : Fin k => value i.succ - value 0).prod (pi slope)
+  let lift := projectionLift height hheight
+  have hLift : height.comp lift = ContinuousLinearMap.id ℝ ℝ :=
+    DFunLike.ext _ _ (projectionLift_rightInverse height hheight)
+  have hRead : Surjective read := by
+    rintro ⟨w, d⟩
+    let j : B := fun i => firstJet.symm (Fin.cases 0 w i, lift.comp (d i))
+    have hj (i) : decode i j = (Fin.cases 0 w i, lift.comp (d i)) :=
+      firstJet.apply_symm_apply _
+    refine ⟨j, Prod.ext (funext fun i => ?_) (funext fun i => ?_)⟩
+    · change (decode i.succ j).1 - (decode 0 j).1 = w i
+      simp only [hj, Fin.cases_succ, Fin.cases_zero, sub_zero]
+    · change height.comp (decode i j).2 = d i
+      rw [hj, ← ContinuousLinearMap.comp_assoc, hLift, ContinuousLinearMap.id_comp]
+  let move (b : A) (i : Fin (k + 1)) (x : X) := π (F.family (e i x) b)
+  have hValue (b : A) (i : Fin (k + 1)) : (decode i (J b)).1 = move b i (p i) := by
+    change (J b i).val 0 0 = _
+    rw [hJ b i 0]
+    rfl
+  have hSlope (b : A) (i : Fin (k + 1)) : (decode i (J b)).2 =
+      fderiv ℝ (move b i) (p i) := by
+    ext v
+    change (J b i).val 1 (fun _ => v) = _
+    rw [hJ b i 1]
+    change iteratedFDeriv ℝ 1 (move b i) (p i) (fun _ => v) = _
+    exact iteratedFDeriv_one_apply _
+  let baseTest : Out := ((fun i => base i.succ (p i.succ) - base 0 (p 0)),
+    fun i => fderiv ℝ (fun x => height (base i x)) (p i))
+  let Test (b : A) : Out :=
+    ((fun i => (base i.succ (p i.succ) + move b i.succ (p i.succ)) -
+        (base 0 (p 0) + move b 0 (p 0))),
+      fun i => fderiv ℝ (fun x => height (base i x + move b i x)) (p i))
+  have hTest : Test = fun b => read.comp J b + baseTest := by
+    funext b
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · change _ = ((decode i.succ (J b)).1 - (decode 0 (J b)).1) +
+        (base i.succ (p i.succ) - base 0 (p 0))
+      rw [hValue, hValue]
+      dsimp [Test]
+      abel
+    · change _ = height.comp (decode i (J b)).2 +
+        fderiv ℝ (fun x => height (base i x)) (p i)
+      rw [hSlope]
+      have hm : DifferentiableAt ℝ (move b i) (p i) :=
+        (π.contDiff.contDiffAt.comp _ ((F.smooth_displacement b).contDiffAt.comp _
+          (he i))).differentiableAt (by simp)
+      have hb := height.hasFDerivAt.comp (p i) (hbase i).hasFDerivAt
+      have hd := height.hasFDerivAt.comp (p i) hm.hasFDerivAt
+      have hb' : fderiv ℝ (fun x => height (base i x)) (p i) =
+          height.comp (fderiv ℝ (base i) (p i)) := hb.fderiv
+      have heq : (fun x => height (base i x + move b i x)) =
+          (height ∘ base i) + (height ∘ move b i) :=
+        funext fun _ => height.map_add _ _
+      change fderiv ℝ (fun x => height (base i x + move b i x)) (p i) = _
+      rw [heq, hb']
+      exact (hb.add hd).fderiv.trans (add_comm _ _)
+  change Surjective (fderiv ℝ Test a)
+  rw [hTest, ((read.comp J).hasFDerivAt.add_const baseTest).fderiv]
+  exact hRead.comp hJsurj
+
+end JointIncidence
+
 end ExoticS4.Movie
