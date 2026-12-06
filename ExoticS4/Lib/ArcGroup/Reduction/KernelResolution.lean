@@ -7,6 +7,7 @@ module
 public import ExoticS4.Lib.ArcGroup.Reduction.ArcKernel
 public import ExoticS4.Lib.ArcGroup.Reduction.SplitKernel
 public import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
+public import ExoticS4.Lib.ArcGroup.Reduction.SplitInduced
 
 /-!
 # The concrete homogeneous arc-kernel resolution
@@ -14,8 +15,10 @@ public import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
 For the characteristic-zero algebraic route to X Lemma 7.9 (lines 4830–4913),
 `O(K₁)` carries an action of the arc group, restricting to right translation
 by `K₁` and conjugation by constant arcs. This file instantiates the augmented
-homogeneous complex with that actual coordinate ring and proves exactness
-before taking fixed vectors. Injectivity of its terms is a separate obligation.
+homogeneous complex with that actual coordinate ring, proves exactness in
+rational arc-group comodules, identifies every term as cotensor induction from
+the constant group `Spec H`, and proves termwise injectivity (making the
+complex a genuine `InjectiveResolution`) whenever `H` is linearly reductive.
 -/
 
 @[expose] public noncomputable section
@@ -156,10 +159,64 @@ def arcKernelAugmentation :
     (arcKernelHopfAlgebra k H) (kernelCoaction_unit k H)
 
 /-- Exactness holds in actual rational arc-group comodules, before taking
-invariants. Termwise injectivity has not been asserted here. -/
+invariants. -/
 instance arcKernelAugmentation_quasiIso : QuasiIso (arcKernelAugmentation k H) :=
   Homogeneous.augmentation_quasiIso k (HopfAlgebra.positiveLoopHopfAlgebra k H)
     (arcKernelHopfAlgebra k H) (kernelCoaction_unit k H)
+
+/-- Diagonal conjugation `H`-coaction on degree-`n` Hochschild cochains of `O(K₁)`. -/
+@[implicit_reducible] def arcKernelCochainCoaction (n : ℕ) :
+    Comodule k H (Comodule.Cohomology.cochains k (arcKernelHopfAlgebra k H) k n) :=
+  SplitInduced.kernelCochainCoaction (arcEvaluationHom k H) (constantArcHom k H)
+    (arcSplitting k H) n
+
+/-- Degree-`n` Hochschild cochains of `O(K₁)` bundled as a rational `H`-comodule
+under conjugation by constant arcs. -/
+@[implicit_reducible] def arcKernelCochainTerm (n : ℕ) : ComoduleCat.{u, u, u} k H :=
+  SplitInduced.kernelCochainTerm (arcEvaluationHom k H) (constantArcHom k H)
+    (arcSplitting k H) n
+
+/-- Every term of `arcKernelComplex k H` is canonically isomorphic in
+`ComoduleCat k O(L⁺G)` to cotensor induction along `constantArc k H` of the
+degree-`n` Hochschild cochains of `O(K₁)` under conjugation. -/
+def arcKernelTermInducedIso (n : ℕ) :
+    (arcKernelComplex k H).X n ≅
+      (ComoduleCat.inducedFunctor.{u, u, u, u} (constantArc k H).toCoalgHom).obj
+        (arcKernelCochainTerm k H n) :=
+  SplitInduced.termInducedIso (arcEvaluationHom k H) (constantArcHom k H)
+    (arcSplitting k H) n
+
+/-- When the constant group `Spec H` is linearly reductive over `k`, every term
+of `arcKernelComplex k H` is injective in rational arc-group comodules. -/
+theorem arcKernelTerm_injective
+    (hH : Coalgebra.IsLinearlyReductive.{u, u, u} k H) (n : ℕ) :
+    Injective ((arcKernelComplex k H).X n) :=
+  SplitInduced.term_injective_of_linearlyReductive (arcEvaluationHom k H)
+    (constantArcHom k H) (arcSplitting k H) hH n
+
+/-- When `H` is linearly reductive over `k`, `arcKernelComplex k H` with
+`arcKernelAugmentation k H` is a genuine `InjectiveResolution` of the trivial
+arc-group comodule. -/
+def arcKernelInjectiveResolution
+    (hH : Coalgebra.IsLinearlyReductive.{u, u, u} k H) :
+    InjectiveResolution (ComoduleCat.trivial k (HopfAlgebra.positiveLoopHopfAlgebra k H)) :=
+  Homogeneous.injectiveResolution k (HopfAlgebra.positiveLoopHopfAlgebra k H)
+    (arcKernelHopfAlgebra k H) (kernelCoaction_unit k H)
+    (arcKernelTerm_injective k H hH)
+
+/-- When `H` is linearly reductive over `k`, the fixed homogeneous arc-kernel
+complex is homotopy equivalent to the actual trivial-coefficient Hochschild
+complex of the arc group. -/
+def arcFixedHochschildComparison
+    (hH : Coalgebra.IsLinearlyReductive.{u, u, u} k H) :
+    letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
+    HomotopyEquiv
+      (fixedComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) (arcKernelComplex k H))
+      (Comodule.Cohomology.cochainComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k) :=
+  letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
+  Homogeneous.fixedHochschildComparison k (HopfAlgebra.positiveLoopHopfAlgebra k H)
+    (arcKernelHopfAlgebra k H) (kernelCoaction_unit k H)
+    (arcKernelTerm_injective k H hH)
 
 end Field
 
