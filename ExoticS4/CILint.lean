@@ -367,6 +367,7 @@ import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.MorseRealization
+import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion
 import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
@@ -376,6 +377,7 @@ import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
+import ExoticS4.Lib.Movie.RegularSlabs
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SmallDisplacement
