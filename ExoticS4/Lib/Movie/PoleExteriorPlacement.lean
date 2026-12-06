@@ -140,9 +140,9 @@ theorem meridianRead_ne_zero {r t : ℝ} {x : E3} (hx : x ≠ meridianPole r t) 
     meridianRead r t x ≠ 0 := fun h =>
   hx ((meridianUnread_read r t x).symm.trans (h ▸ meridianUnread_zero r t))
 
-/-- The inverse is smooth off the omitted point at each height. -/
-theorem contDiffAt_meridianUnread (r t : ℝ) {y : E3} (hy : y ≠ 0) :
-    ContDiffAt ℝ ∞ (meridianUnread r t) y := by
+/-- The inverse is jointly smooth off the omitted point. -/
+theorem contDiffAt_meridianUnread_joint {r : ℝ} {p : ℝ × E3} (hp : p.2 ≠ 0) :
+    ContDiffAt ℝ ∞ (fun z : ℝ × E3 => meridianUnread r z.1 z.2) p := by
   let axes : E3 → E3 := fun z => WithLp.toLp 2 ![z 1, -z 0, -z 2]
   have haxes : ContDiff ℝ ∞ axes := by
     rw [contDiff_euclidean]
@@ -152,15 +152,23 @@ theorem contDiffAt_meridianUnread (r t : ℝ) {y : E3} (hy : y ≠ 0) :
     · exact h 1
     · exact (h 0).neg
     · exact (h 2).neg
-  have hne : axes y ≠ 0 := fun h =>
-    hy (by
-      have hinv : sweepAxes (axes y) = y := by
+  have hne : axes p.2 ≠ 0 := fun h =>
+    hp (by
+      have hinv : sweepAxes (axes p.2) = p.2 := by
         ext j
         fin_cases j <;> simp [sweepAxes, axes]
       rw [← hinv, h]
       ext j
       fin_cases j <;> simp [sweepAxes])
-  exact (contDiffAt_const.inversion contDiffAt_const haxes.contDiffAt hne).add contDiffAt_const
+  exact (contDiffAt_const.inversion contDiffAt_const
+    (haxes.comp contDiff_snd).contDiffAt hne).add
+      ((contDiff_meridianPole r).comp contDiff_fst).contDiffAt
+
+/-- The inverse is smooth off the omitted point at each height. -/
+theorem contDiffAt_meridianUnread (r t : ℝ) {y : E3} (hy : y ≠ 0) :
+    ContDiffAt ℝ ∞ (meridianUnread r t) y :=
+  (contDiffAt_meridianUnread_joint (r := r) (p := (t, y)) hy).comp y
+    (contDiff_const.prodMk contDiff_id).contDiffAt
 
 /-- The domain in the straightened source chart at one height. -/
 def meridianDomain (r t : ℝ) : TopologicalSpace.Opens E3 :=

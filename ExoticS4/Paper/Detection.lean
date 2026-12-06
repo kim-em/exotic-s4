@@ -3,8 +3,8 @@ Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
 -/
 module
 
-public import ExoticS4.Paper.DetectionComparison
-public import ExoticS4.Paper.BasedPageLoops
+public import ExoticS4.Paper.DetectionPageSewing
+public import ExoticS4.Paper.DetectionCapLift
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -58,10 +58,9 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
   eval_eq : sewing.eval = cutEvaluation
-  /-- The integral lifts used for every marked insertion (X l.8164–8169). -/
-  lifts : ∀ j, CapLift sewing.eval j
-  /-- Joint rational action at this pin (X l.1998–2024). -/
-  pinAction : VacuumPinAction sewing
+  /-- The three actual page cuts refine the fixed cut with the constructed polygon lifts
+  (X l.8164–8169). -/
+  pageSewing : DetectionPageSewing sewing loops (CapLift.ofPolygonPairs sewing.eval)
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
   annular : AnnularTheory k
   /-- The comparison with the full meridional trace of the chosen disk theory. -/
@@ -100,6 +99,10 @@ theorem exists_detectionSetup :
 namespace DetectionSetup
 
 variable {G : DerivedGluingTheory k} (D : DetectionSetup G)
+
+/-- The integral lift of each marked insertion is supported in its closed polygon
+cap (X l.8164–8169). -/
+noncomputable abbrev lifts := CapLift.ofPolygonPairs D.sewing.eval
 
 /-- The class `c_j ∈ H V(X)` of `j` parallel torus pairs on polygon `0` (X l.8158-8160). -/
 noncomputable abbrev torusClass (j : ℕ) : D.sewing.eval.V.H :=
