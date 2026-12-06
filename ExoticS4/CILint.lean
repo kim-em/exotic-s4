@@ -626,6 +626,9 @@ import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SphericalLasagna
+import ExoticS4.Lib.Movie.LeeFilling
+import ExoticS4.Lib.Movie.LeeIsotopy
+import ExoticS4.Lib.Movie.LeeOrientationSum
 import ExoticS4.Lib.Movie.SphericalLee
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
