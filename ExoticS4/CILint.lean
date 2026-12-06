@@ -24,6 +24,7 @@ import ExoticS4.Lib.Annular.DerivedModules
 import ExoticS4.Lib.Annular.EvenShift
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
+import ExoticS4.Lib.Annular.FoamConePair
 import ExoticS4.Lib.Annular.FramedShellCorner
 import ExoticS4.Lib.Annular.FramedShellTree
 import ExoticS4.Lib.Annular.GeometricCut
@@ -31,6 +32,7 @@ import ExoticS4.Lib.Annular.GradedArc
 import ExoticS4.Lib.Annular.Heart
 import ExoticS4.Lib.Annular.HeartOfPerfectTowers
 import ExoticS4.Lib.Annular.IdentityBandCut
+import ExoticS4.Lib.Annular.IdentityBandGluing
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.LabelGeneration
 import ExoticS4.Lib.Annular.MatchingFoamCut
@@ -39,6 +41,7 @@ import ExoticS4.Lib.Annular.MeridionalLevels
 import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.Normalization
 import ExoticS4.Lib.Annular.OrientedCore
+import ExoticS4.Lib.Annular.PerfectLabelTStructure
 import ExoticS4.Lib.Annular.PlanarStack
 import ExoticS4.Lib.Annular.PortPotential
 import ExoticS4.Lib.Annular.PowerProjection
@@ -51,11 +54,16 @@ import ExoticS4.Lib.Annular.RealizationProjection
 import ExoticS4.Lib.Annular.ReducedBand
 import ExoticS4.Lib.Annular.ReducedRecut
 import ExoticS4.Lib.Annular.RelativeChains
+import ExoticS4.Lib.Annular.RepresentedCone
 import ExoticS4.Lib.Annular.RepresentedLabels
 import ExoticS4.Lib.Annular.ShiftedCut
+import ExoticS4.Lib.Annular.ShiftedEnvelope
 import ExoticS4.Lib.Annular.SortLabelTowers
 import ExoticS4.Lib.Annular.SubstitutionLevels
+import ExoticS4.Lib.Annular.SummandHom
+import ExoticS4.Lib.Annular.TiltingSummand
 import ExoticS4.Lib.Annular.TraceSpecialization
+import ExoticS4.Lib.Annular.TruncationRetract
 import ExoticS4.Lib.Annular.UnreducedChains
 import ExoticS4.Lib.Annular.WireAssembly
 import ExoticS4.Lib.Annular.WirePoint
@@ -1407,6 +1415,7 @@ import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
 import ExoticS4.Spikes.MM7CompletedCup
+import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
