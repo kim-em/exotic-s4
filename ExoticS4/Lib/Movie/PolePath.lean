@@ -102,6 +102,31 @@ theorem det_quaternionRotation (p q : Sphere) :
   rw [LinearMap.det_conj, ← ContinuousLinearMap.det, Quaternion.det_mul_apply,
     norm_poleMultiplier, one_pow]
 
+/-- Quaternionic correction of a moving ambient vector is jointly smooth in
+both poles and the vector. This retains the full reading frame when its pole
+path is changed (F l.590–598). -/
+theorem contMDiff_quaternionRotation_apply
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    {p q : M → Sphere} {v : M → E4}
+    (hp : ContMDiff I (𝓡 3) ∞ p) (hq : ContMDiff I (𝓡 3) ∞ q)
+    (hv : ContMDiff I 𝓘(ℝ, E4) ∞ v) :
+    ContMDiff I 𝓘(ℝ, E4) ∞ (fun z => quaternionRotation (p z) (q z) (v z)) :=
+  let e := quatCoords.toContinuousLinearEquiv
+  have hsrc := e.symm.contDiff.contMDiff.comp (contMDiff_coe_sphere.comp hp)
+  have hdst := e.symm.contDiff.contMDiff.comp (contMDiff_coe_sphere.comp hq)
+  let conj : ℍ →L[ℝ] ℍ :=
+    (show ℍ →ₗ[ℝ] ℍ from {
+      toFun := star
+      map_add' := star_add
+      map_smul' := Quaternion.star_smul }).mkContinuous 1 (by simp)
+  have hstar := conj.contDiff.contMDiff.comp hsrc
+  have mul {f g : M → ℍ} (hf : ContMDiff I 𝓘(ℝ, ℍ) ∞ f) (hg : ContMDiff I 𝓘(ℝ, ℍ) ∞ g) :
+      ContMDiff I 𝓘(ℝ, ℍ) ∞ (fun z => f z * g z) :=
+    ((ContinuousLinearMap.mul ℝ ℍ).contDiff.contMDiff.comp hf).clm_apply hg
+  e.contDiff.contMDiff.comp (mul (mul hdst hstar) (e.symm.contDiff.contMDiff.comp hv))
+
 private theorem contMDiff_unitSphere_quaternionRotation {S : TopologicalSpace.Opens ℝ}
     {p q : S × Sphere → Sphere}
     (hp : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) (𝓡 3) ∞ p)
@@ -109,34 +134,12 @@ private theorem contMDiff_unitSphere_quaternionRotation {S : TopologicalSpace.Op
     ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) (𝓡 3) ∞
       (fun z : S × Sphere => (quaternionRotation (p z) (q z)).unitSphereEquiv z.2) := by
   let Q := fun z : S × Sphere => (quaternionRotation (p z) (q z)).unitSphereEquiv z.2
-  have hp' := quatCoords.symm.toContinuousLinearEquiv.contDiff.contMDiff.comp
-    (contMDiff_coe_sphere.comp hp)
-  have hq' := quatCoords.symm.toContinuousLinearEquiv.contDiff.contMDiff.comp
-    (contMDiff_coe_sphere.comp hq)
-  have hv : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, ℍ) ∞
-      (fun z : S × Sphere => poleQuaternion z.2) :=
-    quatCoords.symm.toContinuousLinearEquiv.contDiff.contMDiff.comp
-      (contMDiff_coe_sphere.comp contMDiff_snd)
-  let conj : ℍ →L[ℝ] ℍ :=
-    (show ℍ →ₗ[ℝ] ℍ from {
-      toFun := star
-      map_add' := star_add
-      map_smul' := Quaternion.star_smul }).mkContinuous 1 (by simp)
-  have hstar := conj.contDiff.contMDiff.comp hp'
-  have hmul {f g : S × Sphere → ℍ}
-      (hf : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, ℍ) ∞ f)
-      (hg : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, ℍ) ∞ g) :
-      ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, ℍ) ∞ (fun z => f z * g z) :=
-    ((ContinuousLinearMap.mul ℝ ℍ).contDiff.contMDiff.comp hf).clm_apply hg
-  have hQeq : (fun z : S × Sphere => (Q z : E4)) =
-      (quatCoords.toContinuousLinearEquiv : ℍ → E4) ∘
-        (fun z => poleQuaternion (q z) * conj (poleQuaternion (p z)) * poleQuaternion z.2) :=
+  have hQ : (fun z => (Q z : E4)) = (fun z => quaternionRotation (p z) (q z) z.2) :=
     funext fun z => LinearIsometryEquiv.coe_unitSphereEquiv_apply _ _
-  have hQ : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, E4) ∞ (fun z => (Q z : E4)) := by
-    rw [hQeq]
-    exact quatCoords.toContinuousLinearEquiv.contDiff.contMDiff.comp
-      (hmul (hmul hq' hstar) hv)
-  exact hQ.codRestrict_sphere (fun z => (Q z).property)
+  have h : ContMDiff ((𝓘(ℝ, ℝ)).prod (𝓡 3)) 𝓘(ℝ, E4) ∞ (fun z => (Q z : E4)) := by
+    rw [hQ]
+    exact contMDiff_quaternionRotation_apply hp hq (contMDiff_coe_sphere.comp contMDiff_snd)
+  exact h.codRestrict_sphere (fun z => (Q z).property)
 
 /-- Lift a specified smooth pole path by quaternionic left multiplication.
 The chart at the reference pole has its original axes whenever the path returns

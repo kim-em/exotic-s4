@@ -83,9 +83,16 @@ representatives. In degree-zero components permitted by the external
 filtration, the grading excludes dotted generators. At the minimum
 matching degree the actual entry is an undotted matching matrix times
 a scalar of the coefficient ring, and at the other permitted degrees
-it vanishes. Applying the certificate to these transported maps still
-requires comparing the matching weights and the transported
-differential, including the split circle, in common quantum units.
+it vanishes. `R3CoefficientUnits.lean` identifies the undotted basis
+with the certified weight times the common unit in its quantum degree.
+It evaluates both actual bare-circle cups and caps in their pigment
+coordinates. In a local edge formula, the ordinary saddle has degree
+one, the saddle with an undotted circle factor has degree zero, and
+the saddle with a dotted circle factor has degree two. The sum of the
+local formulas is the finite differential times the common unit in
+its quantum degree. The remaining step is to evaluate the actual
+transported differential as this sum at every signed cube index and
+obtain the normalized chain equations.
 
 ## Exposition notes
 
