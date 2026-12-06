@@ -23,7 +23,9 @@ namespace ExoticS4.Spikes.AlternatingR3
 
 open Gl2 Gl2.Tangle
 
+/-- The three pigments at the ordered incoming cuts. -/
 abbrev Ends := Fin 3 → Bool
+/-- Boundary pigments and the single surviving circle pigment. -/
 abbrev OneCircle := Ends × Bool
 /-- Middle coordinates in temporal order: open colors, born circle, dying circle. -/
 abbrev TwoCircles := Ends × Bool × Bool

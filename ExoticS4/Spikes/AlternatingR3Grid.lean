@@ -43,8 +43,11 @@ def drawing (upper lower new old : Bool) : Drawing :=
 
 /-- Samples inside the circle births/deaths, and in the two joining lanes. -/
 def westPoint : Point := (-9,0)
+/-- Probe at the eastern circle event. -/
 def eastPoint : Point := (9,0)
+/-- Probe in the upper attaching band. -/
 def upperPoint : Point := (3,7)
+/-- Probe in the lower attaching band. -/
 def lowerPoint : Point := (-3,-8)
 
 /-- Regular directions are measured on the red contours even in the
