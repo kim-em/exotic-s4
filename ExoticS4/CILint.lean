@@ -556,6 +556,7 @@ import ExoticS4.Lib.Movie.LinkStability
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.LocalGraphPasting
+import ExoticS4.Lib.Movie.MM6GroupedReference
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM7ProductCylinder
