@@ -5,16 +5,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ExoticS4.Lib.ArcGroup.Reduction.Fixed
+public import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
+public import ExoticS4.Lib.ArcGroup.Reduction.Standard
 public import TauCeti.Algebra.Coalgebra.Comodule.Cofree.Fixed
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
-# Fixed vectors of cotensor induction
+# Shapiro's lemma for comodule cohomology
 
-The degree-zero identification needed for Shapiro in the alternative algebraic
-route to X Lemma 7.9 (lines 4830–4913). Evaluation identifies fixed vectors of
-induction with fixed vectors of the original comodule. The coalgebra map must
-preserve the distinguished unit. Higher-degree Shapiro still requires exact
-induction and a comparison with the actual Hochschild complex.
+For the algebraic route to X Lemma 7.9 (lines 4830–4913), counit evaluation
+identifies fixed vectors of cotensor induction with fixed vectors of the
+original comodule whenever the coalgebra map preserves `1`. Transporting this
+across the standard cofree injective resolution yields Shapiro's lemma on actual
+Hochschild cochains and comodule cohomology under exact cotensor induction, and
+unconditionally when inducing from a linearly reductive bialgebra.
 -/
 
 @[expose] public noncomputable section
@@ -148,8 +152,7 @@ def inducedInjectiveResolution (N : ComoduleCat.{u, u, u} k D)
       HomologicalComplex.quasiIso_map_of_preservesHomology I.ι (ComoduleCat.inducedFunctor f)
     apply quasiIso_comp
 
-/-- Shapiro for fixed complexes of injective resolutions, assuming exact induction.
-The comparison with `Comodule.Cohomology.cochainComplex` remains a separate task. -/
+/-- Shapiro for fixed complexes of injective resolutions, assuming exact induction. -/
 def shapiroResolutionHomotopyEquiv (N : ComoduleCat.{u, u, u} k D)
     (I : InjectiveResolution N)
     (J : InjectiveResolution ((ComoduleCat.inducedFunctor f).obj N)) :
@@ -157,6 +160,82 @@ def shapiroResolutionHomotopyEquiv (N : ComoduleCat.{u, u, u} k D)
   (fixedResolutionHomotopyEquiv k C J (inducedInjectiveResolution f N I)).trans
     (HomotopyEquiv.ofIso (inducedFixedComplexIso f hf I.cocomplex))
 
+/-- Shapiro's lemma on cochain complexes: when cotensor induction along a
+unit-preserving coalgebra morphism `f : C →ₗc[k] D` is exact, the actual
+Hochschild complex of `Ind_f N` is homotopy equivalent to that of `N`. -/
+def shapiroCochainHomotopyEquiv (N : ComoduleCat.{u, u, u} k D) :
+    HomotopyEquiv
+      (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
+      (Comodule.Cohomology.cochainComplex k D N) :=
+  (HomotopyEquiv.ofIso
+    (Standard.fixedComplexIso k C ((ComoduleCat.inducedFunctor f).obj N)).symm).trans
+    ((shapiroResolutionHomotopyEquiv f hf N
+        (Standard.injectiveResolution k D N)
+        (Standard.injectiveResolution k C ((ComoduleCat.inducedFunctor f).obj N))).trans
+      (HomotopyEquiv.ofIso (Standard.fixedComplexIso k D N)))
+
+/-- The forward chain map of Shapiro's homotopy equivalence is a quasi-isomorphism. -/
+instance shapiroCochain_quasiIso (N : ComoduleCat.{u, u, u} k D) :
+    QuasiIso (shapiroCochainHomotopyEquiv f hf N).hom :=
+  Standard.quasiIso_of_homotopyEquiv (shapiroCochainHomotopyEquiv f hf N)
+
+/-- Shapiro's lemma for actual comodule cohomology under exact cotensor induction. -/
+def shapiroCohomologyIso (N : ComoduleCat.{u, u, u} k D) (n : ℕ) :
+    Comodule.Cohomology.cohomology k C ((ComoduleCat.inducedFunctor f).obj N) n ≅
+      Comodule.Cohomology.cohomology k D N n :=
+  Standard.homologyIsoOfHomotopyEquiv (shapiroCochainHomotopyEquiv f hf N) n
+
 end ExactInduction
+
+section LinearlyReductive
+
+omit hf in
+/-- Every additive functor out of rational comodules over a linearly reductive
+bialgebra preserves homology, because every short exact sequence splits. -/
+theorem preservesHomology_of_linearlyReductive
+    (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
+    {E : Type*} [Category* E] [Abelian E]
+    (F : ComoduleCat.{u, u, u} k D ⥤ E) [F.Additive] :
+    F.PreservesHomology := by
+  refine ((Functor.exact_tfae F).out 1 3).mp fun S hS => ?_
+  let _ := injective_of_linearlyReductive hD S.X₁
+  let _ := hS.mono_f
+  let σ := ShortComplex.Splitting.ofExactOfRetraction S hS.exact
+    (Injective.factorThru (𝟙 S.X₁) S.f)
+    (Injective.comp_factorThru (𝟙 S.X₁) S.f) hS.epi_g
+  let σF := σ.map F
+  let _ := σF.mono_f
+  let _ := σF.epi_g
+  exact ⟨σF.exact⟩
+
+omit hf in
+/-- Cotensor induction from a linearly reductive bialgebra is automatically exact. -/
+theorem inducedFunctor_preservesHomology_of_linearlyReductive
+    (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) :
+    (ComoduleCat.inducedFunctor.{u, u, u, u} f).PreservesHomology :=
+  preservesHomology_of_linearlyReductive hD (ComoduleCat.inducedFunctor.{u, u, u, u} f)
+
+/-- Unconditional Shapiro homotopy equivalence on actual Hochschild complexes
+for induction from a linearly reductive bialgebra. -/
+def shapiroCochainHomotopyEquivOfLinearlyReductive
+    (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
+    (N : ComoduleCat.{u, u, u} k D) :
+    HomotopyEquiv
+      (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
+      (Comodule.Cohomology.cochainComplex k D N) :=
+  letI := inducedFunctor_preservesHomology_of_linearlyReductive f hD
+  shapiroCochainHomotopyEquiv f hf N
+
+/-- Unconditional Shapiro's lemma for comodule cohomology when inducing from a
+linearly reductive bialgebra. -/
+def shapiroCohomologyIsoOfLinearlyReductive
+    (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
+    (N : ComoduleCat.{u, u, u} k D) (n : ℕ) :
+    Comodule.Cohomology.cohomology k C ((ComoduleCat.inducedFunctor f).obj N) n ≅
+      Comodule.Cohomology.cohomology k D N n :=
+  letI := inducedFunctor_preservesHomology_of_linearlyReductive f hD
+  shapiroCohomologyIso f hf N n
+
+end LinearlyReductive
 
 end ExoticS4.ArcGroup.Reduction

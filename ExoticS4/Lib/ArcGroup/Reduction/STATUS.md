@@ -41,18 +41,27 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   with the existing Amitsur differential. No equivariant contracting homotopy is
   assumed. `injectiveResolution` packages this as a genuine injective resolution
   **if its terms are injective**. `term_injective_of_induced` supplies this once
-  an explicit isomorphism to induction from a linearly reductive stabilizer is given.
+  an explicit isomorphism to induction from a linearly reductive stabilizer is given,
+  and `fixedHochschildComparison` compares its fixed complex with the actual
+  trivial-coefficient Hochschild complex.
 * `Fixed.lean`: `fixedFunctor` is the additive functor on the actual fixed
   submodules. `fixedResolutionHomotopyEquiv` compares fixed complexes of genuine
   injective resolutions. `Homogeneous.fixedComparison` applies it to the constructed
   homogeneous resolution, conditional only on termwise injectivity.
+* `Standard.lean`: constructs the standard cofree injective resolution in
+  `ComoduleCat` over a field for an arbitrary rational comodule, proves exactness
+  via the counit contracting homotopy, and identifies its fixed complex (including
+  the differential) with the actual `Comodule.Cohomology.cochainComplex` via
+  `fixedComplexIso`.
 * `Shapiro.lean`: `inducedFixedEquiv` proves degree-zero Shapiro for the cotensor
   equalizer, by counit evaluation and constant tensors, assuming the coalgebra map
   preserves `1`. Naturality gives `inducedFixedIso` and `inducedFixedComplexIso`.
-  If induction preserves homology (the explicit exactness hypothesis),
-  `inducedInjectiveResolution` constructs the induced injective resolution and
-  `shapiroResolutionHomotopyEquiv` proves Shapiro for fixed complexes of injective
-  resolutions. This is **not yet Shapiro for the actual Hochschild complex**.
+  Under exact induction (`PreservesHomology`), `shapiroCochainHomotopyEquiv` and
+  `shapiroCohomologyIso` prove Shapiro's lemma for the actual Hochschild complex
+  and comodule cohomology. When inducing from a linearly reductive bialgebra,
+  `preservesHomology_of_linearlyReductive` proves exactness automatically, giving
+  unconditional `shapiroCochainHomotopyEquivOfLinearlyReductive` and
+  `shapiroCohomologyIsoOfLinearlyReductive`.
 
 * `ArcKernel.lean`: Yoneda recovers evaluation at zero and the constant section
   as actual coordinate Hopf morphisms, and proves their splitting identity.
@@ -77,26 +86,16 @@ These results concern rational comodules, not abstract group cochains.
 
 ## Still required
 
-1. Construct the standard cofree resolution in `ComoduleCat` and identify its
-   fixed complex with the **actual** `Comodule.Cohomology.cochainComplex` used by
-   `ArcGroup.rationalCohomology`. The comparison of fixed complexes of injective
-   resolutions is now available; the missing input is this concrete resolution
-   and identification, not another definition of rational cohomology. The two
-   Hochschild complexes are already compared by `hochschildIso`.
-2. Identify the concrete terms of `arcKernelComplex` as inductions from the
-   constant group, then use `term_injective_of_induced` and `fixedComparison`.
-   The kernel Hopf algebra, both coactions, invariant unit, and exact augmented
-   homogeneous complex are now constructed; termwise injectivity remains open.
-3. Identify its actual fixed homogeneous complex with the kernel-invariant
+1. Identify the concrete terms of `arcKernelComplex` as inductions from the
+   constant group, then use `term_injective_of_induced` and
+   `fixedHochschildComparison`. The kernel Hopf algebra, both coactions,
+   invariant unit, and exact augmented homogeneous complex are now constructed;
+   termwise injectivity remains open.
+2. Identify its actual fixed homogeneous complex with the kernel-invariant
    inhomogeneous cochains `(O(K₁)^{⊗•})^G`, including the differential, to obtain
    step A. The translation/conjugation restrictions above supply the concrete
    action conventions; they do not yet supply the all-degree tensor-coordinate
    change or the resulting isomorphism of complexes.
-4. For arbitrary-coefficient Hochschild Shapiro, use item 1 together with
-   `shapiroResolutionHomotopyEquiv`, after proving exact induction in the intended
-   setting. General cotensor induction is only left exact. For the homogeneous
-   route in item 3, injectivity of the induced terms suffices and arbitrary-
-   coefficient Shapiro need not be invoked.
 
 The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
 this directory implements the alternative characteristic-zero algebraic route

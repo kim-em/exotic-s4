@@ -245,7 +245,15 @@ it does not make those theorems consequences of matching-object categories.
   `df_y(y)=0`; the squared-radius differential sends `y` to `2` on the unit sphere,
   so `(L.f, norm²)` has rank three. TauCeti supplies the regular-level atlas after
   restricting to the supplied germ's genuine open zero-set neighbourhood. This does
-  not yet give smooth circle parametrizations or framed polygonal approximation.
+  not by itself give smooth circle parametrizations or framed polygonal approximation.
+* `LinkOrientation.lean` and `LinkCircles.lean` (GM.1h, #241) construct the
+  continuous orientation induced by the ordered framing/radius equation on the
+  actual tangent bundle and its restriction to each original compact connected
+  component. Every such component is smoothly diffeomorphic to the oriented
+  circle, with `1` sent to any specified original point. This is unconditional: no
+  manifold orientation is supplied as a hypothesis. The convention puts tangent
+  first, normal coordinates next and radius last. Its comparison with the
+  outward-first sphere/cone blue convention remains a separate sign calculation.
 * `LinkPole.lean` (GM.1f, #197): an admissible pole gives a compact smooth embedded
   one-manifold in actual Euclidean three-space, explicitly homeomorphic to the
   original spherical carrier. The normal equation is exactly `L.f` pulled back by
@@ -369,8 +377,8 @@ twist realization, a geometric template, or a movie relation.
 
 Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 and the
 geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
-is now proved; smooth parametrizations by circles, simultaneous relative framed
-polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
+and oriented smooth circle parametrizations of each component
+are now proved; simultaneous relative framed polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
 pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
 coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
 TauCeti `Boundary/OneDimensional.lean` counts ends and alone supplies no smooth
@@ -378,9 +386,11 @@ circle-parametrization theorem. The pinned revision **does** provide the needed
 oriented compact connected boundaryless one-manifold theorem in
 `Orientation/OneDimensional.lean`, namely
 `exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`.
-The earlier boundary-module survey missed this separate theorem. Its application
-still needs the actual component atlases, compactness and induced orientation,
-and compatibility with the original ordered normal germ. In parallel ownership
+The earlier boundary-module survey missed this separate theorem. GM.1h now
+constructs the actual component atlases, compactness and continuous induced
+orientation, and applies that theorem. The tangent orientation is identified
+with the original ordered normal/radius kernel. The outward-first sphere/cone
+blue sign comparison remains open. In parallel ownership
 terms, the remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
 
@@ -409,7 +419,7 @@ normal differential with an independently prescribed linear normal framing.
 `Movie/SurfaceOrientation.lean` gives the unique pointwise tangent orientation
 whose tangent-first short exact sequence recovers the ambient orientation with
 the standard ordered normal coordinates. Local constancy as a manifold orientation
-is still unproved. To finish GM.0 one must assemble the local radial collars as
+is now proved in `Movie/OrientationContinuity.lean`. To finish GM.0 one must assemble the local radial collars as
 compatible half-space charts on the **original punctured carrier**, prove its
 boundary and induced orientation comparisons, and construct tubular coordinates
 relative to the full specified collar germs for arbitrary collared embeddings.
@@ -498,16 +508,17 @@ embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
 homeomorphism of open pieces of the original radial exterior and original filling
 carrier. The map is exactly the supplied input chart, on the whole input sphere.
 
-This does not yet construct a global half-space atlas on the original filling
-carrier: the input models and the continuation's interior charts still need one
-compatible assembly. The boundary homeomorphism above is a topological comparison,
-not yet a diffeomorphism to the separately constructed link atlas or an induced
-boundary-orientation comparison. Local constancy of the tangent-first orientation
-and the general relative tubular extension matching prescribed framings and full
-collar germs remain unproved. The arbitrary-hole continuation theorem by itself
-cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
-new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
-
+The global half-space atlas on the original filling carrier is still missing:
+the input models and the continuation's interior charts need one compatible
+assembly. The smooth boundary/link comparison is now supplied by
+`Movie/BoundaryComparison.lean`, and the continuous continuation and radial
+orientations are supplied by the orientation modules described below. The
+comparison with the independently ordered normal/radius link orientation and the
+general relative tubular extension matching prescribed framings and full collar
+germs remain open. The arbitrary-hole continuation theorem by itself cannot
+supply a boundary atlas: arbitrary holes need not cut a smooth boundary. There
+are no new sorry declarations or axioms, and no new paper defect is asserted
+(F l.590-598).
 
 ### GM.0 smooth radial boundary comparison
 
@@ -525,8 +536,43 @@ This resolves the separately constructed boundary/link smooth-structure comparis
 from the previous section. It does not assemble the filling's global half-space
 atlas, show local constancy of its tangent-first orientation, compare induced
 boundary orientations, or construct relative tubular extensions matching prescribed
-framings and complete collar germs. Those remain GM.0 gaps. There are no new sorry
-declarations or axioms, and no new paper defect is asserted (F l.590-598).
+framings and complete collar germs. Orientation continuity is now supplied below;
+the global atlas and general relative converse remain GM.0 gaps. There are no new
+sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
+
+### GM.0 continuous tangent-first orientations
+
+`Movie/OrientationExact.lean` proves that a continuous family of exact linear
+sequences has locally constant left orientations in fixed source coordinates.
+`Movie/OrientationContinuity.lean` applies this to the inclusion derivative and
+the original normal defining differential, read in actual tangent-bundle
+trivializations. The ambient orientation is locally constant in the same ambient
+trivialization. This proves that the original pointwise tangent-first orientations
+form a manifold orientation, with no compactness or auxiliary metric hypothesis.
+It also orients every uncut regular continuation. The resulting orientation is
+proved equal to the original pointwise orientation at every carrier point and is
+uniquely determined by those values.
+
+`Movie/RadialOrientation.lean` applies this construction to the actual open cone.
+The actual exterior inherits its orientation through the cone inclusion, whose
+differential is invertible even at boundary points. This inclusion is proved
+orientation preserving, and characterizes the exterior orientation uniquely. The
+canonical outward-first boundary orientation transports through the smooth
+boundary/link comparison of #272 to the supplied link atlas; the comparison
+preserves these induced orientations in both directions. This explicitly defines
+the link orientation induced by the *exterior boundary*. It does not assert its
+sign relative to a separately fixed ambient-sphere/ordered-normal convention.
+
+The global half-space atlas on the original punctured filling carrier is still
+missing: the continuation and the radial boundary models have not yet been
+assembled into one atlas. The comparison with the independently defined `Movie.linkOrientation`
+(ordered normal/radius kernel), its sphere-order sign convention, and the general relative tubular extension matching prescribed normal differential
+and complete collar germs also remain open. The existing whole-normal-bundle
+tubular existence theorem preserves the zero section, but its fibre compression
+does not by itself identify the prescribed normal differential or preserve full
+collar defining maps. These hypotheses have not been silently supplied. No new
+sorry or axiom is introduced, and no new false assertion in F l.590-598 was found.
+
 ### 6.4 Uniform time subdivision (GM.6a)
 
 `Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
@@ -538,3 +584,17 @@ constructed from compactness, not supplied as a hypothesis. Spatial cutoff
 fragmentation and residual control are still required to prove the unchanged
 `isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
 
+
+
+### GM.2 intrinsic slab decomposition
+
+`Movie/{RegularSlabs,MorseSlabs}.lean` constructs finite ordered intrinsic
+regular/Morse slab decompositions on compact saturated bands, including heights
+Morse only on that band. Regular slabs retain the actual smooth flow, closed-band
+product homeomorphism, smooth open-band product coordinates, and protected ambient
+motions following the level paths. Elementary slabs contain exactly one Morse
+point with a smooth normalized chart. This remains a partial GM.2 step 2:
+simultaneous relative ambient product straightening and oriented/framed frozen
+Morse templates are unconstructed, so no adapted movie existence is asserted.
+See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
+projection-stratum work, new sorry, or new paper defect is introduced.
