@@ -63,11 +63,6 @@ theorem transfer_relative_bound {C D : DGCat k} (F : DGCat.DGFunctor C D)
   fun T hT => GComplex.CohGE.of_quasiIsomorphic (comparison T)
     (bound (F.restrictRight T) (fun c => hT (F.obj c)))
 
-/-- From bidegree vanishing to the combined-degree bound. -/
-theorem cohGE_of_bidegrees (A : GComplex k)
-    (vanishes : ∀ h q, h + q < 0 → A.Hdeg h q = ⊥) : A.CohGE 0 :=
-  fun n hn => iSup_eq_bot.mpr fun h => vanishes h (n - h) (by omega)
-
 /-- A movie that raises h at fixed δ cannot support a negative-δ class. All lifts
 are quantified before the upper bound, precisely as required at X l.7256–7274.
 `raise` is the cohomological consequence of the shifted-cone calculation; it is
@@ -84,33 +79,5 @@ theorem cohGE_of_lifted_raise {Lift : Type} (D : Lift → GComplex k) (upper : �
     (fun h q => ∃ a, (D a).Hdeg h q ≠ ⊥) upper
     (fun h q ⟨a, ha⟩ => le_of_not_gt (fun hu => ha (bounded a h q hu)))
     (fun h q ⟨a, ha⟩ hn => raise a h q ha hn) h q ⟨a, hne⟩)
-
-/-- The construction obligations for testing page labels. `value` is the tested
-link complex for a bounded-above truncation and a lift. `detect` is the precise
-colimit/truncation consequence needed for arbitrary right tests. Each geometric
-support calculation must use the actual node intersection counts. No existence
-of these data is asserted. -/
-structure PageTestModel {R : DGCat k} {Label : Type} (test : Label → R.LeftModule) where
-  nodeInt : Label → ℕ × ℕ
-  Lift : Label → Type
-  value : R.RightModule → ℕ → (l : Label) → Lift l → GComplex k
-  detect : ∀ T, T.CohGE 0 → ∀ l h q,
-    (DGCat.barTensor T (test l)).Hdeg h q ≠ ⊥ →
-    ∃ n a, (value T n l a).Hdeg h q ≠ ⊥
-  geometry : ∀ T, T.CohGE 0 → ∀ n,
-    IntersectionSupport (fun l h q => ∃ a, (value T n l a).Hdeg h q ≠ ⊥)
-  nodeInt_eq : ∀ T hT n l, (geometry T hT n).nodeInt l = nodeInt l
-
-/-- Theorem 11.1's page-test bound from the smaller grading, movie and
-truncation interfaces, rather than a `crossing_stacks` bound assumption. -/
-theorem PageTestModel.relative_bound {R : DGCat k} {Label : Type}
-    {test : Label → R.LeftModule} (C : PageTestModel test) :
-    ∀ l, (test l).HasRelativeBound 0 := by
-  intro l T hT
-  refine cohGE_of_bidegrees (DGCat.barTensor T (test l)) ?_
-  intro h q hn
-  by_contra hne
-  obtain ⟨n, a, ha⟩ := C.detect T hT l h q hne
-  exact (not_le.mpr hn) ((C.geometry T hT n).nonnegative l h q ⟨a, ha⟩)
 
 end ExoticS4.PageCalculation
