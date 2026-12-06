@@ -26,6 +26,7 @@ variable {V : Type} [AddCommGroup V]
 /-- A common integer clearing the fixed difference of the two marked
 classes (X 8121–8125). -/
 structure ClearedPair (x y : V) where
+  /-- Positive integer to invert for this particular pair of classes. -/
   denominator : ℕ
   positive : 0 < denominator
   kills : denominator • (x - y) = 0
@@ -89,10 +90,15 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k} {p₁ p�
 /-- Integral horizontal cuts on the original face with the actual page
 module and empty class, prior to change of coefficients (X 8121–8123). -/
 structure IntegralPageData where
+  /-- Integral dg face of the horizontal cut on Y (X 8121–8123). -/
   face : DGCat ℤ
+  /-- Object of the integral face occupied by the vacuum. -/
   pt : face.Obj
+  /-- Integral left module for the original page O. -/
   page : face.LeftModule
+  /-- Integral vacuum on which both sheet stacks act. -/
   empty : (page.obj pt).H
+  /-- Integral numerator and denominator before inverting the slot classes. -/
   raw : Bool → (face.Hom pt pt).H
 
 /-- The two integral classes whose difference is to be cleared. -/
@@ -103,6 +109,7 @@ def IntegralPageData.value (z : IntegralPageData) (b : Bool) : (z.page.obj z.pt)
 two evaluations specialize to the prescribed unlocalized characteristic-zero
 actions (X 8121–8123). -/
 structure IntegralPage (c : PageCylinderCut s) extends IntegralPageData where
+  /-- Characteristic-zero realization of the rationalized integral page classes. -/
   realize : RationalPageGroup (page.obj pt).H →
     (S.eval.capNeg.obj S.eval.face.vacObj).H
   faithful : Function.Injective realize
@@ -111,9 +118,11 @@ structure IntegralPage (c : PageCylinderCut s) extends IntegralPageData where
 
 open scoped TensorProduct
 
+/-- Additive structure inherited from localization of the underlying abelian group. -/
 local instance rationalPageAdd (A : Type) [AddCommGroup A] : AddCommGroup (RationalPageGroup A) :=
   inferInstanceAs (AddCommGroup (LocalizedModule (nonZeroDivisors ℤ) A))
 
+/-- Rational scalars on integral cohomology localized at the nonzero integers. -/
 local instance rationalPageModule (A : Type) [AddCommGroup A] : Module ℚ (RationalPageGroup A) :=
   LocalizedModule.moduleOfIsLocalization (S := nonZeroDivisors ℤ) (M := A) (T := ℚ)
 

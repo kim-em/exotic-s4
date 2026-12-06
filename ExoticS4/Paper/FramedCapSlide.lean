@@ -212,6 +212,7 @@ structure SlotBlock03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
     push ⟨atSlot 1 p, KnotBar.slotZeroThreeChart.map_target (slotPolar_mem 1 p)⟩
   /-- Center of the mouth in cap and slot product coordinates. -/
   capMouth : E2
+  /-- Center of the same annular disk in the pushed-in slot coordinates. -/
   slotMouth : E2
   cap_radius : ‖capMouth‖ = 3 / 4
   slot_radius : ‖slotMouth‖ ≤ 1 / 4

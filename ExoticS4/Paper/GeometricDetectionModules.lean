@@ -29,8 +29,11 @@ readings belong to the same horizontal cuts used by the signed action.
 The algebraic sector cycles are specified prior to the two module tests
 (X 6498–6523, 8096–8127). -/
 structure CylinderMarking (D : PolygonSectorData S) where
+  /-- Horizontal disks of the eight cores and eleven slots (X 6498–6507, 8096–8106). -/
   cuts : SheetCuts D.toPolygonData
+  /-- Ordinary squared-trace readings on the handle faces, cable ends and slots. -/
   ordinary : PolygonPlacement (cuts.sheets false)
+  /-- Attachment of the same disks to the original page and its marked vacuum. -/
   page : HorizontalPage cuts
   volume_eq : D.volumeClass D.ptf =
     mulAt (M := D.toPolygonData) ordinary.inverse (cuts.sheets false).num
@@ -103,9 +106,13 @@ localization is a morphism of modules, and the empty cap is marked. The
 pair, its intertwining square, both signs, and all powers are derived
 (X 6498–6523, 8096–8127, 8162–8173). -/
 structure GeometricModules (D : PolygonSectorData S) where
+  /-- Cylinder cuts and their geometric readings on both module sides. -/
   cylinders : CylinderMarking D
+  /-- Framed placement joining cap zero to the exchanged A-end slot. -/
   collar : CapSlide.Collar03 K
+  /-- Exterior coefficient evaluation at both ends of the slide (X 8169–8171). -/
   pasting : CapPasting (s := cylinders.cuts.sheets true) collar
+  /-- Pointed left and right maps used in the final bar comparison. -/
   caps : FinalCapMaps D.toPolygonData
   empty : capImage (cylinders.cuts.sheets true) caps.right (S.polygonCap.cls 0) =
     D.toPolygonData.scal 1

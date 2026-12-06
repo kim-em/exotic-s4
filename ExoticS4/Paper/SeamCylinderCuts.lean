@@ -104,10 +104,13 @@ abbrev FaceEnd (S : VacuumSewing G K pin) :=
 algebras, prior to pushing a class into either module (X 6498–6507,
 6516–6523, 8096–8106). -/
 structure SheetCuts (M : PolygonData S) where
+  /-- Object on each core at which the horizontal cut gives an endomorphism. -/
   corePt : ∀ i, (S.seamAlg i).Obj
   corePt_eq : ∀ i, (S.seamToR i).obj (corePt i) = S.pt
   finalPt_eq : M.vacuumToFinal.obj S.pt = M.ptf
+  /-- Labelled disk expansion of each oriented core sheet (X 8098–8106). -/
   cores : ∀ i, List (DiskCut G (((S.seamAlg i).Hom (corePt i) (corePt i)).H × FaceEnd S))
+  /-- Labelled disk expansion of each paired slot sheet (X 8106–8113). -/
   slots : ∀ e, List (DiskCut G
     (((S.slotAlg e).Hom (M.slotVacuum e) (M.slotVacuum e)).H × FaceEnd S))
 
@@ -175,6 +178,7 @@ structure PageCylinderCut (s : Sheets M) where
   /-- Pointed dg comparison for the raw cylinders, through the localizations. -/
   base : DGFunctor S.eval.face.C M.Rf
   point : base.obj S.eval.face.vacObj = M.ptf
+  /-- Left-module map from the original page through the marked base change. -/
   pageMap : S.eval.capNeg.Hom (base.restrictLeft M.Kf)
   empty : atPoint (fun b => (M.Kf.obj b).H) point ((pageMap.app _).mapH
     ((S.eval.capNeg.obj _).cls S.eval.emptyNeg S.eval.emptyNeg_closed)) = vacuum M
@@ -276,13 +280,16 @@ end SheetCuts
 attachment before localization. The two stacked endomorphisms and their
 images under the dg functor are computed (X 8096–8127). -/
 structure HorizontalPage (c : SheetCuts M) where
+  /-- Attach a framed stack with its prescribed signed banks and lift to the original page. -/
   attach : (Fin 11 → ℤ × ℤ) → ZerothHomotopy (Circle × Displacement K.cutY) →
     (S.eval.capNeg.obj S.eval.face.vacObj).H
   numerator : onEmpty (c.faceStack true) = attach (banks cores) (.mk (1, liftReading K.cutY cores))
   denominator : onEmpty (c.faceStack false) =
     attach (banks negCollars) (.mk (-1, liftReading K.cutY negCollars))
+  /-- Change of coefficients from the original face to the final localized face. -/
   base : DGFunctor S.eval.face.C M.Rf
   point : base.obj S.eval.face.vacObj = M.ptf
+  /-- Left-module map from the original page through the marked base change. -/
   pageMap : S.eval.capNeg.Hom (base.restrictLeft M.Kf)
   empty : atPoint (fun b => (M.Kf.obj b).H) point ((pageMap.app _).mapH
     ((S.eval.capNeg.obj _).cls S.eval.emptyNeg S.eval.emptyNeg_closed)) = vacuum M
