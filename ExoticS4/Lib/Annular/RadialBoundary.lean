@@ -68,8 +68,8 @@ def upperAdjointRoot (k : Type) [Field k] : TracelessMatrices k :=
 /-- The marked root vector is nonzero. -/
 theorem upperAdjointRoot_ne_zero (k : Type) [Field k] : upperAdjointRoot k ≠ 0 := by
   intro h
-  exact one_ne_zero (by simpa [upperAdjointRoot] using
-    congrArg (fun M : TracelessMatrices k => M.val 0 1) h)
+  have hz := congrArg (fun M : TracelessMatrices k => M.val 0 1) h
+  simp [upperAdjointRoot] at hz
 
 /-- Use the same standard derived localization for underlying vector spaces. -/
 scoped instance instDerivedVectorSpaces (k : Type) [Field k] :
