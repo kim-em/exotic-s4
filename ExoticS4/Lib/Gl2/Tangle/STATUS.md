@@ -237,6 +237,66 @@ framing-correction and exterior conventions of `blueprint/blueprint-movies.md` s
 apply. No discrepancy with F lines 1272–1283 or ETW's stated normalization was found;
 the gap recorded here is in the formal implementation.
 
+## Finite recuts and MM1–MM15 presentation audit (mmB, #312)
+
+`Movie/Recut.lean` now constructs finite web cylinders and their signed-cube
+chain isomorphisms. There is no arbitrary chain-iso constructor. The finite
+resolution permutation, arc labels, subdivisions and quantum offsets are stored;
+identity/composition and every PR #222 placement/context law are proved.
+`RecutSaddle.lean` proves the successor-table, forward/reverse and signed matrix
+squares. `RecutCrossing.lean` constructs recuts through either signed crossing
+from those squares, without asking the caller for an edge-commutation proof.
+
+`RecutGeometry.lean` retains a separate GM `AdditionalKind.planarIsotopy`
+template in the movie event. This is a bridge, **not** an implementation of the
+geometric templates. Actual paths, planar embeddings, rel-end collars, blue
+orientations and full framing remain unconstructed here. A web permutation
+contains no planar embedding and cannot certify such a path by itself.
+
+The audit concerns the actual current clips, not inferred geometric completeness:
+
+| Row | Recut use or avoidance in the current implementation |
+| --- | --- |
+| MM1 | Same-site R1 insertion/removal uses one exact strand endpoint; no recut needed for this presented pair. Geometric variants still require witnessed transport. |
+| MM2 | Same-site R1 removal/insertion uses one exact curl cube; no endpoint recut. Cancellation/delooping is a homotopy reduction, not a recut. |
+| MM3 | Same-site R2 insertion/removal uses one exact matching endpoint; no recut. |
+| MM4 | Same-site R2 removal/insertion uses one exact bigon. Retained-cut bending and contraction are explicitly specified; they do not identify a different event placement. |
+| MM5 | Fixed braid words avoid recuts for the named R3/inverse formal clips. No evaluator/comparison or general planar-variant proof is supplied by these clips. |
+| MM6 | No full clip: overlapping R2/R3 placements and common intermediate scenes still need construction; net R2 count zero does not eliminate this obligation. |
+| MM7 | Essential recuts exposed by #299. #312 gives concrete returning-arc programs, exact e2 vertex tables and e3; e1/e2 chain assembly, actual geometric paths and the two-entry composite test remain. |
+| MM8 | No full clip: the curl/R2/R3 placements require common presentations and witnesses; the event word's balanced R2 count proves no sufficiency. |
+| MM9 | Only local R2 coefficients/bent tests are proved. The overlapping one-/three-crossing presentations and their recuts remain; a same-site round trip is not this move. |
+| MM10 | No full eight-R3 clip. Six-crossing/four-strand intermediate scenes and all placement cylinders remain; a braid-only equivalence is insufficient. |
+| MM11 | Already uses explicit stationary subdivision and equal-successor-table events, in both directions. Presentation change was handled by a move-specific event family, not by a literal identity between different endpoints. The generic recut API does not silently replace those proofs or add geometric paths. |
+| MM12 | Already uses explicit two-circle exchange and closed-core subdivision/relabel cylinders in `MM12Transport`; decorated clips retain a raw minus sign. This is real algebraic presentation transport, not proof of all oriented path witnesses or ETW normalization. |
+| MM13 | Full placed curl/saddle clips remain open; closed R1/saddle tools and the separate sign audit do not supply every common scene. |
+| MM14 | Merged #308 gives eight circle-bearing R2 birth/death placements and reduced cup/cap maps. Its endpoint comparison still needs identification with the actual geometric planar cylinder; this is a concrete remaining recut obligation. |
+| MM15 | Full placed R2/saddle clips and R3 cone comparison remain open, including endpoint presentations. |
+
+For the concrete MM7 candidate, `secondPerm` fixes the three remaining cut
+connections and `secondEnd` retains the positive crossing's true arc. Two
+subdivisions on the first curl's true returning arc, followed by
+`returningArcLabels`, give the actual second R1 source vertices with common
+quantum offset +1 (`returningRecut`, `first_vertex`, `second_vertex`). The second
+R1 target has exactly the retained-left-cut antiparallel bigon vertices
+(`e2_vertex`). The final shifted matching equals the initial strand
+(`final_complex`, constructed `e3`). These verified finite tables are progress
+beyond #299's unspecified e1/e2 input, but not their chain-square assembly or a
+full movie. Neither MM7 nor MM9 is DONE, and #256/#269's homotopy tests are not
+claimed to have been applied to an unconstructed clip.
+
+No new admission or axiom is introduced. The generic `CubeRecut.edge` and GM
+geometric witness are explicit input obligations; the crossing subdivision
+instances discharge their edges using proved matrix formulas. No paper
+contradiction found: Bar-Natan text 1279–1290 requires the actual clip maps,
+Figure 12 at 1298–1319 requires common initial/final scenes, and 1418–1427 gives
+Type II invariance up to sign. F 1272–1283 and 1295–1302 still require the signed
+geometric functor and bending compatibility, not just these finite tables.
+
+Validation for #312: full build after integrating main passed (24369 jobs), aggregate
+lint passed, and 18 core declarations were axiom-audited: only `propext`,
+`Classical.choice` and `Quot.sound`, with no `sorryAx`.
+
 ## Design
 
 Layer 1 (`ExoticS4/Lib/Gl2/{Colour,Arc,Basis}.lean`) builds the arc algebra in the colouring
@@ -981,6 +1041,89 @@ or certificate is asserted; no admissions were added. The stop condition defers
 MM9, whose event word has weight zero and is not ruled out by this invariant.
 MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
 1279–1290, 1418–1427; F 1272–1283, 1295–1302).
+
+## R10 normal comparison and Morse phases (mmA, PR #317)
+
+`SweepAround/OrientationDictionary.lean` proves a determinant-based normal
+comparison for actual planar tangent/white-side vectors, its transformation
+under positive/negative determinant coordinate changes and blue reversal, and
+marked-dot naturality for the actual relabel/subdivision/inverse-subdivision
+cylinders. `normal_r1_tests` passes both k7 tests conditional on negative strand
+and positive circle resolved-facet comparisons. This condition has not been
+proved for the actual MWW oriented web. `phase_sphere` and `dual_sphere_ne`
+show that dualizing a circle dot requires an accompanying cup/cap phase;
+`dual_sphere_two_gauges` shows the local ambiguity. `R10.testPhase_same_ne`
+requires opposite phases for exchanged placements, without defining an evaluator.
+
+The shared usage note is `blueprint/orientation-dictionary.md`. mmC retains MM13;
+mmB retains finite recuts and their independent geometric path witnesses. The
+red-completion comparison foams and their detecting evaluations (BHPW §4.2,
+local text lines 1136–1196), full event normalization, and spherical transport
+remain unconstructed. R10 remains REPAIR, TRL 5 unchanged. No ETW functor is
+assumed, no geometric instance or sign choice is asserted, and no new admission
+is introduced by this module.
+
+## Equal-degree integral local Hom lines (k1d, #323)
+
+Import `Movie/IntegralHom.lean`. `FoamCat.matchingHomEquiv`,
+`curlStrandHomEquiv` and `swapArcsHomEquiv` identify the actual degree-zero
+endomorphism modules with the original coefficient ring `k`, for any common
+quantum shift. Their hypotheses are the existing pigment setup and injectivity
+of `algebraMap k R`; the integral versions require only characteristic zero
+of `R`. The spanning theorem is supplied by merged #234, rather than requested
+as a new assumption. `curlStrand_scalar` uses the actual `curlStrandIso`
+subdivision cylinder to transport the one-arc interval bound.
+
+`matchingSimple`, `curlStrandSimple`, `swapArcsSimple` and the two named
+`*_certificate` theorems supply the single-term simplicity targets with positive
+identity generators. `scalar_existsUnique` proves scalar uniqueness.
+`identityHomEquiv_entry` and `identityHomEquiv_eq_one_iff` convert an admissible
+raw matrix coefficient into the integral coordinate and its coefficient-one test.
+The three `compare_*_programs` theorems attach these proved Hom lines to the
+existing computed Gaussian/delooping programs; no base-Hom equivalence parameter
+remains in these concrete wrappers. `localHomEquivOfIso` also handles two
+presentations related by a displayed actual cylinder.
+
+These are local interval/matching results, including their subdivision cylinders.
+The circle obstruction in `Movie/HomScope.lean` still applies to an unrestricted
+exterior. This does not construct missing geometric clips, ETW identifications,
+or cancellation programs for the open movie cases. General matching-to-matching
+integrality, the reduced category equivalence and the dg comparison remain open.
+No new sorry or rank assumption is used. No discrepancy was found in F lines
+1201–1232 or 1272–1283.
+
+
+## All-degree matching normal form and homogeneous reduction (k1d, #338)
+
+`MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
+corollary `matchingNormalForm`: every actual generated foam between fully cut
+matching webs decodes into the homogeneous arc lattice in the same degree.
+Together with #191's constructive lower inclusion this proves surjectivity of
+`arcToFoam` and the original-ring linear equivalence `arcFoamEquiv` in every
+quantum degree. `arcFoamEquiv_symm_val` is the actual normalized diagonal decoder.
+The result is proved for all fully cut permutation webs; the noncrossing family
+of F Lemma 2.2 is an immediate specialization. No arbitrary-web normal form is assumed.
+
+The proof closes the source against itself, so it becomes a union of one-arc
+circles and the target has the relative-permutation cycles. Applying #234's
+integral closed-state preservation to the lowest source state gives exactly the
+arc lattice, including the bending shift. It uses the generated Morse lattice,
+homogeneous dot reduction, Frobenius trace and graded saddle product; no foam/MOY
+rank or freeness input is imported.
+
+The comparison preserves the exact degree-four relation:
+`arcFoamEquiv_map_teeRelation` and `reducedArcFoamEquiv` identify the homogeneous
+module quotients. `reducedMatchingHomEquiv` then identifies that arc quotient
+with the Hom module of the **actual** `FoamCat₀` quotient category, at arbitrary
+source/target quantum shifts. Its representative formula is
+`reducedMatchingHomEquiv_mk`. This is not merely an ambient matrix quotient.
+
+The identification with the existing total `Arc₀` category and its bigraded
+dg category remains open: it still needs the homogeneous quotient/graded-basis
+identification and compatibility after assembling the quantum direct sums.
+No new sorry, rank assumption, coefficient extension or transcendence assumption
+is needed for the results in this increment. No discrepancy was found in F
+lines 1196–1200 or 1201–1232.
 
 
 ## Integral degree-zero matching spanning (K.1c, k1d)
