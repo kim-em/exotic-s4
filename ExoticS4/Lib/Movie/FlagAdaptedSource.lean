@@ -146,6 +146,58 @@ private theorem fderiv_sourceChart {V : Type*} [NormedAddCommGroup V] [NormedSpa
   rw [fderiv_comp_chartAt_symm]
   rfl
 
+/-- Any colliding pair in the closure of the actual distinct multisheet locus
+lies over a projected branch. A projected immersion gives uniform local
+injectivity at nearby outer times, so regular pairs are excluded from every
+partial diagonal of the compactification (F l.599–601, S8 §5). -/
+theorem isBranch_of_mem_closure_multiple_of_collision (A : FlagFamily M)
+    {k : ℕ} {q : ℝ × (Fin k → M)} (hq : q ∈ closure (A.multiple k))
+    {i j : Fin k} (hij : i ≠ j) (hcol : q.2 i = q.2 j) :
+    A.IsBranch q.1 (q.2 i) := by
+  classical
+  intro hImm
+  let p := q.2 i
+  let c := chartAt FlagSourcePlane p
+  let a := (q.1, c p)
+  let f (z : ℝ × FlagSourcePlane) := A.projection z.1 (c.symm z.2)
+  let O := (univ : Set ℝ) ×ˢ c.target
+  have hO : IsOpen O := isOpen_univ.prod c.open_target
+  have ha : a ∈ O := ⟨mem_univ _, c.map_source (mem_chart_source _ _)⟩
+  have hf : ContDiffOn ℝ ∞ f O :=
+    contDiff_fst.fun_comp_contDiffOn (contDiffOn_family_chart A.smooth p)
+  obtain ⟨g, hg, _, hEq⟩ := exists_contDiff_extension_near_compact hf hO
+    (isCompact_singleton (x := a)) (singleton_subset_iff.mpr ha)
+  have hgEq := hEq a (mem_singleton a)
+  have hSlice : (fun u => g (q.1, u)) =ᶠ[𝓝 (c p)] fun u => f (q.1, u) :=
+    hgEq.comp_tendsto (show ContinuousAt (fun u : FlagSourcePlane => (q.1, u)) (c p)
+      from (continuous_const.prodMk continuous_id).continuousAt).tendsto
+  have hgImm : Injective (fderiv ℝ (fun u => g (a.1, u)) a.2) :=
+    (hSlice.fderiv_eq (𝕜 := ℝ)).symm ▸
+      ((fderiv_sourceChart (A.projection q.1) p).symm ▸ hImm)
+  obtain ⟨N, hN, haN, hinj⟩ := exists_noDoublePoints_near_immersion hg a hgImm
+  let track (l : Fin k) (z : ℝ × (Fin k → M)) := (z.1, c (z.2 l))
+  have hNear (l : Fin k) (hl : q.2 l = p) : ∀ᶠ z in 𝓝 q,
+      z.2 l ∈ c.source ∧ track l z ∈ N ∧ g (track l z) = A.projection z.1 (z.2 l) := by
+    have hsrc : q.2 l ∈ c.source := hl.symm ▸ mem_chart_source FlagSourcePlane p
+    have hc : ContinuousAt (fun z : ℝ × (Fin k → M) => z.2 l) q :=
+      ((continuous_apply l).comp continuous_snd).continuousAt
+    have hc' : ContinuousAt (fun z : ℝ × (Fin k → M) => c (z.2 l)) q :=
+      ContinuousAt.comp' (f := fun z : ℝ × (Fin k → M) => z.2 l) (x := q)
+        (c.continuousAt hsrc) hc
+    have ht₀ : ContinuousAt (track l) q := continuous_fst.continuousAt.prodMk hc'
+    have ht : Tendsto (track l) (𝓝 q) (𝓝 a) := by
+      simpa only [track, a, hl] using ht₀.tendsto
+    exact ((hc.tendsto.eventually (c.open_source.mem_nhds hsrc)).and
+      ((ht.eventually (hN.mem_nhds haN)).and (ht.eventually hgEq))).mono fun z ⟨hz, hzN, he⟩ =>
+        ⟨hz, hzN, he.trans (congrArg (A.projection z.1) (c.left_inv hz))⟩
+  have hNo : ∀ᶠ z in 𝓝 q, z ∉ A.multiple k := by
+    filter_upwards [hNear i rfl, hNear j hcol.symm] with z hi hj
+    intro hz
+    exact hij (hz.1 (c.injOn hi.1 hj.1
+      (hinj z.1 _ _ hi.2.1 hj.2.1 (hi.2.2.trans ((hz.2 i j).trans hj.2.2.symm)))))
+  obtain ⟨z, hn, hz⟩ := mem_closure_iff_nhds.mp hq _ hNo
+  exact hn hz
+
 omit [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] in
 /-- Even at a critical point of movie height, an immersed source plane has a
 regular projected scalar coordinate, since the omitted depth is one-dimensional
