@@ -47,6 +47,25 @@ attribute [local instance] PhysicalBallMovie.topology PhysicalBallMovie.charts
 
 variable (b : BallReadingContext S) (catalogue : FlagModelCatalogue)
 
+/-- Analytic local coverage of this physical movie. No presentations or
+marked comparison steps occur in these fields (F l.587–601). -/
+structure PhysicalBallMovie.Classified {F G : Filling H X o c} (D : PhysicalBallMovie b F G) :
+    Prop where
+  faces : ∀ (k : Fin 7) z, z ∈ configurationCore D.family k →
+    ∃ U ∈ 𝓝 z, (exceptionalTimesIn D.family (k := k) U).Finite
+  slices : ∀ s ∈ Icc (0 : ℝ) 1, D.family.IsNonexceptional s → RegularFlagSlice D.family s
+  separated : Function.Injective (fun e : ExceptionalPoint D.family => e.parameter)
+  models : FlagModelLocalData catalogue D.family
+
+/-- The existing analytic genericity and local chart interfaces suffice
+for the geometric fields on a supplied physical movie (F l.587–601). -/
+theorem PhysicalBallMovie.classified_of_generic {F G : Filling H X o c}
+    (D : PhysicalBallMovie b F G) (generic : FlagGeneric D.family)
+    (models : FlagModelLocalData catalogue D.family) : PhysicalBallMovie.Classified b catalogue D :=
+  ⟨fun _ _ _ => ⟨univ, univ_mem, (generic.finite_exceptional.image
+    (fun q : ExceptionalPoint D.family => q.parameter)).subset fun _ ⟨q,_,eq,_,_⟩ =>
+      ⟨q,mem_univ _,eq⟩⟩, generic.ordinary_slice, generic.separated_exceptional_times, models⟩
+
 /-- The outstanding geometric existence statement for normalized ends.
 The finite-configuration test allows every partition of the participating
 sources, including repeated-source faces (F l.587–601). -/
@@ -54,12 +73,7 @@ def ClassifiedBallMotions : Prop :=
   ∀ {F G : Filling H X o c}, b.HasProductCollars F → b.HasProductCollars G →
     ∀ (p : OrdinaryBallSlice b.chart.val F) (q : OrdinaryBallSlice b.chart.val G),
       p.WhitneyNormalized → q.WhitneyNormalized → RelativeBallIsotopic b.chart.val b.collars F G →
-      ∃ D : PhysicalBallMovie b F G,
-        (∀ (k : Fin 7) z, z ∈ configurationCore D.family k →
-          ∃ U ∈ 𝓝 z, (exceptionalTimesIn D.family (k := k) U).Finite) ∧
-        (∀ s ∈ Icc (0 : ℝ) 1, D.family.IsNonexceptional s → RegularFlagSlice D.family s) ∧
-        Function.Injective (fun e : ExceptionalPoint D.family => e.parameter) ∧
-        FlagModelLocalData catalogue D.family
+      ∃ D : PhysicalBallMovie b F G, PhysicalBallMovie.Classified b catalogue D
 
 /-- The single marked input for a supplied physical movie. Each calibrated
 cut represents the moving decorated filling. Endpoint recuts compare readings
@@ -84,19 +98,22 @@ structure CalibratedMarkedReadings {F G : Filling H X o c} (D : PhysicalBallMovi
 motions and a local marked calibration on each such movie (F l.587–601). -/
 theorem normalized_complete_of_classified (geometric : b.ClassifiedBallMotions catalogue)
     (marked : ∀ {F G : Filling H X o c} (D : PhysicalBallMovie b F G),
-      FlagModelLocalData catalogue D.family → Nonempty (b.CalibratedMarkedReadings catalogue D)) :
-    b.normalizedSyntax.Complete (fun F G => RelativeBallIsotopic b.chart.val b.collars F.val G.val) :=
+      PhysicalBallMovie.Classified b catalogue D →
+        Nonempty (b.CalibratedMarkedReadings catalogue D)) :
+    b.normalizedSyntax.Complete
+      (fun F G => RelativeBallIsotopic b.chart.val b.collars F.val G.val) :=
   fun m n _ _ hm hn motion => by
     obtain ⟨F,G,p,q,wp,wq,rm,rn,Φ,e,hΦ,_,outside,fixed⟩ :=
       b.exists_normalized_collared_comparison hm.2 hn.2 motion
-    obtain ⟨D,faces,slices,separate,models⟩ := geometric rm.1 rn.1 p q wp wq
+    obtain ⟨D,classified⟩ := geometric rm.1 rn.1 p q wp wq
       ⟨Φ,e,hΦ,outside,fixed⟩
-    obtain ⟨C⟩ := marked D models
+    obtain ⟨C⟩ := marked D classified
     obtain ⟨m',hm',left⟩ := C.initial (m := m) wp rm
     obtain ⟨n',hn',right⟩ := C.terminal (n := n) wq rn
     have start : D.family.IsNonexceptional 0 := fun e he => e.active.1.ne' he
     have finish : D.family.IsNonexceptional 1 := fun e he => e.active.2.ne he
-    have mid := compare_decorated_of_collision_faces faces slices separate models C.recut_step
+    have mid := compare_decorated_of_collision_faces classified.faces classified.slices
+      classified.separated classified.models C.recut_step
       C.same_cut C.ordinary C.exceptional le_rfl zero_le_one le_rfl start finish hm' hn'
     exact .trans m m' n (Relation.EqvGen.mono C.recut_step _ _ left)
       (.trans m' n' n mid (Relation.EqvGen.mono C.recut_step _ _ right))
