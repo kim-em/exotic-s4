@@ -1,5 +1,4 @@
-import ExoticS4.Paper.Characters.MatchedPoint
-import ExoticS4.Paper.Manifold.SatelliteBarGroups
+import ExoticS4.Paper.Characters.ConcreteBarPresentations
 
 /-!
 # Marked satellite presentations of the knot bars
@@ -57,5 +56,23 @@ def toBar : SatelliteKnotGroup p →* B.H i.castSucc :=
   lift_companion _ _ _ _ _ _ _ _ w
 
 end KnotBarPresentation.Satellite
+
+/-- The concrete knot-bar presentation reads both satellite constituents and their marked
+peripheral words definitionally (X 956–961, 984–989). -/
+def satelliteKnotBarSatellite (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂) (i : Fin 2) :
+    (satelliteKnotBarPresentation p₁ p₂ hp₁ hp₂ i).Satellite (![p₁, p₂] i) := by
+  refine Fin.cases ?zero (fun j => ?succ) i
+  case' succ =>
+    have hj : j = 0 := Subsingleton.elim _ _
+    subst j
+  all_goals
+    exact {
+      linkEquiv := MulEquiv.refl _
+      companionEquiv := MulEquiv.refl _
+      meridian := rfl
+      crossingMeridian := rfl
+      crossingLongitude := rfl
+      companionMeridian := rfl
+      companionLongitude := rfl }
 
 end ExoticS4.Characters.MatchedPoint
