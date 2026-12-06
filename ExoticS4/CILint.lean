@@ -899,6 +899,7 @@ import ExoticS4.Lib.Movie.DistantProjectionSites
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.EndpointSiteTests
 import ExoticS4.Lib.Movie.EndpointWhitney
 import ExoticS4.Lib.Movie.EventEndpointRecut
 import ExoticS4.Lib.Movie.ExactSpatialExtension
