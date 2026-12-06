@@ -223,3 +223,9 @@ The `ExoticS4.Characters.External` namespace has no remaining admitted declarati
 The tractable next input on this route is the uniform curve lower count. `PinSliceHasseWeilLowerBound` is a hypothesis consumed by `card_pin_tests_of_trace_charts`, `card_pin_large_order_tests_of_trace_charts` and `card_pin_projective_tests_of_trace_charts`. The last feeds `exists_pin_projective_prescriptions`. The affine boundary comparison is proved. The split Galois cover, Frobenius counts on the twists and their assembly into the one-sided place estimate are the remaining arithmetic steps. [Affine lower-count handoff](../ExoticS4/Paper/Characters/PinAffineLowerBound.lean) · [Frobenius fiber work #972](https://github.com/kim-em/exotic-s4/pull/972)
 
 Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).
+
+## Standard surface capping
+
+| Declaration | Textbook statement | Paper caller | Status |
+| --- | --- | --- | --- |
+| [`ExoticS4.External.DiffTop.exists_cappedSurface`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L27) | J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle | F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | standard, to be discharged |
