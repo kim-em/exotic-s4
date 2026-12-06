@@ -1,6 +1,6 @@
 import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.Generic
-import ExoticS4.Paper.Characters.GoodPrime
+import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Spikes.LinkGram
 
 /-!
@@ -85,6 +85,19 @@ theorem exists_periodic_pair (i N : ℕ) :
   obtain ⟨q, hqp, hq, hq42, hq41⟩ := exists_prime_congruent (a := 42) (pstar := 13) (ℓ := 41)
     (by decide) (by decide) (by decide) (by decide) i p
   exact ⟨p, q, hpN, hqp, hp, hq, hp40, hq42, hp41, hq41⟩
+
+/-- One interleaved sequence on the certified residue branches (X l.1330–1333).
+The arithmetic sequence exists unconditionally. M l.1637–1651 also requires
+the disk, sweep, seed and packet hypotheses at 41. -/
+noncomputable def periodicFamily : PrimePairFamily 41 40 42 7 13 :=
+  PrimePairFamily.ofUnboundedPairs exists_periodic_pair
+
+/-- The two signed filling powers on every member of the sequence agree with the
+reference powers at the same residue points (X l.1364–1376). -/
+theorem periodicFamily_powers (i : ℕ) :
+    w₁ ^ (-(2 * (periodicFamily.left i : ℤ))) = w₁ ^ (-14 : ℤ) ∧
+    w₂ ^ (-(2 * (periodicFamily.right i : ℤ))) = w₂ ^ (-26 : ℤ) :=
+  residue_periodic (periodicFamily.period_left i) (periodicFamily.period_right i)
 
 /-- The signed powers of the actual ordered detection parameters agree with the two
 tested branches (X l.1364–1376). -/
