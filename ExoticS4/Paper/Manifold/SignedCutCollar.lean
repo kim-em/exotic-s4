@@ -76,11 +76,15 @@ private theorem cutSaturation_zero_iff (t : ℝ) : cutSaturation t = 0 ↔ t = 0
 inequalities specify where the collar height has already reached each bank
 (X l.457–462, 711–715). -/
 structure SignedCutCollar (X : ClosedSmooth4) where
+  /-- The open collar chart containing the entire intended cut. -/
   middle : TopologicalSpace.Opens X
+  /-- The open region on the negative side, beyond the central collar. -/
   negativeBank : TopologicalSpace.Opens X
+  /-- The open region on the positive side, beyond the central collar. -/
   positiveBank : TopologicalSpace.Opens X
   cover : ∀ x : X, x ∈ middle ∨ x ∈ negativeBank ∨ x ∈ positiveBank
   disjoint_banks : Disjoint (negativeBank : Set X) positiveBank
+  /-- The signed coordinate on the collar, with zero level at the cut. -/
   height : X → ℝ
   smooth : ContMDiffOn (𝓡 4) 𝓘(ℝ, ℝ) ∞ height middle
   negative_overlap : ∀ x ∈ middle, x ∈ negativeBank → height x ≤ -(1 / 2 : ℝ)
