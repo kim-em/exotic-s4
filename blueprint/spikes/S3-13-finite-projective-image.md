@@ -1,5 +1,7 @@
 VERDICT: REPAIR. The individual group criterion and the bar 12 link-zone word test pass. Realizing its hypotheses at the marking test points of unbounded field size remains open.
 
+The [S3-13 follow-up](S3-13-large-field-words.md) gives a mathematical word test in all sufficiently large test degrees using the existing split meridians and fixed-point counting.
+
 ## Quantifiers and the bar 12 test
 
 X l.1537–1551 takes any prescribed finite number of test points, allows additional nonempty open restrictions, and needs the individual image in every zone of each selected point over sufficiently large finite fields. The Lean criterion works for any field with a basis over its prime field of positive characteristic and any group representation into SL₂. It assumes actual words yielding both opposite transvections for every basis parameter in a common basis of the two-dimensional representation. The words may depend on the point and the parameter. Their lifts may have either sign. The subgroup of parameters in each root direction is additive and therefore a prime-field subspace. This recovers the two full root subgroups. Elementary generation gives the projective surjection and the center calculation gives the word for each determinant-one matrix up to sign. [Uniform criterion](../../ExoticS4/Paper/Characters/FiniteProjectiveImage.lean)
