@@ -33,7 +33,9 @@ theorem contDiffAt_morseSheetEquation (A : FlagFamily M) (s : ℝ) (x : Fin 2 �
     ((isOpen_univ.prod c.open_target).mem_nhds hc)
   have hH : ContDiffAt ℝ ∞ (uncurry fun (w : ℝ × (Fin 2 → FlagSourcePlane)) =>
       A.heightInChart (x 0) w.1) (z, node z) :=
-    he.fst.snd.snd.comp (f := fun u : (ℝ × (Fin 2 → FlagSourcePlane)) × FlagSourcePlane => (u.1.1, u.2)) (z, node z) (contDiffAt_fst.fst.prodMk contDiffAt_snd)
+    he.fst.snd.snd.comp
+      (f := fun u : (ℝ × (Fin 2 → FlagSourcePlane)) × FlagSourcePlane => (u.1.1, u.2))
+      (z, node z) (contDiffAt_fst.fst.prodMk contDiffAt_snd)
   exact (A.contDiffAt_multipleDifference s x).prodMk
     (hH.fderiv ((contDiffAt_apply ℝ _ 0 z.2).comp z contDiffAt_snd) (by simp))
 
@@ -48,7 +50,8 @@ theorem MorseSheetRegular.eventually_eq_of_equation_eq {A : FlagFamily M} {s : �
       Module.finrank ℝ ((Fin 1 → FlagProjectionSpace) × (FlagSourcePlane →L[ℝ] ℝ)) := by
     simp [ContinuousLinearMap.dual_finrank_eq, FlagSourcePlane, FlagProjectionSpace,
       Module.finrank_pi_fintype, Module.finrank_prod]
-  obtain ⟨L, hL⟩ := (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr h.passage
+  obtain ⟨L, hL⟩ :=
+    (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr h.passage
   have hsm := A.contDiffAt_morseSheetEquation s x
   have hd : HasStrictFDerivAt (A.morseSheetEquation x) (L : _ →L[ℝ] _) z :=
     hsm.hasStrictFDerivAt (hL.symm ▸ (hsm.differentiableAt (by simp)).hasFDerivAt) (by simp)
@@ -65,7 +68,8 @@ theorem heightInChart_fderiv_eq_zero_iff (A : FlagFamily M) (p : M) (s : ℝ)
   have h := TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm_eq_zero
     (I := 𝓘(ℝ, FlagSourcePlane)) (f := A.height s) (x := p) (y := c.symm y)
     (by rw [extChartAt_source]; exact c.map_target hy)
-  rw [TauCeti.extChartAt_model_symm_eq_chartAt_symm, TauCeti.extChartAt_model_apply_eq_chartAt_apply,
+  rw [TauCeti.extChartAt_model_symm_eq_chartAt_symm,
+    TauCeti.extChartAt_model_apply_eq_chartAt_apply,
     show chartAt FlagSourcePlane p (c.symm y) = y from c.right_inv hy] at h
   exact h.symm
 
@@ -102,7 +106,8 @@ private theorem continuousAt_pairCoordinates (q : ℝ × (Fin 2 → M)) :
 omit [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] in
 private theorem eventually_in_pairCharts (q : ℝ × (Fin 2 → M)) :
     ∀ᶠ w in 𝓝 q, ∀ i, w.2 i ∈ (chartAt FlagSourcePlane (q.2 i)).source :=
-  eventually_all.mpr fun i => ((continuous_apply i).comp continuous_snd).continuousAt.tendsto.eventually
+  eventually_all.mpr fun i =>
+    ((continuous_apply i).comp continuous_snd).continuousAt.tendsto.eventually
     ((chartAt FlagSourcePlane (q.2 i)).open_source.mem_nhds (mem_chart_source _ _))
 
 private theorem incidence_iff_equation_zero (A : FlagFamily M) (x : Fin 2 → M)
@@ -120,7 +125,8 @@ theorem isClosed_morseSheetIncidence (A : FlagFamily M) : IsClosed A.morseSheetI
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro q hq
   have hn := mt (A.incidence_iff_equation_zero q.2 q (fun i => mem_chart_source _ _)).mpr hq
-  have hcont := (A.contDiffAt_morseSheetEquation q.1 q.2).continuousAt.comp' (f := pairCoordinates q.2) (x := q)
+  have hcont := (A.contDiffAt_morseSheetEquation q.1 q.2).continuousAt.comp'
+    (f := pairCoordinates q.2) (x := q)
     (continuousAt_pairCoordinates q)
   exact ((hcont.eventually_ne hn).and (eventually_in_pairCharts q)).mono fun w ⟨h, hc⟩ hm =>
     h ((A.incidence_iff_equation_zero q.2 w hc).mp hm)

@@ -156,7 +156,8 @@ theorem MorseBranchKernelRegular.eventually_no_distinct_morseSheet {A : FlagFami
   have hzero := (A.heightInChart_fderiv_eq_zero_iff p w.1 (c.map_source hc₀)).mpr hh
   have hslice : (fun u => (readHeight ∘ P) (w.1, u)) =ᶠ[𝓝 (c (w.2 0))] A.heightInChart p w.1 :=
     hH₀.comp_tendsto ((continuous_const.prodMk continuous_id).continuousAt.tendsto)
-  have hdiff := fderiv_slice_right ((readHeight.contDiff.comp hP).differentiable (by simp) (track 0 w))
+  have hdiff := fderiv_slice_right
+    ((readHeight.contDiff.comp hP).differentiable (by simp) (track 0 w))
   have he := hw rfl ((h₀.trans hp₀).trans (hm.1.symm.trans (h₁.trans hp₁).symm)) fun v =>
     (DFunLike.congr_fun hdiff.symm v).trans (DFunLike.congr_fun (hslice.fderiv_eq.trans hzero) v)
   exact c.injOn hc₁ hc₀ (congrArg Prod.snd he).symm
@@ -178,7 +179,8 @@ theorem finite_distinct_morseSheetIncidence [T2Space M] (A : FlagFamily M)
     have hs := hw.2
     refine ⟨?_, ?_⟩
     · intro i j hij
-      fin_cases i <;> fin_cases j <;> first | rfl | exact (hs.2 hij).elim | exact (hs.2 hij.symm).elim
+      fin_cases i <;> fin_cases j <;>
+        first | rfl | exact (hs.2 hij).elim | exact (hs.2 hij.symm).elim
     · intro i j
       fin_cases i <;> fin_cases j <;> first | rfl | exact hs.1.1 | exact hs.1.1.symm
   change S.Finite
@@ -217,7 +219,8 @@ theorem finite_mixedMorse_exceptionalPoints [T2Space M] (A : FlagFamily M)
       x 1 ≠ x 0 → A.MorseSheetRegular s x)
     (hb : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, A.IsBranch s p → A.IsHeightCritical s p →
       A.MorseBranchKernelRegular s p) :
-    {e : ExceptionalPoint A | e.kind = .sheetAtHeightExtremum ∨ e.kind = .sheetAtHeightSaddle}.Finite := by
+    {e : ExceptionalPoint A | e.kind = .sheetAtHeightExtremum ∨
+      e.kind = .sheetAtHeightSaddle}.Finite := by
   classical
   let K := Icc (0 : ℝ) 1 ×ˢ univ.pi (fun _ : Fin 2 => A.core)
   have hK : IsCompact K := isCompact_Icc.prod (isCompact_univ_pi fun _ => A.compact_core)
@@ -227,7 +230,8 @@ theorem finite_mixedMorse_exceptionalPoints [T2Space M] (A : FlagFamily M)
   let encode (e : ExceptionalPoint A) := (e.parameter, e.height, e.sources, e.kind)
   have hinj : Injective encode := by
     rintro ⟨⟨s,t,T,_,_,_⟩,_,k,_⟩ ⟨⟨s',t',T',_,_,_⟩,_,k',_⟩ he
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := (show s = s' ∧ t = t' ∧ T = T' ∧ k = k' by simpa [encode] using he)
+    obtain ⟨rfl, rfl, rfl, rfl⟩ :=
+      (show s = s' ∧ t = t' ∧ T = T' ∧ k = k' by simpa [encode] using he)
     rfl
   let read (b : (ℝ × (Fin 2 → M)) × ExceptionalKind) :=
     (b.1.1, A.height b.1.1 (b.1.2 0), ({b.1.2 0, b.1.2 1} : Finset M), b.2)
@@ -238,11 +242,14 @@ theorem finite_mixedMorse_exceptionalPoints [T2Space M] (A : FlagFamily M)
   have hw : ∃ p q, (e.sources : Set M) = {p, q} ∧ p ≠ q ∧ A.IsHeightCritical e.parameter p ∧
       A.projection e.parameter p = A.projection e.parameter q := by
     rcases he with he | he
-    · exact mixedMorse_sites (he ▸ e.incidence : e.toFlagConfiguration.IsExceptional .sheetAtHeightExtremum)
-    · exact mixedMorse_sites (he ▸ e.incidence : e.toFlagConfiguration.IsExceptional .sheetAtHeightSaddle)
+    · exact mixedMorse_sites
+        (he ▸ e.incidence : e.toFlagConfiguration.IsExceptional .sheetAtHeightExtremum)
+    · exact mixedMorse_sites
+        (he ▸ e.incidence : e.toFlagConfiguration.IsExceptional .sheetAtHeightSaddle)
   obtain ⟨p, q, hs, hn, hc, hP⟩ := hw
   have hp : p ∈ e.sources := show p ∈ (e.sources : Set M) from hs.symm ▸ mem_insert _ _
-  have hq : q ∈ e.sources := show q ∈ (e.sources : Set M) from hs.symm ▸ mem_insert_of_mem _ (mem_singleton _)
+  have hq : q ∈ e.sources := show q ∈ (e.sources : Set M) from
+    hs.symm ▸ mem_insert_of_mem _ (mem_singleton _)
   have hcore (i : Fin 2) : (![p,q] i) ∈ A.core := by
     fin_cases i
     · exact e.in_core hp
