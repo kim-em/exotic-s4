@@ -33,8 +33,9 @@ MWW Theorem 5.2 states that Khovanov-Rozansky homology is a lasagna algebra, and
 functorial invariant of links in `S³` satisfying monoidality and the sweep-around move extends to
 one; that construction is the interface to `ExoticS4/Lib/Gl2`.
 
-Gradings are not recorded: `H ℓ` is a plain `k`-module. The bigrading of MWW l.1746 can be added
-as extra structure on a lasagna algebra without changing the module.
+Here `H ℓ` is a plain `k`-module and reindexing transports the individual labels.
+For the signed symmetry of F l.203–206, 1283, odd factors require Koszul transport in both
+the isotopy and substitution relations. See `blueprint/spikes/U01.md` for the split trefoil test.
 
 ## The module
 
