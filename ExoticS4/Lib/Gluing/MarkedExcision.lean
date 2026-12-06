@@ -27,10 +27,9 @@ open scoped TensorProduct
 variable {k : Type} [Field k] {X : ClosedSmooth4} {cut : Cut X}
   {o : X.Orientation} {T : ThomModel} {S : cut.Seam}
 
-/-- The two bank actions and the comparison for a specified collared cut (F l.254–266).
-Configurations are the selected admissible framed lifted profiles. In a strict model
-the comparison is a dg functor on the relative bar, with its signed stacking law. -/
-structure MarkedExcision (F : FaceTheory k o cut T) (C : S.ProductCollar) where
+/-- The band and both bank actions for a collared cut, with their admissible
+framed lifted profiles and generating tangles (F l.254–266). -/
+structure MarkedBanks (k : Type) [Field k] (T : ThomModel) (C : S.ProductCollar) where
   /-- The band bicategory of the joining surface. -/
   bands : DGBicat k
   /-- The selected admissible configurations, with their geometry and complete lifts. -/
@@ -60,6 +59,10 @@ structure MarkedExcision (F : FaceTheory k o cut T) (C : S.ProductCollar) where
     S.PieceTangle .pos (profile p) → (positive.Cat p).Obj
   neg_generate : ∀ p, (negative.Cat p).Generates (Set.range (negObj p))
   pos_generate : ∀ p, (positive.Cat p).Generates (Set.range (posObj p))
+
+/-- Excision for the marked banks with values in the specified face (F l.254–266). -/
+structure MarkedExcision (F : FaceTheory k o cut T) (C : S.ProductCollar)
+    extends MarkedBanks k T C where
   /-- The comparison out of the signed relative category of the two banks. -/
   compare : DGFunctor (bands.relTensor negative positive) F.C
   compare_ff : compare.IsQuasiFullyFaithful
