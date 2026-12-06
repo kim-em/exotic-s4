@@ -174,14 +174,20 @@ theorem MatchedPin.jointToVacuumFractions_map {B : BarGroups} (p : MatchedPin k 
   IsLocalization.map_eq (M := Submonoid.powers p.jointTest) (T := p.vacuumDenominators)
     (Q := p.vacuumFractions) (g := RingHom.id _) _ f
 
-/-- The full one-color pin action follows from the joint units already required by
-`VacuumSewing.pinned`. Each cap uses the class obtained by evaluating the same
-vacuum action on the identity (X l.2014–2024, 3161–3170, F l.3151–3158). -/
-noncomputable def VacuumPinAction.ofPinned (S : VacuumSewing G K pin) : VacuumPinAction S :=
+/-- Extra exterior localization for a model that also inverts the page tests on
+`Y`. X l.3390–3395, 3737–3741 requires only the original leg fractions there. -/
+def VacuumSewing.ExteriorPinned (S : VacuumSewing G K pin) : Prop :=
+  ∀ d ∈ pin.vacuumDenominators,
+    IsUnit (S.vacuumAction (MvPolynomial.map (algebraMap ℚ k) d))
+
+/-- If the exterior model has this extra localization, its two cap actions
+read the same vacuum class (F l.3155–3158). -/
+noncomputable def VacuumPinAction.ofPinned (S : VacuumSewing G K pin)
+    (hR : S.ExteriorPinned) : VacuumPinAction S :=
   letI := DGCat.cohEndRing S.R S.pt
   let D := pin.vacuumDenominators
   let h : ∀ d : D, IsUnit (S.vacuumPolynomialClass d) := fun d =>
-    (S.vacuumPolynomialClass_isUnit_iff d).mpr (S.pinned d d.property)
+    (S.vacuumPolynomialClass_isUnit_iff d).mpr (hR d d.property)
   let fractions := S.vacuumFractionClasses D h
   { coefficients := S.vacuumRegularAction.comp fractions
     extends_action := fun f =>
@@ -203,31 +209,33 @@ noncomputable def VacuumPinAction.ofPinned (S : VacuumSewing G K pin) : VacuumPi
 
 /-- The full vacuum action restricts to the action derived from the marked
 single-test cone (F l.3155–3163, X l.3161–3170). -/
-theorem VacuumPinAction.ofPinned_restrict {S : VacuumSewing G K pin} (Q : S.JointVacuumCone) :
-    (ofPinned S).coefficients.comp pin.jointToVacuumFractions = Q.coefficients := by
+theorem VacuumPinAction.ofPinned_restrict {S : VacuumSewing G K pin}
+    (hR : S.ExteriorPinned) (Q : S.JointVacuumCone) :
+    (ofPinned S hR).coefficients.comp pin.jointToVacuumFractions = Q.coefficients := by
   apply IsLocalization.ringHom_ext (Submonoid.powers pin.jointTest)
   apply RingHom.ext
   intro f
-  change (ofPinned S).coefficients (pin.jointToVacuumFractions (algebraMap _ _ f)) =
+  change (ofPinned S hR).coefficients (pin.jointToVacuumFractions (algebraMap _ _ f)) =
     Q.coefficients (algebraMap _ _ f)
-  rw [pin.jointToVacuumFractions_map, (ofPinned S).extends_action, Q.extends_action]
+  rw [pin.jointToVacuumFractions_map, (ofPinned S hR).extends_action, Q.extends_action]
 
 /-- Both cap actions agree under restriction along this same fraction-ring comparison
 (F l.3155–3158, X l.3161–3168). -/
-theorem VacuumPinAction.ofPinned_restrict_caps {S : VacuumSewing G K pin} (Q : S.JointVacuumCone) :
-    (ofPinned S).rightAction.comp pin.jointToVacuumFractions = Q.rightAction ∧
-      (ofPinned S).leftAction.comp pin.jointToVacuumFractions = Q.leftAction := by
+theorem VacuumPinAction.ofPinned_restrict_caps {S : VacuumSewing G K pin}
+    (hR : S.ExteriorPinned) (Q : S.JointVacuumCone) :
+    (ofPinned S hR).rightAction.comp pin.jointToVacuumFractions = Q.rightAction ∧
+      (ofPinned S hR).leftAction.comp pin.jointToVacuumFractions = Q.leftAction := by
   have h (f : pin.jointFractions) :
-      (ofPinned S).coefficients (pin.jointToVacuumFractions f) = Q.coefficients f :=
-    DFunLike.congr_fun (ofPinned_restrict Q) f
+      (ofPinned S hR).coefficients (pin.jointToVacuumFractions f) = Q.coefficients f :=
+    DFunLike.congr_fun (ofPinned_restrict hR Q) f
   constructor
   · exact RingHom.ext fun f => LinearMap.ext fun x => by
-      change (ofPinned S).rightAction (pin.jointToVacuumFractions f) x = Q.rightAction f x
-      rw [(ofPinned S).right_eq, Q.right_eq, h f]
+      change (ofPinned S hR).rightAction (pin.jointToVacuumFractions f) x = Q.rightAction f x
+      rw [(ofPinned S hR).right_eq, Q.right_eq, h f]
       rfl
   · exact RingHom.ext fun f => LinearMap.ext fun x => by
-      change (ofPinned S).leftAction (pin.jointToVacuumFractions f) x = Q.leftAction f x
-      rw [(ofPinned S).left_eq, Q.left_eq, h f]
+      change (ofPinned S hR).leftAction (pin.jointToVacuumFractions f) x = Q.leftAction f x
+      rw [(ofPinned S hR).left_eq, Q.left_eq, h f]
       rfl
 
 variable {S : VacuumSewing G K pin} {M : PolygonModule S}
