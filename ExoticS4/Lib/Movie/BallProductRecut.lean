@@ -204,9 +204,9 @@ theorem exists_common_admission_refining_patches (b : BallReadingContext S)
     (hFG : RelativeBallIsotopic b.chart.val W F G)
     (hF : b.admissible F) (hG : b.compatible G) :
     ∃ patches : Set BallProductPatch,
-      (∀ Q ∈ patches, ∃ P ∈ b.productPatches,
-        Q.profile = P.profile ∧ (Q.tube : Set E4) ⊆ P.tube) ∧
-      let B := { b with productPatches := patches }
+      ∃ href : ∀ Q ∈ patches, ∃ P ∈ b.productPatches,
+          Q.profile = P.profile ∧ (Q.tube : Set E4) ⊆ P.tube,
+      let B := b.refinePatches patches href
       B.admissible F ∧ B.admissible G ∧
         RelativeBallIsotopic B.chart.val B.collars F G := by
   obtain ⟨hFc, hFp, R, hFR, hRp, hord⟩ := hF
@@ -219,7 +219,7 @@ theorem exists_common_admission_refining_patches (b : BallReadingContext S)
     (∃ P ∈ b.productPatches, Q.profile = P.profile ∧ (Q.tube : Set E4) ⊆ P.tube) ∧
       Q.Agrees b.chart.val F.surface ∧ Q.Agrees b.chart.val G.surface ∧
       Q.Agrees b.chart.val R.surface}
-  let B := { b with productPatches := patches }
+  let B := b.refinePatches patches (fun _ hQ => hQ.1)
   have hCovers {z : E4} (hz : z ∈ Metric.closedBall 0 1)
       (hC : b.chart.val z ∈ closure (b.collars : Set X))
       (hFz : b.chart.val z ∈ F.surface.carrier) : ∃ Q ∈ patches, z ∈ Q.tube := by

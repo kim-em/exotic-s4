@@ -4,7 +4,7 @@ functors.
 -/
 module
 
-public import ExoticS4.Lib.Homological.Survival
+public import ExoticS4.Lib.Homological.RelativeBound
 
 /-!
 # Filtrations and natural quasi-isomorphisms
@@ -48,20 +48,13 @@ variable {k : Type} [Field k] {A B : GComplex k}
 theorem CohGE.mono {n m : ℤ} (h : A.CohGE n) (hm : m ≤ n) : A.CohGE m :=
   fun j hj => h j (lt_of_lt_of_le hj hm)
 
-/-- A class vanishes exactly when its cocycle is a coboundary. -/
-theorem cls_eq_zero_iff (A : GComplex k) {x : A.V} (hx : A.d x = 0) :
-    A.cls x hx = 0 ↔ ∃ y, A.d y = x := by
-  unfold cls
-  rw [Submodule.Quotient.mk_eq_zero]
-  simp [coboundaries, LinearMap.mem_range]
-
 /-- **Exactness of `H(A) → H(B) → H(cone φ)` at `H(B)`.** A class of `B` that dies in
 `cone φ` comes from `A`: if `(0, b) = d(a', b') = (-d a', φ a' + d b')`, then `a'` is a cocycle
 and `[b] = φ[a']`. -/
 theorem exists_mapH_eq_of_coneIncl (φ : Hom A B) {η : B.H}
     (hη : (coneIncl φ).mapH η = 0) : ∃ ξ, φ.mapH ξ = η := by
   obtain ⟨b, hb, rfl⟩ := exists_cls η
-  rw [Hom.mapH_cls, cls_eq_zero_iff] at hη
+  rw [Hom.mapH_cls, cls_eq_zero_iff_exists] at hη
   obtain ⟨⟨a', b'⟩, he⟩ := hη
   rw [cone_d_apply] at he
   have h1 : A.d a' = 0 := by
@@ -89,7 +82,7 @@ theorem eq_zero_of_mem_Hdeg_of_cone (φ : Hom A B) {d : ℤ} (hC : (cone φ).Coh
   have ha' : A.d a = 0 := ha
   change A.cls a ha' = 0
   change φ.mapH (A.cls a ha') = 0 at h0
-  rw [Hom.mapH_cls, cls_eq_zero_iff] at h0
+  rw [Hom.mapH_cls, cls_eq_zero_iff_exists] at h0
   obtain ⟨b, hb⟩ := h0
   have hb₀ : B.d (B.proj (h - 1, q) b) = φ.f a := by
     rw [B.d_proj_shift, hb]
@@ -107,12 +100,12 @@ theorem eq_zero_of_mem_Hdeg_of_cone (φ : Hom A B) {d : ℤ} (hC : (cone φ).Coh
     refine (mem_cone_deg φ).mpr ⟨?_, neg_mem (B.proj_mem (h - 1, q) b)⟩
     rw [sub_add_cancel]
     exact hdeg
-  rw [hC (d - 1) (by omega), Submodule.mem_bot, cls_eq_zero_iff] at hmem
+  rw [hC (d - 1) (by omega), Submodule.mem_bot, cls_eq_zero_iff_exists] at hmem
   obtain ⟨⟨a'', b''⟩, he⟩ := hmem
   rw [cone_d_apply] at he
   have e1 := congrArg Prod.fst he
   simp only at e1
-  exact (cls_eq_zero_iff A ha').mpr ⟨-a'', by rw [map_neg, e1]⟩
+  exact (cls_eq_zero_iff_exists A a ha').mpr ⟨-a'', by rw [map_neg, e1]⟩
 
 /-- **Node H.15, exactness at `H(B)`.** For `φ : A → B`, the long exact sequence
 `H^m(A) → H^m(B) → H^m(cone φ)` shows that a lower bound on `A` and on `cone φ` gives the same

@@ -56,7 +56,8 @@ noncomputable def DGFunctor.relativeAugApp (F : DGFunctor C D) (L : D.LeftModule
   (coyonedaAug L d).comp
     (F.restrictedBarComparison (D.coyoneda d) L)
 
-private theorem relativeAugApp_succ (F : DGFunctor C D) (L : D.LeftModule) (d : D.Obj)
+/-- The relative augmentation vanishes on the positive ordinary source bar lengths. -/
+theorem DGFunctor.relativeAugApp_succ (F : DGFunctor C D) (L : D.LeftModule) (d : D.Obj)
     (s : ℕ) (x : (barLayer (F.restrictRight (D.coyoneda d)) (F.restrictLeft L) (s + 1)).V) :
     (F.relativeAugApp L d).f
       (barLayerIncl (F.restrictRight (D.coyoneda d)) (F.restrictLeft L) (s + 1) x) = 0 := by
@@ -117,7 +118,7 @@ noncomputable def DGFunctor.relativeAug (F : DGFunctor C D) (L : D.LeftModule) :
             ((L.actL_actL (F.obj c) d e f g z).symm.trans
               (congrArg (L.actL d e g) (F.relativeAugApp_pair L d c f z).symm)))) y
     | succ s =>
-      erw [relativeAugApp_succ F L e s _, relativeAugApp_succ F L d s y, map_zero]
+      erw [F.relativeAugApp_succ L e s _, F.relativeAugApp_succ L d s y, map_zero]
 
 /-- Inserting the identity of a source lift gives a chain section of the
 zeroth relative augmentation at that object (X l.8148–8152). -/
