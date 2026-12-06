@@ -13,11 +13,12 @@ positive width. This tests the provenance required by F 2485â€“2496 and X 2025â€
 
 namespace ExoticS4.SweepTheory
 
-variable {k : Type} [Field k] {F : FaceTheory k}
+variable {k : Type} [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+  {cut : Cut X} {T : ThomModel} {F : FaceTheory k o cut T}
 
 /-- Preserve the constant coefficients (including the vacuum) and erase the widths and all
-nonconstant coefficients. The lower-width test becomes vacuous. This changes neither the
-word and lift groups nor the vacuum trace maps. -/
+nonconstant coefficients. The replacement retains the geometric face, the word and lift groups,
+and the vacuum trace maps. The lower-width test becomes vacuous. -/
 noncomputable def eraseWidth (S : SweepTheory k F) : SweepTheory k F := by
   classical
   let constant (g : S.Word) (l : F.Link) : (F.C.Hom (F.obj l) (F.obj l)).cocycles :=
