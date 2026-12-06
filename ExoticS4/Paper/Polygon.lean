@@ -347,6 +347,19 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   compatible with the module actions, and not as a linear involution of a single cohomology
   group (review item 3). -/
   sectors : DGCat.SectorSplitting Rf Nf Kf
+  /-- A representative of the normalized seam-volume class at every object
+  (X l.8050–8066). Its identification with the seam sheets divided by the
+  ordinary slot traces is part of the geometric model. -/
+  volume : ∀ a, (Rf.Hom a a).V
+  volume_closed : ∀ a, (Rf.Hom a a).d (volume a) = 0
+  volume_degree : ∀ a, volume a ∈ (Rf.Hom a a).deg 0 0
+  /-- The prescribed sector projection sends the normalized volume to the
+  corresponding sign, on cohomology (X l.8068–8094). This condition is read
+  in the compatible sewn models, including after scalar extension. -/
+  volume_proj : ∀ χ a, let D := sectors.alg χ
+    let b := (sectors.proj χ).obj a
+    ∃ w, (D.Hom b b).d w = ((sectors.proj χ).map a a).f (volume a) -
+      (if χ then (1 : k) else -1) • D.id b
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
   thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonData.scal a) = 0

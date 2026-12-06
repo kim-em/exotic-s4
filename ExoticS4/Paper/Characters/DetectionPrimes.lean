@@ -1,5 +1,7 @@
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Data.Nat.ModEq
+module
+
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Data.Nat.ModEq
 
 /-!
 # The ordered prime parameters for X's torus-detection example
@@ -8,6 +10,8 @@ X l.442–446 distinguishes one characteristic-zero example from the sequence in
 Proposition 3.3. The two periods here are those of the residue branches at 41
 in `ExoticS4.Spikes.U04Periodic` (X l.1359–1376).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.DetectionPrimes
 

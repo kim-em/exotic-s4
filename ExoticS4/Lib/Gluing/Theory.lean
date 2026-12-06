@@ -5,8 +5,9 @@ four"), Theorem F:1.1, as an interface in the language of dg categories and bar 
 module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
-public import ExoticS4.Lib.Interfaces.Gl2Disk
+public import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 public import ExoticS4.Lib.Gluing.CutGeometry
+public import ExoticS4.Lib.Lasagna.Reindex
 public import ExoticS4.Lib.Lasagna.SignedInputs
 public import Mathlib.Algebra.DirectSum.Decomposition
 
@@ -420,6 +421,152 @@ noncomputable abbrev Excision.pt [Field k] {X : ClosedSmooth4} {o : X.Orientatio
     {cut : Cut X} {T : ThomModel} {F : FaceTheory k o cut T} {seam : Cut.Seam cut}
     (E : Excision k F seam) : E.band.Obj := E.bandObj ⟨F.vac, fun _ hx => hx.elim⟩
 
+/-- The crossingless one-arc generator (F l.1201–1212). -/
+def Matching.oneArc : Matching 1 where
+  σ := Equiv.swap 0 1
+  invol := by decide
+  noFix := by decide
+  noncrossing := by decide
+
+/-- Forget the input labels but retain the charts and the framed surface (F l.1294–1300). -/
+def BallFilling.geometry {H : FramedLink → Type} {ℓ : FramedLink} (B : BallFilling H ℓ) :
+    BallFilling (fun _ => Unit) ℓ := { B with label := fun _ => () }
+
+/-- A cylinder represents a several-ball exterior when gluing its split input back in
+recovers the specified framed ball up to isotopy. Distinct input labels retain the
+ordering through both the substitution and the isotopy (F l.1294–1302). -/
+def Movie.SphericalCobordism.presentsBall {n : ℕ} {src dst : FramedLink}
+    (c : Movie.SphericalCobordism src dst)
+    (inner : BallFilling (fun _ => Option (Fin n)) src)
+    (target : BallFilling (fun _ => Option (Fin n)) dst) : Prop :=
+  let i : Fin c.filling.n := ⟨0, by have := c.one; omega⟩
+  let outer : BallFilling (fun _ => Option (Fin n)) dst := { c.filling with label := fun _ => none }
+  ∃ grafted, outer.IsSubst i (c.input.symm ▸ inner) grafted ∧ grafted.Isotopic target
+
+open scoped TensorProduct in
+/-- A signed movie model on the specified matching disks. The split input ball
+depends only on the ordered boundary links. Its exterior is an actual spherical
+cobordism whose glued filling recovers the original ball (F l.1272–1302). -/
+structure ClosedDiskMovies [Field k] (T : Gl2DiskTheory k) where
+  /-- The signed evaluator into the reduced foam complexes of presented links. -/
+  signed : FunctorialGl2Theory.{0,0,0} k
+  disks_eq : signed.toGl2DiskTheory = T
+  /-- The split union of the ordered incoming links. -/
+  inputs : ∀ {n : ℕ}, (Fin n → FramedLink) → FramedLink
+  /-- The split input ball, with each hole tagged by its original index. -/
+  inner : ∀ {n} (links : Fin n → FramedLink),
+    BallFilling (fun _ => Option (Fin n)) (inputs links)
+  inner_unitBall : ∀ {n} (links : Fin n → FramedLink), (inner links).IsInUnitBall
+  /-- The holes of the split ball with their ordered boundary identifications. -/
+  order : ∀ {n} (links : Fin n → FramedLink), Fin (inner links).n ≃ Fin n
+  inner_label : ∀ {n} (links : Fin n → FramedLink) i, (inner links).label i = some (order links i)
+  inner_link : ∀ {n} (links : Fin n → FramedLink) i, (inner links).link i = links (order links i)
+  /-- The Künneth comparison on the computed link homology of the split input. -/
+  states : ∀ {n} (links : Fin n → FramedLink),
+    (⨂[k] i, signed.linkHomology (links i)) ≃ₗ[k] signed.linkHomology (inputs links)
+  /-- The spherical cobordism read from the complement of the split input ball. -/
+  exterior : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ), Movie.SphericalCobordism (inputs B.link) ℓ
+  presents : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ),
+    (exterior B).presentsBall (inner B.link) { B with label := fun i => some i }
+  empty_inputs : inputs (n := 0) Fin.elim0 = FramedLink.empty
+  empty_reference : (signed.spherical.diagram FramedLink.empty).diagram.complex =
+    Gl2.Tangle.Diagram.vacuum
+  empty_states : HEq (states (n := 0) Fin.elim0 (⨂ₜ[k] i, Fin.elim0 i))
+    ((signed.emptyLinkEquivVacuum empty_reference).symm signed.vacuumClass)
+
+open scoped TensorProduct in
+/-- Insert the ordered states and apply the signed spherical cobordism map of the
+chosen exterior (F l.1294–1302). -/
+noncomputable def ClosedDiskMovies.op [Field k] {T : Gl2DiskTheory k}
+    (D : ClosedDiskMovies T) {ℓ} (B : BallFilling (fun _ => Unit) ℓ) :
+    (⨂[k] i, D.signed.linkHomology (B.link i)) →ₗ[k] D.signed.linkHomology ℓ :=
+  D.signed.cobordismMap (D.exterior B) ∘ₗ (D.states B.link).toLinearMap
+
+open scoped TensorProduct in
+/-- The signed ball operation on the fixed disk theory (F l.1205–1212, 1272–1302).
+The operations take unlabelled geometric balls. A change of order on homogeneous inputs
+acts by the Koszul sign of their actual disk degrees. -/
+structure DiskBallEvaluator [Field k] {T : Gl2DiskTheory k}
+    (U : CoherentDiskAlgebra k T) extends ClosedDiskMovies T where
+  /-- Rounded boundary of a pair of matching generators. -/
+  round : ∀ {m}, Matching m → Matching m → FramedLink
+  /-- The standard one-arc closure is the equatorial blue unknot in the chosen chart. -/
+  unknot_cone : (round Matching.oneArc Matching.oneArc).cone =
+    {x | x ≠ 0 ∧ x 2 = 0 ∧ x 3 = 0}
+  /-- The ordered normal coordinates mark its product framing. -/
+  unknot_frame : ∀ᶠ x in nhdsSet (round Matching.oneArc Matching.oneArc).cone,
+    (round Matching.oneArc Matching.oneArc).f x = ‖x‖⁻¹ • (WithLp.toLp 2 ![x 2, x 3] : E2)
+  /-- The two bends identify the disk Hom with the state space of its rounded link. -/
+  bend : ∀ {m} (a b : Matching m),
+    ((T.disk m).Hom (T.web a) (T.web b)).H ≃ₗ[k] signed.linkHomology (round a b)
+  /-- Quantum shift for rounding the framed Hom; homological degrees are unchanged. -/
+  roundShift : ∀ {m}, Matching m → Matching m → ℤ
+  bend_grade : ∀ {m} (a b : Matching m) h q,
+    (((T.disk m).Hom (T.web a) (T.web b)).Hdeg h q).map (bend a b).toLinearMap =
+      (signed.linkComplex (round a b)).Hdeg h (q + roundShift a b)
+  /-- Bending after the disk turn uses the same rounded boundary chart. -/
+  turnedBend : ∀ {m} (a b : Matching m),
+    ((T.disk m).Hom ((U.turn m).obj (T.web a)) ((U.turn m).obj (T.web b))).H ≃ₗ[k]
+      signed.linkHomology (round a b)
+  turn_eq : ∀ {m} (a b : Matching m) x,
+    turnedBend a b (((U.turn m).map (T.web a) (T.web b)).mapH x) = bend a b x
+  /-- Unit and dot degrees in the bent one-arc Hom, before the framing shift. -/
+  oneArcParts : let C := (T.disk 1).Hom (T.web Matching.oneArc) (T.web Matching.oneArc)
+    (C.Hdeg 0 0 × C.Hdeg 0 2) ≃ₗ[k] C.H
+  oneArcParts_apply : ∀ x, oneArcParts x = x.1.val + x.2.val
+  cylinder_eq : ∀ {ℓ ℓ'} (c : Movie.SphericalCobordism ℓ ℓ')
+    (x : ∀ i, signed.linkHomology (c.filling.link i)),
+    toClosedDiskMovies.op c.filling (⨂ₜ[k] i, x i) =
+      signed.cobordismMap c (c.input ▸ x ⟨0, by have := c.one; omega⟩)
+  reindex_op : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ) (e : Equiv.Perm (Fin B.n))
+    (h q : Fin B.n → ℤ) (v : ∀ i, signed.linkHomology (B.link i)),
+    (∀ i, v i ∈ (signed.linkComplex (B.link i)).Hdeg (h i) (q i)) →
+    toClosedDiskMovies.op (B.reindex e) (⨂ₜ[k] j, v (e j)) =
+      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) •
+        toClosedDiskMovies.op B (⨂ₜ[k] i, v i)
+
+open scoped TensorProduct in
+/-- The marking of ordinary lasagna by the signed disk evaluator (F l.1294–1302).
+Every labelled ball, including a nullary ball, satisfies the same evaluation equation. -/
+structure SignedBallMarking [Field k] {T : Gl2DiskTheory k} (U : CoherentDiskAlgebra k T)
+    (L : LasagnaTheory k) where
+  /-- The chosen signed evaluator on these disks. -/
+  evaluator : DiskBallEvaluator U
+  /-- Identification with closed-link states in this very evaluator. -/
+  label : ∀ ℓ, L.algebra.H ℓ ≃ₗ[k] evaluator.signed.linkHomology ℓ
+  /-- The ordinary homological grading used by signed transport is the disk grading,
+  summed over quantum degrees (F l.1205–1212, 1283–1302). -/
+  label_grade : ∀ ℓ h, (L.algebra.grade ℓ h).map (label ℓ).toLinearMap =
+    evaluator.signed.linkGrade ℓ h
+  ball_eq : ∀ {ℓ} (B : BallFilling L.algebra.H ℓ),
+    label ℓ (L.algebra.ev B) =
+      evaluator.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
+
+/-- The ordinary unary ball carries the actual signed map on reduced link homology.
+This is the coefficient comparison available to a signed disk-to-face cylinder
+(F l.1272–1302). -/
+theorem SignedBallMarking.cylinder [Field k] {T : Gl2DiskTheory k}
+    {U : CoherentDiskAlgebra k T} {L : LasagnaTheory k} (M : SignedBallMarking U L)
+    {a b : FramedLink} (c : Movie.SphericalCobordism a b)
+    (v : ∀ i, L.algebra.H (c.filling.link i)) :
+    M.label b (L.algebra.ev { c.filling with label := v }) =
+      M.evaluator.signed.cobordismMap c
+        (c.input ▸ M.label _ (v ⟨0, by have := c.one; omega⟩)) := by
+  exact (M.ball_eq _).trans (M.evaluator.cylinder_eq c (fun i => M.label _ (v i)))
+
+/-- Reordering the actual ordinary inputs has the Koszul sign read from their disk
+degrees. This follows by applying the same marking on both sides (F l.1283–1302). -/
+theorem SignedBallMarking.reindex_ball [Field k] {T : Gl2DiskTheory k}
+    {U : CoherentDiskAlgebra k T} {L : LasagnaTheory k} (M : SignedBallMarking U L)
+    {ℓ} (B : BallFilling L.algebra.H ℓ) (e : Equiv.Perm (Fin B.n))
+    (h q : Fin B.n → ℤ) (homogeneous : ∀ i, M.label _ (B.label i) ∈
+      (M.evaluator.signed.linkComplex (B.link i)).Hdeg (h i) (q i)) :
+    L.algebra.ev (B.reindex e) =
+      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) • L.algebra.ev B := by
+  apply (M.label ℓ).injective
+  rw [map_smul, M.ball_eq, M.ball_eq]
+  exact M.evaluator.reindex_op B.geometry e h q (fun i => M.label _ (B.label i)) homogeneous
+
 /-- **The local inputs to the derived gluing calculation** (paper F, Theorem F:1.1).
 
 The primary disk theory remains undeformed (`T = 0`). The auxiliary weighted colour used
@@ -434,6 +581,8 @@ structure DerivedGluingTheory (k : Type) [Field k] where
   disks : CoherentDiskAlgebra k gl2
   /-- The ordinary lasagna module. -/
   lasagna : LasagnaTheory k
+  /-- The signed ordinary ball marking for these disks (F l.1294–1302). -/
+  marking : SignedBallMarking disks lasagna
 
 /-- **Construct node C3** (paper F, Sections 1-2): the local inputs to the chosen gluing
 calculation exist over a field of characteristic zero ("Over a field of characteristic zero
