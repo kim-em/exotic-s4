@@ -481,3 +481,19 @@ X lines 4830–4832 include positive characteristic. The comparison here uses
 the characteristic-zero polynomial Poincaré lemma. X lines 4898–4909 in the
 local text still require a weightwise passage from jets to arcs. No
 contradiction with the paper was found.
+
+PR #334 also establishes `sl2JetKernelPolynomialEquiv` for the entire
+scheme-theoretic finite `SL₂` congruence kernel. Over any test algebra, the
+positive coefficients of the upper-left, upper-right and lower-left entries
+give free coordinates. The upper-left entry reduces to one and is a unit, so
+the determinant equation determines the lower-right entry. Naturality in the
+test algebra gives the coordinate algebra equivalence with
+`MvPolynomial (Fin 3 × Fin N) k`. The actual coordinate truncation preserves
+the corresponding polynomial generators.
+
+In characteristic zero, `sl2JetCochainHomotopyEquiv`,
+`sl2JetCohomologyCEIso`, and `sl2JetFirstCohomologyCE_bijective` instantiate
+the comparison and differentiation on these finite kernels. The comparison
+currently targets their intrinsic tangent Lie algebras. Identifying those
+Lie algebras with truncated positive currents, transferring the result to
+`PGL₂`, and proving equivariance of the all-degree comparison remain open.

@@ -57,6 +57,8 @@ import ExoticS4.Lib.ArcGroup.Unipotent.LowDegree
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialDeRham
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialFormsBasis
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
+import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetComparison
+import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetCoordinates
 import ExoticS4.Lib.ArcGroup.Unipotent.VectorFirst
 import ExoticS4.Lib.ArcGroup.Unipotent.Weights
 import ExoticS4.Lib.ArcGroup.WeightInverse
