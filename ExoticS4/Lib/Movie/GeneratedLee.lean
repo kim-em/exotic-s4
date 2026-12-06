@@ -53,6 +53,16 @@ def generatedLeeEvaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
       (generatedLeeComplex φ h (G.diagram ℓ').diagram).H :=
   (Cx.homComp₀ (groundLineCx k) _ _).mapH₂ (Cx.chainClass₀ (M.generatedLeeChain φ h m))
 
+/-- The action on a closed vacuum representative is postcomposition by the
+actual signed chain map, with its target normalization (F l.1294–1303). -/
+theorem generatedLeeEvaluate_chainClass {q : ℤ} (m : G.Presentation ℓ ℓ' q)
+    (x : groundLineCx k ⟶ (Cx.map (generatedLeeFunctor φ h)).obj (G.diagram ℓ).diagram.complex) :
+    M.generatedLeeEvaluate φ h m (Cx.chainClass₀ x) =
+      Cx.chainClass₀ (x ≫ M.generatedLeeChain φ h m) := by
+  exact ((Cx.homComp₀ (k := k) (groundLineCx k) _ _).mapH₂_cls
+    (M.generatedLeeChain φ h m).closed x.closed).trans
+    (GComplex.cls_congr _ _ _ (TensorProduct.lift.tmul _ _))
+
 /-- Each move in the signed movie calculus compares the two actual generated
 maps, including their target normalization (F l.1272–1283, 1294–1303). -/
 theorem generatedLeeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
