@@ -13,6 +13,7 @@ import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.CyclicRecut
 import ExoticS4.Lib.Annular.IdentityBandCut
 import ExoticS4.Lib.Annular.IdentitySector
+import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.Normalization
 import ExoticS4.Lib.Annular.OrientedCore
 import ExoticS4.Lib.Annular.PlanarStack
@@ -118,6 +119,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
@@ -127,6 +129,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9
 import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
@@ -135,6 +138,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
@@ -166,6 +170,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.OneCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeBasic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
@@ -396,6 +401,7 @@ import ExoticS4.Lib.Lasagna.Skein
 import ExoticS4.Lib.Lasagna.Sphere
 import ExoticS4.Lib.Lasagna.Surface
 import ExoticS4.Lib.Lasagna.Torus
+import ExoticS4.Lib.Movie.ActualCutBands
 import ExoticS4.Lib.Movie.AdaptedMovie
 import ExoticS4.Lib.Movie.AmbientFragmentation
 import ExoticS4.Lib.Movie.AmbientLift
@@ -487,6 +493,7 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SlabPasting
 import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
@@ -495,6 +502,7 @@ import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
+import ExoticS4.Lib.Movie.SurfacePasting
 import ExoticS4.Lib.Movie.TimeCharts
 import ExoticS4.Lib.Movie.TimeSubdivision
 import ExoticS4.Lib.Movie.TubeExistence
@@ -587,6 +595,8 @@ import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
+import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
+import ExoticS4.Paper.Manifold.FiberGeneration
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
@@ -626,6 +636,10 @@ import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
+import ExoticS4.Paper.Manifold.SeamZero
+import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
+import ExoticS4.Paper.Manifold.SeamZeroFilling
+import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySlots
@@ -649,6 +663,7 @@ import ExoticS4.Paper.PlanarHom.Cycle
 import ExoticS4.Paper.PlanarHom.Degree
 import ExoticS4.Paper.PlanarHom.GradedTransfer
 import ExoticS4.Paper.PlanarHom.ListEnds
+import ExoticS4.Paper.PlanarHom.MatchingFoamCutModel
 import ExoticS4.Paper.PlanarHom.Model
 import ExoticS4.Paper.PlanarHom.Propagation
 import ExoticS4.Paper.PlanarHom.Recovery
