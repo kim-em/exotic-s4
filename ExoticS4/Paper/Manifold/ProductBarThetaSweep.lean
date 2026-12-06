@@ -282,7 +282,8 @@ theorem outerPath_surface_word :
 private theorem self_mem_annulus (u : Bool) (z : Circle) : selfCuff u z ∈ annulus u :=
   liftStrip_range u ▸ ⟨_, self_zero u z⟩
 
-private theorem rim_disjoint_self (u b : Bool) : Disjoint (attachingRim u) (range (selfCuff b)) := by
+private theorem rim_disjoint_self (u b : Bool) :
+    Disjoint (attachingRim u) (range (selfCuff b)) := by
   apply disjoint_left.mpr
   rintro _ ⟨v, he⟩ ⟨z, rfl⟩
   by_cases h : u = b

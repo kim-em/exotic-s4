@@ -384,7 +384,7 @@ theorem roundedCollarPush_mem_range_iff {A : Type*} [TopologicalSpace A]
 /-- A prescribed path downstairs can be lifted up to homotopy if loops at the
 starting point lift and the two points upstairs are joined. -/
 private theorem realize_path {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    (f : C(X,Y)) {x z : X} (j : Path x z)
+    (f : C(X, Y)) {x z : X} (j : Path x z)
     (hf : Function.Surjective (PathGroup.map f x)) (p : Path (f x) (f z)) :
     ∃ t : Path x z, (t.map f.continuous).Homotopic p := by
   obtain ⟨g, hg⟩ := hf (pathClass (p.trans (j.map f.continuous).symm))
@@ -398,7 +398,7 @@ private theorem realize_path {X Y : Type*} [TopologicalSpace X] [TopologicalSpac
         (Path.Homotopic.trans_refl _)
 
 private theorem uncast_surjective {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    (f : C(X,Y)) {x : X} {y : Y} (h : f x = y)
+    (f : C(X, Y)) {x : X} {y : Y} (h : f x = y)
     (hs : Function.Surjective (PathGroup.mapOfEq f h)) :
     Function.Surjective (PathGroup.map f x) := by
   subst y

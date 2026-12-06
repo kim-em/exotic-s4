@@ -57,6 +57,7 @@ private theorem roundedProjection_vertical (t : I) :
   rw [roundedSliceLoop_coords]
   exact cutTorusHomeomorph_vertical t
 
+/-- The marked interior basepoint projects to the marked torus basepoint. -/
 theorem roundedProjection_base :
     roundedTorusProjection roundedBase = torusBase := by
   have h := roundedProjection_horizontal 0
