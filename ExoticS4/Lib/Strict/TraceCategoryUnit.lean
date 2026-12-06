@@ -325,7 +325,8 @@ def traceUnit (M : A.BimoduleFamily) (x : Σ p : A.Conf, (M.Cat p p).Obj) :
   (Trace.mapHom (identityToOrdinaryCoefficient M x x)).f
     (twistedTraceUnit M (StrictSeamTwist.identity A) x)
 
-private theorem toIdentity_fromIdentity (M : A.BimoduleFamily) (x y : Σ p : A.Conf, (M.Cat p p).Obj)
+/-- The coefficient comparison from the identity twist and back is the identity on chains. -/
+theorem toIdentity_fromIdentity (M : A.BimoduleFamily) (x y : Σ p : A.Conf, (M.Cat p p).Obj)
     (u : (twistedTraceHom M (SeamTwist.identity A) x y).V) :
     (Trace.mapHom (ordinaryToIdentityCoefficient M x y)).f
       ((Trace.mapHom (identityToOrdinaryCoefficient M x y)).f u) = u := by
