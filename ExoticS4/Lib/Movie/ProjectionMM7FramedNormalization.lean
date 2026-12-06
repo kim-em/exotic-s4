@@ -264,8 +264,9 @@ def framedModelHeight (σ : ℝ → ℝ) (ε κ d : ℝ) (z : ℝ × ℝ) : ℝ 
 
 /-- F l.596–601. Starting with a smooth adapted branch graph with squared
 depth, with the exceptional point at height zero, realize the reduced MM7
-coordinates by a compactly supported ambient diffeotopy fixing the outer parameter. The full framed defining map of
-the rescaled signed model pulls back to the original map near the origin. -/
+coordinates by a compactly supported ambient diffeotopy fixing the outer
+parameter. The full framed defining map of the rescaled signed model pulls
+back to the original map near the origin. -/
 theorem exists_supported_framed_normalization {h : ℝ × ℝ → ℝ}
     (hsmooth : ContDiff ℝ ∞ h) (hcenter : h 0 = 0)
     (hcrit : fderiv ℝ (fun v => h (0, v)) 0 = 0)
