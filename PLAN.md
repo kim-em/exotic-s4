@@ -181,6 +181,9 @@ Shared task 1 exterior action on meridional foam Hom chains — partial (f1e, [#
 
 Shared task 1 chain-level evaluation at the meridional cut — partial (f1f, [#1072](https://github.com/kim-em/exotic-s4/pull/1072)). The signed disk movie acts on nonclosed foam chains and recovers the ordinary marked ball of every arity on representatives of the split input. A closed filling over the shifted identity of a reduced matching identity cone is impossible. Marked normal data with moving carriers sew simplicially and respect refinements at fixed apertures. Target coefficient descent, both reductions for the geometric cyclic comparison, and the meridional Reading remain open (PI-005a).
 
+Shared task 1 transport between exterior charts into the independent annular Hom — in-progress (f1g). Coherent chart substitution, both finite reductions and the geometric marked-bank reading after #1072.
+
+
 ### Homological algebra and toolkit (added nodes)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
