@@ -222,7 +222,7 @@ theorem cuffProjectiveKernel_of_dense_reduction [IsAlgClosed k] (h₂ : (2 : k) 
 /-- The projective first jet of the identity with residue coefficient
 `diag(d, -d)` (X l.5631–5635). -/
 def cuffFirstDiagonalPoint (d : k) : WithConv (J P 2 →ₐ[k] k) :=
-  cuffMatrixJetPoint 2 (SpecialLinearGroup.toPGL (cuffSL2_ofLeading (by decide)
+  cuffMatrixJetPoint 2 (SpecialLinearGroup.toPGL (cuffSL2OfLeading (by decide)
     (!![d, 0; 0, -d] : Matrix (Fin 2) (Fin 2) k) (by simp [Matrix.trace_fin_two])))
 
 /-- A nonzero diagonal first coefficient and dense constant reductions force

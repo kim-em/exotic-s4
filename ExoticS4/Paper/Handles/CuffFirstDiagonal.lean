@@ -183,7 +183,7 @@ private theorem map_firstDiagonalJet (d : k) :
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;> simp [SpecialLinearGroup.diag2nUnit_coe, firstUnit,
-    cuffSL2_ofLeading, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, sub_eq_add_neg]
+    cuffSL2OfLeading, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, sub_eq_add_neg]
   rfl
 
 /-- In a diagonal frame the normalized first coefficient is the unipotent

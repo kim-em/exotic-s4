@@ -119,7 +119,7 @@ theorem cuffSL2_congruence_iff {n : ℕ} (hn : 0 < n)
 
 /-- A traceless residue matrix determines a determinant-one point of the
 successive congruence kernel (X l.5635–5637). -/
-@[expose] noncomputable def cuffSL2_ofLeading {n : ℕ} (hn : 0 < n)
+@[expose] noncomputable def cuffSL2OfLeading {n : ℕ} (hn : 0 < n)
     (A : Matrix (Fin 2) (Fin 2) K) (hA : A.trace = 0) :
     SpecialLinearGroup (Fin 2) J[n + 1] :=
   ⟨1 + t[n + 1] ^ n • A.map (algebraMap K J[n + 1]), by
@@ -135,7 +135,7 @@ successive congruence kernel (X l.5635–5637). -/
 theorem cuffSL2_lift_leading {n N : ℕ} (hn : 0 < n) (hle : n + 1 ≤ N)
     {A : Matrix (Fin 2) (Fin 2) K} (hA : A.trace = 0) (g : SpecialLinearGroup (Fin 2) J[N])
     (hg : SpecialLinearGroup.map (cuffTruncationTo (K := K) hle).toRingHom g =
-      cuffSL2_ofLeading hn A hA) :
+      cuffSL2OfLeading hn A hA) :
     ∃ C : Matrix (Fin 2) (Fin 2) J[N],
       g.val = 1 + t[N] ^ n • (A.map (algebraMap K J[N]) + t[N] • C) := by
   let r := cuffTruncationTo (K := K) hle
@@ -196,17 +196,17 @@ theorem cuffSL2Kernel_mem_of_surjective (h₂ : (2 : K) ≠ 0) {j : ℕ} (hj : 1
   let L := cuffLeadingCoefficients f (t ^ (j + 1)) ht₂ H
   have hL (A B : Matrix (Fin 2) (Fin 2) K) (hA : A.trace = 0) (hB : B.trace = 0) :
       A * B - B * A ∈ L := by
-    obtain ⟨x, hxH, hx⟩ := hs (cuffSL2_ofLeading hj A hA)
+    obtain ⟨x, hxH, hx⟩ := hs (cuffSL2OfLeading hj A hA)
     obtain ⟨C, hC⟩ := cuffSL2_lift_leading hj (Nat.le_succ (j + 1)) hA x hx
     let le : 2 ≤ j + 1 := by omega
     let r := (cuffTruncationTo (K := K) le).toRingHom
     have hr : Function.Surjective r := cuffTruncationTo_surjective le
     let : NeZero (j + 1) := ⟨Nat.succ_ne_zero j⟩
     let : IsLocalHom r := IsLocalHom.of_surjective r hr
-    obtain ⟨y₀, hy₀⟩ := SpecialLinearGroup.map_surjective r hr (cuffSL2_ofLeading (by decide) B hB)
+    obtain ⟨y₀, hy₀⟩ := SpecialLinearGroup.map_surjective r hr (cuffSL2OfLeading (by decide) B hB)
     obtain ⟨y, hyH, hy⟩ := hs y₀
     have hy' : SpecialLinearGroup.map (cuffTruncationTo (K := K)
-        (le.trans (Nat.le_succ (j + 1)))).toRingHom y = cuffSL2_ofLeading (by decide) B hB := by
+        (le.trans (Nat.le_succ (j + 1)))).toRingHom y = cuffSL2OfLeading (by decide) B hB := by
       rw [← cuffTruncationTo_comp le (Nat.le_succ (j + 1))]
       change SpecialLinearGroup.map (r.comp (cuffTruncation K (j + 1)).toRingHom) y = _
       rw [← SpecialLinearGroup.map_comp_map, MonoidHom.comp_apply]
@@ -230,7 +230,7 @@ theorem cuffSL2FirstKernel_mem_of_diagonal (h₂ : (2 : K) ≠ 0)
     (hs : ∀ x : SpecialLinearGroup (Fin 2) J[1], ∃ y ∈ H,
       SpecialLinearGroup.map (cuffTruncation K 1).toRingHom y = x)
     (d : K) (hd : d ≠ 0)
-    (hdiag : cuffSL2_ofLeading (by decide) (!![d, 0; 0, -d] : Matrix (Fin 2) (Fin 2) K)
+    (hdiag : cuffSL2OfLeading (by decide) (!![d, 0; 0, -d] : Matrix (Fin 2) (Fin 2) K)
       (by simp [Matrix.trace_fin_two]) ∈ H)
     (g : SpecialLinearGroup (Fin 2) J[2])
     (hg : SpecialLinearGroup.map (cuffTruncation K 1).toRingHom g = 1) : g ∈ H := by
@@ -290,7 +290,7 @@ theorem cuffSL2FirstKernel_mem_of_diagonal (h₂ : (2 : K) ≠ 0)
     fin_cases i <;> fin_cases j <;> simp
   obtain ⟨A, ⟨hA, he⟩, -⟩ := (cuffSL2_congruence_iff (by decide) g).mp hg
   have hdL : !![d, 0; 0, -d] ∈ L :=
-    (hmem _).mpr ⟨_, hdiag, by simp only [cuffSL2_ofLeading, pow_one, t, f,
+    (hmem _).mpr ⟨_, hdiag, by simp only [cuffSL2OfLeading, pow_one, t, f,
       RingHom.mapMatrix_apply]⟩
   have hA' : A ∈ L := by
     apply traceZero_mem_of_root_conjugation h₂ L _ hd hdL A hA
