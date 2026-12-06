@@ -53,3 +53,29 @@ def qTransferData (hT : Transcendental k P.teeVal)
 
 end MatchingModel
 end ExoticS4.Gl2.Tangle
+
+namespace ExoticS4.Gl2.Arc₀
+
+variable {k R E : Type} [CommRing k] [CommRing R] [Algebra k R] [Invertible (2 : R)]
+variable [Fintype E] {P : Pigments R}
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The reduced matching generators form a source for the weighted end:
+all their arrows are closed and have homological degree zero, in every
+quantum degree (F l.1191–1200, 1334–1340). -/
+theorem dgCat_isLinear (hT : Transcendental k P.teeVal) : (dgCat (O := E) hT).IsLinear where
+  d_eq_zero _ _ _ := rfl
+  mem_hPart a b x := by
+    change Arc P k E at a b
+    change x ∈ (homComplex hT a b).hPart 0
+    refine (homComplex hT a b).mem_of_deg_le _ (fun h q y hy => ?_) x
+    by_cases hh : h = 0
+    · subst h
+      exact Submodule.mem_iSup_of_mem q hy
+    · change y ∈ (if h = 0 then homDeg hT a b q else ⊥) at hy
+      rw [ite_eq_right hh] at hy
+      have he : y = 0 := (Submodule.mem_bot k).1 hy
+      rw [he]
+      exact zero_mem _
+
+end ExoticS4.Gl2.Arc₀

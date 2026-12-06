@@ -557,3 +557,21 @@ PR #359 proves group and Lie stabilization in each rotation weight and
 gives the assembly theorem. Equivariance of the finite rational/CE
 comparison for loop rotation and constant conjugation, and its descent
 to the relative complex, remain to supply the quasi-isomorphism in #359.
+
+## Continuation: naturality of the absolute comparison (PR #425)
+
+`ComparisonNaturality.lean` constructs compatible pullbacks of the
+augmented cofree and de Rham resolutions after corestriction. Along a
+bialgebra equivalence, corestriction is an equivalence of comodule
+categories and transports the resolution of the trivial comodule.
+Uniqueness up to homotopy compares the two composites. Taking fixed
+vectors preserves that homotopy, and the maps on fixed cofree terms
+and invariant forms give the actual Hochschild and intrinsic tangent CE
+pullbacks. The existing polynomial Hopf cohomology comparison is
+therefore natural under bialgebra equivalences in every degree.
+
+To obtain the relative fixed-weight comparison of #359, the rotation and
+constant-conjugation actions on both sides must be identified through
+these pullbacks and the current-mode equivalence in #397. The invariant
+positive-current complex must then be related to the relative CE weight
+complex to supply `FiniteJetWeightComparison`.
