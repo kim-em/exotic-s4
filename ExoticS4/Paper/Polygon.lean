@@ -9,7 +9,7 @@ public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
-public import ExoticS4.Paper.Handles.CableLegs
+public import ExoticS4.Paper.Handles.MatchedCableScalars
 public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 
 /-!
@@ -20,9 +20,10 @@ public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
 
 **Interface warnings.**
-* The cable coefficient uses the order grading of the two localized leg series. The
-  matching and geometric module realizations are supplied. The other coefficient
-  interfaces retain the abstract rings `Af`, `SH` and `slotJet`.
+* The matched scalar ring, its trace coefficients and its right cable action
+  use the signed arc presentation. Identifying it with the localized geometric
+  handle and polygon coefficients remains an input. The handle and slot
+  interfaces retain the abstract rings `SH` and `slotJet`.
 * Corollary 8.4 retains the relative layer bounds `n - p`. Theorem 8.5 has additional
   intermediate collar comparisons and a punctured-torus bound over the joint jet ring;
   `thm_8_5_1` records the slot strictness consequence used downstream.
@@ -165,18 +166,20 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   X l.6314-6355) is the same statement for `R_c` over `J_c`. -/
   cableResolution : Handles.CableResolution
     (Rcab.ofElement () cabUnit cabUnit_closed cabUnit_deg)
-  /-- The localized ring `A_f` of functions on arcs of matched holonomies, with the first jets
-  of the four polygon traces inverted (X l.311-315, Lemma 10.1). -/
-  Af : Type
-  [afRing : CommRing Af]
-  [afAlg : Algebra k Af]
-  /-- **Lemma 10.1** (node III.19; X l.6090-6177): `A` "is discrete, a domain". -/
-  [afDomain : IsDomain Af]
-  /-- The ordinary (order zero) squared trace of polygon `j`. -/
-  t : Fin 4 → Af
-  /-- Lemma 10.1: "squared polygon traces have nowhere vanishing differential"; in particular
-  they are not constants. -/
-  t_nonconstant : ∀ (j : Fin 4) (a : k), algebraMap k Af a ≠ t j
+  /-- The active meridian and longitude data of the signed matched chart
+  (X l.6102–6104, 6124–6139). -/
+  matchedActive : Handles.MatchedArcs.ActiveData k
+  /-- The ordinary chart tests beyond framing and the two cable-leg tests
+  (X l.6042–6052, 6140–6143). -/
+  matchedTests : Set (MvPolynomial Handles.MatchedArcs.Coordinate k)
+  /-- The final matched scalar ring is a domain (X l.6090–6098, 6169–6172). -/
+  [afDomain : IsDomain (Handles.MatchedArcs.Ring matchedActive
+    (Handles.MatchedArcs.cableTests cableOrdinaryTests matchedTests) true)]
+  /-- Lemma 10.1: the squared polygon traces have nowhere vanishing differential;
+  in particular they are not constants (X l.6095–6098). -/
+  t_nonconstant : ∀ (j : Fin 4) (a : k), algebraMap k _ a ≠
+    Handles.MatchedArcs.polygonCoeff matchedActive
+      (Handles.MatchedArcs.cableTests cableOrdinaryTests matchedTests) true j 0
   /-- The finally localized vacuum algebra `R_f`. -/
   Rf : DGCat k
   /-- The final localization carries the original marked slot actions into Rf
@@ -197,14 +200,6 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   /-- **Theorem 10.6**, first sentence, for `N` (node III.22; X l.6380, 6436-6445): "Both `N`
   and `N_f` have cohomology in `δ ≥ 0`." -/
   thm_10_6_N : S.N.CohGE 0
-  /-- `A_f` as a right module over the same bigraded leg coefficients for the derived
-  scalar extension (X l.6424–6428). First coefficients have bidegree `(-2,2)`. -/
-  afMod : (Handles.CableLegs.category cableOrdinaryTests).RightModule
-  afMod_cohGE : afMod.CohGE 0
-  /-- The classes of `A_f` in diagonal degree zero of `afMod` (X l.6424–6432). -/
-  afCls : Af →ₗ[k] (afMod.obj ()).H
-  afCls_injective : Function.Injective afCls
-  afCls_deg : ∀ a, afCls a ∈ (afMod.obj ()).Hδ 0
   /-- The shifted words of the normalized relative bar over `J_m` for
   `N = P ⊗_{E_m} (Q_H ⊗_B R_c)` (X l.6401, 6421-6434), after first-jet localization. -/
   word : Rf.Obj → ℕ → GComplex k
@@ -217,17 +212,19 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   skel_layer : ∀ c s, GComplex.QuasiIsomorphic (word c (s + 1))
     (GComplex.cone ((skel c).next s))
   /-- The map from `V_{0,f} = A_f ⊗_{J_c} R_c` to the length-zero skeleton (X l.6441-6444). -/
-  v0 : GComplex.Hom (DGCat.barTensor afMod Rcab) ((skel ptf).stage 0)
+  v0 : GComplex.Hom (DGCat.barTensor
+    (Handles.MatchedArcs.cableScalarModule matchedActive cableOrdinaryTests matchedTests true)
+    Rcab) ((skel ptf).stage 0)
   /-- "A positive handle piece has zero lowest cohomology. Replacing `P` by `J_pol` likewise
   preserves the lowest cohomology because the polygon unit has cofiber of relative bound one.
   Thus the lowest cohomology of the shifted word comes from `V_s`" (X l.6439-6444), at
   `s = 0`: `H_δ^0(V_{0,f}) ↪ H_δ^0` of the length-zero skeleton. -/
-  v0_lowest : ∀ η ∈ (DGCat.barTensor afMod Rcab).Hδ 0, v0.mapH η = 0 → η = 0
+  v0_lowest : ∀ η ∈ (DGCat.barTensor
+    (Handles.MatchedArcs.cableScalarModule matchedActive cableOrdinaryTests matchedTests true)
+    Rcab).Hδ 0, v0.mapH η = 0 → η = 0
 
 attribute [instance] PolygonData.shRing PolygonData.shAlg PolygonData.slotJetRing
   PolygonData.slotJetAlg PolygonData.seamClassicalRing PolygonData.seamClassicalAlg
-  PolygonData.afRing PolygonData.afAlg
-  PolygonData.afDomain
 
 namespace PolygonData
 
@@ -277,6 +274,23 @@ theorem cor_8_4_positive (p n : ℕ) (hp : 0 < p) (hn : 2 * p ≤ n) :
     (M.layer p n).HasRelativeBound 1 :=
   fun T hT => (M.cor_8_4_layer p n T hT).mono (Handles.positive_degree hp hn)
 
+/-- The final scalar ring of the signed matched chart (X l.6090–6098). -/
+abbrev Af : Type := Handles.MatchedArcs.Ring M.matchedActive
+  (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) true
+
+/-- The order-zero squared trace of the specified polygon (X l.6095–6098, 6451–6453). -/
+noncomputable def t (j : Fin 4) : M.Af := Handles.MatchedArcs.polygonCoeff M.matchedActive
+  (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) true j 0
+
+/-- The derived scalar extension tests the cable over the actual graded leg map
+(X l.6426–6432). -/
+noncomputable abbrev afMod : (Handles.CableLegs.category M.cableOrdinaryTests).RightModule :=
+  Handles.MatchedArcs.cableScalarModule M.matchedActive M.cableOrdinaryTests M.matchedTests true
+
+/-- The cohomology class of a coefficient in the matched scalar module (X l.6447–6451). -/
+noncomputable abbrev afCls : M.Af →ₗ[k] (M.afMod.obj ()).H :=
+  Handles.MatchedArcs.cableScalarClass M.matchedActive M.cableOrdinaryTests M.matchedTests true
+
 /-- The underlying ring of the cable coefficients (X l.5852–5855). -/
 abbrev Jlegs : Type := Handles.CableLegs.Ring M.cableOrdinaryTests
 
@@ -299,8 +313,8 @@ theorem cabUnitMap_first_deg (i : Fin 2) :
       (M.Rcab.obj ()).deg (-2) 2 :=
   (M.cabUnitMap.app ()).deg_le _ _ (Handles.CableLegs.coeff_deg _ i 1)
 
-/-- Proposition 9.3's target and graded unit-cofiber bounds from their separate tested
-filtrations (X l.6003–6010). -/
+/-- Proposition 9.3's target and graded unit-cofiber bounds from the pointed tested
+filtration (X l.6003–6010). -/
 theorem prop_9_3 : M.Rcab.HasRelativeBound 0 ∧
     (DGCat.LeftModule.cone M.cabUnitMap).HasRelativeBound 0 :=
   M.cableResolution.bounds
@@ -323,9 +337,13 @@ zero over `J_c` (Proposition 9.3), so it still has no degree `-1` after extensio
 theorem cableScal_injective : Function.Injective M.cableScal := by
   rw [injective_iff_map_eq_zero]
   intro a ha
-  exact (injective_iff_map_eq_zero M.afCls).mp M.afCls_injective a
+  have hclass : Function.Injective M.afCls :=
+    Handles.MatchedArcs.cableScalarClass_injective _ _ _ _
+  exact (injective_iff_map_eq_zero M.afCls).mp hclass a
     (DGCat.LeftModule.pair_injective_of_cofiber_bound M.Rcab () M.cabUnit M.cabUnit_closed
-      M.cabUnit_deg M.prop_9_3.2 M.afMod M.afMod_cohGE (M.afCls a) (M.afCls_deg a) ha)
+      M.cabUnit_deg M.prop_9_3.2 M.afMod
+      (Handles.MatchedArcs.cableScalarModule_cohGE _ _ _ _) (M.afCls a)
+      (Handles.MatchedArcs.cableScalarClass_mem _ _ _ _ a) ha)
 
 /-- The map of Theorem 10.6 from matched scalars to `H N_f` at bar length zero: the composite
 `A_f → H_δ^0(V_{0,f}) → H_δ^0 N_f` of X l.6447-6448. -/
@@ -337,7 +355,7 @@ noncomputable def scal : M.Af →ₗ[k] (M.Nf.obj M.ptf).H :=
 their insertion on the vacuum." -/
 theorem thm_10_6_degree (a : M.Af) : M.scal a ∈ (M.Nf.obj M.ptf).Hδ 0 :=
   GComplex.Hom.mapH_mem_Hδ _ (GComplex.Hom.mapH_mem_Hδ _
-    (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a)))
+    (GComplex.Hom.mapH_mem_Hδ _ (Handles.MatchedArcs.cableScalarClass_mem _ _ _ _ a)))
 
 theorem thm_10_6_injective : Function.Injective M.scal := by
   rw [injective_iff_map_eq_zero]
@@ -346,9 +364,11 @@ theorem thm_10_6_injective : Function.Injective M.scal := by
     (M.skel M.ptf).incl_zero_injective
       (fun s => GComplex.CohGE.of_quasiIsomorphic (M.skel_layer M.ptf s)
         (M.word_cohGE M.ptf (s + 1))) _
-      (GComplex.Hom.mapH_mem_Hδ _ (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a))) ha
+      (GComplex.Hom.mapH_mem_Hδ _ (GComplex.Hom.mapH_mem_Hδ _
+        (Handles.MatchedArcs.cableScalarClass_mem _ _ _ _ a))) ha
   exact (injective_iff_map_eq_zero M.cableScal).mp M.cableScal_injective a
-    (M.v0_lowest _ (GComplex.Hom.mapH_mem_Hδ _ (M.afCls_deg a)) h1)
+    (M.v0_lowest _ (GComplex.Hom.mapH_mem_Hδ _
+      (Handles.MatchedArcs.cableScalarClass_mem _ _ _ _ a)) h1)
 
 end PolygonData
 
@@ -406,12 +426,19 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   scalar_empty : locN.mapH (S.capToN.mapH (S.polygonCap.cls 0)) = toPolygonData.scal 1
   /-- Theorem 10.6's single-pair normalization: the squared polygon trace acts by the local
   paired torus insertion (X l.6381-6383, 6451-6453). Powers will be proved by induction. -/
-  scalar_pair : ∀ a : Af, polygonPair (toPolygonData.scal a) = toPolygonData.scal (t 0 * a)
+  scalar_pair : ∀ a : toPolygonData.Af,
+    polygonPair (toPolygonData.scal a) = toPolygonData.scal (toPolygonData.t 0 * a)
 
 namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The final scalar ring of the polygon coefficient (X l.6090–6098). -/
+abbrev Af : Type := M.toPolygonData.Af
+
+/-- The order-zero squared trace on the final scalar chart (X l.6095–6098). -/
+noncomputable abbrev t (j : Fin 4) : M.Af := M.toPolygonData.t j
 
 /-- The normalized geometric volume as a cohomology class (X l.8050–8066). -/
 def volumeClass (a : M.Rf.Obj) : (M.Rf.Hom a a).H :=
@@ -463,6 +490,7 @@ noncomputable def scalFin : M.Af →ₗ[k] M.Wfin.H := M.sewKO ∘ₗ M.scal
 /-- "By Lemma 10.1, `t` has nonzero differential on the smooth ordinary chart. In
 characteristic zero it is therefore transcendental over the constants" (X l.8176-8178). -/
 theorem t_transcendental [IsAlgClosed k] (j : Fin 4) : Transcendental k (M.t j) := by
+  let := M.afDomain
   intro halg
   obtain ⟨a, ha⟩ := algebraMap_surjective_of_isAlgebraic (M.t j) halg
   exact M.t_nonconstant j a ha
@@ -470,8 +498,9 @@ theorem t_transcendental [IsAlgClosed k] (j : Fin 4) : Transcendental k (M.t j) 
 /-- "Its powers remain linearly independent in the domain of jets and after localization"
 (X l.8178-8180). -/
 theorem t_pow_linearIndependent [IsAlgClosed k] :
-    LinearIndependent k (fun j : ℕ => M.t 0 ^ j) :=
-  linearIndependent_pow_of_transcendental (M.t 0) (M.t_transcendental 0)
+    LinearIndependent k (fun j : ℕ => M.t 0 ^ j) := by
+  let := M.afDomain
+  exact linearIndependent_pow_of_transcendental (M.t 0) (M.t_transcendental 0)
 
 end PolygonModule
 
