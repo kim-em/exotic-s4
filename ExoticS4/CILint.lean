@@ -805,6 +805,7 @@ import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Spikes.T1
 import ExoticS4.Spikes.T2BarTwo
+import ExoticS4.Spikes.U17
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
