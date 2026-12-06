@@ -367,13 +367,6 @@ def braid (C D : DGCat k) : DGFunctor (C.tensor D) (D.tensor C) where
         (h₂c * h₂d + h₁c * h₁d + h₂c * h₁d)
         (h₂d * h₁c) (by ring))).trans hR.symm)
 
-/-- The identity dg functor on `C`. -/
-def DGFunctor.id (C : DGCat k) : DGFunctor C C where
-  obj a := a
-  map a b := GComplex.Hom.id (C.Hom a b)
-  map_id _ := rfl
-  map_comp _ _ _ _ _ := rfl
-
 /-- Tensor product of two dg functors. -/
 def DGFunctor.tensor {C C' D D' : DGCat k} (F : DGFunctor C C') (G : DGFunctor D D') :
     DGFunctor (C.tensor D) (C'.tensor D') where
