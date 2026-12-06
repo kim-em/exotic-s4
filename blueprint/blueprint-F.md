@@ -508,7 +508,7 @@ obligations; this audit demonstrates no false theorem in X or F.
 
 **F.8 Theorem 1.1(1)-(3) (F l.237-266; proofs l.378-576).**
 - F.8a excision by levels (F l.378-404, 427-438). The claim "forgetting all levels after realization gives an equivalence in each arity" (F l.385) is proved by blowing up input balls to "infinitesimal inputs" (F l.386-398). L3. Route S: definition.
-- F.8b open resolutions (F l.405-426), microfibration. L3. Dropped.
+- F.8b open resolutions (F l.405-426), microfibration. L3. Dropped in general in Route S. Meridional open covers and the ordered Čech–singular augmentation are proved on compact strand charts. The shared-level comparison and the obstruction to using the center condition under fixed substitution are recorded in the [C9 cut action spike](spikes/C9-cut-action.md).
 - F.8c disk descent (F l.440-530). L3. Route S: instances in K.11.
 - F.8d normalized ambidexterity and the Hom formula (1.1) by co-Yoneda (F l.532-576). L0 given adjoints; this part is honest enriched category theory and transfers to Bim unchanged. M-L.
 - Lean objects: `Excision` on `skeleton` records only the vacuum-algebra case; K.9 is the general statement.
