@@ -501,8 +501,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    with `satelliteBarGroups_companion₁/₂`. `SatelliteCompanionExterior.lean` constructs the actual
    embedded `T(2,p)` for odd `p`, its compact smooth exterior with boundary, and the open exterior
    of its closed normal tube. Its manifold boundary is exactly the image of the normal sphere
-   bundle and carries embedded meridians. The preferred longitude, the exterior of `L`, the
-   geometric peripheral group comparisons, and the satellite gluing remain open.
+   bundle and carries embedded meridians. `SatelliteVanKampen.lean` turns an open gluing along
+   a parametrized torus collar into a two-set cover and computes its based group after supplying
+   the two constituent group identifications and the four boundary slope readings. The
+   comparison preserves the two constituent inclusions and the actual overlap word for the
+   common gluing meridian. The preferred companion longitude, the exterior of `L`, and their
+   constituent peripheral identifications remain open, so this comparison has not been
+   instantiated for `K(p)`.
    `StationaryTaper.lean` and `SeamBarCollars.lean` construct smooth tapered stationary seam
    collars `seamOneCollar`, `seamTwoCollar`, `seamFourCollar`, `seamFiveCollar` in `OSpace`
    (tapering at all three pants punctures so slots remain exposed and `‖f‖ = 2` / `‖f - 2‖ = 2`
