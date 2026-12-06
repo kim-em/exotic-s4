@@ -52,3 +52,13 @@ collar. This verifies scalar relative-cut function selection under the stated
 admissibility hypotheses. It still does not construct an ambient graph chart for
 every cut, hierarchy-compatible collar data, or a family clearing balls that
 initially cross the fixed cut.
+
+[SubstitutionTransport](../../ExoticS4/Lib/Movie/SubstitutionTransport.lean) now closes
+the simultaneous-transport step: for every existing actual unit-ball substitution,
+one constructed ambient diffeotopy transports **both** ambient fillings so that all
+original and resulting input balls miss the regular ambient cut. The inserted ball
+filling and dependent labels are unchanged, the actual substitution relation is
+preserved, both fillings are isotopic to their originals, and their full framed
+germs at the cut agree. The construction reuses finite supported ball-clearing
+motions, not a new motion-existence hypothesis. It does not assert sheet
+transversality after that motion or construct collars/roundings.
