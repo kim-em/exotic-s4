@@ -217,15 +217,19 @@ the rescaled filling `s⁻¹ • G` into its input ball. -/
 theorem isSubst_radial_scale (G : BallFilling H ℓ) {R : ℝ} (hR : 0 < R)
     (hcone : ∀ y : E4, R ≤ ‖y‖ → G.surface.f y = ℓ.f y ∧ (y ∈ G.surface.carrier ↔ y ∈ ℓ.cone))
     {s : ℝ} (hs : R < s) (v : H ℓ) :
-    (radial ℓ s (hR.trans hs) v).IsSubst (0 : Fin 1) (G.scale s⁻¹ (inv_pos.2 (hR.trans hs))) G := by
+    (radial ℓ s (hR.trans hs) v).IsOrderedSubst (0 : Fin 1)
+      (G.scale s⁻¹ (inv_pos.2 (hR.trans hs))) G := by
   have hs0 : 0 < s := hR.trans hs
   have hE : IsEmpty {j : Fin (radial (H := H) ℓ s hs0 v).n // j ≠ (0 : Fin 1)} :=
     ⟨fun j => j.property (Subsingleton.elim (α := Fin 1) _ _)⟩
   have key : ∀ z : E4, (scaleDiffeo s⁻¹ (inv_pos.2 hs0)).toEquiv.symm z = s • z := fun z => by
     change (s⁻¹)⁻¹ • z = s • z
     rw [inv_inv]
-  refine ⟨(@Equiv.emptySum _ (Fin G.n) hE).symm, fun j => hE.elim j,
+  refine ⟨(@Equiv.emptySum _ (Fin G.n) hE).symm, ?_, fun j => hE.elim j,
     fun j => ⟨rfl, Eventually.of_forall fun y => ?_⟩, ?_, ?_, Eventually.of_forall fun y => ?_⟩
+  · intro a b hab
+    change 0 * (G.n + 1) + a.val < 0 * (G.n + 1) + b.val
+    simpa using hab
   · change G.chart j y = s • (s⁻¹ • G.chart j y)
     rw [smul_smul, mul_inv_cancel₀ hs0.ne', one_smul]
   · ext y
@@ -261,8 +265,8 @@ variable {k : Type} [CommRing k] {A : LasagnaAlgebra k} {ℓ : FramedLink}
 `W` have equal evaluation". -/
 noncomputable def ballEval (A : LasagnaAlgebra k) (ℓ : FramedLink) :
     Skein A E4 stdOrientation ℓ.toSurfaceData →ₗ[k] A.H ℓ :=
-  lift (fun G => A.ev G) (fun G G' h => A.ev_isotopic G G' h)
-    (fun G i G₀ G' hG₀ h hv => (A.ev_subst G i G₀ G' hG₀ h hv).symm)
+  lift (fun G => A.ev G) (fun G G' _ h => A.ev_isotopic G G' h)
+    (fun G i G₀ G' _ hG₀ h hv => A.ev_subst G i G₀ G' hG₀ h hv)
     (fun G i v w => A.ev_update_add G i v w) (fun G i a v => A.ev_update_smul G i a v)
 
 @[simp] theorem ballEval_mk (G : BallFilling A.H ℓ) : ballEval A ℓ (mk G) = A.ev G :=
@@ -275,7 +279,8 @@ theorem ev_scale (G : BallFilling A.H ℓ) {R : ℝ} (hR : 0 < R)
     (hcone : ∀ y : E4, R ≤ ‖y‖ → G.surface.f y = ℓ.f y ∧ (y ∈ G.surface.carrier ↔ y ∈ ℓ.cone))
     {s : ℝ} (hs : R < s) : A.ev (G.scale s⁻¹ (inv_pos.2 (hR.trans hs))) = A.ev G := by
   have hs0 : 0 < s := hR.trans hs
-  have h := A.ev_subst (Filling.radial ℓ s hs0 (A.ev (G.scale s⁻¹ (inv_pos.2 hs0)))) (0 : Fin 1)
+  have h := A.ev_subst_ordered
+    (Filling.radial ℓ s hs0 (A.ev (G.scale s⁻¹ (inv_pos.2 hs0)))) (0 : Fin 1)
     (G.scale s⁻¹ (inv_pos.2 hs0)) G (G.scale_isInUnitBall hR hballs hcone hs)
     (G.isSubst_radial_scale hR hcone hs _) rfl
   rw [h]
