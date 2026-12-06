@@ -137,7 +137,8 @@ private theorem natDegree_square_divisor_le_one {n : ℤ} (hn : n ≠ 0) {b : k}
   have hL0 : L ≠ 0 := by intro h; simp [h] at hdeg
   exact (natDegree_le_of_dvd (hgA.dvd_of_dvd_mul_left hL) hL0).trans hdeg.le
 
-private theorem cheb_natDegree (n : ℤ) : (Chebyshev.C k n).natDegree = n.natAbs := by
+/-- The normalized trace polynomial of an integer power has degree `|n|`. -/
+theorem natDegree_chebyshevC (n : ℤ) : (Chebyshev.C k n).natDegree = n.natAbs := by
   let : Invertible (2 : k) := invertibleOfNonzero (by norm_num)
   rw [Chebyshev.C_eq_two_mul_T_comp_half_mul_X,
     ← map_ofNat (Polynomial.C : k →+* k[X]) 2, natDegree_C_mul (by norm_num),
@@ -152,7 +153,7 @@ private theorem degree_le_max_branch (n : ℤ) {a b : k} (hab : a ≠ b) :
     ring
   calc
     n.natAbs = (Polynomial.C (b - a) * Chebyshev.C k n).natDegree := by
-      rw [natDegree_C_mul (sub_ne_zero.mpr hab.symm), cheb_natDegree]
+      rw [natDegree_C_mul (sub_ne_zero.mpr hab.symm), natDegree_chebyshevC]
     _ ≤ _ := h ▸ (natDegree_sub_le _ _).trans
       (max_le_max (natDegree_C_mul_le _ _) (natDegree_C_mul_le _ _))
 
