@@ -150,6 +150,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10MixedCuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
