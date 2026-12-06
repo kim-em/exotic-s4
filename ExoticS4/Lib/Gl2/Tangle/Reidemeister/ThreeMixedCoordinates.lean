@@ -317,7 +317,8 @@ def mixedUpperTurnbackCylinder (w : Bool) (n : ℤ) :
     congrArg (fun z => (⟨Fin 3, smoothing w true, z⟩ : FoamCat P k (Fin 3))) hn.symm
   have htgt := congrArg (fun X => X.shiftBy (n + 1))
     (resolution_obj (P := P) (k := k) w true false true true)
-  have htgt' : Y.shiftBy (n + 1) = (⟨Arcs, resolution w true false false, n⟩ : FoamCat P k (Fin 3)) :=
+  have htgt' : Y.shiftBy (n + 1) =
+      (⟨Arcs, resolution w true false false, n⟩ : FoamCat P k (Fin 3)) :=
     htgt.trans (congrArg (fun z => (⟨Arcs, resolution w true false false, z⟩ :
       FoamCat P k (Fin 3))) (by change (-1 + 0 + 0) + (n + 1) = n; omega))
   let eNeg : X.shiftBy (n + 1) ≅ Y.shiftBy (n + 1) :=
@@ -340,6 +341,7 @@ private theorem comp_cast_same {E : Type*} (σ : E → Bool) (h : E = E) :
     σ ∘ cast h = σ := rfl
 
 set_option maxHeartbeats 1200000 in
+-- Both braid words require reducing the transported pivot on their dependent arc types.
 /-- The upper turnback cylinder has coefficient one on its encoded state. -/
 theorem mixedUpperTurnbackCylinder_hom_apply (w : Bool) (n : ℤ)
     (σ : Fin 3 → Bool) (τ : Arcs → Bool) :
