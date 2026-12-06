@@ -11,6 +11,14 @@ public import TauCeti.Analysis.Calculus.FDeriv.Prod
 public import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 public import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
+/-!
+# Adapted source charts at projection branches
+
+A regular projected coordinate and depth give actual source coordinates through
+a projection singularity. The time-preserving change of coordinates produces a
+smooth spatial graph germ in the argument order of the signed branch equation.
+-/
+
 @[expose] public noncomputable section
 
 namespace ExoticS4.Movie
@@ -42,7 +50,8 @@ theorem injective_branchSourceCoordinates
       (fun h => hread (ContinuousLinearMap.coe_injective (LinearMap.range_eq_bot.mp h)))
   have hHdim : Module.finrank ℝ H.toLinearMap.ker ≤ 1 := by
     have h := H.toLinearMap.finrank_range_add_finrank_ker
-    have hPlane : Module.finrank ℝ FlagSourcePlane = 2 := by simp [FlagSourcePlane, Module.finrank_prod]
+    have hPlane : Module.finrank ℝ FlagSourcePlane = 2 := by
+      simp [FlagSourcePlane, Module.finrank_prod]
     rw [hPlane] at h
     omega
   have hEq := Submodule.eq_of_le_of_finrank_le hker (hHdim.trans hPdim)
@@ -144,17 +153,18 @@ regular projected scalar coordinate, since the omitted depth is one-dimensional
 theorem exists_regularProjectedCoordinate (A : FlagFamily M) (s : ℝ) (p : M) :
     ∃ read : FlagProjectionSpace →L[ℝ] ℝ,
       mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, ℝ) (fun q => read (A.projection s q)) p ≠ 0 := by
-  let L : FlagSourcePlane →L[ℝ] FlagAmbientSpace := mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagAmbientSpace) (A.embed s) p
+  let L : FlagSourcePlane →L[ℝ] FlagAmbientSpace :=
+    mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagAmbientSpace) (A.embed s) p
   let P := (ContinuousLinearMap.fst ℝ FlagProjectionSpace ℝ).comp L
   let depth := (ContinuousLinearMap.snd ℝ FlagProjectionSpace ℝ).comp L
   have hP : P ≠ 0 := by
     intro h
+    have hZero (v : FlagSourcePlane) : P v = 0 :=
+      congrArg (fun g : FlagSourcePlane →L[ℝ] FlagProjectionSpace => g v) h
     have hDepth : Injective depth := fun v w hvw =>
-      A.immersion s p (Prod.ext
-        ((show P v = 0 from congrArg (fun g : FlagSourcePlane →L[ℝ] FlagProjectionSpace => g v) h).trans
-          (show P w = 0 from congrArg (fun g : FlagSourcePlane →L[ℝ] FlagProjectionSpace => g w) h).symm)
-        hvw)
-    have hDim : Module.finrank ℝ FlagSourcePlane = 2 := by simp [FlagSourcePlane, Module.finrank_prod]
+      A.immersion s p (Prod.ext ((hZero v).trans (hZero w).symm) hvw)
+    have hDim : Module.finrank ℝ FlagSourcePlane = 2 := by
+      simp [FlagSourcePlane, Module.finrank_prod]
     have hRank := depth.toLinearMap.finrank_range_add_finrank_ker
     rw [LinearMap.ker_eq_bot.mpr hDepth, finrank_bot, add_zero, hDim] at hRank
     have hLe := (LinearMap.range depth.toLinearMap).finrank_le
@@ -260,8 +270,10 @@ theorem exists_heightDepthBranchGraph (A : FlagFamily M) {s : ℝ} {p : M}
   refine ⟨hTime, Prod.ext ?_ hDepth⟩
   have h1 := congrArg Prod.fst hSpatialEq
   have h2 := congrArg Prod.snd hSpatialEq
-  change (f₀ z).1 = (A.embed (C.symm z).1 ((chartAt FlagSourcePlane p).symm (C.symm z).2)).1.1 at h1
-  change (f₀ z).2 = (A.embed (C.symm z).1 ((chartAt FlagSourcePlane p).symm (C.symm z).2)).1.2.1 at h2
+  change (f₀ z).1 =
+    (A.embed (C.symm z).1 ((chartAt FlagSourcePlane p).symm (C.symm z).2)).1.1 at h1
+  change (f₀ z).2 =
+    (A.embed (C.symm z).1 ((chartAt FlagSourcePlane p).symm (C.symm z).2)).1.2.1 at h2
   rw [hTime] at h1 h2
   exact Prod.ext h1.symm (Prod.ext h2.symm hHeightBack)
 
