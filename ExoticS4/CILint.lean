@@ -91,7 +91,10 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Transport
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
@@ -511,7 +514,9 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
+import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.QuotientPersistence
+import ExoticS4.Spikes.S6
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
