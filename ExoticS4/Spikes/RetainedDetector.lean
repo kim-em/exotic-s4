@@ -1,4 +1,4 @@
-import ExoticS4.Spikes.U04Periodic
+import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.U17
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharP.Lemmas
@@ -28,32 +28,6 @@ theorem torusPairs_of_retained_constructors {ℓ a b r s : ℕ} (P : PrimePairFa
   (C.setupAt ((P.tail N).prime_left i) ((P.tail N).prime_right i) ((P.tail N).within_pair i)
     (h₅.trans_le (min_le_left ..)) (h₅.trans_le (min_le_right ..)))
       |>.rational_torusPairs_linearIndependent
-
-/-- The four signed twists in M l.1675–1678 at the proposed first pair. -/
-def detectorTwists : List ℤ :=
-  let m := (((DetectionPrimes.bar03 - 1) / 2 : ℕ) : ℤ)
-  let n := (((DetectionPrimes.bar12 - 1) / 2 : ℕ) : ℤ)
-  [m, -4 * m, n, -4 * n]
-
-/-- M l.1671–1678. The actual first pair has two factors of 41 on both bars.
-For an individual word this allows the stronger bound 1681. -/
-theorem detector_twist_fixes_word {R V : Type*} [Ring R] [CharP R 41] [AddCommGroup V]
-    [Module R V] (T : Rˣ) (word : V) {d : ℕ} (hd : d ≤ 41 ^ 2)
-    (hn : ((T : R) - 1) ^ d • word = 0) {z : ℤ} (hz : z ∈ detectorTwists) :
-    (T ^ z) • word = word :=
-  SelectedTail.twist_fixes_word T word hn <|
-    (Int.natCast_dvd_natCast.mpr (pow_dvd_pow 41 (Nat.clog_le_of_le_pow hd))).trans
-      (U04Periodic.detection_twist_divisibility z hz).1
-
-/-- The extra factor at index zero and the indexed bounds at every later pair give a
-uniform square divisor on the whole ordered family (X l.1330–1331, M l.1675–1678). -/
-theorem detectionFamily_square_dvd (i : ℕ) :
-    41 ^ 2 ∣ (U04Periodic.detectionFamily.left i - 1) / 2 ∧
-    41 ^ 2 ∣ (U04Periodic.detectionFamily.right i - 1) / 2 :=
-  match i with
-  | 0 => by decide +kernel
-  | j + 1 => U04Periodic.detectionFamily.pow_dvd_twists (by decide)
-      (Nat.succ_le_succ (Nat.zero_le j))
 
 local instance : Fact (Nat.Prime 41) := ⟨by decide⟩
 
