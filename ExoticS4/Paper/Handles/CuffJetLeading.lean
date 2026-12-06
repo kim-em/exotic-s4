@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Field.Basic
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Ring
@@ -160,5 +161,63 @@ theorem cuffJet_commutator {R : Type*} [CommRing R] {j : ℕ} (hj : 1 ≤ j)
   rw [← hXY, hx, hy]
   change (1 + X) * (1 + Y) = (1 + Y) * (1 + X) + (X * Y - Y * X)
   noncomm_ring
+
+
+private theorem cuffLeading_mul {R : Type*} [CommRing R] (t : R) (ht : t * t = 0)
+    (A B : Matrix (Fin 2) (Fin 2) R) :
+    (1 + t • A) * (1 + t • B) = 1 + t • (A + B) := by
+  simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_assoc, mul_smul_comm,
+    smul_smul, ht, zero_smul, add_zero, smul_add, add_assoc, add_comm, add_left_comm]
+
+/-- Leading coefficients in a square-zero layer of a determinant-one subgroup
+form an additive subgroup (X l.5632–5637). -/
+def cuffLeadingCoefficients {K R : Type*} [CommRing K] [CommRing R] (f : K →+* R)
+    (t : R) (ht : t * t = 0) (H : Subgroup (Matrix.SpecialLinearGroup (Fin 2) R)) :
+    AddSubgroup (Matrix (Fin 2) (Fin 2) K) where
+  carrier := {A | ∃ g ∈ H, g.val = 1 + t • f.mapMatrix A}
+  zero_mem' := ⟨1, H.one_mem, by simp⟩
+  add_mem' := by
+    rintro A B ⟨g, hg, hgA⟩ ⟨h, hh, hhB⟩
+    exact ⟨g * h, H.mul_mem hg hh, by
+      change g.val * h.val = _
+      rw [hgA, hhB, cuffLeading_mul t ht, map_add]⟩
+  neg_mem' := by
+    rintro A ⟨g, hg, hgA⟩
+    refine ⟨g⁻¹, H.inv_mem hg, ?_⟩
+    apply (Matrix.SpecialLinearGroup.toGL g).isUnit.mul_right_cancel
+    change (g⁻¹).val * g.val = (1 + t • f.mapMatrix (-A)) * g.val
+    calc
+      (g⁻¹).val * g.val = 1 := congrArg Subtype.val (inv_mul_cancel g)
+      _ = (1 + t • f.mapMatrix (-A)) * g.val := by
+        rw [hgA, cuffLeading_mul t ht, ← map_add, neg_add_cancel, map_zero, smul_zero, add_zero]
+
+/-- Membership in the additive leading-coefficient subgroup is witnessed by
+an actual determinant-one point (X l.5632–5637). -/
+theorem mem_cuffLeadingCoefficients {K R : Type*} [CommRing K] [CommRing R] (f : K →+* R)
+    (t : R) (ht : t * t = 0) (H : Subgroup (Matrix.SpecialLinearGroup (Fin 2) R))
+    (A : Matrix (Fin 2) (Fin 2) K) :
+    A ∈ cuffLeadingCoefficients f t ht H ↔ ∃ g ∈ H, g.val = 1 + t • f.mapMatrix A :=
+  Iff.rfl
+
+/-- The commutator calculation is independent of any coefficients above the
+leading terms of the two lifted matrices (X l.5635–5637). -/
+theorem cuffJet_commutator_leading {K R : Type*} [CommRing K] [CommRing R]
+    (f : K →+* R) {j : ℕ} (hj : 1 ≤ j) (t : R) (ht : t ^ (j + 2) = 0)
+    (x y : Matrix.SpecialLinearGroup (Fin 2) R)
+    (A B : Matrix (Fin 2) (Fin 2) K) (C D : Matrix (Fin 2) (Fin 2) R)
+    (hx : x.val = 1 + t ^ j • (f.mapMatrix A + t • C))
+    (hy : y.val = 1 + t • (f.mapMatrix B + t • D)) :
+    (⁅x, y⁆).val = 1 + t ^ (j + 1) • f.mapMatrix (A * B - B * A) := by
+  have hc := cuffJet_commutator hj t ht (Matrix.SpecialLinearGroup.toGL x)
+    (Matrix.SpecialLinearGroup.toGL y) hx hy
+  rw [← map_commutatorElement] at hc
+  change (⁅x, y⁆).val = _ at hc
+  rw [hc]
+  have hvanish (M : Matrix (Fin 2) (Fin 2) R) : t ^ (j + 1) • (t • M) = 0 := by
+    rw [smul_smul, ← pow_succ, ht, zero_smul]
+  have hz : t ^ (j + 1) * (t * t) = 0 := by
+    rw [← mul_assoc, ← pow_succ, ht, zero_mul]
+  simp only [add_mul, mul_add, sub_eq_add_neg, smul_add, smul_neg, smul_mul_assoc,
+    mul_smul_comm, hvanish, smul_smul, hz, zero_smul, add_zero, map_add, map_neg, map_mul]
 
 end ExoticS4.Handles
