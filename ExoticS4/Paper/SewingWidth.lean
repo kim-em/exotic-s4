@@ -4,6 +4,7 @@ public import ExoticS4.Lib.Gluing.SweepWidth
 public import ExoticS4.Lib.Homological.DGCat.FullBar
 public import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
 public import ExoticS4.Lib.Homological.DGCat.BarModuleAssoc
+public import ExoticS4.Lib.Homological.DGCat.CohomologyBarFaces
 public import ExoticS4.Lib.Homological.Filtration
 public import ExoticS4.Paper.MatchedPin
 
@@ -168,8 +169,10 @@ The comparison of the models uses the free resolution of the left quotient cap
 theorem widthStep_quasiIso_of_resolvedSupport {A B : GComplex k} (f : GComplex.Hom A B)
     {E C F : DGCat k} (P : Strict.Bimodule E C) (Q : Strict.Bimodule C F) (a : E.Obj) (b : F.Obj)
     (q : GComplex.Hom (GComplex.cone f) ((P.leftCapResolution.tensor Q).obj a b))
-    (hq : q.QuasiIso) {R : Type*} [CommRing R] [Module R ((P.tensor Q).obj a b).H]
-    (hSupport : Module.support R ((P.tensor Q).obj a b).H = ∅) : f.QuasiIso := by
+    (hq : q.QuasiIso) {R : Type*} [CommRing R]
+    [Module R (DGCat.barTensor (Q.right b) (P.left a)).H]
+    (hSupport : Module.support R (DGCat.barTensor (Q.right b) (P.left a)).H = ∅) :
+    f.QuasiIso := by
   apply f.quasiIso_of_acyclic_cone
   intro ξ
   have hzero := (Module.support_eq_empty_iff (R := R)).mp hSupport
@@ -177,6 +180,41 @@ theorem widthStep_quasiIso_of_resolvedSupport {A B : GComplex k} (f : GComplex.H
   have hc := Strict.Bimodule.leftCapTensorComparison_quasiIso P Q a b
   exact hq.1 ((hc.1 ((hzero.elim (c.mapH (q.mapH ξ)) 0).trans (map_zero c.mapH).symm)).trans
     (map_zero q.mapH).symm)
+
+section QuotientSupport
+
+variable {E C D : DGCat k} (P : Strict.Bimodule E C) (Q : Strict.Bimodule C D)
+  (a : E.Obj) (b : D.Obj)
+
+local notation "Mcap" => Q.right b
+local notation "Ncap" => P.left a
+local notation "Bar" => DGCat.barTensor Mcap Ncap
+local notation "GradedBar" => DGCat.barTensor (DGCat.RightModule.cohomology Mcap)
+  (DGCat.LeftModule.cohomology Ncap)
+
+omit [CharZero k] in
+/-- The graded support test suffices at a width step whose cofiber is identified
+with the resolved quotient pairing. Exterior compatibility is required on the
+total field bar and on the second-page summands of the graded pairing
+(F l.3014–3021, 3039–3048, X l.2224–2244). -/
+theorem widthStep_quasiIso_of_resolvedGradedSupport {A B : GComplex k} (f : GComplex.Hom A B)
+    (q : GComplex.Hom (GComplex.cone f) ((P.leftCapResolution.tensor Q).obj a b))
+    (hq : q.QuasiIso) {R : Type*} [CommRing R]
+    [Module R (Bar).H] [Module R (GradedBar).H]
+    (lift : R → (Bar).V →ₗ[k] (Bar).V)
+    (hLength : ∀ r, DGCat.PreservesLengthLinear Mcap Ncap (lift r))
+    (hComm : ∀ r x, lift r ((Bar).d x) = (Bar).d (lift r x))
+    (hTotal : ∀ r ξ, GComplex.mapTotalH (lift r) (hComm r) ξ = r • ξ)
+    (hGraded : ∀ r n ξ, DGCat.barPageTwoToGradedPairing Mcap Ncap n
+      (DGCat.barPageTwoMap Mcap Ncap (lift r) (hLength r) (hComm r) n ξ) =
+        r • DGCat.barPageTwoToGradedPairing Mcap Ncap n ξ)
+    (hSupport : Module.support R (GradedBar).H = ∅) : f.QuasiIso :=
+  widthStep_quasiIso_of_resolvedSupport f P Q a b q hq
+    (Set.eq_empty_iff_forall_notMem.2 fun p =>
+      DGCat.bar_notMem_support_of_gradedPairing Mcap Ncap p lift hLength hComm hTotal hGraded
+        (fun hp => Set.notMem_empty p (hSupport ▸ hp)))
+
+end QuotientSupport
 
 omit [CharZero k] in
 private theorem widthFiltration_incl_quasiIso {A : GComplex k} (T : GComplex.Filtration A)
@@ -250,6 +288,34 @@ theorem zeroIncl_quasiIso_of_widthSteps
     convert h₁.comp h₀ using 1
     exact funext (GComplex.Hom.mapH_comp boundToStage zeroToBound)
   · exact DGCat.fullBarInclusion_map S.pos S.neg (fun c => (S.zero_iff_totalWidth_le_zero c).mp)
+
+/-- The marked width-zero comparison from the transitions between full
+restricted bars. These are the maps to which the quotient cofiber test applies
+(X l.2221–2245). -/
+theorem zeroIncl_quasiIso_of_widthBarMaps
+    (hSteps : ∀ n : ℕ, (DGCat.fullBarMap S.pos S.neg
+      (P := fun a => S.totalWidth a ≤ n) (Q := fun a => S.totalWidth a ≤ n + 1)
+      (fun _ h => h.trans (Nat.le_succ n))).QuasiIso) : S.zeroIncl.QuasiIso := by
+  apply S.zeroIncl_quasiIso_of_widthSteps
+  intro n
+  let step := DGCat.fullBarMap S.pos S.neg
+    (P := fun a => S.totalWidth a ≤ n) (Q := fun a => S.totalWidth a ≤ n + 1)
+    (fun _ h => h.trans (Nat.le_succ n))
+  let src := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth n
+  let dst := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth (n + 1)
+  let next := S.widthFiltration.next n
+  have hc (x : (DGCat.fullBar (fun a => S.totalWidth a ≤ n) S.pos S.neg).V) :
+      next.f (src.f x) = dst.f (step.f x) :=
+    Subtype.ext (DGCat.fullBarInclusion_map S.pos S.neg
+      (fun _ h => h.trans (Nat.le_succ n)) x).symm
+  have heq : next.mapH ∘ src.mapH = dst.mapH ∘ step.mapH :=
+    funext fun x => (GComplex.Hom.mapH_comp next src x).symm.trans
+      ((GComplex.Hom.mapH_congr hc x).trans (GComplex.Hom.mapH_comp dst step x))
+  have hcomp : Function.Bijective (next.mapH ∘ src.mapH) :=
+    heq.symm ▸ (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth (n + 1)).comp
+      (hSteps n)
+  exact (Function.Bijective.of_comp_iff next.mapH
+    (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth n)).mp hcomp
 
 end MarkedInitialSewing
 
