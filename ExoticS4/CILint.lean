@@ -693,6 +693,7 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.Descent
+import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
