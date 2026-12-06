@@ -182,7 +182,7 @@ def readSpecialization : FoamCat P k B ⥤ SupportedCat (P.map φ.toRingHom) k B
 instance : (readSpecialization (B := B) P φ).Additive :=
   inferInstanceAs ((specialize P φ ⋙ forgetDegree).Additive)
 
-omit [Invertible (2 : R)] [Invertible (2 : S)] in
+omit [Invertible (2 : S)] in
 /-- Entrywise evaluation sends the actual parameter action to multiplication
 by its specialized value (F l.1196–1200, 1341–1345). -/
 theorem readSpecialization_teeMatrix {I J : Type}
