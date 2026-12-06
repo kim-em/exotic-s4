@@ -35,12 +35,15 @@ def displacedBank (S : cut.Seam) (w : ℝ) : Side → Set cut.Face
 /-- Coordinates of the seam collar and its two compressed banks (F l.254–266, 726–747).
 The two displacement maps send the seam to the specified ends of the collar. -/
 structure ProductCollar (S : cut.Seam) where
+  /-- The half-width of the joining strip in the seam height. -/
   width : ℝ
   width_pos : 0 < width
+  /-- The product chart on the closed strip. -/
   chart : (S.carrier × Icc (-width) width) ≃ₜ S.strip width
   height : ∀ z, S.g ((chart z).val : X) = z.2.val
   core : ∀ x : S.carrier,
     (chart (x, ⟨0, neg_nonpos.mpr width_pos.le, width_pos.le⟩)).val = x.val
+  /-- The placement of each bank outside the interior of the joining strip. -/
   bankChart : ∀ side, S.bank side ≃ₜ S.displacedBank width side
   bank_neg : ∀ x : S.carrier,
     (bankChart .neg (S.boundaryInclusion .neg x)).val =
@@ -97,6 +100,7 @@ def endInBand (side : Side) : C(S.carrier, S.carrier × Icc (-C.width) C.width) 
 254–262, 943–965). The ambient extension makes the band a transverse tangle in the
 face. Its boundary reads the entire specified lift on each end. -/
 structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
+  /-- The oriented band and its defining normal germ in product coordinates. -/
   surface : SurfaceData (S.carrier × Icc (-C.width) C.width)
   regular : ∃ A : SurfaceData X, ∃ hole : Set X,
     IsFramedSurface A hole ∧ Disjoint hole (Subtype.val '' Set.range C.placeBand) ∧
@@ -107,6 +111,7 @@ structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
           ((mfderiv (𝓡 4) 𝓘(ℝ, E2) A.f x).prod
             ((mfderiv (𝓡 4) 𝓘(ℝ, ℝ) cut.f x).prod (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) S.g x)))) ∧
       surface = A.pullback (fun z => (C.placeBand z : X))
+  /-- The Thom trivialization on the full joining strip. -/
   lift : FramedLift T surface
   germ_neg : surface.pullback (C.endInBand .neg) = p.germ
   germ_pos : surface.pullback (C.endInBand .pos) = q.germ

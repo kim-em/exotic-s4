@@ -33,9 +33,12 @@ the comparison is a dg functor on the relative bar, with its signed stacking law
 structure MarkedExcision (F : FaceTheory k o cut T) (C : S.ProductCollar) where
   /-- The band bicategory of the joining surface. -/
   bands : DGBicat k
+  /-- The selected admissible configurations, with their geometry and complete lifts. -/
   profile : bands.Conf ↪ S.LiftedEndpoints T
+  /-- The empty configuration of the band bicategory. -/
   vacuumProfile : bands.Conf
   vacuumProfile_eq : profile vacuumProfile = Cut.Seam.LiftedEndpoints.empty S T
+  /-- The object assigned to a tangle on the joining strip. -/
   bandObj : ∀ p q : bands.Conf, C.BandTangle (profile p) (profile q) → (bands.Cat p q).Obj
   band_generate : ∀ p q, (bands.Cat p q).Generates (Set.range (bandObj p q))
   /-- The unit reads the product tangle with the fixed endpoint lift. -/
@@ -45,10 +48,14 @@ structure MarkedExcision (F : FaceTheory k o cut T) (C : S.ProductCollar) where
   band_stack : ∀ {p q r : bands.Conf} {a : C.BandTangle (profile p) (profile q)}
       {b : C.BandTangle (profile q) (profile r)} {ab : C.BandTangle (profile p) (profile r)},
       C.Stacks a b ab → bands.mulObj (bandObj p q a) (bandObj q r b) = bandObj p r ab
+  /-- The right action on the negative bank. -/
   negative : bands.RightFamily
+  /-- The left action on the positive bank in the common height order. -/
   positive : bands.LeftFamily
+  /-- The object of a tangle on the negative bank. -/
   negObj : ∀ p : bands.Conf,
     S.PieceTangle .neg (profile p) → (negative.Cat p).Obj
+  /-- The object of a tangle on the positive bank. -/
   posObj : ∀ p : bands.Conf,
     S.PieceTangle .pos (profile p) → (positive.Cat p).Obj
   neg_generate : ∀ p, (negative.Cat p).Generates (Set.range (negObj p))
