@@ -282,6 +282,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
+import ExoticS4.Lib.Gluing.Khovanov
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
@@ -469,6 +470,7 @@ import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
 import ExoticS4.Lib.Lasagna.Compress
 import ExoticS4.Lib.Lasagna.Filling
+import ExoticS4.Lib.Lasagna.Khovanov
 import ExoticS4.Lib.Lasagna.Map
 import ExoticS4.Lib.Lasagna.Module
 import ExoticS4.Lib.Lasagna.Reindex
