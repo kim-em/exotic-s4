@@ -1,4 +1,4 @@
-VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings. Actual open-collar three-cap reassociation is proved below.
+VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Regular relative selection at a prescribed boundary level and reassociation of independently rounded presentations remain open.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -132,6 +132,30 @@ and rounding. Those comparisons require additional constructions.
 
 ## Graph bends and rounded graph profiles
 
+[LocalGraphPasting](../../ExoticS4/Lib/Movie/LocalGraphPasting.lean) constructs
+a framed chart from the full-rank map that reads the defining function and
+two normal coordinates. The chart can lie entirely in a specified open
+region disjoint from the labeled balls. Within common product coordinates,
+two independently given smooth defining equations through a point are read
+as graphs on the same open neighborhood when both are transverse to the
+chosen vertical direction. The inverse function theorem retains the base,
+which includes the framing coordinates. The joint transversality hypotheses
+also supply a vertical direction tangent to the framing kernel with both
+cut derivatives nonzero at the shared point.
+
+For a compact region of disagreement in the base, the same bump function
+extends both local profiles to the model space. The vertical comparison
+restricts to the open chart and extends to the actual filling, fixing its
+exterior and all closed input charts. It preserves the sides over the compact
+region, the full surface data and the dependent labels. A local chart
+suffices, so the framed defining coordinates need only read the actual
+framing in its range. For such a comparison the variable-frame ball atlas
+of T4b gives a finite path between every pair of supplied endpoint
+readings and equality of evaluations invariant under the global templates.
+This uses the existing atlas contract. Comparing different cut choices
+over overlaps and reducing arbitrary independently rounded gluings to a
+finite sequence of common graph comparisons remain open.
+
 [GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
 isotopy between any two smooth graph profiles which agree outside a compact
 base and have their compact track inside a chosen open region. It fixes the
@@ -149,6 +173,31 @@ the actual filling type. Arbitrary corner roundings and ordinary band bends
 still need an adapter to these local graph models and to marked evaluation.
 
 
+## Prescribed levels in a compact parameter family
+
+[PrescribedCutFamilies](../../ExoticS4/Lib/Movie/PrescribedCutFamilies.lean)
+keeps the original regular ambient level `a` and uses height functions
+`height + u * cutoff`. These functions agree with the original height on
+the protected cutoff-zero set. For each parameter the relative
+transversality theorem chooses an arbitrarily small `u` after checking
+regularity on that set. Ambient regularity and avoidance of the already
+cleared closed balls both persist for sufficiently small `u`.
+Spatial regularity of a height family is equivalent to surjectivity of the
+derivative of the joint map retaining the parameter. Applying compactness to
+the reference carrier and the input region then makes each choice valid over
+an open parameter neighborhood. Compactness of the parameter set gives a
+finite cover using those same height functions.
+
+[ProtectedCutClearing](../../ExoticS4/Lib/Movie/ProtectedCutClearing.lean)
+first moves the input balls of an actual filling away from the prescribed
+level. All source discs lie in a specified open set whose closure misses the
+protected collar, so the motion preserves the original framing and carrier
+near the collar. Relative transversality on the continued moved sheet keeps
+the original level there. This gives local pointwise choices with the moving
+balls, and the finite cover theorem applies to already cleared families.
+Comparing the marked representatives from different local clearings and
+cut functions on overlaps remains open.
+
 ## A common regular band for an actual substitution
 
 [SubstitutionBands](../../ExoticS4/Lib/Movie/SubstitutionBands.lean) uses ambient
@@ -161,3 +210,44 @@ resulting ball and identifies the carrier and full framing germ on the band.
 Equality of framing differentials transfers transversality to the resulting
 sheet. This works for hypersurfaces and common surfaces and permits moving the
 reference level before choosing the band.
+
+
+## Compatible extensions of a hierarchy of actual cuts
+
+[CornerPasting](../../ExoticS4/Lib/Movie/CornerPasting.lean) starts with a finite
+closed cap cover cut from a single actual filling in a common ambient manifold.
+Each closed input ball belongs to one cap and misses the other closed caps.
+For each pair of caps, separate one cap from the part of the other outside the
+chosen seam neighborhood. Intersect the resulting finitely many open
+neighborhoods, excluding the other caps' closed input balls. Every extension
+reads the original carrier and defining function throughout its domain. After
+pasting two extensions this remains true on their union, so the construction
+works through any binary hierarchy. For three caps it constructs the input
+extensions for the reassociation theorem and gives both actual fillings with
+their dependent tags and original ball charts. The bracketings may enumerate
+the balls differently.
+
+[CornerCollar](../../ExoticS4/Lib/Movie/CornerCollar.lean) builds a single
+uniform product collar at a compact common level of a jointly regular normal
+map. Near the cut sheet the joint framing and normal map has full rank.
+Local lifts of normal translations preserve the framing there. Convex
+patching and short ambient flows then give a smooth retraction that keeps the
+complete defining function constant near the cut sheet. Its coordinates read
+the actual normal map. The chart can be confined to a specified open set,
+including the complement of the closed input balls. All coordinate subfaces
+use this chart, and their projections compose by union of face indices. This
+argument concerns the subfaces of a common normal map and the cap extensions
+of a single actual cut. Comparing identifications made by independently
+choosing normal charts and roundings remains a separate problem.
+
+### Paper audit
+
+F 700–701 uses shrinking to clear a cutting level. Centered shrinking alone
+leaves a ball meeting the level whenever its center lies on the level
+(every smaller concentric closed ball still contains the center).
+The ball-clearing construction used here also moves the center off the cut.
+F 601–605 and 709–713 leave the reduction of arbitrary bends and roundings to
+compatible local models implicit. The common collars account for the
+unrounded cut of a single filling. The graph construction covers profiles
+in one chart, while comparison of independently rounded marked
+presentations still requires a reduction to these charts.

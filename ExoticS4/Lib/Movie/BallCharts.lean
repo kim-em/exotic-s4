@@ -163,9 +163,11 @@ theorem exists_oriented_embedding_mem {V : Set X} (hV : IsOpen V) {x : X} (hx : 
 
 /-- F l.587-598, 700-701: construct disjoint global source discs covering all
 input balls and smaller target discs avoiding a closed set with dense complement.
-Each target remains inside its own source disc. -/
-theorem exists_disc_placements_avoiding {H : FramedLink → Type} {c : SurfaceData X}
-    (F : Filling H X o c) {Z : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ) :
+Each target remains inside its own source disc, and all source discs lie in the
+specified open support region. -/
+theorem exists_disc_placements_avoiding_in {H : FramedLink → Type} {c : SurfaceData X}
+    (F : Filling H X o c) {Z O : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ)
+    (hO : IsOpen O) (hBO : ∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ O) :
     ∃ (f g : Fin F.n → TauCeti.SmoothEmbedding (𝓡 4) (𝓡 4) ∞ E4 X) (A : Set E4),
       Pairwise (Disjoint on fun i => range (f i)) ∧
       Pairwise (Disjoint on fun i => range (g i)) ∧
@@ -173,7 +175,7 @@ theorem exists_disc_placements_avoiding {H : FramedLink → Type} {c : SurfaceDa
       (∀ i, TauCeti.Manifold.Orientation.IsOrientationPreservingAt stdOrientation o (g i) 0) ∧
       IsCompact A ∧ (∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ f i '' A) ∧
       (∀ i, range (g i) ⊆ range (f i)) ∧
-      (∀ i, Disjoint (range (g i)) Z) := by
+      (∀ i, Disjoint (range (g i)) Z) ∧ (∀ i, range (f i) ⊆ O) := by
   have hK (i : Fin F.n) : IsCompact (F.chart i '' closedBall (0 : E4) 1) := by
     obtain ⟨U, -, hBU, -, hloc⟩ := F.isBallChart i
     exact (isCompact_closedBall (0 : E4) 1).image_of_continuousOn
@@ -181,7 +183,8 @@ theorem exists_disc_placements_avoiding {H : FramedLink → Type} {c : SurfaceDa
   obtain ⟨V, hV, hKV, hVd⟩ := exists_disjoint_open_neighbourhoods
     (fun i => F.chart i '' closedBall (0 : E4) 1) hK F.disjoint
   choose f A hA hfV hfo hcover using fun i =>
-    exists_oriented_source_embedding (F.isBallChart i) (hV i) (hKV i)
+    exists_oriented_source_embedding (F.isBallChart i) ((hV i).inter hO)
+      (fun _ hx => ⟨hKV i hx, hBO i hx⟩)
   have hg (i : Fin F.n) :
       ∃ g : TauCeti.SmoothEmbedding (𝓡 4) (𝓡 4) ∞ E4 X,
         range g ⊆ range (f i) ∩ Zᶜ ∧
@@ -193,14 +196,33 @@ theorem exists_disc_placements_avoiding {H : FramedLink → Type} {c : SurfaceDa
       ⟨hxf, hxZ⟩
   choose g hg hgo using hg
   exact ⟨f, g, ⋃ i, A i,
-    fun i j hij => (hVd hij).mono (hfV i) (hfV j),
+    fun i j hij => (hVd hij).mono ((hfV i).trans inter_subset_left)
+      ((hfV j).trans inter_subset_left),
     fun i j hij => (hVd hij).mono
-      (((hg i).trans inter_subset_left).trans (hfV i))
-      (((hg j).trans inter_subset_left).trans (hfV j)),
+      (((hg i).trans inter_subset_left).trans ((hfV i).trans inter_subset_left))
+      (((hg j).trans inter_subset_left).trans ((hfV j).trans inter_subset_left)),
     hfo, hgo, isCompact_iUnion hA,
     fun i => (hcover i).trans (image_mono (subset_iUnion A i)),
     fun i => (hg i).trans inter_subset_left,
-    fun i => disjoint_left.mpr (fun _ hx hz => (hg i hx).2 hz)⟩
+    (fun i => disjoint_left.mpr (fun _ hx hz => (hg i hx).2 hz)),
+    fun i => (hfV i).trans inter_subset_right⟩
+
+/-- F l.587-598, 700-701: construct disjoint global source discs covering all
+input balls and smaller target discs avoiding a closed set with dense complement.
+Each target remains inside its own source disc. -/
+theorem exists_disc_placements_avoiding {H : FramedLink → Type} {c : SurfaceData X}
+    (F : Filling H X o c) {Z : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ) :
+    ∃ (f g : Fin F.n → TauCeti.SmoothEmbedding (𝓡 4) (𝓡 4) ∞ E4 X) (A : Set E4),
+      Pairwise (Disjoint on fun i => range (f i)) ∧
+      Pairwise (Disjoint on fun i => range (g i)) ∧
+      (∀ i, TauCeti.Manifold.Orientation.IsOrientationPreservingAt stdOrientation o (f i) 0) ∧
+      (∀ i, TauCeti.Manifold.Orientation.IsOrientationPreservingAt stdOrientation o (g i) 0) ∧
+      IsCompact A ∧ (∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ f i '' A) ∧
+      (∀ i, range (g i) ⊆ range (f i)) ∧
+      (∀ i, Disjoint (range (g i)) Z) := by
+  obtain ⟨f, g, A, hfd, hgd, hfo, hgo, hA, hcover, hgf, havoid, -⟩ :=
+    exists_disc_placements_avoiding_in F hZ hdense isOpen_univ (fun _ => subset_univ _)
+  exact ⟨f, g, A, hfd, hgd, hfo, hgo, hA, hcover, hgf, havoid⟩
 
 /-- A regular zero level cannot contain a nonempty open set. No surface
 transversality is claimed here; this is the ambient cut condition of F l.700-701. -/

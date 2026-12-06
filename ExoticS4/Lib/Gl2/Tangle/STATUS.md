@@ -724,34 +724,34 @@ unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
 foams with these shaded dots and realizing the geometric sweep clips remain
 open. No discrepancy with MWW lines 505–533 was found.
 
-`SweepAround/R3Support.lean` checks the existing positive Gaussian RIII representative
-against MWW (3.3) and Lemma 3.12. In the front `212 → 121` clip the external crossings
-are the first two at the source and the last two at the target. Its actual `010 → 100`
-entry is nonzero over any nontrivial coefficient ring, and its external degree drops
-from `-1` to `-2`. The chain equation at source `000` forces this entry since the
-Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
-`000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
-MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
-`k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
-`--+`, and its sweep representative and comparison remain open.
+K.7 uses MWW external homological degree, the negative of Lean's external
+cohomological degree, throughout. `positiveInv_sweep_filtered` in
+`SweepAround/R3Support.lean` verifies MWW Lemma 3.12 (lines 672–683) for the
+existing all-positive Gaussian map (#463). In the front `212 → 121` clip, the
+external crossings are the first two at the source and the last two at the target.
 
-`SweepAround/R3HomotopyObstruction.lean` shows that every map in the Gaussian
-homotopy class has the same invertible `110 → 101` entry. In the external
-cohomological grading of `positiveSweepExternalDegree` that entry drops from
-`0` to `-1`. Every homotopy term at that entry either vanishes by cube
-support or involves a negative quantum degree between two circle-free
-matchings, where the matching lattice normal form gives zero. Consequently,
-nondecreasing external cohomological degree is impossible in this homotopy
-class over a nontrivial coefficient ring. The check introduces no admissions.
+The apparent obstruction in #400 and #432 came from the inequality direction.
+The `010 → 100` entry of the Gaussian map increases MWW external degree from
+`1` to `2`. The invertible `110 → 101` entry survives every homotopy and
+increases MWW external degree from `0` to `1`. In MWW (3.3) the latter is
+green because it decreases internal homological degree. Both entries decrease
+Lean's external cohomological degree. The exact agreement of the equal-grade
+components with the paired back clip remains open (MWW Proposition 3.13,
+lines 686–694).
 
-In MWW (3.3), the passage from the internal thick state at `110` to the
-internal parallel state at `101` is green. MWW lines 677–683 allow a decrease
-of internal homological degree on that component. In the Lean crossing
-complex it increases the internal cohomological degree from `-1` to `0`.
-Reading the MWW inequality in this convention therefore requires reversing
-the cohomological inequality. The obstruction above concerns the stated
-Lean inequality. An exact comparison with the paper's `y = 0` representatives
-in the translated convention remains open.
+`R3NegativePivot.lean` computes the all-negative `001 → 101` saddle followed
+by the cap summand projection. Its coefficient is the boundary-colour
+indicator, so the transpose is an inverse. Inserting that pivot's projection
+and inclusion before the original `negativeInv` gives
+`negativeSweepInv` in the same homotopy class. The proof of
+`negativeSweepInv_filtered` tracks how this changes the support and gives
+MWW filtration for the all-negative `212 → 121` clip in (3.4).
+
+`R3SignedSupport.lean` shows that, for any signed `212 → 121` chain map with
+reversed crossing signs, the MWW filtration is equivalent to the vanishing
+of `001 → 001`, `001 → 010`, `011 → 011`, and `101 → 011` in actual
+cube bits. For the mixed signs `--+ → +--` and `++- → -++`, the signed
+cross-word maps are still required to apply the test.
 
 MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
 Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
@@ -759,7 +759,7 @@ Definition 3.6 (lines 466–473).
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
-RIII external-filtration monotonicity and agreement of its filtration-preserving components;
+MWW filtration for the mixed RIII clips and equality of the front/back equal-grade components;
 identification of the half-state with the proved exterior-state support; geometric identification of marked
 dots with boundary labels and retained-boundary presentations of the clips (boundary
 transport for movies, their closure images and reduction is proved); and relative

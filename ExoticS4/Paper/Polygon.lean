@@ -100,8 +100,9 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   seamAlgF : Fin 8 → DGCat k
   /-- The map `S → R_U`. -/
   classicalToSeam : ∀ i, DGCat.DGFunctor (DGCat.ofAlgebra (seamClassical i)) (seamAlgF i)
-  /-- **Theorem 8.5(2),(3)** (node III.16; X l.5471-5721): "`S → R_U` strict for pants;
-  full-boundary strictness after inverting first jets". -/
+  /-- The pants map `S → R_U` is strict, as in Theorem 8.5(2) (X l.5470–5472).
+  The full-collar map of Theorem 8.5(3) has source `Ssharp`; its localization and
+  comparison with this pants algebra are separate geometric inputs (X l.5476–5487). -/
   thm_8_5_3 : ∀ i, (classicalToSeam i).IsStrict
   /-- The ring `J_legs` of leg jets of the cable space. -/
   Jlegs : Type
