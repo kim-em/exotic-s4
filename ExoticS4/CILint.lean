@@ -1118,6 +1118,7 @@ import ExoticS4.Paper.Characters.CyclotomicTrace
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.DoubleTwist
+import ExoticS4.Paper.Characters.DoubleTwistAffineLine
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.DoubleTwistDiscriminant
 import ExoticS4.Paper.Characters.DoubleTwistGeneric
