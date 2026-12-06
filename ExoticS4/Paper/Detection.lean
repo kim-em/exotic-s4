@@ -145,7 +145,8 @@ theorem torusPairs_linearIndependent [IsAlgClosed k] :
 open scoped TensorProduct in
 /-- The ordinary rational parallel pairs detect the same family before extension to the
 pin field. Their ball-label tuples are empty (X l.269–280, 8156–8173). -/
-theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
+theorem rational_torusPairs_of_linearIndependent
+    (h : LinearIndependent k (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0))) :
     LinearIndependent ℚ
       (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) := by
   let : Module ℚ (G.lasagna.S D.sphere.X D.sphere.o) := Module.compHom _ (algebraMap ℚ k)
@@ -162,7 +163,14 @@ theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
     congr 1
     funext i
     exact Fin.elim0 i
-  simpa only [Function.comp_def, hj] using D.torusPairs_linearIndependent.restrict_scalars' ℚ
+  simpa only [Function.comp_def, hj] using h.restrict_scalars' ℚ
+
+/-- Apply ordinary rational descent to the independence obtained from the two detection
+maps (X l.269–280). -/
+theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent ℚ
+      (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) :=
+  D.rational_torusPairs_of_linearIndependent D.torusPairs_linearIndependent
 
 /-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the
 knot-bar sphere is not diffeomorphic to `S⁴`. -/
