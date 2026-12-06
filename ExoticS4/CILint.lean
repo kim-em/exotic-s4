@@ -65,12 +65,15 @@ import ExoticS4.Lib.Annular.MarkedWireCut
 import ExoticS4.Lib.Annular.MatchingCupAdjoints
 import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.MeridionalBankFaces
+import ExoticS4.Lib.Annular.MeridionalCollarReduction
 import ExoticS4.Lib.Annular.MeridionalCoreLift
 import ExoticS4.Lib.Annular.MeridionalCut
 import ExoticS4.Lib.Annular.MeridionalExteriorPlacement
+import ExoticS4.Lib.Annular.MeridionalFoamFamilies
 import ExoticS4.Lib.Annular.MeridionalLevels
 import ExoticS4.Lib.Annular.MeridionalLiftChains
 import ExoticS4.Lib.Annular.MeridionalLiftSewing
+import ExoticS4.Lib.Annular.MeridionalMovieGrid
 import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
 import ExoticS4.Lib.Annular.MeridionalSubdivision
@@ -1717,6 +1720,7 @@ import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.MeridionalCylinderReading
+import ExoticS4.Spikes.MeridionalFoamStacks
 import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid
