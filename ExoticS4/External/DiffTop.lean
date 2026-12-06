@@ -21,7 +21,7 @@ critical-value crossings for paths of Morse heights.
 
 namespace ExoticS4.External.DiffTop
 
-open Set Filter TauCeti ExoticS4.Annular
+open Set Filter TauCeti TauCeti.EuclideanHalfSpace ExoticS4.Annular
 open scoped ContDiff Manifold Topology TauCeti.ManifoldWeakWhitney
 
 section Inputs
@@ -47,20 +47,20 @@ The inverse varies continuously in the same weak Whitney topology on fixed suppo
 Consumers are `Annular.HasSupportedBallSections` and the positive exterior projection
 in S3-04e/f (F 315–324, 385–398). -/
 theorem hasSupportedBallSections_interior (hU : (U : Set N) ⊆ I.interior N) :
-    HasSupportedBallSections n U disc ambient := by
+    HasSupportedBallSections (n + 1) U disc ambient := by
   sorry
 
 /-- Supported local isotopy sections for the full oriented first jets at distinct
 interior points. Cerf, *Topologie de certains espaces de plongements* (1961),
-II §§2.2.1 and 3.4.2, Théorèmes 5 and 6. First move the centres by Théorème 5 for
-a finite set, then adjust the first jets at the fixed centres by Théorème 6.
+II §3.4.3, Théorème 6′, on the finite set of centres. Equivalently, move the
+centres by Théorème 5 and adjust the jets at the fixed centres by Théorème 6.
 For the smooth topology see Cerf (1962), Théorèmes 1–2. Use relatively compact
 interior neighbourhoods for the common support.
 
 Consumers are `Annular.HasSupportedLinearSections` and the moving direction-sphere
 model in S3-04e/f (F 387–398). -/
 theorem hasSupportedLinearSections_interior (hU : (U : Set N) ⊆ I.interior N) :
-    HasSupportedLinearSections n U coordinates ambient := by
+    HasSupportedLinearSections (n + 1) U coordinates ambient := by
   sorry
 
 /-- The centre and first derivative of disjoint oriented closed 3-balls give a
@@ -68,8 +68,10 @@ weak homotopy equivalence with the ordered oriented frame configurations in
 the same open interior region. Cerf, *Topologie de certains espaces de
 plongements* (1961), II §5.1.5, Proposition 8 and its corollary, and Lucas, *Isotopy
 versus equivariant isotopy in dimensions three and higher*, Lemma 2.4 for
-several closed discs. Orientation restricts both spaces to the matching
-components. Continuity for the given Lean models is a separate input.
+several closed discs. Compact test families of discs and frame centres fit
+inside a compact full-dimensional smooth submanifold of the open region.
+Orientation restricts both spaces to the matching components. Continuity for
+the given Lean models is a separate input.
 
 Consumer is the base comparison for the two exterior projections in S3-04d/f
 (F 385–398). -/
@@ -79,10 +81,10 @@ theorem isWeakHomotopyEquivalence_positiveInputJet
     (hframe : _root_.Orientation.map (Fin 3) frame.toLinearEquiv coordinates =
       disc.orientationAt inputDiscOrigin)
     (hcont : Continuous
-      (positiveInputJet (n := n) (U := (U : Set N)) (ambient := ambient) frame hframe)) :
+      (positiveInputJet (n := n + 1) (U := (U : Set N)) (ambient := ambient) frame hframe)) :
     (⟨positiveInputJet frame hframe, hcont⟩ :
-      C(PositiveInputConfiguration n U disc ambient,
-        LinearInputConfiguration n U coordinates ambient)).IsWeakHomotopyEquivalence := by
+      C(PositiveInputConfiguration (n + 1) U disc ambient,
+        LinearInputConfiguration (n + 1) U coordinates ambient)).IsWeakHomotopyEquivalence := by
   sorry
 
 end Inputs
@@ -106,19 +108,25 @@ def IsNeatSurfaceEmbedding (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) ∞ S W)
       (mfderiv (𝓡 3) (𝓡∂ 4) (Subtype.val : ↥((𝓡∂ 4).boundary W) → W)
         ⟨e x, hx⟩).toLinearMap.range = ⊤
 
-/-- Compatible ambient and intrinsic collars of a compact neat surface. Hirsch,
+/-- Compatible collars near the boundary of a compact neat surface. Hirsch,
 *Differential Topology* (1976), Ch. 4, Theorem 6.2, and Kosinski, *Differential
-Manifolds* (1993), II (2.8.2). The ordinary collar theorem (Lee, *Introduction to
-Smooth Manifolds*, 2nd ed., Theorem 9.25) only supplies the individual collars.
+Manifolds* (1993), II (2.8.2). Restrict the ambient collar to a neighbourhood
+of the image of the sheet boundary. Intrinsic collar existence is provided by
+Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.25.
 
-Consumers are the product-collar input to `Movie.RegularSlabs` and the collar of
-the compact sheet core for `LeeFilling.even_exponentNumerator_of_capping`
+Consumers are the local product-collar constructions for movie slabs and the
+comparison of a compact embedded Lee sheet core with its boundary presentation
 (F 589–598, 1294–1306; S3-09). -/
 theorem exists_neatSurfaceCollars (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) ∞ S W)
     (he : IsNeatSurfaceEmbedding e) :
-    ∃ (cs : SmoothCollar 1 ∞ S) (cw : SmoothCollar 3 ∞ W),
+    ∃ (cs : SmoothCollar 1 ∞ S) (B : TopologicalSpace.Opens ↥((𝓡∂ 4).boundary W))
+      (hB : ∀ x : ↥((𝓡∂ 2).boundary S), (⟨e x, (he.1 x).2 x.property⟩ : ↥((𝓡∂ 4).boundary W)) ∈ B)
+      (c : B × normalIioOpens 1 → W),
+      IsLocalDiffeomorph ((𝓡 3).prod (𝓡∂ 1)) (𝓡∂ 4) ∞ c ∧
+      Function.Injective c ∧
+      (∀ y : B, c (y, normalIioOpensZero one_pos) = y.val.val) ∧
       ∀ x : ↥((𝓡∂ 2).boundary S), ∀ t,
-        e (cs (x, t)) = cw (⟨e x, (he.1 x).2 x.property⟩, t) := by
+        e (cs (x, t)) = c (⟨⟨e x, (he.1 x).2 x.property⟩, hB x⟩, t) := by
   sorry
 
 /-- The tubular neighbourhood of a compact neat surface with a supplied smooth

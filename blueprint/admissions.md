@@ -229,9 +229,9 @@ These are textbook theorem statements with admitted proofs in [`ExoticS4.Externa
 | Lean declaration | Paper lines | Numbered reference | Consumer | Status |
 | --- | --- | --- | --- | --- |
 | `hasSupportedBallSections_interior` | F 315–324, 385–398 | Cerf (1961), II §2.2.1, Théorème 5 | S3-04e/f positive exterior | standard, to be discharged |
-| `hasSupportedLinearSections_interior` | F 387–398 | Cerf (1961), II §§2.2.1, 3.4.2, Théorèmes 5–6 | S3-04e/f direction-sphere model | standard, to be discharged |
+| `hasSupportedLinearSections_interior` | F 387–398 | Cerf (1961), II §3.4.3, Théorème 6′ | S3-04e/f direction-sphere model | standard, to be discharged |
 | `isWeakHomotopyEquivalence_positiveInputJet` | F 385–398 | Cerf (1961), II §5.1.5, Proposition 8 and corollary, and Lucas, Lemma 2.4 | S3-04d/f base comparison | standard, to be discharged |
-| `exists_neatSurfaceCollars` | F 589–598, 1294–1306 | Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2) | GM.2 regular slabs and S3-09 sheet capping | standard, to be discharged |
+| `exists_neatSurfaceCollars` | F 589–598, 1294–1306 | Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2) | GM.2 slab collars and S3-09 sheet boundary | standard, to be discharged |
 | `exists_neatSurfaceTube` | F 589–598 | Hirsch, Ch. 4 Theorem 6.3 | GM.2 and S3-01 continued surface charts | standard, to be discharged |
 | `exists_morseCriticalValueCrossings` | F 587–601 | Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1 | Scalar heights in S3-01d | standard, to be discharged |
 
