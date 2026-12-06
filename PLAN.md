@@ -531,6 +531,8 @@ See the [ArcGroup status](ExoticS4/Lib/ArcGroup/STATUS.md) for the current inter
 
 III.10 finite rotation, compatibility with arc pullback, and its tangent eigenvalue are proved (arcA #434).
 
+III.10 finite relative comparison assembly: in-progress (arcA).
+
 ### Part IV (X Sections 11-13) and end-game
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
