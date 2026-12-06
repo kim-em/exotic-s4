@@ -79,6 +79,16 @@ def bracketIntertwiner : (tensorPowerRep k 2 (2 * m)).IntertwiningMap
     simpa [Representation.tensorPower_apply, ofLinearCharacter_apply] using
       a.bracketForm_equivariant k g v
 
+/-- On arbitrary vectors each arc contributes its determinant, with the smaller
+foot first (X 1796–1801). -/
+theorem bracketIntertwiner_tprod (v : Fin (2 * m) → Fin 2 → k) :
+    a.bracketIntertwiner k (PiTensorProduct.tprod k v) =
+      ∏ i ∈ Finset.univ.filter (fun i => i < a.σ i),
+        (v i 0 * v (a.σ i) 1 - v i 1 * v (a.σ i) 0) := by
+  simpa [bracketIntertwiner, bracketForm_apply, Matrix.det_fin_two, foot] using
+    (Finset.prod_subtype_eq_prod_filter (s := Finset.univ) (p := fun i => i < a.σ i)
+      (fun i => v i 0 * v (a.σ i) 1 - v i 1 * v (a.σ i) 0))
+
 /-- The marked up and down vectors of X 1798–1801. -/
 def wordVector (b : Bool) : Fin 2 → k := if b then ![1, 0] else ![0, 1]
 
