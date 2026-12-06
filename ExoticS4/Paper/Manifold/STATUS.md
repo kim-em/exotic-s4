@@ -513,7 +513,7 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    a parametrized torus collar into a two-set cover and computes its based group after supplying
    the two constituent group identifications and the four boundary slope readings. The
    comparison preserves the two constituent inclusions and the actual overlap word for the
-   common gluing meridian. The preferred companion longitude, the exterior of `L`, and their
+   common gluing meridian. `CompanionLongitude.lean` constructs an oriented solid torus inside the smooth normal tube, the preferred longitude on its half-radius boundary, the zero Hurewicz class of its based loop, and the marked satellite bicollar. The comparison with the based presentation, the exterior of `L`, and their
    constituent peripheral identifications remain open, so this comparison has not been
    instantiated for `K(p)`.
    `StationaryTaper.lean` and `SeamBarCollars.lean` construct smooth tapered stationary seam
