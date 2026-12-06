@@ -1182,6 +1182,7 @@ import ExoticS4.Paper.Characters.PinSlice
 import ExoticS4.Paper.Characters.PinSliceModel
 import ExoticS4.Paper.Characters.PinSliceTests
 import ExoticS4.Paper.Characters.PinTraceCharts
+import ExoticS4.Paper.Characters.PresentedSatelliteDensity
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.QuadraticBranch
 import ExoticS4.Paper.Characters.QuarticFiber
