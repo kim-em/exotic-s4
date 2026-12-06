@@ -4,6 +4,7 @@ Paper X, Part II (Sections 4-6): reduction of the closed evaluation to vacuum se
 module
 
 public import ExoticS4.Paper.MatchedPin
+public import ExoticS4.Paper.NeutralSewing.Projection
 public import ExoticS4.Lib.Gluing.Sweep
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 public import ExoticS4.Paper.Survival.ProductCap
@@ -20,8 +21,8 @@ knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositio
 6.5, Lemmas 6.1, 6.6 and Theorem 6.8 as fields. Blueprint nodes II.5-II.21.
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
-(blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `W`, `We`, `Wred`,
-`Wcommon`, `Wvert`, `Wmid`, and `WvertA` are structure fields. The eventual geometric
+(blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `Wcommon`, `Wvert`, `Wmid`, and `WvertA` are structure fields.
+`W` and `We` use the sign-invariant and neutral chain models of a rooted sewing. The eventual geometric
 construction must satisfy the comparison equations below. The cleaved complex is the
 derived tensor `W^clv = N ⊗^L_R K`.
 -/
@@ -72,9 +73,9 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   thm_5A : zeroIncl.QuasiIso
   /-- `W = G ⊗_{U ⊗ A} (K ⊗ F)`, the balanced sewing over torus bands (node II.7;
   X l.2254-2362). -/
-  W : GComplex k
+  rootedSewing : NeutralSewing.RootedModel k
   /-- The comparison from width zero (X l.2340-2362). -/
-  zeroToW : GComplex.Hom Wzero W
+  zeroToW : GComplex.Hom Wzero rootedSewing.unrooted
   /-- The torus band category at a cutting torus, after localization (node II.8). -/
   torusBand : DGCat k
   /-- The charge lines, indexed by the lattice `2Λ ≅ ℤ²` (Theorem 5.B). -/
@@ -84,19 +85,6 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   thm_5B_generate : torusBand.Generates (Set.range line)
   /-- **Theorem 5.B**: "distinct charges orthogonal in all bidegrees". -/
   thm_5B_orthogonal : ∀ a b : ℤ × ℤ, a ≠ b → (torusBand.Hom (line a) (line b)).Acyclic
-  /-- The charge group `Γ` of the rooted sewing (node II.9; X l.2692-2794). -/
-  Charge : Type
-  [chargeGroup : AddCommGroup Charge]
-  /-- `W^e`: the sewing with the vacuum on all cuts and matches and full endomorphism algebras
-  (node II.13; X l.3016-3040). By Lemma 6.1(i) (node II.14; X l.3147-3193) it equals `W^red`,
-  the neutral sewing with individual vacuum denominators. -/
-  We : GComplex k
-  /-- The inclusion of the vacuum summand. -/
-  incl0 : GComplex.Hom We W
-  /-- The projection `π₀` to charge zero. -/
-  proj0 : GComplex.Hom W We
-  /-- **Proposition 5.4** (node II.13; X l.3041-3082): `W^e` is a direct summand of `W`. -/
-  prop_5_4 : ∀ x, proj0.mapH (incl0.mapH x) = x
   /-- The vacuum algebra `R` on `Y`, a dg algebra (one object `pt`) (nodes II.10, II.21;
   X l.3737-3739). -/
   R : DGCat k
@@ -167,7 +155,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   middle surface, with the same exterior sewings (X l.3388-3395). -/
   Wcommon : GComplex k
   /-- Placement from the common pairing to the actual neutral sewing (X l.3390-3415). -/
-  commonToNeutral : GComplex.Hom Wcommon We
+  commonToNeutral : GComplex.Hom Wcommon rootedSewing.neutral
   commonToNeutral_qi : commonToNeutral.QuasiIso
   /-- Inclusion of the middle vacuum into the full localized middle pairing
   (X l.3390-3391, 3415-3417). -/
@@ -212,7 +200,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- Pasting a cap coefficient into the empty-cut width-zero term (X l.8165-8168). -/
   capToZero : polygonCap.C.H →ₗ[k] Wzero.H
   /-- Pasting that same coefficient into the neutral sewing (X l.8167-8168). -/
-  capToNeutral : polygonCap.C.H →ₗ[k] We.H
+  capToNeutral : polygonCap.C.H →ₗ[k] rootedSewing.neutral.H
   /-- Marked excision with the cap as an argument, before width-zero inclusion. Empty cuts
   and the lift supported in the cap are essential (X l.8164-8168; F l.275-280).
   Unlike the old G.1 field, this specifies the comparison on every local coefficient. -/
@@ -225,7 +213,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The local cap is pasted with empty arrows at all interfaces, so its width-zero
   pasting factors through the neutral inclusion (X l.8165-8168). This concerns local cap
   coefficients, not every filling with empty exterior boundary. -/
-  cap_neutral : zeroToW.mapH ∘ₗ capToZero = incl0.mapH ∘ₗ capToNeutral
+  cap_neutral : zeroToW.mapH ∘ₗ capToZero = rootedSewing.inclNeutral.mapH ∘ₗ capToNeutral
   /-- Paste the cap with the full middle diagonal after the `D` pairing (X l.3464-3472). -/
   capToMid : polygonCap.C.H →ₗ[k] Wmid.H
   /-- Paste the same cap with the middle vacuum in the common comparison
@@ -242,12 +230,32 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   cap_cleave : vertFromMid.mapH ∘ₗ capToMid =
     (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
 
-attribute [instance] VacuumSewing.chargeGroup
-
 namespace VacuumSewing
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
+
+/-- The total sewing charge, including the exterior match quotient (X l.2790). -/
+noncomputable abbrev Charge := S.rootedSewing.Charge
+
+/-- The sign-invariant model of `W` (X l.3016–3018, 3070). -/
+noncomputable abbrev W : GComplex k := S.rootedSewing.unrooted
+
+/-- The neutral model of `W^e` (X l.3046–3070). Identifying it with the three
+geometric vacuum restrictions is a separate comparison. -/
+noncomputable abbrev We : GComplex k := S.rootedSewing.neutral
+
+/-- The inclusion of the total charge-zero component on sign invariants. -/
+noncomputable abbrev incl0 : GComplex.Hom S.We S.W := S.rootedSewing.inclNeutral
+
+/-- The total quotient charge projection on sign invariants (X l.3025–3027). -/
+noncomputable abbrev proj0 : GComplex.Hom S.W S.We := S.rootedSewing.projectNeutral
+
+/-- The direct summand conclusion of Proposition 5.4 for the chain model. -/
+theorem prop_5_4 (x : S.We.H) : S.proj0.mapH (S.incl0.mapH x) = x := by
+  rw [← GComplex.Hom.mapH_comp]
+  exact (GComplex.Hom.mapH_congr (ψ := GComplex.Hom.id _) S.rootedSewing.project_include x).trans
+    (GComplex.Hom.mapH_id _ x)
 
 /-- The `j`-pair filling in the cleaved positive coefficient, obtained by the local cap
 pasting map (X l.8169-8171). Its representatives are defined, not an arbitrary new family. -/
