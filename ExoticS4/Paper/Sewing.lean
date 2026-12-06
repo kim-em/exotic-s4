@@ -118,7 +118,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- Each variable acts by composing with the image of its sweep coefficient. -/
   vacuumAction_X : ∀ (w : ExternalPinWord K.bars) (n : ℤ),
     vacuumAction (MvPolynomial.X (w, n)) = (R.comp pt pt pt).mapH₂
-      (locEnd.mapH (sweeps.coeff (extWord w.1 w.2.val) eval.face.vac n))
+      (locEnd.mapH (sweeps.vacuumCoeff (extWord w.1 w.2.val) n))
   /-- Every joint bidegree-zero rational denominator acts invertibly. The polynomial
   is tested at the constant pin before mapping its coefficients to `k`
   (F l.3124–3158, X l.2014–2024). The fraction comparisons on geometric page Homs
