@@ -679,6 +679,9 @@ import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
+import ExoticS4.Paper.Handles.BoundaryLayer
+import ExoticS4.Paper.Handles.BoundaryLocalization
+import ExoticS4.Paper.Handles.BoundarySewing
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
