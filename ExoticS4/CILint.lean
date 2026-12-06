@@ -298,6 +298,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
+import ExoticS4.Lib.Gluing.SweepAlgebra.PrimaryJets
 import ExoticS4.Lib.Gluing.SweepAlgebra.SignedBend
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
