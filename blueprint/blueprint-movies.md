@@ -538,3 +538,37 @@ constructed from compactness, not supplied as a hypothesis. Spatial cutoff
 fragmentation and residual control are still required to prove the unchanged
 `isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
 
+
+
+### GM.0 continuous tangent-first orientations
+
+`Movie/OrientationExact.lean` proves that a continuous family of exact linear
+sequences has locally constant left orientations in fixed source coordinates.
+`Movie/OrientationContinuity.lean` applies this to the inclusion derivative and
+the original normal defining differential, read in actual tangent-bundle
+trivializations. The ambient orientation is locally constant in the same ambient
+trivialization. This proves that the original pointwise tangent-first orientations
+form a manifold orientation, with no compactness or auxiliary metric hypothesis.
+It also orients every uncut regular continuation. The resulting orientation is
+proved equal to the original pointwise orientation at every carrier point and is
+uniquely determined by those values.
+
+`Movie/RadialOrientation.lean` applies this construction to the actual open cone.
+The actual exterior inherits its orientation through the cone inclusion, whose
+differential is invertible even at boundary points. This inclusion is proved
+orientation preserving, and characterizes the exterior orientation uniquely. The
+canonical outward-first boundary orientation transports through the smooth
+boundary/link comparison of #272 to the supplied link atlas; the comparison
+preserves these induced orientations in both directions. This explicitly defines
+the link orientation induced by the *exterior boundary*. It does not assert its
+sign relative to a separately fixed ambient-sphere/ordered-normal convention.
+
+The global half-space atlas on the original punctured filling carrier is still
+missing: the continuation and the radial boundary models have not yet been
+assembled into one atlas. The independently specified boundary sign comparison
+and the general relative tubular extension matching prescribed normal differential
+and complete collar germs also remain open. The existing whole-normal-bundle
+tubular existence theorem preserves the zero section, but its fibre compression
+does not by itself identify the prescribed normal differential or preserve full
+collar defining maps. These hypotheses have not been silently supplied. No new
+sorry or axiom is introduced, and no new false assertion in F l.590-598 was found.
