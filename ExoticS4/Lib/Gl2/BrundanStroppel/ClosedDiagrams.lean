@@ -165,4 +165,23 @@ def closedDiagramEquiv (a b : Matching m) :
   ⟨orientCircles a b, clockwiseCircles, clockwiseCircles_orientCircles a b,
     orientCircles_clockwiseCircles⟩
 
+@[simp] theorem closedDiagramEquiv_apply (a b : Matching m) (S : Finset (Circle a b)) :
+    closedDiagramEquiv a b S = orientCircles a b S := by
+  unfold closedDiagramEquiv
+  rfl
+
+/-- The leftmost vertex of a circle precedes every vertex on that circle. -/
+theorem leftmost_le (a b : Matching m) (i : Fin (2 * m)) :
+    leftmost a b (circle a b i) ≤ i := by
+  classical
+  unfold leftmost
+  exact Finset.min'_le (Finset.univ.filter fun j : Fin (2 * m) => circle a b j = circle a b i) _
+    (Finset.mem_filter.2 ⟨Finset.mem_univ _, rfl⟩)
+
+theorem mem_orientCircles_empty (a b : Matching m) (i : Fin (2 * m)) :
+    i ∈ (orientCircles a b ∅).val.val ↔
+      (Even i.val ↔ Even (leftmost a b (circle a b i)).val) := by
+  rw [mem_orientCircles, Down]
+  simp
+
 end ExoticS4.Gl2.BrundanStroppel

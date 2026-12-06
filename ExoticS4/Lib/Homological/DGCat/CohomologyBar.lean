@@ -238,6 +238,17 @@ noncomputable def shiftCohomology (A : GComplex k) : A.H ≃ₗ[k] A.shift.H :=
     A.shiftCohomology (A.cls x hx) = A.shift.cls x (neg_eq_zero.mpr hx) :=
   rfl
 
+open Classical in
+/-- Applying summand equivalences and then taking cohomology of the sum
+agrees with taking the class in the specified summand (F l.3017–3019). -/
+theorem sumCohomology_congr_lof {ι : Type} {V : ι → Type}
+    [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]
+    (A : ι → GComplex k) (e : ∀ i, V i ≃ₗ[k] (A i).H) (i : ι) (x : V i) :
+    (DirectSum.congrLinearEquiv e ≪≫ₗ sumCohomology A) (DirectSum.lof k ι V i x) =
+      (sumInclHom A i).mapH (e i x) := by
+  simp only [LinearEquiv.trans_apply, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof,
+    LinearEquiv.coe_toLinearMap, sumCohomology_lof]
+
 end GComplex
 
 namespace DGCat
@@ -323,6 +334,16 @@ section Field
 
 variable {K : Type} [Field K] {D : DGCat K}
 
+private theorem kunneth_congr_tmul {A B : GComplex K}
+    {U V : Type} [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    (e : U ≃ₗ[K] A.H) (f : V ≃ₗ[K] B.H)
+    (u : U) (v : V) (x : A.V) (y : B.V) (hx : A.d x = 0) (hy : B.d y = 0)
+    (he : e u = A.cls x hx) (hf : f v = B.cls y hy) :
+    (TensorProduct.congr e f ≪≫ₗ GComplex.kunneth A B) (u ⊗ₜ[K] v) =
+      (A.tensor B).cls (x ⊗ₜ[K] y) (GComplex.tensor_closed hx hy) := by
+  rw [LinearEquiv.trans_apply, TensorProduct.congr_tmul, he, hf, GComplex.kunneth_apply,
+    GComplex.kunnethMap_cls]
+
 /-- Identify the right-hand part of a string with the corresponding internal
 cohomology by the Künneth equivalence at each arrow (F l.3017–3019). -/
 noncomputable def barTCohomology (L : D.LeftModule) :
@@ -333,6 +354,31 @@ noncomputable def barTCohomology (L : D.LeftModule) :
           GComplex.kunneth (D.Hom b a).shift (barT L n b)) ≪≫ₗ
       GComplex.sumCohomology (fun b => (D.Hom b a).shift.tensor (barT L n b))
 
+set_option maxHeartbeats 1200000 in
+-- Comparing the explicit tensor summand with the bar generator unfolds the graded module data.
+/-- A closed arrow and a closed tail map to the class of their actual bar
+generator (F l.3017–3019). -/
+theorem barTCohomology_gen (L : D.LeftModule) (n : ℕ) (a b : D.Obj)
+    (f : (D.Hom b a).V) (hf : (D.Hom b a).d f = 0)
+    (z : (barT L n b).V) (hz : (barT L n b).d z = 0) :
+    barTCohomology L (n + 1) a
+        (barGen D.cohomologyCategory (barT L.cohomology n) a b
+          ((D.Hom b a).cls f hf) ((barTCohomology L n b).symm ((barT L n b).cls z hz))) =
+      (barT L (n + 1) a).cls (barGen D (barT L n) a b f z) (by
+        change (D.barStep (barT L n) a).d _ = 0
+        rw [barStep_d_gen]
+        simp only [hf, hz, map_zero, LinearMap.zero_apply, neg_zero, sub_zero]) := by
+  let A (c : D.Obj) := (D.Hom c a).shift.tensor (barT L n c)
+  let e (c : D.Obj) := TensorProduct.congr (GComplex.shiftCohomology (D.Hom c a))
+    (barTCohomology L n c) ≪≫ₗ GComplex.kunneth (D.Hom c a).shift (barT L n c)
+  let v := (barTCohomology L n b).symm ((barT L n b).cls z hz)
+  refine (GComplex.sumCohomology_congr_lof A e b ((D.Hom b a).cls f hf ⊗ₜ[K] v)).trans ?_
+  have h := kunneth_congr_tmul ((D.Hom b a).shiftCohomology) (barTCohomology L n b)
+    ((D.Hom b a).cls f hf) v f z (neg_eq_zero.mpr hf) hz
+    ((D.Hom b a).shiftCohomology_cls f hf) (LinearEquiv.apply_symm_apply _ _)
+  exact (congrArg (GComplex.sumInclHom A b).mapH h).trans
+    ((GComplex.sumInclHom A b).mapH_cls _ (GComplex.tensor_closed (neg_eq_zero.mpr hf) hz))
+
 /-- The first page in each length is the space of strings in the bigraded
 cohomology category with the two cohomology cap factors (F l.3017–3019). -/
 noncomputable def barLayerCohomology (M : D.RightModule) (L : D.LeftModule) (n : ℕ) :
@@ -341,6 +387,29 @@ noncomputable def barLayerCohomology (M : D.RightModule) (L : D.LeftModule) (n :
       TensorProduct.congr (LinearEquiv.refl K (M.obj a).H) (barTCohomology L n a) ≪≫ₗ
         GComplex.kunneth (M.obj a) (barT L n a)) ≪≫ₗ
     GComplex.sumCohomology (fun a => (M.obj a).tensor (barT L n a))
+
+set_option maxHeartbeats 1200000 in
+-- Comparing the explicit tensor summand with the bar generator unfolds the graded module data.
+/-- On a closed right cap and a closed tail, the comparison reads their actual
+tensor word in the original bar layer (F l.3017–3019). -/
+theorem barLayerCohomology_gen (M : D.RightModule) (L : D.LeftModule) (n : ℕ) (a : D.Obj)
+    (m : (M.obj a).V) (hm : (M.obj a).d m = 0)
+    (z : (barT L n a).V) (hz : (barT L n a).d z = 0) :
+    barLayerCohomology M L n
+        (layerGen M.cohomology (barT L.cohomology n) a
+          ((M.obj a).cls m hm) ((barTCohomology L n a).symm ((barT L n a).cls z hz))) =
+      (barLayer M L n).cls (layerGen M (barT L n) a m z) (by
+        change (layerW M (barT L n)).d _ = 0
+        simp only [layerW_d_gen, hm, hz, map_zero, LinearMap.zero_apply, zero_add]) := by
+  let A (a : D.Obj) := (M.obj a).tensor (barT L n a)
+  let e (a : D.Obj) := TensorProduct.congr (LinearEquiv.refl K (M.obj a).H)
+    (barTCohomology L n a) ≪≫ₗ GComplex.kunneth (M.obj a) (barT L n a)
+  let v := (barTCohomology L n a).symm ((barT L n a).cls z hz)
+  refine (GComplex.sumCohomology_congr_lof A e a ((M.obj a).cls m hm ⊗ₜ[K] v)).trans ?_
+  have h := kunneth_congr_tmul (LinearEquiv.refl K (M.obj a).H) (barTCohomology L n a)
+    ((M.obj a).cls m hm) v m z hm hz rfl (LinearEquiv.apply_symm_apply _ _)
+  exact (congrArg (GComplex.sumInclHom A a).mapH h).trans
+    ((GComplex.sumInclHom A a).mapH_cls _ (GComplex.tensor_closed hm hz))
 
 end Field
 
