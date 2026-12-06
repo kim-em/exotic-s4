@@ -196,6 +196,17 @@ theorem normalizedAdjunction₀_counit_entry (adj : F ⊣ G) (y : RightInput I J
       adj.counit.app ((realizeRight K L F G y).X.X i) := by
   simp [normalizedAdjunction₀, counitMatrix, diagonal]
 
+/-- The free-input mate applies the original adjunction to each matrix entry,
+including matrices of nonzero homological degree (F l.812–826, 1539–1545). -/
+theorem normalizedAdjunction₀_mate_entry (adj : F ⊣ G) (x : LeftInput I J) (y : RightInput I J)
+    (f : ((Cx.map F).obj (realizeLeft K L F G x)).X ⟶ (realizeRight K L F G y).X)
+    (i : (realizeLeft K L F G x).X.ι) (j : (realizeRight K L F G y).X.ι) :
+    ((normalizedAdjunction₀ (k := k) K L adj).mate x y).f f i j =
+      adj.unit.app ((realizeLeft K L F G x).X.X i) ≫ G.map (f i j) := by
+  rw [NormalizedAdjunction.mate_apply]
+  exact diagonal_comp_apply (fun t => adj.unit.app ((realizeLeft K L F G x).X.X t))
+    (G.mapMat_.map f) i j
+
 end AdjunctionOn
 
 end ExoticS4.Gl2.Tangle.Cx

@@ -61,8 +61,6 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   /-- The three actual page cuts refine the fixed cut with the constructed polygon lifts
   (X l.8164–8169). -/
   pageSewing : DetectionPageSewing sewing loops (CapLift.ofPolygonPairs sewing.eval)
-  /-- Joint rational action at this pin (X l.1998–2024). -/
-  pinAction : VacuumPinAction sewing
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
   annular : AnnularTheory k
   /-- The comparison with the full meridional trace of the chosen disk theory. -/
