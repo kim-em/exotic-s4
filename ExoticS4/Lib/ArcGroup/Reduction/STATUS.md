@@ -179,6 +179,16 @@ the basis modes in the truncated current matrix model.
 `RotationComparison.lean` sends this eigenvalue across the actual all-degree
 comparison to the tangent CE complex.
 
+## Retraction to a finite invariant weight
+
+`JetWeightRetraction.lean` pulls finite cochains back to the arc kernel, applies
+the Reynolds projection, selects the rotation weight, and descends through
+`fixedJetWeightIso`. The resulting map retracts the inclusion of finite
+invariant weight cochains whenever `w ≤ N`. Once the finite absolute comparison
+restricts to the relative weight complex, its quasi-isomorphism and Step C
+give positive-degree vanishing through this retraction. The degree-zero
+comparison is a separate input to `quasiIso_finiteJetWeight_of_comparison`.
+
 ## Finite relative comparison and assembly
 
 `CurrentRotation.lean` and `PGLCurrentRotation.lean` compute rotation on the
@@ -194,16 +204,6 @@ and proves the other weights have zero degree-zero cohomology.
 degrees. `RankTwoArcCohomology.lean` uses the constant Lie invariance of the
 comparison for both groups and proves the characteristic-zero case of
 Lemma 7.9.
-
-## Retraction to a finite invariant weight
-
-`JetWeightRetraction.lean` pulls finite cochains back to the arc kernel, applies
-the Reynolds projection, selects the rotation weight, and descends through
-`fixedJetWeightIso`. The resulting map retracts the inclusion of finite
-invariant weight cochains whenever `w ≤ N`. Once the finite absolute comparison
-restricts to the relative weight complex, its quasi-isomorphism and Step C
-give positive-degree vanishing through this retraction. The degree-zero
-comparison is a separate input to `quasiIso_finiteJetWeight_of_comparison`.
 
 ## Scope
 

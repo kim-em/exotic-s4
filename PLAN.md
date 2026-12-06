@@ -507,7 +507,7 @@ III.10 Step B has a natural all-degree comparison on finite polynomial Hopf alge
 III.10 Step B finite constant conjugation and the pullback of invariant cochains are proved (#457).
 The positive tangent action is in-progress (arcB).
 See the [ArcGroup status](ExoticS4/Lib/ArcGroup/STATUS.md) for the current interface.
-III.10 invariant weight retraction proved (arcA #462). The comparison square and degree-zero comparison still feed the final assembly.
+III.10 invariant weight retraction supplies the positive-degree comparison (arcA #462).
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
