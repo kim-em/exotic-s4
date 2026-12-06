@@ -214,7 +214,9 @@ def CriticalHeightTies (height : ℝ → M → ℝ) (core : Set M) (active : ℝ
         ∃ clock : R → ℝ, DifferentiableAt ℝ clock 0 ∧
           ∀ᶠ u in 𝓝 (s, x), critical u.1 u.2 → clock (gap u) = u.1)
 
-private theorem chart_range {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+/-- In any source chart containing the point, the spatial derivative has
+the intrinsic image (F l.587–601). -/
+theorem readingChart_derivative_range {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     (f : M → W) (j p : M) (hp : p ∈ (chartAt V j).source) :
     (mvfderiv 𝓘(ℝ, V) f p).range =
       (fderiv ℝ (f ∘ (chartAt V j).symm) (chartAt V j p)).range := by
@@ -222,12 +224,14 @@ private theorem chart_range {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
     using range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source (f := f)
       (I := 𝓘(ℝ, V)) (a := j) (x := p) (by simpa only [extChartAt_source] using hp)
 
-private theorem injective_in_chart (A : FlagFamily M) (s : ℝ) (j : M)
+/-- The continued embedding has injective spatial derivative throughout
+the target of any of its source charts (F l.587–601). -/
+theorem FlagFamily.injective_embed_in_readingChart (A : FlagFamily M) (s : ℝ) (j : M)
     (v : V) (hv : v ∈ (chartAt V j).target) :
     Injective (fderiv ℝ (A.embed s ∘ (chartAt V j).symm) v) := by
   let c := chartAt V j
   let D := fderiv ℝ (A.embed s ∘ c.symm) v
-  have rangeEq := chart_range (A.embed s) j (c.symm v) (c.map_target hv)
+  have rangeEq := readingChart_derivative_range (A.embed s) j (c.symm v) (c.map_target hv)
   rw [show chartAt V j (c.symm v) = v from c.right_inv hv] at rangeEq
   have rank : Module.finrank ℝ D.range = Module.finrank ℝ V :=
     rangeEq ▸ LinearMap.finrank_range_of_inj
@@ -270,7 +274,7 @@ theorem FlagFamily.ae_criticalHeightTies (A : FlagFamily M)
         (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)
       have D := e.hasFDerivAt.comp (q.2 i) ((hasFDerivAt_const q.1 _).prodMk H.hasFDerivAt)
       refine D.fderiv.symm ▸ fun v w eq => ?_
-      exact (injective_in_chart A q.1 (j i) (q.2 i) (hq.1 i))
+      exact (A.injective_embed_in_readingChart q.1 (j i) (q.2 i) (hq.1 i))
         (congrArg Prod.snd (e.injective eq)))
     (fun q hq _ _ eq => hq.2.1 ((A.embedding q.1).injective (congrArg Prod.snd (e.injective eq))))
     (fun _ hq => hq.2.2)
@@ -291,7 +295,7 @@ theorem FlagFamily.ae_criticalHeightTies (A : FlagFamily M)
         (critical : mfderiv 𝓘(ℝ, V) 𝓘(ℝ, ℝ) (fun v =>
           A.height u.1 v + flagPolynomialEval d b (e (u.1, A.embed u.1 v)) (a 2)) (u.2 i) = 0) :
         fderiv ℝ (addedHeight b (z j) (h j) i u.1 a) (c (j i) (u.2 i)) = 0 := by
-      have eq := chart_range (fun v => A.height u.1 v +
+      have eq := readingChart_derivative_range (fun v => A.height u.1 v +
         flagPolynomialEval d b (e (u.1, A.embed u.1 v)) (a 2)) (j i : M) (u.2 i) hu
       rw [mvfderiv_eq_zero_iff.mpr critical, ContinuousLinearMap.toLinearMap_zero,
         LinearMap.range_zero] at eq

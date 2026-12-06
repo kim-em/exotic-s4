@@ -79,7 +79,9 @@ private theorem flat_transition (n : ℕ) : SameJetAt ℝ n 0 expNegInvGlue (fun
     ((contDiff_const (𝕜 := ℝ) (c := (0 : ℝ)) (n := ∞)).continuous_iteratedFDeriv (by simp))
     (by simp [closure_Iio])
 
-private theorem exists_flat_cutoff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+/-- A smooth spatial or space-time cutoff with prescribed open support and
+vanishing jets of every order on its complement (F l.587–601). -/
+theorem exists_flat_flag_cutoff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [FiniteDimensional ℝ X] {W : Set X} (hW : IsOpen W) :
     ∃ f : X → ℝ, support f = W ∧ ContDiff ℝ ∞ f ∧
       ∀ x ∉ W, ∀ n : ℕ, SameJetAt ℝ n x f (fun _ => 0) :=
@@ -116,7 +118,7 @@ theorem exists_relative_motion_on_flagJetCharts
       (∀ k ≤ 5, ∀ q, ‖iteratedFDeriv ℝ k u q‖ < ε) ∧
       ∃ Φ : ℝ → V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V, (∀ s y, Φ s y = y + u (s, y)) ∧
         (∀ s y, (s, y) ∉ W → Φ s y = y) ∧ ContDiff ℝ ∞ (fun q : ℝ × V => Φ q.1 q.2) := by
-  obtain ⟨f, hsupport, hf, hflat⟩ := exists_flat_cutoff ho
+  obtain ⟨f, hsupport, hf, hflat⟩ := exists_flat_flag_cutoff ho
   let b := f ∘ e.symm
   have hb : ContDiff ℝ ∞ b := hf.comp e.symm.contDiff
   have hbcomp : b ∘ e = f := funext fun p => congrArg f (e.symm_apply_apply p)
@@ -160,7 +162,7 @@ theorem FlagFamily.exists_relative_polynomial_family
       (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
       (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
       ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
-  obtain ⟨f, hf, smooth, flat⟩ := exists_flat_cutoff ho
+  obtain ⟨f, hf, smooth, flat⟩ := exists_flat_flag_cutoff ho
   let b := f ∘ e.symm
   have heq : b ∘ e = f := funext fun q => congrArg f (e.symm_apply_apply q)
   have hs : support (b ∘ e) = W := heq ▸ hf
