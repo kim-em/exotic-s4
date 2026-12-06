@@ -96,17 +96,9 @@ def leeEvaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
 /-- Each signed comparison specializes to a chain homotopy with the same
 normalized endpoints (F l.1294–1306). -/
 theorem leeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
-    (h : (G.toSyntax ℓ ℓ' q).step m n) : Cx.Homotopic (M.leeChain φ m) (M.leeChain φ n) := by
-  apply Cx.Homotopic.map (FoamCat.readSpecialization P φ)
-  apply Cx.Homotopic.comp_left
-  obtain ⟨kind, hkind⟩ := h
-  cases kind with
-  | recut => exact M.recut hkind
-  | reidemeister => exact M.reidemeister hkind
-  | carterSaito => exact M.carterSaito hkind
-  | sweepAround =>
-    obtain ⟨comparison⟩ := M.sweepAround hkind
-    exact comparison.homotopic
+    (h : (G.toSyntax ℓ ℓ' q).step m n) : Cx.Homotopic (M.leeChain φ m) (M.leeChain φ n) :=
+  Cx.Homotopic.map (FoamCat.readSpecialization P φ)
+    (Cx.Homotopic.comp_left (M.rawMap_homotopic_of_step h) _)
 
 /-- The specialized movie preserves the homological degree of a vacuum label
 (F l.203–210, 1272–1283). -/
