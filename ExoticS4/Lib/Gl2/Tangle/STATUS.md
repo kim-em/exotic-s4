@@ -1062,3 +1062,7 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+Validation for #312: full build after integrating main passed (24355 jobs), aggregate
+lint passed, and 18 core declarations were axiom-audited: only `propext`,
+`Classical.choice` and `Quot.sound`, with no `sorryAx`.
