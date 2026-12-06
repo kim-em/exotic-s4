@@ -23,7 +23,9 @@ variable {R T : Type*} [CommRing R] [CommRing T]
 commutative subring (X l.8042–8059). The square relation uses the two-leg
 formula for cable seams and the three-leg formula for pants. -/
 structure PlacedSeamSheets (R : Type*) [CommRing R] where
+  /-- The product of boundary-oriented sheets at each seam in Figure 2. -/
   sheet : Fin 8 → R
+  /-- The placed squared-trace units in the eleven slot positions. -/
   trace : Fin 11 → Rˣ
   sheet_sq : ∀ i, sheet i ^ 2 =
     ∏ e ∈ univ.filter (fun e => (polygonSlotSeams e).1 = i ∨ (polygonSlotSeams e).2 = i),
@@ -142,11 +144,16 @@ The difference of left and right multiplication by the normalized
 product is tested for local nilpotence on all corners, as in the
 geometric bar-filtration argument of X l.8060–8077. -/
 structure PlacedVolume (C : DGCat k) where
+  /-- A ring of local factors for the normalized volume at each object. -/
   coeff : C.Obj → Type
+  /-- The local sheets and traces belong to a common commutative ring. -/
   [coeffRing : ∀ a, CommRing (coeff a)]
+  /-- The seam-sheet and trace data before reading them in the sewn Hom. -/
   factors : ∀ a, PlacedSeamSheets (coeff a)
+  /-- The scalar inverse of two in the ring of local factors. -/
   half : ∀ a, coeff a
   half_spec : ∀ a, 2 * half a = 1
+  /-- Read the commuting local factors in the sewn cohomological endomorphism ring. -/
   read : ∀ a, letI := cohEndRing C a; coeff a →+* (C.Hom a a).H
   commutator_nilpotent : ∀ a b (x : (C.Hom a b).H), ∃ n : ℕ,
     ((C.cohomologyCategory.compL a b b (read b (factors b).volume) -
@@ -245,6 +252,7 @@ commutative subrings, with their maps into the actual target Hom. At
 the first upper arrow the sheet on seam 3 is read classically on the
 source and on the full pants in the target (X l.8050–8053). -/
 structure Transport (T : PlacedVolume D) (F : DGFunctor C D) where
+  /-- The arrow on the commutative rings of placed factors. -/
   onFactors : ∀ a, S.coeff a →+* T.coeff (F.obj a)
   read_comm : ∀ a x, (F.map a a).mapH (S.read a x) =
     T.read (F.obj a) (onFactors a x)

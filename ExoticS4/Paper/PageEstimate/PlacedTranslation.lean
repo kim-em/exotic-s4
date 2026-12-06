@@ -26,7 +26,9 @@ infinitesimal Hom readings. The adapter compares composing first in the
 ordinary theory with composing after placement in the common list. -/
 structure CommonListPlacement {C U D V : DGCat k}
     (I : CutColorInclusion C U) (J : CutColorInclusion D V) (F : DGFunctor C D) where
+  /-- The independently specified placement in the common list. -/
   placed : DGFunctor U V
+  /-- The natural comparison of the two appending operations on every input Hom. -/
   appending : DGFunctor.NatQuasiIso (I.incl.comp placed) (F.dualNumbers.comp J.incl)
 
 namespace CommonListPlacement
@@ -70,7 +72,9 @@ on both incident banks. Both readings retain the specified `B_{4567}`
 and the joint and first-jet denominator maps (X l.7972–8014). -/
 structure PlacedPagePaths (A : UnprojectedDiagram P) {U V : DGCat k}
     (I : CutColorInclusion P.Fp U) (J : CutColorInclusion M.Rf V) where
+  /-- The common-list reading along the three upper arrows of (13.1). -/
   upper : CommonListPlacement I J ((A.enter.comp A.upper).comp A.finish)
+  /-- The common-list reading along the two lower arrows of (13.1). -/
   lower : CommonListPlacement I J (P.lower.comp P.omit3f)
 
 /-- After reading each output at its marked ends, the two independently

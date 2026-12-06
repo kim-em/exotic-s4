@@ -21,7 +21,9 @@ variable {k : Type} [CommRing k] {A B E : GComplex k}
 The bottom layer represents multiplication by the infinitesimal on its
 residue. No splitting of the differential is required. -/
 structure CutHomLayers (E B : GComplex k) where
+  /-- The shifted residue included as the image of multiplication by the shade parameter. -/
   infinitesimal : Hom B.etaShift E
+  /-- The quotient map to the coalesced Hom on the chosen coefficient model. -/
   reduce : Hom E B
   infinitesimal_injective : Function.Injective infinitesimal.f
   reduce_surjective : Function.Surjective reduce.f
@@ -96,9 +98,13 @@ in F l.1672–1685, 2055–2086, 2136–2142, on the same signed framed ends.
 For a common list both shorter lists use this criterion independently.
 The functor is permitted to move objects in the ambient category. -/
 structure CutColorInclusion (C U : DGCat k) where
+  /-- The inclusion of the indicated shorter list into the common list. -/
   incl : DGFunctor C.dualNumbers U
+  /-- The residue Hom at the two fixed ends after identifying coincident shades. -/
   reduced : C.Obj → C.Obj → GComplex k
+  /-- The exact coefficient layers at each pair of included ends. -/
   layers : ∀ a b, CutHomLayers (U.Hom (incl.obj a) (incl.obj b)) (reduced a b)
+  /-- The shorter-list Hom comparison at coincidence, at the same fixed ends. -/
   residue : ∀ a b, GComplex.Hom (C.Hom a b) (reduced a b)
   residue_equiv : ∀ a b, (residue a b).QuasiIso
   reduce_incl : ∀ a b (x : (C.Hom a b).dualNumbers.V),
