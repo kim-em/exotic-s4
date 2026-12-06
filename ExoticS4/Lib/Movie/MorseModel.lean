@@ -27,8 +27,10 @@ inductive Kind
 /-- The surface variables carry their standard ordered orientation. -/
 abbrev Domain := ℝ × ℝ
 
+/-- The two surface coordinates and the remaining spatial coordinate. -/
 abbrev Spatial := Domain × ℝ
 
+/-- The fixed reading coordinates, with height preceding the spatial coordinates. -/
 abbrev Ambient := SlabSpace Spatial
 
 /-- Use the product form of the saddle, with fixed axes for its four ports. -/
