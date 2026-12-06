@@ -628,8 +628,9 @@ the realized source and use the same complexes on the two sides (X 4685–4695, 
 structure AnnularVacuumCharts (p : AnnularComparisonPlacement k) (n q : ℤ) where
   /-- The remaining feet after closing the distinguished one. -/
   feet : Type
-  /-- The parallel and open complexes in the signed movie fibre. -/
+  /-- The parallel input in the signed movie fibre (X 4685–4695). -/
   parallel : Cx (FoamCat₀ p.disk.marking.evaluator.signed.pigments k feet)
+  /-- The open complex with its additional marked foot (X 4685–4695). -/
   radial : Cx (FoamCat₀ p.disk.marking.evaluator.signed.pigments k (feet ⊕ Unit))
   /-- Place the represented annular test before the disk adjunction. -/
   placeChart : ↥((p.base.Ann.Hom

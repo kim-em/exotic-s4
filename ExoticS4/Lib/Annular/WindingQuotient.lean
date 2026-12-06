@@ -114,7 +114,9 @@ theorem flagPushIso_mate {X : P} {Y : R} (f : place.obj X ⟶ Y) :
 on the radial side *before* computing the pushforward of the comparison
 (X 4703–4708). -/
 structure FlagArrowChart {X : P} {Y : R} {U V : F} (f : place.obj X ⟶ Y) (g : U ⟶ V) where
+  /-- The projection-formula chart at the parallel input of this test (X 4703–4708). -/
   source : push.obj U ≅ coeff.obj X
+  /-- Read the target as the coefficient of the specified open radial object (X 4703–4708). -/
   target : V ≅ flag.obj Y
   read : radial.map (pull.map source.inv ≫ p.counit.app U ≫ g ≫ target.hom) ≫ r.counit.app Y =
     square.hom.app (coeff.obj X) ≫ place.map (a.counit.app X) ≫ f
