@@ -131,6 +131,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
+import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutCrossing
@@ -411,12 +412,15 @@ import ExoticS4.Lib.Movie.EmbeddedPerturbation
 import ExoticS4.Lib.Movie.ExactSpatialExtension
 import ExoticS4.Lib.Movie.ExceptionalBranchMovies
 import ExoticS4.Lib.Movie.ExceptionalModel
+import ExoticS4.Lib.Movie.ExceptionalModelFamily
 import ExoticS4.Lib.Movie.ExceptionalQuadruple
 import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
 import ExoticS4.Lib.Movie.FlagImplicitBranch
+import ExoticS4.Lib.Movie.FlagJetPullback
+import ExoticS4.Lib.Movie.FlagMultijetPerturbation
 import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
@@ -570,6 +574,9 @@ import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
+import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+import ExoticS4.Paper.Manifold.GenusTwoRegions
+import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
