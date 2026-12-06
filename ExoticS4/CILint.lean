@@ -123,6 +123,7 @@ import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
+import ExoticS4.Lib.Gl2.Tangle.MatchingBend
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
 import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
@@ -150,6 +151,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10MixedCuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
@@ -636,6 +638,9 @@ import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SphericalLasagna
+import ExoticS4.Lib.Movie.LeeFilling
+import ExoticS4.Lib.Movie.LeeIsotopy
+import ExoticS4.Lib.Movie.LeeOrientationSum
 import ExoticS4.Lib.Gl2.Tangle.LeeStates
 import ExoticS4.Lib.Movie.GeneratedLee
 import ExoticS4.Lib.Movie.SphericalLee
@@ -734,7 +739,9 @@ import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.Marking
+import ExoticS4.Paper.Characters.MarkingTestFields
 import ExoticS4.Paper.Characters.Matching
+import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
