@@ -18,31 +18,9 @@ namespace ExoticS4.Characters.DoubleTwist
 
 local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2)
 
-/-- An irreducible double-twist representation with its nonzero peripheral quotient. -/
-structure PeripheralRepresentation (K : Type*) [Field K] (n m : ℤ) where
-  /-- First meridian. -/
-  u : SL₂ K
-  /-- Second meridian. -/
-  v : SL₂ K
-  /-- Longitude parameter from (3.5). -/
-  h : K
-  /-- The two meridians have equal trace. -/
-  equalTrace : SL2.tr u = SL2.tr v
-  /-- Defining knot relator. -/
-  relator : w u v ^ n * u * (w u v ^ n)⁻¹ = v
-  /-- Irreducibility test. -/
-  irreducible : SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2
-  /-- Peripheral quotient identity. -/
-  quotient : (SL2.tr ((w v u ^ n * w u v ^ n) ^ m) ^ 2 - 4) / (SL2.tr u ^ 2 - 4) = h
-  /-- The longitude parameter is nonzero. -/
-  nonzero : h ≠ 0
-
 namespace PeripheralRepresentation
 
 variable {K : Type*} [Field K] {n m : ℤ}
-
-/-- The two peripheral parameters `(c, h)`. -/
-def point (x : PeripheralRepresentation K n m) : K × K := (SL2.tr x.u, x.h)
 
 /-- The word has eigenvalues of order `p` and its `p`-th power is the identity. -/
 def HasPeriodicWord (x : PeripheralRepresentation K n m) (p : ℕ) : Prop :=

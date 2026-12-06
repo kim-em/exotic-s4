@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Characters.GenericOpen
-import ExoticS4.Paper.Characters.PeripheralSpecialization
+import ExoticS4.Paper.Characters.JointTorsionPoints
 import Mathlib.RingTheory.Polynomial.Chebyshev
 import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.RingTheory.Localization.FractionRing
@@ -246,5 +246,25 @@ theorem exists_prime_knots_with_j_degree_over_base (k : Type) [Field k] [IsAlgCl
   obtain ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hnonzero⟩ :=
     exists_two_prime_peripheralPoints_over_base k N twist power htwist hpower R hR
   exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen k z z' hnonzero⟩
+
+/-- Two arbitrarily large prime twists carry ground-field representations with degree-36
+matching Jacobian and periodic words. Both word orders are primes larger than both knot
+primes and can meet a separate lower bound. -/
+theorem exists_periodic_prime_knots_with_j_degree (k : Type) [Field k] [IsAlgClosed k]
+    [CharZero k] (N B : ℕ) (twist power : ℕ → ℤ)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < q ∧
+      ∃ r s : ℕ, r.Prime ∧ s.Prime ∧ max q B < r ∧ r < s ∧
+        ∃ (a : PeripheralRepresentation k (twist p) (power p))
+          (b : PeripheralRepresentation k (twist q) (power q)),
+          a.HasPeriodicWord r ∧ b.HasPeriodicWord s ∧ HasDegree36Jacobian a.point b.point := by
+  obtain ⟨P, hP, hopen⟩ := exists_degree36_condition k
+  obtain ⟨p, q, hp, hq, hN, hp5, hpq, x, y, hx, hy, hxy⟩ :=
+    exists_two_prime_genericRepresentations N twist power htwist hpower P hP
+  obtain ⟨r, s, hr, hs, hB, hrs, a, b, ha, hb, hab⟩ :=
+    exists_joint_periodic_representations x y hx hy P hxy (max q B)
+  exact ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, by omega, hrs, a, b, ha, hb,
+    hopen k a.point b.point hab⟩
 
 end ExoticS4.Characters.DoubleTwist

@@ -127,7 +127,8 @@ theorem exists_specializationBranch [CharZero k] [IsAlgClosed k] {n : ℤ} (hn :
     change (_ * (c2 - 4)⁻¹) * (c2 - 4) = _
     rw [mul_assoc, PowerSeries.inv_mul_cancel _ hc24, mul_one]
 
-private theorem transcendental_seriesParameter :
+/-- The word-trace parameter of the formal specialization branch is transcendental. -/
+theorem transcendental_seriesParameter :
     Transcendental k (2 + PowerSeries.X : k⟦X⟧) := by
   let ι := Polynomial.coeToPowerSeries.algHom k (R := k)
   have hι : Function.Injective ι := by

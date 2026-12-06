@@ -34,6 +34,38 @@ def IsPeripheralPoint {K : Type*} [Field K] (n m : ℤ) (z : K × K) : Prop :=
     w u v ^ n * u * (w u v ^ n)⁻¹ = v ∧ SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2 ∧
     (SL2.tr ((w v u ^ n * w u v ^ n) ^ m) ^ 2 - 4) / (z.1 ^ 2 - 4) = z.2 ∧ z.2 ≠ 0
 
+/-- An irreducible double-twist representation with its nonzero peripheral quotient. -/
+structure PeripheralRepresentation (K : Type*) [Field K] (n m : ℤ) where
+  /-- First meridian. -/
+  u : SL₂ K
+  /-- Second meridian. -/
+  v : SL₂ K
+  /-- Longitude parameter from (3.5). -/
+  h : K
+  /-- The two meridians have equal trace. -/
+  equalTrace : SL2.tr u = SL2.tr v
+  /-- Defining knot relator. -/
+  relator : w u v ^ n * u * (w u v ^ n)⁻¹ = v
+  /-- Irreducibility test. -/
+  irreducible : SL2.tr (u * v * u⁻¹ * v⁻¹) ≠ 2
+  /-- Peripheral quotient identity. -/
+  quotient : (SL2.tr ((w v u ^ n * w u v ^ n) ^ m) ^ 2 - 4) / (SL2.tr u ^ 2 - 4) = h
+  /-- The longitude parameter is nonzero. -/
+  nonzero : h ≠ 0
+
+namespace PeripheralRepresentation
+
+variable {K : Type*} [Field K] {n m : ℤ}
+
+/-- The two peripheral parameters `(c, h)`. -/
+def point (x : PeripheralRepresentation K n m) : K × K := (SL2.tr x.u, x.h)
+
+/-- Forgetting the matrices gives a peripheral point. -/
+theorem isPeripheralPoint (x : PeripheralRepresentation K n m) : IsPeripheralPoint n m x.point :=
+  ⟨x.u, x.v, rfl, x.equalTrace.symm, x.relator, x.irreducible, x.quotient, x.nonzero⟩
+
+end PeripheralRepresentation
+
 variable {k : Type*} [Field k]
 
 /-- The meridian of a peripheral point has distinct eigenvalues, with the given trace. -/
@@ -64,10 +96,16 @@ private theorem map_aevalAeval {A B : Type*} [CommSemiring A] [CommSemiring B]
 
 private theorem point_of_branch [IsAlgClosed k] [CharZero k] {n m : ℤ}
     (b : SpecializationBranch k n m) (hn : 5 ≤ n.natAbs) (hm : m ≠ 0) :
-    IsPeripheralPoint n m (branchEmbedding b.c, branchEmbedding b.h) := by
-  obtain ⟨u, v, hu, hv, _, hrel, hirr, hH, hnz⟩ :=
+    ∃ x : PeripheralRepresentation (SpecializationField k) n m,
+      x.point = (branchEmbedding b.c, branchEmbedding b.h) ∧
+      Transcendental k (SL2.tr (w x.u x.v)) := by
+  obtain ⟨u, v, hu, hv, hw, hrel, hirr, hH, hnz⟩ :=
     b.realize hn hm branchEmbedding branchEmbedding_injective
-  exact ⟨u, v, hu, hv, hrel, hirr, by rwa [hu] at hH, hnz⟩
+  refine ⟨⟨u, v, _, hu.trans hv.symm, hrel, hirr, hH, hnz⟩, Prod.ext hu rfl, ?_⟩
+  change Transcendental k (SL2.tr (w u v))
+  rw [hw]
+  exact (TauCeti.transcendental_algHom_iff (branchEmbedding (k := k))
+    branchEmbedding_injective).mpr transcendental_seriesParameter
 
 private theorem natAbs_twist {p : ℕ} {n : ℤ} (h : n = 2 * p ∨ n = -(2 * p)) :
     n.natAbs = 2 * p := by
@@ -81,11 +119,12 @@ private theorem exponent_eq_of_same_specialization [CharZero k] {n j : ℤ}
 /-- **I.19, one prime.** Every nonzero polynomial in the actual peripheral coordinates
 `(c,h)` is nonzero at a point of a knot curve with an arbitrarily large prime.
 Either twist sign and any nonzero longitude power may be chosen separately for each prime. -/
-theorem exists_prime_peripheralPoint [CharZero k] [IsAlgClosed k] (N : ℕ)
+theorem exists_prime_genericRepresentation [CharZero k] [IsAlgClosed k] (N : ℕ)
     (twist power : ℕ → ℤ) (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
     (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) (P : k[X][X]) (hP : P ≠ 0) :
-    ∃ p : ℕ, p.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ ∃ z : SpecializationField k × SpecializationField k,
-      IsPeripheralPoint (twist p) (power p) z ∧ P.aevalAeval z.1 z.2 ≠ 0 := by
+    ∃ p : ℕ, p.Prime ∧ N ≤ p ∧ 5 ≤ p ∧
+      ∃ x : PeripheralRepresentation (SpecializationField k) (twist p) (power p),
+        Transcendental k (SL2.tr (w x.u x.v)) ∧ P.aevalAeval x.point.1 x.point.2 ≠ 0 := by
   classical
   obtain ⟨Q, hPQ, hQ⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd P hP 0
   rw [C_0, sub_zero] at hPQ hQ
@@ -115,9 +154,11 @@ theorem exists_prime_peripheralPoint [CharZero k] [IsAlgClosed k] (N : ℕ)
     apply Set.infinite_range_of_injective hinj
     exact (Polynomial.finite_setOfPred_isRoot hQ0).subset (by rintro _ ⟨p, rfl⟩; exact h p)
   let b' := b p
-  have hz := point_of_branch b' (hn p) (hpower p (hp p) (hbound p).1)
-  refine ⟨p, hp p, (hbound p).2, (hbound p).1, _, hz, ?_⟩
-  obtain ⟨_, _, _, _, _, _, _, hhnz⟩ := hz
+  obtain ⟨x, hx, hs⟩ := point_of_branch b' (hn p) (hpower p (hp p) (hbound p).1)
+  refine ⟨p, hp p, (hbound p).2, (hbound p).1, x, hs, ?_⟩
+  have hhnz : x.point.2 ≠ 0 := x.nonzero
+  rw [hx] at hhnz
+  rw [hx]
   have hQgen : Q.aevalAeval (branchEmbedding b'.c) (branchEmbedding b'.h) ≠ 0 := by
     intro he
     rw [← map_aevalAeval] at he
@@ -132,5 +173,15 @@ theorem exists_prime_peripheralPoint [CharZero k] [IsAlgClosed k] (N : ℕ)
     simpa only [evalEval, C_0, ← coeff_zero_eq_eval_zero] using hred'
   rw [hPQ, map_mul, map_pow, aevalAeval_Y]
   exact mul_ne_zero (pow_ne_zero _ hhnz) hQgen
+
+/-- Every peripheral principal open contains a point of a prime twist above the given bound. -/
+theorem exists_prime_peripheralPoint [CharZero k] [IsAlgClosed k] (N : ℕ)
+    (twist power : ℕ → ℤ) (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) (P : k[X][X]) (hP : P ≠ 0) :
+    ∃ p : ℕ, p.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ ∃ z : SpecializationField k × SpecializationField k,
+      IsPeripheralPoint (twist p) (power p) z ∧ P.aevalAeval z.1 z.2 ≠ 0 := by
+  obtain ⟨p, hp, hN, hp5, x, _, hx⟩ :=
+    exists_prime_genericRepresentation N twist power htwist hpower P hP
+  exact ⟨p, hp, hN, hp5, x.point, x.isPeripheralPoint, hx⟩
 
 end ExoticS4.Characters.DoubleTwist
