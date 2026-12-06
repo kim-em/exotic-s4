@@ -237,6 +237,66 @@ framing-correction and exterior conventions of `blueprint/blueprint-movies.md` s
 apply. No discrepancy with F lines 1272–1283 or ETW's stated normalization was found;
 the gap recorded here is in the formal implementation.
 
+## Finite recuts and MM1–MM15 presentation audit (mmB, #312)
+
+`Movie/Recut.lean` now constructs finite web cylinders and their signed-cube
+chain isomorphisms. There is no arbitrary chain-iso constructor. The finite
+resolution permutation, arc labels, subdivisions and quantum offsets are stored;
+identity/composition and every PR #222 placement/context law are proved.
+`RecutSaddle.lean` proves the successor-table, forward/reverse and signed matrix
+squares. `RecutCrossing.lean` constructs recuts through either signed crossing
+from those squares, without asking the caller for an edge-commutation proof.
+
+`RecutGeometry.lean` retains a separate GM `AdditionalKind.planarIsotopy`
+template in the movie event. This is a bridge, **not** an implementation of the
+geometric templates. Actual paths, planar embeddings, rel-end collars, blue
+orientations and full framing remain unconstructed here. A web permutation
+contains no planar embedding and cannot certify such a path by itself.
+
+The audit concerns the actual current clips, not inferred geometric completeness:
+
+| Row | Recut use or avoidance in the current implementation |
+| --- | --- |
+| MM1 | Same-site R1 insertion/removal uses one exact strand endpoint; no recut needed for this presented pair. Geometric variants still require witnessed transport. |
+| MM2 | Same-site R1 removal/insertion uses one exact curl cube; no endpoint recut. Cancellation/delooping is a homotopy reduction, not a recut. |
+| MM3 | Same-site R2 insertion/removal uses one exact matching endpoint; no recut. |
+| MM4 | Same-site R2 removal/insertion uses one exact bigon. Retained-cut bending and contraction are explicitly specified; they do not identify a different event placement. |
+| MM5 | Fixed braid words avoid recuts for the named R3/inverse formal clips. No evaluator/comparison or general planar-variant proof is supplied by these clips. |
+| MM6 | No full clip: overlapping R2/R3 placements and common intermediate scenes still need construction; net R2 count zero does not eliminate this obligation. |
+| MM7 | Essential recuts exposed by #299. #312 gives concrete returning-arc programs, exact e2 vertex tables and e3; e1/e2 chain assembly, actual geometric paths and the two-entry composite test remain. |
+| MM8 | No full clip: the curl/R2/R3 placements require common presentations and witnesses; the event word's balanced R2 count proves no sufficiency. |
+| MM9 | Only local R2 coefficients/bent tests are proved. The overlapping one-/three-crossing presentations and their recuts remain; a same-site round trip is not this move. |
+| MM10 | No full eight-R3 clip. Six-crossing/four-strand intermediate scenes and all placement cylinders remain; a braid-only equivalence is insufficient. |
+| MM11 | Already uses explicit stationary subdivision and equal-successor-table events, in both directions. Presentation change was handled by a move-specific event family, not by a literal identity between different endpoints. The generic recut API does not silently replace those proofs or add geometric paths. |
+| MM12 | Already uses explicit two-circle exchange and closed-core subdivision/relabel cylinders in `MM12Transport`; decorated clips retain a raw minus sign. This is real algebraic presentation transport, not proof of all oriented path witnesses or ETW normalization. |
+| MM13 | Full placed curl/saddle clips remain open; closed R1/saddle tools and the separate sign audit do not supply every common scene. |
+| MM14 | Merged #308 gives eight circle-bearing R2 birth/death placements and reduced cup/cap maps. Its endpoint comparison still needs identification with the actual geometric planar cylinder; this is a concrete remaining recut obligation. |
+| MM15 | Full placed R2/saddle clips and R3 cone comparison remain open, including endpoint presentations. |
+
+For the concrete MM7 candidate, `secondPerm` fixes the three remaining cut
+connections and `secondEnd` retains the positive crossing's true arc. Two
+subdivisions on the first curl's true returning arc, followed by
+`returningArcLabels`, give the actual second R1 source vertices with common
+quantum offset +1 (`returningRecut`, `first_vertex`, `second_vertex`). The second
+R1 target has exactly the retained-left-cut antiparallel bigon vertices
+(`e2_vertex`). The final shifted matching equals the initial strand
+(`final_complex`, constructed `e3`). These verified finite tables are progress
+beyond #299's unspecified e1/e2 input, but not their chain-square assembly or a
+full movie. Neither MM7 nor MM9 is DONE, and #256/#269's homotopy tests are not
+claimed to have been applied to an unconstructed clip.
+
+No new admission or axiom is introduced. The generic `CubeRecut.edge` and GM
+geometric witness are explicit input obligations; the crossing subdivision
+instances discharge their edges using proved matrix formulas. No paper
+contradiction found: Bar-Natan text 1279–1290 requires the actual clip maps,
+Figure 12 at 1298–1319 requires common initial/final scenes, and 1418–1427 gives
+Type II invariance up to sign. F 1272–1283 and 1295–1302 still require the signed
+geometric functor and bending compatibility, not just these finite tables.
+
+Validation for #312: full build after integrating main passed (24369 jobs), aggregate
+lint passed, and 18 core declarations were axiom-audited: only `propext`,
+`Classical.choice` and `Quot.sound`, with no `sorryAx`.
+
 ## Design
 
 Layer 1 (`ExoticS4/Lib/Gl2/{Colour,Arc,Basis}.lean`) builds the arc algebra in the colouring
@@ -285,7 +345,11 @@ matrices instead of functions.
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no R3 equivalence is asserted; `ThreeCancellation.lean` applies the two positive pivots. |
 | `CxCancel.lean`, `Reidemeister/ThreeCancellation.lean` | `Cx.entryPivot` supplies the finite index complement to `SplitPivot` and proves the entrywise Schur formula. `positiveReductionEquiv` explicitly contracts each positive R3 cube to a five-term complex, with both maps and homotopies. The second pivot survives the first correction by grading; 9→7→5 term counts are proved. No new `sorry`, assumed maps or R3 inter-word comparison. |
 | `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors and complementary negative vertices on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
+| `Reidemeister/ThreeNormalCoefficients.lean`, `ThreeSchurCoefficients.lean` | Exact coefficient-one forward/inverse common cylinder matrices, explicit state colour tables, matrix transport and reduction of common-matching foam equality to eight diagonal coefficients. The left positive zigzag's two actual tensor edges and its Schur-corner coefficient are proved. No full reduced chain comparison or R3 map is asserted. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
+
+Detailed R3 pivot, cancellation, common-coordinate and coefficient progress is
+recorded in [Reidemeister/STATUS.md](Reidemeister/STATUS.md).
 
 ## General Gaussian elimination (k4r1)
 
@@ -301,25 +365,9 @@ chain-map equations, exact survivor cancellation and the original-side homotopy 
 proved, rather than supplied as hypotheses. This works over any preadditive category and
 passes through additive functors using `Cx.HEquiv.map`.
 
-`CxCancel.lean` now supplies the finite splitting automatically for two distinct selected
-indices and an actual invertible differential entry. `Cx.entryPivot_d` gives the scalar
-Schur formula and `MatIndex.complement_card` counts the surviving terms. The adapter has
-no assumed chain equations or homotopies.
-
-`ThreeCancellation.lean` applies that adapter twice on each positive R3 braid word using
-#220/#243's signed pivot matrices. `positiveReductionEquiv leftWord` gives explicit maps
-and both homotopies from the original positive cube to `positiveReducedComplex leftWord`.
-The intermediate and final complexes have seven and five terms. The second entry remains
-the proved pivot after the first cancellation because its Schur correction contains a
-forbidden degree-two differential entry. Both reduced differentials retain the explicit
-Schur corrections; they are not replaced by assumed normal forms.
-
-The next R3 obligation is an explicit chain comparison between the two five-term positive
-complexes, followed by negative pivots/cancellation and normalized movie-map packaging.
-No R3 inter-word maps are chosen from `reidemeisterThree`'s admitted existence statement.
-The rmaps deliveries #190/#207 define R2 maps; no competing R3 definitions were present
-when #258 was opened. Those future definitions should use the explicit Gaussian maps and
-the eventual proved reduced comparison. No discrepancy with F lines 1272–1283 was found.
+`CxCancel.lean` supplies the indexed splitting used in both signed R3 cancellations.
+The [detailed R3 ledger](Reidemeister/STATUS.md) records its applications and remaining
+coefficient comparisons.
 
 ## Skeleton (statements with `sorry`)
 
@@ -721,26 +769,6 @@ the precise missing comparisons; inverse identities alone do not determine the s
 No discrepancy was found in F lines 1272–1283. The remaining R3 maps and
 cancellations stay with k4r3 (#220); #184 only deloops the individual cubes.
 
-## First R3 Gaussian pivot (K.4.R3.pivots)
-
-`ReidemeisterThree.positiveFirstPivotIso` is the actual `000 → 010[true]`
-component of the circle-vertex delooping, for both positive braid words.
-`positive_first_edge_val` proves its negative Koszul sign, and
-`positiveFirstMatrix_apply` proves that saddle and cap coefficients cancel to
-minus the state cylinder. `positiveFirstMatrix_mul_transpose` and
-`positiveFirstMatrix_transpose_mul` prove both inverse equations.
-`IsFoam.transpose` and `FoamCat.reverseCylinder` construct the reverse arrow
-in the generated lattice; no isomorphism is selected from an existence theorem.
-
-Both positive pivots now have concrete inverse identities and are cancelled in
-`ThreeCancellation.lean` (#258), using the merged chosen-pivot API #201. Both
-negative pivots still need their concrete identities. Comparison of the surviving
-five-term complexes, normalized R3 chain maps, their inter-word homotopies and
-`reidemeisterThree` remain open.
-The prior coordination with rmaps reserves its movie-event adapter while k4r3
-owns the R3 matrix/cancellation implementation. No competing normalized R3
-map is introduced here. No discrepancy was found in F l.1272–1283.
-
 ## MM11–MM15 (mmC)
 
 `Movie/MM11.lean` presents the birth–saddle and saddle–death cancellation clips of
@@ -801,13 +829,28 @@ also survives duality. Geometric orientation/mirror/rotation templates are still
 constructed by #274, so these orbit theorems do not close the oriented-template rows.
 K.4.MM12 therefore remains partial; this does not establish the full movie move.
 
+`Movie/MM14.lean` now constructs eight actual circle-bearing placed clips: both
+R2 alignments, both retained cuts, and birth/insertion versus removal/death. The
+boundary is reglued before closure, so the R2 survivor is an interval **plus a
+circle**, with explicit cylinders from `curlCore.circleObject`. The four-term
+bigons contract using the original R2 maps. `reduced_down` and `reduced_up` prove
+exact cup/cap formulas, and the placed clips are exactly compatible across their
+computed R2-induced `endpointComparison`. That equivalence has not been identified
+with MM14's geometric planar cylinder, so it is not used to declare the whole move
+proved. The integral certificate inputs are exactly
+`(curlCore.shiftBy 1 ⟶ curlCore.circleObject) ≃ₗ[k] k`, sending `circleCup` to 1,
+and `(curlCore.circleObject ⟶ curlCore.shiftBy (-1)) ≃ₗ[k] k`, sending `circleCap`
+to 1. These are visible inputs to the coordinate-one tests, not asserted instances.
+An endomorphism coordinate for an arbitrary exterior or circle is not substituted.
+No ETW normalization is inferred from these R2 cancellation tests.
+
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
 | Row | Clips and remaining work |
 | --- | --- |
 | K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Both closed-core decorated standard R1 formulas and the negative decorated birth clips are proved; the latter have raw coefficients +1/-1 and agree after an explicit minus-one correction. Positive decorated reverse clips, the final bare-coordinate standard-event identification, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
-| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Both R2 alignments now have explicit maps and homotopies (#190/#194/#207/#216), with shared placement/coefficient checks (#222/#230/#245). Common bent endpoints, both orientations, Hom bound and ETW comparison are still required. |
+| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. Its identification with the geometric planar cylinder, the normalized integral cup/cap Hom coordinates, and oriented ETW comparison remain open. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
 
 Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
@@ -847,24 +890,6 @@ foam evaluation comparison and exact source lines are documented in
 No mathematical contradiction in F or ETW was found; the unverified invocation is
 F lines 1272–1275, with individual normalization factors in ETW lines 1400–1473.
 
-## Second positive R3 Gaussian pivot (K.4.R3.pivots.second)
-
-`ReidemeisterThree.positiveSecondPivotIso` proves the actual
-`010[false] → 011` component on either positive braid word. Its forward map is
-the `false` (undotted-cup) component of `circleVertexDelooping.inv` followed by
-the actual outgoing last-factor differential. The sign is negative because the
-upper two factors have total homological degree -1. `positiveSecondMatrix_apply`
-identifies it with minus the target-state cylinder, and the two transposed
-matrix products prove both inverse equations. Its inverse reuses
-`FoamCat.reverseCylinder` from the first-pivot increment.
-
-This completes the two concrete positive pivot identities. `ThreeCancellation.lean`
-(#258) now applies Gaussian elimination twice and constructs explicit maps and both
-homotopies to the five-term reductions. The negative pivots and reductions, the
-surviving-complex comparison, normalized cross-word R3 maps and
-`reidemeisterThree` remain open. No new sorry, axiom or native_decide is used,
-and no discrepancy was found in F l.1272–1283.
-
 ## R1 simple-resolution coefficient arithmetic (rmaps)
 
 `Reidemeister/OneCoefficients.lean` transports the four **actual named R1 maps** to
@@ -889,53 +914,6 @@ construct an oriented foam comparison, or settle which geometric move increases 
 in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
 R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
 No new `sorry`, axiom or paper discrepancy is introduced.
-
-## Negative R3 Gaussian pivots (K.4.R3.pivots.negative)
-
-`Reidemeister/ThreeNegativePivots.lean` proves the two actual negative-cube
-entries, on each of the `121` and `212` words. The incoming last-factor pivot
-is `100 → 101[true]` (undotted cap), and the outgoing middle-factor pivot is
-`101[false] → 111` (undotted cup). The tensor signs are negative in both cases.
-Their actual matrices are transposes of the previously proved positive second
-and first pivots, respectively. The proof computes the signed edges and composes
-the existing circle cylinders; it does not posit a duality on chain complexes.
-
-`negativeFirstMatrix_apply` and `negativeSecondMatrix_apply` give every entry:
-minus the admissible-state indicator with matching boundary colours. The
-encoded components are exactly `-1`, nonzero over any nontrivial coefficient
-ring. Both matrix inverse equations and both `negative*PivotIso` definitions
-are proved over the full foam lattice, without specialization or `sorry`.
-
-This supplies pivots, not their Gaussian cancellation or the surviving-complex
-comparison. Positive cancellation stays with k4r3 in #258; negative cancellation
-needs that finite-complement API. Actual cross-word R3 maps, both-direction movie
-events, their surviving coefficients, mixed signs and reflected/bent/oriented
-variants remain open. The existing `reidemeisterThree` scaffold is untouched.
-No ETW normalization comparison was attempted. No discrepancy was found in F
-lines 1272–1283.
-
-## Negative R3 Gaussian cancellation (K.4.R3.cancel.negative)
-
-`Reidemeister/ThreeNegativeCancellation.lean` applies the named negative
-pivots from #267 using #258's indexed Gaussian API. It cancels `100 →
-101[true]` and then `101[false] → 111` on each negative braid word.
-The second entry is unchanged by the first Schur correction because the first
-source and second target differ by two homological degrees.
-
-`negativeReductionEquiv leftWord` contains both explicit chain maps and both
-inverse homotopies from the original negative cube to `negativeReducedComplex
-leftWord`. The reductions have seven and five summands, respectively, and
-`negativeOnceReduced_d` / `negativeReducedComplex_d` retain both actual signed
-Schur formulas. Five index/object transport lemmas in `ThreeCancellation.lean`
-are now public for this reuse; their statements and proofs are unchanged.
-
-The negative five-term complexes are not yet identified across braid words.
-That comparison, the positive comparison, actual R3 forward/inverse movie
-events, surviving movie coefficients, mixed-sign/rotated/reflected/bent variants
-and the full geometric orientation templates remain open. The existing R3
-existence scaffold in `Three.lean` remains admitted and is not used here. No
-ETW normalization comparison is attempted. No discrepancy was found in F
-lines 1272–1283.
 
 ## Bent endpoints and computed Hom reductions (mmtools)
 
@@ -970,32 +948,6 @@ alone do not supply that theorem. The matching spanning work remains with K.1d.
 No new sorry, axiom or `native_decide` is introduced. No discrepancy was found in
 F lines 1201–1247 or 1272–1283; F's invocation of a signed functor is still an
 implementation target, not a theorem obtained from the present helpers.
-
-## Common presentations of the positive R3 survivors (K.4.R3.compare, #277)
-
-`ThreeNormal.lean` orders the five ordinary positive survivors as `001`, `100`,
-`101`, `110`, `111` on the left word. The right word uses `100`, `001`, `110`,
-`101`, `111`. `normalBits_injective` and `normalBits_avoids` check that the five
-labels are distinct and exclude `000`, the circle vertex `010`, and `011`.
-
-`normalWeb` gives the common three-arc matchings. Each nine-arc resolution is
-proved equal to a relabelled sixfold subdivision of that matching, with every
-successor and labelled cut checked. The insertion sites differ between the words;
-therefore the identification cannot be supplied by a term-index permutation alone.
-`normalCylinder` composes actual subdivision foam isomorphisms and their inverses,
-and `normalVertexCylinder` identifies the exact original cube object, including its
-quantum shift. `normalVertexComparison` gives the five resulting termwise
-isomorphisms between the words. `negativeNormalVertexCylinder` and
-`negativeNormalVertexComparison` use the same verified webs at the complementary
-negative cube vertices, with the shifts proved opposite. All maps belong to the
-generated foam lattice.
-
-The remaining positive obligation is to put these cylinders on the surviving index
-families of `ThreeCancellation.lean` and prove commutation with its actual Schur
-differentials. No chain-map equation, normalized inter-word R3 map or full R3
-equivalence is assumed or asserted. Negative pivot identities are in rmaps #267;
-negative cancellation and comparison remain separate. No new sorry, axioms or
-native_decide are used. No discrepancy with F lines 1272–1283 was found.
 
 ## Complete tests on the computed bent endpoints (mmB continuation)
 
@@ -1089,3 +1041,112 @@ or certificate is asserted; no admissions were added. The stop condition defers
 MM9, whose event word has weight zero and is not ruled out by this invariant.
 MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
 1279–1290, 1418–1427; F 1272–1283, 1295–1302).
+
+## R10 normal comparison and Morse phases (mmA, PR #317)
+
+`SweepAround/OrientationDictionary.lean` proves a determinant-based normal
+comparison for actual planar tangent/white-side vectors, its transformation
+under positive/negative determinant coordinate changes and blue reversal, and
+marked-dot naturality for the actual relabel/subdivision/inverse-subdivision
+cylinders. `normal_r1_tests` passes both k7 tests conditional on negative strand
+and positive circle resolved-facet comparisons. This condition has not been
+proved for the actual MWW oriented web. `phase_sphere` and `dual_sphere_ne`
+show that dualizing a circle dot requires an accompanying cup/cap phase;
+`dual_sphere_two_gauges` shows the local ambiguity. `R10.testPhase_same_ne`
+requires opposite phases for exchanged placements, without defining an evaluator.
+
+The shared usage note is `blueprint/orientation-dictionary.md`. mmC retains MM13;
+mmB retains finite recuts and their independent geometric path witnesses. The
+red-completion comparison foams and their detecting evaluations (BHPW §4.2,
+local text lines 1136–1196), full event normalization, and spherical transport
+remain unconstructed. R10 remains REPAIR, TRL 5 unchanged. No ETW functor is
+assumed, no geometric instance or sign choice is asserted, and no new admission
+is introduced by this module.
+
+## Equal-degree integral local Hom lines (k1d, #323)
+
+Import `Movie/IntegralHom.lean`. `FoamCat.matchingHomEquiv`,
+`curlStrandHomEquiv` and `swapArcsHomEquiv` identify the actual degree-zero
+endomorphism modules with the original coefficient ring `k`, for any common
+quantum shift. Their hypotheses are the existing pigment setup and injectivity
+of `algebraMap k R`; the integral versions require only characteristic zero
+of `R`. The spanning theorem is supplied by merged #234, rather than requested
+as a new assumption. `curlStrand_scalar` uses the actual `curlStrandIso`
+subdivision cylinder to transport the one-arc interval bound.
+
+`matchingSimple`, `curlStrandSimple`, `swapArcsSimple` and the two named
+`*_certificate` theorems supply the single-term simplicity targets with positive
+identity generators. `scalar_existsUnique` proves scalar uniqueness.
+`identityHomEquiv_entry` and `identityHomEquiv_eq_one_iff` convert an admissible
+raw matrix coefficient into the integral coordinate and its coefficient-one test.
+The three `compare_*_programs` theorems attach these proved Hom lines to the
+existing computed Gaussian/delooping programs; no base-Hom equivalence parameter
+remains in these concrete wrappers. `localHomEquivOfIso` also handles two
+presentations related by a displayed actual cylinder.
+
+These are local interval/matching results, including their subdivision cylinders.
+The circle obstruction in `Movie/HomScope.lean` still applies to an unrestricted
+exterior. This does not construct missing geometric clips, ETW identifications,
+or cancellation programs for the open movie cases. General matching-to-matching
+integrality, the reduced category equivalence and the dg comparison remain open.
+No new sorry or rank assumption is used. No discrepancy was found in F lines
+1201–1232 or 1272–1283.
+
+
+## All-degree matching normal form and homogeneous reduction (k1d, #338)
+
+`MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
+corollary `matchingNormalForm`: every actual generated foam between fully cut
+matching webs decodes into the homogeneous arc lattice in the same degree.
+Together with #191's constructive lower inclusion this proves surjectivity of
+`arcToFoam` and the original-ring linear equivalence `arcFoamEquiv` in every
+quantum degree. `arcFoamEquiv_symm_val` is the actual normalized diagonal decoder.
+The result is proved for all fully cut permutation webs; the noncrossing family
+of F Lemma 2.2 is an immediate specialization. No arbitrary-web normal form is assumed.
+
+The proof closes the source against itself, so it becomes a union of one-arc
+circles and the target has the relative-permutation cycles. Applying #234's
+integral closed-state preservation to the lowest source state gives exactly the
+arc lattice, including the bending shift. It uses the generated Morse lattice,
+homogeneous dot reduction, Frobenius trace and graded saddle product; no foam/MOY
+rank or freeness input is imported.
+
+The comparison preserves the exact degree-four relation:
+`arcFoamEquiv_map_teeRelation` and `reducedArcFoamEquiv` identify the homogeneous
+module quotients. `reducedMatchingHomEquiv` then identifies that arc quotient
+with the Hom module of the **actual** `FoamCat₀` quotient category, at arbitrary
+source/target quantum shifts. Its representative formula is
+`reducedMatchingHomEquiv_mk`. This is not merely an ambient matrix quotient.
+
+The identification with the existing total `Arc₀` category and its bigraded
+dg category remains open: it still needs the homogeneous quotient/graded-basis
+identification and compatibility after assembling the quantum direct sums.
+No new sorry, rank assumption, coefficient extension or transcendence assumption
+is needed for the results in this increment. No discrepancy was found in F
+lines 1196–1200 or 1201–1232.
+
+
+## Integral degree-zero matching spanning (K.1c, k1d)
+
+`ClosedStates.lean` proves `MatchingModel.degree_zero_matching_span`: for any
+fully cut matching `MatchingModel.web a`, every matrix in the actual generated
+homogeneous degree-zero foam lattice is `c • (web a).proj` for some `c : k`.
+This works over any original coefficient ring `k` inside the pigment ring `R`;
+it does not replace `k` by `R`, specialize T, or assume the foam/MOY rank formula.
+In particular, the spanning statement is integral when `k = ℤ`.
+
+`MorseGeneration.lean` first proves `isFoam_iff_isMorseFoam`, eliminating the
+three planar constructors by ordinary Morse composites. Closed Morse foams
+preserve `Pigments.closedDegree` (`IsFoam.closedStates`). Squarefree dot reduction
+and an explicit two-pigment Frobenius trace prove the cap case, with its actual
+quantum degree. Closing a matching against itself gives a union of circles;
+its lowest state degree is exactly the undotted integral line. Boundary support
+then recovers the entire original matrix from this state calculation.
+
+This is the spanning half required for the local movie Hom bound. Scalar
+uniqueness under a faithful coefficient map, subdivision transport to the named
+`curlStrand`, the resulting base-Hom linear equivalences and movie certificate
+adapters are the next increment. General matching-to-matching integrality in
+all quantum degrees, the reduced matching category equivalence and the dg
+comparison remain open in this increment. No new sorry or rank assumption is
+introduced. No discrepancy was found in F lines 1201–1232.
