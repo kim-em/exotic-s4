@@ -34,7 +34,8 @@ theorem mem_support_iff_exists_support_comap_le
       Ideal.exists_ideal_comap_le_prime p.asIdeal _ hmT
     exact ⟨⟨q, hq⟩, Module.mem_support_iff_exists_annihilator.mpr ⟨m, hmq⟩, hqp⟩
   · rintro ⟨q, hq, hqp⟩
-    exact Module.mem_support_mono hqp (Module.support_subset_preimage_comap (R := R) (A := T) (M := M) hq)
+    exact Module.mem_support_mono hqp
+      (Module.support_subset_preimage_comap (R := R) (A := T) (M := M) hq)
 
 open scoped DirectSum
 
