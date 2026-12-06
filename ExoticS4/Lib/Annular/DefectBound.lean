@@ -169,16 +169,16 @@ theorem adjunction_unitComparison (X : D.coordinates.Compact) (f : X.obj ⟶ D.c
   let g := ObjectProperty.homMk (X := X) (Y := ⟨D.coordinates.unit, D.unit_compact⟩) f
   exact congrArg (fun p => p D.unitIso.hom) (D.adjunctionOnUnit.hom.naturality g.op)
 
-/-- The realization comparison on finite rational tests implies the degree-two bound
-for the cofiber of its actual adjunction unit (X l.4333–4338). -/
-theorem cofiberBound_of_unitComparison
+/-- The finite rational tests bound the particular unit cofiber carrying the
+radial comparison maps (X 4333–4338, 4673–4678). -/
+theorem isGE_of_unitComparison {E : DerivedCategory D.coordinates.Rep}
+    {j : D.defect ⟶ E} {b : E ⟶ D.coordinates.unit⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk D.defectUnit j b ∈ distTriang _)
     (surj : ∀ (n : ℤ) (_ : n < 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
       Function.Surjective (D.unitComparison (D.coordinates.finiteSingle V hV n)))
     (inj : ∀ (n : ℤ) (_ : n ≤ 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
-      Function.Injective (D.unitComparison (D.coordinates.finiteSingle V hV n))) :
-    D.CofiberBound := by
-  obtain ⟨E, j, b, hT⟩ := distinguished_cocone_triangle D.defectUnit
-  refine ⟨E, j, b, hT, cofiber_isGE_two_of_finite_tests hT ?_ ?_⟩
+      Function.Injective (D.unitComparison (D.coordinates.finiteSingle V hV n))) : E.IsGE 2 := by
+  apply cofiber_isGE_two_of_finite_tests hT
   · intro n hn V hV f
     let X := D.coordinates.finiteSingle V hV n
     let e := (D.adjunctionOnUnit.app (Opposite.op X)).toEquiv
@@ -190,6 +190,17 @@ theorem cofiberBound_of_unitComparison
     let e := (D.adjunctionOnUnit.app (Opposite.op X)).toEquiv
     exact inj n hn V hV (e.injective
       ((D.adjunction_unitComparison X f).trans (hfg.trans (D.adjunction_unitComparison X g).symm)))
+
+/-- The realization comparison on finite rational tests implies the degree-two bound
+for the cofiber of its actual adjunction unit (X l.4333–4338). -/
+theorem cofiberBound_of_unitComparison
+    (surj : ∀ (n : ℤ) (_ : n < 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
+      Function.Surjective (D.unitComparison (D.coordinates.finiteSingle V hV n)))
+    (inj : ∀ (n : ℤ) (_ : n ≤ 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
+      Function.Injective (D.unitComparison (D.coordinates.finiteSingle V hV n))) :
+    D.CofiberBound := by
+  obtain ⟨E, j, b, hT⟩ := distinguished_cocone_triangle D.defectUnit
+  exact ⟨E, j, b, hT, D.isGE_of_unitComparison hT surj inj⟩
 
 end DefectRealization
 
