@@ -763,6 +763,7 @@ import ExoticS4.Paper.Manifold.BundleLoops
 import ExoticS4.Paper.Manifold.BundleRelations
 import ExoticS4.Paper.Manifold.CableBar
 import ExoticS4.Paper.Manifold.CableCoreMatch
+import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
@@ -785,6 +786,7 @@ import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedPantsWord
 import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
