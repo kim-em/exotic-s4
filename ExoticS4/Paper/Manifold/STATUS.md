@@ -263,9 +263,12 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    Left: collars for seams 0 and 3, the global identification of the filled seam 7 region
    with a cable-seam collar, five further slots, and the global geometric Table 1 markings
    (including the full three-leg Euler relation for seam 7).
-   Seam 3 still needs the half-turn collar of X l.474–504 in the actual A end, together with
-   the identification of its regular orbit with the two stationary candidates. The
-   based transport result uses the actual bundle and does not construct this orbit.
+   [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
+   X l.474–504 in the actual A end in prose, identifies both based regular orbits with
+   the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
+   proves the slit transitions and conjugated return equation, and `AEndSections.lean`
+   proves the fixed-slot orbit projection formula on the actual paths. Formalization of
+   the ambient framed isotopy and global seam 3 collar remains open.
    The exchanged-hole collar still needs global coordinate descent and extension through
    the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
