@@ -797,6 +797,7 @@ import ExoticS4.Lib.Movie.BallReadings
 import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.BoundaryKernel
 import ExoticS4.Lib.Movie.BoundaryOrientationComparison
+import ExoticS4.Lib.Movie.BranchFiberBound
 import ExoticS4.Lib.Movie.CarrierTransport
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.CollarTransition
@@ -920,6 +921,7 @@ import ExoticS4.Lib.Movie.IntrinsicMorseReading
 import ExoticS4.Lib.Movie.LabelPoleCollar
 import ExoticS4.Lib.Movie.LatitudePoleReading
 import ExoticS4.Lib.Movie.LeeBallCalibration
+import ExoticS4.Lib.Movie.LeeClosedSheet
 import ExoticS4.Lib.Movie.LeeCollarCover
 import ExoticS4.Lib.Movie.LeeFilling
 import ExoticS4.Lib.Movie.LeeFiniteSurface
@@ -1223,6 +1225,7 @@ import ExoticS4.Paper.Characters.CyclotomicReduction
 import ExoticS4.Paper.Characters.CyclotomicTrace
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DetectionPrimes
+import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistAffineLine
 import ExoticS4.Paper.Characters.DoubleTwistCurve
@@ -1571,6 +1574,7 @@ import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.MeridionalBendCalibration
 import ExoticS4.Paper.MeridionalCharge
 import ExoticS4.Paper.NeutralSewing.AppendedHom
+import ExoticS4.Paper.NeutralSewing.CyclicPage
 import ExoticS4.Paper.NeutralSewing.InterfaceCharge
 import ExoticS4.Paper.NeutralSewing.Projection
 import ExoticS4.Paper.NeutralSewing.RootProjectors
