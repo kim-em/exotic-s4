@@ -24,8 +24,11 @@ structure CleavedPolygonModel {R J : DGCat k} (N : R.RightModule)
   matchAlg : DGCat k
   polygon : Strict.Bimodule R matchAlg
   handle : Strict.Bimodule matchAlg (DGCat.scalar k)
+  /-- Common exterior module for the two maps implementing excision. -/
   comparison : R.RightModule
+  /-- Comparison with the cleaved bar at the cable vacuum, preserving the exterior action. -/
   toBar : comparison.Hom ((Handles.cleavedCable polygon handle cable).right legVac)
+  /-- Comparison with the polygon module of the geometric gluing. -/
   toN : comparison.Hom N
   toBar_quasiIso : ∀ r, (toBar.app r).QuasiIso
   toN_quasiIso : ∀ r, (toN.app r).QuasiIso
