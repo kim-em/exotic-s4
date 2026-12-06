@@ -237,6 +237,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedEdges
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedFirstPivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedLastPivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedMiddlePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
@@ -529,8 +530,10 @@ import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM9Endpoints
+import ExoticS4.Lib.Movie.MorseMatching
 import ExoticS4.Lib.Movie.MorseModel
 import ExoticS4.Lib.Movie.MorseModelEndpoints
+import ExoticS4.Lib.Movie.MorsePlacedCore
 import ExoticS4.Lib.Movie.MorseRealization
 import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion

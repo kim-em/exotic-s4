@@ -6,6 +6,7 @@ module
 
 public import ExoticS4.Lib.Gluing.Sweep
 public import ExoticS4.Lib.ArcGroup.Jg
+public import ExoticS4.Lib.ArcGroup.Reduction.RankTwoArcCohomology
 
 /-!
 # The annular category (paper X, Sections 4 and 7)
@@ -118,14 +119,6 @@ structure AnnularTheory (k : Type) [Field k] where
   determinant.) -/
   nu_surjective : ∀ (N : ℕ) (g : ArcGroup.constDetSubgroup k), ∃ x : Pi, ∀ i j,
     PowerSeries.trunc N ((nu x).val.val i j) = PowerSeries.trunc N (g.val.val i j)
-  /-- **Lemma 7.9** (node III.10; X l.4830-4913): `H^*(PGL₂[[u]], k) = k`. The cohomology is
-  the Hochschild cohomology `ArcGroup.rationalCohomology` of the coordinate Hopf algebra
-  `ArcGroup.PGL2Arc k` of the arc group with trivial coefficients; `H⁰ = k` is
-  `ArcGroup.rationalCohomologyZeroIso`. Degree `2` is used in the conclusion of Theorem 7.1
-  (X l.4915, via (7.5)) and degree `4` in Lemma 8.2 (X l.5053). This field does not depend on
-  the other data of the structure: it is the `PGL₂` clause of
-  `ArcGroup.CohomologyOfRankTwoArcs k`, recorded here until that statement is proved. -/
-  lemma_7_9 : ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k)
   /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
   `Rep_gr(J^g)`, `J^g(A) = {g ∈ GL₂(A[[u]]) : det g ∈ Aˣ}`: "`K` is trivial, and the faithfully
   flat map `ν` is an isomorphism ... `ν^g` ... is an isomorphism as well" (X l.4918-4921). On
@@ -163,6 +156,16 @@ theorem AnnularTheory.hom_pure_eq_bot {k : Type} [Field k] (T : AnnularTheory k)
   obtain ⟨-, hfin, hrank⟩ := T.prop_7_3 a b
   simp only [hab, ↓reduceIte] at hrank
   exact Submodule.finrank_eq_zero.mp hrank
+
+/-- **Lemma 7.9** (node III.10, X lines 4830–4913). In characteristic zero,
+`H^*(PGL₂[[u]], k) = k`. The cohomology is the Hochschild cohomology
+`ArcGroup.rationalCohomology` of the coordinate Hopf algebra `ArcGroup.PGL2Arc k`
+with trivial coefficients. Degree zero is computed by `ArcGroup.rationalCohomologyZeroIso`.
+Degree 2 is used in the conclusion of Theorem 7.1 (X line 4915, via (7.5)),
+and degree 4 in Lemma 8.2 (X line 5053). -/
+theorem AnnularTheory.lemma_7_9 {k : Type} [Field k] [CharZero k] (_T : AnnularTheory k) :
+    ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k) :=
+  (ArcGroup.cohomologyOfRankTwoArcs k).2 two_ne_zero
 
 /-- **Construct node C9** (paper X, Sections 4 and 7): an annular theory exists. The statement
 does not take a `DerivedGluingTheory`: an unused argument would not tie the two (review
