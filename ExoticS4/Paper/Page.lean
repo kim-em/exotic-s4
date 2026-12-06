@@ -374,6 +374,7 @@ theorem sector_strict (χ : Bool) :
     (P.toF1_surj χ) (P.f12_strict χ)).comp
     ((P.f12_surj χ).comp (P.toF1_surj χ)) (P.f2R_strict χ)
 
+omit [CharZero k] in
 /-- Cancel the slot denominator on cap cohomology after comparing the two
 unnormalized framed cylinders (X l.8098–8126). The relation between numerator
 and denominator is an equality up to a boundary in the sewn Hom. -/
