@@ -586,6 +586,41 @@ fragmentation and residual control are still required to prove the unchanged
 
 
 
+### GM.1i actual phase extension and component twist realization
+
+`Movie/LinkGaugeExtension.lean` uses TauCeti's genuine smooth tubular retraction
+of the original embedded spherical carrier and positive radial normalization.
+Every smooth nonzero complex phase on a nonempty actual link extends to an actual
+radial `NormalGauge` near the whole original cone. Its values stay in the range
+of the original phase, so unit phases give globally unit multipliers. If the
+original phase is locally constant at a link point, the extension has that same
+constant germ in ambient four-space. No ambient extension is supplied as input.
+
+`Movie/ComponentTwist.lean` takes an actual component circle parametrization,
+reads its inverse as the unit phase on that component, and sets the phase to one
+on the other components. The phase is smooth because original components are
+open and closed. The preceding extension realizes a degree-one radial unit gauge
+on any actual component. `NormalGauge.twist n` then realizes each integer normal
+frame twist; its original defining differential is multiplied by `z^(-n)` along
+the chosen circle, while its full original defining germ is retained near every
+other component. The rotation loop is identified exactly with
+`normalRotationLoop n`, whose degree is `n`. Combining with GM.1h gives this
+construction without a supplied circle parametrization or manifold orientation.
+This retains the tangent-first orientation convention of GM.1h.
+
+This is a framing change, not an asserted isotopy preserving the original
+framing and not an additional syntactic movie event. Prescribed protected arcs
+on the chosen component, simultaneous relative smooth polygonal approximation,
+blackboard self-writhe/correction comparison and complete relative framing
+classification remain open. In particular, TauCeti's inscribed-polygon theorem
+supplies a topological ambient isotopy, and its sampled smooth geodesic polygons
+are constant near vertices; neither gives the C1 embedded relative smoothing
+required here. Endpoint collars, pole-change ambient isotopy and the geometric
+instances of the frozen vocabulary remain unconstructed. Frozen Morse events
+(birth, death and saddle) require surface cobordism models; they cannot be link
+isotopies because link topology changes. No paper contradiction is established
+by these distinctions (F l.582–601, 698–713).
+
 ### GM.2 intrinsic slab decomposition
 
 `Movie/{RegularSlabs,MorseSlabs}.lean` constructs finite ordered intrinsic
