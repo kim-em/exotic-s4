@@ -90,6 +90,38 @@ theorem even_exponentNumerator_of_capping (out : LinkComponent L → Sheet F) (c
   refine ⟨(Nat.card {z // out z = c} : ℤ) - d, ?_⟩
   omega
 
+
+/-- The integer exponent numerator on every actual sheet is even, given only
+the standard intrinsic capping theorem for compact oriented surfaces. The
+compact cutoff and identification of cap centres with the incident circles
+come from the original filling (F l.590–598, 1294–1306; Ren–Willis (12)). -/
+theorem even_exponentNumerator_of_surfaceCapping (c : Sheet F)
+    (cap : ∀ (N : Type) [TopologicalSpace N] [T2Space N] [SecondCountableTopology N]
+      [CompactSpace N] [ConnectedSpace N] [ChartedSpace (EuclideanHalfSpace 2) N]
+      [IsManifold (𝓡∂ 2) ∞ N], Manifold.Orientation (𝓡∂ 2) N (Fin 2) →
+      ∃ (M : Type) (_ : TopologicalSpace M) (_ : T2Space M) (_ : CompactSpace M)
+        (_ : ConnectedSpace M) (_ : ChartedSpace (Fin 2 → ℝ) M)
+        (_ : IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ M) (P : Set M),
+        P.Finite ∧ Nonempty (HomologicalOrientation M (Fin 2 → ℝ) 2) ∧
+        Nonempty (N ≃ₕ ↥Pᶜ) ∧ Nonempty (P ≃ ConnectedComponents ((𝓡∂ 2).boundary N))) :
+    Even (-(sheetEuler F c) + (Nat.card {z // (endRadius F).outputSheet z = c} : ℤ) -
+      Nat.card {z : InputCircle F // inputSheet F z.1 z.2 = c}) := by
+  obtain ⟨e, N, _, _, _, _, _, _, _, inside, ⟨o⟩, ⟨sheet⟩, ⟨edge⟩⟩ :=
+    exists_compact_oriented_sheet F c
+  obtain ⟨M, _, _, _, _, _, _, P, hP, ⟨orient⟩, ⟨retract⟩, ⟨centres⟩⟩ := cap N o
+  have he : Function.Bijective edge.continuous.connectedComponentsMap :=
+    edge.isQuotientMap.isCoinducing.connectedComponentsMap_bijective (fun x => by
+      have hfibre : edge ⁻¹' {x} = {edge.symm x} := by
+        ext y
+        change edge y = x ↔ y = edge.symm x
+        exact ⟨fun h => edge.injective (h.trans (edge.apply_symm_apply x).symm),
+          fun h => (congrArg edge h).trans (edge.apply_symm_apply x)⟩
+      rw [hfibre]
+      exact isConnected_singleton)
+  let mark := (centres.trans (Equiv.ofBijective _ he)).trans (coreBoundaryComponents e c inside)
+  rw [← e.outputSheet_eq (endRadius F)]
+  exact even_exponentNumerator_of_capping F e.outputSheet c orient hP (sheet.trans retract) mark
+
 /-- A capped connected shell composes the geometric Lee operations along any
 single circular seam. The two pieces may have genus and the target may have
 any number of circles (F l.1294–1306; Ren–Willis equation (12)). -/
