@@ -36,9 +36,9 @@ variable {k : Type} [Field k] [CharZero k]
 /-- **Vacuum sewing for a knot-bar sphere** (paper X, Part II; nodes II.5-II.21). -/
 structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂)
     (pin : MatchedPin k K.bars) where
-  /-- The fixed-decomposition filling map (F l.275-286) for this knot-bar sphere and its
-  chosen cut only. All required comparisons are enumerated in this structure (X l.8162-8171),
-  rather than assumed for arbitrary decompositions. -/
+  /-- Marked caps and the fixed-decomposition filling map for this oriented knot-bar sphere
+  at `K.cutY` (F l.275–286, X l.266–280). The derived comparisons below use this same face,
+  these same lifted cut objects and the marked positive torus insertions (X l.8162–8171). -/
   eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY
   /-- Sweep operators on `C(Y)` (Theorem F:4.4), used to define the localizations and the
   width (node II.5; X l.1984-2028). -/
