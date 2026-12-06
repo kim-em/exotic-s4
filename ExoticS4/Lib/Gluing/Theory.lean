@@ -428,10 +428,6 @@ def Matching.oneArc : Matching 1 where
   noFix := by decide
   noncrossing := by decide
 
-/-- Forget the input labels but retain the charts and the framed surface (F l.1294–1300). -/
-def BallFilling.geometry {H : FramedLink → Type} {ℓ : FramedLink} (B : BallFilling H ℓ) :
-    BallFilling (fun _ => Unit) ℓ := { B with label := fun _ => () }
-
 /-- A cylinder represents a several-ball exterior when gluing its split input back in
 recovers the specified framed ball up to isotopy. Distinct input labels retain the
 ordering through both the substitution and the isotopy (F l.1294–1302). -/
