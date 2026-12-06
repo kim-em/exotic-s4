@@ -129,3 +129,35 @@ cut sheet. Negating the product height gives a smooth ambient reflection that
 fixes the cut and preserves the complete framing and the carrier near the cut
 sheet away from input holes. F 580 and 692–713 also use marked reflection, bends
 and rounding. Those comparisons require additional constructions.
+
+## Graph bends and rounded graph profiles
+
+[GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
+isotopy between any two smooth graph profiles which agree outside a compact
+base and have their compact track inside a chosen open region. It fixes the
+base variables and the exterior of that region. Each vertical fiber retains
+its order, so both sides of the cut follow the interpolated profile. Introducing
+an intermediate graph gives the same two final side tests. An explicit smooth
+rounding of the two-ray corner agrees with the rays off the rounding interval
+and admits compactly supported comparison between any two positive widths.
+
+[GraphPasting](../../ExoticS4/Lib/Movie/GraphPasting.lean) extends the motion
+along an open framed chart of an actual filling. This transports both sides
+while preserving the original carrier and defining map, the cleared input
+balls and their dependent labels. Motions with disjoint supports commute in
+the actual filling type. Arbitrary corner roundings and ordinary band bends
+still need an adapter to these local graph models and to marked evaluation.
+
+
+## A common regular band for an actual substitution
+
+[SubstitutionBands](../../ExoticS4/Lib/Movie/SubstitutionBands.lean) uses ambient
+Sard to choose a regular reference fiber as close as desired to a given normal
+value. One ambient motion transports the original and substituted fillings,
+preserving the substitution and the inserted filling. Sard on the continued
+original sheet and openness of regularity then give a closed normal band of
+positive width clear of the original balls. Substitution locality clears every
+resulting ball and identifies the carrier and full framing germ on the band.
+Equality of framing differentials transfers transversality to the resulting
+sheet. This works for hypersurfaces and common surfaces and permits moving the
+reference level before choosing the band.

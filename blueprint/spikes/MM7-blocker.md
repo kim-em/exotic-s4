@@ -1,5 +1,7 @@
 # MM7: the missing recutting interface
 
+Current update: [PR #339 phase obstruction](MM7-phase.md) supersedes the remaining-algebraic-assembly paragraphs below. e1/e2 chain cylinders and the full raw composite are now proved; the complete two-entry test gives **−Id**, ruling out the old positive target for this candidate. Actual oriented normalization and framed paths remain open. The original free-syntax obstruction remains valid.
+
 VERDICT: BLOCKED — the current `Movie ReidemeisterEvent` syntax cannot express the R1/R1/R2 circular clip as a loop. A geometrically justified change of diagram presentation is required before MM7 can be certified. MM7 is not DONE.
 
 This spike follows the explicit stop condition for mmB. It adds a proved obstruction, rather than another test of the supplied R1/R2 maps. MM9 is deferred at this stop; MM6/MM8/MM10 were not started.

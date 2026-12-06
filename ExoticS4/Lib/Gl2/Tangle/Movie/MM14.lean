@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
+public import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 
 /-!
 # The two birth/R2 placements of MM14
@@ -163,12 +164,12 @@ theorem up_endpointComparison (parallel : Bool) :
       (toCircle parallel false).hom ≫ Cx.singleMap FoamCat.curlCore.circleCap 0
   rw [Category.assoc, reduced_up]
 
-/-- Exact base-Hom input for the downward certificate after the computed cancellation.
-This is a k-linear coordinate on the generated lattice, not an R-valued pigment test. -/
+/-- The downward certificate uses the generated Hom from the shifted core to the core
+with a circle. -/
 abbrev DownHomCoordinate :=
   ((birthSource (P := P) (k := k)) ⟶ FoamCat.curlCore.circleObject) ≃ₗ[k] k
 
-/-- Exact base-Hom input for the upward certificate, including its minus-one target shift. -/
+/-- The upward certificate uses the generated Hom to the core with shift minus one. -/
 abbrev UpHomCoordinate :=
   ((FoamCat.curlCore (P := P) (k := k)).circleObject ⟶ deathTarget) ≃ₗ[k] k
 
@@ -186,8 +187,7 @@ def upReduction (parallel b : Bool) :
       (Cx.single deathTarget 0) :=
   Cx.LocalHomReduction.ofHEquivs (toCircle parallel b) (Cx.HEquiv.refl _)
 
-/-- A normalized integral cup coordinate would complete this reduced coefficient test.
-The coordinate and its normalization are precisely the remaining certificate inputs. -/
+/-- The reduced birth clip has coordinate one in any cup-normalized coordinate. -/
 theorem down_coordinate_one (parallel b : Bool)
     (e : DownHomCoordinate (P := P) (k := k)) (he : e FoamCat.curlCore.circleCup = 1) :
     (Cx.singleSimpleLocalHom 0 e).coefficient
@@ -206,5 +206,31 @@ theorem up_coordinate_one (parallel b : Bool)
     (up parallel b).map Event.map ≫ 𝟙 _).f () ())) = 1
   rw [Category.comp_id, reduced_up]
   exact he
+
+/-- The actual integral cup Hom line of the local interval and circle. -/
+def downIntegralCoordinate [CharZero R] : DownHomCoordinate (P := P) (k := ℤ) :=
+  FoamCat.matchingCircleCupHomEquiv (⟨1⟩ : Arc P ℤ Unit) 0 Int.cast_injective
+
+/-- The actual integral cap Hom line of the same local model. -/
+def upIntegralCoordinate [CharZero R] : UpHomCoordinate (P := P) (k := ℤ) :=
+  FoamCat.matchingCircleCapHomEquiv (⟨1⟩ : Arc P ℤ Unit) 0 Int.cast_injective
+
+/-- The existing birth clip has integral coordinate +1 for each alignment and cut. -/
+theorem down_integral_one [CharZero R] (parallel b : Bool) :
+    (Cx.singleSimpleLocalHom 0 (downIntegralCoordinate (P := P))).coefficient
+      ((downReduction parallel b).bend ((down parallel b).map Event.map)) = 1 :=
+  down_coordinate_one parallel b downIntegralCoordinate
+    (congrArg downIntegralCoordinate (FoamCat.matchingCircleCupHomEquiv_symm_one
+      (⟨1⟩ : Arc P ℤ Unit) 0 Int.cast_injective).symm |>.trans
+        (downIntegralCoordinate.apply_symm_apply 1))
+
+/-- The existing death clip has integral coordinate +1 for each alignment and cut. -/
+theorem up_integral_one [CharZero R] (parallel b : Bool) :
+    (Cx.singleSimpleLocalHom 0 (upIntegralCoordinate (P := P))).coefficient
+      ((upReduction parallel b).bend ((up parallel b).map Event.map)) = 1 :=
+  up_coordinate_one parallel b upIntegralCoordinate
+    (congrArg upIntegralCoordinate (FoamCat.matchingCircleCapHomEquiv_symm_one
+      (⟨1⟩ : Arc P ℤ Unit) 0 Int.cast_injective).symm |>.trans
+        (upIntegralCoordinate.apply_symm_apply 1))
 
 end ExoticS4.Gl2.Tangle.MovieMove.MM14

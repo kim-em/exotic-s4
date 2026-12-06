@@ -15,22 +15,16 @@ Theorem F:1.1 gives
 `Hom_T(x^P, x^Q) ≃ ∫^{a ∈ B(P, Q)} Hom_{B(P, Q)}(a, a) = HH(B(P, Q))`" (X l.1752-1756).
 
 `AnnularComparison T A` ties an `AnnularTheory` `A` to the local theory `T` of a
-`DerivedGluingTheory` through this formula, in the part that can be stated without the
-Hochschild complex of a dg category: the length-zero terms of the coend, the first relation of
-the coend, and the fact that in homological degree zero the length-zero terms span.
+`DerivedGluingTheory` through the length-zero terms of the coend, their first
+trace relation, and their spanning property in homological degree zero.
 
-**What is not recorded** (review `blueprint/astra-skeleton-review.md`, item 10).
-
-* The full quasi-isomorphism with `HH(B(P, Q))`: the Hochschild complex of a `DGCat` is not
-  defined in this library.
-* The defect `D` of `AnnularTheory` as the defect of a comparison functor. Theorem 7.1 says
-  `L : D^b Rep_gr J → B` has a right adjoint `R` after Ind-completion with `RL(X) ≃ D ⊗ X`,
-  `D = R(1)` (X l.3890-3895), that is `Hom_B(L X, L Y) ≃ RHom_J(X, D ⊗ Y)`. Typing this needs
-  the derived category of graded rational `J`-modules, or at least rational cohomology of the
-  arc group with coefficients in a complex of comodules (`D ⊗ Hom(X, Y)`); the available
-  `ArcGroup.rationalCohomology` has trivial coefficients only. The fields `defect`,
-  `thm_7_1_cofib`, `thm_7_1_invariants` of `AnnularTheory` therefore still describe a complex
-  that is not tied to `Ann`.
+The disk Hochschild complex is available as `Strict.Trace.complex` with the
+diagonal disk bimodule. The comparison with the geometric annular Hom needs
+the coherent band actions and the annular cut theorem of F:1.1. The projection
+formula of X l.3890–3896 is proved for a supplied monoidal adjunction on objects
+with left duals in `Lib/Annular/RealizationProjection.lean`. Identifying the
+defect with that adjunction requires the enhanced realization from derived
+graded rational representations to the annular category.
 -/
 
 @[expose] public section
