@@ -45,6 +45,7 @@ import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamContraction
+import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamResolution
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstCE
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstJet
@@ -54,7 +55,10 @@ import ExoticS4.Lib.ArcGroup.Unipotent.InvariantFormsCE
 import ExoticS4.Lib.ArcGroup.Unipotent.JetKernels
 import ExoticS4.Lib.ArcGroup.Unipotent.LowDegree
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialDeRham
+import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialFormsBasis
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
+import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetComparison
+import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetCoordinates
 import ExoticS4.Lib.ArcGroup.Unipotent.VectorFirst
 import ExoticS4.Lib.ArcGroup.Unipotent.Weights
 import ExoticS4.Lib.ArcGroup.WeightInverse
@@ -169,11 +173,9 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveCoefficients
-import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveEntries
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveOrdinary
-import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveSchurCorner
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
@@ -412,8 +414,6 @@ import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
 import ExoticS4.Lib.Movie.FlagImplicitBranch
-import ExoticS4.Lib.Movie.FlagJetPullback
-import ExoticS4.Lib.Movie.FlagMultijetPerturbation
 import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
@@ -565,9 +565,6 @@ import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import ExoticS4.Paper.Manifold.GenusTwoRegions
-import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
