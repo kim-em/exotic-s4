@@ -376,6 +376,18 @@ def regularDouble {A : FlagFamily M} (q : A.multiple 2) : Prop :=
   ∃ d : FlagDoubleTimeChart A q,
     IsMorseDoubleHeight (d.chart.height A 0)
 
+/-- At an ordinary MM8, the resolved internal double is regular in time
+and has nonhorizontal height. On the pair consisting of the branch source
+and the separate source, fixed-time incidence is regular and restricted
+height is Morse. In mixed Morse coordinates these are the independent tests
+of S3-01b/c (F l.587–601). -/
+def ordinaryMixedPassage {A : FlagFamily M} (s : ℝ) (p q : M) : Prop :=
+  (¬A.IsHeightCritical s p ∧ ¬A.IsHeightCritical s q) ∧
+  (∃ b : FlagBranchChart A s p, b.IsTransverseSheet q ∧
+    fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∧
+  ∃ d : A.multiple 2, d.val = (s, ![p, q]) ∧ A.IsRegularMultipleAtTime s ![p, q] ∧
+    ∃ D : FlagDoubleTimeChart A d, IsMorseDoubleHeight (D.chart.height A 0)
+
 /-- A triple crosses the critical locus on its selected pair (F l.578–601,
 Bar-Natan Fig. 12). Both charts use elapsed outer time. The fixed injection
 identifies the same two actual sources throughout the triple germ. -/
@@ -462,7 +474,7 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
       ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
         A.projection c.parameter p = A.projection c.parameter q ∧
         A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
-        ∃ b : FlagBranchChart A c.parameter p, b.IsTransverseSheet q
+        ordinaryMixedPassage (A := A) c.parameter p q
   | .doubleHeightCusp =>
       ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
         (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
@@ -564,9 +576,11 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
     ∀ b : FlagBranchChart A s p,
       (fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∨
         b.reduced.IsBranchFold ∨ b.reduced.IsHorizontal
+  /-- Test every counted branch/separate coincidence, including candidates that
+  would fail the ordinary-branch or mixed Morse minors (F l.587–601). -/
   branch_through_sheet_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ q ∈ A.core,
     p ≠ q → A.IsBranch s p → ¬A.IsBranch s q → A.projection s p = A.projection s q →
-    ∃ b : FlagBranchChart A s p, b.IsTransverseSheet q
+    FlagConfiguration.ordinaryMixedPassage (A := A) s p q
   /-- Every triple containing an R2 on the counted core has transverse MM6 passage
   (F l.578–601). This retains the incidence-only candidates in the genericity test. -/
   mm6_passage : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
