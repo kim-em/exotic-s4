@@ -400,6 +400,10 @@ import ExoticS4.Lib.Movie.DiscPlacement
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.ExceptionalBranchMovies
+import ExoticS4.Lib.Movie.ExceptionalModel
+import ExoticS4.Lib.Movie.ExceptionalQuadruple
+import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
@@ -609,6 +613,8 @@ import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.DiagonalCofiber
+import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
