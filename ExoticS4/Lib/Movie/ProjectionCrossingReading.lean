@@ -86,7 +86,8 @@ theorem continuousAt_sources :
   have ht : R.coordinates (q.val.1, A.height q.val.1 (q.val.2 0)) i ∈
       (chartAt FlagSourcePlane (q.val.2 i)).target :=
     (congrArg (fun f : Fin 2 → FlagSourcePlane => f i) R.center).symm ▸ mem_chart_target _ _
-  exact ((chartAt FlagSourcePlane (q.val.2 i)).continuousAt_symm ht).comp (f := fun z : ℝ × ℝ => R.coordinates z i) hc
+  exact ((chartAt FlagSourcePlane (q.val.2 i)).continuousAt_symm ht).comp
+    (f := fun z : ℝ × ℝ => R.coordinates z i) hc
 
 /-- Read both original lifted points at the prescribed height, with the
 original strict over/under order (F l.587–601). -/
@@ -104,7 +105,8 @@ theorem eventually_reads :
     with z hz hd
   have hp : A.projection z.1 (R.sources z 1) = A.projection z.1 (R.sources z 0) :=
     sub_eq_zero.mp (congrArg (fun a : (Fin 1 → FlagProjectionSpace) × ℝ => a.1 0) hz)
-  have hh : A.height z.1 (R.sources z 0) = z.2 := congrArg (fun a : (Fin 1 → FlagProjectionSpace) × ℝ => a.2) hz
+  have hh : A.height z.1 (R.sources z 0) = z.2 :=
+    congrArg (fun a : (Fin 1 → FlagProjectionSpace) × ℝ => a.2) hz
   have hn : R.sources z 0 ≠ R.sources z 1 := fun he =>
     (lt_or_gt_of_ne (A.injective_depth_of_multiple q |>.ne Fin.zero_ne_one)).elim
       (fun h => (hd 0 1).mpr h |>.ne (congrArg (A.depth z.1) he))
@@ -153,7 +155,8 @@ theorem exists_stillCrossingReading [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M
       (hasFDerivAt_prodMk_right p c))).fderiv
   have hd : fderiv ℝ (fun z => G (p, z)) c = fderiv ℝ (fun z => F (p.1, z)) c :=
     ((((hF.differentiableAt (by simp)).hasFDerivAt.comp c
-      (hasFDerivAt_prodMk_right p.1 c))).sub_const ((0 : Fin 1 → FlagProjectionSpace), p.2)).fderiv.trans hF'.symm
+      (hasFDerivAt_prodMk_right p.1 c))).sub_const
+        ((0 : Fin 1 → FlagProjectionSpace), p.2)).fderiv.trans hF'.symm
   have hi : (fderiv ℝ G (p, c) ∘L
       ContinuousLinearMap.inr ℝ (ℝ × ℝ) (Fin 2 → FlagSourcePlane)).IsInvertible :=
     hG' ▸ hd.symm ▸ hF'.symm ▸ h.isInvertible_pairValues
@@ -386,7 +389,8 @@ theorem eventually_sign (R : A.StillCrossingReading q)
       split <;> rfl
   have hcont : ContinuousAt (R.crossingDet o) c :=
     (by split <;> exact hD .. : ContinuousAt
-      (if A.depth q.val.1 (q.val.2 1) < A.depth q.val.1 (q.val.2 0) then D 0 1 else D 1 0) c).congr hEq.symm
+      (if A.depth q.val.1 (q.val.2 1) < A.depth q.val.1 (q.val.2 0) then D 0 1 else D 1 0) c).congr
+        hEq.symm
   rcases lt_or_gt_of_ne (R.crossingDet_center_ne_zero h o) with hn | hp
   · exact (hcont.eventually_lt continuousAt_const hn).mono
       fun _ hn' => ⟨iff_of_false (not_lt_of_gt hn') (not_lt_of_gt hn), hn'.ne⟩
