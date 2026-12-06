@@ -149,6 +149,31 @@ the actual filling type. Arbitrary corner roundings and ordinary band bends
 still need an adapter to these local graph models and to marked evaluation.
 
 
+## Prescribed levels in a compact parameter family
+
+[PrescribedCutFamilies](../../ExoticS4/Lib/Movie/PrescribedCutFamilies.lean)
+keeps the original regular ambient level `a` and uses height functions
+`height + u * cutoff`. These functions agree with the original height on
+the protected cutoff-zero set. For each parameter the relative
+transversality theorem chooses an arbitrarily small `u` after checking
+regularity on that set. Ambient regularity and avoidance of the already
+cleared closed balls both persist for sufficiently small `u`.
+Spatial regularity of a height family is equivalent to surjectivity of the
+derivative of the joint map retaining the parameter. Applying compactness to
+the reference carrier and the input region then makes each choice valid over
+an open parameter neighborhood. Compactness of the parameter set gives a
+finite cover using those same height functions.
+
+[ProtectedCutClearing](../../ExoticS4/Lib/Movie/ProtectedCutClearing.lean)
+first moves the input balls of an actual filling away from the prescribed
+level. All source discs lie in a specified open set whose closure misses the
+protected collar, so the motion preserves the original framing and carrier
+near the collar. Relative transversality on the continued moved sheet keeps
+the original level there. This gives local pointwise choices with the moving
+balls, and the finite cover theorem applies to already cleared families.
+Comparing the marked representatives from different local clearings and
+cut functions on overlaps remains open.
+
 ## A common regular band for an actual substitution
 
 [SubstitutionBands](../../ExoticS4/Lib/Movie/SubstitutionBands.lean) uses ambient
