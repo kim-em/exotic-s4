@@ -487,8 +487,7 @@ theorem taperedProduct_weightedRotate (u : Circle) (p : Section × Band) :
   refine Prod.ext ?_ ?_
   · change ((u : ℂ) * p.1.val.1) / _ = (u : ℂ) * (p.1.val.1 / _)
     ring
-  · change _ = _
-    simp only [q, OrbitMatch.weightedRotate, Circle.coe_mul, Circle.coe_inv, Circle.coe_pow,
+  · simp only [q, OrbitMatch.weightedRotate, Circle.coe_mul, Circle.coe_inv, Circle.coe_pow,
       ← inv_pow]
     ring
 

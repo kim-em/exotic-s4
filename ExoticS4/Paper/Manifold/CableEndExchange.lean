@@ -18,12 +18,14 @@ namespace ExoticS4.KnotBar.CableBar
 
 noncomputable section
 
+/-- Read the B orbit annulus as the disk punctured at 1. -/
 def leftOrbitDisk : LeftOrbit ≃ₜ ↥(ball (0 : ℂ) (9 / 4) \ {1}) :=
   Homeomorph.setCongr (by
     ext z
     change (‖z‖ < (3 / 2 : ℝ) ^ 2 ∧ z ≠ 1) ↔ z ∈ ball (0 : ℂ) (9 / 4) \ {1}
     norm_num [mem_ball_zero_iff])
 
+/-- Read the C orbit annulus as the disk punctured at 2. -/
 def rightOrbitDisk : RightOrbit ≃ₜ ↥(ball (1 : ℂ) (3 / 2) \ {2}) :=
   Homeomorph.setCongr (by
     ext z
@@ -154,6 +156,7 @@ private def matchRadii : Band ≃ₜ LeftBand :=
       0 < (1 / 6 : ℝ) * r + (-1 / 12) ∧ (1 / 6 : ℝ) * r + (-1 / 12) < 1 / 4
     constructor <;> intro h <;> exact ⟨by linarith [h.1], by linarith [h.2]⟩)
 
+/-- Convert common cable parameters to the normalized B section and normal radius. -/
 def reparametrizeB : Section × Band ≃ₜ LeftSection × LeftBand :=
   sectionEndExchange.symm.prodCongr matchRadii
 

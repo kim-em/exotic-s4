@@ -86,6 +86,7 @@ private def cNodeOrbit (t : I) : RightOrbit :=
     have he : (cNodeTrack t).1 = 3 := by linear_combination h
     norm_num [he] at hr⟩
 
+/-- The stationary C-node mark projected to the rotating orbit annulus. -/
 def cNodeOrbitLoop : Path (cNodeOrbit 0) (cNodeOrbit 0) where
   toFun := cNodeOrbit
   continuous_toFun := by
