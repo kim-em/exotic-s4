@@ -646,6 +646,7 @@ import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
+import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
 import ExoticS4.Paper.Manifold.FiberGeneration
 import ExoticS4.Paper.Manifold.FiberMeridians
@@ -662,6 +663,8 @@ import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
+import ExoticS4.Paper.Manifold.NodeSlotCoordinates
+import ExoticS4.Paper.Manifold.NodeSlots
 import ExoticS4.Paper.Manifold.OSpaceBundleRel
 import ExoticS4.Paper.Manifold.OSpaceGeneration
 import ExoticS4.Paper.Manifold.OSpaceVanKampen
@@ -686,6 +689,8 @@ import ExoticS4.Paper.Manifold.SeamBarAttachment
 import ExoticS4.Paper.Manifold.SeamBarCollars
 import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamSeven
+import ExoticS4.Paper.Manifold.SeamSevenCable
+import ExoticS4.Paper.Manifold.SeamSevenFilling
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
