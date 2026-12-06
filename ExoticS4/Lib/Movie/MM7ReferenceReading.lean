@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Spikes.T6
+public import ExoticS4.Lib.Movie.MM7LocalClips
 
 /-!
 # The decorated MM7 reference word
@@ -137,16 +138,63 @@ branch convention and increasing blue depth (F l.596–601). -/
 def referenceLift (p : ℝ × ℝ) (u : ℝ) : Ambient :=
   ((T6.horizontal p u, u ^ 2, p.2), u)
 
+/-- On the active central band the fixed-collar MM7 lift at every
+reference parameter is the lift used by the elementary local charts
+(F l.596–601). -/
+theorem referenceLift_core (p : ℝ × ℝ) (u : ℝ) (hu : u ^ 2 ≤ 1) :
+    referenceLift p u = HeightGraph.lift MM7.relativeHeight p.1 (p.2, u) := by
+  simp only [referenceLift, T6.horizontal, HeightGraph.lift, HeightGraph.projection,
+    MM7.relativeHeight_eq _ _ hu, MM7.height, MM7.depthCutoff,
+    Real.smoothTransition.one_of_one_le (show 1 ≤ 2 - u ^ 2 by linarith), one_mul]
+  congr 2
+  ring
+
+/-- The fixed-collar lift passes through the actual signed quadratic R1
+model, with the full triangular normal gauge (F l.596–601). -/
+theorem referenceR1_chart (s ε t u : ℝ) (he : ε ^ 2 = 1)
+    (hscale : 0 < ε * (u ^ 2 - s)) (hcore : u ^ 2 ≤ 1) :
+    r1Chart s ε he (referenceLift (s, t) u) =
+      HeightGraph.lift (r1Height ε) 0 (t, Real.sqrt (ε * (u ^ 2 - s)) * u) := by
+  rw [referenceLift_core _ _ hcore]
+  exact r1Chart_lift s ε t u he hscale hcore
+
+/-- The full T6 normal equation is transported through the local R1
+coordinates by the same ordered gauge (F l.596–601). -/
+theorem referenceR1_normal (s ε : ℝ) (z : Ambient) (he : ε ^ 2 = 1)
+    (hscale : 0 < ε * (z.1.2.1 - s)) (hcore : z.2 ^ 2 ≤ 1) :
+    HeightGraph.normal (r1Height ε) 0 (r1Coords s ε z) =
+      r1NormalGauge s ε z (T6.normal (s, z.1.2.2) z) := by
+  rw [T6.normal_core s z hcore]
+  exact r1Normal_r1Coords s ε z he hscale hcore
+
+/-- The fixed-collar lift labels the two exact sheets of the tangency
+chart by increasing depth, retaining height up to translation
+(F l.596–601). -/
+theorem referenceR2_charts (s t u : ℝ) (hu : 0 < u) (hcore : u ^ 2 ≤ 1) :
+    r2Chart s (referenceLift (s, t) (-u)) =
+      (ExceptionalModel.ordinary .r2).sheet 0 (0 : Fin 2) (t + s ^ 2 / 4, u ^ 2 - s / 2) ∧
+    r2Chart s (referenceLift (s, t) u) =
+      (ExceptionalModel.ordinary .r2).sheet 0 (1 : Fin 2) (t + s ^ 2 / 4, u ^ 2 - s / 2) := by
+  rw [referenceLift_core (s, t) (-u) (by simpa only [neg_sq] using hcore),
+    referenceLift_core (s, t) u hcore]
+  exact ⟨r2Chart_lower s t u hu hcore, r2Chart_upper s t u hu hcore⟩
+
+/-- The full T6 normal equation on either depth patch is transported to
+the corresponding ordinary tangency gauge (F l.596–601). -/
+theorem referenceR2_normal (s : ℝ) (upper : Bool) (z : Ambient)
+    (hy : 0 < z.1.2.1) (hcore : z.2 ^ 2 ≤ 1)
+    (hne : z.2 + (if upper then 1 else -1) * Real.sqrt z.1.2.1 ≠ 0) :
+    r2Normal upper (r2Chart s z) =
+      r2NormalGauge s (if upper then 1 else -1) z (T6.normal (s, z.1.2.2) z) := by
+  rw [T6.normal_core s z hcore]
+  exact r2Normal_r2Chart s upper z hy hcore hne
+
 /-- On the active core, the fixed-collar modification has exactly the
 designated decorated still, in the model used by the MM7 chart family
 (F l.596–601; Bar-Natan Fig. 12 l.1298–1319). -/
 theorem referenceLift_scene (s : Scene) (u : ℝ) (hu : u ^ 2 ≤ 1) :
     referenceLift s.level u = s.arc u := by
-  simp only [referenceLift, T6.horizontal, Scene.arc, HeightGraph.lift, HeightGraph.projection,
-    MM7.relativeHeight_eq _ _ hu, MM7.height, MM7.depthCutoff,
-    Real.smoothTransition.one_of_one_le (show 1 ≤ 2 - u ^ 2 by linarith), one_mul]
-  congr 2
-  ring
+  exact referenceLift_core s.level u hu
 
 /-- The entire reference lift and ordered normal map agree on both
 sides of each change of cut presentation. This uses the stationary
