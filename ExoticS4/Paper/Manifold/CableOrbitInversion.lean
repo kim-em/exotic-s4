@@ -425,6 +425,91 @@ public theorem swappedOrbitDisks_eq_mul (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) 
     (swappedOrbitDisks z).val = z.val * swappedOrbitMultiplier z :=
   orbitMultiplier_eq z
 
+private theorem bOrbitCoordinates_norm_gt (z : BDisk) (hz : ‖z.val‖ = 121 / 64) :
+    3 / 5 < ‖(bOrbitCoordinates z).val‖ := by
+  let d := 1 - (16 / 81 : ℂ) * z.val
+  have hsmall : ‖(16 / 81 : ℂ) * z.val‖ < 1 := by
+    rw [norm_mul, hz]
+    norm_num [norm_div, Complex.norm_ofNat]
+  have hd : d ≠ 0 := (isUnit_one_sub_of_norm_lt_one hsmall).ne_zero
+  rw [bOrbitCoordinates_val, norm_div, lt_div_iff₀ (norm_pos_iff.mpr hd)]
+  apply (sq_lt_sq₀ (by positivity) (norm_nonneg _)).mp
+  have hsq : Complex.normSq z.val = (121 / 64 : ℝ) ^ 2 := by
+    rw [Complex.normSq_eq_norm_sq, hz]
+  have hre := Complex.re_le_norm z.val
+  rw [hz] at hre
+  rw [mul_pow, ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, map_mul]
+  change (3 / 5 : ℝ) ^ 2 * Complex.normSq d <
+    Complex.normSq (4 / 9 : ℂ) * Complex.normSq (z.val - 1)
+  simp only [d, Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
+    Complex.mul_im, Complex.one_re, Complex.one_im]
+  have hdre : (16 / 81 : ℂ).re = 16 / 81 := by norm_num
+  have hdim : (16 / 81 : ℂ).im = 0 := by norm_num
+  have hcre : (4 / 9 : ℂ).re = 4 / 9 := by norm_num
+  have hcim : (4 / 9 : ℂ).im = 0 := by norm_num
+  rw [hdre, hdim, hcre, hcim, Complex.normSq_apply] at *
+  nlinarith
+
+private theorem cOrbitCoordinates_symm_re_gt (w : PuncturedDisc)
+    (hw : ‖w.val‖ < 2 / 3) : 1 < (cOrbitCoordinates.symm w).val.re := by
+  let d := 1 + (2 / 3 : ℂ) * w.val
+  have hs : ‖(2 / 3 : ℂ) * w.val‖ < 1 := by
+    rw [norm_mul]
+    norm_num [norm_div, Complex.norm_ofNat]
+    nlinarith
+  have hd : d ≠ 0 := by
+    have h := isUnit_one_sub_of_norm_lt_one (x := -((2 / 3 : ℂ) * w.val))
+    exact (by simpa only [sub_neg_eq_add, norm_neg] using (h (by rw [norm_neg]; exact hs)).ne_zero)
+  have he : (cOrbitCoordinates.symm w).val - 1 =
+      (1 + (3 / 2 : ℂ) * w.val) / d := by
+    rw [cOrbitCoordinates_symm_val]
+    change (2 + (13 / 6 : ℂ) * w.val) / d - 1 = _
+    field_simp [hd]
+    dsimp only [d]
+    ring
+  have hpos : 0 < ((1 + (3 / 2 : ℂ) * w.val) / d).re := by
+    rw [Complex.div_re, ← add_div]
+    apply div_pos _ (Complex.normSq_pos.mpr hd)
+    have hre := neg_le_of_abs_le (Complex.abs_re_le_norm w.val)
+    have hpoly := mul_pos (show 0 < 1 - (3 / 2 : ℝ) * ‖w.val‖ by linarith)
+      (show 0 < 1 - (2 / 3 : ℝ) * ‖w.val‖ by linarith)
+    simp only [d, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.one_re, Complex.one_im]
+    have hcre : (3 / 2 : ℂ).re = 3 / 2 := by norm_num
+    have hcim : (3 / 2 : ℂ).im = 0 := by norm_num
+    have hdre : (2 / 3 : ℂ).re = 2 / 3 := by norm_num
+    have hdim : (2 / 3 : ℂ).im = 0 := by norm_num
+    rw [hcre, hcim, hdre, hdim]
+    have hnorm := Complex.normSq_eq_norm_sq w.val
+    rw [Complex.normSq_apply] at hnorm
+    nlinarith
+  rw [← he, Complex.sub_re, Complex.one_re] at hpos
+  linarith
+
+/-- The actual B-node orbit circle is sent into the ordinary-puncture chart
+on the C side (X l.786–792). -/
+theorem swappedOrbitDisks_re_gt (z : BDisk) (hz : ‖z.val‖ = 121 / 64) :
+    1 < (swappedOrbitDisks z).val.re := by
+  let w := bOrbitCoordinates z
+  have hw : 3 / 5 < ‖w.val‖ := bOrbitCoordinates_norm_gt z hz
+  have hwb : ‖w.val‖ < 1 := mem_ball_zero_iff.mp w.property.1
+  have hm := strictAntiOn_invertedRadius (show (3 / 5 : ℝ) ∈ Icc 0 1 by norm_num)
+    ⟨(by positivity : 0 ≤ ‖w.val‖), hwb.le⟩ hw
+  have hbound : invertedRadius (3 / 5) < 2 / 3 := by
+    norm_num [invertedRadius, upperEndFactor, radialDenominator, inversionScale, min_def, max_def]
+  change 1 < (cOrbitCoordinates.symm (puncturedDiscInversion w)).val.re
+  apply cOrbitCoordinates_symm_re_gt
+  have hrad : ‖(puncturedDiscInversion w).val‖ = invertedRadius ‖w.val‖ := by
+    rw [← Complex.UnitDisc.puncturedPolar_apply_snd]
+    change ((Complex.UnitDisc.puncturedPolar (Complex.UnitDisc.puncturedPolar.symm
+      (((Homeomorph.inv Circle).prodCongr radiusInversion)
+        (Complex.UnitDisc.puncturedPolar w)))).2 : ℝ) = _
+    rw [Homeomorph.apply_symm_apply]
+    change (radiusInversion (Complex.UnitDisc.puncturedPolar w).2).val = _
+    rw [radiusInversion_val, Complex.UnitDisc.puncturedPolar_apply_snd]
+  rw [hrad]
+  exact hm.trans hbound
+
 end
 
 end ExoticS4.KnotBar.CableBar

@@ -36,7 +36,8 @@ private def coneBase : TopologicalSpace.Opens ℂ :=
 private def holeDisc : TopologicalSpace.Opens ℂ :=
   orbitDisk ⊓ ⟨{z | 1 < z.re}, isOpen_lt continuous_const Complex.continuous_re⟩
 
-private def holeBase : TopologicalSpace.Opens ℂ :=
+/-- The ordinary-puncture side of the orbit disk, with the hole removed. -/
+def holeBase : TopologicalSpace.Opens ℂ :=
   holeDisc ⊓ ⟨{z | z ≠ 2}, isOpen_ne_fun continuous_id continuous_const⟩
 
 private def middleBase : TopologicalSpace.Opens ℂ :=
@@ -267,14 +268,28 @@ private theorem range_product_le {A B X : Type*} [TopologicalSpace A] [Topologic
 private abbrev includeCone : C(coneSide, Section) := ContinuousMap.subtypeVal _
 private abbrev includeHole : C(holeSide, Section) := ContinuousMap.subtypeVal _
 
-private abbrev holeInclusion : C(holeBase × Circle, Section) :=
+/-- The normalized C section over the ordinary-puncture side, with transverse phase. -/
+abbrev holeInclusion : C(holeBase × Circle, Section) :=
   includeHole.comp holeProduct.symm.toContinuousMap
 
-private theorem holeInclusion_orbit (p : holeBase × Circle) :
+/-- A regular orbit lies on the puncture side when its real part is greater
+than one (X l.786–787). -/
+theorem mem_holeBase_of_bounds {z : ℂ} (h : ‖z - 1‖ < 3 / 2) (hr : 1 < z.re)
+    (hn : z ≠ 2) : z ∈ holeBase :=
+  ⟨⟨by change z ∈ ball (1 : ℂ) (3 / 2); rwa [mem_ball, dist_eq_norm], hr⟩, hn⟩
+
+/-- In the puncture-side product the circle coordinate is the inverse of the
+transverse phase, with positive radial normalization (X l.786–791). -/
+theorem holeInclusion_transverse (p : holeBase × Circle) :
+    (holeInclusion p).val.1 = (Real.sqrt ‖p.1.val‖ : ℂ) / (p.2 : ℂ) := rfl
+
+/-- The puncture-side product preserves its orbit coordinate. -/
+theorem holeInclusion_orbit (p : holeBase × Circle) :
     sectionOrbit (holeInclusion p).val = p.1.val :=
   congrArg (fun q : holeBase × Circle ↦ q.1.val) (holeProduct.apply_symm_apply p)
 
-private theorem holeInclusion_mem_coneSide (a : holeBase) (ha : a.val.re < 2) (b : Circle) :
+/-- A point over the overlapping strip belongs to the cone side. -/
+theorem holeInclusion_mem_coneSide (a : holeBase) (ha : a.val.re < 2) (b : Circle) :
     holeInclusion (a, b) ∈ coneSide := by
   change sectionOrbit (holeInclusion (a, b)).val ∈ coneBase
   rw [holeInclusion_orbit]
@@ -385,5 +400,74 @@ theorem cableSection_generate :
     range_eq_closure_degree_one holeToCable holeDegrees
   rw [hs, Subgroup.closure_union, ← hq, ← hy]
   exact cableCover_cone_hole_generators cablePunctureMark cablePunctureMark_re 1
+
+/-- A point with orbit real part below two lies in the cone-side chart. -/
+theorem mem_coneSide_of_bounds {p : Section} (h : ‖sectionOrbit p.val - 1‖ < 3 / 2)
+    (hr : (sectionOrbit p.val).re < 2) : p ∈ coneSide :=
+  ⟨by change sectionOrbit p.val ∈ ball (1 : ℂ) (3 / 2); rwa [mem_ball, dist_eq_norm], hr⟩
+
+/-- The annular projection on the cone side. Its degree measures the exceptional
+turn (X l.786–787). -/
+abbrev conePhase : C(coneSide, Circle) := coneSideEquiv.toFun
+
+/-- The direction from the ordinary puncture used to read its winding. -/
+abbrev holeDirection : C(holeBase, Circle) := (2 : ℂ).directionFrom holeDisc
+
+/-- The ordinary winding is the phase around the puncture at two. -/
+theorem holeDirection_coe (p : holeBase) :
+    (holeDirection p : ℂ) = PantsShear.phase (p.val - 2) :=
+  Complex.coe_directionFrom_apply 2 holeDisc p
+
+/-- A positive exceptional turn and a positive ordinary meridian at any shared
+marking of the two charts generate the section group (X l.786–787). -/
+theorem cableSection_generate_at (a : holeBase) (ha : a.val.re < 2) (b : Circle)
+    (γ : Path (⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩ : coneSide)
+      ⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩)
+    (δ : Path a a) (hγ : Circle.degree (γ.map conePhase.continuous) = 1)
+    (hδ : Circle.degree (δ.map holeDirection.continuous) = 1) :
+    Subgroup.closure {pathClass (γ.map includeCone.continuous),
+      pathClass (δ.map (holeInclusion.comp (fixedRight b)).continuous)} = ⊤ := by
+  let p := holeInclusion (a, b)
+  let pCone : coneSide := ⟨p, holeInclusion_mem_coneSide a ha b⟩
+  let i := FundamentalGroup.map includeCone pCone
+  let j := FundamentalGroup.map (holeInclusion.comp (fixedRight b)) a
+  let eq := (coneSideEquiv.fundamentalGroupMulEquiv pCone).trans
+    (Circle.fundamentalGroupMulEquiv (conePhase pCone))
+  let ey : FundamentalGroup holeBase a ≃* Multiplicative ℤ :=
+    (MulEquiv.ofBijective (FundamentalGroup.map holeDirection a)
+    (punctureStar.fundamentalGroup_map_directionFrom_bijective (by norm_num) holeSphere_subset
+      a)).trans (Circle.fundamentalGroupMulEquiv (holeDirection a))
+  have hq : eq (FundamentalGroup.fromPath (.mk γ)) = Multiplicative.ofAdd 1 := by
+    dsimp only [eq, MulEquiv.trans_apply]
+    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
+    change Circle.fundamentalGroupMulEquiv (conePhase pCone)
+      (FundamentalGroup.map conePhase pCone (FundamentalGroup.fromPath (.mk γ))) = _
+    rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hγ]
+  have hy : ey (FundamentalGroup.fromPath (.mk δ)) = Multiplicative.ofAdd 1 := by
+    change Circle.fundamentalGroupMulEquiv (holeDirection a)
+      (FundamentalGroup.map holeDirection a (FundamentalGroup.fromPath (.mk δ))) = _
+    rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hδ]
+  have hqRange := range_eq_closure_degree_one i eq
+  have hyRange := range_eq_closure_degree_one j ey
+  rw [← hq, MulEquiv.symm_apply_apply, TauCeti.FundamentalGroup.map_fromPath] at hqRange
+  rw [← hy, MulEquiv.symm_apply_apply, TauCeti.FundamentalGroup.map_fromPath] at hyRange
+  have hgen := cableCover_cone_hole_generators a ha b
+  change i.range ⊔ j.range = ⊤ at hgen
+  rw [hqRange, hyRange] at hgen
+  let loopQ : Path p p := γ.map includeCone.continuous
+  let loopY : Path p p := δ.map (holeInclusion.comp (fixedRight b)).continuous
+  let gq : FundamentalGroup Section p := FundamentalGroup.fromPath (.mk loopQ)
+  let gy : FundamentalGroup Section p := FundamentalGroup.fromPath (.mk loopY)
+  change Subgroup.closure {gq} ⊔ Subgroup.closure {gy} = ⊤ at hgen
+  rw [← Subgroup.closure_union] at hgen
+  change Subgroup.closure {pathClass loopQ, pathClass loopY} = ⊤
+  let e : PathGroup Section p ≃* FundamentalGroup Section p := pathGroupEquiv
+  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
+  rw [Subgroup.map_top_of_surjective _ e.surjective, MonoidHom.map_closure]
+  simp only [Set.image_insert_eq, Set.image_singleton, MulEquiv.coe_toMonoidHom,
+    e, pathGroupEquiv_pathClass]
+  change Subgroup.closure {gq⁻¹, gy⁻¹} = ⊤
+  rw [← Set.inv_singleton, ← Set.inv_insert, Subgroup.closure_inv]
+  simpa only [Set.singleton_union] using hgen
 
 end ExoticS4.KnotBar.CableBar
