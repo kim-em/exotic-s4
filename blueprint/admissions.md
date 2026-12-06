@@ -211,6 +211,13 @@ Rows with multiple fields give the record name followed by each projection and i
 | 6 | `Strict.Bimodule`<br>[`right:36`](../ExoticS4/Lib/Strict/Bimodule.lean#L36)†, [`act:38`](../ExoticS4/Lib/Strict/Bimodule.lean#L38)†, [`id_act:39`](../ExoticS4/Lib/Strict/Bimodule.lean#L39)†, [`act_act:40`](../ExoticS4/Lib/Strict/Bimodule.lean#L40)†, [`commute:44`](../ExoticS4/Lib/Strict/Bimodule.lean#L44)† | [`Lib/Strict/Bimodule.lean`](../ExoticS4/Lib/Strict/Bimodule.lean) | F 353–376, 777–825, 2904–3048 | inherited from enclosing handoff | Via enclosing handoff | Joint fields. Generic dg data and laws, assembled for each concrete instance. |
 | 6 | `propext` | `Init/Core.lean:1656` | Lean foundations | Lean core | Built in | Headline kernel axiom |
 
+## Interior blowups and curve collars
+
+| Lean declaration | Paper lines | Numbered reference | Status |
+| --- | --- | --- | --- |
+| [`exists_movingBlowupAtlas`](../ExoticS4/External/DiffTopBlowup.lean) | F 386–393, 397–398 | Melrose, [18.156 Lecture Notes, Proposition 11, pp. 22–23](https://math.mit.edu/~rbm/18.156Sp20/L156Sp20.pdf#page=22), on the disjoint graphs of the centres | standard, to be discharged |
+| [`isWeakHomotopyEquivalence_fixCurveCollar`](../ExoticS4/External/DiffTopCurveCollar.lean) | F 319–324, 391–393 | Cerf, II §5, p. 331 Cor. 3 and p. 337 Prop. 9, applied to closed collars in [Kosanović–Teichner, Proposition 2.10 and §3](https://people.mpim-bonn.mpg.de/teichner/Math/ewExternalFiles/High-D.pdf#page=9) | standard, to be discharged |
+
 ## Section 3 external inputs
 
 The `ExoticS4.Characters.External` namespace has no remaining admitted declarations. The removed classification statements had no Lean proof callers.

@@ -300,6 +300,13 @@ def render(inventory, open_prs, revision, date):
                            + ", ".join(f"`{short(decl)}`" for decl in external_sites) + ".")
     lines.extend([
         "",
+        "## Interior blowups and curve collars",
+        "",
+        "| Lean declaration | Paper lines | Numbered reference | Status |",
+        "| --- | --- | --- | --- |",
+        "| [`exists_movingBlowupAtlas`](../ExoticS4/External/DiffTopBlowup.lean) | F 386–393, 397–398 | Melrose, [18.156 Lecture Notes, Proposition 11, pp. 22–23](https://math.mit.edu/~rbm/18.156Sp20/L156Sp20.pdf#page=22), on the disjoint graphs of the centres | standard, to be discharged |",
+        "| [`isWeakHomotopyEquivalence_fixCurveCollar`](../ExoticS4/External/DiffTopCurveCollar.lean) | F 319–324, 391–393 | Cerf, II §5, p. 331 Cor. 3 and p. 337 Prop. 9, applied to closed collars in [Kosanović–Teichner, Proposition 2.10 and §3](https://people.mpim-bonn.mpg.de/teichner/Math/ewExternalFiles/High-D.pdf#page=9) | standard, to be discharged |",
+        "",
         "## Section 3 external inputs",
         "",
         external_status + " The removed classification statements had no Lean proof callers.",
