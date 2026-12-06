@@ -26,7 +26,8 @@ abbrev core : FoamCat P k Empty := MovieTool.BentMorse.bareCircle 0
 /-- The core dot changes the survivor's shift from minus one to plus one. -/
 def dot : circle (P := P) (k := k) ⟶ newborn :=
   FoamCat.homMk ((core (P := P) (k := k)).web.dotMat P none)
-    ((IsFoam.dot (P := P) (k := k) (core (P := P) (k := k)).web none).of_eq (by norm_num [newborn, birthSource, circle, MM12.empty, FoamCat.withCircle]))
+    ((IsFoam.dot (P := P) (k := k) (core (P := P) (k := k)).web none).of_eq (by
+      norm_num [newborn, birthSource, circle, MM12.empty, FoamCat.withCircle]))
 
 /-- Negative R1 insertion: dotted new cup minus the surviving-core dot correction. -/
 def insertFoam : circle (P := P) (k := k) ⟶ pair :=
@@ -180,7 +181,8 @@ theorem map_right_eq_neg_left :
       (birth_oppositeInsertFoam (P := P) (k := k))
   · change (∑ _ : Unit, (source (P := P) (k := k)).birth ≫
       (0 : circle ⟶ ((pair (P := P) (k := k)).surgery oldArc none))) =
-      (-1 : k) • (∑ _ : Unit, source.birth ≫ (0 : circle ⟶ (pair (P := P) (k := k)).surgery oldArc none))
+      (-1 : k) • (∑ _ : Unit, source.birth ≫
+        (0 : circle ⟶ (pair (P := P) (k := k)).surgery oldArc none))
     simp only [Limits.comp_zero, Finset.sum_const_zero, smul_zero]
 
 /-- Correcting the second raw clip by minus one gives an exact positive comparison.

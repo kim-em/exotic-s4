@@ -793,6 +793,12 @@ The positive decorated reverse clips, the final identification of all bare-coord
 events with these transported standard maps, geometric blue-oriented templates,
 ETW normalization and the local Hom reduction/spanning package remain open.
 None is assumed by the proved equalities.
+`Movie/MM11MM12Symmetry.lean` instantiates #274's `SymmetryOrbit` for both
+MM11 directions, both undotted MM12 directions and the corrected decorated negative
+comparison. The scalar +1 survives any finite constructed combination of duality,
+additive functors, endpoint cylinders and exteriors. The raw decorated minus sign
+also survives duality. Geometric orientation/mirror/rotation templates are still not
+constructed by #274, so these orbit theorems do not close the oriented-template rows.
 K.4.MM12 therefore remains partial; this does not establish the full movie move.
 
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
