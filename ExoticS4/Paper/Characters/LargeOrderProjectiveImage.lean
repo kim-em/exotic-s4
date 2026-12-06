@@ -24,7 +24,7 @@ open scoped MatrixGroups LinearAlgebra.Projectivization
 variable {F : Type*} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
 
 /-- The finite projective line used for the incidence count in X l.1546–1551. -/
-abbrev QuadraticLine (F : Type*) [Field F] [Finite F] (p : ℕ) [Fact p.Prime] [CharP F p] :=
+abbrev QuadraticLine (F : Type*) [Field F] (p : ℕ) [Fact p.Prime] [CharP F p] :=
   ℙ (FiniteField.Extension F p 2) (Fin 2 → FiniteField.Extension F p 2)
 
 variable (H : Subgroup PSL(2, F))
