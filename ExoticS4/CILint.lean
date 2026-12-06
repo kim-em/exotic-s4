@@ -490,6 +490,7 @@ import ExoticS4.Lib.Homological.DGCat.ConeComparison
 import ExoticS4.Lib.Homological.DGCat.ConeComposition
 import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.DualNumbers
+import ExoticS4.Lib.Homological.DGCat.FirstPageSupport
 import ExoticS4.Lib.Homological.DGCat.FullBar
 import ExoticS4.Lib.Homological.DGCat.GroundBarBalancing
 import ExoticS4.Lib.Homological.DGCat.InducedCone
@@ -1373,6 +1374,7 @@ import ExoticS4.Paper.Sewing.MiddleLocalization
 import ExoticS4.Paper.Sewing.MiddleSupport
 import ExoticS4.Paper.Sewing.ProductCapEvaluation
 import ExoticS4.Paper.Sewing.StringPageSupport
+import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
