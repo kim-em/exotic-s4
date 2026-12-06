@@ -257,7 +257,8 @@ clockwise outer leg of the punctured base. -/
 theorem section_base_degree (r : Fin 3) :
     Circle.degree (phaseLoop (baseTrack r) (fun t ↦ (baseTrack_mem r t).1)) =
       (![(-1), 1, 0] : Fin 3 → ℤ) r ∧
-    Circle.degree (phaseLoop (subOneLoop (baseTrack r)) (fun t ↦ sub_ne_zero.mpr (baseTrack_mem r t).2)) =
+    Circle.degree (phaseLoop (subOneLoop (baseTrack r))
+      (fun t ↦ sub_ne_zero.mpr (baseTrack_mem r t).2)) =
       (![(-1), 0, 1] : Fin 3 → ℤ) r := by
   fin_cases r
   · constructor
