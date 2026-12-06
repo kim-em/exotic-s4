@@ -610,6 +610,7 @@ import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SlabPasting
 import ExoticS4.Lib.Movie.SlabProductConstruction
 import ExoticS4.Lib.Movie.SlabRealization
+import ExoticS4.Lib.Movie.SlabStacking
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
 import ExoticS4.Lib.Movie.SpatialSlabs
