@@ -369,6 +369,63 @@ require work. F 601–605 and 709–713 leave these geometric identifications
 implicit. This is a missing construction at the proposed level of
 generality. The product-collared construction agrees with F on its domain.
 
+### Crossing graphs and the external mate
+
+An overlap in the *parameter* of F 698–700 need not order two chosen graph
+cuts in space. In one ambient joining collar write them as $t=f(y)$ and
+$t=g(y)$. No restriction on intersections of these graphs is needed. Let
+$K$ be the union of the compact input-ball portions under consideration.
+The graph of $m=\min(f,g)$ avoids $K$: at every point its value is one of
+the two original values. This argument works even if the two cuts assign
+an entire labelled ball to opposite banks. Use
+$$
+ m_e=(f+g-\sqrt{(f-g)^2+e^2})/2.
+$$
+For $e>0$, $m_e$ is smooth and strictly below both cuts. Compactness of
+$K$ and continuity at $e=0$ keep its graph, and all small vertical
+translates, disjoint from $K$. Choose a small negative translate $c$
+regular for the height $t-m_e$ on the continued sheet. The common
+auxiliary cut $t=m_e+c$ is transverse to the sheet even if it has many
+critical values between this cut and the other two. One can keep the new
+cut within any uniform downward padding of the original profiles. Both
+strips have strictly positive width everywhere, including at contacts of
+the two original cuts. Their normalizations use the ambient joining
+collar; a product on the sheet is unnecessary. A ball wholly inside one
+strip belongs to its ordinary cylinder as a labelled input. Endpoint
+clearance alone would not justify deleting that label.
+
+Over an exterior boundary the auxiliary cut can have a different height,
+including where the original cuts agree. In a product collar on which
+the exterior link and framing are stationary throughout the padded
+interval, the added strip on that side is the identity band with its
+specified product identification. For a moving link the side strip has a
+band $b:p\to p'$. Its appended cylinder is
+$h:F_b(w)\to z$. Let $x:u\to w$ and $m:z\to v$ be the neighboring
+lower and upper marks in representable product caps. On the upper-cut
+side the contracted value is $m h F_b(x)$. Applying the right mate
+under $F_b\dashv G_b$ gives $G_b(m)h^\sharp x$. On the lower-cut side
+the three factors are the reflected upper mark, the bent strip, and the
+lower mark. This calculation allows a nonidentity $h$ and different
+index categories. The unit, the counit and their naturality are required
+for the **specified** band, with $G_b=(-)\bar b\{s_{p'}-s_p\}$
+in F's right-action conventions. Thus the upper total shift $-s_{p'}$
+becomes $-s_p$ on the reflected kernel. On two strips through the same
+auxiliary cut, use one common auxiliary reading and compose the first
+comparison with the inverse of the second. Only the comparisons of
+evaluation spaces are inverted. The two physical cylinder arrows need
+not be invertible.
+
+This construction uses a common ambient collar and room below the
+compact cut graphs. The auxiliary cut need not fix a prescribed boundary
+height. A problem that fixes it must use the stationary collar
+identification or an actual relative construction. Markings on arbitrary
+caps must still send the restriction with its side band and its lift to
+the appended arrow and its prescribed shifted mate, compatibly with
+exterior placement, substitution and cap composition. A bare pair of
+functions on bank restrictions does not supply that identification.
+
+[Common lower cut](../../ExoticS4/Lib/Movie/CommonLowerCut.lean) · [Product-kernel mate](../../ExoticS4/Lib/Movie/MarkedBoundaryMate.lean)
+
 ## Obstruction at the first independently rounded face
 
 **Verdict.** Arbitrary independent roundings cannot all be placed in a
