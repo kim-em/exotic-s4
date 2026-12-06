@@ -45,6 +45,7 @@ import ExoticS4.Lib.ArcGroup.Reduction.Standard
 import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
+import ExoticS4.Lib.ArcGroup.Unipotent.ComparisonNaturality
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJetTangent
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamContraction
