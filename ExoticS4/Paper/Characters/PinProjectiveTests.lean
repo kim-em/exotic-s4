@@ -113,12 +113,18 @@ theorem card_pin_projective_tests_of_trace_charts
   change (Nat.card Good : ℝ) ≤ Nat.card Image
   exact_mod_cast Nat.card_le_card_of_injective promote hpromote
 
-/-- I.24, X l.1537–1558 and 1591–1603. Choose any finite number of tests on the
-opened pin, with arbitrarily large, distinct odd degrees over its field of constants.
-All six zone traces generate their test fields. For each zone a single word realizes
-any tuple of prescribed projective matrices. The odd degrees preserve the square
-classes of constants by `isSquare_at_odd_tests_iff`. -/
-theorem exists_pin_projective_prescriptions
+/-- The order bound at a selected test point makes its retained meridian
+eigenvalue regular, as required by the cycle-face test (X l.1567–1577). -/
+theorem meridian_root_sq_ne_one_of_large_order {E : Type*} [Field E] (z : Eˣ)
+    (h : (Nat.card E).sqrt + 1 < orderOf (z ^ 2)) : (z : E) ^ 2 ≠ 1 := by
+  intro he
+  have hu : z ^ 2 = 1 := Units.ext he
+  rw [hu, orderOf_one] at h
+  omega
+
+/-- At the same distinct odd-degree points as the simultaneous prescriptions,
+retain the large split orders of all four meridians (X l.1537–1558, 1591–1603). -/
+theorem exists_pin_projective_prescriptions_with_meridian_orders
     {Γ : Fin 6 → Type} [∀ i, Group (Γ i)] [Nontrivial A] (s : A)
     (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
     (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
@@ -140,6 +146,9 @@ theorem exists_pin_projective_prescriptions
       let E (j : Fin m) := FiniteField.Extension B 41 (2 * (d + j.val) + 1)
       ∃ x : ∀ j, Localization.Away s →ₐ[B] E j,
         (∀ j i, Subfield.closure {x j (algebraMap A (Localization.Away s) (trace i))} = ⊤) ∧
+        (∀ j k, (Nat.card (E j)).sqrt + 1 < orderOf
+          (Units.map (x j).toRingHom.toMonoidHom
+            (Units.map (algebraMap A (Localization.Away s)).toMonoidHom (eigenvalue k)) ^ 2)) ∧
         ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
           (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) :=
   let ⟨d₀, hd₀⟩ := card_pin_projective_tests_of_trace_charts s trace eigenvalue chart
@@ -169,9 +178,46 @@ theorem exists_pin_projective_prescriptions
         Nat.pow_right_injective Finite.one_lt_card heq
       Fin.ext (by omega)
   ⟨d, le_max_right _ _, fun j ↦ (test j).val, fun j ↦ (test j).property.left,
+    fun j k ↦ by
+      let := Fintype.ofFinite (E j)
+      simpa only [Nat.card_eq_fintype_card] using (test j).property.right.left k,
     fun i ↦ surjective_projective_prescriptions_of_distinct_test_fields E hsize hinj
       (fun j ↦ ((projectiveQuotient (E j)).comp
         (Matrix.SpecialLinearGroup.map (test j).val.toRingHom)).comp (ρ i))
       (fun j ↦ (test j).property.right.right i)⟩
+
+/-- I.24, X l.1537–1558 and 1591–1603. Choose any finite number of tests on the
+opened pin, with arbitrarily large, distinct odd degrees over its field of constants.
+All six zone traces generate their test fields. For each zone a single word realizes
+any tuple of prescribed projective matrices. The odd degrees preserve the square
+classes of constants by `isSquare_at_odd_tests_iff`. -/
+theorem exists_pin_projective_prescriptions
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)] [Nontrivial A] (s : A)
+    (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
+    (meridian : Fin 4 → SL(2, A))
+    (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s ((meridian i).val.trace ^ 2))
+    (ρ : ∀ i, Γ i →* SL(2, Localization.Away s))
+    (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : A))
+    (hWord : ∀ i, ρ i (word i) =
+      Matrix.SpecialLinearGroup.map (algebraMap A (Localization.Away s)) (meridian (shared i)))
+    (hOpen : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] [CharP E 41]
+      (x : Localization.Away s →ₐ[B] E) (i : Fin 6) (y : QuadraticLine E 41),
+      2 < Nat.card (MulAction.orbit
+        (((projectiveQuotient E).comp (Matrix.SpecialLinearGroup.map x.toRingHom)).comp
+          (ρ i)).range y))
+    (g R : ℕ) (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R)
+    (m minDegree : ℕ) :
+    ∃ d : ℕ, minDegree ≤ d ∧
+      let E (j : Fin m) := FiniteField.Extension B 41 (2 * (d + j.val) + 1)
+      ∃ x : ∀ j, Localization.Away s →ₐ[B] E j,
+        (∀ j i, Subfield.closure {x j (algebraMap A (Localization.Away s) (trace i))} = ⊤) ∧
+        ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+          (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) :=
+  let ⟨d, hd, x, htrace, _, hword⟩ :=
+    exists_pin_projective_prescriptions_with_meridian_orders s trace eigenvalue chart
+      meridian meridianChart ρ word shared hEigen hWord hOpen g R hcount m minDegree
+  ⟨d, hd, x, htrace, hword⟩
 
 end ExoticS4.Characters.Marking
