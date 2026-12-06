@@ -36,7 +36,8 @@ private def coneBase : TopologicalSpace.Opens ℂ :=
 private def holeDisc : TopologicalSpace.Opens ℂ :=
   orbitDisk ⊓ ⟨{z | 1 < z.re}, isOpen_lt continuous_const Complex.continuous_re⟩
 
-private def holeBase : TopologicalSpace.Opens ℂ :=
+/-- The ordinary-puncture side of the orbit disk, with the hole removed. -/
+def holeBase : TopologicalSpace.Opens ℂ :=
   holeDisc ⊓ ⟨{z | z ≠ 2}, isOpen_ne_fun continuous_id continuous_const⟩
 
 private def middleBase : TopologicalSpace.Opens ℂ :=
@@ -267,14 +268,32 @@ private theorem range_product_le {A B X : Type*} [TopologicalSpace A] [Topologic
 private abbrev includeCone : C(coneSide, Section) := ContinuousMap.subtypeVal _
 private abbrev includeHole : C(holeSide, Section) := ContinuousMap.subtypeVal _
 
-private abbrev holeInclusion : C(holeBase × Circle, Section) :=
+/-- The normalized C section over the ordinary-puncture side, with transverse phase. -/
+abbrev holeInclusion : C(holeBase × Circle, Section) :=
   includeHole.comp holeProduct.symm.toContinuousMap
 
-private theorem holeInclusion_orbit (p : holeBase × Circle) :
+/-- The puncture-side coordinates land in the ordinary chart. -/
+theorem holeInclusion_mem_holeSide (a : holeBase) (b : Circle) :
+    holeInclusion (a, b) ∈ holeSide := (holeProduct.symm (a, b)).property
+
+/-- A regular orbit lies on the puncture side when its real part is greater
+than one (X l.786–787). -/
+theorem mem_holeBase_of_bounds {z : ℂ} (h : ‖z - 1‖ < 3 / 2) (hr : 1 < z.re)
+    (hn : z ≠ 2) : z ∈ holeBase :=
+  ⟨⟨by change z ∈ ball (1 : ℂ) (3 / 2); rwa [mem_ball, dist_eq_norm], hr⟩, hn⟩
+
+/-- In the puncture-side product the circle coordinate is the inverse of the
+transverse phase, with positive radial normalization (X l.786–791). -/
+theorem holeInclusion_transverse (p : holeBase × Circle) :
+    (holeInclusion p).val.1 = (Real.sqrt ‖p.1.val‖ : ℂ) / (p.2 : ℂ) := rfl
+
+/-- The puncture-side product preserves its orbit coordinate. -/
+theorem holeInclusion_orbit (p : holeBase × Circle) :
     sectionOrbit (holeInclusion p).val = p.1.val :=
   congrArg (fun q : holeBase × Circle ↦ q.1.val) (holeProduct.apply_symm_apply p)
 
-private theorem holeInclusion_mem_coneSide (a : holeBase) (ha : a.val.re < 2) (b : Circle) :
+/-- A point over the overlapping strip belongs to the cone side. -/
+theorem holeInclusion_mem_coneSide (a : holeBase) (ha : a.val.re < 2) (b : Circle) :
     holeInclusion (a, b) ∈ coneSide := by
   change sectionOrbit (holeInclusion (a, b)).val ∈ coneBase
   rw [holeInclusion_orbit]
@@ -385,5 +404,237 @@ theorem cableSection_generate :
     range_eq_closure_degree_one holeToCable holeDegrees
   rw [hs, Subgroup.closure_union, ← hq, ← hy]
   exact cableCover_cone_hole_generators cablePunctureMark cablePunctureMark_re 1
+
+/-- A point with orbit real part below two lies in the cone-side chart. -/
+theorem mem_coneSide_of_bounds {p : Section} (h : ‖sectionOrbit p.val - 1‖ < 3 / 2)
+    (hr : (sectionOrbit p.val).re < 2) : p ∈ coneSide :=
+  ⟨by change sectionOrbit p.val ∈ ball (1 : ℂ) (3 / 2); rwa [mem_ball, dist_eq_norm], hr⟩
+
+/-- The annular projection on the cone side. Its degree measures the exceptional
+turn (X l.786–787). -/
+abbrev conePhase : C(coneSide, Circle) := coneSideEquiv.toFun
+
+/-- The direction from the ordinary puncture used to read its winding. -/
+abbrev holeDirection : C(holeBase, Circle) := (2 : ℂ).directionFrom holeDisc
+
+/-- The ordinary winding is the phase around the puncture at two. -/
+theorem holeDirection_coe (p : holeBase) :
+    (holeDirection p : ℂ) = PantsShear.phase (p.val - 2) :=
+  Complex.coe_directionFrom_apply 2 holeDisc p
+
+/-- A positive exceptional turn and a positive ordinary meridian at any shared
+marking of the two charts generate the section group (X l.786–787). -/
+theorem cableSection_generate_at (a : holeBase) (ha : a.val.re < 2) (b : Circle)
+    (γ : Path (⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩ : coneSide)
+      ⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩)
+    (δ : Path a a) (hγ : Circle.degree (γ.map conePhase.continuous) = 1)
+    (hδ : Circle.degree (δ.map holeDirection.continuous) = 1) :
+    Subgroup.closure {pathClass (γ.map includeCone.continuous),
+      pathClass (δ.map (holeInclusion.comp (fixedRight b)).continuous)} = ⊤ := by
+  let p := holeInclusion (a, b)
+  let pCone : coneSide := ⟨p, holeInclusion_mem_coneSide a ha b⟩
+  let i := FundamentalGroup.map includeCone pCone
+  let j := FundamentalGroup.map (holeInclusion.comp (fixedRight b)) a
+  let eq := (coneSideEquiv.fundamentalGroupMulEquiv pCone).trans
+    (Circle.fundamentalGroupMulEquiv (conePhase pCone))
+  let ey : FundamentalGroup holeBase a ≃* Multiplicative ℤ :=
+    (MulEquiv.ofBijective (FundamentalGroup.map holeDirection a)
+    (punctureStar.fundamentalGroup_map_directionFrom_bijective (by norm_num) holeSphere_subset
+      a)).trans (Circle.fundamentalGroupMulEquiv (holeDirection a))
+  have hq : eq (FundamentalGroup.fromPath (.mk γ)) = Multiplicative.ofAdd 1 := by
+    dsimp only [eq, MulEquiv.trans_apply]
+    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
+    change Circle.fundamentalGroupMulEquiv (conePhase pCone)
+      (FundamentalGroup.map conePhase pCone (FundamentalGroup.fromPath (.mk γ))) = _
+    rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hγ]
+  have hy : ey (FundamentalGroup.fromPath (.mk δ)) = Multiplicative.ofAdd 1 := by
+    change Circle.fundamentalGroupMulEquiv (holeDirection a)
+      (FundamentalGroup.map holeDirection a (FundamentalGroup.fromPath (.mk δ))) = _
+    rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hδ]
+  have hqRange := range_eq_closure_degree_one i eq
+  have hyRange := range_eq_closure_degree_one j ey
+  rw [← hq, MulEquiv.symm_apply_apply, TauCeti.FundamentalGroup.map_fromPath] at hqRange
+  rw [← hy, MulEquiv.symm_apply_apply, TauCeti.FundamentalGroup.map_fromPath] at hyRange
+  have hgen := cableCover_cone_hole_generators a ha b
+  change i.range ⊔ j.range = ⊤ at hgen
+  rw [hqRange, hyRange] at hgen
+  let loopQ : Path p p := γ.map includeCone.continuous
+  let loopY : Path p p := δ.map (holeInclusion.comp (fixedRight b)).continuous
+  let gq : FundamentalGroup Section p := FundamentalGroup.fromPath (.mk loopQ)
+  let gy : FundamentalGroup Section p := FundamentalGroup.fromPath (.mk loopY)
+  change Subgroup.closure {gq} ⊔ Subgroup.closure {gy} = ⊤ at hgen
+  rw [← Subgroup.closure_union] at hgen
+  change Subgroup.closure {pathClass loopQ, pathClass loopY} = ⊤
+  let e : PathGroup Section p ≃* FundamentalGroup Section p := pathGroupEquiv
+  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
+  rw [Subgroup.map_top_of_surjective _ e.surjective, MonoidHom.map_closure]
+  simp only [Set.image_insert_eq, Set.image_singleton, MulEquiv.coe_toMonoidHom,
+    e, pathGroupEquiv_pathClass]
+  change Subgroup.closure {gq⁻¹, gy⁻¹} = ⊤
+  rw [← Set.inv_singleton, ← Set.inv_insert, Subgroup.closure_inv]
+  simpa only [Set.singleton_union] using hgen
+
+private def pointedTurn (b : Circle) : Path b b :=
+  ((Path.refl b).mul Circle.expLoop).cast (mul_one b).symm (mul_one b).symm
+
+private theorem degree_pointedTurn (b : Circle) : Circle.degree (pointedTurn b) = 1 := by
+  refine (Circle.degree_congr _ ((Path.refl b).mul Circle.expLoop)
+    (fun _ ↦ rfl)).trans ?_
+  simp
+
+private theorem holeInclusion_annular (p : holeBase × Circle) :
+    ((holeInclusion p).val.2 : ℂ) =
+      p.1.val / (Real.sqrt ‖p.1.val‖ : ℂ) ^ 2 * (p.2 : ℂ) ^ 2 := rfl
+
+/-- The positive turn in the inverse transverse phase, at a fixed ordinary orbit. -/
+def inverseRegularTurn (a : holeBase) (b : Circle) :
+    Path (holeInclusion (a, b)) (holeInclusion (a, b)) :=
+  (pointedTurn b).map (holeInclusion.comp (fixedLeft a)).continuous
+
+/-- The ordinary-end chart is path connected. -/
+theorem holeSide_pathConnected : PathConnectedSpace holeSide :=
+  letI : PathConnectedSpace holeBase := pathConnected_holeBase
+  holeProduct.symm.pathConnectedSpace
+
+/-- The puncture side is determined by the real part of the orbit. -/
+theorem mem_holeSide_of_re {p : Section} (hp : 1 < (sectionOrbit p.val).re) : p ∈ holeSide :=
+  mem_holeBase_of_bounds p.property.1 hp p.property.2
+
+/-- The annular phase identifies based loops on the cone side by their degrees. -/
+theorem coneSide_class_eq_of_degree {p : coneSide} (γ δ : Path p p)
+    (h : Circle.degree (γ.map conePhase.continuous) = Circle.degree (δ.map conePhase.continuous)) :
+    pathClass γ = pathClass δ := by
+  apply MulOpposite.op_injective.eq_iff.mpr
+  apply (coneSideEquiv.fundamentalGroupMulEquiv p).injective
+  rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
+    ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
+  change FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk γ)) =
+    FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk δ))
+  apply (Circle.fundamentalGroupMulEquiv (conePhase p)).injective
+  rw [TauCeti.FundamentalGroup.map_fromPath, TauCeti.FundamentalGroup.map_fromPath,
+    Circle.fundamentalGroupMulEquiv_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, h]
+
+/-- In the inverse regular turn the annular phase makes two positive turns about
+the exceptional axis (X l.514–519, 786–792). -/
+theorem degree_inverseRegularTurn (a : holeBase) (ha : a.val.re < 2) (b : Circle)
+    (γ : Path (⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩ : coneSide)
+        ⟨holeInclusion (a, b), holeInclusion_mem_coneSide a ha b⟩)
+    (hγ : ∀ t, (γ t).val = inverseRegularTurn a b t) :
+    Circle.degree (γ.map conePhase.continuous) = 2 := by
+  let phase := (holeInclusion (a, b)).val.2
+  have h := Circle.degree_congr (γ.map conePhase.continuous)
+    ((Path.refl phase).mul (Circle.expLoop.map (continuous_pow 2))) (fun t ↦ by
+      apply Circle.ext
+      change ((γ t).val.val.2 : ℂ) = ((phase * (Circle.expLoop t) ^ 2 : Circle) : ℂ)
+      rw [hγ]
+      change ((holeInclusion (a, b * Circle.expLoop t)).val.2 : ℂ) =
+        ((phase * (Circle.expLoop t) ^ 2 : Circle) : ℂ)
+      dsimp only [phase]
+      rw [Circle.coe_mul, Circle.coe_pow, holeInclusion_annular, holeInclusion_annular,
+        Circle.coe_mul]
+      ring)
+  rw [h, Circle.degree_mul, Circle.degree_refl, Circle.degree_map_pow, Circle.degree_expLoop]
+  norm_num
+
+/-- Regard a based loop which stays on the puncture side as a loop in its
+ordinary-end chart. -/
+def ordinaryLiftLoop {p : Section} (hp : p ∈ holeSide) (γ : Path p p)
+    (hγ : ∀ t, γ t ∈ holeSide) : Path (⟨p, hp⟩ : holeSide) ⟨p, hp⟩ :=
+  ⟨⟨fun t ↦ ⟨γ t, hγ t⟩, γ.continuous.subtype_mk _⟩,
+    Subtype.ext γ.source, Subtype.ext γ.target⟩
+
+/-- Direction about the ordinary puncture on the actual C end. -/
+def ordinaryDirection : C(holeSide, Circle) :=
+  holeDirection.comp (ContinuousMap.fst.comp holeProduct.toContinuousMap)
+
+/-- The inverse transverse phase in the actual puncture-side product chart. -/
+def ordinaryPhase : C(holeSide, Circle) :=
+  ContinuousMap.snd.comp holeProduct.toContinuousMap
+
+theorem ordinaryDirection_coe (p : holeSide) :
+    (ordinaryDirection p : ℂ) = PantsShear.phase (sectionOrbit p.val.val - 2) := by
+  let v := holeProduct p
+  have he : holeInclusion v = p.val := congrArg Subtype.val (holeProduct.symm_apply_apply p)
+  change (holeDirection v.1 : ℂ) = _
+  rw [holeDirection_coe, ← holeInclusion_orbit v, he]
+
+theorem ordinaryPhase_coe (p : holeSide) :
+    (ordinaryPhase p : ℂ) = (PantsShear.phase p.val.val.1)⁻¹ := by
+  let v := holeProduct p
+  have he : holeInclusion v = p.val := congrArg Subtype.val (holeProduct.symm_apply_apply p)
+  change (v.2 : ℂ) = _
+  rw [← he, holeInclusion_transverse]
+  have hρ : 0 < Real.sqrt ‖v.1.val‖ :=
+    Real.sqrt_pos.mpr (norm_pos_iff.mpr (holeBase_ne_zero v.1))
+  have hp := PantsShear.phase_pos_mul hρ v.2⁻¹
+  rw [Circle.coe_inv, ← div_eq_mul_inv] at hp
+  rw [hp, inv_inv]
+
+private theorem ordinaryOrbit_homotopic {a : holeBase} (γ δ : Path a a)
+    (h : Circle.degree (γ.map holeDirection.continuous) =
+      Circle.degree (δ.map holeDirection.continuous)) : γ.Homotopic δ := by
+  apply Path.Homotopic.Quotient.eq.mp
+  apply_fun FundamentalGroup.fromPath using
+    (fun a b h ↦ congrArg FundamentalGroup.toPath h)
+  apply (punctureStar.fundamentalGroup_map_directionFrom_bijective
+    (by norm_num) holeSphere_subset a).injective
+  change FundamentalGroup.map holeDirection a (FundamentalGroup.fromPath (.mk γ)) =
+    FundamentalGroup.map holeDirection a (FundamentalGroup.fromPath (.mk δ))
+  apply (Circle.fundamentalGroupMulEquiv (holeDirection a)).injective
+  rw [TauCeti.FundamentalGroup.map_fromPath, TauCeti.FundamentalGroup.map_fromPath,
+    Circle.fundamentalGroupMulEquiv_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, h]
+
+private theorem ordinaryPhase_homotopic {b : Circle} (γ δ : Path b b)
+    (h : Circle.degree γ = Circle.degree δ) : γ.Homotopic δ := by
+  apply Path.Homotopic.Quotient.eq.mp
+  apply_fun FundamentalGroup.fromPath using
+    (fun a b h ↦ congrArg FundamentalGroup.toPath h)
+  apply (Circle.fundamentalGroupMulEquiv b).injective
+  rw [Circle.fundamentalGroupMulEquiv_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, h]
+
+/-- At a shared ordinary-end marking the two winding numbers identify the
+slope. A positive orbit turn and a positive inverse transverse turn give
+the meridian followed by the inverse regular fiber (X l.790–792). -/
+theorem holeSide_signed_slope (a : holeBase) (b : Circle) (δ : Path a a)
+    (hδ : Circle.degree (δ.map holeDirection.continuous) = 1)
+    (γ : Path (holeProduct.symm (a, b)) (holeProduct.symm (a, b)))
+    (h₁ : Circle.degree (γ.map ordinaryDirection.continuous) = 1)
+    (h₂ : Circle.degree (γ.map ordinaryPhase.continuous) = 1) :
+    pathClass (γ.map includeHole.continuous) =
+      pathClass (show Path (holeInclusion (a, b)) (holeInclusion (a, b)) from
+        δ.map (holeInclusion.comp (fixedRight b)).continuous) *
+        pathClass (inverseRegularTurn a b) := by
+  let g := (γ.map holeProduct.continuous).cast
+    (holeProduct.apply_symm_apply (a, b)).symm (holeProduct.apply_symm_apply (a, b)).symm
+  let g₁ := g.map (continuous_fst : Continuous (Prod.fst : holeBase × Circle → holeBase))
+  let g₂ := g.map (continuous_snd : Continuous (Prod.snd : holeBase × Circle → Circle))
+  have hg₁ : g₁.Homotopic δ := by
+    apply ordinaryOrbit_homotopic
+    rw [hδ, ← h₁]
+    exact Circle.degree_congr _ _ fun _ ↦ rfl
+  have hg₂ : g₂.Homotopic (pointedTurn b) := by
+    apply ordinaryPhase_homotopic
+    rw [degree_pointedTurn, ← h₂]
+    exact Circle.degree_congr _ _ fun _ ↦ rfl
+  have hg : g₁.prod g₂ = g := Path.ext (funext fun _ ↦ Prod.eta _)
+  obtain ⟨H₁⟩ := hg₁
+  obtain ⟨H₂⟩ := hg₂
+  have hp : g.Homotopic (δ.prod (pointedTurn b)) :=
+    hg ▸ ⟨Path.Homotopic.prodHomotopy H₁ H₂⟩
+  have he : g.map holeInclusion.continuous = γ.map includeHole.continuous := by
+    apply Path.ext
+    funext t
+    change (holeProduct.symm (holeProduct (γ t))).val = (γ t).val
+    rw [holeProduct.symm_apply_apply]
+  have hs : ((δ.prod (Path.refl b)).trans ((Path.refl a).prod (pointedTurn b))).Homotopic
+      (δ.prod (pointedTurn b)) := by
+    rw [Path.trans_prod_eq_prod_trans]
+    obtain ⟨Hα⟩ := Path.Homotopic.trans_refl δ
+    obtain ⟨Hβ⟩ := Path.Homotopic.refl_trans (pointedTurn b)
+    exact ⟨Path.Homotopic.prodHomotopy Hα Hβ⟩
+  refine (congrArg pathClass he.symm).trans ((pathClass_eq (hp.map holeInclusion)).trans ?_)
+  refine (pathClass_eq (hs.map holeInclusion)).symm.trans ?_
+  rw [Path.map_trans, pathClass_trans]
+  rfl
 
 end ExoticS4.KnotBar.CableBar

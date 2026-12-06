@@ -661,6 +661,30 @@ noncomputable abbrev bCableNodeBase : LeftSection × LeftBand :=
 noncomputable def bCableNodeLoop : Path bCableNodeBase bCableNodeBase :=
   nodeDirectionLoop.map continuous_bCableNodePoint
 
+/-- The transverse coordinate of the B-node loop winds once negatively
+(X l.788–791). -/
+theorem bCableNodeLoop_transverse (t : I) :
+    (bCableNodeLoop t).1.val.1 = (11 / 8 : ℂ) * (Circle.expLoop t : ℂ)⁻¹ := by
+  change (11 / 8 : ℂ) * Complex.I / (↑(Circle.expLoop t * topDirection) : ℂ) = _
+  rw [Circle.coe_mul]
+  change (11 / 8 : ℂ) * Complex.I / ((Circle.expLoop t : ℂ) * Complex.I) = _
+  field_simp [Complex.I_ne_zero, (Circle.expLoop t).coe_ne_zero]
+
+/-- The corresponding orbit angle also winds once negatively, since the
+positive base phase on the B node contributes one turn (X l.537–539, 789–791). -/
+theorem bCableNodeLoop_orbit (t : I) :
+    sectionOrbit (bCableNodeLoop t).1.val =
+      (11 / 8 : ℂ) ^ 2 * (Circle.expLoop t : ℂ)⁻¹ * Complex.I := by
+  unfold sectionOrbit
+  rw [bCableNodeLoop_transverse]
+  change ((11 / 8 : ℂ) * (Circle.expLoop t : ℂ)⁻¹) ^ 2 *
+    (↑(Circle.expLoop t * topDirection) : ℂ) = _
+  rw [Circle.coe_mul]
+  change ((11 / 8 : ℂ) * (Circle.expLoop t : ℂ)⁻¹) ^ 2 *
+    ((Circle.expLoop t : ℂ) * Complex.I) = _
+  ring_nf
+  field_simp [(Circle.expLoop t).coe_ne_zero]
+
 set_option maxHeartbeats 800000 in
 -- The pointwise comparison unfolds both normalized bundle charts and the mapped loop.
 /-- The rotating and stationary charts give the same B-node loop, pointwise
@@ -723,5 +747,311 @@ theorem bCableNodeLoop_basing :
   change PathGroup.conjPath (bNodeApproach.cast rfl he) (PathGroup.map f _ _) = _
   rw [PathGroup.map_pathClass, hpath, nodeConj_cast_finish]
   exact bNodeCircle_basing
+
+private noncomputable abbrev bTop := meridianTop 0
+
+private theorem bTop_mem : bTop ∈ baseA := .inl (by norm_num [meridianTop])
+
+private theorem bTop_annulus : bTop ∈ baseEndAnnulus 0 := by
+  norm_num [baseEndAnnulus, meridianTop, Complex.norm_div]
+
+private noncomputable def bFiberAtNode (z : ℂ) : ℂ :=
+  (nodeFrame 0 (fun w ↦ -(Complex.arg w / 2)) (z, bTop)).1
+
+private theorem bFiberAtNode_norm (z : ℂ) : ‖bFiberAtNode z‖ = ‖z‖ := by
+  simpa only [bFiberAtNode, sub_zero] using
+    nodeFrame_radius 0 (fun w ↦ -(Complex.arg w / 2)) (z, bTop)
+
+private theorem bFiberAtNode_upper {r : ℝ} (hr : 0 < r) :
+    0 < (bFiberAtNode ((r : ℂ) * Complex.I)).im := by
+  have hArg : Complex.arg bTop = Real.pi / 2 := by
+    rw [show bTop = ((1 / 8 : ℝ) : ℂ) * Complex.I by
+      norm_num [meridianTop, div_eq_mul_inv, mul_comm]]
+    rw [Complex.arg_ofReal_mul (by norm_num), Complex.arg_I]
+  let a := Real.pi / 4 * twistProfile (Complex.normSq ((r : ℂ) * Complex.I))
+  have h₀ : 0 ≤ a :=
+    mul_nonneg (by positivity) (profile_nonneg (3 / 2) 2 _)
+  have h₁ : a ≤ Real.pi / 4 :=
+    mul_le_of_le_one_right (by positivity) (profile_le_one (3 / 2) 2 _)
+  have hc : 0 < Real.cos (-a) :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+  unfold bFiberAtNode nodeFrame twist
+  dsimp only
+  rw [hArg]
+  simp only [sub_zero, zero_add, neg_mul, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, zero_add, mul_one]
+  have he : -(Real.pi / 2 / 2 * twistProfile (Complex.normSq ((r : ℂ) * Complex.I))) =
+      -a := by dsimp [a]; ring
+  rw [he, add_zero]
+  exact mul_pos hr hc
+
+private noncomputable abbrev bInnerFiber := bFiberAtNode ((11 / 8 : ℂ) * Complex.I)
+
+private theorem bFiberAtNode_outer : bFiberAtNode ((17 / 8 : ℂ) * Complex.I) =
+    (17 / 8 : ℂ) * Complex.I :=
+  congrArg Prod.fst (nodeFrame_outer _ (p := ((17 / 8 : ℂ) * Complex.I, bTop)) (by
+    norm_num [norm_mul, norm_div]))
+
+private noncomputable def bInnerFiberTrack : Path ((17 / 8 : ℂ) * Complex.I) bInnerFiber where
+  toFun s := bFiberAtNode (((AffineMap.lineMap (17 / 8 : ℝ) (11 / 8) s.val : ℝ) : ℂ) *
+    Complex.I)
+  continuous_toFun := by
+    change Continuous fun s : I ↦ twist 0 (-(Complex.arg bTop / 2)) twistProfile
+      (((AffineMap.lineMap (17 / 8 : ℝ) (11 / 8) s.val : ℝ) : ℂ) * Complex.I)
+    apply (contDiff_twist 0 _ (contDiff_profile _ _)).continuous.comp
+    simp only [AffineMap.lineMap_apply_ring]
+    fun_prop
+  source' := by
+    rw [show (0 : I).val = 0 from rfl, AffineMap.lineMap_apply_zero]
+    simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using bFiberAtNode_outer
+  target' := by
+    rw [show (1 : I).val = 1 from rfl, AffineMap.lineMap_apply_one]
+    simp only [bInnerFiber, Complex.ofReal_div, Complex.ofReal_ofNat]
+
+private theorem bInnerFiberTrack_upper (s : I) : 0 < (bInnerFiberTrack s).im := by
+  apply bFiberAtNode_upper
+  have h := radialNodeCoordinate_lineMap_mem (17 / 8) (11 / 8) s
+  linarith [h.1, show min (17 / 8 : ℝ) (11 / 8) = 11 / 8 by norm_num]
+
+private noncomputable def bOuterFiberTrack : Path fiberBase ((17 / 8 : ℂ) * Complex.I) :=
+  (Path.segment ((3 : ℝ) : ℂ) (17 / 8)).map (continuous_mul_const Complex.I) |>.cast
+    (by apply Complex.ext <;> norm_num [fiberBase]) rfl
+
+private theorem bOuterFiberTrack_apply (s : I) :
+    bOuterFiberTrack s = (radialNodeCoordinate 3 (17 / 8) (s, topDirection)).1 := by
+  change Path.segment ((3 : ℝ) : ℂ) (17 / 8) s * Complex.I =
+    ((AffineMap.lineMap (3 : ℝ) (17 / 8) s.val : ℝ) : ℂ) * Complex.I
+  simp only [Path.segment_apply, AffineMap.lineMap_apply_module, Complex.real_smul]
+  push_cast
+  norm_num
+
+private theorem bOuterFiberTrack_upper (s : I) : 0 < (bOuterFiberTrack s).im := by
+  rw [bOuterFiberTrack_apply]
+  change 0 < (((AffineMap.lineMap (3 : ℝ) (17 / 8) s.val : ℝ) : ℂ) * Complex.I).im
+  have h := radialNodeCoordinate_lineMap_mem 3 (17 / 8) s
+  simp
+  linarith [h.1, show min (3 : ℝ) (17 / 8) = 17 / 8 by norm_num]
+
+private theorem outerNodeTrack_ptA (s : I) :
+    outerNodeTrack (s, topDirection) = bundleInclusion (ptA (bOuterFiberTrack s, bTop)) := by
+  have hw : (radialNodeCoordinate 3 (17 / 8) (s, topDirection)).2 = bTop := by
+    change ((1 / 8 : ℝ) : ℂ) * Complex.I = _
+    norm_num [meridianTop, div_eq_mul_inv, mul_comm]
+  change seamFourChart.symm (radialNodeCoordinate 3 (17 / 8) (s, topDirection)) = _
+  rw [show radialNodeCoordinate 3 (17 / 8) (s, topDirection) = (bOuterFiberTrack s, bTop)
+    from Prod.ext (bOuterFiberTrack_apply s).symm hw]
+  apply stationaryRegionOSpaceChart_symm_ptA
+    ⟨notMem_punctures_of_im_pos (bOuterFiberTrack_upper s), bTop_mem⟩
+  refine ⟨?_, bTop_annulus⟩
+  rw [bOuterFiberTrack_apply, radialNodeCoordinate_norm (by norm_num) (by norm_num)]
+  have h := radialNodeCoordinate_lineMap_mem 3 (17 / 8) s
+  linarith [h.1, show min (3 : ℝ) (17 / 8) = 17 / 8 by norm_num]
+
+private theorem innerNodeTrack_ptA (s : I) :
+    innerNodeTrack (s, topDirection) = bundleInclusion (ptA (bInnerFiberTrack s, bTop)) := by
+  let q := radialNodeCoordinate (17 / 8) (11 / 8) (s, topDirection)
+  have hw : q.2 = bTop := by
+    change ((1 / 8 : ℝ) : ℂ) * Complex.I = _
+    norm_num [meridianTop, div_eq_mul_inv, mul_comm]
+  have hf : q.1 ∈ nodeAnnulus 0 := by
+    change 5 / 4 < ‖q.1 - 0‖ ∧ ‖q.1 - 0‖ < 9 / 4
+    rw [sub_zero, radialNodeCoordinate_norm (by norm_num) (by norm_num)]
+    have h := radialNodeCoordinate_lineMap_mem (17 / 8) (11 / 8) s
+    constructor <;> linarith [h.1, h.2,
+      show min (17 / 8 : ℝ) (11 / 8) = 11 / 8 by norm_num,
+      show max (17 / 8 : ℝ) (11 / 8) = 17 / 8 by norm_num]
+  change slotFourSixChart.symm q = _
+  rw [slotFourSixChart_symm_ptA hf (hw.symm ▸ ⟨bTop_mem, bTop_annulus⟩)]
+  exact congrArg (fun a ↦ bundleInclusion (ptA a))
+    (congrArg (fun w ↦ nodeFrame 0 (fun v ↦ -(Complex.arg v / 2)) (q.1, w)) hw)
+
+private theorem bNodeBase_ptA : bNodeBase = bundleInclusion (ptA (bInnerFiber, bTop)) :=
+  (innerNodeTrack_ptA 1).trans
+    (congrArg (fun z ↦ bundleInclusion (ptA (z, bTop))) bInnerFiberTrack.target)
+
+private noncomputable def bNodeFiberTrack : Path fiberBase bInnerFiber :=
+  bOuterFiberTrack.trans bInnerFiberTrack
+
+private theorem bNodeFiberTrack_upper (s : I) : 0 < (bNodeFiberTrack s).im :=
+  path_trans_mem (S := {z : ℂ | 0 < z.im}) _ _ bOuterFiberTrack_upper bInnerFiberTrack_upper s
+
+private theorem bNodeCollarApproach_fibA :
+    bNodeCollarApproach =
+      ((fibA bNodeFiberTrack (fun s ↦ notMem_punctures_of_im_pos (bNodeFiberTrack_upper s))
+        bTop_mem).map bundleInclusion.continuous).cast bReference_eq bNodeBase_ptA := by
+  ext s
+  change ((nodeTrackMotion outerNodeTrack).cast _ _ |>.trans
+    ((nodeTrackMotion innerNodeTrack).cast _ _)) s = bundleInclusion (ptA (bNodeFiberTrack s, bTop))
+  rw [bNodeFiberTrack, Path.trans_apply, Path.trans_apply]
+  split
+  · exact outerNodeTrack_ptA _
+  · exact innerNodeTrack_ptA _
+
+
+private noncomputable def bPunctureTail : Path bInnerFiber (meridianTop (-1)) :=
+  Path.segment _ _
+
+private theorem bInnerFiber_upper : 0 < bInnerFiber.im := by
+  simpa only [bInnerFiber, Complex.ofReal_div, Complex.ofReal_ofNat] using
+    bFiberAtNode_upper (by norm_num : (0 : ℝ) < 11 / 8)
+
+private theorem bPunctureTail_upper (s : I) : 0 < (bPunctureTail s).im := by
+  rw [bPunctureTail, segment_im]
+  have h := bInnerFiber_upper
+  rw [show (meridianTop (-1)).im = 1 / 8 by norm_num [meridianTop]]
+  rw [show bInnerFiber.im + s.val * (1 / 8 - bInnerFiber.im) =
+    (1 - s.val) * bInnerFiber.im + s.val * (1 / 8) by ring]
+  by_cases ht : s.val = 1
+  · simp [ht]
+  · exact add_pos_of_pos_of_nonneg
+      (mul_pos (sub_pos.mpr (lt_of_le_of_ne s.property.2 ht)) h)
+      (mul_nonneg s.property.1 (by norm_num))
+
+private noncomputable def bLocalP := basedLoop bPunctureTail (meridianCircle (-1))
+
+private abbrev BInnerFiber := {z : ℂ // z ∉ punctures ∧ ‖z‖ < 3 / 2}
+
+private theorem bInnerFiber_mem : bInnerFiber ∉ punctures ∧ ‖bInnerFiber‖ < 3 / 2 := by
+  refine ⟨notMem_punctures_of_im_pos bInnerFiber_upper, ?_⟩
+  rw [bFiberAtNode_norm]
+  norm_num [norm_mul, norm_div]
+
+private theorem bPunctureCircle_bound (s : I) : ‖meridianCircle (-1) s‖ < 3 / 2 := by
+  have h := meridianCircle_norm_le (-1) 0 s
+  norm_num at h
+  linarith
+
+private theorem bPunctureTail_bound (s : I) : ‖bPunctureTail s‖ < 3 / 2 := by
+  have h := bPunctureCircle_bound 0
+  rw [(meridianCircle (-1)).source] at h
+  exact mem_ball_zero_iff.mp ((convex_ball (0 : ℂ) (3 / 2)).lineMap_mem
+    (mem_ball_zero_iff.mpr bInnerFiber_mem.2) (mem_ball_zero_iff.mpr h) s.property)
+
+private theorem bLocalP_mem (s : I) : bLocalP s ∉ punctures ∧ ‖bLocalP s‖ < 3 / 2 :=
+  basedLoop_mem (S := {z | z ∉ punctures ∧ ‖z‖ < 3 / 2}) _ _
+    (fun t ↦ ⟨notMem_punctures_of_im_pos (bPunctureTail_upper t), bPunctureTail_bound t⟩)
+    (fun t ↦ ⟨meridianCircle_notMem (.inl rfl) t, bPunctureCircle_bound t⟩) s
+
+private noncomputable def bFiberSlice (f : BInnerFiber) : LeftSection × LeftBand :=
+  let x : blockA := ⟨(f.val, bTop), f.property.1, bTop_mem⟩
+  let hx := (seamSixBlockAChart_source x).mpr ⟨f.property.2, bTop_annulus⟩
+  seamSixProduct ⟨seamSixBlockAChart x,
+    ((seamSixBlockAChart_target _).mp (seamSixBlockAChart.map_source hx)).1⟩
+
+private theorem continuous_bFiberSlice : Continuous bFiberSlice := by
+  apply seamSixProduct.continuous.comp
+  apply Continuous.subtype_mk
+  change Continuous (fun f : BInnerFiber ↦ (f.val * Complex.sqrt bTop, bTop))
+  fun_prop
+
+private theorem bFiberSlice_radius (f : BInnerFiber) : (bFiberSlice f).2 = bCableNodeBase.2 := by
+  apply Subtype.ext
+  change ‖bTop‖ = 1 / 8
+  norm_num [meridianTop, Complex.norm_div]
+
+private theorem bFiberSlice_inO (f : BInnerFiber) :
+    leftProductCollar (bFiberSlice f) = bundleInclusion (ptA (f.val, bTop)) := by
+  let x : blockA := ⟨(f.val, bTop), f.property.1, bTop_mem⟩
+  let hx := (seamSixBlockAChart_source x).mpr ⟨f.property.2, bTop_annulus⟩
+  let z : seamSixSet := ⟨seamSixBlockAChart x,
+    ((seamSixBlockAChart_target _).mp (seamSixBlockAChart.map_source hx)).1⟩
+  change bundleInclusion (seamSixBundleChart.symm (seamSixProduct.symm (seamSixProduct z)).val)
+    = _
+  rw [seamSixProduct.symm_apply_apply]
+  apply congrArg bundleInclusion
+  have h := OpenGlue.partialHomeomorph_symm_left seamSixBlockAChart seamSixBlockBChart
+    seamSix_agree seamSix_inj (seamSixBlockAChart.map_source hx)
+  exact h.trans ((congrArg (OpenGlue.inl bundleGlue) (seamSixBlockAChart.left_inv hx)).trans
+    (ptA_of_mem x.property).symm)
+
+private theorem bFiberSlice_mark : bFiberSlice ⟨bInnerFiber, bInnerFiber_mem⟩ = bCableNodeBase :=
+  isOpenEmbedding_leftProductCollar.injective
+    ((bFiberSlice_inO _).trans (bNodeBase_ptA.symm.trans leftProductCollar_bCableNodeBase.symm))
+
+/-- The positive local meridian p in the B cable slice at the same marking as b
+(X l.786–790). -/
+noncomputable def bCablePMeridian : Path bCableNodeBase bCableNodeBase :=
+  let γ : Path (⟨bInnerFiber, bInnerFiber_mem⟩ : BInnerFiber) ⟨bInnerFiber, bInnerFiber_mem⟩ :=
+    ⟨⟨fun t ↦ ⟨bLocalP t, bLocalP_mem t⟩, bLocalP.continuous.subtype_mk _⟩,
+      Subtype.ext bLocalP.source, Subtype.ext bLocalP.target⟩
+  (γ.map continuous_bFiberSlice).cast bFiberSlice_mark.symm bFiberSlice_mark.symm
+
+/-- The B meridian stays at the normal radius of the B-node marking. -/
+theorem bCablePMeridian_radius (s : I) : (bCablePMeridian s).2 = bCableNodeBase.2 :=
+  bFiberSlice_radius ⟨bLocalP s, bLocalP_mem s⟩
+
+private theorem bLocalP_from_base :
+    ((fibA bNodeFiberTrack (fun s ↦ notMem_punctures_of_im_pos (bNodeFiberTrack_upper s))
+        bTop_mem).trans
+      ((fibA bLocalP (fun s ↦ (bLocalP_mem s).1) bTop_mem).trans
+        (fibA bNodeFiberTrack (fun s ↦ notMem_punctures_of_im_pos (bNodeFiberTrack_upper s))
+          bTop_mem).symm)).Homotopic
+      (fibA artinP (artinMeridian_notMem (.inl rfl)) bTop_mem) := by
+  let α := fibA bNodeFiberTrack (fun s ↦ notMem_punctures_of_im_pos (bNodeFiberTrack_upper s))
+    bTop_mem
+  let β := fibA bPunctureTail (fun s ↦ notMem_punctures_of_im_pos (bPunctureTail_upper s))
+    bTop_mem
+  let γ := fibA (meridianCircle (-1)) (meridianCircle_notMem (.inl rfl)) bTop_mem
+  have hαβ : (α.trans β).Homotopic
+      (fibA (meridianTail (-1)) (meridianTail_notMem (-1)) bTop_mem) := by
+    dsimp only [α, β]
+    rw [← fibA_trans]
+    exact fibA_homotopic_in
+      ((convex_halfSpace_gt Complex.imCLM.toLinearMap.isLinear 0).starConvex
+        (x := fiberBase) (by change 0 < fiberBase.im; norm_num [fiberBase]))
+      (fun _ h ↦ notMem_punctures_of_im_pos h) _ _ _ _
+      (path_trans_mem _ _ bNodeFiberTrack_upper bPunctureTail_upper) (meridianTail_im_pos (-1))
+      bTop_mem
+  change (α.trans ((fibA bLocalP (fun s ↦ (bLocalP_mem s).1) bTop_mem).trans α.symm)).Homotopic _
+  unfold bLocalP artinP artinMeridian
+  rw [fibA_basedLoop bPunctureTail (meridianCircle (-1))
+      (fun s ↦ notMem_punctures_of_im_pos (bPunctureTail_upper s))
+      (meridianCircle_notMem (.inl rfl)) bTop_mem,
+    fibA_basedLoop (meridianTail (-1)) (meridianCircle (-1)) (meridianTail_notMem (-1))
+      (meridianCircle_notMem (.inl rfl)) bTop_mem]
+  have h := (hαβ.hcomp (Path.Homotopic.refl γ)).hcomp hαβ.symm₂
+  refine (Path.Homotopic.trans_assoc _ _ _).symm.trans ?_
+  refine ((Path.Homotopic.trans_assoc _ _ _).symm.hcomp (.refl _)).trans ?_
+  refine (Path.Homotopic.trans_assoc _ _ _).trans ?_
+  rw [← Path.trans_symm]
+  exact ((Path.Homotopic.trans_assoc α β γ).symm.hcomp (.refl _)).trans h
+
+/-- With the original B-node approach, the local meridian p gives the marked
+Artin class p in the filled core (X l.732–739, 786–792). -/
+theorem bCablePMeridian_basing :
+    PathGroup.conjPath bCableNodeApproach
+      (PathGroup.map ⟨leftProductCollar, isOpenEmbedding_leftProductCollar.continuous⟩
+        bCableNodeBase (pathClass bCablePMeridian)) = pathClass oLoopP := by
+  let f : C(LeftSection × LeftBand, OSpace) :=
+    ⟨leftProductCollar, isOpenEmbedding_leftProductCollar.continuous⟩
+  let e : f bCableNodeBase = bundleInclusion (ptA (bInnerFiber, bTop)) :=
+    leftProductCollar_bCableNodeBase.trans bNodeBase_ptA
+  let α := fibA bNodeFiberTrack (fun s ↦ notMem_punctures_of_im_pos (bNodeFiberTrack_upper s))
+    bTop_mem
+  let γ := fibA bLocalP (fun s ↦ (bLocalP_mem s).1) bTop_mem
+  have hb : bCableNodeApproach = ((bTail.trans α).map bundleInclusion.continuous).cast rfl e := by
+    rw [bCableNodeApproach, bNodeApproach, bReferenceTail, bNodeCollarApproach_fibA]
+    rw [Path.map_trans, Path.cast_trans _ _ _ bReference_eq]
+    rfl
+  have hγ : bCablePMeridian.map f.continuous = (γ.map bundleInclusion.continuous).cast e e :=
+    Path.ext (funext fun s ↦ bFiberSlice_inO _)
+  rw [PathGroup.map_pathClass, hb, hγ]
+  refine (nodeConj_cast_finish e _ _).trans ?_
+  rw [Path.map_trans]
+  refine (PathGroup.conjPath_trans (bTail.map bundleInclusion.continuous)
+    (α.map bundleInclusion.continuous) _).trans ?_
+  have h₁ : PathGroup.conjPath (α.map bundleInclusion.continuous)
+      (pathClass (γ.map bundleInclusion.continuous)) =
+      pathClass ((fibA artinP (artinMeridian_notMem (.inl rfl)) bTop_mem).map
+        bundleInclusion.continuous) := by
+    rw [PathGroup.conjPath_pathClass, Path.map_symm, ← Path.map_trans, ← Path.map_trans]
+    exact pathClass_eq (((Path.Homotopic.trans_assoc _ _ _).trans bLocalP_from_base).map
+      bundleInclusion)
+  rw [h₁]
+  have h₂ := (square_A artinP (artinMeridian_notMem (.inl rfl)) fiberBase_notMem
+    fiberBase_notMem bUpperTail bUpperTail_memA).map bundleInclusion
+  rw [Path.map_trans, Path.map_trans] at h₂
+  exact conjPath_eq_of_homotopic h₂
 
 end ExoticS4.KnotBar

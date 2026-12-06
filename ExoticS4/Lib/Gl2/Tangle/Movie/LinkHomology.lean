@@ -122,14 +122,14 @@ theorem shiftedChainClass_mem {K L : Cx (FoamCat P k C)} (q : ℤ)
   (homComplex K L).cls_mem_Hdeg _
     ((reduceHom K L).map_mem_deg (FoamCat.homIncl_deg q f))
 
-/-- Homotopies between maps with the same target shift preserve the cohomology class. -/
-theorem shiftedChainClass_eq_of_homotopic {K L : Cx (FoamCat P k C)} {q : ℤ}
-    {f g : K ⟶ (FoamCat.shiftCx q).obj L} (h : Cx.Homotopic f g) :
-    shiftedChainClass q f = shiftedChainClass q g := by
-  obtain ⟨H⟩ := h
+/-- The normalized matrix homotopy gives the primitive in the full reduced
+foam Hom, at the same quantum shift (F 578–586, 1272–1302). -/
+theorem shiftedHomotopy_d {K L : Cx (FoamCat P k C)} {q : ℤ}
+    {f g : K ⟶ (FoamCat.shiftCx q).obj L} (H : Cx.Homotopy f g) :
+    let put := (reduceHom K L).f ∘ₗ FoamCat.homIncl K L q
+    (homComplex K L).d (put H.h) = put f.f - put g.f := by
   let incl := FoamCat.homIncl K L q
   let reduce := (reduceHom K L).f
-  apply (homComplex K L).cls_eq_of_sub_eq_d _ _ (reduce (incl H.h))
   change _ = reduce (incl f.f) - reduce (incl g.f)
   rw [← map_sub, ← map_sub]
   have hd : (FoamCat.homComplexQ K L q).d H.h = f.f - g.f := by
@@ -139,6 +139,13 @@ theorem shiftedChainClass_eq_of_homotopic {K L : Cx (FoamCat P k C)} {q : ℤ}
     abel
   exact ((reduceHom K L).comm_apply _).symm.trans
     (congrArg reduce ((FoamCat.hom_d_incl K L q _).trans (congrArg incl hd)))
+
+/-- Homotopies between maps with the same target shift preserve the cohomology class. -/
+theorem shiftedChainClass_eq_of_homotopic {K L : Cx (FoamCat P k C)} {q : ℤ}
+    {f g : K ⟶ (FoamCat.shiftCx q).obj L} (h : Cx.Homotopic f g) :
+    shiftedChainClass q f = shiftedChainClass q g :=
+  let ⟨H⟩ := h
+  (homComplex K L).cls_eq_of_sub_eq_d _ _ _ (shiftedHomotopy_d H)
 
 /-- A movie of quantum degree `q` gives a map between unshifted link spaces,
 using composition with its class of bidegree `(0,q)` (F l.1272–1283). -/

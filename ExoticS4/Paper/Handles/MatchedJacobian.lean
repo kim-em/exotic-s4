@@ -62,7 +62,7 @@ private theorem reducedJacobian_upper (a : ActiveData k) :
     (reducedJacobian a).IsUpperTriangular := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [reducedJacobian, subtractPivot, Matrix.updateRow_apply,
-    pivotJacobian, pivotCoordinate, pivotRow, equation, matchPolygon, squaredReading,
+    pivotJacobian, pivotCoordinate, pivotRow, equation, matchPolygon, squaredReading, signedReading,
     longitudeCommutator, freeCommutator, polygon, handle, pderiv_two, pderiv_four]
 
 /-- The longitude commutator on the framed bar 03 (X l.6124–6126). -/
@@ -94,7 +94,7 @@ private def pivotDiagonal (a : ActiveData k) (i : Fin 9) : MvPolynomial Coordina
 private theorem reducedJacobian_diagonal (a : ActiveData k) (i : Fin 9) :
     reducedJacobian a i i = pivotDiagonal a i := by
   fin_cases i <;> simp [reducedJacobian, subtractPivot, Matrix.updateRow_apply,
-    pivotJacobian, pivotCoordinate, pivotRow, equation, matchPolygon, squaredReading,
+    pivotJacobian, pivotCoordinate, pivotRow, equation, matchPolygon, squaredReading, signedReading,
     pivotDiagonal, longitudeCommutator, freeCommutator, polygon, handle, pderiv_two,
     pderiv_four] <;> ring
 

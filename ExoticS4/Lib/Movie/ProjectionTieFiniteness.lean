@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Movie.BranchFiberBound
+public import ExoticS4.Lib.Movie.BranchCollisionLimits
 public import ExoticS4.Lib.Movie.DistantProjectionSites
 public import ExoticS4.Lib.Movie.FlagQuadrupleCuts
 public import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
@@ -100,6 +100,59 @@ theorem WhitneyTripleFace.eventually_excluded {g : ProjectionAnchors k} {A : Fla
   (A.eventually_exclude_branch_triple i coincident hb hh hr).mono fun _ h inj hit =>
     h inj (fun j => g.projected_eq_of_same_anchors hit (anchors j))
 
+/-- A repeated triple in a common projected block at a critical branch or
+at a branch with invertible reduced flag, including MM1/2 (F l.599–601). -/
+def ResolvedBranchFace (g : ProjectionAnchors k) (A : FlagFamily M) (s : ℝ) (x : Fin k → M) :
+    Prop :=
+  ∃ (i : Fin 3 ↪ Fin k) (p : M), (∀ j, x (i j) = p) ∧ (∀ j c, g c (i j) = g c (i 0)) ∧
+    ((A.IsBranch s p ∧ A.IsHeightCritical s p ∧ A.MorseBranchRegular s p) ∨
+      ∃ b : FlagBranchChart A s p, b.reduced.jacobian 0 ≠ 0)
+
+/-- Neither of these limiting configurations can be approached by distinct
+solutions of the same coordinate partition (F l.587–601). -/
+theorem ResolvedBranchFace.eventually_excluded {g : ProjectionAnchors k} {A : FlagFamily M}
+    {s : ℝ} {x : Fin k → M} (face : g.ResolvedBranchFace A s x) :
+    ∀ᶠ z : ℝ × (Fin k → M) in 𝓝 (s, x), Injective z.2 →
+      projectionRows g (fun i => A.projection z.1 (z.2 i)) ≠ 0 :=
+  let ⟨i, _, coincident, anchors, kind⟩ := face
+  let near := kind.elim
+    (fun ⟨hb,hc,hr⟩ => A.eventually_exclude_morseBranch_triple i coincident hb hc hr)
+    (fun ⟨b,rank⟩ => b.eventually_exclude_triple rank i coincident)
+  near.mono fun _ hz inj hit => hz inj fun j => g.projected_eq_of_same_anchors hit (anchors j)
+
+/-- F l.599–601. A square set of coordinate equations has finitely many
+ordered occurrences on a compact region if every repeated zero there has
+an immersed, shared-pair, Whitney-triple or resolved branch exclusion and each distinct zero has active
+non-anchor slots. The hypotheses only inspect central configurations. -/
+theorem finite_occurrences_with_resolved_faces (g : ProjectionAnchors k) {A : FlagFamily M}
+    {active : ℝ → M → Prop} {d : ℕ} (regular : RegularProjectionTies A.projection A.core active d)
+    (hk : 0 < k) (budget : k ≤ d + 1) (hg : ∀ j i, g j (g j i) = g j i)
+    (dim : 1 + 2 * k = Fintype.card g.Row) {K : Set (ℝ × (Fin k → M))} (compact : IsCompact K)
+    (core : ∀ z ∈ K, ∀ i, z.2 i ∈ A.core)
+    (movable : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
+      Injective z.2 → ∀ c i, g c i ≠ i → active z.1 (z.2 i))
+    (faces : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
+      ¬Injective z.2 → (g.ClearedFace A z.1 z.2 ∨ g.WhitneyTripleFace A z.1 z.2) ∨
+        g.ResolvedBranchFace A z.1 z.2) :
+    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite := by
+  classical
+  let eqn (z : ℝ × (Fin k → M)) := projectionRows g (fun i => A.projection z.1 (z.2 i))
+  have cont : Continuous eqn := (projectionRows g).continuous.comp (continuous_pi fun i =>
+    A.smooth.continuous.fst.comp (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd)))
+  have isolated (z) (hz : z ∈ K) : ∀ᶠ w in 𝓝 z, Injective w.2 → eqn w = 0 → w = z :=
+    if hit : eqn z = 0 then
+      if inj : Injective z.2 then
+        ((regular k hk budget g hg z.1 z.2 inj (core z hz) (movable z hz hit inj) hit).2
+          (dim.trans (Module.finrank_fintype_fun_eq_card ℝ).symm)).1.mono fun _ h _ => h
+      else
+        let excluded := (faces z hz hit inj).elim
+          (Or.elim · ClearedFace.eventually_excluded WhitneyTripleFace.eventually_excluded)
+          ResolvedBranchFace.eventually_excluded
+        excluded.mono fun _ h hw hzero => (h hw hzero).elim
+    else (cont.continuousAt.eventually_ne hit).mono fun _ he _ hzero => (he hzero).elim
+  exact finite_of_locally_finite_on_compact compact (fun _ h => h.1) fun z hz =>
+    ⟨_, isolated z hz, (finite_singleton z).subset fun _ ⟨⟨_, inj, hit⟩, hu⟩ => hu inj hit⟩
+
 /-- F l.599–601. A square set of coordinate equations has finitely many
 ordered occurrences on a compact region if every repeated zero there has
 an immersed, shared-pair or Whitney-triple exclusion and each distinct zero has active
@@ -113,23 +166,9 @@ theorem finite_occurrences_with_branch_faces (g : ProjectionAnchors k) {A : Flag
       Injective z.2 → ∀ c i, g c i ≠ i → active z.1 (z.2 i))
     (faces : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
       ¬Injective z.2 → g.ClearedFace A z.1 z.2 ∨ g.WhitneyTripleFace A z.1 z.2) :
-    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite := by
-  classical
-  let eqn (z : ℝ × (Fin k → M)) := projectionRows g (fun i => A.projection z.1 (z.2 i))
-  have cont : Continuous eqn := (projectionRows g).continuous.comp (continuous_pi fun i =>
-    A.smooth.continuous.fst.comp (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd)))
-  have isolated (z) (hz : z ∈ K) : ∀ᶠ w in 𝓝 z, Injective w.2 → eqn w = 0 → w = z :=
-    if hit : eqn z = 0 then
-      if inj : Injective z.2 then
-        ((regular k hk budget g hg z.1 z.2 inj (core z hz) (movable z hz hit inj) hit).2
-          (dim.trans (Module.finrank_fintype_fun_eq_card ℝ).symm)).1.mono fun _ h _ => h
-      else
-        let excluded := (faces z hz hit inj).elim ClearedFace.eventually_excluded
-          WhitneyTripleFace.eventually_excluded
-        excluded.mono fun _ h hw hzero => (h hw hzero).elim
-    else (cont.continuousAt.eventually_ne hit).mono fun _ he _ hzero => (he hzero).elim
-  exact finite_of_locally_finite_on_compact compact (fun _ h => h.1) fun z hz =>
-    ⟨_, isolated z hz, (finite_singleton z).subset fun _ ⟨⟨_, inj, hit⟩, hu⟩ => hu inj hit⟩
+    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite :=
+  g.finite_occurrences_with_resolved_faces regular hk budget hg dim compact core movable
+    (fun z hz hit inj => Or.inl (faces z hz hit inj))
 
 /-- F l.599–601. A square set of coordinate equations has finitely many
 ordered occurrences on a compact region if every repeated zero there has

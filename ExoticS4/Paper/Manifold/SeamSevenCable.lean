@@ -164,6 +164,20 @@ theorem seamSevenCableChart_symm_axis (q : fillBlock) (hα : q.val.1 = 0) :
     simp [cableDenormalize, cableScale, seamSevenOrbitValue, hα, Prod.ext_iff]]
   exact seamSevenWeightedChart_symm_fill q
 
+/-- At a regular orbit, the inverse normalized C collar uses the original
+rotating bundle chart after undoing the radial normalization (X l.505–523). -/
+theorem seamSevenCableChart_symm_regular {q : ℂ × ℂ} (hq : q ∈ seamSevenCableBlock)
+    (hα : q.1 ≠ 0) :
+    seamSevenCableChart.symm q =
+      seamSevenProductChart.symm (1 + seamSevenOrbitValue q,
+        1 + q.1 / (Real.sqrt (1 + 400 * Complex.normSq (seamSevenOrbitValue q)) : ℂ)) := by
+  change seamSevenWeightedChart.symm (cableDenormalize q) = _
+  rw [seamSevenWeightedChart_symm_regular (cableDenormalize_mem hq)
+    (div_ne_zero hα (cableScale_root_ne q))
+    (mul_ne_zero (cableScale_real_ne q) (norm_pos_iff.mp (by linarith [hq.1])))]
+  apply congrArg seamSevenProductChart.symm
+  exact Prod.ext (congrArg (1 + ·) (cableDenormalize_orbit q)) rfl
+
 /-- The full cable collar is smooth on both sides. -/
 theorem seamSevenCableChart_smooth :
     ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ seamSevenCableChart seamSevenCableChart.source ∧
