@@ -130,18 +130,18 @@ theorem cableScalarModule_cohGE : (cableScalarModule a legTests tests final).Coh
 (X l.6447–6451). -/
 def cableScalarClass : Ring a (cableTests legTests tests) final →ₗ[k]
     ((cableScalarModule a legTests tests final).obj ()).H :=
-  GComplex.ofOrderGrading_class (cableChart a legTests tests final).homogeneousPart
+  GComplex.ofOrderGradingClass (cableChart a legTests tests final).homogeneousPart
     (cableChart a legTests tests final).homogeneousPart_isInternal
 
 theorem cableScalarClass_injective :
     Function.Injective (cableScalarClass a legTests tests final) :=
-  GComplex.ofOrderGrading_class_injective (cableChart a legTests tests final).homogeneousPart
+  GComplex.ofOrderGradingClass_injective (cableChart a legTests tests final).homogeneousPart
     (cableChart a legTests tests final).homogeneousPart_isInternal
 
 theorem cableScalarClass_mem (x : Ring a (cableTests legTests tests) final) :
     cableScalarClass a legTests tests final x ∈
       ((cableScalarModule a legTests tests final).obj ()).Hδ 0 :=
-  GComplex.ofOrderGrading_class_mem (cableChart a legTests tests final).homogeneousPart
+  GComplex.ofOrderGradingClass_mem (cableChart a legTests tests final).homogeneousPart
     (cableChart a legTests tests final).homogeneousPart_isInternal x
 
 end ExoticS4.Handles.MatchedArcs
