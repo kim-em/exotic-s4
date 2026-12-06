@@ -31,8 +31,9 @@ private theorem exists_reduced_height_square {h : ℝ × ℝ → ℝ} {W : Set (
     (hcrit : fderiv ℝ (fun v => h (0, v)) 0 = 0)
     (hH : (fderiv ℝ (fderiv ℝ (fun v => h (0, v))) 0).IsInvertible) :
     ∃ (a : ℝ → ℝ) (v : ℝ × ℝ → ℝ) (ε : ℝ),
-      v 0 = 0 ∧ (ε = 1 ∨ ε = -1) ∧ ContDiffAt ℝ ∞ v 0 ∧ deriv (fun ξ => v (0, ξ)) 0 ≠ 0 ∧
-        ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), h z = a z.1 + ε * v z ^ 2 := by
+      v 0 = 0 ∧ (ε = 1 ∨ ε = -1) ∧ (∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ v z) ∧
+      deriv (fun ξ => v (0, ξ)) 0 ≠ 0 ∧
+      ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), h z = a z.1 + ε * v z ^ 2 := by
   obtain ⟨c, U, hU, h0U, hc0, hc, -, hcCrit, -⟩ :=
     TauCeti.exists_vertical_critical_section_of_contDiffOn (n := ∞)
       (W := W) hW hsmooth hcrit hH (by simp)
@@ -54,8 +55,9 @@ private theorem exists_reduced_height_square {h : ℝ × ℝ → ℝ} {W : Set (
     change ψ (0, 0) = (0, 0)
     simpa only [hc0] using hcenter 0
   refine ⟨fun s => h (s, c s), v, ε, by simp [v, hψ0], by dsimp [ε]; split_ifs <;> simp, ?_, ?_, ?_⟩
-  · exact (EuclideanSpace.proj i).contDiff.contDiffAt.comp 0
-      (hψ.contDiffAt (ψ.open_source.mem_nhds h0ψ)).snd
+  · filter_upwards [ψ.open_source.mem_nhds h0ψ] with z hz
+    exact (EuclideanSpace.proj i).contDiff.contDiffAt.comp z
+      (hψ.contDiffAt (ψ.open_source.mem_nhds hz)).snd
   · have hψD := ((hψ.contDiffAt (ψ.open_source.mem_nhds h0ψ)).differentiableAt
       (by simp)).hasFDerivAt
     have hξ : HasDerivAt (fun ξ : ℝ => ((0 : ℝ), ξ)) ((0 : ℝ), 1) 0 :=
@@ -110,10 +112,12 @@ theorem exists_reduced_height_normalization {h : ℝ × ℝ → ℝ} {W : Set (�
     (hmix : deriv (fun s => deriv (fun ξ => h (s, ξ)) 0) 0 ≠ 0) :
     ∃ (σ : ℝ → ℝ) (u : ℝ × ℝ → ℝ) (ε : ℝ),
       σ 0 = 0 ∧ (∀ s, u (s, 0) = 0) ∧ (ε = 1 ∨ ε = -1) ∧
-      ContDiffAt ℝ ∞ σ 0 ∧ ContDiffAt ℝ ∞ u 0 ∧
+      (∀ᶠ s in 𝓝 0, ContDiffAt ℝ ∞ σ s) ∧ (∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ u z) ∧
       deriv σ 0 ≠ 0 ∧ 0 < deriv (fun ξ => u (0, ξ)) 0 ∧
       ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), h z - h (z.1, 0) = ε * reducedHeight (σ z.1, u z) := by
-  obtain ⟨a, v, ε, hv0, hε, hv, hvξ, heq⟩ := exists_reduced_height_square hW hsmooth hcrit hH
+  obtain ⟨a, v, ε, hv0, hε, hvNear, hvξ, heq⟩ :=
+    exists_reduced_height_square hW hsmooth hcrit hH
+  have hv := hvNear.self_of_nhds
   let boundary (s : ℝ) : ℝ × ℝ := (s, 0)
   let boundaryPoint (z : ℝ × ℝ) : ℝ × ℝ := (z.1, 0)
   let d := deriv (fun ξ => v (0, ξ)) 0
@@ -138,8 +142,10 @@ theorem exists_reduced_height_normalization {h : ℝ × ℝ → ℝ} {W : Set (�
   have hsign : sign ^ 2 = 1 := by dsimp [sign]; split_ifs <;> norm_num
   have hσ0 : σ 0 = 0 := by change sign * (-2 * v 0) = 0; rw [hv0, mul_zero, mul_zero]
   refine ⟨σ, u, ε, hσ0, fun s => by simp [u, boundaryPoint], hε, ?_, ?_, ?_, ?_, ?_⟩
-  · exact contDiffAt_const.mul (contDiffAt_const.mul hvb)
-  · exact contDiffAt_const.mul (hv.sub (hv.comp (f := boundaryPoint) 0 hb'.contDiffAt))
+  · filter_upwards [hb.continuous.continuousAt.eventually hvNear] with s hs
+    exact contDiffAt_const.mul (contDiffAt_const.mul (hs.comp s hb.contDiffAt))
+  · filter_upwards [hvNear, hb'.continuous.continuousAt.eventually hvNear] with z hz hz'
+    exact contDiffAt_const.mul (hz.sub (hz'.comp z hb'.contDiffAt))
   · rw [((hDb.const_mul (-2)).const_mul sign).deriv]
     have hs : sign ≠ 0 := by intro hz; simp [hz] at hsign
     exact mul_ne_zero hs (mul_ne_zero (by norm_num) hDb_ne)
@@ -169,14 +175,20 @@ theorem exists_reduced_height_chart {h : ℝ × ℝ → ℝ} {W : Set (ℝ × �
     (hH : (fderiv ℝ (fderiv ℝ (fun v => h (0, v))) 0).IsInvertible)
     (hmix : deriv (fun s => deriv (fun ξ => h (s, ξ)) 0) 0 ≠ 0) :
     ∃ (e : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ)) (σ : ℝ → ℝ) (ε : ℝ),
-      0 ∈ e.source ∧ e 0 = 0 ∧ ContDiffAt ℝ ∞ e 0 ∧ ContDiffAt ℝ ∞ e.symm 0 ∧
+      0 ∈ e.source ∧ e 0 = 0 ∧
+      (∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ e z) ∧ (∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ e.symm z) ∧
       (∀ z, (e z).1 = σ z.1) ∧ (∀ s, (e (s, 0)).2 = 0) ∧
       0 < deriv (fun ξ => (e (0, ξ)).2) 0 ∧ (ε = 1 ∨ ε = -1) ∧
       ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), h z - h (z.1, 0) = ε * reducedHeight (e z) := by
-  obtain ⟨σ, u, ε, hσ0, hu0, hε, hσ, hu, hσ', hu', heq⟩ :=
+  obtain ⟨σ, u, ε, hσ0, hu0, hε, hσNear, huNear, hσ', hu', heq⟩ :=
     exists_reduced_height_normalization hW hsmooth hcrit hH hmix
   let G (z : ℝ × ℝ) := (σ z.1, u z)
-  have hG : ContDiffAt ℝ ∞ G 0 := (hσ.comp (f := Prod.fst) 0 contDiffAt_fst).prodMk hu
+  have hσ := hσNear.self_of_nhds
+  have hu := huNear.self_of_nhds
+  have hGNear : ∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ G z := by
+    filter_upwards [continuous_fst.continuousAt.eventually hσNear, huNear] with z hz hz'
+    exact (hz.comp z contDiffAt_fst).prodMk hz'
+  have hG := hGNear.self_of_nhds
   let D := fderiv ℝ G (0 : ℝ × ℝ)
   let a := deriv σ 0
   let b := deriv (fun ξ => u (0, ξ)) 0
@@ -213,9 +225,20 @@ theorem exists_reduced_height_chart {h : ℝ × ℝ → ℝ} {W : Set (ℝ × �
   have hL' : HasFDerivAt G L.toContinuousLinearMap 0 := hL.symm ▸ hGD
   let e := hG.toOpenPartialHomeomorph G hL' (by simp)
   have hG0 : G 0 = 0 := Prod.ext hσ0 (hu0 0)
-  refine ⟨e, σ, ε, hG.mem_toOpenPartialHomeomorph_source hL' (by simp), hG0, hG, ?_,
-    fun _ => rfl, hu0, hu', hε, heq⟩
-  simpa only [hG0, e, ContDiffAt.toOpenPartialHomeomorph, ContDiffAt.localInverse,
-    HasStrictFDerivAt.localInverse_def] using hG.to_localInverse hL' (by simp)
+  have hsource : 0 ∈ e.source := hG.mem_toOpenPartialHomeomorph_source hL' (by simp)
+  have htarget : 0 ∈ e.target := hG0 ▸ e.map_source hsource
+  have he0 : e 0 = 0 := hG0
+  have hsymm0 : e.symm 0 = 0 :=
+    (congrArg e.symm he0.symm).trans (e.left_inv hsource)
+  have hnear : ∀ᶠ z in 𝓝 0, (fderiv ℝ G z).IsInvertible :=
+    (hG.continuousAt_fderiv (by simp)).eventually
+      (ContinuousLinearEquiv.isOpen.mem_nhds ⟨L, hL⟩)
+  have hinvNear : ∀ᶠ z in 𝓝 0, ContDiffAt ℝ ∞ e.symm z := by
+    have ht : Tendsto e.symm (𝓝 0) (𝓝 0) := by
+      simpa only [hsymm0] using (e.symm.continuousAt htarget).tendsto
+    filter_upwards [e.open_target.mem_nhds htarget, ht.eventually hGNear, ht.eventually hnear]
+      with z hz hz' ⟨A, hA⟩
+    exact e.contDiffAt_symm hz (hA.symm ▸ (hz'.differentiableAt (by simp)).hasFDerivAt) hz'
+  exact ⟨e, σ, ε, hsource, hG0, hGNear, hinvNear, fun _ => rfl, hu0, hu', hε, heq⟩
 
 end ExoticS4.Movie.ProjectionBranch.MM7

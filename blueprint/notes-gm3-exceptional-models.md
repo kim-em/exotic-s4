@@ -111,8 +111,8 @@ the origin. Put `v=(ξ-c(s))√(εQ(s,ξ))`, `u=v(s,ξ)-v(s,0)` and
 `ξ=0` locally with positive inward derivative. Further, `σ'(0)≠0` follows
 from `c'(0)=-h_sξ(0,0)/h_ξξ(0,0)`. Lean now constructs this change of coordinates in
 `ProjectionBranch.MM7.exists_reduced_height_chart` using TauCeti’s normalized
-parametric Morse chart. It also constructs a smooth local inverse at the
-origin. Extending these coordinates to a supported ambient map on the two
+parametric Morse chart. It also constructs an inverse and proves smoothness in neighborhoods
+on both sides. Extending these coordinates to a supported ambient map on the two
 source branches, with full normal framing, remains a separate geometric step.
 
 In the original S8 lines 7 and 136, once `s` is normalized to the parameter, the `ξ²`
