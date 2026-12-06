@@ -18,6 +18,7 @@ namespace ExoticS4.Gl2.BrundanStroppel
 /-- Noncrossing cups and rays on the (2m) vertices of the balanced block. -/
 @[ext]
 structure CupDiagram (m : ℕ) where
+  /-- The partner of a vertex, with fixed points for rays. -/
   mate : Fin (2 * m) → Fin (2 * m)
   invol : Function.Involutive mate
   nested : ∀ i j, i < j → j < mate i → i < mate j ∧ mate j < mate i ∧ mate j ≠ j
