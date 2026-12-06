@@ -497,3 +497,30 @@ the comparison and differentiation on these finite kernels. The comparison
 currently targets their intrinsic tangent Lie algebras. Identifying those
 Lie algebras with truncated positive currents, transferring the result to
 `PGL₂`, and proving equivariance of the all-degree comparison remain open.
+
+## Continuation: étale transfer to the finite PGL₂ kernels (PR #384)
+
+`EtaleJetKernels.lean` proves that a formally étale homomorphism of affine
+groups induces a natural isomorphism of finite congruence-kernel group
+functors. The kernel of constant coefficient reduction on the truncated
+series ring is nilpotent. Infinitesimal lifting then gives a unique lift of
+each kernel point reducing to the identity. The point isomorphism commutes
+with the actual jet truncation maps and is represented by a Hopf algebra
+equivalence. The module also shows that the matrix of every finite SL₂
+congruence point differs from the identity by a nilpotent matrix.
+
+`PGL2JetComparison.lean` uses the finite central isogeny and Cartier's
+theorem to prove étaleness in characteristic zero. The Hopf equivalence
+`pgl2JetKernelEquivSL2` transfers the finite polynomial coordinate
+presentation. It gives actual first-cohomology differentiation bijectivity
+and the all-degree rational/CE cohomology isomorphism at each finite
+PGL₂ jet level. The formal étale lifting matches the step at X lines
+4910–4913. The proof here is in characteristic zero.
+
+The finite CE targets remain the intrinsic tangent Lie algebras of the
+congruence kernels. The bracket-preserving identifications with positive
+truncated currents and conjugation/rotation equivariance of the all-degree
+comparison are still needed to apply Step C on each fixed weight. The
+pointwise nilpotence statement does not by itself establish the comodule
+unipotence property. ArcA's weightwise passage is tracked in #359. There
+are no new sorry declarations or ad hoc axioms in either finite comparison.

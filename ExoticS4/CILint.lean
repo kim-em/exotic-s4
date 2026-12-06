@@ -46,6 +46,7 @@ import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamContraction
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamResolution
+import ExoticS4.Lib.ArcGroup.Unipotent.EtaleJetKernels
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstCE
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstJet
@@ -54,6 +55,7 @@ import ExoticS4.Lib.ArcGroup.Unipotent.HopfDeRham
 import ExoticS4.Lib.ArcGroup.Unipotent.InvariantFormsCE
 import ExoticS4.Lib.ArcGroup.Unipotent.JetKernels
 import ExoticS4.Lib.ArcGroup.Unipotent.LowDegree
+import ExoticS4.Lib.ArcGroup.Unipotent.PGL2JetComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialDeRham
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialFormsBasis
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
