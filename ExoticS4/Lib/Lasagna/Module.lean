@@ -62,6 +62,25 @@ theorem bijective_mfderiv (p : (Circle × Circle) × E2) :
     Function.Bijective (mfderiv 𝓣 (𝓡 4) cap.ι p) :=
   ((cap.isLocalDiffeomorph p).mfderivToContinuousLinearEquiv (by simp)).bijective
 
+/-- The closed radius-one cap in its original product framing
+(X l.429–434, 701–712). -/
+abbrev closedDisk : Set X := cap.ι '' {p | ‖p.2‖ ≤ 1}
+
+/-- The chart of all the parallel pairs in the given cap (X l.8164–8169). -/
+noncomputable def pairsChart : TorusCap X where
+  ι := torusPairsChart cap.ι
+  injective := torusPairsChart_injective cap.injective
+  isLocalDiffeomorph := isLocalDiffeomorph_torusPairsChart cap.isLocalDiffeomorph
+
+theorem closedDisk_subset_range : cap.closedDisk ⊆ Set.range cap.ι :=
+  Set.image_subset_range _ _
+
+/-- All the pair placements and their supporting rectangles are in the closed cap
+(X l.8164–8169). -/
+theorem pairsChart_range_subset_closedDisk : Set.range cap.pairsChart.ι ⊆ cap.closedDisk :=
+  (torusPairsChart_range_subset cap.ι).trans (Set.image_mono fun p h =>
+    (show ‖p.2‖ < (1 / 2 : ℝ) from h).le.trans (by norm_num : (1 / 2 : ℝ) ≤ 1))
+
 end TorusCap
 
 /-- **The gl₂ skein lasagna theory** (Morrison-Walker-Wedrich; X l.202-210): a lasagna algebra

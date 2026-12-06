@@ -46,6 +46,33 @@ def cornerBasis (hT : Transcendental k P.teeVal) :
   (Arc₀.dotted₀Basis hT (Matching.toArc P k r a) (Matching.toArc P k r b)).reindex
     (cornerDiagramEquiv (P := P) (k := k) r a b)
 
+/-- Reading a dotted basis vector in the matching corner gives the same reduced
+morphism, now indexed by its oriented diagram. -/
+@[simp] theorem cornerBasis_apply_diagramEquiv (hT : Transcendental k P.teeVal)
+    (S : Finset (Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)))) :
+    cornerBasis r a b hT (cornerDiagramEquiv (P := P) (k := k) r a b S) =
+      Arc₀.dotted₀ hT (Matching.toArc P k r a) (Matching.toArc P k r b) S := by
+  simp only [cornerBasis, Module.Basis.reindex_apply, Equiv.symm_apply_apply,
+    Arc₀.dotted₀Basis, Module.Basis.mk_apply]
+
+private theorem cast_homDiagram_weight {a b a' b' : CupDiagram m}
+    (ha : a = a') (hb : b = b') (d : HomDiagram a b) :
+    (Equiv.cast (congrArg₂ HomDiagram ha hb) d).val = d.val := by
+  subst a'
+  subst b'
+  rfl
+
+/-- The undotted matching generator has the weight that orients every circle
+anticlockwise (X 3984–3996). -/
+theorem cornerDiagramEquiv_empty_weight :
+    ((cornerDiagramEquiv (P := P) (k := k) r a b) ∅).val =
+      (orientCircles a b ∅).val := by
+  unfold cornerDiagramEquiv
+  simp only [Equiv.trans_apply, Equiv.finsetCongr_apply, Finset.map_empty, closedDiagramEquiv_apply]
+  unfold matchingDiagramEquiv
+  exact cast_homDiagram_weight (cups_cupWeight a).symm (cups_cupWeight b).symm _
+
 open Classical in
 /-- The diagonal corner product agrees with surgery on the marked small circles.
 A repeated clockwise circle vanishes, and otherwise the resulting diagram is

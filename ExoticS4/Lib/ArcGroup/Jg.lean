@@ -4,6 +4,7 @@ The group functor `J^g` of paper X, Theorem 7.1.
 module
 
 public import ExoticS4.Lib.ArcGroup.Basic
+public import ExoticS4.Lib.ArcGroup.ConstantDeterminant
 public import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.FunctorOfPoints
 
 /-!
@@ -39,15 +40,6 @@ universe u
 open CategoryTheory Matrix PowerSeries
 
 namespace ExoticS4.ArcGroup
-
-/-- `J^g(A) = {g ∈ GL₂(A⟦X⟧) : det g ∈ Aˣ}` (X line 3884): the invertible matrices of arcs whose
-determinant is a constant unit. -/
-def constDetSubgroup (A : Type*) [CommRing A] : Subgroup (GL (Fin 2) A⟦X⟧) :=
-  (Units.map (C : A →+* A⟦X⟧).toMonoidHom).range.comap GeneralLinearGroup.det
-
-lemma mem_constDetSubgroup {A : Type*} [CommRing A] {g : GL (Fin 2) A⟦X⟧} :
-    g ∈ constDetSubgroup A ↔ ∃ a : Aˣ, C (a : A) = (g : Matrix (Fin 2) (Fin 2) A⟦X⟧).det := by
-  simp [constDetSubgroup, Units.ext_iff]
 
 /-- A coefficient map `A → B` carries `J^g(A)` into `J^g(B)`. -/
 lemma map_mem_constDetSubgroup {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B)

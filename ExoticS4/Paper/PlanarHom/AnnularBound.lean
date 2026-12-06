@@ -82,9 +82,9 @@ structure AnnularCutModel (X : GComplex k) where
 
 /-- With no adjacent chains in weight zero, the `(0,0)` chains already compute
 `H^{0,0}`. This is independent of any geometric cut comparison (X lines 3980–3984). -/
-theorem GComplex.finrank_Hdeg_zero_of_adjacent (C : GComplex k)
+noncomputable def GComplex.zeroDegreeClassEquiv (C : GComplex k)
     (hnext : C.deg (0 + 1) 0 = ⊥) (hprev : C.deg (0 - 1) 0 = ⊥) :
-    Module.finrank k ↥(C.Hdeg 0 0) = Module.finrank k ↥(C.deg 0 0) := by
+    C.deg 0 0 ≃ₗ[k] C.Hdeg 0 0 := by
   have hd : ∀ x ∈ C.deg 0 0, C.d x = 0 := by
     intro x hx
     have := C.d_deg 0 0 x hx
@@ -92,14 +92,14 @@ theorem GComplex.finrank_Hdeg_zero_of_adjacent (C : GComplex k)
     exact this
   let f : ↥(C.deg 0 0) →ₗ[k] C.H :=
     (Submodule.mkQ _) ∘ₗ ((C.deg 0 0).subtype.codRestrict C.cocycles fun x =>
-      LinearMap.mem_ker.2 (hd x.1 x.2))
-  have hf : ∀ x : ↥(C.deg 0 0), f x = C.cls x.1 (hd x.1 x.2) := fun _ => rfl
+      LinearMap.mem_ker.2 (hd x.val x.property))
+  have hf : ∀ x : ↥(C.deg 0 0), f x = C.cls x.val (hd x.val x.property) := fun _ => rfl
   have hinj : Function.Injective f := by
     rw [← LinearMap.ker_eq_bot, eq_bot_iff]
     intro x hx
     rw [LinearMap.mem_ker, hf] at hx
     obtain ⟨c, hc⟩ := (GComplex.cls_eq_zero_iff _).1 hx
-    obtain ⟨c', hc', hdc'⟩ := GComplex.exists_homogeneous_primitive x.2 c hc
+    obtain ⟨c', hc', hdc'⟩ := GComplex.exists_homogeneous_primitive x.property c hc
     rw [hprev, Submodule.mem_bot] at hc'
     rw [Submodule.mem_bot]
     apply Subtype.ext
@@ -110,10 +110,24 @@ theorem GComplex.finrank_Hdeg_zero_of_adjacent (C : GComplex k)
     rw [GComplex.mem_Hdeg]
     constructor
     · rintro ⟨x, rfl⟩
-      exact ⟨x.1, hd x.1 x.2, x.2, rfl⟩
+      exact ⟨x.val, hd x.val x.property, x.property, rfl⟩
     · rintro ⟨x, hx, hdeg, rfl⟩
       exact ⟨⟨x, hdeg⟩, rfl⟩
-  rw [← hrange, LinearMap.finrank_range_of_inj hinj]
+  exact LinearEquiv.ofBijective (f.codRestrict _ (fun x => hrange ▸ ⟨x, rfl⟩))
+    ⟨fun _ _ h => hinj (congrArg Subtype.val h), fun y =>
+      let ⟨x, hx⟩ := (show y.val ∈ LinearMap.range f from hrange.symm ▸ y.property)
+      ⟨x, Subtype.ext hx⟩⟩
+
+/-- The chain-to-cohomology comparison sends a cycle to its own class. -/
+theorem GComplex.zeroDegreeClassEquiv_apply (C : GComplex k) (hnext hprev)
+    (x : C.deg 0 0) (hx : C.d x = 0) :
+    (C.zeroDegreeClassEquiv hnext hprev x).val = C.cls x hx := rfl
+
+/-- Dimension of the isolated identity sector (X 1761–1767). -/
+theorem GComplex.finrank_Hdeg_zero_of_adjacent (C : GComplex k)
+    (hnext : C.deg (0 + 1) 0 = ⊥) (hprev : C.deg (0 - 1) 0 = ⊥) :
+    Module.finrank k ↥(C.Hdeg 0 0) = Module.finrank k ↥(C.deg 0 0) :=
+  (C.zeroDegreeClassEquiv hnext hprev).finrank_eq.symm
 
 
 namespace AnnularCutModel
