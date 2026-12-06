@@ -34,8 +34,10 @@ objects, and strictness is a hypothesis on the sector projections only.
 
 The survival theorems use the proved relative bound transfer (III.1),
 the relative edge injection (H.6), and the pairing lemma (H.5).
-Sector splitting (H.9) uses representable evaluation, change of rings, and additivity.
-Sector restriction (H.11) uses additivity and the signed module homotopy of the negative unit.
+Restriction of bounds and pointed cones (H.7) and strict composition (H.8) use the
+tested cofiber bounds. Sector splitting (H.9) uses representable evaluation, change of rings,
+and additivity. Sector restriction (H.11) uses additivity and the signed module homotopy of the
+opposite unit.
 
 All statements are over a field: over a general commutative ring the bar construction with
 underived tensor products over `k` is not invariant under quasi-isomorphism (review item 12).
@@ -45,7 +47,7 @@ underived tensor products over `k` is not invariant under quasi-isomorphism (rev
 
 namespace ExoticS4
 
-open TensorProduct
+open TensorProduct GComplex
 
 namespace DGCat
 
@@ -67,7 +69,7 @@ theorem LeftModule.elemAt_deg (L : C.LeftModule) {c c' : C.Obj} (h : c' = c)
   subst h
   exact hx
 
-/-! ### Restriction and composition (scaffolding, nodes H.7-H.8) -/
+/-! ### Restriction and composition (H.7–H.8) -/
 
 /-- **Node H.7: restriction along a strict functor preserves relative bounds** (X l.8138-8139:
 "Induction along the strict map to `R̂₃` preserves the bound"). Stated for a module that is
@@ -80,8 +82,8 @@ by `T a`; so it is in `δ ≥ 0` at every object, since `F` is surjective on obj
 theorem LeftModule.HasRelativeBound.restrict_of_strict (F : DGFunctor C D)
     (hsurj : Function.Surjective F.obj) (hF : F.IsStrict) (G : DGFunctor D E)
     {L : E.LeftModule} {d : ℤ} (hL : (G.restrictLeft L).HasRelativeBound d) :
-    ((F.comp G).restrictLeft L).HasRelativeBound d := by
-  sorry
+    ((F.comp G).restrictLeft L).HasRelativeBound d :=
+  hL.restrictCompositeAlongStrict F hsurj hF G
 
 /-- **Node H.7, cofibre of the unit** (X l.8138-8141: induction "is an isomorphism on `H_δ^0`
 (both `H_δ^{-1}`, `H_δ^0` vanish on the tested cofiber)").
@@ -98,7 +100,18 @@ theorem LeftModule.cone_ofElement_restrict_of_strict (F : DGFunctor C D)
       ((G.restrictLeft L).ofElement (F.obj a) x hx hdeg)).HasRelativeBound 0) :
     (LeftModule.cone
       (((F.comp G).restrictLeft L).ofElement a x hx hdeg)).HasRelativeBound 0 := by
-  sorry
+  let g := (G.restrictLeft L).ofElement (F.obj a) x hx hdeg
+  let u := (F.restrictLeft (G.restrictLeft L)).ofElement a x hx hdeg
+  have hf : (F.leftCofiber a).HasRelativeBound 0 :=
+    fun T hT n hn => (hF a).1 T hT n (by omega)
+  have hg := LeftModule.HasRelativeBound.restrictCone F g (h.restrictAlongStrict F hsurj hF)
+  have hu := LeftModule.HasRelativeBound.cone_comp (F.yonedaMap a) (F.restrictLeftMap g) u
+    (fun _ _ => rfl) hf hg
+  let v : (LeftModule.cone u).Hom
+      (LeftModule.cone (((F.comp G).restrictLeft L).ofElement a x hx hdeg)) :=
+    ⟨fun _ => GComplex.Hom.id _, fun _ _ _ _ => rfl⟩
+  exact (LeftModule.HasRelativeBound.of_quasiIso v
+    (fun c => (v.app c).quasiIso_of_bijective Function.bijective_id) 0).mp hu
 
 /-- **Node H.8: strict functors compose** (X l.8017-8018: "The arrows `F₁ → F₂ → R` are
 composites of the following strict changes").
@@ -107,7 +120,30 @@ Proof: `cofib(C → E)` is an extension of `cofib(D → E)` restricted to `C` by
 and restriction along the strict `F` preserves the bound one (as in `restrict_of_strict`). -/
 theorem DGFunctor.IsStrict.comp {F : DGFunctor C D} {G : DGFunctor D E} (hF : F.IsStrict)
     (hsurj : Function.Surjective F.obj) (hG : G.IsStrict) : (F.comp G).IsStrict := by
-  sorry
+  intro a
+  constructor
+  · let g := G.yonedaMap (F.obj a)
+    let u : (C.yoneda a).Hom (F.restrictLeft (G.restrictLeft (E.yoneda (G.obj (F.obj a))))) :=
+      ⟨fun b => (F.comp G).map a b, fun b c f x => ((F.comp G).yonedaMap a).natural b c f x⟩
+    have hg := LeftModule.HasRelativeBound.restrictCone F g
+      ((hG (F.obj a)).1.restrictAlongStrict F hsurj hF)
+    have hu := LeftModule.HasRelativeBound.cone_comp (F.yonedaMap a) (F.restrictLeftMap g) u
+      (fun _ _ => rfl) (hF a).1 hg
+    let v : (LeftModule.cone u).Hom ((F.comp G).leftCofiber a) :=
+      ⟨fun _ => GComplex.Hom.id _, fun _ _ _ _ => rfl⟩
+    exact (LeftModule.HasRelativeBound.of_quasiIso v
+      (fun c => (v.app c).quasiIso_of_bijective Function.bijective_id) 1).mp hu
+  · let g := G.coyonedaMap (F.obj a)
+    let u : (C.coyoneda a).Hom (F.restrictRight (G.restrictRight (E.coyoneda (G.obj (F.obj a))))) :=
+      ⟨fun b => (F.comp G).map b a, fun c b f x => ((F.comp G).coyonedaMap a).natural c b f x⟩
+    have hg := RightModule.HasRelativeBound.restrictCone F g
+      ((hG (F.obj a)).2.restrict_of_strict F hsurj hF)
+    have hu := RightModule.HasRelativeBound.cone_comp (F.coyonedaMap a) (F.restrictRightMap g) u
+      (fun _ _ => rfl) (hF a).2 hg
+    let v : (RightModule.cone u).Hom ((F.comp G).rightCofiber a) :=
+      ⟨fun _ => GComplex.Hom.id _, fun _ _ _ _ => rfl⟩
+    exact fun T hT => CohGE.of_surjective _ (barMapRight_quasiIso v T
+      (fun c => (v.app c).quasiIso_of_bijective Function.bijective_id)).2 (hu T hT)
 
 /-- **Node H.8: a quasi-equivalence is strict.** Its cofibres are objectwise acyclic, and over
 a field the bar construction with an objectwise acyclic module on either side is acyclic. -/
