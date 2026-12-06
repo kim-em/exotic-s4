@@ -167,9 +167,9 @@ theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
 /-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the
 knot-bar sphere is not diffeomorphic to `S⁴`. -/
 theorem isEmpty_diffeo [IsAlgClosed k] : IsEmpty (D.sphere.X.Diffeo standardS4) :=
-  G.lasagna.isEmpty_diffeo_of_linearIndependent D.sphere.X D.sphere.o
-    (fun i : Fin 2 => G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) i)
-    (D.torusPairs_linearIndependent.comp (fun i : Fin 2 => (i : ℕ)) Fin.val_injective)
+  D.ordinary.rational.isEmpty_diffeo_of_linearIndependent D.sphere.X D.sphere.o
+    (fun i : Fin 2 => D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) i)
+    (D.rational_torusPairs_linearIndependent.comp (fun i : Fin 2 => (i : ℕ)) Fin.val_injective)
 
 end DetectionSetup
 
