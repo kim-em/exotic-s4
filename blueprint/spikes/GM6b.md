@@ -1,4 +1,4 @@
-VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Regular relative selection at a prescribed boundary level and reassociation of independently rounded presentations remain open.
+VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Prescribed-level relative selection is proved when the retained contacts have full height-product germs, with pointwise ball clearing for actual fillings. Reassociation of independently rounded presentations remains open.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -195,8 +195,23 @@ protected collar, so the motion preserves the original framing and carrier
 near the collar. Relative transversality on the continued moved sheet keeps
 the original level there. This gives local pointwise choices with the moving
 balls, and the finite cover theorem applies to already cleared families.
+[HeightProductGerm](../../ExoticS4/Lib/Movie/HeightProductGerm.lean) supplies
+the regularity at the retained contacts. In the open product chart the
+height is the vertical coordinate, and both the carrier and the entire
+ordered defining map are pulled back from the spatial slice. In particular,
+the equation includes off-sheet points, as required by T8. Along the vertical
+line through a contact the framing is constant and the derivative of height
+is one. The actual framing submersion then gives joint surjectivity. In a
+smooth embedded family the same curve lifts to the source and yields
+spatial regularity at each protected point. The ambient framed cut collar
+gives this full germ at cut-sheet points away from the closed holes. Both
+prescribed-level selectors have versions taking these product germs.
+
 Comparing the marked representatives from different local clearings and
-cut functions on overlaps remains open.
+cut functions on overlaps remains open. When the same protected collar
+appears in several readings, the spatial identification and the full
+profiles must be retained together, as in T4b. Regularity of each reading
+alone does not identify its boundary link or framing with another reading.
 
 ## A common regular band for an actual substitution
 
