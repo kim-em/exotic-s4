@@ -58,7 +58,9 @@ private theorem contDiffAt_configurationJets {k r d m : ℕ} {b : E → ℝ}
         (φ := fun _ : Fin m => FlagPolynomialCoefficients ι d) j).contDiff.contDiffAt.comp _
           contDiffAt_snd)
 
-private theorem surjective_fderiv_configuration_jet_graph
+/-- Keeping the base coordinate makes a smooth coefficient-linear family a submersion
+where its coefficient map is onto (F l.587–601). -/
+theorem surjective_fderiv_configuration_jet_graph
     {A J : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
     [NormedAddCommGroup J] [NormedSpace ℝ J] {F : X × A → J} {x : X} {a : A}
     (hF : DifferentiableAt ℝ F (x, a)) (L : A →L[ℝ] J) (hL : Surjective L)
