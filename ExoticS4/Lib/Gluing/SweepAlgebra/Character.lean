@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib
 
 /-!
 # The integral extension in F:5.2 and pin tests in F:5.3
