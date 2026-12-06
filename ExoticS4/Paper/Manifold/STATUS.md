@@ -215,6 +215,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `seamOneChart` has target `{0 < |f−3| < 1/4} × (ℂ ∖ {0,1})`, and `seamTwoChart` has target
    `{5 < |f|} × (ℂ ∖ {0,1})`. Both directions are proved smooth, and corner filling is proved
    to preserve their exact targets. These are the annulus-times-pants collars for seams 1 and 2.
+   `StationarySections.lean` constructs all six marked paths for rows 1 and 2 of
+   Table 1 (X l.525–535, 580–595). The A paths agree pointwise with the midpoint
+   tracks `x₈` and `x₉` at the R12 marks. The B and C paths are the positive base
+   circles in the four named inner slots. The measured fiber degrees in A, B, C
+   order are `(1,0,0)`, and the degrees about the two base punctures are
+   `(−1,1,0)` and `(−1,0,1)`. This computes the relative Euler sums
+   `e₁=e₂=1` in the actual stationary charts.
    `BaseEndSeams.lean` constructs charts for seams 4 and 5 across both slit blocks and into
    `OSpace`, with smoothness both ways. Their exact targets are respectively
    `{f ∉ punctures, 2 < |f|} × {0 < |w| < 1/4}` and
