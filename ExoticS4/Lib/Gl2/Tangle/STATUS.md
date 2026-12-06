@@ -1093,6 +1093,26 @@ No new sorry or rank assumption is used. No discrepancy was found in F lines
 1201–1232 or 1272–1283.
 
 
+## Existing Arc₀ graded pieces and actual reduced matching Hom (k1d, #348)
+
+`MatchingFibre.lean` proves the exact homogeneous kernel and image of the
+existing `Arc₀.reduceHom` restricted to `MatchingModel.arcDegree`. The kernel is
+`arcTeeRelation`, with the preimage in degree `q - 4`; the image is precisely
+the existing `Arc₀.homDeg hT a b q`. This uses the original arc basis under its
+existing hypothesis `hT : Transcendental k P.teeVal`, without a new rank or
+foam-spanning assumption. The proof checks the degree of every monomial
+`T^j b_S` and proves that a homogeneous T multiple has a homogeneous preimage.
+
+`reducedArcDegreeEquiv` identifies the exact homogeneous quotient with that
+existing graded piece. Composing with #338 gives `reducedHomEquiv`: the Hom
+module of the actual `FoamCat₀` category between matching objects shifted by
+`n` and `m` is linearly equivalent to `Arc₀.homDeg hT a b (m - n)`.
+`reducedHomEquiv_reduce` states its original representative formula. The
+quantum direct sums and category/dg composition compatibility remain open.
+No new sorry or axiom is introduced, and no discrepancy was found in F
+lines 1196–1200, 1206–1211 or 1229–1231.
+
+
 ## All-degree matching normal form and homogeneous reduction (k1d, #338)
 
 `MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
