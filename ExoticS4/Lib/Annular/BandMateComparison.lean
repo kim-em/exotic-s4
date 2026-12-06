@@ -26,7 +26,9 @@ variable {k : Type} [CommRing k] {C D : DGCat k}
 /-- A formal summand presented by a closed degree-zero projector. On finite
 foam complexes this supplies the strict retracts in F 1191–1195. -/
 structure ClosedProjector (C : DGCat k) where
+  /-- The ambient object containing the summand. -/
   obj : C.Obj
+  /-- The endomorphism projecting onto the summand. -/
   p : (C.Hom obj obj).V
   degree : p ∈ (C.Hom obj obj).deg 0 0
   closed : (C.Hom obj obj).d p = 0
