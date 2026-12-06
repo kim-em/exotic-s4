@@ -136,13 +136,19 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   `AnnularUnit.lean` now identifies the image of the empty foam identity with the scalar
   generator of the zero-foot arc cut.
 
+- `ReducedBand.lean` descends the actual planar stacking pairing to
+  `FoamCat₀`. The maps carry a degree-four parameter relation in either input
+  to the corresponding relation in the glued Hom. The pairing is linear in each
+  variable, acts on finite complexes by the signed `Pairing.tensor` construction,
+  and carries the natural reassociation foam to the reduced category.
+
 ## Remaining construction and later external input
 
 1. Construct the geometric annular dg category / Hom complex from cut presentations.
    `PlanarStack` and `CutCoherence` supply planar stacking and its natural
    associativity isomorphism, and `core P` retains orientations and the seam.
-   Unit cylinder isomorphisms, bending, and transverse-braiding comparisons remain
-   to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
+   Natural unit cylinder isomorphisms and the geometric bending and transverse-braiding
+   comparisons remain to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
    seam and supplies only a disk category, so that operation cannot be substituted
    for the annular category.
 2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
