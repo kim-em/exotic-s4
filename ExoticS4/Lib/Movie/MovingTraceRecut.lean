@@ -259,10 +259,14 @@ movie interpreter. All subbands use the same assignment of decorated
 diagrams to their physical end levels (F l.582–598). -/
 structure PlacedPlanarTrack (G : MovieTrace T V) (B : DiagramBoundary C₀)
     (motion : SpatialTransport V a C) (profile : SurfaceData V) where
+  /-- The decorated diagram belonging to each physical level of the track. -/
   diagram : ℝ → FramedDiagram P k B
+  /-- The still retains the entire germ of the moving trace at its cut. -/
   still : ∀ t, (G.trace t t (.identity (diagram t))).SameGerm
     (traceOn (motion.movingTrace profile) {t})
+  /-- The independently supplied planar template on the chosen subband. -/
   clip : ∀ l r, l ≤ r → AdditionalTemplate T B .planarIsotopy (diagram l) (diagram r)
+  /-- The interpreter of each planar template realizes that actual subband. -/
   realizes : ∀ l r (h : l ≤ r),
     (G.trace l r (.additional .planarIsotopy (clip l r h))).SameGerm
       (traceOn (motion.movingTrace profile) (Icc l r))
