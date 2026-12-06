@@ -563,15 +563,46 @@ preserves these induced orientations in both directions. This explicitly defines
 the link orientation induced by the *exterior boundary*. It does not assert its
 sign relative to a separately fixed ambient-sphere/ordered-normal convention.
 
-The global half-space atlas on the original punctured filling carrier is still
-missing: the continuation and the radial boundary models have not yet been
-assembled into one atlas. The comparison with the independently defined `Movie.linkOrientation`
-(ordered normal/radius kernel), its sphere-order sign convention, and the general relative tubular extension matching prescribed normal differential
-and complete collar germs also remain open. The existing whole-normal-bundle
-tubular existence theorem preserves the zero section, but its fibre compression
-does not by itself identify the prescribed normal differential or preserve full
-collar defining maps. These hypotheses have not been silently supplied. No new
-sorry or axiom is introduced, and no new false assertion in F l.590-598 was found.
+The global half-space atlas on the original punctured filling carrier is now
+constructed in `PuncturedSurface.lean`; see the global assembly note below.
+The comparison with the independently defined `Movie.linkOrientation`
+(ordered normal/radius kernel), its sphere-order sign convention, and the general
+relative tubular extension matching prescribed normal differential and complete
+collar germs remain open. The existing whole-normal-bundle tubular existence
+theorem preserves the zero section, but its fibre compression does not by itself
+identify the prescribed normal differential or preserve full collar defining maps.
+These hypotheses have not been silently supplied. No new sorry or axiom is
+introduced, and no new false assertion in F l.590-598 was found.
+
+### 6.3e Global punctured-carrier atlas (GM.0)
+
+`Movie/InputDefining.lean` restricts each original ball chart to an actual partial
+diffeomorphism and globalizes its squared-radius-minus-one equation without changing
+its germ on the closed ball. The negative and zero loci are exactly the original
+open input ball and input sphere. This uses Hausdorffness and second countability of
+the ambient manifold; the closed ambient manifolds used by GM.3/GM.6 satisfy both.
+
+`Movie/PuncturedSurface.lean` takes the negative product of those finitely many
+equations on the existing continuation. Pairwise disjointness of the closed balls
+makes its nonpositive locus **exactly** the original punctured carrier, including
+when there are no balls. Crucially, the radial tangent is in the kernel of the
+original surface defining map and has ball derivative two. This proves regularity
+of the scalar cut **on the continued surface**, instead of assuming it from ambient
+regularity. TauCeti's regular-sublevel atlas therefore gives one global half-space
+atlas on the actual carrier, with exactly the input spheres as boundary, smooth
+inclusion, injective inclusion differential, the unchanged tangent-kernel equation,
+and a continuous tangent-first orientation. `exists_fillingSurfaceAtlas` packages
+this construction; no compatible atlas or tubular data is supplied.
+
+`FillingCut.contMDiffOn_iff_coe` characterizes smooth maps into the assembled carrier
+by ambient smoothness, including at input boundaries. `Movie/CarrierTransport.lean`
+uses that theorem to restrict any specified ambient diffeomorphism to a genuine
+carrier diffeomorphism. Its `RealizesMotion.carrierDiffeomorph` adapter consumes the
+witness already provided by GM.3's `RelativeBallIsotopic` and GM.6's
+`SupportedMotion.transport`, with independently chosen atlases on both endpoints.
+This is a geometric carrier adapter, not a claim of movie classification or a
+replacement for GM.3 finiteness. The independent link-orientation comparison and
+the full prescribed-framing/collar converse are still outstanding.
 
 ### 6.4 Uniform time subdivision (GM.6a)
 
