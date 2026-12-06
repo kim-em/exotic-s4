@@ -90,7 +90,20 @@ theorem rowAugment_face (u sign : D) (hu : u * u = 0) (z : D × D) :
   dsimp [rowAugment, rowFace]
   linear_combination -(sign * z.2) * hu
 
+/-- The `(1,1)` face with opposite totalization signs has different images
+under the unsigned exchange. Its second coordinate records the second vertex dot. -/
+theorem unsigned_exchange_fails [CharZero D] (u : D) :
+    rowFace u (-1) (1, 0) ≠ -rowFace u (-1) (1, 0) := by
+  exact fun h => (show (-1 : D) ≠ 1 by norm_num) (by simpa [rowFace] using congrArg Prod.snd h)
+
 end BarRow
+
+/-- In quantum degree two the length-one word has coordinates in the inner
+and front slots. Its boundary has the two dot coefficients below. Contracting
+the front or inner bar keeps the corresponding other coordinate. -/
+theorem quantumTwo_cycle_recut (inner front : ℚ) :
+    (inner + front, -(inner + front)) = (0, 0) ↔ inner = -front := by
+  simp only [Prod.mk.injEq, neg_eq_zero, add_eq_zero_iff_eq_neg, and_self]
 
 /-- Homology-zero parallel cores carry the conjugation representation
 (X l.1811–1816, 1836–1839). These two based motions act in different orders. -/

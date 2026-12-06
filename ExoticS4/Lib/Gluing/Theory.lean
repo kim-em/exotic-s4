@@ -7,6 +7,8 @@ module
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Interfaces.Gl2Disk
 public import ExoticS4.Lib.Gluing.CutGeometry
+public import ExoticS4.Lib.Lasagna.SignedInputs
+public import Mathlib.Algebra.DirectSum.Decomposition
 
 /-!
 # Derived gluing (paper F)
@@ -34,7 +36,7 @@ comparison of product caps in F.10 still require the spatial disk action.
 
 namespace ExoticS4
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff BigOperators
 open TensorProduct Metric
 
 variable {k : Type}
@@ -103,13 +105,15 @@ structure MarkedCutCaps (k : Type) [Field k] (L : LasagnaTheory k) {X : ClosedSm
 
 namespace MarkedCutCaps
 
+open Lasagna.SignedInputs
+
 variable [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4} {o : X.Orientation}
     {cut : Cut X} {T : ThomModel} {face : FaceTheory k o cut T}
     (caps : MarkedCutCaps k L face)
 
-/-- The marked length-zero class, using the two actual bank restrictions at their
-common lifted cut tangle (F l.277–280, 692–698). -/
-noncomputable def pair (F : Filling L.algebra.H X o (SurfaceData.empty X))
+/-- The marked length-zero class in cap order, using the actual bank restrictions
+at their common lifted cut tangle (F l.277–280, 692–698). -/
+noncomputable def pairInCutOrder (F : Filling L.algebra.H X o (SurfaceData.empty X))
     (h : F.TransverseAt cut)
     (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X))) :
     (DGCat.barTensor caps.pos caps.neg).H :=
@@ -120,12 +124,69 @@ noncomputable def pair (F : Filling L.algebra.H X o (SurfaceData.empty X))
     (caps.markNeg t (F.restrictBank h .neg) (F.restrictBankLift h T lift .neg)
       (Filling.BankRestriction.restrict_matches h lift .neg))
 
+/-- The length-zero pairing read in the original enumeration of homogeneous
+labels of the given homological degrees (F l.203–206, 272–279). -/
+noncomputable def pairInOriginalOrder (caps : MarkedCutCaps k L face)
+    (F : Filling L.algebra.H X o (SurfaceData.empty X)) (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X)))
+    (degree : Fin F.n → ℤ) : (DGCat.barTensor caps.pos caps.neg).H :=
+  ((sign degree (Equiv.refl _) (F.bankOrder cut).val : ℤ) : k) • caps.pairInCutOrder F h lift
+
+/-- Extend the signed pairing to arbitrary labels by decomposing each into its
+finite set of homogeneous components (F l.199–209, 275–280).
+The chart, boundary links, exterior sheet and full lift are shared by all terms. -/
+noncomputable def pairByHomologicalDegree (caps : MarkedCutCaps k L face)
+    (grade : ∀ ℓ, ℤ → Submodule k (L.algebra.H ℓ))
+    (internal : ∀ ℓ, DirectSum.IsInternal (grade ℓ))
+    (F : Filling L.algebra.H X o (SurfaceData.empty X)) (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X))) :
+    (DGCat.barTensor caps.pos caps.neg).H := by
+  classical
+  let components := fun i : Fin F.n =>
+    letI := (internal (F.link i)).chooseDecomposition
+    DirectSum.decompose (grade (F.link i)) (F.label i)
+  exact ∑ degree ∈ Fintype.piFinset (fun i => (components i).support),
+    let G : Filling L.algebra.H X o (SurfaceData.empty X) :=
+      { F with label := fun i => (components i (degree i)).val }
+    caps.pairInOriginalOrder G ⟨h.balls_clear, h.sheet_transverse⟩ lift degree
+
+/-- The signed transverse reading in the internal homological grading of the
+chosen lasagna theory (F l.203–209, 275–280). -/
+noncomputable def pair (F : Filling L.algebra.H X o (SurfaceData.empty X))
+    (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X))) :
+    (DGCat.barTensor caps.pos caps.neg).H :=
+  caps.pairByHomologicalDegree L.algebra.grade L.algebra.grade_internal F h lift
+
+/-- With no labelled input balls, the signed pairing reduces to the sole original
+length-zero tensor (F l.275–280, X l.269–272). -/
+theorem pair_of_no_inputs (caps : MarkedCutCaps k L face)
+    (F : Filling L.algebra.H X o (SurfaceData.empty X)) (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X)))
+    (empty : F.n = 0) : caps.pair F h lift = caps.pairInCutOrder F h lift := by
+  classical
+  let : IsEmpty (Fin F.n) := ⟨fun i => Nat.not_lt_zero i.val (empty ▸ i.isLt)⟩
+  let d : Fin F.n → ℤ := fun _ => 0
+  have horder : (F.bankOrder cut).val = Equiv.refl _ := Equiv.ext fun i => isEmptyElim i
+  have huniv : (Finset.univ : Finset (Fin F.n → ℤ)) = {d} :=
+    Finset.ext fun f => ⟨fun _ => Finset.mem_singleton.mpr (funext (fun i => isEmptyElim i)),
+      fun _ => Finset.mem_univ _⟩
+  have hpair (label : ∀ i, L.algebra.H (F.link i)) :
+      caps.pairInOriginalOrder { F with label := label } ⟨h.balls_clear, h.sheet_transverse⟩
+        lift d = caps.pairInCutOrder F h lift := by
+    have hlabel : label = F.label := funext fun i => isEmptyElim i
+    subst label
+    simp [pairInOriginalOrder, horder]
+  simp only [pair, pairByHomologicalDegree, Fintype.piFinset_of_isEmpty, huniv, Finset.sum_singleton]
+  exact hpair _
+
 /-- Transverse coverage for the chosen closed manifold (F l.698–701, X l.273–280).
-The lift is on the exterior of the input balls, with its full boundary paths. -/
+The transverse representative is chosen with sign one. The lift is on the
+exterior of the input balls, with its full boundary paths. -/
 def HasReadings (L : LasagnaTheory k) {X : ClosedSmooth4} (o : X.Orientation)
     (cut : Cut X) (T : ThomModel) : Prop :=
   ∀ F : Filling L.algebra.H X o (SurfaceData.empty X),
-    ∃ G : Filling L.algebra.H X o (SurfaceData.empty X), F.Isotopic G ∧
+    ∃ G : Filling L.algebra.H X o (SurfaceData.empty X), F.SignedIsotopy L.algebra.grade G 1 ∧
       G.TransverseAt cut ∧
       Nonempty (FramedLift T (G.surface.pullback (Subtype.val : G.Exterior → X)))
 
@@ -193,13 +254,13 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
       (caps.pos.obj face.vacObj).deg 0 0
   /-- Transverse representatives and integral lifts on the chosen closed manifold. -/
   transverseReading : MarkedCutCaps.HasReadings L o cut thom
-  evalFilling_isotopic : ∀ F F', F.Isotopic F' →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+  evalFilling_isotopic : ∀ F F' (ε : ℤˣ), F.SignedIsotopy L.algebra.grade F' ε →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (G : BallFilling L.algebra.H (F.link i))
-    (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
-    L.algebra.ev G = F.label i →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+    (F' : Filling L.algebra.H X o (SurfaceData.empty X)) (ε : ℤˣ), G.IsInUnitBall →
+    F.SignedSubst L.algebra.grade i G F' ε → L.algebra.ev G = F.label i →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (v w : L.algebra.H (F.link i)),
     caps.evaluate transverseReading (F.updateLabel i (v + w)) =
@@ -255,6 +316,15 @@ theorem fromLasagna_cut (F : Filling L.algebra.H X o (SurfaceData.empty X))
     E.fromLasagna (L.cls F) = E.caps.pair F h lift :=
   (E.fromLasagna_cls F).trans (E.evalFilling_cut F h lift)
 
+/-- The skein map of an unlabelled transverse filling is the original length-zero
+pairing in the two caps (F l.275–280, X l.269–272). -/
+theorem fromLasagna_cut_noInputs (F : Filling L.algebra.H X o (SurfaceData.empty X))
+    (h : F.TransverseAt cut)
+    (lift : FramedLift E.thom (F.surface.pullback (Subtype.val : F.Exterior → X)))
+    (empty : F.n = 0) :
+    E.fromLasagna (L.cls F) = E.caps.pairInCutOrder F h lift :=
+  (E.fromLasagna_cut F h lift).trans (E.caps.pair_of_no_inputs F h lift empty)
+
 /-- The filling of `{f ≥ 0}` by `j` parallel torus pairs in a cap on that side: the value of
 `pos` on the filling `Filling.torusPairs`. -/
 noncomputable def torusPos (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
@@ -289,7 +359,7 @@ noncomputable abbrev ClosedEvaluation.V [Field k] {L : LasagnaTheory k} {X : Clo
 spatial disk algebra. Only a dg shadow is recorded: the disk turn (F l.1455-1546) as a dg
 functor that is a quasi-equivalence on morphisms. The homotopy-coherent action of framed little
 disks and of three-balls with exterior tangles has no statement in the present library. -/
-structure CoherentDiskAlgebra (k : Type) [Field k] (T : FunctorialGl2Theory k) where
+structure CoherentDiskAlgebra (k : Type) [Field k] (T : Gl2DiskTheory k) where
   /-- The disk turn by one pair of endpoints. -/
   turn : ∀ m : ℕ, DGCat.DGFunctor (T.disk m) (T.disk m)
   turn_ff : ∀ m, (turn m).IsQuasiFullyFaithful
@@ -359,7 +429,7 @@ with precisely the comparisons used in X. F l.284-286 explicitly separates the
 fixed-decomposition filling map from comparisons between decompositions. -/
 structure DerivedGluingTheory (k : Type) [Field k] where
   /-- The local undeformed gl₂ theory. -/
-  gl2 : FunctorialGl2Theory k
+  gl2 : Gl2DiskTheory k
   /-- The coherent disk algebra (dg shadow). -/
   disks : CoherentDiskAlgebra k gl2
   /-- The ordinary lasagna module. -/
