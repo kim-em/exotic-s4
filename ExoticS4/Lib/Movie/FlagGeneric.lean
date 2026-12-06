@@ -229,6 +229,35 @@ structure FlagBranchChart (A : FlagFamily M) (s : ℝ) (p : M) where
   interchange : ∀ᶠ z : FlagSourcePlane in 𝓝 0,
     ∀ i j : Fin 2, i ≠ j → (signed.chart (z.1, -z.2)).val.2 i = (signed.chart z).val.2 j
 
+namespace FlagBranchChart
+
+variable {A : FlagFamily M} {s : ℝ} {p : M}
+
+/-- Partial-diagonal projection equation with coordinates `((σ, v), ξ)`.
+Here `v` is the centered source coordinate of the separate sheet and `γ`
+represents the common projection of the resolved pair (S8 l.158). -/
+def sheetIncidence (b : FlagBranchChart A s p) (q : M) (γ : FlagSourcePlane → FlagProjectionSpace)
+    (z : (ℝ × FlagSourcePlane) × ℝ) : FlagProjectionSpace :=
+  let w := (z.1.1, z.2)
+  let source := chartAt FlagSourcePlane q
+  γ w - A.projection (b.reduced.time w) (source.symm (source q + z.1.2))
+
+/-- The MM8 incidence test (S8 l.158). The boundary derivative in `(σ, v)`
+is invertible. In addition, the implicit triple curve has nonzero time
+derivative in the inward `ξ` coordinate. These are independent conditions. -/
+def IsTransverseSheet (b : FlagBranchChart A s p) (q : M) : Prop :=
+  ∃ γ : FlagSourcePlane → FlagProjectionSpace,
+    ContDiffAt ℝ ∞ γ 0 ∧
+    (∀ᶠ z : FlagSourcePlane in 𝓝 0,
+      γ (z.1, z.2 ^ 2) = A.projection (b.signed.time z) ((b.signed.chart z).val.2 0)) ∧
+    let I := b.sheetIncidence q γ
+    ∃ L : (ℝ × FlagSourcePlane) ≃L[ℝ] FlagProjectionSpace,
+      fderiv ℝ (fun x => I (x, 0)) 0 = (L : _ →L[ℝ] _) ∧
+      let v := L.symm (-(fderiv ℝ I 0 (0, 1)))
+      fderiv ℝ b.reduced.time 0 (v.1, 1) ≠ 0
+
+end FlagBranchChart
+
 /-- Coordinates on the distinct double incidence with time as first coordinate. -/
 structure FlagDoubleTimeChart (A : FlagFamily M) (q : A.multiple 2) where
   /-- Coordinates of the actual two-sheet locus based at the given point. -/
@@ -347,7 +376,8 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
   | .branchThroughSheet =>
       ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
         A.projection c.parameter p = A.projection c.parameter q ∧
-        A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q
+        A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
+        ∃ b : FlagBranchChart A c.parameter p, b.IsTransverseSheet q
   | .doubleHeightCusp =>
       ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
         (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
@@ -401,6 +431,9 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
     ∀ b : FlagBranchChart A s p,
       (fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∨
         b.reduced.IsBranchFold ∨ b.reduced.IsHorizontal
+  branch_through_sheet_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ q ∈ A.core,
+    p ≠ q → A.IsBranch s p → ¬A.IsBranch s q → A.projection s p = A.projection s q →
+    ∃ b : FlagBranchChart A s p, b.IsTransverseSheet q
   finite_exceptional : (univ : Set (ExceptionalPoint A)).Finite
   separated_exceptional_times : Injective (fun q : ExceptionalPoint A => q.parameter)
 

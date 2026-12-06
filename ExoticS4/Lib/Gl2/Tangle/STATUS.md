@@ -733,8 +733,32 @@ Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
 `000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
 MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
 `k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
-`--+`, and its sweep representative and comparison remain open. The obstruction
-uses the explicit Gaussian maps and has no `sorryAx` dependency.
+`--+`, and its sweep representative and comparison remain open.
+
+`SweepAround/R3HomotopyObstruction.lean` shows that every map in the Gaussian
+homotopy class has the same invertible `110 → 101` entry. In the external
+cohomological grading of `positiveSweepExternalDegree` that entry drops from
+`0` to `-1`. Every homotopy term at that entry either vanishes by cube
+support or involves a negative quantum degree between two circle-free
+matchings, where the matching lattice normal form gives zero. Consequently,
+nondecreasing external cohomological degree is impossible in this homotopy
+class over a nontrivial coefficient ring. The check introduces no admissions.
+
+In MWW (3.3), the passage from the internal thick state at `110` to the
+internal parallel state at `101` is green. MWW lines 677–683 allow a decrease
+of internal homological degree on that component. In the Lean crossing
+complex it increases the internal cohomological degree from `-1` to `0`.
+Reading the MWW inequality in this convention therefore requires reversing
+the cohomological inequality. `positiveInv_sweep_filtered_neg` proves that the
+existing positive Gaussian map is filtered after negating the external
+cohomological degree. Its chain degree leaves four entries to check, and the
+actual Gaussian projection and inclusion force all four to vanish. Thus the
+positive homotopy class has a representative with the translated filtration.
+The exact comparison with the paper's `y = 0` coefficients remains open.
+
+MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
+Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
+Definition 3.6 (lines 466–473).
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
