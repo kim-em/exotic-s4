@@ -104,6 +104,7 @@ import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
 import ExoticS4.Lib.Gl2.Tangle.CxCancelEntries
+import ExoticS4.Lib.Gl2.Tangle.CxCone
 import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
@@ -115,6 +116,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
+import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
@@ -461,6 +463,8 @@ import ExoticS4.Lib.Movie.CommonSurfaceModel
 import ExoticS4.Lib.Movie.ComponentTwist
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.CornerCollar
+import ExoticS4.Lib.Movie.CornerPasting
 import ExoticS4.Lib.Movie.CriticalHeights
 import ExoticS4.Lib.Movie.CutCollarField
 import ExoticS4.Lib.Movie.CutMorse
@@ -579,6 +583,7 @@ import ExoticS4.Lib.Strict.BarCompose
 import ExoticS4.Lib.Strict.BarComposeMap
 import ExoticS4.Lib.Strict.BarEndpoint
 import ExoticS4.Lib.Strict.BarFirst
+import ExoticS4.Lib.Strict.BarFirstCone
 import ExoticS4.Lib.Strict.BarPushforward
 import ExoticS4.Lib.Strict.BarReassociate
 import ExoticS4.Lib.Strict.BarReassociateLinear
@@ -594,6 +599,8 @@ import ExoticS4.Lib.Strict.BarTensorShuffleAssoc
 import ExoticS4.Lib.Strict.BarTensorShuffleUnit
 import ExoticS4.Lib.Strict.BarTransferSigns
 import ExoticS4.Lib.Strict.BarUnit
+import ExoticS4.Lib.Strict.BarUnitEquivalences
+import ExoticS4.Lib.Strict.BarUnitTriangle
 import ExoticS4.Lib.Strict.Bimodule
 import ExoticS4.Lib.Strict.BimoduleTwist
 import ExoticS4.Lib.Strict.Cofree
@@ -717,6 +724,7 @@ import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
