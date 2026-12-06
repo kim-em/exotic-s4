@@ -13,6 +13,7 @@ import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.CyclicRecut
 import ExoticS4.Lib.Annular.IdentityBandCut
 import ExoticS4.Lib.Annular.IdentitySector
+import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.Normalization
 import ExoticS4.Lib.Annular.OrientedCore
 import ExoticS4.Lib.Annular.PlanarStack
@@ -44,6 +45,7 @@ import ExoticS4.Lib.ArcGroup.Reduction.Standard
 import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
+import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJetTangent
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamContraction
 import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamResolution
@@ -60,10 +62,12 @@ import ExoticS4.Lib.ArcGroup.Unipotent.PGL2JetComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialDeRham
 import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialFormsBasis
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
+import ExoticS4.Lib.ArcGroup.Unipotent.RankTwoJetTangent
 import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetCoordinates
 import ExoticS4.Lib.ArcGroup.Unipotent.VectorFirst
 import ExoticS4.Lib.ArcGroup.Unipotent.Weights
+import ExoticS4.Lib.ArcGroup.Unipotent.WeilTangent
 import ExoticS4.Lib.ArcGroup.WeightInverse
 import ExoticS4.Lib.Gl2.Arc
 import ExoticS4.Lib.Gl2.Basis
@@ -118,6 +122,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
@@ -127,6 +132,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9
 import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
@@ -135,6 +141,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
@@ -166,6 +173,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.OneCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeBasic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
@@ -590,6 +598,8 @@ import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
+import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
+import ExoticS4.Paper.Manifold.FiberGeneration
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
@@ -629,6 +639,10 @@ import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
+import ExoticS4.Paper.Manifold.SeamZero
+import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
+import ExoticS4.Paper.Manifold.SeamZeroFilling
+import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySlots
@@ -652,6 +666,7 @@ import ExoticS4.Paper.PlanarHom.Cycle
 import ExoticS4.Paper.PlanarHom.Degree
 import ExoticS4.Paper.PlanarHom.GradedTransfer
 import ExoticS4.Paper.PlanarHom.ListEnds
+import ExoticS4.Paper.PlanarHom.MatchingFoamCutModel
 import ExoticS4.Paper.PlanarHom.Model
 import ExoticS4.Paper.PlanarHom.Propagation
 import ExoticS4.Paper.PlanarHom.Recovery

@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 /-!
 # Time reversal of Reidemeister clips
 
-R1/R2 and negative R3 clips, including placements and concatenations, have a computed reversed
+R1/R2 and uniform-sign R3 clips, including placements and concatenations, have a computed reversed
 movie whose map is the specified homotopy inverse. Morse events are excluded:
 a birth/death is not a homotopy equivalence. Adjoint formulas for Morse events
 require the contravariant degree conventions, not this inverse theorem.
@@ -53,6 +53,8 @@ def reverse {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → Reideme
   | .r2ParallelInsert => .r2ParallelRemove
   | .r3NegativeForward => .r3NegativeBackward
   | .r3NegativeBackward => .r3NegativeForward
+  | .r3PositiveForward => .r3PositiveBackward
+  | .r3PositiveBackward => .r3PositiveForward
 
 /-- The event reversal is involutive at the syntactic level. -/
 @[simp] theorem reverse_reverse {C : Type} {D E : Diagram P k C}
@@ -71,6 +73,8 @@ theorem map_reverse_comp {C : Type} {D E : Diagram P k C} :
   | .r2ParallelInsert => .of_eq map_parallelRoundTrip
   | .r3NegativeForward => map_negativeR3LeftRoundTrip
   | .r3NegativeBackward => map_negativeR3RightRoundTrip
+  | .r3PositiveForward => map_positiveR3LeftRoundTrip
+  | .r3PositiveBackward => map_positiveR3RightRoundTrip
 
 /-- An explicit equivalence containing exactly the event and reversed-event maps. -/
 def timeEquiv {C : Type} {D E : Diagram P k C} (e : ReidemeisterEvent D E) :

@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
+public import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 public import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 public import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 public import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
@@ -16,10 +17,9 @@ collects those actual clips, retains their specified cancellation maps, and
 extends their comparisons through arbitrary exteriors and quantum offsets.
 Every admissible state of the reduced clip has coefficient +1.
 
-The four remaining `CertificateTarget`s amount to exactly two base obligations:
-the unshifted strand and the two-strand matching. No foam spanning theorem is
-assumed or constructed here. This does not assert the blue-oriented geometric
-variants, the mirrored ETW dictionary, or a realization of framing twists.
+The four `CertificateTarget`s now use the proved strand and two-strand matching
+Hom equivalences from #323. The signed evaluator still supplies the geometric
+blue-orientation, mirror, and framing comparisons.
 -/
 
 @[expose] public noncomputable section
@@ -165,5 +165,49 @@ theorem mm2_certificate_iff : MM2.CertificateTarget (P := P) (k := k) ↔
 /-- Both R2 time orders and both alignments use one identical matching bound. -/
 theorem mm3_mm4_certificate_iff : MM3.CertificateTarget (P := P) (k := k) ↔
     MM4.CertificateTarget (P := P) (k := k) := Iff.rfl
+
+/-- The reduced endomorphisms of all eight clips are spanned by the identity
+in the original generated lattice (Bar-Natan Lemma 8.6, l.1766–1768). -/
+theorem reduced_scalar : (c : Case) →
+    (f : reducedObject (P := P) (k := k) c ⟶ reducedObject c) →
+      ∃ a : k, f = a • 𝟙 (reducedObject c)
+  | .mm1Positive | .mm2Positive => FoamCat.curlStrand_scalar 1
+  | .mm1Negative | .mm2Negative => FoamCat.curlStrand_scalar (-1)
+  | .mm3Antiparallel | .mm3Parallel | .mm4Antiparallel | .mm4Parallel =>
+      FoamCat.swapArcs_scalar 0
+
+/-- The local single-term certificate for each of the eight actual integral clips. -/
+def integralSimple [CharZero R] (c : Case) :
+    Cx.SimpleLocalHom (k := ℤ) (Cx.single (reducedObject (P := P) (k := ℤ) c) 0)
+      (Cx.single (reducedObject c) 0) :=
+  FoamCat.identitySimple _ (reduced_scalar c) Int.cast_injective 0
+
+/-- The two clips have coordinate +1 in the actual integral Hom line.
+The previously computed raw coefficients give this by faithful descent. -/
+theorem integral_coefficients [CharZero R] (c : Case) :
+    (integralSimple (P := P) c).coefficient
+        ((reduction c).bend ((moving c).map ReidemeisterEvent.map)) = 1 ∧
+      (integralSimple (P := P) c).coefficient
+        ((reduction c).bend ((stationary c).map ReidemeisterEvent.map)) = 1 :=
+  ⟨(FoamCat.identityHomEquiv_eq_one_iff _ (reduced_scalar c) Int.cast_injective _
+      (fun _ => false) (fun _ _ => rfl)).mpr (moving_coefficient c _ (fun _ _ => rfl)),
+    (FoamCat.identityHomEquiv_eq_one_iff _ (reduced_scalar c) Int.cast_injective _
+      (fun _ => false) (fun _ _ => rfl)).mpr (stationary_coefficient c _ (fun _ _ => rfl))⟩
+
+/-- Discharge both sign-specific bounds in the original MM1 certificate target. -/
+theorem mm1_integral_certificate [CharZero R] : MM1.CertificateTarget (P := P) (k := ℤ) :=
+  ⟨FoamCat.curlStrand_integral_certificate 1, FoamCat.curlStrand_integral_certificate (-1)⟩
+
+/-- The same strand bounds discharge the original MM2 target. -/
+theorem mm2_integral_certificate [CharZero R] : MM2.CertificateTarget (P := P) (k := ℤ) :=
+  mm2_certificate_iff.mpr (mm1_certificate_iff.mp mm1_integral_certificate)
+
+/-- The degree-zero matching bound discharges the original MM3 target. -/
+theorem mm3_integral_certificate [CharZero R] : MM3.CertificateTarget (P := P) (k := ℤ) :=
+  FoamCat.swapArcs_integral_certificate 0
+
+/-- The same matching bound discharges the original MM4 target. -/
+theorem mm4_integral_certificate [CharZero R] : MM4.CertificateTarget (P := P) (k := ℤ) :=
+  mm3_mm4_certificate_iff.mp mm3_integral_certificate
 
 end ExoticS4.Gl2.Tangle.Movie.TypeI
