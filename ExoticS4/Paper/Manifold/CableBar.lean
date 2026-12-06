@@ -159,9 +159,10 @@ private theorem isOpenEmbedding_rightHeight : IsOpenEmbedding rightHeight :=
   (isOpen_Ioo.isOpenEmbedding_subtypeVal (s := (Ioo (-2 : ℝ) 2))).of_comp rightHeight
     isOpen_Ioo.isOpenEmbedding_subtypeVal
 
-/-- The two copies of the filled seam collar inside the cable product. -/
+/-- The negative end of the filled seam collar inside the cable product. -/
 def leftEnd : Section × Band → Cylinder := Prod.map id leftHeight
 
+/-- The positive end of the filled seam collar inside the cable product. -/
 def rightEnd : Section × Band → Cylinder := Prod.map id rightHeight
 
 theorem isOpenEmbedding_leftEnd : IsOpenEmbedding leftEnd :=
@@ -180,7 +181,9 @@ theorem disjoint_ends : Disjoint (range leftEnd) (range rightEnd) := by
 Table 2 matches into the coordinates of the filled C seam. The collars used
 for the Hausdorff gluing also need suitable tapering (X l.619–623). -/
 structure EndCollars where
+  /-- The B-end seam collar with the transported product parameters. -/
   left : Section × Band → OSpace
+  /-- The C-end seam collar with the product parameters. -/
   right : Section × Band → OSpace
   left_open : IsOpenEmbedding left
   right_open : IsOpenEmbedding right
