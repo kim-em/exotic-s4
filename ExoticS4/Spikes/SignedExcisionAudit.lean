@@ -108,6 +108,14 @@ theorem dotCone_residue {k : Type*} [CommRing k] (s t : DualNumber k)
     (hs : ε * s = ε) : (s - t * ε).fst = 1 := by
   simpa [DualNumber.snd_mul] using congrArg TrivSqZeroExt.snd hs
 
+/-- F l.659–686. On three normalized bar directions of lengths i,j,k, the
+short path swaps j,k and then moves i past both. The long path performs the
+three individual swaps. Both orient every summand in the same way. -/
+theorem threeSeam_pentagon_sign (i j k : ℕ) :
+    (-1 : ℤ) ^ (j * k) * (-1) ^ (i * (k + j)) =
+      (-1) ^ (i * j) * (-1) ^ (i * k) * (-1) ^ (j * k) := by
+  simp only [Nat.mul_add, pow_add, mul_comm, mul_assoc]
+
 /-- F l.561–576, 664–686. In the length-three dot complex, the nullhomotopy
 of the triple composite lifts the preceding nullhomotopy across a second dot.
 Every resulting fourfold bracket value has scalar part one. -/
