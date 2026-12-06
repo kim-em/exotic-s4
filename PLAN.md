@@ -437,7 +437,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | II.16 | Lemma 6.3 X l.3244-3272 | `VacuumSewing.Wvert` | same | D | M-L | II.15 | todo | NO SEPARATE STATEMENT |
 | II.17 | Lemma 6.4 X l.3274-3375 | `VacuumSewing.Wvert` | same | D | L | II.8, II.15 | todo | NO SEPARATE STATEMENT |
 | II.18 | Proposition 6.5 X l.3376-3420 | `VacuumSewing.prop_6_5`, `.prop_6_5_qi` | same | D+F | L | II.14-II.17 | todo | |
-| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.Wmid`, `.WvertA`, `.extendD`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | in-progress (agy-R19: risk spike R19) | proof structure checked in `blueprint/sec5-6.md`, Section 4; uses `exists_mem_of_subsingleton_localizedModule`, `two_mul_sq_eq_zero_of_belt` |
+| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.Wmid`, `.WvertA`, `.extendD`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | partial; [R19 REPAIR](blueprint/spikes/R19.md), TRL 4 → 5 for the common-prime denominator step; geometric pairing and dg support/fraction inputs open | proof structure checked in `blueprint/sec5-6.md`, Section 4; uses `exists_mem_of_subsingleton_localizedModule`, `two_mul_sq_eq_zero_of_belt` |
 | II.20 | Lemma 6.7 X l.3549-3718 | `VacuumSewing.vertFromMid` | same | D | L | II.15, II.3 | todo | NO SEPARATE STATEMENT |
 | II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vertFromMid`, `.kO`, `.torusN`, `VacuumSewing.vert` (composite of `prop_6_5`, `extendD`, `undoLocMid`, `vertFromMid` on cohomology), `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | todo | see `blueprint/sec5-6.md`, Section 5 |
 
