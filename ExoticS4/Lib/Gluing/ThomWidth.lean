@@ -190,6 +190,7 @@ theorem sliceCollapse_fiber {N : Type} [TopologicalSpace N] (e : OnePoint E2 ≃
       (p.lift.collapse.comp (G.sliceMap t hs)) ⁻¹' {((0 : E2) : OnePoint E2)} :=
   Set.ext fun _ => e.injective.eq_iff
 
+/-- Product charts on the two circle coordinates of the cut torus (X l.2228–2235). -/
 local instance : ChartedSpace SweepNormal (Circle × Circle) :=
   prodChartedSpace (EuclideanSpace ℝ (Fin 1)) Circle (EuclideanSpace ℝ (Fin 1)) Circle
 
