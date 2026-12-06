@@ -21,31 +21,40 @@ open scoped TensorProduct
 
 variable {B : Type*} [Fintype B] (h : B → ℤ) {n : ℕ}
 
+/-- The sign of an unordered pair in two orderings, by their position keys
+(F l.203–206). -/
+def pairSignOfPositions (a b : B → ℕ) : Sym2 B → ℤˣ :=
+  Sym2.lift ⟨fun x y =>
+    if h x % 2 = 1 ∧ h y % 2 = 1 ∧
+      (a x < a y ∧ b y < b x ∨ a y < a x ∧ b x < b y)
+    then -1 else 1, fun x y => by grind⟩
+
+/-- The sign on all input balls, using position keys that need not be consecutive. -/
+def signOfPositions (a b : B → ℕ) : ℤˣ := ∏ p, pairSignOfPositions h a b p
+
 /-- An unordered pair contributes −1 precisely if both degrees are odd and
 the two enumerations put these balls in opposite orders. -/
 def pairSign (a b : Fin n ≃ B) : Sym2 B → ℤˣ :=
-  Sym2.lift ⟨fun x y =>
-    if h x % 2 = 1 ∧ h y % 2 = 1 ∧
-      (a.symm x < a.symm y ∧ b.symm y < b.symm x ∨ a.symm y < a.symm x ∧ b.symm x < b.symm y)
-    then -1 else 1, fun x y => by grind⟩
+  pairSignOfPositions h (Fin.val ∘ a.symm) (Fin.val ∘ b.symm)
 
 /-- Koszul sign from the order `a` to the order `b`. Each unordered pair is counted once. -/
-def sign (a b : Fin n ≃ B) : ℤˣ := ∏ p, pairSign h a b p
+def sign (a b : Fin n ≃ B) : ℤˣ := signOfPositions h (Fin.val ∘ a.symm) (Fin.val ∘ b.symm)
 
 omit [Fintype B] in
 private theorem pairSign_self (a : Fin n ≃ B) (p : Sym2 B) : pairSign h a a p = 1 :=
   p.ind fun x y => by
-    simp only [pairSign, Sym2.lift_mk]
+    simp only [pairSign, pairSignOfPositions, Sym2.lift_mk, Function.comp_apply]
     split_ifs <;> grind
 
 @[simp] theorem sign_self (a : Fin n ≃ B) : sign h a a = 1 := by
-  simp [sign, pairSign_self]
+  change ∏ p, pairSign h a a p = 1
+  simp [pairSign_self]
 
 omit [Fintype B] in
 private theorem pairSign_comp (a b c : Fin n ≃ B) (p : Sym2 B) :
     pairSign h a c p = pairSign h b c p * pairSign h a b p :=
   p.ind fun x y => by
-    simp only [pairSign, Sym2.lift_mk]
+    simp only [pairSign, pairSignOfPositions, Sym2.lift_mk, Function.comp_apply]
     by_cases hxy : x = y
     · simp [hxy]
     · have ha := a.symm.injective.ne hxy
@@ -56,7 +65,8 @@ private theorem pairSign_comp (a b c : Fin n ≃ B) (p : Sym2 B) :
 /-- A third enumeration gives the same sign as two successive changes. -/
 theorem sign_comp (a b c : Fin n ≃ B) :
     sign h a c = sign h b c * sign h a b := by
-  simp only [sign, pairSign_comp h a b c, Finset.prod_mul_distrib]
+  change ∏ p, pairSign h a c p = (∏ p, pairSign h b c p) * ∏ p, pairSign h a b p
+  simp only [pairSign_comp h a b c, Finset.prod_mul_distrib]
 
 variable (k : Type*) [CommRing k] (M : B → Type*) [∀ i, AddCommGroup (M i)] [∀ i, Module k (M i)]
 
