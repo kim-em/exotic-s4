@@ -373,11 +373,7 @@ private theorem recast_tube_eq {T : ThomModel} {W : Type} [TopologicalSpace W]
   subst S'
   rfl
 
-/-- The pairwise disjoint translates of the arc rectangles give an integral
-lift for the actual polygon parallels. The product uses the normal projection
-and extension by the vacuum keeps every time outside the cap constant
-(X l.231–237, 8164–8169, F l.220–228). -/
-def placedLift {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) :
+private def placedLiftInChart {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) :
     {L : FramedLift T (torusSurface cap.ι j) //
       L.tube ⊆ range cap.ι ∧
         ∀ t x, x ∉ range cap.ι → L.path (t, x) = T.zero} := by
@@ -401,6 +397,18 @@ def placedLift {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) 
   · intro t x hx
     exact FramedLift.extendVacuum_path_off _ _ _ _ _ t
       (fun h => hx (placed_subset_range cap j h))
+
+/-- The product of the disjoint joining rectangles with the torus gives a lift
+of the parallel pairs. Its tube and entire path are supported in the closed
+radius-one cap used to form the exterior (X l.231–237, 429–434, 8164–8169,
+F l.220–228). -/
+def placedLift {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) :
+    {L : FramedLift T (torusSurface cap.pairsChart.ι j) //
+      L.tube ⊆ cap.closedDisk ∧
+        ∀ t x, x ∉ cap.closedDisk → L.path (t, x) = T.zero} :=
+  let L := placedLiftInChart cap.pairsChart T j
+  ⟨L.val, L.property.1.trans cap.pairsChart_range_subset_closedDisk,
+    fun t x hx => L.property.2 t x (fun h => hx (cap.pairsChart_range_subset_closedDisk h))⟩
 
 end TorusPairsLift
 end ExoticS4

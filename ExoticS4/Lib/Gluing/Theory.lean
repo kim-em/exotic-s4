@@ -58,7 +58,7 @@ theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmoot
       j).IsPositive cut := by
   refine ⟨?_, fun i => i.elim0⟩
   rintro x ⟨p, -, rfl⟩
-  exact h p
+  exact h (p.1, torusPairsDisk p.2)
 
 /-- **Nodes F.7, F.8(1)**: the lifted one-colour tangle category `C(M)` of a closed cutting face
 (F l.231-236, 313-376), with its objects coming from actual links.
