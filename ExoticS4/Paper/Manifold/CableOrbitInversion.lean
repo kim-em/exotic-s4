@@ -1,0 +1,430 @@
+module
+
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.Analysis.Complex.Conformal.Moebius
+public import TauCeti.Analysis.Complex.UnitDisc.Cylinder
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+
+/-!
+# Exchanging the two ends of a cable orbit annulus
+
+The ordinary puncture and the outside end are exchanged by the two ordinary
+matches of bar 67 (X l.605, 619–623). After the ordinary punctures are moved to
+the centers of unit disks, the cone marks have radii (4/9) and (12/13).
+The radial change below exchanges the ends and agrees with complex inversion
+near the cone marks when combined with angular reversal.
+-/
+
+set_option autoImplicit false
+
+open Set Topology
+
+namespace ExoticS4.KnotBar.CableBar
+
+noncomputable section
+
+/-- The product of the two cone radii after centering at the ordinary punctures. -/
+def inversionScale : ℝ := 16 / 39
+
+private theorem inversionScale_pos : 0 < inversionScale := by
+  norm_num [inversionScale]
+
+private def radialDenominator (r : ℝ) : ℝ :=
+  max r (inversionScale * (1 + r / 10))
+
+private theorem radialDenominator_pos {r : ℝ} (hr : 0 ≤ r) :
+    0 < radialDenominator r :=
+  lt_of_lt_of_le (mul_pos inversionScale_pos (by linarith)) (le_max_right _ _)
+
+private def upperEndFactor (r : ℝ) : ℝ :=
+  min 1 (2 * (1 - r))
+
+/-- Reverse the radius, sending radius zero to one and one to zero. In the
+middle interval around the B cone radius this is exactly ( (16/39)/r ). -/
+def invertedRadius (r : ℝ) : ℝ :=
+  inversionScale / radialDenominator r * upperEndFactor r
+
+private theorem continuousOn_invertedRadius :
+    ContinuousOn invertedRadius (Icc (0 : ℝ) 1) :=
+  (continuousOn_const.div
+    (show ContinuousOn radialDenominator (Icc (0 : ℝ) 1) from by
+      unfold radialDenominator
+      fun_prop)
+    (fun _ hr ↦ (radialDenominator_pos hr.left).ne')).mul
+    (show ContinuousOn upperEndFactor (Icc (0 : ℝ) 1) from by
+      unfold upperEndFactor
+      fun_prop)
+
+@[simp] theorem invertedRadius_zero : invertedRadius 0 = 1 := by
+  norm_num [invertedRadius, radialDenominator, upperEndFactor, inversionScale, max_def, min_def]
+
+@[simp] theorem invertedRadius_one : invertedRadius 1 = 0 := by
+  norm_num [invertedRadius, upperEndFactor]
+
+private theorem strictAntiOn_invertedRadius : StrictAntiOn invertedRadius (Icc (0 : ℝ) 1) := by
+  intro r hr s hs h
+  have hden : radialDenominator r < radialDenominator s :=
+    max_lt_max h (mul_lt_mul_of_pos_left (by linarith) inversionScale_pos)
+  have hquot : inversionScale / radialDenominator s < inversionScale / radialDenominator r :=
+    div_lt_div_of_pos_left inversionScale_pos (radialDenominator_pos hr.1) hden
+  have hf : upperEndFactor s ≤ upperEndFactor r :=
+    min_le_min_left _ (by linarith)
+  have hfr : 0 < upperEndFactor r := lt_min (by norm_num) (by linarith [hs.2])
+  have hmul := mul_le_mul_of_nonneg_left hf
+    (div_nonneg inversionScale_pos.le (radialDenominator_pos hs.1).le)
+  exact hmul.trans_lt (mul_lt_mul_of_pos_right hquot hfr)
+
+private theorem mapsTo_invertedRadius : MapsTo invertedRadius (Icc (0 : ℝ) 1) (Icc 0 1) := by
+  intro r hr
+  have h := strictAntiOn_invertedRadius.antitoneOn
+  simpa using And.intro (h hr (show (1 : ℝ) ∈ Icc 0 1 by norm_num) hr.2)
+    (h (show (0 : ℝ) ∈ Icc 0 1 by norm_num) hr hr.1)
+
+private def closedRadiusInversion : Icc (0 : ℝ) 1 ≃ₜ Icc (0 : ℝ) 1 := by
+  let f : Icc (0 : ℝ) 1 → Icc (0 : ℝ) 1 := fun r ↦
+    ⟨invertedRadius r, mapsTo_invertedRadius r.property⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro r s h
+      exact Subtype.ext
+        ((strictAntiOn_invertedRadius.injOn r.property s.property) (congrArg Subtype.val h))
+    · intro s
+      have hs : s.val ∈ Icc (invertedRadius 1) (invertedRadius 0) := by
+        simpa only [invertedRadius_zero, invertedRadius_one] using s.property
+      obtain ⟨r, hr, he⟩ :=
+        intermediate_value_Icc' (zero_le_one' ℝ) continuousOn_invertedRadius hs
+      exact ⟨⟨r, hr⟩, Subtype.ext he⟩
+  exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf)
+    ((continuousOn_invertedRadius.comp_continuous
+      continuous_subtypeVal Subtype.property).subtype_mk _)
+
+private theorem invertedRadius_mem_Ioo (r : Icc (0 : ℝ) 1) :
+    r.val ∈ Ioo (0 : ℝ) 1 ↔ (closedRadiusInversion r).val ∈ Ioo (0 : ℝ) 1 := by
+  change _ ↔ invertedRadius r.val ∈ Ioo (0 : ℝ) 1
+  constructor
+  · intro hr
+    have h := strictAntiOn_invertedRadius
+    simpa using And.intro (h r.property (show (1 : ℝ) ∈ Icc 0 1 by norm_num) hr.right)
+      (h (show (0 : ℝ) ∈ Icc 0 1 by norm_num) r.property hr.left)
+  · intro hr
+    exact ⟨lt_of_le_of_ne r.property.left (by
+      intro he
+      simpa [← he] using hr.2),
+      lt_of_le_of_ne r.property.right (by
+        intro he
+        simpa [he] using hr.1)⟩
+
+private def openInClosed :
+    Ioo (0 : ℝ) 1 ≃ₜ { r : Icc (0 : ℝ) 1 // r.val ∈ Ioo (0 : ℝ) 1 } where
+  toFun r := ⟨⟨r, r.property.left.le, r.property.right.le⟩, r.property⟩
+  invFun r := ⟨r.val.val, r.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+  continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+
+/-- The radial homeomorphism interchanging the two ends of the annulus. -/
+def radiusInversion : Ioo (0 : ℝ) 1 ≃ₜ Ioo (0 : ℝ) 1 :=
+  openInClosed.trans
+    ((closedRadiusInversion.subtype invertedRadius_mem_Ioo).trans openInClosed.symm)
+
+@[simp] theorem radiusInversion_val (r : Ioo (0 : ℝ) 1) :
+    (radiusInversion r).val = invertedRadius r := rfl
+
+/-- The radial homeomorphism is exact inversion on an open neighborhood of the B cone radius. -/
+theorem invertedRadius_eq_div {r : ℝ} (hr : 11 / 25 < r) (hs : r < 1 / 2) :
+    invertedRadius r = inversionScale / r := by
+  have hmax : inversionScale * (1 + r / 10) ≤ r := by
+    dsimp [inversionScale]
+    linarith
+  have hmin : 1 ≤ 2 * (1 - r) := by linarith
+  rw [invertedRadius, radialDenominator, upperEndFactor,
+    max_eq_left hmax, min_eq_left hmin, mul_one]
+
+@[simp] theorem invertedRadius_cone : invertedRadius (4 / 9) = 12 / 13 := by
+  rw [invertedRadius_eq_div (by norm_num) (by norm_num)]
+  norm_num [inversionScale]
+
+open Metric TauCeti
+
+private abbrev PuncturedDisc := ↥(ball (0 : ℂ) 1 \ {0})
+
+/-- Angular reversal and radial inversion interchange the ends of the punctured
+disc. In the region containing the marked cone the formula is complex inversion. -/
+def puncturedDiscInversion : PuncturedDisc ≃ₜ PuncturedDisc :=
+  Complex.UnitDisc.puncturedPolar.trans
+    (((Homeomorph.inv Circle).prodCongr radiusInversion).trans
+      Complex.UnitDisc.puncturedPolar.symm)
+
+/-- On a band about the cone point the end exchange is the holomorphic inversion
+with scale equal to the product of the cone radii (X l.619–623). -/
+theorem puncturedDiscInversion_eq_div (z : PuncturedDisc)
+    (hr : 11 / 25 < ‖z.val‖) (hs : ‖z.val‖ < 1 / 2) :
+    (puncturedDiscInversion z).val = (inversionScale : ℂ) / z.val := by
+  have hz : z.val ≠ 0 := by simpa using z.property.right
+  change (Complex.UnitDisc.puncturedPolar.symm
+    (((Complex.UnitDisc.puncturedPolar z).1)⁻¹,
+      radiusInversion (Complex.UnitDisc.puncturedPolar z).2)).val = _
+  simp only [Complex.UnitDisc.puncturedPolar_symm_apply, radiusInversion_val,
+    Complex.UnitDisc.puncturedPolar_apply_snd, invertedRadius_eq_div hr hs, Circle.coe_inv,
+    Complex.UnitDisc.puncturedPolar_apply_fst, Complex.real_smul, Complex.ofReal_div,
+    Complex.ofReal_inv, mul_inv_rev]
+  field_simp [Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz)]
+
+private def normalizeDisk (c : ℂ) (r : ℝ) (hr : 0 < r) :
+    ball c r ≃ₜ Complex.UnitDisc where
+  toFun z := Complex.UnitDisc.mk ((z.val - c) / (r : ℂ)) (by
+    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le, div_lt_one hr]
+    exact dist_eq_norm z.val c ▸ z.property)
+  invFun z := ⟨(r : ℂ) * (z : ℂ) + c, by
+    rw [mem_ball, dist_eq_norm, add_sub_cancel_right, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg hr.le, mul_lt_iff_lt_one_right hr]
+    exact z.norm_lt_one⟩
+  left_inv z := by
+    apply Subtype.ext
+    change (r : ℂ) * ((z.val - c) / (r : ℂ)) + c = z.val
+    rw [mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hr.ne'), sub_add_cancel]
+  right_inv z := by
+    apply Complex.UnitDisc.coe_injective
+    change (((r : ℂ) * (z : ℂ) + c) - c) / (r : ℂ) = z
+    simp [Complex.ofReal_ne_zero.mpr hr.ne']
+  continuous_toFun := Complex.UnitDisc.isEmbedding_coe.continuous_iff.mpr
+    ((continuous_subtypeVal.sub continuous_const).div_const _)
+  continuous_invFun := ((continuous_const.mul Complex.UnitDisc.continuous_coe).add
+    continuous_const).subtype_mk _
+
+private def puncturedDiscCoordinates (c : ℂ) (r : ℝ) (hr : 0 < r)
+    (a : ball c r) :
+    ↥(ball c r \ {a.val}) ≃ₜ PuncturedDisc :=
+  let n := normalizeDisk c r hr
+  let e := n.trans (unitDiscMoebiusHomeomorph (n a))
+  let h := e.subtype (p := fun z : ball c r ↦ z.val ≠ a.val)
+    (q := fun z : Complex.UnitDisc ↦ (z : ℂ) ≠ 0) (by
+    intro z
+    change z.val ≠ a.val ↔ (unitDiscMoebiusHomeomorph (n a) (n z) : ℂ) ≠ 0
+    rw [unitDiscMoebiusHomeomorph_apply]
+    have hz : ((unitDiscMoebius (n a) (n z) : Complex.UnitDisc) : ℂ) = 0 ↔ n z = n a := by
+      simpa only [Complex.UnitDisc.coe_zero] using
+        (Complex.UnitDisc.coe_injective.eq_iff (a := unitDiscMoebius (n a) (n z)) (b := 0)).trans
+          (unitDiscMoebius_eq_zero_iff (n a) (n z))
+    simp only [ne_eq, hz, n.injective.eq_iff, Subtype.val_inj])
+  let b : ↥(ball c r \ {a.val}) ≃ₜ {z : ball c r // z.val ≠ a.val} :=
+    { toFun := fun z ↦
+        ⟨⟨z.val, z.property.left⟩, fun hz ↦ z.property.right (mem_singleton_iff.mpr hz)⟩
+      invFun := fun z ↦ ⟨z.val.val, z.val.property, fun hz ↦ z.property (mem_singleton_iff.mp hz)⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      continuous_toFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+      continuous_invFun := continuous_subtypeVal.subtypeVal.subtype_mk _ }
+  let d : {z : Complex.UnitDisc // (z : ℂ) ≠ 0} ≃ₜ PuncturedDisc :=
+    { toFun := fun z ↦ ⟨z.val, mem_ball_zero_iff.mpr z.val.norm_lt_one,
+        fun hz ↦ z.property (mem_singleton_iff.mp hz)⟩
+      invFun := fun z ↦ ⟨Complex.UnitDisc.mk z.val (mem_ball_zero_iff.mp z.property.left),
+        fun hz ↦ z.property.right (mem_singleton_iff.mpr hz)⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      continuous_toFun := (Complex.UnitDisc.continuous_coe.comp continuous_subtypeVal).subtype_mk _
+      continuous_invFun := by
+        apply Continuous.subtype_mk
+        rw [Complex.UnitDisc.isEmbedding_coe.continuous_iff]
+        exact continuous_subtypeVal }
+  b.trans (h.trans d)
+
+/-- The B orbit disk after recentering on its ordinary puncture at 1. -/
+def bOrbitCoordinates : ↥(ball (0 : ℂ) (9 / 4) \ {1}) ≃ₜ PuncturedDisc :=
+  puncturedDiscCoordinates 0 (9 / 4) (by norm_num) ⟨1, by norm_num [mem_ball_zero_iff]⟩
+
+/-- The C orbit disk after recentering on its ordinary puncture at 2. -/
+def cOrbitCoordinates : ↥(ball (1 : ℂ) (3 / 2) \ {2}) ≃ₜ PuncturedDisc :=
+  puncturedDiscCoordinates 1 (3 / 2) (by norm_num) ⟨2, by
+    rw [mem_ball, dist_eq_norm, show (2 : ℂ) - 1 = 1 by norm_num, norm_one]
+    norm_num⟩
+
+/-- The base homeomorphism for the two ordinary ends of the cable bar
+(X Table 2, l.605, 619–623). -/
+public def swappedOrbitDisks : ↥(ball (0 : ℂ) (9 / 4) \ {1}) ≃ₜ
+    ↥(ball (1 : ℂ) (3 / 2) \ {2}) :=
+  bOrbitCoordinates.trans (puncturedDiscInversion.trans cOrbitCoordinates.symm)
+
+private theorem puncturedDiscCoordinates_val (c : ℂ) (r : ℝ) (hr : 0 < r)
+    (a : ball c r) (z : ↥(ball c r \ {a.val})) :
+    (puncturedDiscCoordinates c r hr a z).val =
+      (unitDiscMoebius (normalizeDisk c r hr a)
+        (normalizeDisk c r hr ⟨z.val, z.property.left⟩) : ℂ) := by
+  change (unitDiscMoebiusHomeomorph (normalizeDisk c r hr a)
+    (normalizeDisk c r hr ⟨z.val, z.property.left⟩) : ℂ) = _
+  rw [unitDiscMoebiusHomeomorph_apply]
+
+private theorem puncturedDiscCoordinates_symm_val (c : ℂ) (r : ℝ) (hr : 0 < r)
+    (a : ball c r) (z : PuncturedDisc) :
+    ((puncturedDiscCoordinates c r hr a).symm z).val =
+      (r : ℂ) * (unitDiscMoebius (-(normalizeDisk c r hr a))
+        (Complex.UnitDisc.mk z.val (mem_ball_zero_iff.mp z.property.left)) : ℂ) + c := by
+  change (r : ℂ) * ((unitDiscMoebiusHomeomorph (normalizeDisk c r hr a)).symm
+    (Complex.UnitDisc.mk z.val (mem_ball_zero_iff.mp z.property.left)) : ℂ) + c = _
+  rw [unitDiscMoebiusHomeomorph_symm, unitDiscMoebiusHomeomorph_apply]
+
+private theorem bOrbitCoordinates_val (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
+    (bOrbitCoordinates z).val = ((4 / 9 : ℂ) * (z.val - 1)) / (1 - (16 / 81 : ℂ) * z.val) := by
+  rw [bOrbitCoordinates, puncturedDiscCoordinates_val, coe_unitDiscMoebius]
+  change ((z.val - 0) / ((9 / 4 : ℝ) : ℂ) - (1 - 0) / ((9 / 4 : ℝ) : ℂ)) /
+    (1 - (starRingEnd ℂ) ((1 - 0) / ((9 / 4 : ℝ) : ℂ)) * ((z.val - 0) / ((9 / 4 : ℝ) : ℂ))) = _
+  push_cast
+  simp only [sub_zero, map_div₀, map_one, map_ofNat]
+  ring
+
+private theorem cOrbitCoordinates_symm_val (z : PuncturedDisc) :
+    (cOrbitCoordinates.symm z).val =
+      (2 + (13 / 6 : ℂ) * z.val) / (1 + (2 / 3 : ℂ) * z.val) := by
+  rw [cOrbitCoordinates, puncturedDiscCoordinates_symm_val, coe_unitDiscMoebius,
+    Complex.UnitDisc.coe_neg, Complex.UnitDisc.coe_mk]
+  change ((3 / 2 : ℝ) : ℂ) *
+    ((z.val - -((2 - 1) / ((3 / 2 : ℝ) : ℂ))) /
+      (1 - (starRingEnd ℂ) (-((2 - 1) / ((3 / 2 : ℝ) : ℂ))) * z.val)) + 1 = _
+  have hn := mem_ball_zero_iff.mp z.property.left
+  have hsmall : ‖(2 / 3 : ℂ) * z.val‖ < 1 := by
+    rw [norm_mul, norm_div]
+    norm_num [Complex.norm_ofNat]
+    nlinarith
+  have hden : 1 + (2 / 3 : ℂ) * z.val ≠ 0 := by
+    simpa only [sub_neg_eq_add] using
+      (isUnit_one_sub_of_norm_lt_one (x := -((2 / 3 : ℂ) * z.val)) (by simpa using hsmall)).ne_zero
+  have hden' : (3 : ℂ) + z.val * 2 ≠ 0 := by
+    convert mul_ne_zero (show (3 : ℂ) ≠ 0 by norm_num) hden using 1
+    ring
+  push_cast
+  simp only [map_neg, map_div₀, map_sub, map_one, map_ofNat]
+  ring_nf
+  field_simp [hden']
+  ring
+
+private abbrev BDisk := ↥(ball (0 : ℂ) (9 / 4) \ {1})
+
+private def bCone : BDisk := ⟨0, by simp⟩
+
+private theorem norm_bOrbitCoordinates_cone : ‖(bOrbitCoordinates bCone).val‖ = 4 / 9 := by
+  rw [bOrbitCoordinates_val]
+  change ‖((4 / 9 : ℂ) * (0 - 1)) / (1 - (16 / 81 : ℂ) * 0)‖ = _
+  norm_num [norm_div, Complex.norm_ofNat]
+
+private theorem swappedOrbitDisks_val (z : BDisk)
+    (hr : 11 / 25 < ‖(bOrbitCoordinates z).val‖) (hs : ‖(bOrbitCoordinates z).val‖ < 1 / 2) :
+    (swappedOrbitDisks z).val =
+      z.val * ((130 / 81 : ℂ) / ((925 / 1053 : ℂ) * z.val - 5 / 13)) := by
+  let w := puncturedDiscInversion (bOrbitCoordinates z)
+  have hz₁ : z.val - 1 ≠ 0 :=
+    sub_ne_zero.mpr (fun h ↦ z.property.right (mem_singleton_iff.mpr h))
+  have hzNorm := mem_ball_zero_iff.mp z.property.left
+  have hzSmall : ‖(16 / 81 : ℂ) * z.val‖ < 1 := by
+    rw [norm_mul, norm_div]
+    norm_num [Complex.norm_ofNat]
+    nlinarith
+  have hzDen := (isUnit_one_sub_of_norm_lt_one hzSmall).ne_zero
+  have hw : w.val * (z.val - 1) = (12 / 13 : ℂ) * (1 - (16 / 81 : ℂ) * z.val) := by
+    change (puncturedDiscInversion (bOrbitCoordinates z)).val * (z.val - 1) = _
+    rw [puncturedDiscInversion_eq_div _ hr hs, bOrbitCoordinates_val]
+    push_cast [inversionScale]
+    field_simp
+    ring
+  have hd : (1 + (2 / 3 : ℂ) * w.val) * (z.val - 1) =
+      (925 / 1053 : ℂ) * z.val - 5 / 13 := by
+    rw [add_mul, one_mul, mul_assoc, hw]
+    ring
+  have hn : (2 + (13 / 6 : ℂ) * w.val) * (z.val - 1) =
+      z.val * (130 / 81 : ℂ) := by
+    rw [add_mul, mul_assoc, hw]
+    ring
+  change (cOrbitCoordinates.symm w).val = _
+  rw [cOrbitCoordinates_symm_val, ← hd, ← mul_div_assoc, ← hn, mul_div_mul_right _ _ hz₁]
+
+/-- The cable end exchange takes the cone point to the cone point. -/
+public theorem swappedOrbitDisks_zero (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) (hz : z.val = 0) :
+    (swappedOrbitDisks z).val = 0 := by
+  have hz' : z = bCone := Subtype.ext hz
+  rw [hz', swappedOrbitDisks_val]
+  · exact zero_mul _
+  · rw [norm_bOrbitCoordinates_cone]
+    norm_num
+  · rw [norm_bOrbitCoordinates_cone]
+    norm_num
+
+private def orbitMultiplier (z : BDisk) : ℂ :=
+  if z.val = 0 then -(338 / 81 : ℂ) else (swappedOrbitDisks z).val / z.val
+
+private theorem orbitMultiplier_eq (z : BDisk) :
+    (swappedOrbitDisks z).val = z.val * orbitMultiplier z := by
+  by_cases h : z.val = 0
+  · simp only [h, zero_mul, swappedOrbitDisks_zero z h]
+  · rw [orbitMultiplier, ite_eq_right h, mul_div_cancel₀ _ h]
+
+private theorem orbitMultiplier_ne_zero (z : BDisk) : orbitMultiplier z ≠ 0 := by
+  by_cases h : z.val = 0
+  · rw [orbitMultiplier, ite_eq_left h]
+    norm_num
+  · rw [orbitMultiplier, ite_eq_right h]
+    apply div_ne_zero _ h
+    intro hz
+    have he : swappedOrbitDisks z = swappedOrbitDisks bCone :=
+      Subtype.ext (hz.trans (swappedOrbitDisks_zero bCone rfl).symm)
+    exact h (congrArg Subtype.val (swappedOrbitDisks.injective he))
+
+private theorem continuous_orbitMultiplier : Continuous orbitMultiplier := by
+  apply continuous_iff_continuousAt.mpr
+  intro z
+  have hbase : Continuous (fun u : BDisk ↦ (swappedOrbitDisks u).val) :=
+    continuous_subtypeVal.comp swappedOrbitDisks.continuous
+  by_cases hz : z.val = 0
+  · have hzc : z = bCone := Subtype.ext hz
+    subst z
+    let f : BDisk → ℂ := fun u ↦ (130 / 81 : ℂ) / ((925 / 1053 : ℂ) * u.val - 5 / 13)
+    have hd : Continuous (fun u : BDisk ↦ (925 / 1053 : ℂ) * u.val - 5 / 13) :=
+      (continuous_const.mul continuous_subtypeVal).sub continuous_const
+    have hn : (925 / 1053 : ℂ) * bCone.val - 5 / 13 ≠ 0 := by
+      change (925 / 1053 : ℂ) * 0 - 5 / 13 ≠ 0
+      norm_num
+    have hconst : ContinuousAt (fun _ : BDisk ↦ (130 / 81 : ℂ)) bCone := continuousAt_const
+    have hf : ContinuousAt f bCone := hconst.div (hd.continuousAt (x := bCone)) hn
+    apply hf.congr
+    have hnorm : Continuous (fun u : BDisk ↦ ‖(bOrbitCoordinates u).val‖) :=
+      (continuous_subtypeVal.comp bOrbitCoordinates.continuous).norm
+    have hopen :
+        IsOpen {u : BDisk | 11 / 25 < ‖(bOrbitCoordinates u).val‖ ∧
+            ‖(bOrbitCoordinates u).val‖ < 1 / 2} :=
+      (isOpen_lt (continuous_const (y := (11 / 25 : ℝ))) hnorm).inter
+        (isOpen_lt hnorm (continuous_const (y := (1 / 2 : ℝ))))
+    have hnear := hopen.mem_nhds (x := bCone) (by
+      change 11 / 25 < ‖(bOrbitCoordinates bCone).val‖ ∧ ‖(bOrbitCoordinates bCone).val‖ < 1 / 2
+      rw [norm_bOrbitCoordinates_cone]
+      norm_num)
+    filter_upwards [hnear] with u hu
+    by_cases h : u.val = 0
+    · rw [orbitMultiplier, ite_eq_left h]
+      dsimp [f]
+      rw [h]
+      norm_num
+    · rw [orbitMultiplier, ite_eq_right h, swappedOrbitDisks_val u hu.left hu.right,
+        mul_div_cancel_left₀ _ h]
+  · apply (hbase.continuousAt.div continuous_subtypeVal.continuousAt hz).congr
+    have hnear : {u : BDisk | u.val ≠ 0} ∈ nhds z :=
+      (isOpen_ne_fun continuous_subtypeVal continuous_const).mem_nhds hz
+    filter_upwards [hnear] with u hu
+    exact (ite_eq_right hu).symm
+
+/-- The nonvanishing ratio of the swapped orbit coordinate to its B coordinate,
+extended continuously at the cone. This is the factor for the weighted section lift. -/
+public def swappedOrbitMultiplier : C(↥(ball (0 : ℂ) (9 / 4) \ {1}), ℂ) :=
+  ⟨orbitMultiplier, continuous_orbitMultiplier⟩
+
+public theorem swappedOrbitMultiplier_ne_zero (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
+    swappedOrbitMultiplier z ≠ 0 :=
+  orbitMultiplier_ne_zero z
+
+public theorem swappedOrbitDisks_eq_mul (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
+    (swappedOrbitDisks z).val = z.val * swappedOrbitMultiplier z :=
+  orbitMultiplier_eq z
+
+end
+
+end ExoticS4.KnotBar.CableBar
