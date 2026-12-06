@@ -84,6 +84,16 @@ theorem RelativeBallIsotopic.symm (h : RelativeBallIsotopic β collars F G) :
     fun t x hx => reverse_fixes (fun s => hball s x hx) t,
     fun t x hx => reverse_fixes (fun s => hcollars s x hx) t⟩
 
+/-- Consecutive normalizations in the same reading chart compose with their
+relative support, full defining germ and dependent labels (F l.587–601). -/
+theorem RelativeBallIsotopic.trans (hFG : RelativeBallIsotopic β collars F G)
+    (hGL : RelativeBallIsotopic β collars G L) : RelativeBallIsotopic β collars F L :=
+  let ⟨Φ, e, hΦ, hΦball, hΦcollar⟩ := hFG
+  let ⟨Ψ, d, hΨ, hΨball, hΨcollar⟩ := hGL
+  ⟨Φ.concat Ψ le_rfl, e.trans d, hΦ.concat hΨ,
+    fun t x hx => concat_fixes (fun s => hΦball s x hx) (fun s => hΨball s x hx) t,
+    fun t x hx => concat_fixes (fun s => hΦcollar s x hx) (fun s => hΨcollar s x hx) t⟩
+
 /-- Splice a normalization at each end of the original comparison. The given
 normalizing motions and the original motion run in sequence. The joined
 family is stationary near both ends for subsequent relative perturbation
