@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Movie.FlagRotation
+public import ExoticS4.Lib.Movie.ReadingFlagSource
 public import ExoticS4.Lib.Movie.FiniteModelReading
 
 /-!
@@ -18,17 +19,6 @@ namespace ExoticS4.Movie
 
 open Set Function Filter Metric TauCeti
 open scoped Manifold ContDiff Topology
-
-/-- The linear coordinate grouping of the Design B ball reader, with height
-in the third slot and depth in the fourth (F l.585–598). -/
-def ballFlagEquiv : E4 ≃L[ℝ] FlagAmbientSpace :=
-  LinearEquiv.toContinuousLinearEquiv
-    { toFun := ballFlagCoordinates
-      invFun := fun p => WithLp.toLp 2 ![p.1.1, p.1.2.1, p.1.2.2, p.2]
-      left_inv := fun x => PiLp.ext fun i => by fin_cases i <;> rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
 
 namespace ReadingRotation
 
