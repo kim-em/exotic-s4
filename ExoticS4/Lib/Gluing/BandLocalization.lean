@@ -167,7 +167,7 @@ noncomputable def descendNatTrans (τ : H ⟶ K) :
 transported through the two factorization isomorphisms (F l.3188–3193). -/
 @[simp]
 theorem descendNatTrans_app (τ : H ⟶ K) (x : A × B) :
-    (descendNatTrans LA LB hH hK τ).app ((LA.prod LB).obj x) =
+    (descendNatTrans LA LB hH hK τ).app (LA.obj x.1, LB.obj x.2) =
       (descendFac LA LB hH).hom.app x ≫ τ.app x ≫ (descendFac LA LB hK).inv.app x :=
   Localization.liftNatTrans_app (LA.prod LB) ((denominatorArrows T).prod (denominatorArrows U))
     H K _ _ τ x
