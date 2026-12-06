@@ -856,19 +856,37 @@ two normal coordinates costs no sign. The proof then uses the exact original
 inclusion differentials and the actual boundary/link diffeomorphism. These new
 results have no sorry, new axiom, supplied orientation certificate, or tubular data.
 
-The **general relative converse remains open**, so GM.0 is not complete. In
-particular, `TubeGerm.toFilling` still requires compatible full tubular/product
-germs. `TubeExistence.exists_framedTube_of_normalCoordinates` does not fix the
-normal differential of its compressed whole-bundle coordinates. Installed TauCeti
-`TubularNeighborhood/PrescribedDifferential.lean` fixes an ambient differential for
-boundaryless embedded sources, but supplies neither a boundaryless extension of an
-arbitrary collared embedding nor equality with prescribed full collar germs. GM.1
-PR #340 supplies relative smooth approximation of an **existing global C¹ map**
-and displacement stability; it cannot supply that missing map or full germ
-extension. The remaining construction must extend the embedded sheet across the
-collars, realize the prescribed normal differential, and retain each prescribed
-full collar germ simultaneously, rather than assuming compatible extension data.
-No counterexample to F l.590-598 was found; this is an unproved formalization step.
+### GM.0 relative converse in Euclidean ball coordinates
+
+`Movie/RelativeTube.lean` constructs an ambient normal equation from a smooth
+field of surjective normal covectors and an embedded interior sheet in
+four-dimensional Euclidean space. In a constructed smooth retraction `r`, the
+equation at `y` applies the prescribed covector at `r y` to `y - q (r y)`.
+Its derivative on the sheet equals the prescribed covector because that
+covector kills the sheet tangent. A smooth cutoff interpolates with the
+prescribed collar equation. The two equations have the same value and
+differential along the overlap with the sheet, and the interpolation is exactly
+the prescribed equation near the entire protected set. The tube uses
+`exists_framedTube_of_retraction` from GM.2 (#343). If a collar base projection
+is also prescribed, a second relative retraction construction gives equality
+of both tube coordinates on the protected germ.
+
+`exists_ballFilling_of_framedSheet` in `Movie/BallContracts.lean` accepts the embedded interior and a closed carrier whose
+remaining points lie on the labelled input spheres. The regularity there is
+derived from the original radial link germs and ball charts. The theorem
+constructs the actual labelled `BallFilling` and a regular continuation across
+the cuts, with the prescribed normal differential along the interior and exact
+full collar and exterior equations. `RegularContinuation.exists_framedCoordinates`
+applies the GM.2 tube construction across the entire continued sheet whenever
+it is nonempty. No boundaryless embedded continuation or tubular witness is an
+input for the ball-filling theorem.
+
+The unrestricted GM.0 converse remains open. The construction accepts one
+prescribed ambient collar equation, smooth on the overlap with the interior,
+with its first derivative already matching the ordered framing there. It does
+not assemble separate prescriptions in arbitrary ambient manifold charts.
+The paper's statements at F l.587–598 and X l.202–207 are consistent with this
+Euclidean construction.
 
 ### GM.6b three-cap pasting on common open collars
 
