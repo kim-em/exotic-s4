@@ -1,5 +1,6 @@
 module
 
+public import ExoticS4.Lib.Movie.BranchFiberBound
 public import ExoticS4.Lib.Movie.DistantProjectionSites
 public import ExoticS4.Lib.Movie.FlagQuadrupleCuts
 public import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
@@ -81,6 +82,55 @@ theorem ClearedFace.eventually_excluded {g : ProjectionAnchors k} {A : FlagFamil
         different (funext fun i => inj (congrFun (hz (g.projected_eq_of_same_anchors hit left)
           (g.projected_eq_of_same_anchors hit right) ht) i)))
 
+/-- Three slots in the same projection block limit to a single height-regular
+Whitney branch in the continued source (F l.587–601). -/
+def WhitneyTripleFace (g : ProjectionAnchors k) (A : FlagFamily M) (s : ℝ) (x : Fin k → M) :
+    Prop :=
+  ∃ (i : Fin 3 ↪ Fin k) (p : M), (∀ j, x (i j) = p) ∧
+    A.IsBranch s p ∧ ¬A.IsHeightCritical s p ∧ A.IsTransverseHeightBranch s p ∧
+    ∀ j c, g c (i j) = g c (i 0)
+
+/-- F l.599–601. The raw Whitney rank excludes nearby zeros of the partition
+even with additional sheets at separate projected sites. -/
+theorem WhitneyTripleFace.eventually_excluded {g : ProjectionAnchors k} {A : FlagFamily M}
+    {s : ℝ} {x : Fin k → M} (face : g.WhitneyTripleFace A s x) :
+    ∀ᶠ z : ℝ × (Fin k → M) in 𝓝 (s, x), Injective z.2 →
+      projectionRows g (fun i => A.projection z.1 (z.2 i)) ≠ 0 :=
+  let ⟨i, _, coincident, hb, hh, hr, anchors⟩ := face
+  (A.eventually_exclude_branch_triple i coincident hb hh hr).mono fun _ h inj hit =>
+    h inj (fun j => g.projected_eq_of_same_anchors hit (anchors j))
+
+/-- F l.599–601. A square set of coordinate equations has finitely many
+ordered occurrences on a compact region if every repeated zero there has
+an immersed, shared-pair or Whitney-triple exclusion and each distinct zero has active
+non-anchor slots. The hypotheses only inspect central configurations. -/
+theorem finite_occurrences_with_branch_faces (g : ProjectionAnchors k) {A : FlagFamily M}
+    {active : ℝ → M → Prop} {d : ℕ} (regular : RegularProjectionTies A.projection A.core active d)
+    (hk : 0 < k) (budget : k ≤ d + 1) (hg : ∀ j i, g j (g j i) = g j i)
+    (dim : 1 + 2 * k = Fintype.card g.Row) {K : Set (ℝ × (Fin k → M))} (compact : IsCompact K)
+    (core : ∀ z ∈ K, ∀ i, z.2 i ∈ A.core)
+    (movable : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
+      Injective z.2 → ∀ c i, g c i ≠ i → active z.1 (z.2 i))
+    (faces : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
+      ¬Injective z.2 → g.ClearedFace A z.1 z.2 ∨ g.WhitneyTripleFace A z.1 z.2) :
+    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite := by
+  classical
+  let eqn (z : ℝ × (Fin k → M)) := projectionRows g (fun i => A.projection z.1 (z.2 i))
+  have cont : Continuous eqn := (projectionRows g).continuous.comp (continuous_pi fun i =>
+    A.smooth.continuous.fst.comp (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd)))
+  have isolated (z) (hz : z ∈ K) : ∀ᶠ w in 𝓝 z, Injective w.2 → eqn w = 0 → w = z :=
+    if hit : eqn z = 0 then
+      if inj : Injective z.2 then
+        ((regular k hk budget g hg z.1 z.2 inj (core z hz) (movable z hz hit inj) hit).2
+          (dim.trans (Module.finrank_fintype_fun_eq_card ℝ).symm)).1.mono fun _ h _ => h
+      else
+        let excluded := (faces z hz hit inj).elim ClearedFace.eventually_excluded
+          WhitneyTripleFace.eventually_excluded
+        excluded.mono fun _ h hw hzero => (h hw hzero).elim
+    else (cont.continuousAt.eventually_ne hit).mono fun _ he _ hzero => (he hzero).elim
+  exact finite_of_locally_finite_on_compact compact (fun _ h => h.1) fun z hz =>
+    ⟨_, isolated z hz, (finite_singleton z).subset fun _ ⟨⟨_, inj, hit⟩, hu⟩ => hu inj hit⟩
+
 /-- F l.599–601. A square set of coordinate equations has finitely many
 ordered occurrences on a compact region if every repeated zero there has
 one of the two geometric exclusions and each distinct zero has active
@@ -94,20 +144,9 @@ theorem finite_occurrences (g : ProjectionAnchors k) {A : FlagFamily M}
       Injective z.2 → ∀ c i, g c i ≠ i → active z.1 (z.2 i))
     (faces : ∀ z ∈ K, projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0 →
       ¬Injective z.2 → g.ClearedFace A z.1 z.2) :
-    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite := by
-  classical
-  let eqn (z : ℝ × (Fin k → M)) := projectionRows g (fun i => A.projection z.1 (z.2 i))
-  have cont : Continuous eqn := (projectionRows g).continuous.comp (continuous_pi fun i =>
-    A.smooth.continuous.fst.comp (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd)))
-  have isolated (z) (hz : z ∈ K) : ∀ᶠ w in 𝓝 z, Injective w.2 → eqn w = 0 → w = z :=
-    if hit : eqn z = 0 then
-      if inj : Injective z.2 then
-        ((regular k hk budget g hg z.1 z.2 inj (core z hz) (movable z hz hit inj) hit).2
-          (dim.trans (Module.finrank_fintype_fun_eq_card ℝ).symm)).1.mono fun _ h _ => h
-      else ((faces z hz hit inj).eventually_excluded).mono fun _ h hw hzero => (h hw hzero).elim
-    else (cont.continuousAt.eventually_ne hit).mono fun _ he _ hzero => (he hzero).elim
-  exact finite_of_locally_finite_on_compact compact (fun _ h => h.1) fun z hz =>
-    ⟨_, isolated z hz, (finite_singleton z).subset fun _ ⟨⟨_, inj, hit⟩, hu⟩ => hu inj hit⟩
+    {z ∈ K | Injective z.2 ∧ projectionRows g (fun i => A.projection z.1 (z.2 i)) = 0}.Finite :=
+  g.finite_occurrences_with_branch_faces regular hk budget hg dim compact core movable
+    (fun z hz hit inj => Or.inl (faces z hz hit inj))
 
 end ProjectionAnchors
 end ExoticS4.Movie
