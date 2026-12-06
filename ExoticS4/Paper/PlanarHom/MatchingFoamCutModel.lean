@@ -30,4 +30,17 @@ def matchingFoamCutModel : AnnularCutModel
   deg_h _ _ := normalizedComplex_degree_h _ _
   deg_delta _ _ := normalizedComplex_degree_delta _ _
 
+/-- An embedding including the cyclic coefficient transfers the maximal-length bound
+to the actual relative normalized matching chains (X l.4001–4007). -/
+theorem normalizedComplex_brundanStroppelBound_of_embedding {K : DGCat k}
+    (F : DGCat.DGFunctor (matchingDisk hT r) K)
+    (hF : Function.Injective (Hochschild.mapChains F))
+    (hK : (Hochschild.complex K).BrundanStroppelBound) :
+    (normalizedComplex hT r).BrundanStroppelBound := by
+  apply GComplex.BrundanStroppelBound.of_injective
+    (f := (Hochschild.mapHom F).comp (normalizedProject hT r)) _ hK
+  have hleft : Function.LeftInverse (normalizedInsert hT r).f (normalizedProject hT r).f :=
+    fun x => LinearMap.congr_fun (Hochschild.Unreduced.relativeInsert_project (matchingDisk hT r)) x
+  exact hF.comp hleft.injective
+
 end ExoticS4.Gl2.Annular
