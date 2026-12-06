@@ -6,9 +6,10 @@ import TauCeti.RingTheory.Valuation.Basic
 /-!
 # Squared-word commutators on the selected companion branches
 
-Use the marked meridian and the positive half-power of the braid axis as
-the two words on each torus-knot companion of X l.1537–1552. Their product is
-the half-turn in the presentation (3.1).
+For the companion pair in X l.1537–1552, compute the ordinary commutator of the
+braid axis and the meridian, the factor defining the principal open, and the
+squared-word test. The defining relation (3.1) also gives the test for the
+meridian and the positive half-power of the axis.
 -/
 
 namespace ExoticS4.Spikes.U04Periodic
@@ -18,14 +19,12 @@ open scoped MatrixGroups
 
 variable {K : Type*} [Field K]
 
-/-- On the active component the meridian and the indicated power of the axis
-have a squared-word commutator defect determined by the two marked traces. -/
-theorem companion_squareWordDefect {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p →* SL(2, K))
+private theorem companion_marked_traces {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p →* SL(2, K))
     (hb : (β (companionB p) ^ 2).val = -1) :
-    let t := tr (β (companionMeridian p))
-    let a := tr (β (companionAxis p))
-    squareWordDefect (β (companionMeridian p)) (β (companionAxis p ^ ((p - 1) / 2))) =
-      t ^ 2 * (2 - a) * (t ^ 2 - 2 - a) := by
+    let μ := β (companionMeridian p)
+    let r := β (companionAxis p)
+    let d := β (companionAxis p ^ ((p - 1) / 2))
+    tr d ^ 2 = 2 - tr r ∧ tr (μ * d) = 0 ∧ tr (μ * r⁻¹) = tr μ := by
   let r := β (companionAxis p)
   let b := β (companionB p)
   let m := (p - 1) / 2
@@ -55,12 +54,56 @@ theorem companion_squareWordDefect {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p
     linear_combination -h
   let μ := β (companionMeridian p)
   have hμ : μ * d = b := by simp [μ, companionMeridian, b, d, r, m]
-  change squareWordDefect μ (β (companionAxis p ^ m)) = _
-  rw [map_pow, squareWordDefect_eq]
-  change tr μ ^ 2 * tr d ^ 2 * (tr (μ * d * μ⁻¹ * d⁻¹) - 2) = _
-  rw [trace_commutator, hμ, hzero, htr]
-  change _ = tr μ ^ 2 * (2 - tr r) * (tr μ ^ 2 - 2 - tr r)
+  simp only [map_pow]
+  refine ⟨htr, hμ ▸ hzero, ?_⟩
+  have hμ' : b * d⁻¹ = μ := by rw [← hμ, mul_inv_cancel_right]
+  have hbd := trace_mul_add_trace_mul_inv b d
+  rw [hμ', hzero, zero_mul] at hbd
+  have hr : r⁻¹ = -(d ^ 2) := by rw [hd, neg_neg]
+  change tr (μ * r⁻¹) = tr μ
+  rw [hr, mul_neg, pow_two, ← mul_assoc, hμ, hneg]
+  linear_combination -hbd
+
+/-- On the active component the meridian and the indicated power of the axis
+have a squared-word commutator defect determined by the two marked traces. -/
+theorem companion_squareWordDefect {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p →* SL(2, K))
+    (hb : (β (companionB p) ^ 2).val = -1) :
+    let t := tr (β (companionMeridian p))
+    let a := tr (β (companionAxis p))
+    squareWordDefect (β (companionMeridian p)) (β (companionAxis p ^ ((p - 1) / 2))) =
+      t ^ 2 * (2 - a) * (t ^ 2 - 2 - a) := by
+  obtain ⟨hd, hμ, _⟩ := companion_marked_traces hp β hb
+  dsimp only
+  rw [squareWordDefect_eq, trace_commutator, hd, hμ]
   ring
+
+/-- The ordinary commutator defect for the axis and meridian in the S3-08
+principal-open factor, expressed in their marked traces. -/
+theorem companion_axis_commutator {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p →* SL(2, K))
+    (hb : (β (companionB p) ^ 2).val = -1) :
+    let r := β (companionAxis p)
+    let μ := β (companionMeridian p)
+    tr (r * μ * r⁻¹ * μ⁻¹) - 2 = (2 - tr r) * (tr μ ^ 2 - 2 - tr r) := by
+  have h := (companion_marked_traces hp β hb).2.2
+  let r := β (companionAxis p)
+  let μ := β (companionMeridian p)
+  change tr (μ * r⁻¹) = tr μ at h
+  have hprod := tr_mul_inv μ r
+  rw [h, tr_mul_comm μ r] at hprod
+  change tr (r * μ * r⁻¹ * μ⁻¹) - 2 = _
+  rw [trace_commutator, show tr (r * μ) = tr μ * tr r - tr μ by linear_combination hprod]
+  change _ = (2 - tr r) * (tr μ ^ 2 - 2 - tr r)
+  ring
+
+/-- The squared-word defect for the blueprint pair is the ordinary defect
+times the squares of the two marked traces. -/
+theorem companion_axis_squareWordDefect {p : ℕ} (hp : Odd p) (β : TorusKnotGroup p →* SL(2, K))
+    (hb : (β (companionB p) ^ 2).val = -1) :
+    let a := tr (β (companionAxis p))
+    let t := tr (β (companionMeridian p))
+    squareWordDefect (β (companionAxis p)) (β (companionMeridian p)) =
+      a ^ 2 * t ^ 2 * ((2 - a) * (t ^ 2 - 2 - a)) := by
+  rw [squareWordDefect_eq, companion_axis_commutator hp β hb]
 
 local instance : Fact (Nat.Prime 41) := ⟨by decide⟩
 
@@ -90,18 +133,11 @@ private theorem exists_integral_axis (V : ValuationSubring K) [CharP (ResidueFie
       simpa only [map_add, map_inv₀, frobenius_def, pow_one] using congrArg (2 + ·) he
     exact ((active_sq_trace_specialize_eq_iff (residue V) hw 41 1).mp heq).elim h₁ h₂
 
-/-- For either selected prime and its specified meridian residue in characteristic
-41, the defect on the two marked companion words comes from a valuation unit.
-The residue formula keeps the axis trace of the chosen companion representation. -/
-theorem selected_companion_orbit_unit [Algebra (ZMod 41) K] {p : ℕ} (V : ValuationSubring K)
-    (β : TorusKnotGroup p →* SL(2, K)) {z : K} (hz : IsPrimitiveRoot (-z) p)
-    (haxis : tr (β (companionAxis p)) = z + z⁻¹) (hb : (β (companionB p) ^ 2).val = -1)
-    (t : V) (ht : tr (β (companionMeridian p)) = (t : K))
+private theorem selected_companion_trace_units [Algebra (ZMod 41) K] {p : ℕ}
+    (V : ValuationSubring K) {z : K} (hz : IsPrimitiveRoot (-z) p) (t : V)
     (hseed : (p = 279047 ∧ residue V t = 32) ∨ (p = 20173 ∧ residue V t = 22)) :
-    ∃ (a : V) (u : Vˣ), (a : K) = tr (β (companionAxis p)) ∧
-      ((u : V) : K) =
-        squareWordDefect (β (companionMeridian p)) (β (companionAxis p ^ ((p - 1) / 2))) ∧
-      residue V u = residue V t ^ 2 * (2 - residue V a) * (residue V t ^ 2 - 2 - residue V a) := by
+    ∃ a : V, (a : K) = z + z⁻¹ ∧ Odd p ∧ IsUnit a ∧ IsUnit t ∧
+      IsUnit ((2 - a) * (t ^ 2 - 2 - a)) := by
   let : CharP K 41 := charP_of_injective_algebraMap (algebraMap (ZMod 41) K).injective 41
   let : CharP V 41 := V.subtype.charP Subtype.val_injective 41
   let : CharP (ResidueField V) 41 := CharP.of_ringHom_of_ne_zero (residue V) 41 (by decide)
@@ -125,16 +161,50 @@ theorem selected_companion_orbit_unit [Algebra (ZMod 41) K] {p : ℕ} (V : Valua
     · simpa only [h, map_ofNat, map_zero] using f.injective.ne (by decide : (22 : ZMod 41) ≠ 0)
   have hne {x : ResidueField V} (hx : F x = x) : x - residue V a ≠ 0 :=
     sub_ne_zero.mpr fun h ↦ hF (h ▸ hx)
-  let D := t ^ 2 * (2 - a) * (t ^ 2 - 2 - a)
-  have hD : residue V D =
-      residue V t ^ 2 * (2 - residue V a) * (residue V t ^ 2 - 2 - residue V a) := by
-    simp only [D, map_mul, map_pow, map_sub, map_ofNat]
-  have hu : IsUnit D := (residue_ne_zero_iff_isUnit D).mp (by
-    rw [hD]
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ ht0) (hne (map_ofNat F 2)))
-      (hne (by rw [map_sub, map_pow, htF, map_ofNat])))
-  refine ⟨a, hu.unit, ha.trans haxis.symm, ?_, hu.unit_spec.symm ▸ hD⟩
-  rw [hu.unit_spec, companion_squareWordDefect hnum.1 β hb, ht, haxis, ← ha]
+  refine ⟨a, ha, hnum.1, (residue_ne_zero_iff_isUnit a).mp ?_,
+    (residue_ne_zero_iff_isUnit t).mp ht0, (residue_ne_zero_iff_isUnit _).mp ?_⟩
+  · exact fun h ↦ hF (h ▸ map_zero F)
+  · simp only [map_mul, map_sub, map_ofNat, map_pow]
+    exact mul_ne_zero (hne (map_ofNat F 2)) (hne (by rw [map_sub, map_pow, htF, map_ofNat]))
+
+/-- For either selected prime and its specified meridian residue in characteristic
+41, the defect on the two marked companion words comes from a valuation unit.
+The residue formula keeps the axis trace of the chosen companion representation. -/
+theorem selected_companion_orbit_unit [Algebra (ZMod 41) K] {p : ℕ} (V : ValuationSubring K)
+    (β : TorusKnotGroup p →* SL(2, K)) {z : K} (hz : IsPrimitiveRoot (-z) p)
+    (haxis : tr (β (companionAxis p)) = z + z⁻¹) (hb : (β (companionB p) ^ 2).val = -1)
+    (t : V) (ht : tr (β (companionMeridian p)) = (t : K))
+    (hseed : (p = 279047 ∧ residue V t = 32) ∨ (p = 20173 ∧ residue V t = 22)) :
+    ∃ (a : V) (u : Vˣ), (a : K) = tr (β (companionAxis p)) ∧
+      ((u : V) : K) =
+        squareWordDefect (β (companionMeridian p)) (β (companionAxis p ^ ((p - 1) / 2))) ∧
+      residue V u = residue V t ^ 2 * (2 - residue V a) * (residue V t ^ 2 - 2 - residue V a) := by
+  obtain ⟨a, ha, hp, _, htu, hδ⟩ := selected_companion_trace_units V hz t hseed
+  have hu := (htu.pow 2).mul hδ
+  refine ⟨a, hu.unit, ha.trans haxis.symm, ?_, ?_⟩
+  · rw [hu.unit_spec, companion_squareWordDefect hp β hb, ht, haxis, ← ha, mul_assoc]
+    rfl
+  · simp only [hu.unit_spec, map_mul, map_pow, map_sub, map_ofNat, mul_assoc]
+
+/-- On each selected branch both the ordinary S3-08 principal-open factor
+`tr r * tr μ * (tr [r,μ] - 2)` and the squared-word test for the very same
+axis and meridian are images of units in the common valuation ring. -/
+theorem selected_companion_axis_units [Algebra (ZMod 41) K] {p : ℕ} (V : ValuationSubring K)
+    (β : TorusKnotGroup p →* SL(2, K)) {z : K} (hz : IsPrimitiveRoot (-z) p)
+    (haxis : tr (β (companionAxis p)) = z + z⁻¹) (hb : (β (companionB p) ^ 2).val = -1)
+    (t : V) (ht : tr (β (companionMeridian p)) = (t : K))
+    (hseed : (p = 279047 ∧ residue V t = 32) ∨ (p = 20173 ∧ residue V t = 22)) :
+    let r := β (companionAxis p)
+    let μ := β (companionMeridian p)
+    ∃ f d : Vˣ, ((f : V) : K) = tr r * tr μ * (tr (r * μ * r⁻¹ * μ⁻¹) - 2) ∧
+      ((d : V) : K) = squareWordDefect r μ := by
+  obtain ⟨a, ha, hp, hau, htu, hδ⟩ := selected_companion_trace_units V hz t hseed
+  have hf := (hau.mul htu).mul hδ
+  have hd := ((hau.pow 2).mul (htu.pow 2)).mul hδ
+  refine ⟨hf.unit, hd.unit, ?_, ?_⟩
+  · rw [hf.unit_spec, companion_axis_commutator hp β hb, ht, haxis, ← ha]
+    rfl
+  rw [hd.unit_spec, companion_axis_squareWordDefect hp β hb, ht, haxis, ← ha]
   rfl
 
 end ExoticS4.Spikes.U04Periodic
