@@ -285,7 +285,8 @@ theorem disjoint_components : Disjoint (range strand) (range crossing) := by
 private abbrev E₃ := EuclideanSpace ℝ (Fin 3)
 private abbrev Sphere₃ := sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 
-private def north : Sphere₃ := ⟨EuclideanSpace.single 3 1, by simp⟩
+/-- The stereographic pole of the plotted link (X l.947–955). -/
+def north : Sphere₃ := ⟨EuclideanSpace.single 3 1, by simp⟩
 
 private def coordinates : (ℂ × ℝ) ≃L[ℝ] E₃ :=
   (WithLp.prodContinuousLinearEquiv 2 ℝ ℂ ℝ).symm.trans
@@ -298,7 +299,9 @@ def chart : ℂ × ℝ → Sphere₃ := (stereographic' 3 north).symm ∘ coordi
 theorem chart_embedding : IsSmoothEmbedding 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ chart :=
   isSmoothEmbedding_comp_continuousLinearEquiv coordinates (isSmoothEmbedding_stereographic'_symm _)
 
-private theorem range_chart : range chart = {north}ᶜ := by
+/-- The plotted coordinates cover the sphere off the stereographic pole
+(X l.947–955). -/
+theorem range_chart : range chart = {north}ᶜ := by
   rw [chart, Set.range_comp, coordinates.surjective.range_eq]
   simpa using (stereographic' 3 north).symm.image_source_eq_target
 

@@ -34,17 +34,17 @@ NAMED = {
                      (779, 702, 800), "Standalone C3 route. Disc turns and all-ball marking must agree."),
     PROJECT + "exists_annularComparison": Entry(3, "X 1742–1816, 3890–4012; F 237–266", "annular / k9",
                      (794, 741, 771), "Standalone C9 route. Geometric meridional comparison over the same disks."),
-    EXTERNAL + "matchingSurface_not_uniruled": Entry(2, "X 1236–1265", "UNOWNED",
-                     note="Weil/Miranda, two-form and spreading obstruction. U04 audits C7 in #754."),
+    EXTERNAL + "matchingSurface_not_uniruled": Entry(6, "X 1236–1265, 1308–1309", "S3-02 / n02c",
+                     note="Degree-36 rigidity by the Weierstrass pole tests. Direct caller is MatchingTrace.lean."),
     PROJECT + "Characters.Marking.card_pin_tests_of_curve_count": Entry(
         3, "X 1523–1545", "S3-08 / n08b", (),
         "Proved conditional count. The mod-41 slice and its uniform curve estimate remain inputs."),
-    EXTERNAL + "dickson_SL2": Entry(2, "X 1543–1551", "UNOWNED",
-                     note="Dickson projective subgroup classification. U04 audits in #754."),
     EXTERNAL + "zariski_dense_SL2": Entry(6, "X 1195–1207", "n15b", (),
                      "Proved by finite trace coordinates, torus interpolation and the S3-15 mixing argument."),
-    EXTERNAL + "aut_PSL2_sq_trace": Entry(3, "X 1552–1558", "UNOWNED", (754,),
-                     "Steinberg's statement has no proof claim. U04 works on bypassing it with distinct orders."),
+    PROJECT + "Characters.Marking.exists_pin_projective_prescriptions": Entry(
+        6, "X 1537–1558, 1591–1603", "S3-13d / n13d", (),
+        "Simultaneous word prescriptions on the opened slice over distinct odd test degrees. "
+        "The uniform lower count, residue realization and small-orbit exclusions are hypotheses."),
     PROJECT + "exists_annularTheory": Entry(3, "X 1742–1816", "annular / k9", (794, 741),
                      "Projection of the standalone C9 scaffold."),
     PROJECT + "GComplex.BrundanStroppelBound": Entry(4, "X 3980–4012, 4062–4067", "U14 / k9",
@@ -283,7 +283,7 @@ def render(inventory, open_prs, revision, date):
         f"Audit of [`{revision[:12]}`](https://github.com/kim-em/exotic-s4/commit/{revision}) and open PRs on {date} UTC.", "",
         "**UNOWNED proof statements.** " + (", ".join(sorted(unowned)) or "None in this snapshot") + ".", "",
         f"{file_link(locations[HEADLINE], short(HEADLINE))} has the kernel leaves {kernel}. Its direct `sorryAx` sites are {direct}.",
-        "The other Section 3 and standalone C3/C9 admissions below are candidate construction inputs. The admitted joint witness currently hides the construction of its fields from the proof term.", "",
+        "The Section 3 hypotheses and standalone C3/C9 admissions below are candidate construction inputs. The admitted joint witness currently hides the construction of its fields from the proof term.", "",
         f"The inventory lists {count} field projections. Joint fields include all recursively reachable project records in the joint constructor’s type and field signatures. Paper route fields come from the named supporting models. Generic structures contribute fields to particular instances. Mathlib infrastructure is identified by the kernel leaves.", "",
         "TRL estimates are for the complete handoff described in the row. TRL 2 has a statement or proposed construction. TRL 3 has typed interfaces and local checks. TRL 4 has tested geometric or algebraic pieces. TRL 6 is proved or built at the stated scope. Owners are scoped from [PLAN.md](../PLAN.md), the [U17 handoff](spikes/U17.md) and the PR branches. Open PRs demonstrate work on the stated scope, sometimes only on a prerequisite. A closed PR or a note in PLAN alone does not establish current activity.", "",
         "Rows with multiple fields give the record name followed by each projection and its declaration line. † marks a named projection referenced by the elaborated headline through project declarations. Source line references in the paper column use X for *Exotic four-spheres detected by Khovanov homology* and F for *Gluing, sweep operators and skein width in dimension four*.", "",
@@ -292,7 +292,41 @@ def render(inventory, open_prs, revision, date):
     ]
     for row_values in sorted(rows):
         lines.append("| " + " | ".join(map(str, row_values)) + " |")
-    lines.extend(["", "Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).", ""])
+    external_sites = sorted(decl for decl in set().union(*sorries.values())
+                            if decl.startswith(EXTERNAL))
+    external_status = "The `ExoticS4.Characters.External` namespace has no remaining admitted declarations."
+    if external_sites:
+        external_status = ("The audit found these remaining external admissions: "
+                           + ", ".join(f"`{short(decl)}`" for decl in external_sites) + ".")
+    lines.extend([
+        "",
+        "## Section 3 external inputs",
+        "",
+        external_status + " The removed classification statements had no Lean proof callers.",
+        "",
+        "| Removed input | Paper caller | Lean replacement |",
+        "| --- | --- | --- |",
+        "| `External.dickson_SL2` | X 1546–1551, individual zone images | "
+        "[Large-order specialization](../ExoticS4/Paper/Characters/PinProjectiveTests.lean) "
+        "in [#925](https://github.com/kim-em/exotic-s4/pull/925) |",
+        "| `External.aut_PSL2_sq_trace` | X 1552–1558, simultaneous word prescriptions | "
+        "[Distinct odd test degrees](../ExoticS4/Paper/Characters/PinProjectiveTests.lean) "
+        "give projective groups of different orders, and preserve constant square classes "
+        "for the comparison at X 1595–1603. |",
+        "",
+        "The tractable next input on this route is the uniform curve lower count. "
+        "`PinSliceHasseWeilLowerBound` is a hypothesis consumed by "
+        "`card_pin_tests_of_trace_charts`, `card_pin_large_order_tests_of_trace_charts` and "
+        "`card_pin_projective_tests_of_trace_charts`. The last feeds "
+        "`exists_pin_projective_prescriptions`. The affine boundary comparison is proved. "
+        "The split Galois cover, Frobenius counts on the twists and their assembly into the "
+        "one-sided place estimate are the remaining arithmetic steps. "
+        "[Affine lower-count handoff](../ExoticS4/Paper/Characters/PinAffineLowerBound.lean) · "
+        "[Frobenius fiber work #972](https://github.com/kim-em/exotic-s4/pull/972)",
+        "",
+        "Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).",
+        "",
+    ])
     return "\n".join(lines)
 
 
