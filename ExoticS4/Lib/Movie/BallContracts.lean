@@ -60,6 +60,27 @@ def RelativeBallIsotopic (β : E4 → X) (collars : Set X)
       (∀ t, ∀ x ∉ β '' Metric.ball (0 : E4) 1, Φ (t, x) = x) ∧
       ∀ t, ∀ x ∈ collars, Φ (t, x) = x
 
+/-- F l.587–601 and T4: a relative comparison retains the carrier on the
+closure of the protected collar and throughout the fixed exterior. -/
+theorem RelativeBallIsotopic.carrier_inter_protected {β : E4 → X} {collars : Set X}
+    {F G : Filling H X o c} (h : RelativeBallIsotopic β collars F G) :
+    G.surface.carrier ∩ ((β '' Metric.ball (0 : E4) 1)ᶜ ∪ closure collars) =
+      F.surface.carrier ∩ ((β '' Metric.ball (0 : E4) 1)ᶜ ∪ closure collars) := by
+  obtain ⟨Φ, e, hMotion, hExterior, hCollars⟩ := h
+  let protectedSet := (β '' Metric.ball (0 : E4) 1)ᶜ ∪ closure collars
+  have hCollarFinal : Set.EqOn Φ.final id collars :=
+    fun x hx => (Φ.final_apply x).trans (hCollars 1 x hx)
+  have hFixed : Set.EqOn Φ.final id protectedSet :=
+    fun x hx => hx.elim
+      (fun hx' => (Φ.final_apply x).trans (hExterior 1 x hx'))
+      (fun hx' => hCollarFinal.closure Φ.final.continuous continuous_id hx')
+  have hCarrier : G.surface.carrier = Φ.final '' F.surface.carrier := hMotion.2.2.2.1
+  exact Set.ext fun x =>
+    ⟨fun ⟨hx, hP⟩ =>
+      let ⟨y, hy, hyx⟩ := hCarrier ▸ hx
+      ⟨Φ.final.injective (hyx.trans (hFixed hP).symm) ▸ hy, hP⟩,
+    fun ⟨hx, hP⟩ => ⟨hCarrier.symm ▸ ⟨x, hx, hFixed hP⟩, hP⟩⟩
+
 /-- Forgetting the support constraint gives the project's existing filling isotopy. -/
 theorem RelativeBallIsotopic.isotopic {β : E4 → X} {collars : Set X}
     {F G : Filling H X o c} (h : RelativeBallIsotopic β collars F G) : F.Isotopic G :=
