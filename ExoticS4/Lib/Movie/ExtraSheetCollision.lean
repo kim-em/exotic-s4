@@ -199,7 +199,7 @@ throughout the chart. The input is the coefficient rank for the active first
 jets, after passing to the fixed-sheet coordinates. It does not assume rank
 of the collision equations (F l.587–601). -/
 theorem ae_avoid_extra_sheets {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    [FiniteDimensional ℝ P] [CompleteSpace P] [MeasurableSpace P] [BorelSpace P]
+    [FiniteDimensional ℝ P] [MeasurableSpace P] [BorelSpace P]
     {frozen : FlagProjectionSpace →L[ℝ] (Fin f → ℝ)} (hf : Surjective frozen)
     (mark : (Fin b ⊕ Fin h) ↪ Fin (k + 1)) (swap : Fin b → Bool)
     (jet : (ℝ × (Fin (k + 1) → FlagSourcePlane) × (Fin b → ℝ)) × P → Fin (k + 1) → SheetJet)
