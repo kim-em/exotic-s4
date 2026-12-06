@@ -93,7 +93,8 @@ theorem overlap_obj (site : Site) (v : OverlapVertex) :
         (FoamCat.tensorObj (FoamCat.RII.parallelCx.X.X (i, j))
           (((FoamCat.swapArcs (P := P) (k := k)).negCrossing Bool.false_ne_true).X.X l))) = _
   rw [FoamCat.parallel_resolution_obj]
-  cases i <;> cases j <;> cases l <;> simp [overlapSlot, overlapWeb, overlapOpenWeb, FoamCat.reindex, FoamCat.reglue,
+  cases i <;> cases j <;> cases l <;>
+    simp [overlapSlot, overlapWeb, overlapOpenWeb, FoamCat.reindex, FoamCat.reglue,
     FoamCat.tensorObj, FoamCat.swapArcs, FoamCat.negCrossing, Cx.twoTerm, Cx.twoTermX,
     FoamCat.surgery, Web.surgery, Web.smoothing, cond, Equiv.swap_mul_self]
 
@@ -197,7 +198,8 @@ private theorem eqFoam_val {X Y : FoamCat P k Bool} (h : X = Y)
   rfl
 
 private theorem overlapTerm_val (v : OverlapVertex) :
-    (overlapTerm (P := P) (k := k) v).iso.hom.val = (overlapWeb .left v).relabelMat overlapLabels := by
+    (overlapTerm (P := P) (k := k) v).iso.hom.val =
+      (overlapWeb .left v).relabelMat overlapLabels := by
   let e := (overlapSlot (P := P) (k := k) .left v).relabelIso overlapLabels
   have h : (eqToHom (overlap_relabel_slot (P := P) (k := k) v)).val =
       ((overlapWeb .left v).relabel overlapLabels).proj :=
@@ -302,7 +304,8 @@ private theorem overlap_d_spectator (site : Site) (v : Bool × Bool) :
           (FoamCat.tensor.map (FoamCat.RII.parallelCx.sgn v v)
             ((spectatorCrossing (P := P) (k := k)).d false true))) := by
   erw [overlap_d_apply, FoamCat.RII.tensor_d_apply]
-  simp only [Mat_.id_apply_of_ne (spectatorCrossing (P := P) (k := k)).X false true Bool.false_ne_true, Pairing.map_zero_right, zero_add]
+  simp only [Mat_.id_apply_of_ne (spectatorCrossing (P := P) (k := k)).X false true
+    Bool.false_ne_true, Pairing.map_zero_right, zero_add]
 
 private theorem overlap_d_crossed (site : Site) (v w : Bool × Bool) (l t : Bool)
     (hl : l ≠ t) (hv : v ≠ w ∨ l = true) :
@@ -401,6 +404,7 @@ private theorem pairSgn_eq (v : Bool × Bool) :
       projectedOn_eq (FoamCat.parallel_resolution_obj v.1 v.2)]
   rfl
 
+-- Normalize the dependent arc types of the twelve nonzero blocks and their projections.
 set_option maxHeartbeats 8000000 in
 /-- The actual signed differential is the local saddle with the retained-web
 admissibility projector. The twelve changing edges are the four parallel bigon
@@ -481,10 +485,12 @@ private theorem differentialEntry_eq (site : Site) (v w : OverlapVertex) :
     change (overlapProj (P := P) (k := k) site ((true, true), false) ⬝
       Web.tmul (pairSgn (P := P) (k := k) (true, true))
         ((Web.smoothing true).saddleMat P false true)) σ τ = _
-  all_goals simp only [overlapProj_eq, spectatorProj_eq, pairSgn_eq, FoamCat.RII.Parallel.cubeDegree,
+  all_goals simp only [overlapProj_eq, spectatorProj_eq, pairSgn_eq,
+    FoamCat.RII.Parallel.cubeDegree,
     Bool.cond_false, Bool.cond_true, zero_add, add_zero, neg_add_cancel,
     Int.negOnePow_neg, Int.negOnePow_one, Int.negOnePow_zero, Units.smul_def,
-    Units.val_neg, Units.val_one, neg_one_smul, one_smul, FoamCat.RII.edgePA_val, FoamCat.RII.edgePB_val,
+    Units.val_neg, Units.val_one, neg_one_smul, one_smul, FoamCat.RII.edgePA_val,
+    FoamCat.RII.edgePB_val,
     FoamCat.RII.edgePC_val, FoamCat.RII.edgePD_val, FoamCat.RII.edgeA_val, FoamCat.RII.edgeB_val,
     FoamCat.RII.edgeC_val, FoamCat.RII.edgeD_val, neg_neg,
     Matrix.diagonal_transpose, Matrix.diagonal_neg, Web.proj, Web.saddleMat,
@@ -582,7 +588,8 @@ theorem overlap_edge (v w : OverlapVertex) :
   have h : transportedD (P := P) (k := k) .left v w ≫ (signedSlot w).hom =
       (signedSlot v).hom ≫ transportedD .right (overlapVertex v) (overlapVertex w) := by
     apply FoamCat.hom_ext
-    simpa only [FoamCat.comp_val, transportedD_val] using overlap_matrix_square (P := P) (k := k) v w
+    simpa only [FoamCat.comp_val, transportedD_val] using
+      overlap_matrix_square (P := P) (k := k) v w
   apply (cancel_epi (eqToIso (overlap_obj (P := P) (k := k) .left v)).inv).mp
   apply (cancel_mono (eqToIso (overlap_obj (P := P) (k := k) .right (overlapVertex w))).hom).mp
   simpa [overlapBlock, transportedD, Category.assoc] using h

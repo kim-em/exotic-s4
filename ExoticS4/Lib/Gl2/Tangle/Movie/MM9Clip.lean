@@ -90,7 +90,8 @@ theorem moving_block (v : Bool) :
     (movingEquiv (P := P) (k := k)).hom.f ((), v) ((), v) =
       (placedEquiv (P := P) (k := k) Site.left).inv.f ((), v) (usedVertex v) ≫
         (overlapBlock (usedVertex v)).hom ≫
-          (placedEquiv (P := P) (k := k) Site.right).hom.f (overlapVertex (usedVertex v)) ((), v) := by
+          (placedEquiv (P := P) (k := k) Site.right).hom.f
+            (overlapVertex (usedVertex v)) ((), v) := by
   change ((placedEquiv (P := P) (k := k) Site.left).inv.f ≫
       (MatIndex.coordinateHom (M := (Site.left.expanded (P := P) (k := k)).complex.X)
         (N := (Site.right.expanded (P := P) (k := k)).complex.X)
@@ -371,6 +372,7 @@ private theorem compositeMatrix_one (σ : Bool → Bool) (τ : Bool ⊕ Bool →
     · simp [Web.chi, hm]
   · simp
 
+-- Converting the two placed blocks to color matrices unfolds the dependent cut coordinates.
 set_option maxHeartbeats 2000000 in
 private theorem moving_entry (v : Bool) (σ τ : Bool ⊕ Bool → Bool) :
     ((movingEquiv (P := P) (k := k)).hom.f ((), v) ((), v)).val
@@ -409,7 +411,8 @@ private theorem matrix_indicator_row {I J K : Type} [Fintype J]
   · simp
 
 private theorem endReading_mat (v : Bool) :
-    (endBlock (P := P) (k := k) .left v).hom ≫ (movingEquiv (P := P) (k := k)).hom.f ((), v) ((), v) =
+    (endBlock (P := P) (k := k) .left v).hom ≫
+      (movingEquiv (P := P) (k := k)).hom.f ((), v) ((), v) =
       (endBlock (P := P) (k := k) .right v).hom := by
   cases v
   · apply FoamCat.hom_ext
@@ -432,7 +435,8 @@ private theorem endReading_mat (v : Bool) :
 private theorem endIso_hom_at (site : Site) (v : Bool) :
     (endIso (P := P) (k := k) site).hom.f v ((), v) = (endBlock site v).hom := by
   change MatIndex.coordinateHom (M := (uncutEnd (P := P) (k := k)).X)
-    (N := (site.contracted (P := P) (k := k)).complex.X) endVertex (endBlock site) v (endVertex v) = _
+    (N := (site.contracted (P := P) (k := k)).complex.X)
+    endVertex (endBlock site) v (endVertex v) = _
   rw [MatIndex.coordinateHom]
   erw [dite_eq_left rfl]
   simp
@@ -476,7 +480,8 @@ levels. Its clip agrees up to homotopy with the same closing cylinder. -/
 theorem moving_reverse_comparison :
     Cx.Homotopic (movingEquiv (P := P) (k := k)).inv (stationaryIso (P := P) (k := k)).inv := by
   have h := ((movingEquiv (P := P) (k := k)).hom_inv).comp_right stationaryIso.inv
-  rw [moving_eq_stationary, ← Category.assoc, Iso.inv_hom_id, Category.id_comp, Category.comp_id] at h
+  rw [moving_eq_stationary, ← Category.assoc, Iso.inv_hom_id,
+    Category.id_comp, Category.comp_id] at h
   exact h
 
 end ExoticS4.Gl2.Tangle.MovieMove.MM9
