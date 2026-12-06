@@ -38,6 +38,7 @@ at length zero and determines the cofiber comparison. -/
 structure MarkedInduction (F : DGFunctor C D) {a : C.Obj}
     {L : C.LeftModule} {L' : D.LeftModule} (η : (C.yoneda a).Hom L)
     (η' : (D.yoneda (F.obj a)).Hom L') where
+  /-- The comparison from the induced coefficient to the localized coefficient. -/
   map : (F.induceLeft L).Hom L'
   quasiIso : ∀ d, (map.app d).QuasiIso
   square : ∀ d x, (map.app d).f ((((Bimodule.ofFunctor F).mapTensorLeft η).app d).f x) =

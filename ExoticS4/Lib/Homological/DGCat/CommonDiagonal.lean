@@ -40,9 +40,13 @@ abbrev restrictedDiagonal (F : DGFunctor C D) : Bimodule C C :=
 (X l.7997–8001). The two maps out of the source diagonal record the marked
 insertions, including their values on any prescribed collar actions. -/
 structure CommonDiagonal (F : DGFunctor C D) (G : DGFunctor C E) where
+  /-- The common model for the two restricted target diagonals. -/
   model : Bimodule C C
+  /-- The marked map from the source diagonal to the common model. -/
   unit : (Bimodule.diagonal C).Hom model
+  /-- The map from the first relative diagonal. -/
   first : F.restrictedDiagonal.Hom model
+  /-- The map from the second relative diagonal. -/
   second : G.restrictedDiagonal.Hom model
   first_comm : ∀ a b x, (first.app a b).f ((F.map a b).f x) = (unit.app a b).f x
   second_comm : ∀ a b x, (second.app a b).f ((G.map a b).f x) = (unit.app a b).f x
@@ -88,12 +92,17 @@ def CommonDiagonal.ofPostcompEq {T : DGCat k} {F : DGFunctor C D} {G : DGFunctor
 relative diagonal. This also compares the coefficients at residual objects
 outside the image of the fork. -/
 structure CommonSewing (F G : DGFunctor C D) extends CommonDiagonal F G where
+  /-- The common coefficient with the full sector target action. -/
   graph : Bimodule C D
+  /-- The comparison of the first graph to the common coefficient. -/
   firstGraph : (Bimodule.ofFunctor F).Hom graph
+  /-- The comparison of the second graph to the common coefficient. -/
   secondGraph : (Bimodule.ofFunctor G).Hom graph
   firstGraph_quasiIso : ∀ a d, (firstGraph.app a d).QuasiIso
   secondGraph_quasiIso : ∀ a d, (secondGraph.app a d).QuasiIso
+  /-- The map to the common diagonal using the first target placement. -/
   firstRestriction : (graph.restrictTarget F).Hom model
+  /-- The map to the common diagonal using the second target placement. -/
   secondRestriction : (graph.restrictTarget G).Hom model
   first_agrees : ∀ a b x,
     (firstRestriction.app a b).f ((firstGraph.app a (F.obj b)).f x) = (first.app a b).f x
