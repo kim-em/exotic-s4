@@ -405,7 +405,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | F.6 | reflection, adjunctions, turns F l.1455-1546 | `CoherentDiskAlgebra.turn`, `.turn_ff` | same | D+F (C2) | XL | F.4, F.5 | todo | dg shadow only |
 | F.7 | Def `C(M;p)`, `A(S)` F l.313-376 | `FaceTheory` | same | D (C3) | XL | F.4-F.6 | todo | closed faces only |
 | F.8 | Theorem F:1.1(1)-(3) F l.237-266 | `FaceTheory.generate`, `Excision`, `Excision.glue` | same | F | XL | F.7 | todo | (2) band adjoints not recorded |
-| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `VacuumSewing.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
+| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `VacuumSewing.eval` | same | D+F | L-XL | F.8, F.3 | in-progress (U02), TRL 3 | |
 | F.10 | Lemma F:1.2 F l.726-860 | (inside C3 and C8) | | | XL | F.8, F.6 | todo | NO SEPARATE STATEMENT; used at X l.1997 for cut conventions |
 | F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | no constructor field | | | XL | F.9, F.10 | out of scope | universal decomposition invariance removed; F l.284-286 allows fixed-decomposition filling map |
 | F.12 | lifts, orbit decomposition F l.922-996 | `FaceTheory.Link` (lifted links) | same | D | L | F.8 | todo | orbit decomposition not recorded |
