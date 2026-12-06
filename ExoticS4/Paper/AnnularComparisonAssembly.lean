@@ -1,6 +1,7 @@
 module
 
-public import ExoticS4.Paper.MarkedMeridionalCut
+public import ExoticS4.Paper.MeridionalBendCalibration
+public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 public import TauCeti.RingTheory.MvPolynomial.Finrank
 
@@ -82,17 +83,65 @@ def PlacedStack.sew {P Q R i j l} (s : PlacedStack (P := P) (Q := Q) (R := R) G 
   (s.exterior.updateLabel s.left (s.leftLink ▸ G.lasagna.algebra.ev x)).updateLabel
     s.right (s.rightLink ▸ G.lasagna.algebra.ev y)
 
+namespace MarkedMeridionalCut.StationaryCore
+
+variable {G} {K : MarkedMeridionalCut.GeometricBendMarking G}
+  (S : MarkedMeridionalCut.StationaryCore K)
+
+/-- The actual twice-punctured stationary cylinder as an ordered input to
+the geometric excision assembly (F 1299–1302, X 1758–1760). -/
+def placedStack : PlacedStack G positiveCut positiveCut positiveCut where
+  first := Matching.oneArc
+  second := Matching.oneArc
+  out := Matching.oneArc
+  exterior := (S.left.after S.right S.disjoint (G.lasagna.algebra.ev S.ball)).puncture
+    (G.lasagna.algebra.ev S.ball)
+  left := (0 : Fin (S.ball.n + 2))
+  right := (0 : Fin (S.ball.n + 1)).succ
+  distinct := (Fin.succ_ne_zero _).symm
+  leftLink := rfl
+  rightLink := rfl
+
+/-- The ordered input uses the same geometric sewing on every pair of balls
+as the scalar-line test (F 1299–1302). -/
+theorem placedStack_sew (x y : CutBall G Matching.oneArc) :
+    Skein.mk (S.placedStack.sew G x y) = S.sew (Skein.mk x) (Skein.mk y) :=
+  congrArg₂ (fun v w : G.lasagna.algebra.H (G.marking.evaluator.round Matching.oneArc
+      Matching.oneArc) =>
+        Skein.mk ((S.placedStack.exterior.updateLabel S.placedStack.left v).updateLabel
+          S.placedStack.right w))
+    (Skein.ballEval_mk (A := G.lasagna.algebra) x).symm
+    (Skein.ballEval_mk (A := G.lasagna.algebra) y).symm
+
+end MarkedMeridionalCut.StationaryCore
+
 /-- The geometric exterior tests and the one-core unit filling. The core
 test prevents an empty family of sewing comparisons (F 1294–1302). -/
 structure SignedCutPlacement where
   /-- The geometric sewing tests at each triple of signed boundaries. -/
   exteriors : ∀ {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R)
     (l : SignedCutIndex P R), Set (PlacedStack G i j l)
-  /-- A specified exterior at the positive core. -/
-  coreStack : PlacedStack G positiveCut positiveCut positiveCut
-  core_mem : coreStack ∈ exteriors positiveCut positiveCut positiveCut
-  /-- The one-core filling used for identity calibration in both readings. -/
-  identity : CutBall G coreStack.out
+  /-- The bends use the independently signed readings of rounded movies (F 1294–1302). -/
+  bendMarking : MarkedMeridionalCut.GeometricBendMarking G
+  /-- One stationary movie and its two collared chart placements (F 1299–1302). -/
+  stationaryCore : MarkedMeridionalCut.StationaryCore bendMarking
+  core_mem : stationaryCore.placedStack ∈ exteriors positiveCut positiveCut positiveCut
+
+variable {G} in
+/-- The required one-core exterior is obtained by puncturing the marked stationary filling twice. -/
+abbrev SignedCutPlacement.coreStack (p : SignedCutPlacement G) := p.stationaryCore.placedStack
+
+variable {G} in
+/-- The identity of the placement is the ball of the very same stationary movie. -/
+abbrev SignedCutPlacement.identity (p : SignedCutPlacement G) := p.stationaryCore.ball
+
+variable {G} in
+/-- The same open movie and snake identities fix the disk identity of the named
+ball (F 1294–1302). -/
+theorem SignedCutPlacement.disk_identity (p : SignedCutPlacement G) :
+    MarkedMeridionalCut.unbend G _ _ (Skein.mk p.identity) =
+      (G.gl2.disk 1).cohomologyCategory.id (G.gl2.web p.coreStack.out) :=
+  p.stationaryCore.disk_unit
 
 variable {T : Gl2DiskTheory k} {B : AnnularCoreGeometry k} {irrep : ℕ × ℤ → ModuleCat k}
 
@@ -105,9 +154,15 @@ structure SignedPowerExcision (op : SignedCutOperations T)
     GComplex.Hom (i.chains T) (cut.powers.Hom (cut.power P) (cut.power Q))
   quasiIso : ∀ {P Q} (i : SignedCutIndex P Q), (read i).QuasiIso
   read_unit : ∀ {P} (i : SignedCutIndex P P), (read i).f (op.unit i) = cut.powers.id _
-  read_stack : ∀ {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R) (l : SignedCutIndex P R)
-    (g : (j.chains T).V) (f : (i.chains T).V), (read l).f ((op.stack i j l).f (g ⊗ₜ[k] f)) =
-      cut.powers.compL _ _ _ ((read j).f g) ((read i).f f)
+  /-- One-slot presentations of the marked disk chains (F 549–576). -/
+  letters : ∀ m, MeridionalCut.DiskLetters (T.disk m)
+  /-- The physical stack comparison on pairs of closed words
+  at independent lengths (X 1752–1760). -/
+  read_stack_words : ∀ {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R)
+    (l : SignedCutIndex P R) n a (g : (letters j.pairs).Word a n a)
+    m b (f : (letters i.pairs).Word b m b),
+    (read l).f ((op.stack i j l).f (g.close ⊗ₜ[k] f.close)) =
+      cut.powers.compL _ _ _ ((read j).f g.close) ((read i).f f.close)
   incompatible : ∀ P Q, coreWinding P ≠ coreWinding Q →
     Subsingleton (cut.powers.Hom (cut.power P) (cut.power Q)).H
   spanning : ∀ {P Q} (i : SignedCutIndex P Q) (q : ℤ), (i.chains T).Hdeg 0 q ≤
@@ -118,6 +173,17 @@ namespace SignedPowerExcision
 
 variable {op : SignedCutOperations T} {cut : GeometricLabelCut B.core B.pure irrep}
   (E : SignedPowerExcision op cut)
+
+/-- Agreement on the placed words implies stacking on the full normalized
+chain complexes, at every bar length (X 1752–1760, F 549–576). -/
+theorem read_stack {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R)
+    (l : SignedCutIndex P R) (g : (j.chains T).V) (f : (i.chains T).V) :
+    (E.read l).f ((op.stack i j l).f (g ⊗ₜ[k] f)) =
+      cut.powers.compL _ _ _ ((E.read j).f g) ((E.read i).f f) :=
+  LinearMap.congr_fun (LinearMap.congr_fun ((E.letters j.pairs).stack_ext (E.letters i.pairs)
+    (f := TensorProduct.curry ((E.read l).f ∘ₗ (op.stack i j l).f))
+    (g := (cut.powers.compL _ _ _).compl₁₂ (E.read j).f (E.read i).f)
+    (E.read_stack_words i j l)) g) f
 
 /-- The coherent gluing functor on an ordered pair of power objects. -/
 def onPowers (cut : GeometricLabelCut B.core B.pure irrep) (P Q : List Bool) :=
@@ -188,9 +254,10 @@ specified exteriors use this very signed ball marking (X 1752–1760). -/
 structure MarkedExcision (G : DerivedGluingTheory k) (place : SignedCutPlacement G)
     (op : SignedCutOperations G.gl2) (cut : GeometricLabelCut B.core B.pure irrep)
     extends SignedPowerExcision op cut where
-  disk_identity : MarkedMeridionalCut.unbend G _ _ (Skein.mk place.identity) =
-    (G.gl2.disk 1).cohomologyCategory.id (G.gl2.web place.coreStack.out)
-  identity_read : readCutBall G positiveCut place.coreStack.out place.identity =
+  /-- The stationary annular collar has the class of its length-zero cut cylinder (X 1752–1760). -/
+  unit_collar : (Trace.insertZeroHom (Bimodule.diagonal (G.gl2.disk 1))
+    (G.gl2.web place.coreStack.out)).mapH
+      ((G.gl2.disk 1).cohomologyCategory.id (G.gl2.web place.coreStack.out)) =
     (positiveCut.chains G.gl2).cls (op.unit positiveCut) (op.closed_unit positiveCut)
   sew_read : ∀ {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R) (l : SignedCutIndex P R)
     (s : PlacedStack G i j l), s ∈ place.exteriors i j l →
@@ -199,6 +266,14 @@ structure MarkedExcision (G : DerivedGluingTheory k) (place : SignedCutPlacement
 
 variable {G : DerivedGluingTheory k} {place : SignedCutPlacement G}
   {ops : SignedCutOperations G.gl2} (exc : MarkedExcision G place ops cut)
+
+include exc in
+/-- Reading the same ball at length zero gives the actual collar class (X 1752–1760). -/
+theorem MarkedExcision.identity_read :
+    readCutBall G positiveCut place.coreStack.out place.identity =
+      (positiveCut.chains G.gl2).cls (ops.unit positiveCut) (ops.closed_unit positiveCut) :=
+  (congrArg (Trace.insertZeroHom (Bimodule.diagonal (G.gl2.disk 1))
+    (G.gl2.web place.coreStack.out)).mapH place.disk_identity).trans exc.unit_collar
 
 /-- The actual named identity filling closes to the geometric core identity. -/
 theorem close_identity :
@@ -234,6 +309,27 @@ def comparisonOn (A : AnnularTheory k)
     let := exc.incompatible P Q h
     exact (onPowers_quasiIso cut P Q).2.subsingleton
   closure_span _ _ n h w q := glue_span exc.toSignedPowerExcision ⟨n, h, w⟩ q
+
+/-- For the comparison actually assembled from this excision, the required
+exterior test proves multiplication on the entire one-core scalar line
+(X 1752–1765, F 1299–1302). -/
+theorem comparisonOn_scalar (A : AnnularTheory k)
+    {cut : GeometricLabelCut A.core A.pure irrep}
+    (exc : MarkedExcision (B := A.toAnnularCoreGeometry) G place ops cut) :
+    let S := place.stationaryCore
+    let a := Matching.oneArc
+    let close := MarkedMeridionalCut.closeBall G (comparisonOn A exc)
+      (P := [true]) (Q := [true]) rfl rfl a
+    let H := ((G.gl2.disk 1).Hom (G.gl2.web a) (G.gl2.web a)).Hdeg 0 0
+    close (Skein.mk S.ball) = A.Ann.cohomologyCategory.id (A.core [true]) ∧
+      ∀ x y, MarkedMeridionalCut.unbend G a a x ∈ H → MarkedMeridionalCut.unbend G a a y ∈ H →
+        close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) := by
+  apply (place.stationaryCore.double_insertion_iff (comparisonOn A exc)).mp
+  have h := close_sewn exc positiveCut positiveCut positiveCut place.coreStack place.core_mem
+    place.identity place.identity
+  exact (congrArg (MarkedMeridionalCut.closeBall G (comparisonOn A exc)
+    (P := [true]) (Q := [true]) rfl rfl Matching.oneArc)
+    (place.stationaryCore.placedStack_sew _ _).symm).trans h
 
 /-- Supply C9 after constructing the common geometry and its independent
 reconstruction and radial data on the assembled heart (X 3883–3896).
