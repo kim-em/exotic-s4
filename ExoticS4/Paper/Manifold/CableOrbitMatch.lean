@@ -213,7 +213,7 @@ private instance : ContMDiffMul diskModel ∞ ℂ where
 private instance : ContMDiffInv₀ diskModel ∞ ℂ where
   contMDiffAt_inv₀ _ h := (contDiffAt_inv ℝ h).contMDiffAt
 
-private theorem sectionOrbit_contMDiff (U : TopologicalSpace.Opens (ℂ × Circle)) :
+theorem sectionOrbit_contMDiff (U : TopologicalSpace.Opens (ℂ × Circle)) :
     ContMDiff sectionModel diskModel ∞ (fun p : U ↦ sectionOrbit p.val) :=
   ((contMDiff_fst.comp contMDiff_subtypeVal).pow 2).mul
     ((contMDiff_coe_sphere (E := ℂ) (n := 1)).comp

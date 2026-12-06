@@ -35,6 +35,12 @@ def Section : TopologicalSpace.Opens (ℂ × Circle) :=
 /-- The positive normal radius of the chart from the filled C collar. -/
 noncomputable abbrev Band := Ioo (1 / 2 : ℝ) 2
 
+/-- The band equipped with its open-subset smooth structure. -/
+noncomputable abbrev bandOpens : TopologicalSpace.Opens ℝ := ⟨Band, isOpen_Ioo⟩
+
+noncomputable instance : ChartedSpace ℝ Band :=
+  inferInstanceAs (ChartedSpace ℝ bandOpens)
+
 private theorem radius_pos (r : Band) : 0 < (r : ℝ) :=
   lt_trans (by norm_num) r.property.1
 

@@ -12,7 +12,7 @@ with reversed regular fibers (X l.605, 619–623, 646–647).
 set_option autoImplicit false
 
 open Set Metric Topology
-open scoped unitInterval
+open scoped unitInterval ContDiff Manifold
 
 namespace ExoticS4.KnotBar.CableBar
 
@@ -42,6 +42,39 @@ def endExchange : OrbitMatch where
 The B regular action has the opposite weight convention to the C action. -/
 def sectionEndExchange : LeftSection ≃ₜ Section :=
   endExchange.sectionHomeomorph
+
+set_option maxHeartbeats 500000 in
+private theorem endExchange_factor_smooth :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ endExchange.factor := by
+  have hf : ContDiffOn ℝ ∞ swapOrbitFactor (ball (0 : ℂ) (9 / 4) \ {1}) :=
+    fun _ h ↦ (contDiffAt_swapOrbitFactor h).contDiffWithinAt
+  have hv : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (Subtype.val : LeftOrbit → ℂ) :=
+    contMDiff_subtypeVal
+  have hm (z : LeftOrbit) : z.val ∈ ball (0 : ℂ) (9 / 4) \ {1} :=
+    (leftOrbitDisk z).property
+  have hc := hf.contMDiffOn.comp_contMDiff hv hm
+  exact hc.congr fun z ↦ swappedOrbitMultiplier_eq (leftOrbitDisk z)
+
+set_option maxHeartbeats 500000 in
+private theorem endExchange_inverse_smooth :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ endExchange.base.symm := by
+  have hf : ContDiffOn ℝ ∞ swapOrbitsInv (ball (1 : ℂ) (3 / 2) \ {2}) :=
+    fun _ h ↦ (contDiffAt_swapOrbitsInv h).contDiffWithinAt
+  have hv : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (Subtype.val : RightOrbit → ℂ) :=
+    contMDiff_subtypeVal
+  have hm (z : RightOrbit) : z.val ∈ ball (1 : ℂ) (3 / 2) \ {2} :=
+    (rightOrbitDisk z).property
+  have hc := hf.contMDiffOn.comp_contMDiff hv hm
+  exact (TauCeti.ContMDiff.subtypeVal_comp_iff LeftOrbit _).mp
+    (hc.congr fun z ↦ swappedOrbitDisks_symm_eq (rightOrbitDisk z))
+
+attribute [local instance] finrank_real_complex_fact'
+
+/-- The smooth weighted match of the entire cable section, including its exceptional
+circle (X l.619–623, 646–647). -/
+def sectionEndExchangeDiffeomorph :
+    LeftSection ≃ₘ⟮(𝓘(ℝ, ℂ)).prod (𝓡 1), (𝓘(ℝ, ℂ)).prod (𝓡 1)⟯ Section :=
+  endExchange.sectionDiffeomorph endExchange_factor_smooth endExchange_inverse_smooth
 
 theorem endExchange_cone (z : LeftOrbit) (hz : z.val = 0) :
     (endExchange.base z).val = 0 :=
@@ -125,6 +158,27 @@ def reparametrizeB : Section × Band ≃ₜ LeftSection × LeftBand :=
 /-- Express the B collar coordinates in the common parameters of the bar. -/
 abbrev matchedLeftParameters : LeftSection × LeftBand ≃ₜ Section × Band :=
   reparametrizeB.symm
+
+private def matchRadiiDiffeomorph : Band ≃ₘ⟮𝓘(ℝ), 𝓘(ℝ)⟯ LeftBand where
+  toEquiv := matchRadii.toEquiv
+  contMDiff_toFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff leftBandOpens _).mp
+    have h : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ (Subtype.val : Band → ℝ) :=
+      contMDiff_subtypeVal (U := bandOpens)
+    change ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ (fun r : Band ↦ (1 / 6 : ℝ) * r.val + -1 / 12)
+    exact (contMDiff_const.mul h).add contMDiff_const
+  contMDiff_invFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff bandOpens _).mp
+    have h : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ (Subtype.val : LeftBand → ℝ) :=
+      contMDiff_subtypeVal (U := leftBandOpens)
+    change ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ (fun r : LeftBand ↦ (r.val - (-1 / 12)) / (1 / 6))
+    exact (h.sub contMDiff_const).div_const _
+
+/-- The B collar parameters in the common smooth interval product. -/
+def matchedLeftDiffeomorph :
+    (LeftSection × LeftBand) ≃ₘ⟮((𝓘(ℝ, ℂ)).prod (𝓡 1)).prod 𝓘(ℝ),
+      ((𝓘(ℝ, ℂ)).prod (𝓡 1)).prod 𝓘(ℝ)⟯ (Section × Band) :=
+  sectionEndExchangeDiffeomorph.prodCongr matchRadiiDiffeomorph.symm
 
 /-- The concrete B and C collars in the common interval-product parameters.
 This gives the topological open gluing of the full cable sections. -/
