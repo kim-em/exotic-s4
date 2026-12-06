@@ -141,6 +141,68 @@ def projectedPolynomialMotion {d : ℕ} (e : (ℝ × FlagAmbientSpace) ≃L[ℝ]
     (q : ℝ × FlagAmbientSpace) : FlagAmbientSpace :=
   ∑ j, flagPolynomialEval d b (e q) (a j) • ![((1, 0, 0), 0), ((0, 1, 0), 0), ((0, 0, 1), 0)] j
 
+/-- F l.587–601. Select one small relative embedded family subject to any joint
+full-measure test on the physical polynomial coefficients. Tests may use the
+actual cutoff, which is flat even on the boundary of the active set. -/
+theorem FlagFamily.exists_relative_polynomial_family
+    {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+    (A : FlagFamily M) {d : ℕ} (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
+    {W : Set (ℝ × FlagAmbientSpace)}
+    (ho : IsOpen W) (hc : IsCompact (closure W)) (hend : closure W ⊆ Ioo (0 : ℝ) 1 ×ˢ univ)
+    (test : (E → ℝ) → Set (Fin 3 → FlagPolynomialCoefficients ι d))
+    (htest : ∀ b, ContDiff ℝ ∞ b → support (b ∘ e) = W →
+      (∀ q ∉ W, ∀ n : ℕ, SameJetAt ℝ n q (b ∘ e) (fun _ => 0)) →
+      ∀ᵐ a ∂Measure.addHaar, a ∈ test b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (b : E → ℝ) (a : Fin 3 → FlagPolynomialCoefficients ι d) (A' : FlagFamily M),
+      a ∈ test b ∧
+      (∀ k ≤ 5, ∀ z, ‖iteratedFDeriv ℝ k (projectedPolynomialMotion e b a) z‖ < ε) ∧
+      A'.core = A.core ∧
+      (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
+      (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
+  obtain ⟨f, hf, smooth, flat⟩ := exists_flat_cutoff ho
+  let b := f ∘ e.symm
+  have heq : b ∘ e = f := funext fun q => congrArg f (e.symm_apply_apply q)
+  have hs : support (b ∘ e) = W := heq ▸ hf
+  have hb : ContDiff ℝ ∞ b := smooth.comp e.symm.contDiff
+  have htsup : tsupport (b ∘ e) = closure W := congrArg closure hs
+  let v : Fin 3 → FlagAmbientSpace := ![((1, 0, 0), 0), ((0, 1, 0), 0), ((0, 0, 1), 0)]
+  obtain ⟨a, good, _, hsmall, Φ, hΦ, _, hsm⟩ := exists_small_relative_flagPolynomial e v hb
+    (show IsCompact (tsupport (b ∘ e)) from htsup.symm ▸ hc) (htsup.symm ▸ hend)
+    (fun _ : Unit => test b)
+    (fun _ => htest b hb hs (heq ▸ flat)) hε
+  let u := projectedPolynomialMotion e b a
+  have huEq : (fun q : ℝ × FlagAmbientSpace => Φ q.1 q.2 - q.2) = u :=
+    funext fun q => (congrArg (· - q.2) (hΦ q.1 q.2)).trans (add_sub_cancel_left _ _)
+  have hu : ContDiff ℝ ∞ u := huEq ▸ hsm.sub contDiff_snd
+  have hφ (s : ℝ) : ∃ φ : FlagAmbientSpace ≃ₘ^∞⟮𝓘(ℝ, FlagAmbientSpace),
+      𝓘(ℝ, FlagAmbientSpace)⟯ FlagAmbientSpace, ⇑φ = fun y => y + u (s, y) :=
+    ⟨Φ s, funext (hΦ s)⟩
+  have hsup : support u ⊆ W := fun q hq => by_contra fun h => hq (by
+    have hz : b (e q) = 0 := notMem_support.mp (show q ∉ support (b ∘ e) from hs.symm ▸ h)
+    simp [u, projectedPolynomialMotion, flagPolynomialEval, hz])
+  have hts := closure_mono hsup
+  exact ⟨b, a, A.displace u hu hφ, good (), hsmall, rfl, fun _ _ => rfl,
+    fun s p hp => (congrArg (A.embed s p + ·) (show u (s, A.embed s p) = 0 from
+      notMem_support.mp fun hm => hp (hsup hm))).trans (add_zero _),
+    A.displace_exists_end_bands hu hφ (hc.of_isClosed_subset isClosed_closure hts) (hts.trans hend)⟩
+
+/-- Full measure of simultaneous normal-equation tests, before choosing the
+coefficient. Other geometric tests can be intersected here (F l.587–601). -/
+theorem FlagJetChart.ae_regular_atlas {I V : Type*} [Countable I] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] {r d m : ℕ} (C : I → FlagJetChart ι r d m)
+    (e : (ℝ × V) ≃L[ℝ] E) {W : Set (ℝ × V)} {b : E → ℝ}
+    (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W)
+    (hW : ∀ i, ∀ p ∈ (C i).domain, ∀ j, e.symm ((C i).centers p.1 j) ∈ W)
+    (hR : ∀ i, (C i).RegularEquation) :
+    ∀ᵐ a ∂Measure.addHaar, ∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a :=
+  ae_all_iff.mpr fun i =>
+    ae_regular_flagJetEquation (C i).degree hb (C i).centers (C i).equation ((C i).familyDomain b)
+      (fun p hp => (C i).smooth p hp.1) (fun p hp => (C i).distinct p hp.1)
+      (fun p hp j => by simpa only [mem_support, comp_apply, e.apply_symm_apply] using
+        (show e.symm ((C i).centers p.1 j) ∈ support (b ∘ e) from hs.symm ▸ hW i p hp.1 j))
+      (fun _ hp => hR i _ hp.2)
+
 /-- Apply the single chosen motion to the embedded family. Its coefficient,
 all chart tests and the physical displacement agree throughout the fragment.
 The specified active set controls the full fixed end bands (F l.587–601). -/
@@ -157,22 +219,9 @@ theorem FlagFamily.exists_relative_jetChart_family
       A'.core = A.core ∧
       (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
       (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
-      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
-  let v : Fin 3 → FlagAmbientSpace := ![((1, 0, 0), 0), ((0, 1, 0), 0), ((0, 0, 1), 0)]
-  obtain ⟨b, a, _, _, _, hreg, hsmall, Φ, hΦ, hfix, hsm⟩ :=
-    exists_relative_motion_on_flagJetCharts C e v ho hc hend hW hR hε
-  let u := projectedPolynomialMotion e b a
-  have huEq : (fun q : ℝ × FlagAmbientSpace => Φ q.1 q.2 - q.2) = u :=
-    funext fun q => (congrArg (· - q.2) (hΦ q.1 q.2)).trans (add_sub_cancel_left _ _)
-  have hu : ContDiff ℝ ∞ u := huEq ▸ hsm.sub contDiff_snd
-  have hφ (s : ℝ) : ∃ φ : FlagAmbientSpace ≃ₘ^∞⟮𝓘(ℝ, FlagAmbientSpace),
-      𝓘(ℝ, FlagAmbientSpace)⟯ FlagAmbientSpace, ⇑φ = fun y => y + u (s, y) :=
-    ⟨Φ s, funext (hΦ s)⟩
-  have hsup : support u ⊆ W := fun q h => by_contra fun hq => h
-    ((congrFun huEq q).symm.trans (sub_eq_zero.mpr (hfix q.1 q.2 hq)))
-  have hts := closure_mono hsup
-  exact ⟨b, a, A.displace u hu hφ, hreg, hsmall, rfl, fun _ _ => rfl,
-    fun s p hp => (hΦ s (A.embed s p)).symm.trans (hfix s (A.embed s p) hp),
-    A.displace_exists_end_bands hu hφ (hc.of_isClosed_subset isClosed_closure hts) (hts.trans hend)⟩
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s :=
+  A.exists_relative_polynomial_family e ho hc hend
+    (fun b => {a | ∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a})
+    (fun _ hb hs _ => FlagJetChart.ae_regular_atlas C e hb hs hW hR) hε
 
 end ExoticS4.Movie

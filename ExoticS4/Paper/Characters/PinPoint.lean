@@ -100,7 +100,7 @@ theorem external_family_constant_at_squarePoint_of_fixed_knots
       ∃ a : L, χ (squareSymbol u R i.castSucc (.piece j w)) = RatFunc.C a) :
     ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
   obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s hpin
-  exact external_family_constant_of_fixed_knots pin P handle_gen handle_ext hq hQ hdeg
+  exact external_family_constant_of_fixed_knots pin.toMatchedPinData P handle_gen handle_ext hq hQ hdeg
     hdata hgeneric hnz ρ (fun i e ↦ χ (squareSymbol u R i e)) t' s
     (fun i e ↦ (hρ i e).symm) hreg hpin hmatch hfixed
 

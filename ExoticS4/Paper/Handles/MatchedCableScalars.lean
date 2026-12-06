@@ -1,5 +1,6 @@
 module
 
+public import ExoticS4.Lib.ArcGroup.ArcTranslation
 public import ExoticS4.Paper.Handles.CableLegs
 public import ExoticS4.Paper.Handles.MatchedArcs
 
@@ -69,6 +70,15 @@ theorem cableToMatched_coeff (i : Fin 2) (n : ℕ) :
     ArcPresentation.Point.ofHom, ArcPresentation.read, ArcPresentation.coeff,
     ArcPresentation.series]
 
+/-- The total arc derivative intertwines the ordered cable action on both
+matched opens, including joint ordinary fractions (X l.6423, 6431–6432). -/
+theorem cableToMatched_derivative (x : CableLegs.Ring legTests) :
+    cableToMatched a legTests tests final ((CableLegs.presentation legTests).derivative x) =
+      (cableChart a legTests tests final).derivative (cableToMatched a legTests tests final x) :=
+  (CableLegs.presentation legTests).derivative_natural (cableChart a legTests tests final)
+    cableCoordinate (cableToMatched a legTests tests final)
+    (cableToMatched_coeff a legTests tests final) x
+
 /-- The leg substitution preserves order, including ordinary inverses
 (X l.6042–6052, 6072–6089). -/
 theorem cableToMatched_homogeneous (n : ℤ) :
@@ -119,6 +129,22 @@ theorem cableScalarModule_act_coeff (x : Ring a (cableTests legTests tests) fina
       x * cableCoeff a (cableTests legTests tests) final i n := by
   change x * cableToMatched a legTests tests final (CableLegs.coeff legTests i n) = _
   rw [cableToMatched_coeff]
+
+/-- The derivative on the matched chart satisfies the connection rule for the
+cable module, including for fractions in either leg (X l.6423, 6429–6432). -/
+theorem cableScalarModule_derivative_act (x : Ring a (cableTests legTests tests) final)
+    (y : CableLegs.Ring legTests) :
+    (cableChart a legTests tests final).derivative
+        ((cableScalarModule a legTests tests final).actR () () x y) =
+      (cableScalarModule a legTests tests final).actR () ()
+          ((cableChart a legTests tests final).derivative x) y +
+        (cableScalarModule a legTests tests final).actR () () x
+          ((CableLegs.presentation legTests).derivative y) := by
+  let f := cableToMatched a legTests tests final
+  let d := (cableChart a legTests tests final).derivative
+  change d (x * f y) = d x * f y + x * f ((CableLegs.presentation legTests).derivative y)
+  rw [cableToMatched_derivative, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+  ring
 
 /-- The chart module is supported in diagonal degree zero
 (X l.6090–6093, 6428–6432). -/

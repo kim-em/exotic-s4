@@ -30,9 +30,9 @@ This file proves that group-theoretic statement.
   `D₀ = diag(z, z⁻¹)` with `z² ≠ 1`, both `tr M` and `tr (D₀ M)` can be prescribed for
   `M ∈ SL₂`, with upper-right entry one.
 
-The inputs of the surrounding argument that are not proved here (Lang–Weil, Dickson's subgroup
-classification, the automorphisms of `PSL₂(q)`) are stated in
-`ExoticS4.Paper.Characters.External`.
+The individual surjections follow from the large-order tests in `PinProjectiveTests.lean`.
+The common-field route uses the automorphism input in `External.lean`. The distinct-field
+product argument is in `MarkingTestFields.lean`.
 -/
 
 namespace ExoticS4.Characters.Marking

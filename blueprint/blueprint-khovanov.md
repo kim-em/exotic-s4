@@ -162,6 +162,7 @@ Sizes: S under ~200 lines of Lean, M 200-1000, L 1000-5000, XL more or needs a n
 | II.18 | Prop 6.5 (3376-3420) | In W^red the handle coefficient may be computed by vertical compression caps. | II.14-II.17 | L | CP |
 | II.19 | Lemma 6.6 (3464-3530) | Localizing the middle Heegaard surface from A to A^a is an equivalence on the composite of the two compression modules, after extending the outer surfaces to the d-localization. Proof reruns "the descent argument in the proof of Theorem 5.A". | II.6 (proof), II.18, F.21, F.23 | L-XL | CP (hinge of Section 6) |
 | II.20 | Lemma 6.7 (3549-3718) | Evaluation functors eps_{U,rho} : V(U) -> Perf(B) at a fixed rank-two projective local system; vacuum to unit; paired sweep of g acts by tr(G) tr(G^-1); lax compatibility with caps. | II.15, II.3, F.20 | L (one color) | CP |
+| II.20a | Marked pre-handle compression comparison (3613–3619, 3755–3763) | Compare one framed and lifted filling across the placed meridional strip, identify both signed appending actions including reflected foot actions, and descend with the exterior cuff still variable. [Precise repair](spikes/S3-18c-pre-handle-comparison.md) | II.15, II.16, II.20, F.8 | L | CP |
 | II.21 | Defs R, K, N (3719-3741); Theorem 6.8 (3742-3788) | Vacuum-preserving map W^red -> W^clv = N tensor^L_R K. | II.16, II.18-II.20 | M | CP |
 
 ### Part III (Sections 7-10): annular category, handles, polygon module
