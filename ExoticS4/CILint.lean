@@ -690,6 +690,7 @@ import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
 import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCircuits
+import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
