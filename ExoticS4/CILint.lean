@@ -139,6 +139,10 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeEntries
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
