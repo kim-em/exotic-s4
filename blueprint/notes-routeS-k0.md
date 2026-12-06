@@ -26,35 +26,29 @@ degrees. K.9 remains owned by codex-k9-* and is outside this work.
   arrows. `barAssoc` and `barAssocInv` expose the objectwise chain maps.
   `GComplexInverse.lean` supplies graded chain inverses of bijective chain maps.
 
-These deliveries add no sorry, axiom declaration, or native_decide. The checked
-axiom dependencies are only propext, Classical.choice, and Quot.sound. Existing
-scaffolding elsewhere in the project is unchanged; no gluing theory or full Bim
-bicategory is claimed.
+- [#408: naturality and the pentagon](https://github.com/kim-em/exotic-s4/pull/408):
+  both directions are natural strict bimodule maps and satisfy the pentagon.
+- [#443: the localized unit triangle](https://github.com/kim-em/exotic-s4/pull/443):
+  on four ordered factors with two middle diagonal bimodules, three strict
+  comparisons relate the adjacent augmentations. Reassociation preserves the
+  exterior augmentations. Cancelling two objectwise quasi-isomorphisms gives
+  the triangle with both choices of associator direction, over any commutative
+  ring. The unit cone contractions and the right-variable bar cone comparison
+  supply the needed quasi-isomorphisms without flatness assumptions.
+
+These deliveries add no sorry, axiom declaration, or native_decide. Existing
+scaffolding elsewhere in the project is unchanged.
 
 ## Remaining K.0 work
 
-1. Naturality of the associator in strict maps of its three input bimodules.
-   The useful computation API is `BarReassociate.assocV_gen`, `assocV_incl`,
-   `assocPair`, and `assocInsert`. The explicit inverse-direction comparison
-   acts by insertion and is preferable to unfolding the chosen linear inverse.
-2. Pentagon and triangle coherence in the intended homotopy/derived 2-morphism
-   model. The unit augmentations kill positive string lengths, so the triangle
-   must not simply be asserted as equality of the two raw chain maps: the two
-   paths collapse different bar directions. A homotopy or derived comparison
-   is needed. F explicitly works homotopy-coherently (lines 299–311); this is
-   a model-construction obligation, not a paper discrepancy.
-3. Transformation towers for arbitrary dg functors/bimodules, including the
-   appropriate composition operations. `NatTrans.lean` still assumes a linear
-   source (`DGCat.IsLinear`); the general dg case has not been implemented.
-   The existing `Coeff.d_l` and `Coeff.d_r` fields require the differential to
-   commute with the actions. General dg arrows contribute source-differential
-   terms and Koszul signs, so removing the IsLinear hypothesis from the current
-   factory is not a valid extension. The requested general tower needs a new
-   graded-string mapping-cochain model; the triangle law remains to be proved
-   in the intended homotopy/derived 2-morphism model.
-   `TowerCohomology.lean` already supplies completed-tower cohomology. Products
-   over strings must be retained; replacing the tower by a direct-sum GComplex
-   would change the construction (blueprint-F Section 5.8).
+The general transformation tower and its comparison with the localization
+remain open. The existing `NatTrans.lean` factory assumes a linear source
+(`DGCat.IsLinear`). General dg arrows contribute source-differential terms
+and Koszul signs, so its current `Coeff.d_l` and `Coeff.d_r` hypotheses need a
+different graded-string cochain construction. `TowerCohomology.lean` supplies
+completed-tower cohomology. The model uses products over strings
+(blueprint-F Section 5.8). The localized triangle establishes equality of the
+two derived maps, and leaves a specific graded bimodule homotopy in the
+transformation tower to this remaining construction.
 
-No new discrepancy was found in F lines 214–216, 299–311, or 606–690. K.0 is
-incomplete. Route S is continuing associator naturality and coherence.
+The unit proof found no discrepancy in F lines 214–216, 299–311, or 662–690.
