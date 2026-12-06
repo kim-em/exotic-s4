@@ -185,7 +185,7 @@ variable {R : Type} [CommRing R] {P : Gl2.Pigments R}
 
 omit [Invertible (2 : R)] in
 /-- Left multiplication by a relabelling matrix evaluates at the pulled-back colouring. -/
-private theorem relabelMat_mul_apply {C E E' ι : Type} [Fintype E] [DecidableEq E]
+private theorem relabelMat_mul_apply {C E E' ι : Type}
     [Fintype E'] [DecidableEq E'] (W : Web C E) (e : E ≃ E')
     (M : Matrix (E' → Bool) ι R) (σ : E → Bool) (τ : ι) :
     ((W.relabelMat e : Matrix _ _ R) ⬝ M) σ τ = Web.chi (W.Adm σ) * M (σ ∘ e.symm) τ := by

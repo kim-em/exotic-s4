@@ -123,7 +123,7 @@ theorem bidegProject_relation_zero (d : ℤ × ℤ) {x : Raw C} (hx : Relation C
 def bidegProject (d : ℤ × ℤ) : Chains C →ₗ[k] Chains C :=
   lift C ((relations C).mkQ ∘ₗ rawBidegProject d) (fun _ hx => bidegProject_relation_zero d hx)
 
-@[simp] theorem bidegProject_mkQ (d : ℤ × ℤ) (x : Raw C) :
+theorem bidegProject_mkQ (d : ℤ × ℤ) (x : Raw C) :
     bidegProject d ((relations C).mkQ x) = (relations C).mkQ (rawBidegProject d x) := rfl
 
 @[simp] theorem bidegProject_tensor (d : ℤ × ℤ) (w : Word C) :
