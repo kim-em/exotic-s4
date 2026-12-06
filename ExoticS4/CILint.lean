@@ -508,6 +508,7 @@ import ExoticS4.Lib.Gluing.SweepGeometry
 import ExoticS4.Lib.Gluing.SweepLeadingCone
 import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
+import ExoticS4.Lib.Gluing.ThomFootOrientation
 import ExoticS4.Lib.Gluing.ThomModel
 import ExoticS4.Lib.Gluing.TorusPairDisk
 import ExoticS4.Lib.Gluing.TorusPairsLift
@@ -1584,6 +1585,7 @@ import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
+import ExoticS4.Paper.SewingWidthParity
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Spikes.AlternatingR3Bigon

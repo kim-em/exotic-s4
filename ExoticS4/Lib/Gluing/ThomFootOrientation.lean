@@ -153,7 +153,8 @@ theorem localIndex_footDet {N F : Type} [TopologicalSpace N] [T2Space N]
   have dz : mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) f x.val =
       mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) frame x.val := hf.mfderiv_eq
   have inv := (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq
-    (A := mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) frame x.val) rfl).2 ((reg i).2 x x.property).2
+    (A := mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) frame x.val) rfl).2
+      ((reg i).2 x x.property).2
   have invf : (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) f x.val).IsInvertible :=
     dz.symm ▸ inv
   have footZero : L.collapse (G.sliceMap t hs x) = OnePoint.some 0 :=
@@ -199,5 +200,29 @@ theorem balanced_of_colorLifts (L : ∀ i, FramedLift T (p.colorSurface i))
   let ⟨v', norm⟩ := exists_normal_orientation (G := G) e (v.toHomologicalOrientation dim) dim
   balanced_of_localIndex p (cutTorusOrientation.toHomologicalOrientation normalDim) v' dim e t hs
     reg L fun i x => localIndex_footDet p e v' dim norm i (L i) t hs reg x
+
+/-- The lifts of the marked presentation give balance on every transverse
+slice, including slices meeting several colours (X l.2229–2235). -/
+theorem LiftedPresentation.balanced (t : Fin G.numCuts) {s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1)
+    (reg : p.Transverse t s) : p.Balanced t s :=
+  balanced_of_colorLifts p p.colorLift t hs reg
+
+/-- Geometric width at an adapted cut is even for each colour (X l.2229–2235). -/
+theorem AdaptedPresentation.two_dvd_width (q : G.AdaptedPresentation)
+    (t : Fin G.numCuts) (i : Fin G.numColors) : 2 ∣ q.width t i :=
+  ⟨_, (q.width_eq_twice_signedCounts t i
+    (q.toLiftedPresentation.balanced t (by norm_num) (q.transverse t))).1⟩
+
+/-- At a positive component on an identity band the actual lift supplies the
+balance required by the leading clause of F:4.4 (X l.2233–2237). -/
+theorem leading_of_colorLift {k : Type} [Field k] {X : ClosedSmooth4} {orX : X.Orientation}
+    {cut : Cut X} {face : FaceTheory k orX cut T} {Y : SweepFaceGeometry face}
+    (S : SweepTheory k face Y) (q : Y.geometry.AdaptedPresentation)
+    (t : Fin Y.geometry.numCuts) (i : Fin Y.geometry.numColors)
+    (band : q.toLiftedPresentation.IdentityBand t) (width : 0 < q.width t i) :
+    (Strict.LowerWidth.thick (S.perfectPage.generators Y q t i)).trW
+      (S.perfectPage.leadingArrow Y q t i (S.collarReading q t i)) :=
+  S.atCuts.leading q t i band
+    (q.toLiftedPresentation.balanced t (by norm_num) (q.transverse t)) width
 
 end ExoticS4.SweepGeometry
