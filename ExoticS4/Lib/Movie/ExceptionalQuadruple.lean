@@ -24,8 +24,11 @@ namespace ExoticS4.Movie.ExceptionalQuadruple
 open Filter Function
 open scoped ContDiff Topology
 
+/-- Coordinates of a projected still. -/
 abbrev Plane := ℝ × ℝ
+/-- Still coordinates together with the movie height. -/
 abbrev Projected := Plane × ℝ
+/-- Projected movie coordinates together with the over/under depth. -/
 abbrev Ambient := Projected × ℝ
 
 /-- Signed affine equations for the four projected sheets, in depth order. -/

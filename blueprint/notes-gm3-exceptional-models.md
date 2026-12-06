@@ -71,9 +71,12 @@ relations retain the regular-strip paths in the existing syntax.
 | MM14, MM15 | A height extremum or saddle lies on an ordinary double curve | Use the graph `t=x²±y²` and the regular sheet `x=s`. The Morse event is at height zero and the restricted double curve has one R2 at `t=s²`. |
 | Distant exchange | Crossing of two ordinary event heights at distinct projected locations | Use the product of ordinary charts with disjoint geometric supports and values `t_1(s)=s`, `t_2(s)=-s`. |
 
-The table lists representative geometries. The branch and double confluences,
-height birth–death, mixed Morse cases and distant exchange still need their
-Lean geometry and boundary proofs. [Queffelec–Walker, §§4.4–4.5, 4.9](https://ems.press/content/serial-article-files/53108)
+The table lists representative geometries. `ExceptionalModel.charts` uses the
+finite `ExceptionalKind` catalogue from GM.3g, with a real MM10 parameter and
+the two ordinary event types for exchanges. `smooth_charts` proves joint
+smoothness of every representative. Branch and double confluences, height
+birth–death, mixed Morse cases and distant exchanges still need their geometric
+incidence and boundary proofs. [Queffelec–Walker, §§4.4–4.5, 4.9](https://ems.press/content/serial-article-files/53108)
 
 ## Exact smooth coordinates and the finite catalogue
 
@@ -110,7 +113,7 @@ from `c'(0)=-h_sξ(0,0)/h_ξξ(0,0)`. This argument only changes the parameters
 of the resolved double-curve height. It does not construct the supported
 ambient map on the two source branches and their framed complement.
 
-In S8 lines 7 and 136, once `s` is normalized to the parameter, the `ξ²`
+In the original S8 lines 7 and 136, once `s` is normalized to the parameter, the `ξ²`
 coefficient in the reduced height is `c/24` for `c=∂u⁴h`. Thus
 `∂ξ J=c/12`, and since `∂s J=b'/2`, the absolute slope of the implicit graph
 at the base point is `|c/(6b')|`. A uniform lower bound on a neighborhood needs
@@ -118,7 +121,8 @@ a strictly smaller positive constant. Line 119 overstates necessity for bare
 finiteness. For example `h=u⁶-su²` has zero fourth derivative at the origin
 and no accumulating off-diagonal cusps.
 
-S8 lines 115–119 label the cusp of a transverse double-curve flag as `MM3`/`MM4`.
+The original S8 lines 115–119 label the cusp of a transverse double-curve flag as `MM3`/`MM4`.
 In the frozen Bar-Natan and Queffelec–Walker numbering it is `MM9`. `MM3`/`MM4`
 are the definite and indefinite double confluences. S8 line 158 also groups
-`MM8` with this cusp, whereas `MM8` is a branch passing through a separate sheet.
+`MM8` with this cusp, whereas `MM8` is a branch passing through a separate sheet. GM.3g corrected
+these items in PR 344.
