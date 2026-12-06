@@ -47,7 +47,7 @@ def oneArc : Matching 1 where
 /-- Even with the disk and its turns held fixed, C3 admits one scalar label on
 every link. It fails the bent one-arc test of F l.1205–1212, 1294–1302 before
 any choice of pin, cut or sewing. The two factors retain the unit and dot degrees. -/
-theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T)
+theorem scalar_fails_bend (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T)
     (link : FramedLink) :
     let G : DerivedGluingTheory ℂ := ⟨T, U, LasagnaTheory.scalar ℂ⟩
     let C := (G.gl2.disk 1).Hom (G.gl2.web oneArc) (G.gl2.web oneArc)
@@ -63,7 +63,7 @@ theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra
 
 /-- The independent scalar choice in C3 cannot be marked by a movie theory passing
 the bent unknot comparison (F l.1294–1302). -/
-theorem no_scalar_marking (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T)
+theorem no_scalar_marking (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T)
     (Lmovie : LasagnaTheory ℂ) (u : FramedLink)
     (bend : let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
       Lmovie.algebra.H u ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) :
