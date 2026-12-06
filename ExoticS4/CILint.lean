@@ -106,6 +106,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutObstruction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
@@ -426,10 +427,14 @@ import ExoticS4.Lib.Strict.TorusBandBarAcceptance
 import ExoticS4.Lib.Strict.TorusBandObstruction
 import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
+import ExoticS4.Lib.Strict.TraceBoundary
+import ExoticS4.Lib.Strict.TraceComplex
 import ExoticS4.Lib.Strict.TraceFubini
 import ExoticS4.Lib.Strict.TraceGrading
 import ExoticS4.Lib.Strict.TraceInternal
+import ExoticS4.Lib.Strict.TraceMap
 import ExoticS4.Lib.Strict.TraceModules
+import ExoticS4.Lib.Strict.TraceNormalization
 import ExoticS4.Lib.Strict.Unipotent
 import ExoticS4.Lib.Topology.Manifold4
 import ExoticS4.Lib.Topology.TorusBallCompression
@@ -489,8 +494,11 @@ import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
 import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCircuits
+import ExoticS4.Paper.Manifold.SatelliteBarGroups
+import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
+import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenSections
@@ -537,6 +545,7 @@ import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
+import ExoticS4.Spikes.S1
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Topology.Pi1
