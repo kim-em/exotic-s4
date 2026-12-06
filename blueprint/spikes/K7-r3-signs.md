@@ -34,24 +34,77 @@ inclusion and projection use identical matrices for corresponding front and back
 so equality of the unsplit raw matrices would imply equality of the displayed
 low-to-high coefficients.
 
-Run `python3 scripts/check-sweep-r3-signs.py` to verify the forced signed equality
-on **all twelve pairs and all boundary colourings**. The endpoint phase on the back
-entry is `(-1)^(a₁ + b₂)`, where `a₁` is the first external bit of the `212` state
-and `b₂` is the first external bit of the `121` state. Each entry of quantum degree
-`q` scales by `r(false)^q`, and both sides of each chain equation have the same
-total shift. After dividing by this common unit, all coefficients are polynomials
-in `i = r(true)/r(false)` with dyadic rational coefficients. The checker verifies
-that every pivot inverse used lies in `ℤ[i,1/2]`, and that all twelve rephased
-equations reduce to zero. The relative shifts and the splitting matrices agree on corresponding
-equal-grade pairs, so the calculation gives the same equality before splitting.
+The Lean certificate is `SweepCoefficients.coefficient_eq_phase_mul` in
+`R3CoefficientCertificate.lean`. It checks all twelve physical resolution
+pairs, both circle summands, and all eight boundary colourings. Its input
+is a list of matching generators selected by the actual cube and external
+gradings. In each passage nine coloured chain equations determine the
+coefficients from the parallel entry. Lean checks the equations and that
+each multiplier has Gaussian norm a power of two. With a common parallel
+coefficient this forces the endpoint phase `(-1)^(a₁ + b₂)` on the back
+entry. Here `a₁` is the first external bit of the `212` state and `b₂` is
+the first external bit of the `121` state.
 
-This is an exact calculation from the cube and matching formulas. The connection
-to the Lean chain-map entries has not been formalized. The signed global
-orientation dictionary and its compatibility with the RII signs (MWW lines
-576–601 and 723–736) still need proof. MWW Proposition 3.13 uses oriented webs.
+A coefficient of quantum degree `d` is expressed in units of
+`(r(false)/2)^d`. In these coordinates the differential and matching
+formulas have Gaussian-integer coefficients with imaginary unit
+`r(true)/r(false)`. The interpretation and the agreement of the cut and
+circle colourings with the actual resolution webs are in
+`R3CoefficientCoordinates.lean`. The finite colourings detect all entries
+of a supported foam matrix, and the three mixed signed cube edges agree
+with the finite saddle formula before circle splitting, using [#619](https://github.com/kim-em/exotic-s4/pull/619).
+The full identification of arbitrary
+normalized foam chain maps with the finite matching coefficient vectors
+is still needed. `R3HalfStatePhase.lean` gives the RII phase product if
+the two placed half-states read these active bits and a common spectator
+state. The geometric placement and independent signed completions still
+have to establish that description. The Python check remains a regression
+check for the two raw signed witnesses above.
 
 F lines 1756–1762 compare a fixed-link normal-frame rotation using unframed movies with
 boundary framing shifts. The meridional pole-track argument of MWW Definition 4.10 and
 Lemma 4.11 uses the fixed spherical framing. The GM.4 handoff keeps the geometric
 comparison of the actual collar reading to the signed sweep loop explicit, including the
 framing normalization.
+
+
+## Matching presentations of the actual cube
+
+`R3CoefficientMatching.lean` constructs the six subdivision cylinders
+for each of the seven ordinary resolutions by following the actual
+successor paths between cuts. The cylinders extend and recover the
+boundary colours with coefficient one. Together with the existing
+circle splitting they identify the entire nine-summand complex with
+three-cut matching webs and transport any signed RIII candidate.
+
+The relative permutation of the resulting matchings is the one used
+in the finite check. Its cycles have the computed least-label
+representatives. In degree-zero components permitted by the external
+filtration, the grading excludes dotted generators. At the minimum
+matching degree the actual entry is an undotted matching matrix times
+a scalar of the coefficient ring, and at the other permitted degrees
+it vanishes. Applying the certificate to these transported maps still
+requires comparing the matching weights and the transported
+differential, including the split circle, in common quantum units.
+
+## Exposition notes
+
+MWW lines 686–694 use corresponding oriented webs. In the raw shaded cube
+coordinates the equality needs the endpoint turnback phase at both ends.
+The two raw witnesses above rule out literal equality in those coordinates.
+The oriented-to-shaded identification of the phase must use the placed
+half-states and the RII signs of Lemma 3.11 (lines 586–601).
+
+MWW line 713 cites Proposition 3.13 for nondecrease of external homological
+degree. Lemma 3.12 (lines 675–683) establishes nondecrease. Proposition 3.13
+compares the degree-preserving components, which Corollary 3.14 then composes.
+
+The frame-only rotation at F lines 1756–1762 has the same parametrized
+oriented product carrier and endpoint grading shift in the fixed and carried
+readings. This identifies the signed product reading for that clip. The
+moving-pole collar argument at F lines 590–598 also requires identifying the
+actual general meridional movie with the K.7 front/reversed-back loop;
+the frame-only comparison does not provide that geometric identification.
+The GM.4 cut consumer composes the two signed readings through a common
+middle chart, with the geometric identification of each reading as an
+explicit input ([#682](https://github.com/kim-em/exotic-s4/pull/682)).
