@@ -162,6 +162,8 @@ C8 and C10.
 Size: S under 200 lines, M 200-1000, L 1000-5000, XL more or a new theory.
 Status: todo / in-progress / done. Kind: T theorem, F field, D definition or data.
 
+[Sprint 3 geometric-input census](blueprint/spikes/GEOMETRIC-INPUTS.md) — done (census).
+
 ### Homological algebra and toolkit (added nodes)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
