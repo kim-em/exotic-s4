@@ -73,6 +73,25 @@ theorem seed_specializes_zero {ℓ : ℕ} {k C V : Type*} [Field k] [CharP k ℓ
 on the words used in M l.1664–1678 and X l.1415–1417. -/
 def cutoff41 (d : ℕ) : ℕ := Nat.clog 41 d - 1
 
+/-- At the chosen residue prime, each signed multiple of the indicated
+Frobenius power fixes the word (M l.1671–1678). -/
+theorem twist_fixes_word_of_prime (ℓ : ℕ) [Fact ℓ.Prime] {R V : Type*}
+    [Ring R] [CharP R ℓ] [AddCommGroup V] [Module R V]
+    (T : Rˣ) (word : V) {d : ℕ} (h : ((T : R) - 1) ^ d • word = 0)
+    {z : ℤ} (hz : ((ℓ ^ Nat.clog ℓ d : ℕ) : ℤ) ∣ z) :
+    (T ^ z) • word = word := by
+  have hle : d ≤ ℓ ^ Nat.clog ℓ d := Nat.le_pow_clog (Fact.out : ℓ.Prime).one_lt d
+  have hpow : ((T : R) - 1) ^ (ℓ ^ Nat.clog ℓ d) • word = 0 := calc
+    _ = ((T : R) - 1) ^ (ℓ ^ Nat.clog ℓ d - d) • (((T : R) - 1) ^ d • word) := by
+      rw [← mul_smul, ← pow_add, Nat.sub_add_cancel hle]
+    _ = 0 := by rw [h, smul_zero]
+  rw [sub_pow_char_pow_of_commute ℓ _ (Commute.one_right (T : R)), one_pow, sub_smul,
+    one_smul, sub_eq_zero] at hpow
+  have hfix : T ^ (ℓ ^ Nat.clog ℓ d) ∈ MulAction.stabilizer Rˣ word :=
+    MulAction.mem_stabilizer_iff.mpr hpow
+  obtain ⟨q, rfl⟩ := hz
+  simpa only [zpow_mul, zpow_natCast, MulAction.mem_stabilizer_iff] using zpow_mem hfix q
+
 /-- In characteristic 41 a local nilpotence bound on a particular word suffices
 to fix it under every signed multiple of the associated power (M l.1671–1678). -/
 theorem twist_fixes_word {R V : Type*} [Ring R] [CharP R 41] [AddCommGroup V] [Module R V]
@@ -80,17 +99,7 @@ theorem twist_fixes_word {R V : Type*} [Ring R] [CharP R 41] [AddCommGroup V] [M
     {z : ℤ} (hz : ((41 ^ Nat.clog 41 d : ℕ) : ℤ) ∣ z) :
     (T ^ z) • word = word := by
   let : Fact (Nat.Prime 41) := ⟨by decide⟩
-  have hle : d ≤ 41 ^ Nat.clog 41 d := Nat.le_pow_clog (by decide) d
-  have hpow : ((T : R) - 1) ^ (41 ^ Nat.clog 41 d) • word = 0 := calc
-    _ = ((T : R) - 1) ^ (41 ^ Nat.clog 41 d - d) • (((T : R) - 1) ^ d • word) := by
-      rw [← mul_smul, ← pow_add, Nat.sub_add_cancel hle]
-    _ = 0 := by rw [h, smul_zero]
-  rw [sub_pow_char_pow_of_commute 41 _ (Commute.one_right (T : R)), one_pow, sub_smul,
-    one_smul, sub_eq_zero] at hpow
-  have hfix : T ^ (41 ^ Nat.clog 41 d) ∈ MulAction.stabilizer Rˣ word :=
-    MulAction.mem_stabilizer_iff.mpr hpow
-  obtain ⟨q, rfl⟩ := hz
-  simpa only [zpow_mul, zpow_natCast, MulAction.mem_stabilizer_iff] using zpow_mem hfix q
+  exact twist_fixes_word_of_prime 41 T word h hz
 
 /-- The first three nontrivial nilpotence thresholds at 41
 (M l.1671–1678, X l.1415–1417). -/

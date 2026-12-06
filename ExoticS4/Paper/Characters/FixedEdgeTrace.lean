@@ -139,14 +139,23 @@ theorem exists_third_vertex_open (hodd : Fintype.card K % 2 = 1)
   ⟨W, by simpa only [hW₀, hW₁] using hs⟩
 
 omit [Fintype K] in
-private theorem sq_trace_eq_of_projective_eq {A B : SL₂}
-    (h : projectiveQuotient K A = projectiveQuotient K B) : SL2.tr A ^ 2 = SL2.tr B ^ 2 :=
+/-- Two determinant-one lifts of the same projective value differ by a sign
+(X 1562, 1571). -/
+theorem eq_or_eq_neg_of_projective_eq {A B : SL₂}
+    (h : projectiveQuotient K A = projectiveQuotient K B) : A = B ∨ A = -B :=
   let ⟨z, hz, he⟩ := (QuotientGroup.mk'_eq_mk' (Subgroup.center SL₂)).mp h
   (SpecialLinearGroup.mem_center_iff_eq_one_or_eq_neg_one.mp hz).elim
-    (fun e ↦ congrArg (fun g ↦ SL2.tr g ^ 2) (by simpa [e] using he))
+    (fun e ↦ Or.inl (by simpa [e] using he))
     (fun e ↦
       have hneg : -A = B := by simpa [e, mul_neg_one] using he
-      by simp [← hneg, SL2.tr, SpecialLinearGroup.coe_neg])
+      Or.inr (by simp [← hneg]))
+
+omit [Fintype K] in
+private theorem sq_trace_eq_of_projective_eq {A B : SL₂}
+    (h : projectiveQuotient K A = projectiveQuotient K B) : SL2.tr A ^ 2 = SL2.tr B ^ 2 :=
+  (eq_or_eq_neg_of_projective_eq h).elim
+    (fun e ↦ by rw [e])
+    (fun e ↦ by simp [e, SL2.tr, SpecialLinearGroup.coe_neg])
 
 open scoped MatrixGroups in
 /-- One word realizes all third-vertex tests for a neighbor with a fixed regular
