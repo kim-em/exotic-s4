@@ -1,5 +1,4 @@
 import ExoticS4.Paper.Characters.Generic
-import Mathlib.Data.ZMod.Basic
 
 /-!
 # The degree and a pants face for the prime pair 7 and 13
@@ -74,7 +73,8 @@ private theorem p₂_eq : P₂ params = ofList F p₂Coeffs := by
     _ = _ := ofList_eq_of_eqModL F (ZMod.natCast_self 41) (by decide +kernel)
 
 private def iCoeffs : List ℤ := [8, 0, 16, 39, 8, 14, 33, 18, 5, 19, 38, 39, 21]
-private def jCoeffs : List ℤ := [30, 0, 18, 21, 30, 1, 22, 6, 33, 1, 20, 18, 32, 9, 34, 13, 30, 10, 12]
+private def jCoeffs : List ℤ :=
+  [30, 0, 18, 21, 30, 1, 22, 6, 33, 1, 20, 18, 32, 9, 34, 13, 30, 10, 12]
 
 private theorem i_eq : iPoly params = ofList F iCoeffs := by
   calc
