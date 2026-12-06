@@ -1,0 +1,407 @@
+/-
+Projection–height flags and their exceptional configurations (F l.587–601).
+-/
+module
+
+public import Mathlib.Geometry.Manifold.ContMDiff.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+
+/-!
+# Exceptional configurations for a fixed projection–height flag
+
+The parameter is isotopy time. Height is the final retained coordinate of the
+projection. No further height is imposed on still diagrams. The numbering is
+Bar-Natan Figures 11–13, compared with Carter–Rieger–Saito Figures 12–14.
+-/
+
+@[expose] public noncomputable section
+
+namespace ExoticS4.Movie
+
+open Set Function Filter
+open scoped Manifold ContDiff Topology
+
+/-- Euclidean coordinates in a surface source chart. -/
+abbrev FlagSourcePlane := ℝ × ℝ
+/-- Two still coordinates and the movie height. -/
+abbrev FlagProjectionSpace := ℝ × (ℝ × ℝ)
+/-- The projected coordinates and the over/under depth. -/
+abbrev FlagAmbientSpace := FlagProjectionSpace × ℝ
+
+/-- The actual space-time family on a boundaryless continuation of a surface piece.
+`core` specifies the compact piece on which exceptional configurations are counted
+(F l.587–601). -/
+structure FlagFamily (M : Type*) [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] where
+  /-- The jointly smooth family of embeddings in the fixed ball coordinates. -/
+  embed : ℝ → M → FlagAmbientSpace
+  smooth : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, FlagSourcePlane))
+    𝓘(ℝ, FlagAmbientSpace) ∞ (fun q : ℝ × M => embed q.1 q.2)
+  embedding : ∀ s, Topology.IsEmbedding (embed s)
+  immersion : ∀ s p, Injective (mfderiv 𝓘(ℝ, FlagSourcePlane)
+    𝓘(ℝ, FlagAmbientSpace) (embed s) p)
+  /-- The compact source piece on which to count events. -/
+  core : Set M
+  compact_core : IsCompact core
+
+namespace FlagFamily
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+
+/-- First map of the flag, discarding the over/under depth coordinate. -/
+def projection (A : FlagFamily M) (s : ℝ) (p : M) : FlagProjectionSpace :=
+  (A.embed s p).1
+
+/-- The movie height keeps the third projected coordinate. -/
+def height (A : FlagFamily M) (s : ℝ) (p : M) : ℝ :=
+  (A.projection s p).2.2
+
+/-- Singularity of the projection on a fixed time slice. -/
+def IsBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  ¬ Injective (mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagProjectionSpace)
+    (A.projection s) p)
+
+/-- Criticality of movie height on a fixed time slice. -/
+def IsHeightCritical (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, ℝ) (A.height s) p = 0
+
+/-- Ordered distinct-source multisheet incidence. Sheet order is forgotten in
+`ExceptionalPoint.sources`. -/
+def multiple (A : FlagFamily M) (k : ℕ) : Set (ℝ × (Fin k → M)) :=
+  {q | Injective q.2 ∧ ∀ i j, A.projection q.1 (q.2 i) = A.projection q.1 (q.2 j)}
+
+/-- The actual distinct-multisheet difference map in standard source charts.
+The zeroth sheet is used as the comparison sheet (F l.599–601). -/
+def multipleDifference (A : FlagFamily M) {k : ℕ} (x : Fin (k + 1) → M)
+    (z : ℝ × (Fin (k + 1) → FlagSourcePlane)) : Fin k → FlagProjectionSpace :=
+  fun i =>
+    A.projection z.1 ((chartAt FlagSourcePlane (x i.succ)).symm (z.2 i.succ)) -
+      A.projection z.1 ((chartAt FlagSourcePlane (x 0)).symm (z.2 0))
+
+/-- Transversality to zero at a distinct-source incidence, with derivatives
+in family time and all source variables. -/
+def IsRegularMultiple (A : FlagFamily M) {k : ℕ} (q : A.multiple (k + 1)) : Prop :=
+  Surjective (fderiv ℝ (A.multipleDifference q.val.2)
+    (q.val.1, fun i => chartAt FlagSourcePlane (q.val.2 i) (q.val.2 i)))
+
+end FlagFamily
+
+/-- Geometric exceptional types in Bar-Natan's numbering. Signs of crossings,
+depth order, normal framings and left/right directions belong to the model
+variants. -/
+inductive ExceptionalKind
+  | branchConfluenceElliptic
+  | branchConfluenceHyperbolic
+  | doubleConfluenceElliptic
+  | doubleConfluenceHyperbolic
+  | tripleConfluence
+  | tripleAtDoubleExtremum
+  | horizontalBranch
+  | branchThroughSheet
+  | doubleHeightCusp
+  | quadruple
+  | heightBirthDeath
+  | branchAtHeightExtremum
+  | branchAtHeightSaddle
+  | sheetAtHeightExtremum
+  | sheetAtHeightSaddle
+  | distantExchange
+  deriving DecidableEq
+
+/-- The correspondence with the local moves of Bar-Natan Figures 11–13. -/
+def ExceptionalKind.movieMove : ExceptionalKind → Option ℕ
+  | .branchConfluenceElliptic => some 1
+  | .branchConfluenceHyperbolic => some 2
+  | .doubleConfluenceElliptic => some 3
+  | .doubleConfluenceHyperbolic => some 4
+  | .tripleConfluence => some 5
+  | .tripleAtDoubleExtremum => some 6
+  | .horizontalBranch => some 7
+  | .branchThroughSheet => some 8
+  | .doubleHeightCusp => some 9
+  | .quadruple => some 10
+  | .heightBirthDeath => some 11
+  | .branchAtHeightExtremum => some 12
+  | .branchAtHeightSaddle => some 13
+  | .sheetAtHeightExtremum => some 14
+  | .sheetAtHeightSaddle => some 15
+  | .distantExchange => none
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+
+/-- A smooth immersed parameterization of the actual incidence stratum.
+`locus` lives in the full configuration space, before compact-core restriction. -/
+structure FlagStratumChart {k : ℕ} (locus : Set (ℝ × (Fin k → M))) (q : locus)
+    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
+  /-- A chart onto an open part of the actual incidence set. -/
+  chart : OpenPartialHomeomorph E locus
+  zero_mem : 0 ∈ chart.source
+  centered : chart 0 = q
+  smooth : ContDiffAt ℝ ∞ (fun v : E =>
+    ((chart v).val.1, fun i => chartAt FlagSourcePlane (q.val.2 i) ((chart v).val.2 i))) 0
+  immersion : Injective (fderiv ℝ (fun v : E =>
+    ((chart v).val.1, fun i => chartAt FlagSourcePlane (q.val.2 i) ((chart v).val.2 i))) 0)
+
+namespace FlagStratumChart
+
+variable {k : ℕ} {locus : Set (ℝ × (Fin k → M))} {q : locus}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Isotopy time restricted to a configuration stratum. -/
+def time (c : FlagStratumChart locus q E) (v : E) : ℝ :=
+  (c.chart v).val.1
+
+/-- The actual restricted sheet height in configuration coordinates. -/
+def height (c : FlagStratumChart locus q E) (A : FlagFamily M) (i : Fin k) (v : E) : ℝ :=
+  A.height (c.time v) ((c.chart v).val.2 i)
+
+end FlagStratumChart
+
+/-- Coordinates on the resolved double incidence near a branch point. These
+functions are smooth across `ξ=0` and read time and height on unordered pairs
+for `ξ>0`. They are used through their germ at zero (S8 §§3, 5.1). -/
+structure ReducedBranchFlag where
+  /-- Isotopy time as a smooth function of the unordered coordinates. -/
+  time : FlagSourcePlane → ℝ
+  /-- Movie height as a smooth function of the unordered coordinates. -/
+  height : FlagSourcePlane → ℝ
+  smooth_time : ContDiffAt ℝ ∞ time 0
+  smooth_height : ContDiffAt ℝ ∞ height 0
+
+namespace ReducedBranchFlag
+
+/-- Determinant of the restricted flag in the squared half-separation coordinate. -/
+def jacobian (c : ReducedBranchFlag) (z : FlagSourcePlane) : ℝ :=
+  fderiv ℝ c.time z (1, 0) * fderiv ℝ c.height z (0, 1) -
+  fderiv ℝ c.time z (0, 1) * fderiv ℝ c.height z (1, 0)
+
+/-- The MM7 condition. In time-normalized coordinates the inward derivative
+is the fourth signed height derivative divided by 12 (S8 l.136, corrected). -/
+def IsHorizontal (c : ReducedBranchFlag) : Prop :=
+  fderiv ℝ c.time 0 (1, 0) ≠ 0 ∧ c.jacobian 0 = 0 ∧
+    fderiv ℝ c.jacobian 0 (1, 0) ≠ 0 ∧
+    fderiv ℝ c.jacobian 0 (-(fderiv ℝ c.time 0 (0, 1)), fderiv ℝ c.time 0 (1, 0)) ≠ 0
+
+/-- A boundary branch fold with a regular reduced flag (MM1/2). -/
+def IsBranchFold (c : ReducedBranchFlag) : Prop :=
+  fderiv ℝ c.time 0 (1, 0) = 0 ∧
+    deriv (fun σ => fderiv ℝ c.time (σ, 0) (1, 0)) 0 ≠ 0 ∧ c.jacobian 0 ≠ 0
+
+end ReducedBranchFlag
+
+/-- The equations distinguishing a cusp of double-point height (MM9) from
+a confluence of the double locus (MM3/4). The coordinate `r` is a coordinate
+along a fixed-time double curve. -/
+def IsDoubleHeightCusp (h : FlagSourcePlane → ℝ) : Prop :=
+  deriv (fun r => h (0, r)) 0 = 0 ∧
+    iteratedDeriv 2 (fun r => h (0, r)) 0 = 0 ∧
+    iteratedDeriv 3 (fun r => h (0, r)) 0 ≠ 0 ∧
+    deriv (fun σ => deriv (fun r => h (σ, r)) 0) 0 ≠ 0
+
+/-- A located candidate for the local model calculation. The full exceptional
+point below pairs this geometric support with its membership in the analytic
+event set. -/
+structure FlagConfiguration (A : FlagFamily M) where
+  /-- The isotopy time of the candidate. -/
+  parameter : ℝ
+  /-- The common movie height of the participating sources. -/
+  height : ℝ
+  /-- The finite set of participating source points. -/
+  sources : Finset M
+  support_nonempty : sources.Nonempty
+  in_core : (sources : Set M) ⊆ A.core
+  height_eq : ∀ p ∈ sources, A.height parameter p = height
+
+/-- Coordinates witnessing that the reduced flag comes from the actual closure
+of the distinct double locus, including the signed double cover (S8 §3). -/
+structure FlagBranchChart (A : FlagFamily M) (s : ℝ) (p : M) where
+  on_diagonal : (s, fun _ : Fin 2 => p) ∈ closure (A.multiple 2)
+  /-- The ordered-pair chart on the closure of the distinct double locus. -/
+  signed : FlagStratumChart (closure (A.multiple 2)) ⟨(s, fun _ => p), on_diagonal⟩
+    FlagSourcePlane
+  /-- The reduced time and height read from the signed chart. -/
+  reduced : ReducedBranchFlag
+  realizes : ∀ᶠ z : FlagSourcePlane in 𝓝 0,
+    signed.time z = reduced.time (z.1, z.2 ^ 2) ∧
+    signed.height A 0 z = reduced.height (z.1, z.2 ^ 2)
+  boundary : ∀ᶠ z : FlagSourcePlane in 𝓝 0,
+    ((signed.chart z).val.2 0 = (signed.chart z).val.2 1 ↔ z.2 = 0)
+  interchange : ∀ᶠ z : FlagSourcePlane in 𝓝 0,
+    ∀ i j : Fin 2, i ≠ j → (signed.chart (z.1, -z.2)).val.2 i = (signed.chart z).val.2 j
+
+/-- Coordinates on the distinct double incidence with time as first coordinate. -/
+structure FlagDoubleTimeChart (A : FlagFamily M) (q : A.multiple 2) where
+  /-- Coordinates of the actual two-sheet locus based at the given point. -/
+  chart : FlagStratumChart (A.multiple 2) q FlagSourcePlane
+  time_eq : ∀ᶠ z : FlagSourcePlane in 𝓝 0, chart.time z = q.val.1 + z.1
+
+/-- Smooth chart restriction of the actual movie height at a source point. -/
+def FlagFamily.heightInChart (A : FlagFamily M) (p : M) (s : ℝ)
+    (x : FlagSourcePlane) : ℝ :=
+  A.height s ((chartAt FlagSourcePlane p).symm x)
+
+/-- Hessian evaluated twice on a direction. -/
+def flagHessian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → ℝ) (x v : E) : ℝ :=
+  iteratedFDeriv ℝ 2 f x ![v, v]
+
+/-- A definite real Hessian. -/
+def FlagDefinite {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → ℝ) (x : E) : Prop :=
+  (∀ v ≠ 0, 0 < flagHessian f x v) ∨ (∀ v ≠ 0, flagHessian f x v < 0)
+
+/-- An indefinite Hessian on a real surface. -/
+def FlagIndefinite (f : FlagSourcePlane → ℝ) (x : FlagSourcePlane) : Prop :=
+  (∃ v, flagHessian f x v < 0) ∧ ∃ v, 0 < flagHessian f x v
+
+/-- The cubic and unfolding tests for a birth–death of source height (MM11). -/
+def FlagFamily.IsHeightBirthDeath (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  let f := A.heightInChart p
+  let x := chartAt FlagSourcePlane p p
+  A.IsHeightCritical s p ∧
+    ∃ v w : FlagSourcePlane,
+      (∀ u, iteratedFDeriv ℝ 2 (f s) x ![v, u] = 0) ∧
+      flagHessian (f s) x w ≠ 0 ∧
+      iteratedFDeriv ℝ 3 (f s) x ![v, v, v] ≠ 0 ∧
+      deriv (fun t => fderiv ℝ (f t) x v) s ≠ 0
+
+namespace FlagConfiguration
+
+/-- This ordered configuration lists exactly the sources of the event. -/
+def lists {A : FlagFamily M} (c : FlagConfiguration A) {k : ℕ} (x : Fin k → M) : Prop :=
+  (c.sources : Set M) = range x ∧ Injective x
+
+/-- The ordinary singleton event is Morse or a regular branch endpoint. -/
+def regularSingle {A : FlagFamily M} (s : ℝ) (p : M) : Prop :=
+  (A.IsHeightCritical s p ∧ ¬A.IsBranch s p ∧
+    let f := A.heightInChart p s
+    let x := chartAt FlagSourcePlane p p
+    FlagDefinite f x ∨ FlagIndefinite f x) ∨
+  (A.IsBranch s p ∧ ¬A.IsHeightCritical s p ∧
+    ∃ b : FlagBranchChart A s p,
+      fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0)
+
+/-- A regular R2 event occurs on a smooth time fiber and is a nondegenerate
+critical point of the height on that fiber. -/
+def regularDouble {A : FlagFamily M} (q : A.multiple 2) : Prop :=
+  (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
+  ∃ d : FlagDoubleTimeChart A q,
+    deriv (fun r => d.chart.height A 0 (0, r)) 0 = 0 ∧
+    iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0
+
+/-- A usual elementary event, with actual participating source points. -/
+def IsOrdinary {A : FlagFamily M} (c : FlagConfiguration A) : Prop :=
+  (∃ p, (c.sources : Set M) = {p} ∧ regularSingle (A := A) c.parameter p) ∨
+  (∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ regularDouble q) ∨
+  (∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+    (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
+    ∃ d : FlagStratumChart (A.multiple 3) q ℝ, deriv d.time 0 ≠ 0)
+
+/-- A branch event with a specified reduced Jacobian condition. -/
+def branchKind {A : FlagFamily M} (c : FlagConfiguration A)
+    (condition : ReducedBranchFlag → Prop) : Prop :=
+  ∃ p, (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p ∧
+    ¬A.IsHeightCritical c.parameter p ∧
+    ∃ b : FlagBranchChart A c.parameter p, condition b.reduced
+
+/-- A Morse critical point of time on the double locus, with regular height. -/
+def doubleConfluence {A : FlagFamily M} (c : FlagConfiguration A)
+    (condition : (FlagSourcePlane → ℝ) → Prop) : Prop :=
+  ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+    (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
+    ∃ d : FlagStratumChart (A.multiple 2) q FlagSourcePlane,
+      fderiv ℝ d.time 0 = 0 ∧ fderiv ℝ (d.height A 0) 0 ≠ 0 ∧ condition d.time
+
+/-- The source Morse point either lies at a branch or projects onto another sheet. -/
+def mixedMorse {A : FlagFamily M} (c : FlagConfiguration A) (branch : Bool)
+    (condition : (FlagSourcePlane → ℝ) → FlagSourcePlane → Prop) : Prop :=
+  ∃ p, A.IsHeightCritical c.parameter p ∧
+    condition (A.heightInChart p c.parameter) (chartAt FlagSourcePlane p p) ∧
+    if branch then (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p
+    else ∃ q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
+      A.projection c.parameter p = A.projection c.parameter q ∧
+      ¬A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
+      ¬A.IsHeightCritical c.parameter q
+
+/-- Membership in the analytic exceptional set, with geometric incidence
+and chart tests. The predicates describe the participating germs, before the
+normal-form and movie-identity theorems (F l.599–601). -/
+def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind → Prop
+  | .branchConfluenceElliptic =>
+      c.branchKind fun b => b.IsBranchFold ∧
+        0 < deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1)
+  | .branchConfluenceHyperbolic =>
+      c.branchKind fun b => b.IsBranchFold ∧
+        deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1) < 0
+  | .doubleConfluenceElliptic => c.doubleConfluence fun t => FlagDefinite t 0
+  | .doubleConfluenceHyperbolic => c.doubleConfluence fun t => FlagIndefinite t 0
+  | .tripleConfluence =>
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+        ∃ d : FlagStratumChart (A.multiple 3) q ℝ,
+          deriv d.time 0 = 0 ∧ iteratedDeriv 2 d.time 0 ≠ 0 ∧ deriv (d.height A 0) 0 ≠ 0
+  | .tripleAtDoubleExtremum =>
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+        ∃ d : A.multiple 2, d.val.1 = c.parameter ∧ range d.val.2 ⊆ range q.val.2 ∧
+          regularDouble d
+  | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal
+  | .branchThroughSheet =>
+      ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
+        A.projection c.parameter p = A.projection c.parameter q ∧
+        A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q
+  | .doubleHeightCusp =>
+      ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+        (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
+        ∃ d : FlagDoubleTimeChart A q, IsDoubleHeightCusp (d.chart.height A 0)
+  | .quadruple =>
+      ∃ q : A.multiple 4, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q
+  | .heightBirthDeath =>
+      ∃ p, (c.sources : Set M) = {p} ∧ A.IsHeightBirthDeath c.parameter p
+  | .branchAtHeightExtremum => c.mixedMorse true FlagDefinite
+  | .branchAtHeightSaddle => c.mixedMorse true FlagIndefinite
+  | .sheetAtHeightExtremum => c.mixedMorse false FlagDefinite
+  | .sheetAtHeightSaddle => c.mixedMorse false FlagIndefinite
+  | .distantExchange =>
+      ∃ a b : ℝ → FlagConfiguration A,
+        (∀ᶠ s in 𝓝 c.parameter,
+          (a s).parameter = s ∧ (b s).parameter = s ∧ (a s).IsOrdinary ∧ (b s).IsOrdinary) ∧
+        Disjoint ((a c.parameter).sources : Set M) ((b c.parameter).sources : Set M) ∧
+        (c.sources : Set M) = ((a c.parameter).sources : Set M) ∪
+          ((b c.parameter).sources : Set M) ∧
+        (∀ p ∈ (a c.parameter).sources, ∀ q ∈ (b c.parameter).sources,
+          A.projection c.parameter p ≠ A.projection c.parameter q) ∧
+        DifferentiableAt ℝ (fun s => (a s).height) c.parameter ∧
+        DifferentiableAt ℝ (fun s => (b s).height) c.parameter ∧
+        deriv (fun s => (a s).height) c.parameter ≠ deriv (fun s => (b s).height) c.parameter
+
+end FlagConfiguration
+
+/-- A located point of the exceptional set, with the actual sources of its
+germ. Distant exchanges have two disjoint groups of source points. -/
+structure ExceptionalPoint (A : FlagFamily M) extends FlagConfiguration A where
+  active : parameter ∈ Ioo (0 : ℝ) 1
+  /-- The analytic event type, independent of its oriented and framed variants. -/
+  kind : ExceptionalKind
+  incidence : toFlagConfiguration.IsExceptional kind
+
+/-- The first analytic interface for model classification (F l.599–601).
+Each chart is on an actual incidence stratum of the family. Mixed-incidence
+and distinct-stratum height conditions still require their local nondegeneracy
+theorems. Relative density and construction of this certificate remain open. -/
+structure FlagGeneric (A : FlagFamily M) : Prop where
+  branch_charts : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, A.IsBranch s p →
+    Nonempty (FlagBranchChart A s p)
+  double_charts : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → Nonempty (FlagStratumChart (A.multiple 2) q FlagSourcePlane)
+  triple_charts : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → Nonempty (FlagStratumChart (A.multiple 3) q ℝ)
+  regular_multiple : ∀ k : ℕ, 1 ≤ k → k ≤ 3 → ∀ q : A.multiple (k + 1),
+    q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) → A.IsRegularMultiple q
+  no_quintuple : ∀ q : A.multiple 5, q.val.1 ∈ Icc (0 : ℝ) 1 → ¬∀ i, q.val.2 i ∈ A.core
+  branch_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    ∀ b : FlagBranchChart A s p,
+      (fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∨
+        b.reduced.IsBranchFold ∨ b.reduced.IsHorizontal
+  finite_exceptional : (univ : Set (ExceptionalPoint A)).Finite
+  separated_exceptional_times : Injective (fun q : ExceptionalPoint A => q.parameter)
+
+end ExoticS4.Movie
