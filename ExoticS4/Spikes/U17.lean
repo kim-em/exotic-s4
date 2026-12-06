@@ -208,8 +208,9 @@ def FixedConstructors.periodicSetup {K : KnotBarSphere bar03 bar12} {pin : Match
 /-- On the independently specified cut evaluation the same map works for the empty
 filling and every nonempty insertion, for any ordered pair admitting the constructors
 (X l.8156–8173). -/
-theorem FixedConstructors.marked_square {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin ℂ K.bars}
-    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+theorem FixedConstructors.marked_square {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin ℂ K.bars} {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY}
+    (C : FixedConstructors G K pin E A tie) :
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by
