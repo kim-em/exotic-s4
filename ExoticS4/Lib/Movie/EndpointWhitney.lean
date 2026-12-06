@@ -269,18 +269,22 @@ theorem smooth_reading_transition {j k p : M} (hj : p ∈ (chartAt V j).source)
     (hk : p ∈ (chartAt V k).source) :
     ContDiffAt ℝ ∞ (chartAt V k ∘ (chartAt V j).symm) (chartAt V j p) :=
   have hs : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chartAt V j).symm (chartAt V j p) :=
-    contMDiffOn_chart_symm.contMDiffAt ((chartAt V j).open_target.mem_nhds ((chartAt V j).map_source hj))
+    contMDiffOn_chart_symm.contMDiffAt
+      ((chartAt V j).open_target.mem_nhds ((chartAt V j).map_source hj))
   have ht : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chartAt V k) ((chartAt V j).symm (chartAt V j p)) :=
-    ((chartAt V j).left_inv hj).symm ▸ contMDiffOn_chart.contMDiffAt ((chartAt V k).open_source.mem_nhds hk)
+    ((chartAt V j).left_inv hj).symm ▸
+      contMDiffOn_chart.contMDiffAt ((chartAt V k).open_source.mem_nhds hk)
   (ht.comp _ hs).contDiffAt
 
 omit [IsManifold 𝓘(ℝ, V) ∞ M] in
-/-- Chart expressions of a reading agree under the actual transition near the source (F l.587–601). -/
+/-- Reading expressions agree on the chart overlap (F l.587–601). -/
 theorem reading_chart_germ {W : Type*} (f : M → W) {j k p : M} (hj : p ∈ (chartAt V j).source)
     (hk : p ∈ (chartAt V k).source) :
-    f ∘ (chartAt V j).symm =ᶠ[𝓝 (chartAt V j p)] (f ∘ (chartAt V k).symm) ∘ (chartAt V k ∘ (chartAt V j).symm) :=
+    f ∘ (chartAt V j).symm =ᶠ[𝓝 (chartAt V j p)]
+      (f ∘ (chartAt V k).symm) ∘ (chartAt V k ∘ (chartAt V j).symm) :=
   have near := ((chartAt V j).continuousAt_symm ((chartAt V j).map_source hj)).eventually
-    ((chartAt V k).open_source.mem_nhds (show (chartAt V j).symm (chartAt V j p) ∈ (chartAt V k).source from
+    ((chartAt V k).open_source.mem_nhds
+      (show (chartAt V j).symm (chartAt V j p) ∈ (chartAt V k).source from
       ((chartAt V j).left_inv hj).symm ▸ hk))
   near.mono fun _ h => (congrArg f ((chartAt V k).left_inv h)).symm
 

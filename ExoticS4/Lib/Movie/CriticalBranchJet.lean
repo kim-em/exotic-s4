@@ -3,7 +3,7 @@ module
 public import ExoticS4.Lib.Movie.FlagSourceJetTransversality
 public import ExoticS4.Lib.Movie.FlagGeneric
 public import ExoticS4.Lib.Movie.EndpointWhitney
-public import ExoticS4.Lib.Movie.DistantCriticalHeights
+public import ExoticS4.Lib.Movie.MixedFlagSites
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -114,7 +114,8 @@ private theorem smooth_R {f : Fin 3 → S → ℝ} (swap : Bool) (p : X × Z)
         (proj (R := ℝ) (φ := fun _ : Fin 1 => Fin 3 → J) 0)))).contDiff.contDiffAt.comp p
         contDiffAt_snd
   exact (((smooth_first (dif 0 1) hdir).prodMk (smooth_first (dif 1 1) hdir)).prodMk
-    (((smooth_first (dif 2 1) contDiffAt_const).prodMk (smooth_first (dif 2 1) contDiffAt_const)).prodMk
+    (((smooth_first (dif 2 1) contDiffAt_const).prodMk (smooth_first (dif 2 1)
+      contDiffAt_const)).prodMk
       (smooth_second (dif 2 2) hdir))).add
     (((smooth_first (jet 0 1) hdir).prodMk (smooth_first (jet 1 1) hdir)).prodMk
       (((smooth_first (jet 2 1) contDiffAt_const).prodMk (smooth_first (jet 2 1)
@@ -141,8 +142,8 @@ private theorem ae_no_slope_zero (f : Fin 3 → S → ℝ) (e : S → E) {b : E 
   let D := {z : X × P | z.1.1 ∈ U}
   have reg := ae_regular_flagSourceEquation (k := 0) (r := 2) (by simpa using budget)
     hb track nodes R D (fun _ _ _ => contDiffAt_fst) (fun _ hz _ => he _ hz)
-    (fun _ hz _ => hi _ hz) (fun _ _ i j _ => (Fin.eq_zero i).trans (Fin.eq_zero j).symm) (fun _ hz _ => active _ hz)
-    (fun z hz _ => by
+    (fun _ hz _ => hi _ hz) (fun _ _ i j _ => (Fin.eq_zero i).trans (Fin.eq_zero j).symm)
+    (fun _ hz _ => active _ hz) (fun z hz _ => by
       let y := flagSourcePullback 2 track (nodes z.1)
         (flagConfigurationJets 2 d b (fun _ : Fin 1 => e z.1.1) z.2)
       let w := (z.1, y)
@@ -203,7 +204,8 @@ theorem ae_kernelRegular (f : Fin 3 → S → ℝ) (e : S → E) {b : E → ℝ}
     · exact ⟨false, v.1⁻¹ * v.2, v.1⁻¹, by ext <;> simp [dir,h]⟩
   obtain ⟨sw,t,c,eq⟩ := normalized
   apply ha sw (x,t) hx
-  have slope (j : Fin 3) : fderiv ℝ (g j) x (dir sw t) = 0 := by rw [eq, map_smul, kernel, smul_zero]
+  have slope (j : Fin 3) : fderiv ℝ (g j) x (dir sw t) = 0 := by
+    rw [eq, map_smul, kernel, smul_zero]
   have hess : iteratedFDeriv ℝ 2 (g 2) x (fun _ => dir sw t) = 0 := by
     rw [eq, ContinuousMultilinearMap.map_smul_univ _ (fun _ => c) (fun _ => (0,v)), zero, smul_zero]
   exact Prod.ext (Prod.ext ((iteratedFDeriv_one_apply _).trans (slope 0))
@@ -295,46 +297,6 @@ private theorem chart_transfer (f : Fin 3 → ℝ → M → ℝ) {j p : M}
   · exact fun i => EndpointWhitney.reading_chart_germ (f i s) self mem
   · exact atx ▸ (spatial_iff (smooth j mem)).mp h
 
-private theorem immersed (F : FlagFamily M) (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) (j : M)
-    (z : S) (mem : z.2 ∈ (chartAt V j).target) :
-    Injective (fderiv ℝ (fun q : S => e (q.1, F.embed q.1 ((chartAt V j).symm q.2))) z) := by
-  let c := chartAt V (M := M)
-  let f (q : S) := F.embed q.1 ((c j).symm q.2)
-  let p := (c j).symm z.2
-  have hj := (c j).map_target mem
-  have hp := mem_chart_source V p
-  have center : c j p = z.2 := (c j).right_inv mem
-  let φ := c p ∘ (c j).symm
-  have atx : φ z.2 = c p p := rfl
-  have ds := (contDiffOn_family_chart F.smooth j).contDiffAt
-    ((isOpen_univ.prod (c j).open_target).mem_nhds (x := z) ⟨trivial,mem⟩)
-  have spatial : Injective (fderiv ℝ (fun w => f (z.1,w)) z.2) := by
-    have dif := (contDiffOn_family_chart F.smooth p).contDiffAt
-      ((isOpen_univ.prod (c p).open_target).mem_nhds
-        (show (z.1,c p p) ∈ univ ×ˢ (c p).target from ⟨trivial, mem_chart_target _ _⟩))
-    have base : DifferentiableAt ℝ (F.embed z.1 ∘ (c p).symm) (φ z.2) :=
-      (dif.comp (c p p) (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)
-    have germ := EndpointWhitney.reading_chart_germ (F.embed z.1) hj hp
-    rw [center] at germ
-    have eq := (germ.fderiv_eq (𝕜 := ℝ)).trans (fderiv_comp z.2 base
-      (center ▸ (EndpointWhitney.smooth_reading_transition hj hp).differentiableAt (by simp)))
-    change Injective (fderiv ℝ (F.embed z.1 ∘ (c j).symm) z.2)
-    rw [eq]
-    exact (show Injective (fderiv ℝ (F.embed z.1 ∘ (c p).symm) (φ z.2)) from
-      (fderiv_comp_chartAt_symm (𝕜 := ℝ) («E» := V) (g := F.embed z.1) (z := p)).symm ▸
-        F.immersion z.1 p).comp (center ▸ (transition_bijective hj hp).1)
-  have df : DifferentiableAt ℝ f z := ds.differentiableAt (by simp)
-  have joint := e.hasFDerivAt.comp z (hasFDerivAt_fst.prodMk df.hasFDerivAt)
-  rw [show fderiv ℝ (fun q : S => e (q.1, f q)) z = _ from joint.fderiv]
-  apply (injective_iff_map_eq_zero _).mpr
-  intro v hv
-  have zero : (v.1, fderiv ℝ f z v) = (0 : ℝ × FlagAmbientSpace) :=
-    e.injective (hv.trans e.map_zero.symm)
-  have ht : v.1 = 0 := congrArg Prod.fst zero
-  have hk := (DFunLike.congr_fun (fderiv_slice_right df) v.2).trans
-    ((congrArg (fderiv ℝ f z) (Prod.ext ht.symm rfl : (0,v.2) = v)).trans (congrArg Prod.snd zero))
-  exact Prod.ext ht (spatial (hk.trans (map_zero _).symm))
-
 /-- The physical projection coordinates after the supported motion, before
 selecting a coefficient small enough to retain an embedding (F l.587–601). -/
 def coordinates (F : FlagFamily M) (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
@@ -364,7 +326,7 @@ theorem ae_preferred_kernel (F : FlagFamily M) (e : (ℝ × FlagAmbientSpace) �
       fun i => (flagCoordinate i).contDiff.contDiffAt.comp z h.fst⟩
   have allCharts := ae_all_iff.mpr fun j : T => ae_kernelRegular (f j) (track j) hb budget (U j)
     (fun z hz => (smooth j z hz.1).1) (fun z hz => (smooth j z hz.1).2)
-    (fun z hz => immersed F e j z hz.1) (fun _ hz => hz.2)
+    (fun z hz => MixedFlagSites.immersed_track F j e z hz.1) (fun _ hz => hz.2)
   exact allCharts.mono fun a ha s p core active => by
     obtain ⟨j,hj,mem⟩ := mem_iUnion₂.mp (cover core)
     apply chart_transfer (coordinates F e b a) mem
@@ -374,5 +336,81 @@ theorem ae_preferred_kernel (F : FlagFamily M) (e : (ℝ × FlagAmbientSpace) �
         (contDiffAt_const (c := a i)))
     · exact ha ⟨j,hj⟩ (s,c j p) ⟨(c j).map_source mem, by
         simpa only [track,film,(c j).left_inv mem] using active⟩
+
+open MixedFlagSites
+
+/-- A single small relative motion passes the actual MM12/13 non-null kernel Hessian,
+the mixed-site and critical-height comparisons, and the supplied regular atlas (F l.587–601). -/
+theorem exists_relative_kernel_family
+    {I : Type*} [Countable I] (F : FlagFamily M) {r : ℕ} (C : I → FlagJetChart ι r d 3)
+    (budget : 7 ≤ d) (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {W : Set (ℝ × FlagAmbientSpace)}
+    (ho : IsOpen W) (hc : IsCompact (closure W)) (hend : closure W ⊆ Ioo (0 : ℝ) 1 ×ˢ univ)
+    (hW : ∀ i, ∀ p ∈ (C i).domain, ∀ j, e.symm ((C i).centers p.1 j) ∈ W)
+    (hR : ∀ i, (C i).RegularEquation) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (b : E → ℝ) (a : P) (F' : FlagFamily M),
+      (∀ s p, p ∈ F'.core → (s, F.embed s p) ∈ W → F'.IsHeightCritical s p →
+        F'.MorseBranchKernelRegular s p) ∧
+      MixedComparisons F'.projection F'.core (fun s p => (s, F.embed s p) ∈ W) d ∧
+      CriticalHeightComparisons F'.height F'.core (fun s p => (s, F.embed s p) ∈ W) ∧
+      (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+      RegularProjectionTiesWithTangents F'.projection F'.core (fun s p => (s, F.embed s p) ∈ W) d ∧
+      (∀ s p, (s, F.embed s p) ∉ W →
+        mvfderiv 𝓘(ℝ, FlagSourcePlane) (F'.projection s) p =
+          mvfderiv 𝓘(ℝ, FlagSourcePlane) (F.projection s) p) ∧
+      (∀ k ≤ 5, ∀ z, ‖iteratedFDeriv ℝ k (projectedPolynomialMotion e b a) z‖ < ε) ∧
+      F'.core = F.core ∧
+      (∀ s p, F'.embed s p = F.embed s p + projectedPolynomialMotion e b a (s, F.embed s p)) ∧
+      (∀ s p, (s, F.embed s p) ∉ W → F'.embed s p = F.embed s p) ∧
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, F'.embed s = F.embed s := by
+  let kernel b (a : P) := ∀ s (p : M), p ∈ F.core → (s, F.embed s p) ∈ W →
+    KernelRegular (fun i (z : S) => coordinates F e b a i z.1 ((chartAt V p).symm z.2))
+      (s,chartAt V p p)
+  let extra b (a : P) := kernel b a ∧ MixedComparisons (displaced F e b a) F.core
+    (fun s p => (s, F.embed s p) ∈ W) d ∧ CriticalHeightComparisons (fun s p =>
+    F.height s p + flagPolynomialEval d b (e (s, F.embed s p)) (a 2)) F.core
+    (fun s p => (s, F.embed s p) ∈ W)
+  obtain ⟨b, a, F', crit, atlas, proj, frozen, geom⟩ :=
+    F.exists_relative_family_regularProjectionTiesWithTangents_and C e ho hc hend hW hR extra
+      (fun b hb hs => by
+        simpa only [extra, kernel, ← hs, mem_support, comp_apply] using
+          (ae_preferred_kernel F e hb (by omega)).and
+            ((ae_mixedComparisons F e hb).and (F.ae_criticalHeightComparisons e hb budget))) hε
+  have heq : F'.height = fun s p => F.height s p +
+      flagPolynomialEval d b (e (s, F.embed s p)) (a 2) := by
+    funext s p
+    simp [FlagFamily.height, FlagFamily.projection, geom.2.2.1, projectedPolynomialMotion,
+      Fin.sum_univ_three]
+  have peq : F'.projection = displaced F e b a :=
+    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
+  refine ⟨b, a, F', ?_, peq.symm ▸ geom.2.1.symm ▸ crit.2.1,
+    heq.symm ▸ geom.2.1.symm ▸ crit.2.2, atlas, proj, frozen, geom⟩
+  intro s p core act critical
+  let chart := chartAt V p
+  let film (z : S) := F'.projection z.1 (chart.symm z.2)
+  let x := (s,chart p)
+  have eqn (i : Fin 3) : (fun z : S => coordinates F e b a i z.1 (chart.symm z.2)) =
+      flagCoordinate i ∘ film := by
+    funext z
+    cases i using Fin.cases with
+    | zero => simp [film, coordinates, FlagFamily.projection, geom.2.2.1,
+        projectedPolynomialMotion, flagCoordinate, Fin.sum_univ_three]
+    | succ i => fin_cases i <;> simp [film, coordinates, FlagFamily.projection,
+        geom.2.2.1, projectedPolynomialMotion, flagCoordinate, Fin.sum_univ_three]
+  have reg : KernelRegular (fun i => flagCoordinate i ∘ film) x :=
+    (funext eqn) ▸ crit.1 s p (geom.2.1 ▸ core) act
+  have smooth : ContDiffAt ℝ ∞ film x := ((contDiffOn_family_chart F'.smooth p).contDiffAt
+    ((isOpen_univ.prod chart.open_target).mem_nhds (x := x) ⟨trivial,mem_chart_target _ _⟩)).fst
+  have height := (flagCoordinate 2).contDiff.contDiffAt.comp x smooth
+  have dh : fderiv ℝ (F'.height s ∘ chart.symm) x.2 = 0 :=
+    fderiv_comp_chartAt_symm.trans (mvfderiv_eq_zero_iff.mpr critical)
+  have grad (v : V) : fderiv ℝ (flagCoordinate 2 ∘ film) x (0,v) = 0 :=
+    (DFunLike.congr_fun (fderiv_slice_right (height.differentiableAt (by simp))) v).symm.trans
+      (DFunLike.congr_fun dh v)
+  intro v unit ker
+  exact reg grad v (fun z => by simp [z] at unit) (fun i => by
+    change fderiv ℝ (flagCoordinate i ∘ film) x (0,v) = 0
+    rw [fderiv_comp x (flagCoordinate i).differentiableAt (smooth.differentiableAt (by simp)),
+      (flagCoordinate i).fderiv]
+    exact (congrArg (flagCoordinate i) ker).trans (map_zero _))
 
 end ExoticS4.Movie.CriticalBranchJet
