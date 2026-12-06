@@ -92,6 +92,8 @@ import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
 import ExoticS4.Lib.Annular.MeridionalSubdivision
 import ExoticS4.Lib.Annular.MeridionalWordPlacement
+import ExoticS4.Lib.Annular.MovingPolarAttachment
+import ExoticS4.Lib.Annular.MovingPolarExterior
 import ExoticS4.Lib.Annular.MovingWireReduction
 import ExoticS4.Lib.Annular.MovingWireResidueCut
 import ExoticS4.Lib.Annular.NormalFrameCollar
@@ -1589,9 +1591,13 @@ import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCuffAperture
+import ExoticS4.Paper.Manifold.PantsCuffCollisionFlag
+import ExoticS4.Paper.Manifold.PantsCuffDiskAction
 import ExoticS4.Paper.Manifold.PantsCuffDots
 import ExoticS4.Paper.Manifold.PantsCuffFoams
 import ExoticS4.Paper.Manifold.PantsCuffMovie
+import ExoticS4.Paper.Manifold.PantsCuffSubstitution
 import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
