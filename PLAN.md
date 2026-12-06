@@ -115,6 +115,7 @@ its auxiliary weighted-colour sweep interface.
 This follows F l.284-286: fixed-decomposition evaluation needs no decomposition comparison.
 C3 alone now constructs only the local package; the chosen evaluation is a C8 obligation
 inside the existing joint `exists_detectionSetup` node.
+The joint C8 page-cut refinement is in-progress (U17), using U06’s marked width-zero sewing.
 
 `Lib/Topology/TorusBallCompression.lean` adds an alternative endpoint, leaving `Main` on
 the ordinary lasagna route. `detect none` is the empty class; `detect (some c)` evaluates
