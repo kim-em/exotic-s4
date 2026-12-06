@@ -834,8 +834,7 @@ The algebraic C11 comparisons in [U12](blueprint/spikes/U12.md) are at TRL 5. Th
 | G.5 | embeddings X l.301-306 | none | | | | | | not needed |
 | MAIN | | `exists_exotic_sphere`, `smooth_poincare_dimension_four_false` | `Main.lean` | T | S | C3, C6-C11, I.11, G.3b | done (conditional assembly) | `Type` (universe 0); [U17](blueprint/spikes/U17.md) tracks the admitted joint input |
 | MAIN.audit | The headline admission and construction-obligation map | `blueprint/admissions.md`, `scripts/` | D | S | MAIN | in-progress (U17: admission map) | Audit the actual kernel dependencies and the interfaces behind the joint witness. |
-
-| EXT.difftop | Standard differential topology under the hybrid policy | textbook inputs | `External/DiffTop.lean`, `blueprint/admissions.md` | T | M | S3-01, S3-04, S3-09 | in-progress (difftop: admissions) | Inventory geometric interfaces and state narrowly cited admissions. Wire consumers in a separate PR. |
+| EXT.difftop | Standard differential topology under the hybrid policy | textbook inputs | `External/DiffTop.lean`, `blueprint/admissions.md` | T | M | S3-01, S3-04, S3-09 | stated (difftop: standard, to be discharged) | Scoped textbook inputs for interior ball and frame sections, the centre jet, neat surface collars and tubes, and crossings of Morse critical values. |
 
 ## 4. Places where no faithful statement could be made
 
