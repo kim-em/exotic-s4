@@ -19,10 +19,16 @@ after the rotation of the ordered normal plane.
 
 namespace ExoticS4.Movie.OrderedCutCylinder
 
+open scoped ContDiff
+
 /-- Write the spatial coordinates as the standard Morse plane and external
 normal, and set the birth time to zero (F l.582–586, 692–698). -/
 def sphereBirthCoord (p : (ℝ × ℝ × ℝ) × ℝ) : MorseModel.Ambient :=
   (1 - p.2 ^ 2, (p.1.1, p.1.2.1), p.1.2.2)
+
+/-- The ambient change of coordinates is smooth (F l.582–586). -/
+theorem sphereBirthCoord_smooth : ContDiff ℝ ∞ sphereBirthCoord := by
+  fun_prop [sphereBirthCoord]
 
 /-- The normal rotation sends the two full sphere coordinates to the
 ordered normals of the elementary birth, also at off-sheet points
@@ -48,6 +54,13 @@ theorem sphereBirthHeight_mono : StrictMonoOn (fun t : ℝ => 1 - t ^ 2) (Set.Ii
 height, namely the lower hemisphere (F l.582–586, 692–698). -/
 def sphereBirthInverse (p : MorseModel.Ambient) : (ℝ × ℝ × ℝ) × ℝ :=
   ((p.2.1.1, p.2.1.2, p.2.2), -Real.sqrt (1 - p.1))
+
+/-- The inverse is smooth throughout the open birth chart (F l.582–586). -/
+theorem sphereBirthInverse_smooth :
+    ContDiffOn ℝ ∞ sphereBirthInverse {p : MorseModel.Ambient | p.1 < 1} :=
+  (show ContDiffOn ℝ ∞ (fun p : MorseModel.Ambient => (p.2.1.1, p.2.1.2, p.2.2)) _
+    from by fun_prop).prodMk
+      (((contDiffOn_const.sub contDiffOn_fst).sqrt fun _ h => (sub_pos.mpr h).ne').neg)
 
 /-- In the open lower interval, changing height and changing back
 recover the complete ambient point (F l.582–586, 692–698). -/

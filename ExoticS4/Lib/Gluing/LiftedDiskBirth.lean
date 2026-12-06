@@ -4,8 +4,7 @@ Length-zero placement of a local cup at the actual lifted cut tangles
 -/
 module
 
-public import ExoticS4.Lib.Gluing.MarkedCylinderHom
-public import ExoticS4.Lib.Strict.RelativeBank
+public import ExoticS4.Lib.Gluing.MarkedBankSewing
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 public import ExoticS4.Lib.Gl2.Tangle.Shift
 
@@ -22,22 +21,53 @@ same coefficient on both sides of the two-sided cap bar.
 namespace ExoticS4.MarkedExcision
 
 open DGCat Strict
+open scoped TensorProduct
 
 variable {k : Type} [Field k] {X : ClosedSmooth4} {cut : Cut X}
   {o : X.Orientation} {T : ThomModel} {S : cut.Seam}
   {F : FaceTheory k o cut T} {C : S.ProductCollar} (E : MarkedExcision F C)
 
-/-- Place an arrow supported on the negative bank at two actual lifted
-ends with identical joining profiles and positive banks
-(F l.254–266, 578–586). -/
-def placeNegative {s t : F.Link} {p : E.bands.Conf}
-    {a a' : S.PieceTangle .neg (E.profile p)} {b : S.PieceTangle .pos (E.profile p)}
-    (hs : C.Reading s (E.profile p) a b) (ht : C.Reading t (E.profile p) a' b) :
-    GComplex.Hom ((E.negative.Cat p).Hom (E.negObj p a) (E.negObj p a'))
-      (F.C.Hom (F.obj s) (F.obj t)) :=
-  (F.C.castHom (E.compare_obj _ _ _ _ hs) (E.compare_obj _ _ _ _ ht)).comp
-    ((E.compare.map (E.readingObj p a b) (E.readingObj p a' b)).comp
-      (DGBicat.negativeBankMap E.negative E.positive (E.posObj p b) (E.negObj p a) (E.negObj p a')))
+/-- Hold the positive tangle and its lifted seam profile fixed. Its
+identity is the spectator coefficient in joint sewing (F l.254–266, 578–586). -/
+def negativePlacement {p : E.bands.Conf} (b : S.PieceTangle .pos (E.profile p)) :
+    DGFunctor (E.negative.Cat p) F.C :=
+  (inrFunctor _ _ (E.posObj p b)).comp (E.bankSewing p)
+
+/-- The fixed-bank map inserts exactly the moving arrow and the spectator
+identity at the actual lifted product band (F l.254–266, 578–586). -/
+theorem negativePlacement_onProduct {p : E.bands.Conf}
+    (b : S.PieceTangle .pos (E.profile p))
+    (band : C.BandTangle (E.profile p) (E.profile p)) (product : band.IsProduct)
+    {x y : (E.negative.Cat p).Obj} (f : ((E.negative.Cat p).Hom x y).V) :
+    let z := E.posObj p b
+    let e := (E.band_unit p band product).symm
+    ((E.negativePlacement b).map x y).f f =
+      (E.insert (x := ⟨p, x, z⟩) (y := ⟨p, y, z⟩) band).f
+        ((E.negative.castCoefficient x y e).f ((E.negative.bankCoefficient x y).f f) ⊗ₜ[k]
+          (E.positive.castCoefficient z z e).f
+            ((E.positive.bankCoefficient z z).f ((E.positive.Cat p).id z))) :=
+  E.bankSewing_onProduct p (x := (x, E.posObj p b)) (y := (y, E.posObj p b))
+    band product f ((E.positive.Cat p).id (E.posObj p b))
+
+/-- Compose the local disk action with marked excision. Use the exact
+lifted readings to identify the result on every object, retaining
+composition and identities (F l.254–266, 578–586, 692–698). -/
+def liftedNegativePlacement {D : DGCat k} {p : E.bands.Conf}
+    (b : S.PieceTangle .pos (E.profile p)) (J : DGFunctor D (E.negative.Cat p))
+    (a : D.Obj → S.PieceTangle .neg (E.profile p)) (t : D.Obj → F.Link)
+    (objects : ∀ i, J.obj i = E.negObj p (a i))
+    (read : ∀ i, C.Reading (t i) (E.profile p) (a i) b) : DGFunctor D F.C :=
+  let K := J.comp (E.negativePlacement b)
+  let h : ∀ i, K.obj i = F.obj (t i) := fun i =>
+    (congrArg (E.negativePlacement b).obj (objects i)).trans
+      (E.bankSewing_obj _ _ _ _ (read i))
+  { obj := fun i => F.obj (t i)
+    map := fun i j => (F.C.castHom (h i) (h j)).comp (K.map i j)
+    map_id := fun i => (congrArg (F.C.castHom (h i) (h i)).f (K.map_id i)).trans
+      (F.C.castHom_id_obj (h i))
+    map_comp := fun i j l f g =>
+      (congrArg (F.C.castHom (h i) (h l)).f (K.map_comp i j l f g)).trans
+        (F.C.castHom_comp_f (h i) (h j) (h l) _ _) }
 
 end ExoticS4.MarkedExcision
 
@@ -82,12 +112,13 @@ variable {X : ClosedSmooth4} {cut : Cut X} {o : X.Orientation}
   (W : FoamCat P k B) (J : DGFunctor (birthDisk W) (E.negative.Cat p))
   (emptyObj : J.obj false = E.negObj p a) (circleObj : J.obj true = E.negObj p a')
 
-/-- The geometric bank placement, followed by the stationary joining-band
+/-- The supplied disk-to-bank action, followed by the stationary joining-band
 insertion, lands in the Hom of the actual lifted ends (F l.578–586, 692–698). -/
 def birthPlacement :
     GComplex.Hom ((birthDisk W).Hom false true) (F.C.Hom (F.obj s) (F.obj t)) :=
-  (E.placeNegative hs ht).comp
-    (((E.negative.Cat p).castHom emptyObj circleObj).comp (J.map false true))
+  (E.liftedNegativePlacement b J (fun i : Bool => if i then a' else a)
+    (fun i : Bool => if i then t else s)
+    (fun i => Bool.rec emptyObj circleObj i) (fun i => Bool.rec hs ht i)).map false true
 
 /-- The birth uses the actual foam matrix in the common face category,
 with the original phase represented as a scalar (F l.578–586, 1272–1283). -/
