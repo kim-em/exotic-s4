@@ -779,17 +779,33 @@ The normalized entry is +1 for every pigment state and is nonzero before normali
 over a nontrivial ring. For the upward clips the mixed-pigment saddle row vanishes,
 so the test descends through homotopy; with faithful coefficient scalars it forces
 the scalar to +1. The displayed upward map is not nullhomotopic.
-These are bare-circle undotted R1 component formulas. Transport to closed instances
-of `One.lean`'s standard curl presentation, the decorated variants, geometric
-blue-oriented templates, ETW normalization and the local Hom reduction/spanning
-package are still unconstructed. None is assumed by the proved equalities.
+`Movie/MM12Transport.lean` now conjugates both decorated standard R1 foam components
+through the actual closed subdivision and relabelling cylinders of #270. The resulting
+maps are exactly the closed dotted cup/cap minus the core-dot correction, and the
+closed dotted maps equal the actual dotted foams of the closed core.
+`Movie/MM12Decorated.lean` constructs the two decorated negative insertion/birth
+movies at the existing bare-circle endpoints, retaining both terms and proving each
+outgoing saddle equation. Their raw maps differ by minus one exactly; the mixed-pigment
+unit-normalized coefficients are +1 and -1. Applying the displayed minus-one correction
+gives exact equality, also in every exterior. This reproduces the raw sign in Bar-Natan
+lines 1897–1908 rather than claiming that ETW has selected that correction.
+The positive decorated reverse clips, the final identification of all bare-coordinate
+events with these transported standard maps, geometric blue-oriented templates,
+ETW normalization and the local Hom reduction/spanning package remain open.
+None is assumed by the proved equalities.
+`Movie/MM11MM12Symmetry.lean` instantiates #274's `SymmetryOrbit` for both
+MM11 directions, both undotted MM12 directions and the corrected decorated negative
+comparison. The scalar +1 survives any finite constructed combination of duality,
+additive functors, endpoint cylinders and exteriors. The raw decorated minus sign
+also survives duality. Geometric orientation/mirror/rotation templates are still not
+constructed by #274, so these orbit theorems do not close the oriented-template rows.
 K.4.MM12 therefore remains partial; this does not establish the full movie move.
 
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
 | Row | Clips and remaining work |
 | --- | --- |
-| K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Standard R1 presentation transport, decorated variants, local Hom reduction/spanning and the oriented ETW comparison remain. |
+| K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Both closed-core decorated standard R1 formulas and the negative decorated birth clips are proved; the latter have raw coefficients +1/-1 and agree after an explicit minus-one correction. Positive decorated reverse clips, the final bare-coordinate standard-event identification, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
 | K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Both R2 alignments now have explicit maps and homotopies (#190/#194/#207/#216), with shared placement/coefficient checks (#222/#230/#245). Common bent endpoints, both orientations, Hom bound and ETW comparison are still required. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
@@ -1054,3 +1070,22 @@ The general integral rank-one bound is **open**, including mmA's `curlStrand` an
 #234. No assumption of that spanning theorem, or of faithful scalar descent,
 is hidden in these tools. No discrepancy with F lines 1201–1247 or 1272–1283
 was found in this addition.
+
+
+## MM7 structural stop (mmB, #299)
+
+`Movie/RecutObstruction.lean` proves a syntax invariant for every formal movie:
+`reglues target = reglues source + weight movie`, where `weight` counts R2
+insertions minus removals. Every literal loop therefore has weight zero. The
+MM7 word (two R1 insertions, one R2 removal) has weight minus one, so cannot be
+such a loop, even after arbitrary context insertions. A recutting cylinder/event
+is required. This is a limitation of the free syntax, not a counterexample to MM7.
+
+See `blueprint/spikes/MM7-blocker.md` for the exact finite geometric recutting
+statement, including the returning-arc identification and signed differential
+compatibility. Existing `mapBetween` accepts endpoint isomorphisms but does not
+construct them or justify their geometric meaning. No positive MM7 comparison
+or certificate is asserted; no admissions were added. The stop condition defers
+MM9, whose event word has weight zero and is not ruled out by this invariant.
+MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
+1279–1290, 1418–1427; F 1272–1283, 1295–1302).
