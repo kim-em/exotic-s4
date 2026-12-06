@@ -135,12 +135,19 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   tie_eq : (annular_eq ▸ polygon.annularTie) = tie
   /-- The page, including its pointed comparisons on this coefficient (X l.8132–8155). -/
   page : PageEstimate polygon
+  /-- The supported integral lifts on the fixed cut. -/
   lifts : ∀ j, CapLift sewing.eval j
+  /-- The based representatives in the chosen Heegaard pages. -/
   loops : BasedPageLoops pin
+  /-- The peripheral and based group markings of the same sphere. -/
   groups : SphereGroupMarking K
+  /-- The ordinary rational theory and its maps after extending to the pin field. -/
   ordinary : RationalFillingComparison G.lasagna K
+  /-- The rational fraction actions on the two vacuum caps. -/
   pinAction : VacuumPinAction sewing
+  /-- The marked chart and its four-polygon first-jet localization. -/
   traceLocalization : PolygonTraceLocalization polygon
+  /-- The pointed module comparisons used by the final page estimate. -/
   finalComparison : FinalSewingComparison page
 
 variable {p q : ℕ} {G : DerivedGluingTheory ℂ} {K : KnotBarSphere p q} {pin : MatchedPin ℂ K.bars}
@@ -159,9 +166,13 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   distinct := hne
   five_le₁ := hp5
   five_le₂ := hq5
+  /-- The supported integral lifts on the fixed cut. -/
   lifts := C.lifts
+  /-- The ordinary rational theory and its maps after extending to the pin field. -/
   ordinary := C.ordinary
+  /-- The based representatives in the chosen Heegaard pages. -/
   loops := C.loops
+  /-- The peripheral and based group markings of the same sphere. -/
   groups := C.groups
   sphere := K
   pin := pin
@@ -171,8 +182,11 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   annularComparison := tie
   annular_eq := C.annular_eq
   annularComparison_eq := C.tie_eq
+  /-- The rational fraction actions on the two vacuum caps. -/
   pinAction := C.pinAction
+  /-- The marked chart and its four-polygon first-jet localization. -/
   traceLocalization := C.traceLocalization
+  /-- The pointed module comparisons used by the final page estimate. -/
   finalComparison := C.finalComparison
   pin_bar := C.pin_bar
   sewing := C.sewing

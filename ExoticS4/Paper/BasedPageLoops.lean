@@ -17,7 +17,9 @@ variable {k : Type} [Field k] [CharZero k] {B : BarGroups} {pin : MatchedPin k B
 
 /-- Basing the Heegaard surfaces inside the marked bars (X l.1991–2004). -/
 structure BasedPageLoops (pin : MatchedPin k B) where
+  /-- The basepoint on each of the three embedded Heegaard surfaces. -/
   base : ∀ i, (pin.marking i).splitting.surface.carrier
+  /-- A path in the marked bar from its basepoint to the chosen page basepoint. -/
   tail : ∀ i, Path (pin.marking i).bar.space.basepoint
     ((pin.marking i).splitting.surface.incl (base i))
 

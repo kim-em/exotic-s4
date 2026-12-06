@@ -379,10 +379,14 @@ open scoped TensorProduct in
 states depends only on their ordered links. The exterior ball supplies an actual
 cohomology class of disk morphisms from this juxtaposition to the output movie. -/
 structure ClosedDiskMovies [Field k] (T : FunctorialGl2Theory k) where
+  /-- The object in the closed disk assigned to the boundary link. -/
   movie : FramedLink → (T.disk 0).Obj
+  /-- Juxtaposition of the ordered input movies in the closed disk. -/
   inputs : ∀ {n : ℕ}, (Fin n → FramedLink) → (T.disk 0).Obj
+  /-- Juxtapose the input states before composing with the exterior movie. -/
   states : ∀ {n : ℕ} (links : Fin n → FramedLink),
     (⨂[k] i, (T.closedStates (movie (links i))).H) →ₗ[k] (T.closedStates (inputs links)).H
+  /-- The disk arrow read from the complement of the ordered input balls. -/
   exterior : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ),
     ((T.disk 0).Hom (inputs B.link) (movie ℓ)).H
 

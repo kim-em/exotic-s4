@@ -33,7 +33,9 @@ abbrev KnotBarSphere.capExterior (K : KnotBarSphere p₁ p₂) :=
 The comparisons retain the three constituent inclusions and the peripheral words
 (X l.857–888, 926–963). -/
 structure BarGroups.MarkedEquiv (A B : BarGroups) where
+  /-- The comparison of the full bar groups in each of the three bars. -/
   group : ∀ i, A.H i ≃* B.H i
+  /-- The comparisons on the individual link, companion and free-pair groups. -/
   piece : ∀ i j, A.piece i j ≃* B.piece i j
   incl_eq : ∀ i j g, group i (A.incl i j g) = B.incl i j (piece i j g)
   selfA_eq : ∀ i, group i (A.selfA i) = B.selfA i
@@ -48,17 +50,25 @@ of this exterior. A tail transports each normal circle to the common basepoint
 structure SphereGroupMarking (K : KnotBarSphere p₁ p₂) where
   odd₁ : Odd p₁
   odd₂ : Odd p₂
+  /-- The peripheral-preserving comparison from the satellite presentation. -/
   bars : BarGroups.MarkedEquiv
     (KnotBar.Satellite.satelliteBarGroups p₁ p₂ odd₁ odd₂) K.bars
+  /-- The common basepoint in the cap exterior. -/
   base : K.capExterior
+  /-- The basepoints on the four normal circles. -/
   foot : Fin 4 → K.capExterior
+  /-- Transport paths from the common basepoint to the normal circles. -/
   tail : ∀ i, Path base (foot i)
+  /-- The four positive framed normal circles, before transport. -/
   loop : ∀ i, Path (foot i) (foot i)
+  /-- The point in the torus factor under each normal circle. -/
   torusPoint : Fin 4 → Circle × Circle
+  /-- The normal coordinate radius at which each exterior meridian runs. -/
   radius : Fin 4 → ℝ
   outside : ∀ i, 1 < radius i
   normal_circle : ∀ i t, (loop i t).val = (K.cap i).ι (torusPoint i,
     WithLp.toLp 2 ![radius i * (Circle.expLoop t : ℂ).re, radius i * (Circle.expLoop t : ℂ).im])
+  /-- Read based meridians as the generators of the rank-four free group. -/
   basis : KnotBar.PathGroup K.capExterior base ≃* FreeGroup (Fin 4)
   basis_eq : ∀ i, basis (KnotBar.pathClass (((tail i).trans (loop i)).trans (tail i).symm)) =
     FreeGroup.of i
@@ -72,6 +82,7 @@ noncomputable abbrev KnotBarSphere.polygonPairs (K : KnotBarSphere p₁ p₂) (L
 the exterior cut is evaluated at the chosen vacuum object (X l.8164–8169). The empty
 surface germ permits different extensions of its defining map off its support. -/
 structure CapLift {L : LasagnaTheory k} (E : ClosedEvaluation k L K.X K.o K.cutY) (j : ℕ) where
+  /-- The nullhomotopy of the torus filling’s integral Thom cocycle. -/
   lift : FramedLift E.thom ((K.polygonPairs L j).surface.pullback
     (Subtype.val : (K.polygonPairs L j).Exterior → K.X))
   tube_cap : ∀ x ∈ lift.tube, x.val ∈ Set.range (K.cap 0).ι
@@ -91,7 +102,9 @@ theorem CapLift.pair_eq {L : LasagnaTheory k} {E : ClosedEvaluation k L K.X K.o 
 evaluation of every ball. The induced map on the chosen sphere keeps the geometric
 representative of every filling (X l.273–280, 8156–8159). -/
 structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p₁ p₂) where
+  /-- The ordinary lasagna theory over the ground field of the denominator test. -/
   rational : LasagnaTheory ℚ
+  /-- Extend the ordinary rational labels to the chosen pin field. -/
   label : ∀ ℓ, (k ⊗[ℚ] rational.algebra.H ℓ) ≃ₗ[k] L.algebra.H ℓ
   /-- Extending a homogeneous summand gives precisely that summand over the pin field. -/
   label_grade : ∀ ℓ h, Submodule.span k
@@ -100,6 +113,7 @@ structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p�
   ball_eq : ∀ {ℓ} (B : BallFilling rational.algebra.H ℓ),
     label ℓ ((1 : k) ⊗ₜ[ℚ] rational.algebra.ev B) =
       L.algebra.ev { B with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] B.label i) }
+  /-- The scalar-extension map on the ordinary skein module of this oriented sphere. -/
   fillings : (k ⊗[ℚ] rational.S K.X K.o) →ₗ[k] L.S K.X K.o
   filling_eq : ∀ (F : Filling rational.algebra.H K.X K.o (SurfaceData.empty K.X)),
     fillings ((1 : k) ⊗ₜ[ℚ] rational.cls F) =
@@ -114,6 +128,7 @@ abbrev MatchedPin.vacuumFractions {B : BarGroups} (p : MatchedPin k B) :=
 /-- Extend the actual vacuum sweep action to fractions and use the same endomorphisms
 on both caps (F l.3118–3158, X l.1998–2024). -/
 structure VacuumPinAction (S : VacuumSewing G K pin) where
+  /-- The extension of the geometric vacuum action to all allowed fractions. -/
   coefficients : pin.vacuumFractions →+* Module.End k (S.R.Hom S.pt S.pt).H
   extends_action : ∀ d : MvPolynomial (ExternalPinWord K.bars × ℤ) ℚ,
     coefficients (algebraMap _ _ d) = S.vacuumAction (MvPolynomial.map (algebraMap ℚ k) d)
@@ -121,6 +136,7 @@ structure VacuumPinAction (S : VacuumSewing G K pin) where
   rightAction :
     pin.vacuumFractions →+*
       Module.End k (S.N.obj S.pt).H
+  /-- The action of the same fractions on the left cap. -/
   leftAction :
     pin.vacuumFractions →+*
       Module.End k (S.Kmod.obj S.pt).H
@@ -141,12 +157,17 @@ the chosen point specializes each squared trace to its prescribed pin value. -/
 structure PolygonTraceLocalization (M : PolygonModule S) where
   /-- The ordinary matched chart and its arc coefficient algebra before first-jet inversion. -/
   (chart arcs : Type)
+  /-- The coordinate ring operations on the ordinary trace chart. -/
   [chartRing : CommRing chart]
+  /-- The ring operations on its arc coefficients. -/
   [arcRing : CommRing arcs]
+  /-- The base field acting on the ordinary character functions. -/
   [chartAlg : Algebra k chart]
+  /-- The same base field acting on their arc coefficients. -/
   [arcAlg : Algebra k arcs]
   /-- The squared character functions and their value at the chosen ordinary point. -/
   squaredTrace : ∀ i, K.bars.H i → chart
+  /-- The four squared polygon characters on the ordinary chart. -/
   polygonTrace : Fin 4 → chart
   matched : PolygonMatched K.bars squaredTrace polygonTrace
   /-- At geometric points these functions are the squared characters of actual projective
@@ -155,6 +176,7 @@ structure PolygonTraceLocalization (M : PolygonModule S) where
     ∃ r : ∀ i, K.bars.H i → Matrix.GeneralLinearGroup (Fin 2) B,
       (∀ i g h, ∃ u : Bˣ, (r i (g * h)).val = (u : B) • ((r i g).val * (r i h).val)) ∧
       ∀ i g, p (squaredTrace i g) = sqTrace (r i g).val
+  /-- Evaluation of the ordinary chart at the selected pin. -/
   atPin : chart →ₐ[k] k
   pin_eq : ∀ i g, atPin (squaredTrace i g) = (pin.ρ i g).val.trace ^ 2
   /-- The universal arc of that chart. -/
@@ -199,7 +221,9 @@ vacuum to the very cycle used for the polygon pairing (X l.7962–8038, 8160–8
 structure FinalSewingComparison (P : PageEstimate M) where
   /-- The first-jet localization, with its marked object. -/
   point : M.vacuumToFinal.obj S.pt = M.ptf
+  /-- The comparison of right caps over the final localization. -/
   right : S.N.Hom (M.vacuumToFinal.restrictRight M.Nf)
+  /-- The comparison of left caps over the same final localization. -/
   left : S.Kmod.Hom (M.vacuumToFinal.restrictLeft M.Kf)
   right_at_point : ∀ x, HEq ((right.app S.pt).f x) (M.locN.f x)
   left_unit : (left.app S.pt).f S.kO = M.Kf.elemAt point M.kOf
@@ -214,6 +238,7 @@ structure FinalSewingComparison (P : PageEstimate M) where
   /-- Localizing before or after reinstating the omitted seam. -/
   square : DGCat.DGFunctor.NatQuasiIso (P.omit3o.comp M.vacuumToFinal) (P.loc3.comp P.omit3f)
   pagePoint : P.loc3.obj P.pt3o = P.lower.obj P.ptF
+  /-- The omitted-seam cap comparison along the induced page localization. -/
   pageLeft : (P.omit3o.restrictLeft S.Kmod).Hom (P.loc3.restrictLeft (P.omit3f.restrictLeft M.Kf))
   pageLeft_eq : ∀ a x, (pageLeft.app a).f x =
     (M.Kf.act _ _).f (square.η a ⊗ₜ[k] (left.app (P.omit3o.obj a)).f x)

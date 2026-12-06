@@ -64,6 +64,7 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   pinAction : VacuumPinAction sewing
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
   annular : AnnularTheory k
+  /-- The comparison with the full meridional trace of the chosen disk theory. -/
   annularComparison : AnnularComparison G.gl2 annular
   /-- The polygon module (C10). -/
   polygon : PolygonModule sewing
