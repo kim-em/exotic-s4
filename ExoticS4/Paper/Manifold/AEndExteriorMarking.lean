@@ -106,7 +106,8 @@ private theorem path_prod_split {A B : Type} [TopologicalSpace A] [TopologicalSp
     ← Path.Homotopic.prod_lift, ← Path.Homotopic.prod_lift]
   simp [Path.Homotopic.Quotient.mk_trans]
 
-private def basedHurewicz {a : OSpace} (β : Path oBase a) :
+/-- Degree-one Hurewicz after transporting the loop along its given basing tail. -/
+def basedHurewicz {a : OSpace} (β : Path oBase a) :
     FundamentalGroup OSpace a →* Multiplicative OSpaceH1 :=
   let φ : FundamentalGroup OSpace oBase →* Multiplicative OSpaceH1 :=
     { toFun := fun g ↦ ospaceHurewicz (MulOpposite.op g)
@@ -115,7 +116,8 @@ private def basedHurewicz {a : OSpace} (β : Path oBase a) :
         (mul_comm _ _) }
   φ.comp (FundamentalGroup.fundamentalGroupMulEquivOfPath β).symm.toMonoidHom
 
-private theorem basedHurewicz_apply {a : OSpace} (β : Path oBase a) (γ : Path a a) :
+/-- The based Hurewicz homomorphism reads an actual path with its basing. -/
+theorem basedHurewicz_apply {a : OSpace} (β : Path oBase a) (γ : Path a a) :
     (basedHurewicz β (FundamentalGroup.fromPath (.mk γ))).toAdd = oLoopClass (basedLoop β γ) := by
   change (ospaceHurewicz (MulOpposite.op
     ((FundamentalGroup.fundamentalGroupMulEquivOfPath β).symm
