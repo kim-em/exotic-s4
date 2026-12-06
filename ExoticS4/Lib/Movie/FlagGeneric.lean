@@ -81,6 +81,12 @@ taking the zero set of its divided equation (F l.587–601, S3-01d). -/
 def IsTransverseHeightBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
   Surjective (fderiv ℝ (A.heightProjectionMinors s p) (chartAt FlagSourcePlane p p))
 
+/-- At an MM1/2 fold, the two physical minors cut out a regular curve in
+space-time. Outer time must be allowed to vary (F l.587–601). -/
+def IsRegularFamilyBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  Surjective (fderiv ℝ (fun z : ℝ × FlagSourcePlane => A.heightProjectionMinors z.1 p z.2)
+    (s, chartAt FlagSourcePlane p p))
+
 /-- Ordered distinct-source multisheet incidence. Sheet order is forgotten in
 `ExceptionalPoint.sources`. -/
 def multiple (A : FlagFamily M) (k : ℕ) : Set (ℝ × (Fin k → M)) :=
@@ -449,13 +455,25 @@ def branchKind {A : FlagFamily M} (c : FlagConfiguration A)
     ¬A.IsHeightCritical c.parameter p ∧
     ∃ b : FlagBranchChart A c.parameter p, condition b.reduced
 
-/-- A Morse critical point of time on the double locus, with regular height. -/
+/-- The raw branch equations and their actual reduced boundary fold at MM1/2
+(F l.587–601). The sign distinguishes the two real confluences. -/
+def branchConfluence {A : FlagFamily M} (c : FlagConfiguration A)
+    (sign : ℝ → Prop) : Prop :=
+  ∃ p, (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p ∧
+    ¬A.IsHeightCritical c.parameter p ∧ A.IsRegularFamilyBranch c.parameter p ∧
+    ∃ b : FlagBranchChart A c.parameter p, b.reduced.IsBranchFold ∧
+      sign (deriv (fun σ => fderiv ℝ b.reduced.time (σ, 0) (1, 0)) 0 *
+        fderiv ℝ b.reduced.time 0 (0, 1))
+
+/-- A Morse critical point of time on the double locus, with regular height
+and non-null constant-height tangent (F l.587–601, MM3/4). -/
 def doubleConfluence {A : FlagFamily M} (c : FlagConfiguration A)
     (condition : (FlagSourcePlane → ℝ) → Prop) : Prop :=
-  ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+  ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q ∧
     (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
     ∃ d : FlagStratumChart (A.multiple 2) q FlagSourcePlane,
-      fderiv ℝ d.time 0 = 0 ∧ fderiv ℝ (d.height A 0) 0 ≠ 0 ∧ condition d.time
+      fderiv ℝ d.time 0 = 0 ∧ fderiv ℝ (d.height A 0) 0 ≠ 0 ∧ condition d.time ∧
+        ∀ v ≠ 0, fderiv ℝ (d.height A 0) 0 v = 0 → flagHessian d.time 0 v ≠ 0
 
 /-- The source Morse point either lies at a branch or projects onto another sheet. -/
 def mixedMorse {A : FlagFamily M} (c : FlagConfiguration A) (branch : Bool)
@@ -472,16 +490,13 @@ def mixedMorse {A : FlagFamily M} (c : FlagConfiguration A) (branch : Bool)
 and chart tests. The predicates describe the participating germs, before the
 normal-form and movie-identity theorems (F l.599–601). -/
 def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind → Prop
-  | .branchConfluenceElliptic =>
-      c.branchKind fun b => b.IsBranchFold ∧
-        0 < deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1)
-  | .branchConfluenceHyperbolic =>
-      c.branchKind fun b => b.IsBranchFold ∧
-        deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1) < 0
+  | .branchConfluenceElliptic => c.branchConfluence (0 < ·)
+  | .branchConfluenceHyperbolic => c.branchConfluence (· < 0)
   | .doubleConfluenceElliptic => c.doubleConfluence fun t => FlagDefinite t 0
   | .doubleConfluenceHyperbolic => c.doubleConfluence fun t => FlagIndefinite t 0
   | .tripleConfluence =>
-      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q ∧
+        (∀ pair : Fin 2 ↪ Fin 3, A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)) ∧
         ∃ d : FlagStratumChart (A.multiple 3) q ℝ,
           deriv d.time 0 = 0 ∧ iteratedDeriv 2 d.time 0 ≠ 0 ∧ deriv (d.height A 0) 0 ≠ 0
   | .tripleAtDoubleExtremum =>
@@ -603,6 +618,15 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
   mm6_passage : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
     (∀ i, q.val.2 i ∈ A.core) → FlagConfiguration.containsDoubleExtremum q →
       FlagConfiguration.mm6Passage q
+  /-- Test the raw projection minors at every counted reduced boundary fold
+  (F l.587–601), even if the physical incidence is nontransverse. -/
+  branch_fold_rank : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ b : FlagBranchChart A s p,
+    b.reduced.IsBranchFold → A.IsRegularFamilyBranch s p
+  /-- A fold of triple time must retain three crossing still pairs (F l.599–601). -/
+  triple_fold_pairs : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → ∀ d : FlagStratumChart (A.multiple 3) q ℝ,
+    deriv d.time 0 = 0 → ∀ pair : Fin 2 ↪ Fin 3,
+      A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)
   /-- At a mixed height critical point the actual double height is Morse,
   including when the critical sheet is a saddle (F l.599–601, MM14/15). -/
   morse_sheet_regular : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
