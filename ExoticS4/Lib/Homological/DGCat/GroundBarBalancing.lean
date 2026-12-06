@@ -71,7 +71,7 @@ theorem residue_comp_groundD₂ :
 
 section Coefficients
 
-local instance : Algebra (DualNumber k) k := TrivSqZeroExt.algebraBase k k
+attribute [local instance] TrivSqZeroExt.algebraBase
 
 /-- The same pure word after the canonical quotient to ordinary coefficient
 tensors. Moving the middle scalar onto a residue cap kills it (F 3014–3017). -/
