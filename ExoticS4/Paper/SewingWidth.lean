@@ -2,6 +2,8 @@ module
 
 public import ExoticS4.Lib.Gluing.SweepWidth
 public import ExoticS4.Lib.Homological.DGCat.FullBar
+public import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
+public import ExoticS4.Lib.Homological.DGCat.BarModuleAssoc
 public import ExoticS4.Paper.MatchedPin
 
 /-!
@@ -113,9 +115,22 @@ theorem empty_zero : S.Zero S.empty := by
     And.intro (fun e i => Y.vacuum_width (S.slotIndex e) i)
       (fun j e i => (P.geometry j).vacuum_width (P.cuffIndex j e) i)
 
-/-- The initial localized sewing on all of the geometric tuples (X l.2023–2024). -/
+/-- The initial localized sewing on all geometric tuples (X l.2023–2024).
+The ground-field bar computes the derived coend by resolving the negative
+cap (F l.3014–3017). -/
 noncomputable def Wini : GComplex k :=
   DGCat.barTensor S.pos S.neg
+
+/-- The marked sewing is computed by the balanced tensor with the free
+resolution of the negative cap. The zigzag compares the two models at the
+scalar endpoints of the bimodule comparison (F l.3014–3017, X l.2032–2038). -/
+theorem Wini_derivedCapTensor :
+    let N := S.neg.asBimodule
+    let M := S.pos.asBimodule
+    (((Strict.Bimodule.leftCapResolutionAug N).tensor
+      (Strict.Bimodule.Hom.id M)).app () ()).QuasiIso ∧
+      ((Strict.Bimodule.leftCapTensorComparison N M).app () ()).QuasiIso :=
+  Strict.Bimodule.leftCapTensor_zigzag S.neg.asBimodule S.pos.asBimodule () ()
 
 /-- The bar on the full subcategory at width zero, with the same caps restricted
 to this subcategory (X l.2025–2028). -/
