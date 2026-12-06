@@ -27,9 +27,9 @@ namespace ExoticS4.Gl2.Tangle.Web
 variable {C E : Type} [Fintype E] [DecidableEq E] {R : Type*} [CommRing R]
   [Invertible (2 : R)] (P : Pigments R)
 
-/-- The two successive saddle maps give the sum of dots on the two strands.
-This is the local Frobenius relation used in the RII cancellation (F l.1272-1283). -/
-private theorem rii_double_saddle (W : Web C E) (a b : E) :
+/-- Two opposite saddles give the sum of dots on the two shaded arcs
+(F l.1272–1283 and 1652–1659). -/
+theorem saddleMat_mul_surgery_saddleMat (W : Web C E) (a b : E) :
     W.saddleMat P a b ⬝ (W.surgery a b).saddleMat P a b =
       W.dotMat P a + W.dotMat P b := by
   rw [surgery_saddleMat]
