@@ -139,6 +139,10 @@ structure VacuumPinAction (S : VacuumSewing G K pin) where
 
 variable {S : VacuumSewing G K pin} {M : PolygonModule S}
 
+/-- The polygon met by each of the eleven slots, in the order of `polygonSlotSeams`
+(X l.663–671, table (2.3)). -/
+def slotPolygon : Fin 11 → Fin 4 := ![0, 0, 0, 1, 2, 2, 1, 3, 3, 2, 0]
+
 /-- Identify the scalar used by C10 with the ordinary squared trace and invert the first
 coefficients of those same four series (X l.6090–6177, 6357–6384). On the ordinary chart
 the chosen point specializes each squared trace to its prescribed pin value. -/
@@ -170,6 +174,14 @@ structure PolygonTraceLocalization (M : PolygonModule S) where
   [tower : IsScalarTower k arcs M.Af]
   localization : IsLocalization.Away (∏ i, PowerSeries.coeff 1 (arc (polygonTrace i))) M.Af
   trace_eq : ∀ i, algebraMap arcs M.Af (PowerSeries.coeff 0 (arc (polygonTrace i))) = M.t i
+  /-- On the scalar copy in the final cap, the moving-wire coefficient at each actual slot
+  is multiplication by the first coefficient of its polygon's trace series (X l.6077–6082). -/
+  slotClass : ∀ (_ : Fin 11), (M.Rf.Hom M.ptf M.ptf).H
+  slotClass_eq : ∀ e, let a := M.slotVacuum e
+    HEq (slotClass e) ((((S.slotToR e).comp M.vacuumToFinal).map a a).mapH
+      (((S.slotAlg e).Hom a a).cls ((M.slotFirstJet e).cycle a) ((M.slotFirstJet e).closed a)))
+  slot_action : ∀ e b, (M.Nf.act M.ptf M.ptf).mapH₂ (M.scal b) (slotClass e) =
+    M.scal (b * algebraMap arcs M.Af (PowerSeries.coeff 1 (arc (polygonTrace (slotPolygon e)))))
 
 /-- The ordinary omitted-seam vacuum map (X l.7622–7632). -/
 noncomputable abbrev PageEstimate.ordinaryVacuumMap (P : PageEstimate M) :=
