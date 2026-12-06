@@ -1,97 +1,110 @@
-# GM.2: framed tubes and exact-time extension
+# GM.2: framed spatial extension and regular products
 
-This continues [the GM.2 spike](spikes/GM2-exact-spatial-transport.md),
-[PR #333](https://github.com/kim-em/exotic-s4/pull/333), using the prescribed
-thickening-first proof. It proves analytic construction lemmas, but does not yet
-instantiate `RegularSlabProduct` for an actual `RegularSlabFlow`.
+[PR #343](https://github.com/kim-em/exotic-s4/pull/343) and its continuation
+[PR #377](https://github.com/kim-em/exotic-s4/pull/377) implement the
+thickening-first proof requested after [the spike](spikes/GM2-exact-spatial-transport.md),
+[PR #333](https://github.com/kim-em/exotic-s4/pull/333). The central analytic
+construction now returns actual spatial transport and `RegularSlabProduct` data.
+No transport, tubular family or full-germ preservation field is an input.
 
-## Proved constructions
+## Constructed proof
 
-- [`FramedTube.lean`](../ExoticS4/Lib/Movie/FramedTube.lean): the fibrewise inverse
-  function theorem assembles on an open neighbourhood of the whole zero section.
-  More directly, a smooth embedded regular zero sheet `q` and its original smooth
-  defining map `N` construct a framed tubular chart: first obtain a tubular
-  retraction `r`, then invert `(r,N)`. Its derivative is injective because
-  `ker dN = range dq` and `dr ∘ dq = id`. Correct dimensions give local
-  invertibility, and TauCeti's section assembly gives one inverse near the whole
-  sheet. No tubular embedding or equality of normal germs is assumed by this
-  theorem. Smoothness only near the sheet can be handled by restricting the
-  ambient manifold to that open neighbourhood before application.
-- `exists_spatialFramedTube` applies this argument to a real-time embedded track
-  `(s,x) ↦ (s,q(s,x))`. Before inversion it replaces the retraction's time
-  coordinate by actual time. Thus the inverse has exact height `s`, agrees with
-  `(s,q(s,x))` at zero, and satisfies the original equation `N(s,E(s,x,v)) = v`
-  everywhere in its open domain. The level source is nonempty in this theorem.
-- `exists_uniformNormalDisc` supplies a single positive closed disc radius over
-  any compact part of that zero section, by the tube lemma. In particular this
-  applies to a compact time interval times a compact level. No compactness of a
-  larger saturated height band is asserted.
-- [`ExactSpatialExtension.lean`](../ExoticS4/Lib/Movie/ExactSpatialExtension.lean):
-  `exists_exactSpatialTransport` applies the **real-time**
-  `TauCeti.exists_ambientVelocityField` to a supplied jointly smooth thickened
-  embedding family, stationary outside an ordered finite interval on its compact
-  source subset. A cutoff is one on its compact spatial trace and zero on the
-  prescribed disjoint closed protected set. The resulting field has a complete
-  suspension. Its two-time flow constructs `SpatialTransport`, a jointly smooth
-  inverse, a single compact spatial support, exact base identity and fixed
-  protected set. Flow uniqueness gives `P(s)(G(a,x)) = G(s,x)` on the compact
-  thickening. There is no `smoothTransition` and no supplied `SpatialTransport`.
-- `exists_exactFramedSpatialTransport` retains that construction and proves
-  `N(s,P(s)y) = N(a,y)` on a neighbourhood of the **closed** product band,
-  including both ends, when the thickening satisfies the normal-coordinate
-  equation on an open time neighbourhood. The open neighbourhood is
-  `J × G(a, interior A)`: its second factor is open because the thickening has
-  codimension zero. It contains the chosen zero core because that core lies
-  in `interior A`. No trajectory-neighbourhood estimate or normal velocity
-  equation is additionally assumed.
-- `SlabClock.exists_near_band` constructs the suspension clock equal to height
-  on an open neighbourhood of `[a,b]`. It keeps the existing `SlabClock`
-  interface unchanged and also works for zero-length or empty intervals.
+1. `PaddedSlabs.lean` retains the open unit-speed region in TauCeti's compact-set
+   deformation primitive when constructing compatible `RegularSlabFlow` data.
+   Uniform short-time control of the ORIGINAL compact saturated band pads its
+   lower/upper endpoint orbits inside that region. Its actual stored ascending
+   paths have exact height on `[a-δ,b+δ]`, for some `δ>0`. No compactness of a
+   larger saturated band is asserted. The real-time spatial slices and their
+   track on an open exact-height window are smooth embeddings in the actual
+   regular-level atlas. This constructs suitable flow data; it does not assert
+   padding for arbitrary previously chosen data. The closed-band argument is
+   adapted from stock TauCeti `Morse/Deformation.lean`, with attribution.
+2. `FramedTube.lean` constructs original-normal coordinates from a smooth
+   embedded regular zero sheet. A stock tubular retraction `r` is combined with
+   the ORIGINAL defining map `N`; `ker dN = range dq` and `dr dq = id` prove
+   invertibility of `(r,N)`. The inverse exists jointly near the whole zero
+   section. Correcting the retraction's time coordinate to actual time before
+   inversion retains that time even off the sheet.
+3. `ParameterizedFramedTube.lean` adds the needed open-window interface: the
+   parameter may be an open height interval, normal smoothness is only required
+   on a prescribed open ambient region, and the tube stays inside that region.
+   The previous theorem and all existing fields are unchanged. This permits
+   fixing a closed protected set disjoint from the traced band.
+4. `TubeClock.lean` constructs a clock equal to actual height on a neighbourhood
+   of the CLOSED band. Its support and its whole range stay in a selected
+   compact subwindow. It is stationary outside a larger ordered interval.
+5. `FramedSpatialTransport.lean` assembles the tube and clock. The tube lemma
+   gives one positive normal-disc radius over the compact clock window times
+   the compact level. The inverse tube, evaluated at the clock, is jointly
+   smooth and its spatial slices are embeddings on the whole common OPEN disc.
+   A smaller closed subdisc is compact and its interior contains the zero
+   section. Its original normal equation is exact, including off that section.
+6. `ExactSpatialExtension.lean` applies the REAL-TIME
+   `TauCeti.exists_ambientVelocityField` to the thickening, followed by the
+   complete time-dependent flow. A cutoff retains its prescribed velocity and
+   fixes the disjoint closed protected set. Flow uniqueness gives exact
+   transport of every point of the compact thickening. Codimension zero makes
+   its interior image open, giving `N(s,P(s)y)=N(a,y)` on a neighbourhood of the
+   CLOSED band, ends included. There is no `smoothTransition`.
+7. `SlabProductConstruction.lean` converts the source pullback equality through
+   the actual suspended diffeomorphism into the EXISTING target normal-germ
+   field. Carrier equality follows from the stored flow paths and intrinsic
+   band homeomorphism. The empty lower-level case uses identity transport and
+   a vacuous germ; the intrinsic product certifies the band is empty. No
+   contract or reader field is weakened.
+8. `RegularSlabExistence.exists_regularSlabProduct` constructs compatible `D`
+   AND `Nonempty (RegularSlabProduct e N D C)` directly. It first shrinks the
+   unit-speed region away from `C`, pads there, and restricts the ORIGINAL
+   normal submersion through the open-height inclusion. It works for `a=b` too.
 
-All statements have complete Lean proofs. No data definitions, axioms, sorries,
-`native_decide`, dependency patches or weakened normal-germ fields are added.
+## Exact scope and remaining geometric work
 
-## Remaining application gate
+The outer theorem assumes an embedded boundaryless continued sheet, a compact
+saturated regular band, the actual height, and its original regular normal
+DEFINING map: `N(e x)=0` and regularity along the continued sheet, with smoothness
+on an open neighbourhood of that sheet. The ambient/normal dimensions agree.
+The protected spatial set is closed and disjoint from the ORIGINAL band; no
+separation from the entire continued sheet is required. These are explicit
+geometric hypotheses, not supplied product or germ-preservation conclusions.
 
-The tube theorem and flow theorem are not yet assembled for the actual slab.
-The following are still unconstructed, rather than new hypotheses on the reader:
+This is stronger continuation data than `AdaptedSurfaceMovie`'s facts restricted
+only to its closed band. Those restricted facts do not by themselves say that
+an independently chosen continuation is the zero sheet of the same `N` just
+outside the cuts. A filling adapter must retain the actual compatible normal
+continuation. GM.0's merged [PR #412](https://github.com/kim-em/exotic-s4/pull/412)
+supplies regular-continuation normal coordinates; it is not imported or asserted
+as a completed filling-to-reader adapter here. Protected regions meeting the
+sheet require compatible stationary germs and are not covered by the disjoint
+version of extension.
 
-1. From the stored `RegularSlabFlow`, construct an exact-height embedded level
-   family on a padded **open** height neighbourhood of the original compact
-   closed band, preserving its original paths on `[a,b]`. The current flow
-   interface gives unit speed through the closed band only; evaluating its
-   spatial coordinate outside the band does not certify the normal zero equation
-   at that new height. One can instead construct compatible flow data, but must
-   use it consistently in the slab partition and reader. Compactness of a larger
-   saturated band must not be inferred from compactness of the original band.
-2. Apply the constructed spatial tube, choose the fixed normal disc and compact
-   subdisc, prove that the inverse tube's spatial slices are embeddings on this
-   common source, and extend the family stationarily outside a larger time
-   interval by a clock equal to height near `[a,b]`. Retain avoidance of the
-   protected closed set. The existing neighbourhood clock is for suspension;
-   it does not by itself certify a range inside a selected tube time window.
-3. Feed this family to the proved relative extension theorem, suspend it with the
-   proved near-band clock, and convert the source pullback equality into
-   `RegularSlabProduct.normal_germ` at the transported carrier. Discharge the
-   empty-level case; the tubular chart theorems explicitly assume nonemptiness.
+The next requested steps are frozen framed Morse instances and compatible
+geometric pasting. `LocalTemplates.morse` and `MovieTrace.trace` are still
+independent abstract inputs. Their arbitrary types/traces cannot be populated
+or pasted merely from Morse index or shared decorated endpoints. A concrete
+geometric instance must identify the actual gl₂ `Morse` endpoint diagrams,
+tangent-first orientation and ordered normal germs, protected collars, exterior
+insertion, and the independent event interpretation. gm1's chart/path results
+and flag-cover comparisons do not yet supply that birth/death/saddle dictionary.
+Its merged [PR #394](https://github.com/kim-em/exotic-s4/pull/394) does construct
+common-chart full-germ transport and collared pasting from compatible leaves.
+Producing the leaf interior supports and full source-trace seam agreement for
+actual frozen clips remains an input obligation; the regular product suspension
+does not by itself supply those seam conditions.
+The local mailbox records the handoff; no response or endorsement is assumed.
+Accordingly #311's adapted movie reader remains conditional, and no
+`Syntax.Presents`, Morse-template instance or `SlabTracePasting` instance is
+claimed by this PR.
 
-Accordingly no `RegularSlabProduct` existence theorem, framed Morse-template
-instance or compatible geometric pasting is claimed. The adapted reader in
-[PR #311](https://github.com/kim-em/exotic-s4/pull/311) remains conditional.
-The template and pasting stages have not been started ahead of this gate.
+All added Lean statements have complete proofs. No axioms, sorries,
+`native_decide`, dependency patches, or weakened germ interfaces are added.
+Full build, aggregate lint, and theorem axiom audits are recorded in the PR body.
 
-## Coordination and paper check
+## Paper check
 
-The shared `gm1-stability-events-mailbox.md` records the new interfaces and
-complementary ownership. gm1's planar continuation supplies no frozen Morse
-surface template yet. Exact decorated endpoints, tangent-first normals, full
-normal germs and closed protected collars remain mandatory. gm3 retains
-projection strata and exceptional-germ classification. No peer endorsement or
-received reply is asserted, and no GitHub comment was posted.
-
-No contradiction in the paper was found. F lines 587–598 compress the local
-straightening, regular product levels and frame alignment that these lemmas
-support; lines 698–713 still need relative cuts and compatible pasting. The
-stationary-cylinder negative control in #333 continues to refute only the
-inference from carrier paths or framing differentials to full defining-germ
-equality; the thickening-first construction explicitly retains that equality.
+No contradiction in the paper was found. F lines 587–598 compress regular product
+straightening, local event/label straightening and frame alignment. The regular
+product construction above is now proved in its stated geometric scope; frozen
+event matching is still open. F lines 698–713 still need relative cut adapters,
+overlap cylinders/bands/corners and compatible geometric pasting. The stationary
+cylinder negative control in #333 refuted an inference from paths/framing
+DIFFERENTIALS to full defining-germ equality, not a quoted claim of the paper.
