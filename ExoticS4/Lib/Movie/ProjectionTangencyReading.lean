@@ -20,38 +20,47 @@ namespace ExoticS4.Movie
 open Filter Function Set TauCeti
 open scoped ContDiff Manifold Topology
 
+/-- The actual height is smooth on a multiple-point stratum near the event
+(F l.587–601). -/
+theorem FlagStratumChart.contDiffAt_height {M E : Type*} [TopologicalSpace M]
+    [ChartedSpace FlagSourcePlane M] [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+    {A : FlagFamily M} {k : ℕ} {q : A.multiple k}
+    (d : FlagStratumChart (A.multiple k) q E) (i : Fin k) :
+    ContDiffAt ℝ ∞ (d.height A i) 0 := by
+  let get (z : E) := (d.time z, fun i =>
+    chartAt FlagSourcePlane (q.val.2 i) ((d.chart z).val.2 i))
+  have hg : get 0 = (q.val.1, FlagFamily.sourceChartCenter q.val.2) := by
+    simp only [get, FlagStratumChart.time, d.centered]
+    rfl
+  have hs : ContDiffAt ℝ ∞ get 0 := d.smooth
+  have hc := (A.contDiffAt_projectionInSourceCharts q.val.1 q.val.2 i).snd.snd
+  have hcoord : ContinuousAt (fun z => (d.chart z).val.2 i) 0 :=
+    ((continuous_apply i).comp (continuous_snd.comp continuous_subtypeVal)).continuousAt.comp
+      (d.chart.continuousOn.continuousAt
+        (d.chart.open_source.mem_nhds d.zero_mem))
+  have hmem : (d.chart 0).val.2 i ∈ (chartAt FlagSourcePlane (q.val.2 i)).source := by
+    rw [d.centered]
+    exact mem_chart_source _ _
+  have hm := hcoord.eventually
+    ((chartAt FlagSourcePlane (q.val.2 i)).open_source.eventually_mem hmem)
+  have hc' : ContDiffAt ℝ ∞ (fun z => (A.projectionInSourceCharts q.val.2 z i).2.2) (get 0) :=
+    hg.symm ▸ hc
+  refine (hc'.comp 0 hs).congr_of_eventuallyEq (hm.mono fun z hz => ?_)
+  change A.height (d.time z) ((d.chart z).val.2 i) =
+    A.height (d.time z) ((chartAt FlagSourcePlane (q.val.2 i)).symm
+      (chartAt FlagSourcePlane (q.val.2 i) ((d.chart z).val.2 i)))
+  rw [(chartAt FlagSourcePlane (q.val.2 i)).left_inv hz]
+
 namespace FlagDoubleTimeChart
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   {A : FlagFamily M} {q : A.multiple 2} (d : FlagDoubleTimeChart A q)
 
-/-- The actual height is smooth on the double locus near the event
-(F l.587–601). -/
+/-- Smoothness of the actual height in double time coordinates (F l.587–601). -/
 theorem contDiffAt_height [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] :
-    ContDiffAt ℝ ∞ (d.chart.height A 0) 0 := by
-  let get (z : FlagSourcePlane) := (d.chart.time z, fun i =>
-    chartAt FlagSourcePlane (q.val.2 i) ((d.chart.chart z).val.2 i))
-  have hg : get 0 = (q.val.1, FlagFamily.sourceChartCenter q.val.2) := by
-    simp only [get, FlagStratumChart.time, d.chart.centered]
-    rfl
-  have hs : ContDiffAt ℝ ∞ get 0 := d.chart.smooth
-  have hc := (A.contDiffAt_projectionInSourceCharts q.val.1 q.val.2 0).snd.snd
-  have hcoord : ContinuousAt (fun z => (d.chart.chart z).val.2 0) 0 :=
-    ((continuous_apply 0).comp (continuous_snd.comp continuous_subtypeVal)).continuousAt.comp
-      (d.chart.chart.continuousOn.continuousAt
-        (d.chart.chart.open_source.mem_nhds d.chart.zero_mem))
-  have hmem : (d.chart.chart 0).val.2 0 ∈ (chartAt FlagSourcePlane (q.val.2 0)).source := by
-    rw [d.chart.centered]
-    exact mem_chart_source _ _
-  have hm := hcoord.eventually
-    ((chartAt FlagSourcePlane (q.val.2 0)).open_source.eventually_mem hmem)
-  have hc' : ContDiffAt ℝ ∞ (fun z => (A.projectionInSourceCharts q.val.2 z 0).2.2) (get 0) :=
-    hg.symm ▸ hc
-  refine (hc'.comp 0 hs).congr_of_eventuallyEq (hm.mono fun z hz => ?_)
-  change A.height (d.chart.time z) ((d.chart.chart z).val.2 0) =
-    A.height (d.chart.time z) ((chartAt FlagSourcePlane (q.val.2 0)).symm
-      (chartAt FlagSourcePlane (q.val.2 0) ((d.chart.chart z).val.2 0)))
-  rw [(chartAt FlagSourcePlane (q.val.2 0)).left_inv hz]
+    ContDiffAt ℝ ∞ (d.chart.height A 0) 0 :=
+  d.chart.contDiffAt_height 0
 
 /-- Both branches of the fold read the same strict order of actual depths
 as the central pair (F l.587–601). -/
