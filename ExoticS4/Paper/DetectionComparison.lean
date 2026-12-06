@@ -87,6 +87,20 @@ theorem CapLift.pair_eq {L : LasagnaTheory k} {E : ClosedEvaluation k L K.X K.o 
     E.caps.pair (K.polygonPairs L j) D.transverse D.lift = E.torusClass (K.cap 0) j :=
   (E.fromLasagna_cut _ D.transverse D.lift).symm
 
+/-- Extending the ordinary rational ball labels to the pin field commutes with the
+evaluation of every ball. The induced map on the chosen sphere keeps the geometric
+representative of every filling (X l.273–280, 8156–8159). -/
+structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p₁ p₂) where
+  rational : LasagnaTheory ℚ
+  label : ∀ ℓ, (k ⊗[ℚ] rational.algebra.H ℓ) ≃ₗ[k] L.algebra.H ℓ
+  ball_eq : ∀ {ℓ} (B : BallFilling rational.algebra.H ℓ),
+    label ℓ ((1 : k) ⊗ₜ[ℚ] rational.algebra.ev B) =
+      L.algebra.ev { B with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] B.label i) }
+  fillings : (k ⊗[ℚ] rational.S K.X K.o) →ₗ[k] L.S K.X K.o
+  filling_eq : ∀ (F : Filling rational.algebra.H K.X K.o (SurfaceData.empty K.X)),
+    fillings ((1 : k) ⊗ₜ[ℚ] rational.cls F) =
+      L.cls { F with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] F.label i) }
+
 /-- External vacuum words used by the existing sewing, X l.1998–2005. -/
 abbrev BarGroups.ExternalVacuumWord (B : BarGroups) :=
   Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨

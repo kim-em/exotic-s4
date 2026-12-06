@@ -44,6 +44,8 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   sphere : KnotBarSphere p₁ p₂
   /-- The based C6 comparisons for the marked exterior and the pin (X l.815–963). -/
   groups : SphereGroupMarking sphere
+  /-- The ordinary coefficient extension to the chosen pin field (X l.273–280). -/
+  ordinary : RationalFillingComparison G.lasagna sphere
   /-- The pin (C7). -/
   pin : MatchedPin k sphere.bars
   /-- The fixed ordinary evaluation of this cut (F l.275–280). -/
