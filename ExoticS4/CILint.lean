@@ -24,6 +24,7 @@ import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
 import ExoticS4.Lib.ArcGroup.Reduction.ArcKernel
+import ExoticS4.Lib.ArcGroup.Reduction.CoordinateShear
 import ExoticS4.Lib.ArcGroup.Reduction.Fixed
 import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
 import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
@@ -32,6 +33,7 @@ import ExoticS4.Lib.ArcGroup.Reduction.Injective
 import ExoticS4.Lib.ArcGroup.Reduction.KernelResolution
 import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
 import ExoticS4.Lib.ArcGroup.Reduction.Shapiro
+import ExoticS4.Lib.ArcGroup.Reduction.SplitInduced
 import ExoticS4.Lib.ArcGroup.Reduction.SplitKernel
 import ExoticS4.Lib.ArcGroup.Reduction.Standard
 import ExoticS4.Lib.ArcGroup.RelativeVanishing
@@ -92,6 +94,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
+import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
@@ -387,9 +390,11 @@ import ExoticS4.Lib.Movie.InputBoundary
 import ExoticS4.Lib.Movie.InputDefining
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkCircles
+import ExoticS4.Lib.Movie.LinkExtensionStability
 import ExoticS4.Lib.Movie.LinkGaugeExtension
 import ExoticS4.Lib.Movie.LinkOrientation
 import ExoticS4.Lib.Movie.LinkPole
+import ExoticS4.Lib.Movie.LinkStability
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.MorseRealization
@@ -410,6 +415,7 @@ import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabs
+import ExoticS4.Lib.Movie.RelativeSmoothing
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
@@ -564,6 +570,7 @@ import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.HandleMatch
+import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
