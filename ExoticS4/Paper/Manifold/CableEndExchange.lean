@@ -119,7 +119,7 @@ private def matchRadii : Band ≃ₜ LeftBand :=
       0 < (1 / 6 : ℝ) * r + (-1 / 12) ∧ (1 / 6 : ℝ) * r + (-1 / 12) < 1 / 4
     constructor <;> intro h <;> exact ⟨by linarith [h.1], by linarith [h.2]⟩)
 
-private def reparametrizeB : Section × Band ≃ₜ LeftSection × LeftBand :=
+def reparametrizeB : Section × Band ≃ₜ LeftSection × LeftBand :=
   sectionEndExchange.symm.prodCongr matchRadii
 
 /-- Express the B collar coordinates in the common parameters of the bar. -/
@@ -144,6 +144,12 @@ theorem matchedEndCollars_left_subset :
 theorem matchedEndCollars_left (p : LeftSection × LeftBand) :
     matchedEndCollars.left (matchedLeftParameters p) = leftProductCollar p :=
   congrArg leftProductCollar (reparametrizeB.apply_symm_apply p)
+
+/-- The B normal radius stays affine in the common collar parameter. -/
+theorem matchedEndCollars_left_radius (p : Section × Band) :
+    (reparametrizeB p).2.val = p.2.val / 6 - 1 / 12 := by
+  change (1 / 6 : ℝ) * p.2.val + -1 / 12 = _
+  ring
 
 /-- The full cable product attached to the filled core using the end exchange. -/
 abbrev MatchedSpace := Space matchedEndCollars

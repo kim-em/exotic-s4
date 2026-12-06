@@ -312,7 +312,7 @@ def taperedProduct : Section × Band ≃ₜ TaperedBlock where
           (fun q ↦ norm_pos_iff.mp (taperedBlock_pos q))).subtype_mk _))
     exact (hp.subtype_mk _).prodMk ht
 
-private theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeightedChart.target := by
+theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeightedChart.target := by
   have hβ := taperedBlock_pos q
   have hρ := q.property.1.1
   have ho := q.property.2
@@ -333,6 +333,14 @@ private theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeig
     · exact Or.inl ⟨fun h ↦ hz (by simp [seamSevenOrbitValue, h]), norm_pos_iff.mp hβ⟩
     · have hρ' : 1 / 2 + 200 * Complex.normSq (seamSevenOrbitValue q.val) < ‖q.val.2‖ := hρ
       exact Or.inr ⟨by linarith [Complex.normSq_nonneg (seamSevenOrbitValue q.val), hρ'], hsmall⟩
+
+theorem taperedProduct_radius (p : Section × Band) :
+    ‖(taperedProduct p).val.2‖ = taperedRadius (sectionOrbit p.1.val) p.2 :=
+  taperedCoordinates_beta p
+
+theorem taperedProduct_orbit (p : Section × Band) :
+    seamSevenOrbitValue (taperedProduct p).val = sectionOrbit p.1.val :=
+  taperedCoordinates_orbit p
 
 /-- The tapered right end in the original corner-filled core (X l.514–523,
 619–623). -/
