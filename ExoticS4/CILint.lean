@@ -181,6 +181,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1LeftCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1RightCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
+import ExoticS4.Lib.Gl2.Tangle.Movie.R3PlacedBlocks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutCrossing
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutGeometry
@@ -566,6 +567,10 @@ import ExoticS4.Lib.Movie.ProjectionMM7Normalization
 import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.PuncturedSurface
+import ExoticS4.Lib.Movie.R3FramedEndpoints
+import ExoticS4.Lib.Movie.R3GroupedEvaluation
+import ExoticS4.Lib.Movie.R3OrientedStrips
+import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularFillingSlab
