@@ -90,7 +90,7 @@ theorem exists_periodic_pair (i N : ℕ) :
 The arithmetic sequence exists unconditionally. M l.1637–1651 also requires
 the disk, sweep, seed and packet hypotheses at 41. -/
 noncomputable def periodicFamily : PrimePairFamily 41 40 42 7 13 :=
-  PrimePairFamily.of_unbounded_pairs exists_periodic_pair
+  PrimePairFamily.ofUnboundedPairs exists_periodic_pair
 
 /-- The two signed filling powers on every member of the sequence agree with the
 reference powers at the same residue points (X l.1364–1376). -/

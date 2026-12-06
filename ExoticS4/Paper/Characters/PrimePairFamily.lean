@@ -42,7 +42,7 @@ namespace PrimePairFamily
 
 /-- Assemble levelwise certificates into one sequence. Each chosen pair is the lower
 bound for the following choice (X l.1359–1363). -/
-noncomputable def of_unbounded_pairs {ℓ a b r s : ℕ}
+noncomputable def ofUnboundedPairs {ℓ a b r s : ℕ}
     (supply : ∀ i N : ℕ, ∃ p q : ℕ, N < p ∧ p < q ∧ p.Prime ∧ q.Prime ∧
       p ≡ r [MOD a] ∧ q ≡ s [MOD b] ∧ ℓ ^ i ∣ p - 1 ∧ ℓ ^ i ∣ q - 1) :
     PrimePairFamily ℓ a b r s :=
