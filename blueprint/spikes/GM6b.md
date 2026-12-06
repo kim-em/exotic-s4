@@ -147,3 +147,17 @@ while preserving the original carrier and defining map, the cleared input
 balls and their dependent labels. Motions with disjoint supports commute in
 the actual filling type. Arbitrary corner roundings and ordinary band bends
 still need an adapter to these local graph models and to marked evaluation.
+
+
+## A common regular band for an actual substitution
+
+[SubstitutionBands](../../ExoticS4/Lib/Movie/SubstitutionBands.lean) uses ambient
+Sard to choose a regular reference fiber as close as desired to a given normal
+value. One ambient motion transports the original and substituted fillings,
+preserving the substitution and the inserted filling. Sard on the continued
+original sheet and openness of regularity then give a closed normal band of
+positive width clear of the original balls. Substitution locality clears every
+resulting ball and identifies the carrier and full framing germ on the band.
+Equality of framing differentials transfers transversality to the resulting
+sheet. This works for hypersurfaces and common surfaces and permits moving the
+reference level before choosing the band.
