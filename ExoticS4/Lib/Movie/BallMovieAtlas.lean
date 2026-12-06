@@ -3,8 +3,9 @@ Changing the reading chart across fragmented filling isotopies (F l.585–601).
 -/
 module
 
-public import ExoticS4.Lib.Movie.BallContracts
+public import ExoticS4.Lib.Movie.RelativeEndpointSplice
 public import ExoticS4.Lib.Movie.FiniteModelCover
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 # From relative ball readings to unrestricted movie comparisons
@@ -23,8 +24,8 @@ equality of the underlying filling is an input to that proof, not a movie move.
 
 namespace ExoticS4.Movie
 
-open Set Metric
-open scoped Manifold ContDiff
+open Set Metric Filter
+open scoped Manifold ContDiff Topology
 
 universe v w
 
@@ -94,6 +95,30 @@ coordinates of the still, movie height, and omitted depth, in the convention
 of `FlagFamily.projection` and `FlagFamily.height`. -/
 def ballFlagCoordinates (z : E4) : FlagAmbientSpace := ((z 0, z 1, z 2), z 3)
 
+/-- F l.587–588 and T4. A regular endpoint cannot have a constant height germ
+at any point of its compact source core. -/
+theorem RegularFlagSlice.height_not_locally_constant {M : Type*} [TopologicalSpace M]
+    [ChartedSpace FlagSourcePlane M] {A : FlagFamily M} {s : ℝ} (h : RegularFlagSlice A s)
+    {p : M} (hp : p ∈ A.core) (a : ℝ) : ¬ A.height s =ᶠ[𝓝 p] fun _ => a := fun hflat =>
+  let e := chartAt FlagSourcePlane p
+  have hcrit : A.IsHeightCritical s p := by
+    simpa only [FlagFamily.IsHeightCritical, mfderiv_const, ContinuousLinearMap.comp_zero] using
+      (hflat.mfderiv_eq (I := 𝓘(ℝ, FlagSourcePlane)) (I' := 𝓘(ℝ, ℝ)))
+  have ht : Tendsto e.symm (𝓝 (e p)) (𝓝 p) := by
+    simpa [e] using (e.symm.continuousAt (e.map_source (mem_chart_source _ _))).tendsto
+  have hc : A.heightInChart p s =ᶠ[𝓝 (e p)] fun _ => a := hflat.comp_tendsto ht
+  have h₂ : iteratedFDeriv ℝ 2 (A.heightInChart p s) (e p) = 0 := by
+    simpa only [iteratedFDeriv_const_of_ne two_ne_zero, Pi.zero_apply] using
+      (hc.iteratedFDeriv ℝ 2).self_of_nhds
+  have hz (v : FlagSourcePlane) : flagHessian (A.heightInChart p s) (e p) v = 0 := by
+    simp [flagHessian, h₂]
+  have vne : ((1, 0) : FlagSourcePlane) ≠ 0 := by simp
+  (h.single p hp (.inr hcrit)).elim (fun hm => hm.2.2.elim
+    (fun hd => hd.elim (fun hpos => (hz _).not_gt (hpos _ vne))
+      (fun hneg => (hz _).not_lt (hneg _ vne)))
+    (fun hi => hi.1.elim fun v hv => (hz v).not_lt hv))
+    (fun hb => hb.2.1 hcrit)
+
 /-- Ordinary endpoint in an actual reading chart (F l.587–601). The compact
 core is exactly the punctured carrier in the closed ball, in the chosen flag.
 The boundaryless source may continue beyond this core. In particular, a
@@ -108,7 +133,9 @@ structure OrdinaryBallSlice (β : E4 → X) (F : Filling H X o c) where
   family : FlagFamily Source
   /-- Outer parameter of this slice. -/
   time : ℝ
-  /-- Exact coverage of the in-ball carrier, including the protected germs there. -/
+  /-- The reading lies on the closed outer parameter interval. -/
+  time_mem : time ∈ Icc 0 1
+  /-- Exact coverage of the in-ball carrier, including all protected carrier points there. -/
   carrier : family.embed time '' family.core =
     ballFlagCoordinates '' (closedBall 0 1 ∩ β ⁻¹' F.surface.carrier)
   /-- Ordinary Morse, branch and multiple-sheet tests on this actual core. -/
@@ -127,6 +154,8 @@ structure BallReadingContext (S : Syntax.{0, v} (Filling H X o c)) where
   chart : {β : E4 → X // IsBallChart o β}
   /-- Open collars fixed by the motion in this reading. -/
   collars : TopologicalSpace.Opens X
+  /-- The gluing sphere has a fixed open neighbourhood throughout this choice. -/
+  boundary_in_collars : chart.val '' sphere 0 1 ⊆ collars
   /-- Required product germs, label and exterior conditions for this choice. -/
   compatible : Filling H X o c → Prop
   /-- Presentations adapted to the chosen flag, exterior and collars. -/
@@ -147,11 +176,43 @@ def admissible (F : Filling H X o c) : Prop :=
   b.compatible F ∧ ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧
     Nonempty (OrdinaryBallSlice b.chart.val G)
 
+/-- F l.587–598. In a common family of permissible reading contexts, an
+open nonempty set of flags admitting one endpoint meets a dense set admitting
+the other. The same motion realizes the fragment at the selected flag. The
+openness and density hypotheses concern the full ordinary endpoint predicate. -/
+theorem exists_common_reading {P : Type w} [TopologicalSpace P]
+    (B : P → BallReadingContext S) {β : E4 → X} {U : Set X} {F G : Filling H X o c}
+    (hFG : RelativeBallIsotopic β U F G)
+    (hball : ∀ i, β '' ball 0 1 ⊆ (B i).chart.val '' ball 0 1)
+    (hcollar : ∀ i, ((B i).collars : Set X) ⊆ U)
+    (hopen : IsOpen {i | (B i).admissible F}) (hne : ∃ i, (B i).admissible F)
+    (hdense : Dense {i | (B i).admissible G}) :
+    ∃ i, (B i).admissible F ∧ (B i).admissible G ∧
+      RelativeBallIsotopic (B i).chart.val (B i).collars F G :=
+  let ⟨i, hG, hF⟩ := hdense.exists_mem_open hopen hne
+  ⟨i, hF, hG, hFG.of_ball_subset (hball i) (hcollar i)⟩
+
 /-- F l.585–598. Attach the movie to an actual regular representative with
 the required normalization of the raw endpoint. -/
 def representsRel (m : S.Presentation) (F : Filling H X o c) : Prop :=
   ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧
     ∃ g : OrdinaryBallSlice b.chart.val G, b.reads m G g
+
+/-- F l.587–601. The two represented ordinary endpoints are connected by
+an actual collared ambient path in their common reading context. This supplies
+the path to perturb on the parameter interior in the local Cerf argument. -/
+theorem exists_collared_comparison {m n : S.Presentation} {F G : Filling H X o c}
+    (hm : b.representsRel m F) (hn : b.representsRel n G)
+    (hFG : RelativeBallIsotopic b.chart.val b.collars F G) :
+    ∃ (F' G' : Filling H X o c) (p : OrdinaryBallSlice b.chart.val F')
+      (q : OrdinaryBallSlice b.chart.val G'), b.reads m F' p ∧ b.reads n G' q ∧
+      ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (e : Fin F'.n ≃ Fin G'.n),
+        RealizesMotion F' G' Φ e ∧ Φ.IsCollared ∧
+          (∀ t, ∀ x ∉ b.chart.val '' ball 0 1, Φ (t, x) = x) ∧
+          ∀ t, ∀ x ∈ b.collars, Φ (t, x) = x :=
+  let ⟨F', hF, p, hp⟩ := hm
+  let ⟨G', hG, q, hq⟩ := hn
+  ⟨F', G', p, q, hp, hq, hF.splice_endpoints hFG hG⟩
 
 /-- F l.587–601. The relative language for one reading choice. -/
 abbrev syntaxIn := S.relativeRestriction b.admissible b.adapted b.representsRel b.localStep
@@ -169,7 +230,7 @@ GM.6a. The family may index choices of product collars, coupon and exterior data
 in addition to the parametrized chart. Coverage has one common choice per edge.
 On overlaps only readings of the *same actual filling* need a change of choice. -/
 structure BallMovieAtlas {ι : Type w} (B : ι → BallReadingContext S) : Prop where
-  /-- Within a choice retain local presentation, realization, coherence, completeness and soundness. -/
+  /-- The local presentation, realization, coherence, completeness and soundness obligations. -/
   localTargets : ∀ i, BallMovieTargets S (B i).admissible (B i).adapted (B i).representsRel
     (B i).localStep (B i).chart (B i).collars
   /-- Choose a flag and protected data jointly for the endpoints of this fragment.
