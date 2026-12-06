@@ -619,6 +619,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
 import ExoticS4.Lib.Strict.TorusBandAcceptance
