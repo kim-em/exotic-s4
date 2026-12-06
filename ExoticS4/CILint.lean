@@ -265,6 +265,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3EqualGrade
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3MixedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
