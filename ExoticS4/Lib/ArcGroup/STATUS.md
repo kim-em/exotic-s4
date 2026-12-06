@@ -16,10 +16,12 @@ in degree 0 and vanishes in positive degrees.
 | Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
 | Step A: Shapiro's lemma for comodule cohomology and chain homotopy equivalence / quasi-isomorphism from `cochainComplex k O(L⁺G) k` to constant-group-invariant Hochschild cochains `(O(K₁)^{⊗•})^G` (`arcStepAHomotopyEquiv`, `arcStepACohomologyIso`, plus `SL₂` and `PGL₂` in char 0) | `Reduction/` (see its `STATUS.md`) |
 | Step W: finite jet pullbacks, fixed-weight stabilization, and the passage to the arc complex | `Reduction/JetWeights.lean`, `Reduction/JetWeightComparison.lean` |
+| Step B: all-degree finite comparisons on invariant weights for both rank-two groups | `Reduction/RankTwoRelativeComparison.lean`, `Reduction/RankTwoArcCohomology.lean` |
 | Step C: `relativeCurrentCohomologyVanishes : RelativeCurrentCohomologyVanishes k` for `k` a field of characteristic zero | `CurrentCohomology.lean` (statement), `RelativeVanishing.lean` (proof) |
 | Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
-Lemma 7.9 itself is **not proved**.
+The characteristic-zero case of Lemma 7.9 is proved by `cohomologyOfRankTwoArcs` in
+`Reduction/RankTwoArcCohomology.lean` over any characteristic-zero field.
 
 ## Route (characteristic zero)
 
@@ -137,15 +139,14 @@ The steps:
 Steps A and C are complete (`Reduction/KernelCochains.lean` proves `arcStepAHomotopyEquiv`,
 `arcStepA_quasiIso`, and `arcStepACohomologyIso`, plus Shapiro's lemma on actual comodule
 cohomology in `Reduction/Shapiro.lean`; see `Reduction/STATUS.md`).
-Step W is proved in `Reduction/`. Step B is being developed in `Unipotent/` by arcB.
-Its remaining input to `cohomologyOfRankTwoArcs_of_finiteJetWeightComparison` is a
-quasi-isomorphism from `fixedJetWeightComplex k H w w` to
-`jetWeightRelativeComplex k (w + 1) w` for each weight and both group coordinate Hopf algebras. The source is the finite jet subcomplex
-whose arc pullback is invariant and has weight `w`, expressed as a pullback of complexes. `fixedJetWeightIso` identifies it with the arc weight complex and
-`jetWeightRelativeIso` identifies the target with the weight complex of Step C. PR #334 proves
-the finite SL₂ polynomial coordinates and Hopf-to-tangent comparison, and #384 transfers
-them to PGL₂ by étale lifting. The positive-current identifications and equivariance of the
-all-degree comparison remain open.
+Step W is proved in `Reduction/`. Step B compares `fixedJetWeightComplex k H w w`
+with `jetWeightRelativeComplex k (w + 1) w`. The source consists of finite
+cochains whose arc pullback is invariant and has weight `w`. The tangent
+identification is `Unipotent/CurrentJetTangent.lean`, and
+`Reduction/ConstantLieInvariants.lean` checks that mapped invariant cochains
+are annihilated by the constant Lie algebra in every degree. The restricted
+comparison is a quasi-isomorphism by the finite retraction and Step C in
+positive degrees, and by the comparison of scalar cochains in degree zero.
 
 ## What steps A and B must deliver, given step C as proved
 

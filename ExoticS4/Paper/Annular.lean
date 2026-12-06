@@ -124,7 +124,8 @@ structure AnnularTheory (k : Type) [Field k] where
   `ArcGroup.rationalCohomologyZeroIso`. Degree `2` is used in the conclusion of Theorem 7.1
   (X l.4915, via (7.5)) and degree `4` in Lemma 8.2 (X l.5053). This field does not depend on
   the other data of the structure: it is the `PGL₂` clause of
-  `ArcGroup.CohomologyOfRankTwoArcs k`, recorded here until that statement is proved. -/
+  `ArcGroup.CohomologyOfRankTwoArcs k`, supplied in characteristic zero by
+  `ArcGroup.cohomologyOfRankTwoArcs` in `Reduction/RankTwoArcCohomology.lean`. -/
   lemma_7_9 : ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k)
   /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
   `Rep_gr(J^g)`, `J^g(A) = {g ∈ GL₂(A[[u]]) : det g ∈ Aˣ}`: "`K` is trivial, and the faithfully
