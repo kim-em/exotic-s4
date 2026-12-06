@@ -56,7 +56,8 @@ the paper's "rational cochains on the arc group" (X lines 4895-4901).
 
 ## Status of Lemma 7.9
 
-`CohomologyOfRankTwoArcs k` is a `Prop`-valued definition, not a theorem: it is not proved here.
+The characteristic-zero proof of `CohomologyOfRankTwoArcs k` is
+`cohomologyOfRankTwoArcs` in `Reduction/RankTwoArcCohomology.lean`.
 The paper's proof (X lines 4833-4909) goes through the structure-sheaf cohomology of the lattice
 varieties `Q_d` (the Schubert filtration of the affine Grassmannian of `SL₂`), the theorem on
 formal functions, an inverse limit over pole bounds and a weight-by-weight stabilisation. As the
@@ -64,7 +65,7 @@ review `blueprint/astra-final.md` (Section 3C) stresses, the finite jet groups d
 vanishing higher cohomology (their kernels to `SL₂` are unipotent), so the statement is about the
 colimit Hopf algebra and cannot be obtained level by level.
 
-In characteristic zero there is a purely algebraic alternative, which avoids coherent cohomology:
+The characteristic-zero proof uses the following algebraic steps:
 
 1. `L⁺G = K₁ ⋊ G` with `G` linearly reductive, so `H^*(L⁺G, k) = H^*(K₁, k)^G`
    (`TauCeti.HopfAlgebra.ker_positiveLoopEvalZero`, `constantPositiveLoop`).
@@ -74,7 +75,6 @@ In characteristic zero there is a purely algebraic alternative, which avoids coh
    *Lie algebra homology and the Macdonald-Kac formulas*, Invent. Math. 34 (1976), where
    `H^j(u 𝔤[u])` for `𝔤 = 𝔰𝔩₂` and `j > 0` is a nontrivial irreducible `𝔤`-module.
 
-Neither route is available in Mathlib or Tau Ceti at present.
 -/
 
 @[expose] public section
@@ -149,8 +149,8 @@ The degree-zero assertion holds for every bialgebra (the invariants of the trivi
 are `k`, `TauCeti.Comodule.Cohomology.cohomologyZeroIso`), so the content is the vanishing.
 The paper assumes `k` algebraically closed; this definition makes sense over any field, and the
 intended instances are algebraically closed `k`. Section 8 of X uses the `PGL₂` clause in
-characteristic zero and in good odd characteristic. This is a statement, not a theorem: see the
-module docstring. -/
+characteristic zero and in good odd characteristic. The characteristic-zero proof is in
+`Reduction/RankTwoArcCohomology.lean`. -/
 def CohomologyOfRankTwoArcs : Prop :=
   PositiveCohomologyVanishes k (SL2Arc k) ∧
     ((2 : k) ≠ 0 → PositiveCohomologyVanishes k (PGL2Arc k))

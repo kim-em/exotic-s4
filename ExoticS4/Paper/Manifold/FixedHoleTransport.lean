@@ -132,6 +132,20 @@ noncomputable def fixedHoleZTrack :=
     (loopBAt outerMeridianTop_notMem outerMeridianTop_halfTwist)
     (loopCAt outerMeridianTop_notMem outerMeridianTop_fullTwist)
 
+/-- In the common basing, the outer A candidate is the clockwise outer meridian
+followed by two clockwise turns about the two base holes (X l.525–535). -/
+theorem fixedHoleZTrack_class :
+    pathClass (basedLoop fixedHoleZTail fixedHoleZTrack) =
+      pathClass bundleEnclosingCircle.symm * ((pathClass loopB * pathClass loopC)⁻¹) ^ 2 := by
+  have hbZ := class_basedLoop_of_square fixedHoleZTail _ loopB
+    (loopBAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
+      halfTwist_of_outer 1 (by simpa only [sub_zero] using (outerMeridianTail_normSq s).1)))
+  have hcZ := class_basedLoop_of_square fixedHoleZTail _ loopC
+    (loopCAt_comm outerMeridianTail outerMeridianTail_notMem
+      (fun s ↦ fullTwist_of_outer 1 (outerMeridianTail_normSq s).2))
+  rw [fixedHoleZTrack, class_basedLoop_twiceAround, hbZ, hcZ, class_basedLoop_symm, pathClass_symm]
+  rfl
+
 /-- The based twice-around candidates agree in the fundamental group of the actual
 bundle (X l.492–504 and 525–535). The two stationary collar tails are retained. -/
 theorem fixedHoleTracks_agree :
@@ -140,14 +154,8 @@ theorem fixedHoleTracks_agree :
   have hbY := class_basedLoop_of_square fixedHoleYTail _ loopB
     (loopBAt_comm (meridianTail 3) (meridianTail_notMem 3)
       (fun s ↦ halfTwist_of_outer 1 (meridianTailY_outerB s)))
-  have hbZ := class_basedLoop_of_square fixedHoleZTail _ loopB
-    (loopBAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
-      halfTwist_of_outer 1 (by simpa only [sub_zero] using (outerMeridianTail_normSq s).1)))
-  have hcZ := class_basedLoop_of_square fixedHoleZTail _ loopC
-    (loopCAt_comm outerMeridianTail outerMeridianTail_notMem
-      (fun s ↦ fullTwist_of_outer 1 (outerMeridianTail_normSq s).2))
-  simp only [fixedHoleYTrack, fixedHoleZTrack, class_basedLoop_twiceAround, hbY, hbZ, hcZ,
-    class_basedLoop_symm]
+  rw [fixedHoleZTrack_class]
+  simp only [fixedHoleYTrack, class_basedLoop_twiceAround, hbY]
   have hy : pathClass (basedLoop fixedHoleYTail
       (fibA (meridianCircle 3) (meridianCircle_notMem (.inr (.inr rfl))) wUL_mem)) =
       pathClass bundleY :=

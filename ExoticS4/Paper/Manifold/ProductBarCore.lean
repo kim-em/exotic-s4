@@ -10,6 +10,9 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Existence
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.JordanCurve.Basic
 import Mathlib.Order.Interval.Set.IsoIoo
+import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.Boundary.SmoothMap
 
 /-!
 # A compact model for the product-bar core
@@ -40,7 +43,7 @@ The value at either cutting circle is at least two. -/
 @[expose] def torusRadiusSq (q : Circle × Circle) : ℝ := 2 + (q.1 : ℂ).re + (q.2 : ℂ).re
 
 /-- The rounded boundary is the zero level of this equation (X l.624–632). -/
-def coreEquation (q : Ambient) : ℝ := q.2 ^ 2 + 1 / 2 - torusRadiusSq q.1
+@[expose] def coreEquation (q : Ambient) : ℝ := q.2 ^ 2 + 1 / 2 - torusRadiusSq q.1
 
 private theorem realPart_contMDiff :
     ContMDiff (𝓡 1) 𝓘(ℝ, ℝ) ∞ (fun u : Circle ↦ (u : ℂ).re) :=
@@ -324,9 +327,9 @@ def roundedInteriorHomeomorph : roundedInterior ≃ₜ cutTorus × ℝ :=
     (roundedInteriorHomeomorph q).1.val = q.val.1 := by rfl
 
 
-private abbrev oppositeCircle := ({(1 : Circle)}ᶜ : Set Circle)
+private def oppositeCircle : Opens Circle := ⟨{(1 : Circle)}ᶜ, isOpen_compl_singleton⟩
 
-private abbrev axis := Ioo (-Real.sqrt 2) (Real.sqrt 2)
+private def axis : Opens ℝ := ⟨Ioo (-Real.sqrt 2) (Real.sqrt 2), isOpen_Ioo⟩
 
 private theorem re_gap_pos (u : oppositeCircle) : 0 < 1 - (u.val : ℂ).re := by
   have hu := Complex.re_le_norm (u.val : ℂ)
@@ -411,6 +414,30 @@ private def halfAngleHomeomorph : oppositeCircle ≃ₜ axis where
       (show Continuous (fun x : axis ↦ ((x.val : ℝ) ^ 2 - 1,
         x.val * Real.sqrt (2 - (x.val : ℝ) ^ 2))) by fun_prop)
 
+private theorem halfAngle_contMDiff : ContMDiff (𝓡 1) 𝓘(ℝ, ℝ) ∞ halfAngle := by
+  have hc : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun z : oppositeCircle ↦ (z.val : ℂ)) := by
+    let : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by simp⟩
+    exact (contMDiff_coe_sphere (E := ℂ) (n := 1)).comp contMDiff_subtypeVal
+  have hRe := Complex.reCLM.contDiff.contMDiff.comp hc
+  have hIm := Complex.imCLM.contDiff.contMDiff.comp hc
+  exact hIm.div₀ ((contMDiff_const.sub hRe).sqrt (fun z ↦ (re_gap_pos z).ne'))
+    (fun z ↦ (Real.sqrt_pos.2 (re_gap_pos z)).ne')
+
+private theorem fromHalfAngle_contMDiff : ContMDiff 𝓘(ℝ, ℝ) (𝓡 1) ∞
+    (fun x : axis ↦ (fromHalfAngleCircle x).val) := by
+  let : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by simp⟩
+  have hx : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ (Subtype.val : axis → ℝ) := contMDiff_subtypeVal
+  have hr := (hx.pow 2).sub (contMDiff_const (c := (1 : ℝ)))
+  have hi := hx.mul (((contMDiff_const (c := (2 : ℝ))).sub (hx.pow 2)).sqrt
+    (fun x ↦ (sub_pos.mpr (axis_sq_lt x)).ne'))
+  have hcast : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℂ) ∞ Complex.ofRealCLM :=
+    Complex.ofRealCLM.contDiff.contMDiff
+  have h : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℂ) ∞ fromHalfAngle :=
+    ((hcast.comp hr).add (hi.smul (contMDiff_const (c := Complex.I)))).congr
+      (fun x ↦ by
+        apply Complex.ext <;> simp [fromHalfAngle, Complex.real_smul, -Complex.ofReal_pow])
+  exact h.codRestrict_sphere (fun x ↦ mem_sphere_zero_iff_norm.mpr (norm_fromHalfAngle x))
+
 private theorem re_ge_neg_one (u : Circle) : -1 ≤ (u : ℂ).re := by
   have h := (abs_le.mp (Complex.abs_re_le_norm (u : ℂ))).1
   simpa only [Circle.norm_coe] using h
@@ -446,11 +473,14 @@ private theorem diskCoord_sq (q : punctureDisk) : ‖diskCoord q‖ ^ 2 = torusR
   unfold diskX diskY torusRadiusSq
   ring
 
-private abbrev roundDisk := Metric.ball (0 : ℂ) (Real.sqrt 2)
+/-- The round target of the half-angle puncture chart. -/
+@[expose] def roundDiskOpen : Opens ℂ := ⟨Metric.ball 0 (Real.sqrt 2), Metric.isOpen_ball⟩
+
+private abbrev roundDisk := roundDiskOpen
 
 private theorem norm_lt_radius (z : roundDisk) : ‖z.val‖ < Real.sqrt 2 := by
-  have h := z.property
-  rwa [Metric.mem_ball, dist_zero_right] at h
+  have h : dist z.val 0 < Real.sqrt 2 := z.property
+  rwa [dist_zero_right] at h
 
 private def roundX (z : roundDisk) : axis :=
   ⟨z.val.re, abs_lt.mp ((Complex.abs_re_le_norm _).trans_lt (norm_lt_radius z))⟩
@@ -494,6 +524,82 @@ def punctureDiskHomeomorph :
     have hY : Continuous roundY := (Complex.continuous_im.comp continuous_subtypeVal).subtype_mk _
     exact ((continuous_subtypeVal.comp (halfAngleHomeomorph.symm.continuous.comp hX)).prodMk
       (continuous_subtypeVal.comp (halfAngleHomeomorph.symm.continuous.comp hY))).subtype_mk _
+
+/-- The half-angle puncture chart is a smooth diffeomorphism (X l.624–632). -/
+def punctureDiskDiffeomorph :
+    punctureDisk ≃ₘ⟮(𝓡 1).prod (𝓡 1), 𝓘(ℝ, ℂ)⟯ roundDiskOpen where
+  toEquiv := punctureDiskHomeomorph.toEquiv
+  contMDiff_toFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff roundDiskOpen _).mp
+    have hf : ContMDiff ((𝓡 1).prod (𝓡 1)) (𝓡 1) ∞ diskX :=
+      (TauCeti.ContMDiff.subtypeVal_comp_iff oppositeCircle _).mp
+        (contMDiff_fst.comp contMDiff_subtypeVal)
+    have hg : ContMDiff ((𝓡 1).prod (𝓡 1)) (𝓡 1) ∞ diskY :=
+      (TauCeti.ContMDiff.subtypeVal_comp_iff oppositeCircle _).mp
+        (contMDiff_snd.comp contMDiff_subtypeVal)
+    have hcast : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℂ) ∞ Complex.ofRealCLM :=
+      Complex.ofRealCLM.contDiff.contMDiff
+    change ContMDiff ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, ℂ) ∞ diskCoord
+    exact ((hcast.comp (halfAngle_contMDiff.comp hf)).add
+      ((halfAngle_contMDiff.comp hg).smul (contMDiff_const (c := Complex.I)))).congr
+      (fun q ↦ by apply Complex.ext <;> simp [diskCoord, Complex.real_smul])
+  contMDiff_invFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff punctureDisk _).mp
+    have hf : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ roundX :=
+      (TauCeti.ContMDiff.subtypeVal_comp_iff axis _).mp
+        (Complex.reCLM.contDiff.contMDiff.comp contMDiff_subtypeVal)
+    have hg : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ roundY :=
+      (TauCeti.ContMDiff.subtypeVal_comp_iff axis _).mp
+        (Complex.imCLM.contDiff.contMDiff.comp contMDiff_subtypeVal)
+    exact (fromHalfAngle_contMDiff.comp hf).prodMk (fromHalfAngle_contMDiff.comp hg)
+
+@[simp] theorem punctureDiskDiffeomorph_apply (q : punctureDisk) :
+    punctureDiskDiffeomorph q = punctureDiskHomeomorph q := by rfl
+
+@[simp] theorem punctureDiskDiffeomorph_symm_apply (z : roundDiskOpen) :
+    punctureDiskDiffeomorph.symm z = punctureDiskHomeomorph.symm z := by rfl
+
+/-- Smoothness in the intrinsic rounded boundary can be read in the ambient product chart. -/
+theorem roundedBoundary_contMDiff_iff_ambient {E H M : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] [TopologicalSpace M]
+    [ChartedSpace H M] {I : ModelWithCorners ℝ E H} (f : M → RoundedBoundary) :
+    ContMDiff I (𝓡 2) ∞ f ↔ ContMDiff I ambientModel ∞ (fun p ↦ (f p).val.val) := by
+  have h := TauCeti.contMDiffOn_subtypeVal_comp_scalarRegularSublevel_iff
+    coreEquation_regular ambient_dim (by simp) coreEquation_contMDiff (J := I) le_rfl
+    (g := (Subtype.val : RoundedBoundary → roundedCore) ∘ f) (t := univ)
+  exact (TauCeti.contMDiff_iff_comp_subtypeVal_boundary (I := I) (f := f)).trans
+    (by simpa only [contMDiffOn_univ] using! h.symm)
+
+/-- Either side of the rounded boundary is smoothly identified with the open cut torus
+by the torus projection (X l.652–656). -/
+def signedSheetDiffeomorph (sign : ℝ) (hSign : sign ^ 2 = 1) :
+    signedSheet sign ≃ₘ⟮𝓡 2, (𝓡 1).prod (𝓡 1)⟯ cutTorus where
+  toEquiv := (signedSheetHomeomorph sign hSign).toEquiv
+  contMDiff_toFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff cutTorus _).mp
+    exact contMDiff_fst.comp
+      (((roundedBoundary_contMDiff_iff_ambient (id : RoundedBoundary → RoundedBoundary)).mp
+        contMDiff_id).comp contMDiff_subtypeVal)
+  contMDiff_invFun := by
+    apply (TauCeti.ContMDiff.subtypeVal_comp_iff (signedSheet sign) _).mp
+    apply (roundedBoundary_contMDiff_iff_ambient
+      (fun q ↦ ((signedSheetHomeomorph sign hSign).symm q).val)).mpr
+    have hr : ContMDiff ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, ℝ) ∞
+        (fun q : cutTorus ↦ torusRadiusSq q.val - 1 / 2) :=
+      (((contMDiff_const.add (realPart_contMDiff.comp contMDiff_fst)).add
+        (realPart_contMDiff.comp contMDiff_snd)).comp contMDiff_subtypeVal).sub contMDiff_const
+    exact contMDiff_subtypeVal.prodMk ((contMDiff_const (c := sign)).mul
+      (hr.sqrt fun q ↦ (sub_pos.mpr q.property).ne'))
+
+@[simp] theorem signedSheetDiffeomorph_apply_val (sign : ℝ) (hSign : sign ^ 2 = 1)
+    (p : signedSheet sign) : (signedSheetDiffeomorph sign hSign p).val = p.val.val.val.1 := by
+  rfl
+
+@[simp] theorem signedSheetDiffeomorph_symm_apply_val (sign : ℝ) (hSign : sign ^ 2 = 1)
+    (q : cutTorus) :
+    ((signedSheetDiffeomorph sign hSign).symm q).val.val.val =
+      (q.val, sign * Real.sqrt (torusRadiusSq q.val - 1 / 2)) := by
+  rfl
 
 /-- The circle enclosing the puncture is a round circle in the half-angle coordinates
 (X l.624–632, l.652–656). -/
