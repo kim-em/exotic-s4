@@ -134,9 +134,12 @@ FIELD_RULES = {
                         "One-color marked width-zero inclusion must be a quasi-isomorphism"),
         "W zeroToW torusBand line thm_5B_generate thm_5B_orthogonal Charge chargeGroup We incl0 proj0 prop_5_4": NEUTRAL,
     },
+    "MatchedPinData": {
+        "jacobian": Entry(4, "X 1153–1207", "U04 / R09", (754,), "Density and actual matched Jacobian"),
+    },
     "MatchedPin": {
-        "dense jacobian": Entry(4, "X 1153–1207", "U04 / R09", (754,), "Density and actual matched Jacobian"),
-        "rigid": Entry(4, "X 1208–1313", "U04 / pw", (754, 255), "Characteristic-zero rigidity for the marked external words"),
+        "rigid": Entry(4, "X 1208–1313", "n02e / pw", (964,),
+                       "Proved by rigid_of_marked_satellites from the marked presentations and open pin data"),
         "marking": Entry(4, "X 1456–1629", "U04 / mfdbar", (785, 754, 799), "Narrow marking on the same geometric splitting"),
     },
     "KnotBarSphere": {

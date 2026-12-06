@@ -136,7 +136,7 @@ private theorem sq_ne_one_of_map_trace {k L : Type*} [Field k] [Field L]
   rw [hc, ← map_pow, he, map_ofNat]
 
 private theorem pin_external_equations {B : BarGroups} {k : Type} [Field k] [CharZero k]
-    (pin : MatchedPin k B)
+    (pin : MatchedPinData k B)
     (handle_ext : B.ext 2 = B.selfA 2 * B.selfB 2 * (B.selfA 2)⁻¹ * (B.selfB 2)⁻¹) :
     let d := tr (pin.ρ 2 (B.selfA 2 * B.selfB 2))
     pin.x = 2 + pin.h * (pin.x ^ 2 + pin.y ^ 2 + pin.c ^ 2 - pin.x * pin.y * pin.c - 4) ∧
@@ -158,7 +158,7 @@ from the field carrying the geometric generic pin. -/
 theorem external_family_constant_of_fixed_knots
     {B : BarGroups} {k₀ : Type*} {k L : Type} [Field k₀] [IsAlgClosed k₀] [CharZero k₀]
     [Field k] [CharZero k] [Field L] [IsAlgClosed L] [Algebra k₀ L] [Algebra k L]
-    (pin : MatchedPin k B) (P : ∀ i, KnotBarPresentation B i)
+    (pin : MatchedPinData k B) (P : ∀ i, KnotBarPresentation B i)
     (handle_gen : Function.Surjective (FreeGroup.lift ![B.selfA 2, B.selfB 2]))
     (handle_ext : B.ext 2 = B.selfA 2 * B.selfB 2 * (B.selfA 2)⁻¹ * (B.selfB 2)⁻¹)
     {q Q h H' : k₀} (hq : q ≠ 0) (hQ : Q ≠ 0)
