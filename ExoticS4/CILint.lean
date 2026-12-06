@@ -135,6 +135,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
