@@ -120,7 +120,8 @@ private theorem map_selectedLongitudeTrace {A B : Type*} [CommRing A] [CommRing 
   simp only [selectedLongitudeTrace, map_add, map_ofNat, map_pow, map_mul, map_sub,
     ← Polynomial.eval_map_apply f, Polynomial.Chebyshev.map_S]
 
-private theorem longitude_word_eq {G : Type*} [Group G] (u v : G) (n : ℤ) :
+/-- The double-twist longitude as the crossing-circle commutator (X l.1033–1046). -/
+theorem longitude_word_eq {G : Type*} [Group G] (u v : G) (n : ℤ) :
     w v u ^ n * w u v ^ n =
       ((u⁻¹ * v) ^ 2)⁻¹ * (w u v ^ n)⁻¹ * (u⁻¹ * v) ^ 2 * w u v ^ n := by
   let d := (u⁻¹ * v) ^ 2
