@@ -120,6 +120,7 @@ import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
@@ -140,8 +141,11 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
@@ -196,6 +200,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
+import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
@@ -217,6 +222,8 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
@@ -283,6 +290,8 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
+import ExoticS4.Lib.Gluing.SweepGeometry
+import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
@@ -327,6 +336,7 @@ import ExoticS4.Lib.Homological.Hochschild.UnreducedGrading
 import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
 import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
+import ExoticS4.Lib.Homological.HomologicalGrading
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
@@ -450,6 +460,7 @@ import ExoticS4.Lib.HomotopySphere.VanKampen.TransportGrid
 import ExoticS4.Lib.HomotopySphere.VanKampen.UniversalProperty
 import ExoticS4.Lib.HomotopySphere.VanKampen.Winding
 import ExoticS4.Lib.Interfaces.Gl2Disk
+import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
 import ExoticS4.Lib.Lasagna.Compress
@@ -575,6 +586,7 @@ import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.R3FramedEndpoints
 import ExoticS4.Lib.Movie.R3GroupedEvaluation
+import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
 import ExoticS4.Lib.Movie.R3OrientedStrips
 import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
@@ -597,6 +609,8 @@ import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
 import ExoticS4.Lib.Movie.SpatialSlabs
+import ExoticS4.Lib.Movie.SphericalCobordism
+import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
@@ -651,6 +665,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMarkedPrefix
 import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
@@ -678,6 +693,7 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.Descent
+import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.External
@@ -829,6 +845,7 @@ import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.CompletedGridCharts
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.FullBoundaryPants

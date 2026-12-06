@@ -5,8 +5,10 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
 public import ExoticS4.Lib.Homological.DGCat.RelativeBarLayers
+public import ExoticS4.Lib.Homological.DGCat.LeftBarCone
 public import ExoticS4.Lib.Homological.Survival
 public import ExoticS4.Lib.Strict.BarRightUnit
+public import ExoticS4.Lib.Strict.BarComposeMap
 public import ExoticS4.Lib.Strict.RelativeFubini
 
 /-! # The two full-cofiber sewing comparisons -/
@@ -18,6 +20,196 @@ namespace ExoticS4.Handles
 open DGCat Strict TensorProduct
 
 variable {k : Type} [Field k] {U V F G : DGCat k}
+
+section CommonCut
+
+variable {J E : DGCat k} (jE : J.DGFunctor E) (jU : J.DGFunctor U) (f : U.DGFunctor V)
+
+/-- The local map on coefficients with the cut on the source. The target
+uses the same placement followed by the seam replacement (X l.8031–8034). -/
+def replaceLocalLast :
+    Bimodule.Hom (Bimodule.ofFunctor jU)
+      ((Bimodule.ofFunctor (jU.comp f)).restrictTarget f) where
+  app a b := f.map (jU.obj a) b
+  natural_right a b c x g := f.map_comp (jU.obj a) (jU.obj b) c (jU.map a b |>.f g) x
+  natural_left a b c g x := f.map_comp (jU.obj a) b c x g
+
+/-- Change the terminal factor of the full cut bar. The strict bimodule map
+preserves the residual exterior action, including any slot placed there
+(X l.8031–8037). -/
+noncomputable def replaceCutLast :
+    Bimodule.Hom (((Bimodule.diagonal E).restrictTarget jE).tensor (Bimodule.ofFunctor jU))
+      (((Bimodule.diagonal E).restrictTarget jE).tensor
+        ((Bimodule.ofFunctor (jU.comp f)).restrictTarget f)) :=
+  (Bimodule.Hom.id _).tensor (replaceLocalLast jU f)
+
+/-- The local map in the reflected reading, with the cut on the target
+(X l.8037–8038). -/
+def replaceLocalFirst :
+    Bimodule.Hom ((Bimodule.diagonal U).restrictTarget jU)
+      (((Bimodule.diagonal V).restrictTarget (jU.comp f)).restrictSource f) where
+  app a b := f.map a (jU.obj b)
+  natural_right a b c x g := f.map_comp a b (jU.obj c) g x
+  natural_left a b c g x := f.map_comp a (jU.obj b) (jU.obj c) x ((jU.map b c).f g)
+
+/-- Change the initial coefficient on the whole reflected cut bar, leaving
+the exterior factor and its action in place (X l.8037–8038). -/
+noncomputable def replaceCutFirst :
+    Bimodule.Hom (((Bimodule.diagonal U).restrictTarget jU).tensor (Bimodule.ofFunctor jE))
+      ((((Bimodule.diagonal V).restrictTarget (jU.comp f)).restrictSource f).tensor
+        (Bimodule.ofFunctor jE)) :=
+  (replaceLocalFirst jU f).tensor (Bimodule.Hom.id _)
+
+/-- The length-zero word in the forward reading carries the original local
+map with the exterior coefficient unchanged (X l.8032–8036). -/
+theorem replaceCutLast_pair (e : E.Obj) (u : U.Obj) (j : J.Obj)
+    (x : (U.Hom (jU.obj j) u).V) (y : (E.Hom e (jE.obj j)).V) :
+    ((replaceCutLast jE jU f).app e u).f
+      ((barPair ((Bimodule.ofFunctor jU).right u)
+        (((Bimodule.diagonal E).restrictTarget jE).left e) j).f (x ⊗ₜ y)) =
+    (barPair ((Bimodule.ofFunctor (jU.comp f)).right (f.obj u))
+      (((Bimodule.diagonal E).restrictTarget jE).left e) j).f
+      ((f.map (jU.obj j) u).f x ⊗ₜ y) :=
+  Bimodule.Hom.tensor_pair (Bimodule.Hom.id ((Bimodule.diagonal E).restrictTarget jE))
+    (replaceLocalLast jU f) e u j x y
+
+/-- The length-zero word in the reflected reading carries the same map on
+the first coefficient (X l.8037–8038). -/
+theorem replaceCutFirst_pair (u : U.Obj) (e : E.Obj) (j : J.Obj)
+    (x : (U.Hom u (jU.obj j)).V) (y : (E.Hom (jE.obj j) e).V) :
+    ((replaceCutFirst jE jU f).app u e).f
+      ((barPair ((Bimodule.ofFunctor jE).right e)
+        (((Bimodule.diagonal U).restrictTarget jU).left u) j).f (y ⊗ₜ x)) =
+    (barPair ((Bimodule.ofFunctor jE).right e)
+      (((Bimodule.diagonal V).restrictTarget (jU.comp f)).left (f.obj u)) j).f
+      (y ⊗ₜ (f.map u (jU.obj j)).f x) :=
+  Bimodule.Hom.tensor_pair (replaceLocalFirst jU f)
+    (Bimodule.Hom.id (Bimodule.ofFunctor jE)) u e j y x
+
+open Bimodule in
+private theorem replaceCutLast_app (e : E.Obj) (u : U.Obj) :
+    (replaceCutLast jE jU f).app e u =
+      barMapRight ((replaceLocalLast jU f).right u) (((diagonal E).restrictTarget jE).left e) :=
+  GComplex.Hom.ext (LinearMap.ext fun x =>
+    congrArg (barMapRight ((replaceLocalLast jU f).right u)
+      (((diagonal E).restrictTarget jE).left e)).f (barMapV_id ((ofFunctor jU).right u) x))
+
+open Bimodule in
+private theorem replaceCutFirst_app (u : U.Obj) (e : E.Obj) :
+    (replaceCutFirst jE jU f).app u e =
+      barMap ((ofFunctor jE).right e) ((replaceLocalFirst jU f).left u) :=
+  GComplex.Hom.ext (LinearMap.ext fun x =>
+    barMapRight_id ((Hom.id (ofFunctor jE)).right e) (fun _ _ => rfl)
+      ((((diagonal V).restrictTarget (jU.comp f)).restrictSource f).left u)
+      ((barMap ((ofFunctor jE).right e) ((replaceLocalFirst jU f).left u)).f x))
+
+open Bimodule in
+/-- On the common cut, the full cofiber of the terminal replacement is
+computed by putting the local cofiber in the same bar (X l.8035–8037). -/
+theorem replaceCutLast_cofiber (e : E.Obj) (u : U.Obj) :
+    ∃ q : GComplex.Hom
+      ((((diagonal E).restrictTarget jE).tensor (replaceLocalLast jU f).cofiber).obj e u)
+      ((replaceCutLast jE jU f).cofiber.obj e u), q.QuasiIso := by
+  let L := ((diagonal E).restrictTarget jE).left e
+  let φ := (replaceLocalLast jU f).right u
+  change ∃ q : GComplex.Hom (barTensor (RightModule.cone φ) L)
+    (GComplex.cone ((replaceCutLast jE jU f).app e u)), q.QuasiIso
+  rw [replaceCutLast_app]
+  exact ⟨rightBarCone φ L, (rightBarCone φ L).quasiIso_of_bijective (rightBarCone_bijective φ L)⟩
+
+open Bimodule in
+/-- In the reflected reading the cone of the full cut map is compared
+with the bar on the local left-module cone (X l.8037–8038). -/
+theorem replaceCutFirst_cofiber (u : U.Obj) (e : E.Obj) :
+    ∃ q : GComplex.Hom ((replaceCutFirst jE jU f).cofiber.obj u e)
+      (((replaceLocalFirst jU f).cofiber.tensor (ofFunctor jE)).obj u e), q.QuasiIso := by
+  let M := (ofFunctor jE).right e
+  let φ := (replaceLocalFirst jU f).left u
+  change ∃ q : GComplex.Hom (GComplex.cone ((replaceCutFirst jE jU f).app u e))
+    (barTensor M (LeftModule.cone φ)), q.QuasiIso
+  rw [replaceCutFirst_app]
+  exact ⟨leftBarCone M φ, leftBarCone_quasiIso M φ⟩
+
+/-- The regular augmentation evaluates the old local representable after
+extension of scalars, sending it to the new representable (X l.8031–8035). -/
+noncomputable def extendLocalLast :
+    Bimodule.Hom ((Bimodule.ofFunctor jU).tensor (Bimodule.ofFunctor f))
+      (Bimodule.ofFunctor (jU.comp f)) where
+  app a b := Bimodule.leftUnit (Bimodule.ofFunctor f) (jU.obj a) b
+  natural_right a b c x g :=
+    (Bimodule.leftUnitHom (Bimodule.ofFunctor f)).natural_right (jU.obj a) (jU.obj b) c x
+      ((jU.map a b).f g)
+  natural_left a b c g x :=
+    (Bimodule.leftUnitHom (Bimodule.ofFunctor f)).natural_left (jU.obj a) b c g x
+
+/-- The regular augmentation for extension on the opposite side (X l.8037–8038). -/
+noncomputable def extendLocalFirst :
+    Bimodule.Hom (((Bimodule.diagonal V).restrictTarget f).tensor
+      ((Bimodule.diagonal U).restrictTarget jU))
+      ((Bimodule.diagonal V).restrictTarget (jU.comp f)) where
+  app a b := Bimodule.rightUnit ((Bimodule.diagonal V).restrictTarget f) a (jU.obj b)
+  natural_right a b c x g :=
+    (Bimodule.rightUnitHom ((Bimodule.diagonal V).restrictTarget f)).natural_right
+      a b (jU.obj c) x g
+  natural_left a b c g x :=
+    (Bimodule.rightUnitHom ((Bimodule.diagonal V).restrictTarget f)).natural_left
+      a (jU.obj b) (jU.obj c) ((jU.map b c).f g) x
+
+open Bimodule in
+/-- Extension of scalars on the terminal factor of the full common-cut bar
+computes replacement of that factor in the same bar (X l.8031–8035). -/
+noncomputable def extendCutLast :
+    Hom ((((diagonal E).restrictTarget jE).tensor (ofFunctor jU)).tensor (ofFunctor f))
+      (((diagonal E).restrictTarget jE).tensor (ofFunctor (jU.comp f))) :=
+  ((Hom.id _).tensor (extendLocalLast jU f)).comp (associatorHom _ _ _)
+
+open Bimodule in
+/-- The reflected extension of scalars uses the right regular augmentation,
+keeping the same exterior (X l.8037–8038). -/
+noncomputable def extendCutFirst :
+    Hom (((diagonal V).restrictTarget f).tensor
+        (((diagonal U).restrictTarget jU).tensor (ofFunctor jE)))
+      (((diagonal V).restrictTarget (jU.comp f)).tensor (ofFunctor jE)) :=
+  ((extendLocalFirst jU f).tensor (Hom.id _)).comp (associatorInvHom _ _ _)
+
+private theorem compose_quasiIso {A B C : GComplex k} {u : GComplex.Hom A B}
+    {v : GComplex.Hom B C} (hu : u.QuasiIso) (hv : v.QuasiIso) : (v.comp u).QuasiIso := by
+  change Function.Bijective (v.comp u).mapH
+  rw [show (v.comp u).mapH = v.mapH.comp u.mapH from LinearMap.ext (v.mapH_comp u)]
+  exact hv.comp hu
+
+open Bimodule in
+/-- The bar preserves objectwise quasi-isomorphisms on the two coefficient
+bimodules (X l.8033–8034). -/
+private theorem tensor_quasiIso {A B C : DGCat k} {P P' : Bimodule A B}
+    {Q Q' : Bimodule B C} (φ : Hom P P') (ψ : Hom Q Q')
+    (hφ : ∀ a b, (φ.app a b).QuasiIso) (hψ : ∀ b c, (ψ.app b c).QuasiIso)
+    (a : A.Obj) (c : C.Obj) : ((φ.tensor ψ).app a c).QuasiIso :=
+  compose_quasiIso (barMap_quasiIso (Q.right c) (φ.left a) (hφ a))
+    (barMapRight_quasiIso (ψ.right c) (P'.left a) (fun b => hψ b c))
+
+open Bimodule in
+/-- The regular augmentation and bar reassociation give the full
+extension-of-scalars equivalence, naturally in the exterior factor
+(X l.8031–8035). -/
+theorem extendCutLast_quasiIso (a : E.Obj) (b : V.Obj) :
+    ((extendCutLast jE jU f).app a b).QuasiIso :=
+  compose_quasiIso (associatorHom_quasiIso _ _ _ a b)
+    (tensor_quasiIso (Hom.id _) (extendLocalLast jU f)
+      (fun _ _ => (GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id)
+      (fun j v => leftUnitHom_quasiIso (ofFunctor f) (jU.obj j) v) a b)
+
+open Bimodule in
+/-- The same chain-level equivalence holds after reversing the reading
+(X l.8037–8038). -/
+theorem extendCutFirst_quasiIso (a : V.Obj) (b : E.Obj) :
+    ((extendCutFirst jE jU f).app a b).QuasiIso :=
+  compose_quasiIso (barAssocInv_quasiIso _ _ _ a b)
+    (tensor_quasiIso (extendLocalFirst jU f) (Hom.id _)
+      (fun v j => rightUnitHom_quasiIso ((diagonal V).restrictTarget f) v (jU.obj j))
+      (fun _ _ => (GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id) a b)
+
+end CommonCut
 
 /-- The central two-sided bar of C and S over J, with its two maps into A.
 The length-zero comparison sends a pair of units to the common unit. This

@@ -4,6 +4,7 @@ module
 public import ExoticS4.Lib.Gl2.Tangle.CommonBraidHom
 public import ExoticS4.Lib.Gl2.Tangle.MatchingLee
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedCancellation
 
 /-!
 # Hom comparison for presented braid cancellation movies
@@ -11,18 +12,23 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 A cancellation may require changing cuts between two successive Reidemeister
 clips. Each such change records a finite recut with compatible signed edges.
 One can therefore compute the Hom comparison from the placed clips and their
-reverse maps. For a geometric braid, the reading of its doubled exterior as
-such a sequence is separate geometric input.
+reverse maps. The mixed-sign step uses the two indexed Gaussian contractions and a
+comparison of their reduced differentials. A geometric braid still requires
+a reading of its doubled exterior as such a sequence.
 -/
 
 @[expose] public noncomputable section
 
 namespace ExoticS4.Gl2.Tangle
 
+open CategoryTheory
+
 variable {R k : Type} [CommRing R] [CommRing k] [Algebra k R]
   [Invertible (2 : R)] {P : Pigments R} {C : Type}
 
-/-- A sequence of pair removals, uniform-sign RIII moves in either direction,
+set_option maxHeartbeats 1600000 in
+-- Generating the indexed recursor checks the reduced Gaussian endpoint types.
+/-- A sequence of pair removals, signed RIII moves in either direction,
 and finite recuts at the exact signed diagram endpoints (F l.1257–1262,
 1346–1350). -/
 inductive BraidReduction : Diagram P k C → Diagram P k C → Type _
@@ -37,13 +43,32 @@ inductive BraidReduction : Diagram P k C → Diagram P k C → Type _
         else ReidemeisterThree.left positive)) E →
       BraidReduction (H.plug (if forward then ReidemeisterThree.left positive
         else ReidemeisterThree.right positive)) E
+  | moveMixed {E : Diagram P k C} (H : DiagramContext P k (Fin 3) C)
+      (p q forward : Bool)
+      (bridge : ReidemeisterThree.mixedReducedComplex (P := P) (k := k) true p q ≅
+        ReidemeisterThree.mixedReducedComplex false (!p) q) :
+      BraidReduction (H.plug (if forward then ReidemeisterThree.signedWord false (!p) q p
+        else ReidemeisterThree.signedWord true p q (!p))) E →
+      BraidReduction (H.plug (if forward then ReidemeisterThree.signedWord true p q (!p)
+        else ReidemeisterThree.signedWord false (!p) q p)) E
   | recut {D E F : Diagram P k C} : MovieTool.Recut D E → BraidReduction E F → BraidReduction D F
 
 namespace BraidReduction
 
-open CategoryTheory
-
 variable {D E F G : Diagram P k C}
+
+open ReidemeisterThree in
+/-- Assemble a mixed-sign RIII bridge from the reduced comparison and the
+actual Gaussian equivalences (F l.1272–1283, 1348–1350). -/
+def mixedEquiv (p q : Bool)
+    (bridge : mixedReducedComplex (P := P) (k := k) true p q ≅
+      mixedReducedComplex false (!p) q) :
+    Cx.HEquiv (signedWord (P := P) (k := k) true p q (!p)).complex
+      (signedWord false (!p) q p).complex :=
+  let reverse : Cx.HEquiv (signedWord false (!p) q p).complex
+      (mixedReducedComplex (P := P) (k := k) false (!p) q) := by
+    simpa only [Bool.not_not] using mixedReductionEquiv (P := P) (k := k) false (!p) q
+  (mixedReductionEquiv true p q).trans ((Cx.HEquiv.ofIso bridge).trans reverse.symm)
 
 /-- Evaluate the placed clips and recuts and compose their inverses in reverse
 order (F l.1257–1262, 1346–1350). -/
@@ -54,6 +79,9 @@ def equiv {D E : Diagram P k C} : BraidReduction D E → Cx.HEquiv D.complex E.c
       (H.mapHEquiv (ReidemeisterThree.uniformEquiv positive)).trans tail.equiv
   | .moveThird H positive false tail =>
       (H.mapHEquiv (ReidemeisterThree.uniformEquiv positive).symm).trans tail.equiv
+  | .moveMixed H p q true bridge tail => (H.mapHEquiv (mixedEquiv p q bridge)).trans tail.equiv
+  | .moveMixed H p q false bridge tail =>
+      (H.mapHEquiv (mixedEquiv p q bridge).symm).trans tail.equiv
   | .recut r tail => (Cx.HEquiv.ofIso r.iso).trans tail.equiv
 
 /-- Append a second sequence at the exact shared diagram endpoint
@@ -62,6 +90,8 @@ def append {D E F : Diagram P k C} : BraidReduction D E → BraidReduction E F �
   | .nil _, tail => tail
   | .cancelPair H parallel rest, tail => .cancelPair H parallel (rest.append tail)
   | .moveThird H positive forward rest, tail => .moveThird H positive forward (rest.append tail)
+  | .moveMixed H p q forward bridge rest, tail =>
+      .moveMixed H p q forward bridge (rest.append tail)
   | .recut r rest, tail => .recut r (rest.append tail)
 
 /-- Concatenation evaluates to the composite of both forward maps (F l.1348–1350). -/
@@ -71,7 +101,7 @@ theorem append_hom (m : BraidReduction D E) (n : BraidReduction E F) :
   | nil => exact (Category.id_comp _).symm
   | cancelPair _ _ _ ih | recut _ _ ih =>
     simp only [append, equiv, Cx.HEquiv.trans, ih, Category.assoc]
-  | moveThird _ _ forward _ ih =>
+  | moveThird _ _ forward _ ih | moveMixed _ _ _ forward _ _ ih =>
     cases forward <;> simp only [append, equiv, Cx.HEquiv.trans, ih, Category.assoc]
 
 /-- Count the vertex choices in a diagram expression (F l.1272–1283). -/
@@ -111,7 +141,7 @@ private theorem crossings_recut (r : MovieTool.Recut D E) : D.crossings = E.cros
 def pairs {D E : Diagram P k C} : BraidReduction D E → ℕ
   | .nil _ => 0
   | .cancelPair _ _ tail => tail.pairs + 1
-  | .moveThird _ _ _ tail | .recut _ tail => tail.pairs
+  | .moveThird _ _ _ tail | .moveMixed _ _ _ _ _ tail | .recut _ tail => tail.pairs
 
 /-- Each pair removal deletes exactly two crossing leaves, while RIII and
 finite recuts preserve the crossing count (F l.1257–1262, 1346–1350). -/
@@ -136,6 +166,14 @@ theorem crossings_eq (r : BraidReduction D E) :
       (if forward then ReidemeisterThree.right positive else ReidemeisterThree.left positive)
     simp only [pairs]
     cases forward <;> cases positive <;> exact (Nat.add_right_cancel h).trans ih
+  | moveMixed H p q forward _ _ ih =>
+    have h := crossings_inContext H
+      (if forward then ReidemeisterThree.signedWord true p q (!p)
+        else ReidemeisterThree.signedWord false (!p) q p)
+      (if forward then ReidemeisterThree.signedWord false (!p) q p
+        else ReidemeisterThree.signedWord true p q (!p))
+    simp only [pairs]
+    cases forward <;> cases p <;> cases q <;> exact (Nat.add_right_cancel h).trans ih
   | recut r _ ih => exact (crossings_recut r).trans ih
 
 /-- The all-quantum Hom retract after reducing each presented endpoint to a

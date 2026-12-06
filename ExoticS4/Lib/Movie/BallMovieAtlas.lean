@@ -173,18 +173,69 @@ def tube (P : BallProductPatch) : TopologicalSpace.Opens E4 :=
 
 /-- F l.589–598. In the reading chart the actual carrier and its full defining
 map agree on the ambient tube with the same spatial profile at every height. -/
-def Agrees (P : BallProductPatch) (β : E4 → X) (F : SurfaceData X) : Prop :=
+def Agrees {X : Type} (P : BallProductPatch) (β : E4 → X) (F : SurfaceData X) : Prop :=
   ∀ z ∈ P.tube, (β z ∈ F.carrier ↔ ballSpatialCoordinates z ∈ P.profile.carrier) ∧
     F.f (β z) = P.profile.f (ballSpatialCoordinates z)
 
 /-- F l.589–598 and T8. The protected normal value agrees even at distinct
 heights of different represented fillings, including off-sheet offsets. -/
-theorem normal_eq_of_spatial_eq {P : BallProductPatch} {β : E4 → X} {F G : SurfaceData X}
+theorem normal_eq_of_spatial_eq {X : Type} {P : BallProductPatch} {β : E4 → X}
+    {F G : SurfaceData X}
     (hF : P.Agrees β F) (hG : P.Agrees β G) {z w : E4} (hz : z ∈ P.tube) (hw : w ∈ P.tube)
     (hs : ballSpatialCoordinates z = ballSpatialCoordinates w) : F.f (β z) = G.f (β w) :=
   (hF z hz).2.trans ((congrArg P.profile.f hs).trans (hG w hw).2.symm)
 
 end BallProductPatch
+
+/-- A physical contact in reading-ball coordinates, with the full spatial
+equation supplied by a protected product patch (F l.589–598). Different
+patches can describe the very same physical point. -/
+structure ProtectedProfilePoint where
+  /-- Physical reading-ball coordinates, including height and omitted depth. -/
+  point : E4
+  /-- The ordered spatial equation and carrier read on a product patch. -/
+  profile : SurfaceData (ℝ × ℝ × ℝ)
+
+namespace ProtectedProfilePoint
+
+/-- The two still coordinates and movie height. Depth distinguishes physical
+sheets lying above one projected point. -/
+def projected (u : ProtectedProfilePoint) : FlagProjectionSpace := (ballFlagCoordinates u.point).1
+
+/-- The differential of this patch's ordered spatial normal equation. -/
+noncomputable def normal (u : ProtectedProfilePoint) : (ℝ × ℝ × ℝ) →L[ℝ] E2 :=
+  fderiv ℝ u.profile.f (ballSpatialCoordinates u.point)
+
+end ProtectedProfilePoint
+
+/-- All protected contacts described by a system of patches in the active
+closed reading ball. The same set is used for every sheet and every patch,
+so comparisons can cross patch boundaries (F l.589–598). -/
+def protectedProfilePoints (K : Set E4) (patches : Set BallProductPatch) :
+    Set ProtectedProfilePoint :=
+  {u | u.point ∈ K ∧ ballSpatialCoordinates u.point ∈ u.profile.carrier ∧
+    ∃ P ∈ patches, u.point ∈ P.tube ∧ P.profile = u.profile}
+
+/-- Ordinary still profiles on the protected locus (F l.589–598, S8 l.140–144).
+Each spatial strand is regularly framed and its planar projection is immersive.
+Different points over one projected position have transverse tangent lines.
+Three distinct physical points cannot project to that same position and height. -/
+structure OrdinaryProtectedProfiles (C : Set ProtectedProfilePoint) : Prop where
+  regular : ∀ u ∈ C, ContDiffAt ℝ ∞ u.profile.f (ballSpatialCoordinates u.point) ∧
+    Function.Surjective u.normal
+  immersed : ∀ u ∈ C, ∀ v : ℝ × ℝ × ℝ, u.normal v = 0 → v.1 = 0 → v.2.1 = 0 → v = 0
+  crossing : ∀ u ∈ C, ∀ w ∈ C, u.point ≠ w.point → u.projected = w.projected →
+    ∀ v t : ℝ × ℝ × ℝ, u.normal v = 0 → w.normal t = 0 → v ≠ 0 → t ≠ 0 →
+      v.1 * t.2.1 - v.2.1 * t.1 ≠ 0
+  noTriple : ∀ u ∈ C, ∀ w ∈ C, ∀ t ∈ C, u.projected = w.projected →
+    u.projected = t.projected → u.point ≠ w.point → u.point ≠ t.point → w.point = t.point
+
+/-- Restricting the contact set retains all ordinary projected profile tests. -/
+theorem OrdinaryProtectedProfiles.mono {C D : Set ProtectedProfilePoint}
+    (h : OrdinaryProtectedProfiles C) (hDC : D ⊆ C) : OrdinaryProtectedProfiles D :=
+  ⟨fun u hu => h.regular u (hDC hu), fun u hu => h.immersed u (hDC hu),
+   fun u hu w hw => h.crossing u (hDC hu) w (hDC hw),
+   fun u hu w hw t ht => h.noTriple u (hDC hu) w (hDC hw) t (hDC ht)⟩
 
 /-- F l.585–598. In the oriented coordinates of `chart`, take the first three
 coordinates for projection and the third for height. Thus changing the
@@ -201,6 +252,9 @@ structure BallReadingContext (S : Syntax.{0, v} (Filling H X o c)) where
   boundary_in_collars : chart.val '' sphere 0 1 ⊆ collars
   /-- Shared product tubes on retained protected contacts. -/
   productPatches : Set BallProductPatch
+  /-- Joint projected profile conditions, including contacts from different tubes. -/
+  ordinaryProfiles : OrdinaryProtectedProfiles (protectedProfilePoints
+    (closedBall 0 1 ∩ chart.val ⁻¹' closure (collars : Set X)) productPatches)
   /-- Additional label and exterior compatibility for this choice. -/
   compatible : Filling H X o c → Prop
   /-- Presentations adapted to the chosen flag, exterior and collars. -/
@@ -215,6 +269,17 @@ namespace BallReadingContext
 
 variable (b : BallReadingContext S)
 
+/-- Shrinking patches while keeping their spatial profiles preserves the
+certificate on all retained physical contacts, including mixed crossings. -/
+def refinePatches (patches : Set BallProductPatch)
+    (href : ∀ Q ∈ patches, ∃ P ∈ b.productPatches,
+      Q.profile = P.profile ∧ (Q.tube : Set E4) ⊆ P.tube) : BallReadingContext S :=
+  { b with
+    productPatches := patches
+    ordinaryProfiles := b.ordinaryProfiles.mono (fun _ ⟨hK, hc, Q, hQ, hq, he⟩ =>
+      let ⟨P, hP, hp, ht⟩ := href Q hQ
+      ⟨hK, hc, P, hP, ht hq, hp.symm.trans he⟩) }
+
 /-- F l.587–598, 692–713. Every in-ball contact with the closed protected
 region has an open height-product neighbourhood. All the selected tubes use
 the context's profiles, including at both padded ends of a retained band. -/
@@ -222,6 +287,17 @@ def HasProductCollars (F : Filling H X o c) : Prop :=
   (∀ z ∈ closedBall (0 : E4) 1, b.chart.val z ∈ closure (b.collars : Set X) →
     b.chart.val z ∈ F.surface.carrier → ∃ P ∈ b.productPatches, z ∈ P.tube) ∧
   ∀ P ∈ b.productPatches, P.Agrees b.chart.val F.surface
+
+/-- Every actual protected point of an admitted surface is covered by the
+joint certificate, with the same profile that supplies its full product germ. -/
+theorem exists_ordinary_profile_at {F : Filling H X o c} (h : b.HasProductCollars F)
+    {z : E4} (hz : z ∈ closedBall 0 1) (hC : b.chart.val z ∈ closure (b.collars : Set X))
+    (hS : b.chart.val z ∈ F.surface.carrier) :
+    ∃ P ∈ b.productPatches, z ∈ P.tube ∧
+      (⟨z, P.profile⟩ : ProtectedProfilePoint) ∈ protectedProfilePoints
+        (closedBall 0 1 ∩ b.chart.val ⁻¹' closure (b.collars : Set X)) b.productPatches :=
+  let ⟨P, hP, ht⟩ := h.1 z hz hC hS
+  ⟨P, hP, ht, ⟨hz, hC⟩, ((h.2 P hP z ht).1).mp hS, P, hP, ht, rfl⟩
 
 /-- F l.589–598 and T8. Extract an ambient germ of the ordered product
 equation at any protected contact, from the very same tube for this context. -/

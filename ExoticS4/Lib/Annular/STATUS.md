@@ -142,6 +142,27 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   variable, acts on finite complexes by the signed `Pairing.tensor` construction,
   and carries the natural reassociation foam to the reduced category.
 
+- `TraceSpecialization.lean` specializes the entire normalized diagonal bar of any
+  small family of finite foam complexes. The dg functor applies the reduction to
+  both the cyclic coefficient and every bar letter, retaining the length-zero insertion.
+  Its external product commutes with the normalized cyclic shuffle.
+- `ReducedRecut.lean` descends sewing through `T = 0`, transports the signed port
+  potential, and compares the two bank orders by natural inverse cylinders on
+  actual reduced foam morphisms.
+- `Paper/AnnularShadow.lean` proves that the two directional one-core objects
+  cannot both be read through the reduced planar closure. Their planar closures
+  agree, while winding separation and the nonzero weight-zero identity force
+  distinct annular objects.
+
+- `MeridionalCut.lean` constructs the quotient map from the cut disk slab to
+  the solid torus and identifies its fibers, so sewing and cutting invert each
+  other on closed supports with matched banks. Both operations commute with
+  transverse placement. For a string of oriented cut arcs the signed bank
+  count is the degree of its actual sewn longitudinal loop and survives free
+  homotopy and placement. The two single-core orientations realize the same
+  support with degrees (+1) and (-1), and `core_winding_eq_longitude` identifies
+  the combinatorial core winding with the sum of those geometric degrees.
+
 ## Remaining construction and later external input
 
 1. Construct the geometric annular dg category / Hom complex from cut presentations.
