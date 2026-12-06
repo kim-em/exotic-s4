@@ -3,6 +3,9 @@ module
 public import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 public import ExoticS4.Lib.Annular.MeridionalFoamFamilies
 public import ExoticS4.Lib.Annular.LiftedBandCorner
+public import ExoticS4.Lib.Annular.SignedFillingAction
+public import ExoticS4.Lib.Annular.MarkedFootSlide
+public import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 
 /-!
 # Multiplying two dot movies inside the common cuff aperture
@@ -91,12 +94,10 @@ evaluation on a test chain. The representatives are the matrices before
 specialization. Their reduced actions agree with the fibrewise formula
 for the signed filling action (F 578–586, 1272–1283). -/
 theorem signed_movies_twice (f g : K ⟶ (FoamCat.shiftCx 2).obj K) (x : (homComplex W K).V) :
-    let read (m : K ⟶ (FoamCat.shiftCx 2).obj K) :=
-      (reduceHom K K).f (FoamCat.homIncl K K 2 m.f)
-    homCompL W K K (read g) (homCompL W K K (read f) x) = 0 :=
+    (fillingAction W 2 g).f ((fillingAction W 2 f).f x) = 0 :=
   (homCompL_assoc W K K K x _ _).symm.trans ((congrArg (fun b => homCompL W K K b x)
-    (two_movies hT r a ((reduceHom K K).map_mem_deg (FoamCat.homIncl_deg 2 f))
-      ((reduceHom K K).map_mem_deg (FoamCat.homIncl_deg 2 g)))).trans (LinearMap.map_zero₂ _ _))
+    (two_movies hT r a (fillingCycle_deg 2 f) (fillingCycle_deg 2 g))).trans
+      (LinearMap.map_zero₂ _ _))
 
 section Bends
 
@@ -115,6 +116,16 @@ theorem signed_bends (d : Y ⟶ Z) (incoming : place.obj X ⟶ Y) (outgoing : Z 
         leftClose.map d ≫ (leftHomEquiv Z X).symm outgoing :=
   ⟨by simp [ExoticS4.Annular.RadialClosure.homEquiv, Functor.map_comp, Category.assoc],
     by simp [leftHomEquiv_symm_apply, Functor.map_comp, Category.assoc]⟩
+
+/-- A boundary dot commutes with the independently read product-foot
+cylinder when one subdivision is exchanged for the other. The closure
+retains the quantum-two shift and the actual closed relabelling
+(F 817–825, 1248–1255, 1539–1544). -/
+theorem dot_slide (Y : FoamCat P k (B ⊕ Unit)) (foot : FoamCat.BoundaryMark (B ⊕ Unit)) :
+    close.map (FoamCat.boundaryDot foot _) ≫ close.map (FoamCat.shiftMap 2 (openFootSlide Y).hom) =
+      closedFootSlide Y ≫ close.map (FoamCat.boundaryDot foot _) := by
+  rw [← close_openFootSlide, ← Functor.map_comp, ← Functor.map_comp,
+    FoamCat.boundaryDot_naturality]
 
 end Bends
 

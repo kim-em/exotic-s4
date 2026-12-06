@@ -104,6 +104,13 @@ the diagonal, including all of its higher singular chains (F 354–368). -/
 def cuffPrimitive : Homotopy (raw k ≫ splitIn k (TopCat.of Circle)) 0 :=
   ((primitive k (TopCat.of Circle)).compLeft (raw k)).trans (Homotopy.ofEq (comp_zero))
 
+/-- Any chain realization of this substitution sends the raw placement
+to a boundary by the image of the same merger edge (F 354–368). -/
+def placedPrimitive {F : ChainComplex (ModuleCat k) ℕ}
+    (place : replacement k (TopCat.of Circle) ⟶ F) :
+    Homotopy ((raw k ≫ splitIn k (TopCat.of Circle)) ≫ place) 0 :=
+  ((cuffPrimitive k).compRight place).trans (Homotopy.ofEq zero_comp)
+
 /-- Join the two unordered angular positions (F 447–454). -/
 def pair : C(Circle × Circle, Sym Circle 2) :=
   ⟨fun p => (Sym.oneHomeomorph p.1).append (Sym.oneHomeomorph p.2),
