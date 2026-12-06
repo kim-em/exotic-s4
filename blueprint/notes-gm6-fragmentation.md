@@ -1,7 +1,8 @@
 # GM.6a and GM.5b: constructed local factors, cut clearing, remaining fragmentation
 
 Scope: F l.587–601 and 700–701. `exists_isotopic_balls_off_cut` is now proved
-with its original statement. `isotopic_local_generation` remains admitted.
+with its original statement. `isotopic_local_generation` is now proved with its
+original statement; the sections below record the successive construction stages.
 The new constructions add no `sorry`, axiom or admitted definition.
 
 `Movie/Motion.lean` keeps `RealizesMotion` and `BallSupportedChange` unchanged and
@@ -202,3 +203,32 @@ invoke the actual-filling adapter. This PR leaves `isotopic_local_generation` an
 its statement unchanged. The spatial residual induction itself has no sorry,
 axiom, or supplied residual estimate. No new paper defect was found in
 F l.587–601 or 700–713; the remaining movie-pasting obligations are separate.
+
+
+## GM.6a completion: arbitrary isotopies and actual filling local generation
+
+`AmbientFragmentation.lean` proves `exists_supported_factorization` for every
+supplied ambient diffeotopy. TauCeti's smooth collared retiming keeps the endpoint
+unchanged and gives a globally smooth two-real-parameter quotient family. The
+stationary compact set is the time diagonal over `[0,1]`. The proved spatial theorem
+gives one open parameter neighbourhood valid for the whole finite residual
+induction; `exists_time_subdivision` constructs a finite subdivision inside it.
+Concatenating the spatial lists respects the noncommutative endpoint order, and
+the telescoping theorem recovers the exact original endpoint. All points fixed
+throughout the original isotopy are fixed throughout every factor, including any
+protected exterior.
+
+The original statement of `Geometric.isotopic_local_generation` is now proved.
+`SupportedMotion.eqvGen_of_factorization` transports actual intermediate fillings,
+including links and dependent labels, collars, and the full framed surface germ.
+An oriented ball for the stationary terminal reindexing/germ comparison is also
+constructed. No smallness, cover, factor list, fragmentation certificate, or new
+geometric assumption is a hypothesis of the target theorem. The complete ambient
+and filling fragmentation proof is sorry-free; only Lean's usual logical axioms
+are used. GM.6a is complete. This does not establish GM.6b, the remaining geometric
+movie realization/completeness, or full K.12.
+
+Paper audit: no new contradiction or counterexample was found in F l.587–601 or
+700–713. Fragmentation justifies the ambient local-reduction component. The
+parameter-relative cut and three-cap/common-face pasting passages still need their
+separate proofs; they are unverified, rather than counterexamples found here.
