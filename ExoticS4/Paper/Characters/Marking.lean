@@ -216,7 +216,7 @@ theorem exists_linked_factors {ι : Type*} [Finite ι] {S : ι → Type*} [∀ i
 
 /-- **Paper lines 1551–1553.** A proper subdirect product of finitely many copies of a nonabelian
 simple group links some pair of projections by an automorphism. -/
-theorem exists_linked_pair {ι : Type*} [Fintype ι] [DecidableEq ι] {S : Type*} [Group S]
+theorem exists_linked_pair {ι : Type*} [Fintype ι] {S : Type*} [Group S]
     [IsSimpleGroup S] (hna : ¬ IsMulCommutative S) (H : Subgroup (ι → S))
     (hsub : ∀ i (a : S), ∃ g ∈ H, g i = a) (hH : H ≠ ⊤) :
     ∃ i j, i ≠ j ∧ ∃ φ : S ≃* S, ∀ g ∈ H, g j = φ (g i) :=
