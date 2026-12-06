@@ -99,7 +99,7 @@ are added here.
 | C9 | `AnnularTheory k` | `Paper/Annular.lean` | `exists_annularTheory` (sorry); also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
-| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and the five dependent components | XL |
+| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and the five dependent components | XL; joint constructor TRL 2–3, in-progress (U17) |
 
 ### Endgame scope reduction (Astra Section 3 A/C)
 
