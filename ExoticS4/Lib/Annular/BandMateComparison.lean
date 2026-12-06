@@ -259,7 +259,8 @@ in the routed bigraded bend of F 817–825 and 1519–1528. -/
 def gradedSummandMate (K : Karoubi (Cx (FoamCat P k B)))
     (L : Karoubi (Cx (FoamCat P k (B ⊕ Unit)))) :=
   GComplex.ChainIso.sum fun q : ℤ =>
-    let Lq : Karoubi (Cx (FoamCat P k (B ⊕ Unit))) := ((functorExtension₂ _ _).obj (FoamCat.shiftCx q)).obj L
+    let Lq : Karoubi (Cx (FoamCat P k (B ⊕ Unit))) :=
+      ((functorExtension₂ _ _).obj (FoamCat.shiftCx q)).obj L
     (matrixSummandMate K Lq).qshift q
 
 /-- The unshifted summand of the split circle detects a sign flip on the
