@@ -117,4 +117,26 @@ theorem sew_refinement (d : C ↪ A) {X Y : FoamCat P k B} (f : X ⟶ Y) :
   FoamCat.hom_ext ((Matrix.mul_assoc _ _ _).symm.trans
     (congrArg (· ⬝ f.val) (Web.reindex_proj_mul_proj (X.web.reindex e) d)))
 
+variable (K : Cx (FoamCat P k B)) (L : Cx (FoamCat P k (B ⊕ Unit)))
+
+/-- Each matrix entry of the routed Hom comparison reads the marked foam
+mate, without a cocycle condition on the input (F l.812–826, 1539–1545). -/
+theorem matrixMate_entry (f : ((Cx.map place).obj K).X ⟶ L.X) (i : K.X.ι) (j : L.X.ι) :
+    ((matrixMate K L).hom.f f) i j = homEquiv _ _ (f i j) :=
+  normalizedAdjunction₀_mate_entry (fun _ : Unit => K) (fun _ : Unit => L)
+    (.input ()) (.input ()) f i j
+
+/-- Sewing at the free end commutes with the unit comparison of the entire
+finite-complex Hom. Taking `L` to be a quantum-shifted target checks each
+quantum summand; the matrix can have arbitrary homological degrees
+(F l.812–826, 1448–1453, 1543–1545). -/
+theorem sew_matrixMate (f : ((Cx.map place).obj K).X ⟶ L.X) :
+    (matrixMate ((Cx.map (FoamCat.reindex e)).obj K)
+        ((Cx.map (FoamCat.reindex (keepFoot e))).obj L)).hom.f
+        (fun i j => sewPlaced e (f i j)) =
+      (FoamCat.reindex e).mapMat_.map ((matrixMate K L).hom.f f) :=
+  funext fun i => funext fun j => (matrixMate_entry _ _ _ i j).trans
+    ((sew_mate e (f i j)).trans
+      (congrArg (FoamCat.reindex e).map (matrixMate_entry K L f i j).symm))
+
 end ExoticS4.Annular.RadialClosure
