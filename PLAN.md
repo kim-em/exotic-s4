@@ -337,6 +337,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | GM.6b.c | F l.692–713 | Closed-filling transverse cuts and compatible collars | `Lib/Movie/` | D+T | L | GM.0, GM.2, GM.5b | partial (gm6: actual transverse cut bands and relative cut functions proved) | `ActualCutBands.lean` clears balls at a regular ambient fiber, chooses nearby transverse fibers in codimensions one and two, constructs compact ball-free bands with intrinsic and ambient regular flows, and supplies protected-region regularity after recentering the reference level. A germ-preserving comparison of the two flows and parameter-relative collars at a preassigned level remain open. |
 | GM.6b.f | F l.692–713 | Framing-preserving ambient cut collar | `Lib/Movie/` | D+T | L | GM.0, GM.2 | partial (gm6: framed ambient cut collar and reflection proved) | `CutCollarField.lean` and `FramedCutCollar.lean` construct a single uniform smooth collar of a nonempty compact regular cut that preserves the actual defining function near the transverse cut sheet. The induced reflection fixes the cut and reverses height, retaining the framing and carrier near the cut sheet off the holes. Simultaneous collar choices at corners and reflection of marked evaluation remain open. |
 
+| GM.6b.r | F l.601–605, 709–713 | Relative bend and rounding in a common graph chart | `Lib/Movie/` | D+T | M | GM.0, GM.6b | in-progress (gm6: rounding graph profiles) | Construct actual compactly supported ambient interpolation of graph profiles, preserving the common framed sheet and its two sides. |
+
 ### GM.2/GM.3 leaves (gm3)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
