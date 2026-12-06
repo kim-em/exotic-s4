@@ -138,6 +138,29 @@ theorem isOpenEmbedding_rightCollar : IsOpenEmbedding rightCollar := by
     j.open_target.isOpenEmbedding_subtypeVal.comp v.isOpenEmbedding
   exact hv.comp seamSevenProduct.symm.isOpenEmbedding
 
+private theorem exceptionalAxis_mem (u : Circle) : (0, u) ∈ Section := by
+  change ‖sectionOrbit (0, u) - 1‖ < 3 / 2 ∧ sectionOrbit (0, u) ≠ 2
+  norm_num [sectionOrbit]
+
+/-- The exceptional circle in the unit-radius C section (X l.514–523, 786–787). -/
+def exceptionalAxis : C(Circle, Section) :=
+  ⟨fun u ↦ ⟨(0, u), exceptionalAxis_mem u⟩,
+    (continuous_const.prodMk continuous_id).subtype_mk exceptionalAxis_mem⟩
+
+/-- The normalized C collar preserves the exceptional circle and its annular
+phase (X l.514–523, 786–787). -/
+theorem rightCollar_exceptionalAxis (u : Circle) (r : Band) :
+    let q : fillBlock := ⟨(0, (r.val : ℂ) * (u : ℂ)), by
+      have hr : ‖(r.val : ℂ) * (u : ℂ)‖ = r.val := by
+        simp [Real.norm_of_nonneg (radius_pos r).le]
+      exact ⟨by norm_num, hr.symm ▸ r.property⟩⟩
+    rightCollar (exceptionalAxis u, r) = OpenGlue.inr fillGlue q := by
+  intro q
+  change seamSevenCableChart.symm (coordinates (exceptionalAxis u, r)) = _
+  rw [show coordinates (exceptionalAxis u, r) = q.val by
+    simp [coordinates, exceptionalAxis, q]]
+  exact seamSevenCableChart_symm_axis q rfl
+
 /-- The open interval of the cable bar. The two ends occupy the negative and
 positive copies of the collar band. -/
 abbrev Height := Ioo (-2 : ℝ) 2
@@ -306,6 +329,46 @@ theorem core_right_eq_cylinder (L : EndCollars) (p : Section × Band) :
   refine ⟨?_, attachment_right L p⟩
   let A := pair L.left L.right L.left_open L.right_open L.disjoint
   exact ⟨A.map_source (show Sum.inr p ∈ A.source from trivial), trivial⟩
+
+/-- The B attaching section at a fixed collar radius. -/
+def leftCoreSlice (L : EndCollars) (r : Band) : C(Section, OSpace) :=
+  ⟨fun p ↦ L.left (p, r), L.left_open.continuous.comp (continuous_id.prodMk continuous_const)⟩
+
+/-- The C attaching section at a fixed collar radius. -/
+def rightCoreSlice (L : EndCollars) (r : Band) : C(Section, OSpace) :=
+  ⟨fun p ↦ L.right (p, r), L.right_open.continuous.comp (continuous_id.prodMk continuous_const)⟩
+
+/-- Cross the product at a fixed seam point, with both endpoints read in the
+core's attaching charts (X l.787–788). -/
+noncomputable def coreAcross (L : EndCollars) (p : Section) (r : Band) :
+    Path (coreMap L (leftCoreSlice L r p)) (coreMap L (rightCoreSlice L r p)) :=
+  ((across p (leftHeight r) (rightHeight r)).map (cylinderMap L).continuous).cast
+    (core_left_eq_cylinder L (p, r)) (core_right_eq_cylinder L (p, r))
+
+/-- A turn in either actual core collar is transported through the bar to the
+same turn in the other collar's common section parameters (X l.787–788). -/
+theorem coreAcross_conjPath (L : EndCollars) (p : Section) (r : Band) (g : PathGroup Section p) :
+    PathGroup.conjPath (coreAcross L p r)
+      (PathGroup.map ((coreMap L).comp (rightCoreSlice L r)) p g) =
+      PathGroup.map ((coreMap L).comp (leftCoreSlice L r)) p g := by
+  obtain ⟨γ, rfl⟩ := pathClass_surjective p g
+  rw [PathGroup.map_pathClass, PathGroup.map_pathClass]
+  apply conjPath_eq_of_homotopic
+  let η := (PathConnectedSpace.joined (leftHeight r) (rightHeight r)).somePath
+  refine homotopic_of_square
+    ⟨fun st ↦ cylinderMap L (γ st.1, η st.2), (cylinderMap L).continuous.comp
+      ((γ.continuous.comp continuous_fst).prodMk (η.continuous.comp continuous_snd))⟩
+    _ _ _ _ ?_ ?_ ?_ ?_
+  · intro t
+    exact (core_left_eq_cylinder L (γ t, r)).trans
+      (congrArg (fun s ↦ cylinderMap L (γ t, s)) η.source.symm)
+  · intro t
+    exact congrArg (fun x ↦ cylinderMap L (x, η t)) γ.target.symm
+  · intro t
+    exact congrArg (fun x ↦ cylinderMap L (x, η t)) γ.source.symm
+  · intro t
+    exact (core_right_eq_cylinder L (γ t, r)).trans
+      (congrArg (fun s ↦ cylinderMap L (γ t, s)) η.target.symm)
 
 /-- The cylinder transports all loops across the attached cable product, expressed
 in the common cable-section parameters of its end charts (X l.786–792). -/

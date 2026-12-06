@@ -113,6 +113,23 @@ private theorem exists_apply_lipschitz_bound {A : Type*}
   let ⟨C, hC⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hc hg (by simp)
   ⟨C, fun a => apply_lipschitz_bound hC a⟩
 
+/-- Small spatial coefficients give a Lipschitz-small displacement and
+uniform control of the requested derivatives before endpoint freezing
+(F l.587–589). -/
+theorem eventually_small_spatial_displacement {P : Type*} [NormedAddCommGroup P]
+    [NormedSpace ℝ P] (r : ℕ) {g : E → P →L[ℝ] V} (hg : ContDiff ℝ ∞ g)
+    (hc : HasCompactSupport g) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ a : P in 𝓝 0, (∀ j ≤ r, ∀ y, ‖iteratedFDeriv ℝ j (fun z => g z a) y‖ < ε) ∧
+      ∃ L : ℝ≥0, LipschitzWith L (fun z => g z a) ∧ L < 1 :=
+  let ⟨D, _, bound⟩ := exists_apply_Cr_bound hg hc r
+  let ⟨K, lip⟩ := exists_apply_lipschitz_bound hg hc
+  have small : ∀ᶠ a : P in 𝓝 0, D * ‖a‖ < ε :=
+    (continuous_const.mul continuous_norm).continuousAt.eventually (gt_mem_nhds (by simpa using hε))
+  have smallLip : ∀ᶠ a : P in 𝓝 0, ‖a‖₊ * K < 1 :=
+    (continuous_nnNorm.mul_const K).continuousAt.eventually (gt_mem_nhds (by simp))
+  (small.and smallLip).mono fun a ⟨ha, hL⟩ =>
+    ⟨fun j hj y => (bound a j hj y).trans_lt ha, _, lip a, hL⟩
+
 /-- A fixed common Lipschitz budget tends to zero with the size of the jet
 coefficients. The same bound applies to every fixed time slice. -/
 theorem SupportedFlagJets.exists_lipschitz_bound {r : ℕ} {z : ι → E} {U : Set E}
