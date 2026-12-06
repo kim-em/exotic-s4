@@ -133,6 +133,18 @@ theorem footSlide_cancelDouble {I : Type} (reading : BraidWordReading P k I (B �
       (Cx.mapNatTrans closedSlideNat).app _ ≫ (Cx.map (subdivideFoot false ⋙ close)).map e.hom :=
   (Cx.mapNatTrans closedSlideNat).naturality _
 
+/-- Read the product foot after transporting its framed ends to any presented
+homotopy-equivalent complex, and transport the answer back. Contractible cube
+summands may survive at the chain level (F 1272–1283, 1539–1545). -/
+theorem footSlide_transport_ends {L M : Cx OpenWeb} (e : Cx.HEquiv L M) :
+    let S := Cx.mapNatTrans (closedSlideNat (P := P) (k := k) (B := B))
+    Cx.Homotopic (((Cx.map (subdivideFoot true ⋙ close)).map e.hom ≫ S.app M) ≫
+      (Cx.map (subdivideFoot false ⋙ close)).map e.inv) (S.app L) := by
+  dsimp only
+  rw [(Cx.mapNatTrans closedSlideNat).naturality e.hom, Category.assoc, ← Functor.map_comp]
+  exact ((e.hom_inv.map (subdivideFoot false ⋙ close)).comp_right _).trans
+    (.of_eq (by rw [(Cx.map (subdivideFoot false ⋙ close)).map_id, Category.comp_id]))
+
 /-- A homotopy confined to singular degree on a nonempty marking space
 detects the actual foam chain map by applying the quantum-zero Hom action
 to the identity of its test complex (F 354–368, 819–826). -/
@@ -210,7 +222,8 @@ theorem bigon_slide_no_singular_homotopy [Nontrivial R] {X Y : TopCat.{0}}
     ¬ Nonempty (Homotopy
       (MeridionalCut.placeFoamChains u
         (Cx.homSandwich (k := k) (𝟙 ((Cx.map F₀).obj L₂)) ((Cx.map F₀).map loop₂ ≫ slide₂)) 0)
-      (MeridionalCut.placeFoamChains v (Cx.homSandwich (k := k) (𝟙 ((Cx.map F₀).obj L₂)) slide₂) 0)) := by
+      (MeridionalCut.placeFoamChains v
+        (Cx.homSandwich (k := k) (𝟙 ((Cx.map F₀).obj L₂)) slide₂) 0)) := by
   rintro ⟨h⟩
   have eqv := eq_of_singular_foot_homotopy x u v _ _ h
   have atVertex := congrArg (fun f => (f.f (false, false) (false, false)).val
