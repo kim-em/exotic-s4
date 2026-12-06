@@ -1,8 +1,9 @@
-# Step A of X Lemma 7.9: acyclic coefficients
+# Step A of X Lemma 7.9: reduction to constant-group-invariant kernel cochains
 
-This directory is arcA's step-A work for ledger III.10 (X lines 4830–4913).
-It does not prove step A or Lemma 7.9. Step B remains in `../Unipotent/` (arcB,
-PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
+This directory completes arcA's step-A reduction for ledger III.10 (X lines
+4830–4913). Full Lemma 7.9 is not proved here: Step B remains in `../Unipotent/`
+(arcB) and weightwise stabilization remains to connect with Step C, which is
+already proved in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -98,21 +99,31 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   equivalence between the fixed homogeneous arc-kernel complex and the actual
   trivial-coefficient Hochschild complex of the arc group.
 
+* `KernelCochains.lean`: proves `termShearEquiv_comp_differential`, showing
+  that `CoordinateShear.termShearEquiv` intertwines `Amitsur.differential A k n`
+  with `Standard.augLinear k A k (n + 1)` on the nose. Deduces `D`-equivariance
+  of `Comodule.Cohomology.d k (SplitKernel.kernel f) k n` under conjugation,
+  assembling `kernelCochainComplex` (`arcKernelCochainComplex`, whose underlying
+  `ModuleCat k` complex is isomorphic to `Comodule.Cohomology.cochainComplex` of
+  `arcKernelHopfAlgebra k H` via `forgetArcKernelCochainComplexIso`), and proves
+  the cochain-complex isomorphism `fixedHomogeneousIso` (`arcFixedHomogeneousIso`)
+  identifying the arc-group-fixed homogeneous complex (including its differential)
+  with the constant-group-fixed subcomplex `(O(K₁)^{⊗•})^G`. Composing with
+  `arcFixedHochschildComparison` yields Step A: `arcStepAHomotopyEquiv`,
+  `arcStepA_quasiIso`, and `arcStepACohomologyIso` for any linearly reductive
+  constant group `Spec H`, plus `[CharZero k]` specializations
+  `sl2ArcStepAHomotopyEquiv` / `sl2ArcStepACohomologyIso` and
+  `pgl2ArcStepAHomotopyEquiv` / `pgl2ArcStepACohomologyIso`.
+
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
-## Still required
-
-1. Identify the actual fixed homogeneous complex (including the differential)
-   under `termInducedIso` and `inducedFixedIso` with the constant-group-invariant
-   inhomogeneous Hochschild cochains `(O(K₁)^{⊗•})^G`, and compose with
-   `arcFixedHochschildComparison` to obtain the full step-A homotopy equivalence
-   and cohomology isomorphism.
+## Scope and remaining Lemma 7.9 steps
 
 The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
-this directory implements the alternative characteristic-zero algebraic route
-explained in `../STATUS.md`. No error in the paper was established. The weightwise
-stabilization at X lines 4892–4901 remains necessary and is not replaced by these
-resolution results. No fixed-complex step-A quasi-isomorphism, full Lemma 7.9, or
-positive-characteristic cohomology vanishing is claimed. The concrete coactions
-work over arbitrary commutative base rings; the augmented exactness is over a field.
+this directory completes Step A of the alternative characteristic-zero algebraic
+route explained in `../STATUS.md`. No error in the paper was established. The
+weightwise stabilization (X lines 4892–4901) and Step B's comparison of
+`(O(K₁)^{⊗•})^G` with relative Chevalley-Eilenberg cochains in `../Unipotent/`
+remain necessary to deduce full Lemma 7.9, and positive-characteristic
+cohomology vanishing is not addressed here.
