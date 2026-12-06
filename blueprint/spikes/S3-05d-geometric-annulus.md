@@ -34,6 +34,10 @@ Start next with an actual finite foam chain map $f:X\to Y$. The existing foam dg
 
 The remaining test concerns an arbitrary extension arrow of the *annular* perfect category. Already the first two-foot class $1[X]$ has bidegree $(-1,2)$ and bar length one. The disk's length-zero part has no element of this bidegree. Applying the finite foam theorem therefore requires a geometric representative or a twisted annular enhancement that contains the corresponding cone. The geometric fully faithful inclusion must realize zero and those one-label extension cones in the same category, after which the existing filtration induction applies. [Two-foot class](S3-05-annular-heart.md) · [Representability induction](S3-05c-represented-heart.md)
 
+## Follow-up on geometric generation and projector Homs
+
+[S3-05e](S3-05e-annular-resolutions.md) proves the embedded circle-removal order, finite signed diagram cone towers, faithful bent matching evaluation and ordinary projector images. It gives a two-sided stacking test sufficient for the geometric scalar and vanishing conclusions.
+
 ## What remains for C9
 
 The existential in `exists_annularComparison` requires one marked local gluing theory and one geometric annular theory with the cut between them. In addition to the geometric inputs above, this includes the surfaces and seam, the unit and positive core, the exact symmetric fiber on a rigid abelian heart, its reconstruction and moving-wire comparison, and the radial realization, projection and invariant statements. The present work supplies local comparisons for that construction. The existing C3 and C9 existence proofs still contain their scaffolding. X 3859–3861 specifies coefficients and signed operations, so an application to the full field quantifier of C9 must also justify that scope. No contradiction to Proposition 7.2 or the heart construction of Proposition 7.3 was found. [Local gluing theory](../../ExoticS4/Lib/Gluing/Theory.lean) · [Annular theory](../../ExoticS4/Paper/Annular.lean) · [Existence target](../../ExoticS4/Paper/AnnularClosure.lean)
