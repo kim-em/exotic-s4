@@ -7,31 +7,21 @@ import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.MatchingRigidity
 
 /-!
-# Inputs of Section 3 from algebraic geometry and finite group theory
-
-Section 3 of "Exotic four-spheres detected by Khovanov homology" uses several theorems from
-algebraic geometry and finite group theory which are not in Mathlib (checked against the Mathlib
-revision pinned by this repository: there is no Lang–Weil estimate, no theory of elliptic
-surfaces, of the geometric genus or of uniruledness, no genus of a curve over a general field, no
-classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
+# Algebraic rigidity for Section 3
 
 The matching-surface theorem follows from the explicit Weierstrass charts in
 `MatchingRigidity.lean`. The longitude theorem uses the explicit point in `Longitude.lean`.
 The density proof uses torus interpolation in `TranscendentalDensity.lean`.
-The individual finite-field surjection uses the large-order point tests in
-`PinProjectiveTests.lean`.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
 | `matchingSurface_not_uniruled` | `MatchingRigidity.lean` | 1253–1265, 1308–1309 |
 | `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
 | `zariski_dense_SL2` | torus interpolation in `TranscendentalDensity.lean` | 1195–1207 |
-| `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
 
-Each external statement expresses the consequence used in the paper in elementary terms.
-The docstrings record how the statements follow from their sources.
-The mod-41 route for I.24 uses the curve count in `PinSliceTests.lean` and
-the distinct-field product argument in `MarkingTestFields.lean`.
+The mod-41 marking argument in X l.1537–1558 uses large-order point tests in
+`PinProjectiveTests.lean` and distinct odd test fields in `MarkingTestFields.lean`.
+The Hasse–Weil lower bound on the chosen slice remains a hypothesis.
 
 The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
 lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
@@ -149,24 +139,5 @@ theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
     (A : SpecialLinearGroup (Fin 2) K) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 :=
   letI := hinf
   TranscendentalDensity.zariski_dense_of_infinite G hline hpair P hP A
-
-/-! ### Finite fields: subgroups of `SL₂` -/
-
-open Matrix in
-/-- **External (Steinberg [42, Theorem 12.5.1]: every automorphism of `PSL₂(q)` is projective
-semilinear); paper lines 1553–1555.**
-
-Paper: "By Steinberg's automorphism theorem, every automorphism of `PSL₂(q)` is projective
-semilinear, so this linkage would identify the two squared traces `f` up to Frobenius."
-
-Form stated: for a finite field `F` of characteristic `p` and an automorphism `φ` of `PSL₂(F)`
-there is `e` such that `tr² (φ g) = (tr² g)^{p^e}` for all `g`, where `tr²` is the squared trace
-of either lift to `SL₂(F)`. -/
-theorem aut_PSL2_sq_trace {F : Type*} [Field F] [Fintype F] (p : ℕ) [Fact p.Prime] [CharP F p]
-    (φ : ProjectiveSpecialLinearGroup (Fin 2) F ≃* ProjectiveSpecialLinearGroup (Fin 2) F) :
-    ∃ e : ℕ, ∀ g g' : SpecialLinearGroup (Fin 2) F,
-      φ (QuotientGroup.mk g) = QuotientGroup.mk g' →
-        g'.val.trace ^ 2 = (g.val.trace ^ 2) ^ p ^ e := by
-  sorry
 
 end ExoticS4.Characters.External

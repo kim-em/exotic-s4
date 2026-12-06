@@ -136,12 +136,10 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   tie_eq : (annular_eq ▸ polygon.annularTie) = tie
   /-- The page, including its pointed comparisons on this coefficient (X l.8132–8155). -/
   page : PageEstimate polygon
-  /-- The supported integral lifts on the fixed cut. -/
-  lifts : ∀ j, CapLift sewing.eval j
   /-- The based representatives in the chosen Heegaard pages. -/
   loops : BasedPageLoops pin
   /-- The localized bar on the three marked page cuts of this same sphere. -/
-  pageSewing : DetectionPageSewing sewing loops lifts
+  pageSewing : DetectionPageSewing sewing loops (CapLift.ofPolygonPairs sewing.eval)
   /-- The peripheral and based group markings of the same sphere. -/
   groups : SphereGroupMarking K
   /-- The ordinary rational theory and its maps after extending to the pin field. -/
@@ -169,7 +167,6 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   distinct := hne
   five_le₁ := hp5
   five_le₂ := hq5
-  lifts := C.lifts
   ordinary := C.ordinary
   loops := C.loops
   pageSewing := C.pageSewing

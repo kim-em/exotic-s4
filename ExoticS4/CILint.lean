@@ -747,6 +747,7 @@ import ExoticS4.Lib.Interfaces.Gl2Disk
 import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
+import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
 import ExoticS4.Lib.Lasagna.Filling
 import ExoticS4.Lib.Lasagna.Khovanov
@@ -1256,10 +1257,15 @@ import ExoticS4.Paper.Characters.PinSliceModel
 import ExoticS4.Paper.Characters.PinSliceTests
 import ExoticS4.Paper.Characters.PinTraceCharts
 import ExoticS4.Paper.Characters.PrimePairFamily
+import ExoticS4.Paper.Characters.ProjectiveAutomorphisms
 import ExoticS4.Paper.Characters.ProjectiveFixedPoints
+import ExoticS4.Paper.Characters.ProjectiveFrames
 import ExoticS4.Paper.Characters.ProjectiveLineStabilizer
+import ExoticS4.Paper.Characters.ProjectiveNormalizer
 import ExoticS4.Paper.Characters.ProjectiveOrbitCount
 import ExoticS4.Paper.Characters.ProjectiveOrbitTraceTest
+import ExoticS4.Paper.Characters.ProjectiveSemilinearTrace
+import ExoticS4.Paper.Characters.ProjectiveSylowLines
 import ExoticS4.Paper.Characters.ProjectiveSylowOrbits
 import ExoticS4.Paper.Characters.ProjectiveTranslationGroup
 import ExoticS4.Paper.Characters.QuadraticBranch
@@ -1381,6 +1387,7 @@ import ExoticS4.Paper.Manifold.CableOrbitInversion
 import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSectionGroup
+import ExoticS4.Paper.Manifold.CapExteriorMeridians
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionLongitude

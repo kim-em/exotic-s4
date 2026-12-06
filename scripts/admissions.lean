@@ -2,6 +2,7 @@ import Lean
 import ExoticS4.Main
 import ExoticS4.Lib.Gluing.Khovanov
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.PinProjectiveTests
 import ExoticS4.Paper.Characters.MarkingTestFields
 import ExoticS4.Paper.PlanarHom.TensorModel
 import ExoticS4.Lib.Movie.SphericalLasagna
@@ -104,7 +105,7 @@ run_cmd do
       ``ExoticS4.Characters.External.matchingSurface_not_uniruled,
       ``ExoticS4.Characters.External.zariski_dense_SL2,
       ``ExoticS4.Characters.Marking.card_pin_tests_of_curve_count,
-      ``ExoticS4.Characters.External.dickson_SL2, ``ExoticS4.Characters.External.aut_PSL2_sq_trace,
+      ``ExoticS4.Characters.Marking.exists_pin_projective_prescriptions,
       ``ExoticS4.Characters.External.longitude_trace_ne,
       ``ExoticS4.Characters.DoubleTwist.rational_constant,
       ``ExoticS4.GComplex.BrundanStroppelBound,

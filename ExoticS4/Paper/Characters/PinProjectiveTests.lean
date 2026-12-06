@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Characters.PinSliceTests
 import ExoticS4.Paper.Characters.LargeOrderProjectiveImage
+import Mathlib.FieldTheory.Finite.Extension
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 
 /-!
@@ -111,5 +112,66 @@ theorem card_pin_projective_tests_of_trace_charts
     fun _ _ h ↦ Subtype.ext (congrArg (fun y : Image ↦ y.val) h)
   change (Nat.card Good : ℝ) ≤ Nat.card Image
   exact_mod_cast Nat.card_le_card_of_injective promote hpromote
+
+/-- I.24, X l.1537–1558 and 1591–1603. Choose any finite number of tests on the
+opened pin, with arbitrarily large, distinct odd degrees over its field of constants.
+All six zone traces generate their test fields. For each zone a single word realizes
+any tuple of prescribed projective matrices. The odd degrees preserve the square
+classes of constants by `isSquare_at_odd_tests_iff`. -/
+theorem exists_pin_projective_prescriptions
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)] [Nontrivial A] (s : A)
+    (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
+    (meridian : Fin 4 → SL(2, A))
+    (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s ((meridian i).val.trace ^ 2))
+    (ρ : ∀ i, Γ i →* SL(2, Localization.Away s))
+    (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : A))
+    (hWord : ∀ i, ρ i (word i) =
+      Matrix.SpecialLinearGroup.map (algebraMap A (Localization.Away s)) (meridian (shared i)))
+    (hOpen : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] [CharP E 41]
+      (x : Localization.Away s →ₐ[B] E) (i : Fin 6) (y : QuadraticLine E 41),
+      2 < Nat.card (MulAction.orbit
+        (((projectiveQuotient E).comp (Matrix.SpecialLinearGroup.map x.toRingHom)).comp
+          (ρ i)).range y))
+    (g R : ℕ) (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R)
+    (m minDegree : ℕ) :
+    ∃ d : ℕ, minDegree ≤ d ∧
+      let E (j : Fin m) := FiniteField.Extension B 41 (2 * (d + j.val) + 1)
+      ∃ x : ∀ j, Localization.Away s →ₐ[B] E j,
+        (∀ j i, Subfield.closure {x j (algebraMap A (Localization.Away s) (trace i))} = ⊤) ∧
+        ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+          (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) :=
+  let ⟨d₀, hd₀⟩ := card_pin_projective_tests_of_trace_charts s trace eigenvalue chart
+    meridian meridianChart ρ word shared hEigen hWord hOpen g R hcount
+  let d := max d₀ minDegree
+  let degree (j : Fin m) := 2 * (d + j.val) + 1
+  let E (j : Fin m) := FiniteField.Extension B 41 (degree j)
+  letI (j : Fin m) : CharP (E j) 41 :=
+    charP_of_injective_algebraMap (algebraMap B (E j)).injective 41
+  letI (j : Fin m) : NeZero (2 : E j) :=
+    NeZero.of_not_dvd (R := E j) (n := 2) (p := 41) (by decide)
+  let test (j : Fin m) :=
+    letI := Fintype.ofFinite (E j)
+    have hlarge : d₀ ≤ Module.finrank B (E j) :=
+      (FiniteField.finrank_extension B 41 (degree j)).symm ▸
+        (le_max_left d₀ minDegree).trans (show d ≤ 2 * (d + j.val) + 1 by omega)
+    have hcard := hd₀ (E j) hlarge
+    have hpos := (show (0 : ℝ) < (Fintype.card (E j) : ℝ) / 4 + 1 by positivity).trans_le hcard
+    (Nat.card_pos_iff.mp (Nat.cast_pos.mp hpos)).left.some
+  have hsize (j : Fin m) : 4 ≤ Nat.card (E j) :=
+    (by decide : 4 ≤ 41).trans (Nat.le_of_dvd Nat.card_pos (dvd_card_field (p := 41)))
+  have hinj : Function.Injective (fun j ↦ Nat.card (E j)) :=
+    fun {j k} h ↦
+      have heq := (FiniteField.natCard_extension B 41 _).symm.trans
+        (h.trans (FiniteField.natCard_extension B 41 _))
+      have hdegree : 2 * (d + j.val) + 1 = 2 * (d + k.val) + 1 :=
+        Nat.pow_right_injective Finite.one_lt_card heq
+      Fin.ext (by omega)
+  ⟨d, le_max_right _ _, fun j ↦ (test j).val, fun j ↦ (test j).property.left,
+    fun i ↦ surjective_projective_prescriptions_of_distinct_test_fields E hsize hinj
+      (fun j ↦ ((projectiveQuotient (E j)).comp
+        (Matrix.SpecialLinearGroup.map (test j).val.toRingHom)).comp (ρ i))
+      (fun j ↦ (test j).property.right.right i)⟩
 
 end ExoticS4.Characters.Marking
