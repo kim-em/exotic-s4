@@ -86,8 +86,8 @@ theorem isCompact_readingSurface {β : E4 → X} (hβ : IsBallChart o β)
 
 /-- Construct the unperturbed reading family and its exact compact source core
 from the original framed filling in any chosen reading chart (F l.587–601).
-The source remains a smooth surface across the input and reading boundaries. The original normal equation vanishes on
-the entire continuation. -/
+The source remains smooth across the input and reading boundaries. The
+original normal equation vanishes on the entire continuation. -/
 theorem exists_stationary_readingFlag_zero {β : E4 → X} (hβ : IsBallChart o β)
     (F : Filling H X o c) :
     ∃ (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)

@@ -67,7 +67,7 @@ private theorem protected_tangent {u : ProtectedProfilePoint} {C : Set Protected
   exact ⟨v,congrArg (fun w : A => w.1.2.2) hv⟩
 
 variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c₀ : SurfaceData X}
-  {S : Syntax.{0,v} (Filling H X o c₀)}
+  {S : Syntax.{0, v} (Filling H X o c₀)}
   {M : Type*} [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M]
 
 omit [IsManifold 𝓘(ℝ, V) ∞ M] in
@@ -79,7 +79,8 @@ theorem BallReadingContext.regular_protected_source (b : BallReadingContext S)
     (carrier : B.embed s '' B.core = ballFlagCoordinates '' (readingSurface b.chart.val F).carrier)
     {p : M} (hp : p ∈ B.core)
     (zero : ∀ᶠ q in 𝓝 p, F.surface.f (b.chart.val (ballFlagEquiv.symm (B.embed s q))) = 0)
-    (protectedPoint : b.chart.val (ballFlagEquiv.symm (B.embed s p)) ∈ closure (b.collars : Set X)) :
+    (protectedPoint : b.chart.val (ballFlagEquiv.symm (B.embed s p)) ∈
+      closure (b.collars : Set X)) :
     ¬ B.IsBranch s p ∧ ¬ B.IsHeightCritical s p := by
   let z := ballFlagEquiv.symm (B.embed s p)
   have mem : z ∈ (readingSurface b.chart.val F).carrier := by
