@@ -28,6 +28,7 @@ variable (k H : Type) [Field k] [CommRing H] [_root_.HopfAlgebra k H]
 source group, with their group law and reduction maps (X lines 4355–4367).
 Level one is the residue representation and level zero is the trivial jet. -/
 structure FiniteWireActions where
+  /-- The finite action at order `n`. -/
   atOrder : ∀ n, HopfAlgebra.jetHopfAlgebra k (GeneralLinear.coordinateHopfAlgebra k 2) n →ₐc[k] H
   reduce : ∀ n, (atOrder (n + 1)).comp (HopfAlgebra.jetTruncation k _ n) = atOrder n
 
@@ -208,6 +209,7 @@ open ArcGroup.Unipotent
 compatible generators of the free moving core. The reduction at s=0 reads
 the marked straight core (X lines 4355–4367, 4406–4435). -/
 structure MovingCoreMatrices where
+  /-- The moving-core matrix action at truncation order `s` over the coefficient algebra `A`. -/
   action : ∀ (s : ℕ) (A : CommAlgCat k),
     WithConv (H →ₐ[k] A) →* GL (Fin 2) (TruncatedJetRing A s)
   baseChange : ∀ (s : ℕ) {A B : CommAlgCat k} (φ : A ⟶ B) (x : WithConv (H →ₐ[k] A)),
