@@ -21,7 +21,9 @@ open Set
 /-- A cut carrier with labelled points on its lateral boundary. The labels
 track those points along the lateral boundary even when their positions move. -/
 structure PortedCut (A I : Type*) where
+  /-- The part of the sheet lying in the cut. -/
   carrier : Set A
+  /-- The position of each labelled port on the lateral boundary. -/
   port : I → A
   port_mem : ∀ i, port i ∈ carrier
 
