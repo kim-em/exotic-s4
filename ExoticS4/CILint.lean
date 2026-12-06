@@ -1724,6 +1724,7 @@ import ExoticS4.Spikes.Bar12ProjectiveImage
 import ExoticS4.Spikes.ClosedEvaluation
 import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
+import ExoticS4.Spikes.CounitPrism
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
