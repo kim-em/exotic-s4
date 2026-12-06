@@ -158,6 +158,22 @@ endomorphisms. To apply the assembly theorem, one still needs to identify the
 rational constant-group invariants and the rotation weight subcomplexes with
 the relative current target, and prove the restricted quasi-isomorphism.
 
+## Finite rotation
+
+`FiniteRotation.lean` constructs the genuine Hopf rotation of the finite
+congruence kernels for an arbitrary constant group. It commutes with arc
+truncation. For a formally smooth group, the finite Hochschild cochain of a
+fixed-weight jet cochain has the stated eigenvalue for this rotation.
+`FiniteRotationTangent.lean` identifies the induced tangent map with parameter
+substitution in the coefficient-valued Lie model. It also computes the weight of
+the basis modes in the truncated current matrix model.
+`RotationComparison.lean` sends this eigenvalue across the actual all-degree
+comparison to the tangent CE complex.
+
+The comparison on rational constant-group invariant cochains, its identification
+with the relative CE weight complex and the final `FiniteJetWeightComparison`
+instances remain open.
+
 ## Scope
 
 The paper uses the lattice and loop-group argument at X lines 4833–4909.

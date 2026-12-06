@@ -657,7 +657,19 @@ theorem barTwelveSeamPair_hasClosedTruncations :
 
 theorem barFortyFiveSeamPair_hasClosedTruncations :
     barFortyFiveSeamPair.HasClosedTruncations :=
-  ⟨seamFourCollar_closed_trunc, seamFiveCollar_closed_trunc⟩
+  ⟨fun R ↦ by
+    change IsClosed (barFortyFiveFirstCollar '' {p : Domain | p.2.2 ≤ R})
+    have h : barFortyFiveFirstCollar '' {p : Domain | p.2.2 ≤ R} =
+        seamFourCollar '' {p : Domain | p.2.2 ≤ R} := by
+      ext x
+      constructor
+      · rintro ⟨p, hp, rfl⟩
+        exact ⟨barFortyFiveReverse p, hp, rfl⟩
+      · rintro ⟨p, hp, rfl⟩
+        exact ⟨barFortyFiveReverse p, hp,
+          congrArg seamFourCollar (barFortyFiveReverse_involutive p)⟩
+    rw [h]
+    exact seamFourCollar_closed_trunc R, seamFiveCollar_closed_trunc⟩
 
 /-! ### Lifting disjoint `SeamPair`s across handle-bar attachments -/
 

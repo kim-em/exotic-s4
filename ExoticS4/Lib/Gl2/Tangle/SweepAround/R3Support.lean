@@ -237,6 +237,19 @@ private theorem positiveInv_retained_diag (i : Fin 5) :
       (N := (positiveCoordinatesComplex (P := P) (k := k) false).X)
       (Equiv.refl (Fin 5)) positiveCoordinatesCylinder i)
 
+/-- On each corresponding retained vertex the Gaussian map has an invertible
+component. In particular this applies to `110 → 101` in the positive sweep clip. -/
+def positiveInvRetainedIso (i : Fin 5) :
+    (word (P := P) (k := k) false true).complex.X.X (normalVertex false i) ≅
+      (word true true).complex.X.X (normalVertex true i) :=
+  (eqToIso (normalReducedIndex_obj false i)).symm ≪≫
+    ((positiveCoordinatesCylinder i).symm ≪≫ eqToIso (normalReducedIndex_obj true i))
+
+/-- The retained cylinder is the actual component of the original Gaussian map. -/
+theorem positiveInv_retained_iso_hom (i : Fin 5) :
+    (positiveInv (P := P) (k := k)).f (normalVertex false i) (normalVertex true i) =
+      (positiveInvRetainedIso i).hom := positiveInv_retained_diag i
+
 private theorem positiveInv_retained_off (i j : Fin 5) (h : i ≠ j) :
     (positiveInv (P := P) (k := k)).f (normalVertex false i) (normalVertex true j) = 0 := by
   rw [positiveInv_retained_entry, positiveReduced_inv_entry]
