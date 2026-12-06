@@ -78,9 +78,9 @@ theorem squareSeparationDifferential_apply_zero (g : P × ℝ → W) (p v : P) (
     squareSeparationDifferential g (p, 0) (v, r) =
       fderiv ℝ g (p, 0) (v, 0) +
         (r / 2) • fderiv ℝ (fun z => fderiv ℝ g z (0, 1)) (p, 0) (0, 1) := by
-  simp [squareSeparationDifferential, squareNormalDerivative, toSpanSingletonLIE_apply,
-    smul_smul, div_eq_mul_inv]
-  rw [dividedDifference_diagonal, mul_comm]
+  change _ + r • ((1 / 2 : ℝ) • dividedDifference (fun z => fderiv ℝ g z (0, 1))
+    ((p, 0), 0)) = _
+  rw [dividedDifference_diagonal, smul_smul, one_div, div_eq_mul_inv]
 
 omit [CompleteSpace W] in
 theorem contDiff_squareSeparationDifferential {g : P × ℝ → W} (hg : ContDiff ℝ ∞ g) :
