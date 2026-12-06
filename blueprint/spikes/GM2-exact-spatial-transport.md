@@ -13,6 +13,27 @@ regular-product obligation at TRL 6 for disjoint protection. Touching protection
 requires a compatible full product germ in the chosen fixed collar, and is decided
 separately in T8. The analysis below records the earlier audit from PR #333.
 
+## Constraints on readings of arbitrary fillings
+
+- F l.583–586 and 587–589 allow a local chart at each Morse event. One fixed
+  quadratic with a fixed ordered normal equation need not match every event
+  by an exact-height chart. In the example checked by
+  `curvedBirthNormal_obstruction`, the nearby normal fibres have critical
+  values that differ by the square of one ordered normal coordinate. A
+  normalized event model must carry this critical-value germ. See
+  [Morse model notes](../notes-gm2-morse-models.md).
+- F l.589–598 and 698–701 allow a larger chart and a chosen continued
+  product collar. [T8](T8.md) rules out exact stationary transport through
+  a touching fixed collar whose defining equation varies with height, even
+  with the same carrier and normal differential at the end cuts. Use a
+  common padded height-product germ on retained contacts.
+- With a fixed flag, a height-product collar can still project to coincident
+  planar strands. [PR #523](https://github.com/kim-em/exotic-s4/pull/523)
+  derives the protected derivative rank from transverse projected crossings
+  and the absence of protected projected triples. This condition is joint
+  across the retained patches. F l.589–598 allows a choice of continuation
+  and time direction, and l.599–601 uses ordinary local movie comparisons.
+
 ## Scope and audited base
 
 Worker: gm2. Branch: `codex-gm2-exact-spatial`. Audited upstream base:
