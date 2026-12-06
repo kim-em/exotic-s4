@@ -146,20 +146,21 @@ def saddleDown (X : FoamCat P k C) {a b : X.E} (h : a ≠ b) :
       simpa only [(event_signs .parallel).2.2.2, (event_signs .zipped).2.2.2,
         one_smul] using merge_square X h)
 
+/-- The parallel entry before detecting the full chain map. -/
+theorem down_entry_eq (X : FoamCat P k C) {a b : X.E} (h : a ≠ b) :
+    (insertion X b ≫ saddleDown X h).f () false = down X b a := by
+  change (∑ l : Bool, (insertion X b).f () l ≫ (saddleDown X h).f l false) = _
+  simp only [Fintype.sum_bool, insertion, firstInclusion, saddleDown, ofSquare, squareEntries,
+    Limits.zero_comp, zero_add, (event_signs .parallel).2.2.2, one_smul, decoratedCup_eq,
+    merge, down]
+
 /-- The right cup followed by the right movie saddle has the normalized
 T1 coefficient. This applies #389 to the composite of the two event maps. -/
 theorem downward :
     insertion (twoArcs (P := P) (k := k)) true ≫ saddleDown twoArcs Bool.false_ne_true =
       downComparisonChain twoArcs Bool.false_ne_true false := by
   apply downComparisonChain_of_coefficient
-  have entry : (insertion (twoArcs (P := P) (k := k)) true ≫
-      saddleDown twoArcs Bool.false_ne_true).f () false = down twoArcs true false := by
-    change (∑ l : Bool, (insertion twoArcs true).f () l ≫
-      (saddleDown twoArcs Bool.false_ne_true).f l false) = _
-    rw [Fintype.sum_bool]
-    simp only [insertion, firstInclusion, saddleDown, ofSquare, squareEntries, Limits.zero_comp,
-      zero_add, (event_signs .parallel).2.2.2, one_smul, decoratedCup_eq, merge, down]
-  rw [entry, down_opposite _ _ _ _ (twoArcs_adm id) (Ne.symm Bool.false_ne_true)]
+  rw [down_entry_eq, down_opposite _ _ _ _ (twoArcs_adm id) (Ne.symm Bool.false_ne_true)]
   simp only [id_eq, ← mul_pow, Units.inv_mul, one_pow]
 
 /-- The reverse band at the parallel resolution, with its subdivision cylinder. -/
@@ -204,20 +205,20 @@ def removal (X : FoamCat P k C) (b : X.E) :
     Cx.twoTerm (merge (X.shiftBy 1) b) 0 ⟶ Cx.single X 0 :=
   MM12.firstProjection _ (morseSign .parallel (-3) • cap X)
 
+/-- Independently read the reverse parallel entry from the split and cap. -/
+theorem up_entry_eq (X : FoamCat P k C) {a b : X.E} (h : a ≠ b) :
+    (saddleUp X h ≫ removal X b).f false () = 𝟙 X := by
+  change (∑ l : Bool, (saddleUp X h).f false l ≫ (removal X b).f l ()) = _
+  simpa only [Fintype.sum_bool, saddleUp, removal, MM12.firstProjection, ofSquare,
+    squareEntries, Limits.zero_comp, zero_add, (event_signs .parallel).2.2.1,
+    (event_signs .parallel).2.2.2, one_smul, splitCircle, Category.assoc, up] using up_eq X a
+
 /-- The sign test in the reverse movie is computed by cancelling the split
 circle with the undotted cap, then applying the upward detector of #389. -/
 theorem upward :
     saddleUp (twoArcs (P := P) (k := k)) Bool.false_ne_true ≫ removal twoArcs true =
       upComparisonChain twoArcs Bool.false_ne_true false := by
   apply upComparisonChain_of_coefficient
-  have entry : (saddleUp (twoArcs (P := P) (k := k)) Bool.false_ne_true ≫
-      removal twoArcs true).f false () = up twoArcs false := by
-    change (∑ l : Bool, (saddleUp twoArcs Bool.false_ne_true).f false l ≫
-      (removal twoArcs true).f l ()) = _
-    rw [Fintype.sum_bool]
-    simp only [saddleUp, removal, MM12.firstProjection, ofSquare, squareEntries, Limits.zero_comp,
-      zero_add, (event_signs .parallel).2.2.1, (event_signs .parallel).2.2.2, one_smul,
-      splitCircle, Category.assoc, up]
-  rw [entry, up_eq, id_val, proj_apply_self, chi_pos (twoArcs_adm id)]
+  rw [up_entry_eq, id_val, proj_apply_self, chi_pos (twoArcs_adm id)]
 
 end ExoticS4.Gl2.Tangle.MovieMove.R10.RightEvents

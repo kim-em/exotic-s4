@@ -139,8 +139,10 @@ private theorem real_parameters (x : ℝ) (hx : x ≠ 0) :
   apply mul_right_cancel₀ (mul_ne_zero ht0 ht2)
   linear_combination hquad - x*(t-1)*hprod
 
-private theorem exists_trace_parameter {c2 : ℂ} (hc : c2 ≠ 4) :
-    ∃ q : ℂ, q ≠ 0 ∧ q ^ 2 ≠ 1 ∧ (q + q⁻¹) ^ 2 = c2 := by
+/-- A squared trace away from four has a regular semisimple eigenvalue parameter. -/
+theorem exists_trace_parameter {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+    {c2 : K} (hc : c2 ≠ 4) :
+    ∃ q : K, q ≠ 0 ∧ q ^ 2 ≠ 1 ∧ (q + q⁻¹) ^ 2 = c2 := by
   obtain ⟨c, hc2⟩ := IsAlgClosed.exists_pow_nat_eq c2 (n := 2) (by decide)
   obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (c^2 - 4) (n := 2) (by decide)
   let q := (c+d)/2

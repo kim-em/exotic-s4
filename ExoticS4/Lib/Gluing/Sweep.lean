@@ -140,9 +140,10 @@ theorem SweepTheory.leadingAtCut {F : FaceTheory k o cut T}
       (S.perfectPage.leadingArrow G p t i (S.collarReading p t i)) :=
   S.atCuts.leading p t i hwire hbalance ((p.width_pos_iff t i).mpr hfeet)
 
-/-- **Lemma F:5.1, simplest case** (node F.21; F l.3001-3008): a prime in the support of a
-tensor product lies in the support of both factors. The lemma of the paper is the derived
-statement along a bar string, with separate symbol rings on the factors. -/
+/-- The degree-zero support estimate for two modules over one scalar ring
+(F l.3001–3008). The bar in F.21 uses the derived coefficient pairing
+(F l.3014–3017) and derived diagonal tensors over the incident symbol rings
+(F l.3027–3033). -/
 theorem support_tensorProduct_subset {R M L : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup L] [Module R L] :
     Module.support R (M ⊗[R] L) ⊆ Module.support R M ∩ Module.support R L := by

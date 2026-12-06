@@ -65,6 +65,28 @@ def IsBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
 def IsHeightCritical (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
   mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, ℝ) (A.height s) p = 0
 
+/-- The two spatial Jacobian minors using physical movie height, in the
+fixed source chart about p. At a height-regular point they cut out the
+rank-one projection locus (F l.587–601, S3-01d). -/
+def heightProjectionMinors (A : FlagFamily M) (s : ℝ) (p : M)
+    (w : FlagSourcePlane) : FlagSourcePlane :=
+  let L := fderiv ℝ (fun u => A.projection s ((chartAt FlagSourcePlane p).symm u)) w
+  let a := L (1, 0)
+  let b := L (0, 1)
+  (a.2.2 * b.1 - b.2.2 * a.1, a.2.2 * b.2.1 - b.2.2 * a.2.1)
+
+/-- Fixed-time Whitney transversality of the projected branch in a
+height-regular chart. This is a test on the actual projection, before
+taking the zero set of its divided equation (F l.587–601, S3-01d). -/
+def IsTransverseHeightBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  Surjective (fderiv ℝ (A.heightProjectionMinors s p) (chartAt FlagSourcePlane p p))
+
+/-- At an MM1/2 fold, the two physical minors cut out a regular curve in
+space-time. Outer time must be allowed to vary (F l.587–601). -/
+def IsRegularFamilyBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  Surjective (fderiv ℝ (fun z : ℝ × FlagSourcePlane => A.heightProjectionMinors z.1 p z.2)
+    (s, chartAt FlagSourcePlane p p))
+
 /-- Ordered distinct-source multisheet incidence. Sheet order is forgotten in
 `ExceptionalPoint.sources`. -/
 def multiple (A : FlagFamily M) (k : ℕ) : Set (ℝ × (Fin k → M)) :=
@@ -296,6 +318,66 @@ def flagHessian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x v : E) : ℝ :=
   iteratedFDeriv ℝ 2 f x ![v, v]
 
+/-- The five actual MM14/15 equations. The first source is the critical one.
+Spatial differentiation of its height holds outer time fixed (F l.599–601). -/
+def FlagFamily.morseSheetEquation (A : FlagFamily M) (x : Fin 2 → M)
+    (z : ℝ × (Fin 2 → FlagSourcePlane)) :
+    (Fin 1 → FlagProjectionSpace) × (FlagSourcePlane →L[ℝ] ℝ) :=
+  (A.multipleDifference x z, fderiv ℝ (A.heightInChart (x 0) z.1) (z.2 0))
+
+/-- Full rank of the mixed incidence and height-gradient equations
+(F l.599–601). This passage condition suffices for off-diagonal isolation. -/
+def FlagFamily.IsRegularMorseSheetPassage (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop :=
+  Surjective (fderiv ℝ (A.morseSheetEquation x)
+    (s, fun i => chartAt FlagSourcePlane (x i) (x i)))
+
+/-- A transverse Morse–sheet passage with Morse restricted double height
+(F l.599–601, MM14/15). At a critical first sheet the Hessian of height on
+the double curve is its source Hessian on the first tangent component. -/
+structure FlagFamily.MorseSheetRegular (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop where
+  /-- Outer time unfolds the incidence of the moving critical point with the other sheet. -/
+  passage : A.IsRegularMorseSheetPassage s x
+  /-- The fixed-time projection differences define a regular double curve. -/
+  fixed_time : A.IsRegularMultipleAtTime s x
+  /-- The tangent line of the double curve misses the null cone of the source Hessian. -/
+  tangent_hessian : let z := fun i => chartAt FlagSourcePlane (x i) (x i)
+    ∀ v : Fin 2 → FlagSourcePlane, v ≠ 0 →
+      fderiv ℝ (fun w => A.multipleDifference x (s, w)) z v = 0 →
+      flagHessian (A.heightInChart (x 0) s) (z 0) (v 0) ≠ 0
+
+/-- At a critical projection branch the spatial kernel avoids the null cone
+of the spatial height Hessian (F l.599–601, MM12/13). Expressing the test
+using pure source directions in spacetime keeps time fixed in both jets. -/
+def FlagFamily.MorseBranchKernelRegular (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  let P (z : ℝ × FlagSourcePlane) := A.projection z.1 ((chartAt FlagSourcePlane p).symm z.2)
+  let H (z : ℝ × FlagSourcePlane) := A.heightInChart p z.1 z.2
+  let a := (s, chartAt FlagSourcePlane p p)
+  ∀ v : FlagSourcePlane, ‖v‖ = 1 → fderiv ℝ P a (0, v) = 0 →
+    iteratedFDeriv ℝ 2 H a (fun _ => (0, v)) ≠ 0
+
+/-- At a critical branch retain the planar Jacobian, one pivot/height
+Jacobian, and both components of the source height gradient. The pivot is
+one of the physical still coordinates (F l.587–601, MM12/13). -/
+def FlagFamily.morseBranchMinors (A : FlagFamily M) (p : M) (useY : Bool)
+    (s : ℝ) (w : FlagSourcePlane) : FlagSourcePlane × FlagSourcePlane :=
+  let D := fderiv ℝ (fun u => A.projection s ((chartAt FlagSourcePlane p).symm u)) w
+  let a := D (1, 0)
+  let b := D (0, 1)
+  let α := if useY then a.2.1 else a.1
+  let β := if useY then b.2.1 else b.1
+  ((a.1 * b.2.1 - b.1 * a.2.1, α * b.2.2 - β * a.2.2), (a.2.2, b.2.2))
+
+/-- Ordinary Whitney rank on the time slice, transverse passage of the
+Morse point across the branch, and a non-null depth direction. The three
+tests refer to the original flag (F l.599–601, MM12/13). -/
+def FlagFamily.MorseBranchRegular (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  A.MorseBranchKernelRegular s p ∧ ∃ useY : Bool,
+    let J := A.morseBranchMinors p useY
+    let x := chartAt FlagSourcePlane p p
+    Surjective (fderiv ℝ (fun w => (J s w).1) x) ∧
+    Surjective (fderiv ℝ (fun z : ℝ × FlagSourcePlane =>
+      ((J z.1 z.2).1.1, (J z.1 z.2).2)) (s, x))
+
 /-- A definite real Hessian. -/
 def FlagDefinite {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x : E) : Prop :=
@@ -332,13 +414,64 @@ def regularSingle {A : FlagFamily M} (s : ℝ) (p : M) : Prop :=
     ∃ b : FlagBranchChart A s p,
       fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0)
 
+/-- Fiberwise criticality and the Morse Hessian in centered time/double coordinates. -/
+def IsMorseDoubleHeight (H : FlagSourcePlane → ℝ) : Prop :=
+  deriv (fun r => H (0, r)) 0 = 0 ∧ iteratedDeriv 2 (fun r => H (0, r)) 0 ≠ 0
+
+/-- The derivative of the fixed-time height slope along the triple track.
+F l.578–601 use generic movie changes. At MM6 this derivative tests passage
+through the R2 locus in the double surface (S3-01). -/
+def CrossesDoubleExtremum (H : FlagSourcePlane → ℝ) (r : ℝ → ℝ) : Prop :=
+  deriv (fun u => deriv (fun x => H (u, x)) (r u)) 0 ≠ 0
+
 /-- A regular R2 event occurs on a smooth time fiber and is a nondegenerate
 critical point of the height on that fiber. -/
 def regularDouble {A : FlagFamily M} (q : A.multiple 2) : Prop :=
   (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
   ∃ d : FlagDoubleTimeChart A q,
-    deriv (fun r => d.chart.height A 0 (0, r)) 0 = 0 ∧
-    iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0
+    IsMorseDoubleHeight (d.chart.height A 0)
+
+/-- At an ordinary MM8, the resolved internal double is regular in time
+and has nonhorizontal height. On the pair consisting of the branch source
+and the separate source, fixed-time incidence is regular and restricted
+height is Morse. Fixed-time Whitney transversality tests the raw projection
+before odd division (F l.587–601, S3-01d). -/
+def ordinaryMixedPassage {A : FlagFamily M} (s : ℝ) (p q : M) : Prop :=
+  (¬A.IsHeightCritical s p ∧ ¬A.IsHeightCritical s q) ∧
+  A.IsTransverseHeightBranch s p ∧
+  (∃ b : FlagBranchChart A s p, b.IsTransverseSheet q ∧
+    fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∧
+  ∃ d : A.multiple 2, d.val = (s, ![p, q]) ∧ A.IsRegularMultipleAtTime s ![p, q] ∧
+    ∃ D : FlagDoubleTimeChart A d, IsMorseDoubleHeight (D.chart.height A 0)
+
+/-- A triple crosses the critical locus on its selected pair (F l.578–601,
+Bar-Natan Fig. 12). Both charts use elapsed outer time. The fixed injection
+identifies the same two actual sources throughout the triple germ. -/
+def mm6Passage {A : FlagFamily M} (q : A.multiple 3) : Prop :=
+  A.IsRegularTripleAtTime q.val.1 q.val.2 ∧
+  (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
+  ∃ pick : Fin 2 ↪ Fin 3,
+    let d : A.multiple 2 := ⟨(q.val.1, q.val.2 ∘ pick),
+      q.property.1.comp pick.injective, fun i j => q.property.2 (pick i) (pick j)⟩
+    ∃ D : FlagDoubleTimeChart A d, ∃ T : FlagStratumChart (A.multiple 3) q ℝ,
+      ∃ r : ℝ → ℝ, r 0 = 0 ∧ ContDiffAt ℝ ∞ r 0 ∧
+        (∀ᶠ u in 𝓝 0, T.time u = q.val.1 + u ∧
+          (D.chart.chart (u, r u)).val.2 = (T.chart u).val.2 ∘ pick) ∧
+        IsMorseDoubleHeight (D.chart.height A 0) ∧ CrossesDoubleExtremum (D.chart.height A 0) r ∧
+        ∀ pair : Fin 2 ↪ Fin 3, range pair ≠ range pick →
+          A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)
+
+/-- The incidence-only part of MM6 used before S3-01b (F l.578–601).
+It locates a triple containing a regular R2, with no condition on its motion. -/
+def containsDoubleExtremum {A : FlagFamily M} (q : A.multiple 3) : Prop :=
+  ∃ d : A.multiple 2, d.val.1 = q.val.1 ∧ range d.val.2 ⊆ range q.val.2 ∧ regularDouble d
+
+/-- Recover the original incidence witness from a transverse MM6 (F l.578–601). -/
+theorem mm6Passage.containsDoubleExtremum {A : FlagFamily M} {q : A.multiple 3}
+    (h : mm6Passage q) : containsDoubleExtremum q :=
+  let ⟨_, sheets, pick, D, _, _, _, _, _, morse, _⟩ := h
+  ⟨_, rfl, range_comp_subset_range (pick : Fin 2 → Fin 3) q.val.2,
+    (fun i => sheets (pick i)), D, morse⟩
 
 /-- A usual elementary event, with actual participating source points. -/
 def IsOrdinary {A : FlagFamily M} (c : FlagConfiguration A) : Prop :=
@@ -355,51 +488,60 @@ def branchKind {A : FlagFamily M} (c : FlagConfiguration A)
     ¬A.IsHeightCritical c.parameter p ∧
     ∃ b : FlagBranchChart A c.parameter p, condition b.reduced
 
-/-- A Morse critical point of time on the double locus, with regular height. -/
+/-- The raw branch equations and their actual reduced boundary fold at MM1/2
+(F l.587–601). The sign distinguishes the two real confluences. -/
+def branchConfluence {A : FlagFamily M} (c : FlagConfiguration A)
+    (sign : ℝ → Prop) : Prop :=
+  ∃ p, (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p ∧
+    ¬A.IsHeightCritical c.parameter p ∧ A.IsRegularFamilyBranch c.parameter p ∧
+    ∃ b : FlagBranchChart A c.parameter p, b.reduced.IsBranchFold ∧
+      sign (deriv (fun σ => fderiv ℝ b.reduced.time (σ, 0) (1, 0)) 0 *
+        fderiv ℝ b.reduced.time 0 (0, 1))
+
+/-- A Morse critical point of time on the double locus, with regular height
+and non-null constant-height tangent (F l.587–601, MM3/4). -/
 def doubleConfluence {A : FlagFamily M} (c : FlagConfiguration A)
     (condition : (FlagSourcePlane → ℝ) → Prop) : Prop :=
-  ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+  ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q ∧
     (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
     ∃ d : FlagStratumChart (A.multiple 2) q FlagSourcePlane,
-      fderiv ℝ d.time 0 = 0 ∧ fderiv ℝ (d.height A 0) 0 ≠ 0 ∧ condition d.time
+      fderiv ℝ d.time 0 = 0 ∧ fderiv ℝ (d.height A 0) 0 ≠ 0 ∧ condition d.time ∧
+        ∀ v ≠ 0, fderiv ℝ (d.height A 0) 0 v = 0 → flagHessian d.time 0 v ≠ 0
 
 /-- The source Morse point either lies at a branch or projects onto another sheet. -/
 def mixedMorse {A : FlagFamily M} (c : FlagConfiguration A) (branch : Bool)
     (condition : (FlagSourcePlane → ℝ) → FlagSourcePlane → Prop) : Prop :=
   ∃ p, A.IsHeightCritical c.parameter p ∧
     condition (A.heightInChart p c.parameter) (chartAt FlagSourcePlane p p) ∧
-    if branch then (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p
+    if branch then (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p ∧
+      A.MorseBranchRegular c.parameter p
     else ∃ q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
       A.projection c.parameter p = A.projection c.parameter q ∧
       ¬A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
-      ¬A.IsHeightCritical c.parameter q
+      ¬A.IsHeightCritical c.parameter q ∧ A.MorseSheetRegular c.parameter ![p, q]
 
 /-- Membership in the analytic exceptional set, with geometric incidence
 and chart tests. The predicates describe the participating germs, before the
 normal-form and movie-identity theorems (F l.599–601). -/
 def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind → Prop
-  | .branchConfluenceElliptic =>
-      c.branchKind fun b => b.IsBranchFold ∧
-        0 < deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1)
-  | .branchConfluenceHyperbolic =>
-      c.branchKind fun b => b.IsBranchFold ∧
-        deriv (fun σ => fderiv ℝ b.time (σ, 0) (1, 0)) 0 * fderiv ℝ b.time 0 (0, 1) < 0
+  | .branchConfluenceElliptic => c.branchConfluence (0 < ·)
+  | .branchConfluenceHyperbolic => c.branchConfluence (· < 0)
   | .doubleConfluenceElliptic => c.doubleConfluence fun t => FlagDefinite t 0
   | .doubleConfluenceHyperbolic => c.doubleConfluence fun t => FlagIndefinite t 0
   | .tripleConfluence =>
-      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q ∧
+        (∀ pair : Fin 2 ↪ Fin 3, A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)) ∧
         ∃ d : FlagStratumChart (A.multiple 3) q ℝ,
           deriv d.time 0 = 0 ∧ iteratedDeriv 2 d.time 0 ≠ 0 ∧ deriv (d.height A 0) 0 ≠ 0
   | .tripleAtDoubleExtremum =>
-      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
-        ∃ d : A.multiple 2, d.val.1 = c.parameter ∧ range d.val.2 ⊆ range q.val.2 ∧
-          regularDouble d
-  | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ mm6Passage q
+  | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal ∧
+      ∀ p ∈ c.sources, A.IsTransverseHeightBranch c.parameter p
   | .branchThroughSheet =>
       ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
         A.projection c.parameter p = A.projection c.parameter q ∧
         A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
-        ∃ b : FlagBranchChart A c.parameter p, b.IsTransverseSheet q
+        ordinaryMixedPassage (A := A) c.parameter p q
   | .doubleHeightCusp =>
       ∃ q : A.multiple 2, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
         (∀ i, ¬A.IsBranch c.parameter (q.val.2 i) ∧ ¬A.IsHeightCritical c.parameter (q.val.2 i)) ∧
@@ -407,7 +549,8 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
   | .quadruple =>
       ∃ q : A.multiple 4, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q
   | .heightBirthDeath =>
-      ∃ p, (c.sources : Set M) = {p} ∧ A.IsHeightBirthDeath c.parameter p
+      ∃ p, (c.sources : Set M) = {p} ∧ A.IsHeightBirthDeath c.parameter p ∧
+        ¬A.IsBranch c.parameter p
   | .branchAtHeightExtremum => c.mixedMorse true FlagDefinite
   | .branchAtHeightSaddle => c.mixedMorse true FlagIndefinite
   | .sheetAtHeightExtremum => c.mixedMorse false FlagDefinite
@@ -501,9 +644,50 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
     ∀ b : FlagBranchChart A s p,
       (fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∨
         b.reduced.IsBranchFold ∨ b.reduced.IsHorizontal
+  /-- Test every counted branch/separate coincidence, including candidates that
+  would fail the ordinary-branch or mixed Morse minors (F l.587–601). -/
   branch_through_sheet_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ q ∈ A.core,
     p ≠ q → A.IsBranch s p → ¬A.IsBranch s q → A.projection s p = A.projection s q →
-    ∃ b : FlagBranchChart A s p, b.IsTransverseSheet q
+    FlagConfiguration.ordinaryMixedPassage (A := A) s p q
+  /-- Every triple containing an R2 on the counted core has transverse MM6 passage
+  (F l.578–601). This retains the incidence-only candidates in the genericity test. -/
+  mm6_passage : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → FlagConfiguration.containsDoubleExtremum q →
+      FlagConfiguration.mm6Passage q
+  /-- Test the raw projection minors at every counted reduced boundary fold
+  (F l.587–601), even if the physical incidence is nontransverse. -/
+  branch_fold_rank : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ b : FlagBranchChart A s p,
+    b.reduced.IsBranchFold → A.IsRegularFamilyBranch s p
+  /-- A fold of triple time must retain three crossing still pairs (F l.599–601). -/
+  triple_fold_pairs : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → ∀ d : FlagStratumChart (A.multiple 3) q ℝ,
+    deriv d.time 0 = 0 → ∀ pair : Fin 2 ↪ Fin 3,
+      A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)
+  /-- A scalar birth–death on the counted core has immersive projection
+  (F l.587–601, MM11). -/
+  birth_death_immersed : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    A.IsHeightBirthDeath s p → ¬A.IsBranch s p
+  /-- A height-critical projection branch on the counted core has ordinary
+  MM12/13 rank, also at candidates failing the tests (F l.599–601). -/
+  morse_branch_regular : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    A.IsHeightCritical s p → A.IsBranch s p → A.MorseBranchRegular s p
+  /-- Horizontal resolved events require Whitney rank before odd division
+  (F l.599–601, MM7). -/
+  horizontal_branch_regular : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    ¬A.IsHeightCritical s p → ∀ b : FlagBranchChart A s p,
+      b.reduced.IsHorizontal → A.IsTransverseHeightBranch s p
+  /-- At a mixed height critical point the actual double height is Morse,
+  including when the critical sheet is a saddle (F l.599–601, MM14/15). -/
+  morse_sheet_regular : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → A.IsHeightCritical q.val.1 (q.val.2 0) →
+    A.MorseSheetRegular q.val.1 q.val.2
+  /-- At a double confluence the Hessian of outer time on its stratum is
+  nonzero along the constant-height tangent (F l.599–601, MM3/4). -/
+  confluence_height_tangent : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) →
+    ∀ d : FlagStratumChart (A.multiple 2) q FlagSourcePlane, fderiv ℝ d.time 0 = 0 →
+    ∀ v : FlagSourcePlane, v ≠ 0 → fderiv ℝ (d.height A 0) 0 v = 0 →
+      flagHessian d.time 0 v ≠ 0
   finite_exceptional : (univ : Set (ExceptionalPoint A)).Finite
   separated_exceptional_times : Injective (fun q : ExceptionalPoint A => q.parameter)
 

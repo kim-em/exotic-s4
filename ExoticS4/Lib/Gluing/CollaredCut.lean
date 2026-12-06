@@ -96,13 +96,11 @@ def endDepth : Side → Icc (-C.width) C.width
 def endInBand (side : Side) : C(S.carrier, S.carrier × Icc (-C.width) C.width) :=
   ⟨fun x => (x, C.endDepth side), continuous_id.prodMk continuous_const⟩
 
-/-- The band datum between its two actual framed, lifted configurations (F l.229–236,
-254–262, 943–965). The ambient extension makes the band a transverse tangle in the
-face. Its boundary reads the entire specified lift on each end. -/
-structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
-  /-- The oriented band and its defining normal germ in product coordinates. -/
-  surface : SurfaceData (S.carrier × Icc (-C.width) C.width)
-  regular : ∃ A : SurfaceData X, ∃ hole : Set X,
+/-- An ordered defining germ on the strip extends as a regular framed
+tangle in the ambient face and meets both end faces transversely
+(F l.229–236, 254–262). -/
+abbrev BandRegular (surface : SurfaceData (S.carrier × Icc (-C.width) C.width)) : Prop :=
+    ∃ A : SurfaceData X, ∃ hole : Set X,
     IsFramedSurface A hole ∧ Disjoint hole (Subtype.val '' Set.range C.placeBand) ∧
       Movie.TransverseLevel A cut.f 0 ∧
       (∀ side z, (C.placeBand (C.endInBand side z) : X) ∈ A.carrier →
@@ -111,6 +109,14 @@ structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
           ((mfderiv (𝓡 4) 𝓘(ℝ, E2) A.f x).prod
             ((mfderiv (𝓡 4) 𝓘(ℝ, ℝ) cut.f x).prod (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) S.g x)))) ∧
       surface = A.pullback (fun z => (C.placeBand z : X))
+
+/-- The band datum between its two actual framed, lifted configurations (F l.229–236,
+254–262, 943–965). The ambient extension makes the band a transverse tangle in the
+face. Its boundary reads the entire specified lift on each end. -/
+structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
+  /-- The oriented band and its defining normal germ in product coordinates. -/
+  surface : SurfaceData (S.carrier × Icc (-C.width) C.width)
+  regular : C.BandRegular surface
   /-- The Thom trivialization on the full joining strip. -/
   lift : FramedLift T surface
   germ_neg : surface.pullback (C.endInBand .neg) = p.germ
@@ -176,6 +182,19 @@ structure Reading {T : ThomModel} (t : CutTangle cut T) (p : S.LiftedEndpoints T
   negative : Reads (C.placeBank .neg) t.lift neg.lift
   positive : Reads (C.placeBank .pos) t.lift pos.lift
   identityBand : Reads C.placeBand t.lift (p.lift.pullback ⟨Prod.fst, continuous_fst⟩)
+
+/-- A tangle meeting the joining strip has a nonempty endpoint profile in any
+product-collared reading. This is the obstruction to using the vacuum band at
+a crossed slot in the coend of F l.254–266 and X l.7624–7628. -/
+theorem Reading.nonempty_profile {T : ThomModel} {t : CutTangle cut T}
+    {p : S.LiftedEndpoints T} {neg : S.PieceTangle .neg p} {pos : S.PieceTangle .pos p}
+    (h : C.Reading t p neg pos) (z : S.carrier × Icc (-C.width) C.width)
+    (hz : C.placeBand z ∈ t.surface.carrier) : p.ends.points.Nonempty :=
+  ⟨z.1, show z.1 ∈ (p.ends.points : Set S.carrier) from
+    p.carrier_eq ▸ (show z.1 ∈ p.germ.carrier from
+      show z ∈ (p.germ.pullback Prod.fst).carrier from
+        (congrArg SurfaceData.carrier h.identityBand.surface_eq) ▸
+          (show z ∈ (t.surface.pullback C.placeBand).carrier from hz))⟩
 
 /-- Two full paths with the same restrictions on the collared pieces coincide
 (F l.943–965). In particular the joining-strip path is needed in addition to the

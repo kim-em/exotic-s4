@@ -55,7 +55,8 @@ private theorem boundary_apply (i : ℕ) (x : Chains P) :
       rw [boundary_incl_succ, incl_apply_same, incl_apply_same]
     · rw [boundary_incl_succ, incl_apply_ne P hn, incl_apply_ne P (by omega), map_zero]
 
-private theorem d_apply_length (i : ℕ) (x : Chains P) :
+/-- The total differential at length `i` only uses lengths `i` and `i+1`. -/
+theorem d_apply_length (i : ℕ) (x : Chains P) :
     (show Chains P from (complex P).d x) i =
       (show Layer P i from (layerComplex P i).d (x i)) + boundaryLayer P i (x (i + 1)) := by
   change ((internalD P + boundary P) x) i = _
@@ -75,7 +76,8 @@ private theorem deg_apply_length {h q : ℤ} {x : Chains P}
   · rw [incl_apply_ne P hn]
     exact zero_mem _
 
-private theorem exists_cutoff (x : Chains P) : ∃ n : ℕ, ∀ i, n ≤ i → x i = 0 := by
+/-- Every normalized trace chain has finite length support. -/
+theorem exists_cutoff (x : Chains P) : ∃ n : ℕ, ∀ i, n ≤ i → x i = 0 := by
   classical
   exact ⟨x.support.sup id + 1, fun i hi => DFinsupp.notMem_support_iff.mp fun hi' =>
     (Nat.not_succ_le_self i) (hi.trans' (Nat.succ_le_succ (Finset.le_sup (f := id) hi')))⟩
