@@ -180,9 +180,10 @@ private def annulusPolar {a b : ℝ} (ha : 0 ≤ a) :
       ((continuous_norm.comp continuous_subtypeVal).subtype_mk _)
   continuous_invFun := by fun_prop
 
-private theorem euler_prodAnnulus {X : Type} [TopologicalSpace X] {n : ℤ}
+/-- A circular annulus factor gives Euler characteristic zero (X l.712–715). -/
+theorem euler_prodAnnulus {X : Type} [TopologicalSpace X] {n : ℤ}
     (h : HasEulerCharacteristic ℚ X n) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
-    HasEulerCharacteristic ℚ (X × ↥(annulus a b)) 0 := by
+    HasEulerCharacteristic ℚ (X × {z : ℂ // a < ‖z‖ ∧ ‖z‖ < b}) 0 := by
   let : ContractibleSpace (Ioo a b) := (convex_Ioo a b).contractibleSpace (nonempty_Ioo.mpr hab)
   let e : X × ↥(annulus a b) ≃ₜ Circle × (X × Ioo a b) :=
     ((Homeomorph.refl X).prodCongr (annulusPolar ha)).trans

@@ -140,7 +140,7 @@ theorem strand_embedding : IsSmoothEmbedding (𝓡 1) 𝓘(ℝ, ℂ × ℝ) ∞ 
 
 /-- The crossing circle is smoothly embedded in its horizontal plane. -/
 theorem crossing_embedding : IsSmoothEmbedding (𝓡 1) 𝓘(ℝ, ℂ × ℝ) ∞ crossing :=
-  smoothEmbedding_of_recovery (g := fun q ↦ q.1 + 1) 
+  smoothEmbedding_of_recovery (g := fun q ↦ q.1 + 1)
     ((show ContDiff ℝ ∞ (fun z : ℂ ↦ (z - 1, (0 : ℝ))) by fun_prop).contMDiff.comp
       contMDiff_coe_sphere)
     ((show ContDiff ℝ ∞ (fun q : ℂ × ℝ ↦ q.1 + 1) by fun_prop).contMDiff) (by simp [crossing])

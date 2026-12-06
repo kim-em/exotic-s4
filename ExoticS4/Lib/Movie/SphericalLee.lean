@@ -98,7 +98,7 @@ normalized endpoints (F l.1294–1306). -/
 theorem leeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
     (h : (G.toSyntax ℓ ℓ' q).step m n) : Cx.Homotopic (M.leeChain φ m) (M.leeChain φ n) :=
   Cx.Homotopic.map (FoamCat.readSpecialization P φ)
-    (Cx.Homotopic.comp_left (M.raw_homotopic_of_step h) _)
+    (Cx.Homotopic.comp_left (M.rawMap_homotopic_of_step h) _)
 
 /-- The specialized movie preserves the homological degree of a vacuum label
 (F l.203–210, 1272–1283). -/

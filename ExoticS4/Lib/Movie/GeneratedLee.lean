@@ -58,7 +58,7 @@ maps, including their target normalization (F l.1272–1283, 1294–1303). -/
 theorem generatedLeeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
     (step : (G.toSyntax ℓ ℓ' q).step m n) :
     Cx.Homotopic (M.generatedLeeChain φ h m) (M.generatedLeeChain φ h n) :=
-  (Cx.Homotopic.comp_left (M.raw_homotopic_of_step step) _).map (generatedLeeFunctor φ h)
+  (Cx.Homotopic.comp_left (M.rawMap_homotopic_of_step step) _).map (generatedLeeFunctor φ h)
 
 /-- Relative isotopy preserves the Lee action on generated labels. Each
 presentation is normalized at its own exterior degree (F l.1294–1306). -/
