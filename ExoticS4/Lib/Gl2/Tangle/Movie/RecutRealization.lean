@@ -29,11 +29,12 @@ variable {R : Type} [CommRing R] {P : Gl2.Pigments R} {k : Type}
 `evaluate` is supplied by the geometric implementation, independently of `r`. -/
 structure RecutRealization (T : LocalTemplates P k Label) {C : Type}
     {B : DiagramBoundary C} (D E : FramedDiagram P k B) (n m : ℤ)
-    (r : MovieTool.CubeRecut ((FoamCat.shiftCx n).obj D.diagram.complex)
-      ((FoamCat.shiftCx m).obj E.diagram.complex))
-    (evaluate : AdditionalTemplate T B .planarIsotopy D E →
-      ((FoamCat.shiftCx n).obj D.diagram.complex ⟶
-        (FoamCat.shiftCx m).obj E.diagram.complex)) where
+    {K L : Cx (FoamCat P k C)} (r : MovieTool.CubeRecut K L)
+    (evaluate : AdditionalTemplate T B .planarIsotopy D E → (K ⟶ L)) where
+  /-- Exact source normalization, including a written shift by zero if needed. -/
+  source : K = (FoamCat.shiftCx n).obj D.diagram.complex
+  /-- Exact target normalization; no arbitrary endpoint isomorphism is accepted. -/
+  target : L = (FoamCat.shiftCx m).obj E.diagram.complex
   /-- Chosen actual oriented/framed path in the geometric template implementation. -/
   geometry : AdditionalTemplate T B .planarIsotopy D E
   /-- The geometric cylinder realizes exactly the finite signed recut cylinder. -/
