@@ -54,6 +54,7 @@ import ExoticS4.Lib.Annular.IdentityBandCut
 import ExoticS4.Lib.Annular.IdentityBandGluing
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.LabelGeneration
+import ExoticS4.Lib.Annular.MatchingCupAdjoints
 import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.MeridionalBankFaces
 import ExoticS4.Lib.Annular.MeridionalCut
@@ -79,6 +80,7 @@ import ExoticS4.Lib.Annular.RadialBoundary
 import ExoticS4.Lib.Annular.RadialClosure
 import ExoticS4.Lib.Annular.RadialClosureDG
 import ExoticS4.Lib.Annular.RadialGradedMate
+import ExoticS4.Lib.Annular.RadialReflectedAdjunction
 import ExoticS4.Lib.Annular.RadialWire
 import ExoticS4.Lib.Annular.RationalTensor
 import ExoticS4.Lib.Annular.RealizationProjection
@@ -748,6 +750,7 @@ import ExoticS4.Lib.Interfaces.Gl2Disk
 import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
+import ExoticS4.Lib.Lasagna.CapExteriorConnected
 import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
 import ExoticS4.Lib.Lasagna.Filling
@@ -1389,6 +1392,7 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSectionGroup
 import ExoticS4.Paper.Manifold.CapExteriorMeridians
+import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionLongitude
