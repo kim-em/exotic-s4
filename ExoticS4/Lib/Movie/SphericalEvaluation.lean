@@ -2,6 +2,8 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
+public import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
+public import ExoticS4.Lib.Movie.CollarTurn
 public import ExoticS4.Lib.Movie.Contracts
 public import ExoticS4.Lib.Movie.LinkPole
 public import ExoticS4.Lib.Movie.SphericalCobordism
@@ -38,6 +40,57 @@ The relation must retain the actual carrier and normal framing. -/
 abbrev SphericalLinkRealization (P : Gl2.Pigments R) (k : Type) (B : DiagramBoundary Empty) :=
   (ℓ : FramedLink) → LinkPole ℓ → FramedDiagram P k B → Prop
 
+/-- The changed clips of a spherical move share a placed exterior and the same
+attaching movies (F l.582–605). Factorization holds for every evaluation of the
+actual words, allowing different parenthesizations of the same composition. -/
+structure SphericalLocalMove {D E : FramedDiagram P k B} (m n : FramedMovie T D E) where
+  /-- Boundary ports of the clip. -/
+  Port : Type
+  /-- The common exterior of both clips. -/
+  exterior : DiagramContext P k Port Empty
+  source : Diagram P k Port
+  target : Diagram P k Port
+  left : Gl2.Tangle.Movie (TemplateEvent T) source target
+  right : Gl2.Tangle.Movie (TemplateEvent T) source target
+  before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram (exterior.plug source)
+  after : Gl2.Tangle.Movie (TemplateEvent T) (exterior.plug target) E.diagram
+  left_word : ∀ (evaluate : ∀ {C : Type} {X Y : Diagram P k C},
+    TemplateEvent T X Y → (X.complex ⟶ Y.complex)),
+    m.rawMap evaluate =
+      (before.then ((Gl2.Tangle.Movie.inContext exterior left).then after)).map evaluate
+  right_word : ∀ (evaluate : ∀ {C : Type} {X Y : Diagram P k C},
+    TemplateEvent T X Y → (X.complex ⟶ Y.complex)),
+    n.rawMap evaluate =
+      (before.then ((Gl2.Tangle.Movie.inContext exterior right).then after)).map evaluate
+
+namespace SphericalLocalMove
+
+variable {D E : FramedDiagram P k B} {m n : FramedMovie T D E}
+  (S : SphericalLocalMove m n)
+  {eventMap : ∀ {C : Type} {X Y : Diagram P k C},
+    TemplateEvent T X Y → (X.complex ⟶ Y.complex)}
+
+/-- A signed homotopy of the actual local readings survives the outer context
+and the two attaching movies (F l.599–605, 1272–1275). -/
+theorem homotopic (h : Cx.Homotopic (S.left.map eventMap) (S.right.map eventMap)) :
+    Cx.Homotopic (m.rawMap eventMap) (n.rawMap eventMap) := by
+  simpa only [S.left_word eventMap, S.right_word eventMap, Gl2.Tangle.Movie.map_then] using
+    (((Gl2.Tangle.Movie.inContext_homotopic eventMap S.exterior S.left S.right h).comp_left
+      (S.after.map eventMap)).comp_right (S.before.map eventMap))
+
+/-- Use the independent signed reference comparisons in the common endpoint chart.
+The transport convention is `source.inv ≫ reading ≫ target.hom` (F l.1272–1302). -/
+theorem homotopic_of_chart {U V : Cx (FoamCat P k S.Port)}
+    {source : S.source.complex ≅ U} {target : S.target.complex ≅ V}
+    {refLeft refRight : U ⟶ V}
+    (comparison : Gl2.Tangle.Movie.SignedEvaluatorComparison source target
+      (S.left.map eventMap) (S.right.map eventMap) refLeft refRight Cx.Homotopic)
+    (reference : Cx.Homotopic refLeft refRight) :
+    Cx.Homotopic (m.rawMap eventMap) (n.rawMap eventMap) :=
+  S.homotopic (comparison.homotopic reference)
+
+end SphericalLocalMove
+
 /-- Geometry of presentations on fixed source and target diagrams (GM.1–GM.4,
 F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
 structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
@@ -67,6 +120,9 @@ structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoun
     represents m S → q = quantumDegree S
   /-- A specified local comparison between actual presentations. -/
   move : ∀ {ℓ ℓ' q}, SphericalMove → Presentation ℓ ℓ' q → Presentation ℓ ℓ' q → Prop
+  /-- The local clips are specified by geometric realization before evaluating their maps. -/
+  localMove : ∀ {ℓ ℓ' q kind} {m n : Presentation ℓ ℓ' q}, kind ≠ .sweepAround → move kind m n →
+    SphericalLocalMove (film m) (film n)
   presents : ∀ (ℓ ℓ') (S : SphericalCobordism ℓ ℓ'), ∃ m : Presentation ℓ ℓ' (quantumDegree S),
     represents m S
   complete : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'} {m n : Presentation ℓ ℓ' q},
@@ -97,55 +153,75 @@ theorem syntax_sound (q : ℤ) : (G.toSyntax ℓ ℓ' q).Sound SphericalCobordis
 
 end SphericalMovieGeometry
 
-/-- A spherical change of projection can replace the realized K.7 loop by the stationary
-cylinder within the same movie. The two comparisons retain the chosen attaching words
-and the actual signed maps (F l.1294–1302, MWW Theorem 1.1). -/
+/-- A spherical change of projection replaces the actual GM.4 meridional
+collar turn by the stationary cylinder (F l.590–598, MWW Lemma 4.11). The K.7
+transfer can use a different presentation with signed endpoint comparison. -/
 structure SphericalSweepComparison (eventMap : ∀ {C : Type} {D E : Diagram P k C},
     TemplateEvent T D E → (D.complex ⟶ E.complex))
     {D E : FramedDiagram P k B} (m n : FramedMovie T D E) where
-  /-- The K.7 front and back transfers of the realized sweep. -/
+  /-- The closed diagram of the fixed framed link in the collar. -/
+  collar : Diagram P k Empty
+  /-- The movie read in the complement of the meridional pole track. -/
+  turn : Gl2.Tangle.Movie (TemplateEvent T) collar collar
+  before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram collar
+  after : Gl2.Tangle.Movie (TemplateEvent T) collar E.diagram
+  withTurn : Cx.Homotopic (m.rawMap eventMap) ((before.then (turn.then after)).map eventMap)
+  withoutTurn : Cx.Homotopic (n.rawMap eventMap) ((before.then after).map eventMap)
+  /-- The K.7 front and back transfers of the sweep. -/
   pair : SweepAround.TransferPair (TemplateEvent T)
-  /-- The part of the movie leading into the sweep. -/
-  before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram pair.right
-  /-- The part of the movie following the sweep. -/
-  after : Gl2.Tangle.Movie (TemplateEvent T) pair.right E.diagram
-  withSweep : Cx.Homotopic (m.rawMap eventMap)
-    (before.map eventMap ≫ pair.loop.map eventMap ≫ after.map eventMap)
-  withoutSweep : Cx.Homotopic (n.rawMap eventMap) (before.map eventMap ≫ after.map eventMap)
+  endpoint : Cx.HEquiv collar.complex pair.right.complex
+  realizes_sweep : Cx.Homotopic (turn.map eventMap)
+    (endpoint.hom ≫ pair.loop.map eventMap ≫ endpoint.inv)
   k7 : pair.IdentityLaw eventMap
 
-/-- The K.7 chain homotopy survives the two attaching words. -/
+/-- The signed GM.4 collar identity survives the two attaching words. -/
 theorem SphericalSweepComparison.homotopic {eventMap : ∀ {C : Type} {D E : Diagram P k C},
     TemplateEvent T D E → (D.complex ⟶ E.complex)}
     {D E : FramedDiagram P k B} {m n : FramedMovie T D E}
     (S : SphericalSweepComparison eventMap m n) :
-    Cx.Homotopic (m.rawMap eventMap) (n.rawMap eventMap) := by
-  refine S.withSweep.trans ((?_ : Cx.Homotopic _ _).trans S.withoutSweep.symm)
-  simpa only [Category.id_comp] using
-    (Cx.Homotopic.comp_left S.k7 (S.after.map eventMap)).comp_right (S.before.map eventMap)
+    Cx.Homotopic (m.rawMap eventMap) (n.rawMap eventMap) :=
+  S.withTurn.trans ((collarTurn_between_readings eventMap S.before S.turn S.after
+    (collarTurn_eval_eq_id eventMap S.turn S.pair S.endpoint S.realizes_sweep S.k7)).trans
+      S.withoutTurn.symm)
 
-/-- The named inputs from the signed evaluator (mmA), the recut (mmB), Reidemeister map (rmaps),
-Carter–Saito (mmC) and sweep-around (K.7) comparisons. These apply to the actual framed words
-from the geometric presentation, with no projective ambiguity (F l.1272–1302). -/
+/-- A normalized event map takes the actual local template at its original
+endpoints (F l.1272–1283). Its geometric model and framing shift are available
+before forgetting the surrounding framed movie. -/
+abbrev LocalTemplates.SignedEvaluator (T : LocalTemplates P k Label) :=
+  ∀ {C : Type} {boundary : DiagramBoundary C} {kind : AdditionalKind Label}
+    {D E : FramedDiagram P k boundary},
+    AdditionalTemplate T boundary kind D E → (D.diagram.complex ⟶ E.diagram.complex)
+
+/-- Evaluate the erased event with the same normalized local template map. -/
+def LocalTemplates.SignedEvaluator.eventMap (evaluator : T.SignedEvaluator)
+    {C : Type} {D E : Diagram P k C} (event : TemplateEvent T D E) : D.complex ⟶ E.complex :=
+  match event with
+  | .additional _ model => evaluator model
+
+/-- The local signed evaluator and its comparisons for recuts, Reidemeister
+changes, Carter–Saito moves and the meridional collar (F l.1272–1302). -/
 structure SignedSphericalMovies {realizesLink : SphericalLinkRealization P k B}
     (G : SphericalMovieGeometry T B realizesLink) where
-  /-- The signed evaluation of the additional framed local templates. -/
-  eventMap : ∀ {C : Type} {D E : Diagram P k C},
-    TemplateEvent T D E → (D.complex ⟶ E.complex)
-  recut : ∀ {ℓ ℓ' q} {m n : G.Presentation ℓ ℓ' q}, G.move .recut m n →
-    Cx.Homotopic ((G.film m).rawMap eventMap) ((G.film n).rawMap eventMap)
-  reidemeister : ∀ {ℓ ℓ' q} {m n : G.Presentation ℓ ℓ' q}, G.move .reidemeister m n →
-    Cx.Homotopic ((G.film m).rawMap eventMap) ((G.film n).rawMap eventMap)
-  carterSaito : ∀ {ℓ ℓ' q} {m n : G.Presentation ℓ ℓ' q}, G.move .carterSaito m n →
-    Cx.Homotopic ((G.film m).rawMap eventMap) ((G.film n).rawMap eventMap)
+  evaluator : T.SignedEvaluator
+  /-- Compare the independently placed local readings with the same signed evaluator. -/
+  localComparison : ∀ {ℓ ℓ' q kind} {m n : G.Presentation ℓ ℓ' q}
+    (notSweep : kind ≠ .sweepAround) (h : G.move kind m n),
+    let S := G.localMove notSweep h
+    Cx.Homotopic (S.left.map (LocalTemplates.SignedEvaluator.eventMap evaluator))
+      (S.right.map (LocalTemplates.SignedEvaluator.eventMap evaluator))
   sweepAround : ∀ {ℓ ℓ' q} {m n : G.Presentation ℓ ℓ' q}, G.move .sweepAround m n →
-    Nonempty (SphericalSweepComparison eventMap (G.film m) (G.film n))
+    Nonempty (SphericalSweepComparison (LocalTemplates.SignedEvaluator.eventMap evaluator)
+      (G.film m) (G.film n))
 
 namespace SignedSphericalMovies
 
 variable {realizesLink : SphericalLinkRealization P k B}
   {G : SphericalMovieGeometry T B realizesLink} (M : SignedSphericalMovies G)
   {ℓ ℓ' : FramedLink}
+
+/-- The same evaluator used by the local comparisons and the spherical map. -/
+abbrev eventMap {C : Type} {D E : Diagram P k C} (event : TemplateEvent T D E) :
+    D.complex ⟶ E.complex := LocalTemplates.SignedEvaluator.eventMap M.evaluator event
 
 /-- A presented cobordism evaluates via the signed evaluator and reduced foam Hom. -/
 def evaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
@@ -159,13 +235,11 @@ theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
   obtain ⟨kind, hkind⟩ := h
   apply FoamCat.Reduced.mapFromShift_homotopic Diagram.vacuum
   apply Cx.Homotopic.comp_left
-  cases kind with
-  | recut => exact M.recut hkind
-  | reidemeister => exact M.reidemeister hkind
-  | carterSaito => exact M.carterSaito hkind
-  | sweepAround =>
+  by_cases hs : kind = .sweepAround
+  · subst kind
     obtain ⟨comparison⟩ := M.sweepAround hkind
     exact comparison.homotopic
+  · exact (G.localMove hs hkind).homotopic (M.localComparison hs hkind)
 
 /-- A normalized reading adds its exterior quantum degree to the input bidegree. -/
 theorem evaluate_mem {q : ℤ} (m : G.Presentation ℓ ℓ' q)
