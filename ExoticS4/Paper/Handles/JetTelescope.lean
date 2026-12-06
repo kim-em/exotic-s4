@@ -43,24 +43,42 @@ def jetStageMap {V W : GComplex k} (f : GComplex.Hom V W) (r : ℕ) :
   comm := f.comm
   deg_le _ _ _ hx := f.deg_le _ _ hx
 
-/-- The transition at an actual collar placement. Even for a sewn category the
-degree-zero transition only uses postcomposition by that placed cycle
-(X l.6051–6063, l.8003–8014). -/
-def FirstJet.placedNext (j : FirstJet C) (F : DGFunctor C D) (b : C.Obj) (a : D.Obj) (r : ℕ) :
-    GComplex.Hom (jetStage (D.Hom a (F.obj b)) r)
-      (jetStage (D.Hom a (F.obj b)) (r + 1)) where
-  f := D.compL a (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b))
+/-- The transition on a coefficient module at an actual collar placement
+(X l.6051–6063, l.7624–7632). The stage shift makes the first-jet action a
+degree-zero map while leaving the differential unchanged. -/
+def FirstJet.placedLeftNext (j : FirstJet C) (F : DGFunctor C D) (L : D.LeftModule)
+    (b : C.Obj) (r : ℕ) :
+    GComplex.Hom (jetStage (L.obj (F.obj b)) r) (jetStage (L.obj (F.obj b)) (r + 1)) where
+  f := L.actL (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b))
   comm := LinearMap.ext fun x => by
     have hdeg := (F.map b b).deg_le _ _ (j.degree b)
     have hclosed := (F.map b b).map_closed (j.closed b)
-    change D.compL a (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b))
-      ((D.Hom a (F.obj b)).d x) =
-        (D.Hom a (F.obj b)).d (D.compL a (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b)) x)
-    rw [D.d_compL, hclosed, map_zero, LinearMap.zero_apply, zero_add,
+    change L.actL (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b))
+      ((L.obj (F.obj b)).d x) =
+        (L.obj (F.obj b)).d (L.actL (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b)) x)
+    rw [L.d_actL, hclosed, map_zero, LinearMap.zero_apply, zero_add,
       (D.Hom (F.obj b) (F.obj b)).sgn_deg (-2) 2 _ hdeg]
     norm_num
-  deg_le h q x hx := D.compL_mem a (F.obj b) (F.obj b)
+  deg_le _ _ _ hx := L.actL_mem (F.obj b) (F.obj b)
     ((F.map b b).deg_le _ _ (j.degree b)) hx (by omega) (by omega)
+
+/-- Reading a coefficient map at the placed collar commutes with the first-jet
+transition. This applies to the actual cap map once it has been supplied
+(X l.6051–6063, l.7624–7632). -/
+theorem FirstJet.placedLeftNext_natural {E : DGCat k} (j : FirstJet C) (F : DGFunctor C D)
+    (G : DGFunctor D E) {L : D.LeftModule} {L' : E.LeftModule}
+    (φ : L.Hom (G.restrictLeft L')) (b : C.Obj) (r : ℕ)
+    (x : (jetStage (L.obj (F.obj b)) r).V) :
+    (jetStageMap (φ.app (F.obj b)) (r + 1)).f ((j.placedLeftNext F L b r).f x) =
+      (j.placedLeftNext (F.comp G) L' b r).f ((jetStageMap (φ.app (F.obj b)) r).f x) :=
+  φ.app_actL (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b)) x
+
+/-- The Hom-complex transition is the transition on a representable
+(X l.8003–8014). -/
+def FirstJet.placedNext (j : FirstJet C) (F : DGFunctor C D) (b : C.Obj) (a : D.Obj) (r : ℕ) :
+    GComplex.Hom (jetStage (D.Hom a (F.obj b)) r)
+      (jetStage (D.Hom a (F.obj b)) (r + 1)) :=
+  j.placedLeftNext F (D.yoneda a) b r
 
 /-- Every placement comparison commutes with a transition, including for both
 incident slots of (13.1), X l.7997–8014. -/

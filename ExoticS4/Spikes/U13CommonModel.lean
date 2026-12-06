@@ -20,7 +20,6 @@ variable {k : Type} [Field k]
 set_option allowUnsafeReducibility true in
 attribute [local reducible] GComplex.unit GComplex.ofModule
 
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
 private def leftScalar (V : GComplex k) : Hom ((unit k).tensor V) V where
