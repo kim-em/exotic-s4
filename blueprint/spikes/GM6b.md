@@ -623,9 +623,23 @@ contraction. Unrestricted independent three-cap rounding remains open.
    construction to the chosen small roundings does not prove this
    comparison for other positions.
 
-**Remaining obligation.** The concrete calculation realizes the local
-foam marking in the product kernels. For arbitrary caps, the bar relation
-is already proved for all module classes. To use it on two actual
+**Arbitrary exterior coefficients.** Let a dg functor send the shifted
+local webs and their foams to the actual seam category. At the equator
+the upper mark is the cap action on an exterior class $m$, and the lower
+mark is the cup action on an exterior class $x$. Balance moves the cup
+to the upper side. The module action law and functoriality identify the
+two upper actions with the action of the placed composite sphere. The
+undotted composite gives zero for all $m,x$. With an ordinary dot and
+the standard Morse phases, the result is the original lower-index
+pairing of $m$ and $x$. In the shaded sign convention of
+`Web.phase_sphere`, the result gains a minus sign for each negative Morse
+phase and for a dual dot. Both cuts acquire the same sign. The computation
+applies to nonrepresentable caps and does not require the exterior pairing
+to be nonzero.
+[Placed sphere calculation](../../ExoticS4/Spikes/PlacedRoundingBirth.lean)
+
+**Remaining obligation.** The product foams give an explicit local
+calculation. Its transport above takes a dg placement as input. To use it on two actual
 roundings one must identify the two bank marks with the two module
 actions on a *single* marked strip, including the reflected side band if
 there are external ends. The fields of `MarkedCutCaps` give functions on
