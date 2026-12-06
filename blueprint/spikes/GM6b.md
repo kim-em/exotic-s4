@@ -267,6 +267,36 @@ unrounded cut of a single filling. The graph construction covers profiles
 in one chart, while comparison of independently rounded marked
 presentations still requires a reduction to these charts.
 
+## Admitted reading balls on the regular ball-free sheet
+
+At a sheet point in an open set clear of the input holes, complete the two
+ordered framing functions to smooth ambient coordinates by choosing a
+complement to their differential. The inverse function theorem gives a
+chart. Correct its orientation in the tangent plane and shrink by a
+positive scalar. Throughout the resulting ball of radius two the defining
+map is exactly `r • (z₁,z₃)`, and the sheet is its zero set. The movie
+height is `z₂`. Thus the same chart aligns the full framing and gives a
+regular graphical endpoint on the closed unit ball. Such unit-ball
+interiors cover every compact part of the ball-free sheet by finitely
+many members. [Lean proof](../../ExoticS4/Lib/Movie/AdaptedReadingBall.lean)
+
+Every protected contact in one such ball lies in a product patch with
+the same straight spatial profile. Its projected tangent is the first
+still axis. The projection is injective on physical contacts, including
+contacts in different patches. The graphical endpoint theorem and
+padded recut theorem then admit both ends of a relative motion supported
+in the chart whenever it fixes an open neighbourhood of the closed
+collar and the exterior labels are compatible. On overlaps the two
+scaled ordered normal functions agree pointwise, even off the sheet.
+
+For F 587–601 a preassigned motion can meet the input holes or have
+support larger than a single adapted chart. A finite spatial cover of its
+initial sheet does not give a sequence of motions each supported in a
+chart adapted to its own initial endpoint. A change of local coordinates
+also changes the reading sphere and the labelled cut presentation.
+Transporting these readings through the actual shell, with the prescribed
+recuts, remains a separate T4b/T4c obligation.
+
 ## From a global product bend to finitely many chart comparisons
 
 F 601–605 first uses the ordinary marking on local arrows, then identifies
