@@ -36,7 +36,7 @@ theorem RegularFlagSlice.of_injective_projection
     double := fun q hs hq => (noMultiple q hs hq (i := 0) (j := 1) (by decide)).elim
     triple := fun q hs hq => (noMultiple q hs hq (i := 0) (j := 1) (by decide)).elim
     regular_multiple_at_time := fun k hk _ q hs hq =>
-      (noMultiple q hs hq (i := ⟨0, Nat.succ_pos k⟩) (j := ⟨1, by omega⟩)
+      (noMultiple q hs hq (i := ⟨0, Nat.succ_pos k⟩) (j := ⟨1, Nat.lt_succ_of_le hk⟩)
         (fun h => Nat.zero_ne_one (congrArg Fin.val h))).elim
     no_quadruple := fun q hs hq => noMultiple q hs hq (i := 0) (j := 1) (by decide)
     distinct_heights := fun c _ hc _ h _ _ => False.elim <| h.elim
