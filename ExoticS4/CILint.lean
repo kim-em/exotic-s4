@@ -900,4 +900,8 @@ import ExoticS4.Topology.Pi1.Lemma21
 import ExoticS4.Topology.Pi1.Presentation
 import ExoticS4.Topology.Pi1.Triviality
 
+import ExoticS4.Paper.PageEstimate.MarkedCollar
+import ExoticS4.Paper.PageEstimate.PointedCounit
+import ExoticS4.Paper.PageEstimate.TestSupport
+
 /-! Import every project module for one complete environment-linter pass. -/

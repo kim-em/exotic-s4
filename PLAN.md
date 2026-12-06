@@ -98,7 +98,7 @@ are added here.
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing`. Fixed-cut evaluation in-progress (U02), TRL 3 ([spike](blueprint/spikes/U02.md)) | II.5-II.21 | XL |
 | C9 | `AnnularTheory k` | `Paper/Annular{,Closure}.lean` | `exists_annularComparison` (construction scaffolding); `exists_annularTheory` is its projection; also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL; interface repaired in #630, geometric construction open |
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
-| C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL; in-progress (U12 marked collar and counit comparisons), TRL 4 for the marked page construction. [U12](blueprint/spikes/U12.md) checks one hoop row in both orientations, TRL 5. |
+| C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL; in-progress (U12), TRL 5 for the tested collar, pointed layers and support implications, TRL 4 for the geometric realizations. [U12](blueprint/spikes/U12.md) checks one hoop row in both orientations, TRL 5. |
 | C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and five dependent components (C9 enters through C10) | XL; in-progress (U17). [FAIL](blueprint/spikes/U17.md), faithful joint witness TRL 2–3. Fixed-input record assembly and marked square checked; first missing map is the signed ball marking on this disk theory |
 
 ### Endgame scope reduction (Astra Section 3 A/C)
@@ -634,6 +634,8 @@ III.10 invariant weight retraction supplies the positive-degree comparison (arcA
 III.10 finite rotation, compatibility with arc pullback, and its tangent eigenvalue are proved (arcA #434).
 
 III.10 finite relative comparison and characteristic-zero assembly proved (arcA #478, arcB #502).
+
+The algebraic C11 comparisons in [U12](blueprint/spikes/U12.md) are at TRL 5. The relative collar comparison preserves the reflected vacuum action, and specifying the regular inclusion on one bar gives both tested layer comparisons. The paired-sweep upper bound and same-bidegree truncation detection follow from the stated tested inputs. The actual annular actions, normalized counit, paired sweep and ordinary truncation tower remain at TRL 4.
 
 ### Part IV (X Sections 11-13) and end-game
 
