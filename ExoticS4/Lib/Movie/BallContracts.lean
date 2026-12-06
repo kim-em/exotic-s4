@@ -105,7 +105,8 @@ a defining equation through the collars are constructed here with the
 specified framing and full protected collar equation (F l.582–598). -/
 private theorem exists_labelledBallFilling_of_framedSheet {B : Type} [TopologicalSpace B]
     [ChartedSpace (Fin 2 → ℝ) B] [IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ B]
-    {q : B → E4} (hq : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4) ∞ q)
+    {q : B → E4} (hB : IsEmpty B ∨ Nonempty B)
+    (hq : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4) ∞ q)
     {A : B → E4 →L[ℝ] E2}
     (hA : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, E4 →L[ℝ] E2) ∞ A)
     (hAtan : ∀ b, (A b).comp (mvfderiv 𝓘(ℝ, Fin 2 → ℝ) q b) = 0)
@@ -139,7 +140,7 @@ private theorem exists_labelledBallFilling_of_framedSheet {B : Type} [Topologica
     exact ⟨hKchart i ⟨y, hy, rfl⟩,
       framedAt_of_radial_input hclosed hmiss (subset_iUnion (fun i => chart i '' Metric.ball 0 1) i)
         (hchart i) (hcollar i) hy⟩
-  cases isEmpty_or_nonempty B with
+  cases hB with
   | inl h =>
     let S : SurfaceData E4 := ⟨carrier, P⟩
     have hS : IsFramedSurface S (⋃ i, chart i '' ball 0 1) :=
@@ -189,7 +190,8 @@ theorem exists_ballFilling_of_framedSheet {B : Type} [TopologicalSpace B]
       (F.surface.f =ᶠ[𝓝ˢ K] P) ∧
       Nonempty (RegularContinuation F.surface (⋃ i, F.chart i '' ball 0 1)) := by
   obtain ⟨F, hcarrier, hframe, hEq, hcont, _⟩ := exists_labelledBallFilling_of_framedSheet
-    hq hA hAtan hAsurj hO hqO hV hK hKV hP hPA n chart link label hchart hdisjoint hclosed
+    (Or.inr inferInstance) hq hA hAtan hAsurj hO hqO hV hK hKV hP hPA
+    n chart link label hchart hdisjoint hclosed
     hmiss hinner hboundary hKchart hcollar hend
   exact ⟨F, hcarrier, hframe, hEq, hcont⟩
 
@@ -243,7 +245,8 @@ theorem exists_ballFilling_of_normalMap {B : Type} [TopologicalSpace B]
       (hO.inter hV).mem_nhds ⟨hqO (mem_range_self b), hb⟩
     let h : N =ᶠ[𝓝 (q b)] P := hnear.mono fun _ hx => hEq hx
     ⟨h.eq_of_nhds.symm.trans (hzero b), h.fderiv_eq.symm⟩
-  exact exists_labelledBallFilling_of_framedSheet hq hsmooth htan hrank hO hqO hV hK hKV hP hPA
+  exact exists_labelledBallFilling_of_framedSheet (isEmpty_or_nonempty B)
+    hq hsmooth htan hrank hO hqO hV hK hKV hP hPA
     n (fun i => (balls i).chart) (fun i => (balls i).link) (fun i => (balls i).label)
     (fun i => (balls i).isBallChart) hdisjoint hclosed hmiss hinner hboundary hKchart hcollar hend
 

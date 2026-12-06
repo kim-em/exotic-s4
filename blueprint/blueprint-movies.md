@@ -889,8 +889,10 @@ overlap. In `BallContracts.lean`, `exists_ballFilling_of_normalMap` differentiat
 that overlap equality and derives the smooth ordered covectors on the embedded
 interior. `BallReadings.lean` applies it to both kinds of data. The construction
 retains the actual carrier, input charts, dependent tags and entire protected
-equation, and gives the regular continuation. When the interior is empty the
-radial germs suffice for every carrier point.
+equation, and gives the regular continuation. The movie adapter also protects
+the entire read band and uses the framed extension for the interior outside that
+band. The cap adapter reads the pasted sheet through the open overlap. When the
+interior is empty the radial germs suffice for every carrier point.
 
 `BallMovieTargets` applies to the Euclidean `BallFilling` model. Its
 `presents` field starts from an existing filling. The converse supplies the
