@@ -88,8 +88,14 @@ theorem oneLetter_faces (x : DualNumber ℂ) :
 (-1,2), detected by the preceding augmentation. -/
 private abbrev letters := ((GComplex.ofModule (k := ℂ) (Fin 2 → ℂ)).shift).qshift 2
 
-private def alpha : letters.V := ![1, 0]
-private def front : letters.V := ![0, 1]
+/-- Record the constant coefficient on each seam after the transverse
+augmentation. On length one this kills the incoming face by `oneLetter_faces`. -/
+private def markedLetters (a f : DualNumber ℂ) : letters.V :=
+  let u : DualNumber ℂ := TrivSqZeroExt.inr 1
+  ![(PantsCuts.rowAugment u (a, 0)).fst, (PantsCuts.rowAugment u (f, 0)).fst]
+
+private def alpha : letters.V := markedLetters 1 0
+private def front : letters.V := markedLetters 0 1
 
 private theorem letter_deg (x : letters.V) : x ∈ letters.deg (-1) 2 := by
   exact GComplex.mem_ofModule_deg_zero _ x
@@ -119,7 +125,7 @@ private theorem caps : barCap alpha front = 1 ∧ exchangedCap = 1 := by
     barCap_apply x y
   have swapped := GComplex.koszul_tmul letters letters (letter_deg alpha) (letter_deg front)
   rw [exchangedCap, swapped, map_zsmul, cap, barCap_apply]
-  norm_num [alpha, front]
+  norm_num [alpha, front, markedLetters, PantsCuts.rowAugment]
 
 private instance : Invertible (2 : ℂ) := invertibleOfNonzero two_ne_zero
 
@@ -211,7 +217,9 @@ theorem incompatible_readings :
     fiberScalar exchangedCap literalCurl = 0 ∧
     fiberScalar (barCap front alpha) (curl (k := ℂ) pigments true) = -2 ∧
     (ExoticS4.Annular.FiberSign.windingSign 1 1 : ℤ) • fiberCut.2 = -2 := by
-  have reversed : barCap front alpha = -1 := by rw [barCap_apply]; norm_num [front, alpha]
+  have reversed : barCap front alpha = -1 := by
+    rw [barCap_apply]
+    norm_num [front, alpha, markedLetters, PantsCuts.rowAugment]
   norm_num [fiberScalar, literalCurl_eq, caps.2, curl_eq, reversed, fiberValue,
     ExoticS4.Annular.FiberSign.windingSign, ExoticS4.Annular.FiberSign.flip, Fin.sum_univ_succ]
 
