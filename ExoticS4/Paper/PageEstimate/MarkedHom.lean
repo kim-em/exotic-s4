@@ -1,9 +1,8 @@
-/-
-The reflected vacuum action on the link Homs used to test a page.
--/
 module
 
 public import ExoticS4.Lib.Homological.RelativeBound
+
+/-! # The reflected vacuum action on page tests -/
 
 @[expose] public section
 

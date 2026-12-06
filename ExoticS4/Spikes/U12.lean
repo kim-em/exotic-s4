@@ -2,6 +2,8 @@ module
 
 public import ExoticS4.Paper.PageEstimate.Interfaces
 
+/-! # The surviving hoop row and its support interface -/
+
 @[expose] public section
 
 namespace ExoticS4.Spikes.U12
