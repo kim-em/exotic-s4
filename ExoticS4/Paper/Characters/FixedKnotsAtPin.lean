@@ -99,4 +99,26 @@ theorem satellite_knot_piece_characters_eq_pin [IsAlgClosed L] [CharZero L]
     (active_companion_square_trace_constant hodd (ρ.comp (satelliteCompanionHom p)) hBM hμ w
       (HC.generic w))⟩
 
+/-- The two one-knot pin conclusions give the fixed-piece condition for all
+non-free pieces of the two knot bars, in the indexing of the external family. -/
+theorem satellite_fixed_pieces_of_knot_pins {L : Type} [Field L]
+    (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
+    (pin₁ : SatelliteKnotGroup p₁ →* SL₂ L) (pin₂ : SatelliteKnotGroup p₂ →* SL₂ L) :
+    let B := satelliteBarGroups p₁ p₂ hp₁ hp₂
+    ∀ r : ∀ i, ExternalWord B i → RatFunc L,
+      ((∀ w, r 0 (.piece 1 w) = RatFunc.C (tr (pin₁ (satelliteLinkHom p₁ w)) ^ 2)) ∧
+       (∀ w, r 0 (.piece 2 w) = RatFunc.C (tr (pin₁ (satelliteCompanionHom p₁ w)) ^ 2))) →
+      ((∀ w, r 1 (.piece 1 w) = RatFunc.C (tr (pin₂ (satelliteLinkHom p₂ w)) ^ 2)) ∧
+       (∀ w, r 1 (.piece 2 w) = RatFunc.C (tr (pin₂ (satelliteCompanionHom p₂ w)) ^ 2))) →
+      ∀ (i : Fin 2) (j : Fin 3) (w : B.piece i.castSucc j), j ≠ 0 →
+        ∃ c : L, r i.castSucc (.piece j w) = RatFunc.C c := by
+  intro B r h₁ h₂ i j
+  fin_cases i <;> fin_cases j <;> intro w hj
+  · exact (hj rfl).elim
+  · exact ⟨_, h₁.1 w⟩
+  · exact ⟨_, h₁.2 w⟩
+  · exact (hj rfl).elim
+  · exact ⟨_, h₂.1 w⟩
+  · exact ⟨_, h₂.2 w⟩
+
 end ExoticS4.Characters
