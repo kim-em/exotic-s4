@@ -461,6 +461,10 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 ### Part III (X Sections 7-10)
 
+The III.10 weight stabilization and finite-jet colimit passage are proved.
+The rank-two conclusion still requires the finite equivariant comparison of Step B.
+See the [ArcGroup status](ExoticS4/Lib/ArcGroup/STATUS.md) for the current interface.
+
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | III.1 | see H table | | | | | | | |
