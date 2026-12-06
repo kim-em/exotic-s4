@@ -70,7 +70,9 @@ def IsFramedCurve (f : FramedCurveMaps IM IN M N) : Prop :=
 The rays have the standard one-sided collar germ. -/
 structure SourceCollars (IM : ModelWithCorners ℝ ℝ H)
     (M : Type*) [TopologicalSpace M] [ChartedSpace H M] (ι : Type*) where
+  /-- The boundary points, labelled by the ends in the prescribed profile. -/
   endpoint : ι ≃ {x : M // IM.IsBoundaryPoint x}
+  /-- The inward source coordinate at each end. -/
   ray : ι → C^∞⟮𝓡∂ 1, unitInterval; IM, M⟯
   ray_zero : ∀ i, ray i 0 = endpoint i
   collar : ∀ i, IsSmoothEmbedding (𝓡∂ 1) IM ∞ (ray i)
@@ -79,7 +81,9 @@ structure SourceCollars (IM : ModelWithCorners ℝ ℝ H)
 at input spheres and longitudinal at the output or the cut banks. -/
 structure TargetCollars (IN : ModelWithCorners ℝ V K)
     (N : Type*) [TopologicalSpace N] [ChartedSpace K N] [IsManifold IN 1 N] (ι : Type*) where
+  /-- The marked product ray that starts at the end of the exterior tangle. -/
   ray : ι → C^∞⟮𝓡∂ 1, unitInterval; IN, N⟯
+  /-- The ordered tangent representatives of the marked frame along the target ray. -/
   frame : ι → Fin 2 → C^∞⟮𝓡∂ 1, unitInterval; IN.tangent, TangentBundle IN N⟯
   frame_base : ∀ i j t, (frame i j t).proj = ray i t
 
