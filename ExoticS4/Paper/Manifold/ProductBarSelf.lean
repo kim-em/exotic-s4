@@ -86,12 +86,14 @@ private def selfArcChart :
     apply (TauCeti.ContMDiff.subtypeVal_comp_iff selfArc _).mp
     exact contMDiff_circleExp.comp ((contMDiff_const (c := Real.pi / 3)).mul contMDiff_subtypeVal)
 
-private def sheetSign (horizontal : Bool) : ℝ := if horizontal then 1 else -1
+/-- The horizontal self circle lies on the positive sheet, the vertical one on the negative sheet. -/
+@[expose] def sheetSign (horizontal : Bool) : ℝ := if horizontal then 1 else -1
 
-private theorem sheetSign_sq (horizontal : Bool) : sheetSign horizontal ^ 2 = 1 := by
+theorem sheetSign_sq (horizontal : Bool) : sheetSign horizontal ^ 2 = 1 := by
   cases horizontal <;> norm_num [sheetSign]
 
-private def selfAxes (horizontal : Bool) :
+/-- Put the coordinate along the self circle first and its transverse coordinate second. -/
+@[expose] def selfAxes (horizontal : Bool) :
     (Circle × Circle) ≃ₘ⟮(𝓡 1).prod (𝓡 1), (𝓡 1).prod (𝓡 1)⟯ (Circle × Circle) :=
   if horizontal then Diffeomorph.refl ((𝓡 1).prod (𝓡 1)) _ ∞
   else Diffeomorph.prodComm (𝓡 1) (𝓡 1) Circle Circle ∞
@@ -261,6 +263,29 @@ theorem selfCuff_vertical_torus (u : Circle) :
     (selfCuff false u).val.val.1 = (1, u) := by
   rw [selfCuff_torus]
   rfl
+
+/-- On its sheet, a self cuff is the locus where the transverse torus coordinate is one. -/
+theorem mem_range_selfCuff (horizontal : Bool) (p : RoundedBoundary) :
+    p ∈ range (selfCuff horizontal) ↔
+      p ∈ signedSheet (sheetSign horizontal) ∧ (selfAxes horizontal p.val.val.1).2 = 1 := by
+  have hSheet (u : Circle) : selfCuff horizontal u ∈ signedSheet (sheetSign horizontal) :=
+    ((selfStripDiffeomorph horizontal).symm (u, 0)).property.1
+  constructor
+  · rintro ⟨u, rfl⟩
+    exact ⟨hSheet u, by rw [selfCuff_torus, Diffeomorph.apply_symm_apply]⟩
+  · rintro ⟨hp, h⟩
+    let u := (selfAxes horizontal p.val.val.1).1
+    let e := signedSheetDiffeomorph (sheetSign horizontal) (sheetSign_sq horizontal)
+    have he : e ⟨selfCuff horizontal u, hSheet u⟩ = e ⟨p, hp⟩ := by
+      apply Subtype.ext
+      simp only [e, signedSheetDiffeomorph_apply_val]
+      rw [selfCuff_torus]
+      apply (selfAxes horizontal).injective
+      change selfAxes horizontal ((selfAxes horizontal).symm (u, 1)) =
+        selfAxes horizontal p.val.val.1
+      rw [Diffeomorph.apply_symm_apply]
+      exact Prod.ext rfl h.symm
+    exact ⟨u, congrArg Subtype.val (e.injective he)⟩
 
 /-- Each of the two sheets is path connected, by its identification with the punctured torus. -/
 theorem signedSheet_isPathConnected (sign : ℝ) (hSign : sign ^ 2 = 1) :
