@@ -75,8 +75,11 @@ private theorem tensor_eventually_lifts {W V : GComplex k} {U : ℕ → GComplex
 /-- An exhaustive sequence of dg submodules, presented by injective maps to
 the total module (X l.5837–5839, 6004–6007). -/
 structure LeftModule.Filtration (L : C.LeftModule) where
+  /-- The finite stages with the inherited module action. -/
   stage : ℕ → C.LeftModule
+  /-- The module maps between successive stages. -/
   next : ∀ n, (stage n).Hom (stage (n + 1))
+  /-- The inclusion of each stage into the total module. -/
   incl : ∀ n, (stage n).Hom L
   incl_next : ∀ n a x, ((incl (n + 1)).app a).f (((next n).app a).f x) =
     ((incl n).app a).f x
@@ -237,8 +240,11 @@ end LeftModule.Filtration
 /-- The reflected exhaustive sequence of dg submodules
 (X l.5172–5173, 5837–5839). -/
 structure RightModule.Filtration (M : C.RightModule) where
+  /-- The finite stages with the inherited module action. -/
   stage : ℕ → C.RightModule
+  /-- The module maps between successive stages. -/
   next : ∀ n, (stage n).Hom (stage (n + 1))
+  /-- The inclusion of each stage into the total module. -/
   incl : ∀ n, (stage n).Hom M
   incl_next : ∀ n a x, ((incl (n + 1)).app a).f (((next n).app a).f x) =
     ((incl n).app a).f x
