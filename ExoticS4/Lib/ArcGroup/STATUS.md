@@ -13,12 +13,15 @@ in degree 0 and vanishes in positive degrees.
 | `H⁰ = k` for every bialgebra (`rationalCohomologyZeroIso`) | `Basic.lean` |
 | Constant groups `SL₂`, `PGL₂` have no higher cohomology in char 0 | `Basic.lean` |
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
-| Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
-| Step A prerequisites: comparison of the two Hochschild complexes, cofree and injective acyclicity, induction from linearly reductive subgroups | `Reduction/` (see its `STATUS.md`) |
+| Theorem `AnnularTheory.lemma_7_9` supplies the characteristic-zero PGL₂ clause | `Paper/Annular.lean` |
+| Step A: Shapiro's lemma for comodule cohomology and chain homotopy equivalence / quasi-isomorphism from `cochainComplex k O(L⁺G) k` to constant-group-invariant Hochschild cochains `(O(K₁)^{⊗•})^G` (`arcStepAHomotopyEquiv`, `arcStepACohomologyIso`, plus `SL₂` and `PGL₂` in char 0) | `Reduction/` (see its `STATUS.md`) |
+| Step W: finite jet pullbacks, fixed-weight stabilization, and the passage to the arc complex | `Reduction/JetWeights.lean`, `Reduction/JetWeightComparison.lean` |
+| Step B: all-degree finite comparisons on invariant weights for both rank-two groups | `Reduction/RankTwoRelativeComparison.lean`, `Reduction/RankTwoArcCohomology.lean` |
 | Step C: `relativeCurrentCohomologyVanishes : RelativeCurrentCohomologyVanishes k` for `k` a field of characteristic zero | `CurrentCohomology.lean` (statement), `RelativeVanishing.lean` (proof) |
 | Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
-Lemma 7.9 itself is **not proved**.
+The characteristic-zero case of Lemma 7.9 is proved by `cohomologyOfRankTwoArcs` in
+`Reduction/RankTwoArcCohomology.lean` over any characteristic-zero field.
 
 ## Route (characteristic zero)
 
@@ -26,14 +29,15 @@ The paper's proof (X l.4833-4909) uses coherent cohomology of lattice varieties 
 We use an algebraic route instead. Write `G` for `SL₂` or `PGL₂`, `𝔤 = 𝔰𝔩₂`, `L⁺G = G[[u]]`,
 `K₁ = ker(L⁺G → G)` and `𝔫 = u 𝔤[u]`.
 
-**Step W (weights).** Loop rotation `u ↦ t u` makes `O(L⁺G)` and its Hochschild complex
-`ℕ`-graded; the weight `w` part only involves the jet group `J_N G` for `N > w`. Weight 0 is the
-Hochschild complex of `G`, already known to be acyclic in positive degrees. So it is enough to
-show that each weight `w > 0` part is acyclic. This is the paper's fixed-weight stabilisation
-(X l.4892-4901), and is why finite jet groups (whose cohomology is nonzero) do not obstruct.
-Needed: the `𝔾ₘ`-action on the arc Hopf algebra (Tau Ceti has coordinate changes acting on arcs,
-`LoopGroup/CoordinateAction`), and that the Hochschild complex of a colimit Hopf algebra is the
-colimit of Hochschild complexes.
+**Step W (weights).** Rotation by `u ↦ 2u` distinguishes the nonnegative weights in
+characteristic zero. The coefficient of degree `j` of the universal kernel arc has eigenvalue
+`2 ^ j`. These coefficients generate the coordinate algebra. A coefficient of degree at most
+`N` pulls back from the finite kernel `K₁/K_{N+1}`, and the finite pullbacks are injective for
+formally smooth groups. Pure tensors add weights. Thus every weight-`w` kernel cochain pulls
+back from every cutoff `N ≥ w`, and every cochain pulls back from some finite cutoff. The fixed
+cochains retain this decomposition by the Reynolds retraction, which commutes with rotation.
+This formalizes the coefficient cutoff and direct sum in X lines 4898–4909 of the local text.
+The vanishing argument uses acyclicity in the stabilized weight pieces.
 
 **Step A (reduction to `K₁`).** `L⁺G = K₁ ⋊ G` (`ker_positiveLoopEvalZero`,
 `constantPositiveLoop`) and `G` is linearly reductive, so `H^n(L⁺G, k) = H^n(K₁, k)^G`.
@@ -132,13 +136,17 @@ The steps:
    `exists_relativeCochain_d_eq` (a relative cocycle `ω` of degree `n + 1` is
    `d (½ ∂ (weightInv 0 ω))`), and `relativeCurrentCohomologyVanishes`.
 
-Step C is complete. Step A has checked cofree/injective coefficient acyclicity and
-acyclicity of induction from linearly reductive subgroups in `Reduction/` (see `Reduction/STATUS.md`); the Shapiro
-comparison with actual Hochschild cochains and concrete kernel identifications are still open.
-`Reduction/Homogeneous.lean` constructs an exact equivariant homogeneous resolution for an
-abstract comodule algebra; `Reduction/Shapiro.lean` proves Shapiro for fixed complexes of injective
-resolutions under an explicit exact-induction hypothesis. Neither instantiates the arc kernel.
-Step B is being developed separately by arcB.
+Steps A and C are complete (`Reduction/KernelCochains.lean` proves `arcStepAHomotopyEquiv`,
+`arcStepA_quasiIso`, and `arcStepACohomologyIso`, plus Shapiro's lemma on actual comodule
+cohomology in `Reduction/Shapiro.lean`; see `Reduction/STATUS.md`).
+Step W is proved in `Reduction/`. Step B compares `fixedJetWeightComplex k H w w`
+with `jetWeightRelativeComplex k (w + 1) w`. The source consists of finite
+cochains whose arc pullback is invariant and has weight `w`. The tangent
+identification is `Unipotent/CurrentJetTangent.lean`, and
+`Reduction/ConstantLieInvariants.lean` checks that mapped invariant cochains
+are annihilated by the constant Lie algebra in every degree. The restricted
+comparison is a quasi-isomorphism by the finite retraction and Step C in
+positive degrees, and by the comparison of scalar cochains in degree zero.
 
 ## What steps A and B must deliver, given step C as proved
 

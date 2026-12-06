@@ -1,11 +1,12 @@
 /-
-Concrete curl movie events in the framed convention (paper F l.1272–1283).
+Concrete Reidemeister movie events in the framed convention (paper F l.1272–1283).
 -/
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 
 /-!
@@ -16,12 +17,13 @@ The four R1 and four R2 events use the actual chain maps of `CurlMaps`,
 The positive curl removes to shift `1` (F's `q⁻¹`) and the negative curl to shift `-1`.
 Both strand-side insertion/removal clips are exact identities; both curl-side round trips
 are identities up to explicit cap/cup homotopies, also in every presented exterior.
-The antiparallel R2 matching-side round trip is also an exact identity.
+The antiparallel R2 matching-side round trip is also an exact identity. Both
+uniform-sign R3 cases use the explicit maps assembled by `Three`, with both inverse homotopies.
 
 The labels refer to F's mirrored-movie convention (l.1273, 1281–1282). The cut-permutation
 syntax does not itself encode oriented blue crossings, writhe, or normal framings. Geometric
-realization and comparison with the ETW normalization remain obligations. R3 events and
-the complete Carter–Saito movie comparisons are not asserted here.
+realization and comparison with the ETW normalization remain obligations. The other signed R3
+variants and the complete Carter–Saito movie comparisons remain separate.
 -/
 
 @[expose] public noncomputable section
@@ -96,7 +98,7 @@ end ReidemeisterDiagram
 
 open ReidemeisterDiagram
 
-/-- Concrete local events: the four R1 and four R2 directions. -/
+/-- Concrete local events: four R1, four R2 and both directions of each uniform-sign R3. -/
 inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C → Type
   | r1PositiveRemove : ReidemeisterEvent positiveCurl positiveStrand
   | r1PositiveInsert : ReidemeisterEvent positiveStrand positiveCurl
@@ -106,6 +108,14 @@ inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C →
   | r2AntiparallelInsert : ReidemeisterEvent r2Strands antiparallelBigon
   | r2ParallelRemove : ReidemeisterEvent parallelBigon r2Strands
   | r2ParallelInsert : ReidemeisterEvent r2Strands parallelBigon
+  | r3NegativeForward : ReidemeisterEvent (ReidemeisterThree.left false)
+      (ReidemeisterThree.right false)
+  | r3NegativeBackward : ReidemeisterEvent (ReidemeisterThree.right false)
+      (ReidemeisterThree.left false)
+  | r3PositiveForward : ReidemeisterEvent (ReidemeisterThree.left true)
+      (ReidemeisterThree.right true)
+  | r3PositiveBackward : ReidemeisterEvent (ReidemeisterThree.right true)
+      (ReidemeisterThree.left true)
 
 namespace ReidemeisterEvent
 
@@ -119,6 +129,10 @@ def map {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → (D.complex 
   | .r2AntiparallelInsert => FoamCat.RII.antiparallelInclusion
   | .r2ParallelRemove => FoamCat.RII.Parallel.projection
   | .r2ParallelInsert => FoamCat.RII.Parallel.inclusion
+  | .r3NegativeForward => ReidemeisterThree.negativeHom
+  | .r3NegativeBackward => ReidemeisterThree.negativeInv
+  | .r3PositiveForward => ReidemeisterThree.positiveHom
+  | .r3PositiveBackward => ReidemeisterThree.positiveInv
 
 /-- The actual positive-curl insertion followed by removal. -/
 def positiveRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) positiveStrand
@@ -224,6 +238,69 @@ theorem parallelBigonRoundTrip_inContext {C : Type} (H : DiagramContext P k Bool
     Cx.Homotopic (H.map ((parallelBigonRoundTrip (P := P) (k := k)).map map))
       (H.map ((Movie.identity parallelBigon).map map)) :=
   H.map_homotopic map_parallelBigonRoundTrip
+
+/-- Forward then backward on the left negative braid (F l.1272–1283). -/
+def negativeR3LeftRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k))
+    (ReidemeisterThree.left false) (ReidemeisterThree.left false) :=
+  .then (.event .r3NegativeForward) (.event .r3NegativeBackward)
+
+/-- Backward then forward on the right negative braid (F l.1272–1283). -/
+def negativeR3RightRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k))
+    (ReidemeisterThree.right false) (ReidemeisterThree.right false) :=
+  .then (.event .r3NegativeBackward) (.event .r3NegativeForward)
+
+/-- The actual left negative R3 round trip is homotopic to its stationary movie. -/
+theorem map_negativeR3LeftRoundTrip :
+    Cx.Homotopic ((negativeR3LeftRoundTrip (P := P) (k := k)).map map)
+      (𝟙 (ReidemeisterThree.left false).complex) := ReidemeisterThree.negative_hom_inv
+
+/-- The actual right negative R3 round trip uses the other explicit homotopy. -/
+theorem map_negativeR3RightRoundTrip :
+    Cx.Homotopic ((negativeR3RightRoundTrip (P := P) (k := k)).map map)
+      (𝟙 (ReidemeisterThree.right false).complex) := ReidemeisterThree.negative_inv_hom
+
+/-- The left negative R3 inverse homotopy remains valid in every presented exterior. -/
+theorem negativeR3LeftRoundTrip_inContext {C : Type} (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((negativeR3LeftRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity (ReidemeisterThree.left false)).map map)) :=
+  H.map_homotopic map_negativeR3LeftRoundTrip
+
+/-- The right negative R3 inverse homotopy also extends through every exterior. -/
+theorem negativeR3RightRoundTrip_inContext {C : Type} (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((negativeR3RightRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity (ReidemeisterThree.right false)).map map)) :=
+  H.map_homotopic map_negativeR3RightRoundTrip
+/-- Forward then backward on the left positive braid (F l.1272–1283). -/
+def positiveR3LeftRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k))
+    (ReidemeisterThree.left true) (ReidemeisterThree.left true) :=
+  .then (.event .r3PositiveForward) (.event .r3PositiveBackward)
+
+/-- Backward then forward on the right positive braid (F l.1272–1283). -/
+def positiveR3RightRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k))
+    (ReidemeisterThree.right true) (ReidemeisterThree.right true) :=
+  .then (.event .r3PositiveBackward) (.event .r3PositiveForward)
+
+/-- The actual left positive R3 round trip is homotopic to its stationary movie. -/
+theorem map_positiveR3LeftRoundTrip :
+    Cx.Homotopic ((positiveR3LeftRoundTrip (P := P) (k := k)).map map)
+      (𝟙 (ReidemeisterThree.left true).complex) := ReidemeisterThree.positive_hom_inv
+
+/-- The actual right positive R3 round trip uses the other explicit homotopy. -/
+theorem map_positiveR3RightRoundTrip :
+    Cx.Homotopic ((positiveR3RightRoundTrip (P := P) (k := k)).map map)
+      (𝟙 (ReidemeisterThree.right true).complex) := ReidemeisterThree.positive_inv_hom
+
+/-- The left positive R3 inverse homotopy remains valid in every presented exterior. -/
+theorem positiveR3LeftRoundTrip_inContext {C : Type} (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((positiveR3LeftRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity (ReidemeisterThree.left true)).map map)) :=
+  H.map_homotopic map_positiveR3LeftRoundTrip
+
+/-- The right positive R3 inverse homotopy also extends through every exterior. -/
+theorem positiveR3RightRoundTrip_inContext {C : Type} (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((positiveR3RightRoundTrip (P := P) (k := k)).map map))
+      (H.map ((Movie.identity (ReidemeisterThree.right true)).map map)) :=
+  H.map_homotopic map_positiveR3RightRoundTrip
 
 end ReidemeisterEvent
 end ExoticS4.Gl2.Tangle

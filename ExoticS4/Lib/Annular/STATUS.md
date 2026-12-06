@@ -90,30 +90,96 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   homogeneous arrows and the identity-insertion contraction of the **open** raw
   internal/last-face bar complex, in every length. This does not contract the
   cyclic degenerate subcomplex.
+- `Hochschild/UnreducedGrading.lean` establishes the internal direct-sum bigrading,
+  parity, and bidegree `(1,0)` differential on `Unreduced.Chains`, assembling the
+  full unreduced cyclic Hochschild `GComplex` `Unreduced.complex` and the chain
+  inclusion `Unreduced.insertHom`.
+- `Hochschild/CyclicContraction.lean` constructs the explicit cyclic degenerate
+  contracting homotopy `Unreduced.homotopy` under `ScalarWeightZero C` (inserting
+  `Arrow.unit` immediately before the first weight-zero bar letter with alternating
+  sign) and proves the global strong deformation retraction
+  `boundary ∘ₗ homotopy + homotopy ∘ₗ boundary = id - normalize` over any commutative
+  ring `k`. From `boundary_sq` this yields preservation and acyclicity of
+  `degenerates C`, chain-map compatibility of `Unreduced.project` and `(degenerates C).mkQ`,
+  and `GComplex.Hom.QuasiIso` for `insertHom`, `projectHom`, and `mkQHom`.
+- `UnreducedChains.lean` instantiates `ScalarWeightZero` for `Arc₀.dgCat` and
+  `matchingDisk hT r` and exports `unreducedComplex`, `unreducedHomotopy`,
+  `unreduced_contraction`, and the `QuasiIso` equivalences with `complex` and
+  `normalizedComplex`.
+- `CutCoherence.lean` proves reassociation of three cut-stacked webs (`web_assoc`)
+  and constructs the natural degree-zero relabelling isomorphism `objAssocIso`
+  (`objAssocIso_natural`) on `FoamCat` stacking, together with the parallel seam unit
+  `seamUnit`.
+- `IdentityBandCut.lean` proves the coend comparison of X l.1752–1756 in the strict
+  self-gluing model. The coefficient `Hom(1ₚ ⋆ a, b ⋆ 1_q)` is isomorphic to the diagonal
+  disk bimodule by the horizontal unit laws, naturally for both actions. The induced
+  isomorphism of bigraded complexes takes the length-zero closure to its disk coefficient
+  and sends the collared identity to the disk identity. This applies to any supplied
+  `DGBicat`. The current `FoamCat` stacking associator is a relabelling isomorphism.
+  Supplying the horizontal dg actions and strict unit and associativity laws for a disk
+  model requires additional comparison and coherence proofs.
+- `CyclicRecut.lean` gives the two-bank closure of actual planar foam generators and arrows.
+  `closeWeb_stack` and `closeSeam_map_stack` compare sewing both banks with stacking at one
+  bank and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving
+  the cut to the opposite bank, with inverse given by recutting again. The arc-level
+  crossing counts at the two seams differ by a telescoping boundary term, so
+  `winding_rotate` preserves the signed winding of each closed component.
+- `Hochschild/Functoriality.lean` transports the positive chain complex and the relative
+  quotient along dg functors. Transport respects the cyclic differential in every length,
+  both degrees, and the length-zero identity from the unit test. Inverse dg functors induce
+  quasi-isomorphisms.
+- `MatchingFoamCut.lean` applies the inverse reduced foam and `Arc₀` matching dg functors
+  of #357 on the noncrossing matching family. It transfers the scalar-identity property
+  to the actual foam Hom complexes and gives a quasi-isomorphism from their unreduced
+  cyclic complex to the normalized arc complex. `MatchingFoamCutModel.lean` packages this
+  as an `AnnularCutModel` for the algebraic matching foam cut. The S7b calculation in
+  `AnnularUnit.lean` now identifies the image of the empty foam identity with the scalar
+  generator of the zero-foot arc cut.
+
+- `ReducedBand.lean` descends the actual planar stacking pairing to
+  `FoamCat₀`. The maps carry a degree-four parameter relation in either input
+  to the corresponding relation in the glued Hom. The pairing is linear in each
+  variable, acts on finite complexes by the signed `Pairing.tensor` construction,
+  and carries the natural reassociation foam to the reduced category.
+
+- `TraceSpecialization.lean` specializes the entire normalized diagonal bar of any
+  small family of finite foam complexes. The dg functor applies the reduction to
+  both the cyclic coefficient and every bar letter, retaining the length-zero insertion.
+  Its external product commutes with the normalized cyclic shuffle.
+- `ReducedRecut.lean` descends sewing through `T = 0`, transports the signed port
+  potential, and compares the two bank orders by natural inverse cylinders on
+  actual reduced foam morphisms.
+- `Paper/AnnularShadow.lean` proves that the two directional one-core objects
+  cannot both be read through the reduced planar closure. Their planar closures
+  agree, while winding separation and the nonzero weight-zero identity force
+  distinct annular objects.
+
+- `MeridionalCut.lean` constructs the quotient map from the cut disk slab to
+  the solid torus and identifies its fibers, so sewing and cutting invert each
+  other on closed supports with matched banks. Both operations commute with
+  transverse placement. For a string of oriented cut arcs the signed bank
+  count is the degree of its actual sewn longitudinal loop and survives free
+  homotopy and placement. The two single-core orientations realize the same
+  support with degrees (+1) and (-1), and `core_winding_eq_longitude` identifies
+  the combinatorial core winding with the sum of those geometric degrees.
 
 ## Remaining construction and later external input
 
-1. Check preservation of cyclic degenerates using the scalar-identity degree-zero
-   theorem, and contract that cyclic degenerate subcomplex. The unreduced cyclic
-   differential and the open bar contraction above do not yet prove that the
-   existing relative normalized quotient is quasi-isomorphic to the unreduced bar.
-2. Construct the geometric annular dg category from cut presentations. The supplied
-   `PlanarStack` pairing now gives explicit planar stacking, and `core P` retains
-   orientations and the seam. Associativity/unit comparisons for different cut
-   presentations, the annular isotopy quotient, bending and transverse-braiding
-   comparisons remain open. Sewing to `FoamCat ... Empty` discards the seam and
-   supplies only a disk category, so that operation cannot be substituted for the
-   annular category. The all-quantum dg category of cut foam generators alone
-   does not supply the category-valued trace or its shuffle composition.
-3. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
-   matching chains and prove it is a quasi-isomorphism (X l.3980–3993). Merged
-   PR #191 proves an injective graded realization `arcToFoam`, but explicitly
-   leaves its surjectivity, the integral generated-lattice normal form, and the
-   FoamCat₀–Arc₀ equivalence/dg comparison open. It therefore does not yet supply
-   the matching-category equivalence needed here. The length-zero
-   `AnnularComparison` also does not supply the full comparison. No
-   `AnnularCutModel` instance is asserted.
-4. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
+1. Construct the geometric annular dg category / Hom complex from cut presentations.
+   `PlanarStack` and `CutCoherence` supply planar stacking and its natural
+   associativity isomorphism, and `core P` retains orientations and the seam.
+   Natural unit cylinder isomorphisms and the geometric bending and transverse-braiding
+   comparisons remain to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
+   seam and supplies only a disk category, so that operation cannot be substituted
+   for the annular category.
+2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
+   matching chains and prove it is a quasi-isomorphism (X l.3980–3993). The comparison
+   of the reduced matching FoamCat and Arc₀ dg categories is merged in #357, and
+   `matchingFoamCutModel` gives the comparison on their cyclic cut complexes. Connecting
+   the geometric Hom to the matching foam cut still requires geometric cut invariance,
+   the passage from the strict disk trace to the matching generators, and identification
+   of the full normalized tensor bar with the homogeneous cyclic presentation.
+3. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
    embedding and maximal-length cycle bound, X l.3996–4012. They remain external;
    this additional input is not a field or prerequisite of `AnnularCutModel`.
 
@@ -123,5 +189,8 @@ assumed comparison nor moves a missing proof into a new structure field.
 `SeamedWeb.direction_next` only specifies compatible orientation of the input
 presentation; it does not assert an embedding, an isotopy theorem, or a cut formula.
 
-No contradiction in the paper was found. X l.3980–3993 and 4035–4067 invoke geometric
-comparisons not yet proved here; this is an implementation gap, not a counterexample.
+The mixed-color comparison of X l.4406–4418 and the equivariant realization adjunction of
+X l.3890–3896 remain open. S7 verifies bead functionals and S7b verifies the empty matching
+sector. The two-bank recut handles the planar sewing and winding needed in a geometric
+comparison, which still requires the ambient isotopy and categorical gluing arguments.
+No contradiction was found in these passages or in X l.3980–3993 and 4035–4067.

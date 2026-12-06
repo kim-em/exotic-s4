@@ -5,6 +5,8 @@ lasagna diagrams) and the skein lasagna module of an oriented smooth four-manifo
 module
 
 public import ExoticS4.Lib.Lasagna.Filling
+public import ExoticS4.Lib.Lasagna.SignedInputs
+public import Mathlib.Algebra.DirectSum.Module
 
 /-!
 # Lasagna algebras and the skein lasagna module
@@ -33,18 +35,17 @@ MWW Theorem 5.2 states that Khovanov-Rozansky homology is a lasagna algebra, and
 functorial invariant of links in `S³` satisfying monoidality and the sweep-around move extends to
 one; that construction is the interface to `ExoticS4/Lib/Gl2`.
 
-Gradings are not recorded: `H ℓ` is a plain `k`-module. The bigrading of MWW l.1746 can be added
-as extra structure on a lasagna algebra without changing the module.
+The label modules have a homological grading. For homogeneous labels, an input permutation
+multiplies the raw evaluation by its Koszul sign (F l.203–209, 1272–1283). A graft uses the order
+that replaces the substituted ball with the inner block. Order-preserving isotopies and grafts
+work with arbitrary labels.
 
 ## The module
 
-`Skein A W o c` is `S₀(W; L)` of MWW Definition 5.3 (l.1757-1768): the free `k`-module on the
-lasagna fillings of `(W, o)` with boundary condition `c`, modulo
-
-* multilinearity in the labels (MWW l.1747-1748),
-* isotopy rel boundary (`Filling.Isotopic`),
-* ball substitution: `F ∼ F'` when `F'` is obtained from `F` by replacing an input ball labelled
-  `v` by a filling `G` of the ball with `A.ev G = v` (`Filling.IsSubst`).
+`Skein A W o c` is `S₀(W; L)` of MWW Definition 5.3 (l.1757-1768), with the signed
+symmetry of F l.199–210. Its generators are ordered fillings with a tuple of labels.
+The relations are multilinearity, signed isotopy and signed substitution. Multilinearity
+extends the pure homogeneous relations to general input tensors.
 
 Nothing is assumed beyond the definition: a zero lasagna algebra gives a zero module, so
 detection statements have to be made for a specified algebra.
@@ -57,6 +58,40 @@ namespace ExoticS4
 open scoped Manifold ContDiff Topology
 open Metric Set Filter
 
+namespace Filling
+
+open Lasagna.SignedInputs
+
+variable {k : Type} [CommRing k] {H : FramedLink → Type}
+  [∀ ℓ, AddCommGroup (H ℓ)] [∀ ℓ, Module k (H ℓ)]
+  {W : Type} [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W]
+  {o : TauCeti.Manifold.Orientation (𝓡 4) W (Fin 4)} {c : SurfaceData W}
+
+/-- Isotopy of ordered pure tensors (F l.203–207). The geometric identification carries
+the raw labels pointwise. The coefficient transports their tensor to the target order. -/
+inductive SignedIsotopy (grade : ∀ ℓ, ℤ → Submodule k (H ℓ))
+    (F F' : Filling H W o c) : ℤˣ → Prop
+  | ordered {Φ e} (h : F.IsotopicAlong F' Φ e) (he : StrictMono e) : SignedIsotopy grade F F' 1
+  | homogeneous {Φ e} (h : F.IsotopicAlong F' Φ e) (degree : Fin F.n → ℤ)
+      (hd : ∀ j, F.label j ∈ grade (F.link j) (degree j)) :
+      SignedIsotopy grade F F' (signOfPositions degree Fin.val (Fin.val ∘ e))
+
+/-- Ball substitution on ordered pure tensors (F l.207–210, 1294–1302).
+The flat tensor starts in graft order and is transported to the target enumeration.
+The substituted label and inner evaluation are compared by the evaluation or quotient law. -/
+inductive SignedSubst (grade : ∀ ℓ, ℤ → Submodule k (H ℓ))
+    (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
+    (F' : Filling H W o c) : ℤˣ → Prop
+  | ordered (h : F.IsOrderedSubst i G F') : SignedSubst grade F i G F' 1
+  | homogeneous {e} (h : F.IsSubstAlong i G F' e) (outer : Fin F.n → ℤ)
+      (inner : Fin G.n → ℤ) (ho : ∀ j, F.label j ∈ grade (F.link j) (outer j))
+      (hi : ∀ j, G.label j ∈ grade (G.link j) (inner j)) :
+      SignedSubst grade F i G F'
+        (signOfPositions (Sum.elim (fun j => outer j.val) inner)
+          (graftPosition i) (Fin.val ∘ e.symm))
+
+end Filling
+
 /-- **A lasagna algebra** over `k` (MWW Definition 5.1): a functorial link homology for framed
 oriented links in `S³`, with its operations for lasagna diagrams. -/
 structure LasagnaAlgebra (k : Type) [CommRing k] where
@@ -64,19 +99,33 @@ structure LasagnaAlgebra (k : Type) [CommRing k] where
   H : FramedLink → Type
   [addCommGroup : ∀ ℓ, AddCommGroup (H ℓ)]
   [module : ∀ ℓ, Module k (H ℓ)]
+  /-- The homogeneous link homology in homological degree `h`, with all quantum degrees. -/
+  grade : ∀ ℓ, ℤ → Submodule k (H ℓ)
+  grade_internal : ∀ ℓ, DirectSum.IsInternal (grade ℓ)
   /-- The evaluation of a labelled lasagna diagram. -/
   ev : ∀ {ℓ : FramedLink}, BallFilling H ℓ → H ℓ
   ev_update_add : ∀ {ℓ : FramedLink} (G : BallFilling H ℓ) (i : Fin G.n) (v w : H (G.link i)),
     ev (G.updateLabel i (v + w)) = ev (G.updateLabel i v) + ev (G.updateLabel i w)
   ev_update_smul : ∀ {ℓ : FramedLink} (G : BallFilling H ℓ) (i : Fin G.n) (a : k)
     (v : H (G.link i)), ev (G.updateLabel i (a • v)) = a • ev (G.updateLabel i v)
-  ev_isotopic : ∀ {ℓ : FramedLink} (G G' : BallFilling H ℓ), G.Isotopic G' → ev G = ev G'
+  ev_isotopic : ∀ {ℓ : FramedLink} (G G' : BallFilling H ℓ) {ε : ℤˣ},
+    G.SignedIsotopy grade G' ε → ev G = ((ε : ℤ) : k) • ev G'
   ev_radial : ∀ {ℓ : FramedLink} (G : BallFilling H ℓ) (v : H ℓ), G.IsRadial v → ev G = v
   ev_subst : ∀ {ℓ : FramedLink} (G : BallFilling H ℓ) (i : Fin G.n)
-    (G₀ : BallFilling H (G.link i)) (G' : BallFilling H ℓ), G₀.IsInUnitBall →
-    G.IsSubst i G₀ G' → ev G₀ = G.label i → ev G' = ev G
+    (G₀ : BallFilling H (G.link i)) (G' : BallFilling H ℓ) {ε : ℤˣ}, G₀.IsInUnitBall →
+    G.SignedSubst grade i G₀ G' ε → ev G₀ = G.label i → ev G = ((ε : ℤ) : k) • ev G'
+  /-- An exterior sheet has homological degree zero (F l.203–207). -/
+  ev_mem_grade : ∀ {ℓ : FramedLink} (G : BallFilling H ℓ) (degree : Fin G.n → ℤ),
+    (∀ i, G.label i ∈ grade (G.link i) (degree i)) → ev G ∈ grade ℓ (∑ i, degree i)
 
 attribute [instance] LasagnaAlgebra.addCommGroup LasagnaAlgebra.module
+
+/-- Substitution in graft order preserves the raw evaluation (F l.207–210). -/
+theorem LasagnaAlgebra.ev_subst_ordered {k : Type} [CommRing k] (A : LasagnaAlgebra k)
+    {ℓ : FramedLink} (F : BallFilling A.H ℓ) (i : Fin F.n)
+    (G : BallFilling A.H (F.link i)) (F' : BallFilling A.H ℓ) (hG : G.IsInUnitBall)
+    (hs : F.IsOrderedSubst i G F') (hv : A.ev G = F.label i) : A.ev F' = A.ev F := by
+  simpa using (A.ev_subst F i G F' hG (.ordered hs) hv).symm
 
 variable {k : Type} [CommRing k] (A : LasagnaAlgebra k)
   (W : Type) [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W]
@@ -86,11 +135,11 @@ namespace Skein
 
 /-- The relations of the skein lasagna module, in the free module on the fillings. -/
 inductive Rel : (Filling A.H W o c →₀ k) → Prop
-  | isotopic (F F' : Filling A.H W o c) (h : F.Isotopic F') :
-      Rel (Finsupp.single F 1 - Finsupp.single F' 1)
+  | isotopic (F F' : Filling A.H W o c) (ε : ℤˣ) (h : F.SignedIsotopy A.grade F' ε) :
+      Rel (Finsupp.single F 1 - ((ε : ℤ) : k) • Finsupp.single F' 1)
   | subst (F : Filling A.H W o c) (i : Fin F.n) (G : BallFilling A.H (F.link i))
-      (F' : Filling A.H W o c) (hG : G.IsInUnitBall) (h : F.IsSubst i G F')
-      (hv : A.ev G = F.label i) : Rel (Finsupp.single F 1 - Finsupp.single F' 1)
+      (F' : Filling A.H W o c) (ε : ℤˣ) (hG : G.IsInUnitBall) (h : F.SignedSubst A.grade i G F' ε)
+      (hv : A.ev G = F.label i) : Rel (Finsupp.single F 1 - ((ε : ℤ) : k) • Finsupp.single F' 1)
   | add (F : Filling A.H W o c) (i : Fin F.n) (v w : A.H (F.link i)) :
       Rel (Finsupp.single (F.updateLabel i (v + w)) 1 - Finsupp.single (F.updateLabel i v) 1 -
         Finsupp.single (F.updateLabel i w) 1)
@@ -152,15 +201,29 @@ theorem mk_eq_of_rel {F F' : Filling A.H W o c}
   have := of_eq_zero h
   rwa [map_sub, sub_eq_zero] at this
 
-/-- Isotopic fillings have the same class. -/
-theorem mk_eq_of_isotopic {F F' : Filling A.H W o c} (h : F.Isotopic F') : mk F = mk F' :=
-  mk_eq_of_rel (.isotopic F F' h)
+/-- Isotopic fillings are identified by the signed tensor transport (F l.203–207). -/
+theorem mk_eq_of_signedIsotopy {F F' : Filling A.H W o c} {ε : ℤˣ}
+    (h : F.SignedIsotopy A.grade F' ε) : mk F = ((ε : ℤ) : k) • mk F' := by
+  have key := of_eq_zero (.isotopic F F' ε h)
+  rwa [map_sub, map_smul, sub_eq_zero] at key
 
-/-- Ball substitution does not change the class. -/
+/-- Isotopy preserving the enumeration gives equality of raw classes. -/
+theorem mk_eq_of_isotopic {F F' : Filling A.H W o c} {Φ e}
+    (h : F.IsotopicAlong F' Φ e) (he : StrictMono e) : mk F = mk F' := by
+  simpa using mk_eq_of_signedIsotopy (A := A) (.ordered h he)
+
+/-- Ball substitution transports the flattened input tensor from graft order (F l.207–210). -/
+theorem mk_eq_of_signedSubst {F : Filling A.H W o c} {i : Fin F.n} {G : BallFilling A.H (F.link i)}
+    {F' : Filling A.H W o c} {ε : ℤˣ} (hG : G.IsInUnitBall) (h : F.SignedSubst A.grade i G F' ε)
+    (hv : A.ev G = F.label i) : mk F = ((ε : ℤ) : k) • mk F' := by
+  have key := of_eq_zero (.subst F i G F' ε hG h hv)
+  rwa [map_sub, map_smul, sub_eq_zero] at key
+
+/-- Substitution preserving graft order gives equality of raw classes. -/
 theorem mk_eq_of_isSubst {F : Filling A.H W o c} {i : Fin F.n} {G : BallFilling A.H (F.link i)}
-    {F' : Filling A.H W o c} (hG : G.IsInUnitBall) (h : F.IsSubst i G F')
-    (hv : A.ev G = F.label i) : mk F = mk F' :=
-  mk_eq_of_rel (.subst F i G F' hG h hv)
+    {F' : Filling A.H W o c} (hG : G.IsInUnitBall) (h : F.IsOrderedSubst i G F')
+    (hv : A.ev G = F.label i) : mk F = mk F' := by
+  simpa using mk_eq_of_signedSubst hG (.ordered h) hv
 
 /-- The class of a filling is additive in each label. -/
 theorem mk_updateLabel_add (F : Filling A.H W o c) (i : Fin F.n) (v w : A.H (F.link i)) :
@@ -176,10 +239,10 @@ theorem mk_updateLabel_smul (F : Filling A.H W o c) (i : Fin F.n) (a : k)
 
 /-- A linear map out of the skein module: a function on fillings which respects the relations. -/
 noncomputable def lift {M : Type} [AddCommGroup M] [Module k M] (φ : Filling A.H W o c → M)
-    (h_iso : ∀ F F', F.Isotopic F' → φ F = φ F')
+    (h_iso : ∀ F F' (ε : ℤˣ), F.SignedIsotopy A.grade F' ε → φ F = ((ε : ℤ) : k) • φ F')
     (h_subst : ∀ (F : Filling A.H W o c) (i : Fin F.n) (G : BallFilling A.H (F.link i))
-      (F' : Filling A.H W o c), G.IsInUnitBall → F.IsSubst i G F' → A.ev G = F.label i →
-      φ F = φ F')
+      (F' : Filling A.H W o c) (ε : ℤˣ), G.IsInUnitBall → F.SignedSubst A.grade i G F' ε →
+      A.ev G = F.label i → φ F = ((ε : ℤ) : k) • φ F')
     (h_add : ∀ (F : Filling A.H W o c) (i : Fin F.n) (v w : A.H (F.link i)),
       φ (F.updateLabel i (v + w)) = φ (F.updateLabel i v) + φ (F.updateLabel i w))
     (h_smul : ∀ (F : Filling A.H W o c) (i : Fin F.n) (a : k) (v : A.H (F.link i)),
@@ -187,12 +250,12 @@ noncomputable def lift {M : Type} [AddCommGroup M] [Module k M] (φ : Filling A.
     Skein A W o c →ₗ[k] M :=
   (relSubmodule A W o c).liftQ (Finsupp.lift M k _ φ) <| by
     rw [relSubmodule, Submodule.span_le]
-    rintro x (⟨F, F', h⟩ | ⟨F, i, G, F', hG, h, hv⟩ | ⟨F, i, v, w⟩ | ⟨F, i, a, v⟩)
+    rintro x (⟨F, F', ε, h⟩ | ⟨F, i, G, F', ε, hG, h, hv⟩ | ⟨F, i, v, w⟩ | ⟨F, i, a, v⟩)
     all_goals
       simp only [SetLike.mem_coe, LinearMap.mem_ker, map_sub, map_smul, Finsupp.lift_apply,
         zero_smul, Finsupp.sum_single_index, one_smul]
-    · rw [h_iso F F' h, sub_self]
-    · rw [h_subst F i G F' hG h hv, sub_self]
+    · rw [h_iso F F' ε h, sub_self]
+    · rw [h_subst F i G F' ε hG h hv, sub_self]
     · rw [h_add F i v w]; abel
     · rw [h_smul F i a v, sub_self]
 
