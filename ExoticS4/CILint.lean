@@ -227,6 +227,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedNormalization
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedOrdinaryComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
@@ -603,6 +604,7 @@ import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.R3FramedEndpoints
 import ExoticS4.Lib.Movie.R3GroupedEvaluation
 import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
+import ExoticS4.Lib.Movie.R3MixedGroupedEvaluation
 import ExoticS4.Lib.Movie.R3OrientedStrips
 import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
