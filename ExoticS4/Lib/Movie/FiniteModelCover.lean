@@ -116,7 +116,8 @@ structure FlagModelChart (catalogue : FlagModelCatalogue)
 
 /-- An exceptional chart cut at regular times on either side. Only its central
 event can occur between the cuts (F l.599–601). -/
-structure ExceptionalFlagStrip (catalogue : FlagModelCatalogue) (A : FlagFamily M) (a b : ℝ) where
+structure ExceptionalFlagStrip (catalogue : FlagModelCatalogue) (A : FlagFamily M)
+    (a b : ℝ) where
   event : ExceptionalPoint A
   chart : FlagModelChart catalogue event
   inside : event.parameter ∈ Ioo a b
@@ -126,14 +127,17 @@ structure ExceptionalFlagStrip (catalogue : FlagModelCatalogue) (A : FlagFamily 
 /-- A finite ordered interval cover. Appending two covers identifies their
 cut exactly. Every exceptional chart and every regular strip is on the
 original family. There are no movie comparisons among the fields. -/
-inductive FiniteModelCoverOn (catalogue : FlagModelCatalogue) (A : FlagFamily M) : ℝ → ℝ → Type _
+inductive FiniteModelCoverOn (catalogue : FlagModelCatalogue) (A : FlagFamily M) :
+    ℝ → ℝ → Type _
   | regular {a b} : RegularFlagStrip A a b → FiniteModelCoverOn catalogue A a b
   | exceptional {a b} : ExceptionalFlagStrip catalogue A a b → FiniteModelCoverOn catalogue A a b
   | append {a b c} :
-      FiniteModelCoverOn catalogue A a b → FiniteModelCoverOn catalogue A b c → FiniteModelCoverOn catalogue A a c
+      FiniteModelCoverOn catalogue A a b → FiniteModelCoverOn catalogue A b c →
+        FiniteModelCoverOn catalogue A a c
 
 /-- A finite cover of the full outer isotopy interval (F l.599–601). -/
-abbrev FiniteModelCover (catalogue : FlagModelCatalogue) (A : FlagFamily M) := FiniteModelCoverOn catalogue A 0 1
+abbrev FiniteModelCover (catalogue : FlagModelCatalogue) (A : FlagFamily M) :=
+  FiniteModelCoverOn catalogue A 0 1
 
 /-- The pieces of local analysis that the current `FlagGeneric` interface
 does not yet produce. Finiteness and separation are consumed directly from
@@ -149,13 +153,18 @@ namespace ExceptionalFlagStrip
 
 variable {a b : ℝ}
 
-theorem left_nonexceptional (strip : ExceptionalFlagStrip catalogue A a b) : A.IsNonexceptional a := fun q h =>
-  strip.inside.1.ne' ((congrArg (fun p : ExceptionalPoint A => p.parameter)
-    (strip.unique_event q (h.symm ▸ ⟨le_rfl, (strip.inside.1.trans strip.inside.2).le⟩))).symm.trans h)
+private theorem nonexceptional_of_ne (strip : ExceptionalFlagStrip catalogue A a b)
+    {t : ℝ} (ht : t ∈ Icc a b) (hne : strip.event.parameter ≠ t) : A.IsNonexceptional t :=
+  fun q h => hne ((congrArg (fun p : ExceptionalPoint A => p.parameter)
+    (strip.unique_event q (h.symm ▸ ht))).symm.trans h)
 
-theorem right_nonexceptional (strip : ExceptionalFlagStrip catalogue A a b) : A.IsNonexceptional b := fun q h =>
-  strip.inside.2.ne ((congrArg (fun p : ExceptionalPoint A => p.parameter)
-    (strip.unique_event q (h.symm ▸ ⟨(strip.inside.1.trans strip.inside.2).le, le_rfl⟩))).symm.trans h)
+theorem left_nonexceptional (strip : ExceptionalFlagStrip catalogue A a b) :
+    A.IsNonexceptional a :=
+  strip.nonexceptional_of_ne ⟨le_rfl, (strip.inside.1.trans strip.inside.2).le⟩ strip.inside.1.ne'
+
+theorem right_nonexceptional (strip : ExceptionalFlagStrip catalogue A a b) :
+    A.IsNonexceptional b :=
+  strip.nonexceptional_of_ne ⟨(strip.inside.1.trans strip.inside.2).le, le_rfl⟩ strip.inside.2.ne
 
 end ExceptionalFlagStrip
 
@@ -249,18 +258,16 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
       obtain ⟨chart⟩ := localData.exceptional q
       obtain ⟨l, r, hl, hr, hq', hwindow, huniq⟩ := exists_isolating_cuts hA q chart haq hqb
       have hlr : l ≤ r := (hq'.1.trans hq'.2).le
-      have hcut (t : ℝ) (ht : t ∈ Icc l r) (hne : q.parameter ≠ t) : A.IsNonexceptional t :=
-        fun p hp => hne ((congrArg (fun p : ExceptionalPoint A => p.parameter)
-          (huniq p (hp.symm ▸ ht))).symm.trans hp)
+      let strip : ExceptionalFlagStrip catalogue A l r := ⟨q, chart, hq', hwindow, huniq⟩
       obtain ⟨left⟩ := ih ha hl.le (hlr.trans (hr.le.trans hb)) hna
-        (hcut l ⟨le_rfl, hlr⟩ hq'.1.ne') fun p hp =>
+        strip.left_nonexceptional fun p hp =>
           (Finset.mem_insert.mp (hevents p ⟨hp.1, hp.2.trans (hlr.trans hr.le)⟩)).resolve_left
             fun he => (not_le_of_gt hq'.1) (he ▸ hp.2)
       obtain ⟨right⟩ := ih (ha.trans (hl.le.trans hlr)) hr.le hb
-        (hcut r ⟨hlr, le_rfl⟩ hq'.2.ne) hnb fun p hp =>
+        strip.right_nonexceptional hnb fun p hp =>
           (Finset.mem_insert.mp (hevents p ⟨(hl.le.trans hlr).trans hp.1, hp.2⟩)).resolve_left
             fun he => (not_le_of_gt hq'.2) (he ▸ hp.1)
-      exact ⟨left.append ((FiniteModelCoverOn.exceptional ⟨q, chart, hq', hwindow, huniq⟩).append right)⟩
+      exact ⟨left.append ((FiniteModelCoverOn.exceptional strip).append right)⟩
     · exact ih ha hab hb hna hnb fun p hp =>
         (Finset.mem_insert.mp (hevents p hp)).resolve_left fun he => hq (he ▸ hp)
 
@@ -268,7 +275,8 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
 of `FlagGeneric` suffice for the subdivision once ordinary-slice regularity
 and the local chart existence theorems are available. The cut times are
 chosen within the supplied charts and avoid all exceptional times. -/
-theorem exists_finite_model_cover (hA : FlagGeneric A) (localData : FlagModelLocalData catalogue A) :
+theorem exists_finite_model_cover (hA : FlagGeneric A)
+    (localData : FlagModelLocalData catalogue A) :
     Nonempty (FiniteModelCover catalogue A) := by
   classical
   exact coverOn_of_events hA localData hA.finite_exceptional.toFinset le_rfl zero_le_one le_rfl
