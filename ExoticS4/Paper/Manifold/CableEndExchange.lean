@@ -12,6 +12,7 @@ with reversed regular fibers (X l.605, 619–623, 646–647).
 set_option autoImplicit false
 
 open Set Metric Topology
+open scoped unitInterval
 
 namespace ExoticS4.KnotBar.CableBar
 
@@ -50,6 +51,33 @@ theorem sectionEndExchange_orbit (p : LeftSection) :
     rightOrbitMap (sectionEndExchange p) = endExchange.base (leftOrbitMap p) :=
   endExchange.sectionHomeomorph_orbit p
 
+/-- The exchanged image of the B-node orbit lies on the ordinary-puncture
+side of the C cable (X l.786–792). -/
+theorem sectionEndExchange_re_gt (p : LeftSection) (hp : ‖sectionOrbit p.val‖ = 121 / 64) :
+    1 < (sectionOrbit (sectionEndExchange p).val).re := by
+  let z : ↥(ball (0 : ℂ) (9 / 4) \ {1}) := leftOrbitDisk (leftOrbitMap p)
+  have hz : z.val = sectionOrbit p.val := rfl
+  have htarget : (endExchange.base (leftOrbitMap p)).val = (swappedOrbitDisks z).val := rfl
+  have hnorm : ‖z.val‖ = 121 / 64 := (congrArg norm hz).trans hp
+  have horbit : sectionOrbit (sectionEndExchange p).val = (swappedOrbitDisks z).val :=
+    (congrArg Subtype.val (sectionEndExchange_orbit p)).trans htarget
+  exact swappedOrbitDisks_re_gt_of_eq z horbit hnorm
+
+/-- The end exchange reverses the signed winding before reading it about
+the C puncture (X l.786–792). -/
+theorem sectionEndExchange_ordinary_degree {p : LeftSection} {u v : Circle}
+    (γ : Path p p) (μ : Path u u) (ν : Path v v)
+    (hγ : ∀ t, sectionOrbit (γ t).val = (121 / 64 : ℂ) * (μ t : ℂ))
+    (hν : ∀ t, (ν t : ℂ) =
+      PantsShear.phase (sectionOrbit (sectionEndExchange (γ t)).val - 2)) :
+    Circle.degree ν = -Circle.degree μ := by
+  let f := leftOrbitDisk.toContinuousMap.comp leftOrbitMap
+  refine degree_swappedOrbitDisks (γ.map f.continuous) μ ν hγ fun t ↦ ?_
+  have h := congrArg Subtype.val (sectionEndExchange_orbit (γ t))
+  change sectionOrbit (sectionEndExchange (γ t)).val = (swappedOrbitDisks (f (γ t))).val at h
+  rw [hν, h]
+  rfl
+
 theorem sectionEndExchange_weightedRotate (u : Circle) (p : LeftSection) :
     let q : LeftSection := ⟨OrbitMatch.weightedRotate u p.val, by
       change sectionOrbit (OrbitMatch.weightedRotate u p.val) ∈ LeftOrbit
@@ -58,25 +86,31 @@ theorem sectionEndExchange_weightedRotate (u : Circle) (p : LeftSection) :
     (sectionEndExchange q).val = OrbitMatch.weightedRotate u (sectionEndExchange p).val :=
   endExchange.sectionHomeomorph_weightedRotate u p
 
-/-- The two normalized cable collars are disjoint in the filled core. A point
-of the B collar lies in the bundle over the B annulus. Any point of the C
-collar that lies in the bundle projects to the C annulus. -/
-theorem disjoint_cableProductCollars :
-    Disjoint (range leftProductCollar) (range rightCollar) := by
+/-- The normalized B collar lies outside the entire weighted C chart
+(X l.505–523, 619–623). -/
+theorem leftProductCollar_disjoint_weightedC :
+    Disjoint (range leftProductCollar) seamSevenWeightedChart.source := by
   rw [Set.disjoint_left]
-  rintro _ ⟨p, rfl⟩ ⟨q, he⟩
+  rintro _ ⟨p, rfl⟩ hC
   let q₆ := seamSixProduct.symm p
   let x := seamSixBundleChart.symm q₆.val
-  have hx : leftProductCollar p = OpenGlue.inl fillGlue x := rfl
   have hB : BundleSpace.proj x ∈ baseEndAnnulus 0 := by
     rw [show BundleSpace.proj x = q₆.val.2 from seamSixBundleChart_symm_proj q₆.property]
     exact q₆.property.left
-  have hC : OpenGlue.inl fillGlue x ∈ seamSevenCableChart.source := by
-    rw [← hx, ← he]
-    exact seamSevenCableChart.map_target (seamSevenCableChart_target.symm ▸
-      (seamSevenProduct.symm q).property)
-  have hC' := seamSevenWeightedChart_inl_base hC.1
+  have hC' := seamSevenWeightedChart_inl_base hC
   exact (not_lt_of_ge (baseEndAnnulus_one_re hC').le) (baseEndAnnulus_zero_re hB)
+
+/-- The normalized attaching collars have disjoint images in the filled core. -/
+theorem disjoint_cableProductCollars :
+    Disjoint (range leftProductCollar) (range rightCollar) := by
+  refine leftProductCollar_disjoint_weightedC.mono_right ?_
+  rintro _ ⟨q, rfl⟩
+  have hq : (seamSevenProduct.symm q).val ∈ seamSevenCableChart.target := by
+    rw [seamSevenCableChart_target]
+    exact (seamSevenProduct.symm q).property
+  have hC := seamSevenCableChart.map_target hq
+  rw [seamSevenCableChart, OpenPartialHomeomorph.trans_source] at hC
+  exact hC.1
 
 private def matchRadii : Band ≃ₜ LeftBand :=
   (affineHomeomorph (1 / 6 : ℝ) (-1 / 12) (by norm_num)).subtype (by
@@ -100,6 +134,11 @@ def matchedEndCollars : EndCollars where
   left_open := isOpenEmbedding_leftProductCollar.comp reparametrizeB.isOpenEmbedding
   right_open := isOpenEmbedding_rightCollar
   disjoint := disjoint_cableProductCollars.mono_left (range_comp_subset_range _ _)
+
+/-- The reparametrized left collar stays in the original B collar. -/
+theorem matchedEndCollars_left_subset :
+    range matchedEndCollars.left ⊆ range leftProductCollar :=
+  range_comp_subset_range reparametrizeB leftProductCollar
 
 /-- The common parameters recover the given B collar point (X l.619–623). -/
 theorem matchedEndCollars_left (p : LeftSection × LeftBand) :

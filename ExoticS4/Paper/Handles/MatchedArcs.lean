@@ -65,7 +65,7 @@ def freeCommutator (a b ab : MvPolynomial Coordinate k) :
 
 /-- The nine handle readings in Table 2 order, with determinant-one lifts.
 Squaring them gives the projective trace functions (X l.1117–1137, 6105–6112). -/
-def squaredReading (a : ActiveData k) (i : Fin 9) : MvPolynomial Coordinate k :=
+abbrev signedReading (a : ActiveData k) (i : Fin 9) : MvPolynomial Coordinate k :=
   let x := handle .a03
   let y := handle .b03
   let X₁ := handle .a12
@@ -73,8 +73,12 @@ def squaredReading (a : ActiveData k) (i : Fin 9) : MvPolynomial Coordinate k :=
   let u := handle .a45
   let v := handle .b45
   let z := handle .ab45
-  (![x, y, longitudeCommutator x y a.c03 a.h03,
-     X₁, Y, longitudeCommutator X₁ Y a.c12 a.h12, u, v, freeCommutator u v z] i) ^ 2
+  ![x, y, longitudeCommutator x y a.c03 a.h03,
+     X₁, Y, longitudeCommutator X₁ Y a.c12 a.h12, u, v, freeCommutator u v z] i
+
+/-- Squared match functions of the nine exposed handle strips (X l.1131–1137). -/
+def squaredReading (a : ActiveData k) (i : Fin 9) : MvPolynomial Coordinate k :=
+  signedReading a i ^ 2
 
 /-- The nine ordinary squared matching equations of Lemma 10.1. Every coefficient
 of these equations is imposed in `presentation` (X l.6147–6159). -/

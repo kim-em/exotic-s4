@@ -47,6 +47,7 @@ import ExoticS4.Lib.Annular.EvenShift
 import ExoticS4.Lib.Annular.ExtensionConeTest
 import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.ExteriorArityComparison
+import ExoticS4.Lib.Annular.FamilyCollarCorrection
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FoamConePair
@@ -855,6 +856,7 @@ import ExoticS4.Lib.Movie.BallReadings
 import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.BoundaryKernel
 import ExoticS4.Lib.Movie.BoundaryOrientationComparison
+import ExoticS4.Lib.Movie.BranchCollisionLimits
 import ExoticS4.Lib.Movie.BranchFiberBound
 import ExoticS4.Lib.Movie.CarrierTransport
 import ExoticS4.Lib.Movie.ClosedSurface
@@ -1485,6 +1487,7 @@ import ExoticS4.Paper.Manifold.BarHeegaard
 import ExoticS4.Paper.Manifold.BarOppositeSeam
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BarSelfTransport
+import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
 import ExoticS4.Paper.Manifold.BarVanKampen
 import ExoticS4.Paper.Manifold.BarVanKampenCollapse
 import ExoticS4.Paper.Manifold.BarZeroThreeCollars
@@ -1508,8 +1511,11 @@ import ExoticS4.Paper.Manifold.CableFramedReturn
 import ExoticS4.Paper.Manifold.CableHalfTurn
 import ExoticS4.Paper.Manifold.CableOrbitInversion
 import ExoticS4.Paper.Manifold.CableOrbitMatch
+import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSectionGroup
+import ExoticS4.Paper.Manifold.CableSquare
+import ExoticS4.Paper.Manifold.CableTaper
 import ExoticS4.Paper.Manifold.CapExteriorMeridians
 import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.ClosedBarPlacement
@@ -1617,6 +1623,7 @@ import ExoticS4.Paper.Manifold.ProductBarThetaBridge
 import ExoticS4.Paper.Manifold.ProductBarThetaCorners
 import ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
 import ExoticS4.Paper.Manifold.ProductBarThetaOuter
+import ExoticS4.Paper.Manifold.ProductBarThetaSelfCollars
 import ExoticS4.Paper.Manifold.ProductBarThetaSweep
 import ExoticS4.Paper.Manifold.ProductBarThetaWord
 import ExoticS4.Paper.Manifold.ProductBarTorus
@@ -1667,6 +1674,7 @@ import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.UnknotBarMarking
 import ExoticS4.Paper.MarkedMeridionalCut
+import ExoticS4.Paper.MarkedSeamVolume
 import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.MeridionalBendCalibration
 import ExoticS4.Paper.MeridionalCharge
@@ -1740,6 +1748,9 @@ import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.Tracks
 import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
+import ExoticS4.Paper.SeamVolumeCap
+import ExoticS4.Paper.SeamVolumeFoam
+import ExoticS4.Paper.SeamVolumeGeometry
 import ExoticS4.Paper.SelectedTail
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Sewing.CuffFractions
@@ -1822,6 +1833,7 @@ import ExoticS4.Spikes.MeridionalFoamStacks
 import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid
+import ExoticS4.Spikes.MixedDotSpecialization
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
