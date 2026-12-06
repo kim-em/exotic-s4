@@ -55,6 +55,22 @@ instance (a b : PolygonPassage) : Decidable (a.follows b) := by
   unfold PolygonPassage.follows
   infer_instance
 
+/-- Polygon 0 crosses the slot 0–6 from the seam-0 self-match into the first
+cable match, in the order and leg labels of X l.597–605, 665–669. -/
+theorem polygonZero_cableMatch :
+    let incoming := PolygonPassage.strip 0 true
+    let cable := PolygonPassage.strip 9 true
+    (polygonPassages 0).take 2 = [incoming, cable] ∧
+      incoming.ends.2 = (0, 6) ∧ cable.ends = ((6, 0), (7, 5)) := by
+  decide
+
+/-- Polygon 2 crosses the other cable match in the reverse direction
+(X l.597–605, 665–669). -/
+theorem polygonTwo_cableMatch :
+    let cable := PolygonPassage.strip 10 false
+    cable ∈ polygonPassages 2 ∧ cable.ends = ((7, 1), (6, 4)) := by
+  decide
+
 /-- The directed transitions meet at the prescribed interfaces, including the
 closing step of each circuit (X l.658–669). -/
 theorem polygonPassages_close (j : Fin 4) :
