@@ -165,6 +165,9 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Clip
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Entries
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Clip
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Cube
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Ends
 import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
