@@ -72,13 +72,14 @@ private theorem triple_mem_multiple {t : ℝ} {x y z : M}
 /-- An MM8 incidence admits an actual triple curve after resolving the paired
 sheets. Its reduced separation parameter unfolds family time with a nonzero
 derivative (F l.599–601, S8 l.158). -/
-theorem IsTransverseSheet.exists_actualTriple [T2Space M] {b : FlagBranchChart A s p}
+theorem IsTransverseSheet.exists_actualTriple {b : FlagBranchChart A s p}
     (h : b.IsTransverseSheet q) (hpq : p ≠ q)
     (hProj : A.projection s p = A.projection s q) :
     ∃ g : ℝ → ℝ × FlagSourcePlane, g 0 = 0 ∧ ContDiffAt ℝ ∞ g 0 ∧
       deriv (fun ξ => b.reduced.time ((g ξ).1, ξ)) 0 ≠ 0 ∧
       ∀ᶠ u in 𝓝 (0 : ℝ), u ≠ 0 →
         (b.reduced.time ((g (u ^ 2)).1, u ^ 2), b.signedTripleSources q g u) ∈ A.multiple 3 := by
+  let : T2Space M := (A.embedding s).t2Space
   obtain ⟨γ, hγ, hγEq, L, hL, hSlope⟩ := h
   let I := b.sheetIncidence q γ
   let source := chartAt FlagSourcePlane q
