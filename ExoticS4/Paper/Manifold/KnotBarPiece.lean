@@ -1,13 +1,15 @@
 /-
 Collared genus-two boundary markings and the geometric knot-bar interface.
 -/
-import ExoticS4.Paper.Manifold.PantsDegree
-import ExoticS4.Paper.Manifold.PathGroup
-import ExoticS4.Topology.Pi1.FreeBasis
-import ExoticS4.Lib.HomotopySphere.AugmentedSingular.EulerOpenCover
-import TauCeti.Geometry.Manifold.Orientation.Basic
-import TauCeti.Topology.Circle.Degree
-import Mathlib.Geometry.Manifold.Instances.Sphere
+module
+
+public import ExoticS4.Paper.Manifold.PantsDegree
+public import ExoticS4.Paper.Manifold.PathGroup
+public import ExoticS4.Topology.Pi1.FreeBasis
+public import ExoticS4.Lib.HomotopySphere.AugmentedSingular.EulerOpenCover
+public import TauCeti.Geometry.Manifold.Orientation.Basic
+public import TauCeti.Topology.Circle.Degree
+public import Mathlib.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Collared knot-bar pieces
@@ -26,6 +28,8 @@ complement there is one pants. Thus these are geometric markings, not abstract g
 property are explicit input certificates. No existence theorem for a knot exterior, an unknot
 handlebody collar, or a satellite is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

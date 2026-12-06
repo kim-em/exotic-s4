@@ -120,6 +120,7 @@ import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
@@ -140,6 +141,8 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
@@ -181,6 +184,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1LeftCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1RightCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
+import ExoticS4.Lib.Gl2.Tangle.Movie.R3PlacedBlocks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutCrossing
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutGeometry
@@ -215,6 +219,9 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeBasic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
@@ -263,6 +270,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3EqualGrade
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3MixedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
@@ -280,6 +288,8 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
+import ExoticS4.Lib.Gluing.SweepGeometry
+import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
@@ -570,6 +580,11 @@ import ExoticS4.Lib.Movie.ProjectionMM7Normalization
 import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.PuncturedSurface
+import ExoticS4.Lib.Movie.R3FramedEndpoints
+import ExoticS4.Lib.Movie.R3GroupedEvaluation
+import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
+import ExoticS4.Lib.Movie.R3OrientedStrips
+import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularFillingSlab
@@ -644,6 +659,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMarkedPrefix
 import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
@@ -684,6 +700,7 @@ import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
+import ExoticS4.Paper.Handles.BoundaryDefect
 import ExoticS4.Paper.Handles.BoundaryLayer
 import ExoticS4.Paper.Handles.BoundaryLocalization
 import ExoticS4.Paper.Handles.BoundarySewing
@@ -821,6 +838,7 @@ import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.CompletedGridCharts
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.FullBoundaryPants

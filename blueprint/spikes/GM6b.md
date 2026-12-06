@@ -266,3 +266,171 @@ compatible local models implicit. The common collars account for the
 unrounded cut of a single filling. The graph construction covers profiles
 in one chart, while comparison of independently rounded marked
 presentations still requires a reduction to these charts.
+
+## From a global product bend to finitely many chart comparisons
+
+F 601–605 first uses the ordinary marking on local arrows, then identifies
+their placement through slabs with the global bend. F 709–713 also uses
+this identification at both stages of a three-cap gluing. Here is the
+geometric reduction when the bend or rounding is given by cooriented
+graphs in a common product. The product must include an open neighborhood
+of the compact track in the ambient manifold. Its spatial variables
+include the ordered normal coordinates of the filling, or keep the full
+defining map and the carrier pulled back from a spatial slice. Use the
+same spatial identification on the protected collar on every bank.
+
+Read the two cut hypersurfaces as the graphs of smooth profiles `f` and
+`g`. The two closed banks are given by `f(x) ≤ t` and `t ≤ f(x)`,
+respectively, and likewise for `g`. In a product normal disk, an ordinary
+cooriented smoothing of two rays that is transverse to a common vertical
+direction has this form. This condition means that projection along the
+vertical fibers gives one point per fiber over the rounded segment.
+Shorten to the ball-free part of the collar and choose the supports
+inside the region where the exterior is allowed to move. If (K) is the
+compact projection of the disagreement, cover it by open base patches
+whose vertical tubes contain the corresponding part of the interpolation.
+Use a finite nonnegative smooth partition on (K) subordinate to those
+patches.
+
+For any initial subset (J) of the patch order use the intermediate
+profile
+```text
+f_J = f + (sum_{j in J} ρ_j) (g - f).
+```
+For the step adding patch (i), the changing points have base in
+(K ∩ \operatorname{tsupp}(ρ_i)). At intermediate time (u) the coefficient
+of (g-f) is (\sum_{j\in J}ρ_j+uρ_i), in ([0,1]). This keeps the whole
+step inside the given track over that patch, even when several patches
+overlap and the two profiles cross. Run the local supported comparison
+there. It keeps the base fixed and is increasing in each vertical fiber,
+so it sends both closed banks and their common boundary to the new ones.
+Off the patch the profiles agree and the motion is stationary. Consequently
+every intermediate cut is a single actual cut with the same sheet, ordered
+defining equation, and input chart germs. The last profile is exactly
+(g). Composition keeps the two side tests and gives the claimed finite
+reduction. The prescribed order handles overlapping patches.
+
+For three caps cut out of one filling, first use the common normal chart
+of [CornerCollar](../../ExoticS4/Lib/Movie/CornerCollar.lean) and the compatible
+open extensions from [CornerPasting](../../ExoticS4/Lib/Movie/CornerPasting.lean).
+Choose a reference rounding in that product. To compare each independently
+chosen graphical rounding with the reference, retain the same active
+vertical fibers and padded collars on the seam. Apply the finite reduction
+above to the first rounded interface and then to the second interface,
+with the previously retained region outside the next support. Each move
+transports the two adjacent cap restrictions at once. Thus after moving each
+bracketing to this shared rounded presentation the equality of the common
+extension applies, with the same dependent input labels. A comparison on
+the level of markings uses the supplied readings of these actual motions.
+The comparison of the bank restrictions uses the actual two-bank transport
+alongside the atlas comparison of the total filling.
+
+[GraphProfileSubdivision](../../ExoticS4/Lib/Movie/GraphProfileSubdivision.lean)
+checks the subdivision on a general smooth finite-dimensional base.
+[GlobalGraphPasting](../../ExoticS4/Lib/Movie/GlobalGraphPasting.lean)
+uses the local framed comparisons on restricted patches of a common
+product over an arbitrary smooth base. It assembles the resulting motions
+and identifies the actual images of both banks.
+
+## Transport between independent collars
+
+Suppose two bicollars agree pointwise on the same compact cut and read the
+same actual height. Their transition on a uniformly smaller tube has the
+form `(b,t) ↦ (a_t(b),t)` with `a_0 = id`. Choose a smooth real cutoff
+`η(t)` equal to (t) near zero, bounded in the common tube and zero
+outside its interior. At time (u) use `(b,t) ↦ (a_{u η(t)}(b),t)`, whose
+inverse uses `a_{u η(t)}⁻¹`. This keeps the common cut fixed and matches
+the independent collars as open germs at the final time. A chart transition
+that already fixes a protected spatial point at every height fixes it
+throughout the contraction. If both collars read the same spatial
+profile of the original sheet and full defining map, the transition and
+its contraction preserve that profile. Since the support fits in a
+compact strip, the motion extends by the identity to the actual ambient
+manifold. It transports the full defining function and carrier in the
+new coordinates and preserves the height, hence the two banks.
+
+[CollarTransition](../../ExoticS4/Lib/Movie/CollarTransition.lean)
+checks the contraction and the ambient extension on the whole compact cut.
+[MarkedPasting](../../ExoticS4/Lib/Movie/MarkedPasting.lean) compares its
+actual endpoint readings in T4b's global syntax. The readings can use
+different contexts and a common global syntax suffices even for different
+atlases. The equality of marked values follows from invariance under the
+global templates. T4b still needs a geometrically constructed atlas with
+the common endpoint admission, recuts, change of reading and local movie
+targets required by its interface.
+
+The graphical proof uses cooriented roundings in a shared vertical product.
+An embedded rounded hypersurface requires an additional geometric argument
+to obtain a common graphical direction. The reduction of such general
+presentations to common supported products, the simultaneous relative
+construction at all independent seams, and the marked cylinder or
+boundary-band mate for comparisons between *different* cut heights still
+require work. F 601–605 and 709–713 leave these geometric identifications
+implicit. This is a missing construction at the proposed level of
+generality. The product-collared construction agrees with F on its domain.
+
+## Obstruction at the first independently rounded face
+
+**Verdict.** Arbitrary independent roundings cannot all be placed in a
+common product that transports both banks of the *fixed* filling, even
+with a compatible three-cap sector atlas and with no input balls. The
+obstruction occurs at one rounded interface, before any three-way
+compatibility condition. The two cuts can already be graphs in the same
+*ambient* normal product. The extra condition in the graphical proof is
+that the product transports the sheet and its framing.
+
+Start with three sectors in the normal disk to a closed common surface
+such as a two-torus. Use a rounding with a straight open segment on one
+interface, away from the common surface, the other interfaces and the
+protected exterior. In local affine coordinates ((x,y,z,w)), let ((x,y))
+be the base and ((z,w)) the normal plane. Use the segment (z=-2).
+Replace the rounding there by the graph (z=-2+2
+ho(w)), where (
+ho)
+is a smooth cutoff equal to one for (|w|le 2) and zero near the ends of
+the straight segment. Perform this change on the same normal fibers over
+the closed surface. The support in the normal disk can lie in an arbitrarily
+small rectangle disjoint from the three-cap core and the other interface:
+the displayed coordinates are in units of the radius of the test sphere.
+Both curves are embedded, have the same coorientation, and agree on the
+end collars. They are ordinary smoothings of the same corner, with
+identical exterior identifications. Keeping the other roundings fixed
+extends the example to the three caps.
+
+In the coordinate box take the only sheet of the filling to be the
+two-sphere
+[
+   w=0,qquad x^2+y^2+z^2=1 .
+]
+The box contains the whole sphere, and no sheet meets the ends or the
+common surface. The ordered defining map is
+((w,x^2+y^2+z^2-1)); its differential has rank two along the sphere.
+The first rounded cut misses the sheet. The second cuts out the equator
+(w=z=0, x^2+y^2=1). At the equator its height differential (dz) is
+independent of the two framing differentials (dw) and
+(2x,dx+2y,dy). Both rounded ends are therefore transverse, including
+the vacuous first end. They admit framed collars at their own contacts.
+Along the interpolation (z=-2+2s
+ho(w)), the first failure of
+transversality is at (s=1/2), at the south pole; immediately afterwards
+a circle is present.
+
+If a diffeomorphism sends each old closed bank to the corresponding new
+closed bank, it sends their intersection to the new cut. If it also
+sends this filling to itself, it sends the empty old cut tangle to the
+new equator, which is impossible. This also rules out a common
+filling-preserving product with graphical cuts over the same base. The
+argument uses only the carrier, so retaining the full framing cannot
+repair it. Different cut tangles are allowed in the ordinary setting:
+in this example the part of the sheet between the cuts is the lower
+hemisphere, which gives a disk birth in the intervening cylinder.
+
+F 601–605 and 709–713 do not supply a reduction of arbitrary independent
+roundings to a filling-preserving product. The example rules out that
+strengthening of the geometric proof. It does not contradict the stated
+reassociation at a fixed decomposition with matching collars
+(F 664–686, 709–713), nor a comparison that changes the cut tangle by
+the cylinder used in F 692–698. For the latter approach, the overlap
+cylinder must be allowed to have Morse events. At a moving external
+boundary it must also record the band and its reflected mate
+(F 702–706).
