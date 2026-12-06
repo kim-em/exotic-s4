@@ -55,7 +55,7 @@ theorem componentPhase_of_notMem {y : linkSupport L} (hy : y ∉ linkComponent L
   simp [componentPhase, hy]
 
 /-- Along the original circle parametrization, the phase is exactly degree one. -/
-@[simp] theorem componentPhase_apply (z : Circle) :
+theorem componentPhase_apply (z : Circle) :
     componentPhase L x e (e z) = (z : ℂ) := by
   simp
 
