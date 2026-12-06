@@ -3,6 +3,8 @@ Smooth charts for the annular collars of the marked bar surface.
 -/
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoEuler
+import ExoticS4.Paper.Manifold.GenusTwoCuffOrientation
+import TauCeti.Geometry.Manifold.Orientation.Glue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
@@ -338,5 +340,136 @@ noncomputable def standardGenusTwoMarking
   disjoint_torusRegions := disjoint_torusRegions
   connected_torusRegion := connected_torusRegion
   external_complement := external_complement
+
+open TauCeti.Manifold.Orientation
+
+section Cover
+
+variable {ι : Type*} {U : ι → Type*}
+  [∀ j, TopologicalSpace (U j)] [∀ j, ChartedSpace ℂ (U j)]
+  [∀ j, IsManifold 𝓘(ℝ, ℂ) 1 (U j)]
+  (f : ∀ j, U j → MarkedSurface)
+  (hf : ∀ j, IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (f j))
+  (o : ∀ j, TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) (U j) (Fin 2))
+  (cover : ∀ x, ∃ j p, f j p = x)
+
+private noncomputable def carry (i : ι) (x : U i) :
+    Orientation ℝ (TangentSpace 𝓘(ℝ, ℂ) (f i x)) (Fin 2) :=
+  Orientation.map (Fin 2) ((hf i x).mfderivToContinuousLinearEquiv (by simp)).toLinearEquiv
+    ((o i).orientationAt x)
+
+private noncomputable def orientationAtCover (x : MarkedSurface) :
+    Orientation ℝ (TangentSpace 𝓘(ℝ, ℂ) x) (Fin 2) :=
+  carry f hf o (cover x).choose (cover x).choose_spec.choose
+
+variable (compatible : ∀ i j (x : U i) (y : U j),
+  f i x = f j y → carry f hf o i x = carry f hf o j y)
+
+include compatible in
+private theorem orientationAtCover_eq (i : ι) (x : U i) :
+    orientationAtCover f hf o cover (f i x) = carry f hf o i x := by
+  apply compatible
+  exact (cover (f i x)).choose_spec.choose_spec
+
+private noncomputable def orientationOfCover :
+    TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) MarkedSurface (Fin 2) :=
+  TauCeti.Manifold.Orientation.ofVectorBundleOrientation Complex.orientation (by simp)
+    ⟨orientationAtCover f hf o cover, fun x ↦ by
+      obtain ⟨i, y, rfl⟩ := cover x
+      exact (hf i y).eventually_mapOrientation_eq (o i) (orientationAtCover f hf o cover)
+        (.of_forall fun z ↦ ⟨(hf i z).mfderivToContinuousLinearEquiv (by simp), rfl,
+          (orientationAtCover_eq f hf o cover compatible i z).symm⟩)⟩
+
+end Cover
+
+private instance cuffManifoldOne : IsManifold 𝓘(ℝ, ℂ) 1 (Circle × ℝ) :=
+  (cuffPlaneModel.isManifold_chartedSpaceComp (Circle × ℝ)).of_le (by simp)
+
+private instance chartManifoldOne (j : MarkingChart) : IsManifold 𝓘(ℝ, ℂ) 1 (ChartDomain j) :=
+  (chartSmooth j).of_le (by simp)
+
+private noncomputable def pieceOrientation : (j : MarkingChart) →
+    TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) (ChartDomain j) (Fin 2)
+  | .inl _ => cuffOrientation.pullback (cuffBridge.contMDiff.of_le (by simp))
+      (cuffBridge.isLocalDiffeomorph.isInvertible_mfderiv (by simp)) (by simp)
+  | .inr _ => pantsOrientation
+
+private theorem pieceLocalDiffeomorph (j : MarkingChart) :
+    IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (chartInclusion j) :=
+  TauCeti.isLocalDiffeomorph_chartedSpaceOfIsOpenEmbedding chartOpenEmbedding chartCover
+    chartsCompatible j
+
+private theorem carry_agree_cuff_pants (j : Fin 3) (i : Fin 2) (p : Circle × ℝ)
+    (z : planarPants) (hpz : cuffInclusion j p = pantsInclusion i z) :
+    carry chartInclusion pieceLocalDiffeomorph pieceOrientation (.inl j) p =
+      carry chartInclusion pieceLocalDiffeomorph pieceOrientation (.inr i) z := by
+  obtain ⟨r, hp, rfl, he⟩ := cuffChart_transition j i p z hpz
+  let e := cuffToPants i r
+  let g : ChartDomain (.inl j) → ChartDomain (.inr i) := e
+  have hpres : IsOrientationPreservingAt (pieceOrientation (.inl j))
+      (pieceOrientation (.inr i)) g p := by
+    have hB : IsOrientationPreservingAt (pieceOrientation (.inl j)) cuffOrientation
+        cuffBridge p :=
+      cuffOrientation.isOrientationPreservingAt_pullback
+        (cuffBridge.contMDiff.of_le (by simp))
+        (cuffBridge.isLocalDiffeomorph.isInvertible_mfderiv (by simp)) (by simp) p
+    have hs := (cuffToPants_smooth i r).contMDiffAt (e.open_source.mem_nhds hp)
+    have hd := hs.mdifferentiableAt (by simp)
+    exact (cuffToPants_preserving i r p hp hd).comp hB
+  obtain ⟨D, hD, hmap⟩ := (isOrientationPreservingAt_iff _ _ _ _).mp hpres
+  have htr : chartInclusion (.inr i) ∘ g =ᶠ[𝓝 p] chartInclusion (.inl j) := by
+    filter_upwards [e.open_source.mem_nhds hp] with q hq
+    exact (he q hq).symm
+  let A : ℂ ≃L[ℝ] ℂ :=
+    (pieceLocalDiffeomorph (.inl j) p).mfderivToContinuousLinearEquiv (by simp)
+  let B : ℂ ≃L[ℝ] ℂ :=
+    (pieceLocalDiffeomorph (.inr i) (g p)).mfderivToContinuousLinearEquiv (by simp)
+  let D' : ℂ ≃L[ℝ] ℂ := D
+  have hDE : A = D'.trans B := by
+    apply ContinuousLinearEquiv.ext
+    funext v
+    have hmf : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (chartInclusion (.inr i) ∘ g) p : ℂ →L[ℝ] ℂ) =
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (chartInclusion (.inl j)) p := htr.mfderiv_eq
+    rw [mfderiv_comp p ((pieceLocalDiffeomorph (.inr i) (g p)).mdifferentiableAt (by simp))
+      (mdifferentiableAt_of_isInvertible_mfderiv ⟨D, hD⟩), ← hD] at hmf
+    exact DFunLike.congr_fun hmf.symm v
+  let O : Orientation ℝ ℂ (Fin 2) := (pieceOrientation (.inl j)).orientationAt p
+  let P : Orientation ℝ ℂ (Fin 2) := (pieceOrientation (.inr i)).orientationAt (g p)
+  change _root_.Orientation.map (Fin 2) A.toLinearEquiv O =
+    _root_.Orientation.map (Fin 2) B.toLinearEquiv P
+  change _root_.Orientation.map (Fin 2) D'.toLinearEquiv O = P at hmap
+  rw [hDE, ContinuousLinearEquiv.trans_toLinearEquiv, _root_.Orientation.map_trans, hmap]
+
+
+private theorem carry_agree (j k : MarkingChart) (p : ChartDomain j) (z : ChartDomain k)
+    (hpz : chartInclusion j p = chartInclusion k z) :
+    carry chartInclusion pieceLocalDiffeomorph pieceOrientation j p =
+      carry chartInclusion pieceLocalDiffeomorph pieceOrientation k z := by
+  cases j with
+  | inl j =>
+    cases k with
+    | inl k =>
+      have hjk : j = k := congrArg Sigma.fst (OpenGlue.inl_injective hpz)
+      subst k
+      obtain rfl := (isOpenEmbedding_cuffInclusion j).injective hpz
+      rfl
+    | inr i => exact carry_agree_cuff_pants j i p z hpz
+  | inr i =>
+    cases k with
+    | inl j => exact (carry_agree_cuff_pants j i z p hpz.symm).symm
+    | inr k =>
+      have hik : i = k := congrArg Sigma.fst (OpenGlue.inr_injective hpz)
+      subst k
+      obtain rfl := (isOpenEmbedding_pantsInclusion i).injective hpz
+      rfl
+
+/-- The planar and cuff orientations agree on overlaps of the marked boundary atlas. -/
+noncomputable def markedSurfaceOrientation :
+    TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) MarkedSurface (Fin 2) :=
+  orientationOfCover chartInclusion pieceLocalDiffeomorph pieceOrientation chartCover carry_agree
+
+/-- The oriented smooth genus-two boundary with the exact cuff marking of X l.652–656. -/
+noncomputable def orientedGenusTwoMarking : GenusTwoMarking :=
+  standardGenusTwoMarking markedSurfaceOrientation
 
 end ExoticS4.KnotBar.StandardMarking
