@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Paper.Handles.BoundaryLocalization
+public import ExoticS4.Lib.Homological.DirectedComplex
 
 /-! # The first-jet telescope uses shifted Hom complexes
 
@@ -72,6 +73,72 @@ theorem FirstJet.placedLeftNext_natural {E : DGCat k} (j : FirstJet C) (F : DGFu
     (jetStageMap (φ.app (F.obj b)) (r + 1)).f ((j.placedLeftNext F L b r).f x) =
       (j.placedLeftNext (F.comp G) L' b r).f ((jetStageMap (φ.app (F.obj b)) r).f x) :=
   φ.app_actL (F.obj b) (F.obj b) ((F.map b b).f (j.cycle b)) x
+
+private def FirstJet.iterateLeftNext (j : FirstJet C) (F : DGFunctor C D) (L : D.LeftModule)
+    (b : C.Obj) (r : ℕ) : (n : ℕ) →
+      GComplex.Hom (jetStage (L.obj (F.obj b)) r) (jetStage (L.obj (F.obj b)) (r + n))
+  | 0 => GComplex.Hom.id _
+  | n + 1 => (j.placedLeftNext F L b (r + n)).comp (j.iterateLeftNext F L b r n)
+
+private theorem FirstJet.iterateLeftNext_apply (j : FirstJet C) (F : DGFunctor C D)
+    (L : D.LeftModule) (b : C.Obj) (r n : ℕ) (x : (L.obj (F.obj b)).V) :
+    (j.iterateLeftNext F L b r n).f x = ((j.placedLeftNext F L b 0).f ^ n) x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change (j.placedLeftNext F L b 0).f ((j.iterateLeftNext F L b r n).f x) = _
+    simpa only [pow_succ', mul_apply_eq_comp] using congrArg (j.placedLeftNext F L b 0).f ih
+
+private def FirstJet.placedLeftStep (j : FirstJet C) (F : DGFunctor C D) (L : D.LeftModule)
+    (b : C.Obj) (r s : ℕ) (h : r ≤ s) :
+    GComplex.Hom (jetStage (L.obj (F.obj b)) r) (jetStage (L.obj (F.obj b)) s) :=
+  Nat.add_sub_of_le h ▸ j.iterateLeftNext F L b r (s - r)
+
+private theorem FirstJet.placedLeftStep_apply (j : FirstJet C) (F : DGFunctor C D)
+    (L : D.LeftModule) (b : C.Obj) {r s : ℕ} (h : r ≤ s) (x : (L.obj (F.obj b)).V) :
+    (j.placedLeftStep F L b r s h).f x = ((j.placedLeftNext F L b 0).f ^ (s - r)) x :=
+  (show ∀ n (e : r + n = s),
+      (e ▸ j.iterateLeftNext F L b r n :
+        GComplex.Hom (jetStage (L.obj (F.obj b)) r) (jetStage (L.obj (F.obj b)) s)).f x =
+        ((j.placedLeftNext F L b 0).f ^ n) x from
+    fun n e => by cases e; exact j.iterateLeftNext_apply F L b r n x) _ (Nat.add_sub_of_le h)
+
+/-- The coefficient telescope at an actual placed first jet. Take
+`DirectedComplex.colimit` to invert this jet at the coefficient value
+(X l.6051–6063, l.7624–7632, F l.3155–3179). -/
+@[no_expose] def FirstJet.placedLeftStages (j : FirstJet C) (F : DGFunctor C D)
+    (L : D.LeftModule) (b : C.Obj) : GComplex.DirectedComplex k ℕ where
+  stage := jetStage (L.obj (F.obj b))
+  transition r s h := j.placedLeftStep F L b r s h
+  directedSystem :=
+    { map_self := fun {r} x =>
+        (j.placedLeftStep_apply F L b (r := r) (s := r) le_rfl x).trans
+          (by simp only [Nat.sub_self, pow_zero, one_apply_eq_self])
+      map_map := fun {t s r} hrs hst x =>
+        let multiply := (j.placedLeftNext F L b 0).f
+        calc
+          _ = (multiply ^ (t - s)) ((j.placedLeftStep F L b r s hrs).f x) :=
+            j.placedLeftStep_apply F L b hst _
+          _ = (multiply ^ (t - s)) ((multiply ^ (s - r)) x) :=
+            congrArg (multiply ^ (t - s)) (j.placedLeftStep_apply F L b hrs x)
+          _ = (multiply ^ (t - r)) x := by
+            rw [← mul_apply_eq_comp, ← pow_add, show t - s + (s - r) = t - r by omega]
+          _ = _ := (j.placedLeftStep_apply F L b (hrs.trans hst) x).symm }
+
+/-- Every coefficient stage uses the same cap value with its indicated shift. -/
+theorem FirstJet.placedLeftStages_stage (j : FirstJet C) (F : DGFunctor C D)
+    (L : D.LeftModule) (b : C.Obj) (r : ℕ) :
+    (j.placedLeftStages F L b).stage r = jetStage (L.obj (F.obj b)) r := by
+  unfold placedLeftStages
+  rfl
+
+/-- After forgetting the stage gradings, the transition multiplies the
+numerator by the corresponding power of the placed first jet. -/
+theorem FirstJet.placedLeftStages_transition (j : FirstJet C) (F : DGFunctor C D)
+    (L : D.LeftModule) (b : C.Obj) {r s : ℕ} (h : r ≤ s) :
+    HEq ((j.placedLeftStages F L b).transition r s h).f
+      ((j.placedLeftNext F L b 0).f ^ (s - r)) :=
+  heq_of_eq (LinearMap.ext fun x => j.placedLeftStep_apply F L b h x)
 
 /-- The Hom-complex transition is the transition on a representable
 (X l.8003–8014). -/

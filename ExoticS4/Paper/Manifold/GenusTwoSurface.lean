@@ -391,7 +391,8 @@ theorem isCompact_compactPants : IsCompact compactPants := by
   exact (isCompact_closedBall (0 : ℂ) 2).of_isClosed_subset (h₀.inter (h₁.inter h₂))
     fun z hz ↦ by simpa [Metric.mem_closedBall, dist_zero_right] using hz.2.2
 
-private theorem compactPants_subset_pants : compactPants ⊆ PantsShear.pants := by
+/-- The compact truncation avoids the two finite punctures (X l.857–864). -/
+theorem compactPants_subset_pants : compactPants ⊆ PantsShear.pants := by
   intro z hz
   constructor
   · intro h
@@ -401,7 +402,8 @@ private theorem compactPants_subset_pants : compactPants ⊆ PantsShear.pants :=
     have hh := hz.2.1
     norm_num [h] at hh
 
-private theorem mem_compactPants_iff (z : planarPants) :
+/-- All three end coordinates are bounded away from zero on the compact core (X l.857–864). -/
+theorem mem_compactPants_iff (z : planarPants) :
     (z : ℂ) ∈ compactPants ↔ ∀ r, (1 / 4 : ℝ) ≤ ‖endCoord r z‖ := by
   have hp : 0 < ‖(z : ℂ)‖ := norm_pos_iff.mpr z.property.1
   have h₂ : (1 / 4 : ℝ) ≤ ‖(2 * (z : ℂ))⁻¹‖ ↔ ‖(z : ℂ)‖ ≤ 2 := by
