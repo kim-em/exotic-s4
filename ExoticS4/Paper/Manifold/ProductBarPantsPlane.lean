@@ -147,6 +147,17 @@ private def cylinderPlane :
         (orientedSlitAxis.symm.contMDiff.comp contMDiff_snd) }
   axis.trans circlePolar
 
+/-- The same polar chart with the cylinder center included. -/
+abbrev wholeCylinderPlane :
+    (Circle × slitCircle) ≃ₘ⟮(𝓡 1).prod (𝓡 1), 𝓘(ℝ, ℂ)⟯ TauCeti.puncturedSpace ℂ :=
+  cylinderPlane
+
+/-- The exponential polar chart before removing the cylinder center. -/
+theorem wholeCylinderPlane_val (q : Circle × slitCircle) :
+    (wholeCylinderPlane q).val =
+      Real.exp (orientedSlitAxis q.2) • ((-1 : Circle) * q.1⁻¹ : Circle).val := by
+  rfl
+
 /-- The punctured cylinder obtained after slitting the torus. -/
 def puncturedCylinder : Opens (Circle × slitCircle) :=
   ⟨{((-1 : Circle), slitCenter)}ᶜ, isOpen_compl_singleton⟩
