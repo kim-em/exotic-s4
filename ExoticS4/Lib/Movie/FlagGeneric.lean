@@ -413,11 +413,48 @@ structure ExceptionalPoint (A : FlagFamily M) extends FlagConfiguration A where
   kind : ExceptionalKind
   incidence : toFlagConfiguration.IsExceptional kind
 
-/-- The first analytic interface for model classification (F l.599–601).
+/-- An outer time with no exceptional configurations on the compact source
+core. An ordinary Morse, branch, R2 or R3 event in movie height is allowed. -/
+def FlagFamily.IsNonexceptional (A : FlagFamily M) (s : ℝ) : Prop :=
+  ∀ q : ExceptionalPoint A, q.parameter ≠ s
+
+/-- The incidence tests a regular reading uses on a fixed outer-time slice
+(F l.587–601). The double strata have regular time coordinates, and their
+height has only ordinary critical points. Their charts live in the actual
+distinct-source incidence set. -/
+structure RegularFlagSlice (A : FlagFamily M) (s : ℝ) : Prop where
+  single : ∀ p ∈ A.core, A.IsBranch s p ∨ A.IsHeightCritical s p →
+    FlagConfiguration.regularSingle (A := A) s p
+  isolated_height_critical : ∀ p ∈ A.core, A.IsHeightCritical s p →
+    ∀ᶠ q in 𝓝 p, A.IsHeightCritical s q → q = p
+  double : ∀ q : A.multiple 2, q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) →
+    (∀ i, ¬ A.IsBranch s (q.val.2 i) ∧ ¬ A.IsHeightCritical s (q.val.2 i)) ∧
+    ∃ d : FlagDoubleTimeChart A q,
+      deriv (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0 ∨
+        iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0
+  triple : ∀ q : A.multiple 3, q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) →
+    (∀ i, ¬ A.IsBranch s (q.val.2 i) ∧ ¬ A.IsHeightCritical s (q.val.2 i)) ∧
+    ∃ d : FlagStratumChart (A.multiple 3) q ℝ, deriv d.time 0 ≠ 0
+  no_quadruple : ∀ q : A.multiple 4, q.val.1 = s → ¬ ∀ i, q.val.2 i ∈ A.core
+  distinct_heights : ∀ c d : FlagConfiguration A,
+    c.parameter = s → d.parameter = s → c.IsOrdinary → d.IsOrdinary →
+    c.height = d.height → c.sources = d.sources
+
+/-- Away from ordinary branch events, the projection is immersive on the
+core of an ordinary slice (F l.587–601). -/
+theorem RegularFlagSlice.projection_immersive_of_no_regularSingle
+    {A : FlagFamily M} {s : ℝ} (h : RegularFlagSlice A s)
+    {p : M} (hp : p ∈ A.core) (he : ¬ FlagConfiguration.regularSingle (A := A) s p) :
+    Injective (mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagProjectionSpace)
+      (A.projection s) p) :=
+  not_not.mp fun hb => he (h.single p hp (.inl hb))
+
+/-- The analytic interface for model classification (F l.599–601).
 Each chart is on an actual incidence stratum of the family. Mixed-incidence
 and distinct-stratum height conditions still require their local nondegeneracy
 theorems. Relative density and construction of this certificate remain open. -/
 structure FlagGeneric (A : FlagFamily M) : Prop where
+  ordinary_slice : ∀ s ∈ Icc (0 : ℝ) 1, A.IsNonexceptional s → RegularFlagSlice A s
   branch_charts : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, A.IsBranch s p →
     Nonempty (FlagBranchChart A s p)
   double_charts : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →

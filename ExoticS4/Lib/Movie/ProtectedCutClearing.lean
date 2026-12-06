@@ -107,4 +107,32 @@ theorem exists_prescribed_relativeCut_after_clearing
     hδGood (mem_ball_zero_iff.mpr (hu.trans_le (min_le_right _ _))), husheet, hub,
     fun x hx => by simp only [show cutoff x = 0 from hx, zero_mul, add_zero]⟩
 
+/-- F l.698–701: clear the balls and choose a cut at the original level.
+The retained collar carries the full height-product germ of the original
+sheet, which gives the protected regularity required by relative selection. -/
+theorem exists_prescribed_relativeCut_after_clearing_of_heightProduct
+    (F : Filling H X o c) (height cutoff : X → ℝ)
+    (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height)
+    (hc : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ cutoff) (hcut : ∀ x, 0 ≤ cutoff x)
+    (a : ℝ) (ha : IsRegularValue (𝓡 4) 𝓘(ℝ, ℝ) height a)
+    {O : Set X} (hO : IsOpen O) (hballs : closedInputRegion F ⊆ O)
+    (hprotected : Disjoint (closure O) {x | cutoff x = 0})
+    (hproduct : ∀ x ∈ F.surface.carrier, cutoff x = 0 → height x = a →
+      HasHeightProductGerm height F.surface.carrier F.surface.f x)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ Φ : Diffeotopy (𝓡 4) ∞ X, (∀ t x, x ∉ O → Φ (t, x) = x) ∧
+      let G := move F Φ
+      F.Isotopic G ∧
+      ∃ C : RegularContinuation G.surface (⋃ i, G.chart i '' ball 0 1),
+        letI := C.chartedSpace
+        ∃ u : ℝ, ‖u‖ < r ∧
+          IsRegularValue (𝓡 4) 𝓘(ℝ, ℝ) (fun x => height x + cutoff x * u) a ∧
+          IsRegularValue 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, ℝ)
+            (fun x : C.sheet.carrier => height x - a + cutoff x * u) 0 ∧
+          (∀ x ∈ closedInputRegion G, height x - a + cutoff x * u ≠ 0) ∧
+          EqOn (fun x => height x + cutoff x * u) height {x | cutoff x = 0} :=
+  exists_prescribed_relativeCut_after_clearing F height cutoff hh hc hcut a ha hO hballs
+    hprotected (fun x hx hc₀ ha₀ => (hproduct x hx hc₀ ha₀).joint_surjective hx
+      F.isFramedSurface hh) hr
+
 end ExoticS4.Movie
