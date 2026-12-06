@@ -308,7 +308,7 @@ Off the patch the profiles agree and the motion is stationary. Consequently
 every intermediate cut is a single actual cut with the same sheet, ordered
 defining equation, and input chart germs. The last profile is exactly
 (g). Composition keeps the two side tests and gives the claimed finite
-reduction. It is unnecessary to commute motions whose patches overlap.
+reduction. The prescribed order handles overlapping patches.
 
 For three caps cut out of one filling, first use the common normal chart
 of [CornerCollar](../../ExoticS4/Lib/Movie/CornerCollar.lean) and the compatible
@@ -322,8 +322,8 @@ transports the two adjacent cap restrictions at once. Thus after moving each
 bracketing to this shared rounded presentation the equality of the common
 extension applies, with the same dependent input labels. A comparison on
 the level of markings uses the supplied readings of these actual motions.
-An atlas comparison of the total filling alone cannot be used as a
-comparison of the two bank restrictions.
+The comparison of the bank restrictions uses the actual two-bank transport
+alongside the atlas comparison of the total filling.
 
 [GraphProfileSubdivision](../../ExoticS4/Lib/Movie/GraphProfileSubdivision.lean)
 checks the subdivision on a general smooth finite-dimensional base.
@@ -360,11 +360,11 @@ the common endpoint admission, recuts, change of reading and local movie
 targets required by its interface.
 
 The graphical proof uses cooriented roundings in a shared vertical product.
-A smooth cut only specified by an embedded rounded hypersurface need not
-be a graph in a prescribed direction. The reduction of such general
+An embedded rounded hypersurface requires an additional geometric argument
+to obtain a common graphical direction. The reduction of such general
 presentations to common supported products, the simultaneous relative
 construction at all independent seams, and the marked cylinder or
 boundary-band mate for comparisons between *different* cut heights still
 require work. F 601–605 and 709–713 leave these geometric identifications
 implicit. This is a missing construction at the proposed level of
-generality. The product-collared case above gives no counterexample to F.
+generality. The product-collared construction agrees with F on its domain.
