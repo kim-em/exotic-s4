@@ -133,24 +133,39 @@ theorem exists_supported_factors_eqOn {ι : Type*} (s : Finset ι) {W : ι → S
 
 /-- F l.587-598, 700-701: construct a finite list of actual supported ambient
 factors clearing every labelled input ball. No ambient factors or disc configurations
-are hypotheses. The forbidden set may be any closed set with dense complement. -/
-theorem exists_supported_factors_balls_avoiding {H : FramedLink → Type} {c : SurfaceData X}
-    (F : Filling H X o c) {Z : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ) :
-    ∃ L : List (SupportedMotion X o), ∀ i,
+are hypotheses. The motion is stationary outside the prescribed open region
+containing the original closed balls. -/
+theorem exists_supported_factors_balls_avoiding_in {H : FramedLink → Type} {c : SurfaceData X}
+    (F : Filling H X o c) {Z O : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ)
+    (hO : IsOpen O) (hBO : ∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ O) :
+    ∃ L : List (SupportedMotion X o),
+      (∀ t x, x ∉ O → SupportedMotion.composite L (t, x) = x) ∧ ∀ i,
       Disjoint ((move F (SupportedMotion.composite L)).chart i '' closedBall (0 : E4) 1) Z := by
-  obtain ⟨f, g, A, hfd, -, hfo, hgo, hA, hcover, hgf, havoid⟩ :=
-    exists_disc_placements_avoiding F hZ hdense
-  obtain ⟨L, -, hL⟩ := exists_supported_factors_eqOn (o := o) Finset.univ
+  obtain ⟨f, g, A, hfd, -, hfo, hgo, hA, hcover, hgf, havoid, hfO⟩ :=
+    exists_disc_placements_avoiding_in F hZ hdense hO hBO
+  obtain ⟨L, hfix, hL⟩ := exists_supported_factors_eqOn (o := o) Finset.univ
     (hfd.set_pairwise _) (f := fun i => ⇑(f i)) (g := fun i => ⇑(g i))
     (fun _ _ y _ => mem_range_self y)
     (fun i _ y _ => hgf i (mem_range_self y))
     (fun i _ => exists_supportedMotion_of_disc_placement (f i) (g i)
       (hgf i) (hfo i) (hgo i) hA)
-  refine ⟨L, fun i => (havoid i).mono_left ?_⟩
+  refine ⟨L, fun t x hx => hfix t x (fun i _ h => hx (hfO i h)),
+    fun i => (havoid i).mono_left ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨z, hz, hzy⟩ := hcover i ⟨y, hy, rfl⟩
   exact ⟨z, (hL i (Finset.mem_univ _) hz).symm.trans
     (congrArg (SupportedMotion.composite L).final hzy)⟩
+
+/-- F l.587-598, 700-701: construct a finite list of actual supported ambient
+factors clearing every labelled input ball. No ambient factors or disc configurations
+are hypotheses. The forbidden set may be any closed set with dense complement. -/
+theorem exists_supported_factors_balls_avoiding {H : FramedLink → Type} {c : SurfaceData X}
+    (F : Filling H X o c) {Z : Set X} (hZ : IsClosed Z) (hdense : Dense Zᶜ) :
+    ∃ L : List (SupportedMotion X o), ∀ i,
+      Disjoint ((move F (SupportedMotion.composite L)).chart i '' closedBall (0 : E4) 1) Z := by
+  obtain ⟨L, -, hL⟩ := exists_supported_factors_balls_avoiding_in F hZ hdense isOpen_univ
+    (fun _ => subset_univ _)
+  exact ⟨L, hL⟩
 
 /-- The constructed finite factors clear the balls of an actual filling, preserving
 its links, dependent labels, collars and framed germ at every transport step. -/

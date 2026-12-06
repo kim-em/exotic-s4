@@ -37,7 +37,7 @@ abbrev ambientModel := ((𝓡 1).prod (𝓡 1)).prod 𝓘(ℝ, ℝ)
 
 /-- A nonnegative radial function on the torus that vanishes precisely at its puncture.
 The value at either cutting circle is at least two. -/
-def torusRadiusSq (q : Circle × Circle) : ℝ := 2 + (q.1 : ℂ).re + (q.2 : ℂ).re
+@[expose] def torusRadiusSq (q : Circle × Circle) : ℝ := 2 + (q.1 : ℂ).re + (q.2 : ℂ).re
 
 /-- The rounded boundary is the zero level of this equation (X l.624–632). -/
 def coreEquation (q : Ambient) : ℝ := q.2 ^ 2 + 1 / 2 - torusRadiusSq q.1
@@ -530,6 +530,39 @@ def cutCircleHomeomorph : {q : Circle × Circle // torusRadiusSq q = 1 / 2} ≃�
 (X l.624–632, l.652–656). -/
 def roundedExternalHomeomorph : {p : RoundedBoundary // p.val.val.2 = 0} ≃ₜ Circle :=
   externalLevelHomeomorph.trans cutCircleHomeomorph
+
+/-- The squared puncture radius is continuous in the torus variables. -/
+theorem torusRadiusSq_continuous : Continuous torusRadiusSq := by
+  unfold torusRadiusSq
+  fun_prop
+
+private theorem eq_neg_one_of_re (u : Circle) (h : (u : ℂ).re = -1) : u = -1 := by
+  have him : (u : ℂ).im ^ 2 = 0 := by
+    rw [← Complex.sq_norm_sub_sq_re, Circle.norm_coe, h]
+    norm_num
+  exact Circle.ext (Complex.ext (by simpa using h) (by
+    have hi := (pow_eq_zero_iff (n := 2) (by decide)).mp him
+    simpa using hi))
+
+/-- The puncture is the only point with zero squared radius in the torus
+of X l.624–632. -/
+theorem torusRadiusSq_pos_iff (q : Circle × Circle) : 0 < torusRadiusSq q ↔ q ≠ (-1, -1) := by
+  have h₁ := re_ge_neg_one q.1
+  have h₂ := re_ge_neg_one q.2
+  unfold torusRadiusSq
+  constructor
+  · rintro h rfl
+    norm_num at h
+  · intro h
+    by_contra! hc
+    have hq₁ : (q.1 : ℂ).re = -1 := by linarith
+    have hq₂ : (q.2 : ℂ).re = -1 := by linarith
+    exact h (Prod.ext (eq_neg_one_of_re q.1 hq₁) (eq_neg_one_of_re q.2 hq₂))
+
+/-- The disk chart measures the squared puncture radius exactly (X l.624–632). -/
+theorem punctureDiskHomeomorph_norm_sq (q : punctureDisk) :
+    ‖(punctureDiskHomeomorph q).val‖ ^ 2 = torusRadiusSq q.val :=
+  diskCoord_sq q
 
 end
 
