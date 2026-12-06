@@ -66,12 +66,15 @@ import ExoticS4.Lib.Annular.MarkedWireCut
 import ExoticS4.Lib.Annular.MatchingCupAdjoints
 import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.MeridionalBankFaces
+import ExoticS4.Lib.Annular.MeridionalCollarReduction
 import ExoticS4.Lib.Annular.MeridionalCoreLift
 import ExoticS4.Lib.Annular.MeridionalCut
 import ExoticS4.Lib.Annular.MeridionalExteriorPlacement
+import ExoticS4.Lib.Annular.MeridionalFoamFamilies
 import ExoticS4.Lib.Annular.MeridionalLevels
 import ExoticS4.Lib.Annular.MeridionalLiftChains
 import ExoticS4.Lib.Annular.MeridionalLiftSewing
+import ExoticS4.Lib.Annular.MeridionalMovieGrid
 import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
 import ExoticS4.Lib.Annular.MeridionalSubdivision
@@ -477,6 +480,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.AnnularBendGraph
+import ExoticS4.Lib.Gluing.BandLocalization
 import ExoticS4.Lib.Gluing.BankOrder
 import ExoticS4.Lib.Gluing.CollarPathCategory
 import ExoticS4.Lib.Gluing.CollarTransport
@@ -543,6 +547,7 @@ import ExoticS4.Lib.Gluing.SweepLeadingCone
 import ExoticS4.Lib.Gluing.SweepSegmentReading
 import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
+import ExoticS4.Lib.Gluing.ThomFootOrientation
 import ExoticS4.Lib.Gluing.ThomModel
 import ExoticS4.Lib.Gluing.ThomWidth
 import ExoticS4.Lib.Gluing.TorusPairDisk
@@ -915,6 +920,7 @@ import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.FlagRotation
 import ExoticS4.Lib.Movie.FlagShellCore
 import ExoticS4.Lib.Movie.FlagShellEndpoints
+import ExoticS4.Lib.Movie.FlagSourceJetTransversality
 import ExoticS4.Lib.Movie.FlagSquaredSeparation
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
@@ -1696,6 +1702,7 @@ import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
+import ExoticS4.Paper.SewingWidthParity
 import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
@@ -1748,6 +1755,7 @@ import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.MeridionalCylinderReading
+import ExoticS4.Spikes.MeridionalFoamStacks
 import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid

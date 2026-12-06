@@ -2,10 +2,48 @@ module
 
 public import ExoticS4.Paper.PageEstimate.Geometry
 public import ExoticS4.Paper.PageEstimate.Support
+public import ExoticS4.Paper.PageEstimate.TestSupport
+public import ExoticS4.Paper.PageEstimate.UpperTruncation
+public import ExoticS4.Lib.Homological.DGCat.BarModuleFiltration
+public import ExoticS4.Lib.Homological.DGCat.WidthCounit
 
 /-! # Tested support of the placed four-holed pages -/
 
-@[expose] public section
+@[expose] public noncomputable section
+
+namespace ExoticS4.DGCat
+
+variable {k : Type} [Field k] {C : DGCat k}
+
+/-- The good upper truncations exhaust the original right dg module
+(X l.6880–6884). Taking the tested filtration supplies the chain cover and
+cohomology convergence of the bars with the left module held fixed. -/
+def RightModule.upperTruncationFiltration (M : C.RightModule)
+    (hC : C.NonpositiveHomological) : M.Filtration where
+  stage n := M.upperTruncation hC n
+  next n := M.upperTruncationMap hC (by omega)
+  incl n := M.upperTruncationIncl hC n
+  incl_next _ _ _ := rfl
+  incl_injective _ _ := Subtype.val_injective
+  cover a x := by
+    obtain ⟨n, hn⟩ := (M.obj a).upperTruncation_exhaustive x
+    exact ⟨n, ⟨x, hn⟩, rfl⟩
+
+/-- Restricting the two coefficients along the same-object nonpositive model
+preserves the tested diagonal bound (X l.6877–6885). -/
+theorem nonpositiveModel_test_cohGE_iff (hC : ∀ a b, (C.Hom a b).CohHLE 0)
+    (T : C.RightModule) (L : C.LeftModule) (d : ℤ) :
+    (barTensor (C.nonpositiveModelIncl.restrictRight T)
+      (C.nonpositiveModelIncl.restrictLeft L)).CohGE d ↔ (barTensor T L).CohGE d := by
+  let J := C.nonpositiveModelIncl
+  let f := barMap T (J.relativeAug L)
+  have hf : f.QuasiIso := barMap_quasiIso T _ fun a =>
+    J.relativeAugApp_quasiIso_of_isQuasiFullyFaithful
+      (C.nonpositiveModelIncl_quasiFullyFaithful hC) L a
+  exact (J.derivedChangeOfRings_cohGE_iff T (J.restrictLeft L) d).symm.trans
+    ⟨GComplex.CohGE.of_surjective f hf.2, GComplex.CohGE.of_injective f hf.1⟩
+
+end ExoticS4.DGCat
 
 namespace ExoticS4.PageCalculation
 
@@ -36,7 +74,7 @@ theorem PageTestGeometry.Label.Relift.nodeInt_eq {R : DGCat k} {pt : R.Obj}
 
 /-- The tests of (11.3) for X l.6877–6885 and l.7469–7586. Each value is the derived
 bar on a right test truncation and the reflected Hom of an actual lifted label. The
-truncation comparison and the uniform support of the geometric movies are inputs. -/
+constructor below supplies the truncation comparison over a nonpositive dg model. -/
 structure PageTestModel {R : DGCat k} {pt : R.Obj} (G : PageTestGeometry R pt) where
   /-- The good upper homological truncations of the chosen right test. -/
   truncate : R.RightModule → ℕ → R.RightModule
@@ -52,6 +90,21 @@ structure PageTestModel {R : DGCat k} {pt : R.Obj} (G : PageTestGeometry R pt) w
     IntersectionSupport G.nodeInt (fun l h q => ∃ a : l.Relift,
       (DGCat.barTensor (truncate T n) (G.test a.val)).Hdeg h q ≠ ⊥)
 
+variable {R : DGCat k} {pt : R.Obj} {G : PageTestGeometry R pt}
+
+/-- Over the nonpositive ordinary source model, the page movie bounds need only
+be supplied for the canonical bounded-above tests (X l.6877–6885, l.7584–7586). -/
+def PageTestModel.ofNonpositive (hR : R.NonpositiveHomological)
+    (geometry : ∀ T : R.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      IntersectionSupport G.nodeInt (fun l h q => ∃ a : l.Relift,
+        (DGCat.barTensor (T.upperTruncation hR n) (G.test a.val)).Hdeg h q ≠ ⊥)) :
+    PageTestModel G where
+  truncate T n := T.upperTruncation hR n
+  truncate_connective T hT n := T.upperTruncation_cohGE hR n 0 hT
+  truncate_upper T n c := (T.obj c).upperTruncation_cohHLE n
+  detect T _ l h q := ((T.upperTruncationFiltration hR).test (G.test l)).detect_bidegree h q
+  geometry := geometry
+
 /-- Theorem 11.1's page-test bound from the fixed geometric counts, the marked
 movies and the truncation comparison (X l.7573–7586). -/
 theorem PageTestModel.relative_bound {R : DGCat k} {pt : R.Obj} {G : PageTestGeometry R pt}
@@ -62,5 +115,24 @@ theorem PageTestModel.relative_bound {R : DGCat k} {pt : R.Obj} {G : PageTestGeo
   by_contra hne
   obtain ⟨n, ha⟩ := C.detect T hT l h q hne
   exact (not_le.mpr hn) ((C.geometry T hT n).nonnegative l h q ⟨⟨l, rfl, rfl⟩, ha⟩)
+
+/-- Run the bounded-test estimates after replacing the original source by its
+nonpositive model. The link, lift, and node counts stay fixed, and the left
+coefficient is the restriction of the same marked Hom (X l.6877–6885, l.7584–7586). -/
+theorem PageTestModel.relative_bound_of_hom_upper (hR : ∀ a b, (R.Hom a b).CohHLE 0)
+    (geometry : ∀ T : R.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      IntersectionSupport G.nodeInt (fun l h q => ∃ a : l.Relift,
+        (DGCat.barTensor ((R.nonpositiveModelIncl.restrictRight T).upperTruncation
+          R.nonpositiveModel_nonpositive n)
+          (R.nonpositiveModelIncl.restrictLeft (G.test a.val))).Hdeg h q ≠ ⊥)) :
+    ∀ l, (G.test l).HasRelativeBound 0 := by
+  intro l T hT
+  let J := R.nonpositiveModelIncl
+  let F := (J.restrictRight T).upperTruncationFiltration R.nonpositiveModel_nonpositive
+  apply (DGCat.nonpositiveModel_test_cohGE_iff hR T (G.test l) 0).mp
+  refine cohGE_of_bidegrees _ fun h q hn => ?_
+  by_contra hne
+  obtain ⟨n, ha⟩ := (F.test (J.restrictLeft (G.test l))).detect_bidegree h q hne
+  exact (not_le.mpr hn) ((geometry T hT n).nonnegative l h q ⟨⟨l, rfl, rfl⟩, ha⟩)
 
 end ExoticS4.PageCalculation
