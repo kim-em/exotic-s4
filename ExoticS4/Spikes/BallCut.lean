@@ -40,7 +40,8 @@ theorem crossingWord_boundary {a b : C.Obj} (m : (M.obj b).V) (f : (C.Hom a b).V
     barLayerIncl M L 0 (barOuterW M L.obj (barFaceZero L) _) =
     barLayerIncl M L 0 (layerGen M L.obj b m (L.actL a b f x)) -
       barLayerIncl M L 0 (layerGen M L.obj a (M.actR a b m f) x)
-  simp [layerW_d_gen, barStep_d_gen, GComplex.d_sgn, hm, hf, hx, barOuterW_gen,
+  simp only [layerW_d_gen, GComplex.d_sgn, hm, map_zero, neg_zero, LinearMap.zero_apply,
+    GComplex.sgn_sgn, barStep_d_gen, hf, hx, sub_self, add_zero, barOuterW_gen,
     barFaceZero_gen, barActRightL_gen]
   exact (congrArg₂ (· + ·) (map_zero (barLayerIncl M L 1)) (map_sub (barLayerIncl M L 0) _ _)).trans
     (zero_add _)
