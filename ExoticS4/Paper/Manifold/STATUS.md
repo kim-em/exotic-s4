@@ -314,9 +314,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    images of these legs in the marked self/external cuff collars are proved, including their
    reversals. This supplies the bar side of an attachment; it does not identify the reference
    coefficients with a geometric seam marking or prove the closed-graph gluing criterion.
-   **No instance of this interface is asserted**:
-   the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
-   and satellite instances and concrete seam inputs for attachments into `OSpace` remain open.
+   `GenusTwoPantsEnds.lean`, `GenusTwoSurface.lean` and `GenusTwoRegions.lean` construct
+   `StandardMarking.MarkedSurface` by gluing the six ends of two planar pants to the two halves
+   of each of three annular cuffs. The attaching graph is closed. Compact truncated pants and
+   bounded cuff intervals cover the quotient. The cuffs are disjoint embedded circles, the
+   pants are their exact complement, and the external cuff separates two connected open
+   regions. The positive leg loops have the prescribed cuff parametrizations at heights
+   `±1`, pointwise. The smooth oriented marking, its singular Euler characteristic, the
+   geometric van Kampen comparison, and the unknot and satellite instances remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared

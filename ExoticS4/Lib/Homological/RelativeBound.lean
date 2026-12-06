@@ -83,6 +83,23 @@ structure DGFunctor (C D : DGCat k) where
 
 namespace DGFunctor
 
+/-- The identity dg functor. -/
+def id (C : DGCat k) : DGFunctor C C where
+  obj a := a
+  map a b := GComplex.Hom.id (C.Hom a b)
+  map_id _ := rfl
+  map_comp _ _ _ _ _ := rfl
+
+variable {E : DGCat k} in
+/-- Composition of dg functors, in diagrammatic order: `F.comp G` is `F` followed by `G`. -/
+def comp (F : DGFunctor C D) (G : DGFunctor D E) : DGFunctor C E where
+  obj a := G.obj (F.obj a)
+  map a b := (G.map (F.obj a) (F.obj b)).comp (F.map a b)
+  map_id a := by
+    simp only [GComplex.Hom.comp, LinearMap.comp_apply, F.map_id, G.map_id]
+  map_comp a b c f g := by
+    simp only [GComplex.Hom.comp, LinearMap.comp_apply, F.map_comp, G.map_comp]
+
 /-- Restriction of a left module along a dg functor. -/
 def restrictLeft (F : DGFunctor C D) (L : D.LeftModule) : C.LeftModule where
   obj a := L.obj (F.obj a)

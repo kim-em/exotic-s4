@@ -116,6 +116,10 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   the cut to the opposite bank, with inverse given by recutting again. The arc-level
   crossing counts at the two seams differ by a telescoping boundary term, so
   `winding_rotate` preserves the signed winding of each closed component.
+- `Hochschild/Functoriality.lean` transports the positive chain complex and the relative
+  quotient along dg functors. Transport respects the cyclic differential in every length,
+  both degrees, and the length-zero identity from the unit test. Inverse dg functors induce
+  quasi-isomorphisms. The matching dg comparison can use these maps once it is available.
 
 ## Remaining construction and later external input
 
