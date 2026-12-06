@@ -16,9 +16,8 @@ represented in coordinates on half the charge lattice. X l.2692–2710, 2763–2
 
 namespace ExoticS4.NeutralSewing
 
-/-- The sign is part of each offset functional's marking. The first flag is
-the incidence at which to add and the second is the incidence at which to
-subtract in the slot relation (X l.2701–2707 and l.2770–2774). -/
+/-- The sign is part of each offset functional's marking. Bank `false` adds
+its offset and bank `true` subtracts its offset in the slot relation (X l.2701–2707 and l.2770–2774). -/
 structure Interface (Slot Piece : Type) where
   /-- The piece incident to each oriented bank. -/
   piece : Slot × Bool → Piece
@@ -119,8 +118,8 @@ noncomputable def forgetMatches : I.MatchCharge M →+ I.IncidenceCharge :=
 
 /-- Include the pure match entries in the charge quotient (X l.2786–2789). -/
 noncomputable def matchInclusion : (Match → EvenCharge) →+ I.MatchCharge M :=
-  (QuotientAddGroup.mk' (I.jointRelation M).range).comp ((0 : (Match → EvenCharge) →+ I.offsets).prod
-    (AddMonoidHom.id _))
+  (QuotientAddGroup.mk' (I.jointRelation M).range).comp
+    ((0 : (Match → EvenCharge) →+ I.offsets).prod (AddMonoidHom.id _))
 
 omit [Fintype Slot] in
 /-- If a slot's two marked axes are independent in its torus lattice, no
