@@ -21,25 +21,38 @@ open scoped ContDiff Manifold Topology
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
 
+/-- The standard coordinates centered on a tuple of actual source points (F l.596–601). -/
+def sourceChartCenter {k : ℕ} (x : Fin k → M) : Fin k → FlagSourcePlane :=
+  fun i => chartAt FlagSourcePlane (x i) (x i)
+
+/-- Evaluate the actual projected sheet in the standard coordinates of its source
+(F l.596–601). -/
+def projectionInSourceCharts {k : ℕ} (A : FlagFamily M) (x : Fin k → M)
+    (w : ℝ × (Fin k → FlagSourcePlane)) (i : Fin k) : FlagProjectionSpace :=
+  A.projection w.1 ((chartAt FlagSourcePlane (x i)).symm (w.2 i))
+
+/-- The charted projection is smooth at the actual event (F l.596–601). -/
+theorem contDiffAt_projectionInSourceCharts [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+    {k : ℕ} (A : FlagFamily M) (s : ℝ) (x : Fin k → M) (j : Fin k) :
+    ContDiffAt ℝ ∞ (fun w => A.projectionInSourceCharts x w j) (s, sourceChartCenter x) :=
+  let z := (s, sourceChartCenter x)
+  have hs : ContMDiffAt 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagSourcePlane) ∞
+      (chartAt FlagSourcePlane (x j)).symm (z.2 j) :=
+    contMDiffOn_chart_symm.contMDiffAt
+      ((chartAt FlagSourcePlane (x j)).open_target.mem_nhds (mem_chart_target _ _))
+  (A.smooth.contMDiffAt.comp z
+    ((contDiffAt_fst : ContDiffAt ℝ ∞ Prod.fst z).contMDiffAt.prodMk
+      (hs.comp z (((contDiffAt_apply ℝ _ j z.2).comp z contDiffAt_snd).contMDiffAt))
+    )).contDiffAt.fst
+
 /-- The actual projection differences are smooth at the center of the
 standard source charts (F l.599–601). -/
 theorem contDiffAt_multipleDifference [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     (A : FlagFamily M) {k : ℕ} (s : ℝ) (x : Fin (k + 1) → M) :
     ContDiffAt ℝ ∞ (A.multipleDifference x)
-      (s, fun i => chartAt FlagSourcePlane (x i) (x i)) := by
-  let z := (s, fun i => chartAt FlagSourcePlane (x i) (x i))
-  have hs (j : Fin (k + 1)) : ContMDiffAt 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagSourcePlane) ∞
-      (chartAt FlagSourcePlane (x j)).symm (z.2 j) :=
-    contMDiffOn_chart_symm.contMDiffAt
-      ((chartAt FlagSourcePlane (x j)).open_target.mem_nhds (mem_chart_target _ _))
-  have hj (j : Fin (k + 1)) : ContDiffAt ℝ ∞
-      (fun w : ℝ × (Fin (k + 1) → FlagSourcePlane) =>
-        A.projection w.1 ((chartAt FlagSourcePlane (x j)).symm (w.2 j))) z :=
-    (A.smooth.contMDiffAt.comp z
-      ((contDiffAt_fst : ContDiffAt ℝ ∞ Prod.fst z).contMDiffAt.prodMk
-        ((hs j).comp z (((contDiffAt_apply ℝ _ j z.2).comp z contDiffAt_snd).contMDiffAt))
-      )).contDiffAt.fst
-  exact contDiffAt_pi.mpr fun i => (hj i.succ).sub (hj 0)
+      (s, fun i => chartAt FlagSourcePlane (x i) (x i)) :=
+  contDiffAt_pi.mpr fun i => (A.contDiffAt_projectionInSourceCharts s x i.succ).sub
+    (A.contDiffAt_projectionInSourceCharts s x 0)
 
 /-- The derivative with outer time fixed is the restriction to the source
 directions of the actual configuration derivative (F l.587–601). -/
