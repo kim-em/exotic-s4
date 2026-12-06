@@ -81,6 +81,7 @@ theorem squareSeparationDifferential_apply_zero (g : P × ℝ → W) (p v : P) (
   change _ + r • ((1 / 2 : ℝ) • dividedDifference (fun z => fderiv ℝ g z (0, 1))
     ((p, 0), 0)) = _
   rw [dividedDifference_diagonal, smul_smul, one_div, div_eq_mul_inv]
+  rfl
 
 omit [CompleteSpace W] in
 theorem contDiff_squareSeparationDifferential {g : P × ℝ → W} (hg : ContDiff ℝ ∞ g) :
