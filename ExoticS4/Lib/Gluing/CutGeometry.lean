@@ -75,7 +75,9 @@ vectors record the ordered normal frame in the seam. -/
 structure Endpoints {cut : Cut X} (seam : Seam cut) where
   /-- The finite set of seam points. -/
   points : Finset seam.carrier
+  /-- The boundary sign of each oriented endpoint. -/
   sign : points → Bool
+  /-- The ordered frame of the normal plane at each endpoint. -/
   frame : ∀ p : points, E2 ≃L[ℝ] LinearMap.ker
     (((mfderiv (𝓡 4) 𝓘(ℝ, ℝ) cut.f p.val.val.val).prod
       (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) seam.g p.val.val.val)).toLinearMap)
@@ -89,6 +91,7 @@ structure ThomModel where
   /-- The space `K(ℤ, 2)`. -/
   K : Type
   [topology : TopologicalSpace K]
+  /-- The base point representing the zero cocycle. -/
   zero : K
   isK₂ : TauCeti.IsEilenbergMacLaneSpace (Multiplicative ℤ) 2 K zero
   /-- The class of the normal sphere generates `π₂ K`. -/
@@ -114,6 +117,7 @@ structure FramedLift (T : ThomModel) {W : Type} [TopologicalSpace W]
     (S : SurfaceData W) where
   /-- The collapse to the normal sphere. -/
   collapse : C(W, OnePoint E2)
+  /-- The open neighborhood used for the normal collapse. -/
   tube : Set W
   isOpen_tube : IsOpen tube
   carrier_subset : S.carrier ⊆ tube
@@ -230,6 +234,7 @@ structure CutTangle {X : ClosedSmooth4} (cut : Cut X) (T : ThomModel) where
   regular : ∃ S : SurfaceData X, ∃ hole : Set X,
     IsFramedSurface S hole ∧ Disjoint hole cut.Face ∧ Movie.TransverseLevel S cut.f 0 ∧
     surface = S.pullback Subtype.val
+  /-- The integral Thom trivialization of this tangle. -/
   lift : FramedLift T surface
 
 namespace CutTangle
@@ -315,6 +320,7 @@ structure LiftedEndpoints (S : cut.Seam) (T : ThomModel) where
   /-- The actual normal germ marking the endpoints. -/
   germ : SurfaceData S.carrier
   carrier_eq : germ.carrier = ↑ends.points
+  /-- The prescribed integral Thom trivialization of the endpoint germ. -/
   lift : FramedLift T germ
 
 /-- The empty endpoint configuration with constant lift (F l.229–234). -/
@@ -340,6 +346,7 @@ structure PieceTangle (S : cut.Seam) (side : Cut.Side) {T : ThomModel}
       ((mfderiv (𝓡 4) 𝓘(ℝ, E2) A.f x).prod
         ((mfderiv (𝓡 4) 𝓘(ℝ, ℝ) cut.f x).prod (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) S.g x)))) ∧
     surface = A.pullback (fun x : S.bank side => (x : X))
+  /-- The integral Thom trivialization of this tangle. -/
   lift : FramedLift T surface
   germ_eq : surface.pullback (S.boundaryInclusion side) = p.germ
   collapse_eq : ∀ x, lift.collapse (S.boundaryInclusion side x) = p.lift.collapse x
