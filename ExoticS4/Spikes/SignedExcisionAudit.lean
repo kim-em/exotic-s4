@@ -46,6 +46,22 @@ theorem collarWidth_limit (w : ℝ → ℝ) (hw : ContinuousWithinAt w (Set.Ioi 
     (((show ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t from self_mem_nhdsWithin).and hgraph).mono
       fun _ ⟨ht, hz⟩ => (collarDisplacement_eq_zero ht).mp hz)
 
+/-- The strict width pullback of F l.319–324 on the test interval. The
+coordinates are time and positive width, with the subspace topology. -/
+abbrev WidthPoint :=
+  {p : ℝ × ℝ // p.1 ∈ Set.Icc 0 (1 / 4) ∧ p.2 ∈ Set.Ioo 0 (1 / 2) ∧
+    (p.1 = 0 ∨ p.2 ≤ p.1)}
+
+/-- F l.319–324, 405–408. The entire initial fiber is clopen in the
+strict pullback: it is also the locus where width is greater than time. -/
+theorem widthPoint_initial_isClopen : IsClopen {p : WidthPoint | p.val.1 = 0} :=
+  let ht : Continuous (fun p : WidthPoint => p.val.1) := continuous_fst.comp continuous_subtypeVal
+  let hw : Continuous (fun p : WidthPoint => p.val.2) := continuous_snd.comp continuous_subtypeVal
+  let he : {p : WidthPoint | p.val.1 = 0} = {p | p.val.1 < p.val.2} :=
+    Set.ext fun p => ⟨fun h => lt_of_eq_of_lt h p.property.2.1.1,
+      fun h => p.property.2.2.resolve_right (not_le.mpr h)⟩
+  ⟨isClosed_eq ht continuous_const, (congrArg IsOpen he).mpr (isOpen_lt ht hw)⟩
+
 /-- F l.399–426. When a single genuine input center runs through the whole
 collar, every continuous choice of one interior level hits the center. -/
 theorem movingCenter_hitsLevel (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Icc (-1) 1))
