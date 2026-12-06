@@ -27,9 +27,13 @@ variable {k : Type} [Field k] {X : ClosedSmooth4} {cut : Cut X}
 already contain the peripheral diagrams. The profile and both bank tangles
 retain their prescribed lifts (F l.245–250, 254–266). -/
 structure HomReading (E : MarkedExcision F C) (t : F.Link) where
+  /-- The actual lifted endpoint configuration on the joining band. -/
   profile : E.bands.Conf
+  /-- The tangle and full lift on the negative bank. -/
   negative : S.PieceTangle .neg (E.profile profile)
+  /-- The tangle and full lift on the positive bank. -/
   positive : S.PieceTangle .pos (E.profile profile)
+  /-- The agreement with the full tangle on both banks and on the joining collar. -/
   reading : C.Reading t (E.profile profile) negative positive
 
 namespace HomReading
@@ -136,6 +140,7 @@ theorem cohHLE_of_recut (r : R.Hom (J.restrictRight (x.right y)))
   intro i q hi
   exact ((x.compareRecut_quasiIso y J r l hj hr hl).Hdeg_eq_bot_iff i q).mp (bound i q hi)
 
+/-- The chain groups vanish above the specified homological degree. -/
 private def ChainHLE (A : GComplex k) (n : ℤ) : Prop :=
   ∀ h q, n < h → A.deg h q = ⊥
 
