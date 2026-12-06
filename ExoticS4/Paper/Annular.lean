@@ -4,6 +4,7 @@ the arc group `PGL₂[[u]]`.
 -/
 module
 
+public import ExoticS4.Lib.Annular.RepresentedLabels
 public import ExoticS4.Lib.Annular.RadialBoundary
 public import ExoticS4.Lib.Annular.RadialWire
 public import ExoticS4.Lib.Gluing.Sweep
@@ -70,25 +71,22 @@ structure AnnularTheory (k : Type) [Field k] where
   in a product seam ... every even power of the fibre is a `(0,0)` summand of a sum of
   vacua". -/
   lemma_4_1 : ∀ n, (seam.coyoneda (fibrePow (2 * n))).InLocalizing {seamVac}
-  /-- The shifted irreducible ("pure") labels, indexed by highest weight and determinant twist
+  /-- The unshifted irreducible ("pure") labels, indexed by highest weight and determinant twist
   (node III.3). -/
   pure : ℕ × ℤ → Ann.Obj
   /-- **Proposition 7.3** (node III.3; X l.4202-4293): "Shifted irreducible labels are the
   simples of a bounded finite-length heart for `δ`". The finiteness conjunct makes the rank
-  formula meaningful for `a ≠ b`: `Module.finrank` of an infinite-dimensional space is `0`, so
-  without it the formula would not give `H_δ^0 Hom(pure a, pure b) = 0` (see
-  `AnnularTheory.hom_pure_eq_bot`). -/
+  formula on unshifted labels meaningful for `a ≠ b`: an infinite-dimensional space has
+  `Module.finrank` zero. With finiteness, the formula gives the vanishing in
+  `AnnularTheory.hom_pure_eq_bot`. -/
   prop_7_3 : ∀ a b, (Ann.Hom (pure a) (pure b)).CohGE 0 ∧
     Module.Finite k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) ∧
     Module.finrank k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) = if a = b then 1 else 0
   /-- The realized augmented heart (X l.4202–4222, 4294–4314). -/
   heart : Annular.AugmentedHeart Ann (core []) (core [true])
-  /-- The shifted pure labels are the simples of this realized heart (X l.4202–4222). -/
-  heartPure : ℕ × ℤ → heart.Obj
-  /-- The heart simple has the corresponding annular representable as its realization. -/
-  heartPureIso : ∀ a, heart.inclusion.obj (heartPure a) ≅ Ann.derivedRepresentable (pure a)
-  heartPureSimple : ∀ a, Simple (heartPure a)
-  heartSimpleCovered : ∀ X : heart.Obj, Simple X → ∃ a, Nonempty (X ≅ heartPure a)
+  /-- The placement, degree-zero Hom test and filtered covers of Proposition 7.3
+  on this geometric heart (X l.4202–4222). -/
+  heartLabels : Annular.HeartLabelPresentation heart.inclusion pure
   /-- Tensor automorphisms of its augmented fiber, evaluated on the moving core,
   and the group-functor comparison (X l.4355–4470, 4915–4922). -/
   reconstruction : Annular.HeartReconstruction heart
@@ -105,6 +103,34 @@ structure AnnularTheory (k : Type) [Field k] where
   /-- The rational arc invariants in degree two of this same defect vanish. -/
   thm_7_1_invariants : realization.InvariantsVanish
 
+namespace AnnularTheory
+
+variable {k : Type} [Field k] (T : AnnularTheory k)
+
+/-- The shifted geometric labels, indexed independently of the determinant twist. -/
+noncomputable abbrev heartPure := Annular.chosenHeartLabel T.heart.inclusion T.pure
+  T.heartLabels.membership
+
+/-- The realization has the specified internal shift (X l.4202–4204). -/
+noncomputable def heartPureIso (a : Annular.ShiftedPureLabel) :
+    T.heart.inclusion.obj (T.heartPure a) ≅ a.module T.pure :=
+  Annular.chosenHeartLabelIso T.heart.inclusion T.pure T.heartLabels.membership a
+
+/-- The shifted labels are simple (X l.4214–4220). -/
+theorem heartPureSimple (a : Annular.ShiftedPureLabel) : Simple (T.heartPure a) :=
+  Annular.simple_label_of_covers T.heartLabels.covers T.heartLabels.nonzero T.heartLabels.schur a
+
+/-- Every heart simple is isomorphic to one of the shifted geometric labels. -/
+theorem heartSimpleCovered (X : T.heart.Obj) (h : Simple X) :
+    ∃ a, Nonempty (X ≅ T.heartPure a) :=
+  Annular.simple_covered_of_covers T.heartLabels.covers T.heartLabels.nonzero T.heartLabels.schur X
+
+/-- Every object has a finite filtration in this heart (X l.4202–4204, 4219–4220). -/
+theorem heartLabelFiltration (X : T.heart.Obj) : Annular.LabelFiltration T.heartPure X :=
+  Annular.labelFiltration_of_covers T.heartLabels.covers T.heartLabels.nonzero T.heartLabels.schur X
+
+end AnnularTheory
+
 /-- The cofiber of the adjunction unit begins in perverse degree two. -/
 theorem AnnularTheory.thm_7_1_cofib {k : Type} [Field k] (T : AnnularTheory k) :
     T.realization.CofiberBound :=
@@ -116,7 +142,7 @@ theorem AnnularTheory.detectsWireJet {k : Type} [Field k] (T : AnnularTheory k) 
   T.reconstruction.detectsWireJet
 
 /-- Proposition 7.3, consequence (X l.4202-4293): there are no degree-zero maps between
-distinct pure labels. -/
+distinct unshifted pure labels. -/
 theorem AnnularTheory.hom_pure_eq_bot {k : Type} [Field k] (T : AnnularTheory k) {a b : ℕ × ℤ}
     (hab : a ≠ b) : ((T.Ann.Hom (T.pure a) (T.pure b)).Hδ 0) = ⊥ := by
   obtain ⟨-, hfin, hrank⟩ := T.prop_7_3 a b
