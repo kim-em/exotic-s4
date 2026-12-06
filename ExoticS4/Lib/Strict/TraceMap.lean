@@ -459,6 +459,23 @@ theorem d_actR_closed (a b : C.Obj) {f : (C.Hom b a).V} {x : (P.obj a b).V}
         (add_zero 0))
   exact (congrArg (insertZero P b) hd).trans (map_zero _)
 
+/-- The differential on a length-one generator with closed letters is its signed
+cyclic commutator (F l.254–266). -/
+theorem complex_d_insertOne_of_closed (a b : C.Obj) {h₁ q₁ h₂ q₂ : ℤ}
+    {f : (C.Hom b a).V} {x : (P.obj a b).V}
+    (hf : f ∈ (C.Hom b a).deg h₁ q₁) (hx : x ∈ (P.obj a b).deg h₂ q₂)
+    (hdf : (C.Hom b a).d f = 0) (hdx : (P.obj a b).d x = 0) :
+    (complex P).d (insertOne P a b f x) =
+      insertZero P a ((P.left a).actL b a f x) -
+        (Int.negOnePow (h₁ * h₂) : ℤ) • insertZero P b ((P.right b).actR b a x f) := by
+  have hzero_f : insertOne P a b (0 : (C.Hom b a).V) x = 0 := by
+    classical
+    simp only [insertOne, prepend, map_zero, zero_tmul]
+  have hzero_x : insertOne P a b ((C.Hom b a).sgn f) (0 : (P.obj a b).V) = 0 := by
+    classical
+    simp only [insertOne, prepend, tmul_zero, map_zero]
+  rw [complex_d_insertOne P a b hf hx, hdf, hdx, hzero_f, hzero_x, neg_zero, sub_zero, zero_add]
+
 /-- Cyclic balance in Hochschild cohomology (F l.254-266, 2564-2576): for closed homogeneous
 `f : b → a` and `x ∈ P(a, b)`, `[f • x] = (-1)^{|f||x|} [x • f]` in `(complex P).H`. -/
 theorem cls_actL_eq_cls_actR (a b : C.Obj) {h₁ q₁ h₂ q₂ : ℤ}
@@ -467,21 +484,13 @@ theorem cls_actL_eq_cls_actR (a b : C.Obj) {h₁ q₁ h₂ q₂ : ℤ}
     (hdf : (C.Hom b a).d f = 0) (hdx : (P.obj a b).d x = 0) :
     (complex P).cls (insertZero P a ((P.left a).actL b a f x)) (d_actL_closed P a b hdf hdx) =
     (Int.negOnePow (h₁ * h₂) : ℤ) •
-      (complex P).cls (insertZero P b ((P.right b).actR b a x f)) (d_actR_closed P a b hdf hdx) := by
-  have hzero_f : insertOne P a b (0 : (C.Hom b a).V) x = 0 := by
-    classical
-    simp only [insertOne, prepend, map_zero, zero_tmul]
-  have hzero_x : insertOne P a b ((C.Hom b a).sgn f) (0 : (P.obj a b).V) = 0 := by
-    classical
-    simp only [insertOne, prepend, tmul_zero, map_zero]
-  have hd : (complex P).d (insertOne P a b f x) =
-      insertZero P a ((P.left a).actL b a f x) -
-        (Int.negOnePow (h₁ * h₂) : ℤ) • insertZero P b ((P.right b).actR b a x f) := by
-    rw [complex_d_insertOne P a b hf hx, hdf, hdx, hzero_f, hzero_x, neg_zero, sub_zero, zero_add]
+      (complex P).cls (insertZero P b ((P.right b).actR b a x f))
+        (d_actR_closed P a b hdf hdx) := by
   let q := Submodule.mkQ ((complex P).coboundaries.comap (complex P).cocycles.subtype)
   change q _ = (Int.negOnePow (h₁ * h₂) : ℤ) • q _
   rw [← map_zsmul q, ← sub_eq_zero, ← map_sub q]
-  exact (Submodule.Quotient.mk_eq_zero _).2 ⟨insertOne P a b f x, hd⟩
+  exact (Submodule.Quotient.mk_eq_zero _).2
+    ⟨insertOne P a b f x, complex_d_insertOne_of_closed P a b hf hx hdf hdx⟩
 
 /-- A strict dg cyclic evaluation on diagonal coefficients `P(a, a) → V` (F l.2591-2595). -/
 structure BalancedEval (P : Bimodule C C) (V : GComplex k) where
