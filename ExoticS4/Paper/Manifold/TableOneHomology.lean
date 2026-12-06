@@ -168,6 +168,7 @@ theorem cornerSectionElevenDisc_mem (t : I) :
   simpa only [Metric.mem_ball, dist_zero_right, norm_mul, Circle.norm_coe, one_mul] using
     cornerDiscPoint.property
 
+/-- The positive disk-coordinate turn of section 11 at the corner mark. -/
 def cornerSectionElevenDisc : Path cornerDiscPoint cornerDiscPoint where
   toFun t := ⟨(Circle.expLoop t : ℂ) * (cornerDiscPoint : ℂ), cornerSectionElevenDisc_mem t⟩
   continuous_toFun := ((continuous_subtypeVal.comp Circle.expLoop.continuous).mul
@@ -179,6 +180,7 @@ def cornerSectionElevenDisc : Path cornerDiscPoint cornerDiscPoint where
     change (Circle.expLoop 1 : ℂ) * (cornerDiscPoint : ℂ) = (cornerDiscPoint : ℂ)
     rw [Path.target, Circle.coe_one, one_mul])
 
+/-- The point of the actual filling chart at which section 11 is marked. -/
 def cornerSectionElevenPoint : fillBlock :=
   ⟨(cornerDiscPoint, cornerAnnulusPoint),
     ⟨by simpa [Metric.mem_ball, dist_zero_right] using cornerDiscPoint.property,
