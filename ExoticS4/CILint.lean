@@ -721,6 +721,7 @@ import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
