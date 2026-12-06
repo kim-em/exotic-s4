@@ -1,6 +1,7 @@
 import ExoticS4.Paper.Characters.PinTraceCharts
 import ExoticS4.Paper.Characters.PinCurveCount
 import ExoticS4.Paper.Characters.MarkingTestFields
+import ExoticS4.Paper.Characters.PinLargeOrderTests
 import TauCeti.RingTheory.FiniteType.AlgHom
 
 /-!
@@ -47,6 +48,17 @@ theorem PinTraceChart.card_fiber_le (c : PinTraceChart.{u, v, w} B s f) {E : Typ
   change x (algebraMap A (Localization.Away s) ((aeval c.coordinate X : c.ring) : A)) = a
   rwa [aeval_X, c.coordinate_eq]
 
+/-- An injective restriction to a finite-type trace chart makes the set of
+evaluations of the common open finite (X l.1537–1545). -/
+theorem PinTraceChart.finite_points (c : PinTraceChart.{u, v, w} B s f) {E : Type w}
+    [Field E] [Finite E] [Algebra B E] : Finite (Localization.Away s →ₐ[B] E) := by
+  let : Algebra B[X] c.ring := (aeval c.coordinate : B[X] →ₐ[B] c.ring).toRingHom.toAlgebra
+  have : IsScalarTower B B[X] c.ring :=
+    .of_algebraMap_eq fun b ↦ ((aeval c.coordinate).commutes b).symm
+  have : Module.Finite B[X] c.ring := c.finite_free.1
+  have : Algebra.FiniteType B c.ring := .trans (S := B[X]) inferInstance inferInstance
+  exact Finite.of_injective _ c.restrict_injective
+
 /-- The remaining Hasse–Weil input for X l.1537–1545, stated on the chosen affine
 open `U`. The integers `g` and `R` are fixed across finite extensions of `B`.
 For the projective normalization they are its genus and the number of geometric
@@ -71,14 +83,8 @@ theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP 
   classical
   let U := Localization.Away s
   let z (i : Fin 6) := algebraMap A U (trace i)
-  have finitePoints (E : Type) [Field E] [Fintype E] [Algebra B E] : Finite (U →ₐ[B] E) := by
-    let c := chart 0
-    let : Algebra B[X] c.ring := (aeval c.coordinate : B[X] →ₐ[B] c.ring).toRingHom.toAlgebra
-    have : IsScalarTower B B[X] c.ring :=
-      .of_algebraMap_eq fun b ↦ ((aeval c.coordinate).commutes b).symm
-    have : Module.Finite B[X] c.ring := c.finite_free.1
-    have : Algebra.FiniteType B c.ring := .trans (S := B[X]) inferInstance inferInstance
-    exact Finite.of_injective _ c.restrict_injective
+  have finitePoints (E : Type) [Field E] [Fintype E] [Algebra B E] : Finite (U →ₐ[B] E) :=
+    (chart 0).finite_points
   let points (E : Type) [Field E] [Fintype E] [Algebra B E] : Finset (U →ₐ[B] E) :=
     letI := finitePoints E
     letI := Fintype.ofFinite (U →ₐ[B] E)
@@ -95,5 +101,49 @@ theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP 
   let : Finite (U →ₐ[B] E) := finitePoints E
   let : Fintype (U →ₐ[B] E) := Fintype.ofFinite (U →ₐ[B] E)
   simpa [points, Nat.card_eq_fintype_card, Fintype.card_subtype, z] using hd₀ E hd
+
+
+/-- I.24, X l.1537–1551. The original six trace charts and four shared split
+meridian trace charts retain at least `q/4 + 1` usable points, with each
+meridian ratio of order greater than `√q + 1`. The lower estimate is on the
+same common open and is uniform in the extension, including odd degrees. -/
+theorem card_pin_large_order_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
+    [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
+    (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s
+      (((eigenvalue i : A) + (↑(eigenvalue i)⁻¹ : A)) ^ 2)) (g R : ℕ)
+    (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R) :
+    ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
+      (Fintype.card E : ℝ) / 4 + 1 ≤
+        (Nat.card {x : Localization.Away s →ₐ[B] E //
+          (∀ i, Subfield.closure {x (algebraMap A (Localization.Away s) (trace i))} = ⊤) ∧
+          ∀ i, (Fintype.card E).sqrt + 1 < orderOf
+            (Units.map x.toRingHom.toMonoidHom
+              (Units.map (algebraMap A (Localization.Away s)).toMonoidHom
+                (eigenvalue i)) ^ 2)} : ℝ) := by
+  classical
+  let U := Localization.Away s
+  let z (i : Fin 6) := algebraMap A U (trace i)
+  let eta (i : Fin 4) := Units.map (algebraMap A U).toMonoidHom (eigenvalue i)
+  let points (E : Type) [Field E] [Fintype E] [Algebra B E] : Finset (U →ₐ[B] E) :=
+    letI : Finite (U →ₐ[B] E) := (chart 0).finite_points
+    letI := Fintype.ofFinite (U →ₐ[B] E)
+    Finset.univ
+  have hcard (E : Type) [Field E] [Fintype E] [Algebra B E] :
+      (points E).card = Nat.card (U →ₐ[B] E) := by
+    let : Finite (U →ₐ[B] E) := (chart 0).finite_points
+    let : Fintype (U →ₐ[B] E) := Fintype.ofFinite _
+    simp [points, Nat.card_eq_fintype_card]
+  obtain ⟨d₀, hd₀⟩ := card_pin_large_order_tests_of_curve_count z eta
+    (fun i ↦ (chart i).degree) (fun i ↦ (meridianChart i).degree) g R points
+    (fun E _ _ _ i a ↦ (chart i).card_fiber_le (points E) a)
+    (fun E _ _ _ i a ↦ by
+      simpa [eta, map_pow, map_add] using (meridianChart i).card_fiber_le (points E) a)
+    (fun E _ _ _ ↦ by simpa only [hcard] using hcount E)
+  refine ⟨d₀, fun E _ _ _ hd ↦ ?_⟩
+  let : Finite (U →ₐ[B] E) := (chart 0).finite_points
+  let : Fintype (U →ₐ[B] E) := Fintype.ofFinite _
+  simpa [points, Nat.card_eq_fintype_card, Fintype.card_subtype, z, eta]
+    using hd₀ E hd
 
 end ExoticS4.Characters.Marking
