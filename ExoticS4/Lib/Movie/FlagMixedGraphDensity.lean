@@ -223,4 +223,40 @@ theorem surjective_fullEquation {H : SheetParameters → ℝ} (h : ContDiff ℝ 
   exact Function.Surjective.of_comp (f := ⇑(fderiv ℝ (fullEquation H) (e q₀)))
     (g := ⇑(fderiv ℝ e q₀)) htotal
 
+/-- Conversely the five-equation physical passage forces full rank of the
+gradient restricted to the double. An infinitesimal lift of an arbitrary
+gradient with zero projection difference must have zero normal velocity
+on the first sheet (F l.599–601, MM14/15). -/
+theorem surjective_fullEquation_iff {H : SheetParameters → ℝ} (h : ContDiff ℝ ∞ H)
+    (p : DoubleParameters) :
+    Surjective (fderiv ℝ (fullEquation H) (p, 0, p.2, H (p, 0))) ↔
+      Surjective (fderiv ℝ (fun q => (mixedJets H q).1) p) :=
+  let N := ℝ × (ℝ × ℝ)
+  let q : DoubleParameters × N := (p, 0, p.2, H (p, 0))
+  let G (w : SheetParameters) := (along xDir H w, along yDir H w)
+  have dG : HasFDerivAt G (fderiv ℝ G (p, 0)) (p, 0) :=
+    (((smooth_along h xDir).prodMk (smooth_along h yDir)).differentiable
+      (by simp) (p, 0)).hasFDerivAt
+  have dS := (hasFDerivAt_fst (p := q) (𝕜 := ℝ)).prodMk
+    (hasFDerivAt_snd (p := q) (𝕜 := ℝ)).fst
+  have dF := (dG.comp q dS).prodMk ((hasFDerivAt_snd (p := q) (𝕜 := ℝ)).fst.prodMk
+    (((hasFDerivAt_snd (p := q) (𝕜 := ℝ)).snd.fst.sub
+      (hasFDerivAt_fst (p := q) (𝕜 := ℝ)).snd).prodMk
+      ((hasFDerivAt_snd (p := q) (𝕜 := ℝ)).snd.snd.sub
+        (((h.differentiable (by simp) (p, 0)).hasFDerivAt).comp q dS))))
+  have dR := dG.comp (f := fun b : DoubleParameters => (b, (0 : ℝ))) p
+    ((hasFDerivAt_id p).prodMk (hasFDerivAt_const (0 : ℝ) p))
+  ⟨fun hr g =>
+    let ⟨w, hw⟩ := hr (g, 0)
+    have D : fderiv ℝ (fullEquation H) q = _ := dF.fderiv
+    have R : fderiv ℝ (fun b => (mixedJets H b).1) p =
+        (fderiv ℝ G (p, 0)).comp ((ContinuousLinearMap.id ℝ DoubleParameters).prod 0) := dR.fderiv
+    have eqTot := (DFunLike.congr_fun D w).symm.trans hw
+    have he : (fderiv ℝ G (p, 0)) (w.1, w.2.1) = g := by
+      simpa using congrArg Prod.fst eqTot
+    have hn : w.2.1 = 0 := by
+      simpa using congrArg (fun z : DoubleParameters × N => z.2.1) eqTot
+    ⟨w.1, (DFunLike.congr_fun R w.1).trans (by simpa [hn] using he)⟩,
+    surjective_fullEquation h⟩
+
 end ExoticS4.Movie.MixedGraph

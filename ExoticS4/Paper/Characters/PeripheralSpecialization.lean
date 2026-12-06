@@ -89,7 +89,7 @@ private theorem of_map_equations (hf : Function.Injective f) {n m : ℤ} {u v : 
 
 end Map
 
-private theorem lift_matrix {k K : Type*} [Field k] [Field K] [Algebra k K]
+private theorem lift_matrix {k K : Type*} [CommRing k] [Field K] [Algebra k K]
     (A : Subalgebra k K) (g : SL₂ K) (h : ∀ i j, g.val i j ∈ A) :
     ∃ G : SL₂ A, SLmap A.val.toRingHom G = g := by
   let M : Matrix (Fin 2) (Fin 2) A := fun i j ↦ ⟨g.val i j, h i j⟩
@@ -99,6 +99,41 @@ private theorem lift_matrix {k K : Type*} [Field k] [Field K] [Algebra k K]
     rw [A.val.toRingHom.map_det]
     exact g.prop
   exact ⟨⟨M, hd⟩, rfl⟩
+
+/-- In a `ℤ`-subalgebra containing the matrix entries and longitude parameter, one
+nonzero element controls irreducibility and both factors of the peripheral quotient.
+At every specialization avoiding it, the same matrices give a representation with the
+specialized parameter. -/
+theorem exists_integral_peripheral_model {K : Type u} [Field K] {n m : ℤ}
+    (x : PeripheralRepresentation K n m) (A : Subalgebra ℤ K)
+    (hu : ∀ i j, x.u.val i j ∈ A) (hv : ∀ i j, x.v.val i j ∈ A) (hh : x.h ∈ A) :
+    ∃ (U V : SL₂ A) (H d : A), SLmap A.val.toRingHom U = x.u ∧
+      SLmap A.val.toRingHom V = x.v ∧ A.val H = x.h ∧ d ≠ 0 ∧
+      ∀ (F : Type u) [Field F] (φ : A →+* F), φ d ≠ 0 →
+        ∃ y : PeripheralRepresentation F n m, y.u = SLmap φ U ∧ y.v = SLmap φ V ∧ y.h = φ H := by
+  obtain ⟨U, hU⟩ := lift_matrix A x.u hu
+  obtain ⟨V, hV⟩ := lift_matrix A x.v hv
+  let H : A := ⟨x.h, hh⟩
+  have htr : A.val.toRingHom (SL2.tr U) = SL2.tr x.u := by rw [← trace_map, hU]
+  have hd : SL2.tr x.u ^ 2 - 4 ≠ 0 := fun e ↦ x.nonzero (by simpa [e] using x.quotient.symm)
+  have he : equations n m U V (SL2.tr U) H := by
+    apply of_map_equations A.val.toRingHom Subtype.val_injective
+    rw [hU, hV, htr]
+    exact ⟨rfl, x.equalTrace.symm, x.relator, ((div_eq_iff hd).mp x.quotient).symm⟩
+  refine ⟨U, V, H, openFactor U V (SL2.tr U) H, hU, hV, rfl, ?_, ?_⟩
+  · intro e
+    have eq := congrArg A.val.toRingHom e
+    rw [map_openFactor, map_zero, hU, hV, htr] at eq
+    exact mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr x.irreducible) hd) x.nonzero eq
+  · intro F _ φ hgood
+    rw [map_openFactor] at hgood
+    obtain ⟨⟨hirr, hden⟩, hnz⟩ := (show
+      (commutatorTest (SLmap φ U) (SLmap φ V) ≠ 0 ∧ φ (SL2.tr U) ^ 2 - 4 ≠ 0) ∧ φ H ≠ 0 by
+        simpa [openFactor] using hgood)
+    obtain ⟨h1, h2, hr, hq⟩ := map_equations φ he
+    refine ⟨⟨_, _, _, h1.trans h2.symm, hr, sub_ne_zero.mp hirr, ?_, hnz⟩, rfl, rfl, rfl⟩
+    rw [h1]
+    exact (div_eq_iff hden).mpr hq.symm
 
 private theorem specialize_pair {k K : Type*} [Field k] [Field K] [Algebra k K] [IsAlgClosed k]
     (n m : Fin 2 → ℤ) (z : Fin 2 → K × K) (hz : ∀ i, IsPeripheralPoint (n i) (m i) (z i))
