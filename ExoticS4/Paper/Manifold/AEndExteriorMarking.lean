@@ -85,6 +85,7 @@ private theorem exteriorFiber_homotopic_of_degree {f : StationaryExteriorFiber} 
   obtain ⟨H⟩ := hh.map ψ
   exact ⟨H.pathCast he.symm he.symm⟩
 
+/-- The stationary exterior fiber times the marked punctured base. -/
 abbrev ExteriorProduct := StationaryExteriorFiber × BundleBasePants
 
 private def exteriorInCore : C(ExteriorProduct, OSpace) := bundleInclusion.comp stationaryExteriorMap
