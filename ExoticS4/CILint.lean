@@ -181,6 +181,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1LeftCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1RightCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
+import ExoticS4.Lib.Gl2.Tangle.Movie.R3PlacedBlocks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutCrossing
 import ExoticS4.Lib.Gl2.Tangle.Movie.RecutGeometry
@@ -215,6 +216,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeBasic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
@@ -263,6 +265,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3EqualGrade
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3MixedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
@@ -570,6 +573,10 @@ import ExoticS4.Lib.Movie.ProjectionMM7Normalization
 import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.PuncturedSurface
+import ExoticS4.Lib.Movie.R3FramedEndpoints
+import ExoticS4.Lib.Movie.R3GroupedEvaluation
+import ExoticS4.Lib.Movie.R3OrientedStrips
+import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularFillingSlab
@@ -685,6 +692,7 @@ import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
 import ExoticS4.Paper.DetectionComparison
+import ExoticS4.Paper.Handles.BoundaryDefect
 import ExoticS4.Paper.Handles.BoundaryLayer
 import ExoticS4.Paper.Handles.BoundaryLocalization
 import ExoticS4.Paper.Handles.BoundarySewing

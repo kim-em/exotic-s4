@@ -340,21 +340,24 @@ private theorem outerFamily_one (t : I) :
 
 private noncomputable abbrev CStationaryProduct := SeamFiveStationary.StationaryProduct
 
-private noncomputable def cProductCoord (p : CStationaryProduct) : ℂ × ℂ :=
+/-- The stationary C coordinates of a phase, fiber and radius (X l.505–512). -/
+noncomputable def seamFiveStationaryCoord (p : CStationaryProduct) : ℂ × ℂ :=
   (p.2.1.val, 1 + (p.2.2.val : ℂ) * (p.1 : ℂ))
 
-private theorem cProductCoord_mem (p : CStationaryProduct) :
-    cProductCoord p ∈ seamFiveChart.target := by
+/-- The stationary product lies in the C bundle chart (X l.505–512). -/
+theorem seamFiveStationaryCoord_mem (p : CStationaryProduct) :
+    seamFiveStationaryCoord p ∈ seamFiveChart.target := by
   rw [seamFiveChart_target]
   refine ⟨p.2.1.property, ?_⟩
-  change 0 < ‖(cProductCoord p).2 - 1‖ ∧ ‖(cProductCoord p).2 - 1‖ < 1 / 4
-  simpa only [cProductCoord, add_sub_cancel_left, norm_mul, Circle.norm_coe, mul_one,
+  change 0 < ‖(seamFiveStationaryCoord p).2 - 1‖ ∧ ‖(seamFiveStationaryCoord p).2 - 1‖ < 1 / 4
+  simpa only [seamFiveStationaryCoord, add_sub_cancel_left, norm_mul, Circle.norm_coe, mul_one,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos p.2.2.property.1] using
     (show 0 < p.2.2.val ∧ p.2.2.val < 1 / 4 from p.2.2.property)
 
-private noncomputable def cProductMap : C(CStationaryProduct, OSpace) :=
-  ⟨seamFiveChart.symm ∘ cProductCoord, seamFiveChart.continuousOn_symm.comp_continuous
-    (by unfold cProductCoord; fun_prop) cProductCoord_mem⟩
+/-- The stationary product included in the geometric core (X l.505–512). -/
+noncomputable def seamFiveStationaryMap : C(CStationaryProduct, OSpace) :=
+  ⟨seamFiveChart.symm ∘ seamFiveStationaryCoord, seamFiveChart.continuousOn_symm.comp_continuous
+    (by unfold seamFiveStationaryCoord; fun_prop) seamFiveStationaryCoord_mem⟩
 
 private noncomputable def cProductBasePhase : Path upperDirection 1 :=
   (PathConnectedSpace.joined _ _).somePath
@@ -399,14 +402,15 @@ private theorem cOuterProductFamily_close (s : I) :
         norm_num [legRadius, legEndRadius])))
 
 private theorem cOuterProduct_zero (t : I) :
-    cProductCoord (cOuterProductFamily 0 t) = (enclosingCircle.symm t, meridianTop 1) := by
+    seamFiveStationaryCoord (cOuterProductFamily 0 t) =
+      (enclosingCircle.symm t, meridianTop 1) := by
   apply Prod.ext (outerFamily_zero t)
   change 1 + ((legRadius 2 0 t).val : ℂ) * (cProductBasePhase 0 : ℂ) = _
   norm_num [legRadius, cProductBasePhase.source, upperDirection, meridianTop,
     div_eq_mul_inv, mul_comm]
 
 private theorem cOuterProduct_one (t : I) :
-    cProductCoord (cOuterProductFamily 1 t) =
+    seamFiveStationaryCoord (cOuterProductFamily 1 t) =
       seamFiveCoord (BarAttachment.legSectionLoop 2 t) := by
   apply Prod.ext (outerFamily_one t)
   change 1 + ((legRadius 2 1 t).val : ℂ) * (cProductBasePhase 1 : ℂ) =
@@ -414,15 +418,15 @@ private theorem cOuterProduct_one (t : I) :
   norm_num [legRadius, cProductBasePhase.target]
 
 private theorem cOuterFamily_start (t : I) :
-    cProductMap (cOuterProductFamily 0 t) =
+    seamFiveStationaryMap (cOuterProductFamily 0 t) =
       bundleInclusion (ptA (enclosingCircle.symm t, meridianTop 1)) := by
-  have h := cProductCoord_mem (cOuterProductFamily 0 t)
+  have h := seamFiveStationaryCoord_mem (cOuterProductFamily 0 t)
   rw [cOuterProduct_zero, seamFiveChart_target] at h
   exact (congrArg seamFiveChart.symm (cOuterProduct_zero t)).trans
     (stationaryRegionOSpaceChart_symm_ptA ⟨h.1.1, cornerBaseTop_mem⟩ ⟨h.1.2, h.2⟩)
 
 private theorem cOuterFamily_end (t : I) :
-    cProductMap (cOuterProductFamily 1 t) =
+    seamFiveStationaryMap (cOuterProductFamily 1 t) =
       seamInCore barFortyFiveSeamPair 1 (BarAttachment.legSectionLoop 2 t) :=
   congrArg seamFiveChart.symm
     ((cOuterProduct_one t).trans (seamFiveParam_apply (BarAttachment.legSectionLoop 2 t)).symm)
@@ -431,12 +435,12 @@ private noncomputable def cOuterStart : CStationaryProduct := cOuterProductFamil
 private noncomputable def cOuterEnd : CStationaryProduct := cOuterProductFamily 1 0
 
 private theorem cOuterStart_eq :
-    cProductMap cOuterStart = bundleInclusion (ptA (outerMeridianTop, meridianTop 1)) :=
+    seamFiveStationaryMap cOuterStart = bundleInclusion (ptA (outerMeridianTop, meridianTop 1)) :=
   (cOuterFamily_start 0).trans
     (congrArg (fun f ↦ bundleInclusion (ptA (f, meridianTop 1))) enclosingCircle.symm.source)
 
 private theorem cOuterEnd_eq :
-    cProductMap cOuterEnd = cCoreMap (legParamBase 2) :=
+    seamFiveStationaryMap cOuterEnd = cCoreMap (legParamBase 2) :=
   (cOuterFamily_end 0).trans (congrArg cCoreMap (legSectionLoop 2).source)
 
 private noncomputable def cOuterMove : Path cOuterStart cOuterEnd where
@@ -448,7 +452,7 @@ private noncomputable def cOuterMove : Path cOuterStart cOuterEnd where
 private noncomputable def cOuterMoveInO :
     Path (bundleInclusion (ptA (outerMeridianTop, meridianTop 1)))
       (cCoreMap (legParamBase 2)) :=
-  (cOuterMove.map cProductMap.continuous).cast cOuterStart_eq.symm cOuterEnd_eq.symm
+  (cOuterMove.map seamFiveStationaryMap.continuous).cast cOuterStart_eq.symm cOuterEnd_eq.symm
 
 private noncomputable def cOuterCircleInO :
     Path (bundleInclusion (ptA (outerMeridianTop, meridianTop 1)))
@@ -462,11 +466,11 @@ private theorem cOuterMove_transport :
   rw [PathGroup.map_pathClass]
   apply conjPath_eq_of_homotopic
   let H : C(I × I, OSpace) :=
-    ⟨fun p ↦ cProductMap (cOuterProductFamily p.2 p.1),
-      cProductMap.continuous.comp (continuous_cOuterProductFamily.comp continuous_swap)⟩
+    ⟨fun p ↦ seamFiveStationaryMap (cOuterProductFamily p.2 p.1),
+      seamFiveStationaryMap.continuous.comp (continuous_cOuterProductFamily.comp continuous_swap)⟩
   exact homotopic_of_square H _ _ _ _
     (fun t ↦ (cOuterFamily_start t).symm)
-    (fun s ↦ congrArg cProductMap (cOuterProductFamily_close s).symm)
+    (fun s ↦ congrArg seamFiveStationaryMap (cOuterProductFamily_close s).symm)
     (fun _ ↦ rfl) (fun t ↦ (cOuterFamily_end t).symm)
 
 private noncomputable def cOuterWhisker :
@@ -518,7 +522,8 @@ private theorem cOuterGlobal_basing :
     PathGroup.map_pathClass, PathGroup.map_pathClass] at h₂
   exact h₁.trans h₂
 
-private noncomputable def cProductReference : CStationaryProduct :=
+/-- The upper C reference at the global fiber basepoint (X l.734–736). -/
+noncomputable def seamFiveStationaryReference : CStationaryProduct :=
   (upperDirection, (⟨fiberBase, fiberBase_notMem, fiberBase_seamFive⟩, cReference.2))
 
 private theorem outerMeridianTail_stationary (t : I) : 2 < ‖outerMeridianTail t - 2‖ :=
@@ -530,7 +535,7 @@ private theorem outerMeridianTail_stationary (t : I) : 2 < ‖outerMeridianTail 
     exact lt_of_lt_of_le (by linarith [t.property.1]) (le_abs_self _)).trans_le
       (Complex.abs_im_le_norm _)
 
-private noncomputable def cOuterWhiskerLift : Path cProductReference cOuterStart where
+private noncomputable def cOuterWhiskerLift : Path seamFiveStationaryReference cOuterStart where
   toFun t := (upperDirection,
     (⟨outerMeridianTail t, outerMeridianTail_notMem t, outerMeridianTail_stationary t⟩,
       cReference.2))
@@ -543,11 +548,12 @@ private noncomputable def cOuterWhiskerLift : Path cProductReference cOuterStart
       (Subtype.ext (by norm_num [cReference, cOuterStart, cOuterProductFamily, legRadius])))
 
 private theorem cOuterWhisker_apply (t : I) :
-    cProductMap (cOuterWhiskerLift t) = cOuterWhisker t :=
+    seamFiveStationaryMap (cOuterWhiskerLift t) = cOuterWhisker t :=
   (congrArg seamFiveChart.symm
-    (show cProductCoord (cOuterWhiskerLift t) = (outerMeridianTail t, meridianTop 1) from
-      Prod.ext rfl (by norm_num [cProductCoord, cOuterWhiskerLift, cReference, upperDirection,
-        meridianTop, div_eq_mul_inv, mul_comm]))).trans
+    (show seamFiveStationaryCoord (cOuterWhiskerLift t) = (outerMeridianTail t, meridianTop 1) from
+      Prod.ext rfl (by
+        norm_num [seamFiveStationaryCoord, cOuterWhiskerLift, cReference, upperDirection,
+          meridianTop, div_eq_mul_inv, mul_comm]))).trans
     (stationaryRegionOSpaceChart_symm_ptA
       ⟨outerMeridianTail_notMem t, cornerBaseTop_mem⟩
       ⟨outerMeridianTail_stationary t,
@@ -555,10 +561,11 @@ private theorem cOuterWhisker_apply (t : I) :
           by norm_num [meridianTop, Complex.norm_div]⟩)
 
 private theorem cOuterEnd_fiber_apply (t : I) :
-    cProductMap (circleFiberAt cOuterEnd t) =
+    seamFiveStationaryMap (circleFiberAt cOuterEnd t) =
       cCoreMap (circleFiberAt (legParamBase 2) t) :=
   congrArg seamFiveChart.symm (calc
-    cProductCoord (circleFiberAt cOuterEnd t) = seamFiveCoord (circleFiberAt (legParamBase 2) t) :=
+    seamFiveStationaryCoord (circleFiberAt cOuterEnd t) =
+        seamFiveCoord (circleFiberAt (legParamBase 2) t) :=
       Prod.ext ((outerFamily_one 0).trans
         (congrArg seamFiveFiberMap (PantsShear.legLoop 2).source)) (by
           change 1 + ((legRadius 2 1 0).val : ℂ) * (↑(Circle.expLoop t * cProductBasePhase 1) : ℂ) =
@@ -575,18 +582,18 @@ private theorem cOuter_fiber_transport :
     PathGroup.conjPath cOuterChartTail
       (PathGroup.map cCoreMap (legParamBase 2) (pathClass (circleFiberAt (legParamBase 2)))) =
       PathGroup.map cCircleMap cReference (pathClass (circleFiberAt cReference)) := by
-  have h := congrArg (PathGroup.map cProductMap cProductReference)
+  have h := congrArg (PathGroup.map seamFiveStationaryMap seamFiveStationaryReference)
     (conjPath_circleFiberAt (cOuterWhiskerLift.trans cOuterMove))
   rw [PathGroup.map_conjPath, PathGroup.map_pathClass, PathGroup.conjPath_pathClass,
     PathGroup.map_pathClass] at h
-  let γ := (cOuterWhiskerLift.trans cOuterMove).map cProductMap.continuous
-  let fiberInChart := (circleFiberAt cOuterEnd).map cProductMap.continuous
+  let γ := (cOuterWhiskerLift.trans cOuterMove).map seamFiveStationaryMap.continuous
+  let fiberInChart := (circleFiberAt cOuterEnd).map seamFiveStationaryMap.continuous
   let fiberInCollar := (circleFiberAt (legParamBase 2)).map cCoreMap.continuous
   have hγ : cOuterChartTail = γ.cast rfl cOuterEnd_eq.symm := by
     apply Path.ext
     funext t
     change (cOuterWhisker.trans cOuterMoveInO) t =
-      cProductMap ((cOuterWhiskerLift.trans cOuterMove) t)
+      seamFiveStationaryMap ((cOuterWhiskerLift.trans cOuterMove) t)
     simp only [Path.trans_apply]
     split
     · exact (cOuterWhisker_apply _).symm
@@ -603,14 +610,16 @@ private theorem cOuter_fiber_transport :
   rw [hP]
   exact h.trans (congrArg pathClass (Path.ext (funext fun _ ↦ rfl)))
 
-private noncomputable def cExternalApproach :
+/-- The common approach to the external cuff of seam 5 (X l.800–811). -/
+noncomputable def seamFiveExternalApproach :
     Path oBase (seamInCore barFortyFiveSeamPair 1 (legParamBase 2)) :=
   cReferenceTail.trans cOuterChartTail
 
-private theorem cExternalApproach_basing :
-      PathGroup.conjPath cExternalApproach (PathGroup.map cCoreMap (legParamBase 2)
+/-- The regular fiber and the outer section based along the same external approach (X l.800–811). -/
+theorem seamFiveExternalApproach_basing :
+      PathGroup.conjPath seamFiveExternalApproach (PathGroup.map cCoreMap (legParamBase 2)
         (pathClass (circleFiberAt (legParamBase 2)))) = pathClass oLoopX5 ∧
-      PathGroup.conjPath cExternalApproach (PathGroup.map cCoreMap (legParamBase 2)
+      PathGroup.conjPath seamFiveExternalApproach (PathGroup.map cCoreMap (legParamBase 2)
         (pathClass (legSectionLoop 2))) =
           (pathClass oLoopP * pathClass oLoopQ * pathClass oLoopY)⁻¹ := by
   constructor
@@ -618,9 +627,10 @@ private theorem cExternalApproach_basing :
       (PathGroup.map cCoreMap (legParamBase 2) (pathClass (circleFiberAt (legParamBase 2)))) = _
     rw [PathGroup.conjPath_trans, cOuter_fiber_transport]
     exact cReference_basing
-  · have heq : cExternalApproach = cOuterBaseTail.trans (cOuterWhisker.trans cOuterMoveInO) :=
+  · have heq : seamFiveExternalApproach =
+        cOuterBaseTail.trans (cOuterWhisker.trans cOuterMoveInO) :=
       Path.ext (funext fun _ ↦ rfl)
-    change PathGroup.conjPath cExternalApproach
+    change PathGroup.conjPath seamFiveExternalApproach
       (PathGroup.map cCoreMap (legParamBase 2) (pathClass (legSectionLoop 2))) = _
     rw [heq, PathGroup.conjPath_trans, PathGroup.conjPath_trans, cOuterMove_transport,
       cOuterLocal_basing]
@@ -635,7 +645,7 @@ theorem seamFive_externalBasing :
       PathGroup.conjPath η (PathGroup.map (seamInCore barFortyFiveSeamPair 1) (legParamBase 2)
         (pathClass (legSectionLoop 2))) =
           (pathClass oLoopP * pathClass oLoopQ * pathClass oLoopY)⁻¹ :=
-  ⟨cExternalApproach, cExternalApproach_basing⟩
+  ⟨seamFiveExternalApproach, seamFiveExternalApproach_basing⟩
 
 /-- Both basings persist in bar 45, supplying the external cuff comparisons in
 `barFortyFive_globalTransport` (X l.800–811). -/
@@ -655,8 +665,9 @@ theorem barFortyFive_externalBasing (H : KnotBarPiece) (a b : Fin 2 → ℤ) :
     PathGroup.map_pathClass] at hf' hz'
   exact ⟨η, hf', hz'⟩
 
-private theorem cProductEmbed_map (p : Domain) :
-    cProductMap (embedCollar p) = cCoreMap p :=
+/-- The stationary product and actual tapered collar agree pointwise (X l.633–646). -/
+theorem seamFiveStationaryMap_embedCollar (p : Domain) :
+    seamFiveStationaryMap (embedCollar p) = seamInCore barFortyFiveSeamPair 1 p :=
   congrArg seamFiveChart.symm (seamFiveParam_apply p).symm
 
 private noncomputable def cPunctureProductFamily (s t : I) : CStationaryProduct :=
@@ -680,14 +691,15 @@ private theorem cPunctureProductFamily_close (s : I) :
         norm_num [legRadius, legEndRadius])))
 
 private theorem cPunctureProduct_zero (t : I) :
-    cProductCoord (cPunctureProductFamily 0 t) = (meridianCircle (-1) t, meridianTop 1) := by
+    seamFiveStationaryCoord (cPunctureProductFamily 0 t) =
+      (meridianCircle (-1) t, meridianTop 1) := by
   apply Prod.ext (SeamFivePuncture.motion_zero t)
   change 1 + ((legRadius 1 0 t).val : ℂ) * (cProductBasePhase 0 : ℂ) = _
   norm_num [legRadius, cProductBasePhase.source, upperDirection, meridianTop,
     div_eq_mul_inv, mul_comm]
 
 private theorem cPunctureProduct_one (t : I) :
-    cProductCoord (cPunctureProductFamily 1 t) =
+    seamFiveStationaryCoord (cPunctureProductFamily 1 t) =
       seamFiveCoord (BarAttachment.legSectionLoop 1 t) := by
   apply Prod.ext (SeamFivePuncture.motion_one t)
   change 1 + ((legRadius 1 1 t).val : ℂ) * (cProductBasePhase 1 : ℂ) =
@@ -695,15 +707,15 @@ private theorem cPunctureProduct_one (t : I) :
   norm_num [legRadius, cProductBasePhase.target]
 
 private theorem cPunctureFamily_start (t : I) :
-    cProductMap (cPunctureProductFamily 0 t) =
+    seamFiveStationaryMap (cPunctureProductFamily 0 t) =
       bundleInclusion (ptA (meridianCircle (-1) t, meridianTop 1)) := by
-  have h := cProductCoord_mem (cPunctureProductFamily 0 t)
+  have h := seamFiveStationaryCoord_mem (cPunctureProductFamily 0 t)
   rw [cPunctureProduct_zero, seamFiveChart_target] at h
   exact (congrArg seamFiveChart.symm (cPunctureProduct_zero t)).trans
     (stationaryRegionOSpaceChart_symm_ptA ⟨h.1.1, cornerBaseTop_mem⟩ ⟨h.1.2, h.2⟩)
 
 private theorem cPunctureFamily_end (t : I) :
-    cProductMap (cPunctureProductFamily 1 t) =
+    seamFiveStationaryMap (cPunctureProductFamily 1 t) =
       seamInCore barFortyFiveSeamPair 1 (BarAttachment.legSectionLoop 1 t) :=
   congrArg seamFiveChart.symm
     ((cPunctureProduct_one t).trans (seamFiveParam_apply (BarAttachment.legSectionLoop 1 t)).symm)
@@ -712,12 +724,13 @@ private noncomputable def cPunctureStart : CStationaryProduct := cPunctureProduc
 private noncomputable def cPunctureEnd : CStationaryProduct := cPunctureProductFamily 1 0
 
 private theorem cPunctureStart_eq :
-    cProductMap cPunctureStart = bundleInclusion (ptA ((meridianTop (-1)), meridianTop 1)) :=
+    seamFiveStationaryMap cPunctureStart =
+      bundleInclusion (ptA (meridianTop (-1), meridianTop 1)) :=
   (cPunctureFamily_start 0).trans
     (congrArg (fun f ↦ bundleInclusion (ptA (f, meridianTop 1))) (meridianCircle (-1)).source)
 
 private theorem cPunctureEnd_eq :
-    cProductMap cPunctureEnd = cCoreMap (legParamBase 1) :=
+    seamFiveStationaryMap cPunctureEnd = cCoreMap (legParamBase 1) :=
   (cPunctureFamily_end 0).trans (congrArg cCoreMap (legSectionLoop 1).source)
 
 private noncomputable def cPunctureMove : Path cPunctureStart cPunctureEnd where
@@ -729,7 +742,8 @@ private noncomputable def cPunctureMove : Path cPunctureStart cPunctureEnd where
 private noncomputable def cPunctureMoveInO :
     Path (bundleInclusion (ptA ((meridianTop (-1)), meridianTop 1)))
       (cCoreMap (legParamBase 1)) :=
-  (cPunctureMove.map cProductMap.continuous).cast cPunctureStart_eq.symm cPunctureEnd_eq.symm
+  (cPunctureMove.map seamFiveStationaryMap.continuous).cast
+    cPunctureStart_eq.symm cPunctureEnd_eq.symm
 
 private noncomputable def cPunctureCircleInO :
     Path (bundleInclusion (ptA ((meridianTop (-1)), meridianTop 1)))
@@ -743,11 +757,12 @@ private theorem cPunctureMove_transport :
   rw [PathGroup.map_pathClass]
   apply conjPath_eq_of_homotopic
   let H : C(I × I, OSpace) :=
-    ⟨fun p ↦ cProductMap (cPunctureProductFamily p.2 p.1),
-      cProductMap.continuous.comp (continuous_cPunctureProductFamily.comp continuous_swap)⟩
+    ⟨fun p ↦ seamFiveStationaryMap (cPunctureProductFamily p.2 p.1),
+      seamFiveStationaryMap.continuous.comp
+        (continuous_cPunctureProductFamily.comp continuous_swap)⟩
   exact homotopic_of_square H _ _ _ _
     (fun t ↦ (cPunctureFamily_start t).symm)
-    (fun s ↦ congrArg cProductMap (cPunctureProductFamily_close s).symm)
+    (fun s ↦ congrArg seamFiveStationaryMap (cPunctureProductFamily_close s).symm)
     (fun _ ↦ rfl) (fun t ↦ (cPunctureFamily_end t).symm)
 
 private noncomputable def cPunctureWhisker :
@@ -791,7 +806,8 @@ private theorem meridianTailP_stationary (t : I) : 2 < ‖meridianTail (-1) t - 
   norm_num [fiberBase, meridianTop]
   exact ht'
 
-private noncomputable def cPunctureWhiskerLift : Path cProductReference cPunctureStart where
+private noncomputable def cPunctureWhiskerLift :
+    Path seamFiveStationaryReference cPunctureStart where
   toFun t := (upperDirection,
     (⟨meridianTail (-1) t, meridianTail_notMem (-1) t, meridianTailP_stationary t⟩, cReference.2))
   continuous_toFun := continuous_const.prodMk
@@ -803,11 +819,13 @@ private noncomputable def cPunctureWhiskerLift : Path cProductReference cPunctur
       (Subtype.ext (by norm_num [cReference, cPunctureStart, cPunctureProductFamily, legRadius])))
 
 private theorem cPunctureWhisker_apply (t : I) :
-    cProductMap (cPunctureWhiskerLift t) = cPunctureWhisker t :=
+    seamFiveStationaryMap (cPunctureWhiskerLift t) = cPunctureWhisker t :=
   (congrArg seamFiveChart.symm
-    (show cProductCoord (cPunctureWhiskerLift t) = (meridianTail (-1) t, meridianTop 1) from
-      Prod.ext rfl (by norm_num [cProductCoord, cPunctureWhiskerLift, cReference, upperDirection,
-        meridianTop, div_eq_mul_inv, mul_comm]))).trans
+    (show seamFiveStationaryCoord (cPunctureWhiskerLift t) =
+        (meridianTail (-1) t, meridianTop 1) from
+      Prod.ext rfl (by
+        norm_num [seamFiveStationaryCoord, cPunctureWhiskerLift, cReference, upperDirection,
+          meridianTop, div_eq_mul_inv, mul_comm]))).trans
     (stationaryRegionOSpaceChart_symm_ptA
       ⟨meridianTail_notMem (-1) t, cornerBaseTop_mem⟩
       ⟨meridianTailP_stationary t,
@@ -844,8 +862,8 @@ private theorem cPunctureChart_basing :
   exact cPunctureGlobal_basing
 
 private theorem cOuterChartTail_apply (t : I) :
-    cProductMap ((cOuterWhiskerLift.trans cOuterMove) t) = cOuterChartTail t := by
-  change cProductMap ((cOuterWhiskerLift.trans cOuterMove) t) =
+    seamFiveStationaryMap ((cOuterWhiskerLift.trans cOuterMove) t) = cOuterChartTail t := by
+  change seamFiveStationaryMap ((cOuterWhiskerLift.trans cOuterMove) t) =
     (cOuterWhisker.trans cOuterMoveInO) t
   simp only [Path.trans_apply]
   split
@@ -853,40 +871,69 @@ private theorem cOuterChartTail_apply (t : I) :
   · rfl
 
 private theorem cPunctureChartTail_apply (t : I) :
-    cProductMap ((cPunctureWhiskerLift.trans cPunctureMove) t) = cPunctureChartTail t := by
-  change cProductMap ((cPunctureWhiskerLift.trans cPunctureMove) t) =
+    seamFiveStationaryMap ((cPunctureWhiskerLift.trans cPunctureMove) t) =
+      cPunctureChartTail t := by
+  change seamFiveStationaryMap ((cPunctureWhiskerLift.trans cPunctureMove) t) =
     (cPunctureWhisker.trans cPunctureMoveInO) t
   simp only [Path.trans_apply]
   split
   · exact cPunctureWhisker_apply _
   · rfl
 
-private theorem cPuncture_approach_inside_collar :
-    ∃ δ : Path (legParamBase 2) (legParamBase 1),
-      (δ.map cCoreMap.continuous).Homotopic (cOuterChartTail.symm.trans cPunctureChartTail) := by
-  let γ := ((cOuterWhiskerLift.trans cOuterMove).symm.trans
-    (cPunctureWhiskerLift.trans cPunctureMove)).cast
-      cOuterEnd_eq_embed.symm cPunctureEnd_eq_embed.symm
+/-- The upper approach into the stationary C product at the Artin basepoint
+(X l.734–736). -/
+noncomputable def seamFiveStationaryApproach :
+    Path oBase (seamFiveStationaryMap seamFiveStationaryReference) :=
+  cReferenceTail
+
+/-- At the upper reference, the stationary chart agrees with the original bundle chart
+(X l.734–736). -/
+theorem seamFiveStationaryReference_eq :
+    seamFiveStationaryMap seamFiveStationaryReference =
+      bundleInclusion (ptA (fiberBase, meridianTop 1)) :=
+  cReference_eq
+
+private noncomputable def cOuterStationaryTail :
+    Path (seamFiveStationaryMap seamFiveStationaryReference) (cCoreMap (legParamBase 2)) :=
+  cOuterChartTail
+
+/-- Include a path in the stationary chart from its upper reference point to a collar mark
+(X l.505–512, 800–811). -/
+noncomputable def seamFiveStationaryLegPath (r : Fin 3)
+    (v : Path seamFiveStationaryReference (embedCollar (legParamBase r))) :
+    Path (seamFiveStationaryMap seamFiveStationaryReference) (cCoreMap (legParamBase r)) :=
+  (v.map seamFiveStationaryMap.continuous).cast rfl
+    (seamFiveStationaryMap_embedCollar (legParamBase r)).symm
+
+private theorem stationary_approach_inside_collar (r : Fin 3)
+    (v : Path seamFiveStationaryReference (embedCollar (legParamBase r))) :
+    ∃ δ : Path (legParamBase 2) (legParamBase r),
+      (δ.map cCoreMap.continuous).Homotopic
+        (cOuterStationaryTail.symm.trans (seamFiveStationaryLegPath r v)) := by
+  let γ := ((cOuterWhiskerLift.trans cOuterMove).symm.trans v).cast
+    cOuterEnd_eq_embed.symm rfl
   obtain ⟨δ, hδ⟩ := path_from_collar rfl rfl γ
   refine ⟨δ, ?_⟩
-  have h := (hδ.symm.map cProductMap).pathCast
-    (cProductEmbed_map (legParamBase 2)).symm (cProductEmbed_map (legParamBase 1)).symm
-  have hLeft : ((δ.map embedCollar.continuous).map cProductMap.continuous).cast
-      (cProductEmbed_map (legParamBase 2)).symm (cProductEmbed_map (legParamBase 1)).symm =
+  have h := (hδ.symm.map seamFiveStationaryMap).pathCast
+    (seamFiveStationaryMap_embedCollar (legParamBase 2)).symm
+    (seamFiveStationaryMap_embedCollar (legParamBase r)).symm
+  have hLeft : ((δ.map embedCollar.continuous).map seamFiveStationaryMap.continuous).cast
+      (seamFiveStationaryMap_embedCollar (legParamBase 2)).symm
+      (seamFiveStationaryMap_embedCollar (legParamBase r)).symm =
         δ.map cCoreMap.continuous :=
-    Path.ext (funext fun t ↦ cProductEmbed_map (δ t))
-  have hRight : (γ.map cProductMap.continuous).cast (cProductEmbed_map (legParamBase 2)).symm
-      (cProductEmbed_map (legParamBase 1)).symm = cOuterChartTail.symm.trans
-        cPunctureChartTail := by
+    Path.ext (funext fun t ↦ seamFiveStationaryMap_embedCollar (δ t))
+  have hRight : (γ.map seamFiveStationaryMap.continuous).cast
+      (seamFiveStationaryMap_embedCollar (legParamBase 2)).symm
+      (seamFiveStationaryMap_embedCollar (legParamBase r)).symm = cOuterStationaryTail.symm.trans
+        (seamFiveStationaryLegPath r v) := by
     apply Path.ext
     funext t
-    change cProductMap (((cOuterWhiskerLift.trans cOuterMove).symm.trans
-      (cPunctureWhiskerLift.trans cPunctureMove)) t) =
-        (cOuterChartTail.symm.trans cPunctureChartTail) t
+    change seamFiveStationaryMap (((cOuterWhiskerLift.trans cOuterMove).symm.trans v) t) =
+        (cOuterStationaryTail.symm.trans (seamFiveStationaryLegPath r v)) t
     rw [Path.trans_apply, Path.trans_apply]
     split
     · exact cOuterChartTail_apply _
-    · exact cPunctureChartTail_apply _
+    · rfl
   rw [hLeft, hRight] at h
   exact h
 
@@ -896,6 +943,39 @@ private theorem conjPath_eq_of_homotopic_path {X : Type*} [TopologicalSpace X]
   obtain ⟨q, rfl⟩ := pathClass_surjective y g
   rw [PathGroup.conjPath_pathClass, PathGroup.conjPath_pathClass]
   exact pathClass_eq ((h.hcomp (.refl q)).hcomp h.symm₂)
+
+/-- A basing through the stationary C chart gives the same class as an approach through
+its actual tapered collar from the external cuff (X l.746–760, 800–811). -/
+theorem seamFive_basing_via_stationaryPath (r : Fin 3)
+    (v : Path seamFiveStationaryReference (embedCollar (legParamBase r)))
+    (g : PathGroup OSpace (cCoreMap (legParamBase r))) :
+    ∃ δ : Path (legParamBase 2) (legParamBase r),
+      PathGroup.conjPath (seamFiveExternalApproach.trans (δ.map cCoreMap.continuous)) g =
+        PathGroup.conjPath
+          (seamFiveStationaryApproach.trans (seamFiveStationaryLegPath r v)) g := by
+  obtain ⟨δ, hδ⟩ := stationary_approach_inside_collar r v
+  refine ⟨δ, ?_⟩
+  have hη : seamFiveExternalApproach =
+      seamFiveStationaryApproach.trans cOuterStationaryTail := rfl
+  rw [hη, PathGroup.conjPath_trans, conjPath_eq_of_homotopic_path hδ,
+    PathGroup.conjPath_trans, PathGroup.conjPath_trans, PathGroup.conjPath_symm,
+    MulEquiv.apply_symm_apply, ← PathGroup.conjPath_trans]
+
+/-- The marked puncture leg based through the collar from its named external approach
+(X l.589, 800–811). -/
+theorem seamFive_punctureBasing :
+    ∃ δ : Path (legParamBase 2) (legParamBase 1),
+      PathGroup.conjPath (seamFiveExternalApproach.trans (δ.map cCoreMap.continuous))
+        (PathGroup.map cCoreMap (legParamBase 1) (pathClass (legSectionLoop 1))) =
+          pathClass oLoopP := by
+  let v := (cPunctureWhiskerLift.trans cPunctureMove).cast rfl cPunctureEnd_eq_embed.symm
+  obtain ⟨δ, hδ⟩ := seamFive_basing_via_stationaryPath 1 v
+    (PathGroup.map cCoreMap (legParamBase 1) (pathClass (legSectionLoop 1)))
+  refine ⟨δ, hδ.trans ?_⟩
+  have h : seamFiveStationaryLegPath 1 v = cPunctureChartTail :=
+    Path.ext (funext cPunctureChartTail_apply)
+  rw [h]
+  exact cPunctureChart_basing
 
 /-- The based regular fiber and outer section on the external C cuff read `x₅`
 and `(p q y)⁻¹`. A path entirely within the tapered collar from that cuff to
@@ -912,12 +992,8 @@ theorem seamFive_externalPunctureBasing :
       PathGroup.conjPath (η.trans (δ.map C.continuous))
         (PathGroup.map C (legParamBase 1) (pathClass (legSectionLoop 1))) =
           pathClass oLoopP := by
-  obtain ⟨δ, hδ⟩ := cPuncture_approach_inside_collar
-  refine ⟨cExternalApproach, δ, cExternalApproach_basing.1, cExternalApproach_basing.2, ?_⟩
-  rw [PathGroup.conjPath_trans, conjPath_eq_of_homotopic_path hδ, cExternalApproach,
-    PathGroup.conjPath_trans, PathGroup.conjPath_trans, PathGroup.conjPath_symm,
-    MulEquiv.apply_symm_apply]
-  rw [← PathGroup.conjPath_trans]
-  exact cPunctureChart_basing
+  obtain ⟨δ, hδ⟩ := seamFive_punctureBasing
+  exact ⟨seamFiveExternalApproach, δ, seamFiveExternalApproach_basing.1,
+    seamFiveExternalApproach_basing.2, hδ⟩
 
 end ExoticS4.KnotBar
