@@ -7,6 +7,7 @@ module
 public import ExoticS4.Lib.Annular.RadialBoundary
 public import ExoticS4.Lib.Annular.RadialWire
 public import ExoticS4.Lib.Gluing.Sweep
+public import ExoticS4.Lib.ArcGroup.FlagGeneration
 public import ExoticS4.Lib.ArcGroup.Jg
 public import ExoticS4.Lib.ArcGroup.Reduction.RankTwoArcCohomology
 
@@ -131,18 +132,5 @@ and degree 4 in Lemma 8.2 (X line 5053). -/
 theorem AnnularTheory.lemma_7_9 {k : Type} [Field k] [CharZero k] (_T : AnnularTheory k) :
     ArcGroup.PositiveCohomologyVanishes k (ArcGroup.PGL2Arc k) :=
   (ArcGroup.cohomologyOfRankTwoArcs k).2 two_ne_zero
-
-/-- Node III.8/III.9, matrix part (blueprint 4.1 item 8; X l.4755-4808): the affine Weyl element
-conjugates the upper root group `1 + a uʲ E₁₂` to the lower root group `1 + c a u^{j+1} E₂₁`. -/
-theorem weyl_conj_upper {k : Type} [Field k] (c a : k) (j : ℕ) :
-    (!![0, 1; PowerSeries.C c * PowerSeries.X, 0] : Matrix (Fin 2) (Fin 2) (PowerSeries k)) *
-        !![1, PowerSeries.C a * PowerSeries.X ^ j; 0, 1] =
-      !![1, 0; PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1), 1] *
-        !![0, 1; PowerSeries.C c * PowerSeries.X, 0] := by
-  have h : PowerSeries.C c * PowerSeries.X * (PowerSeries.C a * PowerSeries.X ^ j) =
-      PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1) := by
-    rw [map_mul]
-    ring
-  simp [h]
 
 end ExoticS4
