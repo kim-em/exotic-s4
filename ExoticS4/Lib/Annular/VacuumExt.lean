@@ -26,7 +26,8 @@ abbrev vacuumScalar (k H : Type) [Field k] [Ring H] [Bialgebra k H] : ComoduleCa
   letI : Comodule k H k := Comodule.trivial
   ComoduleCat.of k H k
 
-local instance : Comodule k H k := Comodule.trivial
+/-- Use the trivial coaction on scalars throughout the cofree resolution. -/
+local instance scalarCoaction : Comodule k H k := Comodule.trivial
 
 /-- Evaluation at one identifies maps from the trivial comodule with fixed vectors. -/
 def vacuumFixedEquiv (M : ComoduleCat k H) :
