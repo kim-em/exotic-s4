@@ -4,6 +4,7 @@ Parallel pairs of a framed torus as lasagna fillings.
 module
 
 public import ExoticS4.Lib.Lasagna.Compress
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -16,8 +17,10 @@ neighbourhood `ι : T² × ℝ² → W`, the lasagna fillings `P_j` consisting o
 copies of `T`, the two members of each pair oppositely oriented, with the product framing and no
 input balls. This file constructs them as actual fillings.
 
-The parallel copies are `ι (T² × {(m, 0)})` for `m = 1, …, 2j`. The defining map is
-`torusGerm ∘ pr₂ ∘ ι⁻¹` with `torusGerm (u, v) = (sin (π u), v)`: its derivative at `(m, 0)` is
+In the auxiliary chart the parallel copies have coordinates `(m, 0)` for `m = 1, …, 2j`.
+For the filling we compress this chart into the open half-unit disk of the given cap. The defining
+map on the image of the auxiliary chart is
+`torusGerm ∘ pr₂ ∘ ι⁻¹` with `torusGerm (u, v) = (sin (π u), v)`. Its derivative at `(m, 0)` is
 `diag ((-1)^m π, 1)`, so that the product framing of each copy is used and the copies `2i - 1`
 and `2i` receive opposite orientations.
 
@@ -125,9 +128,55 @@ theorem surjective_fderiv_torusGerm {z : E2} (hz : Real.cos (z 0 * Real.pi) ≠ 
       (!₂[w 0 / (Real.cos (z 0 * Real.pi) * Real.pi), w 1] : E2)
     simpa using e
 
+/-- The fixed normal-coordinate compression used for the parallel pairs (X l.8164–8169). -/
+noncomputable abbrev torusPairsDisk : OpenPartialHomeomorph E2 E2 :=
+  OpenPartialHomeomorph.univBall 0 (1 / 2)
+
+/-- Compress the auxiliary normal plane into the open half-unit disk of the given cap.
+One chart serves all multiplicities, so adjoining a pair keeps all earlier placements
+(X l.701–712, 8164–8169). -/
+noncomputable def torusPairsChart {W : Type} (ι : (Circle × Circle) × E2 → W)
+    (p : (Circle × Circle) × E2) : W :=
+  ι (p.1, torusPairsDisk p.2)
+
+theorem torusPairsChart_injective {W : Type} {ι : (Circle × Circle) × E2 → W}
+    (hι : Function.Injective ι) : Function.Injective (torusPairsChart ι) := by
+  intro p q h
+  have he : (p.1, torusPairsDisk p.2) = (q.1, torusPairsDisk q.2) := hι h
+  exact Prod.ext (Prod.ext_iff.mp he).1 (torusPairsDisk.injOn
+    (by simp [torusPairsDisk]) (by simp [torusPairsDisk]) (Prod.ext_iff.mp he).2)
+
+/-- The auxiliary chart lies inside the original normal disk, with room for a collar
+(X l.701–712, 8164–8169). -/
+theorem torusPairsChart_range_subset {W : Type} (ι : (Circle × Circle) × E2 → W) :
+    range (torusPairsChart ι) ⊆ ι '' {p | ‖p.2‖ < 1 / 2} := by
+  rintro _ ⟨p, rfl⟩
+  refine ⟨(p.1, torusPairsDisk p.2), ?_, rfl⟩
+  have hp := torusPairsDisk.map_source (show p.2 ∈ torusPairsDisk.source by simp [torusPairsDisk])
+  simpa only [torusPairsDisk, mem_ball_zero_iff, mem_ofPred_eq,
+    OpenPartialHomeomorph.univBall_target _ (by norm_num : (0 : ℝ) < 1 / 2)] using hp
+
 section Manifold
 
 variable {W : Type} [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W]
+
+omit [IsManifold (𝓡 4) ∞ W] in
+theorem isLocalDiffeomorph_torusPairsChart {ι : (Circle × Circle) × E2 → W}
+    (hloc : IsLocalDiffeomorph 𝓣 (𝓡 4) ∞ ι) :
+    IsLocalDiffeomorph 𝓣 (𝓡 4) ∞ (torusPairsChart ι) := by
+  let disk := TauCeti.PartialDiffeomorph.ofOpenPartialHomeomorph (n := ∞) torusPairsDisk
+    OpenPartialHomeomorph.contDiff_univBall.contDiffOn
+    (by simpa only [torusPairsDisk,
+        OpenPartialHomeomorph.univBall_target _ (by norm_num : (0 : ℝ) < 1 / 2)] using
+      (OpenPartialHomeomorph.contDiffOn_univBall_symm (c := (0 : E2)) (r := 1 / 2)))
+  have hDisk : IsLocalDiffeomorph (𝓡 2) (𝓡 2) ∞ torusPairsDisk := fun z =>
+    TauCeti.isLocalDiffeomorphAt_of_eqOn (Φ := disk)
+      (by simp [disk, torusPairsDisk]) fun _ _ => by
+        rw [TauCeti.PartialDiffeomorph.ofOpenPartialHomeomorph_toPartialEquiv]
+        rfl
+  have hProduct := (Diffeomorph.refl ((𝓡 1).prod (𝓡 1)) (Circle × Circle) ∞).isLocalDiffeomorph
+      |>.prodMap hDisk
+  exact fun p => (hProduct p).comp (hg := hloc (p.1, torusPairsDisk p.2))
 
 omit [IsManifold (𝓡 4) ∞ W] in
 /-- The inverse of an injective local diffeomorphism is smooth on its image. -/
@@ -141,15 +190,24 @@ theorem contMDiffAt_invFun {ι : (Circle × Circle) × E2 → W} (hι : Function
   calc Function.invFun ι y = Function.invFun ι (ι (hp.localInverse y)) := by rw [h]
     _ = hp.localInverse y := Function.leftInverse_invFun hι _
 
-/-- The surface of `2j` parallel copies of the core torus of `ι`, alternately oriented, with
-the product framing. -/
+/-- The parallel copies of `ι` with the alternating product framing and the
+zero extension off the chart (X l.231–237, 8164–8169, F l.220–228). -/
 noncomputable def torusSurface (ι : (Circle × Circle) × E2 → W) (j : ℕ) : SurfaceData W :=
-  ⟨ι '' (univ ×ˢ torusPoints j), fun x => torusGerm (Function.invFun ι x).2⟩
+  open scoped Classical in
+  ⟨ι '' (univ ×ˢ torusPoints j), fun x =>
+    if x ∈ range ι then torusGerm (Function.invFun ι x).2 else 0⟩
 
 omit [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W] in
 theorem torusSurface_f_apply {ι : (Circle × Circle) × E2 → W} (hι : Function.Injective ι)
     (j : ℕ) (p : (Circle × Circle) × E2) : (torusSurface ι j).f (ι p) = torusGerm p.2 := by
   simp [torusSurface, Function.leftInverse_invFun hι p]
+
+omit [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W] in
+/-- The off-chart extension gives the defining map of the marked empty cut
+(X l.231–237, 8164–8169, F l.220–228). -/
+theorem torusSurface_f_off {ι : (Circle × Circle) × E2 → W} {j : ℕ} {x : W}
+    (hx : x ∉ range ι) : (torusSurface ι j).f x = 0 := by
+  simp [torusSurface, hx]
 
 omit [IsManifold (𝓡 4) ∞ W] in
 theorem contMDiffAt_torusSurface_f {ι : (Circle × Circle) × E2 → W} (hι : Function.Injective ι)
@@ -157,7 +215,9 @@ theorem contMDiffAt_torusSurface_f {ι : (Circle × Circle) × E2 → W} (hι : 
     ContMDiffAt (𝓡 4) 𝓘(ℝ, E2) ∞ (torusSurface ι j).f (ι p) := by
   have h1 : ContMDiffAt (𝓡 4) (𝓡 2) ∞ (fun x => (Function.invFun ι x).2) (ι p) :=
     (contMDiffAt_invFun hι hloc p).snd
-  exact contDiff_torusGerm.contMDiff.contMDiffAt.comp (ι p) h1
+  refine (contDiff_torusGerm.contMDiff.contMDiffAt.comp (ι p) h1).congr_of_eventuallyEq ?_
+  filter_upwards [hloc.isOpenMap.isOpen_range.mem_nhds (mem_range_self p)] with x hx
+  simp [torusSurface, hx]
 
 omit [IsManifold (𝓡 4) ∞ W] in
 /-- **The parallel copies of an embedded framed torus form a framed surface.** -/
@@ -228,12 +288,13 @@ noncomputable def Filling.torusPairs [T2Space W] [CompactSpace W] (H : FramedLin
   chart i := i.elim0
   link i := i.elim0
   label i := i.elim0
-  surface := torusSurface ι j
+  surface := torusSurface (torusPairsChart ι) j
   isBallChart i := i.elim0
   disjoint i := i.elim0
   isFramedSurface := by
     rw [iUnion_of_empty]
-    exact isFramedSurface_torusSurface hι hloc j
+    exact isFramedSurface_torusSurface (torusPairsChart_injective hι)
+      (isLocalDiffeomorph_torusPairsChart hloc) j
   collar i := i.elim0
   end_eq := by simp
 
@@ -244,14 +305,15 @@ theorem Skein.mk_torusPairs_zero [T2Space W] [CompactSpace W] {k : Type} [CommRi
     (hloc : IsLocalDiffeomorph 𝓣 (𝓡 4) ∞ ι) :
     Skein.mk (A := A) (Filling.torusPairs A.H o c hι hloc 0) =
       Skein.mk (Filling.empty A.H o c (by simp)) := by
-  have hcar : (torusSurface ι 0).carrier = ∅ := by simp [torusSurface, torusPoints_zero]
+  have hcar : (torusSurface (torusPairsChart ι) 0).carrier = ∅ := by
+    simp [torusSurface, torusPoints_zero]
   refine Skein.mk_eq_of_isotopic (Φ := TauCeti.Diffeotopy.refl (𝓡 4) ∞ W) (e := Equiv.refl _)
     ⟨⟨∅, isCompact_empty, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩, fun i => i.elim0,
       fun i => i.elim0, ?_, ?_⟩ (fun _ _ h => h)
-  · change (SurfaceData.empty W).carrier = _ '' (torusSurface ι 0).carrier
+  · change (SurfaceData.empty W).carrier = _ '' (torusSurface (torusPairsChart ι) 0).carrier
     rw [hcar]
     simp [SurfaceData.empty]
-  · change ∀ᶠ x in 𝓝ˢ (torusSurface ι 0).carrier, _
+  · change ∀ᶠ x in 𝓝ˢ (torusSurface (torusPairsChart ι) 0).carrier, _
     rw [hcar]
     simp
 

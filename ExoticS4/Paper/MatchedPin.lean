@@ -15,7 +15,7 @@ representations of the three handle bars. Blueprint nodes I.14-I.24.
 
 The explicit quartic and the mod-101 certificate of Proposition 3.2(2) are formalized in
 `ExoticS4/Certificate/` by another agent; the field `MatchedPin.rigid` is where that result
-connects.
+connects. The underlying data can be constructed before proving rigidity.
 -/
 
 @[expose] public section
@@ -239,31 +239,8 @@ at a generic point of the matching equations.
   `h_def` and `H'_def`. In Section 3.2, `s = tr W` is the character-curve coordinate
   (X l.1036-1043, 1068-1078); the generic active characters of Proposition 3.2 avoid `s = ±2`
   (X l.1153-1155). These are the additional open conditions used at X l.2130-2138.
-* `rigid`: **Proposition 3.2(2)** (node I.22; X l.1161-1163, proof l.1208-1313): "Over any
-  algebraically closed extension of the resulting field of characteristic zero, a family of
-  external characters on any nonempty open subset of `P¹` through this point is constant if
-  its squared traces are regular and its generic point comes from projective representations
-  of the three bars with matching polygon squared traces."
-
-  Encoding: `L` is the algebraically closed extension of the pin's field `k`. The open subset
-  of `P¹` is the complement of the finite set `bad` in the affine line over `L`, and `s₀ ∉ bad`
-  is the parameter of the pin. The family is the collection `r i w ∈ L(τ)` of squared traces of
-  the *external words* `w` (`ExternalWord`), each regular off `bad`, with value at `s₀` the
-  squared trace of the pin. The generic point comes from representations `ρ'` of the three bar
-  groups over an algebraic closure of `L(τ)` whose polygon squared traces match. The
-  conclusion is that every `r i w` is constant.
-
-  Only external words are constrained. For arbitrary words of the amalgamated bar group the
-  statement would be false: conjugating the knot-group constituent by `diag(z, z⁻¹)` in an
-  eigenbasis of the meridian preserves every hypothesis and moves mixed traces.
-
-  Two deviations from the text. The generic point is taken from `SL₂` rather than projective
-  representations; the paper reduces to this case ("Projective representations of each
-  `π₁(H)` lift over an algebraically closed field", X l.1271-1275). An open subset of `P¹`
-  containing the point at infinity is not covered directly; it reduces to the stated case by a
-  fractional linear change of parameter.
-* `marking`: Proposition 3.4 (node I.24). -/
-structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
+-/
+structure MatchedPinData (k : Type) [Field k] [CharZero k] (B : BarGroups) where
   /-- The representations of the three bar groups. -/
   ρ : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) k
   /-- Knot data and polygon traces. -/
@@ -287,16 +264,47 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) k, MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0
   jacobian : ∀ v : Fin 4,
     ((matchingJacobian c h C H' x y X Y Z).submatrix id (Fin.succAbove v.castSucc)).rank = 3
-  rigid : ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L]
+
+/-- **Proposition 3.2(2)** (node I.22; X l.1161-1163, proof l.1208-1313): "Over any
+algebraically closed extension of the resulting field of characteristic zero, a family of
+external characters on any nonempty open subset of `P¹` through this point is constant if
+its squared traces are regular and its generic point comes from projective representations
+of the three bars with matching polygon squared traces."
+
+Encoding: `L` is the algebraically closed extension of the pin's field `k`. The open subset
+of `P¹` is the complement of the finite set `bad` in the affine line over `L`, and `s₀ ∉ bad`
+is the parameter of the pin. The family is the collection `r i w ∈ L(τ)` of squared traces of
+the *external words* `w` (`ExternalWord`), each regular off `bad`, with value at `s₀` the
+squared trace of the pin. The generic point comes from representations `ρ'` of the three bar
+groups over an algebraic closure of `L(τ)` whose polygon squared traces match. The
+conclusion is that every `r i w` is constant.
+
+Only external words are constrained. For arbitrary words of the amalgamated bar group the
+statement would be false: conjugating the knot-group constituent by `diag(z, z⁻¹)` in an
+eigenbasis of the meridian preserves every hypothesis and moves mixed traces.
+
+Two deviations from the text. The generic point is taken from `SL₂` rather than projective
+representations; the paper reduces to this case ("Projective representations of each
+`π₁(H)` lift over an algebraically closed field", X l.1271-1275). An open subset of `P¹`
+containing the point at infinity is not covered directly; it reduces to the stated case by a
+fractional linear change of parameter. -/
+def MatchedPinData.Rigid [CharZero k] {B : BarGroups} (pin : MatchedPinData k B) : Prop :=
+  ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L]
     (ρ' : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
     (r : ∀ i, ExternalWord B i → RatFunc L) (t' : Fin 4 → AlgebraicClosure (RatFunc L))
     (bad : Finset L) (s₀ : L), s₀ ∉ bad →
     (∀ i w, algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (r i w) =
       (ρ' i w.eval).val.trace ^ 2) →
     (∀ i w, ∀ a ∉ bad, (r i w).denom.eval a ≠ 0) →
-    (∀ i w, (r i w).eval (RingHom.id L) s₀ = algebraMap k L ((ρ i w.eval).val.trace ^ 2)) →
+    (∀ i w, (r i w).eval (RingHom.id L) s₀ = algebraMap k L ((pin.ρ i w.eval).val.trace ^ 2)) →
     PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
+
+/-- A pin with rigidity and narrow Heegaard markings (X l.1160–1165, 1456–1629). -/
+structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups)
+    extends MatchedPinData k B where
+  /-- Rigidity of the external squared traces on a rational family through the pin. -/
+  rigid : toMatchedPinData.Rigid
   /-- Narrow Heegaard markings of the three bars. -/
   marking : ∀ i, NarrowMarking B i (ρ i)
 
