@@ -128,3 +128,22 @@ In the frozen Bar-Natan and Queffelec–Walker numbering it is `MM9`. `MM3`/`MM4
 are the definite and indefinite double confluences. S8 line 158 also groups
 `MM8` with this cusp, whereas `MM8` is a branch passing through a separate sheet. GM.3g corrected
 these items in PR 344.
+
+### Supported framed MM7 lift
+
+In a centered `HeightGraph` chart with branch height `q(s,w)=h(s,w²)`, divide
+the normalized inward coordinate by `ξ` using Hadamard's lemma. Its value at
+`ξ=0` is the positive inward derivative. Taking the positive square root lifts
+the reduced coordinate to signed depth and preserves the ordering of the
+two sheets. The ambient formula lifts the source chart while retaining its
+two ordered normal coordinates on a whole neighborhood of the branch point.
+Its projection on the sheet depends only on the original projected point.
+
+Retain the constant depth scale and the first-order boundary-height slope
+in the target. The resulting ambient displacement has zero derivative at
+the centered germ. A controlled bump cutoff and small-displacement isotopy
+then produce a diffeotopy supported in any prescribed neighborhood in the
+ambient time track. The motion preserves the outer parameter everywhere.
+The source of this theorem is the adapted framed branch graph; obtaining
+that graph from the general `FlagBranchChart` and identifying the boundary
+movies with the decorated R1/R2 reference clips are further steps.
