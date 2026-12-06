@@ -150,6 +150,11 @@ variable {L : FramedLink} (M : PositiveMeridianDisk L)
 /-- A full positive pole loop, parametrized by turns (MWW Lemma 4.11). -/
 def track (t : ℝ) : Sphere := M.disk (circlePoint t)
 
+/-- The actual parametrization of the positive boundary of the meridian disk. -/
+theorem track_eq_disk (t : ℝ) :
+    M.track t = M.disk (WithLp.toLp 2 ![Real.cos (2 * Real.pi * t), Real.sin (2 * Real.pi * t)]) :=
+  congrArg M.disk (show circlePoint t = _ from rfl)
+
 @[simp] theorem track_one : M.track 1 = M.track 0 :=
   congrArg M.disk circlePoint_one
 
@@ -336,6 +341,16 @@ after applying the chosen spacetime chart (F l.590–598). -/
 def fixedLinkTrace (A : PolePlacement S) (p : LinkPole L) : SurfaceData (S × E3) where
   carrier := {z | (A.lift p.point z : E4) ∈ linkSupport L}
   f := A.equation L p.point
+
+/-- A point in any source chart away from the moving pole reads with the
+original carrier test and normal values (MWW Definition 4.10). -/
+theorem fixedLinkTrace_at_project (A : PolePlacement S) (p : LinkPole L)
+    (t : S) (u : Sphere) (hu : u ≠ A.pole p.point t) :
+    let y := (t, A.project p.point (t, u))
+    (y ∈ (A.fixedLinkTrace p).carrier ↔ (u : E4) ∈ linkSupport L) ∧
+      (A.fixedLinkTrace p).f y = L.f u := by
+  have h := A.lift_project p.point (t, u) hu
+  simp [fixedLinkTrace, equation, h]
 
 /-- The punctured-coordinate carrier is exactly the image of the whole
 fixed link cylinder, with every time coordinate retained (MWW Def. 4.10). -/
