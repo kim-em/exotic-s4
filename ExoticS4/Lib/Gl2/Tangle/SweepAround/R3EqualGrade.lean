@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedSupport
+public import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 
 /-!
 # Common resolution coordinates for front and back RIII
@@ -163,5 +164,28 @@ theorem sweepEqualGradeEntry_comparison_iff (s r : Bool)
     split
     · exact h x y ‹_›
     · rfl
+
+/-- The phase of the first external turnbacks at the two ends, in the order
+of MWW (3.3)–(3.4), lines 604–667. -/
+def sweepExternalPhase (x y : SweepResolution) : R :=
+  SweepAround.riiSign (x.1.1.toNat + y.1.2.toNat)
+
+/-- The signed local comparison needed in MWW Proposition 3.13 reduces to
+the same twelve raw coefficient pairs. The finite sign check gives the
+equations on the right in the shaded presentation
+(`blueprint/spikes/K7-r3-signs.md`, MWW lines 686–694). -/
+theorem sweepEqualGradeEntry_signed_comparison_iff (s r : Bool)
+    (F : (signedWord (P := P) (k := k) false s s r).complex ⟶
+      (signedWord true r s s).complex)
+    (G : (signedWord (P := P) (k := k) false (!s) (!s) r).complex ⟶
+      (signedWord true r (!s) (!s)).complex) :
+    (∀ x y, sweepEqualGradeEntry s r F x y =
+      sweepExternalPhase (R := R) x y • sweepEqualGradeEntry (!s) r G x y) ↔
+    (∀ x y, sweepEqualGradePair x y → sweepResolutionEntry s r F x y =
+      sweepExternalPhase (R := R) x y • sweepResolutionEntry (!s) r G x y) :=
+  ⟨fun h x y hp => by simpa only [sweepEqualGradeEntry_eq, ite_eq_left hp] using h x y,
+    fun h x y => if hp : sweepEqualGradePair x y then
+      by simpa only [sweepEqualGradeEntry_eq, ite_eq_left hp] using h x y hp
+    else by simp only [sweepEqualGradeEntry_eq, ite_eq_right hp, smul_zero]⟩
 
 end ExoticS4.Gl2.Tangle.ReidemeisterThree

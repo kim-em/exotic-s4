@@ -103,13 +103,17 @@ def updateLabel (F : Filling H W o c) (i : Fin F.n) (v : H (F.link i)) : Filling
 map of a compactly supported ambient diffeotopy, up to reindexing the input balls, changing the
 ball charts away from the closed unit ball and changing the defining map away from the surface.
 The trivial diffeotopy gives the last three identifications on their own. -/
-def Isotopic (F F' : Filling H W o c) : Prop :=
-  ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ W) (e : Fin F.n ≃ Fin F'.n),
+def IsotopicAlong (F F' : Filling H W o c) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ W)
+    (e : Fin F.n ≃ Fin F'.n) : Prop :=
     (∃ K : Set W, IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
     (∀ i, F'.tag (e i) = F.tag i) ∧
     (∀ i, ∀ᶠ y in 𝓝ˢ (closedBall (0 : E4) 1), F'.chart (e i) y = Φ.final (F.chart i y)) ∧
     F'.surface.carrier = Φ.final '' F.surface.carrier ∧
     ∀ᶠ x in 𝓝ˢ F.surface.carrier, F'.surface.f (Φ.final x) = F.surface.f x
+
+/-- A geometric isotopy together with some identification of its input balls. -/
+def Isotopic (F F' : Filling H W o c) : Prop :=
+  ∃ Φ e, F.IsotopicAlong F' Φ e
 
 /-- A filling of the four-ball lies in the unit ball: its input balls are inside the open unit
 ball and its surface is the cone over the boundary link from some radius `r < 1` on. -/
@@ -123,9 +127,8 @@ replacing the input ball `i` with the filling `G` of the unit ball, transported 
 that ball. The input balls of `F'` are those of `F` other than `i` together with the images of
 those of `G`, with the same labels; the surface of `F'` is that of `F` together with the image of
 that of `G`. -/
-def IsSubst (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
-    (F' : Filling H W o c) : Prop :=
-  ∃ e : Fin F'.n ≃ {j : Fin F.n // j ≠ i} ⊕ Fin G.n,
+def IsSubstAlong (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
+    (F' : Filling H W o c) (e : Fin F'.n ≃ {j : Fin F.n // j ≠ i} ⊕ Fin G.n) : Prop :=
     (∀ j : {j : Fin F.n // j ≠ i}, F'.tag (e.symm (.inl j)) = F.tag j ∧
       ∀ᶠ y in 𝓝ˢ (closedBall (0 : E4) 1), F'.chart (e.symm (.inl j)) y = F.chart j y) ∧
     (∀ j : Fin G.n, F'.tag (e.symm (.inr j)) = G.tag j ∧
@@ -136,6 +139,23 @@ def IsSubst (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
     (∀ᶠ x in 𝓝ˢ F.surface.carrier, F'.surface.f x = F.surface.f x) ∧
     ∀ᶠ y in 𝓝ˢ (G.surface.carrier ∩ closedBall (0 : E4) 1),
       F'.surface.f (F.chart i y) = G.surface.f y
+
+/-- A substitution together with some identification of its input balls. -/
+def IsSubst (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
+    (F' : Filling H W o c) : Prop :=
+  ∃ e, F.IsSubstAlong i G F' e
+
+/-- Position key for the block order on the uncontracted inputs (F l.207–210).
+The inner block replaces slot `i`, retaining its original order. -/
+def graftPosition {n m : ℕ} (i : Fin n) : {j : Fin n // j ≠ i} ⊕ Fin m → ℕ
+  | .inl j => j.val.val * (m + 1)
+  | .inr j => i.val * (m + 1) + j.val
+
+/-- A substitution whose target is enumerated in the graft order (F l.207–210). -/
+def IsOrderedSubst (F : Filling H W o c) (i : Fin F.n) (G : BallFilling H (F.link i))
+    (F' : Filling H W o c) : Prop :=
+  ∃ e : Fin F'.n ≃ {j : Fin F.n // j ≠ i} ⊕ Fin G.n,
+    StrictMono (graftPosition i ∘ e) ∧ F.IsSubstAlong i G F' e
 
 /-- **A radial filling** of the four-ball with label `v` (MWW Definition 5.1, fifth item, and
 the filling `F_v` of Example 5.4): one input ball, the round ball of radius `r` about the origin
