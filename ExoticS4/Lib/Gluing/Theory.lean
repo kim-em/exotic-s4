@@ -445,6 +445,19 @@ structure SignedBallMarking [Field k] {T : FunctorialGl2Theory k} (U : CoherentD
     label ℓ (L.algebra.ev B) =
       evaluator.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
 
+/-- Reordering the actual ordinary inputs has the Koszul sign read from their disk
+degrees. This follows by applying the same marking on both sides (F l.1283–1302). -/
+theorem SignedBallMarking.reindex_ball [Field k] {T : FunctorialGl2Theory k}
+    {U : CoherentDiskAlgebra k T} {L : LasagnaTheory k} (M : SignedBallMarking U L)
+    {ℓ} (B : BallFilling L.algebra.H ℓ) (e : Equiv.Perm (Fin B.n))
+    (h q : Fin B.n → ℤ) (homogeneous : ∀ i, M.label _ (B.label i) ∈
+      (T.closedStates (M.evaluator.movie (B.link i))).Hdeg (h i) (q i)) :
+    L.algebra.ev (B.reindex e) =
+      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) • L.algebra.ev B := by
+  apply (M.label ℓ).injective
+  rw [map_smul, M.ball_eq, M.ball_eq]
+  exact M.evaluator.reindex_op B.geometry e h q (fun i => M.label _ (B.label i)) homogeneous
+
 /-- **The local inputs to the derived gluing calculation** (paper F, Theorem F:1.1).
 
 The primary disk theory remains undeformed (`T = 0`). The auxiliary weighted colour used

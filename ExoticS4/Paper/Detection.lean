@@ -4,6 +4,7 @@ Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
 module
 
 public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.BasedPageLoops
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -52,6 +53,8 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   cutEvaluation : ClosedEvaluation k G.lasagna sphere.X sphere.o sphere.cutY
   /-- The pin's Heegaard surfaces belong to the marked bars placed in the cut sphere. -/
   pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
+  /-- Basing paths for all external page representatives at this pin (X l.1998–2004). -/
+  loops : BasedPageLoops pin
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
   eval_eq : sewing.eval = cutEvaluation
@@ -138,6 +141,27 @@ theorem torusPairs_linearIndependent [IsAlgClosed k] :
       (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) :=
   D.sewing.eval.torusPairs_linearIndependent (D.sphere.cap 0)
     D.torus_detection
+
+open scoped TensorProduct in
+/-- The ordinary rational parallel pairs detect the same family before extension to the
+pin field. Their ball-label tuples are empty (X l.269–280, 8156–8173). -/
+theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent ℚ (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) := by
+  letI : Module ℚ (G.lasagna.S D.sphere.X D.sphere.o) := Module.compHom _ (algebraMap ℚ k)
+  let : IsScalarTower ℚ k (G.lasagna.S D.sphere.X D.sphere.o) :=
+    ⟨fun r a x => by rw [Algebra.smul_def r a]; exact mul_smul _ _ _⟩
+  let f := (D.ordinary.fillings.restrictScalars ℚ).comp
+    (TensorProduct.mk ℚ k (D.ordinary.rational.S D.sphere.X D.sphere.o) 1)
+  apply LinearIndependent.of_comp f
+  have hj (j : ℕ) :
+      f (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) j) =
+        G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) j := by
+    refine (D.ordinary.filling_eq (D.sphere.polygonPairs D.ordinary.rational j)).trans ?_
+    apply congrArg G.lasagna.cls
+    congr 1
+    funext i
+    exact Fin.elim0 i
+  simpa only [Function.comp_def, hj] using D.torusPairs_linearIndependent.restrict_scalars' ℚ
 
 /-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the
 knot-bar sphere is not diffeomorphic to `S⁴`. -/

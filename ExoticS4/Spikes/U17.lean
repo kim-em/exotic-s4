@@ -136,6 +136,7 @@ structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 1
   /-- The page, including its pointed comparisons on this coefficient (X l.8132–8155). -/
   page : PageEstimate polygon
   lifts : ∀ j, CapLift sewing.eval j
+  loops : BasedPageLoops pin
   groups : SphereGroupMarking K
   ordinary : RationalFillingComparison G.lasagna K
   pinAction : VacuumPinAction sewing
@@ -158,6 +159,7 @@ def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionS
   five_le₂ := by decide
   lifts := C.lifts
   ordinary := C.ordinary
+  loops := C.loops
   groups := C.groups
   sphere := K
   pin := pin
