@@ -96,7 +96,7 @@ are added here.
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL. [R09 REPAIR](blueprint/spikes/R09.md), TRL 4 → 5 for the link minor and gluing meridian at candidate primes 7, 13. Joint geometric pin TRL 4. |
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |
-| C9 | `AnnularTheory k` | `Paper/Annular.lean` | `exists_annularTheory` (sorry); also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
+| C9 | `AnnularTheory k` | `Paper/Annular.lean` | in-progress (annular; faithful statements); `exists_annularTheory` (sorry); also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
 | C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and the five dependent components | XL |
