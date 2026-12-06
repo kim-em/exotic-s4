@@ -33,8 +33,11 @@ theorem tr_zpow_eq_chebyshevC {R : Type*} [CommRing R] (g : SL₂ R) (m : ℤ) :
     eval_ofNat] at hr ⊢
   linear_combination -2 * hr
 
-omit [IsAlgClosed k] in
-private theorem transcendental_tr_zpow {g : SL₂ K} (hg : Transcendental k (SL2.tr g))
+omit [IsAlgClosed k] [CharZero k] in
+/-- A nonzero power keeps the trace transcendental, including when the exponent
+is divisible by the residue characteristic (X 1088–1090, 1507–1511). -/
+theorem transcendental_tr_zpow {R : Type*} [CommRing R] [Algebra k R] [NeZero (2 : k)]
+    {g : SL₂ R} (hg : Transcendental k (SL2.tr g))
     {m : ℤ} (hm : m ≠ 0) : Transcendental k (SL2.tr (g ^ m)) := by
   rw [tr_zpow_eq_chebyshevC, ← Chebyshev.aeval_C (R := k)]
   have hd : (Chebyshev.C k m).natDegree ≠ 0 := by
