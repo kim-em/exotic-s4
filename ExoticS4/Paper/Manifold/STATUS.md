@@ -430,9 +430,15 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    radially and fixes the cutting circles pointwise. It gives a homeomorphism between
    the two product interiors and computes the rounded interior's fundamental group,
    carrying the two cutting loops and the small puncture meridian to their specified
-   free-group words. The smooth pants charts and the comparison with the actual
-   boundary cuffs on the collar remain open, as do the geometric knot-bar instances
-   including `K(1)`.
+   free-group words. `ProductBarExternal.lean` gives the actual open external annulus
+   in half-angle polar coordinates with a real normal parameter. Its zero slice is the
+   smooth embedded external cuff. Its complement consists of the disjoint positive
+   and negative sheets, each diffeomorphic to the cut torus by projection.
+   `ProductBarSelf.lean` gives the other two smooth annular collars, disjoint from each
+   other and the external annulus, and proves that both self cuffs move to the exact
+   based generator loops in the middle slice of the rounded interior. The compatible
+   pants charts, comparisons through the whole-core collar, and the geometric knot-bar
+   instances including `K(1)` remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
