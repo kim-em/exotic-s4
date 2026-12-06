@@ -172,7 +172,9 @@ collar (the zero-input case of MWW l.1070–1076). -/
 theorem exists_nullary_shell {H : FramedLink → Type} {ℓ : FramedLink} (F : BallFilling H ℓ)
     (hn : F.n = 0) (hF : F.IsInUnitBall) :
     ∃ (G : BallFilling H ℓ) (S : SphericalCobordism FramedLink.empty ℓ),
-      F.Isotopic G ∧ ∀ v : H FramedLink.empty,
+      (∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ E4) (e : Fin F.n ≃ Fin G.n),
+        RealizesMotion F G Φ e ∧ ∃ s < (1 : ℝ), ∀ t y, s ≤ ‖y‖ → Φ (t, y) = y) ∧
+      ∀ v : H FramedLink.empty,
         (S.labelled v).IsOrderedSubst S.inputIndex (Filling.emptyBall H) G := by
   let U := ball (0 : E4) 1
   let r : ℝ := 3 / 4
@@ -202,8 +204,8 @@ theorem exists_nullary_shell {H : FramedLink → Type} {ℓ : FramedLink} (F : B
       (y ∈ ℓ.cone ↔ Φ.symm.final.toEquiv.symm y ∈ ℓ.cone)
     simp only [hfinal y hy, iff_self, and_self]
   let G := F.map Φ.symm.final (Φ.symm.isOrientationPreservingAt_final (by simp) stdOrientation) hend
-  have hiso : F.Isotopic G :=
-    ⟨Φ.symm, Equiv.refl _, ⟨K, hK, hback⟩, fun _ => rfl,
+  have hmotion : RealizesMotion F G Φ.symm (Equiv.refl _) :=
+    ⟨⟨K, hK, hback⟩, fun _ => rfl,
       fun _ => Eventually.of_forall fun _ => rfl, rfl,
       Eventually.of_forall fun y => congrArg F.surface.f (Φ.symm.final.symm_apply_apply y)⟩
   have hclear : Disjoint G.surface.carrier (closedBall 0 r) := by
@@ -213,8 +215,10 @@ theorem exists_nullary_shell {H : FramedLink → Type} {ℓ : FramedLink} (F : B
       (SurfaceData.mem_map_carrier ..).mp hy
     rw [TauCeti.Diffeotopy.final_symm] at hy'
     exact (hgU (mem_range_self z)).2 ((hΦ hzA) ▸ hy')
+  obtain ⟨s, hs, hKs⟩ := exists_lt_subset_ball hK.isClosed hKU
+  have hfixOuter (t) (y : E4) (hy : s ≤ ‖y‖) : Φ.symm (t, y) = y :=
+    hback t y fun hyK => (not_lt_of_ge hy) (mem_ball_zero_iff.mp (hKs hyK))
   have hG : G.IsInUnitBall := by
-    obtain ⟨s, hs, hKs⟩ := exists_lt_subset_ball hK.isClosed hKU
     obtain ⟨_, a, ha, hcone⟩ := hF
     refine ⟨fun i => (Fin.cast hn i).elim0, max s a, max_lt hs ha, fun y hy => ?_⟩
     have hnot : y ∉ K := fun hyK =>
@@ -222,7 +226,8 @@ theorem exists_nullary_shell {H : FramedLink → Type} {ℓ : FramedLink} (F : B
     simp only [G, Filling.map_surface, SurfaceData.map_f, SurfaceData.mem_map_carrier]
     rw [hfinal y hnot]
     exact hcone y ((le_max_right _ _).trans hy)
-  exact ⟨G, puncture G hn hG (by norm_num [r]) hr' hclear, hiso,
+  exact ⟨G, puncture G hn hG (by norm_num [r]) hr' hclear,
+    ⟨Φ.symm, Equiv.refl _, hmotion, s, hs, hfixOuter⟩,
     puncture_graft G hn hG (by norm_num [r]) hr' hclear⟩
 
 end ExoticS4.Movie.SphericalCobordism
