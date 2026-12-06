@@ -129,16 +129,15 @@ theorem exists_mem_of_subsingleton_localizedModule (T : Submonoid R)
   have ht' : t • m = 0 := by simpa using ht
   exact ht' 
 
-/-- **The two tests** (X l.2037-2043, 2240-2242). Let `M` be a module over the exterior symbol
-ring `S`, and `S → S'` the symbol ring of a bar string. Suppose that every point `p` of the
-support of `M` is a specialization of the restriction of a point `q` of `S'` ("common point",
-Lemma F:5.1), and that some `θ` lies in each such `q` (the geometric test: the leading
-coefficient is regular). If `θ` is a unit of `S'` (the categorical test, with "the inverse as a
-symbol in the quotient", X l.2235), then `M = 0`.
+/-- **The two tests** (X l.2039-2043, 2235-2244). Let `M` be the cohomology over the
+exterior symbol ring `S` and `φ : S →+* S'` the exterior map to a string ring. Each support
+prime of `M` specializes the restriction of a common prime `q` (F l.3001-3007). Regularity
+puts the negative-power coefficient `θ` in `q`. Adjoining its inverse at the quotient
+vertex (X l.2237) makes `θ` a unit of `S'`, so such a prime cannot exist.
 
-The unit must be a unit of the ring whose primes are the common points. It is not enough that
-`θ` acts invertibly on `M` and lies in every prime of the support of `M`: `M = k(θ)` over
-`k[θ]` is a counterexample, with `(θ)` in its support. -/
+Invertible action alone allows an individual support prime to contain the coefficient.
+For instance, `k(θ)` over `k[θ]` has nonzero localization at `(θ)`. Membership in *every*
+support prime would give local nilpotence by `locallyNilpotent_iff_forall_mem_support`. -/
 theorem subsingleton_of_forall_exists_comap_le {S S' : Type*} [CommRing S] [CommRing S']
     (φ : S →+* S') {M : Type*} [AddCommGroup M] [Module S M] (θ : S') (hθ : IsUnit θ)
     (h : ∀ p ∈ Module.support S M, ∃ q : PrimeSpectrum S',

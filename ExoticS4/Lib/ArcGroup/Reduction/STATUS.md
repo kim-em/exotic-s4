@@ -1,8 +1,9 @@
-# Step A of X Lemma 7.9: acyclic coefficients
+# Step A of X Lemma 7.9: reduction to constant-group-invariant kernel cochains
 
-This directory is arcA's step-A work for ledger III.10 (X lines 4830–4913).
-It does not prove step A or Lemma 7.9. Step B remains in `../Unipotent/` (arcB,
-PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
+This directory completes arcA's step-A reduction for ledger III.10 (X lines
+4830–4913). Full Lemma 7.9 is not proved here: Step B remains in `../Unipotent/`
+(arcB) and weightwise stabilization remains to connect with Step C, which is
+already proved in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -41,47 +42,88 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   with the existing Amitsur differential. No equivariant contracting homotopy is
   assumed. `injectiveResolution` packages this as a genuine injective resolution
   **if its terms are injective**. `term_injective_of_induced` supplies this once
-  an explicit isomorphism to induction from a linearly reductive stabilizer is given.
+  an explicit isomorphism to induction from a linearly reductive stabilizer is given,
+  and `fixedHochschildComparison` compares its fixed complex with the actual
+  trivial-coefficient Hochschild complex.
 * `Fixed.lean`: `fixedFunctor` is the additive functor on the actual fixed
   submodules. `fixedResolutionHomotopyEquiv` compares fixed complexes of genuine
   injective resolutions. `Homogeneous.fixedComparison` applies it to the constructed
   homogeneous resolution, conditional only on termwise injectivity.
+* `Standard.lean`: constructs the standard cofree injective resolution in
+  `ComoduleCat` over a field for an arbitrary rational comodule, proves exactness
+  via the counit contracting homotopy, and identifies its fixed complex (including
+  the differential) with the actual `Comodule.Cohomology.cochainComplex` via
+  `fixedComplexIso`.
 * `Shapiro.lean`: `inducedFixedEquiv` proves degree-zero Shapiro for the cotensor
   equalizer, by counit evaluation and constant tensors, assuming the coalgebra map
   preserves `1`. Naturality gives `inducedFixedIso` and `inducedFixedComplexIso`.
-  If induction preserves homology (the explicit exactness hypothesis),
-  `inducedInjectiveResolution` constructs the induced injective resolution and
-  `shapiroResolutionHomotopyEquiv` proves Shapiro for fixed complexes of injective
-  resolutions. This is **not yet Shapiro for the actual Hochschild complex**.
+  Under exact induction (`PreservesHomology`), `shapiroCochainHomotopyEquiv` and
+  `shapiroCohomologyIso` prove Shapiro's lemma for the actual Hochschild complex
+  and comodule cohomology. When inducing from a linearly reductive bialgebra,
+  `preservesHomology_of_linearlyReductive` proves exactness automatically, giving
+  unconditional `shapiroCochainHomotopyEquivOfLinearlyReductive` and
+  `shapiroCohomologyIsoOfLinearlyReductive`.
+
+* `ArcKernel.lean`: Yoneda recovers evaluation at zero and the constant section
+  as actual coordinate Hopf morphisms, and proves their splitting identity.
+  `arcKernelHopfAlgebra` is the quotient by the scheme-kernel Hopf ideal.
+* `SplitKernel.lean`: for any split affine-group map, constructs the algebraic
+  right action on its actual kernel, `x · g = s(p(g))⁻¹ x g`, proves its action
+  laws and naturality, and packages its universal algebra map as a comodule
+  algebra. Restriction to the kernel is ordinary translation (including equality
+  of algebra coactions with the Hopf comultiplication); restriction to the section
+  is inverse conjugation. No quotient-space representability theorem is assumed.
+* `CoordinateShear.lean`: constructs the 2-factor right tensor shear
+  `rightShearEquiv` (`a ⊗ b ↦ Δ(a) * (1 ⊗ b)`) on any commutative Hopf algebra,
+  the signed tensor reversal `revEquiv` from right-associated `Amitsur.cochain`
+  to left-associated `Cohomology.cochains`, and the all-degree consecutive-ratio
+  shear `shearEquiv` (`termShearEquiv`), together with their equivariance theorems.
+* `SplitInduced.lean`: for any split coordinate Hopf morphism `f : D ⟶ B`,
+  `s : B ⟶ D` (`f ≫ s = 𝟙 D`), constructs the normalized kernel projection
+  `kernelProj`, proves the semidirect factorization `mul_section_kernelProj_comul`,
+  and establishes `splitInducedIso : (Corestrict f M) ⊗ A ≅ Ind_s M` via Frobenius
+  reciprocity. Combining with equivariance of `rightShearEquiv` yields
+  `termShearIso`, `termInducedIso` (identifying every homogeneous term as
+  `Ind_s (kernelCochainTerm n)`), and `term_injective_of_linearlyReductive`.
+* `KernelResolution.lean`: instantiates this with the actual arc Hopf algebra.
+  The represented points are proved isomorphic to the ordinary first congruence
+  subgroup over every test algebra. It defines both the arc-group coaction and
+  the constant-group conjugation coaction, including its algebra map.
+  `arcKernelComplex` and `arcKernelAugmentation` instantiate the homogeneous
+  resolution with exactness `arcKernelAugmentation_quasiIso` in rational
+  arc-group comodules over a field. `arcKernelTermInducedIso` identifies every
+  term as cotensor induction from the constant group; when `H` is linearly
+  reductive, `arcKernelTerm_injective` proves termwise injectivity,
+  `arcKernelInjectiveResolution` packages `arcKernelComplex` as a genuine
+  `InjectiveResolution`, and `arcFixedHochschildComparison` gives a homotopy
+  equivalence between the fixed homogeneous arc-kernel complex and the actual
+  trivial-coefficient Hochschild complex of the arc group.
+
+* `KernelCochains.lean`: proves `termShearEquiv_comp_differential`, showing
+  that `CoordinateShear.termShearEquiv` intertwines `Amitsur.differential A k n`
+  with `Standard.augLinear k A k (n + 1)` on the nose. Deduces `D`-equivariance
+  of `Comodule.Cohomology.d k (SplitKernel.kernel f) k n` under conjugation,
+  assembling `kernelCochainComplex` (`arcKernelCochainComplex`, whose underlying
+  `ModuleCat k` complex is isomorphic to `Comodule.Cohomology.cochainComplex` of
+  `arcKernelHopfAlgebra k H` via `forgetArcKernelCochainComplexIso`), and proves
+  the cochain-complex isomorphism `fixedHomogeneousIso` (`arcFixedHomogeneousIso`)
+  identifying the arc-group-fixed homogeneous complex (including its differential)
+  with the constant-group-fixed subcomplex `(O(K₁)^{⊗•})^G`. Composing with
+  `arcFixedHochschildComparison` yields Step A: `arcStepAHomotopyEquiv`,
+  `arcStepA_quasiIso`, and `arcStepACohomologyIso` for any linearly reductive
+  constant group `Spec H`, plus `[CharZero k]` specializations
+  `sl2ArcStepAHomotopyEquiv` / `sl2ArcStepACohomologyIso` and
+  `pgl2ArcStepAHomotopyEquiv` / `pgl2ArcStepACohomologyIso`.
 
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
-## Still required
-
-1. Construct the standard cofree resolution in `ComoduleCat` and identify its
-   fixed complex with the **actual** `Comodule.Cohomology.cochainComplex` used by
-   `ArcGroup.rationalCohomology`. The comparison of fixed complexes of injective
-   resolutions is now available; the missing input is this concrete resolution
-   and identification, not another definition of rational cohomology. The two
-   Hochschild complexes are already compared by `hochschildIso`.
-2. Construct `O(K₁)` and its arc-group coaction, and the conjugation coaction of
-   the constant group. Instantiate `Homogeneous.complex` and its invariant-unit
-   hypothesis with these data. The abstract homogeneous resolution is now
-   constructed and exact, but no `K₁` Hopf algebra or coaction is defined here.
-3. Identify its homogeneous terms as inductions from the constant group, then use
-   `term_injective_of_induced` and `fixedComparison`. Identify the fixed homogeneous
-   complex with the kernel-invariant inhomogeneous cochains
-   `(O(K₁)^{⊗•})^G`, including the differential, to obtain step A.
-4. For arbitrary-coefficient Hochschild Shapiro, use item 1 together with
-   `shapiroResolutionHomotopyEquiv`, after proving exact induction in the intended
-   setting. General cotensor induction is only left exact. For the homogeneous
-   route in item 3, injectivity of the induced terms suffices and arbitrary-
-   coefficient Shapiro need not be invoked.
+## Scope and remaining Lemma 7.9 steps
 
 The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
-this directory implements the alternative characteristic-zero algebraic route
-explained in `../STATUS.md`. No error in the paper was established. The weightwise
-stabilization at X lines 4892–4901 remains necessary and is not replaced by these
-resolution results. No arc-group application, full step-A quasi-isomorphism, or
-positive-characteristic result is claimed.
+this directory completes Step A of the alternative characteristic-zero algebraic
+route explained in `../STATUS.md`. No error in the paper was established. The
+weightwise stabilization (X lines 4892–4901) and Step B's comparison of
+`(O(K₁)^{⊗•})^G` with relative Chevalley-Eilenberg cochains in `../Unipotent/`
+remain necessary to deduce full Lemma 7.9, and positive-characteristic
+cohomology vanishing is not addressed here.

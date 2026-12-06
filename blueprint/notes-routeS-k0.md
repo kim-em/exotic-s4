@@ -57,5 +57,4 @@ bicategory is claimed.
    would change the construction (blueprint-F Section 5.8).
 
 No new discrepancy was found in F lines 214–216, 299–311, or 606–690. K.0 is
-incomplete. The remaining obligations above are released, with no active
-routeS claim. These are open constructions and proofs, not added hypotheses.
+incomplete. Route S is continuing associator naturality and coherence.

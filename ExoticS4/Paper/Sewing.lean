@@ -20,7 +20,7 @@ knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositio
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
 (blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `W`, `We`, `Wred`,
-`Wvert`, `WvertA` are therefore data of the structure, not definitions, and the statements
+`Wvert`, `Wmid`, `WvertA` are therefore data of the structure, not definitions, and the statements
 below are properties that the eventual definitions must satisfy. The only complex with a
 formula is `W^clv = N ⊗^L_R K`.
 -/
@@ -161,20 +161,20 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- Proposition 6.5: the comparison. -/
   prop_6_5 : GComplex.Hom We Wvert
   prop_6_5_qi : prop_6_5.QuasiIso
-  /-- The vertical model with the middle Heegaard surface localized from `A` to `A^a`. -/
+  /-- After the extension of both coefficients to `D` and pairing with the exterior
+  representable and `F_Q`, using the localized middle diagonal (X l.3447-3467). -/
   WvertA : GComplex k
-  /-- The localization of the middle surface. -/
-  locMid : GComplex.Hom Wvert WvertA
-  /-- **Lemma 6.6** (node II.19; X l.3464-3530): "Localizing the middle Heegaard surface from
-  `A` to `A^a` is an equivalence on the composite of the two compression modules". The proof
-  uses the representation-recovery part of the proof of Theorem 5.A, not its valuation
-  argument; see `blueprint/sec5-6.md`, Section 4. -/
+  /-- The forward change of exterior index in X l.3451-3455, 3751-3752. -/
+  extendD : GComplex.Hom Wvert WvertA
+  /-- The same pairing over `D` with the full middle diagonal (X l.3464-3472). -/
+  Wmid : GComplex k
+  /-- The map of paired sewings induced by the middle diagonal map (X l.3468-3472). -/
+  locMid : GComplex.Hom Wmid WvertA
+  /-- **Lemma 6.6** (node II.19; X l.3464-3530), after pairing with `F_Q`. -/
   lemma_6_6 : locMid.QuasiIso
-  /-- The last step of **Theorem 6.8** (Vertical reduction; nodes II.20, II.21;
-  X l.3742-3788): from the localized vertical model, "apply the cap transformations of
-  Lemma 6.7 to the inner compression and the remaining positive handlebody", change the index
-  of the pairing and pair with `K` (X l.3757-3773; Lemma 6.7: X l.3549-3718). -/
-  vertA : GComplex.Hom WvertA (DGCat.barTensor N Kmod)
+  /-- From the full middle category, interchange handles, apply the cap transformations,
+  change index and pair with `K` (Theorem 6.8, X l.3752-3774). -/
+  vertFromMid : GComplex.Hom Wmid (DGCat.barTensor N Kmod)
   /-- The empty filling `k_O` of `O`. -/
   kO : (Kmod.obj pt).V
   kO_closed : (Kmod.obj pt).d kO = 0
@@ -214,11 +214,14 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   pasting factors through the neutral inclusion (X l.8165-8168). This concerns local cap
   coefficients, not every filling with empty exterior boundary. -/
   cap_neutral : zeroToW.mapH ∘ₗ capToZero = incl0.mapH ∘ₗ capToNeutral
-  /-- The extra locality property needed from the construction of Theorem 6.8
-  (X l.3764-3777, 8170-8171): retain the untouched cap as an argument through the vertical
-  comparison and pair its image with the empty filling of `O`. Vacuum preservation alone
-  (X l.3742-3745) does not imply this identity of linear maps. -/
-  cap_vertical : vertA.mapH ∘ₗ locMid.mapH ∘ₗ prop_6_5.mapH ∘ₗ capToNeutral =
+  /-- Paste the cap with the full middle diagonal after the `D` pairing (X l.3464-3472). -/
+  capToMid : polygonCap.C.H →ₗ[k] Wmid.H
+  /-- The forward diagonal square after pairing, including the marked identification of
+  the localized term with the image from Proposition 6.5 (X l.3414-3420, 3447-3472). -/
+  cap_locMid : locMid.mapH ∘ₗ capToMid =
+    extendD.mapH ∘ₗ prop_6_5.mapH ∘ₗ capToNeutral
+  /-- Exterior locality of the maps following the inverse comparison (X l.3752-3774). -/
+  cap_cleave : vertFromMid.mapH ∘ₗ capToMid =
     (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
 
 attribute [instance] VacuumSewing.chargeGroup
@@ -267,25 +270,36 @@ theorem torus_vacuum (j : ℕ) :
   simpa only [torusZero, S.cap_proj, LinearMap.comp_apply]
     using (LinearMap.congr_fun S.cap_neutral (S.polygonCap.cls j)).symm
 
+/-- Undo only the middle localization, on the two paired sewings (X l.3751-3753). -/
+noncomputable def undoLocMid : S.WvertA.H ≃ₗ[k] S.Wmid.H :=
+  (LinearEquiv.ofBijective S.locMid.mapH S.lemma_6_6).symm
+
+/-- Injectivity in Lemma 6.6 transports every marked cap coefficient back to the full
+middle category (X l.3464-3472, 3751-3753). -/
+theorem undoLocMid_cap (z : S.polygonCap.C.H) :
+    S.undoLocMid (S.extendD.mapH (S.prop_6_5.mapH (S.capToNeutral z))) = S.capToMid z :=
+  (LinearEquiv.symm_apply_eq _).2 (LinearMap.congr_fun S.cap_locMid z).symm
+
+/-- Theorem 6.8 on cohomology. Extend to `D`, invert the middle equivalence there,
+then evaluate on the full-middle presentation (X l.3751-3774). -/
+noncomputable def vert : S.We.H →ₗ[k] (DGCat.barTensor S.N S.Kmod).H :=
+  S.vertFromMid.mapH ∘ₗ S.undoLocMid.toLinearMap ∘ₗ S.extendD.mapH ∘ₗ S.prop_6_5.mapH
+
+/-- Vertical reduction on every marked cap coefficient (X l.3764-3774, 8169-8172). -/
+theorem cap_vertical : S.vert ∘ₗ S.capToNeutral =
+    (DGCat.barPairWith S.N S.Kmod S.pt S.kO S.kO_closed S.kO_deg).mapH ∘ₗ S.capToN.mapH :=
+  LinearMap.ext fun z =>
+    (congrArg S.vertFromMid.mapH (S.undoLocMid_cap z)).trans (LinearMap.congr_fun S.cap_cleave z)
+
 /-- The old G.1 vertical torus field, now a consequence of naturality in the untouched cap
 coefficient, rather than vacuum preservation alone (X l.3764-3777, 8169-8171). -/
 theorem vert_torus (j : ℕ) :
-    S.vertA.mapH (S.locMid.mapH
-      (S.prop_6_5.mapH (S.proj0.mapH (S.zeroToW.mapH (S.torusZero j))))) =
+    S.vert (S.proj0.mapH (S.zeroToW.mapH (S.torusZero j))) =
       DGCat.barClass S.N S.Kmod S.pt (S.torusN j) S.kO (S.torusN_closed j) S.kO_closed
         S.kO_deg := by
   simpa only [torusZero, S.cap_proj, LinearMap.comp_apply, DGCat.barClass,
     S.polygonCap.map_cls S.capToN j (S.torusN_closed j), torusN]
     using LinearMap.congr_fun S.cap_vertical (S.polygonCap.cls j)
-
-/-- **Theorem 6.8** (Vertical reduction; X l.3742-3745): "the neutral sewing with individual
-vacuum denominators admits a vacuum-preserving map `W^red → W^clv := N ⊗^L_R K`", on
-cohomology. "By Proposition 6.5 we may use the vertical handle coefficient", then the
-equivalence of Lemma 6.6, then the evaluation step `vertA` (X l.3750-3773). On cohomology the
-equivalences of Proposition 6.5 and Lemma 6.6 are isomorphisms, so the direction in which the
-paper uses them does not matter here. -/
-noncomputable def vert : S.We.H →ₗ[k] (DGCat.barTensor S.N S.Kmod).H :=
-  S.vertA.mapH ∘ₗ S.locMid.mapH ∘ₗ S.prop_6_5.mapH
 
 /-- The complex `W^clv = N ⊗^L_R K` (Theorem 6.8; X l.3744). -/
 noncomputable abbrev Wclv : GComplex k := DGCat.barTensor S.N S.Kmod
@@ -306,7 +320,7 @@ theorem toClv_torusClass (j : ℕ) :
       (S.toIni.mapH (S.eval.torusClass (K.cap 0) j)) = S.torusZero j := by
     rw [LinearEquiv.symm_apply_eq]
     exact (S.torus_width_zero j).symm
-  simp only [toClv, vert, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]
+  simp only [toClv, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]
   exact S.vert_torus j
 
 end VacuumSewing

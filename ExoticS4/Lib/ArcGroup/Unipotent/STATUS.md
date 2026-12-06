@@ -1,10 +1,12 @@
 # Step B: unipotent Hochschild–Chevalley–Eilenberg comparison
 
-Latest increment (#202): finite congruence-kernel coordinate Hopf algebras,
-truncation, their intrinsic tangent kernels, and the smooth arc-kernel quotient
-are constructed. The full rational/CE comparison remains open. Earlier sections
-below record the state at their respective PRs; the latest continuation supersedes
-their lists of open coordinate-kernel prerequisites.
+Latest increment (#244): algebraic de Rham interior contraction and Cartan homotopy,
+arbitrary-variable characteristic-zero polynomial Poincaré contracting homotopy,
+equivariant Hopf de Rham coaction with cofree positive-degree Hochschild acyclicity,
+and the all-degree right-invariant Maurer–Cartan cochain map into Chevalley–Eilenberg
+cochains are constructed. Double-complex assembly, basis bijectivity, general unipotent
+polynomial coordinates, and higher jet tangent identifications remain open. Earlier sections
+below record the state at their respective PRs.
 
 Owner: arcB. Scope: this directory only, apart from the PLAN.md claim.
 The rest of Lib/ArcGroup belongs to the arc-group worker; its STATUS.md was read.
@@ -396,3 +398,129 @@ TauCeti source was compiled. Final `nice -n 10 lake build` passed after rebasing
 (23,173 jobs), and `nice -n 10 lake lint` passed with generated imports covering
 every module. The two missing local-instance docstrings found by the first lint
 run were added before the final successful build and lint.
+
+
+## Continuation: equivariant de Rham complex and Maurer–Cartan cochain map (PR #244)
+
+Four new modules under `ExoticS4/Lib/ArcGroup/Unipotent/` build the two core
+pieces of the choice-free all-degree rational/CE comparison, without new axioms,
+`native_decide`, or `sorry`:
+
+- `DeRhamContraction.lean` constructs interior multiplication `deRhamContraction`
+  on `ExteriorAlgebra S Ω[S⁄k]` for any commutative `k`-algebra `S` and derivation
+  `δ : Derivation k S S`, proving integer form degree `-1`, odd Leibniz rule,
+  anticommutativity, `deRhamContraction_self`, Cartan's formula `deRham_cartan`,
+  commutator identity `deRhamLieDeriv_deRhamContraction`, and covariant naturality
+  `map_deRhamContraction`.
+- `PolynomialDeRham.lean` constructs the explicit `k`-linear Poincaré contracting
+  homotopy `radialHomotopy` on `ExteriorAlgebra (MvPolynomial σ k) Ω[MvPolynomial σ k⁄k]`
+  for arbitrary (possibly infinite) variable sets `σ` in characteristic zero via
+  the internal total-degree decomposition `radialPiece_isInternal`, proving
+  `extDeriv_radialHomotopy_add_radialHomotopy_extDeriv`,
+  `extDeriv_radialHomotopy_add_radialHomotopy_extDeriv_of_pos`, and
+  `polynomial_ker_le_constants_sup_range`.
+- `HopfDeRham.lean` lifts comultiplication `Δ : A → A ⊗[k] A` to a right `A`-coaction
+  `deRhamCoactAlgHom` on `ExteriorAlgebra A Ω[A⁄k]` commuting with `extDeriv` and
+  natural in bialgebra morphisms `f : A →ₐc[k] B`. Each homogeneous form piece
+  `grading k A n` is a right `A`-comodule and a relative `(A, A)`-Hopf module;
+  for any flat commutative Hopf algebra `A` over `k`, Hopf–Galois descent
+  (`deRhamCofreeComoduleHom`, `deRhamCofreeComoduleInv`) identifies `grading k A n`
+  with the cofree comodule `invariantForms k A n ⊗[k] A`, yielding positive-degree
+  Hochschild acyclicity `exactAt_deRhamGrading` in every form degree.
+- `InvariantFormsCE.lean` constructs the Lie algebra homomorphism
+  `rightInvariantDerivation : TangentLie k A →ₗ⁅k⁆ Derivation k A A`
+  (`a ↦ -∑ d(a₍₁₎) a₍₂₎`) over any commutative bialgebra `A` without antipode,
+  proves equivariance of contraction and Lie derivative on `Ω`, constructs the
+  all-degree Maurer–Cartan cochain map `invariantFormToCE` /
+  `invariantFormsToCECochainMap` into `TauCeti.LieModule.Cohomology.cochainComplex`,
+  proves naturality `invariantFormToCE_map` along any `f : A →ₐc[k] B`, and proves
+  degree-one sign agreement `oneCochainEquiv_invariantFormToCE_primitive` sending
+  `-dp` to `primitiveDifferentiation k A p`.
+
+Remaining for Step B:
+1. Basis bijectivity of `invariantFormToCE` for finite polynomial models and
+   assembly of the Hochschild–de Rham double complex `C^p_Hoch(A, Ω^q_{A/k})`
+   quasi-isomorphisms, plus polynomial exponential coordinates for general
+   finite-type unipotent groups in characteristic zero.
+2. Explicit polynomial coordinates, unipotence, and `u sl₂[u]/u^{N+1}` tangent
+   Lie algebra identification for `SL₂` and `PGL₂` (`2 ≠ 0`) congruence jet kernels.
+3. Group-side conjugation and loop-rotation weight projectors, fixed-weight
+   Hochschild stabilization, and combination with Step C and Step A.
+
+## Continuation: comparison for finite polynomial Hopf algebras (PR #334)
+
+`PolynomialFormsBasis.lean` proves that the Maurer–Cartan map
+`invariantFormToCE` is bijective in every degree when the coordinate algebra
+admits a finite-variable polynomial presentation. The proof pairs wedges of
+coordinate differentials with increasing tuples of the dual tangent basis.
+
+`DeRhamResolution.lean` proves that the equivariant de Rham complex is an
+injective resolution of the trivial rational comodule. Cofree descent supplies
+termwise injectivity, and the polynomial Poincaré homotopy supplies exactness.
+The existing standard resolution comparison gives a chain homotopy equivalence
+between the actual Hochschild and tangent Chevalley–Eilenberg complexes and an
+isomorphism on cohomology in every degree. This route replaces the unfinished
+first-quadrant double-complex draft.
+
+`polynomialHopfFirstCohomologyCE_bijective` proves bijectivity of the existing
+degree-one differentiation map. A primitive with zero tangent derivative has
+zero invariant differential by Maurer–Cartan injectivity. It is therefore
+constant, and its counit forces it to vanish. Equality of finite dimensions
+from the all-degree comparison then gives surjectivity.
+
+The polynomial presentation is an explicit hypothesis. Establishing it for
+the rank-two finite congruence kernels and identifying their Lie algebras with
+positive truncated currents remain open. The chain homotopy equivalence uses
+injective resolution comparison, and its induced naturality under truncation,
+rotation and constant conjugation still needs a proof. Its identification
+with differentiation in degree one also remains open, although actual
+differentiation is now proved bijective. ArcA's #345 completed Step A and
+#359 claims group-side weight stabilization.
+
+X lines 4830–4832 include positive characteristic. The comparison here uses
+the characteristic-zero polynomial Poincaré lemma. X lines 4898–4909 in the
+local text still require a weightwise passage from jets to arcs. No
+contradiction with the paper was found.
+
+PR #334 also establishes `sl2JetKernelPolynomialEquiv` for the entire
+scheme-theoretic finite `SL₂` congruence kernel. Over any test algebra, the
+positive coefficients of the upper-left, upper-right and lower-left entries
+give free coordinates. The upper-left entry reduces to one and is a unit, so
+the determinant equation determines the lower-right entry. Naturality in the
+test algebra gives the coordinate algebra equivalence with
+`MvPolynomial (Fin 3 × Fin N) k`. The actual coordinate truncation preserves
+the corresponding polynomial generators.
+
+In characteristic zero, `sl2JetCochainHomotopyEquiv`,
+`sl2JetCohomologyCEIso`, and `sl2JetFirstCohomologyCE_bijective` instantiate
+the comparison and differentiation on these finite kernels. The comparison
+currently targets their intrinsic tangent Lie algebras. Identifying those
+Lie algebras with truncated positive currents, transferring the result to
+`PGL₂`, and proving equivariance of the all-degree comparison remain open.
+
+## Continuation: étale transfer to the finite PGL₂ kernels (PR #384)
+
+`EtaleJetKernels.lean` proves that a formally étale homomorphism of affine
+groups induces a natural isomorphism of finite congruence-kernel group
+functors. The kernel of constant coefficient reduction on the truncated
+series ring is nilpotent. Infinitesimal lifting then gives a unique lift of
+each kernel point reducing to the identity. The point isomorphism commutes
+with the actual jet truncation maps and is represented by a Hopf algebra
+equivalence. The module also shows that the matrix of every finite SL₂
+congruence point differs from the identity by a nilpotent matrix.
+
+`PGL2JetComparison.lean` uses the finite central isogeny and Cartier's
+theorem to prove étaleness in characteristic zero. The Hopf equivalence
+`pgl2JetKernelEquivSL2` transfers the finite polynomial coordinate
+presentation. It gives actual first-cohomology differentiation bijectivity
+and the all-degree rational/CE cohomology isomorphism at each finite
+PGL₂ jet level. The formal étale lifting matches the step at X lines
+4910–4913. The proof here is in characteristic zero.
+
+The finite CE targets remain the intrinsic tangent Lie algebras of the
+congruence kernels. The bracket-preserving identifications with positive
+truncated currents and conjugation/rotation equivariance of the all-degree
+comparison are still needed to apply Step C on each fixed weight. The
+pointwise nilpotence statement does not by itself establish the comodule
+unipotence property. ArcA's weightwise passage is tracked in #359. There
+are no new sorry declarations or ad hoc axioms in either finite comparison.
