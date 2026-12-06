@@ -30,7 +30,8 @@ namespace CupDiagram
 open Classical in
 private theorem reorientClockwise (a : CupDiagram m) {w : Weight m} (hw : a.Oriented w)
     {i : Fin (2 * m)} (hi : i < a.mate i) (hup : i ∉ w.val) :
-    ∃ v : Weight m, a.Oriented v ∧ a.degree v < a.degree w ∧ Weight.rank v < Weight.rank w := by
+    ∃ v : Weight m, a.Oriented v ∧ a.degree v < a.degree w ∧ Weight.rank v < Weight.rank w ∧
+      ∀ x, a.mate x = x → (x ∈ v.val ↔ x ∈ w.val) := by
   let j := a.mate i
   have hji : a.mate j = i := a.invol i
   have hj : j ∈ w.val := by
@@ -47,6 +48,9 @@ private theorem reorientClockwise (a : CupDiagram m) {w : Weight m} (hw : a.Orie
   have old {x : Fin (2 * m)} (hxi : x ≠ i) (hxj : x ≠ j) :
       x ∈ v.val ↔ x ∈ w.val := by
     simp [v, s, hxi, hxj]
+  have ray {x : Fin (2 * m)} (h : a.mate x = x) : x ≠ i ∧ x ≠ j :=
+    ⟨fun he => hi.ne (by simpa [he] using h.symm),
+      fun he => hi.ne (by simpa [he, hji] using h)⟩
   have hor : a.Oriented v := by
     constructor
     · intro x hx
@@ -59,13 +63,10 @@ private theorem reorientClockwise (a : CupDiagram m) {w : Weight m} (hw : a.Orie
       rw [old hxi hxj, old hmi hmj]
       exact hw.1 x hx
     · intro x y hx hy hxy hxnew
-      have ray {x : Fin (2 * m)} (h : a.mate x = x) : x ≠ i ∧ x ≠ j :=
-        ⟨fun he => hi.ne (by simpa [he] using h.symm),
-          fun he => hi.ne (by simpa [he, hji] using h)⟩
       obtain ⟨hxi, hxj⟩ := ray hx
       obtain ⟨hyi, hyj⟩ := ray hy
       exact (old hyi hyj).2 (hw.2 x y hx hy hxy ((old hxi hxj).1 hxnew))
-  refine ⟨v, hor, ?_, ?_⟩
+  refine ⟨v, hor, ?_, ?_, fun _ h => old (ray h).1 (ray h).2⟩
   · unfold degree
     apply Finset.card_lt_card
     apply Finset.ssubset_iff_subset_ne.2
@@ -100,10 +101,29 @@ theorem rank_lt_of_oriented_ne (outer middle : Weight m)
     have hpos : 0 < (cups outer).degree middle := Nat.pos_of_ne_zero (hd ▸ hn)
     obtain ⟨i, hi⟩ := Finset.card_pos.1 hpos
     obtain ⟨_, hil, hiu⟩ := Finset.mem_filter.1 hi
-    obtain ⟨v, hv, hdeg, hrank⟩ := reorientClockwise (cups outer) hm hil hiu
+    obtain ⟨v, hv, hdeg, hrank, _⟩ := reorientClockwise (cups outer) hm hil hiu
     by_cases h : outer = v
     · exact h ▸ hrank
     · exact (ih _ (hdeg.trans_eq hd) v hv h rfl).trans hrank
+
+/-- The labels on rays agree with the canonical labels for every oriented weight.
+Reversing individual cups keeps the rays fixed (Brundan–Stroppel I, §2). -/
+theorem mem_iff_of_ray (outer middle : Weight m)
+    (hm : (cups outer).Oriented middle) (i : Fin (2 * m)) (hi : (cups outer).mate i = i) :
+    i ∈ middle.val ↔ i ∈ outer.val := by
+  generalize hd : (cups outer).degree middle = n
+  induction n using Nat.strong_induction_on generalizing middle with
+  | ind n ih =>
+    by_cases h : n = 0
+    · have he := (cups outer).weight_eq_of_degree_zero hm (cups_oriented outer)
+        (hd.trans h) (cups_degree_zero outer)
+      rw [he]
+    classical
+    have hpos : 0 < (cups outer).degree middle := Nat.pos_of_ne_zero (hd ▸ h)
+    obtain ⟨j, hj⟩ := Finset.card_pos.1 hpos
+    obtain ⟨_, hjl, hju⟩ := Finset.mem_filter.1 hj
+    obtain ⟨v, hv, hdeg, _, hlabels⟩ := reorientClockwise (cups outer) hm hjl hju
+    exact (hlabels i hi).symm.trans (ih _ (hdeg.trans_eq hd) v hv rfl)
 
 end CupDiagram
 

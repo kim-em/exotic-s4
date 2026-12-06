@@ -279,6 +279,14 @@ theorem kunnethMap_natural {A A' B B' : GComplex k} (φ : Hom A A') (ψ : Hom B 
       (A'.tensor B').cls_congr _ _ (φ.tensorMap_tmul ψ a b)
     _ = _ := (kunnethMap_cls A' B' (φ.map_closed ha) (ψ.map_closed hb)).symm
 
+/-- Over a field tensor products preserve quasi-isomorphisms in both variables. -/
+theorem Hom.tensorMap_quasiIso {A A' B B' : GComplex k} {φ : Hom A A'} {ψ : Hom B B'}
+    (hφ : φ.QuasiIso) (hψ : ψ.QuasiIso) : (φ.tensorMap ψ).QuasiIso :=
+  (Function.Bijective.of_comp_iff (φ.tensorMap ψ).mapH (kunnethMap_bijective A B)).mp
+    (show Function.Bijective ((φ.tensorMap ψ).mapH ∘ₗ kunnethMap A B) from
+      (kunnethMap_natural φ ψ).symm ▸
+        (kunnethMap_bijective A' B').comp (TensorProduct.map_bijective hφ hψ))
+
 /-- Swapping a homogeneous pair in the split comparison uses its Koszul sign
 (F l.203–207, 1272–1283). -/
 theorem kunnethMap_koszul {A B : GComplex k} {h q h' q' : ℤ} {x : A.H} {y : B.H}
