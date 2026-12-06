@@ -6,8 +6,9 @@ public import Mathlib
 # The integral extension in F:5.2 and pin tests in F:5.3
 
 F l.3095-3112: adjoining trace symbols to their squares gives an integral extension.
-This is independent of a pseudocharacter realization theorem, which remains an input
-to the paper's assertion about projective representations.
+Every field point of the square algebra therefore lifts to the trace algebra over
+an algebraic closure, preserving all pin denominator tests. Realizing the resulting
+trace character by a representation is a separate step.
 -/
 
 @[expose] public section
@@ -29,11 +30,14 @@ theorem trace_isIntegral {ι : Type*} (t : ι → A) (i : ι) :
       @isIntegral_algebraMap (squareAlgebra (R := R) t) A _ _ _
         ⟨t i ^ 2, Algebra.subset_adjoin ⟨i, rfl⟩⟩)
 
+/-- The algebra obtained by adjoining the traces to their squares (F l.3109-3111). -/
+abbrev traceAlgebra {ι : Type*} (t : ι → A) : Subalgebra (squareAlgebra (R := R) t) A :=
+  Algebra.adjoin (squareAlgebra (R := R) t) (Set.range t)
+
 /-- F l.3109-3111: the full trace algebra is integral over the square algebra.
 For infinitely many symbols this asserts integrality, not module finiteness. -/
 theorem traceAlgebra_isIntegral {ι : Type*} (t : ι → A) :
-    Algebra.IsIntegral (squareAlgebra (R := R) t)
-      (Algebra.adjoin (squareAlgebra (R := R) t) (Set.range t)) := by
+    Algebra.IsIntegral (squareAlgebra (R := R) t) (traceAlgebra (R := R) t) := by
   exact Algebra.IsIntegral.adjoin (by rintro x ⟨i, rfl⟩; exact trace_isIntegral (R := R) t i)
 
 section Pin
@@ -55,6 +59,47 @@ theorem mem_pinDenominators (χ : R →+* K) (r : R) :
 theorem pinDenominators_extend {L : Type*} [Field L] (χ : R →+* K) (f : K →+* L) :
     pinDenominators (f.comp χ) = pinDenominators χ := by
   ext r; simp [mem_pinDenominators]
+
+/-- A point of the base of an integral extension lifts over an algebraically closed
+field. Passing to the quotients by a prime above the kernel allows the original
+point to have a nontrivial kernel. -/
+private theorem exists_point_over [Algebra.IsIntegral R A] [FaithfulSMul R A]
+    [IsAlgClosed K] (χ : R →+* K) :
+    ∃ ψ : A →+* K, ψ.comp (algebraMap R A) = χ := by
+  let p := RingHom.ker χ
+  let _ : p.IsPrime := RingHom.ker_isPrime χ
+  obtain ⟨⟨q, hq, hqp⟩⟩ := (inferInstance : Nonempty (p.primesOver A))
+  let _ : q.IsPrime := hq
+  let _ : q.LiesOver p := hqp
+  let _ : Algebra (R ⧸ p) K := χ.kerLift.toAlgebra
+  let _ : Module.IsTorsionFree (R ⧸ p) K :=
+    Module.isTorsionFree_iff_algebraMap_injective.mpr χ.kerLift_injective
+  let _ : Module.IsTorsionFree (R ⧸ p) (A ⧸ q) :=
+    Module.isTorsionFree_iff_algebraMap_injective.mpr
+      (FaithfulSMul.algebraMap_injective _ _)
+  let lift : (A ⧸ q) →ₐ[R ⧸ p] K := IsAlgClosed.lift
+  refine ⟨lift.toRingHom.comp (Ideal.Quotient.mk q), ?_⟩
+  ext r
+  exact lift.commutes (Ideal.Quotient.mk p r)
+
+/-- F l.3109-3112, X l.2143-2160: a field point of the squared traces lifts to
+one simultaneous choice of traces satisfying their algebra relations. The
+nonvanishing tests used at the pin pull back to precisely the original tests. -/
+theorem exists_trace_point {ι : Type*} (t : ι → A)
+    (χ : squareAlgebra (R := R) t →+* K) :
+    let i := algebraMap (squareAlgebra (R := R) t) (traceAlgebra (R := R) t)
+    ∃ ψ : traceAlgebra (R := R) t →+* AlgebraicClosure K,
+      ψ.comp i = (algebraMap K (AlgebraicClosure K)).comp χ ∧
+      (pinDenominators ψ).comap i = pinDenominators χ := by
+  let S := squareAlgebra (R := R) t
+  let T := traceAlgebra (R := R) t
+  let _ : Algebra.IsIntegral S T := traceAlgebra_isIntegral t
+  let _ : FaithfulSMul S T := (faithfulSMul_iff_algebraMap_injective S T).mpr
+    (fun _ _ h => Subtype.ext (congrArg (fun x : T => (x : A)) h))
+  obtain ⟨ψ, hψ⟩ := exists_point_over (A := T) ((algebraMap K (AlgebraicClosure K)).comp χ)
+  refine ⟨ψ, hψ, ?_⟩
+  change pinDenominators (ψ.comp (algebraMap S T)) = pinDenominators χ
+  rw [hψ, pinDenominators_extend]
 
 end Pin
 
