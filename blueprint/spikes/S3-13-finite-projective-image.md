@@ -1,4 +1,6 @@
-VERDICT: REPAIR. The individual group criterion and the bar 12 link-zone word test pass. Realizing its hypotheses at the marking test points of unbounded field size remains open.
+ORIGINAL VERDICT: REPAIR. The individual group criterion and the bar 12 link-zone word test pass. Realizing its hypotheses at the marking test points of unbounded field size remains open.
+
+The [S3-13 follow-up](S3-13-large-field-words.md) gives a mathematical word test in all sufficiently large test degrees using the existing split meridians and fixed-point counting.
 
 ## Quantifiers and the bar 12 test
 

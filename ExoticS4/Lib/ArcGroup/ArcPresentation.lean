@@ -350,6 +350,31 @@ theorem read_mem_homogeneousPart (f : MvPolynomial σ k) (n : ℕ) :
     P.read f n ∈ P.homogeneousPart (n : ℤ) :=
   Submodule.mem_map.mpr ⟨_, coeff_weight P f n, rfl⟩
 
+/-- A formal arc substitution is graded if the coefficient and inverse readings
+of its generators have their prescribed orders (X l.6072–6089). -/
+theorem Point.eval_homogeneous {τ : Type*} (Q : ArcPresentation k τ)
+    (a : P.Point Q.Ring) (ha : ∀ v, a.evalVar P v ∈ Q.homogeneousPart (P.weight v))
+    {n : ℤ} {x : P.Ring} (hx : x ∈ P.homogeneousPart n) :
+    a.eval P x ∈ Q.homogeneousPart n := by
+  let := Q.gradedAlgebra
+  obtain ⟨f, hf, rfl⟩ := Submodule.mem_map.mp hx
+  change a.eval P (Ideal.Quotient.mkₐ k (Ideal.span P.relations) f) ∈ Q.homogeneousPart n
+  rw [Point.eval_mk]
+  let ev : MvPolynomial P.Variable k →ₐ[k] Q.Ring := aeval (a.evalVar P)
+  refine IsWeightedHomogeneous.induction_on
+    (motive := fun p _ => ev p ∈ Q.homogeneousPart n) ?_ ?_ ?_ hf
+  · rw [map_zero]
+    exact zero_mem _
+  · intro p q _ _ hp hq
+    rw [map_add]
+    exact add_mem hp hq
+  · intro d r hd
+    change aeval (a.evalVar P) (monomial d r) ∈ Q.homogeneousPart n
+    rw [aeval_monomial, ← hd, Finsupp.weight_apply]
+    simpa only [zero_add, Finsupp.sum, Finsupp.prod] using
+      SetLike.mul_mem_graded (SetLike.algebraMap_mem_graded Q.homogeneousPart r)
+        (SetLike.prod_pow_mem_graded Q.homogeneousPart P.weight (a.evalVar P) d fun v _ => ha v)
+
 end ArcPresentation
 
 end ExoticS4

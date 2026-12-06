@@ -247,6 +247,36 @@ theorem exists_prime_knots_with_j_degree_over_base (k : Type) [Field k] [IsAlgCl
     exists_two_prime_peripheralPoints_over_base k N twist power htwist hpower R hR
   exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen k z z' hnonzero⟩
 
+/-- For Proposition 3.3, the auxiliary prime twists can satisfy a prescribed finite family
+of polynomial nonvanishing tests in the peripheral coordinates `(c, C, h, H')`.
+Both words have distinct large prime orders and the matching Jacobian has degree 36. -/
+theorem exists_periodic_prime_knots_in_open_with_j_degree (k : Type) [Field k] [IsAlgClosed k]
+    [CharZero k] (N B : ℕ) (twist power : ℕ → ℤ)
+    (tests : Finset (MvPolynomial (Fin 4) k)) (htests : ∀ F ∈ tests, F ≠ 0)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < q ∧
+      ∃ r s : ℕ, r.Prime ∧ s.Prime ∧ max q B < r ∧ r < s ∧
+        ∃ (a : PeripheralRepresentation k (twist p) (power p))
+          (b : PeripheralRepresentation k (twist q) (power q)),
+          a.HasPeriodicWord r ∧ b.HasPeriodicWord s ∧ HasDegree36Jacobian a.point b.point ∧
+            ∀ F ∈ tests,
+              MvPolynomial.aeval ![a.point.1, b.point.1, a.point.2, b.point.2] F ≠ 0 := by
+  classical
+  obtain ⟨P, hP, hopen⟩ := exists_degree36_condition k
+  let Q := ∏ F ∈ tests, F
+  have hQ : Q ≠ 0 := Finset.prod_ne_zero_iff.mpr htests
+  obtain ⟨p, q, hp, hq, hN, hp5, hpq, x, y, hx, hy, hxy⟩ :=
+    exists_two_prime_genericRepresentations N twist power htwist hpower (P * Q) (mul_ne_zero hP hQ)
+  obtain ⟨r, s, hr, hs, hB, hrs, a, b, ha, hb, hab⟩ :=
+    exists_joint_periodic_representations x y hx hy (P * Q) hxy (max q B)
+  rw [map_mul] at hab
+  obtain ⟨haP, haQ⟩ := mul_ne_zero_iff.mp hab
+  refine ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, by omega, hrs, a, b, ha, hb,
+    hopen k a.point b.point haP, ?_⟩
+  simp only [Q, map_prod] at haQ
+  exact Finset.prod_ne_zero_iff.mp haQ
+
 /-- Two arbitrarily large prime twists carry ground-field representations with degree-36
 matching Jacobian and periodic words. Both word orders are primes larger than both knot
 primes and can meet a separate lower bound. -/
@@ -259,12 +289,8 @@ theorem exists_periodic_prime_knots_with_j_degree (k : Type) [Field k] [IsAlgClo
         ∃ (a : PeripheralRepresentation k (twist p) (power p))
           (b : PeripheralRepresentation k (twist q) (power q)),
           a.HasPeriodicWord r ∧ b.HasPeriodicWord s ∧ HasDegree36Jacobian a.point b.point := by
-  obtain ⟨P, hP, hopen⟩ := exists_degree36_condition k
-  obtain ⟨p, q, hp, hq, hN, hp5, hpq, x, y, hx, hy, hxy⟩ :=
-    exists_two_prime_genericRepresentations N twist power htwist hpower P hP
-  obtain ⟨r, s, hr, hs, hB, hrs, a, b, ha, hb, hab⟩ :=
-    exists_joint_periodic_representations x y hx hy P hxy (max q B)
-  exact ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, by omega, hrs, a, b, ha, hb,
-    hopen k a.point b.point hab⟩
+  obtain ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, hB, hrs, a, b, ha, hb, hj, _⟩ :=
+    exists_periodic_prime_knots_in_open_with_j_degree k N B twist power ∅ (by simp) htwist hpower
+  exact ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, hB, hrs, a, b, ha, hb, hj⟩
 
 end ExoticS4.Characters.DoubleTwist

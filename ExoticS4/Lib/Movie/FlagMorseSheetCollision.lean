@@ -104,16 +104,6 @@ private def projectionInSourceChart (A : FlagFamily M) (p : M)
 private def readHeight : FlagProjectionSpace →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
-/-- At a critical projection branch the spatial kernel avoids the null cone
-of the spatial height Hessian (F l.599–601, MM12/13). Expressing the test
-using pure source directions in spacetime keeps time fixed in both jets. -/
-def MorseBranchKernelRegular (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
-  let P (z : ℝ × FlagSourcePlane) := A.projection z.1 ((chartAt FlagSourcePlane p).symm z.2)
-  let H (z : ℝ × FlagSourcePlane) := A.heightInChart p z.1 z.2
-  let a := (s, chartAt FlagSourcePlane p p)
-  ∀ v : FlagSourcePlane, ‖v‖ = 1 → fderiv ℝ P a (0, v) = 0 →
-    iteratedFDeriv ℝ 2 H a (fun _ => (0, v)) ≠ 0
-
 /-- A non-null branch kernel excludes distinct mixed critical-sheet events
 near the full source diagonal of the actual family (F l.599–601). -/
 theorem MorseBranchKernelRegular.eventually_no_distinct_morseSheet {A : FlagFamily M}
