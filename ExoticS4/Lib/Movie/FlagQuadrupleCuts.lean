@@ -41,30 +41,15 @@ namespace FlagFamily
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
 
-private def pairValues (A : FlagFamily M) (x : Fin 2 → M)
-    (w : ℝ × (Fin 2 → FlagSourcePlane)) : (Fin 1 → FlagProjectionSpace) × ℝ :=
-  (A.multipleDifference x w, (A.projectionInSourceCharts x w 0).2.2)
-
 private theorem exists_pairSource (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
     (h : A.IsTransverseStillPair s x) :
     ∃ U ∈ 𝓝 (s, sourceChartCenter x), InjOn (fun w => (w.1, A.pairValues x w)) U := by
   let p := (s, sourceChartCenter x)
   let F := A.pairValues x
   let D := fderiv ℝ F p
-  have hF : ContDiffAt ℝ ∞ F p :=
-    (A.contDiffAt_multipleDifference s x).prodMk
-      (A.contDiffAt_projectionInSourceCharts s x 0).snd.snd
-  have hfixed : fderiv ℝ (fun z => F (s, z)) p.2 =
-      D ∘L ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane) :=
-    ((hF.differentiableAt (by simp)).hasFDerivAt.comp p.2
-      (hasFDerivAt_prodMk_right s p.2)).fderiv
-  have hdim : Module.finrank ℝ (Fin 2 → FlagSourcePlane) =
-      Module.finrank ℝ ((Fin 1 → FlagProjectionSpace) × ℝ) := by
-    simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype, Module.finrank_prod]
+  have hF := A.contDiffAt_pairValues s x
   have hinj : Injective (D ∘L ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane)) :=
-    (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq hdim).mp
-      ((ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr
-        (hfixed ▸ h))
+    h.isInvertible_pairValues.injective
   have htotal : Injective ((ContinuousLinearMap.fst ℝ ℝ (Fin 2 → FlagSourcePlane)).prod D) := by
     rw [injective_iff_map_eq_zero]
     intro w hw
@@ -78,7 +63,8 @@ private theorem exists_pairSource (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
     (hasFDerivAt_fst.prodMk (hF.differentiableAt (by simp)).hasFDerivAt).fderiv
   exact exists_injOn_of_invertible (contDiffAt_fst.prodMk hF)
     (hderiv.symm ▸ (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq
-      (by simpa only [Module.finrank_prod, Module.finrank_self] using congrArg (1 + ·) hdim)).mpr
+      (by simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype,
+        Module.finrank_prod])).mpr
         htotal)
 
 private theorem exists_quadrupleSource (A : FlagFamily M) (q : A.multiple 4)
