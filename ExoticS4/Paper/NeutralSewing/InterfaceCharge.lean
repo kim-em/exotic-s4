@@ -65,7 +65,9 @@ def incidenceRelation : (Slot → EvenCharge) →+ I.offsets where
 /-- The two match coordinates adjacent to each slot, in common polygon frames
 (X l.2763–2774). -/
 structure MatchMarks (Slot Match : Type) where
+  /-- The match reached on the preceding side in the marked polygon traversal. -/
   previous : Slot → Match
+  /-- The match reached on the following side in the marked polygon traversal. -/
   next : Slot → Match
 
 /-- For a finite interface the range of the incidence relations is \(C_1\).
