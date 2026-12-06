@@ -731,6 +731,7 @@ import ExoticS4.Paper.Manifold.BundleLoops
 import ExoticS4.Paper.Manifold.BundleRelations
 import ExoticS4.Paper.Manifold.CableBar
 import ExoticS4.Paper.Manifold.CableCoreMatch
+import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
