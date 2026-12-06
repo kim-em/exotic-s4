@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Annular.PlanarStack
+public import ExoticS4.Lib.Annular.MeridionalCut
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 
 /-!
@@ -91,5 +92,15 @@ def core (P : List Bool) : SeamedWeb (Fin P.length) where
 /-- The winding number of oriented parallel cores is the sum of their orientations. -/
 theorem core_winding (P : List Bool) :
     (core P).winding = ∑ i : Fin P.length, (if P.get i then 1 else -1 : ℤ) := rfl
+
+/-- The signed count of a cut core presentation is the sum of the genuine
+longitudinal degrees of its transverse realization in the solid torus
+(X l.1742–1748, 3863–3866). The points give the positions of the parallel
+cores in the disk and can be chosen distinct. -/
+theorem core_winding_eq_longitude (P : List Bool)
+    (point : Fin P.length → MeridionalCut.Disk) :
+    (core P).winding = ∑ i : Fin P.length,
+      Circle.degree (MeridionalCut.longitude (MeridionalCut.coreInterval (point i) (P.get i))) := by
+  simp only [core_winding, MeridionalCut.coreInterval_degree]
 
 end ExoticS4.Annular
