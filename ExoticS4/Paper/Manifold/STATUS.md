@@ -266,9 +266,31 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    two based twice-around candidates, using actual meridians and the inverse product of the
    two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling
    and the comparison persists in `OSpace`.
-   Left: collars for seams 0 and 3, the global identification of the filled seam 7 region
-   with a cable-seam collar, five further slots, and the global geometric Table 1 markings
-   (including the full three-leg Euler relation for seam 7).
+   `SeamZero.lean` descends `(a,s) = (f²−1,f√w/√(f²))` across the two slit blocks.
+   Its exact range is a punctured disk times `ℂ ∖ {0,1,−1}`. `SeamZeroFilling.lean`
+   changes the normal coordinate to an annulus variable `d` and attaches the base point
+   `s=1` through the actual corner formula. The new core there is `(α,β)=(0,d/4)`,
+   and the entire smooth chart is an annulus times `ℂ ∖ {0,−1}`. The fill block keeps
+   its original radial bounds. The two actual slot comparisons are `(a,s) ↦
+   (s√(1+a),s²)` on `0|6` and `(a,s) ↦ (−√(1+a),s²)` on `0|5`. The former sends
+   a positive turn of `s` to the seam 6 fiber, and the positive `a` coordinate reads
+   the corresponding orbit leg. On `0|5` the positive C leg keeps `a` fixed.
+
+   For the geometric row 0 of Table 1 (X l.580–595), use the fiber coordinate
+   `d=(√(1+a)−1)/ρ(s)` with `ρ(s)=(s−1)²/(1+100|s−1|²)`. At the B leg and the
+   p-sheet C leg, `a` stays fixed and `s−1` has winding zero. At the A leg the two
+   exchanged tags in T3 also each have final ambient germ angle `2π` under `V H V`.
+   Each tag is moved by two of the three positive half-twists. The framed comparison
+   contributes `+π` on each of the two turns of A. The fiber frame `√(f²)−1` is
+   `f−1` near q and `−f−1` near p, so its signs compensate the slit exchange. Its
+   lift makes one positive turn in all. The lifted base `s` makes one clockwise
+   outer turn so `s−1` has winding `−1` there. The resulting winding of `d` is
+   `1−2(−1)=3`, giving `x₃+x₆+x₅=3x₀` in the product seam. This A-leg comparison
+   and the Euler relation use the mathematical isotopy of T3.
+
+   Left: the global Lean collar for seam 3, the full cable collar for seam 7, the
+   slots `0|3`, `4|6`, `5|7` and the remaining geometric Table 1 markings. The
+   bar-side taper and closed graph for the seam pair `03` still need a construction.
    [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
    X l.474–504 in the actual A end in prose, identifies both based regular orbits with
    the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
@@ -284,8 +306,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
    interface (`structure KnotBarPiece`: an open three-manifold with the genus-two boundary
    marking of X l.652-656 given by collar embeddings, and `π₁` generated as in (2.6)),
-   instantiated by `Σ₁,₁ × I` for the unknot and by the satellite construction of X l.926-963
-   for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
+   with the product bar `Σ₁,₁ × I` and the distinct knot-bar marking from the satellite
+   construction of X l.926-963 for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
    with the boundary degrees `h_{ir}` of X l.636-648. `SeamData.sectionCoefficient` gives
    explicit integer coefficients; their eight Euler sums and all twelve match equations
    (including the exceptional match) are proved, and the cable matrix is proved to preserve
@@ -326,9 +348,15 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    both directions and equips `MarkedSurface` with a smooth atlas and the full annular and
    pants charts. `GenusTwoEuler.lean` proves singular Euler characteristic `−2` by the
    open cover by the two pants and three cuffs, with six half-cylinder overlap components.
-   `standardGenusTwoMarking` packages these results given an orientation of the surface.
-   The orientation certificate, geometric van Kampen comparison, and unknot and satellite
-   instances remain open.
+   `GenusTwoCuffOrientation.lean` shows that on each cuff half exactly one of the angle
+   and height directions reverses. With the opposite polar orientation on each cuff,
+   all six transitions preserve the complex orientation on the pants. The patch
+   orientations agree on overlaps and give `orientedGenusTwoMarking : GenusTwoMarking`.
+   `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
+   nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
+   trivial external word (X l.878–884, 959–963). The group isomorphism between these
+   models therefore cannot identify the external cuffs. The geometric product-bar
+   instance and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
