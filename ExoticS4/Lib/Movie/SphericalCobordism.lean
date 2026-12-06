@@ -1,7 +1,8 @@
 /- Collared spherical cobordisms as punctured balls, F l.582–601, 1294–1302. -/
 module
 
-public import ExoticS4.Lib.Lasagna.Filling
+public import ExoticS4.Lib.Lasagna.Ball
+public import ExoticS4.Lib.Movie.Motion
 
 /-!
 # Spherical link cobordisms
@@ -51,5 +52,19 @@ theorem SphericalCobordism.Isotopic.refl {source target : FramedLink}
     fun _ => rfl, fun _ => .of_forall fun _ => by simp [TauCeti.Diffeotopy.final_refl],
     by simp [TauCeti.Diffeotopy.final_refl],
     .of_forall fun _ => by simp [TauCeti.Diffeotopy.final_refl]⟩
+
+/-- A relative spherical isotopy is already one supported change in the unit
+reading ball. The GM.3 comparison can use the original framed motion and
+input chart, without fragmenting an unrestricted filling isotopy (F l.587–601). -/
+theorem SphericalCobordism.Isotopic.ballSupportedChange {source target : FramedLink}
+    {F G : SphericalCobordism source target} (h : F.Isotopic G) :
+    BallSupportedChange F.filling G.filling := by
+  obtain ⟨Φ, e, ⟨_, b, _, hb, hShell⟩, hK, hTag, hChart, hCarrier, hFrame⟩ := h
+  refine ⟨(fun y => (1 : ℝ) • y), isBallChart_smul 1 one_pos, Φ, e,
+    ⟨hK, hTag, hChart, hCarrier, hFrame⟩, ?_⟩
+  intro t x hx
+  have hx' : 1 ≤ ‖x‖ := le_of_not_gt fun hn => hx ⟨x, by simpa only [mem_ball,
+    dist_zero_right] using hn, one_smul ℝ x⟩
+  exact hShell t x (.inr (hb.le.trans hx'))
 
 end ExoticS4.Movie

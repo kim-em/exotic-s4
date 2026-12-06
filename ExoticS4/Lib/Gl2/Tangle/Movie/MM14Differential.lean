@@ -322,7 +322,7 @@ theorem cutDifferential_eq (parallel b : Bool) (p q : Bool × Bool) :
   cutDifferential_of_open parallel b p q (openDifferential_signed parallel p q)
 
 /-- The cut exchange is an isomorphism of the actual MM14 endpoint complexes. -/
-def planarCutIso (parallel : Bool) :
+@[expose] def planarCutIso (parallel : Bool) :
     (bigon (P := P) (k := k) parallel false).complex ≅ (bigon parallel true).complex :=
   cutEndpointIso parallel (cutDifferential_eq parallel)
 
