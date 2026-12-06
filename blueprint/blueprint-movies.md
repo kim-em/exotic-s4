@@ -831,6 +831,41 @@ in F l.582–601 is refuted by these remaining proof gaps.
   collared cut-filling assembly, standard oriented chart conventions, reflection,
   bends and rounded three-cap comparison remain open. GM.6b remains partial.
 
+## GM.0 independent input-boundary orientation (gm0, PR #341)
+
+`Movie/BoundaryOrientationComparison.lean` proves
+`FramedCone.linkBoundaryOrientation_eq_linkOrientation`: the outward-first
+orientation transported from the actual radial exterior boundary equals the
+independently constructed `Movie.linkOrientation` on the supplied spherical-link
+atlas. The comparison is the original `exteriorBoundaryDiffeomorph`, unchanged on
+ambient points, and is orientation preserving. The normal/radius convention is
+explicitly tangent first, the two original ordered defining normal coordinates
+next, and positive squared radius last. This is the orientation already used by
+`LinkOrientation.lean` and the component-circle construction; it does not redefine
+that orientation as a pullback from the exterior.
+
+The sign is +1. Squared radius has a minimum and nonzero derivative on the actual
+exterior boundary, so it increases in the canonical inward coordinate. In dimension
+two its tangent-first kernel orientation equals the outward-first boundary
+orientation. `BoundaryKernel.lean` proves that moving the scalar quotient past the
+two normal coordinates costs no sign. The proof then uses the exact original
+inclusion differentials and the actual boundary/link diffeomorphism. These new
+results have no sorry, new axiom, supplied orientation certificate, or tubular data.
+
+The **general relative converse remains open**, so GM.0 is not complete. In
+particular, `TubeGerm.toFilling` still requires compatible full tubular/product
+germs. `TubeExistence.exists_framedTube_of_normalCoordinates` does not fix the
+normal differential of its compressed whole-bundle coordinates. Installed TauCeti
+`TubularNeighborhood/PrescribedDifferential.lean` fixes an ambient differential for
+boundaryless embedded sources, but supplies neither a boundaryless extension of an
+arbitrary collared embedding nor equality with prescribed full collar germs. GM.1
+PR #340 supplies relative smooth approximation of an **existing global C¹ map**
+and displacement stability; it cannot supply that missing map or full germ
+extension. The remaining construction must extend the embedded sheet across the
+collars, realize the prescribed normal differential, and retain each prescribed
+full collar germ simultaneously, rather than assuming compatible extension data.
+No counterexample to F l.590-598 was found; this is an unproved formalization step.
+
 ### GM.6b three-cap pasting on common open collars
 
 `CollaredPasting.lean` constructs a paste of two framed cap extensions already
