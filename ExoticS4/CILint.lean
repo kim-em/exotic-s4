@@ -311,6 +311,7 @@ import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
 import ExoticS4.Lib.Homological.DGCat.BarMapRight
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
+import ExoticS4.Lib.Homological.DGCat.CommonResidual
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.FieldFormality
