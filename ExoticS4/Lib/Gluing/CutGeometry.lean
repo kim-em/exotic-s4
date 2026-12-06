@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Lasagna.Module
 public import ExoticS4.Lib.Movie.Geometric
+public import ExoticS4.Lib.Movie.Germs
 public import TauCeti.AlgebraicTopology.EilenbergMacLane.Degree
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 
@@ -20,7 +21,7 @@ precompose the entire nullhomotopy.
 
 namespace ExoticS4
 
-open Metric Set Filter
+open Metric Set
 open scoped Manifold ContDiff Topology Topology.Homotopy
 
 /-- A nonempty closed separating regular level of a closed four-manifold
@@ -103,10 +104,6 @@ namespace SurfaceData
 /-- Restriction of the surface and its full defining map (F l.223–228). -/
 def pullback {W Y : Type} (S : SurfaceData W) (f : Y → W) : SurfaceData Y :=
   ⟨f ⁻¹' S.carrier, S.f ∘ f⟩
-
-/-- Equality of the actual support and the defining map near that support. -/
-def SameGerm {W : Type} [TopologicalSpace W] (A B : SurfaceData W) : Prop :=
-  A.carrier = B.carrier ∧ A.f =ᶠ[𝓝ˢ A.carrier] B.f
 
 end SurfaceData
 
@@ -278,7 +275,7 @@ theorem restrict_matches {F : Filling H X o c} {cut : Cut X} (h : F.TransverseAt
     {T : ThomModel} (L : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X)))
     (side : Cut.Side) :
     (F.restrictBank h side).Matches (F.restrictBankLift h T L side) (CutTangle.ofFilling h L) :=
-  ⟨⟨rfl, EventuallyEq.rfl⟩, fun _ => rfl, fun _ _ => rfl⟩
+  ⟨SurfaceData.SameGerm.refl _, fun _ => rfl, fun _ _ => rfl⟩
 
 /-- The empty bank, with no sheet and no input balls (F l.607–609). -/
 def empty (cut : Cut X) (side : Cut.Side) : BankRestriction (H := H) cut side where
@@ -292,7 +289,7 @@ def empty (cut : Cut X) (side : Cut.Side) : BankRestriction (H := H) cut side wh
 theorem empty_matches (cut : Cut X) (side : Cut.Side) (T : ThomModel) :
     let B := empty (H := H) cut side
     B.Matches (FramedLift.empty T Set.preimage_empty) (CutTangle.empty T) :=
-  ⟨⟨rfl, EventuallyEq.rfl⟩, fun _ => rfl, fun _ _ => rfl⟩
+  ⟨SurfaceData.SameGerm.refl _, fun _ => rfl, fun _ _ => rfl⟩
 
 end Filling.BankRestriction
 
