@@ -63,6 +63,12 @@ condition using the geometric corner relation. The C-end global loop comparisons
 B-end image containment are inputs. `Pi1.BarTransport.of_stages` lets the later geometric
 comparisons use the earlier cable and bar 45 conclusions.
 
+In `PolygonWords.lean` the four directed circuits of (2.3) use the strip indices
+of `barMatch`. Consecutive endpoints meet at the actual Table 1 labels and each exposed
+strip occurs once. Their graph words are the four existing meridian basis words
+(X l.658–669, 844–855). The geometric basis theorem takes the stable-letter isomorphism
+and the image of each based exterior passage as inputs.
+
 ## The model of `O` (new; not in the paper)
 
 The paper describes `O` by monodromy and a handle attachment. We use an algebraic model, which
@@ -420,9 +426,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    whole boundary. The open interior is a product over the cut torus, and the positive
    and negative sheets of the boundary each project homeomorphically to that cut torus.
    In half-angle coordinates around the missing point the cut is a round disk and the
-   zero-height locus is the external circle. The identification of this collar with the
-   marked pants charts and based cuffs, and the geometric knot-bar instances including
-   `K(1)`, remain open.
+   zero-height locus is the external circle. `ProductBarCut.lean` opens the puncture
+   radially and fixes the cutting circles pointwise. It gives a homeomorphism between
+   the two product interiors and computes the rounded interior's fundamental group,
+   carrying the two cutting loops and the small puncture meridian to their specified
+   free-group words. The smooth pants charts and the comparison with the actual
+   boundary cuffs on the collar remain open, as do the geometric knot-bar instances
+   including `K(1)`.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared

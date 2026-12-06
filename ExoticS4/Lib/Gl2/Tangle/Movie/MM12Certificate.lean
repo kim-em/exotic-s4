@@ -1,6 +1,7 @@
 /- Integral closed MM12 comparisons (Bar-Natan l.1897–1908; F l.1272–1283). -/
 module
 
+public import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
 public import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
 public import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -310,5 +311,40 @@ theorem decorated_integral_comparison [CharZero R] :
           (Cx.smulMap (-1 : ℤ) (MM12Decorated.right.map MM12Decorated.Event.map))) :=
   congrArg (fun f => (decoratedSimple (P := P)).coefficient (decoratedReduction.bend f))
     MM12Decorated.map_left_eq_corrected_right
+
+section Framed
+
+variable {K L : Cx (FoamCat P ℤ Empty)} (readLeft readRight : K ⟶ L)
+
+/-- The signed birth readings agree once transported to their positive curl references. -/
+theorem framed_down
+    (s : K ≅ (Diagram.flat (birthSource (P := P) (k := ℤ))).complex)
+    (t : L ≅ (positiveCurl (P := P) (k := ℤ)).complex)
+    (comparison : Movie.SignedEvaluatorComparison s t readLeft readRight
+      (left.map Event.map) (right.map Event.map) Cx.Homotopic) :
+    Cx.Homotopic readLeft readRight :=
+  comparison.homotopic (.of_eq map_left_eq_right)
+
+/-- The signed death readings agree once transported to their negative curl references. -/
+theorem framed_up
+    (s : K ≅ (negativeCurl (P := P) (k := ℤ)).complex)
+    (t : L ≅ (Diagram.flat (empty (P := P) (k := ℤ))).complex)
+    (comparison : Movie.SignedEvaluatorComparison s t readLeft readRight
+      (reverseLeft.map Event.map) (reverseRight.map Event.map) Cx.Homotopic) :
+    Cx.Homotopic readLeft readRight :=
+  comparison.homotopic (.of_eq map_reverseLeft_eq_reverseRight)
+
+/-- The right decorated reading is compared to the explicitly negated raw
+right-hand map. The evaluator must supply this phase before comparison. -/
+theorem framed_decorated
+    (s : K ≅ (Diagram.flat (MM12Decorated.source (P := P) (k := ℤ))).complex)
+    (t : L ≅ (negativeCurl (P := P) (k := ℤ)).complex)
+    (comparison : Movie.SignedEvaluatorComparison s t readLeft readRight
+      (MM12Decorated.left.map MM12Decorated.Event.map)
+      (Cx.smulMap (-1 : ℤ) (MM12Decorated.right.map MM12Decorated.Event.map)) Cx.Homotopic) :
+    Cx.Homotopic readLeft readRight :=
+  comparison.homotopic (.of_eq MM12Decorated.map_left_eq_corrected_right)
+
+end Framed
 
 end ExoticS4.Gl2.Tangle.MovieMove.MM12
