@@ -1,5 +1,6 @@
 module
 
+public import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetCoordinates
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.RingTheory.AdjoinRoot
@@ -110,5 +111,35 @@ theorem cuffSL2_congruence_iff {n : ℕ} (hn : 0 < n)
         a.trace = 0 ∧ g.val = 1 + t[n + 1] ^ n • a.map (algebraMap K J[n + 1]) := by
   rw [← cuffSLCongruence_iff hn]
   exact ⟨fun h => ⟨congrArg Subtype.val h, g.prop⟩, fun h => Subtype.ext h.1⟩
+
+section Represented
+
+open TauCeti WithConv
+
+/-- The rank-two kernel normal form also applies to the represented jet groups.
+The matrix equivalence carries the represented reduction to the polynomial
+quotient map (X l.5635–5637). -/
+theorem cuffSL2_jetCongruence_iff {k : Type} [Field k] {n : ℕ} (hn : 0 < n)
+    (g : WithConv (HopfAlgebra.jetHopfAlgebra k (SpecialLinear.coordinateHopfAlgebra k 2)
+      (n + 1) →ₐ[k] k)) :
+    BialgHom.mapDomain (HopfAlgebra.jetTruncation k (SpecialLinear.coordinateHopfAlgebra k 2) n)
+        g = 1 ↔
+      ∃! a : Matrix (Fin 2) (Fin 2) k, a.trace = 0 ∧
+        (ArcGroup.Unipotent.sl2JetAmbientMatrixEquiv k k n g).val =
+          1 + AdjoinRoot.root (X ^ (n + 1) : k[X]) ^ n •
+            a.map (algebraMap k (AdjoinRoot (X ^ (n + 1) : k[X]))) := by
+  rw [← cuffSL2_congruence_iff hn]
+  let e := (HopfAlgebra.jetPointsMulEquiv k (SpecialLinear.coordinateHopfAlgebra k 2) k n).trans
+    (SpecialLinear.pointsMulEquiv (R := k) (A := AdjoinRoot (X ^ n : k[X])) 2)
+  have he : e (BialgHom.mapDomain
+      (HopfAlgebra.jetTruncation k (SpecialLinear.coordinateHopfAlgebra k 2) n) g) =
+        SpecialLinearGroup.map (cuffTruncation k n).toRingHom
+          (ArcGroup.Unipotent.sl2JetAmbientMatrixEquiv k k n g) := by
+    simp only [e, MulEquiv.trans_apply, HopfAlgebra.jetPointsMulEquiv_mapDomain_jetTruncation,
+      ArcGroup.Unipotent.sl2JetAmbientMatrixEquiv]
+    exact SpecialLinear.pointsMulEquiv_mapValue k 2 _ _
+  rw [← he, ← map_one e, e.injective.eq_iff]
+
+end Represented
 
 end ExoticS4.Handles
