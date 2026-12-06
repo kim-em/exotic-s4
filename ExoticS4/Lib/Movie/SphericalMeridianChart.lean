@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Movie.PoleMeridian
+public import ExoticS4.Lib.Movie.PoleExteriorPlacement
 import TauCeti.Analysis.Calculus.ImplicitFunction.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Germ
 
@@ -250,18 +251,91 @@ theorem contMDiffAt_project_source (C : SphericalMeridianChart p x)
     (f := fun z : S × E3 => (z.1, C.lift z.2)) y
     (contMDiff_fst.prodMk (C.contMDiff_lift.comp contMDiff_snd)).contMDiffAt
 
+open PolePlacement
+
 /-- F l.590–598 and MWW Definition 4.10. In the straightened chart, the
 actual sphere motion can be chosen with the round meridian as its pole.
 The input to the punctured cylinder is the original spherical link. -/
 theorem exists_round_pole (C : SphericalMeridianChart p x) {r : ℝ} (hr : 0 < r)
     (hsmall : r < C.radius) :
     ∃ M : PositiveMeridianDisk L, ∀ t,
-      M.placement.pole M.base.point t = C.lift (WithLp.toLp 2
-        ![0, r * Real.cos (2 * Real.pi * (t : ℝ)), r * Real.sin (2 * Real.pi * (t : ℝ))]) := by
+      M.placement.pole M.base.point t = C.lift (meridianPole r t) := by
   obtain ⟨M, hM⟩ := C.exists_positiveDisk hr hsmall
   refine ⟨M, fun t => ?_⟩
   rw [M.pole_placement, M.track_eq_disk, hM]
   rfl
+
+local notation "AllTimes" => (⊤ : TopologicalSpace.Opens ℝ)
+
+/-- Change from the inversion coordinates to the actual moving spherical
+chart on their common finite part (MWW Definition 4.10). -/
+def inversionToSphereReading (C : SphericalMeridianChart p x)
+    (M : PositiveMeridianDisk L) (r : ℝ) (y : AllTimes × E3) : AllTimes × E3 :=
+  (y.1, M.placement.project M.base.point (y.1, C.lift (meridianUnread r y.1 y.2)))
+
+variable (C : SphericalMeridianChart p x) (M : PositiveMeridianDisk L) {r : ℝ}
+
+private theorem unread_avoids (hp : ∀ t : AllTimes,
+    M.placement.pole M.base.point t = C.lift (meridianPole r t))
+    {y : AllTimes × E3} (hy : y.2 ≠ 0) :
+    C.lift (meridianUnread r y.1 y.2) ≠ M.placement.pole M.base.point y.1 := by
+  rw [hp]
+  intro h
+  have h' := congrArg (meridianRead r (y.1 : ℝ)) (C.lift_injective h)
+  rw [meridianRead_unread] at h'
+  exact hy (h'.trans (by simp [meridianRead, sweepAxes]))
+
+/-- The coordinates change smoothly throughout the actual punctured
+cylinder wherever the fixed reference chart is finite. -/
+theorem contMDiffAt_inversionToSphereReading
+    (hp : ∀ t : AllTimes, M.placement.pole M.base.point t = C.lift (meridianPole r t))
+    {y : AllTimes × E3} (hy : y.2 ≠ 0) :
+    ContMDiffAt ((𝓘(ℝ, ℝ)).prod (𝓡 3)) ((𝓘(ℝ, ℝ)).prod (𝓡 3)) ∞
+      (C.inversionToSphereReading M r) y := by
+  have h := (contDiffAt_meridianUnread_joint (r := r) (p := ((y.1 : ℝ), y.2)) hy).contMDiffAt
+  have hg : ContMDiffAt ((𝓘(ℝ, ℝ)).prod (𝓡 3)) (𝓡 3) ∞
+      (fun z : AllTimes × E3 => meridianUnread r z.1 z.2) y :=
+    h.comp (f := fun z : AllTimes × E3 => ((z.1 : ℝ), z.2)) y
+      ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk_space contMDiff_snd).contMDiffAt
+  exact contMDiffAt_fst.prodMk
+    ((C.contMDiffAt_project_source M.placement M.base (y.1, meridianUnread r y.1 y.2)
+      (C.unread_avoids M hp hy)).comp
+        (f := fun z : AllTimes × E3 => (z.1, meridianUnread r z.1 z.2)) y
+        (contMDiffAt_fst.prodMk hg))
+
+/-- At every finite point, the inversion model reads the actual sphere
+trace with its full defining equation (F l.590–598). -/
+theorem inversionToSphereReading_agrees
+    (hp : ∀ t : AllTimes, M.placement.pole M.base.point t = C.lift (meridianPole r t))
+    {y : AllTimes × E3} (hy : y.2 ≠ 0) :
+    (C.inversionToSphereReading M r y ∈ (M.placement.fixedLinkTrace M.base).carrier ↔
+      ((y.1 : ℝ), y.2) ∈ (meridianTrace C.sourceData r).carrier) ∧
+    (M.placement.fixedLinkTrace M.base).f (C.inversionToSphereReading M r y) =
+      (meridianTrace C.sourceData r).f ((y.1 : ℝ), y.2) := by
+  simpa [inversionToSphereReading, meridianTrace, hy] using
+    C.fixedLinkTrace_at_source M.placement M.base y.1 (C.unread_avoids M hp hy)
+
+/-- The exact comparison covers the entire actual projected link cylinder.
+The fixed reference pole avoids every original link point (MWW Definition 4.10). -/
+theorem inversionToSphereReading_covers
+    (hp : ∀ t : AllTimes, M.placement.pole M.base.point t = C.lift (meridianPole r t)) :
+    (C.inversionToSphereReading M r) ''
+      {y | ((y.1 : ℝ), y.2) ∈ (meridianTrace C.sourceData r).carrier} =
+        (M.placement.fixedLinkTrace M.base).carrier := by
+  apply Subset.antisymm
+  · rintro _ ⟨y, hy, rfl⟩
+    exact (C.inversionToSphereReading_agrees M hp (show y.2 ≠ 0 from hy.1)).1.mpr hy
+  · rw [M.placement.fixedLinkTrace_eq_projectedCylinder M.base
+      (fun t => M.pole_placement t ▸ M.avoids_track t)]
+    rintro _ ⟨⟨t, u⟩, rfl⟩
+    obtain ⟨z, hz, hLift⟩ := C.exists_sourcePoint ⟨u.val, u.property⟩
+    have hSphere : C.lift z = u.val := Subtype.ext hLift
+    have hne : z ≠ meridianPole r t := fun h =>
+      M.avoids_track t (by
+        rw [← M.pole_placement t, hp t, ← h, hSphere]
+        exact u.property)
+    refine ⟨(t, meridianRead r t z), (meridianTrace_at_read C.sourceData hne).1.mpr hz, ?_⟩
+    simp [inversionToSphereReading, hSphere]
 
 end SphericalMeridianChart
 
