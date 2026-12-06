@@ -33,18 +33,7 @@ private theorem testedRemainderStep_injective (F : DGFunctor C D)
     (hz : (barMap M (F.relativeRemainderStep L i)).mapH ξ = 0) : ξ = 0 := by
   let φ := F.relativeAug (F.relativeRemainder L i)
   let f := barMap M φ
-  let p := leftBarCone M φ
-  let ι := GComplex.coneIncl f
-  have hcomp : ∀ x, (p.comp ι).f x = (barMap M (F.relativeRemainderStep L i)).f x := by
-    intro x
-    change barConeJ M φ 0 + barConeI M φ x = _
-    rw [map_zero, zero_add]
-    rfl
-  have hz' : ι.mapH ξ = 0 := by
-    apply (leftBarCone_quasiIso M φ).1
-    rw [map_zero, ← GComplex.Hom.mapH_comp]
-    exact (GComplex.Hom.mapH_congr hcomp ξ).trans hz
-  obtain ⟨η, hη⟩ := GComplex.exists_mapH_eq_of_coneIncl f hz'
+  obtain ⟨η, hη⟩ := F.exists_mapH_eq_of_relativeRemainderStep M L i hz
   obtain ⟨η', hη', hηeq⟩ := f.exists_mem_Hδ_of_mapH_mem (hη.symm ▸ hξ)
   rw [h e he, Submodule.mem_bot] at hη'
   exact hη.symm.trans (hηeq.symm.trans (by rw [hη', map_zero]))

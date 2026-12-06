@@ -33,7 +33,7 @@ def coreWinding (P : List Bool) : ℤ :=
 /-- **Claim 4.0** (node II.1; X l.1752–1765), for a specified local disk theory.
 The comparison is oriented by gluing: a Hochschild chain gives an annular arrow.
 This specifies its bidegree and includes every cyclic bar length. -/
-structure AnnularComparison (T : FunctorialGl2Theory k) (A : AnnularTheory k) where
+structure AnnularComparison (T : Gl2DiskTheory k) (A : AnnularTheory k) where
   /-- Gluing at a meridional cut after identifying the bent, signed boundary with
   the alternating disk by transverse braiding (X l.3982–3993). -/
   glue : ∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m →
@@ -54,7 +54,7 @@ structure AnnularComparison (T : FunctorialGl2Theory k) (A : AnnularTheory k) wh
 
 namespace AnnularComparison
 
-variable {T : FunctorialGl2Theory k} {A : AnnularTheory k} (C : AnnularComparison T A)
+variable {T : Gl2DiskTheory k} {A : AnnularTheory k} (C : AnnularComparison T A)
 
 /-- Closing a disk endomorphism inserts it at bar length zero before gluing
 (X l.1755–1760; F l.266). -/
