@@ -1,8 +1,8 @@
-# GM.6a and GM.5b: actual-filling adapters and remaining existence
+# GM.6a and GM.5b: constructed local factors, cut clearing, remaining fragmentation
 
-Scope: F l.587–601 and 700–701. The original statements of
-`isotopic_local_generation` and `exists_isotopic_balls_off_cut` remain admitted.
-None of the new modules adds a `sorry`, axiom or admitted definition.
+Scope: F l.587–601 and 700–701. `exists_isotopic_balls_off_cut` is now proved
+with its original statement. `isotopic_local_generation` remains admitted.
+The new constructions add no `sorry`, axiom or admitted definition.
 
 `Movie/Motion.lean` keeps `RealizesMotion` and `BallSupportedChange` unchanged and
 constructs `Movie.move F Φ` using the existing orientation-preserving
@@ -29,8 +29,8 @@ ambient diffeotopy. A source search at the pinned TauCeti revision
 control, shrinking, finite disc configurations and composition, but no smooth
 fragmentation implementation. Isotopy extension on one compact subset alone does
 not construct finitely many local factors covering an arbitrary motion. A proof
-still needs spatial localization and finite time subdivision, with control of the
-residual motion after each factor. The adapter requires one supplied oriented ball
+still needs spatial localization and control of the residual motion after each
+factor. Finite time subdivision is proved in the continuation below. The adapter requires one supplied oriented ball
 for the stationary terminal discrepancy; a general local-chart existence lemma will
 also discharge that routine input when the ambient fragmentation theorem is built.
 
@@ -44,20 +44,117 @@ target ranges avoid a supplied forbidden set `Z`, every transported input ball a
 `Z`. The realizing motion has compact support inside `U`, protecting its complement
 throughout. This result is proved for arbitrary `Z`, with no transversality premise.
 
-The unproved GM.5b step is constructing those configurations from the project's
-collared `IsBallChart` data and the fixed regular cut. In particular the original
-chart maps are only smooth and injective near the closed unit ball; they cannot be
-passed directly as global `SmoothEmbedding E4 X` values. One must extend their
-parametrizations to global source embeddings covering the compact input balls with
-pairwise disjoint open ranges, choose small target embeddings off the regular cut,
-and provide a common compact source set covering all input balls. The new theorem
-then handles every label, chart and framed-germ obligation.
+`Movie/BallCharts.lean` constructs the previously missing configurations. For each
+input chart, an open neighbourhood of its closed unit ball contains a slightly
+larger round ball. Composing with Mathlib's smooth global parametrization of that
+open ball gives a genuine `SmoothEmbedding E4 X`; the arbitrary chart values outside
+the collar never enter the construction. The inverse parametrization sends the
+closed unit ball to a compact source set. An orthogonal source reparametrization
+corrects orientation when necessary. Finitely many disjoint compact input balls
+have pairwise disjoint open neighbourhoods, so the source embeddings have disjoint
+ranges. The finite union of their compact source sets is a common compact `A`.
+
+A regular ambient zero level has dense complement: if height vanished on a nonempty
+open set, its derivative would vanish there, contradicting regularity. Every source
+disc therefore contains a point off the cut. Oriented coordinate balls and radial
+contraction supply a small global target embedding in the source disc off the cut.
+The more general `exists_disc_placements_avoiding` only requires a closed forbidden
+set with dense complement.
+
+`Movie/LocalFactors.lean` constructs each ambient motion by TauCeti's relative disc
+theorem inside its own source range. Its compact support lies in that range. Pulling
+back the support to `E4` and enclosing it in a large parameter ball produces an
+actual oriented `IsBallChart`, so the result is a `SupportedMotion` with a proved
+support certificate. A finite-set induction assembles these independent local
+factors into an ordered list and proves its endpoint matches every target disc on
+`A`. Thus `exists_supported_factors_balls_avoiding` has no supplied-factor or
+supplied-configuration hypothesis. Transporting the whole filling gives both
+`F.Isotopic G` and `Relation.EqvGen BallSupportedChange F G`, retaining links, labels,
+collars and framed germs. The original regular-cut target follows from this stronger
+construction.
+
+This is fragmentation for the constructed ball-clearing motion. It is not a
+factorization of an arbitrary supplied diffeotopy, and the arbitrary endpoint and
+terminal germ/reindex discrepancy of GM.6a are not discharged by it. The remaining
+step is spatial localization of arbitrary motions, including residual control after
+each local extension. The continuation below supplies finite C¹ time subdivision.
 
 Paper audit: no counterexample or contradiction was found. F l.587–601 compresses
 the local reduction and relative movie argument; the stronger ambient-fragmentation
 statement in `Geometric.lean` remains a formalization obligation, not an explicit
 statement proved there. F l.700–701 invokes shrinking and collar extension to clear
-a level; the required configurations have not yet been constructed in Lean. These
-are unverified steps, not demonstrated defects in the paper. No claim about
+a level; the fixed regular-cut ball-clearing claim is now proved in Lean. The
+parameter-relative cut, event and collar-pasting assertions remain separate. These
+remaining unverified steps are not demonstrated defects in the paper. No claim about
 Carter–Saito completeness, a cut transverse for all isotopy times, arbitrary chart
 isotopy, or movie-functor realization is made.
+
+## GM.6a continuation: time subdivision
+
+`Movie/TimeSubdivision.lean` constructs the actual subinterval diffeotopy
+`φ_{(1-t)a+tb} ∘ φ_a⁻¹` using TauCeti reparametrization. Its endpoint is exactly
+`φ_b ∘ φ_a⁻¹`. The finite ordered product telescopes to the original final
+map, and each increment fixes every point fixed at all times by the original
+motion. An open neighbourhood of the time diagonal contains a finite monotone
+subdivision, with exact initial/final times. Compactness makes open conditions
+uniform over compact spatial sets. A direct application gives uniform `C⁰`
+control throughout every subinterval of an arbitrary supplied ambient motion.
+
+`Movie/TimeCharts.lean` proves the `C¹` strengthening needed for GM.6a step 1.
+For any finite collection of smooth coordinate charts, compact coordinate subsets
+of their sources, and positive tolerances, one finite subdivision gives strict
+bounds on both displacement and the operator norm of the spatial derivative minus
+the identity. The moved point stays in the chart target. The bounds hold for every
+time in each subinterval, including its endpoints. The spatial derivative depends
+continuously on both time parameters by `ContMDiffAt.fderiv_right`; at equal times
+the coordinate quotient agrees with the identity on an open neighbourhood. Time
+boundary points cause no loss of regularity.
+
+The charts and compact coordinate subsets are inputs to this theorem, rather than
+an asserted partition of unity or spatial factorization. No `C¹` smallness hypothesis
+is assumed: the theorem derives the estimates from the actual smooth diffeotopy.
+No statement in `Geometric.lean` is changed. Spatial fragmentation must still
+construct a finite covering family, localized displacement interpolations with
+jointly smooth inverses, and residual support control. Protected exterior points
+are retained by the time increments; local factors preserving the protected data
+are not yet constructed for an arbitrary isotopy.
+
+## GM.6a continuation: actual local cutoff factors
+
+`Movie/SmallDisplacement.lean` constructs the diffeotopy
+`x ↦ x + smoothTransition(t) • u(x)` for a smooth `u` whose global Lipschitz
+constant is below one. Its inverse is jointly smooth by the parametric inverse
+function theorem; no inverse smoothness or ambient motion is assumed. Compact
+support allows extension through any oriented global disc. The actual support
+lies in the disc image of `tsupport u`, and a collared oriented ball enclosing
+that compact set supplies an actual `SupportedMotion`. The entire ball chart
+stays inside the original disc, so the disc can be chosen as small as desired.
+
+`Movie/CutoffFactors.lean` derives a positive threshold from the value and first
+derivative bounds of any fixed smooth compact cutoff `χ`. A coordinate map `g`
+within that threshold of the identity in value and first derivative near
+`tsupport χ` gives the globally smooth compact displacement `χ • (g - id)`
+with Lipschitz constant at most `1/2`. The ambient motion has the exact
+interpolation formula throughout the source disc and agrees with `g` at its
+endpoint where `χ = 1`. Every zero of `g - id` remains fixed at every time.
+The cutoff is an input, but neither the smallness threshold nor the resulting
+ambient motion is assumed. No new sorry or axiom is introduced.
+
+The residual order is explicit: removing a correction `a` gives
+`a.final⁻¹ ∘ Φ.final`. It fixes every point where `a.final = Φ.final` and
+recovers the original endpoint when followed by `a.final`. Fixed protected
+points survive the correction and its residual throughout time. These are
+local residual facts; they do not assert that later residuals meet the next
+cutoff's `C¹` threshold.
+
+Remaining obstruction: build a finite covering by nested compact coordinate
+cores and cutoff supports, then propagate quantitative coordinate estimates
+through *all* previous corrections and chart changes. This must supply one
+initial threshold valid for the complete finite induction, construct the list
+of local factors, and prove the residual is globally the identity. Applying
+the local cutoff theorem repeatedly without this estimate would leave an
+unproved hypothesis at every stage. `exists_time_subdivision_charts` supplies
+smallness for the original increments, not automatically for their residuals.
+The actual-filling and framed-germ lifting adapters of #214 are ready once
+that list exists. `isotopic_local_generation` remains unchanged and admitted.
+No new defect was found in F l.587–601 or 700–713.
