@@ -762,6 +762,8 @@ import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
+import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle

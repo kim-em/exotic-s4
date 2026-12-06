@@ -377,10 +377,12 @@ private theorem abs_legFlip_symm_height (b : Bool) (p : Circle × ℝ) :
     |((legFlip b).symm p).2| = |p.2| := by
   rw [← abs_legFlip_height b ((legFlip b).symm p), Homeomorph.apply_symm_apply]
 
-private def compactPants : Set ℂ :=
+/-- The closed planar pants obtained by truncating the three marked ends. -/
+def compactPants : Set ℂ :=
   {z | (1 / 4 : ℝ) ≤ ‖z‖ ∧ (1 / 4 : ℝ) ≤ ‖z - 1‖ ∧ ‖z‖ ≤ 2}
 
-private theorem isCompact_compactPants : IsCompact compactPants := by
+/-- The truncation used for both the genus-two surface and the knot-bar annulus is compact. -/
+theorem isCompact_compactPants : IsCompact compactPants := by
   have h₀ := isClosed_le (f := fun _ : ℂ ↦ (1 / 4 : ℝ)) continuous_const continuous_norm
   have h₁ := isClosed_le (f := fun _ : ℂ ↦ (1 / 4 : ℝ)) continuous_const
     (continuous_norm.comp (continuous_id.sub continuous_const) :
