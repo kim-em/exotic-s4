@@ -1,12 +1,16 @@
-/-
-The first positive weight of the reconstructed annular group (X lines 4294–4314,
-4355–4374, 4399–4470).
--/
 module
 
 public import Mathlib.Algebra.DualNumber
 public import Mathlib.Data.Finset.NatAntidiagonal
 public import Mathlib.RingTheory.GradedAlgebra.Basic
+
+/-!
+# Dual-number points at the first rotation weight
+
+A functional on the weight-one part of a positively graded coordinate algebra defines a
+point supported in weights zero and one. This reads the first moving-wire coefficient
+of the reconstructed annular group (X lines 4294–4314, 4355–4374, 4399–4470).
+-/
 
 @[expose] public section
 
