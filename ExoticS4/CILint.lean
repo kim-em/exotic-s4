@@ -170,8 +170,10 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10LeftEvents
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10RightEvents
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
+import ExoticS4.Lib.Gl2.Tangle.Movie.R1LeftCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1RightCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
@@ -788,6 +790,7 @@ import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
