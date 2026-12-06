@@ -292,8 +292,11 @@ import ExoticS4.Lib.Gluing.OmittedDiskSigns
 import ExoticS4.Lib.Gluing.RelativeLift
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
+import ExoticS4.Lib.Gluing.SweepAlgebra.CoalescedBead
+import ExoticS4.Lib.Gluing.SweepAlgebra.CollisionFiltration
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
@@ -320,6 +323,7 @@ import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
 import ExoticS4.Lib.Homological.DGCat.BarMapRight
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
+import ExoticS4.Lib.Homological.DGCat.CohomologyBar
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.FieldFormality
@@ -629,6 +633,8 @@ import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SphericalLasagna
+import ExoticS4.Lib.Gl2.Tangle.LeeStates
+import ExoticS4.Lib.Movie.GeneratedLee
 import ExoticS4.Lib.Movie.SphericalLee
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
