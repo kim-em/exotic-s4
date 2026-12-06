@@ -1128,6 +1128,7 @@ import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Paper.Characters.GoodReduction
 import ExoticS4.Paper.Characters.JointTorsionPoints
+import ExoticS4.Paper.Characters.KnotBarSign
 import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.MarkingTestFields
