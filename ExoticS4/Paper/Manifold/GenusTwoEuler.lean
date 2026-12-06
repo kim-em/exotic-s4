@@ -72,7 +72,8 @@ theorem euler_cuff : HasEulerCharacteristic ℚ (Circle × ℝ) 0 :=
     (TauCeti.sphereProdRealDiffeomorph (V := ℂ) (n := 1)).toHomeomorph.symm
     (euler_puncturedPlane 0)
 
-private theorem euler_disjoint_union {X : Type*} [TopologicalSpace X] {s t : Set X}
+/-- Euler characteristic is additive for a disjoint union of two open subsets. -/
+theorem euler_disjoint_union {X : Type*} [TopologicalSpace X] {s t : Set X}
     {a b : ℤ} (hs : IsOpen s) (ht : IsOpen t) (hd : Disjoint s t)
     (ha : HasEulerCharacteristic ℚ s a) (hb : HasEulerCharacteristic ℚ t b) :
     HasEulerCharacteristic ℚ (s ∪ t : Set X) (a + b) := by
@@ -103,7 +104,8 @@ private theorem euler_disjoint_union {X : Type*} [TopologicalSpace X] {s t : Set
     exact fun x _ ↦ x.property
   simpa using HasEulerCharacteristic.open_cover hc hA hB hC
 
-private theorem euler_finite_union {X ι : Type*} [TopologicalSpace X] [Fintype ι]
+/-- Euler characteristic is additive for a finite disjoint union of open subsets. -/
+theorem euler_finite_union {X ι : Type*} [TopologicalSpace X] [Fintype ι]
     (s : ι → Set X) (a : ι → ℤ) (ho : ∀ i, IsOpen (s i))
     (hd : Pairwise fun i j ↦ Disjoint (s i) (s j))
     (he : ∀ i, HasEulerCharacteristic ℚ (s i) (a i)) :
