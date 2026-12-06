@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Characters.GenericOpen
+import ExoticS4.Paper.Characters.JointTorsionPoints
 import Mathlib.RingTheory.Polynomial.Chebyshev
 import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.RingTheory.Localization.FractionRing
@@ -25,6 +26,9 @@ the norm `P(q) P(q⁻¹)` written as a polynomial in `c = q + q⁻¹`.
 * `exists_open_j_degree_descended`: the open condition of
   `ExoticS4.Characters.Generic.exists_open_j_degree` holds on the complement of the zero set of a
   nonzero polynomial in `(c, C, h, H')`.
+* `exists_prime_knots_with_j_degree_over_base`: actual characters of distinct prime twists
+  meet this open over the given algebraically closed characteristic-zero field, for all
+  choices of their meridian eigenvalues.
 -/
 
 open Polynomial
@@ -179,3 +183,88 @@ theorem exists_open_j_degree_descended :
   rwa [hv2] at e2
 
 end ExoticS4.Characters.Descent
+
+namespace ExoticS4.Characters.DoubleTwist
+
+/-- The quartic of a peripheral pair has nonzero discriminant and its Jacobian has
+degree-36 `j`-invariant, for all choices of the two meridian eigenvalues. -/
+def HasDegree36Jacobian {K : Type} [Field K] (z z' : K × K) : Prop :=
+  ∀ q Q : K, q ≠ 0 → Q ≠ 0 → q + q⁻¹ = z.1 → Q + Q⁻¹ = z'.1 →
+    (q ^ 2 ≠ 1 ∧ Q ^ 2 ≠ 1) ∧
+    4 * Certificate.invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C z.2)
+        (RatFunc.C z'.2) (RatFunc.X : RatFunc K) ^ 3 -
+      Certificate.invJ (RatFunc.C q) (RatFunc.C Q) (RatFunc.C z.2)
+        (RatFunc.C z'.2) RatFunc.X ^ 2 ≠ 0 ∧
+    max (External.jInvariant q Q z.2 z'.2).num.natDegree
+      (External.jInvariant q Q z.2 z'.2).denom.natDegree = 36
+
+private theorem exists_degree36_condition (k : Type) [Field k] [CharZero k] :
+    ∃ R : MvPolynomial (Fin 4) k, R ≠ 0 ∧
+      ∀ (K : Type) [Field K] [CharZero K] [Algebra k K] (z z' : K × K),
+        MvPolynomial.aeval ![z.1, z'.1, z.2, z'.2] R ≠ 0 → HasDegree36Jacobian z z' := by
+  obtain ⟨R, hR, hopen⟩ := Descent.exists_open_j_degree_descended
+  refine ⟨R.map (algebraMap ℤ k),
+    (map_ne_zero_iff _ (MvPolynomial.map_injective _ Int.cast_injective)).mpr hR, ?_⟩
+  intro K _ _ _ z z' hnonzero q Q hq hQ he he'
+  rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_map, ← IsScalarTower.algebraMap_eq ℤ k K]
+    at hnonzero
+  obtain ⟨⟨_, hq1, _, hQ1, _, _⟩, hd, hj⟩ :=
+    hopen K (by norm_num) _ _ _ _ q Q hq hQ he he' hnonzero
+  exact ⟨⟨hq1, hQ1⟩, hd, hj⟩
+
+/-- **Proposition 3.2(2), degree 36 for prime knots** (X, lines 1208–1235).
+There are characters of two distinct prime twists above any given bound for which the
+quartic discriminant is nonzero and the matching Jacobian's `j`-invariant has degree 36.
+The conclusion holds for either meridian eigenvalue at each knot; such eigenvalues
+exist by `IsPeripheralPoint.exists_meridian_eigenvalue`. -/
+theorem exists_prime_knots_with_j_degree (k : Type) [Field k] [IsAlgClosed k] [CharZero k]
+    (N : ℕ) (twist power : ℕ → ℤ)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    let K := SpecializationField (SpecializationField k)
+    ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < r ∧
+      ∃ z z' : K × K, IsPeripheralPoint (twist p) (power p) z ∧
+        IsPeripheralPoint (twist r) (power r) z' ∧ HasDegree36Jacobian z z' := by
+  let K := SpecializationField (SpecializationField k)
+  have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
+  obtain ⟨R, hR, hopen⟩ := exists_degree36_condition k
+  obtain ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hnonzero⟩ :=
+    exists_two_prime_peripheralPoints N twist power htwist hpower R hR
+  exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen K z z' hnonzero⟩
+
+/-- **Proposition 3.2(2) over the ground field.** The two prime-knot characters and their
+degree-36 matching Jacobian can be chosen over any algebraically closed characteristic-zero
+field, in particular over the algebraic closure of the rationals. -/
+theorem exists_prime_knots_with_j_degree_over_base (k : Type) [Field k] [IsAlgClosed k]
+    [CharZero k] (N : ℕ) (twist power : ℕ → ℤ)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < r ∧
+      ∃ z z' : k × k, IsPeripheralPoint (twist p) (power p) z ∧
+        IsPeripheralPoint (twist r) (power r) z' ∧ HasDegree36Jacobian z z' := by
+  obtain ⟨R, hR, hopen⟩ := exists_degree36_condition k
+  obtain ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hnonzero⟩ :=
+    exists_two_prime_peripheralPoints_over_base k N twist power htwist hpower R hR
+  exact ⟨p, r, hp, hr, hN, hp5, hpr, z, z', hz, hz', hopen k z z' hnonzero⟩
+
+/-- Two arbitrarily large prime twists carry ground-field representations with degree-36
+matching Jacobian and periodic words. Both word orders are primes larger than both knot
+primes and can meet a separate lower bound. -/
+theorem exists_periodic_prime_knots_with_j_degree (k : Type) [Field k] [IsAlgClosed k]
+    [CharZero k] (N B : ℕ) (twist power : ℕ → ℤ)
+    (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0) :
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < q ∧
+      ∃ r s : ℕ, r.Prime ∧ s.Prime ∧ max q B < r ∧ r < s ∧
+        ∃ (a : PeripheralRepresentation k (twist p) (power p))
+          (b : PeripheralRepresentation k (twist q) (power q)),
+          a.HasPeriodicWord r ∧ b.HasPeriodicWord s ∧ HasDegree36Jacobian a.point b.point := by
+  obtain ⟨P, hP, hopen⟩ := exists_degree36_condition k
+  obtain ⟨p, q, hp, hq, hN, hp5, hpq, x, y, hx, hy, hxy⟩ :=
+    exists_two_prime_genericRepresentations N twist power htwist hpower P hP
+  obtain ⟨r, s, hr, hs, hB, hrs, a, b, ha, hb, hab⟩ :=
+    exists_joint_periodic_representations x y hx hy P hxy (max q B)
+  exact ⟨p, q, hp, hq, hN, hp5, hpq, r, s, hr, hs, by omega, hrs, a, b, ha, hb,
+    hopen k a.point b.point hab⟩
+
+end ExoticS4.Characters.DoubleTwist

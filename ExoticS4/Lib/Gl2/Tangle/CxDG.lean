@@ -381,18 +381,23 @@ def finModel (K : Cx A) : FinModel A where
       (congrFun (congrFun K.d_comp_d ((Fintype.equivFin K.X.ι).symm i))
         ((Fintype.equivFin K.X.ι).symm j))
 
-/-- A small dg category of finite complexes, using the quantum-preserving arrows.
-All homological degrees are retained; quantum shifts are still objects. -/
-def dgCat₀ {A : Type} [Category.{0} A] [Preadditive A] [Linear k A] : DGCat k where
-  Obj := FinModel A
-  Hom K L := homComplex₀ K.toCx L.toCx
-  comp K L N := homComp₀ K.toCx L.toCx N.toCx
-  id K := 𝟙 K.toCx.X
+/-- The full dg category on a small family of finite complexes, with all homological
+degrees of quantum-preserving arrows. The ambient linear category may be large. -/
+def dgCatOn₀ {I : Type} (objects : I → Cx A) : DGCat k where
+  Obj := I
+  Hom K L := homComplex₀ (objects K) (objects L)
+  comp K L N := homComp₀ (objects K) (objects L) (objects N)
+  id K := 𝟙 (objects K).X
   id_deg K := IsHomog.id
   id_closed K := (homDifferential_zero_iff _ IsHomog.id).2 (by simp)
   id_comp K L f := Category.comp_id f
   comp_id K L f := Category.id_comp f
   assoc K L N M f g h := (Category.assoc f g h).symm
+
+/-- A small dg category of finite complexes, using the quantum-preserving arrows.
+All homological degrees are retained; quantum shifts are still objects. -/
+def dgCat₀ {A : Type} [Category.{0} A] [Preadditive A] [Linear k A] : DGCat k :=
+  dgCatOn₀ (fun K : FinModel A => K.toCx)
 
 end Cx
 
