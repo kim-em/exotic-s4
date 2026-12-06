@@ -48,7 +48,7 @@ def deRhamContraction (δ : Derivation k S S) :
   simp [deRhamContraction]
 
 /-- Contraction of an exact one-form is the value of the vector field. -/
-@[simp] theorem deRhamContraction_ι_D (δ : Derivation k S S) (s : S) :
+theorem deRhamContraction_ι_D (δ : Derivation k S S) (s : S) :
     deRhamContraction δ (ExteriorAlgebra.ι S (KaehlerDifferential.D k S s)) =
       algebraMap S (ExteriorAlgebra S Ω[S⁄k]) (δ s) := by
   simp [deRhamContraction]
