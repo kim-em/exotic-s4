@@ -7,11 +7,11 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 /-!
 # Time reversal of Reidemeister clips
 
-R1/R2 clips, including placements and concatenations, have a computed reversed
+R1/R2 and negative R3 clips, including placements and concatenations, have a computed reversed
 movie whose map is the specified homotopy inverse. Morse events are excluded:
 a birth/death is not a homotopy equivalence. Adjoint formulas for Morse events
 require the contravariant degree conventions, not this inverse theorem.
-No R3 event or arbitrary geometric isotopy is supplied by this syntax.
+Other signed R3 variants and arbitrary geometric isotopies remain separate.
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +41,7 @@ end Cx.HEquiv
 
 namespace ReidemeisterEvent
 
-/-- Reverse the actual local R1/R2 event, keeping its exact raw endpoints. -/
+/-- Reverse the actual local Reidemeister event, keeping its exact raw endpoints. -/
 def reverse {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → ReidemeisterEvent E D
   | .r1PositiveRemove => .r1PositiveInsert
   | .r1PositiveInsert => .r1PositiveRemove
@@ -51,6 +51,8 @@ def reverse {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → Reideme
   | .r2AntiparallelInsert => .r2AntiparallelRemove
   | .r2ParallelRemove => .r2ParallelInsert
   | .r2ParallelInsert => .r2ParallelRemove
+  | .r3NegativeForward => .r3NegativeBackward
+  | .r3NegativeBackward => .r3NegativeForward
 
 /-- The event reversal is involutive at the syntactic level. -/
 @[simp] theorem reverse_reverse {C : Type} {D E : Diagram P k C}
@@ -67,6 +69,8 @@ theorem map_reverse_comp {C : Type} {D E : Diagram P k C} :
   | .r2AntiparallelInsert => .of_eq map_antiparallelRoundTrip
   | .r2ParallelRemove => map_parallelBigonRoundTrip
   | .r2ParallelInsert => .of_eq map_parallelRoundTrip
+  | .r3NegativeForward => map_negativeR3LeftRoundTrip
+  | .r3NegativeBackward => map_negativeR3RightRoundTrip
 
 /-- An explicit equivalence containing exactly the event and reversed-event maps. -/
 def timeEquiv {C : Type} {D E : Diagram P k C} (e : ReidemeisterEvent D E) :
@@ -78,7 +82,7 @@ def timeEquiv {C : Type} {D E : Diagram P k C} (e : ReidemeisterEvent D E) :
 
 end ReidemeisterEvent
 
-/-- The R1/R2-only fragment of movies, retaining all contexts. The fragment is
+/-- The invertible Reidemeister fragment of movies, retaining all contexts. The fragment is
 explicit so no invertibility premise is smuggled in for Morse events. -/
 inductive ReversibleClip : {C : Type} → Diagram P k C → Diagram P k C → Type _
   | identity {C : Type} (D : Diagram P k C) : ReversibleClip D D
