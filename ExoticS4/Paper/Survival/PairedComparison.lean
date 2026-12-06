@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
+public import ExoticS4.Lib.Homological.DGCat.RestrictionBound
 public import ExoticS4.Lib.Strict.BarPushforward
 
 /-!
@@ -47,5 +48,39 @@ theorem barMapRight_crossingWord {M M' : C.RightModule} (φ : M.Hom M')
       ((mapRLayerW_gen φ (barStep C L.obj) b _ _).trans
         (congrArg (fun v => layerGen M' (barStep C L.obj) b v (barGen C L.obj b a f x))
           ((φ.app b).sgn_apply m))))
+
+end ExoticS4.DGCat
+
+namespace ExoticS4.Strict.Bimodule
+
+open DGCat
+
+variable {k : Type} [CommRing k] {C D : DGCat k}
+
+/-- The map induced by a change of right coefficient, natural in every arrow
+of the residual category (X 3447–3472). -/
+noncomputable def tensorRightMap (P : Bimodule C D) {M M' : D.RightModule}
+    (φ : M.Hom M') : (P.tensorRight M).Hom (P.tensorRight M') where
+  app c := barMapRight φ (P.left c)
+  natural a b f x :=
+    barMapRight_barMapV φ false (L := P.left b) (L' := P.left a)
+      (fun d => ((P.right d).actR a b).flip f) x
+
+end ExoticS4.Strict.Bimodule
+
+namespace ExoticS4.DGCat
+
+open Strict
+
+variable {k : Type} [Field k] {C D : DGCat k}
+
+/-- Pair a coefficient map after inducing both modules along the same outer
+functor. For X 3447–3472 the right map is induced by the middle diagonal and
+the left input is the exterior representable times the remaining cap. -/
+noncomputable def DGFunctor.pairedRightMap (i : DGFunctor C D)
+    {M M' : C.RightModule} (δ : M.Hom M') (T : C.LeftModule) :
+    GComplex.Hom (barTensor (i.induceRight M) (i.induceLeft T))
+      (barTensor (i.induceRight M') (i.induceLeft T)) :=
+  barMapRight (((Bimodule.diagonal D).restrictTarget i).tensorRightMap δ) (i.induceLeft T)
 
 end ExoticS4.DGCat
