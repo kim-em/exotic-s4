@@ -67,6 +67,58 @@ private theorem exists_pairSource (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
         Module.finrank_prod])).mpr
         htotal)
 
+/-- F l.599–601. In physical source coordinates a transverse still pair is
+unique for its outer time, projection difference and first height. The
+neighbourhood is in the continuation, so nearby core cuts may vary. -/
+theorem exists_stillPair_neighborhood (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
+    (h : A.IsTransverseStillPair s x) :
+    ∃ U ∈ 𝓝 (s, x), ∀ {t : ℝ} {u v : Fin 2 → M}, (t, u) ∈ U → (t, v) ∈ U →
+      A.projection t (u 1) - A.projection t (u 0) =
+        A.projection t (v 1) - A.projection t (v 0) →
+      A.height t (u 0) = A.height t (v 0) → u = v := by
+  obtain ⟨V, hv, inj⟩ := A.exists_pairSource s x h
+  let c (i : Fin 2) := chartAt FlagSourcePlane (x i)
+  let coords (z : ℝ × (Fin 2 → M)) := (z.1, fun i => c i (z.2 i))
+  have hc : ContinuousAt coords (s, x) := continuousAt_fst.prodMk (continuousAt_pi.mpr fun i =>
+    ((c i).continuousAt (mem_chart_source _ _)).comp (f := fun z : ℝ × (Fin 2 → M) => z.2 i)
+      ((continuous_apply i).continuousAt.comp continuousAt_snd))
+  let U := {z | coords z ∈ V ∧ ∀ i, z.2 i ∈ (c i).source}
+  have near : U ∈ 𝓝 (s, x) := (hc.eventually hv).and (eventually_all.mpr fun i =>
+    ((continuous_apply i).comp continuous_snd).continuousAt.eventually
+      ((c i).open_source.mem_nhds (mem_chart_source _ _)))
+  have values {z : ℝ × (Fin 2 → M)} (hz : z ∈ U) :
+      A.pairValues x (coords z) =
+        (fun _ : Fin 1 => A.projection z.1 (z.2 1) - A.projection z.1 (z.2 0),
+          A.height z.1 (z.2 0)) :=
+    Prod.ext (funext fun i => by
+      fin_cases i; simp [pairValues, multipleDifference, coords, c, (c _).left_inv (hz.2 _)])
+      (congrArg (fun p => A.height z.1 p) ((c 0).left_inv (hz.2 0)))
+  exact ⟨U, near, fun {t u v} hu hv diff height =>
+    let he := inj hu.1 hv.1 (Prod.ext rfl ((values hu).trans
+      ((Prod.ext (funext fun _ => diff) height).trans (values hv).symm)))
+    funext fun i => (c i).injOn (hu.2 i) (hv.2 i)
+      (congrArg (fun w : ℝ × (Fin 2 → FlagSourcePlane) => w.2 i) he)⟩
+
+/-- Two tied sites cannot approach a common transverse pair with disjoint
+sources. This checks a repeated-tuple boundary face for arbitrary numbers of
+participating sources, without prescribing continuations of any event track
+(F l.599–601). -/
+theorem eventually_eq_shared_still_pair (A : FlagFamily M) {k : ℕ} (s : ℝ) (x : Fin k → M)
+    (l r : Fin 2 → Fin k) (share : x ∘ l = x ∘ r) (h : A.IsTransverseStillPair s (x ∘ l)) :
+    ∀ᶠ z : ℝ × (Fin k → M) in 𝓝 (s, x),
+      A.projection z.1 (z.2 (l 1)) = A.projection z.1 (z.2 (l 0)) →
+      A.projection z.1 (z.2 (r 1)) = A.projection z.1 (z.2 (r 0)) →
+      A.height z.1 (z.2 (l 0)) = A.height z.1 (z.2 (r 0)) →
+      z.2 ∘ l = z.2 ∘ r :=
+  let ⟨U, hu, uniq⟩ := A.exists_stillPair_neighborhood s (x ∘ l) h
+  let pair (f : Fin 2 → Fin k) (z : ℝ × (Fin k → M)) := (z.1, z.2 ∘ f)
+  have cont (f) : Continuous (pair f) := continuous_fst.prodMk
+    (continuous_pi fun i => (continuous_apply (f i)).comp continuous_snd)
+  have near (f) (hf : x ∘ l = x ∘ f) : ∀ᶠ z in 𝓝 (s, x), pair f z ∈ U :=
+    (cont f).continuousAt.eventually (show U ∈ 𝓝 (s, x ∘ f) from hf ▸ hu)
+  ((near l rfl).and (near r share)).mono fun _ ⟨hl, hr⟩ left right height =>
+    uniq hl hr ((sub_eq_zero.mpr left).trans (sub_eq_zero.mpr right).symm) height
+
 private theorem exists_quadrupleSource (A : FlagFamily M) (q : A.multiple 4)
     (hq : A.IsRegularMultiple q) :
     ∃ U ∈ 𝓝 (q.val.1, sourceChartCenter q.val.2), InjOn (A.multipleDifference q.val.2) U :=

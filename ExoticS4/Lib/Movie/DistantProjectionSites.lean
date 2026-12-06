@@ -1,0 +1,526 @@
+module
+
+public import ExoticS4.Lib.Movie.FlagAtlasTransversality
+import TauCeti.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Data.Set.Card
+
+/-!
+# Separated projection sites on the relative family
+
+F l.599–601. The projected values at distinct active sources can be tested in groups at a
+single outer time. All groups use the same space-time polynomial, even near a source diagonal.
+-/
+
+@[expose] public noncomputable section
+
+namespace ExoticS4.Movie
+
+open Filter Function Set MeasureTheory TauCeti ContinuousLinearMap
+open scoped ContDiff Topology Manifold
+
+variable {ι J : Type*} [Fintype ι] [Fintype J] [Nonempty J] {d : ℕ}
+local notation "E" => EuclideanSpace ℝ ι
+local notation "P" => Fin 3 → FlagPolynomialCoefficients ι d
+
+private def projectedValues (d : ℕ) (b : E → ℝ) (z : J → E) :
+    (Fin 3 → FlagPolynomialCoefficients ι d) →L[ℝ] (J → FlagProjectionSpace) :=
+  pi fun i =>
+    let val (j : Fin 3) := (flagPolynomialEval d b (z i)).comp (proj j)
+    (val 0).prod ((val 1).prod (val 2))
+
+omit [Fintype J] [Nonempty J] in
+private theorem values_apply_motion (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
+    (b : E → ℝ) (a : P) (z : J → ℝ × FlagAmbientSpace) (i : J) :
+    projectedValues d b (e ∘ z) a i = (projectedPolynomialMotion e b a (z i)).1 := by
+  simp [projectedValues, projectedPolynomialMotion, Fin.sum_univ_three]
+
+private theorem prescribe_values {b : E → ℝ} (hb : ContDiff ℝ ∞ b) {z : J → E}
+    (hz : Injective z) (hactive : ∀ i, b (z i) ≠ 0) (budget : Fintype.card J ≤ d + 1)
+    (w : J → ℝ) : ∃ a : FlagPolynomialCoefficients ι d, ∀ i, flagPolynomialEval d b (z i) a = w i :=
+  have pos := Fintype.card_pos (α := J)
+  let order := (Fintype.equivFinOfCardEq (α := J)
+    (show Fintype.card J = (Fintype.card J - 1) + 1 by omega)).symm
+  let ⟨a, ha⟩ := exists_flagPolynomialEval_sameJets (r := 0) (d := d) (by omega)
+    (z ∘ order) (hz.comp order.injective) (hb.of_le (by simp)) (fun i => hactive (order i))
+    (fun i _ => w (order i)) (fun _ => contDiffAt_const)
+  ⟨a, fun i => by simpa [order] using (ha (order.symm i)).apply_eq⟩
+
+/-- Interpolation of values through the cutoff. A frozen slot is permitted
+exactly when its requested perturbation vanishes (F l.587–599). -/
+private theorem prescribe_supported {b : E → ℝ} {z : J → E} (hz : Injective z)
+    (budget : Fintype.card J ≤ d + 1) (w : J → ℝ) (off : ∀ i, b (z i) = 0 → w i = 0) :
+    ∃ a : FlagPolynomialCoefficients ι d, ∀ i, flagPolynomialEval d b (z i) a = w i :=
+  let ⟨a, ha⟩ := prescribe_values (b := fun _ => 1) contDiff_const hz (fun _ => one_ne_zero)
+    budget (fun i => w i / b (z i))
+  ⟨a, fun i =>
+    have eqn : flagPolynomialEval d b (z i) a =
+        b (z i) * flagPolynomialEval d (fun _ => 1) (z i) a := by simp [flagPolynomialEval]
+    (eqn.trans (congrArg (b (z i) * ·) (ha i))).trans
+      (if h : b (z i) = 0 then by simp [h, off i h] else mul_div_cancel₀ (w i) h)⟩
+
+private theorem lift_values {b : E → ℝ} {z : J → E} (hz : Injective z)
+    (budget : Fintype.card J ≤ d + 1) (w : J → FlagProjectionSpace)
+    (off : ∀ i, b (z i) = 0 → w i = 0) : ∃ a : P, projectedValues d b z a = w :=
+  let get := prescribe_supported (b := b) hz budget
+  let ⟨a, ha⟩ := get (fun i => (w i).1) (fun i h => congrArg Prod.fst (off i h))
+  let ⟨c, hc⟩ := get (fun i => (w i).2.1) (fun i h => congrArg (fun v => v.2.1) (off i h))
+  let ⟨g, hg⟩ := get (fun i => (w i).2.2) (fun i h => congrArg (fun v => v.2.2) (off i h))
+  ⟨![a, c, g], funext fun i => Prod.ext (ha i) (Prod.ext (hc i) (hg i))⟩
+
+variable {R X : Type*} [NormedAddCommGroup R] [NormedSpace ℝ R] [FiniteDimensional ℝ R]
+  [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
+
+/-- Dimension and isolation at a zero of the measured equations. Isolation is
+in the full ordered source product, with outer time allowed to vary. -/
+def ProjectionFiberRegular {B : Type*} [TopologicalSpace B] (f : B → R) (time : B → ℝ) (q : B)
+    (dim : ℕ) : Prop :=
+  f q = 0 → Module.finrank ℝ R ≤ dim ∧
+    (dim = Module.finrank ℝ R → (∀ᶠ u in 𝓝 q, f u = 0 → u = q) ∧
+      ∃ clock : R → ℝ, DifferentiableAt ℝ clock 0 ∧ ∀ᶠ u in 𝓝 q, clock (f u) = time u)
+
+omit [FiniteDimensional ℝ R] in
+private theorem ProjectionFiberRegular.of_chart
+    {B C : Type*} [TopologicalSpace B] [TopologicalSpace C]
+    {f : B → R} {g : C → R} {time : B → ℝ} {t : C → ℝ}
+    {chart : B → C} {back : C → B} {x : B} {dim : ℕ}
+    (h : ProjectionFiberRegular g t (chart x) dim) (hc : ContinuousAt chart x)
+    (inv : ∀ᶠ u in 𝓝 x, back (chart u) = u)
+    (eqn : ∀ᶠ u in 𝓝 x, g (chart u) = f u) (clock_eq : ∀ u, t (chart u) = time u) :
+    ProjectionFiberRegular f time x dim := fun zero =>
+  let atZero := h (eqn.self_of_nhds.trans zero)
+  ⟨atZero.1, fun sq =>
+    let ⟨iso, clock, deriv, reads⟩ := atZero.2 sq
+    ⟨((hc.eventually iso).and (inv.and eqn)).mono fun _ ⟨hi, hu, he⟩ hz =>
+        hu.symm.trans ((congrArg back (hi (he.trans hz))).trans inv.self_of_nhds),
+      clock, deriv, ((hc.eventually reads).and eqn).mono fun u ⟨hu, he⟩ =>
+        (congrArg clock he).symm.trans (hu.trans (clock_eq u))⟩⟩
+
+private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
+    {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : Fintype.card J ≤ d + 1)
+    (L : (J → FlagProjectionSpace) →L[ℝ] R) (time : X →L[ℝ] ℝ)
+    (z : X → J → ℝ × FlagAmbientSpace) (U : Set X)
+    (smooth : ∀ x ∈ U, ∀ i, ContDiffAt ℝ ∞ (z · i) x)
+    (distinct : ∀ x ∈ U, Injective (z x))
+    (lift : ∀ x ∈ U, ∀ y, ∃ w, L w = y ∧ ∀ i, b (e (z x i)) = 0 → w i = 0) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ x ∈ U,
+      ProjectionFiberRegular (fun q => L (fun i =>
+        ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1)) time x (Module.finrank ℝ X) := by
+  let F (p : X × P) := L (fun i => (z p.1 i).2.1 + projectedValues d b (e ∘ z p.1) p.2 i)
+  have hs (p : X × P) (hp : p.1 ∈ U) : ContDiffAt ℝ ∞ F p :=
+    L.contDiff.contDiffAt.comp p (contDiffAt_pi.mpr fun i =>
+      let hz := (smooth p.1 hp i).comp p contDiffAt_fst
+      let val (j : Fin 3) := ((contDiff_flagPolynomialEval d hb).contDiffAt.comp p
+        (e.contDiff.contDiffAt.comp p hz)).clm_apply
+          (show ContDiffAt ℝ ∞ (fun t : X × P => t.2 j) p from
+            ((proj (R := ℝ) (φ := fun _ : Fin 3 => FlagPolynomialCoefficients ι d) j).contDiff
+              |>.contDiffAt).comp p contDiffAt_snd)
+      hz.snd.fst.add ((val 0).prodMk ((val 1).prodMk (val 2))))
+  have full (p : X × P) (hp : p.1 ∈ U) : Surjective (fderiv ℝ F p) :=
+    let V := projectedValues d b (e ∘ z p.1)
+    have eqn : (fun a => F (p.1, a)) = fun a => L (fun i => (z p.1 i).2.1) + (L.comp V) a :=
+      funext fun a => L.map_add (fun i => (z p.1 i).2.1) (V a)
+    have hd := fderiv_slice_right ((hs p hp).differentiableAt (by simp))
+    have he := (congrArg (fun f : P → R => fderiv ℝ f p.2) eqn).trans
+      (((L.comp V).hasFDerivAt.const_add _).fderiv)
+    Surjective.of_comp (f := fderiv ℝ F p) (g := inr ℝ X P)
+      (show Surjective ((fderiv ℝ F p).comp (inr ℝ X P)) from
+        hd ▸ he.symm ▸ fun y =>
+          let ⟨w, hw, off⟩ := lift _ hp y
+          let ⟨a, ha⟩ := lift_values (e.injective.comp (distinct _ hp)) budget w off
+          ⟨a, (congrArg L ha).trans hw⟩)
+  have reg := ae_isRegularParameterOn Measure.addHaar (f := F) (U := U ×ˢ univ) (c := 0) (n := ∞)
+    (fun p hp _ => hs p hp.1) (fun p hp _ => full p hp.1) (by simp)
+  have eqn (a : P) (q : X) : F (q, a) = L (fun i =>
+      ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1) := by
+    simp only [F, values_apply_motion, Prod.fst_add]
+  exact reg.mono fun a ha x hx hz =>
+    let smoothF := (hs (x, a) hx).comp x (contDiffAt_id.prodMk (contDiffAt_const (c := a)))
+    have surj : Surjective (fderiv ℝ (fun q => F (q, a)) x) :=
+      (fderiv_slice_left ((hs _ hx).differentiableAt (by simp))).symm ▸
+        (isRegularParameterOn_iff.mp ha) x ⟨hx, trivial⟩ ((eqn a x).trans hz)
+    ⟨LinearMap.finrank_le_finrank_of_surjective (f := (fderiv ℝ (fun q => F (q, a)) x).toLinearMap)
+        surj, fun dim =>
+      let ⟨T, hT⟩ := (isInvertible_iff_surjective_of_finrank_eq dim).mpr surj
+      have hd : HasStrictFDerivAt (fun q => F (q, a)) (T : X →L[ℝ] R) x :=
+        smoothF.hasStrictFDerivAt (hT.symm ▸ (smoothF.differentiableAt (by simp)).hasFDerivAt)
+          (by simp)
+      let clock := time ∘ hd.localInverse _ _ _
+      ⟨hd.eventually_left_inverse.mono fun u hu zero => hu.symm.trans
+        ((congrArg _ (((eqn a u).trans zero).trans ((eqn a x).trans hz).symm)).trans
+          hd.localInverse_apply_image),
+        clock, ((eqn a x).trans hz) ▸
+          time.differentiableAt.comp _ hd.to_localInverse.differentiableAt,
+        hd.eventually_left_inverse.mono fun u hu =>
+          (congrArg clock (eqn a u)).symm.trans (congrArg time hu)⟩⟩
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+  [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+
+set_option maxHeartbeats 600000 in
+-- Elaboration transfers the varying tuple of finite source charts to the physical product.
+/-- F l.587–601. For almost every S3-01d coefficient, a surjective system of
+linear equations on the actual projected positions has no solution on the core
+when the number of rows exceeds the common time and source dimensions, and
+the active slots alone span the rows. Frozen slots can occur at cutoff boundaries. -/
+theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
+    (budget : Fintype.card J ≤ d + 1) (L : (J → FlagProjectionSpace) →L[ℝ] R) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ (s : ℝ) (x : J → M), Injective x →
+      (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 → w i = 0) →
+      ProjectionFiberRegular (fun q : ℝ × (J → M) => L (fun i =>
+        let y := A.embed q.1 (q.2 i)
+        (y + projectedPolynomialMotion e b a (q.1, y)).1)) Prod.fst (s, x)
+          (1 + 2 * Fintype.card J) := by
+  classical
+  let c := chartAt FlagSourcePlane (M := M)
+  obtain ⟨t, _, cover⟩ := A.compact_core.elim_nhds_subcover (fun p => (c p).source)
+    (fun p _ => (c p).open_source.mem_nhds (mem_chart_source _ _))
+  let B := ℝ × (J → FlagSourcePlane)
+  let src (j : J → t) (q : B) (i : J) := (c (j i)).symm (q.2 i)
+  let z (j : J → t) (q : B) (i : J) := (q.1, A.embed q.1 (src j q i))
+  let U (j : J → t) := {q : B | (∀ i, q.2 i ∈ (c (j i)).target) ∧
+    Injective (src j q) ∧ ∀ y, ∃ w, L w = y ∧ ∀ i, b (e (z j q i)) = 0 → w i = 0}
+  have smooth (j : J → t) (q : B) (hq : q ∈ U j) (i : J) : ContDiffAt ℝ ∞ (z j · i) q :=
+    let φ := c (j i)
+    have ho := isOpen_univ.prod φ.open_target
+    have hc := (contDiffOn_family_chart A.smooth (j i : M)).contDiffAt
+      (ho.mem_nhds (show (q.1, q.2 i) ∈ univ ×ˢ φ.target from ⟨trivial, hq.1 i⟩))
+    contDiffAt_fst.prodMk (hc.comp q (contDiffAt_fst.prodMk
+      ((proj (R := ℝ) (φ := fun _ : J => FlagSourcePlane) i).contDiff.contDiffAt.comp q
+        contDiffAt_snd)))
+  have hdim : Module.finrank ℝ B = 1 + 2 * Fintype.card J := by
+    simp [B, FlagSourcePlane, Module.finrank_prod, Module.finrank_pi_fintype, Nat.mul_comm]
+  have allCharts := ae_all_iff.mpr fun j : J → t => ae_regular_on_chart e hb budget L (fst ℝ ℝ _)
+    (z j) (U j) (smooth j)
+    (fun q hq _ _ h => hq.2.1 ((A.embedding q.1).injective (congrArg Prod.snd h)))
+    (fun _ h => h.2.2)
+  exact allCharts.mono fun a ha s x inj core active =>
+    let pick i := mem_iUnion₂.mp (cover (core i))
+    let j : J → t := fun i => ⟨(pick i).choose, (pick i).choose_spec.choose⟩
+    have mem (i) : x i ∈ (c (j i)).source := (pick i).choose_spec.choose_spec
+    let q : B := (s, fun i => c (j i) (x i))
+    have eqSrc : src j q = x := funext fun i => (c (j i)).left_inv (mem i)
+    have hu : q ∈ U j := ⟨fun i => (c (j i)).map_source (mem i), eqSrc.symm ▸ inj,
+      by simpa only [z, eqSrc] using active⟩
+    let coords (v : ℝ × (J → M)) : B := (v.1, fun i => c (j i) (v.2 i))
+    have tend (i : J) : ContinuousAt (fun v : ℝ × (J → M) => v.2 i) (s, x) :=
+      (continuous_apply i).continuousAt.comp continuousAt_snd
+    have hc : ContinuousAt coords (s, x) := continuousAt_fst.prodMk (continuousAt_pi.mpr
+      fun i => (show ContinuousAt (fun v : ℝ × (J → M) => c (j i) (v.2 i)) (s, x) from
+        ((c (j i)).continuousAt (mem i)).comp (f := fun v : ℝ × (J → M) => v.2 i) (tend i)))
+    have back : ∀ᶠ v : ℝ × (J → M) in 𝓝 (s, x), src j (coords v) = v.2 :=
+      (Filter.eventually_all.mpr fun i => (tend i).eventually
+        ((c (j i)).eventually_left_inverse (mem i))).mono fun _ hi => funext hi
+    hdim ▸ (ha j q hu).of_chart (chart := coords) (back := fun w => (w.1, src j w)) hc
+      (back.mono fun _ he => Prod.ext rfl he)
+      (back.mono fun v he => congrArg (fun y : J → M => L (fun i =>
+        (A.embed v.1 (y i) + projectedPolynomialMotion e b a (v.1, A.embed v.1 (y i))).1)) he)
+      (fun _ => rfl)
+
+/-- The two still coordinates and physical height in the chosen flag. -/
+def flagCoordinate : Fin 3 → FlagProjectionSpace →L[ℝ] ℝ :=
+  ![fst ℝ ℝ _, (fst ℝ ℝ ℝ).comp (snd ℝ ℝ _), (snd ℝ ℝ ℝ).comp (snd ℝ ℝ _)]
+
+/-- For each coordinate choose an anchor for each source. Idempotence means
+all members of a block use the same anchor. Different coordinates can use
+different blocks, as when imposing a height tie at distant sites (F l.599–601). -/
+abbrev ProjectionAnchors (k : ℕ) := Fin 3 → Fin k → Fin k
+
+/-- One scalar difference for each non-anchor, with no row for the anchor itself. -/
+abbrev ProjectionAnchors.Row {k : ℕ} (g : ProjectionAnchors k) :=
+  {p : Fin 3 × Fin k // g p.1 p.2 ≠ p.2}
+
+/-- Differences of the measured coordinates against their chosen anchors. -/
+def projectionRows {k : ℕ} (g : ProjectionAnchors k) :
+    (Fin k → FlagProjectionSpace) →L[ℝ] (g.Row → ℝ) :=
+  let val (i : Fin k) := proj (R := ℝ) (φ := fun _ : Fin k => FlagProjectionSpace) i
+  pi fun p => (flagCoordinate p.val.1).comp (val p.val.2 - val (g p.val.1 p.val.2))
+
+private theorem lift_projectionRows {k : ℕ} (g : ProjectionAnchors k)
+    (hg : ∀ j i, g j (g j i) = g j i) (y : g.Row → ℝ) :
+    ∃ w, projectionRows g w = y ∧ ∀ i, (∀ j, g j i = i) → w i = 0 :=
+  let read (j : Fin 3) (i : Fin k) := if h : g j i ≠ i then y ⟨(j, i), h⟩ else 0
+  let w (i : Fin k) : FlagProjectionSpace := (read 0 i, read 1 i, read 2 i)
+  have coord (j : Fin 3) (i : Fin k) : flagCoordinate j (w i) = read j i := by
+    fin_cases j <;> rfl
+  ⟨w, funext fun p => by
+      simp [projectionRows, coord, read, p.property, hg _ _],
+    fun i h => by simp [w, read, h]⟩
+
+/-- Regularity of all coordinate partitions on the physical core, through the
+interpolation degree budget. Frozen sources may serve as anchors. At equality
+of dimensions the *ordered configuration* is isolated in the full continuation. -/
+def RegularProjectionTies (project : ℝ → M → FlagProjectionSpace) (core : Set M)
+    (active : ℝ → M → Prop) (d : ℕ) : Prop :=
+  ∀ (k : ℕ), 0 < k → k ≤ d + 1 → ∀ (g : ProjectionAnchors k), (∀ j i, g j (g j i) = g j i) →
+    ∀ (s : ℝ) (x : Fin k → M), Injective x → (∀ i, x i ∈ core) →
+    (∀ j i, g j i ≠ i → active s (x i)) →
+    ProjectionFiberRegular (fun q : ℝ × (Fin k → M) =>
+      projectionRows g (fun i => project q.1 (q.2 i)))
+      Prod.fst (s, x) (1 + 2 * k)
+
+/-- F l.587–601. All coordinate partitions, with varying arity, are tested on
+one coefficient. This includes height ties across distant sites, equality of
+full projections within a site, and overlaps of such tests. -/
+theorem FlagFamily.ae_regularProjectionTies (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b) :
+    ∀ᵐ a : P ∂Measure.addHaar,
+      RegularProjectionTies (fun s p =>
+        (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
+        A.core (fun s p => b (e (s, A.embed s p)) ≠ 0) d :=
+  ae_all_iff.mpr fun (k : ℕ) => ae_all_iff.mpr fun (hk : 0 < k) =>
+    ae_all_iff.mpr fun (budget : k ≤ d + 1) => ae_all_iff.mpr fun (g : ProjectionAnchors k) =>
+    ae_all_iff.mpr fun (hg : ∀ j i, g j (g j i) = g j i) =>
+      haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+      (A.ae_regular_projected_values e hb (d := d) (by simpa using budget) (projectionRows g)).mono
+        fun a ha s x inj core active => by
+          simpa only [Fintype.card_fin] using ha s x inj core (fun y =>
+            let ⟨w, hw, off⟩ := lift_projectionRows g hg y
+            ⟨w, hw, fun i hi => off i (fun j => by_contra fun hn => active j i hn hi)⟩)
+
+/-- The countable jet atlas and all coordinate-partition tests hold on one
+displaced embedding. Each actual value test is derived from source charts;
+only the extra atlas uses the supplied independent-jet ranks (F l.587–601). -/
+theorem FlagFamily.exists_relative_family_regularProjectionTies
+    {I : Type*} [Countable I] (A : FlagFamily M) {r : ℕ} (C : I → FlagJetChart ι r d 3)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {W : Set (ℝ × FlagAmbientSpace)}
+    (ho : IsOpen W) (hc : IsCompact (closure W)) (hend : closure W ⊆ Ioo (0 : ℝ) 1 ×ˢ univ)
+    (hW : ∀ i, ∀ p ∈ (C i).domain, ∀ j, e.symm ((C i).centers p.1 j) ∈ W)
+    (hR : ∀ i, (C i).RegularEquation) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (b : E → ℝ) (a : P) (A' : FlagFamily M),
+      (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+      RegularProjectionTies A'.projection A'.core (fun s p => (s, A.embed s p) ∈ W) d ∧
+      (∀ k ≤ 5, ∀ z, ‖iteratedFDeriv ℝ k (projectedPolynomialMotion e b a) z‖ < ε) ∧
+      A'.core = A.core ∧
+      (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
+      (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
+  let test b := {a : P | (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+    RegularProjectionTies (fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
+      A.core (fun s p => (s, A.embed s p) ∈ W) d}
+  have good b (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W) : ∀ᵐ a ∂Measure.addHaar,
+      a ∈ test b :=
+    (FlagJetChart.ae_regular_atlas C e hb hs hW hR).and
+      (show ∀ᵐ a : P ∂Measure.addHaar, _ from by
+        simpa only [← hs, mem_support, comp_apply] using A.ae_regularProjectionTies (d := d) e hb)
+  obtain ⟨b, a, A', h, geom⟩ := A.exists_relative_polynomial_family e ho hc hend test
+    (fun b hb hs _ => good b hb hs) hε
+  have eqn : A'.projection = fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1 :=
+    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
+  exact ⟨b, a, A', h.1, eqn.symm ▸ geom.2.1.symm ▸ h.2, geom⟩
+
+namespace ProjectionAnchors
+
+/-- The kernel consists exactly of the requested physical coordinate equalities. -/
+theorem rows_eq_zero_iff {k : ℕ} (g : ProjectionAnchors k) (v : Fin k → FlagProjectionSpace) :
+    projectionRows g v = 0 ↔ ∀ j i, flagCoordinate j (v i) = flagCoordinate j (v (g j i)) :=
+  ⟨fun h j i => if he : g j i = i then congrArg (fun k => flagCoordinate j (v k)) he.symm
+    else sub_eq_zero.mp
+    (show flagCoordinate j (v i) - flagCoordinate j (v (g j i)) = 0 from by
+      simpa [projectionRows] using congrFun h ⟨(j, i), he⟩),
+    fun h => funext fun p => by simp [projectionRows, h p.val.1 p.val.2]⟩
+
+/-- The two groups of four may be at different movie heights (two MM10s). -/
+def twoQuadruples : ProjectionAnchors 8 := fun _ i => if i < 4 then 0 else 4
+
+/-- Two triples at the same movie height. The still coordinates can differ. -/
+def tiedTriples : ProjectionAnchors 6 := fun j i => if j = 2 ∨ i < 3 then 0 else 3
+
+/-- Two exchanges of disjoint pairs of triples at arbitrary heights. -/
+def twoTripleExchanges : ProjectionAnchors 12 := fun j i =>
+  if j = 2 then (if i < 6 then 0 else 6)
+  else if i < 3 then 0 else if i < 6 then 3 else if i < 9 then 6 else 9
+
+/-- Three distinct triple sites tied at one height. This is the shared-site
+case for two exchanges. Listing the common triple once is essential. -/
+def threeTiedTriples : ProjectionAnchors 9 := fun j i =>
+  if j = 2 ∨ i < 3 then 0 else if i < 6 then 3 else 6
+
+/-- One MM10 simultaneous with an exchange of two distant triples. -/
+def quadrupleAndExchange : ProjectionAnchors 10 := fun j i =>
+  if i < 4 then 0 else if j = 2 ∨ i < 7 then 4 else 7
+
+end ProjectionAnchors
+
+namespace RegularProjectionTies
+
+omit [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+
+variable {A : FlagFamily M} {active : ℝ → M → Prop} {d : ℕ}
+
+/-- A partition with excess rows cannot occur on the measured family (F l.599–601). -/
+theorem exclude (h : RegularProjectionTies A.projection A.core active d)
+    {k : ℕ} (hk : 0 < k) (budget : k ≤ d + 1)
+    (g : ProjectionAnchors k) (hg : ∀ j i, g j (g j i) = g j i)
+    (excess : 1 + 2 * k < Fintype.card g.Row) {s : ℝ} {x : Fin k → M}
+    (inj : Injective x) (core : ∀ i, x i ∈ A.core) (movable : ∀ j i, g j i ≠ i → active s (x i)) :
+    projectionRows g (fun i => A.projection s (x i)) ≠ 0 := fun zero =>
+  (not_le.mpr excess) (by simpa only [Module.finrank_fintype_fun_eq_card] using
+    (h k hk budget g hg s x inj core movable zero).1)
+
+/-- Two disjoint quadruples cannot occur at one outer time, even at different
+heights. Slot 0 or 4 can be a protected sheet in its group (F l.599–601). -/
+theorem no_two_quadruples (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 8 ≤ d + 1) {s : ℝ} {x : Fin 8 → M}
+    (inj : Injective x) (core : ∀ i, x i ∈ A.core)
+    (movable : ∀ i, i ≠ 0 → i ≠ 4 → active s (x i))
+    (incident : ∀ i, A.projection s (x i) = A.projection s (x (if i < 4 then 0 else 4))) :
+    False :=
+  h.exclude (by decide) budget .twoQuadruples (by decide) (by decide) inj core
+    (fun _ i hi => movable i (fun eq => hi (eq ▸ rfl)) (fun eq => hi (eq ▸ rfl)))
+    ((ProjectionAnchors.rows_eq_zero_iff _ _).mpr fun j i =>
+      congrArg (flagCoordinate j) (incident i))
+
+/-- Five distinct active sources cannot project to a single point on the
+selected physical family (F l.599–601). Source zero may be protected. -/
+theorem no_five_at_one_site (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 5 ≤ d + 1) {s : ℝ} {x : Fin 5 → M} (inj : Injective x) (core : ∀ i, x i ∈ A.core)
+    (movable : ∀ i, i ≠ 0 → active s (x i))
+    (hit : ∀ i, A.projection s (x i) = A.projection s (x 0)) :
+    False :=
+  h.exclude (g := fun _ _ => 0) (by decide) budget (fun _ _ => rfl) (by decide) inj core
+    (fun _ _ hi => movable _ hi.symm) ((ProjectionAnchors.rows_eq_zero_iff _ _).mpr
+      fun c i => congrArg (flagCoordinate c) (hit i))
+
+/-- At a common outer time two active quadruples have the same unordered
+sources. Disjoint groups violate the joint row bound. An overlap in different
+source sets produces an actual quintuple on their common projection (F l.599–601). -/
+theorem quadruple_sources_eq (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 8 ≤ d + 1) {s : ℝ} {x y : Fin 4 → M} (hx : (s, x) ∈ A.multiple 4)
+    (hy : (s, y) ∈ A.multiple 4) (cx : ∀ i, x i ∈ A.core) (cy : ∀ i, y i ∈ A.core)
+    (ax : ∀ i, active s (x i)) (ay : ∀ i, active s (y i)) : range x = range y := by
+  classical
+  have common : A.projection s (x 0) = A.projection s (y 0) :=
+    by_contra fun ne =>
+      let u := Fin.append x y
+      have dis : Injective u := Fin.append_injective_iff.mpr ⟨hx.1, hy.1, fun i j eq =>
+        ne ((hx.2 0 i).trans ((congrArg (A.projection s) eq).trans (hy.2 j 0)))⟩
+      have core : ∀ i, u i ∈ A.core := Fin.addCases
+        (fun i => by simpa only [u, Fin.append_left] using cx i)
+        (fun i => by simpa only [u, Fin.append_right] using cy i)
+      have act : ∀ i, active s (u i) := Fin.addCases
+        (fun i => by simpa only [u, Fin.append_left] using ax i)
+        (fun i => by simpa only [u, Fin.append_right] using ay i)
+      have first : u 0 = x 0 := rfl
+      have second : u 4 = y 0 := rfl
+      have rightIndex : ∀ i : Fin 4, ¬ Fin.natAdd 4 i < 4 := by decide
+      h.no_two_quadruples budget dis core (fun i _ _ => act i) (fun i =>
+        Fin.addCases (m := 4) (n := 4) (motive := fun i =>
+          A.projection s (u i) = A.projection s (u (if i < 4 then 0 else 4)))
+          (fun j => by simpa only [ite_eq_left (show Fin.castAdd 4 j < 4 from j.isLt), first,
+            u, Fin.append_left] using hx.2 j 0)
+          (fun j => by simpa only [ite_eq_right (rightIndex j), second,
+            u, Fin.append_right] using hy.2 j 0) i)
+  have sub : range y ⊆ range x := fun _ ⟨j, hj⟩ => hj ▸ by_contra fun out =>
+    let w := Fin.cons (y j) x
+    have core : ∀ i, w i ∈ A.core := Fin.cases (cy j) cx
+    have act : ∀ i, active s (w i) := Fin.cases (ay j) ax
+    h.no_five_at_one_site (by omega) (Fin.cons_injective_of_injective out hx.1) core
+      (fun i _ => act i) (Fin.cases rfl (fun i => (hx.2 i 0).trans (common.trans (hy.2 0 j))))
+  exact (eq_of_subset_of_ncard_le sub (by
+    simp only [ncard_range_of_injective hx.1, ncard_range_of_injective hy.1, le_refl])
+    (finite_range x)).symm
+
+/-- The separation assertion of GM.3 restricted to measured all-active MM10
+events on the compact core. Reordering the four participating sheets leaves
+the exceptional point unchanged (F l.599–601). -/
+theorem quadruple_eq_of_time_eq (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 8 ≤ d + 1) {p q : ExceptionalPoint A} (hp : p.kind = .quadruple)
+    (hq : q.kind = .quadruple) (time : p.parameter = q.parameter)
+    (ap : ∀ i ∈ p.sources, active p.parameter i) (aq : ∀ i ∈ q.sources, active q.parameter i) :
+    p = q := by
+  obtain ⟨⟨s, height, sources, nonempty, core, heights⟩, interval, kind, evt⟩ := p
+  obtain ⟨⟨t, height', sources', _, core', heights'⟩, _, kind', evt'⟩ := q
+  change kind = .quadruple at hp
+  change kind' = .quadruple at hq
+  change s = t at time
+  subst kind kind' t
+  obtain ⟨⟨⟨sx, x⟩, hx⟩, ex, lx, _⟩ := evt
+  obtain ⟨⟨⟨sy, y⟩, hy⟩, ey, ly, _⟩ := evt'
+  change sx = s at ex
+  change sy = s at ey
+  have sxset : (sources : Set M) = range x := lx.1
+  have syset : (sources' : Set M) = range y := ly.1
+  have xin (i) : x i ∈ (sources : Set M) := sxset.symm ▸ mem_range_self i
+  have yin (i) : y i ∈ (sources' : Set M) := syset.symm ▸ mem_range_self i
+  have rangeEq := h.quadruple_sources_eq (s := s) (x := x) (y := y) budget (ex ▸ hx) (ey ▸ hy)
+    (fun i => core (xin i)) (fun i => core' (yin i))
+    (fun i => ap _ (xin i)) (fun i => aq _ (yin i))
+  have sets : sources = sources' := Finset.coe_injective (sxset.trans (rangeEq.trans syset.symm))
+  subst sources'
+  obtain ⟨i, hi⟩ := nonempty
+  have hh := (heights i hi).symm.trans (heights' i hi)
+  cases hh
+  rfl
+
+/-- At a tie of two distinct triple sites, the simultaneous vertical and
+horizontal incidences isolate the actual ordered tuple in the full source
+product. All nearby ordered tuples are tested, including other core cuts
+and choices of the neighbourhoods of the two sites (F l.599–601). -/
+theorem isolated_triple_exchange (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 6 ≤ d + 1) {s : ℝ} {x : Fin 6 → M} (inj : Injective x) (core : ∀ i, x i ∈ A.core)
+    (movable : ∀ i, i ≠ 0 → active s (x i)) :
+    let eqn (z : ℝ × (Fin 6 → M)) := projectionRows .tiedTriples (fun i => A.projection z.1 (z.2 i))
+    eqn (s, x) = 0 → ∀ᶠ z in 𝓝 (s, x), eqn z = 0 → z = (s, x) := fun zero =>
+  ((h 6 (by decide) budget .tiedTriples (by decide) s x inj core
+    (fun j i hi => movable i (fun eq => hi (eq ▸
+      show ProjectionAnchors.tiedTriples j 0 = 0 by simp [ProjectionAnchors.tiedTriples]))) zero).2
+    (by rw [Module.finrank_fintype_fun_eq_card]; decide)).1
+
+private def tripleGapRows : ℝ →L[ℝ] (ProjectionAnchors.tiedTriples.Row → ℝ) :=
+  pi fun p => if p.val.1 = 2 ∧ 3 ≤ p.val.2 then ContinuousLinearMap.id ℝ ℝ else 0
+
+private theorem triple_rows (u v : FlagProjectionSpace) :
+    projectionRows .tiedTriples (fun i => if i < 3 then u else v) =
+      tripleGapRows (v.2.2 - u.2.2) := by
+  funext ⟨⟨j, i⟩, hi⟩
+  by_cases hj : j = 2 <;> by_cases hl : i < 3 <;>
+    simp [projectionRows, ProjectionAnchors.tiedTriples, tripleGapRows, hj, hl,
+      not_lt.mp, not_le_of_gt, flagCoordinate]
+
+/-- On two continued triples on the selected family, the physical height
+difference has a simple zero. Only continuity of the source tracks and
+differentiability of their scalar height difference are used. This supplies
+the transverse height test for an R3–R3 exchange (F l.599–601). -/
+theorem transverse_triple_exchange (h : RegularProjectionTies A.projection A.core active d)
+    (budget : 6 ≤ d + 1) {s : ℝ} (x : ℝ → Fin 6 → M) (cont : ContinuousAt x s)
+    (inj : Injective (x s)) (core : ∀ i, x s i ∈ A.core) (movable : ∀ i, i ≠ 0 → active s (x s i))
+    (triples : ∀ᶠ t in 𝓝 s, ∀ i, A.projection t (x t i) =
+      if i < 3 then A.projection t (x t 0) else A.projection t (x t 3)) :
+    let gap t := A.height t (x t 3) - A.height t (x t 0)
+    gap s = 0 → DifferentiableAt ℝ gap s → deriv gap s ≠ 0 := by
+  let gap t := A.height t (x t 3) - A.height t (x t 0)
+  let eqn (z : ℝ × (Fin 6 → M)) := projectionRows .tiedTriples (fun i => A.projection z.1 (z.2 i))
+  have measured : ∀ᶠ t in 𝓝 s, eqn (t, x t) = tripleGapRows (gap t) :=
+    triples.mono fun t ht => (congrArg (projectionRows .tiedTriples) (funext ht)).trans
+      (triple_rows _ _)
+  change gap s = 0 → DifferentiableAt ℝ gap s → deriv gap s ≠ 0
+  intro zero smooth
+  have reg := h 6 (by decide) budget .tiedTriples (by decide) s (x s) inj core
+    (fun j i hi => movable i (fun eq => hi (eq ▸
+      show ProjectionAnchors.tiedTriples j 0 = 0 by simp [ProjectionAnchors.tiedTriples])))
+    (measured.self_of_nhds.trans ((congrArg tripleGapRows zero).trans tripleGapRows.map_zero))
+  obtain ⟨clock, derivClock, reads⟩ := (reg.2
+    (by rw [Module.finrank_fintype_fun_eq_card]; decide)).2
+  let read := clock ∘ tripleGapRows
+  have inverse : read ∘ gap =ᶠ[𝓝 s] id :=
+    (((continuousAt_id.prodMk cont).eventually reads).and measured).mono fun _ ⟨hc, hm⟩ =>
+      (congrArg clock hm).symm.trans hc
+  have hd : DifferentiableAt ℝ read (gap s) :=
+    (((congrArg tripleGapRows zero).trans tripleGapRows.map_zero).symm ▸ derivClock).comp
+      (gap s) tripleGapRows.differentiableAt
+  exact fun hz => one_ne_zero ((deriv_id s).symm.trans (inverse.deriv_eq.symm.trans
+    ((deriv_comp s hd smooth).trans (by rw [hz, mul_zero]))))
+
+/-- The source counts for overlaps of pure triple exchanges. All three are
+excluded by `exclude` on their respective active configurations (F l.599–601). -/
+theorem excess_simultaneous_triple_sites :
+    1 + 2 * 9 < Fintype.card ProjectionAnchors.threeTiedTriples.Row ∧
+    1 + 2 * 10 < Fintype.card ProjectionAnchors.quadrupleAndExchange.Row ∧
+    1 + 2 * 12 < Fintype.card ProjectionAnchors.twoTripleExchanges.Row := by decide
+
+end RegularProjectionTies
+
+end ExoticS4.Movie
