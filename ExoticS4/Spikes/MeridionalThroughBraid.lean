@@ -24,7 +24,9 @@ open scoped unitInterval
 /-- The two ordered transverse positions along the longitude. The fixed
 opposite signs distinguish the two strands (X 1748–1756). -/
 structure TwoStrands where
+  /-- The positively cooriented foot along the longitude. -/
   positive : C(Circle, Disk)
+  /-- The negatively cooriented foot along the longitude. -/
   negative : C(Circle, Disk)
   disjoint : ∀ z, positive z ≠ negative z
 

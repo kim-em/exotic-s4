@@ -23,6 +23,7 @@ variable {k : Type} [CommRing k] {C : DGCat k}
 
 /-- The degree-(1,0) perturbation of a disk complex in F 1628–1631. -/
 structure Twist (a : C.Obj) where
+  /-- The perturbing endomorphism added to the original disk differential. -/
   entry : (C.Hom a a).V
   degree : entry ∈ (C.Hom a a).deg 1 0
 
