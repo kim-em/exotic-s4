@@ -47,6 +47,26 @@ theorem matchedFree_commutator {a b : SL₂} {x X Y Z : K} (hX : tr a = X) (hx :
   have hz : 2 * (2 * (tr (a * b * a⁻¹ * b⁻¹) - Y)) = 0 := by linear_combination -hf
   exact (mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left h2)).resolve_left h2
 
+omit [IsAlgClosed K] in
+/-- The theta word on the represented handlebody inherits its independent
+trace triple from the four ordinary matched coordinates (X l.1623–1629). -/
+theorem matchedFree_thetaTraces (ρ : ∀ i, B.H i →* SL₂) {x y X Y Z : K}
+    (m : PolygonMatched B (fun i g => tr (ρ i g)) ![x, y, X, Y])
+    (hZ : Z = 2 * tr (ρ 2 (B.selfA 2 * B.selfB 2)) - X * x)
+    (he : Z ^ 2 = (X ^ 2 - 4) * (x ^ 2 - 4) + 4 * (Y - 2))
+    (hgen : AlgebraicIndependent F ![x, y, X, Y]) (h2 : (2 : K) ≠ 0) :
+    let a := ρ 2 (B.selfA 2)
+    let b := ρ 2 (B.selfB 2)
+    AlgebraicIndependent F ![tr a, tr b, tr (a * b⁻¹)] := by
+  apply thetaTraces_independent
+  rw [map_mul] at hZ
+  rw [matchedFree_commutator m.p2.2 m.p0.2.1 hZ he h2, m.p2.2, m.p0.2.1]
+  let j : Fin 3 → Fin 4 := ![2, 0, 3]
+  have h := hgen.comp j (by decide : Function.Injective (![2, 0, 3] : Fin 3 → Fin 4))
+  convert h using 1
+  funext i
+  fin_cases i <;> rfl
+
 /-- On the two free pairs in the knot bars and the handlebody constituent of
 bar 45 the matching equations themselves supply the commutator exclusions.
 The only genericity input is the independent ordinary polygon coordinates

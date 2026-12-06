@@ -113,6 +113,43 @@ theorem exists_dense_companion {p : ℕ} (hp : Odd p) {z : K}
     (fun e => hW (e ▸ (isAlgebraic_natCast 2).add (halg.add halg.inv)))
   exact ⟨ρ, hμ, hr, hl, companion_constituentDense hp hzp hn ρ (hμ ▸ hW) hr hi⟩
 
+private theorem dense_signed_projection {Q : Type*} [Group Q] (q : G →* Q)
+    (hq : Function.Surjective q) (τ : Q →* SL₂) (χ : G →* ℤˣ) (u v : Q)
+    (hu : Transcendental F (tr (τ u) ^ 2)) (hv : tr (τ v) ≠ 0)
+    (hc : tr (τ (u * v * u⁻¹ * v⁻¹)) ≠ 2) : ConstituentDense (signTwist χ (τ.comp q)) := by
+  obtain ⟨a, rfl⟩ := hq u
+  obtain ⟨b, rfl⟩ := hq v
+  apply signTwist_constituentDense (F := F) (τ.comp q) χ a b hu hv
+  simpa only [MonoidHom.comp_apply, map_mul, map_inv] using hc
+
+/-- A single active satellite representation realizes both dense restrictions.
+The test words may be chosen directly in the filled group since the slope
+projection is surjective (X l.1195–1204). -/
+theorem exists_active_satellite_dense_restrictions (mJ lJ : G) {p : ℕ} (hp : Odd p)
+    (χ : G →* ℤˣ) (hm : χ mJ = -1) (hl : χ lJ = 1) (τ : TwistSlopeGroup mJ lJ p →* SL₂)
+    {z : K} (hzp : z ^ p = -1) (hz : z ≠ -1) (hn : (2 : K) ≠ 0)
+    (hW : Transcendental F (tr (τ (twistSlopeProjection mJ lJ p lJ)) ^ 2))
+    (u v : TwistSlopeGroup mJ lJ p) (hu : Transcendental F (tr (τ u) ^ 2))
+    (hv : tr (τ v) ≠ 0) (hc : tr (τ (u * v * u⁻¹ * v⁻¹)) ≠ 2) :
+    ∃ σ : ActiveSatellite mJ lJ p →* SL₂,
+      let iL := link mJ lJ (companionMeridian p) (companionLongitude p)
+      let iT := companion mJ lJ (companionMeridian p) (companionLongitude p)
+      σ.comp iL = signTwist χ (τ.comp (twistSlopeProjection mJ lJ p)) ∧
+        tr (σ (iT (PresentedGroup.of 1))) = z + z⁻¹ ∧
+        ConstituentDense (σ.comp iL) ∧ ConstituentDense (σ.comp iT) := by
+  have ha : IsAlgebraic F z := IsAlgebraic.of_pow hp.pos
+    (hzp ▸ (isAlgebraic_one (R := F) (A := K)).neg)
+  obtain ⟨σ, hL, β, hT, hμ, hr, _, hi⟩ :=
+    exists_active_satellite_of_twist_filling mJ lJ hp χ hm hl τ hzp hz
+      (fun e => hW (e ▸ isAlgebraic_natCast 4))
+      (fun e => hW (e ▸ (isAlgebraic_natCast 2).add (ha.add ha.inv)))
+  refine ⟨σ, hL, ?_, ?_, ?_⟩
+  · exact (congrArg tr (DFunLike.congr_fun hT (PresentedGroup.of 1))).trans hr
+  · rw [hL]
+    exact dense_signed_projection (twistSlopeProjection mJ lJ p) (QuotientGroup.mk'_surjective _)
+      τ χ u v hu hv hc
+  · rw [hT]
+    exact companion_constituentDense hp hzp hn β (hμ ▸ hW) hr hi
 
 /-- The generic double-twist construction gives a dense pair at any prescribed
 transcendental word trace. This supplies the filled-knot witnesses before
