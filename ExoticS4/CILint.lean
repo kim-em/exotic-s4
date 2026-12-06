@@ -19,6 +19,7 @@ import ExoticS4.Lib.Annular.CutRadii
 import ExoticS4.Lib.Annular.CyclicRecut
 import ExoticS4.Lib.Annular.Defect
 import ExoticS4.Lib.Annular.DerivedModules
+import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.GradedArc
 import ExoticS4.Lib.Annular.Heart
