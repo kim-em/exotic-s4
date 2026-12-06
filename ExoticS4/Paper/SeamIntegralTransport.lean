@@ -4,6 +4,8 @@ public import ExoticS4.Paper.SeamCylinderCuts
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
 # Good reduction of the two fixed page cylinders
@@ -72,25 +74,64 @@ theorem exists_cleared {x y : V}
     natAbs_nsmul_eq_zero.mpr ((zsmul_sub _ _ _).trans (sub_eq_zero.mpr
       (by simpa only [one_smul, Submonoid.smul_def] using hn)))⟩⟩
 
+/-- Rationalize the underlying abelian group of integral page cohomology. -/
+abbrev RationalPageGroup (A : Type) [AddCommGroup A] := LocalizedModule (nonZeroDivisors ℤ) A
+
+/-- Map an integral class to its rationalization using integer multiples
+in the underlying abelian group. -/
+abbrev toRationalPage (x : V) : RationalPageGroup V :=
+  LocalizedModule.mkLinearMap (nonZeroDivisors ℤ) V x
+
 variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k} {p₁ p₂ : ℕ}
   {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
   {M : PolygonData S} {s : Sheets M}
 
-/-- The missing horizontal integral marking of the original two cylinders.
-The face acts on the integral page module. Its two evaluations specialize
-to the prescribed unlocalized characteristic-zero actions, and rational
-cohomology embeds into the chosen coefficient extension (X 8121–8123). -/
-structure IntegralPage (c : PageCylinderCut s) where
+/-- Integral horizontal cuts on the original face with the actual page
+module and empty class, prior to change of coefficients (X 8121–8123). -/
+structure IntegralPageData where
   face : DGCat ℤ
   pt : face.Obj
   page : face.LeftModule
   empty : (page.obj pt).H
   raw : Bool → (face.Hom pt pt).H
-  realize : LocalizedModule (nonZeroDivisors ℤ) (page.obj pt).H →
+
+/-- The two integral classes whose difference is to be cleared. -/
+def IntegralPageData.value (z : IntegralPageData) (b : Bool) : (z.page.obj z.pt).H :=
+  (z.page.act z.pt z.pt).mapH₂ (z.raw b) z.empty
+
+/-- The horizontal integral marking of the original two cylinders. Its
+two evaluations specialize to the prescribed unlocalized characteristic-zero
+actions (X 8121–8123). -/
+structure IntegralPage (c : PageCylinderCut s) extends IntegralPageData where
+  realize : RationalPageGroup (page.obj pt).H →
     (S.eval.capNeg.obj S.eval.face.vacObj).H
   faithful : Function.Injective realize
-  marked : ∀ b, realize (LocalizedModule.mkLinearMap (nonZeroDivisors ℤ) _
+  marked : ∀ b, realize (toRationalPage
     ((page.act pt pt).mapH₂ (raw b) empty)) = onEmpty (c.raw b)
+
+open scoped TensorProduct
+
+local instance rationalPageAdd (A : Type) [AddCommGroup A] : AddCommGroup (RationalPageGroup A) :=
+  inferInstanceAs (AddCommGroup (LocalizedModule (nonZeroDivisors ℤ) A))
+
+local instance rationalPageModule (A : Type) [AddCommGroup A] : Module ℚ (RationalPageGroup A) :=
+  LocalizedModule.moduleOfIsLocalization (S := nonZeroDivisors ℤ) (M := A) (T := ℚ)
+
+/-- In a genuine change of coefficients from the rational page, faithfulness
+on the rationalized integral classes follows from scalar extension over
+the field ℚ (X 8121–8125). -/
+def IntegralPage.ofScalarExtension (c : PageCylinderCut s) (z : IntegralPageData)
+    (e : (k ⊗[ℚ] RationalPageGroup (z.page.obj z.pt).H) ≃ₗ[k]
+      (S.eval.capNeg.obj S.eval.face.vacObj).H)
+    (mark : ∀ b, e (1 ⊗ₜ[ℚ] toRationalPage (z.value b)) =
+      onEmpty (c.raw b)) : IntegralPage c where
+  toIntegralPageData := z
+  realize x := e (1 ⊗ₜ[ℚ] x)
+  faithful := fun x y h => sub_eq_zero.mp <|
+    (Module.FaithfullyFlat.one_tmul_eq_zero_iff ℚ _ (A := k) (x - y)).mp <| by
+      rw [TensorProduct.tmul_sub, sub_eq_zero]
+      exact e.injective h
+  marked := mark
 
 /-- The *same* two integral actions agree after excluding finitely many
 primes. The witnesses also give the integral localization and all

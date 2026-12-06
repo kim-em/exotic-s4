@@ -115,15 +115,19 @@ theorem at_mouth (b z : E2) (hb : ‖b‖ = 3 / 4) :
     constructor <;> linarith [norm_add_le b (scale 1 • torusPairsDisk z),
       norm_le_add_norm_add b (scale 1 • torusPairsDisk z)]
 
+/-- The terminal tube point in the actual cap of the four-cap attachment
+(X 692–712, 8164–8171). -/
+def mouthPoint (b : E2) (hb : ‖b‖ = 3 / 4) (p : Tube) : Cap :=
+  let w := affine b 1 (torusPairsDisk p.2)
+  (p.1, ⟨Complex.orthonormalBasisOneI.repr.symm w, mem_ball_zero_iff.mpr (by
+    simpa only [w, LinearIsometryEquiv.norm_map] using (at_mouth b p.2 hb).2)⟩)
+
 /-- At the endpoint both readings of the tube are the same physical points
 in the four-cap gluing (X 486–490, 705–712). -/
 theorem mouth_in_exterior {W : Type} [TopologicalSpace W] [Nonempty W]
     (C : Fin 4 → Collar W) (b : E2) (hb : ‖b‖ = 3 / 4) (p : Tube) :
-    let w := affine b 1 (torusPairsDisk p.2)
-    let z := Complex.orthonormalBasisOneI.repr.symm w
-    let q : Cap := (p.1, ⟨z, mem_ball_zero_iff.mpr (by
-      simpa only [z, w, LinearIsometryEquiv.norm_map] using (at_mouth b p.2 hb).2)⟩)
-    includeCap C 0 q = includeExterior C ((C 0).chart.symm q) :=
+    includeCap C 0 (mouthPoint b hb p) =
+      includeExterior C ((C 0).chart.symm (mouthPoint b hb p)) :=
   includeCap_eq_exterior C 0 (by
     change 1 / 2 < ‖Complex.orthonormalBasisOneI.repr.symm _‖
     simpa only [LinearIsometryEquiv.norm_map] using (at_mouth b p.2 hb).1)
@@ -185,11 +189,10 @@ theorem slot_readback (s : I) (p : Tube) :
     rw [mul_comm, mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.mpr h.ne')]
   exact ⟨⟨by ring, by ring⟩, phase _ hr _, phase _ ht _⟩
 
-/-- The positive push-off of the exchanged A-end chart and the marked
-annular transition as placed in the same sphere. The overlap law concerns
-two small coordinate disks at the mouth, before applying any coefficient
-functor (X 486–490, 665–666, 701–712). -/
-structure Collar03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
+/-- The positive push-off of the exchanged A-end chart, including the
+cooriented cut and seam and the chosen centers of the two small disks
+(X 486–490, 665–666, 701–712). -/
+structure SlotBlock03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
   /-- Product tube at the pushed-in slot. -/
   slot : TorusCap K.X
   /-- Placement of the slot block on the polygon bank. -/
@@ -205,7 +208,6 @@ structure Collar03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
     SignType.sign (7 / 16 - ‖(KnotBar.slotZeroThreeChart q.val).2‖)
   seam_level : ∀ q, K.cutY.f (push q) = 0 → SignType.sign (seam.g (push q)) =
     SignType.sign (‖(KnotBar.slotZeroThreeChart q.val).1‖ - 4)
-  slot_pos : ∀ p, 0 < K.cutY.f (slot.ι p)
   slot_mark : ∀ p, (tube slot).val p =
     push ⟨atSlot 1 p, KnotBar.slotZeroThreeChart.map_target (slotPolar_mem 1 p)⟩
   /-- Center of the mouth in cap and slot product coordinates. -/
@@ -213,8 +215,28 @@ structure Collar03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
   slotMouth : E2
   cap_radius : ‖capMouth‖ = 3 / 4
   slot_radius : ‖slotMouth‖ ≤ 1 / 4
+
+/-- A placed slot and its framed transition on the common annular disk,
+before applying a coefficient functor (X 486–490, 665–666, 701–712). -/
+structure Collar03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) extends SlotBlock03 K where
   overlap : ∀ p : Tube, (K.cap 0).ι (p.1, affine capMouth 1 (torusPairsDisk p.2)) =
     slot.ι (p.1, affine slotMouth 1 (torusPairsDisk p.2))
+
+/-- Construct the framed overlap using the four-cap attachment. The two
+markings are local coordinate readings into the common glued space. The
+gluing law compares the whole angular and normal footprint, with its
+original framing (X 486–490, 701–712, 8164–8171). -/
+def Collar03.ofAttachment {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (B : SlotBlock03 K)
+    {W : Type} [TopologicalSpace W] [Nonempty W] (A : Fin 4 → Collar W)
+    (place : C(AttachedFour A, K.X))
+    (cap : ∀ p : Tube, (K.cap 0).ι (p.1, affine B.capMouth 1 (torusPairsDisk p.2)) =
+      place (includeCap A 0 (mouthPoint B.capMouth B.cap_radius p)))
+    (slot : ∀ p : Tube, B.slot.ι (p.1, affine B.slotMouth 1 (torusPairsDisk p.2)) =
+      place (includeExterior A ((A 0).chart.symm (mouthPoint B.capMouth B.cap_radius p)))) :
+    Collar03 K where
+  toSlotBlock03 := B
+  overlap p := (cap p).trans
+    ((congrArg place (mouth_in_exterior A B.capMouth B.cap_radius p)).trans (slot p).symm)
 
 /-- Position in the actual exchanged slot during the positive push-off. -/
 def Collar03.track {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) (s : I) (p : Tube) :
@@ -302,20 +324,62 @@ theorem Collar03.signed_banks {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C
   exact ⟨sign_eq_one_iff.mp ((depth 1).trans (sign_pos (by linarith [centers_straddle.1]))),
     sign_eq_neg_one_iff.mp ((depth 2).trans (sign_neg (by linarith [centers_straddle.2])))⟩
 
+/-- The slot leg stays in the actual marked A-end block for its entire
+duration, including both signed normal germs (X 486–490, 8169–8171). -/
+theorem slot_track_read {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) (s : I) (p : Tube) :
+    ∃ q : Tube, C.track 1 q = (radial C.slot C.slotMouth s).val p := by
+  let w := affine C.slotMouth s (torusPairsDisk p.2)
+  have hw : w ∈ torusPairsDisk.target := by
+    rw [torusPairsDisk, OpenPartialHomeomorph.univBall_target _ (by norm_num : (0 : ℝ) < 1 / 2)]
+    apply mem_ball_zero_iff.mpr
+    have bound := norm_add_le ((s : ℝ) • C.slotMouth) (scale s • torusPairsDisk p.2)
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg s.property.1, abs_of_pos (scale_pos s)] at bound
+    have small := mul_lt_mul_of_pos_left (compressed_norm p.2) (scale_pos s)
+    have center := mul_le_mul_of_nonneg_left C.slot_radius s.property.1
+    change ‖(s : ℝ) • C.slotMouth + scale s • torusPairsDisk p.2‖ < 1 / 2
+    unfold scale at *
+    linarith [s.property.1]
+  obtain ⟨q, _, hq⟩ := torusPairsDisk.surjOn hw
+  have he := C.slot_mark (p.1, q)
+  change C.slot.ι (p.1, torusPairsDisk q) = _ at he
+  exact ⟨(p.1, q), he.symm.trans (congrArg (fun z => C.slot.ι (p.1, z)) hq)⟩
+
+/-- At the end of the push-off the whole marked slot disk lies strictly
+in the positive bank, including the joining rectangles (X 8164–8171). -/
+theorem Collar03.slot_pos {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) (p : Tube) :
+    0 < K.cutY.f ((tube C.slot).val p) := by
+  rw [C.slot_mark]
+  apply sign_eq_one_iff.mp
+  rw [C.cut_level, read_atSlot]
+  have hv := abs_lt.mp (coord_bound p.2 1)
+  simp only [slotPolar, norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_eq_abs,
+    show ((1 : I) : ℝ) = 1 from rfl, mul_one]
+  rw [abs_of_pos (by linarith : 0 < 7 / 16 - 3 / 16 - torusPairsDisk p.2 1 / 16)]
+  exact sign_pos (by linarith)
+
+/-- The radial return leg stays within this positive disk at every time. -/
+theorem Collar03.radial_pos {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K)
+    (s : I) (p : Tube) : 0 < K.cutY.f ((tube (movingCap C.slot C.slotMouth s)).val p) := by
+  obtain ⟨q, hq⟩ := slot_track_read C s p
+  change 0 < K.cutY.f ((radial C.slot C.slotMouth s).val p)
+  rw [← hq]
+  exact lt_of_lt_of_eq (C.slot_pos q) (congrArg _ (C.slot_mark q))
+
 /-- Framed tubes which miss the prescribed cut on its positive side. -/
 abbrev PositiveTubes {X : ClosedSmooth4} (cut : Cut X) :=
   {f : Tubes X // ∀ p, 0 < cut.f (f.val p)}
 
 /-- The marked cap tube as a placement on the positive bank. -/
 def positive {X : ClosedSmooth4} (cut : Cut X) (c : TorusCap X)
-    (h : ∀ p, 0 < cut.f (c.ι p)) : PositiveTubes cut :=
-  ⟨tube c, fun p => h (p.1, torusPairsDisk p.2)⟩
+    (h : ∀ p, 0 < cut.f ((tube c).val p)) : PositiveTubes cut := ⟨tube c, h⟩
 
 /-- The radial isotopy restricted to the positive bank. -/
 def radialPos {X : ClosedSmooth4} (cut : Cut X) (c : TorusCap X)
-    (h : ∀ p, 0 < cut.f (c.ι p)) (b : E2) :
-    Path (positive cut c h) (positive cut (movingCap c b 1) (fun _ => h _)) where
-  toFun s := positive cut (movingCap c b s) (fun _ => h _)
+    (b : E2) (start : ∀ p, 0 < cut.f ((tube c).val p))
+    (h : ∀ (s : I) p, 0 < cut.f ((tube (movingCap c b s)).val p)) :
+    Path (positive cut c start) (positive cut (movingCap c b 1) (h 1)) where
+  toFun s := positive cut (movingCap c b s) (h s)
   continuous_toFun := (radial c b).continuous.subtype_mk _
   source' := Subtype.ext (radial c b).source
   target' := rfl
@@ -324,9 +388,10 @@ def radialPos {X : ClosedSmooth4} (cut : Cut X) (c : TorusCap X)
 tube. No isotopy or operator square is a field of the collar
 (X 486–490, 701–712, 8169–8171). -/
 def toSlot {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) :
-    Path (positive K.cutY (K.cap 0) (K.cap_pos 0)) (positive K.cutY C.slot C.slot_pos) :=
-  (radialPos K.cutY (K.cap 0) (K.cap_pos 0) C.capMouth).trans
-    ((radialPos K.cutY C.slot C.slot_pos C.slotMouth).symm.cast
+    Path (positive K.cutY (K.cap 0) (fun _ => K.cap_pos 0 _)) (positive K.cutY C.slot C.slot_pos) :=
+  (radialPos K.cutY (K.cap 0) C.capMouth
+    (fun _ => K.cap_pos 0 _) (fun _ _ => K.cap_pos 0 _)).trans
+    ((radialPos K.cutY C.slot C.slotMouth C.slot_pos C.radial_pos).symm.cast
       (Subtype.ext (Subtype.ext (ContinuousMap.ext C.overlap))) rfl)
 
 /-- The original cut tube before pushing the two centers off the face. -/
@@ -360,9 +425,10 @@ An exterior evaluation can therefore keep the other cut fixed
 abbrev SmoothComponent {X : ClosedSmooth4} (cut : Cut X) := Quot (@SmoothMotion X cut)
 
 private theorem radial_smooth {X : ClosedSmooth4} (cut : Cut X) (c : TorusCap X)
-    (h : ∀ p, 0 < cut.f (c.ι p)) (b : E2) :
-    SmoothMotion (positive cut c h) (positive cut (movingCap c b 1) (fun _ => h _)) :=
-  ⟨radialPos cut c h b, fun z => c.ι (z.2.1, affine b z.1 (torusPairsDisk z.2.2)),
+    (b : E2) (start : ∀ p, 0 < cut.f ((tube c).val p))
+    (h : ∀ (s : I) p, 0 < cut.f ((tube (movingCap c b s)).val p)) :
+    SmoothMotion (positive cut c start) (positive cut (movingCap c b 1) (h 1)) :=
+  ⟨radialPos cut c b start h, fun z => c.ι (z.2.1, affine b z.1 (torusPairsDisk z.2.2)),
     c.smooth.comp ((contMDiff_fst.comp contMDiff_snd).prodMk (by
       have h : ContDiff ℝ ∞ (fun z : ℝ × E2 => affine b z.1 (torusPairsDisk z.2)) := by
         have hd : ContDiff ℝ ∞ (fun z : ℝ × E2 => torusPairsDisk z.2) :=
@@ -376,32 +442,13 @@ private theorem radial_smooth {X : ClosedSmooth4} (cut : Cut X) (c : TorusCap X)
 smooth* families of parametrized frames as the generating relation. At the
 annular mouth both normal charts agree on the entire disk (X 8169–8171). -/
 theorem component_toSlot {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) :
-    Quot.mk SmoothMotion (positive K.cutY (K.cap 0) (K.cap_pos 0)) =
+    Quot.mk SmoothMotion (positive K.cutY (K.cap 0) (fun _ => K.cap_pos 0 _)) =
       Quot.mk SmoothMotion (positive K.cutY C.slot C.slot_pos) :=
-  (Quot.sound (radial_smooth K.cutY (K.cap 0) (K.cap_pos 0) C.capMouth)).trans
+  (Quot.sound (radial_smooth K.cutY (K.cap 0) C.capMouth
+    (fun _ => K.cap_pos 0 _) (fun _ _ => K.cap_pos 0 _))).trans
     ((congrArg (Quot.mk SmoothMotion)
       (Subtype.ext (Subtype.ext (ContinuousMap.ext C.overlap)))).trans
-      (Quot.sound (radial_smooth K.cutY C.slot C.slot_pos C.slotMouth)).symm)
+      (Quot.sound (radial_smooth K.cutY C.slot C.slotMouth C.slot_pos C.radial_pos)).symm)
 
-/-- The slot leg stays in the actual marked A-end block for its entire
-duration, including both signed normal germs (X 486–490, 8169–8171). -/
-theorem slot_track {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) (s : I) (p : Tube) :
-    (radial C.slot C.slotMouth s).val p ∈ Set.range C.push := by
-  let w := affine C.slotMouth s (torusPairsDisk p.2)
-  have hw : w ∈ torusPairsDisk.target := by
-    rw [torusPairsDisk, OpenPartialHomeomorph.univBall_target _ (by norm_num : (0 : ℝ) < 1 / 2)]
-    apply mem_ball_zero_iff.mpr
-    have bound := norm_add_le ((s : ℝ) • C.slotMouth) (scale s • torusPairsDisk p.2)
-    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_nonneg s.property.1, abs_of_pos (scale_pos s)] at bound
-    have small := mul_lt_mul_of_pos_left (compressed_norm p.2) (scale_pos s)
-    have center := mul_le_mul_of_nonneg_left C.slot_radius s.property.1
-    change ‖(s : ℝ) • C.slotMouth + scale s • torusPairsDisk p.2‖ < 1 / 2
-    unfold scale at *
-    linarith [s.property.1]
-  obtain ⟨q, _, hq⟩ := torusPairsDisk.surjOn hw
-  have he := C.slot_mark (p.1, q)
-  change C.slot.ι (p.1, torusPairsDisk q) = _ at he
-  exact ⟨_, he.symm.trans (congrArg (fun z => C.slot.ι (p.1, z)) hq)⟩
 
 end ExoticS4.SeamVolume.CapSlide

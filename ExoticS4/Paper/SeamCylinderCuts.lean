@@ -3,6 +3,7 @@ module
 public import ExoticS4.Paper.SeamVolumeCap
 public import ExoticS4.Paper.FramedCapSlide
 public import ExoticS4.Lib.Annular.SignedFillingAction
+public import ExoticS4.Lib.Annular.MeridionalFoamFamilies
 
 /-!
 # From local disk cuts to the two actions of the same geometric sheet
@@ -52,14 +53,30 @@ def state : d.split.H :=
 (X 6503–6506, 8121–8123). -/
 def ordinary := d.exterior (G.marking.label _ (G.lasagna.algebra.ev d.ball))
 
+/-- The normalized disk cylinder of this particular cut, including its
+quantum shift and the split input diagram (F 578–586, 1272–1302). -/
+abbrev action := G.marking.cylinderAction (G.marking.evaluator.exterior d.ball.geometry)
+
+open CategoryTheory Annular.MeridionalCut in
+open scoped Simplicial in
+/-- Changing the exterior chart and evaluating a marked horizontal disk
+on a homogeneous coefficient compute the actual signed cylinder in the
+new chart. This formula holds on noncycles in every simplex degree
+(F 354–368, X 6503–6507, 8121–8123). -/
+theorem chart_coefficient {W W' : TopCat.{0}} (u : W ⟶ W') {n : ℕ} {h q : ℤ}
+    (s : (TopCat.toSSet.obj W) _⦋n⦌) (v : d.split.deg h q) :
+    (((placeFoamChains u d.action q).f n).f h).hom (foamSimplex s v) =
+      foamSimplex ((TopCat.toSSet.map u).app _ s)
+        ⟨d.action.f v.val, d.action.deg_le h q v.property⟩ :=
+  placeFoamChains_apply u d.action s v
+
 /-- Value using the actual signed action of the cylinder of the disk
 exterior on a cocycle in the split input (F 1272–1302, X 8121–8123). -/
 def signed :=
   let x := (GComplex.exists_cls d.state).choose
   let hx := (GComplex.exists_cls d.state).choose_spec.choose
-  let c := G.marking.evaluator.exterior d.ball.geometry
   d.exterior ((G.marking.evaluator.signed.linkComplex d.link).cls
-    ((G.marking.cylinderAction c).f x) ((G.marking.cylinderAction c).map_closed hx))
+    (d.action.f x) (d.action.map_closed hx))
 
 /-- The signed and ordinary values agree in the open exterior. In particular
 there is no independent movie sign to choose for a handle or cable end
@@ -116,7 +133,7 @@ structure CapPasting {s : Sheets M} (c : CapSlide.Collar03 K) where
   paste : CapSlide.SmoothComponent K.cutY →
     S.polygonCap.C.H →ₗ[k] (S.N.obj S.pt).H
   cap : ∀ x, S.capToN.mapH (S.polygonCap.pair.mapH x) =
-    paste (Quot.mk _ (CapSlide.positive K.cutY (K.cap 0) (K.cap_pos 0))) x
+    paste (Quot.mk _ (CapSlide.positive K.cutY (K.cap 0) (fun _ => K.cap_pos 0 _))) x
   slot : ∀ x, paste (Quot.mk _ (CapSlide.positive K.cutY c.slot c.slot_pos)) x =
     (S.N.act S.pt S.pt).mapH₂ (S.capToN.mapH x) (s.sourceSlot 0)
 
