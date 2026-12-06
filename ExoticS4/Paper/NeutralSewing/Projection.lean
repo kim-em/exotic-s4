@@ -82,16 +82,26 @@ match coordinates determine the quotient. Sign generators are indexed by page
 cuts and whole polygons, as in X l.3052–3070. The graded comparison with the
 actual geometric coends is a construction obligation. -/
 structure RootedModel (k : Type) [CommRing k] where
+  /-- The page cuts carrying independent root signs. -/
   PageCut : Type
+  /-- The page-interface cuffs carrying marked incidence offsets. -/
   Cuff : Type
+  /-- The pants pieces incident to those cuffs. -/
   Pants : Type
+  /-- The indices of the exterior polygon matches. -/
   Match : Type
+  /-- The marked page incidences in the page quotient. -/
   pages : Interface Cuff Pants
+  /-- The marked incidences of the exterior slots on the eight seams. -/
   exterior : Interface (Fin 11) (Fin 8)
+  /-- The two adjacent match readings at each exterior slot. -/
   marks : Interface.MatchMarks (Fin 11) Match
+  /-- The rooted chains of each total quotient degree. -/
   sector : SewingCharge pages exterior marks → GComplex k
+  /-- The action of a page-cut or polygon root change on total charges. -/
   signCharge : PageCut ⊕ Fin 4 → SewingCharge pages exterior marks ≃+
     SewingCharge pages exterior marks
+  /-- The corresponding chain action on the full rooted direct sum. -/
   sign : PageCut ⊕ Fin 4 → Hom (sum _ sector) (sum _ sector)
   sign_sector : ∀ s γ (x : (sector γ).V), ∃ y,
     (sign s).f (sumIncl sector γ x) = sumIncl sector (signCharge s γ) y
