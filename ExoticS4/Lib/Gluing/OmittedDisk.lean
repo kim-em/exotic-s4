@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Gluing.CutGeometry
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Real
 import ExoticS4.Lib.Movie.TimeSubdivision
 import Mathlib.Order.Interval.Set.OrdConnected
@@ -26,8 +27,11 @@ variable {Q : Type} [TopologicalSpace Q] [ChartedSpace E2 Q]
 /-- The closed coordinate ball lies strictly within the source of its smooth
 chart. This gives the placement on both sides of the sewing boundary. -/
 structure PageDisk where
+  /-- The smooth placement, defined on both sides of the disk boundary. -/
   chart : PartialDiffeomorph (𝓡 2) (𝓡 2) E2 Q ∞
+  /-- The center in the source coordinates of the placement. -/
   center : E2
+  /-- The radius of the closed coordinate disk. -/
   radius : ℝ
   radius_pos : 0 < radius
   in_source : Metric.closedBall center radius ⊆ chart.source
@@ -126,6 +130,31 @@ variable {W : Type} [TopologicalSpace W] {T : ThomModel} {S : SurfaceData W}
 retain all pictures in a homotopy clip and all labelled support. -/
 def PageDisk.Misses (D : PageDisk (Q := Q)) (projected : Set Q) : Prop :=
   Disjoint D.cap projected
+
+/-- A point outside a closed picture on a smooth closed page admits an
+omitted disk with chart extending across the boundary (F l.2712–2713). -/
+theorem PageDisk.exists_missed_at [IsManifold (𝓡 2) ∞ Q] {pictures : Set Q}
+    (hpictures : IsClosed pictures) {x : Q} (hx : x ∉ pictures) :
+    ∃ D : PageDisk (Q := Q), x ∈ D.opening ∧ D.Misses pictures := by
+  let G := TauCeti.extChartPartialDiffeomorph (𝓡 2) ∞ x
+  have hxG : x ∈ G.source :=
+    (TauCeti.mem_extChartPartialDiffeomorph_source (𝓡 2) ∞ x).mpr
+      BoundarylessManifold.isInteriorPoint
+  let z := G x
+  have hz : z ∈ G.symm.source := G.toPartialEquiv.map_source hxG
+  have he : G.symm z = x := G.toPartialEquiv.left_inv hxG
+  have hnear : G.symm ⁻¹' picturesᶜ ∈ 𝓝 z :=
+    (G.symm.contMDiffOn_toFun.continuousOn.continuousAt (G.symm.open_source.mem_nhds hz))
+      (hpictures.isOpen_compl.mem_nhds (he.symm ▸ hx))
+  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp
+    (Filter.inter_mem (G.symm.open_source.mem_nhds hz) hnear)
+  have hball : Metric.closedBall z (r / 2) ⊆ G.symm.source ∩ G.symm ⁻¹' picturesᶜ :=
+    (Metric.closedBall_subset_ball (half_lt_self hr)).trans hsub
+  let D : PageDisk (Q := Q) := ⟨G.symm, z, r / 2, half_pos hr, fun _ hy => (hball hy).1⟩
+  refine ⟨D, ⟨z, Metric.mem_ball_self (half_pos hr), he⟩, Set.disjoint_left.mpr ?_⟩
+  rintro p ⟨y, hy, hyx⟩ hp
+  change G.symm y = p at hyx
+  exact (hball hy).2 (hyx ▸ hp)
 
 /-- An eligible pair can be shrunk and omitted simultaneously, even when the
 original choices overlap. The pictures continue to miss both closed caps. -/
