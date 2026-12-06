@@ -243,19 +243,6 @@ theorem boundary_slot_first_jet (i : Fin 4) :
     ((M.boundaryFirstJet i).fullSquare.preserves ())).comp
       ((M.boundaryFirstJet i).fullSquare.targetLocalization.preserves ())
 
-/-- On a geometric fiber, density on the chosen finite coefficient stage
-reduces the two cuff invariants to the invariant-vanishing clause of the
-same annular theory. Density and the marked rational representation on
-the chart are inputs (X l.5615–5644). -/
-theorem cuff_common_fixed_eq_zero
-    (a b : Matrix.ProjGenLinGroup (Fin 2) (PowerSeries k))
-    (W : Submodule k M.annular.defect.H) (hW : W ≤ M.annular.defect.Hδ 2)
-    (density : ∀ x ∈ W, M.annular.defectAct a x = x → M.annular.defectAct b x = x →
-      ∀ g, M.annular.defectAct g x = x)
-    {x : M.annular.defect.H} (hx : x ∈ W)
-    (ha : M.annular.defectAct a x = x) (hb : M.annular.defectAct b x = x) : x = 0 :=
-  M.annular.thm_7_1_invariants x (hW hx) (density x hx ha hb)
-
 /-- **Corollary 8.4**, "In particular every term with `p > 0` has relative lower bound at least
 one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016): the
 inclusion `S_H → R_H` is strict. From the double filtration of Proposition 8.3 and the bounds

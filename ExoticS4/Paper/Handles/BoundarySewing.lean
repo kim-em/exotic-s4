@@ -4,9 +4,9 @@ Full-cofiber change of rings for diagram (13.1), X l.8017–8038.
 module
 
 public import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
+public import ExoticS4.Lib.Homological.DGCat.RelativeBarLayers
 public import ExoticS4.Lib.Homological.Survival
 public import ExoticS4.Lib.Strict.BarRightUnit
-public import ExoticS4.Lib.Strict.BimoduleTwist
 public import ExoticS4.Lib.Strict.RelativeFubini
 
 /-! # The two full-cofiber sewing comparisons -/
@@ -18,20 +18,6 @@ namespace ExoticS4.Handles
 open DGCat Strict TensorProduct
 
 variable {k : Type} [Field k] {U V F G : DGCat k}
-
-/-- The cofiber of the specified dg functor with both source actions, X l.8013–8016. -/
-def functorCofiber (f : U.DGFunctor V) : Bimodule U U where
-  right := f.rightCofiber
-  act a b c := (f.leftCofiber a).act b c
-  id_act a b := (f.leftCofiber a).id_act b
-  act_act a b c d := (f.leftCofiber a).act_act b c d
-  commute a b c d g p x := by
-    obtain ⟨y, z⟩ := p
-    simp only [DGFunctor.leftCofiber, DGFunctor.rightCofiber, LeftModule.cone,
-      RightModule.cone, LeftModule.coneActHom, RightModule.coneActHom]
-    exact Prod.ext (U.assoc a b c d x y ((U.Hom c d).sgn g)).symm
-      (V.assoc (f.obj a) (f.obj b) (f.obj c) (f.obj d) ((f.map a b).f x)
-        z ((f.map c d).f g)).symm
 
 /-- The central two-sided bar of C and S over J, with its two maps into A.
 The length-zero comparison sends a pair of units to the common unit. This
@@ -70,11 +56,11 @@ structure SewnCofibers (f : U.DGFunctor V) (g : F.DGFunctor G) where
   sourceBar : CentralExtension cutToExterior cutToLocal exteriorSource source
   targetBar : CentralExtension cutToExterior (cutToLocal.comp f) exteriorTarget target
   source_surj : Function.Surjective source.obj
-  left : Bimodule.Hom ((functorCofiber f).tensor (Bimodule.ofFunctor source))
-    ((functorCofiber g).restrictSource source)
+  left : Bimodule.Hom (f.relativeCofiber.tensor (Bimodule.ofFunctor source))
+    (g.relativeCofiber.restrictSource source)
   left_qi : ∀ a b, (left.app a b).QuasiIso
-  right : Bimodule.Hom (((Bimodule.diagonal F).restrictTarget source).tensor (functorCofiber f))
-    ((functorCofiber g).restrictTarget source)
+  right : Bimodule.Hom (((Bimodule.diagonal F).restrictTarget source).tensor f.relativeCofiber)
+    (g.relativeCofiber.restrictTarget source)
   right_qi : ∀ a b, (right.app a b).QuasiIso
   /-- The unit word is the original map of cones in the commuting square. -/
   left_unit : ∀ a b (x : (U.Hom a b).V) (y : (V.Hom (f.obj a) (f.obj b)).V),
