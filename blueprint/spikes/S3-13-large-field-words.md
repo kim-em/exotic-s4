@@ -32,7 +32,7 @@ Choose the common curve inside the intersection of the test opens as in S3-08, k
 $$
  q+1-R-K\sqrt q-2C q^{3/4}\sum_\tau D_\tau.
 $$
-It is positive for every sufficiently large $q=|B|^d$, with $B$ and the curve fixed. This preserves the six original primitive trace tests if desired. It also permits the Frobenius-orbit exclusions of the common-field proof, at the original additional $O(m\log q)$ cost. For the distinct-field version, select successively larger odd $d$ for the existing [simultaneous prescription and odd square-class lemmas](../../ExoticS4/Paper/Characters/MarkingTestFields.lean). Oddness applies relative to the common base $B$ and is used only for the comparison at X 1595–1603. This construction introduces no further extension of $B$ beyond the common base already permitted by S3-08. The curve and the threshold depend on the finitely many requested opens and face conditions, as in that spike.
+For $q\ge\max\{16K^2,4R,(8C\sum_\tau D_\tau)^4\}$ the lower bound is at least $q/4+1$, with $B$ and the curve fixed. This preserves the six original primitive trace tests if desired. It also permits the Frobenius-orbit exclusions of the common-field proof, at the original additional $O(m\log q)$ cost. For the distinct-field version, select successively larger odd $d$ for the existing [simultaneous prescription and odd square-class lemmas](../../ExoticS4/Paper/Characters/MarkingTestFields.lean). Oddness applies relative to the common base $B$ and is used only for the comparison at X 1595–1603. This construction introduces no further extension of $B$ beyond the common base already permitted by S3-08. The curve and the threshold depend on the finitely many requested opens and face conditions, as in that spike.
 
 ## Handoff
 
