@@ -67,6 +67,33 @@ Lemma 4.11 uses the fixed spherical framing. The GM.4 handoff keeps the geometri
 comparison of the actual collar reading to the signed sweep loop explicit, including the
 framing normalization.
 
+
+## Matching presentations of the actual cube
+
+`R3CoefficientMatching.lean` constructs the six subdivision cylinders
+for each of the seven ordinary resolutions by following the actual
+successor paths between cuts. The cylinders extend and recover the
+boundary colours with coefficient one. Together with the existing
+circle splitting they identify the entire nine-summand complex with
+three-cut matching webs and transport any signed RIII candidate.
+
+The relative permutation of the resulting matchings is the one used
+in the finite check. Its cycles have the computed least-label
+representatives. In degree-zero components permitted by the external
+filtration, the grading excludes dotted generators. At the minimum
+matching degree the actual entry is an undotted matching matrix times
+a scalar of the coefficient ring, and at the other permitted degrees
+it vanishes. `R3CoefficientUnits.lean` identifies the undotted basis
+with the certified weight times the common unit in its quantum degree.
+It evaluates both actual bare-circle cups and caps in their pigment
+coordinates. In a local edge formula, the ordinary saddle has degree
+one, the saddle with an undotted circle factor has degree zero, and
+the saddle with a dotted circle factor has degree two. The sum of the
+local formulas is the finite differential times the common unit in
+its quantum degree. The remaining step is to evaluate the actual
+transported differential as this sum at every signed cube index and
+obtain the normalized chain equations.
+
 ## Exposition notes
 
 MWW lines 686–694 use corresponding oriented webs. In the raw shaded cube

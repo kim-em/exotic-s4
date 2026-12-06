@@ -102,6 +102,35 @@ theorem isRegularMultiple_iff_at_stationaryTime [IsManifold 𝓘(ℝ, FlagSource
     Function.Surjective.of_comp (f := ⇑(fderiv ℝ G z.2)) (g := ⇑S) hs,
     IsRegularMultipleAtTime.isRegularMultiple⟩
 
+/-- Projection coincidence together with actual movie height for a labelled pair
+in its standard source charts (F l.587–601). -/
+def pairValues (A : FlagFamily M) (x : Fin 2 → M)
+    (w : ℝ × (Fin 2 → FlagSourcePlane)) : (Fin 1 → FlagProjectionSpace) × ℝ :=
+  (A.multipleDifference x w, (A.projectionInSourceCharts x w 0).2.2)
+
+/-- The still-pair equation is smooth near the actual pair (F l.587–601). -/
+theorem contDiffAt_pairValues [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+    (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) :
+    ContDiffAt ℝ ∞ (A.pairValues x) (s, sourceChartCenter x) :=
+  (A.contDiffAt_multipleDifference s x).prodMk
+    (A.contDiffAt_projectionInSourceCharts s x 0).snd.snd
+
+/-- Fixed-outer-time transversality gives an invertible vertical derivative
+of the still-pair equation (F l.587–601). -/
+theorem IsTransverseStillPair.isInvertible_pairValues [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+    {A : FlagFamily M} {s : ℝ} {x : Fin 2 → M} (h : A.IsTransverseStillPair s x) :
+    (fderiv ℝ (A.pairValues x) (s, sourceChartCenter x) ∘L
+      ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane)).IsInvertible :=
+  let z := sourceChartCenter x
+  have hfixed : fderiv ℝ (fun w => A.pairValues x (s, w)) z =
+      fderiv ℝ (A.pairValues x) (s, z) ∘L
+        ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane) :=
+    (((A.contDiffAt_pairValues s x).differentiableAt (by simp)).hasFDerivAt.comp z
+      (hasFDerivAt_prodMk_right s z)).fderiv
+  hfixed ▸ (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq
+    (by simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype,
+      Module.finrank_prod])).mpr h
+
 /-- At a regular fixed-time triple, all nearby solutions in the standard
 source coordinates lie on one smooth graph over outer time (F l.599–601). -/
 theorem exists_regularTriple_graph [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
