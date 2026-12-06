@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Annular.OppositeCoreCylinder
+public import ExoticS4.Lib.Annular.MeridionalExteriorPlacement
 public import ExoticS4.Lib.Annular.MeridionalBankFaces
 public import ExoticS4.Spikes.AnnularSaddles
 public import ExoticS4.Lib.Strict.TraceMap
@@ -83,6 +83,20 @@ theorem matching_iff {p q : Disk} (hne : p ≠ q) (z : Circle) (a : Matching 2) 
     exact Equiv.ext fun i => ((joined_foot hne z _ _).mp (h i)).resolve_left (a.noFix i)
   · rintro rfl i
     exact (joined_foot hne z _ _).mpr (Or.inr rfl)
+
+/-- Replacements inside the two physical input blocks preserve the matching
+read at either meridian. Only agreement with the fixed cylinder on its
+retained exterior is needed (F 358–368, 427–435, X 1748–1760). -/
+theorem matching_after_insertion {p q : Disk} (hne : p ≠ q) (R : ℝ)
+    (hp : ‖(p : ℂ)‖ < R) (hq : ‖(q : ℂ)‖ < R) (T : ThomModel) (r : I) (j : Bool)
+    (G : LiftedGerm T (I × SolidTorus)) (a : Matching 2)
+    (he : G.pullback (ExteriorPlacement.outside (coreInputs r)) =
+      (LiftedGerm.mk _ (coreCylinderLift p q R hp hq hne T)).pullback
+        (ExteriorPlacement.outside (coreInputs r))) :
+    (∀ i, JoinedIn (G.surface.pullback ((ContinuousMap.id I).prodMap (diskAt j))).carrier
+      (foot p q i) (foot p q (a.σ i))) ↔ a = nested :=
+  have hs := congrArg (fun M => M.surface.carrier) (same_on_meridian r j he)
+  hs ▸ matching_iff hne (diskAt j p).1 a
 
 open CategoryTheory Gl2 Gl2.Annular Strict
 

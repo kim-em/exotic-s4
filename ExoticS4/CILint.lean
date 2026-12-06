@@ -56,8 +56,12 @@ import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.LabelGeneration
 import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.MeridionalBankFaces
+import ExoticS4.Lib.Annular.MeridionalCoreLift
 import ExoticS4.Lib.Annular.MeridionalCut
+import ExoticS4.Lib.Annular.MeridionalExteriorPlacement
 import ExoticS4.Lib.Annular.MeridionalLevels
+import ExoticS4.Lib.Annular.MeridionalLiftChains
+import ExoticS4.Lib.Annular.MeridionalLiftSewing
 import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
 import ExoticS4.Lib.Annular.MeridionalSubdivision
