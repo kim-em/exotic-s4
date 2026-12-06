@@ -284,8 +284,11 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
+import ExoticS4.Lib.Gluing.SweepAlgebra.CoalescedBead
+import ExoticS4.Lib.Gluing.SweepAlgebra.CollisionFiltration
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
