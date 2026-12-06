@@ -13,20 +13,6 @@ namespace ExoticS4.Characters.Marking
 open Matrix
 
 local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2)
-local notation "PSL₂" => ProjectiveSpecialLinearGroup (Fin 2)
-
-/-- Individual surjections yield a joint surjection in X 1552–1558 when the
-test fields have distinct orders. In particular a linked pair would have
-projective groups of the same order. -/
-theorem surjective_of_distinct_test_fields {Γ ι : Type*} [Group Γ] [Finite ι]
-    (F : ι → Type*) [∀ i, Field (F i)] [∀ i, NeZero (2 : F i)]
-    (hsize : ∀ i, 4 ≤ Nat.card (F i))
-    (hcard : Function.Injective fun i ↦ Nat.card (F i))
-    (φ : ∀ i, Γ →* PSL₂ (F i)) (hφ : ∀ i, Function.Surjective (φ i)) :
-    Function.Surjective fun w i ↦ φ i w :=
-  let joint := MonoidHom.pi φ
-  MonoidHom.range_eq_top.mp (eq_top_of_distinct_test_fields F hsize hcard joint.range
-    (fun i a ↦ let ⟨w, hw⟩ := hφ i a; ⟨joint w, ⟨w, rfl⟩, hw⟩))
 
 /-- For the cycle face `(1, μ, w)`, prescribe both free-edge traces at once
 at each test field, by one choice of `w` (X 1567–1577, 1591–1594).
@@ -47,7 +33,7 @@ theorem exists_word_on_cycleFace_distinct_tests {Γ ι : Type*} [Group Γ] [Fini
       (SL2.tr (ρ i w⁻¹) = -s i ∧ SL2.tr (ρ i (μ * w⁻¹)) = -t i) :=
   have localTest (i : ι) := exists_SL2_trace_pair (hz i) (hreg i) (s i) (t i)
   let M (i : ι) := (localTest i).choose
-  let ⟨v, hv⟩ := surjective_of_distinct_test_fields F hsize hcard
+  let ⟨v, hv⟩ := surjective_projective_prescriptions_of_distinct_test_fields F hsize hcard
     (fun i ↦ (projectiveQuotient (F i)).comp (ρ i)) hρ
     (fun i ↦ projectiveQuotient (F i) (M i))
   ⟨v⁻¹, fun i ↦
