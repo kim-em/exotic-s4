@@ -1,8 +1,9 @@
-# Step A of X Lemma 7.9: acyclic coefficients
+# Invariant kernel cochains and jet stabilization for X Lemma 7.9
 
-This directory is arcA's step-A work for ledger III.10 (X lines 4830–4913).
-It does not prove step A or Lemma 7.9. Step B remains in `../Unipotent/` (arcB,
-PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
+This directory completes arcA's step-A reduction for ledger III.10 (X lines
+4830–4913). The full lemma still needs Step B, which arcB is developing in
+`../Unipotent/`. Weightwise stabilization connects the finite comparison to Step C
+in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -98,21 +99,49 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   equivalence between the fixed homogeneous arc-kernel complex and the actual
   trivial-coefficient Hochschild complex of the arc group.
 
+* `KernelCochains.lean`: proves `termShearEquiv_comp_differential`, showing
+  that `CoordinateShear.termShearEquiv` intertwines `Amitsur.differential A k n`
+  with `Standard.augLinear k A k (n + 1)` on the nose. Deduces `D`-equivariance
+  of `Comodule.Cohomology.d k (SplitKernel.kernel f) k n` under conjugation,
+  assembling `kernelCochainComplex` (`arcKernelCochainComplex`, whose underlying
+  `ModuleCat k` complex is isomorphic to `Comodule.Cohomology.cochainComplex` of
+  `arcKernelHopfAlgebra k H` via `forgetArcKernelCochainComplexIso`), and proves
+  the cochain-complex isomorphism `fixedHomogeneousIso` (`arcFixedHomogeneousIso`)
+  identifying the arc-group-fixed homogeneous complex (including its differential)
+  with the constant-group-fixed subcomplex `(O(K₁)^{⊗•})^G`. Composing with
+  `arcFixedHochschildComparison` yields Step A: `arcStepAHomotopyEquiv`,
+  `arcStepA_quasiIso`, and `arcStepACohomologyIso` for any linearly reductive
+  constant group `Spec H`, plus `[CharZero k]` specializations
+  `sl2ArcStepAHomotopyEquiv` / `sl2ArcStepACohomologyIso` and
+  `pgl2ArcStepAHomotopyEquiv` / `pgl2ArcStepACohomologyIso`.
+
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
-## Still required
+## Fixed-weight passage
 
-1. Identify the actual fixed homogeneous complex (including the differential)
-   under `termInducedIso` and `inducedFixedIso` with the constant-group-invariant
-   inhomogeneous Hochschild cochains `(O(K₁)^{⊗•})^G`, and compose with
-   `arcFixedHochschildComparison` to obtain the full step-A homotopy equivalence
-   and cohomology isomorphism.
+`JetPullback.lean` constructs injective, compatible coordinate pullbacks from
+`K₁/K_{N+1}` for a formally smooth group. `KernelRotation.lean` realizes the
+weights using the pullback by `u ↦ 2u`. `JetWeights.lean` proves that weight
+`w` in each Hochschild term is in the image of every cutoff `N ≥ w`, and that
+the finite stages exhaust the terms. Rotation preserves the Step A conjugation
+invariants by `RotationInvariants.lean`. The Reynolds retraction then gives
+finite weight support on invariants.
 
-The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
-this directory implements the alternative characteristic-zero algebraic route
-explained in `../STATUS.md`. No error in the paper was established. The weightwise
-stabilization at X lines 4892–4901 remains necessary and is not replaced by these
-resolution results. No fixed-complex step-A quasi-isomorphism, full Lemma 7.9, or
-positive-characteristic cohomology vanishing is claimed. The concrete coactions
-work over arbitrary commutative base rings; the augmented exactness is over a field.
+`JetWeightComparison.lean` identifies the finite and arc weight complexes
+by `fixedJetWeightIso`, and proves that successive truncation pullbacks are
+isomorphisms past the same bound. `jetWeightRelativeIso` supplies the analogous
+relative CE identification. The conditional theorem
+`cohomologyOfRankTwoArcs_of_finiteJetWeightComparison` applies the Step A
+isomorphisms and the Step C vanishing in each weight, and then takes the
+direct sum. Its Step B hypothesis compares the two specified finite weight
+complexes for each rank-two group. The finite Hopf-to-tangent comparisons
+in #334 and #384 supply part of Step B. The positive-current identifications
+and equivariance of the all-degree comparison are still needed.
+
+## Scope
+
+The paper uses the lattice and loop-group argument at X lines 4833–4909.
+The algebraic route above checks the fixed-weight cutoff and direct sum
+at X lines 4898–4909. No error in those lines was established. Positive
+characteristic is outside the scope of this route.

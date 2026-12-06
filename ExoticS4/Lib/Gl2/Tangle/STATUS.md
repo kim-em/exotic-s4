@@ -13,6 +13,40 @@ round trips. Both R2 alignments have explicit events. The parallel case has an e
 matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
 events and complete Carter–Saito certificates remain open.
 
+## Matching category and dg comparison completed (k1d, #357)
+
+Import `MatchingDG.lean`. `MatchingModel.homEquiv` identifies all quantum
+summands of the **actual** `FoamCat.Reduced.homComplex` between single matching
+complexes with the existing total `Arc₀` Hom. Its inclusion formula is the
+original normalized decoder. `homEquiv_comp` and `homEquiv_id` prove agreement
+with actual composition and identities. `homMap` and `homInv` are inverse
+bigraded chain maps; `toArcDG` and `fromArcDG` are dg functors between the
+existing reduced foam adapter on these generators and `Arc₀.dgCat`.
+`toArcDG_quasiFullyFaithful` and `toArcDG_obj_bijective` give the comparison
+properties, with strict inverse formulas on the Hom complexes.
+
+`TotalMatching` uses those actual reduced foam Hom modules and composition
+while forgetting the grading. Its functor to the existing `Arc₀` is linear,
+full, faithful and essentially surjective; `reducedMatchingEquivalence` is the
+resulting category equivalence. `matchingFamilyEquivalence`, `toArcDGOn` and
+`fromArcDGOn` restrict these comparisons to any chosen matching family.
+The disk consumers can use `noncrossingEquivalence`, `noncrossingDGComparison`
+and its proved quasi-full-faithfulness with `Matching.toArc P k r`.
+
+The proof chain is #234 (Morse generation and local integral spanning), #323
+(the local original-ring/integral Hom lines needed by movie tools), #338
+(all-degree matching spanning), #348 (exact homogeneous T-kernel and existing
+Arc₀ graded piece), and #357 (quantum sums and category/dg compatibility).
+All spanning statements are proved without an external foam/MOY rank input.
+The Arc₀ basis comparison retains its existing hypothesis
+`Transcendental k P.teeVal`. No new sorry or axiom is introduced.
+
+This completes K.1c/K.1d on matching generators. It does not assert an
+equivalence between arbitrary foam complexes and the uncompleted arc category,
+a perfect-closure/Morita theorem, or a general-web normal form. Geometric
+realization and missing movie certificates are separate obligations. No
+discrepancy was found in F lines 1191–1200, 1201–1232 or 1272–1283.
+
 ## MM1–MM5 Type I cancellations (worker mmA)
 
 The numbering is Bar-Natan Section 8.3, [Figure 11](https://arxiv.org/pdf/math/0410495#page=34):
@@ -22,10 +56,10 @@ are the frozen endpoints in `blueprint/blueprint-movies.md`, F l.1272–1283.
 
 | File | Proved in the presented shaded model | Still open |
 |---|---|---|
-| `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Full local Hom certificate and geometric oriented variants. |
-| `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Full local Hom certificate and geometric oriented variants. |
-| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | Full local Hom certificate, ETW dictionary and geometric variants. |
-| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | Full local Hom certificate, ETW dictionary and geometric variants. |
+| `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Signed geometric oriented variants. |
+| `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Signed geometric oriented variants. |
+| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | ETW dictionary and geometric variants. |
+| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | ETW dictionary and geometric variants. |
 | `Movie/MM5.lean` | Both uniform-sign braid words have explicit R3/inverse clips and stationary clips as formal movies. | No evaluator is constructed. #184 deloops each individual cube but does not supply R3 maps between words. Await k4r3/rmaps; mixed signs, geometric variants and the full certificate remain open. |
 
 Parallel MM3/MM4 now use the actual shared `ReidemeisterEvent` constructors and
@@ -39,11 +73,9 @@ the actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses th
 homotopy equivalences, not an existence witness. Both the round-trip and stationary
 MM2/MM4 clips test to coefficient `1` after the same cancellation. The round-trip
 coefficient is proved
-nonzero when `R` is nontrivial. `CrossinglessCertificateTarget` and each MM1–MM4
-`CertificateTarget` explicitly state the **unconstructed** `k`-valued `SimpleLocalHom`
-with identity generator: its spanning bound and scalar functional have not been supplied.
-Thus these rows remain partial even though the displayed Type I comparisons are proved.
-The normal-form work in #191 is a possible route, not an assumption used by these proofs.
+nonzero when `R` is nontrivial. Each MM1–MM4 `CertificateTarget` asks for a
+`SimpleLocalHom` with identity generator on the reduced complex. The integral
+versions now follow from the generated-lattice bounds of #323.
 
 There are no new sorries, axioms, or assumptions in the proved comparisons. The ETW
 simple-resolution normalization dictionary, geometric blue-orientation/framing templates,
@@ -51,7 +83,7 @@ and all required placements remain separate. Bar-Natan's general Section 8.3 res
 up to sign; these particular named shaded round trips are checked against **positive**
 identity. No discrepancy with F l.1272–1283 or Bar-Natan's Type I argument was found.
 
-### Type I quantum offsets and the two remaining Hom bounds (#265)
+### Type I quantum offsets and integral Hom certificates
 
 `Movie/Framing.lean` proves `shiftHomEquiv` on the actual generated foam lattice,
 transports the entire `SimpleLocalHom` in both directions, and proves that an
@@ -72,12 +104,11 @@ The four old `CertificateTarget`s reduce to exactly two base obligations:
 * MM1 and MM2: `CrossinglessCertificateTarget FoamCat.curlStrand`, without a shift.
 * MM3 and MM4, both alignments: `CrossinglessCertificateTarget FoamCat.swapArcs`.
 
-Neither bound is proved here. The mmtools #256 empty-web certificate over `R`
-is a different endpoint and coefficient ring; it cannot discharge either target.
-The generated foam Hom calculation remains mmtools-owned; #265 reuses the merged
-#227 certificate constructor and #222 placement infrastructure rather than
-rebuilding their endpoint or foam-Hom files. The local handoff is
-`~/spc4-work/mmA-mmtools-rendezvous.md`.
+#323 proves both bounds on the generated foam lattice.
+`TypeI.mm1_integral_certificate` through `TypeI.mm4_integral_certificate` discharge
+the four targets over ℤ. `TypeI.integral_coefficients` descends both previously
+computed coefficients to +1 in the integral coordinate for each of the eight
+clips.
 
 After #256 merged, `Movie/TypeIBent.lean` directly reuses its `Bent.bigon`,
 `homReduction` and `toCommonStrand` APIs for the actual MM4 removal/insertion
@@ -92,8 +123,9 @@ Full blue-oriented, rotated/reflected and mirrored geometric templates remain
 open under `blueprint/blueprint-movies.md` §6. A common quantum offset is not a
 proof of those variants. Agreement with ETW's individual normalization also
 remains unproved; it is not an extra prerequisite if all required shaded variants
-are instead proved directly with scalar `+1`. Thus MM1–MM4 remain partial. R3
-matrices remain pending in #258, so MM5 stays blocked. MM6–MM15 are already
+are instead proved directly with scalar `+1`. The MM1–MM4 integral certificates
+are complete for the presented clips. R3 matrices remain pending in #258, so
+MM5 stays blocked. MM6–MM15 are already
 claimed by mmB/mmC; no overlapping row was taken. No contradiction with F
 l.1272–1283 or Bar-Natan §8.3 was found in this continuation.
 
@@ -428,7 +460,7 @@ normalized R3 forward and inverse maps between the two words. Gaussian pivot ide
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
-## Matching lattice comparison (K.1c/K.1d, k1d; partial)
+## Matching lattice comparison (K.1c/K.1d, k1d; completed by #338/#348/#357)
 
 `MatchingLattice.lean` presents a permutation a by the fully cut web with next
 permutation a⁻¹. Boundary-supported matrices are diagonal, with diagonal support
@@ -458,25 +490,15 @@ obligation for such a composite to the two composites through the shifted
 underlying web. These results concern the actual foam lattice, not an assumed
 TQFT model.
 
-**Remaining:** `MatchingModel.MatchingNormalForm`, hence the graded
-FoamCat₀–Arc₀ equivalence and its dg comparison, is unproved. Precisely, for
-noncrossing matching endpoints a,b and every degree d one still needs
-`IsFoam P k (web a.perm) (web b.perm) d M` to imply
-`decode P M ∈ arcDegree P a b d`.
-`matchingNormalForm_iff_surjective` identifies this with surjectivity of the
-already constructed injective map `arcToFoam` on the matching family.
-No general-web lattice normal form is required by this target or assumed here.
-
-The circle step alone does not close an induction on `IsFoam`: its intermediate
-web may first require subdivision/relabeling normalization, and its `reindex`
-constructor changes the boundary by gluing cuts. Integrality under these
-operations has not been proved. Also, `Matching.finrank_homDeg_toArc` is an Arc₀
-rank theorem; there is no corresponding rank theorem for the generated
-`foamSub` lattice available here. The paper uses an external foam/MOY rank
-result at F l.1214-1216, then a perfect pairing at l.1217-1229. Reusing the Arc
-rank formula as a foam rank theorem would assume the missing comparison.
-No discrepancy with F l.1201-1247 was found. These modules contain no sorries,
-new axioms, or normal-form assumptions.
+**Completed:** `MatchingModel.normalForm` and `matchingNormalForm` are proved
+in `MatchingSpanning.lean` (#338). The normalized decoder belongs to the actual
+homogeneous arc lattice for every generated matching foam. Ordinary Morse
+generation handles relabelling, subdivision and changes of cuts; closed-state
+preservation supplies the upper inclusion. The external foam/MOY rank result
+at F l.1214–1216 is not imported. `MatchingFibre.lean` (#348) handles the exact
+homogeneous T relation, and `MatchingDG.lean` (#357) supplies the linear
+category equivalence and dg comparison above. No arbitrary-web normal form is
+required or assumed. These modules contain no new sorries or axioms.
 
 ## The fibre `T = 0`
 
@@ -538,10 +560,9 @@ generic matrices; its supported matrices do not replace the foam lattices.
 
 See `PLAN.md` rows K.1c, K.1d, K.4.D, K.4.cert, C1.movie.
 
-1. The adapter from `FoamCat₀` to `DGCat`/`GComplex`, with the comparison to `Arc₀`
-   (reduction itself is done above). `Cx` here is
-   a category of complexes with chain maps, not a dg category; the adapter is the Hom complex
-   of matrices of all degrees with the commutator differential.
+1. Completed: the generic/reduced adapter (#165), matching integrality (#338),
+   existing Arc₀ graded comparison (#348), and actual matching category/dg
+   comparison (#357). The perfect-closure/Morita extension remains separate.
 2. Movie moves as local certificates (rank one Hom space after bending, plus one coefficient).
    Needs the Reidemeister and Morse chain maps as definitions (K.4.D).
 3. Movie-functor fields for `FunctorialGl2Theory`.
@@ -703,6 +724,18 @@ unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
 foams with these shaded dots and realizing the geometric sweep clips remain
 open. No discrepancy with MWW lines 505–533 was found.
 
+`SweepAround/R3Support.lean` checks the existing positive Gaussian RIII representative
+against MWW (3.3) and Lemma 3.12. In the front `212 → 121` clip the external crossings
+are the first two at the source and the last two at the target. Its actual `010 → 100`
+entry is nonzero over any nontrivial coefficient ring, and its external degree drops
+from `-1` to `-2`. The chain equation at source `000` forces this entry since the
+Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
+`000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
+MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
+`k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
+`--+`, and its sweep representative and comparison remain open. The obstruction
+uses the explicit Gaussian maps and has no `sorryAx` dependency.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
@@ -780,10 +813,8 @@ includes an explicit stationary identification of the successor table after two 
 All event matrices are defined from the existing foams; none is supplied as an arbitrary map.
 The comparison is by exact matrix equality, which is stronger than homotopy. The two
 constant-pigment coefficients are +1 before specialization, and homotopies extend through
-all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s, and all four reduced maps
-are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
-template is constructed here; K.4.MM11 remains partial under the ledger's
-complete local-certificate requirements.
+all `DiagramContext`s. Both directions supply explicit `LocalHomReduction`s, and all
+four reduced maps are exactly +identity.
 
 Both MM11 coefficient tests now descend through homotopy. With faithful coefficient
 scalars, each clip has a unique scalar relative to its stationary cylinder, and that
@@ -796,8 +827,11 @@ identity-generator `CrossinglessCertificateTarget` is false for `X.circleObject`
 whenever `X` has an admissible state and `R` is nontrivial. The Hom request for MM11
 must concern the interval in the support disc, not its unrestricted exterior `X`.
 This agrees with Bar-Natan Lemma 8.6 (shared text lines 1765–1767), which explicitly
-excludes closed components. The pending integral matching normal form is #234;
-#270 owns the bridge and bent endpoints. Neither supplies the oriented template yet.
+excludes closed components. `Movie/MM11Certificate.lean` uses #323 to construct a
+`SimpleLocalHom` on that interval at every common quantum shift. Both clips in both
+time directions have integral coordinate +1. Its `framed_comparison` takes the two
+signed transport equations from the red-completion evaluator described in R10c as
+explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
@@ -1089,9 +1123,62 @@ These are local interval/matching results, including their subdivision cylinders
 The circle obstruction in `Movie/HomScope.lean` still applies to an unrestricted
 exterior. This does not construct missing geometric clips, ETW identifications,
 or cancellation programs for the open movie cases. General matching-to-matching
-integrality, the reduced category equivalence and the dg comparison remain open.
+integrality and the reduced category/dg comparisons are now proved by #338/#348/#357.
 No new sorry or rank assumption is used. No discrepancy was found in F lines
 1201–1232 or 1272–1283.
+
+
+## Existing Arc₀ graded pieces and actual reduced matching Hom (k1d, #348)
+
+`MatchingFibre.lean` proves the exact homogeneous kernel and image of the
+existing `Arc₀.reduceHom` restricted to `MatchingModel.arcDegree`. The kernel is
+`arcTeeRelation`, with the preimage in degree `q - 4`; the image is precisely
+the existing `Arc₀.homDeg hT a b q`. This uses the original arc basis under its
+existing hypothesis `hT : Transcendental k P.teeVal`, without a new rank or
+foam-spanning assumption. The proof checks the degree of every monomial
+`T^j b_S` and proves that a homogeneous T multiple has a homogeneous preimage.
+
+`reducedArcDegreeEquiv` identifies the exact homogeneous quotient with that
+existing graded piece. Composing with #338 gives `reducedHomEquiv`: the Hom
+module of the actual `FoamCat₀` category between matching objects shifted by
+`n` and `m` is linearly equivalent to `Arc₀.homDeg hT a b (m - n)`.
+`reducedHomEquiv_reduce` states its original representative formula. The
+quantum direct sums and category/dg composition compatibility are completed in #357.
+No new sorry or axiom is introduced, and no discrepancy was found in F
+lines 1196–1200, 1206–1211 or 1229–1231.
+
+
+## All-degree matching normal form and homogeneous reduction (k1d, #338)
+
+`MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
+corollary `matchingNormalForm`: every actual generated foam between fully cut
+matching webs decodes into the homogeneous arc lattice in the same degree.
+Together with #191's constructive lower inclusion this proves surjectivity of
+`arcToFoam` and the original-ring linear equivalence `arcFoamEquiv` in every
+quantum degree. `arcFoamEquiv_symm_val` is the actual normalized diagonal decoder.
+The result is proved for all fully cut permutation webs; the noncrossing family
+of F Lemma 2.2 is an immediate specialization. No arbitrary-web normal form is assumed.
+
+The proof closes the source against itself, so it becomes a union of one-arc
+circles and the target has the relative-permutation cycles. Applying #234's
+integral closed-state preservation to the lowest source state gives exactly the
+arc lattice, including the bending shift. It uses the generated Morse lattice,
+homogeneous dot reduction, Frobenius trace and graded saddle product; no foam/MOY
+rank or freeness input is imported.
+
+The comparison preserves the exact degree-four relation:
+`arcFoamEquiv_map_teeRelation` and `reducedArcFoamEquiv` identify the homogeneous
+module quotients. `reducedMatchingHomEquiv` then identifies that arc quotient
+with the Hom module of the **actual** `FoamCat₀` quotient category, at arbitrary
+source/target quantum shifts. Its representative formula is
+`reducedMatchingHomEquiv_mk`. This is not merely an ambient matrix quotient.
+
+The identification with the existing total `Arc₀` category and its bigraded
+dg category is completed by the homogeneous quotient/graded-basis result #348
+and the quantum direct sums and category/dg compatibility in #357.
+No new sorry, rank assumption, coefficient extension or transcendence assumption
+is needed for the results in this increment. No discrepancy was found in F
+lines 1196–1200 or 1201–1232.
 
 
 ## Integral degree-zero matching spanning (K.1c, k1d)
@@ -1118,3 +1205,24 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+
+## Uniform-sign R3 assembled; negative primitive normalization (rmaps, #404/#381)
+
+`Reidemeister/Three.lean` now proves `reidemeisterThree` without a sorry by selecting the
+actual positive (#370) and negative (#365) Gaussian equivalences. Its foundational diagram
+definitions moved to `ThreeBasic.lean`, preserving the public names. Both signs have actual
+forward/backward `ReidemeisterEvent` maps, contextual inverse homotopies and time reversal.
+`Movie/MM5Uniform.lean` proves both fixed uniform-sign MM5 inverse comparisons in every
+presented exterior. These results supersede earlier pending-R3 notices above.
+
+`ThreeNegativeOrientedEntries.lean` derives the actual all-oriented entries of both negative
+maps using uniqueness of the intermediate degree-zero term and the proved Gaussian map
+entries. `ThreeNegativeNormalization.lean` proves both exact `R3Input` primitive entries are
+the identity foam, hence both tested coefficients are +1 for every boundary colouring.
+`negative_orientedNormalization` supplies the negative uniform input requested in #269;
+it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
+
+The other five signed primitive normalization inputs, mixed-sign maps, geometric
+blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
+separate obligations. No discrepancy was found in F lines 1272–1283.

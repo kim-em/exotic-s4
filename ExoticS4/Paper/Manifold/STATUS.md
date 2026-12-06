@@ -36,11 +36,18 @@ is kept as a cross-check only.
 | `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
 | `ArtinBraidP.lean` | `artinP_halfTwist_homotopic`: the second planar Artin comparison `σ₁(p) ≃ p q p⁻¹`, using star-convex slit planes `ℂ ∖ [-1, ∞)` and `ℂ ∖ ((-∞, -1] ∪ [1, ∞))` and `fibA_homotopic_of_starConvex`. `bundleP_trans_loopB_homotopic`, `bundleP_trans_loopB_homotopic_inO`, and `ospace_braid_p` prove the second braid relation of (2.4) unconditionally in `BundleSpace` and `OSpace`. |
 | `ArtinNodeWord.lean` | `fullTwist_meridianTailY_return_homotopic`: the planar node enclosing-word comparison `σ₂²(τ) τ⁻¹ ≃ q y`, interpolating the twist profile to a piecewise-linear ramp inside the puncture-free annulus around `2` and splitting at `5/2 - (25/16)i` across three star-convex slit regions. `loopX7_homotopic_loopC_QY` and `loopX7_homotopic_loopC_QY_inO` prove `x₇ ≃ x₅ (q y)` of (2.5) unconditionally. |
+| `FiberGeneration.lean` | The specified `p`, `q`, `y` Artin meridians generate the fundamental group of the punctured fiber at `fiberBase` (X l.734–745). Van Kampen uses a three-set cover with path-connected intersections and cyclic generators detected by degree one. `BundleGeneration.lean` carries this result through the bundle-chart gluing. |
 | `OSpaceBundleRel.lean` | **`ospace_bundleRel`**: unconditional `Pi1.BundleRel` in `PathGroup OSpace oBase` on the explicit marked loops `oLoopP`, `oLoopQ`, `oLoopY`, `oLoopB`, `oLoopX5`, together with `ospace_bundleRel_fundamentalGroup` (reversed loops in Mathlib's `FundamentalGroup OSpace oBase`) and the canonical homomorphism `ospaceBundleHom : Pi1.BundleGroup →* PathGroup OSpace oBase`. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 | `OpenGlueVanKampen.lean` | `OpenGlue.isPushout_fundamentalGroupoid` proves the full groupoid pushout for every open attachment. `OpenGlue.isPushout_fundamentalGroupoidOn` proves the marked-basepoint version, with all three component-meeting hypotheses explicit. The actual open-image cover is proved; its overlap is the image of the attaching source. Applies to `bundleGlue`, `fillGlue` and future bar maps, including disconnected attaching regions. It does not construct the bars or their marked presentation. |
 | `BarVanKampen.lean` | `overlapHomeomorph` identifies the overlap of the actual `BarAttachment.Space` with the full disjoint union of both pants parameter spaces. The pants and bar are proved path connected. Two explicit distinct markings meet every overlap component; for a path-connected receiving space they also meet both piece components. `BarAttachment.isPushout_fundamentalGroupoidOn` discharges all three component-meeting conditions and gives the marked groupoid pushout. `BarAttachment.pathConnectedSpace` permits successive attachments. Seam pairs and certified geometric knot bars remain input data; no full exterior presentation is asserted. |
+| `OSpaceVanKampen.lean` | The two bundle charts, corner filling, and their relevant overlap give path connectedness of `BundleSpace` and `OSpace`. The corner attachment has a marked groupoid pushout at one explicit overlap point. Any chain of certified two-pants bars over `OSpace` stays path connected and has a two-point marked groupoid pushout at each stage. |
+| `BundleGeneration.lean` | The two lower-overlap comparisons are `loopB` and `loopC`. Together with the three marked fiber meridians and the corner surjection, this proves `ospaceBundleHom_surjective` and `ospace_imageP_eq_top` (X l.744–745). `ospace_hom_eq_one_of_barTransport` kills the whole core image once the marked bar transports hold. |
+| `OSpaceGeneration.lean` | The corner filling adds no generator (X l.744–745). Contraction of the disc coordinate puts every based filling loop in the overlap, so van Kampen proves `bundleInclusion_fundamentalGroup_surjective` at every bundle basepoint. |
+| `HandleBarsVanKampen.lean` | Marked groupoid pushouts on the constructed seam collars of bars `12` and `45`, including the second pushout for `TwoHandleBarsSpace`. Certified bar pieces and shear coefficients are inputs. |
+| `BarSelfTransport.lean` | In the actual two-pants attachment, transport fixes the product circle fiber. A path through the self cuff gives the section equation `τ ℓ₀ τ⁻¹ = xᵢ^(a+b) ℓ₁⁻¹` for the two self legs. The external cuff has its own section transport formula. |
+| `BarVanKampenCollapse.lean` | If a group homomorphism kills the path-connected core containing the two attaching seams, it kills the entire image of the attached certified knot bar, for any basing. The collar equations transfer the product fiber and both normal-generating self cuffs into the core. |
 
 ## The model of `O` (new; not in the paper)
 
@@ -252,11 +259,45 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    meridian bounds an explicit disk. All proofs are without `sorry`. Identification with
    the other two geometric legs, the stationary/rotating node slopes and the global
    three-leg Euler relation of Table 1 are not asserted.
-   Left: collars for seams 0, 3, the global identification of the filled seam 7 region
-   with a cable-seam collar, the other seven slots, and the global geometric Table 1 markings
-   (including the full three-leg Euler relation for seam 7).
-   Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
-   l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
+   `FixedHoleSlots.lean` constructs both stationary A-end slots in `OSpace`, with positive
+   coordinates `(f−3,1/w)` and `(1/f,1/w)`. The `(1,2)` candidate and its `(1,1)` midpoint
+   have their coordinate degrees measured by `Circle.degree`; the midpoint tracks are read
+   in the seam 1 and 2 receiving charts at the R12 radii. `OuterMeridian.lean` proves the
+   based clockwise enclosing circle is `(p q y)⁻¹`. `FixedHoleTransport.lean` compares the
+   two based twice-around candidates, using actual meridians and the inverse product of the
+   two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling
+   and the comparison persists in `OSpace`.
+   `SeamZero.lean` descends `(a,s) = (f²−1,f√w/√(f²))` across the two slit blocks.
+   Its exact range is a punctured disk times `ℂ ∖ {0,1,−1}`. `SeamZeroFilling.lean`
+   changes the normal coordinate to an annulus variable `d` and attaches the base point
+   `s=1` through the actual corner formula. The new core there is `(α,β)=(0,d/4)`,
+   and the entire smooth chart is an annulus times `ℂ ∖ {0,−1}`. The fill block keeps
+   its original radial bounds. The two actual slot comparisons are `(a,s) ↦
+   (s√(1+a),s²)` on `0|6` and `(a,s) ↦ (−√(1+a),s²)` on `0|5`. The former sends
+   a positive turn of `s` to the seam 6 fiber, and the positive `a` coordinate reads
+   the corresponding orbit leg. On `0|5` the positive C leg keeps `a` fixed.
+
+   For the geometric row 0 of Table 1 (X l.580–595), use the fiber coordinate
+   `d=(√(1+a)−1)/ρ(s)` with `ρ(s)=(s−1)²/(1+100|s−1|²)`. At the B leg and the
+   p-sheet C leg, `a` stays fixed and `s−1` has winding zero. At the A leg the two
+   exchanged tags in T3 also each have final ambient germ angle `2π` under `V H V`.
+   Each tag is moved by two of the three positive half-twists. The framed comparison
+   contributes `+π` on each of the two turns of A. The fiber frame `√(f²)−1` is
+   `f−1` near q and `−f−1` near p, so its signs compensate the slit exchange. Its
+   lift makes one positive turn in all. The lifted base `s` makes one clockwise
+   outer turn so `s−1` has winding `−1` there. The resulting winding of `d` is
+   `1−2(−1)=3`, giving `x₃+x₆+x₅=3x₀` in the product seam. This A-leg comparison
+   and the Euler relation use the mathematical isotopy of T3.
+
+   Left: the global Lean collar for seam 3, the full cable collar for seam 7, the
+   slots `0|3`, `4|6`, `5|7` and the remaining geometric Table 1 markings. The
+   bar-side taper and closed graph for the seam pair `03` still need a construction.
+   [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
+   X l.474–504 in the actual A end in prose, identifies both based regular orbits with
+   the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
+   proves the slit transitions and conjugated return equation, and `AEndSections.lean`
+   proves the fixed-slot orbit projection formula on the actual paths. Formalization of
+   the ambient framed isotopy and global seam 3 collar remains open.
    The exchanged-hole collar still needs global coordinate descent and extension through
    the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
@@ -266,8 +307,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
    interface (`structure KnotBarPiece`: an open three-manifold with the genus-two boundary
    marking of X l.652-656 given by collar embeddings, and `π₁` generated as in (2.6)),
-   instantiated by `Σ₁,₁ × I` for the unknot and by the satellite construction of X l.926-963
-   for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
+   with the product bar `Σ₁,₁ × I` and the distinct knot-bar marking from the satellite
+   construction of X l.926-963 for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
    with the boundary degrees `h_{ir}` of X l.636-648. `SeamData.sectionCoefficient` gives
    explicit integer coefficients; their eight Euler sums and all twelve match equations
    (including the exceptional match) are proved, and the cable matrix is proved to preserve
@@ -298,9 +339,25 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    images of these legs in the marked self/external cuff collars are proved, including their
    reversals. This supplies the bar side of an attachment; it does not identify the reference
    coefficients with a geometric seam marking or prove the closed-graph gluing criterion.
-   **No instance of this interface is asserted**:
-   the genus-two surface/collar certificates, the geometric van Kampen comparison, the unknot
-   and satellite instances and concrete seam inputs for attachments into `OSpace` remain open.
+   `GenusTwoPantsEnds.lean`, `GenusTwoSurface.lean` and `GenusTwoRegions.lean` construct
+   `StandardMarking.MarkedSurface` by gluing the six ends of two planar pants to the two halves
+   of each of three annular cuffs. The attaching graph is closed. Compact truncated pants and
+   bounded cuff intervals cover the quotient. The cuffs are disjoint embedded circles, the
+   pants are their exact complement, and the external cuff separates two connected open
+   regions. The positive leg loops have the prescribed cuff parametrizations at heights
+   `±1`, pointwise. `GenusTwoSmooth.lean` proves that the six transitions are smooth in
+   both directions and equips `MarkedSurface` with a smooth atlas and the full annular and
+   pants charts. `GenusTwoEuler.lean` proves singular Euler characteristic `−2` by the
+   open cover by the two pants and three cuffs, with six half-cylinder overlap components.
+   `GenusTwoCuffOrientation.lean` shows that on each cuff half exactly one of the angle
+   and height directions reverses. With the opposite polar orientation on each cuff,
+   all six transitions preserve the complex orientation on the pants. The patch
+   orientations agree on overlaps and give `orientedGenusTwoMarking : GenusTwoMarking`.
+   `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
+   nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
+   trivial external word (X l.878–884, 959–963). The group isomorphism between these
+   models therefore cannot identify the external cuffs. The geometric product-bar
+   instance and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
@@ -349,9 +406,30 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `DoubleTwistGroup n`. `SatelliteBarGroups.lean` assembles `SatelliteKnotGroup p`,
    `SatelliteBarGroup p`, unconditional meridian and self-circle normal generation for odd `p`,
    the `p = 1` specialization `unknotBarGroupEquiv`, and `satelliteBarGroups : ExoticS4.BarGroups`
-   with `satelliteBarGroups_companion₁/₂`. Smooth 3-manifold exteriors for `L` and `T(2,p)` and
-   their van Kampen identifications with these presentations remain open. None of these new files
-   contains `sorry` or a new axiom.
+   with `satelliteBarGroups_companion₁/₂`. `SatelliteCompanionExterior.lean` constructs the actual
+   embedded `T(2,p)` for odd `p`, its compact smooth exterior with boundary, and the open exterior
+   of its closed normal tube. Its manifold boundary is exactly the image of the normal sphere
+   bundle and carries embedded meridians. The preferred longitude, the exterior of `L`, the
+   geometric peripheral group comparisons, and the satellite gluing remain open.
+   `StationaryTaper.lean` and `SeamBarCollars.lean` construct smooth tapered stationary seam
+   collars `seamOneCollar`, `seamTwoCollar`, `seamFourCollar`, `seamFiveCollar` in `OSpace`
+   (tapering at all three pants punctures so slots remain exposed and `‖f‖ = 2` / `‖f - 2‖ = 2`
+   degenerations escape `OSpace`), prove forward and inverse `C^∞` smoothness and pairwise
+   disjointness across all four collars, and assemble `barTwelveSeamPair` and
+   `barFortyFiveSeamPair : SeamPair OSpace`. `SeamBarAttachment.lean` introduces
+   `CollaredGenusTwoEnd.IsClosedRays` (needed because `core_disjoint_tail` alone does not rule
+   out `s → +∞` accumulating on `core`) and `SeamPair.HasClosedTruncations`, proves the general
+   Hausdorff theorem `t2Space_of_closedTruncations`, proves `HasClosedTruncations` in `OSpace`
+   for both concrete seam pairs, lifts disjoint seam pairs across `OpenGlue.inl`, and establishes
+   `T2Space`, `IsManifold (𝓡 4) ∞`, and `PathConnectedSpace` preservation for `BarTwelveSpace`,
+   `BarFortyFiveSpace`, and sequential `TwoHandleBarsSpace`. `CableCoreMatch.lean` constructs
+   the global smooth solid-torus matching diffeomorphism
+   `cableCoreDiffeo : seamSixCoreBlock ≃ₘ fillBlock` across both order-two cores (`z = 0` and
+   `α = 0`), proving `x₆ ↦ -x₇`, `x₁₀ ↦ x₁₁ - x₇`, `2x₁₀ - x₆ ↦ 2x₁₁ - x₇`, positive-real
+   orbit scaling `z²/w ↦ α²β`, and disjointness in `OSpace`. (Note: in `Corner.lean`, `fillSet`
+   truncates `1/2 < ‖β‖ < 2` rather than `{‖α‖ < 1/4, β ≠ 0, ‖α²β‖ < 1/8}` as in `Core.lean`,
+   so full global seam-0 and seam-7 end collars will need `fillSet` widened at `α = 0`.)
+   None of these new files contains `sorry` or a new axiom.
 3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
    `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
    and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
@@ -424,12 +502,24 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       proved path connected; all overlap component-meeting conditions are discharged. A
       path-connected receiving space suffices for the two piece conditions, and the resulting
       attachment stays path connected for the next step. Its overlap is homeomorphic to the
-      full disjoint union of both pants parameter spaces. The seam pair, certified knot bar,
-      and receiving-space path-connectedness remain explicit inputs. Actual geometric instances,
-      peripheral group identifications and the graph-of-groups presentation remain open.
-   Then groupoid van Kampen (`TauCeti.isPushout_fundamentalGroupoidOn`) for `W° = O° ∪ bars`
-   gives the graph-of-groups presentation (`hrel` of `Pi1.exterior_theorem`); each transport of
-   `Pi1.BarTransport` is a path identity inside one bar. Then the caps: `Pi1.fillingEquiv`.
+      full disjoint union of both pants parameter spaces. `OSpaceVanKampen.lean` proves path
+      connectedness of `OSpace`, its corner filling and its corner overlap, and discharges the
+      marked van Kampen conditions for the corner attachment and each stage of an iterated
+      two-pants attachment. `HandleBarsVanKampen.lean` applies the pushouts to the constructed
+      collars `12` and `45` singly and in `TwoHandleBarsSpace`, with certified bar pieces and
+      shear exponents as inputs.
+   f. **Local bar transport and normal-generation collapse done** for `KnotBarPiece`.
+      `BarSelfTransport.lean` proves the product-fiber and leg transport equations of (2.2),
+      including the negative sign on the transported self section. `BarVanKampenCollapse.lean`
+      proves the knot-bar part of X l.840–843, 897–898 whenever the two seams factor through a
+      path-connected core whose image has been killed.
+   The five marked loops generate `π₁ OSpace` by `BundleGeneration.lean` (X l.744–745).
+   The full exterior calculation still needs
+   geometric instances for all four bars, the global Table 1 markings and opposite-seam
+   comparison at bar `45` needed for `Pi1.BarTransport` (X l.746–815), and the graph-of-groups
+   presentation and geometric meridian words (X l.844–855). The cable bar `67` has solid-torus
+   ends (X l.619–623, 646–647), so its attachment requires a separate geometric input from the two-pants
+   construction. Then the caps: `Pi1.fillingEquiv`.
 5. **`χ`** (not started). Either Mayer-Vietoris for `HasEulerCharacteristic` over the cover by
    blocks (every overlap, bar and cap has a circle factor; the bundle contributes
    `χ(F) χ(pants) = 2`), or a port of OAI's `EulerValuation` cell count.

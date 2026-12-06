@@ -3,7 +3,7 @@ Resolution geometry for the braid R3 complexes (paper F l.1272–1283).
 -/
 module
 
-public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeBasic
 public import ExoticS4.Lib.Gl2.Tangle.Subdivision
 public import ExoticS4.Lib.Gl2.Tangle.Local
 

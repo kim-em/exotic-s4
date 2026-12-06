@@ -34,7 +34,7 @@ def reglues {C : Type} : Diagram P k C → ℤ
   | .reglue _ X => reglues X + 1
   | .close _ X => reglues X
 
-/-- Net R2 insertions minus removals of a primitive event. R1 has weight zero. -/
+/-- Net R2 insertions minus removals of a primitive event. R1 and R3 have weight zero. -/
 def eventWeight {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → ℤ
   | .r1PositiveRemove => 0
   | .r1PositiveInsert => 0
@@ -44,6 +44,10 @@ def eventWeight {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → ℤ
   | .r2AntiparallelInsert => 1
   | .r2ParallelRemove => -1
   | .r2ParallelInsert => 1
+  | .r3NegativeForward => 0
+  | .r3NegativeBackward => 0
+  | .r3PositiveForward => 0
+  | .r3PositiveBackward => 0
 
 /-- Net R2 weight of the entire formal movie, including events in any exterior. -/
 def weight {C : Type} {X Y : Diagram P k C} : Movie ReidemeisterEvent X Y → ℤ

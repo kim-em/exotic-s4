@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Annular.IdentitySector
+public import ExoticS4.Lib.Annular.MatchingFoamCut
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -91,6 +92,16 @@ theorem zeroFeetUnitEquiv_one :
     (zeroFeetUnitEquiv hT r 1).val = tensor _ (identityWord (matchingDisk hT r) r) := by
   simpa [zeroFeetUnitEquiv, Finsupp.uniqueLinearEquiv] using
     identitySectorEquiv_single hT r r (1 : k)
+
+/-- In the zero-foot test, the normalized foam cut sends the empty identity to the
+scalar generator already computed in the arc cut (X 4342–4343, 4923–4924). -/
+theorem foamCut_zeroFeetUnit :
+    (normalizedFoamCutMap hT r).f
+      ((Unreduced.relativeInsert (foamMatchingDisk (k := k) P r)).f
+        (tensor _ (identityWord (foamMatchingDisk (k := k) P r) r))) =
+      (normalizedInsert hT r).f (zeroFeetUnitEquiv hT r 1).val :=
+  (normalizedFoamCutMap_identity hT r r).trans
+    (congrArg (normalizedInsert hT r).f (zeroFeetUnitEquiv_one hT r).symm)
 
 end ExoticS4.Gl2.Annular
 
