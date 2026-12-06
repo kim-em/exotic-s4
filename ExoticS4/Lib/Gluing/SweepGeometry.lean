@@ -76,6 +76,9 @@ structure LiftedPresentation where
       (wire i =ᶠ[𝓝 x] surface.f ⁻¹' {0})
   /-- The actual Thom collapse and the chosen lift of the whole framed link. -/
   lift : FramedLift T surface
+  /-- Each colour has its own integral Thom nullhomotopy on the ambient face.
+  Its zero fibre is that colour, with the same framed normal germ (X l.2229–2235). -/
+  colorLift : ∀ i, FramedLift T (⟨wire i, surface.f⟩ : SurfaceData M)
 
 namespace LiftedPresentation
 
@@ -173,6 +176,8 @@ def SameFace (q : G.LiftedPresentation) (t : Fin G.numCuts) (s : ℝ) : Prop :=
   p.configuration (G.slice t s) = q.configuration (G.slice t s) ∧
   (∀ x : G.slice t s, p.lift.collapse x = q.lift.collapse x) ∧
   (∀ x : G.slice t s, ∀ u, p.lift.path (u, x) = q.lift.path (u, x)) ∧
+  (∀ i (x : G.slice t s), (p.colorLift i).collapse x = (q.colorLift i).collapse x) ∧
+  (∀ i (x : G.slice t s) u, (p.colorLift i).path (u, x) = (q.colorLift i).path (u, x)) ∧
   ∀ i x, x ∈ p.feet t s i → p.sliceFrame t s =ᶠ[𝓝 x] q.sliceFrame t s
 
 /-- At a middle level the two pieces are restrictions of the same framed tangle in the collar.

@@ -41,30 +41,15 @@ namespace FlagFamily
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
 
-private def pairValues (A : FlagFamily M) (x : Fin 2 → M)
-    (w : ℝ × (Fin 2 → FlagSourcePlane)) : (Fin 1 → FlagProjectionSpace) × ℝ :=
-  (A.multipleDifference x w, (A.projectionInSourceCharts x w 0).2.2)
-
 private theorem exists_pairSource (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
     (h : A.IsTransverseStillPair s x) :
     ∃ U ∈ 𝓝 (s, sourceChartCenter x), InjOn (fun w => (w.1, A.pairValues x w)) U := by
   let p := (s, sourceChartCenter x)
   let F := A.pairValues x
   let D := fderiv ℝ F p
-  have hF : ContDiffAt ℝ ∞ F p :=
-    (A.contDiffAt_multipleDifference s x).prodMk
-      (A.contDiffAt_projectionInSourceCharts s x 0).snd.snd
-  have hfixed : fderiv ℝ (fun z => F (s, z)) p.2 =
-      D ∘L ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane) :=
-    ((hF.differentiableAt (by simp)).hasFDerivAt.comp p.2
-      (hasFDerivAt_prodMk_right s p.2)).fderiv
-  have hdim : Module.finrank ℝ (Fin 2 → FlagSourcePlane) =
-      Module.finrank ℝ ((Fin 1 → FlagProjectionSpace) × ℝ) := by
-    simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype, Module.finrank_prod]
+  have hF := A.contDiffAt_pairValues s x
   have hinj : Injective (D ∘L ContinuousLinearMap.inr ℝ ℝ (Fin 2 → FlagSourcePlane)) :=
-    (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq hdim).mp
-      ((ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr
-        (hfixed ▸ h))
+    h.isInvertible_pairValues.injective
   have htotal : Injective ((ContinuousLinearMap.fst ℝ ℝ (Fin 2 → FlagSourcePlane)).prod D) := by
     rw [injective_iff_map_eq_zero]
     intro w hw
@@ -78,8 +63,61 @@ private theorem exists_pairSource (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
     (hasFDerivAt_fst.prodMk (hF.differentiableAt (by simp)).hasFDerivAt).fderiv
   exact exists_injOn_of_invertible (contDiffAt_fst.prodMk hF)
     (hderiv.symm ▸ (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq
-      (by simpa only [Module.finrank_prod, Module.finrank_self] using congrArg (1 + ·) hdim)).mpr
+      (by simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype,
+        Module.finrank_prod])).mpr
         htotal)
+
+/-- F l.599–601. In physical source coordinates a transverse still pair is
+unique for its outer time, projection difference and first height. The
+neighbourhood is in the continuation, so nearby core cuts may vary. -/
+theorem exists_stillPair_neighborhood (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M)
+    (h : A.IsTransverseStillPair s x) :
+    ∃ U ∈ 𝓝 (s, x), ∀ {t : ℝ} {u v : Fin 2 → M}, (t, u) ∈ U → (t, v) ∈ U →
+      A.projection t (u 1) - A.projection t (u 0) =
+        A.projection t (v 1) - A.projection t (v 0) →
+      A.height t (u 0) = A.height t (v 0) → u = v := by
+  obtain ⟨V, hv, inj⟩ := A.exists_pairSource s x h
+  let c (i : Fin 2) := chartAt FlagSourcePlane (x i)
+  let coords (z : ℝ × (Fin 2 → M)) := (z.1, fun i => c i (z.2 i))
+  have hc : ContinuousAt coords (s, x) := continuousAt_fst.prodMk (continuousAt_pi.mpr fun i =>
+    ((c i).continuousAt (mem_chart_source _ _)).comp (f := fun z : ℝ × (Fin 2 → M) => z.2 i)
+      ((continuous_apply i).continuousAt.comp continuousAt_snd))
+  let U := {z | coords z ∈ V ∧ ∀ i, z.2 i ∈ (c i).source}
+  have near : U ∈ 𝓝 (s, x) := (hc.eventually hv).and (eventually_all.mpr fun i =>
+    ((continuous_apply i).comp continuous_snd).continuousAt.eventually
+      ((c i).open_source.mem_nhds (mem_chart_source _ _)))
+  have values {z : ℝ × (Fin 2 → M)} (hz : z ∈ U) :
+      A.pairValues x (coords z) =
+        (fun _ : Fin 1 => A.projection z.1 (z.2 1) - A.projection z.1 (z.2 0),
+          A.height z.1 (z.2 0)) :=
+    Prod.ext (funext fun i => by
+      fin_cases i; simp [pairValues, multipleDifference, coords, c, (c _).left_inv (hz.2 _)])
+      (congrArg (fun p => A.height z.1 p) ((c 0).left_inv (hz.2 0)))
+  exact ⟨U, near, fun {t u v} hu hv diff height =>
+    let he := inj hu.1 hv.1 (Prod.ext rfl ((values hu).trans
+      ((Prod.ext (funext fun _ => diff) height).trans (values hv).symm)))
+    funext fun i => (c i).injOn (hu.2 i) (hv.2 i)
+      (congrArg (fun w : ℝ × (Fin 2 → FlagSourcePlane) => w.2 i) he)⟩
+
+/-- Two tied sites cannot approach a common transverse pair with disjoint
+sources. This checks a repeated-tuple boundary face for arbitrary numbers of
+participating sources, without prescribing continuations of any event track
+(F l.599–601). -/
+theorem eventually_eq_shared_still_pair (A : FlagFamily M) {k : ℕ} (s : ℝ) (x : Fin k → M)
+    (l r : Fin 2 → Fin k) (share : x ∘ l = x ∘ r) (h : A.IsTransverseStillPair s (x ∘ l)) :
+    ∀ᶠ z : ℝ × (Fin k → M) in 𝓝 (s, x),
+      A.projection z.1 (z.2 (l 1)) = A.projection z.1 (z.2 (l 0)) →
+      A.projection z.1 (z.2 (r 1)) = A.projection z.1 (z.2 (r 0)) →
+      A.height z.1 (z.2 (l 0)) = A.height z.1 (z.2 (r 0)) →
+      z.2 ∘ l = z.2 ∘ r :=
+  let ⟨U, hu, uniq⟩ := A.exists_stillPair_neighborhood s (x ∘ l) h
+  let pair (f : Fin 2 → Fin k) (z : ℝ × (Fin k → M)) := (z.1, z.2 ∘ f)
+  have cont (f) : Continuous (pair f) := continuous_fst.prodMk
+    (continuous_pi fun i => (continuous_apply (f i)).comp continuous_snd)
+  have near (f) (hf : x ∘ l = x ∘ f) : ∀ᶠ z in 𝓝 (s, x), pair f z ∈ U :=
+    (cont f).continuousAt.eventually (show U ∈ 𝓝 (s, x ∘ f) from hf ▸ hu)
+  ((near l rfl).and (near r share)).mono fun _ ⟨hl, hr⟩ left right height =>
+    uniq hl hr ((sub_eq_zero.mpr left).trans (sub_eq_zero.mpr right).symm) height
 
 private theorem exists_quadrupleSource (A : FlagFamily M) (q : A.multiple 4)
     (hq : A.IsRegularMultiple q) :

@@ -1,0 +1,31 @@
+name: Protected paths
+
+# `pull_request_target` runs this file as it exists on the base branch, so a pull
+# request cannot weaken it. It never checks out pull request code; it only reads
+# the list of changed files through the API.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  protected-paths:
+    name: protected-paths
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject changes under .github
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          changed=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' | grep '^\.github/' || true)
+          if [ -n "$changed" ]; then
+            echo "This pull request modifies .github and must be merged by hand:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "No changes under .github."
