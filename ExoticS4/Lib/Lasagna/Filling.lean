@@ -80,6 +80,10 @@ set. -/
 abbrev BallFilling (H : FramedLink → Type) (ℓ : FramedLink) : Type :=
   Filling H E4 stdOrientation ℓ.toSurfaceData
 
+/-- Forget the input labels but retain the charts and the framed surface (F l.1294–1300). -/
+def BallFilling.geometry {H : FramedLink → Type} {ℓ : FramedLink} (B : BallFilling H ℓ) :
+    BallFilling (fun _ => Unit) ℓ := { B with label := fun _ => () }
+
 namespace Filling
 
 variable {o : TauCeti.Manifold.Orientation (𝓡 4) W (Fin 4)} {c : SurfaceData W}
