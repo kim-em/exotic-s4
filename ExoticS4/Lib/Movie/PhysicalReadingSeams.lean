@@ -92,6 +92,31 @@ def ofCommonPaddedGerm (ham : a < m) (hmb : m < b)
 
 end PaddedMovieSeam
 
+universe v
+
+/-- F l.589–598 and PR #523. An admitted product collar has no projected
+triple among its actual protected carrier points, even when the contacts
+lie in distinct patches. Projection includes the physical seam height. -/
+theorem BallReadingContext.no_protected_projected_triple
+    {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c : SurfaceData X}
+    {S : Syntax.{0, v} (Filling H X o c)} (B : BallReadingContext S)
+    {F : Filling H X o c} (hF : B.HasProductCollars F)
+    {x y z : E4}
+    (hx : x ∈ Metric.closedBall 0 1 ∧ B.chart.val x ∈ closure (B.collars : Set X) ∧
+      B.chart.val x ∈ F.surface.carrier)
+    (hy : y ∈ Metric.closedBall 0 1 ∧ B.chart.val y ∈ closure (B.collars : Set X) ∧
+      B.chart.val y ∈ F.surface.carrier)
+    (hz : z ∈ Metric.closedBall 0 1 ∧ B.chart.val z ∈ closure (B.collars : Set X) ∧
+      B.chart.val z ∈ F.surface.carrier)
+    (hxy : (ballFlagCoordinates x).1 = (ballFlagCoordinates y).1)
+    (hxz : (ballFlagCoordinates x).1 = (ballFlagCoordinates z).1)
+    (hne : x ≠ y) (hne' : x ≠ z) : y = z :=
+  let ⟨P, _, _, hp⟩ := B.exists_ordinary_profile_at hF hx.1 hx.2.1 hx.2.2
+  let ⟨Q, _, _, hq⟩ := B.exists_ordinary_profile_at hF hy.1 hy.2.1 hy.2.2
+  let ⟨R, _, _, hr⟩ := B.exists_ordinary_profile_at hF hz.1 hz.2.1 hz.2.2
+  B.ordinaryProfiles.noTriple ⟨x, P.profile⟩ hp ⟨y, Q.profile⟩ hq ⟨z, R.profile⟩ hr
+    hxy hxz hne hne'
+
 namespace MovieTrace
 
 variable {R : Type*} [CommRing R] {P : Gl2.Pigments R} {k Label : Type*}

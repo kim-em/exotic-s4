@@ -68,7 +68,7 @@ theorem exists_motion_inputs_in_height_interval (F : Filling H X o c)
     (hballs : ∀ i, (PastingBall.ofFilling F i).closedBall ⊆ U)
     (hh : Continuous height) {lo hi : ℝ} (hlt : lo < hi) (hspan : Ioo lo hi ⊆ height '' U) :
     ∃ (a b : Fin F.n → ℝ) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (K : Set X),
-      (∀ i j, i < j → b i ≤ a j) ∧ (∀ i, lo < a i ∧ a i < b i ∧ b i < hi) ∧
+      (∀ i j, i < j → b i < a j) ∧ (∀ i, lo < a i ∧ a i < b i ∧ b i < hi) ∧
       IsCompact K ∧ K ⊆ U ∧ (∀ t x, x ∉ K → Φ (t, x) = x) ∧
       ∀ i : Fin F.n, (PastingBall.ofFilling (move F Φ) i).closedBall ⊆
         height ⁻¹' Ioo (a i) (b i) := by
@@ -76,10 +76,10 @@ theorem exists_motion_inputs_in_height_interval (F : Filling H X o c)
   have hd : 0 < d := div_pos (sub_pos.mpr hlt) (by positivity)
   let a (i : Fin F.n) := lo + (2 * (i.val : ℝ) + 1) * d
   let b (i : Fin F.n) := lo + (2 * (i.val : ℝ) + 2) * d
-  have horder (i j : Fin F.n) (hij : i < j) : b i ≤ a j :=
+  have horder (i j : Fin F.n) (hij : i < j) : b i < a j :=
     have h : (i.val : ℝ) + 1 ≤ (j.val : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hij
-    have h' : 2 * (i.val : ℝ) + 2 ≤ 2 * (j.val : ℝ) + 1 := by linarith
-    add_le_add_right (mul_le_mul_of_nonneg_right h' hd.le) lo
+    have h' : 2 * (i.val : ℝ) + 2 < 2 * (j.val : ℝ) + 1 := by linarith
+    add_lt_add_right (mul_lt_mul_of_pos_right h' hd) lo
   have hd_mul : (2 * (F.n : ℝ) + 1) * d = hi - lo := by
     simpa only [d, mul_comm (2 * (F.n : ℝ) + 1)] using
       (div_mul_cancel₀ (hi - lo) (show (2 * (F.n : ℝ) + 1) ≠ 0 by positivity))
@@ -100,8 +100,8 @@ theorem exists_motion_inputs_in_height_interval (F : Filling H X o c)
   have hdisj : Pairwise (Disjoint on fun i => Ioo (a i) (b i)) := fun i j hij =>
     Set.disjoint_left.mpr fun _ hsi hsj =>
       (lt_or_gt_of_ne hij).elim
-        (fun h => (hsj.1.trans (hsi.2.trans_le (horder i j h))).false)
-        (fun h => (hsi.1.trans (hsj.2.trans_le (horder j i h))).false)
+        (fun h => (hsj.1.trans (hsi.2.trans (horder i j h))).false)
+        (fun h => (hsi.1.trans (hsj.2.trans (horder j i h))).false)
   obtain ⟨Φ, K, hK, hKU, hfix, hΦ⟩ :=
     exists_motion_inputs_in_height_windows F hU hconn hballs hh a b hhit hdisj
   exact ⟨a, b, Φ, K, horder, hends, hK, hKU, hfix, hΦ⟩
