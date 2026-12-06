@@ -137,7 +137,7 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
     let a := slotVacuum e
     HEq (((S.slotToR e).map a a).mapH
       (((S.slotAlg e).Hom a a).cls ((slotFirstJet e).cycle a) ((slotFirstJet e).closed a)))
-      (S.locEnd.mapH (S.sweeps.coeff (slotHolonomy (polygonSlotSeams e)) S.eval.face.vac 1))
+      (S.locEnd.mapH (S.sweeps.vacuumCoeff (slotHolonomy (polygonSlotSeams e)) 1))
   /-- Read the first jet of an incident slot on the cuff bank. -/
   cuffFirstJet : ∀ i, Fin 3 → Unit → Handles.FirstJet (cuffAlgebra i Finset.univ)
   cuff_first_jet : ∀ i j,
