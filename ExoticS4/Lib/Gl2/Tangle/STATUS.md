@@ -749,9 +749,12 @@ internal parallel state at `101` is green. MWW lines 677–683 allow a decrease
 of internal homological degree on that component. In the Lean crossing
 complex it increases the internal cohomological degree from `-1` to `0`.
 Reading the MWW inequality in this convention therefore requires reversing
-the cohomological inequality. The obstruction above concerns the stated
-Lean inequality. An exact comparison with the paper's `y = 0` representatives
-in the translated convention remains open.
+the cohomological inequality. `positiveInv_sweep_filtered_neg` proves that the
+existing positive Gaussian map is filtered after negating the external
+cohomological degree. Its chain degree leaves four entries to check, and the
+actual Gaussian projection and inclusion force all four to vanish. Thus the
+positive homotopy class has a representative with the translated filtration.
+The exact comparison with the paper's `y = 0` coefficients remains open.
 
 MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
 Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
