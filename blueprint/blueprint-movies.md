@@ -508,16 +508,17 @@ embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
 homeomorphism of open pieces of the original radial exterior and original filling
 carrier. The map is exactly the supplied input chart, on the whole input sphere.
 
-This does not yet construct a global half-space atlas on the original filling
-carrier: the input models and the continuation's interior charts still need one
-compatible assembly. The boundary homeomorphism above is a topological comparison,
-not yet a diffeomorphism to the separately constructed link atlas or an induced
-boundary-orientation comparison. Local constancy of the tangent-first orientation is now proved below. The general
-relative tubular extension matching prescribed framings and full collar germs
-remains unproved. The arbitrary-hole continuation theorem by itself
-cannot supply these: arbitrary holes need not cut a smooth boundary. There are no
-new sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
-
+The global half-space atlas on the original filling carrier is still missing:
+the input models and the continuation's interior charts need one compatible
+assembly. The smooth boundary/link comparison is now supplied by
+`Movie/BoundaryComparison.lean`, and the continuous continuation and radial
+orientations are supplied by the orientation modules described below. The
+comparison with the independently ordered normal/radius link orientation and the
+general relative tubular extension matching prescribed framings and full collar
+germs remain open. The arbitrary-hole continuation theorem by itself cannot
+supply a boundary atlas: arbitrary holes need not cut a smooth boundary. There
+are no new sorry declarations or axioms, and no new paper defect is asserted
+(F l.590-598).
 
 ### GM.0 smooth radial boundary comparison
 
@@ -536,21 +537,8 @@ from the previous section. It does not assemble the filling's global half-space
 atlas, show local constancy of its tangent-first orientation, compare induced
 boundary orientations, or construct relative tubular extensions matching prescribed
 framings and complete collar germs. Orientation continuity is now supplied below;
-the global atlas and general relative converse remain GM.0 gaps. There are no new sorry
-declarations or axioms, and no new paper defect is asserted (F l.590-598).
-
-### 6.4 Uniform time subdivision (GM.6a)
-
-`Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
-proves their exact telescoping endpoint identity and preserves the original fixed
-exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallness
-of every relative subinterval motion on any supplied finite family of compact
-coordinate subsets, with chart-domain control. The finite subdivision is
-constructed from compactness, not supplied as a hypothesis. Spatial cutoff
-fragmentation and residual control are still required to prove the unchanged
-`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
-
-
+the global atlas and general relative converse remain GM.0 gaps. There are no new
+sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
 
 ### GM.0 continuous tangent-first orientations
 
@@ -584,6 +572,20 @@ tubular existence theorem preserves the zero section, but its fibre compression
 does not by itself identify the prescribed normal differential or preserve full
 collar defining maps. These hypotheses have not been silently supplied. No new
 sorry or axiom is introduced, and no new false assertion in F l.590-598 was found.
+
+### 6.4 Uniform time subdivision (GM.6a)
+
+`Movie/TimeSubdivision.lean` constructs smooth relative subinterval motions,
+proves their exact telescoping endpoint identity and preserves the original fixed
+exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallness
+of every relative subinterval motion on any supplied finite family of compact
+coordinate subsets, with chart-domain control. The finite subdivision is
+constructed from compactness, not supplied as a hypothesis. Spatial cutoff
+fragmentation and residual control are still required to prove the unchanged
+`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
+
+
+
 ### GM.2 intrinsic slab decomposition
 
 `Movie/{RegularSlabs,MorseSlabs}.lean` constructs finite ordered intrinsic
