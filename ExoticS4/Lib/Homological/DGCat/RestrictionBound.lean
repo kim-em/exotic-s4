@@ -8,6 +8,14 @@ public import ExoticS4.Lib.Homological.Filtration
 public import ExoticS4.Lib.Strict.BarRightUnit
 public import ExoticS4.Lib.Strict.BimoduleTwist
 
+/-!
+# Change of rings for strict restriction
+
+Test restriction by inducing the test module. The strictness cofiber controls
+connectivity of left induction. For right induction the other reassociation
+and the representable augmentation give the tested change-of-rings formula.
+-/
+
 @[expose] public section
 
 namespace ExoticS4.DGCat
