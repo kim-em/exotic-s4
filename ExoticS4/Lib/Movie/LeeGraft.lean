@@ -1,7 +1,7 @@
 module
 
-public import ExoticS4.Lib.Movie.LeeGraftGeometry
-public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Puncture
+public import ExoticS4.Lib.Movie.LeeCollarCover
+public import ExoticS4.Lib.Movie.LeePants
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 
 /-!
@@ -146,26 +146,37 @@ private theorem operation_graft_connected_of_euler
     ring
   · simp [hb]
 
+/-- Euler additivity on the actual collared graft. The compact regular cuts
+supply finite CW models and the radial chart supplies the Mayer–Vietoris cover
+(F l.1294–1306, 1351–1354; Ren–Willis Prop. 2.8(5)). -/
+theorem sheetEuler_graft (hG : G.IsInUnitBall) (graft : B.IsSubstAlong i G D a)
+    [Subsingleton (Sheet B)] [Subsingleton (Sheet G)] [Subsingleton (Sheet D)]
+    (cB : Sheet B) (cG : Sheet G) (cD : Sheet D)
+    (seam : linkSupport (B.link i) ≃ₜ Circle) :
+    sheetEuler D cD = sheetEuler B cB + sheetEuler G cG := by
+  let b := endRadius B
+  let d := endRadius D
+  have hb := finiteSurfaceType_core B b
+  have hi := finiteSurfaceType_core G (unitEndRadius hG)
+  have hd := finiteSurfaceType_core D d
+  let := hb.finiteCW
+  let := hi.finiteCW
+  let := hd.finiteCW
+  obtain ⟨U, V, hU, hV, hUV, ⟨outer⟩, ⟨inner⟩, ⟨overlap⟩⟩ :=
+    exists_graft_openCover graft hG b
+  exact sheetEuler_graft_of_openCover hG b d cB cG cD hb.betti_vanish hi.betti_vanish
+    hd.betti_vanish hU hV hUV outer inner overlap seam
+
 /-- Sew a connected filling with a positive number of input balls into a one-input split
-saddle. The input labels are the actual labels preserved by substitution. The cover
-witnesses enter the Euler comparison, and the powers and reversal signs follow in the
-orientation sum (F l.1294–1306, 1351–1354; Ren–Willis Prop. 2.8(5)). -/
+saddle. The input labels are the actual labels preserved by substitution. The
+Euler comparison uses the finite compact cores, and the powers and reversal
+signs follow in the orientation sum (F l.1294–1306, 1351–1354; Ren–Willis Prop. 2.8(5)). -/
 theorem operation_graft_connected
     [ConnectedSpace B.surface.carrier] [ConnectedSpace G.surface.carrier]
     (hB : B.n = 1) (_positive : 0 < G.n) (hG : G.IsInUnitBall)
     (graft : B.IsSubstAlong i G D a) (hL : Nat.card (LinkComponent L) = 2)
-    (seam : linkSupport (B.link i) ≃ₜ Circle) (b : EndRadius B) (d : EndRadius D)
-    (punctures : Finset (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) (hp : punctures.card = 3)
-    (pants : Core B b.radius ≃ₕ
-      ↥((punctures : Set (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1))ᶜ))
-    [FiniteCWType (Core B b.radius)] [FiniteCWType (Core G (unitEndRadius hG).radius)]
-    [FiniteCWType (Core D d.radius)]
-    (hb : ∀ n ≥ 3, bettiNumber ℚ (Core B b.radius) n = 0)
-    (hi : ∀ n ≥ 3, bettiNumber ℚ (Core G (unitEndRadius hG).radius) n = 0)
-    (hd : ∀ n ≥ 3, bettiNumber ℚ (Core D d.radius) n = 0)
-    {U V : Set D.surface.carrier} (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = univ)
-    (outer : U ≃ₕ Core B b.radius) (inner : V ≃ₕ Core G (unitEndRadius hG).radius)
-    (overlap : ↥(U ∩ V) ≃ₕ linkSupport (B.link i)) :
+    (seam : linkSupport (B.link i) ≃ₜ Circle) (b : EndRadius B)
+    (pants : Core B b.radius ≃ₜ planarSurface 2) :
     operation D D.label = operation B (Function.update B.label i (operation G G.label)) := by
   let : ConnectedSpace D.surface.carrier := graft_connected graft hG seam
   let : ConnectedSpace (linkSupport (B.link i)) := seam.connectedSpace_iff.mpr inferInstance
@@ -174,15 +185,8 @@ theorem operation_graft_connected
   let : Unique (Sheet D) := uniqueOfSubsingleton (Classical.choice inferInstance)
   let : Unique (LinkComponent (B.link i)) :=
     uniqueOfSubsingleton (ConnectedComponents.mk (seam.symm 1))
-  let := pants.symm.finiteCWType
-  have saddleEuler : sheetEuler B default = -1 := by
-    rw [sheetEuler_eq_eulerChar_core B b default hb, pants.eulerChar_eq,
-      eulerChar_compl_of_finite (E := EuclideanSpace ℝ (Fin 2)) punctures.finite_toSet,
-      eulerChar_sphere (n := 2) (by simp)]
-    simp [hp]
-  exact operation_graft_connected_of_euler hB graft hL saddleEuler
-    (sheetEuler_graft_of_openCover hG b d default default default hb hi hd hU hV hUV
-      outer inner overlap seam)
+  exact operation_graft_connected_of_euler hB graft hL (sheetEuler_of_planarPants B b default pants)
+    (sheetEuler_graft hG graft default default default seam)
 
 /-- In the genus-two example with one incoming and two outgoing circles, the graft
 has Euler number `−5`. Its two constant output orientations have signed factors
