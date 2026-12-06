@@ -146,8 +146,9 @@ open scoped TensorProduct in
 /-- The ordinary rational parallel pairs detect the same family before extension to the
 pin field. Their ball-label tuples are empty (X l.269–280, 8156–8173). -/
 theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
-    LinearIndependent ℚ (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) := by
-  letI : Module ℚ (G.lasagna.S D.sphere.X D.sphere.o) := Module.compHom _ (algebraMap ℚ k)
+    LinearIndependent ℚ
+      (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) := by
+  let : Module ℚ (G.lasagna.S D.sphere.X D.sphere.o) := Module.compHom _ (algebraMap ℚ k)
   let : IsScalarTower ℚ k (G.lasagna.S D.sphere.X D.sphere.o) :=
     ⟨fun r a x => by rw [Algebra.smul_def r a]; exact mul_smul _ _ _⟩
   let f := (D.ordinary.fillings.restrictScalars ℚ).comp

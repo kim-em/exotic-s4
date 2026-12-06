@@ -1,7 +1,6 @@
 module
 
 public import ExoticS4.Paper.MatchedPin
-public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 
 /-!
 # The based loops used by the pin test
