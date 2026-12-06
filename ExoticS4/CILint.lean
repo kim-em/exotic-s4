@@ -1209,6 +1209,7 @@ import ExoticS4.Paper.Handles.MatchedArcs
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.ProjectiveCuffDensity
 import ExoticS4.Paper.Handles.RadialCuffSplitting
+import ExoticS4.Paper.Handles.RadialThreeCuffTests
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.ThreeCuffComplex
