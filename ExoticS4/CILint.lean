@@ -616,6 +616,7 @@ import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SphericalLasagna
+import ExoticS4.Lib.Movie.SphericalLee
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
@@ -725,6 +726,7 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.AEndReturn
 import ExoticS4.Paper.Manifold.AEndSections
+import ExoticS4.Paper.Manifold.AnnularFrontIsotopy
 import ExoticS4.Paper.Manifold.ArtinBraidP
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
@@ -746,6 +748,7 @@ import ExoticS4.Paper.Manifold.BundleLoops
 import ExoticS4.Paper.Manifold.BundleRelations
 import ExoticS4.Paper.Manifold.CableBar
 import ExoticS4.Paper.Manifold.CableCoreMatch
+import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
