@@ -1,8 +1,10 @@
 /-
 The marked link group of `L = D(0) ∪ J` and its twist and meridional fillings (X Section 3.1).
 -/
-import ExoticS4.Paper.Manifold.SatelliteCompanion
-import ExoticS4.Paper.Characters.DoubleTwist
+module
+
+public import ExoticS4.Paper.Manifold.SatelliteCompanion
+public import ExoticS4.Paper.Characters.DoubleTwist
 
 /-!
 # The crossing-circle link group
@@ -34,6 +36,8 @@ From this presentation we construct and prove without `sorry`:
   for every `n : ℤ`, identifying the `1/n` Dehn filling on `J` with `⟨u, v | w^n u w^{-n} = v⟩`
   (X l.950, 1038).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
