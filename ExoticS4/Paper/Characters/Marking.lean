@@ -30,9 +30,9 @@ This file proves that group-theoretic statement.
   `D₀ = diag(z, z⁻¹)` with `z² ≠ 1`, both `tr M` and `tr (D₀ M)` can be prescribed for
   `M ∈ SL₂`, with upper-right entry one.
 
-The individual surjections follow from the large-order tests in `PinProjectiveTests.lean`.
-The common-field route uses the automorphism input in `External.lean`. The distinct-field
-product argument is in `MarkingTestFields.lean`.
+`MarkingTestFields.lean` rules out graph linkages by distinct field orders.
+`PinProjectiveTests.lean` chooses such fields and uses the large-order tests to obtain
+the individual surjections.
 -/
 
 namespace ExoticS4.Characters.Marking
