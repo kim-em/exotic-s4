@@ -326,6 +326,14 @@ def render(inventory, open_prs, revision, date):
         "",
         "Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).",
         "",
+        "## Standard surface capping",
+        "",
+        "| Declaration | Textbook statement | Paper caller | Status |",
+        "| --- | --- | --- | --- |",
+        "| [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L27) "
+        "| J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle "
+        "| F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | standard, to be discharged |",
+        "",
     ])
     return "\n".join(lines)
 
