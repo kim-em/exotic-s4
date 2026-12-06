@@ -238,7 +238,9 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   /-- The two marked sewings in diagram (13.1) give a common relative diagonal in
   each sector (X l.7989–8001, l.8081–8087). Both bimodule maps agree on the source
   diagonal. In the common bar this agreement uses the same b-slot placements
-  and the length-zero insertion of the unit of `R_A`. -/
+  and the length-zero insertion of the unit of `R_A`. The translation assertion on the
+  unprojected arrow additionally uses marked Hom comparisons (X l.7997–8001, 8086–8087);
+  see `PageEstimate/MarkedTranslation.lean`. -/
   diagram : ∀ χ, DGCat.DGFunctor.CommonSewing (((toF1 χ).comp (f12 χ)).comp (f2R χ))
     ((lower.comp omit3f).comp (M.sectors.proj χ))
   /-- The geometric volume acts as the identity on the class of the empty
