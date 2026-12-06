@@ -329,24 +329,47 @@ private theorem boxRadialOrderIso_zero (h : TwistHeight) : boxRadialOrderIso h 0
   change boxRadius h 0 = 0
   rw [boxRadius_small h (by norm_num), mul_zero]
 
-private def boxRadial (h : TwistHeight) : ℂ ≃ₜ ℂ :=
+/-- The radial part of the plotted plane chart, without angular motion
+(X l.947–950). -/
+def twistBoxRadial (h : TwistHeight) : ℂ ≃ₜ ℂ :=
   (boxRadialOrderIso h).radialHomeomorph (boxRadialOrderIso_zero h)
 
 private theorem boxRadial_apply (h : TwistHeight) (z : ℂ) :
-    boxRadial h z = (boxRadius h ‖z‖ / ‖z‖) • z := rfl
+    twistBoxRadial h z = (boxRadius h ‖z‖ / ‖z‖) • z := rfl
+
+/-- The plotted radial chart preserves each ray with its positive direction
+(X l.947–950). -/
+theorem twistBoxRadial_pos_smul (h : TwistHeight) (z : ℂ) :
+    ∃ k : ℝ, 0 < k ∧ twistBoxRadial h z = k • z := by
+  rcases eq_or_ne z 0 with rfl | hz
+  · exact ⟨1, zero_lt_one, by simp [boxRadial_apply]⟩
+  · have hr := norm_pos_iff.mpr hz
+    have hp : 0 < boxRadius h ‖z‖ := by
+      rw [← boxRadialOrderIso_zero h]
+      exact boxRadius_strictMono h hr
+    exact ⟨_, div_pos hp hr, boxRadial_apply h z⟩
+
+/-- The far left gate of the model cap lies beyond the left outer strand
+(X l.947–950). -/
+theorem twistBoxRadial_neg_two (h : TwistHeight) :
+    twistBoxRadial h (-2) = (-1 - outerRadius h : ℝ) := by
+  rw [boxRadial_apply, show ‖(-2 : ℂ)‖ = 2 by norm_num, boxRadius_large _ (by norm_num)]
+  simp only [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_sub,
+    Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_neg]
+  ring
 
 private theorem boxRadial_of_small (h : TwistHeight) {z : ℂ} (hz : ‖z‖ ≤ 1 / 2) :
-    boxRadial h z = (2 * innerRadius h) • z := by
+    twistBoxRadial h z = (2 * innerRadius h) • z := by
   rw [boxRadial_apply, boxRadius_small h hz]
   rcases eq_or_ne z 0 with rfl | hn
   · simp
   · rw [mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hn)]
 
-private theorem continuous_boxRadial : Continuous (fun p : TwistHeight × ℂ ↦ boxRadial p.1 p.2) := by
+private theorem continuous_boxRadial : Continuous (fun p : TwistHeight × ℂ ↦ twistBoxRadial p.1 p.2) := by
   apply continuous_iff_continuousAt.mpr
   intro p
   by_cases hz : p.2 = 0
-  · have he : (fun q : TwistHeight × ℂ ↦ boxRadial q.1 q.2) =ᶠ[𝓝 p]
+  · have he : (fun q : TwistHeight × ℂ ↦ twistBoxRadial q.1 q.2) =ᶠ[𝓝 p]
         fun q ↦ (2 * innerRadius q.1) • q.2 := by
       have ht : (fun q : TwistHeight × ℂ ↦ ‖q.2‖) ⁻¹' Iio (1 / 2 : ℝ) ∈ 𝓝 p :=
         ((isOpen_Iio.preimage continuous_snd.norm).mem_nhds (by simp [hz]))
@@ -383,7 +406,7 @@ private def boxRotation (a : ℝ) : ℂ ≃ₜ ℂ where
 /-- A parametrized plane chart through the actual twist slab. The angle is
 supported in the circle of model radius `3/4`. -/
 def twistBoxPlane (t : I) : ℂ ≃ₜ ℂ :=
-  (boxRotation (twistBoxAngle t)).trans (boxRadial (twistBoxHeight t))
+  (boxRotation (twistBoxAngle t)).trans (twistBoxRadial (twistBoxHeight t))
 
 theorem continuous_twistBoxPlane :
     Continuous (fun p : I × ℂ ↦ twistBoxPlane p.1 p.2) := by
@@ -398,13 +421,13 @@ theorem continuous_twistBoxPlane :
   let G : C(I × ℂ, TwistHeight × ℂ) :=
     ⟨fun p ↦ (twistBoxHeight p.1, twistAtRadius (twistBoxAngle p.1) p.2),
       (twistBoxHeight_continuous.comp continuous_fst).prodMk he⟩
-  change Continuous ((fun q : TwistHeight × ℂ ↦ boxRadial q.1 q.2) ∘ G)
+  change Continuous ((fun q : TwistHeight × ℂ ↦ twistBoxRadial q.1 q.2) ∘ G)
   exact continuous_boxRadial.comp G.continuous
 
 private theorem twistBoxPlane_inner (t : I) {z : ℂ} (hz : ‖z‖ = 1 / 2) :
     twistBoxPlane t z = (2 * innerRadius (twistBoxHeight t)) •
       (z * (innerPhase (twistBoxHeight t) : ℂ)) := by
-  change boxRadial (twistBoxHeight t) (twistAtRadius (twistBoxAngle t) z) = _
+  change twistBoxRadial (twistBoxHeight t) (twistAtRadius (twistBoxAngle t) z) = _
   rw [boxRadial_of_small _ ((norm_twistAtRadius _ _).trans hz).le, twistAtRadius, hz]
   have hc : boxCutoff (1 / 2) = 1 := by norm_num [boxCutoff]
   rw [hc, mul_one]
@@ -413,7 +436,7 @@ private theorem twistBoxPlane_inner (t : I) {z : ℂ} (hz : ‖z‖ = 1 / 2) :
 private theorem twistBoxPlane_outer (t : I) {z : ℂ} (hz : ‖z‖ = 1) :
     twistBoxPlane t z = outerRadius (twistBoxHeight t) • z := by
   have hc : boxCutoff 1 = 0 := by norm_num [boxCutoff]
-  change boxRadial (twistBoxHeight t) (twistAtRadius (twistBoxAngle t) z) = _
+  change twistBoxRadial (twistBoxHeight t) (twistAtRadius (twistBoxAngle t) z) = _
   rw [twistAtRadius, hz, hc, mul_zero, Circle.exp_zero, Circle.coe_one, mul_one,
     boxRadial_apply, hz, boxRadius_large _ le_rfl]
   simp
@@ -485,8 +508,8 @@ theorem twistBoxEndpoint_fixes (z : ℂ)
     simp [hc]
 
 /-- Top radial normalization carries the identity in angular coordinates. -/
-theorem twistBoxPlane_top (z : ℂ) : twistBoxPlane 0 z = boxRadial (twistBoxHeight 0) z := by
-  change boxRadial (twistBoxHeight 0) (twistAtRadius (twistBoxAngle 0) z) = _
+theorem twistBoxPlane_top (z : ℂ) : twistBoxPlane 0 z = twistBoxRadial (twistBoxHeight 0) z := by
+  change twistBoxRadial (twistBoxHeight 0) (twistAtRadius (twistBoxAngle 0) z) = _
   simp [twistBoxAngle_zero, twistAtRadius]
 
 /-- The radial normalization of the first slice maps the real axis into itself. -/
@@ -495,8 +518,8 @@ theorem twistBoxPlane_top_real (x : ℝ) : (twistBoxPlane 0 (x : ℂ)).im = 0 :=
 
 /-- The normalized map at the bottom is exactly the annular twist. -/
 theorem twistBoxPlane_bottom (z : ℂ) :
-    twistBoxPlane 1 z = boxRadial (twistBoxHeight 1) (twistBoxEndpoint z) := by
-  change boxRadial (twistBoxHeight 1) (twistAtRadius (twistBoxAngle 1) z) = _
+    twistBoxPlane 1 z = twistBoxRadial (twistBoxHeight 1) (twistBoxEndpoint z) := by
+  change twistBoxRadial (twistBoxHeight 1) (twistAtRadius (twistBoxAngle 1) z) = _
   rw [twistBoxAngle_one]
   rfl
 
@@ -520,6 +543,46 @@ def twistBoxComplement : C(I × ↥((range boxModelPuncture)ᶜ), LinkComplement
 /-- The placement of the model punctured plane at a fixed time of the motion. -/
 def twistBoxLevel (t : I) : C(↥((range boxModelPuncture)ᶜ), LinkComplement) :=
   twistBoxComplement.comp ⟨fun z ↦ (t, z), continuous_const.prodMk continuous_id⟩
+
+private theorem twistBoxEndpoint_puncture (i : Fin 4) :
+    twistBoxEndpoint (boxModelPuncture i) = boxModelPuncture i := by
+  apply twistBoxEndpoint_fixes
+  fin_cases i <;> norm_num [boxModelPuncture]
+
+private theorem endpoint_mem (z : ↥((range boxModelPuncture)ᶜ)) :
+    twistBoxEndpoint z ∈ (range boxModelPuncture)ᶜ := by
+  rintro ⟨i, hi⟩
+  exact z.property ⟨i, twistBoxEndpoint.injective ((twistBoxEndpoint_puncture i).trans hi)⟩
+
+private theorem endpoint_inv_mem (z : ↥((range boxModelPuncture)ᶜ)) :
+    twistBoxEndpoint.symm z ∈ (range boxModelPuncture)ᶜ := by
+  rintro ⟨i, hi⟩
+  exact z.property ⟨i, (twistBoxEndpoint_puncture i).symm.trans
+    ((congrArg twistBoxEndpoint hi).trans (twistBoxEndpoint.apply_symm_apply z))⟩
+
+/-- The terminal annular twist on the punctured model plane
+(X l.1034–1035). -/
+def twistBoxModelEndpoint : ↥((range boxModelPuncture)ᶜ) ≃ₜ ↥((range boxModelPuncture)ᶜ) where
+  toFun z := ⟨twistBoxEndpoint z, endpoint_mem z⟩
+  invFun z := ⟨twistBoxEndpoint.symm z, endpoint_inv_mem z⟩
+  left_inv z := Subtype.ext (twistBoxEndpoint.symm_apply_apply z)
+  right_inv z := Subtype.ext (twistBoxEndpoint.apply_symm_apply z)
+  continuous_toFun := (twistBoxEndpoint.continuous.comp continuous_subtypeVal).subtype_mk endpoint_mem
+  continuous_invFun :=
+    (twistBoxEndpoint.symm.continuous.comp continuous_subtypeVal).subtype_mk endpoint_inv_mem
+
+/-- The bottom slice with straight radial coordinates (X l.947–950, l.1034–1037). -/
+def twistBoxStraightBottom : C(↥((range boxModelPuncture)ᶜ), LinkComplement) :=
+  (twistBoxLevel 1).comp twistBoxModelEndpoint.symm.toContinuousMap
+
+/-- Reading the bottom in straight coordinates removes the annular twist from its chart
+(X l.1034–1037). -/
+theorem twistBoxStraightBottom_apply (z : ↥((range boxModelPuncture)ᶜ)) :
+    (twistBoxStraightBottom z).val =
+      chart (twistBoxRadial (twistBoxHeight 1) z, 3 / 4) := by
+  change chart (twistBoxPlane 1 (twistBoxEndpoint.symm z), (twistBoxHeight 1 : ℝ)) = _
+  rw [twistBoxPlane_bottom, twistBoxEndpoint.apply_symm_apply]
+  norm_num [twistBoxHeight]
 
 /-- The based paths through the actual box are obtained by evaluating this
 homotopy at the chosen basepoints (X l.1034–1037). -/
@@ -663,6 +726,13 @@ def twistBoxInnerBoundaryLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnul
 def twistBoxIncomingBasing : Path twistBoxAnnularBase twistBoxInnerAnnularBase :=
   (Path.id.map (twistBoxAnnularArc 0).continuous).cast rfl twistBoxAnnularArc_inner_zero.symm
 
+/-- The incoming whisker is the straight radial segment across the annulus
+(X l.1034–1035). -/
+theorem twistBoxIncomingBasing_apply (t : I) :
+    (twistBoxIncomingBasing t : ℂ) = (3 / 4 - (t : ℝ) / 8 : ℝ) • Complex.I := by
+  change twistAtRadius (twistBoxAngle 0) (boxAnnulusRay t) = boxAnnulusRay t
+  simp [twistAtRadius, twistBoxAngle_zero]
+
 /-- The image of the same basing arc after the angular twist. -/
 def twistBoxOutgoingBasing : Path twistBoxAnnularBase twistBoxInnerAnnularBase :=
   (Path.id.map (twistBoxAnnularArc 1).continuous).cast
@@ -768,7 +838,9 @@ def twistBoxRightHalfCircle : Path (-1 : Circle) 1 where
     norm_num
     ring
 
-private theorem twistBox_halfCircles :
+/-- A positive turn beginning at the upper base is the left and then the right semicircle
+(X l.1034–1035). -/
+theorem twistBox_halfCircles :
     Circle.expLoop = twistBoxLeftHalfCircle.trans twistBoxRightHalfCircle := by
   apply Path.ext
   funext t
@@ -820,6 +892,31 @@ def twistBoxLeftDiskLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBas
 counterclockwise semicircle back to the common basepoint. -/
 def twistBoxRightDiskLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase :=
   twistBoxDiameter.symm.trans (twistBoxRightHalfCircle.map twistBoxInnerBoundary.continuous)
+
+private theorem diameter_norm_le (t : I) : ‖(twistBoxDiameter t : ℂ)‖ ≤ 5 / 8 := by
+  change ‖twistBoxReturningDiameter t‖ ≤ _
+  rw [twistBoxReturningDiameter, norm_smul, Complex.norm_I, mul_one, Real.norm_eq_abs, abs_le]
+  constructor <;> linarith [t.property.1, t.property.2]
+
+private theorem innerBoundary_norm (u : Circle) : ‖(twistBoxInnerBoundary u : ℂ)‖ = 5 / 8 := by
+  change ‖((5 / 8 : ℝ) • Complex.I) * (u : ℂ)‖ = _
+  rw [norm_mul, Circle.norm_coe, mul_one, norm_smul, Complex.norm_I, mul_one]
+  norm_num
+
+/-- Both semicircle-and-chord meridians lie inside the supporting annulus
+(X l.1034–1035). -/
+theorem twistBoxDiskLoops_norm_le (t : I) :
+    ‖(twistBoxLeftDiskLoop t : ℂ)‖ ≤ 5 / 8 ∧
+      ‖(twistBoxRightDiskLoop t : ℂ)‖ ≤ 5 / 8 := by
+  constructor
+  · rw [twistBoxLeftDiskLoop, Path.trans_apply]
+    split_ifs
+    · exact (innerBoundary_norm _).le
+    · exact diameter_norm_le _
+  · rw [twistBoxRightDiskLoop, Path.trans_apply]
+    split_ifs
+    · exact diameter_norm_le _
+    · exact (innerBoundary_norm _).le
 
 /-- The positive inner boundary is the ordered product of the two disk loops
 around the middle strands (X l.1034–1035). -/

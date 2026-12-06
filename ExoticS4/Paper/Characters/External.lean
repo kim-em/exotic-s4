@@ -3,7 +3,7 @@ import ExoticS4.Certificate.Quartic
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.Longitude
-import ExoticS4.Paper.Characters.QuarticFiber
+import ExoticS4.Paper.Characters.MatchingRigidity
 
 /-!
 # Inputs of Section 3 from algebraic geometry and finite group theory
@@ -14,21 +14,20 @@ revision pinned by this repository: there is no Lang–Weil estimate, no theory 
 surfaces, of the geometric genus or of uniruledness, no genus of a curve over a general field, no
 classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
 
-The longitude nonvanishing theorem below follows from the explicit point in `Longitude.lean`.
-The four other results in the table are external inputs.
+The matching-surface theorem follows from the explicit Weierstrass charts in
+`MatchingRigidity.lean`. The longitude theorem uses the explicit point in `Longitude.lean`.
+The other three results in the table are external inputs.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
-| `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
+| `matchingSurface_not_uniruled` | `MatchingRigidity.lean` | 1253–1265, 1308–1309 |
 | `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
 | `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
 | `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
 
-Each statement is a *derived* form: it is the consequence that the paper draws from the cited
-theorem, phrased in elementary terms, because the objects of the cited theorem (genus, elliptic
-surface, uniruled) cannot be stated with Mathlib as it stands. The docstrings record how each
-form follows from the cited source. These derivations have been checked only on paper.
+Each external statement expresses the consequence used in the paper in elementary terms.
+The docstrings record how the statements follow from their sources.
 The mod-41 route for I.24 uses the conditional curve count in `MarkingTestFields.lean`.
 
 The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
@@ -44,47 +43,10 @@ open ExoticS4.Certificate
 
 /-! ### The matching surface is not uniruled -/
 
-/-- The `j`-invariant `1728 · 4I³/(4I³ - J₄²) ∈ k(T)` of the Jacobian of the generic fibre
-`(U Z)² = F(U)` of the matching surface over the `T`-line (paper line 1239), for parameters
-`q, Q, h, H' ∈ k`. -/
-noncomputable def jInvariant {k : Type*} [Field k] (q Q h H' : k) : RatFunc k :=
-  1728 * (4 * invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 3) /
-    (4 * invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 3 -
-      invJ (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 2)
+/-- **Matching-surface rigidity (X 1253–1265 and 1308–1309).**
 
-/-- The binary quartic `F_T(U)` over the rational `T`-line (X 1236–1247). -/
-noncomputable def matchingQuartic {k : Type*} [Field k] (q Q h H' : k) :
-    TauCeti.BinaryQuartic (RatFunc k) :=
-  let q' := RatFunc.C q
-  let Q' := RatFunc.C Q
-  let h' := RatFunc.C h
-  let H'' := RatFunc.C H'
-  ![a₄ q' Q' h' H'' RatFunc.X, a₃ q' Q' h' H'' RatFunc.X, a₂ q' Q' h' H'' RatFunc.X,
-    a₁ q' Q' h' H'' RatFunc.X, a₀ q' Q' h' H'' RatFunc.X]
-
-/-- Degree 36 of the matching `j`-function implies nonsingularity of its generic binary
-quartic (X 1246–1252). -/
-theorem matchingQuartic_disc_ne_zero {k : Type*} [Field k] {q Q h H' : k}
-    (hdeg : max (jInvariant q Q h H').num.natDegree (jInvariant q Q h H').denom.natDegree = 36) :
-    (matchingQuartic q Q h H').disc ≠ 0 := by
-  intro hz
-  have hdisc := TauCeti.BinaryQuartic.disc_relation (matchingQuartic q Q h H')
-  have hI : (matchingQuartic q Q h H').invI =
-      invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X := rfl
-  have hJ : (matchingQuartic q Q h H').invJ =
-      invJ (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X := by
-    simp only [TauCeti.BinaryQuartic.invJ_def, invJ, quarticJ, matchingQuartic,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
-      Matrix.cons_val_succ]
-    ring
-  have hj : jInvariant q Q h H' = 0 := by
-    rw [hI, hJ] at hdisc
-    rw [jInvariant, ← hdisc, hz, mul_zero, div_zero]
-  simp [hj, RatFunc.num_zero, RatFunc.denom_zero] at hdeg
-
-/-- **External (Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)]; birational invariance of
-`p_g`); paper lines 1236–1255.**
+The proof uses the explicit covariant coordinates on the short Weierstrass equation.
+Direct local order estimates give the two-form pole conditions on the parameter line.
 
 Paper: the generic fibre of the matching surface over the `T`-line is `(U Z)² = F(U)`; "The
 binary quartic discriminant is proportional to `4I³ - J₄²`, which is nonzero, so the generic
@@ -119,7 +81,9 @@ theorem matchingSurface_not_uniruled {k : Type*} [Field k] [IsAlgClosed k] [Char
         + a₂ (ι q) (ι Q) (ι h) (ι H') T * U ^ 2 + a₁ (ι q) (ι Q) (ι h) (ι H') T * U
         + a₀ (ι q) (ι Q) (ι h) (ι H') T) :
     ∃ T₀ U₀ Z₀ : L, T = RatFunc.C T₀ ∧ U = RatFunc.C U₀ ∧ Z = RatFunc.C Z₀ := by
-  sorry
+  apply matching_family_constant_of_degree hdeg hTU
+  simpa only [eval_quarticAt, IsScalarTower.algebraMap_eq k L (RatFunc L),
+    RatFunc.algebraMap_eq_C, RingHom.comp_apply] using hsurf
 
 /-! ### Generic nonvanishing of `h` and Zariski density -/
 

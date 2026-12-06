@@ -108,7 +108,9 @@ theorem jacobianX_degree {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
   · rw [BinaryQuartic.natDegree_dehomogenize_eq_four ha,
       max_eq_right (natDegree_hessian_le f)]
 
-private theorem covariant_point {F : Type*} [Field F] [Algebra K F]
+/-- The Hessian and sextic coordinates give a point of the short Weierstrass equation
+over every field of definition of the quartic point (X 1248–1250 and 1257–1259). -/
+theorem covariant_point {F : Type*} [Field F] [Algebra K F]
     (ρ : K[X] →ₐ[K] F) (f : BinaryQuartic K) {w : F}
     (hw : w ≠ 0) (h : w ^ 2 = ρ f.dehomogenize) :
     ((9 / 8 : F) * ρ (sextic f) / w ^ 3) ^ 2 =
@@ -125,7 +127,8 @@ private theorem covariant_point {F : Type*} [Field F] [Algebra K F]
 /-- Along the fibre, differentiating the Hessian quotient gives the sextic coordinate
 times `2/(3w)`. This is the coefficient of the pullback two-form in X 1257–1260. -/
 theorem covariant_differential {F : Type*} [Field F] [Algebra K F]
-    (f : BinaryQuartic K) (δ : Derivation K F F) {u w : F} (hw : w ≠ 0) (h : w ^ 2 = aeval u f.dehomogenize) :
+    (f : BinaryQuartic K) (δ : Derivation K F F) {u w : F} (hw : w ≠ 0)
+    (h : w ^ 2 = aeval u f.dehomogenize) :
     δ (3 / 4 * aeval u (hessian f) / w ^ 2) =
       (2 / 3 / w) * (9 / 8 * aeval u (sextic f) / w ^ 3) * δ u := by
   let : CharZero F := Algebra.charZero_of_charZero K F

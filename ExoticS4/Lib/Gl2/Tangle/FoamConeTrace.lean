@@ -49,13 +49,15 @@ local notation "t" => (Sum.inl b : I ⊕ ConeExtension)
 local notation "c" => (Sum.inr ConeExtension.cone : I ⊕ ConeExtension)
 local notation "x" => (Sum.inl a : I ⊕ ConeExtension)
 
-private theorem coneFamily_comp (i j l : I ⊕ ConeExtension)
+/-- Composition of included matrices in the enlarged foam family. -/
+theorem coneFamily_comp (i j l : I ⊕ ConeExtension)
     (u : (coneFamily F f i).X ⟶ (coneFamily F f j).X)
     (v : (coneFamily F f j).X ⟶ (coneFamily F f l).X) :
     (D).compL i j l (matrixIncl _ _ v) (matrixIncl _ _ u) = matrixIncl _ _ (u ≫ v) :=
   (TensorProduct.lift.tmul _ _).trans (matrixIncl_comp _ _ _ u v)
 
-private theorem coneFamily_diff (i j : I ⊕ ConeExtension)
+/-- Differential on matrices in the enlarged foam family. -/
+theorem coneFamily_diff (i j : I ⊕ ConeExtension)
     (u : (coneFamily F f i).X ⟶ (coneFamily F f j).X) :
     ((D).Hom i j).d (matrixIncl _ _ u) =
       matrixIncl _ _ (Cx.homDifferential (k := k) (coneFamily F f i) (coneFamily F f j) u) :=
@@ -63,7 +65,7 @@ private theorem coneFamily_diff (i j : I ⊕ ConeExtension)
 
 /-- The actual block maps for the normalized cyclic cone identity.
 The off-diagonal entry is the given foam chain map read from the shifted source. -/
-def coneBlocks : Trace.ConeBlocks (C := D) s t c where
+@[expose] def coneBlocks : Trace.ConeBlocks (C := D) s t c where
   inclX := matrixIncl _ _ (Cx.coneInclSource f)
   inclY := matrixIncl _ _ (Cx.coneInclTarget f)
   projX := matrixIncl _ _ (Cx.coneProjSource f)
@@ -104,13 +106,15 @@ def coneBlocks : Trace.ConeBlocks (C := D) s t c where
     let m := matrixIncl (Cx.cone f) (Cx.cone f)
     exact (map_add m _ _).symm.trans (congrArg m (Cx.cone_split f))
 
-private theorem functor_compL {C E : DGCat k} (G : DGFunctor C E) (i j l : C.Obj)
+/-- Composition of placed matrices in the target dg category. -/
+theorem functor_compL {C E : DGCat k} (G : DGFunctor C E) (i j l : C.Obj)
     (u : (C.Hom i j).V) (v : (C.Hom j l).V) :
     (G.map i l).f (C.compL i j l v u) =
       E.compL (G.obj i) (G.obj j) (G.obj l) ((G.map j l).f v) ((G.map i j).f u) :=
   G.map_comp i j l u v
 
-private def mapConeBlocks {C E : DGCat k} (G : DGFunctor C E) {S T K : C.Obj}
+/-- A dg functor preserves the four block maps and their differential relations. -/
+@[expose] def mapConeBlocks {C E : DGCat k} (G : DGFunctor C E) {S T K : C.Obj}
     (M : Trace.ConeBlocks S T K) : Trace.ConeBlocks (G.obj S) (G.obj T) (G.obj K) where
   inclX := (G.map S K).f M.inclX
   inclY := (G.map T K).f M.inclY
@@ -183,7 +187,8 @@ theorem mapH_identityClass_cone {Z : GComplex k}
       insert.mapH (Trace.identityClass t) - insert.mapH (Trace.identityClass x) := by
   rw [identityClass_cone F f, map_sub]
 
-private def reduceFamily (W : I → Cx (FoamCat P k B)) :
+/-- Degree-aware specialization on a family of finite foam complexes. -/
+@[expose] def reduceFamily (W : I → Cx (FoamCat P k B)) :
     DGFunctor (dgCatOn W) (Reduced.dgCatOn W) where
   obj i := i
   map i j := Reduced.reduceHom (W i) (W j)
