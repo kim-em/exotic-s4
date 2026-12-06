@@ -158,13 +158,20 @@ with `true` the positive sector.
 "Splitting the regular module by the `p_χ` splits its endomorphism algebra. Indeed the
 cohomology of every off-diagonal Hom is zero by centrality. Consequently each algebra from `F₁`
 through `F₂` to `R` splits into these factors ... The projection to the `χ` factor agrees with
-localization at `p_χ`" (X l.8068-8073).
+localization at `p_χ`" (X l.8080–8086).
 
 * `alg χ`, `proj χ`: the factor `R^χ` and the projection `R → R^χ`.
 * `alg_split`: `R → R^+ × R^-` is a quasi-isomorphism on morphism complexes.
 * `right χ`, `left χ`: the summands `N^χ`, `K^χ` as modules over `R^χ`.
 * `toRight χ`, `toLeft χ`: the projections of the modules, maps of `R`-modules.
-* `right_split`, `left_split`: `N ≃ N^+ ⊕ N^-` and `K ≃ K^+ ⊕ K^-` objectwise. -/
+* `right_split`, `left_split`: `N ≃ N^+ ⊕ N^-` and `K ≃ K^+ ⊕ K^-` objectwise.
+
+For the geometric application these data are taken on compatible dg models of the sewn
+diagram. On cohomology the three projections must realize the action of the same sheet
+projector `pχ` on the Hom complexes and the two modules. X l.8086–8087 uses translation on
+the scalar extension of this diagram to the dual numbers, reducing to the identity.
+The base-extended projectors already exist there and translation preserves them by uniqueness
+of central lifts. The abstract data below require the sector projections directly. -/
 structure SectorSplitting (R : DGCat k) (M : R.RightModule) (L : R.LeftModule) where
   /-- The factor `R^χ`. -/
   alg : Bool → DGCat k

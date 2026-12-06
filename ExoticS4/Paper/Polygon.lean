@@ -339,13 +339,14 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   /-- The splitting of `R_f`, `N_f`, `K_f` into the two eigen-sectors of the seam-volume
   involution `u` of (10.1) (nodes III.20, III.21, IV.11; X l.6359-6379, 8039-8094):
   `u = ∏ b_i / ∏ t_e` with `b_i² = ∏_{e ∋ i} t_e`, so `u² = 1`; `u` is central on the cohomology
-  of the sewn algebra (X l.8050-8066), and "splitting the regular module by the `p_χ` splits
+  of the sewn algebra (X l.8060–8077), and "splitting the regular module by the `p_χ` splits
   its endomorphism algebra ... each algebra from `F₁` through `F₂` to `R` splits into these
-  factors" (X l.8068-8072). In one colour there is one sign; `true` is the positive sector.
+  factors" (X l.8080–8086). In one colour there is one sign; `true` is the positive sector.
 
-  The involution is recorded through the splitting it induces, an algebra-level datum
-  compatible with the module actions, and not as a linear involution of a single cohomology
-  group (review item 3). -/
+  The geometric construction must supply compatible dg models whose algebra and module
+  projections induce the geometric sheet projectors on cohomology. Simultaneous translation
+  acts on the scalar extension of the sewn diagram by X l.7737–7745, 7997–8001, 8012–8014,
+  and preserves the corresponding base-extended projectors. -/
   sectors : DGCat.SectorSplitting Rf Nf Kf
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
