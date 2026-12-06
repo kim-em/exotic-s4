@@ -35,7 +35,7 @@ open CategoryTheory SweepAround
 variable {R : Type*} [CommRing R] {P : Pigments R} {k : Type*}
   [CommRing k] [Algebra k R] [Invertible (2 : R)]
 
-/-- Select the four existing R1 directions, excluding the R2 events. -/
+/-- Select the four existing R1 directions, excluding the R2 and R3 events. -/
 def IsR1 {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → Prop
   | .r1PositiveRemove => True
   | .r1PositiveInsert => True
@@ -45,6 +45,8 @@ def IsR1 {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → Prop
   | .r2AntiparallelInsert => False
   | .r2ParallelRemove => False
   | .r2ParallelInsert => False
+  | .r3NegativeForward => False
+  | .r3NegativeBackward => False
 
 /-- All four actual R1 maps are supported in homological degree zero at
 both local endpoints, before placing them in an exterior (MWW Lemma 3.8). -/

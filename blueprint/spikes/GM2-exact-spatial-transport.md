@@ -1,5 +1,10 @@
 # GM.2: exact-height spatial transport after PR #311
 
+Historical audit from merged #333. The subsequent
+[framed-extension continuation](../notes-gm2-framed-extension.md) proves original-normal
+tubular coordinates and relative exact-time extension, including a closed-band normal
+neighbourhood. Their application to the actual stored slab remains open.
+
 VERDICT: STOP — the first discharge needs a relative ambient construction preserving the full normal defining map near the moving band. Exact-time unframed isotopy extension has usable pinned primitives, but neither the supplied family nor its normal-germ extension has been constructed here. PR #311 remains conditional; this spike proves no new Lean theorem.
 
 ## Scope and audited base
