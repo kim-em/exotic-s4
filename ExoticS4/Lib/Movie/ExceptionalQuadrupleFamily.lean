@@ -64,6 +64,38 @@ theorem heightSlopeCoordinates_apply (m r : ℝ) (z : (ℝ × ℝ) × Plane) :
           heightSlopeEquation m r z.1.1 z.1.2 3 z.2)) := by
   rfl
 
+/-- A flag-preserving linear change of the outer parameter and height.
+The first coordinate depends only on outer time. -/
+def affineFlagChange (a b k : ℝ) (hb : b ≠ 0) (hk : k ≠ 0) :
+    (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) where
+  toFun z := (k * z.1, a * z.1 + b * z.2)
+  invFun z := (z.1 / k, (z.2 - a * (z.1 / k)) / b)
+  left_inv z := by ext <;> dsimp <;> field_simp [hb, hk] <;> ring
+  right_inv z := by ext <;> dsimp <;> field_simp [hb, hk] <;> ring
+  map_add' x y := by ext <;> simp <;> ring
+  map_smul' x y := by ext <;> simp <;> ring
+
+/-- Exact flag normalization of an affine arrangement once its first three
+central planar lines are in horizontal, vertical and diagonal position.
+The two remaining coefficients are read by the normalizing height and outer
+parameter. The four equations are preserved with their given labels. -/
+theorem heightSlope_normalizes_affine (m a b c d s t : ℝ) (hb : b ≠ 0)
+    (hk : d - c * a / b ≠ 0) (i : Fin 4) (p : Plane) :
+    let z := affineFlagChange a b (d - c * a / b) hb hk (s, t)
+    heightSlopeEquation m (-c / b) z.1 z.2 i p =
+      match i with
+      | 0 => p.2
+      | 1 => p.1
+      | 2 => p.2 - p.1 - (a * s + b * t)
+      | 3 => p.2 - m * p.1 - c * t - d * s := by
+  fin_cases i <;> simp only [heightSlopeEquation, affineFlagChange, sheetEquation]
+  all_goals try rfl
+  change p.2 - m * p.1 + (a * s + b * t) -
+      ((d - c * a / b) * s + (1 - -c / b) * (a * s + b * t)) =
+    p.2 - m * p.1 - c * t - d * s
+  field_simp [hb]
+  ring
+
 /-- The triple heights of the two-parameter model, indexed by omitted sheet. -/
 def heightSlopeTriple (m r s : ℝ) : Fin 4 → ℝ
   | 0 => s / (r + 1)

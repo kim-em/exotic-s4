@@ -496,7 +496,11 @@ all four planar directions does not eliminate the full flag modulus.
 `ExceptionalQuadrupleFamily.lean` proves that the enlarged chamber is
 contractible, retains exact transverse four-fold incidence, and has the
 same order of triple events and planar determinant signs as the reference
-`(m,r) = (2,1)`. The prior slope family is the slice `r=1`.
+`(m,r) = (2,1)`. The prior slope family is the slice `r=1`. An affine arrangement in the
+displayed planar coordinates with third-sheet offset `a s + b t` and fourth-sheet
+offset `c t + d s` takes this form under the exact flag change
+`(s,t) ↦ ((d−c a/b)s, a s+b t)` when `b` and `d−c a/b` are nonzero. Its second
+parameter is `−c/b`.
 The geometric planar-isotopy and recut comparisons of full movies remain
 the local inputs to the family theorem.
 
