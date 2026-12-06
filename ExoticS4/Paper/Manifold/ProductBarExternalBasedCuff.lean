@@ -46,7 +46,8 @@ private def hoopDisk (r : ℝ) (hr : 0 ≤ r) (h : r < Real.sqrt 2) (u : Circle)
 private theorem hoopDisk_radiusSq (r : ℝ) (hr : 0 ≤ r) (h : r < Real.sqrt 2) (u : Circle) :
     torusRadiusSq (punctureDiskDiffeomorph.symm (hoopDisk r hr h u)).val = r ^ 2 := by
   let z := hoopDisk r hr h u
-  rw [← punctureDiskHomeomorph_norm_sq, ← punctureDiskDiffeomorph_apply, Diffeomorph.apply_symm_apply]
+  rw [← punctureDiskHomeomorph_norm_sq, ← punctureDiskDiffeomorph_apply,
+    Diffeomorph.apply_symm_apply]
   change ‖r • (u : ℂ)‖ ^ 2 = r ^ 2
   rw [norm_smul, Real.norm_of_nonneg hr, Circle.norm_coe, mul_one]
 
@@ -149,7 +150,8 @@ private theorem radialTrack_continuous (r : ℝ) (hr : externalCutRadius < r) (h
   exact (continuous_subtypeVal.comp (punctureDiskDiffeomorph.symm.continuous.comp
     ((hf.smul (continuous_subtypeVal.comp continuous_snd)).subtype_mk _))).prodMk continuous_const
 
-private theorem radialTrack_zero (r : ℝ) (hr : externalCutRadius < r) (h : r < Real.sqrt 2) (u : Circle) :
+private theorem radialTrack_zero (r : ℝ) (hr : externalCutRadius < r) (h : r < Real.sqrt 2)
+    (u : Circle) :
     radialTrack r hr h (0, u) = externalCuffCore u := by
   obtain ⟨z, hz, he⟩ := externalCuffCollar_disk u 0
   rw [externalHeightDiffeomorph_zero_val, zero_pow (by decide), add_zero] at hz
@@ -166,7 +168,8 @@ private theorem radialTrack_zero (r : ℝ) (hr : externalCutRadius < r) (h : r <
     rw [externalCuffCollar_zero, Real.arctan_zero, zero_div] at hh
     exact hh.symm
 
-private theorem radialTrack_one (r : ℝ) (hr : externalCutRadius < r) (h : r < Real.sqrt 2) (u : Circle) :
+private theorem radialTrack_one (r : ℝ) (hr : externalCutRadius < r) (h : r < Real.sqrt 2)
+    (u : Circle) :
     radialTrack r hr h (1, u) = roundedInteriorInclusion (roundMiddleCircle r hr h u) := by
   have he : radialTrackRadius r 1 = r := by simp [radialTrackRadius]
   apply Subtype.ext
@@ -206,10 +209,12 @@ private theorem roundedCoreEquiv_toFun : roundedCoreEquiv.toFun = roundedInterio
 
 /-- In the rounded interior the actual external cuff at depth one half is freely homotopic
 to the positive round meridian of any larger radius within the half-angle disk. -/
-private theorem externalCuffAtDepth_homotopic_round (r : ℝ) (hr : externalCutRadius < r) (h : r < Real.sqrt 2) :
+private theorem externalCuffAtDepth_homotopic_round (r : ℝ) (hr : externalCutRadius < r)
+    (h : r < Real.sqrt 2) :
     externalCuffAtDepth.Homotopic (roundMiddleCircle r hr h) := by
   let e := roundedCoreEquiv
-  have hc : (e.toFun.comp externalCuffAtDepth).Homotopic (e.toFun.comp (roundMiddleCircle r hr h)) := by
+  have hc : (e.toFun.comp externalCuffAtDepth).Homotopic
+      (e.toFun.comp (roundMiddleCircle r hr h)) := by
     rw [roundedCoreEquiv_toFun]
     exact ⟨depthHomotopy.symm.trans (radialHomotopy r hr h)⟩
   have H := (ContinuousMap.Homotopic.refl e.invFun).comp hc
@@ -376,7 +381,8 @@ private theorem halfAngleDirection_ne_centerDirection {y : Fin 2 → I}
       linear_combination -hi
     exact he.2 (by rw [he.1, (mul_eq_zero.mp hz).resolve_right hpos.ne', mul_zero])
 
-private def halfAngleDirectionLoop : Path (halfAngleDirection ![0, 0]) (halfAngleDirection ![0, 0]) :=
+private def halfAngleDirectionLoop :
+    Path (halfAngleDirection ![0, 0]) (halfAngleDirection ![0, 0]) :=
   TauCeti.squareBoundaryLoop.map'
     (halfAngleDirection_continuousOn.mono TauCeti.range_squareBoundaryLoop_subset)
 
@@ -391,7 +397,8 @@ private theorem degree_halfAngleDirectionLoop : Circle.degree halfAngleDirection
   rw [← hδ]
   apply Circle.degree_eq_of_forall_ne_neg
   intro t ht
-  apply halfAngleDirection_ne_centerDirection (TauCeti.range_squareBoundaryLoop_subset (mem_range_self t))
+  apply halfAngleDirection_ne_centerDirection
+    (TauCeti.range_squareBoundaryLoop_subset (mem_range_self t))
   simpa [halfAngleDirectionLoop, δ, γ, Path.map', neg_mul] using ht
 
 private abbrev puncturedRectangle : Set ℂ := {z | z.re ∈ axis ∧ z.im ∈ axis ∧ z ≠ 0}
@@ -410,11 +417,13 @@ private def rectangleToTorus (z : puncturedRectangle) : puncturedTorus :=
     apply Complex.ext
     · have h₁ : halfAngleHomeomorph.symm ⟨z.val.re, z.property.1⟩ = c :=
         Subtype.ext (congrArg Prod.fst h)
-      exact (congrArg Subtype.val (halfAngleHomeomorph.right_inv ⟨z.val.re, z.property.1⟩)).symm.trans
+      have hx := congrArg Subtype.val (halfAngleHomeomorph.right_inv ⟨z.val.re, z.property.1⟩)
+      exact hx.symm.trans
         ((congrArg (fun u : oppositeCircle ↦ halfAngle u) h₁).trans hzero)
     · have h₂ : halfAngleHomeomorph.symm ⟨z.val.im, z.property.2.1⟩ = c :=
         Subtype.ext (congrArg Prod.snd h)
-      exact (congrArg Subtype.val (halfAngleHomeomorph.right_inv ⟨z.val.im, z.property.2.1⟩)).symm.trans
+      have hx := congrArg Subtype.val (halfAngleHomeomorph.right_inv ⟨z.val.im, z.property.2.1⟩)
+      exact hx.symm.trans
         ((congrArg (fun u : oppositeCircle ↦ halfAngle u) h₂).trans hzero)⟩
 
 private theorem rectangleToTorus_continuous : Continuous rectangleToTorus := by
@@ -449,7 +458,8 @@ private theorem boundaryTrack_continuous (r : ℝ) : Continuous (boundaryTrack r
     halfAngleDirection_continuousOn.comp_continuous TauCeti.squareBoundaryLoop.continuous
       (fun t ↦ TauCeti.range_squareBoundaryLoop_subset (mem_range_self t))
   exact (((continuous_const.sub continuous_subtypeVal).comp continuous_fst).smul
-    (squareHalfAngle_continuous.comp (TauCeti.squareBoundaryLoop.continuous.comp continuous_snd))).add
+    (squareHalfAngle_continuous.comp
+      (TauCeti.squareBoundaryLoop.continuous.comp continuous_snd))).add
     ((continuous_subtypeVal.comp continuous_fst).smul
       ((continuous_const : Continuous (fun _ : I × I ↦ r)).smul
         (continuous_subtypeVal.comp (hd.comp continuous_snd))))
@@ -607,7 +617,8 @@ private theorem torusGroupEquiv_rectangularMeridianLoop (r : ℝ) (hr : 0 < r) (
 
 private def torusMiddleInclusion : C(puncturedTorus, roundedInterior) where
   toFun q := roundedProductHomeomorph.symm (q, 0)
-  continuous_toFun := roundedProductHomeomorph.symm.continuous.comp (continuous_id.prodMk continuous_const)
+  continuous_toFun :=
+    roundedProductHomeomorph.symm.continuous.comp (continuous_id.prodMk continuous_const)
 
 private theorem torusMiddleInclusion_round (r : ℝ) (hr : externalCutRadius < r)
     (h : r < Real.sqrt 2) (hr₁ : 1 < r) (u : Circle) :
