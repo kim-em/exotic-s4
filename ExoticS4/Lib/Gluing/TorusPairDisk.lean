@@ -243,4 +243,29 @@ theorem lift_path_off (T : ThomModel) (t : unitInterval) (z : E2)
     (hz : ¬ (|z 0 - 3 / 2| < 3 / 4 ∧ |z 1| < 1 / 4)) : (lift T).path (t, z) = T.zero :=
   (congrArg T.sphere (stationary t z hz)).trans T.sphere_infty
 
+/-- Reflect the transverse disk about the midpoint between the two opposite
+torus sheets (X l.1841–1847, F l.245–250). -/
+def reflectPair : C(E2, E2) :=
+  ⟨fun z => !₂[3 - coord 0 z, coord 1 z],
+    (PiLp.homeomorph 2 (fun _ : Fin 2 => ℝ)).isInducing.continuous_iff.mpr
+      (continuous_pi fun i => by
+        fin_cases i
+        · exact continuous_const.sub (EuclideanSpace.proj (0 : Fin 2)).continuous
+        · exact (EuclideanSpace.proj (1 : Fin 2)).continuous)⟩
+
+private theorem fold_reflectPair (t : unitInterval) (z : E2) :
+    fold t (reflectPair z) = fold t z := by
+  have hx : 3 - coord 0 z - 3 / 2 = -(coord 0 z - 3 / 2) := by ring
+  change !₂[3 / 2 + |3 - coord 0 z - 3 / 2| + (1 - (t : ℝ)), coord 1 z] = _
+  rw [hx, abs_neg]
+  rfl
+
+/-- Exchanging the sheets preserves the entire relative Thom lift, including
+the path at every intermediate time (X l.1841–1847, F l.943–962). -/
+theorem lift_reflectPair (T : ThomModel) (t : unitInterval) (z : E2) :
+    (lift T).collapse (reflectPair z) = (lift T).collapse z ∧
+      (lift T).path (t, reflectPair z) = (lift T).path (t, z) :=
+  ⟨congrArg lobe (fold_reflectPair 1 z),
+    congrArg (fun w => T.sphere (lobe w)) (fold_reflectPair t z)⟩
+
 end ExoticS4.TorusPairDisk
