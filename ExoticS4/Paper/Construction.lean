@@ -6,6 +6,7 @@ module
 public import ExoticS4.Lib.Interfaces.HomotopySphere
 public import ExoticS4.Lib.Gluing.Theory
 public import ExoticS4.Lib.Algebra.Trace
+public import ExoticS4.Paper.Manifold.BarHeegaard
 
 /-!
 # The knot-bar spheres (paper X, Section 2)
@@ -17,11 +18,11 @@ four polygon caps (l.610-715).
 
 `KnotBarSphere` is the structure parameter for this geometry. Blueprint nodes I.1-I.12.
 
-**Interface warning.** The pieces `O`, the seams, slots, bars and knot exteriors are not
-formalized as manifolds; the structure records the closed manifold, the cut along `Y`, the four
-caps, the fundamental groups of the three handle bars with their marked circles, and the
-conclusions of Theorem 2.2 and Proposition 2.3. It therefore does not characterize
-`X(K₀, K₁)`. The group theory of Lemma 2.1, Theorem 2.2 and Proposition 2.3 is formalized in
+**Interface warning.** The structure records the closed manifold, the cut along `Y`, the four
+caps, the three marked handle bars on the positive side of the cut, and the conclusions of
+Theorem 2.2 and Proposition 2.3. The seam, slot and satellite descriptions still require their
+respective geometric comparisons. The group theory of Lemma 2.1, Theorem 2.2 and Proposition 2.3
+is formalized in
 `ExoticS4/Topology/` by another agent; the fields `exterior_free`, `simplyConnected`, `euler`
 are where those results connect.
 -/
@@ -30,6 +31,7 @@ are where those results connect.
 
 namespace ExoticS4
 
+open Set Topology
 open scoped Manifold ContDiff
 
 /-- Node I.2, Table 1 (X l.580-595): the relative Euler numbers `e_i` of the eight seams. -/
@@ -122,12 +124,34 @@ theorem normalClosure_eq_top_of_amalgam {G P : Type} [Group G] [Group P] (μ : G
     exacts [ha, hb]
   · exact hψ (Subgroup.mem_top g)
 
+/-- The three marked circles of the actual bar factor read in its presented group
+(X l.649–656, 857–883). The basing paths and orientations belong to the marked factor. -/
+structure MarkedBarSpace (B : BarGroups) (i : Fin 3) where
+  space : KnotBar.CollaredGenusTwoEnd
+  groupEquiv : KnotBar.PathGroup space.carrier space.basepoint ≃* B.H i
+  selfA_eq : groupEquiv (space.cuffClass 0) = B.selfA i
+  selfB_eq : groupEquiv (space.cuffClass 1) = B.selfB i
+  external_eq : groupEquiv (space.cuffClass 2) = B.ext i
+
+/-- The product of the marked three-dimensional factor with the actual bar circle, placed in
+`X` with its compact part on the bar side of the cut (X l.624–656). -/
+structure PlacedHandleBar {X : ClosedSmooth4} (cut : Cut X) (B : BarGroups) (i : Fin 3) where
+  marked : MarkedBarSpace B i
+  place : C(Circle × marked.space.carrier, X)
+  place_embedding : IsOpenEmbedding place
+  place_smooth : ContMDiff ((𝓡 1).prod 𝓘(ℝ, ℂ × ℝ)) (𝓡 4) ∞ place
+  place_immersive : ∀ p,
+    Function.Injective (mfderiv ((𝓡 1).prod 𝓘(ℝ, ℂ × ℝ)) (𝓡 4) place p)
+  closedPiece_nonneg : ∀ z p, p ∈ marked.space.closedPiece → 0 ≤ cut.f (place (z, p))
+  interior_pos : ∀ z p, p ∈ interior marked.space.closedPiece → 0 < cut.f (place (z, p))
+
 /-- **The knot-bar sphere** `X(K(p₁), K(p₂))` (nodes I.1-I.12; X Section 2 and l.926-963).
 
 * `X`, `o`: the closed oriented smooth four-manifold (node I.5; X l.457-462, 711-715).
 * `cutY`: the cut along `Y = ∂O`, with `O = {f ≤ 0}` and `Z = {f ≥ 0}` (nodes I.1, I.5).
 * `cap j`: the cap `T² × D²` on polygon `j` (node I.4; X l.658-715), on the `Z` side.
 * `bars`: the bar groups (node I.10) for the knots `K(p₁)`, `K(p₂)` (node I.12; X l.926-963).
+* `placedBar`: the marked bar factors placed in `X` on the bar side of the cut (X l.624–656).
 * `exterior_free`: **Theorem 2.2** (nodes I.6-I.9; X l.816-856): `π₁` of the exterior `W` of
   the caps is free of rank four (on the polygon meridians).
 * `simplyConnected`, `euler`: **Proposition 2.3** (node I.11; X l.889-907) and node I.4
@@ -145,6 +169,8 @@ structure KnotBarSphere (p₁ p₂ : ℕ) where
   cap_disjoint : ∀ i j, i ≠ j → Disjoint (Set.range (cap i).ι) (Set.range (cap j).ι)
   /-- The groups of the three handle bars. -/
   bars : BarGroups
+  /-- The marked bar factors and the placement of their products with `S¹`. -/
+  placedBar : ∀ i, PlacedHandleBar cutY bars i
   /-- The companion of `K(p)` is the torus knot `T(2, p)` (node I.12; X l.951-957: "replace a
   neighborhood of `J` by the exterior of `T = T(2, p)`"): the companion constituents of the two
   knot bars are the groups `⟨a, b | a² = b^p⟩` of `T(2, p₁)` and `T(2, p₂)`. This is where the
