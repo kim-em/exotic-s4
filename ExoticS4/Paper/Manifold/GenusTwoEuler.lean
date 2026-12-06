@@ -18,7 +18,8 @@ open OAI.AlgebraicTopology OAI.AlgebraicTopology.AugmentedSingular
 
 namespace ExoticS4.KnotBar.StandardMarking
 
-private theorem euler_puncturedPlane (z : ℂ) :
+/-- A plane with one puncture has rational singular Euler characteristic zero. -/
+theorem euler_puncturedPlane (z : ℂ) :
     HasEulerCharacteristic ℚ (Punct z) 0 := by
   let L : ℂ ≃L[ℝ] (Fin 2 → ℝ) := ContinuousLinearEquiv.ofFinrankEq (by simp)
   let e := Suspension.puncturedHomeomorph L.toHomeomorph (x := z) rfl
