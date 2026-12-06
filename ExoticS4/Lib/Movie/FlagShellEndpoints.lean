@@ -27,7 +27,7 @@ variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
 /-- The image of a closed input ball in an open region gives an ambient
 neighbourhood of the entire closed unit ball in its source chart
 (F l.589–598). -/
-private theorem ballChart_eventually_mem {Z : Type} [TopologicalSpace Z]
+theorem ballChart_eventually_mem {Z : Type} [TopologicalSpace Z]
     [ChartedSpace E4 Z] [IsManifold (𝓡 4) ∞ Z]
     {orientation : TauCeti.Manifold.Orientation (𝓡 4) Z (Fin 4)}
     {χ : E4 → Z} (hχ : IsBallChart orientation χ)
@@ -37,6 +37,23 @@ private theorem ballChart_eventually_mem {Z : Type} [TopologicalSpace Z]
   exact eventually_nhdsSet_iff_forall.mpr fun y hy =>
     ((hloc y (hBW hy)).1.contMDiffAt.continuousAt).eventually
       (hU.mem_nhds (hχU ⟨y, hy, rfl⟩))
+
+/-- The whole initial band carries the original filling, with its original
+charts and tags (F l.589–598). -/
+theorem shellFilling_eq_initial (F : Filling H X o c) (Φ : Diffeotopy (𝓡 4) ∞ X)
+    {s : ℝ} (hs : s ≤ 1 / 4) : shellFilling F Φ s = F := by
+  have hclock : (⟨collaredSmoothTransition s, collaredSmoothTransition_mem s⟩ : unitInterval) = 0 :=
+    Subtype.ext (collaredSmoothTransition_eq_zero_of_le hs)
+  simpa only [shellFilling, hclock, Diffeotopy.timeSlice_zero, move, Diffeotopy.final_refl]
+    using move_refl F
+
+/-- The whole terminal band carries the exact ambient image, with all input
+charts and tags transported by the endpoint map (F l.589–598). -/
+theorem shellFilling_eq_terminal (F : Filling H X o c) (Φ : Diffeotopy (𝓡 4) ∞ X)
+    {s : ℝ} (hs : 3 / 4 ≤ s) : shellFilling F Φ s = move F Φ := by
+  have hclock : (⟨collaredSmoothTransition s, collaredSmoothTransition_mem s⟩ : unitInterval) = 1 :=
+    Subtype.ext (collaredSmoothTransition_eq_one_of_ge hs)
+  simp only [shellFilling, move, hclock, Diffeotopy.final_def]
 
 /-- A stationary region keeps the complete ordered normal equation and the
 carrier at every time of the collared clock (F l.589–598). -/
