@@ -22,37 +22,13 @@ namespace ExoticS4.Spikes.U17
 
 open SweepAlgebra
 
-/-- Change only the labels in the same collared ball (F l.1294–1302). -/
-def relabelBall {H H' : FramedLink → Type} {ℓ : FramedLink}
-    (e : ∀ u, H u → H' u) (B : BallFilling H ℓ) : BallFilling H' ℓ :=
-  { B with label := fun i => e (B.link i) (B.label i) }
-
-/-- Necessary ordinary comparison with the already constructed signed movie theory
-(F l.199–210, 1272–1302). Its construction must supply the geometric movie theory. -/
-structure BallMarking (G : DerivedGluingTheory ℂ) (Lmovie : LasagnaTheory ℂ) where
-  /-- Linkwise linear comparison with the homology of the rounded movie (F l.1294–1300). -/
-  label : ∀ u, G.lasagna.algebra.H u ≃ₗ[ℂ] Lmovie.algebra.H u
-  /-- The comparison intertwines the two evaluations on this labeled ball (F l.1300–1302). -/
-  ball_eq : ∀ {ℓ : FramedLink} (B : BallFilling G.lasagna.algebra.H ℓ),
-    label ℓ (G.lasagna.algebra.ev B) =
-      Lmovie.algebra.ev (relabelBall (fun u => label u) B)
-
-/-- The matching with a single arc on two endpoints (F l.1201–1212). -/
-def oneArc : Matching 1 where
-  σ := Equiv.swap 0 1
-  invol := by decide
-  noFix := by decide
-  noncrossing := by decide
-
-/-- Even with the disk and its turns held fixed, C3 admits one scalar label on
-every link. It fails the bent one-arc test of F l.1205–1212, 1294–1302 before
-any choice of pin, cut or sewing. The two factors retain the unit and dot degrees. -/
-theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T)
-    (link : FramedLink) :
-    let G : DerivedGluingTheory ℂ := ⟨T, U, LasagnaTheory.scalar ℂ⟩
-    let C := (G.gl2.disk 1).Hom (G.gl2.web oneArc) (G.gl2.web oneArc)
-    IsEmpty (G.lasagna.algebra.H link ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) := by
-  intro G C
+/-- The two graded pieces of the bent one-arc Hom exclude a scalar label
+(F l.1205–1212, 1294–1302). -/
+theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) :
+    let oneArc := Matching.oneArc
+    let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
+    IsEmpty (ℂ ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) := by
+  intro oneArc C
   have ranks (q : ℤ) : Module.finrank ℂ (C.Hdeg 0 q) = arcRank 1 1 q :=
     (T.hom_rank 1 oneArc oneArc q).trans (congrArg (arcRank 1 · q) oneArc.circleCount_self)
   have (q : ℤ) : Module.Finite ℂ (C.Hdeg 0 q) := T.hom_finite 1 oneArc oneArc q
@@ -61,14 +37,12 @@ theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra
   rw [Module.finrank_self, Module.finrank_prod, ranks, ranks] at dim
   exact (by decide : 1 ≠ arcRank 1 1 0 + arcRank 1 1 2) dim
 
-/-- The independent scalar choice in C3 cannot be marked by a movie theory passing
-the bent unknot comparison (F l.1294–1302). -/
-theorem no_scalar_marking (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T)
-    (Lmovie : LasagnaTheory ℂ) (u : FramedLink)
-    (bend : let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
-      Lmovie.algebra.H u ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) :
-    IsEmpty (BallMarking ⟨T, U, LasagnaTheory.scalar ℂ⟩ Lmovie) :=
-  ⟨fun marking => (scalar_fails_bend T U u).false ((marking.label u).trans bend)⟩
+/-- The production C3 marking cannot be instantiated with the scalar lasagna algebra
+(F l.1205–1212, 1294–1302). -/
+theorem no_scalar_marking (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T) :
+    IsEmpty (SignedBallMarking U (LasagnaTheory.scalar ℂ)) :=
+  ⟨fun M => (scalar_fails_bend T).false (((M.label _).trans
+    (M.evaluator.bend Matching.oneArc Matching.oneArc).symm).trans M.evaluator.oneArcParts.symm)⟩
 
 /-- Over the two evaluations of a common rational variable, balancing identifies the
 letters. Both evaluations are injective, so the balanced algebra is nonzero.
