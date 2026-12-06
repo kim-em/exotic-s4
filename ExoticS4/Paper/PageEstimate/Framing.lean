@@ -29,11 +29,14 @@ def framingDelta (trace : List NormalRotation) : ℤ := -(normalHalfTurns trace 
 inductive Closure | lowerH | lowerI | middleHoop | upperH | upperI
   deriving DecidableEq, Fintype
 
-/-- Figure 7 and X l.7317–7347. In particular the descent at p₁ changes the
-orientation of the normal plane; dropping that sign would lose the hoop twist. -/
+/-- Figure 7 and X l.7317–7347. At an ascending joint the oriented normal plane
+agrees with `(x, y)` (`orientation = 1`); at a descending joint it reverses
+(`orientation = -1`). For `lowerI` the ascending adaptation turns by `+π` and the
+descending return turns by `-π` in `(x, y)`, so both ends contribute `+1` in the
+oriented normal plane; dropping the descent sign on `middleHoop` would lose its twist. -/
 def closureTrace : Closure → List NormalRotation
   | .lowerH => []
-  | .lowerI => [⟨1, 1⟩, ⟨1, 1⟩]
+  | .lowerI => [⟨1, 1⟩, ⟨-1, -1⟩]
   | .middleHoop => [⟨-1, 1⟩, ⟨1, -1⟩]
   | .upperH => []
   | .upperI => []
