@@ -118,13 +118,12 @@ theorem braid_actual (left i j l : Bool) (a : ReidemeisterThree.Arcs) (c : Fin 3
 of the middle braid reverses on its target. Both R2 crossing leaves keep
 their positive-then-negative ordering. -/
 noncomputable def primitive (e : Fin 5) (side : Bool) (b : Nat → Bool) : Presentation :=
+  let ns := localOrder e side
   if e = 2 then
-    let ns := if side then (active e).reverse else active e
     let other := fun j => let n := ns[j]?.getD 0; b n != positive n
     ⟨List.range 9, braidNext (!side) (other 0) (other 1) (other 2), [0,1,8]⟩
   else if (decide (e.val < 2)) == side then
     let anti := e = 0 || e = 4
-    let ns := active e
     let swapped := fun j => b (ns[j]?.getD 0) == anti
     ⟨List.range 4, bigonNext (swapped 0) (swapped 1), [1,3]⟩
   else ⟨[0,1], fun a => if a = 0 then 1 else 0, [0,1]⟩
@@ -136,6 +135,7 @@ def localBits (e : Fin 5) (x y z : Bool) (n : Nat) : Bool :=
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 6000000 in
+-- The finite check unfolds the grouped successor table at all eight resolutions.
 /-- All boundary partners and internal circles agree between the physical
 disk and its named primitive, using the same two port bijections on both
 sides of each event. This includes every nonoriented local resolution. -/
