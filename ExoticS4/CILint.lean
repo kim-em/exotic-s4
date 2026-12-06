@@ -1533,6 +1533,7 @@ import ExoticS4.Paper.Manifold.ProductBarDiskTransport
 import ExoticS4.Paper.Manifold.ProductBarExternal
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
+import ExoticS4.Paper.Manifold.ProductBarNormalizedReturn
 import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarOppositePaths
 import ExoticS4.Paper.Manifold.ProductBarPants
