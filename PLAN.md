@@ -164,7 +164,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 [Sprint 3 geometric-input census](blueprint/spikes/GEOMETRIC-INPUTS.md) — done (census).
 
-Shared task 1, signed meridional cylinder and bank absorptions — in-progress (f1, product-framed opposite cores).
+Shared task 1, signed meridional cylinder and bank absorptions — partial (f1). [Two-slab self-cut](ExoticS4/Lib/Annular/MeridionalSlabs.lean) and [oppositely framed core cylinder](ExoticS4/Lib/Annular/OppositeCoreCylinder.lean). The ordered normal map sews in the two actual slabs. The [four-foot cylinder reading](ExoticS4/Spikes/MeridionalCylinderReading.lean) determines the nested matching from paths in the physical slice and inserts its stationary foam at length zero. In the bent matching disk the [two signed faces](ExoticS4/Lib/Annular/MeridionalBankFaces.lean) compute the foam composites at independent outer webs. Identification of these disk readings with the physical annular cylinder and its bank actions remains open.
 
 ### Homological algebra and toolkit (added nodes)
 
