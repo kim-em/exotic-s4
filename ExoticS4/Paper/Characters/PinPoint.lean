@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Characters.MatchedPoint
+import ExoticS4.Paper.Characters.MatchingTracePoint
 
 /-!
 # A rational external-trace family through the pin
@@ -16,19 +16,21 @@ open SweepAlgebra SL2
 variable {B : BarGroups} {A k L : Type} [CommRing A] [Field k] [CharZero k]
   [Field L] [IsAlgClosed L] [Algebra k L]
 
-/-- Every regular rational external trace in a matched family through the pin
-is constant (X l.2157–2160). The common exceptional set and the specialization
-at the chosen parameter are precisely those in `MatchedPin.rigid`. -/
-theorem external_family_constant (pin : MatchedPin k B)
+omit [IsAlgClosed L] in
+/-- Realize the generic point of a squared-trace family whose specialization is the pin
+(X 2130–2138). -/
+theorem exists_family_at_pin (pin : MatchedPin k B)
     (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
     (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
     (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
-    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t)
-    (bad : Finset L) (s₀ : L) (hs : s₀ ∉ bad)
-    (hpoles : ∀ i e, ∀ a ∉ bad, (χ (squareSymbol u R i e)).denom.eval a ≠ 0)
+    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t) (s₀ : L)
     (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
       algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
-    ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
+    ∃ (ρ : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
+      (t' : Fin 4 → AlgebraicClosure (RatFunc L)),
+      PolygonMatched B (fun i g ↦ tr (ρ i g) ^ 2) t' ∧
+      ∀ i e, tr (ρ i e.eval) ^ 2 =
+        algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (χ (squareSymbol u R i e)) := by
   let _ : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have generic (i) (e : ExternalWord B i) (h : tr (pin.ρ i e.eval) ^ 2 ≠ 4) :
       χ (squareSymbol u R i e) ≠ 4 := by
@@ -46,11 +48,60 @@ theorem external_family_constant (pin : MatchedPin k B)
     · change (pin.ρ 1 (B.selfA 1 * B.selfB 1)).val.trace ^ 2 ≠ 4
       rw [pin.tr_C]
       exact pin.generic.2.2.1
-  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_polygonMatched_at_squarePoint u R P χ
+  exact exists_polygonMatched_at_squarePoint u R P χ
     (fun i => generic _ _ (by
       simpa only [ExternalWord.eval, (P i).crossing_meridian, tr] using pin.regular_gluing i))
     (fun i => generic _ _ (by simpa only [ExternalWord.eval, (P i).meridian_word] using knot i)) hm
+
+/-- Every regular rational external trace in a matched family through the pin
+is constant (X l.2157–2160). The common exceptional set and the specialization
+at the chosen parameter are precisely those in `MatchedPin.rigid`. -/
+theorem external_family_constant (pin : MatchedPin k B)
+    (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
+    (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
+    (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
+    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t)
+    (bad : Finset L) (s₀ : L) (hs : s₀ ∉ bad)
+    (hpoles : ∀ i e, ∀ a ∉ bad, (χ (squareSymbol u R i e)).denom.eval a ≠ 0)
+    (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
+      algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
+    ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s₀ hpin
   exact pin.rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' bad s₀ hs
     (fun i e => (hρ i e).symm) hpoles hpin hmatch
+
+/-- For a family realized by the common squared-trace algebra, the fixed-knot proof of I.22
+gives the rigidity used at X 2157–2160. -/
+theorem external_family_constant_at_squarePoint_of_fixed_knots
+    {k₀ : Type*} [Field k₀] [IsAlgClosed k₀] [CharZero k₀] [Algebra k₀ L]
+    (pin : MatchedPin k B) (P : ∀ i, KnotBarPresentation B i)
+    (handle_gen : Function.Surjective (FreeGroup.lift ![B.selfA 2, B.selfB 2]))
+    (handle_ext : B.ext 2 = B.selfA 2 * B.selfB 2 * (B.selfA 2)⁻¹ * (B.selfB 2)⁻¹)
+    {q Q h H' : k₀} (hq : q ≠ 0) (hQ : Q ≠ 0)
+    (hdeg : max (External.jInvariant q Q h H').num.natDegree
+      (External.jInvariant q Q h H').denom.natDegree = 36)
+    (hdata : let f := algebraMap k₀ L
+      let g := algebraMap k L
+      g pin.c = f (Certificate.tr q) ∧ g pin.C = f (Certificate.tr Q) ∧
+        g pin.h = f h ∧ g pin.H' = f H')
+    (hgeneric : let f := algebraMap k₀ L
+      let g := algebraMap k L
+      AlgebraicIndependent k₀ ![g pin.x - f (Certificate.x₀ q h) -
+        f q * (g pin.y - f (Certificate.y₀ q h)), g pin.X - f Q * g pin.Y])
+    (hnz : pin.x ≠ 0 ∧ pin.y ≠ 0 ∧ pin.X ≠ 0 ∧ pin.Y ≠ 0 ∧ pin.c ≠ 0 ∧ pin.C ≠ 0)
+    (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
+    (R : Type) [CommRing R] [Algebra R A]
+    (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
+    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g ↦ tr (u i g) ^ 2) t) (s : L)
+    (hreg : ∀ i e, (χ (squareSymbol u R i e)).denom.eval s ≠ 0)
+    (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s =
+      algebraMap k L (tr (pin.ρ i e.eval) ^ 2))
+    (hfixed : ∀ (i : Fin 2) (j : Fin 3) (w : B.piece i.castSucc j), j ≠ 0 →
+      ∃ a : L, χ (squareSymbol u R i.castSucc (.piece j w)) = RatFunc.C a) :
+    ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s hpin
+  exact external_family_constant_of_fixed_knots pin P handle_gen handle_ext hq hQ hdeg
+    hdata hgeneric hnz ρ (fun i e ↦ χ (squareSymbol u R i e)) t' s
+    (fun i e ↦ (hρ i e).symm) hreg hpin hmatch hfixed
 
 end ExoticS4.Characters.MatchedPoint

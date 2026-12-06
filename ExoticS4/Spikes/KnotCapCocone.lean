@@ -18,24 +18,20 @@ open scoped Kronecker TensorProduct
 variable {k : Type} [Field k]
 
 local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2) k
+local notation "GL₂" => Matrix.GeneralLinearGroup (Fin 2) k
 local notation "Mat₂" => Matrix (Fin 2) (Fin 2) k
 local notation "Mat₄" => Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) k
 
-/-- In the tensor basis of the positive core and its dual, simultaneous
-transport acts by the matrix of the lift and the transpose of its inverse
-(X l.3569–3575, 3599–3603, 3621–3627). -/
-noncomputable def pairedTransport : SL₂ →* Mat₄ where
-  toFun G := (G : Mat₂) ⊗ₖ ((G⁻¹ : SL₂) : Mat₂)ᵀ
-  map_one' := by
-    simpa only [inv_one] using!
-      (show (1 : Mat₂) ⊗ₖ (1 : Mat₂)ᵀ = (1 : Mat₄) by rw [transpose_one, one_kronecker_one])
-  map_mul' G H := by
-    simpa only [_root_.mul_inv_rev] using!
-      (show ((G : Mat₂) * (H : Mat₂)) ⊗ₖ
-          (((H⁻¹ : SL₂) : Mat₂) * ((G⁻¹ : SL₂) : Mat₂))ᵀ =
-          ((G : Mat₂) ⊗ₖ ((G⁻¹ : SL₂) : Mat₂)ᵀ) *
-          ((H : Mat₂) ⊗ₖ ((H⁻¹ : SL₂) : Mat₂)ᵀ) by
-        rw [transpose_mul, mul_kronecker_mul])
+/-- In the tensor basis of the positive core and its dual, a linear frame acts by its matrix
+and the transpose of its inverse (X l.3569–3575, 3599–3603, 3621–3627). -/
+noncomputable def linearPairedTransport : GL₂ →* Mat₄ where
+  toFun G := (G : Mat₂) ⊗ₖ ((G⁻¹ : GL₂) : Mat₂)ᵀ
+  map_one' := by simp [transpose_one]
+  map_mul' G H := by simp [_root_.mul_inv_rev, transpose_mul, mul_kronecker_mul]
+
+/-- The balanced transport for a determinant-one lift of the holonomy (X l.3552–3554). -/
+noncomputable def pairedTransport : SL₂ →* Mat₄ :=
+  linearPairedTransport.comp SpecialLinearGroup.toGL
 
 /-- The two actions of a based continuation agree on the product generator
 in the lower and upper frames (X l.3599–3605, 3613–3619). -/

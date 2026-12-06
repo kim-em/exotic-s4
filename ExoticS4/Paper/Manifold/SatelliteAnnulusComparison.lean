@@ -144,29 +144,28 @@ theorem reading_meridian {B : BarGroups} {i : Fin 3} (bar : MarkedBarSpace B i)
 
 section Detection
 
-open Characters.DetectionPrimes
-
-variable (S : KnotBarSphere bar03 bar12)
-  (cover : AnnulusCover bar03 (show Odd bar03 from ⟨139523, rfl⟩) (S.placedBar 0).marked.space)
+variable {p₁ p₂ : ℕ} {h₁ : Odd p₁} (S : KnotBarSphere p₁ p₂)
+  (cover : AnnulusCover p₁ h₁ (S.placedBar 0).marked.space)
 
 /-- The circle times the additional band block placed in the actual detector cut,
 once the two constituent embeddings in bar 03 are given (X 652–656, 1445–1450). -/
 def bandInCut : C(Circle × (I × I × BandDisk.Normal), S.X) :=
   let block := (ContinuousMap.subtypeVal _).comp <|
-    cover.comparison.toContinuousMap.comp (BandDisk.thickening bar03 _)
+    cover.comparison.toContinuousMap.comp (BandDisk.thickening p₁ _)
   (S.placedBar 0).place.comp ((ContinuousMap.id Circle).prodMap block)
 
 /-- The placed block is embedded and lies on the nonnegative side of this very cut.
-This specializes to the ordered primes `(279047, 20173)`. -/
+The cover is taken on bar 03 of the selected sphere, including after the deletion in
+X 1415–1417. -/
 theorem bandInCut_spec : IsClosedEmbedding (bandInCut S cover) ∧
     ∀ q, 0 ≤ S.cutY.f (bandInCut S cover q) :=
   ⟨(bandInCut S cover).continuous.isClosedEmbedding (fun _ _ h ↦
     have he := (S.placedBar 0).place_embedding.injective h
     Prod.ext (congrArg (fun q : Circle × (S.placedBar 0).marked.space.carrier ↦ q.1) he)
-      ((BandDisk.thickening_closed bar03 _).injective <| cover.comparison.injective <|
+      ((BandDisk.thickening_closed p₁ _).injective <| cover.comparison.injective <|
         Subtype.ext (congrArg (fun q : Circle × (S.placedBar 0).marked.space.carrier ↦ q.2) he))),
    fun q ↦ (S.placedBar 0).closedPiece_nonneg q.1 _ (cover.comparison
-     (BandDisk.thickening bar03 _ q.2)).property⟩
+     (BandDisk.thickening p₁ _ q.2)).property⟩
 
 end Detection
 end AnnulusCover

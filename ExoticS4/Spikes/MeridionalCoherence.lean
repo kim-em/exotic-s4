@@ -43,4 +43,28 @@ theorem comparison_fails_composition :
   have h := congrArg (fun m : A => m 0 0) eqn
   norm_num [Matrix.mul_apply, Fin.sum_univ_two, f, g] at h
 
+/-- Fixing the two idempotents individually still fails to identify the
+two-sided Hom corner (X 1758–1760, 3949–3951). Transposition exchanges
+the source and target corners of an off-diagonal matrix. -/
+theorem comparison_fails_projector_corner :
+    let τ : A →ₗ[ℚ] A := comparison.f
+    ∃ p q f : A, p * p = p ∧ q * q = q ∧ τ p = p ∧ τ q = q ∧
+      τ (q * f * p) ≠ q * τ f * p := by
+  let p : A := !![1, 0; 0, 0]
+  let q : A := !![0, 0; 0, 1]
+  let f : A := !![0, 0; 1, 0]
+  refine ⟨p, q, f, ?_, ?_, ?_, ?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [p, Matrix.mul_apply, Fin.sum_univ_two]
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [q, Matrix.mul_apply, Fin.sum_univ_two]
+  · change pᵀ = p
+    decide
+  · change qᵀ = q
+    decide
+  · change (q * f * p)ᵀ ≠ q * fᵀ * p
+    intro eqn
+    have h := congrArg (fun M : A => M 0 1) eqn
+    norm_num [p, q, f, Matrix.mul_apply, Fin.sum_univ_two] at h
+
 end ExoticS4.Spikes.MeridionalCoherence
