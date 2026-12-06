@@ -215,7 +215,7 @@ theorem projection_remainder (r : DeformationRetract A A') (x : (cone r.project)
     change (u, v) - (small.d (v, 0) + ((small.d (u, v)).2, (0 : A'.V))) = 0
     rw [cone_d_apply, cone_d_apply]
     simp only [Hom.comp, LinearMap.comp_apply, r.project_include, map_zero, add_zero]
-    exact Prod.ext (show u - (-A'.d v + (u + A'.d v)) = 0 by abel) 
+    exact Prod.ext (show u - (-A'.d v + (u + A'.d v)) = 0 by abel)
       (show v - (v + 0) = 0 by rw [add_zero, sub_self])
   (liftRemainder _ s x).trans ((congrArg _ (cancel _)).trans (map_zero _))
 

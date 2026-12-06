@@ -1583,6 +1583,7 @@ import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCuffChartTransport
 import ExoticS4.Paper.Manifold.PantsCuffDots
 import ExoticS4.Paper.Manifold.PantsCuffFoams
 import ExoticS4.Paper.Manifold.PantsCuffMovie

@@ -110,7 +110,8 @@ theorem filler_boundary (closed : ∀ x, B.d (v x) = ((-1 : ℤ) ^ n) • v (A.d
   rw [closed, map_zsmul] at ht
   have hs := congrArg (p ∘ₗ v) (a.contract x)
   simp only [LinearMap.comp_apply, map_add, map_sub] at hs
-  rw [map_add, map_zsmul, dc, closed, map_zsmul, smul_add, smul_smul, smul_smul, sign, one_smul, one_smul]
+  rw [map_add, map_zsmul, dc, closed, map_zsmul, smul_add, smul_smul, smul_smul,
+    sign, one_smul, one_smul]
   change _ + p (v (A.d (a.homotopy x))) +
     (ε • b.homotopy (v (A.d x)) + p (v (a.homotopy (A.d x)))) = _
   rw [eq_sub_of_add_eq ht, eq_sub_of_add_eq hs]
@@ -143,7 +144,7 @@ theorem fill_negative (pos : 0 < n)
     have first := b.homotopy_deg (degree hx)
     have second := b.embed.map_mem_deg (b.project.map_mem_deg (degree (a.homotopy_deg hx)))
     rw [show h - (n + 1 : ℕ) = h - n - 1 by omega]
-    exact add_mem first (zsmul_mem (s := B.deg (h - n - 1) q) (by
+    exact add_mem first (zsmul_mem (by
       simpa only [show h - 1 - n = h - n - 1 by omega] using second) _)
   · have atX : b.project.f (v (a.embed.f (a.project.f x))) = 0 :=
       LinearMap.congr_fun zero (a.project.f x)
@@ -192,6 +193,7 @@ theorem matching_filler {X' Y' : Diagram P k U} {c d : Arc P k U}
     let K := filler (s₁.matchingHomRetract hT s₂) (t₁.matchingHomRetract hT t₂) v n
     ∀ x, (FoamCat.Reduced.homComplex X'.complex Y'.complex).d (K x) +
       ((-1 : ℤ) ^ n) • K ((FoamCat.Reduced.homComplex X.complex Y.complex).d x) = v x :=
-  (fill_negative _ _ v pos (fun _ _ hh => ite_eq_right hh) (fun _ _ hh => ite_eq_right hh) degree closed).2
+  (fill_negative _ _ v pos (fun _ _ hh => ite_eq_right hh) (fun _ _ hh => ite_eq_right hh)
+    degree closed).2
 
 end ExoticS4.Annular.ExteriorChart
