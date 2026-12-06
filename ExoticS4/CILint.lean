@@ -319,6 +319,7 @@ import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.CommonResidual
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
+import ExoticS4.Lib.Homological.DirectedComplex
 import ExoticS4.Lib.Homological.FieldFormality
 import ExoticS4.Lib.Homological.Filtration
 import ExoticS4.Lib.Homological.GComplex
