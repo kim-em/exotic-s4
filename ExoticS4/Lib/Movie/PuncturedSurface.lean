@@ -157,6 +157,7 @@ theorem product_zero (x : W) : product F g x = 0 ↔
 
 variable (C : RegularContinuation F.surface (⋃ i, F.chart i '' ball (0 : E4) 1))
 
+/-- Use the constructed regular-level atlas on the original continuation. -/
 local instance : ChartedSpace (Fin 2 → ℝ) C.sheet.carrier := C.chartedSpace
 local instance : IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ C.sheet.carrier := C.isManifold
 
@@ -213,6 +214,7 @@ def sublevelChartedSpace : ChartedSpace (EuclideanHalfSpace 2)
   scalarRegularSublevelChartedSpace ((smooth_cut F g C).of_le (by simp))
     (regular_cut F g C) (by simp)
 
+/-- Use the regular scalar cut's half-space atlas on the continuation sublevel. -/
 local instance : ChartedSpace (EuclideanHalfSpace 2)
     {x : C.sheet.carrier | cut F g C x ≤ 0} := sublevelChartedSpace F g C
 

@@ -78,6 +78,7 @@ theorem regular_inputBallEquation (y : E4) (hy : inputBallEquation y = 0) :
 /-- A smooth global equation for exactly the supplied ball; its germ retains the
 original squared-radius coordinate, including the full input sphere (F l.590-598). -/
 structure InputBallFunction (β : E4 → W) where
+  /-- The global smooth ball equation, agreeing with squared radius minus one near the ball. -/
   function : C^∞⟮𝓡 4, W; 𝓘(ℝ), ℝ⟯
   nonpos : {x | function x ≤ 0} = β '' closedBall (0 : E4) 1
   negative : {x | function x < 0} = β '' ball (0 : E4) 1

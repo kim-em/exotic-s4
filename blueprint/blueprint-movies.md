@@ -420,10 +420,11 @@ normal differential with an independently prescribed linear normal framing.
 `Movie/SurfaceOrientation.lean` gives the unique pointwise tangent orientation
 whose tangent-first short exact sequence recovers the ambient orientation with
 the standard ordered normal coordinates. Local constancy as a manifold orientation
-is now proved in `Movie/OrientationContinuity.lean`. To finish GM.0 one must assemble the local radial collars as
-compatible half-space charts on the **original punctured carrier**, prove its
-boundary and induced orientation comparisons, and construct tubular coordinates
-relative to the full specified collar germs for arbitrary collared embeddings.
+is now proved in `Movie/OrientationContinuity.lean`. The global half-space atlas
+and its exact input boundary are now constructed in `PuncturedSurface.lean` below.
+To finish GM.0 one must compare the induced boundary orientation with the
+independent link orientation and construct tubular coordinates relative to the full
+specified collar germs for arbitrary collared embeddings.
 No new sorry is introduced by these modules; GM.0 and K.12 remain incomplete.
 ### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
 
@@ -509,9 +510,9 @@ embedding, and `filling_exists_inputSurfaceHomeomorph` restricts it to a
 homeomorphism of open pieces of the original radial exterior and original filling
 carrier. The map is exactly the supplied input chart, on the whole input sphere.
 
-The global half-space atlas on the original filling carrier is still missing:
-the input models and the continuation's interior charts need one compatible
-assembly. The smooth boundary/link comparison is now supplied by
+The global half-space atlas on the original filling carrier is now constructed
+in `Movie/PuncturedSurface.lean`; see the global assembly note below.
+The smooth radial boundary/link comparison is supplied by
 `Movie/BoundaryComparison.lean`, and the continuous continuation and radial
 orientations are supplied by the orientation modules described below. The
 comparison with the independently ordered normal/radius link orientation and the
@@ -533,12 +534,11 @@ of the combined original framing and squared-radius equation, and the derivative
 of the comparison preserves each ambient tangent vector. No component
 parametrization or alteration of the defining normal germ is used.
 
-This resolves the separately constructed boundary/link smooth-structure comparison
-from the previous section. It does not assemble the filling's global half-space
-atlas, show local constancy of its tangent-first orientation, compare induced
-boundary orientations, or construct relative tubular extensions matching prescribed
-framings and complete collar germs. Orientation continuity is now supplied below;
-the global atlas and general relative converse remain GM.0 gaps. There are no new
+This resolves the separately constructed radial boundary/link smooth-structure
+comparison from the previous section. Orientation continuity and the global
+half-space atlas on the filling carrier are now supplied below. The independent
+link-orientation comparison and relative tubular extensions matching prescribed
+framings and complete collar germs remain GM.0 gaps. There are no new
 sorry declarations or axioms, and no new paper defect is asserted (F l.590-598).
 
 ### GM.0 continuous tangent-first orientations
