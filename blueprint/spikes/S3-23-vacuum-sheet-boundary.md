@@ -4,7 +4,7 @@ VERDICT: REPAIR — The integral connecting map on the (O) side vanishes. The re
 
 ## Relative calculation for the actual side
 
-Fix the outer piece (O) of X 449–453, 467–474, 514–523 and the cut (Y=partial O) of X 1640–1643, 1991–1997. The fiber and base of the original bundle are connected. The solid-torus-times-interval corner filling attaches along a nonempty connected corner, so it preserves connectedness. Its two solid-torus end faces close the exceptional-fiber holes in seams 0 and 7. The eight resulting seam pieces are connected and their slot graph is connected. For example, (03,06,05,13,23,46,57) is a spanning tree from X Figure 2 and Table 1 (558–562, 583–591). All of (partial O) is this sewn boundary. The four polygon-cap boundaries in X 449–461 belong to the later exterior (W).
+Fix the outer piece (O) of X 449–453, 467–474, 514–523 and the cut (Y=partial O) of X 1640–1643, 1991–1997. The fiber and base of the original bundle are connected. The solid-torus-times-interval corner filling attaches along a nonempty connected corner, so it preserves connectedness. Its two solid-torus end faces fill the corner holes of seams 0 and 7, with an exceptional fiber on the seam 7 side. The eight resulting seam pieces are connected and their slot graph is connected. For example, (03,06,05,13,23,46,57) is a spanning tree from X Figure 2 and Table 1 (558–562, 583–591). All of (partial O) is this sewn boundary. The four polygon-cap boundaries in X 449–461 belong to the later exterior (W).
 
 Take (C=Y	imes[0,1]), with time increasing from (O) towards the free end. Give each level the boundary orientation of (Y) and take time first for the orientation of (C). Integral suspension identifies
 [
