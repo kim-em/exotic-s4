@@ -30,6 +30,7 @@ import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
 import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
 import ExoticS4.Lib.ArcGroup.Reduction.Induced
 import ExoticS4.Lib.ArcGroup.Reduction.Injective
+import ExoticS4.Lib.ArcGroup.Reduction.KernelCochains
 import ExoticS4.Lib.ArcGroup.Reduction.KernelResolution
 import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
 import ExoticS4.Lib.ArcGroup.Reduction.Shapiro
@@ -508,6 +509,7 @@ import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleLoops
 import ExoticS4.Paper.Manifold.BundleRelations
+import ExoticS4.Paper.Manifold.CableCoreMatch
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
@@ -533,6 +535,8 @@ import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteLink
+import ExoticS4.Paper.Manifold.SeamBarAttachment
+import ExoticS4.Paper.Manifold.SeamBarCollars
 import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenSections
@@ -541,6 +545,7 @@ import ExoticS4.Paper.Manifold.SeamSixSections
 import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySlots
+import ExoticS4.Paper.Manifold.StationaryTaper
 import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.MatchedPin
@@ -587,6 +592,7 @@ import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.RelativeBar
 import ExoticS4.Spikes.S1
 import ExoticS4.Spikes.S4
+import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Topology.Pi1
