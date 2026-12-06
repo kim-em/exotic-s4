@@ -88,6 +88,29 @@ structure BarTransport (p q y b x₅ : G) : Prop where
   /-- Bar 67, exceptional legs: `x₁₀` is conjugate to `x₁₁ x₇⁻¹`. -/
   cableExc : ∃ g : G, g * slope p y b 10 * g⁻¹ = slope p y b 11 * (slope p y b 7)⁻¹
 
+/-- Assemble the geometric transports in the order used in X l.786–839. The bar 45
+comparison may use the commutation supplied by the cable, and the remaining Table 1
+comparisons may use the abelianity proved by Lemma 2.1. -/
+theorem BarTransport.of_stages {p q y b x₅ : G} (h : BundleRel p q y b x₅)
+    (cable : ∃ g, ∃ p' ∈ seamJ q y, ∃ j ∈ seamJ q y,
+      p = g * p' * g⁻¹ ∧ b = g * (j * (y * q ^ 2) * j⁻¹) * g⁻¹)
+    (bar45 : Commute b (p ^ 2) →
+      ∃ τ, Commute τ x₅ ∧ Commute τ (p * q * y)⁻¹ ∧ τ * p * τ⁻¹ = x₅ ^ 2 * q ^ 2)
+    (late : p = q → Commute p y → Commute p b → Commute y b →
+      (∃ τ : G, Commute τ (slope p y b 2) ∧
+        τ * slope p y b 4 * τ⁻¹ = (slope p y b 5)⁻¹) ∧
+      (∃ τ : G, Commute τ (slope p y b 3) ∧
+        τ * slope p y b 8 * τ⁻¹ = slope p y b 3 * (slope p y b 9)⁻¹) ∧
+      (∃ g : G, g * slope p y b 10 * g⁻¹ = slope p y b 11 * (slope p y b 7)⁻¹)) :
+    BarTransport p q y b x₅ := by
+  have hbp : Commute b (p ^ 2) := by
+    obtain ⟨g, p', hp', j, hj, hp, hb⟩ := cable
+    exact h.comm_b_pp_of_cable hp' hj hp hb
+  have h45 := bar45 hbp
+  obtain ⟨hpq, hpy, hpb, hyb⟩ := h.abelian cable h45
+  obtain ⟨h12, h03, hExc⟩ := late hpq hpy hpb hyb
+  exact ⟨cable, h45, h12, h03, hExc⟩
+
 /-- **Lemma 2.1 + Theorem 2.2 (first half).** The bundle relations and the bar transports
 force the image of `π₁ O` to be trivial. -/
 theorem BundleRel.trivial_of_barTransport {p q y b x₅ : G} (h : BundleRel p q y b x₅)

@@ -91,4 +91,7 @@ normal-form theorem for the generated foam lattice, beyond matrix support.
   of saddles with the framing shift of F l.1272-1283 (positive crossing: oriented smoothing at
   `h = 0`, other at `h = -1`; extra `q^{-writhe}`); Koszul sign `(-1)^{h h'}` (F l.1283).
 - **Layer 3 (K.4, K.7)**: Reidemeister maps, movie moves with signs, sweep-around
-  (Morrison-Walker-Wedrich, arXiv:1907.12194). TauCeti has only `Khovanov/ReidemeisterOne`.
+  (Morrison-Walker-Wedrich, arXiv:1907.12194). K.7 uses MWW homological degree,
+  the negative of the Lean crossing-complex degree. All four RIII sweep passages
+  admit filtered representatives in this convention. See [the K.7 status](Tangle/STATUS.md#sweep-around-k7-k7).
+  TauCeti has only `Khovanov/ReidemeisterOne`.
