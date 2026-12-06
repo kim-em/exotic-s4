@@ -320,8 +320,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    bounded cuff intervals cover the quotient. The cuffs are disjoint embedded circles, the
    pants are their exact complement, and the external cuff separates two connected open
    regions. The positive leg loops have the prescribed cuff parametrizations at heights
-   `±1`, pointwise. The smooth oriented marking, its singular Euler characteristic, the
-   geometric van Kampen comparison, and the unknot and satellite instances remain open.
+   `±1`, pointwise. `GenusTwoSmooth.lean` proves that the six transitions are smooth in
+   both directions and equips `MarkedSurface` with a smooth atlas and the full annular and
+   pants charts. `GenusTwoEuler.lean` proves singular Euler characteristic `−2` by the
+   open cover by the two pants and three cuffs, with six half-cylinder overlap components.
+   `standardGenusTwoMarking` packages these results given an orientation of the surface.
+   The orientation certificate, geometric van Kampen comparison, and unknot and satellite
+   instances remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
