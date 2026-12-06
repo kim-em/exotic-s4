@@ -586,6 +586,7 @@ import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.SurfacePasting
 import ExoticS4.Lib.Movie.TimeCharts
 import ExoticS4.Lib.Movie.TimeSubdivision
+import ExoticS4.Lib.Movie.TraceAssembly
 import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
