@@ -15,14 +15,13 @@ surfaces, of the geometric genus or of uniruledness, no genus of a curve over a 
 classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
 
 The longitude nonvanishing theorem below follows from the explicit point in `Longitude.lean`.
-The five other results in the table are external inputs.
+The four other results in the table are external inputs.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
 | `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
 | `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
-| `lang_weil` | Lang–Weil [40] | 1538–1541 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
 | `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
 
@@ -30,6 +29,7 @@ Each statement is a *derived* form: it is the consequence that the paper draws f
 theorem, phrased in elementary terms, because the objects of the cited theorem (genus, elliptic
 surface, uniruled) cannot be stated with Mathlib as it stands. The docstrings record how each
 form follows from the cited source. These derivations have been checked only on paper.
+The mod-41 route for I.24 uses the conditional curve count in `MarkingTestFields.lean`.
 
 The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
 lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
@@ -182,24 +182,7 @@ theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
     (A : SpecialLinearGroup (Fin 2) K) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
   sorry
 
-/-! ### Finite fields: point counts and subgroups of `SL₂` -/
-
-/-- **External (Lang–Weil [40]); paper lines 1538–1541.**
-
-Paper: "the Lang–Weil estimate `q^s + O(q^{s-1/2})` for `S`", for a smooth geometrically
-integral model `S` of dimension `s` over a finite field.
-
-Form stated (affine case, which suffices after shrinking `S`): let `A` be a finitely generated
-algebra over a finite field `F` such that `A ⊗_F F̄` is a domain, of Krull dimension `s`. Then
-there is a constant `C` such that for every finite field extension `E` of `F` the number of
-`E`-points of `Spec A` differs from `|E|^s` by at most `C |E|^{s - 1/2}`. -/
-theorem lang_weil {F : Type} [Field F] [Fintype F] {A : Type} [CommRing A] [Algebra F A]
-    [Algebra.FiniteType F A] (hA : IsDomain (TensorProduct F (AlgebraicClosure F) A)) {s : ℕ}
-    (hs : ringKrullDim A = s) :
-    ∃ C : ℝ, ∀ (E : Type) [Field E] [Fintype E] [Algebra F E],
-      |(Nat.card (A →ₐ[F] E) : ℝ) - (Fintype.card E : ℝ) ^ s| ≤
-        C * (Fintype.card E : ℝ) ^ ((s : ℝ) - 1 / 2) := by
-  sorry
+/-! ### Finite fields: subgroups of `SL₂` -/
 
 open Matrix in
 /-- **External (Dickson [41, §260]); paper lines 1543–1549.**
