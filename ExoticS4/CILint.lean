@@ -120,6 +120,7 @@ import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
@@ -217,6 +218,8 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
@@ -283,6 +286,8 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
+import ExoticS4.Lib.Gluing.SweepGeometry
+import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
@@ -651,6 +656,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMarkedPrefix
 import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
