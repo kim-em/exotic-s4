@@ -55,8 +55,10 @@ private theorem meridianNormal_normalAndTangent (z : E2 × ℝ) :
 pole. In its local ball it reads the full frame in its ordered coordinates.
 F l.589–598 and MWW Lemma 4.11. -/
 structure SphericalMeridianChart {L : FramedLink} (p : LinkPole L) (x : p.support) where
+  /-- The straightening diffeomorphism of `E3`. -/
   coordinates : E3 ≃ₘ⟮𝓘(ℝ, E3), 𝓘(ℝ, E3)⟯ E3
   centered : coordinates x = 0
+  /-- The radius of the local ball on which the frame is read. -/
   radius : ℝ
   radius_pos : 0 < radius
   normal_on_ball : ∀ z ∈ ball 0 radius,
