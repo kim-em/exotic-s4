@@ -419,6 +419,8 @@ import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
 import ExoticS4.Lib.Movie.FramedBranchModels
 import ExoticS4.Lib.Movie.FramedDiagram
+import ExoticS4.Lib.Movie.FramedExceptional
+import ExoticS4.Lib.Movie.FramedExceptionalCatalogue
 import ExoticS4.Lib.Movie.FramedPerturbation
 import ExoticS4.Lib.Movie.FramedTube
 import ExoticS4.Lib.Movie.FramedVocabulary
