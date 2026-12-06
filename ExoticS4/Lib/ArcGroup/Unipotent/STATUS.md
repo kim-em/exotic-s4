@@ -545,9 +545,15 @@ trace-zero matrices over `k[u]/u^(N+1)` whose entries vanish at zero.
 It transports the identification to `PGL₂` in characteristic zero
 using the coordinate bialgebra equivalence of #384.
 
-PR #359 proves group-side stabilization in each rotation weight and
-gives the assembly theorem. The matrix Lie algebra still needs to be
-matched with the positive part of `CurrentJet k (N+1)` and its
-mode grading. The finite rational/CE comparison still requires
-rotation and constant-conjugation equivariance to supply the
-fixed-weight quasi-isomorphism in #359.
+`CurrentJetTangent.lean` compares `CurrentJet k (N+1)` with truncated
+trace-zero matrices by coefficient reduction. On a degree-`m` standard
+basis current it gives the corresponding matrix multiplied by `u^m`.
+Reduction to constant matrices agrees with the actual current-jet
+truncation to `CurrentJet k 1`. Both intrinsic kernel Lie algebras
+identify with the positive current quotient, so the absolute rational/CE
+cohomology comparison now has that quotient as target in every degree.
+
+PR #359 proves group and Lie stabilization in each rotation weight and
+gives the assembly theorem. Equivariance of the finite rational/CE
+comparison for loop rotation and constant conjugation, and its descent
+to the relative complex, remain to supply the quasi-isomorphism in #359.
