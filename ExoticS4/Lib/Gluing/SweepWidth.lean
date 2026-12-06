@@ -20,13 +20,14 @@ namespace ExoticS4
 
 open CategoryTheory
 
-variable {k : Type} [Field k]
+variable {k : Type} [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+  {cut : Cut X} {T : ThomModel}
 
 /-- The fixed geometry and the evaluation of its adapted lifted presentations as face objects.
 The vacuum is realized by the empty framed link (F l.218–243, X l.2025–2028). -/
-structure SweepFaceGeometry (F : FaceTheory k) (M : Type) [TopologicalSpace M] where
+structure SweepFaceGeometry (F : FaceTheory k o cut T) where
   /-- The specified cuts, colored wires, and lift family in the ambient face. -/
-  geometry : SweepGeometry M
+  geometry : SweepGeometry cut.Face T
   /-- The based loop group of the marked page (F l.2457–2469). -/
   Word : Type
   [wordGroup : Group Word]
@@ -34,10 +35,11 @@ structure SweepFaceGeometry (F : FaceTheory k) (M : Type) [TopologicalSpace M] w
   cutWord : Fin geometry.numCuts → Word
   /-- Evaluate a lifted presentation as a link of the face theory. -/
   link : geometry.AdaptedPresentation → F.Link
+  link_surface : ∀ p, (link p).surface = p.toLiftedPresentation.surface
+  link_lift : ∀ p, HEq (link p).lift p.toLiftedPresentation.lift
   /-- The adapted presentation of the empty link. -/
   vacuum : geometry.AdaptedPresentation
   vacuum_link : link vacuum = F.vac
-  vacuum_empty : ∀ i, vacuum.toLiftedPresentation.wire i = ∅
   /-- The coefficient ring with the weight differences inverted (F l.2491–2499). -/
   WeightRing : Type
   [weightRing : CommRing WeightRing]
@@ -50,11 +52,18 @@ structure SweepFaceGeometry (F : FaceTheory k) (M : Type) [TopologicalSpace M] w
 attribute [instance] SweepFaceGeometry.wordGroup SweepFaceGeometry.weightRing
 
 /-- The vacuum has zero geometric width at every designated cut (F l.2464–2466). -/
-theorem SweepFaceGeometry.vacuum_width {F : FaceTheory k} {M : Type} [TopologicalSpace M]
-    (G : SweepFaceGeometry F M) (t : Fin G.geometry.numCuts) (i : Fin G.geometry.numColors) :
+theorem SweepFaceGeometry.vacuum_width {F : FaceTheory k o cut T}
+    (G : SweepFaceGeometry F) (t : Fin G.geometry.numCuts) (i : Fin G.geometry.numColors) :
     G.vacuum.width t i = 0 := by
+  have hsurface := (G.link_surface G.vacuum).symm.trans (congrArg CutTangle.surface G.vacuum_link)
+  have hcarrier : G.vacuum.toLiftedPresentation.surface.carrier = ∅ :=
+    congrArg SurfaceData.carrier hsurface
+  have hwire : G.vacuum.toLiftedPresentation.wire i = ∅ :=
+    Set.eq_empty_of_subset_empty fun x hx =>
+      hcarrier ▸ (G.vacuum.toLiftedPresentation.carrier_eq ▸
+        Set.mem_iUnion.mpr ⟨i, hx⟩)
   simp [SweepGeometry.AdaptedPresentation.width, SweepGeometry.LiftedPresentation.widthAt,
-    SweepGeometry.LiftedPresentation.configuration, G.vacuum_empty]
+    SweepGeometry.LiftedPresentation.configuration, hwire]
 
 /-- A reading of the signed cyclic insertion at one center on one specified lift
 (F l.2467–2480, 2500–2543, 2971–2974). The normalized trace, the old-end
@@ -92,7 +101,7 @@ end SignedSweepReading
 
 section PageModel
 
-variable {F : FaceTheory k} {M : Type} [TopologicalSpace M] (G : SweepFaceGeometry F M)
+variable {F : FaceTheory k o cut T} (G : SweepFaceGeometry F)
 
 /-- The perfect-page model used for the Verdier quotient in F l.2493–2496.
 The homogeneous Hom comparison absorbs the indicated grading into the target.

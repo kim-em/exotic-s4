@@ -100,11 +100,16 @@ structure ExceptionalStripReading (strip : ExceptionalFlagStrip catalogue A a b)
   /-- Read both decorated sides throughout the selected model family. -/
   boundary : ExceptionalModel.BoundaryReading
     (catalogue.family strip.chart.variant) recut reads
+  /-- The two readings of the initial charts, in model clock order. -/
+  actual : Presentation × Presentation
+  /-- Local recuts along the chart's chamber deformation. -/
+  deformation : ExceptionalModel.ChamberReading strip.chart.deformation recut reads actual
+    (boundary.sides strip.chart.parameter)
   normalized :
     (strip.chart.clock a < strip.chart.clock b ∧
-      ExceptionalModel.SameSides recut (left, right) (boundary.sides strip.chart.parameter)) ∨
+      ExceptionalModel.SameSides recut (left, right) actual) ∨
     (strip.chart.clock b < strip.chart.clock a ∧
-      ExceptionalModel.SameSides recut (right, left) (boundary.sides strip.chart.parameter))
+      ExceptionalModel.SameSides recut (right, left) actual)
   reference : step (boundary.sides (catalogue.family strip.chart.variant).reference).1
     (boundary.sides (catalogue.family strip.chart.variant).reference).2
 
@@ -117,10 +122,11 @@ theorem comparison {strip : ExceptionalFlagStrip catalogue A a b} {left right : 
     {reads : ExceptionalModel.Charts → Presentation × Presentation → Prop}
     (reading : ExceptionalStripReading strip recut step reads left right)
     (hrecut : recut ≤ step) : Relation.EqvGen step left right := by
-  have hreference := reading.boundary.same_reference strip.chart.parameter
+  have hreference := (ExceptionalModel.exceptional_germ_has_model reading.boundary
+    strip.chart.parameter strip.chart.deformation reading.actual reading.deformation).2.2
   have compare (first last : Presentation)
       (h : ExceptionalModel.SameSides recut (first, last)
-        (reading.boundary.sides strip.chart.parameter)) :
+        reading.actual) :
       Relation.EqvGen step first last :=
     Relation.EqvGen.trans _ _ _ (Relation.EqvGen.mono hrecut _ _
       (Relation.EqvGen.trans _ _ _ h.1 hreference.1))

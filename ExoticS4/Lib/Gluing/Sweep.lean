@@ -26,15 +26,16 @@ namespace ExoticS4
 
 open TensorProduct
 
-variable {k : Type} [Field k]
+variable {k : Type} [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+  {cut : Cut X} {T : ThomModel}
 
 /-- The product of two endomorphisms of the vacuum. -/
-noncomputable def FaceTheory.vacMul (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) :
+noncomputable def FaceTheory.vacMul (F : FaceTheory k o cut T) (a b : (F.C.Hom F.vacObj F.vacObj).V) :
     (F.C.Hom F.vacObj F.vacObj).V :=
   (F.C.comp F.vacObj F.vacObj F.vacObj).f (a ⊗ₜ b)
 
 /-- Two endomorphisms of the vacuum differ by a coboundary. -/
-def FaceTheory.VacCohomologous (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) : Prop :=
+def FaceTheory.VacCohomologous (F : FaceTheory k o cut T) (a b : (F.C.Hom F.vacObj F.vacObj).V) : Prop :=
   ∃ z, a - b = (F.C.Hom F.vacObj F.vacObj).d z
 
 /-- **Sweep operators on a face category** (nodes F.13-F.20, F.22-F.25).
@@ -50,8 +51,8 @@ The constructions of the signed cycles and placement comparisons, the perfect-pa
 model, and the proof of the width clause are inputs to the interface. The trace
 identities on general tangles, collar transport, and the separated-lattice comparison
 (F l.2457–2488, 2497–2499) remain to be formalized. -/
-structure SweepTheory (k : Type) [Field k] (F : FaceTheory k)
-    {M : Type} [TopologicalSpace M] (G : SweepFaceGeometry F M) where
+structure SweepTheory (k : Type) [Field k] (F : FaceTheory k o cut T)
+    (G : SweepFaceGeometry F) where
   /-- The signed reading at each separated center on the prescribed lifted object.
   The insertion is evaluated at the old ends with the original lift restored (F l.2467–2480). -/
   reading : ∀ (_ : G.Word) (p : G.geometry.AdaptedPresentation) (_ : Fin G.geometry.numColors),
@@ -117,14 +118,21 @@ structure SweepTheory (k : Type) [Field k] (F : FaceTheory k)
 attribute [instance] SweepTheory.liftGroup
 
 /-- The based loop group is supplied by the geometric page (F l.2457–2469). -/
-abbrev SweepTheory.Word {F : FaceTheory k} {M : Type} [TopologicalSpace M]
-    {G : SweepFaceGeometry F M} (_ : SweepTheory k F G) : Type :=
+abbrev SweepTheory.Word {F : FaceTheory k o cut T}
+    {G : SweepFaceGeometry F} (_ : SweepTheory k F G) : Type :=
   G.Word
+
+/-- The actual centered coefficient on the marked vacuum, including the first
+jet used in X l.5458–5469 and 5551–5561. -/
+noncomputable def SweepTheory.vacuumCoeff {F : FaceTheory k o cut T}
+    {G : SweepFaceGeometry F} (S : SweepTheory k F G) (g : S.Word) (n : ℤ) :
+    (F.C.Hom F.vacObj F.vacObj).H :=
+  cast (congrArg GComplex.H G.vacuumEnd_eq) ((S.reading g G.vacuum G.vacuumColor).coeff n)
 
 /-- A nonempty intersection set forces the positive-width Verdier conclusion
 of F l.2491–2496 for the signed reading in that collar. -/
-theorem SweepTheory.leadingAtCut {F : FaceTheory k} {M : Type} [TopologicalSpace M]
-    {G : SweepFaceGeometry F M} (S : SweepTheory k F G) (p : G.geometry.AdaptedPresentation)
+theorem SweepTheory.leadingAtCut {F : FaceTheory k o cut T}
+    {G : SweepFaceGeometry F} (S : SweepTheory k F G) (p : G.geometry.AdaptedPresentation)
     (t : Fin G.geometry.numCuts) (i : Fin G.geometry.numColors)
     (hwire : p.toLiftedPresentation.IdentityBand t) (hbalance : p.toLiftedPresentation.Balanced t 0)
     (hfeet : (p.toLiftedPresentation.configuration (G.geometry.slice t 0) i).Nonempty) :
