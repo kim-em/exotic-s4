@@ -153,12 +153,16 @@ private def readEntry (p q : Matching) (σ : Fin 3 → Bool) :
     read (0 : family (P := P) (k := k) u ⟶ family (P := P) (k := k) v) σ = 0 := rfl
 
 
-/-- First and second adjacent turnbacks, in the outgoing labels of T2. -/
+/-- The first adjacent turnback, in the outgoing labels of T2. -/
 abbrev e₁ : Equiv.Perm (Fin 3) := swap 0 1
+
+/-- The second adjacent turnback, in the outgoing labels of T2. -/
 abbrev e₂ : Equiv.Perm (Fin 3) := swap 0 2
 
-/-- The final point-braid resolution and the common R2 survivor. -/
+/-- The final resolution of the point braid. -/
 abbrev lastMatching : Equiv.Perm (Fin 3) := swap 1 2 * e₁
+
+/-- The matching that survives both R2 contractions. -/
 abbrev survivorMatching : Equiv.Perm (Fin 3) := swap 1 2 * e₂
 
 /-- Ordering `00,10,01,11`, before changing the front disk. -/
