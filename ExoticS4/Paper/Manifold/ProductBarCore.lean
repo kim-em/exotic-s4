@@ -670,6 +670,15 @@ theorem punctureDiskHomeomorph_norm_sq (q : punctureDisk) :
     ‖(punctureDiskHomeomorph q).val‖ ^ 2 = torusRadiusSq q.val :=
   diskCoord_sq q
 
+/-- The real ray in the half-angle disk leaves the second torus coordinate at the puncture
+angle (X l.750–753). -/
+theorem punctureDiskHomeomorph_symm_snd_of_im_zero
+    (w : Metric.ball (0 : ℂ) (Real.sqrt 2)) (hw : w.val.im = 0) :
+    (punctureDiskHomeomorph.symm w).val.2 = (-1 : Circle) := by
+  apply Circle.ext
+  change fromHalfAngle (roundY w) = (-1 : ℂ)
+  apply Complex.ext <;> simp [fromHalfAngle, roundY, hw]
+
 end
 
 end ExoticS4.KnotBar.ProductBar
