@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Annular.Defect
+public import ExoticS4.Lib.Annular.DefectBound
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -116,7 +116,7 @@ def GradedArcCoordinates.forgetHomology (B : GradedArcCoordinates k) (n : ℤ) :
 /-- The radial comparison evaluated on vector spaces, with the connecting map of its
 distinguished triangle constrained to the upper root line of the annular defect.
 The two triangles use the same realization of the empty annular core. -/
-structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
+structure RadialBoundaryGeometry {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
   /-- The cofiber of the actual realization unit. -/
   Dplus : DerivedCategory D.coordinates.Rep
   /-- The canonical arrow from the defect in the specified unit triangle. -/
@@ -124,7 +124,6 @@ structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C on
   /-- The third arrow of the annular unit triangle. -/
   unitBoundary : Dplus ⟶ D.coordinates.unit⟦(1 : ℤ)⟧
   unitTriangle : Triangle.mk D.defectUnit toDplus unitBoundary ∈ distTriang _
-  cofiberBound : Dplus.IsGE 2
   /-- The radial right-adjoint value on the straight radial unit, with equivariance forgotten. -/
   radialDefect : DerivedCategory (ModuleCat k)
   /-- The comparison from the underlying restriction of the parallel right-adjoint value. -/
@@ -159,6 +158,23 @@ structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C on
           (D.coordinates.forgetHomology 2).hom.app Dplus).hom) =
     (Submodule.span k {upperAdjointRoot k}).map
       ((D.coordinates.weightOne _).subtype.comp adjoint.symm.toLinearMap)
+
+/-- The geometric radial triangles with the perverse bound on their specified
+unit cofiber (X 4333–4338, 4673–4678). -/
+structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
+    extends RadialBoundaryGeometry D where
+  cofiberBound : Dplus.IsGE 2
+
+/-- Apply the finite Hom comparison to the very triangle on which the connecting
+line and adjoint coordinates were calculated. All its maps keep their markings. -/
+def RadialBoundaryGeometry.ofFiniteTests {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+    (R : RadialBoundaryGeometry D)
+    (surj : ∀ (n : ℤ) (_ : n < 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
+      Function.Surjective (D.unitComparison (D.coordinates.finiteSingle V hV n)))
+    (inj : ∀ (n : ℤ) (_ : n ≤ 2) (V : D.coordinates.Rep) (hV : Module.Finite k V),
+      Function.Injective (D.unitComparison (D.coordinates.finiteSingle V hV n))) :
+    RadialBoundary D :=
+  ⟨R, D.isGE_of_unitComparison R.unitTriangle surj inj⟩
 
 /-- The radial connecting map into the underlying degree-two unit cofiber. -/
 def RadialBoundary.connecting {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}

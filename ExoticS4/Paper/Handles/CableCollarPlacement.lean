@@ -42,6 +42,31 @@ theorem cableTracePoint_placement
           (η.η (b, e)) ((F.map (b, e) (Φ.obj b, T.obj e)).f (v ⊗ₜ[k] β))) :=
   Trace.equivariantPlacement_insertZero Φ T F U η b e v β
 
+private def postcomposeTraceCoefficient (S T : DGFunctor L L)
+    (u : ∀ b, (L.Hom (S.obj b) (T.obj b)).V)
+    (closed : ∀ b, (L.Hom (S.obj b) (T.obj b)).d (u b) = 0)
+    (degree : ∀ b, u b ∈ (L.Hom (S.obj b) (T.obj b)).deg 0 0)
+    (natural : ∀ b c (f : (L.Hom b c).V),
+      L.compL (S.obj b) (S.obj c) (T.obj c) (u c) ((S.map b c).f f) =
+        L.compL (S.obj b) (T.obj b) (T.obj c) ((T.map b c).f f) (u b)) :
+    Bimodule.Hom ((Bimodule.diagonal L).twist S) ((Bimodule.diagonal L).twist T) where
+  app a b := L.postComp (u b) (closed b) (degree b) a
+  natural_right a b c x f := (L.compL_assoc a b (S.obj c) (T.obj c) f x (u c)).symm
+  natural_left a b c f x := by
+    change L.compL a (S.obj c) (T.obj c) (u c)
+      ((L.comp a (S.obj b) (S.obj c)).f
+        ((GComplex.Hom.tensorMap (S.map b c) (GComplex.Hom.id _)).f (f ⊗ₜ[k] x))) = _
+    erw [GComplex.Hom.tensorMap_tmul]
+    change L.compL a (S.obj c) (T.obj c) (u c)
+        (L.compL a (S.obj b) (S.obj c) ((S.map b c).f f) x) =
+      (L.comp a (T.obj b) (T.obj c)).f
+        ((GComplex.Hom.tensorMap (T.map b c) (GComplex.Hom.id _)).f
+          (f ⊗ₜ[k] L.compL a (S.obj b) (T.obj b) (u b) x))
+    rw [GComplex.Hom.tensorMap_tmul]
+    exact (L.compL_assoc _ _ _ _ _ _ _).symm.trans
+      ((congrArg (fun g => L.compL a (S.obj b) (T.obj c) g x) (natural b c f)).trans
+        (L.compL_assoc _ _ _ _ _ _ _))
+
 section ReturnComparison
 
 variable (S T : DGFunctor L L) (η : S.NatQuasiIso T)
@@ -50,23 +75,8 @@ variable (S T : DGFunctor L L) (η : S.NatQuasiIso T)
 coefficient endpoints before the annular trace is formed (X l.5845–5849,
 5868–5871). -/
 def collarReturnCoefficient :
-    Bimodule.Hom ((Bimodule.diagonal L).twist S) ((Bimodule.diagonal L).twist T) where
-  app a b := L.postComp (η.η b) (η.η_closed b) (η.η_deg b) a
-  natural_right a b c x f := (L.compL_assoc a b (S.obj c) (T.obj c) f x (η.η c)).symm
-  natural_left a b c f x := by
-    change L.compL a (S.obj c) (T.obj c) (η.η c)
-      ((L.comp a (S.obj b) (S.obj c)).f
-        ((GComplex.Hom.tensorMap (S.map b c) (GComplex.Hom.id _)).f (f ⊗ₜ[k] x))) = _
-    erw [GComplex.Hom.tensorMap_tmul]
-    change L.compL a (S.obj c) (T.obj c) (η.η c)
-        (L.compL a (S.obj b) (S.obj c) ((S.map b c).f f) x) =
-      (L.comp a (T.obj b) (T.obj c)).f
-        ((GComplex.Hom.tensorMap (T.map b c) (GComplex.Hom.id _)).f
-          (f ⊗ₜ[k] L.compL a (S.obj b) (T.obj b) (η.η b) x))
-    rw [GComplex.Hom.tensorMap_tmul]
-    exact (L.compL_assoc _ _ _ _ _ _ _).symm.trans
-      ((congrArg (fun g => L.compL a (S.obj b) (T.obj c) g x) (η.natural b c f)).trans
-        (L.compL_assoc _ _ _ _ _ _ _))
+    Bimodule.Hom ((Bimodule.diagonal L).twist S) ((Bimodule.diagonal L).twist T) :=
+  postcomposeTraceCoefficient S T η.η η.η_closed η.η_deg η.natural
 
 /-- The return comparison is a quasi-isomorphism through every normalized
 trace length, for either the fixed cuff or the composite return of the
@@ -200,5 +210,123 @@ theorem cableTracePoint_allEven_counit (F : DGFunctor L D) (G : DGFunctor D L)
     cableTracePoint T (F.obj b) ((A.unmate b (T.obj (F.obj b))).f
       ((A.mate b (T.obj (F.obj b))).f β)) = cableTracePoint T (F.obj b) β :=
   congrArg (cableTracePoint T (F.obj b)) (A.unmate_mate b (T.obj (F.obj b)) β)
+
+/-- The normalized trace of the all-even coefficient
+`Hom(b, r₀ T f₀ b')` (X l.5977–5984). -/
+abbrev allEvenTraceCoefficient (F : DGFunctor L D) (G : DGFunctor D L) (T : DGFunctor D D) :=
+  (Bimodule.diagonal L).twist (G.compFunctor (T.compFunctor F))
+
+private theorem allEvenUnit_natural (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (Φ : DGFunctor L L) (T : DGFunctor D D)
+    (η : (F.compFunctor Φ).NatQuasiIso (T.compFunctor F))
+    (b c : L.Obj) (f : (L.Hom b c).V) :
+    L.compL (Φ.obj b) (Φ.obj c) (G.obj (T.obj (F.obj c)))
+        ((A.mate (Φ.obj c) (T.obj (F.obj c))).f (η.η c)) ((Φ.map b c).f f) =
+      L.compL (Φ.obj b) (G.obj (T.obj (F.obj b))) (G.obj (T.obj (F.obj c)))
+        ((G.map _ _).f ((T.map _ _).f ((F.map b c).f f)))
+        ((A.mate (Φ.obj b) (T.obj (F.obj b))).f (η.η b)) := by
+  have hr := A.mateKernel.natural_right (Φ.obj b) (Φ.obj c) (T.obj (F.obj c))
+    (η.η c) ((Φ.map b c).f f)
+  have hl := A.mateKernel.natural_left (Φ.obj b) (T.obj (F.obj b)) (T.obj (F.obj c))
+    ((T.map _ _).f ((F.map b c).f f)) (η.η b)
+  rw [A.mateKernel_app, A.mateKernel_app] at hr hl
+  exact hr.symm.trans ((congrArg (A.mate (Φ.obj b) (T.obj (F.obj c))).f
+    (η.natural b c f)).trans hl)
+
+/-- The middle arrow of the stage-zero factorization: place the transported
+collar and take its mate. At both endpoints the formula is postcomposition by
+the mated return, and it extends over every normalized cyclic string
+(X l.5978–5984, 5988–5993). -/
+def allEvenTraceUnit (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (Φ : DGFunctor L L) (T : DGFunctor D D)
+    (η : (F.compFunctor Φ).NatQuasiIso (T.compFunctor F)) :
+    GComplex.Hom (Trace.complex ((Bimodule.diagonal L).twist Φ))
+      (Trace.complex (allEvenTraceCoefficient F G T)) :=
+  Trace.mapHom (postcomposeTraceCoefficient Φ (G.compFunctor (T.compFunctor F))
+    (fun b => (A.mate (Φ.obj b) (T.obj (F.obj b))).f (η.η b))
+    (fun b => (A.mate (Φ.obj b) (T.obj (F.obj b))).map_closed (η.η_closed b))
+    (fun b => (A.mate (Φ.obj b) (T.obj (F.obj b))).deg_le _ _ (η.η_deg b))
+    (allEvenUnit_natural F G A Φ T η))
+
+/-- Evaluate the all-even coefficient by the counit at both independent
+trace endpoints (X l.5990–5994). -/
+def allEvenAugCoefficient (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (T : DGFunctor D D) :
+    Bimodule.Hom (allEvenTraceCoefficient F G T)
+      ((((Bimodule.diagonal D).twist T).restrictSource F).restrictTarget F) where
+  app a b := A.unmateKernel.app a (T.obj (F.obj b))
+  natural_right a b c x f := A.unmateKernel.natural_right a b (T.obj (F.obj c)) x f
+  natural_left a b c f x := by
+    have h := A.unmateKernel.natural_left a (T.obj (F.obj b)) (T.obj (F.obj c))
+      ((T.map _ _).f ((F.map b c).f f)) x
+    dsimp only [allEvenTraceCoefficient, Bimodule.twist, Bimodule.restrictTarget,
+      Bimodule.restrictSource, Bimodule.diagonal, Bimodule.ofFunctor, Bimodule.obj,
+      DGFunctor.compFunctor, DGFunctor.restrictRight, DGCat.coyoneda,
+      GComplex.Hom.comp, GComplex.Hom.id] at h ⊢
+    simp only [LinearMap.comp_apply, GComplex.Hom.tensorMap_tmul, LinearMap.id_apply] at h ⊢
+    change _ = (D.comp (F.obj a) (T.obj (F.obj b)) (T.obj (F.obj c))).f
+      (((T.map (F.obj b) (F.obj c)).tensorMap
+        (GComplex.Hom.id (D.Hom (F.obj a) (T.obj (F.obj b))))).f
+        ((F.map b c).f f ⊗ₜ[k] (A.unmateKernel.app a (T.obj (F.obj b))).f x))
+    rw [GComplex.Hom.tensorMap_tmul]
+    exact h
+
+/-- The augmentation from the all-even summand at counit length zero.
+At each pair of endpoints it applies the adjunction counit, and on each
+normalized cyclic bar string it pushes the seam arrows along the placement
+functor (X l.5989–5994). -/
+def allEvenTraceAug (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (T : DGFunctor D D) :
+    GComplex.Hom (Trace.complex (allEvenTraceCoefficient F G T))
+      (Trace.complex ((Bimodule.diagonal D).twist T)) :=
+  Trace.pushHom (F := F) (allEvenAugCoefficient F G A T)
+
+/-- The counit coefficient has the indicated evaluation on a chain
+at the marked object (X l.5992–5994). -/
+theorem allEvenAugCoefficient_apply (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (T : DGFunctor D D) (b : L.Obj)
+    (v : (L.Hom b (G.obj (T.obj (F.obj b)))).V) :
+    ((allEvenAugCoefficient F G A T).app b b).f v = (A.unmate b (T.obj (F.obj b))).f v := by
+  change (A.unmateKernel.app b (T.obj (F.obj b))).f v = _
+  rw [A.unmateKernel_app]
+  rfl
+
+/-- The all-even augmentation carries the mated empty return to the
+marked vacuum on the whole normalized trace complex (X l.5990–5994). -/
+theorem allEvenTraceAug_mate (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (T : DGFunctor D D) (b : L.Obj)
+    (β : (D.Hom (F.obj b) (T.obj (F.obj b))).V) :
+    (allEvenTraceAug F G A T).f
+      (Trace.insertZero (allEvenTraceCoefficient F G T) b
+        ((A.mate b (T.obj (F.obj b))).f β)) = cableTracePoint T (F.obj b) β :=
+  (Trace.pushHom_insertZero (allEvenAugCoefficient F G A T) b
+    ((A.mate b (T.obj (F.obj b))).f β)).trans
+      (congrArg (cableTracePoint T (F.obj b)) (allEvenAugCoefficient_apply F G A T b _)
+        |>.trans (cableTracePoint_allEven_counit F G A T b β))
+
+/-- The two full bar maps carry a single returned collar arrow to its
+transported placement. On the empty collar this is the marked vacuum
+return in the pants trace (X l.5988–5994). -/
+theorem allEvenTraceUnit_aug (F : DGFunctor L D) (G : DGFunctor D L)
+    (A : NormalizedAdjunction F G) (Φ : DGFunctor L L) (T : DGFunctor D D)
+    (η : (F.compFunctor Φ).NatQuasiIso (T.compFunctor F)) (b : L.Obj)
+    (v : (L.Hom b (Φ.obj b)).V) :
+    (allEvenTraceAug F G A T).f
+      ((allEvenTraceUnit F G A Φ T η).f (cableTracePoint Φ b v)) =
+      cableTracePoint T (F.obj b) (D.compL _ _ _ (η.η b) ((F.map b (Φ.obj b)).f v)) := by
+  unfold allEvenTraceUnit
+  rw [show cableTracePoint Φ b v = Trace.insertZero ((Bimodule.diagonal L).twist Φ) b v from rfl,
+    Trace.mapHom_insertZero]
+  let β := D.compL (F.obj b) (F.obj (Φ.obj b)) (T.obj (F.obj b)) (η.η b)
+    ((F.map b (Φ.obj b)).f v)
+  have h := A.mateKernel.natural_right b (Φ.obj b) (T.obj (F.obj b)) (η.η b) v
+  rw [A.mateKernel_app, A.mateKernel_app] at h
+  change (A.mate b (T.obj (F.obj b))).f β =
+    L.compL b (Φ.obj b) (G.obj (T.obj (F.obj b)))
+      ((A.mate (Φ.obj b) (T.obj (F.obj b))).f (η.η b)) v at h
+  change (allEvenTraceAug F G A T).f (Trace.insertZero (allEvenTraceCoefficient F G T) b
+    (L.compL b _ _ ((A.mate (Φ.obj b) (T.obj (F.obj b))).f (η.η b)) v)) = _
+  rw [← h]
+  exact allEvenTraceAug_mate F G A T b β
 
 end ExoticS4.Handles

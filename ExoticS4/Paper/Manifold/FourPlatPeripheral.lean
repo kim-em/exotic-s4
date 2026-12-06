@@ -14,10 +14,8 @@ pair in the same convention is `d⁻¹ v d, v⁻¹`. The cap `14` needs the comp
 `m u m⁻¹ = v`, where `m` is the crossing-circle meridian based by following the
 change of approach around the crossing disk. The other cap `23` needs
 `m (d⁻¹ u⁻¹ d) m⁻¹ = d⁻¹ v⁻¹ d` with the same approach and direction of `m`.
-Indeed the total strand product is one. With the peripheral commutation
-`[m, u d⁻¹ u⁻¹ d] = 1`, the second equality follows from the first. Establishing
-this basing of the meridian and the van Kampen kernel still requires the actual
-bottom-cap cover. X l.1037–1039 uses redundancy after twist filling.
+The peripheral commutation `[m, u d⁻¹ u⁻¹ d] = 1` makes the cap equations
+equivalent. X l.1037–1039 uses redundancy after twist filling.
 -/
 
 open Set Topology unitInterval
@@ -26,7 +24,9 @@ namespace ExoticS4.KnotBar.Satellite.FourPlat
 
 noncomputable section
 
-private theorem lowerStrand_real {z : Circle} (hh : (strand z).2 ≤ 3 / 4) :
+/-- Below the twist box both branches of the first component have real coordinates
+(X l.947–950). -/
+theorem lowerStrand_real {z : Circle} (hh : (strand z).2 ≤ 3 / 4) :
     (strand z).1 = ((z : ℂ).re : ℂ) := by
   have hc : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
     simpa [Complex.normSq_apply, sq] using Circle.normSq_coe z
@@ -557,14 +557,16 @@ private def topRead : PathGroup ModelPlane twistBoxAnnularBase →*
     PathGroup LinkComplement capTwistBase :=
   PathGroup.map (twistBoxLevel 0) twistBoxAnnularBase
 
-private def bottomRead : PathGroup ModelPlane twistBoxAnnularBase →*
+/-- Read a loop in the straight lower slice using the actual outside box track
+(X l.947–950, l.1034–1037). -/
+def lowerTwistBoxRead : PathGroup ↥((range boxModelPuncture)ᶜ) twistBoxAnnularBase →*
     PathGroup LinkComplement capTwistBase :=
   (PathGroup.conjPath peripheralBoxTrack).toMonoidHom.comp
     (PathGroup.map twistBoxStraightBottom twistBoxAnnularBase)
 
 private theorem read_endpoint (γ δ : Path twistBoxAnnularBase twistBoxAnnularBase)
     (hδ : ∀ t, (δ t : ℂ) = twistBoxEndpoint (γ t : ℂ)) :
-    bottomRead (pathClass δ) = topRead (pathClass γ) := by
+    lowerTwistBoxRead (pathClass δ) = topRead (pathClass γ) := by
   have h := (twistBoxLevel_map_trans_evalAt γ).pathCast rfl bottomLevelBase_eq
   rw [Path.cast_trans _ _ _ rfl, Path.cast_trans _ _ _ bottomLevelBase_eq,
     Path.cast_rfl_rfl] at h
@@ -578,7 +580,7 @@ private theorem read_endpoint (γ δ : Path twistBoxAnnularBase twistBoxAnnularB
     rw [twistBoxStraightBottom_apply, twistBoxPlane_bottom, hδ]
     norm_num [twistBoxHeight]
   rw [he] at h
-  rw [bottomRead, topRead, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+  rw [lowerTwistBoxRead, topRead, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     PathGroup.map_pathClass, PathGroup.map_pathClass]
   exact conjPath_eq_of_homotopic h
 
@@ -597,42 +599,45 @@ private theorem whisker_endpoint (γ : Path twistBoxInnerAnnularBase twistBoxInn
   · exact (twistBoxEndpoint_fixes _ (Or.inl (hγ _))).symm
   · exact twistBoxOutgoingBasing_apply _
 
-private def incoming (γ : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase) :=
+/-- Whisker a middle-disk loop to the outside annular base (X l.1034–1035). -/
+def withTwistBoxIncomingBasing (γ : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase) :=
   PathGroup.conjPath twistBoxIncomingBasing (pathClass γ)
 
 private theorem read_twist (γ : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase)
     (hγ : ∀ t, ‖(γ t : ℂ)‖ ≤ 5 / 8) :
-    let a := bottomRead (incoming twistBoxLeftDiskLoop)
-    let b := bottomRead (incoming twistBoxRightDiskLoop)
-    topRead (incoming γ) = (a * b) ^ 2 * bottomRead (incoming γ) * ((a * b) ^ 2)⁻¹ := by
-  have ht : bottomRead (PathGroup.conjPath twistBoxOutgoingBasing (pathClass γ)) =
-      topRead (incoming γ) := by
-    rw [PathGroup.conjPath_pathClass, incoming, PathGroup.conjPath_pathClass]
+    let a := lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop)
+    let b := lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxRightDiskLoop)
+    topRead (withTwistBoxIncomingBasing γ) =
+      (a * b) ^ 2 * lowerTwistBoxRead (withTwistBoxIncomingBasing γ) * ((a * b) ^ 2)⁻¹ := by
+  have ht : lowerTwistBoxRead (PathGroup.conjPath twistBoxOutgoingBasing (pathClass γ)) =
+      topRead (withTwistBoxIncomingBasing γ) := by
+    rw [PathGroup.conjPath_pathClass, withTwistBoxIncomingBasing, PathGroup.conjPath_pathClass]
     exact read_endpoint (whisker twistBoxIncomingBasing γ)
       (whisker twistBoxOutgoingBasing γ) (whisker_endpoint γ hγ)
   calc
-    topRead (incoming γ) = bottomRead (PathGroup.conjPath twistBoxOutgoingBasing (pathClass γ)) :=
+    topRead (withTwistBoxIncomingBasing γ) =
+        lowerTwistBoxRead (PathGroup.conjPath twistBoxOutgoingBasing (pathClass γ)) :=
       ht.symm
     _ = _ := by
       rw [twistBox_conj_disk_product]
-      simp only [map_mul, map_pow, map_inv, incoming]
+      simp only [map_mul, map_pow, map_inv, withTwistBoxIncomingBasing]
 
 private theorem topRead_left :
-    topRead (incoming twistBoxLeftDiskLoop) = pathClass upperMeridian₂ := by
-  rw [topRead, incoming, PathGroup.map_conjPath, PathGroup.map_pathClass,
+    topRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop) = pathClass upperMeridian₂ := by
+  rw [topRead, withTwistBoxIncomingBasing, PathGroup.map_conjPath, PathGroup.map_pathClass,
     PathGroup.conjPath_pathClass]
   rfl
 
 private theorem topRead_right :
-    topRead (incoming twistBoxRightDiskLoop) = pathClass upperMeridian₃ := by
-  rw [topRead, incoming, PathGroup.map_conjPath, PathGroup.map_pathClass,
+    topRead (withTwistBoxIncomingBasing twistBoxRightDiskLoop) = pathClass upperMeridian₃ := by
+  rw [topRead, withTwistBoxIncomingBasing, PathGroup.map_conjPath, PathGroup.map_pathClass,
     PathGroup.conjPath_pathClass]
   rfl
 
 private theorem topRead_outer : topRead (pathClass (pushed leftCapOuterMeridian)) =
     pathClass upperMeridian₁ := by
   have h : topRead (pathClass (pushed leftCapOuterMeridian)) *
-      topRead (incoming twistBoxLeftDiskLoop) = 1 := by
+      topRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop) = 1 := by
     rw [← map_mul, pathClass_pushed]
     change topRead (PathGroup.conjPath twistBoxIncomingBasing (pathClass leftCapOuterMeridian) *
       PathGroup.conjPath twistBoxIncomingBasing (pathClass twistBoxLeftDiskLoop)) = 1
@@ -641,8 +646,8 @@ private theorem topRead_outer : topRead (pathClass (pushed leftCapOuterMeridian)
   rw [topRead_left] at h
   exact (mul_eq_one_iff_eq_inv.mp h).trans upperCap_meridian₁.symm
 
-private theorem bottomRead_outer : bottomRead (pathClass (pushed leftCapOuterMeridian)) =
-    pathClass upperMeridian₁ := by
+private theorem lowerTwistBoxRead_outer :
+    lowerTwistBoxRead (pathClass (pushed leftCapOuterMeridian)) = pathClass upperMeridian₁ := by
   rw [← topRead_outer]
   apply read_endpoint
   intro t
@@ -654,10 +659,15 @@ slice, with the common cap basing (X l.1034–1036). -/
 def upperTwistWord : PathGroup LinkComplement capTwistBase :=
   ((pathClass upperMeridian₁)⁻¹ * pathClass upperMeridian₃) ^ 2
 
-private theorem bottomRead_inner : bottomRead (incoming twistBoxLeftDiskLoop) =
-    upperTwistWord⁻¹ * (pathClass upperMeridian₁)⁻¹ * upperTwistWord := by
-  let a := bottomRead (incoming twistBoxLeftDiskLoop)
-  let b := bottomRead (incoming twistBoxRightDiskLoop)
+/-- Both middle meridians in the straight lower slice, based by the same track.
+They read as `d⁻¹ u⁻¹ d` and `d⁻¹ v d` (X l.1034–1037). -/
+theorem lowerTwistBoxRead_middle :
+    lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop) =
+      upperTwistWord⁻¹ * (pathClass upperMeridian₁)⁻¹ * upperTwistWord ∧
+    lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxRightDiskLoop) =
+      upperTwistWord⁻¹ * pathClass upperMeridian₃ * upperTwistWord := by
+  let a := lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop)
+  let b := lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxRightDiskLoop)
   let l := pathClass upperMeridian₂
   let r := pathClass upperMeridian₃
   have hl : l = (a * b) ^ 2 * a * ((a * b) ^ 2)⁻¹ := by
@@ -673,10 +683,14 @@ private theorem bottomRead_inner : bottomRead (incoming twistBoxLeftDiskLoop) =
     change (l * r) ^ 2 = _
     rw [hprod]
   have hu : (pathClass upperMeridian₁)⁻¹ = l := by rw [upperCap_meridian₁, inv_inv]
-  change a = _
-  rw [hd, hu, hl]
-  simp only [pow_two]
-  group
+  change a = _ ∧ b = _
+  constructor
+  · rw [hd, hu, hl]
+    simp only [pow_two]
+    group
+  · rw [hd, show pathClass upperMeridian₃ = r from rfl, hr]
+    simp only [pow_two]
+    group
 
 /-- The outside basepoint track descends the box, reverses the bottom-slice
 comparison, and descends to the crossing-disk parallel (X l.947–958, l.1034–1037). -/
@@ -688,18 +702,21 @@ The inverse on `d` comes from reading the fixed bottom basing through the
 reverse of the moving annular comparison (X l.947–958, l.1034–1037). -/
 theorem crossingParallel_word :
     PathGroup.conjPath twistToCrossingParallel (pathClass crossingDiskParallel) =
-      pathClass upperMeridian₁ * upperTwistWord⁻¹ * (pathClass upperMeridian₁)⁻¹ * upperTwistWord := by
+      pathClass upperMeridian₁ * upperTwistWord⁻¹ *
+        (pathClass upperMeridian₁)⁻¹ * upperTwistWord := by
   have h : PathGroup.conjPath twistToCrossingParallel (pathClass crossingDiskParallel) =
-      bottomRead (pathClass (pushed (leftCapArch.trans twistBoxDiameter))) := by
+      lowerTwistBoxRead (pathClass (pushed (leftCapArch.trans twistBoxDiameter))) := by
     unfold twistToCrossingParallel
     simp only [PathGroup.conjPath_trans, PathGroup.conjPath_symm]
     rw [← crossingParallelToBottom_transport, MulEquiv.symm_apply_apply,
       ← bottomComparison_transport, MulEquiv.symm_apply_apply]
-    simp only [bottomRead, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, PathGroup.map_pathClass]
+    simp only [lowerTwistBoxRead, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+      PathGroup.map_pathClass]
   rw [h, pathClass_pushed, leftCapOuterMeridian_product, map_mul, map_mul,
-    ← pathClass_pushed, bottomRead_outer]
-  change pathClass upperMeridian₁ * bottomRead (incoming twistBoxLeftDiskLoop) = _
-  rw [bottomRead_inner]
+    ← pathClass_pushed, lowerTwistBoxRead_outer]
+  change pathClass upperMeridian₁ *
+    lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop) = _
+  rw [lowerTwistBoxRead_middle.1]
   group
 
 /-- The actual preferred longitude on the attaching torus, with the disk-to-torus

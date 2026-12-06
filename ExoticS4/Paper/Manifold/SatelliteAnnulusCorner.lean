@@ -98,6 +98,11 @@ private theorem flat_eq_zero_iff (x h : ℝ) : flat x h = 0 ↔ h = -|x| :=
   ⟨fun he ↦ (height_flat x h).symm.trans ((congrArg (height x) he).trans hz),
    fun he ↦ (congrArg (flat x) (he.trans hz.symm)).trans (flat_height x 0)⟩
 
+/-- The zero slice of the rounded chart in the original diagonal coordinates
+(X 861–867). Its two rays correspond to the two faces of the corner. -/
+theorem chart_symm_boundary (x : ℝ) : chart.symm (x, 0) = (x, -|x|) :=
+  Prod.ext rfl (by simp [chart, height, root, Real.sqrt_sq_eq_abs])
+
 /-- At an inner cuff the strand side and the end pants meet in a quadrant.
 Reflecting the endpoint chart gives its signed boundary height. Together these
 two sign tests cover the outer and inner corner types of X 857–867. -/

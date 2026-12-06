@@ -53,7 +53,8 @@ theorem affineWeyl_wireRoot {A : Type} [CommRing A] (c : Aˣ) (a : A) (n : ℕ) 
   rw [wireRoot_upper, wireRoot_lower]
   simp [affineWeyl, h]
 
-private theorem affineWeyl_sq {A : Type} [CommRing A] (c : Aˣ) :
+/-- The square of the pole-cleared Weyl matrix is central (X 4755–4762). -/
+theorem affineWeyl_sq {A : Type} [CommRing A] (c : Aˣ) :
     affineWeyl c * affineWeyl c =
       (PowerSeries.C (c : A) * X) • (1 : Matrix (Fin 2) (Fin 2) (PowerSeries A)) := by
   ext i j
