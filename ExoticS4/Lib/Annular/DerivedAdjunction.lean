@@ -52,7 +52,9 @@ private def DGFunctor.induceRightUnitRoofNatTrans (F : DGFunctor C D) :
     (barMapRight_barMapV f false (L := C.yoneda a)
       (L' := F.restrictLeft (D.yoneda (F.obj a))) (fun c => (F.map a c).f) x).symm
 
-private def DGFunctor.induceRightCounitNatTrans (F : DGFunctor C D) :
+/-- The scalar bar counit is natural on all right module morphisms (X 4330–4332). -/
+@[expose]
+def DGFunctor.induceRightCounitNatTrans (F : DGFunctor C D) :
     F.restrictRightFunctor ⋙ F.induceRightFunctor ⟶ 𝟭 D.RightModule where
   app := F.induceRightCounitHom
   naturality M N f := by
