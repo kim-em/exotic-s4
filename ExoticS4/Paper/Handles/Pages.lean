@@ -75,21 +75,32 @@ under them to carry a surviving transverse gauge class in the full case. -/
 structure BoundaryComparison (S R : DGCat k)
     (pants : S.DGFunctor R) {E : Finset (Fin 3) → DGCat k}
     (placed : ∀ I, (E I).DGFunctor R) where
+  /-- The joint jet category on the indicated cuff set. -/
   J : Finset (Fin 3) → DGCat k
+  /-- The classical collar category with the axis along the pants fiber. -/
   collar : Finset (Fin 3) → DGCat k
+  /-- The classical collar category with the transverse axis. -/
   transverse : Finset (Fin 3) → DGCat k
   Sstar : Finset (Fin 3) → DGCat k
   Ssharp : Finset (Fin 3) → DGCat k
+  /-- Place the joint jets in the classical pants. -/
   jetToPage : ∀ I, (J I).DGFunctor S
+  /-- Place the same jets in the transverse classical collars. -/
   jetToTransverse : ∀ I, (J I).DGFunctor (transverse I)
+  /-- Place the fiber-axis classical collars in the pants. -/
   collarToPage : ∀ I, (collar I).DGFunctor S
+  /-- Include the fiber-axis classical collars in the full cuffs. -/
   collarToFull : ∀ I, (collar I).DGFunctor (E I)
   toStar : ∀ I, S.DGFunctor (Sstar I)
   toSharp : ∀ I, S.DGFunctor (Ssharp I)
+  /-- The transverse collar action on the classical central extension. -/
   transverseToStar : ∀ I, (transverse I).DGFunctor (Sstar I)
+  /-- The full collar action on the full central extension. -/
   fullToSharp : ∀ I, (E I).DGFunctor (Ssharp I)
+  /-- The transverse extension is the central bar over the joint jets. -/
   starBar : ∀ I, CentralExtension (jetToPage I) (jetToTransverse I) (toStar I)
     (transverseToStar I)
+  /-- The full extension is the central bar over the classical collars. -/
   sharpBar : ∀ I, CentralExtension (collarToPage I) (collarToFull I) (toSharp I) (fullToSharp I)
   starToSharp : ∀ I, (Sstar I).DGFunctor (Ssharp I)
   sharpToR : ∀ I, (Ssharp I).DGFunctor R
@@ -123,22 +134,33 @@ structure LocalizedBoundary {ι : Type} {S R : DGCat k} {pants : S.DGFunctor R}
     {E : Finset (Fin 3) → DGCat k} {placed : ∀ I, (E I).DGFunctor R}
     (B : BoundaryComparison S R pants placed) (cuff : ι → Fin 3)
     (markedJets : Fin 3 → ι → FirstJet (E Finset.univ)) where
+  /-- The transverse extension on the specified first-jet open. -/
   SstarFirstJet : DGCat k
+  /-- The full collar extension on the specified first-jet open. -/
   SsharpFirstJet : DGCat k
+  /-- The pants algebra on the specified first-jet open. -/
   RFirstJet : DGCat k
+  /-- The comparison of transverse axes on the first-jet open. -/
   axisFirstJet : SstarFirstJet.DGFunctor SsharpFirstJet
+  /-- The geometric full-cuff comparison on the first-jet open. -/
   fullFirstJet : SsharpFirstJet.DGFunctor RFirstJet
+  /-- The selected first jets on the ordinary transverse extension. -/
   starJets : ι → FirstJet (B.Sstar Finset.univ)
+  /-- The selected first jets on the ordinary full collar extension. -/
   sharpJets : ι → FirstJet (B.Ssharp Finset.univ)
+  /-- The selected first jets on the ordinary pants. -/
   pantsJets : ι → FirstJet R
   placed_source : ∀ i, (markedJets (cuff i) i).PreservedBy (sharpJets i)
     (B.fullToSharp Finset.univ)
+  /-- The first-jet square for the transverse-axis comparison. -/
   axisSquare : FirstJetSquare (B.starToSharp Finset.univ) axisFirstJet starJets sharpJets
+  /-- The first-jet square for the marked full-cuff comparison. -/
   fullSquare : FirstJetSquare (B.sharpToR Finset.univ) fullFirstJet sharpJets pantsJets
   sameMiddle : axisSquare.target = fullSquare.source
   /-- Localized independent-axis comparison from the transverse bar and F:5.3
   (X l.5714–5719, 8003–8014). -/
   axisStrict : axisFirstJet.IsStrict
+  /-- The tested local filtrations of the localized full cofiber. -/
   filtration : FullBoundaryFiltration fullFirstJet
 
 /-- The full-boundary part of Theorem 8.5(3) on the indicated first-jet square. -/

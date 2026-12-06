@@ -115,7 +115,9 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   thm_8_5_2 : ∀ i, (classicalToSeam i).IsStrict
   /-- The placed cuff algebras and their inclusion in the actual seam algebra. -/
   cuffAlgebra : Fin 4 → Finset (Fin 3) → DGCat k
+  /-- Include the selected full collars into their actual seam algebra. -/
   cuffPlacement : ∀ i I, DGCat.DGFunctor (cuffAlgebra i I) (S.seamAlg (i.castLE (by decide)))
+  /-- Place an incident slot on the cuff bank of the indicated pants. -/
   slotToCuffs : ∀ i j, DGCat.DGFunctor (S.slotAlg (pantsSlot i j)) (cuffAlgebra i Finset.univ)
   cuff_on_vacuum : ∀ i j,
     ((slotToCuffs i j).comp (cuffPlacement i Finset.univ)).comp (S.seamToR (i.castLE (by decide))) =
@@ -124,17 +126,21 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   holonomy (X l.5458–5469, 5551–5561). The equation uses the moving-wire
   coefficient in the ordinary vacuum realization. -/
   slotFirstJet : ∀ e, Handles.FirstJet (S.slotAlg e)
+  /-- The empty object at which the geometric first-jet coefficient is read. -/
   slotVacuum : ∀ e, (S.slotAlg e).Obj
   slot_vacuum : ∀ e, (S.slotToR e).obj (slotVacuum e) = S.pt
+  /-- The marked slot holonomy word in the exterior sweep theory. -/
   slotHolonomy : Fin 8 × Fin 8 → S.sweeps.Word
   slot_first_coefficient : ∀ e,
     let a := slotVacuum e
     HEq (((S.slotToR e).map a a).mapH
       (((S.slotAlg e).Hom a a).cls ((slotFirstJet e).cycle a) ((slotFirstJet e).closed a)))
       (S.locEnd.mapH (S.sweeps.coeff (slotHolonomy (polygonSlotSeams e)) S.eval.face.vac 1))
+  /-- Read the first jet of an incident slot on the cuff bank. -/
   cuffFirstJet : ∀ i, Fin 3 → Unit → Handles.FirstJet (cuffAlgebra i Finset.univ)
   cuff_first_jet : ∀ i j,
     (slotFirstJet (pantsSlot i j)).PreservedBy (cuffFirstJet i j ()) (slotToCuffs i j)
+  /-- The central extensions of the placed cuffs of each ordinary pants. -/
   boundary : ∀ i, Handles.BoundaryComparison _ _ (classicalToSeam (i.castLE (by decide)))
     (cuffPlacement i)
   /-- In the one-color proof for (13.1), invert the first jet of the first cuff

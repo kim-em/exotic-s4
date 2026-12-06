@@ -16,12 +16,14 @@ variable {k : Type} [Field k] {C D : DGCat k}
 /-- A strict central model for the degree `(-2,2)` coefficient of a paired sweep
 (F l.2458–2461, X l.5458–5469). Its geometric identification is a separate input. -/
 structure FirstJet (C : DGCat k) where
+  /-- A closed representative of the first squared-trace jet at each object. -/
   cycle : ∀ a, (C.Hom a a).V
   closed : ∀ a, (C.Hom a a).d (cycle a) = 0
   degree : ∀ a, cycle a ∈ (C.Hom a a).deg (-2) 2
   central : ∀ a b (x : (C.Hom a b).V),
     C.compL a b b (cycle b) x = C.compL a a b x (cycle a)
 
+/-- Postcomposition by the first jet, equal to precomposition by centrality. -/
 def FirstJet.mul (j : FirstJet C) (a b : C.Obj) : Module.End k (C.Hom a b).V :=
   C.compL a b b (j.cycle b)
 
@@ -83,9 +85,13 @@ on a single commuting square (X l.5483–5487). -/
 structure FirstJetSquare {ι : Type} {C' D' : DGCat k}
     (f : C.DGFunctor D) (g : C'.DGFunctor D')
     (src : ι → FirstJet C) (tgt : ι → FirstJet D) where
+  /-- Localization of the source of the ordinary cuff comparison. -/
   source : C.DGFunctor C'
+  /-- Localization of the target of the ordinary cuff comparison. -/
   target : D.DGFunctor D'
+  /-- The images of the selected jets on the localized source. -/
   sourceJets : ι → FirstJet C'
+  /-- The images of the selected jets on the localized target. -/
   targetJets : ι → FirstJet D'
   preserves : ∀ i, (src i).PreservedBy (tgt i) f
   preservesLocalized : ∀ i, (sourceJets i).PreservedBy (targetJets i) g

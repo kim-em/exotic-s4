@@ -22,14 +22,20 @@ single mark. In the reflected reading the directed edges and cuff coordinates
 are read in reflected order (X l.5591–5605, 5714–5715). The coordinate
 comparison and the local splitting after testing are geometric inputs. -/
 structure TestedCuffCone (E : GComplex k) where
+  /-- The coefficient space after the local module test. -/
   coefficient : Type
   [add : AddCommGroup coefficient]
   [module : Module k coefficient]
+  /-- Transport along the first oriented edge of the framed pants. -/
   A : coefficient ≃ₗ[k] coefficient
+  /-- Transport along the second oriented edge of the framed pants. -/
   B : coefficient ≃ₗ[k] coefficient
+  /-- Read the three suspended cuff edges in total degree zero. -/
   shiftedEdges : E.V →ₗ[k] coefficient × coefficient × coefficient
+  /-- Read the pants edges and suspended cuff vertices in degree one. -/
   edgesAndShiftedVertices : E.V →ₗ[k] (coefficient × coefficient) ×
     (coefficient × coefficient × coefficient)
+  /-- Read the pants vertex in total degree two. -/
   vertex : E.V →ₗ[k] coefficient
   below : ∀ h q, h + q < 0 → E.deg h q = ⊥
   zero_detect : ∀ h q, h + q = 0 → ∀ x ∈ E.deg h q, shiftedEdges x = 0 → x = 0
@@ -40,6 +46,7 @@ structure TestedCuffCone (E : GComplex k) where
   one_face : ∀ h q, h + q = 1 → ∀ x ∈ E.deg h q,
     let ((g, h'), (p, q', r)) := edgesAndShiftedVertices x
     vertex (E.d x) = (A g - g) + (B h' - h') + (p + q' + r)
+  /-- A splitting of the simultaneous holonomy difference on this test. -/
   leftInverse : coefficient × coefficient →ₗ[k] coefficient
   split : ∀ x, leftInverse (A x - x, B x - x) = x
 
@@ -107,13 +114,17 @@ tests. Indices `(p,n)` stand for `(p+1, 2*(p+1)+n)`. The sole exceptional
 layer is the three-cuff cone, with the other layers estimated by the graph
 bound (X l.5587–5595, 5714–5715). -/
 structure FullBoundaryFiltration (f : C.DGFunctor D) where
+  /-- The associated layers tested by right modules. -/
   leftLayer : C.Obj → C.RightModule → ℕ → ℕ → GComplex k
+  /-- The reflected layers tested by left modules. -/
   rightLayer : C.Obj → C.LeftModule → ℕ → ℕ → GComplex k
   leftFiltration : ∀ a T, T.CohGE 0 →
     GComplex.DoubleFiltered (DGCat.barTensor T (f.leftCofiber a)) (leftLayer a T)
   rightFiltration : ∀ a T, T.CohGE 0 →
     GComplex.DoubleFiltered (DGCat.barTensor (f.rightCofiber a) T) (rightLayer a T)
+  /-- The three-cuff coordinate model on the left-module cofiber. -/
   leftCuff : ∀ a T, T.CohGE 0 → TestedCuffCone (leftLayer a T 0 0)
+  /-- The reflected three-cuff coordinate model on the right-module cofiber. -/
   rightCuff : ∀ a T, T.CohGE 0 → TestedCuffCone (rightLayer a T 0 0)
   leftOrdinary : ∀ a T, T.CohGE 0 → ∀ p n, (p, n) ≠ (0, 0) →
     (leftLayer a T p n).CohGE ((p : ℤ) + n)

@@ -25,6 +25,7 @@ pins the bimodule comparison to the specified extensions (X l.5476–5482). -/
 structure CentralExtension {J C S A : DGCat k} (jS : J.DGFunctor S) (jC : J.DGFunctor C)
     (sA : S.DGFunctor A) (cA : C.DGFunctor A) where
   square : jS.comp sA = jC.comp cA
+  /-- The bimodule realization of the central tensor on the indicated cut. -/
   bar : Bimodule.Hom
     (((Bimodule.diagonal S).restrictTarget jS).tensor (Bimodule.ofFunctor jC))
     ((Bimodule.ofFunctor sA).restrictTarget cA)
@@ -41,24 +42,35 @@ same local map in the sewn arrow. Both maps compare entire cofibers, naturally
 for the exterior actions on the sewn bank (including every arrow in the image
 of a retained slot). See X l.8031–8038. -/
 structure SewnCofibers (f : U.DGFunctor V) (g : F.DGFunctor G) where
+  /-- Place the old local seam in the source sewing. -/
   source : U.DGFunctor F
+  /-- Place the new local seam in the target sewing. -/
   target : V.DGFunctor G
   square : source.comp g = f.comp target
   /-- Both sewn algebras are read on the same cut and with the same exterior
   factor, with the full local algebra substituted only on the local bank. -/
   cut : DGCat k
+  /-- The portion of the sewing outside the seam replacement. -/
   exterior : DGCat k
+  /-- Place the cut collars on the exterior bank. -/
   cutToExterior : cut.DGFunctor exterior
+  /-- Place the cut collars on the seam bank before replacement. -/
   cutToLocal : cut.DGFunctor U
+  /-- The exterior action in the source sewing. -/
   exteriorSource : exterior.DGFunctor F
+  /-- The exterior action in the target sewing. -/
   exteriorTarget : exterior.DGFunctor G
   exterior_square : exteriorSource.comp g = exteriorTarget
+  /-- The bar with the old local seam factor. -/
   sourceBar : CentralExtension cutToExterior cutToLocal exteriorSource source
+  /-- The bar with the new local seam factor on the same cut. -/
   targetBar : CentralExtension cutToExterior (cutToLocal.comp f) exteriorTarget target
   source_surj : Function.Surjective source.obj
+  /-- Induce the local left cofiber along the source placement. -/
   left : Bimodule.Hom (f.relativeCofiber.tensor (Bimodule.ofFunctor source))
     (g.relativeCofiber.restrictSource source)
   left_qi : ∀ a b, (left.app a b).QuasiIso
+  /-- Induce the local right cofiber along the reflected source placement. -/
   right : Bimodule.Hom (((Bimodule.diagonal F).restrictTarget source).tensor f.relativeCofiber)
     (g.relativeCofiber.restrictTarget source)
   right_qi : ∀ a b, (right.app a b).QuasiIso

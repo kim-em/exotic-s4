@@ -194,9 +194,13 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   f2R : ∀ χ, DGCat.DGFunctor (F2 χ) (M.sectors.alg χ)
   /-- Change (1) passes through the full collars at A, X l.8019–8023. -/
   F1sharp : Bool → DGCat k
+  /-- Replace the transverse collars at seam 3 by full collars. -/
   f1Axis : ∀ χ, DGCat.DGFunctor (F1 χ) (F1sharp χ)
+  /-- Replace the full collar extension at seam 3 by the pants algebra. -/
   f1Cuff : ∀ χ, DGCat.DGFunctor (F1sharp χ) (F2 χ)
+  /-- The full-cofiber comparisons for the axis change at seam 3. -/
   f1AxisSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).axisFirstJet (f1Axis χ)
+  /-- The full-cofiber comparisons for the cuff change at seam 3. -/
   f1CuffSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).fullFirstJet (f1Cuff χ)
   f1_same_seam : ∀ χ, (f1AxisSewing χ).target = (f1CuffSewing χ).source
   f12_eq : ∀ χ, f12 χ = (f1Axis χ).comp (f1Cuff χ)
@@ -204,12 +208,19 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   /-- Change (2) replaces pants 0, 1, and 2 in order, with the other cuts
   still present in each step (X l.8024–8028). -/
   F2afterZero : Bool → DGCat k
+  /-- The algebra after replacing neighboring pants 0 and 1. -/
   F2afterOne : Bool → DGCat k
+  /-- Replace the first neighboring pants. -/
   f2Zero : ∀ χ, DGCat.DGFunctor (F2 χ) (F2afterZero χ)
+  /-- Replace the second neighboring pants. -/
   f2One : ∀ χ, DGCat.DGFunctor (F2afterZero χ) (F2afterOne χ)
+  /-- Replace the third neighboring pants and reach the corresponding sector. -/
   f2Two : ∀ χ, DGCat.DGFunctor (F2afterOne χ) (M.sectors.alg χ)
+  /-- The full-cofiber comparisons for the replacement at seam 0. -/
   f2ZeroSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 0).fullFirstJet (f2Zero χ)
+  /-- The full-cofiber comparisons for the replacement at seam 1. -/
   f2OneSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 1).fullFirstJet (f2One χ)
+  /-- The full-cofiber comparisons for the replacement at seam 2. -/
   f2TwoSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 2).fullFirstJet (f2Two χ)
   f2R_eq : ∀ χ, f2R χ = ((f2Zero χ).comp (f2One χ)).comp (f2Two χ)
   f2Zero_surj : ∀ χ, Function.Surjective (f2Zero χ).obj
