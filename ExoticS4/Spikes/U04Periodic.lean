@@ -45,7 +45,9 @@ private def longitude (u v : SL) (n : ℤ) : SL :=
   let power := DoubleTwist.w u v ^ n
   twist⁻¹ * power⁻¹ * twist * power
 
-private def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
+/-- The signed filling equation, simple reciprocal-trace root and longitude parameter
+at an auxiliary point for exponent `-m` (X l.1055–1090, 1352–1354). -/
+def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
   let W := DoubleTwist.w u v
   let s := W.val.trace
   let t := (u * v⁻¹).val.trace
@@ -327,5 +329,39 @@ theorem bar12_minor : LinkGram.minor u.val v₂.val = 23 := by
   rw [LinkGram.minor, bar12_gram]
   eval_det
   decide
+
+private def chebStep (s : F) (v : F × F) : F × F := (v.2, s * v.2 - v.1)
+
+private theorem iterate_chebStep (s : F) (n : ℕ) :
+    (chebStep s)^[n] (0, 1) = (chebS s n, chebS s (n + 1)) :=
+  Nat.rec (motive := fun i ↦ (chebStep s)^[i] (0, 1) = (chebS s i, chebS s (i + 1)))
+    rfl (fun _ ih ↦ (Function.iterate_succ_apply' ..).trans (congrArg (chebStep s) ih)) n
+
+private theorem branchTest_of_modEq {u v : SL} {a m n : ℕ} {s t h δ : F}
+    (hper : Function.IsPeriodicPt (chebStep (DoubleTwist.w u v).val.trace) a (0, 1))
+    (hmn : m ≡ n [MOD a]) (hpow : DoubleTwist.w u v ^ (-(m : ℤ)) = DoubleTwist.w u v ^ (-(n : ℤ)))
+    (hb : branchTest u v n s t h δ) : branchTest u v m s t h δ :=
+  let step := chebStep (DoubleTwist.w u v).val.trace
+  have hmod := congrArg (fun i ↦ step^[i] (0, 1)) hmn
+  have hc := (iterate_chebStep _ m).symm.trans <|
+    (hper.iterate_mod_apply m).symm.trans (hmod.trans ((hper.iterate_mod_apply n).trans
+      (iterate_chebStep _ n)))
+  by simpa only [branchTest, longitude, (Prod.mk.inj hc).1, (Prod.mk.inj hc).2, hpow] using hb
+
+/-- Both complete branch tests of X l.1352–1354, 1364–1388 persist after any deletion.
+This includes the reciprocal-trace derivatives and longitude parameters on the labeled bars. -/
+theorem retained_residue_branches (P : PrimePairFamily 41 40 42 7 13) (N i : ℕ) :
+    branchTest u v₁ (2 * ((P.tail N).left i)) 32 22 16 29 ∧
+    branchTest u v₂ (2 * ((P.tail N).right i)) 22 13 31 3 :=
+  let Q := P.tail N
+  have hp := Q.period_left i
+  have hq := Q.period_right i
+  have hw := residue_periodic hp hq
+  ⟨branchTest_of_modEq (a := 40) (by decide +kernel) (hp.mul_left 2)
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.1)
+      residue_branches.1,
+   branchTest_of_modEq (a := 42) (by decide +kernel) (hq.mul_left 2)
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.2)
+      residue_branches.2⟩
 
 end ExoticS4.Spikes.U04Periodic
