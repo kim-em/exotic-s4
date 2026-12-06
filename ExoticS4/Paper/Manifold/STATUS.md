@@ -598,6 +598,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    presentation and geometric meridian words (X l.844–855). The cable bar `67` has solid-torus
    ends (X l.619–623, 646–647), so its attachment requires a separate geometric input from the two-pants
    construction. Then the caps: `Pi1.fillingEquiv`.
+   `TableOneHomology.lean` applies degree-one Hurewicz in the actual direction of
+   each based loop and proves that the marked classes `x,y,b` generate singular
+   `H₁(O; ℤ)` (X l.564–595). It sends the existing Table 1 lattice column to
+   this homology, preserving the Euler relations. Rows 0, 1, 2, 4, 5, 7 and 11
+   match the marked core paths, including the actual `(1,−1)` section 11 in the
+   filling: contraction of its disk coordinate leaves the negative annular
+   generator, based by the established `q` approach. The based candidates
+   for rows 3, 8 and 9 have the displayed classes. Independence of the three
+   generators, the remaining geometric orbit comparisons and the section 10
+   comparison remain open.
 5. **`χ`** (not started). Either Mayer-Vietoris for `HasEulerCharacteristic` over the cover by
    blocks (every overlap, bar and cap has a circle factor; the bundle contributes
    `χ(F) χ(pants) = 2`), or a port of OAI's `EulerValuation` cell count.
