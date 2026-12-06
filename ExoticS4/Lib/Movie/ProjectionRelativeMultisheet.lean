@@ -259,4 +259,156 @@ theorem exists_supportedProjectionMultisheetPerturbation_of_protected
   simpa only [← hSlice, hEq] using
     (isRegularParameterOn_iff.mp (ha i)) q ⟨hq, mem_univ a⟩ hz
 
+section ProductCollars
+
+open scoped Topology
+
+local notation "π₀" => ContinuousLinearMap.fst ℝ FlagProjectionSpace ℝ
+
+private theorem projection_apply (x : FlagAmbientSpace) : π₀ x = x.1 := rfl
+
+private theorem fderiv_multisheetDifference_fixed_time {k : ℕ}
+    {e : Fin (k + 1) → ℝ × FlagSourcePlane → FlagAmbientSpace}
+    (he : ∀ j, ContDiff ℝ ∞ (e j)) (q : ℝ × (Fin (k + 1) → FlagSourcePlane))
+    (v : Fin (k + 1) → FlagSourcePlane) (i : Fin k) :
+    fderiv ℝ (multisheetDifference π₀ e 0) q (0, v) i =
+      fderiv ℝ (fun x => (e i.succ (q.1, x)).1) (q.2 i.succ) (v i.succ) -
+        fderiv ℝ (fun x => (e 0 (q.1, x)).1) (q.2 0) (v 0) := by
+  let P (j : Fin (k + 1)) (x : FlagSourcePlane) := (e j (q.1, x)).1
+  have hP (j : Fin (k + 1)) : DifferentiableAt ℝ (P j) (q.2 j) :=
+    ((contDiff_fst.comp (he j)).comp (contDiff_const.prodMk contDiff_id)).differentiable
+      (by simp) _
+  have hRow (j : Fin (k + 1)) :
+      ContDiff ℝ ∞ (fun x : ℝ × (Fin (k + 1) → FlagSourcePlane) =>
+        (e j (x.1, x.2 j)).1) :=
+    (contDiff_fst.comp (he j)).comp (contDiff_fst.prodMk
+      ((proj j : (Fin (k + 1) → FlagSourcePlane) →L[ℝ] FlagSourcePlane).contDiff.comp contDiff_snd))
+  have hF : ContDiff ℝ ∞ (multisheetDifference π₀ e 0) := contDiff_pi.mpr fun j => by
+    simpa only [multisheetDifference, Pi.zero_apply, add_zero, projection_apply] using
+      (hRow j.succ).sub (hRow 0)
+  have hs := fderiv_slice_right (hF.differentiable (by simp) q)
+  have hPartial (j : Fin (k + 1)) :
+      HasFDerivAt (fun x : Fin (k + 1) → FlagSourcePlane => P j (x j))
+        ((fderiv ℝ (P j) (q.2 j)).comp (proj j)) q.2 := by
+    let read : (Fin (k + 1) → FlagSourcePlane) →L[ℝ] FlagSourcePlane := proj j
+    simpa only [Function.comp_def, read, proj_apply] using
+      (hP j).hasFDerivAt.comp q.2 (read.hasFDerivAt (x := q.2))
+  have hD : HasFDerivAt (fun x => multisheetDifference π₀ e 0 (q.1, x))
+      (pi fun j => (fderiv ℝ (P j.succ) (q.2 j.succ)).comp (proj j.succ) -
+        (fderiv ℝ (P 0) (q.2 0)).comp (proj 0)) q.2 :=
+    hasFDerivAt_pi.mpr fun j => by
+      simpa only [multisheetDifference, Pi.zero_apply, add_zero, projection_apply, Pi.sub_def, P]
+        using (hPartial j.succ).sub (hPartial 0)
+  have h := congrArg (fun L : (Fin (k + 1) → FlagSourcePlane) →L[ℝ]
+    (Fin k → FlagProjectionSpace) => L v i) (hs.symm.trans hD.fderiv)
+  exact h
+
+/-- Height on a T8 product germ has the product-coordinate differential.
+This holds for every protected strand, independently of its projected
+crossings (F l.589–598). -/
+theorem fderiv_height_of_product_germ {f : FlagSourcePlane → FlagProjectionSpace}
+    {x : FlagSourcePlane} {c : ℝ → FlagSourcePlane}
+    (h : f =ᶠ[𝓝 x] fun y => ((c y.1).1, (c y.1).2, y.2)) :
+    fderiv ℝ (fun y => (f y).2.2) x = snd ℝ ℝ ℝ :=
+  let heq : (fun y => (f y).2.2) =ᶠ[𝓝 x] Prod.snd :=
+    h.mono fun _ hy => congrArg (fun z : FlagProjectionSpace => z.2.2) hy
+  heq.fderiv_eq.trans (hasFDerivAt_snd (𝕜 := ℝ) (p := x)).fderiv
+
+private theorem fderiv_product_projection {f : FlagSourcePlane → FlagProjectionSpace}
+    {x a : FlagSourcePlane} {c : ℝ → FlagSourcePlane}
+    (h : f =ᶠ[𝓝 x] fun y => ((c y.1).1, (c y.1).2, y.2))
+    (h₁ : HasDerivAt (fun t => (c t).1) a.1 x.1)
+    (h₂ : HasDerivAt (fun t => (c t).2) a.2 x.1)
+    (v : FlagSourcePlane) :
+    fderiv ℝ f x v = (v.1 * a.1, v.1 * a.2, v.2) := by
+  let dh₁ := h₁.comp_hasFDerivAt x (hasFDerivAt_fst (𝕜 := ℝ) (p := x))
+  let dh₂ := h₂.comp_hasFDerivAt x (hasFDerivAt_fst (𝕜 := ℝ) (p := x))
+  let dh := dh₁.prodMk (dh₂.prodMk (hasFDerivAt_snd (𝕜 := ℝ) (p := x)))
+  rw [(dh.congr_of_eventuallyEq h).fderiv]
+  change (a.1 * v.1, a.2 * v.1, v.2) = _
+  simp only [mul_comm]
+
+/-- The protected rank test of #453 follows from regular planar crossings in
+height-product source coordinates (F l.587–601, T8). At a common projected
+point there is at most one protected non-anchor strand. Its planar tangent
+and the anchor tangent span the still plane. The height direction in the
+product gives the third independent variation, all at fixed outer time. -/
+theorem protectedRows_surjective_of_productCrossings {k : ℕ}
+    {e : Fin (k + 1) → ℝ × FlagSourcePlane → FlagAmbientSpace}
+    (he : ∀ j, ContDiff ℝ ∞ (e j))
+    (q : ℝ × (Fin (k + 1) → FlagSourcePlane)) {isProtected : Fin k → Prop}
+    (hUnique : ∀ i j, isProtected i → isProtected j → i = j)
+    (hCrossing : ∀ i, isProtected i →
+      ∃ (c₀ c₁ : ℝ → FlagSourcePlane) (a₀ a₁ : FlagSourcePlane),
+        ((fun x => (e 0 (q.1, x)).1) =ᶠ[𝓝 (q.2 0)]
+          fun y => ((c₀ y.1).1, (c₀ y.1).2, y.2)) ∧
+        ((fun x => (e i.succ (q.1, x)).1) =ᶠ[𝓝 (q.2 i.succ)]
+          fun y => ((c₁ y.1).1, (c₁ y.1).2, y.2)) ∧
+        HasDerivAt (fun t => (c₀ t).1) a₀.1 (q.2 0).1 ∧
+        HasDerivAt (fun t => (c₀ t).2) a₀.2 (q.2 0).1 ∧
+        HasDerivAt (fun t => (c₁ t).1) a₁.1 (q.2 i.succ).1 ∧
+        HasDerivAt (fun t => (c₁ t).2) a₁.2 (q.2 i.succ).1 ∧
+        a₀.1 * a₁.2 - a₀.2 * a₁.1 ≠ 0)
+    (w : Fin k → FlagProjectionSpace) :
+    ∃ v : ℝ × (Fin (k + 1) → FlagSourcePlane),
+      ∀ i, isProtected i → fderiv ℝ (multisheetDifference π₀ e 0) q v i = w i := by
+  classical
+  by_cases h : ∃ i, isProtected i
+  · obtain ⟨i, hi⟩ := h
+    obtain ⟨c₀, c₁, a₀, a₁, hg₀, hg₁, h₁₀, h₂₀, h₁₁, h₂₁, hdet⟩ := hCrossing i hi
+    let det := a₀.1 * a₁.2 - a₀.2 * a₁.1
+    let u := (a₁.1 * (w i).2.1 - a₁.2 * (w i).1) / det
+    let v := (a₀.1 * (w i).2.1 - a₀.2 * (w i).1) / det
+    let V : Fin (k + 1) → FlagSourcePlane :=
+      fun j => if j = 0 then (u, 0) else if j = i.succ then (v, (w i).2.2) else 0
+    refine ⟨(0, V), fun j hj => ?_⟩
+    have hjEq := hUnique j i hj hi
+    subst j
+    rw [fderiv_multisheetDifference_fixed_time he]
+    rw [fderiv_product_projection hg₀ h₁₀ h₂₀, fderiv_product_projection hg₁ h₁₁ h₂₁]
+    simp only [V, Fin.succ_ne_zero, ite_false, ite_true, Prod.mk_sub_mk, sub_zero]
+    refine Prod.ext ?_ (Prod.ext ?_ rfl)
+    all_goals dsimp [u, v, det]; field_simp [hdet]; ring
+  · exact ⟨0, fun i hi => (h ⟨i, hi⟩).elim⟩
+
+/-- Two height-product ribbons, displaced only in the omitted-depth direction.
+In the full ambient coordinates their normal equations are spatial.
+Their planar strands coincide in the chosen reading flag (F l.589–598, T8). -/
+def parallelProductRibbon (j : Fin 2) (z : ℝ × FlagSourcePlane) : FlagAmbientSpace :=
+  ((z.2.1, 0, z.2.2), (j.val : ℝ))
+
+/-- A fixed product collar can contain a zero of the projection differences
+with deficient rank. The two ribbon sources are separated at this zero by
+their different depths (F l.589–598, T8). -/
+theorem parallelProductRibbon_nonregular :
+    Injective (fun j => parallelProductRibbon j 0) ∧
+    multisheetDifference (k := 1) π₀ parallelProductRibbon 0 0 = 0 ∧
+    ¬ Surjective (fderiv ℝ (multisheetDifference (k := 1) π₀ parallelProductRibbon 0) 0) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact fun _ _ h => Fin.ext (Nat.cast_injective (R := ℝ) (congrArg Prod.snd h))
+  · ext i <;> simp [multisheetDifference, parallelProductRibbon]
+  · let F := multisheetDifference (k := 1) π₀ parallelProductRibbon 0
+    let read : (Fin 1 → FlagProjectionSpace) →L[ℝ] ℝ :=
+      ((fst ℝ ℝ ℝ).comp (snd ℝ ℝ (ℝ × ℝ))).comp (proj 0)
+    have hF : DifferentiableAt ℝ F 0 := differentiableAt_pi.mpr fun i => by
+      have h (j : Fin 2) : DifferentiableAt ℝ
+          (fun z : ℝ × (Fin 2 → FlagSourcePlane) => ((z.2 j).1, (0 : ℝ), (z.2 j).2))
+          0 := by fun_prop
+      simpa only [F, multisheetDifference, parallelProductRibbon, Pi.zero_apply, add_zero,
+        projection_apply, Pi.sub_def] using (h i.succ).sub (h 0)
+    have hzero : (fun z => read (F z)) = fun _ => 0 := by
+      funext z
+      simp [F, read, multisheetDifference, parallelProductRibbon]
+    have hd := (read.hasFDerivAt.comp 0 hF.hasFDerivAt).fderiv
+    rw [Function.comp_def, hzero, fderiv_fun_const, Pi.zero_apply] at hd
+    intro hs
+    obtain ⟨v, hv⟩ := hs (fun _ => (0, 1, 0))
+    have h := congrArg (fun L : (ℝ × (Fin 2 → FlagSourcePlane)) →L[ℝ] ℝ => L v) hd
+    have hv' : fderiv ℝ F 0 v = fun _ => (0, 1, 0) := hv
+    change 0 = (fderiv ℝ F 0 v 0).2.1 at h
+    rw [hv'] at h
+    exact zero_ne_one h
+
+end ProductCollars
+
 end ExoticS4.Movie
