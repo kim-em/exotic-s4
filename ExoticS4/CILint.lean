@@ -122,8 +122,10 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams

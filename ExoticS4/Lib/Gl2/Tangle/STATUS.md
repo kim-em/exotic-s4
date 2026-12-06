@@ -201,6 +201,7 @@ matrices instead of functions.
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no R3 equivalence is asserted; `ThreeCancellation.lean` applies the two positive pivots. |
 | `CxCancel.lean`, `Reidemeister/ThreeCancellation.lean` | `Cx.entryPivot` supplies the finite index complement to `SplitPivot` and proves the entrywise Schur formula. `positiveReductionEquiv` explicitly contracts each positive R3 cube to a five-term complex, with both maps and homotopies. The second pivot survives the first correction by grading; 9→7→5 term counts are proved. No new `sorry`, assumed maps or R3 inter-word comparison. |
 | `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors and complementary negative vertices on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
+| `Reidemeister/ThreeNormalCoefficients.lean`, `ThreeSchurCoefficients.lean` | Exact coefficient-one forward/inverse common cylinder matrices, explicit state colour tables, matrix transport and reduction of common-matching foam equality to eight diagonal coefficients. The left positive zigzag's two actual tensor edges and its Schur-corner coefficient are proved. No full reduced chain comparison or R3 map is asserted. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
 
 ## General Gaussian elimination (k4r1)
@@ -867,11 +868,28 @@ isomorphisms between the words. `negativeNormalVertexCylinder` and
 negative cube vertices, with the shifts proved opposite. All maps belong to the
 generated foam lattice.
 
+`ThreeNormalCoefficients.lean` (#284) computes the actual cylinders: the forward
+and inverse matrices have coefficient one on `normalExpand` and zero elsewhere.
+The nine-arc colour labels are explicit and boundary-preserving. Multiplication
+by either cylinder evaluates the corresponding matrix index at that encoding.
+`normalCylinder_transport_apply` proves this for an arbitrary actual foam.
+`normalHom_ext` reduces equality between common three-arc matchings to their
+eight diagonal boundary-colour coefficients; this is not a rank-one Hom bound.
+
+`ThreeSchurCoefficients.lean` proves the actual left positive `001 → 011` signed
+middle edge and `010 → 110` first edge. `positiveLeftSchurCorner_coefficient`
+computes the zigzag through the explicit second-pivot inverse, undotted cup and
+common cylinders. Its coefficient is `chi (σ 1 = σ 2) * r (σ 1)`, the expected
+`1,2` saddle coefficient before the Schur minus sign. No numerical specialization
+or assumed differential identity is used. The full reduced entry, its right-word
+counterpart and the other differential entries are not asserted here.
+
 The remaining positive obligation is to put these cylinders on the surviving index
 families of `ThreeCancellation.lean` and prove commutation with its actual Schur
 differentials. No chain-map equation, normalized inter-word R3 map or full R3
 equivalence is assumed or asserted. Negative pivot identities are in rmaps #267;
-negative cancellation and comparison remain separate. No new sorry, axioms or
+negative cancellation is supplied by rmaps #273; the negative chain comparison
+remains separate. No new sorry, axioms or
 native_decide are used. No discrepancy with F lines 1272–1283 was found.
 
 ## Using the closed R1 and saddle tools
