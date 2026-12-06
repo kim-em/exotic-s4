@@ -81,6 +81,23 @@ namespace CollaredSlabRealization
 variable {S Sₗ Sᵣ T Tₗ Tᵣ : SurfaceData (SlabSpace V)} {C : Set (SlabSpace V)}
   {a m b : ℝ}
 
+/-- F l.596–598, 698–713. If placement already identifies the full germ,
+the realization has empty support and is stationary on every cut collar. -/
+def stationary {S T : SurfaceData (SlabSpace V)} {C : Set (SlabSpace V)} {a b : ℝ}
+    (hS : S.carrier ⊆ Prod.fst ⁻¹' Icc a b) (h : T.SameGerm S) :
+    CollaredSlabRealization S T C a b :=
+  ⟨{ motion := Diffeotopy.refl (slabModel V) ∞ (SlabSpace V)
+     support := ∅
+     compact := isCompact_empty
+     outside := fun t p _ => Diffeotopy.refl_apply (t, p)
+     fixed := fun t p _ => Diffeotopy.refl_apply (t, p)
+     height := fun t p => congrArg Prod.fst (Diffeotopy.refl_apply (t, p))
+     germ := by
+       rw [Diffeotopy.final_refl]
+       exact h.trans ⟨(image_id _).symm, EventuallyEq.rfl⟩ },
+    ⟨hS, empty_subset _⟩⟩
+
+
 /-- Paste the actual ambient motions at the common cut. Compact supports,
 height, relative collars and full defining germs all survive. The result
 is again supported in the interior of the larger band, so it can be

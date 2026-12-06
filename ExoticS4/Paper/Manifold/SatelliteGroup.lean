@@ -1,8 +1,10 @@
 /-
 The peripheral gluing group of the satellite construction in X Section 3.1.
 -/
-import ExoticS4.Topology.Pi1.FreeBasis
-import Mathlib.Algebra.Group.Commute.Hom
+module
+
+public import ExoticS4.Topology.Pi1.FreeBasis
+public import Mathlib.Algebra.Group.Commute.Hom
 
 /-!
 # The satellite peripheral gluing group
@@ -16,6 +18,8 @@ The normal-generation argument explicitly uses that filling the first link merid
 the crossing-circle longitude, and that the two link meridians normally generate the link
 group. These are geometric input certificates, not consequences of linking number zero alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

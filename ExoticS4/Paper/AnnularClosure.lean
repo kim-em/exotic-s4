@@ -89,7 +89,8 @@ The existential quantifier permits constructing the signed disk data and this co
 together (F l.237–266). -/
 theorem exists_annularComparison (k : Type) [Field k] [CharZero k] :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
-  -- Scaffolding for the geometric construction of the common theory and its cut comparison.
+  -- Scaffolding for the common geometric cut, the transported moving cores and
+  -- augmented heart, and the radial closure comparison on this realization.
   sorry
 
 /-- The standalone annular existence assertion follows by forgetting the disk cut of
