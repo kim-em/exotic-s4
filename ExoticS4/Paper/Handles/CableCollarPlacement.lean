@@ -8,6 +8,8 @@ public import ExoticS4.Paper.Handles.CleavedCable
 public import ExoticS4.Lib.Strict.TwistedTracePlacement
 public import ExoticS4.Lib.Strict.TraceOrbitContraction
 public import ExoticS4.Lib.Strict.Adjunction
+public import ExoticS4.Lib.Homological.DGCat.BarBalance
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
 
 /-!
 # The pointed return under collar placement
@@ -152,6 +154,40 @@ theorem cableScalar_placement_rotation_boundary
   rw [← (Trace.equivariantPlacement Φ T F U η).comm_apply, GComplex.tensor_d_tmul,
     hz, tmul_zero, add_zero, cableScalar_rotation_boundary Φ b c hu hv hdu hdv,
     sub_tmul, map_sub]
+
+/-- The two contracted representatives of an even scalar act identically on
+the fractions once both placed actions are read on the unlocalized trace
+(X l.5888–5901). The denominator submonoid can contain joint tests in both
+ordinary squared traces. -/
+theorem cableScalar_placement_rotation_fractions
+    (T : DGFunctor D D) (U : DGFunctor E E) (F : DGFunctor (L.tensor D) E)
+    (η : (F.compFunctor (Φ.tensor T)).NatQuasiIso (U.compFunctor F))
+    (hu : u ∈ (L.Hom b c).deg (2 * i) q)
+    (hv : v ∈ (L.Hom c (Φ.obj b)).deg j r)
+    (hdu : (L.Hom b c).d u = 0) (hdv : (L.Hom c (Φ.obj b)).d v = 0)
+    {A M N : Type*} [CommRing A] [AddCommMonoid M] [Module A M]
+    [AddCommMonoid N] [Module A N]
+    [Module A (Trace.twistedComplex (Bimodule.diagonal D) T).H]
+    [Module A (Trace.twistedComplex (Bimodule.diagonal E) U).H]
+    (S : Submonoid A)
+    (locD : (Trace.twistedComplex (Bimodule.diagonal D) T).H →ₗ[A] M)
+    (locE : (Trace.twistedComplex (Bimodule.diagonal E) U).H →ₗ[A] N)
+    [IsLocalizedModule S locD] [IsLocalizedModule S locE] (left right : M →ₗ[A] N)
+    (hLeft :
+      let P := (Bimodule.diagonal L).twist Φ
+      ∀ z, left (locD z) = locE ((Trace.equivariantPlacement Φ T F U η).mapH₂
+        ((Trace.complex P).cls (Trace.insertZero P c ((P.left c).actL b c u v))
+          (Trace.d_actL_closed P c b hdu hdv)) z))
+    (hRight :
+      let P := (Bimodule.diagonal L).twist Φ
+      ∀ z, right (locD z) = locE ((Trace.equivariantPlacement Φ T F U η).mapH₂
+        ((Trace.complex P).cls (Trace.insertZero P b ((P.right b).actR b c v u))
+          (Trace.d_actR_closed P c b hdu hdv)) z)) : left = right := by
+  apply IsLocalizedModule.linearMap_ext S locD locE
+  refine LinearMap.ext fun z => (hLeft z).trans (Eq.trans ?_ (hRight z).symm)
+  have hc := Trace.cls_actL_eq_cls_actR ((Bimodule.diagonal L).twist Φ) c b hu hv hdu hdv
+  rw [show 2 * i * j = 2 * (i * j) by ring, Int.negOnePow_two_mul, Units.val_one, one_zsmul] at hc
+  exact congrArg (fun x => locE ((Trace.equivariantPlacement Φ T F U η).mapH₂ x z)) hc
 
 end Cyclicity
 
