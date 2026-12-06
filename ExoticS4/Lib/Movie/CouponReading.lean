@@ -117,7 +117,8 @@ def ofFilling (F : Filling H X o c) (hh : Continuous height) (a b : Fin F.n → 
     CouponAssembly (PastingBall.ofFilling F) c height a b :=
   let K := ⋃ i, (PastingBall.ofFilling F i).closedBall
   have hK : IsCompact K := isCompact_iUnion fun i =>
-    (isCompact_closedBall (0 : E4) 1).image_of_continuousOn (IsBallChart.continuousOn (F.isBallChart i))
+    (isCompact_closedBall (0 : E4) 1).image_of_continuousOn
+      (IsBallChart.continuousOn (F.isBallChart i))
   { exterior := CollaredSheet.ofFilling F Kᶜ hK.isClosed.isOpen_compl
     coupon := fun i =>
       { piece := CollaredSheet.ofFilling F (height ⁻¹' Ioo (a i) (b i)) (isOpen_Ioo.preimage hh)
