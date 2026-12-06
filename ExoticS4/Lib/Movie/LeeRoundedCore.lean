@@ -50,6 +50,30 @@ structure RoundedSplitCharts where
 
 namespace RoundedSplitCharts
 
+/-- Restrict a comparison with the model to the three closed regions on
+the actual core (F l.1299–1306). -/
+def ofCoreHomeomorph {S : SphericalCobordism source target}
+    (e : Core S.filling 1 ≃ₜ planarSurface 2) :
+    S.RoundedSplitCharts where
+  region j := e ⁻¹' pantsRegion j
+  closed_region j := (show IsClosed (pantsRegion j) by
+    fin_cases j <;> first
+      | exact isClosed_le (by fun_prop) (by fun_prop)
+      | exact isClosed_Icc.preimage (by fun_prop)).preimage e.continuous
+  cover := by rw [← preimage_iUnion, pantsRegion_cover, preimage_univ]
+  chart j := e.subtype fun _ => Iff.rfl
+  seam x y := e.injective.eq_iff
+
+/-- An injective planar reading of the compact core with the indicated
+two-hole image determines the closed charts and their seam equations.
+Compactness supplies continuity of all inverse coordinates (F l.1299–1306). -/
+def ofPlanarCoordinates {S : SphericalCobordism source target}
+    (p : C(Core S.filling 1, ℂ)) (injective : Function.Injective p)
+    (image : range p = planarSurface 2) : S.RoundedSplitCharts :=
+  letI := compactSpace_core S.filling 1
+  ofCoreHomeomorph ((p.continuous.isClosedEmbedding injective).isEmbedding.toHomeomorph.trans
+    (Homeomorph.setCongr image))
+
 variable {S} (C : S.RoundedSplitCharts)
 
 private theorem mem_some_region (x : Core S.filling 1) : ∃ j, x ∈ C.region j :=

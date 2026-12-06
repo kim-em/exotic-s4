@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Annular.IdentitySector
 public import ExoticS4.Lib.Annular.MatchingFoamCut
+public import ExoticS4.Lib.Strict.TraceComplex
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -102,6 +103,138 @@ theorem foamCut_zeroFeetUnit :
       (normalizedInsert hT r).f (zeroFeetUnitEquiv hT r 1).val :=
   (normalizedFoamCutMap_identity hT r r).trans
     (congrArg (normalizedInsert hT r).f (zeroFeetUnitEquiv_one hT r).symm)
+
+/-- The chain map from the scalar complex sending one to a specified closed
+bidegree-`(0,0)` cycle (X 4342–4343). -/
+def emptyScalarMap (C : GComplex k) (z : C.V) (hz : z ∈ C.deg 0 0) (hd : C.d z = 0) :
+    GComplex.Hom (GComplex.unit k) C where
+  f := LinearMap.toSpanSingleton k C.V z
+  comm := LinearMap.ext fun t => by
+    change k at t
+    change (0 : k) • z = C.d (t • z)
+    rw [map_smul, hd, smul_zero, zero_smul]
+  deg_le h q t ht := by
+    change k at t
+    by_cases hh : h = 0 ∧ q = 0
+    · obtain ⟨rfl, rfl⟩ := hh
+      exact Submodule.smul_mem _ t hz
+    · change t ∈ (if h = 0 ∧ q = 0 then ⊤ else ⊥ : Submodule k k) at ht
+      rw [ite_eq_right hh] at ht
+      obtain rfl := (Submodule.mem_bot k).1 ht
+      exact (Submodule.comap _ _).zero_mem
+
+/-- The positive zero-foot bar is the scalar complex on the named identity
+(X 4342–4343). -/
+def zeroFeetPositiveUnit : GComplex.Hom (GComplex.unit k) (complex hT r) :=
+  emptyScalarMap (complex hT r) (tensor _ (identityWord (matchingDisk hT r) r))
+    (identityTensor_mem_degree (C := matchingDisk hT r) r)
+    (identity_closed (matchingDisk hT r) r)
+
+/-- The scalar map agrees with the degree-zero basis identification (X 4342–4343). -/
+theorem zeroFeetPositiveUnit_apply (t : k) :
+    (zeroFeetPositiveUnit hT r).f t = (zeroFeetUnitEquiv hT r t).val := by
+  change t • tensor _ (identityWord (matchingDisk hT r) r) = _
+  rw [← zeroFeetUnitEquiv_one hT r]
+  have h : t • zeroFeetUnitEquiv hT r 1 = zeroFeetUnitEquiv hT r t := by
+    simpa only [smul_eq_mul, mul_one] using ((zeroFeetUnitEquiv hT r).map_smul t (1 : k)).symm
+  exact congrArg (fun v : (complex hT r).deg 0 0 => (v : (complex hT r).V)) h
+
+/-- The marked scalar comparison is bijective on the positive zero-foot bar's
+underlying module (X 4342–4343). -/
+theorem zeroFeetPositiveUnit_bijective : Function.Bijective (zeroFeetPositiveUnit hT r).f := by
+  have htop : (complex hT r).deg 0 0 = ⊤ := by
+    rw [eq_top_iff, ← (complex hT r).iSup_deg]
+    refine iSup_le fun p => ?_
+    by_cases hp : p = (0, 0)
+    · simp [hp]
+    · rw [show (complex hT r).deg p.1 p.2 = ⊥ from zeroFeet_chains hT r hp]
+      exact bot_le
+  constructor
+  · intro s t h
+    exact (zeroFeetUnitEquiv hT r).injective (Subtype.ext
+      ((zeroFeetPositiveUnit_apply hT r s).symm.trans
+        (h.trans (zeroFeetPositiveUnit_apply hT r t))))
+  · intro v
+    obtain ⟨t, ht⟩ := (zeroFeetUnitEquiv hT r).surjective
+      ⟨v, htop ▸ Submodule.mem_top⟩
+    exact ⟨t, (zeroFeetPositiveUnit_apply hT r t).trans (congrArg Subtype.val ht)⟩
+
+/-- The named empty foam identity in the actual normalized foam cut
+(X 4342–4343). -/
+def zeroFeetFoamCycle :
+    (Unreduced.relativeComplex (foamMatchingDisk (k := k) P r)).V :=
+  (Unreduced.relativeInsert (foamMatchingDisk (k := k) P r)).f
+    (tensor _ (identityWord (foamMatchingDisk (k := k) P r) r))
+
+/-- Include the scalar complex by the named empty foam identity in the normalized
+matching cut (X 4342–4343). -/
+def zeroFeetFoamUnit : GComplex.Hom (GComplex.unit k)
+    (Unreduced.relativeComplex (foamMatchingDisk (k := k) P r)) :=
+  emptyScalarMap _ (zeroFeetFoamCycle (k := k) (P := P) r)
+    ((Unreduced.relativeInsert _).deg_le 0 0
+      (identityTensor_mem_degree (C := foamMatchingDisk (k := k) P r) r))
+    (((Unreduced.relativeInsert _).comm_apply _).symm.trans
+      (congrArg (Unreduced.relativeInsert _).f
+        (identity_closed (foamMatchingDisk (k := k) P r) r) |>.trans (map_zero _)))
+
+/-- The scalar generator maps to the named empty foam cycle (X 4342–4343). -/
+theorem zeroFeetFoamUnit_one :
+    (zeroFeetFoamUnit (k := k) (P := P) r).f (1 : k) = zeroFeetFoamCycle (k := k) (P := P) r :=
+  one_smul k _
+
+include hT in
+/-- The normalized zero-foot foam bar has the cohomology of the scalar line,
+with generator the actual empty foam identity (X 4342–4343). -/
+theorem zeroFeetFoamUnit_quasiIso : (zeroFeetFoamUnit (k := k) (P := P) r).QuasiIso := by
+  have heq : (normalizedFoamCutMap hT r).comp (zeroFeetFoamUnit (k := k) (P := P) r) =
+      (normalizedInsert hT r).comp (zeroFeetPositiveUnit hT r) := by
+    apply GComplex.Hom.ext
+    apply LinearMap.ext
+    intro t
+    change k at t
+    let z : (complex hT r).V := tensor _ (identityWord (matchingDisk hT r) r)
+    let w := zeroFeetFoamCycle (k := k) (P := P) r
+    let F := (normalizedFoamCutMap hT r).f
+    let I := (normalizedInsert hT r).f
+    have h : F w = I z := (foamCut_zeroFeetUnit hT r).trans
+      (congrArg I (zeroFeetUnitEquiv_one hT r))
+    change F (t • w) = I (t • z)
+    exact (map_smul F t w).trans ((congrArg (t • ·) h).trans (map_smul I t z).symm)
+  have hn : Function.Bijective (normalizedInsert hT r).f :=
+    (Unreduced.normalizationEquiv (matchingDisk hT r)).symm.bijective
+  have hcomp : ((normalizedFoamCutMap hT r).comp (zeroFeetFoamUnit (k := k) (P := P) r)).QuasiIso :=
+    heq ▸ ((normalizedInsert hT r).comp (zeroFeetPositiveUnit hT r)).quasiIso_of_bijective
+      (hn.comp (zeroFeetPositiveUnit_bijective hT r))
+  constructor
+  · intro x y h
+    apply hcomp.1
+    simp only [GComplex.Hom.mapH_comp, h]
+  · intro y
+    obtain ⟨x, hx⟩ := hcomp.2 ((normalizedFoamCutMap hT r).mapH y)
+    exact ⟨x, (normalizedFoamCutMap_quasiIso hT r).1 (by
+      simpa only [GComplex.Hom.mapH_comp] using hx)⟩
+
+include hT in
+/-- A zero-foot sewing comparison that reads the marked empty foam cycle as the
+geometric identity gives the claimed scalar identification (X 4342–4343). -/
+theorem geometricEmptyUnit_quasiIso {D : DGCat k} (a : D.Obj)
+    (sew : GComplex.Hom (Unreduced.relativeComplex (foamMatchingDisk (k := k) P r)) (D.Hom a a))
+    (hsew : sew.QuasiIso) (mark : sew.f (zeroFeetFoamCycle (k := k) (P := P) r) = D.id a) :
+    (emptyScalarMap (D.Hom a a) (D.id a) (D.id_deg a) (D.id_closed a)).QuasiIso := by
+  have heq : sew.comp (zeroFeetFoamUnit (k := k) (P := P) r) =
+      emptyScalarMap (D.Hom a a) (D.id a) (D.id_deg a) (D.id_closed a) := by
+    apply GComplex.Hom.ext
+    apply LinearMap.ext
+    intro t
+    change k at t
+    change sew.f (t • zeroFeetFoamCycle (k := k) (P := P) r) = t • D.id a
+    rw [map_smul, mark]
+  rw [← heq]
+  let unit := zeroFeetFoamUnit (k := k) (P := P) r
+  have h : (sew.comp unit).mapH = sew.mapH.comp unit.mapH :=
+    LinearMap.ext (GComplex.Hom.mapH_comp sew unit)
+  rw [GComplex.Hom.QuasiIso, h]
+  exact hsew.comp (zeroFeetFoamUnit_quasiIso hT r)
 
 end ExoticS4.Gl2.Annular
 

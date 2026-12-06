@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Paper.AnnularClosure
+public import ExoticS4.Paper.AnnularComparisonData
 public import ExoticS4.Lib.Homological.DGCat.CohomologyBar
 public import ExoticS4.Lib.Lasagna.Ball
 public import ExoticS4.Lib.Strict.BarUnitTriangle
