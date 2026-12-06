@@ -77,7 +77,8 @@ def Reading.excision (r : B.Reading F) (reduce : ∀ x y, r.Reduction x y) : Mar
   compare := r.functor
   compare_obj := r.atEnds
   compare_ff x y := (r.place x y).quasiIso_of_reductions (r.differential x y)
-    (reduce x y).step (reduce x y).generators (reduce x y).span (reduce x y).source (reduce x y).target
+    (reduce x y).step (reduce x y).generators (reduce x y).span
+    (reduce x y).source (reduce x y).target
 
 /-- At the actual collared band, inserting the two independently chosen
 coefficients into the constructed excision evaluates the geometric

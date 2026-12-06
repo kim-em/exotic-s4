@@ -80,8 +80,8 @@ private theorem layer_degree (n : ℕ) (h q : ℤ) {x : (B n).V} (hx : x ∈ (B 
   | 0 => exact r.pair.deg_le h q hx
   | 1 => exact r.degree h q hx
   | 2 =>
-    simpa only [layer, faces, LinearMap.comp_apply, add_sub_cancel_right] using p.homotopy_deg (h := h + 1) (q := q)
-      (r.degree (h + 1) q (barOuter_deg M L 1 h q x hx))
+    simpa only [layer, faces, LinearMap.comp_apply, add_sub_cancel_right] using
+      p.homotopy_deg (h := h + 1) (q := q) (r.degree (h + 1) q (barOuter_deg M L 1 h q x hx))
   | _ + 3 => exact zero_mem _
 
 private theorem boundary_incl (projected : ∀ x, p.project.f (r.faces x) = 0)
@@ -112,7 +112,6 @@ theorem compatible (projected : ∀ x, p.project.f (r.faces x) = 0) :
   degree n a h q i j m t hm ht := r.layer_degree p n h q
     (layerGen_mem M (barT L n) a hm ht (by omega) (by omega))
   boundary w := r.boundary_incl p projected w.length _
-
 
 end FirstBankReading
 end ExoticS4.DGCat

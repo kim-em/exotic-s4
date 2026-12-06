@@ -51,8 +51,8 @@ private theorem erase_class {k : Type} [Field k] (K : GComplex k) (b : K.V)
       coord_dot, one_smul, sub_self]
   have killH : f.mapH (K.cls b hd) = 0 := (f.mapH_cls b hd).trans
     ((K.cls_eq_zero_iff_exists _ _).mpr ⟨0, (map_zero _).trans kill.symm⟩)
-  exact ⟨f, fun q _ hx => away (fun e => (by decide : (0 : ℤ) ≠ -1) (congrArg Prod.fst e)) hx, fixes, kill,
-    fun eqv => nonzero (eqv.1 (killH.trans (map_zero f.mapH).symm))⟩
+  exact ⟨f, fun q _ hx => away (fun e => (by decide : (0 : ℤ) ≠ -1) (congrArg Prod.fst e)) hx,
+    fixes, kill, fun eqv => nonzero (eqv.1 (killH.trans (map_zero f.mapH).symm))⟩
 
 private theorem no_incoming {k : Type} [Field k] (K : GComplex k) (hdeg : K.deg (-2) 2 = ⊥)
     (x : K.V) : K.proj (-1, 2) (K.d x) = 0 := by
