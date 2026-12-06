@@ -22,7 +22,7 @@ local notation "t[" n "]" => AdjoinRoot.root (X ^ n : K[X])
 
 /-- The one-step reduction uses the same quotient map as the represented jet
 group (X l.5620–5637). -/
-noncomputable def cuffTruncation (K : Type*) [Field K] (n : ℕ) :
+@[expose] noncomputable def cuffTruncation (K : Type*) [Field K] (n : ℕ) :
     AdjoinRoot (X ^ (n + 1) : K[X]) →ₐ[K] AdjoinRoot (X ^ n : K[X]) :=
   AdjoinRoot.algHomOfDvd K _ _ (pow_dvd_pow X n.le_succ)
 
