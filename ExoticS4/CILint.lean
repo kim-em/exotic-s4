@@ -349,6 +349,7 @@ import ExoticS4.Lib.Lasagna.Skein
 import ExoticS4.Lib.Lasagna.Sphere
 import ExoticS4.Lib.Lasagna.Surface
 import ExoticS4.Lib.Lasagna.Torus
+import ExoticS4.Lib.Movie.AmbientFragmentation
 import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
@@ -391,6 +392,7 @@ import ExoticS4.Lib.Movie.OrientationContinuity
 import ExoticS4.Lib.Movie.OrientationExact
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
 import ExoticS4.Lib.Movie.ProjectionBranch
 import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
@@ -549,6 +551,7 @@ import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
