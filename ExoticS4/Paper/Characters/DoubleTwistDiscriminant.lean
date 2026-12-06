@@ -137,13 +137,16 @@ private theorem natDegree_square_divisor_le_one {n : ℤ} (hn : n ≠ 0) {b : k}
   have hL0 : L ≠ 0 := by intro h; simp [h] at hdeg
   exact (natDegree_le_of_dvd (hgA.dvd_of_dvd_mul_left hL) hL0).trans hdeg.le
 
-/-- The normalized trace polynomial of an integer power has degree `|n|`. -/
-theorem natDegree_chebyshevC (n : ℤ) : (Chebyshev.C k n).natDegree = n.natAbs := by
-  let : Invertible (2 : k) := invertibleOfNonzero (by norm_num)
+omit [CharZero k] in
+/-- The normalized power-trace polynomial has degree `|n|` in odd characteristic
+as well as characteristic zero (X 1088–1090, 1507–1511). -/
+theorem natDegree_chebyshevC [NeZero (2 : k)] (n : ℤ) :
+    (Chebyshev.C k n).natDegree = n.natAbs := by
+  let : Invertible (2 : k) := invertibleOfNonzero (NeZero.ne 2)
+  have hhalf : (⅟(2 : k)) ≠ 0 := by rw [invOf_eq_inv]; exact inv_ne_zero (NeZero.ne 2)
   rw [Chebyshev.C_eq_two_mul_T_comp_half_mul_X,
-    ← map_ofNat (Polynomial.C : k →+* k[X]) 2, natDegree_C_mul (by norm_num),
-    natDegree_comp, Chebyshev.natDegree_T, natDegree_C_mul_X _ (by rw [invOf_eq_inv]; norm_num),
-    mul_one]
+    ← map_ofNat (Polynomial.C : k →+* k[X]) 2, natDegree_C_mul (NeZero.ne 2),
+    natDegree_comp, Chebyshev.natDegree_T, natDegree_C_mul_X _ hhalf, mul_one]
 
 private theorem degree_le_max_branch (n : ℤ) {a b : k} (hab : a ≠ b) :
     n.natAbs ≤ max (branch n a).natDegree (branch n b).natDegree := by
