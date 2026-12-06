@@ -33,8 +33,9 @@ namespace ExoticS4
 
 open CategoryTheory Matrix
 
-/-- **The annular theory** (nodes II.1-II.4, III.2-III.11). -/
-structure AnnularTheory (k : Type) [Field k] where
+/-- Core, surface, seam and pure-label data preceding reconstruction
+(X 1742–1961, 3931–3952, 4202–4222). -/
+structure AnnularCoreGeometry (k : Type) [Field k] where
   /-- The category of the solid torus, one colour, unlifted. -/
   Ann : DGCat k
   /-- The object `x^P` of parallel cores with signs `P` (`true` is the positive core `V`). -/
@@ -82,6 +83,9 @@ structure AnnularTheory (k : Type) [Field k] where
   prop_7_3 : ∀ a b, (Ann.Hom (pure a) (pure b)).CohGE 0 ∧
     Module.Finite k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) ∧
     Module.finrank k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) = if a = b then 1 else 0
+
+/-- **The annular theory** (nodes II.1-II.4, III.2-III.11). -/
+structure AnnularTheory (k : Type) [Field k] extends AnnularCoreGeometry k where
   /-- The realized augmented heart (X l.4202–4222, 4294–4314). -/
   heart : Annular.AugmentedHeart Ann (core []) (core [true])
   /-- The placement, degree-zero Hom test and filtered covers of Proposition 7.3

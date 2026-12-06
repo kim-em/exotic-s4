@@ -2,6 +2,8 @@
 
 III.3 / C9 remains at **TRL 2** on the geometric annulus. The three tests below are in decreasing order of geometric uncertainty. All local PASS results are Lean theorems. The first test also gives a counterexample to extracting coherent gluing from the current pairwise comparison field.
 
+[S3-05f](S3-05f-annular-realization.md) proves derived Yoneda and the zero and extension-cone tests in this localization. It assembles the marked comparison conditional on geometric realization, braided placement and the later reconstruction and radial data.
+
 ## 1. Gluing and augmentation on the powers and their summands
 
 **VERDICT — PASS on strict identity bands and homotopy summands, TRL 4. FAIL for the inference from pairwise quasi-isomorphisms, TRL 4. Geometric gluing remains open.**
