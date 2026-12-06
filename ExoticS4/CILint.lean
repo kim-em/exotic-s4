@@ -517,6 +517,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.PassageCone
 import ExoticS4.Lib.Gluing.SweepAlgebra.PlacedBend
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
+import ExoticS4.Lib.Gluing.SweepAlgebra.PrimaryJets
 import ExoticS4.Lib.Gluing.SweepAlgebra.SheetTranslation
 import ExoticS4.Lib.Gluing.SweepAlgebra.SignedBend
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
@@ -619,6 +620,7 @@ import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
 import ExoticS4.Lib.Homological.DGCat.TranslatedBar
 import ExoticS4.Lib.Homological.DGCat.WidthCounit
 import ExoticS4.Lib.Homological.DGCat.WidthDiagonal
+import ExoticS4.Lib.Homological.DGCat.WidthKanSewing
 import ExoticS4.Lib.Homological.DGCat.WidthPairing
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
@@ -1547,6 +1549,7 @@ import ExoticS4.Paper.Manifold.ProductBarThetaBand
 import ExoticS4.Paper.Manifold.ProductBarThetaBridge
 import ExoticS4.Paper.Manifold.ProductBarThetaWord
 import ExoticS4.Paper.Manifold.ProductBarTorus
+import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
 import ExoticS4.Paper.Manifold.SatelliteAnnulusComparison
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCorner
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
@@ -1668,6 +1671,7 @@ import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
+import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Paper.VacuumJointFractions
