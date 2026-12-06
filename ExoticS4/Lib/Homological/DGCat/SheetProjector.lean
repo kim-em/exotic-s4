@@ -11,7 +11,7 @@ and on both endpoint modules, once they read the normalized volume as the
 corresponding sign. This is the one-color interface used by the page proof.
 -/
 
-public section
+@[expose] public section
 
 namespace ExoticS4
 
@@ -66,6 +66,25 @@ theorem sheetProjector_coordinate {V W : Type} [AddCommGroup V] [Module k V]
     f (sheetProjector u χ x) = if χ = τ then f x else 0 := by
   cases χ <;> cases τ <;>
     simp [sheetProjector, h, ← two_smul k, smul_smul, mul_inv_cancel₀ h₂]
+
+open Classical in
+/-- The product in X l.8080–8086 acts by the test for agreement of the
+whole sign tuple on any coordinate where the normalized volumes are read
+as their prescribed signs. The formula works in the given order, and when
+the sheet actions commute it is independent of that order. -/
+theorem sheetProjector_product_coordinate {I V W : Type} [AddCommGroup V] [Module k V]
+    [AddCommGroup W] [Module k W] (h₂ : (2 : k) ≠ 0)
+    (u : I → Module.End k V) (f : V →ₗ[k] W) (χ τ : I → Bool)
+    (h : ∀ j x, f (u j x) = (if τ j then (1 : k) else -1) • f x)
+    (indices : List I) (x : V) :
+    f ((indices.map (fun j => sheetProjector (u j) (χ j))).prod x) =
+      if ∀ j ∈ indices, χ j = τ j then f x else 0 := by
+  induction indices with
+  | nil => simp
+  | cons j js ih =>
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, sheetProjector_coordinate h₂
+      (u j) f (χ j) (τ j) (h j)]
+    by_cases hj : χ j = τ j <;> simp [hj, ih]
 
 /-- An intertwining jointly injective pair identifies the kernel of either
 factor map with the kernel of the corresponding sheet action (X l.8081–8086). -/

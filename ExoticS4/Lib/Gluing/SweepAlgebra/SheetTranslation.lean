@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.TrivSqZeroExt.Basic
 public import Mathlib.RingTheory.Idempotents
 public import Mathlib.RingTheory.Nilpotent.Basic
 
@@ -43,5 +44,33 @@ theorem map_sheetProjector_of_reduction {A B B₀ : Type*} [Ring A] [Ring B] [Ri
     ⟨2, by simpa only [pow_two] using
       (hker (F p - q) (by rw [map_sub, hreduction, sub_self]))⟩
     (hcentral _).symm
+
+open TrivSqZeroExt in
+/-- Split scalar extension supplies the central lift in X l.8086–8087,
+even for a noncommutative cohomology ring. -/
+theorem commute_constant_sheet {A : Type*} [Ring A] {p : A}
+    (hp : ∀ x, Commute p x) (x : TrivSqZeroExt A A) :
+    Commute (inl p : TrivSqZeroExt A A) x := by
+  apply TrivSqZeroExt.ext
+  · exact (hp x.fst).eq
+  · simp only [snd_mul, fst_inl, snd_inl, smul_zero, add_zero, zero_add]
+    exact (hp x.snd).eq
+
+open TrivSqZeroExt in
+/-- A translation of a split extension which reduces to identity fixes the
+lifted sheet projector (X l.7737–7745, 8086–8087). -/
+theorem translation_fixes_constant_sheet {A : Type*} [Ring A]
+    (T : TrivSqZeroExt A A →+* TrivSqZeroExt A A) (hT : ∀ x, (T x).fst = x.fst)
+    {p : A} (hp : IsIdempotentElem p) (hc : ∀ x, Commute p x) :
+    T (inl p) = inl p := by
+  let r := (fstHom ℤ A A).toRingHom
+  have hi : IsIdempotentElem (inl p : TrivSqZeroExt A A) := hp.map (inlHom A A)
+  refine map_sheetProjector_of_reduction r (fun x hx => ?_) T hi hi
+    (commute_constant_sheet hc) (hT _)
+  change x.fst = 0 at hx
+  apply TrivSqZeroExt.ext
+  · simp [hx]
+  · simp [hx]
+
 
 end ExoticS4.SweepAlgebra
