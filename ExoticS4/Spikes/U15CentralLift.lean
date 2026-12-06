@@ -6,6 +6,14 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.RingTheory.Idempotents
 
+/-!
+# Central idempotents and square-zero reduction
+
+Diagonal reduction of upper triangular matrices gives the obstruction to
+central lifting. A central parameter supplies the stronger kernel condition
+used to lift central idempotents.
+-/
+
 @[expose] public section
 
 namespace ExoticS4.U15
