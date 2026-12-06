@@ -85,23 +85,24 @@ private theorem raw_d_wordOne (a b : C.Obj) {h q j r : ℤ} {f : (C.Hom b a).V}
   simp only [map_sub, map_neg, map_zsmul, ← sub_eq_add_neg, rawRightTail_apply]
   rfl
 
-private theorem raw_d_wordTwo (a b c : C.Obj) {f : (C.Hom b a).V} {g : (C.Hom c b).V}
-    {x : (C.Hom a c).V}
-    (hf : f ∈ (C.Hom b a).deg 0 0) (hg : g ∈ (C.Hom c b).deg 1 0)
-    (hx : x ∈ (C.Hom a c).deg 0 0) (hdf : (C.Hom b a).d f = 0)
-    (hdg : (C.Hom c b).d g = 0) (hdx : (C.Hom a c).d x = 0)
-    (hxf : C.compL b a c x f = 0) :
+private theorem raw_d_wordTwo_even_first (a b c : C.Obj) {qf j qg h qx : ℤ}
+    {f : (C.Hom b a).V} {g : (C.Hom c b).V} {x : (C.Hom a c).V}
+    (hf : f ∈ (C.Hom b a).deg 0 qf) (hg : g ∈ (C.Hom c b).deg j qg)
+    (hx : x ∈ (C.Hom a c).deg h qx) (hdf : (C.Hom b a).d f = 0)
+    (hdg : (C.Hom c b).d g = 0) (hdx : (C.Hom a c).d x = 0) :
     (rawComplex Δ).d (wordTwo a b c f g x) =
-      wordOne a c (C.compL c b a f g) x - wordOne a b f (C.compL a c b g x) := by
+      wordOne a c (C.compL c b a f g) x - wordOne a b f (C.compL a c b g x) -
+        wordOne b c g (C.compL b a c x f) := by
   let t := barGen C ((Bimodule.diagonal C).left a).obj b c g x
-  have ht : t ∈ (barT ((Bimodule.diagonal C).left a) 1 b).deg 0 0 :=
-    barGen_mem ((Bimodule.diagonal C).left a).obj b c (h₁ := 0) hg hx (by norm_num) (by norm_num)
+  have ht : t ∈ (barT ((Bimodule.diagonal C).left a) 1 b).deg (j - 1 + h) (qg + qx) :=
+    barGen_mem ((Bimodule.diagonal C).left a).obj b c
+      (h₁ := j - 1) (by simpa only [sub_add_cancel] using hg) hx rfl rfl
   have hdt : (barT ((Bimodule.diagonal C).left a) 1 b).d t = 0 := by
     change (barStep C ((Bimodule.diagonal C).left a).obj b).d t = _
     erw [barStep_d_gen, hdg, hdx]
     simp only [barGen, map_zero, LinearMap.zero_apply, neg_zero, sub_zero]
   have hsgn : (C.Hom b a).sgn f = f := by
-    simpa using (C.Hom b a).sgn_deg 0 0 f hf
+    simpa using (C.Hom b a).sgn_deg 0 qf f hf
   change (rawInternalComplex Δ).d (GComplex.sumIncl _ 2 (rawGen Δ 1 a b f t)) +
     rawBoundary Δ (GComplex.sumIncl _ 2 (rawGen Δ 1 a b f t)) = _
   rw [GComplex.sum_d_incl, rawGen_d, hdf, hdt, rawGen_zero_left, rawGen_zero_right,
@@ -119,8 +120,9 @@ private theorem raw_d_wordTwo (a b c : C.Obj) {f : (C.Hom b a).V} {g : (C.Hom c 
     erw [barFaceStep_gen, barMulL_gen, barFaceZero_gen, hsgn]
     rfl
   have htail : rawRightTail Δ b a 0 c x f = C.compL b a c x f := rfl
-  rw [hface, htail, hxf]
-  simp only [map_zero, smul_zero, neg_zero, add_zero, map_sub, wordOne, rawGen]
+  rw [hface, htail]
+  simp only [zero_mul, Int.negOnePow_zero, Units.val_one, one_smul, map_neg, map_add,
+    sub_eq_add_neg, wordOne, rawGen]
   rfl
 
 /-- The length-zero chain of the diagonal identity. -/
@@ -182,8 +184,8 @@ theorem ConeBlocks.primitive_spec (B : ConeBlocks X₁ Y K) :
       rawIdentity K - (rawIdentity X₁ + rawIdentity Y) := by
   rw [ConeBlocks.primitive, map_add, map_add,
     raw_d_wordOne K X₁ B.inclX_deg B.projX_deg, raw_d_wordOne K Y B.inclY_deg B.projY_deg,
-    raw_d_wordTwo K Y X₁ B.inclY_deg B.arrow_deg B.projX_deg
-      B.d_inclY B.d_arrow B.d_projX B.projX_inclY]
+    raw_d_wordTwo_even_first K Y X₁ B.inclY_deg B.arrow_deg B.projX_deg
+      B.d_inclY B.d_arrow B.d_projX, B.projX_inclY]
   have hy : (C.Hom Y K).sgn B.inclY = B.inclY := by
     simpa using (C.Hom Y K).sgn_deg 0 0 B.inclY B.inclY_deg
   simp only [B.d_inclX, B.d_inclY, B.d_projX, B.d_projY, hy,
@@ -356,5 +358,94 @@ theorem ConeBlocks.exterior_identity_triangle (B : ConeBlocks X₁ Y K) {X : C.O
     (map_sub (pushHom J).mapH _ _)
 
 end Exterior
+
+section MovingWire
+
+variable {S Q : C.Obj}
+
+/-- The named arrows in the common residue disk of X l.4430–4433. Here `Q` is
+the cone of the dot, `incl` and `proj` read its first summand, and `other` reads
+its second summand with the degree shift. The dots act on the straight strand
+and the first cone summand respectively. -/
+structure ResidueBead (S Q : C.Obj) where
+  incl : (C.Hom S Q).V
+  proj : (C.Hom Q S).V
+  other : (C.Hom S Q).V
+  dot : (C.Hom S S).V
+  cornerDot : (C.Hom Q Q).V
+  incl_deg : incl ∈ (C.Hom S Q).deg 0 0
+  proj_deg : proj ∈ (C.Hom Q S).deg 0 0
+  other_deg : other ∈ (C.Hom S Q).deg 1 (-2)
+  dot_deg : dot ∈ (C.Hom S S).deg 0 2
+  cornerDot_deg : cornerDot ∈ (C.Hom Q Q).deg 0 2
+  d_incl : (C.Hom S Q).d incl = C.compL S S Q other dot
+  d_proj : (C.Hom Q S).d proj = 0
+  d_other : (C.Hom S Q).d other = 0
+  d_dot : (C.Hom S S).d dot = 0
+  d_cornerDot : (C.Hom Q Q).d cornerDot = 0
+  proj_incl : C.compL S Q S proj incl = C.id S
+  proj_other : C.compL S Q S proj other = 0
+  cornerDot_other : C.compL S Q Q cornerDot other = 0
+  dot_proj : C.compL Q S S dot proj = C.compL Q Q S proj cornerDot
+
+variable (B : ResidueBead S Q)
+
+/-- The bead cycle in the raw trace, using the suspended bar slots before the
+cyclic coefficient. With coefficient-first words it is `e[] - l[Xe]`
+(X l.4413–4425, 4430–4433). -/
+def ResidueBead.rawCycle : RawChains Δ :=
+  wordZero Q (C.compL Q S Q B.incl B.proj) +
+    wordOne Q Q B.cornerDot (C.compL Q S Q B.other B.proj)
+
+/-- A primitive relating the bead cycle to the straight identity. The
+length-two terms keep the two placements of the dot distinct
+(X l.4430–4433). -/
+def ResidueBead.rawPrimitive : RawChains Δ :=
+  -wordOne S Q B.proj B.incl + wordTwo S S Q B.dot B.proj B.other -
+    wordTwo S Q Q B.proj B.cornerDot B.other
+
+/-- The internal term from the nonclosed inclusion is canceled by the
+length-two faces in the actual cyclic dg bar (X l.4430–4433). -/
+theorem ResidueBead.rawPrimitive_spec :
+    (rawComplex Δ).d B.rawPrimitive = B.rawCycle - rawIdentity S := by
+  rw [ResidueBead.rawPrimitive, map_sub, map_add, map_neg,
+    raw_d_wordOne S Q B.proj_deg B.incl_deg,
+    raw_d_wordTwo_even_first S S Q B.dot_deg B.proj_deg B.other_deg B.d_dot B.d_proj B.d_other,
+    raw_d_wordTwo_even_first S Q Q B.proj_deg B.cornerDot_deg B.other_deg
+      B.d_proj B.d_cornerDot B.d_other]
+  simp only [B.d_proj, B.d_incl, B.proj_incl, B.proj_other, B.cornerDot_other, B.dot_proj,
+    wordOne_zero_left, wordOne_zero_right, zero_mul, Int.negOnePow_zero, Units.val_one,
+    one_smul, neg_zero, add_zero, zero_add, ResidueBead.rawCycle, rawIdentity,
+    GComplex.sgn_deg _ _ _ _ B.proj_deg, sub_eq_add_neg, neg_add_rev, neg_neg]
+  abel
+
+/-- Sewing with the enriched coefficient carries the bead cycle to the
+straight identity up to the displayed primitive. The map is the normalized
+trace pushforward, so both chamber actions and the cyclic sign are retained
+(F l.263–266, 430–438; X l.4430–4433). -/
+theorem ResidueBead.sew_boundary {D : DGCat k} {P : Bimodule D D} {F : DGFunctor C D}
+    (J : Bimodule.Hom Δ ((P.restrictSource F).restrictTarget F)) :
+    (complex P).d ((pushHom J).f (normalize Δ B.rawPrimitive)) =
+      (show Chains P from (pushHom J).f (normalize Δ B.rawCycle)) -
+        insertZero P (F.obj S) ((J.app S S).f (C.id S)) := by
+  rw [← (pushHom J).comm_apply]
+  change (pushHom J).f ((complex Δ).d ((normalizeChainHom Δ).f B.rawPrimitive)) = _
+  rw [← (normalizeChainHom Δ).comm_apply, B.rawPrimitive_spec]
+  change (pushHom J).f (normalize Δ (B.rawCycle - rawIdentity S)) = _
+  simp only [map_sub, rawIdentity, normalize_wordZero, pushHom_insertZero]
+
+/-- The sewn bead and the actual core identity differ by a boundary whenever
+the seam comparison takes the straight insertion to the marked cylinder
+(F l.264–265; X l.4430–4435). -/
+theorem ResidueBead.sew_core_boundary {D E : DGCat k} {P : Bimodule D D}
+    {F : DGFunctor C D} {v : E.Obj}
+    (J : Bimodule.Hom Δ ((P.restrictSource F).restrictTarget F))
+    (close : GComplex.Hom (complex P) (E.Hom v v))
+    (mark : close.f (insertZero P (F.obj S) ((J.app S S).f (C.id S))) = E.id v) :
+    (E.Hom v v).d (close.f ((pushHom J).f (normalize Δ B.rawPrimitive))) =
+      close.f ((pushHom J).f (normalize Δ B.rawCycle)) - E.id v := by
+  rw [← close.comm_apply, B.sew_boundary J, map_sub, mark]
+
+end MovingWire
 
 end ExoticS4.Strict.Trace
