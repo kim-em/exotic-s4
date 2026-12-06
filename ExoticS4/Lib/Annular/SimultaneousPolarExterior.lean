@@ -123,7 +123,9 @@ variable {ι : Type*} (source : SourceCollars I M ι)
 A fixed physical bank has a fixed world marking. Its polar readings generally
 change when a centre moves, even for a stationary physical ray (F 397–398). -/
 structure Markings (n : ℕ) (ι : Type*) where
+  /-- Physical rays and their two prescribed tangent representatives. -/
   physical : TargetCollars 𝓘(ℝ,E) E ι
+  /-- Signed polar readings of the rays and tangent representatives, one for each input. -/
   radial : Fin n → TargetCollars J Y ι
 
 /-- F 315–324, 381–393. The prescribed complement with physical region and

@@ -142,6 +142,7 @@ theorem push_inverse (φ : Diff) (f : Readings I M n) :
       (polarDiffeomorph φ (a i)).toContMDiffMap
       (polarDiffeomorph φ.symm (φ (a i))).toContMDiffMap (polar_inverse φ (a i)) _)
 
+/-- Weak Whitney topology for the core and its two signed-polar tangent readings. -/
 local instance : TopologicalSpace (FramedCurveMaps I J M Y) :=
   inferInstanceAs (TopologicalSpace (_ × (Fin 2 → _)))
 
