@@ -283,8 +283,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    smooth knot exterior. TauCeti's knots are PD codes, so `H(K)` has to enter through an
    interface (`structure KnotBarPiece`: an open three-manifold with the genus-two boundary
    marking of X l.652-656 given by collar embeddings, and `π₁` generated as in (2.6)),
-   instantiated by `Σ₁,₁ × I` for the unknot and by the satellite construction of X l.926-963
-   for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
+   with the product bar `Σ₁,₁ × I` and the distinct knot-bar marking from the satellite
+   construction of X l.926-963 for `K(p)`. Attaching maps: on each attaching pair of pants the shear by a map `pants → S¹`
    with the boundary degrees `h_{ir}` of X l.636-648. `SeamData.sectionCoefficient` gives
    explicit integer coefficients; their eight Euler sums and all twelve match equations
    (including the exceptional match) are proved, and the cable matrix is proved to preserve
@@ -325,9 +325,15 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    both directions and equips `MarkedSurface` with a smooth atlas and the full annular and
    pants charts. `GenusTwoEuler.lean` proves singular Euler characteristic `−2` by the
    open cover by the two pants and three cuffs, with six half-cylinder overlap components.
-   `standardGenusTwoMarking` packages these results given an orientation of the surface.
-   The orientation certificate, geometric van Kampen comparison, and unknot and satellite
-   instances remain open.
+   `GenusTwoCuffOrientation.lean` shows that on each cuff half exactly one of the angle
+   and height directions reverses. With the opposite polar orientation on each cuff,
+   all six transitions preserve the complex orientation on the pants. The patch
+   orientations agree on overlaps and give `orientedGenusTwoMarking : GenusTwoMarking`.
+   `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
+   nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
+   trivial external word (X l.878–884, 959–963). The group isomorphism between these
+   models therefore cannot identify the external cuffs. The geometric product-bar
+   instance and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
