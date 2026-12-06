@@ -124,11 +124,13 @@ variable {I J : Type} (K : I → Cx A) (L : J → Cx B)
 mutual
 
 /-- Evaluate an input by applying the original linear functors entrywise. -/
+@[expose]
 def realizeLeft : LeftInput I J → Cx A
   | .input i => K i
   | .close y => (Cx.map G).obj (realizeRight y)
 
 /-- Evaluate a target with the indices and degrees of the original complex. -/
+@[expose]
 def realizeRight : RightInput I J → Cx B
   | .input j => L j
   | .place x => (Cx.map F).obj (realizeLeft x)
@@ -142,6 +144,7 @@ abbrev leftCategory : DGCat k := dgCatOn₀ (realizeLeft K L F G)
 abbrev rightCategory : DGCat k := dgCatOn₀ (realizeRight K L F G)
 
 /-- The left functor on actual matrix Homs, including non-closed chains. -/
+@[expose]
 def leftFunctor : DGFunctor (leftCategory (k := k) K L F G) (rightCategory K L F G) where
   obj := RightInput.place
   map x y := homComplexMap₀ F (realizeLeft K L F G x) (realizeLeft K L F G y)
@@ -149,6 +152,7 @@ def leftFunctor : DGFunctor (leftCategory (k := k) K L F G) (rightCategory K L F
   map_comp _ _ _ f g := F.mapMat_.map_comp f g
 
 /-- The right functor on the same enhancement. -/
+@[expose]
 def rightFunctor : DGFunctor (rightCategory (k := k) K L F G) (leftCategory K L F G) where
   obj := LeftInput.close
   map x y := homComplexMap₀ G (realizeRight K L F G x) (realizeRight K L F G y)
@@ -177,6 +181,20 @@ def normalizedAdjunction₀ (adj : F ⊣ G) :
   counit_natural y y' := counitMatrix_natural adj (realizeRight K L F G y) (realizeRight K L F G y')
   left_triangle x := unitMatrix_triangle adj (realizeLeft K L F G x)
   right_triangle y := counitMatrix_triangle adj (realizeRight K L F G y)
+
+/-- The normalized unit reads the original unit at each summand of the free input. -/
+theorem normalizedAdjunction₀_unit_entry (adj : F ⊣ G) (x : LeftInput I J)
+    (i : (realizeLeft K L F G x).X.ι) :
+    (normalizedAdjunction₀ (k := k) K L adj).unit x i i =
+      adj.unit.app ((realizeLeft K L F G x).X.X i) := by
+  simp [normalizedAdjunction₀, unitMatrix, diagonal]
+
+/-- The normalized counit reads the original counit at each target summand. -/
+theorem normalizedAdjunction₀_counit_entry (adj : F ⊣ G) (y : RightInput I J)
+    (i : (realizeRight K L F G y).X.ι) :
+    (normalizedAdjunction₀ (k := k) K L adj).counit y i i =
+      adj.counit.app ((realizeRight K L F G y).X.X i) := by
+  simp [normalizedAdjunction₀, counitMatrix, diagonal]
 
 end AdjunctionOn
 
