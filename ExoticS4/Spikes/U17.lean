@@ -115,10 +115,10 @@ theorem cuff45_counterexample {B : BarGroups} (pin : MatchedPin ℂ B) :
   exact ⟨fun h => hp.ne_zero (CharZero.neg_eq_self_iff.mp h),
     not_isUnit_after_localization v a hneg hp⟩
 
-/-- Remaining constructors for the R09 candidate once the cut evaluation and disk-to-annulus
+/-- Remaining constructors for a fixed ordered pair once the cut evaluation and disk-to-annulus
 comparison have been chosen (F l.275–280, X l.1752–1760, 8156–8173). Equalities here specify a
 common chain model. Using different models requires transporting their markings first. -/
-structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 13)
+structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotBarSphere p q)
     (pin : MatchedPin ℂ K.bars) (E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY)
     (A : AnnularTheory ℂ) (tie : AnnularComparison G.gl2 A) where
   /-- Each pin marking belongs to the same factor placed in the cut sphere (X l.1456–1461). -/
@@ -143,20 +143,22 @@ structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 1
   traceLocalization : PolygonTraceLocalization polygon
   finalComparison : FinalSewingComparison page
 
-variable {G : DerivedGluingTheory ℂ} {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+variable {p q : ℕ} {G : DerivedGluingTheory ℂ} {K : KnotBarSphere p q} {pin : MatchedPin ℂ K.bars}
     {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} {A : AnnularTheory ℂ}
     {tie : AnnularComparison G.gl2 A}
 
 /-- Assemble the original existential's inner record over this fixed theory (X l.8156–8180).
 The construction keeps the supplied polygon and page, including their pointed comparisons. -/
-def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionSetup G where
-  p₁ := 7
-  p₂ := 13
-  prime₁ := by decide
-  prime₂ := by decide
-  distinct := by decide
-  five_le₁ := by decide
-  five_le₂ := by decide
+def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
+    (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) (hp5 : 5 ≤ p) (hq5 : 5 ≤ q) :
+    DetectionSetup G where
+  p₁ := p
+  p₂ := q
+  prime₁ := hp
+  prime₂ := hq
+  distinct := hne
+  five_le₁ := hp5
+  five_le₂ := hq5
   lifts := C.lifts
   ordinary := C.ordinary
   loops := C.loops
@@ -177,9 +179,24 @@ def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionS
   polygon := C.polygon
   page := C.page
 
+/-- Historical (7,13) assembly regression, X l.8156–8173. -/
+def FixedConstructors.setup {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+    DetectionSetup G :=
+  C.setupAt (by decide) (by decide) (by decide) (by decide) (by decide)
+
+/-- The ordered periodic characteristic-zero candidate of U04, with local residue prime 41.
+All geometric and representation constructors remain explicit inputs (X l.442–446,
+1330–1331, 1359–1363). -/
+def FixedConstructors.periodicSetup {K : KnotBarSphere 279047 20173} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+    DetectionSetup G :=
+  C.setupAt (by norm_num1) (by norm_num1) (by decide) (by decide) (by decide)
+
 /-- On the independently specified cut evaluation the same map works for the empty
 filling and every nonempty insertion (X l.8156–8173). -/
-theorem FixedConstructors.marked_square (C : FixedConstructors G K pin E A tie) :
+theorem FixedConstructors.marked_square {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
+    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by

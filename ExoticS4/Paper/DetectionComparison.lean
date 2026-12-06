@@ -101,36 +101,24 @@ structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p�
     fillings ((1 : k) ⊗ₜ[ℚ] rational.cls F) =
       L.cls { F with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] F.label i) }
 
-/-- External vacuum words used by the existing sewing, X l.1998–2005. -/
-abbrev BarGroups.ExternalVacuumWord (B : BarGroups) :=
-  Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨
-    g = B.ext i ∨ g = (B.ext i)⁻¹}
+/-- The rational joint Laurent coefficient ring of the pin, before extending scalars
+(X l.1998–2024). Its variables have the designated external words and all orders. -/
+abbrev MatchedPin.vacuumFractions {B : BarGroups} (p : MatchedPin k B) :=
+  Localization (SweepAlgebra.oneColorDenominators
+    (fun w : ExternalPinWord B => (p.ρ w.1 w.2.val).val.trace ^ 2))
 
-/-- The rational test on joint degree-zero vacuum values, X l.2002–2024. -/
-noncomputable def MatchedPin.vacuumTest {B : BarGroups} (p : MatchedPin k B) :
-    MvPolynomial B.ExternalVacuumWord ℚ →ₐ[ℚ] k :=
-  MvPolynomial.aeval fun w => (p.ρ w.1 w.2.val).val.trace ^ 2
-
-/-- The rational localization acts on the specified vacuum Hom. The generator equation
-identifies its action with composition by the *localized geometric sweep* on every
-cohomology class. The cap actions below use that same endomorphism (X l.1998–2024). -/
+/-- Extend the actual vacuum sweep action to fractions and use the same endomorphisms
+on both caps (F l.3118–3158, X l.1998–2024). -/
 structure VacuumPinAction (S : VacuumSewing G K pin) where
-  /-- The common domain after inverting exactly the pin denominators over ℚ. -/
-  coefficients :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
-      Module.End k (S.R.Hom S.pt S.pt).H
-  generator : ∀ (w : K.bars.ExternalVacuumWord) x,
-    coefficients (algebraMap _ _ (MvPolynomial.X w : MvPolynomial _ ℚ)) x =
-      (S.R.comp S.pt S.pt S.pt).mapH₂
-        (S.locEnd.mapH ((S.eval.face.C.Hom S.eval.face.vacObj S.eval.face.vacObj).cls
-          (S.sweeps.vacValue (S.extWord w.1 w.2.val))
-          (S.sweeps.vacValue_closed _))) x
+  coefficients : pin.vacuumFractions →+* Module.End k (S.R.Hom S.pt S.pt).H
+  extends_action : ∀ d : MvPolynomial (ExternalPinWord K.bars × ℤ) ℚ,
+    coefficients (algebraMap _ _ d) = S.vacuumAction (MvPolynomial.map (algebraMap ℚ k) d)
   /-- The two cap actions of a fraction use its value on the vacuum identity. -/
   rightAction :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
+    pin.vacuumFractions →+*
       Module.End k (S.N.obj S.pt).H
   leftAction :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
+    pin.vacuumFractions →+*
       Module.End k (S.Kmod.obj S.pt).H
   right_eq : ∀ d x, rightAction d x = (S.N.act S.pt S.pt).mapH₂ x
     (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _)))
