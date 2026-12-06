@@ -41,7 +41,7 @@ theorem isDomain_pinSlice_baseChange {B C F E : Type*} [Field B] [Finite B]
   exact he.isDomain e
 
 private theorem functionField_of_finite_polynomial {k D F : Type*} [Field k]
-    [CommRing D] [IsDomain D] [Algebra k D] [Algebra.FiniteType k D]
+    [CommRing D] [Algebra k D] [Algebra.FiniteType k D]
     [Field F] [Algebra k F] [Algebra D F] [IsScalarTower k D F] [IsFractionRing D F]
     (j : k[X] →ₐ[k] D) (hj : Function.Injective j) (hfin : j.Finite) : IsFunctionField k F := by
   let : Algebra k[X] D := j.toRingHom.toAlgebra
@@ -67,7 +67,7 @@ noncomputable abbrev pinSliceModel (k F : Type*) [Field k] [Field F] [Algebra k 
   integralClosure (Algebra.adjoin (algebraicClosure k F) {t}) F
 
 private theorem normalized_slice_model {k D F : Type*} [Field k] [Finite k]
-    [CommRing D] [IsDomain D] [Algebra k D] [Algebra.FiniteType k D]
+    [CommRing D] [Algebra k D] [Algebra.FiniteType k D]
     [Field F] [Algebra k F] [Algebra D F] [IsScalarTower k D F] [IsFractionRing D F]
     (j : k[X] →ₐ[k] D) (hj : Function.Injective j) (hfin : j.Finite) :
     let B := algebraicClosure k F
@@ -114,7 +114,7 @@ private theorem normalized_slice_model {k D F : Type*} [Field k] [Finite k]
 set_option maxHeartbeats 800000 in
 -- The normalized subalgebra carries several nested scalar towers.
 private theorem normalized_slice_with_charts {k D F ι : Type*} [Field k] [Finite k]
-    [CommRing D] [IsDomain D] [Algebra k D] [Algebra.FiniteType k D]
+    [CommRing D] [Algebra k D] [Algebra.FiniteType k D]
     [Field F] [Algebra k F] [Algebra D F] [IsScalarTower k D F] [IsFractionRing D F]
     [Finite ι] (j : k[X] →ₐ[k] D) (hj : Function.Injective j) (hfin : j.Finite)
     (f : ι → D) (hf : ∀ i, Transcendental k (f i)) :

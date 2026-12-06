@@ -27,7 +27,7 @@ noncomputable def PinTraceChart.degree (c : PinTraceChart B s f) : ℕ :=
 open scoped Classical in
 /-- Every fiber on the common open is bounded by the rank of its trace chart at
 all field-valued trace values, even if the trace is inseparable (X l.1539–1541). -/
-theorem PinTraceChart.card_fiber_le (c : PinTraceChart.{u,v,w} B s f) {E : Type w} [Field E]
+theorem PinTraceChart.card_fiber_le (c : PinTraceChart.{u, v, w} B s f) {E : Type w} [Field E]
     [Algebra B E] (points : Finset (Localization.Away s →ₐ[B] E)) (a : E) :
     (points.filter (fun x ↦ x (algebraMap A (Localization.Away s) f) = a)).card ≤ c.degree := by
   let : Algebra B[X] c.ring := (aeval c.coordinate : B[X] →ₐ[B] c.ring).toRingHom.toAlgebra
@@ -62,7 +62,7 @@ The points are evaluations of the whole slice open, so they retain the matrix
 and cycle coordinates of the original pin under the specialization map. -/
 theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
     [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A)
-    (chart : ∀ i, PinTraceChart.{0,0,0} B s (trace i)) (g R : ℕ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i)) (g R : ℕ)
     (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R) :
     ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
       (Fintype.card E : ℝ) / 2 + 1 ≤

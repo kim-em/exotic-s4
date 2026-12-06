@@ -20,7 +20,7 @@ namespace ExoticS4.Characters.Marking
 
 open Polynomial TauCeti
 
-private theorem exists_trace_chart {B A : Type*} [Field B] [CommRing A] [IsDomain A]
+private theorem exists_trace_chart {B A : Type*} [Field B] [CommRing A]
     [Algebra B A] [Algebra.FiniteType B A] {f : A} (hf : Transcendental B f)
     (halg : letI := (aeval f : B[X] →ₐ[B] A).toRingHom.toAlgebra
       Algebra.IsAlgebraic B[X] A) :
@@ -56,7 +56,7 @@ private theorem exists_trace_chart {B A : Type*} [Field B] [CommRing A] [IsDomai
     change x (a p * b) = y (a p * b) at h
     exact mul_left_cancel₀ hx (by simpa only [map_mul, ← hd] using h)
 
-private theorem algebraic_over_trace {B A F : Type*} [Field B] [CommRing A] [IsDomain A]
+private theorem algebraic_over_trace {B A F : Type*} [Field B] [CommRing A]
     [Algebra B A] [Field F] [Algebra B F] (hF : IsFunctionField B F)
     (e : A →ₐ[B] F) (he : Function.Injective e) {f : A}
     (hf : Transcendental B f) :
@@ -87,7 +87,9 @@ private theorem algebraic_over_trace {B A F : Type*} [Field B] [CommRing A] [IsD
 `D(s)` can be restricted to the chart without identifying distinct evaluations. -/
 structure PinTraceChart (B : Type*) {A : Type*} [Field B] [CommRing A] [Algebra B A]
     (s f : A) where
+  /-- The finite subalgebra generated over the trace by the scaled affine generators. -/
   ring : Subalgebra B A
+  /-- The element to which the polynomial variable maps. -/
   coordinate : ring
   coordinate_eq : (coordinate : A) = f
   finite_free : letI := (aeval coordinate : B[X] →ₐ[B] ring).toRingHom.toAlgebra
