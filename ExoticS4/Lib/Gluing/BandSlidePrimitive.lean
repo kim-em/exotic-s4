@@ -21,8 +21,11 @@ variable {k : Type} [CommRing k] {C : DGCat k}
 /-- Inserting a chain in a marked slot and inserting a primitive there use
 different signs. The latter takes its boundary to the former (F 2750–2753). -/
 structure BarSlot (A B : GComplex k) where
+  /-- Place the active entry among the fixed spectators. -/
   insert : A.V →ₗ[k] B.V
+  /-- Place a bounding chain with the suspension and spectator signs. -/
   primitive : A.V →ₗ[k] B.V
+  /-- The signed insertion bounds the ordinary insertion of the differential. -/
   boundary : ∀ x, B.d (primitive x) = insert (A.d x)
 
 namespace BarSlot
