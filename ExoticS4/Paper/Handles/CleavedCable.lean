@@ -63,7 +63,8 @@ noncomputable def cableUnitOfTrace {D : DGCat k} (T : DGFunctor D D) (e : D.Obj)
     (read : GComplex.Hom (Trace.twistedComplex (diagonal D) T) (cable.obj j)) :
     (J.yoneda j).Hom cable :=
   cable.ofElement j (read.f (cableTracePoint T e emptyReturn))
-    ((read.comm_apply _).symm.trans (by rw [cableTracePoint_closed T e emptyReturn closed, map_zero]))
+    ((read.comm_apply _).symm.trans
+      (by rw [cableTracePoint_closed T e emptyReturn closed, map_zero]))
     (read.deg_le 0 0 (cableTracePoint_deg T e emptyReturn degree))
 
 /-- The regular source identity maps to the marked trace point
