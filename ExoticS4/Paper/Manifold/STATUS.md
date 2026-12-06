@@ -402,8 +402,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    fundamental group using the cover by the two open cylinders. The positive coordinate
    circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
    boundary with the commutator of this basis and moves it by a based radial homotopy to
-   a small square around the puncture. The collared genus-two end of the product bar
-   and the geometric knot-bar instances, including `K(1)`, remain open.
+   a small square around the puncture. `ProductBarCore.lean` constructs the compact rounded
+   regular domain with equation `t² + 1/2 ≤ 2 + Re(u) + Re(v)` and a smooth collar of its
+   whole boundary. The open interior is a product over the cut torus, and the positive
+   and negative sheets of the boundary each project homeomorphically to that cut torus.
+   In half-angle coordinates around the missing point the cut is a round disk and the
+   zero-height locus is the external circle. The identification of this collar with the
+   marked pants charts and based cuffs, and the geometric knot-bar instances including
+   `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
