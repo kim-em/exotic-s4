@@ -21,10 +21,12 @@ open scoped ContDiff Manifold
 
 namespace ExoticS4.KnotBar
 
-local instance : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
+/-- Read the corner-filled atlas on its underlying open-gluing type. -/
+local instance aEndOSpaceCharted : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
   inferInstanceAs (ChartedSpace (ℂ × ℂ) OSpace)
 
-local instance : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenGlue fillGlue) :=
+/-- Use the smooth structure of the corner-filled atlas on the open gluing. -/
+local instance aEndOSpaceManifold : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenGlue fillGlue) :=
   inferInstanceAs (IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ OSpace)
 
 /-- The framed isotopy obtained by integrating the finite disk comparison and
@@ -117,6 +119,7 @@ private theorem aEnd_affine_notMem {a r w : ℂ} (hr : r ^ 2 = w) (hw : w ≠ 0)
 def aEndBlockAChart (K : AEndFramedIsotopy) : OpenPartialHomeomorph blockA (ℂ × ℂ) :=
   (aEndFirstCoordinates K).subtypeRestr inferInstance
 
+/-- The A-end coordinates restricted to the second punctured slit block. -/
 def aEndBlockBChart (K : AEndFramedIsotopy) : OpenPartialHomeomorph blockB (ℂ × ℂ) :=
   (aEndSecondCoordinates K).subtypeRestr inferInstance
 

@@ -89,14 +89,17 @@ def aEndLower : TopologicalSpace.Opens ℂ :=
   ⟨{w | 1 < ‖w‖ ∧ w.im < 0}, (isOpen_lt continuous_const continuous_norm).inter
     (isOpen_lt Complex.continuous_im continuous_const)⟩
 
+/-- The upper A-end domain of the first slit block. -/
 def aEndUpper : TopologicalSpace.Opens ℂ :=
   ⟨{w | 1 < ‖w‖ ∧ 0 < w.im}, (isOpen_lt continuous_const continuous_norm).inter
     (isOpen_lt continuous_const Complex.continuous_im)⟩
 
+/-- The left A-end domain of the second slit block. -/
 def aEndLeft : TopologicalSpace.Opens ℂ :=
   ⟨{w | 1 < ‖w‖ ∧ w ∈ baseB ∧ w.re < 1 / 2}, (isOpen_lt continuous_const continuous_norm).inter
     (isOpen_baseB.inter (isOpen_lt Complex.continuous_re continuous_const))⟩
 
+/-- The right A-end domain of the second slit block. -/
 def aEndRight : TopologicalSpace.Opens ℂ :=
   ⟨{w | 1 < ‖w‖ ∧ w ∈ baseB ∧ 1 / 2 < w.re}, (isOpen_lt continuous_const continuous_norm).inter
     (isOpen_baseB.inter (isOpen_lt continuous_const Complex.continuous_re))⟩
@@ -109,10 +112,13 @@ def aEndConstantTwist (c : ℂ) (θ : ℝ) : AEndPlaneMotion ℝ :=
 theorem aEndConstantTwist_apply (c : ℂ) (θ s : ℝ) (z : ℂ) :
     (aEndConstantTwist c θ).atTime s z = twist c θ twistProfile z := rfl
 
+/-- The positive right half-twist used to restore the original puncture labels. -/
 def aEndRightTwist : AEndPlaneMotion ℝ := aEndConstantTwist 2 Real.pi
 
+/-- The inverse full twist used after the clockwise lower-right crossing. -/
 def aEndInverseFull : AEndPlaneMotion ℝ := aEndConstantTwist 2 (-(2 * Real.pi))
 
+/-- The inverse half-twist used after the clockwise lower-left crossing. -/
 def aEndInverseHalf : AEndPlaneMotion ℝ := aEndConstantTwist 0 (-Real.pi)
 
 /-- The lower first sector reads the inverse full twist; both left sides after
@@ -120,6 +126,7 @@ crossing the lower-left overlap read the clockwise return (X l.473–495). -/
 def aEndLowerMotion (K : AEndFramedIsotopy) : AEndPlaneMotion ℝ :=
   (K.motion.trans aEndRightTwist).trans aEndInverseFull
 
+/-- The corrected fiber motion after both lower crossings. -/
 def aEndLeftMotion (K : AEndFramedIsotopy) : AEndPlaneMotion ℝ :=
   (aEndLowerMotion K).trans aEndInverseHalf
 
