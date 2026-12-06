@@ -46,6 +46,7 @@ import ExoticS4.Lib.Annular.TraceSpecialization
 import ExoticS4.Lib.Annular.UnreducedChains
 import ExoticS4.Lib.Annular.WireAssembly
 import ExoticS4.Lib.Annular.WirePoint
+import ExoticS4.Lib.ArcGroup.ArcPresentation
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
 import ExoticS4.Lib.ArcGroup.CobracketCocycle
@@ -853,6 +854,7 @@ import ExoticS4.Lib.Movie.PoleExteriorSeparation
 import ExoticS4.Lib.Movie.PoleFramingComparison
 import ExoticS4.Lib.Movie.PoleGermComparison
 import ExoticS4.Lib.Movie.PoleMeridian
+import ExoticS4.Lib.Movie.PoleMeridianProjection
 import ExoticS4.Lib.Movie.PolePath
 import ExoticS4.Lib.Movie.PolePlacement
 import ExoticS4.Lib.Movie.PoleReading
@@ -895,6 +897,7 @@ import ExoticS4.Lib.Movie.ReadingBallOverlap
 import ExoticS4.Lib.Movie.ReadingFlagSource
 import ExoticS4.Lib.Movie.ReadingOverlap
 import ExoticS4.Lib.Movie.ReadingProductCollars
+import ExoticS4.Lib.Movie.ReadingSphereCollar
 import ExoticS4.Lib.Movie.RealizedCutJoins
 import ExoticS4.Lib.Movie.RegularFillingSlab
 import ExoticS4.Lib.Movie.RegularLevels
@@ -1106,6 +1109,7 @@ import ExoticS4.Paper.Handles.CuffJetLeading
 import ExoticS4.Paper.Handles.CuffMarking
 import ExoticS4.Paper.Handles.JetTelescope
 import ExoticS4.Paper.Handles.MarkedDisk
+import ExoticS4.Paper.Handles.MatchedArcs
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.ProjectiveCuffDensity
 import ExoticS4.Paper.Handles.Relative
@@ -1181,6 +1185,7 @@ import ExoticS4.Paper.Manifold.FiberWinding
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
+import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
 import ExoticS4.Paper.Manifold.FourPlatExteriorRetract
 import ExoticS4.Paper.Manifold.FourPlatLink
 import ExoticS4.Paper.Manifold.FourPlatTwistBox
