@@ -295,7 +295,7 @@ The audit concerns the actual current clips, not inferred geometric completeness
 | MM4 | Same-site R2 removal/insertion uses one exact bigon. Retained-cut bending and contraction are explicitly specified; they do not identify a different event placement. |
 | MM5 | Fixed braid words avoid recuts for the named R3/inverse formal clips. No evaluator/comparison or general planar-variant proof is supplied by these clips. |
 | MM6 | No full clip: overlapping R2/R3 placements and common intermediate scenes still need construction; net R2 count zero does not eliminate this obligation. |
-| MM7 | Essential recuts exposed by #299. #312 gives concrete returning-arc programs, exact e2 vertex tables and e3; e1/e2 chain assembly, actual geometric paths and the two-entry composite test remain. |
+| MM7 | #339 proves e1/e2 signed chain assembly and the complete two-entry test for the #312 candidate: the actual raw composite is exactly minus identity. Geometric orientation/normalization and actual framed paths remain; no positive certificate. |
 | MM8 | No full clip: the curl/R2/R3 placements require common presentations and witnesses; the event word's balanced R2 count proves no sufficiency. |
 | MM9 | Only local R2 coefficients/bent tests are proved. The overlapping one-/three-crossing presentations and their recuts remain; a same-site round trip is not this move. |
 | MM10 | No full eight-R3 clip. Six-crossing/four-strand intermediate scenes and all placement cylinders remain; a braid-only equivalence is insufficient. |
@@ -312,10 +312,11 @@ subdivisions on the first curl's true returning arc, followed by
 quantum offset +1 (`returningRecut`, `first_vertex`, `second_vertex`). The second
 R1 target has exactly the retained-left-cut antiparallel bigon vertices
 (`e2_vertex`). The final shifted matching equals the initial strand
-(`final_complex`, constructed `e3`). These verified finite tables are progress
-beyond #299's unspecified e1/e2 input, but not their chain-square assembly or a
-full movie. Neither MM7 nor MM9 is DONE, and #256/#269's homotopy tests are not
-claimed to have been applied to an unconstructed clip.
+(`final_complex`, constructed `e3`). #339 now assembles e1/e2 against the actual
+signed differentials and evaluates the raw composite. Both entries are −1; the
+complete #269 strand test proves exact minus identity. This candidate is not a
+positive MM7 certificate. Actual oriented normalization and framed paths remain;
+MM9's three-crossing overlap is still unconstructed. See `MM7-phase.md`.
 
 No new admission or axiom is introduced. The generic `CubeRecut.edge` and GM
 geometric witness are explicit input obligations; the crossing subdivision
