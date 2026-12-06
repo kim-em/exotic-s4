@@ -679,6 +679,43 @@ private theorem normalized_col_exact (n : ℕ) {t : ℤ} (ht : t ≠ 0) :
       (congrFun hd a)
 
 include R in
+/-- A normalized degree-zero slide with zero projected object maps has a
+normalized primitive in the product end (F l.1334–1354). -/
+theorem normalized_exists_primitive_of_project_zero
+    {φ : (normalizedTower U V hC).Tot}
+    (hφ : φ ∈ (normalizedTower U V hC).totDeg 0)
+    (hD : (normalizedTower U V hC).D φ = 0)
+    (hp : ∀ a, (R.retract a a).project.f (φ 0 a) = 0) :
+    ∃ ψ ∈ (normalizedTower U V hC).totDeg (-1), (normalizedTower U V hC).D ψ = φ := by
+  exact
+    let T := normalizedTower U V hC
+    let y := columnHomotopy U V hC R 0 (φ 0)
+    have hy : y ∈ T.deg 0 (-1) :=
+      ⟨columnHomotopy_deg U V hC R 0 (t := 0) (hφ 0).1, fun _ _ => Submodule.mem_top⟩
+    have hd : T.d 0 (φ 0) = 0 := (T.D_zero φ).symm.trans (congrFun hD 0)
+    have hdy : T.d 0 y = φ 0 := funext fun a =>
+      (R.retract a a).primitive (congrFun hd a) (hp a)
+    (T.exists_primitive_of_zeroth hφ hD
+      (fun s hs => normalized_col_exact U V hC R s (by omega)) hy hdy).imp
+      (fun _ h => ⟨h.1, h.2.1⟩)
+
+include R in
+/-- Two normalized extensions of the same nonempty prefix are homotopic
+relative to every column of that prefix (F l.1334–1354). -/
+theorem normalized_exists_primitive_rel_prefix
+    {φ : (normalizedTower U V hC).Tot}
+    (hφ : φ ∈ (normalizedTower U V hC).totDeg 0)
+    (hD : (normalizedTower U V hC).D φ = 0)
+    {m : ℕ} (hm : 0 < m) (hzero : ∀ s < m, φ s = 0) :
+    ∃ ψ ∈ (normalizedTower U V hC).totDeg (-1), (normalizedTower U V hC).D ψ = φ ∧
+      ∀ s < m, ψ s = 0 := by
+  exact (normalizedTower U V hC).exists_extension (n := -1) (ψ₀ := 0) (m := m)
+    hφ hD (fun _ _ => zero_mem _)
+    (fun s hs => (congrFun (map_zero (normalizedTower U V hC).D) s).trans
+      (hzero s hs).symm)
+    (fun s hs => normalized_col_exact U V hC R s (by omega))
+
+include R in
 /-- Every normalized compatible finite prefix extends. In particular the
 length-two choice may be specified when its global prefix equations are
 known (F l.1334–1354). -/
