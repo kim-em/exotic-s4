@@ -3,8 +3,10 @@ module
 public import ExoticS4.Lib.Movie.BallMovieAtlas
 import ExoticS4.Lib.Movie.BallChartMotion
 public import ExoticS4.Lib.Movie.PolePlacement
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import TauCeti.Analysis.InnerProductSpace.LinearIsometry
 import TauCeti.Analysis.InnerProductSpace.Reflection
+import TauCeti.Geometry.Manifold.Sard.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 
 /-!
@@ -33,6 +35,24 @@ structure ReadingRotation where
 namespace ReadingRotation
 
 variable (R : ReadingRotation)
+
+/-- Every frame along the path preserves the original ball orientation
+(F l.585–598). Its determinant starts positive and cannot vanish. -/
+theorem det_pos (t : ℝ) : 0 < LinearMap.det (R.frame t).toLinearEquiv.toLinearMap := by
+  let d := fun s => LinearMap.det (R.frame s).toLinearEquiv.toLinearMap
+  have hf : ContDiff ℝ ∞ (fun s => (R.frame s).toContinuousLinearEquiv.toContinuousLinearMap) :=
+    contDiff_clm_apply_iff.mpr (fun _ => R.smooth.comp (contDiff_id.prodMk contDiff_const))
+  have hd : Continuous d := ContinuousLinearMap.continuous_det.comp hf.continuous
+  have h₀ : 0 ≤ d 0 := by simp [d, R.initial]
+  by_contra! h
+  obtain ⟨s, hs⟩ := intermediate_value_univ₂ hd (continuous_const (y := (0 : ℝ))) h h₀
+  exact (LinearEquiv.det (R.frame s).toLinearEquiv).ne_zero ((LinearEquiv.coe_det _).trans hs)
+
+/-- An admissible oriented reading ball stays an oriented ball at every time
+along the chosen frame path (F l.585–598). -/
+theorem reframe_chart {X : ClosedSmooth4} {o : X.Orientation} {β : E4 → X}
+    (hβ : IsBallChart o β) (s : ℝ) : IsBallChart o (β ∘ R.frame s) :=
+  isBallChart_reframe hβ (R.frame s) (R.det_pos s)
 
 /-- Any prescribed positive orthogonal endpoint (determinant one) is
 reachable in the *unrestricted* frame space with stationary end bands.
@@ -201,6 +221,63 @@ theorem pole_equation_eq_shell {a b : ℝ} (ha : 1 ≤ a) (hab : a < b)
   (congrArg (L.toSurfaceData.map (R.slice a b t).toEquiv).f
     (R.slice_pole_lift ha hab p t w).symm).trans
     (R.normal_transport L.toSurfaceData a b t ((R.polePlacement J).lift p (t, w)))
+
+/-- Reference poles whose prescribed frame path hits the physical link
+form a null set. The whole inverse sweep is the image of a two-dimensional
+manifold in the three-sphere (F l.590–598). -/
+theorem isNullSet_bad_poles (L : FramedLink) :
+    IsNullSet (𝓡 3) {p : sphere (0 : E4) 1 | ∃ s : ℝ, R.frame s p ∈ linkSupport L} :=
+  letI := framedLinkChartedSpace L
+  letI := isManifold_framedLink L
+  let point := fun x : linkSupport L => (⟨x.val, x.property.2⟩ : sphere (0 : E4) 1)
+  have hp : ContMDiff 𝓘(ℝ, Fin 1 → ℝ) (𝓡 3) ∞ point :=
+    (isSmoothEmbedding_framedLink L).contMDiff.codRestrict_sphere (fun x => x.property.2)
+  let sweep := fun z : ℝ × linkSupport L => (R.frame z.1).symm.unitSphereEquiv (point z.2)
+  have hs : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Fin 1 → ℝ)) (𝓡 3) ∞ sweep :=
+    contMDiff_unitSphereEquiv_apply (R := fun t => (R.frame t).symm)
+      R.smooth.linearIsometryEquiv_symm_apply contMDiff_fst (hp.comp contMDiff_snd)
+  (hs.mdifferentiable (by simp) |>.isNullSet_range_of_finrank_lt_finrank (by simp)).mono
+    (fun p ⟨s, hx⟩ => ⟨(s, ⟨_, hx⟩), Subtype.ext
+      ((LinearIsometryEquiv.coe_unitSphereEquiv_apply _ _).trans ((R.frame s).symm_apply_apply p))⟩)
+
+/-- A dense set of common reference poles works for all the input links
+of a filling, throughout the prescribed path. Each link can even have its
+own frame path (F l.590–598). -/
+theorem dense_common_poles {ι : Type*} [Countable ι] (frames : ι → ReadingRotation)
+    (links : ι → FramedLink) : Dense {p : sphere (0 : E4) 1 |
+      ∀ i s, (frames i).frame s p ∉ linkSupport (links i)} :=
+  let bad := fun i =>
+    {p : sphere (0 : E4) 1 | ∃ s : ℝ, (frames i).frame s p ∈ linkSupport (links i)}
+  have hd : Dense (⋃ i, bad i)ᶜ :=
+    (IsNullSet.iUnion (fun i => (frames i).isNullSet_bad_poles (links i))).dense_compl
+  Dense.mono (s₁ := (⋃ i, bad i)ᶜ) (fun _ hp i s hs => hp (mem_iUnion.mpr ⟨i, s, hs⟩)) hd
+
+/-- With the pole free to choose, the prescribed reading frames give GM.4's
+actual supported spherical transport. Any closed spatial exterior clear of
+the chosen projected track is fixed (F l.590–598). -/
+theorem exists_framed_poleTransport {J : TopologicalSpace.Opens ℝ} {L : FramedLink}
+    (p₀ : LinkPole L) {l a b r : ℝ} (hla : l < a) (hab : a ≤ b) (hbr : b < r)
+    (hJ : Icc l r ⊆ J) :
+    ∃ p : sphere (0 : E4) 1, (∀ s : ℝ, R.frame s p ∉ linkSupport L) ∧
+      let A := R.polePlacement J
+      ∀ (C : Set (EuclideanSpace ℝ (Fin 3))), IsClosed C →
+        (∀ t x, A.project p (t, PolePlacement.spherePoint p₀ x) ∉ C) →
+        ∃ P : SpatialTransport (EuclideanSpace ℝ (Fin 3)) a C,
+          (∀ t : J, (t : ℝ) ∈ Icc a b → ∀ x,
+            P.motion t (A.project p (⟨a, hJ ⟨hla.le, hab.trans hbr.le⟩⟩,
+              PolePlacement.spherePoint p₀ x)) = A.project p (t, PolePlacement.spherePoint p₀ x)) ∧
+          ∀ᶠ z in 𝓝ˢ ({t : J | (t : ℝ) ∈ Icc a b} ×ˢ range (fun x =>
+              A.project p (⟨a, hJ ⟨hla.le, hab.trans hbr.le⟩⟩, PolePlacement.spherePoint p₀ x))),
+            A.equation L p (z.1, P.motion z.1 z.2) =
+              A.equation L p (⟨a, hJ ⟨hla.le, hab.trans hbr.le⟩⟩, z.2) :=
+  letI : Nonempty (sphere (0 : E4) 1) := ⟨p₀.point⟩
+  let ⟨p, hp⟩ := (R.isNullSet_bad_poles L).dense_compl.nonempty
+  have avoid (s : ℝ) : R.frame s p ∉ linkSupport L := fun h => hp ⟨s, h⟩
+  have seam (t : J) : ((R.polePlacement J).pole p t : E4) = R.frame t p :=
+    LinearIsometryEquiv.coe_unitSphereEquiv_apply _ _
+  ⟨p, avoid, fun _ hC hExt => (R.polePlacement J).exists_framedTransport p₀ p hla hab hbr hJ
+    (fun t x he => avoid t ((congrArg (fun z : sphere (0 : E4) 1 => (z : E4)) he).trans
+      (seam t) ▸ x.property)) hC hExt⟩
 
 end ReadingRotation
 
