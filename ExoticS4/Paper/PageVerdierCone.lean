@@ -26,21 +26,27 @@ including the internal shifts (F 3151–3153). -/
 abbrev tupleHull :=
   (DGTwistedObject.oneSided k (DGCat.InternalTranslate C.ordinary)).FullSubcategory
 
-/-- A tuple as a one-term twisted complex with both shifts zero (F 3151–3153). -/
-def hullTuple (a : S.Tuple) : C.tupleHull :=
-  let t : DGCat.InternalTranslate C.ordinary := ⟨C.tuple a, 0⟩
+/-- A tuple as a one-term twisted complex with the indicated internal shift (F 3151–3153). -/
+def hullTuple (a : S.Tuple) (q : ℤ := 0) : C.tupleHull :=
+  let t : DGCat.InternalTranslate C.ordinary := ⟨C.tuple a, q⟩
   let m := (DGAdditiveClosure.embedding k).obj ((DGShiftClosure.ι k).obj t)
   ⟨DGHomotopyCategory.of k (DGTwistedObject.ofObj k m),
     (DGTwistedObject.oneSided_of_iff _).2 (DGTwistedObject.isOneSided_ofObj _)⟩
 
-/-- The tested endomorphism in the source of the quotient, obtained by
-applying the three inclusions to the ordinary signed chain (F 3151–3153). -/
-def hullJointArrow (a : S.Tuple) (w v : loops.Words) : C.hullTuple a ⟶ C.hullTuple a :=
-  let u := C.jointOrdinaryCycle a w v
-  let f := DGCat.InternalTranslate.homOfZeroCycle u.val.val u.val.property u.property
+/-- Embed an ordinary neutral cycle at a tuple and its internal translates
+(F 302–310, 3151–3153). -/
+def hullOfCycle (a : S.Tuple) (q : ℤ)
+    (u : (C.ordinary.Hom (C.tuple a) (C.tuple a)).ZeroCycle) :
+    C.hullTuple a q ⟶ C.hullTuple a q :=
+  let f := DGCat.InternalTranslate.homOfZeroCycle u.val.val u.val.property u.property q
   ObjectProperty.homMk ((DGTwistedObject.embedding k).mapDGHomotopyCategory.map
     ((DGAdditiveClosure.embedding k).mapDGHomotopyCategory.map
       ((DGShiftClosure.ι k).mapDGHomotopyCategory.map f)))
+
+/-- The tested endomorphism in the source of the quotient, obtained by
+applying the three inclusions to the ordinary signed chain (F 3151–3153). -/
+def hullJointArrow (a : S.Tuple) (w v : loops.Words) : C.hullTuple a ⟶ C.hullTuple a :=
+  C.hullOfCycle a 0 (C.jointOrdinaryCycle a w v)
 
 /-- All cones of this expression on the given geometric generators
 (F 3151–3153). -/

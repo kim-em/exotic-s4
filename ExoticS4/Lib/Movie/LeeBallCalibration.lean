@@ -77,17 +77,26 @@ variable {k : Type} [CommRing k] {A : Type u}
   (closedCoord : V ≃ (vac ⟶ cap.obj web))
   (bend : (homComplex₀ (k := k) K L).H →ₗ[k] V)
 
-/-- The cap determines the signed closed reading of an open map. This is the
-cup/cap argument of the meridional calibration in the unfiltered Hom
+/-- With the cup fixed by the signed open movie, identifying a candidate ball
+with the bent class is equivalent to reading the signed cap on that ball.
+This is the adjunction test used in the meridional calibration of
+F l.1296–1303 and in the Lee slide of F l.1351–1354. -/
+theorem rounded_class_eq_iff_cap {f : K ⟶ L} {openClass : cup.obj vac ⟶ web}
+    {ball : V}
+    (cup_reading : closedCoord (bend (chainClass₀ f)) = adj.unit.app vac ≫ cap.map openClass) :
+    bend (chainClass₀ f) = ball ↔
+      cup.map (closedCoord ball) ≫ adj.counit.app web = openClass := by
+  rw [← adj.eq_unit_comp_map_iff openClass (closedCoord ball), ← cup_reading,
+    closedCoord.apply_eq_iff_eq, eq_comm]
+
+/-- The signed cap identifies the bent class with independent ball evaluation
 (F l.1296–1303, 1351–1354). -/
 theorem rounded_class_eq_of_cup_cap {f : K ⟶ L} {openClass : cup.obj vac ⟶ web}
     {ball : V}
     (cup_reading : closedCoord (bend (chainClass₀ f)) = adj.unit.app vac ≫ cap.map openClass)
     (cap_reading : cup.map (closedCoord ball) ≫ adj.counit.app web = openClass) :
     bend (chainClass₀ f) = ball :=
-  closedCoord.injective (cup_reading.trans
-    ((congrArg (adj.homEquiv vac web) cap_reading.symm).trans
-      ((adj.homEquiv vac web).apply_symm_apply _)))
+  (rounded_class_eq_iff_cap adj vac web closedCoord bend cup_reading).mpr cap_reading
 
 end ExoticS4.Gl2.Tangle.Cx
 

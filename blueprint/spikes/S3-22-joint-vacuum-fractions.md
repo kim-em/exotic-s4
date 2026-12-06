@@ -19,3 +19,31 @@ In the supplied localized dg model, composition by the signed image on cohomolog
 On the exterior, the separate assignment `extWord` still specifies two sweeps. Adding their signed order-zero readings and applying `locEnd` represents the exact class `vacuumPolynomialClass pin.jointTest`. Evaluating the Yoneda cone at any object computes the cone of postcomposition there. No geometric identification of these exterior readings with the two marked page paths has been given. Acyclicity on `R` would require extra data. `VacuumPinAction.ofPinned` and its restriction theorems remain available for a model which explicitly supplies `ExteriorPinned`. [Exterior cycle](../../ExoticS4/Paper/VacuumSweepCone.lean)
 
 II.5 and II.14 stay at TRL 3. Identifying the supplied localized dg model with the idempotent-completed quotient for all denominators, proving its generator Hom fraction comparison, and constructing the two cap base-change comparisons remain open. The derived page-action theorem removes the extra unit field from the sewing and the extra exterior fraction action from the detection constructor. The independent exterior chain assignment remains part of the sewing interface.
+
+## The completed joint quotient
+
+For the one-color rational tests, each Laurent variable of order `j` moves the
+ordinary Hom class by bidegree `(-2j, 2j)`. Composition adds these degrees.
+Weighted homogeneity therefore places every permitted polynomial applied to the
+ordinary identity in bidegree zero, even when a monomial contains nonzero orders.
+Choose a homogeneous cycle representing that class. Its endomorphism on every
+internally translated tuple defines a cone. The Karoubi envelope of the
+Verdier quotient by the thick closure of all these cones inverts every test.
+The construction uses the ordinary polynomial action and its specified signed
+generators from the sewing interface. [Ordinary denominator arrows](../../ExoticS4/Paper/PageDenominatorArrow.lean)
+
+For a target tuple, suppose the target-minus-source action of each denominator
+is locally nilpotent on ordinary shifted Homs, as asserted at F 3163–3169.
+In the exact Hom sequence of a generating cone, a power kills the kernel term
+and another power kills the cokernel term. Maps out of that cone are therefore
+individually killed by target powers. This property, imposed in every shift,
+is thick. A Verdier denominator out of the target then divides an ordinary
+target product by exactness of its triangle. Thus every roof to the tuple clears,
+and two ordinary maps agree exactly when some such product equalizes them.
+Full faithfulness of the Karoubi inclusion preserves both conclusions.
+[End comparison](../../ExoticS4/Lib/Strict/VerdierEndComparison.lean) · [Roof calculation](../../ExoticS4/Paper/PageVerdierFractions.lean)
+
+The same `Strict.LowerWidth.completedQuotient` accepts the preceding width
+stage at X 2223–2228. Width reduction takes place after page localization.
+The geometric proof of local nilpotence, the enhanced comparison with
+`initialSewing.localized`, and the two geometric cap comparisons remain open.
