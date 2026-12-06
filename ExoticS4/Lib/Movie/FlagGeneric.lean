@@ -303,13 +303,18 @@ def FlagFamily.morseSheetEquation (A : FlagFamily M) (x : Fin 2 → M)
     (Fin 1 → FlagProjectionSpace) × (FlagSourcePlane →L[ℝ] ℝ) :=
   (A.multipleDifference x z, fderiv ℝ (A.heightInChart (x 0) z.1) (z.2 0))
 
+/-- Full rank of the mixed incidence and height-gradient equations
+(F l.599–601). This passage condition suffices for off-diagonal isolation. -/
+def FlagFamily.IsRegularMorseSheetPassage (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop :=
+  Surjective (fderiv ℝ (A.morseSheetEquation x)
+    (s, fun i => chartAt FlagSourcePlane (x i) (x i)))
+
 /-- A transverse Morse–sheet passage with Morse restricted double height
 (F l.599–601, MM14/15). At a critical first sheet the Hessian of height on
 the double curve is its source Hessian on the first tangent component. -/
 structure FlagFamily.MorseSheetRegular (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop where
   /-- Outer time unfolds the incidence of the moving critical point with the other sheet. -/
-  passage : Surjective (fderiv ℝ (A.morseSheetEquation x)
-    (s, fun i => chartAt FlagSourcePlane (x i) (x i)))
+  passage : A.IsRegularMorseSheetPassage s x
   /-- The fixed-time projection differences define a regular double curve. -/
   fixed_time : A.IsRegularMultipleAtTime s x
   /-- The tangent line of the double curve misses the null cone of the source Hessian. -/

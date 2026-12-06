@@ -41,8 +41,8 @@ theorem contDiffAt_morseSheetEquation (A : FlagFamily M) (s : ℝ) (x : Fin 2 �
 
 /-- A regular Morse–sheet passage is isolated in all five configuration
 variables, including its outer time (F l.599–601). -/
-theorem MorseSheetRegular.eventually_eq_of_equation_eq {A : FlagFamily M} {s : ℝ}
-    {x : Fin 2 → M} (h : A.MorseSheetRegular s x) :
+theorem IsRegularMorseSheetPassage.eventually_eq_of_equation_eq {A : FlagFamily M} {s : ℝ}
+    {x : Fin 2 → M} (h : A.IsRegularMorseSheetPassage s x) :
     let z := (s, fun i => chartAt FlagSourcePlane (x i) (x i))
     ∀ᶠ w in 𝓝 z, A.morseSheetEquation x w = A.morseSheetEquation x z → w = z := by
   let z := (s, fun i : Fin 2 => chartAt FlagSourcePlane (x i) (x i))
@@ -51,7 +51,7 @@ theorem MorseSheetRegular.eventually_eq_of_equation_eq {A : FlagFamily M} {s : �
     simp [ContinuousLinearMap.dual_finrank_eq, FlagSourcePlane, FlagProjectionSpace,
       Module.finrank_pi_fintype, Module.finrank_prod]
   obtain ⟨L, hL⟩ :=
-    (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr h.passage
+    (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq hdim).mpr h
   have hsm := A.contDiffAt_morseSheetEquation s x
   have hd : HasStrictFDerivAt (A.morseSheetEquation x) (L : _ →L[ℝ] _) z :=
     hsm.hasStrictFDerivAt (hL.symm ▸ (hsm.differentiableAt (by simp)).hasFDerivAt) (by simp)
@@ -133,8 +133,8 @@ theorem isClosed_morseSheetIncidence (A : FlagFamily M) : IsClosed A.morseSheetI
 
 /-- The actual incidence has an isolated point in the manifold configuration
 space at each transverse mixed passage (F l.599–601). -/
-theorem MorseSheetRegular.eventually_eq_of_mem {A : FlagFamily M} {q : ℝ × (Fin 2 → M)}
-    (h : A.MorseSheetRegular q.1 q.2) (hq : q ∈ A.morseSheetIncidence) :
+theorem IsRegularMorseSheetPassage.eventually_eq_of_mem {A : FlagFamily M} {q : ℝ × (Fin 2 → M)}
+    (h : A.IsRegularMorseSheetPassage q.1 q.2) (hq : q ∈ A.morseSheetIncidence) :
     ∀ᶠ w in 𝓝 q, w ∈ A.morseSheetIncidence → w = q := by
   have hzero := (A.incidence_iff_equation_zero q.2 q (fun i => mem_chart_source _ _)).mp hq
   have hloc := (continuousAt_pairCoordinates q).tendsto.eventually h.eventually_eq_of_equation_eq
@@ -149,7 +149,8 @@ theorem MorseSheetRegular.eventually_eq_of_mem {A : FlagFamily M} {q : ℝ × (F
 actual equations alone gives finiteness of the mixed passages (F l.599–601).
 No separate isolation or relative closedness assumption is used. -/
 theorem finite_morseSheetIncidence_inter {A : FlagFamily M} {K : Set (ℝ × (Fin 2 → M))}
-    (hK : IsCompact K) (hr : ∀ q ∈ K ∩ A.morseSheetIncidence, A.MorseSheetRegular q.1 q.2) :
+    (hK : IsCompact K)
+    (hr : ∀ q ∈ K ∩ A.morseSheetIncidence, A.IsRegularMorseSheetPassage q.1 q.2) :
     (K ∩ A.morseSheetIncidence).Finite := by
   have hcompact := hK.inter_right A.isClosed_morseSheetIncidence
   apply finite_of_locally_finite_on_compact hcompact (Subset.rfl)

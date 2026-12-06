@@ -169,7 +169,7 @@ collision exclusion are conclusions of the argument (F l.599–601). -/
 theorem finite_distinct_morseSheetIncidence [T2Space M] (A : FlagFamily M)
     {K : Set (ℝ × (Fin 2 → M))} (hK : IsCompact K)
     (hr : ∀ q ∈ K, q ∈ A.morseSheetIncidence → q.2 1 ≠ q.2 0 →
-      A.MorseSheetRegular q.1 q.2)
+      A.IsRegularMorseSheetPassage q.1 q.2)
     (hb : ∀ q ∈ K, q.2 1 = q.2 0 → A.IsBranch q.1 (q.2 0) →
       A.IsHeightCritical q.1 (q.2 0) → A.MorseBranchKernelRegular q.1 (q.2 0)) :
     {q ∈ K | q ∈ A.morseSheetIncidence ∧ q.2 1 ≠ q.2 0}.Finite := by
@@ -216,7 +216,7 @@ or time-separation fields of `FlagGeneric` (F l.599–601). -/
 theorem finite_mixedMorse_exceptionalPoints [T2Space M] (A : FlagFamily M)
     (hr : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x : Fin 2 → M, (∀ i, x i ∈ A.core) →
       A.projection s (x 1) = A.projection s (x 0) → A.IsHeightCritical s (x 0) →
-      x 1 ≠ x 0 → A.MorseSheetRegular s x)
+      x 1 ≠ x 0 → A.IsRegularMorseSheetPassage s x)
     (hb : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, A.IsBranch s p → A.IsHeightCritical s p →
       A.MorseBranchKernelRegular s p) :
     {e : ExceptionalPoint A | e.kind = .sheetAtHeightExtremum ∨
