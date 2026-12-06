@@ -46,6 +46,8 @@ def eventWeight {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → ℤ
   | .r2ParallelInsert => 1
   | .r3NegativeForward => 0
   | .r3NegativeBackward => 0
+  | .r3PositiveForward => 0
+  | .r3PositiveBackward => 0
 
 /-- Net R2 weight of the entire formal movie, including events in any exterior. -/
 def weight {C : Type} {X Y : Diagram P k C} : Movie ReidemeisterEvent X Y → ℤ
