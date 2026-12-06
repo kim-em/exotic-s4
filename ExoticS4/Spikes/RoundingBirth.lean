@@ -37,8 +37,9 @@ def letter {i j : I} (f : W i ⟶ W j) : ((D).Hom i j).V :=
 
 theorem letter_closed {i j : I} (f : W i ⟶ W j) :
     ((D).Hom i j).d (letter W f) = 0 :=
-  (matrixIncl_d (cx W i) (cx W j) (Cx.singleMap f 0).f).trans ((congrArg (matrixIncl (cx W i) (cx W j)) (Cx.Hom.closed (Cx.singleMap f 0))).trans
-    (map_zero _))
+  (matrixIncl_d (cx W i) (cx W j) (Cx.singleMap f 0).f).trans
+    ((congrArg (matrixIncl (cx W i) (cx W j)) (Cx.Hom.closed (Cx.singleMap f 0))).trans
+      (map_zero _))
 
 /-- Composition of two one-term foam matrices reads the glued foam
 (F l.692–698). -/
@@ -121,8 +122,8 @@ theorem dotted (X : FoamCat P k B) :
       X.circleCup X.circleDotCap =
       belowClass (sphereWeb X) (i := source) (l := source) (𝟙 (X.shiftBy 1)) :=
   (cutClass_eq_belowClass (sphereWeb X) (i := source) (j := equator) (l := source)
-    X.circleCup X.circleDotCap).trans (congrArg (belowClass (sphereWeb X) (i := source) (l := source))
-      X.circleCup_dotCap)
+    X.circleCup X.circleDotCap).trans
+    (congrArg (belowClass (sphereWeb X) (i := source) (l := source)) X.circleCup_dotCap)
 
 /-- The missed undotted sphere and hence the equatorial reading have zero
 class, before product-kernel contraction (F l.692–698). -/
