@@ -1,6 +1,6 @@
 # S3-04. Shrinking a framed shell across a graft
 
-VERDICT: PASS for the unary, positive-scale axial graph chart below. The two orders of one shrink and one graft are isotopic through actual framed exteriors relative to the cut collars. The input derivative is constant along the comparison. A compact-family comparison on the full exterior right module remains open.
+VERDICT: PASS for the unary, positive-scale axial graph chart below. The two orders of one shrink and one graft are isotopic through actual framed exteriors relative to the cut collars. On a three-level tree, a triangle of such exteriors fills the two composite paths and restricts to the two-level comparison on the contracted face. The input derivative is constant throughout. A compact-family comparison on the full exterior right module remains open.
 
 ## The chart and its straightening
 
@@ -35,10 +35,41 @@ For example at $q=1/2$ the peak of the graft moves from $x=3/8$ to $x=3/4$. It k
 
 If a common physical leaf is wanted, identify the moving fibers by translation back to the leaf centered at $a$. For example flow the centers along the reverse track from $sa$ to $a$, using an $x$-translation vector field equal to the center velocity on a neighborhood of each moving closed leaf and cut off inside $P$. Such a uniform neighborhood exists since $a+qb<1$. The flow is literal translation near the leaf, with derivative $I$, and fixes the cut collars. Applying it to the table compares the transported first reading with the second relative to the same parametrized leaf.
 
+## The three-level tree and its two composites
+
+Insert a second shell with center $d e_x$, radius $e$, height $g$ and angle $\eta$ in the child's unit coordinates. Impose the same hypotheses, in particular $0<d$, $0<e$, $d+e<1$. Extend all profiles by zero. Write $E$ for the original exterior and $A,B$ for the two apertures. For $q\le v\le u\le1$, use the factors $u,v/u,q/v$ in order:
+$$
+  T(u,v)=R_{q/v}\big(R_{v/u}(R_u(E)\circ A)\circ B\big).
+$$
+The intermediate child's center is $ua$ and its radius before the last graft is $vb$. In the final exterior the leaf chart is $z\mapsto(ua+vbd)e_x+qbe\,z$. Its positive stretch and direction frame are constant on the whole triangle. In addition to the damped exterior profile, the world height and angle are
+$$
+  Y(x)=q f(x/u)+qb\,g((x-ua)/(vb)),\qquad
+  K(x)=(q/u)\theta(x/u)+(q/v)\eta((x-ua)/(vb)).
+$$
+The two active intervals are $[u(a+b),u]$ and $[ua+vb(d+e),ua+vb]$. The inner one ends at or before the outer one starts because $v\le u$. The leaf pole is at or before the inner interval since $q\le v$. The gaps are the actual product rays exposed by the three shrinks. On each shell the local height attenuation is at most one, so the ball inequality proved for one shell applies there. Projection to $x$ is a smooth inverse on the strand image. Normalizing $(-Y',1,0)$ and rotating by $K$ gives both actual normal vectors, including on a disappearing gap. These formulas are smooth on a neighborhood of the parameter triangle since $u,v>0$ and the profiles are smoothly zero-extended.
+
+| Edge | Reading of the whole shell |
+|---|---|
+| $v=q$ | The parent-to-child comparison for $E,A$, followed by grafting $B$. |
+| $u=1$ | Graft $A$ first, then use the child-to-leaf comparison for $E\circ A,B$. |
+| $u=v$ | The middle shrink factor is one. Forget the middle tree level by replacing $A,B$ with $A\circ B$. This gives precisely the two-level comparison for $E,A\circ B$. |
+
+For the last row, in parent coordinates $A\circ B$ has center $a+bd$, radius $be$, height $f(w)+b\,g((w-a)/b)$ and angle $\theta(w)+\eta((w-a)/b)$. Substitution of $w=x/u$ into the two-level formula recovers $Y,K$ with $v=u$, including their derivatives. Thus the face equality holds pointwise on framed extensions. For the *cut* face, forget e.g. $x=2$ while retaining $x=3$. Sewing the two $x=2$ banks recovers a single straight interval with its original frame. Every $T(u,v)$ has that same open product region and the same two germs at $x=3$. Performing the comparison in the merged chamber gives the identical shell. This also works for deletion from any tested list of buffered cuts.
+
+The staged composite follows $v=q$ and then $u=1$. The direct composite follows $u=v$. For $0\le t\le1$, set $D=q+(1-q)t$, $U=q+(1-q)\min(2t,1)$, $V=q+(1-q)\max(2t-1,0)$. A homotopy of the two comparisons is
+$$
+  (t,l)\longmapsto T\big((1-l)D+lU,\;(1-l)D+lV\big),\qquad 0\le l\le1 .
+$$
+Convexity keeps these arguments in the triangle. The endpoints are constant in $l$ and the ambient bank collars are fixed. The piecewise linear time is continuous in the smooth topology of framed strands. For example take both shells to have the bump from the two-level test and $q=1/2$. At $t=1/2$ the direct and staged readings have inner peaks at $21/64$ and $11/32$ with angles $2\pi/9$ and $\pi/3$, respectively. Throughout this homotopy the leaf derivative is $I/32$.
+
+[FramedShellTree.lean](../../ExoticS4/Lib/Annular/FramedShellTree.lean) verifies the three edge identities on the entire coordinate record, the constant radius, joint smoothness of the actual points and ordered normal pairs, and equality of the framed readings throughout the product region above its wall. Smooth support, the embedded shell realization and the path descriptions are checked here. In particular the wall predicate in Lean by itself asserts only a product region and an input pole bound.
+
+This gives a homotopy-coherent right-module comparison **for the unary graph chart at fixed positive shrink**. The triangle is the first composition check. More generally on a unary string use $t_i=q^{w_i}$ for barycentric weights $w_i$ summing to one, successively shrinking by $t_i$ between grafts. A zero inner weight composes the adjacent grafts by associativity, and a zero outer weight gives the corresponding whiskered comparison. For an identity graft, the two adjacent shrink factors multiply, exactly the addition of the corresponding weights. Finite iteration preserves the shell bounds and product germs by the same insertion calculation. The general operad with multiple inputs and moving colors still needs the relative compact-family construction below.
+
 ## Scope at the excision handoff
 
-This supplies the homotopy for one right action square in this chart. The test ranges over the displayed $a,b,q,f,\theta$ and fixed product banks. Families staying in these coordinates with common collar buffers and continuously varying smooth data use the same formula. The real lift and the single axial graph are chart hypotheses. For instance damping a lift whose two end values differ by $2\pi$ would rotate the prescribed inner framing. No contraction of arbitrary relative twists is used here.
+The test ranges over every pair of displayed shells, every fixed $0<q<1$, all parameters of the closed triangle, and the specified product banks. Families staying in these coordinates with common collar buffers and continuously varying smooth data use the same formula. The real lift and the single axial graph are chart hypotheses. For instance damping a lift whose two end values differ by $2\pi$ would rotate the prescribed inner framing. No contraction of arbitrary relative twists is used here.
 
-F 378–398 asks for compact families of parametrized balls and framed tangles, also with the levels fixed. To use the comparison under substitution at F 427–438 one still needs compatible choices for compact families of finite trees, relative to already prescribed boundary families. These must cover moving, non-affine input charts, configurations and general framed tangles, including nontrivial relative framing classes. They must retain the limiting derivative on direction spheres, the bank germs and uniform positive collar buffers locally in the family, agree on overlaps up to coherent homotopy, and restrict on contracted edges, forgotten cuts and unit collars. An aritywise collar extension does not construct that system. No contradiction to F 378–404 or 421–438 arises here. X 1752–1760 uses enriched excision to identify Homs and their compositions; the shell isotopy alone gives no such identification.
+F 378–398 asks for compact families of parametrized balls and framed tangles, also with the levels fixed. For F 427–438 the relative test is this. For every disk pair $(D^k,\partial D^k)$ carrying a compact family of composable framed exteriors with fixed admissible cuts, extend a compatible straightening already specified on the parameter boundary and the prescribed tree faces over the whole family, allowing collar sizes to shrink. Such choices must cover moving, non-affine input charts, configurations and general framed tangles, including nontrivial relative framing classes. They must extend through zero-radius strata for nested inputs with their relative scales, retain the limiting derivative on direction spheres, the bank germs and uniform positive collar buffers locally in the family, agree on overlaps up to coherent homotopy, and restrict on contracted edges, forgotten cuts and unit collars. An aritywise collar extension does not construct that system. No contradiction to F 378–404 or 421–438 arises here. X 1752–1760 uses enriched excision to identify Homs and their compositions; the shell isotopy alone gives no such identification.
 
-The two-level framed shell comparison on this chart moves from TRL 3 to 4. The positive-radius support and ordinary-chain prerequisites in [C9](C9-cut-action.md) stay at 4. The enclosing II.1a / F.8 enriched comparison stays at TRL 3.
+The fixed-chart framed shell step moves from TRL 3 to 4, now including three-level coherence and the cut face. The Lean calculations check the coordinates of this same chart. The positive-radius support and ordinary-chain prerequisites in [C9](C9-cut-action.md) stay at 4. The enclosing II.1a / F.8 enriched comparison stays at TRL 3.
