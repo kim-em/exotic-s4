@@ -73,6 +73,12 @@ theorem Hom.mapH₂_cls {A B D : GComplex k} (φ : Hom (A.tensor B) D) {x : A.V}
       D.cls (φ.f (x ⊗ₜ[k] y)) (φ.map_closed (tensor_closed hx hy)) :=
   φ.mapH_cls _ (tensor_closed hx hy)
 
+/-- The tensor class is represented by the tensor of the given cocycles. -/
+theorem tensorClass_cls (A B : GComplex k) {x : A.V} {y : B.V} (hx : A.d x = 0) (hy : B.d y = 0) :
+    tensorClass A B (A.cls x hx) (B.cls y hy) =
+      (A.tensor B).cls (x ⊗ₜ[k] y) (tensor_closed hx hy) :=
+  (Hom.mapH_id _ _).symm.trans ((Hom.id (A.tensor B)).mapH₂_cls hx hy)
+
 /-- The bidegrees of the two cap classes add before the common endpoint shift
 of F l.267–275. -/
 theorem Hom.mapH₂_mem_Hdeg {A B D : GComplex k} (φ : Hom (A.tensor B) D)
