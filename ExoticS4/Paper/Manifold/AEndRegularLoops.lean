@@ -1,5 +1,7 @@
 import ExoticS4.Paper.Manifold.AEndOrbits
 import ExoticS4.Paper.Manifold.TableOneHomology
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import TauCeti.Analysis.Complex.UnitDisc.Cylinder
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.Topology.Circle.Degree
 
@@ -14,14 +16,15 @@ along a path (X l.492–504, 587).
 noncomputable section
 
 open Set Topology
-open scoped unitInterval
+open scoped ContDiff unitInterval
 
 namespace ExoticS4.KnotBar
 
-private abbrev orbitPants := {c : ℂ // c ∈ ({0, 4} : Set ℂ)ᶜ}
+/-- The punctured plane of orbit coordinates for seam 3, with punctures at 0 and 4. -/
+abbrev AEndOrbitPants : Type := {c : ℂ // c ∈ ({0, 4} : Set ℂ)ᶜ}
 private abbrev puncturedDisk := ↥(Metric.ball (0 : ℂ) 1 \ {0})
 
-private theorem orbitPants_pathConnected : PathConnectedSpace orbitPants :=
+private theorem orbitPants_pathConnected : PathConnectedSpace AEndOrbitPants :=
   isPathConnected_iff_pathConnectedSpace.mp (by
     exact ((Set.toFinite _).countable).isPathConnected_compl_of_one_lt_rank (E := ℂ)
       (by simp [Complex.rank_real_complex]))
@@ -31,20 +34,20 @@ private theorem puncturedDisk_pathConnected : PathConnectedSpace puncturedDisk :
     (TauCeti.isPathConnected_ball_sdiff_singleton (by simp [Complex.rank_real_complex])
       (0 : ℂ) (r := 1) zero_lt_one)
 
-private def orbitFirst (p : puncturedDisk × orbitPants) : ℂ :=
+private def orbitFirst (p : puncturedDisk × AEndOrbitPants) : ℂ :=
   (p.1 : ℂ) * (Real.sqrt ‖(p.2 : ℂ)‖ : ℝ)
 
-private theorem orbitFirst_ne (p : puncturedDisk × orbitPants) : orbitFirst p ≠ 0 := by
+private theorem orbitFirst_ne (p : puncturedDisk × AEndOrbitPants) : orbitFirst p ≠ 0 := by
   have hp : (p.2 : ℂ) ≠ 0 := fun h ↦ p.2.property (by simp [h])
   exact mul_ne_zero p.1.property.2
     (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (norm_pos_iff.mpr hp)).ne')
 
-private theorem orbitFirst_normSq (p : puncturedDisk × orbitPants) :
+private theorem orbitFirst_normSq (p : puncturedDisk × AEndOrbitPants) :
     ‖orbitFirst p‖ ^ 2 = ‖(p.1 : ℂ)‖ ^ 2 * ‖(p.2 : ℂ)‖ := by
   rw [orbitFirst, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt (norm_nonneg _)]
 
-private def collarParam : C(puncturedDisk × orbitPants, aEndModelRegion) :=
+private def collarParam : C(puncturedDisk × AEndOrbitPants, aEndModelRegion) :=
   ⟨fun p ↦ ⟨(orbitFirst p, (p.2 : ℂ) / orbitFirst p ^ 2), by
     have hp₀ : (p.2 : ℂ) ≠ 0 := fun h ↦ p.2.property (by simp [h])
     have hf₀ := orbitFirst_ne p
@@ -58,12 +61,11 @@ private def collarParam : C(puncturedDisk × orbitPants, aEndModelRegion) :=
       rw [← mul_div_assoc, mul_div_cancel_left₀ _ (pow_ne_zero 2 hf₀)]
       exact fun h ↦ p.2.property (by simp [h])⟩, by
     have hf : Continuous orbitFirst := by unfold orbitFirst; fun_prop
-    have hs : Continuous (fun p : puncturedDisk × orbitPants ↦ (p.2 : ℂ)) :=
+    have hs : Continuous (fun p : puncturedDisk × AEndOrbitPants ↦ (p.2 : ℂ)) :=
       continuous_subtypeVal.comp continuous_snd
     exact (hf.prodMk (hs.div (hf.pow 2) (fun p ↦ pow_ne_zero 2 (orbitFirst_ne p)))).subtype_mk _⟩
 
-private theorem collarParam_surjective : Function.Surjective collarParam := by
-  intro p
+private def collarCoordinates (p : aEndModelRegion) : puncturedDisk × AEndOrbitPants := by
   let c := p.val.1 ^ 2 * p.val.2
   have h₁ := p.property.2.1
   have h₂ : p.val.2 ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans p.property.1)
@@ -81,20 +83,157 @@ private theorem collarParam_surjective : Function.Surjective collarParam := by
     constructor
     · simpa [Metric.mem_ball, dist_zero_right] using hlt
     · exact div_ne_zero h₁ hs₀⟩
-  let s : orbitPants := ⟨c, by
+  let s : AEndOrbitPants := ⟨c, by
     simpa only [mem_compl_iff, mem_insert_iff, mem_singleton_iff, not_or] using
       (And.intro hc₀ p.property.2.2)⟩
-  have hfirst : orbitFirst (r, s) = p.val.1 := div_mul_cancel₀ _ hs₀
-  refine ⟨(r, s), Subtype.ext (Prod.ext hfirst ?_)⟩
-  change c / orbitFirst (r, s) ^ 2 = p.val.2
-  rw [hfirst]
-  exact mul_div_cancel_left₀ _ (pow_ne_zero 2 h₁)
+  exact (r, s)
 
+private def orbitInvariant (p : aEndModelRegion) : ℂ := p.val.1 ^ 2 * p.val.2
+
+private theorem orbitInvariant_ne (p : aEndModelRegion) : orbitInvariant p ≠ 0 :=
+  mul_ne_zero (pow_ne_zero 2 p.property.2.1)
+    (norm_pos_iff.mp (zero_lt_one.trans p.property.1))
+
+private theorem collarScale_ne (p : aEndModelRegion) :
+    ((Real.sqrt ‖orbitInvariant p‖ : ℝ) : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (norm_pos_iff.mpr (orbitInvariant_ne p))).ne'
+
+private theorem orbitInvariant_collarParam (p : puncturedDisk × AEndOrbitPants) :
+    orbitInvariant (collarParam p) = p.2 := by
+  change orbitFirst p ^ 2 * ((p.2 : ℂ) / orbitFirst p ^ 2) = p.2
+  rw [← mul_div_assoc, mul_div_cancel_left₀ _ (pow_ne_zero 2 (orbitFirst_ne p))]
+
+private theorem collarCoordinates_left (p : puncturedDisk × AEndOrbitPants) :
+    collarCoordinates (collarParam p) = p := by
+  refine Prod.ext (Subtype.ext ?_) (Subtype.ext (orbitInvariant_collarParam p))
+  change orbitFirst p / ((Real.sqrt ‖orbitInvariant (collarParam p)‖ : ℝ) : ℂ) = p.1
+  rw [orbitInvariant_collarParam, orbitFirst, mul_div_cancel_right₀]
+  exact Complex.ofReal_ne_zero.mpr
+    (Real.sqrt_pos.mpr (norm_pos_iff.mpr (fun h ↦ p.2.property (by simp [h])))).ne'
+
+private theorem collarCoordinates_right (p : aEndModelRegion) :
+    collarParam (collarCoordinates p) = p := by
+  have hfirst : orbitFirst (collarCoordinates p) = p.val.1 := div_mul_cancel₀ _ (collarScale_ne p)
+  refine Subtype.ext (Prod.ext hfirst ?_)
+  change orbitInvariant p / orbitFirst (collarCoordinates p) ^ 2 = p.val.2
+  rw [hfirst]
+  exact mul_div_cancel_left₀ _ (pow_ne_zero 2 p.property.2.1)
+
+private theorem continuous_collarCoordinates : Continuous collarCoordinates := by
+  have hinv : Continuous orbitInvariant := by unfold orbitInvariant; fun_prop
+  have hscale : Continuous (fun p ↦ ((Real.sqrt ‖orbitInvariant p‖ : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp hinv.norm)
+  exact ((continuous_fst.comp continuous_subtypeVal).div hscale collarScale_ne).subtype_mk
+    _ |>.prodMk (hinv.subtype_mk _)
+
+private def collarHomeomorph : puncturedDisk × AEndOrbitPants ≃ₜ aEndModelRegion where
+  toFun := collarParam
+  invFun := collarCoordinates
+  left_inv := collarCoordinates_left
+  right_inv := collarCoordinates_right
+  continuous_toFun := collarParam.continuous
+  continuous_invFun := continuous_collarCoordinates
+
+/-- In complex disc coordinates, the collar changes coordinates by mutually inverse real
+smooth formulas on the original A-end model and the product of the punctured disc and pants
+(X l.492–504). The first coordinate of the product is the unpolarized normal coordinate. -/
+theorem aEndDiscProduct_smooth :
+    ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦
+      (p.1 / ((Real.sqrt ‖p.1 ^ 2 * p.2‖ : ℝ) : ℂ), p.1 ^ 2 * p.2)) aEndModelRegion ∧
+    ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦
+      (p.1 * ((Real.sqrt ‖p.2‖ : ℝ) : ℂ),
+        p.2 / (p.1 * ((Real.sqrt ‖p.2‖ : ℝ) : ℂ)) ^ 2))
+      ((Metric.ball (0 : ℂ) 1 \ {0}) ×ˢ ({0, 4} : Set ℂ)ᶜ) := by
+  constructor
+  · have hinv : ContDiff ℝ ∞ (fun p : ℂ × ℂ ↦ p.1 ^ 2 * p.2) := by fun_prop
+    have hnorm : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ ‖p.1 ^ 2 * p.2‖) aEndModelRegion :=
+      hinv.contDiffOn.norm ℂ fun p hp ↦ orbitInvariant_ne ⟨p, hp⟩
+    have hscale : ContDiffOn ℝ ∞
+        (fun p : ℂ × ℂ ↦ ((Real.sqrt ‖p.1 ^ 2 * p.2‖ : ℝ) : ℂ)) aEndModelRegion :=
+      Complex.ofRealCLM.contDiff.comp_contDiffOn
+        (hnorm.sqrt fun p hp ↦ (norm_ne_zero_iff.mpr (orbitInvariant_ne ⟨p, hp⟩)))
+    have ha : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ p.1) aEndModelRegion :=
+      contDiff_fst.contDiffOn
+    refine ((ha.mul (hscale.inv fun p hp ↦ collarScale_ne ⟨p, hp⟩)).prodMk
+      hinv.contDiffOn).congr ?_
+    intro p _
+    simp only [div_eq_mul_inv, Pi.inv_apply]
+  · let D : Set (ℂ × ℂ) := (Metric.ball (0 : ℂ) 1 \ {0}) ×ˢ ({0, 4} : Set ℂ)ᶜ
+    have hn : ∀ p ∈ D, p.2 ≠ 0 := fun p hp h ↦ hp.2 (by simp [h])
+    have hnorm : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ ‖p.2‖) D :=
+      contDiff_snd.contDiffOn.norm ℂ hn
+    have hscale : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ ((Real.sqrt ‖p.2‖ : ℝ) : ℂ)) D :=
+      Complex.ofRealCLM.contDiff.comp_contDiffOn (hnorm.sqrt fun p hp ↦ norm_ne_zero_iff.mpr (hn p hp))
+    have hz : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ p.1) D := contDiff_fst.contDiffOn
+    have hc : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ p.2) D := contDiff_snd.contDiffOn
+    have hfirst := hz.mul hscale
+    have hne : ∀ p ∈ D, p.1 * ((Real.sqrt ‖p.2‖ : ℝ) : ℂ) ≠ 0 :=
+      fun p hp ↦ orbitFirst_ne (⟨p.1, hp.1⟩, ⟨p.2, hp.2⟩)
+    refine (hfirst.prodMk (hc.mul ((hfirst.pow 2).inv fun p hp ↦
+      pow_ne_zero 2 (hne p hp)))).congr ?_
+    intro p _
+    simp only [div_eq_mul_inv, Pi.inv_apply]
+
+/-- Product coordinates on the A-end model, ordered as regular circle, orbit surface
+and inward collar radius (X l.492–504). -/
+def aEndProductCoordinates : aEndModelRegion ≃ₜ Circle × (AEndOrbitPants × Ioo (0 : ℝ) 1) :=
+  collarHomeomorph.symm.trans <|
+    (TauCeti.Complex.UnitDisc.puncturedPolar.prodCongr (Homeomorph.refl _)).trans <|
+      (Homeomorph.prodAssoc _ _ _).trans <|
+        (Homeomorph.refl _).prodCongr (Homeomorph.prodComm _ _)
+
+/-- The orbit surface coordinate in the actual framing is the invariant `a²w`. -/
+theorem aEndProductCoordinates_base (p : aEndModelRegion) :
+    ((aEndProductCoordinates p).2.1 : ℂ) = p.val.1 ^ 2 * p.val.2 :=
+  rfl
+
+/-- The inward collar radius in the actual framing is the inverse square root of
+the modulus of `w`. -/
+theorem aEndProductCoordinates_radius (p : aEndModelRegion) :
+    ((aEndProductCoordinates p).2.2 : ℝ) = (Real.sqrt ‖p.val.2‖)⁻¹ := by
+  change ((TauCeti.Complex.UnitDisc.puncturedPolar (collarCoordinates p).1).2 : ℝ) = _
+  rw [TauCeti.Complex.UnitDisc.puncturedPolar_apply_snd]
+  change ‖p.val.1 / ((Real.sqrt ‖(p.val.1 ^ 2 * p.val.2)‖ : ℝ) : ℂ)‖ = _
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
+    norm_mul, norm_pow, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)]
+  rw [div_mul_eq_div_div, div_self (norm_ne_zero_iff.mpr p.property.2.1), one_div]
+
+private theorem orbitInvariant_move (u : Circle) (p : aEndModelRegion) :
+    orbitInvariant (aEndOrbitMove u p) = orbitInvariant p := by
+  change ((u : ℂ) * p.val.1) ^ 2 * (p.val.2 / (u : ℂ) ^ 2) = p.val.1 ^ 2 * p.val.2
+  field_simp [u.coe_ne_zero]
+
+/-- The actual regular circle acts on the first product factor by multiplication
+and fixes both the orbit point and inward radius (X l.492–504). -/
+theorem aEndProductCoordinates_move (u : Circle) (p : aEndModelRegion) :
+    aEndProductCoordinates (aEndOrbitMove u p) =
+      (u * (aEndProductCoordinates p).1, (aEndProductCoordinates p).2) := by
+  have hfirst : (↑(collarCoordinates (aEndOrbitMove u p)).1 : ℂ) =
+      (u : ℂ) * (collarCoordinates p).1 := by
+    change (u : ℂ) * p.val.1 / ((Real.sqrt ‖orbitInvariant (aEndOrbitMove u p)‖ : ℝ) : ℂ) =
+      (u : ℂ) * (p.val.1 / ((Real.sqrt ‖orbitInvariant p‖ : ℝ) : ℂ))
+    rw [orbitInvariant_move, mul_div_assoc]
+  have hnorm : ‖(↑(collarCoordinates (aEndOrbitMove u p)).1 : ℂ)‖ =
+      ‖(↑(collarCoordinates p).1 : ℂ)‖ := by
+    rw [hfirst, norm_mul, Circle.norm_coe, one_mul]
+  refine Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext (orbitInvariant_move u p))
+    (Subtype.ext ?_))
+  · change ((TauCeti.Complex.UnitDisc.puncturedPolar
+      (collarCoordinates (aEndOrbitMove u p)).1).1 : ℂ) =
+      (u : ℂ) * ((TauCeti.Complex.UnitDisc.puncturedPolar (collarCoordinates p).1).1 : ℂ)
+    rw [TauCeti.Complex.UnitDisc.puncturedPolar_apply_fst,
+      TauCeti.Complex.UnitDisc.puncturedPolar_apply_fst, hnorm, hfirst, mul_smul_comm]
+  · change ((TauCeti.Complex.UnitDisc.puncturedPolar (collarCoordinates
+      (aEndOrbitMove u p)).1).2 : ℝ) =
+      ((TauCeti.Complex.UnitDisc.puncturedPolar (collarCoordinates p).1).2 : ℝ)
+    simpa only [TauCeti.Complex.UnitDisc.puncturedPolar_apply_snd] using hnorm
+
+/-- The actual A-end region is path connected through its product factors. -/
 theorem aEndModelRegion_pathConnected : PathConnectedSpace aEndModelRegion := by
   let := puncturedDisk_pathConnected
   let := orbitPants_pathConnected
-  rw [pathConnectedSpace_iff_univ, ← range_eq_univ.mpr collarParam_surjective]
-  exact isPathConnected_range collarParam.continuous
+  rw [pathConnectedSpace_iff_univ, ← range_eq_univ.mpr collarHomeomorph.surjective]
+  exact isPathConnected_range collarHomeomorph.continuous
 
 private theorem orbitMove_continuous :
     Continuous (fun p : Circle × aEndModelRegion ↦ aEndOrbitMove p.1 p.2) := by
@@ -146,6 +285,20 @@ theorem aEndRegularOrbit_transport {p q : aEndModelRegion} (τ : Path p q) :
 def aEndModelInCore : C(aEndModelRegion, OSpace) :=
   ⟨fun p ↦ aEndChart.symm p, aEndChart.continuousOn_symm.comp_continuous continuous_subtypeVal
     (fun p ↦ aEndChart_target.symm ▸ p.property)⟩
+
+/-- The product collar installed in the actual manifold `O` (X l.492–504). -/
+def aEndProductInCore : C(Circle × (AEndOrbitPants × Ioo (0 : ℝ) 1), OSpace) :=
+  aEndModelInCore.comp aEndProductCoordinates.symm.toContinuousMap
+
+private theorem aEndModelInCore_isOpenEmbedding : IsOpenEmbedding aEndModelInCore := by
+  let h : aEndModelRegion ≃ₜ aEndChart.source :=
+    (Homeomorph.setCongr aEndChart_target.symm).trans
+      aEndChart.symm.toHomeomorphSourceTarget
+  exact aEndChart.open_source.isOpenEmbedding_subtypeVal.comp h.isOpenEmbedding
+
+/-- The actual A-end product collar is an open embedding into `O`. -/
+theorem aEndProductInCore_isOpenEmbedding : IsOpenEmbedding aEndProductInCore :=
+  aEndModelInCore_isOpenEmbedding.comp aEndProductCoordinates.symm.isOpenEmbedding
 
 private theorem basedLoop_nested {X : Type} [TopologicalSpace X] {x y z : X}
     (τ : Path x y) (connector : Path y z) (γ : Path z z) :

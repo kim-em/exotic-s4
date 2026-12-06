@@ -296,6 +296,33 @@ def flagHessian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x v : E) : ℝ :=
   iteratedFDeriv ℝ 2 f x ![v, v]
 
+/-- The five actual MM14/15 equations. The first source is the critical one.
+Spatial differentiation of its height holds outer time fixed (F l.599–601). -/
+def FlagFamily.morseSheetEquation (A : FlagFamily M) (x : Fin 2 → M)
+    (z : ℝ × (Fin 2 → FlagSourcePlane)) :
+    (Fin 1 → FlagProjectionSpace) × (FlagSourcePlane →L[ℝ] ℝ) :=
+  (A.multipleDifference x z, fderiv ℝ (A.heightInChart (x 0) z.1) (z.2 0))
+
+/-- Full rank of the mixed incidence and height-gradient equations
+(F l.599–601). This passage condition suffices for off-diagonal isolation. -/
+def FlagFamily.IsRegularMorseSheetPassage (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop :=
+  Surjective (fderiv ℝ (A.morseSheetEquation x)
+    (s, fun i => chartAt FlagSourcePlane (x i) (x i)))
+
+/-- A transverse Morse–sheet passage with Morse restricted double height
+(F l.599–601, MM14/15). At a critical first sheet the Hessian of height on
+the double curve is its source Hessian on the first tangent component. -/
+structure FlagFamily.MorseSheetRegular (A : FlagFamily M) (s : ℝ) (x : Fin 2 → M) : Prop where
+  /-- Outer time unfolds the incidence of the moving critical point with the other sheet. -/
+  passage : A.IsRegularMorseSheetPassage s x
+  /-- The fixed-time projection differences define a regular double curve. -/
+  fixed_time : A.IsRegularMultipleAtTime s x
+  /-- The tangent line of the double curve misses the null cone of the source Hessian. -/
+  tangent_hessian : let z := fun i => chartAt FlagSourcePlane (x i) (x i)
+    ∀ v : Fin 2 → FlagSourcePlane, v ≠ 0 →
+      fderiv ℝ (fun w => A.multipleDifference x (s, w)) z v = 0 →
+      flagHessian (A.heightInChart (x 0) s) (z 0) (v 0) ≠ 0
+
 /-- A definite real Hessian. -/
 def FlagDefinite {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x : E) : Prop :=
@@ -504,6 +531,18 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
   branch_through_sheet_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ q ∈ A.core,
     p ≠ q → A.IsBranch s p → ¬A.IsBranch s q → A.projection s p = A.projection s q →
     ∃ b : FlagBranchChart A s p, b.IsTransverseSheet q
+  /-- At a mixed height critical point the actual double height is Morse,
+  including when the critical sheet is a saddle (F l.599–601, MM14/15). -/
+  morse_sheet_regular : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → A.IsHeightCritical q.val.1 (q.val.2 0) →
+    A.MorseSheetRegular q.val.1 q.val.2
+  /-- At a double confluence the Hessian of outer time on its stratum is
+  nonzero along the constant-height tangent (F l.599–601, MM3/4). -/
+  confluence_height_tangent : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) →
+    ∀ d : FlagStratumChart (A.multiple 2) q FlagSourcePlane, fderiv ℝ d.time 0 = 0 →
+    ∀ v : FlagSourcePlane, v ≠ 0 → fderiv ℝ (d.height A 0) 0 v = 0 →
+      flagHessian d.time 0 v ≠ 0
   finite_exceptional : (univ : Set (ExceptionalPoint A)).Finite
   separated_exceptional_times : Injective (fun q : ExceptionalPoint A => q.parameter)
 
