@@ -47,14 +47,16 @@ abbrev FramedCurveMaps (IM : ModelWithCorners ℝ ℝ H) (IN : ModelWithCorners 
   C^∞⟮IM, M; IN, N⟯ × (Fin 2 → C^∞⟮IM, M; IN.tangent, TangentBundle IN N⟯)
 
 /-- The line tangent to an embedded core, as a subspace of the ambient tangent space. -/
-def curveTangent (IM : ModelWithCorners ℝ ℝ H) (IN : ModelWithCorners ℝ V K) (f : M → N) (x : M) : Submodule ℝ (TangentSpace IN (f x)) :=
+def curveTangent (IM : ModelWithCorners ℝ ℝ H) (IN : ModelWithCorners ℝ V K)
+    (f : M → N) (x : M) : Submodule ℝ (TangentSpace IN (f x)) :=
   (mfderiv IM IN f x).toLinearMap.range
 
 /-- A representative of a tangent vector at a specified base point, reduced modulo the
 tangent line of the embedded core. -/
-def normalClass (IM : ModelWithCorners ℝ ℝ H) (f : M → N) (x : M) (v : TangentBundle IN N) (h : v.proj = f x) :
+def normalClass (IM : ModelWithCorners ℝ ℝ H) (f : M → N) (x : M)
+    (v : TangentBundle IN N) (h : v.proj = f x) :
     TangentSpace IN (f x) ⧸ curveTangent IM IN f x :=
-  (curveTangent IM IN f x).mkQ (h ▸ v.2)
+  (curveTangent IM IN f x).mkQ (h ▸ v.snd)
 
 /-- F l.317–320, l.382. The two lift maps give a basis in the normal quotient at every point,
 including endpoints. In an oriented target, the ordered normal basis orients the core. -/
@@ -123,7 +125,8 @@ def SameGeometricExterior {ι : Type*} {source : SourceCollars IM M ι}
 of parametrization and tangent representatives. -/
 def GeometricFramedExterior {ι : Type*} (source : SourceCollars IM M ι)
     (target : TargetCollars IN N ι) (region bank : Set N) :=
-  Quot (SameGeometricExterior (source := source) (target := target) (region := region) (bank := bank))
+  Quot (SameGeometricExterior (source := source) (target := target)
+    (region := region) (bank := bank))
 
 instance [IsManifold IM ∞ M] [IsManifold IN ∞ N] {ι : Type*}
     (source : SourceCollars IM M ι) (target : TargetCollars IN N ι) (region bank : Set N) :
@@ -273,21 +276,78 @@ def positiveInputJet {n : ℕ} {U : Set N}
       disc.orientationAt inputDiscOrigin)
     (balls : PositiveInputConfiguration n U disc ambient) :
     LinearInputConfiguration n U coordinates ambient := by
-  let h (i : Fin n) := (balls.property.1 i).2.2 inputDiscOrigin
+  have h (i : Fin n) :=
+    (isOrientationPreservingAt_iff disc ambient (balls.val i) inputDiscOrigin).mp
+      ((balls.property.1 i).2.2 inputDiscOrigin)
   let jet (i : Fin n) : FrameBundle ℝ 3 V (TangentSpace IN (M := N)) :=
     FrameBundle.mk (balls.val i inputDiscOrigin) (frame.trans (h i).choose)
   refine ⟨jet, ?_, ?_⟩
   · intro i
     refine ⟨(balls.property.1 i).2.1 ⟨inputDiscOrigin, rfl⟩, ?_⟩
-    change _root_.Orientation.map (Fin 3) (jet i).frameEquiv.toLinearEquiv coordinates = _
-    have hjet : (jet i).frameEquiv = frame.trans (h i).choose :=
-      ContinuousLinearEquiv.ext fun v => FrameBundle.frameEquiv_apply (jet i) v
-    rw [hjet, ContinuousLinearEquiv.trans_toLinearEquiv, _root_.Orientation.map_trans, hframe]
-    exact (h i).choose_spec.2
+    let d := (h i).choose
+    change _root_.Orientation.map (Fin 3) (jet i).frameEquiv.toLinearEquiv coordinates =
+      ambient.orientationAt (balls.val i inputDiscOrigin)
+    have hjet : (jet i).frameEquiv = frame.trans d :=
+      ContinuousLinearEquiv.ext (funext fun v => FrameBundle.frameEquiv_apply (jet i) v)
+    calc
+      _ = _root_.Orientation.map (Fin 3) (frame.trans d).toLinearEquiv coordinates := by
+        exact congrArg (fun e : (Fin 3 → ℝ) ≃L[ℝ] TangentSpace IN (balls.val i inputDiscOrigin) =>
+          _root_.Orientation.map (Fin 3) e.toLinearEquiv coordinates) hjet
+      _ = _root_.Orientation.map (Fin 3) d.toLinearEquiv
+          (_root_.Orientation.map (Fin 3) frame.toLinearEquiv coordinates) :=
+        _root_.Orientation.map_trans (ι := Fin 3) frame.toLinearEquiv d.toLinearEquiv coordinates
+      _ = _ := by rw [hframe]; exact (h i).choose_spec.2
   · intro i j hij
     by_contra hne
-    exact (Set.disjoint_left.mp (balls.property.2 hne)) ⟨inputDiscOrigin, rfl⟩ ⟨inputDiscOrigin, hij.symm⟩
+    exact (Set.disjoint_left.mp (balls.property.2 hne))
+      ⟨inputDiscOrigin, rfl⟩ ⟨inputDiscOrigin, hij.symm⟩
 
 end LinearInputs
+
+section LocalSections
+
+local notation "D₃" => Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1
+
+variable {V K N : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [TopologicalSpace K] {IN : ModelWithCorners ℝ V K}
+  [TopologicalSpace N] [ChartedSpace K N] [IsManifold IN ∞ N]
+
+/-- The supported local isotopy section in the weak Whitney topology used in F l.391–398.
+Nearby input data are reached by an ambient path from the identity. The ambient maps
+and their inverses vary continuously as smooth maps. The motion at the reference
+configuration is stationary and the entire family fixes the complement of a common
+compact subset of the allowed open region. -/
+def HasSupportedLocalInputMotions (B : Type*) [TopologicalSpace B] (U : TopologicalSpace.Opens N)
+    (carries : (N ≃ₘ⟮IN, IN⟯ N) → B → B → Prop) : Prop :=
+  ∀ b : B, ∃ (W : TopologicalSpace.Opens B) (hb : b ∈ W)
+      (L : Set N) (Φ : W → unitInterval → N ≃ₘ⟮IN, IN⟯ N),
+    IsCompact L ∧ L ⊆ (U : Set N) ∧
+    (Continuous (fun p : W × unitInterval => (Φ p.1 p.2).toContMDiffMap)) ∧
+    (Continuous (fun p : W × unitInterval => (Φ p.1 p.2).symm.toContMDiffMap)) ∧
+    (∀ b' y, Φ b' 0 y = y) ∧
+    (∀ t y, Φ ⟨b, hb⟩ t y = y) ∧
+    (∀ b' t, ∀ y ∉ L, Φ b' t y = y) ∧
+    ∀ b', carries (Φ b' 1) b b'
+
+/-- F l.391–398, positive inputs. Ambient maps match the full parametrizations of the
+closed balls. Applying the statement to enlarged inputs retains their chosen collar germs. -/
+def HasSupportedBallSections (n : ℕ) (U : TopologicalSpace.Opens N)
+    (disc : TauCeti.Manifold.Orientation (𝓡∂ 3) D₃ (Fin 3))
+    (ambient : TauCeti.Manifold.Orientation IN N (Fin 3)) : Prop :=
+  HasSupportedLocalInputMotions (IN := IN) (PositiveInputConfiguration n U disc ambient) U
+    (fun Φ e e' => ∀ i x, Φ (e.val i x) = e'.val i x)
+
+/-- F l.387–398, infinitesimal inputs. Ambient maps match the positions and full
+linear frames. Their derivatives therefore also specify the direction-sphere maps. -/
+def HasSupportedLinearSections (n : ℕ) (U : TopologicalSpace.Opens N)
+    (coordinates : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3))
+    (ambient : TauCeti.Manifold.Orientation IN N (Fin 3)) : Prop :=
+  HasSupportedLocalInputMotions (IN := IN) (LinearInputConfiguration n U coordinates ambient) U
+    (fun Φ c c' => ∀ i, ∃ h : Φ (c.val i).proj = (c'.val i).proj,
+      ∀ v, (h ▸ mfderiv IN IN Φ (c.val i).proj ((c.val i).frameEquiv v)) =
+        (c'.val i).frameEquiv v)
+
+end LocalSections
+
 
 end ExoticS4.Annular

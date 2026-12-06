@@ -3,6 +3,7 @@ Supported parametrized extension for the genuine inputs of F l.385–398.
 -/
 module
 
+public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Parametric
 public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
@@ -21,7 +22,7 @@ spatial manifold keeps the outer boundary and the retained cut collars fixed.
 @[expose] public noncomputable section
 
 open Set Filter Function Manifold TauCeti
-open scoped ContDiff Manifold Topology
+open scoped ContDiff Manifold Topology TauCeti.ManifoldWeakWhitney
 
 namespace ExoticS4.Annular
 
@@ -80,6 +81,8 @@ theorem exists_supportedParametrizedInputMotion [FiniteDimensional ℝ F]
         fun z : P × ℝ × N => Φ z.1 z.2.1 z.2.2) ∧
       (ContMDiff (IP.prod (𝓘(ℝ).prod IN)) IN ∞
         fun z : P × ℝ × N => (Φ z.1 z.2.1).symm z.2.2) ∧
+      (Continuous fun z : P × ℝ => (Φ z.1 z.2).toContMDiffMap) ∧
+      (Continuous fun z : P × ℝ => (Φ z.1 z.2).symm.toContMDiffMap) ∧
       (∀ p y, Φ p a y = y) ∧
       (∀ p t, ∀ y ∉ L, Φ p t y = y) ∧
       ∀ p ∈ Q, ∀ t, ∀ x ∈ A, Φ p t (g a p x) = g t p x := by
@@ -146,15 +149,25 @@ theorem exists_supportedParametrizedInputMotion [FiniteDimensional ℝ F]
     exact contMDiffAt_timeDependentFlowOf_param (by simp) hX
       (mem_timeDependentFlowDomain.mpr ((hcomplete p).mem_flowDomain _ _))
   let Φ (p : P) (t : ℝ) := timeDependentFlowDiffeomorph (hcomplete p) (by simp) (hXp p) a t
-  refine ⟨Φ, tsupport ρ, hρcompact.isCompact, hρU, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [Φ, timeDependentFlowDiffeomorph_apply, comp_def] using
+  have hforward : ContMDiff (IP.prod (𝓘(ℝ).prod IN)) IN ∞
+      (fun z : P × ℝ × N => Φ z.1 z.2.1 z.2.2) := by
+    simpa only [Φ, timeDependentFlowDiffeomorph_apply, comp_def] using
       hflow.comp (contMDiff_fst.prodMk
-      (((contMDiff_const (c := a)).prodMk (contMDiff_fst.comp contMDiff_snd)).prodMk
-        (contMDiff_snd.comp contMDiff_snd)))
-  · simpa only [Φ, timeDependentFlowDiffeomorph_symm_apply, comp_def] using
+        (((contMDiff_const (c := a)).prodMk (contMDiff_fst.comp contMDiff_snd)).prodMk
+          (contMDiff_snd.comp contMDiff_snd)))
+  have hinverse : ContMDiff (IP.prod (𝓘(ℝ).prod IN)) IN ∞
+      (fun z : P × ℝ × N => (Φ z.1 z.2.1).symm z.2.2) := by
+    simpa only [Φ, timeDependentFlowDiffeomorph_symm_apply, comp_def] using
       hflow.comp (contMDiff_fst.prodMk
-      (((contMDiff_fst.comp contMDiff_snd).prodMk (contMDiff_const (c := a))).prodMk
-        (contMDiff_snd.comp contMDiff_snd)))
+        (((contMDiff_fst.comp contMDiff_snd).prodMk (contMDiff_const (c := a))).prodMk
+          (contMDiff_snd.comp contMDiff_snd)))
+  have hassoc : ContMDiff ((IP.prod 𝓘(ℝ)).prod IN) (IP.prod (𝓘(ℝ).prod IN)) ∞
+      (fun z : (P × ℝ) × N => (z.1.1, z.1.2, z.2)) :=
+    (contMDiff_fst.comp contMDiff_fst).prodMk
+      ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)
+  refine ⟨Φ, tsupport ρ, hρcompact.isCompact, hρU, hforward, hinverse, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (hforward.comp hassoc).continuous_manifoldWeakWhitney
+  · exact (hinverse.comp hassoc).continuous_manifoldWeakWhitney
   · exact fun p y => (timeDependentFlowDiffeomorph_apply _ _ _ _ _ _).trans
       (timeDependentFlowOf_self (X p) a y)
   · intro p t y hy

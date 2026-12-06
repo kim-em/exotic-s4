@@ -178,7 +178,8 @@ def radialHomeomorph (i : ι) {b : ℝ} (hsep : ∀ j ≠ i, b ≤ dist (c i) (c
       left_inv := ?_
       right_inv := ?_
       continuous_toFun := ?_
-      continuous_invFun := ((hpoint_cont.prodMk (continuous_pi hdirs_cont)).subtype_mk _).subtype_mk _ }
+      continuous_invFun := ((hpoint_cont.prodMk (continuous_pi hdirs_cont)).subtype_mk _
+        ).subtype_mk _ }
   · intro z
     let p := (radius z, z.val.val.2 i)
     have hbase : point p = z.val.val.1 := by
