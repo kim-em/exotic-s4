@@ -90,4 +90,23 @@ theorem beadCycle_trace :
     ((E 0 0 1) 0 0).fst - ((E 0 0 1) 1 1).fst = 1 := by
   simp (disch := decide) [Matrix.single]
 
+/-- The residue straight identity and the identity of the whole bead have different
+supertraces at the disk dot (X=0) (X l.4430–4433). -/
+theorem identityTraces :
+    ((E 2 2 1) 2 2).fst = 1 ∧
+      (((E 0 0 1 + E 1 1 1) 0 0).fst - ((E 0 0 1 + E 1 1 1) 1 1).fst) = 0 := by
+  simp (disch := decide) [Matrix.single]
+
+/-- Both faces of the lift of the bead word, and its length-zero total differential
+(X l.4413–4425). Take (R=k[η]/η²) and the color generator for `η`. In `DualNumber R`,
+`ε` is the disk dot. The length-zero remainder is killed by color reduction. -/
+theorem firstJet_beadFace {R : Type} [CommRing R] (η : R) :
+    let e : Mat (DualNumber R) := homogeneous false 1 0
+    let l : Mat (DualNumber R) := !![0, 0; 1, 0]
+    let g : Mat (DualNumber R) := homogeneous false ε 0
+    l * g = !![0, 0; ε, 0] ∧ g * l = 0 ∧
+      beadDiff η false e - (l * g - g * l) = !![0, -inl η; 0, 0] := by
+  simp [homogeneous, beadDiff, bead, signed]
+  simp [← Matrix.of_zero, funext_iff, Fin.forall_fin_two]
+
 end ExoticS4.Spikes.AnnularResidueIdentity

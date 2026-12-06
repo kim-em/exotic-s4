@@ -231,6 +231,14 @@ private theorem eulerChar_eq_euler012 (X : Type) [TopologicalSpace X] [FiniteCWT
     exact hn (by simp [vanish n (Nat.le_of_not_lt (by simpa using h))]))]
   simp [Finset.sum_range_succ, euler012, sub_eq_add_neg]
 
+/-- A finite two-dimensional model of the compact core computes the connected sheet
+Euler number (Ren–Willis Prop. 2.8(5), equation (12)). -/
+theorem sheetEuler_eq_eulerChar_core (F : BallFilling H L) (e : EndRadius F)
+    [Subsingleton (Sheet F)] [FiniteCWType (Core F e.radius)] (c : Sheet F)
+    (vanish : ∀ n ≥ 3, bettiNumber ℚ (Core F e.radius) n = 0) :
+    sheetEuler F c = eulerChar (Core F e.radius) :=
+  (euler012_graftCore F e c).trans (eulerChar_eq_euler012 _ vanish).symm
+
 /-- Euler additivity on the connected graft, using a collar-thickened open cover of its
 actual carrier. The cover comparisons identify its pieces with the compact cores and
 its overlap with the seam link. Finite CW type and the degree-two bound are needed
