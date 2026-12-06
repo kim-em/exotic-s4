@@ -86,9 +86,10 @@ theorem joinTrace_agree {L R S : SurfaceData (SlabSpace V)} {U : Set (SlabSpace 
 /-- F l.596–598, 698–713. The physical seam is a common open padding of two
 placed continuations, with equality of their full defining equations. -/
 structure PaddedMovieSeam (L R : SurfaceData (SlabSpace V)) (m : ℝ) where
-  /-- A common open neighbourhood of the shared height slice. -/
+  /-- A common open neighbourhood of both carriers at the shared height. -/
   padding : TopologicalSpace.Opens (SlabSpace V)
-  covers : Prod.fst ⁻¹' ({m} : Set ℝ) ⊆ (padding : Set (SlabSpace V))
+  covers : (L.carrier ∪ R.carrier) ∩ Prod.fst ⁻¹' ({m} : Set ℝ) ⊆
+    (padding : Set (SlabSpace V))
   agrees : AgreeOn L R padding
 
 namespace PaddedMovieSeam
@@ -116,7 +117,7 @@ theorem pastes (h : PaddedMovieSeam L R m) (ham : a ≤ m) (hmb : m ≤ b) :
       let U := Prod.fst ⁻¹' Iio m ∪ (h.padding : Set (SlabSpace V))
       let hU : IsOpen U := (isOpen_Iio.preimage continuous_fst).union h.padding.isOpen
       let hL : (traceOn L (Icc a m)).carrier ⊆ U := fun _ hp =>
-        (lt_or_eq_of_le hp.2.2).elim Or.inl (fun he => Or.inr (h.covers he))
+        (lt_or_eq_of_le hp.2.2).elim Or.inl (fun he => Or.inr (h.covers ⟨Or.inl hp.1, he⟩))
       (show ∀ᶠ p in 𝓝ˢ (traceOn L (Icc a m)).carrier, p ∈ U from hU.mem_nhdsSet.mpr hL).mono
         fun p hp => hp.elim
           (fun hl => joinTrace_f_left L R (le_of_lt hl))
@@ -126,7 +127,7 @@ theorem pastes (h : PaddedMovieSeam L R m) (ham : a ≤ m) (hmb : m ≤ b) :
       let U := Prod.fst ⁻¹' Ioi m ∪ (h.padding : Set (SlabSpace V))
       let hU : IsOpen U := (isOpen_Ioi.preimage continuous_fst).union h.padding.isOpen
       let hR : (traceOn R (Icc m b)).carrier ⊆ U := fun _ hp =>
-        (lt_or_eq_of_le hp.2.1).elim Or.inl (fun he => Or.inr (h.covers he.symm))
+        (lt_or_eq_of_le hp.2.1).elim Or.inl (fun he => Or.inr (h.covers ⟨Or.inr hp.1, he.symm⟩))
       (show ∀ᶠ p in 𝓝ˢ (traceOn R (Icc m b)).carrier, p ∈ U from hU.mem_nhdsSet.mpr hR).mono
         fun p hp => hp.elim (fun hr => joinTrace_f_right L R hr)
           (fun hpad => (joinTrace_agree m h.agrees (fun _ _ => ⟨Iff.rfl, rfl⟩) p hpad).2)
@@ -136,10 +137,10 @@ omit [NormedSpace ℝ V] in
 normal germ at their shared physical level. -/
 theorem atCut (h : PaddedMovieSeam L R m) :
     (traceOn L {m}).SameGerm (traceOn R {m}) :=
-  ⟨Set.ext fun p => ⟨fun hp => ⟨(h.agrees p (h.covers hp.2)).1.mp hp.1, hp.2⟩,
-    fun hp => ⟨(h.agrees p (h.covers hp.2)).1.mpr hp.1, hp.2⟩⟩,
+  ⟨Set.ext fun p => ⟨fun hp => ⟨(h.agrees p (h.covers ⟨Or.inl hp.1, hp.2⟩)).1.mp hp.1, hp.2⟩,
+    fun hp => ⟨(h.agrees p (h.covers ⟨Or.inr hp.1, hp.2⟩)).1.mpr hp.1, hp.2⟩⟩,
     (show ∀ᶠ p in 𝓝ˢ (traceOn L {m}).carrier, p ∈ h.padding from
-      h.padding.isOpen.mem_nhdsSet.mpr (fun _ hp => h.covers hp.2)).mono
+      h.padding.isOpen.mem_nhdsSet.mpr (fun _ hp => h.covers ⟨Or.inl hp.1, hp.2⟩)).mono
       fun p hp => (h.agrees p hp).2⟩
 
 end PaddedMovieSeam
