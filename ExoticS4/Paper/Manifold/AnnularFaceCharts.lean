@@ -135,4 +135,54 @@ theorem inner_compression_moves_front_parallel (x : Circle) :
   have h' := congrArg Prod.snd h
   norm_num [project, front, Complex.smul_re] at h'
 
+/-- Interpolate from the original front placement to its inner compression.
+This is used on front input disks above height `1 / 2`. The inner and outer
+placements can be held fixed below height `1 / 4` (X l.3201–3209). -/
+def frontPlacement (t : ℝ) (z : ℂ) : ℂ :=
+  (1 - t / 2) • z - (t / 2) • (1 : ℂ)
+
+/-- The initial front placement leaves the input fixed. -/
+@[simp] theorem frontPlacement_zero (z : ℂ) : frontPlacement 0 z = z := by
+  simp [frontPlacement]
+
+/-- The terminal front placement agrees with the affine inner compression. -/
+@[simp] theorem frontPlacement_one (z : ℂ) :
+    frontPlacement 1 z = (1 / 2 : ℝ) • (z - 1) := by
+  norm_num [frontPlacement, smul_sub]
+
+/-- Joint continuity of the comparison, with the circle coordinate held fixed. -/
+theorem continuous_frontPlacement : Continuous (fun p : ℝ × ℂ =>
+    frontPlacement p.1 p.2) := by
+  fun_prop [frontPlacement]
+
+/-- The interpolation restricts to embeddings of the moving support. -/
+theorem frontPlacement_injective {t : ℝ} (ht : t ≤ 1) :
+    Function.Injective (frontPlacement t) := by
+  exact fun _ _ h => smul_right_injective ℂ (show 1 - t / 2 ≠ 0 by linarith)
+    (sub_left_inj.mp h)
+
+/-- The moving support stays in the interior of the transverse disk. -/
+theorem norm_frontPlacement_lt_one {t : ℝ} {z : ℂ}
+    (h₀ : 0 ≤ t) (h₁ : t ≤ 1) (hz : ‖z‖ < 1) :
+    ‖frontPlacement t z‖ < 1 := by
+  apply (norm_sub_le _ _).trans_lt
+  simp only [norm_smul, norm_one, mul_one, Real.norm_eq_abs,
+    abs_of_nonneg (show 0 ≤ 1 - t / 2 by linarith), abs_of_nonneg (by linarith : 0 ≤ t / 2)]
+  nlinarith [mul_pos (show 0 < 1 - t / 2 by linarith) (sub_pos.mpr hz)]
+
+/-- Every point in the moving front support stays above the stationary inputs. -/
+theorem frontPlacement_above {t : ℝ} {z : ℂ} (ht : t ≤ 1)
+    (hz : 1 / 2 < z.im) : 1 / 4 < (frontPlacement t z).im := by
+  simp only [frontPlacement, Complex.sub_im, Complex.smul_im, Complex.one_im, smul_zero, sub_zero]
+  change 1 / 4 < (1 - t / 2) * z.im
+  exact (show 1 / 4 ≤ (1 - t / 2) * (1 / 2) by linarith).trans_lt
+    (mul_lt_mul_of_pos_left hz (by linarith))
+
+/-- Both normal frame vectors are carried by the same positive dilation.
+This is the real determinant of the linear part of `frontPlacement t`. -/
+theorem frontPlacement_frame_det_pos {t : ℝ} (ht : t ≤ 1) :
+    0 < LinearMap.det ((1 - t / 2) • (LinearMap.id : ℂ →ₗ[ℝ] ℂ)) := by
+  rw [LinearMap.det_smul, LinearMap.det_id, Complex.finrank_real_complex, mul_one]
+  exact pow_pos (by linarith) _
+
 end ExoticS4.AnnularFaceCharts
