@@ -370,6 +370,14 @@ def roundedSliceLoop (p : Path torusBase torusBase) : Path roundedBase roundedBa
   let q : Path interiorBase interiorBase := p.prod (Path.refl (0 : ℝ))
   q.map roundedProductHomeomorph.symm.continuous
 
+/-- The rounded slice loop has the cut torus coordinate and zero fiber coordinate. -/
+theorem roundedSliceLoop_coords (p : Path torusBase torusBase) (t : unitInterval) :
+    roundedInteriorHomeomorph (roundedSliceLoop p t) = (cutTorusHomeomorph (p t), 0) := by
+  change roundedInteriorHomeomorph (roundedProductHomeomorph.symm (p t, 0)) = _
+  change roundedInteriorHomeomorph
+    (roundedInteriorHomeomorph.symm (cutTorusHomeomorph (p t), 0)) = _
+  exact roundedInteriorHomeomorph.apply_symm_apply _
+
 /-- A torus-slice loop in the rounded interior retains its marked free group word
 (X l.624–632 and l.720–721). -/
 theorem roundedGroupEquiv_slice (p : Path torusBase torusBase) :

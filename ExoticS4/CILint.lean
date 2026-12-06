@@ -237,6 +237,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedEdges
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedFirstPivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedLastPivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedMiddlePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
