@@ -97,4 +97,46 @@ theorem ballEquiv_glue (x : Skein A E4 stdOrientation source.toSurfaceData) :
     Skein.ballEquiv A target (S.glue A x) = S.eval A (Skein.ballEquiv A source x) :=
   rfl
 
+/-- The signed evaluation of an actual graft in the rounded ball.
+The equality retains the Koszul coefficient of its final enumeration
+(F l.203–210, 1294–1306). -/
+theorem eval_signed_graft (G : BallFilling A.H source) (G' : BallFilling A.H target)
+    {ε : ℤˣ} (hG : G.IsInUnitBall)
+    (h : (S.labelled (A.ev G)).SignedSubst A.grade S.inputIndex G G' ε) :
+    S.eval A (A.ev G) = ((ε : ℤ) : k) • A.ev G' := by
+  calc
+    _ = Skein.ballEquiv A target (S.glue A (Skein.mk G)) := by
+      simpa only [Skein.ballEquiv_mk] using (S.ballEquiv_glue A (Skein.mk G)).symm
+    _ = _ := by
+      rw [S.glue_mk_of_signedSubstitution A G G' hG h, map_smul, Skein.ballEquiv_mk]
+
+/-- When two signed grafts present the two rounded composites, they evaluate
+equally if the isotopy's enumeration change turns the first graft sign into
+the second. This compares the composites on an arbitrary labelled input
+filling (F l.203–210, 1302–1306). -/
+theorem eval_eq_of_signed_grafts {S' : SphericalCobordism source target}
+    {G : BallFilling A.H source} {L R : BallFilling A.H target}
+    {εL εR ε : ℤˣ} (hG : G.IsInUnitBall)
+    (hL : (S.labelled (A.ev G)).SignedSubst A.grade S.inputIndex G L εL)
+    (hR : (S'.labelled (A.ev G)).SignedSubst A.grade S'.inputIndex G R εR)
+    (motion : L.SignedIsotopy A.grade R ε) (sign : εL * ε = εR) :
+    S.eval A (A.ev G) = S'.eval A (A.ev G) := by
+  rw [S.eval_signed_graft A G L hG hL, S'.eval_signed_graft A G R hG hR,
+    A.ev_isotopic L R motion, smul_smul, ← Int.cast_mul, ← Units.val_mul, sign]
+
+/-- The shell evaluation as a map on all labels is invariant under
+an ambient isotopy fixing its radial end collars (F l.1294–1306). -/
+theorem eval_eq_of_isotopic {S' : SphericalCobordism source target} (h : S.Isotopic S') :
+    S.eval A = S'.eval A := by
+  obtain ⟨Φ, e, _, hs, _, hc, hcarrier, hnormal⟩ := h
+  refine LinearMap.ext fun v => ?_
+  have he : StrictMono e := by
+    have hn := S.one
+    intro i j hij
+    omega
+  have hiso : (S.labelled v).IsotopicAlong (S'.labelled v) Φ e :=
+    ⟨hs, fun _ => rfl, hc, hcarrier, hnormal⟩
+  simpa only [eval_apply, Units.val_one, Int.cast_one, one_smul] using
+    A.ev_isotopic (S.labelled v) (S'.labelled v) (.ordered hiso he)
+
 end ExoticS4.Movie.SphericalCobordism
