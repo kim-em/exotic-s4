@@ -230,6 +230,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedOrdinaryComparison
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
@@ -642,6 +643,7 @@ import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
+import ExoticS4.Lib.Strict.Adjunction
 import ExoticS4.Lib.Strict.BandStackingCoherence
 import ExoticS4.Lib.Strict.BarCoherence
 import ExoticS4.Lib.Strict.BarCompose

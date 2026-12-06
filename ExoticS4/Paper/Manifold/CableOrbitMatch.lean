@@ -158,6 +158,18 @@ theorem sectionHomeomorph_orbit (p : LeftSection) :
     rightOrbitMap (M.sectionHomeomorph p) = M.base (leftOrbitMap p) :=
   Subtype.ext (M.liftPoint_orbit p)
 
+/-- The lift preserves the phase of the transverse coordinate. On the regular
+part this is the circle parameter for both ordinary matches (X l.605, 619–623). -/
+theorem sectionHomeomorph_phase (p : LeftSection) :
+    PantsShear.phase ((M.sectionHomeomorph p).val.1) = PantsShear.phase p.val.1 := by
+  let s := Real.sqrt ‖M.factor (leftOrbitMap p)‖
+  have hs : 0 < s :=
+    Real.sqrt_pos.mpr (norm_pos_iff.mpr (M.factor_ne_zero (leftOrbitMap p)))
+  change PantsShear.phase (p.val.1 * (s : ℂ)) = PantsShear.phase p.val.1
+  rw [PantsShear.phase, PantsShear.phase, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg hs.le, Complex.ofReal_mul]
+  exact mul_div_mul_right _ _ (Complex.ofReal_ne_zero.mpr hs.ne')
+
 /-- The weighted fiber action in the normalized C convention (X l.620). -/
 def weightedRotate (u : Circle) (p : ℂ × Circle) : ℂ × Circle :=
   ((u : ℂ) * p.1, (u ^ 2)⁻¹ * p.2)
