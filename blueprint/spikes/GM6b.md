@@ -93,3 +93,21 @@ bracketings as actual `Filling`s. It derives global framedness and the radial in
 collars from the open continuation data, and obtains the stationary isotopy by
 matching the dependent links and labels across arbitrary enumerations of the
 original balls.
+
+## Actual transverse fibers and compact cut bands
+
+[ActualCutBands](../../ExoticS4/Lib/Movie/ActualCutBands.lean) applies Sard on the
+continued sheet and identifies its rank condition with the joint differential of
+the original framing and the normal map. The ambient compactness and finite
+closed ball charts of an actual closed filling supply compactness. One ambient
+motion clears every labeled ball at a regular reference fiber. Nearby parallel
+fibers can then be chosen transverse to the sheet, with an entire closed
+neighborhood of regular values disjoint from all balls. In codimension two the
+resulting common-surface intersection is finite. In codimension one the saturated
+band gives ambient and intrinsic regular product flows.
+
+The cutoff-relative cut theorem uses the recentered reference level to obtain
+regularity on the protected region and initial clearance. This changes the
+reference level before keeping the chosen protected collar fixed. The result
+does not move a prescribed singular protected cut or compare the two flows
+by a single ambient collar preserving the framing function.
