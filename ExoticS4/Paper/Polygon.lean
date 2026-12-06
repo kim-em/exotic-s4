@@ -225,6 +225,7 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
 
 attribute [instance] PolygonData.shRing PolygonData.shAlg PolygonData.slotJetRing
   PolygonData.slotJetAlg PolygonData.seamClassicalRing PolygonData.seamClassicalAlg
+  PolygonData.afDomain
 
 namespace PolygonData
 
@@ -490,7 +491,6 @@ noncomputable def scalFin : M.Af →ₗ[k] M.Wfin.H := M.sewKO ∘ₗ M.scal
 /-- "By Lemma 10.1, `t` has nonzero differential on the smooth ordinary chart. In
 characteristic zero it is therefore transcendental over the constants" (X l.8176-8178). -/
 theorem t_transcendental [IsAlgClosed k] (j : Fin 4) : Transcendental k (M.t j) := by
-  let := M.afDomain
   intro halg
   obtain ⟨a, ha⟩ := algebraMap_surjective_of_isAlgebraic (M.t j) halg
   exact M.t_nonconstant j a ha
@@ -499,7 +499,6 @@ theorem t_transcendental [IsAlgClosed k] (j : Fin 4) : Transcendental k (M.t j) 
 (X l.8178-8180). -/
 theorem t_pow_linearIndependent [IsAlgClosed k] :
     LinearIndependent k (fun j : ℕ => M.t 0 ^ j) := by
-  let := M.afDomain
   exact linearIndependent_pow_of_transcendental (M.t 0) (M.t_transcendental 0)
 
 end PolygonModule
