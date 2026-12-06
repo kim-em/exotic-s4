@@ -724,6 +724,10 @@ import ExoticS4.Lib.Movie.CommonLowerCut
 import ExoticS4.Lib.Movie.CommonSurface
 import ExoticS4.Lib.Movie.CommonSurfaceModel
 import ExoticS4.Lib.Movie.ComponentTwist
+import ExoticS4.Lib.Movie.ConfluenceGraphRank
+import ExoticS4.Lib.Movie.ConfluenceHeightExclusion
+import ExoticS4.Lib.Movie.ConfluenceIncidenceRank
+import ExoticS4.Lib.Movie.ConfluenceRankGerms
 import ExoticS4.Lib.Movie.ConnectingPoles
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.ContinuedGraphAdmission
