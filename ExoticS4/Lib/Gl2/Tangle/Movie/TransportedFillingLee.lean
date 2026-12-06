@@ -29,11 +29,10 @@ variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
   {A : Type u} [Category.{v} A] [Preadditive A] {K L : Cx A}
   {ι : Type w} {B : ι → BallReadingContext S}
 
-/-- A signed ball evaluator compares arbitrary presentations of isotopic
-labelled fillings in their common endpoint complexes (F l.1302–1306). -/
-theorem read_homotopic_of_isotopic (evaluator : SignedBallEvaluator S K L)
-    (atlas : BallMovieAtlas B) {F G : Filling H X o c} {m n : S.Presentation}
-    (hm : S.represents m F) (hn : S.represents n G) (motion : F.Isotopic G) :
+/-- A finite chain of signed local moves compares the evaluated arrows in
+their common endpoint complexes (F l.599–605, 1272–1302). -/
+theorem read_homotopic_of_moves (evaluator : SignedBallEvaluator S K L)
+    {m n : S.Presentation} (moves : Relation.EqvGen S.step m n) :
     Cx.Homotopic (evaluator.read m) (evaluator.read n) :=
   Relation.EqvGen.rec
     (motive := fun p q _ => Cx.Homotopic (evaluator.read p) (evaluator.read q))
@@ -43,7 +42,15 @@ theorem read_homotopic_of_isotopic (evaluator : SignedBallEvaluator S K L)
     (fun p => .refl (evaluator.read p))
     (fun _ _ _ h => h.symm)
     (fun _ _ _ _ _ h₁ h₂ => h₁.trans h₂)
-    (atlas.complete m n F G hm hn motion)
+    moves
+
+/-- A signed ball evaluator compares arbitrary presentations of isotopic
+labelled fillings in their common endpoint complexes (F l.1302–1306). -/
+theorem read_homotopic_of_isotopic (evaluator : SignedBallEvaluator S K L)
+    (atlas : BallMovieAtlas B) {F G : Filling H X o c} {m n : S.Presentation}
+    (hm : S.represents m F) (hn : S.represents n G) (motion : F.Isotopic G) :
+    Cx.Homotopic (evaluator.read m) (evaluator.read n) :=
+  evaluator.read_homotopic_of_moves (atlas.complete m n F G hm hn motion)
 
 /-- Carrying the entire filling and its dependent labels along the specified
 motion preserves the signed homotopy class (F l.1302–1306). -/

@@ -149,6 +149,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
@@ -227,6 +228,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedNormalization
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedOrdinaryComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
@@ -606,6 +608,7 @@ import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.R3FramedEndpoints
 import ExoticS4.Lib.Movie.R3GroupedEvaluation
 import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
+import ExoticS4.Lib.Movie.R3MixedGroupedEvaluation
 import ExoticS4.Lib.Movie.R3OrientedStrips
 import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
