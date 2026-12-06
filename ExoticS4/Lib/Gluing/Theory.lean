@@ -127,11 +127,13 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
   /-- The evaluation of a lasagna filling of `X`. -/
   evalFilling : Filling L.algebra.H X o (SurfaceData.empty X) →
     (DGCat.barTensor capPos capNeg).H
-  evalFilling_isotopic : ∀ F F', F.Isotopic F' → evalFilling F = evalFilling F'
+  evalFilling_isotopic : ∀ F F' (ε : ℤˣ), F.SignedIsotopy L.algebra.grade F' ε →
+    evalFilling F = ((ε : ℤ) : k) • evalFilling F'
   evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (G : BallFilling L.algebra.H (F.link i))
-    (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
-    L.algebra.ev G = F.label i → evalFilling F = evalFilling F'
+    (F' : Filling L.algebra.H X o (SurfaceData.empty X)) (ε : ℤˣ), G.IsInUnitBall →
+    F.SignedSubst L.algebra.grade i G F' ε →
+    L.algebra.ev G = F.label i → evalFilling F = ((ε : ℤ) : k) • evalFilling F'
   evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (v w : L.algebra.H (F.link i)),
     evalFilling (F.updateLabel i (v + w)) =
