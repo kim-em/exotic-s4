@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.R3PlacedBlocks
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurComparison
 
 /-!
 # Cut maps for the grouped MM6 reference
@@ -81,6 +82,15 @@ theorem pair_insert_remove (front : Bool) :
   exact (H.map_comp (X := r2Strands) (Y := parallelBigon) (Z := r2Strands) _ _).symm.trans
     ((congrArg (H.map (X := r2Strands) (Y := r2Strands))
       FoamCat.RII.Parallel.inclusion_projection).trans (H.map_id _))
+
+/-- The other side of the tangency uses the actual +-- mixed Gaussian
+map at the front and leaves the last negative crossing fixed. The inverse
+gives the opposite time direction on the same four-crossing cut. -/
+def mixedStep :
+    let H := tripleExterior (P := P) (k := k) true
+    Cx.HEquiv (H.plug (leftSigned true false false)).complex
+      (H.plug (rightSigned true false false)).complex :=
+  (tripleExterior true).mapHEquiv (mixedEquiv true false)
 
 /-- Physical forward time on the uniform side starts on 212 and goes
 to 121, at the back of the four-crossing expression. -/
