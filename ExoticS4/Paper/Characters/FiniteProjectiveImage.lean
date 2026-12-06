@@ -83,7 +83,8 @@ theorem eq_top_of_upper_transvections_of_moving_line {E : Type*} [Field E]
   have h0 : W 0 0 = 0 := by
     simp [W, U, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_two, hc]
   have h1 : W 1 1 = 0 := by
-    simp [W, U, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_two, mul_comm (M 1 0), hc]
+    simp [W, U, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_two,
+      mul_comm (M 1 0), hc]
   have hWc : W 1 0 ≠ 0 := by
     simpa [W, U, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_two] using hc
   have hlower (x : E) : SpecialLinearGroup.transvection (one_ne_zero : (1 : Fin 2) ≠ 0) x ∈ H := by
@@ -192,12 +193,13 @@ theorem card_sq_translationMultiplierField_le {E : Type*} [Field E] [Finite E]
 /-- Count fixed-point incidences of nonidentity elements by summing, over each
 orbit, the group order minus the orbit size (X l.1546–1551). -/
 theorem sum_card_fixedBy_ne_one_eq_sum_card_sub_orbit
-    {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Fintype X] [DecidableEq G]
+    {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Finite X] [DecidableEq G]
     [Fintype (MulAction.orbitRel.Quotient G X)] :
     (∑ g ∈ Finset.univ.erase (1 : G), Nat.card (MulAction.fixedBy X g)) =
       ∑ o : MulAction.orbitRel.Quotient G X,
         (Fintype.card G - Nat.card (MulAction.orbit G o.out)) := by
   classical
+  let : Fintype X := Fintype.ofFinite X
   let (g : G) : Fintype (MulAction.fixedBy X g) := Fintype.ofFinite _
   let (o : MulAction.orbitRel.Quotient G X) : Fintype (MulAction.orbit G o.out) :=
     Fintype.ofFinite _
