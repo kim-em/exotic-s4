@@ -218,3 +218,19 @@ that keeps the flag conditions on both boundary movies, and transport
 actual framed clips and their collars. The existing classification and
 finite-cover interfaces still take the corresponding local geometry as
 input.
+
+### MM15 can lose the R2 on both sides
+
+The mixed-saddle clause of [FlagGeneric.lean](../../ExoticS4/Lib/Movie/FlagGeneric.lean) tests the Morse index of one sheet, coincidence with a second immersed sheet, and regular height on that second sheet. These hypotheses allow the fixed-time double curve to be tangent to a null direction of the saddle Hessian. The two boundary movies can then both lack the R2 required by the [reference MM15](../../ExoticS4/Lib/Movie/ExceptionalModel.lean).
+
+Use projected coordinates `(x,y,t)` and give the sheets constant depths 0 and 1. Take the first sheet to be the saddle `t=x²−y²` and the second to be the vertical plane `y=m x+s`, where outer time `s` is centered in the interior of the interval. These are slice embeddings on two disjoint plane sources. The projected sheets meet transversely even at the central point: the normal to the saddle has nonzero height component and the normal to the vertical plane has zero height component. At each fixed outer time their complete double curve is parametrized by `x`, with height
+
+```
+h(s,x) = (1−m²)x² − 2msx − s².
+```
+
+For `m²≠1`, the unique R2 occurs at `x=ms/(1−m²)`, height `−s²/(1−m²)`, on each sufficiently small noncentral slice. At **m = 1** the restricted height is `−2sx−s²`. Thus there is no R2 anywhere for either sign of nonzero `s`. At zero outer time the entire double curve has height zero. The saddle center crosses the vertical plane with nonzero outer velocity, as its signed normal displacement is `−s`. Lack of transversality of this crossing cannot explain the lost event.
+
+For the whole certificate, take compact disk cores containing both central sources in their interiors. Neither sheet has a projection branch. Height on the second sheet is a coordinate; the first has exactly one isolated Morse saddle per slice. All ordered double incidences are regular and admit `(s,x)` charts, and there are no triples. Thus at each noncentral time the regular slice has only the Morse event. At the central time there is exactly the mixed saddle configuration. The constant-height double curve has vanishing second and third height derivatives, so it gives neither ordinary R2 points nor an MM9 cusp. Outer time on that double locus is a submersion. There is no distant exchange. This witnesses the post-#516 certificate mathematically, also with the proposed quadruple conditions of #603, which are vacuous here.
+
+At a Morse critical point `p` on a regular fixed-time double curve `γ`, the second derivative of its restricted height is `Hessₚ(t)(γ′,γ′)` because `dtₚ=0`. Require this scalar to be nonzero, as well as transverse passage of the moving Morse point through the other sheet. Definiteness supplies the scalar condition in the MM14 case. For a saddle it is independent: the two null lines in the projective tangent line space are simple zeros, seen here from `∂ₘ(1−m²)=−2m` at `m=±1`. A local rotation of the second sheet changes the tangent while keeping the central incidence and its outer unfolding. This is an extra codimension-one condition on the mixed-saddle incidence and is avoided in generic one-outer-parameter movie comparisons. This example obstructs a general chamber-preserving comparison under the current certificate. It gives no counterexample to F lines 587–589 or 596–601, which call for generic choices.
