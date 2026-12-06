@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Gluing.Theory
 public import ExoticS4.Lib.Lasagna.SignedInputs
+public import Mathlib.Algebra.DirectSum.Decomposition
 public import Mathlib.Data.Finset.Sort
 
 /-!
@@ -19,6 +20,7 @@ labels in that order requires the signed change of enumeration.
 namespace ExoticS4
 
 open Metric
+open scoped BigOperators
 
 namespace Filling
 
@@ -95,6 +97,24 @@ theorem pairInOriginalOrder_of_isPositive (caps : MarkedCutCaps k L face)
     (degree : Fin F.n → ℤ) (hpos : F.IsPositive cut) :
     caps.pairInOriginalOrder F h lift degree = caps.pair F h lift := by
   simp [pairInOriginalOrder, F.bankOrder_of_isPositive cut hpos]
+
+/-- Extend the signed pairing to arbitrary labels by decomposing each into its
+finite set of homogeneous components (F l.199–209, 275–280).
+The chart, boundary links, exterior sheet and full lift are shared by all terms. -/
+noncomputable def pairByHomologicalDegree (caps : MarkedCutCaps k L face)
+    (grade : ∀ ℓ, ℤ → Submodule k (L.algebra.H ℓ))
+    (internal : ∀ ℓ, DirectSum.IsInternal (grade ℓ))
+    (F : Filling L.algebra.H X o (SurfaceData.empty X)) (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X))) :
+    (DGCat.barTensor caps.pos caps.neg).H := by
+  classical
+  let components := fun i : Fin F.n =>
+    letI := (internal (F.link i)).chooseDecomposition
+    DirectSum.decompose (grade (F.link i)) (F.label i)
+  exact ∑ degree ∈ Fintype.piFinset (fun i => (components i).support),
+    let G : Filling L.algebra.H X o (SurfaceData.empty X) :=
+      { F with label := fun i => (components i (degree i)).val }
+    caps.pairInOriginalOrder G ⟨h.balls_clear, h.sheet_transverse⟩ lift degree
 
 end MarkedCutCaps
 

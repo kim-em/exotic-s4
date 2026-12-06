@@ -56,7 +56,8 @@ variable {k : Type} [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4}
 (F l.692–708). The cut height is unchanged on the protected region and each
 reading uses the lift on the exterior of its actual labelled filling. -/
 structure MarkedCutPatch {P : Type*} (F : P → Filling L.algebra.H X o (SurfaceData.empty X))
-    (fixedRegion : Set X) (U : Set P) (caps : MarkedCutCaps k L face) where
+    (fixedRegion : Set X) (U : Set P) (caps : MarkedCutCaps k L face)
+    (grade : ∀ ℓ, ℤ → Submodule k (L.algebra.H ℓ)) where
   /-- The cut used throughout this parameter patch. -/
   cut : Cut X
   cut_fixed : Set.EqOn cut.f base.f fixedRegion
@@ -67,8 +68,7 @@ structure MarkedCutPatch {P : Type*} (F : P → Filling L.algebra.H X o (Surface
   transverse : ∀ p : U, (F p).TransverseAt cut
   /-- The lift at every parameter, on the complement of that filling's input balls. -/
   lift : ∀ p : U, FramedLift T ((F p).surface.pullback (Subtype.val : (F p).Exterior → X))
-  /-- The specified homological degrees in the homogeneous label reading. -/
-  degree : ∀ p : U, Fin (F p).n → ℤ
+  grade_internal : ∀ ℓ, DirectSum.IsInternal (grade ℓ)
   /-- The specified comparison to the fixed evaluation. -/
   toFixed : GComplex.Hom (DGCat.barTensor localCaps.pos localCaps.neg)
     (DGCat.barTensor caps.pos caps.neg)
@@ -78,10 +78,12 @@ structure MarkedCutPatch {P : Type*} (F : P → Filling L.algebra.H X o (Surface
 common lifted cut tangle (F l.692–698). -/
 noncomputable def MarkedCutPatch.value {P : Type*}
     {F : P → Filling L.algebra.H X o (SurfaceData.empty X)} {fixedRegion : Set X} {U : Set P}
-    (patch : MarkedCutPatch F fixedRegion U caps) (p : U) :
+    {grade : ∀ ℓ, ℤ → Submodule k (L.algebra.H ℓ)}
+    (patch : MarkedCutPatch F fixedRegion U caps grade) (p : U) :
     (DGCat.barTensor caps.pos caps.neg).H :=
   patch.toFixed.mapH
-    (patch.localCaps.pairInOriginalOrder _ (patch.transverse p) (patch.lift p) (patch.degree p))
+    (patch.localCaps.pairByHomologicalDegree grade patch.grade_internal _
+      (patch.transverse p) (patch.lift p))
 
 /-- The two readings in a common evaluation of an overlap cylinder or a bent
 boundary band, after identification of the geometric marks (F l.692–706). -/
@@ -114,7 +116,8 @@ by the actual transverse readings. -/
 theorem MarkedCutPatch.existsUnique_value {P ι : Type*} [TopologicalSpace P]
     [PreconnectedSpace P] [Nonempty P]
     {F : P → Filling L.algebra.H X o (SurfaceData.empty X)} {fixedRegion : Set X}
-    {U : ι → Set P} (patch : ∀ i, MarkedCutPatch F fixedRegion (U i) caps)
+    {U : ι → Set P} {grade : ∀ ℓ, ℤ → Submodule k (L.algebra.H ℓ)}
+    (patch : ∀ i, MarkedCutPatch F fixedRegion (U i) caps grade)
     (isOpen : ∀ i, IsOpen (U i)) (cover : ∀ p, ∃ i, p ∈ U i)
     (locallyConstant : ∀ i, IsLocallyConstant (patch i).value)
     (overlap : ∀ i j p (hi : p ∈ U i) (hj : p ∈ U j),
