@@ -218,6 +218,31 @@ actions and composition followed by evaluation (X l.3613–3619). -/
     (congrArg (F.map a b').f (J.compL_assoc a j b b' x m f)).trans
       (F.map_comp a b b' (J.compL a j b m x) f)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Compose two kernel maps into Hom coefficients at a common evaluated
+collar. Naturality of the two maps gives the appending balance
+(X l.3613–3619, F l.692–713). -/
+def ofHom {D : DGCat k} (G : DGFunctor T D) (H : DGFunctor J D) (F : DGFunctor S D)
+    (p : P.Hom ((Bimodule.ofFunctor G).restrictTarget H))
+    (q : Q.Hom ((Bimodule.ofFunctor H).restrictTarget F)) :
+    CompressionBoundaryReading P Q ((Bimodule.ofFunctor G).restrictTarget F) where
+  read a b j := (D.comp (G.obj a) (H.obj j) (F.obj b)).comp
+    ((q.app j b).tensorMap (p.app a j))
+  balance a b i j m f x :=
+    (congrArg (fun z => D.compL (G.obj a) (H.obj i) (F.obj b) z ((p.app a i).f x))
+      ((q.right b).app_actR i j f m)).trans
+      ((D.compL_assoc _ _ _ _ ((p.app a i).f x) ((H.map i j).f f) ((q.app j b).f m)).trans
+        (congrArg (D.compL (G.obj a) (H.obj j) (F.obj b) ((q.app j b).f m))
+          ((p.left a).app_actL i j f x).symm))
+  torus a a' b j f m x :=
+    (congrArg (D.compL (G.obj a) (H.obj j) (F.obj b) ((q.app j b).f m))
+      ((p.right j).app_actR a a' f x)).trans
+      (D.compL_assoc _ _ _ _ ((G.map a a').f f) ((p.app a' j).f x) ((q.app j b).f m)).symm
+  splitting a b b' j f m x :=
+    (congrArg (fun z => D.compL (G.obj a) (H.obj j) (F.obj b') z ((p.app a j).f x))
+      ((q.left j).app_actL b b' f m)).trans
+      (D.compL_assoc _ _ _ _ ((p.app a j).f x) ((q.app j b).f m) ((F.map b b').f f))
+
 end CompressionBoundaryReading
 
 /-- Use the descended boundary reading of the compression presentation as the
@@ -229,5 +254,21 @@ def knotCapPairFromBoundary {D : DGCat k} (F : DGFunctor S D) (G : DGFunctor T D
     (positive : M.Hom (F.restrictRight (D.coyoneda vac))) :
     ((P.tensor Q).tensorRight M).Hom (G.restrictRight (D.coyoneda vac)) :=
   knotCapPair F G vac read.descend positive
+
+/-- On a marked word represented at both cuts the two evaluations
+compose at the literal splitting-surface index (X l.3758–3763). -/
+theorem knotCapPairFromBoundary_pair {D : DGCat k} (F : DGFunctor S D) (G : DGFunctor T D)
+    (vac : D.Obj) {M : S.RightModule}
+    (read : CompressionBoundaryReading P Q ((Bimodule.ofFunctor G).restrictTarget F))
+    (positive : M.Hom (F.restrictRight (D.coyoneda vac)))
+    (a : T.Obj) (b : S.Obj) (j : J.Obj) (m : (M.obj b).V) (y : (Q.obj j b).V)
+    (x : (P.obj a j).V) :
+    let compression := (barPair (Q.right b) (P.left a) j).f (y ⊗ₜ[k] x)
+    ((knotCapPairFromBoundary F G vac read positive).app a).f
+        ((barPair M ((P.tensor Q).left a) b).f (m ⊗ₜ[k] compression)) =
+      D.compL (G.obj a) (F.obj b) vac ((positive.app b).f m) ((read.read a b j).f (y ⊗ₜ[k] x)) :=
+  (knotCapPairApp_pair F G vac read.descend positive a b m _).trans
+    (congrArg (D.compL (G.obj a) (F.obj b) vac ((positive.app b).f m))
+      (read.descend_pair a b j y x))
 
 end ExoticS4.Sewing

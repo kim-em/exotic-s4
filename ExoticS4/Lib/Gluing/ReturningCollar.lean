@@ -116,6 +116,16 @@ def comparePath {B : DGCat k} (compare : DGFunctor B D) (J : DGFunctor (P.tensor
   ofMarkedIso (J.comp compare) (pathIso paths γ) u hu
 
 
+/-- At each disk object the forward path component places the chosen
+cylinder beside the identity before comparing the banks (F 574–581). -/
+theorem comparePath_component {B : DGCat k} (compare : DGFunctor B D) (J : DGFunctor (P.tensor C) B)
+    (paths : FundamentalGroupoid X ⥤ DegreeZero P) (γ : Path x y)
+    (u : ModuleCycle (P.coyoneda (paths.obj ⟨y⟩)) (paths.obj ⟨x⟩))
+    (hu : cycleClass u = (pathIso paths γ).hom.val) (a : C.Obj) :
+    (comparePath compare J paths γ u hu).η a =
+      ((J.comp compare).map (paths.obj ⟨x⟩, a) (paths.obj ⟨y⟩, a)).f (u.val ⊗ₜ[k] C.id a) :=
+  ofMarkedIso_component _ _ _ _ _
+
 /-- Two successive collar passages use their ordered stack as the marked
 forward chain. The inverse identities come from the composite path class
 (X l.5848–5849, 5867–5871). -/

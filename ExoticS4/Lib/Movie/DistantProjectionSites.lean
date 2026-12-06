@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Movie.FlagAtlasTransversality
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import Mathlib.Data.Set.Card
 
 /-!
@@ -95,41 +96,84 @@ private theorem ProjectionFiberRegular.of_chart
       clock, deriv, ((hc.eventually reads).and eqn).mono fun u ⟨hu, he⟩ =>
         (congrArg clock he).symm.trans (hu.trans (clock_eq u))⟩⟩
 
+private theorem smooth_projected_motion (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
+    {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (a : P) :
+    ContDiff ℝ ∞ (projectedPolynomialMotion e b a) :=
+  ContDiff.sum fun i _ => (((contDiff_flagPolynomialEval d hb).comp e.contDiff).clm_apply
+    (contDiff_const (c := a i))).smul contDiff_const
+
+/-- The cutoff kills every jet of the physical displacement at a frozen point,
+including on the boundary of the active set (F l.587–601). -/
+theorem sameJetAt_projectedPolynomialMotion {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) (a : P) {n : ℕ} {q : ℝ × FlagAmbientSpace}
+    (flat : SameJetAt ℝ n q (b ∘ e) (fun _ => 0)) :
+    SameJetAt ℝ n q (projectedPolynomialMotion e b a) (fun _ => 0) :=
+  let raw := projectedPolynomialMotion e (fun _ => 1) a
+  have hr : ContDiff ℝ n raw := (smooth_projected_motion e contDiff_const a).of_le (by simp)
+  have hc : ContDiff ℝ n (b ∘ e) := (hb.comp e.contDiff).of_le (by simp)
+  have both := flat.prodMk (SameJetAt.refl raw q) hc.contDiffAt contDiffAt_const
+    hr.contDiffAt hr.contDiffAt
+  let scale (v : ℝ × FlagAmbientSpace) := v.1 • v.2
+  have hs : ContDiff ℝ n scale := contDiff_fst.smul contDiff_snd
+  have h := both.comp (SameJetAt.refl scale _) (hc.prodMk hr).contDiffAt
+    (contDiff_const.prodMk hr).contDiffAt hs.contDiffAt hs.contDiffAt
+  have fact : projectedPolynomialMotion e b a = fun z => (b ∘ e) z • raw z := funext fun z => by
+    simp [raw, projectedPolynomialMotion, flagPolynomialEval, Finset.smul_sum,
+      smul_smul, Finset.mul_sum, mul_assoc]
+  by simpa only [fact, Function.comp_def, scale, zero_smul] using h
+
 private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
     {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : Fintype.card J ≤ d + 1)
     (L : (J → FlagProjectionSpace) →L[ℝ] R) (time : X →L[ℝ] ℝ)
-    (z : X → J → ℝ × FlagAmbientSpace) (U : Set X)
-    (smooth : ∀ x ∈ U, ∀ i, ContDiffAt ℝ ∞ (z · i) x)
-    (distinct : ∀ x ∈ U, Injective (z x))
-    (lift : ∀ x ∈ U, ∀ y, ∃ w, L w = y ∧ ∀ i, b (e (z x i)) = 0 → w i = 0) :
-    ∀ᵐ a : P ∂Measure.addHaar, ∀ x ∈ U,
+    (z : X → J → ℝ × FlagAmbientSpace) (U : Set (X × P))
+    (smooth : ∀ p ∈ U, ∀ i, ContDiffAt ℝ ∞ (z · i) p.1)
+    (distinct : ∀ p ∈ U, Injective (z p.1))
+    (lift : ∀ p ∈ U, ∀ y, ∃ v w, L w = y ∧ ∀ i,
+      b (e (z p.1 i)) = 0 → w i =
+        fderiv ℝ (fun q => ((z q i).2 + projectedPolynomialMotion e b p.2 (z q i)).1) p.1 v) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ x, (x, a) ∈ U →
       ProjectionFiberRegular (fun q => L (fun i =>
         ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1)) time x (Module.finrank ℝ X) := by
   let F (p : X × P) := L (fun i => (z p.1 i).2.1 + projectedValues d b (e ∘ z p.1) p.2 i)
-  have hs (p : X × P) (hp : p.1 ∈ U) : ContDiffAt ℝ ∞ F p :=
+  have hs (p : X × P) (hp : p ∈ U) : ContDiffAt ℝ ∞ F p :=
     L.contDiff.contDiffAt.comp p (contDiffAt_pi.mpr fun i =>
-      let hz := (smooth p.1 hp i).comp p contDiffAt_fst
+      let hz := (smooth p hp i).comp p contDiffAt_fst
       let val (j : Fin 3) := ((contDiff_flagPolynomialEval d hb).contDiffAt.comp p
         (e.contDiff.contDiffAt.comp p hz)).clm_apply
           (show ContDiffAt ℝ ∞ (fun t : X × P => t.2 j) p from
             ((proj (R := ℝ) (φ := fun _ : Fin 3 => FlagPolynomialCoefficients ι d) j).contDiff
               |>.contDiffAt).comp p contDiffAt_snd)
       hz.snd.fst.add ((val 0).prodMk ((val 1).prodMk (val 2))))
-  have full (p : X × P) (hp : p.1 ∈ U) : Surjective (fderiv ℝ F p) :=
+  have full (p : X × P) (hp : p ∈ U) : Surjective (fderiv ℝ F p) :=
     let V := projectedValues d b (e ∘ z p.1)
     have eqn : (fun a => F (p.1, a)) = fun a => L (fun i => (z p.1 i).2.1) + (L.comp V) a :=
       funext fun a => L.map_add (fun i => (z p.1 i).2.1) (V a)
     have hd := fderiv_slice_right ((hs p hp).differentiableAt (by simp))
     have he := (congrArg (fun f : P → R => fderiv ℝ f p.2) eqn).trans
       (((L.comp V).hasFDerivAt.const_add _).fderiv)
-    Surjective.of_comp (f := fderiv ℝ F p) (g := inr ℝ X P)
-      (show Surjective ((fderiv ℝ F p).comp (inr ℝ X P)) from
-        hd ▸ he.symm ▸ fun y =>
-          let ⟨w, hw, off⟩ := lift _ hp y
-          let ⟨a, ha⟩ := lift_values (e.injective.comp (distinct _ hp)) budget w off
-          ⟨a, (congrArg L ha).trans hw⟩)
-  have reg := ae_isRegularParameterOn Measure.addHaar (f := F) (U := U ×ˢ univ) (c := 0) (n := ∞)
-    (fun p hp _ => hs p hp.1) (fun p hp _ => full p hp.1) (by simp)
+    let Z (q : X) (i : J) := ((z q i).2 + projectedPolynomialMotion e b p.2 (z q i)).1
+    have hZ : DifferentiableAt ℝ Z p.1 := differentiableAt_pi.mpr fun i =>
+      let hz := (smooth _ hp i).differentiableAt (by simp)
+      (hz.snd.add (((smooth_projected_motion e hb p.2).differentiable (by simp) _).comp _ hz)).fst
+    have eqZ : (fun q => F (q, p.2)) = L ∘ Z := funext fun q => by
+      simp only [F, Z, values_apply_motion, Prod.fst_add, Function.comp_apply]
+    have hx := (fderiv_slice_left ((hs p hp).differentiableAt (by simp))).symm.trans
+      ((congrArg (fun f : X → R => fderiv ℝ f p.1) eqZ).trans
+        (L.hasFDerivAt.comp _ hZ.hasFDerivAt).fderiv)
+    fun y => by
+      obtain ⟨v, w, hw, off⟩ := lift p hp y
+      obtain ⟨c, hc⟩ := lift_values (e.injective.comp (distinct _ hp)) budget
+        (w - fderiv ℝ Z p.1 v) (fun i hi => sub_eq_zero.mpr ((off i hi).trans
+          (DFunLike.congr_fun ((hasFDerivAt_apply i _).comp _ hZ.hasFDerivAt).fderiv v)))
+      have dx : fderiv ℝ F p (v, 0) = L (fderiv ℝ Z p.1 v) := DFunLike.congr_fun hx v
+      have da : fderiv ℝ F p (0, c) = L (V c) := DFunLike.congr_fun (hd.symm.trans he) c
+      refine ⟨(v, c), ?_⟩
+      simpa only [Prod.mk_add_mk, add_zero, zero_add] using
+        ((fderiv ℝ F p).map_add (v, 0) (0, c)).trans
+          (by rw [dx, da, show V c = _ from hc, ← L.map_add,
+            add_comm _ (w - _), sub_add_cancel, hw])
+  have reg := ae_isRegularParameterOn Measure.addHaar (f := F) (U := U) (c := 0) (n := ∞)
+    (fun p hp _ => hs p hp) (fun p hp _ => full p hp) (by simp)
   have eqn (a : P) (q : X) : F (q, a) = L (fun i =>
       ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1) := by
     simp only [F, values_apply_motion, Prod.fst_add]
@@ -137,7 +181,7 @@ private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
     let smoothF := (hs (x, a) hx).comp x (contDiffAt_id.prodMk (contDiffAt_const (c := a)))
     have surj : Surjective (fderiv ℝ (fun q => F (q, a)) x) :=
       (fderiv_slice_left ((hs _ hx).differentiableAt (by simp))).symm ▸
-        (isRegularParameterOn_iff.mp ha) x ⟨hx, trivial⟩ ((eqn a x).trans hz)
+        (isRegularParameterOn_iff.mp ha) x hx ((eqn a x).trans hz)
     ⟨LinearMap.finrank_le_finrank_of_surjective (f := (fderiv ℝ (fun q => F (q, a)) x).toLinearMap)
         surj, fun dim =>
       let ⟨T, hT⟩ := (isInvertible_iff_surjective_of_finrank_eq dim).mpr surj
@@ -156,17 +200,48 @@ private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
 
+/-- On a frozen source the original projected tangent plane supplies exactly
+the same velocities after displacement, even at the cutoff boundary (F l.587–601). -/
+private theorem FlagFamily.frozen_projected_derivative (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (a : P)
+    {s : ℝ} {p : M} (flat : SameJetAt ℝ 1 (s, A.embed s p) (b ∘ e) (fun _ => 0)) :
+    mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
+      (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) p =
+      mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p := by
+  let u := projectedPolynomialMotion e b a
+  have zero : fderiv ℝ u (s, A.embed s p) = 0 :=
+    ((sameJetAt_projectedPolynomialMotion hb e a flat).fderiv_eq le_rfl).trans (by simp)
+  let φ := chartAt FlagSourcePlane p
+  let g (v : FlagSourcePlane) := A.embed s (φ.symm v)
+  have smooth : ContDiffAt ℝ ∞ g (φ p) :=
+    ((contDiffOn_family_chart A.smooth p).contDiffAt
+      ((isOpen_univ.prod φ.open_target).mem_nhds
+        (show (s, φ p) ∈ univ ×ˢ φ.target from ⟨trivial, mem_chart_target _ _⟩))).comp _
+      (contDiffAt_const.prodMk contDiffAt_id)
+  have hg := (smooth.differentiableAt (by simp)).hasFDerivAt
+  have du : HasFDerivAt (𝕜 := ℝ) u 0 (s, g (φ p)) := by
+    rw [show g (φ p) = A.embed s p from congrArg (A.embed s) (φ.left_inv (mem_chart_source _ _))]
+    exact zero ▸ ((smooth_projected_motion e hb a).differentiable (by simp) _).hasFDerivAt
+  have motion := du.comp (φ p) ((hasFDerivAt_const s _).prodMk hg)
+  have lift := (hg.add motion).fst
+  rw [← fderiv_comp_chartAt_symm, ← fderiv_comp_chartAt_symm]
+  exact lift.fderiv.trans (by simpa only [zero_comp, add_zero] using
+    (hg.fst.fderiv.symm.trans (show fderiv ℝ (fun x => (g x).1) (φ p) =
+    fderiv ℝ (A.projection s ∘ φ.symm) (φ p) from rfl)))
+
 set_option maxHeartbeats 600000 in
 -- Elaboration transfers the varying tuple of finite source charts to the physical product.
 /-- F l.587–601. For almost every S3-01d coefficient, a surjective system of
 linear equations on the actual projected positions has no solution on the core
-when the number of rows exceeds the common time and source dimensions, and
-the active slots alone span the rows. Frozen slots can occur at cutoff boundaries. -/
-theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
+when the number of rows exceeds the common time and source dimensions and
+the active values and frozen source tangents together span the rows. -/
+theorem FlagFamily.ae_regular_projected_values_with_tangents (A : FlagFamily M)
     (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
     (budget : Fintype.card J ≤ d + 1) (L : (J → FlagProjectionSpace) →L[ℝ] R) :
     ∀ᵐ a : P ∂Measure.addHaar, ∀ (s : ℝ) (x : J → M), Injective x →
-      (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 → w i = 0) →
+      (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 →
+        w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
+          (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) (x i)).range) →
       ProjectionFiberRegular (fun q : ℝ × (J → M) => L (fun i =>
         let y := A.embed q.1 (q.2 i)
         (y + projectedPolynomialMotion e b a (q.1, y)).1)) Prod.fst (s, x)
@@ -178,9 +253,14 @@ theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
   let B := ℝ × (J → FlagSourcePlane)
   let src (j : J → t) (q : B) (i : J) := (c (j i)).symm (q.2 i)
   let z (j : J → t) (q : B) (i : J) := (q.1, A.embed q.1 (src j q i))
-  let U (j : J → t) := {q : B | (∀ i, q.2 i ∈ (c (j i)).target) ∧
-    Injective (src j q) ∧ ∀ y, ∃ w, L w = y ∧ ∀ i, b (e (z j q i)) = 0 → w i = 0}
-  have smooth (j : J → t) (q : B) (hq : q ∈ U j) (i : J) : ContDiffAt ℝ ∞ (z j · i) q :=
+  let film (a : P) (s : ℝ) (u : M) :=
+    (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1
+  let U (j : J → t) := {p : B × P | (∀ i, p.1.2 i ∈ (c (j i)).target) ∧
+    Injective (src j p.1) ∧ ∀ y, ∃ w, L w = y ∧ ∀ i, b (e (z j p.1 i)) = 0 →
+      w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (film p.2 p.1.1) (src j p.1 i)).range}
+  have smooth (j : J → t) (p : B × P) (hq : p ∈ U j) (i : J) :
+      ContDiffAt ℝ ∞ (z j · i) p.1 :=
+    let q := p.1
     let φ := c (j i)
     have ho := isOpen_univ.prod φ.open_target
     have hc := (contDiffOn_family_chart A.smooth (j i : M)).contDiffAt
@@ -192,16 +272,56 @@ theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
     simp [B, FlagSourcePlane, Module.finrank_prod, Module.finrank_pi_fintype, Nat.mul_comm]
   have allCharts := ae_all_iff.mpr fun j : J → t => ae_regular_on_chart e hb budget L (fst ℝ ℝ _)
     (z j) (U j) (smooth j)
-    (fun q hq _ _ h => hq.2.1 ((A.embedding q.1).injective (congrArg Prod.snd h)))
-    (fun _ h => h.2.2)
+    (fun q hq _ _ h => hq.2.1 ((A.embedding q.1.1).injective (congrArg Prod.snd h)))
+    (fun p hp y => by
+      obtain ⟨w, hw, off⟩ := hp.2.2 y
+      have vel (i : J) : ∃ v : FlagSourcePlane, b (e (z j p.1 i)) = 0 →
+          fderiv ℝ (film p.2 p.1.1 ∘ (c (j i)).symm) (p.1.2 i) v = w i := by
+        by_cases hi : b (e (z j p.1 i)) = 0
+        · have member := off i hi
+          have hs := (c (j i)).map_target (hp.1 i)
+          have rangeEq := range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source
+            (I := 𝓘(ℝ, FlagSourcePlane)) (f := film p.2 p.1.1) (a := (j i : M)) (x := src j p.1 i)
+            (show src j p.1 i ∈ (extChartAt 𝓘(ℝ, FlagSourcePlane) (j i : M)).source from by
+              simpa only [extChartAt_source] using hs)
+          rw [rangeEq] at member
+          obtain ⟨v, hv⟩ := member
+          exact ⟨v, fun _ => by simpa [src, c, (c (j i)).right_inv (hp.1 i)] using hv⟩
+        · exact ⟨0, fun h => (hi h).elim⟩
+      choose v hv using vel
+      refine ⟨(0, v), w, hw, fun i hi => ?_⟩
+      let F (q : B) := ((z j q i).2 + projectedPolynomialMotion e b p.2 (z j q i)).1
+      have hz := (smooth j p hp i).differentiableAt (by simp)
+      have motion := (smooth_projected_motion e hb p.2).differentiable (by simp)
+      have hF : DifferentiableAt ℝ F p.1 := (hz.snd.add ((motion _).comp _ hz)).fst
+      let sheet := film p.2 p.1.1 ∘ (c (j i)).symm
+      have hE : ContDiffAt ℝ ∞ (fun u => A.embed p.1.1 ((c (j i)).symm u)) (p.1.2 i) :=
+        ((contDiffOn_family_chart A.smooth (j i : M)).contDiffAt
+          ((isOpen_univ.prod (c (j i)).open_target).mem_nhds
+            (show (p.1.1, p.1.2 i) ∈ univ ×ˢ (c (j i)).target from ⟨trivial, hp.1 i⟩))).comp _
+            (contDiffAt_const.prodMk contDiffAt_id)
+      have base := hE.differentiableAt (by simp)
+      have sheetDiff : DifferentiableAt ℝ sheet (p.1.2 i) :=
+        (base.add ((motion _).comp _ ((differentiableAt_const _).prodMk base))).fst
+      have chain := sheetDiff.hasFDerivAt.comp p.1.2
+        (proj (R := ℝ) (φ := fun _ : J => FlagSourcePlane) i).hasFDerivAt
+      have eq := (fderiv_slice_right hF).symm.trans chain.fderiv
+      exact (hv i hi).symm.trans (DFunLike.congr_fun eq v).symm)
   exact allCharts.mono fun a ha s x inj core active =>
     let pick i := mem_iUnion₂.mp (cover (core i))
     let j : J → t := fun i => ⟨(pick i).choose, (pick i).choose_spec.choose⟩
     have mem (i) : x i ∈ (c (j i)).source := (pick i).choose_spec.choose_spec
     let q : B := (s, fun i => c (j i) (x i))
     have eqSrc : src j q = x := funext fun i => (c (j i)).left_inv (mem i)
-    have hu : q ∈ U j := ⟨fun i => (c (j i)).map_source (mem i), eqSrc.symm ▸ inj,
-      by simpa only [z, eqSrc] using active⟩
+    have hu : (q, a) ∈ U j := ⟨fun i => (c (j i)).map_source (mem i), eqSrc.symm ▸ inj,
+      by
+        intro y
+        obtain ⟨w, hw, off⟩ := active y
+        exact ⟨w, hw, fun i => by
+          change b (e (s, A.embed s (src j q i))) = 0 →
+            w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (film a s) (src j q i)).range
+          rw [eqSrc]
+          exact off i⟩⟩
     let coords (v : ℝ × (J → M)) : B := (v.1, fun i => c (j i) (v.2 i))
     have tend (i : J) : ContinuousAt (fun v : ℝ × (J → M) => v.2 i) (s, x) :=
       (continuous_apply i).continuousAt.comp continuousAt_snd
@@ -216,6 +336,22 @@ theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
       (back.mono fun v he => congrArg (fun y : J → M => L (fun i =>
         (A.embed v.1 (y i) + projectedPolynomialMotion e b a (v.1, A.embed v.1 (y i))).1)) he)
       (fun _ => rfl)
+
+/-- F l.599–601. Active values alone suffice when all residual rows can be
+lifted with zero frozen velocity. -/
+theorem FlagFamily.ae_regular_projected_values (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
+    (budget : Fintype.card J ≤ d + 1) (L : (J → FlagProjectionSpace) →L[ℝ] R) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ (s : ℝ) (x : J → M), Injective x →
+      (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 → w i = 0) →
+      ProjectionFiberRegular (fun q : ℝ × (J → M) => L (fun i =>
+        let y := A.embed q.1 (q.2 i)
+        (y + projectedPolynomialMotion e b a (q.1, y)).1)) Prod.fst (s, x)
+          (1 + 2 * Fintype.card J) :=
+  (A.ae_regular_projected_values_with_tangents e hb budget L).mono fun _ h s x inj core lift =>
+    h s x inj core fun y =>
+      let ⟨w, hw, off⟩ := lift y
+      ⟨w, hw, fun i hi => (off i hi).symm ▸ Submodule.zero_mem _⟩
 
 /-- The two still coordinates and physical height in the chosen flag. -/
 def flagCoordinate : Fin 3 → FlagProjectionSpace →L[ℝ] ℝ :=
@@ -236,7 +372,8 @@ def projectionRows {k : ℕ} (g : ProjectionAnchors k) :
   let val (i : Fin k) := proj (R := ℝ) (φ := fun _ : Fin k => FlagProjectionSpace) i
   pi fun p => (flagCoordinate p.val.1).comp (val p.val.2 - val (g p.val.1 p.val.2))
 
-private theorem lift_projectionRows {k : ℕ} (g : ProjectionAnchors k)
+/-- Lift partition rows by prescribing each non-anchor coordinate separately (F l.599–601). -/
+theorem ProjectionAnchors.exists_row_lift {k : ℕ} (g : ProjectionAnchors k)
     (hg : ∀ j i, g j (g j i) = g j i) (y : g.Row → ℝ) :
     ∃ w, projectionRows g w = y ∧ ∀ i, (∀ j, g j i = i) → w i = 0 :=
   let read (j : Fin 3) (i : Fin k) := if h : g j i ≠ i then y ⟨(j, i), h⟩ else 0
@@ -259,6 +396,46 @@ def RegularProjectionTies (project : ℝ → M → FlagProjectionSpace) (core : 
       projectionRows g (fun i => project q.1 (q.2 i)))
       Prod.fst (s, x) (1 + 2 * k)
 
+/-- F l.587–601. A normal row may be reached using the physical tangent plane of
+any frozen slot. On active slots the entire projected value can vary. -/
+def RegularProjectionTiesWithTangents (project : ℝ → M → FlagProjectionSpace) (core : Set M)
+    (active : ℝ → M → Prop) (d : ℕ) : Prop :=
+  ∀ (k : ℕ), 0 < k → k ≤ d + 1 → ∀ (g : ProjectionAnchors k),
+    ∀ (s : ℝ) (x : Fin k → M), Injective x → (∀ i, x i ∈ core) →
+    (∀ y, ∃ w, projectionRows g w = y ∧ ∀ i, ¬active s (x i) →
+      w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (project s) (x i)).range) →
+    ProjectionFiberRegular (fun q : ℝ × (Fin k → M) =>
+      projectionRows g (fun i => project q.1 (q.2 i))) Prod.fst (s, x) (1 + 2 * k)
+
+omit [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] in
+/-- Non-anchor active slots alone can also supply all rows (F l.599–601). -/
+theorem RegularProjectionTiesWithTangents.toRegularProjectionTies
+    {project : ℝ → M → FlagProjectionSpace} {core : Set M} {active : ℝ → M → Prop}
+    {d : ℕ} (h : RegularProjectionTiesWithTangents project core active d) :
+    RegularProjectionTies project core active d := fun k hk budget g hg s x inj hc ha =>
+  h k hk budget g s x inj hc fun y =>
+    let ⟨w, hw, off⟩ := g.exists_row_lift hg y
+    ⟨w, hw, fun i hi => (off i (fun j => by_contra fun hn => hi (ha j i hn))).symm ▸
+      Submodule.zero_mem _⟩
+
+/-- All partitions that can use frozen sheet tangents pass at almost every
+common coefficient, simultaneously over the compact core (F l.587–601). -/
+theorem FlagFamily.ae_regularProjectionTiesWithTangents (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b) :
+    ∀ᵐ a : P ∂Measure.addHaar,
+      RegularProjectionTiesWithTangents (fun s p =>
+        (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
+        A.core (fun s p => b (e (s, A.embed s p)) ≠ 0) d :=
+  ae_all_iff.mpr fun k => ae_all_iff.mpr fun hk => ae_all_iff.mpr fun budget =>
+    ae_all_iff.mpr fun (g : ProjectionAnchors k) =>
+      haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+      (A.ae_regular_projected_values_with_tangents e hb (d := d)
+        (by simpa using budget) (projectionRows g)).mono
+        fun a ha s x inj core lift => by
+          simpa only [Fintype.card_fin] using ha s x inj core (fun y =>
+            let ⟨w, hw, off⟩ := lift y
+            ⟨w, hw, fun i hi => off i (not_not_intro hi)⟩)
+
 /-- F l.587–601. All coordinate partitions, with varying arity, are tested on
 one coefficient. This includes height ties across distant sites, equality of
 full projections within a site, and overlaps of such tests. -/
@@ -268,15 +445,50 @@ theorem FlagFamily.ae_regularProjectionTies (A : FlagFamily M)
       RegularProjectionTies (fun s p =>
         (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
         A.core (fun s p => b (e (s, A.embed s p)) ≠ 0) d :=
-  ae_all_iff.mpr fun (k : ℕ) => ae_all_iff.mpr fun (hk : 0 < k) =>
-    ae_all_iff.mpr fun (budget : k ≤ d + 1) => ae_all_iff.mpr fun (g : ProjectionAnchors k) =>
-    ae_all_iff.mpr fun (hg : ∀ j i, g j (g j i) = g j i) =>
-      haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
-      (A.ae_regular_projected_values e hb (d := d) (by simpa using budget) (projectionRows g)).mono
-        fun a ha s x inj core active => by
-          simpa only [Fintype.card_fin] using ha s x inj core (fun y =>
-            let ⟨w, hw, off⟩ := lift_projectionRows g hg y
-            ⟨w, hw, fun i hi => off i (fun j => by_contra fun hn => active j i hn hi)⟩)
+  (A.ae_regularProjectionTiesWithTangents e hb).mono fun _ h => h.toRegularProjectionTies
+
+/-- The countable jet atlas and all coordinate-partition tests hold on one
+displaced embedding. Each actual value test is derived from source charts;
+only the extra atlas uses the supplied independent-jet ranks (F l.587–601). -/
+theorem FlagFamily.exists_relative_family_regularProjectionTiesWithTangents
+    {I : Type*} [Countable I] (A : FlagFamily M) {r : ℕ} (C : I → FlagJetChart ι r d 3)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {W : Set (ℝ × FlagAmbientSpace)}
+    (ho : IsOpen W) (hc : IsCompact (closure W)) (hend : closure W ⊆ Ioo (0 : ℝ) 1 ×ˢ univ)
+    (hW : ∀ i, ∀ p ∈ (C i).domain, ∀ j, e.symm ((C i).centers p.1 j) ∈ W)
+    (hR : ∀ i, (C i).RegularEquation) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (b : E → ℝ) (a : P) (A' : FlagFamily M),
+      (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+      RegularProjectionTiesWithTangents A'.projection A'.core (fun s p => (s, A.embed s p) ∈ W) d ∧
+      (∀ s p, (s, A.embed s p) ∉ W →
+        mvfderiv 𝓘(ℝ, FlagSourcePlane) (A'.projection s) p =
+          mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p) ∧
+      (∀ k ≤ 5, ∀ z, ‖iteratedFDeriv ℝ k (projectedPolynomialMotion e b a) z‖ < ε) ∧
+      A'.core = A.core ∧
+      (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
+      (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
+  let test b := {a : P | (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+    RegularProjectionTiesWithTangents (fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
+      A.core (fun s p => (s, A.embed s p) ∈ W) d ∧
+    ∀ s p, (s, A.embed s p) ∉ W →
+      mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
+        (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) p =
+        mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p}
+  have good b (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W)
+      (flat : ∀ q ∉ W, ∀ n : ℕ, SameJetAt ℝ n q (b ∘ e) (fun _ => 0)) : ∀ᵐ a ∂Measure.addHaar,
+      a ∈ test b :=
+    ((FlagJetChart.ae_regular_atlas C e hb hs hW hR).and
+      (show ∀ᵐ a : P ∂Measure.addHaar, _ from by
+        simpa only [← hs, mem_support, comp_apply] using
+          A.ae_regularProjectionTiesWithTangents (d := d) e hb)).mono fun a h =>
+      ⟨h.1, h.2, fun s p hp => A.frozen_projected_derivative e hb a (flat _ hp 1)⟩
+  obtain ⟨b, a, A', h, geom⟩ := A.exists_relative_polynomial_family e ho hc hend test
+    good hε
+  have eqn : A'.projection = fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1 :=
+    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
+  exact ⟨b, a, A', h.1, eqn.symm ▸ geom.2.1.symm ▸ h.2.1, eqn.symm ▸ h.2.2, geom⟩
 
 /-- The countable jet atlas and all coordinate-partition tests hold on one
 displaced embedding. Each actual value test is derived from source charts;
@@ -294,22 +506,10 @@ theorem FlagFamily.exists_relative_family_regularProjectionTies
       A'.core = A.core ∧
       (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
       (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
-      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
-  let test b := {a : P | (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
-    RegularProjectionTies (fun s p =>
-      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
-      A.core (fun s p => (s, A.embed s p) ∈ W) d}
-  have good b (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W) : ∀ᵐ a ∂Measure.addHaar,
-      a ∈ test b :=
-    (FlagJetChart.ae_regular_atlas C e hb hs hW hR).and
-      (show ∀ᵐ a : P ∂Measure.addHaar, _ from by
-        simpa only [← hs, mem_support, comp_apply] using A.ae_regularProjectionTies (d := d) e hb)
-  obtain ⟨b, a, A', h, geom⟩ := A.exists_relative_polynomial_family e ho hc hend test
-    (fun b hb hs _ => good b hb hs) hε
-  have eqn : A'.projection = fun s p =>
-      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1 :=
-    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
-  exact ⟨b, a, A', h.1, eqn.symm ▸ geom.2.1.symm ▸ h.2, geom⟩
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s :=
+  let ⟨b, a, A', charts, ties, _, geom⟩ :=
+    A.exists_relative_family_regularProjectionTiesWithTangents C e ho hc hend hW hR hε
+  ⟨b, a, A', charts, ties.toRegularProjectionTies, geom⟩
 
 namespace ProjectionAnchors
 

@@ -127,4 +127,42 @@ def linearRotation {B C D : DGCat k} (compare : DGFunctor B D)
   comparePath compare place (basisReading k X) γ
     (basisCycle k (FundamentalGroupoid.fromPath (.mk γ))) rfl
 
+/-- The forward component uses the endpoint-relative path class at the
+specified object of the cut (F 574–581). -/
+theorem linearRotation_component {B C D : DGCat k} (compare : DGFunctor B D)
+    (place : DGFunctor ((pathCategory k X).tensor C) B) {x y : X} (γ : Path x y) (a : C.Obj) :
+    (linearRotation compare place γ).η a =
+      ((place.comp compare).map (⟨x⟩, a) (⟨y⟩, a)).f
+        ((basisCycle k (FundamentalGroupoid.fromPath (.mk γ))).val ⊗ₜ[k] C.id a) :=
+  comparePath_component compare place (basisReading k X) γ _ rfl a
+
+/-- Endpoint-relative homotopies give the same placed forward cylinder
+on chains (F 574–581, 1346–1350). -/
+theorem linearRotation_congr {B C D : DGCat k} (compare : DGFunctor B D)
+    (place : DGFunctor ((pathCategory k X).tensor C) B) {x y : X}
+    {γ δ : Path x y} (h : γ.Homotopic δ) (a : C.Obj) :
+    (linearRotation compare place γ).η a = (linearRotation compare place δ).η a := by
+  rw [linearRotation_component, linearRotation_component]
+  exact congrArg (fun f : FundamentalGroupoid.mk x ⟶ FundamentalGroupoid.mk y =>
+    ((place.comp compare).map (⟨x⟩, a) (⟨y⟩, a)).f
+      ((basisCycle k f).val ⊗ₜ[k] C.id a)) (Quotient.sound h)
+
+/-- Placing the reversed path after the forward path gives the chain
+identity in the linearized collar model (F 574–581, 1346–1350). -/
+theorem linearRotation_reverse {B C D : DGCat k} (compare : DGFunctor B D)
+    (place : DGFunctor ((pathCategory k X).tensor C) B) {x y : X} (γ : Path x y) (a : C.Obj) :
+    D.compL _ _ _ ((linearRotation compare place γ.symm).η a)
+      ((linearRotation compare place γ).η a) = D.id ((place.comp compare).obj (⟨x⟩, a)) := by
+  let H := (inrFunctor (pathCategory k X) C a).comp (place.comp compare)
+  let f := FundamentalGroupoid.fromPath (.mk γ)
+  let g := FundamentalGroupoid.fromPath (.mk γ.symm)
+  have h : f ≫ g = 𝟙 _ := Quotient.sound (Path.Homotopic.trans_symm γ)
+  rw [linearRotation_component, linearRotation_component]
+  change D.compL _ _ _ ((H.map _ _).f (basisCycle k g).val)
+      ((H.map _ _).f (basisCycle k f).val) = D.id (H.obj ⟨x⟩)
+  refine (H.map_comp _ _ _ (basisCycle k f).val (basisCycle k g).val).symm.trans ?_
+  change (H.map _ _).f ((pathCategory k X).compL _ _ _ _ _) = _
+  rw [basisCycle_comp, h]
+  exact H.map_id _
+
 end ExoticS4.DGCat.ReturningCollar
