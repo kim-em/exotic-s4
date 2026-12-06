@@ -603,8 +603,11 @@ import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
 import ExoticS4.Paper.Manifold.ArtinNodeWord
 import ExoticS4.Paper.Manifold.BarAttachment
+import ExoticS4.Paper.Manifold.BarFortyFiveMarking
+import ExoticS4.Paper.Manifold.BarFortyFiveTransport
 import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarFundamentalGroup
+import ExoticS4.Paper.Manifold.BarOppositeSeam
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BarSelfTransport
 import ExoticS4.Paper.Manifold.BarVanKampen
@@ -629,6 +632,7 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
 import ExoticS4.Paper.Manifold.GenusTwoSurface
+import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial

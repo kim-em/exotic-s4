@@ -49,6 +49,18 @@ is kept as a cross-check only.
 | `BarSelfTransport.lean` | In the actual two-pants attachment, transport fixes the product circle fiber. A path through the self cuff gives the section equation `τ ℓ₀ τ⁻¹ = xᵢ^(a+b) ℓ₁⁻¹` for the two self legs. The external cuff has its own section transport formula. |
 | `BarVanKampenCollapse.lean` | If a group homomorphism kills the path-connected core containing the two attaching seams, it kills the entire image of the attached certified knot bar, for any basing. The collar equations transfer the product fiber and both normal-generating self cuffs into the core. |
 
+The bar 45 attachment reverses the fiber and pants parameters at seam 4, keeping the
+same tapered collar images. `BarFortyFiveMarking.lean` proves that for zero external twist
+the actual strip inverts the seam-coordinate regular fiber and preserves the external
+section (X l.604, 615–617). `BarFortyFiveTransport.lean` proves that the self-transport
+satisfying the cuff equation also fixes the external section if its projected loop lies
+in the opposite pants image and that image is abelian. The projected comparison is
+an explicit input until the product-bar boundary marking is available.
+`GlobalBarTransport.lean` converts the based C-end equation to the `Pi1.BarTransport`
+condition using the geometric corner relation. The C-end global loop comparisons and
+B-end image containment are inputs. `Pi1.BarTransport.of_stages` lets the later geometric
+comparisons use the earlier cable and bar 45 conclusions.
+
 ## The model of `O` (new; not in the paper)
 
 The paper describes `O` by monodromy and a handle attachment. We use an algebraic model, which
