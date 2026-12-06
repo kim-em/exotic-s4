@@ -243,20 +243,46 @@ abbrev FunctorialGl2Theory.closedStates [Field k] (T : FunctorialGl2Theory k)
     (x : (T.disk 0).Obj) := (T.disk 0).Hom (T.web Matching.emptyDisk) x
 
 open scoped TensorProduct in
+/-- Closed disk movies on a fixed theory (F l.1272–1302). The juxtaposition of input
+states depends only on their ordered links. The exterior ball supplies an actual
+cohomology class of disk morphisms from this juxtaposition to the output movie. -/
+structure ClosedDiskMovies [Field k] (T : FunctorialGl2Theory k) where
+  movie : FramedLink → (T.disk 0).Obj
+  inputs : ∀ {n : ℕ}, (Fin n → FramedLink) → (T.disk 0).Obj
+  states : ∀ {n : ℕ} (links : Fin n → FramedLink),
+    (⨂[k] i, (T.closedStates (movie (links i))).H) →ₗ[k] (T.closedStates (inputs links)).H
+  exterior : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ),
+    ((T.disk 0).Hom (inputs B.link) (movie ℓ)).H
+
+open scoped TensorProduct in
+/-- Insert the labels, then apply the exterior disk arrow (F l.1294–1302). -/
+noncomputable def ClosedDiskMovies.op [Field k] {T : FunctorialGl2Theory k}
+    (D : ClosedDiskMovies T) {ℓ} (B : BallFilling (fun _ => Unit) ℓ) :
+    (⨂[k] i, (T.closedStates (D.movie (B.link i))).H) →ₗ[k] (T.closedStates (D.movie ℓ)).H :=
+  ((T.disk 0).comp _ _ _).mapH₂ (D.exterior B) ∘ₗ D.states B.link
+
+open scoped TensorProduct in
 /-- The signed ball operation on the fixed disk theory (F l.1205–1212, 1272–1302).
 The operations take unlabelled geometric balls. A change of order on homogeneous inputs
 acts by the Koszul sign of their actual disk degrees. -/
-structure DiskBallEvaluator [Field k] {T : FunctorialGl2Theory k} (U : CoherentDiskAlgebra k T) where
-  /-- The closed movie complex of each framed link. -/
-  movie : FramedLink → (T.disk 0).Obj
+structure DiskBallEvaluator [Field k] {T : FunctorialGl2Theory k}
+    (U : CoherentDiskAlgebra k T) extends ClosedDiskMovies T where
   /-- Rounded boundary of a pair of matching generators. -/
   round : ∀ {m}, Matching m → Matching m → FramedLink
   /-- The standard one-arc closure is the equatorial blue unknot in the chosen chart. -/
   unknot_cone : (round Matching.oneArc Matching.oneArc).cone =
     {x | x ≠ 0 ∧ x 2 = 0 ∧ x 3 = 0}
+  /-- The ordered normal coordinates mark its product framing. -/
+  unknot_frame : ∀ᶠ x in nhdsSet (round Matching.oneArc Matching.oneArc).cone,
+    (round Matching.oneArc Matching.oneArc).f x = ‖x‖⁻¹ • (WithLp.toLp 2 ![x 2, x 3] : E2)
   /-- The two bends identify the disk Hom with the state space of its rounded link. -/
   bend : ∀ {m} (a b : Matching m),
     ((T.disk m).Hom (T.web a) (T.web b)).H ≃ₗ[k] (T.closedStates (movie (round a b))).H
+  /-- Quantum shift for rounding the framed Hom; homological degrees are unchanged. -/
+  roundShift : ∀ {m}, Matching m → Matching m → ℤ
+  bend_grade : ∀ {m} (a b : Matching m) h q,
+    (((T.disk m).Hom (T.web a) (T.web b)).Hdeg h q).map (bend a b).toLinearMap =
+      (T.closedStates (movie (round a b))).Hdeg h (q + roundShift a b)
   /-- Bending after the disk turn uses the same rounded boundary chart. -/
   turnedBend : ∀ {m} (a b : Matching m),
     ((T.disk m).Hom ((U.turn m).obj (T.web a)) ((U.turn m).obj (T.web b))).H ≃ₗ[k]
@@ -267,14 +293,11 @@ structure DiskBallEvaluator [Field k] {T : FunctorialGl2Theory k} (U : CoherentD
   oneArcParts : let C := (T.disk 1).Hom (T.web Matching.oneArc) (T.web Matching.oneArc)
     (C.Hdeg 0 0 × C.Hdeg 0 2) ≃ₗ[k] C.H
   oneArcParts_apply : ∀ x, oneArcParts x = x.1.val + x.2.val
-  /-- The movie operation on any number of closed-link states. -/
-  op : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ),
-    (⨂[k] i, (T.closedStates (movie (B.link i))).H) →ₗ[k] (T.closedStates (movie ℓ)).H
   reindex_op : ∀ {ℓ} (B : BallFilling (fun _ => Unit) ℓ) (e : Equiv.Perm (Fin B.n))
     (h q : Fin B.n → ℤ) (v : ∀ i, (T.closedStates (movie (B.link i))).H),
     (∀ i, v i ∈ (T.closedStates (movie (B.link i))).Hdeg (h i) (q i)) →
-    op (B.reindex e) (⨂ₜ[k] j, v (e j)) =
-      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) • op B (⨂ₜ[k] i, v i)
+    toClosedDiskMovies.op (B.reindex e) (⨂ₜ[k] j, v (e j)) =
+      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) • toClosedDiskMovies.op B (⨂ₜ[k] i, v i)
 
 open scoped TensorProduct in
 /-- The marking of ordinary lasagna by the signed disk evaluator (F l.1294–1302).
@@ -287,7 +310,7 @@ structure SignedBallMarking [Field k] {T : FunctorialGl2Theory k} (U : CoherentD
   label : ∀ ℓ, L.algebra.H ℓ ≃ₗ[k] (T.closedStates (evaluator.movie ℓ)).H
   ball_eq : ∀ {ℓ} (B : BallFilling L.algebra.H ℓ),
     label ℓ (L.algebra.ev B) =
-      evaluator.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
+      evaluator.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
 
 /-- **The local inputs to the derived gluing calculation** (paper F, Theorem F:1.1).
 

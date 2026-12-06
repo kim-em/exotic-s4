@@ -1,0 +1,183 @@
+module
+
+public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.Manifold.SatelliteBarGroups
+public import ExoticS4.Paper.Manifold.PathGroup
+public import ExoticS4.Lib.Strict.BarPushforward
+public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
+
+/-!
+# Comparisons used in the joint detection constructor
+
+X l.1998–2024 fixes the coefficient field of the denominator test. X l.6357–6384
+and 7962–8038 compare two cap modules, their vacuum and the omitted-seam map
+across the same localization. These data belong to a *single* sewing.
+-/
+
+@[expose] public section
+
+namespace ExoticS4
+
+open scoped TensorProduct
+
+variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
+  {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
+
+/-- The exterior in Theorem 2.2, using precisely the four framed caps of this sphere
+(X l.815–856). -/
+abbrev KnotBarSphere.capExterior (K : KnotBarSphere p₁ p₂) :=
+  ↥(⋃ j, (K.cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ
+
+/-- Identify the based groups used by the pin with the marked satellite presentations.
+The comparisons retain the three constituent inclusions and the peripheral words
+(X l.857–888, 926–963). -/
+structure BarGroups.MarkedEquiv (A B : BarGroups) where
+  group : ∀ i, A.H i ≃* B.H i
+  piece : ∀ i j, A.piece i j ≃* B.piece i j
+  incl_eq : ∀ i j g, group i (A.incl i j g) = B.incl i j (piece i j g)
+  selfA_eq : ∀ i, group i (A.selfA i) = B.selfA i
+  selfB_eq : ∀ i, group i (A.selfB i) = B.selfB i
+  external_eq : ∀ i, group i (A.ext i) = B.ext i
+  longitude_eq : ∀ i, group i (A.long i) = B.long i
+  meridian_eq : ∀ i : Fin 2, group i.castSucc (A.gluingMeridian i) = B.gluingMeridian i
+
+/-- Mark the actual product-framed meridians of the four caps as the free basis
+of this exterior. A tail transports each normal circle to the common basepoint
+(X l.658–715, 815–856). -/
+structure SphereGroupMarking (K : KnotBarSphere p₁ p₂) where
+  odd₁ : Odd p₁
+  odd₂ : Odd p₂
+  bars : BarGroups.MarkedEquiv
+    (KnotBar.Satellite.satelliteBarGroups p₁ p₂ odd₁ odd₂) K.bars
+  base : K.capExterior
+  foot : Fin 4 → K.capExterior
+  tail : ∀ i, Path base (foot i)
+  loop : ∀ i, Path (foot i) (foot i)
+  torusPoint : Fin 4 → Circle × Circle
+  radius : Fin 4 → ℝ
+  outside : ∀ i, 1 < radius i
+  normal_circle : ∀ i t, (loop i t).val = (K.cap i).ι (torusPoint i,
+    WithLp.toLp 2 ![radius i * (Circle.expLoop t : ℂ).re, radius i * (Circle.expLoop t : ℂ).im])
+  basis : KnotBar.PathGroup K.capExterior base ≃* FreeGroup (Fin 4)
+  basis_eq : ∀ i, basis (KnotBar.pathClass (((tail i).trans (loop i)).trans (tail i).symm)) =
+    FreeGroup.of i
+
+/-- External vacuum words used by the existing sewing, X l.1998–2005. -/
+abbrev BarGroups.ExternalVacuumWord (B : BarGroups) :=
+  Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨
+    g = B.ext i ∨ g = (B.ext i)⁻¹}
+
+/-- The rational test on joint degree-zero vacuum values, X l.2002–2024. -/
+noncomputable def MatchedPin.vacuumTest {B : BarGroups} (p : MatchedPin k B) :
+    MvPolynomial B.ExternalVacuumWord ℚ →ₐ[ℚ] k :=
+  MvPolynomial.aeval fun w => (p.ρ w.1 w.2.val).val.trace ^ 2
+
+/-- The rational localization acts on the specified vacuum Hom. The generator equation
+identifies its action with composition by the *localized geometric sweep* on every
+cohomology class. The cap actions below use that same endomorphism (X l.1998–2024). -/
+structure VacuumPinAction (S : VacuumSewing G K pin) where
+  /-- The common domain after inverting exactly the pin denominators over ℚ. -/
+  coefficients :
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+      Module.End k (S.R.Hom S.pt S.pt).H
+  generator : ∀ (w : K.bars.ExternalVacuumWord) x,
+    coefficients (algebraMap _ _ (MvPolynomial.X w : MvPolynomial _ ℚ)) x =
+      (S.R.comp S.pt S.pt S.pt).mapH₂
+        (S.locEnd.mapH ((S.eval.face.C.Hom S.eval.face.vacObj S.eval.face.vacObj).cls
+          (S.sweeps.vacValue (S.extWord w.1 w.2.val))
+          (S.sweeps.vacValue_closed _))) x
+  /-- The two cap actions of a fraction use its value on the vacuum identity. -/
+  rightAction :
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+      Module.End k (S.N.obj S.pt).H
+  leftAction :
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+      Module.End k (S.Kmod.obj S.pt).H
+  right_eq : ∀ d x, rightAction d x = (S.N.act S.pt S.pt).mapH₂ x
+    (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _)))
+  left_eq : ∀ d x, leftAction d x = (S.Kmod.act S.pt S.pt).mapH₂
+    (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _))) x
+
+variable {S : VacuumSewing G K pin} {M : PolygonModule S}
+
+/-- Identify the scalar used by C10 with the ordinary squared trace and invert the first
+coefficients of those same four series (X l.6090–6177, 6357–6384). On the ordinary chart
+the chosen point specializes each squared trace to its prescribed pin value. -/
+structure PolygonTraceLocalization (M : PolygonModule S) where
+  /-- The ordinary matched chart and its arc coefficient algebra before first-jet inversion. -/
+  (chart arcs : Type)
+  [chartRing : CommRing chart]
+  [arcRing : CommRing arcs]
+  [chartAlg : Algebra k chart]
+  [arcAlg : Algebra k arcs]
+  /-- The squared character functions and their value at the chosen ordinary point. -/
+  squaredTrace : ∀ i, K.bars.H i → chart
+  polygonTrace : Fin 4 → chart
+  matched : PolygonMatched K.bars squaredTrace polygonTrace
+  atPin : chart →ₐ[k] k
+  pin_eq : ∀ i g, atPin (squaredTrace i g) = (pin.ρ i g).val.trace ^ 2
+  /-- The universal arc of that chart. -/
+  arc : chart →ₐ[k] PowerSeries arcs
+  universal : ∀ (B : Type) [CommRing B] [Algebra k B] (f : chart →ₐ[k] PowerSeries B),
+    ∃! g : arcs →ₐ[k] B, ∀ a, PowerSeries.map g.toRingHom (arc a) = f a
+  /-- Compare the specified four-fold inversion with the polygon algebra over the same field. -/
+  [arcToFinal : Algebra arcs M.Af]
+  [tower : IsScalarTower k arcs M.Af]
+  localization : IsLocalization.Away (∏ i, PowerSeries.coeff 1 (arc (polygonTrace i))) M.Af
+  trace_eq : ∀ i, algebraMap arcs M.Af (PowerSeries.coeff 0 (arc (polygonTrace i))) = M.t i
+
+/-- The ordinary omitted-seam vacuum map (X l.7622–7632). -/
+noncomputable abbrev PageEstimate.ordinaryVacuumMap (P : PageEstimate M) :=
+  (P.omit3o.restrictLeft S.Kmod).ofElement P.pt3o P.kO3 P.kO3_closed P.kO3_deg
+
+/-- The same vacuum map in the final page model (X l.7962–7964). -/
+noncomputable abbrev PageEstimate.finalVacuumMap (P : PageEstimate M) :=
+  (P.omit3f.restrictLeft M.Kf).ofElement (P.lower.obj P.ptF)
+    (M.Kf.elemAt P.lower_pt M.kOf) (M.Kf.elemAt_closed P.lower_pt M.kOf_closed)
+    (M.Kf.elemAt_deg P.lower_pt M.kOf_deg)
+
+/-- Tensor the specified module map with the restricted test and push the bar forward
+(X l.7687–7688). This fixes the comparison in all bar lengths. -/
+noncomputable def PageEstimate.testMap (P : PageEstimate M) {L : P.R3o.LeftModule}
+    {L' : P.R3f.LeftModule} (f : L.Hom (P.loc3.restrictLeft L')) (T : P.R3f.RightModule) :=
+  P.loc3.pushBarTensor (M₂ := T)
+    { app a := GComplex.Hom.id ((P.loc3.restrictRight T).obj a)
+      natural _ _ _ _ := rfl } f
+
+/-- The final sewing map is induced on the whole bar by the two module maps along
+one localization. The omitted-seam square commutes naturally and carries the page
+vacuum to the very cycle used for the polygon pairing (X l.7962–8038, 8160–8173). -/
+structure FinalSewingComparison (P : PageEstimate M) where
+  /-- The first-jet localization, with its marked object. -/
+  point : M.vacuumToFinal.obj S.pt = M.ptf
+  right : S.N.Hom (M.vacuumToFinal.restrictRight M.Nf)
+  left : S.Kmod.Hom (M.vacuumToFinal.restrictLeft M.Kf)
+  right_at_point : ∀ x, HEq ((right.app S.pt).f x) (M.locN.f x)
+  left_unit : (left.app S.pt).f S.kO = M.Kf.elemAt point M.kOf
+  /-- Base change of each cap tested against every module over the final algebra. -/
+  right_baseChange : ∀ T : M.Rf.LeftModule, (M.vacuumToFinal.pushBarTensor right (L₂ := T)
+    { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictLeft T).obj a)
+      natural _ _ _ _ := rfl }).QuasiIso
+  left_baseChange : ∀ T : M.Rf.RightModule, (M.vacuumToFinal.pushBarTensor (M₂ := T)
+    { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictRight T).obj a)
+      natural _ _ _ _ := rfl } left).QuasiIso
+  fin_eq : M.fin.mapH = (M.vacuumToFinal.pushBarTensor right left).mapH
+  /-- Localizing before or after reinstating the omitted seam. -/
+  square : DGCat.DGFunctor.NatQuasiIso (P.omit3o.comp M.vacuumToFinal) (P.loc3.comp P.omit3f)
+  pagePoint : P.loc3.obj P.pt3o = P.lower.obj P.ptF
+  pageLeft : (P.omit3o.restrictLeft S.Kmod).Hom (P.loc3.restrictLeft (P.omit3f.restrictLeft M.Kf))
+  pageLeft_eq : ∀ a x, (pageLeft.app a).f x =
+    (M.Kf.act _ _).f (square.η a ⊗ₜ[k] (left.app (P.omit3o.obj a)).f x)
+  pageUnit : (pageLeft.app P.pt3o).f P.kO3 =
+    M.Kf.elemAt ((congrArg P.omit3f.obj pagePoint).trans P.lower_pt) M.kOf
+  /-- The map for every final right test is the actual base-change comparison (X l.7962–7964). -/
+  tested : ∀ T : P.R3f.RightModule, (P.testMap pageLeft T).QuasiIso
+  /-- The comparison on the unit cofibers is relative to that very cap map.
+  On the shifted free summand its projection is localization of the arrow. -/
+  pageCone : (DGCat.LeftModule.cone P.ordinaryVacuumMap).Hom
+    (P.loc3.restrictLeft (DGCat.LeftModule.cone P.finalVacuumMap))
+  cone_cap : ∀ a x, (pageCone.app a).f (0, x) = (0, (pageLeft.app a).f x)
+  cone_free : ∀ a f, HEq ((pageCone.app a).f (f, 0)).1 ((P.loc3.map P.pt3o a).f f)
+  tested_cone : ∀ T : P.R3f.RightModule, (P.testMap pageCone T).QuasiIso
+
+end ExoticS4

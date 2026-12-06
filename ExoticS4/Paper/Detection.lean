@@ -3,7 +3,7 @@ Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
 -/
 module
 
-public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.DetectionComparison
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -42,14 +42,30 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   five_le₂ : 5 ≤ p₂
   /-- The knot-bar sphere (C6). -/
   sphere : KnotBarSphere p₁ p₂
+  /-- The based C6 comparisons for the marked exterior and the pin (X l.815–963). -/
+  groups : SphereGroupMarking sphere
   /-- The pin (C7). -/
   pin : MatchedPin k sphere.bars
+  /-- The fixed ordinary evaluation of this cut (F l.275–280). -/
+  cutEvaluation : ClosedEvaluation k G.lasagna sphere.X sphere.o sphere.cutY
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
+  eval_eq : sewing.eval = cutEvaluation
+  /-- Joint rational action at this pin (X l.1998–2024). -/
+  pinAction : VacuumPinAction sewing
+  /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
+  annular : AnnularTheory k
+  annularComparison : AnnularComparison G.gl2 annular
   /-- The polygon module (C10). -/
   polygon : PolygonModule sewing
+  annular_eq : polygon.annular = annular
+  annularComparison_eq : (annular_eq ▸ polygon.annularTie) = annularComparison
+  /-- Scalar comparison on the ordinary and first-jet charts (X l.6090–6177). -/
+  traceLocalization : PolygonTraceLocalization polygon
   /-- The page estimate (C11). -/
   page : PageEstimate polygon
+  /-- Pointed cap and omitted-seam comparisons (X l.7962–8038, 8160–8173). -/
+  finalComparison : FinalSewingComparison page
 
 /-- **Construct nodes C3, C6-C8, C10, C11** (paper F, Sections 1-2; paper X, Sections 2-13):
 there is a derived gluing theory over `ℂ` together with the constructions of paper X on it.
