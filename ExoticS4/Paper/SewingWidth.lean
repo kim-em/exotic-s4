@@ -265,46 +265,45 @@ theorem zero_iff_totalWidth_le_zero (a : S.localized.Obj) :
   simp only [Zero, totalWidth, Nat.le_zero, Nat.add_eq_zero_iff, Finset.sum_eq_zero_iff,
     Finset.mem_univ, true_implies]
 
-/-- The exhaustive filtration of the marked ground-field sewing by its full
-bars up to the indicated total width (X l.2223–2225, 2244–2245). -/
-noncomputable def widthFiltration : GComplex.Filtration S.Wini :=
-  GComplex.Subcomplex.filtration (DGCat.fullBarWidthSubcomplex S.pos S.neg S.totalWidth)
-    (DGCat.fullBarWidthSubcomplex_mono S.pos S.neg S.totalWidth) fun x => by
-      obtain ⟨n, hn⟩ := DGCat.fullBarInclusion_eventually_range S.pos S.neg S.totalWidth x
+/-- Full geometric bars bounded by the specified index (X l.2223–2225, 2244–2245). -/
+noncomputable def indexFiltration (w : S.localized.Obj → ℕ) : GComplex.Filtration S.Wini :=
+  GComplex.Subcomplex.filtration (DGCat.fullBarWidthSubcomplex S.pos S.neg w)
+    (DGCat.fullBarWidthSubcomplex_mono S.pos S.neg w) fun x => by
+      obtain ⟨n, hn⟩ := DGCat.fullBarInclusion_eventually_range S.pos S.neg w x
       exact ⟨n, hn n le_rfl⟩
 
-/-- The actual marked width-zero inclusion is a quasi-isomorphism once the
-transitions of its total-width filtration are quasi-isomorphisms
-(X l.2221–2245). The initial stage uses the original cap restrictions. -/
-theorem zeroIncl_quasiIso_of_widthSteps
-    (hSteps : ∀ n, (S.widthFiltration.next n).QuasiIso) : S.zeroIncl.QuasiIso := by
-  let zeroToBound := DGCat.fullBarMap S.pos S.neg (fun c => (S.zero_iff_totalWidth_le_zero c).mp)
-  let boundToStage := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth 0
-  have h₀ := DGCat.fullBarMap_quasiIso_of_iff S.Zero S.pos S.neg S.zero_iff_totalWidth_le_zero
-  have h₁ := DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth 0
-  refine S.zeroIncl_quasiIso_of_widthFiltration S.widthFiltration
+private theorem zeroIncl_quasiIso_of_indexSteps (w : S.localized.Obj → ℕ)
+    (hz : ∀ a, S.Zero a ↔ w a ≤ 0)
+    (hSteps : ∀ n, ((S.indexFiltration w).next n).QuasiIso) : S.zeroIncl.QuasiIso := by
+  let zeroToBound := DGCat.fullBarMap S.pos S.neg (fun c => (hz c).mp)
+  let boundToStage := DGCat.fullBarToWidthSubcomplex S.pos S.neg w 0
+  have h₀ := DGCat.fullBarMap_quasiIso_of_iff S.Zero S.pos S.neg hz
+  have h₁ := DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg w 0
+  refine S.zeroIncl_quasiIso_of_widthFiltration (S.indexFiltration w)
     (boundToStage.comp zeroToBound) ?_ ?_ hSteps
   · change Function.Bijective (boundToStage.comp zeroToBound).mapH
     convert h₁.comp h₀ using 1
     exact funext (GComplex.Hom.mapH_comp boundToStage zeroToBound)
-  · exact DGCat.fullBarInclusion_map S.pos S.neg (fun c => (S.zero_iff_totalWidth_le_zero c).mp)
+  · exact DGCat.fullBarInclusion_map S.pos S.neg (fun c => (hz c).mp)
 
-/-- The marked width-zero comparison from the transitions between full
+/-- For any indexing of the marked tuples with the prescribed zero stage,
+the width-zero comparison follows from the transitions between full
 restricted bars. These are the maps to which the quotient cofiber test applies
 (X l.2221–2245). -/
-theorem zeroIncl_quasiIso_of_widthBarMaps
+theorem zeroIncl_quasiIso_of_indexBarMaps (w : S.localized.Obj → ℕ)
+    (hz : ∀ a, S.Zero a ↔ w a ≤ 0)
     (hSteps : ∀ n : ℕ, (DGCat.fullBarMap S.pos S.neg
-      (P := fun a => S.totalWidth a ≤ n) (Q := fun a => S.totalWidth a ≤ n + 1)
+      (P := fun a => w a ≤ n) (Q := fun a => w a ≤ n + 1)
       (fun _ h => h.trans (Nat.le_succ n))).QuasiIso) : S.zeroIncl.QuasiIso := by
-  apply S.zeroIncl_quasiIso_of_widthSteps
+  apply S.zeroIncl_quasiIso_of_indexSteps w hz
   intro n
   let step := DGCat.fullBarMap S.pos S.neg
-    (P := fun a => S.totalWidth a ≤ n) (Q := fun a => S.totalWidth a ≤ n + 1)
+    (P := fun a => w a ≤ n) (Q := fun a => w a ≤ n + 1)
     (fun _ h => h.trans (Nat.le_succ n))
-  let src := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth n
-  let dst := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth (n + 1)
-  let next := S.widthFiltration.next n
-  have hc (x : (DGCat.fullBar (fun a => S.totalWidth a ≤ n) S.pos S.neg).V) :
+  let src := DGCat.fullBarToWidthSubcomplex S.pos S.neg w n
+  let dst := DGCat.fullBarToWidthSubcomplex S.pos S.neg w (n + 1)
+  let next := (S.indexFiltration w).next n
+  have hc (x : (DGCat.fullBar (fun a => w a ≤ n) S.pos S.neg).V) :
       next.f (src.f x) = dst.f (step.f x) :=
     Subtype.ext (DGCat.fullBarInclusion_map S.pos S.neg
       (fun _ h => h.trans (Nat.le_succ n)) x).symm
@@ -312,10 +311,31 @@ theorem zeroIncl_quasiIso_of_widthBarMaps
     funext fun x => (GComplex.Hom.mapH_comp next src x).symm.trans
       ((GComplex.Hom.mapH_congr hc x).trans (GComplex.Hom.mapH_comp dst step x))
   have hcomp : Function.Bijective (next.mapH ∘ src.mapH) :=
-    heq.symm ▸ (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth (n + 1)).comp
+    heq.symm ▸ (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg w (n + 1)).comp
       (hSteps n)
   exact (Function.Bijective.of_comp_iff next.mapH
-    (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth n)).mp hcomp
+    (DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg w n)).mp hcomp
+
+/-- The exhaustive filtration of the marked ground-field sewing by its full
+bars up to the indicated total width (X l.2223–2225, 2244–2245). -/
+noncomputable def widthFiltration : GComplex.Filtration S.Wini :=
+  S.indexFiltration S.totalWidth
+
+/-- The actual marked width-zero inclusion is a quasi-isomorphism once the
+transitions of its total-width filtration are quasi-isomorphisms
+(X l.2221–2245). The initial stage uses the original cap restrictions. -/
+theorem zeroIncl_quasiIso_of_widthSteps
+    (hSteps : ∀ n, (S.widthFiltration.next n).QuasiIso) : S.zeroIncl.QuasiIso :=
+  S.zeroIncl_quasiIso_of_indexSteps S.totalWidth S.zero_iff_totalWidth_le_zero hSteps
+
+/-- The marked width-zero comparison from the transitions between full
+restricted bars. These are the maps to which the quotient cofiber test applies
+(X l.2221–2245). -/
+theorem zeroIncl_quasiIso_of_widthBarMaps
+    (hSteps : ∀ n : ℕ, (DGCat.fullBarMap S.pos S.neg
+      (P := fun a => S.totalWidth a ≤ n) (Q := fun a => S.totalWidth a ≤ n + 1)
+      (fun _ h => h.trans (Nat.le_succ n))).QuasiIso) : S.zeroIncl.QuasiIso :=
+  S.zeroIncl_quasiIso_of_indexBarMaps S.totalWidth S.zero_iff_totalWidth_le_zero hSteps
 
 end MarkedInitialSewing
 

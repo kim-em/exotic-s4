@@ -63,6 +63,49 @@ theorem bendEntry_injective (a b : Arc P k O) (n m : ℤ) :
     ((congrArg (encode (k := k) (P.map φ.toRingHom)) hd).trans
       (encode_decode (P.map φ.toRingHom) (a := a.perm) (b := b.perm) g.property))
 
+
+/-- Open the rounded vacuum row in matching coordinates. Multiplication by
+the matching seam factor places the coefficients on the supported diagonal
+(F l.1201–1211, 1295–1303). -/
+def unbendEntry (a b : Arc P k O) (n m : ℤ) :
+    (Read[φ].obj EmptyWeb ⟶ Read[φ].obj (roundedMatching a b)) →ₗ[k]
+      (Read[φ].obj (obj P a n) ⟶ Read[φ].obj (obj P b m)) where
+  toFun f := ⟨encode (k := k) (P.map φ.toRingHom) (f.val (fun x => nomatch x)), by
+    rw [encode_apply]
+    apply supported_diagonal (W := web a.perm) (W' := web b.perm) rfl
+    intro σ hσ
+    have hv : f.val (fun x => nomatch x) σ ≠ 0 := fun hv => hσ (by
+      change (P.map φ.toRingHom).theta σ * f.val (fun x => nomatch x) σ = 0
+      rw [hv, mul_zero])
+    have hinv : b.perm⁻¹ * a.perm ∈ colourStabilizer σ :=
+      (closed_adm_iff _ _).mp (f.property _ _ hv).2.1
+    refine ⟨adm _ _, adm _ _, funext fun j => ?_⟩
+    simpa [web, bdIn, Perm.mul_apply] using (hinv (a.perm⁻¹ j)).symm⟩
+  map_add' f g := Subtype.ext (map_add (encode (k := k) (P.map φ.toRingHom)) _ _)
+  map_smul' r f := Subtype.ext (map_smul (encode (k := k) (P.map φ.toRingHom)) _ _)
+
+/-- Closing after the explicit opening restores the entire supported vacuum
+row, with its original sign (F l.1296–1303). -/
+@[simp]
+theorem bendEntry_unbendEntry (a b : Arc P k O) (n m : ℤ)
+    (f : Read[φ].obj EmptyWeb ⟶ Read[φ].obj (roundedMatching a b)) :
+    bendEntry φ a b n m (unbendEntry φ a b n m f) = f := by
+  apply Subtype.ext
+  funext σ
+  have hσ : σ = (fun x => nomatch x) := funext fun x => nomatch x
+  subst σ
+  exact decode_encode _ _
+
+/-- The two one-term matching operations are mutually inverse, with the
+same normalization at the two banks (F l.1296–1303). -/
+def bendEntryEquiv (a b : Arc P k O) (n m : ℤ) :
+    (Read[φ].obj (obj P a n) ⟶ Read[φ].obj (obj P b m)) ≃ₗ[k]
+      (Read[φ].obj EmptyWeb ⟶ Read[φ].obj (roundedMatching a b)) :=
+  { bendEntry φ a b n m with
+    invFun := unbendEntry φ a b n m
+    left_inv := fun _ => bendEntry_injective φ a b n m (bendEntry_unbendEntry φ a b n m _)
+    right_inv := bendEntry_unbendEntry φ a b n m }
+
 omit [DecidableEq O] in
 private theorem specialize_generated (π : Perm O) (x : ColFun O R) (hx : x ∈ P.homSub k π) :
     (fun σ => φ (x σ)) ∈ (P.map φ.toRingHom).homSub k π := by
@@ -151,6 +194,28 @@ theorem matchingBend_injective (left : BraidReduction D (.flat (obj P a n)))
   exact (flatEntry φ EmptyWeb (roundedMatching a b)).symm.injective.comp
     ((bendEntry_injective φ a b n m).comp
       ((flatEntry φ (obj P a n) (obj P b m)).injective.comp r.project_quasiIso.1))
+
+
+/-- The inverse bend on the supported homology uses the same matching
+reductions and the explicit inverse normalized row. This supplies the two
+algebraic directions in every reduced matching coordinate (F l.1296–1303). -/
+def matchingBendEquiv (left : BraidReduction D (.flat (obj P a n)))
+    (right : BraidReduction E (.flat (obj P b m))) :
+    (Cx.homComplex₀ (k := k) ((Cx.map Read[φ]).obj D.complex)
+      ((Cx.map Read[φ]).obj E.complex)).H ≃ₗ[k]
+      (SignedSphericalMovies.leeVacuumHom φ (.flat (roundedMatching a b))).H :=
+  let r := Cx.homDeformationRetract (k := k) (left.equiv.map Read[φ])
+    (right.equiv.map Read[φ]) (fun _ => rfl) (fun _ => rfl)
+  ((LinearEquiv.ofBijective r.project.mapH r.project_quasiIso).trans
+    ((flatEntry φ (obj P a n) (obj P b m)).trans (bendEntryEquiv φ a b n m))).trans
+    (flatEntry φ EmptyWeb (roundedMatching a b)).symm
+
+@[simp]
+theorem matchingBendEquiv_apply (left : BraidReduction D (.flat (obj P a n)))
+    (right : BraidReduction E (.flat (obj P b m)))
+    (x : (Cx.homComplex₀ (k := k) ((Cx.map Read[φ]).obj D.complex)
+      ((Cx.map Read[φ]).obj E.complex)).H) :
+    matchingBendEquiv φ left right x = matchingBend φ left right x := rfl
 
 /-- Compute the closed vacuum class of an arbitrary chain map in the specified
 matching coordinates. The same formula reads either signed slide composite

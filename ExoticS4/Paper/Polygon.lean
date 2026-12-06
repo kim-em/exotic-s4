@@ -156,11 +156,6 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   /-- The final matched scalar ring is a domain (X l.6090–6098, 6169–6172). -/
   [afDomain : IsDomain (Handles.MatchedArcs.Ring matchedActive
     (Handles.MatchedArcs.cableTests cableOrdinaryTests matchedTests) true)]
-  /-- Lemma 10.1: the squared polygon traces have nowhere vanishing differential;
-  in particular they are not constants (X l.6095–6098). -/
-  t_nonconstant : ∀ (j : Fin 4) (a : k), algebraMap k _ a ≠
-    Handles.MatchedArcs.polygonCoeff matchedActive
-      (Handles.MatchedArcs.cableTests cableOrdinaryTests matchedTests) true j 0
   /-- The finally localized vacuum algebra `R_f`. -/
   Rf : DGCat k
   /-- The final localization carries the original marked slot actions into Rf
@@ -212,6 +207,13 @@ namespace PolygonData
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonData S)
+
+/-- Lemma 10.1: the order-zero polygon traces on the final matched chart
+are nonconstant (X l.6095–6098, 6172–6177). -/
+theorem t_nonconstant (j : Fin 4) (c : k) : algebraMap k _ c ≠
+    Handles.MatchedArcs.polygonCoeff M.matchedActive
+      (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) true j 0 :=
+  (Handles.MatchedArcs.polygonCoeff_zero_ne_scalar _ _ j c).symm
 
 /-- Theorem 8.5(3) for the actual cuff arrow of each pants (X l.5476–5487). -/
 theorem thm_8_5_3 (i : Fin 4) : (M.boundaryFirstJet i).fullFirstJet.IsStrict :=

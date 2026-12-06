@@ -1,10 +1,13 @@
 module
 
 public import ExoticS4.Lib.Movie.LeeGraftGeometry
+import ExoticS4.Lib.Movie.LinkCharts
+import TauCeti.Topology.Connected.Basic
 public import TauCeti.AlgebraicTopology.Cellular.Dimension
 public import TauCeti.Geometry.Manifold.Exhaustion
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Manifold.Morse.Generic.Inequalities
+import TauCeti.Geometry.Manifold.RegularValue.Scalar.Orientation
 
 /-!
 # Finite homology models of the compact Lee sheets
@@ -18,7 +21,7 @@ dimensions by the dimension of the continuation (F l.1294–1306, 1351–1354).
 
 namespace ExoticS4.Movie.LeeFilling
 
-open Set Filter Function Metric TauCeti Topology Topology.RelCWComplex
+open Set Filter Function Metric Module TauCeti Topology Topology.RelCWComplex
 open scoped Manifold ContDiff ContinuousMap RealInnerProductSpace
 
 /-- The finite-type input in the surface Euler formula. The cellular model
@@ -118,11 +121,22 @@ private theorem finiteSurfaceType_of_regularSublevel {M : Type} [TopologicalSpac
   exact ModuleCat.finrank_eq_zero_of_isZero
     (model.isZero_singularHomology_of_isEmpty_cell (ModuleCat.of ℚ ℚ) n)
 
-private theorem finiteSurfaceType_core_of_strict_cut {H : FramedLink → Type} {L : FramedLink}
+/-- The compact core is a regular sublevel of an oriented continuation.
+Its boundary equation records the incoming spheres and the chosen conical
+cut, for the intrinsic capping of the sheets (F l.590–598, 1294–1306). -/
+theorem exists_regular_core_of_strict_cut {H : FramedLink → Type} {L : FramedLink}
     (F : BallFilling H L) {R r : ℝ} (hR : 0 < R) (hr : r < R)
     (hballs : ∀ j, F.chart j '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) R)
     (hcone : ∀ y : E4, r ≤ ‖y‖ → F.surface.f y = L.f y ∧
-      (y ∈ F.surface.carrier ↔ y ∈ L.cone)) : FiniteSurfaceType (Core F R) := by
+      (y ∈ F.surface.carrier ↔ y ∈ L.cone)) :
+    ∃ (M : Type) (_ : TopologicalSpace M) (_ : T2Space M) (_ : SigmaCompactSpace M)
+      (_ : ChartedSpace (Fin 2 → ℝ) M) (_ : IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ M)
+      (f : M → ℝ), Nonempty (Manifold.Orientation 𝓘(ℝ, Fin 2 → ℝ) M (Fin 2)) ∧
+      ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ) ∞ f ∧
+      IsRegularValue 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ) f 0 ∧
+      ∃ e : Core F R ≃ₜ {x | f x ≤ 0}, ∀ x,
+        f (e x).val = 0 ↔ ‖x.val.val‖ = R ∨
+          x.val.val ∈ ⋃ j, F.chart j '' sphere (0 : E4) 1 := by
   obtain ⟨C⟩ := exists_regularContinuation F.isFramedSurface
   let g := fun j => (exists_inputBallFunction (F.isBallChart j)).some
   let := C.chartedSpace
@@ -203,6 +217,27 @@ private theorem finiteSurfaceType_core_of_strict_cut {H : FramedLink → Type} {
       right_inv := fun _ => rfl
       continuous_toFun := by fun_prop
       continuous_invFun := by fun_prop }
+  refine ⟨C.sheet.carrier, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, f, ⟨C.orientation stdOrientation⟩, hf, hreg, homeo, ?_⟩
+  intro x
+  change c (homeo x).val * s (homeo x).val = 0 ↔ _
+  rw [mul_eq_zero, or_comm]
+  refine or_congr ?_ ?_
+  · change R ^ 2 - ‖x.val.val‖ ^ 2 = 0 ↔ ‖x.val.val‖ = R
+    constructor
+    · intro h
+      nlinarith [norm_nonneg x.val.val, x.property]
+    · intro h
+      rw [h, sub_self]
+  · exact neg_eq_zero.trans (FillingCut.product_zero F g x.val.val)
+
+private theorem finiteSurfaceType_core_of_strict_cut {H : FramedLink → Type} {L : FramedLink}
+    (F : BallFilling H L) {R r : ℝ} (hR : 0 < R) (hr : r < R)
+    (hballs : ∀ j, F.chart j '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) R)
+    (hcone : ∀ y : E4, r ≤ ‖y‖ → F.surface.f y = L.f y ∧
+      (y ∈ F.surface.carrier ↔ y ∈ L.cone)) : FiniteSurfaceType (Core F R) := by
+  obtain ⟨M, _, _, _, _, _, f, _, hf, hreg, homeo, _⟩ :=
+    exists_regular_core_of_strict_cut F hR hr hballs hcone
   let := compactSpace_core F R
   have hK : IsCompact {x | f x ≤ 0} :=
     isCompact_iff_compactSpace.mpr (homeo.compactSpace)
@@ -228,5 +263,266 @@ original carrier, including the unit core used for substitution
 theorem finiteSurfaceType_core {H : FramedLink → Type} {L : FramedLink}
     (F : BallFilling H L) (e : EndRadius F) : FiniteSurfaceType (Core F e.radius) :=
   FiniteSurfaceType.of_equiv e.coreHomotopyEquiv.symm (finiteSurfaceType_carrier F)
+
+
+variable {H : FramedLink → Type} {L : FramedLink} {F : BallFilling H L}
+
+/-- The two types of boundary points on the compact core: those on the
+outgoing cut and those on one of the closed input spheres (F l.590–598). -/
+abbrev CoreBoundary (e : EndRadius F) :=
+  {x : Core F e.radius // ‖x.val.val‖ = e.radius ∨
+    x.val.val ∈ ⋃ i, F.chart i '' sphere (0 : E4) 1}
+
+variable (e : EndRadius F)
+  (inside : ∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) e.radius)
+
+private theorem norm_outputPoint (z : linkSupport L) : ‖(e.point z).val‖ = e.radius := by
+  change ‖e.radius • z.val‖ = e.radius
+  rw [norm_smul, Real.norm_of_nonneg e.pos.le, mem_sphere_zero_iff_norm.mp z.property.2, mul_one]
+
+include inside in
+private theorem inputPoint_inside (i : Fin F.n) (z : linkSupport (F.link i)) :
+    ‖(inputPoint F i z).val‖ < e.radius :=
+  mem_ball_zero_iff.mp (inside i (mem_image_of_mem _ (sphere_subset_closedBall z.property.2)))
+
+include inside in
+private def coreBoundaryPoint :
+    linkSupport L ⊕ ((i : Fin F.n) × linkSupport (F.link i)) → CoreBoundary e
+  | .inl z => ⟨⟨e.point z, (norm_outputPoint e z).le⟩, .inl (norm_outputPoint e z)⟩
+  | .inr ⟨i, z⟩ => ⟨⟨inputPoint F i z, (inputPoint_inside e inside i z).le⟩,
+      .inr (mem_iUnion.mpr ⟨i, mem_image_of_mem _ z.property.2⟩)⟩
+
+include inside in
+/-- The cutoff boundary is parametrized by the actual outgoing and input
+links. The parametrization is the radial ray at the cutoff on the outgoing
+bank and the original closed ball chart on each incoming bank
+(F l.590–598, 1294–1306). -/
+@[no_expose] def coreBoundaryHomeomorph :
+    (linkSupport L ⊕ ((i : Fin F.n) × linkSupport (F.link i))) ≃ₜ CoreBoundary e := by
+  let g := coreBoundaryPoint e inside
+  have inj : Injective g := by
+    intro z w h
+    have he := congrArg (fun x : CoreBoundary e => x.val.val.val) h
+    rcases z with z | ⟨i, z⟩ <;> rcases w with w | ⟨j, w⟩
+    · exact congrArg Sum.inl (Subtype.ext (smul_right_injective E4 e.pos.ne' he))
+    · exact ((inputPoint_inside e inside j w).ne
+        ((congrArg norm he).symm.trans (norm_outputPoint e z))).elim
+    · exact ((inputPoint_inside e inside i z).ne
+        ((congrArg norm he).trans (norm_outputPoint e w))).elim
+    · change F.chart i z.val = F.chart j w.val at he
+      have hij : i = j := by
+        by_contra hn
+        exact disjoint_left.mp (F.disjoint hn)
+          (mem_image_of_mem _ (sphere_subset_closedBall z.property.2))
+          (he.symm ▸ mem_image_of_mem _ (sphere_subset_closedBall w.property.2))
+      subst j
+      obtain ⟨U, _, hU, hInjective, _⟩ := F.isBallChart i
+      exact congrArg (fun a : linkSupport (F.link i) =>
+        (Sum.inr ⟨i, a⟩ : linkSupport L ⊕ ((j : Fin F.n) × linkSupport (F.link j))))
+        (Subtype.ext (hInjective (hU (sphere_subset_closedBall z.property.2))
+          (hU (sphere_subset_closedBall w.property.2)) he))
+  have surj : Surjective g := by
+    intro x
+    rcases x.property with h | h
+    · let z : linkSupport L := ⟨e.radius⁻¹ • x.val.val.val,
+        (L.smul_mem_cone _ (inv_pos.mpr e.pos) _).mpr
+          ((e.cone _ h.ge).mp x.val.val.property),
+        mem_sphere_zero_iff_norm.mpr (by simp [norm_smul, h, abs_of_pos e.pos, e.pos.ne'])⟩
+      exact ⟨.inl z, Subtype.ext (Subtype.ext (Subtype.ext (by
+        change e.radius • (e.radius⁻¹ • x.val.val.val) = x.val.val.val
+        simp [smul_smul, e.pos.ne'])))⟩
+    · obtain ⟨i, y, hy, hey⟩ := mem_iUnion.mp h
+      have hl : y ∈ (F.link i).cone :=
+        (((subset_of_mem_nhdsSet (F.collar i)) hy).2 (mem_sphere_zero_iff_norm.mp hy).ge).mp
+          (hey.symm ▸ x.val.val.property)
+      exact ⟨.inr ⟨i, ⟨y, hl, hy⟩⟩, Subtype.ext (Subtype.ext (Subtype.ext hey))⟩
+  exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective g ⟨inj, surj⟩)
+    (continuous_sum_dom.mpr ⟨(e.continuous_point.subtype_mk _).subtype_mk _,
+      continuous_sigma fun i => ((continuous_inputPoint F i).subtype_mk _).subtype_mk _⟩)
+
+@[simp]
+theorem coreBoundaryHomeomorph_inl (z : linkSupport L) :
+    (coreBoundaryHomeomorph e inside (.inl z)).val.val = e.point z := by
+  change (coreBoundaryPoint e inside (.inl z)).val.val = _
+  rfl
+
+@[simp]
+theorem coreBoundaryHomeomorph_inr (i : Fin F.n) (z : linkSupport (F.link i)) :
+    (coreBoundaryHomeomorph e inside (.inr ⟨i, z⟩)).val.val = inputPoint F i z := by
+  change (coreBoundaryPoint e inside (.inr ⟨i, z⟩)).val.val = _
+  rfl
+
+
+private def componentsOfDiscreteFibres {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
+    [DiscreteTopology B] {q : A → B} (hq : Continuous q)
+    (fibres : ∀ b : B, IsConnected (q ⁻¹' {b})) : ConnectedComponents A ≃ B := by
+  refine Equiv.ofBijective hq.connectedComponentsLift ⟨?_, ?_⟩
+  · intro a b eq
+    obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe a
+    obtain ⟨y, rfl⟩ := ConnectedComponents.surjective_coe b
+    change q x = q y at eq
+    exact (ConnectedComponents.coe_eq_coe'.mpr
+      ((fibres (q x)).isPreconnected.subset_connectedComponent rfl eq.symm)).symm
+  · intro b
+    obtain ⟨x, hx⟩ := (fibres b).nonempty
+    exact ⟨.mk x, hx⟩
+
+private theorem isConnected_linkFibre (ℓ : FramedLink) (j : LinkComponent ℓ) :
+    IsConnected (ConnectedComponents.mk ⁻¹' {j} : Set (linkSupport ℓ)) := by
+  obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe j
+  rw [connectedComponents_preimage_singleton]
+  exact isConnected_connectedComponent
+
+/-- The connected boundary components of a cutoff sheet are indexed by the
+incident outgoing and incoming circles, using their actual placements
+(F l.590–598, 1294–1306). -/
+@[no_expose] def coreBoundaryComponents (c : Sheet F)
+    (inside : ∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) e.radius) :
+    ConnectedComponents {x : CoreBoundary e // ConnectedComponents.mk x.val.val = c} ≃
+      {j // e.outputSheet j = c} ⊕
+        {j : (i : Fin F.n) × LinkComponent (F.link i) // inputSheet F j.1 j.2 = c} := by
+  let Points := linkSupport L ⊕ ((i : Fin F.n) × linkSupport (F.link i))
+  let Incoming := (i : Fin F.n) × LinkComponent (F.link i)
+  let Circles := LinkComponent L ⊕ Incoming
+  let read : Points → Circles := Sum.map ConnectedComponents.mk
+    (Sigma.map id fun _ => ConnectedComponents.mk)
+  let sheet : Circles → Sheet F := Sum.elim e.outputSheet (fun j => inputSheet F j.1 j.2)
+  let p := coreBoundaryHomeomorph e inside
+  have hread : Continuous read := continuous_sum_dom.mpr
+    ⟨continuous_inl.comp ConnectedComponents.continuous_coe,
+      continuous_inr.comp (continuous_sigma_map.mpr fun _ => ConnectedComponents.continuous_coe)⟩
+  have hsheet (x : Points) : sheet (read x) = ConnectedComponents.mk (p x).val.val := by
+    rcases x with z | ⟨i, z⟩
+    · exact (congrArg ConnectedComponents.mk (coreBoundaryHomeomorph_inl e inside z)).symm
+    · exact (congrArg ConnectedComponents.mk (coreBoundaryHomeomorph_inr e inside i z)).symm
+  have hfibres (j : Circles) : IsConnected (read ⁻¹' {j}) := by
+    rcases j with j | ⟨i, j⟩
+    · have hset : read ⁻¹' {Sum.inl j} = Sum.inl '' (ConnectedComponents.mk ⁻¹' {j}) := by
+        ext (x | ⟨k, x⟩) <;> simp [read, Points, Circles]
+      rw [hset]
+      exact (isConnected_linkFibre L j).image _ continuous_inl.continuousOn
+    · let insert : linkSupport (F.link i) → Points := fun z => .inr ⟨i, z⟩
+      have hset : read ⁻¹' {Sum.inr ⟨i, j⟩} = insert '' (ConnectedComponents.mk ⁻¹' {j}) := by
+        ext (x | ⟨k, x⟩)
+        · simp [read, insert, Points, Circles]
+        · constructor
+          · intro h
+            change (Sum.inr (⟨k, ConnectedComponents.mk x⟩ : Incoming) : Circles) =
+              Sum.inr ⟨i, j⟩ at h
+            have h' := Sum.inr.inj h
+            have hki : k = i := congrArg Sigma.fst h'
+            subst k
+            have hj := Sigma.mk.inj h'
+            exact ⟨x, eq_of_heq hj.2, rfl⟩
+          · rintro ⟨z, hz, he⟩
+            change ConnectedComponents.mk z = j at hz
+            rw [← he]
+            exact congrArg (fun j' : LinkComponent (F.link i) => (Sum.inr ⟨i, j'⟩ : Circles)) hz
+      rw [hset]
+      exact (isConnected_linkFibre (F.link i) j).image _
+        (show Continuous insert from continuous_inr.comp (continuous_sigmaMk (i := i))).continuousOn
+  let region : Set Points := {x | sheet (read x) = c}
+  let Region := ↥region
+  let Index := {j : Circles // sheet j = c}
+  let q : Region → Index := fun x => ⟨read x.val, x.property⟩
+  have qcont : Continuous q := (hread.comp continuous_subtypeVal).subtype_mk _
+  have qfibres (j : Index) : IsConnected (q ⁻¹' {j}) := by
+    have hset : (Subtype.val : Region → Points) '' (q ⁻¹' {j}) = read ⁻¹' {j.val} := by
+      ext x
+      constructor
+      · rintro ⟨y, hy, rfl⟩
+        exact congrArg Subtype.val (show q y = j from hy)
+      · intro hx
+        refine ⟨⟨x, ?_⟩, ?_, rfl⟩
+        · exact (congrArg sheet (show read x = j.val from hx)).trans j.property
+        · exact Subtype.ext hx
+    have hind : IsInducing (Subtype.val : Region → Points) := IsInducing.subtypeVal
+    exact hind.isConnected_image.mp (hset.symm ▸ hfibres j.val)
+  let p' : Region ≃ₜ {x : CoreBoundary e // ConnectedComponents.mk x.val.val = c} :=
+    p.subtype (fun x => (hsheet x).symm ▸ Iff.rfl)
+  have hp_connected : Bijective p'.symm.continuous.connectedComponentsMap :=
+    p'.symm.isQuotientMap.isCoinducing.connectedComponentsMap_bijective
+      (fun x => by
+        rw [show p'.symm ⁻¹' {x} = {p' x} by ext y; simp [Homeomorph.symm_apply_eq]]
+        exact isConnected_singleton)
+  exact (Equiv.ofBijective _ hp_connected).trans
+    ((componentsOfDiscreteFibres qcont qfibres).trans Equiv.subtypeSum)
+
+
+/-- Each sheet has a compact connected oriented model with its boundary
+identified pointwise with the incident part of the original cutoff boundary.
+The model is intrinsically two-dimensional, even for knotted boundary links
+(F l.590–598, 1294–1306). -/
+theorem exists_compact_oriented_sheet (F : BallFilling H L) (c : Sheet F) :
+    ∃ (e : EndRadius F) (N : Type) (_ : TopologicalSpace N) (_ : T2Space N)
+      (_ : SecondCountableTopology N) (_ : CompactSpace N) (_ : ConnectedSpace N)
+      (_ : ChartedSpace (EuclideanHalfSpace 2) N) (_ : IsManifold (𝓡∂ 2) ∞ N),
+      (∀ j, F.chart j '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) e.radius) ∧
+      Nonempty (Manifold.Orientation (𝓡∂ 2) N (Fin 2)) ∧
+      Nonempty ({x : F.surface.carrier // ConnectedComponents.mk x = c} ≃ₕ N) ∧
+      Nonempty (↥((𝓡∂ 2).boundary N) ≃ₜ
+        {x : CoreBoundary e // ConnectedComponents.mk x.val.val = c}) := by
+  obtain ⟨r, hr, hballs, hcone⟩ := F.exists_radius
+  have hr' := lt_add_one r
+  let d : EndRadius F := ⟨r + 1, hr.trans hr', fun y hy => (hcone y (hr'.le.trans hy)).2⟩
+  have hdisks : ∀ i, F.chart i '' closedBall (0 : E4) 1 ⊆ ball (0 : E4) d.radius :=
+    fun i => (hballs i).trans (ball_subset_ball hr'.le)
+  obtain ⟨M, _, _, _, _, _, f, ⟨o⟩, hf, hreg, v, hzero⟩ :=
+    exists_regular_core_of_strict_cut F d.pos hr' hdisks hcone
+  let D := {x : M | f x ≤ 0}
+  have hdim : finrank ℝ (Fin 2 → ℝ) = 1 + 1 := by simp
+  let : ChartedSpace (EuclideanHalfSpace 2) D :=
+    scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hdim
+  let : IsManifold (𝓡∂ 2) ∞ D := isManifold_scalarRegularSublevel hreg hdim (by simp) hf
+  let := (exists_fillingSurfaceAtlas F).choose
+  let : LocallyConnectedSpace F.surface.carrier :=
+    ChartedSpace.locallyConnectedSpace (EuclideanHalfSpace 2) F.surface.carrier
+  let Q : Set D := {y | ConnectedComponents.mk (v.symm y).val = c}
+  have hQ : IsClopen Q := (isClopen_discrete {c}).preimage
+    (ConnectedComponents.continuous_coe.comp (continuous_subtypeVal.comp v.symm.continuous))
+  let N : TopologicalSpace.Opens D := ⟨Q, hQ.2⟩
+  let K := {x : Core F d.radius // ConnectedComponents.mk x.val = c}
+  let w : K ≃ₜ N := v.subtype (fun x => by
+    change ConnectedComponents.mk x.val = c ↔ ConnectedComponents.mk (v.symm (v x)).val = c
+    rw [Homeomorph.symm_apply_apply])
+  let := compactSpace_core F d.radius
+  let : CompactSpace D := v.compactSpace
+  let : CompactSpace N := isCompact_iff_compactSpace.mp hQ.1.isCompact
+  let : SecondCountableTopology D := v.symm.secondCountableTopology
+  have hconn : ConnectedSpace {x : F.surface.carrier // ConnectedComponents.mk x = c} := by
+    obtain ⟨x, hx⟩ := ConnectedComponents.surjective_coe c
+    subst c
+    have h : {y : F.surface.carrier | ConnectedComponents.mk y = ConnectedComponents.mk x} =
+        connectedComponent x := Set.ext fun _ => ConnectedComponents.coe_eq_coe'
+    change ConnectedSpace ↥{y : F.surface.carrier | ConnectedComponents.mk y = _}
+    rw [h]
+    exact isConnected_iff_connectedSpace.mp isConnected_connectedComponent
+  let : ConnectedSpace N :=
+    (w.surjective.comp (d.coreSheetHomotopyEquiv_surjective c)).connectedSpace
+      (w.continuous.comp (d.coreSheetHomotopyEquiv c).continuous)
+  have hbound (x : K) :
+      w x ∈ (𝓡∂ 2).boundary N ↔ ‖x.val.val.val‖ = d.radius ∨
+        x.val.val.val ∈ ⋃ i, F.chart i '' sphere (0 : E4) 1 := by
+    rw [ModelWithCorners.boundary_open]
+    change v x.val ∈ (𝓡∂ 2).boundary D ↔ _
+    rw [boundary_scalarRegularSublevel hreg hdim (by simp : 1 ≤ (∞ : ℕ∞ω)) hf]
+    exact hzero x.val
+  let b := w.subtype (fun x => (hbound x).symm)
+  let swap :
+      {x : K // ‖x.val.val.val‖ = d.radius ∨
+        x.val.val.val ∈ ⋃ i, F.chart i '' sphere (0 : E4) 1} ≃ₜ
+      {x : CoreBoundary d // ConnectedComponents.mk x.val.val = c} :=
+    { toFun := fun x => ⟨(⟨x.val.val, x.property⟩ : CoreBoundary d), x.val.property⟩
+      invFun := fun x => ⟨(⟨x.val.val, x.property⟩ : K), x.val.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      continuous_toFun := ((continuous_subtypeVal.comp
+        continuous_subtypeVal).subtype_mk _).subtype_mk _
+      continuous_invFun := ((continuous_subtypeVal.comp
+        continuous_subtypeVal).subtype_mk _).subtype_mk _ }
+  exact ⟨d, N, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, hdisks, ⟨(o.scalarRegularSublevel
+      (hf.of_le (by simp)) hreg hdim).restrict N⟩,
+    ⟨(d.coreSheetHomotopyEquiv c).trans w.toHomotopyEquiv⟩, ⟨b.symm.trans swap⟩⟩
 
 end ExoticS4.Movie.LeeFilling
