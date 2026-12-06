@@ -458,7 +458,6 @@ theorem readPlacedTurnbackDifferential_eq (negativeFirst after : Bool) (σ : Fin
       (true, true) (false, true) σ false true (by decide)).trans rfl
   · exact (readCrossingBlock_zero (P := P) (k := k) negativeFirst false true
       (true, true) (true, true) σ false false (by decide)).trans rfl
-
   · exact (readCrossingBlock_zero (P := P) (k := k) negativeFirst true true
       (false, false) (false, false) σ false false (by decide)).trans rfl
   · exact readCrossing_turnback (P := P) (k := k) negativeFirst true false false σ false false
