@@ -24,31 +24,6 @@ open scoped ContDiff Manifold Topology
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   {A : FlagFamily M}
 
-/-- An outer time with no exceptional configurations on the compact source
-core. An ordinary Morse, branch, R2 or R3 event in movie height is allowed. -/
-def FlagFamily.IsNonexceptional (A : FlagFamily M) (s : ℝ) : Prop :=
-  ∀ q : ExceptionalPoint A, q.parameter ≠ s
-
-/-- The incidence tests a regular reading uses on a fixed outer-time slice
-(F l.587–601). The double strata have regular time coordinates, and their
-height has only ordinary critical points. Their charts live in the actual
-distinct-source incidence set. -/
-structure RegularFlagSlice (A : FlagFamily M) (s : ℝ) : Prop where
-  single : ∀ p ∈ A.core, A.IsBranch s p ∨ A.IsHeightCritical s p →
-    FlagConfiguration.regularSingle (A := A) s p
-  double : ∀ q : A.multiple 2, q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) →
-    (∀ i, ¬ A.IsBranch s (q.val.2 i) ∧ ¬ A.IsHeightCritical s (q.val.2 i)) ∧
-    ∃ d : FlagDoubleTimeChart A q,
-      deriv (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0 ∨
-        iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0
-  triple : ∀ q : A.multiple 3, q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) →
-    (∀ i, ¬ A.IsBranch s (q.val.2 i) ∧ ¬ A.IsHeightCritical s (q.val.2 i)) ∧
-    ∃ d : FlagStratumChart (A.multiple 3) q ℝ, deriv d.time 0 ≠ 0
-  no_quadruple : ∀ q : A.multiple 4, q.val.1 = s → ¬ ∀ i, q.val.2 i ∈ A.core
-  distinct_heights : ∀ c d : FlagConfiguration A,
-    c.parameter = s → d.parameter = s → c.IsOrdinary → d.IsOrdinary →
-    c.height = d.height → c.sources = d.sources
-
 /-- A closed outer-time strip on which all slices are regular (F l.599–601). -/
 structure RegularFlagStrip (A : FlagFamily M) (a b : ℝ) : Prop where
   ordered : a ≤ b
@@ -149,12 +124,10 @@ inductive FiniteModelCoverOn (catalogue : FlagModelCatalogue) (A : FlagFamily M)
 abbrev FiniteModelCover (catalogue : FlagModelCatalogue) (A : FlagFamily M) :=
   FiniteModelCoverOn catalogue A 0 1
 
-/-- The pieces of local analysis that the current `FlagGeneric` interface
-does not yet produce. Finiteness and separation are consumed directly from
-`FlagGeneric`. Local existence here makes no assertion about any movie
-comparison (F l.599–601). -/
+/-- Existence of exceptional model charts, the remaining local input for the
+finite subdivision. The charts supply geometric comparisons on their tracks
+(F l.599–601). -/
 structure FlagModelLocalData (catalogue : FlagModelCatalogue) (A : FlagFamily M) : Prop where
-  regular : ∀ s ∈ Icc (0 : ℝ) 1, A.IsNonexceptional s → RegularFlagSlice A s
   exceptional : ∀ q : ExceptionalPoint A, Nonempty (FlagModelChart catalogue q)
 
 variable {catalogue : FlagModelCatalogue}
@@ -258,7 +231,7 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
     intro a b ha hab hb _ _ hevents
     have hnon (t : ℝ) (ht : t ∈ Icc a b) : A.IsNonexceptional t :=
       fun q hq => Finset.notMem_empty q (hevents q (hq.symm ▸ ht))
-    exact ⟨.regular ⟨hab, fun t ht => localData.regular t
+    exact ⟨.regular ⟨hab, fun t ht => hA.ordinary_slice t
       ⟨ha.trans ht.1, ht.2.trans hb⟩ (hnon t ht), hnon⟩⟩
   | @insert q events _ ih =>
     intro a b ha hab hb hna hnb hevents
@@ -281,10 +254,9 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
     · exact ih ha hab hb hna hnb fun p hp =>
         (Finset.mem_insert.mp (hevents p hp)).resolve_left fun he => hq (he ▸ hp)
 
-/-- GM.3 step 6, F l.599–601. The finite exceptional set and separated times
-of `FlagGeneric` suffice for the subdivision once ordinary-slice regularity
-and the local chart existence theorems are available. The cut times are
-chosen within the supplied charts and avoid all exceptional times. -/
+/-- GM.3 step 6, F l.599–601. Use ordinary-slice regularity and the finite,
+separated exceptional set from `FlagGeneric` to subdivide the time interval
+using the supplied exceptional charts and regular cut times. -/
 theorem exists_finite_model_cover (hA : FlagGeneric A)
     (localData : FlagModelLocalData catalogue A) :
     Nonempty (FiniteModelCover catalogue A) := by
