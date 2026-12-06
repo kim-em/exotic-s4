@@ -172,8 +172,10 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10LeftEvents
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10RightEvents
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
+import ExoticS4.Lib.Gl2.Tangle.Movie.R1LeftCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1RightCollar
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
@@ -234,6 +236,8 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedEdges
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedMiddlePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
@@ -523,6 +527,8 @@ import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM9Endpoints
+import ExoticS4.Lib.Movie.MorseModel
+import ExoticS4.Lib.Movie.MorseModelEndpoints
 import ExoticS4.Lib.Movie.MorseRealization
 import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion
@@ -547,6 +553,7 @@ import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
+import ExoticS4.Lib.Movie.RegularFillingSlab
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabExistence
 import ExoticS4.Lib.Movie.RegularSlabs
@@ -798,6 +805,7 @@ import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
