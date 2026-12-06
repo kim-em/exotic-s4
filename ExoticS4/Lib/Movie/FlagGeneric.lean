@@ -359,13 +359,51 @@ def regularSingle {A : FlagFamily M} (s : ℝ) (p : M) : Prop :=
     ∃ b : FlagBranchChart A s p,
       fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0)
 
+/-- Fiberwise criticality and the Morse Hessian in centered time/double coordinates. -/
+def IsMorseDoubleHeight (H : FlagSourcePlane → ℝ) : Prop :=
+  deriv (fun r => H (0, r)) 0 = 0 ∧ iteratedDeriv 2 (fun r => H (0, r)) 0 ≠ 0
+
+/-- The derivative of the fixed-time height slope along the triple track.
+F l.578–601 use generic movie changes. At MM6 this derivative tests passage
+through the R2 locus in the double surface (S3-01). -/
+def CrossesDoubleExtremum (H : FlagSourcePlane → ℝ) (r : ℝ → ℝ) : Prop :=
+  deriv (fun u => deriv (fun x => H (u, x)) (r u)) 0 ≠ 0
+
 /-- A regular R2 event occurs on a smooth time fiber and is a nondegenerate
 critical point of the height on that fiber. -/
 def regularDouble {A : FlagFamily M} (q : A.multiple 2) : Prop :=
   (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
   ∃ d : FlagDoubleTimeChart A q,
-    deriv (fun r => d.chart.height A 0 (0, r)) 0 = 0 ∧
-    iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0
+    IsMorseDoubleHeight (d.chart.height A 0)
+
+/-- A triple crosses the critical locus on its selected pair (F l.578–601,
+Bar-Natan Fig. 12). Both charts use elapsed outer time. The fixed injection
+identifies the same two actual sources throughout the triple germ. -/
+def mm6Passage {A : FlagFamily M} (q : A.multiple 3) : Prop :=
+  A.IsRegularTripleAtTime q.val.1 q.val.2 ∧
+  (∀ i, ¬A.IsBranch q.val.1 (q.val.2 i) ∧ ¬A.IsHeightCritical q.val.1 (q.val.2 i)) ∧
+  ∃ pick : Fin 2 ↪ Fin 3,
+    let d : A.multiple 2 := ⟨(q.val.1, q.val.2 ∘ pick),
+      q.property.1.comp pick.injective, fun i j => q.property.2 (pick i) (pick j)⟩
+    ∃ D : FlagDoubleTimeChart A d, ∃ T : FlagStratumChart (A.multiple 3) q ℝ,
+      ∃ r : ℝ → ℝ, r 0 = 0 ∧ ContDiffAt ℝ ∞ r 0 ∧
+        (∀ᶠ u in 𝓝 0, T.time u = q.val.1 + u ∧
+          (D.chart.chart (u, r u)).val.2 = (T.chart u).val.2 ∘ pick) ∧
+        IsMorseDoubleHeight (D.chart.height A 0) ∧ CrossesDoubleExtremum (D.chart.height A 0) r ∧
+        ∀ pair : Fin 2 ↪ Fin 3, range pair ≠ range pick →
+          A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair)
+
+/-- The incidence-only part of MM6 used before S3-01b (F l.578–601).
+It locates a triple containing a regular R2, with no condition on its motion. -/
+def containsDoubleExtremum {A : FlagFamily M} (q : A.multiple 3) : Prop :=
+  ∃ d : A.multiple 2, d.val.1 = q.val.1 ∧ range d.val.2 ⊆ range q.val.2 ∧ regularDouble d
+
+/-- Recover the original incidence witness from a transverse MM6 (F l.578–601). -/
+theorem mm6Passage.containsDoubleExtremum {A : FlagFamily M} {q : A.multiple 3}
+    (h : mm6Passage q) : containsDoubleExtremum q :=
+  let ⟨_, sheets, pick, D, _, _, _, _, _, morse, _⟩ := h
+  ⟨_, rfl, range_comp_subset_range (pick : Fin 2 → Fin 3) q.val.2,
+    (fun i => sheets (pick i)), D, morse⟩
 
 /-- A usual elementary event, with actual participating source points. -/
 def IsOrdinary {A : FlagFamily M} (c : FlagConfiguration A) : Prop :=
@@ -418,9 +456,7 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
         ∃ d : FlagStratumChart (A.multiple 3) q ℝ,
           deriv d.time 0 = 0 ∧ iteratedDeriv 2 d.time 0 ≠ 0 ∧ deriv (d.height A 0) 0 ≠ 0
   | .tripleAtDoubleExtremum =>
-      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧
-        ∃ d : A.multiple 2, d.val.1 = c.parameter ∧ range d.val.2 ⊆ range q.val.2 ∧
-          regularDouble d
+      ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ mm6Passage q
   | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal
   | .branchThroughSheet =>
       ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
@@ -531,6 +567,11 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
   branch_through_sheet_nondegenerate : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, ∀ q ∈ A.core,
     p ≠ q → A.IsBranch s p → ¬A.IsBranch s q → A.projection s p = A.projection s q →
     ∃ b : FlagBranchChart A s p, b.IsTransverseSheet q
+  /-- Every triple containing an R2 on the counted core has transverse MM6 passage
+  (F l.578–601). This retains the incidence-only candidates in the genericity test. -/
+  mm6_passage : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
+    (∀ i, q.val.2 i ∈ A.core) → FlagConfiguration.containsDoubleExtremum q →
+      FlagConfiguration.mm6Passage q
   /-- At a mixed height critical point the actual double height is Morse,
   including when the critical sheet is a saddle (F l.599–601, MM14/15). -/
   morse_sheet_regular : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
