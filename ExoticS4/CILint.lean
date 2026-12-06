@@ -476,6 +476,7 @@ import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
 import ExoticS4.Lib.Homological.DGCat.BarMapRight
 import ExoticS4.Lib.Homological.DGCat.BarModuleAssoc
 import ExoticS4.Lib.Homological.DGCat.BarProduct
+import ExoticS4.Lib.Homological.DGCat.BarStringCohomology
 import ExoticS4.Lib.Homological.DGCat.BarStringSupport
 import ExoticS4.Lib.Homological.DGCat.BarSupport
 import ExoticS4.Lib.Homological.DGCat.Basic
@@ -1366,6 +1367,8 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Sewing.CuffFractions
+import ExoticS4.Paper.Sewing.ExternalLaurentPoint
+import ExoticS4.Paper.Sewing.FactorInsertions
 import ExoticS4.Paper.Sewing.KnotCapPairing
 import ExoticS4.Paper.Sewing.MiddleLocalization
 import ExoticS4.Paper.Sewing.MiddleSupport
