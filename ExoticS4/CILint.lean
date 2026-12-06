@@ -1211,6 +1211,8 @@ import ExoticS4.Paper.Handles.ProjectiveCuffDensity
 import ExoticS4.Paper.Handles.RadialCuffSplitting
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
+import ExoticS4.Paper.Handles.ThreeCuffComplex
+import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
