@@ -378,6 +378,9 @@ import ExoticS4.Lib.Movie.DiscPlacement
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.ExceptionalBranchMovies
+import ExoticS4.Lib.Movie.ExceptionalQuadruple
+import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
