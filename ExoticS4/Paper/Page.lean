@@ -192,10 +192,43 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   /-- The map `F₂^χ → R_f^χ`: change (2) at the three pants of `H` (X l.8024-8028), projected
   to the sector. -/
   f2R : ∀ χ, DGCat.DGFunctor (F2 χ) (M.sectors.alg χ)
-  /-- "the remaining strict maps stay strict on projection to the sector" (X l.8146-8147;
-  strictness of the unprojected arrows `F₁ → F₂ → R`: X l.8017-8038). -/
-  f12_strict : ∀ χ, (f12 χ).IsStrict
-  f2R_strict : ∀ χ, (f2R χ).IsStrict
+  /-- Change (1) passes through the full collars at A, X l.8019–8023. -/
+  F1sharp : Bool → DGCat k
+  f1Axis : ∀ χ, DGCat.DGFunctor (F1 χ) (F1sharp χ)
+  f1Cuff : ∀ χ, DGCat.DGFunctor (F1sharp χ) (F2 χ)
+  f1AxisSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).axisFirstJet (f1Axis χ)
+  f1CuffSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).fullFirstJet (f1Cuff χ)
+  f1_same_seam : ∀ χ, (f1AxisSewing χ).target = (f1CuffSewing χ).source
+  f12_eq : ∀ χ, f12 χ = (f1Axis χ).comp (f1Cuff χ)
+  f1Axis_surj : ∀ χ, Function.Surjective (f1Axis χ).obj
+  /-- Change (2) replaces pants 0, 1, and 2 in order, with the other cuts
+  still present in each step (X l.8024–8028). -/
+  F2afterZero : Bool → DGCat k
+  F2afterOne : Bool → DGCat k
+  f2Zero : ∀ χ, DGCat.DGFunctor (F2 χ) (F2afterZero χ)
+  f2One : ∀ χ, DGCat.DGFunctor (F2afterZero χ) (F2afterOne χ)
+  f2Two : ∀ χ, DGCat.DGFunctor (F2afterOne χ) (M.sectors.alg χ)
+  f2ZeroSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 0).fullFirstJet (f2Zero χ)
+  f2OneSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 1).fullFirstJet (f2One χ)
+  f2TwoSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 2).fullFirstJet (f2Two χ)
+  f2R_eq : ∀ χ, f2R χ = ((f2Zero χ).comp (f2One χ)).comp (f2Two χ)
+  f2Zero_surj : ∀ χ, Function.Surjective (f2Zero χ).obj
+  f2One_surj : ∀ χ, Function.Surjective (f2One χ).obj
+  /-- The action of the actual slot 1–4 on the common bar survives every
+  replacement. Each cofiber comparison is bimodule-linear for its sewn
+  action, hence also linear over this slot on the corresponding bank
+  (X l.7997–8014, 8031–8038). -/
+  exteriorSlot : ∀ χ, DGCat.DGFunctor (S.slotAlg slotOneFour) (F1 χ)
+  exterior_axis : ∀ χ, (f1AxisSewing χ).Retains (exteriorSlot χ)
+  exterior_cuff : ∀ χ, (f1CuffSewing χ).Retains ((exteriorSlot χ).comp (f1Axis χ))
+  exterior_zero : ∀ χ, (f2ZeroSewing χ).Retains ((exteriorSlot χ).comp (f12 χ))
+  exterior_one : ∀ χ, (f2OneSewing χ).Retains
+    (((exteriorSlot χ).comp (f12 χ)).comp (f2Zero χ))
+  exterior_two : ∀ χ, (f2TwoSewing χ).Retains
+    ((((exteriorSlot χ).comp (f12 χ)).comp (f2Zero χ)).comp (f2One χ))
+  exterior_slot_final : ∀ χ,
+    ((exteriorSlot χ).comp (f12 χ)).comp (f2R χ) =
+      ((S.slotToR slotOneFour).comp M.vacuumToFinal).comp (M.sectors.proj χ)
   /-- "The diagram commutes" (X l.7988, 7989-8001), projected to each sector: the upper path
   `F' → F₁^χ → F₂^χ → R_f^χ` is naturally quasi-isomorphic to the lower path `F' → R̂₃ → R_f`
   followed by the projection to the sector.
@@ -266,6 +299,22 @@ theorem thm_11_1_f :
       (P.thm_11_1.1 (P.loc3.restrictRight T) (fun _ => hT _)),
     fun T hT => GComplex.CohGE.of_quasiIsomorphic (P.first_jet_cone T)
       (P.thm_11_1.2 (P.loc3.restrictRight T) (fun _ => hT _))⟩
+
+/-- The first upper arrow is strict by the two full-cofiber comparisons
+at A (X l.8019–8023, 8031–8038). -/
+theorem f12_strict (χ : Bool) : (P.f12 χ).IsStrict :=
+  (P.f12_eq χ).symm ▸
+    ((P.f1AxisSewing χ).strict (M.boundaryFirstJet 3).axisStrict).comp
+      (P.f1Axis_surj χ) ((P.f1CuffSewing χ).strict (M.thm_8_5_3 3))
+
+/-- The second upper arrow is strict by the three further full-cofiber
+comparisons (X l.8024–8038). -/
+theorem f2R_strict (χ : Bool) : (P.f2R χ).IsStrict :=
+  (P.f2R_eq χ).symm ▸
+    (((P.f2ZeroSewing χ).strict (M.thm_8_5_3 0)).comp
+      (P.f2Zero_surj χ) ((P.f2OneSewing χ).strict (M.thm_8_5_3 1))).comp
+      ((P.f2One_surj χ).comp (P.f2Zero_surj χ))
+      ((P.f2TwoSewing χ).strict (M.thm_8_5_3 2))
 
 /-- "Thus `F' → R^χ` is strict" (X l.8147): in each sector the composite of the lower path
 with the projection is strict, because it equals the upper path, an equivalence followed by
