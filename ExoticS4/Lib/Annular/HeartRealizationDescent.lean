@@ -32,6 +32,29 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
   [HasZeroObject E] [HasShift E ℤ] [Preadditive E]
   [∀ n : ℤ, (shiftFunctor E n).Additive] [Pretriangulated E]
 
+/-- For heart objects, negative Hom vanishing removes the ambiguity in
+reading the cofiber comparison. If the specified map agrees on the second
+arrow, it is the canonical isomorphism of cofibers (X 4323–4327). -/
+theorem cofiberComparison_isIso {X Y Z Z' : E} {f : X ⟶ Y} {g : Y ⟶ Z} {g' : Y ⟶ Z'}
+    {h : Z ⟶ X⟦(1 : ℤ)⟧} {h' : Z' ⟶ X⟦(1 : ℤ)⟧}
+    (source : Triangle.mk f g h ∈ distTriang E) (target : Triangle.mk f g' h' ∈ distTriang E)
+    (v : Z ⟶ Z') (comm : g ≫ v = g') (negative : ∀ a : X⟦(1 : ℤ)⟧ ⟶ Z', a = 0) :
+    IsIso v := by
+  let e := isoTriangleOfIso₁₂ _ _ source target (Iso.refl X) (Iso.refl Y) (by simp)
+  let w : Z ⟶ Z' := e.hom.hom₃
+  have he : g ≫ w = g' := by
+    have hc := e.hom.comm₂
+    change g ≫ w = e.hom.hom₂ ≫ g' at hc
+    exact hc.trans ((congrArg (· ≫ g') (isoTriangleOfIso₁₂_hom_hom₂ _ _ _ _ _ _ _)).trans
+      (Category.id_comp g'))
+  have hz : g ≫ (v - w) = 0 := by
+    rw [Preadditive.comp_sub, comm, he, sub_self]
+  obtain ⟨a, ha⟩ := Triangle.yoneda_exact₃ _ source (v - w) hz
+  have hv : v = w := sub_eq_zero.mp (ha.trans
+    ((congrArg (h ≫ ·) (negative a)).trans comp_zero))
+  rw [hv]
+  exact Functor.map_isIso (Triangle.π₃ (C := E)) e.hom
+
 /-- Compare the cone triangle of the first map with the realized short exact
 sequence. A specified triangle map whose first two components are invertible
 has invertible third component, so its cone (the totalization) vanishes
