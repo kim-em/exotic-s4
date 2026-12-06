@@ -28,7 +28,7 @@ def presentation (tests : Set (MvPolynomial (Fin 2) k)) : ArcPresentation k (Fin
   ordinary := tests
   first := ∅
 
-/-- The ring (J_{\mathrm{legs}}) of the two free leg series with joint ordinary denominators
+/-- The ring `J_legs` of the two free leg series with joint ordinary denominators
 (X l.5850–5855, 6076–6081). -/
 abbrev Ring (tests : Set (MvPolynomial (Fin 2) k)) := (presentation tests).Ring
 
@@ -141,7 +141,7 @@ theorem regular_first_on_unit [Nontrivial R]
     intro hz
     exact one_ne_zero (he.symm.trans (hz ▸ map_zero e))
 
-/-- A concrete joint ordinary test, (t_{0,0} + t_{1,0} - 1), admits the point
+/-- A concrete joint ordinary test, `t₀,₀ + t₁,₀ - 1`, admits the point
 `(1,1)` over `ℚ`; the arc through it gives a nonzero first action on the unit
 (X l.5850–5855, 6076–6081). -/
 theorem joint_regular_first (i : Fin 2) :

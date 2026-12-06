@@ -24,7 +24,7 @@ namespace GComplex
 def orderDeg (grade : ℤ → Submodule k A) (h q : ℤ) : Submodule k A :=
   if h = -2 * (q / 2) ∧ q = 2 * (q / 2) then grade (q / 2) else ⊥
 
-@[simp] private theorem orderDeg_order (grade : ℤ → Submodule k A) (n : ℤ) :
+private theorem orderDeg_order (grade : ℤ → Submodule k A) (n : ℤ) :
     orderDeg grade (-2 * n) (2 * n) = grade n := by
   simp [orderDeg, show (2 * n) / 2 = n by omega]
 
@@ -75,7 +75,7 @@ theorem orderDeg_isInternal (grade : ℤ → Submodule k A)
         rwa [orderDeg, ite_eq_right hp, Submodule.mem_bot] at hx
       simp [hz]
 
-@[simp] theorem ofOrderGrading_deg (grade : ℤ → Submodule k A)
+theorem ofOrderGrading_deg (grade : ℤ → Submodule k A)
     (internal : DirectSum.IsInternal grade) (n : ℤ) :
     (ofOrderGrading grade internal).deg (-2 * n) (2 * n) = grade n :=
   orderDeg_order grade n
@@ -145,7 +145,7 @@ composition and the unit in `(0,0)` (X l.5850–5855, 6066–6081, 6424–6428).
       LinearMap.mul' k A (z ⊗ₜ[k] LinearMap.mul' k A (y ⊗ₜ[k] x))
     simp [mul_assoc]
 
-@[simp] theorem ofOrderGradedAlgebra_deg (n : ℤ) :
+theorem ofOrderGradedAlgebra_deg (n : ℤ) :
     ((ofOrderGradedAlgebra grade).Hom () ()).deg (-2 * n) (2 * n) = grade n :=
   GComplex.ofOrderGrading_deg grade (DirectSum.Decomposition.isInternal grade) n
 
