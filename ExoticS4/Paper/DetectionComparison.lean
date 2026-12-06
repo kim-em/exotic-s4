@@ -93,6 +93,10 @@ representative of every filling (X l.273–280, 8156–8159). -/
 structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p₁ p₂) where
   rational : LasagnaTheory ℚ
   label : ∀ ℓ, (k ⊗[ℚ] rational.algebra.H ℓ) ≃ₗ[k] L.algebra.H ℓ
+  /-- Extending a homogeneous summand gives precisely that summand over the pin field. -/
+  label_grade : ∀ ℓ h, Submodule.span k
+    {x | ∃ v ∈ rational.algebra.grade ℓ h, label ℓ ((1 : k) ⊗ₜ[ℚ] v) = x} =
+      L.algebra.grade ℓ h
   ball_eq : ∀ {ℓ} (B : BallFilling rational.algebra.H ℓ),
     label ℓ ((1 : k) ⊗ₜ[ℚ] rational.algebra.ev B) =
       L.algebra.ev { B with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] B.label i) }

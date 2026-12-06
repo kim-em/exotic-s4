@@ -441,6 +441,10 @@ structure SignedBallMarking [Field k] {T : FunctorialGl2Theory k} (U : CoherentD
   evaluator : DiskBallEvaluator U
   /-- Identification with closed-link states in this very evaluator. -/
   label : ∀ ℓ, L.algebra.H ℓ ≃ₗ[k] (T.closedStates (evaluator.movie ℓ)).H
+  /-- The ordinary homological grading used by signed transport is the disk grading,
+  summed over quantum degrees (F l.1205–1212, 1283–1302). -/
+  label_grade : ∀ ℓ h, (L.algebra.grade ℓ h).map (label ℓ).toLinearMap =
+    ⨆ q : ℤ, (T.closedStates (evaluator.movie ℓ)).Hdeg h q
   ball_eq : ∀ {ℓ} (B : BallFilling L.algebra.H ℓ),
     label ℓ (L.algebra.ev B) =
       evaluator.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
