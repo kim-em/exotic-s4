@@ -54,7 +54,8 @@ private theorem mem_selfCuffCollar_pants (horizontal : Bool) (u : Circle) {s : �
   have hp := (selfCuffCollar horizontal).toOpenPartialHomeomorph.injOn (by simp) (by simp) he
   exact hs (congrArg Prod.snd hp).symm
 
-private theorem mem_externalCuffCollar_pants (horizontal : Bool) (u : Circle) (s : ℝ)
+/-- Each signed external collar point lies on the pants of that sheet. -/
+theorem mem_externalCuffCollar_pants (horizontal : Bool) (u : Circle) (s : ℝ)
     (hs : 0 < sheetSign horizontal * (Real.arctan s / (Real.pi / 2))) :
     externalCuffCollar (u, s) ∈ (roundedPantsChart horizontal).source := by
   apply (roundedPantsChart_mem_source _ _).mpr
