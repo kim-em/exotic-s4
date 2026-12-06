@@ -446,3 +446,38 @@ Remaining for Step B:
    Lie algebra identification for `SL₂` and `PGL₂` (`2 ≠ 0`) congruence jet kernels.
 3. Group-side conjugation and loop-rotation weight projectors, fixed-weight
    Hochschild stabilization, and combination with Step C and Step A.
+
+## Continuation: comparison for finite polynomial Hopf algebras (PR #334)
+
+`PolynomialFormsBasis.lean` proves that the Maurer–Cartan map
+`invariantFormToCE` is bijective in every degree when the coordinate algebra
+admits a finite-variable polynomial presentation. The proof pairs wedges of
+coordinate differentials with increasing tuples of the dual tangent basis.
+
+`DeRhamResolution.lean` proves that the equivariant de Rham complex is an
+injective resolution of the trivial rational comodule. Cofree descent supplies
+termwise injectivity, and the polynomial Poincaré homotopy supplies exactness.
+The existing standard resolution comparison gives a chain homotopy equivalence
+between the actual Hochschild and tangent Chevalley–Eilenberg complexes and an
+isomorphism on cohomology in every degree. This route replaces the unfinished
+first-quadrant double-complex draft.
+
+`polynomialHopfFirstCohomologyCE_bijective` proves bijectivity of the existing
+degree-one differentiation map. A primitive with zero tangent derivative has
+zero invariant differential by Maurer–Cartan injectivity. It is therefore
+constant, and its counit forces it to vanish. Equality of finite dimensions
+from the all-degree comparison then gives surjectivity.
+
+The polynomial presentation is an explicit hypothesis. Establishing it for
+the rank-two finite congruence kernels and identifying their Lie algebras with
+positive truncated currents remain open. The chain homotopy equivalence uses
+injective resolution comparison, and its induced naturality under truncation,
+rotation and constant conjugation still needs a proof. Its identification
+with differentiation in degree one also remains open, although actual
+differentiation is now proved bijective. ArcA's #345 completed Step A and
+#359 claims group-side weight stabilization.
+
+X lines 4830–4832 include positive characteristic. The comparison here uses
+the characteristic-zero polynomial Poincaré lemma. X lines 4898–4909 in the
+local text still require a weightwise passage from jets to arcs. No
+contradiction with the paper was found.
