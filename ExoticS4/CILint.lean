@@ -1516,6 +1516,7 @@ import ExoticS4.Paper.Manifold.CableCutSlab
 import ExoticS4.Paper.Manifold.CableEndExchange
 import ExoticS4.Paper.Manifold.CableFramedReturn
 import ExoticS4.Paper.Manifold.CableHalfTurn
+import ExoticS4.Paper.Manifold.CableHandleAttachment
 import ExoticS4.Paper.Manifold.CableOrbitInversion
 import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
