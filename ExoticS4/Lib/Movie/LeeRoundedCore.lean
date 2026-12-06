@@ -39,9 +39,11 @@ private theorem pantsRegion_cover : ⋃ j, pantsRegion j = univ := by
 two regions containing the outgoing cuffs. The seam condition compares
 pairs of points in the ambient core (F l.1294–1306). -/
 structure RoundedSplitCharts where
+  /-- The two cuff regions and middle region as subsets of the actual unit core. -/
   region : Fin 3 → Set (Core S.filling 1)
   closed_region : ∀ j, IsClosed (region j)
   cover : ⋃ j, region j = univ
+  /-- The placed chart for each closed region of the core. -/
   chart : ∀ j, region j ≃ₜ pantsRegion j
   seam : ∀ {j k} (x : region j) (y : region k),
     (chart j x).val = (chart k y).val ↔ x.val = y.val
