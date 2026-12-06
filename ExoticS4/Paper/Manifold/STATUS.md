@@ -34,6 +34,9 @@ is kept as a cross-check only.
 | `PathSquare.lean` | `pathOn`; `pathOn_homotopic_of_starConvex`; `homotopic_of_square` (a map of the square gives bottom · right ≃ left · top, with the four sides arbitrary paths agreeing pointwise, so no endpoint casts); `conj_of_three_squares`. |
 | `BundleLoops.lean` | Loops in `BundleSpace` at `bundleBase` (fiber coordinate `fiberBase = 3i`, above the holes so that straight-tailed Artin loops have product `p q y` counterclockwise; fixed by both twists): `fiberLoop γ`, `loopB` (`b = x₄`), `loopC` (`x₅`). **Monodromy (HNN) relations** `loopB_conj : γ · b ≃ b · (halfTwist 1 ∘ γ)` and `loopC_conj : γ · x₅ ≃ x₅ · (fullTwist 1 ∘ γ)` for every fiber loop `γ`, and the same for fiber paths between points fixed by the twist (`loopBAt_conj`, `loopCAt_conj`), and `loopBAt_comm`, `loopCAt_comm` for paths fixed pointwise (`[b, y] = 1`, `[x₅, p] = 1`, `[x₇, y] = 1`). `fibA_homotopic_of_starConvex`. `ptA`, `ptB`, `ptA_eq_ptB`. |
 | `ArtinComparison.lean` | `artinQ_halfTwist_homotopic`: the first planar Artin comparison `σ₁(q) ≃ p`, by a jointly continuous family of residual twists of straight-tailed moving meridians. All punctures are avoided throughout. `bundleQ_trans_loopB_homotopic` and its version in `OSpace` give `q b ≃ b p`; `ospace_braid_q` is the unconditional first braid relation in `π₁ OSpace` in path order. No enclosing-loop or corner comparison is assumed. |
+| `ArtinBraidP.lean` | `artinP_halfTwist_homotopic`: the second planar Artin comparison `σ₁(p) ≃ p q p⁻¹`, using star-convex slit planes `ℂ ∖ [-1, ∞)` and `ℂ ∖ ((-∞, -1] ∪ [1, ∞))` and `fibA_homotopic_of_starConvex`. `bundleP_trans_loopB_homotopic`, `bundleP_trans_loopB_homotopic_inO`, and `ospace_braid_p` prove the second braid relation of (2.4) unconditionally in `BundleSpace` and `OSpace`. |
+| `ArtinNodeWord.lean` | `fullTwist_meridianTailY_return_homotopic`: the planar node enclosing-word comparison `σ₂²(τ) τ⁻¹ ≃ q y`, interpolating the twist profile to a piecewise-linear ramp inside the puncture-free annulus around `2` and splitting at `5/2 - (25/16)i` across three star-convex slit regions. `loopX7_homotopic_loopC_QY` and `loopX7_homotopic_loopC_QY_inO` prove `x₇ ≃ x₅ (q y)` of (2.5) unconditionally. |
+| `OSpaceBundleRel.lean` | **`ospace_bundleRel`**: unconditional `Pi1.BundleRel` in `PathGroup OSpace oBase` on the explicit marked loops `oLoopP`, `oLoopQ`, `oLoopY`, `oLoopB`, `oLoopX5`, together with `ospace_bundleRel_fundamentalGroup` (reversed loops in Mathlib's `FundamentalGroup OSpace oBase`) and the canonical homomorphism `ospaceBundleHom : Pi1.BundleGroup →* PathGroup OSpace oBase`. |
 | `Core.lean` | `KnotBar.Core : Opens (EuclideanSpace ℝ (Fin 4))`, the interior `O°` of the bundle piece with the corner filled, as the complement in `ℂ²` of three curves. `bundleSet`, `coreSet`, the chart `cornerChart`, `coreSet_eq` (`O°` = bundle ∪ corner divisor). |
 | `Monomial.lean` | `monomial A` on `(ℂ ∖ 0)²` for an integer matrix `A`, strict functoriality `monomial_mul`, smoothness, `monomialHomeomorph`; the match matrix `T(k)` of (2.2) and `polygon_monodromy` (the four circuits of (2.3) have product `1`). |
 | `OpenGlueVanKampen.lean` | `OpenGlue.isPushout_fundamentalGroupoid` proves the full groupoid pushout for every open attachment. `OpenGlue.isPushout_fundamentalGroupoidOn` proves the marked-basepoint version, with all three component-meeting hypotheses explicit. The actual open-image cover is proved; its overlap is the image of the attaching source. Applies to `bundleGlue`, `fillGlue` and future bar maps, including disconnected attaching regions. It does not construct the bars or their marked presentation. |
@@ -346,9 +349,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
    strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
    Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
-4. **`π₁`** (partial: explicit meridians, all three commutators, the first planar Artin
-   comparison, the global corner basing, and the path-order conversion are proved; two planar
-   enclosing-word comparisons remain).
+4. **`π₁`** (`Pi1.BundleRel` in `OSpace` done unconditionally; open-gluing and two-pants bar van
+   Kampen done; exterior bar-transport and graph-of-groups presentation open).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
    all `Pi1.exterior_theorem` uses; groupoid van Kampen is needed for a full presentation.
    a. **Explicit loops done** in `FiberMeridians.lean` and `ArtinLoops.lean`: `artinP`, `artinQ`,
@@ -356,13 +358,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       `bundleP`, `bundleQ`, `bundleY` are their images in the fiber of `BundleSpace`. All paths
       are proved to miss the punctures. The `y` meridian is fixed by the half-twist and the `p`
       meridian by the full twist (`artinY_halfTwist`, `artinP_fullTwist`).
-      **First Artin comparison done** in `ArtinComparison.lean`:
+      **All three planar Artin comparisons done** in `ArtinComparison.lean`, `ArtinBraidP.lean`,
+      and `ArtinNodeWord.lean`:
       `artinQ_halfTwist_homotopic` proves `σ₁(q) ≃ p` by moving `q` on the upper semicircle
-      and applying the residual half-twist. Joint continuity and avoidance of all punctures
-      are proved throughout the motion. `bundleQ_trans_loopB_homotopic` proves `q b ≃ b p`;
-      `ospace_braid_q` gives the first field of `BundleRel` unconditionally after filling.
-      **Still open:** `σ₁(p) ≃ p q p⁻¹` and `σ₂²(τ) τ⁻¹ ≃ q y`. These need the enclosing-loop
-      comparisons with the ordered marked meridians; the first comparison does not assume them.
+      and applying the residual half-twist; `bundleQ_trans_loopB_homotopic` and `ospace_braid_q`
+      give the first field of `BundleRel`. `artinP_halfTwist_homotopic` proves `σ₁(p) ≃ p q p⁻¹`
+      using star-convex slit planes `ℂ ∖ [-1, ∞)` and `ℂ ∖ ((-∞, -1] ∪ [1, ∞))`, giving
+      `bundleP_trans_loopB_homotopic` and `ospace_braid_p`.
+      `fullTwist_meridianTailY_return_homotopic` proves `σ₂²(τ) τ⁻¹ ≃ q y` across three
+      star-convex slit regions after a puncture-avoiding ramp interpolation in the C-end twist
+      annulus, giving `loopX7_homotopic_loopC_QY` and `loopX7_homotopic_loopC_QY_inO`.
    b. **Done:** `loopX7` is the regular fiber at `meridianTop 3`, based along the same tail as
       `bundleY`; `loopX7_comm_bundleY` proves `[x₇,y] = 1`, and
       `loopX7_comm_bundleY_inO` transports it into `OSpace`. This uses `nodeLoop_comm` in
@@ -389,13 +394,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       coordinate makes two negative turns. `loopX7_homotopic_bundleQ_invSquare_inO` and
       `ospace_corner` prove `x₇ = q⁻²` for the explicit globally based marked loops, without
       either remaining planar enclosing-word comparison.
-   d. **Conversion done** in `PathGroup.lean` and `BundleRelations.lean`: `PathGroup` is the
-      opposite of Mathlib's `FundamentalGroup`, `pathClass_trans` respects path order, and
-      `pathGroupEquiv` reverses the marked loops to return to Mathlib's group.
-      `bundleRel_of_homotopies` checks all six fields of `Pi1.BundleRel` from explicit path
-      identities; `bundleRel_map` and `bundleRel_inverses` give functoriality and the inverse-loop
-      convention. **This is conditional on the geometric path identities**, not an unconditional
-      `BundleRel` theorem for `OSpace`. All six new Lean files have no `sorry` or new axioms.
+   d. **Conversion and unconditional `OSpace` relations done** in `PathGroup.lean`,
+      `BundleRelations.lean`, and `OSpaceBundleRel.lean`: `PathGroup` is the opposite of Mathlib's
+      `FundamentalGroup`, `pathClass_trans` respects path order, and `pathGroupEquiv` reverses the
+      marked loops to return to Mathlib's group. `bundleRel_of_homotopies` checks all six fields
+      of `Pi1.BundleRel` from explicit path identities; `bundleRel_map` and `bundleRel_inverses`
+      give functoriality and the inverse-loop convention. **`ospace_bundleRel`** discharges all
+      seven path-homotopy inputs unconditionally on `OSpace`, yielding `ospace_bundleRel_fundamentalGroup`
+      and `ospaceBundleHom : Pi1.BundleGroup →* PathGroup OSpace oBase` without `sorry` or new axioms.
    e. **Open-gluing van Kampen done** in `OpenGlueVanKampen.lean`: both the full groupoid
       pushout and the marked-basepoint pushout are proved for the actual images of the two
       pieces of every `OpenGlue`. The latter retains all three component-meeting hypotheses,
