@@ -211,8 +211,7 @@ at a generic point of the matching equations.
 
 * `eqs`: equations (3.6)-(3.7) (node I.20; X l.1140-1146).
 * `matched`: the trace table (X l.1128-1133).
-* `dense`: Proposition 3.2(1), "The image on every constituent is Zariski dense in `SL₂`"
-  (X l.1158).
+* `dense_constituent`: Proposition 3.2(1), density on each constituent (X l.1156-1157).
 * `jacobian`: Proposition 3.2(1), "With the two knot characters fixed, the equations cut out a
   smooth surface at this point and `x, y, X, Y` each have nonzero differential" (node I.21;
   X l.1158-1160): deleting the column of any one of `x, y, X, Y` leaves a matrix of rank three.
@@ -262,8 +261,11 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
   /-- Regular semisimplicity of the link-companion gluing meridians at the pin
   (X l.1025, 2130-2138), separate from the knot-meridian conditions in `generic`. -/
   regular_gluing : ∀ i : Fin 2, (ρ i.castSucc (B.gluingMeridian i)).val.trace ^ 2 ≠ 4
-  dense : ∀ (i : Fin 3) (P : MvPolynomial (Fin 2 × Fin 2) k),
-    (∀ g, MvPolynomial.eval (fun ij => (ρ i g).val ij.1 ij.2) P = 0) →
+  /-- Density on each of the three vertices of a knot bar and the single vertex of bar 45
+  (X l.1156-1157, 1195-1207). The link minor at X l.3500 uses vertex 1. -/
+  dense_constituent : ∀ (i j : Fin 3), (i ≠ 2 ∨ j = 0) →
+    ∀ P : MvPolynomial (Fin 2 × Fin 2) k,
+    (∀ g : B.piece i j, MvPolynomial.eval (fun ij => (ρ i (B.incl i j g)).val ij.1 ij.2) P = 0) →
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) k, MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0
   jacobian : ∀ v : Fin 4,
     ((matchingJacobian c h C H' x y X Y Z).submatrix id (Fin.succAbove v.castSucc)).rank = 3
@@ -279,6 +281,14 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
   /-- Narrow Heegaard markings of the three bars. -/
   marking : ∀ i, NarrowMarking B i (ρ i)
+
+/-- Whole-bar density follows by restriction to vertex zero (X l.1156-1157). -/
+theorem MatchedPin.dense [CharZero k] {B : BarGroups} (pin : MatchedPin k B) (i : Fin 3)
+    (P : MvPolynomial (Fin 2 × Fin 2) k)
+    (h : ∀ g, MvPolynomial.eval (fun ij => (pin.ρ i g).val ij.1 ij.2) P = 0) :
+    ∀ A : Matrix.SpecialLinearGroup (Fin 2) k,
+      MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 :=
+  pin.dense_constituent i 0 (.inr rfl) P (fun g => h (B.incl i 0 g))
 
 /-- **Node I.21**, linear algebra: the Jacobian condition of the pin says that each of the four
 polygon traces has nonzero differential on the tangent space of the matching surface. -/
