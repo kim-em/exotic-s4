@@ -126,6 +126,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
+import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
@@ -136,10 +137,12 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Transport
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM13
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM14
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM15
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
