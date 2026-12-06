@@ -54,26 +54,31 @@ theorem prod_isInternal (A B : GComplex k) :
   d_deg _ _ _ hx := ⟨A.d_deg _ _ _ hx.1, B.d_deg _ _ _ hx.2⟩
   sgn_deg h q x hx := Prod.ext (A.sgn_deg h q x.1 hx.1) (B.sgn_deg h q x.2 hx.2)
 
+/-- Pair two chain maps with a common source. -/
 def Hom.prodMk (f : Hom A B) (g : Hom A D) : Hom A (B.prod D) where
   f := LinearMap.prod f.f g.f
   comm := LinearMap.ext fun x => Prod.ext (f.comm_apply x) (g.comm_apply x)
   deg_le h q _ hx := ⟨f.deg_le h q hx, g.deg_le h q hx⟩
 
+/-- Project onto the first factor of a product of complexes. -/
 def Hom.fst (A B : GComplex k) : Hom (A.prod B) A where
   f := LinearMap.fst k A.V B.V
   comm := rfl
   deg_le _ _ _ hx := hx.1
 
+/-- Project onto the second factor of a product of complexes. -/
 def Hom.snd (A B : GComplex k) : Hom (A.prod B) B where
   f := LinearMap.snd k A.V B.V
   comm := rfl
   deg_le _ _ _ hx := hx.2
 
+/-- Include the first factor into a product of complexes. -/
 def Hom.inl (A B : GComplex k) : Hom A (A.prod B) where
   f := LinearMap.inl k A.V B.V
   comm := by ext <;> simp
   deg_le _ _ _ hx := ⟨hx, zero_mem _⟩
 
+/-- Include the second factor into a product of complexes. -/
 def Hom.inr (A B : GComplex k) : Hom B (A.prod B) where
   f := LinearMap.inr k A.V B.V
   comm := by ext <;> simp
@@ -163,24 +168,29 @@ def LeftModule.prod (L P : C.LeftModule) : C.LeftModule where
   id_act a x := Prod.ext (L.id_act a x.1) (P.id_act a x.2)
   act_act a b c f g x := Prod.ext (L.act_act a b c f g x.1) (P.act_act a b c f g x.2)
 
+/-- Project onto the first factor of a product of left modules. -/
 def LeftModule.prodFst (L P : C.LeftModule) : (L.prod P).Hom L :=
   ⟨fun _ => Hom.fst _ _, fun _ _ _ _ => rfl⟩
 
+/-- Project onto the second factor of a product of left modules. -/
 def LeftModule.prodSnd (L P : C.LeftModule) : (L.prod P).Hom P :=
   ⟨fun _ => Hom.snd _ _, fun _ _ _ _ => rfl⟩
 
+/-- Include the first factor into a product of left modules. -/
 def LeftModule.prodInl (L P : C.LeftModule) : L.Hom (L.prod P) where
   app _ := Hom.inl _ _
   natural a b f x := by
     change (L.actL a b f x, (0 : (P.obj b).V)) = (L.actL a b f x, P.actL a b f 0)
     rw [map_zero]
 
+/-- Include the second factor into a product of left modules. -/
 def LeftModule.prodInr (L P : C.LeftModule) : P.Hom (L.prod P) where
   app _ := Hom.inr _ _
   natural a b f x := by
     change ((0 : (L.obj b).V), P.actL a b f x) = (L.actL a b f 0, P.actL a b f x)
     rw [map_zero]
 
+/-- Pair two left-module maps with a common source. -/
 def LeftModule.Hom.prodMk {L P Q : C.LeftModule} (v : L.Hom P) (w : L.Hom Q) :
     L.Hom (P.prod Q) :=
   ⟨fun a => (v.app a).prodMk (w.app a),
@@ -194,24 +204,29 @@ def RightModule.prod (M P : C.RightModule) : C.RightModule where
   act_id a x := Prod.ext (M.act_id a x.1) (P.act_id a x.2)
   act_act a b c f g x := Prod.ext (M.act_act a b c f g x.1) (P.act_act a b c f g x.2)
 
+/-- Project onto the first factor of a product of right modules. -/
 def RightModule.prodFst (M P : C.RightModule) : (M.prod P).Hom M :=
   ⟨fun _ => Hom.fst _ _, fun _ _ _ _ => rfl⟩
 
+/-- Project onto the second factor of a product of right modules. -/
 def RightModule.prodSnd (M P : C.RightModule) : (M.prod P).Hom P :=
   ⟨fun _ => Hom.snd _ _, fun _ _ _ _ => rfl⟩
 
+/-- Include the first factor into a product of right modules. -/
 def RightModule.prodInl (M P : C.RightModule) : M.Hom (M.prod P) where
   app _ := Hom.inl _ _
   natural a b f x := by
     change (M.actR a b x f, (0 : (P.obj a).V)) = (M.actR a b x f, P.actR a b 0 f)
     simp [RightModule.actR]
 
+/-- Include the second factor into a product of right modules. -/
 def RightModule.prodInr (M P : C.RightModule) : P.Hom (M.prod P) where
   app _ := Hom.inr _ _
   natural a b f x := by
     change ((0 : (M.obj a).V), P.actR a b x f) = (M.actR a b 0 f, P.actR a b x f)
     simp [RightModule.actR]
 
+/-- Pair two right-module maps with a common source. -/
 def RightModule.Hom.prodMk {M P Q : C.RightModule} (v : M.Hom P) (w : M.Hom Q) :
     M.Hom (P.prod Q) :=
   ⟨fun a => (v.app a).prodMk (w.app a),
