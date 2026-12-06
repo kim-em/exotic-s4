@@ -1157,6 +1157,7 @@ import ExoticS4.Paper.Handles.CableVacuumTrace
 import ExoticS4.Paper.Handles.CleavedCable
 import ExoticS4.Paper.Handles.CleavedSkeleta
 import ExoticS4.Paper.Handles.ConstantCuffDensity
+import ExoticS4.Paper.Handles.CuffAdjointChart
 import ExoticS4.Paper.Handles.CuffClosureLifts
 import ExoticS4.Paper.Handles.CuffCongruence
 import ExoticS4.Paper.Handles.CuffFiberDescent
@@ -1169,6 +1170,7 @@ import ExoticS4.Paper.Handles.MarkedDisk
 import ExoticS4.Paper.Handles.MatchedArcs
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.ProjectiveCuffDensity
+import ExoticS4.Paper.Handles.RadialCuffSplitting
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.TraceCharts
