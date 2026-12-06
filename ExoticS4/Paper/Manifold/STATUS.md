@@ -301,9 +301,44 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `1−2(−1)=3`, giving `x₃+x₆+x₅=3x₀` in the product seam. This A-leg comparison
    and the Euler relation use the mathematical isotopy of T3.
 
-   Left: the global Lean collar for seam 3, the full cable collar for seam 7, the
-   slots `0|3`, `4|6`, `5|7` and the remaining geometric Table 1 markings. The
-   bar-side taper and closed graph for the seam pair `03` still need a construction.
+   `ExchangedAEndSlot.lean` gives the smooth `0|3` chart `(d,1/s)` at the outer
+   leg of the lifted base. The A transport above has weights `(3,1)` in that chart.
+   To make the angular track linear in the new coordinates, straighten the lifted
+   angle of `√(f²)−1` to the angle of `1/s` and use the single-valued argument of
+   `1−1/s` to compensate the difference between `(s−1)²` and `s²`. At fixed lifted
+   base radius a smooth radial change puts the orbit at the chosen `|d|`.
+   These corrections are periodic and supported at the exchanged holes, which
+   keeps the fixed-hole comparisons of T3 valid. The positive seam 3 leg reads
+   the angle of `d/(1/s)³`, so the seam 0 fiber projects with degree one.
+   The chart and slope projection are proved in Lean.
+
+   `SeamSevenFilling.lean` combines the rotating C-end product chart with the
+   actual fill block in one smooth weighted chart `(α,β)`. `SeamSevenCable.lean`
+   preserves the orbit variable `z=α²β` and uses reciprocal positive radial
+   rescalings to get `1/2<|β|<2` at every point of the disk `|z−1|<3/2` with `2`
+   deleted. It realizes the circle orbits on the full collar, using freeness off
+   `α=0` and the order-two stabilizer on that core. `NodeSlots.lean` constructs
+   smooth charts `4|6` and `5|7` using the two lifts of the base argument. On the
+   stationary side the node coordinates are unchanged. On the rotating side
+   the B coordinate rescales by `√|w|` to the seam 6 coordinate and the C
+   projection reads `1/(f−2)` up to the positive base radius. The actual
+   outer-leg angular projections are `a−2d` and `a−d` as in X l.537–539.
+
+   For the geometric Euler sums of rows 4–7 of Table 1 (X l.580–595), measure
+   fiber angle by `w` for seam 4, `w−1` for seam 5, the first half-turn
+   coordinate for seam 6 away from its exceptional core, and `α` for seam 7
+   away from its exceptional core. On seams 4 and 5 the stationary legs keep
+   that angle constant. The rotating node sections contribute respectively two
+   and one turns. The two ordinary legs on seam 6 contribute zero: the `0|6`
+   formula keeps `s` fixed and `√(1+a)` stays in the right half-plane, and the
+   node `x₄` keeps the rescaled first coordinate fixed. Section 10 contributes
+   one turn. On seam 7 the `1|7` leg keeps `α` fixed, while both the node `x₅`
+   and the exceptional section `x₁₁=x₇+x₀` make one positive turn of `α`.
+   This gives `e₄=2, e₅=1, e₆=1, e₇=2` in the respective product lattices.
+
+   The global Lean identification of the A-end isotopy and Table 1 in geometric
+   homology remain open. The geometric attaching pairs for bars `03` and `67`
+   still need taper and closed-graph proofs.
    [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
    X l.474–504 in the actual A end in prose, identifies both based regular orbits with
    the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
@@ -368,8 +403,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
    nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
    trivial external word (X l.878–884, 959–963). The group isomorphism between these
-   models therefore cannot identify the external cuffs. The geometric product-bar
-   instance and the geometric knot-bar instances, including `K(1)`, remain open.
+   models therefore cannot identify the external cuffs. `ProductBarTorus.lean` constructs the
+   smooth product interior `((S¹ × S¹) ∖ {(-1, -1)}) × ℝ` and computes its actual path-order
+   fundamental group using the cover by the two open cylinders. The positive coordinate
+   circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
+   boundary with the commutator of this basis and moves it by a based radial homotopy to
+   a small square around the puncture. The collared genus-two end of the product bar
+   and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
@@ -442,15 +482,23 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    truncates `1/2 < ‖β‖ < 2` rather than `{‖α‖ < 1/4, β ≠ 0, ‖α²β‖ < 1/8}` as in `Core.lean`,
    so full global seam-0 and seam-7 end collars will need `fillSet` widened at `α = 0`.)
    None of these new files contains `sorry` or a new axiom.
-3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
-   `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
-   and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
-   the identity on `(ℂ ∖ {0})²`. The lists put the unique central minus sign first. These maps
-   have not yet been identified with the transitions around a constructed exterior `W°`.
-   Glue `O°` and the bars to `W°`; glue each cap
-   `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
-   strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
-   Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
+3. **Caps and the closed manifold** (cap attachments proved from marked exterior charts).
+   `PolygonCircuits.lean` uses `monomial_mul` and `polygon_monodromy` to prove that
+   all four signed returns of (2.3) are the identity. `PolygonFrame.lean` uses the
+   product of the matrices still to be traversed as the cumulative frame at each
+   strip. The unit-torus frame is a smooth diffeomorphism and the frames agree
+   pointwise across each match. They are the identity at both ends of the circuit.
+   The strip maps retain both the attaching radius and the marked meridian.
+   `PolygonCap.lean` constructs the four open `T² × D²` caps and annular attachments
+   in the common four-dimensional atlas. The exterior and cap embeddings cover the
+   glued space. The inner solid caps have disjoint images, and the radial parallels
+   run from the overlap tori to the cores. A marked exterior meridian agrees
+   pointwise with the disk circle and is nullhomotopic after attachment.
+   The smoothness, Hausdorff and compactness theorems take smooth receiving charts,
+   closed attaching graphs and a compact cover, respectively. The remaining
+   geometric input is the single exterior `W°` with its sectorwise slot and match
+   charts identified with these frames and admitting the compact cover and cut
+   of X l.692–715.
 4. **`π₁`** (`Pi1.BundleRel` in `OSpace` done unconditionally; open-gluing and two-pants bar van
    Kampen done; exterior bar-transport and graph-of-groups presentation open).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
