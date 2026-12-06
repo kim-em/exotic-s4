@@ -171,13 +171,13 @@ theorem map_updateLabel (i : Fin F.n) (v : H (F.link i)) :
 variable {F φ}
 
 /-- The push-forward respects isotopy: the diffeotopy is conjugated by `φ`. -/
-theorem Isotopic.map {F' : Filling H W o c} (h : F.Isotopic F') :
-    (F.map φ hφ hc).Isotopic (F'.map φ hφ hc) := by
-  obtain ⟨Φ, e, ⟨K, hK, hΦK⟩, htag, hchart, hsurf, hf⟩ := h
+theorem IsotopicAlong.map {F' : Filling H W o c} {Φ e} (h : F.IsotopicAlong F' Φ e) :
+    (F.map φ hφ hc).IsotopicAlong (F'.map φ hφ hc) (Φ.transDiffeomorph φ) e := by
+  obtain ⟨⟨K, hK, hΦK⟩, htag, hchart, hsurf, hf⟩ := h
   have hfin : ∀ x', (Φ.transDiffeomorph φ).final x' = φ (Φ.final (φ.symm x')) := fun x' => by
     rw [TauCeti.Diffeotopy.final_transDiffeomorph]
     rfl
-  refine ⟨Φ.transDiffeomorph φ, e, ⟨φ '' K, hK.image φ.continuous, fun t x' hx' => ?_⟩, htag,
+  refine ⟨⟨φ '' K, hK.image φ.continuous, fun t x' hx' => ?_⟩, htag,
     fun i => (hchart i).mono fun y hy => ?_, ?_, ?_⟩
   · rw [TauCeti.Diffeotopy.transDiffeomorph_apply, hΦK t (φ.symm x') fun hmem =>
       hx' ⟨_, hmem, φ.apply_symm_apply x'⟩]
@@ -198,12 +198,18 @@ theorem Isotopic.map {F' : Filling H W o c} (h : F.Isotopic F') :
     simp only [map_surface, SurfaceData.map_f, hfin]
     simpa using hx'
 
+/-- A geometric isotopy pushes forward with the same index identification. -/
+theorem Isotopic.map {F' : Filling H W o c} (h : F.Isotopic F') :
+    (F.map φ hφ hc).Isotopic (F'.map φ hφ hc) :=
+  let ⟨_, _, h⟩ := h
+  ⟨_, _, h.map hφ hc⟩
+
 /-- The push-forward respects ball substitution, with the same filling of the ball. -/
-theorem IsSubst.map {i : Fin F.n} {G : BallFilling H (F.link i)} {F' : Filling H W o c}
-    (h : F.IsSubst i G F') :
-    (F.map φ hφ hc).IsSubst i G (F'.map φ hφ hc) := by
-  obtain ⟨e, h₁, h₂, hsurf, hf₁, hf₂⟩ := h
-  refine ⟨e, fun j => ⟨(h₁ j).1, (h₁ j).2.mono fun y hy => ?_⟩,
+theorem IsSubstAlong.map {i : Fin F.n} {G : BallFilling H (F.link i)} {F' : Filling H W o c}
+    {e} (h : F.IsSubstAlong i G F' e) :
+    (F.map φ hφ hc).IsSubstAlong i G (F'.map φ hφ hc) e := by
+  obtain ⟨h₁, h₂, hsurf, hf₁, hf₂⟩ := h
+  refine ⟨fun j => ⟨(h₁ j).1, (h₁ j).2.mono fun y hy => ?_⟩,
     fun j => ⟨(h₂ j).1, (h₂ j).2.mono fun y hy => ?_⟩, ?_, ?_, ?_⟩
   · exact congrArg φ hy
   · exact congrArg φ hy
@@ -219,6 +225,36 @@ theorem IsSubst.map {i : Fin F.n} {G : BallFilling H (F.link i)} {F' : Filling H
     exact this
   · refine hf₂.mono fun y hy => ?_
     simpa using hy
+
+/-- A geometric substitution pushes forward with the same index identification. -/
+theorem IsSubst.map {i : Fin F.n} {G : BallFilling H (F.link i)} {F' : Filling H W o c}
+    (h : F.IsSubst i G F') :
+    (F.map φ hφ hc).IsSubst i G (F'.map φ hφ hc) :=
+  let ⟨e, h⟩ := h
+  ⟨e, h.map hφ hc⟩
+
+section Signed
+
+variable {k : Type} [CommRing k] [∀ ℓ, AddCommGroup (H ℓ)] [∀ ℓ, Module k (H ℓ)]
+  {grade : ∀ ℓ, ℤ → Submodule k (H ℓ)}
+
+/-- A push-forward retains the signed input transport (F l.203–207). -/
+theorem SignedIsotopy.map {F' : Filling H W o c} {ε : ℤˣ}
+    (h : F.SignedIsotopy grade F' ε) :
+    (F.map φ hφ hc).SignedIsotopy grade (F'.map φ hφ hc) ε :=
+  match h with
+  | .ordered h he => .ordered (h.map hφ hc) he
+  | .homogeneous h degree hd => .homogeneous (h.map hφ hc) degree hd
+
+/-- A push-forward retains the signed transport of the flat inputs (F l.207–210). -/
+theorem SignedSubst.map {i : Fin F.n} {G : BallFilling H (F.link i)} {F' : Filling H W o c}
+    {ε : ℤˣ} (h : F.SignedSubst grade i G F' ε) :
+    (F.map φ hφ hc).SignedSubst grade i G (F'.map φ hφ hc) ε :=
+  match h with
+  | .ordered ⟨e, he, h⟩ => .ordered ⟨e, he, h.map hφ hc⟩
+  | .homogeneous h outer inner ho hi => .homogeneous (h.map hφ hc) outer inner ho hi
+
+end Signed
 
 variable (F φ)
 
@@ -269,8 +305,8 @@ theorem hom_ext {M : Type} [AddCommGroup M] [Module k M] {f g : Skein A W o c �
 noncomputable def map (φ : W ≃ₘ⟮𝓡 4, 𝓡 4⟯ W') (hφ : ∀ x, IsOrientationPreservingAt o o' φ x)
     (hc : c'.IsMapOf φ.toEquiv c) : Skein A W o c →ₗ[k] Skein A W' o' c' :=
   lift (fun F => mk (F.map φ hφ hc))
-    (fun _ _ h => mk_eq_of_isotopic (h.map hφ hc))
-    (fun _ _ _ _ hG h hv => mk_eq_of_isSubst hG (h.map hφ hc) hv)
+    (fun _ _ _ h => mk_eq_of_signedIsotopy (h.map hφ hc))
+    (fun _ _ _ _ _ hG h hv => mk_eq_of_signedSubst hG (h.map hφ hc) hv)
     (fun F i v w => mk_updateLabel_add (F.map φ hφ hc) i v w)
     (fun F i a v => mk_updateLabel_smul (F.map φ hφ hc) i a v)
 
