@@ -19,7 +19,8 @@ open CategoryTheory Equiv
 
 variable {m : ℕ}
 
-private def matchingDiagramEquiv (a b : Matching m) :
+/-- The canonical cups of an all-cup weight recover its matching diagram. -/
+def matchingDiagramEquiv (a b : Matching m) :
     HomDiagram (.ofMatching a) (.ofMatching b) ≃ ExtendedHomDiagram (cupWeight a) (cupWeight b) :=
   Equiv.cast (by rw [ExtendedHomDiagram, cups_cupWeight, cups_cupWeight])
 

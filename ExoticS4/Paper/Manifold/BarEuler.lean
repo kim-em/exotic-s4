@@ -30,7 +30,8 @@ theorem euler_disjointCover {X : Type} [TopologicalSpace X] {U V : Set X}
   have h : univ ⊆ interior U ∪ interior V := by rw [hU.interior_eq, hV.interior_eq, hcover]
   simpa using HasEulerCharacteristic.open_cover h hA hB hI
 
-private theorem euler_sum {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+/-- Rational singular Euler characteristic adds over a disjoint topological sum. -/
+theorem euler_sum {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
     {a b : ℤ} (hA : HasEulerCharacteristic ℚ X a) (hB : HasEulerCharacteristic ℚ Y b) :
     HasEulerCharacteristic ℚ (X ⊕ Y) (a + b) := by
   have hL : IsOpenEmbedding (Sum.inl : X → X ⊕ Y) := Topology.IsOpenEmbedding.inl
@@ -207,6 +208,18 @@ theorem euler_openGlue {M N K : Type} [TopologicalSpace M] [TopologicalSpace N]
       (OpenGlue.isOpenEmbedding_inr (e := g)).isEmbedding.toHomeomorph hN)
     (HasEulerCharacteristic.homeomorph overlap hK)
 
+/-- Attaching a marked circle-product bar preserves the rational singular
+Euler characteristic of the receiving space. The two connected attaching
+collars each contribute zero (X l.610–623, 712–715, 902–904). -/
+theorem barAttachment_hasEulerCharacteristic {M : Type} [TopologicalSpace M]
+    (S : BarAttachment.SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    {e h : ℤ} (hM : HasEulerCharacteristic ℚ M e)
+    (hH : HasEulerCharacteristic ℚ H.space.carrier h) :
+    HasEulerCharacteristic ℚ (BarAttachment.Space S H a b) e := by
+  change HasEulerCharacteristic ℚ (OpenGlue (BarAttachment.attachment S H a b)) e
+  simpa using euler_openGlue (BarAttachment.attachment S H a b)
+    (BarAttachment.overlapHomeomorph S H a b) hM (euler_circleProd hH) euler_barParameters
+
 /-- The rational singular Euler gluing formula for the actual bar 45 seam
 pair. The open exterior is a circle product, and its two disjoint attaching
 collars have Euler characteristic zero (X l.610–623, 712–715, 902–904). -/
@@ -214,10 +227,7 @@ theorem barFortyFive_hasEulerCharacteristic (H : KnotBarPiece) (a b : Fin 2 → 
     {e h : ℤ} (hO : HasEulerCharacteristic ℚ OSpace e)
     (hH : HasEulerCharacteristic ℚ H.space.carrier h) :
     HasEulerCharacteristic ℚ (BarAttachment.Space barFortyFiveSeamPair H a b) e := by
-  let g := BarAttachment.attachment barFortyFiveSeamPair H a b
-  change HasEulerCharacteristic ℚ (OpenGlue g) e
-  simpa using euler_openGlue g (BarAttachment.overlapHomeomorph barFortyFiveSeamPair H a b)
-    hO (euler_circleProd hH) euler_barParameters
+  exact barAttachment_hasEulerCharacteristic barFortyFiveSeamPair H a b hO hH
 
 end ExoticS4.KnotBar
 
