@@ -30,7 +30,7 @@ private theorem tensorResidual_comp (T : DGCat k) (F : DGFunctor C D) (Q : DGFun
 factor needs no further quasi-isomorphism assumption on its Homs.
 The new graph maps are the tensor products of the collar maps and the identity
 on the residual Hom, with both source actions and the full target action. -/
-noncomputable def CommonSewing.ofPostcompEq_tensorResidual {F G : DGFunctor C D}
+noncomputable def CommonSewing.ofPostcompEqTensorResidual {F G : DGFunctor C D}
     (T : DGCat k) (Q : DGFunctor D E) (hQ : Q.IsQuasiFullyFaithful)
     (h : F.comp Q = G.comp Q) :
     CommonSewing (F.tensor (id T)) (G.tensor (id T)) :=

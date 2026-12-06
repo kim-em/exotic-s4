@@ -21,7 +21,9 @@ variable {k ι : Type} [CommRing k] [Preorder ι] [DecidableEq ι]
 
 /-- A directed system with all transitions of bidegree zero. -/
 structure DirectedComplex (k ι : Type) [CommRing k] [Preorder ι] where
+  /-- The complex at stage `i`. -/
   stage : ι → GComplex k
+  /-- The transition map for `i ≤ j`. -/
   transition : ∀ i j, i ≤ j → Hom (stage i) (stage j)
   directedSystem : DirectedSystem (fun i => (stage i).V)
     (fun {i j} h => (transition i j h).f)
