@@ -50,8 +50,7 @@ restricted). Then for every `w` the map `W_{w-1} → W_w` is a quasi-isomorphism
 a time inside each total width (X l.2223-2224); that refinement is needed, because the
 leading-coefficient statement of F:4.4 is for one cut and one positive component `m_i`.
 
-Lean: `VacuumSewing.thm_5A : zeroIncl.QuasiIso` (`Paper/Sewing.lean`). `Wini` and `Wzero`
-are carriers there, so the field says only that the eventual definitions satisfy the theorem.
+In Lean, [Theorem 5.A](../ExoticS4/Paper/Sewing.lean) concerns the actual inclusion of the ground-field bars on marked tuples. The [double-bar comparison](../ExoticS4/Lib/Homological/DGCat/ChangeOfSewing.lean) applies to unrestricted coefficients. The [remaining geometric tests](../ExoticS4/Paper/SewingWidthSupport.lean) specify an enhanced quotient satisfying the induced-Hom-cone criterion, a comparison of its derived relative terms with fixed strings, and the signed exterior and three page actions, leading inverse and regularity at one string prime. The theorem follows from these tests.
 
 ### 1.3 The inputs, as they must be available
 

@@ -244,7 +244,8 @@ private theorem chart_critical {f : M → ℝ} {j p : M} (mem : p ∈ (chartAt V
   rw [mvfderiv_eq_zero_iff.mpr cr, ContinuousLinearMap.toLinearMap_zero, LinearMap.range_zero] at eq
   exact ContinuousLinearMap.coe_injective (LinearMap.range_eq_bot.mp eq.symm)
 
-private theorem immersed_track (F : FlagFamily M) (j : M) (e : (ℝ × A) ≃L[ℝ] E)
+/-- The spacetime lift of every active source chart is immersed (F l.587–601). -/
+theorem immersed_track (F : FlagFamily M) (j : M) (e : (ℝ × A) ≃L[ℝ] E)
     (z : S) (hz : z.2 ∈ (chartAt V j).target) :
     Injective (fderiv ℝ (fun q : S => e (q.1, F.embed q.1 ((chartAt V j).symm q.2))) z) :=
   let f (q : S) := F.embed q.1 ((chartAt V j).symm q.2)

@@ -179,15 +179,13 @@ namespace ExoticS4.Movie.FlagBranchChart
 open Filter Set
 open scoped ContDiff Topology
 
-/-- On the actual signed double chart, a boundary R1 and any distinct pair
-(in particular the inward R3's paired sources) cannot have the same time and
-physical height near an ordinary branch. This uses the intrinsic Jacobian in
-the MM8 family predicate without choosing a separate-sheet equation. -/
-theorem exists_boundary_interior_height_ne {M : Type*} [TopologicalSpace M]
+/-- At regular reduced flag rank, time and height determine both unordered
+coordinates on the actual double chart, including the boundary (F l.599–601). -/
+theorem exists_equal_squared_coordinates {M : Type*} [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] {A : FlagFamily M} {s : ℝ} {p : M}
     (b : FlagBranchChart A s p) (hj : b.reduced.jacobian 0 ≠ 0) :
-    ∃ U ∈ 𝓝 (0 : FlagSourcePlane), ∀ z ∈ U, ∀ w ∈ U, z.2 = 0 → w.2 ≠ 0 →
-      b.signed.time z = b.signed.time w → b.signed.height A 0 z ≠ b.signed.height A 0 w :=
+    ∃ U ∈ 𝓝 (0 : FlagSourcePlane), ∀ z ∈ U, ∀ w ∈ U, b.signed.time z = b.signed.time w →
+      b.signed.height A 0 z = b.signed.height A 0 w → (z.1, z.2 ^ 2) = (w.1, w.2 ^ 2) :=
   let T := fderiv ℝ b.reduced.time 0
   let H := fderiv ℝ b.reduced.height 0
   have decomp (L : FlagSourcePlane →L[ℝ] ℝ) (x : FlagSourcePlane) :
@@ -216,10 +214,21 @@ theorem exists_boundary_interior_height_ne {M : Type*} [TopologicalSpace M]
       (0 : FlagSourcePlane)
   let U := {z | sq z ∈ V ∧ b.signed.time z = b.reduced.time (sq z) ∧
     b.signed.height A 0 z = b.reduced.height (sq z)}
-  ⟨U, (hsq.eventually hV).and b.realizes, fun z hz w hw hzero hn ht hh =>
-    have eqs : sq z = sq w := inj hz.1 hw.1 <| Prod.ext
-      (hz.2.1.symm.trans (ht.trans hw.2.1)) (hz.2.2.symm.trans (hh.trans hw.2.2))
-    have hsquares : z.2 ^ 2 = w.2 ^ 2 := congrArg Prod.snd eqs
+  ⟨U, (hsq.eventually hV).and b.realizes, fun _ hz _ hw ht hh => inj hz.1 hw.1 <| Prod.ext
+    (hz.2.1.symm.trans (ht.trans hw.2.1)) (hz.2.2.symm.trans (hh.trans hw.2.2))⟩
+
+/-- On the actual signed double chart, a boundary R1 and any distinct pair
+(in particular the inward R3's paired sources) cannot have the same time and
+physical height near an ordinary branch. This uses the intrinsic Jacobian in
+the MM8 family predicate without choosing a separate-sheet equation. -/
+theorem exists_boundary_interior_height_ne {M : Type*} [TopologicalSpace M]
+    [ChartedSpace FlagSourcePlane M] {A : FlagFamily M} {s : ℝ} {p : M}
+    (b : FlagBranchChart A s p) (hj : b.reduced.jacobian 0 ≠ 0) :
+    ∃ U ∈ 𝓝 (0 : FlagSourcePlane), ∀ z ∈ U, ∀ w ∈ U, z.2 = 0 → w.2 ≠ 0 →
+      b.signed.time z = b.signed.time w → b.signed.height A 0 z ≠ b.signed.height A 0 w :=
+  let ⟨U, hU, eq⟩ := b.exists_equal_squared_coordinates hj
+  ⟨U, hU, fun z hz w hw hzero hn ht hh =>
+    have hsquares : z.2 ^ 2 = w.2 ^ 2 := congrArg Prod.snd (eq z hz w hw ht hh)
     hn (by simpa [hzero] using hsquares.symm)⟩
 
 end ExoticS4.Movie.FlagBranchChart

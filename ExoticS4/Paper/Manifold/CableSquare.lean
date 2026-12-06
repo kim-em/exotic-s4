@@ -3,7 +3,7 @@ import ExoticS4.Paper.Manifold.CableBasedTransport
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 
 /-!
-# The meridian-square relation in the open cable attachment
+# The based transport and meridian-square relation in the open cable attachment
 
 Transport the B meridian into the C section, and compare the ordinary-end
 subgroup using the same corner approach. The image of the ordinary end is
@@ -170,16 +170,63 @@ theorem matchedBNodeLoop_signed_slope :
   rw [map_mul, map_pow]
   exact congrArg₂ (· * ·) cCornerYLoop_basing (congrArg (· ^ (2 : ℕ)) cCornerQLoop_basing)
 
+/-- The cable input of `Pi1.BarTransport.of_stages` in every based image of the
+open matched attachment. Crossing from B and returning along the common C
+approach gives one conjugator for both markings, with inner conjugator one
+(X l.786–792). -/
+theorem matchedCable_globalTransport {G : Type*} [Group G]
+    (φ : PathGroup MatchedSpace (coreMap matchedEndCollars oBase) →* G) :
+    let i := φ.comp (PathGroup.map (coreMap matchedEndCollars) oBase)
+    let p := i (pathClass oLoopP)
+    let q := i (pathClass oLoopQ)
+    let y := i (pathClass oLoopY)
+    let b := i (pathClass oLoopB)
+    ∃ g, ∃ p' ∈ Pi1.seamJ q y, ∃ j ∈ Pi1.seamJ q y,
+      p = g * p' * g⁻¹ ∧ b = g * (j * (y * q ^ 2) * j⁻¹) * g⁻¹ := by
+  intro i p q y b
+  let f := coreMap matchedEndCollars
+  let r := rightCoreSlice matchedEndCollars matchedBNode.2
+  let m := PathGroup.map (f.comp r) matchedBNode.1
+  let C := cRead _ _ matchedCApproach
+  let α := matchedCApproach.map f.continuous
+  let β := matchedBRightApproach
+  let g := φ (pathClass (β.trans α.symm))
+  have read (v : PathGroup Section matchedBNode.1) :
+      φ (PathGroup.conjPath β (m v)) = g * i (C v) * g⁻¹ := by
+    have hC : PathGroup.conjPath α (m v) = PathGroup.map f oBase (C v) := by
+      change PathGroup.conjPath α (PathGroup.map (f.comp r) matchedBNode.1 v) = _
+      rw [PathGroup.map_comp, MonoidHom.comp_apply]
+      exact (PathGroup.map_conjPath f matchedCApproach _).symm
+    have h := PathGroup.conjPath_trans β α.symm (PathGroup.conjPath α (m v))
+    rw [PathGroup.conjPath_symm, MulEquiv.symm_apply_apply, PathGroup.conjPath_loop_apply, hC] at h
+    simpa only [g, i, f, MonoidHom.comp_apply, map_mul, map_inv] using congrArg φ h.symm
+  let u := pathClass matchedPMeridian
+  have hp : PathGroup.conjPath β (m u) = PathGroup.map f oBase (pathClass oLoopP) := by
+    change PathGroup.conjPath matchedBRightApproach
+      (PathGroup.map ((coreMap matchedEndCollars).comp r) matchedBNode.1 u) = _
+    rw [matchedBRightApproach, PathGroup.conjPath_trans, coreAcross_conjPath,
+      PathGroup.map_comp, MonoidHom.comp_apply, ← PathGroup.map_conjPath]
+    exact congrArg (PathGroup.map f oBase) matchedPMeridian_left_basing
+  have hu : C u ∈ Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY) := by
+    rw [← matchedCApproach_range]
+    exact ⟨u, rfl⟩
+  have hJ : (Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY)).map i = Pi1.seamJ q y := by
+    simp [Pi1.seamJ, MonoidHom.map_closure, q, y]
+  refine ⟨g, i (C u), hJ ▸ ⟨_, hu, rfl⟩, 1, one_mem _, ?_, ?_⟩
+  · exact (congrArg φ hp.symm).trans (read u)
+  · have hb := (congrArg φ matchedBNodeLoop_right_basing.symm).trans (read (pathClass matchedBNodeLoop))
+    rw [show C (pathClass matchedBNodeLoop) = _ from matchedBNodeLoop_signed_slope, map_mul, map_pow] at hb
+    simpa only [one_mul, inv_one, mul_one, b, y, q, i, MonoidHom.comp_apply] using hb
+
 /-- The open matched cable bar identifies the squares of the two marked
 meridians (X l.786–792). -/
 theorem matchedMeridianSquares :
     let i := PathGroup.map (coreMap matchedEndCollars) oBase
     i (pathClass oLoopP) ^ 2 = i (pathClass oLoopQ) ^ 2 := by
-  refine matchedMeridianSquares_of_comparisons matchedCApproach (pathClass matchedPMeridian) 1
-    matchedPMeridian_left_basing ?_ (one_mem _) ?_
-  · rw [← matchedCApproach_range]
-    exact ⟨_, rfl⟩
-  · simpa only [one_mul, inv_one, mul_one] using matchedBNodeLoop_signed_slope
+  intro i
+  obtain ⟨_, _, hp', _, hj, hp, hb⟩ := matchedCable_globalTransport (MonoidHom.id _)
+  have h := bundleRel_map i ospace_bundleRel
+  exact h.sq_eq (h.comm_b_pp_of_cable hp' hj hp hb)
 
 end
 
