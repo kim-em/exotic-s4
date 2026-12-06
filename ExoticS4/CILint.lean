@@ -96,6 +96,7 @@ import ExoticS4.Lib.Annular.ProjectorComparison
 import ExoticS4.Lib.Annular.RadialBoundary
 import ExoticS4.Lib.Annular.RadialClosure
 import ExoticS4.Lib.Annular.RadialClosureDG
+import ExoticS4.Lib.Annular.RadialFibre
 import ExoticS4.Lib.Annular.RadialFlag
 import ExoticS4.Lib.Annular.RadialGradedMate
 import ExoticS4.Lib.Annular.RadialInvariants
@@ -1661,6 +1662,7 @@ import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
+import ExoticS4.Paper.PageEstimate.UpperTruncation
 import ExoticS4.Paper.PageVacuumCone
 import ExoticS4.Paper.PageVerdierCone
 import ExoticS4.Paper.PageVerdierFractions
@@ -1739,6 +1741,7 @@ import ExoticS4.Spikes.Bar12ProjectiveImage
 import ExoticS4.Spikes.ClosedEvaluation
 import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
+import ExoticS4.Spikes.DetectionSigns
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
