@@ -283,7 +283,7 @@ theorem coordinateDiskCharts_cut :
 
 /-- The complete disk cut in the compact rounded model of the positive
 handlebody leaves a closed three-ball (X l.1477–1480, 1619–1620). -/
-def coordinateDiskCharts_cutBall :
+def coordinateDiskChartsCutBall :
     ↥(roundedCore \ (horizontalDiskChart '' (closedBall (0 : ℂ) 1 ×ˢ Ioo (-1 : ℝ) 1) ∪
       verticalDiskChart '' (closedBall (0 : ℂ) 1 ×ˢ Ioo (-1 : ℝ) 1))) ≃ₜ
       closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
