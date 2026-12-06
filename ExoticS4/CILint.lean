@@ -631,6 +631,7 @@ import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
+import ExoticS4.Lib.Strict.Adjunction
 import ExoticS4.Lib.Strict.BandStackingCoherence
 import ExoticS4.Lib.Strict.BarCoherence
 import ExoticS4.Lib.Strict.BarCompose
