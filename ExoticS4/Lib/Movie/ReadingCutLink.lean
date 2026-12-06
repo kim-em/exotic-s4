@@ -118,8 +118,10 @@ variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c : 
 /-- An oriented unit-ball reading chart whose sphere cuts the actual filling
 transversely and clears its closed input balls (F l.589–598, 698–701). -/
 structure TransverseReadingSphere (F : Filling H X o c) where
+  /-- The oriented reading chart with the cut at its unit sphere (F l.589–598). -/
   chart : E4 → X
   isBallChart : IsBallChart o chart
+  /-- The ambient defining function whose zero level is the cut (F l.692–701). -/
   height : X → ℝ
   smooth_height : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height
   regular_height : IsRegularValue (𝓡 4) 𝓘(ℝ, ℝ) height 0
