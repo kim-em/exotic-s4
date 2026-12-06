@@ -13,8 +13,8 @@ revision pinned by this repository: there is no Lang–Weil estimate, no theory 
 surfaces, of the geometric genus or of uniruledness, no genus of a curve over a general field, no
 classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
 
-This file states the forms in which the paper uses these results. The longitude
-nonvanishing is proved in `Longitude.lean`. The remaining external inputs are admitted.
+The longitude nonvanishing theorem below follows from the explicit point in `Longitude.lean`.
+The five other results in the table are external inputs.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|

@@ -1,8 +1,10 @@
-import Mathlib.GroupTheory.PresentedGroup
-import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
-import Mathlib.GroupTheory.Coprod.Basic
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Tactic.FinCases
+module
+
+public import Mathlib.GroupTheory.PresentedGroup
+public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
+public import Mathlib.GroupTheory.Coprod.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Theorem 2.2, second half, and Proposition 2.3: free basis and fillings
@@ -15,6 +17,8 @@ import Mathlib.Tactic.FinCases
 
 See `ExoticS4.Topology.Pi1` for the summary of what is certified and what is assumed.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Pi1
 
