@@ -248,6 +248,14 @@ theorem verticalDiskChart_contains :
     closedBall (0 : ℂ) 1 ×ˢ Icc (-1 : ℝ) 1 ⊆ verticalDiskChart.source :=
   fun p hp => ⟨horizontalDiskChart_contains hp, trivial⟩
 
+/-- Both closed disk blocks lie in the compact rounded positive side
+(X l.1477–1480, 1619–1620). -/
+theorem coordinateDiskCharts_subset :
+    horizontalDiskChart '' (closedBall (0 : ℂ) 1 ×ˢ Icc (-1 : ℝ) 1) ⊆ roundedCore ∧
+    verticalDiskChart '' (closedBall (0 : ℂ) 1 ×ˢ Icc (-1 : ℝ) 1) ⊆ roundedCore :=
+  ⟨fun _ hp => ((disk_range _).mp hp).1, fun p hp =>
+    (swap_core p).mp ((disk_range _).mp ((vertical_image p _).mp hp)).1⟩
+
 /-- The closed disk thickenings are disjoint, including their end faces
 (X l.1477–1480). -/
 theorem coordinateDiskCharts_disjoint :
@@ -269,6 +277,16 @@ theorem horizontalDiskChart_on_boundary_iff (p : ℂ × ℝ) (hp : p ∈ horizon
     sub_eq_zero, mem_sphere_zero_iff_norm]
   exact ⟨fun he => (sq_eq_one_iff.mp he).resolve_right (by linarith [norm_nonneg p.1]),
     fun he => by simp [he]⟩
+
+/-- The lateral annulus of the vertical disk has the same radial boundary
+equation as the horizontal one (X l.1477–1480). -/
+theorem verticalDiskChart_on_boundary_iff (p : ℂ × ℝ) (hp : p ∈ verticalDiskChart.source) :
+    coreEquation (verticalDiskChart p) = 0 ↔ p.1 ∈ sphere (0 : ℂ) 1 := by
+  have he : coreEquation (verticalDiskChart p) = coreEquation (horizontalDiskChart p) := by
+    change _ ^ 2 + 1 / 2 - (2 + _ + _) = _ ^ 2 + 1 / 2 - (2 + _ + _)
+    rw [add_right_comm (2 : ℝ)]
+    rfl
+  exact he ▸ horizontalDiskChart_on_boundary_iff p hp.1
 
 /-- In the rounded model, excising the open interiors of the two actual smooth
 disk blocks gives the clipped region in half-angle coordinates (X l.1477–1480). -/
