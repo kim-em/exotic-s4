@@ -242,7 +242,8 @@ variable {k : Type} [Field k] {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut
 transverse filling, in cap order. Both original integral lifts restrict from
 the supplied lift of the filling (F l.275–280, 692–698, X l.2023–2024). -/
 def localizedPairInCutOrder (f : Filling L.algebra.H X o (SurfaceData.empty X))
-    (h : f.TransverseAt cut) (lift : FramedLift T (f.surface.pullback (Subtype.val : f.Exterior → X))) :
+    (h : f.TransverseAt cut)
+    (lift : FramedLift T (f.surface.pullback (Subtype.val : f.Exterior → X))) :
     (barTensor (loc.induceRight caps.pos) (loc.induceLeft caps.neg)).H :=
   let t := CutTangle.ofFilling h lift
   let pos := caps.markPos t (f.restrictBank h .pos) (f.restrictBankLift h T lift .pos)
@@ -256,7 +257,8 @@ bank and the induced positive bank at its marked cut object. This includes
 the empty tangle and fillings in the positive vacuum cap (F l.275–280,
 607–610, X l.2023–2024). -/
 theorem localizedPairInCutOrder_test (f : Filling L.algebra.H X o (SurfaceData.empty X))
-    (h : f.TransverseAt cut) (lift : FramedLift T (f.surface.pullback (Subtype.val : f.Exterior → X))) :
+    (h : f.TransverseAt cut)
+    (lift : FramedLift T (f.surface.pullback (Subtype.val : f.Exterior → X))) :
     let t := CutTangle.ofFilling h lift
     let pos := caps.markPos t (f.restrictBank h .pos) (f.restrictBankLift h T lift .pos)
       (Filling.BankRestriction.restrict_matches h lift .pos)
