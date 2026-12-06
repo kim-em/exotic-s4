@@ -1,0 +1,36 @@
+3771	GlNLinkHomologyFunctoriality: sign-fixed colored gl(N) link homology for every N, functorial for cobordisms in R^3 (and S^3 for 1-labelled links); rank-two layer (Bar-Natan comparison, T-family)
+3772	GraphManifolds: Seifert pieces with boundary, relative Euler numbers, plumbing, Waldhausen
+3773	GraphsOfSpaces: van Kampen for graphs of spaces, Bass-Serre trees of spaces, asphericity
+3774	EquivariantKhovanovHomology: Frobenius extensions, Lee homology, Rasmussen's s
+3775	SurfaceBundlesAndMappingClassGroupsOfSpheres: braids and half twists, torus mapping classes, surface bundles
+3776	KhovanovArcAlgebras: Khovanov and Brundan-Stroppel arc algebras, tangle bimodules, bigraded Hochschild homology, foam comparison
+3777	SkeinLasagnaModules: Morrison-Walker-Wedrich lasagna modules, handle formulas, Lee lasagna s-invariants, blob homology
+3778	AnnularKhovanovHomology: annular Khovanov homology and its sl2 action, horizontal traces, links in F x I and in S^1 x S^2
+3779	TanglesLongKnotsAndSatellites: tangles, long knots and string links, tangle-exterior groups, satellites, double twist knots and Riley polynomials
+3780	FourDimensionalTorusSurgery: torus surgery and logarithmic transforms, T^2 x D^2 caps, effect on pi_1, chi and signature, knot surgery
+3781	SurfacesInFourManifolds: neat surfaces, framings and normal Euler numbers, push-offs and parallel copies, link cobordisms and gluing
+3782	CerfTheory: one-parameter Morse theory on triads, handle-move theorem, proof of pi_0 Diff(S^3) = 0, uniqueness of 3- and 4-handles
+3783	CohomologyOfGroupSchemesAndCurrentAlgebras: rational cohomology, Hochschild-Serre for group schemes, Garland-Lepowsky, cohomology of jet groups
+3784	GeometricTopologyPartII: hyperbolic Dehn surgery, Neumann-Zagier, Culler-Shalen character varieties, A-polynomial, JSJ and Waldhausen, 4-dimensional plumbing
+3786	NonsymmetricTannakaReconstruction: coend bialgebras and Hopf algebras of nonsymmetric fiber functors, braided and graded versions, Hopf subalgebras and quotients, bi-Galois objects
+3787	RealizationAndSimpleMindedCollections: length hearts, simple-minded collections, Beilinson realization, D^b as stable hull with monoidal forms
+3788	LocalizationOfDGCategories: graded Ore and Braun-Chuang-Lazarev derived localization, Toen localization of dg categories, central denominators, bar constructions and coends
+3789	EllipticSurfacesAndUniruledness: birational invariants, uniruledness, Jacobian elliptic surfaces, deg j > 24 implies p_g >= 2
+3790	GenusOneCurvesAndJacobians: Weil's Jacobian formula for binary quartics, 2-covering maps, j-maps of quartic families and their degrees
+3792	JetSchemesAndArcSpaces: jet schemes as Weil restrictions, smoothness of jets, jet group schemes, jet criteria and Mustata's theorem
+3793	FourManifolds extension: simply connected closed 4-manifolds with chi = 2 are homotopy (hence topological) 4-spheres; exotic 4-spheres
+3794	SchurWeyl extension: invariants of matrix tuples under conjugation (Procesi-Razmyslov), Fricke, integral rank two
+3795	ElementarySubgroupsOfChevalleyGroups (renamed from ElementaryGenerationOverLocalRings): E(R) in Chevalley groups of every type over rings, Jacobson descent, semilocal G = E T, Iwahori over R[[u]] and affine Weyl group, Taddei normality, Vaserstein sandwich, closed subgroups of SL_2, jet rigidity and density; SL_n, GL_n, PGL_n as type-A corollaries
+3796	TemperleyLieb extension: Layer 8 evaluation functors at loop value ±2 into Rep(SL_2), its twist and Rep(GL_2), determinant-graded TL, even part, Mat_/Karoubi extension and sign twist (the equivalences with Rep(SL_2), Rep(GL_2), Rep(PGL_2) are QuantumGroupsAtRootsOfUnity Layer 10)
+3797	SurfaceGroupCharacterVarieties extension: SL_2 trace identities, Fricke relations, Chebyshev powers, word traces, double-twist identities
+3798	SchemeAndStackFoundations extension: spreading out and good reduction at almost all primes, smoothness certificates, Zariski density of infinitely many curves
+3799	GeometricTopology extension: compression bodies, disc systems, Heegaard splittings of handlebodies, pants decompositions of Heegaard surfaces
+3917	ReductiveGroups extension: integration equivalence, G-modules = locally finite Dist(G)-T-modules = type-1 U_1-modules
+3921	KnottedSurfaceMovies: Morse movies in M x I rel boundary (Cerf), relative Reidemeister and Carter-Saito/Roseman movie theorems in (F x I) x I, gluing
+3922	TannakianCategories: fiber functors over rings and schemes, Deligne reconstruction for groupoids, gerbes and non-neutral categories, descent, first-order deformations
+3923	EnhancedDerivedSheaves extension: bar and cobar resolutions of an adjunction, stable layers F d^n G[n], dg case
+3924	EquivariantGlNLinkHomology: equivariant gl(N) link homology over Λ_N, split deformations, sl(N) concordance invariants
+4019	DiffeomorphismGroupsOfThreeManifolds: Smale conjecture (Hatcher), Diff(S^n) vs Diff(D^n rel boundary), Hatcher-Ivanov Haken, McCullough-Soma, Bamler-Kleiner generalized Smale, PSC metrics, S^2 x S^1, Nil
+4036	SpidersAndWebs: sl_n webs (CKM, Elias integral/tilting), skew Howe, gl_N and super webs, Kuperberg rank 2 with Sikora-Westbury, type C (BERT), types BCD (Sartori-Tubbenhauer)
+4041	TensorProductAlgebrasAndKnotHomology: Webster tensor product algebras T^λ, basis, T^(Λ)=R^Λ, U(g)-action, K0 = tensor products of V(λ_i), standard stratification, Losev-Webster TPC uniqueness, braiding/cup/cap functors and RT-categorifying tangle invariants, comparisons (Khovanov, arc algebras, gl(n) foams, category O), canonical bases
+4043	TwoKacMoodyAlgebras: Rouquier and Khovanov-Lauda 2-Kac-Moody algebras for all symmetrizable data (Brundan isomorphism), nondegeneracy and K0 = U-dot_A, Chuang-Rouquier sl2-categorifications, Rickard complexes and braid actions, Cautis-Lauda biadjointness, cyclotomic universality (Kang-Kashiwara, Rouquier), foamation by skew Howe duality, traces as current algebras (BHLW, BGHL)

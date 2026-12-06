@@ -1,0 +1,93 @@
+# Generality audit: proposals (2026-12-05)
+
+Consolidated from four read-only audits of the batch (roadmap-prs.tsv). Tiers: A = restructure one
+of our open PRs; B = rewrite a merged roadmap to consume a batch PR; C = new roadmap for an unowned
+general theory.
+
+## Tier A: restructure our open PRs
+
+A1. 3771 -> GlNLinkHomologyFunctoriality: rank-general sign-fixed functoriality (ETW
+    arXiv:1703.06691 Thm 4.5, Rem 4.21; MWW sweep-around). Takes colored complexes from 3924 (removing
+    duplication); keeps a rank-two layer (Bar-Natan comparison, view from behind). Open point: colored
+    sweep-around not found in MWW. Cost ~1.5-2x rank-2. Unblocks A2, A3.
+A2. 3777 lasagna: Layers 2-5, 8 take an abstract functorial link homology; gl(N) via
+    Manolescu-Neithalath, MWW. N=2-specific parts stay.
+A3. 3778 annular: sl_N action (Queffelec-Rose 1506.08188), annular theories as traces of the foam
+    2-category (QRS 1802.04131). Cheap.
+A4. 3784: (G,X)-structures, developing map, Ehresmann-Thurston in general (Goldman); plumbing in
+    dimension 2n (Browder V.2); lens spaces L(p; q1..qn) all odd dimensions (Milnor torsion §12);
+    §2.1 consumes all-n Procesi-Donkin (3794).
+A5. 3775: bundle classification over 1-dim bases for any fibre (Steenrod §§11-13); dedupe §5.4
+    with 3773 §6.3.
+A6. 3781: framing torsor / Euler obstruction for any oriented codim-2 neat submanifold;
+    isotopy extension, gluing, Morse position dimension-free (Hirsch Ch. 8); §7.1 -> corollary of 3921.
+A7. 3300: linkage for all fields incl. mixed case (Andersen 2003, check hypotheses); Weyl
+    filtrations of tensor products integrally over Z[v^±] (Lusztig based modules).
+A8. 3786 + 3922: one Hopf-algebroid reconstruction for nonsymmetric fiber functors over R
+    (Bruguieres 1994; Phung Ho Hai 2008) in 3786, 3922 specializes; 3786 §5.4 Radford projection for
+    any Hopf algebra; 3922 §3.5 Deligne 2002 moderate growth / Coulembier-Etingof-Ostrik.
+A9. 3789: birational invariants and uniruledness in every dimension (Hartshorne II.8, Kollar IV.1.11);
+    Weierstrass / j-degree in every characteristic (Ogg, T. Saito); Zariski's Castelnuovo in char p.
+A10. 3792: mld / lct of pairs via contact loci (Mustata 2002, Ein-Mustata-Yasuda 2003), Mather-Jacobian
+    discrepancies (de Fernex-Docampo, Ishii).
+A11. 3783: Garland-Lepowsky for every symmetrizable Kac-Moody algebra, parabolic, dominant lambda; sl2
+    cases corollaries.
+A12. Smaller: 3780 Novikov additivity in dim 4k; 3787 stable hull from exact infinity-categories
+    (Klemenc); 3797 §0.3 Fricke-Klein over every ring; 3798 smoothness certificates for complete
+    intersections; 3921 non-orientable surfaces; 3795 isotropic groups (Petrov-Stavrova) and Suslin
+    over polynomial rings; 3794 quiver-representation invariants and O_n, Sp_n invariants; 3776 Layer 7
+    as N=2 web algebras; 3790 arbitrary degree (Fisher 2018).
+
+## Tier B: merged roadmaps that become corollaries of batch PRs
+
+B1. ArithmeticStatisticsPartII (ternary cubic invariants, stabilizers, degree 3-5 descent,
+    minimisation) -> consume 3790 (move the stabilizer theorem into 3790).
+B2. KhovanovHomology §7.5 -> corollary of 3921; §7.8 -> corollary of 3771.
+B3. Cerf one-parameter theorem: GaugeQuiltFieldTheory §3.1 and HeegaardFloer M.5 -> corollaries of 3782.
+B4. Milnor conjecture proved three times -> one slice-torus-axioms proof (Livingston, Lewark), owned by
+    GeometricTopology, consumed by 3774/3924/CombinatorialHeegaardFloer.
+B5. FourManifolds §1.6, HomotopySpheres E8 plumbing -> corollaries of A4 plumbing.
+B6. HilbertModularSurfaces §5.1, NeronModels...PartII §6.1 -> consume 3789 (after A9).
+B7. SchurWeyl Layer 8 (over C) -> q=1 case of quantum Schur-Weyl over any ring; Brauer -> BMW at q=1.
+B8. ArithmeticLocallySymmetricSpaces ALS.4.5 (Kostant) -> finite-type case of A11.
+
+## Tier C: new roadmaps for unowned general theories
+
+C1. TwoKacMoodyAlgebras: U(g) for symmetrizable data (KL, Cautis-Lauda, Rouquier, Brundan's
+    isomorphism), nondegeneracy, K0, Chuang-Rouquier, Rickard complexes, Kang-Kashiwara, categorified
+    skew Howe (Foams as a 2-rep of U(gl_m)).
+C2. TensorProductAlgebrasAndKnotHomology (Webster): T^lambda, RT categorification for every simple g,
+    Losev-Webster uniqueness, comparisons with foams and Brundan-Stroppel.
+C3. SpidersAndWebs: sl_n webs (Cautis-Kamnitzer-Morrison), Kuperberg rank 2, type C (BERT), BCD
+    (Sartori-Tubbenhauer), Elias light ladders; TL is n=2.
+C4. SoergelBimodules: Elias-Khovanov calculus, HOMFLYPT / triply graded homology, Rouquier complexes.
+C5. DiffeomorphismGroupsOf3Manifolds: Smale conjecture (Hatcher), generalized Smale (Bamler-Kleiner,
+    Gabai).
+C6. h- and s-cobordism, pseudo-isotopy and two-parameter Cerf theory (Cerf 1970), Kirby calculus.
+C7. GeometricMotivicIntegration (Kontsevich, Denef-Loeser, Batyrev), from Cluckers-Loeser (merged).
+C8. DGAndStableInfinityCategories comparison (Cohn, Haugseng): dg statements in 3787/3788 become
+    corollaries.
+C9. Smaller: Tannaka duality for stacks (Lurie, Bhatt-Halpern-Leistner, Hall-Rydh); multivariate
+    resultants and discriminants (Jouanolou); odd Khovanov homology; complexes of groups (Bridson-
+    Haefliger III.C); Weil local rigidity; general Birman-Hilden; walled Brauer and BMW algebras;
+    topological Poincare n >= 5 (Newman); modular data / Kazhdan-Lusztig-Finkelberg.
+
+## Execution (Kim approved A + C1-C3, C5 on 2026-12-05)
+
+Wave 1 (running): 3787 julianAI review; A1 (3771 rank-general); A4 (3784); A7 (3300); A8 (3786+3922).
+Wave 2 (queued): A9+A10+A11 (3789, 3792, 3783); A5+A6 (3775, 3781); A12 small items; C5 (Smale).
+Wave 3 (queued): A2+A3 (3777, 3778; after A1); C1+C2 (2-Kac-Moody, Webster); C3 (webs; after A7).
+Held: Tier B and remaining Tier C until the batch merges.
+
+## Held until most of the batch has merged (Kim, 2026-12-06)
+
+Start these once most batch PRs are on `main` (tracked in Kim's TODO list):
+
+- Tier B (B1-B8): rewrite merged roadmaps to consume batch PRs.
+- Tier C remainder: C4 SoergelBimodules, C6 h/s-cobordism and two-parameter Cerf theory, C7
+  GeometricMotivicIntegration, C8 DG versus stable infinity-categories, C9 smaller items.
+- New gaps found after the audit: SingularRicciFlows; BGG category O; Brundan-Kleshchev
+  (cyclotomic Hecke / KLR isomorphism); Chapman's topological invariance of Whitehead torsion;
+  s-cobordism theorem and Kirby calculus (overlaps C6); motivic integration (overlaps C7); a
+  KacMoodyPartII extension for Lusztig's canonical basis of tensor products; MotivesAndAlgebraicCycles
+  §5.2 as a corollary of the Hopf-algebroid reconstruction of TannakianCategoriesAndHopfAlgebroids (3786).
