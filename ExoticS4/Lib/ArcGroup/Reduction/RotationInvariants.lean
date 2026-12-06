@@ -27,22 +27,24 @@ variable (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H]
 
 local notation "K" => arcKernelHopfAlgebra k H
 
-private abbrev constantAct (R : CommAlgCat k)
+/-- Restriction of the split-kernel action to constant group points. -/
+abbrev arcKernelConstantAct (R : CommAlgCat k)
     (x : WithConv (K →ₐ[k] R)) (g : WithConv (H →ₐ[k] R)) :
     WithConv (K →ₐ[k] R) :=
   SplitKernel.act (arcEvaluationHom k H) (constantArcHom k H) (arcSplitting k H) R x
     (BialgHom.mapDomain (constantArc k H) g)
 
-private theorem kernelArc_constantAct (R : CommAlgCat k)
+/-- The constant action is inverse conjugation of the represented arcs. -/
+theorem kernelArc_constantAct (R : CommAlgCat k)
     (x : WithConv (K →ₐ[k] R)) (g : WithConv (H →ₐ[k] R)) :
-    kernelArc k H (constantAct k H R x g) =
+    kernelArc k H (arcKernelConstantAct k H R x g) =
       (HopfAlgebra.constantPositiveLoop k H R g)⁻¹ * kernelArc k H x *
         HopfAlgebra.constantPositiveLoop k H R g := by
   change HopfAlgebra.positiveLoopPointsMulEquiv k H R
-    (SplitKernel.inclusion (arcEvaluationHom k H) R (constantAct k H R x g)) = _
+    (SplitKernel.inclusion (arcEvaluationHom k H) R (arcKernelConstantAct k H R x g)) = _
   have h := SplitKernel.act_section (arcEvaluationHom k H) (constantArcHom k H)
     (arcSplitting k H) R x g
-  change SplitKernel.inclusion (arcEvaluationHom k H) R (constantAct k H R x g) = _ at h
+  change SplitKernel.inclusion (arcEvaluationHom k H) R (arcKernelConstantAct k H R x g) = _ at h
   rw [h, map_mul, map_mul]
   have hc : HopfAlgebra.positiveLoopPointsMulEquiv k H R
       (BialgHom.mapDomain (constantArcHom k H).hom g) =
@@ -57,8 +59,8 @@ private theorem kernelArc_constantAct (R : CommAlgCat k)
 
 private theorem constantAct_rescale (r : k) (R : CommAlgCat k)
     (x : WithConv (K →ₐ[k] R)) (g : WithConv (H →ₐ[k] R)) :
-    constantAct k H R (kernelRescalePoints k H r R x) g =
-      kernelRescalePoints k H r R (constantAct k H R x g) := by
+    arcKernelConstantAct k H R (kernelRescalePoints k H r R x) g =
+      kernelRescalePoints k H r R (arcKernelConstantAct k H R x g) := by
   apply kernelArc_injective k H
   rw [kernelArc_constantAct, kernelArc_kernelRescalePoints, kernelArc_kernelRescalePoints,
     kernelArc_constantAct, map_mul, map_mul, map_inv]
@@ -71,13 +73,14 @@ private theorem constantAct_rescale (r : k) (R : CommAlgCat k)
     cases i <;> simp
   rw [hg]
 
-private theorem comp_constantKernelCoact (R : CommAlgCat k) (ψ : K ⊗[k] H →ₐ[k] R) :
+/-- Evaluation of the coordinate coaction recovers the constant point action. -/
+theorem comp_constantKernelCoact (R : CommAlgCat k) (ψ : K ⊗[k] H →ₐ[k] R) :
     toConv (ψ.comp (constantKernelCoactAlgHom k H)) =
-      constantAct k H R (toConv (ψ.comp Algebra.TensorProduct.includeLeft))
+      arcKernelConstantAct k H R (toConv (ψ.comp Algebra.TensorProduct.includeLeft))
         (toConv (ψ.comp Algebra.TensorProduct.includeRight)) := by
   rw [constantKernelCoactAlgHom, kernelCoaction_coactAlgHom, ← AlgHom.comp_assoc,
     SplitKernel.comp_coactAlgHom]
-  simp only [constantAct, AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeLeft,
+  simp only [arcKernelConstantAct, AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeLeft,
     Algebra.TensorProduct.map_comp_includeRight, AlgHom.comp_id,
     BialgHom.mapDomain_apply]
 
@@ -90,7 +93,7 @@ theorem kernelRescale_comm_constantCoact (r : k) :
   apply toConv_injective
   let x : WithConv (K →ₐ[k] R) := toConv Algebra.TensorProduct.includeLeft
   let g : WithConv (H →ₐ[k] R) := toConv Algebra.TensorProduct.includeRight
-  have hc : toConv (constantKernelCoactAlgHom k H) = constantAct k H R x g := by
+  have hc : toConv (constantKernelCoactAlgHom k H) = arcKernelConstantAct k H R x g := by
     simpa only [AlgHom.id_comp] using comp_constantKernelCoact k H R (AlgHom.id k _)
   have hx : toConv (Algebra.TensorProduct.includeLeft.comp (kernelRescale k H r).toAlgHom) =
       kernelRescalePoints k H r R x := by
