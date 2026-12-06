@@ -264,23 +264,29 @@ private theorem smooth_in_chart (F : FlagFamily M) (s : ℝ) {j p : M} (hp : p �
         ⟨trivial, (chart j).map_source hp⟩))).comp
     (chart j p) (contDiffAt_const.prodMk contDiffAt_id)
 
-private theorem smooth_transition {j k p : M} (hj : p ∈ (chart j).source)
-    (hk : p ∈ (chart k).source) :
-    ContDiffAt ℝ ∞ (chart k ∘ (chart j).symm) (chart j p) :=
-  have hs : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chart j).symm (chart j p) :=
-    contMDiffOn_chart_symm.contMDiffAt ((chart j).open_target.mem_nhds ((chart j).map_source hj))
-  have ht : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chart k) ((chart j).symm (chart j p)) :=
-    ((chart j).left_inv hj).symm ▸ contMDiffOn_chart.contMDiffAt ((chart k).open_source.mem_nhds hk)
+/-- A spatial chart change on an overlap is smooth (F l.587–601). -/
+theorem smooth_reading_transition {j k p : M} (hj : p ∈ (chartAt V j).source)
+    (hk : p ∈ (chartAt V k).source) :
+    ContDiffAt ℝ ∞ (chartAt V k ∘ (chartAt V j).symm) (chartAt V j p) :=
+  have hs : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chartAt V j).symm (chartAt V j p) :=
+    contMDiffOn_chart_symm.contMDiffAt
+      ((chartAt V j).open_target.mem_nhds ((chartAt V j).map_source hj))
+  have ht : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chartAt V k) ((chartAt V j).symm (chartAt V j p)) :=
+    ((chartAt V j).left_inv hj).symm ▸
+      contMDiffOn_chart.contMDiffAt ((chartAt V k).open_source.mem_nhds hk)
   (ht.comp _ hs).contDiffAt
 
 omit [IsManifold 𝓘(ℝ, V) ∞ M] in
-private theorem recenter (f : M → A) {j k p : M} (hj : p ∈ (chart j).source)
-    (hk : p ∈ (chart k).source) :
-    f ∘ (chart j).symm =ᶠ[𝓝 (chart j p)] (f ∘ (chart k).symm) ∘ (chart k ∘ (chart j).symm) :=
-  have near := ((chart j).continuousAt_symm ((chart j).map_source hj)).eventually
-    ((chart k).open_source.mem_nhds (show (chart j).symm (chart j p) ∈ (chart k).source from
-      ((chart j).left_inv hj).symm ▸ hk))
-  near.mono fun _ h => (congrArg f ((chart k).left_inv h)).symm
+/-- Reading expressions agree on the chart overlap (F l.587–601). -/
+theorem reading_chart_germ {W : Type*} (f : M → W) {j k p : M} (hj : p ∈ (chartAt V j).source)
+    (hk : p ∈ (chartAt V k).source) :
+    f ∘ (chartAt V j).symm =ᶠ[𝓝 (chartAt V j p)]
+      (f ∘ (chartAt V k).symm) ∘ (chartAt V k ∘ (chartAt V j).symm) :=
+  have near := ((chartAt V j).continuousAt_symm ((chartAt V j).map_source hj)).eventually
+    ((chartAt V k).open_source.mem_nhds
+      (show (chartAt V j).symm (chartAt V j p) ∈ (chartAt V k).source from
+      ((chartAt V j).left_inv hj).symm ▸ hk))
+  near.mono fun _ h => (congrArg f ((chartAt V k).left_inv h)).symm
 
 private def heightDepthMinor (f : V → A) := wedge (fun z => (f z).1.2.2) (fun z => (f z).2)
 
@@ -320,8 +326,8 @@ theorem ae_transverse_endpoint (F : FlagFamily M) (s : ℝ) {b : A → ℝ} (hb 
     have ly : l y = x := congrArg (chart j) ((chart p).left_inv self)
     have sf : ContDiffAt ℝ ∞ f y := smooth_in_chart B t self
     have sg : ContDiffAt ℝ ∞ g x := smooth_in_chart B t mem
-    have sk : ContDiffAt ℝ ∞ k x := smooth_transition mem self
-    have sl : ContDiffAt ℝ ∞ l y := smooth_transition self mem
+    have sk : ContDiffAt ℝ ∞ k x := smooth_reading_transition mem self
+    have sl : ContDiffAt ℝ ∞ l y := smooth_reading_transition self mem
     have df := sf.differentiableAt (by simp)
     have br := branch_rows df
       (show Injective (fderiv ℝ f y) from
@@ -331,12 +337,12 @@ theorem ae_transverse_endpoint (F : FlagFamily M) (s : ℝ) {b : A → ℝ} (hb 
         (fderiv_comp_chartAt_symm (𝕜 := ℝ) (E := V) (z := p) (g := B.projection t)).symm ▸ hbr)
       (show fderiv ℝ (fun z => (f z).1.2.2) y ≠ 0 from
         (fderiv_comp_chartAt_symm (𝕜 := ℝ) (E := V) (z := p) (g := B.height t)).symm ▸ hh)
-    have germ : g =ᶠ[𝓝 x] f ∘ k := recenter _ mem self
+    have germ : g =ᶠ[𝓝 x] f ∘ k := reading_chart_germ _ mem self
     have z : rows g x = 0 := (rows_congr germ).self_of_nhds.trans
       ((rows_comp (kx.symm ▸ df) (sk.differentiableAt (by simp))).trans
         (by rw [kx, br.1, smul_zero]))
     have depth := depth_recenter (ly.symm ▸ sg.differentiableAt (by simp))
-      (sl.differentiableAt (by simp)) (recenter (B.embed t) self mem)
+      (sl.differentiableAt (by simp)) (reading_chart_germ (B.embed t) self mem)
     have nonzero : heightDepthMinor g x ≠ 0 :=
       fun hz => br.2 (depth.trans (by rw [ly, hz, mul_zero]))
     let old := F.embed s ∘ (chart j).symm

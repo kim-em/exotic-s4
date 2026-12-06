@@ -178,6 +178,11 @@ def dgData (C : DGCat k) : DGCategoryData k (InternalTranslate C) :=
 
 instance : DGCategory k (InternalTranslate C) := (dgData C).toDGCategory
 
+/-- Generator Homs of the translated dg model are the full cochain complexes
+in the chosen quantum degree (X 2224–2228, 4325–4329). -/
+theorem dgHomComplex_eq (X Y : InternalTranslate C) : dgHomComplex k X Y = homCochain X Y :=
+  (dgData C).dgHomComplex_toDGCategory X Y
+
 /-- A closed arrow of bidegree zero between equally translated geometric objects
 defines a morphism of the dg homotopy category (F 3151–3153). -/
 def homOfZeroCycle {a b : C.Obj} (u : (C.Hom a b).V) (du : (C.Hom a b).d u = 0)
