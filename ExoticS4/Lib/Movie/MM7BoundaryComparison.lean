@@ -1,6 +1,8 @@
 module
 
 public import ExoticS4.Lib.Movie.MM7Endpoints
+public import ExoticS4.Lib.Movie.ProjectionMM7FramedNormalization
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 
 /-!
 # Place the MM7 recut scenes inside a normalized branch germ
@@ -119,6 +121,75 @@ theorem exists_placed_mem {U : Set (ℝ × Ambient)} (hU : U ∈ 𝓝 0) :
   exact he.exists
 
 end Scene
+
+/-- Restore the model's signed height, the linear boundary-height slope and
+the positive constant depth scale retained by the supported MM7 lift. -/
+def framedPlacement (ε κ offset : ℝ) (z : Ambient) : Ambient :=
+  ((ε * z.1.1 / κ, z.1.2.1 / κ ^ 2, offset + ε * z.1.2.2), z.2 / κ)
+
+/-- The model's full defining coordinates transform by the same signed
+linear gauge as the underlying planar coordinates. -/
+theorem normal_framedPlacement {σ : ℝ → ℝ} {s r κ : ℝ} (hk : κ ≠ 0)
+    (hσ : σ s = r) (ε d : ℝ) (z : Ambient) :
+    HeightGraph.normal (MM7.framedModelHeight σ ε κ d) s (framedPlacement ε κ (d * s) z) =
+      let n := HeightGraph.normal MM7.height r z
+      (ε * n.1 / κ, n.2 / κ ^ 2) := by
+  have hd : κ * (z.2 / κ) = z.2 := by field_simp
+  simp only [HeightGraph.normal, framedPlacement, MM7.framedModelHeight, hσ, hd, Prod.mk.injEq]
+  constructor
+  · field_simp
+    ring
+  · field_simp
+
+/-- The signed placement sends each actual recut arc into the framed model
+at the corresponding physical time and height. -/
+theorem framedPlacement_arc {σ : ℝ → ℝ} {s a κ : ℝ}
+    (scene : Scene) (hk : κ ≠ 0) (hσ : σ s = a ^ 2 * scene.level.1)
+    (ε d u : ℝ) (hu : u ^ 2 ≤ 1) :
+    framedPlacement ε κ (d * s) (dilate a (scene.arc u)) =
+      HeightGraph.lift (MM7.framedModelHeight σ ε κ d) s
+        (d * s + ε * a ^ 4 * scene.level.2, a * u / κ) := by
+  have hl := congrArg Prod.snd (scene.placed_eq a u hu)
+  change dilate a (scene.arc u) = _ at hl
+  rw [hl]
+  have hd : κ * (a * u / κ) = a * u := by field_simp
+  ext <;> simp [HeightGraph.lift, HeightGraph.projection, framedPlacement, MM7.framedModelHeight,
+    hσ, hd] <;> field_simp
+
+/-- Choose one scale for all three oriented scenes in an arbitrarily small
+neighborhood of the rescaled normal model from the supported chart theorem.
+The physical outer parameter of each scene comes from the actual inverse
+of the time coordinate. -/
+theorem exists_framed_scene_placement {σ : ℝ → ℝ} (hσ : ContDiffAt ℝ ∞ σ 0)
+    (hσ0 : σ 0 = 0) (hσD : deriv σ 0 ≠ 0) (ε κ d : ℝ)
+    {U : Set (ℝ × Ambient)} (hU : U ∈ 𝓝 0) :
+    ∃ a > 0, ∃ time : Scene → ℝ, ∀ scene,
+      σ (time scene) = a ^ 2 * scene.level.1 ∧
+      ∀ u ∈ Icc (-1 : ℝ) 1,
+        (time scene, framedPlacement ε κ (d * time scene) (dilate a (scene.arc u))) ∈ U := by
+  have hs := hσ.hasStrictDerivAt_deriv (by simp)
+  let η := hs.localInverse σ (deriv σ 0) 0 hσD
+  have hleft := hs.eventually_left_inverse hσD
+  have hright : ∀ᶠ s in 𝓝 0, σ (η s) = s := by
+    simpa only [hσ0] using hs.eventually_right_inverse hσD
+  have hη : ContinuousAt η 0 := by
+    simpa only [hσ0] using (hs.to_localInverse hσD).hasDerivAt.continuousAt
+  have hη0 : η 0 = 0 := by simpa only [hσ0] using hleft.self_of_nhds
+  let G (z : ℝ × Ambient) := (η z.1, framedPlacement ε κ (d * η z.1) z.2)
+  have hfst : Tendsto (fun z : ℝ × Ambient => z.1) (𝓝 0) (𝓝 (0 : ℝ)) :=
+    (continuous_fst.continuousAt (x := (0 : ℝ × Ambient))).tendsto
+  have hG : ContinuousAt G 0 := by
+    have hη' : ContinuousAt (fun z : ℝ × Ambient => η z.1) 0 :=
+      hη.tendsto.comp hfst
+    dsimp only [G, framedPlacement]
+    fun_prop
+  have hG0 : G 0 = 0 := by simp [G, framedPlacement, hη0, ← Prod.zero_eq_mk]
+  have hV : G ⁻¹' U ∩ {z : ℝ × Ambient | σ (η z.1) = z.1} ∈ 𝓝 0 :=
+    (hG.eventually (hG0.symm ▸ hU)).and (hfst.eventually hright)
+  obtain ⟨a, ha, hscenes⟩ := Scene.exists_placed_mem hV
+  refine ⟨a, ha, fun scene => η (a ^ 2 * scene.level.1), fun scene => ⟨?_, ?_⟩⟩
+  · exact (hscenes scene 0 (by norm_num)).2
+  · exact fun u hu => (hscenes scene u hu).1
 
 /-- An ordinary branch event is a zero derivative of the projected still. -/
 def BranchLevel (s t : ℝ) : Prop :=
