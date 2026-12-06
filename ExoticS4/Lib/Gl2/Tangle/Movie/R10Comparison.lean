@@ -65,8 +65,8 @@ theorem reversedCircle_sq (X : FoamCat P k C) :
     _ = X.circleDotCap ≫ X.circleCup + X.circleCap ≫ X.circleDotCup := by
       change (X.circleDotCap ≫ X.circleCup - X.circleCap ≫ X.circleDotCup) ≫
         reversedCircle X = _
-      simp only [Preadditive.sub_comp, Category.assoc, circleCup_reversedCircle, circleDotCup_reversedCircle,
-        Preadditive.comp_neg, sub_neg_eq_add]
+      simp only [Preadditive.sub_comp, Category.assoc, circleCup_reversedCircle,
+        circleDotCup_reversedCircle, Preadditive.comp_neg, sub_neg_eq_add]
     _ = _ := circle_resolution X
 
 /-- The comparison gives an invertible map in the shaded lattice. -/
@@ -118,15 +118,17 @@ def insertionComparison (X : FoamCat P k C) (a : X.E) (right : Bool) :
 /-- The left clip dualizes the new circle marking. -/
 theorem insertionComparison_left (X : FoamCat P k C) (a : X.E) :
     insertionComparison X a false = -insert X a := by
-  simp only [insertionComparison, circleComparisonIso, (chart_conventions false).1, (chart_conventions false).2,
-    Bool.false_eq_true, ite_false, reversedCircleIso, circleDotCup_reversedCircle,
+  simp only [insertionComparison, circleComparisonIso, (chart_conventions false).1,
+    (chart_conventions false).2, Bool.false_eq_true, ite_false, reversedCircleIso,
+    circleDotCup_reversedCircle,
     insert, sub_eq_add_neg, neg_add_rev, neg_neg, add_comm]
 
 /-- The right clip dualizes the through-strand marking. -/
 theorem insertionComparison_right (X : FoamCat P k C) (a : X.E) :
     insertionComparison X a true = insert X a := by
-  simp only [insertionComparison, circleComparisonIso, (chart_conventions true).1, (chart_conventions true).2,
-    ite_true, Iso.refl_hom, Category.comp_id, Preadditive.neg_comp, insert, sub_eq_add_neg]
+  simp only [insertionComparison, circleComparisonIso, (chart_conventions true).1,
+    (chart_conventions true).2, ite_true, Iso.refl_hom, Category.comp_id,
+    Preadditive.neg_comp, insert, sub_eq_add_neg]
 
 /-- Join the compared cup to the other strand and use the existing subdivision
 cylinder to put the result in the common crossing coordinates. -/
