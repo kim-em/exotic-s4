@@ -76,6 +76,7 @@ import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
+import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
 import ExoticS4.Lib.Gl2.Tangle.CxExpand
@@ -162,6 +163,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCubeSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeEntries
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
