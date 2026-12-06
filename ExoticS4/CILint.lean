@@ -288,6 +288,8 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
+import ExoticS4.Lib.Gluing.OmittedDisk
+import ExoticS4.Lib.Gluing.OmittedDiskSigns
 import ExoticS4.Lib.Gluing.RelativeLift
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
@@ -641,6 +643,7 @@ import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
+import ExoticS4.Lib.Strict.Adjunction
 import ExoticS4.Lib.Strict.BandStackingCoherence
 import ExoticS4.Lib.Strict.BarCoherence
 import ExoticS4.Lib.Strict.BarCompose
@@ -782,6 +785,8 @@ import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
+import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
@@ -837,9 +842,12 @@ import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.Page
 import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.Framing
+import ExoticS4.Paper.PageEstimate.Geometry
+import ExoticS4.Paper.PageEstimate.MarkedHom
 import ExoticS4.Paper.PageEstimate.Interfaces
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
+import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PlanarHom
 import ExoticS4.Paper.PlanarHom.AnnularBound
 import ExoticS4.Paper.PlanarHom.AnnularIdentityRank
@@ -866,6 +874,9 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
+import ExoticS4.Spikes.AlternatingR3Bigon
+import ExoticS4.Spikes.AlternatingR3Grid
+import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
@@ -894,6 +905,7 @@ import ExoticS4.Spikes.T1
 import ExoticS4.Spikes.T2BarTwo
 import ExoticS4.Spikes.T8
 import ExoticS4.Spikes.U01
+import ExoticS4.Spikes.U12
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
