@@ -121,7 +121,6 @@ def arcReynoldsProjection : A ⟶ F :=
     rw [arcKernelCochainComplex_d] at hf ⊢
     exact hf)
 
-
 /-- Averaging an invariant cochain leaves the cochain fixed. -/
 theorem fixedArcKernelInclusion_comp_reynolds :
     fixedArcKernelInclusion k H ≫ arcReynoldsProjection k H hH = 𝟙 _ := by
@@ -195,13 +194,13 @@ theorem isZero_finiteJetWeight_homology_of_comparison (N w m : ℕ) (hw : w ≤ 
       rw [← P.map_comp, finiteJetWeightRetraction_section, P.map_id]
     _ = 0 := by rw [hzero, zero_comp]
 
-include hH in
 set_option maxHeartbeats 600000 in
 -- Elaborating the maps and homology of the finite pullback unfolds the jet carriers.
 /-- To prove the finite fixed-weight quasi-isomorphism in #359, an absolute
 comparison suffices if its restriction lands in the relative weight complex,
 commutes with the inclusion to absolute cochains, and compares degree zero. -/
-theorem quasiIso_finiteJetWeight_of_comparison (N w : ℕ) (hw : w ≤ N)
+theorem quasiIso_finiteJetWeight_of_comparison
+    (hred : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H) (N w : ℕ) (hw : w ≤ N)
     {D : CochainComplex (ModuleCat k) ℕ}
     (f : Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
     [QuasiIso f]
@@ -217,7 +216,7 @@ theorem quasiIso_finiteJetWeight_of_comparison (N w : ℕ) (hw : w ≤ N)
     have hB : IsZero ((jetWeightRelativeComplex k (N + 1) w).homology (m + 1)) :=
       (weightRelativeCohomologyVanishes k w m).of_iso
         (P.mapIso (jetWeightRelativeIso k (Nat.lt_succ_of_le hw)))
-    have hA := isZero_finiteJetWeight_homology_of_comparison k H hH N w (m + 1)
+    have hA := isZero_finiteJetWeight_homology_of_comparison k H hred N w (m + 1)
       hw f g j h hB
     rw [quasiIsoAt_iff_exactAt]
     · exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).mpr hB
