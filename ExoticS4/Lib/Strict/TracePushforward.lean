@@ -272,6 +272,40 @@ theorem pushHom_insertZero (a : C.Obj) (x : (P.obj a a).V) :
     insertZero_eq_sumIncl]
   rfl
 
+/-- The marked length-one chain uses the placed bar arrow and the placed
+chamber coefficient (F l.263–266, 430–438). -/
+theorem pushHom_insertOne (a b : C.Obj) (f : (C.Hom b a).V) (x : (P.obj a b).V) :
+    (pushHom φ).f (insertOne P a b f x) =
+      insertOne Q (F.obj a) (F.obj b) ((F.map b a).f f) ((φ.app a b).f x) := by
+  change pushNormalized φ (insertOne P a b f x) = _
+  rw [← show normalize P (GComplex.sumIncl (rawLayerComplex P) 1 (rawGen P 0 a b f x)) =
+    insertOne P a b f x from
+      (normalize_incl P 1 _).trans
+        (congrArg (GComplex.sumIncl (layerComplex P) 1) (normalizeLayer_rawGen P 0 a b f x)),
+    pushNormalized_normalize]
+  change normalize Q ((pushRawInternal φ).f
+    (GComplex.sumIncl (rawLayerComplex P) 1 (rawGen P 0 a b f x))) = _
+  rw [pushRawInternal_incl, pushRawLayer_gen, normalize_incl, normalizeLayer_rawGen]
+  rfl
+
+/-- On the marked mixed cut, the even dot letter and the odd lower block
+have the two placed faces `0` and `Xl` in suspended-letter-first order.
+The signed boundary is their difference
+(F l.263–266, 430–438; X l.4413–4425). -/
+theorem boundary_placedBeadWord (a : C.Obj)
+    {g : (C.Hom a a).V} {l Xl : (P.obj a a).V}
+    (hg : g ∈ (C.Hom a a).deg 0 2) (hl : l ∈ (P.obj a a).deg 1 (-2))
+    (hLeft : (P.left a).actL a a g l = 0) (hRight : (P.right a).actR a a l g = Xl) :
+    boundary Q ((pushHom φ).f (insertOne P a a g l)) =
+      -insertZero Q (F.obj a) ((φ.app a a).f Xl) := by
+  rw [pushHom_insertOne, boundary_insertOne Q (F.obj a) (F.obj a)
+    ((F.map a a).map_mem_deg hg) ((φ.app a a).map_mem_deg hl)]
+  erw [← φ.natural_left a a a g l, ← φ.natural_right a a a l g]
+  change (P.act a a a).f (g ⊗ₜ[k] l) = 0 at hLeft
+  change ((P.right a).act a a).f (l ⊗ₜ[k] g) = Xl at hRight
+  simp only [hLeft, hRight, map_zero, zero_mul, Int.negOnePow_zero, Units.val_one,
+    one_smul, zero_sub]
+
 /-- The identity coefficient map over the identity seam functor. -/
 def idPushCoefficient (P : Bimodule C C) :
     Bimodule.Hom P ((P.restrictSource (DGFunctor.id C)).restrictTarget (DGFunctor.id C)) where
