@@ -151,6 +151,32 @@ variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c : 
 def between (lower upper : Cut X) : Set X :=
   lower.bank .pos ∩ upper.bank .neg
 
+/-- In coordinates that read the actual cut heights, the normalized
+placement hits their actual intervening strip in the chart. The same
+statement identifies the external band by taking its base subset
+(F l.692–706). -/
+theorem placed_strip_eq_between {lower upper : Cut X} {a b : M → ℝ}
+    (hlt : ∀ x, a x < b x) (embed : M × ℝ → X) (base : Set M) (chart : Set (M × ℝ))
+    (hchart : {p | p.1 ∈ base ∧ a p.1 ≤ p.2 ∧ p.2 ≤ b p.1} ⊆ chart)
+    (hl : ∀ p ∈ chart, lower.f (embed p) = p.2 - a p.1)
+    (hu : ∀ p ∈ chart, upper.f (embed p) = p.2 - b p.1) :
+    (embed ∘ place a b) '' (base ×ˢ Icc 0 1) =
+      embed '' {p | p ∈ chart ∧ p.1 ∈ base ∧ embed p ∈ between lower upper} := by
+  rw [Set.image_comp embed (place a b) (base ×ˢ Icc 0 1), image_place hlt]
+  congr 1
+  ext p
+  constructor
+  · intro hp
+    have hc := hchart hp
+    exact ⟨hc, hp.1, by
+      change 0 ≤ lower.f (embed p) ∧ upper.f (embed p) ≤ 0
+      rw [hl p hc, hu p hc]
+      exact ⟨sub_nonneg.mpr hp.2.1, sub_nonpos.mpr hp.2.2⟩⟩
+  · rintro ⟨hc, hp, h⟩
+    change 0 ≤ lower.f (embed p) ∧ upper.f (embed p) ≤ 0 at h
+    rw [hl p hc, hu p hc] at h
+    exact ⟨hp, sub_nonneg.mp h.1, sub_nonpos.mp h.2⟩
+
 /-- The strip enlarges the negative bank from the lower cut to the upper
 one. It enlarges the positive bank in the reverse direction. Their seam
 overlaps are exactly the two original cutting faces (F l.692–706). -/
