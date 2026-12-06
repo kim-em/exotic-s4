@@ -110,8 +110,11 @@ def fingerLabels : Fin 6 → List Nat
 
 /-- A finger crossing with its physical strand, position on that strand, and sign. -/
 structure Hit where
+  /-- A is the fixed overstrand; the other fixed sheet is C. -/
   onA : Bool
+  /-- Travel parameter measured along that fixed strand. -/
   along : Param
+  /-- Sign of the overstrand-first planar determinant. -/
   positive : Bool
   deriving DecidableEq
 
