@@ -91,6 +91,7 @@ private theorem cutEndDifference_comm (u : (a.hom a).cocycles) (v : (b.hom b).co
     DGCat.d_compL, dv, du, hv, map_zero, LinearMap.zero_apply, zero_add, add_zero]
 
 set_option maxHeartbeats 900000 in
+-- Matching both marked compositions unfolds the relative tensor Hom and its two bar modules.
 /-- The pointed excision identifies the two marked end classes in the whole
 face Hom. Internal primitives for the actual bar compositions suffice for
 their end comparison on every face morphism. For a simple-loop slide the
