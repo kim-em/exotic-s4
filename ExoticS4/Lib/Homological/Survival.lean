@@ -4,7 +4,7 @@ algebra, sign sectors, and injectivity of the length-zero pairing.
 -/
 module
 
-public import ExoticS4.Lib.Homological.RelativeBound
+public import ExoticS4.Lib.Homological.DGCat.RelativeBarEdge
 
 /-!
 # Survival under a strict change of algebra, sector by sector
@@ -29,20 +29,11 @@ objects, and strictness is a hypothesis on the sector projections only.
 
 ## Status of the proofs
 
-The three theorems named above are proved. They rest on the following statements about the
-two-sided bar construction, which are `sorry` and are tracked as nodes `H.6`-`H.12` of
-`PLAN.md`. Each is standard over a field; the docstrings give the argument.
-
-* `barTensor_restrict_injective_of_strict` (H.6)
-* `LeftModule.HasRelativeBound.restrict_of_strict`, `LeftModule.cone_ofElement_restrict_of_strict`
-  (H.7)
-* `DGFunctor.IsStrict.comp` (H.8)
-* `SectorSplitting.barTensor_split` (H.9), `SectorSplitting.right_cohGE` (H.10),
-  `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` (H.11)
-* `GComplex.CohGE.of_quasiIsomorphic` (H.12)
-
-together with the earlier `LeftModule.hasRelativeBound_of_strict` (III.1) and
-`LeftModule.pair_injective_of_cofiber_bound` (H.5).
+The survival theorems use the proved relative bound transfer (III.1),
+the relative edge injection (H.6), and the pairing lemma (H.5).
+Restriction of bounds and pointed cones (H.7), composition of strict functors
+(H.8), sector splitting of the tested bar (H.9), and sector restriction (H.11)
+remain admitted.
 
 All statements are over a field: over a general commutative ring the bar construction with
 underived tensor products over `k` is not invariant under quasi-isomorphism (review item 12).
@@ -53,23 +44,6 @@ underived tensor products over `k` is not invariant under quasi-isomorphism (rev
 namespace ExoticS4
 
 open TensorProduct
-
-namespace GComplex
-
-variable {k : Type} [Field k] {A B : GComplex k}
-
-/-- **Node H.12.** A lower bound on cohomology is invariant under a zigzag of
-quasi-isomorphisms.
-
-Proof: a quasi-isomorphism is a bijection on `H` that preserves `H_δ^m` for every `m`
-(`Hom.mapH_mem_Hδ`); since `H` is the direct sum of the `H_δ^m` (the differential is
-homogeneous), it is a bijection on each `H_δ^m`. -/
-theorem CohGE.of_quasiIsomorphic (h : QuasiIsomorphic A B) {n : ℤ} (hA : A.CohGE n) :
-    B.CohGE n := by
-  obtain ⟨Z, f, g, hf, hg⟩ := h
-  exact CohGE.of_surjective g hg.2 (CohGE.of_injective f hf.1 hA)
-
-end GComplex
 
 namespace DGCat
 
@@ -91,31 +65,7 @@ theorem LeftModule.elemAt_deg (L : C.LeftModule) {c c' : C.Obj} (h : c' = c)
   subst h
   exact hx
 
-/-! ### Statements about the bar construction (scaffolding, nodes H.6-H.8) -/
-
-/-- **Node H.6: the length-zero term of the relative bar injects** (X l.8147-8151). Let
-`F : C → D` be strict and surjective on objects, `M` a right `D`-module in `δ ≥ 0` and `L` a
-left `D`-module whose restriction has relative bound zero over `C`. Then the comparison
-`M ⊗^L_C L → M ⊗^L_D L` is injective on `H_δ^0`.
-
-"Compute `M ⊗_{R^χ} K^χ` by the bar relative to `F'`. With `D` the cofiber of `F' → R^χ`, each
-normalized layer `(M ⊗_{F'} D^{⊗ n} ⊗_{F'} K^χ)[n]` is nonnegative. Indeed the `n` copies of `D`
-raise the bound by `n`, tensoring with `K^χ` preserves it, and `[n]` lowers it by `n`. It
-follows that length zero injects on `H_δ^0` into the realization."
-
-Proof: after replacing `D` by the equivalent category with the objects of `C`, the complex
-`M ⊗^L_D L` is filtered by the relative bar length, with layers as displayed. The quotient by
-the length-zero term is filtered by complexes in `δ ≥ 0`, so its `H_δ^{-1}` vanishes. -/
-theorem barTensor_restrict_injective_of_strict (F : DGFunctor C D)
-    (hsurj : Function.Surjective F.obj) (hF : F.IsStrict)
-    (M : D.RightModule) (hM : M.CohGE 0) (L : D.LeftModule)
-    (hL : (F.restrictLeft L).HasRelativeBound 0) :
-    ∃ Φ : GComplex.Hom (barTensor (F.restrictRight M) (F.restrictLeft L)) (barTensor M L),
-      (∀ (c : C.Obj) (m : (M.obj (F.obj c)).V) (x : (L.obj (F.obj c)).V),
-        Φ.f ((barPair (F.restrictRight M) (F.restrictLeft L) c).f (m ⊗ₜ x)) =
-          (barPair M L (F.obj c)).f (m ⊗ₜ x)) ∧
-      ∀ η ∈ (barTensor (F.restrictRight M) (F.restrictLeft L)).Hδ 0, Φ.mapH η = 0 → η = 0 := by
-  sorry
+/-! ### Restriction and composition (scaffolding, nodes H.7-H.8) -/
 
 /-- **Node H.7: restriction along a strict functor preserves relative bounds** (X l.8138-8139:
 "Induction along the strict map to `R̂₃` preserves the bound"). Stated for a module that is

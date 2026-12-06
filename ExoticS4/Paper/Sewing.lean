@@ -36,9 +36,9 @@ variable {k : Type} [Field k] [CharZero k]
 /-- **Vacuum sewing for a knot-bar sphere** (paper X, Part II; nodes II.5-II.21). -/
 structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂)
     (pin : MatchedPin k K.bars) where
-  /-- The fixed-decomposition filling map (F l.275-286) for this knot-bar sphere and its
-  chosen cut only. All required comparisons are enumerated in this structure (X l.8162-8171),
-  rather than assumed for arbitrary decompositions. -/
+  /-- Marked caps and the fixed-decomposition filling map for this oriented knot-bar sphere
+  at `K.cutY` (F l.275–286, X l.266–280). The derived comparisons below use this same face,
+  these same lifted cut objects and the marked positive torus insertions (X l.8162–8171). -/
   eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY
   /-- Sweep operators on `C(Y)` (Theorem F:4.4), used to define the localizations and the
   width (node II.5; X l.1984-2028). -/
@@ -106,9 +106,10 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   word `g` we use the paired sweep `P_g(u)` ... The denominator test is to substitute for
   `P_g(u)` the constant `p_g` given by the pinned squared trace"; the denominators are the
   polynomials in these values "that evaluate to a nonzero value", and `R` is localized at
-  them. Recorded for the denominators of degree one in a single word: for a scalar `c`
-  different from the pinned squared trace `tr ρ(g)²`, the image in `R` of `P_g - c` on the
-  vacuum is invertible on cohomology.
+  them. Recorded for the rational denominators of degree one in a single word (X l.2017-2024).
+  If the image of `c : ℚ` differs from the pinned squared trace `tr ρ(g)²`, the image of
+  `P_g - c` has a left inverse on vacuum cohomology. The joint polynomial test and geometric
+  localization are construction obligations (see `blueprint/spikes/U17.md`).
 
   The words are those in the image of one constituent group `BarGroups.piece i j` (free pair,
   link group, companion group) and the external circle with either orientation. On the
@@ -116,10 +117,10 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   so every word is used. -/
   pinned : ∀ (i : Fin 3) (g : K.bars.H i),
     ((∃ j, g ∈ (K.bars.incl i j).range) ∨ g = K.bars.ext i ∨ g = (K.bars.ext i)⁻¹) →
-    ∀ c : k, c ≠ (pin.ρ i g).val.trace ^ 2 →
+    ∀ c : ℚ, (c : k) ≠ (pin.ρ i g).val.trace ^ 2 →
       ∃ y z, (R.Hom pt pt).d y = 0 ∧
         (R.comp pt pt pt).f (y ⊗ₜ locEnd.f (sweeps.vacValue (extWord i g) -
-          c • eval.face.C.id eval.face.vacObj)) =
+          (c : k) • eval.face.C.id eval.face.vacObj)) =
         R.id pt + (R.Hom pt pt).d z
   /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
   capWord : sweeps.Word
