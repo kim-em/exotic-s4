@@ -390,6 +390,26 @@ theorem seamSixBundleChart_target : seamSixBundleChart.target = seamSixSet :=
         (baseEndAnnulus_zero_avoids hp.1)).elim
           (fun hb ↦ Or.inl ⟨hp, hb⟩) (fun hb ↦ Or.inr ⟨hp, hb⟩)⟩
 
+/-- The inverse half-turn chart retains the original bundle projection (X l.504–512). -/
+theorem seamSixBundleChart_symm_proj {q : ℂ × ℂ} (hq : q ∈ seamSixSet) :
+    BundleSpace.proj (seamSixBundleChart.symm q) = q.2 := by
+  rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr
+    (baseEndAnnulus_zero_avoids hq.1) with hA | hB
+  · have ht := (seamSixBlockAChart_target q).mpr ⟨hq, hA⟩
+    have he : seamSixBundleChart.symm q =
+        OpenGlue.inl bundleGlue (seamSixBlockAChart.symm q) :=
+      OpenGlue.partialHomeomorph_symm_left _ _ seamSix_agree seamSix_inj ht
+    rw [he]
+    exact (congrArg Prod.snd (seamSixBlockAChart_apply _)).symm.trans
+      (congrArg Prod.snd (seamSixBlockAChart.right_inv ht))
+  · have ht := (seamSixBlockBChart_target q).mpr ⟨hq, hB⟩
+    have he : seamSixBundleChart.symm q =
+        OpenGlue.inr bundleGlue (seamSixBlockBChart.symm q) :=
+      OpenGlue.partialHomeomorph_symm_right _ _ seamSix_agree seamSix_inj ht
+    rw [he]
+    exact (congrArg Prod.snd (seamSixBlockBChart_apply _)).symm.trans
+      (congrArg Prod.snd (seamSixBlockBChart.right_inv ht))
+
 /-- Seam 6 has the full half-turn collar range in `OSpace`. -/
 theorem seamSixChart_target_eq : seamSixChart.target = seamSixSet :=
   seamSixChart_target.trans seamSixBundleChart_target

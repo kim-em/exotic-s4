@@ -329,6 +329,79 @@ theorem slotFourSixChart_innerB (x : blockB) (ha : (x : ℂ × ℂ).1 ∈ nodeAn
   rw [h₁, h₂, seamSixBlockBChart_apply,
     nodeFrameB_innerB (baseEndAnnulus_zero_avoids hw).1 hf.le]
 
+/-- The inverse B node chart and the inverse half-turn chart agree after the
+positive radial rescaling on the inner node annulus (X l.509, 537–539). -/
+theorem slotFourSixChart_symm_inner {q : ℂ × ℂ} (ha : q.1 ∈ nodeAnnulus 0)
+    (hf : ‖q.1‖ < 3 / 2) (hw : q.2 ∈ baseEndAnnulus 0) :
+    slotFourSixChart.symm q =
+      seamSixChart.symm ((Real.sqrt ‖q.2‖ : ℂ) * q.1, q.2) := by
+  have ht : q ∈ slotFourSixChart.target := by
+    rw [slotFourSixChart_target]
+    exact ⟨ha, hw⟩
+  have hbt : q ∈ slotFourSixBundleChart.target := ht.1
+  rw [slotFourSixBundleChart, nodeBundleChart, OpenGlue.partialHomeomorph_target] at hbt
+  let z := ((Real.sqrt ‖q.2‖ : ℂ) * q.1, q.2)
+  rcases hbt with hA | hB
+  · let e := frameA 0 0 (fun w ↦ Complex.arg w / 2) nodeAngleBA_smooth
+    let x := e.symm q
+    have hx := e.map_target hA
+    have hx' := (nodeBlock_source blockA 0 (nodeSlotBaseA 0) _ nodeAngleBA_smooth x).mp hx
+    have he : nodeFrame 0 (fun w ↦ Complex.arg w / 2) x = q :=
+      (nodeBlock_apply blockA 0 (nodeSlotBaseA 0) _ nodeAngleBA_smooth x).symm.trans
+        (e.right_inv hA)
+    have hwx := congrArg Prod.snd he
+    change (x : ℂ × ℂ).2 = q.2 at hwx
+    have hr := nodeFrame_radius 0 (fun w ↦ Complex.arg w / 2) (x : ℂ × ℂ)
+    simp only [he, sub_zero] at hr
+    have hx6 := (seamSixBlockAChart_source x).mpr ⟨hr ▸ hf, hx'.2.2⟩
+    have hz : seamSixBlockAChart x = z := by
+      change seamSixBlockAChart x = ((Real.sqrt ‖q.2‖ : ℂ) * q.1, q.2)
+      rw [seamSixBlockAChart_apply, ← hwx, ← he]
+      exact Prod.ext (nodeFrameB_innerA (baseEndAnnulus_zero_avoids hx'.2.2).1
+        (hr ▸ hf.le)).symm rfl
+    have ht6 := hz ▸ seamSixBlockAChart.map_source hx6
+    have hi6 : seamSixBlockAChart.symm z = x := hz ▸ seamSixBlockAChart.left_inv hx6
+    have hnode : slotFourSixBundleChart.symm q = OpenGlue.inl bundleGlue x :=
+      OpenGlue.partialHomeomorph_symm_left _ _
+        (node_agree 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth
+          (fun h hn ↦ nodeFrameB_agree h hn))
+        (node_inj 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth (fun h hn ↦ nodeFrameB_agree h hn))
+        hA
+    have hseam : seamSixBundleChart.symm z = OpenGlue.inl bundleGlue x :=
+      (OpenGlue.partialHomeomorph_symm_left _ _ seamSix_agree seamSix_inj ht6).trans
+        (congrArg (OpenGlue.inl bundleGlue) hi6)
+    exact congrArg bundleOpenInclusion (hnode.trans hseam.symm)
+  · let e := frameB 0 0 (fun w ↦ oppositeNodeArg w / 2) nodeAngleBB_smooth
+    let x := e.symm q
+    have hx := e.map_target hB
+    have hx' := (nodeBlock_source blockB 0 (nodeSlotBaseB 0) _ nodeAngleBB_smooth x).mp hx
+    have he : nodeFrame 0 (fun w ↦ oppositeNodeArg w / 2) x = q :=
+      (nodeBlock_apply blockB 0 (nodeSlotBaseB 0) _ nodeAngleBB_smooth x).symm.trans
+        (e.right_inv hB)
+    have hwx := congrArg Prod.snd he
+    change (x : ℂ × ℂ).2 = q.2 at hwx
+    have hr := nodeFrame_radius 0 (fun w ↦ oppositeNodeArg w / 2) (x : ℂ × ℂ)
+    simp only [he, sub_zero] at hr
+    have hx6 := (seamSixBlockBChart_source x).mpr ⟨hr ▸ hf, hx'.2.2⟩
+    have hz : seamSixBlockBChart x = z := by
+      change seamSixBlockBChart x = ((Real.sqrt ‖q.2‖ : ℂ) * q.1, q.2)
+      rw [seamSixBlockBChart_apply, ← hwx, ← he]
+      exact Prod.ext (nodeFrameB_innerB (baseEndAnnulus_zero_avoids hx'.2.2).1
+        (hr ▸ hf.le)).symm rfl
+    have ht6 := hz ▸ seamSixBlockBChart.map_source hx6
+    have hi6 : seamSixBlockBChart.symm z = x := hz ▸ seamSixBlockBChart.left_inv hx6
+    have hnode : slotFourSixBundleChart.symm q = OpenGlue.inr bundleGlue x :=
+      OpenGlue.partialHomeomorph_symm_right _ _
+        (node_agree 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth
+          (fun h hn ↦ nodeFrameB_agree h hn))
+        (node_inj 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth (fun h hn ↦ nodeFrameB_agree h hn))
+        hB
+    have hseam : seamSixBundleChart.symm z = OpenGlue.inr bundleGlue x :=
+      (OpenGlue.partialHomeomorph_symm_right _ _ seamSix_agree seamSix_inj ht6).trans
+        (congrArg (OpenGlue.inr bundleGlue) hi6)
+    exact congrArg bundleOpenInclusion (hnode.trans hseam.symm)
+
+
 /-- The actual C-node projection reads the reciprocal outer coordinate of the
 rotating disk in the first slit, up to the positive base radius. -/
 theorem slotFiveSevenChart_innerA (x : blockA) (ha : (x : ℂ × ℂ).1 ∈ nodeAnnulus 2)

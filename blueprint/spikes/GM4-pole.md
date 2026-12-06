@@ -175,3 +175,35 @@ supported framed transport on every band. Each band still needs a
 comparison in the independently defined decorated syntax, with the full
 exterior and the actual endpoint readings. This is the local input shared
 with T4c; the global chain is their finite concatenation.
+
+## Placement with an arbitrary exterior collar
+
+In the straightened finite chart, take the meridian radius $r<\rho/4$ and
+a core of half-length at most $\rho/4$. Under the same translated
+inversion, the exterior $\lVert x\rVert\ge\rho$ of any shape reads inside
+the ball of radius $2/\rho$, and the active core reads outside that ball.
+When their planar coordinates coincide, the core therefore has strictly
+larger absolute depth. Its depth is positive in the first half and negative
+in the reversed second half, which gives the relative signs in MWW (3.1).
+The core also has no coincident projection with the exterior at the three
+cuts. The punctured coordinate map has positive Jacobian.
+
+On a specified compact exterior thickening the spatial extension from GM.2
+freezes every point of the lower-cut exterior on an open time neighbourhood
+of $[0,1]$. Its pullback agrees there with the stationary product,
+including normal values away from the carrier. The same correction fixes
+the whole short core. The two independently placed extensions paste by
+the physical seam of #581 when they read that common padded continuation.
+The coordinate change acts on the actual supplied exterior.
+
+The straightened chart still has to be identified with the actual spherical
+pole cylinder. These estimates control the short straight core and the
+compact exterior collar. They leave the connecting strands, their movie
+events and the signed comparison with the K.7 references open. Padded
+agreement of fully decorated readings and the common signed endpoint
+identifications remain independent obligations. In particular the ambient
+correction need only return the specified exterior and core, so the
+returning identification of a complete decorated reading must be checked
+separately. The statement in F 596–598 needs these realizations for general
+changes of chart. The fixed versus carried full-germ distinction above
+still applies.

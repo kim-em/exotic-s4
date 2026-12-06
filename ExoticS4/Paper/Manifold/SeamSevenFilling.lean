@@ -139,6 +139,41 @@ noncomputable def seamSevenWeightedChart : OpenPartialHomeomorph OSpace (ℂ × 
   OpenGlue.partialHomeomorph seamSevenWeightedUnfilled seamSevenWeightedFill
     seamSevenWeighted_agree seamSevenWeighted_inj
 
+private theorem seamSevenBeforeFill_symm_proj {q : ℂ × ℂ} (hf : q.1 ∉ punctures)
+    (hq : q ∈ seamSevenRegion) : BundleSpace.proj (seamSevenBeforeFill.symm q) = q.2 := by
+  rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr
+    (baseEndAnnulus_one_avoids hq.2) with hA | hB
+  · rw [seamSevenBeforeFill, stationaryRegionChart_symm_of_mem_baseA _ _ q hf hA hq]
+    rfl
+  · rw [seamSevenBeforeFill, stationaryRegionChart_symm_of_mem_baseB _ _ q hf hB hq]
+    rfl
+
+/-- Every point of the weighted C chart on the original bundle side projects
+to the C annulus, including on its overlap with the corner filling. -/
+theorem seamSevenWeightedChart_inl_base {x : BundleSpace}
+    (hx : OpenGlue.inl fillGlue x ∈ seamSevenWeightedChart.source) :
+    BundleSpace.proj x ∈ baseEndAnnulus 1 := by
+  rw [seamSevenWeightedChart, OpenGlue.partialHomeomorph_source] at hx
+  rcases hx with ⟨y, hy, he⟩ | ⟨y, _, he⟩
+  · have hxy := (OpenGlue.inl_eq_inl_iff.mp he).symm
+    subst y
+    have ht : seamSevenBeforeFill x ∈ seamSevenBeforeFill.target :=
+      seamSevenBeforeFill.map_source hy.1
+    have hq := ht
+    rw [seamSevenBeforeFill_target, seamSevenProductChart_target] at hq
+    rw [← seamSevenBeforeFill.left_inv hy.1, seamSevenBeforeFill_symm_proj hq.1.1
+      ⟨hq.1.2, hq.2⟩]
+    exact hq.2
+  · obtain ⟨hy, hxy⟩ := OpenGlue.inr_eq_inl_iff.mp he
+    have hα := (fillGlue_target_iff y).mp (hxy ▸ fillGlue.map_source hy)
+    have he' : x = fillGlue.symm y :=
+      (fillGlue.left_inv hy).symm.trans (congrArg fillGlue.symm hxy)
+    rw [he', fillGlue_symm_eq_seamSeven y hα]
+    change BundleSpace.proj (seamSevenBeforeFill.symm (fillInv y)) ∈ baseEndAnnulus 1
+    rw [seamSevenBeforeFill_symm_proj (fillInv_notMem_punctures y hα)
+      (fillInv_mem_seamSevenRegion y hα)]
+    exact fillInv_mem_C y hα
+
 /-- The exact weighted chart range before choosing an annular thickness for the collar. -/
 theorem seamSevenWeightedChart_target : seamSevenWeightedChart.target =
     {q | ‖q.1‖ < 1 / 4 ∧ ‖seamSevenOrbitValue q - 1‖ < 3 / 2 ∧ seamSevenOrbitValue q ≠ 2 ∧
