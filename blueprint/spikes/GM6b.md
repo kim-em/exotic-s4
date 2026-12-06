@@ -1,4 +1,4 @@
-VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings.
+VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings. Actual open-collar three-cap reassociation is proved below.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -62,3 +62,34 @@ preserved, both fillings are isotopic to their originals, and their full framed
 germs at the cut agree. The construction reuses finite supported ball-clearing
 motions, not a new motion-existence hypothesis. It does not assert sheet
 transversality after that motion or construct collars/roundings.
+
+## Three-cap check with overlapping collar extensions
+
+Use one ambient four-manifold after identifying the collars. Extend each cap's
+sheet through an open collar of its faces, including a neighborhood of the common
+surface. On the three-way overlap the three continuations must have the same
+zero set outside the input balls and the same ordered defining function. In the
+coordinates above they are all given by `u=0` and the defining function is `u`.
+On an open two-way overlap the same calculation uses the common face collar.
+
+To paste two extensions, take the union of the carriers in their domains and read
+the first defining function on its domain and the second on the rest. On the
+overlap either reading gives the same function on a neighborhood, so this
+piecewise formula is smooth near the union and keeps the rank-two differential.
+At a point of the common surface both intermediate pastes are defined on an open
+neighborhood of the point, and either final bracketing reads that same function.
+A closed input ball belongs to one cap and is wholly inside its extension
+domain. The original ball chart, link and dependent label are carried along as
+one entry. The two nested sums of entries are related by sum reassociation.
+
+VERDICT: PASS for actual three-cap assembly in a common ambient manifold from
+compatible open collar extensions, including labeled balls. Construction of those
+extensions from arbitrary cut fillings and comparison of different roundings at
+F 709–713 still require separate proofs. Agreement of the defining functions on
+the actual open overlaps is essential to this piecewise construction.
+
+[CollaredPasting](../../ExoticS4/Lib/Movie/CollaredPasting.lean) constructs both
+bracketings as actual `Filling`s. It derives global framedness and the radial input
+collars from the open continuation data, and obtains the stationary isotopy by
+matching the dependent links and labels across arbitrary enumerations of the
+original balls.

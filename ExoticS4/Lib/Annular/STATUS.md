@@ -110,12 +110,31 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   and constructs the natural degree-zero relabelling isomorphism `objAssocIso`
   (`objAssocIso_natural`) on `FoamCat` stacking, together with the parallel seam unit
   `seamUnit`.
+- `IdentityBandCut.lean` proves the coend comparison of X l.1752–1756 in the strict
+  self-gluing model. The coefficient `Hom(1ₚ ⋆ a, b ⋆ 1_q)` is isomorphic to the diagonal
+  disk bimodule by the horizontal unit laws, naturally for both actions. The induced
+  isomorphism of bigraded complexes takes the length-zero closure to its disk coefficient
+  and sends the collared identity to the disk identity. This applies to any supplied
+  `DGBicat`. The current `FoamCat` stacking associator is a relabelling isomorphism.
+  Supplying the horizontal dg actions and strict unit and associativity laws for a disk
+  model requires additional comparison and coherence proofs.
 - `CyclicRecut.lean` gives the two-bank closure of actual planar foam generators and arrows.
   `closeWeb_stack` and `closeSeam_map_stack` compare sewing both banks with stacking at one
   bank and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving
   the cut to the opposite bank, with inverse given by recutting again. The arc-level
   crossing counts at the two seams differ by a telescoping boundary term, so
   `winding_rotate` preserves the signed winding of each closed component.
+- `Hochschild/Functoriality.lean` transports the positive chain complex and the relative
+  quotient along dg functors. Transport respects the cyclic differential in every length,
+  both degrees, and the length-zero identity from the unit test. Inverse dg functors induce
+  quasi-isomorphisms.
+- `MatchingFoamCut.lean` applies the inverse reduced foam and `Arc₀` matching dg functors
+  of #357 on the noncrossing matching family. It transfers the scalar-identity property
+  to the actual foam Hom complexes and gives a quasi-isomorphism from their unreduced
+  cyclic complex to the normalized arc complex. `MatchingFoamCutModel.lean` packages this
+  as an `AnnularCutModel` for the algebraic matching foam cut. The S7b calculation in
+  `AnnularUnit.lean` now identifies the image of the empty foam identity with the scalar
+  generator of the zero-foot arc cut.
 
 ## Remaining construction and later external input
 
@@ -127,11 +146,12 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
    seam and supplies only a disk category, so that operation cannot be substituted
    for the annular category.
 2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
-   matching chains and prove it is a quasi-isomorphism (X l.3980–3993), starting from
-   the `FoamCat₀`–`Arc₀` normal form and dg comparison. Merged PR #191 proves an
-   injective graded realization `arcToFoam`. PR #338 establishes the matching normal form,
-   and PR #348 identifies the reduced homogeneous Hom modules. The comparison as dg
-   categories is being assembled in PR #357. No `AnnularCutModel` instance is asserted yet.
+   matching chains and prove it is a quasi-isomorphism (X l.3980–3993). The comparison
+   of the reduced matching FoamCat and Arc₀ dg categories is merged in #357, and
+   `matchingFoamCutModel` gives the comparison on their cyclic cut complexes. Connecting
+   the geometric Hom to the matching foam cut still requires geometric cut invariance,
+   the passage from the strict disk trace to the matching generators, and identification
+   of the full normalized tensor bar with the homogeneous cyclic presentation.
 3. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
    embedding and maximal-length cycle bound, X l.3996–4012. They remain external;
    this additional input is not a field or prerequisite of `AnnularCutModel`.
