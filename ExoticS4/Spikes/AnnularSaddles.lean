@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
 public import ExoticS4.Lib.Annular.RelativeChains
+public import ExoticS4.Lib.Homological.Hochschild.SlotProjection
 
 /-! # Matching foams in the annular cyclic word
 
@@ -242,5 +243,47 @@ theorem normalized_boundary :
     (boundary_one (dottedReverse P hT) (flipLetter P hT false) (Nat.zero_lt_succ 0))).trans ?_
   simp only [map_sub, nested_face P hT, adjacent_face P hT]
   rfl
+
+/-- The reverse saddle with its target written at the original matching
+(X 3987–3996, 4454–4457). -/
+def oppositeLetter : (s : Bool) →
+    Arrow (Gl2.Annular.matchingDisk hT adjacent) (side (!s)) (side s)
+  | false => flipLetter P hT true
+  | true => flipLetter P hT false
+
+/-- The product of opposite saddles at either matching is the sum of the two
+singly dotted identities after reduction (X 3987–3996). -/
+theorem flip_pair (s : Bool) :
+    (flipLetter P hT s).comp (oppositeLetter P hT s) =
+      place P hT s s 2 (dotFoam P s p₀ + dotFoam P s p₂) := by
+  cases s
+  · exact (place_fuse P hT (flipFoam P false) (flipFoam P true)).trans
+      (congrArg (place P hT false false 2) (Subtype.ext (saddle_pair P false true)))
+  · exact (place_fuse P hT (flipFoam P true) (flipFoam P false)).trans
+      (congrArg (place P hT true true 2) (Subtype.ext (saddle_pair P true false)))
+
+/-- The maximal-length word of weight two at the indicated marked matching (X 4001–4007). -/
+def undottedPairWord (s : Bool) : Word (Gl2.Annular.matchingDisk hT adjacent) :=
+  let C := Gl2.Annular.matchingDisk hT adjacent
+  cyclic C (⟨0, C.id (side s), C.id_deg (side s)⟩ : Arrow C (side s) (side s))
+    (.cons (flipLetter P hT s) (Nat.zero_lt_succ 0)
+      (.cons (oppositeLetter P hT s) (by cases s <;> exact Nat.zero_lt_succ 0)
+        (Path.nil (C := C) (side s))))
+
+/-- The first internal faces of both weight-two maximal-length words are the
+negative saddle products, with the matching identity still in the cyclic slot
+(X 3992–4007). -/
+theorem undottedPair_internal_face (s : Bool) :
+    let C := Gl2.Annular.matchingDisk hT adjacent
+    projectSlots (fun slots => (slots.take 2).map Prod.snd = [0, 2])
+        (boundary C (tensor C (undottedPairWord P hT s))) =
+      -tensor C (cyclic C (⟨0, C.id (side s), C.id_deg (side s)⟩ : Arrow C (side s) (side s))
+        (.cons (place P hT s s 2 (dotFoam P s p₀ + dotFoam P s p₂)) (Nat.zero_lt_succ 1)
+          (Path.nil (C := C) (side s)))) := by
+  let C := Gl2.Annular.matchingDisk hT adjacent
+  simpa only [undottedPairWord, flip_pair] using
+    (first_internal_face (⟨0, C.id (side s), C.id_deg (side s)⟩ : Arrow C (side s) (side s)) rfl
+      (flipLetter P hT s) rfl (oppositeLetter P hT s) (by cases s <;> rfl)
+      (Path.nil (C := C) (side s)))
 
 end ExoticS4.Spikes.AnnularSaddles

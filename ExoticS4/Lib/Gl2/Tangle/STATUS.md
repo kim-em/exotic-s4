@@ -760,6 +760,14 @@ degree-zero foam Hom vanishes in both directions. This rules out all four
 forbidden entries in the reconstructed representatives. Signed cross-word
 normalization and the equal-grade component comparison are separate steps.
 
+For MWW Proposition 3.13 (lines 686–694), `R3EqualGrade.lean` gives a common
+indexing of front and back by physical smoothing labels. Reversing the two
+external signs negates the external grade in these labels. Twelve source and
+target pairs can contribute to the equal-grade part of a degree-zero map.
+They have the same internal smoothing and the same external turnback count.
+The remaining check compares the coefficients of the actual normalized maps
+in these coordinates.
+
 MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
 Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
 Definition 3.6 (lines 466–473).
