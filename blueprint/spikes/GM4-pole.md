@@ -104,3 +104,43 @@ sweep-around and obtains identity through Theorem 1.1. This is the signed
 descent statement needed to discard the choice of pole path. The supported
 shell still carries its relative winding on the fixed annulus.
 [Morrison, Walker and Wedrich, §4.2](https://arxiv.org/abs/1907.12194).
+
+## Lean comparison input
+
+For a supplied moving pole, the fixed-frame reading is the projection of the
+whole product cylinder in the complement of the pole graph. A change of
+axes along the same pole path preserves the carrier and ordered defining
+equation under a time-preserving diffeomorphism. At any common endpoint
+frame that diffeomorphism fixes the whole still.
+
+There is a small positive meridian disk through each point of the actual
+framed link. For its based contraction, move the pole in disk coordinates
+along `(1-s)(1,0) + s(cos(2πt), sin(2πt))`. The link is met exactly at
+`(s,t) = (1/2,1/2)`. The differential of the disk coordinates there is
+diagonal with entries `-2` and `-π`, so the normal determinant is positive
+with the contraction coordinate first. This supplies the local geometry
+of the passage through infinity in MWW Lemma 4.11. For the round model
+above, an explicit disk is
+`v ↦ ((1 - |v|²)/(1 + |v|²), 2v/(1 + |v|²))` in the `(z,w)`
+coordinates. On its unit boundary the pole is `(0,v)`, exactly the path
+`R_t(0,1)` when `v = exp(2πit)`. At the center the `w)-differential is
+`2 id`, in the positive normal orientation.
+
+When the chart fixes the spherical link pointwise, pulling the fixed
+spherical frame into the moving chart gives the original normal equation
+composed with the chart motion. The carried frame gives the time-independent
+equation in those coordinates. The two carriers coincide and the normal
+equations agree at both ends of a closed chart path. F 1756–1762 uses the
+unframed movie and the boundary framing shifts for the signed comparison.
+The exact identification with the signed front transfer and reversed back
+transfer remains a geometric movie-reading input to `collarTurn_eval_eq_id`.
+Its only K.7 algebra input is `TransferPair.IdentityLaw` for that pair and
+the same event evaluator. The reverse-oriented comparison uses cancellation
+for the actual reversed movie.
+
+The finite Design B comparison uses an open overlap condition on pairs of
+times along the chosen path. Monotone subdivision then supplies one
+supported framed transport on every band. Each band still needs a
+comparison in the independently defined decorated syntax, with the full
+exterior and the actual endpoint readings. This is the local input shared
+with T4c; the global chain is their finite concatenation.

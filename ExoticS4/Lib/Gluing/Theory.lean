@@ -193,13 +193,13 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
       (caps.pos.obj face.vacObj).deg 0 0
   /-- Transverse representatives and integral lifts on the chosen closed manifold. -/
   transverseReading : MarkedCutCaps.HasReadings L o cut thom
-  evalFilling_isotopic : ∀ F F', F.Isotopic F' →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+  evalFilling_isotopic : ∀ F F' (ε : ℤˣ), F.SignedIsotopy L.algebra.grade F' ε →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (G : BallFilling L.algebra.H (F.link i))
-    (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
-    L.algebra.ev G = F.label i →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+    (F' : Filling L.algebra.H X o (SurfaceData.empty X)) (ε : ℤˣ), G.IsInUnitBall →
+    F.SignedSubst L.algebra.grade i G F' ε → L.algebra.ev G = F.label i →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (v w : L.algebra.H (F.link i)),
     caps.evaluate transverseReading (F.updateLabel i (v + w)) =

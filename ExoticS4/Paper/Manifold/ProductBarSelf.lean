@@ -241,6 +241,31 @@ private theorem selfArcChart_symm_zero :
   change Circle.exp (Real.pi / 3 * (externalHeightDiffeomorph 0).val) = 1
   simp
 
+/-- At any collar level, the torus projection keeps the longitudinal parameter
+and rotates the transverse coordinate by the prescribed angle (X l.626–632). -/
+theorem selfCuffCollar_torus (horizontal : Bool) (u : Circle) (s : ℝ) :
+    (selfCuffCollar horizontal (u, s)).val.val.1 =
+      (selfAxes horizontal).symm
+        (u, Circle.exp ((Real.pi / 3) * (externalHeightDiffeomorph s).val)) := by
+  let q : Circle × selfArc := (u, selfArcChart.symm (externalHeightDiffeomorph s))
+  let f := selfFoot horizontal q
+  have hp := congrArg Prod.fst
+    (signedSheetDiffeomorph_symm_apply_val _ (sheetSign_sq horizontal) f)
+  rw [selfCuffCollar, PartialDiffeomorph.coe_trans]
+  simp only [Function.comp_apply, PartialDiffeomorph.coe_subtypeVal]
+  change (toSelfStrip horizontal q).val.val.val.1 = _
+  exact hp
+
+/-- The self cuff annuli lie outside the radial change near the puncture. -/
+theorem selfCuffCollar_radius_gt (horizontal : Bool) (u : Circle) (s : ℝ) :
+    3 / 2 < torusRadiusSq (selfCuffCollar horizontal (u, s)).val.val.1 := by
+  let p := selfCuffCollar horizontal (u, s)
+  have hp : p ∈ (selfStrip horizontal : Set RoundedBoundary) :=
+    (selfCuffCollar_target horizontal) ▸ (selfCuffCollar horizontal).map_source (by simp)
+  have h := coordRadius_gt (selfDirection horizontal ⟨p, hp⟩)
+  change 3 / 2 < torusRadiusSq (selfAxes horizontal p.val.val.1) at h
+  rwa [coordRadius] at h
+
 private theorem selfCuff_torus (horizontal : Bool) (u : Circle) :
     (selfCuff horizontal u).val.val.1 = (selfAxes horizontal).symm (u, 1) := by
   let q : Circle × selfArc := (u, selfArcChart.symm (externalHeightDiffeomorph 0))
