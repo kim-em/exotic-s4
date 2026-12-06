@@ -142,6 +142,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridRegionSampling
 import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
@@ -607,6 +608,7 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SignedModelPlacement
 import ExoticS4.Lib.Movie.SlabPasting
 import ExoticS4.Lib.Movie.SlabProductConstruction
 import ExoticS4.Lib.Movie.SlabRealization
