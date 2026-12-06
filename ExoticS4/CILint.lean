@@ -1148,6 +1148,7 @@ import ExoticS4.Paper.Characters.FilledKnotFamily
 import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
+import ExoticS4.Paper.Characters.FixedKnotsAtPin
 import ExoticS4.Paper.Characters.FreePairConstancy
 import ExoticS4.Paper.Characters.FreePairTrace
 import ExoticS4.Paper.Characters.Galois
