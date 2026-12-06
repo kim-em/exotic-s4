@@ -283,6 +283,10 @@ def externalHeightDiffeomorph : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓘(ℝ, ℝ)⟯ e
       Real.contDiffAt_tan.mpr (Real.cos_pos_of_mem_Ioo (scaledAngle_mem t)).ne'
     exact ht.comp_contMDiffAt hθ.contMDiffAt
 
+/-- The normal coordinate uses the rescaled arctangent. -/
+theorem externalHeightDiffeomorph_val (s : ℝ) :
+    (externalHeightDiffeomorph s).val = Real.arctan s / (Real.pi / 2) := by rfl
+
 @[simp] theorem externalHeightDiffeomorph_zero_val : (externalHeightDiffeomorph 0).val = 0 := by
   change Real.arctan 0 / (Real.pi / 2) = 0
   simp
@@ -320,31 +324,39 @@ theorem externalCuffCollar_height (u : Circle) (s : ℝ) :
   simp only [Function.comp_apply, PartialDiffeomorph.coe_subtypeVal]
   rfl
 
-private theorem externalCuffCollar_torus (u : Circle) (s : ℝ) :
-    (externalCuffCollar (u, s)).val.val.1 =
-      (punctureDiskHomeomorph.symm (hoopInDisk (u, externalHeightDiffeomorph s))).val := by
+/-- At every collar height the torus projection is radial in the half-angle disk.
+The radius and the external cuff angle are read separately (X l.624–632, l.650–656). -/
+theorem externalCuffCollar_disk (u : Circle) (s : ℝ) :
+    ∃ z : roundDiskOpen,
+      z.val = Real.sqrt (1 / 2 + (externalHeightDiffeomorph s).val ^ 2) • (u : ℂ) ∧
+        (externalCuffCollar (u, s)).val.val.1 = (punctureDiskDiffeomorph.symm z).val := by
+  refine ⟨hoopInDisk (u, externalHeightDiffeomorph s), rfl, ?_⟩
   rw [externalCuffCollar, PartialDiffeomorph.coe_trans]
   simp only [Function.comp_apply, PartialDiffeomorph.coe_subtypeVal]
-  rfl
+  change (stripPoint (u, externalHeightDiffeomorph s)).val.val.val.1 = _
+  exact congrArg Subtype.val (punctureDiskDiffeomorph_symm_apply
+    (hoopInDisk (u, externalHeightDiffeomorph s))).symm
 
 /-- The torus coordinate retraces the same radius on the two sides of the external
 cuff (X l.750–756). -/
 theorem externalCuffCollar_torus_neg (u : Circle) (s : ℝ) :
     (externalCuffCollar (u, -s)).val.val.1 = (externalCuffCollar (u, s)).val.val.1 := by
-  rw [externalCuffCollar_torus, externalCuffCollar_torus]
-  apply congrArg (fun w ↦ (punctureDiskHomeomorph.symm w).val)
-  apply Subtype.ext
-  change hoopRadius (Real.arctan (-s) / (Real.pi / 2)) • (u : ℂ) =
-    hoopRadius (Real.arctan s / (Real.pi / 2)) • (u : ℂ)
-  simp [hoopRadius, Real.arctan_neg, neg_div]
+  obtain ⟨p, hp, hpu⟩ := externalCuffCollar_disk u (-s)
+  obtain ⟨q, hq, hqu⟩ := externalCuffCollar_disk u s
+  have hpq : p = q := by
+    apply Subtype.ext
+    rw [hp, hq]
+    simp [externalHeightDiffeomorph_val, Real.arctan_neg, neg_div]
+  rw [hpu, hqu, hpq]
 
 /-- The angular basepoint of the external cuff projects to the real half-angle ray
 (X l.750–753). -/
 theorem externalCuffCollar_one_torus_snd (s : ℝ) :
     (externalCuffCollar (1, s)).val.val.1.2 = (-1 : Circle) := by
-  rw [externalCuffCollar_torus]
+  obtain ⟨z, hz, hz'⟩ := externalCuffCollar_disk 1 s
+  rw [hz', punctureDiskDiffeomorph_symm_apply]
   apply punctureDiskHomeomorph_symm_snd_of_im_zero
-  change (hoopRadius (externalHeightDiffeomorph s).val • ((1 : Circle) : ℂ)).im = 0
+  rw [hz]
   simp [Complex.real_smul]
 
 /-- The actual smooth external cuff, at height zero on the rounded boundary
