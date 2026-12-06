@@ -17,6 +17,7 @@ import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.Normalization
 import ExoticS4.Lib.Annular.OrientedCore
 import ExoticS4.Lib.Annular.PlanarStack
+import ExoticS4.Lib.Annular.RealizationProjection
 import ExoticS4.Lib.Annular.ReducedBand
 import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.Annular.UnreducedChains
@@ -29,9 +30,12 @@ import ExoticS4.Lib.ArcGroup.CurrentLaplacian
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.Reduction.AmitsurToDeRham
 import ExoticS4.Lib.ArcGroup.Reduction.ArcKernel
 import ExoticS4.Lib.ArcGroup.Reduction.CochainPullback
+import ExoticS4.Lib.ArcGroup.Reduction.ComparisonNaturality
 import ExoticS4.Lib.ArcGroup.Reduction.CoordinateShear
+import ExoticS4.Lib.ArcGroup.Reduction.FiniteDeRhamComparison
 import ExoticS4.Lib.ArcGroup.Reduction.Fixed
 import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
 import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
@@ -45,6 +49,7 @@ import ExoticS4.Lib.ArcGroup.Reduction.KernelCoordinates
 import ExoticS4.Lib.ArcGroup.Reduction.KernelResolution
 import ExoticS4.Lib.ArcGroup.Reduction.KernelRotation
 import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
+import ExoticS4.Lib.ArcGroup.Reduction.RegularShear
 import ExoticS4.Lib.ArcGroup.Reduction.RotationInvariants
 import ExoticS4.Lib.ArcGroup.Reduction.RotationWeights
 import ExoticS4.Lib.ArcGroup.Reduction.Shapiro
@@ -110,6 +115,7 @@ import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
+import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
@@ -118,6 +124,7 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
 import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
 import ExoticS4.Lib.Gl2.Tangle.MatchingSingle
 import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
+import ExoticS4.Lib.Gl2.Tangle.MatchingTransfer
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.MorseGeneration
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
@@ -214,6 +221,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveSchurCorner
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
@@ -263,6 +271,7 @@ import ExoticS4.Lib.Homological.DGCat.BarMapRight
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.Yoneda
+import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.Filtration
 import ExoticS4.Lib.Homological.GComplex
 import ExoticS4.Lib.Homological.GComplexInverse
@@ -465,6 +474,7 @@ import ExoticS4.Lib.Movie.FlagImplicitJets
 import ExoticS4.Lib.Movie.FlagJetPullback
 import ExoticS4.Lib.Movie.FlagMultijetPerturbation
 import ExoticS4.Lib.Movie.FlagReducedJets
+import ExoticS4.Lib.Movie.FlagSquaredSeparation
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
 import ExoticS4.Lib.Movie.FramedBranchModels
@@ -521,6 +531,7 @@ import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabs
 import ExoticS4.Lib.Movie.RelativeCutExistence
 import ExoticS4.Lib.Movie.RelativeSmoothing
+import ExoticS4.Lib.Movie.RelativeTube
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
@@ -559,6 +570,7 @@ import ExoticS4.Lib.Strict.BarShuffleUnit
 import ExoticS4.Lib.Strict.BarTensorShuffle
 import ExoticS4.Lib.Strict.BarTensorShuffleAssoc
 import ExoticS4.Lib.Strict.BarTensorShuffleUnit
+import ExoticS4.Lib.Strict.BarTransferSigns
 import ExoticS4.Lib.Strict.BarUnit
 import ExoticS4.Lib.Strict.Bimodule
 import ExoticS4.Lib.Strict.BimoduleTwist
@@ -571,8 +583,13 @@ import ExoticS4.Lib.Strict.Hochschild
 import ExoticS4.Lib.Strict.LowerWidth
 import ExoticS4.Lib.Strict.NatTrans
 import ExoticS4.Lib.Strict.QGraded
+import ExoticS4.Lib.Strict.QTransfer
+import ExoticS4.Lib.Strict.RelativeCategory
+import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideOperations
+import ExoticS4.Lib.Strict.SlideTransfer
 import ExoticS4.Lib.Strict.TorusBandAcceptance
 import ExoticS4.Lib.Strict.TorusBandBarAcceptance
 import ExoticS4.Lib.Strict.TorusBandObstruction
@@ -580,6 +597,7 @@ import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
 import ExoticS4.Lib.Strict.TraceBoundary
 import ExoticS4.Lib.Strict.TraceComplex
+import ExoticS4.Lib.Strict.TraceConeIdentity
 import ExoticS4.Lib.Strict.TraceFubini
 import ExoticS4.Lib.Strict.TraceGrading
 import ExoticS4.Lib.Strict.TraceInternal
@@ -636,6 +654,7 @@ import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
+import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
 import ExoticS4.Paper.Manifold.FiberGeneration
 import ExoticS4.Paper.Manifold.FiberMeridians
@@ -652,6 +671,8 @@ import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
+import ExoticS4.Paper.Manifold.NodeSlotCoordinates
+import ExoticS4.Paper.Manifold.NodeSlots
 import ExoticS4.Paper.Manifold.OSpaceBundleRel
 import ExoticS4.Paper.Manifold.OSpaceGeneration
 import ExoticS4.Paper.Manifold.OSpaceVanKampen
@@ -665,7 +686,11 @@ import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
 import ExoticS4.Paper.Manifold.PathSquare
+import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCircuits
+import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.ProductBarPuncture
+import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
@@ -676,6 +701,8 @@ import ExoticS4.Paper.Manifold.SeamBarAttachment
 import ExoticS4.Paper.Manifold.SeamBarCollars
 import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamSeven
+import ExoticS4.Paper.Manifold.SeamSevenCable
+import ExoticS4.Paper.Manifold.SeamSevenFilling
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
