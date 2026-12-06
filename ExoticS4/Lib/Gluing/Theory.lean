@@ -542,6 +542,18 @@ structure SignedBallMarking [Field k] {T : Gl2DiskTheory k} (U : CoherentDiskAlg
     label ℓ (L.algebra.ev B) =
       evaluator.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
 
+/-- The ordinary unary ball carries the actual signed map on reduced link homology.
+This is the coefficient comparison available to a signed disk-to-face cylinder
+(F l.1272–1302). -/
+theorem SignedBallMarking.cylinder [Field k] {T : Gl2DiskTheory k}
+    {U : CoherentDiskAlgebra k T} {L : LasagnaTheory k} (M : SignedBallMarking U L)
+    {a b : FramedLink} (c : Movie.SphericalCobordism a b)
+    (v : ∀ i, L.algebra.H (c.filling.link i)) :
+    M.label b (L.algebra.ev { c.filling with label := v }) =
+      M.evaluator.signed.cobordismMap c
+        (c.input ▸ M.label _ (v ⟨0, by have := c.one; omega⟩)) := by
+  exact (M.ball_eq _).trans (M.evaluator.cylinder_eq c (fun i => M.label _ (v i)))
+
 /-- Reordering the actual ordinary inputs has the Koszul sign read from their disk
 degrees. This follows by applying the same marking on both sides (F l.1283–1302). -/
 theorem SignedBallMarking.reindex_ball [Field k] {T : Gl2DiskTheory k}
