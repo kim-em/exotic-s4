@@ -193,13 +193,13 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
       (caps.pos.obj face.vacObj).deg 0 0
   /-- Transverse representatives and integral lifts on the chosen closed manifold. -/
   transverseReading : MarkedCutCaps.HasReadings L o cut thom
-  evalFilling_isotopic : ∀ F F', F.Isotopic F' →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+  evalFilling_isotopic : ∀ F F' (ε : ℤˣ), F.SignedIsotopy L.algebra.grade F' ε →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (G : BallFilling L.algebra.H (F.link i))
-    (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
-    L.algebra.ev G = F.label i →
-    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
+    (F' : Filling L.algebra.H X o (SurfaceData.empty X)) (ε : ℤˣ), G.IsInUnitBall →
+    F.SignedSubst L.algebra.grade i G F' ε → L.algebra.ev G = F.label i →
+    caps.evaluate transverseReading F = ((ε : ℤ) : k) • caps.evaluate transverseReading F'
   evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (v w : L.algebra.H (F.link i)),
     caps.evaluate transverseReading (F.updateLabel i (v + w)) =
@@ -289,7 +289,7 @@ noncomputable abbrev ClosedEvaluation.V [Field k] {L : LasagnaTheory k} {X : Clo
 spatial disk algebra. Only a dg shadow is recorded: the disk turn (F l.1455-1546) as a dg
 functor that is a quasi-equivalence on morphisms. The homotopy-coherent action of framed little
 disks and of three-balls with exterior tangles has no statement in the present library. -/
-structure CoherentDiskAlgebra (k : Type) [Field k] (T : FunctorialGl2Theory k) where
+structure CoherentDiskAlgebra (k : Type) [Field k] (T : Gl2DiskTheory k) where
   /-- The disk turn by one pair of endpoints. -/
   turn : ∀ m : ℕ, DGCat.DGFunctor (T.disk m) (T.disk m)
   turn_ff : ∀ m, (turn m).IsQuasiFullyFaithful
@@ -359,7 +359,7 @@ with precisely the comparisons used in X. F l.284-286 explicitly separates the
 fixed-decomposition filling map from comparisons between decompositions. -/
 structure DerivedGluingTheory (k : Type) [Field k] where
   /-- The local undeformed gl₂ theory. -/
-  gl2 : FunctorialGl2Theory k
+  gl2 : Gl2DiskTheory k
   /-- The coherent disk algebra (dg shadow). -/
   disks : CoherentDiskAlgebra k gl2
   /-- The ordinary lasagna module. -/

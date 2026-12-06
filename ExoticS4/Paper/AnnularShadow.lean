@@ -18,7 +18,7 @@ namespace ExoticS4.AnnularComparison
 
 open Gl2.Tangle
 
-variable {k : Type} [Field k] {T : FunctorialGl2Theory k} {A : AnnularTheory k}
+variable {k : Type} [Field k] {T : Gl2DiskTheory k} {A : AnnularTheory k}
 
 /-- Positive and negative single cores are distinct in every comparison that
 retains winding and the rank of the degree-zero identity (X l.1765, 1786–1795). -/

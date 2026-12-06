@@ -116,12 +116,43 @@ private def selfSheet (horizontal : Bool) :
 def roundedPants (horizontal : Bool) : Opens (signedSheet (sheetSign horizontal)) :=
   (slitCut horizontal).comap ⟨selfSheet horizontal, (selfSheet horizontal).continuous⟩
 
+/-- A point in the signed sheet is in its pants exactly when it misses the self cuff. -/
+theorem mem_roundedPants (horizontal : Bool) (x : signedSheet (sheetSign horizontal)) :
+    x ∈ roundedPants horizontal ↔ x.val ∉ range (selfCuff horizontal) := by
+  rw [mem_range_selfCuff, and_iff_right x.property]
+  change (selfAxes horizontal (selfSheet horizontal x).val).2 ≠ 1 ↔ _
+  simp only [selfSheet, signedSheetDiffeomorph_apply_val]
+
+/-- The complement of the self cuff in its signed sheet is the punctured cylinder. -/
+def roundedPantsCylinder (horizontal : Bool) :
+    roundedPants horizontal ≃ₘ⟮𝓡 2, torusModel⟯ puncturedCylinder :=
+  ((selfSheet horizontal).subtype (fun _ ↦ Iff.rfl)).trans
+    ((cutTorusDiffeomorph.subtype (slit_cut_iff horizontal)).symm.trans
+      (slitPuncturedCylinder horizontal))
+
 /-- The complement of the self cuff in its signed sheet has smooth planar coordinates. -/
 def roundedPantsDiffeomorph (horizontal : Bool) :
     roundedPants horizontal ≃ₘ⟮𝓡 2, 𝓘(ℝ, ℂ)⟯ StandardMarking.planarPants :=
-  ((selfSheet horizontal).subtype (fun _ ↦ Iff.rfl)).trans
-    (((cutTorusDiffeomorph.subtype (slit_cut_iff horizontal)).symm.trans
-      (slitPuncturedCylinder horizontal)).trans puncturedCylinderDiffeomorph)
+  (roundedPantsCylinder horizontal).trans puncturedCylinderDiffeomorph
+
+/-- The cylinder coordinates are the torus coordinates read after the smooth radial opening. -/
+theorem roundedPantsCylinder_coords (horizontal : Bool) (x : roundedPants horizontal) :
+    let q := (roundedPantsCylinder horizontal x).val
+    (q.1, q.2.val) =
+      selfAxes horizontal (cutTorusDiffeomorph.symm (selfSheet horizontal x.val)).val := by
+  rfl
+
+/-- The cylinder coordinates on the self collar agree with the torus projection. -/
+theorem roundedPantsCylinder_self (horizontal : Bool) (x : roundedPants horizontal)
+    (u : Circle) (s : ℝ) (hx : x.val.val = selfCuffCollar horizontal (u, s)) :
+    let q := (roundedPantsCylinder horizontal x).val
+    (q.1, q.2.val) = (u, Circle.exp ((Real.pi / 3) * (externalHeightDiffeomorph s).val)) := by
+  dsimp only
+  rw [roundedPantsCylinder_coords, cutTorusDiffeomorph_symm_val_of_gt]
+  · simp only [selfSheet, signedSheetDiffeomorph_apply_val, hx, selfCuffCollar_torus,
+      Diffeomorph.apply_symm_apply]
+  · simp only [selfSheet, signedSheetDiffeomorph_apply_val, hx]
+    exact (by norm_num : (1 : ℝ) < 3 / 2).trans (selfCuffCollar_radius_gt horizontal u s)
 
 private theorem roundedPantsNonempty (horizontal : Bool) : Nonempty (roundedPants horizontal) :=
   (roundedPantsDiffeomorph horizontal).toEquiv.nonempty
@@ -137,6 +168,12 @@ def roundedPantsChart (horizontal : Bool) :
     (PartialDiffeomorph.subtypeVal _ ∞ _ (roundedPantsNonempty horizontal)).symm).trans
     (roundedPantsDiffeomorph horizontal).toPartialDiffeomorph).trans
       (PartialDiffeomorph.subtypeVal _ ∞ StandardMarking.planarPants inferInstance)
+
+/-- The ambient pants chart evaluates to the planar coordinate on the signed sheet. -/
+theorem roundedPantsChart_apply (horizontal : Bool) (x : roundedPants horizontal) :
+    roundedPantsChart horizontal x.val.val = (roundedPantsDiffeomorph horizontal x).val := by
+  simp [roundedPantsChart, PartialDiffeomorph.subtypeVal_symm_apply _ _ x.val.property,
+    PartialDiffeomorph.subtypeVal_symm_apply _ _ x.property, Diffeomorph.toPartialDiffeomorph]
 
 theorem roundedPantsChart_target (horizontal : Bool) :
     (roundedPantsChart horizontal).target = PantsShear.pants := by
