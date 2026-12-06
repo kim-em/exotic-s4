@@ -23,7 +23,10 @@ namespace ExoticS4.Movie
 open Set Metric Filter
 open scoped Manifold ContDiff Topology
 
-variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
+section General
+
+variable {X : Type} [TopologicalSpace X] [ChartedSpace E4 X] [IsManifold (𝓡 4) ∞ X]
+  {H : FramedLink → Type} {o : TauCeti.Manifold.Orientation (𝓡 4) X (Fin 4)}
   {c : SurfaceData X}
 
 /-- A specified ambient motion realizes exactly the existing filling-isotopy relation.
@@ -43,6 +46,16 @@ def BallSupportedChange (F G : Filling H X o c) : Prop :=
     ∃ (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) (e : Fin F.n ≃ Fin G.n),
       RealizesMotion F G Φ e ∧
         ∀ t, ∀ x ∉ β '' ball (0 : E4) 1, Φ (t, x) = x
+
+/-- Forget only the recorded choice of ambient motion. -/
+theorem RealizesMotion.isotopic {F G : Filling H X o c}
+    {Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X} {e : Fin F.n ≃ Fin G.n}
+    (h : RealizesMotion F G Φ e) : F.Isotopic G := ⟨Φ, e, h⟩
+
+end General
+
+variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
+  {c : SurfaceData X}
 
 /-- F l.596-601: the actual image filling under an ambient motion. Its link and label
 are read in the transported chart, so neither needs a new choice or identification. -/
@@ -65,11 +78,6 @@ theorem realizesMotion_move (F : Filling H X o c) (Φ : TauCeti.Diffeotopy (𝓡
   refine ⟨⟨univ, isCompact_univ, fun _ _ hx => (hx (mem_univ _)).elim⟩,
     fun _ => rfl, fun _ => Eventually.of_forall fun _ => rfl, rfl, ?_⟩
   exact Eventually.of_forall fun x => congrArg F.surface.f (Φ.final.symm_apply_apply x)
-
-/-- Forget only the recorded choice of ambient motion. -/
-theorem RealizesMotion.isotopic {F G : Filling H X o c}
-    {Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X} {e : Fin F.n ≃ Fin G.n}
-    (h : RealizesMotion F G Φ e) : F.Isotopic G := ⟨Φ, e, h⟩
 
 /-- Every intermediate image is isotopic to the original filling (F l.596-601). -/
 theorem isotopic_move (F : Filling H X o c) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) :

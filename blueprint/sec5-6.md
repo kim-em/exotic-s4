@@ -326,12 +326,12 @@ here.
 
 **Theorem 6.8** (X l.3742-3788), the part used: existence of a map `W^red → N ⊗^L_R K`
 preserving the vacuum. Lean: `VacuumSewing.vert`, the composite on cohomology of
-`prop_6_5`, `locMid` (Lemma 6.6) and `vertA`, with `vert_torus` recording the value on the
-torus classes. The proof inverts the equivalence of Lemma 6.6; on cohomology the direction is
-immaterial. The only claim about elements is "All intermediate forward maps use the unit on
-the vacuum entry" (X l.3775), one sentence; what Theorem 1.2 needs is the value on the class
-of `j` torus pairs (X l.8162-8171), which is the field `vert_torus` and is not derived in the
-paper beyond that sentence.
+`prop_6_5`, `extendD`, `undoLocMid` (Lemma 6.6) and `vertFromMid`, with `vert_torus` recording the value on the
+torus classes. The forward extension to `D` precedes the inverse of Lemma 6.6 (X l.3751–3753).
+Naturality in the exterior representable supplies the forward cap square after pairing with
+`F_Q`. The [S2 calculation](spikes/S2.md) gives the induced inverse square and the one-pair
+specialization used at X l.8162–8173. Realizing the paired modules and their markings in Lean
+remains open.
 
 ## 6. What does not yet hold up, or is not in the text
 

@@ -1,12 +1,12 @@
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.Matching
-import ExoticS4.Paper.Characters.Marking
+import ExoticS4.Paper.Characters.MarkingTestFields
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Descent
-import ExoticS4.Paper.Characters.GoodPrime
+import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.Galois
 
 /-!
@@ -20,18 +20,20 @@ import ExoticS4.Paper.Characters.Galois
   `(UZ)² = F(U)`, constancy of matched families on the affine line (Proposition 3.2(3)), and the
   `j`-invariant of the Jacobian of the binary quartic.
 * `ExoticS4.Paper.Characters.Marking`: the Goursat-type group theory and the diagonal calculation
-  in the proof of Proposition 3.4.
-* `ExoticS4.Paper.Characters.External`: the external inputs of Section 3 (Macasieb–Petersen–van
-  Luijk, elliptic surfaces, Lang–Weil, Dickson, Steinberg), stated with proof `sorry`.
+  in the proof of Proposition 3.4. `MarkingTestFields` handles distinct test fields.
+* `ExoticS4.Paper.Characters.External`: the external inputs of Section 3 (elliptic surfaces,
+  Lang–Weil, Dickson, Steinberg).
 * `ExoticS4.Paper.Characters.Generic`, `GenericOpen`: the quartic invariants for generic
   parameters; the degree-36 condition holds on a nonempty Zariski open set of parameters.
 * `ExoticS4.Paper.Characters.Descent`: descent of that open set from `(q, Q)` to `(c, C)`.
-* `ExoticS4.Paper.Characters.GoodPrime`: elementary steps of Proposition 3.3.
+* `ExoticS4.Paper.Characters.GoodPrime`, `PrimePairFamily`: periodic primes and the indexed
+  twist-valuation bound of Proposition 3.3.
 * `ExoticS4.Paper.Characters.Galois`: the Galois step of Proposition 3.4(2).
 * `ExoticS4.Paper.Characters.Companion`: the algebraic half of Lemma 3.1.
 * `ExoticS4.Paper.Characters.Recovery`: irreducibility criteria, the longitude of the double-twist
   knot, sign recovery from squared traces, and the density argument.
-* `ExoticS4.Paper.Characters.DoubleTwistCurve`: the external genus statement for both signs.
+* `ExoticS4.Paper.Characters.DoubleTwistCurve`: constancy of rational families for both signs,
+  from the squarefree discriminant and the positive genus of the double cover.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/

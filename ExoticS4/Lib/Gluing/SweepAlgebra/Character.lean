@@ -56,8 +56,7 @@ def pinDenominators (χ : R →+* K) : Submonoid R where
 theorem mem_pinDenominators (χ : R →+* K) (r : R) :
     r ∈ pinDenominators χ ↔ χ r ≠ 0 := Iff.rfl
 
-/-- Extension of ground fields preserves every previously chosen denominator
-(F l.3142-3145). -/
+/-- Extension of the pin field leaves the original denominator set fixed (F l.3145-3150). -/
 theorem pinDenominators_extend {L : Type*} [Field L] (χ : R →+* K) (f : K →+* L) :
     pinDenominators (f.comp χ) = pinDenominators χ := by
   ext r; simp [mem_pinDenominators]
@@ -104,5 +103,43 @@ theorem exists_trace_point {ι : Type*} (t : ι → A)
   rw [hψ, pinDenominators_extend]
 
 end Pin
+
+section OneColor
+
+variable {W K : Type*} [Field K] [CharZero K]
+
+/-- The one-color residue with exponent `-n-1` reads Laurent order `n`.
+At the constant pin only order zero survives (F l.3124–3144, X l.2002–2018). -/
+noncomputable def oneColorPin (p : W → K) : MvPolynomial (W × ℤ) ℚ →ₐ[ℚ] K :=
+  MvPolynomial.aeval fun w => if w.2 = 0 then p w.1 else 0
+
+/-- Joint rational denominators in one color (F l.3124–3150, X l.2014–2024).
+All orders and all marked words use one polynomial ring. The monomial of weight `n`
+has bidegree `(-2*n, 2*n)`, so neutral denominators are exactly the weight-zero ones. -/
+noncomputable def oneColorDenominators (p : W → K) : Submonoid (MvPolynomial (W × ℤ) ℚ) where
+  carrier := {f | f.IsWeightedHomogeneous Prod.snd 0 ∧
+    f ∈ pinDenominators (oneColorPin p).toRingHom}
+  one_mem' := ⟨MvPolynomial.isWeightedHomogeneous_one ℚ Prod.snd,
+    (pinDenominators (oneColorPin p).toRingHom).one_mem⟩
+  mul_mem' := fun ha hb => ⟨by simpa using ha.1.mul hb.1,
+    (pinDenominators (oneColorPin p).toRingHom).mul_mem ha.2 hb.2⟩
+
+/-- The individual rational shifts of order zero are among the joint denominators
+(F l.3143–3144, X l.2014–2022). -/
+theorem oneColorShift_mem (p : W → K) (w : W) (c : ℚ) (h : (c : K) ≠ p w) :
+    MvPolynomial.X (w, 0) - MvPolynomial.C c ∈ oneColorDenominators p := by
+  exact ⟨(MvPolynomial.isWeightedHomogeneous_X ℚ Prod.snd (w, 0)).sub
+    (MvPolynomial.isWeightedHomogeneous_C Prod.snd c), by
+      simpa [mem_pinDenominators, oneColorPin, sub_ne_zero] using h.symm⟩
+
+/-- A difference of two distinct pinned traces gives a joint denominator
+(F l.3124–3138, X l.2014–2015). -/
+theorem oneColorTraceSub_mem (p : W → K) {w w' : W} (h : p w ≠ p w') :
+    MvPolynomial.X (w, 0) - MvPolynomial.X (w', 0) ∈ oneColorDenominators p := by
+  exact ⟨(MvPolynomial.isWeightedHomogeneous_X ℚ Prod.snd (w, 0)).sub
+    (MvPolynomial.isWeightedHomogeneous_X ℚ Prod.snd (w', 0)), by
+      simpa [mem_pinDenominators, oneColorPin, sub_ne_zero] using h⟩
+
+end OneColor
 
 end ExoticS4.SweepAlgebra
