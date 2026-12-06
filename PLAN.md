@@ -513,6 +513,8 @@ See the [ArcGroup status](ExoticS4/Lib/ArcGroup/STATUS.md) for the current inter
 | III.21 | involution `u_j` (10.1) X l.6359-6379 | `PolygonModule.sectors` | same | D | M | III.20 | todo | see IV.11 |
 | III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonData.thm_10_6_N`, `.afMod`, `.afCls`, `.word`, `.word_cohGE`, `.skel`, `.skel_zero`, `.skel_layer`, `.v0`, `.v0_lowest`; `PolygonData.thm_10_6_Nf`, `.cableScal_injective`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`; `PolygonModule.thm_10_6_positive` | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | partial (sec11: cleaved interface; construction todo) | the injection is `A_f ↪ H_δ^0 V_{0,f}` (Proposition 9.3 and H.5) followed by the bar skeleta `PageEstimate/Interfaces.lean`: `CleavedPolygonModel` specifies both derived tensors; `CleavedBarBound.cohGE` proves the filtration implication. Residual-action realization, matching and horizontal/sector constructions remain open. See `blueprint/sec10-11.md`. |
 
+III.10 rotation on finite congruence kernels and its compatibility with arc pullback: in-progress (arcA).
+
 ### Part IV (X Sections 11-13) and end-game
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
