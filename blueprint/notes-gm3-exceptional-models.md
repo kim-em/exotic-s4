@@ -178,3 +178,43 @@ has projection `(0,w²,w²)`, so its coincidence with the regular sheet is
 `s=0, t=w², x=0`. Its incidence equations are transverse in `(s,t,x)` and
 the resulting curve is transverse to `w=0`, but its outer parameter is
 constant. This does not satisfy the required quadratic unfolding.
+
+
+### Second-order obstruction in MM10
+
+The two-parameter affine chamber is also insufficient for exact smooth flag
+changes. Replace the fourth sheet's equation by
+`y - 2*x + t - s - t² = 0`. The other three sheets are unchanged. The quadratic
+correction leaves all spacetime first jets at the quadruple point unchanged.
+In particular it preserves the central still directions, the invertible
+quadruple-incidence matrix and the distinct first derivatives of the four
+R3 heights. If the original slope was `a ∈ {1/2, 1/3, 1, 0}`, its curved
+track has coordinates `(u - a²*u², a*u)`. These are exactly the projected
+three-sheet incidences.
+
+Suppose a smooth flag change `(s,t) ↦ (σ(s),T(s,t))` takes these tracks to
+lines of slopes `b(a)`. Its first derivatives give
+`T_s + a*T_t = b(a)*σ'`. The second derivatives give
+`H_T[(1,a),(1,a)] = b(a)*σ'' - 2*a³*T_t`, with all derivatives at the
+origin. The left side is quadratic in `a`. Eliminating `b(a)` and taking
+the third divided difference over the four slopes gives `σ'*T_t = 0`.
+Thus this germ cannot be taken to any affine triple-height arrangement
+by a smooth flag diffeomorphism, even allowing relabeling. Lean checks
+the incidences, first jets and obstruction in
+`ExceptionalQuadrupleCurvature.lean`.
+
+The current quadruple rank test in `FlagGeneric.lean` (the `.quadruple`
+case of `IsExceptional`) also permits a different degeneracy. The affine
+sheets `x=0`, `x=t`, `y=0`, and `x+y+t=s` have independent spacetime
+normals and transverse fixed-time triples, but the first two central still
+directions agree. The triples containing both have the same height zero.
+Pairwise still transversality is an independent flag condition. The
+curvature obstruction persists with this condition imposed.
+
+F l.599–601 asks for a comparison of movies under a one-parameter change.
+It does not require a smooth exact affine normal form. A classification
+can instead compare a germ and its linearization through a deformation
+that keeps the flag conditions on both boundary movies, and transport
+actual framed clips and their collars. The existing classification and
+finite-cover interfaces still take the corresponding local geometry as
+input.
