@@ -10,11 +10,10 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. Lean constructs the collars for seams 0, 1, 2,
-4, 5, 6 and 7 and the eleven local slots. T3 gives the framed seam 3 collar in the actual
-A end, with the exact slit return and slot projections checked in Lean. The global A-end
-chart and geometric Table 1 homology comparison remain open in Lean. The assembled
-exterior, closed manifold and its topology (`π₁`, `χ`) remain open.
+model of `O°`, and the torus-linear maps. Lean constructs collars for all eight seams
+and the eleven local slots. The global A-end chart realizes the framed inverse half-turn
+of T3 in `OSpace`. The geometric Table 1 homology comparison, assembled exterior,
+closed manifold and its topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -351,15 +350,18 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    and the exceptional section `x₁₁=x₇+x₀` make one positive turn of `α`.
    This gives `e₄=2, e₅=1, e₆=1, e₇=2` in the respective product lattices.
 
-   The global Lean identification of the A-end isotopy and Table 1 in geometric
-   homology remain open. The geometric attaching pairs for bars `03` and `67`
-   still need taper and closed-graph proofs.
-   [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
-   X l.474–504 in the actual A end in prose, identifies both based regular orbits with
-   the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
-   proves the slit transitions and conjugated return equation, and `AEndSections.lean`
-   proves the fixed-slot orbit projection formula on the actual paths. Formalization of
-   the ambient framed isotopy and global seam 3 collar remains open.
+   For seam 3 (X l.474–504), `AEndTracks.lean` verifies the noncolliding comparison
+   of the three-twist and rigid-turn tracks. `AEndFramedIsotopy.lean` integrates their
+   prescribed finite disk motion and corrects the full-plane endpoint, with the middle
+   and reciprocal outer frames turning positively through a half-turn. `AEndChart.lean`
+   pastes the four sector comparisons in the original slit bundle. Its exact range is
+   `‖w‖ > 1`, `a ≠ 0`, `a²w ≠ 4`, and both directions are smooth in the `OSpace` atlas.
+   `AEndOrbits.lean` identifies the fibers of `(a²w, ‖w‖)` with the free orbits of
+   `(a,w) ↦ (u a,w/u²)`. [T3](../../../blueprint/spikes/T3.md) works out the based
+   comparisons with the stationary candidates and the geometric Table 1 rows 1–3.
+   `AEndSections.lean` checks the fixed-slot projections on the actual stationary
+   paths. The based orbit comparisons in the new global chart and the geometric
+   Table 1 homology identifications remain open in Lean.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
    Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
