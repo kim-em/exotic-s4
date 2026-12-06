@@ -104,6 +104,7 @@ import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
 import ExoticS4.Lib.Gl2.Tangle.CxCancelEntries
+import ExoticS4.Lib.Gl2.Tangle.CxCone
 import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
@@ -115,6 +116,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
+import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
@@ -721,6 +723,7 @@ import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
