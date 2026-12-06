@@ -4,6 +4,31 @@ Scope: F text lines 587–601 and the relative `BallMovieTargets` in
 `ExoticS4/Lib/Movie/BallContracts.lean` (#149). GM.3 remains open. This note does
 not freeze a competing event vocabulary or claim a Carter–Saito list.
 
+## Outer reading charts and overlaps (F lines 589–601)
+
+Two arbitrary reading balls in \(S^4\) need not lie in any one larger reading
+ball. Two opposite chart balls can already cover the sphere, as checked in
+[#737](https://github.com/kim-em/exotic-s4/pull/737). F lines 589–598 use a
+larger chart around the particular label or event and include transport of
+the sphere link there. Lines 599–601 then compare movies in a ball, transport
+the exterior and exchange disjoint events. The formal overlap proof can use
+a chain of nested restrictions. Each nested edge still needs its decorated
+strips and calibration to both endpoint contexts
+([#769](https://github.com/kim-em/exotic-s4/pull/769)).
+
+When the initial gluing sphere clears the closed input balls,
+[ReadingSphereCollar.lean](../ExoticS4/Lib/Movie/ReadingSphereCollar.lean)
+finds an outer annulus that clears them too. It chooses a concentric sphere
+transverse to the continued framed sheet and constructs an open exterior
+whose closure misses both the support ball and the closed inputs. The
+smooth retraction onto the new sphere retains the full ordered equation and
+carrier near the cut link. To build the protected patches of
+`BallReadingContext` from this retraction, the larger chart still needs
+height coordinates aligned with its fibers and a jointly ordinary
+projection of the cut link. The fixed-slice supported displacement for the
+interior is the relative ordinary part of GM.3 flag existence consumed by
+[#755](https://github.com/kim-em/exotic-s4/pull/755).
+
 ## Checked scalar result
 
 `Movie/ScalarCerf.lean` applies the pinned TauCeti Cerf theorem in a single

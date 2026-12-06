@@ -33,9 +33,10 @@ Main statements:
 * `DoubleTwist.limit_point`: at `s = 2`, `t = 2` the relation (3.3) gives `2n (4 - c²) = 1`,
   i.e. `c² = 4 - 1/(2n)` (line 1106).
 
-Not formalised here: the genus of the curve (3.4) (see `ExoticS4.Paper.Characters.External`),
-the hyperbolicity input for the generic nonvanishing of `h` (lines 1088–1100), and the density
-argument "Varying the prime" beyond `limit_point`.
+`DoubleTwistCurve` uses the squarefree discriminant to rule out nonconstant rational families.
+`DoubleTwistGenericRepresentation` proves generic nonvanishing of the longitude parameter.
+`TwoPrimeCharacters` uses the formal branch at `limit_point` to prove joint density as the
+two primes vary.
 -/
 
 @[expose] public section

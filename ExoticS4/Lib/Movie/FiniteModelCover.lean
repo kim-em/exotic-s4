@@ -199,15 +199,17 @@ theorem mem_events_iff {a b : ℝ} (cover : FiniteModelCoverOn catalogue A a b)
 
 end FiniteModelCoverOn
 
-private theorem exists_isolating_cuts (hA : FlagGeneric A) (q : ExceptionalPoint A)
+private theorem exists_isolating_cuts
+    (finiteEvents : (univ : Set (ExceptionalPoint A)).Finite)
+    (separated : Injective (fun q : ExceptionalPoint A => q.parameter)) (q : ExceptionalPoint A)
     (chart : FlagModelChart catalogue q) {a b : ℝ} (ha : a < q.parameter) (hb : q.parameter < b) :
     ∃ l r, a < l ∧ r < b ∧ q.parameter ∈ Ioo l r ∧ Icc l r ⊆ chart.window ∧
       ∀ p : ExceptionalPoint A, p.parameter ∈ Icc l r → p = q := by
   let other := (fun p : ExceptionalPoint A => p.parameter) '' {p | p ≠ q}
   have hfinite : other.Finite :=
-    (hA.finite_exceptional.subset (subset_univ _)).image _
+    (finiteEvents.subset (subset_univ _)).image _
   have hq : q.parameter ∉ other :=
-    fun ⟨p, hp, heq⟩ => hp (hA.separated_exceptional_times heq)
+    fun ⟨p, hp, heq⟩ => hp (separated heq)
   have hopen : IsOpen ((chart.window ∩ Ioo a b) ∩ otherᶜ) :=
     (chart.open_window.inter isOpen_Ioo).inter hfinite.isClosed.isOpen_compl
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hopen q.parameter
@@ -226,7 +228,11 @@ private theorem exists_isolating_cuts (hA : FlagGeneric A) (q : ExceptionalPoint
   by_contra h
   exact (hball (hsub hp)).2 ⟨p, h, rfl⟩
 
-private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLocalData catalogue A)
+private theorem coverOn_of_events
+    (ordinary : ∀ s ∈ Icc (0 : ℝ) 1, A.IsNonexceptional s → RegularFlagSlice A s)
+    (finiteEvents : (univ : Set (ExceptionalPoint A)).Finite)
+    (separated : Injective (fun q : ExceptionalPoint A => q.parameter))
+    (localData : FlagModelLocalData catalogue A)
     (events : Finset (ExceptionalPoint A)) :
     ∀ {a b : ℝ}, 0 ≤ a → a ≤ b → b ≤ 1 → A.IsNonexceptional a → A.IsNonexceptional b →
       (∀ q : ExceptionalPoint A, q.parameter ∈ Icc a b → q ∈ events) →
@@ -237,7 +243,7 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
     intro a b ha hab hb _ _ hevents
     have hnon (t : ℝ) (ht : t ∈ Icc a b) : A.IsNonexceptional t :=
       fun q hq => Finset.notMem_empty q (hevents q (hq.symm ▸ ht))
-    exact ⟨.regular ⟨hab, fun t ht => hA.ordinary_slice t
+    exact ⟨.regular ⟨hab, fun t ht => ordinary t
       ⟨ha.trans ht.1, ht.2.trans hb⟩ (hnon t ht), hnon⟩⟩
   | @insert q events _ ih =>
     intro a b ha hab hb hna hnb hevents
@@ -245,7 +251,8 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
     · have haq : a < q.parameter := lt_of_le_of_ne hq.1 (Ne.symm (hna q))
       have hqb : q.parameter < b := lt_of_le_of_ne hq.2 (hnb q)
       obtain ⟨chart⟩ := localData.exceptional q
-      obtain ⟨l, r, hl, hr, hq', hwindow, huniq⟩ := exists_isolating_cuts hA q chart haq hqb
+      obtain ⟨l, r, hl, hr, hq', hwindow, huniq⟩ :=
+        exists_isolating_cuts finiteEvents separated q chart haq hqb
       have hlr : l ≤ r := (hq'.1.trans hq'.2).le
       let strip : ExceptionalFlagStrip catalogue A l r := ⟨q, chart, hq', hwindow, huniq⟩
       obtain ⟨left⟩ := ih ha hl.le (hlr.trans (hr.le.trans hb)) hna
@@ -260,15 +267,26 @@ private theorem coverOn_of_events (hA : FlagGeneric A) (localData : FlagModelLoc
     · exact ih ha hab hb hna hnb fun p hp =>
         (Finset.mem_insert.mp (hevents p hp)).resolve_left fun he => hq (he ▸ hp)
 
+/-- On any interval with ordinary endpoints the subdivision needs only ordinary
+slices, finite separated events and local model charts (F l.599–601). -/
+theorem exists_finite_model_cover_on
+    (ordinary : ∀ s ∈ Icc (0 : ℝ) 1, A.IsNonexceptional s → RegularFlagSlice A s)
+    (finiteEvents : (univ : Set (ExceptionalPoint A)).Finite)
+    (separated : Injective (fun q : ExceptionalPoint A => q.parameter))
+    (models : FlagModelLocalData catalogue A) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 1) (hna : A.IsNonexceptional a) (hnb : A.IsNonexceptional b) :
+    Nonempty (FiniteModelCoverOn catalogue A a b) :=
+  coverOn_of_events ordinary finiteEvents separated models finiteEvents.toFinset ha hab hb hna hnb
+    (fun q _ => finiteEvents.mem_toFinset.mpr (mem_univ q))
+
 /-- GM.3 step 6, F l.599–601. Use ordinary-slice regularity and the finite,
 separated exceptional set from `FlagGeneric` to subdivide the time interval
 using the supplied exceptional charts and regular cut times. -/
 theorem exists_finite_model_cover (hA : FlagGeneric A)
     (localData : FlagModelLocalData catalogue A) :
-    Nonempty (FiniteModelCover catalogue A) := by
-  classical
-  exact coverOn_of_events hA localData hA.finite_exceptional.toFinset le_rfl zero_le_one le_rfl
+    Nonempty (FiniteModelCover catalogue A) :=
+  exists_finite_model_cover_on hA.ordinary_slice hA.finite_exceptional
+    hA.separated_exceptional_times localData le_rfl zero_le_one le_rfl
     (fun q => q.active.1.ne') (fun q => q.active.2.ne)
-    (fun q _ => hA.finite_exceptional.mem_toFinset.mpr (mem_univ q))
 
 end ExoticS4.Movie

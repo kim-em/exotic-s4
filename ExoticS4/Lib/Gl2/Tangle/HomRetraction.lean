@@ -55,10 +55,18 @@ theorem inv_hom_eq_id_of_deg_zero (e : HEquiv K K') (hK' : ∀ i, K'.deg i = 0) 
     simpa [hK'] using H.deg i j h
   exact Hom.ext (by simpa [hzero] using H.eq)
 
-/-- The Hom contraction for objects homotopy equivalent to degree-zero models.
-The second summand uses the parity of the matrix being contracted (F l.1347–1350). -/
-def homDeformationRetract (e : HEquiv K K') (f : HEquiv L L')
-    (hK : ∀ i, K'.deg i = 0) (hL : ∀ j, L'.deg j = 0) :
+/-- A split endpoint cancellation stays split after an additive functor, including
+quantum shift and foam reduction (F l.1197–1200, 1348–1350). -/
+theorem HEquiv.map_split {A B : Type*} [Category A] [Category B] [Preadditive A] [Preadditive B]
+    (F : A ⥤ B) [F.Additive] {U V : Cx A} (e : Cx.HEquiv U V) (he : e.inv ≫ e.hom = 𝟙 V) :
+    (e.map F).inv ≫ (e.map F).hom = 𝟙 _ :=
+  ((Cx.map F).map_comp e.inv e.hom).symm.trans
+    ((congrArg (Cx.map F).map he).trans ((Cx.map F).map_id V))
+
+/-- The Hom contraction for split endpoint cancellations, including when the retained
+exterior has a differential (F l.1347–1350, 2572–2574). -/
+def homDeformationRetractOfSplit (e : HEquiv K K') (f : HEquiv L L')
+    (hK : e.inv ≫ e.hom = 𝟙 K') (hL : f.inv ≫ f.hom = 𝟙 L') :
     GComplex.DeformationRetract (homComplex₀ (k := k) K L) (homComplex₀ K' L') := by
   let H := Classical.choice e.hom_inv
   let J := Classical.choice f.hom_inv
@@ -87,8 +95,8 @@ def homDeformationRetract (e : HEquiv K K') (f : HEquiv L L')
       simp [hx]
   · intro x
     change (e.inv.f ≫ ((e.hom.f ≫ x) ≫ f.inv.f)) ≫ f.hom.f = x
-    have he := congrArg Hom.f (inv_hom_eq_id_of_deg_zero e hK)
-    have hf := congrArg Hom.f (inv_hom_eq_id_of_deg_zero f hL)
+    have he := congrArg Hom.f hK
+    have hf := congrArg Hom.f hL
     simp only [comp_f, id_f] at he hf
     calc
       _ = (e.inv.f ≫ e.hom.f) ≫ x ≫ (f.inv.f ≫ f.hom.f) := by
@@ -130,6 +138,13 @@ def homDeformationRetract (e : HEquiv K K') (f : HEquiv L L')
       Preadditive.comp_sub, Preadditive.sub_comp, Category.comp_id, Category.id_comp,
       Category.assoc]
     abel
+
+/-- Concentration of the models makes their endpoint cancellations split
+strictly (F l.1347–1350). -/
+def homDeformationRetract (e : HEquiv K K') (f : HEquiv L L')
+    (hK : ∀ i, K'.deg i = 0) (hL : ∀ j, L'.deg j = 0) :
+    GComplex.DeformationRetract (homComplex₀ (k := k) K L) (homComplex₀ K' L') :=
+  homDeformationRetractOfSplit e f (inv_hom_eq_id_of_deg_zero e hK) (inv_hom_eq_id_of_deg_zero f hL)
 
 /-- If every term of the source and target has homological degree zero, their
 matrix Hom has no chains off degree zero (F l.1191–1195). -/

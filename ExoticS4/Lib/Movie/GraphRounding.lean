@@ -39,29 +39,29 @@ variable {E B M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 local notation "J" => ModelWithCorners.prod I 𝓘(ℝ, ℝ)
 
-/-- F l.601–605, 709–713: interpolate graph profiles over an arbitrary smooth
-base. A compactly supported vertical field follows the whole track and
-keeps each base point fixed, including in overlapping base charts. -/
-theorem exists_supportedProductGraphInterpolation
-    (f g : M → ℝ) (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) (hg : ContMDiff I 𝓘(ℝ, ℝ) ∞ g)
-    {A : Set M} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
+/-- F l.601–605, 709–713: confine a vertical translation to an open set
+containing the track of a compact set of initial points. All base coordinates
+and all fibers with zero displacement are fixed. -/
+theorem exists_supportedProductFiberTranslation
+    (d : M → ℝ) (hd : ContMDiff I 𝓘(ℝ, ℝ) ∞ d) {A : Set (M × ℝ)} (hA : IsCompact A)
     {U : Set (M × ℝ)} (hU : IsOpen U)
-    (htrack : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ A, (x, f x + t * (g x - f x)) ∈ U) :
+    (htrack : ∀ t ∈ Icc (0 : ℝ) 1, ∀ p ∈ A, (p.1, p.2 + t * d p.1) ∈ U) :
     ∃ Φ : Diffeotopy J ∞ (M × ℝ), ∃ K : Set (M × ℝ), IsCompact K ∧ K ⊆ U ∧
       (∀ t x, x ∉ K → Φ (t, x) = x) ∧
       (∀ t x, (Φ (t, x)).1 = x.1) ∧
-      ∀ t : unitInterval, ∀ x, Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
-  let track := fun p : ℝ × M => (p.2, f p.2 + p.1 * (g p.2 - f p.2))
-  have htrackC : Continuous track := continuous_snd.prodMk ((hf.continuous.comp continuous_snd).add
-    (continuous_fst.mul ((hg.continuous.sub hf.continuous).comp continuous_snd)))
+      (∀ t x, d x.1 = 0 → Φ (t, x) = x) ∧
+      ∀ t : unitInterval, ∀ p ∈ A, Φ (t, p) = (p.1, p.2 + (t : ℝ) * d p.1) := by
+  let track := fun p : ℝ × (M × ℝ) => (p.2.1, p.2.2 + p.1 * d p.2.1)
+  have htrackC : Continuous track := continuous_snd.fst.prodMk (continuous_snd.snd.add
+    (continuous_fst.mul (hd.continuous.comp continuous_snd.fst)))
   let T := track '' (Icc 0 1 ×ˢ A)
   have hT : IsCompact T := (isCompact_Icc.prod hA).image htrackC
   have hTU : T ⊆ U := fun _ ⟨⟨t, x⟩, ⟨ht, hx⟩, he⟩ => he ▸ htrack t ht x hx
   obtain ⟨β, hβ, hone, hK, hKU, -⟩ := hT.exists_contMDiff_one_nhds_tsupport_subset J hU hTU
-  let vertical (p : M × ℝ) := β p * (g p.1 - f p.1)
+  let vertical (p : M × ℝ) := β p * d p.1
   let v : (p : M × ℝ) → TangentSpace J p := fun p => ((0 : E), vertical p)
   have hscalar : ContMDiff J 𝓘(ℝ, ℝ) ∞ vertical :=
-    hβ.mul ((hg.sub hf).comp contMDiff_fst)
+    hβ.mul (hd.comp contMDiff_fst)
   have hfiber : ContMDiff J 𝓘(ℝ, ℝ).tangent ∞ (fun p : M × ℝ =>
       (⟨p.2, vertical p⟩ : TangentBundle 𝓘(ℝ, ℝ) ℝ)) := by
     have hpair : ContMDiff J 𝓘(ℝ, ℝ).tangent ∞ (fun p : M × ℝ => (p.2, vertical p)) :=
@@ -74,7 +74,7 @@ theorem exists_supportedProductGraphInterpolation
   have hv₁ := hv.of_le (m := 1) (by simp)
   have hout (p : M × ℝ) (hp : p ∉ tsupport β) : v p = 0 :=
     Prod.ext rfl (by
-      change β p * (g p.1 - f p.1) = (0 : ℝ)
+      change β p * d p.1 = (0 : ℝ)
       rw [image_eq_zero_of_notMem_tsupport hp, zero_mul])
   have hcomplete := isCompleteVectorField_of_isCompact_of_eq_zero_off hv₁ hK hout
   let φ := globalFlow v hv₁ hcomplete
@@ -92,42 +92,59 @@ theorem exists_supportedProductGraphInterpolation
       change (1 : ℝ →L[ℝ] ℝ).smulRight (0 : TangentSpace I (φ s x).1) = 0
       exact ContinuousLinearMap.smulRight_zero _) (t : ℝ) 0
     exact (congrArg Prod.fst (hΦ t x)).trans (by simpa only [Flow.map_zero_apply] using hconst)
-  have hgraphs (t : unitInterval) (x : M) :
-      Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
-    by_cases hx : x ∈ A
-    · let γ : ℝ → M × ℝ := fun s => (x, f x + s * (g x - f x))
-      have hγ : IsMIntegralCurveOn γ v (Icc 0 1) := by
-        intro s hs
-        have hβγ : β (γ s) = 1 :=
-          (subset_of_mem_nhdsSet hone) (show γ s ∈ T from ⟨(s, x), ⟨hs, hx⟩, rfl⟩)
-        have hd : HasDerivAt (fun t => f x + t * (g x - f x)) (g x - f x) s := by
-          simpa only [Pi.add_apply, id_eq, zero_add, one_mul] using!
-            (hasDerivAt_const s (f x)).add ((hasDerivAt_id s).mul_const (g x - f x))
-        refine HasMFDerivWithinAt.prodMk_curve (v := v (γ s)) ?_ ?_
-        · rw [show (v (γ s)).1 = (0 : TangentSpace I x) from rfl,
-            ContinuousLinearMap.smulRight_zero]
-          exact (hasMFDerivAt_const x s).hasMFDerivWithinAt
-        · have he : (v (γ s)).2 = g x - f x := by
-            change β (γ s) * (g x - f x) = _
-            rw [hβγ, one_mul]
-          rw [he]
-          exact hd.hasDerivWithinAt.hasFDerivWithinAt.hasMFDerivWithinAt
-      have hz : γ 0 = φ 0 (x, f x) := by simp only [γ, zero_mul, add_zero, Flow.map_zero_apply]
-      exact (hΦ t (x, f x)).trans
-        ((hγ.eqOn_of_isPreconnected
-          ((isMIntegralCurve_globalFlow hv₁ hcomplete (x, f x)).isMIntegralCurveOn _)
-          (convex_Icc 0 1).isPreconnected (left_mem_Icc.mpr zero_le_one)
-          (fun _ _ => hv₁ _) hz t.property).symm)
-    · have hx' := heq hx
-      have hvx : v (x, f x) = 0 :=
-        Prod.ext rfl (by
-          change β (x, f x) * (g x - f x) = (0 : ℝ)
-          rw [← hx', sub_self, mul_zero])
-      simpa only [hx', sub_self, mul_zero, add_zero] using
-        globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 hvx t
-  exact ⟨Φ, tsupport β, hK, hKU, fun t x hx =>
-    globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 (hout x hx) t,
-    hbase, hgraphs⟩
+  have hfixed (t : unitInterval) (p : M × ℝ) (hp : d p.1 = 0) : Φ (t, p) = p := by
+    have hvp : v p = 0 := Prod.ext rfl (show β p * d p.1 = 0 by rw [hp, mul_zero])
+    exact globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 hvp t
+  refine ⟨Φ, tsupport β, hK, hKU, (fun t x hx =>
+    globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 (hout x hx) t),
+    hbase, hfixed, ?_⟩
+  intro t p hp
+  let γ : ℝ → M × ℝ := fun s => (p.1, p.2 + s * d p.1)
+  have hγ : IsMIntegralCurveOn γ v (Icc 0 1) := by
+    intro s hs
+    have hβγ : β (γ s) = 1 :=
+      (subset_of_mem_nhdsSet hone) (show γ s ∈ T from ⟨(s, p), ⟨hs, hp⟩, rfl⟩)
+    have hderiv : HasDerivAt (fun t => p.2 + t * d p.1) (d p.1) s := by
+      simpa only [Pi.add_apply, id_eq, zero_add, one_mul] using!
+        (hasDerivAt_const s p.2).add ((hasDerivAt_id s).mul_const (d p.1))
+    refine HasMFDerivWithinAt.prodMk_curve (v := v (γ s)) ?_ ?_
+    · rw [show (v (γ s)).1 = (0 : TangentSpace I p.1) from rfl,
+        ContinuousLinearMap.smulRight_zero]
+      exact (hasMFDerivAt_const p.1 s).hasMFDerivWithinAt
+    · have he : (v (γ s)).2 = d p.1 := by
+        change β (γ s) * d p.1 = _
+        rw [hβγ, one_mul]
+      rw [he]
+      exact hderiv.hasDerivWithinAt.hasFDerivWithinAt.hasMFDerivWithinAt
+  have hz : γ 0 = φ 0 p := by simp only [γ, zero_mul, add_zero, Flow.map_zero_apply]
+  exact (hΦ t p).trans
+    ((hγ.eqOn_of_isPreconnected
+      ((isMIntegralCurve_globalFlow hv₁ hcomplete p).isMIntegralCurveOn _)
+      (convex_Icc 0 1).isPreconnected (left_mem_Icc.mpr zero_le_one)
+      (fun _ _ => hv₁ _) hz t.property).symm)
+
+/-- F l.601–605, 709–713: interpolate graph profiles over an arbitrary smooth
+base. A compactly supported vertical field follows the whole track and
+keeps each base point fixed, including in overlapping base charts. -/
+theorem exists_supportedProductGraphInterpolation
+    (f g : M → ℝ) (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) (hg : ContMDiff I 𝓘(ℝ, ℝ) ∞ g)
+    {A : Set M} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
+    {U : Set (M × ℝ)} (hU : IsOpen U)
+    (htrack : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ A, (x, f x + t * (g x - f x)) ∈ U) :
+    ∃ Φ : Diffeotopy J ∞ (M × ℝ), ∃ K : Set (M × ℝ), IsCompact K ∧ K ⊆ U ∧
+      (∀ t x, x ∉ K → Φ (t, x) = x) ∧
+      (∀ t x, (Φ (t, x)).1 = x.1) ∧
+      ∀ t : unitInterval, ∀ x, Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
+  have hcompact : IsCompact ((fun x : M => (x, f x)) '' A) :=
+    hA.image (continuous_id.prodMk hf.continuous)
+  obtain ⟨Φ, K, hK, hKU, hout, hbase, hfixed, hmove⟩ :=
+    exists_supportedProductFiberTranslation (fun x => g x - f x) (hg.sub hf) hcompact hU
+      (fun t ht _ ⟨x, hx, hxp⟩ => hxp ▸ htrack t ht x hx)
+  refine ⟨Φ, K, hK, hKU, hout, hbase, fun t x => ?_⟩
+  by_cases hx : x ∈ A
+  · exact hmove t (x, f x) ⟨x, hx, rfl⟩
+  · have hd : g x - f x = 0 := sub_eq_zero.mpr (heq hx).symm
+    simpa only [hd, mul_zero, add_zero] using hfixed t (x, f x) hd
 
 omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I ∞ M] [I.Boundaryless] in
 /-- F l.601-605, 709-713: preserving the base variables in an ambient

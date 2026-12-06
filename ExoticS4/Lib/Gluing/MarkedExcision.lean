@@ -72,6 +72,17 @@ namespace MarkedExcision
 
 variable {F : FaceTheory k o cut T} {C : S.ProductCollar} (E : MarkedExcision F C)
 
+/-- If the actual tangle crosses the joining strip, its length-zero reading
+must use a different profile from the vacuum, already before localization
+(F l.254–266, l.3180–3193, X l.7624–7628). -/
+theorem profile_ne_vacuum_of_crossing {t : F.Link} {p : E.bands.Conf}
+    {neg : S.PieceTangle .neg (E.profile p)} {pos : S.PieceTangle .pos (E.profile p)}
+    (h : C.Reading t (E.profile p) neg pos) {z : S.carrier × Set.Icc (-C.width) C.width}
+    (hz : C.placeBand z ∈ t.surface.carrier) : p ≠ E.vacuumProfile :=
+  fun eq => by
+    simpa only [eq, E.vacuumProfile_eq, Cut.Seam.LiftedEndpoints.empty,
+      Finset.not_nonempty_empty] using Cut.Seam.ProductCollar.Reading.nonempty_profile C h z hz
+
 /-- Insert a pair of bank arrows at the object of their common lifted band
 (F l.254–266). The summand is fixed by the actual band, including its lift. -/
 noncomputable def insert {x y : (E.bands.relTensor E.negative E.positive).Obj}

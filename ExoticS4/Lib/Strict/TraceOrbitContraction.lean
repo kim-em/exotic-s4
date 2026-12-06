@@ -8,14 +8,15 @@ public import ExoticS4.Lib.Homological.RelativeBound
 public import ExoticS4.Lib.Strict.BarPushforward
 public import ExoticS4.Lib.Strict.BarRightUnit
 public import ExoticS4.Lib.Strict.MixedTraceFubini
+public import ExoticS4.Lib.Strict.TraceQuasiIso
 
 /-!
 # Contracting the exchanged cuff
 
-For transports (F : B \to A) and (G : A \to B), the two coefficients
-are (A(a,F b)) and (B(b,G a')). The second is representable on the
-common seam (B), so the bar right unit evaluates the two factors into
-(A(a,F G a')). Both endpoints on (A) remain available when taking the
+For transports `F : B → A` and `G : A → B`, the two coefficients
+are `A(a,F b)` and `B(b,G a')`. The second is representable on the
+common seam `B`, so the bar right unit evaluates the two factors into
+`A(a,F G a')`. Both endpoints on `A` remain available when taking the
 outer trace.
 -/
 
@@ -119,5 +120,17 @@ theorem contractOrbit_insert_pair (a : A.Obj) (b : B.Obj)
   (mapHom_insertZero (orbitContract F G) a _).trans
     (congrArg (insertZero ((Bimodule.diagonal A).twist (F.compFunctor G)) a)
       (orbitContract_pair F G a a b x y))
+
+section Field
+
+variable {K : Type} [Field K] {C D : DGCat K}
+
+/-- Over a field, the iterated two-cuff bar computes the normalized twisted
+trace of the composite return (X l.5867–5869). -/
+theorem contractOrbit_quasiIso (F : DGFunctor D C) (G : DGFunctor C D) :
+    (contractOrbit F G).QuasiIso :=
+  mapHom_quasiIso (orbitContract F G) (orbitContract_app_quasiIso F G)
+
+end Field
 
 end ExoticS4.Strict.Trace
