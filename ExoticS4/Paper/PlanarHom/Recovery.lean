@@ -23,14 +23,16 @@ in the paragraph "Recovery of the annular Homs" (text lines 4115-4136):
 `CutComplexModel k S` is to be constructed by the gl₂ foundation (`Lib/Gl2`, with the cut formula
 of Theorem F:1.1) for the spine data `S` of two multicurves in normal form.  Its fields say:
 
-1. `C` is a bigraded complex and `A → C` is the inclusion of a bigraded subcomplex
+1. `C` and `A` are fixed inputs, the marked cut and its track-respecting subcomplex.
+   `A → C` is the inclusion of a bigraded subcomplex
    (`incl_injective`, `incl_deg`).
-2. `C` has no chains of combined degree `δ = h + q < 0` (`deg_neg`).  This is the support bound
+2. `C` has no chains of positive homological degree or of combined degree
+   `δ = h + q < 0` (`deg_h`, `deg_neg`).  This is the support bound
    of lines 4052-4055, whose arithmetic is `twiceDelta_nonneg`.
 3. The chains of combined degree zero are spanned by the basis words `Spine.Word`: bars of
    crossingless matchings related by flips, with all vertex circles undotted digons
    (`zero`, `deg_zero`).  This is lines 4055-4057, with arithmetic `twiceDelta_eq_zero_iff`.
-   Linear independence of the words is not needed.
+   The realization is injective and respects the bidegree of each word.
 4. There is a coefficient functional `face` on `C`, reading off the coefficients of the basis
    words whose letters are undotted degree-one flips and whose vertex circles are all undotted;
    such a basis word is determined by its bars.  On the differential of a degree-zero word it
@@ -51,25 +53,43 @@ namespace ExoticS4.PlanarHom
 
 open ExoticS4
 
+/-- The total bar length of a degree-zero word. -/
+def Spine.Word.len {E : Type*} [Fintype E] {S : Spine E} (w : S.Word) : ℤ :=
+  ∑ e, (((w.bar e).length : ℤ) - 1)
+
+theorem Spine.Word.len_eq_zero_iff {E : Type*} [Fintype E] {S : Spine E} (w : S.Word) :
+    w.len = 0 ↔ ∀ e, (w.bar e).length = 1 := by
+  have hpos : ∀ e, 1 ≤ (w.bar e).length := fun e =>
+    List.length_pos_iff.2 (w.ne_nil e)
+  rw [Spine.Word.len, Finset.sum_eq_zero_iff_of_nonneg fun e _ => by have := hpos e; omega]
+  constructor
+  · intro h e
+    have := h e (Finset.mem_univ e)
+    omega
+  · intro h e _
+    rw [h e]; rfl
+
 /-- **The cut complex of a planar surface and its track-respecting subcomplex**, as used in the
 proof of Proposition 7.2 (paper X, lines 4035-4062).  See the module docstring for the meaning
 of the fields.  Constructing an instance (together with a quasi-isomorphism from the Hom complex
 of the two planar generators to `C`, which is the cut formula of Theorem F:1.1) is the task of
 the gl₂ foundation. -/
 structure CutComplexModel (k : Type) [Field k] {E : Type} [Fintype E] [DecidableEq E]
-    (S : Spine E) where
-  /-- The cut complex. -/
-  C : GComplex k
-  /-- The subcomplex spanned by the words all of whose matchings respect tracks. -/
-  A : GComplex k
+    (S : Spine E) (C A : GComplex k) where
   /-- The inclusion `A → C`. -/
   incl : GComplex.Hom A C
   incl_injective : Function.Injective incl.f
   incl_deg : ∀ h q a, incl.f a ∈ C.deg h q → a ∈ A.deg h q
+  /-- The homological degree is minus the total bar length (X, lines 4039–4045). -/
+  deg_h : ∀ h q : ℤ, 0 < h → C.deg h q = ⊥
   /-- No chains in negative combined degree. -/
   deg_neg : ∀ h q : ℤ, h + q < 0 → C.deg h q = ⊥
   /-- The chain of a formal combination of degree-zero basis words. -/
   zero : (S.Word →₀ k) →ₗ[k] C.V
+  /-- Distinct formal words remain independent in the marked complex. -/
+  zero_injective : Function.Injective zero
+  /-- A basis word of total bar length `r` has bidegree `(-r, r)`. -/
+  zero_deg : ∀ w : S.Word, zero (Finsupp.single w 1) ∈ C.deg (-w.len) w.len
   /-- Chains of combined degree zero are combinations of degree-zero basis words. -/
   deg_zero : ∀ h q : ℤ, h + q = 0 → ∀ x ∈ C.deg h q, ∃ z, zero z = x
   /-- The signs of the end faces. -/
@@ -83,12 +103,12 @@ structure CutComplexModel (k : Type) [Field k] {E : Type} [Fintype E] [Decidable
 namespace CutComplexModel
 
 variable {k : Type} [Field k] {E : Type} [Fintype E] [DecidableEq E] {S : Spine E}
-  (M : CutComplexModel k S)
+  {C A : GComplex k} (M : CutComplexModel k S C A)
 
 /-- **No cycles of combined degree zero in `C/A`** (paper X, line 4114): a chain of combined
 degree zero whose differential lies in `A` lies in `A`. -/
-theorem mem_range_of_d_mem_range {h q : ℤ} (hq : h + q = 0) {x : M.C.V} (hx : x ∈ M.C.deg h q)
-    (hd : M.C.d x ∈ LinearMap.range M.incl.f) : x ∈ LinearMap.range M.incl.f := by
+theorem mem_range_of_d_mem_range {h q : ℤ} (hq : h + q = 0) {x : C.V} (hx : x ∈ C.deg h q)
+    (hd : C.d x ∈ LinearMap.range M.incl.f) : x ∈ LinearMap.range M.incl.f := by
   obtain ⟨z, rfl⟩ := M.deg_zero h q hq x hx
   obtain ⟨a, ha⟩ := hd
   have hsupp := Spine.respects_of_endBoundary (fun w P => (M.sign w P : k))
@@ -105,8 +125,8 @@ theorem mem_range_of_d_mem_range {h q : ℤ} (hq : h + q = 0) {x : M.C.V} (hx : 
 /-- Every cocycle of the cut complex of combined degree zero lies in the track-respecting
 subcomplex: `H⁰_δ(A) → H⁰_δ(C)` is surjective on cocycles (and injective since `C/A` has no
 chains of negative degree). -/
-theorem cocycle_mem_range {h q : ℤ} (hq : h + q = 0) {x : M.C.V} (hx : x ∈ M.C.deg h q)
-    (hd : M.C.d x = 0) : x ∈ LinearMap.range M.incl.f :=
+theorem cocycle_mem_range {h q : ℤ} (hq : h + q = 0) {x : C.V} (hx : x ∈ C.deg h q)
+    (hd : C.d x = 0) : x ∈ LinearMap.range M.incl.f :=
   M.mem_range_of_d_mem_range hq hx (hd ▸ Submodule.zero_mem _)
 
 omit M in
@@ -125,9 +145,9 @@ theorem cone_cohGE : (GComplex.cone M.incl).CohGE 1 := by
   rw [GComplex.Hdeg, eq_bot_iff, Submodule.map_le_iff_le_comap, Submodule.comap_bot,
     Submodule.ker_mkQ]
   rintro ⟨⟨a, c⟩, hcyc⟩ hdeg
-  have hdeg' : a ∈ M.A.deg (h + 1) (m - h) ∧ c ∈ M.C.deg h (m - h) := hdeg
-  have hcyc' : -M.A.d a = 0 ∧ M.incl.f a + M.C.d c = 0 := by
-    have : (GComplex.cone M.incl).d ((a, c) : M.A.V × M.C.V) = 0 := LinearMap.mem_ker.1 hcyc
+  have hdeg' : a ∈ A.deg (h + 1) (m - h) ∧ c ∈ C.deg h (m - h) := hdeg
+  have hcyc' : -A.d a = 0 ∧ M.incl.f a + C.d c = 0 := by
+    have : (GComplex.cone M.incl).d ((a, c) : A.V × C.V) = 0 := LinearMap.mem_ker.1 hcyc
     rw [cone_d_apply] at this
     exact Prod.mk_eq_zero.1 this
   -- `c` lies in `A`
@@ -139,12 +159,12 @@ theorem cone_cohGE : (GComplex.cone M.incl).CohGE 1 := by
         exact (Submodule.mem_bot k).1 h0
       exact this ▸ Submodule.zero_mem _
     · refine M.mem_range_of_d_mem_range (by omega) hdeg'.2 ?_
-      have : M.C.d c = M.incl.f (-a) := by
+      have : C.d c = M.incl.f (-a) := by
         rw [map_neg]; exact eq_neg_of_add_eq_zero_right hcyc'.2
       exact this ▸ ⟨_, rfl⟩
   obtain ⟨a', rfl⟩ := hc
   -- then `(a, c)` is the coboundary of `(a', 0)`
-  have ha : a = -M.A.d a' := by
+  have ha : a = -A.d a' := by
     apply M.incl_injective
     have h1 := LinearMap.congr_fun M.incl.comm a'
     simp only [LinearMap.comp_apply] at h1
