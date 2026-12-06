@@ -97,7 +97,7 @@ theorem exists_finite_factorization_near_stationary
       (∀ p x, R p x = x → ∀ a ∈ L p, ∀ t, a.motion (t, x) = x) ∧
       (∀ p, ∀ a ∈ L p, ∃ i, range a.chart ⊆ range (f i)) := by
   classical
-  letI := Fintype.ofFinite ι
+  let _ := Fintype.ofFinite ι
   obtain ⟨U, S, L, hU, hTU, -, hrecover, hprotect, hcores, hcharts⟩ :=
     exists_finite_residual f hfo χ hχ hcompact hT Finset.univ.toList R hR hstationary
   have hSid (p) (hp : p ∈ U) : S p = Diffeomorph.refl (𝓡 4) X ∞ :=

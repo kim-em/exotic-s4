@@ -982,6 +982,26 @@ MM9, whose event word has weight zero and is not ruled out by this invariant.
 MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
 1279–1290, 1418–1427; F 1272–1283, 1295–1302).
 
+## R10 normal comparison and Morse phases (mmA, PR #317)
+
+`SweepAround/OrientationDictionary.lean` proves a determinant-based normal
+comparison for actual planar tangent/white-side vectors, its transformation
+under positive/negative determinant coordinate changes and blue reversal, and
+marked-dot naturality for the actual relabel/subdivision/inverse-subdivision
+cylinders. `normal_r1_tests` passes both k7 tests conditional on negative strand
+and positive circle resolved-facet comparisons. This condition has not been
+proved for the actual MWW oriented web. `phase_sphere` and `dual_sphere_ne`
+show that dualizing a circle dot requires an accompanying cup/cap phase;
+`dual_sphere_two_gauges` shows the local ambiguity. `R10.testPhase_same_ne`
+requires opposite phases for exchanged placements, without defining an evaluator.
+
+The shared usage note is `blueprint/orientation-dictionary.md`. mmC retains MM13;
+mmB retains finite recuts and their independent geometric path witnesses. The
+red-completion comparison foams and their detecting evaluations (BHPW §4.2,
+local text lines 1136–1196), full event normalization, and spherical transport
+remain unconstructed. R10 remains REPAIR, TRL 5 unchanged. No ETW functor is
+assumed, no geometric instance or sign choice is asserted, and no new admission
+is introduced by this module.
 
 ## Integral degree-zero matching spanning (K.1c, k1d)
 

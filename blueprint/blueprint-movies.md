@@ -219,10 +219,11 @@ it does not make those theorems consequences of matching-object categories.
   to obtain rank three for `(S.f, height)`. It needs no new germ dictionary assumption
   and concerns closed surfaces without input holes. `exists_isotopic_balls_off_cut`
   is proved by constructed disjoint disc configurations and finite supported local factors.
-  The concrete target `isotopic_local_generation` remains admitted. Definitions of
+  The unchanged `isotopic_local_generation` is proved by constructed arbitrary ambient
+  fragmentation and actual filling transport. Definitions of
   `TransverseLevel`, `RealizesMotion`, `BallSupportedChange` are explicit, with no
   admitted data. These isolate genuine geometry without pretending that a finite
-  event enum is a realization theorem. Fragmentation is a proposed stronger local
+  event enum is a realization theorem. Fragmentation is a proved stronger local
   reduction target; it does not by itself clear input balls from chart boundaries
   or establish K.4's syntactic completeness.
 * `RegularLevels.lean`: proved regular levels avoiding finitely many event heights,
@@ -440,9 +441,9 @@ ambient factors, assembles them into a finite list, and clears all labelled ball
 through actual intermediate fillings. This proves `exists_isotopic_balls_off_cut`
 with its original statement, and additionally proves finite ball-supported generation
 for the constructed clearing motion. These constructions have no admitted proofs or
-data. The arbitrary-isotopy target `isotopic_local_generation` remains open: spatial
-localization and residual-motion control remain. Uniform chartwise C¹ time subdivision
-is proved in `TimeCharts.lean`. See
+data. The arbitrary-isotopy target `isotopic_local_generation` is now proved by the
+finite spatial residual induction and `AmbientFragmentation.lean`. Uniform chartwise
+C¹ time subdivision is proved in `TimeCharts.lean`. See
 [`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
 paper lines. No new paper defect is asserted.
 
@@ -581,8 +582,10 @@ exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallnes
 of every relative subinterval motion on any supplied finite family of compact
 coordinate subsets, with chart-domain control. The finite subdivision is
 constructed from compactness, not supplied as a hypothesis. Spatial cutoff
-fragmentation and residual control are still required to prove the unchanged
-`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
+fragmentation and residual control are now proved by `ResidualFamilies.lean`,
+`ResidualStep.lean` and `FiniteFragmentation.lean`; the arbitrary-isotopy integration
+in `AmbientFragmentation.lean` proves the unchanged `isotopic_local_generation`.
+See `notes-gm6-fragmentation.md`.
 
 
 
@@ -633,3 +636,17 @@ simultaneous relative ambient product straightening and oriented/framed frozen
 Morse templates are unconstructed, so no adapted movie existence is asserted.
 See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
 projection-stratum work, new sorry, or new paper defect is introduced.
+
+
+### GM.6a arbitrary-isotopy fragmentation completed
+
+`AmbientFragmentation.lean` constructs a smooth real-time retiming with the original
+endpoint, applies the complete finite-cover residual induction near the compact
+time diagonal, and subdivides time inside the resulting open neighbourhood. The
+concatenated spatial lists telescope to exactly the original endpoint. Every factor
+fixes every point fixed throughout the supplied isotopy, including any protected
+exterior. `Geometric.isotopic_local_generation` now follows with its original
+statement through the actual-filling adapter, retaining dependent labels, chart
+collars, full framed germs and the terminal reindexing/germ comparison. No sorry or
+new axiom occurs in this proof. This closes GM.6a, while GM.6b's substitution/pasting
+and the remaining movie-realization/completeness obligations stay separate.
