@@ -1350,6 +1350,7 @@ import ExoticS4.Spikes.AlternatingR3Grid
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularFirstJet
+import ExoticS4.Spikes.AnnularHeartExtension
 import ExoticS4.Spikes.AnnularResidueIdentity
 import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
