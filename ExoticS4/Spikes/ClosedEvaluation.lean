@@ -51,7 +51,8 @@ def placeOnOld (z : DualNumber k) : ((C).Hom adjacent adjacent).V :=
     z.snd • (show ((C).Hom adjacent adjacent).V from Arc₀.dotted₀ hT V V {Quotient.mk _ p₀})
 
 /-- Substitution with a genus-one disk gives the original marked arrow by
-placing the Frobenius split-merge value on the through component (F l.199–210, 601–605, 4160–4166). -/
+placing the Frobenius split-merge value on the through component
+(F l.199–210, 601–605, 4160–4166). -/
 theorem place_handle : placeOnOld hT (Coalgebra.handleElem k (DualNumber k)) = handledDisk hT := by
   simp [placeOnOld, handledDisk]
   rfl
@@ -83,7 +84,8 @@ theorem ballCrossing_boundary :
 handle, by the co-Yoneda augmentation (F l.567–575, 634–651). -/
 theorem contract_ballAbove :
     (yonedaAug M adjacent).mapH ((barTensor M L).cls (ballAbove hT)
-      ((yonedaUnit M adjacent).map_closed (show ((M).obj adjacent).d (handledDisk hT) = 0 by rfl))) =
+      ((yonedaUnit M adjacent).map_closed
+        (show ((M).obj adjacent).d (handledDisk hT) = 0 by rfl))) =
       ((C).Hom adjacent adjacent).cls (handledDisk hT) rfl :=
   yonedaAug_mapH_unit M adjacent (((C).Hom adjacent adjacent).cls (handledDisk hT) rfl)
 
