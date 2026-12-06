@@ -102,6 +102,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
+import ExoticS4.Lib.Gl2.Tangle.Movie.RecutObstruction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reversal

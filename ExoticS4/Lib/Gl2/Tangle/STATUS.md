@@ -1054,3 +1054,22 @@ The general integral rank-one bound is **open**, including mmA's `curlStrand` an
 #234. No assumption of that spanning theorem, or of faithful scalar descent,
 is hidden in these tools. No discrepancy with F lines 1201–1247 or 1272–1283
 was found in this addition.
+
+
+## MM7 structural stop (mmB, #299)
+
+`Movie/RecutObstruction.lean` proves a syntax invariant for every formal movie:
+`reglues target = reglues source + weight movie`, where `weight` counts R2
+insertions minus removals. Every literal loop therefore has weight zero. The
+MM7 word (two R1 insertions, one R2 removal) has weight minus one, so cannot be
+such a loop, even after arbitrary context insertions. A recutting cylinder/event
+is required. This is a limitation of the free syntax, not a counterexample to MM7.
+
+See `blueprint/spikes/MM7-blocker.md` for the exact finite geometric recutting
+statement, including the returning-arc identification and signed differential
+compatibility. Existing `mapBetween` accepts endpoint isomorphisms but does not
+construct them or justify their geometric meaning. No positive MM7 comparison
+or certificate is asserted; no admissions were added. The stop condition defers
+MM9, whose event word has weight zero and is not ruled out by this invariant.
+MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
+1279–1290, 1418–1427; F 1272–1283, 1295–1302).
