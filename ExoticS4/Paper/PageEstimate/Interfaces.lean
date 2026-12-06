@@ -4,6 +4,7 @@ Explicit construction obligations behind X 10.6 and 11.1. No existence assertion
 module
 
 public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.Handles.CleavedCable
 public import ExoticS4.Paper.PageEstimate.Framing
 public import ExoticS4.Paper.PageEstimate.Support
 
@@ -15,37 +16,36 @@ namespace ExoticS4.PageCalculation
 
 variable {k : Type} [Field k]
 
-/-- The cleaved formula at X l.6401, with both tensors specified. The library has
-no dg bimodule tensor with residual actions yet, so `QHRc` and `inner` state that
-missing construction explicitly. `outer` is the geometric excision comparison,
-object by object. Naturality for the residual boundary action remains unencoded.
-This structure does not assert that such a model exists. -/
-structure CleavedPolygonModel {R : DGCat k} (N : R.RightModule) where
+/-- The one-color cleaved formula at X l.6401. The explicit iterated bar retains the
+match action through the inner tensor and both exterior actions on the composite.
+The comparison with the geometric module is a span of right module maps. -/
+structure CleavedPolygonModel {R J : DGCat k} (N : R.RightModule)
+    (cable : J.LeftModule) (legVac : J.Obj) where
   matchAlg : DGCat k
-  boundaryCable : DGCat k
-  polygon : R.Obj → matchAlg.RightModule
-  handle : matchAlg.Obj → boundaryCable.RightModule
-  cable : boundaryCable.LeftModule
-  QHRc : matchAlg.LeftModule
-  inner : ∀ m, GComplex.QuasiIsomorphic
-    (DGCat.barTensor (handle m) cable) (QHRc.obj m)
-  outer : ∀ r, GComplex.QuasiIsomorphic
-    (DGCat.barTensor (polygon r) QHRc) (N.obj r)
+  polygon : Strict.Bimodule R matchAlg
+  handle : Strict.Bimodule matchAlg (DGCat.scalar k)
+  comparison : R.RightModule
+  toBar : comparison.Hom ((Handles.cleavedCable polygon handle cable).right legVac)
+  toN : comparison.Hom N
+  toBar_quasiIso : ∀ r, (toBar.app r).QuasiIso
+  toN_quasiIso : ∀ r, (toN.app r).QuasiIso
 
-/-- Nonnegativity of the normalized bar for the EXPLICIT cleaved tensor,
-X l.6421–6447. The layer estimates and the filtration are still construction inputs.
-Unlike `PolygonData.word`, these stages filter the specified tensor product. -/
-structure CleavedBarBound {R : DGCat k} {N : R.RightModule}
-    (C : CleavedPolygonModel N) where
-  skeleta : ∀ r, GComplex.Filtration (DGCat.barTensor (C.polygon r) C.QHRc)
+/-- An exhaustive filtration with nonnegative layers on the specified double bar
+(X l.6421–6447). Identifying its filtered model with the normalized relative
+bar over the match jets is a further construction. -/
+structure CleavedBarBound {R J : DGCat k} {N : R.RightModule}
+    {cable : J.LeftModule} {legVac : J.Obj} (C : CleavedPolygonModel N cable legVac) where
+  skeleta : ∀ r, GComplex.Filtration ((Handles.cleavedCable C.polygon C.handle cable).obj r legVac)
   zero : ∀ r, ((skeleta r).stage 0).CohGE 0
   layers : ∀ r n, (GComplex.cone ((skeleta r).next n)).CohGE 0
 
-/-- The degree bound for the ordinary polygon module follows from the cleaved
-comparison and the normalized bar bounds; it need not be a separate field. -/
-theorem CleavedBarBound.cohGE {R : DGCat k} {N : R.RightModule}
-    {C : CleavedPolygonModel N} (B : CleavedBarBound C) : N.CohGE 0 :=
-  fun r => GComplex.CohGE.of_quasiIsomorphic (C.outer r)
+/-- The ordinary polygon bound descends along the exterior-module comparison
+from the specified bar skeleta (X l.6439–6449). -/
+theorem CleavedBarBound.cohGE {R J : DGCat k} {N : R.RightModule}
+    {cable : J.LeftModule} {legVac : J.Obj} {C : CleavedPolygonModel N cable legVac}
+    (B : CleavedBarBound C) : N.CohGE 0 :=
+  fun r => GComplex.CohGE.of_quasiIsomorphic
+    ⟨C.comparison.obj r, C.toBar.app r, C.toN.app r, C.toBar_quasiIso r, C.toN_quasiIso r⟩
     ((B.skeleta r).cohGE (B.zero r) (B.layers r))
 
 /-- Minimal first-jet transfer lemma, X l.7962–7964. The hypothesis is a
