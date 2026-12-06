@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Lib.Gluing.TorusPairDisk
+import ExoticS4.Lib.Annular.MeridionalSlabs
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -406,5 +407,50 @@ theorem smooth_normal : ContDiff ℝ ∞ (fun x : ℝ × ℝ × ℝ =>
     fun_prop
   · change ContDiff ℝ ∞ (fun x : ℝ × ℝ × ℝ => 4 * (x.2.2 - 3 / 4))
     fun_prop
+
+private theorem seam_height (u : Across) (θ : ℝ) :
+    ((point (Circle.exp θ) u).2.1 : ℂ).im = radius u * Real.sin θ := by
+  simp [point, Circle.coe_exp, Complex.exp_mul_I, Complex.mul_im, ← Complex.ofReal_sin]
+
+/-- The real seam height has nonzero derivative across both cut arcs,
+including the cup minima (F l.223–228, 381–384). -/
+theorem cut_transverse (u : Across) :
+    HasDerivAt (fun θ => ((point (Circle.exp θ) u).2.1 : ℂ).im) (radius u) 0 ∧
+    HasDerivAt (fun θ => ((point (Circle.exp θ) u).2.1 : ℂ).im) (-radius u) Real.pi ∧
+    0 < radius u := by
+  simp only [seam_height]
+  exact ⟨by simpa using (Real.hasDerivAt_sin 0).const_mul (radius u),
+    by simpa using (Real.hasDerivAt_sin Real.pi).const_mul (radius u),
+    by linarith [(radius_bounds u.property).1]⟩
+
+open Annular.MeridionalCut
+
+/-- Each vertex sheet is a rectangle with the cup parameter running across it.
+The second rectangle returns to the first cup (F l.254–266, 427–438). -/
+def sector (returning : Bool) : C(I × Across, ↥annulus.carrier) :=
+  parametrization.toContinuousMap.comp (slab returning)
+
+/-- The occupied seam arcs are the only identifications of the two vertex
+sheets. The radial parameter matches pointwise at both seams (F l.427–438). -/
+theorem sector_overlap (p q : I × Across) : sector false p = sector true q ↔
+    p.2 = q.2 ∧ ((p.1 = 1 ∧ q.1 = 0) ∨ (p.1 = 0 ∧ q.1 = 1)) := by
+  exact parametrization.injective.eq_iff.trans slab_overlap
+
+/-- Independently specified continuous markings on the two vertex disks
+descend to this annulus precisely by matching both actual cups. The target
+can itself be a space of paths (F l.254–266, 943–960). -/
+theorem sew_sectors {Y : Type*} [TopologicalSpace Y] (f g : C(I × Across, Y))
+    (middle : ∀ u, f (0, u) = g (1, u)) (negative : ∀ u, f (1, u) = g (0, u)) :
+    ∃! h : C(↥annulus.carrier, Y), h.comp (sector false) = f ∧ h.comp (sector true) = g := by
+  obtain ⟨h, ⟨hf, hg⟩, unique⟩ := existsUnique_sew_slabs f g middle negative
+  refine ⟨h.comp parametrization.symm.toContinuousMap, ⟨?_, ?_⟩, ?_⟩
+  · exact ContinuousMap.ext fun x => (congrArg h (parametrization.symm_apply_apply _)).trans
+      (ContinuousMap.congr_fun hf x)
+  · exact ContinuousMap.ext fun x => (congrArg h (parametrization.symm_apply_apply _)).trans
+      (ContinuousMap.congr_fun hg x)
+  · intro k hk
+    have eq := unique (k.comp parametrization.toContinuousMap) hk
+    exact ContinuousMap.ext fun x => (congrArg k (parametrization.apply_symm_apply x).symm).trans
+      (ContinuousMap.congr_fun eq (parametrization.symm x))
 
 end ExoticS4.PantsCuffMovie
