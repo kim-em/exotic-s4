@@ -1,7 +1,9 @@
 /-
 The cyclic-companion specialization of the satellite peripheral quotient.
 -/
-import ExoticS4.Paper.Manifold.SatelliteGroup
+module
+
+public import ExoticS4.Paper.Manifold.SatelliteGroup
 
 /-!
 # The cyclic companion case
@@ -12,6 +14,8 @@ then reduces to the meridional filling of the crossing-circle boundary of the li
 This is a group calculation; the geometric unknot exterior and the assertion `K(1)` is an
 unknot still require their topological certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
