@@ -559,6 +559,14 @@ def punctureDiskDiffeomorph :
 @[simp] theorem punctureDiskDiffeomorph_symm_apply (z : roundDiskOpen) :
     punctureDiskDiffeomorph.symm z = punctureDiskHomeomorph.symm z := by rfl
 
+/-- Inverse half-angle coordinates as two complex points of unit norm. -/
+theorem punctureDiskDiffeomorph_symm_complex (z : roundDiskOpen) :
+    (((punctureDiskDiffeomorph.symm z).val.1 : ℂ),
+      ((punctureDiskDiffeomorph.symm z).val.2 : ℂ)) =
+    (⟨z.val.re ^ 2 - 1, z.val.re * Real.sqrt (2 - z.val.re ^ 2)⟩,
+     ⟨z.val.im ^ 2 - 1, z.val.im * Real.sqrt (2 - z.val.im ^ 2)⟩) := by
+  rfl
+
 /-- Smoothness in the intrinsic rounded boundary can be read in the ambient product chart. -/
 theorem roundedBoundary_contMDiff_iff_ambient {E H M : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] [TopologicalSpace M]
