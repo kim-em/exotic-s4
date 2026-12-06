@@ -21,10 +21,13 @@ open scoped ContDiff Manifold
 
 namespace ExoticS4.KnotBar
 
-noncomputable local instance : ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
+/-- Reuse the corner atlas on the underlying open gluing. -/
+noncomputable local instance seamZeroFillingChartedSpace :
+    ChartedSpace (ℂ × ℂ) (OpenGlue fillGlue) :=
   inferInstanceAs (ChartedSpace (ℂ × ℂ) OSpace)
 
-local instance : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenGlue fillGlue) :=
+/-- The corner atlas is smooth on the underlying open gluing. -/
+local instance seamZeroFillingIsManifold : IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ (OpenGlue fillGlue) :=
   inferInstanceAs (IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ OSpace)
 
 private noncomputable def zeroUnfilled : OpenPartialHomeomorph BundleSpace (ℂ × ℂ) :=
