@@ -478,6 +478,8 @@ import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
 import ExoticS4.Lib.Gluing.ThomModel
 import ExoticS4.Lib.Gluing.VacuumLiftExtension
+import ExoticS4.Lib.Gluing.WidthCofiberSupport
+import ExoticS4.Lib.Gluing.WidthLayerSupport
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
@@ -545,6 +547,8 @@ import ExoticS4.Lib.Homological.DGCat.SheetProjector
 import ExoticS4.Lib.Homological.DGCat.StrictRelativeBound
 import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
 import ExoticS4.Lib.Homological.DGCat.TranslatedBar
+import ExoticS4.Lib.Homological.DGCat.WidthCounit
+import ExoticS4.Lib.Homological.DGCat.WidthDiagonal
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
@@ -1496,6 +1500,7 @@ import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
 import ExoticS4.Spikes.MM7CompletedCup
+import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
