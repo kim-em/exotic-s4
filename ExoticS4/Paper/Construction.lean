@@ -127,7 +127,9 @@ theorem normalClosure_eq_top_of_amalgam {G P : Type} [Group G] [Group P] (μ : G
 /-- The three marked circles of the actual bar factor read in its presented group
 (X l.649–656, 857–883). The basing paths and orientations belong to the marked factor. -/
 structure MarkedBarSpace (B : BarGroups) (i : Fin 3) where
+  /-- The actual open factor with its collared genus-two boundary. -/
   space : KnotBar.CollaredGenusTwoEnd
+  /-- The based comparison with the presented bar group in path order. -/
   groupEquiv : KnotBar.PathGroup space.carrier space.basepoint ≃* B.H i
   selfA_eq : groupEquiv (space.cuffClass 0) = B.selfA i
   selfB_eq : groupEquiv (space.cuffClass 1) = B.selfB i
@@ -136,7 +138,9 @@ structure MarkedBarSpace (B : BarGroups) (i : Fin 3) where
 /-- The product of the marked three-dimensional factor with the actual bar circle, placed in
 `X` with its compact part on the bar side of the cut (X l.624–656). -/
 structure PlacedHandleBar {X : ClosedSmooth4} (cut : Cut X) (B : BarGroups) (i : Fin 3) where
+  /-- The bar factor and its based peripheral marking. -/
   marked : MarkedBarSpace B i
+  /-- The placement of the product into the four-manifold. -/
   place : C(Circle × marked.space.carrier, X)
   place_embedding : IsOpenEmbedding place
   place_smooth : ContMDiff ((𝓡 1).prod 𝓘(ℝ, ℂ × ℝ)) (𝓡 4) ∞ place
