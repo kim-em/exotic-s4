@@ -6,6 +6,7 @@ module
 
 public import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
 public import ExoticS4.Lib.ArcGroup.Reduction.Fixed
+public import ExoticS4.Lib.ArcGroup.Reduction.Standard
 public import TauCeti.Algebra.Coalgebra.Comodule.TensorProduct
 public import TauCeti.RingTheory.Flat.Amitsur.Complex
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
@@ -201,5 +202,15 @@ def fixedComparison (hInjective : ∀ n, Injective (term k H A n))
     HomotopyEquiv (fixedComplex k H (complex k H A hOne))
       (fixedComplex k H I.cocomplex) :=
   fixedResolutionHomotopyEquiv k H (injectiveResolution k H A hOne hInjective) I
+
+/-- Once the homogeneous terms are injective, the fixed homogeneous complex is
+homotopy equivalent to the actual trivial-coefficient Hochschild complex used by
+`ArcGroup.rationalCohomology`. -/
+def fixedHochschildComparison (hInjective : ∀ n, Injective (term k H A n)) :
+    HomotopyEquiv (fixedComplex k H (complex k H A hOne))
+      (Comodule.Cohomology.cochainComplex k H k) :=
+  (fixedComparison k H A hOne hInjective
+    (Standard.injectiveResolution k H k)).trans
+    (HomotopyEquiv.ofIso (Standard.fixedComplexIso k H k))
 
 end ExoticS4.ArcGroup.Reduction.Homogeneous

@@ -187,18 +187,20 @@ theorem commutator_eq_top_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
     (hna : ¬ IsMulCommutative S) : commutator S = ⊤ :=
   (Subgroup.Normal.eq_bot_or_eq_top (commutator S)).resolve_left fun h => hna ((commutator_eq_bot_iff S).mp h)
 
-/-- **Paper lines 1551–1553.** A proper subdirect product of finitely many copies of a nonabelian
-simple group links some pair of projections by an automorphism. -/
-theorem exists_linked_pair {ι : Type*} [Fintype ι] [DecidableEq ι] {S : Type*} [Group S]
-    [IsSimpleGroup S] (hna : ¬ IsMulCommutative S) (H : Subgroup (ι → S))
-    (hsub : ∀ i (a : S), ∃ g ∈ H, g i = a) (hH : H ≠ ⊤) :
-    ∃ i j, i ≠ j ∧ ∃ φ : S ≃* S, ∀ g ∈ H, g j = φ (g i) := by
+/-- A proper subdirect product of finitely many nonabelian simple groups links two projections
+by an isomorphism (X l.1552–1557, allowing different test fields). -/
+theorem exists_linked_factors {ι : Type*} [Finite ι] {S : ι → Type*} [∀ i, Group (S i)]
+    [∀ i, IsSimpleGroup (S i)] (hna : ∀ i, ¬ IsMulCommutative (S i)) (H : Subgroup (∀ i, S i))
+    (hsub : ∀ i (a : S i), ∃ g ∈ H, g i = a) (hH : H ≠ ⊤) :
+    ∃ i j, i ≠ j ∧ ∃ φ : S i ≃* S j, ∀ g ∈ H, g j = φ (g i) := by
+  classical
+  let := Fintype.ofFinite ι
   by_contra hno
   apply hH
-  refine eq_top_of_pairwise_surjective (fun _ => commutator_eq_top_of_simple hna) H hsub ?_
+  refine eq_top_of_pairwise_surjective (fun i => commutator_eq_top_of_simple (hna i)) H hsub ?_
   intro i j hij a b
-  let p : (ι → S) →* S × S := (Pi.evalMonoidHom _ i).prod (Pi.evalMonoidHom _ j)
-  have hp : H.map p = ⊤ ∨ ∃ φ : S ≃* S, ∀ x ∈ H.map p, x.2 = φ x.1 := by
+  let p : (∀ i, S i) →* S i × S j := (Pi.evalMonoidHom _ i).prod (Pi.evalMonoidHom _ j)
+  have hp : H.map p = ⊤ ∨ ∃ φ : S i ≃* S j, ∀ x ∈ H.map p, x.2 = φ x.1 := by
     apply eq_top_or_graph
     · intro a
       obtain ⟨g, hg, rfl⟩ := hsub i a
@@ -211,6 +213,14 @@ theorem exists_linked_pair {ι : Type*} [Fintype ι] [DecidableEq ι] {S : Type*
     obtain ⟨g, hg, hgp⟩ := Subgroup.mem_map.mp this
     exact ⟨g, hg, congrArg Prod.fst hgp, congrArg Prod.snd hgp⟩
   · exact (hno ⟨i, j, hij, φ, fun g hg => hφ _ (Subgroup.mem_map_of_mem p hg)⟩).elim
+
+/-- **Paper lines 1551–1553.** A proper subdirect product of finitely many copies of a nonabelian
+simple group links some pair of projections by an automorphism. -/
+theorem exists_linked_pair {ι : Type*} [Fintype ι] {S : Type*} [Group S]
+    [IsSimpleGroup S] (hna : ¬ IsMulCommutative S) (H : Subgroup (ι → S))
+    (hsub : ∀ i (a : S), ∃ g ∈ H, g i = a) (hH : H ≠ ⊤) :
+    ∃ i j, i ≠ j ∧ ∃ φ : S ≃* S, ∀ g ∈ H, g j = φ (g i) :=
+  exists_linked_factors (S := fun _ ↦ S) (fun _ ↦ hna) H hsub hH
 
 /-! ### The diagonal calculation -/
 

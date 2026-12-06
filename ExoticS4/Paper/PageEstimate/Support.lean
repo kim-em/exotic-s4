@@ -55,8 +55,8 @@ theorem crossing_counts_grow (offset threshold : ℤ) :
 For a bounded-above right test, `support l h q` means nonzero tested cohomology
 for SOME lift. The target in `large` is chosen before degrees, lifts and crossing
 counts; allowing it to vary with the count would invalidate the argument. -/
-structure IntersectionSupport {Label : Type} (support : Label → ℤ → ℤ → Prop) where
-  nodeInt : Label → ℕ × ℕ
+structure IntersectionSupport {Label : Type} (nodeInt : Label → ℕ × ℕ)
+    (support : Label → ℤ → ℤ → Prop) where
   upper : Label → ℤ
   bounded : ∀ l h q, support l h q → h ≤ upper l
   small : ∀ l, (nodeInt l).1 ≤ 2 → (nodeInt l).2 ≤ 2 →
@@ -70,12 +70,13 @@ structure IntersectionSupport {Label : Type} (support : Label → ℤ → ℤ �
 /-- Full strong induction, using the fixed-target grading contradiction rather
 than assuming the higher-intersection estimate as a field. -/
 theorem IntersectionSupport.nonnegative {Label : Type}
-    {support : Label → ℤ → ℤ → Prop} (S : IntersectionSupport support) (l : Label) :
+    {nodeInt : Label → ℕ × ℕ} {support : Label → ℤ → ℤ → Prop}
+    (S : IntersectionSupport nodeInt support) (l : Label) :
     ∀ h q, support l h q → 0 ≤ h + q := by
-  induction hn : (S.nodeInt l).1 + (S.nodeInt l).2 using Nat.strong_induction_on
+  induction hn : (nodeInt l).1 + (nodeInt l).2 using Nat.strong_induction_on
     generalizing l with
   | ind n ih =>
-    by_cases hs : (S.nodeInt l).1 ≤ 2 ∧ (S.nodeInt l).2 ≤ 2
+    by_cases hs : (nodeInt l).1 ≤ 2 ∧ (nodeInt l).2 ≤ 2
     · exact nonnegative_of_raise (support l) (S.upper l) (S.bounded l)
         (S.small l hs.1 hs.2)
     · obtain ⟨target, compare⟩ := S.large l (by omega)

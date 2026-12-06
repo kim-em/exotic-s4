@@ -6,8 +6,10 @@ module
 public import ExoticS4.Paper.Sewing
 public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
+public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
+public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 
 /-!
 # Handles and the polygon module (paper X, Sections 8-10)
@@ -22,9 +24,9 @@ injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
   `DGCat.ofAlgebra`.
 * Corollary 8.4 retains the relative layer bounds `n - p`. Theorem 8.5 has additional
   intermediate collar comparisons and a punctured-torus bound over the joint jet ring;
-  `thm_8_5_1` and `thm_8_5_3` below record only the strictness consequences used downstream.
-  `Handles/Pages.lean` exposes the other relative proof obligations; the E₂ structure and
-  central-bar formulas are not yet typed. See `blueprint/sec8-9.md`.
+  `thm_8_5_1` records the slot strictness consequence used downstream.
+  The central bars and first-jet square for Theorem 8.5(3) are in `Handles/Pages.lean`.
+  See `blueprint/sec8-9.md` for the geometric construction of these models.
 * "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is asserted where
   it is used. It enters through the bar skeleta `skel` of `N_f` and their layers `word`.
 * The scalar injection of Theorem 10.6 and the strictness of Corollary 8.4 are theorems
@@ -40,6 +42,20 @@ injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
 namespace ExoticS4
 
 variable {k : Type} [Field k] [CharZero k]
+
+/-- The eleven torus slots in Figure 2 and Table 1, ordered by their seam pairs
+(X l.554–562, 580–589). -/
+def polygonSlotSeams : Fin 11 → Fin 8 × Fin 8 :=
+  ![(0, 3), (0, 5), (0, 6), (1, 3), (1, 4), (1, 7),
+    (2, 3), (2, 4), (2, 5), (4, 6), (5, 7)]
+
+/-- The slots on the four pants, in the cuff order of Table 1 (X l.580–589). -/
+def pantsSlot (i : Fin 4) : Fin 3 → Fin 11 :=
+  ![![0, 2, 1], ![3, 4, 5], ![6, 7, 8], ![0, 3, 6]] i
+
+/-- The exterior slot retained across the changes at A and the neighboring
+pants (X l.7967–7974, 7997–8014). -/
+def slotOneFour : Fin 11 := 4
 
 /-- **The data of the polygon module and the final localization** (nodes III.12-III.22),
 before the sign sectors. `PolygonModule` extends this structure. -/
@@ -96,13 +112,43 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   seamClassical : Fin 8 → Type
   [seamClassicalRing : ∀ i, CommRing (seamClassical i)]
   [seamClassicalAlg : ∀ i, Algebra k (seamClassical i)]
-  /-- The seam algebras after inverting the first jets. -/
-  seamAlgF : Fin 8 → DGCat k
-  /-- The map `S → R_U`. -/
-  classicalToSeam : ∀ i, DGCat.DGFunctor (DGCat.ofAlgebra (seamClassical i)) (seamAlgF i)
-  /-- **Theorem 8.5(2),(3)** (node III.16; X l.5471-5721): "`S → R_U` strict for pants;
-  full-boundary strictness after inverting first jets". -/
-  thm_8_5_3 : ∀ i, (classicalToSeam i).IsStrict
+  /-- The ordinary marked pants map `S → R_U` of Theorem 8.5(2) (X l.5470–5472). -/
+  classicalToSeam : ∀ i, DGCat.DGFunctor (DGCat.ofAlgebra (seamClassical i)) (S.seamAlg i)
+  thm_8_5_2 : ∀ i, (classicalToSeam i).IsStrict
+  /-- The placed cuff algebras and their inclusion in the actual seam algebra. -/
+  cuffAlgebra : Fin 4 → Finset (Fin 3) → DGCat k
+  /-- Include the selected full collars into their actual seam algebra. -/
+  cuffPlacement : ∀ i I, DGCat.DGFunctor (cuffAlgebra i I) (S.seamAlg (i.castLE (by decide)))
+  /-- Place an incident slot on the cuff bank of the indicated pants. -/
+  slotToCuffs : ∀ i j, DGCat.DGFunctor (S.slotAlg (pantsSlot i j)) (cuffAlgebra i Finset.univ)
+  cuff_on_vacuum : ∀ i j,
+    ((slotToCuffs i j).comp (cuffPlacement i Finset.univ)).comp (S.seamToR (i.castLE (by decide))) =
+      S.slotToR (pantsSlot i j)
+  /-- The coefficient of order one of the squared trace of the indicated slot
+  holonomy (X l.5458–5469, 5551–5561). The equation uses the moving-wire
+  coefficient in the ordinary vacuum realization. -/
+  slotFirstJet : ∀ e, Handles.FirstJet (S.slotAlg e)
+  /-- The empty object at which the geometric first-jet coefficient is read. -/
+  slotVacuum : ∀ e, (S.slotAlg e).Obj
+  slot_vacuum : ∀ e, (S.slotToR e).obj (slotVacuum e) = S.pt
+  /-- The marked slot holonomy word in the exterior sweep theory. -/
+  slotHolonomy : Fin 8 × Fin 8 → S.sweeps.Word
+  slot_first_coefficient : ∀ e,
+    let a := slotVacuum e
+    HEq (((S.slotToR e).map a a).mapH
+      (((S.slotAlg e).Hom a a).cls ((slotFirstJet e).cycle a) ((slotFirstJet e).closed a)))
+      (S.locEnd.mapH (S.sweeps.vacuumCoeff (slotHolonomy (polygonSlotSeams e)) 1))
+  /-- Read the first jet of an incident slot on the cuff bank. -/
+  cuffFirstJet : ∀ i, Fin 3 → Unit → Handles.FirstJet (cuffAlgebra i Finset.univ)
+  cuff_first_jet : ∀ i j,
+    (slotFirstJet (pantsSlot i j)).PreservedBy (cuffFirstJet i j ()) (slotToCuffs i j)
+  /-- The central extensions of the placed cuffs of each ordinary pants. -/
+  boundary : ∀ i, Handles.BoundaryComparison _ _ (classicalToSeam (i.castLE (by decide)))
+    (cuffPlacement i)
+  /-- In the one-color proof for (13.1), invert the first jet of the first cuff
+  in Table 1 on each pants. At A this is slot 3–0 (X l.5483–5487, 7954–7959). -/
+  boundaryFirstJet : ∀ i, Handles.LocalizedBoundary (boundary i)
+    (fun _ : Unit => (0 : Fin 3)) (cuffFirstJet i)
   /-- The ring `J_legs` of leg jets of the cable space. -/
   Jlegs : Type
   [jlegsRing : CommRing Jlegs]
@@ -132,6 +178,9 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   t_nonconstant : ∀ (j : Fin 4) (a : k), algebraMap k Af a ≠ t j
   /-- The finally localized vacuum algebra `R_f`. -/
   Rf : DGCat k
+  /-- The final localization carries the original marked slot actions into Rf
+  (X l.7975–7981, 7997–8014). -/
+  vacuumToFinal : DGCat.DGFunctor S.R Rf
   /-- Its object. -/
   ptf : Rf.Obj
   /-- `N_f`: the first-jet localization of the polygon vacuum module (X l.6357-6358). -/
@@ -184,6 +233,36 @@ namespace PolygonData
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonData S)
+
+/-- Theorem 8.5(3) for the actual cuff arrow of each pants (X l.5476–5487). -/
+theorem thm_8_5_3 (i : Fin 4) : (M.boundaryFirstJet i).fullFirstJet.IsStrict :=
+  (M.boundaryFirstJet i).strict
+
+/-- The denominator in the full-boundary target is the image of the marked
+moving-wire jet at the selected slot, through the ordinary cuff arrow and
+the localization (X l.5458–5469, 5483–5487). -/
+theorem boundary_slot_first_jet (i : Fin 4) :
+    let L := M.boundaryFirstJet i
+    let B := M.boundary i
+    let place := (M.slotToCuffs i 0).comp (B.fullToSharp Finset.univ)
+    (M.slotFirstJet (pantsSlot i 0)).PreservedBy (L.fullSquare.targetJets ())
+      ((place.comp (B.sharpToR Finset.univ)).comp L.fullSquare.target) :=
+  (((M.cuff_first_jet i 0).comp ((M.boundaryFirstJet i).placed_source ())).comp
+    ((M.boundaryFirstJet i).fullSquare.preserves ())).comp
+      ((M.boundaryFirstJet i).fullSquare.targetLocalization.preserves ())
+
+open CategoryTheory Annular.DefectRealization in
+/-- On a geometric fiber of the pants chart, a finite stage of the rational
+degree-two defect of this polygon has a split cuff difference once the
+marked holonomies imply rational invariance (X l.5615–5644). -/
+theorem cuff_split_on_fiber
+    (W : TauCeti.ComoduleCat k (ArcGroup.PGL2Arc k))
+    (ι : W ⟶ M.annular.realization.cuffCoefficient) (hι : Function.Injective ι)
+    (a b : ArcGroup.PGL2Arc k →ₐ[k] k)
+    (density : CuffPairDense a b) :
+    ∃ r : W × W →ₗ[k] W, ∀ x : W, r (cuffHolonomy W a x - x, cuffHolonomy W b x - x) = x :=
+  M.annular.realization.cuff_split_on_fiber M.annular.thm_7_1_invariants W ι hι a b
+    (fun _ => cuff_mem_fixed_of_dense W density)
 
 /-- **Corollary 8.4**, "In particular every term with `p > 0` has relative lower bound at least
 one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016): the
@@ -268,6 +347,19 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   compatible with the module actions, and not as a linear involution of a single cohomology
   group (review item 3). -/
   sectors : DGCat.SectorSplitting Rf Nf Kf
+  /-- A representative of the normalized seam-volume class at every object
+  (X l.8050–8066). Its identification with the seam sheets divided by the
+  ordinary slot traces is part of the geometric model. -/
+  volume : ∀ a, (Rf.Hom a a).V
+  volume_closed : ∀ a, (Rf.Hom a a).d (volume a) = 0
+  volume_degree : ∀ a, volume a ∈ (Rf.Hom a a).deg 0 0
+  /-- The prescribed sector projection sends the normalized volume to the
+  corresponding sign, on cohomology (X l.8068–8094). This condition is read
+  in the compatible sewn models, including after scalar extension. -/
+  volume_proj : ∀ χ a, let D := sectors.alg χ
+    let b := (sectors.proj χ).obj a
+    ∃ w, (D.Hom b b).d w = ((sectors.proj χ).map a a).f (volume a) -
+      (if χ then (1 : k) else -1) • D.id b
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
   thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonData.scal a) = 0
@@ -299,6 +391,22 @@ namespace PolygonModule
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The normalized geometric volume as a cohomology class (X l.8050–8066). -/
+def volumeClass (a : M.Rf.Obj) : (M.Rf.Hom a a).H :=
+  (M.Rf.Hom a a).cls (M.volume a) (M.volume_closed a)
+
+/-- The sign boundary in the final polygon model identifies its Hom and
+endpoint projections via the sheet projector theorems (X l.8081–8086). -/
+theorem sectors_readsVolume : M.sectors.ReadsVolume M.volumeClass := by
+  intro χ a
+  let D := M.sectors.alg χ
+  let F := M.sectors.proj χ
+  let b := F.obj a
+  let s : k := if χ then 1 else -1
+  have hs : (D.Hom b b).d (s • D.id b) = 0 := by rw [map_smul, D.id_closed, smul_zero]
+  obtain ⟨w, hw⟩ := M.volume_proj χ a
+  exact (D.Hom b b).cls_eq_of_sub_eq_d ((F.map a a).map_closed (M.volume_closed a)) hs w hw
 
 /-- The scalar normalization computes all parallel-pair insertions, by induction on the
 number of pairs (Theorem 10.6; X l.6451-6453, 8171-8172). This replaces an independent
