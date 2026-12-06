@@ -462,6 +462,25 @@ noncomputable def matchingCx (w p q r : Bool) : Cx (FoamCat P k (Fin 3)) :=
     (matchingFamily w p q r) (matchingFamilyIso w p q r))
     ResolvedState (Equiv.sigmaPUnit ResolvedState).symm
 
+/-- An entry of the actual differential between named matching objects. -/
+noncomputable def matchingDifferential (w p q r : Bool) (i j : ResolvedState) :
+    (⟨Fin 3, matchingWeb w i.val.resolution,
+      degree ((p, q), r) i.val.resolution + i.val.shift.degree⟩ : FoamCat P k (Fin 3)) ⟶
+    (⟨Fin 3, matchingWeb w j.val.resolution,
+      degree ((p, q), r) j.val.resolution + j.val.shift.degree⟩ : FoamCat P k (Fin 3)) :=
+  (matchingCx w p q r).d i j
+
+/-- The differential in matching coordinates is the original signed matrix
+between the matching cylinders for the two resolutions. -/
+theorem matchingDifferential_eq (w p q r : Bool) (i j : ResolvedState) :
+    matchingDifferential (P := P) (k := k) w p q r i j =
+      (stateMatchingIso w p q r i).hom ≫
+        (signedDeloopedComplex w p q r).d (stateIndex w p q r i) (stateIndex w p q r j) ≫
+          (stateMatchingIso w p q r j).inv := by
+  exact Cx.expand_d_apply
+    (namedDelooped w p q r) (matchingFamily w p q r) (matchingFamilyIso w p q r)
+    ⟨i, PUnit.unit⟩ ⟨j, PUnit.unit⟩
+
 /-- The generated chain isomorphism from the nine matchings to the original
 signed cube. -/
 noncomputable def matchingCxIso (w p q r : Bool) :
@@ -503,7 +522,8 @@ theorem matchingRelative_apply (x y : State) (c : Fin 3) :
     c from (matchingWeb false x.resolution).next.apply_symm_apply c]
   rw [matchingWeb_next, matching_find]
 
-private theorem representative_step (x y : State) (c : Fin 3) :
+/-- Taking a step along a relative cycle preserves its computed representative. -/
+theorem representative_step (x y : State) (c : Fin 3) :
     representative x y (relative x y c) = representative x y c := by
   obtain ⟨⟨⟨a, b⟩, c₁⟩, hx⟩ := x
   obtain ⟨⟨⟨d, e⟩, f⟩, hy⟩ := y
@@ -513,7 +533,8 @@ private theorem representative_step (x y : State) (c : Fin 3) :
   clear hx hy
   decide +revert
 
-private theorem representative_cycle (x y : State) (c : Fin 3) :
+/-- A cut and its computed representative lie on the same relative cycle. -/
+theorem representative_cycle (x y : State) (c : Fin 3) :
     (matchingRelative x y).SameCycle c (representative x y c) := by
   have ht : representative x y c = c ∨ representative x y c = relative x y c ∨
       representative x y c = relative x y (relative x y c) := by
@@ -566,6 +587,11 @@ noncomputable def matchingCycleEquiv (x y : State) :
     induction q using Quotient.ind with
     | _ c => exact Quotient.sound (representative_cycle x y c).symm
   right_inv c := Subtype.ext c.property
+
+/-- The inverse sends a representative cut to its class in the relative cycle quotient. -/
+theorem matchingCycleEquiv_symm_apply (x y : State)
+    (c : {c : Fin 3 // representative x y c = c}) :
+    (matchingCycleEquiv x y).symm c = Quotient.mk _ c.val := by rfl
 
 private theorem representative_card (x y : State) :
     Fintype.card {c : Fin 3 // representative x y c = c} = (cycles x y).length := by
