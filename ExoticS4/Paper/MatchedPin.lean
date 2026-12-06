@@ -23,6 +23,7 @@ connects.
 namespace ExoticS4
 
 open Matrix
+open KnotBar
 
 variable {k : Type} [Field k]
 
@@ -78,8 +79,10 @@ pairs of pants).
 
 * `word`: the images in `π₁ H` of `x₀ = 1, x₁, …, x_g`. They generate, because "the inclusion of
   the positive handlebody induces a surjection on fundamental groups" (X l.1519-1520).
-* `edge`, `pants`, `triangle`, `two_faces`: the triangulation. Every pair of pants is a triangle
-  on three distinct vertices and every edge lies on exactly two triangles.
+* `edge`, `pants`, `triangle`, `two_faces`: the word indexing from the dual triangulation.
+* `bar`, `splitting`, `embeddedPants`, `cuffClass_eq`: the actual marked factor, its relative
+  Heegaard splitting with both complete disk systems, and a geometric pants decomposition.
+  The cuff loops read the indicated words under the marked fundamental-group comparison.
 * `narrow`: Proposition 3.4(1), "The conjugacy class of each pants curve has a representative in
   a single vertex group."
 * `independent`: Proposition 3.4(2) in characteristic zero, "In each pair of pants the three
@@ -94,11 +97,8 @@ pairs of pants).
 uses the genus-two boundary itself, X l.1470-1471, with the theta graph: three vertices, three
 edges, two triangles).
 
-Not encoded: that the triangulation is of a sphere beyond the edge and face counts and
-`two_faces`; the identification of the handlebody with one side of a Heegaard splitting of `H`
-and the complete disk systems with nonseparating boundaries; the statements at the residue
-characteristic `ℓ` in Proposition 3.4(2) and (3). The independence statement cannot hold over a
-field which is algebraic over `ℚ`; the pin is constructed over a larger field. -/
+The residue-characteristic assertions in Proposition 3.4(2) and (3) are separate construction
+obligations. The independence statement uses a pin field with transcendental parameters. -/
 structure NarrowMarking [CharZero k] (B : BarGroups) (i : Fin 3)
     (ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k) where
   /-- The genus of the Heegaard surface. -/
@@ -117,6 +117,15 @@ structure NarrowMarking [CharZero k] (B : BarGroups) (i : Fin 3)
     s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(b, c) ∧
     s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(a, c)
   two_faces : ∀ e, (Finset.univ.filter fun P => ∃ t, pants P t = e).card = 2
+  /-- The actual bar factor, with its marked identification of the fundamental group. -/
+  bar : MarkedBarSpace B i
+  /-- A relative splitting of that factor and both complete nonseparating disk systems. -/
+  splitting : BarHeegaardSplitting bar.space genus
+  /-- Embedded cuffs and complementary pants on that same splitting surface. -/
+  embeddedPants : BarPantsDecomposition splitting.surface pants
+  /-- The word tested below is read by the oriented, based, embedded cuff. -/
+  cuffClass_eq : ∀ e, bar.groupEquiv (embeddedPants.cuffClass e) =
+    word (edge e).1 * (word (edge e).2)⁻¹
   narrow : ∀ e, ∃ (j : Fin 3) (g : B.H i),
     g * (word (edge e).1 * (word (edge e).2)⁻¹) * g⁻¹ ∈ (B.incl i j).range
   independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → AlgebraicClosure k),
@@ -198,6 +207,15 @@ theorem NarrowMarking.transcendental_sq_trace [CharZero k] {B : BarGroups} {i : 
     rw [← hy]
     exact y.property.isAlgebraic
   exact hint
+
+/-- Proposition 3.4(2) applies to the loop read on the geometric Heegaard surface
+(X l.1464–1469). -/
+theorem NarrowMarking.transcendental_geometric_sq_trace [CharZero k] {B : BarGroups} {i : Fin 3}
+    {ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) k} (M : NarrowMarking B i ρ)
+    (P : Fin (2 * M.genus - 2)) (t : Fin 3) :
+    Transcendental ℚ
+      ((ρ (M.bar.groupEquiv (M.embeddedPants.cuffClass (M.pants P t)))).val.trace ^ 2) := by
+  simpa only [M.cuffClass_eq, NarrowMarking.cuff] using M.transcendental_sq_trace P t
 
 /-- A narrow marking has at least one pair of pants and at least three cuffs. -/
 theorem NarrowMarking.pos [CharZero k] {B : BarGroups} {i : Fin 3}

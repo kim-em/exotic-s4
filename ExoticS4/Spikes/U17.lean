@@ -147,6 +147,8 @@ common chain model. Using different models requires transporting their markings 
 structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 13)
     (pin : MatchedPin ℂ K.bars) (E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY)
     (A : AnnularTheory ℂ) (tie : AnnularComparison G.gl2 A) where
+  /-- Each pin marking belongs to the same factor placed in the cut sphere (X l.1456–1461). -/
+  pin_bar : ∀ i, (pin.marking i).bar = (K.placedBar i).marked
   /-- The sewing for this pin on the marked sphere (X l.1991–2024). -/
   sewing : VacuumSewing G K pin
   /-- Its ordinary map comes from the fixed cut evaluation (X l.8164–8170). -/
@@ -176,6 +178,7 @@ def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionS
   five_le₂ := by decide
   sphere := K
   pin := pin
+  pin_bar := C.pin_bar
   sewing := C.sewing
   polygon := C.polygon
   page := C.page
@@ -186,8 +189,8 @@ theorem FixedConstructors.marked_square (C : FixedConstructors G K pin E A tie) 
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by
-  rcases C with ⟨S, rfl, M, rfl, rfl, P⟩
-  let D := (FixedConstructors.mk S rfl M rfl rfl P).setup
+  rcases C with ⟨hbar, S, rfl, M, rfl, rfl, P⟩
+  let D := (FixedConstructors.mk hbar S rfl M rfl rfl P).setup
   exact ⟨D.toFin, D.toFin_torusClass⟩
 
 end ExoticS4.Spikes.U17
