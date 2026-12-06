@@ -34,6 +34,7 @@ def complement (r : DeformationRetract A A') : Hom A A where
     change x - r.embed.f (r.project.f x) ∈ A.deg h q
     exact sub_mem hx (r.embed.map_mem_deg (r.project.map_mem_deg hx))
 
+/-- Project the contracting homotopy to the complement at both ends (F 567–576). -/
 def normal (r : DeformationRetract A A') :=
   (complement r).f ∘ₗ r.homotopy ∘ₗ (complement r).f
 

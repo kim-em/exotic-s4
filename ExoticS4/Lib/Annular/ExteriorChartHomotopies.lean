@@ -26,7 +26,9 @@ variable {k : Type} [CommRing k] {A B C D : GComplex k} {n : ℕ}
 /-- A cubical operator, with its signed boundary and the term on the input
 differential (F 354–368). An interval has cochain degree minus one. -/
 structure Cell (A B : GComplex k) (n : ℕ) where
+  /-- Action on the entire graded coefficient module (F 354–368). -/
   op : A.V →ₗ[k] B.V
+  /-- Oriented sum of the face operators (F 354–368). -/
   boundary : A.V →ₗ[k] B.V
   degree : ∀ {h q} {x}, x ∈ A.deg h q → op x ∈ B.deg (h - n) q
   stokes : ∀ x, B.d (op x) = boundary x + ((-1 : ℤ) ^ n) • op (A.d x)

@@ -22,11 +22,14 @@ variable {P W : Type} [TopologicalSpace P] [TopologicalSpace W]
 /-- A finite moving compact cover, in the underlying continuous chart
 coordinates of F 313–324, 354–368. The retained exterior is one of the patches. -/
 structure MovingCover (P W : Type) [TopologicalSpace P] [TopologicalSpace W] where
+  /-- Index of an input or retained exterior patch (F 354–358). -/
   Index : Type
   [finite : Finite Index]
+  /-- Parameter-independent domain of the moving plot (F 354–358). -/
   Patch : Index → Type
   [top : ∀ i, TopologicalSpace (Patch i)]
   [compact : ∀ i, CompactSpace (Patch i)]
+  /-- Position of a patch point in the physical movie at each parameter (F 354–358). -/
   plot : ∀ i, C(P × Patch i, W)
   covers : ∀ p w, ∃ i u, plot i (p, u) = w
 
@@ -42,6 +45,7 @@ def Marking := {G : ∀ i, LiftedGerm T (P × E.Patch i) //
   ∀ i j p u v, E.plot i (p, u) = E.plot j (p, v) →
     (G i).readingAt (p, u) = (G j).readingAt (p, v)}
 
+/-- Graph of a moving plot over the parameter space (F 354–368). -/
 def track (i : E.Index) : C(P × E.Patch i, P × W) :=
   ContinuousMap.fst.prodMk (E.plot i)
 
@@ -75,6 +79,7 @@ def baseChange : MovingCover Q W where
   plot i := (E.plot i).comp (u.prodMap (ContinuousMap.id _))
   covers q := E.covers (u q)
 
+/-- Pull back all marked germs along a change of parameter (F 313–324, 354–368). -/
 def restrictMarking (m : E.Marking T) : (E.baseChange u).Marking T :=
   ⟨fun i => reparametrize T u (m.val i), fun i j q a b h => m.property i j (u q) a b h⟩
 
