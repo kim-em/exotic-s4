@@ -14,7 +14,7 @@ signed bar of the cohomology category (F l.3017–3021).
 
 namespace ExoticS4
 
-open TensorProduct
+open TensorProduct DirectSum
 
 variable {K : Type} [Field K] {D : DGCat K}
 
@@ -262,6 +262,250 @@ theorem barLayerCohomology_faces (M : D.RightModule) (L : D.LeftModule) (n : ℕ
           (barOuter_word M L n a b m f z)).symm.trans (barPageOneD_cls M L n x hx).symm
       _ = barPageOneD M L n (barLayerCohomology M L (n + 1) x') :=
         congrArg (barPageOneD M L n) hxc.symm
+
+/-- Cycles of the graded cohomology bar at a single length. Its layers have zero
+internal differential, so only the outgoing face differential matters (F l.3017–3021). -/
+noncomputable def gradedBarCycles (M : D.RightModule) (L : D.LeftModule) :
+    (n : ℕ) → Submodule K (barLayer M.cohomology L.cohomology n).V
+  | 0 => ⊤
+  | n + 1 => LinearMap.ker (barOuter M.cohomology L.cohomology n)
+
+/-- The length-`n` cohomology of the field bar of the graded modules over the
+graded cohomology category (F l.3019–3022). -/
+noncomputable abbrev gradedBarHomology (M : D.RightModule) (L : D.LeftModule) (n : ℕ) :=
+  gradedBarCycles M L n ⧸
+    (LinearMap.range (barOuter M.cohomology L.cohomology n)).comap
+      (gradedBarCycles M L n).subtype
+
+private theorem barLayerCohomology_face (M : D.RightModule) (L : D.LeftModule)
+    (n : ℕ) (x : (barLayer M.cohomology L.cohomology (n + 1)).V) :
+    barLayerCohomology M L n (barOuter M.cohomology L.cohomology n x) =
+      barPageOneD M L n (barLayerCohomology M L (n + 1) x) :=
+  LinearMap.congr_fun (barLayerCohomology_faces M L n) x
+
+private theorem barLayerCohomology_mem_cycles (M : D.RightModule) (L : D.LeftModule)
+    (n : ℕ) (x : (barLayer M.cohomology L.cohomology n).V) :
+    barLayerCohomology M L n x ∈ barPageOneCycles M L n ↔ x ∈ gradedBarCycles M L n := by
+  cases n with
+  | zero => exact iff_of_true Submodule.mem_top Submodule.mem_top
+  | succ n =>
+    simpa only [barPageOneCycles, gradedBarCycles, LinearMap.mem_ker,
+      ← barLayerCohomology_face M L n x] using
+      (barLayerCohomology M L n).map_eq_zero_iff (x := barOuter M.cohomology L.cohomology n x)
+
+/-- On cycles, the first-page Künneth comparison is still an equivalence
+(F l.3017–3021). -/
+noncomputable def gradedBarCyclesEquiv (M : D.RightModule) (L : D.LeftModule) (n : ℕ) :
+    gradedBarCycles M L n ≃ₗ[K] barPageOneCycles M L n :=
+  (barLayerCohomology M L n).ofSubmodules _ _ (by
+    exact Submodule.ext fun ξ => by
+      simpa only [Submodule.mem_map_equiv, LinearEquiv.apply_symm_apply] using
+        (barLayerCohomology_mem_cycles M L n ((barLayerCohomology M L n).symm ξ)).symm)
+
+private theorem barLayerCohomology_mem_range (M : D.RightModule) (L : D.LeftModule)
+    (n : ℕ) (x : (barLayer M.cohomology L.cohomology n).V) :
+    barLayerCohomology M L n x ∈ LinearMap.range (barPageOneD M L n) ↔
+      x ∈ LinearMap.range (barOuter M.cohomology L.cohomology n) :=
+  ⟨fun ⟨y, hy⟩ =>
+    ⟨(barLayerCohomology M L (n + 1)).symm y,
+      (barLayerCohomology M L n).injective
+        ((barLayerCohomology_face M L n _).trans
+          ((congrArg (barPageOneD M L n)
+            ((barLayerCohomology M L (n + 1)).apply_symm_apply y)).trans hy))⟩,
+    fun ⟨y, hy⟩ => ⟨barLayerCohomology M L (n + 1) y,
+      (barLayerCohomology_face M L n y).symm.trans (congrArg (barLayerCohomology M L n) hy)⟩⟩
+
+/-- The second length page is the homology at each length of the ground-field
+bar on cohomology (F l.3017–3022, X l.2063–2068). -/
+noncomputable def gradedBarHomologyEquiv (M : D.RightModule) (L : D.LeftModule) (n : ℕ) :
+    gradedBarHomology M L n ≃ₗ[K] barPageTwo M L n :=
+  Submodule.Quotient.equiv _ _ (gradedBarCyclesEquiv M L n) (by
+    exact Submodule.ext fun ξ => by
+      simpa only [Submodule.mem_map_equiv, Submodule.mem_comap, Submodule.coe_subtype,
+        gradedBarCyclesEquiv, LinearEquiv.ofSubmodules_symm_apply, LinearEquiv.apply_symm_apply]
+        using (barLayerCohomology_mem_range M L n ((barLayerCohomology M L n).symm ξ.val)).symm)
+
+section GradedTotal
+
+variable (M : D.RightModule) (L : D.LeftModule)
+
+local notation "G" => barTensor M.cohomology L.cohomology
+local notation "Gproj" => barLayerProj M.cohomology L.cohomology
+local notation "Gincl" => barLayerIncl M.cohomology L.cohomology
+local notation "Gface" => barOuter M.cohomology L.cohomology
+
+/-- The entire differential of the graded cohomology bar lowers length by one
+(F l.3017–3021). In particular each component of a total cycle is a face cycle. -/
+theorem gradedBar_proj_d (n : ℕ) (x : (G).V) : Gproj n ((G).d x) = Gface n (Gproj (n + 1) x) :=
+  LinearMap.congr_fun (show Gproj n ∘ₗ (G).d = Gface n ∘ₗ Gproj (n + 1) from
+    DirectSum.linearMap_ext K (fun i => LinearMap.ext fun z => by
+      change Gproj n ((G).d (Gincl i z)) = Gface n (Gproj (n + 1) (Gincl i z))
+      cases i with
+      | zero =>
+        simp only [barTensor_d_layerIncl_zero, barLayer_cohomology_d,
+          LinearMap.zero_apply, map_zero, barLayerProj_incl_ne _ _ ((Nat.succ_ne_zero n).symm)]
+      | succ i =>
+        simp only [barTensor_d_layerIncl_succ, barLayer_cohomology_d,
+          LinearMap.zero_apply, map_zero, zero_add]
+        by_cases h : i = n
+        · subst i
+          simp only [barLayerProj_incl]
+        · simp only [barLayerProj_incl_ne _ _ h, barLayerProj_incl_ne _ _
+            (Nat.succ_ne_succ_iff.mpr h), map_zero])) x
+
+private theorem gradedBar_proj_cycle (n : ℕ) (x : (G).cocycles) :
+    Gproj n x.val ∈ gradedBarCycles M L n :=
+  match n with
+  | 0 => Submodule.mem_top
+  | n + 1 => (gradedBar_proj_d M L n x.val).symm.trans
+      ((congrArg (Gproj n) x.property).trans (map_zero _))
+
+/-- Projection of total graded-bar cohomology to its length summand. The face
+of a length-`n + 1` chain gives the entire projected boundary (F l.3017–3021). -/
+noncomputable def gradedBarHomologyProj (n : ℕ) : (G).H →ₗ[K] gradedBarHomology M L n :=
+  Submodule.mapQ _ _
+    ((Gproj n).restrict (p := (G).cocycles) (q := gradedBarCycles M L n)
+      (fun x hx => by exact gradedBar_proj_cycle M L n ⟨x, hx⟩))
+    (fun x ⟨y, hy⟩ => ⟨Gproj (n + 1) y, (gradedBar_proj_d M L n y).symm.trans
+      (congrArg (Gproj n) hy)⟩)
+
+private theorem gradedBar_incl_cycle (n : ℕ) (x : gradedBarCycles M L n) :
+    (G).d (Gincl n x.val) = 0 :=
+  match n with
+  | 0 => by simp only [barTensor_d_layerIncl_zero, barLayer_cohomology_d,
+      LinearMap.zero_apply, map_zero]
+  | n + 1 => by simpa only [barTensor_d_layerIncl_succ, barLayer_cohomology_d,
+      LinearMap.zero_apply, map_zero, zero_add] using
+        (congrArg (Gincl n) (show Gface n x.val = 0 from x.property)).trans (map_zero _)
+
+/-- Inclusion of an individual length into the graded-bar pairing.
+A face cycle includes as a total cycle and every face boundary includes as a
+total boundary (F l.3017–3021). -/
+noncomputable def gradedBarHomologyIncl (n : ℕ) : gradedBarHomology M L n →ₗ[K] (G).H :=
+  Submodule.mapQ _ _
+    ((Gincl n).restrict (p := gradedBarCycles M L n) (q := (G).cocycles)
+      (fun x hx => by exact gradedBar_incl_cycle M L n ⟨x, hx⟩))
+    (fun x ⟨y, hy⟩ => ⟨Gincl (n + 1) y, by
+      simp only [barTensor_d_layerIncl_succ, barLayer_cohomology_d, LinearMap.zero_apply,
+        map_zero, zero_add, show Gface n y = x.val from hy, LinearMap.restrict_apply,
+        Submodule.coe_subtype]⟩)
+
+
+/-- Assemble the length summands of the graded pairing (F l.3017–3022). -/
+noncomputable def gradedBarTotalMap :
+    (⨁ n, gradedBarHomology M L n) →ₗ[K] (G).H :=
+  DirectSum.toModule K ℕ (G).H (gradedBarHomologyIncl M L)
+
+private theorem gradedBarTotalMap_proj (n : ℕ) :
+    gradedBarHomologyProj M L n ∘ₗ gradedBarTotalMap M L =
+      DirectSum.component K ℕ (gradedBarHomology M L) n :=
+  DirectSum.linearMap_ext K fun i => LinearMap.ext fun ξ =>
+    Submodule.Quotient.induction_on _ ξ fun x => by
+      change gradedBarHomologyProj M L n
+        (gradedBarTotalMap M L (DirectSum.lof K ℕ (gradedBarHomology M L) i
+          (Submodule.Quotient.mk x))) = _
+      rw [gradedBarTotalMap, DirectSum.toModule_lof, LinearMap.comp_apply]
+      by_cases hi : i = n
+      · subst i
+        rw [DirectSum.component.lof_self]
+        apply congrArg (Submodule.Quotient.mk)
+        apply Subtype.ext
+        exact barLayerProj_incl M.cohomology L.cohomology n x.val
+      · rw [DirectSum.component.of, dite_eq_right hi]
+        exact Submodule.Quotient.mk_eq_zero _ |>.mpr (by
+          change Gproj n (Gincl i x.val) ∈ LinearMap.range (Gface n)
+          rw [barLayerProj_incl_ne M.cohomology L.cohomology hi]
+          exact zero_mem _)
+
+
+open Classical in
+/-- The cohomology of the full graded pairing is the direct sum by bar length.
+This uses direct-sum totalization for the chain representatives
+(F l.3017–3022, X l.2063–2068). -/
+noncomputable def gradedBarTotalEquiv :
+    (⨁ n, gradedBarHomology M L n) ≃ₗ[K] (G).H :=
+  LinearEquiv.ofBijective (gradedBarTotalMap M L) (by
+    constructor
+    · intro x y h
+      exact DirectSum.ext_component K fun n =>
+        (LinearMap.congr_fun (gradedBarTotalMap_proj M L n) x).symm.trans
+          ((congrArg (gradedBarHomologyProj M L n) h).trans
+            (LinearMap.congr_fun (gradedBarTotalMap_proj M L n) y))
+    · intro ξ
+      obtain ⟨x, hx, rfl⟩ := GComplex.exists_cls ξ
+      let z (n : ℕ) : gradedBarCycles M L n :=
+        ⟨Gproj n x, gradedBar_proj_cycle M L n ⟨x, hx⟩⟩
+      refine ⟨∑ n ∈ x.support, DirectSum.lof K ℕ (gradedBarHomology M L) n
+        (Submodule.Quotient.mk (z n)), ?_⟩
+      simp only [map_sum, gradedBarTotalMap, DirectSum.toModule_lof]
+      change (∑ n ∈ x.support, (Submodule.mkQ _ : (G).cocycles →ₗ[K] _)
+        ⟨Gincl n (z n).val, _⟩) = _
+      rw [← map_sum]
+      apply congrArg (Submodule.mkQ _)
+      apply Subtype.ext
+      rw [Submodule.coe_sum]
+      exact DirectSum.sum_support_of x)
+
+/-- The length summand of the second page maps into the total graded pairing
+by the Künneth comparison (F l.3017–3022). -/
+noncomputable def barPageTwoToGradedPairing (n : ℕ) : barPageTwo M L n →ₗ[K] (G).H :=
+  gradedBarHomologyIncl M L n ∘ₗ (gradedBarHomologyEquiv M L n).symm.toLinearMap
+
+/-- A second-page class vanishes if its image in the graded pairing vanishes
+(F l.3017–3022). -/
+theorem barPageTwoToGradedPairing_injective (n : ℕ) :
+    Function.Injective (barPageTwoToGradedPairing M L n) :=
+  (show Function.Injective (gradedBarHomologyIncl M L n) from
+    (show Function.LeftInverse (gradedBarHomologyProj M L n)
+      (gradedBarHomologyIncl M L n) from fun x => by
+        simpa only [LinearMap.comp_apply, gradedBarTotalMap, DirectSum.toModule_lof,
+          DirectSum.component.lof_self] using
+          LinearMap.congr_fun (gradedBarTotalMap_proj M L n)
+            (DirectSum.lof K ℕ (gradedBarHomology M L) n x)).injective).comp
+    (gradedBarHomologyEquiv M L n).symm.injective
+
+
+/-- The additive structures on the second-page quotients, collected by length. -/
+noncomputable local instance : ∀ n, AddCommMonoid (barPageTwo M L n) := fun _ => inferInstance
+/-- The ground-field module structures on the second-page quotients, collected by length. -/
+noncomputable local instance : ∀ n, Module K (barPageTwo M L n) := fun _ => inferInstance
+
+/-- After summing lengths, the second page of the ground-field bar is the
+derived ground-field pairing of the graded cohomology modules
+(F l.3017–3022, X l.2063–2068). -/
+noncomputable def barPageTwoEquivGradedPairing :
+    DirectSum ℕ (barPageTwo M L) ≃ₗ[K] (G).H :=
+  (DirectSum.congrLinearEquiv (fun n => (gradedBarHomologyEquiv M L n).symm)).trans
+    (gradedBarTotalEquiv M L)
+
+/-- Use support vanishing in the graded pairing itself to descend to the
+original bar (F l.3039–3048, X l.2062–2072). Each exterior lift must induce the
+given action on total cohomology and on the matched length summands. -/
+theorem bar_notMem_support_of_gradedPairing
+    {S : Type*} [CommRing S] [Module S (barTensor M L).H] [Module S (G).H]
+    (p : PrimeSpectrum S) (lift : S → (barTensor M L).V →ₗ[K] (barTensor M L).V)
+    (hLength : ∀ s, PreservesLengthLinear M L (lift s))
+    (hComm : ∀ s x, lift s ((barTensor M L).d x) = (barTensor M L).d (lift s x))
+    (hTotal : ∀ s ξ, GComplex.mapTotalH (lift s) (hComm s) ξ = s • ξ)
+    (hGraded : ∀ s n ξ, barPageTwoToGradedPairing M L n
+      (barPageTwoMap M L (lift s) (hLength s) (hComm s) n ξ) =
+        s • barPageTwoToGradedPairing M L n ξ)
+    (hSupport : p ∉ Module.support S (G).H) : p ∉ Module.support S (barTensor M L).H := by
+  apply bar_notMem_support_of_second_page M L p
+  rintro n _ ⟨⟨x, hz⟩, hx, rfl⟩
+  let ξ := barPageTwoClass M L n (barPageOneTop M L n x hx hz)
+  let i := barPageTwoToGradedPairing M L n
+  obtain ⟨s, hs, hkill⟩ := Module.notMem_support_iff'.mp hSupport (i ξ)
+  have hx' := hLength s n x hx
+  have hz' := GComplex.map_closed_of_comm (lift s) (hComm s) hz
+  have hξ := barPageTwoToGradedPairing_injective M L n
+    ((hGraded s n ξ).trans (hkill.trans (map_zero i).symm))
+  exact ⟨s, hs, lift s x, hz',
+    (GComplex.mapTotalH_cls (lift s) (hComm s) x hz).symm.trans (hTotal s _), hx',
+    (barPageTwoClass_zero_iff_exists_boundary M L n hx' hz').mp
+      ((barPageTwoMap_top M L (lift s) (hLength s) (hComm s) n x hx hz).symm.trans hξ)⟩
+
+end GradedTotal
 
 end DGCat
 

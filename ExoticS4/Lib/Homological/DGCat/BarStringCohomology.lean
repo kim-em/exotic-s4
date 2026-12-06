@@ -47,4 +47,24 @@ theorem exists_stringTail_slot {m : ℕ} (a : Fin (m + 1) → C.Obj)
         Function.update_of_ne (Fin.succ_ne_zero j).symm]
       exact congrArg (barGen C.cohomologyCategory (barT L.cohomology m) (a 0) (a 1) (x 0)) (hℓ y)
 
+/-- Linear maps out of a length-`m` cohomology tail are determined by the pure
+ordered words through all choices of the remaining `m` objects. -/
+theorem stringTail_ext {m : ℕ} (c : C.Obj) {U : Type} [AddCommGroup U] [Module k U]
+    {f g : (barT L.cohomology m c).V →ₗ[k] U}
+    (h : ∀ (b : Fin m → C.Obj) x z, f (stringTail L (Fin.cons c b) x z) =
+      g (stringTail L (Fin.cons c b) x z)) : f = g := by
+  induction m generalizing c with
+  | zero =>
+    ext z
+    exact h Fin.elim0 (fun j => Fin.elim0 j) z
+  | succ m ih =>
+    apply barStep_ext
+    intro d u t
+    let ins := barGen C.cohomologyCategory (barT L.cohomology m) c d u
+    have eq : f.comp ins = g.comp ins := by
+      apply ih d
+      intro b x z
+      exact h (Fin.cons d b) (Fin.cons u x) z
+    exact LinearMap.congr_fun eq t
+
 end ExoticS4.DGCat
