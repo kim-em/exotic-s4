@@ -63,4 +63,16 @@ theorem normalizedAdjunction₀_counit_entry (y : Cx.AdjunctionOn.RightInput I J
   change place.map (𝟙 _) ≫ cap _ = _
   simp
 
+/-- Each entry is bent using the undotted birth at that spectator web,
+including on nonclosed Hom matrices (F l.812–826, 1539–1545). -/
+theorem normalizedAdjunction₀_mate_entry (x : Cx.AdjunctionOn.LeftInput I J)
+    (y : Cx.AdjunctionOn.RightInput I J)
+    (f : ((Cx.map place).obj (Cx.AdjunctionOn.realizeLeft K L place close x)).X ⟶
+      (Cx.AdjunctionOn.realizeRight K L place close y).X)
+    (i : (Cx.AdjunctionOn.realizeLeft K L place close x).X.ι)
+    (j : (Cx.AdjunctionOn.realizeRight K L place close y).X.ι) :
+    ((normalizedAdjunction₀ K L).mate x y).f f i j = homEquiv _ _ (f i j) :=
+  (Cx.AdjunctionOn.normalizedAdjunction₀_mate_entry K L adjunction x y f i j).trans
+    (congrArg (· ≫ close.map (f i j)) (adjunction_unit _))
+
 end ExoticS4.Annular.RadialClosure

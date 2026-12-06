@@ -46,3 +46,22 @@ The only equality in scope is `(pin.marking (0 : Fin 3)).bar = (sphere.placedBar
 X 1619–1629 gives a genus-two model for the product bar 45, with a boundary-parallel splitting and a theta-graph marking. Bar 03 uses the relative construction at X 1445–1455 and 1489–1522. The fixed word triple tests the one-face independence discussion at X 1604–1618 using U04, subject to its pin assumptions. The fixed squared traces lie in a proper closed subset of trace space, so these words cannot meet every prescribed open in X 1471–1473. Prescribing the third vertex $a$ in advance also requires checking the neighboring faces, since X 1567–1569 assumes that two already assigned vertices in a face form a cycle edge. These are limits of using this fixed face as a witness for Proposition 3.4. The spike leaves the paper's hypotheses intact. [U04 scope](U04.md)
 
 The local placed-face step stays at **TRL 4 → 4**, taking the specified geometric interface as baseline. The enclosing **I.24 / C7 geometric `pin_bar` handoff stays at TRL 4 → 4**. The U04 word-level prerequisite stays at TRL 5. The spike adds a path calculation and isolates the missing embedding. It introduces no Lean assumptions or admissions.
+
+## Relative transport of the boundary-handle feet
+
+For the negative product collar in X 1448–1455, take the compact union of the
+two specified feet on the starting slice. The map at time (t) takes each point
+with base coordinate (x) to ((x,a+(b-a)t)) in the supplied smooth collar.
+The differential is injective on each slice. The compact motion extends to a
+smooth ambient diffeotopy fixing any closed set disjoint from the tracks. Taking
+that set to contain the old handle attachments and neighborhoods of the framed
+ribbons preserves them throughout the motion. The final diffeomorphism takes
+the two feet to their specified points on the top slice.
+
+The input is a product collar in the ambient open extension of the original
+knot exterior, together with the chosen compact feet and avoidance of the
+protected set. On the paper's splitting the feet must be placed and the compact
+track checked in those coordinates. Attaching the routed handle to the positive
+side, exhibiting its co-core among a complete disk system, and checking the
+negative cut to a boundary product still require the placed compression bodies.
+[Relative collar transport](../../ExoticS4/Paper/Manifold/BarBoundaryHandleTransport.lean)
