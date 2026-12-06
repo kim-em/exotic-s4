@@ -1,7 +1,9 @@
 /-
 The torus-knot companion presentation and peripheral pair of X Section 3.1.
 -/
-import ExoticS4.Paper.Manifold.SatelliteFilling
+module
+
+public import ExoticS4.Paper.Manifold.SatelliteFilling
 
 /-!
 # The torus-knot companion group
@@ -18,6 +20,8 @@ hypothesis of `Satellite.normallyGenerated`), the infinite-cyclic specialization
 (connecting to `Satellite.CyclicCompanion`), and the integer homology homomorphism certifying
 that `μ_T` has multiplicity `1` and `λ_T` is null-homologous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

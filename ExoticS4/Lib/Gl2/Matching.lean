@@ -132,14 +132,14 @@ theorem iff_of_sameCycle {α : Type*} {p : α → Prop} {f : Perm α} (hf : ∀ 
   exact (key n x).symm
 
 open Gl2 in
-/-- **Circles are cycles.** The circles of `a ∪ b̄` (orbits of `⟨a.σ, b.σ⟩` on all `2m` points)
-correspond to the cycles of `b.σ * a.σ` on the even points (F l.1203-1206). -/
-theorem card_cycles_evenPerm :
-    Nat.card (Quotient (Perm.SameCycle.setoid (evenPerm a b))) = a.circleCount b := by
-  refine Nat.card_congr (Equiv.ofBijective
+/-- The cycle-to-circle bijection sends an even point to the component containing it in
+the full two-matching closure (F l.1203-1206, X l.3984–3993). -/
+noncomputable def cyclesEvenPermEquiv :
+    Quotient (Perm.SameCycle.setoid (evenPerm a b)) ≃ PairOrbit a.σ b.σ := by
+  refine Equiv.ofBijective
     (Quotient.lift (fun x : Evens m => pairOrbit a.σ b.σ x.val) fun x y h =>
       pairOrbit_eq_of_sameCycle a.σ b.σ (mul_mem_closure a.σ b.σ)
-        ((sameCycle_subtypePerm _ _ x y).1 h)) ⟨?_, ?_⟩)
+        ((sameCycle_subtypePerm _ _ x y).1 h)) ⟨?_, ?_⟩
   · intro x y
     induction x using Quotient.inductionOn with | _ x
     induction y using Quotient.inductionOn with | _ y
@@ -159,6 +159,12 @@ theorem card_cycles_evenPerm :
     · exact ⟨Quotient.mk _ ⟨z, hz⟩, rfl⟩
     · exact ⟨Quotient.mk _ ⟨a.σ z, (a.even_apply_iff z).2 hz⟩,
         pairOrbit_apply_of_mem a.σ b.σ (left_mem_closure a.σ b.σ) z⟩
+
+/-- The number of closure circles equals the number of cycles on even points
+(F l.1203–1206). -/
+theorem card_cycles_evenPerm :
+    Nat.card (Quotient (Perm.SameCycle.setoid (evenPerm a b))) = a.circleCount b :=
+  Nat.card_congr (cyclesEvenPermEquiv a b)
 
 include a in
 /-- There are `m` even points. -/

@@ -7,6 +7,7 @@ public import ExoticS4.Paper.MatchedPin
 public import ExoticS4.Paper.NeutralSewing.Projection
 public import ExoticS4.Lib.Gluing.Sweep
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
+public import ExoticS4.Paper.SewingWidth
 public import ExoticS4.Paper.Survival.ProductCap
 
 /-!
@@ -21,10 +22,10 @@ knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositio
 6.5, Lemmas 6.1, 6.6 and Theorem 6.8 as fields. Blueprint nodes II.5-II.21.
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
-(blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `Wcommon`, `Wvert`, `Wmid`, and `WvertA` are structure fields.
-`W` and `We` use the sign-invariant and neutral chain models of a rooted sewing. The eventual geometric
-construction must satisfy the comparison equations below. The cleaved complex is the
-derived tensor `W^clv = N ⊗^L_R K`.
+(blueprint II.5; X l.1984-2028, 2306-2313). The initial and width-zero sewings are bars on the
+given localized category and cap modules. `W` and `We` use the sign-invariant and neutral chain
+models of a rooted sewing. The geometric comparisons with these models remain inputs.
+The cleaved complex is the derived tensor `W^clv = N ⊗^L_R K`.
 -/
 
 @[expose] public section
@@ -53,29 +54,30 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   sweepGeometry : SweepFaceGeometry eval.face
   /-- Sweep operators on `C(Y)` (Theorem F:4.4), used in the localizations (node II.5). -/
   sweeps : SweepTheory k eval.face sweepGeometry
-  /-- `W^ini`: the sewing along `Y` and the Heegaard pages, localized at the pinned values of
-  the paired sweeps of external words (node II.5; X l.1984-2028). -/
-  Wini : GComplex k
+  /-- The placed Heegaard pages at the chosen pin and on the same Thom model. -/
+  pageMarking : InitialPageMarking K pin eval.thom
+  /-- The localized inputs of the two sewings, indexed by the actual tuples of
+  adapted presentations (X l.2023–2028). -/
+  initialSewing : MarkedInitialSewing sweepGeometry pageMarking
+  /-- This interface records the single-color case of Theorem 5.A (X l.2034–2035). -/
+  colorY : sweepGeometry.geometry.numColors = 1
+  colorPage : ∀ i, (pageMarking.geometry i).geometry.numColors = 1
   /-- The comparison `V(X) → W^ini` (X l.2023-2024). -/
-  toIni : GComplex.Hom eval.V Wini
-  /-- The width-zero sewing (node II.5; X l.2025-2028). -/
-  Wzero : GComplex k
-  /-- The inclusion of width zero. -/
-  zeroIncl : GComplex.Hom Wzero Wini
+  toIni : GComplex.Hom eval.V initialSewing.Wini
   /-- **Theorem 5.A** (node II.6; X l.2032-2253): "The inclusion of the width-zero sewing into
   `W^ini` is an equivalence, preserving the empty tuple and insertions away from the cuts."
 
-  Only the case of one colour over a field of characteristic zero with the individual
+  Only the case of one colour over a field of characteristic zero with the joint rational
   denominator test is recorded. The precise statement, the inputs it needs from paper F, and
   written proofs of the quotient-persistence step (X l.2221-2245) and the realization step
   (X l.2130-2138) are in `blueprint/sec5-6.md`; the algebraic steps are proved in
   `ExoticS4/Lib/Algebra/Support.lean`. -/
-  thm_5A : zeroIncl.QuasiIso
+  thm_5A : initialSewing.zeroIncl.QuasiIso
   /-- `W = G ⊗_{U ⊗ A} (K ⊗ F)`, the balanced sewing over torus bands (node II.7;
   X l.2254-2362). -/
   rootedSewing : NeutralSewing.RootedModel k
   /-- The comparison from width zero (X l.2340-2362). -/
-  zeroToW : GComplex.Hom Wzero rootedSewing.unrooted
+  zeroToW : GComplex.Hom initialSewing.Wzero rootedSewing.unrooted
   /-- The torus band category at a cutting torus, after localization (node II.8). -/
   torusBand : DGCat k
   /-- The charge lines, indexed by the lattice `2Λ ≅ ℤ²` (Theorem 5.B). -/
@@ -197,14 +199,22 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- Pasting into the cleaved positive piece, with its knot exterior changed by Theorem 6.8
   while the polygon cap remains an argument (X l.3764-3774, 8170-8171). -/
   capToN : GComplex.Hom polygonCap.C (N.obj pt)
-  /-- Pasting a cap coefficient into the empty-cut width-zero term (X l.8165-8168). -/
-  capToZero : polygonCap.C.H →ₗ[k] Wzero.H
+  /-- Carry the positive cap value to the marked empty tuple of the localized sewing
+  (X l.8164–8168). -/
+  initialPos : GComplex.Hom (eval.capPos.obj eval.face.vacObj)
+    (initialSewing.pos.obj initialSewing.empty)
+  /-- Carry the negative cap value to the same marked empty tuple (X l.8164–8168). -/
+  initialNeg : GComplex.Hom (eval.capNeg.obj eval.face.vacObj)
+    (initialSewing.neg.obj initialSewing.empty)
   /-- Pasting that same coefficient into the neutral sewing (X l.8167-8168). -/
   capToNeutral : polygonCap.C.H →ₗ[k] rootedSewing.neutral.H
   /-- Marked excision with the cap as an argument, before width-zero inclusion. Empty cuts
   and the lift supported in the cap are essential (X l.8164-8168; F l.275-280).
   Unlike the old G.1 field, this specifies the comparison on every local coefficient. -/
-  cap_initial : zeroIncl.mapH ∘ₗ capToZero =
+  cap_initial : initialSewing.zeroIncl.mapH ∘ₗ
+    initialSewing.pasteEmpty (initialNeg.mapH
+      ((eval.capNeg.obj eval.face.vacObj).cls eval.emptyNeg eval.emptyNeg_closed)) ∘ₗ
+    initialPos.mapH ∘ₗ capToPos.mapH =
     toIni.mapH ∘ₗ
       (DGCat.barPairWith eval.capPos
         eval.capNeg eval.face.vacObj
@@ -213,7 +223,10 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The local cap is pasted with empty arrows at all interfaces, so its width-zero
   pasting factors through the neutral inclusion (X l.8165-8168). This concerns local cap
   coefficients, not every filling with empty exterior boundary. -/
-  cap_neutral : zeroToW.mapH ∘ₗ capToZero = rootedSewing.inclNeutral.mapH ∘ₗ capToNeutral
+  cap_neutral : zeroToW.mapH ∘ₗ
+    initialSewing.pasteEmpty (initialNeg.mapH
+      ((eval.capNeg.obj eval.face.vacObj).cls eval.emptyNeg eval.emptyNeg_closed)) ∘ₗ
+    initialPos.mapH ∘ₗ capToPos.mapH = rootedSewing.inclNeutral.mapH ∘ₗ capToNeutral
   /-- Paste the cap with the full middle diagonal after the `D` pairing (X l.3464-3472). -/
   capToMid : polygonCap.C.H →ₗ[k] Wmid.H
   /-- Paste the same cap with the middle vacuum in the common comparison
@@ -234,6 +247,24 @@ namespace VacuumSewing
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
+
+/-- The bar of the localized caps on the geometric tuples (X l.2023–2024). -/
+noncomputable abbrev Wini : GComplex k := S.initialSewing.Wini
+
+/-- The restriction of the initial sewing to tuples disjoint from the marked cuts
+(X l.2025–2028). -/
+noncomputable abbrev Wzero : GComplex k := S.initialSewing.Wzero
+
+/-- The map induced by the full inclusion on the actual localized bar
+(X l.2032–2038). -/
+noncomputable abbrev zeroIncl : GComplex.Hom S.Wzero S.Wini := S.initialSewing.zeroIncl
+
+/-- Pasting a cap coefficient into the actual empty-tuple term of the width-zero
+bar (X l.8165–8168). -/
+noncomputable def capToZero : S.polygonCap.C.H →ₗ[k] S.Wzero.H :=
+  S.initialSewing.pasteEmpty (S.initialNeg.mapH
+    ((S.eval.capNeg.obj S.eval.face.vacObj).cls S.eval.emptyNeg S.eval.emptyNeg_closed)) ∘ₗ
+  S.initialPos.mapH ∘ₗ S.capToPos.mapH
 
 /-- The total sewing charge, including the exterior match quotient (X l.2790). -/
 noncomputable abbrev Charge := S.rootedSewing.Charge
@@ -283,7 +314,7 @@ universal local pasting identity (X l.8164-8168; F l.275-280). -/
 theorem torus_width_zero (j : ℕ) :
     S.zeroIncl.mapH (S.torusZero j) =
       S.toIni.mapH (S.eval.torusClass (K.cap 0) j) := by
-  simpa only [LinearMap.comp_apply, torusZero, S.capToPos_marked,
+  simpa only [LinearMap.comp_apply, torusZero, capToZero, S.capToPos_marked,
     ClosedEvaluation.torusClass,
     S.eval.fromLasagna_torus (K.cap 0) (K.cap_pos 0), DGCat.barClass]
     using LinearMap.congr_fun S.cap_initial (S.polygonCap.cls j)
@@ -293,8 +324,8 @@ splitting in Proposition 5.4 (X l.8167-8168). -/
 theorem torus_vacuum (j : ℕ) :
     S.incl0.mapH (S.proj0.mapH (S.zeroToW.mapH (S.torusZero j))) =
       S.zeroToW.mapH (S.torusZero j) := by
-  simpa only [torusZero, S.cap_proj, LinearMap.comp_apply]
-    using (LinearMap.congr_fun S.cap_neutral (S.polygonCap.cls j)).symm
+  rw [torusZero, S.cap_proj]
+  exact (LinearMap.congr_fun S.cap_neutral (S.polygonCap.cls j)).symm
 
 /-- Proposition 6.5 compares the two sewings using the common vacuum pairing
 (X l.3388-3395, 3414-3420). -/
