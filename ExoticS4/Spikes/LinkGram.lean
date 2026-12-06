@@ -1,39 +1,58 @@
-module
-
-public import ExoticS4.Paper.MatchedPin
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Tactic.NormDet
+import ExoticS4.Paper.Manifold.SatelliteLink
+import ExoticS4.Paper.MatchedPin
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.NormDet
 
 /-!
 # The link-constituent minor for the candidate knot primes 7 and 13
 
 A specialization of X (3.2)–(3.3), lines 1034–1066. The nine words at X 2086–2095
-and 3500–3501 are read on the two link strands, for the positive filling convention.
+and 3500–3501 are read on the two link strands in the marked satellite presentation.
 -/
-
-@[expose] public section
 
 namespace ExoticS4.Spikes.LinkGram
 
 open Matrix ExoticS4.Characters
 
-local notation "SL" => SpecialLinearGroup (Fin 2) (ZMod 37)
+local notation "SL" => SpecialLinearGroup (Fin 2) (ZMod 41)
 
 /-- The first strand meridian in X 1034. -/
-def u : SL := ⟨!![3, 0; 0, 25], by decide⟩
+def u : SL := ⟨!![2, 0; 0, 21], by decide⟩
 
-/-- The second strand meridian in X 1034. -/
-def v : SL := ⟨!![24, 1; 21, 4], by decide⟩
+/-- The second strand at the bar with index zero (prime 7) or one (prime 13), X 1034. -/
+def v (i : Fin 2) : SL :=
+  ![⟨!![13, 1; 6, 10], by decide⟩, ⟨!![22, 1; 21, 1], by decide⟩] i
 
-/-- The peripheral word for the crossing circle (X 1035–1038). -/
-theorem peripheral_value : (DoubleTwist.w u v).val = !![30, 7; 15, 6] := by decide
+/-- Generator images in X 1009–1014. Undoing the sign gives μ_J = −λ_J^(-2p). -/
+def images (i : Fin 2) : Fin 3 → SL :=
+  let meridians : Fin 2 → SL :=
+    ![⟨!![24, 33; 23, 18], by decide⟩, ⟨!![30, 10; 15, 31], by decide⟩]
+  ![u, v i, meridians i]
 
-/-- At this point the crossing-circle longitude has distinct eigenvalues (X 1025).
-The two positive exponents of X 1038 are twice the candidate primes 7 and 13. -/
-theorem candidate_fillings :
-    (DoubleTwist.w u v).val.trace ^ 2 ≠ 4 ∧
-    (DoubleTwist.w u v) ^ 14 * u = v * (DoubleTwist.w u v) ^ 14 ∧
-    (DoubleTwist.w u v) ^ 26 * u = v * (DoubleTwist.w u v) ^ 26 := by decide
+open ExoticS4.KnotBar.Satellite
+
+/-- The two representations of the marked link presentation from X 926–958, 1009–1014. -/
+def linkRep (i : Fin 2) : LinkGroup →* SL :=
+  PresentedGroup.toGroup (f := images i) (by
+    rintro _ (rfl | rfl)
+    all_goals simp only [linkRelatorOne, linkRelatorTwo, linkTwistWord, map_mul, map_inv,
+      map_pow, FreeGroup.lift_apply_of]
+    all_goals fin_cases i <;> decide)
+
+private theorem linkRep_gen (i : Fin 2) (j : Fin 3) :
+    linkRep i (PresentedGroup.of j) = images i j := by simp [linkRep]
+
+/-- Matrices on both marked tori (X 953–961, 1015–1026) give the two longitude
+coefficients via X (3.5). Each crossing-circle longitude has trace square different from four. -/
+theorem peripheral_values (i : Fin 2) :
+    let W := linkRep i LinkGroup.lJ
+    let L := linkRep i LinkGroup.lD
+    W.val.trace = (![8, 22] : Fin 2 → ZMod 41) i ∧ W.val.trace ^ 2 ≠ 4 ∧
+      (linkRep i LinkGroup.mJ) = -(W ^ (![(-14 : ℤ), -26] i)) ∧
+      L.val.trace ^ 2 - 4 = (![39, 31] : Fin 2 → ZMod 41) i * (u.val.trace ^ 2 - 4) := by
+  simp only [LinkGroup.lJ, LinkGroup.lD, LinkGroup.c, LinkGroup.u, LinkGroup.v, LinkGroup.mJ,
+    map_mul, map_inv, map_pow, linkRep_gen]
+  fin_cases i <;> decide +kernel
 
 /-- The nine words used on the link constituent, indexed in row-major order (X 3500–3501). -/
 def word {G : Type*} [Monoid G] (a b : G) (r : Fin 9) : G :=
@@ -45,26 +64,33 @@ local notation "Mat₂" => Matrix (Fin 2) (Fin 2)
 def minor {R : Type*} [CommRing R] (a b : Mat₂ R) : R :=
   (Matrix.of fun i j : Fin 9 => (word a b i * word a b j).trace ^ 2 - 1).det
 
-private abbrev gram : Matrix (Fin 9) (Fin 9) (ZMod 37) :=
-  .of fun i j => (word u.val v.val i * word u.val v.val j).trace ^ 2 - 1
+private abbrev gram : Matrix (Fin 9) (Fin 9) (ZMod 41) :=
+  .of fun i j => (word u.val (v 0).val i * word u.val (v 0).val j).trace ^ 2 - 1
 
 private theorem gram_entries : gram =
-    !![24, 2, 26, 2, 27, 0, 26, 0, 0;
-       2, 27, 0, 26, 0, 0, 20, 25, 26;
-       26, 0, 0, 20, 25, 26, 3, 29, 8;
-       2, 26, 20, 27, 0, 25, 0, 0, 26;
-       27, 0, 25, 0, 0, 26, 25, 26, 26;
-       0, 0, 26, 25, 26, 26, 29, 8, 25;
-       26, 20, 3, 0, 25, 29, 0, 26, 8;
-       0, 25, 29, 0, 26, 8, 26, 26, 25;
-       0, 26, 8, 26, 26, 25, 8, 25, 20] := by decide
+    !![35, 7, 39, 7, 9, 35, 39, 35, 35;
+       7, 9, 35, 39, 35, 35, 39, 0, 39;
+       39, 35, 35, 39, 0, 39, 7, 20, 15;
+       7, 39, 39, 9, 35, 0, 35, 35, 39;
+       9, 35, 0, 35, 35, 39, 0, 39, 8;
+       35, 35, 39, 0, 39, 8, 20, 15, 32;
+       39, 39, 7, 35, 0, 20, 35, 39, 15;
+       35, 0, 20, 35, 39, 15, 39, 8, 32;
+       35, 39, 15, 39, 8, 32, 15, 32, 17] := by decide
 
-/-- Exact Gram determinant in the characteristic-37 specialization (X 3490–3501). -/
-theorem gram_det : minor u.val v.val = 34 := by
+/-- Exact Gram determinant in the characteristic-41 specialization (X 3490–3501). -/
+theorem gram_det : minor u.val (v 0).val = 5 := by
   change gram.det = _
   rw [gram_entries]
   eval_det
   decide
+
+/-- The certificate reads each product of nine strand words in the link vertex itself
+(X 2086–2095, 3500–3501), with the signed prime-7 representation. -/
+theorem link_word_det :
+    minor (linkRep 0 LinkGroup.u).val (linkRep 0 LinkGroup.v).val = 5 := by
+  simpa only [LinkGroup.u, LinkGroup.v, linkRep_gen] using
+    (show minor (images 0 0).val (images 0 1).val = 5 from gram_det)
 
 private theorem map_minor {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (a b : Mat₂ R) :
@@ -77,17 +103,17 @@ private theorem map_minor {R S : Type*} [CommRing R] [CommRing S]
     ← RingHom.mapMatrix_apply, map_mul]
 
 -- Integral lifts of the test matrices, used only to witness a nonempty open in SL₂².
-private def liftU : SpecialLinearGroup (Fin 2) ℤ := ⟨!![3, 37; -37, -456], by decide⟩
+private def liftU : SpecialLinearGroup (Fin 2) ℤ := ⟨!![2, 41; -41, -840], by decide⟩
 
-private def liftV : SpecialLinearGroup (Fin 2) ℤ := ⟨!![24, 1; 95, 4], by decide⟩
+private def liftV : SpecialLinearGroup (Fin 2) ℤ := ⟨!![13, 1; 129, 10], by decide⟩
 
 private theorem lift_minor_ne : minor liftU.val liftV.val ≠ 0 := by
   intro h
-  let f := Int.castRingHom (ZMod 37)
+  let f := Int.castRingHom (ZMod 41)
   have eq := map_minor f liftU.val liftV.val
-  rw [h, map_zero, show (Int.castRingHom (ZMod 37)).mapMatrix liftU.val = u.val by decide,
-    show (Int.castRingHom (ZMod 37)).mapMatrix liftV.val = v.val by decide, gram_det] at eq
-  exact (by decide : (0 : ZMod 37) ≠ 34) eq
+  rw [h, map_zero, show (Int.castRingHom (ZMod 41)).mapMatrix liftU.val = u.val by decide,
+    show (Int.castRingHom (ZMod 41)).mapMatrix liftV.val = (v 0).val by decide, gram_det] at eq
+  exact (by decide : (0 : ZMod 41) ≠ 5) eq
 
 private abbrev Coord (k : Type*) [CommRing k] := MvPolynomial (Fin 2 × Fin 2) k
 
@@ -126,7 +152,8 @@ theorem exists_link_minor (pin : MatchedPin k B) (i : Fin 2) :
   have test : minor (liftU : SpecialLinearGroup (Fin 2) k).val b₀.val ≠ 0 :=
     (map_minor (Int.castRingHom k) liftU.val liftV.val) ▸ Int.cast_ne_zero.mpr lift_minor_ne
   obtain ⟨a, ha⟩ := hit pin i (minor variableMatrix (MvPolynomial.C.mapMatrix b₀.val))
-    (liftU : SpecialLinearGroup (Fin 2) k) (by simpa only [map_minor, ev_variable, ev_constant] using test)
+    (liftU : SpecialLinearGroup (Fin 2) k)
+    (by simpa only [map_minor, ev_variable, ev_constant] using test)
   let A := (pin.ρ i.castSucc (B.incl i.castSucc 1 a)).val
   obtain ⟨b, hb⟩ := hit pin i (minor (MvPolynomial.C.mapMatrix A) variableMatrix) b₀
     (by simpa only [map_minor, ev_variable, ev_constant, A] using ha)
