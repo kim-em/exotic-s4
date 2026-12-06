@@ -13,7 +13,6 @@ are added here.
 
 | ID | Scope | Status |
 |---|---|---|
-| DiffTop.rev2 | Review the admissions in #1041 and #1054 | in-progress (difftop-rev2) |
 | OBS.sign | X/F bend, winding, crossing, frame, bar and cut conventions | proved for the normalized closed coefficient diagram (obs-sign); geometric mixed placement open. [Sign conventions, two cuts and counterexamples](blueprint/sign-conventions.md) |
 | OBS.sign2 | Mixed geometric sign test, exchange comparison and sensitivity of the final obstruction | proved the obstruction to unshifted closure, signed closed braid trace and opposite-sector vanishing (obs-sign2). Marked shifted filling and annular functor open. [Final sensitivity table](blueprint/sign-conventions.md#sensitivity-of-torus-detection) |
 
@@ -996,7 +995,6 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 
 | ID | Scope | Status | Dependencies and remaining work |
 |---|---|---|---|
-| DiffTop.rev2 | Review the admissions in #1041 and #1054 | in-progress (difftop-rev2) |
 | GM.2l | F l.587–598: construct controlled ambient Morse lifts | done (gm2: compact boundaryless source) | `Movie/{AmbientLift,MorseRealization}.lean`; any positive ambient Lipschitz budget, compact support in prescribed open region, original height Morse on protected exterior; combines with #199 for actual embeddings and bands. Boundary strata, distinct critical values, projection strata and event/slab classification remain open |
 
 | GM.2b | F l.587–598, 698–713: compact carrier/cut-piece Morse adapters | done (gm2: relative continuation adapter) | `Movie/{AmbientLift,CutMorse}.lean`: supported lifts on locally compact sources; actual punctured framed carriers admit ambient Morse perturbations with finite critical sets, using their regular continuation and a height already Morse on the protected exterior. No cap or new framing; half-space atlas, distinct heights, projection strata, events/slabs and adapted movies remain open. See `blueprint/notes-gm2-cut-morse.md` |
