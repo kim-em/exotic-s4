@@ -725,6 +725,7 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.AEndReturn
 import ExoticS4.Paper.Manifold.AEndSections
+import ExoticS4.Paper.Manifold.AnnularFrontIsotopy
 import ExoticS4.Paper.Manifold.ArtinBraidP
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
