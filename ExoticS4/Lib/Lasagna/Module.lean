@@ -20,7 +20,7 @@ the evaluation of the empty diagram. Everything else is constructed from the ske
 `Skein A X o ∅` of `Lib/Lasagna/Skein.lean`:
 
 * `LasagnaTheory.S X o` is `Skein A X o ∅`, the span of the lasagna fillings of `X` with empty
-  boundary modulo isotopy, multilinearity and substitution in balls.
+  boundary modulo multilinearity, Koszul-signed isotopy and Koszul-signed ball substitution.
 * `LasagnaTheory.invariance` is `Skein.exists_mapEquiv_of_diffeomorph`.
 * `LasagnaTheory.sphere_rank` is `Skein.rank_standardS4_le_one`.
 * `LasagnaTheory.torusPairs cap j` is the class of the filling `Filling.torusPairs`: `j` pairs

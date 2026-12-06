@@ -5,10 +5,10 @@ module
 
 public import ExoticS4.Paper.Manifold.ProductBarCore
 public import ExoticS4.Paper.Manifold.ProductBarPuncture
+public import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 
 import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 import ExoticS4.Paper.Manifold.OpensGlue
-import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 import all TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -157,12 +157,18 @@ private theorem diskChart_target : diskChart.target = Metric.ball 0 diskRadius :
   rw [ht, Set.preimage_univ, Set.inter_univ]
   rfl
 
+private theorem diskChart_apply (v : punctureDisk) :
+    diskChart v.val = (punctureDiskDiffeomorph v).val := by
+  simp [diskChartSmooth, PartialDiffeomorph.subtypeVal_symm_apply _ _ v.property,
+    Diffeomorph.toPartialDiffeomorph]
+
 private theorem diskChart_sq {q : Circle × Circle} (hq : q ∈ diskChart.source) :
     ‖diskChart q‖ ^ 2 = torusRadiusSq q := by
-  have hx : q ∈ (punctureDisk : Set (Circle × Circle)) := diskChart_source ▸ hq
-  have he : diskChart q = (punctureDiskDiffeomorph ⟨q, hx⟩).val := by
-    simp [diskChartSmooth, PartialDiffeomorph.subtypeVal_symm_apply _ _ hx, Diffeomorph.toPartialDiffeomorph]
-  simpa only [he, punctureDiskDiffeomorph_apply] using punctureDiskHomeomorph_norm_sq ⟨q, hx⟩
+  have hv : q ∈ (punctureDisk : Set (Circle × Circle)) := diskChart_source ▸ hq
+  let v : punctureDisk := ⟨q, hv⟩
+  change ‖diskChart v.val‖ ^ 2 = _
+  rw [diskChart_apply v, punctureDiskDiffeomorph_apply]
+  exact punctureDiskHomeomorph_norm_sq v
 
 private theorem radialOpen_source_mem {z : ℂ} (hz : 0 < ‖z‖) (hr : ‖z‖ < diskRadius) :
     radialOpen z ∈ diskChart.target := by
@@ -360,6 +366,46 @@ theorem cutTorusHomeomorph_val_of_gt {q : puncturedTorus} (hq : 1 < torusRadiusS
 theorem cutTorusDiffeomorph_val_of_gt {q : puncturedTorus} (hq : 1 < torusRadiusSq q.val) :
     (cutTorusDiffeomorph q).val = q.val :=
   cutTorusHomeomorph_val_of_gt hq
+
+/-- The inverse radial comparison near the puncture preserves the angular direction
+in half-angle coordinates (X l.624–632). -/
+theorem cutTorusDiffeomorph_symm_in_disk (q : cutTorus) (v : punctureDisk) (hv : v.val = q.val) :
+    let z := (punctureDiskDiffeomorph v).val
+    ∃ w : roundDiskOpen,
+      w.val = (collapseRadius (Real.sqrt (1 / 2)) 1 ‖z‖ / ‖z‖) • z ∧
+        (cutTorusDiffeomorph.symm q).val = (punctureDiskDiffeomorph.symm w).val := by
+  have hq : q.val ∈ diskStretch.target :=
+    (diskStretch_target _).mpr ⟨q.property, hv ▸ v.property⟩
+  have hw : radialOpen.symm (diskChart q.val) ∈ diskChart.target := hq.2.2
+  have hw' : radialOpen.symm (diskChart q.val) ∈ Metric.ball (0 : ℂ) diskRadius :=
+    diskChart_target ▸ hw
+  let w : roundDiskOpen := ⟨radialOpen.symm (diskChart q.val), hw'⟩
+  have hcoord : diskChart q.val = (punctureDiskDiffeomorph v).val :=
+    hv ▸ diskChart_apply v
+  refine ⟨w, ?_, ?_⟩
+  · change radScale radiusIso.symm (diskChart q.val) = _
+    rw [hcoord, radScale, radiusIso_symm_apply]
+    rfl
+  · have he := Opens.restr_symm_apply (E := ambientCut) (A := puncturedTorus) (B := cutTorus)
+      (hA := ambientCut_source.le) (hB := ambientCut_target.le)
+      (show q.val ∈ ambientCut.target from ambientCut_target.symm ▸ q.property)
+    change (cutTorusDiffeomorph.symm q).val = _ at he
+    rw [he, ambientCut, OpenPartialHomeomorph.unionOfCompatible_symm_apply_left
+      diskStretch outsideIdentity compatible_agree compatible_inj hq]
+    let u := punctureDiskDiffeomorph.symm w
+    have hu : u.val ∈ diskChart.source := diskChart_source.symm ▸ u.property
+    have hd : diskChart u.val = w.val :=
+      (diskChart_apply u).trans (congrArg Subtype.val (punctureDiskDiffeomorph.apply_symm_apply w))
+    change diskChart.symm w.val = u.val
+    rw [← hd, diskChart.left_inv hu]
+
+/-- The inverse radius change also fixes every torus coordinate outside its support. -/
+theorem cutTorusDiffeomorph_symm_val_of_gt {q : cutTorus} (hq : 1 < torusRadiusSq q.val) :
+    (cutTorusDiffeomorph.symm q).val = q.val := by
+  let p : puncturedTorus := ⟨q.val, (torusRadiusSq_pos_iff _).mp (zero_lt_one.trans hq)⟩
+  have he : cutTorusDiffeomorph p = q := Subtype.ext (cutTorusDiffeomorph_val_of_gt hq)
+  rw [← he, Diffeomorph.symm_apply_apply]
+  exact (congrArg Subtype.val he).symm
 
 /-- The horizontal cutting circle is fixed pointwise by the radial comparison
 (X l.624–632 and l.720–721). -/
