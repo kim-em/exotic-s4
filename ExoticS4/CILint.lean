@@ -767,6 +767,7 @@ import ExoticS4.Lib.Interfaces.Gl2Disk
 import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
+import ExoticS4.Lib.Lasagna.CapExteriorConnected
 import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
 import ExoticS4.Lib.Lasagna.Filling
@@ -1427,6 +1428,7 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSectionGroup
 import ExoticS4.Paper.Manifold.CapExteriorMeridians
+import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.ClosedBarPlacement
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
