@@ -185,6 +185,34 @@ theorem dense_compl_regular_fiber [Nontrivial N] (normal : X → N) (a : N)
     let ⟨v, hv⟩ := isRegularPoint_iff.mp (ha.isRegularPoint (hz x hx)) b
     hb (hv.symm.trans (congrArg (fun d : E4 →L[ℝ] N => d v) hzeroD))
 
+/-- F l.698-713: from an ambient regular value clear of a filling's balls,
+choose an ambient and sheet regular band with center in any prescribed open
+neighborhood of that value. The filling and all of its ball charts are fixed. -/
+theorem exists_regularCutNeighborhood_of_clear [FiniteDimensional ℝ N]
+    (G : Filling H X o c) (normal : X → N) (hn : ContMDiff (𝓡 4) 𝓘(ℝ, N) ∞ normal)
+    {a : N} (ha : IsRegularValue (𝓡 4) 𝓘(ℝ, N) normal a)
+    (hclear : a ∉ normal '' closedInputRegion G) {U : Set N} (hU : IsOpen U) (haU : a ∈ U) :
+    ∃ C : RegularContinuation G.surface (⋃ i, G.chart i '' ball 0 1),
+      letI := C.chartedSpace
+      ∃ b ∈ U, ∃ ε > 0, ∀ t ∈ closedBall b ε,
+        IsRegularValue (𝓡 4) 𝓘(ℝ, N) normal t ∧
+        IsRegularValue 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, N) (fun x : C.sheet.carrier => normal x) t ∧
+        t ∉ normal '' closedInputRegion G := by
+  obtain ⟨C⟩ := exists_regularContinuation G.isFramedSurface
+  let := C.chartedSpace
+  let O := {t | IsRegularValue (𝓡 4) 𝓘(ℝ, N) normal t ∧ t ∉ normal '' closedInputRegion G}
+  have hO : IsOpen O := (isOpen_setOf_isRegularValue_of_isClosedMap hn (by simp)
+    hn.continuous.isClosedMap).inter
+      ((isCompact_closedInputRegion G).image hn.continuous).isClosed.isOpen_compl
+  have haO : a ∈ O := ⟨ha, hclear⟩
+  obtain ⟨b, hb, hbDist, hbAmb, hbBall⟩ :=
+    (C.dense_regularValues_normal normal hn).exists_mem_open
+      (hU.inter hO) ⟨a, haU, haO⟩
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+    ((isOpen_regularValues_off_inputs G C normal hn).mem_nhds ⟨hbAmb, hb, hbBall⟩)
+  exact ⟨C, b, hbDist, δ / 2, half_pos hδ,
+    fun _ ht => hball (closedBall_subset_ball (half_lt_self hδ) ht)⟩
+
 /-- F l.698-713: at every regular ambient reference value an actual filling can
 be moved off the fiber, and then one can choose arbitrarily close parallel
 levels that are regular on the continued sheet. A positive closed ball of
@@ -202,22 +230,13 @@ theorem exists_isotopic_regularCutNeighborhood [FiniteDimensional ℝ N] [Nontri
           t ∉ normal '' closedInputRegion G := by
   obtain ⟨G, hFG, -, hG⟩ := exists_isotopic_locally_generated_balls_avoiding F
     (isClosed_singleton.preimage hn.continuous) (dense_compl_regular_fiber normal a ha)
-  obtain ⟨C⟩ := exists_regularContinuation G.isFramedSurface
-  let := C.chartedSpace
-  let O := {t | IsRegularValue (𝓡 4) 𝓘(ℝ, N) normal t ∧ t ∉ normal '' closedInputRegion G}
-  have hO : IsOpen O := (isOpen_setOf_isRegularValue_of_isClosedMap hn (by simp)
-    hn.continuous.isClosedMap).inter
-      ((isCompact_closedInputRegion G).image hn.continuous).isClosed.isOpen_compl
-  have haO : a ∈ O := ⟨ha, fun ⟨x, hx, hxa⟩ =>
-    let ⟨i, hi⟩ := mem_iUnion.mp hx
-    Set.disjoint_left.mp (hG i) hi hxa⟩
-  obtain ⟨b, hb, hbDist, hbAmb, hbBall⟩ :=
-    (C.dense_regularValues_normal normal hn).exists_mem_open
-      (isOpen_ball.inter hO) ⟨a, mem_ball_self hr, haO⟩
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
-    ((isOpen_regularValues_off_inputs G C normal hn).mem_nhds ⟨hbAmb, hb, hbBall⟩)
-  exact ⟨G, hFG, C, b, hbDist, δ / 2, half_pos hδ,
-    fun _ ht => hball (closedBall_subset_ball (half_lt_self hδ) ht)⟩
+  have hclear : a ∉ normal '' closedInputRegion G := by
+    rintro ⟨x, hx, hxa⟩
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hx
+    exact Set.disjoint_left.mp (hG i) hi hxa
+  obtain ⟨C, hC⟩ := exists_regularCutNeighborhood_of_clear G normal hn ha hclear
+    isOpen_ball (mem_ball_self hr)
+  exact ⟨G, hFG, C, hC⟩
 
 omit [NormedAddCommGroup N] [NormedSpace ℝ N] in
 /-- F l.692-713: every point of the continued sheet over a ball-free set of
