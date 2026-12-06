@@ -29,7 +29,9 @@ local notation "δ" n => barOuter M L n
 /-- The actual pair placement and the one-letter reading, with the signed
 chain equation up to that length (F 561–574). -/
 structure FirstBankReading where
+  /-- The gluing of an unsuspended pair at its common band (F 561–565). -/
   pair : GComplex.Hom (B 0) D
+  /-- The chain assigned to one suspended arrow between the banks (F 569–574). -/
   crossing : (B 1).V →ₗ[k] D.V
   degree : ∀ h q, (B 1).deg h q ≤ (D.deg h q).comap crossing
   boundary : ∀ x, D.d (crossing x) = crossing ((B 1).d x) + pair.f ((δ 0) x)

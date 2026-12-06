@@ -30,9 +30,11 @@ local notation "L(" x "," y ")" => B.positive.homModule (x).2.2 (y).2.2
 /-- Local chain data on the two banks of the collar (F 561–574). The target
 and its composition are those of the supplied face theory. -/
 structure Reading where
+  /-- The link object assigned to a pair of cut tangles (F 254–259). -/
   obj : (A).Obj → F.C.Obj
   atEnds : ∀ t p x y, C.Reading t (B.profile p) x y →
     obj ⟨p, B.negObj p x, B.posObj p y⟩ = F.obj t
+  /-- Placement of the two bank coefficients and their intervening band arrows (F 561–574). -/
   place : ∀ x y : (A).Obj, BankEvaluation M(x,y) L(x,y) (F.C.Hom (obj x) (obj y))
   differential : ∀ x y, (place x y).Compatible
   unit : ∀ x, (place x x).total ((A).id x) = F.C.id (obj x)

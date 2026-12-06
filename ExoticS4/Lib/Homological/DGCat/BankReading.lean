@@ -49,9 +49,13 @@ variable (M : C.RightModule) (L : C.LeftModule)
 
 /-- An open two-bank word with independently chosen end coefficients (F 554–575). -/
 structure BankWord where
+  /-- Number of suspended arrows between the two coefficients. -/
   length : ℕ
+  /-- The band incident to the right coefficient. -/
   bank : C.Obj
+  /-- The coefficient on the right-module bank (F 254–262). -/
   right : (M.obj bank).V
+  /-- Suspended arrows ending at the independently chosen left coefficient. -/
   tail : BankTail L length bank
 
 /-- The word lies in its own endpoint and length summands (F 561–575). -/
