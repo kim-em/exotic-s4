@@ -78,6 +78,7 @@ import ExoticS4.Lib.Annular.ProjectorComparison
 import ExoticS4.Lib.Annular.RadialBoundary
 import ExoticS4.Lib.Annular.RadialClosure
 import ExoticS4.Lib.Annular.RadialClosureDG
+import ExoticS4.Lib.Annular.RadialGradedMate
 import ExoticS4.Lib.Annular.RadialWire
 import ExoticS4.Lib.Annular.RationalTensor
 import ExoticS4.Lib.Annular.RealizationProjection
@@ -1283,6 +1284,7 @@ import ExoticS4.Paper.Characters.TameProjectiveAction
 import ExoticS4.Paper.Characters.TorsionFiber
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.TraceDescent
+import ExoticS4.Paper.Characters.TransferTwistTail
 import ExoticS4.Paper.Characters.TranscendentalDegree
 import ExoticS4.Paper.Characters.TranscendentalDensity
 import ExoticS4.Paper.Characters.TranscendentalDensityTorus
