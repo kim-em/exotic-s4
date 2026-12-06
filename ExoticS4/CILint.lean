@@ -1277,6 +1277,7 @@ import ExoticS4.Paper.Characters.TameProjectiveAction
 import ExoticS4.Paper.Characters.TorsionFiber
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.TraceDescent
+import ExoticS4.Paper.Characters.TransferTwistTail
 import ExoticS4.Paper.Characters.TranscendentalDegree
 import ExoticS4.Paper.Characters.TranscendentalDensity
 import ExoticS4.Paper.Characters.TranscendentalDensityTorus
