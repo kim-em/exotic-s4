@@ -61,6 +61,7 @@ private theorem continuousRepresentative {M : Type} [TopologicalSpace M] [T4Spac
 variable {W : Type} [TopologicalSpace W] {T : ThomModel} {G : SweepGeometry W T}
     (p : G.LiftedPresentation)
 
+/-- Product charts in the ordered tangent coordinate space of the cut torus (F l.2814–2817). -/
 local instance : ChartedSpace SweepNormal (Circle × Circle) :=
   prodChartedSpace (EuclideanSpace ℝ (Fin 1)) Circle (EuclideanSpace ℝ (Fin 1)) Circle
 
