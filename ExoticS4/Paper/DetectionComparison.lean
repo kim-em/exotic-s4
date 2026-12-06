@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.VacuumJointFractions
 public import ExoticS4.Paper.Manifold.SatelliteBarGroups
 public import ExoticS4.Paper.Manifold.PathGroup
 public import TauCeti.Topology.Circle.Degree
@@ -119,11 +120,16 @@ structure RationalFillingComparison (L : LasagnaTheory k) (K : KnotBarSphere p�
     fillings ((1 : k) ⊗ₜ[ℚ] rational.cls F) =
       L.cls { F with label := fun i => label _ ((1 : k) ⊗ₜ[ℚ] F.label i) }
 
+/-- The rational joint denominator monoid evaluated at the specified pin
+(X l.1998–2024, F l.3124–3150). -/
+noncomputable abbrev MatchedPin.vacuumDenominators {B : BarGroups} (p : MatchedPin k B) :=
+  SweepAlgebra.oneColorDenominators
+    (fun w : ExternalPinWord B => (p.ρ w.1 w.2.val).val.trace ^ 2)
+
 /-- The rational joint Laurent coefficient ring of the pin, before extending scalars
 (X l.1998–2024). Its variables have the designated external words and all orders. -/
 abbrev MatchedPin.vacuumFractions {B : BarGroups} (p : MatchedPin k B) :=
-  Localization (SweepAlgebra.oneColorDenominators
-    (fun w : ExternalPinWord B => (p.ρ w.1 w.2.val).val.trace ^ 2))
+  Localization p.vacuumDenominators
 
 /-- Extend the actual vacuum sweep action to fractions and use the same endomorphisms
 on both caps (F l.3118–3158, X l.1998–2024). -/
@@ -144,6 +150,77 @@ structure VacuumPinAction (S : VacuumSewing G K pin) where
     (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _)))
   left_eq : ∀ d x, leftAction d x = (S.Kmod.act S.pt S.pt).mapH₂
     (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _))) x
+
+/-- Map the single-test localization to the full rational localization by the
+canonical comparison of localizations (X l.2014–2024, F l.3124–3158). -/
+noncomputable def MatchedPin.jointToVacuumFractions {B : BarGroups} (p : MatchedPin k B) :
+    p.jointFractions →+* p.vacuumFractions :=
+  IsLocalization.map (T := p.vacuumDenominators) p.vacuumFractions (RingHom.id _)
+    (fun _ h => Submonoid.powers_le.mpr p.jointTest_mem h)
+
+/-- The comparison preserves each rational polynomial before taking fractions
+(X l.2014–2024, F l.3124–3158). -/
+theorem MatchedPin.jointToVacuumFractions_map {B : BarGroups} (p : MatchedPin k B)
+    (f : MvPolynomial (ExternalPinWord B × ℤ) ℚ) :
+    p.jointToVacuumFractions (algebraMap _ _ f) = algebraMap _ _ f :=
+  IsLocalization.map_eq (M := Submonoid.powers p.jointTest) (T := p.vacuumDenominators)
+    (Q := p.vacuumFractions) (g := RingHom.id _) _ f
+
+/-- The full one-color pin action follows from the joint units already required by
+`VacuumSewing.pinned`. Each cap uses the class obtained by evaluating the same
+vacuum action on the identity (X l.2014–2024, 3161–3170, F l.3151–3158). -/
+noncomputable def VacuumPinAction.ofPinned (S : VacuumSewing G K pin) : VacuumPinAction S :=
+  letI := DGCat.cohEndRing S.R S.pt
+  let D := pin.vacuumDenominators
+  let h : ∀ d : D, IsUnit (S.vacuumPolynomialClass d) := fun d =>
+    (S.vacuumPolynomialClass_isUnit_iff d).mpr (S.pinned d d.property)
+  let fractions := S.vacuumFractionClasses D h
+  { coefficients := S.vacuumRegularAction.comp fractions
+    extends_action := fun f =>
+      (congrArg S.vacuumRegularAction (S.vacuumFractionClasses_map D h f)).trans
+        (S.lmul_vacuumPolynomialClass f)
+    rightAction := S.vacuumRightAction.comp (fractions.toOpposite fun x y =>
+      (Commute.all x y).map fractions)
+    leftAction := S.vacuumLeftAction.comp fractions
+    right_eq := fun f x => by
+      change S.vacuumRightAction (MulOpposite.op (fractions f)) x =
+        (S.N.act S.pt S.pt).mapH₂ x (S.vacuumRegularAction (fractions f) _)
+      rw [S.vacuumRegularAction_id]
+      exact S.vacuumRightAction_apply (fractions f) x
+    left_eq := fun f x => by
+      change S.vacuumLeftAction (fractions f) x =
+        (S.Kmod.act S.pt S.pt).mapH₂ (S.vacuumRegularAction (fractions f) _) x
+      rw [S.vacuumRegularAction_id]
+      exact S.vacuumLeftAction_apply (fractions f) x }
+
+/-- The full vacuum action restricts to the action derived from the marked
+single-test cone (F l.3155–3163, X l.3161–3170). -/
+theorem VacuumPinAction.ofPinned_restrict {S : VacuumSewing G K pin} (Q : S.JointVacuumCone) :
+    (ofPinned S).coefficients.comp pin.jointToVacuumFractions = Q.coefficients := by
+  apply IsLocalization.ringHom_ext (Submonoid.powers pin.jointTest)
+  apply RingHom.ext
+  intro f
+  change (ofPinned S).coefficients (pin.jointToVacuumFractions (algebraMap _ _ f)) =
+    Q.coefficients (algebraMap _ _ f)
+  rw [pin.jointToVacuumFractions_map, (ofPinned S).extends_action, Q.extends_action]
+
+/-- Both cap actions agree under restriction along this same fraction-ring comparison
+(F l.3155–3158, X l.3161–3168). -/
+theorem VacuumPinAction.ofPinned_restrict_caps {S : VacuumSewing G K pin} (Q : S.JointVacuumCone) :
+    (ofPinned S).rightAction.comp pin.jointToVacuumFractions = Q.rightAction ∧
+      (ofPinned S).leftAction.comp pin.jointToVacuumFractions = Q.leftAction := by
+  have h (f : pin.jointFractions) :
+      (ofPinned S).coefficients (pin.jointToVacuumFractions f) = Q.coefficients f :=
+    DFunLike.congr_fun (ofPinned_restrict Q) f
+  constructor
+  · exact RingHom.ext fun f => LinearMap.ext fun x => by
+      change (ofPinned S).rightAction (pin.jointToVacuumFractions f) x = Q.rightAction f x
+      rw [(ofPinned S).right_eq, Q.right_eq, h f]
+      rfl
+  · exact RingHom.ext fun f => LinearMap.ext fun x => by
+      change (ofPinned S).leftAction (pin.jointToVacuumFractions f) x = Q.leftAction f x
+      rw [(ofPinned S).left_eq, Q.left_eq, h f]
+      rfl
 
 variable {S : VacuumSewing G K pin} {M : PolygonModule S}
 
