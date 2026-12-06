@@ -83,6 +83,20 @@ theorem eq_top_of_distinct_test_fields {ι : Type*} [Finite ι]
       (fun h ↦ (projective_card_lt (hsize i) h).ne hc)
       (fun h ↦ (projective_card_lt (hsize j) h).ne hc.symm)
 
+/-- A single word realizes a tuple of projective prescriptions at tests of distinct
+field orders (X l.1552–1558 and 1591–1594). -/
+theorem surjective_projective_prescriptions_of_distinct_test_fields {ι Γ : Type*}
+    [Finite ι] [Group Γ] (F : ι → Type*) [∀ i, Field (F i)] [∀ i, NeZero (2 : F i)]
+    (hsize : ∀ i, 4 ≤ Nat.card (F i)) (hinj : Function.Injective fun i ↦ Nat.card (F i))
+    (ρ : ∀ i, Γ →* ProjectiveSpecialLinearGroup (Fin 2) (F i))
+    (hρ : ∀ i, Function.Surjective (ρ i)) :
+    Function.Surjective (fun w i ↦ ρ i w) :=
+  let f := MonoidHom.pi ρ
+  MonoidHom.range_eq_top.mp <|
+    eq_top_of_distinct_test_fields F hsize hinj f.range fun i a ↦
+      let ⟨w, hw⟩ := hρ i a
+      ⟨f w, ⟨w, rfl⟩, hw⟩
+
 /-- A correction by a constant has the same square class at two tests of odd degrees
 over their common field of definition (X l.1595–1603). -/
 theorem isSquare_at_odd_tests_iff {B F E : Type*} [Field B] [Field F] [Field E]

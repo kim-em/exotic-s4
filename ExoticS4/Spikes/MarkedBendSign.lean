@@ -45,7 +45,8 @@ theorem unbend_negate (a b : Matching m) (x : Rounded G a b) :
 local notation "D" => DGCat.cohomologyCategory (G.gl2.disk m)
 local notation "web" => G.gl2.web
 
-private theorem id_ne_zero_of_rank (C : DGCat k) (a : C.Obj)
+/-- A rank-one degree-zero endomorphism space detects its identity (X 1758–1765). -/
+theorem id_ne_zero_of_rank (C : DGCat k) (a : C.Obj)
     (rank : Module.finrank k ((C.Hom a a).Hdeg 0 0) = 1) : C.cohomologyCategory.id a ≠ 0 := by
   let H := (C.Hom a a).Hdeg 0 0
   have : Nontrivial ↥H := Module.nontrivial_of_finrank_eq_succ rank
@@ -62,7 +63,7 @@ theorem matching_id_ne_zero (a : Matching m) : (D).id (web a) ≠ 0 :=
 /-- A rounded ball in the degree-zero scalar line is a multiple of the chosen
 identity ball. This tests the grading in the original matching disk, before
 its rounded-link shift (F 1205–1211, 1294–1297). -/
-private theorem scalar_of_identity_ball (a : Matching m) (u : Rounded G a a)
+theorem scalar_of_identity_ball (a : Matching m) (u : Rounded G a a)
     (hu : unbend G a a u = (D).id (web a)) (x : Rounded G a a)
     (hx : unbend G a a x ∈ ((G.gl2.disk m).Hom (web a) (web a)).Hdeg 0 0) :
     ∃ c : k, c • u = x := by

@@ -36,6 +36,7 @@ also lists the projections of project records in the joint witness and supportin
 
 ```sh
 nice -n 10 lake build ExoticS4.Main ExoticS4.Paper.Characters.External \
+  ExoticS4.Paper.Characters.PinProjectiveTests \
   ExoticS4.Paper.PlanarHom.TensorModel ExoticS4.Lib.Movie.SphericalLasagna \
   ExoticS4.Lib.Gluing.Khovanov
 nice -n 10 lake env lean scripts/admissions.lean > /tmp/exotic-s4-admissions.tsv
