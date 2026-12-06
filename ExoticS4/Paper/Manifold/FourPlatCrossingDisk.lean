@@ -84,7 +84,9 @@ private theorem strand_disk_puncture {z : Circle} (hz : (strand z).2 = 0)
   · exact Or.inl (by rw [he]; rfl)
   · exact Or.inr (by rw [he]; rfl)
 
-private abbrev ChartLinkComplement : Set (ℂ × ℝ) := (range strand ∪ range crossing)ᶜ
+/-- The complement of the two plotted components in stereographic coordinates
+(X l.947–955). -/
+abbrev ChartLinkComplement : Set (ℂ × ℝ) := (range strand ∪ range crossing)ᶜ
 
 private def puncturedCrossingDisk : Set ℂ :=
   Metric.ball 0 1 ∩ ({(leftPuncture : ℂ), (rightPuncture : ℂ)} : Set ℂ)ᶜ
@@ -134,7 +136,9 @@ private theorem chart_memSphereComplement (z : ChartLinkComplement) :
     · have he : chart (crossing u) = chart z.val := hu
       exact Or.inr ⟨u, crossingChartEmbedding.isEmbedding.injective he⟩
 
-private def chartIntoSphereComplement : C(ChartLinkComplement, LinkComplement) where
+/-- The inclusion of the plotted complement into the spherical link complement
+(X l.947–955). -/
+def chartIntoSphereComplement : C(ChartLinkComplement, LinkComplement) where
   toFun z := ⟨chart z.val, chart_memSphereComplement z⟩
   continuous_toFun :=
     (crossingChartEmbedding.contMDiff.continuous.comp continuous_subtypeVal).subtype_mk
