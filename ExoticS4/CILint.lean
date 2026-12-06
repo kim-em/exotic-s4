@@ -1099,6 +1099,7 @@ import ExoticS4.Paper.Characters.MatchingPullback
 import ExoticS4.Paper.Characters.MatchingSpreading
 import ExoticS4.Paper.Characters.PeriodicDegreeReduction
 import ExoticS4.Paper.Characters.PeriodicReduction
+import ExoticS4.Paper.Characters.PeriodicTwistSequence
 import ExoticS4.Paper.Characters.PeripheralSpecialization
 import ExoticS4.Paper.Characters.PinPoint
 import ExoticS4.Paper.Characters.PrimePairFamily

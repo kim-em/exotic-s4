@@ -5,6 +5,7 @@ import ExoticS4.Paper.Characters.TwoPrimeCharacters
 import ExoticS4.Paper.Characters.JointTorsionPoints
 import ExoticS4.Paper.Characters.PeriodicReduction
 import ExoticS4.Paper.Characters.PeriodicDegreeReduction
+import ExoticS4.Paper.Characters.PeriodicTwistSequence
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.MarkingTestFields
 import ExoticS4.Paper.Characters.External
@@ -51,6 +52,8 @@ import ExoticS4.Paper.Characters.Galois
   finite-field reduction preserving the word periods and prescribed integral tests.
   `PeriodicDegreeReduction` includes the integral test for degree 36 over the algebraic
   closure of the residue field.
+* `ExoticS4.Paper.Characters.PeriodicTwistSequence`: interleaved prime twists with
+  growing `ℓ`-parts retain both auxiliary points before and after common reduction.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/
