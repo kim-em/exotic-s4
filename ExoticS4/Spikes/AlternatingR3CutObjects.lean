@@ -154,7 +154,7 @@ def cutObject {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
 Term identification with the separate tensor expressions of the five primitive
 maps requires their local arc/cut dictionaries. -/
 def termRecut {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
-    [CommRing k] [Algebra k R] [Invertible (2 : R)] (c : Fin 4) (bits : Nat → Bool) :
+    (c : Fin 4) (bits : Nat → Bool) :
     FoamCat.WebRecut (cutObject P k ⟨c.val + 1, by omega⟩ (outgoing c) bits)
       (cutObject P k ⟨c.val + 1, by omega⟩ (incoming c) bits) := .identify (by
   have shifts := ((same_crossings c).1.map (leafShift bits)).sum_eq
