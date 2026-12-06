@@ -621,6 +621,8 @@ import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SphericalLasagna
+import ExoticS4.Lib.Gl2.Tangle.LeeStates
+import ExoticS4.Lib.Movie.GeneratedLee
 import ExoticS4.Lib.Movie.SphericalLee
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts

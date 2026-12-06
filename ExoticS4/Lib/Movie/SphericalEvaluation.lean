@@ -153,12 +153,12 @@ def evaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
   FoamCat.Reduced.mapFromShift Diagram.vacuum q
     ((G.film m).rawMap M.eventMap ≫ (G.targetNormalization ℓ' q).hom)
 
-/-- Each of the named comparisons preserves the signed spherical map. -/
-theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
-    (h : (G.toSyntax ℓ ℓ' q).step m n) : M.evaluate m = M.evaluate n := by
+/-- The signed local comparisons hold before applying a fibre functor,
+including the two attaching words of a sweep (F l.1272–1283, 1294–1303). -/
+theorem raw_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
+    (h : (G.toSyntax ℓ ℓ' q).step m n) :
+    Cx.Homotopic ((G.film m).rawMap M.eventMap) ((G.film n).rawMap M.eventMap) := by
   obtain ⟨kind, hkind⟩ := h
-  apply FoamCat.Reduced.mapFromShift_homotopic Diagram.vacuum
-  apply Cx.Homotopic.comp_left
   cases kind with
   | recut => exact M.recut hkind
   | reidemeister => exact M.reidemeister hkind
@@ -166,6 +166,12 @@ theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
   | sweepAround =>
     obtain ⟨comparison⟩ := M.sweepAround hkind
     exact comparison.homotopic
+
+/-- Each of the named comparisons preserves the signed spherical map. -/
+theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
+    (h : (G.toSyntax ℓ ℓ' q).step m n) : M.evaluate m = M.evaluate n :=
+  FoamCat.Reduced.mapFromShift_homotopic Diagram.vacuum
+    (Cx.Homotopic.comp_left (M.raw_homotopic_of_step h) _)
 
 /-- A normalized reading adds its exterior quantum degree to the input bidegree. -/
 theorem evaluate_mem {q : ℤ} (m : G.Presentation ℓ ℓ' q)
