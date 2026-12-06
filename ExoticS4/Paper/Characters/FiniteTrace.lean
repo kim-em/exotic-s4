@@ -3,6 +3,7 @@ module
 public import ExoticS4.Paper.Characters.Trace
 public import Mathlib.Data.Set.Finite.List
 public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.RingTheory.Adjoin.FG
 import Mathlib.Data.List.Duplicate
 
@@ -104,5 +105,70 @@ theorem fg_trace_adjoin [Group.FG G] (ρ : G →* SL) :
     change tr (ρ (l.map Subtype.val).prod) ∈ S
     rw [MonoidHom.map_list_prod, List.map_map]
     exact h
+
+/-- The three ordinary traces of a free pair determine the algebra containing every word
+trace. This is the free-pair character step of X 1312–1313. -/
+theorem tr_mem_of_free_pair (S : Subalgebra R A) (ρ : FreeGroup (Fin 2) →* SL)
+    (ha : tr (ρ (FreeGroup.of 0)) ∈ S) (hb : tr (ρ (FreeGroup.of 1)) ∈ S)
+    (hab : tr (ρ (FreeGroup.of 0) * ρ (FreeGroup.of 1)) ∈ S) (w : FreeGroup (Fin 2)) :
+    tr (ρ w) ∈ S := by
+  let g (i : Fin 2) := ρ (FreeGroup.of i)
+  let v (i : Fin 2) := (g i).val
+  let M := Algebra.adjoin S (Set.range v)
+  have hg (i : Fin 2) : tr (g i) ∈ S := by
+    fin_cases i
+    · exact ha
+    · exact hb
+  have hshort (l : List (Fin 2)) (hl : l.Nodup) : tr (l.map g).prod ∈ S := by
+    rcases l with _ | ⟨i, _ | ⟨j, _ | ⟨k, l⟩⟩⟩
+    · simpa only [List.map_nil, List.prod_nil, tr_one] using (show (2 : A) ∈ S from S.natCast_mem 2)
+    · simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] using hg i
+    · simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+      fin_cases i <;> fin_cases j
+      · simp at hl
+      · exact hab
+      · rw [tr_mul_comm]
+        exact hab
+      · simp at hl
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> simp at hl
+  have hword (l : List (Fin 2)) : (l.map v).prod.trace ∈ S := by
+    have e : (l.map v).prod = ((l.map g).prod : SL).val := by
+      induction l with
+      | nil => exact Matrix.SpecialLinearGroup.coe_one.symm
+      | cons i l ih =>
+        simp only [List.map_cons, List.prod_cons, Matrix.SpecialLinearGroup.coe_mul]
+        rw [← ih]
+    rw [e]
+    exact trace_word_mem g S hshort l
+  have hmat : (ρ w).val ∈ M := by
+    induction w using FreeGroup.induction_on with
+    | one => simpa only [map_one, Matrix.SpecialLinearGroup.coe_one] using M.one_mem
+    | of i => exact Algebra.subset_adjoin (Set.mem_range_self i)
+    | inv_of i hi =>
+      rw [map_inv, coe_inv_eq]
+      exact M.sub_mem (M.smul_mem M.one_mem (⟨_, hg i⟩ : S)) hi
+    | mul u z hu hz => rw [map_mul, Matrix.SpecialLinearGroup.coe_mul]; exact M.mul_mem hu hz
+  have htrace (z : Matrix (Fin 2) (Fin 2) A) (hz : z ∈ M) : z.trace ∈ S := by
+    change z ∈ M.toSubmodule at hz
+    rw [Algebra.adjoin_eq_span] at hz
+    induction hz using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨l, hl, rfl⟩ := Submonoid.exists_list_of_mem_closure hx
+      suffices ∃ w : List (Fin 2), w.map v = l by
+        obtain ⟨w, rfl⟩ := this
+        exact hword w
+      clear hx
+      induction l with
+      | nil => exact ⟨[], rfl⟩
+      | cons a l ih =>
+        obtain ⟨i, rfl⟩ := hl a List.mem_cons_self
+        obtain ⟨w, rfl⟩ := ih (fun z hz ↦ hl z (List.mem_cons_of_mem _ hz))
+        exact ⟨i :: w, rfl⟩
+    | zero => simpa only [Matrix.trace_zero] using S.zero_mem
+    | add x y _ _ hx hy => simpa only [Matrix.trace_add] using S.add_mem hx hy
+    | smul c x _ hx =>
+      change ((c : A) • x).trace ∈ S
+      simpa only [Matrix.trace_smul, smul_eq_mul] using S.mul_mem c.prop hx
+  exact htrace _ hmat
 
 end ExoticS4.Characters.SL2
