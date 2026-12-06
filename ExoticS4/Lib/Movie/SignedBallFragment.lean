@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Movie.SignedBallAtlas
 public import ExoticS4.Lib.Movie.BallProductRecut
+public import ExoticS4.Lib.Movie.DecoratedShellReading
 
 /-!
 # Signed comparisons of collared ball fragments
@@ -79,5 +80,22 @@ theorem compare_motion_readings {ι : Type w} {B : ι → BallReadingContext S}
     (.trans _ _ _ fragment (atlas.compareReadings hq hn))
 
 end SignedBallAtlas
+
+namespace Syntax
+
+/-- F l.596–605 and 1272–1302. A decorated shell read in the signed
+language preserves the signed homotopy class in the given endpoint
+complexes. The finite cover uses its actual ordinary and exceptional strips. -/
+theorem signedClass_eq_of_decorated_shell
+    (evaluate : S.Presentation → (K ⟶ L))
+    {M : Type} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+    {flag : FlagFamily M} {catalogue : FlagModelCatalogue} {shell : ℝ → Filling H X o c}
+    (D : DecoratedShellReading (S.signedMoves evaluate) flag catalogue shell)
+    {a b : ℝ} (cover : FiniteModelCoverOn catalogue flag a b) :
+    Quot.mk Cx.Homotopic (evaluate (D.read a cover.left_nonexceptional).val) =
+      Quot.mk Cx.Homotopic (evaluate (D.read b cover.right_nonexceptional).val) :=
+  S.signedClass_eq_of_moves evaluate (D.compare cover)
+
+end Syntax
 
 end ExoticS4.Movie
