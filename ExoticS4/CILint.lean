@@ -529,8 +529,10 @@ import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM9Endpoints
+import ExoticS4.Lib.Movie.MorseMatching
 import ExoticS4.Lib.Movie.MorseModel
 import ExoticS4.Lib.Movie.MorseModelEndpoints
+import ExoticS4.Lib.Movie.MorsePlacedCore
 import ExoticS4.Lib.Movie.MorseRealization
 import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion
