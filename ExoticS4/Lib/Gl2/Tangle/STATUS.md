@@ -1204,3 +1204,24 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+
+## Uniform-sign R3 assembled; negative primitive normalization (rmaps, #404/#381)
+
+`Reidemeister/Three.lean` now proves `reidemeisterThree` without a sorry by selecting the
+actual positive (#370) and negative (#365) Gaussian equivalences. Its foundational diagram
+definitions moved to `ThreeBasic.lean`, preserving the public names. Both signs have actual
+forward/backward `ReidemeisterEvent` maps, contextual inverse homotopies and time reversal.
+`Movie/MM5Uniform.lean` proves both fixed uniform-sign MM5 inverse comparisons in every
+presented exterior. These results supersede earlier pending-R3 notices above.
+
+`ThreeNegativeOrientedEntries.lean` derives the actual all-oriented entries of both negative
+maps using uniqueness of the intermediate degree-zero term and the proved Gaussian map
+entries. `ThreeNegativeNormalization.lean` proves both exact `R3Input` primitive entries are
+the identity foam, hence both tested coefficients are +1 for every boundary colouring.
+`negative_orientedNormalization` supplies the negative uniform input requested in #269;
+it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
+
+The other five signed primitive normalization inputs, mixed-sign maps, geometric
+blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
+separate obligations. No discrepancy was found in F lines 1272–1283.
