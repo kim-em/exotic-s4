@@ -120,6 +120,38 @@ theorem readingChart_move_carrier {β : E4 → X} (F : Filling H X o c)
 
 namespace BallReadingContext
 
+/-- Realize the spatial end straightening on the filling, preserving every
+protected product equation and identifying the moved carrier before any
+choice of an endpoint reading (F l.587–598). -/
+theorem exists_coordinate_representative (b : BallReadingContext S)
+    {F : Filling H X o c} (hprod : b.HasProductCollars F)
+    (Λ : Diffeotopy (𝓡 4) ∞ E4) {K : Set E4} (hK : IsCompact K)
+    (hKB : K ⊆ ball 0 1) (hΛ : ∀ t z, z ∉ K → Λ (t, z) = z)
+    (hprotect : Disjoint (closure (b.collars : Set X)) (b.chart.val '' K))
+    (htubes : ∀ P ∈ b.productPatches, Disjoint (b.chart.val '' P.tube) (b.chart.val '' K))
+    : ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧ b.HasProductCollars G ∧
+      Λ.final '' (closedBall 0 1 ∩ b.chart.val ⁻¹' F.surface.carrier) =
+        closedBall 0 1 ∩ b.chart.val ⁻¹' G.surface.carrier := by
+  obtain ⟨Φ, hmatch, hfix⟩ := exists_readingChart_motion b.chart.property Λ hK hKB hΛ
+  have hprotected {x : X} (hx : x ∈ closure (b.collars : Set X)) :
+      x ∉ b.chart.val '' K := fun h => Set.disjoint_left.mp hprotect hx h
+  have hfixed {x : X} (hx : x ∉ b.chart.val '' K) := (Φ.final_apply x).trans (hfix 1 x hx)
+  have hprod' : b.HasProductCollars (move F Φ) :=
+    ⟨fun z hz hC hF => hprod.1 z hz hC
+      ((move_agrees_at_fixed_point F Φ (hfixed (hprotected hC))).1.mp hF),
+      fun P hP z hz =>
+        let ⟨hc, hf⟩ := move_agrees_at_fixed_point F Φ
+          (hfixed (fun h => Set.disjoint_left.mp (htubes P hP) ⟨z, hz, rfl⟩ h))
+        ⟨hc.trans (hprod.2 P hP z hz).1, hf.trans (hprod.2 P hP z hz).2⟩⟩
+  have hcore := readingChart_move_carrier F Λ Φ
+    (fun t z hz => hΛ t z (fun h => hz (ball_subset_closedBall (hKB h))))
+    (fun z hz => by simpa only [Diffeotopy.final_apply] using hmatch 1 z hz)
+  exact ⟨move F Φ,
+    ⟨Φ, Equiv.refl _, realizesMotion_move F Φ,
+      fun t x hx => hfix t x (fun h => hx (image_mono hKB h)),
+      fun t x hx => hfix t x (hprotected (subset_closure hx))⟩,
+    hprod', hcore⟩
+
 /-- A coordinate normalization with an ordinary terminal slice gives an
 admission of the original endpoint. The perturbation is supported away from
 all padded product tubes and the closed protected collar. The representative
@@ -135,21 +167,9 @@ theorem admissible_of_coordinate_normalization (b : BallReadingContext S)
     (hcarrier : A.embed 0 '' A.core = ballFlagCoordinates ''
       (Λ.final '' (closedBall 0 1 ∩ b.chart.val ⁻¹' F.surface.carrier)))
     (hregular : RegularFlagSlice A 0) : b.admissible F := by
-  obtain ⟨Φ, hmatch, hfix⟩ := exists_readingChart_motion b.chart.property Λ hK hKB hΛ
-  have hprotected {x : X} (hx : x ∈ closure (b.collars : Set X)) :
-      x ∉ b.chart.val '' K := fun h => Set.disjoint_left.mp hprotect hx h
-  have hfixed {x : X} (hx : x ∉ b.chart.val '' K) := (Φ.final_apply x).trans (hfix 1 x hx)
-  have hprod' : b.HasProductCollars (move F Φ) :=
-    ⟨fun z hz hC hF => hprod.1 z hz hC
-      ((move_agrees_at_fixed_point F Φ (hfixed (hprotected hC))).1.mp hF),
-      fun P hP z hz =>
-        let ⟨hc, hf⟩ := move_agrees_at_fixed_point F Φ
-          (hfixed (fun h => Set.disjoint_left.mp (htubes P hP) ⟨z, hz, rfl⟩ h))
-        ⟨hc.trans (hprod.2 P hP z hz).1, hf.trans (hprod.2 P hP z hz).2⟩⟩
-  have hcore := readingChart_move_carrier F Λ Φ
-    (fun t z hz => hΛ t z (fun h => hz (ball_subset_closedBall (hKB h))))
-    (fun z hz => by simpa only [Diffeotopy.final_apply] using hmatch 1 z hz)
-  let g : OrdinaryBallSlice b.chart.val (move F Φ) :=
+  obtain ⟨G, motion, prod, hcore⟩ :=
+    b.exists_coordinate_representative hprod Λ hK hKB hΛ hprotect htubes
+  let g : OrdinaryBallSlice b.chart.val G :=
     { Source := M
       family := A
       time := 0
@@ -157,11 +177,7 @@ theorem admissible_of_coordinate_normalization (b : BallReadingContext S)
       carrier := hcarrier.trans (congrArg (ballFlagCoordinates '' ·) hcore)
       regular := hregular
       nonexceptional := fun q heq => (ne_of_gt q.active.1) heq }
-  exact ⟨hcompat, hprod, move F Φ,
-    ⟨Φ, Equiv.refl _, realizesMotion_move F Φ,
-      fun t x hx => hfix t x (fun h => hx (image_mono hKB h)),
-      fun t x hx => hfix t x (hprotected (subset_closure hx))⟩,
-    hprod', ⟨g⟩⟩
+  exact ⟨hcompat, hprod, G, motion, prod, ⟨g⟩⟩
 
 end BallReadingContext
 
