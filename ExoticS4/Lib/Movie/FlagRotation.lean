@@ -28,6 +28,7 @@ open scoped Manifold ContDiff Topology
 /-- A path of reading frames relative to the starting axes (F l.596–598).
 The parameter is extended to the real line for the fixed-flag family reader. -/
 structure ReadingRotation where
+  /-- The forward reading axes in the physical coordinates at each parameter. -/
   frame : ℝ → E4 ≃ₗᵢ[ℝ] E4
   smooth : ContDiff ℝ ∞ (fun z : ℝ × E4 => frame z.1 z.2)
   initial : frame 0 = LinearIsometryEquiv.refl ℝ E4

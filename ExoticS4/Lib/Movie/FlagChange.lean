@@ -163,12 +163,15 @@ structure FlagChangeReading (S : Syntax.{0, v} (Filling H X o c))
     (A : FlagFamily M) (catalogue : FlagModelCatalogue) where
   generic : FlagGeneric A
   models : FlagModelLocalData catalogue A
+  /-- Global presentation, including its exterior, at a nonexceptional time. -/
   read : (s : ℝ) → A.IsNonexceptional s → S.Presentation
+  /-- Regular recuts permitted between nearby decorated presentations. -/
   recut : S.Presentation → S.Presentation → Prop
   recut_step : recut ≤ S.step
   nearby : ∀ {a b : ℝ} (strip : RegularFlagStrip A a b), ∀ t : Icc a b,
     ∀ᶠ u : Icc a b in 𝓝 t, Relation.EqvGen recut
       (read u (strip.nonexceptional u u.property)) (read t (strip.nonexceptional t t.property))
+  /-- A model chart reads the specified presentations at its two ends. -/
   readsModel : ∀ {a b : ℝ}, ExceptionalFlagStrip catalogue A a b →
     ExceptionalModel.Charts → S.Presentation × S.Presentation → Prop
   exceptional : ∀ {a b : ℝ} (strip : ExceptionalFlagStrip catalogue A a b),
