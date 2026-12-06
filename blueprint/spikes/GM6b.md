@@ -1,4 +1,4 @@
-VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings. Actual open-collar three-cap reassociation is proved below.
+VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Regular relative selection at a prescribed boundary level and reassociation of independently rounded presentations remain open.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -161,3 +161,44 @@ resulting ball and identifies the carrier and full framing germ on the band.
 Equality of framing differentials transfers transversality to the resulting
 sheet. This works for hypersurfaces and common surfaces and permits moving the
 reference level before choosing the band.
+
+
+## Compatible extensions of a hierarchy of actual cuts
+
+[CornerPasting](../../ExoticS4/Lib/Movie/CornerPasting.lean) starts with a finite
+closed cap cover cut from a single actual filling in a common ambient manifold.
+Each closed input ball belongs to one cap and misses the other closed caps.
+For each pair of caps, separate one cap from the part of the other outside the
+chosen seam neighborhood. Intersect the resulting finitely many open
+neighborhoods, excluding the other caps' closed input balls. Every extension
+reads the original carrier and defining function throughout its domain. After
+pasting two extensions this remains true on their union, so the construction
+works through any binary hierarchy. For three caps it constructs the input
+extensions for the reassociation theorem and gives both actual fillings with
+their dependent tags and original ball charts. The bracketings may enumerate
+the balls differently.
+
+[CornerCollar](../../ExoticS4/Lib/Movie/CornerCollar.lean) builds a single
+uniform product collar at a compact common level of a jointly regular normal
+map. Near the cut sheet the joint framing and normal map has full rank.
+Local lifts of normal translations preserve the framing there. Convex
+patching and short ambient flows then give a smooth retraction that keeps the
+complete defining function constant near the cut sheet. Its coordinates read
+the actual normal map. The chart can be confined to a specified open set,
+including the complement of the closed input balls. All coordinate subfaces
+use this chart, and their projections compose by union of face indices. This
+argument concerns the subfaces of a common normal map and the cap extensions
+of a single actual cut. Comparing identifications made by independently
+choosing normal charts and roundings remains a separate problem.
+
+### Paper audit
+
+F 700–701 uses shrinking to clear a cutting level. Centered shrinking alone
+leaves a ball meeting the level whenever its center lies on the level
+(every smaller concentric closed ball still contains the center).
+The ball-clearing construction used here also moves the center off the cut.
+F 601–605 and 709–713 leave the reduction of arbitrary bends and roundings to
+compatible local models implicit. The common collars account for the
+unrounded cut of a single filling. The graph construction covers profiles
+in one chart, while comparison of independently rounded marked
+presentations still requires a reduction to these charts.
