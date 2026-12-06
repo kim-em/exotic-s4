@@ -46,7 +46,8 @@ def leftmost (a b : Matching m) (c : Circle a b) : Fin (2 * m) :=
   unfold leftmost
   exact (Finset.mem_filter.1 (Finset.min'_mem (Finset.univ.filter fun i : Fin (2 * m) => circle a b i = c) _)).2
 
-private theorem member_mate_iff (a : Matching m) {w : Weight m}
+/-- The two feet of a cup carry opposite symbols in an oriented matching. -/
+theorem member_mate_iff (a : Matching m) {w : Weight m}
     (h : (CupDiagram.ofMatching a).Oriented w) (i : Fin (2 * m)) :
     a.σ i ∈ w.val ↔ i ∉ w.val := by
   rcases lt_or_gt_of_ne (a.noFix i) with hlt | hgt
