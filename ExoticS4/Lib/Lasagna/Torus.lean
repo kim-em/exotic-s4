@@ -16,7 +16,7 @@ neighbourhood `ι : T² × ℝ² → W`, the lasagna fillings `P_j` consisting o
 copies of `T`, the two members of each pair oppositely oriented, with the product framing and no
 input balls. This file constructs them as actual fillings.
 
-The parallel copies are `ι (T² × {(m, 0)})` for `m = 1, …, 2j`. On the chart image, the defining map is
+The parallel copies are `ι (T² × {(m, 0)})` for `m = 1, …, 2j`. The defining map on the image is
 `torusGerm ∘ pr₂ ∘ ι⁻¹` with `torusGerm (u, v) = (sin (π u), v)`. Its derivative at `(m, 0)` is
 `diag ((-1)^m π, 1)`, so that the product framing of each copy is used and the copies `2i - 1`
 and `2i` receive opposite orientations.

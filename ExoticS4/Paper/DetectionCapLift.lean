@@ -5,6 +5,13 @@ public import ExoticS4.Paper.DetectionComparison
 public import ExoticS4.Lib.Gluing.TorusPairsLift
 import ExoticS4.Lib.Gluing.PositiveBank
 
+/-!
+# The marked lift at polygon cap 0
+
+The supported lift of the actual torus filling restricts to the constant
+vacuum lift on the designated cut.
+-/
+
 public noncomputable section
 
 namespace ExoticS4
@@ -47,7 +54,8 @@ def CapLift.ofPolygonPairs (E : ClosedEvaluation k L K.X K.o K.cutY) (j : ℕ) :
     tube_cap := fun _ hx => supported.property.1 hx
     path_cap := fun t x hx => supported.property.2 t x.val hx
     transverse := transverse
-    vacuum := congrArg E.face.obj (tangle.eq_empty_of_constant emptySurface emptyTube constantPath) }
+    vacuum := congrArg E.face.obj
+      (tangle.eq_empty_of_constant emptySurface emptyTube constantPath) }
 
 /-- The current integer sequence of polygon parallels cannot be supported in
 the image of the closed radius-one disk used by `capExterior`. At (j=1)

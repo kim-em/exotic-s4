@@ -17,10 +17,11 @@ public noncomputable section
 namespace ExoticS4
 
 open Set Filter
-open scoped Classical Topology unitInterval
+open scoped Topology unitInterval
 
 namespace TorusPairsLift
 
+open Classical in
 private def pasteValue {W Y J : Type} (A : J → Set W) (f : J → W → Y) (b : Y) (x : W) : Y :=
   if h : ∃ i, x ∈ A i then f h.choose x else b
 
@@ -61,7 +62,7 @@ private def paste {W Y J : Type} [TopologicalSpace W] [TopologicalSpace Y] [Fini
           · exact h (he ▸ hj)
           · exact hy (mem_iUnion.mpr ⟨⟨j, he⟩, hj⟩)
         exact (hoff i y h).trans (pasteValue_off h').symm
-    · apply continuousAt_const.congr
+    · apply (continuousAt_const (y := b)).congr
       filter_upwards [(isClosed_iUnion_of_finite hclosed).isOpen_compl.mem_nhds hx] with y hy
       exact (pasteValue_off hy).symm⟩
 
