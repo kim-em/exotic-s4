@@ -25,7 +25,9 @@ open scoped ContDiff
 the source coordinates used in its parametrization. The model
 is used on sufficiently small open neighborhoods of the source origins. -/
 structure Charts where
+  /-- Number of participating source patches. -/
   count : ℕ
+  /-- A sheet map in outer parameter, sheet index and local source coordinate. -/
   sheet : ℝ → Fin count → Plane → FlagAmbientSpace
 
 /-- Read the ambient coordinates in the order used by `FlagFamily`. -/
