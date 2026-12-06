@@ -252,11 +252,19 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    meridian bounds an explicit disk. All proofs are without `sorry`. Identification with
    the other two geometric legs, the stationary/rotating node slopes and the global
    three-leg Euler relation of Table 1 are not asserted.
-   Left: collars for seams 0, 3, the global identification of the filled seam 7 region
-   with a cable-seam collar, the other seven slots, and the global geometric Table 1 markings
+   `FixedHoleSlots.lean` constructs both stationary A-end slots in `OSpace`, with positive
+   coordinates `(f−3,1/w)` and `(1/f,1/w)`. The `(1,2)` candidate and its `(1,1)` midpoint
+   have their coordinate degrees measured by `Circle.degree`; the midpoint tracks are read
+   in the seam 1 and 2 receiving charts at the R12 radii. `OuterMeridian.lean` proves the
+   based clockwise enclosing circle is `(p q y)⁻¹`. `FixedHoleTransport.lean` compares the
+   two based twice-around candidates, using actual meridians and the inverse product of the
+   two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling.
+   Left: collars for seams 0 and 3, the global identification of the filled seam 7 region
+   with a cable-seam collar, five further slots, and the global geometric Table 1 markings
    (including the full three-leg Euler relation for seam 7).
-   Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
-   l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
+   Seam 3 still needs the half-turn collar of X l.474–504 in the actual A end, together with
+   the identification of its regular orbit with the two stationary candidates. The
+   based transport result uses the actual bundle and does not construct this orbit.
    The exchanged-hole collar still needs global coordinate descent and extension through
    the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
