@@ -723,6 +723,18 @@ unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
 foams with these shaded dots and realizing the geometric sweep clips remain
 open. No discrepancy with MWW lines 505–533 was found.
 
+`SweepAround/R3Support.lean` checks the existing positive Gaussian RIII representative
+against MWW (3.3) and Lemma 3.12. In the front `212 → 121` clip the external crossings
+are the first two at the source and the last two at the target. Its actual `010 → 100`
+entry is nonzero over any nontrivial coefficient ring, and its external degree drops
+from `-1` to `-2`. The chain equation at source `000` forces this entry since the
+Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
+`000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
+MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
+`k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
+`--+`, and its sweep representative and comparison remain open. The obstruction
+uses the explicit Gaussian maps and has no `sorryAx` dependency.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
