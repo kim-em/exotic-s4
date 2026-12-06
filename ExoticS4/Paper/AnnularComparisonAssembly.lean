@@ -3,7 +3,7 @@ module
 public import ExoticS4.Paper.MeridionalBendCalibration
 public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
-public import ExoticS4.Lib.Annular.VacuumSections
+public import ExoticS4.Lib.Annular.VacuumLowDegree
 public import ExoticS4.Spikes.AnnularUnit
 public import TauCeti.RingTheory.MvPolynomial.Finrank
 
@@ -431,6 +431,37 @@ theorem VacuumSectionComparison.vanishes {C : DGCat k} {one : C.Obj} {D : Defect
     ModuleCat.subsingleton_of_isZero (h.of_iso e.symm)
   exact (V.read n).injective.subsingleton
 
+/-- Construct the all-weight adjunction on the vacuum from the marked scalar cut
+and graded lifts. The degree-zero component is forced by the unit triangle and sends
+the actual section of one to the identity (X 4342–4343, 4923–4926). -/
+def VacuumSectionComparison.ofLifts [CharZero k] {C : DGCat k} {one : C.Obj}
+    {D : DefectRealization C one}
+    (R : RadialBoundary D)
+    (scalar : (Gl2.Annular.emptyScalarMap (C.Hom one one) (C.id one) (C.id_deg one)
+      (C.id_closed one)).QuasiIso)
+    (tests : ∀ n : ℤ, 2 ≤ n → VacuumLiftTests D n) : VacuumSectionComparison D := by
+  let u := Gl2.Annular.emptyScalarMap (C.Hom one one) (C.id one) (C.id_deg one) (C.id_closed one)
+  let ann : k ≃+ ↥((C.Hom one one).Hδ 0) :=
+    (LinearEquiv.ofBijective (ordinaryClass (ModuleCat.of k k))
+      (ordinaryClass_bijective _)).toAddEquiv.trans
+        (perverseIso u scalar 0).toLinearEquiv.toAddEquiv
+  let read (n : ℤ) : D.vacuumSections n ≃+ ↥((C.Hom one one).Hδ n) :=
+    if h : n = 0 then h ▸ R.vacuumScalarEquiv.symm.trans ann else by
+      have zero := ModuleCat.subsingleton_of_isZero
+        ((ofModule_perverse_isZero (ModuleCat.of k k) h).of_iso (perverseIso u scalar n).symm)
+      have : Subsingleton (D.vacuumSections n) := by
+        by_cases hn : n < 2
+        · exact R.vacuum_low_vanishes hn h
+        · exact (tests n (by omega)).vanishes zero
+      letI := uniqueOfSubsingleton (0 : D.vacuumSections n)
+      letI := @uniqueOfSubsingleton ↥((C.Hom one one).Hδ n) zero 0
+      exact AddEquiv.ofUnique
+  refine ⟨read, ?_, scalar⟩
+  change ((read 0) D.vacuumUnit).val = _
+  simp only [read, dite_eq_left rfl, AddEquiv.trans_apply, ← R.vacuumScalarEquiv_one,
+    AddEquiv.symm_apply_apply]
+  exact (u.mapH_cls _ _).trans ((C.Hom one one).cls_congr _ _ (one_smul k _))
+
 end Annular
 
 /-- The geometric inputs left by the marked constructor. In particular
@@ -462,13 +493,21 @@ structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k] where
   projection : DefectProjection defect
   /-- The radial connecting line in its cofiber. -/
   boundary : RadialBoundary defect
-  /-- All-weight derived sections computed by the same marked empty annulus (X 4923–4926). -/
-  vacuum : VacuumSectionComparison defect
+  /-- Scalar calibration on the marked zero-foot trace (X 4342–4343). -/
+  scalarCut : GComplex.Hom (GComplex.unit k) (emptyCut.chains disk.gl2)
+  scalarCut_quasiIso : scalarCut.QuasiIso
+  scalarCut_unit : scalarCut.f (1 : k) = operations.unit emptyCut
+  /-- Only the degree-two restricted tests are used for the bottom fixed vectors. -/
+  vacuumTwo : VacuumLiftTests defect 2
 
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
     (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire p.defect
-    p.projection p.boundary (p.boundary.invariants_of_vacuum (fun _ => p.vacuum.vanishes))
+    p.projection p.boundary (p.boundary.invariants_of_vacuum_two (p.vacuumTwo.vanishes
+      (ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
+        (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _
+          (p.excision.emptyIdentity_of_scalar p.scalarCut p.scalarCut_quasiIso p.scalarCut_unit)
+            2).symm))))
 
 end ExoticS4
