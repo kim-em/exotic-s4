@@ -57,7 +57,8 @@ private theorem roundedProjection_vertical (t : I) :
   rw [roundedSliceLoop_coords]
   exact cutTorusHomeomorph_vertical t
 
-private theorem roundedProjection_base :
+/-- The marked interior basepoint projects to the marked torus basepoint. -/
+theorem roundedProjection_base :
     roundedTorusProjection roundedBase = torusBase := by
   have h := roundedProjection_horizontal 0
   rw [(roundedSliceLoop horizontalLoop).source, horizontalLoop.source] at h
@@ -81,7 +82,11 @@ private theorem projectionWithBase_vertical :
     (roundedSliceLoop verticalLoop)).trans
     (congrArg pathClass (Path.ext (funext roundedProjection_vertical)))
 
-private theorem projectionWithBase_injective : Function.Injective projectionWithBase := by
+/-- The physical torus coordinate reads the chosen free basis at the marked basepoint
+(X l.624–632, 1621–1624). -/
+theorem roundedProjection_word (g : PathGroup roundedInterior roundedBase) :
+    torusGroupEquiv (PathGroup.mapOfEq roundedTorusProjection roundedProjection_base g) =
+      roundedGroupEquiv g := by
   let cmp : FreeGroup (Fin 2) →* FreeGroup (Fin 2) :=
     torusGroupEquiv.toMonoidHom.comp (projectionWithBase.comp roundedGroupEquiv.symm.toMonoidHom)
   have h0 : roundedGroupEquiv.symm (FreeGroup.of (0 : Fin 2)) =
@@ -100,16 +105,17 @@ private theorem projectionWithBase_injective : Function.Injective projectionWith
     · change torusGroupEquiv (projectionWithBase (roundedGroupEquiv.symm (FreeGroup.of 1))) =
         FreeGroup.of 1
       rw [h1, projectionWithBase_vertical, torusGroupEquiv_vertical]
-  have hword (g : PathGroup roundedInterior roundedBase) :
-      torusGroupEquiv (projectionWithBase g) = roundedGroupEquiv g := by
-    have h := congrFun (congrArg DFunLike.coe hcmp) (roundedGroupEquiv g)
-    change torusGroupEquiv
-      (projectionWithBase (roundedGroupEquiv.symm (roundedGroupEquiv g))) =
-      roundedGroupEquiv g at h
-    rwa [MulEquiv.symm_apply_apply] at h
+  have h := congrFun (congrArg DFunLike.coe hcmp) (roundedGroupEquiv g)
+  change torusGroupEquiv
+    (projectionWithBase (roundedGroupEquiv.symm (roundedGroupEquiv g))) =
+    roundedGroupEquiv g at h
+  rwa [MulEquiv.symm_apply_apply] at h
+
+private theorem projectionWithBase_injective : Function.Injective projectionWithBase := by
   intro u v huv
   apply roundedGroupEquiv.injective
-  rw [← hword u, ← hword v, huv]
+  rw [← roundedProjection_word u, ← roundedProjection_word v]
+  exact congrArg torusGroupEquiv huv
 
 private theorem roundedProjection_base_injective :
     Function.Injective (PathGroup.map roundedTorusProjection roundedBase) := by
