@@ -24,14 +24,28 @@ open scoped Manifold ContDiff Topology RealInnerProductSpace
 
 variable (L : FramedLink)
 
-local instance : ChartedSpace (Fin 2 → ℝ) L.cone := chartedSpace L
-local instance : IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ L.cone := isManifold L
-local instance : ChartedSpace (EuclideanHalfSpace (1 + 1)) (exterior L) := exteriorChartedSpace L
-local instance : IsManifold (𝓡∂ (1 + 1)) ∞ (exterior L) := exterior_isManifold L
-local instance : IsManifold (𝓡 1) ∞ ↥((𝓡∂ 2).boundary (exterior L)) :=
+/-- The original cone atlas, used to compare its tangent-first orientation. -/
+local instance coneChartedSpaceForBoundaryOrientation :
+    ChartedSpace (Fin 2 → ℝ) L.cone := chartedSpace L
+/-- Smoothness of the original cone atlas in the orientation comparison. -/
+local instance coneSmoothForBoundaryOrientation :
+    IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ L.cone := isManifold L
+/-- The actual radial exterior retains its original half-space atlas. -/
+local instance exteriorChartedSpaceForBoundaryOrientation :
+    ChartedSpace (EuclideanHalfSpace (1 + 1)) (exterior L) := exteriorChartedSpace L
+/-- Smoothness of the radial exterior in its original half-space atlas. -/
+local instance exteriorSmoothForBoundaryOrientation :
+    IsManifold (𝓡∂ (1 + 1)) ∞ (exterior L) := exterior_isManifold L
+/-- The canonical boundary atlas is the one compared to the independent link. -/
+local instance boundarySmoothForBoundaryOrientation :
+    IsManifold (𝓡 1) ∞ ↥((𝓡∂ 2).boundary (exterior L)) :=
   isManifold_boundary (n := 1) (k := ∞) (exterior L)
-local instance : ChartedSpace (Fin 1 → ℝ) (linkSupport L) := framedLinkChartedSpace L
-local instance : IsManifold 𝓘(ℝ, Fin 1 → ℝ) ∞ (linkSupport L) := isManifold_framedLink L
+/-- The independent spherical-link regular-level atlas. -/
+local instance linkChartedSpaceForBoundaryOrientation :
+    ChartedSpace (Fin 1 → ℝ) (linkSupport L) := framedLinkChartedSpace L
+/-- Smoothness of the independently supplied spherical-link atlas. -/
+local instance linkSmoothForBoundaryOrientation :
+    IsManifold 𝓘(ℝ, Fin 1 → ℝ) ∞ (linkSupport L) := isManifold_framedLink L
 
 /-- The actual exterior tangent plane and the original normal differential
 remain an exact sequence at the input boundary. -/
