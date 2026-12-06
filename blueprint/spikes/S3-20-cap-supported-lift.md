@@ -1,15 +1,13 @@
 # S3-20. Supported integral lift at polygon cap 0
 
-VERDICT: REPAIR for the closed radius-one cap reading. The relative lift in the
-open cap chart and its marked cut satisfy the current `CapLift` fields.
+The closed radius-one support and the marked vacuum cut are checked for all
+multiplicities. The mismatch was in the Lean placement.
 
-The tested quantifiers are every `j : ℕ`, every supplied `KnotBarSphere` and
-every supplied marked `ClosedEvaluation` on its designated cut. The disk
-construction works in any supplied `ThomModel`. To also test the closed cap
-used in `KnotBarSphere.capExterior`, it suffices to take `j = 1` in any such
-sphere.
+The lift works for every `j : ℕ`, every supplied `KnotBarSphere` and every
+supplied integral `ThomModel`. The marked bank comparisons use a supplied
+`ClosedEvaluation` on its designated cut.
 
-For the pair at `(1,0)` and `(2,0)`, write `g(u,v) = (sin(πu),v)`. Let
+In the auxiliary normal plane the first pair is at `(1,0)` and `(2,0)`. Write `g(u,v) = (sin(πu),v)`. Let
 `c(u,v)` be the collapse on the open rectangle `|u−2|, |v| < 1/4`. There it
 has value `g(u,v) / ((1/4−|u−2|)(1/4−|v|))` in the normal plane. Outside it
 has value infinity. On the boundary, `g` is nonzero and the denominator
@@ -31,7 +29,7 @@ For general `j`, translate the arc and rectangle horizontally by `2i` for
 `g` preserves the signed normal formula. Paste the collapses and the whole
 paths with infinity and zero, respectively, on the complement. Pull back
 along the normal projection of the product with the torus and use the inverse
-of the actual cap embedding on the image of these compact rectangles. The
+of the compressed cap chart on the image of these compact rectangles. The
 frontiers have empty tube and constant path, so vacuum extension gives
 `tube_cap` and `path_cap`. Every torus lies in positive cut height by
 `K.cap_pos`, and there are no input balls. This proves transversality. On
@@ -40,22 +38,24 @@ path is constant. These three facts identify the object with the marked
 vacuum. Any further cut disjoint from the chart reads the same pointwise tube
 and path constraints. Page and seam comparisons are separate fields.
 
-The difference in cap conventions matters for X l.815–856 and 8164–8169.
-`CapLift` uses `Set.range (K.cap 0).ι`, the image of the chart with normal
-coordinates in `E2`. The group-theoretic `capExterior` removes the image of
-`‖z‖ ≤ 1` in each chart. At `j=1`, the second torus has coordinate
-`(2,0)` and norm 2. Injectivity excludes its image from the closed
-radius-one part of chart 0, and pairwise disjoint chart ranges exclude it
-from the other removed pieces. The carrier condition forces every
-`FramedLift` tube to contain that torus. The claimed support in the smaller
-cap would therefore be false for these fixed integer placements. To use that
-smaller cap while retaining the same tori as skein classes, a future
-comparison must either align the two chart conventions or provide a
-supported framed re-placement into the unit disk and transport the
-insertion. X l.8164–8169 chooses the parallels inside the cap, where the
-construction here works.
+X l.429–434 and 701–712 describe disks attached using the marked boundary
+trivializations. Theorem 2.2 (X l.816–856) reads that same boundary marking in
+the exterior group. X l.8164–8169 chooses the paired parallels in the
+interior of polygon cap 0 and does not prescribe numeric coordinates.
+The integer positions were originally evaluated in the exterior's cap
+chart itself. At `j = 1` injectivity put the second torus outside its unit
+disk. The paired fillings now use one fixed radial chart with image in the
+open disk of radius `1/2` of the original normal plane. The original chart
+still defines the meridian and the closed radius-one cap. A single
+compression for all multiplicities preserves the placements of earlier
+pairs and leaves room for the supporting rectangles.
 
-The disk-relative step advances from TRL 3 to 6. The current open-chart
-`CapLift` constructor advances from TRL 4 to 6 for the supplied marked
-cut. The closed-cap handoff and geometric G.1 remain at TRL 4, and assembled
-C8 stays at TRL 3.
+The marked evaluation comparison identifies the actual negative-bank
+restriction with the empty bank and its marked class with the exterior
+vacuum. The positive-bank reading of the same lift is the prescribed
+torus cycle. The signed pairing is the length-zero class at the designated
+vacuum. This uses the supplied fixed-cut evaluation and its marking laws
+from F l.275–280. Constructing the local product-cap cylinder and identifying
+its iterated insertion under the geometric pasting map
+(`VacuumSewing.capToPos_marked`, X l.8169–8172) remains separate, as does the
+subsequent page and seam comparison.

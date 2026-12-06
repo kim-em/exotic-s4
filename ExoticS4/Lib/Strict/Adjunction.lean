@@ -148,6 +148,19 @@ def unmateKernel :
       D.compL (F.obj x) y y' g ((A.unmate x y).f f)
     rw [unmate_apply, unmate_apply, map_compL, ← D.compL_assoc, ← A.counit_natural, D.compL_assoc]
 
+/-- Evaluate the mate kernel at its two specified endpoints (F l.817–826). -/
+theorem mateKernel_app (x : C.Obj) (y : D.Obj) :
+    A.mateKernel.app x y = A.mate x y := by
+  unfold mateKernel
+  rfl
+
+/-- Evaluate the straightened Hom kernel at its two specified endpoints
+(F l.817–826). -/
+theorem unmateKernel_app (x : C.Obj) (y : D.Obj) :
+    A.unmateKernel.app x y = A.unmate x y := by
+  unfold unmateKernel
+  rfl
+
 private theorem bimoduleHom_ext {P Q : Bimodule C D} {φ ψ : Bimodule.Hom P Q}
     (h : ∀ x y, φ.app x y = ψ.app x y) : φ = ψ := by
   cases φ with
