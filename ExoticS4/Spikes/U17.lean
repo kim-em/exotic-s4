@@ -140,6 +140,8 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   lifts : ∀ j, CapLift sewing.eval j
   /-- The based representatives in the chosen Heegaard pages. -/
   loops : BasedPageLoops pin
+  /-- The localized bar on the three marked page cuts of this same sphere. -/
+  pageSewing : DetectionPageSewing sewing loops lifts
   /-- The peripheral and based group markings of the same sphere. -/
   groups : SphereGroupMarking K
   /-- The ordinary rational theory and its maps after extending to the pin field. -/
@@ -170,6 +172,7 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   lifts := C.lifts
   ordinary := C.ordinary
   loops := C.loops
+  pageSewing := C.pageSewing
   groups := C.groups
   sphere := K
   pin := pin
@@ -203,14 +206,19 @@ def FixedConstructors.periodicSetup {K : KnotBarSphere bar03 bar12} {pin : Match
   C.setupAt admissible.1 admissible.2.1 admissible.2.2.2.2 admissible.2.2.1 admissible.2.2.2.1
 
 /-- On the independently specified cut evaluation the same map works for the empty
-filling and every nonempty insertion (X l.8156–8173). -/
-theorem FixedConstructors.marked_square {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bars}
-    {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
+filling and every nonempty insertion, for any ordered pair admitting the constructors
+(X l.8156–8173). -/
+theorem FixedConstructors.marked_square {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin ℂ K.bars} {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY}
+    (C : FixedConstructors G K pin E A tie) :
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by
   exact Eq.rec (motive := fun E' _ => ∃ Φ : E'.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
     Φ (E'.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
-      C.polygon.scalFin (C.polygon.t 0 ^ j)) ⟨C.setup.toFin, C.setup.toFin_torusClass⟩ C.eval_eq
+      C.polygon.scalFin (C.polygon.t 0 ^ j)) ⟨C.polygon.fin.mapH ∘ₗ C.sewing.toClv, fun j => by
+      change C.polygon.fin.mapH (C.sewing.toClv (C.sewing.eval.torusClass (K.cap 0) j)) = _
+      rw [C.sewing.toClv_torusClass j]
+      exact C.polygon.fin_torus j⟩ C.eval_eq
 
 end ExoticS4.Spikes.U17
