@@ -5,6 +5,7 @@ import ExoticS4.Certificate.Data
 import ExoticS4.Certificate.ListPoly
 import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
+import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.ReciprocalPoint
@@ -1437,6 +1438,7 @@ import ExoticS4.Paper.Sewing.CuffFractions
 import ExoticS4.Paper.Sewing.ExternalLaurentPoint
 import ExoticS4.Paper.Sewing.FactorInsertions
 import ExoticS4.Paper.Sewing.KnotCapPairing
+import ExoticS4.Paper.Sewing.LocalizedSignedSupport
 import ExoticS4.Paper.Sewing.MiddleLocalization
 import ExoticS4.Paper.Sewing.MiddleSupport
 import ExoticS4.Paper.Sewing.ProductCapEvaluation
