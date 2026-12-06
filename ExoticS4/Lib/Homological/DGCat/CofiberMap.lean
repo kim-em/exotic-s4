@@ -9,6 +9,13 @@ module
 public import ExoticS4.Lib.Homological.DGCat.RightBarCone
 public import ExoticS4.Lib.Homological.RelativeBound
 
+/-!
+# Cofiber comparisons
+
+A map between targets under a common source induces a map on cofibers. An
+objectwise quasi-isomorphism of targets gives the same tested cofiber bounds.
+-/
+
 @[expose] public section
 
 namespace ExoticS4
