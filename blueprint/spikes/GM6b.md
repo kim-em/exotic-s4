@@ -111,3 +111,21 @@ regularity on the protected region and initial clearance. This changes the
 reference level before keeping the chosen protected collar fixed. The result
 does not move a prescribed singular protected cut or compare the two flows
 by a single ambient collar preserving the framing function.
+
+## A global framed cut collar and its reflection
+
+[CutCollarField](../../ExoticS4/Lib/Movie/CutCollarField.lean) constructs a smooth
+ambient vector field whose height derivative is minus one near the entire cut.
+Near the transverse cut sheet the derivative of the original framing function
+along that same field vanishes. The joint regular chart supplies the latter
+field locally. Convex patching combines it with scalar height fields off the sheet.
+
+[FramedCutCollar](../../ExoticS4/Lib/Movie/FramedCutCollar.lean) flows to the cut
+and uses the compatible retraction to construct smooth coordinates on one open
+neighborhood of the whole compact cut. Their target contains a product of the
+cut and one interval of uniform positive width. The coordinates preserve
+the actual height and read the complete framing at the collar base near the
+cut sheet. Negating the product height gives a smooth ambient reflection that
+fixes the cut and preserves the complete framing and the carrier near the cut
+sheet away from input holes. F 580 and 692–713 also use marked reflection, bends
+and rounding. Those comparisons require additional constructions.

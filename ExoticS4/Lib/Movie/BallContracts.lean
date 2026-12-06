@@ -5,6 +5,10 @@ module
 
 public import ExoticS4.Lib.Movie.Contracts
 public import ExoticS4.Lib.Movie.Geometric
+public import ExoticS4.Lib.Movie.RelativeTube
+import ExoticS4.Lib.Movie.InputDefining
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
 # Relative ball movie obligations
@@ -27,7 +31,8 @@ to be generic already, via `admissible`.
 
 namespace ExoticS4.Movie
 
-open scoped Manifold ContDiff
+open Set Filter Metric
+open scoped Manifold ContDiff Topology
 
 universe u v
 
@@ -46,6 +51,96 @@ def relativeRestriction {G : Type u} (S : Syntax.{u, v} G)
   step m n := S.step m.val n.val ∧ localStep m.val n.val
 
 end Syntax
+
+/-- The prescribed radial collar is a regular local defining equation at its
+input boundary. Only the actual link germ and the oriented ball chart enter
+this check (F l.590–598). -/
+theorem framedAt_of_radial_input {W : Type} [TopologicalSpace W] [ChartedSpace E4 W]
+    [IsManifold (𝓡 4) ∞ W] {o : TauCeti.Manifold.Orientation (𝓡 4) W (Fin 4)}
+    {S : SurfaceData W} {β : E4 → W} {L : FramedLink} {hole : Set W}
+    (hclosed : IsClosed S.carrier) (hdisj : Disjoint S.carrier hole)
+    (hball : β '' Metric.ball 0 1 ⊆ hole) (hβ : IsBallChart o β)
+    (hcollar : RadialCollar.IsRadialGerm S β L)
+    {y : E4} (hy : y ∈ Metric.sphere 0 1) :
+    FramedAt S hole (β y) := by
+  refine ⟨hclosed.isOpen_compl.mem_nhds, fun hx => ?_⟩
+  have hrad := eventually_nhdsSet_iff_forall.mp hcollar y hy
+  have hycone : y ∈ L.cone :=
+    (hrad.self_of_nhds.2 (mem_sphere_zero_iff_norm.mp hy).ge).mp hx
+  obtain ⟨Φ, hΦ, hEq⟩ := exists_inputPartialDiffeomorph hβ
+  have hyΦ : y ∈ Φ.source := hΦ (Metric.sphere_subset_closedBall hy)
+  have hsrc : ∀ᶠ z in 𝓝 y, z ∈ Φ.source := Φ.open_source.mem_nhds hyΦ
+  have hEq' : ∀ᶠ z in 𝓝 y, Φ z = β z := hsrc.mono fun _ hz => hEq hz
+  have hnormal : S.f ∘ Φ =ᶠ[𝓝 y] L.f :=
+    (hEq'.and hrad).mono fun z hz => (congrArg S.f hz.1).trans hz.2.1
+  have hlocal (z : E4) (hz : z ∈ Φ.source) :
+      IsLocalDiffeomorphAt (𝓡 4) (𝓡 4) ∞ Φ z :=
+    TauCeti.isLocalDiffeomorphAt_of_eqOn (Φ := Φ) hz (fun _ _ => rfl)
+  have hreg' : TauCeti.IsRegularPoint (𝓡 4) 𝓘(ℝ, E2) (S.f ∘ Φ) y :=
+    TauCeti.isRegularPoint_iff_surjective_fderiv.mpr
+      ((show fderiv ℝ L.f y = fderiv ℝ (S.f ∘ Φ) y from hnormal.symm.fderiv_eq) ▸
+        L.submersion y hycone)
+  have hreg := (hlocal y hyΦ).isRegularPoint_comp_iff (by simp) |>.mp hreg'
+  refine ⟨Set.disjoint_left.mp hdisj hx, hrad.self_of_nhds.1.trans (L.f_eq_zero y hycone),
+    TauCeti.isRegularPoint_iff.mp ((hEq hyΦ) ▸ hreg), ?_⟩
+  have hLnear := (L.smooth.and L.zeros).filter_mono (nhds_le_nhdsSet hycone)
+  have hnear : ∀ᶠ z in 𝓝 y, ContMDiffAt (𝓡 4) 𝓘(ℝ, E2) ∞ S.f (Φ z) ∧
+      (S.f (Φ z) = 0 → Φ z ∈ S.carrier ∨ Φ z ∈ hole) := by
+    filter_upwards [Φ.open_source.mem_nhds hyΦ, hnormal.eventually_nhds, hnormal,
+      hEq', hrad, hLnear] with z hz hne hn he hp hL
+    refine ⟨((hlocal z hz).contMDiffAt_comp_iff le_rfl).mp
+      (hL.1.contMDiffAt.congr_of_eventuallyEq hne), fun hzero => ?_⟩
+    have hzcone := hL.2 (hn.symm.trans hzero)
+    by_cases hradial : 1 ≤ ‖z‖
+    · exact Or.inl (he.symm ▸ (hp.2 hradial).mpr hzcone)
+    · exact Or.inr (he.symm ▸ hball ⟨z, mem_ball_zero_iff.mpr (lt_of_not_ge hradial), rfl⟩)
+  have hmap : Filter.map Φ (𝓝 y) = 𝓝 (Φ y) := Φ.toOpenPartialHomeomorph.map_nhds_eq hyΦ
+  rw [← hEq hyΦ, ← hmap]
+  exact Filter.eventually_map.mpr hnear
+
+/-- A framed sheet in the Euclidean ball model supplies the filling geometry for
+the ball movie contracts. An embedded interior and the local regular collar
+models cover the closed carrier. The tubular coordinates on the interior and
+a defining equation through the collars are constructed here with the
+specified framing and full protected collar equation (F l.582–598). -/
+theorem exists_ballFilling_of_framedSheet {B : Type} [TopologicalSpace B]
+    [ChartedSpace (Fin 2 → ℝ) B] [IsManifold 𝓘(ℝ, Fin 2 → ℝ) ∞ B] [Nonempty B]
+    {q : B → E4} (hq : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin 2 → ℝ) (𝓡 4) ∞ q)
+    {A : B → E4 →L[ℝ] E2}
+    (hA : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, E4 →L[ℝ] E2) ∞ A)
+    (hAtan : ∀ b, (A b).comp (mvfderiv 𝓘(ℝ, Fin 2 → ℝ) q b) = 0)
+    (hAsurj : ∀ b, Function.Surjective (A b))
+    {O V K : Set E4} (hO : IsOpen O) (hqO : range q ⊆ O)
+    (hV : IsOpen V) (hK : IsClosed K) (hKV : K ⊆ V) {P : E4 → E2}
+    (hP : ContDiffOn ℝ ∞ P (O ∩ V))
+    (hPA : ∀ b, q b ∈ V → P (q b) = 0 ∧ fderiv ℝ P (q b) = A b)
+    {H : FramedLink → Type} {L : FramedLink}
+    (n : ℕ) (chart : Fin n → E4 → E4) (link : Fin n → FramedLink) (label : ∀ i, H (link i))
+    (hchart : ∀ i, IsBallChart stdOrientation (chart i))
+    (hdisjoint : Pairwise (Function.onFun Disjoint fun i => chart i '' Metric.closedBall 0 1))
+    {carrier : Set E4} (hclosed : IsClosed carrier)
+    (hmiss : Disjoint carrier (⋃ i, chart i '' Metric.ball 0 1))
+    (hinner : range q \ ⋃ i, chart i '' Metric.ball 0 1 ⊆ carrier)
+    (hboundary : carrier \ range q ⊆ ⋃ i, chart i '' Metric.sphere 0 1)
+    (hKchart : ∀ i, chart i '' Metric.sphere 0 1 ⊆ K)
+    (hcollar : ∀ i, RadialCollar.IsRadialGerm
+      (⟨carrier, P⟩ : SurfaceData E4) (chart i) (link i))
+    (hend : ∀ᶠ x in cocompact E4, x ∈ K ∧ P x = L.f x ∧
+      (x ∈ carrier ↔ x ∈ L.cone)) :
+    ∃ F : BallFilling H L, F.surface.carrier = carrier ∧
+      (∀ b, fderiv ℝ F.surface.f (q b) = A b) ∧
+      (F.surface.f =ᶠ[𝓝ˢ K] P) ∧
+      Nonempty (RegularContinuation F.surface (⋃ i, F.chart i '' ball 0 1)) := by
+  obtain ⟨T⟩ := exists_relativeFramedTube hq hA hAtan hAsurj hO hqO hV hK hKV hP hPA
+  have hprotected (x : E4) (hx : x ∈ carrier \ range q) :
+      x ∈ K ∧ FramedAt (⟨carrier, P⟩ : SurfaceData E4) (⋃ i, chart i '' Metric.ball 0 1) x := by
+    obtain ⟨i, y, hy, rfl⟩ := mem_iUnion.mp (hboundary hx)
+    exact ⟨hKchart i ⟨y, hy, rfl⟩,
+      framedAt_of_radial_input hclosed hmiss (subset_iUnion (fun i => chart i '' Metric.ball 0 1) i)
+        (hchart i) (hcollar i) hy⟩
+  let F := T.toBallFilling n chart link label hchart hdisjoint hclosed hmiss hinner hAsurj
+    hprotected hKchart hcollar hend
+  exact ⟨F, rfl, T.framing, T.collar, exists_regularContinuation F.isFramedSurface⟩
 
 variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation}
   {c : SurfaceData X}

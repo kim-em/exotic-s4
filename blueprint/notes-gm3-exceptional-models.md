@@ -147,3 +147,34 @@ ambient time track. The motion preserves the outer parameter everywhere.
 The source of this theorem is the adapted framed branch graph; obtaining
 that graph from the general `FlagBranchChart` and identifying the boundary
 movies with the decorated R1/R2 reference clips are further steps.
+
+### MM7 reference sides
+
+The three reference scenes from GM.1's `MM7Endpoints` fit in any neighborhood
+of the standard germ by a single weighted dilation. It scales depth by
+`a`, planar coordinates by `a^5,a^2`, height by `a^4` and outer parameter by
+`a^2`, with `a>0`. The oriented crossing determinants acquire the positive
+factor `a^7` when read using the original blue depth parameter. The two
+ordered normal coordinates scale by `a^5,a^2` throughout the central depth
+band. The signed rescaled model from the supported lift uses the actual
+local time inverse and an additional explicit signed normal gauge.
+
+On the negative reference parameter there is only the branch at height zero.
+On the positive parameter the tangency at `−s²/4` lies strictly below the
+bigon scene, which lies strictly below the branch at zero. These are the
+relative model's actual event levels, including exclusion of tangencies in
+the cutoff region. On the lower crossingless strip, a smooth positive ratio
+of the two planar coefficients transports the oriented arc and fixes its
+depth collars. Building the upper transport and the two decorated
+R1/R2 clip realizations with compatible full germs is still required to
+apply the ambient pasting theorem and identify the complete boundary movies.
+
+### MM8 transversality check
+
+The extra nonzero second derivative in S8 l.158 is a separate unfolding check.
+For a negative control, use the standard branch of height `w²` and a regular
+sheet of depth 2 with planar equation `y = s + t`. The resolved double locus
+has projection `(0,w²,w²)`, so its coincidence with the regular sheet is
+`s=0, t=w², x=0`. Its incidence equations are transverse in `(s,t,x)` and
+the resulting curve is transverse to `w=0`, but its outer parameter is
+constant. This does not satisfy the required quadratic unfolding.

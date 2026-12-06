@@ -7,17 +7,13 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 
 /-!
-# MM5: fixed braid endpoints, awaiting explicit R3 maps
+# MM5: fixed braid endpoints and comparison targets
 
-Bar-Natan Figure 11 (`mmA-bn.txt` l.1695–1699, 1857–1860): MM5
-performs R3 then its inverse. The clips below fix both uniform-sign braid
-endpoints and both time directions. `Event` has no constructed map evaluator.
-In particular the admitted `reidemeisterThree` theorem is never used to select
-maps. The normalized matrices and their cancellation homotopies are awaited
-from k4r3 and rmaps. PR #184 deloops individual cubes and PR #243 proves
-both positive Gaussian pivots, without maps between the braid words. Mixed signs, bent/rotated templates, geometric
-realization, bending and the rank-one coefficient certificate remain open.
-These data alone prove no MM5 invariance statement.
+Bar-Natan Figure 11 (`mmA-bn.txt` l.1695–1699, 1857–1860): MM5 performs R3 then
+its inverse. These definitions fix both uniform-sign endpoints and time directions.
+`MM5Uniform` supplies their concrete evaluator and both inverse homotopies from the actual
+Gaussian R3 equivalences. Mixed signs, bent/rotated templates, geometric realization and
+the rank-one coefficient certificate remain separate obligations.
 -/
 
 @[expose] public noncomputable section
@@ -26,7 +22,7 @@ open CategoryTheory ReidemeisterThree
 variable {R : Type*} [CommRing R] {P : Pigments R} {k : Type*} [CommRing k]
   [Algebra k R] [Invertible (2 : R)]
 
-/-- Pending R3 events on the actual fixed braid-word diagrams; no maps are supplied. -/
+/-- R3 events on the actual fixed braid-word diagrams; evaluated in `MM5Uniform`. -/
 inductive Event (positive : Bool) :
     {C : Type} → Diagram P k C → Diagram P k C → Type
   | forward : Event positive (left positive) (right positive)
@@ -52,8 +48,7 @@ def rightIdentity (positive : Bool) :
     Movie (Event (P := P) (k := k) positive) (right positive) (right positive) :=
   .identity (right positive)
 
-/-- The two uniform-sign MM5 homotopies required of a future concrete evaluator.
-This is a target, not an assumed field or an assertion that an evaluator exists. -/
+/-- The two uniform-sign MM5 homotopy targets, proved for the evaluator in `MM5Uniform`. -/
 def Comparison (positive : Bool)
     (eventMap : ∀ {C : Type} {D E : Diagram P k C}, Event positive D E →
       (D.complex ⟶ E.complex)) : Prop :=

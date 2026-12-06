@@ -524,3 +524,36 @@ comparison are still needed to apply Step C on each fixed weight. The
 pointwise nilpotence statement does not by itself establish the comodule
 unipotence property. ArcA's weightwise passage is tracked in #359. There
 are no new sorry declarations or ad hoc axioms in either finite comparison.
+
+## Continuation: tangent Lie algebras of finite congruence kernels (PR #397)
+
+`WeilTangent.lean` proves that the universal evaluation underlying Weil
+restriction is a bialgebra morphism. Its differential preserves the
+convolution bracket. Base change of the dual numbers identifies
+identity-reducing points on both sides, and extracting their infinitesimal
+components proves that this differential is bijective.
+
+`jetTangentLieEquiv` specializes this result to the full jet group over
+`k[u]/u^(N+1)`. First-jet reduction is evaluation at zero on the
+coefficient-valued tangent algebra. The resulting
+`jetKernelTangentPositiveEquiv` identifies the intrinsic congruence-kernel
+tangent with derivations whose values vanish at zero. These comparisons
+work over any commutative base.
+
+`RankTwoJetTangent.lean` identifies this algebra for `SL₂` with
+trace-zero matrices over `k[u]/u^(N+1)` whose entries vanish at zero.
+It transports the identification to `PGL₂` in characteristic zero
+using the coordinate bialgebra equivalence of #384.
+
+`CurrentJetTangent.lean` compares `CurrentJet k (N+1)` with truncated
+trace-zero matrices by coefficient reduction. On a degree-`m` standard
+basis current it gives the corresponding matrix multiplied by `u^m`.
+Reduction to constant matrices agrees with the actual current-jet
+truncation to `CurrentJet k 1`. Both intrinsic kernel Lie algebras
+identify with the positive current quotient, so the absolute rational/CE
+cohomology comparison now has that quotient as target in every degree.
+
+PR #359 proves group and Lie stabilization in each rotation weight and
+gives the assembly theorem. Equivariance of the finite rational/CE
+comparison for loop rotation and constant conjugation, and its descent
+to the relative complex, remain to supply the quasi-isomorphism in #359.
