@@ -23,9 +23,11 @@ Faithfulness. F l.1191-1195 defines the Hom categories as "perfect closures" of 
 disk webs and foams. Here `disk m` has the matching webs `z_a` as its only objects, with the
 morphism spaces of Lemma F:2.2. By that lemma the `z_a` split-generate the perfect closure, so the
 two have the same dg modules; the field `generate` is immediate for this model because every
-object is a matching web. Delooping (a web with `j` bare circles is `(q + q⁻¹)^j` copies of
-`z_a`, F l.1211-1212) and the comparison of webs and foams with arcs and dotted surfaces are not
-formalized.
+object is a matching web. The actual matching-generator foam comparison, including integral
+spanning and inverse dg functors, is proved in `Tangle/MatchingSpanning.lean`,
+`Tangle/MatchingFibre.lean` and `Tangle/MatchingDG.lean`. Bare-circle delooping
+(F l.1211-1212) is implemented in `Tangle/Local.lean`. An equivalence with a perfect closure
+and the corresponding Morita theorem are not asserted here.
 -/
 
 @[expose] public section

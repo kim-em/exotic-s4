@@ -135,8 +135,9 @@ relative CE identification. The conditional theorem
 `cohomologyOfRankTwoArcs_of_finiteJetWeightComparison` applies the Step A
 isomorphisms and the Step C vanishing in each weight, and then takes the
 direct sum. Its Step B hypothesis compares the two specified finite weight
-complexes for each rank-two group. The all-degree polynomial Hopf result
-in #334 supplies part of Step B.
+complexes for each rank-two group. The finite Hopf-to-tangent comparisons
+in #334 and #384 supply part of Step B. The positive-current identifications
+and equivariance of the all-degree comparison are still needed.
 
 ## Scope
 

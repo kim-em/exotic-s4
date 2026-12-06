@@ -143,8 +143,9 @@ quasi-isomorphism from `fixedJetWeightComplex k H w w` to
 `jetWeightRelativeComplex k (w + 1) w` for each weight and both group coordinate Hopf algebras. The source is the finite jet subcomplex
 whose arc pullback is invariant and has weight `w`, expressed as a pullback of complexes. `fixedJetWeightIso` identifies it with the arc weight complex and
 `jetWeightRelativeIso` identifies the target with the weight complex of Step C. PR #334 proves
-the finite SL₂ polynomial coordinates and Hopf-to-tangent comparison. The PGL₂ comparison,
-positive-current identification, and equivariance of the all-degree comparison remain open.
+the finite SL₂ polynomial coordinates and Hopf-to-tangent comparison, and #384 transfers
+them to PGL₂ by étale lifting. The positive-current identifications and equivariance of the
+all-degree comparison remain open.
 
 ## What steps A and B must deliver, given step C as proved
 
