@@ -7,9 +7,10 @@ public import ExoticS4.Lib.Gluing.SweepAlgebra.Width
 /-!
 # The direct-sum bar-length filtration
 
-F l.2729–2756 and X l.3290–3308: a locally nilpotent difference on internal
-layer cohomology gives a locally nilpotent difference on total cohomology. Chains use direct
-sums, so every cycle has finite maximal length.
+F l.2729–2756, 2779–2786: local nilpotence on internal layer cohomology
+implies local nilpotence of the difference of end insertions. Chains use
+direct sums, so every cycle has finite maximal length. The geometric end
+comparison is a separate input.
 -/
 
 @[expose] public section
@@ -266,31 +267,31 @@ theorem barCorrect_closed {x : (barTensor M L).V} (hx : (barTensor M L).d x = 0)
     (barTensor M L).d (x - (barTensor M L).d (barLayerIncl M L n u)) = 0 := by
   simp only [map_sub, hx, GComplex.d_d, sub_self]
 
-/-- If the image of a cycle is a boundary on its highest internal layer, cancel that
-boundary to represent its image at smaller length (F l.2729–2756). -/
-theorem barClass_mapH_mem_below (f : GComplex.Hom (barTensor M L) (barTensor M L))
-    (hf : PreservesLength M L f) (n : ℕ) {x : (barTensor M L).V}
+/-- Remove a primitive from the top layer of a cycle without changing its
+total cohomology class (F l.2781–2786). -/
+theorem barClass_mem_below_of_top_zero (n : ℕ) {x : (barTensor M L).V}
     (hx : x ∈ barLength M L n) (hz : (barTensor M L).d x = 0)
-    (htop : (barTopMap M L f hf n).mapH
-      ((barLayer M L n).cls (barLayerProj M L n x) (barLayerProj_closed M L n hx hz)) = 0) :
-    f.mapH ((barTensor M L).cls x hz) ∈ barLengthBelowH M L n := by
-  have he := (barTopMap_cls M L f hf n hx hz).symm.trans htop
-  obtain ⟨u, hu⟩ := (GComplex.cls_eq_zero_iff_exists _ _ _).mp he
-  exact ⟨⟨f.f x - (barTensor M L).d (barLayerIncl M L n u),
-      barCorrect_closed M L (f.map_closed hz) n u⟩,
-    barCorrect_mem M L n (hf n x hx) u hu,
-    (GComplex.cls_eq_of_sub_eq_d _ (f.map_closed hz)
-      (barCorrect_closed M L (f.map_closed hz) n u) (barLayerIncl M L n u) (by abel)).symm⟩
+    (h : (barLayer M L n).cls (barLayerProj M L n x) (barLayerProj_closed M L n hx hz) = 0) :
+    (barTensor M L).cls x hz ∈ barLengthBelowH M L n := by
+  obtain ⟨u, hu⟩ := (GComplex.cls_eq_zero_iff_exists _ _ _).mp h
+  exact ⟨⟨x - (barTensor M L).d (barLayerIncl M L n u), barCorrect_closed M L hz n u⟩,
+    barCorrect_mem M L n hx u hu,
+    (GComplex.cls_eq_of_sub_eq_d _ hz (barCorrect_closed M L hz n u)
+      (barLayerIncl M L n u) (by abel)).symm⟩
 
-/-- A filtered chain map vanishing on internal layer cohomology lowers the
-induced filtration on total cohomology (F l.2729–2756). -/
+/-- The primitive-removal step: a filtered chain map vanishing on internal layer
+cohomology lowers the induced filtration on total cohomology. F l.2729–2756. -/
 theorem barLengthH_lower (f : GComplex.Hom (barTensor M L) (barTensor M L))
     (hf : PreservesLength M L f) (n : ℕ) (htop : (barTopMap M L f hf n).mapH = 0)
     {ξ : (barTensor M L).H} (hξ : ξ ∈ barLengthH M L n) :
     f.mapH ξ ∈ barLengthBelowH M L n := by
   obtain ⟨⟨x, hz⟩, hx, rfl⟩ := hξ
-  exact barClass_mapH_mem_below M L f hf n hx hz
-    ((LinearMap.congr_fun htop _).trans rfl)
+  have htopx := barLayerProj_closed M L n hx hz
+  have he : (barLayer M L n).cls (barLayerProj M L n (f.f x))
+      (barLayerProj_closed M L n (hf n x hx) (f.map_closed hz)) = 0 :=
+    (barTopMap_cls M L f hf n hx hz).symm.trans
+      ((LinearMap.congr_fun htop ((barLayer M L n).cls _ htopx)).trans rfl)
+  exact barClass_mem_below_of_top_zero M L n (hf n x hx) (f.map_closed hz) he
 
 /-- The difference of two chain endomorphisms. -/
 noncomputable def barEndSub
@@ -393,81 +394,65 @@ theorem end_difference_locallyNilpotent
       (barEndSub_preserves M L left right hl hr)
       (fun n => barTopMap_endSub_zero M L left right hl hr n (htop n))
 
-private noncomputable def barEndPow (f : GComplex.Hom (barTensor M L) (barTensor M L)) :
-    ℕ → GComplex.Hom (barTensor M L) (barTensor M L)
-  | 0 => GComplex.Hom.id _
-  | n + 1 => f.comp (barEndPow f n)
+private theorem bar_iterated_class (f : GComplex.Hom (barTensor M L) (barTensor M L))
+    (hf : PreservesLength M L f) (n j : ℕ) {x : (barTensor M L).V}
+    (hx : x ∈ barLength M L n) (hz : (barTensor M L).d x = 0) :
+    ∃ (y : (barTensor M L).V) (hy : y ∈ barLength M L n) (hw : (barTensor M L).d y = 0),
+      (f.mapH ^ j) ((barTensor M L).cls x hz) = (barTensor M L).cls y hw ∧
+      ((barTopMap M L f hf n).mapH ^ j)
+          ((barLayer M L n).cls (barLayerProj M L n x) (barLayerProj_closed M L n hx hz)) =
+        (barLayer M L n).cls (barLayerProj M L n y) (barLayerProj_closed M L n hy hw) := by
+  induction j with
+  | zero => exact ⟨x, hx, hz, by simp, by simp⟩
+  | succ j ih =>
+    obtain ⟨y, hy, hw, ht, hl⟩ := ih
+    exact ⟨f.f y, hf n y hy, f.map_closed hw,
+      by rw [pow_succ', mul_apply_eq_comp, ht, GComplex.Hom.mapH_cls],
+      by rw [pow_succ', mul_apply_eq_comp, hl, barTopMap_cls M L f hf n hy hw]⟩
 
-private theorem barEndPow_preserves {f : GComplex.Hom (barTensor M L) (barTensor M L)}
-    (hf : PreservesLength M L f) (m : ℕ) :
-    PreservesLength M L (barEndPow M L f m) :=
-  Nat.rec (fun _ _ hx => hx) (fun _ ih n _ hx => hf n _ (ih n _ hx)) m
-
-private theorem barEndPow_mapH (f : GComplex.Hom (barTensor M L) (barTensor M L)) (m : ℕ) :
-    (barEndPow M L f m).mapH = f.mapH ^ m := by
-  induction m with
-  | zero => exact LinearMap.ext (GComplex.Hom.mapH_id _)
-  | succ m ih =>
-    exact LinearMap.ext fun x => (GComplex.Hom.mapH_comp _ _ x).trans
-      (congrArg f.mapH (LinearMap.congr_fun ih x) |>.trans
-        (by rw [pow_succ']; rfl))
-
-private theorem barTopMap_barEndPow (f : GComplex.Hom (barTensor M L) (barTensor M L))
-    (hf : PreservesLength M L f) (n m : ℕ) :
-    (barTopMap M L (barEndPow M L f m) (barEndPow_preserves M L hf m) n).mapH =
-      (barTopMap M L f hf n).mapH ^ m := by
-  induction m with
-  | zero =>
-    exact LinearMap.ext fun z =>
-      (GComplex.Hom.mapH_congr (fun x => barLayerProj_incl M L n x) z).trans
-        (GComplex.Hom.mapH_id _ z)
-  | succ m ih =>
-    exact LinearMap.ext fun z =>
-      (GComplex.Hom.mapH_congr (fun x =>
-        barLayerProj_map M L f hf n
-          (barEndPow_preserves M L hf m n _ (barLayerIncl_mem_length M L le_rfl x))) z).trans
-      ((GComplex.Hom.mapH_comp _ _ z).trans
-        (congrArg (barTopMap M L f hf n).mapH (LinearMap.congr_fun ih z) |>.trans
-          (by rw [pow_succ']; rfl)))
-
-/-- If each internal layer action is locally nilpotent, so is the action on total
-cohomology. The power that removes the leading layer can depend on the cycle
-(X l.3290–3308 and F l.3075–3079). -/
+/-- If a length-preserving endomorphism is locally nilpotent on each internal
+layer of the sewn bar, it is locally nilpotent on total cohomology. The power
+needed to drop a length is allowed to depend on the cycle (F l.2779–2786). -/
 theorem barEnd_locallyNilpotent_of_layers
     (f : GComplex.Hom (barTensor M L) (barTensor M L)) (hf : PreservesLength M L f)
-    (htop : ∀ n (z : (barLayer M L n).H), ∃ m : ℕ,
-      ((barTopMap M L f hf n).mapH ^ m) z = 0)
-    (ξ : (barTensor M L).H) : ∃ m : ℕ, (f.mapH ^ m) ξ = 0 := by
-  have lower (n : ℕ) (z : (barTensor M L).H) (hz : z ∈ barLengthH M L n) :
-      ∃ m : ℕ, (f.mapH ^ m) z ∈ barLengthBelowH M L n := by
-    obtain ⟨⟨x, hx⟩, hxn, rfl⟩ := hz
-    obtain ⟨m, hm⟩ := htop n
-      ((barLayer M L n).cls (barLayerProj M L n x) (barLayerProj_closed M L n hxn hx))
-    exact ⟨m, (barEndPow_mapH M L f m) ▸
-      barClass_mapH_mem_below M L (barEndPow M L f m) (barEndPow_preserves M L hf m) n hxn hx
-        ((barTopMap_barEndPow M L f hf n m).symm ▸ hm)⟩
-  obtain ⟨n, hn⟩ := barLengthH_exhaustive M L ξ
-  induction n generalizing ξ with
+    (hlayers : ∀ n (ξ : (barLayer M L n).H), ∃ j,
+      ((barTopMap M L f hf n).mapH ^ j) ξ = 0) :
+    ∀ ξ : (barTensor M L).H, ∃ j, (f.mapH ^ j) ξ = 0 := by
+  have lowers (n : ℕ) (ξ : (barTensor M L).H) (hξ : ξ ∈ barLengthH M L n) :
+      ∃ j, (f.mapH ^ j) ξ ∈ barLengthBelowH M L n := by
+    obtain ⟨⟨x, hz⟩, hx, rfl⟩ := hξ
+    obtain ⟨j, hj⟩ := hlayers n
+      ((barLayer M L n).cls (barLayerProj M L n x) (barLayerProj_closed M L n hx hz))
+    obtain ⟨y, hy, hw, ht, hl⟩ := bar_iterated_class M L f hf n j hx hz
+    exact ⟨j, ht.symm ▸ barClass_mem_below_of_top_zero M L n hy hw (hl.symm.trans hj)⟩
+  suffices ∀ n (ξ : (barTensor M L).H), ξ ∈ barLengthH M L n → ∃ j, (f.mapH ^ j) ξ = 0 by
+    intro ξ
+    obtain ⟨n, hn⟩ := barLengthH_exhaustive M L ξ
+    exact this n ξ hn
+  intro n
+  induction n with
   | zero =>
-    exact (lower 0 ξ hn).imp fun m hm => by
-      simpa only [barLengthBelowH_zero, Submodule.mem_bot] using hm
+    intro ξ hξ
+    obtain ⟨j, hj⟩ := lowers 0 ξ hξ
+    exact ⟨j, by simpa only [barLengthBelowH_zero, Submodule.mem_bot] using hj⟩
   | succ n ih =>
-    exact (lower (n + 1) ξ hn).elim fun m hm =>
-      (ih _ (by simpa only [barLengthBelowH_succ] using hm)).elim fun r hr =>
-        ⟨r + m, by simpa only [pow_add, mul_apply_eq_comp] using hr⟩
+    intro ξ hξ
+    obtain ⟨j, hj⟩ := lowers (n + 1) ξ hξ
+    rw [barLengthBelowH_succ] at hj
+    obtain ⟨i, hi⟩ := ih _ hj
+    exact ⟨i + j, by simpa only [pow_add, mul_apply_eq_comp] using hi⟩
 
-/-- Opposite readings on a compression cap may differ on the internal layers.
-Elementwise nilpotence of their layer differences suffices to identify their
-values on cohomological support (X l.3290–3308). -/
+/-- Closed-page version of the end-action descent, given local nilpotence of
+the difference on internal cohomology (F l.2770–2786). -/
 theorem end_difference_locallyNilpotent_of_layers
     (left right : GComplex.Hom (barTensor M L) (barTensor M L))
     (hl : PreservesLength M L left) (hr : PreservesLength M L right)
-    (htop : ∀ n (z : (barLayer M L n).H), ∃ m : ℕ,
-      (((barTopMap M L left hl n).mapH - (barTopMap M L right hr n).mapH) ^ m) z = 0) :
-    ∀ ξ : (barTensor M L).H, ∃ m : ℕ, ((left.mapH - right.mapH) ^ m) ξ = 0 := by
-  simpa only [barEndSub_mapH, barTopMap_endSub_mapH] using
+    (htop : ∀ n (ξ : (barLayer M L n).H), ∃ j,
+      (((barTopMap M L left hl n).mapH - (barTopMap M L right hr n).mapH) ^ j) ξ = 0) :
+    ∀ ξ : (barTensor M L).H, ∃ j, ((left.mapH - right.mapH) ^ j) ξ = 0 := by
+  simpa only [barEndSub_mapH] using
     barEnd_locallyNilpotent_of_layers M L (barEndSub M L left right)
       (barEndSub_preserves M L left right hl hr)
-      (fun n => (barTopMap_endSub_mapH M L left right hl hr n).symm ▸ htop n)
+      (fun n => by rw [barTopMap_endSub_mapH M L left right hl hr n]; exact htop n)
 
 end ExoticS4.DGCat

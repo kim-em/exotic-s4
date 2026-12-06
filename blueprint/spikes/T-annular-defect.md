@@ -70,6 +70,45 @@ In the one-port displacement the identity reads $H_e d_{\mathrm{tot}}=\eta T_e$ 
 
 X 4406–4418 itself takes $N=2$ and one matching. Its algebraic generation and derived bar-reduction steps therefore extend to every alternating matching and every finite Artin truncation. The nonvanishing used in Lemma 7.4 and X 4718–4742 is a first-jet calculation. X 4355–4365, 4377–4397 and 4763–4786 additionally need a geometrically placed family and natural comparisons at all truncations. The disk model verifies the bar and trace identities at those orders. Identifying them with the geometric Hom and placement requires the annular cut comparison.
 
+## An explicit straight identity in the bead bar at residue
+
+In the common residue disk let $Q$ be the bead with differential $X E_{10}$
+and let $S$ be the bare straight strand, at matrix index $2$. Let $e=E_{00}$,
+$l=E_{10}$, $i=E_{02}$, $j=E_{12}$, $p=E_{20}$, and $s=E_{22}=1_S$.
+The shifts of $S$ agree with the even summand of $Q$. In the bar convention
+of X 4420–4425 the bead word
+$$
+z=e[]-l[Xe]
+$$
+is a cycle of bidegree $(0,0)$. The internal differential of $e$ and the
+length-zero face of $l[Xe]$ are both $Xl$. The entries $l,Xe$ are separately
+closed. In the common disk the precise residue marking is
+$$
+z-s[]=d_{\rm tot}\bigl(i[p]+j[Xs\mid p]-j[p\mid Xe]\bigr).
+$$
+Indeed $d_{\rm tot}(i[p])=e[]-s[]-Xj[p]$. The two length-two words have
+closed entries and yield $Xj[p]-j[Xp]$ and $l[Xe]-j[Xp]$. In particular
+the detector at $X=0$ gives one on the length-zero coefficient of $z$.
+The identity of the specialized bead itself has supertrace zero.
+The matrix and tensor equalities, including all differential terms of
+these words in lengths zero, one and two, are checked in
+[AnnularResidueIdentity.lean](../../ExoticS4/Spikes/AnnularResidueIdentity.lean).
+
+For the agreed C9 handoff, write $A_2=k[\eta]/(\eta^2)$ with
+$|\eta|=(0,-2)$ in $(\delta,q)$. This is the colour algebra, separate from
+the ungraded group test ring of [#630](https://github.com/kim-em/exotic-s4/pull/630).
+The annular target is the Hom from $A_2\otimes_k V$ to the geometrically
+placed moving wire $V_2$. After forgetting scalars, the target object is
+the realization of `W.wire 1`, where `W = A.reconstruction` for the
+repaired annular theory `A`. Under extension and restriction of scalars,
+the reduction on $H_\delta^0$ in quantum degree zero must agree with
+postcomposition by `W.reduction 0 ≫ W.residueIso.hom`. The geometric
+derived comparison must carry the common-disk class of $z$ to the
+closed-wire identity at the residue. X 4430–4435 then applies to that
+specific moving wire. This calculation supplies the marked class on the
+disk side. The geometric Hom, the comparison on its bar, and the
+compatible derived scalar reduction remain open.
+
 ## Equivariant realization
 
 Given the exact monoidal enhanced realization $L$ of X 4316–4329, its Ind-extension has the right adjoint given by restricted mapping presheaves as in [S7b](S7b.md). On every compact test $T$, $D(T)=\operatorname{RHom}_{\mathrm{Ann}}(LT,\varnothing)$. Naturality in $T$ gives the equivariant object and its unit. Moving the dual of a finite $X$ across $\operatorname{RHom}(LT,LX)$ identifies it with $D(T\otimes X^\vee)$, proving $RL(X)\simeq D\otimes X$. Restriction preserves colimits of exact presheaves pointwise, which extends the formula to Ind-objects. The cofiber and fixed-vector conclusions then use the heart comparison, the empty identity and rational cohomology as in S7b. This verifies the general categorical argument of X 3890–3896 and 4316–4343 conditional on the enhanced geometric input. The Lean realization, equivariant right adjoint and natural geometric cut remain open. There is no counterexample here to the stated one-port calculation or realization theorem.
