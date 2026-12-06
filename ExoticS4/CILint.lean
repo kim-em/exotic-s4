@@ -1117,6 +1117,7 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.AnnularShadow
 import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
+import ExoticS4.Paper.Characters.BombieriTwists
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CompanionMatching
 import ExoticS4.Paper.Characters.CompanionSignGluing
@@ -1168,6 +1169,12 @@ import ExoticS4.Paper.Characters.PeriodicTwistSequence
 import ExoticS4.Paper.Characters.PeripheralSpecialization
 import ExoticS4.Paper.Characters.PinCurveCount
 import ExoticS4.Paper.Characters.PinPoint
+import ExoticS4.Paper.Characters.PinResidueModel
+import ExoticS4.Paper.Characters.PinResidueTraces
+import ExoticS4.Paper.Characters.PinSlice
+import ExoticS4.Paper.Characters.PinSliceModel
+import ExoticS4.Paper.Characters.PinSliceTests
+import ExoticS4.Paper.Characters.PinTraceCharts
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.QuadraticBranch
 import ExoticS4.Paper.Characters.QuarticFiber
@@ -1399,7 +1406,9 @@ import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.UnknotBarMarking
+import ExoticS4.Paper.MarkedMeridionalCut
 import ExoticS4.Paper.MatchedPin
+import ExoticS4.Paper.MeridionalCharge
 import ExoticS4.Paper.NeutralSewing.AppendedHom
 import ExoticS4.Paper.NeutralSewing.InterfaceCharge
 import ExoticS4.Paper.NeutralSewing.Projection
@@ -1448,6 +1457,7 @@ import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.Tracks
 import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
+import ExoticS4.Paper.SelectedTail
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Sewing.CuffFractions
 import ExoticS4.Paper.Sewing.ExternalLaurentPoint
@@ -1497,6 +1507,7 @@ import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
 import ExoticS4.Spikes.MM7CompletedCup
+import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
