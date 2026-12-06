@@ -1,5 +1,6 @@
 import ExoticS4.Paper.MarkedSeamVolume
 import ExoticS4.Lib.Strict.RelativeComposition
+import ExoticS4.Paper.DetectionComparison
 
 /-!
 # Mark a single cap insertion at the ordinary slot
@@ -97,5 +98,38 @@ theorem sewn_cap_powers (w : S.Kmod.Hom (M.vacuumToFinal.restrictLeft M.Kf))
     ((move_pair M.vacuumToFinal v w s.finalPt_eq _ _).trans
       (congrArg₂ (fun a b => (barPair M.Nf M.Kf M.ptf).mapH₂ a b)
         (cap_powers P v move empty j) page))
+
+omit P
+
+omit [CharZero k] in
+private theorem marked_cls {ι : Type} (B : ι → GComplex k) {a b : ι} (h : a = b)
+    {x : (B a).V} {y : (B b).V} {hx : (B a).d x = 0} {hy : (B b).d y = 0}
+    (mark : HEq x y) : atPoint (fun i => (B i).H) h ((B a).cls x hx) = (B b).cls y hy := by
+  cases h
+  obtain rfl := eq_of_heq mark
+  rfl
+
+omit [CharZero k] in
+private theorem elemAt_heq {C : DGCat k} (L : C.LeftModule) {a b : C.Obj}
+    (h : a = b) (x : (L.obj b).V) : HEq (L.elemAt h x) x := by cases h; rfl
+
+/-- Apply the cap calculation to the final map in the existing detection
+constructor. Its two module maps, point and vacuum normalization supply the
+transport on both factors. The single source slide remains the required
+geometric coefficient identity (X 8162–8173). -/
+theorem final_cap_powers {H : PolygonModule S} {E : PageEstimate H}
+    (J : FinalSewingComparison E) {sh : Sheets H.toPolygonData} (marks : Placement sh)
+    (move : CapSlotMove sh) (j : ℕ) :
+    H.fin.mapH (S.toClv (S.eval.torusClass (K.cap 0) j)) =
+      (barPair H.Nf H.Kf H.ptf).mapH₂ (H.toPolygonData.scal (H.toPolygonData.t 0 ^ j))
+        (vacuum H.toPolygonData) := by
+  rw [J.fin_eq]
+  apply sewn_cap_powers marks J.right J.left move
+  · refine Eq.trans ?_ H.scalar_empty
+    simp only [capImage, Survival.ProductCap.cls, GComplex.Hom.mapH_cls]
+    exact marked_cls H.Nf.obj sh.finalPt_eq (J.right_at_point _)
+  · simp only [vacuum, GComplex.Hom.mapH_cls]
+    exact marked_cls H.Kf.obj sh.finalPt_eq ((heq_of_eq J.left_unit).trans
+      (elemAt_heq H.Kf J.point H.kOf))
 
 end ExoticS4.SeamVolume

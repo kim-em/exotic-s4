@@ -61,8 +61,8 @@ theorem mixed_letter_boundary (T : R) (x : A) (hx : x * x = T • (1 : A))
   let u := unit.unit
   have h : (complex (coeff R A)).d (insertTwo (coeff R A) () () () x x x) =
       -((u : R) • one R x 1) := unit.unit_spec ▸ two_dot_boundary T x hx
-  ⟨-(↑u⁻¹ : R) • insertTwo (coeff R A) () () () x x x, by
-    simp only [map_smul, h, smul_neg, smul_smul, neg_mul, Units.inv_mul, neg_smul, one_smul, neg_neg]⟩
+  ⟨-((↑u⁻¹ : R) • insertTwo (coeff R A) () () () x x x), by
+    simp only [map_neg, map_smul, h, smul_neg, neg_neg, smul_smul, Units.inv_mul, one_smul]⟩
 
 /-- For the actual coloring dot in any invertible-pigment realization,
 including the Laurent realization used for the closed curl, both 2 and
