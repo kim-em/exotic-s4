@@ -118,6 +118,8 @@ import ExoticS4.Lib.Annular.TiltingSummand
 import ExoticS4.Lib.Annular.TraceSpecialization
 import ExoticS4.Lib.Annular.TruncationRetract
 import ExoticS4.Lib.Annular.UnreducedChains
+import ExoticS4.Lib.Annular.VacuumExt
+import ExoticS4.Lib.Annular.VacuumSections
 import ExoticS4.Lib.Annular.WireAssembly
 import ExoticS4.Lib.Annular.WirePoint
 import ExoticS4.Lib.ArcGroup.ArcPresentation
@@ -849,6 +851,7 @@ import ExoticS4.Lib.Movie.CutMorse
 import ExoticS4.Lib.Movie.CutoffFactors
 import ExoticS4.Lib.Movie.DecoratedShellReading
 import ExoticS4.Lib.Movie.DiscPlacement
+import ExoticS4.Lib.Movie.DistantCriticalHeights
 import ExoticS4.Lib.Movie.DistantProjectionSites
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
@@ -1424,6 +1427,7 @@ import ExoticS4.Paper.Manifold.ArtinLoops
 import ExoticS4.Paper.Manifold.ArtinNodeWord
 import ExoticS4.Paper.Manifold.BCableHomology
 import ExoticS4.Paper.Manifold.BarAttachment
+import ExoticS4.Paper.Manifold.BarBoundaryHandleTransport
 import ExoticS4.Paper.Manifold.BarEuler
 import ExoticS4.Paper.Manifold.BarFortyFiveMarking
 import ExoticS4.Paper.Manifold.BarFortyFiveTransport
@@ -1519,6 +1523,7 @@ import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCuffMovie
 import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
 import ExoticS4.Paper.Manifold.PathGroup
@@ -1555,6 +1560,9 @@ import ExoticS4.Paper.Manifold.ProductBarSelf
 import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 import ExoticS4.Paper.Manifold.ProductBarThetaBand
 import ExoticS4.Paper.Manifold.ProductBarThetaBridge
+import ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
+import ExoticS4.Paper.Manifold.ProductBarThetaOuter
+import ExoticS4.Paper.Manifold.ProductBarThetaSweep
 import ExoticS4.Paper.Manifold.ProductBarThetaWord
 import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
@@ -1715,6 +1723,7 @@ import ExoticS4.Spikes.Bar12ProjectiveImage
 import ExoticS4.Spikes.ClosedEvaluation
 import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
+import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.FullBoundaryPants
