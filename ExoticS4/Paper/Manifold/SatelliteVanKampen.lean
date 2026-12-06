@@ -39,9 +39,7 @@ an actual torus cover (X l.956–961). Both open regions are the images of the o
 noncomputable def ofOpenGlue {L T : Type} [TopologicalSpace L] [TopologicalSpace T]
     [PathConnectedSpace L] [PathConnectedSpace T] (e : OpenPartialHomeomorph L T)
     (torus : ((Circle × Circle) × ℝ) ≃ₜ e.source) : TorusCover (OpenGlue e) where
-  /-- The open part coming from the link exterior. -/
   linkRegion := ⟨range (OpenGlue.inl e), OpenGlue.isOpenEmbedding_inl.isOpen_range⟩
-  /-- The open part coming from the companion exterior. -/
   companionRegion := ⟨range (OpenGlue.inr e), OpenGlue.isOpenEmbedding_inr.isOpen_range⟩
   covers := OpenGlue.range_inl_union_range_inr (e := e)
   link_pathConnected := isPathConnected_range OpenGlue.continuous_inl
