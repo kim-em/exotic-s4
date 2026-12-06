@@ -221,6 +221,41 @@ theorem SupportedFlagJets.exists_parameter_end_collars
 
 variable [CompleteSpace V]
 
+/-- Small coefficients in any smooth compactly supported linear space-time family
+give slice diffeomorphisms with uniform derivative bounds (F lines 587–601). -/
+theorem eventually_relative_diffeomorphisms_of_linearFamily {A : Type*}
+    [NormedAddCommGroup A] [NormedSpace ℝ A] (r : ℕ) {U : Set V}
+    {g : ℝ × V → A →L[ℝ] V} (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
+    (hU : tsupport g ⊆ Ioo (0 : ℝ) 1 ×ˢ U)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ a : A in 𝓝 0,
+      (∀ k ≤ r, ∀ x, ‖iteratedFDeriv ℝ k (fun y => g y a) x‖ < ε) ∧
+      ∃ Φ : ℝ → V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V,
+        (∀ s y, Φ s y = y + g (s, y) a) ∧
+        (∀ s y, s ∉ Ioo (0 : ℝ) 1 ∨ y ∉ U → Φ s y = y) ∧
+        ContDiff ℝ ∞ (fun q : ℝ × V => Φ q.1 q.2) := by
+  obtain ⟨C, _, hC⟩ := exists_apply_Cr_bound hg hc r
+  obtain ⟨L, hL⟩ := exists_apply_lipschitz_bound hg hc
+  have hSmallC : ∀ᶠ a : A in 𝓝 0, C * ‖a‖ < ε :=
+    (continuous_const.mul continuous_norm).continuousAt.eventually
+      (gt_mem_nhds (by simpa using hε))
+  have hSmallL : ∀ᶠ a : A in 𝓝 0, ‖a‖₊ * L < 1 :=
+    (continuous_nnNorm.mul_const L).continuousAt.eventually (gt_mem_nhds (by simp))
+  refine (hSmallC.and hSmallL).mono fun a ⟨hc, hl⟩ => ⟨fun k hk x => (hC a k hk x).trans_lt hc, ?_⟩
+  have hSlice (s : ℝ) : LipschitzWith (‖a‖₊ * L) (fun y => g (s, y) a) :=
+    lipschitzWith_iff_dist_le_mul.mpr fun x y => by
+      simpa [Prod.dist_eq] using (hL a).dist_le_mul (s, x) (s, y)
+  let Φ (s : ℝ) : V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V :=
+    (hSlice s).idAddDiffeomorph hl ((hg.clm_apply contDiff_const).comp
+      (contDiff_const.prodMk contDiff_id)) (by simp)
+  have hΦ (s : ℝ) (y : V) : Φ s y = y + g (s, y) a :=
+    congrFun (LipschitzWith.coe_idAddDiffeomorph _ _ _ _) y
+  refine ⟨Φ, hΦ, fun s y hy => ?_, ?_⟩
+  · have hnot : (s, y) ∉ tsupport g := fun h =>
+      hy.elim (fun hs => hs (hU h).1) (fun hx => hx (hU h).2)
+    exact (hΦ s y).trans (by simp [image_eq_zero_of_notMem_tsupport hnot])
+  · simpa only [hΦ] using contDiff_snd.add (hg.clm_apply contDiff_const)
+
 /-- Arbitrarily small coefficients give an actual ambient diffeomorphism at
 each time, fixing the specified exterior and the ends. The forward map is
 jointly smooth and satisfies any prescribed positive uniform (C^r) bound. -/
@@ -233,30 +268,8 @@ theorem SupportedFlagJets.eventually_relative_diffeomorphisms
       ∃ Φ : ℝ → V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V,
         (∀ s y, Φ s y = y + F.family (s, y) a) ∧
         (∀ s y, s ∉ Ioo (0 : ℝ) 1 ∨ y ∉ U → Φ s y = y) ∧
-        ContDiff ℝ ∞ (fun q : ℝ × V => Φ q.1 q.2) := by
-  obtain ⟨C, _, hC⟩ := F.exists_Cr_bound
-  obtain ⟨L, hL⟩ := F.exists_lipschitz_bound
-  have hSmallC : ∀ᶠ a : FlagJetCoefficients (ℝ × V) V ι r in 𝓝 0, C * ‖a‖ < ε :=
-    (continuous_const.mul continuous_norm).continuousAt.eventually
-      (gt_mem_nhds (by simpa using hε))
-  have hSmallL : ∀ᶠ a : FlagJetCoefficients (ℝ × V) V ι r in 𝓝 0, ‖a‖₊ * L < 1 :=
-    (continuous_nnNorm.mul_const L).continuousAt.eventually (gt_mem_nhds (by simp))
-  refine (hSmallC.and hSmallL).mono fun a ⟨hc, hl⟩ => ⟨fun k hk x => (hC a k hk x).trans_lt hc, ?_⟩
-  have hSlice (s : ℝ) : LipschitzWith (‖a‖₊ * L) (fun y => F.family (s, y) a) :=
-    lipschitzWith_iff_dist_le_mul.mpr fun x y => by
-      simpa [Prod.dist_eq] using (hL a).dist_le_mul (s, x) (s, y)
-  let Φ (s : ℝ) : V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V :=
-    (hSlice s).idAddDiffeomorph hl ((F.smooth_displacement a).comp
-      (contDiff_const.prodMk contDiff_id)) (by simp)
-  have hΦ (s : ℝ) (y : V) : Φ s y = y + F.family (s, y) a :=
-    congrFun (LipschitzWith.coe_idAddDiffeomorph _ _ _ _) y
-  refine ⟨Φ, hΦ, fun s y hy => ?_, ?_⟩
-  · have hnot : (s, y) ∉ tsupport (fun x : ℝ × V => F.family x a) := fun h =>
-      let hU := F.support_displacement a h
-      hy.elim (fun hs => hs hU.1) (fun hx => hx hU.2)
-    have hzero := image_eq_zero_of_notMem_tsupport hnot
-    exact (hΦ s y).trans (hzero ▸ add_zero y)
-  · simpa only [hΦ] using contDiff_snd.add (F.smooth_displacement a)
+        ContDiff ℝ ∞ (fun q : ℝ × V => Φ q.1 q.2) :=
+  eventually_relative_diffeomorphisms_of_linearFamily r F.smooth F.compact F.support hε
 
 end RelativeMotion
 
