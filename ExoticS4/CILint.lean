@@ -391,6 +391,7 @@ import ExoticS4.Lib.Movie.OrientationContinuity
 import ExoticS4.Lib.Movie.OrientationExact
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
 import ExoticS4.Lib.Movie.ProjectionBranch
 import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
