@@ -16,8 +16,8 @@ neighbourhood `ι : T² × ℝ² → W`, the lasagna fillings `P_j` consisting o
 copies of `T`, the two members of each pair oppositely oriented, with the product framing and no
 input balls. This file constructs them as actual fillings.
 
-The parallel copies are `ι (T² × {(m, 0)})` for `m = 1, …, 2j`. The defining map is
-`torusGerm ∘ pr₂ ∘ ι⁻¹` with `torusGerm (u, v) = (sin (π u), v)`: its derivative at `(m, 0)` is
+The parallel copies are `ι (T² × {(m, 0)})` for `m = 1, …, 2j`. On the chart image, the defining map is
+`torusGerm ∘ pr₂ ∘ ι⁻¹` with `torusGerm (u, v) = (sin (π u), v)`. Its derivative at `(m, 0)` is
 `diag ((-1)^m π, 1)`, so that the product framing of each copy is used and the copies `2i - 1`
 and `2i` receive opposite orientations.
 
@@ -141,15 +141,24 @@ theorem contMDiffAt_invFun {ι : (Circle × Circle) × E2 → W} (hι : Function
   calc Function.invFun ι y = Function.invFun ι (ι (hp.localInverse y)) := by rw [h]
     _ = hp.localInverse y := Function.leftInverse_invFun hι _
 
-/-- The surface of `2j` parallel copies of the core torus of `ι`, alternately oriented, with
-the product framing. -/
+/-- The parallel copies of `ι` with the alternating product framing and the
+zero extension off the chart (X l.231–237, 8164–8169, F l.220–228). -/
 noncomputable def torusSurface (ι : (Circle × Circle) × E2 → W) (j : ℕ) : SurfaceData W :=
-  ⟨ι '' (univ ×ˢ torusPoints j), fun x => torusGerm (Function.invFun ι x).2⟩
+  open scoped Classical in
+  ⟨ι '' (univ ×ˢ torusPoints j), fun x =>
+    if x ∈ range ι then torusGerm (Function.invFun ι x).2 else 0⟩
 
 omit [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W] in
 theorem torusSurface_f_apply {ι : (Circle × Circle) × E2 → W} (hι : Function.Injective ι)
     (j : ℕ) (p : (Circle × Circle) × E2) : (torusSurface ι j).f (ι p) = torusGerm p.2 := by
   simp [torusSurface, Function.leftInverse_invFun hι p]
+
+omit [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W] in
+/-- The off-chart extension gives the defining map of the marked empty cut
+(X l.231–237, 8164–8169, F l.220–228). -/
+theorem torusSurface_f_off {ι : (Circle × Circle) × E2 → W} {j : ℕ} {x : W}
+    (hx : x ∉ range ι) : (torusSurface ι j).f x = 0 := by
+  simp [torusSurface, hx]
 
 omit [IsManifold (𝓡 4) ∞ W] in
 theorem contMDiffAt_torusSurface_f {ι : (Circle × Circle) × E2 → W} (hι : Function.Injective ι)
@@ -157,7 +166,9 @@ theorem contMDiffAt_torusSurface_f {ι : (Circle × Circle) × E2 → W} (hι : 
     ContMDiffAt (𝓡 4) 𝓘(ℝ, E2) ∞ (torusSurface ι j).f (ι p) := by
   have h1 : ContMDiffAt (𝓡 4) (𝓡 2) ∞ (fun x => (Function.invFun ι x).2) (ι p) :=
     (contMDiffAt_invFun hι hloc p).snd
-  exact contDiff_torusGerm.contMDiff.contMDiffAt.comp (ι p) h1
+  refine (contDiff_torusGerm.contMDiff.contMDiffAt.comp (ι p) h1).congr_of_eventuallyEq ?_
+  filter_upwards [hloc.isOpenMap.isOpen_range.mem_nhds (mem_range_self p)] with x hx
+  simp [torusSurface, hx]
 
 omit [IsManifold (𝓡 4) ∞ W] in
 /-- **The parallel copies of an embedded framed torus form a framed surface.** -/
