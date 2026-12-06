@@ -412,6 +412,8 @@ import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
 import ExoticS4.Lib.Movie.FlagImplicitBranch
+import ExoticS4.Lib.Movie.FlagJetPullback
+import ExoticS4.Lib.Movie.FlagMultijetPerturbation
 import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
