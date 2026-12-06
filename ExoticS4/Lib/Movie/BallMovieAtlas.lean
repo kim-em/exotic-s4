@@ -126,8 +126,11 @@ family with no listed exceptional times still owes ordinary-slice regularity. -/
 structure OrdinaryBallSlice (β : E4 → X) (F : Filling H X o c) where
   /-- Smooth source of the continued sheet. -/
   Source : Type
+  /-- Topology of the continued sheet. -/
   [topology : TopologicalSpace Source]
+  /-- Two-dimensional source charts for the height and projection tests. -/
   [charts : ChartedSpace FlagSourcePlane Source]
+  /-- Smooth compatibility of the source charts. -/
   [manifold : IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ Source]
   /-- The actual embedding in the reading coordinates. -/
   family : FlagFamily Source
