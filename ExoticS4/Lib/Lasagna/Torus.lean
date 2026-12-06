@@ -245,9 +245,9 @@ theorem Skein.mk_torusPairs_zero [T2Space W] [CompactSpace W] {k : Type} [CommRi
     Skein.mk (A := A) (Filling.torusPairs A.H o c hι hloc 0) =
       Skein.mk (Filling.empty A.H o c (by simp)) := by
   have hcar : (torusSurface ι 0).carrier = ∅ := by simp [torusSurface, torusPoints_zero]
-  refine Skein.mk_eq_of_isotopic ⟨TauCeti.Diffeotopy.refl (𝓡 4) ∞ W, Equiv.refl _,
-    ⟨∅, isCompact_empty, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩, fun i => i.elim0,
-    fun i => i.elim0, ?_, ?_⟩
+  refine Skein.mk_eq_of_isotopic (Φ := TauCeti.Diffeotopy.refl (𝓡 4) ∞ W) (e := Equiv.refl _)
+    ⟨⟨∅, isCompact_empty, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩, fun i => i.elim0,
+      fun i => i.elim0, ?_, ?_⟩ (fun _ _ h => h)
   · change (SurfaceData.empty W).carrier = _ '' (torusSurface ι 0).carrier
     rw [hcar]
     simp [SurfaceData.empty]

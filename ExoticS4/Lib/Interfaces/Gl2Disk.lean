@@ -9,9 +9,10 @@ public import ExoticS4.Lib.Homological.RelativeBound
 /-!
 # The framed gl₂ disk theory
 
-`FunctorialGl2Theory k` is the structure parameter for the local Khovanov theory: the perfect
+`Gl2DiskTheory k` is the structure parameter for the local Khovanov theory: the perfect
 disk categories with their matching generators. Blueprint nodes F.1-F.3. Its construction is
-node `C1` of `PLAN.md`, `exists_functorialGl2Theory` in `ExoticS4/Lib/Gl2/Disk.lean`; TauCeti's `KnotTheory/Khovanov` (`CircleTensor`, `Merge`, `Split`,
+node `C1` of `PLAN.md`, `exists_gl2DiskTheory` in `ExoticS4/Lib/Gl2/Disk.lean`.
+TauCeti's `KnotTheory/Khovanov` (`CircleTensor`, `Merge`, `Split`,
 `Resolution/NeckCutting`) and `KnotTheory/Foam` are the natural starting point for it.
 
 The paper works over `A = ℚ[T]` with `X² = T`; `T = 0` is Khovanov theory (F l.1181-1200).
@@ -68,7 +69,7 @@ admissible endpoints, with its matching webs `z_a`.
   Lemma F:2.2 asserts by identifying them. Without it the rank formula `hom_rank` says nothing
   where the rank is zero, since `Module.finrank` of an infinite-dimensional space is `0`.
 * `generate`: Lemma F:2.2, "matching webs split-generate the disk category". -/
-structure FunctorialGl2Theory (k : Type) [Field k] where
+structure Gl2DiskTheory (k : Type) [Field k] where
   /-- The disk category on `2m` endpoints. -/
   disk : ℕ → DGCat k
   /-- The matching web `z_a`. -/
@@ -134,7 +135,7 @@ theorem Matching.circleCount_self {m : ℕ} (a : Matching m) : a.circleCount a =
 
 /-- Lemma F:2.2, consequence (F l.1245-1247; used at X l.1786): at `T = 0` the endomorphisms
 of a matching web have no negative quantum degree and are scalars in degree zero. -/
-theorem FunctorialGl2Theory.end_web {k : Type} [Field k] (T : FunctorialGl2Theory k) (m : ℕ)
+theorem Gl2DiskTheory.end_web {k : Type} [Field k] (T : Gl2DiskTheory k) (m : ℕ)
     (a : Matching m) :
     (∀ q : ℤ, q < 0 → ((T.disk m).Hom (T.web a) (T.web a)).Hdeg 0 q = ⊥) ∧
       Module.finrank k ↥(((T.disk m).Hom (T.web a) (T.web a)).Hdeg 0 0) = 1 := by
