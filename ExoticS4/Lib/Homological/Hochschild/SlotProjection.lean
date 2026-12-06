@@ -29,18 +29,17 @@ variable {k : Type} [CommRing k] {C : DGCat k}
 @[expose] def Word.slots (w : Word C) : List (C.Obj × ℕ) :=
   (w.1, w.2.coeff.weight) :: w.2.path.slots
 
-open Classical
-
-private def rawSlotProject (keep : List (C.Obj × ℕ) → Prop) : Raw C →ₗ[k] Raw C :=
+private def rawSlotProject (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep] :
+    Raw C →ₗ[k] Raw C :=
   Finsupp.lsum k fun w => LinearMap.toSpanSingleton k (Raw C)
     (if keep w.slots then Finsupp.single w 1 else 0)
 
-@[simp] private theorem rawSlotProject_single (keep : List (C.Obj × ℕ) → Prop)
+@[simp] private theorem rawSlotProject_single (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep]
     (w : Word C) (r : k) :
     rawSlotProject keep (Finsupp.single w r) = if keep w.slots then Finsupp.single w r else 0 := by
   simp [rawSlotProject, smul_ite]
 
-private theorem rawSlotProject_relation (keep : List (C.Obj × ℕ) → Prop)
+private theorem rawSlotProject_relation (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep]
     {x : Raw C} (hx : Relation C x) :
     ∃ slots, rawSlotProject keep x = if keep slots then x else 0 := by
   cases hx with
@@ -62,12 +61,14 @@ private theorem rawSlotProject_relation (keep : List (C.Obj × ℕ) → Prop)
       simp_all [Word.slots, barSlot, cyclic, Path.slots, Arrow.smul]
 
 /-- Select the cyclic tensors with the indicated ordered slots, before taking homology. -/
-def projectSlots (keep : List (C.Obj × ℕ) → Prop) : Chains C →ₗ[k] Chains C :=
+def projectSlots (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep] :
+    Chains C →ₗ[k] Chains C :=
   lift C ((relations C).mkQ ∘ₗ rawSlotProject keep) fun _ hx =>
     (rawSlotProject_relation keep hx).elim fun slots h => by
       simp only [LinearMap.comp_apply, h, apply_ite, relation_zero C hx, map_zero, ite_self]
 
-@[simp] theorem projectSlots_tensor (keep : List (C.Obj × ℕ) → Prop) (w : Word C) :
+@[simp] theorem projectSlots_tensor (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep]
+    (w : Word C) :
     projectSlots keep (tensor C w) = if keep w.slots then tensor C w else 0 := by
   change (relations C).mkQ (rawSlotProject keep (Finsupp.single w 1)) = _
   by_cases h : keep w.slots <;> simp [h, tensor]
@@ -76,7 +77,7 @@ def projectSlots (keep : List (C.Obj × ℕ) → Prop) : Chains C →ₗ[k] Chai
 def slotComponent (slots : List (C.Obj × ℕ)) : Submodule k (Chains C) :=
   Submodule.span k {x | ∃ w : Word C, w.slots = slots ∧ tensor C w = x}
 
-theorem projectSlots_of_mem (keep : List (C.Obj × ℕ) → Prop)
+theorem projectSlots_of_mem (keep : List (C.Obj × ℕ) → Prop) [DecidablePred keep]
     {slots : List (C.Obj × ℕ)} {x : Chains C} (hx : x ∈ slotComponent slots) :
     projectSlots keep x = if keep slots then x else 0 := by
   by_cases h : keep slots
@@ -92,7 +93,7 @@ theorem projectSlots_of_mem (keep : List (C.Obj × ℕ) → Prop)
           simp [hw, h]) hx
 
 /-- Different ordered slot indices give an internal direct sum on cyclic chains. -/
-theorem slotComponent_isInternal :
+theorem slotComponent_isInternal [DecidableEq C.Obj] :
     DirectSum.IsInternal (fun slots : List (C.Obj × ℕ) => slotComponent (C := C) slots) := by
   apply DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
   · intro slots
@@ -128,6 +129,7 @@ theorem first_internal_face {a b c e : C.Obj} (g : Arrow C e a) (hg : g.weight =
   have hfirst : firstEval (cyclic C g (.cons f (by omega) (.cons f' (by omega) s))) =
       tensor C (cyclic C (g.comp f) (.cons f' (by omega) s)) := rfl
   rw [hfirst]
-  simp [keep, headTensor, OpenWord.contract, Word.slots, cyclic, Path.append, Path.slots, hg, hf, hf']
+  simp [keep, headTensor, OpenWord.contract, Word.slots, cyclic, Path.append, Path.slots,
+    hg, hf, hf']
 
 end ExoticS4.Hochschild
