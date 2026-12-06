@@ -187,6 +187,16 @@ The comparison on rational constant-group invariant cochains, its identification
 with the relative CE weight complex and the final `FiniteJetWeightComparison`
 instances remain open.
 
+## Retraction to a finite invariant weight
+
+`JetWeightRetraction.lean` pulls finite cochains back to the arc kernel, applies
+the Reynolds projection, selects the rotation weight, and descends through
+`fixedJetWeightIso`. The resulting map retracts the inclusion of finite
+invariant weight cochains whenever `w ≤ N`. Once the finite absolute comparison
+restricts to the relative weight complex, its quasi-isomorphism and Step C
+give positive-degree vanishing through this retraction. The degree-zero
+comparison is a separate input to `quasiIso_finiteJetWeight_of_comparison`.
+
 ## Scope
 
 The paper uses the lattice and loop-group argument at X lines 4833–4909.
