@@ -17,6 +17,7 @@ import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.BlownUpShell
 import ExoticS4.Lib.Annular.ConeBankFaces
+import ExoticS4.Lib.Annular.CrossingCone
 import ExoticS4.Lib.Annular.CuffTranslation
 import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.CutFiber
@@ -31,6 +32,7 @@ import ExoticS4.Lib.Annular.DerivedInductionTriangles
 import ExoticS4.Lib.Annular.DerivedInductionUnit
 import ExoticS4.Lib.Annular.DerivedModules
 import ExoticS4.Lib.Annular.DerivedYoneda
+import ExoticS4.Lib.Annular.DirectionBlowup
 import ExoticS4.Lib.Annular.DiskWebReduction
 import ExoticS4.Lib.Annular.EvenShift
 import ExoticS4.Lib.Annular.ExtensionConeTest
@@ -38,6 +40,7 @@ import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FoamConePair
+import ExoticS4.Lib.Annular.FramedExterior
 import ExoticS4.Lib.Annular.FramedShellCorner
 import ExoticS4.Lib.Annular.FramedShellScreens
 import ExoticS4.Lib.Annular.FramedShellTransition
@@ -57,6 +60,8 @@ import ExoticS4.Lib.Annular.MeridionalCut
 import ExoticS4.Lib.Annular.MeridionalLevels
 import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
+import ExoticS4.Lib.Annular.MeridionalSubdivision
+import ExoticS4.Lib.Annular.MeridionalWordPlacement
 import ExoticS4.Lib.Annular.MovingWireReduction
 import ExoticS4.Lib.Annular.MovingWireResidueCut
 import ExoticS4.Lib.Annular.Normalization
@@ -64,6 +69,7 @@ import ExoticS4.Lib.Annular.OppositeCoreCylinder
 import ExoticS4.Lib.Annular.OrdinaryProjectors
 import ExoticS4.Lib.Annular.OrientedCore
 import ExoticS4.Lib.Annular.PerfectLabelTStructure
+import ExoticS4.Lib.Annular.PerverseDG
 import ExoticS4.Lib.Annular.PlacedMulticurve
 import ExoticS4.Lib.Annular.PlanarStack
 import ExoticS4.Lib.Annular.PortPotential
@@ -88,6 +94,7 @@ import ExoticS4.Lib.Annular.ShiftedEnvelope
 import ExoticS4.Lib.Annular.SortLabelTowers
 import ExoticS4.Lib.Annular.SubstitutionLevels
 import ExoticS4.Lib.Annular.SummandHom
+import ExoticS4.Lib.Annular.SupportedInputMotion
 import ExoticS4.Lib.Annular.TiltingSummand
 import ExoticS4.Lib.Annular.TraceSpecialization
 import ExoticS4.Lib.Annular.TruncationRetract
@@ -502,6 +509,7 @@ import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
 import ExoticS4.Lib.Gluing.ThomModel
 import ExoticS4.Lib.Gluing.TorusPairDisk
+import ExoticS4.Lib.Gluing.TorusPairsLift
 import ExoticS4.Lib.Gluing.VacuumLiftExtension
 import ExoticS4.Lib.Gluing.WidthCofiberSupport
 import ExoticS4.Lib.Gluing.WidthLayerSupport
@@ -744,6 +752,7 @@ import ExoticS4.Lib.Lasagna.Filling
 import ExoticS4.Lib.Lasagna.Khovanov
 import ExoticS4.Lib.Lasagna.Map
 import ExoticS4.Lib.Lasagna.Module
+import ExoticS4.Lib.Lasagna.Puncture
 import ExoticS4.Lib.Lasagna.Reindex
 import ExoticS4.Lib.Lasagna.Scalar
 import ExoticS4.Lib.Lasagna.SignedInputs
@@ -1198,6 +1207,7 @@ import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
 import ExoticS4.Paper.Characters.FixedEdgeTrace
+import ExoticS4.Paper.Characters.FixedKnotsAtPin
 import ExoticS4.Paper.Characters.FreePairConstancy
 import ExoticS4.Paper.Characters.FreePairTrace
 import ExoticS4.Paper.Characters.Galois
@@ -1208,6 +1218,7 @@ import ExoticS4.Paper.Characters.GoodPrime
 import ExoticS4.Paper.Characters.GoodReduction
 import ExoticS4.Paper.Characters.JointTorsionPoints
 import ExoticS4.Paper.Characters.KnotBarSign
+import ExoticS4.Paper.Characters.LargeOrderProjectiveImage
 import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.MarkedSatellitePresentation
 import ExoticS4.Paper.Characters.Marking
@@ -1234,7 +1245,10 @@ import ExoticS4.Paper.Characters.PeripheralSpecialization
 import ExoticS4.Paper.Characters.PinAffineLowerBound
 import ExoticS4.Paper.Characters.PinAffinePlaces
 import ExoticS4.Paper.Characters.PinCurveCount
+import ExoticS4.Paper.Characters.PinLargeOrderCount
+import ExoticS4.Paper.Characters.PinLargeOrderTests
 import ExoticS4.Paper.Characters.PinPoint
+import ExoticS4.Paper.Characters.PinProjectiveTests
 import ExoticS4.Paper.Characters.PinResidueModel
 import ExoticS4.Paper.Characters.PinResidueTraces
 import ExoticS4.Paper.Characters.PinSlice
@@ -1243,10 +1257,15 @@ import ExoticS4.Paper.Characters.PinSliceTests
 import ExoticS4.Paper.Characters.PinTraceCharts
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.ProjectiveAutomorphisms
+import ExoticS4.Paper.Characters.ProjectiveFixedPoints
 import ExoticS4.Paper.Characters.ProjectiveFrames
+import ExoticS4.Paper.Characters.ProjectiveLineStabilizer
 import ExoticS4.Paper.Characters.ProjectiveNormalizer
+import ExoticS4.Paper.Characters.ProjectiveOrbitCount
 import ExoticS4.Paper.Characters.ProjectiveSemilinearTrace
 import ExoticS4.Paper.Characters.ProjectiveSylowLines
+import ExoticS4.Paper.Characters.ProjectiveSylowOrbits
+import ExoticS4.Paper.Characters.ProjectiveTranslationGroup
 import ExoticS4.Paper.Characters.QuadraticBranch
 import ExoticS4.Paper.Characters.QuarticFiber
 import ExoticS4.Paper.Characters.QuarticJacobian
@@ -1259,6 +1278,7 @@ import ExoticS4.Paper.Characters.SatellitePinActivity
 import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.SelectedLinkBranch
+import ExoticS4.Paper.Characters.TameProjectiveAction
 import ExoticS4.Paper.Characters.TorsionFiber
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.TraceDescent
@@ -1272,6 +1292,7 @@ import ExoticS4.Paper.Characters.WeierstrassDegree
 import ExoticS4.Paper.Characters.WeierstrassPlace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
+import ExoticS4.Paper.DetectionCapLift
 import ExoticS4.Paper.DetectionComparison
 import ExoticS4.Paper.DetectionPageSewing
 import ExoticS4.Paper.Handles.BoundaryDefect
@@ -1487,6 +1508,7 @@ import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.UnknotBarMarking
 import ExoticS4.Paper.MarkedMeridionalCut
 import ExoticS4.Paper.MatchedPin
+import ExoticS4.Paper.MeridionalBendCalibration
 import ExoticS4.Paper.MeridionalCharge
 import ExoticS4.Paper.NeutralSewing.AppendedHom
 import ExoticS4.Paper.NeutralSewing.InterfaceCharge
@@ -1495,6 +1517,7 @@ import ExoticS4.Paper.NeutralSewing.RootProjectors
 import ExoticS4.Paper.NeutralSewing.SlotBarRegression
 import ExoticS4.Paper.NeutralSewing.SlotCharge
 import ExoticS4.Paper.NeutralSewing.SweepPlacement
+import ExoticS4.Paper.OneCoreNormalization
 import ExoticS4.Paper.Page
 import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
@@ -1567,6 +1590,7 @@ import ExoticS4.Spikes.AlternatingR3Grid
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularBendRotation
+import ExoticS4.Spikes.AnnularExchangeCut
 import ExoticS4.Spikes.AnnularExtensionFullness
 import ExoticS4.Spikes.AnnularFiberSign
 import ExoticS4.Spikes.AnnularFirstJet
