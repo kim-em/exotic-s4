@@ -222,6 +222,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
@@ -287,8 +288,11 @@ import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
+import ExoticS4.Lib.Gluing.SweepAlgebra.SignedBend
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
@@ -613,6 +617,7 @@ import ExoticS4.Lib.Movie.SmoothCutFamilies
 import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalEvaluation
+import ExoticS4.Lib.Movie.SphericalLasagna
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
