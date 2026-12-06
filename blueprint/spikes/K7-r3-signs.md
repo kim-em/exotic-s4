@@ -67,6 +67,26 @@ Lemma 4.11 uses the fixed spherical framing. The GM.4 handoff keeps the geometri
 comparison of the actual collar reading to the signed sweep loop explicit, including the
 framing normalization.
 
+
+## Matching presentations of the actual cube
+
+`R3CoefficientMatching.lean` constructs the six subdivision cylinders
+for each of the seven ordinary resolutions by following the actual
+successor paths between cuts. The cylinders extend and recover the
+boundary colours with coefficient one. Together with the existing
+circle splitting they identify the entire nine-summand complex with
+three-cut matching webs and transport any signed RIII candidate.
+
+The relative permutation of the resulting matchings is the one used
+in the finite check. Its cycles have the computed least-label
+representatives. In degree-zero components permitted by the external
+filtration, the grading excludes dotted generators. At the minimum
+matching degree the actual entry is an undotted matching matrix times
+a scalar of the coefficient ring, and at the other permitted degrees
+it vanishes. Applying the certificate to these transported maps still
+requires comparing the matching weights and the transported
+differential, including the split circle, in common quantum units.
+
 ## Exposition notes
 
 MWW lines 686–694 use corresponding oriented webs. In the raw shaded cube
