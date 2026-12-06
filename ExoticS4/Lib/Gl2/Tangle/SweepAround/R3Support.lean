@@ -1,6 +1,7 @@
 /- External support of the explicit positive R3 map in MWW §3.5. -/
 module
 
+public import ExoticS4.Lib.Gl2.Tangle.CxCancelEntries
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveMaps
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 
@@ -9,7 +10,8 @@ public import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 
 MWW arXiv:1907.12194 (3.3) and Lemma 3.12
 (`k7-mww.txt`, lines 604–643 and 672–683) use a particular representative.
-We check the corresponding external support for the existing Gaussian map.
+We check the external support of the existing Gaussian map in both grading
+conventions. It is filtered after negating the external cohomological degree.
 -/
 
 @[expose] public noncomputable section
@@ -356,8 +358,7 @@ def positiveSweepExternalDegree (leftWord : Bool) :
       crossingDegree true p.1.2 + crossingDegree true p.2
 
 /-- The stated Gaussian representative decreases external degree from `-1` to `-2`
-on the explicit `010 → 100` component. Lemma 3.12 (lines 672–683) requires a different
-representative of this clip. -/
+on the explicit `010 → 100` component in the external cohomological convention. -/
 theorem positiveInv_sweep_not_filtered [Nontrivial R] :
     ¬ SweepAround.Filtered (positiveSweepExternalDegree false)
       (positiveSweepExternalDegree true) (positiveInv (P := P) (k := k)).f :=
@@ -365,6 +366,231 @@ theorem positiveInv_sweep_not_filtered [Nontrivial R] :
     (h (vertex false true false true false) (vertex true true true false false)
       positiveInv_sweep_entry_ne_zero)
 
-end ReidemeisterThree
+private theorem pivot_include_unchanged_row {A : Type*} [Category A] [Preadditive A]
+    (K : Cx A) (s t : K.X.ι) (hst : s ≠ t)
+    (ht : K.deg t = K.deg s + 1) (e : K.X.X s ≅ K.X.X t) (he : K.d s t = e.hom)
+    (i : (MatIndex.complement K.X s t).ι) (hi : K.d i.val t = 0) :
+    MatIndex.pointIn (MatIndex.complement K.X s t) i ≫
+      (K.entryPivot s t hst ht e he).homotopyEquiv.inv.f =
+        MatIndex.pointIn K.X i.val := by
+  refine Mat_.hom_ext _ _ fun a j => ?_
+  rw [MatIndex.pointIn_comp, Cx.entryPivot_inv_apply]
+  simp only [MatIndex.pointIn, hi, Limits.zero_comp, sub_zero]
 
+private theorem pivot_include_canceled_target {A : Type*} [Category A] [Preadditive A]
+    (K : Cx A) (s t : K.X.ι) (hst : s ≠ t)
+    (ht : K.deg t = K.deg s + 1) (e : K.X.X s ≅ K.X.X t) (he : K.d s t = e.hom) :
+    (K.entryPivot s t hst ht e he).homotopyEquiv.inv.f ≫
+      MatIndex.pointOut K.X t = 0 := by
+  refine Mat_.hom_ext _ _ fun i b => ?_
+  rw [MatIndex.comp_pointOut, Cx.entryPivot_inv_apply]
+  simp only [Mat_.id_apply_of_ne K.X i.val t i.property.2,
+    Mat_.id_apply_of_ne K.X s t hst, Limits.comp_zero, sub_zero]
+  rfl
+
+private theorem deloop_second_target_col (w : Bool) :
+    (deloopIso (P := P) (k := k) w true).inv.f ≫
+        MatIndex.pointOut (word (P := P) (k := k) w true).complex.X
+          (vertex w true false true true) =
+      MatIndex.pointOut (deloopedComplex w true).X (positiveSecondTarget w) ≫
+        (Mat_.embedding _).map (eqToHom (positiveSecondTarget_obj w)) := by
+  refine Mat_.hom_ext _ _ (fun q a => ?_)
+  rw [MatIndex.comp_pointOut]
+  simp only [deloopIso, Cx.expandIso, Cx.expansionIso, Cx.expansionInv,
+    Mat_.comp_apply, MatIndex.point, Fintype.sum_unique, Mat_.embedding, MatIndex.pointOut]
+  by_cases h : q = positiveSecondTarget w
+  · subst q
+    simpa only [positiveSecondTarget, plainIndex, dite_eq_left rfl, dite_true, eqToHom_refl,
+      Category.comp_id, Mat_.id_apply_self, Category.id_comp] using
+        (plainIndex_inv (P := P) (k := k) w true _ (secondTarget_ne_circle w))
+  · rw [dite_eq_right (fun e => h (by
+      obtain ⟨a, b⟩ := q
+      change a = vertex w true false true true at e
+      subst a
+      exact Sigma.ext rfl (heq_of_eq ((cast_inj (congrArg Mat_.ι
+        (deloopedVertex_plain w true _ (secondTarget_ne_circle w)))).mp
+        (PUnit.ext _ _))))),
+      Mat_.id_apply_of_ne _ _ _ h, Limits.zero_comp]
+
+set_option maxHeartbeats 600000 in
+-- Follow the original target column through the two indexed cancellations.
+private theorem positive_reduction_second_target_col (w : Bool) :
+    (positiveReductionEquiv (P := P) (k := k) w).inv.f ≫
+      MatIndex.pointOut (word (P := P) (k := k) w true).complex.X
+        (vertex w true false true true) = 0 := by
+  change (_ ≫ ((positiveFirstCancellation w).homotopyEquiv.inv.f ≫
+    (deloopIso w true).inv.f)) ≫ _ = _
+  rw [Category.assoc, Category.assoc, deloop_second_target_col,
+    ← Category.assoc (positiveFirstCancellation w).homotopyEquiv.inv.f]
+  have h₁ : (positiveFirstCancellation (P := P) (k := k) w).homotopyEquiv.inv.f ≫
+      MatIndex.pointOut (deloopedComplex w true).X (positiveSecondTarget w) =
+        MatIndex.pointOut (positiveOnceReduced w).X (positiveReducedTarget w) :=
+    pivot_include_survivor _ _ _ _ _ _ _ (positiveReducedTarget w)
+  rw [h₁, ← Category.assoc]
+  have h₂ : (positiveSecondCancellation (P := P) (k := k) w).homotopyEquiv.inv.f ≫
+      MatIndex.pointOut (positiveOnceReduced w).X (positiveReducedTarget w) = 0 :=
+    pivot_include_canceled_target _ _ _ _ _ _ _
+  rw [h₂, Limits.zero_comp]
+
+private theorem positiveInv_second_target_zero
+    (i : (word (P := P) (k := k) false true).complex.X.ι) :
+    (positiveInv (P := P) (k := k)).f i (vertex true true false true true) = 0 := by
+  let f := (positiveReductionEquiv (P := P) (k := k) false).hom.f ≫
+    (positiveReducedIso (P := P) (k := k)).inv.f
+  let g := (positiveReductionEquiv (P := P) (k := k) true).inv.f
+  let j := vertex (P := P) (k := k) true true false true true
+  have h := congrArg (fun m => m i PUnit.unit)
+    ((Category.assoc f g (MatIndex.pointOut _ j)).trans
+      ((congrArg (fun m => f ≫ m) (positive_reduction_second_target_col true)).trans
+        Limits.comp_zero))
+  exact (MatIndex.comp_pointOut (f ≫ g) j i PUnit.unit).symm.trans h
+
+
+private theorem positiveReduced_inv_row (i : Fin 5) :
+    MatIndex.pointIn (positiveReducedComplex (P := P) (k := k) false).X
+        (normalReducedIndex false i) ≫ (positiveReducedIso (P := P) (k := k)).inv.f =
+      (Mat_.embedding _).map (positiveCoordinatesCylinder i).inv ≫
+        MatIndex.pointIn (positiveReducedComplex true).X (normalReducedIndex true i) := by
+  refine Mat_.hom_ext _ _ fun a q => ?_
+  obtain ⟨j, rfl⟩ := (normalReducedIndex_bijective true).surjective q
+  rw [MatIndex.pointIn_comp, positiveReduced_inv_entry]
+  simp only [Mat_.comp_apply, Fintype.sum_unique, Mat_.embedding, MatIndex.point, MatIndex.pointIn]
+  by_cases h : i = j
+  · subst j
+    rw [Mat_.id_apply_self]
+    exact (coordinateInv_self (M := (positiveCoordinatesComplex (P := P) (k := k) true).X)
+      (N := (positiveCoordinatesComplex (P := P) (k := k) false).X)
+      (Equiv.refl (Fin 5)) positiveCoordinatesCylinder i).trans (Category.comp_id _).symm
+  · rw [Mat_.id_apply_of_ne _ _ _ (fun e =>
+      h ((normalReducedIndex_bijective true).injective e))]
+    exact (coordinateInv_zero (M := (positiveCoordinatesComplex (P := P) (k := k) true).X)
+      (N := (positiveCoordinatesComplex (P := P) (k := k) false).X)
+      (Equiv.refl (Fin 5)) positiveCoordinatesCylinder j i (Ne.symm h)).trans
+        Limits.comp_zero.symm
+
+set_option maxHeartbeats 600000 in
+-- Unfold the nested two-factor differential only at this nonedge.
+private theorem positive_d100_011_zero :
+    (word (P := P) (k := k) true true).complex.d (normalVertex true 1)
+      (vertex true true false true true) = 0 := by
+  let X := (first (P := P) (k := k) true).complex.X
+  let Z := (stack (first (P := P) (k := k) true) (second true)).complex.X
+  let i : Z.ι := ((true, false) : Bool × Bool)
+  let j : Z.ι := ((false, true) : Bool × Bool)
+  have hx := Mat_.id_apply_of_ne X false true (show (false : Bool) ≠ true from by decide)
+  have hz := Mat_.id_apply_of_ne Z i j
+    (show ((true, false) : Bool × Bool) ≠ (false, true) from by decide)
+  dsimp only [X, Z, i, j] at hx hz
+  change (word true true).complex.d (vertex true true true false false)
+    (vertex true true false true true) = 0
+  simp only [word, vertex, cond, left, stack_d_apply, tensor_d_apply, Cx.sgn,
+    hx, hz, smul_zero, Pairing.map_zero_left, Pairing.map_zero_right, add_zero, Functor.map_zero]
+
+set_option maxHeartbeats 800000 in
+-- Keep the subscripts of the successive Gaussian maps explicit.
+private theorem positive_reduction_row_one (w : Bool)
+    (h : (word (P := P) (k := k) w true).complex.d (normalVertex w 1)
+      (vertex w true false true true) = 0) :
+    MatIndex.pointIn (positiveReducedComplex (P := P) (k := k) w).X (normalReducedIndex w 1) ≫
+        (positiveReductionEquiv w).inv.f =
+      MatIndex.pointIn (deloopedComplex w true).X (normalExpandedIndex w 1) ≫
+        (deloopIso w true).inv.f := by
+  change _ ≫ ((positiveSecondCancellation w).homotopyEquiv.inv.f ≫
+    (positiveFirstCancellation w).homotopyEquiv.inv.f ≫ (deloopIso w true).inv.f) = _
+  have hd : (positiveOnceReduced (P := P) (k := k) w).d (normalReducedIndex w 1).val
+      (positiveReducedTarget w) = 0 := by
+    rw [normalOnceReduced_d, delooped_d_apply]
+    change _ ≫ ((word (P := P) (k := k) w true).complex.d
+      (normalVertex w 1) (vertex w true false true true)) ≫ _ = 0
+    simp only [h, Limits.zero_comp, Limits.comp_zero]
+  have hi : MatIndex.pointIn (positiveReducedComplex (P := P) (k := k) w).X
+      (normalReducedIndex w 1) ≫ (positiveSecondCancellation w).homotopyEquiv.inv.f =
+        MatIndex.pointIn (positiveOnceReduced w).X (normalReducedIndex w 1).val :=
+    pivot_include_unchanged_row _ _ _ _ _ _ _ _ hd
+  have hj : MatIndex.pointIn (positiveOnceReduced (P := P) (k := k) w).X
+      (normalReducedIndex w 1).val ≫
+      (positiveFirstCancellation w).homotopyEquiv.inv.f =
+        MatIndex.pointIn (deloopedComplex w true).X (normalExpandedIndex w 1) :=
+    pivot_include_unchanged_row _ _ _ _ _ _ _ _ (normalExpanded_firstTarget_zero w 1)
+  rw [← Category.assoc, ← Category.assoc, hi, hj]
+
+private theorem deloop_row_one_circle_zero :
+    (MatIndex.pointIn (deloopedComplex (P := P) (k := k) true true).X
+        (normalExpandedIndex true 1) ≫ (deloopIso true true).inv.f) ≫
+      MatIndex.pointOut (word true true).complex.X (vertex true true false true false) = 0 := by
+  refine Mat_.hom_ext _ _ fun a b => ?_
+  rw [MatIndex.comp_pointOut, MatIndex.pointIn_comp]
+  simp only [deloopIso, Cx.expandIso, Cx.expansionIso, Cx.expansionInv,
+    dite_eq_right (show (normalExpandedIndex (P := P) (k := k) true 1).1 ≠
+      vertex true true false true false from
+        (show ((true, false), false) ≠ ((false, true), false) from by decide))]
+  rfl
+
+set_option maxHeartbeats 800000 in
+-- Compose the unchanged retained row and extract its zero circle component.
+private theorem positiveInv_parallel_low_to_circle_zero :
+    (positiveInv (P := P) (k := k)).f (normalVertex false 1)
+      (vertex true true false true false) = 0 := by
+  let j := vertex (P := P) (k := k) true true false true false
+  let f := (positiveReductionEquiv (P := P) (k := k) false).hom.f
+  let g := (positiveReducedIso (P := P) (k := k)).inv.f
+  let u := (positiveReductionEquiv (P := P) (k := k) true).inv.f
+  let a := MatIndex.pointIn (word (P := P) (k := k) false true).complex.X (normalVertex false 1)
+  let b := MatIndex.pointOut (word (P := P) (k := k) true true).complex.X j
+  have hz : (a ≫ (((f ≫ g) ≫ u) ≫ b)) = 0 := by
+    let Q := MatIndex.pointIn (positiveReducedComplex (P := P) (k := k) false).X
+      (normalReducedIndex false 1)
+    let T := MatIndex.pointIn (positiveReducedComplex (P := P) (k := k) true).X
+      (normalReducedIndex true 1)
+    let U := MatIndex.pointIn (deloopedComplex (P := P) (k := k) true true).X
+      (normalExpandedIndex true 1)
+    let v := (deloopIso (P := P) (k := k) true true).inv.f
+    let e := (Mat_.embedding _).map (vertexTransport (P := P) (k := k) false 1).hom
+    let e' := (Mat_.embedding _).map (positiveCoordinatesCylinder (P := P) (k := k) 1).inv
+    calc
+      _ = (a ≫ f) ≫ g ≫ u ≫ b := by simp only [Category.assoc]
+      _ = e ≫ (Q ≫ g) ≫ u ≫ b :=
+        (congrArg (fun m => m ≫ g ≫ u ≫ b) (positive_reduction_row false 1)).trans
+          (by simp only [Category.assoc, e, Q])
+      _ = e ≫ e' ≫ (T ≫ u) ≫ b :=
+        (congrArg (fun m => e ≫ m ≫ u ≫ b) (positiveReduced_inv_row 1)).trans
+          (by simp only [Category.assoc, e', T])
+      _ = e ≫ e' ≫ ((U ≫ v) ≫ b) := by
+        rw [show T ≫ u = U ≫ v from
+          positive_reduction_row_one true positive_d100_011_zero]
+      _ = 0 := by
+        rw [show (U ≫ v) ≫ b = 0 from deloop_row_one_circle_zero,
+          Limits.comp_zero, Limits.comp_zero]
+  have h := congrArg (fun m => m PUnit.unit PUnit.unit) hz
+  rw [MatIndex.pointIn_comp, MatIndex.comp_pointOut] at h
+  exact h
+
+/-- The all-positive Gaussian clip satisfies the translated inequality from
+MWW Lemma 3.12 after negating the external cohomological degree. -/
+theorem positiveInv_sweep_filtered_neg :
+    SweepAround.Filtered (fun i => -positiveSweepExternalDegree false i)
+      (fun j => -positiveSweepExternalDegree true j) (positiveInv (P := P) (k := k)).f := by
+  rintro ⟨⟨a,b⟩,c⟩ ⟨⟨d,e⟩,g⟩ h
+  by_contra hf
+  have hd := (positiveInv (P := P) (k := k)).deg _ _ h
+  have hs := (show ∀ a b c d e g : Bool,
+      crossingDegree true d + crossingDegree true e + crossingDegree true g =
+        crossingDegree true a + crossingDegree true b + crossingDegree true c + 0 →
+      ¬ -(crossingDegree true a + crossingDegree true b) ≤
+        -(crossingDegree true e + crossingDegree true g) →
+      (((a,b),c) = ((false,false),true) ∧
+        (((d,e),g) = ((false,false),true) ∨ ((d,e),g) = ((false,true),false))) ∨
+      ((d,e),g) = ((false,true),true) from by decide) a b c d e g hd hf
+  obtain ⟨hs, ht⟩ | ht := hs
+  · apply h
+    rcases ht with ht | ht
+    · rw [hs, ht]
+      exact positiveInv_retained_off 1 0 (by decide)
+    · rw [hs, ht]
+      exact positiveInv_parallel_low_to_circle_zero
+  · apply h
+    rw [ht]
+    exact positiveInv_second_target_zero _
+
+end ReidemeisterThree
 end ExoticS4.Gl2.Tangle
