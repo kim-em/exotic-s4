@@ -113,6 +113,55 @@ theorem coreHomotopyEquiv_surjective : Surjective e.coreHomotopyEquiv := by
   exact ⟨x.val, Subtype.ext (Subtype.ext (by
     simp [coreHomotopyEquiv, cutoffHomotopy, e.cutoffScale_eq_one x.property]))⟩
 
+
+/-- The conical cutoff restricts to a homotopy equivalence on each actual
+sheet. Every track of the radial deformation stays in the sheet of its
+initial point (F l.590–598, 1294–1306). -/
+@[no_expose] def coreSheetHomotopyEquiv (c : Sheet G) :
+    {x : G.surface.carrier // ConnectedComponents.mk x = c} ≃ₕ
+      {x : Core G e.radius // ConnectedComponents.mk x.val = c} := by
+  let A := e.coreHomotopyEquiv
+  let H := A.left_inv.some
+  let := (exists_fillingSurfaceAtlas G).choose
+  let : LocallyConnectedSpace G.surface.carrier :=
+    ChartedSpace.locallyConnectedSpace (EuclideanHalfSpace 2) G.surface.carrier
+  have track (t : I) (x : G.surface.carrier) : ConnectedComponents.mk (H (t, x)) =
+      ConnectedComponents.mk x := by
+    have h := ConnectedComponents.continuous_coe.comp
+      (H.continuous.comp (continuous_id.prodMk continuous_const) :
+        Continuous (fun s : I => H (s, x)))
+    exact (h.isConst_of_preconnectedSpace t 1).trans (congrArg _ (H.apply_one x))
+  have cut (x : G.surface.carrier) :
+      ConnectedComponents.mk (A x).val = ConnectedComponents.mk x :=
+    (congrArg ConnectedComponents.mk (H.apply_zero x)).symm.trans (track 0 x)
+  refine {
+    toFun := ⟨fun x => ⟨A x.val, (cut x.val).trans x.property⟩,
+      (A.continuous.comp continuous_subtypeVal).subtype_mk _⟩
+    invFun := ⟨fun x => ⟨x.val.val, x.property⟩,
+      (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _⟩
+    left_inv := ⟨{
+      toFun := fun p => ⟨H (p.1, p.2.val), (track p.1 p.2.val).trans p.2.property⟩
+      continuous_toFun := (H.continuous.comp
+        (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+      map_zero_left := fun x => Subtype.ext (H.apply_zero x.val)
+      map_one_left := fun x => Subtype.ext (H.apply_one x.val) }⟩
+    right_inv := ⟨{
+      toFun := fun p => p.2
+      continuous_toFun := continuous_snd
+      map_zero_left := ?_
+      map_one_left := fun x => rfl }⟩ }
+  intro x
+  exact Subtype.ext (Subtype.ext (Subtype.ext (by
+    simp [A, coreHomotopyEquiv, cutoffHomotopy, e.cutoffScale_eq_one x.val.property])))
+
+
+theorem coreSheetHomotopyEquiv_surjective (c : Sheet G) :
+    Surjective (e.coreSheetHomotopyEquiv c) := by
+  intro x
+  exact ⟨⟨x.val.val, x.property⟩, Subtype.ext (Subtype.ext (Subtype.ext (by
+    change e.cutoffHomotopy 0 x.val.val.val = x.val.val.val
+    simp [cutoffHomotopy, e.cutoffScale_eq_one x.val.property])))⟩
+
 end EndRadius
 
 variable {B : BallFilling H L} {i : Fin B.n} {G : BallFilling H (B.link i)}

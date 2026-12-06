@@ -484,6 +484,7 @@ import ExoticS4.Lib.Gluing.CollaredCut
 import ExoticS4.Lib.Gluing.CutBaseChange
 import ExoticS4.Lib.Gluing.CutGeometry
 import ExoticS4.Lib.Gluing.CutWidthPairing
+import ExoticS4.Lib.Gluing.IndependentPageHom
 import ExoticS4.Lib.Gluing.Khovanov
 import ExoticS4.Lib.Gluing.LiftedDiskBirth
 import ExoticS4.Lib.Gluing.MarkedBankSewing
@@ -1247,6 +1248,7 @@ import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.CompanionSignGluing
 import ExoticS4.Paper.Characters.ConcreteBarPresentations
 import ExoticS4.Paper.Characters.ConstituentDensity
+import ExoticS4.Paper.Characters.CycleFaceEigenbasis
 import ExoticS4.Paper.Characters.CycleFaceOpen
 import ExoticS4.Paper.Characters.CyclotomicDisjoint
 import ExoticS4.Paper.Characters.CyclotomicReduction
@@ -1766,7 +1768,9 @@ import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
+import ExoticS4.Spikes.SelectedCompanionOrbitUnits
 import ExoticS4.Spikes.SelectedDetectionLinks
+import ExoticS4.Spikes.SelectedLinkOrbitUnits
 import ExoticS4.Spikes.SignedExcisionAudit
 import ExoticS4.Spikes.SweepWidthErasure
 import ExoticS4.Spikes.SymbolBarBalancing
