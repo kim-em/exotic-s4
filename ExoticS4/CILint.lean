@@ -542,6 +542,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.FractionActions
 import ExoticS4.Lib.Gluing.SweepAlgebra.GradedPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.LaurentSupport
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.MarkedCoefficients
 import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelExchangeWord
@@ -579,6 +580,7 @@ import ExoticS4.Lib.Gluing.TorusPairsLift
 import ExoticS4.Lib.Gluing.VacuumLiftExtension
 import ExoticS4.Lib.Gluing.WidthCofiberSupport
 import ExoticS4.Lib.Gluing.WidthLayerSupport
+import ExoticS4.Lib.Gluing.WidthRelativePrime
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
@@ -606,6 +608,7 @@ import ExoticS4.Lib.Homological.DGCat.BarStringSupport
 import ExoticS4.Lib.Homological.DGCat.BarSupport
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
+import ExoticS4.Lib.Homological.DGCat.ChangeOfSewing
 import ExoticS4.Lib.Homological.DGCat.CofiberMap
 import ExoticS4.Lib.Homological.DGCat.CohomologyBar
 import ExoticS4.Lib.Homological.DGCat.CohomologyBarFaces
@@ -653,10 +656,13 @@ import ExoticS4.Lib.Homological.DGCat.SheetProjector
 import ExoticS4.Lib.Homological.DGCat.StrictRelativeBound
 import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
 import ExoticS4.Lib.Homological.DGCat.TranslatedBar
+import ExoticS4.Lib.Homological.DGCat.WidthCapMap
+import ExoticS4.Lib.Homological.DGCat.WidthCompletedHom
 import ExoticS4.Lib.Homological.DGCat.WidthCounit
 import ExoticS4.Lib.Homological.DGCat.WidthDiagonal
 import ExoticS4.Lib.Homological.DGCat.WidthKanSewing
 import ExoticS4.Lib.Homological.DGCat.WidthPairing
+import ExoticS4.Lib.Homological.DGCat.WidthQuotientDiagonal
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
@@ -1760,6 +1766,7 @@ import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
 import ExoticS4.Paper.SewingWidthParity
+import ExoticS4.Paper.SewingWidthSupport
 import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.SignedCocenterSaddles
 import ExoticS4.Paper.Survival.PairedComparison

@@ -65,12 +65,12 @@ theorem polar_carries : CarriesCollars φ (polarMarkings u v a) (polarMarkings u
 variable {K M : Type*} [TopologicalSpace K] {I : ModelWithCorners ℝ ℝ K}
   [TopologicalSpace M] [ChartedSpace K M] [IsManifold I ∞ M] (source : SourceCollars I M ι)
 
-/-- F l.388–393. The geometric tangle spaces of the doubled polar cylinder,
-restricted to the retained side of each wall, are homeomorphic. The case
-d = 0 compares the positive input wall to its whole sphere of directions. -/
-def polarExteriorComparison :
-    GeometricFramedExterior source (polarMarkings u v a) {z | a ≤ z.1} {z | z.1 = a} ≃ₜ
-      GeometricFramedExterior source (polarMarkings u v d) {z | d ≤ z.1} {z | z.1 = d} := by
+include hac in
+omit [FiniteDimensional ℝ E] [IsManifold J ∞ A] in
+/-- Membership in the retained side and the wall after the shell translation. -/
+theorem polarWallTests :
+    (∀ z : ℝ × A, d ≤ (φ z).1 ↔ a ≤ z.1) ∧
+      (∀ z : ℝ × A, (φ z).1 = d ↔ z.1 = a) := by
   have ha : productRadius hd hcb a = d := by
     rw [productRadius_inner hd hcb hac.le]
     ring
@@ -78,7 +78,7 @@ def polarExteriorComparison :
     intro x y hxy
     simp only [productRadius, radiusDiffeomorph_apply]
     exact strictMono_moveRadius (by linarith) hcb hxy
-  refine geometricExteriorHomeomorph φ (polar_carries u v hd hac hcb) ?_ ?_
+  constructor
   · intro z
     change d ≤ productRadius hd hcb z.1 ↔ a ≤ z.1
     exact (congrArg (fun r => r ≤ productRadius hd hcb z.1) ha).symm.to_iff.trans mono.le_iff_le
@@ -86,5 +86,22 @@ def polarExteriorComparison :
     change productRadius hd hcb z.1 = d ↔ z.1 = a
     exact (congrArg (fun r => productRadius hd hcb z.1 = r) ha).symm.to_iff.trans
       mono.injective.eq_iff
+
+/-- F 388–393. The shell translation on the parametrized curve and both
+tangent representatives before quotienting source or framing choices. -/
+def parametrizedPolarComparison :
+    FramedExterior source (polarMarkings u v a) {z | a ≤ z.1} {z | z.1 = a} ≃ₜ
+      FramedExterior source (polarMarkings u v d) {z | d ≤ z.1} {z | z.1 = d} :=
+  framedExteriorHomeomorph φ (polar_carries u v hd hac hcb)
+    (polarWallTests (J := J) hd hac hcb).1 (polarWallTests (J := J) hd hac hcb).2
+
+/-- F l.388–393. The geometric tangle spaces of the doubled polar cylinder,
+restricted to the retained side of each wall, are homeomorphic. The case
+d = 0 compares the positive input wall to its whole sphere of directions. -/
+def polarExteriorComparison :
+    GeometricFramedExterior source (polarMarkings u v a) {z | a ≤ z.1} {z | z.1 = a} ≃ₜ
+      GeometricFramedExterior source (polarMarkings u v d) {z | d ≤ z.1} {z | z.1 = d} :=
+  geometricExteriorHomeomorph φ (polar_carries u v hd hac hcb)
+    (polarWallTests (J := J) hd hac hcb).1 (polarWallTests (J := J) hd hac hcb).2
 
 end ExoticS4.Annular.BlownUpShell
