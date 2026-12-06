@@ -102,7 +102,9 @@ theorem powerProjection_idempotent (a b : C.Obj) (x : (C.Hom a b).V) :
 maps of the underlying tensor powers (and dual powers) of the constant group.
 No positive-weight or derived action is an input (X 3934–3938, 3962–3964). -/
 structure WeightZeroAction (C : DGCat k) where
+  /-- Underlying module of the ordinary representation at the given object. -/
   space : C.Obj → ModuleCat k
+  /-- Linear action of the bidegree-zero intertwiners. -/
   act : ∀ a b, ↥((C.Hom a b).deg 0 0) →ₗ[k] space a →ₗ[k] space b
   unit : ∀ a (x : space a), act a a ⟨C.id a, C.id_deg a⟩ x = x
   comp : ∀ a b c (f : (C.Hom a b).deg 0 0) (g : (C.Hom b c).deg 0 0) (x : space a),
@@ -143,7 +145,8 @@ def WeightZeroAction.coefficient : C.LeftModule where
           · obtain ⟨rfl, rfl⟩ := hx0
             exact GComplex.mem_ofModule_deg_zero _ _
           · change x ∈ (if h - 0 = 0 ∧ q - 0 = 0 then ⊤ else ⊥ : Submodule k (ρ.space a)) at hx
-            have h0 : x = 0 := by simpa only [sub_zero, if_neg hx0, Submodule.mem_bot] using hx
+            have h0 : x = 0 := by
+              simpa only [sub_zero, ite_eq_right hx0, Submodule.mem_bot] using hx
             rw [h0, map_zero]
             exact zero_mem _
         · have h0 : ρ.onArrow a b f = 0 :=

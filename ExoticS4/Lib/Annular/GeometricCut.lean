@@ -28,19 +28,27 @@ variable {k : Type} [Field k] {D : DGCat k}
 The last comparison is on the cut side at an unshifted tilting representative.
 No geometric fiber, triangle exactness, or shifted-label fiber is supplied. -/
 structure GeometricLabelCut where
+  /-- Normalized meridional cut of the unshifted powers. -/
   powers : DGCat k
   support : PowerCutSupport powers
+  /-- Tensor powers with the ordinary action of degree-zero matching intertwiners. -/
   matching : WeightZeroAction powers
+  /-- Cut model containing the powers and perfect representatives of the labels. -/
   labels : DGCat k
+  /-- Inclusion of the powers into the enlarged cut model. -/
   extend : DGFunctor powers labels
+  /-- Geometric gluing, with the units and compositions of the cut. -/
   glue : DGFunctor labels D
+  /-- The cut object for a signed word in the positive and negative cores. -/
   power : List Bool → powers.Obj
   onPower : ∀ w, glue.obj (extend.obj (power w)) = core w
   extendPower : ∀ b w, (extend.map b (power w)).QuasiIso
   gluePower : ∀ b w, (glue.map b (extend.obj (power w))).QuasiIso
+  /-- Cut representative of an unshifted irreducible in its prescribed winding. -/
   label : ℕ × ℤ → labels.Obj
   onLabel : ∀ a, glue.obj (label a) = pure a
   compare : ∀ b a, (glue.map b (label a)).QuasiIso
+  /-- Evaluation of the matching coefficient on the cut representative. -/
   evaluate : ∀ a, GComplex.Hom
     ((extend.induceLeft (matching.coefficient support)).obj (label a))
     (GComplex.ofModule (k := k) (irrep a))

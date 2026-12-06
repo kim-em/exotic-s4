@@ -42,8 +42,11 @@ def representFiltered {ι : Type*} {L : ι → H}
 /-- Independent coordinates of an irreducible representation and its grading
 character. Winding is determined by the first two coordinates (X 3863–3878). -/
 structure ShiftedPureLabel where
+  /-- Dominant highest weight for the restriction to SL₂. -/
   highestWeight : ℕ
+  /-- Exponent of the determinant character in the unshifted label. -/
   determinantTwist : ℤ
+  /-- Character of the grading torus, measured in half quantum degrees. -/
   gradingCharacter : ℤ
   deriving DecidableEq
 

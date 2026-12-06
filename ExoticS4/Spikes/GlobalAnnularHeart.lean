@@ -1,8 +1,8 @@
 module
 
 public import ExoticS4.Lib.Annular.GeometricCut
-public import ExoticS4.Paper.Annular
-public import ExoticS4.Lib.Annular.ShiftedCut
+public import ExoticS4.Paper.AnnularClosure
+public import ExoticS4.Lib.Strict.DGBicat
 public import ExoticS4.Paper.PlanarHom.GradedTransfer
 public import Mathlib.Algebra.Category.ModuleCat.Free
 public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
@@ -85,6 +85,45 @@ theorem shifted_line :
     intro h
     obtain ⟨v, hv⟩ := (A.cls_eq_zero_iff_exists (1 : k) rfl).1 (h.le hc)
     exact zero_ne_one (α := k) hv
+
+/-- Agreement with the specified meridional gluing of the geometric theory,
+tested on every cohomology class in every compatible signed sector. -/
+structure MeridionalCutComparison {T : AnnularTheory k} {disk : Gl2DiskTheory k}
+    (geometry : AnnularComparison disk T) {irrep : ℕ × ℤ → ModuleCat k}
+    (cut : GeometricLabelCut T.core T.pure irrep) where
+  /-- Read the geometric trace of the bent boundary in the normalized powers model. -/
+  normalize : ∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m →
+    coreWinding P = coreWinding Q → GComplex.Hom
+      (Strict.Trace.complex (Strict.Bimodule.diagonal (disk.disk m)))
+      (cut.powers.Hom (cut.power P) (cut.power Q))
+  agrees : ∀ P Q m hm hw x, (geometry.glue P Q m hm hw).mapH x =
+    (T.Ann.castHom (cut.onPower P) (cut.onPower Q)).mapH
+      ((cut.glue.map _ _).mapH ((cut.extend.map _ _).mapH ((normalize P Q m hm hw).mapH x)))
+
+private theorem castHom_injective {D : DGCat k} {a b c d : D.Obj}
+    (ha : a = c) (hb : b = d) : Function.Injective (D.castHom ha hb).mapH := by
+  subst c d
+  exact fun x y h => (GComplex.Hom.mapH_id _ x).symm.trans (h.trans (GComplex.Hom.mapH_id _ y))
+
+/-- The normalization is automatically a quasi-isomorphism if it gives the
+original geometric gluing on cohomology (X 3982–3996). -/
+theorem MeridionalCutComparison.normalize_quasiIso {T : AnnularTheory k} {disk : Gl2DiskTheory k}
+    {geometry : AnnularComparison disk T} {irrep : ℕ × ℤ → ModuleCat k}
+    {cut : GeometricLabelCut T.core T.pure irrep} (c : MeridionalCutComparison k geometry cut)
+    (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
+    (hw : coreWinding P = coreWinding Q) :
+    (c.normalize P Q m hm hw).QuasiIso := by
+  have hg := geometry.glue_quasiIso P Q m hm hw
+  constructor
+  · intro x y h
+    exact hg.1 ((c.agrees P Q m hm hw x).trans (by rw [h, ← c.agrees]))
+  · intro y
+    let f := cut.extend.map (cut.power P) (cut.power Q)
+    let u := cut.glue.map (cut.extend.obj (cut.power P)) (cut.extend.obj (cut.power Q))
+    let t := T.Ann.castHom (cut.onPower P) (cut.onPower Q)
+    obtain ⟨x, hx⟩ := hg.2 (t.mapH (u.mapH (f.mapH y)))
+    exact ⟨x, (cut.extendPower _ Q).1 ((cut.gluePower _ Q).1
+      (castHom_injective k _ _ ((c.agrees P Q m hm hw x).symm.trans hx)))⟩
 
 /-- On the actual heart inclusion of an annular theory, the cut fiber of
 every shifted simple recovers the prescribed underlying irreducible. -/
