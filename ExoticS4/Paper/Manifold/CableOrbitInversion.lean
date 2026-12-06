@@ -1,5 +1,6 @@
 module
 
+public import ExoticS4.Paper.Manifold.PantsDegree
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
 import TauCeti.Analysis.Complex.Conformal.Moebius
@@ -488,7 +489,8 @@ private theorem cOrbitCoordinates_symm_re_gt (w : PuncturedDisc)
 
 /-- The actual B-node orbit circle is sent into the ordinary-puncture chart
 on the C side (X l.786–792). -/
-theorem swappedOrbitDisks_re_gt (z : BDisk) (hz : ‖z.val‖ = 121 / 64) :
+public theorem swappedOrbitDisks_re_gt (z : ↥(ball (0 : ℂ) (9 / 4) \ {1}))
+    (hz : ‖z.val‖ = 121 / 64) :
     1 < (swappedOrbitDisks z).val.re := by
   let w := bOrbitCoordinates z
   have hw : 3 / 5 < ‖w.val‖ := bOrbitCoordinates_norm_gt z hz
@@ -509,6 +511,131 @@ theorem swappedOrbitDisks_re_gt (z : BDisk) (hz : ‖z.val‖ = 121 / 64) :
     rw [radiusInversion_val, Complex.UnitDisc.puncturedPolar_apply_snd]
   rw [hrad]
   exact hm.trans hbound
+
+/-- Read the ordinary-chart bound in an equal orbit coordinate. -/
+public theorem swappedOrbitDisks_re_gt_of_eq (z : ↥(ball (0 : ℂ) (9 / 4) \ {1}))
+    {w : ℂ} (he : w = (swappedOrbitDisks z).val) (hz : ‖z.val‖ = 121 / 64) :
+    1 < w.re := by
+  subst w
+  exact swappedOrbitDisks_re_gt z hz
+
+private theorem phase_mul_div_ne_neg {z n d : ℂ} (hz : z ≠ 0)
+    (hn : 0 < n.re) (hd : 0 < d.re) :
+    PantsShear.phase (z * n / d) ≠ -PantsShear.phase z := by
+  have hdn : d ≠ 0 := by
+    intro he
+    simp [he] at hd
+  have hnn : n ≠ 0 := by
+    intro he
+    simp [he] at hn
+  let m := ‖z * n / d‖
+  have hm : 0 < m := norm_pos_iff.mpr (div_ne_zero (mul_ne_zero hz hnn) hdn)
+  have hz' : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  intro h
+  change z * n / d / (m : ℂ) = -(z / (‖z‖ : ℂ)) at h
+  have he : n * (‖z‖ : ℂ) = -((m : ℂ) * d) := by
+    field_simp [hdn, Complex.ofReal_ne_zero.mpr hm.ne',
+      Complex.ofReal_ne_zero.mpr hz'.ne'] at h
+    simpa only [mul_comm d (m : ℂ)] using h
+  have hr := congrArg Complex.re he
+  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, zero_mul,
+    Complex.neg_re] at hr
+  nlinarith [mul_pos hn hz', mul_pos hm hd]
+
+private theorem positive_factor_re {w : ℂ} (hw : ‖w‖ < 1) : 0 < (1 - w).re := by
+  rw [Complex.sub_re, Complex.one_re]
+  exact sub_pos.mpr ((Complex.re_le_norm w).trans_lt hw)
+
+private def bDirection : C(BDisk, Circle) :=
+  ⟨fun z ↦ (Complex.UnitDisc.puncturedPolar (bOrbitCoordinates z)).1,
+    (Complex.UnitDisc.puncturedPolar.continuous.comp bOrbitCoordinates.continuous).fst⟩
+
+private theorem coe_puncturedPolar_phase (z : PuncturedDisc) :
+    ((Complex.UnitDisc.puncturedPolar z).1 : ℂ) = PantsShear.phase z.val := by
+  rw [Complex.UnitDisc.puncturedPolar_apply_fst, Complex.real_smul, Complex.ofReal_inv,
+    PantsShear.phase, div_eq_mul_inv, mul_comm]
+
+private theorem puncturedDiscInversion_phase (z : PuncturedDisc) :
+    PantsShear.phase (puncturedDiscInversion z).val =
+      ((Complex.UnitDisc.puncturedPolar z).1 : ℂ)⁻¹ := by
+  rw [← coe_puncturedPolar_phase]
+  change ((Complex.UnitDisc.puncturedPolar (Complex.UnitDisc.puncturedPolar.symm
+    (((Homeomorph.inv Circle).prodCongr radiusInversion)
+      (Complex.UnitDisc.puncturedPolar z)))).1 : ℂ) = _
+  rw [Homeomorph.apply_symm_apply]
+  exact Circle.coe_inv _
+
+open scoped unitInterval in
+/-- On the B-node radius a negative orbit turn becomes a positive winding
+around the ordinary C puncture (X l.605, 786–792). -/
+public theorem degree_swappedOrbitDisks {z : ↥(ball (0 : ℂ) (9 / 4) \ {1})} {u v : Circle}
+    (γ : Path z z) (μ : Path u u) (ν : Path v v)
+    (hγ : ∀ t, (γ t).val = (121 / 64 : ℂ) * (μ t : ℂ))
+    (hν : ∀ t, (ν t : ℂ) = PantsShear.phase ((swappedOrbitDisks (γ t)).val - 2)) :
+    Circle.degree ν = -Circle.degree μ := by
+  let β := γ.map bDirection.continuous
+  have hβ : Circle.degree β = Circle.degree μ := by
+    apply Circle.degree_eq_of_forall_ne_neg
+    intro t h
+    let x := (γ t).val
+    have hxnorm : ‖x‖ = 121 / 64 := by
+      change ‖(γ t).val‖ = _
+      rw [hγ, norm_mul, Circle.norm_coe, mul_one]
+      norm_num [norm_div, Complex.norm_ofNat]
+    have hx : x ≠ 0 := norm_pos_iff.mp (by rw [hxnorm]; norm_num)
+    have hc : ((β t : Circle) : ℂ) = PantsShear.phase (bOrbitCoordinates (γ t)).val :=
+      coe_puncturedPolar_phase _
+    have hphase : PantsShear.phase x = μ t := by
+      change PantsShear.phase (γ t).val = _
+      rw [hγ]
+      simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using
+        PantsShear.phase_pos_mul (by norm_num : (0 : ℝ) < 121 / 64) (μ t)
+    have hn : 0 < (((4 / 9 : ℂ) * (1 - x⁻¹))).re := by
+      have hsmall : ‖x⁻¹‖ < 1 := by rw [norm_inv, hxnorm]; norm_num
+      have hpos := positive_factor_re hsmall
+      rw [show (4 / 9 : ℂ) = ((4 / 9 : ℝ) : ℂ) by norm_num]
+      rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+      positivity
+    have hd : 0 < (1 - (16 / 81 : ℂ) * x).re := by
+      apply positive_factor_re
+      rw [norm_mul, hxnorm]
+      norm_num [norm_div, Complex.norm_ofNat]
+    have hb : (bOrbitCoordinates (γ t)).val =
+        x * ((4 / 9 : ℂ) * (1 - x⁻¹)) / (1 - (16 / 81 : ℂ) * x) := by
+      rw [bOrbitCoordinates_val]
+      congr 1
+      change (4 / 9 : ℂ) * (x - 1) = _
+      field_simp [hx]
+    exact (phase_mul_div_ne_neg hx hn hd) (by
+      rw [← hb, ← hc, hphase]
+      exact congrArg (fun c : Circle ↦ (c : ℂ)) h)
+  have hνβ : Circle.degree ν = Circle.degree β.inv := by
+    apply Circle.degree_eq_of_forall_ne_neg
+    intro t h
+    let w := puncturedDiscInversion (bOrbitCoordinates (γ t))
+    have hw : w.val ≠ 0 := fun he ↦ w.property.2 (Set.mem_singleton_iff.mpr he)
+    have hwNorm : ‖w.val‖ < 1 := mem_ball_zero_iff.mp w.property.1
+    have hsmall : ‖(2 / 3 : ℂ) * w.val‖ < 1 := by
+      rw [norm_mul]
+      norm_num [norm_div, Complex.norm_ofNat]
+      nlinarith
+    have hd := positive_factor_re (w := -((2 / 3 : ℂ) * w.val))
+      (by rw [norm_neg]; exact hsmall)
+    rw [sub_neg_eq_add] at hd
+    have hden : 1 + (2 / 3 : ℂ) * w.val ≠ 0 := by
+      intro he
+      simp [he] at hd
+    have hv : (swappedOrbitDisks (γ t)).val - 2 =
+        w.val * (5 / 6 : ℂ) / (1 + (2 / 3 : ℂ) * w.val) := by
+      change (cOrbitCoordinates.symm w).val - 2 = _
+      rw [cOrbitCoordinates_symm_val]
+      apply (eq_div_iff hden).mpr
+      rw [sub_mul, div_mul_cancel₀ _ hden]
+      ring
+    exact (phase_mul_div_ne_neg hw (by norm_num : (0 : ℝ) < (5 / 6 : ℂ).re) hd) (by
+      rw [← hv, ← hν, puncturedDiscInversion_phase]
+      exact congrArg (fun c : Circle ↦ (c : ℂ)) h)
+  rw [hνβ, Circle.degree_inv, hβ]
 
 end
 

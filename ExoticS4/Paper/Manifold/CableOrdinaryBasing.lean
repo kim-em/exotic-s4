@@ -406,7 +406,8 @@ private def orbitTowardY : Path middleOrbit yOrbit :=
 private def orbitYCircle : Path yOrbit yOrbit :=
   liftHole (hf := yOrbit_gt) (hg := yOrbit_gt) cYCircle cYCircle_orbit
 
-private theorem degree_orbitYCircle : Circle.degree (orbitYCircle.map holeDirection.continuous) = 1 := by
+private theorem degree_orbitYCircle :
+    Circle.degree (orbitYCircle.map holeDirection.continuous) = 1 := by
   let i : Circle := ⟨Complex.I, by simp [Submonoid.unitSphere]⟩
   rw [← Circle.degree_expLoop]
   have hd : Circle.degree ((Path.refl i).mul Circle.expLoop) = Circle.degree Circle.expLoop := by
@@ -447,7 +448,8 @@ private theorem cFiberSection_hole (f : CInnerFiber) (hf : 1 < (cOrbit f).re) :
   rw [← hα] at hz
   exact mul_left_cancel₀ (pow_ne_zero _ (cTransverse_nonzero f)) hz
 
-private theorem intoCone (f : CInnerFiber) (hf : (cOrbit f).re < 2) : cFiberSection f ∈ coneSide := by
+private theorem intoCone (f : CInnerFiber) (hf : (cOrbit f).re < 2) :
+    cFiberSection f ∈ coneSide := by
   exact mem_coneSide_of_bounds (by simpa only [cFiberSection_orbit, sub_sub,
     one_add_one_eq_two] using f.property.2) (by simpa only [cFiberSection_orbit, cOrbit] using hf)
 
@@ -459,7 +461,8 @@ private theorem middleOrbit_left : middleOrbit.val.re < 2 := by
   rw [cConnector_orbit_re]
   norm_num
 
-private abbrev midSection := holeInclusion (middleOrbit, middlePhase)
+/-- A common point in the overlap of the cone and ordinary charts. -/
+abbrev midSection := holeInclusion (middleOrbit, middlePhase)
 private abbrev midCone : coneSide := ⟨midSection,
   holeInclusion_mem_coneSide middleOrbit middleOrbit_left middlePhase⟩
 
@@ -505,7 +508,8 @@ private theorem degree_coneQ : Circle.degree (coneQLoop.map conePhase.continuous
     Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_one]
   ring
 
-private def sectionTowardMiddle : Path cCornerMark midSection :=
+/-- The marked connector to the common point of the cone and ordinary charts. -/
+def sectionTowardMiddle : Path cCornerMark midSection :=
   coneTowardMiddle.map continuous_subtypeVal
 
 private abbrev midConeLoop :=
@@ -581,8 +585,10 @@ theorem cCornerSection_generate :
   have h := cableSection_generate_at middleOrbit middleOrbit_left middlePhase midConeLoop
     midHoleLoop hq hy
   let e := (PathGroup.conjPath sectionTowardMiddle)
-  have hq' : e (pathClass (midConeLoop.map
-      (ContinuousMap.subtypeVal (coneSide : Set Section)).continuous)) = pathClass cCornerQLoop := by
+  have hq' :
+      e (pathClass (midConeLoop.map
+        (ContinuousMap.subtypeVal (coneSide : Set Section)).continuous)) =
+          pathClass cCornerQLoop := by
     let q : Path midSection midSection := midConeLoop.map continuous_subtypeVal
     have hmap : q = sectionTowardMiddle.symm.trans (cCornerQLoop.trans sectionTowardMiddle) := by
       dsimp only [q, midConeLoop, sectionTowardMiddle]
@@ -616,6 +622,75 @@ theorem cCommonApproach_range :
   rw [MonoidHom.map_closure, ← MonoidHom.range_eq_map] at h
   simpa only [Set.image_insert_eq, Set.image_singleton, m, MonoidHom.comp_apply,
     MulEquiv.coe_toMonoidHom, cCornerQLoop_basing, cCornerYLoop_basing, Pi1.seamJ] using h.symm
+
+private def midRegular := inverseRegularTurn middleOrbit middlePhase
+
+private def midConeRegular : Path midCone midCone :=
+  ⟨⟨fun t ↦ ⟨midRegular t, mem_coneSide_of_bounds (midRegular t).property.1 (by
+        change (sectionOrbit (holeInclusion (middleOrbit, _)).val).re < 2
+        rw [holeInclusion_orbit]
+        exact middleOrbit_left)⟩, midRegular.continuous.subtype_mk _⟩,
+    Subtype.ext midRegular.source, Subtype.ext midRegular.target⟩
+
+private theorem midRegular_basing :
+    PathGroup.conjPath sectionTowardMiddle (pathClass midRegular) =
+      pathClass cCornerQLoop ^ 2 := by
+  have hq : Circle.degree (midConeLoop.map conePhase.continuous) = 1 := by
+    rw [Path.map_trans, Path.map_trans, ← Path.map_symm, Circle.degree_symm_trans_trans]
+    exact degree_coneQ
+  have hr : Circle.degree (midConeRegular.map conePhase.continuous) = 2 :=
+    degree_inverseRegularTurn middleOrbit middleOrbit_left middlePhase midConeRegular (fun _ ↦ rfl)
+  have h : pathClass midConeRegular = pathClass (midConeLoop.trans midConeLoop) := by
+    apply coneSide_class_eq_of_degree
+    rw [hr, Path.map_trans, Circle.degree_trans, hq]
+    norm_num
+  let f : C(coneSide, Section) := ContinuousMap.subtypeVal _
+  let m := (PathGroup.conjPath sectionTowardMiddle).toMonoidHom.comp (PathGroup.map f midCone)
+  have he := congrArg m h
+  change PathGroup.conjPath sectionTowardMiddle (PathGroup.map f midCone
+    (pathClass midConeRegular)) = PathGroup.conjPath sectionTowardMiddle
+      (PathGroup.map f midCone (pathClass (midConeLoop.trans midConeLoop))) at he
+  rw [PathGroup.map_pathClass, PathGroup.map_pathClass, Path.map_trans] at he
+  have hloop : midConeLoop.map f.continuous =
+    sectionTowardMiddle.symm.trans (cCornerQLoop.trans sectionTowardMiddle) := by
+    dsimp only [midConeLoop, sectionTowardMiddle]
+    rw [Path.map_trans, Path.map_trans, ← Path.map_symm]
+    rfl
+  have hclass : pathClass (midConeLoop.map f.continuous) =
+      (PathGroup.conjPath sectionTowardMiddle).symm (pathClass cCornerQLoop) := by
+    rw [hloop]
+    exact (pathClass_eq (Path.Homotopic.trans_assoc _ _ _).symm).trans
+      (PathGroup.conjPath_symm_pathClass sectionTowardMiddle cCornerQLoop).symm
+  change PathGroup.conjPath sectionTowardMiddle (pathClass midRegular) = _
+  rw [pathClass_trans, hclass] at he
+  let e := PathGroup.conjPath sectionTowardMiddle
+  have hrhs : e (e.symm (pathClass cCornerQLoop) * e.symm (pathClass cCornerQLoop)) =
+      pathClass cCornerQLoop ^ 2 := by
+    rw [map_mul, MulEquiv.apply_symm_apply, pow_two]
+  exact he.trans hrhs
+
+/-- The shared C marking also lies in the ordinary-end chart. -/
+theorem midSection_in_holeSide : midSection ∈ holeSide :=
+  holeInclusion_mem_holeSide middleOrbit middlePhase
+
+/-- Positive turns in both ordinary coordinates give y times the inverse
+regular fiber at the original common C approach (X l.790–792). -/
+theorem cOrdinarySlope (γ : Path midSection midSection) (hγ : ∀ t, γ t ∈ holeSide)
+    (h₁ : Circle.degree ((ordinaryLiftLoop midSection_in_holeSide γ hγ).map
+      ordinaryDirection.continuous) = 1)
+    (h₂ : Circle.degree ((ordinaryLiftLoop midSection_in_holeSide γ hγ).map
+      ordinaryPhase.continuous) = 1) :
+    PathGroup.conjPath sectionTowardMiddle (pathClass γ) =
+      pathClass cCornerYLoop * pathClass cCornerQLoop ^ 2 := by
+  have hy : Circle.degree (midHoleLoop.map holeDirection.continuous) = 1 :=
+    (degree_basedLoop_map orbitTowardY orbitYCircle holeDirection).trans degree_orbitYCircle
+  have h := holeSide_signed_slope middleOrbit middlePhase midHoleLoop hy
+    (ordinaryLiftLoop midSection_in_holeSide γ hγ) h₁ h₂
+  change pathClass γ = pathClass midSectionY * pathClass midRegular at h
+  let e := PathGroup.conjPath sectionTowardMiddle
+  calc e (pathClass γ) = e (pathClass midSectionY) * e (pathClass midRegular) :=
+          (congrArg e h).trans (map_mul e _ _)
+       _ = _ := congrArg₂ (· * ·) midSectionY_basing midRegular_basing
 
 end
 
