@@ -263,7 +263,8 @@ private def planePath (T : ThomModel) (j : ℕ) :
 private def planeLift (T : ThomModel) (j : ℕ) : FramedLift T (planeSurface j) where
   collapse := planeCollapse T j
   tube := ⋃ i : Fin j, tubeAt T i
-  isOpen_tube := isOpen_iUnion fun i => (TorusPairDisk.lift T).isOpen_tube.preimage (shift i).continuous
+  isOpen_tube := isOpen_iUnion fun i =>
+    (TorusPairDisk.lift T).isOpen_tube.preimage (shift i).continuous
   carrier_subset := by
     intro z hz
     change z ∈ torusPoints j at hz
@@ -320,7 +321,8 @@ private theorem placedCoord_apply {X : ClosedSmooth4} (cap : TorusCap X) (j : �
     placedCoord cap j ⟨cap.ι p, hp⟩ = p.2 := by
   simp [placedCoord]
 
-private theorem carrier_subset_placed {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) :
+private theorem carrier_subset_placed {X : ClosedSmooth4}
+    (cap : TorusCap X) (T : ThomModel) (j : ℕ) :
     (torusSurface cap.ι j).carrier ⊆ placed cap j := by
   rintro _ ⟨p, ⟨_, hp⟩, rfl⟩
   obtain ⟨i, hi⟩ := mem_iUnion.mp (carrier_eq_union ▸ hp)
@@ -390,7 +392,8 @@ def placedLift {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) 
     rw [FramedLift.recast_path]
     exact planeLift_path_off T j t (placedCoord cap j x)
       (fun h => hx (placedCoord_inside cap j x h))
-  let L := FramedLift.extendVacuum (isClosed_placed cap j) (carrier_subset_placed cap T j) Q hTube hPath
+  let L := FramedLift.extendVacuum (isClosed_placed cap j)
+    (carrier_subset_placed cap T j) Q hTube hPath
   refine ⟨L, ?_, ?_⟩
   · rintro _ ⟨x, _, rfl⟩
     exact placed_subset_range cap j x.property

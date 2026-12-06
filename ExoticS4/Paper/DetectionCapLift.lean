@@ -42,8 +42,12 @@ def CapLift.ofPolygonPairs (E : ClosedEvaluation k L K.X K.o K.cutY) (j : ℕ) :
     off x (supported.property.1 hx)
   have constantPath (z : unitInterval × K.cutY.Face) : tangle.lift.path z = E.thom.zero :=
     supported.property.2 z.1 z.2.val (off z.2)
-  exact ⟨lift, fun _ hx => supported.property.1 hx,
-    fun t x hx => supported.property.2 t x.val hx, transverse, congrArg E.face.obj (tangle.eq_empty_of_constant emptySurface emptyTube constantPath)⟩
+  exact {
+    lift := lift
+    tube_cap := fun _ hx => supported.property.1 hx
+    path_cap := fun t x hx => supported.property.2 t x.val hx
+    transverse := transverse
+    vacuum := congrArg E.face.obj (tangle.eq_empty_of_constant emptySurface emptyTube constantPath) }
 
 /-- The current integer sequence of polygon parallels cannot be supported in
 the image of the closed radius-one disk used by `capExterior`. At (j=1)
