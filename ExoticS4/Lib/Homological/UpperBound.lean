@@ -53,67 +53,67 @@ private theorem cycleSubcomplex_d (A : GComplex k) : (cycleSubcomplex A).complex
 
 /-- The cohomology of a bigraded complex as a chain complex with zero
 differential (X l.5862–5864). -/
-@[expose] def cohomologyComplex (A : GComplex k) : GComplex k := (boundarySubcomplex A).quotient
+@[expose] def quotientCohomologyComplex (A : GComplex k) : GComplex k := (boundarySubcomplex A).quotient
 
-theorem cohomologyComplex_d (A : GComplex k) : A.cohomologyComplex.d = 0 :=
+theorem quotientCohomologyComplex_d (A : GComplex k) : A.quotientCohomologyComplex.d = 0 :=
   LinearMap.ext ((boundarySubcomplex A).carrier.mkQ_surjective.forall.2 fun x =>
     congrArg (boundarySubcomplex A).carrier.mkQ
       (LinearMap.congr_fun (cycleSubcomplex_d A) x) |>.trans (map_zero _))
 
-theorem cohomologyComplex_deg (A : GComplex k) (h q : ℤ) :
-    A.cohomologyComplex.deg h q = A.Hdeg h q := rfl
+theorem quotientCohomologyComplex_deg (A : GComplex k) (h q : ℤ) :
+    A.quotientCohomologyComplex.deg h q = A.Hdeg h q := rfl
 
 private def cycleSection (A : GComplex k) :
-    A.cohomologyComplex.V →ₗ[k] (cycleSubcomplex A).complex.V :=
+    A.quotientCohomologyComplex.V →ₗ[k] (cycleSubcomplex A).complex.V :=
   ((boundarySubcomplex A).carrier.mkQ.exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr (boundarySubcomplex A).carrier.mkQ_surjective)).choose
 
-private theorem cycleSection_apply (A : GComplex k) (x : A.cohomologyComplex.V) :
+private theorem cycleSection_apply (A : GComplex k) (x : A.quotientCohomologyComplex.V) :
     (boundarySubcomplex A).quotientMap.f (cycleSection A x) = x :=
   LinearMap.congr_fun ((boundarySubcomplex A).carrier.mkQ.exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr (boundarySubcomplex A).carrier.mkQ_surjective)).choose_spec x
 
 private def cohomologyToCycles (A : GComplex k) :
-    Hom A.cohomologyComplex (cycleSubcomplex A).complex where
+    Hom A.quotientCohomologyComplex (cycleSubcomplex A).complex where
   f := homogeneousPart (cycleSection A) 0 0
-  comm := by rw [cycleSubcomplex_d, cohomologyComplex_d, LinearMap.comp_zero, LinearMap.zero_comp]
+  comm := by rw [cycleSubcomplex_d, quotientCohomologyComplex_d, LinearMap.comp_zero, LinearMap.zero_comp]
   deg_le := fun h q x hx => by
     change homogeneousPart (cycleSection A) 0 0 x ∈ (cycleSubcomplex A).complex.deg h q
     simpa only [add_zero] using homogeneousPart_mem (cycleSection A) 0 0 hx
 
-private theorem cohomologyToCycles_apply (A : GComplex k) (x : A.cohomologyComplex.V) :
+private theorem cohomologyToCycles_apply (A : GComplex k) (x : A.quotientCohomologyComplex.V) :
     (boundarySubcomplex A).quotientMap.f ((cohomologyToCycles A).f x) = x := by
   let Q := (boundarySubcomplex A).quotientMap
   suffices h : Q.f ∘ₗ (cohomologyToCycles A).f = LinearMap.id from LinearMap.congr_fun h x
-  refine A.cohomologyComplex.hom_ext fun h q y hy => ?_
+  refine A.quotientCohomologyComplex.hom_ext fun h q y hy => ?_
   change Q.f (homogeneousPart (cycleSection A) 0 0 y) = y
   rw [homogeneousPart_apply (cycleSection A) 0 0 hy, add_zero, add_zero, Q.proj_apply]
-  exact (congrArg (A.cohomologyComplex.proj (h, q)) (cycleSection_apply A y)).trans
-    (A.cohomologyComplex.proj_of_mem (h, q) hy)
+  exact (congrArg (A.quotientCohomologyComplex.proj (h, q)) (cycleSection_apply A y)).trans
+    (A.quotientCohomologyComplex.proj_of_mem (h, q) hy)
 
-private def embedCohomology (A : GComplex k) : Hom A.cohomologyComplex A :=
+private def embedCohomology (A : GComplex k) : Hom A.quotientCohomologyComplex A :=
   (cycleSubcomplex A).incl.comp (cohomologyToCycles A)
 
-private theorem embedCohomology_cls (A : GComplex k) (x : A.cohomologyComplex.V)
-    (hx : A.cohomologyComplex.d x = 0) :
-    (embedCohomology A).mapH (A.cohomologyComplex.cls x hx) = x :=
+private theorem embedCohomology_cls (A : GComplex k) (x : A.quotientCohomologyComplex.V)
+    (hx : A.quotientCohomologyComplex.d x = 0) :
+    (embedCohomology A).mapH (A.quotientCohomologyComplex.cls x hx) = x :=
   ((embedCohomology A).mapH_cls x hx).trans (cohomologyToCycles_apply A x)
 
 private theorem embedCohomology_quasiIso (A : GComplex k) : (embedCohomology A).QuasiIso := by
   constructor
   · intro ξ η he
-    obtain ⟨x, hx, rfl⟩ := A.cohomologyComplex.exists_cls ξ
-    obtain ⟨y, hy, rfl⟩ := A.cohomologyComplex.exists_cls η
+    obtain ⟨x, hx, rfl⟩ := A.quotientCohomologyComplex.exists_cls ξ
+    obtain ⟨y, hy, rfl⟩ := A.quotientCohomologyComplex.exists_cls η
     rw [embedCohomology_cls, embedCohomology_cls] at he
     subst y
     rfl
   · intro ξ
-    have hξ : A.cohomologyComplex.d ξ = 0 := LinearMap.congr_fun (cohomologyComplex_d A) ξ
-    exact ⟨A.cohomologyComplex.cls ξ hξ, embedCohomology_cls A ξ hξ⟩
+    have hξ : A.quotientCohomologyComplex.d ξ = 0 := LinearMap.congr_fun (quotientCohomologyComplex_d A) ξ
+    exact ⟨A.quotientCohomologyComplex.cls ξ hξ, embedCohomology_cls A ξ hξ⟩
 
 /-- A complex over a field has a bigraded deformation retract onto its cohomology. -/
-def cohomologyRetract (A : GComplex k) : DeformationRetract A A.cohomologyComplex :=
-  .ofQuasiIsoFromZero (embedCohomology A) (embedCohomology_quasiIso A) (cohomologyComplex_d A)
+def cohomologyRetract (A : GComplex k) : DeformationRetract A A.quotientCohomologyComplex :=
+  .ofQuasiIsoFromZero (embedCohomology A) (embedCohomology_quasiIso A) (quotientCohomologyComplex_d A)
 
 
 variable {A A' B B' : GComplex k}
@@ -230,14 +230,14 @@ theorem CohHLE.tensor {a b : ℤ} (hA : A.CohHLE a) (hB : B.CohHLE b) :
   intro h q hh x hx hd
   let r := cohomologyRetract A
   let s := cohomologyRetract B
-  have hdeg : (A.cohomologyComplex.tensor B.cohomologyComplex).deg h q = ⊥ := by
+  have hdeg : (A.quotientCohomologyComplex.tensor B.quotientCohomologyComplex).deg h q = ⊥ := by
     rw [eq_bot_iff]
     refine tensorDeg_le _ _ fun i j u v hu hv => ?_
     by_cases hi : a < i
-    · rw [cohomologyComplex_deg, hA i j hi, Submodule.mem_bot] at hu
+    · rw [quotientCohomologyComplex_deg, hA i j hi, Submodule.mem_bot] at hu
       simp [hu]
     · have hj : b < h - i := by omega
-      rw [cohomologyComplex_deg, hB (h - i) (q - j) hj, Submodule.mem_bot] at hv
+      rw [quotientCohomologyComplex_deg, hB (h - i) (q - j) hj, Submodule.mem_bot] at hv
       simp [hv]
   have hp := (r.project.tensorMap s.project).map_mem_deg hx
   rw [hdeg, Submodule.mem_bot] at hp
