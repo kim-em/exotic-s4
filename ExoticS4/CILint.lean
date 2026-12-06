@@ -286,8 +286,11 @@ import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 import ExoticS4.Lib.Gluing.SweepAlgebra.Crossing
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.Pole
 import ExoticS4.Lib.Gluing.SweepAlgebra.PolynomialComparison
+import ExoticS4.Lib.Gluing.SweepAlgebra.SignedBend
 import ExoticS4.Lib.Gluing.SweepAlgebra.Trace
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
