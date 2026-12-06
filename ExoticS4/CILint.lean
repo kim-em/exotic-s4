@@ -1159,10 +1159,12 @@ import ExoticS4.Paper.Handles.CleavedSkeleta
 import ExoticS4.Paper.Handles.ConstantCuffDensity
 import ExoticS4.Paper.Handles.CuffClosureLifts
 import ExoticS4.Paper.Handles.CuffCongruence
+import ExoticS4.Paper.Handles.CuffConstantJet
 import ExoticS4.Paper.Handles.CuffFiberDescent
 import ExoticS4.Paper.Handles.CuffFirstCoefficient
 import ExoticS4.Paper.Handles.CuffJetLeading
 import ExoticS4.Paper.Handles.CuffKernelSplitting
+import ExoticS4.Paper.Handles.CuffMarkedConstantJet
 import ExoticS4.Paper.Handles.CuffMarking
 import ExoticS4.Paper.Handles.JetTelescope
 import ExoticS4.Paper.Handles.MarkedDisk
