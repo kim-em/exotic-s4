@@ -356,8 +356,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
    nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
    trivial external word (X l.878–884, 959–963). The group isomorphism between these
-   models therefore cannot identify the external cuffs. The geometric product-bar
-   instance and the geometric knot-bar instances, including `K(1)`, remain open.
+   models therefore cannot identify the external cuffs. `ProductBarTorus.lean` constructs the
+   smooth product interior `((S¹ × S¹) ∖ {(-1, -1)}) × ℝ` and computes its actual path-order
+   fundamental group using the cover by the two open cylinders. The positive coordinate
+   circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
+   boundary with the commutator of this basis and moves it by a based radial homotopy to
+   a small square around the puncture. The collared genus-two end of the product bar
+   and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
