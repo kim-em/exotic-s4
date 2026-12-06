@@ -166,7 +166,7 @@ theorem MorseBranchKernelRegular.eventually_no_distinct_morseSheet {A : FlagFami
 five equations have full rank and the height Hessian is non-null on the
 kernel at critical branches. Local isolation, off-diagonal closedness and
 collision exclusion are conclusions of the argument (F l.599–601). -/
-theorem finite_distinct_morseSheetIncidence [T2Space M] (A : FlagFamily M)
+theorem finite_distinct_morseSheetIncidence (A : FlagFamily M)
     {K : Set (ℝ × (Fin 2 → M))} (hK : IsCompact K)
     (hr : ∀ q ∈ K, q ∈ A.morseSheetIncidence → q.2 1 ≠ q.2 0 →
       A.IsRegularMorseSheetPassage q.1 q.2)
