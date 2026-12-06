@@ -115,48 +115,26 @@ the first two".)
 **Step 2: the middle term.** `r = a_{g,n} ⊗ 1 - 1 ⊗ a_{g,n}` acts locally nilpotently on
 `H^* C(a, b)` by (I1).
 
-**Step 3: the bar term.** Filter the bar complex of `T(a, b)` by length. Over the field `k`
-the first page is the bar complex of the cohomology categories, on which the symbols act
-through the ordinary module actions (F l.3018-3024). On the second page the two actions of
-a symbol of an interior vertex `c` (target action on the factor before `c`, source action on
-the factor after `c`) agree, because the bar differential balances them. Hence on the second
-page
+**Step 3: the bar term.** Apply the factor clause of F:5.1 (F l.3001-3009) to a prime
+`p` supporting the bar over the exterior ring. For the resulting string prime `q`, each
+contraction to an adjacent pair of symbol rings supports that Hom factor. By (I1) the
+difference across each edge belongs to this contraction. Sum the images of the differences
+in the string ring. The interior terms cancel, so the exterior difference belongs to
+`q ∩ (S_a ⊗ S_b) ⊆ p`. Together with Steps 1 and 2 this proves (b). The two-sided
+bar uses the diagonal of each interior symbol ring in the cohomology category
+(F l.3010-3033). The face composing two arrows changes the individual edges of the string.
 
-`r = Σ_j (L_j - R_j)`,
-
-the sum over the Hom factors of a string `a → c_0 → ⋯ → c_m → b` of the difference of the two
-end actions of `a_{g,n}` on that factor. Each `L_j - R_j` is locally nilpotent on the first
-page by (I1) applied to `H^* C(c_j, c_{j+1})`, these operators commute (I1), and they commute
-with the bar differential up to the identification just made. On a fixed element of the first
-page, which is a finite sum of pure tensors in finitely many strings, a power of each
-`L_j - R_j` vanishes, so a power of the sum vanishes (`locallyNilpotent_add` in
-`Lib/Algebra/Toolkit.lean`). So `r` is locally nilpotent on the second page, hence on the
-final page, hence on the graded pieces of the length filtration of `H^* T(a, b)`. The length
-filtration is increasing, exhaustive and starts at length zero, so `r` is locally nilpotent on
-`H^* T(a, b)` (`locallyNilpotent_of_filtration`). Convergence is not an issue: every cycle
-has finite length (X l.2076-2077, F l.3040-3047), and the argument is elementwise.
-
-This proves (b).
-
-**Step 4: Kan-extended coefficients.** Let `M` be a cap module on `C` and `b` geometric. The
-same triangle paired with `M` (X l.2227-2228) gives
-
-`M ⊗^L_C T(-, b) → M(b) → (Lan_π M)(πb)`,
-
-a triangle of modules over `S_b` (and over the symbols of any further exterior argument of
-`M`). Let `r = a_{g,n} - a_{h,n} ∈ S_b` be one of the differences of (I2), for instance `g, h`
-freely homotopic after compressing a belt. On `H^* M(b)` it is locally nilpotent by (I2).
-On the bar term, on the second page of the length filtration, write along a string
-`c → c_0 → ⋯ → b` with `M` evaluated at `c`:
-
-`a_{g,n}(b) - a_{h,n}(b) = [a_{g,n}(b) - a_{g,n}(c)] + [a_{g,n}(c) - a_{h,n}(c)] + [a_{h,n}(c) - a_{h,n}(b)]`.
-
-The outer brackets are sums of end differences on Hom factors, locally nilpotent by (I1).
-The middle bracket acts on `H^* M(c)` and is locally nilpotent by (I2) at the argument `c`.
-All terms commute. As in Step 3 the sum is locally nilpotent on the bar term, and by
-`locallyNilpotent_of_exact` on `H^* (Lan_π M)(πb)`. For the comparison of two different
-exterior arguments of `G_-` (a slot and a page, X l.2085-2088) the same computation applies
-with the middle bracket the `T² × I` comparison of (I2)(1). This proves (c).
+**Step 4: Kan-extended coefficients.** Pair the triangle with a covariant cap module `M`
+and evaluate at `b`. By co-Yoneda the first term is the bar of `M` restricted to the
+smaller generators with `C(-, b)`. The second is `M(b)`, and the third is
+`(Lan_π M)(πb)`. For a belt comparison, (I2) supplies the equation on `H M(b)`.
+In the bar case F:5.1 supplies a string starting at a smaller geometric index `c`:
+the cap-factor contraction supports `H M(c)` and the arrow contractions support their
+respective Homs. Transport both words from `b` to `c` by (I1), use (I2) at `c`, and
+contract the resulting exterior relation to `p`. For two exterior arguments use the
+product-torus comparison of (I2)(1) at the cap factor. This gives (c). The exterior
+actions on both triangles and the ring maps for both contractions are spelled out in
+[the S3 proof](spikes/S3.md).
 
 **What Step 4 requires of F:5.2.** (I2) is needed at *every* geometric argument `c`, including
 those of smaller width in `C'`, and with the pole bounds of `c`. F:5.2 is stated in that
@@ -167,7 +145,7 @@ generality ("At a geometric boundary argument of a cap").
 In `Q` every object of `C'` is zero, so the `Q`-sewing is computed on strings of generators of
 width tuple exactly `w`. At each such vertex `θ = a_{γ,-m_i}` is invertible up to shift (I4).
 The symbol ring at these vertices is taken to be `S_a[θ^{-1}]`, mapping to `H^* End_Q(πa)`
-("Include the inverse as a symbol in the quotient", X l.2235). `θ^{-1}` is homogeneous of
+("Include the inverse as a symbol in the quotient", X l.2237). `θ^{-1}` is homogeneous of
 degree `m_i`, so the grading and the homogeneous-core argument are unaffected.
 
 Suppose the cohomology of the `Q`-sewing is nonzero. Its support over the exterior ring `S`
@@ -179,8 +157,8 @@ matched peripheral page readings at `q` (X l.2221-2222). So `θ ∈ q`. But `θ`
 ring of which `q` is a prime. Contradiction; the cofibre is acyclic. The logical skeleton is
 `subsingleton_of_forall_exists_comap_le`.
 
-**The warning about supports.** It would not be enough to know that `θ` acts invertibly on
-the cohomology `M` of the `Q`-sewing and that `θ` lies in every prime of `Supp M`. Example:
+**The warning about supports.** An element acting invertibly on a module can belong to
+a prime of its support. For example, take
 `M = k(θ)` over `k[θ]`; `θ` acts invertibly, and `M_{(θ)} = k(θ) ≠ 0`, so `(θ) ∈ Supp M`
 contains `θ`. Ordinary localization support sees primes at which the residue fibre vanishes.
 The paper's device avoids this: the regularity conclusion is drawn at the common point `q`,
@@ -357,14 +335,11 @@ paper beyond that sentence.
 
 ## 6. What does not yet hold up, or is not in the text
 
-1. **X l.2238-2240 (persistence) is correct but is not a proof as written.** The three
-   sentences do not say that the comparisons are needed as local nilpotence on
-   `H^* Q(a, b)` and on the Kan-extended coefficients, nor that F:5.2 is used at arguments of
-   smaller width. Section 2.2 supplies the argument. It depends on the identification of the
-   two interior symbol actions on the second page of the length filtration (Step 3), which is
-   the content of the first half of the proof of F:5.1 (F l.3013-3024) and has to be proved
-   for symbols that act only on cohomology.
-2. **X l.2233-2235, "Include the inverse as a symbol in the quotient", is essential and easy
+1. **X l.2238-2242 (persistence).** F:5.1 supplies one prime supporting all the factors
+   after contraction. Section 2.2 applies the Hom comparisons at its edge contractions and
+   F:5.2 at the smaller-width cap argument. The many-object dg support lemma remains to be
+   formalized. [S3 proof](spikes/S3.md)
+2. **X l.2237, "Include the inverse as a symbol in the quotient", is essential and easy
    to lose.** Without it the final contradiction is invalid for localization support
    (Section 2.3, with a counterexample).
 3. **X l.2130-2138 (realization) holds up** with the proof of Section 3.3. It uses a
