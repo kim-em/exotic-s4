@@ -103,8 +103,8 @@ private def checkSteps (r : Bool) : List Step → List (Fin 20) → Bool
   | s :: ss, known =>
       known.contains s.known && (s.check r && checkSteps r ss (s.next :: known))
 
-set_option maxHeartbeats 0 in
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 0 in
 -- Normalize the selected chain equations and check the eighteen multipliers together.
 private theorem checkSteps_true (r : Bool) : checkSteps r (steps r) [0, 10] = true := by
   cases r <;> decide +kernel
@@ -120,8 +120,8 @@ private def checkComparisons (r : Bool) (x : State) : Bool :=
       resolutions.all fun b => testComparison r x y b == 0
     else true
 
-set_option maxHeartbeats 0 in
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 0 in
 -- Check all target summands and all boundary colourings for each source summand.
 private theorem checkComparisons_true (r : Bool) (i : Fin 9) :
     checkComparisons r (states.get (i.cast states_length.symm)) = true := by

@@ -50,7 +50,10 @@ A coefficient of quantum degree `d` is expressed in units of
 formulas have Gaussian-integer coefficients with imaginary unit
 `r(true)/r(false)`. The interpretation and the agreement of the cut and
 circle colourings with the actual resolution webs are in
-`R3CoefficientCoordinates.lean`. The full identification of arbitrary
+`R3CoefficientCoordinates.lean`. The finite colourings detect all entries
+of a supported foam matrix, and the three mixed signed cube edges agree
+with the finite saddle formula before circle splitting, using [#619](https://github.com/kim-em/exotic-s4/pull/619).
+The full identification of arbitrary
 normalized foam chain maps with the finite matching coefficient vectors
 is still needed. `R3HalfStatePhase.lean` gives the RII phase product if
 the two placed half-states read these active bits and a common spectator
@@ -82,3 +85,6 @@ readings. This identifies the signed product reading for that clip. The
 moving-pole collar argument at F lines 590–598 also requires identifying the
 actual general meridional movie with the K.7 front/reversed-back loop;
 the frame-only comparison does not provide that geometric identification.
+The GM.4 cut consumer composes the two signed readings through a common
+middle chart, with the geometric identification of each reading as an
+explicit input ([#682](https://github.com/kim-em/exotic-s4/pull/682)).
