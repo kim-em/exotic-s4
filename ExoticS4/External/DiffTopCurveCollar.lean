@@ -44,13 +44,36 @@ abbrev NeatCurve.FixedEnds (ref : NeatCurve M N) :=
 espaces de plongements* (1961), II §5, p. 331 Corollaire 3 and p. 337 Proposition 9,
 as stated in Kosanović–Teichner, *A space level light bulb theorem in all dimensions*,
 Proposition 2.10 and its application to a closed collar in §3. Applied to a compact
-one-manifold and the prescribed reference embedding, for the unframed core
+one-manifold with endpoints and the prescribed reference embedding, for the unframed core
 in F l.319–324, 391–393. -/
-theorem isWeakHomotopyEquivalence_fixCurveCollar [CompactSpace N] (ref : NeatCurve M N)
-    (c : SmoothCollar 0 ∞ M) :
+theorem isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty [CompactSpace N]
+    [Nonempty ↥((𝓡∂ 1).boundary M)] (ref : NeatCurve M N) (c : SmoothCollar 0 ∞ M) :
     (ContinuousMap.subtypeVal
       {f : ref.FixedEnds | ∀ x (t : normalIioOpens 1), (t.val.val 0 : ℝ) ≤ 1 / 2 →
         f.val.val (c (x, t)) = ref.val (c (x, t))}).IsWeakHomotopyEquivalence := by
   sorry
+
+omit [CompactSpace M] [T2Space M] [T2Space N] [SecondCountableTopology N] in
+/-- With no endpoints the collar condition is vacuous, so the inclusion is a
+homeomorphism. -/
+theorem isWeakHomotopyEquivalence_fixCurveCollar_of_isEmpty
+    [IsEmpty ↥((𝓡∂ 1).boundary M)] (ref : NeatCurve M N) (c : SmoothCollar 0 ∞ M) :
+    (ContinuousMap.subtypeVal
+      {f : ref.FixedEnds | ∀ x (t : normalIioOpens 1), (t.val.val 0 : ℝ) ≤ 1 / 2 →
+        f.val.val (c (x, t)) = ref.val (c (x, t))}).IsWeakHomotopyEquivalence :=
+  Homeomorph.isWeakHomotopyEquivalence
+    (Topology.IsEmbedding.subtypeVal.toHomeomorphOfSurjective
+      fun f => ⟨⟨f, fun x => isEmptyElim x⟩, rfl⟩)
+
+/-- Fixing the closed subcollar induces a weak equivalence whether or not the
+source has endpoints. Used in F l.319–324, 391–393. -/
+theorem isWeakHomotopyEquivalence_fixCurveCollar [CompactSpace N] (ref : NeatCurve M N)
+    (c : SmoothCollar 0 ∞ M) :
+    (ContinuousMap.subtypeVal
+      {f : ref.FixedEnds | ∀ x (t : normalIioOpens 1), (t.val.val 0 : ℝ) ≤ 1 / 2 →
+        f.val.val (c (x, t)) = ref.val (c (x, t))}).IsWeakHomotopyEquivalence :=
+  (isEmpty_or_nonempty ↥((𝓡∂ 1).boundary M)).elim
+    (fun h => letI := h; isWeakHomotopyEquivalence_fixCurveCollar_of_isEmpty ref c)
+    (fun h => letI := h; isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty ref c)
 
 end ExoticS4.External.DiffTop

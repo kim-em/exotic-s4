@@ -34,9 +34,13 @@ In the iterated tangent description, the order-k test of Tf is exactly the
 order-(k+1) test of f. On half-space charts these are the usual compact-open
 derivative tests, with derivatives extended to the boundary. See also
 Glöckner, *Completeness of infinite-dimensional Lie groups in their left
-uniformity*, Lemmas 7.2 and 7.3, allowing manifolds with boundary. -/
+uniformity*, Lemmas 7.2 and 7.3, allowing manifolds with boundary.
+The domain consists of smooth diffeomorphisms with the topology induced by
+their underlying smooth maps. -/
 theorem continuous_ambientTangentProlongation [CompactSpace N] [T2Space N]
-    [SecondCountableTopology N] : Continuous (ambientTangentProlongation (N := N)) := by
+    [SecondCountableTopology N] :
+    Continuous (fun f : Set.range (fun e : N ≃ₘ⟮𝓡∂ 3, 𝓡∂ 3⟯ N => e.toContMDiffMap) =>
+      ambientTangentProlongation f.val) := by
   sorry
 
 end ExoticS4.External.DiffTop
