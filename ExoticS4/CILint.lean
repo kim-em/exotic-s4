@@ -145,6 +145,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
 import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
@@ -199,6 +200,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
+import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
@@ -334,6 +336,7 @@ import ExoticS4.Lib.Homological.Hochschild.UnreducedGrading
 import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
 import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
+import ExoticS4.Lib.Homological.HomologicalGrading
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
@@ -457,6 +460,7 @@ import ExoticS4.Lib.HomotopySphere.VanKampen.TransportGrid
 import ExoticS4.Lib.HomotopySphere.VanKampen.UniversalProperty
 import ExoticS4.Lib.HomotopySphere.VanKampen.Winding
 import ExoticS4.Lib.Interfaces.Gl2Disk
+import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
 import ExoticS4.Lib.Lasagna.Compress
@@ -605,6 +609,8 @@ import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
 import ExoticS4.Lib.Movie.SpatialSlabs
+import ExoticS4.Lib.Movie.SphericalCobordism
+import ExoticS4.Lib.Movie.SphericalEvaluation
 import ExoticS4.Lib.Movie.SubstitutionBands
 import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
@@ -687,13 +693,17 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.Descent
+import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.DoubleTwistCurve
+import ExoticS4.Paper.Characters.DoubleTwistDiscriminant
+import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.GoodPrime
+import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Recovery

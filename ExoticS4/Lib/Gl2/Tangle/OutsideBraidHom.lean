@@ -27,6 +27,7 @@ variable {R k : Type} [CommRing R] [CommRing k] [Algebra k R]
   [Invertible (2 : R)] {P : Pigments R} {C : Type}
 
 set_option maxHeartbeats 1600000 in
+-- Generating the indexed recursor checks the reduced Gaussian endpoint types.
 /-- A sequence of pair removals, signed RIII moves in either direction,
 and finite recuts at the exact signed diagram endpoints (F l.1257–1262,
 1346–1350). -/
