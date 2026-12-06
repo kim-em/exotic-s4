@@ -210,7 +210,7 @@ private def capPairLoop (left : Bool) : Path (capEllipse 1) (capEllipse 1) :=
 
 /-- The common basepoint on the first physical slice, outside the twisting annulus
 (X l.947–950, l.1034–1035). -/
-def capTwistBase : LinkComplement := twistBoxLevel 0 twistBoxAnnularBase
+abbrev capTwistBase : LinkComplement := twistBoxLevel 0 twistBoxAnnularBase
 
 private def upperIncoming : Path capTwistBase (twistBoxLevel 0 twistBoxInnerAnnularBase) :=
   twistBoxIncomingBasing.map (twistBoxLevel 0).continuous
@@ -308,6 +308,67 @@ theorem upperCap_meridian₄ : pathClass upperMeridian₄ = (pathClass upperMeri
   have h := upperCap_transport false
   rw [upperCapBoundary_null, map_one, ite_eq_right Bool.false_ne_true] at h
   exact eq_inv_of_mul_eq_one_right h.symm
+
+/-- The wide counterclockwise left arch in the punctured model plane (X l.947–950). -/
+def leftCapArch : Path twistBoxInnerAnnularBase (twistBoxInnerBoundary (-1)) :=
+  (twistBoxLeftHalfCircle.map (capClearInModel.comp capEllipse).continuous).cast
+    capEllipse_start.symm capEllipse_bottom.symm
+
+/-- The wide left arch crosses the real axis at model coordinate `-2` (X l.947–950). -/
+theorem leftCapArch_apply (t : I) :
+    (leftCapArch t : ℂ) =
+      ⟨-2 * (twistBoxLeftHalfCircle t : ℂ).im,
+        (5 / 8) * (twistBoxLeftHalfCircle t : ℂ).re⟩ := rfl
+
+/-- The outside strand 1 meridian before changing the model basepoint.
+The return arc follows the inner circle in reverse (X l.947–950, l.1034). -/
+def leftCapOuterMeridian : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase :=
+  leftCapArch.trans (twistBoxLeftHalfCircle.map twistBoxInnerBoundary.continuous).symm
+
+/-- The outside meridian stays at radius at least `5/8` in the model plane (X l.947–950). -/
+theorem leftCapOuterMeridian_norm (t : I) : 5 / 8 ≤ ‖(leftCapOuterMeridian t : ℂ)‖ := by
+  rw [leftCapOuterMeridian, Path.trans_apply]
+  split_ifs with ht
+  · rw [leftCapArch_apply]
+    let q : I := ⟨2 * t, (mul_pos_mem_iff zero_lt_two).2 ⟨t.property.1, ht⟩⟩
+    apply (sq_le_sq₀ (by norm_num) (norm_nonneg _)).mp
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    have hc := circle_sq (twistBoxLeftHalfCircle q)
+    change (5 / 8 : ℝ) ^ 2 ≤ ((-2) * (twistBoxLeftHalfCircle q : ℂ).im) *
+      ((-2) * (twistBoxLeftHalfCircle q : ℂ).im) +
+      ((5 / 8) * (twistBoxLeftHalfCircle q : ℂ).re) *
+      ((5 / 8) * (twistBoxLeftHalfCircle q : ℂ).re)
+    nlinarith [sq_nonneg (twistBoxLeftHalfCircle q : ℂ).im]
+  · change 5 / 8 ≤ ‖((5 / 8 : ℝ) • Complex.I) * (↑(twistBoxLeftHalfCircle _) : ℂ)‖
+    rw [norm_mul, Circle.norm_coe, mul_one, norm_smul, Complex.norm_I, mul_one]
+    norm_num
+
+/-- The model left cap circuit decomposes into the outside and inside positive meridians
+at the common chord basepoint (X l.947–950, l.1034). -/
+theorem leftCapOuterMeridian_product :
+    pathClass (leftCapArch.trans twistBoxDiameter) =
+      pathClass leftCapOuterMeridian * pathClass twistBoxLeftDiskLoop := by
+  rw [← pathClass_trans]
+  apply pathClass_eq
+  rw [← Path.Homotopic.Quotient.eq]
+  simp only [leftCapOuterMeridian, twistBoxLeftDiskLoop, Path.Homotopic.Quotient.mk_trans,
+    Path.Homotopic.Quotient.mk_symm, Path.Homotopic.Quotient.trans_assoc]
+  rw [← Path.Homotopic.Quotient.trans_assoc
+    (Path.Homotopic.Quotient.mk (twistBoxLeftHalfCircle.map twistBoxInnerBoundary.continuous)).symm,
+    Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
+
+/-- The normalized left cap circuit bounds in the actual upper cap (X l.926–930, l.1034). -/
+theorem leftCapArch_diameter_null :
+    pathClass ((leftCapArch.trans twistBoxDiameter).map (twistBoxLevel 0).continuous) = 1 := by
+  have h := capPairAtInner_transport true
+  rw [upperCapBoundary_null, map_one] at h
+  have he : (leftCapArch.trans twistBoxDiameter).map (twistBoxLevel 0).continuous =
+      capPairAtInner true := by
+    apply Path.ext
+    funext t
+    simp only [capPairAtInner, capPairLoop, ite_true, Path.map_coe, Function.comp_apply, Path.cast_coe, Path.trans_apply]
+    split_ifs <;> rfl
+  rw [he, ← h]
 
 end
 
