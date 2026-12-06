@@ -53,7 +53,8 @@ independently parametrized inputs (F 233–236, 358–368). -/
 def moviePatch (r : I) (i : Bool × Option Bool) : C(I × AperturePatch r i.2, I × SolidTorus) :=
   ((ContinuousMap.id I).prodMap (aperturePatch r i.2)).comp (timeHalf i.1)
 
-private theorem movie_cover (r : I) (w : I × SolidTorus) : ∃ i u, moviePatch r i u = w :=
+/-- Every movie point lies in a time half and a spatial patch (F 354–368, 569–576). -/
+theorem movie_cover (r : I) (w : I × SolidTorus) : ∃ i u, moviePatch r i u = w :=
   let ⟨b, v, hv⟩ := patch_cover r w.2
   let ⟨t, u, hu⟩ := timeHalf_cover (w.1, v)
   ⟨(t, b), u, (congrArg ((ContinuousMap.id I).prodMap (aperturePatch r b)) hu).trans
