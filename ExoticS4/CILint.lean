@@ -1259,6 +1259,7 @@ import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.ProjectiveFixedPoints
 import ExoticS4.Paper.Characters.ProjectiveLineStabilizer
 import ExoticS4.Paper.Characters.ProjectiveOrbitCount
+import ExoticS4.Paper.Characters.ProjectiveOrbitTraceTest
 import ExoticS4.Paper.Characters.ProjectiveSylowOrbits
 import ExoticS4.Paper.Characters.ProjectiveTranslationGroup
 import ExoticS4.Paper.Characters.QuadraticBranch
