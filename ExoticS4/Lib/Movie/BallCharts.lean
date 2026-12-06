@@ -26,8 +26,6 @@ namespace ExoticS4.Movie
 open Set Metric Filter Function Topology
 open scoped Manifold ContDiff Topology
 
-variable {X : ClosedSmooth4} {o : X.Orientation}
-
 /-- A collar on the closed unit ball contains a strictly larger open ball. -/
 theorem exists_larger_ball {U : Set E4} (hU : IsOpen U)
     (hsub : closedBall (0 : E4) 1 ⊆ U) :
@@ -35,6 +33,11 @@ theorem exists_larger_ball {U : Set E4} (hU : IsOpen U)
   obtain ⟨ε, hε, hεU⟩ := (isCompact_closedBall (0 : E4) 1).exists_thickening_subset_open hU hsub
   exact ⟨1 + ε, lt_add_of_pos_right 1 hε,
     by simpa [thickening_closedBall hε zero_le_one, add_comm] using hεU⟩
+
+section AmbientChart
+
+variable {X : Type} [TopologicalSpace X] [ChartedSpace E4 X] [IsManifold (𝓡 4) ∞ X]
+  {o : TauCeti.Manifold.Orientation (𝓡 4) X (Fin 4)}
 
 /-- F l.588-598: a collared ball chart has a global smooth source embedding
 covering its closed ball, with image in any prescribed open neighbourhood of it. -/
@@ -120,6 +123,29 @@ theorem exists_oriented_source_embedding {β : E4 → X} (hβ : IsBallChart o β
   · exact hg.symm ▸ ((range_comp_subset_range R f).trans hfV)
   · simpa only [hg, image_image, comp_def, R.apply_symm_apply] using hcover
 
+/-- An oriented global disc can be placed inside any open neighbourhood of a point. -/
+theorem exists_oriented_embedding_mem {V : Set X} (hV : IsOpen V) {x : X} (hx : x ∈ V) :
+    ∃ f : TauCeti.SmoothEmbedding (𝓡 4) (𝓡 4) ∞ E4 X,
+      range f ⊆ V ∧
+      TauCeti.Manifold.Orientation.IsOrientationPreservingAt stdOrientation o f 0 := by
+  obtain ⟨e, he0, he, hle, heo⟩ :=
+    TauCeti.Manifold.Orientation.exists_isOpenEmbedding_isLocalDiffeomorph_isOrientationPreservingAt
+      stdOrientation o x
+  obtain ⟨r, hr, hrV⟩ := Euclidean.nhds_basis_ball.mem_iff.mp
+    (hle.contMDiff.continuous.continuousAt.preimage_mem_nhds
+      (hV.mem_nhds (he0 ▸ hx)))
+  let f := TauCeti.SmoothEmbedding.ofIsSmoothEmbedding e
+    ⟨TauCeti.isImmersion_isLocalDiffeomorphAt_comp (f := id) hle Manifold.IsImmersion.id,
+      he.isEmbedding⟩
+  refine ⟨f.compRadialContraction le_rfl (sq_nonneg r⁻¹), ?_,
+    f.isOrientationPreservingAt_compRadialContraction le_rfl _ (by simpa [f] using heo 0)⟩
+  rintro _ ⟨y, rfl⟩
+  simpa [f] using hrV (TauCeti.radialContraction_mem_ball (0 : E4) y hr)
+
+end AmbientChart
+
+variable {X : ClosedSmooth4} {o : X.Orientation}
+
 /-- Finite disjoint compact sets have pairwise disjoint open neighbourhoods. -/
 theorem exists_disjoint_open_neighbourhoods {ι : Type*} [Finite ι]
     (K : ι → Set X) (hK : ∀ i, IsCompact (K i))
@@ -141,25 +167,6 @@ theorem exists_disjoint_open_neighbourhoods {ι : Type*} [Finite ι]
   exact fun i j hij => (hAB i j hij).mono
     ((iInter_subset _ j).trans inter_subset_left)
     ((iInter_subset _ i).trans inter_subset_right)
-
-/-- An oriented global disc can be placed inside any open neighbourhood of a point. -/
-theorem exists_oriented_embedding_mem {V : Set X} (hV : IsOpen V) {x : X} (hx : x ∈ V) :
-    ∃ f : TauCeti.SmoothEmbedding (𝓡 4) (𝓡 4) ∞ E4 X,
-      range f ⊆ V ∧
-      TauCeti.Manifold.Orientation.IsOrientationPreservingAt stdOrientation o f 0 := by
-  obtain ⟨e, he0, he, hle, heo⟩ :=
-    TauCeti.Manifold.Orientation.exists_isOpenEmbedding_isLocalDiffeomorph_isOrientationPreservingAt
-      stdOrientation o x
-  obtain ⟨r, hr, hrV⟩ := Euclidean.nhds_basis_ball.mem_iff.mp
-    (hle.contMDiff.continuous.continuousAt.preimage_mem_nhds
-      (hV.mem_nhds (he0 ▸ hx)))
-  let f := TauCeti.SmoothEmbedding.ofIsSmoothEmbedding e
-    ⟨TauCeti.isImmersion_isLocalDiffeomorphAt_comp (f := id) hle Manifold.IsImmersion.id,
-      he.isEmbedding⟩
-  refine ⟨f.compRadialContraction le_rfl (sq_nonneg r⁻¹), ?_,
-    f.isOrientationPreservingAt_compRadialContraction le_rfl _ (by simpa [f] using heo 0)⟩
-  rintro _ ⟨y, rfl⟩
-  simpa [f] using hrV (TauCeti.radialContraction_mem_ball (0 : E4) y hr)
 
 /-- F l.587-598, 700-701: construct disjoint global source discs covering all
 input balls and smaller target discs avoiding a closed set with dense complement.

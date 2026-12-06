@@ -28,7 +28,7 @@ variable {V Y : Type} [TopologicalSpace V] [TopologicalSpace Y]
 
 /-- The exterior keeps the boundary of the parametrized input (F 313–324, 358–365).
 A disjoint union of input regions can be used as the source of the placement. -/
-def exterior := (interior (range e))ᶜ
+@[expose] def exterior := (interior (range e))ᶜ
 
 instance : CompactSpace (exterior e) :=
   isCompact_iff_compactSpace.mp isOpen_interior.isClosed_compl.isCompact

@@ -153,10 +153,13 @@ variable {X A : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
 @[expose] def familySlab (b : Bool) : C(A × (I × X), A × (Circle × X)) :=
   (ContinuousMap.id A).prodMap (slab b)
 
-private theorem quotient_of_finite_cover {ι W U : Type} [Finite ι] [TopologicalSpace W] [T2Space W]
-    [TopologicalSpace U] [CompactSpace U] (e : ι → C(U, W)) (cover : ∀ w, ∃ i u, e i u = w) :
-    IsQuotientMap (fun a : Σ _ : ι, U => e a.1 a.2) :=
-  have hc : Continuous (fun a : Σ _ : ι, U => e a.1 a.2) :=
+/-- A finite cover by compact plotting domains presents the quotient topology of the
+movie (F 427–435). -/
+theorem quotient_of_finite_cover {ι W : Type} {U : ι → Type} [Finite ι]
+    [TopologicalSpace W] [T2Space W] [∀ i, TopologicalSpace (U i)] [∀ i, CompactSpace (U i)]
+    (e : ∀ i, C(U i, W)) (cover : ∀ w, ∃ i u, e i u = w) :
+    IsQuotientMap (fun a : Σ i, U i => e a.1 a.2) :=
+  have hc : Continuous (fun a : Σ i, U i => e a.1 a.2) :=
     continuous_sigma fun i => (e i).continuous
   hc.isClosedMap.isQuotientMap hc fun w => let ⟨i, u, he⟩ := cover w; ⟨⟨i, u⟩, he⟩
 
@@ -179,20 +182,32 @@ private theorem agree_at_overlap (h : MatchMeridians L) {u v : A × (I × X)}
   obtain ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := slab_overlap.mp (congrArg Prod.snd e)
   exacts [h.2 a x, h.1 a x]
 
+omit [CompactSpace X] [T2Space X] [CompactSpace A] [T2Space A] in
+/-- Agreement on the two marked disks is exactly compatibility on all
+overlaps of the physical slab cover (F 427–435). -/
+theorem matchMeridians_iff_overlap : MatchMeridians L ↔
+    ∀ i j u v, familySlab i u = familySlab j v → (L i).readingAt u = (L j).readingAt v := by
+  constructor
+  · intro h i j u v e
+    have inj (b : Bool) : Function.Injective (familySlab (X := X) (A := A) b) :=
+      Function.injective_id.prodMap (slab_injective b)
+    cases i <;> cases j
+    exacts [congrArg _ (inj _ e), agree_at_overlap L h e, (agree_at_overlap L h e.symm).symm,
+      congrArg _ (inj _ e)]
+  · intro h
+    exact ⟨fun a x => h false true (a, 0, x) (a, 1, x)
+      (Prod.ext rfl (slab_overlap.mpr ⟨rfl, Or.inr ⟨rfl, rfl⟩⟩)),
+      fun a x => h false true (a, 1, x) (a, 0, x)
+        (Prod.ext rfl (slab_overlap.mpr ⟨rfl, Or.inl ⟨rfl, rfl⟩⟩))⟩
+
 /-- A matched pair of lifted germs on the two physical slabs determines a
 unique lifted germ on their union, before taking isotopy classes or
 cohomology (F 223–228, 427–438). -/
 theorem existsUnique_sewLifts (h : MatchMeridians L) :
     ∃! H : LiftedGerm T (A × (Circle × X)), ∀ b, H.pullback (familySlab b) = L b :=
-  have inj (b : Bool) : Function.Injective (familySlab (X := X) (A := A) b) :=
-    (Function.injective_id.prodMap (slab_injective b))
-  have matchAll (i j : Bool) (u v : A × (I × X)) (e : familySlab i u = familySlab j v) :
-      (L i).readingAt u = (L j).readingAt v := by
-    cases i <;> cases j
-    exacts [congrArg _ (inj _ e), agree_at_overlap L h e, (agree_at_overlap L h e.symm).symm,
-      congrArg _ (inj _ e)]
   LiftedGerm.existsUnique_sew familySlab (quotient_of_finite_cover familySlab fun w =>
-    let ⟨b, u, he⟩ := slab_cover w.2; ⟨b, (w.1, u), Prod.ext rfl he⟩) L matchAll
+    let ⟨b, u, he⟩ := slab_cover w.2
+    ⟨b, (w.1, u), Prod.ext rfl he⟩) L ((matchMeridians_iff_overlap L).mp h)
 
 /-- Sew the two independently marked slab exteriors (F 427–438). -/
 def sewLifts (h : MatchMeridians L) : LiftedGerm T (A × (Circle × X)) :=
@@ -208,7 +223,9 @@ def timeHalf {Y : Type} [TopologicalSpace Y] (i : Bool) : C(I × Y, I × Y) :=
     by cases i <;> dsimp [firstHalf, secondHalf] <;> fun_prop⟩ : C(I, I)).prodMap
       (ContinuousMap.id Y)
 
-private theorem timeHalf_cover {Y : Type} [TopologicalSpace Y] (w : I × Y) :
+/-- The two collared time halves cover the complete movie, including the gluing slice
+(F 233–236). -/
+theorem timeHalf_cover {Y : Type} [TopologicalSpace Y] (w : I × Y) :
     ∃ i u, timeHalf i u = w := by
   by_cases h : (w.1 : ℝ) ≤ 1 / 2
   · let t : I := ⟨2 * w.1, unitInterval.mul_pos_mem_iff zero_lt_two |>.mpr ⟨w.1.property.1, h⟩⟩
