@@ -29,7 +29,7 @@ open scoped Manifold ContDiff Topology
 variable {X : ClosedSmooth4}
 
 /-- A uniform two-sided flow window over a compact set. -/
-private theorem exists_flowWindow (φ : Flow ℝ X) {K O : Set X}
+theorem exists_flowWindow (φ : Flow ℝ X) {K O : Set X}
     (hK : IsCompact K) (hO : IsOpen O) (hKO : K ⊆ O) :
     ∃ ε > 0, ∃ V, IsOpen V ∧ K ⊆ V ∧ ∀ t ∈ ball 0 ε, ∀ x ∈ V, φ t x ∈ O := by
   obtain ⟨J, V, hJ, hV, h0J, hKV, hJV⟩ := generalized_tube_lemma
