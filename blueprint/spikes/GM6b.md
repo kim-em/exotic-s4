@@ -1,0 +1,64 @@
+VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings.
+
+# GM.6b: the common surface before pairwise pasting
+
+This check concerns F lines 601–605 and 700–713, especially the last two sentences at 711–713. R14 establishes a useful one-ball crossing, with a boundary cup, but explicitly leaves corner pasting open. No choice of marking or algebraic associator is used below.
+
+Take coordinates `(u,v)` in R² × R², with the common surface `v=0`. The three caps occupy three closed sectors in the normal `v` plane, with disjoint interiors and adjacent radial faces. A normally framed filling transverse to the common surface has defining map `f` such that `D(f,v)` is invertible at the intersection. The inverse function theorem applied to `C=(f,v)` therefore gives a *single* smooth coordinate chart for all three caps. In that chart the sheet is `u=0`, its complete ordered normal germ is the first coordinate, and every sector, face, and refinement is still specified by the second coordinate. This retains the differential, not just the sheet's support.
+
+A worked family is `f_s(u,v)=u-g(s,v)`, for any smooth `g`. Its inverse coordinates are `(a,v) ↦ (a+g(s,v),v)`. Choose, for example, `g(s,v)=(s*v₀*v₁, s*v₀²)` near the origin, with a smooth cutoff outside a larger chart. The intersection point stays at `(0,0)`; the sheet can curve in every sector. Both bracketings paste the restrictions of **this same** defining map on the union of the three sectors. They give exactly the same carrier and germ, also on the common face and on further sector subdivisions. Flattening the sheet commutes with restriction to every normal-sector set. These identities do not introduce any boundary cup or interchange sign; the categorical balance of F 669–690 remains a separate calculation. In particular, replacing a geometrically constructed collar by an assumed associative multiplication would not prove this check.
+
+For a parameter-dependent cut, let `K` be a compact reference carrier, `h(s,x)` its height and `A(s,x)` the joint framing/height differential in fixed tangent coordinates. At a regular cut `a`, every `x` satisfies either `h(s,x) ≠ a` or `A(s,x)` is surjective. This is open in `(s,a,x)` by continuity and openness of surjectivity in finite dimensions. The tube lemma makes it uniform on `K`; hence a cut regular at one parameter stays regular on a parameter neighborhood, and even on a small interval of cut levels. Ball avoidance has the same proof on each compact closed input ball. Finitely many cuts/balls can be imposed together. If the chosen cut functions agree with a fixed function on a protected collar, keeping the **same functions** in these neighborhoods retains that equality exactly. Compact parameter sets then admit finitely many such neighborhoods, *provided an admissible relative cut exists at every parameter*.
+
+This proviso is essential. Sard for constant levels does not construct cut graphs fixed on a boundary collar, simultaneous normal charts for an entire hierarchy, or collars on the resulting cut fillings. R14 supplies such a graph explicitly on its test filling; GM.5b clears balls at one parameter. Neither gives the missing general construction. Similarly, a common-surface transverse chart does not itself show that arbitrary corner-rounding choices are related by a framing-preserving isotopy relative to all protected collars. These are the first remaining global obligations. No contradiction in F was found; F 700 and 711 compress these geometric constructions into prose.
+
+The Lean implementation must distinguish the proved local chart and compact-stability leaves from these remaining obligations. Global GM.6b must stay partial until the actual collared fillings, substitution and bend comparisons are assembled.
+
+## Kernel-checked leaves and remaining construction
+
+[CommonSurface](../../ExoticS4/Lib/Movie/CommonSurface.lean) constructs the rank-four
+chart, its parameter version, exact inverse framing/sector equations and finite
+compact intersection. Its three-sector equality concerns the restrictions of one
+actual local sheet with the same defining map; it does not assume or prove
+associativity of arbitrary rounded fillings.
+[CommonSurfaceModel](../../ExoticS4/Lib/Movie/CommonSurfaceModel.lean) constructs the
+explicit jointly smooth curved-sheet shear and inverse above, preserving every
+normal sector and every zero-displacement fibre.
+[ParametricCuts](../../ExoticS4/Lib/Movie/ParametricCuts.lean) proves the tube-lemma,
+regularity and ball-avoidance openness and conditional finite-cover results.
+[SmoothCutFamilies](../../ExoticS4/Lib/Movie/SmoothCutFamilies.lean) supplies the actual
+spatial differential and a smooth bump-supported family fixed on the protected
+collar. [SubstitutionCuts](../../ExoticS4/Lib/Movie/SubstitutionCuts.lean) applies to
+actual `Filling.IsSubst`: it preserves the carrier and full germ at any disjoint cut
+and proves clearance of every resulting input ball for unit-ball substitution.
+
+All these leaves are proved without `sorry`. The remaining construction requires
+admissible relative cut graphs for arbitrary moving fillings; compatible product
+collars on the resulting pieces; orientation-compatible template charts; and a
+framing-preserving comparison of actual reflected, bent and rounded pastes relative
+to the exterior and label collars. Those results are not supplied as fields of a new
+certificate. No inhabitant of a global pasting contract is asserted. This is a
+partial advance on GM.6b, with no identified error in F 601–605 or 700–713.
+
+A further checked leaf, [RelativeCutExistence](../../ExoticS4/Lib/Movie/RelativeCutExistence.lean),
+uses Tau Ceti's prepared relative transversality theorem rather than parallel-level
+Sard. For a nonnegative smooth ambient cutoff, it gives dense scalar parameters
+making the perturbed height's zero level regular on the continued sheet. The old cut
+must already be regular where the cutoff is zero. Intersecting these good parameters
+with the compact-avoidance open neighborhood of zero gives an arbitrarily small
+perturbation missing an entire prescribed compact ambient region, not just its
+intersection with the sheet. The height is exactly unchanged on the cutoff-zero
+collar. This verifies scalar relative-cut function selection under the stated
+admissibility hypotheses. It still does not construct an ambient graph chart for
+every cut, hierarchy-compatible collar data, or a family clearing balls that
+initially cross the fixed cut.
+
+[SubstitutionTransport](../../ExoticS4/Lib/Movie/SubstitutionTransport.lean) now closes
+the simultaneous-transport step: for every existing actual unit-ball substitution,
+one constructed ambient diffeotopy transports **both** ambient fillings so that all
+original and resulting input balls miss the regular ambient cut. The inserted ball
+filling and dependent labels are unchanged, the actual substitution relation is
+preserved, both fillings are isotopic to their originals, and their full framed
+germs at the cut agree. The construction reuses finite supported ball-clearing
+motions, not a new motion-existence hypothesis. It does not assert sheet
+transversality after that motion or construct collars/roundings.
