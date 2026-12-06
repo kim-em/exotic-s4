@@ -1,6 +1,8 @@
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.RingTheory.AlgebraicIndependent.Defs
+module
+
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 
 /-!
 # Specializing the recovered matching coordinates
@@ -9,6 +11,8 @@ The rational curve in X 1266–1309 has its coefficients in an extension of the 
 Its conic coordinates specialize to the pin over that extension. Polynomial relations over the
 fixed knot field can be tested there using regular evaluation.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
