@@ -484,7 +484,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 ### Part III (X Sections 7-10)
 
-III.10 relative cochains for split Lie quotients: in-progress (arcA).
+III.10 invariant positive-current cochains identify with relative CE cochains (arcA #450).
 
 The III.10 weight stabilization and finite-jet colimit passage are proved.
 The rank-two conclusion still requires the finite equivariant comparison of Step B.
