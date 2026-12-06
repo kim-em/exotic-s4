@@ -1093,6 +1093,59 @@ No new sorry or rank assumption is used. No discrepancy was found in F lines
 1201–1232 or 1272–1283.
 
 
+## Existing Arc₀ graded pieces and actual reduced matching Hom (k1d, #348)
+
+`MatchingFibre.lean` proves the exact homogeneous kernel and image of the
+existing `Arc₀.reduceHom` restricted to `MatchingModel.arcDegree`. The kernel is
+`arcTeeRelation`, with the preimage in degree `q - 4`; the image is precisely
+the existing `Arc₀.homDeg hT a b q`. This uses the original arc basis under its
+existing hypothesis `hT : Transcendental k P.teeVal`, without a new rank or
+foam-spanning assumption. The proof checks the degree of every monomial
+`T^j b_S` and proves that a homogeneous T multiple has a homogeneous preimage.
+
+`reducedArcDegreeEquiv` identifies the exact homogeneous quotient with that
+existing graded piece. Composing with #338 gives `reducedHomEquiv`: the Hom
+module of the actual `FoamCat₀` category between matching objects shifted by
+`n` and `m` is linearly equivalent to `Arc₀.homDeg hT a b (m - n)`.
+`reducedHomEquiv_reduce` states its original representative formula. The
+quantum direct sums and category/dg composition compatibility remain open.
+No new sorry or axiom is introduced, and no discrepancy was found in F
+lines 1196–1200, 1206–1211 or 1229–1231.
+
+
+## All-degree matching normal form and homogeneous reduction (k1d, #338)
+
+`MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
+corollary `matchingNormalForm`: every actual generated foam between fully cut
+matching webs decodes into the homogeneous arc lattice in the same degree.
+Together with #191's constructive lower inclusion this proves surjectivity of
+`arcToFoam` and the original-ring linear equivalence `arcFoamEquiv` in every
+quantum degree. `arcFoamEquiv_symm_val` is the actual normalized diagonal decoder.
+The result is proved for all fully cut permutation webs; the noncrossing family
+of F Lemma 2.2 is an immediate specialization. No arbitrary-web normal form is assumed.
+
+The proof closes the source against itself, so it becomes a union of one-arc
+circles and the target has the relative-permutation cycles. Applying #234's
+integral closed-state preservation to the lowest source state gives exactly the
+arc lattice, including the bending shift. It uses the generated Morse lattice,
+homogeneous dot reduction, Frobenius trace and graded saddle product; no foam/MOY
+rank or freeness input is imported.
+
+The comparison preserves the exact degree-four relation:
+`arcFoamEquiv_map_teeRelation` and `reducedArcFoamEquiv` identify the homogeneous
+module quotients. `reducedMatchingHomEquiv` then identifies that arc quotient
+with the Hom module of the **actual** `FoamCat₀` quotient category, at arbitrary
+source/target quantum shifts. Its representative formula is
+`reducedMatchingHomEquiv_mk`. This is not merely an ambient matrix quotient.
+
+The identification with the existing total `Arc₀` category and its bigraded
+dg category remains open: it still needs the homogeneous quotient/graded-basis
+identification and compatibility after assembling the quantum direct sums.
+No new sorry, rank assumption, coefficient extension or transcendence assumption
+is needed for the results in this increment. No discrepancy was found in F
+lines 1196–1200 or 1201–1232.
+
+
 ## Integral degree-zero matching spanning (K.1c, k1d)
 
 `ClosedStates.lean` proves `MatchingModel.degree_zero_matching_span`: for any
