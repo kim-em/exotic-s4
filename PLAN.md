@@ -99,11 +99,13 @@ are added here.
 | C9 | `AnnularTheory k` | `Paper/Annular{,Closure}.lean` | `exists_annularComparison` (construction scaffolding); `exists_annularTheory` is its projection; also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
-| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and five dependent components (C9 enters through C10) | XL; in-progress (U17 signed ball marking and joint handoffs). [FAIL](blueprint/spikes/U17.md), faithful joint witness TRL 2–3. Fixed-input record assembly and marked square checked; signed ball marking, joint rational vacuum action and pointed module comparisons required; geometric constructors open |
+| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and five dependent components (C9 enters through C10) | XL; in-progress (U17). [FAIL](blueprint/spikes/U17.md), faithful joint witness TRL 2–3. Fixed-input record assembly and marked square checked; first missing map is the signed ball marking on this disk theory |
 
 ### Endgame scope reduction (Astra Section 3 A/C)
 
 The local `DerivedGluingTheory` package retains `gl2` at `T = 0`, `disks`, and `lasagna`.
+The U17 interface now requires the signed ball marking that the [#482 spike](blueprint/spikes/U17.md) found missing.
+The fixed-cut, pin-field and pointed cap comparisons are required by the joint constructor. Their geometric existence is open.
 Its existence node still requires characteristic zero. The closed evaluation is now
 `VacuumSewing.eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY`, for the single chosen
 knot-bar manifold and cut. The removed universal `eval` and decomposition `invariance`
