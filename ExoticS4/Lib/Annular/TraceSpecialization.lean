@@ -1,7 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
-public import ExoticS4.Lib.Strict.TracePushforward
+public import ExoticS4.Lib.Strict.TraceShuffleCoherence
 
 /-!
 # Specialization of the cyclic foam bar
@@ -16,7 +16,7 @@ small families of finite actual foam complexes in every bidegree.
 
 namespace ExoticS4.Gl2.Tangle.FoamCat.Reduced
 
-open DGCat Strict
+open DGCat Strict TensorProduct
 
 variable {R k : Type} [CommRing R] [Invertible (2 : R)] [CommRing k] [Algebra k R]
   {P : Pigments R} {C I : Type} (F : I → Cx (FoamCat P k C))
@@ -52,5 +52,17 @@ theorem specializeTrace_insert (a : I) (f : (FoamCat.homComplex (F a) (F a)).V) 
     (specializeTrace F).f (Trace.insertZero (Bimodule.diagonal (FoamCat.dgCatOn F)) a f) =
       Trace.insertZero (Bimodule.diagonal (dgCatOn F)) a ((reduceHom (F a) (F a)).f f) :=
   Trace.pushHom_insertZero (specializationCoefficient F) a f
+
+/-- Specialization commutes with the normalized cyclic shuffle for the
+external product of two disk cuts (F l.262–266, 562–576). -/
+theorem specializeTrace_shuffle {D J : Type} (G : J → Cx (FoamCat P k D))
+    (x : (Trace.complex (Bimodule.diagonal (FoamCat.dgCatOn F))).V)
+    (y : (Trace.complex (Bimodule.diagonal (FoamCat.dgCatOn G))).V) :
+    (Trace.pushHom ((specializationCoefficient F).boxtimesAlong
+        (specialization F) (specialization G) (specializationCoefficient G))).f
+        ((Trace.shuffle _ _).f (x ⊗ₜ[k] y)) =
+      (Trace.shuffle _ _).f ((specializeTrace F).f x ⊗ₜ[k] (specializeTrace G).f y) :=
+  Trace.shuffle_natural (specialization F) (specialization G)
+    (specializationCoefficient F) (specializationCoefficient G) x y
 
 end ExoticS4.Gl2.Tangle.FoamCat.Reduced

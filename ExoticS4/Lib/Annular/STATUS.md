@@ -145,6 +145,7 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 - `TraceSpecialization.lean` specializes the entire normalized diagonal bar of any
   small family of finite foam complexes. The dg functor applies the reduction to
   both the cyclic coefficient and every bar letter, retaining the length-zero insertion.
+  Its external product commutes with the normalized cyclic shuffle.
 - `ReducedRecut.lean` descends sewing through `T = 0`, transports the signed port
   potential, and compares the two bank orders by natural inverse cylinders on
   actual reduced foam morphisms.
