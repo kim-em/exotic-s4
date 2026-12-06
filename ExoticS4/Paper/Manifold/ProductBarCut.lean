@@ -1,0 +1,406 @@
+/-
+Comparison of the rounded torus cut with the punctured square torus.
+-/
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarCore
+public import ExoticS4.Paper.Manifold.ProductBarPuncture
+
+import ExoticS4.Paper.Manifold.OpensGlue
+import ExoticS4.Paper.Manifold.OpenGlueMap
+import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
+
+/-!
+# Radial opening of the product-bar puncture
+
+The rounded model of X l.624–632 cuts out a closed disk of radius `√(1/2)` in its
+half-angle coordinates. Move each positive radius below one outward by an
+increasing affine change of coordinates. The change fixes all points of radius
+at least one. This lets the marked coordinate circles survive the comparison.
+-/
+
+public section
+
+open Set Topology TopologicalSpace
+open scoped Manifold commutatorElement
+
+namespace ExoticS4.KnotBar.ProductBar
+
+noncomputable section
+
+private def cutRadius : ℝ := Real.sqrt (1 / 2)
+
+private theorem cutRadius_pos : 0 < cutRadius := Real.sqrt_pos.2 (by norm_num)
+private theorem cutRadius_lt_one : cutRadius < 1 := by
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  nlinarith [cutRadius_pos, show cutRadius ^ 2 = 1 / 2 from hs]
+private theorem one_lt_diskRadius : (1 : ℝ) < Real.sqrt 2 := by
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+
+private def stretch (r : ℝ) : ℝ :=
+  if r < 1 then cutRadius + (1 - cutRadius) * r else r
+
+private def unStretch (r : ℝ) : ℝ :=
+  if r < 1 then (r - cutRadius) / (1 - cutRadius) else r
+
+private theorem stretch_strict : StrictMono stretch := by
+  intro r s h
+  have hc : 0 < 1 - cutRadius := sub_pos.mpr cutRadius_lt_one
+  by_cases hr : r < 1
+  · by_cases hs : s < 1
+    · simp only [stretch, hr, hs, ite_true]
+      exact add_lt_add_right (mul_lt_mul_of_pos_left h hc) _
+    · simp only [stretch, hr, hs, ite_true, ite_false]
+      linarith [mul_lt_mul_of_pos_left hr hc]
+  · have hs : ¬ s < 1 := fun hs ↦ hr (h.trans hs)
+    simpa only [stretch, hr, hs, ite_false] using h
+
+private theorem stretch_unStretch (r : ℝ) : stretch (unStretch r) = r := by
+  by_cases hr : r < 1
+  · have hc : 0 < 1 - cutRadius := sub_pos.mpr cutRadius_lt_one
+    have h : (r - cutRadius) / (1 - cutRadius) < 1 :=
+      (div_lt_one hc).mpr (by linarith)
+    simp only [stretch, unStretch, hr, h, ite_true]
+    rw [mul_comm, div_mul_cancel₀ _ hc.ne', add_sub_cancel]
+  · simp [stretch, unStretch, hr]
+
+private def radiusIso : ℝ ≃o ℝ :=
+  stretch_strict.orderIsoOfRightInverse stretch unStretch stretch_unStretch
+
+private theorem radiusIso_zero : radiusIso 0 = cutRadius := by
+  change stretch 0 = _
+  norm_num [stretch]
+
+private theorem radiusIso_fixed {r : ℝ} (hr : 1 ≤ r) : radiusIso r = r := by
+  change stretch r = r
+  simp [stretch, not_lt.mpr hr]
+
+private theorem radiusIso_symm_fixed {r : ℝ} (hr : 1 ≤ r) : radiusIso.symm r = r :=
+  radiusIso.symm_apply_eq.mpr (radiusIso_fixed hr).symm
+
+private theorem radiusIso_pos {r : ℝ} (h : 0 < r) : 0 < radiusIso r :=
+  cutRadius_pos.trans (radiusIso_zero ▸ radiusIso.strictMono h)
+
+private theorem radiusIso_symm_pos {r : ℝ} (h : cutRadius < r) : 0 < radiusIso.symm r := by
+  rw [← radiusIso_zero] at h
+  simpa only [OrderIso.symm_apply_apply] using radiusIso.symm.strictMono h
+
+private def radScale (r : ℝ → ℝ) (z : ℂ) : ℂ := (r ‖z‖ / ‖z‖) • z
+
+private theorem norm_radScale (r : ℝ → ℝ) {z : ℂ} (hz : 0 < ‖z‖)
+    (hr : 0 ≤ r ‖z‖) : ‖radScale r z‖ = r ‖z‖ := by
+  rw [radScale, norm_smul, Real.norm_eq_abs, abs_of_nonneg (div_nonneg hr hz.le),
+    div_mul_cancel₀ _ hz.ne']
+
+private theorem continuousOn_radScale (r : ℝ → ℝ) (hr : Continuous r) (S : Set ℂ)
+    (hS : ∀ z ∈ S, 0 < ‖z‖) : ContinuousOn (radScale r) S :=
+  ((hr.comp continuous_norm).continuousOn.div continuous_norm.continuousOn
+    (fun z hz ↦ (hS z hz).ne')).smul continuous_id.continuousOn
+
+private theorem radScale_fixed (r : ℝ → ℝ) {z : ℂ} (hz : 0 < ‖z‖) (hr : r ‖z‖ = ‖z‖) :
+    radScale r z = z := by
+  rw [radScale, hr, div_self hz.ne', one_smul]
+
+private theorem radScale_comp_eq {r s : ℝ → ℝ} {z : ℂ} (hz : 0 < ‖z‖)
+    (hr : 0 < r ‖z‖) (h : s (r ‖z‖) = ‖z‖) :
+    radScale s (radScale r z) = z := by
+  have hn := norm_radScale r hz hr.le
+  unfold radScale
+  change (s ‖radScale r z‖ / ‖radScale r z‖) • ((r ‖z‖ / ‖z‖) • z) = z
+  rw [hn, h, smul_smul]
+  rw [show (‖z‖ / r ‖z‖) * (r ‖z‖ / ‖z‖) = 1 by field_simp, one_smul]
+
+private def radialOpen : OpenPartialHomeomorph ℂ ℂ where
+  toFun := radScale radiusIso
+  invFun := radScale radiusIso.symm
+  source := {z | 0 < ‖z‖}
+  target := {z | cutRadius < ‖z‖}
+  map_source' z hz := by
+    change cutRadius < ‖radScale radiusIso z‖
+    rw [norm_radScale radiusIso hz (radiusIso_pos hz).le, ← radiusIso_zero]
+    exact radiusIso.strictMono hz
+  map_target' z hz := by
+    change 0 < ‖radScale radiusIso.symm z‖
+    rw [norm_radScale radiusIso.symm (cutRadius_pos.trans hz) (radiusIso_symm_pos hz).le]
+    exact radiusIso_symm_pos hz
+  left_inv' z hz :=
+    radScale_comp_eq hz (radiusIso_pos hz) (radiusIso.symm_apply_apply _)
+  right_inv' z hz :=
+    radScale_comp_eq (cutRadius_pos.trans hz) (radiusIso_symm_pos hz) (radiusIso.apply_symm_apply _)
+  open_source := isOpen_lt continuous_const continuous_norm
+  open_target := isOpen_lt continuous_const continuous_norm
+  continuousOn_toFun := continuousOn_radScale radiusIso radiusIso.continuous _ (fun _ h ↦ h)
+  continuousOn_invFun :=
+    continuousOn_radScale radiusIso.symm radiusIso.symm.continuous _
+      (fun _ h ↦ cutRadius_pos.trans h)
+
+private abbrev diskRadius := Real.sqrt (2 : ℝ)
+
+private def diskEmbed (q : punctureDisk) : ℂ := (punctureDiskHomeomorph q).val
+
+private theorem diskEmbed_isOpenEmbedding : IsOpenEmbedding diskEmbed :=
+  Metric.isOpen_ball.isOpenEmbedding_subtypeVal.comp punctureDiskHomeomorph.isOpenEmbedding
+
+private instance : Nonempty punctureDisk :=
+  ⟨⟨(-1, -1), by change torusRadiusSq (-1, -1) < 2; norm_num [torusRadiusSq]⟩⟩
+
+private def diskChart : OpenPartialHomeomorph (Circle × Circle) ℂ :=
+  (diskEmbed_isOpenEmbedding.toOpenPartialHomeomorph diskEmbed).lift_openEmbedding
+    punctureDisk.isOpen.isOpenEmbedding_subtypeVal
+
+private theorem diskChart_source : diskChart.source = (punctureDisk : Set (Circle × Circle)) := by
+  change Subtype.val '' (diskEmbed_isOpenEmbedding.toOpenPartialHomeomorph diskEmbed).source = _
+  rw [IsOpenEmbedding.toOpenPartialHomeomorph_source, image_univ, Subtype.range_coe]
+
+private theorem diskChart_source_iff (q : Circle × Circle) :
+    q ∈ diskChart.source ↔ torusRadiusSq q < 2 := by
+  rw [diskChart_source]
+  rfl
+
+private theorem diskChart_target : diskChart.target = Metric.ball 0 diskRadius := by
+  change (diskEmbed_isOpenEmbedding.toOpenPartialHomeomorph diskEmbed).target = _
+  rw [IsOpenEmbedding.toOpenPartialHomeomorph_target]
+  exact punctureDiskHomeomorph.surjective.range_comp Subtype.val |>.trans Subtype.range_coe
+
+private theorem diskChart_sq {q : Circle × Circle} (hq : q ∈ diskChart.source) :
+    ‖diskChart q‖ ^ 2 = torusRadiusSq q := by
+  let x : punctureDisk := ⟨q, (diskChart_source_iff q).mp hq⟩
+  have h : diskChart x.val = diskEmbed x :=
+    OpenPartialHomeomorph.lift_openEmbedding_apply
+      (diskEmbed_isOpenEmbedding.toOpenPartialHomeomorph diskEmbed)
+      punctureDisk.isOpen.isOpenEmbedding_subtypeVal (x := x)
+  exact (congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) h).trans (punctureDiskHomeomorph_norm_sq x)
+
+private theorem radialOpen_source_mem {z : ℂ} (hz : 0 < ‖z‖) (hr : ‖z‖ < diskRadius) :
+    radialOpen z ∈ diskChart.target := by
+  rw [diskChart_target, Metric.mem_ball, dist_zero_right]
+  change ‖radScale radiusIso z‖ < diskRadius
+  rw [norm_radScale radiusIso hz (radiusIso_pos hz).le]
+  exact (radiusIso.strictMono hr).trans_eq (radiusIso_fixed one_lt_diskRadius.le)
+
+private theorem radialOpen_target_mem {z : ℂ} (hz : cutRadius < ‖z‖) (hr : ‖z‖ < diskRadius) :
+    radialOpen.symm z ∈ diskChart.target := by
+  rw [diskChart_target, Metric.mem_ball, dist_zero_right]
+  change ‖radScale radiusIso.symm z‖ < diskRadius
+  rw [norm_radScale radiusIso.symm (cutRadius_pos.trans hz) (radiusIso_symm_pos hz).le]
+  exact (radiusIso.symm.strictMono hr).trans_eq (radiusIso_symm_fixed one_lt_diskRadius.le)
+
+private def diskStretch : OpenPartialHomeomorph (Circle × Circle) (Circle × Circle) :=
+  (diskChart.trans radialOpen).trans diskChart.symm
+
+private theorem diskStretch_source (q : Circle × Circle) :
+    q ∈ diskStretch.source ↔ 0 < torusRadiusSq q ∧ torusRadiusSq q < 2 := by
+  constructor
+  · rintro ⟨⟨hq, hr⟩, _⟩
+    exact ⟨diskChart_sq hq ▸ sq_pos_of_pos hr, (diskChart_source_iff q).mp hq⟩
+  · rintro ⟨hp, hq⟩
+    have hS : q ∈ diskChart.source := (diskChart_source_iff q).mpr hq
+    have hp' : 0 < ‖diskChart q‖ := by
+      have hh := diskChart_sq hS
+      exact lt_of_le_of_ne (norm_nonneg _) (fun h ↦ by rw [← h] at hh; simp at hh; linarith)
+    have hR := diskChart.map_source hS
+    rw [diskChart_target, Metric.mem_ball, dist_zero_right] at hR
+    exact ⟨⟨hS, hp'⟩, radialOpen_source_mem hp' hR⟩
+
+private theorem diskStretch_target (q : Circle × Circle) :
+    q ∈ diskStretch.target ↔ 1 / 2 < torusRadiusSq q ∧ torusRadiusSq q < 2 := by
+  change q ∈ diskStretch.symm.source ↔ _
+  -- The inverse is the same chain of charts, with the radial change undone.
+  constructor
+  · rintro ⟨hq, ⟨hr, _⟩⟩
+    change q ∈ diskChart.source at hq
+    change cutRadius < ‖diskChart q‖ at hr
+    have hs := (sq_lt_sq₀ cutRadius_pos.le (norm_nonneg _)).mpr hr
+    rw [diskChart_sq hq] at hs
+    exact ⟨by simpa [cutRadius, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)] using hs,
+      (diskChart_source_iff q).mp hq⟩
+  · rintro ⟨hp, hq⟩
+    have hS : q ∈ diskChart.source := (diskChart_source_iff q).mpr hq
+    have hp' : cutRadius < ‖diskChart q‖ := by
+      apply (sq_lt_sq₀ cutRadius_pos.le (norm_nonneg _)).mp
+      rw [diskChart_sq hS, cutRadius, Real.sq_sqrt (by norm_num)]
+      exact hp
+    have hR := diskChart.map_source hS
+    rw [diskChart_target, Metric.mem_ball, dist_zero_right] at hR
+    exact ⟨hS, hp', radialOpen_target_mem hp' hR⟩
+
+private theorem diskStretch_fixed {q : Circle × Circle} (hq : q ∈ diskStretch.source)
+    (h : 1 ≤ torusRadiusSq q) : diskStretch q = q := by
+  have hS : q ∈ diskChart.source := hq.1.1
+  have hn : 1 ≤ ‖diskChart q‖ := by
+    by_contra! hn
+    have hh := (sq_lt_sq₀ (norm_nonneg (diskChart q)) (zero_le_one : (0 : ℝ) ≤ 1)).mpr hn
+    rw [diskChart_sq hS, one_pow] at hh
+    exact (not_lt_of_ge h) hh
+  change diskChart.symm (radScale radiusIso (diskChart q)) = q
+  rw [radScale_fixed radiusIso (zero_lt_one.trans_le hn) (radiusIso_fixed hn)]
+  exact diskChart.left_inv hS
+
+private def outsideIdentity : OpenPartialHomeomorph (Circle × Circle) (Circle × Circle) :=
+  OpenPartialHomeomorph.ofSet {q | 1 < torusRadiusSq q}
+    (isOpen_lt continuous_const torusRadiusSq_continuous)
+
+private theorem compatible_agree (p : Circle × Circle) (hp : p ∈ diskStretch.source)
+    (hq : p ∈ outsideIdentity.source) : diskStretch p = outsideIdentity p :=
+  diskStretch_fixed hp (show 1 < torusRadiusSq p from hq).le
+
+private theorem compatible_inj (p : Circle × Circle) (hp : p ∈ diskStretch.source)
+    (q : Circle × Circle) (hq : q ∈ outsideIdentity.source)
+    (he : diskStretch p = outsideIdentity q) : p = q := by
+  change diskStretch p = q at he
+  have ht : q ∈ diskStretch.target := he ▸ diskStretch.map_source hp
+  have h : 1 < torusRadiusSq q := hq
+  have hs : q ∈ diskStretch.source := (diskStretch_source q).mpr
+    ⟨zero_lt_one.trans h, ((diskStretch_target q).mp ht).2⟩
+  exact diskStretch.injOn hp hs (he.trans (diskStretch_fixed hs h.le).symm)
+
+private def ambientCut : OpenPartialHomeomorph (Circle × Circle) (Circle × Circle) :=
+  OpenPartialHomeomorph.unionOfCompatible diskStretch outsideIdentity
+    compatible_agree compatible_inj
+
+private theorem ambientCut_source :
+    ambientCut.source = (puncturedTorus : Set (Circle × Circle)) := by
+  ext q
+  change q ∈ diskStretch.source ∨ q ∈ outsideIdentity.source ↔ q ≠ (-1, -1)
+  rw [diskStretch_source, ← torusRadiusSq_pos_iff]
+  change (0 < torusRadiusSq q ∧ torusRadiusSq q < 2) ∨ 1 < torusRadiusSq q ↔ _
+  constructor
+  · exact fun h ↦ h.elim And.left (zero_lt_one.trans)
+  · intro h
+    rcases lt_or_ge (torusRadiusSq q) 2 with hl | hg
+    · exact .inl ⟨h, hl⟩
+    · exact .inr ((by norm_num : (1 : ℝ) < 2).trans_le hg)
+
+private theorem ambientCut_target : ambientCut.target = (cutTorus : Set (Circle × Circle)) := by
+  ext q
+  change q ∈ diskStretch.target ∨ q ∈ outsideIdentity.target ↔ 1 / 2 < torusRadiusSq q
+  rw [diskStretch_target]
+  change (1 / 2 < torusRadiusSq q ∧ torusRadiusSq q < 2) ∨ 1 < torusRadiusSq q ↔ _
+  constructor
+  · exact fun h ↦ h.elim And.left ((by norm_num : (1 / 2 : ℝ) < 1).trans)
+  · intro h
+    rcases lt_or_ge (torusRadiusSq q) 2 with hl | hg
+    · exact .inl ⟨h, hl⟩
+    · exact .inr ((by norm_num : (1 : ℝ) < 2).trans_le hg)
+
+private instance : Nonempty cutTorus :=
+  ⟨⟨(1, 1), by change (1 / 2 : ℝ) < torusRadiusSq (1, 1); norm_num [torusRadiusSq]⟩⟩
+
+private def cutPartial : OpenPartialHomeomorph puncturedTorus cutTorus :=
+  Opens.restr ambientCut puncturedTorus cutTorus ambientCut_source.le ambientCut_target.le
+
+/-- The punctured square torus is homeomorphic to the interior of the cut torus.
+The comparison fixes both cutting circles (X l.624–632 and l.720–721). -/
+def cutTorusHomeomorph : puncturedTorus ≃ₜ cutTorus :=
+  cutPartial.toHomeomorphOfSourceEqUnivTargetEqUniv
+    (Set.eq_univ_of_forall fun q ↦
+      show q.val ∈ ambientCut.source from ambientCut_source.symm ▸ q.property)
+    (Set.eq_univ_of_forall fun q ↦
+      show q.val ∈ ambientCut.target from ambientCut_target.symm ▸ q.property)
+
+/-- Points beyond squared radius one are kept fixed, including both cutting circles. -/
+theorem cutTorusHomeomorph_val_of_gt {q : puncturedTorus} (hq : 1 < torusRadiusSq q.val) :
+    (cutTorusHomeomorph q).val = q.val := by
+  change ((Opens.restr ambientCut puncturedTorus cutTorus ambientCut_source.le
+    ambientCut_target.le) q).val = q.val
+  rw [Opens.restr_apply (show q.val ∈ ambientCut.source from ambientCut_source.symm ▸ q.property)]
+  exact OpenPartialHomeomorph.unionOfCompatible_apply_right _ _ _ _
+    (show q.val ∈ outsideIdentity.source from hq)
+
+
+/-- The horizontal cutting circle is fixed pointwise by the radial comparison
+(X l.624–632 and l.720–721). -/
+theorem cutTorusHomeomorph_horizontal (t : unitInterval) :
+    (cutTorusHomeomorph (horizontalLoop t)).val = (horizontalLoop t).val := by
+  apply cutTorusHomeomorph_val_of_gt
+  have h := (abs_le.mp (Complex.abs_re_le_norm (Circle.expLoop t : ℂ))).1
+  simp only [Circle.norm_coe] at h
+  rw [horizontalLoop_val]
+  simp only [torusRadiusSq, Circle.coe_one, Complex.one_re]
+  linarith
+
+/-- The vertical cutting circle is fixed pointwise by the radial comparison
+(X l.624–632 and l.720–721). -/
+theorem cutTorusHomeomorph_vertical (t : unitInterval) :
+    (cutTorusHomeomorph (verticalLoop t)).val = (verticalLoop t).val := by
+  apply cutTorusHomeomorph_val_of_gt
+  have h := (abs_le.mp (Complex.abs_re_le_norm (Circle.expLoop t : ℂ))).1
+  simp only [Circle.norm_coe] at h
+  rw [verticalLoop_val]
+  simp only [torusRadiusSq, Circle.coe_one, Complex.one_re]
+  linarith
+
+/-- The rounded and punctured-torus models have homeomorphic interiors, with the same
+torus coordinates along the cutting circles. -/
+def roundedProductHomeomorph : roundedInterior ≃ₜ Interior :=
+  roundedInteriorHomeomorph.trans (cutTorusHomeomorph.symm.prodCongr (Homeomorph.refl ℝ))
+
+/-- The product basepoint read in the rounded model (X l.624–632). -/
+abbrev roundedBase : roundedInterior := roundedProductHomeomorph.symm interiorBase
+
+private def roundedFundamentalGroupEquiv :
+    FundamentalGroup roundedInterior roundedBase ≃* FundamentalGroup Interior interiorBase :=
+  FundamentalGroup.homeomorphMulEquivOfEq roundedProductHomeomorph
+    (roundedProductHomeomorph.apply_symm_apply interiorBase)
+
+/-- The comparison computes the fundamental group of the actual rounded interior
+in the positive cutting-circle basis (X l.720–721). -/
+def roundedGroupEquiv : PathGroup roundedInterior roundedBase ≃* FreeGroup (Fin 2) :=
+  pathGroupEquiv.trans (roundedFundamentalGroupEquiv.trans
+    (pathGroupEquiv.symm.trans interiorGroupEquiv))
+
+/-- A loop carried to the rounded model retains its class in the free basis
+(X l.720–721). -/
+theorem roundedGroupEquiv_map (p : Path interiorBase interiorBase) :
+    roundedGroupEquiv (pathClass (p.map roundedProductHomeomorph.symm.continuous)) =
+      interiorGroupEquiv (pathClass p) := by
+  have hp : roundedFundamentalGroupEquiv.symm (FundamentalGroup.fromPath (.mk p.symm)) =
+      FundamentalGroup.fromPath (.mk (p.map roundedProductHomeomorph.symm.continuous).symm) := by
+    rw [roundedFundamentalGroupEquiv, FundamentalGroup.homeomorphMulEquivOfEq_symm_apply]
+    change FundamentalGroup.mapOfEq roundedProductHomeomorph.symm.toContinuousMap rfl _ = _
+    rw [FundamentalGroup.mapOfEq_rfl, TauCeti.FundamentalGroup.map_fromPath, Path.map_symm]
+    rfl
+  rw [roundedGroupEquiv, MulEquiv.trans_apply, pathGroupEquiv_pathClass,
+    ← hp, MulEquiv.trans_apply, MulEquiv.apply_symm_apply, MulEquiv.trans_apply,
+    ← pathGroupEquiv_pathClass, MulEquiv.symm_apply_apply]
+
+/-- A based loop in the punctured torus carried to the corresponding slice in the
+rounded interior (X l.624–632). -/
+def roundedSliceLoop (p : Path torusBase torusBase) : Path roundedBase roundedBase :=
+  let q : Path interiorBase interiorBase := p.prod (Path.refl (0 : ℝ))
+  q.map roundedProductHomeomorph.symm.continuous
+
+/-- The rounded slice loop has the cut torus coordinate and zero fiber coordinate. -/
+theorem roundedSliceLoop_coords (p : Path torusBase torusBase) (t : unitInterval) :
+    roundedInteriorHomeomorph (roundedSliceLoop p t) = (cutTorusHomeomorph (p t), 0) := by
+  change roundedInteriorHomeomorph (roundedProductHomeomorph.symm (p t, 0)) = _
+  change roundedInteriorHomeomorph
+    (roundedInteriorHomeomorph.symm (cutTorusHomeomorph (p t), 0)) = _
+  exact roundedInteriorHomeomorph.apply_symm_apply _
+
+/-- A torus-slice loop in the rounded interior retains its marked free group word
+(X l.624–632 and l.720–721). -/
+theorem roundedGroupEquiv_slice (p : Path torusBase torusBase) :
+    roundedGroupEquiv (pathClass (roundedSliceLoop p)) = torusGroupEquiv (pathClass p) := by
+  let q : Path interiorBase interiorBase := p.prod (Path.refl (0 : ℝ))
+  exact (roundedGroupEquiv_map q).trans ((interiorGroupEquiv_pathClass q).trans
+    (congrArg (torusGroupEquiv ∘ pathClass) (Path.ext (by rfl))))
+
+/-- The two positive cutting circles retain their specified free generators in the
+rounded interior (X l.720–721). -/
+theorem roundedGroupEquiv_cuttingCircles :
+    roundedGroupEquiv (pathClass (roundedSliceLoop horizontalLoop)) = FreeGroup.of 0 ∧
+    roundedGroupEquiv (pathClass (roundedSliceLoop verticalLoop)) = FreeGroup.of 1 :=
+  ⟨(roundedGroupEquiv_slice horizontalLoop).trans torusGroupEquiv_horizontal,
+    (roundedGroupEquiv_slice verticalLoop).trans torusGroupEquiv_vertical⟩
+
+/-- The transported small puncture meridian has the product-bar commutator word
+in the rounded interior (X l.624–632). -/
+theorem roundedGroupEquiv_puncture :
+    roundedGroupEquiv (pathClass (roundedSliceLoop basedSmallSquareLoop)) =
+      ⁅FreeGroup.of (0 : Fin 2), FreeGroup.of 1⁆ :=
+  (roundedGroupEquiv_slice basedSmallSquareLoop).trans torusGroupEquiv_basedSmallSquareLoop
+
+end
+
+end ExoticS4.KnotBar.ProductBar

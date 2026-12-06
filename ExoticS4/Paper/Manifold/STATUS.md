@@ -10,11 +10,10 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. Lean constructs the collars for seams 0, 1, 2,
-4, 5, 6 and 7 and the eleven local slots. T3 gives the framed seam 3 collar in the actual
-A end, with the exact slit return and slot projections checked in Lean. The global A-end
-chart and geometric Table 1 homology comparison remain open in Lean. The assembled
-exterior, closed manifold and its topology (`π₁`, `χ`) remain open.
+model of `O°`, and the torus-linear maps. Lean constructs collars for all eight seams
+and the eleven local slots. The global A-end chart realizes the framed inverse half-turn
+of T3 in `OSpace`. The geometric Table 1 homology comparison, assembled exterior,
+closed manifold and its topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -351,15 +350,18 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    and the exceptional section `x₁₁=x₇+x₀` make one positive turn of `α`.
    This gives `e₄=2, e₅=1, e₆=1, e₇=2` in the respective product lattices.
 
-   The global Lean identification of the A-end isotopy and Table 1 in geometric
-   homology remain open. The geometric attaching pairs for bars `03` and `67`
-   still need taper and closed-graph proofs.
-   [T3](../../../blueprint/spikes/T3.md) constructs the smooth framed half-turn collar of
-   X l.474–504 in the actual A end in prose, identifies both based regular orbits with
-   the stationary candidates and gives the geometric Table 1 rows 1–3. `AEndReturn.lean`
-   proves the slit transitions and conjugated return equation, and `AEndSections.lean`
-   proves the fixed-slot orbit projection formula on the actual paths. Formalization of
-   the ambient framed isotopy and global seam 3 collar remains open.
+   For seam 3 (X l.474–504), `AEndTracks.lean` verifies the noncolliding comparison
+   of the three-twist and rigid-turn tracks. `AEndFramedIsotopy.lean` integrates their
+   prescribed finite disk motion and corrects the full-plane endpoint, with the middle
+   and reciprocal outer frames turning positively through a half-turn. `AEndChart.lean`
+   pastes the four sector comparisons in the original slit bundle. Its exact range is
+   `‖w‖ > 1`, `a ≠ 0`, `a²w ≠ 4`, and both directions are smooth in the `OSpace` atlas.
+   `AEndOrbits.lean` identifies the fibers of `(a²w, ‖w‖)` with the free orbits of
+   `(a,w) ↦ (u a,w/u²)`. [T3](../../../blueprint/spikes/T3.md) works out the based
+   comparisons with the stationary candidates and the geometric Table 1 rows 1–3.
+   `AEndSections.lean` checks the fixed-slot projections on the actual stationary
+   paths. The based orbit comparisons in the new global chart and the geometric
+   Table 1 homology identifications remain open in Lean.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
    Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
@@ -426,9 +428,19 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    whole boundary. The open interior is a product over the cut torus, and the positive
    and negative sheets of the boundary each project homeomorphically to that cut torus.
    In half-angle coordinates around the missing point the cut is a round disk and the
-   zero-height locus is the external circle. The identification of this collar with the
-   marked pants charts and based cuffs, and the geometric knot-bar instances including
-   `K(1)`, remain open.
+   zero-height locus is the external circle. `ProductBarCut.lean` opens the puncture
+   radially and fixes the cutting circles pointwise. It gives a homeomorphism between
+   the two product interiors and computes the rounded interior's fundamental group,
+   carrying the two cutting loops and the small puncture meridian to their specified
+   free-group words. `ProductBarExternal.lean` gives the actual open external annulus
+   in half-angle polar coordinates with a real normal parameter. Its zero slice is the
+   smooth embedded external cuff. Its complement consists of the disjoint positive
+   and negative sheets, each diffeomorphic to the cut torus by projection.
+   `ProductBarSelf.lean` gives the other two smooth annular collars, disjoint from each
+   other and the external annulus, and proves that both self cuffs move to the exact
+   based generator loops in the middle slice of the rounded interior. The compatible
+   pants charts, comparisons through the whole-core collar, and the geometric knot-bar
+   instances including `K(1)` remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
@@ -598,6 +610,16 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    presentation and geometric meridian words (X l.844–855). The cable bar `67` has solid-torus
    ends (X l.619–623, 646–647), so its attachment requires a separate geometric input from the two-pants
    construction. Then the caps: `Pi1.fillingEquiv`.
+   `TableOneHomology.lean` applies degree-one Hurewicz in the actual direction of
+   each based loop and proves that the marked classes `x,y,b` generate singular
+   `H₁(O; ℤ)` (X l.564–595). It sends the existing Table 1 lattice column to
+   this homology, preserving the Euler relations. Rows 0, 1, 2, 4, 5, 7 and 11
+   match the marked core paths, including the actual `(1,−1)` section 11 in the
+   filling: contraction of its disk coordinate leaves the negative annular
+   generator, based by the established `q` approach. The based candidates
+   for rows 3, 8 and 9 have the displayed classes. Independence of the three
+   generators, the remaining geometric orbit comparisons and the section 10
+   comparison remain open.
 5. **`χ`** (not started). Either Mayer-Vietoris for `HasEulerCharacteristic` over the cover by
    blocks (every overlap, bar and cap has a circle factor; the bundle contributes
    `χ(F) χ(pants) = 2`), or a port of OAI's `EulerValuation` cell count.

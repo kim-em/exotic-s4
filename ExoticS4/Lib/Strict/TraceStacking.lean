@@ -478,6 +478,16 @@ def twistedTraceComposeModule (M : A.BimoduleFamily) (T : A.StrictSeamTwist)
     rw [← h₁, ← h₂]
     exact f.natural b b' g u
 
+/-- Trace composition with the earlier arrow in the first tensor factor. -/
+def twistedTraceStack (M : A.BimoduleFamily) (T : A.StrictSeamTwist)
+    (x y z : TwistedTraceObj M T.toSeamTwist) :
+    GComplex.Hom
+      ((twistedTraceHom M T.toSeamTwist x y).tensor (twistedTraceHom M T.toSeamTwist y z))
+      (twistedTraceHom M T.toSeamTwist x z) :=
+  (Trace.pushHom (twistedTraceComposeModule M T x y z)).comp
+    (Trace.shuffle (twistedTraceCoefficient M T.toSeamTwist x y)
+      (twistedTraceCoefficient M T.toSeamTwist y z))
+
 /-- Composition on the twisted trace Hom complexes, using the normalized cyclic shuffle and
 horizontal stacking (F l.263–266, 562–576; X l.5857–5864). -/
 def twistedTraceComp (M : A.BimoduleFamily) (T : A.StrictSeamTwist)
@@ -485,11 +495,8 @@ def twistedTraceComp (M : A.BimoduleFamily) (T : A.StrictSeamTwist)
     GComplex.Hom
       ((twistedTraceHom M T.toSeamTwist y z).tensor (twistedTraceHom M T.toSeamTwist x y))
       (twistedTraceHom M T.toSeamTwist x z) :=
-  (Trace.pushHom (twistedTraceComposeModule M T x y z)).comp
-    ((Trace.shuffle (twistedTraceCoefficient M T.toSeamTwist x y)
-      (twistedTraceCoefficient M T.toSeamTwist y z)).comp
-      (GComplex.koszulHom (twistedTraceHom M T.toSeamTwist y z)
-        (twistedTraceHom M T.toSeamTwist x y)))
+  (twistedTraceStack M T x y z).comp
+    (GComplex.koszulHom (twistedTraceHom M T.toSeamTwist y z) (twistedTraceHom M T.toSeamTwist x y))
 
 /-- Identity target restriction on the cyclic coefficients (F l.263–266). -/
 def ordinaryToIdentityCoefficient (M : A.BimoduleFamily) (x y : Σ p : A.Conf, (M.Cat p p).Obj) :

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.DualNumber
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.Tactic.Abel
@@ -63,6 +64,46 @@ theorem cuffKernel (A B : V →ₗ[R] V) (x y z : V) :
   simp only [cuffBoundary, cuffToPants, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero, sub_eq_zero]
   grind
 
+/-- Reversing a loop replaces its edge coefficient by minus its forward transport.
+The vertex remains fixed, so the reversed boundary agrees with the original one
+(X 5202–5204, 5591–5595, 8037–8038). -/
+theorem reversedLoop_boundary (A : V ≃ₗ[R] V) (x : V) :
+    A.symm (-A x) - (-A x) = A x - x := by
+  simp [sub_eq_add_neg, add_comm]
+
+/-- Reversing the boundary orientations reverses the order of the third cuff path.
+Its reflected starting coefficient is `-z`, and its two contributions in the
+reflected rose are `-A (-z)` and `-B (A (-z))` (X 5591–5595, 8037–8038). -/
+theorem reversedCuffToPants (A B : V →ₗ[R] V) (x y z : V) :
+    (-A x - A (-z), -B y - B (A (-z))) =
+      (-A (cuffToPants A x y z).1, -B (cuffToPants A x y z).2) := by
+  simp [cuffToPants, sub_eq_add_neg, add_comm]
+
+/-- In the exceptional cone the shifted vertex tuple `(v, -v, 0)` is closed,
+and an invariant linear functional at the first cuff detects that it cannot
+come from a cuff boundary. Apply this to a scalar multiple of the adjoint
+diagonal vector to test the slot action (X 5591–5605, 7997–8001). -/
+theorem cuffCone_vertex_witness (A B : V →ₗ[R] V) (φ : V →ₗ[R] R)
+    (hφ : ∀ x, φ (A x) = φ x) (v : V) (hv : φ v ≠ 0) :
+    v + (-v) + (0 : V) = 0 ∧
+      ¬ ∃ x y z, cuffBoundary A B x y z = (v, -v, 0) := by
+  simp only [add_neg_cancel, add_zero, true_and]
+  rintro ⟨x, y, z, h⟩
+  exact hv (by simpa [cuffBoundary, map_sub, hφ] using
+    (congrArg (fun t : V × V × V => φ t.1) h).symm)
+
+/-- The square-zero part of a slot scalar still acts nontrivially on a closed
+shifted vertex tuple. In the adjoint test the invariant functional is the first
+diagonal entry, and the diagonal vector has value one (X 5591–5605, 6076–6081). -/
+theorem dualNumber_cuffCone_vertex_witness {K W : Type*} [Field K] [AddCommGroup W]
+    [Module (DualNumber K) W] (A B : W →ₗ[DualNumber K] W) (φ : W →ₗ[DualNumber K] DualNumber K)
+    (hφ : ∀ x, φ (A x) = φ x) (v : W) (hv : φ v = 1) :
+    let z := (TrivSqZeroExt.inr (1 : K) : DualNumber K) • v
+    z + (-z) + (0 : W) = 0 ∧ ¬ ∃ x y w, cuffBoundary A B x y w = (z, -z, 0) := by
+  apply cuffCone_vertex_witness A B φ hφ
+  simpa only [map_smul, hv, smul_eq_mul, mul_one, ← TrivSqZeroExt.inr_zero (R := K),
+    ne_eq, TrivSqZeroExt.inr_injective.eq_iff] using (one_ne_zero : (1 : K) ≠ 0)
+
 /-- The last column in the adjoint test (X 5638–5642): `(BH-HB) adj(B)`
 is `Ad(B)H-H` when `ad-bc=1`. The two off-diagonal entries retain the framing. -/
 theorem adjointColumn (a b c d : R) :
@@ -72,5 +113,17 @@ theorem adjointColumn (a b c d : R) :
   simp only [sub_mul, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> dsimp <;> ring
+
+/-- The two maximal minors obtained by using the two root rows of the first
+holonomy and one of the displayed coordinates of the second. The factor `Δ`
+is the product of the two root entries (X 5638–5644). -/
+theorem adjointPivotRows (a b c d Δ : R) :
+    let B := !![a, b; c, d]
+    let H := !![(1 : R), 0; 0, -1]
+    let W := (B * H - H * B) * !![d, -b; -c, a]
+    Δ * (W 0 0 + W 1 0) = 2 * Δ * c * (b + d) ∧
+      Δ * W 0 0 = 2 * Δ * (b * c) := by
+  simp only [adjointColumn]
+  constructor <;> dsimp <;> ring
 
 end ExoticS4.Spikes.FullBoundaryPants
