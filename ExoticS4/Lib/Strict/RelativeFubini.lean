@@ -4,7 +4,7 @@ Route S K.9; F l.263–266, 427–438.
 -/
 module
 
-public import ExoticS4.Lib.Strict.BarReassociate
+public import ExoticS4.Lib.Homological.DGCat.BarModuleAssoc
 public import ExoticS4.Lib.Strict.RelativeCategory
 
 /-!
@@ -19,43 +19,6 @@ reassociation; neither scalar category is a gluing seam.
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-
-namespace ExoticS4.GComplex
-
-open TensorProduct
-
-variable {k : Type} [CommRing k]
-
-/-- Scalar multiplication on a bigraded complex, with the scalar in bidegree zero. -/
-def scalarLeft (A : GComplex k) : Hom ((unit k).tensor A) A where
-  f := (TensorProduct.lid k A.V).toLinearMap
-  comm := TensorProduct.ext' fun (a : k) x => by
-    change (TensorProduct.lid k A.V) (0 ⊗ₜ[k] x + a ⊗ₜ[k] A.d x) = A.d (a • x)
-    rw [zero_tmul, zero_add, TensorProduct.lid_tmul, map_smul]
-  deg_le h q := tensorDeg_le _ _ fun h₁ q₁ (a : k) x ha hx => by
-    change a • x ∈ A.deg h q
-    by_cases e : h₁ = 0 ∧ q₁ = 0
-    · obtain ⟨rfl, rfl⟩ := e
-      simpa using (A.deg (h - 0) (q - 0)).smul_mem a hx
-    · have h0 : a = 0 := eq_zero_of_mem_ofModule_deg k e ha
-      simp [h0]
-
-/-- Scalar multiplication with the scalar in the second factor. -/
-def scalarRight (A : GComplex k) : Hom (A.tensor (unit k)) A where
-  f := (TensorProduct.rid k A.V).toLinearMap
-  comm := TensorProduct.ext' fun x (a : k) => by
-    change (TensorProduct.rid k A.V) (A.d x ⊗ₜ[k] a + A.sgn x ⊗ₜ[k] 0) = A.d (a • x)
-    rw [tmul_zero, add_zero, TensorProduct.rid_tmul, map_smul]
-  deg_le h q := tensorDeg_le _ _ fun h₁ q₁ x (a : k) hx ha => by
-    change a • x ∈ A.deg h q
-    by_cases e : h - h₁ = 0 ∧ q - q₁ = 0
-    · obtain ⟨eh, eq⟩ := e
-      rw [sub_eq_zero.mp eh, sub_eq_zero.mp eq]
-      exact (A.deg h₁ q₁).smul_mem a hx
-    · have h0 : a = 0 := eq_zero_of_mem_ofModule_deg k e ha
-      simp [h0]
-
-end ExoticS4.GComplex
 
 namespace ExoticS4.DGCat
 
