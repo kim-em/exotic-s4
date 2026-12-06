@@ -1,9 +1,8 @@
 # Invariant kernel cochains and jet stabilization for X Lemma 7.9
 
-This directory completes arcA's step-A reduction for ledger III.10 (X lines
-4830–4913). The full lemma still needs Step B, which arcB is developing in
-`../Unipotent/`. Weightwise stabilization connects the finite comparison to Step C
-in `../RelativeVanishing.lean`.
+This directory proves the characteristic-zero part of X Lemma 7.9
+(lines 4830–4913, ledger III.10). Weightwise stabilization connects the
+finite tangent comparison to Step C in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -136,8 +135,8 @@ relative CE identification. The conditional theorem
 isomorphisms and the Step C vanishing in each weight, and then takes the
 direct sum. Its Step B hypothesis compares the two specified finite weight
 complexes for each rank-two group. The finite Hopf-to-tangent comparisons
-in #334 and #384 supply part of Step B. The positive-current identifications
-and equivariance of the all-degree comparison are still needed.
+in #334 and #384, the positive-current identification in #397, and the
+equivariance and weight calculations below establish those hypotheses.
 
 ## Relative cochains of finite current jets
 
@@ -149,8 +148,7 @@ and extension along the projection are mutually inverse chain maps.
 `PositiveCurrentJet k N` of the tangent comparison. It proves that testing
 relativity after pullback to polynomial currents, as in
 `jetWeightRelativeCochains`, is exactly finite relative invariance plus
-the designated weight. The rational conjugation comparison and final
-quasi-isomorphism still need to be assembled.
+the designated weight.
 
 ## Natural finite comparison
 
@@ -167,9 +165,7 @@ for finite polynomial coordinate Hopf algebras in characteristic zero.
 `ComparisonNaturality.lean` proves strict naturality for arbitrary Hopf
 pullbacks in all degrees. In particular it intertwines loop rotation and
 conjugation by field-valued constant points when those are expressed as Hopf
-endomorphisms. To apply the assembly theorem, one still needs to identify the
-rational constant-group invariants and the rotation weight subcomplexes with
-the relative current target, and prove the restricted quasi-isomorphism.
+endomorphisms.
 
 ## Finite rotation
 
@@ -183,10 +179,6 @@ the basis modes in the truncated current matrix model.
 `RotationComparison.lean` sends this eigenvalue across the actual all-degree
 comparison to the tangent CE complex.
 
-The comparison on rational constant-group invariant cochains, its identification
-with the relative CE weight complex and the final `FiniteJetWeightComparison`
-instances remain open.
-
 ## Retraction to a finite invariant weight
 
 `JetWeightRetraction.lean` pulls finite cochains back to the arc kernel, applies
@@ -196,6 +188,22 @@ invariant weight cochains whenever `w ≤ N`. Once the finite absolute compariso
 restricts to the relative weight complex, its quasi-isomorphism and Step C
 give positive-degree vanishing through this retraction. The degree-zero
 comparison is a separate input to `quasiIso_finiteJetWeight_of_comparison`.
+
+## Finite relative comparison and assembly
+
+`CurrentRotation.lean` and `PGLCurrentRotation.lean` compute rotation on the
+actual positive-current modes. `EtaleRotation.lean` proves compatibility with
+the finite central isogeny. `RelativeCurrentWeight.lean` extends invariant
+positive cochains into the finite relative weight complex.
+`FiniteRelativeComparison.lean` gives the restricted cochain map and its
+commutative square with the absolute comparison.
+`ArcComparisonDegreeZero.lean` compares the scalar cohomology in weight zero
+and proves the other weights have zero degree-zero cohomology.
+
+`RankTwoRelativeComparison.lean` applies the finite retraction in positive
+degrees. `RankTwoArcCohomology.lean` uses the constant Lie invariance of the
+comparison for both groups and proves the characteristic-zero case of
+Lemma 7.9.
 
 ## Scope
 
