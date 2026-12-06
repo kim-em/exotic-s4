@@ -35,6 +35,7 @@ def RightModule.fromCycle (M : C.RightModule) (a : C.Obj) (x : ModuleCycle M a) 
       deg_le _ _ _ hf := M.actR_mem b a x.property.2 hf (zero_add _) (zero_add _) }
   natural b c f g := (M.actR_actR b c a f g x.val).symm
 
+/-- Image of a pointed homogeneous cycle under a right-module map. -/
 def imageCycle {M N : C.RightModule} (f : M ⟶ N) (x : ModuleCycle M a) : ModuleCycle N a :=
   ⟨(f.app a).f x.val, ((f.app a).comm_apply _).symm.trans (by rw [x.property.1, map_zero]),
     (f.app a).deg_le _ _ x.property.2⟩

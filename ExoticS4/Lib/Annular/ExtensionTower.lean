@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Lib.Annular.ExtensionConeTest
 public import ExoticS4.Lib.Annular.CutTriangles
-public import Mathlib.CategoryTheory.InducedCategory
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # A fully faithful realization of finite annular extensions
@@ -30,25 +30,51 @@ def stage : ℕ → Σ I : Type, I → C.RightModule
     ⟨Σ b : prev.1, Σ a : C.Obj, ModuleCycle (prev.2 b) a,
       fun t => RightModule.cone ((prev.2 t.1).fromCycle t.2.1 t.2.2)⟩
 
+/-- A finite tower together with its stage. -/
 abbrev Object := Σ n, (stage C n).1
 
+/-- The strict module obtained by taking all the indicated twisted cones. -/
 def value (b : Object C) := (stage C b.1).2 b.2
 
+/-- The tower as an object of the C9 localization. -/
 def realize (b : Object C) := C.rightModuleQuasiIso.Q.obj (value C b)
 
 /-- All derived arrows between the constructed objects, with composition
 in the same localization as the C9 inclusion. -/
 abbrev Model := InducedCategory C.DerivedRightModules (realize C)
 
+/-- Realization of towers and their arrows in derived modules. -/
 abbrev inclusion : Model C ⥤ C.DerivedRightModules := inducedFunctor (realize C)
 
+/-- Every derived arrow between two towers is already a morphism of the model. -/
 def fullyFaithful : (inclusion C).FullyFaithful := fullyFaithfulInducedFunctor (realize C)
 
+/-- The empty tower represents the zero module. -/
 def zero : Model C := ⟨0, none⟩
 
 theorem zero_realizes : Limits.IsZero ((inclusion C).obj (zero C)) := isZero_derivedZero C
 
+/-- The initial cell belonging to a geometric annular object. -/
 def represented (a : C.Obj) : Model C := ⟨0, some a⟩
+
+/-- The original degree-zero annular arrows among the initial cells are
+sent to their actual derived Yoneda classes, with the dg stacking product. -/
+def representedFunctor : C.DegreeZero ⥤ Model C where
+  obj := represented C
+  map f := InducedCategory.homMk (C.degreeZeroYoneda.map f)
+  map_id a := InducedCategory.hom_ext (C.degreeZeroYoneda.map_id a)
+  map_comp f g := InducedCategory.hom_ext (C.degreeZeroYoneda.map_comp f g)
+
+/-- Full faithfulness on initial cells by the degree-preserving derived Yoneda equivalence. -/
+def representedFullyFaithful : (representedFunctor C).FullyFaithful where
+  preimage f := C.degreeZeroYonedaFullyFaithful.preimage f.hom
+  map_preimage f := InducedCategory.hom_ext (C.degreeZeroYonedaFullyFaithful.map_preimage f.hom)
+  preimage_map f := C.degreeZeroYonedaFullyFaithful.preimage_map f
+
+/-- Any full geometric subcategory has a fully faithful realization in
+the tower model before deciding whether it is an abelian heart. -/
+def fullGeometricRealization (P : ObjectProperty C.DegreeZero) :
+    (P.ι ⋙ representedFunctor C).FullyFaithful := P.fullyFaithfulι.comp (representedFullyFaithful C)
 
 variable {C} {a : C.Obj} {b : Model C} (e : represented C a ⟶ b)
 

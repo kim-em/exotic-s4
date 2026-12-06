@@ -96,8 +96,10 @@ end FiniteFiber
 for its power and projector comparisons (X 4294–4302). -/
 structure RealizedCutHeart {C : DGCat k} {core : List Bool → C.Obj} {pure : ℕ × ℤ → C.Obj}
     {irrep : ℕ × ℤ → ModuleCat k} (cut : GeometricLabelCut core pure irrep) where
+  /-- The augmented abelian heart on the original geometric annulus. -/
   heart : AugmentedHeart C (core []) (core [true])
   labels : HeartLabelPresentation heart.inclusion pure
+  /-- Identification of its fiber with the derived cut on this same realization. -/
   fiberIso : heart.fiber ≅ heart.inclusion ⋙ derivedCutFiber cut.coefficient 0
 
 section Assembly
@@ -114,36 +116,47 @@ local notation "F" => (J ⋙ P)
 variable (labels : HeartLabelPresentation (J ⋙ K ⋙ (ExtensionTower.inclusion C)) pure)
 local notation "L" => (chosenHeartLabel (H := A) I pure labels.membership)
 
-/-- Assemble the existing C9 heart record on a geometric triangulated
-realization. The cut identifies the label fibers; short exact sequences,
-faithfulness, finiteness and symmetry are conclusions. The tensorator
-and its comparison with the actual placement braiding are geometric inputs
-(X 3934–3938, 4214–4222, 4294–4302). -/
-def augmentedHeartOfCut
-    (ff : (J ⋙ K).FullyFaithful)
-    (gen : C.Generates (Set.range core))
-    (empty : ∃ c, ∀ s ∈ Set.range core, (C.Hom s c).Acyclic)
-    (attach : ∀ (a t : C.Obj) (z : DGCat.ModuleCycle (C.coyoneda t) a),
-      let cone := DGCat.RightModule.cone ((C.coyoneda t).fromCycle a z)
-      ∃ c, ∃ u : DGCat.ModuleCycle cone c,
-        ∀ s ∈ Set.range core, ((cone.fromCycle c u).app s).QuasiIso)
-    (placement : ExtensionTower.MatchesAttachments K) (triangles : HeartExactTriangles J)
-    (shiftLabel : ∀ (a : ShiftedPureLabel) (n : ℤ), (P).obj ((J.obj (L a))⟦n⟧) ≅
-      (derivedCutFiber cut.coefficient n).obj (a.module pure))
-    (nz : ∀ a, ¬IsZero (irrep a)) (finite : ∀ a, Module.Finite k (irrep a))
-    [(F).Monoidal]
-    (flip : ∀ X Y : A, Functor.LaxMonoidal.μ F X Y ≫ (F).map (β_ X Y).hom =
-      (β_ ((F).obj X) ((F).obj Y)).hom ≫ Functor.LaxMonoidal.μ F Y X)
-    (unit : K.obj (J.obj (𝟙_ A)) ≅ ExtensionTower.represented C (core [])) (positive : A)
-    (positiveCore : K.obj (J.obj positive) ≅ ExtensionTower.represented C (core [true]))
-    (shifts : ℤ → A) :
+/-- Tests on the geometric placement and its tensorator, before constructing
+the symmetric fiber or representing the objects of the heart. -/
+structure HeartCutTests where
+  /-- Identification of heart arrows with the arrows between its placed towers. -/
+  ff : (J ⋙ K).FullyFaithful
+  empty : ∃ c, ∀ s ∈ Set.range core, (C.Hom s c).Acyclic
+  attach : ∀ (a t : C.Obj) (z : DGCat.ModuleCycle (C.coyoneda t) a),
+    let cone := DGCat.RightModule.cone ((C.coyoneda t).fromCycle a z)
+    ∃ c, ∃ u : DGCat.ModuleCycle cone c,
+      ∀ s ∈ Set.range core, ((cone.fromCycle c u).app s).QuasiIso
+  placement : ExtensionTower.MatchesAttachments K
+  triangles : HeartExactTriangles J
+  /-- Shifting a label in the geometric category computes its prescribed perverse fiber. -/
+  shiftLabel : ∀ (a : ShiftedPureLabel) (n : ℤ), (P).obj ((J.obj (L a))⟦n⟧) ≅
+    (derivedCutFiber cut.coefficient n).obj (a.module pure)
+  /-- Tensorator of the cut projection for transverse placement. -/
+  [monoidal : (F).Monoidal]
+  flip : ∀ X Y : A, Functor.LaxMonoidal.μ F X Y ≫ (F).map (β_ X Y).hom =
+    (β_ ((F).obj X) ((F).obj Y)).hom ≫ Functor.LaxMonoidal.μ F Y X
+  /-- The tensor unit lies over the empty core. -/
+  unit : K.obj (J.obj (𝟙_ A)) ≅ ExtensionTower.represented C (core [])
+  /-- The heart object lying over the positive core. -/
+  positive : A
+  /-- Identification of its placed tower with the positive core cell. -/
+  positiveCore : K.obj (J.obj positive) ≅ ExtensionTower.represented C (core [true])
+  /-- The specified even-quantum translates of the unit in this heart. -/
+  shifts : ℤ → A
+
+/-- Assemble the C9 heart on a geometric triangulated realization. The cut
+identifies the label fibers. Short exactness, faithfulness, finiteness and
+symmetry follow (X 3934–3938, 4214–4222, 4294–4302). -/
+def augmentedHeartOfCut (gen : C.Generates (Set.range core)) (data : HeartCutTests cut J K labels)
+    (nz : ∀ a, ¬IsZero (irrep a)) (finite : ∀ a, Module.Finite k (irrep a)) :
     RealizedCutHeart cut := by
+  letI := data.monoidal
   let : (P).IsHomological :=
-    geometricCut_isHomological (ExtensionTower.realizesConePairs placement) _ _
+    geometricCut_isHomological (ExtensionTower.realizesConePairs data.placement) _ _
   let filtered := labelFiltration_of_covers labels.covers labels.nonzero labels.schur
   have cells (a) : FiberInDegreeZero P (J.obj (L a)) := fun n hn =>
-    (cut.labelFiber_vanishes a hn).of_iso (shiftLabel a n)
-  have exactF := shortExact_of_label_cut J P triangles cells filtered
+    (cut.labelFiber_vanishes a hn).of_iso (data.shiftLabel a n)
+  have exactF := shortExact_of_label_cut J P data.triangles cells filtered
   have fibers (a : ShiftedPureLabel) :
       (F).obj (L a) ≅ irrep (a.highestWeight, a.determinantTwist) :=
     (derivedCutFiber cut.coefficient 0).mapIso (chosenHeartLabelIso I pure labels.membership a) ≪≫
@@ -151,21 +164,21 @@ def augmentedHeartOfCut
   let : (F).Faithful := faithful_of_label_fibers _ exactF labels.covers
     (simple_label_of_covers labels.covers labels.nonzero labels.schur)
     (fun a h => nz _ ((fibers a).isZero_iff.1 h))
-  let : (F).Braided := { braided := flip }
+  let : (F).Braided := { braided := data.flip }
   let symm := SymmetricCategory.ofFaithful F
   have exactLimits := ((F).exact_tfae.out 1 4).1 exactF
   let heart : AugmentedHeart C (core []) (core [true]) :=
     { Obj := A
       symmetric := symm
       inclusion := I
-      inclusionFullyFaithful := ff.comp (ExtensionTower.fullyFaithful C)
+      inclusionFullyFaithful := data.ff.comp (ExtensionTower.fullyFaithful C)
       representable := fun X =>
-        let r := ExtensionTower.all_represented gen empty attach (K.obj (J.obj X))
+        let r := ExtensionTower.all_represented gen data.empty data.attach (K.obj (J.obj X))
         ⟨r.choose, (ExtensionTower.inclusion C).mapIso r.choose_spec.some.symm⟩
-      unitIso := (ExtensionTower.inclusion C).mapIso unit
-      core := positive
-      coreIso := (ExtensionTower.inclusion C).mapIso positiveCore
-      unitShift := shifts
+      unitIso := (ExtensionTower.inclusion C).mapIso data.unit
+      core := data.positive
+      coreIso := (ExtensionTower.inclusion C).mapIso data.positiveCore
+      unitShift := data.shifts
       fiber := F
       fiberBraided := ‹(F).Braided›
       fiberFaithful := ‹(F).Faithful›
@@ -177,5 +190,64 @@ def augmentedHeartOfCut
   exact ⟨heart, labels, Iso.refl _⟩
 
 end Assembly
+
+/-- Geometric source of the finite towers, with the checks on the same
+shifted labels and cut coefficient throughout (X 4202–4222, 4294–4302). -/
+structure PlacedHeartData.{u, v} {C : DGCat k} {core : List Bool → C.Obj}
+    {pure : ℕ × ℤ → C.Obj} {irrep : ℕ × ℤ → ModuleCat k} (cut : GeometricLabelCut core pure irrep)
+    where
+  /-- The geometric category carrying the distinguished triangles of label extensions. -/
+  triangulated : Type u
+  /-- Geometric morphisms of the perfect category. -/
+  [catT : Category.{v} triangulated]
+  /-- Additive structure on the geometric Hom groups. -/
+  [preaddT : Preadditive triangulated]
+  [zeroT : HasZeroObject triangulated]
+  /-- Cohomological translation of a geometric complex. -/
+  [shiftT : HasShift triangulated ℤ]
+  [addShift : ∀ n : ℤ, (shiftFunctor triangulated n).Additive]
+  /-- Distinguished triangles of the perfect category. -/
+  [trianglesT : Pretriangulated triangulated]
+  /-- Objects in the proposed geometric heart. -/
+  objects : Type
+  /-- The geometric arrows between objects of the heart. -/
+  [catA : Category.{0} objects]
+  /-- Kernels, cokernels and exact sequences in the proposed heart. -/
+  [abelianA : Abelian objects]
+  /-- Tensor product given by geometric placement. -/
+  [tensorA : MonoidalCategory objects]
+  /-- Exchange from moving the placed factors in the transverse disk. -/
+  [braidA : BraidedCategory objects]
+  /-- Duals of the placed heart objects. -/
+  [rigidA : RigidCategory objects]
+  /-- The additive inclusion into the geometric perfect category. -/
+  includeHeart : objects ⥤ triangulated
+  [addJ : includeHeart.Additive]
+  /-- Realization of the perfect category by finite annular towers. -/
+  place : triangulated ⥤ ExtensionTower.Model C
+  labels : HeartLabelPresentation (includeHeart ⋙ place ⋙ ExtensionTower.inclusion C) pure
+  /-- Local cone, shift, unit and tensorator comparisons on that placement. -/
+  tests : HeartCutTests cut includeHeart place labels
+
+/-- Construct the augmented heart for the specified nonzero finite label
+fibers using the power generation test from the surrounding core record. -/
+def PlacedHeartData.realize {C : DGCat k} {core : List Bool → C.Obj} {pure : ℕ × ℤ → C.Obj}
+    {irrep : ℕ × ℤ → ModuleCat k} {cut : GeometricLabelCut core pure irrep}
+    (p : PlacedHeartData cut) (gen : C.Generates (Set.range core))
+    (nz : ∀ a, ¬IsZero (irrep a)) (finite : ∀ a, Module.Finite k (irrep a)) :
+    RealizedCutHeart cut := by
+  letI := p.catT
+  letI := p.preaddT
+  letI := p.zeroT
+  letI := p.shiftT
+  letI := p.addShift
+  letI := p.trianglesT
+  letI := p.catA
+  letI := p.abelianA
+  letI := p.tensorA
+  letI := p.braidA
+  letI := p.rigidA
+  letI := p.addJ
+  exact augmentedHeartOfCut cut p.includeHeart p.place p.labels gen p.tests nz finite
 
 end ExoticS4.Annular

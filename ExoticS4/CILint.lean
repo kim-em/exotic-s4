@@ -23,7 +23,10 @@ import ExoticS4.Lib.Annular.CutTriangles
 import ExoticS4.Lib.Annular.CyclicRecut
 import ExoticS4.Lib.Annular.Defect
 import ExoticS4.Lib.Annular.DerivedModules
+import ExoticS4.Lib.Annular.DerivedYoneda
 import ExoticS4.Lib.Annular.EvenShift
+import ExoticS4.Lib.Annular.ExtensionConeTest
+import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FoamConePair
@@ -31,6 +34,7 @@ import ExoticS4.Lib.Annular.FramedShellCorner
 import ExoticS4.Lib.Annular.FramedShellScreens
 import ExoticS4.Lib.Annular.FramedShellTransition
 import ExoticS4.Lib.Annular.FramedShellTree
+import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 import ExoticS4.Lib.Annular.GeometricCut
 import ExoticS4.Lib.Annular.GradedArc
 import ExoticS4.Lib.Annular.Heart
@@ -1106,6 +1110,8 @@ import ExoticS4.Lib.Topology.TorusBallCompression
 import ExoticS4.Main
 import ExoticS4.Paper.Annular
 import ExoticS4.Paper.AnnularClosure
+import ExoticS4.Paper.AnnularComparisonAssembly
+import ExoticS4.Paper.AnnularComparisonData
 import ExoticS4.Paper.AnnularShadow
 import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
@@ -1457,6 +1463,8 @@ import ExoticS4.Spikes.AlternatingR3Grid
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularBendRotation
+import ExoticS4.Spikes.AnnularExtensionFullness
+import ExoticS4.Spikes.AnnularFiberSign
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularHeartExtension
 import ExoticS4.Spikes.AnnularResidueIdentity
