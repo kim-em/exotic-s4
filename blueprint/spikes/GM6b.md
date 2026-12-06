@@ -1,4 +1,4 @@
-VERDICT: PASS for the transverse common-surface local model and compact parameter stability; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings.
+VERDICT: PASS for the transverse common-surface local model and compact parameter stability and cutoff-relative regular-cut functions; NOT YET VERIFIED for global relative cut selection, rounded collar assembly, or arbitrary three-cap fillings.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -13,3 +13,42 @@ For a parameter-dependent cut, let `K` be a compact reference carrier, `h(s,x)` 
 This proviso is essential. Sard for constant levels does not construct cut graphs fixed on a boundary collar, simultaneous normal charts for an entire hierarchy, or collars on the resulting cut fillings. R14 supplies such a graph explicitly on its test filling; GM.5b clears balls at one parameter. Neither gives the missing general construction. Similarly, a common-surface transverse chart does not itself show that arbitrary corner-rounding choices are related by a framing-preserving isotopy relative to all protected collars. These are the first remaining global obligations. No contradiction in F was found; F 700 and 711 compress these geometric constructions into prose.
 
 The Lean implementation must distinguish the proved local chart and compact-stability leaves from these remaining obligations. Global GM.6b must stay partial until the actual collared fillings, substitution and bend comparisons are assembled.
+
+## Kernel-checked leaves and remaining construction
+
+[CommonSurface](../../ExoticS4/Lib/Movie/CommonSurface.lean) constructs the rank-four
+chart, its parameter version, exact inverse framing/sector equations and finite
+compact intersection. Its three-sector equality concerns the restrictions of one
+actual local sheet with the same defining map; it does not assume or prove
+associativity of arbitrary rounded fillings.
+[CommonSurfaceModel](../../ExoticS4/Lib/Movie/CommonSurfaceModel.lean) constructs the
+explicit jointly smooth curved-sheet shear and inverse above, preserving every
+normal sector and every zero-displacement fibre.
+[ParametricCuts](../../ExoticS4/Lib/Movie/ParametricCuts.lean) proves the tube-lemma,
+regularity and ball-avoidance openness and conditional finite-cover results.
+[SmoothCutFamilies](../../ExoticS4/Lib/Movie/SmoothCutFamilies.lean) supplies the actual
+spatial differential and a smooth bump-supported family fixed on the protected
+collar. [SubstitutionCuts](../../ExoticS4/Lib/Movie/SubstitutionCuts.lean) applies to
+actual `Filling.IsSubst`: it preserves the carrier and full germ at any disjoint cut
+and proves clearance of every resulting input ball for unit-ball substitution.
+
+All these leaves are proved without `sorry`. The remaining construction requires
+admissible relative cut graphs for arbitrary moving fillings; compatible product
+collars on the resulting pieces; orientation-compatible template charts; and a
+framing-preserving comparison of actual reflected, bent and rounded pastes relative
+to the exterior and label collars. Those results are not supplied as fields of a new
+certificate. No inhabitant of a global pasting contract is asserted. This is a
+partial advance on GM.6b, with no identified error in F 601–605 or 700–713.
+
+A further checked leaf, [RelativeCutExistence](../../ExoticS4/Lib/Movie/RelativeCutExistence.lean),
+uses Tau Ceti's prepared relative transversality theorem rather than parallel-level
+Sard. For a nonnegative smooth ambient cutoff, it gives dense scalar parameters
+making the perturbed height's zero level regular on the continued sheet. The old cut
+must already be regular where the cutoff is zero. Intersecting these good parameters
+with the compact-avoidance open neighborhood of zero gives an arbitrarily small
+perturbation missing an entire prescribed compact ambient region, not just its
+intersection with the sheet. The height is exactly unchanged on the cutoff-zero
+collar. This verifies scalar relative-cut function selection under the stated
+admissibility hypotheses. It still does not construct an ambient graph chart for
+every cut, hierarchy-compatible collar data, or a family clearing balls that
+initially cross the fixed cut.
