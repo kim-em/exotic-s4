@@ -16,7 +16,7 @@ are added here.
 | OBS.sign | X/F bend, winding, crossing, frame, bar and cut conventions | proved for the normalized closed coefficient diagram (obs-sign); geometric mixed placement open. [Sign conventions, two cuts and counterexamples](blueprint/sign-conventions.md) |
 | OBS.sign2 | Mixed geometric sign test, exchange comparison and sensitivity of the final obstruction | proved the obstruction to unshifted closure, signed closed braid trace and opposite-sector vanishing (obs-sign2). Marked shifted filling and annular functor open. [Final sensitivity table](blueprint/sign-conventions.md#sensitivity-of-torus-detection) |
 | OBS.sign3 | Common marked seam volume on polygon scalars and the page vacuum, and cap insertion transport | computed relative sign +1 on the marked chart and proved both dg actions from local sheet placements. Cap powers follow from the framed source slide and marked comparisons, still open. The two mixed letters die over the common Laurent pigment base (obs-sign3). [Common volume and cap](blueprint/sign-conventions.md#where-a-sign-can-annihilate-the-detector) |
-| OBS.sign4 | Framed cap slide at 0∣3, geometric cylinder markings and integral transport | in-progress (obs-sign4) |
+| OBS.sign4 | Framed cap slide at 0∣3, geometric cylinder markings and integral transport | proved the smooth slide from a marked C6 collar, both positive actions from horizontal disk readings, good reduction of the two fixed page classes, and the sewn cap powers. The collar overlap, ordinary readings and pointed comparisons remain geometric inputs. [Assembly](ExoticS4/Paper/GeometricDetectionModules.lean) |
 
 ## 0. How the skeleton is organized
 

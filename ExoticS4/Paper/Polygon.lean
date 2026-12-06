@@ -364,10 +364,9 @@ theorem thm_10_6_injective : Function.Injective M.scal := by
 
 end PolygonData
 
-/-- **The polygon module and the final localization** (nodes III.12-III.22): the data of
-`PolygonData` with the sign sectors of the seam-volume involution and the two statements that
-refer to the scalar injection. -/
-structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+/-- The final polygon data with its normalized volume cycle and sector splitting,
+prior to evaluating either module action (X 8039–8094). -/
+structure PolygonSectorData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
     {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin) extends PolygonData S where
   /-- The splitting of `R_f`, `N_f`, `K_f` into the two eigen-sectors of the seam-volume
   involution `u` of (10.1) (nodes III.20, III.21, IV.11; X l.6359-6379, 8039-8094):
@@ -393,9 +392,14 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
     let b := (sectors.proj χ).obj a
     ∃ w, (D.Hom b b).d w = ((sectors.proj χ).map a a).f (volume a) -
       (if χ then (1 : k) else -1) • D.id b
+
+/-- C10 after evaluating the normalized sheet on the marked polygon and
+identifying the cap insertion (X 6498–6523, 8169–8173). -/
+structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin) extends PolygonSectorData S where
   /-- Theorem 10.6 (X l.6383-6384, 6498-6523): "This image belongs to the positive seam-volume
   sector." -/
-  thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonData.scal a) = 0
+  thm_10_6_positive : ∀ a, ((sectors.toRight false).app ptf).mapH (toPolygonSectorData.toPolygonData.scal a) = 0
   /-- The localization `N → N_f` at the base objects (X l.6357-6358). -/
   locN : GComplex.Hom (S.N.obj S.pt) (Nf.obj ptf)
   /-- **The final localization is the localization of the two factors** (X l.8165, 8170-8171:
@@ -415,22 +419,17 @@ structure PolygonModule {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotB
   loc_cap_pair : (locN.mapH ∘ₗ S.capToN.mapH) ∘ₗ S.polygonCap.pair.mapH =
     polygonPair ∘ₗ (locN.mapH ∘ₗ S.capToN.mapH)
   /-- Theorem 10.6's vacuum normalization (X l.6381-6382, 6451-6452). -/
-  scalar_empty : locN.mapH (S.capToN.mapH (S.polygonCap.cls 0)) = toPolygonData.scal 1
+  scalar_empty : locN.mapH (S.capToN.mapH (S.polygonCap.cls 0)) = toPolygonSectorData.toPolygonData.scal 1
   /-- Theorem 10.6's single-pair normalization: the squared polygon trace acts by the local
   paired torus insertion (X l.6381-6383, 6451-6453). Powers will be proved by induction. -/
-  scalar_pair : ∀ a : toPolygonData.Af,
-    polygonPair (toPolygonData.scal a) = toPolygonData.scal (toPolygonData.t 0 * a)
+  scalar_pair : ∀ a : toPolygonSectorData.toPolygonData.Af,
+    polygonPair (toPolygonSectorData.toPolygonData.scal a) =
+      toPolygonSectorData.toPolygonData.scal (toPolygonSectorData.toPolygonData.t 0 * a)
 
-namespace PolygonModule
+namespace PolygonSectorData
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
-  {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
-
-/-- The final scalar ring of the polygon coefficient (X l.6090–6098). -/
-abbrev Af : Type := M.toPolygonData.Af
-
-/-- The order-zero squared trace on the final scalar chart (X l.6095–6098). -/
-noncomputable abbrev t (j : Fin 4) : M.Af := M.toPolygonData.t j
+  {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonSectorData S)
 
 /-- The normalized geometric volume as a cohomology class (X l.8050–8066). -/
 def volumeClass (a : M.Rf.Obj) : (M.Rf.Hom a a).H :=
@@ -447,6 +446,26 @@ theorem sectors_readsVolume : M.sectors.ReadsVolume M.volumeClass := by
   have hs : (D.Hom b b).d (s • D.id b) = 0 := by rw [map_smul, D.id_closed, smul_zero]
   obtain ⟨w, hw⟩ := M.volume_proj χ a
   exact (D.Hom b b).cls_eq_of_sub_eq_d ((F.map a a).map_closed (M.volume_closed a)) hs w hw
+
+end PolygonSectorData
+
+namespace PolygonModule
+
+variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+  {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+
+/-- The final scalar ring of the polygon coefficient (X l.6090–6098). -/
+abbrev Af : Type := M.toPolygonData.Af
+
+/-- The order-zero squared trace on the final scalar chart (X l.6095–6098). -/
+noncomputable abbrev t (j : Fin 4) : M.Af := M.toPolygonData.t j
+
+/-- The normalized volume on the assembled module (X 8050–8066). -/
+abbrev volumeClass := M.toPolygonSectorData.volumeClass
+
+/-- The assembled sectors read their respective signs (X 8081–8086). -/
+theorem sectors_readsVolume : M.sectors.ReadsVolume M.volumeClass :=
+  M.toPolygonSectorData.sectors_readsVolume
 
 /-- The scalar normalization computes all parallel-pair insertions, by induction on the
 number of pairs (Theorem 10.6; X l.6451-6453, 8171-8172). This replaces an independent

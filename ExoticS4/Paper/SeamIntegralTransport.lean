@@ -1,0 +1,104 @@
+module
+
+public import ExoticS4.Paper.SeamCylinderCuts
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Data.ZMod.Basic
+
+/-!
+# Good reduction of the two fixed page cylinders
+
+X 8121–8125 concerns equality of two classes on the original page before
+localization. Rational equality of two fixed integral classes has a single
+integer annihilator, even if the entire module has unbounded torsion.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace ExoticS4.SeamVolume
+
+variable {V : Type} [AddCommGroup V]
+
+/-- A common integer clearing the fixed difference of the two marked
+classes (X 8121–8125). -/
+structure ClearedPair (x y : V) where
+  denominator : ℕ
+  positive : 0 < denominator
+  kills : denominator • (x - y) = 0
+
+namespace ClearedPair
+
+variable {x y : V}
+
+/-- An explicit localization of the integral group in which the two
+original classes agree (X 8121–8124). -/
+theorem away (d : ClearedPair x y) :
+    let loc := LocalizedModule.mkLinearMap (Submonoid.powers (d.denominator : ℤ)) V
+    loc x = loc y :=
+  LocalizedModule.mk_eq.mpr
+    ⟨⟨(d.denominator : ℤ), Submonoid.mem_powers _⟩, by
+      simpa [Submonoid.smul_def, nsmul_sub, sub_eq_zero] using d.kills⟩
+
+/-- Specialize to any coefficient module in which the clearing integer is
+a unit. This includes further maps from the localized page into the
+pure-color lattice (X 8123–8125). -/
+theorem specialize (d : ClearedPair x y) {R W : Type} [CommRing R] [AddCommGroup W] [Module R W]
+    (invertible : IsUnit (d.denominator : R)) (f : V →+ W) : f x = f y :=
+  (IsUnit.smul_left_cancel invertible).mp (by
+    simpa only [Nat.cast_smul_eq_nsmul, map_nsmul] using
+      congrArg f (sub_eq_zero.mp ((nsmul_sub _ _ _).symm.trans d.kills)))
+
+/-- Applies to any reduction of the integral cohomology, followed for
+example by a pure-color map into the separated lattice. Only prime divisors
+of the exhibited denominator have to be excluded (X 8123–8125). -/
+theorem reduce (d : ClearedPair x y) (p : ℕ) [Fact p.Prime] (good : p ∉ d.denominator.primeFactors)
+    {W : Type} [AddCommGroup W] [Module (ZMod p) W] (f : V →+ W) : f x = f y := by
+  have hn : (d.denominator : ZMod p) ≠ 0 := fun h => good
+    ((Fact.out : Nat.Prime p).mem_primeFactors ((ZMod.natCast_eq_zero_iff _ _).mp h) d.positive.ne')
+  exact d.specialize (isUnit_iff_ne_zero.mpr hn) f
+
+end ClearedPair
+
+/-- Localization at the nonzero integers detects precisely the torsion
+in a fixed difference. No finite generation or common bound for all
+classes is required (X 8121–8125). -/
+theorem exists_cleared {x y : V}
+    (h : LocalizedModule.mkLinearMap (nonZeroDivisors ℤ) V x =
+      LocalizedModule.mkLinearMap (nonZeroDivisors ℤ) V y) : Nonempty (ClearedPair x y) := by
+  obtain ⟨n, hn⟩ := LocalizedModule.mk_eq.mp h
+  exact ⟨⟨(n : ℤ).natAbs, Int.natAbs_pos.mpr (nonZeroDivisors.coe_ne_zero n),
+    natAbs_nsmul_eq_zero.mpr ((zsmul_sub _ _ _).trans (sub_eq_zero.mpr
+      (by simpa only [one_smul, Submonoid.smul_def] using hn)))⟩⟩
+
+variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k} {p₁ p₂ : ℕ}
+  {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
+  {M : PolygonData S} {s : Sheets M}
+
+/-- The missing horizontal integral marking of the original two cylinders.
+The face acts on the integral page module. Its two evaluations specialize
+to the prescribed unlocalized characteristic-zero actions, and rational
+cohomology embeds into the chosen coefficient extension (X 8121–8123). -/
+structure IntegralPage (c : PageCylinderCut s) where
+  face : DGCat ℤ
+  pt : face.Obj
+  page : face.LeftModule
+  empty : (page.obj pt).H
+  raw : Bool → (face.Hom pt pt).H
+  realize : LocalizedModule (nonZeroDivisors ℤ) (page.obj pt).H →
+    (S.eval.capNeg.obj S.eval.face.vacObj).H
+  faithful : Function.Injective realize
+  marked : ∀ b, realize (LocalizedModule.mkLinearMap (nonZeroDivisors ℤ) _
+    ((page.act pt pt).mapH₂ (raw b) empty)) = onEmpty (c.raw b)
+
+/-- The *same* two integral actions agree after excluding finitely many
+primes. The witnesses also give the integral localization and all
+additive pure-color specializations via `ClearedPair.away` and
+`ClearedPair.reduce` (X 8121–8125). -/
+theorem IntegralPage.good_reduction {c : PageCylinderCut s} (z : IntegralPage c) :
+    Nonempty (ClearedPair ((z.page.act z.pt z.pt).mapH₂ (z.raw true) z.empty)
+      ((z.page.act z.pt z.pt).mapH₂ (z.raw false) z.empty)) :=
+  exists_cleared (z.faithful ((z.marked true).trans (c.raw_eq.trans (z.marked false).symm)))
+
+end ExoticS4.SeamVolume
