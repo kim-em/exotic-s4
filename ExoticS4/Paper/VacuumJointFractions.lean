@@ -173,6 +173,24 @@ theorem lmul_vacuumPolynomialClass (f : P) :
       S.vacuumAction (MvPolynomial.map (algebraMap ℚ k) f) :=
   S.lmul_vacuumAction _
 
+/-- Left composition on the cohomology of the specified vacuum
+(F l.3155–3158, X l.3161–3170). -/
+noncomputable def vacuumRegularAction : Hvac →+* Module.End k Hvac :=
+  (Algebra.lmul k Hvac).toRingHom
+
+/-- Evaluate left composition on the class of the geometric vacuum identity
+(F l.3155–3158, X l.3161–3168). -/
+theorem vacuumRegularAction_id (a : Hvac) :
+    S.vacuumRegularAction a ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _)) = a :=
+  mul_one a
+
+/-- Invertibility on the regular representation reflects invertibility in
+the vacuum ring (F l.3151–3163, X l.3161–3170). -/
+theorem vacuumPolynomialClass_isUnit_iff (f : P) :
+    IsUnit (S.vacuumPolynomialClass f) ↔
+      IsUnit (S.vacuumAction (MvPolynomial.map (algebraMap ℚ k) f)) := by
+  rw [← S.lmul_vacuumPolynomialClass f, Algebra.lmul_isUnit_iff]
+
 private theorem vacuumPolynomialClass_X (v : ExternalPinWord K.bars × ℤ) :
     S.vacuumPolynomialClass (X v) =
       S.locEnd.mapH (S.sweeps.vacuumCoeff (S.extWord v.1.1 v.1.2.val) v.2) := by
@@ -303,11 +321,11 @@ noncomputable def JointVacuumCone.fractionClass (Q : S.JointVacuumCone) :
 (F l.3155–3163, X l.3161–3170). -/
 noncomputable def JointVacuumCone.coefficients (Q : S.JointVacuumCone) :
     pin.jointFractions →+* Module.End k Hvac :=
-  (Algebra.lmul k Hvac).toRingHom.comp Q.fractionClass
+  S.vacuumRegularAction.comp Q.fractionClass
 
 private theorem JointVacuumCone.coefficients_apply_one (Q : S.JointVacuumCone)
     (f : pin.jointFractions) : Q.coefficients f 1 = Q.fractionClass f :=
-  mul_one _
+  S.vacuumRegularAction_id _
 
 /-- The fraction action extends exactly the given vacuum sweep action
 (F l.3155–3163, X l.3161–3170). -/

@@ -8,7 +8,7 @@ public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
-public import ExoticS4.Paper.Handles.Sewing
+public import ExoticS4.Paper.Handles.CableUnitLift
 public import ExoticS4.Paper.Handles.MatchedCableScalars
 public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 
@@ -78,28 +78,10 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   handleAlg : DGCat k
   /-- The inclusion `S_H → R_H`. -/
   classicalToHandle : DGCat.DGFunctor (DGCat.ofAlgebra SH) handleAlg
-  /-- The terms of indices `(p, n)` of the double filtration of **Proposition 8.3** (node
-  III.13; X l.5155-5174) of the handle coefficient, as modules over `S_H`: `p` counts the
-  occurrences of `D_+` and `n` their total cohomological degree. -/
-  layer : ℕ → ℕ → (DGCat.ofAlgebra (k := k) SH).LeftModule
-  /-- **Corollary 8.4** (node III.14; X l.5388-5393, from the graph estimate (8.2),
-  X l.5250-5387): "On the term of indices `(p, n)` ... Derived tensor with any ordinary
-  `S_H`-module leaves this term in degrees `δ ≥ n - p`." -/
-  cor_8_4_layer : ∀ p n : ℕ, (layer p n).HasRelativeBound ((n : ℤ) - p)
-  /-- **Proposition 8.3** for the handle comparison (X l.5167-5174, 5388-5390): the cofibre of
-  `S_H → R_H`, tested against a module `T`, "admit[s] an exhaustive increasing filtration
-  indexed by `p ≥ 0`. Its associated graded has an exhaustive increasing filtration indexed by
-  `n ≥ 0`", with the terms `layer p n` as double associated graded. "Its classical term is
-  the arc ring `S_H`", so the cofibre has only the terms with `p ≥ 1`; a mark has degree
-  `j ≥ 2` (X l.5162-5166: `Q = 1 ⊕ ⨁_{j ≥ 2} H_δ^j(D_+)[-j]`, indices `(1, j)`), so
-  `n ≥ 2p`. -/
-  handle_filtration : ∀ T : (DGCat.ofAlgebra (k := k) SH).RightModule, T.CohGE 0 →
-    GComplex.DoubleFiltered (DGCat.barTensor T (classicalToHandle.leftCofiber ()))
-      (fun p n => DGCat.barTensor T (layer (p + 1) (2 * (p + 1) + n)))
-  /-- The bound on the cofibre of `S_H → R_H` as a right module ("The filtrations respect
-  collar actions, radial duality", X l.5172-5173; the two sides are exchanged by radial
-  duality). -/
-  cor_8_4_right : (classicalToHandle.rightCofiber ()).HasRelativeBound 1
+  /-- The positive graph comparison for the actual handle map, with the
+  original `(p, n)` indices and both module actions
+  (X l.5155–5174, 5388–5393). -/
+  handlePositive : Handles.PositiveComparison classicalToHandle
   /-- The jet ring `J_e` of the squared trace at slot `e`. -/
   slotJet : Fin 11 → Type
   [slotJetRing : ∀ e, CommRing (slotJet e)]
@@ -161,11 +143,10 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   cabUnit : (Rcab.obj ()).V
   cabUnit_closed : (Rcab.obj ()).d cabUnit = 0
   cabUnit_deg : cabUnit ∈ (Rcab.obj ()).deg 0 0
-  /-- **Proposition 9.3** (node III.18; X l.5840-6010): "`R_cab` and `cofib(J_legs → R_cab)`
-  have relative bound zero over `J_legs` after localization". Lemma 10.5 (node III.20;
-  X l.6314-6355) is the same statement for `R_c` over `J_c`. -/
-  cableResolution : Handles.CableResolution
-    (Rcab.ofElement () cabUnit cabUnit_closed cabUnit_deg)
+  /-- The marked normalized counit tower over the two localized leg rings.
+  Proposition 9.3 follows by testing this same tower against each right module
+  (X l.5840–6010). -/
+  cableCounit : Handles.CableCounit Rcab () cabUnit
   /-- The active meridian and longitude data of the signed matched chart
   (X l.6102–6104, 6124–6139). -/
   matchedActive : Handles.MatchedArcs.ActiveData k
@@ -262,18 +243,21 @@ theorem cuff_split_on_fiber
   M.annular.realization.cuff_split_on_fiber M.annular.thm_7_1_invariants W ι hι a b
     (fun _ => cuff_mem_fixed_of_dense W density)
 
+/-- The left graph layer with `p` marks and coefficient degree `n`
+(X l.5155–5174). -/
+abbrev layer (p n : ℕ) := M.handlePositive.leftLayer () p n
+
 /-- **Corollary 8.4**, "In particular every term with `p > 0` has relative lower bound at least
 one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016): the
 inclusion `S_H → R_H` is strict. From the double filtration of Proposition 8.3 and the bounds
 `n - p ≥ p ≥ 1` on its terms. -/
-theorem cor_8_4 : M.classicalToHandle.IsStrict := fun _ =>
-  ⟨Handles.positive_left_bound M.handle_filtration M.cor_8_4_layer, M.cor_8_4_right⟩
+theorem cor_8_4 : M.classicalToHandle.IsStrict := M.handlePositive.strict
 
 /-- Corollary 8.4 for any feasible positive index, before passing to the total comparison
 (X l.5391–5393). The quantifier over every connective test module is preserved. -/
 theorem cor_8_4_positive (p n : ℕ) (hp : 0 < p) (hn : 2 * p ≤ n) :
     (M.layer p n).HasRelativeBound 1 :=
-  fun T hT => (M.cor_8_4_layer p n T hT).mono (Handles.positive_degree hp hn)
+  fun T hT => (M.handlePositive.left_layer_bound () p n T hT).mono (Handles.positive_degree hp hn)
 
 /-- The final scalar ring of the signed matched chart (X l.6090–6098). -/
 abbrev Af : Type := Handles.MatchedArcs.Ring M.matchedActive
@@ -313,6 +297,11 @@ theorem cabUnitMap_first_deg (i : Fin 2) :
     (M.cabUnitMap.app ()).f (Handles.CableLegs.coeff M.cableOrdinaryTests i 1) ∈
       (M.Rcab.obj ()).deg (-2) 2 :=
   (M.cabUnitMap.app ()).deg_le _ _ (Handles.CableLegs.coeff_deg _ i 1)
+
+/-- The pointed resolution for the actual polygon unit comes from the single
+cable counit tower (X l.5906–5919, 5975–6010). -/
+noncomputable def cableResolution : Handles.CableResolution M.cabUnitMap :=
+  M.cableCounit.resolution M.cabUnit_closed M.cabUnit_deg
 
 /-- Proposition 9.3's target and graded unit-cofiber bounds from the pointed tested
 filtration (X l.6003–6010). -/
