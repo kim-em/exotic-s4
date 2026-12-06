@@ -889,12 +889,32 @@ applies the GM.2 tube construction across the entire continued sheet whenever
 it is nonempty. No boundaryless embedded continuation or tubular witness is an
 input for the ball-filling theorem.
 
-The unrestricted GM.0 converse remains open. The construction accepts one
-prescribed ambient collar equation, smooth on the overlap with the interior,
-with its first derivative already matching the ordered framing there. It does
-not assemble separate prescriptions in arbitrary ambient manifold charts.
-The paper's statements at F l.587–598 and X l.202–207 are consistent with this
-Euclidean construction.
+The ball-movie consumers already specify the ordered ambient normal map.
+`AdaptedSurfaceMovie` gives its smoothness, zero value and regularity on the
+read band, and `pastes_embeddedSlab` uses the same map on both sides of a cut.
+A `CollaredSheet` paste instead gives equality of the two maps on the open
+overlap. In `BallContracts.lean`, `exists_ballFilling_of_normalMap` differentiates
+that overlap equality and derives the smooth ordered covectors on the embedded
+interior. `BallReadings.lean` applies it to both kinds of data. The construction
+retains the actual carrier, input charts, dependent tags and entire protected
+equation, and gives the regular continuation. The movie adapter also protects
+the entire read band and uses the framed extension for the interior outside that
+band. The cap adapter reads the pasted sheet through the open overlap. When the
+interior is empty the radial germs suffice for every carrier point.
+
+`BallMovieTargets` applies to the Euclidean `BallFilling` model. Its
+`presents` field starts from an existing filling. The converse supplies the
+geometric ball stage of `realizes` once the trace and radial data have been
+built. `RelativeBallIsotopic.of_sameGerm` handles the stationary comparison
+for `coherent` when those data give the identical full carrier and germs.
+General comparison between different geometric readings still belongs to
+GM.3. GM.6a supplies full-germ ball-supported ambient factors, while GM.6b
+cut collars and ambient pastes act on the original framed surface or on
+compatible extensions. These paths require only the Euclidean converse.
+The converse for an arbitrary embedded surface with independently prescribed
+normal and collar data in a general ambient manifold is outside GM.0's
+consumer scope. The counterexample in [T4](spikes/T4.md) concerns admissibility
+with a fixed nongeneric collar and flag, beyond the framing dictionary.
 
 ### GM.6b three-cap pasting on common open collars
 

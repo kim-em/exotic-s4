@@ -44,11 +44,24 @@ is kept as a cross-check only.
 | `OpenGlueVanKampen.lean` | `OpenGlue.isPushout_fundamentalGroupoid` proves the full groupoid pushout for every open attachment. `OpenGlue.isPushout_fundamentalGroupoidOn` proves the marked-basepoint version, with all three component-meeting hypotheses explicit. The actual open-image cover is proved; its overlap is the image of the attaching source. Applies to `bundleGlue`, `fillGlue` and future bar maps, including disconnected attaching regions. It does not construct the bars or their marked presentation. |
 | `BarVanKampen.lean` | `overlapHomeomorph` identifies the overlap of the actual `BarAttachment.Space` with the full disjoint union of both pants parameter spaces. The pants and bar are proved path connected. Two explicit distinct markings meet every overlap component; for a path-connected receiving space they also meet both piece components. `BarAttachment.isPushout_fundamentalGroupoidOn` discharges all three component-meeting conditions and gives the marked groupoid pushout. `BarAttachment.pathConnectedSpace` permits successive attachments. Seam pairs and certified geometric knot bars remain input data; no full exterior presentation is asserted. |
 | `OSpaceVanKampen.lean` | The two bundle charts, corner filling, and their relevant overlap give path connectedness of `BundleSpace` and `OSpace`. The corner attachment has a marked groupoid pushout at one explicit overlap point. Any chain of certified two-pants bars over `OSpace` stays path connected and has a two-point marked groupoid pushout at each stage. |
+| `CableBar.lean` | Splits the filled C chart into the unit-radius section and its annular radius, preserving the orbit and exceptional core. The bar is a product with an open interval. Its open gluing takes two supplied end charts. Cylinder transport and the disappearance of the bar group when the core image dies are proved. The concrete tapered matching charts for bar 67 remain. |
 | `BundleGeneration.lean` | The two lower-overlap comparisons are `loopB` and `loopC`. Together with the three marked fiber meridians and the corner surjection, this proves `ospaceBundleHom_surjective` and `ospace_imageP_eq_top` (X l.744–745). `ospace_hom_eq_one_of_barTransport` kills the whole core image once the marked bar transports hold. |
 | `OSpaceGeneration.lean` | The corner filling adds no generator (X l.744–745). Contraction of the disc coordinate puts every based filling loop in the overlap, so van Kampen proves `bundleInclusion_fundamentalGroup_surjective` at every bundle basepoint. |
 | `HandleBarsVanKampen.lean` | Marked groupoid pushouts on the constructed seam collars of bars `12` and `45`, including the second pushout for `TwoHandleBarsSpace`. Certified bar pieces and shear coefficients are inputs. |
 | `BarSelfTransport.lean` | In the actual two-pants attachment, transport fixes the product circle fiber. A path through the self cuff gives the section equation `τ ℓ₀ τ⁻¹ = xᵢ^(a+b) ℓ₁⁻¹` for the two self legs. The external cuff has its own section transport formula. |
 | `BarVanKampenCollapse.lean` | If a group homomorphism kills the path-connected core containing the two attaching seams, it kills the entire image of the attached certified knot bar, for any basing. The collar equations transfer the product fiber and both normal-generating self cuffs into the core. |
+
+The bar 45 attachment reverses the fiber and pants parameters at seam 4, keeping the
+same tapered collar images. `BarFortyFiveMarking.lean` proves that for zero external twist
+the actual strip inverts the seam-coordinate regular fiber and preserves the external
+section (X l.604, 615–617). `BarFortyFiveTransport.lean` proves that the self-transport
+satisfying the cuff equation also fixes the external section if its projected loop lies
+in the opposite pants image and that image is abelian. The projected comparison is
+an explicit input until the product-bar boundary marking is available.
+`GlobalBarTransport.lean` converts the based C-end equation to the `Pi1.BarTransport`
+condition using the geometric corner relation. The C-end global loop comparisons and
+B-end image containment are inputs. `Pi1.BarTransport.of_stages` lets the later geometric
+comparisons use the earlier cable and bar 45 conclusions.
 
 ## The model of `O` (new; not in the paper)
 
@@ -402,8 +415,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    fundamental group using the cover by the two open cylinders. The positive coordinate
    circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
    boundary with the commutator of this basis and moves it by a based radial homotopy to
-   a small square around the puncture. The collared genus-two end of the product bar
-   and the geometric knot-bar instances, including `K(1)`, remain open.
+   a small square around the puncture. `ProductBarCore.lean` constructs the compact rounded
+   regular domain with equation `t² + 1/2 ≤ 2 + Re(u) + Re(v)` and a smooth collar of its
+   whole boundary. The open interior is a product over the cut torus, and the positive
+   and negative sheets of the boundary each project homeomorphically to that cut torus.
+   In half-angle coordinates around the missing point the cut is a round disk and the
+   zero-height locus is the external circle. The identification of this collar with the
+   marked pants charts and based cuffs, and the geometric knot-bar instances including
+   `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared

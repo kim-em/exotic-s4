@@ -8,6 +8,7 @@ public import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
 public import Mathlib.Analysis.Calculus.FDeriv.Extend
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Shear
+import TauCeti.Analysis.Sobolev.Trace.Reflection.Seeley
 
 /-!
 # Squared separation of an even smooth germ
@@ -217,6 +218,34 @@ theorem contDiffOn_squareSeparation {g : P × ℝ → W}
     ContDiffOn ℝ ∞ (squareSeparation g) (univ ×ˢ Ici 0) :=
   contDiffOn_infty.mpr fun n => contDiffOn_squareSeparation_nat n hg hEven
 
+/-- Seeley extension with the half-space coordinate last, as in the unordered
+double-incidence coordinates of S8 l.125–136. -/
+theorem exists_contDiff_eqOn_nonnegativeSeparation {f : P × ℝ → W}
+    (hf : ContDiffOn ℝ ∞ f (univ ×ˢ Ici 0)) :
+    ∃ F : P × ℝ → W, ContDiff ℝ ∞ F ∧ EqOn F f (univ ×ˢ Ici 0) := by
+  let fSwap : ℝ × P → W := fun z => f z.swap
+  have hSwap : ContDiffOn ℝ ∞ fSwap (TauCeti.HalfSpaceExtension.upperHalfSpace P) :=
+    hf.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn fun z hz =>
+      ⟨mem_univ _, TauCeti.HalfSpaceExtension.mem_upperHalfSpace.mp hz⟩
+  exact ⟨fun z => TauCeti.HalfSpaceExtension.seeleyExtension fSwap z.swap,
+    (TauCeti.HalfSpaceExtension.contDiff_seeleyExtension hSwap).comp
+      (contDiff_snd.prodMk contDiff_fst),
+    fun z hz => TauCeti.HalfSpaceExtension.seeleyExtension_eqOn_upperHalfSpace fSwap
+      (TauCeti.HalfSpaceExtension.mem_upperHalfSpace.mpr hz.2)⟩
+
+/-- The first derivative of any smooth extension is determined on the closed
+physical half-space, in particular in the inward direction on the diagonal
+(S8 l.129–136). -/
+theorem fderiv_squareSeparation_extension {g F : P × ℝ → W}
+    (hg : ContDiff ℝ ∞ g) (hEven : ∀ p u, g (p, -u) = g (p, u))
+    {z : P × ℝ} (hz : 0 ≤ z.2) (hF : DifferentiableAt ℝ F z)
+    (hEq : EqOn F (squareSeparation g) (univ ×ˢ Ici 0)) :
+    fderiv ℝ F z = squareSeparation (squareSeparationDifferential g) z := by
+  have hmem : z ∈ (univ : Set P) ×ˢ Ici (0 : ℝ) := ⟨mem_univ _, hz⟩
+  have hUnique := (uniqueDiffOn_univ.prod (uniqueDiffOn_Ici _)) z hmem
+  exact (hF.hasFDerivAt.hasFDerivWithinAt.fderivWithin hUnique).symm.trans
+    (((hasFDerivWithinAt_squareSeparation hg hEven z).congr' hEq hmem).fderivWithin hUnique)
+
 /-- A smooth signed chart near a fixed point of the sheet involution has
 a smooth representative on the closed half-space. Only the local symmetry
 and local smoothness of the signed chart are needed (S8 §§3, 5). -/
@@ -245,6 +274,19 @@ theorem exists_squareSeparation_of_even_germ [FiniteDimensional ℝ P]
   change f (flip z) = g (flip z) at hzFlip
   rw [hz, hzFlip, show g (flip z) = g z from hzEven, ← two_smul ℝ, smul_smul]
   norm_num
+
+/-- An even signed germ has a smooth representative across the entire
+squared-separation boundary, agreeing with the signed germ after pullback.
+The variables in `P` can include perturbation parameters (S8 §§3, 5). -/
+theorem exists_smooth_squareSeparation_of_even_germ [FiniteDimensional ℝ P]
+    {g : P × ℝ → W} {p : P} {U : Set (P × ℝ)}
+    (hU : IsOpen U) (hp : (p, 0) ∈ U) (hg : ContDiffOn ℝ ∞ g U)
+    (hEven : ∀ᶠ z in 𝓝 (p, (0 : ℝ)), g (z.1, -z.2) = g z) :
+    ∃ H : P × ℝ → W, ContDiff ℝ ∞ H ∧
+      ∀ᶠ z in 𝓝 (p, (0 : ℝ)), H (z.1, z.2 ^ 2) = g z := by
+  obtain ⟨f, hf, hfg⟩ := exists_squareSeparation_of_even_germ hU hp hg hEven
+  obtain ⟨H, hH, hHf⟩ := exists_contDiff_eqOn_nonnegativeSeparation hf
+  exact ⟨H, hH, hfg.mono fun z hz => (hHf ⟨mem_univ _, sq_nonneg _⟩).trans hz⟩
 
 omit [CompleteSpace W] in
 /-- In the transverse partial-diagonal incidence of S8 l.158, a rank-one
