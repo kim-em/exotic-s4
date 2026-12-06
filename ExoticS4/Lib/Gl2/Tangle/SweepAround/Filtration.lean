@@ -16,8 +16,8 @@ parts cannot contribute between endpoints of external degree zero.
 These results are proved here for matrices in any preadditive category, including
 actual foam-valued chain-map matrices. The filtration and agreement of the local
 mixed-sign RIII maps are separate inputs; neither is inferred from an arbitrary
-homotopy representative. Different front/back external grading conventions must
-be accounted for when supplying those inputs.
+homotopy representative. Both sides use MWW homological degree. Their crossing
+signs can give different degrees to corresponding webs.
 -/
 
 @[expose] public noncomputable section
@@ -70,7 +70,7 @@ def gradePart (dM : M.ι → ℤ) (dN : N.ι → ℤ) (f : M ⟶ N) : M ⟶ N :=
   fun i j => if dM i = dN j then f i j else 0
 
 /-- Reversing all external degrees leaves the grade-preserving part unchanged.
-This allows front/back grading conventions to be opposite. -/
+This gives the same equal-grade part when translating from cohomological degree. -/
 theorem gradePart_neg (f : M ⟶ N) :
     gradePart (fun i => -dM i) (fun j => -dN j) f = gradePart dM dN f := by
   funext i j
@@ -94,9 +94,9 @@ theorem gradePart_comp {f : M ⟶ N} {g : N ⟶ K} (hf : Filtered dM dN f)
   simpa only [gradePart, Mat_.comp_apply, Finset.sum_ite_irrel, Finset.sum_const_zero]
     using (Finset.sum_congr rfl fun j _ => gradePart_comp_entry hf hg i j k)
 
-/-- A local front/back comparison. Each side uses its own external grading; in
-particular the two gradings may have opposite signs on corresponding webs. The
-agreement field is only about grade-preserving components, as in MWW Proposition 3.13. -/
+/-- A local front/back comparison in MWW homological degree. The front and back
+crossing signs can give opposite degrees to corresponding webs. The agreement
+field concerns the grade-preserving components of MWW Proposition 3.13. -/
 structure FilteredComparison (pM mM : M.ι → ℤ) (pN mN : N.ι → ℤ) where
   /-- The specified front passage matrix, in MWW Proposition 3.13. -/
   front : M ⟶ N

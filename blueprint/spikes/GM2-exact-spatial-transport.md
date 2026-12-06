@@ -1,11 +1,17 @@
 # GM.2: exact-height spatial transport after PR #311
 
-Historical audit from merged #333. The subsequent
-[framed-extension continuation](../notes-gm2-framed-extension.md) proves original-normal
-tubular coordinates and relative exact-time extension, including a closed-band normal
-neighbourhood. Their application to the actual stored slab remains open.
+VERDICT: PASS for closed protected sets disjoint from the band (PRs #343 and #377). [T8](T8.md) gives a FAIL for touching stationary collars with only carrier and framing-differential compatibility.
 
-VERDICT: STOP — the first discharge needs a relative ambient construction preserving the full normal defining map near the moving band. Exact-time unframed isotopy extension has usable pinned primitives, but neither the supplied family nor its normal-germ extension has been constructed here. PR #311 remains conditional; this spike proves no new Lean theorem.
+[PR #343](https://github.com/kim-em/exotic-s4/pull/343) constructs the original-normal
+framed tubes and relative exact-time extension.
+[PR #377](https://github.com/kim-em/exotic-s4/pull/377) constructs both the padded
+stored flow and the actual `RegularSlabProduct` via
+[`exists_regularSlabProduct`](../../ExoticS4/Lib/Movie/RegularSlabExistence.lean).
+It retains the original normal map on an open neighborhood of the closed band,
+including both ends, and treats empty and zero-length bands. This discharges the
+regular-product obligation at TRL 6 for disjoint protection. Touching protection
+requires a compatible full product germ in the chosen fixed collar, and is decided
+separately in T8. The analysis below records the earlier audit from PR #333.
 
 ## Scope and audited base
 
@@ -135,7 +141,7 @@ The example is an explicit mathematical negative control, not a new Lean lemma.
 It shows that an arbitrary unframed extension cannot discharge the contract; it
 does not show that a suitably chosen framed extension is impossible.
 
-## Missing construction: preserve the defining map on a neighbourhood
+## Construction requirement: preserve the defining map on a neighbourhood
 
 A sufficient construction works with a spatial velocity `X(s,y)` satisfying,
 on a suitable open neighbourhood of the actual band,
@@ -198,17 +204,12 @@ intrinsic slabs and ambient level paths. Their proved claims are unaffected.
 [#311](https://github.com/kim-em/exotic-s4/pull/311) still supplies the conditional
 adapted reader and conditional realization; no new instance is constructed here.
 
-Resume at a theorem constructing `RegularSlabProduct` from the actual compact
-regular band, a regular original normal germ and explicit compatible protected
-collars, with neither its `spatial` nor its `normal_germ` field supplied as input.
-The theorem must retain the actual `D` paths or explicitly construct compatible
-flow data and use those data consistently in the slab partition and reader.
-Handle the empty-band and zero-length cases explicitly.
-
-Only after that gate should gm2 request/consume the codex-gm1 geometric event
-realizations, then construct compatible geometric trace pasting. No new gm1
-coordination request is sent from this audit because no event-model work is
-started. Projection strata and regular projected readings stay codex-gm3-owned.
+The regular-product gate is discharged by #377 for disjoint protection, using
+the compatible flow data it constructs throughout the partition and reader. T8
+identifies the remaining hypothesis at touching collars. The next geometric
+obligation is the matching of framed Morse endpoint and trace instances with
+the common chart, followed by compatible trace pasting and the filling adapter.
+Projection strata and regular projected readings stay codex-gm3-owned.
 Filling/ball-chart/dependent-label and arbitrary cut/coupon adapters remain open,
 as do `Syntax.Presents`, K.12 and unconditional `readMovie_represents`.
 
@@ -219,7 +220,7 @@ label straightening, regular product levels and frame alignment. F lines 698–7
 need relative cuts, overlap cylinders, boundary bands and compatible pasting.
 The full-germ transport obligation belongs to this repository's realization
 contract; the stationary-cylinder example refutes an inference from path/framing
-data to that contract, not a quoted assertion of the paper. F lines 599–601 still
+data to that contract. The paper allows compatible chart choices. F lines 599–601 still
 use the genuine geometric marking's comparisons.
 
 Validation is a source/interface audit and the explicit calculations above.

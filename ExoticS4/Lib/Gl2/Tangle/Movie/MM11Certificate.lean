@@ -1,6 +1,7 @@
 /- Integral MM11 certificate (Bar-Natan §8.3, l.1883–1895; F l.1272–1283). -/
 module
 
+public import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
 public import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 public import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 public import ExoticS4.Lib.Movie.FramedVocabulary
@@ -56,8 +57,7 @@ theorem interval_coefficients (q : ℤ) :
 omit [CharZero R] in
 /-- The signed evaluator of the framed syntax, transported to the shaded lattice,
 must identify each clip with its corresponding map in the same MM11 orbit.
-The two transport hypotheses are the separate signed event comparisons of R10c.
-They can use a constructed dual, endpoint recut, framing shift, or placement. -/
+The comparison record gives the separate signed event comparisons of R10c. -/
 theorem framed_comparison {Label C : Type} {B : ExoticS4.Movie.DiagramBoundary C}
     {T : ExoticS4.Movie.LocalTemplates P ℤ Label}
     {D E : ExoticS4.Movie.FramedDiagram P ℤ B}
@@ -70,16 +70,12 @@ theorem framed_comparison {Label C : Type} {B : ExoticS4.Movie.DiagramBoundary C
       Nonempty (Movie.SymmetryOrbit (MM11MM12Symmetry.mm11 X ()) d) ∨
       Nonempty (Movie.SymmetryOrbit (MM11MM12Symmetry.mm11Reverse X ()) d))
     (source : K ≅ d.source) (target : L ≅ d.target)
-    (leftTransfer : Cx.Homotopic (eval leftClip) (source.hom ≫ d.left ≫ target.inv))
-    (rightTransfer : Cx.Homotopic (eval rightClip) (source.hom ≫ d.right ≫ target.inv)) :
+    (comparison : Movie.SignedEvaluatorComparison source target (eval leftClip) (eval rightClip)
+      d.left d.right Cx.Homotopic) :
     Cx.Homotopic (eval leftClip) (eval rightClip) := by
   let X := (FoamCat.curlCore (P := P) (k := ℤ)).shiftBy q
-  have h : d.Holds := orbit.elim
+  exact comparison.homotopic (orbit.elim
     (fun ⟨o⟩ => MM11MM12Symmetry.mm11_orbit X () o)
-    (fun ⟨o⟩ => MM11MM12Symmetry.mm11Reverse_orbit X () o)
-  have transported : Cx.Homotopic (source.hom ≫ d.left ≫ target.inv)
-      (source.hom ≫ d.right ≫ target.inv) :=
-    Movie.ComparisonData.Holds.between h source target
-  exact leftTransfer.trans (transported.trans rightTransfer.symm)
+    (fun ⟨o⟩ => MM11MM12Symmetry.mm11Reverse_orbit X () o))
 
 end ExoticS4.Gl2.Tangle.MovieMove.MM11
