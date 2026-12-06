@@ -10,25 +10,67 @@ namespace ExoticS4.Spikes.U12
 
 open PageCalculation
 
-/-- The current page test interface permits arbitrary changes to the intersection counts
-without changing the tests, lifts, complexes or detection maps. In particular one can
-replace every count by `(0, 0)`, even for the pass at X l.7190–7197. -/
+/-- The former interface, retained for the count-erasure regression in X l.7153–7155. -/
+structure LegacyPageTestModel {k : Type} [Field k] {R : DGCat k} {Label : Type}
+    (test : Label → R.LeftModule) where
+  /-- Free intersection counts, independent of the fixed tests. -/
+  nodeInt : Label → ℕ × ℕ
+  /-- The old interface's freely assigned lift types. -/
+  Lift : Label → Type
+  /-- The old interface's freely assigned tested complexes. -/
+  value : R.RightModule → ℕ → (l : Label) → Lift l → GComplex k
+  detect : ∀ T, T.CohGE 0 → ∀ l h q,
+    (DGCat.barTensor T (test l)).Hdeg h q ≠ ⊥ →
+    ∃ n a, (value T n l a).Hdeg h q ≠ ⊥
+  /-- The graded support conditions using the free counts. -/
+  geometry : ∀ T, T.CohGE 0 → ∀ n,
+    IntersectionSupport nodeInt (fun l h q => ∃ a, (value T n l a).Hdeg h q ≠ ⊥)
+
+/-- Every replacement count was admitted with exactly the same tested complexes,
+lifts and detection map. This includes constant zero on any genuine nonempty pass
+as in X l.7190–7197. -/
 def replaceNodeIntersections {k : Type} [Field k] {R : DGCat k} {Label : Type}
-    {test : Label → R.LeftModule} (P : PageTestModel test) (counts : Label → ℕ × ℕ) :
-    PageTestModel test where
+    {test : Label → R.LeftModule} (P : LegacyPageTestModel test) (counts : Label → ℕ × ℕ) :
+    LegacyPageTestModel test where
   nodeInt := counts
   Lift := P.Lift
   value := P.value
   detect := P.detect
   geometry T hT n :=
     { P.geometry T hT n with
-      nodeInt := counts
       small := fun l _ _ h q hs hneg =>
         (not_lt_of_ge ((P.geometry T hT n).nonnegative l h q hs) hneg).elim
       large := fun l _ _ =>
         ⟨l, fun h q hs hneg _ =>
           (not_lt_of_ge ((P.geometry T hT n).nonnegative l h q hs) hneg).elim⟩ }
-  nodeInt_eq _ _ _ _ := rfl
+
+/-- In the repaired interface, no choice of support model can erase the B-node intersection
+of a fixed placed label (X l.7153–7155). -/
+theorem nonempty_B_node_ne_zero {k : Type} [Field k] {R : DGCat k} {pt : R.Obj}
+    {G : PageTestGeometry R pt} (l : G.Label) (h : (l.presentation.feet 0).Nonempty) :
+    (G.nodeInt l).1 ≠ 0 :=
+  Nat.ne_of_gt ((l.presentation.width_pos_iff 0).mpr h)
+
+/-- Zeroing a nonempty B-node's count succeeds in the old interface, even if the
+old model uses the repaired model's very same complexes at every lift (X l.7153–7155). -/
+theorem legacy_accepts_false_zero {k : Type} [Field k] {R : DGCat k} {pt : R.Obj}
+    {G : PageTestGeometry R pt} (P : PageTestModel G) (l : G.Label)
+    (h : (l.presentation.feet 0).Nonempty) :
+    ∃ old : LegacyPageTestModel G.test,
+      old.nodeInt l = (0, 0) ∧ (G.nodeInt l).1 ≠ 0 ∧
+      ∃ liftEq : old.Lift = fun l' => l'.Relift,
+        ∀ T n l' (a : l'.Relift), old.value T n l'
+          (cast (congrFun liftEq.symm l') a) = DGCat.barTensor (P.truncate T n) (G.test a.val) := by
+  let original : LegacyPageTestModel G.test :=
+    { nodeInt := G.nodeInt
+      Lift := fun l => l.Relift
+      value := fun T n _ a => DGCat.barTensor (P.truncate T n) (G.test a.val)
+      detect := fun T hT l h q hn =>
+        let ⟨n, ha⟩ := P.detect T hT l h q hn
+        ⟨n, ⟨l, rfl, rfl⟩, ha⟩
+      geometry := P.geometry }
+  exact ⟨replaceNodeIntersections original (fun _ => (0, 0)), rfl,
+    nonempty_B_node_ne_zero l h, rfl, fun _ _ _ _ => rfl⟩
 
 /-- The split blue class is `a + b`. The single component uses the second arc backwards,
 so its blue class is `a - b` and the red correction changes from `r` to `r + b`.
