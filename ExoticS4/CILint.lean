@@ -447,6 +447,7 @@ import ExoticS4.Lib.Movie.ExceptionalQuadruple
 import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FiniteModelCover
+import ExoticS4.Lib.Movie.FiniteModelReading
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
 import ExoticS4.Lib.Movie.FlagImplicitBranch
@@ -506,6 +507,7 @@ import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabs
 import ExoticS4.Lib.Movie.RelativeCutExistence
+import ExoticS4.Lib.Movie.RelativeEndpointSplice
 import ExoticS4.Lib.Movie.RelativeSmoothing
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
