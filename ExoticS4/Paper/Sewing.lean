@@ -7,7 +7,7 @@ public import ExoticS4.Paper.MatchedPin
 public import ExoticS4.Paper.NeutralSewing.Projection
 public import ExoticS4.Lib.Gluing.Sweep
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
-public import ExoticS4.Paper.SewingWidth
+public import ExoticS4.Paper.SewingWidthSupport
 public import ExoticS4.Paper.Survival.ProductCap
 
 /-!
@@ -18,8 +18,9 @@ The chain of comparisons (X l.8162-8165)
 `V(X) → W^ini ←≃ W^0 → W → W^e = W^red → W^clv = N ⊗^L_R K`.
 
 `VacuumSewing G K pin` is the structure parameter holding these complexes and maps for the
-knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositions 5.1, 5.4,
-6.5, Lemmas 6.1, 6.6 and Theorem 6.8 as fields. Blueprint nodes II.5-II.21.
+knot-bar sphere `K`, with the geometric width tests for Theorem 5.A and the statements of
+Theorem 5.B, Propositions 5.1, 5.4, 6.5, Lemmas 6.1, 6.6 and Theorem 6.8 as fields.
+Blueprint nodes II.5-II.21.
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
 (blueprint II.5; X l.1984-2028, 2306-2313). The initial and width-zero sewings are bars on the
@@ -64,17 +65,9 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   colorPage : ∀ i, (pageMarking.geometry i).geometry.numColors = 1
   /-- The comparison `V(X) → W^ini` (X l.2023-2024). -/
   toIni : GComplex.Hom eval.V initialSewing.Wini
-  /-- **Theorem 5.A** (node II.6; X l.2032-2253): "The inclusion of the width-zero sewing into
-  `W^ini` is an equivalence, preserving the empty tuple and insertions away from the cuts."
-
-  Only the case of one colour over a field of characteristic zero with the joint rational
-  denominator test is recorded. The F:5.1 support input uses the derived
-  coefficient pairing as in `MarkedInitialSewing.Wini_derivedCapTensor`
-  (F l.3014–3017). The precise statement, the inputs it needs from paper F, and
-  written proofs of the quotient-persistence step (X l.2221-2245) and the realization step
-  (X l.2130-2138) are in `blueprint/sec5-6.md`; the algebraic steps are proved in
-  `ExoticS4/Lib/Algebra/Support.lean`. -/
-  thm_5A : initialSewing.zeroIncl.QuasiIso
+  /-- Enhanced quotient and simultaneous signed readings on its derived
+  strings at the positive even width stages (X l.2224–2243, F l.3022–3041). -/
+  signedWidthTests : initialSewing.HasSignedWidthTests sweeps
   /-- `W = G ⊗_{U ⊗ A} (K ⊗ F)`, the balanced sewing over torus bands (node II.7;
   X l.2254-2362). -/
   rootedSewing : NeutralSewing.RootedModel k
@@ -242,6 +235,12 @@ namespace VacuumSewing
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
+
+/-- The field case of **Theorem 5.A** follows from the enhanced quotient and
+the common-prime signed cap realizations at occupied positive width tuples
+(X l.2034–2035, 2223–2245). -/
+theorem thm_5A : S.initialSewing.zeroIncl.QuasiIso :=
+  MarkedInitialSewing.zeroIncl_quasiIso_of_signedWidthTests S.signedWidthTests
 
 /-- The bar of the localized caps on the geometric tuples (X l.2023–2024). -/
 noncomputable abbrev Wini : GComplex k := S.initialSewing.Wini
