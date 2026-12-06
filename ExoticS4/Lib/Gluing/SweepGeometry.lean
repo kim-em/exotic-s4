@@ -27,10 +27,14 @@ abbrev SweepNormal := EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)
 The lift family and its restrictions are inputs from relative Thom trivializations
 (F l.943–946, 2954–2961). The two outer band faces have coordinates `±1/2`. -/
 structure SweepGeometry (M : Type) [TopologicalSpace M] where
+  /-- The smooth atlas of the fixed ambient face. -/
   [charted : ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
   [smooth : IsManifold (𝓡 3) ∞ M]
+  /-- The number of designated pairwise disjoint cuts. -/
   numCuts : ℕ
+  /-- The number of primary colors. -/
   numColors : ℕ
+  /-- The prescribed smooth open collar at each torus (F l.2485–2488). -/
   collar : Fin numCuts →
     PartialDiffeomorph (((𝓡 1).prod (𝓡 1)).prod 𝓘(ℝ)) (𝓡 3)
       ((Circle × Circle) × ℝ) M ∞
@@ -38,6 +42,7 @@ structure SweepGeometry (M : Type) [TopologicalSpace M] where
   collar_disjoint : Pairwise fun t t' => Disjoint (collar t).target (collar t').target
   /-- Lifts of the geometric colored configuration over the indicated region. -/
   Lift : Set M → (Fin numColors → Set M) → Type
+  /-- Restrict the prescribed lift to a subregion (F l.2958–2961). -/
   restrictLift : ∀ {A B : Set M} {wire : Fin numColors → Set M},
     B ⊆ A → Lift A wire → Lift B (fun i => wire i ∩ B)
 
@@ -60,9 +65,11 @@ theorem slice_subset_slab (t : Fin G.numCuts) {s a b : ℝ} (h : s ∈ Icc a b) 
 /-- The framed, colored wires in the actual ambient face, with their prescribed lift
 (F l.218–230, 2485–2496). The framing is a regular defining germ. -/
 structure LiftedPresentation where
+  /-- The embedded wire carrier in each color. -/
   wire : Fin G.numColors → Set M
   wire_disjoint : Pairwise fun i j => Disjoint (wire i) (wire j)
   compact : ∀ i, IsCompact (wire i)
+  /-- The normal defining germ in each color. -/
   frame : Fin G.numColors → M → SweepNormal
   framed : letI := G.charted
     ∀ i x, x ∈ wire i →
@@ -70,6 +77,7 @@ structure LiftedPresentation where
       Function.Surjective (mfderiv (𝓡 3) 𝓘(ℝ, SweepNormal) (frame i) x) ∧
       (wire i =ᶠ[𝓝 x] frame i ⁻¹' {0})
   frame_zero : ∀ i x, x ∈ wire i → frame i x = 0
+  /-- The chosen lift of the entire framed presentation. -/
   lift : G.Lift univ wire
 
 namespace LiftedPresentation

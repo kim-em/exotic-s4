@@ -73,6 +73,7 @@ structure SweepTheory (k : Type) [Field k] (F : FaceTheory k)
     (collarReading p t i).coeff n = (reading (G.cutWord t) p i).coeff n
   /-- The signed paired torus cycle in the same exterior as the collar reading. -/
   torusPair : ∀ p t i, (Strict.Trace.complex (collarReading p t i).exterior).cocycles
+  /-- The perfect-page comparison used in the Verdier width test. -/
   perfectPage : SweepPerfectPage (F := F)
   atCuts : SweepWidthClause G perfectPage collarReading torusPair
   /-- The scalar value of the paired sweep of a word on the vacuum. -/

@@ -25,19 +25,23 @@ variable {k : Type} [Field k]
 /-- The fixed geometry and the evaluation of its adapted lifted presentations as face objects.
 The vacuum is realized by the empty framed link (F l.218–243, X l.2025–2028). -/
 structure SweepFaceGeometry (F : FaceTheory k) (M : Type) [TopologicalSpace M] where
+  /-- The specified cuts, colored wires, and lift family in the ambient face. -/
   geometry : SweepGeometry M
   /-- The based loop group of the marked page (F l.2457–2469). -/
   Word : Type
   [wordGroup : Group Word]
   /-- The core of each prescribed torus collar, with the chosen basing and orientation. -/
   cutWord : Fin geometry.numCuts → Word
+  /-- Evaluate a lifted presentation as a link of the face theory. -/
   link : geometry.AdaptedPresentation → F.Link
+  /-- The adapted presentation of the empty link. -/
   vacuum : geometry.AdaptedPresentation
   vacuum_link : link vacuum = F.vac
   vacuum_empty : ∀ i, vacuum.toLiftedPresentation.wire i = ∅
   /-- The coefficient ring with the weight differences inverted (F l.2491–2499). -/
   WeightRing : Type
   [weightRing : CommRing WeightRing]
+  /-- The value of the formal center for each primary color. -/
   center : Fin geometry.numColors → WeightRing
   separated : ∀ i j, i ≠ j → IsUnit (center i - center j)
   /-- The color used for the vacuum values in the one-color sewing of paper X. -/
@@ -56,9 +60,13 @@ theorem SweepFaceGeometry.vacuum_width {F : FaceTheory k} {M : Type} [Topologica
 (F l.2467–2480, 2500–2543, 2971–2974). The normalized trace, the old-end
 comparison, and the signed cycles are geometric construction inputs. -/
 structure SignedSweepReading (E : GComplex k) where
+  /-- The category at the geometric cut used for the signed trace. -/
   cutCategory : DGCat k
+  /-- The exterior bimodule in the normalized cyclic insertion. -/
   exterior : Strict.Bimodule cutCategory cutCategory
+  /-- The old-end evaluation on the given page object (F l.2524–2543). -/
   place : GComplex.Hom (Strict.Trace.complex exterior) E
+  /-- The signed normalized cyclic cycle at each Laurent order. -/
   cycle : ℤ → (Strict.Trace.complex exterior).cocycles
   cycle_deg : ∀ n, (cycle n).val ∈ (Strict.Trace.complex exterior).deg (-2 * n) (2 * n)
 
@@ -90,6 +98,7 @@ variable {F : FaceTheory k} {M : Type} [TopologicalSpace M] (G : SweepFaceGeomet
 The homogeneous Hom comparison absorbs the indicated grading into the target.
 Constructing this comparison for the geometric page is part of the gluing input. -/
 structure SweepPerfectPage where
+  /-- The cohomology category of the perfect page model. -/
   Cat : Type
   [category : Category Cat]
   [zero : Limits.HasZeroObject Cat]
@@ -99,8 +108,11 @@ structure SweepPerfectPage where
   [pretriangulated : Pretriangulated Cat]
   [triangulated : IsTriangulated Cat]
   [linear : Linear k Cat]
+  /-- The perfect-page object of each object of the face theory. -/
   obj : F.C.Obj → Cat
+  /-- The quantum shift on the perfect-page category. -/
   quantumShift : ℤ → Cat ⥤ Cat
+  /-- Move the two degrees of a cohomology class into the target shifts. -/
   shiftedHom : ∀ a b h q,
     (F.C.Hom a b).Hdeg h q ≃ₗ[k]
       (obj a ⟶ (shiftFunctor Cat h).obj ((quantumShift q).obj (obj b)))
