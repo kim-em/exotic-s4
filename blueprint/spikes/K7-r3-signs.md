@@ -51,8 +51,12 @@ formulas have Gaussian-integer coefficients with imaginary unit
 `r(true)/r(false)`. The interpretation and the agreement of the cut and
 circle colourings with the actual resolution webs are in
 `R3CoefficientCoordinates.lean`. The finite colourings detect all entries
-of a supported foam matrix, and the three mixed signed cube edges agree
-with the finite saddle formula before circle splitting, using [#619](https://github.com/kim-em/exotic-s4/pull/619).
+of a supported foam matrix. `signedCubeMatrix_eq_saddles` evaluates the
+raw differential for both words and all eight sign triples. Its nonzero
+edges are diagonal saddles with the sign from the preceding turnbacks.
+`signedCubeMatrix_colour` evaluates each edge in the finite colourings,
+using the circle pigment at the circle vertex when an edge meets it.
+This extends the mixed calculation in [#619](https://github.com/kim-em/exotic-s4/pull/619).
 The full identification of arbitrary
 normalized foam chain maps with the finite matching coefficient vectors
 is still needed. `R3HalfStatePhase.lean` gives the RII phase product if
@@ -90,9 +94,9 @@ coordinates. In a local edge formula, the ordinary saddle has degree
 one, the saddle with an undotted circle factor has degree zero, and
 the saddle with a dotted circle factor has degree two. The sum of the
 local formulas is the finite differential times the common unit in
-its quantum degree. The remaining step is to evaluate the actual
-transported differential as this sum at every signed cube index and
-obtain the normalized chain equations.
+its quantum degree. To obtain the normalized chain equations, the raw
+entries still need to be composed with the actual subdivision cylinders
+and the split-circle cups and caps in the matching presentation.
 
 ## Exposition notes
 

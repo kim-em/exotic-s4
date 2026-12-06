@@ -810,6 +810,7 @@ import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
 import ExoticS4.Lib.Lasagna.Filling
 import ExoticS4.Lib.Lasagna.Khovanov
+import ExoticS4.Lib.Lasagna.KhovanovVacuum
 import ExoticS4.Lib.Lasagna.Map
 import ExoticS4.Lib.Lasagna.Module
 import ExoticS4.Lib.Lasagna.Puncture
@@ -1020,6 +1021,7 @@ import ExoticS4.Lib.Movie.MM9Endpoints
 import ExoticS4.Lib.Movie.MM9HeightExclusion
 import ExoticS4.Lib.Movie.MarkedBoundaryMate
 import ExoticS4.Lib.Movie.MarkedPasting
+import ExoticS4.Lib.Movie.MixedFlagSites
 import ExoticS4.Lib.Movie.MorseCollisionHeights
 import ExoticS4.Lib.Movie.MorseCollisionMinors
 import ExoticS4.Lib.Movie.MorseGraphPlacement
@@ -1038,6 +1040,7 @@ import ExoticS4.Lib.Movie.MovingTraceRecut
 import ExoticS4.Lib.Movie.NestedReadingComparison
 import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
+import ExoticS4.Lib.Movie.NullaryShell
 import ExoticS4.Lib.Movie.OrderedCutCylinder
 import ExoticS4.Lib.Movie.OrderedCutSigns
 import ExoticS4.Lib.Movie.OrientationContinuity
@@ -1409,6 +1412,7 @@ import ExoticS4.Paper.Handles.CuffCongruence
 import ExoticS4.Paper.Handles.CuffConstantJet
 import ExoticS4.Paper.Handles.CuffFiberDescent
 import ExoticS4.Paper.Handles.CuffFirstCoefficient
+import ExoticS4.Paper.Handles.CuffFirstDiagonal
 import ExoticS4.Paper.Handles.CuffJetLeading
 import ExoticS4.Paper.Handles.CuffKernelSplitting
 import ExoticS4.Paper.Handles.CuffMarkedConstantJet
@@ -1420,6 +1424,7 @@ import ExoticS4.Paper.Handles.MatchedCableScalars
 import ExoticS4.Paper.Handles.MatchedJacobian
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.ProjectiveCuffDensity
+import ExoticS4.Paper.Handles.ProjectiveCuffKernels
 import ExoticS4.Paper.Handles.RadialCuffSplitting
 import ExoticS4.Paper.Handles.RadialThreeCuffTests
 import ExoticS4.Paper.Handles.Relative
@@ -1550,6 +1555,8 @@ import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCuffDots
+import ExoticS4.Paper.Manifold.PantsCuffFoams
 import ExoticS4.Paper.Manifold.PantsCuffMovie
 import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
@@ -1765,6 +1772,7 @@ import ExoticS4.Spikes.Bar12ProjectiveImage
 import ExoticS4.Spikes.ClosedEvaluation
 import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
+import ExoticS4.Spikes.CounitPrism
 import ExoticS4.Spikes.DetectionSigns
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
