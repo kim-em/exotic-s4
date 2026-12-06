@@ -140,6 +140,8 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   lifts : ∀ j, CapLift sewing.eval j
   /-- The based representatives in the chosen Heegaard pages. -/
   loops : BasedPageLoops pin
+  /-- The localized bar on the three marked page cuts of this same sphere. -/
+  pageSewing : DetectionPageSewing sewing loops lifts
   /-- The peripheral and based group markings of the same sphere. -/
   groups : SphereGroupMarking K
   /-- The ordinary rational theory and its maps after extending to the pin field. -/
@@ -170,6 +172,7 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   lifts := C.lifts
   ordinary := C.ordinary
   loops := C.loops
+  pageSewing := C.pageSewing
   groups := C.groups
   sphere := K
   pin := pin
