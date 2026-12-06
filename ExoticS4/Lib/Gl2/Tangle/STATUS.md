@@ -832,6 +832,15 @@ time directions have integral coordinate +1. Its `framed_comparison` takes the t
 signed transport equations from the red-completion evaluator described in R10c as
 explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
+`Movie/MM12Certificate.lean` recuts both signed closed crossings to the actual MM12
+diagrams. The computed cylinders use the same arc relabelling at both resolutions
+and commute with the saddle edge. The existing closed R1 contractions now reduce
+both undotted comparisons and the decorated negative comparison to integral cup
+or cap Hom lines. `Movie/CircleHom.lean` derives these lines from the matching
+normal form and circle splitting. The reduced coordinates agree for the undotted
+clips and for the explicitly corrected decorated clips. The algebraic dual
+preserves that correction; the signed geometric event comparison is still open.
+
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
 exactly as chain maps and hence up to homotopy, and extend through every
@@ -1204,3 +1213,24 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+
+## Uniform-sign R3 assembled; negative primitive normalization (rmaps, #404/#381)
+
+`Reidemeister/Three.lean` now proves `reidemeisterThree` without a sorry by selecting the
+actual positive (#370) and negative (#365) Gaussian equivalences. Its foundational diagram
+definitions moved to `ThreeBasic.lean`, preserving the public names. Both signs have actual
+forward/backward `ReidemeisterEvent` maps, contextual inverse homotopies and time reversal.
+`Movie/MM5Uniform.lean` proves both fixed uniform-sign MM5 inverse comparisons in every
+presented exterior. These results supersede earlier pending-R3 notices above.
+
+`ThreeNegativeOrientedEntries.lean` derives the actual all-oriented entries of both negative
+maps using uniqueness of the intermediate degree-zero term and the proved Gaussian map
+entries. `ThreeNegativeNormalization.lean` proves both exact `R3Input` primitive entries are
+the identity foam, hence both tested coefficients are +1 for every boundary colouring.
+`negative_orientedNormalization` supplies the negative uniform input requested in #269;
+it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
+
+The other five signed primitive normalization inputs, mixed-sign maps, geometric
+blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
+separate obligations. No discrepancy was found in F lines 1272–1283.

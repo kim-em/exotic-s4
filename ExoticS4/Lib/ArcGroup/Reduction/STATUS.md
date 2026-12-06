@@ -139,6 +139,25 @@ complexes for each rank-two group. The finite Hopf-to-tangent comparisons
 in #334 and #384 supply part of Step B. The positive-current identifications
 and equivariance of the all-degree comparison are still needed.
 
+## Natural finite comparison
+
+`AmitsurToDeRham.lean` constructs the explicit cochain map
+`a₀ ⊗ ⋯ ⊗ aₙ ↦ a₀ da₁ ⋯ daₙ` from the homogeneous resolution to the de Rham
+resolution. It lifts the scalar augmentation and commutes with the diagonal
+coaction whenever that coaction extends to forms and commutes with the exterior
+differential. `RegularShear.lean` computes the regular homogeneous resolution
+in cofree coordinates.
+
+`FiniteDeRhamComparison.lean` proves that the resulting map
+`hochschildToTangentCE` to the genuine tangent complex is a quasi-isomorphism
+for finite polynomial coordinate Hopf algebras in characteristic zero.
+`ComparisonNaturality.lean` proves strict naturality for arbitrary Hopf
+pullbacks in all degrees. In particular it intertwines loop rotation and
+conjugation by field-valued constant points when those are expressed as Hopf
+endomorphisms. To apply the assembly theorem, one still needs to identify the
+rational constant-group invariants and the rotation weight subcomplexes with
+the relative current target, and prove the restricted quasi-isomorphism.
+
 ## Scope
 
 The paper uses the lattice and loop-group argument at X lines 4833–4909.
