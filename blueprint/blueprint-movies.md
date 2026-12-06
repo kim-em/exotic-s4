@@ -486,6 +486,24 @@ The resulting classification target is equality of the induced decorated movie
 comparison up to planar isotopy and recut. Other discrete chambers and their
 orientations require their own normalization and reference check.
 
+The planar invariant is independent of a second invariant of the full flag.
+Change the fourth sheet to `y = m x − r t + s`. On the chamber `m > 1, r > 0`,
+the four labeled triple-height slopes are `1/(r+1), 1/(m+r), 1/r, 0`.
+The chain rule makes a change of the `(s,t)` flag act on these slopes by one
+affine transformation. The ratio of the first and third slopes after
+subtracting the fourth is `r/(r+1)`, which determines `r`. Thus even fixing
+all four planar directions does not eliminate the full flag modulus.
+`ExceptionalQuadrupleFamily.lean` proves that the enlarged chamber is
+contractible, retains exact transverse four-fold incidence, and has the
+same order of triple events and planar determinant signs as the reference
+`(m,r) = (2,1)`. The prior slope family is the slice `r=1`. An affine arrangement in the
+displayed planar coordinates with third-sheet offset `a s + b t` and fourth-sheet
+offset `c t + d s` takes this form under the exact flag change
+`(s,t) ↦ ((d−c a/b)s, a s+b t)` when `b` and `d−c a/b` are nonzero. Its second
+parameter is `−c/b`.
+The geometric planar-isotopy and recut comparisons of full movies remain
+the local inputs to the family theorem.
+
 `ExceptionalModelFamily.lean` consumes the `FlagGeneric` and `ExceptionalPoint`
 interface and proves the connectedness step in `BoundaryReading.same_reference`
 and `exceptional_germ_has_model`. The latter assumes a supported local
