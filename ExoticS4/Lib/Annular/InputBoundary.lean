@@ -6,7 +6,7 @@ import TauCeti.Geometry.Manifold.Boundary.Invariance
 /-!
 # Ambient boundary strata for the local input sections
 
-The support region in F l.317–318 and l.378–398 lies in the interior. Dropping this
+The support region in F l.315–317 and l.378–398 lies in the interior. Dropping this
 hypothesis allows a framed centre to move off the boundary in configuration space.
 An ambient diffeomorphism preserves the boundary. The half-space example below tests
 this distinction in the weak Whitney local-section predicate itself.
