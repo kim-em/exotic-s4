@@ -4,6 +4,7 @@ Parameter-relative cut selection at a fixed boundary level (F l.698–701).
 module
 
 public import ExoticS4.Lib.Movie.ActualCutBands
+public import ExoticS4.Lib.Movie.HeightProductGerm
 
 /-!
 # Choosing relative cuts without shifting the boundary level
@@ -184,6 +185,36 @@ theorem exists_prescribed_relativeCutCover
   · intro p hp
     obtain ⟨u, hu, hpGood⟩ := mem_iUnion₂.mp (hs hp)
     exact ⟨u.val, Finset.mem_image_of_mem _ hu, Good u.val, hGood u.val, hpGood, fun _ hq => hq⟩
+
+/-- F l.698–701: a compact family of embedded sheets with full height-product
+germs at the fixed contacts admits a finite prescribed-level cut cover.
+The height, carrier and ordered framing use the same spatial slice at
+every contact. The input balls are already clear of the base level. -/
+theorem exists_prescribed_relativeCutCover_of_heightProduct
+    (height cutoff : X → ℝ) (hh : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ height)
+    (hc : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ cutoff) (hcutoff : ∀ x, 0 ≤ cutoff x)
+    (a : ℝ) (ha : IsRegularValue (𝓡 4) 𝓘(ℝ, ℝ) height a)
+    (sheet : P × M → X) (hsheet : ContMDiff (J.prod I) (𝓡 4) ∞ sheet)
+    (balls : P × B → X) (hballs : Continuous balls)
+    {K : Set M} (hK : IsCompact K) {L : Set B} (hL : IsCompact L)
+    {T : Set P} (hT : IsCompact T)
+    (hι : ∀ p ∈ T, Manifold.IsSmoothEmbedding I (𝓡 4) ∞ (fun x => sheet (p, x)))
+    (framing : P → X → E2)
+    (hproduct : ∀ p ∈ T, ∀ x, cutoff (sheet (p, x)) = 0 → height (sheet (p, x)) = a →
+      HasHeightProductGerm height (range fun y => sheet (p, y)) (framing p) (sheet (p, x)))
+    (hclear : ∀ p ∈ T, ∀ x ∈ L, height (balls (p, x)) ≠ a)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ S : Finset ℝ, (∀ u ∈ S, ‖u‖ < r ∧
+      IsRegularValue (𝓡 4) 𝓘(ℝ, ℝ) (fun x => height x + cutoff x * u) a ∧
+      EqOn (fun x => height x + cutoff x * u) height {x | cutoff x = 0}) ∧
+      ∀ p ∈ T, ∃ u ∈ S, ∃ V : Set P, IsOpen V ∧ p ∈ V ∧ ∀ q ∈ V,
+        (∀ x ∈ K, height (sheet (q, x)) + cutoff (sheet (q, x)) * u = a →
+          IsRegularPoint I 𝓘(ℝ, ℝ)
+            (fun y => height (sheet (q, y)) + cutoff (sheet (q, y)) * u) x) ∧
+        ∀ x ∈ L, height (balls (q, x)) + cutoff (balls (q, x)) * u ≠ a :=
+  exists_prescribed_relativeCutCover height cutoff hh hc hcutoff a ha sheet hsheet balls hballs
+    hK hL hT (fun p hp x hc₀ ha₀ =>
+      (hproduct p hp x hc₀ ha₀).isRegularPoint_comp (hι p hp) hh) hclear hr
 
 end Prescribed
 
