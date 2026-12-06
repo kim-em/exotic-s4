@@ -29,7 +29,8 @@ universe u
 
 variable (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A]
 
-local instance : Comodule k A k := Comodule.trivial
+/-- Scalar coefficients use the trivial right comodule. -/
+local instance comparisonTrivialScalarComodule : Comodule k A k := Comodule.trivial
 
 /-- The regular homogeneous cochain complex is a resolution by cofree comodules. -/
 def regularInjectiveResolution : InjectiveResolution (ComoduleCat.trivial k A) := by

@@ -79,7 +79,8 @@ theorem isEquivariant_rightShear :
   rw [hcoassoc]
   congr 1
 
-local instance : Comodule k A k := Comodule.trivial
+/-- Scalar coefficients use the trivial right comodule. -/
+local instance regularTrivialScalarComodule : Comodule k A k := Comodule.trivial
 
 private theorem trivialDiagonal (n : ℕ) :
     cochainCoactLinear δα n =
