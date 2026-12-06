@@ -50,7 +50,8 @@ theorem middleLocalization_quasiIso_iff (j : DGFunctor A Aa)
       (barTensor M (P.tensorLeft (j.relativeCofiber.tensorLeft L))).Acyclic := by
   let φ := j.relativeDiagonalMap.tensorLeft L
   have hInner := j.relativeDiagonalMap.tensorLeftCofiber_quasiIso L
-  have hInnerTest := testMapTensorLeft_quasiIso M P (j.relativeDiagonalMap.tensorLeftCofiber L) hInner
+  have hInnerTest := testMapTensorLeft_quasiIso M P
+    (j.relativeDiagonalMap.tensorLeftCofiber L) hInner
   have hOuter := barMap_quasiIso M (P.tensorLeftModuleCone φ)
     (fun d => ((P.tensorLeftModuleCone φ).app d).quasiIso_of_bijective
       (P.tensorLeftModuleCone_bijective φ d))
