@@ -97,7 +97,7 @@ variable {C : DGCat k} (M : C.RightModule) (L : C.LeftModule)
 
 /-- The signed length-one bar generator for moving the marked cylinder `f` from
 one cap to the other (F l.214–217, 692–698). -/
-noncomputable def crossingWord {a b : C.Obj} (m : (M.obj b).V) (f : (C.Hom a b).V)
+@[expose] noncomputable def crossingWord {a b : C.Obj} (m : (M.obj b).V) (f : (C.Hom a b).V)
     (x : (L.obj a).V) : (barTensor M L).V :=
   barLayerIncl M L 1 (layerGen M (barStep C L.obj) b ((M.obj b).sgn m)
     (barGen C L.obj b a f x))
