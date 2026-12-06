@@ -379,15 +379,20 @@ def LeftFamily.composeModule {p q r : A.Conf} (L : A.LeftFamily)
       (M.obj a.1) (N.obj a.2) fun hf qf hg qg hm qm hn qn f₁ g₁ m₁ n₁ hf₁ hg₁ hm₁ hn₁ => ?_
     exact L.composeCoefficients_natural_gen x y z a.1 b.1 a.2 b.2 hm₁ hn₁ hf₁ hg₁
 
+/-- Relative composition with the earlier arrow in the first tensor factor (F l.562–576). -/
+def relTensorStack (R : A.RightFamily) (L : A.LeftFamily) (x y z : RelTensorObj R L) :
+    GComplex.Hom ((relTensorHom R L x y).tensor (relTensorHom R L y z)) (relTensorHom R L x z) :=
+  ((A.hcomp x.1 y.1 z.1).pushBarTensor
+      (R.composeModule x.2.1 y.2.1 z.2.1) (L.composeModule x.2.2 y.2.2 z.2.2)).comp
+    (barTensorShuffle (R.homModule x.2.1 y.2.1) (R.homModule y.2.1 z.2.1)
+      (L.homModule x.2.2 y.2.2) (L.homModule y.2.2 z.2.2))
+
 /-- Composition of relative-gluing Homs, with the later arrow in the first tensor factor
 (F l.254–261, 562–576). -/
 def relTensorComp (R : A.RightFamily) (L : A.LeftFamily) (x y z : RelTensorObj R L) :
     GComplex.Hom ((relTensorHom R L y z).tensor (relTensorHom R L x y)) (relTensorHom R L x z) :=
-  ((A.hcomp x.1 y.1 z.1).pushBarTensor
-      (R.composeModule x.2.1 y.2.1 z.2.1) (L.composeModule x.2.2 y.2.2 z.2.2)).comp
-    ((barTensorShuffle (R.homModule x.2.1 y.2.1) (R.homModule y.2.1 z.2.1)
-      (L.homModule x.2.2 y.2.2) (L.homModule y.2.2 z.2.2)).comp
-      (GComplex.koszulHom (relTensorHom R L y z) (relTensorHom R L x y)))
+  (relTensorStack R L x y z).comp
+    (GComplex.koszulHom (relTensorHom R L y z) (relTensorHom R L x y))
 
 /-- The relative identity candidate is closed (F l.569–572). -/
 theorem relTensorUnit_closed (R : A.RightFamily) (L : A.LeftFamily) (x : RelTensorObj R L) :

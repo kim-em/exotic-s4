@@ -391,8 +391,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `UnknotBarMarking.lean` distinguishes the two external words: the product bar uses a
    nontrivial boundary commutator (X l.624–632, 720–721), and the `K(1)` knot bar has
    trivial external word (X l.878–884, 959–963). The group isomorphism between these
-   models therefore cannot identify the external cuffs. The geometric product-bar
-   instance and the geometric knot-bar instances, including `K(1)`, remain open.
+   models therefore cannot identify the external cuffs. `ProductBarTorus.lean` constructs the
+   smooth product interior `((S¹ × S¹) ∖ {(-1, -1)}) × ℝ` and computes its actual path-order
+   fundamental group using the cover by the two open cylinders. The positive coordinate
+   circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
+   boundary with the commutator of this basis and moves it by a based radial homotopy to
+   a small square around the puncture. The collared genus-two end of the product bar
+   and the geometric knot-bar instances, including `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
@@ -465,15 +470,23 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    truncates `1/2 < ‖β‖ < 2` rather than `{‖α‖ < 1/4, β ≠ 0, ‖α²β‖ < 1/8}` as in `Core.lean`,
    so full global seam-0 and seam-7 end collars will need `fillSet` widened at `α = 0`.)
    None of these new files contains `sorry` or a new axiom.
-3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
-   `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
-   and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
-   the identity on `(ℂ ∖ {0})²`. The lists put the unique central minus sign first. These maps
-   have not yet been identified with the transitions around a constructed exterior `W°`.
-   Glue `O°` and the bars to `W°`; glue each cap
-   `T² × D²` along `T² × (punctured disc)`, defined sector by sector on slot blocks and match
-   strips. Prove `T2Space` via `OpenGlue.t2Space` and `CompactSpace` via `OpenGlue.compactSpace`.
-   Attaching maps across earlier pieces are assembled with `OpenGlue.partialHomeomorph`.
+3. **Caps and the closed manifold** (cap attachments proved from marked exterior charts).
+   `PolygonCircuits.lean` uses `monomial_mul` and `polygon_monodromy` to prove that
+   all four signed returns of (2.3) are the identity. `PolygonFrame.lean` uses the
+   product of the matrices still to be traversed as the cumulative frame at each
+   strip. The unit-torus frame is a smooth diffeomorphism and the frames agree
+   pointwise across each match. They are the identity at both ends of the circuit.
+   The strip maps retain both the attaching radius and the marked meridian.
+   `PolygonCap.lean` constructs the four open `T² × D²` caps and annular attachments
+   in the common four-dimensional atlas. The exterior and cap embeddings cover the
+   glued space. The inner solid caps have disjoint images, and the radial parallels
+   run from the overlap tori to the cores. A marked exterior meridian agrees
+   pointwise with the disk circle and is nullhomotopic after attachment.
+   The smoothness, Hausdorff and compactness theorems take smooth receiving charts,
+   closed attaching graphs and a compact cover, respectively. The remaining
+   geometric input is the single exterior `W°` with its sectorwise slot and match
+   charts identified with these frames and admitting the compact cover and cut
+   of X l.692–715.
 4. **`π₁`** (`Pi1.BundleRel` in `OSpace` done unconditionally; open-gluing and two-pants bar van
    Kampen done; exterior bar-transport and graph-of-groups presentation open).
    The monodromy squares `loopB_conj`, `loopC_conj` prove the relations that *hold*, which is
