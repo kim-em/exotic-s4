@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Characters.QuarticFiber
 import Mathlib.FieldTheory.RatFunc.IntermediateField
+import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.LinearCombination
 
@@ -120,6 +121,21 @@ private theorem covariant_point {F : Type*} [Field F] [Algebra K F]
     AlgHom.commutes, ← h] at hcov
   field_simp [hw]
   linear_combination 1728 * hcov
+
+/-- Along the fibre, differentiating the Hessian quotient gives the sextic coordinate
+times `2/(3w)`. This is the coefficient of the pullback two-form in X 1257–1260. -/
+theorem covariant_differential {F : Type*} [Field F] [Algebra K F]
+    (f : BinaryQuartic K) (δ : Derivation K F F) {u w : F} (hw : w ≠ 0) (h : w ^ 2 = aeval u f.dehomogenize) :
+    δ (3 / 4 * aeval u (hessian f) / w ^ 2) =
+      (2 / 3 / w) * (9 / 8 * aeval u (sextic f) / w ^ 3) * δ u := by
+  let : CharZero F := Algebra.charZero_of_charZero K F
+  have hconstant : δ (3 / 4 : F) = 0 := by
+    simpa only [map_div₀, map_ofNat] using δ.map_algebraMap (3 / 4 : K)
+  rw [h, δ.leibniz_div, δ.leibniz, hconstant]
+  simp only [smul_eq_mul, mul_zero, add_zero, δ.map_aeval, sextic, map_sub, map_mul]
+  rw [← h]
+  field_simp [hw]
+  ring
 
 private theorem jacobianX_transcendental {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
     Transcendental K (jacobianX f) := by
