@@ -303,6 +303,6 @@ theorem splitDotted_not_boundary [Nontrivial k] (a : Arc pigments k (Matching.Ev
     add_zero, LinearMap.zero_apply] at he
   have h₁ := congrArg (TensorProduct.lid k (k ⊗[k] k)) he
   have h₂ := congrArg (TensorProduct.lid k k) h₁
-  simpa using h₂
+  simp at h₂
 
 end ExoticS4.Spikes.S3CyclicStrip

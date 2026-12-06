@@ -148,6 +148,7 @@ coefficient in length zero (F l.1370–1371, 2593–2595). -/
 /-- A disk arrow of homological degree zero, retaining its quantum degree
 (F l.1334–1340). -/
 structure DiskArrow (a b : C.Obj) (q : ℤ) where
+  /-- The underlying disk morphism. -/
   val : (C.Hom a b).V
   deg : val ∈ (C.Hom a b).deg 0 q
   closed : (C.Hom a b).d val = 0
@@ -173,6 +174,7 @@ end DiskArrow
 
 /-- Closed slide components in the marked exterior (F l.1334–1340, 2590–2595). -/
 structure DiskSlide where
+  /-- The morphism between the incoming and outgoing placements of each disk object. -/
   app : ∀ a, (P.obj a a).V
   deg : ∀ a, app a ∈ (P.obj a a).deg 0 0
   closed : ∀ a, (P.obj a a).d (app a) = 0
@@ -235,6 +237,7 @@ theorem defect_closed (f : DiskArrow (C := C) a b q) : (P.obj a b).d (S.defect f
 
 /-- An actual Hom primitive of the local slide defect (F l.1346–1354). -/
 structure Passage (f : DiskArrow (C := C) a b q) where
+  /-- The cochain whose differential is the slide defect. -/
   val : (P.obj a b).V
   deg : val ∈ (P.obj a b).deg (-1) q
   boundary : (P.obj a b).d val = S.defect f
