@@ -339,6 +339,39 @@ structure FlagFamily.MorseSheetRegular (A : FlagFamily M) (s : ℝ) (x : Fin 2 �
       fderiv ℝ (fun w => A.multipleDifference x (s, w)) z v = 0 →
       flagHessian (A.heightInChart (x 0) s) (z 0) (v 0) ≠ 0
 
+/-- At a critical projection branch the spatial kernel avoids the null cone
+of the spatial height Hessian (F l.599–601, MM12/13). Expressing the test
+using pure source directions in spacetime keeps time fixed in both jets. -/
+def FlagFamily.MorseBranchKernelRegular (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  let P (z : ℝ × FlagSourcePlane) := A.projection z.1 ((chartAt FlagSourcePlane p).symm z.2)
+  let H (z : ℝ × FlagSourcePlane) := A.heightInChart p z.1 z.2
+  let a := (s, chartAt FlagSourcePlane p p)
+  ∀ v : FlagSourcePlane, ‖v‖ = 1 → fderiv ℝ P a (0, v) = 0 →
+    iteratedFDeriv ℝ 2 H a (fun _ => (0, v)) ≠ 0
+
+/-- At a critical branch retain the planar Jacobian, one pivot/height
+Jacobian, and both components of the source height gradient. The pivot is
+one of the physical still coordinates (F l.587–601, MM12/13). -/
+def FlagFamily.morseBranchMinors (A : FlagFamily M) (p : M) (useY : Bool)
+    (s : ℝ) (w : FlagSourcePlane) : FlagSourcePlane × FlagSourcePlane :=
+  let D := fderiv ℝ (fun u => A.projection s ((chartAt FlagSourcePlane p).symm u)) w
+  let a := D (1, 0)
+  let b := D (0, 1)
+  let α := if useY then a.2.1 else a.1
+  let β := if useY then b.2.1 else b.1
+  ((a.1 * b.2.1 - b.1 * a.2.1, α * b.2.2 - β * a.2.2), (a.2.2, b.2.2))
+
+/-- Ordinary Whitney rank on the time slice, transverse passage of the
+Morse point across the branch, and a non-null depth direction. The three
+tests refer to the original flag (F l.599–601, MM12/13). -/
+def FlagFamily.MorseBranchRegular (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  A.MorseBranchKernelRegular s p ∧ ∃ useY : Bool,
+    let J := A.morseBranchMinors p useY
+    let x := chartAt FlagSourcePlane p p
+    Surjective (fderiv ℝ (fun w => (J s w).1) x) ∧
+    Surjective (fderiv ℝ (fun z : ℝ × FlagSourcePlane =>
+      ((J z.1 z.2).1.1, (J z.1 z.2).2)) (s, x))
+
 /-- A definite real Hessian. -/
 def FlagDefinite {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x : E) : Prop :=
@@ -462,11 +495,12 @@ def mixedMorse {A : FlagFamily M} (c : FlagConfiguration A) (branch : Bool)
     (condition : (FlagSourcePlane → ℝ) → FlagSourcePlane → Prop) : Prop :=
   ∃ p, A.IsHeightCritical c.parameter p ∧
     condition (A.heightInChart p c.parameter) (chartAt FlagSourcePlane p p) ∧
-    if branch then (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p
+    if branch then (c.sources : Set M) = {p} ∧ A.IsBranch c.parameter p ∧
+      A.MorseBranchRegular c.parameter p
     else ∃ q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
       A.projection c.parameter p = A.projection c.parameter q ∧
       ¬A.IsBranch c.parameter p ∧ ¬A.IsBranch c.parameter q ∧
-      ¬A.IsHeightCritical c.parameter q
+      ¬A.IsHeightCritical c.parameter q ∧ A.MorseSheetRegular c.parameter ![p, q]
 
 /-- Membership in the analytic exceptional set, with geometric incidence
 and chart tests. The predicates describe the participating germs, before the
@@ -486,7 +520,8 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
           deriv d.time 0 = 0 ∧ iteratedDeriv 2 d.time 0 ≠ 0 ∧ deriv (d.height A 0) 0 ≠ 0
   | .tripleAtDoubleExtremum =>
       ∃ q : A.multiple 3, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ mm6Passage q
-  | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal
+  | .horizontalBranch => c.branchKind ReducedBranchFlag.IsHorizontal ∧
+      ∀ p ∈ c.sources, A.IsTransverseHeightBranch c.parameter p
   | .branchThroughSheet =>
       ∃ p q, (c.sources : Set M) = {p, q} ∧ p ≠ q ∧
         A.projection c.parameter p = A.projection c.parameter q ∧
@@ -499,7 +534,8 @@ def IsExceptional {A : FlagFamily M} (c : FlagConfiguration A) : ExceptionalKind
   | .quadruple =>
       ∃ q : A.multiple 4, q.val.1 = c.parameter ∧ c.lists q.val.2 ∧ A.IsRegularMultiple q
   | .heightBirthDeath =>
-      ∃ p, (c.sources : Set M) = {p} ∧ A.IsHeightBirthDeath c.parameter p
+      ∃ p, (c.sources : Set M) = {p} ∧ A.IsHeightBirthDeath c.parameter p ∧
+        ¬A.IsBranch c.parameter p
   | .branchAtHeightExtremum => c.mixedMorse true FlagDefinite
   | .branchAtHeightSaddle => c.mixedMorse true FlagIndefinite
   | .sheetAtHeightExtremum => c.mixedMorse false FlagDefinite
@@ -603,6 +639,19 @@ structure FlagGeneric (A : FlagFamily M) : Prop where
   mm6_passage : ∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 →
     (∀ i, q.val.2 i ∈ A.core) → FlagConfiguration.containsDoubleExtremum q →
       FlagConfiguration.mm6Passage q
+  /-- A scalar birth–death on the counted core has immersive projection
+  (F l.587–601, MM11). -/
+  birth_death_immersed : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    A.IsHeightBirthDeath s p → ¬A.IsBranch s p
+  /-- A height-critical projection branch on the counted core has ordinary
+  MM12/13 rank, also at candidates failing the tests (F l.599–601). -/
+  morse_branch_regular : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    A.IsHeightCritical s p → A.IsBranch s p → A.MorseBranchRegular s p
+  /-- Horizontal resolved events require Whitney rank before odd division
+  (F l.599–601, MM7). -/
+  horizontal_branch_regular : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core,
+    ¬A.IsHeightCritical s p → ∀ b : FlagBranchChart A s p,
+      b.reduced.IsHorizontal → A.IsTransverseHeightBranch s p
   /-- At a mixed height critical point the actual double height is Morse,
   including when the critical sheet is a saddle (F l.599–601, MM14/15). -/
   morse_sheet_regular : ∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 →
