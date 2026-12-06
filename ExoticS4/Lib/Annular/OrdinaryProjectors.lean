@@ -52,7 +52,9 @@ variable {k} {G V W : Type} [Monoid G] [AddCommGroup V] [Module k V]
 /-- Two marked intertwiners splitting a label out of an ordinary power.
 The composite on the power is the projector whose image is being identified. -/
 structure Splitting (L : Representation k G V) (P : Representation k G W) where
+  /-- Include the label into its ambient power. -/
   incl : L.IntertwiningMap P
+  /-- Project the power onto the marked label. -/
   proj : P.IntertwiningMap L
   split : Function.LeftInverse proj incl
 
