@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.TranscendentalDensity
 import ExoticS4.Paper.Handles.CuffMarking
 import ExoticS4.Paper.Handles.TraceCharts
 import Mathlib.LinearAlgebra.Trace
@@ -48,9 +48,40 @@ theorem not_isReduciblePair_of_pants_divisor_ne_zero {K : Type} [Field K]
   rw [SL2.trace_commutator] at hcomm
   linear_combination hcomm
 
-/-- On the constant pants chart, irreducibility and the transcendental squared
-cuff traces imply the polynomial density test for determinant-one lifts
-(X l.5615–5619). -/
+/-- An irreducible pair with one transcendental squared trace and a second nonzero
+trace is dense. This includes the companion meridian and axis of X l.1202–1204. -/
+theorem zariski_dense_of_transcendental_nonzero {F : Type*} [Field F] [Algebra F K]
+    [IsAlgClosed K] (a b : SpecialLinearGroup (Fin 2) K)
+    (hirr : ¬ IsReduciblePair a.val b.val)
+    (ha : Transcendental F (SL2.tr a ^ 2)) (hb : SL2.tr b ≠ 0)
+    (P : MvPolynomial (Fin 2 × Fin 2) K)
+    (hP : ∀ g ∈ Subgroup.closure {a, b},
+      MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (g : SpecialLinearGroup (Fin 2) K) :
+    MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0 := by
+  have hma : a ∈ Subgroup.closure ({a, b} : Set _) := Subgroup.subset_closure (by simp)
+  have hmb : b ∈ Subgroup.closure ({a, b} : Set _) := Subgroup.subset_closure (by simp)
+  apply TranscendentalDensity.zariski_dense_of_regular_infinite_order
+    (Subgroup.closure {a, b}) hma _ _ _ _ P hP g
+  · intro he
+    exact ha (he ▸ (isAlgebraic_natCast (R := F) (A := K) 4))
+  · exact fun h => ha (isAlgebraic_sqTrace_of_isOfFinOrder h)
+  · rintro ⟨v, hv, h⟩
+    exact hirr ⟨v, hv, h a hma, h b hmb⟩
+  · rintro ⟨v, w, hlin, h⟩
+    have fixes (z : SpecialLinearGroup (Fin 2) K) (hz : z ∈ Subgroup.closure ({a, b} : Set _))
+        (ht : SL2.tr z ≠ 0) : ∃ c : K, z.val *ᵥ v = c • v := by
+      refine ((h z hz).resolve_right ?_).1
+      rintro ⟨⟨c, hc⟩, d, hd⟩
+      exact ht (trace_eq_zero_of_exchanges_lines z.val hlin hc hd)
+    exact hirr ⟨v, hlin.ne_zero 0, fixes a hma (fun ht => ha.ne_zero (by simp [ht])), fixes b hmb hb⟩
+
+/-- On the constant pants chart, irreducibility and squared cuff traces
+transcendental over the subfield `F` imply the polynomial density test for
+determinant-one lifts over the algebraically closed field `K`. The first trace
+gives a regular element of infinite order. Both traces rule out swapping the
+lines of an invariant pair. This criterion requires no characteristic restriction
+(X l.1195–1207, 1529–1535, 5615–5619). -/
 theorem zariski_dense_constant_cuffs {F : Type*} [Field F] [Algebra F K]
     [IsAlgClosed K] (a b : SpecialLinearGroup (Fin 2) K)
     (hirr : ¬ IsReduciblePair a.val b.val)
@@ -59,26 +90,9 @@ theorem zariski_dense_constant_cuffs {F : Type*} [Field F] [Algebra F K]
     (hP : ∀ g ∈ Subgroup.closure {a, b},
       MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
     (g : SpecialLinearGroup (Fin 2) K) :
-    MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0 := by
-  have hma : a ∈ Subgroup.closure ({a, b} : Set _) := Subgroup.subset_closure (by simp)
-  have hmb : b ∈ Subgroup.closure ({a, b} : Set _) := Subgroup.subset_closure (by simp)
-  apply External.zariski_dense_SL2 (Subgroup.closure {a, b}) _ _ _ P hP g
-  · apply not_finite_iff_infinite.mp
-    intro hfinite
-    let _ := hfinite
-    obtain ⟨n, hn, hp⟩ := isOfFinOrder_iff_pow_eq_one.mp
-      (isOfFinOrder_of_finite (⟨a, hma⟩ : Subgroup.closure ({a, b} : Set _)))
-    exact ha (isAlgebraic_sqTrace_of_isOfFinOrder
-      (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, congrArg Subtype.val hp⟩))
-  · rintro ⟨v, hv, h⟩
-    exact hirr ⟨v, hv, h a hma, h b hmb⟩
-  · rintro ⟨v, w, hlin, h⟩
-    have fixes (z : SpecialLinearGroup (Fin 2) K) (hz : z ∈ Subgroup.closure ({a, b} : Set _))
-        (ht : Transcendental F (SL2.tr z ^ 2)) : ∃ c : K, z.val *ᵥ v = c • v := by
-      refine ((h z hz).resolve_right ?_).1
-      rintro ⟨⟨c, hc⟩, d, hd⟩
-      exact ht.ne_zero (by simp [SL2.tr, trace_eq_zero_of_exchanges_lines z.val hlin hc hd])
-    exact hirr ⟨v, hlin.ne_zero 0, fixes a hma ha, fixes b hmb hb⟩
+    MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0 :=
+  zariski_dense_of_transcendental_nonzero a b hirr ha
+    (fun ht => hb.ne_zero (by simp [ht])) P hP g
 
 end ExoticS4.Handles
 
@@ -87,7 +101,7 @@ namespace ExoticS4
 open Matrix Characters
 
 /-- The two oriented words of a face of the pin's narrow marking generate a
-dense constant pair over the algebraic closure of the pin field
+dense constant pair over the algebraic closure of the characteristic-zero pin field
 (X l.1456–1473, 5615–5619). -/
 theorem NarrowMarking.zariski_dense_constant_cuffs {k : Type} [Field k] [CharZero k]
     {B : BarGroups} {i : Fin 3} {ρ : B.H i →* SpecialLinearGroup (Fin 2) k}

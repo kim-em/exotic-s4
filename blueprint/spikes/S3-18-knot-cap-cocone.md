@@ -1,0 +1,33 @@
+VERDICT: REPAIR — The two ends of the bar-03 product strip give the same pinned meridian action and preserve the empty cap and outer cuff in the one-color calculation. The meridian cannot be read in a single trivializing disk. The Lean comparison needs the placed continuation and its two cap actions before it can descend through the boundary presentation.
+
+## Marked disk and arrow
+
+Fix bar 03, one color in characteristic zero, a supplied matched pin, and the negative compression of the knot exterior before the extra boundary handle is added. Use the presentation of X 1445–1454, 1477–1480, 3421–3427. Its product part is the peripheral torus $T$ times an interval, with attaching feet on the top. On $T$ use the positively oriented meridian with the path to the common bar basepoint specified by the peripheral marking. Its reading is $\mu=ab$, so $G=\rho_{03}(\mu)$ has trace $c$ and $c^2\ne4$ (X 857–883, 1029–1044, 1079–1090). The link-side identification specifies this meridian. The companion gluing meridian is a separate peripheral curve. [Pin and peripheral presentation](../../ExoticS4/Paper/Characters/MatchedPoint.lean)
+
+Move the meridian on the top torus off the finitely many attaching feet, detouring in their boundary collars. With $\tau$ the tail to the resulting lower meridian, append the vertical center path $q$ to base the upper meridian. The product square gives $\mu_T q\simeq q\mu_\Sigma$ in path order, hence $\tau\mu_T\tau^{-1}\simeq(\tau q)\mu_\Sigma(\tau q)^{-1}$ in the bar. Choose a small closed annular neighborhood of the embedded meridian disjoint from the feet. Its product with the interval is a strip between $T$ and the actual $\Sigma_K$. The top annulus survives in the positive boundary of the compression. Choose the splitting-surface disk $D$ in the interior of that annulus, with center on the meridian. Take two nearby centers in $D$ on parallel meridional push-offs, with opposite core orientations and product framings. Trivialize on $D$ and the disk directly below it using the product paths. Move the two centers around the annulus and back to $D$ along the push-offs. This gives one boundary transport arrow on the balanced two-core word, based at the chosen disk. Closing its two strands by the bends gives the meridian paired sweep on the vacuum. A different frame at either disk changes its matrix by conjugation (X 3595–3605, 3621–3627).
+
+The test quantifies over supplied characteristic-zero pins and such marked strips. It uses the positive meridian and its dual reading, the empty compression cap and a fixed positive-handlebody recipient. The cuff calculation allows any linear action on the untouched exterior coefficient. This tests the one-color argument of X 3569–3627. The collision, ray, lattice and simultaneous shift comparisons of X 3633–3718 remain assumptions for a later extension.
+
+## Both actions before pairing
+
+Write $W=V\otimes V^\vee$ for the value of the balanced disk word. For a lift $H$ of projective transport, put $A(H)=H\otimes(H^{-1})^{\mathsf t}$. Rescaling $H$ by a unit cancels between the factors. If $Q$ identifies the lower and upper frames, the strip gives $G_\Sigma Q=QG_T$ for consistently based lifts. With the product frames both readings are $G$. Appending the same continuation to the product generator $A(Q)$ gives
+$$
+ A(G_\Sigma) A(Q)= A(Q) A(G_T).
+$$
+The target action is postcomposition and the source action is precomposition. The inverse transpose is already present on the negative core. After closure the scalar at either end is
+$$
+ \operatorname{tr} A(G)=\operatorname{tr}(G)\operatorname{tr}(G^{-1})=c^2.
+$$
+The open transport is nonidentity since the identity on $W$ has trace $4$. On the vacuum generator the two closed end readings are $c^2\operatorname{id}_B$. The length-zero empty cap is the identity of $B$, by the empty tensor and its product cylinder. Closing a pair with trivial transport gives $4\operatorname{id}_B$ (X 3552–3558, 3569–3575, 3613–3627).
+
+Keep the outer match cuff $d_{03}$ in its original collar on the outer surface (X 1127–1139, 3421–3425, 3437–3444). The strip lies in the inner compression and misses the extra handle feet. With exterior factor $E$, the empty inner generator reads $e\otimes1\mapsto e$ for $e\in E$. Either appended meridian reads $c^2e$. For a cuff action $u$ the two orders read $u(c^2e)=c^2u(e)$, retaining $u$ on $E$. The peripheral torus $T$ also remains a contravariant argument of the inner compression. These equations precede contraction with the positive recipient. Lean checks the matrix intertwining, pinned trace, empty tensor, closed cuff equation and disk obstruction. [Lean calculation](../../ExoticS4/Spikes/KnotCapCocone.lean)
+
+## First missing comparison
+
+A center loop entirely inside $D$ maps to the identity of the based bar group even after transporting the basepoint. Its closed value is $4$. The prescribed meridian has closed value $c^2\ne4$. The disk-only reading therefore fails on this one arrow. The annular strip retains the continuation that X 3599–3605 prescribes.
+
+On main, `BarHeegaardSplitting` splits the whole bar with its genus-two negative boundary. The required comparison starts with the marked pre-handle cut and sends the product strip and its based continuation to an arrow at each of its two geometric boundaries. The first cap relation identifies both appended readings on the same empty compression coefficient with the actual lift and outer collar. In the product strip slide the two parallel meridional sweeps together from one end to the other, with their lift transported in the interval coordinate. The source of `DGFunctor.productCapPaste` consists of two diagonals over a supplied category with a supplied evaluation. Realizing the geometric cut and identifying its actions with the two compositions is the missing step that would connect this calculation to that map. [Whole-bar splitting](../../ExoticS4/Paper/Manifold/BarHeegaard.lean) · [Product-cap map](../../ExoticS4/Paper/Sewing/ProductCapEvaluation.lean)
+
+For descent, the placed comparisons would give a map $P(t,s)\to\operatorname{Hom}(G(t),F(s))$ for the inner compression $P$, with $F=\epsilon_{\Sigma_K,\rho}$ and $G=\epsilon_{T,\rho}$. The boundary presentation relations and the mates would turn these maps into the `inner` argument of `knotCapPair`. The fixed positive recipient uses the same $F$. The torus variance and marked unit are then the ones in `knotCapPair` and `knotCapPair_vacuum` before the outer localization (X 3755–3774). [Pairing](../../ExoticS4/Paper/Sewing/KnotCapPairing.lean)
+
+S3-18 geometric generator TRL 4 → 4. II.20 geometric handoff TRL 4 → 4, with its conditional product and pairing TRL 5 → 5. C8 assembled sewing TRL 3 → 3.

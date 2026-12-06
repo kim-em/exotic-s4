@@ -1,6 +1,7 @@
 /-
 The rounded product bar as a marked collared genus-two end.
 -/
+import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
 import ExoticS4.Paper.Manifold.GenusTwoEuler
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
@@ -697,6 +698,42 @@ theorem roundedEnd_isClosed_ray (R : ℝ) :
   rw [he]
   exact hcompact.isClosed.preimage continuous_subtypeVal
 
+/-- Inclusion of the open product bar in the ambient torus times the real line
+(X l.624–632, 1619–1620). -/
+def roundedEndAmbient (x : roundedCollaredGenusTwoEnd.carrier) : Ambient := x.val.val
+
+theorem roundedEndAmbient_injective : Function.Injective roundedEndAmbient :=
+  Subtype.val_injective.comp Subtype.val_injective
+
+/-- The ambient inclusion uses the regular-sublevel smooth structure, also in the
+complex-times-real coordinates of the marked end (X l.1619–1620). -/
+theorem roundedEndAmbient_isLocalDiffeomorph :
+    IsLocalDiffeomorph 𝓘(ℝ, ℂ × ℝ) ambientModel ∞ roundedEndAmbient := by
+  let j := (Subtype.val : roundedCore → Ambient)
+  have hs : ContMDiff (𝓡∂ 3) ambientModel ∞ j :=
+    contMDiff_subtypeVal_scalarRegularSublevel coreEquation_regular ambient_dim (by simp)
+      coreEquation_contMDiff
+  have hj (x : roundedCore) : (mfderiv (𝓡∂ 3) ambientModel j x).IsInvertible :=
+    isInvertible_mfderiv_subtypeVal_scalarRegularSublevel
+      (coreEquation_contMDiff.of_le (by simp)) coreEquation_regular ambient_dim x
+  change IsLocalDiffeomorph 𝓘(ℝ, ℂ × ℝ) ambientModel ∞
+    (j ∘ (Subtype.val : intrinsicInterior → roundedCore))
+  exact fun x => isLocalDiffeomorphAt_of_injective_mfderiv
+    (hs.comp intrinsicInteriorLocalInclusion.contMDiff).contMDiffOn isOpen_univ (mem_univ x)
+    BoundarylessManifold.isInteriorPoint (by simp)
+    (isInvertible_mfderiv_comp (f := (Subtype.val : intrinsicInterior → roundedCore))
+      (g := j) (hj x.val)
+      ((intrinsicInteriorLocalInclusion x).isInvertible_mfderiv (by simp))).injective
+    (by simp [Module.finrank_prod])
+
+/-- Each height of the marked open end is one constant depth of the original
+compact collar, with the same boundary parameter (X l.1619–1620). -/
+theorem roundedEndAmbient_collar_depth (h : ℝ) :
+    ∃ d : normalIioOpens 1, ∀ b : RoundedBoundary,
+      roundedEndAmbient (roundedCollaredGenusTwoEnd.collar (b, h)) =
+        (roundedCoreCollar (b, d)).val :=
+  ⟨endDepth h, fun _ => rfl⟩
+
 /-- The fundamental group of the collared end in the marked free basis of the rounded bar. -/
 def roundedEndGroupEquiv :
     PathGroup roundedCollaredGenusTwoEnd.carrier roundedCollaredGenusTwoEnd.basepoint ≃*
@@ -794,6 +831,29 @@ theorem roundedEnd_normallyGenerated :
     ← FreeGroup.closure_range_of, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   fin_cases i <;> exact Subgroup.subset_normalClosure (by simp)
+
+/-- Each real level has one basing path comparing all projected words there with
+the free basis of the marked end (X l.1619–1624). -/
+theorem roundedEnd_wordTail {p : RoundedBoundary}
+    (hp : roundedBoundaryTorusProjection p = torusBase) (h : ℝ) :
+    let j : C(RoundedBoundary, roundedCollaredGenusTwoEnd.carrier) :=
+      ⟨fun q => roundedCollaredGenusTwoEnd.collar (q, h),
+        roundedCollaredGenusTwoEnd.continuous_collar.comp (continuous_id.prodMk continuous_const)⟩
+    ∃ t : Path roundedCollaredGenusTwoEnd.basepoint (j p), ∀ l : Path p p,
+      roundedEndGroupEquiv (pathClass ((t.trans (l.map j.continuous)).trans t.symm)) =
+        torusGroupEquiv (PathGroup.mapOfEq roundedBoundaryTorusProjection hp (pathClass l)) := by
+  let d := endDepth h
+  have hd : d.val.val 0 ≠ 0 := (endDepth_coordinate h).trans_ne (endDepthReal_mem h).1.ne'
+  let : PathConnectedSpace (Ico (0 : ℝ) 1) :=
+    isPathConnected_iff_pathConnectedSpace.mp
+      ((convex_Ico (𝕜 := ℝ) 0 1).isPathConnected ⟨0, le_rfl, zero_lt_one⟩)
+  let : PathConnectedSpace (normalIioOpens 1) :=
+    (homeomorphNormalIioOpens 1).symm.pathConnectedSpace
+  obtain ⟨t, ht⟩ := roundedCollarPush_wordTail hp d hd
+    (PathConnectedSpace.somePath (normalIioOpensZero one_pos) d)
+  refine ⟨t.map interiorComparison.continuous, fun l => ?_⟩
+  rw [← ht, ← roundedEndGroupEquiv_map, Path.map_trans, Path.map_trans, ← Path.map_symm]
+  rfl
 
 end
 

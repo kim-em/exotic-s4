@@ -51,23 +51,6 @@ theorem barMapRight_crossingWord {M M' : C.RightModule} (φ : M.Hom M')
 
 end ExoticS4.DGCat
 
-namespace ExoticS4.Strict.Bimodule
-
-open DGCat
-
-variable {k : Type} [CommRing k] {C D : DGCat k}
-
-/-- The map induced by a change of right coefficient, natural in every arrow
-of the residual category (X 3447–3472). -/
-noncomputable def tensorRightMap (P : Bimodule C D) {M M' : D.RightModule}
-    (φ : M.Hom M') : (P.tensorRight M).Hom (P.tensorRight M') where
-  app c := barMapRight φ (P.left c)
-  natural a b f x :=
-    barMapRight_barMapV φ false (L := P.left b) (L' := P.left a)
-      (fun d => ((P.right d).actR a b).flip f) x
-
-end ExoticS4.Strict.Bimodule
-
 namespace ExoticS4.DGCat
 
 open Strict

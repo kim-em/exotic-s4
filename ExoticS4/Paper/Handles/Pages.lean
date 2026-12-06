@@ -6,6 +6,7 @@ module
 public import ExoticS4.Paper.Handles.BoundaryLocalization
 public import ExoticS4.Paper.Handles.BoundaryLayer
 public import ExoticS4.Paper.Handles.BoundarySewing
+public import ExoticS4.Lib.Homological.DGCat.BarModuleFiltration
 
 /-!
 # Handle pages: explicit relative proof obligations
@@ -45,6 +46,31 @@ structure PositiveComparison (F : C.DGFunctor D) where
   right_filtration : ∀ a (T : C.LeftModule), T.CohGE 0 →
     GComplex.DoubleFiltered (DGCat.barTensor (F.rightCofiber a) T)
       (fun p n => DGCat.barTensor (rightLayer a (p + 1) (2 * (p + 1) + n)) T)
+
+/-- Construct the positive comparison from the two geometric module towers.
+The inner layers are identified at the actual graph indices before testing,
+and the bar supplies convergence for both coefficient actions
+(X l.5155–5174, 5525–5539). -/
+def PositiveComparison.ofModuleFiltrations {F : C.DGFunctor D}
+    (leftLayer : C.Obj → ℕ → ℕ → C.LeftModule)
+    (rightLayer : C.Obj → ℕ → ℕ → C.RightModule)
+    (hLeft : ∀ a p n, (leftLayer a p n).HasRelativeBound ((n : ℤ) - p))
+    (hRight : ∀ a p n, (rightLayer a p n).HasRelativeBound ((n : ℤ) - p))
+    (leftOuter : ∀ a, (F.leftCofiber a).Filtration)
+    (rightOuter : ∀ a, (F.rightCofiber a).Filtration)
+    (leftInner : ∀ a p, ((leftOuter a).layer p).Filtration)
+    (rightInner : ∀ a p, ((rightOuter a).layer p).Filtration)
+    (leftIndex : ∀ a p n, (leftInner a p).layer n = leftLayer a (p + 1) (2 * (p + 1) + n))
+    (rightIndex : ∀ a p n, (rightInner a p).layer n = rightLayer a (p + 1) (2 * (p + 1) + n)) :
+    PositiveComparison F where
+  leftLayer := leftLayer
+  rightLayer := rightLayer
+  left_layer_bound := hLeft
+  right_layer_bound := hRight
+  left_filtration a T _ := by
+    simpa only [leftIndex] using (leftOuter a).test_doubleFiltered (leftInner a) T
+  right_filtration a T _ := by
+    simpa only [rightIndex] using (rightOuter a).test_doubleFiltered (rightInner a) T
 
 /-- Relative part of Theorem 8.5(1),(2), X l.5533–5539, from the two graph filtrations. -/
 theorem PositiveComparison.strict {F : C.DGFunctor D} (P : PositiveComparison F) :
