@@ -164,12 +164,14 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Chain
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Clip
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Entries
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Recut
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM8
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Clip
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Cube
