@@ -4,6 +4,9 @@ public import ExoticS4.Paper.Characters.TranscendentalDensityTorus
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.Companion
+import ExoticS4.Paper.Characters.SL2TraceFiniteness
+import Mathlib.RingTheory.Polynomial.Basic
+import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
@@ -233,22 +236,14 @@ private theorem evalAt_eq_zero_of_all_entries_ne_zero [Infinite K] (P : Poly)
     exact (congrArg (A * ·) he).trans (mul_one A)
   rw [← hB, ← hq, hq0, eval_zero]
 
-/-- In an eigenbasis, an infinite-order diagonal element and the two line
-exclusions suffice for polynomial density. The closure contains the diagonal
-torus by Laurent interpolation and a mixing matrix by the subgroup test. The
-diagonal double cosets of its conjugate torus then cover the open set where all
-four entries are nonzero (X l.1195–1207, 1529–1535, 5615–5619). -/
-theorem zariski_dense_of_diagonal [IsAlgClosed K] (G : Subgroup SL₂)
-    {z : Kˣ} (hz : ¬ IsOfFinOrder z) (hd : diagonalHom z ∈ G)
+private theorem zariski_dense_of_torus [IsAlgClosed K] (G : Subgroup SL₂)
+    (htorus : ∀ t : Kˣ, diagonalHom t ∈ polynomialClosure G)
     (hline : ∀ i : Fin 2, ∃ g ∈ G, g.val (1 - i) i ≠ 0)
     (hpair : ∃ g ∈ G, ¬ PreservesCoordinatePair g)
     (P : Poly) (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
     (A : SL₂) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
   let H := polynomialClosure G
   have hGH : G ≤ H := le_polynomialClosure G
-  have htorus (t : Kˣ) : diagonalHom t ∈ H :=
-    fun f hf => eval_diagonal_eq_zero_of_eval_powers hz f
-      (fun n => hf _ (G.pow_mem hd n)) t
   obtain ⟨g, hg, hg0⟩ := exists_all_entries_ne_zero H htorus
     (fun i => let ⟨b, hb, hb0⟩ := hline i; ⟨b, hGH hb, hb0⟩)
     (let ⟨b, hb, hb0⟩ := hpair; ⟨b, hGH hb, hb0⟩)
@@ -259,6 +254,21 @@ theorem zariski_dense_of_diagonal [IsAlgClosed K] (G : Subgroup SL₂)
   have hB : B ∈ H := H.mul_mem (H.mul_mem hg (htorus t)) (H.inv_mem hg)
   have hA : a ∈ H := huv ▸ H.mul_mem (H.mul_mem (htorus u) hB) (htorus v)
   exact hA P hP
+
+/-- In an eigenbasis, an infinite-order diagonal element and the two line
+exclusions suffice for polynomial density. The closure contains the diagonal
+torus by Laurent interpolation and a mixing matrix by the subgroup test. The
+diagonal double cosets of its conjugate torus then cover the open set where all
+four entries are nonzero (X l.1195–1207, 1529–1535, 5615–5619). -/
+theorem zariski_dense_of_diagonal [IsAlgClosed K] (G : Subgroup SL₂)
+    {z : Kˣ} (hz : ¬ IsOfFinOrder z) (hd : diagonalHom z ∈ G)
+    (hline : ∀ i : Fin 2, ∃ g ∈ G, g.val (1 - i) i ≠ 0)
+    (hpair : ∃ g ∈ G, ¬ PreservesCoordinatePair g)
+    (P : Poly) (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (A : SL₂) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 :=
+  zariski_dense_of_torus G
+    (fun t f hf => eval_diagonal_eq_zero_of_eval_powers hz f
+      (fun n => hf _ (G.pow_mem hd n)) t) hline hpair P hP A
 
 /-- Over an algebraically closed field, an SL₂ element with trace square
 different from four is diagonal in a determinant-one eigenbasis
@@ -375,31 +385,18 @@ private theorem mulVec_frame_eq_smul (S g : SL₂) {i j : Fin 2}
       simp only [Matrix.mulVec_mulVec, ← SpecialLinearGroup.coe_mul, he]
     _ = _ := by rw [mulVec_coordinate_eq_smul _ h, Matrix.mulVec_smul]
 
-/-- A subgroup of SL₂ over an algebraically closed field is polynomially dense
-if it contains an infinite-order element of trace square different from four
-and fixes neither a geometric line nor an unordered pair of geometric lines.
-The trace condition gives a split regular element in every characteristic
-(X l.1195–1207, 1529–1535, 5615–5619). -/
-theorem zariski_dense_of_regular_infinite_order [IsAlgClosed K] (G : Subgroup SL₂)
-    {a : SL₂} (ha : a ∈ G) (hreg : SL2.tr a ^ 2 ≠ 4) (hinf : ¬ IsOfFinOrder a)
+private theorem zariski_dense_of_torus_in_frame [IsAlgClosed K] (G : Subgroup SL₂)
+    (S : SL₂)
+    (htorus : ∀ t : Kˣ, diagonalHom t ∈ polynomialClosure (G.map (MulAut.conj S⁻¹).toMonoidHom))
     (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
     (hpair : ¬ ∃ v w : Fin 2 → K, LinearIndependent K ![v, w] ∧ ∀ g ∈ G,
       ((∃ c : K, g.val *ᵥ v = c • v) ∧ ∃ c : K, g.val *ᵥ w = c • w) ∨
         ((∃ c : K, g.val *ᵥ v = c • w) ∧ ∃ c : K, g.val *ᵥ w = c • v))
     (P : Poly) (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
     (A : SL₂) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
-  obtain ⟨S, z, hz⟩ := exists_diagonalize a hreg
   let G' := G.map (MulAut.conj S⁻¹).toMonoidHom
   have hmem (g : SL₂) (hg : g ∈ G) : S⁻¹ * g * S ∈ G' :=
     ⟨g, hg, by simp⟩
-  have hzinf : ¬ IsOfFinOrder z := by
-    intro hfinite
-    obtain ⟨n, hn, hpow⟩ := isOfFinOrder_iff_pow_eq_one.mp hfinite
-    have hD : diagonalHom z ^ n = 1 := by rw [← map_pow, hpow, map_one]
-    have ha' : a = MulAut.conj S (diagonalHom z) := by
-      rw [MulAut.conj_apply, ← hz]
-      group
-    exact hinf (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [ha', ← map_pow, hD, map_one]⟩)
   let v (i : Fin 2) := S.val *ᵥ coordinate i
   have hlin : LinearIndependent K v := by
     have hi : Function.Injective S.val.mulVecLin :=
@@ -432,8 +429,188 @@ theorem zariski_dense_of_regular_infinite_order [IsAlgClosed K] (G : Subgroup SL
     rw [hm, evalAt_subst, htransport]
     exact hP x hx
   have hh : evalAt (S⁻¹ * A * S) Q = 0 :=
-    zariski_dense_of_diagonal G' hzinf (hz ▸ hmem a ha) hline' hpair' Q hQ _
+    zariski_dense_of_torus G' htorus hline' hpair' Q hQ _
   change evalAt A P = 0
   simpa only [Q, evalAt_subst, htransport] using hh
+
+/-- A subgroup of SL₂ over an algebraically closed field is polynomially dense
+if it contains an infinite-order element of trace square different from four
+and fixes neither a geometric line nor an unordered pair of geometric lines.
+The trace condition gives a split regular element in every characteristic
+(X l.1195–1207, 1529–1535, 5615–5619). -/
+theorem zariski_dense_of_regular_infinite_order [IsAlgClosed K] (G : Subgroup SL₂)
+    {a : SL₂} (ha : a ∈ G) (hreg : SL2.tr a ^ 2 ≠ 4) (hinf : ¬ IsOfFinOrder a)
+    (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
+    (hpair : ¬ ∃ v w : Fin 2 → K, LinearIndependent K ![v, w] ∧ ∀ g ∈ G,
+      ((∃ c : K, g.val *ᵥ v = c • v) ∧ ∃ c : K, g.val *ᵥ w = c • w) ∨
+        ((∃ c : K, g.val *ᵥ v = c • w) ∧ ∃ c : K, g.val *ᵥ w = c • v))
+    (P : Poly) (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (A : SL₂) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
+  obtain ⟨S, z, hz⟩ := exists_diagonalize a hreg
+  let G' := G.map (MulAut.conj S⁻¹).toMonoidHom
+  have hmem (g : SL₂) (hg : g ∈ G) : S⁻¹ * g * S ∈ G' :=
+    ⟨g, hg, by simp⟩
+  have hzinf : ¬ IsOfFinOrder z := by
+    intro hfinite
+    obtain ⟨n, hn, hpow⟩ := isOfFinOrder_iff_pow_eq_one.mp hfinite
+    have hD : diagonalHom z ^ n = 1 := by rw [← map_pow, hpow, map_one]
+    have ha' : a = MulAut.conj S (diagonalHom z) := by
+      rw [MulAut.conj_apply, ← hz]
+      group
+    exact hinf (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [ha', ← map_pow, hD, map_one]⟩)
+  exact zariski_dense_of_torus_in_frame G S
+    (fun t f hf => eval_diagonal_eq_zero_of_eval_powers hzinf f
+      (fun n => hf _ (G'.pow_mem (hz ▸ hmem a ha) n)) t)
+    hline hpair P hP A
+
+/-- After clearing the Laurent denominator on any conjugate of the diagonal torus,
+the univariate degree has a bound independent of the conjugating matrix. Using
+generic coefficients before specialization gives a single degree bound. -/
+private theorem exists_torus_test_polynomial (P : Poly) :
+    ∃ N : ℕ, ∀ S : SL₂, ∃ (n : ℕ) (p : K[X]), p.natDegree ≤ N ∧
+      ∀ t : Kˣ, p.eval (t : K) = evalAt (S * diagonalHom t * S⁻¹) P * (t : K) ^ n := by
+  let R := MvPolynomial (Bool × (Fin 2 × Fin 2)) K
+  let B (b : Bool) : Matrix (Fin 2) (Fin 2) (LaurentPolynomial R) :=
+    fun i j => LaurentPolynomial.C (MvPolynomial.X (b, i, j))
+  let D : Matrix (Fin 2) (Fin 2) (LaurentPolynomial R) :=
+    !![LaurentPolynomial.T 1, 0; 0, LaurentPolynomial.T (-1)]
+  let q := MvPolynomial.eval₂ (LaurentPolynomial.C.comp MvPolynomial.C)
+    (fun ij => (B false * D * B true) ij.1 ij.2) P
+  obtain ⟨n, p, hp⟩ := LaurentPolynomial.exists_T_pow q
+  refine ⟨p.natDegree, fun S => ?_⟩
+  let ev : R →+* K := MvPolynomial.eval
+    (fun ij => if ij.1 then (S⁻¹).val ij.2.1 ij.2.2 else S.val ij.2.1 ij.2.2)
+  refine ⟨n, p.map ev, Polynomial.natDegree_map_le, fun t => ?_⟩
+  rw [Polynomial.eval_map, ← LaurentPolynomial.eval₂_toLaurent (x := t), hp,
+    map_mul, LaurentPolynomial.eval₂_T_n]
+  congr 1
+  rw [show q = MvPolynomial.eval₂ (LaurentPolynomial.C.comp MvPolynomial.C)
+    (fun ij => (B false * D * B true) ij.1 ij.2) P from rfl, MvPolynomial.eval₂_comp_left]
+  rw [show (LaurentPolynomial.eval₂ ev t).comp
+    (LaurentPolynomial.C.comp MvPolynomial.C) = RingHom.id K from
+      RingHom.ext fun c => (LaurentPolynomial.eval₂_C ev t _).trans (MvPolynomial.eval_C c),
+    MvPolynomial.eval₂_id, evalAt]
+  congr 2
+  exact
+    let e := LaurentPolynomial.eval₂ ev t
+    have hB (b : Bool) : (B b).map e = if b then (S⁻¹).val else S.val :=
+      Matrix.ext fun i j =>
+        (LaurentPolynomial.eval₂_C ev t _).trans
+          ((MvPolynomial.eval_X (b, i, j)).trans (by cases b <;> rfl))
+    have hD : D.map e = (diagonalHom t).val := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [D, e, diagonalHom_val, LaurentPolynomial.eval₂_T]
+    have hM : (B false * D * B true).map e = (S * diagonalHom t * S⁻¹).val := by
+      rw [Matrix.map_mul, Matrix.map_mul, hB, hB, hD]
+      rfl
+    funext fun ij => congr_fun₂ hM ij.1 ij.2
+
+private theorem polynomial_zero_of_eval_unit_powers (p : K[X]) (z : Kˣ)
+    (hz : orderOf z = 0 ∨ p.natDegree < orderOf z)
+    (hp : ∀ i : ℕ, p.eval ((z ^ i : Kˣ) : K) = 0) : p = 0 := by
+  classical
+  by_contra hp0
+  exact
+    let e (i : ℕ) : K := ((z ^ i : Kˣ) : K)
+    let s := Finset.range (p.natDegree + 1)
+    have he : Set.InjOn e (↑s : Set ℕ) :=
+      fun i hi j hj hij => hz.elim
+        (fun hz0 => injective_pow_iff_not_isOfFinOrder.mpr
+          (orderOf_eq_zero_iff.mp hz0) (Units.val_injective hij))
+        (fun hzlarge => pow_injOn_Iio_orderOf
+          (lt_of_le_of_lt (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) hzlarge)
+          (lt_of_le_of_lt (Nat.le_of_lt_succ (Finset.mem_range.mp hj)) hzlarge)
+          (Units.val_injective hij))
+    have hs : (s.image e).val ⊆ p.roots := fun x hx =>
+      let ⟨i, _, hi⟩ := Finset.mem_image.mp (show x ∈ s.image e from hx)
+      (Polynomial.mem_roots hp0).mpr (hi ▸ hp i)
+    Nat.not_succ_le_self _ (by
+      simpa only [Finset.card_image_of_injOn he, s, Finset.card_range] using
+        Polynomial.card_le_degree_of_subset_roots hs)
+
+
+private theorem exists_diagonalize_with_order_bound [IsAlgClosed K] (G : Subgroup SL₂)
+    [Infinite G] (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
+    (N : ℕ) :
+    ∃ (g : G) (S : SL₂) (z : Kˣ), S⁻¹ * g.val * S = diagonalHom z ∧
+      (orderOf z = 0 ∨ N < orderOf z) := by
+  let m := (N + 1).factorial
+  have : NeZero m := ⟨Nat.factorial_ne_zero _⟩
+  let p : K[X] := X ^ 2 - C 4
+  let f (z : Kˣ) : K := (z : K) + ((z⁻¹ : Kˣ) : K)
+  let bad := p.rootSet K ∪ Set.range (fun z : rootsOfUnity m K => f z.val)
+  have hfinite : bad.Finite := (Polynomial.rootSet_finite p K).union (Set.finite_range _)
+  have hex : ∃ g : G, SL2.tr g.val ∉ bad := by
+    by_contra! h
+    exact (not_finite_iff_infinite.mpr (inferInstance : Infinite G))
+      (finite_of_finite_trace G hline (hfinite.subset (Set.range_subset_iff.mpr h)))
+  obtain ⟨g, hg⟩ := hex
+  have hreg : SL2.tr g.val ^ 2 ≠ 4 := fun h =>
+    hg (Or.inl (Polynomial.mem_rootSet.mpr
+      ⟨X_pow_sub_C_ne_zero (by decide : 0 < 2) _, by simp [p, h]⟩))
+  obtain ⟨S, z, hz⟩ := exists_diagonalize g.val hreg
+  refine ⟨g, S, z, hz, ?_⟩
+  by_contra! h
+  exact
+    have hzpow : z ^ m = 1 := orderOf_dvd_iff_pow_eq_one.mp
+      (Nat.dvd_factorial (Nat.pos_of_ne_zero h.1) (h.2.trans (Nat.le_succ N)))
+    have htr : SL2.tr g.val = f z := by
+      simpa [SL2.tr, Matrix.trace_fin_two, diagonalHom_val, f] using
+        (show SL2.tr g.val = SL2.tr (diagonalHom z) from
+          (SL2.tr_conj g.val S⁻¹).symm.trans
+            (by simpa only [inv_inv] using congrArg SL2.tr hz))
+    hg (Or.inr ⟨⟨z, (mem_rootsOfUnity m z).mpr hzpow⟩, htr.symm⟩)
+
+/-- An infinite subgroup of SL₂ over an algebraically closed field is polynomially
+dense if it preserves neither a line nor an unordered pair of lines. The vanishing
+ideal is finitely generated. A regular element with sufficiently many distinct
+powers forces the generators to vanish on its eigenbasis torus. This also works in
+positive characteristic over fields where every element has finite order
+(X l.1195–1207, 1529–1535). -/
+theorem zariski_dense_of_infinite [IsAlgClosed K] (G : Subgroup SL₂) [Infinite G]
+    (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
+    (hpair : ¬ ∃ v w : Fin 2 → K, LinearIndependent K ![v, w] ∧ ∀ g ∈ G,
+      ((∃ c : K, g.val *ᵥ v = c • v) ∧ ∃ c : K, g.val *ᵥ w = c • w) ∨
+        ((∃ c : K, g.val *ᵥ v = c • w) ∧ ∃ c : K, g.val *ᵥ w = c • v))
+    (P : Poly) (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (A : SL₂) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
+  classical
+  let ev (g : SL₂) : Poly →+* K := MvPolynomial.eval (fun ij => g.val ij.1 ij.2)
+  let I : Ideal Poly := ⨅ g : G, RingHom.ker (ev g.val)
+  have hI (Q : Poly) : Q ∈ I ↔ ∀ g ∈ G, evalAt g Q = 0 := by
+    simp only [I, Ideal.mem_iInf, RingHom.mem_ker, Subtype.forall, evalAt, ev]
+  obtain ⟨s, hs⟩ := I.fg_of_isNoetherianRing
+  choose N hN using fun Q : s => exists_torus_test_polynomial Q.val
+  let bound := Finset.univ.sup N
+  obtain ⟨g, S, z, hdiag, hz⟩ := exists_diagonalize_with_order_bound G hline bound
+  have hg : g.val = MulAut.conj S (diagonalHom z) := by
+    rw [MulAut.conj_apply, ← hdiag]
+    group
+  have hpow (i : ℕ) : S * diagonalHom (z ^ i) * S⁻¹ = g.val ^ i := calc
+    _ = MulAut.conj S ((diagonalHom z) ^ i) := by rw [map_pow, MulAut.conj_apply]
+    _ = _ := by rw [map_pow, ← hg]
+  have hT (t : Kˣ) : S * diagonalHom t * S⁻¹ ∈ polynomialClosure G := by
+    intro Q hQ
+    exact
+      have hker : I ≤ RingHom.ker (ev (S * diagonalHom t * S⁻¹)) :=
+        hs ▸ Ideal.span_le.mpr (fun f hf =>
+          let ⟨n, p, hdeg, heval⟩ := hN ⟨f, hf⟩ S
+          have hG : ∀ x ∈ G, evalAt x f = 0 :=
+            (hI f).mp (hs ▸ Ideal.subset_span hf)
+          have hle : N ⟨f, hf⟩ ≤ bound := Finset.le_sup (Finset.mem_univ (⟨f, hf⟩ : s))
+          have hzero : p = 0 := polynomial_zero_of_eval_unit_powers p z
+            (hz.imp id (lt_of_le_of_lt (hdeg.trans hle)))
+            (fun i => by rw [heval, hpow, hG _ (G.pow_mem g.property i), zero_mul])
+          have ht : evalAt (S * diagonalHom t * S⁻¹) f * (t : K) ^ n = 0 := by
+            rw [← heval, hzero, eval_zero]
+          (mul_eq_zero.mp ht).resolve_right (pow_ne_zero _ t.ne_zero))
+      hker ((hI Q).mpr hQ)
+  refine zariski_dense_of_torus_in_frame G S (fun t Q hQ => ?_) hline hpair P hP A
+  let R := Matrix.mvPolynomialSubst (S⁻¹).val S.val Q
+  have hR (a : SL₂) (ha : a ∈ G) : evalAt a R = 0 := by
+    rw [show R = _ from rfl, evalAt_subst]
+    exact hQ _ ⟨a, ha, by simp⟩
+  simpa only [R, evalAt_subst, show S⁻¹ * (S * diagonalHom t * S⁻¹) * S = diagonalHom t by group]
+    using hT t R hR
 
 end ExoticS4.Characters.TranscendentalDensity

@@ -36,11 +36,39 @@ theorem HasPeriodicWord.orderOf_eq {x : PeripheralRepresentation K n m} {p : ℕ
     exact (hnz (by linear_combination -hw)).elim
   · exact h
 
+private theorem swapped_word_pow_eq_one (u v : SL₂ K) {a : ℕ} (h : w u v ^ a = 1) :
+    w v u ^ a = 1 := by
+  let c := (v * u⁻¹) ^ 2
+  have hw : w v u = c⁻¹ * (w u v)⁻¹ * c := by
+    simp only [c, w, pow_two]
+    group
+  calc
+    w v u ^ a = c⁻¹ * ((w u v)⁻¹) ^ a * c := by
+      rw [hw]
+      simpa only [inv_inv] using (conj_pow (a := c⁻¹) (b := (w u v)⁻¹) (i := a))
+    _ = 1 := by rw [inv_pow, h]; simp
+
+/-- At congruent twist exponents, the same periodic matrices give the same peripheral
+point. This preserves the longitude quotient for the chosen power as well as the relator. -/
+theorem HasPeriodicWord.exists_congruent_twist {x : PeripheralRepresentation K n m}
+    {a : ℕ} (hx : x.HasPeriodicWord a) {n' : ℤ} (he : n' ≡ n [ZMOD a]) :
+    ∃ y : PeripheralRepresentation K n' m, y.u = x.u ∧ y.v = x.v ∧ y.h = x.h ∧
+      y.point = x.point ∧ y.HasPeriodicWord a := by
+  obtain ⟨ζ, hζ, ht, hpow⟩ := hx
+  have hu := SL2.zpow_eq_zpow_of_modEq hpow he
+  have hv := SL2.zpow_eq_zpow_of_modEq (swapped_word_pow_eq_one x.u x.v hpow) he
+  let y : PeripheralRepresentation K n' m :=
+    ⟨x.u, x.v, x.h, x.equalTrace, by rw [hu]; exact x.relator,
+      x.irreducible, by rw [hu, hv]; exact x.quotient, x.nonzero⟩
+  exact ⟨y, rfl, rfl, rfl, rfl, ⟨ζ, hζ, ht, hpow⟩⟩
+
 end PeripheralRepresentation
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-private theorem eval_four_map {A B : Type*} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
+/-- Scalar extension commutes with a four-coordinate peripheral polynomial test. -/
+theorem eval_four_map {k : Type*} [CommRing k]
+    {A B : Type*} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
     (φ : A →ₐ[k] B) (a b c d : A) (P : MvPolynomial (Fin 4) k) :
     φ (MvPolynomial.aeval ![a, b, c, d] P) = MvPolynomial.aeval ![φ a, φ b, φ c, φ d] P := by
   rw [MvPolynomial.comp_aeval_apply]

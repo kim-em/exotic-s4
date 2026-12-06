@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Homological.DGCat.Basic
+public import ExoticS4.Lib.Homological.RelativeBound
 
 /-!
 # Order-graded algebras as bigraded dg categories
@@ -80,6 +80,52 @@ theorem ofOrderGrading_deg (grade : ℤ → Submodule k A)
     (ofOrderGrading grade internal).deg (-2 * n) (2 * n) = grade n :=
   orderDeg_order grade n
 
+/-- Every nonzero bidegree in the coefficient complex has diagonal degree
+zero (X l.6072–6074). -/
+theorem ofOrderGrading_deg_eq_bot (grade : ℤ → Submodule k A)
+    (internal : DirectSum.IsInternal grade) {h q : ℤ} (hne : h + q ≠ 0) :
+    (ofOrderGrading grade internal).deg h q = ⊥ := by
+  exact ite_eq_right (fun hq => hne (by omega))
+
+/-- Cohomology of an order-graded scalar ring has diagonal lower bound zero
+(X l.6090–6093). -/
+theorem ofOrderGrading_cohGE (grade : ℤ → Submodule k A)
+    (internal : DirectSum.IsInternal grade) : (ofOrderGrading grade internal).CohGE 0 := by
+  let C := ofOrderGrading grade internal
+  intro m hm
+  apply bot_unique
+  refine iSup_le fun h => ?_
+  intro ξ hξ
+  obtain ⟨x, hx, hdeg, rfl⟩ := exists_cls_of_mem_Hdeg C hξ
+  rw [ofOrderGrading_deg_eq_bot grade internal (by omega), Submodule.mem_bot] at hdeg
+  exact (Submodule.mem_bot k).mpr ((C.cls_eq_zero_iff_exists x hx).2 ⟨0, hdeg.symm⟩)
+
+/-- The map taking a coefficient in a zero-differential order-graded complex
+to its cohomology class (X l.6426–6432, 6447–6451). -/
+def ofOrderGradingClass (grade : ℤ → Submodule k A)
+    (internal : DirectSum.IsInternal grade) : A →ₗ[k] (ofOrderGrading grade internal).H :=
+  (Submodule.mkQ _).comp ((LinearMap.id : A →ₗ[k] A).codRestrict _ (fun _ => rfl))
+
+theorem ofOrderGradingClass_injective (grade : ℤ → Submodule k A)
+    (internal : DirectSum.IsInternal grade) :
+    Function.Injective (ofOrderGradingClass grade internal) := by
+  apply (injective_iff_map_eq_zero _).2
+  intro x hx
+  obtain ⟨y, hy⟩ := ((ofOrderGrading grade internal).cls_eq_zero_iff_exists x rfl).1 hx
+  exact hy.symm
+
+theorem ofOrderGradingClass_mem (grade : ℤ → Submodule k A)
+    (internal : DirectSum.IsInternal grade) (x : A) :
+    ofOrderGradingClass grade internal x ∈ (ofOrderGrading grade internal).Hδ 0 := by
+  let C := ofOrderGrading grade internal
+  apply C.mem_of_deg_le ((C.Hδ 0).comap (ofOrderGradingClass grade internal)) _ x
+  intro h q y hy
+  by_cases hq : h + q = 0
+  · exact Hdeg_le_Hδ C hq (cls_mem_Hdeg C rfl hy)
+  · rw [ofOrderGrading_deg_eq_bot grade internal hq, Submodule.mem_bot] at hy
+    rw [hy]
+    exact zero_mem _
+
 end GComplex
 
 namespace DGCat
@@ -148,6 +194,26 @@ composition and the unit in `(0,0)` (X l.5850–5855, 6066–6081, 6424–6428).
 theorem ofOrderGradedAlgebra_deg (n : ℤ) :
     ((ofOrderGradedAlgebra grade).Hom () ()).deg (-2 * n) (2 * n) = grade n :=
   GComplex.ofOrderGrading_deg grade (DirectSum.Decomposition.isInternal grade) n
+
+variable {B : Type} [Ring B] [Algebra k B]
+  (gradeB : ℤ → Submodule k B) [GradedAlgebra gradeB]
+
+/-- A graded algebra map induces a dg functor for the same order convention. -/
+def ofOrderGradedAlgHom (f : A →ₐ[k] B)
+    (hf : ∀ n, grade n ≤ (gradeB n).comap f.toLinearMap) :
+    DGFunctor (ofOrderGradedAlgebra grade) (ofOrderGradedAlgebra gradeB) where
+  obj _ := ()
+  map _ _ :=
+    { f := f.toLinearMap
+      comm := by simp [orderComplex, GComplex.ofOrderGrading]
+      deg_le h q := by
+        change GComplex.orderDeg grade h q ≤ (GComplex.orderDeg gradeB h q).comap f.toLinearMap
+        unfold GComplex.orderDeg
+        split
+        · exact hf _
+        · exact bot_le }
+  map_id _ := map_one f
+  map_comp _ _ _ x y := map_mul f y x
 
 end DGCat
 
