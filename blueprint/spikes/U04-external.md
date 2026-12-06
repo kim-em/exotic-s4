@@ -1,3 +1,5 @@
+Update (S3-13d). The mod-41 route now chooses distinct odd test degrees from the large-order point count and proves simultaneous word prescriptions in each of the six zones. The unused Steinberg declaration was removed. The full residue realization, the small-orbit exclusions and the uniform curve lower bound remain hypotheses. [Projective prescriptions](../../ExoticS4/Paper/Characters/PinProjectiveTests.lean) · [Current admissions](../admissions.md)
+
 VERDICT: REPAIR. The marking argument can avoid Steinberg by taking test fields of distinct odd degrees. Lang–Weil, Dickson, generic density and the elliptic-surface obstruction still require proofs or replacements. The arithmetic sequence can be chosen after the exclusions. Neither explicit pair proves the transfer.
 
 ## Five inputs at the pinned revisions
@@ -24,7 +26,7 @@ For q=|B|^d odd and q≥5, twice the order of PSL₂(q) is q(q²−1), strictly 
 
 Use B(S) at X 1595–1603. If a product of two edge discriminants is geometrically a square, it is a square up to one common constant in B× by the constant-extension argument there. Normality and unit discriminants let the corrected square root specialize at both points. Odd extension degree preserves the square class of that constant at **both** points. Opposite splitting tests therefore still contradict geometric squareness. Without controlling degree parity this inference could fail.
 
-The two checked statements are `eq_top_of_distinct_test_fields` and `isSquare_at_odd_tests_iff`. Neither uses any theorem in `External.lean`. The older abstract automorphism statement remains admitted for the printed common-field route. [Test-field proofs](../../ExoticS4/Paper/Characters/MarkingTestFields.lean)
+The two checked statements are `eq_top_of_distinct_test_fields` and `isSquare_at_odd_tests_iff`. Neither uses any theorem in `External.lean`. At the audited revision the abstract automorphism statement was still admitted for the printed common-field route. [Test-field proofs](../../ExoticS4/Paper/Characters/MarkingTestFields.lean)
 
 ## Which pair the arguments consume
 
@@ -34,6 +36,6 @@ The two checked statements are `eq_top_of_distinct_test_fields` and `isSquare_at
 
 The concrete `U04Periodic.periodicFamily` is constructed from the merged local certificates. `periodicFamily_powers` keeps both signed filling powers at the reference residue points for **every** index. `PrimePairFamily.right_lt_later_left` separates every earlier pair from every later one, `tendsto_min_twist_valuation` proves M’s limit, and `tail` reindexes at any cutoff. The open work of Paul Wedrich also constructs interlaced primes at a good place for specified tests and proves orbit and lifting results. To use that route at a variable ℓ one must supply the actual tests and geometric pin data. M 762–779 uses the orbit divisibility, while M 807–812 adds ℓ>32 for its stronger comparison. X 69–80 states Theorem 1.1 for members of the selected sequence. Membership of the explicit detection pair in the reindexed sequence has not been established. [Indexed family](../../ExoticS4/Paper/Characters/PrimePairFamily.lean) · [Periodic parameters](../../ExoticS4/Spikes/U04Periodic.lean) · [Good-place and orbit PR #252](https://github.com/kim-em/exotic-s4/pull/252)
 
-The estimates concern the elapsed proof effort once the stated prerequisites are available. The other four named statements are still open. In particular the characteristic-zero argument in X 1308–1310 applies on an open rational curve. The unit-polynomial argument at X 1310–1312 applies on the entire affine line in the residue characteristic.
+The estimates concern the elapsed proof effort once the stated prerequisites are available. The other four named statements were open at the audited revision. In particular the characteristic-zero argument in X 1308–1310 applies on an open rational curve. The unit-polynomial argument at X 1310–1312 applies on the entire affine line in the residue characteristic.
 
 The revised test-field choice changes X's proof at 1537–1558 and 1595–1603. The printed common-field argument itself does not require this repair. The detected mismatch is in using the fixed-pair certificate as evidence of eventual transfer. [Previous fixed-pair and placement audit](U04.md)
