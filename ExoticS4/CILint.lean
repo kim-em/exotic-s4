@@ -407,6 +407,8 @@ import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
+import ExoticS4.Lib.Movie.FlagImplicitBranch
+import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
 import ExoticS4.Lib.Movie.FramedBranchModels
@@ -615,6 +617,7 @@ import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
+import ExoticS4.Spikes.FullBoundaryPants
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
