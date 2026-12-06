@@ -58,15 +58,20 @@ def endpointTermCylinder (parallel : Bool) (p : Bool × Bool) :
 
 /-- The signed matrix of the crossing cube, written on its fixed arc labels.
 The first crossing is positive in both alignments. -/
-def cutDifferentialMatrix (parallel b : Bool) (p q : Bool × Bool) :
+def signedDifferentialMatrix {C : Type} (W : Web C (Bool ⊕ Bool)) (p q : Bool × Bool) :
     Matrix (Bool ⊕ Bool → Bool) (Bool ⊕ Bool → Bool) R :=
-  let W := closedResolution b (cutSmoothing parallel p.1) (cutSmoothing parallel p.2)
   if p.1 = false ∧ q.1 = true ∧ p.2 = q.2 then
     W.saddleMat P (activeArc false false) (activeArc false true)
   else if p.2 = false ∧ q.2 = true ∧ p.1 = q.1 then
     if p.1 then W.saddleMat P (activeArc true false) (activeArc true true)
     else -(W.saddleMat P (activeArc true false) (activeArc true true))
   else 0
+
+/-- The signed crossing matrix after closure at the specified cut. -/
+def cutDifferentialMatrix (parallel b : Bool) (p q : Bool × Bool) :
+    Matrix (Bool ⊕ Bool → Bool) (Bool ⊕ Bool → Bool) R :=
+  signedDifferentialMatrix (P := P)
+    (closedResolution b (cutSmoothing parallel p.1) (cutSmoothing parallel p.2)) p q
 
 omit [Invertible (2 : R)] in
 /-- The complete signed block equation for the cut exchange, including
@@ -81,7 +86,8 @@ theorem cutDifferentialMatrix_square (parallel : Bool) (p q : Bool × Bool) :
       (closedResolution false s t).relabelMat (exchangeArcs s t) ⬝
         cutDifferentialMatrix (P := P) parallel true p q := by
   rcases p with ⟨(_ | _), (_ | _)⟩ <;> rcases q with ⟨(_ | _), (_ | _)⟩ <;> cases parallel
-  all_goals simp only [cutDifferentialMatrix, cutSmoothing, Bool.false_eq_true, Bool.true_eq_false,
+  all_goals simp only [cutDifferentialMatrix, signedDifferentialMatrix, cutSmoothing,
+    Bool.false_eq_true, Bool.true_eq_false,
     Bool.not_false, Bool.not_true, and_self, and_true, and_false,
     ite_false, ite_true, Matrix.zero_mul, Matrix.mul_zero, Matrix.neg_mul, Matrix.mul_neg]
   all_goals try apply congrArg Neg.neg
