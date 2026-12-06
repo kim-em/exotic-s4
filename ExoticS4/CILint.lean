@@ -480,6 +480,7 @@ import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
 import ExoticS4.Lib.Movie.CornerCollar
 import ExoticS4.Lib.Movie.CornerPasting
+import ExoticS4.Lib.Movie.CouponAssembly
 import ExoticS4.Lib.Movie.CriticalHeights
 import ExoticS4.Lib.Movie.CutCollarField
 import ExoticS4.Lib.Movie.CutMorse
@@ -597,6 +598,7 @@ import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.SurfacePasting
 import ExoticS4.Lib.Movie.TimeCharts
 import ExoticS4.Lib.Movie.TimeSubdivision
+import ExoticS4.Lib.Movie.TraceAssembly
 import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
