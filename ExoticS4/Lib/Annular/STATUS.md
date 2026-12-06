@@ -110,6 +110,14 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   and constructs the natural degree-zero relabelling isomorphism `objAssocIso`
   (`objAssocIso_natural`) on `FoamCat` stacking, together with the parallel seam unit
   `seamUnit`.
+- `IdentityBandCut.lean` proves the coend comparison of X l.1752–1756 in the strict
+  self-gluing model. The coefficient `Hom(1ₚ ⋆ a, b ⋆ 1_q)` is isomorphic to the diagonal
+  disk bimodule by the horizontal unit laws, naturally for both actions. The induced
+  isomorphism of bigraded complexes takes the length-zero closure to its disk coefficient
+  and sends the collared identity to the disk identity. This applies to any supplied
+  `DGBicat`. The current `FoamCat` stacking associator is a relabelling isomorphism.
+  Supplying the horizontal dg actions and strict unit and associativity laws for a disk
+  model requires additional comparison and coherence proofs.
 - `CyclicRecut.lean` gives the two-bank closure of actual planar foam generators and arrows.
   `closeWeb_stack` and `closeSeam_map_stack` compare sewing both banks with stacking at one
   bank and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving

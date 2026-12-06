@@ -465,6 +465,36 @@ MM7 and MM9 remain open. The old #299 obstruction still applies to the unchanged
 extended witnessed family. No paper discrepancy is established (Bar-Natan text
 1279–1290, Figure 12 at 1298–1319, 1418–1427; F 1272–1283, 1295–1302).
 
+#### Exceptional germ families (GM.3 step 3)
+
+Fix the exceptional type and the discrete movie decorations, including sheet
+order, blue orientations, framing choices and comparison direction. Choose a
+connected parameter space of models for that variant. A supported normalization
+selects the member with the actual germ's continuous invariants and identifies
+its two boundary movies with the model's readings. At each member, compare
+the nearby readings using finite planar isotopies and recuts on each side,
+relative to the exterior and protected collars. This gives a locally constant
+map to the product of the two movie quotients. Connectedness compares every
+member with the decorated reference pair. For a distant exchange, fix the two
+ordinary event types first and run this argument for that discrete variant.
+
+For MM10 the ordered central tangent lines of the affine model have representatives
+`(1,0)`, `(0,1)`, `(1,1)`, and `(1,m)`. Their ordered projective invariant determines
+`m`, so a finite catalogue of exact flag-preserving germs cannot cover even the
+chamber `1 < m`. This chamber is convex and contracts to the reference slope 2.
+The resulting classification target is equality of the induced decorated movie
+comparison up to planar isotopy and recut. Other discrete chambers and their
+orientations require their own normalization and reference check.
+
+`ExceptionalModelFamily.lean` consumes the `FlagGeneric` and `ExceptionalPoint`
+interface and proves the connectedness step in `BoundaryReading.same_reference`
+and `exceptional_germ_has_model`. The latter assumes a supported local
+normalization with boundary comparisons for the actual germ. The model reader,
+its local constancy via geometric recuts, the reference-side identification, and
+normalization for arbitrary exceptional points remain geometric obligations.
+The regular four-sheet difference derivative in `FlagGeneric` alone does not
+check the planar arrangements and orders needed for the general MM10 lookup.
+
 ### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
 
 `Motion.lean` constructs the actual transported filling, retaining links, dependent
@@ -786,3 +816,15 @@ in F l.582–601 is refuted by these remaining proof gaps.
   These are no-sorry local leaves, not global pasting: general relative cut selection,
   collared cut-filling assembly, standard oriented chart conventions, reflection,
   bends and rounded three-cap comparison remain open. GM.6b remains partial.
+
+### GM.6b three-cap pasting on common open collars
+
+`CollaredPasting.lean` constructs a paste of two framed cap extensions already
+placed in one smooth ambient manifold. Exact agreement of the carrier and
+defining function on open overlaps implies the original framed-surface conditions
+on the union. Three compatible extensions yield both actual `Filling`s, with
+equal surface data and a stationary filling isotopy. The radial input collars,
+ball charts and dependent labels are retained under either enumeration, and the
+reference germ is retained at the ambient ends. This applies through the common
+surface when the three extensions cover it. Constructing compatible collars and
+comparing different rounded ambient identifications remain open.
