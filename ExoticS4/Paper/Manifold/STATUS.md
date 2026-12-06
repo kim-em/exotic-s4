@@ -42,6 +42,7 @@ is kept as a cross-check only.
 | `OpenGlueVanKampen.lean` | `OpenGlue.isPushout_fundamentalGroupoid` proves the full groupoid pushout for every open attachment. `OpenGlue.isPushout_fundamentalGroupoidOn` proves the marked-basepoint version, with all three component-meeting hypotheses explicit. The actual open-image cover is proved; its overlap is the image of the attaching source. Applies to `bundleGlue`, `fillGlue` and future bar maps, including disconnected attaching regions. It does not construct the bars or their marked presentation. |
 | `BarVanKampen.lean` | `overlapHomeomorph` identifies the overlap of the actual `BarAttachment.Space` with the full disjoint union of both pants parameter spaces. The pants and bar are proved path connected. Two explicit distinct markings meet every overlap component; for a path-connected receiving space they also meet both piece components. `BarAttachment.isPushout_fundamentalGroupoidOn` discharges all three component-meeting conditions and gives the marked groupoid pushout. `BarAttachment.pathConnectedSpace` permits successive attachments. Seam pairs and certified geometric knot bars remain input data; no full exterior presentation is asserted. |
 | `OSpaceVanKampen.lean` | The two bundle charts, corner filling, and their relevant overlap give path connectedness of `BundleSpace` and `OSpace`. The corner attachment has a marked groupoid pushout at one explicit overlap point. Any chain of certified two-pants bars over `OSpace` stays path connected and has a two-point marked groupoid pushout at each stage. |
+| `OSpaceGeneration.lean` | The corner filling adds no generator (X l.744–745). Contraction of the disc coordinate puts every based filling loop in the overlap, so van Kampen proves `bundleInclusion_fundamentalGroup_surjective` at every bundle basepoint. |
 | `HandleBarsVanKampen.lean` | Marked groupoid pushouts on the constructed seam collars of bars `12` and `45`, including the second pushout for `TwoHandleBarsSpace`. Certified bar pieces and shear coefficients are inputs. |
 | `BarSelfTransport.lean` | In the actual two-pants attachment, transport fixes the product circle fiber. A path through the self cuff gives the section equation `τ ℓ₀ τ⁻¹ = xᵢ^(a+b) ℓ₁⁻¹` for the two self legs. The external cuff has its own section transport formula. |
 | `BarVanKampenCollapse.lean` | If a group homomorphism kills the path-connected core containing the two attaching seams, it kills the entire image of the attached certified knot bar, for any basing. The collar equations transfer the product fiber and both normal-generating self cuffs into the core. |
@@ -469,7 +470,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
       including the negative sign on the transported self section. `BarVanKampenCollapse.lean`
       proves the knot-bar part of X l.840–843, 897–898 whenever the two seams factor through a
       path-connected core whose image has been killed.
-   The full exterior calculation still needs the five-generator theorem for `π₁ O` (X l.744–745),
+   The corner filling adds no generator by `OSpaceGeneration.lean`. The full exterior calculation
+   still needs generation of the bundle group by the five marked loops (X l.744–745),
    geometric instances for all four bars, the global Table 1 markings and opposite-seam
    comparison at bar `45` needed for `Pi1.BarTransport` (X l.746–815), and the graph-of-groups
    presentation and geometric meridian words (X l.844–855). The cable bar `67` has solid-torus
