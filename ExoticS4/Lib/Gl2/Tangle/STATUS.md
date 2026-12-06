@@ -285,7 +285,11 @@ matrices instead of functions.
 | `Reidemeister/ThreeSecondPivot.lean` | The second positive R3 pivot `010[false] → 011` is an explicit isomorphism on both words. Its last-factor sign is negative, and its matrix is minus the target-state cylinder. The undotted cup and both inverse equations are proved; no R3 equivalence is asserted; `ThreeCancellation.lean` applies the two positive pivots. |
 | `CxCancel.lean`, `Reidemeister/ThreeCancellation.lean` | `Cx.entryPivot` supplies the finite index complement to `SplitPivot` and proves the entrywise Schur formula. `positiveReductionEquiv` explicitly contracts each positive R3 cube to a five-term complex, with both maps and homotopies. The second pivot survives the first correction by grading; 9→7→5 term counts are proved. No new `sorry`, assumed maps or R3 inter-word comparison. |
 | `Reidemeister/ThreeNormal.lean` | `normalCylinder` and `normalVertexComparison`: actual birth-saddle/reverse cylinders and relabellings identify the five ordinary positive survivors and complementary negative vertices on both words with common three-arc matchings. Sixfold subdivision tables, boundary labels, distinctness, excluded vertices and original cube-object shifts are checked. This is a termwise isomorphism, not a chain comparison of the reduced differentials. |
+| `Reidemeister/ThreeNormalCoefficients.lean`, `ThreeSchurCoefficients.lean` | Exact coefficient-one forward/inverse common cylinder matrices, explicit state colour tables, matrix transport and reduction of common-matching foam equality to eight diagonal coefficients. The left positive zigzag's two actual tensor edges and its Schur-corner coefficient are proved. No full reduced chain comparison or R3 map is asserted. |
 | `Reidemeister/Basic.lean` | `Cx.single`, `FoamCat.swapArcs`, the curl (`posCurl`, `negCurl`, `curlStrand`) and the bigon (`bigon`). |
+
+Detailed R3 pivot, cancellation, common-coordinate and coefficient progress is
+recorded in [Reidemeister/STATUS.md](Reidemeister/STATUS.md).
 
 ## General Gaussian elimination (k4r1)
 
@@ -301,25 +305,9 @@ chain-map equations, exact survivor cancellation and the original-side homotopy 
 proved, rather than supplied as hypotheses. This works over any preadditive category and
 passes through additive functors using `Cx.HEquiv.map`.
 
-`CxCancel.lean` now supplies the finite splitting automatically for two distinct selected
-indices and an actual invertible differential entry. `Cx.entryPivot_d` gives the scalar
-Schur formula and `MatIndex.complement_card` counts the surviving terms. The adapter has
-no assumed chain equations or homotopies.
-
-`ThreeCancellation.lean` applies that adapter twice on each positive R3 braid word using
-#220/#243's signed pivot matrices. `positiveReductionEquiv leftWord` gives explicit maps
-and both homotopies from the original positive cube to `positiveReducedComplex leftWord`.
-The intermediate and final complexes have seven and five terms. The second entry remains
-the proved pivot after the first cancellation because its Schur correction contains a
-forbidden degree-two differential entry. Both reduced differentials retain the explicit
-Schur corrections; they are not replaced by assumed normal forms.
-
-The next R3 obligation is an explicit chain comparison between the two five-term positive
-complexes, followed by negative pivots/cancellation and normalized movie-map packaging.
-No R3 inter-word maps are chosen from `reidemeisterThree`'s admitted existence statement.
-The rmaps deliveries #190/#207 define R2 maps; no competing R3 definitions were present
-when #258 was opened. Those future definitions should use the explicit Gaussian maps and
-the eventual proved reduced comparison. No discrepancy with F lines 1272–1283 was found.
+`CxCancel.lean` supplies the indexed splitting used in both signed R3 cancellations.
+The [detailed R3 ledger](Reidemeister/STATUS.md) records its applications and remaining
+coefficient comparisons.
 
 ## Skeleton (statements with `sorry`)
 
@@ -721,26 +709,6 @@ the precise missing comparisons; inverse identities alone do not determine the s
 No discrepancy was found in F lines 1272–1283. The remaining R3 maps and
 cancellations stay with k4r3 (#220); #184 only deloops the individual cubes.
 
-## First R3 Gaussian pivot (K.4.R3.pivots)
-
-`ReidemeisterThree.positiveFirstPivotIso` is the actual `000 → 010[true]`
-component of the circle-vertex delooping, for both positive braid words.
-`positive_first_edge_val` proves its negative Koszul sign, and
-`positiveFirstMatrix_apply` proves that saddle and cap coefficients cancel to
-minus the state cylinder. `positiveFirstMatrix_mul_transpose` and
-`positiveFirstMatrix_transpose_mul` prove both inverse equations.
-`IsFoam.transpose` and `FoamCat.reverseCylinder` construct the reverse arrow
-in the generated lattice; no isomorphism is selected from an existence theorem.
-
-Both positive pivots now have concrete inverse identities and are cancelled in
-`ThreeCancellation.lean` (#258), using the merged chosen-pivot API #201. Both
-negative pivots still need their concrete identities. Comparison of the surviving
-five-term complexes, normalized R3 chain maps, their inter-word homotopies and
-`reidemeisterThree` remain open.
-The prior coordination with rmaps reserves its movie-event adapter while k4r3
-owns the R3 matrix/cancellation implementation. No competing normalized R3
-map is introduced here. No discrepancy was found in F l.1272–1283.
-
 ## MM11–MM15 (mmC)
 
 `Movie/MM11.lean` presents the birth–saddle and saddle–death cancellation clips of
@@ -862,24 +830,6 @@ foam evaluation comparison and exact source lines are documented in
 No mathematical contradiction in F or ETW was found; the unverified invocation is
 F lines 1272–1275, with individual normalization factors in ETW lines 1400–1473.
 
-## Second positive R3 Gaussian pivot (K.4.R3.pivots.second)
-
-`ReidemeisterThree.positiveSecondPivotIso` proves the actual
-`010[false] → 011` component on either positive braid word. Its forward map is
-the `false` (undotted-cup) component of `circleVertexDelooping.inv` followed by
-the actual outgoing last-factor differential. The sign is negative because the
-upper two factors have total homological degree -1. `positiveSecondMatrix_apply`
-identifies it with minus the target-state cylinder, and the two transposed
-matrix products prove both inverse equations. Its inverse reuses
-`FoamCat.reverseCylinder` from the first-pivot increment.
-
-This completes the two concrete positive pivot identities. `ThreeCancellation.lean`
-(#258) now applies Gaussian elimination twice and constructs explicit maps and both
-homotopies to the five-term reductions. The negative pivots and reductions, the
-surviving-complex comparison, normalized cross-word R3 maps and
-`reidemeisterThree` remain open. No new sorry, axiom or native_decide is used,
-and no discrepancy was found in F l.1272–1283.
-
 ## R1 simple-resolution coefficient arithmetic (rmaps)
 
 `Reidemeister/OneCoefficients.lean` transports the four **actual named R1 maps** to
@@ -904,79 +854,6 @@ construct an oriented foam comparison, or settle which geometric move increases 
 in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
 R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
 No new `sorry`, axiom or paper discrepancy is introduced.
-
-## Negative R3 Gaussian pivots (K.4.R3.pivots.negative)
-
-`Reidemeister/ThreeNegativePivots.lean` proves the two actual negative-cube
-entries, on each of the `121` and `212` words. The incoming last-factor pivot
-is `100 → 101[true]` (undotted cap), and the outgoing middle-factor pivot is
-`101[false] → 111` (undotted cup). The tensor signs are negative in both cases.
-Their actual matrices are transposes of the previously proved positive second
-and first pivots, respectively. The proof computes the signed edges and composes
-the existing circle cylinders; it does not posit a duality on chain complexes.
-
-`negativeFirstMatrix_apply` and `negativeSecondMatrix_apply` give every entry:
-minus the admissible-state indicator with matching boundary colours. The
-encoded components are exactly `-1`, nonzero over any nontrivial coefficient
-ring. Both matrix inverse equations and both `negative*PivotIso` definitions
-are proved over the full foam lattice, without specialization or `sorry`.
-
-This supplies pivots, not their Gaussian cancellation or the surviving-complex
-comparison. Positive cancellation stays with k4r3 in #258; negative cancellation
-needs that finite-complement API. Actual cross-word R3 maps, both-direction movie
-events, their surviving coefficients, mixed signs and reflected/bent/oriented
-variants remain open. The existing `reidemeisterThree` scaffold is untouched.
-No ETW normalization comparison was attempted. No discrepancy was found in F
-lines 1272–1283.
-
-## Negative R3 Gaussian cancellation (K.4.R3.cancel.negative)
-
-`Reidemeister/ThreeNegativeCancellation.lean` applies the named negative
-pivots from #267 using #258's indexed Gaussian API. It cancels `100 →
-101[true]` and then `101[false] → 111` on each negative braid word.
-The second entry is unchanged by the first Schur correction because the first
-source and second target differ by two homological degrees.
-
-`negativeReductionEquiv leftWord` contains both explicit chain maps and both
-inverse homotopies from the original negative cube to `negativeReducedComplex
-leftWord`. The reductions have seven and five summands, respectively, and
-`negativeOnceReduced_d` / `negativeReducedComplex_d` retain both actual signed
-Schur formulas. Five index/object transport lemmas in `ThreeCancellation.lean`
-are now public for this reuse; their statements and proofs are unchanged.
-
-The negative five-term complexes are not yet identified across braid words.
-That comparison, the positive comparison, actual R3 forward/inverse movie
-events, surviving movie coefficients, mixed-sign/rotated/reflected/bent variants
-and the full geometric orientation templates remain open. The existing R3
-existence scaffold in `Three.lean` remains admitted and is not used here. No
-ETW normalization comparison is attempted. No discrepancy was found in F
-lines 1272–1283.
-
-## Common coordinates for actual reduced R3 differentials (K.4.R3.chain)
-
-`Reidemeister/ThreeChainComparison.lean` identifies the five actual surviving
-indices on each word and each uniform sign with the common order of #277.
-`normalReducedIndex` and `negativeNormalReducedIndex` are proved bijections;
-their object and homological-degree formulas and the actual subdivision
-cylinders are explicit. The common positive degrees are `[-2,-2,-1,-1,0]`,
-and the negative degrees are their opposites.
-
-`normalReducedDifferential` and `negativeNormalReducedDifferential` conjugate
-the actual Gaussian differentials by those cylinders. Exactly six positions
-can be nonzero: `(0,2),(0,3),(1,2),(1,3),(2,4),(3,4)` for the positive sign,
-and the reversed pairs for the negative sign. All nineteen other entries are
-proved zero for either word. The positive first Schur correction vanishes on
-retained sources; the negative second correction vanishes on retained targets.
-`normalReduced_d_schur` and `negativeNormalReduced_d_schur` express the single
-remaining correction using the original nine-term delooping.
-
-The six cross-word coefficient equations are still open. The two differential
-extensionality lemmas only reduce the comparison to those equations; they do
-not assert them. k4r3 #284 owns the cylinder/entry coefficient formulas, while
-rmaps retains chain assembly and the actual movie adapter. No cross-word chain
-map, movie coefficient, mixed-sign or geometric variant is selected from the
-admitted `reidemeisterThree`. No new sorry, axiom or native_decide occurs here,
-and no discrepancy was found in F lines 1272–1283. No ETW comparison is attempted.
 
 ## Bent endpoints and computed Hom reductions (mmtools)
 
@@ -1011,32 +888,6 @@ alone do not supply that theorem. The matching spanning work remains with K.1d.
 No new sorry, axiom or `native_decide` is introduced. No discrepancy was found in
 F lines 1201–1247 or 1272–1283; F's invocation of a signed functor is still an
 implementation target, not a theorem obtained from the present helpers.
-
-## Common presentations of the positive R3 survivors (K.4.R3.compare, #277)
-
-`ThreeNormal.lean` orders the five ordinary positive survivors as `001`, `100`,
-`101`, `110`, `111` on the left word. The right word uses `100`, `001`, `110`,
-`101`, `111`. `normalBits_injective` and `normalBits_avoids` check that the five
-labels are distinct and exclude `000`, the circle vertex `010`, and `011`.
-
-`normalWeb` gives the common three-arc matchings. Each nine-arc resolution is
-proved equal to a relabelled sixfold subdivision of that matching, with every
-successor and labelled cut checked. The insertion sites differ between the words;
-therefore the identification cannot be supplied by a term-index permutation alone.
-`normalCylinder` composes actual subdivision foam isomorphisms and their inverses,
-and `normalVertexCylinder` identifies the exact original cube object, including its
-quantum shift. `normalVertexComparison` gives the five resulting termwise
-isomorphisms between the words. `negativeNormalVertexCylinder` and
-`negativeNormalVertexComparison` use the same verified webs at the complementary
-negative cube vertices, with the shifts proved opposite. All maps belong to the
-generated foam lattice.
-
-The remaining positive obligation is to put these cylinders on the surviving index
-families of `ThreeCancellation.lean` and prove commutation with its actual Schur
-differentials. No chain-map equation, normalized inter-word R3 map or full R3
-equivalence is assumed or asserted. Negative pivot identities are in rmaps #267;
-negative cancellation and comparison remain separate. No new sorry, axioms or
-native_decide are used. No discrepancy with F lines 1272–1283 was found.
 
 ## Complete tests on the computed bent endpoints (mmB continuation)
 
