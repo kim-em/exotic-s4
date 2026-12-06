@@ -3,7 +3,9 @@ Paper X, Theorem 8.5: relative content of the handle-page comparisons.
 -/
 module
 
-public import ExoticS4.Paper.Handles.Relative
+public import ExoticS4.Paper.Handles.BoundaryLocalization
+public import ExoticS4.Paper.Handles.BoundaryLayer
+public import ExoticS4.Paper.Handles.BoundarySewing
 
 /-!
 # Handle pages: explicit relative proof obligations
@@ -66,30 +68,108 @@ structure PuncturedTorusBounds (J : DGCat k) where
   R_right_bound : RRight.HasRelativeBound 0
   cofiber_right_bound : (DGCat.RightModule.cone comparisonRight).HasRelativeBound 1
 
-/-- The precise remaining strictness obligations in Theorem 8.5(3), X l.5476–5487.
-The full-boundary conclusion is only asserted for the separately localized map. In
-particular this interface never asserts unlocalized full-boundary strictness.
-
-`Sstar`, `Ssharp` and `R` stand for the displayed central extensions and the pants algebra;
-the central two-sided-bar formulas and their commuting triangles are still to construct. -/
-structure BoundaryComparison (S : DGCat k) where
+/-- The ordinary boundary extensions of Theorem 8.5(3), X l.5476–5487 and
+5645–5719. The page and placed cuff maps are parameters fixed by the geometry.
+The two extensions are required to realize the central bars and the comparison
+under them to carry a surviving transverse gauge class in the full case. -/
+structure BoundaryComparison (S R : DGCat k)
+    (pants : S.DGFunctor R) {E : Finset (Fin 3) → DGCat k}
+    (placed : ∀ I, (E I).DGFunctor R) where
+  /-- The joint jet category on the indicated cuff set. -/
+  J : Finset (Fin 3) → DGCat k
+  /-- The classical collar category with the axis along the pants fiber. -/
+  collar : Finset (Fin 3) → DGCat k
+  /-- The classical collar category with the transverse axis. -/
+  transverse : Finset (Fin 3) → DGCat k
   Sstar : Finset (Fin 3) → DGCat k
   Ssharp : Finset (Fin 3) → DGCat k
-  R : DGCat k
+  /-- Place the joint jets in the classical pants. -/
+  jetToPage : ∀ I, (J I).DGFunctor S
+  /-- Place the same jets in the transverse classical collars. -/
+  jetToTransverse : ∀ I, (J I).DGFunctor (transverse I)
+  /-- Place the fiber-axis classical collars in the pants. -/
+  collarToPage : ∀ I, (collar I).DGFunctor S
+  /-- Include the fiber-axis classical collars in the full cuffs. -/
+  collarToFull : ∀ I, (collar I).DGFunctor (E I)
   toStar : ∀ I, S.DGFunctor (Sstar I)
   toSharp : ∀ I, S.DGFunctor (Ssharp I)
+  /-- The transverse collar action on the classical central extension. -/
+  transverseToStar : ∀ I, (transverse I).DGFunctor (Sstar I)
+  /-- The full collar action on the full central extension. -/
+  fullToSharp : ∀ I, (E I).DGFunctor (Ssharp I)
+  /-- The transverse extension is the central bar over the joint jets. -/
+  starBar : ∀ I, CentralExtension (jetToPage I) (jetToTransverse I) (toStar I)
+    (transverseToStar I)
+  /-- The full extension is the central bar over the classical collars. -/
+  sharpBar : ∀ I, CentralExtension (collarToPage I) (collarToFull I) (toSharp I) (fullToSharp I)
   starToSharp : ∀ I, (Sstar I).DGFunctor (Ssharp I)
   sharpToR : ∀ I, (Ssharp I).DGFunctor R
+  star_triangle : ∀ I, (toStar I).comp (starToSharp I) = toSharp I
+  pants_triangle : ∀ I, (toSharp I).comp (sharpToR I) = pants
+  cuff_triangle : ∀ I, (fullToSharp I).comp (sharpToR I) = placed I
+  classical : ∀ a b, (S.Hom a b).Hδ 1 = ⊥
+  /-- A marked degree-one transverse gauge class survives in S# (X l.5692–5713).
+  In particular the full extension cannot make every arrow an identity. -/
+  transverse_gauge : ∃ a : (transverse Finset.univ).Obj,
+    ∃ x ∈ ((transverse Finset.univ).Hom a a).Hδ 1,
+      let f := (transverseToStar Finset.univ).comp (starToSharp Finset.univ)
+      (f.map a a).mapH x ≠ 0
   toStar_strict : ∀ I, (toStar I).IsStrict
   toSharp_strict : ∀ I, (toSharp I).IsStrict
   independent_axes : ∀ I, (starToSharp I).IsStrict
   proper_boundary : ∀ I, I ≠ Finset.univ → (sharpToR I).IsStrict
-  /-- Source and target after inverting a first jet on one cuff per color. This is
-  separate data: ordinary-trace localization alone does not meet the hypothesis. -/
+
+/-- The full central extension has degree-one cohomology, as witnessed by the
+placed transverse gauge (X l.5692–5713). -/
+theorem BoundaryComparison.full_gauge {S R : DGCat k} {pants : S.DGFunctor R}
+    {E : Finset (Fin 3) → DGCat k} {placed : ∀ I, (E I).DGFunctor R}
+    (B : BoundaryComparison S R pants placed) :
+    ∃ a : (B.Ssharp Finset.univ).Obj, ∃ x ∈ ((B.Ssharp Finset.univ).Hom a a).Hδ 1, x ≠ 0 := by
+  obtain ⟨a, x, hx, hne⟩ := B.transverse_gauge
+  exact ⟨_, _, GComplex.Hom.mapH_mem_Hδ _ hx, hne⟩
+
+/-- The full-boundary first-jet open of the specified ordinary cuff arrow.
+The chosen cuff may depend on the color (X l.5483–5487). -/
+structure LocalizedBoundary {ι : Type} {S R : DGCat k} {pants : S.DGFunctor R}
+    {E : Finset (Fin 3) → DGCat k} {placed : ∀ I, (E I).DGFunctor R}
+    (B : BoundaryComparison S R pants placed) (cuff : ι → Fin 3)
+    (markedJets : Fin 3 → ι → FirstJet (E Finset.univ)) where
+  /-- The transverse extension on the specified first-jet open. -/
+  SstarFirstJet : DGCat k
+  /-- The full collar extension on the specified first-jet open. -/
   SsharpFirstJet : DGCat k
+  /-- The pants algebra on the specified first-jet open. -/
   RFirstJet : DGCat k
+  /-- The comparison of transverse axes on the first-jet open. -/
+  axisFirstJet : SstarFirstJet.DGFunctor SsharpFirstJet
+  /-- The geometric full-cuff comparison on the first-jet open. -/
   fullFirstJet : SsharpFirstJet.DGFunctor RFirstJet
-  full_boundary : fullFirstJet.IsStrict
+  /-- The selected first jets on the ordinary transverse extension. -/
+  starJets : ι → FirstJet (B.Sstar Finset.univ)
+  /-- The selected first jets on the ordinary full collar extension. -/
+  sharpJets : ι → FirstJet (B.Ssharp Finset.univ)
+  /-- The selected first jets on the ordinary pants. -/
+  pantsJets : ι → FirstJet R
+  placed_source : ∀ i, (markedJets (cuff i) i).PreservedBy (sharpJets i)
+    (B.fullToSharp Finset.univ)
+  /-- The first-jet square for the transverse-axis comparison. -/
+  axisSquare : FirstJetSquare (B.starToSharp Finset.univ) axisFirstJet starJets sharpJets
+  /-- The first-jet square for the marked full-cuff comparison. -/
+  fullSquare : FirstJetSquare (B.sharpToR Finset.univ) fullFirstJet sharpJets pantsJets
+  sameMiddle : axisSquare.target = fullSquare.source
+  /-- Localized independent-axis comparison from the transverse bar and F:5.3
+  (X l.5714–5719, 8003–8014). -/
+  axisStrict : axisFirstJet.IsStrict
+  /-- The tested local filtrations of the localized full cofiber. -/
+  filtration : FullBoundaryFiltration fullFirstJet
+
+/-- The full-boundary part of Theorem 8.5(3) on the indicated first-jet square. -/
+theorem LocalizedBoundary.strict {ι : Type} {S R : DGCat k} {pants : S.DGFunctor R}
+    {E : Finset (Fin 3) → DGCat k} {placed : ∀ I, (E I).DGFunctor R}
+    {B : BoundaryComparison S R pants placed} {cuff : ι → Fin 3}
+    {markedJets : Fin 3 → ι → FirstJet (E Finset.univ)}
+    (L : LocalizedBoundary B cuff markedJets) : L.fullFirstJet.IsStrict :=
+  L.filtration.strict
 
 /-- Once a strict comparison has been constructed, its cofiber estimate applies to every
 connective right test, including tests relating the colors (X l.5488–5491). -/
