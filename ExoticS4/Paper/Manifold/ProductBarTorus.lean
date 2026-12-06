@@ -53,13 +53,20 @@ private abbrev puncturedCircle := ({(-1 : Circle)}ᶜ : Set Circle)
 
 private abbrev circleBase : puncturedCircle := ⟨1, circle_one_ne_neg_one⟩
 
-private theorem simplyConnected_puncturedCircle : SimplyConnectedSpace puncturedCircle := by
+private def puncturedCircleHomeomorph := by
   let chart := stereographic (Circle.norm_coe (-1 : Circle))
-  let homeo := (Homeomorph.setCongr (stereographic_source (Circle.norm_coe (-1 : Circle))).symm)
+  exact (Homeomorph.setCongr (stereographic_source (Circle.norm_coe (-1 : Circle))).symm)
     |>.trans chart.toHomeomorphSourceTarget
     |>.trans (Homeomorph.setCongr (stereographic_target (Circle.norm_coe (-1 : Circle))))
     |>.trans (Homeomorph.Set.univ _)
-  exact (homeo.toHomotopyEquiv.simplyConnectedSpace_iff).mpr inferInstance
+
+private theorem simplyConnected_puncturedCircle : SimplyConnectedSpace puncturedCircle :=
+  puncturedCircleHomeomorph.toHomotopyEquiv.simplyConnectedSpace_iff.mpr inferInstance
+
+/-- The punctured factor in the two cylinder charts is contractible
+(X l.624–632). -/
+theorem puncturedCircle_contractible : ContractibleSpace ↥({(-1 : Circle)}ᶜ : Set Circle) :=
+  puncturedCircleHomeomorph.contractibleSpace
 
 private def horizontal : Set puncturedTorus := {x | x.val.2 ≠ -1}
 
@@ -102,6 +109,17 @@ private def overlapHomeo : ↥(horizontal ∩ vertical) ≃ₜ puncturedCircle �
   right_inv _ := rfl
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
+/-- The two cylinder charts of the punctured torus and their common chart
+(X l.624–632, 720–721). -/
+theorem puncturedTorus_cylinderCover :
+    ∃ U V : Set puncturedTorus,
+      IsOpen U ∧ IsOpen V ∧ interior U ∪ interior V = univ ∧
+      Nonempty (U ≃ₜ Circle × ↥({(-1 : Circle)}ᶜ : Set Circle)) ∧
+      Nonempty (V ≃ₜ Circle × ↥({(-1 : Circle)}ᶜ : Set Circle)) ∧
+      Nonempty (↥(U ∩ V) ≃ₜ ↥({(-1 : Circle)}ᶜ : Set Circle) × ↥({(-1 : Circle)}ᶜ : Set Circle)) :=
+  ⟨horizontal, vertical, isOpen_horizontal, isOpen_vertical, cover,
+    ⟨horizontalHomeo⟩, ⟨verticalHomeo⟩, ⟨overlapHomeo⟩⟩
 
 private theorem horizontal_pathConnected : IsPathConnected horizontal := by
   let := simplyConnected_puncturedCircle
