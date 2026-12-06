@@ -84,12 +84,18 @@ def IsRegularMultiple (A : FlagFamily M) {k : ℕ} (q : A.multiple (k + 1)) : Pr
   Surjective (fderiv ℝ (A.multipleDifference q.val.2)
     (q.val.1, fun i => chartAt FlagSourcePlane (q.val.2 i) (q.val.2 i)))
 
-/-- The triple-point equation has full rank in the source coordinates when
-outer time is fixed. At an MM10 quadruple this permits each triple to unfold
-as a graph over outer time (F l.599–601, Bar-Natan Fig. 12). -/
-def IsRegularTripleAtTime (A : FlagFamily M) (s : ℝ) (x : Fin 3 → M) : Prop :=
+/-- Projection incidence has full rank in the source coordinates with outer
+time fixed. A stationary endpoint must supply this rank without help from
+outer-time motion (F l.587–601). -/
+def IsRegularMultipleAtTime (A : FlagFamily M) {k : ℕ} (s : ℝ) (x : Fin (k + 1) → M) :
+    Prop :=
   Surjective (fderiv ℝ (fun z => A.multipleDifference x (s, z))
     (fun i => chartAt FlagSourcePlane (x i) (x i)))
+
+/-- At an MM10 quadruple, fixed-time rank permits the triple to unfold as a
+graph over outer time (F l.599–601, Bar-Natan Fig. 12). -/
+abbrev IsRegularTripleAtTime (A : FlagFamily M) (s : ℝ) (x : Fin 3 → M) : Prop :=
+  A.IsRegularMultipleAtTime s x
 
 /-- A coinciding pair cuts a transverse planar crossing at a prescribed movie
 height. Together the projection difference and the first sheet's height
@@ -451,6 +457,9 @@ structure RegularFlagSlice (A : FlagFamily M) (s : ℝ) : Prop where
   triple : ∀ q : A.multiple 3, q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) →
     (∀ i, ¬ A.IsBranch s (q.val.2 i) ∧ ¬ A.IsHeightCritical s (q.val.2 i)) ∧
     ∃ d : FlagStratumChart (A.multiple 3) q ℝ, deriv d.time 0 ≠ 0
+  /-- Ordinary double and triple configurations are transverse at fixed outer time. -/
+  regular_multiple_at_time : ∀ k : ℕ, 1 ≤ k → k ≤ 2 → ∀ q : A.multiple (k + 1),
+    q.val.1 = s → (∀ i, q.val.2 i ∈ A.core) → A.IsRegularMultipleAtTime s q.val.2
   no_quadruple : ∀ q : A.multiple 4, q.val.1 = s → ¬ ∀ i, q.val.2 i ∈ A.core
   distinct_heights : ∀ c d : FlagConfiguration A,
     c.parameter = s → d.parameter = s → c.IsOrdinary → d.IsOrdinary →
