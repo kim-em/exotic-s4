@@ -74,6 +74,7 @@ chamber predicate concerns the sheet charts, such as their crossing orders,
 signs and R3 order for MM10. Every slice has the same sheet indexing. Only
 the endpoint at `1` is required to have the model formulas. -/
 structure ChamberPath (chamber : Charts → Prop) (model : Charts) where
+  /-- The lifted sheet maps in deformation parameter, outer time and source. -/
   sheet : I → ℝ → Fin model.count → FlagSourcePlane → FlagAmbientSpace
   smooth : ∀ u i, ContDiff ℝ ∞ (fun z : ℝ × FlagSourcePlane => sheet u z.1 i z.2)
   continuous : ∀ i, Continuous (fun z : I × (ℝ × FlagSourcePlane) => sheet z.1 z.2.1 i z.2.2)
@@ -141,6 +142,7 @@ structure ChamberReading {chamber : Charts → Prop} {model : Charts} (D : Chamb
     (recut : Presentation → Presentation → Prop)
     (reads : Charts → Presentation × Presentation → Prop)
     (actual standard : Presentation × Presentation) where
+  /-- Both actual decorated boundary movies at each deformation parameter. -/
   sides : I → Presentation × Presentation
   realizes : ∀ u, reads (D.charts u) (sides u)
   at_actual : sides 0 = actual
