@@ -6,6 +6,7 @@ module
 public import ExoticS4.Paper.Sewing
 public import ExoticS4.Paper.AnnularClosure
 public import ExoticS4.Lib.Algebra.Toolkit
+public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
 public import ExoticS4.Lib.Homological.Survival
@@ -249,6 +250,19 @@ theorem boundary_slot_first_jet (i : Fin 4) :
   (((M.cuff_first_jet i 0).comp ((M.boundaryFirstJet i).placed_source ())).comp
     ((M.boundaryFirstJet i).fullSquare.preserves ())).comp
       ((M.boundaryFirstJet i).fullSquare.targetLocalization.preserves ())
+
+open CategoryTheory Annular.DefectRealization in
+/-- On a geometric fiber of the pants chart, a finite stage of the rational
+degree-two defect of this polygon has a split cuff difference once the
+marked holonomies imply rational invariance (X l.5615–5644). -/
+theorem cuff_split_on_fiber
+    (W : TauCeti.ComoduleCat k (ArcGroup.PGL2Arc k))
+    (ι : W ⟶ M.annular.realization.cuffCoefficient) (hι : Function.Injective ι)
+    (a b : ArcGroup.PGL2Arc k →ₐ[k] k)
+    (density : CuffPairDense a b) :
+    ∃ r : W × W →ₗ[k] W, ∀ x : W, r (cuffHolonomy W a x - x, cuffHolonomy W b x - x) = x :=
+  M.annular.realization.cuff_split_on_fiber M.annular.thm_7_1_invariants W ι hι a b
+    (fun _ => cuff_mem_fixed_of_dense W density)
 
 /-- **Corollary 8.4**, "In particular every term with `p > 0` has relative lower bound at least
 one" (node III.14; X l.5391-5393), in the form used in Section 13 (X l.8013-8016): the

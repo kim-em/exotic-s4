@@ -443,9 +443,13 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    to the core and open interior, and the induced orientation of the boundary.
    At depth one half in the actual smooth whole-core collar, the two self curves
    have the specified free-generator classes after basing along the tracks of
-   their basepoints. The compatible pants charts, the actual based external cuff
-   comparison, the full `CollaredGenusTwoEnd` construction, and the geometric knot-bar
-   instances including `K(1)` remain open.
+   their basepoints. `ProductBarPants.lean` gives the two smooth planar charts on the
+   complement of the actual cuffs. It uses a smooth radial comparison of the cut
+   and punctured tori, then stereographic and exponential polar coordinates on the
+   slit cylinder, followed by a fractional linear change of the puncture labels.
+   The pointwise comparison at the prescribed cuff levels and directions, the
+   based external cuff comparison, the full `CollaredGenusTwoEnd` construction,
+   and the geometric knot bars including `K(1)` remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared
