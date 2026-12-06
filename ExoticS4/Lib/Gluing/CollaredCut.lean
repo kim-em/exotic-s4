@@ -177,6 +177,19 @@ structure Reading {T : ThomModel} (t : CutTangle cut T) (p : S.LiftedEndpoints T
   positive : Reads (C.placeBank .pos) t.lift pos.lift
   identityBand : Reads C.placeBand t.lift (p.lift.pullback ⟨Prod.fst, continuous_fst⟩)
 
+/-- A tangle meeting the joining strip has a nonempty endpoint profile in any
+product-collared reading. This is the obstruction to using the vacuum band at
+a crossed slot in the coend of F l.254–266 and X l.7624–7628. -/
+theorem Reading.nonempty_profile {T : ThomModel} {t : CutTangle cut T}
+    {p : S.LiftedEndpoints T} {neg : S.PieceTangle .neg p} {pos : S.PieceTangle .pos p}
+    (h : C.Reading t p neg pos) (z : S.carrier × Icc (-C.width) C.width)
+    (hz : C.placeBand z ∈ t.surface.carrier) : p.ends.points.Nonempty :=
+  ⟨z.1, show z.1 ∈ (p.ends.points : Set S.carrier) from
+    p.carrier_eq ▸ (show z.1 ∈ p.germ.carrier from
+      show z ∈ (p.germ.pullback Prod.fst).carrier from
+        (congrArg SurfaceData.carrier h.identityBand.surface_eq) ▸
+          (show z ∈ (t.surface.pullback C.placeBand).carrier from hz))⟩
+
 /-- Two full paths with the same restrictions on the collared pieces coincide
 (F l.943–965). In particular the joining-strip path is needed in addition to the
 paths on the two banks. -/

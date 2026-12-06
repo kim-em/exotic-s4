@@ -58,7 +58,7 @@ theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmoot
       j).IsPositive cut := by
   refine ⟨?_, fun i => i.elim0⟩
   rintro x ⟨p, -, rfl⟩
-  exact h p
+  exact h (p.1, torusPairsDisk p.2)
 
 /-- **Nodes F.7, F.8(1)**: the lifted one-colour tangle category `C(M)` of a closed cutting face
 (F l.231-236, 313-376), with its objects coming from actual links.
@@ -427,10 +427,6 @@ def Matching.oneArc : Matching 1 where
   invol := by decide
   noFix := by decide
   noncrossing := by decide
-
-/-- Forget the input labels but retain the charts and the framed surface (F l.1294–1300). -/
-def BallFilling.geometry {H : FramedLink → Type} {ℓ : FramedLink} (B : BallFilling H ℓ) :
-    BallFilling (fun _ => Unit) ℓ := { B with label := fun _ => () }
 
 /-- A cylinder represents a several-ball exterior when gluing its split input back in
 recovers the specified framed ball up to isotopy. Distinct input labels retain the

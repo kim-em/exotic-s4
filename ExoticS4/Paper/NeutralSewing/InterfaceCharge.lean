@@ -112,6 +112,49 @@ noncomputable def jointRelation : (Slot → EvenCharge) →+ (I.offsets × (Matc
 /-- The paper's \(B_{YM}\) (X l.2763–2789). -/
 noncomputable abbrev MatchCharge := (I.offsets × (Match → EvenCharge)) ⧸ (I.jointRelation M).range
 
+/-- The recorded change when a single slot entry is absorbed on a chosen bank.
+The even incidence increment and the match increment use the same marked frame
+(X l.2887–2892). -/
+noncomputable def absorb (s : Slot) (side : Bool) (v : EvenCharge) :
+    I.offsets × (Match → EvenCharge) := by
+  classical
+  exact (⟨fun l => if l = (s, side) then 2 * I.offset s side v else 0, by
+    intro l l' _
+    dsimp only
+    split_ifs <;> simp [show (2 : ZMod 2) = 0 from by decide]⟩,
+    fun m => if (if side then M.next s else M.previous s) = m then v else 0)
+
+open Classical in
+/-- The difference of the two absorptions is the defining joint relation at
+this slot, including when the two matches have the same index (X l.2770–2774). -/
+theorem absorb_sub (s : Slot) (v : EvenCharge) :
+    I.absorb M s false v - I.absorb M s true v = I.jointRelation M (Pi.single s v) := by
+  classical
+  apply Prod.ext
+  · apply Subtype.ext
+    funext l
+    rcases l with ⟨t, b⟩
+    cases b <;> by_cases h : t = s <;>
+      simp [absorb, jointRelation, incidenceRelation, relationCoordinate, h]
+  · funext m
+    change (if M.previous s = m then v else 0) - (if M.next s = m then v else 0) =
+      ∑ t, ((if M.previous t = m then Pi.single s v t else 0) -
+        (if M.next t = m then Pi.single s v t else 0))
+    rw [Finset.sum_eq_single s]
+    · simp
+    · intro t _ h
+      simp [h]
+    · simp
+
+/-- An end face can absorb a slot letter at either bank in the total exterior
+quotient. The other incidence and match labels are retained (X l.2895–2905). -/
+theorem absorb_same_charge (n : I.offsets × (Match → EvenCharge)) (s : Slot) (v : EvenCharge) :
+    (QuotientAddGroup.mk' (I.jointRelation M).range) (n + I.absorb M s false v) =
+      (QuotientAddGroup.mk' (I.jointRelation M).range) (n + I.absorb M s true v) := by
+  classical
+  apply QuotientAddGroup.eq_iff_sub_mem.mpr
+  exact ⟨Pi.single s v, by rw [add_sub_add_left_eq_sub, I.absorb_sub M]⟩
+
 /-- Forget the match entries after taking the quotient (X l.2786–2787). -/
 noncomputable def forgetMatches : I.MatchCharge M →+ I.IncidenceCharge :=
   QuotientAddGroup.lift _ ((QuotientAddGroup.mk' I.incidenceRelation.range).comp
@@ -152,6 +195,14 @@ theorem matchInclusion_injective
   obtain ⟨v, hv⟩ := (QuotientAddGroup.eq_zero_iff _).mp hb
   have h := I.incidenceRelation_eq_zero detect (congrArg Prod.fst hv)
   exact (AddSubgroup.mem_bot).mpr (by simpa [h] using (congrArg Prod.snd hv).symm)
+
+/-- After the incidence offsets are zero, the neutral total exterior charge is
+precisely the vacuum match label (X l.3046–3051). -/
+theorem matchInclusion_eq_zero_iff
+    (detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0)
+    (b : Match → EvenCharge) : I.matchInclusion M b = 0 ↔ b = 0 :=
+  ⟨fun h => I.matchInclusion_injective M detect (h.trans (map_zero _).symm),
+    fun h => h.symm ▸ map_zero _⟩
 
 /-- The quotient surjects onto the ordinary interface charge (X l.2786–2787). -/
 theorem forgetMatches_surjective : Function.Surjective (I.forgetMatches M) := by

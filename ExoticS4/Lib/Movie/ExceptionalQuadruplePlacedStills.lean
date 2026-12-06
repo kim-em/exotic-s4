@@ -100,12 +100,15 @@ def crossing (a : Fin 3) (positive : Bool) : Diagram P k (Fin 4) :=
 def stack (upper lower : Diagram P k (Fin 4)) : Diagram P k (Fin 4) :=
   Gl2.Tangle.Diagram.compose (Equiv.sumComm _ _) stackingBoundary upper lower
 
-/-- The presented six-crossing still in top-to-bottom leaf order. -/
-def diagram (positive : Bool) (stage : Fin 5) : Diagram P k (Fin 4) :=
-  let layer (n : Fin 6) := crossing (P := P) (k := k) (site positive stage n)
-    (positiveSign (label positive stage n))
+/-- Stack the six measured crossing sites with their individual signs. -/
+def sixLayers (sites : Fin 6 → Fin 3) (signs : Fin 6 → Bool) : Diagram P k (Fin 4) :=
+  let layer (n : Fin 6) := crossing (P := P) (k := k) (sites n) (signs n)
   let upper := stack (stack (layer 0) (layer 1)) (layer 2)
   stack (stack (stack upper (layer 3)) (layer 4)) (layer 5)
+
+/-- The presented six-crossing still in top-to-bottom leaf order. -/
+def diagram (positive : Bool) (stage : Fin 5) : Diagram P k (Fin 4) :=
+  sixLayers (site positive stage) (positiveSign ∘ label positive stage)
 
 /-- After all six actual crossings the physical sheets attain the independently
 computed lower endpoint ordering. -/

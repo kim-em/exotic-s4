@@ -183,8 +183,8 @@ structure KnotBarSphere (p₁ p₂ : ℕ) where
     ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₁)⁻¹} : Set (FreeGroup (Fin 2))))
   companion₂ : Nonempty (bars.piece 1 2 ≃* PresentedGroup
     ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₂)⁻¹} : Set (FreeGroup (Fin 2))))
-  exterior_free : ∀ w : ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ,
-    Nonempty (FundamentalGroup ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ w ≃* FreeGroup (Fin 4))
+  exterior_free : ∀ w : ↥(⋃ j, (cap j).closedDisk)ᶜ,
+    Nonempty (FundamentalGroup ↥(⋃ j, (cap j).closedDisk)ᶜ w ≃* FreeGroup (Fin 4))
   simplyConnected : SimplyConnectedSpace X
   euler : eulerChar4 X = 2
 

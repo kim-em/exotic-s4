@@ -1,6 +1,7 @@
 import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.Generic
-import ExoticS4.Paper.Characters.GoodPrime
+import ExoticS4.Paper.Characters.PrimePairFamily
+import ExoticS4.Paper.SelectedTail
 import ExoticS4.Spikes.LinkGram
 
 /-!
@@ -44,7 +45,9 @@ private def longitude (u v : SL) (n : ℤ) : SL :=
   let power := DoubleTwist.w u v ^ n
   twist⁻¹ * power⁻¹ * twist * power
 
-private def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
+/-- The signed filling equation, simple reciprocal-trace root and longitude parameter
+at an auxiliary point for exponent `-m` (X l.1055–1090, 1352–1354). -/
+def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
   let W := DoubleTwist.w u v
   let s := W.val.trace
   let t := (u * v⁻¹).val.trace
@@ -75,6 +78,11 @@ theorem residue_periodic {p q : ℕ} (hp : p ≡ 7 [MOD 40]) (hq : q ≡ 13 [MOD
   exact ⟨SL2.zpow_eq_zpow_of_modEq periods.1 (by simpa using two_mul_modEq hp (-1)),
     SL2.zpow_eq_zpow_of_modEq periods.2 (by simpa using two_mul_modEq hq (-1))⟩
 
+/-- The candidate characteristic passes the period, rational ground-field and
+single-recipient size checks (X l.1355–1363, M l.570–574 and 807–812). -/
+theorem mod41_arithmetic :
+    Nat.Prime 41 ∧ Odd 41 ∧ Nat.Coprime 41 (40 * 42) ∧ 1 < 41 ∧ 32 < 41 := by decide
+
 /-- Arbitrarily large prime pairs with the two verified periods and arbitrary required
 powers of 41 in `p - 1` and `q - 1` (X 1330–1331, 1359–1363). -/
 theorem exists_periodic_pair (i N : ℕ) :
@@ -85,6 +93,77 @@ theorem exists_periodic_pair (i N : ℕ) :
   obtain ⟨q, hqp, hq, hq42, hq41⟩ := exists_prime_congruent (a := 42) (pstar := 13) (ℓ := 41)
     (by decide) (by decide) (by decide) (by decide) i p
   exact ⟨p, q, hpN, hqp, hp, hq, hp40, hq42, hp41, hq41⟩
+
+/-- One interleaved sequence on the certified residue branches (X l.1330–1333).
+The arithmetic sequence exists unconditionally. M l.1637–1651 also requires
+the disk, sweep, seed and packet hypotheses at 41. -/
+noncomputable def periodicFamily : PrimePairFamily 41 40 42 7 13 :=
+  PrimePairFamily.ofUnboundedPairs exists_periodic_pair
+
+/-- An arithmetic family on the same residue branches starting with the labeled fixed
+pair, in the order bar 03, bar 12 (X l.1330–1331, 1359–1363). -/
+noncomputable def detectionFamily : PrimePairFamily 41 40 42 7 13 :=
+  PrimePairFamily.ofFirstPair (p := DetectionPrimes.bar03) (q := DetectionPrimes.bar12)
+    (by decide) DetectionPrimes.admissible.2.2.2.2 DetectionPrimes.admissible.1
+    DetectionPrimes.admissible.2.1 DetectionPrimes.periodic.1 DetectionPrimes.periodic.2
+    (by decide) (by decide) exists_periodic_pair
+
+/-- The fixed pair occurs at the first index of `detectionFamily` with its bar labels intact. -/
+theorem detectionFamily_first :
+    detectionFamily.left 0 = DetectionPrimes.bar03 ∧
+      detectionFamily.right 0 = DetectionPrimes.bar12 :=
+  ⟨rfl, rfl⟩
+
+/-- The fixed pair can only appear at paper index 1 or 2 in any mod-41 family
+(X l.1330–1331). -/
+theorem detection_index_lt_two (P : PrimePairFamily 41 40 42 7 13) {i : ℕ}
+    (h : P.left i = DetectionPrimes.bar03) : i < 2 := by
+  by_contra! hi
+  have hdiv := (pow_dvd_pow 41 (show 3 ≤ i + 1 by omega)).trans (P.power_left i)
+  exact (by decide : ¬ 41 ^ 3 ∣ DetectionPrimes.bar03 - 1) (h ▸ hdiv)
+
+/-- An initial deletion from `detectionFamily` retains the fixed pair exactly when
+nothing is deleted (X l.1415–1417). -/
+theorem detectionFamily_tail_iff (N : ℕ) :
+    (∃ i, (detectionFamily.tail N).left i = DetectionPrimes.bar03 ∧
+      (detectionFamily.tail N).right i = DetectionPrimes.bar12) ↔ N = 0 := by
+  constructor
+  · rintro ⟨i, h, _⟩
+    by_contra! hN
+    have hlt := detectionFamily.max_lt_later_min (i := 0) (j := N + i) (by omega)
+    exact (ne_of_lt <| ((le_max_left ..).trans_lt hlt).trans_le (min_le_left ..))
+      (detectionFamily_first.1.trans h.symm)
+  · rintro rfl
+    exact ⟨0, detectionFamily_first⟩
+
+/-- Exact third-power failure and second-power success for all four signed twists
+of the ordered fixed pair (M l.1675–1678). -/
+theorem detection_twist_divisibility :
+    let m := ((DetectionPrimes.bar03 - 1) / 2 : ℕ)
+    let n := ((DetectionPrimes.bar12 - 1) / 2 : ℕ)
+    let exponents := [(m : ℤ), -4 * (m : ℤ), (n : ℤ), -4 * (n : ℤ)]
+    ∀ z ∈ exponents, (41 : ℤ) ^ 2 ∣ z ∧ ¬ (41 : ℤ) ^ 3 ∣ z := by decide +kernel
+
+/-- After the computed initial deletion all four signed twist exponents are
+multiples of a 41-power at least `d` (M l.1671–1678). -/
+theorem cutoff41_dvd_twists (P : PrimePairFamily 41 40 42 7 13) {d i : ℕ}
+    (h : SelectedTail.cutoff41 d ≤ i) :
+    let e := ((41 ^ Nat.clog 41 d : ℕ) : ℤ)
+    let m := (((P.left i - 1) / 2 : ℕ) : ℤ)
+    let n := (((P.right i - 1) / 2 : ℕ) : ℤ)
+    d ≤ 41 ^ Nat.clog 41 d ∧ e ∣ m ∧ e ∣ -4 * m ∧ e ∣ n ∧ e ∣ -4 * n :=
+  have ⟨hm, hn⟩ := P.pow_dvd_twists (by decide : Odd 41) h
+  have hm' := Int.natCast_dvd_natCast.mpr hm
+  have hn' := Int.natCast_dvd_natCast.mpr hn
+  ⟨Nat.le_pow_clog (by decide) d, hm', dvd_mul_of_dvd_right hm' _, hn',
+    dvd_mul_of_dvd_right hn' _⟩
+
+/-- The two signed filling powers on every member of the sequence agree with the
+reference powers at the same residue points (X l.1364–1376). -/
+theorem periodicFamily_powers (i : ℕ) :
+    w₁ ^ (-(2 * (periodicFamily.left i : ℤ))) = w₁ ^ (-14 : ℤ) ∧
+    w₂ ^ (-(2 * (periodicFamily.right i : ℤ))) = w₂ ^ (-26 : ℤ) :=
+  residue_periodic (periodicFamily.period_left i) (periodicFamily.period_right i)
 
 /-- The signed powers of the actual ordered detection parameters agree with the two
 tested branches (X l.1364–1376). -/
@@ -250,5 +329,39 @@ theorem bar12_minor : LinkGram.minor u.val v₂.val = 23 := by
   rw [LinkGram.minor, bar12_gram]
   eval_det
   decide
+
+private def chebStep (s : F) (v : F × F) : F × F := (v.2, s * v.2 - v.1)
+
+private theorem iterate_chebStep (s : F) (n : ℕ) :
+    (chebStep s)^[n] (0, 1) = (chebS s n, chebS s (n + 1)) :=
+  Nat.rec (motive := fun i ↦ (chebStep s)^[i] (0, 1) = (chebS s i, chebS s (i + 1)))
+    rfl (fun _ ih ↦ (Function.iterate_succ_apply' ..).trans (congrArg (chebStep s) ih)) n
+
+private theorem branchTest_of_modEq {u v : SL} {a m n : ℕ} {s t h δ : F}
+    (hper : Function.IsPeriodicPt (chebStep (DoubleTwist.w u v).val.trace) a (0, 1))
+    (hmn : m ≡ n [MOD a]) (hpow : DoubleTwist.w u v ^ (-(m : ℤ)) = DoubleTwist.w u v ^ (-(n : ℤ)))
+    (hb : branchTest u v n s t h δ) : branchTest u v m s t h δ :=
+  let step := chebStep (DoubleTwist.w u v).val.trace
+  have hmod := congrArg (fun i ↦ step^[i] (0, 1)) hmn
+  have hc := (iterate_chebStep _ m).symm.trans <|
+    (hper.iterate_mod_apply m).symm.trans (hmod.trans ((hper.iterate_mod_apply n).trans
+      (iterate_chebStep _ n)))
+  by simpa only [branchTest, longitude, (Prod.mk.inj hc).1, (Prod.mk.inj hc).2, hpow] using hb
+
+/-- Both complete branch tests of X l.1352–1354, 1364–1388 persist after any deletion.
+This includes the reciprocal-trace derivatives and longitude parameters on the labeled bars. -/
+theorem retained_residue_branches (P : PrimePairFamily 41 40 42 7 13) (N i : ℕ) :
+    branchTest u v₁ (2 * ((P.tail N).left i)) 32 22 16 29 ∧
+    branchTest u v₂ (2 * ((P.tail N).right i)) 22 13 31 3 :=
+  let Q := P.tail N
+  have hp := Q.period_left i
+  have hq := Q.period_right i
+  have hw := residue_periodic hp hq
+  ⟨branchTest_of_modEq (a := 40) (by decide +kernel) (hp.mul_left 2)
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.1)
+      residue_branches.1,
+   branchTest_of_modEq (a := 42) (by decide +kernel) (hq.mul_left 2)
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.2)
+      residue_branches.2⟩
 
 end ExoticS4.Spikes.U04Periodic
