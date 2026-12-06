@@ -127,6 +127,47 @@ private theorem caps : barCap alpha front = 1 ∧ exchangedCap = 1 := by
   rw [exchangedCap, swapped, map_zsmul, cap, barCap_apply]
   norm_num [alpha, front, markedLetters, PantsCuts.rowAugment]
 
+private theorem empty_closed {C : DGCat ℂ} {a : C.Obj} (g : Hochschild.Arrow C a a) :
+    (Hochschild.complex C).d (Hochschild.tensor C (Hochschild.cyclic C g (.nil a))) = 0 :=
+  (Hochschild.boundary_tensor _).trans (map_zero _)
+
+/-- On the bare positive cyclic bar, the length-zero reading at a transverse
+cut has zero projection onto the bidegree of the one-letter class, for any
+homogeneous disk coefficient. This tests the marking of F 263–266, 275–279
+against the bare matching model of X 1758–1765. -/
+theorem empty_cut_oneLetter_projection {C : DGCat ℂ} {a : C.Obj} (g : Hochschild.Arrow C a a) :
+    (Hochschild.complex C).HProj (-1, 2) ((Hochschild.complex C).cls
+      (Hochschild.tensor C (Hochschild.cyclic C g (.nil a))) (empty_closed g)) = 0 :=
+  (Hochschild.complex C).HProj_of_mem_ne (r := (0, (g.weight : ℤ)))
+    (fun e => (show (0 : ℤ) ≠ -1 by decide) (congrArg Prod.fst e))
+    ((Hochschild.complex C).cls_mem_Hdeg (empty_closed g) (by
+      change _ ∈ Hochschild.degree C 0 (g.weight : ℤ)
+      simpa [Hochschild.cyclic, Hochschild.Word.degree, Hochschild.OpenWord.hdeg,
+        Hochschild.OpenWord.weight, Hochschild.Path.weight, Hochschild.Path.length] using
+          Hochschild.tensor_mem_degree (Hochschild.cyclic C g (.nil a))))
+
+/-- A degree-preserving scalar closure kills every pair of the two one-letter
+coordinates, even allowing any quantum shift from sheets or dots. Each
+suspended class has degree (−1,2) (F 203–217, X 1758–1765, 4030–4055). -/
+theorem graded_barCap_zero (j : ℤ)
+    (F : GComplex.Hom (letters.tensor letters) ((GComplex.ofModule (k := ℂ) ℂ).qshift j))
+    (x y : letters.V) : F.f (x ⊗ₜ[ℂ] y) = 0 :=
+  have h : x ⊗ₜ[ℂ] y ∈ (letters.tensor letters).deg (-2) 4 :=
+    GComplex.tmul_mem_tensorDeg letters letters (letter_deg x) (letter_deg y) rfl rfl
+  have image := F.map_mem_deg h
+  by
+    simp only [GComplex.qshift, GComplex.ofModule, show ¬(-2 : ℤ) = 0 by decide,
+      false_and, ite_false] at image
+    exact (Submodule.mem_bot ℂ).mp image
+
+/-- The round-one area form does not underlie a bidegree-zero map to the
+scalar unit in any quantum shift (X 251–258, 8164–8169). -/
+theorem no_graded_orientation (j : ℤ) :
+    ¬ ∃ F : GComplex.Hom (letters.tensor letters) ((GComplex.ofModule (k := ℂ) ℂ).qshift j),
+      F.f = orientation :=
+  fun ⟨F, h⟩ => (one_ne_zero : (1 : ℂ) ≠ 0)
+    (caps.1.symm.trans ((DFunLike.congr_fun h.symm _).trans (graded_barCap_zero j F alpha front)))
+
 private instance : Invertible (2 : ℂ) := invertibleOfNonzero two_ne_zero
 
 private abbrev Coeff := LaurentPolynomial ℂ

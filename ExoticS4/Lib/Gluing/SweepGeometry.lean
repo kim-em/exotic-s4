@@ -4,6 +4,10 @@ public import ExoticS4.Lib.Gluing.CutGeometry
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.LinearAlgebra.Determinant
+public import TauCeti.Geometry.Manifold.Orientation.Prod
+public import TauCeti.Geometry.Manifold.Orientation.Sign
+public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The cut geometry for the width clause of F:4.4
@@ -23,6 +27,13 @@ open scoped Manifold ContDiff Topology
 
 /-- Coordinates for the normal framing of a wire, also the model of the oriented torus. -/
 abbrev SweepNormal := EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)
+
+/-- The ordered pair of counterclockwise circle orientations on a cut torus
+(F l.2814–2817, X l.2233–2235). -/
+def cutTorusOrientation :
+    TauCeti.Manifold.Orientation ((𝓡 1).prod (𝓡 1)) (Circle × Circle) (Fin 2) :=
+  letI : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
+  Complex.orientation.sphereOrientation.prod Complex.orientation.sphereOrientation
 
 /-- A finite system of disjoint torus collars in a fixed geometric face (F l.2485–2496).
 The two outer band faces have coordinates `±1/2` (F l.2485–2496, 2954–2961). -/
@@ -46,6 +57,14 @@ structure SweepGeometry (M : Type) [TopologicalSpace M] (_ : ThomModel) where
 namespace SweepGeometry
 
 variable {M : Type} [TopologicalSpace M] {T : ThomModel} (G : SweepGeometry M T)
+
+/-- The normal frame is oriented by the ordered coordinates of the original
+defining germ, transported through the specified linear chart (F l.220–228). -/
+def normalOrientation : TauCeti.Manifold.Orientation 𝓘(ℝ, SweepNormal) SweepNormal (Fin 2) :=
+  TauCeti.Manifold.Orientation.model
+    ((EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.orientation.map _
+      G.normalCoordinates.toLinearEquiv)
+    (by simp [SweepNormal, Module.finrank_prod])
 
 /-- The slice of the prescribed collar at the specified height. -/
 def slice (t : Fin G.numCuts) (s : ℝ) : Set M :=
@@ -119,7 +138,9 @@ def feetEquivConfiguration (t : Fin G.numCuts) {s : ℝ} (hs : s ∈ Ioo (-1 : �
 /-- The determinant of the framed normal derivative in the product torus
 coordinates. Its sign orients a transverse foot (F l.2814–2817). -/
 def footDet (t : Fin G.numCuts) (s : ℝ) (x : Circle × Circle) : ℝ :=
-  (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) (p.sliceFrame t s) x).toLinearMap.det
+  |(mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) (p.sliceFrame t s) x).toLinearMap.det| *
+    (TauCeti.Manifold.Orientation.orientationSign cutTorusOrientation G.normalOrientation
+      (p.sliceFrame t s) x : ℤ)
 
 /-- The unsigned count of the actual intersections. Used at transverse levels,
 where the intersection types are finite. -/
@@ -132,6 +153,26 @@ def Transverse (t : Fin G.numCuts) (s : ℝ) : Prop :=
     ContMDiffAt ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) ∞ (p.sliceFrame t s) x ∧
     Function.Surjective (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal)
       (p.sliceFrame t s) x)
+
+/-- At a transverse foot the determinant is nonzero and its sign uses the given
+torus and normal orientations (X l.2233–2235, F l.2814–2817). -/
+theorem transverse_footDet (t : Fin G.numCuts) (s : ℝ) (h : p.Transverse t s)
+    (i : Fin G.numColors) (x : p.feet t s i) :
+    p.footDet t s x ≠ 0 ∧ (SignType.sign (p.footDet t s x) : ℤ) =
+      TauCeti.Manifold.Orientation.orientationSign cutTorusOrientation G.normalOrientation
+        (p.sliceFrame t s) x :=
+  have reg := ((h i).2 x x.property).2
+  have hinv := (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq
+    (A := mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal) (p.sliceFrame t s) x.val) rfl).2 reg
+  have hraw : (mfderiv ((𝓡 1).prod (𝓡 1)) 𝓘(ℝ, SweepNormal)
+      (p.sliceFrame t s) x.val).toLinearMap.det ≠ 0 := fun hz =>
+    (LinearMap.range_lt_top_of_det_eq_zero hz).ne (LinearMap.range_eq_top.mpr reg)
+  have signs := TauCeti.Manifold.Orientation.orientationSign_eq_one_or_eq_neg_one
+    (o := cutTorusOrientation) (o' := G.normalOrientation) hinv
+  show _ from by
+    rcases signs with e | e <;>
+      simp [footDet, e, hraw,
+        sign_pos (abs_pos.mpr hraw), sign_neg (neg_lt_zero.mpr (abs_pos.mpr hraw))]
 
 /-- The two orientations of the feet have equal counts, independently in each color.
 The sign is obtained from the normal framing, using the product orientation of the torus. -/
@@ -150,10 +191,7 @@ theorem widthAt_eq_signedCounts (t : Fin G.numCuts) {s : ℝ} (hs : s ∈ Ioo (-
   let : Finite (p.configuration (G.slice t s) i) := (h i).1
   let : Finite (p.feet t s i) := Finite.of_equiv _ e.symm
   have negative (x : p.feet t s i) : ¬ 0 < p.footDet t s x ↔ p.footDet t s x < 0 := by
-    have hdet : p.footDet t s x ≠ 0 := by
-      intro hz
-      exact ((LinearMap.range_lt_top_of_det_eq_zero hz).ne
-        (LinearMap.range_eq_top.mpr ((h i).2 x x.property).2))
+    have hdet := (p.transverse_footDet t s h i x).1
     exact not_lt.trans (le_iff_lt_or_eq.trans (or_iff_left hdet))
   let split := (Equiv.sumCompl (fun x : p.feet t s i => 0 < p.footDet t s x)).symm.trans
     (Equiv.sumCongr (Equiv.refl _) (Equiv.subtypeEquivRight negative))
