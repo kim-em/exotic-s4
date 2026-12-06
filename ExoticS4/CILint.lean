@@ -514,6 +514,7 @@ import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.S6
+import ExoticS4.Spikes.S6b
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21
