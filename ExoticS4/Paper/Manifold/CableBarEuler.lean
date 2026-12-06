@@ -1,6 +1,6 @@
 import ExoticS4.Paper.Manifold.BarEuler
 import ExoticS4.Paper.Manifold.BundleEuler
-import ExoticS4.Paper.Manifold.CableBar
+import ExoticS4.Paper.Manifold.CableEndExchange
 
 /-!
 # Rational Euler characteristic of the cable bar
@@ -266,5 +266,10 @@ rational singular Euler characteristic two (X l.619–623, 902–904). -/
 theorem euler_space (L : EndCollars) : HasEulerCharacteristic ℚ (Space L) 2 := by
   simpa using euler_openGlue (attachment L) (cableOverlapHomeomorph L)
     euler_oSpace euler_cylinder euler_endParameters
+
+/-- The actual topological attachment with the matched B and C cable ends has
+rational singular Euler characteristic two (X l.619–623, 902–904). -/
+theorem euler_matchedSpace : HasEulerCharacteristic ℚ MatchedSpace 2 :=
+  euler_space matchedEndCollars
 
 end ExoticS4.KnotBar.CableBar
