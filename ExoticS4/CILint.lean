@@ -238,6 +238,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePositiveSchurCorner
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedFirstPivots
@@ -534,6 +535,8 @@ import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
+import ExoticS4.Lib.Movie.MM7ProductCylinder
+import ExoticS4.Lib.Movie.MM7RecutRealizations
 import ExoticS4.Lib.Movie.MM9Endpoints
 import ExoticS4.Lib.Movie.MorseMatching
 import ExoticS4.Lib.Movie.MorseModel
@@ -818,6 +821,7 @@ import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.MM13Overpass
+import ExoticS4.Spikes.MM7CompletedCup
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
