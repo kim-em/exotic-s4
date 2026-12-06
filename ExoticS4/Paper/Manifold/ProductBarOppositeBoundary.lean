@@ -381,6 +381,83 @@ theorem roundedCollarPush_mem_range_iff {A : Type*} [TopologicalSpace A]
     rw [h, h]
     exact hu
 
+/-- A prescribed path downstairs can be lifted up to homotopy if loops at the
+starting point lift and the two points upstairs are joined. -/
+private theorem realize_path {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : C(X, Y)) {x z : X} (j : Path x z)
+    (hf : Function.Surjective (PathGroup.map f x)) (p : Path (f x) (f z)) :
+    ∃ t : Path x z, (t.map f.continuous).Homotopic p := by
+  obtain ⟨g, hg⟩ := hf (pathClass (p.trans (j.map f.continuous).symm))
+  obtain ⟨l, rfl⟩ := pathClass_surjective x g
+  rw [PathGroup.map_pathClass] at hg
+  refine ⟨l.trans j, ?_⟩
+  rw [Path.map_trans]
+  exact ((((pathClass_eq_iff.mp hg).hcomp (Path.Homotopic.refl _)).trans
+    (Path.Homotopic.trans_assoc _ _ _)).trans
+      ((Path.Homotopic.refl _).hcomp (Path.Homotopic.symm_trans _))).trans
+        (Path.Homotopic.trans_refl _)
+
+private theorem uncast_surjective {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : C(X, Y)) {x : X} {y : Y} (h : f x = y)
+    (hs : Function.Surjective (PathGroup.mapOfEq f h)) :
+    Function.Surjective (PathGroup.map f x) := by
+  subst y
+  intro g
+  obtain ⟨v, hv⟩ := hs g
+  obtain ⟨l, rfl⟩ := pathClass_surjective x v
+  refine ⟨pathClass l, ?_⟩
+  rw [PathGroup.map_pathClass]
+  rw [PathGroup.mapOfEq_pathClass] at hv
+  exact hv
+
+/-- A single access path from the marked interior basepoint reads every boundary
+word through the same torus marking after an inward push (X l.1619–1624). -/
+theorem roundedCollarPush_wordTail {p : RoundedBoundary}
+    (hp : roundedBoundaryTorusProjection p = torusBase)
+    (d : normalIioOpens 1) (hd : d.val.val 0 ≠ 0) (r : Path (normalIioOpensZero one_pos) d) :
+    ∃ t : Path roundedBase (roundedCollarPush d hd p), ∀ l : Path p p,
+      roundedGroupEquiv (pathClass ((t.trans (l.map (roundedCollarPush d hd).continuous)).trans
+        t.symm)) =
+      torusGroupEquiv (PathGroup.mapOfEq roundedBoundaryTorusProjection hp (pathClass l)) := by
+  let πT := roundedTorusProjection
+  let push := roundedCollarPush d hd
+  let d₀ := normalIioOpensZero (show (0 : ℝ) < 1 from one_pos)
+  let trk := projectionDepthTrack r p
+  have hzero (q : RoundedBoundary) : projectionAtDepth d₀ q = roundedBoundaryTorusProjection q :=
+    DFunLike.congr_fun projectionAtDepth_zero q
+  have h₀ : πT roundedBase = projectionAtDepth d₀ p :=
+    roundedProjection_base.trans (hp.symm.trans (hzero p).symm)
+  have hs : Function.Surjective (PathGroup.mapOfEq πT roundedProjection_base) := by
+    intro g
+    refine ⟨roundedGroupEquiv.symm (torusGroupEquiv g), torusGroupEquiv.injective ?_⟩
+    rw [roundedProjection_word, MulEquiv.apply_symm_apply]
+  let : PathConnectedSpace roundedInterior := roundedProductHomeomorph.symm.pathConnectedSpace
+  obtain ⟨t, ht⟩ := realize_path πT (PathConnectedSpace.somePath roundedBase (push p))
+    (uncast_surjective _ _ hs) (trk.cast h₀ rfl)
+  refine ⟨t, fun l => ?_⟩
+  rw [← roundedProjection_word, PathGroup.mapOfEq_pathClass, PathGroup.mapOfEq_pathClass]
+  apply congrArg torusGroupEquiv
+  let top := l.map (projectionAtDepth d).continuous
+  let bot := l.map (projectionAtDepth d₀).continuous
+  have H := projectionAtDepth_conj r p (pathClass l)
+  simp only [PathGroup.map_pathClass, PathGroup.conjPath_pathClass] at H
+  have H' : ((trk.trans top).trans trk.symm).Homotopic bot := pathClass_eq_iff.mp H
+  let baseEq := hp.symm.trans (hzero p).symm
+  let desired := (trk.cast baseEq rfl)
+  let actual := (t.map πT.continuous).cast roundedProjection_base.symm rfl
+  have htail : actual.Homotopic desired := ht.pathCast roundedProjection_base.symm rfl
+  have hbot : (bot.cast baseEq baseEq) =
+      ((l.map roundedBoundaryTorusProjection.continuous).cast hp.symm hp.symm) :=
+    Path.ext (funext fun s => hzero _)
+  have hcast : (((desired.trans top).trans desired.symm)).Homotopic (bot.cast baseEq baseEq) :=
+    H'.pathCast baseEq baseEq
+  have Hmap := ((htail.hcomp (Path.Homotopic.refl top)).hcomp htail.symm₂).trans hcast
+  rw [← hbot]
+  apply pathClass_eq
+  convert Hmap using 1
+  rw [Path.map_trans, Path.map_trans, ← Path.map_symm]
+  rfl
+
 end
 
 end ExoticS4.KnotBar.ProductBar

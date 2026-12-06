@@ -84,6 +84,22 @@ theorem oneCuffLoop_apply (t : I) :
     (oneCuffLoop t : ℂ) = 1 + (Circle.expLoop t : ℂ) / 4 := by
   norm_num [oneCuffLoop, sweepLoop, oneCuffSweep, denom, Path.prod_coe, Path.map_coe]
 
+/-- The upper end of the sweep parametrizes the round inner strand meridian
+pointwise (X 868–870). -/
+theorem oneCuffSweep_top (w : Circle) : (oneCuffSweep (w, 1) : ℂ) = 1 + (w : ℂ) / 4 := by
+  norm_num [oneCuffSweep, denom]
+
+/-- The access path to the strand runs along the real segment, with this
+parametrization from the sweep (X 869–871). -/
+theorem oneCuffAccess_apply (s : I) :
+    (oneCuffAccess s : ℂ) = 1 + 1 / (((1 + 3 * s.val : ℝ) : ℂ)) := by
+  change 1 + (1 : Circle).val / denom s 1 = _
+  have he : denom s 1 = ((1 + 3 * s.val : ℝ) : ℂ) := by
+    simp only [denom, Circle.coe_one]
+    push_cast
+    ring
+  rw [he, Circle.coe_one]
+
 private def initialLoop := (sweepLoop 0).cast sweep_base sweep_base
 
 private theorem initialLoop_inverted (t : I) :

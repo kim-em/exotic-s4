@@ -96,13 +96,11 @@ def endDepth : Side → Icc (-C.width) C.width
 def endInBand (side : Side) : C(S.carrier, S.carrier × Icc (-C.width) C.width) :=
   ⟨fun x => (x, C.endDepth side), continuous_id.prodMk continuous_const⟩
 
-/-- The band datum between its two actual framed, lifted configurations (F l.229–236,
-254–262, 943–965). The ambient extension makes the band a transverse tangle in the
-face. Its boundary reads the entire specified lift on each end. -/
-structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
-  /-- The oriented band and its defining normal germ in product coordinates. -/
-  surface : SurfaceData (S.carrier × Icc (-C.width) C.width)
-  regular : ∃ A : SurfaceData X, ∃ hole : Set X,
+/-- An ordered defining germ on the strip extends as a regular framed
+tangle in the ambient face and meets both end faces transversely
+(F l.229–236, 254–262). -/
+abbrev BandRegular (surface : SurfaceData (S.carrier × Icc (-C.width) C.width)) : Prop :=
+    ∃ A : SurfaceData X, ∃ hole : Set X,
     IsFramedSurface A hole ∧ Disjoint hole (Subtype.val '' Set.range C.placeBand) ∧
       Movie.TransverseLevel A cut.f 0 ∧
       (∀ side z, (C.placeBand (C.endInBand side z) : X) ∈ A.carrier →
@@ -111,6 +109,14 @@ structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
           ((mfderiv (𝓡 4) 𝓘(ℝ, E2) A.f x).prod
             ((mfderiv (𝓡 4) 𝓘(ℝ, ℝ) cut.f x).prod (mfderiv (𝓡 4) 𝓘(ℝ, ℝ) S.g x)))) ∧
       surface = A.pullback (fun z => (C.placeBand z : X))
+
+/-- The band datum between its two actual framed, lifted configurations (F l.229–236,
+254–262, 943–965). The ambient extension makes the band a transverse tangle in the
+face. Its boundary reads the entire specified lift on each end. -/
+structure BandTangle {T : ThomModel} (p q : S.LiftedEndpoints T) where
+  /-- The oriented band and its defining normal germ in product coordinates. -/
+  surface : SurfaceData (S.carrier × Icc (-C.width) C.width)
+  regular : C.BandRegular surface
   /-- The Thom trivialization on the full joining strip. -/
   lift : FramedLift T surface
   germ_neg : surface.pullback (C.endInBand .neg) = p.germ
