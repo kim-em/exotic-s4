@@ -283,7 +283,7 @@ def render(inventory, open_prs, revision, date):
         f"Audit of [`{revision[:12]}`](https://github.com/kim-em/exotic-s4/commit/{revision}) and open PRs on {date} UTC.", "",
         "| Standard differential topology input | Source and use | Status |",
         "| --- | --- | --- |",
-        "| [Tubular collar of an embedded surface circle](../ExoticS4/External/DiffTopSurfaceCircle.lean) | [Hirsch, Chapter 4, §5, Theorem 5.2](https://people.dm.unipi.it/benedett/HIRSCH.pdf#page=62), applied in the specified open surface. X 1619–1624. | standard, to be discharged |", "",
+        "| [Normal-line coordinates for an embedded surface circle](../ExoticS4/External/DiffTopSurfaceCircle.lean) | [Martelli, Proposition 4.7.5, p. 130](https://people.cs.dm.unipi.it/martelli/didattica/matematica/2026/Manifolds.pdf#page=138). Used with the proved tubular neighborhood theorem for X 1619–1624. | standard, to be discharged |", "",
         "**UNOWNED proof statements.** " + (", ".join(sorted(unowned)) or "None in this snapshot") + ".", "",
         f"{file_link(locations[HEADLINE], short(HEADLINE))} has the kernel leaves {kernel}. Its direct `sorryAx` sites are {direct}.",
         "The Section 3 hypotheses and standalone C3/C9 admissions below are candidate construction inputs. The admitted joint witness currently hides the construction of its fields from the proof term.", "",
