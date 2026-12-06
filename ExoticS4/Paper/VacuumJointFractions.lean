@@ -123,8 +123,10 @@ variable (S : VacuumSewing G K pin)
 local notation "Hvac" => GComplex.H (S.R.Hom S.pt S.pt)
 local notation "P" => MvPolynomial (ExternalPinWord K.bars × ℤ) ℚ
 
+/-- Composition ring of the localized vacuum (F l.3151–3158). -/
 noncomputable local instance : Ring Hvac := DGCat.cohEndRing S.R S.pt
 
+/-- The pin field acts centrally by scalars on vacuum cohomology (X l.2019–2024). -/
 noncomputable local instance : Algebra k Hvac :=
   Algebra.ofModule
     (fun r x y => by simp only [DGCat.cohEnd_mul, LinearMap.map_smul₂])
@@ -191,6 +193,7 @@ theorem jointTest_class :
 and by the regular vacuum calculation in X l.3161–3170. The compared endomorphism
 and postcomposition cone both live on the actual `S.R`. -/
 structure JointVacuumCone where
+  /-- The image of the degree-zero denominator in the marked localization. -/
   cycle : (S.R.Hom S.pt S.pt).V
   closed : (S.R.Hom S.pt S.pt).d cycle = 0
   degree : cycle ∈ (S.R.Hom S.pt S.pt).deg 0 0
