@@ -69,7 +69,9 @@ polygon, and page identifications (X 2044–2084). -/
 structure SignedFaceSymbols {cut : Cut K.X} {face : FaceTheory k K.o cut T}
     {geo : SweepFaceGeometry face} (W : SweepTheory k face geo)
     (p : geo.geometry.AdaptedPresentation) (A : Type) [CommRing A] where
+  /-- The additive reading in this string ring of the actual signed coefficients at colour `j`. -/
   record : ∀ j, W.coefficientGroup p j →+ A
+  /-- The face relations written in the marked word, colour and Laurent-order variables. -/
   equations : Set (MvPolynomial (geo.Word × Fin geo.geometry.numColors × ℤ) A)
 
 variable {cut : Cut K.X} {face : FaceTheory k K.o cut T} {geo : SweepFaceGeometry face}
@@ -115,7 +117,9 @@ The inverse and regularity refer to the *same signed coefficient* at the
 specified cut and colour. The geometric inputs on the coefficient module
 are the local nilpotence of the four sets of equations and the inverse action. -/
 structure SignedFourFaces (x : S.localized.Obj) (A : Type) [CommRing A] where
+  /-- The signed symbols of the placed exterior cut. -/
   exterior : SignedFaceSymbols (K := K) E (S.presentation x).1 A
+  /-- The signed symbols of each Heegaard page at the same geometric tuple. -/
   page : ∀ j, SignedFaceSymbols (K := K) (B j) ((S.presentation x).2 j) A
 
 variable {E B}
@@ -134,9 +138,11 @@ sets of equations. The exponent uses this very vertex's width. -/
 structure SignedStringAt (x : S.localized.Obj) (site : S.WidthSite) (A : Type)
     [CommRing A] (H : ModuleCat.{0} A) (E : SweepTheory k F Y)
     (B : ∀ j, SweepTheory k (P.face j) (P.geometry j)) where
+  /-- The four readings at this vertex, all valued in the same coefficient ring. -/
   faces : SignedFourFaces E B x A
   exterior : ∀ r ∈ faces.exterior.ideal, ∀ z : H, ∃ d : ℕ, r ^ d • z = 0
   pages : ∀ j, ∀ r ∈ (faces.page j).ideal, ∀ z : H, ∃ d : ℕ, r ^ d • z = 0
+  /-- The symbol of the inverse to the shifted leading arrow at the selected site. -/
   inverse : A
   inverseAction : ∀ z : H, (faces.collar site (-(S.widthTuple x site : ℤ)) * inverse - 1) • z = 0
   regular : ∀ q : PrimeSpectrum A, faces.exterior.ideal ≤ q.asIdeal →
@@ -148,10 +154,14 @@ a new marked vertex and the signed geometric realizations there. An old-only
 string requires no choice of a new vertex when its coefficient vanishes. -/
 structure SignedWidthStrings {n : ℕ} (V : S.GeometricWidthQuotient n) (site : S.WidthSite)
     (E : SweepTheory k F Y) (B : ∀ j, SweepTheory k (P.face j) (P.geometry j)) where
+  /-- The symbol category of the relative bar on the graded quotient generators (F 3022–3033). -/
   symbols : DGCat k
+  /-- The symbol functor into the cohomology category of the enhanced quotient. -/
   realization : DGFunctor symbols V.target.cohomologyCategory
   coversObjects : Function.Surjective realization.obj
+  /-- The commutative ring of symbols for one fixed object string. -/
   ring : ∀ i : ℕ, (Fin (i+1) → symbols.Obj) → CommRingCat.{0}
+  /-- The cohomology module of the corresponding derived string coefficient. -/
   coefficient : ∀ i s, ModuleCat.{0} (ring i s)
   /-- Class maps from the fixed strings to the actual iterated relative term. -/
   includeString : ∀ i s, coefficient i s →+
