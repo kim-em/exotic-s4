@@ -31,6 +31,11 @@ Section 6 lists what does not yet hold up.
   the cohomology of a two-sided derived tensor product, there are a string and a common point
   `q` with `q ∩ S ⊆ p`. Note the direction: a polynomial relation that holds at `q` holds at
   `p`, and an element outside `p` is outside `q`. An element of `p` need not lie in `q`.
+  At F l.3014–3017 this is the derived coefficient-linear coend. Resolve the negative cap
+  by the free ground-field bar before balancing over the middle category and its scalars.
+  Keep the first length filtration on the ground-field bar. The comparison preserves strict
+  exterior actions. For the geometric sewing, the filtered lifts of the exterior symbols
+  and the derived diagonal terms of the second bar still have to be supplied.
 * **Denominators** (X l.2003-2024, F l.3113-3147), individual test: all elements of `S_l` of
   degree zero that are polynomials in the `a_{g,n}`, `g` *external*, with nonzero value under
   `a_{g,0} ↦ p_g`, `a_{g,n} ↦ 0` (`n ≠ 0`), where `p_g` is the squared trace of `g` at the pin.

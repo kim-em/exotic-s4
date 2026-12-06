@@ -24,7 +24,7 @@ variable {C A : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift
   [Category* A] [Abelian A] (F : C ⥤ A) [F.IsHomological]
 
 /-- The only possible nonzero cohomology of the augmented object has degree zero. -/
-def FiberInDegreeZero : ObjectProperty C :=
+@[expose] def FiberInDegreeZero : ObjectProperty C :=
   fun X => ∀ n : ℤ, n ≠ 0 → IsZero (F.obj (X⟦n⟧))
 
 variable {P : ObjectProperty C}
