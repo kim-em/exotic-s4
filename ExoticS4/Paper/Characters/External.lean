@@ -4,6 +4,7 @@ import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.Longitude
 import ExoticS4.Paper.Characters.QuarticFiber
+import ExoticS4.Paper.Characters.TranscendentalDensity
 
 /-!
 # Inputs of Section 3 from algebraic geometry and finite group theory
@@ -14,14 +15,15 @@ revision pinned by this repository: there is no Lang–Weil estimate, no theory 
 surfaces, of the geometric genus or of uniruledness, no genus of a curve over a general field, no
 classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL₂(q)`).
 
-The longitude nonvanishing theorem below follows from the explicit point in `Longitude.lean`.
-The five other results in the table are external inputs.
+The explicit point in `Longitude.lean` gives longitude nonvanishing. The density proof uses
+the torus interpolation argument in `TranscendentalDensity.lean`. The other four results in
+the table are external inputs.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
 | `matchingSurface_not_uniruled` | Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)] | 1236–1255 |
 | `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
-| `zariski_dense_SL2` | algebraic subgroups of `SL₂` | 1200–1205 |
+| `zariski_dense_SL2` | torus interpolation in `TranscendentalDensity.lean` | 1195–1207 |
 | `lang_weil` | Lang–Weil [40] | 1538–1541 |
 | `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
 | `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
@@ -29,7 +31,7 @@ The five other results in the table are external inputs.
 Each statement is a *derived* form: it is the consequence that the paper draws from the cited
 theorem, phrased in elementary terms, because the objects of the cited theorem (genus, elliptic
 surface, uniruled) cannot be stated with Mathlib as it stands. The docstrings record how each
-form follows from the cited source. These derivations have been checked only on paper.
+form follows from the cited source. The derivations for admitted results are given on paper.
 
 The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
 lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
@@ -161,7 +163,7 @@ theorem longitude_trace_ne {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℤ}
   exact ⟨u, v, htr, hrel, hirr, hpow m hm⟩
 
 open Matrix in
-/-- **External (classification of the algebraic subgroups of `SL₂`); paper lines 1200–1205.**
+/-- **Algebraic subgroup density in `SL₂` (X l.1195–1207).**
 
 Paper: "An infinite proper algebraic subgroup of `SL₂` preserving no line normalizes a torus.
 Its connected component is solvable, and if it has unipotent radical the entire group fixes the
@@ -169,8 +171,8 @@ line fixed by that radical. This proves density, also on the generic good reduct
 
 Form stated: over an algebraically closed field, an infinite subgroup of `SL₂(K)` which fixes
 no line and preserves no unordered pair of lines is Zariski dense: a polynomial in the four
-matrix entries vanishing on the subgroup vanishes on `SL₂(K)`. (The Zariski closure of a
-subgroup is an algebraic subgroup; it is infinite, fixes no line and normalizes no torus.) -/
+matrix entries vanishing on the subgroup vanishes on `SL₂(K)`. The proof takes a
+large cyclic subgroup in a split torus and applies the torus density criterion. -/
 theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
     (G : Subgroup (SpecialLinearGroup (Fin 2) K)) (hinf : Infinite G)
     (hline : ¬ ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : K, g.val *ᵥ v = c • v)
@@ -179,8 +181,9 @@ theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
         ((∃ c : K, g.val *ᵥ v = c • w) ∧ ∃ c : K, g.val *ᵥ w = c • v))
     (P : MvPolynomial (Fin 2 × Fin 2) K)
     (hP : ∀ g ∈ G, MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
-    (A : SpecialLinearGroup (Fin 2) K) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 := by
-  sorry
+    (A : SpecialLinearGroup (Fin 2) K) : MvPolynomial.eval (fun ij => A.val ij.1 ij.2) P = 0 :=
+  letI := hinf
+  TranscendentalDensity.zariski_dense_of_infinite G hline hpair P hP A
 
 /-! ### Finite fields: point counts and subgroups of `SL₂` -/
 
