@@ -67,7 +67,9 @@ theorem smooth_normal {q : ℝ × ℝ → ℝ} (hq : ContDiff ℝ ∞ q) (s : �
     ContDiff ℝ ∞ (normal q s) := by
   fun_prop [normal]
 
-private theorem surjective_fderiv_tubeNormal
+/-- The second inverse coordinate of a framed graph tube is a submersion
+(F l.596–598). -/
+theorem surjective_fderiv_tubeNormal
     (τ : ((ℝ × ℝ) × (ℝ × ℝ)) ≃ₘ[ℝ] Ambient) (z : Ambient) :
     Surjective (fderiv ℝ (fun w => (τ.symm w).2) z) := by
   let p := τ.symm z
@@ -105,7 +107,10 @@ theorem normal_eq_zero_iff {q : ℝ × ℝ → ℝ} (hq : ContDiff ℝ ∞ q)
     exact congrArg Prod.snd ((EquivLike.injective (tube hq s))
       ((tube_zero hq s w).trans hw)).symm
 
-private theorem exists_supportedDisplacement {field : Ambient → Ambient}
+/-- A sufficiently small multiple of a smooth ambient displacement agrees on
+a prescribed compact core with a motion supported in the allowed open set
+(F l.596–598). -/
+theorem exists_supportedDisplacement {field : Ambient → Ambient}
     (hfield : ContDiff ℝ ∞ field) {A U : Set Ambient} (hA : IsCompact A)
     (hU : IsOpen U) (hAU : A ∩ tsupport field ⊆ U) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ s : ℝ, ‖s‖ < ε →
