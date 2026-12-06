@@ -840,6 +840,7 @@ import ExoticS4.Paper.Manifold.UnknotBarMarking
 import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.Page
 import ExoticS4.Paper.PageEstimate.Braid
+import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.Framing
 import ExoticS4.Paper.PageEstimate.Geometry
 import ExoticS4.Paper.PageEstimate.MarkedHom
