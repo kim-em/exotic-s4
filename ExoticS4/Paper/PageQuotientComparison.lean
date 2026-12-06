@@ -143,7 +143,7 @@ def geometricQuotientComparison :=
 /-- On every ordinary object and arrow the completed comparison restricts
 to the original geometric functor, up to a specified natural isomorphism
 (F 3151–3158). -/
-def geometricQuotientComparison_fac :
+def geometricQuotientComparisonFac :
     C.pageQuotientFunctor ⋙ C.geometricQuotientComparison ≅
       C.loc.perverseFiniteFunctor ⋙ Idempotents.toKaroubi _ :=
   let W := (thick C.denominatorCones).trW
