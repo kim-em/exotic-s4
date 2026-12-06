@@ -1,4 +1,6 @@
 import ExoticS4.Paper.Manifold.AEndExteriorMarking
+import ExoticS4.Paper.Manifold.BarSelfTransport
+import ExoticS4.Paper.Manifold.SeamBarCollars
 import ExoticS4.Paper.Manifold.StationarySections
 
 /-!
@@ -471,5 +473,72 @@ theorem stationaryMidpointZ_tableOne (α : Path oBase (stationaryMidpointStart 1
   rw [h, Path.map_trans, ← Path.map_symm, Path.map_trans, oLoopClass_trans, oLoopClass_symm, oLoopClass_trans,
     hz, hb, hc, tableOneCoreImages.2.2.2.2.2.2.2.2.1]
   simp [oLoopX9Candidate]
+
+open BarPantsCollar BarAttachment
+
+private abbrev OuterProduct := Circle × (MidRadius × BundleBasePants)
+
+private def outerProductInCore : C(OuterProduct, OSpace) :=
+  (midInCore 1).comp ⟨fun p ↦ ((p.1, p.2.1), p.2.2), by fun_prop⟩
+
+private def outerCollarPoint (p : Domain) : OuterProduct :=
+  (p.1, ⟨fiberSeamRadius p.2.1 p.2.2, fiberSeamRadius_pos p.2.1.property _,
+    by linarith [fiberSeamRadius_lt_bound p.2.1.property p.2.2, pantsTaper_lt_one p.2.1]⟩, p.2.1)
+
+private theorem outerProduct_fiber_apply (p : Domain) (t : I) :
+    outerProductInCore (circleFiberAt (outerCollarPoint p) t) =
+      seamInCore barTwelveSeamPair 1 (circleFiberAt p t) := by
+  change seamTwoChart.symm (_, _) = seamTwoChart.symm (seamTwoParam (circleFiberAt p t))
+  rw [seamTwoParam_apply]
+  apply congrArg seamTwoChart.symm
+  refine Prod.ext ?_ rfl
+  change ((fiberSeamRadius p.2.1 p.2.2 : ℂ) * (↑(Circle.expLoop t * p.1) : ℂ))⁻¹ = _
+  simp [seamTwoCoord, circleFiberAt, mul_inv_rev, mul_comm]
+
+private theorem basedClass_of_pointwise {x y : OSpace} (α : Path oBase x) (β : Path oBase y)
+    {γ : Path x x} {δ : Path y y} (h : ∀ t, γ t = δ t) :
+    oLoopClass (basedLoop α γ) = oLoopClass (basedLoop β δ) := by
+  have hxy := γ.source.symm.trans ((h 0).trans δ.source)
+  subst y
+  rw [show γ = δ from Path.ext (funext h)]
+  exact oLoopClass_based_independent _ _ _
+
+/-- Every positive circle fiber of the actual seam-2 collar represents row 2 of
+Table 1 in the core, with any path from the global basepoint (X l.571–595, 800–839). -/
+theorem seamTwo_regularFiber_tableOne (p : Domain) (α : Path oBase (seamInCore barTwelveSeamPair 1 p)) :
+    oLoopClass (basedLoop α ((circleFiberAt p).map (seamInCore barTwelveSeamPair 1).continuous)) =
+      tableOneImage 2 := by
+  let : PathConnectedSpace BundleBasePants := pantsPathConnected
+  let : PathConnectedSpace MidRadius := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Ioo (𝕜 := ℝ) (0 : ℝ) (1 / 5)).isPathConnected ⟨1 / 6, by norm_num⟩)
+  let ref : OuterProduct := ((markedFiber 1).1, (markedFiber 1).2, projectedBasepoint)
+  let τ : Path ref (outerCollarPoint p) := PathConnectedSpace.somePath _ _
+  let f := outerProductInCore
+  let β : Path oBase (f ref) :=
+    (fixedHoleZTail.map bundleInclusion.continuous).cast rfl (midMark_apply 1)
+  let m := (fibA enclosingCircle enclosingCircle_notMem wUL_mem).symm
+  have transport := congrArg (PathGroup.map f ref) (conjPath_circleFiberAt τ)
+  rw [PathGroup.map_conjPath, PathGroup.map_pathClass, PathGroup.map_pathClass] at transport
+  have basedTransport := congrArg (PathGroup.conjPath β) transport
+  rw [← PathGroup.conjPath_trans, PathGroup.conjPath_pathClass, PathGroup.conjPath_pathClass] at basedTransport
+  calc
+    _ = oLoopClass (basedLoop (β.trans (τ.map f.continuous))
+        ((circleFiberAt (outerCollarPoint p)).map f.continuous)) :=
+      basedClass_of_pointwise _ _ (fun t ↦ (outerProduct_fiber_apply p t).symm)
+    _ = oLoopClass (basedLoop β ((circleFiberAt ref).map f.continuous)) :=
+      congrArg (fun g ↦ (ospaceHurewicz g).toAdd) basedTransport
+    _ = oLoopClass (basedLoop (fixedHoleZTail.map bundleInclusion.continuous)
+        (m.map bundleInclusion.continuous)) := by
+      apply basedClass_of_pointwise
+      intro t
+      refine Eq.trans ?_ (midMeridian_apply 1 t)
+      change midInCore 1 ((Circle.expLoop t * (markedFiber 1).1, _), _) =
+        midInCore 1 (((markedFiber 1).1 * Circle.expLoop t, _), _)
+      rw [mul_comm]
+      rfl
+    _ = oLoopClass oLoopZ := by
+      rw [← path_map_basedLoop fixedHoleZTail m bundleInclusion]
+      exact coreClass_of_bundle_homotopy (basedLoop_symm fixedHoleZTail _)
+    _ = _ := tableOneCoreImages.2.2.1.symm
 
 end ExoticS4.KnotBar
