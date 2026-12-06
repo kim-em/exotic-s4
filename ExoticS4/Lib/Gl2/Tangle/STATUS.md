@@ -295,7 +295,7 @@ The audit concerns the actual current clips, not inferred geometric completeness
 | MM4 | Same-site R2 removal/insertion uses one exact bigon. Retained-cut bending and contraction are explicitly specified; they do not identify a different event placement. |
 | MM5 | Fixed braid words avoid recuts for the named R3/inverse formal clips. No evaluator/comparison or general planar-variant proof is supplied by these clips. |
 | MM6 | No full clip: overlapping R2/R3 placements and common intermediate scenes still need construction; net R2 count zero does not eliminate this obligation. |
-| MM7 | Essential recuts exposed by #299. #312 gives concrete returning-arc programs, exact e2 vertex tables and e3; e1/e2 chain assembly, actual geometric paths and the two-entry composite test remain. |
+| MM7 | #339 proves e1/e2 signed chain assembly and the complete two-entry test for the #312 candidate: the actual raw composite is exactly minus identity. Geometric orientation/normalization and actual framed paths remain; no positive certificate. |
 | MM8 | No full clip: the curl/R2/R3 placements require common presentations and witnesses; the event word's balanced R2 count proves no sufficiency. |
 | MM9 | Only local R2 coefficients/bent tests are proved. The overlapping one-/three-crossing presentations and their recuts remain; a same-site round trip is not this move. |
 | MM10 | No full eight-R3 clip. Six-crossing/four-strand intermediate scenes and all placement cylinders remain; a braid-only equivalence is insufficient. |
@@ -312,10 +312,11 @@ subdivisions on the first curl's true returning arc, followed by
 quantum offset +1 (`returningRecut`, `first_vertex`, `second_vertex`). The second
 R1 target has exactly the retained-left-cut antiparallel bigon vertices
 (`e2_vertex`). The final shifted matching equals the initial strand
-(`final_complex`, constructed `e3`). These verified finite tables are progress
-beyond #299's unspecified e1/e2 input, but not their chain-square assembly or a
-full movie. Neither MM7 nor MM9 is DONE, and #256/#269's homotopy tests are not
-claimed to have been applied to an unconstructed clip.
+(`final_complex`, constructed `e3`). #339 now assembles e1/e2 against the actual
+signed differentials and evaluates the raw composite. Both entries are −1; the
+complete #269 strand test proves exact minus identity. This candidate is not a
+positive MM7 certificate. Actual oriented normalization and framed paths remain;
+MM9's three-crossing overlap is still unconstructed. See `MM7-phase.md`.
 
 No new admission or axiom is introduced. The generic `CubeRecut.edge` and GM
 geometric witness are explicit input obligations; the crossing subdivision
@@ -832,6 +833,15 @@ time directions have integral coordinate +1. Its `framed_comparison` takes the t
 signed transport equations from the red-completion evaluator described in R10c as
 explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
+`Movie/MM12Certificate.lean` recuts both signed closed crossings to the actual MM12
+diagrams. The computed cylinders use the same arc relabelling at both resolutions
+and commute with the saddle edge. The existing closed R1 contractions now reduce
+both undotted comparisons and the decorated negative comparison to integral cup
+or cap Hom lines. `Movie/CircleHom.lean` derives these lines from the matching
+normal form and circle splitting. The reduced coordinates agree for the undotted
+clips and for the explicitly corrected decorated clips. The algebraic dual
+preserves that correction; the signed geometric event comparison is still open.
+
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
 exactly as chain maps and hence up to homotopy, and extend through every
@@ -869,14 +879,11 @@ boundary is reglued before closure, so the R2 survivor is an interval **plus a
 circle**, with explicit cylinders from `curlCore.circleObject`. The four-term
 bigons contract using the original R2 maps. `reduced_down` and `reduced_up` prove
 exact cup/cap formulas, and the placed clips are exactly compatible across their
-computed R2-induced `endpointComparison`. That equivalence has not been identified
-with MM14's geometric planar cylinder, so it is not used to declare the whole move
-proved. The integral certificate inputs are exactly
-`(curlCore.shiftBy 1 ⟶ curlCore.circleObject) ≃ₗ[k] k`, sending `circleCup` to 1,
-and `(curlCore.circleObject ⟶ curlCore.shiftBy (-1)) ≃ₗ[k] k`, sending `circleCap`
-to 1. These are visible inputs to the coordinate-one tests, not asserted instances.
-An endomorphism coordinate for an arbitrary exterior or circle is not substituted.
-No ETW normalization is inferred from these R2 cancellation tests.
+computed R2-induced `endpointComparison`. `Movie/CircleHom.lean` identifies the
+reduced Hom modules with the integral cup and cap lines on the core interval.
+`down_integral_one` and `up_integral_one` prove coordinate +1 on all eight clips.
+The identification of the computed equivalence with MM14's actual geometric
+planar cylinder and agreement with the signed oriented evaluator remain open.
 
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
@@ -884,7 +891,7 @@ The remaining assigned Figure 13 comparisons have these actual clip shapes:
 | --- | --- |
 | K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Both closed-core decorated standard R1 formulas and the negative decorated birth clips are proved; the latter have raw coefficients +1/-1 and agree after an explicit minus-one correction. Positive decorated reverse clips, the final bare-coordinate standard-event identification, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
-| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. Its identification with the geometric planar cylinder, the normalized integral cup/cap Hom coordinates, and oriented ETW comparison remain open. |
+| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. The integral cup and cap coordinates are +1. The geometric planar cylinder and oriented ETW comparison remain open. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
 
 Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
