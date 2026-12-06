@@ -1,17 +1,15 @@
 module
 
 public import ExoticS4.Lib.Algebra.Trace
+public import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 
 /-!
-# Rational curves on the double-twist character curve (scaffolding)
+# Rational curves on the double-twist character curve
 
-The one external input of Section 3.2 of "Exotic four-spheres detected by Khovanov homology":
-the genus of the character curve of the double-twist knots `D(n) = J(4, 2n)`.
-
-* `DoubleTwist.rational_constant` is stated with proof `sorry`. It is the consequence that the
-  paper draws from Macasieb–Petersen–van Luijk [36, Theorem 1.1] (paper lines 1068–1078), for
-  both signs `n = ±2p`. Mathlib has no genus of a curve, so the cited theorem itself cannot be
-  stated.
+* `DoubleTwist.rational_constant` proves constancy of rational families of irreducible
+  characters for both signs `n = ±2p`. The paper deduces this from Macasieb–Petersen–van Luijk
+  [36, Theorem 1.1] (lines 1068–1078). Here the squarefree model of (3.4) has positive genus
+  by TauCeti's hyperelliptic genus formula. Lüroth's theorem excludes a nonconstant family.
 * `chebS_eq` identifies the `ℕ`-indexed `chebS` of `ExoticS4.Lib.Algebra.Trace` with Mathlib's
   `Polynomial.Chebyshev.S`.
 * `doubleTwistCurve_rational_constant` and `doubleTwistCurve_rational_constant_neg` are proved
@@ -24,7 +22,7 @@ open Polynomial
 
 namespace ExoticS4.Characters.DoubleTwist
 
-/-- **External (Macasieb–Petersen–van Luijk [36, Theorem 1.1]); paper lines 1068–1078, 1282.**
+/-- **Constancy of rational families, paper lines 1068–1078, 1282.**
 
 Paper: "In characteristic zero the curve in `(s, y_t)` is geometrically irreducible and its smooth
 projective model has genus `|n| - 1`. […] Since `|n| ≥ 10`, a map from an open rational curve to
@@ -45,7 +43,10 @@ theorem rational_constant {k : Type*} [Field k] [IsAlgClosed k] [CharZero k] {p 
       (Chebyshev.S (RatFunc k) (n - 1)).eval s * (1 - t * (t - 1) * (t + 2 - c2)))
     (hd : (t - 2) * (t + 2 - c2) ≠ 0) :
     ∃ s₀ t₀ c₀ : k, s = RatFunc.C s₀ ∧ t = RatFunc.C t₀ ∧ c2 = RatFunc.C c₀ := by
-  sorry
+  apply rational_constant_of_natAbs _ h32 h33 hd
+  have hsize : 5 ≤ 2 * p := by simpa [two_mul] using Nat.add_le_add hp5 hp.pos.le
+  rcases hn with rfl | rfl <;> simpa only [Int.natAbs_neg, Int.natAbs_mul, Int.natAbs_natCast,
+    show (2 : ℤ).natAbs = 2 by decide] using hsize
 
 end ExoticS4.Characters.DoubleTwist
 
