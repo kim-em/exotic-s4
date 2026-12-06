@@ -1,8 +1,10 @@
 /-
 Concrete satellite knot-bar groups and the `BarGroups` instance for `K(p₁), K(p₂)`.
 -/
-import ExoticS4.Paper.Manifold.SatelliteLink
-import ExoticS4.Paper.Construction
+module
+
+public import ExoticS4.Paper.Manifold.SatelliteLink
+public import ExoticS4.Paper.Construction
 
 /-!
 # Concrete satellite bar groups
@@ -28,6 +30,8 @@ No geometric 3-manifold comparison with a smooth link or torus-knot exterior is 
 these declarations certify the complete constituent and amalgamated group structure used by
 Theorem 2.2, Proposition 2.3, and Section 3.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
