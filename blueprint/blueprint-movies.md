@@ -719,3 +719,42 @@ statement through the actual-filling adapter, retaining dependent labels, chart
 collars, full framed germs and the terminal reindexing/germ comparison. No sorry or
 new axiom occurs in this proof. This closes GM.6a, while GM.6b's substitution/pasting
 and the remaining movie-realization/completeness obligations stay separate.
+
+### GM.1j relative smoothing and source displacement stability
+
+`RelativeSmoothing.lean` proves `exists_relativeSmoothApproximation`: a vector-valued
+`C^N` map smooth on an open neighbourhood of a compact protected set has smooth
+approximants in every weak Whitney neighbourhood, agreeing on an entire open
+neighbourhood of that set. At `N = 1`, this controls coordinate first derivatives.
+A smooth cutoff and a continuous affine gluing operator construct the relative
+approximant from TauCeti's density theorem; it is not an approximation certificate
+supplied as input. Piecewise linear polygons are not `C^1` inputs.
+
+`LinkStability.lean` proves a source-level criterion for a compact embedded
+boundaryless manifold `f : M → V`: if a smooth displacement `u` has
+`‖u x - u y‖ ≤ c * ‖f x - f y‖` on every chord and
+`‖du x v‖ ≤ c * ‖df x v‖` on every tangent vector, with `c < 1`, then
+`f + t • u` is a smooth embedding for every `‖t‖ ≤ 1`. The constructed
+`linkDisplacementIsotopy` is jointly smooth and uses this literal formula. A
+quantitative distance margin from the moving closed support to a closed
+protected ambient set gives a compactly supported relative ambient diffeotopy,
+with the same path after `smoothTransition`. Mixed-component chords are included.
+
+`LinkExtensionStability.lean` constructs a compactly supported ambient extension
+of any smooth source displacement whose closed support image avoids a closed
+protected ambient set. It agrees on the whole source and has topological support
+in the complement of the protected set. A compact-support derivative bound gives
+an ambient Lipschitz constant `L`; every scalar amplitude with
+`‖a‖ < 1 / (L + 1)` is realized by a constructed compactly supported ambient
+diffeotopy fixing the protected set and ending exactly at `f + a • u`.
+The extension, `L`, and the positive amplitude threshold are conclusions.
+
+These are analytic leaves of F l.582–586 and 596–601, not completion of GM.1.
+In particular, we still need a *single* finite-atlas `C^1` neighbourhood enforcing
+the chord/tangent criterion for all perturbations, a simultaneous relative rounding
+of sufficiently fine polygons, its connection to the actual framed spherical links,
+and full ordered-germ/framing comparison. A positive interval for each fixed smooth
+displacement does not establish that uniform neighbourhood theorem. The frozen
+local event targets (including MM7 and actual planar-isotopy/recut paths) remain
+unconstructed. S8's 5-jet and closed-collar constraints are unchanged. No assertion
+in F l.582–601 is refuted by these remaining proof gaps.
