@@ -10,10 +10,11 @@ presentation of `π₁` of the exterior `W`, derive `Pi1.BarTransport`, hence `�
 **Nothing in `Paper/Construction.lean` has been replaced yet.** What exists is the gluing
 foundation, the bundle of four-holed spheres over the pair of pants as a glued Hausdorff smooth
 manifold (`BundleSpace`), its corner filling `OSpace` = `O°` (also a Hausdorff smooth manifold), an algebraic cross-check
-model of `O°`, and the torus-linear maps. Four stationary seam collars, the half-turn seam 6
-collar, and four local slots are constructed. The seam 7 rotating product chart and its exceptional corner rotation, including
-the local section 11 and meridian, are also constructed. The remaining full seam collars,
-global geometric Table 1 markings, bars, caps, the closed manifold and the topology (`π₁`, `χ`) remain open.
+model of `O°`, and the torus-linear maps. Lean constructs the collars for seams 0, 1, 2,
+4, 5, 6 and 7 and the eleven local slots. T3 gives the framed seam 3 collar in the actual
+A end, with the exact slit return and slot projections checked in Lean. The global A-end
+chart and geometric Table 1 homology comparison remain open in Lean. The assembled
+exterior, closed manifold and its topology (`π₁`, `χ`) remain open.
 
 **Decision (coordinator, 2026-12-05): Route B.** `O°` is built from product blocks; `Core.lean`
 is kept as a cross-check only.
@@ -199,23 +200,30 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
 
 ### Steps
 
-1. **Blocks and seam charts** (bundle and corner done: `OSpace`; collars for seams 1, 2, 4, 5 and 6 done). The bundle is
+1. **Blocks and seam charts** (bundle, corner, seven seam collars and eleven slots constructed).
+   The bundle is
    `BundleSpace` (two blocks; the twists are explicit cutoff rotations `twist`, whose inverses
    are exact, so no chart interpolation is needed). In block coordinates the holes are fixed, so
    the regions near the holes over the whole base, and the inner and outer parts of the fiber
    over the ends of the base, are literal products, and the node annuli carry the twist as
    `(r, θ - θ₀ ρ(r) t, t)`. The corner block `S¹ × D² × I` with meridian `x₇ + 2x₀` is glued
    by a `monomial` chart to the product region `{f near q} × {w near 1}` (which lies across both
-   blocks: `OpenGlue.partialHomeomorph`), giving `O°`. What remains is for each seam `i` its product
-   chart `S¹ × Pᵢ × (0, 1)` with the leg sections of Table 1. Each seam should come with the Lean
-   statement of its row of Table 1 (sections and Euler number), since a wrong twist produces a
-   different manifold. `SeamData.lean` now states every row integrally (`tableOne`), together
+   blocks: `OpenGlue.partialHomeomorph`), giving `O°`. Table 1 compares the three oriented sections
+   of each product seam `S¹ × Pᵢ × (0, 1)` after removing the exceptional fibers.
+   `SeamData.lean` states every row integrally (`tableOne`), together
    with midpoint and exceptional-meridian identities and the local Euler relation. These are
    proved in free lattices; the identification with geometric seam classes is still to be built.
    `StationarySeams.lean` constructs smooth charts across both bundle blocks and into `OSpace`:
    `seamOneChart` has target `{0 < |f−3| < 1/4} × (ℂ ∖ {0,1})`, and `seamTwoChart` has target
    `{5 < |f|} × (ℂ ∖ {0,1})`. Both directions are proved smooth, and corner filling is proved
    to preserve their exact targets. These are the annulus-times-pants collars for seams 1 and 2.
+   `StationarySections.lean` constructs all six marked paths for rows 1 and 2 of
+   Table 1 (X l.525–535, 580–595). The A paths agree pointwise with the midpoint
+   tracks `x₈` and `x₉` at the R12 marks. The B and C paths are the positive base
+   circles in the four named inner slots. The measured fiber degrees in A, B, C
+   order are `(1,0,0)`, and the degrees about the two base punctures are
+   `(−1,1,0)` and `(−1,0,1)`. This computes the relative Euler sums
+   `e₁=e₂=1` in the actual stationary charts.
    `BaseEndSeams.lean` constructs charts for seams 4 and 5 across both slit blocks and into
    `OSpace`, with smoothness both ways. Their exact targets are respectively
    `{f ∉ punctures, 2 < |f|} × {0 < |w| < 1/4}` and
@@ -334,8 +342,6 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    proves the slit transitions and conjugated return equation, and `AEndSections.lean`
    proves the fixed-slot orbit projection formula on the actual paths. Formalization of
    the ambient framed isotopy and global seam 3 collar remains open.
-   The exchanged-hole collar still needs global coordinate descent and extension through
-   the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
    Open bars
    `S¹ × N` with `N` an open three-manifold: `Σ₁,₁° × (0, 1)` for
@@ -467,9 +473,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    the global smooth solid-torus matching diffeomorphism
    `cableCoreDiffeo : seamSixCoreBlock ≃ₘ fillBlock` across both order-two cores (`z = 0` and
    `α = 0`), proving `x₆ ↦ -x₇`, `x₁₀ ↦ x₁₁ - x₇`, `2x₁₀ - x₆ ↦ 2x₁₁ - x₇`, positive-real
-   orbit scaling `z²/w ↦ α²β`, and disjointness in `OSpace`. (Note: in `Corner.lean`, `fillSet`
-   truncates `1/2 < ‖β‖ < 2` rather than `{‖α‖ < 1/4, β ≠ 0, ‖α²β‖ < 1/8}` as in `Core.lean`,
-   so full global seam-0 and seam-7 end collars will need `fillSet` widened at `α = 0`.)
+   orbit scaling `z²/w ↦ α²β`, and disjointness in `OSpace`. The full seam 0 and 7 charts
+   above use the original `fillSet` bounds via their radial coordinate changes.
    None of these new files contains `sorry` or a new axiom.
 3. **Caps and the closed manifold** (cap attachments proved from marked exterior charts).
    `PolygonCircuits.lean` uses `monomial_mul` and `polygon_monodromy` to prove that
