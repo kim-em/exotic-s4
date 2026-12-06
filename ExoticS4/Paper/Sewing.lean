@@ -68,7 +68,9 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   `W^ini` is an equivalence, preserving the empty tuple and insertions away from the cuts."
 
   Only the case of one colour over a field of characteristic zero with the joint rational
-  denominator test is recorded. The precise statement, the inputs it needs from paper F, and
+  denominator test is recorded. The F:5.1 support input uses the derived
+  coefficient pairing as in `MarkedInitialSewing.Wini_derivedCapTensor`
+  (F l.3014–3017). The precise statement, the inputs it needs from paper F, and
   written proofs of the quotient-persistence step (X l.2221-2245) and the realization step
   (X l.2130-2138) are in `blueprint/sec5-6.md`; the algebraic steps are proved in
   `ExoticS4/Lib/Algebra/Support.lean`. -/
