@@ -484,6 +484,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 ### Part III (X Sections 7-10)
 
+III.10 relative cochains for split Lie quotients: in-progress (arcA).
+
 The III.10 weight stabilization and finite-jet colimit passage are proved.
 The rank-two conclusion still requires the finite equivariant comparison of Step B.
 III.10 Step B has a natural all-degree comparison on finite polynomial Hopf algebras (arcA #415). The restriction to invariant weight complexes is open.
