@@ -1129,6 +1129,7 @@ import ExoticS4.Paper.Characters.ExternalPoles
 import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
+import ExoticS4.Paper.Characters.FreePairConstancy
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.GaussVariable
 import ExoticS4.Paper.Characters.Generic
