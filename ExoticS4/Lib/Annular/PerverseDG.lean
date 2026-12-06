@@ -193,6 +193,49 @@ def homOfZeroCycle {a b : C.Obj} (u : (C.Hom a b).V) (du : (C.Hom a b).d u = 0)
     rw [homCochain_d]
     exact Subtype.ext ((congrArg (fun x => B.shift.negOnePow • x) du).trans (smul_zero _))))
 
+/-- Equality of ordinary neutral cohomology classes survives every internal
+translate. A homogeneous primitive of the difference must be multiplied by
+the inverse shift sign (F 302–310, 3151–3153). -/
+theorem homOfZeroCycle_congr {a b : C.Obj} {x y : (C.Hom a b).V}
+    (hx : (C.Hom a b).d x = 0) (hy : (C.Hom a b).d y = 0)
+    (hxd : x ∈ (C.Hom a b).deg 0 0) (hyd : y ∈ (C.Hom a b).deg 0 0)
+    (he : (C.Hom a b).cls x hx = (C.Hom a b).cls y hy) (q : ℤ) :
+    homOfZeroCycle x hx hxd q = homOfZeroCycle y hy hyd q :=
+  let E := C.Hom a b
+  let A : InternalTranslate C := ⟨a, q⟩
+  let B : InternalTranslate C := ⟨b, q⟩
+  have hb : ∃ z, E.d z = x - y := (Submodule.Quotient.eq _).mp he
+  let ⟨z, hz⟩ := hb
+  let ⟨l, hl, hdl⟩ := E.exists_primitive_of_mem_deg (Submodule.sub_mem _ hxd hyd) z hz
+  let f : component A B (-1) := q.negOnePow⁻¹ • ⟨l, by simpa [component, A, B] using hl⟩
+  (DGHomotopyCategory.homOf_eq_iff k _ _).2 ((mem_dgBoundaries k).2 ⟨f, by
+    rw [(dgData C).dgDifferential_toDGCategory]
+    exact Subtype.ext ((homCochain_d_value A B (n := -1) (m := 0) (by decide) f).trans
+      (show q.negOnePow • E.d (q.negOnePow⁻¹ • l) = x - y from
+        (congrArg (q.negOnePow • ·) (show E.d (q.negOnePow⁻¹ • l) = q.negOnePow⁻¹ • E.d l
+          by simp only [Units.smul_def, map_zsmul])).trans
+          (by rw [smul_smul, mul_inv_cancel, one_smul, hdl])))⟩)
+
+/-- The translated ordinary identity represents the identity morphism
+(F 302–310, 3151–3153). -/
+theorem homOfZeroCycle_id (a : C.Obj) (q : ℤ) :
+    homOfZeroCycle (C.id a) (C.id_closed a) (C.id_deg a) q = 𝟙 _ :=
+  (DGHomotopyCategory.homOf_congr k _ _ (by
+    rw [(dgData C).dgId_toDGCategory]; rfl)).trans
+    (DGHomotopyCategory.homOf_dgId k _)
+
+/-- Composition of translated neutral cycles is ordinary dg composition
+with its original sign (F 302–310, 3151–3153). -/
+theorem homOfZeroCycle_comp {a b c : C.Obj} (x : (C.Hom a b).V) (y : (C.Hom b c).V)
+    (hx : (C.Hom a b).d x = 0) (hy : (C.Hom b c).d y = 0)
+    (hxd : x ∈ (C.Hom a b).deg 0 0) (hyd : y ∈ (C.Hom b c).deg 0 0) (q : ℤ) :
+    homOfZeroCycle x hx hxd q ≫ homOfZeroCycle y hy hyd q =
+      homOfZeroCycle (C.compL a b c y x) (by simp [C.d_compL, hx, hy])
+        (C.compL_mem _ _ _ hyd hxd (zero_add _) (zero_add _)) q :=
+  DGHomotopyCategory.homOf_comp_eq_homOf_of_dgComp_eq k _ _ _ (by
+    rw [(dgData C).dgComp_toDGCategory]
+    exact Subtype.ext (by simp [dgData, DGCategoryData.ofKeller, kellerComp]; rfl))
+
 private def mapObject (F : DGFunctor C D) (X : InternalTranslate C) : InternalTranslate D :=
   ⟨F.obj X.base, X.shift⟩
 
@@ -228,6 +271,20 @@ def _root_.ExoticS4.DGCat.DGFunctor.perverseFunctor (F : DGFunctor C D) :
           ((F.map Y.base Z.base).f g) ((F.map X.base Y.base).f f)
       rw [Units.smul_def, Units.smul_def, map_zsmul, C.compL_apply, F.map_comp]
       rfl)
+
+/-- Mapping a neutral cycle in the translated homotopy category agrees with
+the ordinary chain map at each common translate (F 3151–3158). -/
+theorem _root_.ExoticS4.DGCat.DGFunctor.perverseFunctor_map_homOfZeroCycle_isIso
+    (F : DGFunctor C D) {a b : C.Obj} (x : (C.Hom a b).V) (hx : (C.Hom a b).d x = 0)
+    (hdeg : x ∈ (C.Hom a b).deg 0 0) (q : ℤ)
+    (h : IsIso (homOfZeroCycle ((F.map a b).f x)
+      (((F.map a b).comm_apply x).symm.trans (by rw [hx, map_zero]))
+      ((F.map a b).deg_le _ _ hdeg) q)) :
+    IsIso (F.perverseFunctor.mapDGHomotopyCategory.map (homOfZeroCycle x hx hdeg q)) := by
+  unfold homOfZeroCycle at h ⊢
+  erw [EnrichedFunctor.mapDGHomotopyCategory_map_homOf]
+  refine (congrArg IsIso (DGHomotopyCategory.homOf_congr k _ _ ?_)).mpr h
+  exact (EnrichedFunctor.dgMap_apply _ _).trans rfl
 
 /-- The dg functor changes the underlying object and preserves its internal
 translate (X 4325–4329). -/

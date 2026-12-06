@@ -54,9 +54,10 @@ open scoped unitInterval ExoticS4.FramedLift
 
 /-- Compact-open continuity is detected on a finite compact spatial cover
 (F 427–435). The parameter space of the maps may be arbitrary. -/
-private theorem continuous_of_restrictions {ι B U W Z : Type} [Finite ι] [TopologicalSpace B]
-    [TopologicalSpace U] [CompactSpace U] [TopologicalSpace W] [T2Space W] [TopologicalSpace Z]
-    (e : ι → C(U, W)) (cover : ∀ w, ∃ i u, e i u = w) (f : B → C(W, Z))
+theorem continuous_of_compact_restrictions {ι B W Z : Type} {U : ι → Type} [Finite ι]
+    [TopologicalSpace B] [∀ i, TopologicalSpace (U i)] [∀ i, CompactSpace (U i)]
+    [TopologicalSpace W] [T2Space W] [TopologicalSpace Z]
+    (e : ∀ i, C(U i, W)) (cover : ∀ w, ∃ i u, e i u = w) (f : B → C(W, Z))
     (h : ∀ i, Continuous (fun b => (f b).comp (e i))) : Continuous f :=
   ContinuousMap.continuous_compactOpen.mpr fun K hK A hA =>
     have eqn : {b | MapsTo (f b) K A} =
@@ -69,6 +70,84 @@ private theorem continuous_of_restrictions {ι B U W Z : Type} [Finite ι] [Topo
     eqn ▸ isOpen_iInter_of_finite fun i => (ContinuousMap.continuous_compactOpen.mp (h i))
       _ ((hK.isClosed.preimage (e i).continuous).isCompact) A hA
 
+section Cover
+
+variable {ι W : Type} {U : ι → Type} [Finite ι]
+  [∀ i, TopologicalSpace (U i)] [∀ i, CompactSpace (U i)] [TopologicalSpace W] [T2Space W]
+  (T : ThomModel) (S : SurfaceData W)
+  (e : ∀ i, C(U i, W))
+
+/-- Prescribe the complete lift on each piece of a cut movie. At a common
+point all pieces retain the same normal equation, collapse and path (F 223–236). -/
+abbrev CoverLifts :=
+  {L : ∀ i, FramedLift T (S.pullback (e i)) // ∀ i j u v, e i u = e j v →
+    (LiftedGerm.mk _ (L i)).readingAt u = (LiftedGerm.mk _ (L j)).readingAt v}
+
+private def restrictCover (L : FramedLift T S) : CoverLifts T S e :=
+  ⟨fun i => L.pullback (e i), fun _ _ _ _ h => congrArg (LiftedGerm.mk S L).readingAt h⟩
+
+variable (cover : ∀ w, ∃ i u, e i u = w)
+
+include cover in
+omit [Finite ι] [∀ i, CompactSpace (U i)] [T2Space W] in
+private theorem cover_ext {P : W → Prop} (h : ∀ i u, P (e i u)) (w : W) : P w :=
+  let ⟨i, u, hu⟩ := cover w
+  hu ▸ h i u
+
+include cover in
+private theorem restrictCover_bijective : Function.Bijective (restrictCover T S e) := by
+  constructor
+  · intro L M eqn
+    exact (LiftedGerm.mk.inj (LiftedGerm.ext_reading (G := ⟨S, L⟩) (H := ⟨S, M⟩)
+      (cover_ext e cover fun i u => congrArg
+        (fun v : CoverLifts T S e => (LiftedGerm.mk _ (v.val i)).readingAt u) eqn))).2.eq
+  · intro L
+    let G (i) : LiftedGerm T (U i) := ⟨_, L.val i⟩
+    obtain ⟨⟨S', H⟩, hH, _⟩ :=
+      LiftedGerm.existsUnique_sew e (quotient_of_finite_cover e cover) G L.property
+    have hs (i) : S'.pullback (e i) = S.pullback (e i) := congrArg LiftedGerm.surface (hH i)
+    have eqn : S' = S := by
+      cases S' with | mk K f =>
+        cases S with | mk J g =>
+          exact congrArg₂ SurfaceData.mk
+            (Set.ext (cover_ext e cover fun i u =>
+              Set.ext_iff.mp (congrArg SurfaceData.carrier (hs i)) u))
+            (funext (cover_ext e cover fun i u => congrFun (congrArg SurfaceData.f (hs i)) u))
+    subst S'
+    exact ⟨H, Subtype.ext (funext fun i => (LiftedGerm.mk.inj (hH i)).2.eq)⟩
+
+/-- Simultaneous restriction and sewing for a finite compact movie cover
+are continuous inverses on the full spaces of lifts (F 223–236, 427–435). -/
+def coverLiftHomeomorph (cover : ∀ w, ∃ i u, e i u = w) : FramedLift T S ≃ₜ CoverLifts T S e :=
+  let E := Equiv.ofBijective _ (restrictCover_bijective T S e cover)
+  have read (L : CoverLifts T S e) (i : ι) : (E.symm L).pullback (e i) = L.val i :=
+    congrArg (fun v : CoverLifts T S e => v.val i) (E.apply_symm_apply L)
+  have coord (i : ι) : Continuous (fun L : CoverLifts T S e => L.val i) :=
+    (continuous_apply i).comp continuous_subtypeVal
+  let ep (i) := (ContinuousMap.id I).prodMap (e i)
+  have pc (w : I × W) : ∃ i u, ep i u = w :=
+    let ⟨i, u, hu⟩ := cover w.2
+    ⟨i, (w.1, u), Prod.ext rfl hu⟩
+  { toEquiv := E
+    continuous_toFun := (continuous_pi fun i =>
+      FramedLift.continuous_pullback (T := T) (S := S) (e i)).subtype_mk _
+    continuous_invFun := continuous_induced_rng.mpr
+      ((continuous_of_compact_restrictions e cover (fun L => (E.symm L).collapse) fun i =>
+        (FramedLift.continuous_collapse.comp (coord i)).congr fun L =>
+          (congrArg FramedLift.collapse (read L i)).symm).prodMk
+        (continuous_of_compact_restrictions ep pc (fun L => (E.symm L).path.toContinuousMap)
+          fun i => (FramedLift.continuous_path.comp (coord i)).congr fun L =>
+            (congrArg (fun v => v.path.toContinuousMap) (read L i)).symm)) }
+
+/-- Recover any one of the locally prescribed Thom paths after sewing the
+complete cover (F 223–236, 427–435). -/
+theorem coverLiftHomeomorph_symm_restrict (L : CoverLifts T S e) (i : ι) :
+    ((coverLiftHomeomorph T S e cover).symm L).pullback (e i) = L.val i :=
+  congrArg (fun v : CoverLifts T S e => v.val i)
+    ((coverLiftHomeomorph T S e cover).apply_symm_apply L)
+
+end Cover
+
 variable {A X : Type} [TopologicalSpace A] [TopologicalSpace X] [CompactSpace A] [T2Space A]
   [CompactSpace X] [T2Space X] (T : ThomModel) (S : SurfaceData (A × (Circle × X)))
 
@@ -77,69 +156,19 @@ Only the two meridional readings are matched (F 223–228, 427–438). -/
 abbrev MatchedLifts := {L : ∀ b, FramedLift T (S.pullback (familySlab b)) //
   MatchMeridians (fun b => LiftedGerm.mk _ (L b))}
 
-omit [CompactSpace A] [T2Space A] [CompactSpace X] [T2Space X] in
-private theorem global_match (H : FramedLift T S) :
-    MatchMeridians (fun b => (LiftedGerm.mk S H).pullback (familySlab b)) :=
-  have eqn (a : A) (x : X) {s u : I} (h : slab false (s, x) = slab true (u, x)) :=
-    congrArg (fun w => (LiftedGerm.mk S H).readingAt (a, w)) h
-  ⟨fun a x => eqn a x (slab_overlap.mpr ⟨rfl, Or.inr ⟨rfl, rfl⟩⟩),
-    fun a x => eqn a x (slab_overlap.mpr ⟨rfl, Or.inl ⟨rfl, rfl⟩⟩)⟩
-
-private def cutLift (H : FramedLift T S) : MatchedLifts T S :=
-  ⟨fun b => H.pullback (familySlab b), global_match T S H⟩
-
-private theorem surjLift : Function.Surjective (cutLift T S) := fun L => by
-  let B (b) : LiftedGerm T (A × (I × X)) := ⟨_, L.val b⟩
-  obtain ⟨⟨S', H⟩, hH, _⟩ := existsUnique_sewLifts B L.property
-  have localS (b) : S'.pullback (familySlab b) = S.pullback (familySlab b) :=
-    congrArg LiftedGerm.surface (hH b)
-  have cover {P : A × (Circle × X) → Prop} (h : ∀ b u, P (familySlab b u)) : ∀ w, P w :=
-    fun w => let ⟨b, u, hu⟩ := slab_cover w.2
-             (Prod.ext (by rfl) hu : familySlab b (w.1, u) = w) ▸ h b (w.1, u)
-  have he : S' = S := by
-    cases S' with | mk K f =>
-      cases S with | mk J g =>
-        exact congrArg₂ SurfaceData.mk
-          (Set.ext (cover fun b u => Set.ext_iff.mp (congrArg SurfaceData.carrier (localS b)) u))
-          (funext (cover fun b u => congrFun (congrArg SurfaceData.f (localS b)) u))
-  subst S'
-  exact ⟨H, Subtype.ext (funext fun b => (LiftedGerm.mk.inj (hH b)).2.eq)⟩
-
-private def liftEquiv : FramedLift T S ≃ MatchedLifts T S :=
-  Equiv.ofBijective (cutLift T S) ⟨fun L M h => by
-    have e := LiftedGerm.ext_reading (G := ⟨S, L⟩) (H := ⟨S, M⟩) fun w =>
-      let ⟨b, u, hu⟩ := slab_cover w.2
-      (Prod.ext (by rfl) hu : familySlab b (w.1, u) = w) ▸
-        congrArg (fun D => (LiftedGerm.mk _ (D.val b)).readingAt (w.1, u)) h
-    exact (LiftedGerm.mk.inj e).2.eq, surjLift T S⟩
-
 /-- Cutting and sewing are continuous inverses on the complete marked lift
 spaces of a fixed movie (F 223–228, 427–438). -/
 def liftHomeomorph : FramedLift T S ≃ₜ MatchedLifts T S :=
-  let E := liftEquiv T S
-  have read (L : MatchedLifts T S) (b : Bool) :
-      (E.symm L).pullback (familySlab b) = L.val b :=
-    congrArg (fun v => v.val b) (E.apply_symm_apply L)
-  have coord (b : Bool) : Continuous (fun L : MatchedLifts T S => L.val b) :=
-    (continuous_apply b).comp continuous_subtypeVal
   have cover (w : A × (Circle × X)) : ∃ b u, familySlab b u = w :=
     let ⟨b, u, hu⟩ := slab_cover w.2
     ⟨b, (w.1, u), Prod.ext rfl hu⟩
-  let ec (b : Bool) := (ContinuousMap.id I).prodMap (familySlab (A := A) (X := X) b)
-  have coverP (w : I × (A × (Circle × X))) : ∃ b u, ec b u = w :=
-    let ⟨b, u, hu⟩ := cover w.2
-    ⟨b, (w.1, u), Prod.ext rfl hu⟩
-  { toEquiv := E
-    continuous_toFun :=
-      (continuous_pi fun b => FramedLift.continuous_pullback (T := T) (S := S)
-        (familySlab b)).subtype_mk _
-    continuous_invFun := continuous_induced_rng.mpr
-      ((continuous_of_restrictions familySlab cover (fun L => (E.symm L).collapse) fun b =>
-        (FramedLift.continuous_collapse.comp (coord b)).congr fun L =>
-          (congrArg FramedLift.collapse (read L b)).symm).prodMk
-        (continuous_of_restrictions ec coverP (fun L => (E.symm L).path.toContinuousMap) fun b =>
-          (FramedLift.continuous_path.comp (coord b)).congr fun L =>
-            (congrArg (fun v => FramedLift.path v |>.toContinuousMap) (read L b)).symm)) }
+  (coverLiftHomeomorph T S familySlab cover).trans
+    { toFun := fun L => ⟨L.val, (matchMeridians_iff_overlap _).mpr L.property⟩
+      invFun := fun L => ⟨L.val, (matchMeridians_iff_overlap _).mp L.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      continuous_toFun := continuous_subtypeVal.subtype_mk _
+      continuous_invFun := continuous_subtypeVal.subtype_mk _ }
 
 /-- The forward map is restriction of the chosen global lift, independently
 on the two actual slabs (F 223–228, 427–438). -/
