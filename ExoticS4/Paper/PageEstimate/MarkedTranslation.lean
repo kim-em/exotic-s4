@@ -46,20 +46,30 @@ theorem localizedFork_translated_faces (j : Fin 2)
 additional to `PageEstimate` (X l.7979–8001, 8081–8089). The projection
 comparisons are graph comparisons under the units. -/
 structure UnprojectedDiagram where
-  /-- Ordinary localized upper vertices before splitting off the signs. -/
+  /-- The localized bar over the three jet collars at seam 3 (X l.7982–7984). -/
   first : DGCat k
+  /-- The localized bar with the full pants at seam 3, over the classical collars. -/
   second : DGCat k
+  /-- Insert the classical pants unit at outer length zero. -/
   enter : DGFunctor P.Fp first
+  /-- Change the jet collars to classical collars and the classical pants to the full pants. -/
   upper : DGFunctor first second
+  /-- Enlarge the three neighboring pants and sew over their full cuffs. -/
   finish : DGFunctor second M.Rf
+  /-- The common graph and marked relative diagonal for the two paths of X l.7997–8001. -/
   balancing : DGFunctor.CommonSewing ((enter.comp upper).comp finish) (P.lower.comp P.omit3f)
+  /-- Projection of the first upper vertex to the named sector. -/
   proj₁ : ∀ χ, DGFunctor first (P.F1 χ)
+  /-- Projection of the second upper vertex to the named sector. -/
   proj₂ : ∀ χ, DGFunctor second (P.F2 χ)
   split₁ : ∀ a b, JointlyQuasiIso ((proj₁ true).map a b) ((proj₁ false).map a b)
   split₂ : ∀ a b, JointlyQuasiIso ((proj₂ true).map a b) ((proj₂ false).map a b)
-  enter_sector : ∀ χ, DGFunctor.CommonSewing (enter.comp (proj₁ χ)) (P.toF1 χ)
-  upper_sector : ∀ χ, DGFunctor.CommonSewing (upper.comp (proj₂ χ)) ((proj₁ χ).comp (P.f12 χ))
-  finish_sector : ∀ χ,
+  /-- Identify the projected unit insertion with the specified sector equivalence. -/
+  enterSector : ∀ χ, DGFunctor.CommonSewing (enter.comp (proj₁ χ)) (P.toF1 χ)
+  /-- Compare the projected change of pants with the specified first sector arrow. -/
+  upperSector : ∀ χ, DGFunctor.CommonSewing (upper.comp (proj₂ χ)) ((proj₁ χ).comp (P.f12 χ))
+  /-- Identify the last change of cuffs with the specified map to the final sector. -/
+  finishSector : ∀ χ,
     DGFunctor.CommonSewing (finish.comp (M.sectors.proj χ)) ((proj₂ χ).comp (P.f2R χ))
 
 variable {P} (A : UnprojectedDiagram P) {U V : DGCat k}
@@ -87,17 +97,17 @@ theorem upper_marked_sheet (p : ∀ a, (A.first.Hom a a).H) (q : ∀ b, (A.secon
 
 /-- The comparison with the *specified* sector arrow, on every translated
 input Hom. Both routes land in the dual-number extension of the very same
-marked common diagonal of `upper_sector` (X l.7997–8001, 8081–8087). -/
+marked common diagonal of `upperSector` (X l.7997–8001, 8081–8087). -/
 theorem upper_sector_marked (χ : Bool) {W : DGCat k} (L : ColorHomMarking (P.F2 χ) W)
     (a b : A.first.Obj) (x : (U.Hom (I.incl.obj a) (I.incl.obj b)).H) :
     let F := A.upper.comp (A.proj₂ χ)
     let G := (A.proj₁ χ).comp (P.f12 χ)
-    let Q := A.upper_sector χ
+    let Q := A.upperSector χ
     (Q.first.app a b).dualNumbers.mapH
         ((L.coord (F.obj a) (F.obj b)).symm (I.arrow L F a b x)) =
       (Q.second.app a b).dualNumbers.mapH
         ((L.coord (G.obj a) (G.obj b)).symm (I.arrow L G a b x)) :=
-  I.commonDiagonal L _ _ (A.upper_sector χ).toCommonDiagonal a b x
+  I.commonDiagonal L _ _ (A.upperSector χ).toCommonDiagonal a b x
 
 /-- The two full unprojected paths of the chosen presentation still
 agree on the marked Hom in the extended balancing model, before sign
