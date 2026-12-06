@@ -405,8 +405,11 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `DoubleTwistGroup n`. `SatelliteBarGroups.lean` assembles `SatelliteKnotGroup p`,
    `SatelliteBarGroup p`, unconditional meridian and self-circle normal generation for odd `p`,
    the `p = 1` specialization `unknotBarGroupEquiv`, and `satelliteBarGroups : ExoticS4.BarGroups`
-   with `satelliteBarGroups_companion₁/₂`. Smooth 3-manifold exteriors for `L` and `T(2,p)` and
-   their van Kampen identifications with these presentations remain open.
+   with `satelliteBarGroups_companion₁/₂`. `SatelliteCompanionExterior.lean` constructs the actual
+   embedded `T(2,p)` for odd `p`, its compact smooth exterior with boundary, and the open exterior
+   of its closed normal tube. Its manifold boundary is exactly the image of the normal sphere
+   bundle and carries embedded meridians. The preferred longitude, the exterior of `L`, the
+   geometric peripheral group comparisons, and the satellite gluing remain open.
    `StationaryTaper.lean` and `SeamBarCollars.lean` construct smooth tapered stationary seam
    collars `seamOneCollar`, `seamTwoCollar`, `seamFourCollar`, `seamFiveCollar` in `OSpace`
    (tapering at all three pants punctures so slots remain exposed and `‖f‖ = 2` / `‖f - 2‖ = 2`
