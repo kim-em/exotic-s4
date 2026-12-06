@@ -565,11 +565,18 @@ private theorem positiveInv_parallel_low_to_circle_zero :
   rw [MatIndex.pointIn_comp, MatIndex.comp_pointOut] at h
   exact h
 
-/-- The all-positive Gaussian clip satisfies the translated inequality from
-MWW Lemma 3.12 after negating the external cohomological degree. -/
-theorem positiveInv_sweep_filtered_neg :
-    SweepAround.Filtered (fun i => -positiveSweepExternalDegree false i)
-      (fun j => -positiveSweepExternalDegree true j) (positiveInv (P := P) (k := k)).f := by
+/-- MWW external homological degree for a three-crossing sweep passage.
+The internal crossing is the last at the source `212` and first at the target
+`121`, as in (3.3)–(3.4), lines 604–667. -/
+def sweepExternalDegree (leftWord a b c : Bool) (i : (Bool × Bool) × Bool) : ℤ :=
+  if leftWord then -(crossingDegree b i.1.2 + crossingDegree c i.2)
+  else -(crossingDegree a i.1.1 + crossingDegree b i.1.2)
+
+/-- The all-positive Gaussian clip is filtered in MWW external homological degree
+(Lemma 3.12, lines 672–683). -/
+theorem positiveInv_sweep_filtered :
+    SweepAround.Filtered (sweepExternalDegree false true true true)
+      (sweepExternalDegree true true true true) (positiveInv (P := P) (k := k)).f := by
   rintro ⟨⟨a,b⟩,c⟩ ⟨⟨d,e⟩,g⟩ h
   by_contra hf
   have hd := (positiveInv (P := P) (k := k)).deg _ _ h
@@ -591,6 +598,12 @@ theorem positiveInv_sweep_filtered_neg :
   · apply h
     rw [ht]
     exact positiveInv_second_target_zero _
+
+/-- The MWW filtration expressed directly in Lean's cohomological coordinates. -/
+theorem positiveInv_sweep_filtered_neg :
+    SweepAround.Filtered (fun i => -positiveSweepExternalDegree false i)
+      (fun j => -positiveSweepExternalDegree true j) (positiveInv (P := P) (k := k)).f :=
+  positiveInv_sweep_filtered
 
 end ReidemeisterThree
 end ExoticS4.Gl2.Tangle
