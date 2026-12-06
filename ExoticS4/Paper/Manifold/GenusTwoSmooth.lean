@@ -25,6 +25,7 @@ attribute [local instance] finrank_real_complex_fact'
 local instance : ContMDiffInv₀ 𝓘(ℝ, ℂ) ∞ ℂ where
   contMDiffAt_inv₀ _ hx := (contDiffAt_inv ℝ hx).contMDiffAt
 
+/-- The product manifold model for a cuff cylinder. -/
 noncomputable abbrev cuffModel := (𝓡 1).prod 𝓘(ℝ, ℝ)
 
 private theorem contMDiff_legFlip (b : Bool) :
