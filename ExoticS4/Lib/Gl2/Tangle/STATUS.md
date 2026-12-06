@@ -293,7 +293,7 @@ Figure 12 at 1298–1319 requires common initial/final scenes, and 1418–1427 g
 Type II invariance up to sign. F 1272–1283 and 1295–1302 still require the signed
 geometric functor and bending compatibility, not just these finite tables.
 
-Validation for #312: full build after integrating main passed (24355 jobs), aggregate
+Validation for #312: full build after integrating main passed (24369 jobs), aggregate
 lint passed, and 18 core declarations were axiom-audited: only `propext`,
 `Classical.choice` and `Quot.sound`, with no `sorryAx`.
 
