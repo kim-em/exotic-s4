@@ -29,7 +29,9 @@ open scoped Manifold ContDiff Topology
 
 variable (L : FramedLink)
 
+/-- Use the regular-level atlas on the original spherical carrier. -/
 local instance : ChartedSpace (Fin 1 → ℝ) (linkSupport L) := framedLinkChartedSpace L
+/-- The original spherical carrier is smooth for its regular-level atlas. -/
 local instance : IsManifold 𝓘(ℝ, Fin 1 → ℝ) ∞ (linkSupport L) := isManifold_framedLink L
 
 /-- The ordered normal/radius differential, in the original ambient coordinates. -/
