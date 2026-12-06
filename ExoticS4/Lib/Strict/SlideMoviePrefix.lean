@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Lib.Strict.SlideEndCoherence
+public import ExoticS4.Lib.Strict.TowerCohomology
 
 /-!
 # Prescribing the first two terms of a signed slide
@@ -71,6 +72,33 @@ private theorem movieSeed_closed {n : ℕ} (hn : n < 2) :
     rw [show (Tower.sign 1 : k) = -1 by norm_num [Tower.sign], neg_smul, one_smul,
       p.homotopy_boundary, sub_eq_add_neg, neg_add_cancel]
 
+/-- Extend the signed movie prefix as a single normalized cocycle before
+choosing an exterior (F l.1346–1354, 1384–1394). -/
+theorem SignedMoviePrefix.exists_normalized_cocycle (hC : C.IsLinear)
+    (R : QTransferData U V) :
+    ∃ φ ∈ (normalizedTower U V hC).totDeg 0, (normalizedTower U V hC).D φ = 0 ∧
+      (∀ a, φ 0 a = p.slide a) ∧ ∀ a b, φ 1 b a = p.homotopy a b := by
+  exact (normalized_transfer_extension U V hC R (m := 2)
+    (by decide) (movieSeed p hC) (fun _ hn => movieSeed_degree p hC hn)
+    (fun _ hn => movieSeed_closed p hC hn)).imp fun _ h =>
+      ⟨h.1, h.2.1, fun a => congrFun (h.2.2 0 (by decide)) a,
+        fun a b => congrFun (congrFun (h.2.2 1 (by decide)) b) a⟩
+
+/-- Agreement of the projected object maps identifies two normalized slides
+in the completed transformation cohomology (F l.1334–1354, 1355–1361). -/
+theorem normalized_classOf_eq_of_project_eq (hC : C.IsLinear)
+    (R : QTransferData U V) (φ ψ : (normalizedTower U V hC).cycles 0)
+    (hp : ∀ a, (R.retract a a).project.f (φ.val 0 a) =
+      (R.retract a a).project.f (ψ.val 0 a)) :
+    (normalizedTower U V hC).classOf φ = (normalizedTower U V hC).classOf ψ := by
+  refine ((normalizedTower U V hC).classOf_eq_iff φ ψ).mpr
+    (normalized_exists_primitive_of_project_zero U V hC R
+      (sub_mem φ.property.1 ψ.property.1) ?_ ?_)
+  · simp only [map_sub, LinearMap.mem_ker.mp φ.property.2,
+      LinearMap.mem_ker.mp ψ.property.2, sub_self]
+  · exact fun a => (map_sub (R.retract a a).project.f (φ.val 0 a) (ψ.val 0 a)).trans
+      (sub_eq_zero.mpr (hp a))
+
 set_option maxHeartbeats 600000 in
 -- The zero and one columns have different dependent arrow types.
 /-- Extend an assigned signed movie prefix through every normalized bar length.
@@ -88,19 +116,16 @@ theorem SignedMoviePrefix.exists_coherent (hC : C.IsLinear)
       ∀ a, ∃ G : CoherentBar.Map (BarHigher.leftData (exteriorHom U z) a)
           (BarHigher.leftData (exteriorHom V z) a),
         G.chainMap.f = BarHigher.realize T a := by
-  obtain ⟨φ, hφ, hD, hp⟩ := normalized_transfer_extension U V hC R (m := 2)
-    (by decide) (movieSeed p hC) (fun _ hn => movieSeed_degree p hC hn)
-    (fun _ hn => movieSeed_closed p hC hn)
+  obtain ⟨φ, hφ, hD, h₀, h₁⟩ := p.exists_normalized_cocycle hC R
   have hd : φ ∈ (tower U V hC).totDeg 0 := fun n => (hφ n).1
   refine ⟨operations U V hC z φ, operations_degree U V hC z hd,
     operations_normalized U V hC z (fun n => (hφ n).2), ?_, ?_, ?_⟩
   · intro a x
-    rw [operations_zero, hp 0 (by decide)]
-    rfl
+    rw [operations_zero, h₀]
   · intro a b f x
     change (liftSign 1 : k) • eval U V hC z b 1 b (φ 1 b)
         (barGen C (exteriorHom U z).obj b a f x) = _
-    erw [eval_succ_gen U V hC z b 0 b a, hp 1 (by decide)]
+    erw [eval_succ_gen U V hC z b 0 b a, h₁ a b]
     change (liftSign 1 : k) • D.compL z (U.obj a) (V.obj b) (p.homotopy a b f) x = _
     have hsign : (liftSign 1 : k) = -1 := by norm_num [liftSign, Tower.sign]
     rw [hsign, neg_one_smul]
