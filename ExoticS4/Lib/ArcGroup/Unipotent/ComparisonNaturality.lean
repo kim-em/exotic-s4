@@ -538,7 +538,7 @@ theorem polynomialHopfCochainHomotopyEquiv_hom_factored
 
 /-- The absolute rational/CE comparison is natural up to homotopy under
 isomorphisms of the coordinate Hopf algebras. -/
-def polynomialHopfCochainHomotopyEquiv_natural :
+def polynomialHopfCochainHomotopyEquivNaturality :
     Homotopy
       (trivialCochainComplexMap (f) ≫ (polynomialHopfCochainHomotopyEquiv K D pD).hom)
       ((polynomialHopfCochainHomotopyEquiv K C pC).hom ≫ tangentCEPullback e) := by
@@ -587,7 +587,7 @@ theorem polynomialHopfCohomologyCEIso_natural (n : ℕ) :
     HomologicalComplex.homologyMap (polynomialHopfCochainHomotopyEquiv K C pC).hom n ≫
       HomologicalComplex.homologyMap _ n
   rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
-  exact (polynomialHopfCochainHomotopyEquiv_natural e pC pD).homologyMap_eq n
+  exact (polynomialHopfCochainHomotopyEquivNaturality e pC pD).homologyMap_eq n
 
 end Cohomology
 
