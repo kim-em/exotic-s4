@@ -42,7 +42,9 @@ abbrev SphericalLinkRealization (P : Gl2.Pigments R) (k : Type) (B : DiagramBoun
 F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
 structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
     (realizesLink : SphericalLinkRealization P k B) where
+  /-- An admissible pole for the reference projection of each link. -/
   pole : ∀ ℓ : FramedLink, LinkPole ℓ
+  /-- The reference diagram of the given spherical link. -/
   diagram : FramedLink → FramedDiagram P k B
   diagram_represents : ∀ ℓ, realizesLink ℓ (pole ℓ) (diagram ℓ)
   /-- The exterior degree `−χ` in the chosen framed normalization (F l.203–207, 1272–1283).
@@ -52,14 +54,18 @@ structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoun
     quantumDegree S = quantumDegree S'
   /-- A framed movie stores its target with the outgoing quantum shift already inserted. -/
   shiftedTarget : FramedLink → ℤ → FramedDiagram P k B
+  /-- Identify the stored target complex with the indicated shift of the reference complex. -/
   targetNormalization : ∀ ℓ q, (shiftedTarget ℓ q).diagram.complex ≅
     (FoamCat.shiftCx q).obj (diagram ℓ).diagram.complex
   /-- Geometric readings include their placement and trace data. -/
   Presentation : FramedLink → FramedLink → ℤ → Type 1
+  /-- The exact framed word in the chosen presentation. -/
   film : ∀ {ℓ ℓ' q}, Presentation ℓ ℓ' q → FramedMovie T (diagram ℓ) (shiftedTarget ℓ' q)
+  /-- The presentation realizes the full geometric trace of the collared surface. -/
   represents : ∀ {ℓ ℓ' q}, Presentation ℓ ℓ' q → SphericalCobordism ℓ ℓ' → Prop
   represents_degree : ∀ {ℓ ℓ' q} {m : Presentation ℓ ℓ' q} {S : SphericalCobordism ℓ ℓ'},
     represents m S → q = quantumDegree S
+  /-- A specified local comparison between actual presentations. -/
   move : ∀ {ℓ ℓ' q}, SphericalMove → Presentation ℓ ℓ' q → Presentation ℓ ℓ' q → Prop
   presents : ∀ (ℓ ℓ') (S : SphericalCobordism ℓ ℓ'), ∃ m : Presentation ℓ ℓ' (quantumDegree S),
     represents m S
@@ -97,8 +103,11 @@ and the actual signed maps (F l.1294–1302, MWW Theorem 1.1). -/
 structure SphericalSweepComparison (eventMap : ∀ {C : Type} {D E : Diagram P k C},
     TemplateEvent T D E → (D.complex ⟶ E.complex))
     {D E : FramedDiagram P k B} (m n : FramedMovie T D E) where
+  /-- The K.7 front and back transfers of the realized sweep. -/
   pair : SweepAround.TransferPair (TemplateEvent T)
+  /-- The part of the movie leading into the sweep. -/
   before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram pair.right
+  /-- The part of the movie following the sweep. -/
   after : Gl2.Tangle.Movie (TemplateEvent T) pair.right E.diagram
   withSweep : Cx.Homotopic (m.rawMap eventMap)
     (before.map eventMap ≫ pair.loop.map eventMap ≫ after.map eventMap)
@@ -120,6 +129,7 @@ Carter–Saito (mmC) and sweep-around (K.7) comparisons. These apply to the actu
 from the geometric presentation, with no projective ambiguity (F l.1272–1302). -/
 structure SignedSphericalMovies {realizesLink : SphericalLinkRealization P k B}
     (G : SphericalMovieGeometry T B realizesLink) where
+  /-- The signed evaluation of the additional framed local templates. -/
   eventMap : ∀ {C : Type} {D E : Diagram P k C},
     TemplateEvent T D E → (D.complex ⟶ E.complex)
   recut : ∀ {ℓ ℓ' q} {m n : G.Presentation ℓ ℓ' q}, G.move .recut m n →

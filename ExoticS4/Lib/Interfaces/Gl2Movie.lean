@@ -29,15 +29,20 @@ structure FunctorialGl2Theory (k : Type) [Field k] extends Gl2DiskTheory k where
   [commRing : CommRing R]
   [algebra : Algebra k R]
   [invertibleTwo : Invertible (2 : R)]
+  /-- The shaded foam parameters before specialization. -/
   pigments : Gl2.Pigments R
   tee_transcendental : Transcendental k pigments.teeVal
   /-- Comparison of the zero-endpoint disk with the full reduced Hom on the empty foam. -/
   vacuumComparison : DGCat.DGFunctor (disk 0)
     (FoamCat.Reduced.dgCatOn fun _ : Unit => Diagram.vacuum (P := pigments) (k := k))
   vacuum_fullyFaithful : vacuumComparison.IsQuasiFullyFaithful
+  /-- The label type carried by decorated coupons. -/
   Label : Type
+  /-- Local framed geometric models for the generators of a movie. -/
   templates : LocalTemplates.{0, 0, 0, u, v, w} pigments k Label
+  /-- The empty planar boundary word used by the closed diagrams. -/
   closedBoundary : DiagramBoundary Empty
+  /-- The GM.1 realization relation on spherical endpoints. -/
   realizesLink : SphericalLinkRealization pigments k closedBoundary
   /-- Framed diagram realization, relative coverage and completeness (GM.1–GM.4). -/
   spherical : SphericalMovieGeometry templates closedBoundary realizesLink
