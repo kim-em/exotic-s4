@@ -20,8 +20,8 @@ knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositio
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
 (blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `W`, `We`, `Wred`,
-`Wvert`, `Wmid`, `WvertA` are therefore data of the structure, not definitions, and the statements
-below are properties that the eventual definitions must satisfy. The only complex with a
+`Wcommon`, `Wvert`, `Wmid`, `WvertA` are therefore data of the structure, not definitions.
+The statements below are properties that the eventual definitions must satisfy. The only complex with a
 formula is `W^clv = N ⊗^L_R K`.
 -/
 
@@ -159,9 +159,16 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- `W^red` computed by vertical compression caps (nodes II.15-II.18; Lemmas 6.2-6.4,
   **Proposition 6.5**, X l.3194-3420). -/
   Wvert : GComplex k
-  /-- Proposition 6.5: the comparison. -/
-  prop_6_5 : GComplex.Hom We Wvert
-  prop_6_5_qi : prop_6_5.QuasiIso
+  /-- The common vertical pairing over the vacuum endomorphisms of the localized
+  middle surface, with the same exterior sewings (X l.3388-3395). -/
+  Wcommon : GComplex k
+  /-- Placement from the common pairing to the actual neutral sewing (X l.3390-3415). -/
+  commonToNeutral : GComplex.Hom Wcommon We
+  commonToNeutral_qi : commonToNeutral.QuasiIso
+  /-- Inclusion of the middle vacuum into the full localized middle pairing
+  (X l.3390-3391, 3415-3417). -/
+  commonToVert : GComplex.Hom Wcommon Wvert
+  commonToVert_qi : commonToVert.QuasiIso
   /-- After the extension of both coefficients to `D` and pairing with the exterior
   representable and `F_Q`, using the localized middle diagonal (X l.3447-3467). -/
   WvertA : GComplex k
@@ -217,10 +224,16 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   cap_neutral : zeroToW.mapH ∘ₗ capToZero = incl0.mapH ∘ₗ capToNeutral
   /-- Paste the cap with the full middle diagonal after the `D` pairing (X l.3464-3472). -/
   capToMid : polygonCap.C.H →ₗ[k] Wmid.H
-  /-- The forward diagonal square after pairing, including the marked identification of
-  the localized term with the image from Proposition 6.5 (X l.3414-3420, 3447-3472). -/
-  cap_locMid : locMid.mapH ∘ₗ capToMid =
-    extendD.mapH ∘ₗ prop_6_5.mapH ∘ₗ capToNeutral
+  /-- Paste the same cap with the middle vacuum in the common comparison
+  (X l.3388-3395, 3414-3420). -/
+  capToCommon : polygonCap.C.H →ₗ[k] Wcommon.H
+  /-- Placement of the common marked cap gives the neutral marked cap (X l.3390-3395,
+  3414-3419). -/
+  cap_common_neutral : commonToNeutral.mapH ∘ₗ capToCommon = capToNeutral
+  /-- The forward diagonal square after pairing, with the same cap inserted in both
+  inputs (X l.3414-3420, 3447-3472). -/
+  cap_common_forward : locMid.mapH ∘ₗ capToMid =
+    extendD.mapH ∘ₗ commonToVert.mapH ∘ₗ capToCommon
   /-- Exterior locality of the maps following the inverse comparison (X l.3752-3774). -/
   cap_cleave : vertFromMid.mapH ∘ₗ capToMid =
     (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
@@ -271,20 +284,41 @@ theorem torus_vacuum (j : ℕ) :
   simpa only [torusZero, S.cap_proj, LinearMap.comp_apply]
     using (LinearMap.congr_fun S.cap_neutral (S.polygonCap.cls j)).symm
 
-/-- Undo only the middle localization, on the two paired sewings (X l.3751-3753). -/
+/-- Proposition 6.5 compares the two sewings using the common vacuum pairing
+(X l.3388-3395, 3414-3420). -/
+noncomputable def prop_6_5 : S.We.H ≃ₗ[k] S.Wvert.H :=
+  (LinearEquiv.ofBijective S.commonToNeutral.mapH S.commonToNeutral_qi).symm.trans
+    (LinearEquiv.ofBijective S.commonToVert.mapH S.commonToVert_qi)
+
+/-- The common pairing transports each cap class through Proposition 6.5
+(X l.3390-3395, 3414-3419). -/
+theorem prop_6_5_cap (z : S.polygonCap.C.H) :
+    S.prop_6_5 (S.capToNeutral z) = S.commonToVert.mapH (S.capToCommon z) :=
+  congrArg S.commonToVert.mapH
+    ((LinearEquiv.symm_apply_eq _).2 (LinearMap.congr_fun S.cap_common_neutral z).symm)
+
+/-- The forward middle comparison on the marked cap, expressed after the
+neutral-to-vertical equivalence of Proposition 6.5 (X l.3414-3420, 3447-3472). -/
+theorem cap_locMid : S.locMid.mapH ∘ₗ S.capToMid =
+    S.extendD.mapH ∘ₗ S.prop_6_5.toLinearMap ∘ₗ S.capToNeutral :=
+  LinearMap.ext fun z =>
+    (LinearMap.congr_fun S.cap_common_forward z).trans
+      (congrArg S.extendD.mapH (S.prop_6_5_cap z).symm)
+
+/-- Undo the middle localization on the two paired sewings (X l.3751-3753). -/
 noncomputable def undoLocMid : S.WvertA.H ≃ₗ[k] S.Wmid.H :=
   (LinearEquiv.ofBijective S.locMid.mapH S.lemma_6_6).symm
 
 /-- Injectivity in Lemma 6.6 transports every marked cap coefficient back to the full
 middle category (X l.3464-3472, 3751-3753). -/
 theorem undoLocMid_cap (z : S.polygonCap.C.H) :
-    S.undoLocMid (S.extendD.mapH (S.prop_6_5.mapH (S.capToNeutral z))) = S.capToMid z :=
+    S.undoLocMid (S.extendD.mapH (S.prop_6_5 (S.capToNeutral z))) = S.capToMid z :=
   (LinearEquiv.symm_apply_eq _).2 (LinearMap.congr_fun S.cap_locMid z).symm
 
 /-- Theorem 6.8 on cohomology. Extend to `D`, invert the middle equivalence there,
 then evaluate on the full-middle presentation (X l.3751-3774). -/
 noncomputable def vert : S.We.H →ₗ[k] (DGCat.barTensor S.N S.Kmod).H :=
-  S.vertFromMid.mapH ∘ₗ S.undoLocMid.toLinearMap ∘ₗ S.extendD.mapH ∘ₗ S.prop_6_5.mapH
+  S.vertFromMid.mapH ∘ₗ S.undoLocMid.toLinearMap ∘ₗ S.extendD.mapH ∘ₗ S.prop_6_5.toLinearMap
 
 /-- Vertical reduction on every marked cap coefficient (X l.3764-3774, 8169-8172). -/
 theorem cap_vertical : S.vert ∘ₗ S.capToNeutral =
