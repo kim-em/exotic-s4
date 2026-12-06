@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.ArcGroup.ArcPresentation
+public import ExoticS4.Lib.ArcGroup.ArcTranslation
 
 /-!
 # The scalar ring of the polygon matches
@@ -133,6 +133,17 @@ theorem handleCoeff_eq_polygon (a : ActiveData k) (tests : Set (MvPolynomial Coo
 theorem firstJet_unit (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k)) (j : Fin 4) :
     IsUnit (polygonCoeff a tests true j 1) :=
   (presentation a tests true).first_unit ⟨polygon j, by simp [presentation]⟩
+
+/-- On the nonzero final chart the constant coefficient of each polygon series
+is nonconstant: arc translation takes it to the invertible first jet
+(X l.6095–6101, 6169–6177). -/
+theorem polygonCoeff_zero_ne_scalar (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k))
+    [Nontrivial (Ring a tests true)] (j : Fin 4) (c : k) :
+    polygonCoeff a tests true j 0 ≠ algebraMap k _ c := by
+  intro h
+  have hd := congrArg (presentation a tests true).derivative h
+  apply (firstJet_unit a tests j).ne_zero
+  simpa [polygonCoeff, ArcPresentation.derivative_read] using hd
 
 /-- The joint match-jet map read on the polygon bank, before ordinary joint
 localizations (X l.6076–6081). -/

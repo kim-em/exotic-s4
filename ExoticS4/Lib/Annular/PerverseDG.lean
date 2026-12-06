@@ -178,14 +178,14 @@ def dgData (C : DGCat k) : DGCategoryData k (InternalTranslate C) :=
 
 instance : DGCategory k (InternalTranslate C) := (dgData C).toDGCategory
 
-/-- A closed arrow of bidegree zero between unshifted geometric objects
+/-- A closed arrow of bidegree zero between equally translated geometric objects
 defines a morphism of the dg homotopy category (F 3151–3153). -/
 def homOfZeroCycle {a b : C.Obj} (u : (C.Hom a b).V) (du : (C.Hom a b).d u = 0)
-    (hu : u ∈ (C.Hom a b).deg 0 0) :
-    DGHomotopyCategory.of k (⟨a, 0⟩ : InternalTranslate C) ⟶
-      DGHomotopyCategory.of k (⟨b, 0⟩ : InternalTranslate C) :=
-  let A : InternalTranslate C := ⟨a, 0⟩
-  let B : InternalTranslate C := ⟨b, 0⟩
+    (hu : u ∈ (C.Hom a b).deg 0 0) (q : ℤ := 0) :
+    DGHomotopyCategory.of k (⟨a, q⟩ : InternalTranslate C) ⟶
+      DGHomotopyCategory.of k (⟨b, q⟩ : InternalTranslate C) :=
+  let A : InternalTranslate C := ⟨a, q⟩
+  let B : InternalTranslate C := ⟨b, q⟩
   let f : component A B 0 := ⟨u, by simpa [A, B, component] using hu⟩
   DGHomotopyCategory.homOf k (X := A) (Y := B) f ((mem_dgCycles k).mpr (by
     rw [(dgData C).dgDifferential_toDGCategory]

@@ -1,6 +1,7 @@
 /-
 The rounded product bar as a marked collared genus-two end.
 -/
+import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
 import ExoticS4.Paper.Manifold.GenusTwoEuler
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
@@ -356,6 +357,19 @@ def roundedGenusTwoMarking : GenusTwoMarking := by
     rw [hSource i, roundedTorusRegion_cuff]
     exact (pants_self_eq_sheet _).symm
 
+/-- In the actual genus-two marking, both normalized charts cover the corresponding
+rounded pants, and the external chart uses a common positive normal scale. -/
+theorem roundedGenusTwoMarking_coordinates :
+    (∀ i, (roundedGenusTwoMarking.pantsChart i).source =
+      (roundedPantsChart (decide (i = 0))).source) ∧
+    ∃ s > 0, (∀ t : ℝ, roundedGenusTwoMarking.cuffCollar 2 (1, t) =
+      externalCuffCollar (1, -(s * t))) ∧
+      ∀ t : ℝ, roundedGenusTwoMarking.cuffCollar 1 (1, t) = selfCuffCollar false (1, t) := by
+  let s := exists_markedRoundedPantsCharts.choose
+  have hs : 0 < s := exists_markedRoundedPantsCharts.choose_spec.choose
+  refine ⟨exists_markedRoundedPantsCharts.choose_spec.choose_spec.choose_spec.1,
+    s, hs, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-! ### The whole-core collar on the open interior -/
 
 private abbrev intrinsicInterior := (𝓡∂ 3).interior roundedCore
@@ -704,6 +718,18 @@ def roundedEndAmbient (x : roundedCollaredGenusTwoEnd.carrier) : Ambient := x.va
 theorem roundedEndAmbient_injective : Function.Injective roundedEndAmbient :=
   Subtype.val_injective.comp Subtype.val_injective
 
+/-- Identify the regular open sublevel model with the marked product-bar interior. -/
+def roundedInteriorToEnd : C(roundedInterior, roundedCollaredGenusTwoEnd.carrier) :=
+  interiorComparison.toContinuousMap
+
+/-- Normal coordinate zero in the marked end is the half-depth slice of the whole-core collar. -/
+theorem roundedInteriorToEnd_halfDepth (p : RoundedBoundary) (x : roundedInterior)
+    (hx : x.val = (roundedCoreCollar (p, roundedCoreHalfDepth)).val) :
+    roundedInteriorToEnd x = roundedCollaredGenusTwoEnd.collar (p, 0) := by
+  apply roundedEndAmbient_injective
+  change x.val = (roundedCoreCollar (p, endDepth 0)).val
+  exact endDepth_zero ▸ hx
+
 /-- The ambient inclusion uses the regular-sublevel smooth structure, also in the
 complex-times-real coordinates of the marked end (X l.1619–1620). -/
 theorem roundedEndAmbient_isLocalDiffeomorph :
@@ -830,6 +856,29 @@ theorem roundedEnd_normallyGenerated :
     ← FreeGroup.closure_range_of, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   fin_cases i <;> exact Subgroup.subset_normalClosure (by simp)
+
+/-- Each real level has one basing path comparing all projected words there with
+the free basis of the marked end (X l.1619–1624). -/
+theorem roundedEnd_wordTail {p : RoundedBoundary}
+    (hp : roundedBoundaryTorusProjection p = torusBase) (h : ℝ) :
+    let j : C(RoundedBoundary, roundedCollaredGenusTwoEnd.carrier) :=
+      ⟨fun q => roundedCollaredGenusTwoEnd.collar (q, h),
+        roundedCollaredGenusTwoEnd.continuous_collar.comp (continuous_id.prodMk continuous_const)⟩
+    ∃ t : Path roundedCollaredGenusTwoEnd.basepoint (j p), ∀ l : Path p p,
+      roundedEndGroupEquiv (pathClass ((t.trans (l.map j.continuous)).trans t.symm)) =
+        torusGroupEquiv (PathGroup.mapOfEq roundedBoundaryTorusProjection hp (pathClass l)) := by
+  let d := endDepth h
+  have hd : d.val.val 0 ≠ 0 := (endDepth_coordinate h).trans_ne (endDepthReal_mem h).1.ne'
+  let : PathConnectedSpace (Ico (0 : ℝ) 1) :=
+    isPathConnected_iff_pathConnectedSpace.mp
+      ((convex_Ico (𝕜 := ℝ) 0 1).isPathConnected ⟨0, le_rfl, zero_lt_one⟩)
+  let : PathConnectedSpace (normalIioOpens 1) :=
+    (homeomorphNormalIioOpens 1).symm.pathConnectedSpace
+  obtain ⟨t, ht⟩ := roundedCollarPush_wordTail hp d hd
+    (PathConnectedSpace.somePath (normalIioOpensZero one_pos) d)
+  refine ⟨t.map interiorComparison.continuous, fun l => ?_⟩
+  rw [← ht, ← roundedEndGroupEquiv_map, Path.map_trans, Path.map_trans, ← Path.map_symm]
+  rfl
 
 end
 
