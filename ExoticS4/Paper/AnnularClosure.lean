@@ -1,72 +1,102 @@
 /-
-Paper X, Section 4, Claim 4.0: the annular category as the Hochschild coend of the disk
-categories of the local theory.
+Paper X, Section 4: the annular category as the Hochschild coend of the disk categories.
 -/
 module
 
 public import ExoticS4.Paper.Annular
+public import ExoticS4.Lib.Strict.TraceMap
 
 /-!
-# The annular category and the local theory (paper X, Claim 4.0)
+# The annular category and the local theory
 
-"Cut the annulus across its core and write `B(P, Q)` for the disk category of tangles from `P`
-to `Q`. The two entries at the cut for `x^P`, `x^Q` are identities, so the Hom coend of
-Theorem F:1.1 gives
-`Hom_T(x^P, x^Q) ≃ ∫^{a ∈ B(P, Q)} Hom_{B(P, Q)}(a, a) = HH(B(P, Q))`" (X l.1752-1756).
-
-`AnnularComparison T A` ties an `AnnularTheory` `A` to the local theory `T` of a
-`DerivedGluingTheory` through the length-zero terms of the coend, their first
-trace relation, and their spanning property in homological degree zero.
-
-The disk Hochschild complex is available as `Strict.Trace.complex` with the
-diagonal disk bimodule. The comparison with the geometric annular Hom needs
-the coherent band actions and the annular cut theorem of F:1.1. The projection
-formula of X l.3890–3896 is proved for a supplied monoidal adjunction on objects
-with left duals in `Lib/Annular/RealizationProjection.lean`. Identifying the
-defect with that adjunction requires the enhanced realization from derived
-graded rational representations to the annular category.
+Cutting the two parallel core objects across a meridional disk gives identity bands.
+The diagonal disk bimodule therefore computes their Hom by the full normalized
+Hochschild complex (X l.1752–1765; F l.262–266). The input disk in this description
+has the signed boundary obtained by bending the source and target feet. Incompatible
+winding sectors have zero Hom cohomology. For compatible feet the comparison below
+uses the alternating matching disk of the local theory.
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 namespace ExoticS4
 
-open TensorProduct
+open TensorProduct Strict
 
 variable {k : Type} [Field k]
 
-/-- **Claim 4.0, the coend formula** (node II.1; X l.1752-1760), tying the annular category of
-`A` to the disk categories of the local theory `T`.
+/-- The signed winding of the parallel blue cores, with positive cores indexed by `true`
+(X l.3863–3866). -/
+def coreWinding (P : List Bool) : ℤ :=
+  (P.map fun sign => if sign then (1 : ℤ) else -1).sum
 
-* `closure P Q m hm a`: for an object `a` of the disk category `B(P, Q)` on
-  `|P| + |Q| = 2m` endpoints, the inclusion `Hom_B(a, a) → Hom_T(x^P, x^Q)` of the term of the
-  coend indexed by `a` (annular closure).
-* `closure_trace`: the first relation of the coend. For `f : a → b` and `g : b → a` of
-  homological degree zero, the closures of `g ∘ f` and of `f ∘ g` differ by a coboundary.
-* `closure_span`: the disk Homs between matching webs are in homological degree zero
-  (Lemma F:2.2) and the webs generate, so the coend is in `h ≤ 0` and its part in `h = 0` is
-  spanned by the length-zero terms at the matching webs: "The classes `[1_a]` compose by
-  stacking their indexing webs" (X l.1757-1758). -/
+/-- **Claim 4.0** (node II.1; X l.1752–1765), for a specified local disk theory.
+The comparison is oriented by gluing: a Hochschild chain gives an annular arrow.
+This specifies its bidegree and includes every cyclic bar length. -/
 structure AnnularComparison (T : FunctorialGl2Theory k) (A : AnnularTheory k) where
-  /-- The annular closure, the length-zero term of the coend. -/
-  closure : ∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m → ∀ a : (T.disk m).Obj,
-    GComplex.Hom ((T.disk m).Hom a a) (A.Ann.Hom (A.core P) (A.core Q))
-  closure_trace : ∀ (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
-    (a b : (T.disk m).Obj) (q q' : ℤ) (f : ((T.disk m).Hom a b).V) (g : ((T.disk m).Hom b a).V),
-    f ∈ ((T.disk m).Hom a b).deg 0 q → g ∈ ((T.disk m).Hom b a).deg 0 q' →
-    ((T.disk m).Hom a b).d f = 0 → ((T.disk m).Hom b a).d g = 0 →
-    ∃ z, (closure P Q m hm a).f (((T.disk m).comp a b a).f (g ⊗ₜ f)) -
-        (closure P Q m hm b).f (((T.disk m).comp b a b).f (f ⊗ₜ g)) =
-      (A.Ann.Hom (A.core P) (A.core Q)).d z
-  closure_span : ∀ (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m) (q : ℤ),
+  /-- Gluing at a meridional cut after identifying the bent, signed boundary with
+  the alternating disk by transverse braiding (X l.3982–3993). -/
+  glue : ∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m →
+    coreWinding P = coreWinding Q →
+    GComplex.Hom (Trace.complex (Bimodule.diagonal (T.disk m))) (A.Ann.Hom (A.core P) (A.core Q))
+  /-- The full self-gluing formula. -/
+  glue_quasiIso : ∀ P Q m hm hw, (glue P Q m hm hw).QuasiIso
+  /-- There are no arrows between incompatible signed windings (X l.1765, 3863–3866). -/
+  incompatible : ∀ P Q, coreWinding P ≠ coreWinding Q →
+    Subsingleton (A.Ann.Hom (A.core P) (A.core Q)).H
+  /-- In homological degree zero the closures of the bare matchings span (X l.1758–1765). -/
+  closure_span : ∀ (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
+    (hw : coreWinding P = coreWinding Q) (q : ℤ),
     (A.Ann.Hom (A.core P) (A.core Q)).Hdeg 0 q ≤
       ⨆ a : Matching m, (((T.disk m).Hom (T.web a) (T.web a)).Hdeg 0 q).map
-        (closure P Q m hm (T.web a)).mapH
+        ((glue P Q m hm hw).comp
+          (Trace.insertZeroHom (Bimodule.diagonal (T.disk m)) (T.web a))).mapH
 
-/-- **Construct node C9, tied to the gluing theory** (paper X, Sections 4 and 7): the annular
-theory of a derived gluing theory exists, with its comparison to the local theory. -/
-theorem exists_annularComparison [CharZero k] (G : DerivedGluingTheory k) :
-    ∃ A : AnnularTheory k, Nonempty (AnnularComparison G.gl2 A) := by
+namespace AnnularComparison
+
+variable {T : FunctorialGl2Theory k} {A : AnnularTheory k} (C : AnnularComparison T A)
+
+/-- Closing a disk endomorphism inserts it at bar length zero before gluing
+(X l.1755–1760; F l.266). -/
+def closure (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
+    (hw : coreWinding P = coreWinding Q) (a : (T.disk m).Obj) :
+    GComplex.Hom ((T.disk m).Hom a a) (A.Ann.Hom (A.core P) (A.core Q)) :=
+  (C.glue P Q m hm hw).comp (Trace.insertZeroHom (Bimodule.diagonal (T.disk m)) a)
+
+/-- The length-one cyclic boundary identifies the closures of the two composites
+of closed degree-zero arrows (X l.1755–1760). -/
+theorem closure_trace (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
+    (hw : coreWinding P = coreWinding Q) (a b : (T.disk m).Obj) (q q' : ℤ)
+    (f : ((T.disk m).Hom a b).V) (g : ((T.disk m).Hom b a).V)
+    (hf : f ∈ ((T.disk m).Hom a b).deg 0 q) (hg : g ∈ ((T.disk m).Hom b a).deg 0 q')
+    (hdf : ((T.disk m).Hom a b).d f = 0) (hdg : ((T.disk m).Hom b a).d g = 0) :
+    ∃ z, (C.closure P Q m hm hw a).f (((T.disk m).comp a b a).f (g ⊗ₜ f)) -
+        (C.closure P Q m hm hw b).f (((T.disk m).comp b a b).f (f ⊗ₜ g)) =
+      (A.Ann.Hom (A.core P) (A.core Q)).d z := by
+  refine ⟨(C.glue P Q m hm hw).f
+    (Trace.insertOne (Bimodule.diagonal (T.disk m)) a b g f), ?_⟩
+  refine Eq.trans ?_ ((C.glue P Q m hm hw).comm_apply _)
+  have hd := Trace.complex_d_insertOne_of_closed (Bimodule.diagonal (T.disk m)) a b hg hf hdg hdf
+  have commutator := congrArg (C.glue P Q m hm hw).f hd.symm
+  simp only [zero_mul, Int.negOnePow_zero, Units.val_one, one_zsmul] at commutator
+  exact (map_sub (C.glue P Q m hm hw).f _ _).symm.trans commutator
+
+end AnnularComparison
+
+/-- **Construct node C9** (X, Sections 4 and 7): a single geometric gluing and
+annular theory supplies both the annular realization and the meridional cut comparison.
+The existential quantifier permits constructing the signed disk data and this comparison
+together (F l.237–266). -/
+theorem exists_annularComparison (k : Type) [Field k] [CharZero k] :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
+  -- Scaffolding for the geometric construction of the common theory and its cut comparison.
   sorry
+
+/-- The standalone annular existence assertion follows by forgetting the disk cut of
+the same construction (X, Sections 4 and 7). -/
+theorem exists_annularTheory (k : Type) [Field k] [CharZero k] :
+    Nonempty (AnnularTheory k) :=
+  let ⟨_, A, _⟩ := exists_annularComparison k
+  ⟨A⟩
 
 end ExoticS4
