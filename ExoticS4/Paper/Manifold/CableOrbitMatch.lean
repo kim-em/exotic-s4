@@ -1,5 +1,4 @@
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
-import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -25,7 +24,8 @@ noncomputable section
 /-- The B orbit disk with its ordinary puncture and its cone point retained. -/
 def LeftOrbit : TopologicalSpace.Opens ℂ :=
   ⟨{a | ‖a‖ < (3 / 2 : ℝ) ^ 2 ∧ a ≠ 1},
-    (isOpen_lt continuous_norm continuous_const).inter (isOpen_ne_fun continuous_id continuous_const)⟩
+    (isOpen_lt continuous_norm continuous_const).inter
+      (isOpen_ne_fun continuous_id continuous_const)⟩
 
 /-- The C orbit disk with its ordinary puncture and its cone point retained. -/
 def RightOrbit : TopologicalSpace.Opens ℂ :=
