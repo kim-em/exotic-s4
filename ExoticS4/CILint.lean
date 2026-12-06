@@ -75,6 +75,7 @@ import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
+import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
 import ExoticS4.Lib.Gl2.Tangle.CxExpand
@@ -161,6 +162,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCubeSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeEntries
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
@@ -405,6 +407,8 @@ import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
+import ExoticS4.Lib.Movie.FlagImplicitBranch
+import ExoticS4.Lib.Movie.FlagReducedJets
 import ExoticS4.Lib.Movie.Fragmentation
 import ExoticS4.Lib.Movie.FragmentationCover
 import ExoticS4.Lib.Movie.FramedBranchModels
@@ -615,6 +619,7 @@ import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
+import ExoticS4.Spikes.FullBoundaryPants
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
