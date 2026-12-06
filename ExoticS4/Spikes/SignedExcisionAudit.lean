@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.DualNumber
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.NormNum
@@ -8,16 +9,42 @@ import Mathlib.Tactic.NormNum
 /-!
 # Test cases for signed excision
 
-For the test of F l.220–228, 254–266 and 943–947 in
-`blueprint/spikes/RT-F11.md`, the boundary coordinates are longitude, meridian.
-The two solid tori restrict changes of lift to (a,0) and (b,-n*b).
-The second test checks the secondary composite of the dot cone over the disk with
-two ends (F l.213–219, 245–247, 571–574 and 1201–1212).
+The collar tests use one strand or one moving center (F l.319–324, 378–426).
+The lift equations use longitude and meridian on a Heegaard torus (F l.220–228,
+943–947). The last test computes the residue of a secondary composite on the
+two-end disk matching (F l.213–219, 245–247, 571–574, 1201–1212).
+See `blueprint/spikes/RT-F11.md` for the geometric identifications.
 -/
 
 @[expose] public section
 
 namespace ExoticS4.Spikes.SignedExcisionAudit
+
+/-- Horizontal displacement of a smooth family of product germs, F l.319–324.
+The second coordinate of the argument is the height, the first is time. -/
+noncomputable def collarDisplacement (p : ℝ × ℝ) : ℝ :=
+  p.1 * expNegInvGlue (p.2 - p.1)
+
+/-- F l.319–324. The counterexample is jointly smooth in time and height. -/
+theorem collarDisplacement_smooth : ContDiff ℝ (⊤ : ℕ∞) collarDisplacement :=
+  contDiff_fst.mul (expNegInvGlue.contDiff.comp (contDiff_snd.sub contDiff_fst))
+
+/-- F l.319–324. At positive time the graph agrees with the product
+exactly through height t. At time zero the displacement vanishes identically. -/
+theorem collarDisplacement_eq_zero {t z : ℝ} (ht : 0 < t) :
+    collarDisplacement (t, z) = 0 ↔ z ≤ t := by
+  simp [collarDisplacement, ht.ne']
+
+open scoped Topology
+
+/-- F l.319–324, 405–408. A right-continuous choice of exact product
+widths for this graph has nonpositive initial width. The endpoint of a
+product interval has zero displacement by continuity of the graph. -/
+theorem collarWidth_limit (w : ℝ → ℝ) (hw : ContinuousWithinAt w (Set.Ioi 0) 0)
+    (hgraph : ∀ᶠ t in 𝓝[>] (0 : ℝ), collarDisplacement (t, w t) = 0) : w 0 ≤ 0 :=
+  le_of_tendsto_of_tendsto hw continuousWithinAt_id
+    (((show ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t from self_mem_nhdsWithin).and hgraph).mono
+      fun _ ⟨ht, hz⟩ => (collarDisplacement_eq_zero ht).mp hz)
 
 /-- F l.399–426. When a single genuine input center runs through the whole
 collar, every continuous choice of one interior level hits the center. -/
