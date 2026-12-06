@@ -4,6 +4,8 @@ III.3 / C9 remains at **TRL 2** on the geometric annulus. The three tests below 
 
 The [signed meridional excision follow-up](S3-05e-signed-meridional-excision.md) checks the product-collar contraction on the marked disk, the incompatible-sector boundary test, and a sign ambiguity that changes a positive core identity in the same C9 comparison.
 
+[S3-05f](S3-05f-annular-realization.md) proves derived Yoneda and the zero and extension-cone tests in this localization. It assembles the marked comparison conditional on geometric realization, braided placement and the later reconstruction and radial data.
+
 ## 1. Gluing and augmentation on the powers and their summands
 
 **VERDICT — PASS on strict identity bands and homotopy summands, TRL 4. FAIL for the inference from pairwise quasi-isomorphisms, TRL 4. Geometric gluing remains open.**
@@ -35,6 +37,10 @@ Adjoining objects $(a,j)$ gives an explicit dg category with Hom shifted by the 
 Start next with an actual finite foam chain map $f:X\to Y$. The existing foam dg category on the family enlarged by $X[1]$ and $\operatorname{Cone}(f)$ contains all four block matrices. Postcomposing a pair of Yoneda components with the shifted-source and target inclusions and adding them gives a chain isomorphism onto the Yoneda module of the cone. The differential of the first inclusion supplies the twisting entry. The two projections give its inverse on vectors. The identity matrices for $X\leftrightarrow X[1]$ compare the first map to $f$, and the target block inclusion compares the second map. These two squares give an isomorphism in `ComposableArrows _ 2` after localization, the test used by `RealizesConePairs`. It works after any dg placement of this family and in the ordinary reduced foam category for the specialization of $f$. [Block comparison](../../ExoticS4/Lib/Annular/RepresentedCone.lean) · [Finite foam placement](../../ExoticS4/Lib/Annular/FoamConePair.lean)
 
 The remaining test concerns an arbitrary extension arrow of the *annular* perfect category. Already the first two-foot class $1[X]$ has bidegree $(-1,2)$ and bar length one. The disk's length-zero part has no element of this bidegree. Applying the finite foam theorem therefore requires a geometric representative or a twisted annular enhancement that contains the corresponding cone. The geometric fully faithful inclusion must realize zero and those one-label extension cones in the same category, after which the existing filtration induction applies. [Two-foot class](S3-05-annular-heart.md) · [Representability induction](S3-05c-represented-heart.md)
+
+## Follow-up on geometric generation and projector Homs
+
+[S3-05e](S3-05e-annular-resolutions.md) proves the embedded circle-removal order, finite signed diagram cone towers, faithful bent matching evaluation and ordinary projector images. It gives a two-sided stacking test sufficient for the geometric scalar and vanishing conclusions.
 
 ## What remains for C9
 

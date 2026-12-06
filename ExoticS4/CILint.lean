@@ -24,7 +24,10 @@ import ExoticS4.Lib.Annular.CutTriangles
 import ExoticS4.Lib.Annular.CyclicRecut
 import ExoticS4.Lib.Annular.Defect
 import ExoticS4.Lib.Annular.DerivedModules
+import ExoticS4.Lib.Annular.DerivedYoneda
 import ExoticS4.Lib.Annular.EvenShift
+import ExoticS4.Lib.Annular.ExtensionConeTest
+import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FoamConePair
@@ -32,6 +35,7 @@ import ExoticS4.Lib.Annular.FramedShellCorner
 import ExoticS4.Lib.Annular.FramedShellScreens
 import ExoticS4.Lib.Annular.FramedShellTransition
 import ExoticS4.Lib.Annular.FramedShellTree
+import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 import ExoticS4.Lib.Annular.GeometricCut
 import ExoticS4.Lib.Annular.GradedArc
 import ExoticS4.Lib.Annular.Heart
@@ -1122,12 +1126,17 @@ import ExoticS4.Lib.Topology.TorusBallCompression
 import ExoticS4.Main
 import ExoticS4.Paper.Annular
 import ExoticS4.Paper.AnnularClosure
+import ExoticS4.Paper.AnnularComparisonAssembly
+import ExoticS4.Paper.AnnularComparisonData
 import ExoticS4.Paper.AnnularShadow
 import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
+import ExoticS4.Paper.Characters.ActiveLinkCharacter
+import ExoticS4.Paper.Characters.ActiveLinkFamily
 import ExoticS4.Paper.Characters.BombieriTwists
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CompanionMatching
+import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.CompanionSignGluing
 import ExoticS4.Paper.Characters.CycleFaceOpen
 import ExoticS4.Paper.Characters.CyclotomicDisjoint
@@ -1136,6 +1145,7 @@ import ExoticS4.Paper.Characters.CyclotomicTrace
 import ExoticS4.Paper.Characters.Descent
 import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.DoubleTwist
+import ExoticS4.Paper.Characters.DoubleTwistAffineLine
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.DoubleTwistDiscriminant
 import ExoticS4.Paper.Characters.DoubleTwistGeneric
@@ -1149,6 +1159,7 @@ import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
 import ExoticS4.Paper.Characters.FreePairConstancy
+import ExoticS4.Paper.Characters.FreePairTrace
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.GaussVariable
 import ExoticS4.Paper.Characters.Generic
@@ -1195,6 +1206,7 @@ import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.ReducedPoint
 import ExoticS4.Paper.Characters.RuledDifferential
 import ExoticS4.Paper.Characters.SL2TraceFiniteness
+import ExoticS4.Paper.Characters.SatellitePinActivity
 import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.TorsionFiber
@@ -1497,6 +1509,8 @@ import ExoticS4.Spikes.AlternatingR3Grid
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularBendRotation
+import ExoticS4.Spikes.AnnularExtensionFullness
+import ExoticS4.Spikes.AnnularFiberSign
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularHeartExtension
 import ExoticS4.Spikes.AnnularResidueIdentity

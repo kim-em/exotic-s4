@@ -109,6 +109,20 @@ theorem exists_twist_filling_of_active_satellite (mJ lJ : G) (p : ℕ) (χ : G �
     rw [signTwist_negative _ _ hm, signTwist_positive _ _ hl, hr, neg_neg, inv_mul_cancel]
   exact ⟨QuotientGroup.lift _ f hker, by rfl⟩
 
+/-- For an active satellite representation, its sign-twisted link restriction
+satisfies the twist-slope relation with exponent `-2p`. -/
+theorem signTwist_link_filling_relation (mJ lJ : G) (p : ℕ) (χ : G →* ℤˣ)
+    (hm : χ mJ = -1) (hl : χ lJ = 1) (σ : ActiveSatellite mJ lJ p →* SL₂)
+    (hactive : ((σ (companion mJ lJ _ _ (PresentedGroup.of 0)) ^ 2 : SL₂) : M₂) = -1) :
+    let ρ := signTwist χ (σ.comp (link mJ lJ (companionMeridian p) (companionLongitude p)))
+    ρ mJ = ρ lJ ^ (-(2 * (p : ℤ))) := by
+  dsimp only
+  obtain ⟨τ, hτ⟩ := exists_twist_filling_of_active_satellite mJ lJ p χ hm hl σ hactive
+  have hn : (↑(2 * p : ℕ) : ℤ) = 2 * (p : ℤ) := by push_cast <;> rfl
+  rw [← hτ, _root_.zpow_neg, ← hn, zpow_natCast]
+  simpa only [MonoidHom.comp_apply, map_inv, map_pow] using
+    congrArg τ (twistSlope_relation mJ lJ p)
+
 /-- Start with a representation of the twist-slope filling. At each admissible
 regular meridian trace, undoing the sign on the link and matching the companion
 produces an actual representation of the satellite peripheral quotient. -/
