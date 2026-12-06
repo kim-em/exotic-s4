@@ -132,6 +132,30 @@ and rounding. Those comparisons require additional constructions.
 
 ## Graph bends and rounded graph profiles
 
+[LocalGraphPasting](../../ExoticS4/Lib/Movie/LocalGraphPasting.lean) constructs
+a framed chart from the full-rank map that reads the defining function and
+two normal coordinates. The chart can lie entirely in a specified open
+region disjoint from the labeled balls. Within common product coordinates,
+two independently given smooth defining equations through a point are read
+as graphs on the same open neighborhood when both are transverse to the
+chosen vertical direction. The inverse function theorem retains the base,
+which includes the framing coordinates. The joint transversality hypotheses
+also supply a vertical direction tangent to the framing kernel with both
+cut derivatives nonzero at the shared point.
+
+For a compact region of disagreement in the base, the same bump function
+extends both local profiles to the model space. The vertical comparison
+restricts to the open chart and extends to the actual filling, fixing its
+exterior and all closed input charts. It preserves the sides over the compact
+region, the full surface data and the dependent labels. A local chart
+suffices, so the framed defining coordinates need only read the actual
+framing in its range. For such a comparison the variable-frame ball atlas
+of T4b gives a finite path between every pair of supplied endpoint
+readings and equality of evaluations invariant under the global templates.
+This uses the existing atlas contract. Comparing different cut choices
+over overlaps and reducing arbitrary independently rounded gluings to a
+finite sequence of common graph comparisons remain open.
+
 [GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
 isotopy between any two smooth graph profiles which agree outside a compact
 base and have their compact track inside a chosen open region. It fixes the
@@ -148,6 +172,31 @@ balls and their dependent labels. Motions with disjoint supports commute in
 the actual filling type. Arbitrary corner roundings and ordinary band bends
 still need an adapter to these local graph models and to marked evaluation.
 
+
+## Prescribed levels in a compact parameter family
+
+[PrescribedCutFamilies](../../ExoticS4/Lib/Movie/PrescribedCutFamilies.lean)
+keeps the original regular ambient level `a` and uses height functions
+`height + u * cutoff`. These functions agree with the original height on
+the protected cutoff-zero set. For each parameter the relative
+transversality theorem chooses an arbitrarily small `u` after checking
+regularity on that set. Ambient regularity and avoidance of the already
+cleared closed balls both persist for sufficiently small `u`.
+Spatial regularity of a height family is equivalent to surjectivity of the
+derivative of the joint map retaining the parameter. Applying compactness to
+the reference carrier and the input region then makes each choice valid over
+an open parameter neighborhood. Compactness of the parameter set gives a
+finite cover using those same height functions.
+
+[ProtectedCutClearing](../../ExoticS4/Lib/Movie/ProtectedCutClearing.lean)
+first moves the input balls of an actual filling away from the prescribed
+level. All source discs lie in a specified open set whose closure misses the
+protected collar, so the motion preserves the original framing and carrier
+near the collar. Relative transversality on the continued moved sheet keeps
+the original level there. This gives local pointwise choices with the moving
+balls, and the finite cover theorem applies to already cleared families.
+Comparing the marked representatives from different local clearings and
+cut functions on overlaps remains open.
 
 ## A common regular band for an actual substitution
 
