@@ -19,10 +19,14 @@ namespace ExoticS4.TorusPairDisk
 open Filter Set
 open scoped Topology unitInterval
 
-private def radialValue (v : E2) (d : ℝ) : OnePoint E2 :=
+/-- Radial rescaling into the normal sphere, with zero denominator sent to infinity
+(F 220–228). -/
+@[expose] def radialValue (v : E2) (d : ℝ) : OnePoint E2 :=
   if d = 0 then OnePoint.infty else ((d⁻¹ • v : E2) : OnePoint E2)
 
-private theorem continuous_radialValue {A : Type} [TopologicalSpace A]
+/-- The radial collapse varies continuously in both entries whenever they have no
+common zero (F 220–228). -/
+theorem continuous_radialValue {A : Type} [TopologicalSpace A]
     {v : A → E2} {d : A → ℝ} (hv : Continuous v) (hd : Continuous d)
     (h : ∀ x, d x = 0 → v x ≠ 0) : Continuous fun x => radialValue (v x) (d x) := by
   rw [continuous_iff_continuousAt]
