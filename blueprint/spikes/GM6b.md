@@ -368,3 +368,69 @@ boundary-band mate for comparisons between *different* cut heights still
 require work. F 601–605 and 709–713 leave these geometric identifications
 implicit. This is a missing construction at the proposed level of
 generality. The product-collared construction agrees with F on its domain.
+
+## Obstruction at the first independently rounded face
+
+**Verdict.** Arbitrary independent roundings cannot all be placed in a
+common product that transports both banks of the *fixed* filling, even
+with a compatible three-cap sector atlas and with no input balls. The
+obstruction occurs at one rounded interface, before any three-way
+compatibility condition. The two cuts can already be graphs in the same
+*ambient* normal product. The extra condition in the graphical proof is
+that the product transports the sheet and its framing.
+
+Start with three sectors in the normal disk to a closed common surface
+such as a two-torus. Use a rounding with a straight open segment on one
+interface, away from the common surface, the other interfaces and the
+protected exterior. In local affine coordinates ((x,y,z,w)), let ((x,y))
+be the base and ((z,w)) the normal plane. Use the segment (z=-2).
+Replace the rounding there by the graph (z=-2+2
+ho(w)), where (
+ho)
+is a smooth cutoff equal to one for (|w|le 2) and zero near the ends of
+the straight segment. Perform this change on the same normal fibers over
+the closed surface. The support in the normal disk can lie in an arbitrarily
+small rectangle disjoint from the three-cap core and the other interface:
+the displayed coordinates are in units of the radius of the test sphere.
+Both curves are embedded, have the same coorientation, and agree on the
+end collars. They are ordinary smoothings of the same corner, with
+identical exterior identifications. Keeping the other roundings fixed
+extends the example to the three caps.
+
+In the coordinate box take the only sheet of the filling to be the
+two-sphere
+[
+   w=0,qquad x^2+y^2+z^2=1 .
+]
+The box contains the whole sphere, and no sheet meets the ends or the
+common surface. The ordered defining map is
+((w,x^2+y^2+z^2-1)); its differential has rank two along the sphere.
+The first rounded cut misses the sheet. The second cuts out the equator
+(w=z=0, x^2+y^2=1). At the equator its height differential (dz) is
+independent of the two framing differentials (dw) and
+(2x,dx+2y,dy). Both rounded ends are therefore transverse, including
+the vacuous first end. They admit framed collars at their own contacts.
+Along the interpolation (z=-2+2s
+ho(w)), the first failure of
+transversality is at (s=1/2), at the south pole; immediately afterwards
+a circle is present.
+
+If a diffeomorphism sends each old closed bank to the corresponding new
+closed bank, it sends their intersection to the new cut. If it also
+sends this filling to itself, it sends the empty old cut tangle to the
+new equator, which is impossible. This also rules out a common
+filling-preserving product with graphical cuts over the same base. The
+argument uses only the carrier, so retaining the full framing cannot
+repair it. Different cut tangles are allowed in the ordinary setting:
+in this example the part of the sheet between the cuts is the lower
+hemisphere, which gives a disk birth in the intervening cylinder.
+
+F 601–605 and 709–713 do not supply a reduction of arbitrary independent
+roundings to a filling-preserving product. The example rules out that
+strengthening of the geometric proof. It does not contradict the stated
+reassociation at a fixed decomposition with matching collars
+(F 664–686, 709–713), nor a comparison that changes the cut tangle by
+the cylinder used in F 692–698. For the latter approach, the overlap
+cylinder must be allowed to have Morse events. At a moving external
+boundary it must also record the band and its reflected mate
+(F 702–706).

@@ -44,6 +44,8 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   sphere : KnotBarSphere p₁ p₂
   /-- The pin (C7). -/
   pin : MatchedPin k sphere.bars
+  /-- The pin's Heegaard surfaces belong to the marked bars placed in the cut sphere. -/
+  pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
   /-- The polygon module (C10). -/
