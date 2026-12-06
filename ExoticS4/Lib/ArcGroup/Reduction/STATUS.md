@@ -1,9 +1,9 @@
-# Step A of X Lemma 7.9: reduction to constant-group-invariant kernel cochains
+# Invariant kernel cochains and jet stabilization for X Lemma 7.9
 
 This directory completes arcA's step-A reduction for ledger III.10 (X lines
-4830–4913). Full Lemma 7.9 is not proved here: Step B remains in `../Unipotent/`
-(arcB) and weightwise stabilization remains to connect with Step C, which is
-already proved in `../RelativeVanishing.lean`.
+4830–4913). The full lemma still needs Step B, which arcB is developing in
+`../Unipotent/`. Weightwise stabilization connects the finite comparison to Step C
+in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -118,12 +118,29 @@ already proved in `../RelativeVanishing.lean`.
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
-## Scope and remaining Lemma 7.9 steps
+## Fixed-weight passage
 
-The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
-this directory completes Step A of the alternative characteristic-zero algebraic
-route explained in `../STATUS.md`. No error in the paper was established. The
-weightwise stabilization (X lines 4892–4901) and Step B's comparison of
-`(O(K₁)^{⊗•})^G` with relative Chevalley-Eilenberg cochains in `../Unipotent/`
-remain necessary to deduce full Lemma 7.9, and positive-characteristic
-cohomology vanishing is not addressed here.
+`JetPullback.lean` constructs injective, compatible coordinate pullbacks from
+`K₁/K_{N+1}` for a formally smooth group. `KernelRotation.lean` realizes the
+weights using the pullback by `u ↦ 2u`. `JetWeights.lean` proves that weight
+`w` in each Hochschild term is in the image of every cutoff `N ≥ w`, and that
+the finite stages exhaust the terms. Rotation preserves the Step A conjugation
+invariants by `RotationInvariants.lean`. The Reynolds retraction then gives
+finite weight support on invariants.
+
+`JetWeightComparison.lean` identifies the finite and arc weight complexes
+by `fixedJetWeightIso`, and proves that successive truncation pullbacks are
+isomorphisms past the same bound. `jetWeightRelativeIso` supplies the analogous
+relative CE identification. The conditional theorem
+`cohomologyOfRankTwoArcs_of_finiteJetWeightComparison` applies the Step A
+isomorphisms and the Step C vanishing in each weight, and then takes the
+direct sum. Its Step B hypothesis compares the two specified finite weight
+complexes for each rank-two group. The all-degree polynomial Hopf result
+in #334 supplies part of Step B.
+
+## Scope
+
+The paper uses the lattice and loop-group argument at X lines 4833–4909.
+The algebraic route above checks the fixed-weight cutoff and direct sum
+at X lines 4898–4909. No error in those lines was established. Positive
+characteristic is outside the scope of this route.
