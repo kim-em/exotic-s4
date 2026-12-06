@@ -32,8 +32,8 @@ here from the fields through `DGCat.sector_survival`.
   conclusion of that section.
 * Diagram (13.1) is recorded sector by sector (review `blueprint/astra-skeleton-review.md`,
   item 3): the unprojected map `F' → F₁` adjoins a square root and is not strict, so only the
-  projections `F' → F₁^χ → F₂^χ → R_f^χ` appear. The maps of relative diagonals factor through a common model, as required by
-  `diagram`. The resulting cofiber comparisons transport strictness.
+  projections `F' → F₁^χ → F₂^χ → R_f^χ` appear. The maps of relative diagonals factor through
+  the common model in `diagram`. The resulting cofiber comparisons transport strictness.
 * Every functor along which a bound is transported is surjective on objects (review item 2).
 -/
 
@@ -359,8 +359,8 @@ theorem f2R_strict (χ : Bool) : (P.f2R χ).IsStrict :=
       ((P.f2TwoSewing χ).strict (M.thm_8_5_3 2))
 
 /-- "Thus `F' → R^χ` is strict" (X l.8147): in each sector the composite of the lower path
-with the projection is strict, by the common relative diagonal with the upper path, an equivalence followed by
-two strict maps. -/
+with the projection is strict by the common relative diagonal. The upper path is an
+equivalence followed by two strict maps. -/
 theorem sector_strict (χ : Bool) :
     ((P.lower.comp P.omit3f).comp (M.sectors.proj χ)).IsStrict := by
   refine (P.diagram χ).toCommonDiagonal.strict_iff.mp ?_

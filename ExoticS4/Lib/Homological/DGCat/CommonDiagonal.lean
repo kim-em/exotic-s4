@@ -176,15 +176,18 @@ theorem CommonDiagonal.strict_iff (P : CommonDiagonal F G) :
   have rightBound (a : A.Obj) : (F.rightCofiber a).HasRelativeBound 1 ↔
       (G.rightCofiber a).HasRelativeBound 1 := by
     let compareF := RightModule.coneComparison (F.coyonedaMap a) (P.unit.right a)
-      ((Bimodule.Hom.id (Bimodule.diagonal A)).right a) (P.first.right a) (fun b => P.first_comm b a)
+      ((Bimodule.Hom.id (Bimodule.diagonal A)).right a) (P.first.right a)
+      (fun b => P.first_comm b a)
     let compareG := RightModule.coneComparison (G.coyonedaMap a) (P.unit.right a)
-      ((Bimodule.Hom.id (Bimodule.diagonal A)).right a) (P.second.right a) (fun b => P.second_comm b a)
+      ((Bimodule.Hom.id (Bimodule.diagonal A)).right a) (P.second.right a)
+      (fun b => P.second_comm b a)
     have transfer {M N : A.RightModule} (v : M.Hom N) (hv : ∀ b, (v.app b).QuasiIso) :
         M.HasRelativeBound 1 ↔ N.HasRelativeBound 1 :=
       ⟨fun h L hL => GComplex.CohGE.of_surjective _ (barMapRight_quasiIso v L hv).2 (h L hL),
         fun h L hL => GComplex.CohGE.of_injective _ (barMapRight_quasiIso v L hv).1 (h L hL)⟩
     exact (transfer compareF (fun b => GComplex.coneComparison_quasiIso _ _ _ _ (P.first_comm b a)
-      ((GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id) (P.first_quasiIso b a))).trans
+      ((GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id)
+      (P.first_quasiIso b a))).trans
       (transfer compareG (fun b => GComplex.coneComparison_quasiIso _ _ _ _ (P.second_comm b a)
         ((GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id)
         (P.second_quasiIso b a))).symm
