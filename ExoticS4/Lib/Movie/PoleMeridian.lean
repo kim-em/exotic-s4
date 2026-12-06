@@ -337,6 +337,16 @@ def fixedLinkTrace (A : PolePlacement S) (p : LinkPole L) : SurfaceData (S × E3
   carrier := {z | (A.lift p.point z : E4) ∈ linkSupport L}
   f := A.equation L p.point
 
+/-- Membership in the fixed trace is membership at the actual lifted sphere point. -/
+theorem mem_fixedLinkTrace (A : PolePlacement S) (p : LinkPole L) (z : S × E3) :
+    z ∈ (A.fixedLinkTrace p).carrier ↔ (A.lift p.point z : E4) ∈ linkSupport L :=
+  Iff.rfl
+
+/-- At every reading point the defining values come from the original sphere equation. -/
+theorem fixedLinkTrace_equation (A : PolePlacement S) (p : LinkPole L) (z : S × E3) :
+    (A.fixedLinkTrace p).f z = L.f (A.lift p.point z) := by
+  rfl
+
 /-- The punctured-coordinate carrier is exactly the image of the whole
 fixed link cylinder, with every time coordinate retained (MWW Def. 4.10). -/
 theorem fixedLinkTrace_eq_projectedCylinder (A : PolePlacement S) (p : LinkPole L)
