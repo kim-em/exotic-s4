@@ -20,25 +20,6 @@ namespace ExoticS4
 open Gl2.Tangle Movie
 open scoped TensorProduct
 
-namespace Filling
-
-/-- Forget the label values while retaining the input charts, links, and framed
-surface of the lasagna filling (MWW lines 1064–1088). -/
-def withoutLabels {H : FramedLink → Type} {ℓ : FramedLink} (F : BallFilling H ℓ) :
-    BallFilling (fun _ => Unit) ℓ where
-  n := F.n
-  chart := F.chart
-  link := F.link
-  label _ := ()
-  surface := F.surface
-  isBallChart := F.isBallChart
-  disjoint := F.disjoint
-  isFramedSurface := F.isFramedSurface
-  collar := F.collar
-  end_eq := F.end_eq
-
-end Filling
-
 variable {k : Type} [Field k]
 
 namespace FunctorialGl2Theory
@@ -161,20 +142,20 @@ theorem operation_eq_of_represents {F : BallFilling (fun _ => Unit) ℓ} {r : Kh
 
 /-- Evaluate the pure tensor of the actual labels in the input order (F l.203–210). -/
 def eval (F : BallFilling T.linkHomology ℓ) : T.linkHomology ℓ :=
-  R.operation F.withoutLabels (PiTensorProduct.tprod k F.label)
+  R.operation F.geometry (PiTensorProduct.tprod k F.label)
 
 /-- Replacing a label does not affect the choice of geometric reading (F l.203–210). -/
 theorem eval_update_add (F : BallFilling T.linkHomology ℓ) (i : Fin F.n)
     (v w : T.linkHomology (F.link i)) :
     R.eval (F.updateLabel i (v + w)) = R.eval (F.updateLabel i v) + R.eval (F.updateLabel i w) :=
-  (congrArg (R.operation F.withoutLabels)
+  (congrArg (R.operation F.geometry)
     ((PiTensorProduct.tprod k).map_update_add F.label i v w)).trans (map_add _ _ _)
 
 /-- The evaluation is linear in the scalar of each label (F l.203–210). -/
 theorem eval_update_smul (F : BallFilling T.linkHomology ℓ) (i : Fin F.n) (a : k)
     (v : T.linkHomology (F.link i)) :
     R.eval (F.updateLabel i (a • v)) = a • R.eval (F.updateLabel i v) :=
-  (congrArg (R.operation F.withoutLabels)
+  (congrArg (R.operation F.geometry)
     ((PiTensorProduct.tprod k).map_update_smul F.label i a v)).trans (map_smul _ _ _)
 
 /-- The split comparison adds the input homological degrees, and the outer
@@ -182,7 +163,7 @@ movie preserves their sum (F l.203–207). -/
 theorem eval_mem_grade (F : BallFilling T.linkHomology ℓ) (degree : Fin F.n → ℤ)
     (hx : ∀ i, F.label i ∈ T.linkGrade (F.link i) (degree i)) :
     R.eval F ∈ T.linkGrade ℓ (∑ i, degree i) :=
-  let r := (R.presents F.withoutLabels).choose
+  let r := (R.presents F.geometry).choose
   T.cobordismMap_mem_linkGrade r.shell (r.split_mem_grade degree F.label hx)
 
 end KhovanovBallReadings
