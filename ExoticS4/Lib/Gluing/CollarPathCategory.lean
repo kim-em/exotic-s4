@@ -127,4 +127,13 @@ def linearRotation {B C D : DGCat k} (compare : DGFunctor B D)
   comparePath compare place (basisReading k X) γ
     (basisCycle k (FundamentalGroupoid.fromPath (.mk γ))) rfl
 
+/-- The forward component uses the endpoint-relative path class at the
+specified object of the cut (F 574–581). -/
+theorem linearRotation_component {B C D : DGCat k} (compare : DGFunctor B D)
+    (place : DGFunctor ((pathCategory k X).tensor C) B) {x y : X} (γ : Path x y) (a : C.Obj) :
+    (linearRotation compare place γ).η a =
+      ((place.comp compare).map (⟨x⟩, a) (⟨y⟩, a)).f
+        ((basisCycle k (FundamentalGroupoid.fromPath (.mk γ))).val ⊗ₜ[k] C.id a) :=
+  comparePath_component compare place (basisReading k X) γ _ rfl a
+
 end ExoticS4.DGCat.ReturningCollar
