@@ -30,9 +30,9 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimension
 
 omit [FiniteDimensional ℝ P] in
 private theorem small_motion {g : P × E → E} (hg : ContDiff ℝ ∞ g)
-    (start : ∀ x, g (0,x) = x) {K : Set E} (hc : IsCompact K)
-    (out : ∀ p, EqOn (fun x ↦ g (p,x)) id Kᶜ) :
-    ∃ W ∈ 𝓝 (0 : P), ∀ p ∈ W, ∃ e : Diff, ∀ x, e x = g (p,x) := by
+    (start : ∀ x, g (0, x) = x) {K : Set E} (hc : IsCompact K)
+    (out : ∀ p, EqOn (fun x ↦ g (p, x)) id Kᶜ) :
+    ∃ W ∈ 𝓝 (0 : P), ∀ p ∈ W, ∃ e : Diff, ∀ x, e x = g (p, x) := by
   have hd : Continuous (fun z : P × E ↦ fderiv ℝ (fun x ↦ g (z.1,x)) z.2) :=
     ((hg.comp ((contDiff_fst.comp contDiff_fst).prodMk contDiff_snd)).fderiv
       (f := fun z : P × E ↦ fun x ↦ g (z.1,x)) (m := ∞) (n := 0)
@@ -42,23 +42,25 @@ private theorem small_motion {g : P × E → E} (hg : ContDiff ℝ ∞ g)
   have hopen : IsOpen good := isOpen_lt (hd.sub continuous_const).norm continuous_const
   have seed : {(0 : P)} ×ˢ K ⊆ good := by
     rintro ⟨p,x⟩ ⟨hp,_⟩
-    exact (show p = 0 from hp) ▸ (by simp [good, show (fun x ↦ g (0,x)) = id from funext start])
+    exact (show p = 0 from hp) ▸ (by simp [good, show (fun x ↦ g (0, x)) = id from funext start])
   obtain ⟨W,V,hW,_,h₀,hK,hbound⟩ := generalized_tube_lemma isCompact_singleton hc hopen seed
-  refine ⟨W,hW.mem_nhds (h₀ rfl),fun p hp ↦
-    (hg.comp (contDiff_const.prodMk contDiff_id)).exists_diffeomorph_apply_eq_of_norm_fderiv_sub_id_le
+  have smooth (p : P) : ContDiff ℝ ∞ (fun x ↦ g (p, x)) :=
+    hg.comp (contDiff_const.prodMk contDiff_id)
+  refine ⟨W, hW.mem_nhds (h₀ rfl), fun p hp ↦
+    (smooth p).exists_diffeomorph_apply_eq_of_norm_fderiv_sub_id_le
       (by simp) (by norm_num : (1/2 : ℝ≥0) < 1) (fun x ↦ ?_)⟩
   by_cases hx : x ∈ K
-  · exact_mod_cast (hbound (show (p,x) ∈ W ×ˢ V from ⟨hp,hK hx⟩)).le
-  · have he : (fun x ↦ g (p,x)) =ᶠ[𝓝 x] id :=
+  · exact_mod_cast (hbound (show (p, x) ∈ W ×ˢ V from ⟨hp,hK hx⟩)).le
+  · have he : (fun x ↦ g (p, x)) =ᶠ[𝓝 x] id :=
       mem_of_superset (hc.isClosed.isOpen_compl.mem_nhds hx) (out p)
     simp [Function.comp_def, he.fderiv_eq]
 
 private theorem global_motion {g : P × E → E} (hg : ContDiff ℝ ∞ g)
-    (start : ∀ x, g (0,x) = x) {K : Set E} (hc : IsCompact K)
-    (out : ∀ p, EqOn (fun x ↦ g (p,x)) id Kᶜ) :
+    (start : ∀ x, g (0, x) = x) {K : Set E} (hc : IsCompact K)
+    (out : ∀ p, EqOn (fun x ↦ g (p, x)) id Kᶜ) :
     ∃ e : P → Diff, ContDiff ℝ ∞ (fun z : P × E ↦ e z.1 z.2) ∧
       ContDiff ℝ ∞ (fun z : P × E ↦ (e z.1).symm z.2) ∧ (∀ p, EqOn (e p) id Kᶜ) ∧
-      ∀ᶠ p in 𝓝 (0 : P), ∀ x, e p x = g (p,x) := by
+      ∀ᶠ p in 𝓝 (0 : P), ∀ x, e p x = g (p, x) := by
   obtain ⟨W,hW,realize⟩ := small_motion hg start hc out
   obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp hW
   obtain ⟨clip,hs,hid,hclip⟩ := TauCeti.exists_contDiff_eventuallyEq_id_forall_mem_ball
@@ -118,7 +120,7 @@ theorem exists_affine_germs (ha : Injective a) {U : Set E} (hU : IsOpen U)
   obtain ⟨χ,hχ,sep⟩ := disjoint_bumps a ha hU hin
   let K := ⋃ i, tsupport (χ i)
   have compact : IsCompact K := isCompact_iUnion fun i ↦ (χ i).hasCompactSupport
-  have outer (p : Changes n) : EqOn (fun x ↦ perturb a χ (p,x)) id Kᶜ := by
+  have outer (p : Changes n) : EqOn (fun x ↦ perturb a χ (p, x)) id Kᶜ := by
     intro x hx
     have zero (i : Fin n) : χ i x = 0 :=
       image_eq_zero_of_notMem_tsupport (fun h ↦ hx (mem_iUnion.mpr ⟨i,h⟩))
@@ -143,7 +145,7 @@ section Configurations
 open MovingPolarExterior
 
 variable {U : Set E} {coordinates : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)}
-  {ambient : TauCeti.Manifold.Orientation 𝓘(ℝ,E) E (Fin 3)}
+  {ambient : TauCeti.Manifold.Orientation 𝓘(ℝ, E) E (Fin 3)}
 
 local notation "Centers" => LinearInputConfiguration n U coordinates ambient
 
