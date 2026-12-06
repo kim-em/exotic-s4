@@ -27,7 +27,7 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
 /-- The exterior in Theorem 2.2, using precisely the four framed caps of this sphere
 (X l.815–856). -/
 abbrev KnotBarSphere.capExterior (K : KnotBarSphere p₁ p₂) :=
-  ↥(⋃ j, (K.cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ
+  ↥(⋃ j, (K.cap j).closedDisk)ᶜ
 
 /-- Identify the based groups used by the pin with the marked satellite presentations.
 The comparisons retain the three constituent inclusions and the peripheral words
@@ -78,17 +78,25 @@ noncomputable abbrev KnotBarSphere.polygonPairs (K : KnotBarSphere p₁ p₂) (L
     (j : ℕ) := Filling.torusPairs L.algebra.H K.o (SurfaceData.empty K.X)
       (K.cap 0).injective (K.cap 0).isLocalDiffeomorph j
 
-/-- The integral nullhomotopy is supported in the actual polygon cap. Its restriction to
+/-- The integral nullhomotopy is supported in the closed radius-one polygon cap. Its restriction to
 the exterior cut is evaluated at the chosen vacuum object (X l.8164–8169). The empty
 surface germ permits different extensions of its defining map off its support. -/
 structure CapLift {L : LasagnaTheory k} (E : ClosedEvaluation k L K.X K.o K.cutY) (j : ℕ) where
   /-- The nullhomotopy of the torus filling’s integral Thom cocycle. -/
   lift : FramedLift E.thom ((K.polygonPairs L j).surface.pullback
     (Subtype.val : (K.polygonPairs L j).Exterior → K.X))
-  tube_cap : ∀ x ∈ lift.tube, x.val ∈ Set.range (K.cap 0).ι
-  path_cap : ∀ t x, x.val ∉ Set.range (K.cap 0).ι → lift.path (t, x) = E.thom.zero
+  tube_cap : ∀ x ∈ lift.tube, x.val ∈ (K.cap 0).closedDisk
+  path_cap : ∀ t x, x.val ∉ (K.cap 0).closedDisk → lift.path (t, x) = E.thom.zero
   transverse : (K.polygonPairs L j).TransverseAt K.cutY
-  vacuum : E.face.obj (CutTangle.ofFilling transverse lift) = E.face.vacObj
+  tangle_vacuum : CutTangle.ofFilling transverse lift = E.face.vac
+
+omit [CharZero k] in
+/-- The actual lifted empty tangle selects the designated vacuum object
+(X l.231–237, 8166–8168). -/
+theorem CapLift.vacuum {L : LasagnaTheory k} {E : ClosedEvaluation k L K.X K.o K.cutY}
+    {j : ℕ} (D : CapLift E j) :
+    E.face.obj (CutTangle.ofFilling D.transverse D.lift) = E.face.vacObj :=
+  congrArg E.face.obj D.tangle_vacuum
 
 omit [CharZero k] in
 /-- The supported reading gives the ordinary class of this very filling (F l.275–280,
