@@ -48,11 +48,17 @@ structure SphericalLocalMove {D E : FramedDiagram P k B} (m n : FramedMovie T D 
   Port : Type
   /-- The common exterior of both clips. -/
   exterior : DiagramContext P k Port Empty
+  /-- The common initial local diagram. -/
   source : Diagram P k Port
+  /-- The common final local diagram. -/
   target : Diagram P k Port
+  /-- The local part of the first reading. -/
   left : Gl2.Tangle.Movie (TemplateEvent T) source target
+  /-- The local part of the second reading. -/
   right : Gl2.Tangle.Movie (TemplateEvent T) source target
+  /-- The common movie before the placed local move. -/
   before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram (exterior.plug source)
+  /-- The common movie after the placed local move. -/
   after : Gl2.Tangle.Movie (TemplateEvent T) (exterior.plug target) E.diagram
   left_word : ∀ (evaluate : ∀ {C : Type} {X Y : Diagram P k C},
     TemplateEvent T X Y → (X.complex ⟶ Y.complex)),
@@ -163,12 +169,15 @@ structure SphericalSweepComparison (eventMap : ∀ {C : Type} {D E : Diagram P k
   collar : Diagram P k Empty
   /-- The movie read in the complement of the meridional pole track. -/
   turn : Gl2.Tangle.Movie (TemplateEvent T) collar collar
+  /-- The movie leading to the chosen collar diagram. -/
   before : Gl2.Tangle.Movie (TemplateEvent T) D.diagram collar
+  /-- The movie following the stationary or rotating collar. -/
   after : Gl2.Tangle.Movie (TemplateEvent T) collar E.diagram
   withTurn : Cx.Homotopic (m.rawMap eventMap) ((before.then (turn.then after)).map eventMap)
   withoutTurn : Cx.Homotopic (n.rawMap eventMap) ((before.then after).map eventMap)
   /-- The K.7 front and back transfers of the sweep. -/
   pair : SweepAround.TransferPair (TemplateEvent T)
+  /-- The signed endpoint comparison of the collar and sweep diagrams. -/
   endpoint : Cx.HEquiv collar.complex pair.right.complex
   realizes_sweep : Cx.Homotopic (turn.map eventMap)
     (endpoint.hom ≫ pair.loop.map eventMap ≫ endpoint.inv)
@@ -202,6 +211,7 @@ def LocalTemplates.SignedEvaluator.eventMap (evaluator : T.SignedEvaluator)
 changes, Carter–Saito moves and the meridional collar (F l.1272–1302). -/
 structure SignedSphericalMovies {realizesLink : SphericalLinkRealization P k B}
     (G : SphericalMovieGeometry T B realizesLink) where
+  /-- The normalized maps of the independently placed framed generators. -/
   evaluator : T.SignedEvaluator
   /-- Compare the independently placed local readings with the same signed evaluator. -/
   localComparison : ∀ {ℓ ℓ' q kind} {m n : G.Presentation ℓ ℓ' q}
