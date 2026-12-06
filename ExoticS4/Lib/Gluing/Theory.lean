@@ -6,7 +6,7 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Interfaces.Gl2Disk
-public import ExoticS4.Lib.Lasagna.Module
+public import ExoticS4.Lib.Gluing.CutGeometry
 
 /-!
 # Derived gluing (paper F)
@@ -20,15 +20,14 @@ linear map from ordinary lasagna fillings to the cohomology of the result.
 `ClosedEvaluation` is required only for the chosen knot-bar manifold and cut, as a field of
 `VacuumSewing`; that structure also lists the comparisons used in X. No evaluation of every
 manifold or comparison between arbitrary decompositions is required (F l.284-286).
-Its construction is node `C3` of `PLAN.md`.
+The geometric evaluation belongs to node `C8` of `PLAN.md`.
 
 **Interface warning.** The source statement is about homotopy-coherent actions of an operad of
 three-balls on stable categories (F Sections 2.3-2.4, l.1307-1546; "we assume a coherent system
 of operations on three-balls", F l.288-290, and Theorem F:1.1 is "conditional on the disk data
-constructed next", F l.997). Nodes F.4-F.7 and F.10 have no faithful statement in the present
-library; `CoherentDiskAlgebra` records only their dg shadow. Faces with boundary, band
-bicategories `A(S)` and excision (F:1.1(2),(3)) are represented by `Excision` below, not in
-general form.
+constructed next", F l.997). `CoherentDiskAlgebra` records the dg disk turn. The vacuum
+case of excision uses actual face pieces with prescribed ends. Full band adjunctions and the natural
+comparison of product caps in F.10 still require the spatial disk action.
 -/
 
 @[expose] public section
@@ -39,15 +38,6 @@ open scoped Manifold ContDiff
 open TensorProduct Metric
 
 variable {k : Type}
-
-/-- A cut of a closed four-manifold along a closed separating smooth hypersurface, presented
-as the zero level of a function with regular value `0`. The pieces are `{f ≤ 0}` and
-`{f ≥ 0}`. -/
-structure Cut (X : ClosedSmooth4) where
-  /-- The defining function. -/
-  f : X → ℝ
-  smooth : ContMDiff (𝓡 4) 𝓘(ℝ, ℝ) ∞ f
-  regular : ∀ x, f x = 0 → mfderiv (𝓡 4) 𝓘(ℝ, ℝ) f x ≠ 0
 
 /-- A lasagna filling of `X` lies on the positive side of a cut: its surface and its input
 balls are contained in `{f > 0}`. Such a filling is transverse to the cutting face, with empty
@@ -71,19 +61,83 @@ theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmoot
 (F l.231-236, 313-376), with its objects coming from actual links.
 
 * `generate`: Theorem F:1.1(1), "Actual tangles generate `C(M; p)`" (F l.243). -/
-structure FaceTheory (k : Type) [Field k] where
-  /-- The category `C(M)`. -/
+structure FaceTheory (k : Type) [Field k] {X : ClosedSmooth4}
+    (o : X.Orientation) (cut : Cut X) (T : ThomModel) where
+  /-- The category `C(M; ∅)`. -/
   C : DGCat k
-  /-- Framed oriented links in `M` with a lift (F l.218-230). -/
-  Link : Type
-  /-- The object of a link. -/
-  obj : Link → C.Obj
-  /-- The empty link with the trivial lift. -/
-  vac : Link
+  /-- The object of an actual lifted link in the oriented cut. -/
+  obj : CutTangle cut T → C.Obj
   generate : C.Generates (Set.range obj)
 
+namespace FaceTheory
+
+variable [Field k] {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut X} {T : ThomModel}
+  (F : FaceTheory k o cut T)
+
+/-- The actual links in this cutting face, with their integral lifts (F l.220–230). -/
+abbrev Link (_ : FaceTheory k o cut T) : Type := CutTangle cut T
+
+/-- The empty link with the constant lift (X l.231–237). -/
+abbrev vac : F.Link := CutTangle.empty T
+
 /-- The vacuum object. -/
-abbrev FaceTheory.vacObj [Field k] (F : FaceTheory k) : F.C.Obj := F.obj F.vac
+abbrev vacObj : F.C.Obj := F.obj F.vac
+
+end FaceTheory
+
+/-- The two cap modules with their geometric markings for one fixed cut
+(F l.267–280, 607–610, 692–713). Each marking reads its own bank and requires
+agreement with the entire lift on the cut tangle. -/
+structure MarkedCutCaps (k : Type) [Field k] (L : LasagnaTheory k) {X : ClosedSmooth4}
+    {o : X.Orientation} {cut : Cut X} {T : ThomModel} (face : FaceTheory k o cut T) where
+  /-- The cap of the negative bank. -/
+  neg : face.C.LeftModule
+  /-- The cap of the positive bank, in the reflected boundary convention. -/
+  pos : face.C.RightModule
+  /-- The negative cap marking on its actual bank filling. -/
+  markNeg : ∀ (t : face.Link) (B : Filling.BankRestriction (H := L.algebra.H) cut .neg)
+    (lift : B.Lift T), B.Matches lift t → (neg.obj (face.obj t)).H
+  /-- The positive cap marking on its actual bank filling. -/
+  markPos : ∀ (t : face.Link) (B : Filling.BankRestriction (H := L.algebra.H) cut .pos)
+    (lift : B.Lift T), B.Matches lift t → (pos.obj (face.obj t)).H
+
+namespace MarkedCutCaps
+
+variable [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4} {o : X.Orientation}
+    {cut : Cut X} {T : ThomModel} {face : FaceTheory k o cut T}
+    (caps : MarkedCutCaps k L face)
+
+/-- The marked length-zero class, using the two actual bank restrictions at their
+common lifted cut tangle (F l.277–280, 692–698). -/
+noncomputable def pair (F : Filling L.algebra.H X o (SurfaceData.empty X))
+    (h : F.TransverseAt cut)
+    (lift : FramedLift T (F.surface.pullback (Subtype.val : F.Exterior → X))) :
+    (DGCat.barTensor caps.pos caps.neg).H :=
+  let t := CutTangle.ofFilling h lift
+  (DGCat.barPair caps.pos caps.neg (face.obj t)).mapH₂
+    (caps.markPos t (F.restrictBank h .pos) (F.restrictBankLift h T lift .pos)
+      (Filling.BankRestriction.restrict_matches h lift .pos))
+    (caps.markNeg t (F.restrictBank h .neg) (F.restrictBankLift h T lift .neg)
+      (Filling.BankRestriction.restrict_matches h lift .neg))
+
+/-- Transverse coverage for the chosen closed manifold (F l.698–701, X l.273–280).
+The lift is on the exterior of the input balls, with its full boundary paths. -/
+def HasReadings (L : LasagnaTheory k) {X : ClosedSmooth4} (o : X.Orientation)
+    (cut : Cut X) (T : ThomModel) : Prop :=
+  ∀ F : Filling L.algebra.H X o (SurfaceData.empty X),
+    ∃ G : Filling L.algebra.H X o (SurfaceData.empty X), F.Isotopic G ∧
+      G.TransverseAt cut ∧
+      Nonempty (FramedLift T (G.surface.pullback (Subtype.val : G.Exterior → X)))
+
+/-- Evaluate by taking the length-zero pairing of one lifted transverse
+representative (F l.275–280, 692–701). -/
+noncomputable def evaluate (coverage : HasReadings L o cut T)
+    (F : Filling L.algebra.H X o (SurfaceData.empty X)) :
+    (DGCat.barTensor caps.pos caps.neg).H :=
+  caps.pair (coverage F).choose (coverage F).choose_spec.2.1
+    (coverage F).choose_spec.2.2.some
+
+end MarkedCutCaps
 
 /-- **Nodes F.9 (Theorem F:1.1(4), first paragraph; F l.267-280)**: the evaluation of a closed
 oriented four-manifold cut in two pieces.
@@ -101,54 +155,86 @@ oriented four-manifold cut in two pieces.
   cut tangle" (F l.277), for the fillings lying in `{f > 0}`: the cut tangle is empty, the part
   in `{f ≤ 0}` is the empty filling, and `pos F` is the class of `F` in the cap of `{f ≥ 0}`.
   The torus classes `ClosedEvaluation.torusPos` are the values of `pos` on the fillings
-  `Filling.torusPairs`. Transverse fillings with non-empty cut tangle are not recorded. -/
+  `Filling.torusPairs`. The field `evalFilling_cut` gives the same pairing at any actual
+  transverse tangle. -/
 structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : ClosedSmooth4)
     (o : X.Orientation) (cut : Cut X) where
-  /-- The theory of the cutting face. -/
-  face : FaceTheory k
-  /-- The cap of `{f ≤ 0}`. -/
-  capNeg : face.C.LeftModule
-  /-- The cap of `{f ≥ 0}`. -/
-  capPos : face.C.RightModule
+  /-- The classifying space for the integral lifts. -/
+  thom : ThomModel
+  /-- The theory of the actual oriented cutting face. -/
+  face : FaceTheory k o cut thom
+  /-- The two cap modules together with their markings. -/
+  caps : MarkedCutCaps k L face
   /-- The empty filling of `{f ≤ 0}`. -/
-  emptyNeg : (capNeg.obj face.vacObj).V
-  emptyNeg_closed : (capNeg.obj face.vacObj).d emptyNeg = 0
-  emptyNeg_deg : emptyNeg ∈ (capNeg.obj face.vacObj).deg 0 0
+  emptyNeg : (caps.neg.obj face.vacObj).V
+  emptyNeg_closed : (caps.neg.obj face.vacObj).d emptyNeg = 0
+  emptyNeg_deg : emptyNeg ∈ (caps.neg.obj face.vacObj).deg 0 0
+  /-- The vacuum cycle represents the marking of the empty negative bank (F l.607–609). -/
+  emptyNeg_mark :
+    (caps.neg.obj face.vacObj).cls emptyNeg emptyNeg_closed =
+      caps.markNeg face.vac (Filling.BankRestriction.empty cut .neg)
+        (FramedLift.empty thom Set.preimage_empty)
+        (Filling.BankRestriction.empty_matches cut .neg thom)
   /-- The element of the cap of `{f ≥ 0}` defined by a filling lying in `{f > 0}`. -/
   pos : ∀ F : Filling L.algebra.H X o (SurfaceData.empty X), F.IsPositive cut →
-    (capPos.obj face.vacObj).V
-  pos_closed : ∀ F hF, (capPos.obj face.vacObj).d (pos F hF) = 0
+    (caps.pos.obj face.vacObj).V
+  pos_closed : ∀ F hF, (caps.pos.obj face.vacObj).d (pos F hF) = 0
+  /-- A positive-bank reading with the trivial boundary lift represents the
+  positive cycle (F l.275–280, X l.269–272). -/
+  pos_mark : ∀ F hF (h : F.TransverseAt cut) (lift : (F.restrictBank h .pos).Lift thom)
+    (hl : (F.restrictBank h .pos).Matches lift face.vac),
+    (caps.pos.obj face.vacObj).cls (pos F hF) (pos_closed F hF) =
+      caps.markPos face.vac (F.restrictBank h .pos) lift hl
   /-- The paired tori (including the empty filling) have Euler characteristic zero and
   no labels or dots (X l.269–272). General positive fillings retain their own grading
   (F l.199–210, 4154–4177). -/
   pos_torusPairs_deg : ∀ (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ),
     pos _ (Filling.torusPairs_isPositive L.algebra.H o cut cap h j) ∈
-      (capPos.obj face.vacObj).deg 0 0
-  /-- The evaluation of a lasagna filling of `X`. -/
-  evalFilling : Filling L.algebra.H X o (SurfaceData.empty X) →
-    (DGCat.barTensor capPos capNeg).H
-  evalFilling_isotopic : ∀ F F', F.Isotopic F' → evalFilling F = evalFilling F'
+      (caps.pos.obj face.vacObj).deg 0 0
+  /-- Transverse representatives and integral lifts on the chosen closed manifold. -/
+  transverseReading : MarkedCutCaps.HasReadings L o cut thom
+  evalFilling_isotopic : ∀ F F', F.Isotopic F' →
+    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
   evalFilling_subst : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (G : BallFilling L.algebra.H (F.link i))
     (F' : Filling L.algebra.H X o (SurfaceData.empty X)), G.IsInUnitBall → F.IsSubst i G F' →
-    L.algebra.ev G = F.label i → evalFilling F = evalFilling F'
+    L.algebra.ev G = F.label i →
+    caps.evaluate transverseReading F = caps.evaluate transverseReading F'
   evalFilling_add : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (v w : L.algebra.H (F.link i)),
-    evalFilling (F.updateLabel i (v + w)) =
-      evalFilling (F.updateLabel i v) + evalFilling (F.updateLabel i w)
+    caps.evaluate transverseReading (F.updateLabel i (v + w)) =
+      caps.evaluate transverseReading (F.updateLabel i v) +
+        caps.evaluate transverseReading (F.updateLabel i w)
   evalFilling_smul : ∀ (F : Filling L.algebra.H X o (SurfaceData.empty X)) (i : Fin F.n)
     (a : k) (v : L.algebra.H (F.link i)),
-    evalFilling (F.updateLabel i (a • v)) = a • evalFilling (F.updateLabel i v)
+    caps.evaluate transverseReading (F.updateLabel i (a • v)) =
+      a • caps.evaluate transverseReading (F.updateLabel i v)
+  /-- The full transverse-filling formula (F l.277–280, 692–701).
+  Every lift gives the same value on the ordinary filling on the homotopy sphere
+  of X l.273–280. -/
+  evalFilling_cut : ∀ F (h : F.TransverseAt cut)
+    (lift : FramedLift thom (F.surface.pullback (Subtype.val : F.Exterior → X))),
+      caps.evaluate transverseReading F = caps.pair F h lift
   evalFilling_pos : ∀ F hF,
-    evalFilling F =
-      (DGCat.barPair capPos capNeg face.vacObj).mapH₂
-        ((capPos.obj face.vacObj).cls (pos F hF) (pos_closed F hF))
-        ((capNeg.obj face.vacObj).cls emptyNeg emptyNeg_closed)
+    caps.evaluate transverseReading F =
+      (DGCat.barPair caps.pos caps.neg face.vacObj).mapH₂
+        ((caps.pos.obj face.vacObj).cls (pos F hF) (pos_closed F hF))
+        ((caps.neg.obj face.vacObj).cls emptyNeg emptyNeg_closed)
 
 namespace ClosedEvaluation
 
 variable [Field k] {L : LasagnaTheory k} {X : ClosedSmooth4} {o : X.Orientation} {cut : Cut X}
   (E : ClosedEvaluation k L X o cut)
+
+/-- The cap module of the negative bank (F l.267–280). -/
+abbrev capNeg := E.caps.neg
+
+/-- The cap module of the positive bank (F l.267–280). -/
+abbrev capPos := E.caps.pos
+
+/-- The evaluation obtained from the marked caps and a transverse reading
+(F l.275–280, 692–701). -/
+noncomputable abbrev evalFilling := E.caps.evaluate E.transverseReading
 
 /-- **The map from the ordinary lasagna module** (F l.275-277), constructed from the evaluation
 of fillings: it is the linear map out of the skein quotient induced by `evalFilling`. -/
@@ -160,6 +246,14 @@ noncomputable def fromLasagna : L.S X o →ₗ[k] (DGCat.barTensor E.capPos E.ca
 @[simp] theorem fromLasagna_cls (F : Filling L.algebra.H X o (SurfaceData.empty X)) :
     E.fromLasagna (L.cls F) = E.evalFilling F :=
   Skein.lift_mk _ _ _ _ _ F
+
+/-- The ordinary skein map reads the actual lifted cut tangle of a transverse
+filling (F l.275–280). -/
+theorem fromLasagna_cut (F : Filling L.algebra.H X o (SurfaceData.empty X))
+    (h : F.TransverseAt cut)
+    (lift : FramedLift E.thom (F.surface.pullback (Subtype.val : F.Exterior → X))) :
+    E.fromLasagna (L.cls F) = E.caps.pair F h lift :=
+  (E.fromLasagna_cls F).trans (E.evalFilling_cut F h lift)
 
 /-- The filling of `{f ≥ 0}` by `j` parallel torus pairs in a cap on that side: the value of
 `pos` on the filling `Filling.torusPairs`. -/
@@ -200,23 +294,61 @@ structure CoherentDiskAlgebra (k : Type) [Field k] (T : Gl2DiskTheory k) where
   turn : ∀ m : ℕ, DGCat.DGFunctor (T.disk m) (T.disk m)
   turn_ff : ∀ m, (turn m).IsQuasiFullyFaithful
 
+/-- The tangle category of an actual face piece at prescribed lifted ends
+(F l.229–236, 245–247, 254–262). -/
+structure FacePieceTheory (k : Type) [Field k] {X : ClosedSmooth4} (o : X.Orientation)
+    {cut : Cut X} (seam : Cut.Seam cut) (side : Cut.Side) {T : ThomModel}
+    (p : seam.LiftedEndpoints T) where
+  /-- The category of tangles at these ends. -/
+  C : DGCat k
+  /-- The object of a geometric tangle on this bank at the prescribed ends. -/
+  obj : seam.PieceTangle side p → C.Obj
+  generate : C.Generates (Set.range obj)
+
 /-- **Node F.8(3)** (Theorem F:1.1(3), F l.249-262), in the form used by paper X: excision for
-a closed face `M = M₁ ∪_S M₂` along a closed surface whose band category is restricted to its
-vacuum-generated part with endomorphism algebra `band` (X l.2719-2762, Proposition 5.1: "the
+a closed face `M = M₁ ∪_S M₂` along a closed surface whose band category is taken at the empty
+endpoint configuration (X l.2719-2762, Proposition 5.1: "the
 vacuum algebra on `Y` is the derived graph tensor of seam vacuum algebras over slot algebras").
 
 `vacEnd` is the endomorphism algebra of the vacuum of `M`; the statement is that it is the
 derived tensor product of the two vacuum modules over the band algebra. -/
-structure Excision (k : Type) [Field k] (F : FaceTheory k) where
-  /-- The band algebra of the cutting surface, as a dg category with one object. -/
+structure Excision (k : Type) [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+    {cut : Cut X} {T : ThomModel} (F : FaceTheory k o cut T) (seam : Cut.Seam cut) where
+  /-- The negative piece of the cutting face at the empty configuration. -/
+  Mneg : FacePieceTheory k o seam .neg (Cut.Seam.LiftedEndpoints.empty seam T)
+  /-- The positive piece of the cutting face at the empty configuration. -/
+  Mpos : FacePieceTheory k o seam .pos (Cut.Seam.LiftedEndpoints.empty seam T)
+  /-- The band category at the empty endpoint configuration. -/
   band : DGCat k
-  /-- The base object. -/
-  pt : band.Obj
-  /-- The vacuum module of `M₁`. -/
+  /-- Width of the joining strip in the second height. -/
+  width : ℝ
+  width_pos : 0 < width
+  /-- Band objects read in the actual strip with vacuum ends. -/
+  bandObj : {t : F.Link // ∀ x ∈ t.surface.carrier, |seam.g x| < width} → band.Obj
+  band_generate : band.Generates (Set.range bandObj)
+  /-- The vacuum module of the negative piece. -/
   left : band.RightModule
-  /-- The vacuum module of `M₂`. -/
+  /-- The vacuum module of the positive piece. -/
   right : band.LeftModule
-  glue : GComplex.QuasiIsomorphic (DGCat.barTensor left right) (F.C.Hom F.vacObj F.vacObj)
+  /-- At the trivial band the left module is the vacuum Hom of the negative
+  piece, as in the first factor of (1.1), F l.254–262. -/
+  left_vac :
+    let unit := bandObj ⟨F.vac, fun _ hx => hx.elim⟩
+    let vac := Mneg.obj (Cut.Seam.PieceTangle.empty seam .neg T)
+    GComplex.QuasiIsomorphic (left.obj unit) (Mneg.C.Hom vac vac)
+  /-- At the trivial band the right module is the vacuum Hom of the positive piece. -/
+  right_vac :
+    let unit := bandObj ⟨F.vac, fun _ hx => hx.elim⟩
+    let vac := Mpos.obj (Cut.Seam.PieceTangle.empty seam .pos T)
+    GComplex.QuasiIsomorphic (right.obj unit) (Mpos.C.Hom vac vac)
+  /-- The comparison for the pasting of the two banks of the actual seam. -/
+  glue : GComplex.Hom (DGCat.barTensor left right) (F.C.Hom F.vacObj F.vacObj)
+  glue_quasiIso : glue.QuasiIso
+
+/-- The length-zero index of the trivial band (F l.254–262, 374–375). -/
+noncomputable abbrev Excision.pt [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+    {cut : Cut X} {T : ThomModel} {F : FaceTheory k o cut T} {seam : Cut.Seam cut}
+    (E : Excision k F seam) : E.band.Obj := E.bandObj ⟨F.vac, fun _ hx => hx.elim⟩
 
 /-- **The local inputs to the derived gluing calculation** (paper F, Theorem F:1.1).
 

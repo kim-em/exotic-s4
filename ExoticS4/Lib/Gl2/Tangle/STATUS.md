@@ -750,8 +750,23 @@ MWW filtration for the all-negative `212 → 121` clip in (3.4).
 `R3SignedSupport.lean` shows that, for any signed `212 → 121` chain map with
 reversed crossing signs, the MWW filtration is equivalent to the vanishing
 of `001 → 001`, `001 → 010`, `011 → 011`, and `101 → 011` in actual
-cube bits. For the mixed signs `--+ → +--` and `++- → -++`, the signed
-cross-word maps are still required to apply the test.
+cube bits. `R3MixedSupport.lean` constructs filtered representatives for
+`--+ → +--` and `++- → -++` in the homotopy class of any map over the
+matching lattice's coefficient types. Both Gaussian pivots preserve the
+internal cohomological grade on each word. After cancellation, the only
+possible offending entry goes between the distinct cut matchings
+`normalWeb 0` and `normalWeb 4` at the same quantum shift. Their
+degree-zero foam Hom vanishes in both directions. This rules out all four
+forbidden entries in the reconstructed representatives. Signed cross-word
+normalization and the equal-grade component comparison are separate steps.
+
+For MWW Proposition 3.13 (lines 686–694), `R3EqualGrade.lean` gives a common
+indexing of front and back by physical smoothing labels. Reversing the two
+external signs negates the external grade in these labels. Twelve source and
+target pairs can contribute to the equal-grade part of a degree-zero map.
+They have the same internal smoothing and the same external turnback count.
+The remaining check compares the coefficients of the actual normalized maps
+in these coordinates.
 
 MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
 Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
@@ -759,7 +774,7 @@ Definition 3.6 (lines 466–473).
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
-MWW filtration for the mixed RIII clips and equality of the front/back equal-grade components;
+equality of the front/back equal-grade components of the RIII clips;
 identification of the half-state with the proved exterior-state support; geometric identification of marked
 dots with boundary labels and retained-boundary presentations of the clips (boundary
 transport for movies, their closure images and reduction is proved); and relative

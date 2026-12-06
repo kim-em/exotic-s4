@@ -11,6 +11,10 @@ public import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 public import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 public import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 
+import Mathlib.Geometry.Manifold.Algebra.Structures
+import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.MFDeriv.Curve
+
 /-!
 # Ambient interpolation of graph profiles in a common framed chart
 
@@ -27,78 +31,87 @@ namespace ExoticS4.Movie
 open Set Filter Metric TauCeti
 open scoped Manifold ContDiff Topology
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+section Product
 
-/-- F l.601-605, 709-713: two smooth profiles that agree off a compact base
-can be compared by a vertical ambient diffeotopy relative to the exterior of a
-chart containing their straight interpolation. This applies to graph bends
-and to comparisons between smooth graph roundings. -/
-theorem exists_supportedGraphInterpolation
-    (f g : E → ℝ) (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
-    {A : Set E} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
-    {U : Set (E × ℝ)} (hU : IsOpen U)
+variable {E B M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace B] {I : ModelWithCorners ℝ E B}
+  [TopologicalSpace M] [ChartedSpace B M] [T2Space M] [IsManifold I ∞ M] [I.Boundaryless]
+
+local notation "J" => ModelWithCorners.prod I 𝓘(ℝ, ℝ)
+
+/-- F l.601–605, 709–713: interpolate graph profiles over an arbitrary smooth
+base. A compactly supported vertical field follows the whole track and
+keeps each base point fixed, including in overlapping base charts. -/
+theorem exists_supportedProductGraphInterpolation
+    (f g : M → ℝ) (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) (hg : ContMDiff I 𝓘(ℝ, ℝ) ∞ g)
+    {A : Set M} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
+    {U : Set (M × ℝ)} (hU : IsOpen U)
     (htrack : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ A, (x, f x + t * (g x - f x)) ∈ U) :
-    ∃ Φ : Diffeotopy 𝓘(ℝ, E × ℝ) ∞ (E × ℝ), ∃ K : Set (E × ℝ), IsCompact K ∧ K ⊆ U ∧
+    ∃ Φ : Diffeotopy J ∞ (M × ℝ), ∃ K : Set (M × ℝ), IsCompact K ∧ K ⊆ U ∧
       (∀ t x, x ∉ K → Φ (t, x) = x) ∧
       (∀ t x, (Φ (t, x)).1 = x.1) ∧
       ∀ t : unitInterval, ∀ x, Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
-  let track := fun p : ℝ × E => (p.2, f p.2 + p.1 * (g p.2 - f p.2))
+  let track := fun p : ℝ × M => (p.2, f p.2 + p.1 * (g p.2 - f p.2))
   have htrackC : Continuous track := continuous_snd.prodMk ((hf.continuous.comp continuous_snd).add
     (continuous_fst.mul ((hg.continuous.sub hf.continuous).comp continuous_snd)))
   let T := track '' (Icc 0 1 ×ˢ A)
   have hT : IsCompact T := (isCompact_Icc.prod hA).image htrackC
-  have hTU : T ⊆ U := by
-    rintro _ ⟨⟨t, x⟩, ⟨ht, hx⟩, rfl⟩
-    exact htrack t ht x hx
-  obtain ⟨β, hβ, hone, hK, hKU, -⟩ :=
-    hT.exists_contMDiff_one_nhds_tsupport_subset 𝓘(ℝ, E × ℝ) hU hTU
-  let v : (p : E × ℝ) → TangentSpace 𝓘(ℝ, E × ℝ) p :=
-    fun p => β p • (0, g p.1 - f p.1)
-  have hv : ContMDiff 𝓘(ℝ, E × ℝ) 𝓘(ℝ, E × ℝ).tangent ∞
-      (fun p => (⟨p, v p⟩ : TangentBundle 𝓘(ℝ, E × ℝ) (E × ℝ))) :=
-    fun x => contMDiffAt_vectorSpace_iff_contDiffAt.2
-      ((hβ.contDiff.smul (contDiff_const.prodMk ((hg.sub hf).comp contDiff_fst))).contDiffAt)
+  have hTU : T ⊆ U := fun _ ⟨⟨t, x⟩, ⟨ht, hx⟩, he⟩ => he ▸ htrack t ht x hx
+  obtain ⟨β, hβ, hone, hK, hKU, -⟩ := hT.exists_contMDiff_one_nhds_tsupport_subset J hU hTU
+  let vertical (p : M × ℝ) := β p * (g p.1 - f p.1)
+  let v : (p : M × ℝ) → TangentSpace J p := fun p => ((0 : E), vertical p)
+  have hscalar : ContMDiff J 𝓘(ℝ, ℝ) ∞ vertical :=
+    hβ.mul ((hg.sub hf).comp contMDiff_fst)
+  have hfiber : ContMDiff J 𝓘(ℝ, ℝ).tangent ∞ (fun p : M × ℝ =>
+      (⟨p.2, vertical p⟩ : TangentBundle 𝓘(ℝ, ℝ) ℝ)) := by
+    have hpair : ContMDiff J 𝓘(ℝ, ℝ).tangent ∞ (fun p : M × ℝ => (p.2, vertical p)) :=
+      contMDiff_snd.prodMk hscalar
+    rw [chartedSpaceSelf_prod] at hpair
+    exact contMDiff_tangentBundleModelSpaceHomeomorph_symm.comp hpair
+  have hv : ContMDiff J (J).tangent ∞ (fun p => (⟨p, v p⟩ : TangentBundle J (M × ℝ))) :=
+    contMDiff_equivTangentBundleProd_symm.comp
+      ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_fst |>.prodMk hfiber)
   have hv₁ := hv.of_le (m := 1) (by simp)
-  have hout (x : E × ℝ) (hx : x ∉ tsupport β) : v x = 0 := by
-    change β x • ((0, g x.1 - f x.1) : E × ℝ) = 0
-    rw [image_eq_zero_of_notMem_tsupport hx, zero_smul]
+  have hout (p : M × ℝ) (hp : p ∉ tsupport β) : v p = 0 :=
+    Prod.ext rfl (by
+      change β p * (g p.1 - f p.1) = (0 : ℝ)
+      rw [image_eq_zero_of_notMem_tsupport hp, zero_mul])
   have hcomplete := isCompleteVectorField_of_isCompact_of_eq_zero_off hv₁ hK hout
   let φ := globalFlow v hv₁ hcomplete
   let Φ := globalFlowDiffeotopy (n := ⊤) (by simp) hv hcomplete 1
-  have hΦ (t : unitInterval) (x : E × ℝ) : Φ (t, x) = φ t x := by
+  have hΦ (t : unitInterval) (x : M × ℝ) : Φ (t, x) = φ t x := by
     rw [globalFlowDiffeotopy_apply, globalFlow_apply, one_mul]
-  have hbase (t : unitInterval) (x : E × ℝ) : (Φ (t, x)).1 = x.1 := by
-    have hproj (p : E × ℝ) : mvfderiv 𝓘(ℝ, E × ℝ) Prod.fst p (v p) = 0 := by
-      rw [mvfderiv_eq_fderiv_apply, fderiv_fst]
-      exact (smul_zero (β p) : β p • (0 : E) = 0)
-    have hcurve : IsMIntegralCurveOn (fun s => φ s x) v univ :=
-      (isMIntegralCurve_globalFlow hv₁ hcomplete x).isMIntegralCurveOn univ
-    have hp : (φ t x).1 = (φ 0 x).1 := by
-      simpa only [smul_zero, add_zero] using
-        IsMIntegralCurveOn.apply_eq_add_smul_of_mvfderiv_apply_eq
-          (g := Prod.fst) (c := (0 : E)) (γ := fun s => φ s x) (v := v)
-          hcurve isPreconnected_univ
-          (fun _ _ => (ContinuousLinearMap.fst ℝ E ℝ).contMDiff.mdifferentiableAt one_ne_zero)
-          (fun s _ => hproj (φ s x)) (mem_univ (0 : ℝ)) (mem_univ (t : ℝ))
-    exact (congrArg Prod.fst (hΦ t x)).trans (by simpa only [Flow.map_zero_apply] using hp)
-  have hgraphs (t : unitInterval) (x : E) :
+  have hbase (t : unitInterval) (x : M × ℝ) : (Φ (t, x)).1 = x.1 := by
+    have hcurve := isMIntegralCurve_globalFlow hv₁ hcomplete x
+    have hdiff : MDifferentiable 𝓘(ℝ, ℝ) I (fun s => (φ s x).1) :=
+      fun s => (hcurve s).fst_curve.mdifferentiableAt
+    have hconst := hdiff.apply_eq_of_mfderiv_eq_zero (fun s => by
+      have he := (hcurve s).fst_curve.mfderiv
+      change mfderiv 𝓘(ℝ, ℝ) I (Prod.fst ∘ fun t => φ t x) s = 0
+      rw [he]
+      change (1 : ℝ →L[ℝ] ℝ).smulRight (0 : TangentSpace I (φ s x).1) = 0
+      exact ContinuousLinearMap.smulRight_zero _) (t : ℝ) 0
+    exact (congrArg Prod.fst (hΦ t x)).trans (by simpa only [Flow.map_zero_apply] using hconst)
+  have hgraphs (t : unitInterval) (x : M) :
       Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
     by_cases hx : x ∈ A
-    · let γ : ℝ → E × ℝ := fun s => (x, f x + s * (g x - f x))
+    · let γ : ℝ → M × ℝ := fun s => (x, f x + s * (g x - f x))
       have hγ : IsMIntegralCurveOn γ v (Icc 0 1) := by
-        apply isMIntegralCurveOn_iff_isIntegralCurveOn.mpr
         intro s hs
         have hβγ : β (γ s) = 1 :=
           (subset_of_mem_nhdsSet hone) (show γ s ∈ T from ⟨(s, x), ⟨hs, hx⟩, rfl⟩)
-        have hd : HasDerivAt γ (0, g x - f x) s := by
-          simpa only [γ, Pi.add_apply, id_eq, zero_add, one_mul] using
-            HasDerivAt.prodMk (hasDerivAt_const s x)
-              ((hasDerivAt_const s (f x)).add ((hasDerivAt_id s).mul_const (g x - f x)))
-        have hvγ : v (γ s) = (0, g x - f x) := by
-          change β (γ s) • ((0, g x - f x) : E × ℝ) = _
-          rw [hβγ, one_smul]
-        change HasDerivWithinAt γ (v (γ s)) (Icc 0 1) s
-        exact hvγ.symm ▸ hd.hasDerivWithinAt
+        have hd : HasDerivAt (fun t => f x + t * (g x - f x)) (g x - f x) s := by
+          simpa only [Pi.add_apply, id_eq, zero_add, one_mul] using!
+            (hasDerivAt_const s (f x)).add ((hasDerivAt_id s).mul_const (g x - f x))
+        refine HasMFDerivWithinAt.prodMk_curve (v := v (γ s)) ?_ ?_
+        · rw [show (v (γ s)).1 = (0 : TangentSpace I x) from rfl,
+            ContinuousLinearMap.smulRight_zero]
+          exact (hasMFDerivAt_const x s).hasMFDerivWithinAt
+        · have he : (v (γ s)).2 = g x - f x := by
+            change β (γ s) * (g x - f x) = _
+            rw [hβγ, one_mul]
+          rw [he]
+          exact hd.hasDerivWithinAt.hasFDerivWithinAt.hasMFDerivWithinAt
       have hz : γ 0 = φ 0 (x, f x) := by simp only [γ, zero_mul, add_zero, Flow.map_zero_apply]
       exact (hΦ t (x, f x)).trans
         ((hγ.eqOn_of_isPreconnected
@@ -106,21 +119,21 @@ theorem exists_supportedGraphInterpolation
           (convex_Icc 0 1).isPreconnected (left_mem_Icc.mpr zero_le_one)
           (fun _ _ => hv₁ _) hz t.property).symm)
     · have hx' := heq hx
-      have hvx : v (x, f x) = 0 := by
-        change β (x, f x) • ((0, g x - f x) : E × ℝ) = 0
-        rw [← hx', sub_self]
-        exact smul_zero _
+      have hvx : v (x, f x) = 0 :=
+        Prod.ext rfl (by
+          change β (x, f x) * (g x - f x) = (0 : ℝ)
+          rw [← hx', sub_self, mul_zero])
       simpa only [hx', sub_self, mul_zero, add_zero] using
         globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 hvx t
   exact ⟨Φ, tsupport β, hK, hKU, fun t x hx =>
     globalFlowDiffeotopy_apply_of_eq_zero (by simp) hv hcomplete 1 (hout x hx) t,
     hbase, hgraphs⟩
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I ∞ M] [I.Boundaryless] in
 /-- F l.601-605, 709-713: preserving the base variables in an ambient
 diffeotopy also preserves the order of points on each vertical fiber. -/
-theorem strictMono_graphFiber (Φ : Diffeotopy 𝓘(ℝ, E × ℝ) ∞ (E × ℝ))
-    (hbase : ∀ t x, (Φ (t, x)).1 = x.1) (t : unitInterval) (x : E) :
+theorem strictMono_productGraphFiber (Φ : Diffeotopy J ∞ (M × ℝ))
+    (hbase : ∀ t x, (Φ (t, x)).1 = x.1) (t : unitInterval) (x : M) :
     StrictMono (fun s : ℝ => (Φ (t, (x, s))).2) := by
   intro a b hab
   let d : unitInterval → ℝ := fun s => (Φ (s, (x, b))).2 - (Φ (s, (x, a))).2
@@ -137,6 +150,52 @@ theorem strictMono_graphFiber (Φ : Diffeotopy 𝓘(ℝ, E × ℝ) ∞ (E × ℝ
     exact Prod.ext ((hbase s (x, b)).trans (hbase s (x, a)).symm) (sub_eq_zero.mp hs)
   exact hab.ne (congrArg Prod.snd ((Φ.timeSlice s).injective hEq)).symm
 
+omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I ∞ M] [I.Boundaryless] in
+/-- F l.601-605, 709-713: a graph comparison transports both closed sides of
+the cut as well as the common graph. -/
+theorem productGraphSides_of_ambientInterpolation
+    (Φ : Diffeotopy J ∞ (M × ℝ)) (f g : M → ℝ)
+    (hbase : ∀ t x, (Φ (t, x)).1 = x.1)
+    (hgraphs : ∀ x, Φ.final (x, f x) = (x, g x))
+    (p : M × ℝ) :
+    (g (Φ.final p).1 ≤ (Φ.final p).2 ↔ f p.1 ≤ p.2) ∧
+    ((Φ.final p).2 ≤ g (Φ.final p).1 ↔ p.2 ≤ f p.1) := by
+  have hmono := strictMono_productGraphFiber Φ hbase 1 p.1
+  have hread : (Φ (1, (p.1, f p.1))).2 = g p.1 :=
+    by simpa only [Diffeotopy.final_apply] using congrArg Prod.snd (hgraphs p.1)
+  rw [Diffeotopy.final_apply, hbase 1 p, ← hread]
+  exact ⟨hmono.le_iff_le, hmono.le_iff_le⟩
+
+end Product
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- F l.601-605, 709-713: two smooth profiles that agree off a compact base
+can be compared by a vertical ambient diffeotopy relative to the exterior of a
+chart containing their straight interpolation. This applies to graph bends
+and to comparisons between smooth graph roundings. -/
+theorem exists_supportedGraphInterpolation
+    (f g : E → ℝ) (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
+    {A : Set E} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
+    {U : Set (E × ℝ)} (hU : IsOpen U)
+    (htrack : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ A, (x, f x + t * (g x - f x)) ∈ U) :
+    ∃ Φ : Diffeotopy 𝓘(ℝ, E × ℝ) ∞ (E × ℝ), ∃ K : Set (E × ℝ), IsCompact K ∧ K ⊆ U ∧
+      (∀ t x, x ∉ K → Φ (t, x) = x) ∧
+      (∀ t x, (Φ (t, x)).1 = x.1) ∧
+      ∀ t : unitInterval, ∀ x, Φ (t, (x, f x)) = (x, f x + (t : ℝ) * (g x - f x)) := by
+  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+  exact exists_supportedProductGraphInterpolation f g hf.contMDiff hg.contMDiff hA heq hU htrack
+
+omit [FiniteDimensional ℝ E] in
+/-- F l.601-605, 709-713: preserving the base variables in an ambient
+diffeotopy also preserves the order of points on each vertical fiber. -/
+theorem strictMono_graphFiber (Φ : Diffeotopy 𝓘(ℝ, E × ℝ) ∞ (E × ℝ))
+    (hbase : ∀ t x, (Φ (t, x)).1 = x.1) (t : unitInterval) (x : E) :
+    StrictMono (fun s : ℝ => (Φ (t, (x, s))).2) := by
+  revert Φ
+  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+  exact fun Φ hbase => strictMono_productGraphFiber (I := 𝓘(ℝ, E)) Φ hbase t x
+
 omit [FiniteDimensional ℝ E] in
 /-- F l.601-605, 709-713: a graph comparison transports both closed sides of
 the cut as well as the common graph. -/
@@ -147,11 +206,10 @@ theorem graphSides_of_ambientInterpolation
     (p : E × ℝ) :
     (g (Φ.final p).1 ≤ (Φ.final p).2 ↔ f p.1 ≤ p.2) ∧
     ((Φ.final p).2 ≤ g (Φ.final p).1 ↔ p.2 ≤ f p.1) := by
-  have hmono := strictMono_graphFiber Φ hbase 1 p.1
-  have hread : (Φ (1, (p.1, f p.1))).2 = g p.1 :=
-    by simpa only [Diffeotopy.final_apply] using congrArg Prod.snd (hgraphs p.1)
-  rw [Diffeotopy.final_apply, hbase 1 p, ← hread]
-  exact ⟨hmono.le_iff_le, hmono.le_iff_le⟩
+  revert Φ
+  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+  intro Φ hbase hgraphs
+  exact productGraphSides_of_ambientInterpolation Φ f g hbase hgraphs p
 
 omit [FiniteDimensional ℝ E] in
 /-- F l.601-605: subdivision through an intermediate graph gives the same two
