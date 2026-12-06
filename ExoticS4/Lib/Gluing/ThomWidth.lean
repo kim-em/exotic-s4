@@ -279,6 +279,28 @@ theorem balanced_of_localIndex (L : ∀ i, FramedLift T (p.colorSurface i))
 
 end Color
 
+/-- At separated colours, use the specified lift for each summand of the
+signed count. The F:4.4 leading arrow is then a denominator at any positive
+component with calibrated transverse feet (X l.2228–2237). -/
+theorem leading_of_colorLocalIndex {k : Type} [Field k] {X : ClosedSmooth4} {orX : X.Orientation}
+    {cut : Cut X} {face : FaceTheory k orX cut T} {Y : SweepFaceGeometry face}
+    (S : SweepTheory k face Y)
+    (q : Y.geometry.AdaptedPresentation) (t : Fin Y.geometry.numCuts) (i : Fin Y.geometry.numColors)
+    {N F : Type} [TopologicalSpace N] [T2Space N] [CompactSpace N] [ConnectedSpace N]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [ChartedSpace F N]
+    (o : HomologicalOrientation (Circle × Circle) SweepNormal 2)
+    (o' : HomologicalOrientation N F 2) (hF : Module.finrank ℝ F = 2) (e : OnePoint E2 ≃ₜ N)
+    (band : q.toLiftedPresentation.IdentityBand t) (width : 0 < q.width t i)
+    (calibrate : ∀ j (x : q.toLiftedPresentation.feet t 0 j),
+      o.localIndex o' (e.toContinuousMap.comp
+        ((q.colorLift j).collapse.comp (Y.geometry.sliceMap t (s := 0) (by norm_num)))) x.val =
+        (SignType.sign (q.toLiftedPresentation.footDet t 0 x.val) : ℤ)) :
+    (Strict.LowerWidth.thick (S.perfectPage.generators Y q t i)).trW
+      (S.perfectPage.leadingArrow Y q t i (S.collarReading q t i)) :=
+  S.atCuts.leading q t i band
+    (balanced_of_localIndex q.toLiftedPresentation o o' hF e t (by norm_num) (q.transverse t)
+      q.colorLift calibrate) width
+
 /-- On a positive single-color cut, the integral lift already present in the
 presentation supplies the global balance used by F:4.4 once the two local sign
 conventions agree. The leading arrow then becomes invertible in the

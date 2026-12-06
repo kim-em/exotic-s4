@@ -509,6 +509,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.LaurentSupport
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
 import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelExchangeWord
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelHom
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.PassageCone
@@ -524,9 +525,11 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.TraceRealization
 import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
+import ExoticS4.Lib.Gluing.SweepBankExchanges
 import ExoticS4.Lib.Gluing.SweepBankRecut
 import ExoticS4.Lib.Gluing.SweepBarAction
 import ExoticS4.Lib.Gluing.SweepCyclicPlacement
+import ExoticS4.Lib.Gluing.SweepExchangeWord
 import ExoticS4.Lib.Gluing.SweepGeometry
 import ExoticS4.Lib.Gluing.SweepLeadingCone
 import ExoticS4.Lib.Gluing.SweepSegmentReading
@@ -604,6 +607,7 @@ import ExoticS4.Lib.Homological.DGCat.RelativeConeComparison
 import ExoticS4.Lib.Homological.DGCat.RelativeRemainderBound
 import ExoticS4.Lib.Homological.DGCat.RelativeSkeleta
 import ExoticS4.Lib.Homological.DGCat.RelativeSkeletonLayers
+import ExoticS4.Lib.Homological.DGCat.RelativeTermCohomology
 import ExoticS4.Lib.Homological.DGCat.RestrictionBound
 import ExoticS4.Lib.Homological.DGCat.RightBarCone
 import ExoticS4.Lib.Homological.DGCat.ScalarLift
@@ -1686,6 +1690,7 @@ import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.Bar12ProjectiveImage
 import ExoticS4.Spikes.ClosedEvaluation
+import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
@@ -1711,6 +1716,7 @@ import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.MeridionalCylinderReading
+import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid
 import ExoticS4.Spikes.PantsCuts
@@ -1732,7 +1738,9 @@ import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Spikes.SelectedDetectionLinks
+import ExoticS4.Spikes.SignedExcisionAudit
 import ExoticS4.Spikes.SweepWidthErasure
+import ExoticS4.Spikes.SymbolBarBalancing
 import ExoticS4.Spikes.T1
 import ExoticS4.Spikes.T2BarTwo
 import ExoticS4.Spikes.T2CapHom
