@@ -137,6 +137,57 @@ theorem mixed_normal_ne_zero (A : FlagFamily M) {s : ℝ} {x : Fin 2 → M}
         omega)).symm
   exact fun h => hu (LinearMap.mem_ker.mp (hker ▸ (show u ∈ T.toLinearMap.ker from h)))
 
+/-- The defining equation from the actual separate chart gives the mixed
+first-order minor on the actual branch, with no conormal rank assumption.
+The directional derivative in the planar shear direction equals one. -/
+theorem mixed_minor_of_separateSheetEquation (A : FlagFamily M) {s : ℝ} {x : Fin 2 → M}
+    (hr : A.IsRegularMultipleAtTime s x) (hb : A.IsBranch s (x 0))
+    (hco : A.projection s (x 0) = A.projection s (x 1))
+    {c : ℝ} {Q : ℝ × FlagProjectionSpace → ℝ} (hQ : ContDiff ℝ ∞ Q)
+    (hshift : ∀ (z : ℝ × FlagProjectionSpace) u,
+      Q (z.1, (z.2.1 - c * u, z.2.2.1 + u, z.2.2.2)) = Q z + u)
+    (hsheet : ∀ᶠ w in 𝓝 (s, chartAt FlagSourcePlane (x 1) (x 1)),
+      Q (w.1, (A.sourceLift (x 1) w).1) = 0) :
+    let N := fderiv ℝ (fun z => Q (s, z)) (A.projection s (x 0))
+    N (-c, 1, 0) = 1 ∧ ∀ u, A.projectedSheetDerivative s (x 0) u ≠ 0 →
+      N (A.projectedSheetDerivative s (x 0) u) ≠ 0 := by
+  rw [hco]
+  let p := x 1
+  let z := A.projection s p
+  let w := chartAt FlagSourcePlane p p
+  let q (y : FlagProjectionSpace) := Q (s, y)
+  let v : FlagProjectionSpace := (-c, 1, 0)
+  let N := fderiv ℝ q z
+  have hd : HasFDerivAt q N z :=
+    ((hQ.comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp) z).hasFDerivAt
+  have hline : HasDerivAt (fun t : ℝ => z + t • v) v 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add z
+  have he : (fun t : ℝ => q (z + t • v)) = fun t => q z + t := by
+    funext t
+    have h : z + t • v = (z.1 - c * t, z.2.1 + t, z.2.2) := by
+      ext <;> simp [v, sub_eq_add_neg, mul_comm]
+    exact h ▸ hshift (s, z) t
+  have hone : N v = 1 := by
+    have hc := hd.comp_hasDerivAt_of_eq 0 hline (by simp)
+    change HasDerivAt (fun t : ℝ => q (z + t • v)) (N v) 0 at hc
+    rw [he] at hc
+    exact hc.deriv.symm.trans (by simp)
+  have hs : (fun y => q ((A.sourceLift p (s, y)).1)) =ᶠ[𝓝 w] fun _ => 0 :=
+    (show (fun a : ℝ × FlagSourcePlane => Q (a.1, (A.sourceLift p a).1)) =ᶠ[𝓝 (s, w)]
+      fun _ => 0 from hsheet).comp_tendsto (continuousAt_const.prodMk continuousAt_id).tendsto
+  have hval : (A.sourceLift p (s, w)).1 = z := by
+    simp [sourceLift, projection, w, z,
+      (chartAt FlagSourcePlane p).left_inv (mem_chart_source _ _)]
+  have hP : HasFDerivAt (fun y => (A.sourceLift p (s, y)).1) (A.projectedSheetDerivative s p) w :=
+    (((A.contDiffAt_sourceLift s p).fst.comp w
+      (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)).hasFDerivAt
+  have hker : N.comp (A.projectedSheetDerivative s p) = 0 :=
+    ((hval.symm ▸ hd : HasFDerivAt q N ((A.sourceLift p (s, w)).1)).comp w hP).fderiv.symm.trans
+      (hs.fderiv_eq.trans (by simp))
+  refine ⟨hone, fun _ hu => A.mixed_normal_ne_zero hr hb N (fun t => ⟨t • v, ?_⟩)
+    (fun y => DFunLike.congr_fun hker y) hu⟩
+  simp [hone]
+
 /-- Transport the Morse test on the actual double curve to the mixed vertical
 Hessian. Here γ parametrizes that fixed-outer-time curve in physical
 (height, depth) coordinates. The depth velocity is also forced to be nonzero. -/
