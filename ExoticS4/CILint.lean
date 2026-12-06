@@ -96,6 +96,7 @@ import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
+import ExoticS4.Lib.Gl2.Tangle.CxCancelEntries
 import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
@@ -192,6 +193,8 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCubeSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeEntries
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeMaps
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeNormalization
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeOrientedEntries
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormalCoefficients
@@ -224,6 +227,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
@@ -653,6 +657,7 @@ import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteCompanion
+import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteLink
