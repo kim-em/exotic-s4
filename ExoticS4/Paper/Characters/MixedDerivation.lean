@@ -24,7 +24,8 @@ noncomputable def mixedDerivation (d c : Derivation k F F) (t : F) : Derivation 
 @[simp] theorem mixedDerivation_apply (d c : Derivation k F F) (t f : F) :
     mixedDerivation d c t f = d t * c f - c t * d f := rfl
 
-@[simp] theorem mixedDerivation_self (d c : Derivation k F F) (t : F) :
+/-- The mixed derivation fixes its first coordinate. -/
+theorem mixedDerivation_self (d c : Derivation k F F) (t : F) :
     mixedDerivation d c t t = 0 := by
   simp [mul_comm]
 
