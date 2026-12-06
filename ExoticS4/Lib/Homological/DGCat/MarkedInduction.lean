@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Homological.DGCat.ConeComparison
 public import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
 public import ExoticS4.Lib.Homological.DGCat.InducedCone
+public import ExoticS4.Lib.Homological.DGCat.RelativeBarCounit
 public import ExoticS4.Lib.Strict.BarUnit
 
 /-! # Localization of a marked module arrow
@@ -46,6 +47,73 @@ structure MarkedInduction (F : DGFunctor C D) {a : C.Obj}
 
 variable {F : DGFunctor C D} {a : C.Obj} {L : C.LeftModule} {L' : D.LeftModule}
   {η : (C.yoneda a).Hom L} {η' : (D.yoneda (F.obj a)).Hom L'}
+
+/-- The comparison induced by an ordinary cap map. Its augmentation applies
+the target action at length zero (X l.7624–7632, l.8003–8014). -/
+noncomputable def inducedCapMap (F : DGFunctor C D) (φ : L.Hom (F.restrictLeft L')) :
+    (F.induceLeft L).Hom L' where
+  app d := ((F.relativeAug L').app d).comp (((Bimodule.ofFunctor F).mapTensorLeft φ).app d)
+  natural d e g x :=
+    (congrArg ((F.relativeAug L').app e).f
+      (((Bimodule.ofFunctor F).mapTensorLeft φ).app_actL d e g x)).trans
+      ((F.relativeAug L').app_actL d e g _)
+
+private theorem capMap_point (φ : L.Hom (F.restrictLeft L'))
+    (h : (φ.app a).f ((η.app a).f (C.id a)) = (η'.app (F.obj a)).f (D.id (F.obj a)))
+    (c : C.Obj) (u : (C.Hom a c).V) :
+    (φ.app c).f ((η.app c).f u) = (η'.app (F.obj c)).f ((F.map a c).f u) := by
+  have e := (congrArg (φ.app c).f (η.app_actL a c u (C.id a))).trans
+      ((φ.app_actL a c u ((η.app a).f (C.id a))).trans
+        (congrArg (L'.actL (F.obj a) (F.obj c) ((F.map a c).f u)) h |>.trans
+          (η'.app_actL (F.obj a) (F.obj c) ((F.map a c).f u) (D.id (F.obj a))).symm))
+  change (φ.app c).f ((η.app c).f (C.compL a a c u (C.id a))) =
+    (η'.app (F.obj c)).f (D.compL (F.obj a) (F.obj a) (F.obj c) ((F.map a c).f u)
+      (D.id (F.obj a))) at e
+  simpa only [compL_id] using e
+
+private theorem inducedCapMap_square (φ : L.Hom (F.restrictLeft L'))
+    (h : (φ.app a).f ((η.app a).f (C.id a)) = (η'.app (F.obj a)).f (D.id (F.obj a)))
+    (d : D.Obj) (x : ((F.induceLeft (C.yoneda a)).obj d).V) :
+    ((F.inducedCapMap φ).app d).f ((((Bimodule.ofFunctor F).mapTensorLeft η).app d).f x) =
+      (η'.app d).f (((F.induceRepresentable a).app d).f x) := by
+  let M := (Bimodule.ofFunctor F).right d
+  let lhs := ((F.inducedCapMap φ).app d).f ∘ₗ (((Bimodule.ofFunctor F).mapTensorLeft η).app d).f
+  let rhs := (η'.app d).f ∘ₗ ((F.induceRepresentable a).app d).f
+  exact LinearMap.congr_fun (show lhs = rhs from barTensor_ext fun n y => by
+    cases n with
+    | zero =>
+      exact LinearMap.congr_fun (layerW_ext
+        (f := lhs ∘ₗ barLayerIncl M (C.yoneda a) 0)
+        (g := rhs ∘ₗ barLayerIncl M (C.yoneda a) 0) fun c m u => by
+          change ((F.relativeAug L').app d).f
+              ((barMap M φ).f ((barMap M η).f ((barPair M (C.yoneda a) c).f (m ⊗ₜ u)))) =
+            (η'.app d).f ((yonedaAug M a).f (barLayerIncl M (C.yoneda a) 0
+              (layerGen M (C.yoneda a).obj c m u)))
+          exact (congrArg (fun z => ((F.relativeAug L').app d).f ((barMap M φ).f z))
+            (barMap_pair M η c m u)).trans
+            ((congrArg ((F.relativeAug L').app d).f (barMap_pair M φ c m _)).trans
+              ((F.relativeAugApp_pair L' d c m _).trans
+                ((congrArg (L'.actL (F.obj c) d m) (capMap_point φ h c u)).trans
+                  ((η'.app_actL (F.obj c) d m ((F.map a c).f u)).symm.trans
+                    (congrArg (η'.app d).f
+                      ((yonedaAugV_incl M a 0 _).trans (yonedaAug0_gen M a c m u))).symm))))) y
+    | succ n =>
+      change (F.relativeAugApp L' d).f
+          (barMapV false M (fun c => (φ.app c).f)
+            (barMapV false M (fun c => (η.app c).f) (barLayerIncl M (C.yoneda a) (n + 1) y))) =
+        (η'.app d).f ((yonedaAug M a).f (barLayerIncl M (C.yoneda a) (n + 1) y))
+      erw [barMapV_incl, barMapV_incl, F.relativeAugApp_succ, yonedaAug_incl_succ, map_zero]) x
+
+/-- A cap comparison at the ordinary level determines the square on every
+bar length from its value on the empty filling. The comparison of fractions
+is then the single quasi-isomorphism check on the canonical induced map
+(X l.7624–7632, l.7687–7689). -/
+@[no_expose] noncomputable def MarkedInduction.ofCapMap (φ : L.Hom (F.restrictLeft L'))
+    (h : (φ.app a).f ((η.app a).f (C.id a)) = (η'.app (F.obj a)).f (D.id (F.obj a)))
+    (hφ : ∀ d, ((F.inducedCapMap φ).app d).QuasiIso) : MarkedInduction F η η' where
+  map := F.inducedCapMap φ
+  quasiIso := hφ
+  square := inducedCapMap_square φ h
 
 /-- The same localization comparison before taking the cofiber, tested against any
 right module (X l.7687–7689). -/

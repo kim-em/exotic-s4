@@ -124,12 +124,13 @@ def projectedSheetDerivative (A : FlagFamily M) (s : ℝ) (p : M) :
     FlagSourcePlane →L[ℝ] FlagProjectionSpace :=
   fderiv ℝ (fun w => (A.sourceLift p (s, w)).1) (chartAt FlagSourcePlane p p)
 
-/-- The fixed-time pair rank makes the first sheet immersed with noncritical
-height. Relabelling supplies the corresponding statement for every sheet. -/
-theorem IsTransverseStillPair.first_sheet {A : FlagFamily M} {s : ℝ} {x : Fin 2 → M}
+/-- Linearize the physical still crossing at fixed outer time. The second
+output is the first sheet's physical height velocity (F l.599–601). -/
+theorem IsTransverseStillPair.surjective_tangents {A : FlagFamily M} {s : ℝ} {x : Fin 2 → M}
     (hr : A.IsTransverseStillPair s x) :
-    Injective (A.projectedSheetDerivative s (x 0)) ∧
-      ∃ v, (A.projectedSheetDerivative s (x 0) v).2.2 ≠ 0 := by
+    let L (i : Fin 2) := A.projectedSheetDerivative s (x i)
+    Surjective (fun w : Fin 2 → FlagSourcePlane =>
+      ((fun i : Fin 1 => L i.succ (w i.succ) - L 0 (w 0)), (L 0 (w 0)).2.2)) := by
   let z (i : Fin 2) := chartAt FlagSourcePlane (x i) (x i)
   let L (i : Fin 2) := A.projectedSheetDerivative s (x i)
   let D (i : Fin 2) := (L i).comp (ContinuousLinearMap.proj (R := ℝ)
@@ -151,6 +152,20 @@ theorem IsTransverseStillPair.first_sheet {A : FlagFamily M} {s : ℝ} {x : Fin 
     (hasFDerivAt_pi.mpr fun j : Fin 1 => (hd j.succ).sub (hd 0)).prodMk (hd 0).snd.snd
   change Surjective (fderiv ℝ _ z) at hr
   rw [hP.fderiv] at hr
+  exact hr
+
+/-- The fixed-time pair rank makes the first sheet immersed with noncritical
+height. Relabelling supplies the corresponding statement for every sheet. -/
+theorem IsTransverseStillPair.first_sheet {A : FlagFamily M} {s : ℝ} {x : Fin 2 → M}
+    (hr : A.IsTransverseStillPair s x) :
+    Injective (A.projectedSheetDerivative s (x 0)) ∧
+      ∃ v, (A.projectedSheetDerivative s (x 0) v).2.2 ≠ 0 := by
+  let L (i : Fin 2) := A.projectedSheetDerivative s (x i)
+  let D (i : Fin 2) := (L i).comp (ContinuousLinearMap.proj (R := ℝ)
+    (φ := fun _ : Fin 2 => FlagSourcePlane) i)
+  let P := (ContinuousLinearMap.pi (fun j : Fin 1 => D j.succ - D 0)).prod
+    ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (D 0)))
+  have hr : Surjective P := hr.surjective_tangents
   have hi := (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq
     (A := P) (by simp [FlagSourcePlane, FlagProjectionSpace, Module.finrank_pi_fintype,
       Module.finrank_prod])).mpr hr |>.injective

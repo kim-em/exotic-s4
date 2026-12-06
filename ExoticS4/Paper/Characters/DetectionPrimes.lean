@@ -34,4 +34,11 @@ theorem periodic : bar03 ≡ 7 [MOD 40] ∧ bar12 ≡ 13 [MOD 42] := by decide
 theorem orbit_factors : (bar03 - 1) / 2 = 41 ^ 2 * 83 ∧ (bar12 - 1) / 2 = 41 ^ 2 * 6 ∧
     ¬ 41 ∣ 83 ∧ ¬ 41 ∣ 6 := by decide
 
+/-- The ordered fixed pair can have both twist exponents divisible by a residue
+prime only at 41 (X l.1330–1331, M l.559–583). -/
+theorem only_common_twist_prime {ℓ : ℕ} (hℓ : ℓ.Prime)
+    (h₁ : ℓ ∣ (bar03 - 1) / 2) (h₂ : ℓ ∣ (bar12 - 1) / 2) : ℓ = 41 :=
+  have hg : Nat.gcd ((bar03 - 1) / 2) ((bar12 - 1) / 2) = 41 ^ 2 := by decide
+  (Nat.prime_dvd_prime_iff_eq hℓ (by decide)).mp (hℓ.dvd_of_dvd_pow (hg ▸ Nat.dvd_gcd h₁ h₂))
+
 end ExoticS4.Characters.DetectionPrimes
