@@ -40,9 +40,11 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   chosen cut only. All required comparisons are enumerated in this structure (X l.8162-8171),
   rather than assumed for arbitrary decompositions. -/
   eval : ClosedEvaluation k G.lasagna K.X K.o K.cutY
-  /-- Sweep operators on `C(Y)` (Theorem F:4.4), used to define the localizations and the
-  width (node II.5; X l.1984-2028). -/
-  sweeps : SweepTheory k eval.face
+  /-- The marked collared cuts and geometric tangle presentations in the actual face
+  (X l.1984–2028, F l.2485–2496). -/
+  sweepGeometry : SweepFaceGeometry eval.face {x : K.X // K.cutY.f x = 0}
+  /-- Sweep operators on `C(Y)` (Theorem F:4.4), used in the localizations (node II.5). -/
+  sweeps : SweepTheory k eval.face sweepGeometry
   /-- `W^ini`: the sewing along `Y` and the Heegaard pages, localized at the pinned values of
   the paired sweeps of external words (node II.5; X l.1984-2028). -/
   Wini : GComplex k
@@ -124,7 +126,7 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The circuit of polygon `0` on the page, as a sweep word (X l.658-715). -/
   capWord : sweeps.Word
   /-- **The vacuum value of the sweep of the polygon circuit is the paired torus insertion**
-  (F l.2483-2484: "If the collar has no intersections, `P_g` is regular, and its value at
+  (F l.2489–2490: "If the collar has no intersections, `P_g` is regular, and its value at
   `u = z_i` is the paired color-`i` torus insertion on the width-zero band"; X l.8168-8169:
   "On this term the product-cap cylinder and the ordinary filling map of Theorem F:1.1 give
   the `j`-th power of the paired torus insertion"). Acting on the cap of `Z` with the vacuum
