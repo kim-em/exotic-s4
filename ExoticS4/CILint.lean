@@ -453,6 +453,8 @@ import ExoticS4.Lib.Movie.CommonSurfaceModel
 import ExoticS4.Lib.Movie.ComponentTwist
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.CornerCollar
+import ExoticS4.Lib.Movie.CornerPasting
 import ExoticS4.Lib.Movie.CriticalHeights
 import ExoticS4.Lib.Movie.CutCollarField
 import ExoticS4.Lib.Movie.CutMorse
