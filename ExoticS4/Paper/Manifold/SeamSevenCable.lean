@@ -155,6 +155,15 @@ theorem seamSevenCableChart_target : seamSevenCableChart.target = seamSevenCable
     cableDenormalize q ∈ seamSevenWeightedChart.target) ↔ q ∈ seamSevenCableBlock
   exact ⟨fun h ↦ h.1.2, fun h ↦ ⟨⟨mem_univ _, h⟩, cableDenormalize_mem h⟩⟩
 
+/-- On the exceptional axis the radial normalization is the identity. Thus its
+inverse chart reads the original filling coordinates there (X l.513–523, 786–787). -/
+theorem seamSevenCableChart_symm_axis (q : fillBlock) (hα : q.val.1 = 0) :
+    seamSevenCableChart.symm q.val = OpenGlue.inr fillGlue q := by
+  change seamSevenWeightedChart.symm (cableDenormalize q.val) = _
+  rw [show cableDenormalize q.val = q.val by
+    simp [cableDenormalize, cableScale, seamSevenOrbitValue, hα, Prod.ext_iff]]
+  exact seamSevenWeightedChart_symm_fill q
+
 /-- The full cable collar is smooth on both sides. -/
 theorem seamSevenCableChart_smooth :
     ContMDiffOn 𝓘(ℝ, ℂ × ℂ) 𝓘(ℝ, ℂ × ℂ) ∞ seamSevenCableChart seamSevenCableChart.source ∧
