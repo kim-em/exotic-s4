@@ -477,6 +477,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.AnnularBendGraph
+import ExoticS4.Lib.Gluing.BandLocalization
 import ExoticS4.Lib.Gluing.BankOrder
 import ExoticS4.Lib.Gluing.CollarPathCategory
 import ExoticS4.Lib.Gluing.CollarTransport
@@ -543,6 +544,7 @@ import ExoticS4.Lib.Gluing.SweepLeadingCone
 import ExoticS4.Lib.Gluing.SweepSegmentReading
 import ExoticS4.Lib.Gluing.SweepWidth
 import ExoticS4.Lib.Gluing.Theory
+import ExoticS4.Lib.Gluing.ThomFootOrientation
 import ExoticS4.Lib.Gluing.ThomModel
 import ExoticS4.Lib.Gluing.ThomWidth
 import ExoticS4.Lib.Gluing.TorusPairDisk
@@ -1697,6 +1699,7 @@ import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
+import ExoticS4.Paper.SewingWidthParity
 import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
