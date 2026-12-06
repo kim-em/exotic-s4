@@ -241,7 +241,6 @@ import ExoticS4.Lib.Homological.Hochschild.CyclicContraction
 import ExoticS4.Lib.Homological.Hochschild.Descent
 import ExoticS4.Lib.Homological.Hochschild.Differential
 import ExoticS4.Lib.Homological.Hochschild.Evaluation
-import ExoticS4.Lib.Homological.Hochschild.Functoriality
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.LengthZero
@@ -395,8 +394,6 @@ import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.BoundaryComparison
-import ExoticS4.Lib.Movie.BoundaryKernel
-import ExoticS4.Lib.Movie.BoundaryOrientationComparison
 import ExoticS4.Lib.Movie.CarrierTransport
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.CollaredPasting
@@ -466,7 +463,6 @@ import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDividedDifference
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.ProjectionMM7Normalization
-import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
@@ -502,7 +498,6 @@ import ExoticS4.Lib.Strict.BarRightUnit
 import ExoticS4.Lib.Strict.BarShuffle
 import ExoticS4.Lib.Strict.BarShuffleCore
 import ExoticS4.Lib.Strict.BarShuffleUnit
-import ExoticS4.Lib.Strict.BarTensorShuffle
 import ExoticS4.Lib.Strict.BarUnit
 import ExoticS4.Lib.Strict.Bimodule
 import ExoticS4.Lib.Strict.BimoduleTwist
@@ -528,7 +523,6 @@ import ExoticS4.Lib.Strict.TraceInternal
 import ExoticS4.Lib.Strict.TraceMap
 import ExoticS4.Lib.Strict.TraceModules
 import ExoticS4.Lib.Strict.TraceNormalization
-import ExoticS4.Lib.Strict.TracePushforward
 import ExoticS4.Lib.Strict.Unipotent
 import ExoticS4.Lib.Topology.Manifold4
 import ExoticS4.Lib.Topology.TorusBallCompression
