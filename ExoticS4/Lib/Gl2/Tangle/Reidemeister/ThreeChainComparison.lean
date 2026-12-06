@@ -250,7 +250,8 @@ def negativeNormalReducedDifferential (leftWord : Bool) (i j : Fin 5) :
 theorem normalReducedDifferential_zero (leftWord : Bool) (i j : Fin 5)
     (h : ¬normalEdge i j) :
     normalReducedDifferential (P := P) (k := k) leftWord i j = 0 := by
-  have hz := Classical.byContradiction (fun hn => h (normalReduced_d_support (P := P) (k := k) leftWord i j hn))
+  have hz := Classical.byContradiction (fun hn => h
+    (normalReduced_d_support (P := P) (k := k) leftWord i j hn))
   simp only [normalReducedDifferential, hz, Limits.zero_comp, Limits.comp_zero]
 
 /-- All nineteen off-support negative entries vanish as well. -/
@@ -340,7 +341,8 @@ theorem negativeNormalReduced_d_schur (leftWord : Bool) (i j : Fin 5) :
         (negativeNormalExpandedIndex leftWord j) := by
   rw [negativeReducedComplex_d, negativeReducedSource_normal_zero,
     Limits.comp_zero, Limits.comp_zero, sub_zero]
-  exact negativeOnceReduced_d leftWord (negativeNormalReducedIndex leftWord i).val (negativeNormalReducedIndex leftWord j).val
+  exact negativeOnceReduced_d leftWord (negativeNormalReducedIndex leftWord i).val
+    (negativeNormalReducedIndex leftWord j).val
 
 open Classical in
 /-- Equality of the positive reduced differential needs only the six possible entries.

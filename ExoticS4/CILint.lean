@@ -131,6 +131,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeChainComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
@@ -444,8 +445,10 @@ import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.TraceCharts
+import ExoticS4.Paper.Manifold.ArtinBraidP
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
+import ExoticS4.Paper.Manifold.ArtinNodeWord
 import ExoticS4.Paper.Manifold.BarAttachment
 import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarFundamentalGroup
@@ -464,6 +467,7 @@ import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
+import ExoticS4.Paper.Manifold.OSpaceBundleRel
 import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen

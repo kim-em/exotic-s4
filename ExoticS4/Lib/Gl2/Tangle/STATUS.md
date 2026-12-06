@@ -937,6 +937,32 @@ existence scaffold in `Three.lean` remains admitted and is not used here. No
 ETW normalization comparison is attempted. No discrepancy was found in F
 lines 1272–1283.
 
+## Common coordinates for actual reduced R3 differentials (K.4.R3.chain)
+
+`Reidemeister/ThreeChainComparison.lean` identifies the five actual surviving
+indices on each word and each uniform sign with the common order of #277.
+`normalReducedIndex` and `negativeNormalReducedIndex` are proved bijections;
+their object and homological-degree formulas and the actual subdivision
+cylinders are explicit. The common positive degrees are `[-2,-2,-1,-1,0]`,
+and the negative degrees are their opposites.
+
+`normalReducedDifferential` and `negativeNormalReducedDifferential` conjugate
+the actual Gaussian differentials by those cylinders. Exactly six positions
+can be nonzero: `(0,2),(0,3),(1,2),(1,3),(2,4),(3,4)` for the positive sign,
+and the reversed pairs for the negative sign. All nineteen other entries are
+proved zero for either word. The positive first Schur correction vanishes on
+retained sources; the negative second correction vanishes on retained targets.
+`normalReduced_d_schur` and `negativeNormalReduced_d_schur` express the single
+remaining correction using the original nine-term delooping.
+
+The six cross-word coefficient equations are still open. The two differential
+extensionality lemmas only reduce the comparison to those equations; they do
+not assert them. k4r3 #284 owns the cylinder/entry coefficient formulas, while
+rmaps retains chain assembly and the actual movie adapter. No cross-word chain
+map, movie coefficient, mixed-sign or geometric variant is selected from the
+admitted `reidemeisterThree`. No new sorry, axiom or native_decide occurs here,
+and no discrepancy was found in F lines 1272–1283. No ETW comparison is attempted.
+
 ## Bent endpoints and computed Hom reductions (mmtools)
 
 `Movie/Bent.lean` fixes both `Unit ↪ Bool` turnback embeddings. Its four-arc
