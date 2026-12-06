@@ -161,7 +161,6 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
-import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
@@ -350,7 +349,7 @@ import ExoticS4.Lib.Lasagna.Skein
 import ExoticS4.Lib.Lasagna.Sphere
 import ExoticS4.Lib.Lasagna.Surface
 import ExoticS4.Lib.Lasagna.Torus
-import ExoticS4.Lib.Movie.AdaptedMovie
+import ExoticS4.Lib.Movie.AmbientFragmentation
 import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
@@ -405,9 +404,7 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
-import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SmallDisplacement
-import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.TimeCharts
@@ -558,7 +555,6 @@ import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
-import ExoticS4.Spikes.RelativeBar
 import ExoticS4.Spikes.S1
 import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S6
