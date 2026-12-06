@@ -239,17 +239,38 @@ def evaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
   FoamCat.Reduced.mapFromShift Diagram.vacuum q
     ((G.film m).rawMap M.eventMap ≫ (G.targetNormalization ℓ' q).hom)
 
-/-- Each of the named comparisons preserves the signed spherical map. -/
-theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
-    (h : (G.toSyntax ℓ ℓ' q).step m n) : M.evaluate m = M.evaluate n := by
+/-- A generating move preserves the signed chain map before any specialization
+(F l.1272–1306). -/
+theorem rawMap_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
+    (h : (G.toSyntax ℓ ℓ' q).step m n) :
+    Cx.Homotopic ((G.film m).rawMap M.eventMap) ((G.film n).rawMap M.eventMap) := by
   obtain ⟨kind, hkind⟩ := h
-  apply FoamCat.Reduced.mapFromShift_homotopic Diagram.vacuum
-  apply Cx.Homotopic.comp_left
   by_cases hs : kind = .sweepAround
   · subst kind
     obtain ⟨comparison⟩ := M.sweepAround hkind
     exact comparison.homotopic
   · exact (G.localMove hs hkind).homotopic (M.localComparison hs hkind)
+
+/-- A recut preserves the signed movie before coefficient specialization. -/
+theorem recut {q : ℤ} {m n : G.Presentation ℓ ℓ' q} (h : G.move .recut m n) :
+    Cx.Homotopic ((G.film m).rawMap M.eventMap) ((G.film n).rawMap M.eventMap) :=
+  M.rawMap_homotopic_of_step ⟨.recut, h⟩
+
+/-- A Reidemeister comparison preserves the signed movie before coefficient specialization. -/
+theorem reidemeister {q : ℤ} {m n : G.Presentation ℓ ℓ' q} (h : G.move .reidemeister m n) :
+    Cx.Homotopic ((G.film m).rawMap M.eventMap) ((G.film n).rawMap M.eventMap) :=
+  M.rawMap_homotopic_of_step ⟨.reidemeister, h⟩
+
+/-- A Carter–Saito comparison preserves the signed movie before coefficient specialization. -/
+theorem carterSaito {q : ℤ} {m n : G.Presentation ℓ ℓ' q} (h : G.move .carterSaito m n) :
+    Cx.Homotopic ((G.film m).rawMap M.eventMap) ((G.film n).rawMap M.eventMap) :=
+  M.rawMap_homotopic_of_step ⟨.carterSaito, h⟩
+
+/-- Each of the named comparisons preserves the signed spherical map. -/
+theorem evaluate_eq_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
+    (h : (G.toSyntax ℓ ℓ' q).step m n) : M.evaluate m = M.evaluate n :=
+  FoamCat.Reduced.mapFromShift_homotopic Diagram.vacuum
+    ((M.rawMap_homotopic_of_step h).comp_left (G.targetNormalization ℓ' q).hom)
 
 /-- A normalized reading adds its exterior quantum degree to the input bidegree. -/
 theorem evaluate_mem {q : ℤ} (m : G.Presentation ℓ ℓ' q)
