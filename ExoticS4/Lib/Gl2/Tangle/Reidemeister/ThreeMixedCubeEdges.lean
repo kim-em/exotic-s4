@@ -494,8 +494,8 @@ theorem mixedCube_last (w p q a b : Bool) :
   all_goals simp only [FoamCat.reindex, FoamCat.reglue, FoamCat.tensor, FoamCat.tensorHom,
     FoamCat.id_val,
     Pairing.tensor, Pairing.matObj, FoamCat.tensorObj, positiveFirst_web_false,
-    positiveFirst_web_true, negativeFirst_web_false, negativeFirst_web_true,
-    positiveSecond_web_false, positiveSecond_web_true, negativeSecond_web_false,
+    negativeFirst_web_false, negativeFirst_web_true,
+    positiveSecond_web_false, negativeSecond_web_false,
     negativeSecond_web_true, positiveFirst_saddle, negativeFirst_saddle,
     positiveSecond_saddle, negativeSecond_saddle]
   all_goals rw [stack_pair_web]
