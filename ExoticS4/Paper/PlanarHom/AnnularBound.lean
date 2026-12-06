@@ -44,6 +44,31 @@ weight `q`), there is no nonzero cycle of length `q` in weight `q > 0`: on the l
 def GComplex.BrundanStroppelBound (C : GComplex k) : Prop :=
   ∀ h q : ℤ, h + q = 0 → h < 0 → ∀ x ∈ C.deg h q, C.d x = 0 → x = 0
 
+namespace GComplex.BrundanStroppelBound
+
+/-- Maximal-length injectivity in the larger complex detects maximal-length cycles
+in a subcomplex, as in X lines 4004–4007. -/
+theorem of_injective {A B : GComplex k} {f : GComplex.Hom A B}
+    (hf : Function.Injective f.f) (hB : B.BrundanStroppelBound) : A.BrundanStroppelBound := by
+  intro h q hδ hh x hx hd
+  refine hf ((hB h q hδ hh (f.f x) (f.deg_le h q hx) ?_).trans (map_zero f.f).symm)
+  simpa only [LinearMap.comp_apply, hd, map_zero] using (LinearMap.congr_fun f.comm x).symm
+
+/-- At combined degree zero, cohomology vanishing implies differential
+injectivity if the preceding homogeneous chain space vanishes (X lines 4001–4004). -/
+theorem of_hdeg_eq_bot {C : GComplex k}
+    (hchain : ∀ h q : ℤ, h + q < 0 → C.deg h q = ⊥)
+    (hcoh : ∀ h q : ℤ, 0 < q → C.Hdeg h q = ⊥) : C.BrundanStroppelBound := by
+  intro h q hδ hh x hx hd
+  have hcls : C.cls x hd ∈ C.Hdeg h q := GComplex.mem_Hdeg.2 ⟨x, hd, hx, rfl⟩
+  rw [hcoh h q (by omega), Submodule.mem_bot] at hcls
+  obtain ⟨y, hy⟩ := (GComplex.cls_eq_zero_iff hd).1 hcls
+  obtain ⟨y', hy', hdy'⟩ := GComplex.exists_homogeneous_primitive hx y hy
+  rw [hchain (h - 1) q (by omega), Submodule.mem_bot] at hy'
+  rw [← hdy', hy', map_zero]
+
+end GComplex.BrundanStroppelBound
+
 /-- **The annular cut complex** of a Hom complex `X` between powers on one annulus (paper X,
 lines 3980-3984): a complex `C` quasi-isomorphic to `X` (the cut formula, Theorem F:1.1), with
 chains only in `h ≤ 0` (bar length is nonnegative) and in `δ ≥ 0` (reduced letters have weight
