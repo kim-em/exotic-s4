@@ -85,6 +85,7 @@ import ExoticS4.Lib.Annular.RadialClosure
 import ExoticS4.Lib.Annular.RadialClosureDG
 import ExoticS4.Lib.Annular.RadialGradedMate
 import ExoticS4.Lib.Annular.RadialReflectedAdjunction
+import ExoticS4.Lib.Annular.RadialSpectator
 import ExoticS4.Lib.Annular.RadialWire
 import ExoticS4.Lib.Annular.RationalTensor
 import ExoticS4.Lib.Annular.RealizationProjection
@@ -493,6 +494,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.LaurentSupport
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
 import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
+import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelExchangeWord
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelHom
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.PassageCone
@@ -508,8 +510,10 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.TraceRealization
 import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
 import ExoticS4.Lib.Gluing.SweepAlgebra.WeightChange
 import ExoticS4.Lib.Gluing.SweepAlgebra.Width
+import ExoticS4.Lib.Gluing.SweepBankExchanges
 import ExoticS4.Lib.Gluing.SweepBarAction
 import ExoticS4.Lib.Gluing.SweepCyclicPlacement
+import ExoticS4.Lib.Gluing.SweepExchangeWord
 import ExoticS4.Lib.Gluing.SweepGeometry
 import ExoticS4.Lib.Gluing.SweepLeadingCone
 import ExoticS4.Lib.Gluing.SweepWidth
@@ -1636,6 +1640,7 @@ import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.MeridionalCylinderReading
+import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector

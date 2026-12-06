@@ -81,7 +81,7 @@ theorem not_isUnit_after_localization {A K E : Type*} [CommRing A] [Algebra ℚ 
     simpa only [φ, map_sub, Algebra.TensorProduct.map_tmul, AlgHom.id_apply, map_one, hev]
       using hu.map φ)
 
-/-- The word domain in `VacuumSewing.pinned` (X l.1998–2005). On bar 45 it
+/-- The bar-word domain of the one-color denominator test (X l.1998–2005). On bar 45 it
 contains the whole group because the handle constituent surjects. -/
 abbrev Word (B : BarGroups) :=
   Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨
@@ -144,8 +144,6 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   groups : SphereGroupMarking K
   /-- The ordinary rational theory and its maps after extending to the pin field. -/
   ordinary : RationalFillingComparison G.lasagna K
-  /-- The rational fraction actions on the two vacuum caps. -/
-  pinAction : VacuumPinAction sewing
   /-- The marked chart and its four-polygon first-jet localization. -/
   traceLocalization : PolygonTraceLocalization polygon
   /-- The pointed module comparisons used by the final page estimate. -/
@@ -179,7 +177,6 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   annularComparison := tie
   annular_eq := C.annular_eq
   annularComparison_eq := C.tie_eq
-  pinAction := C.pinAction
   traceLocalization := C.traceLocalization
   finalComparison := C.finalComparison
   pin_bar := C.pin_bar

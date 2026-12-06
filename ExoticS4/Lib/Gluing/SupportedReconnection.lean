@@ -77,6 +77,8 @@ structure AgreeOutside (q p : G.LiftedPresentation) (A : Set M) : Prop where
   frame : EqOn q.surface.f p.surface.f Aᶜ
   collapse : EqOn q.lift.collapse p.lift.collapse Aᶜ
   path : ∀ x, x ∉ A → ∀ u, q.lift.path (u, x) = p.lift.path (u, x)
+  colorCollapse : ∀ i, EqOn (q.colorLift i).collapse (p.colorLift i).collapse Aᶜ
+  colorPath : ∀ i x, x ∉ A → ∀ u, (q.colorLift i).path (u, x) = (p.colorLift i).path (u, x)
 
 private theorem AgreeOutside.configuration_eq {q p : G.LiftedPresentation} {A S : Set M}
     (h : q.AgreeOutside p A) (hs : Disjoint S A) :
@@ -88,7 +90,7 @@ private theorem AgreeOutside.configuration_eq {q p : G.LiftedPresentation} {A S 
     exact h.wire i x (disjoint_left.mp hs hx)
   · simp [configuration, hx]
 
-/-- An exterior agreement supplies all four clauses of the original face
+/-- An exterior agreement supplies the whole-link and colour lift clauses of the face
 comparison at every untouched slice (F l.2954–2961). -/
 theorem AgreeOutside.sameFace {q p : G.LiftedPresentation} {A : Set M} {t : Fin G.numCuts}
     {s : ℝ} (h : q.AgreeOutside p A) (hs : Disjoint (G.slice t s) A) :
@@ -97,7 +99,9 @@ theorem AgreeOutside.sameFace {q p : G.LiftedPresentation} {A : Set M} {t : Fin 
     disjoint_left.mp hs (show G.collar t (x, s) ∈ G.slice t s from
       ⟨(x, s), ⟨mem_univ _, rfl⟩, rfl⟩)
   refine ⟨h.configuration_eq hs, fun x => h.collapse (disjoint_left.mp hs x.property),
-    fun x => h.path x (disjoint_left.mp hs x.property), fun _ _ _ => ?_⟩
+    fun x => h.path x (disjoint_left.mp hs x.property),
+    fun i x => h.colorCollapse i (disjoint_left.mp hs x.property),
+    fun i x => h.colorPath i x (disjoint_left.mp hs x.property), fun _ _ _ => ?_⟩
   exact Filter.Eventually.of_forall fun y => congrArg G.normalCoordinates (h.frame (outside y))
 
 end LiftedPresentation
