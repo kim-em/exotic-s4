@@ -397,18 +397,21 @@ theorem quadruple_sources_eq (h : RegularProjectionTies A.projection A.core acti
       let u := Fin.append x y
       have dis : Injective u := Fin.append_injective_iff.mpr ⟨hx.1, hy.1, fun i j eq =>
         ne ((hx.2 0 i).trans ((congrArg (A.projection s) eq).trans (hy.2 j 0)))⟩
-      have core : ∀ i, u i ∈ A.core := Fin.addCases (fun i => by simpa only [u, Fin.append_left] using cx i)
+      have core : ∀ i, u i ∈ A.core := Fin.addCases
+        (fun i => by simpa only [u, Fin.append_left] using cx i)
         (fun i => by simpa only [u, Fin.append_right] using cy i)
-      have act : ∀ i, active s (u i) := Fin.addCases (fun i => by simpa only [u, Fin.append_left] using ax i)
+      have act : ∀ i, active s (u i) := Fin.addCases
+        (fun i => by simpa only [u, Fin.append_left] using ax i)
         (fun i => by simpa only [u, Fin.append_right] using ay i)
       have first : u 0 = x 0 := rfl
       have second : u 4 = y 0 := rfl
+      have rightIndex : ∀ i : Fin 4, ¬ Fin.natAdd 4 i < 4 := by decide
       h.no_two_quadruples budget dis core (fun i _ _ => act i) (fun i =>
         Fin.addCases (m := 4) (n := 4) (motive := fun i =>
           A.projection s (u i) = A.projection s (u (if i < 4 then 0 else 4)))
           (fun j => by simpa only [ite_eq_left (show Fin.castAdd 4 j < 4 from j.isLt), first,
             u, Fin.append_left] using hx.2 j 0)
-          (fun j => by simpa only [ite_eq_right ((show ∀ i : Fin 4, ¬ Fin.natAdd 4 i < 4 from by decide) j), second,
+          (fun j => by simpa only [ite_eq_right (rightIndex j), second,
             u, Fin.append_right] using hy.2 j 0) i)
   have sub : range y ⊆ range x := fun _ ⟨j, hj⟩ => hj ▸ by_contra fun out =>
     let w := Fin.cons (y j) x

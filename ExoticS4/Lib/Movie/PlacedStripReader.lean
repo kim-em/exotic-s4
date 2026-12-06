@@ -22,7 +22,7 @@ open scoped Manifold ContDiff Topology
 /-- Construct a regular strip reader from marked cut germs. Each cut has
 a locally extending calibration, and any two calibrations of the same
 physical cut compare by recuts (F l.582–586, 596–601). -/
-def RegularShellStripReading.of_cut_germs {P : Type*} {a b : ℝ}
+def RegularShellStripReading.ofCutGerms {P : Type*} {a b : ℝ}
     {realizes : ℝ → P → Prop} {recut : P → P → Prop}
     (germs : ∀ t : Icc a b, ∃ p, realizes t p ∧ ∀ᶠ u : Icc a b in 𝓝 t,
       ∃ q, realizes u q ∧ Relation.EqvGen recut q p)
