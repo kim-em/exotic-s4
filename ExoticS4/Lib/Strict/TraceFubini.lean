@@ -14,9 +14,11 @@ The two independent algebraic rearrangements are explicit linear equivalences:
 reindexing a direct sum of direct sums, and imposing two normalization submodules
 in either order. Neither swaps tensor factors, so neither introduces a Koszul sign.
 
-These maps do not yet prove Fubini for dg traces. That requires constructing the
-cyclic boundary and checking its compatibility with both rearrangements, together
-with the shuffle composition of glued categories (F l.427-438, 549-576).
+`TraceComplex` constructs the cyclic differential. `SeamSymmetry` exchanges
+simultaneous product seams on the resulting chains, and `TraceShuffleSymmetry`
+proves that this exchange respects the shuffle. `MixedTraceFubini` reassociates
+relative bars inside a trace. Comparison with successive cyclic cuts remains open
+(F l.427-438, 549-576).
 -/
 
 @[expose] public section
