@@ -17,20 +17,21 @@ classification of the subgroups of `PSL₂(q)`, and no determination of `Aut PSL
 
 The matching-surface theorem follows from the explicit Weierstrass charts in
 `MatchingRigidity.lean`. The longitude theorem uses the explicit point in `Longitude.lean`.
-The density proof uses torus interpolation in `TranscendentalDensity.lean`. The other two
-results in the table are external inputs.
+The density proof uses torus interpolation in `TranscendentalDensity.lean`.
+The individual finite-field surjection uses the large-order point tests in
+`PinProjectiveTests.lean`.
 
 | Theorem | Source | Used at (paper lines) |
 |---|---|---|
 | `matchingSurface_not_uniruled` | `MatchingRigidity.lean` | 1253–1265, 1308–1309 |
 | `longitude_trace_ne` | algebraic witness in `Longitude.lean` | 1088–1100 |
 | `zariski_dense_SL2` | torus interpolation in `TranscendentalDensity.lean` | 1195–1207 |
-| `dickson_SL2` | Dickson [41, §260] | 1543–1549 |
 | `aut_PSL2_sq_trace` | Steinberg [42, Theorem 12.5.1] | 1553–1555 |
 
 Each external statement expresses the consequence used in the paper in elementary terms.
 The docstrings record how the statements follow from their sources.
-The mod-41 route for I.24 uses the conditional curve count in `MarkingTestFields.lean`.
+The mod-41 route for I.24 uses the curve count in `PinSliceTests.lean` and
+the distinct-field product argument in `MarkingTestFields.lean`.
 
 The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 1.1] used at
 lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
@@ -150,42 +151,6 @@ theorem zariski_dense_SL2 {K : Type*} [Field K] [IsAlgClosed K]
   TranscendentalDensity.zariski_dense_of_infinite G hline hpair P hP A
 
 /-! ### Finite fields: subgroups of `SL₂` -/
-
-open Matrix in
-/-- **External (Dickson [41, §260]); paper lines 1543–1549.**
-
-Paper: "At each of the chosen points the projective image in every zone is `PSL₂(q)`. Indeed
-Dickson's subgroup classification leaves only the line stabilizers, torus normalizers,
-exceptional groups, and subfield groups as possible proper subgroups. The open and order tests
-exclude the first three possibilities. For a projective subfield matrix represented by `M` over
-the proper subfield, its squared trace after determinant-one normalization is
-`(tr M)² / det M`, in that subfield, contradicting the choice of `f`."
-
-Form stated: let `F` be a finite field of odd characteristic and `G ≤ SL₂(F)` a subgroup which
-
-* fixes no line of `F̄²` (`hline`),
-* preserves no unordered pair of lines of `F̄²` (`hpair`),
-* contains a semisimple element of projective order greater than 5 (`hord`),
-* contains an element whose squared trace lies in no proper subfield of `F` (`hgen`).
-
-Then the image of `G` in `PSL₂(F)` is everything: every element of `SL₂(F)` is `± ` an element
-of `G`. -/
-theorem dickson_SL2 {F : Type*} [Field F] [Fintype F] (hF : ringChar F ≠ 2)
-    (G : Subgroup (SpecialLinearGroup (Fin 2) F))
-    (hline : ¬ ∃ v : Fin 2 → AlgebraicClosure F, v ≠ 0 ∧ ∀ g ∈ G, ∃ c : AlgebraicClosure F,
-      (g.val.map (algebraMap F (AlgebraicClosure F))) *ᵥ v = c • v)
-    (hpair : ¬ ∃ v w : Fin 2 → AlgebraicClosure F,
-      LinearIndependent (AlgebraicClosure F) ![v, w] ∧ ∀ g ∈ G,
-        ((∃ c : AlgebraicClosure F, (g.val.map (algebraMap F (AlgebraicClosure F))) *ᵥ v = c • v) ∧
-          (∃ c : AlgebraicClosure F, (g.val.map (algebraMap F (AlgebraicClosure F))) *ᵥ w = c • w))
-        ∨ ((∃ c : AlgebraicClosure F, (g.val.map (algebraMap F (AlgebraicClosure F))) *ᵥ v = c • w)
-          ∧ (∃ c : AlgebraicClosure F,
-            (g.val.map (algebraMap F (AlgebraicClosure F))) *ᵥ w = c • v)))
-    (hord : ∃ g ∈ G, g.val.trace ^ 2 ≠ 4 ∧
-      ∀ m ∈ Finset.Icc 1 5, (g ^ m).val ≠ 1 ∧ (g ^ m).val ≠ -1)
-    (hgen : ∃ g ∈ G, Subfield.closure {g.val.trace ^ 2} = ⊤) :
-    ∀ x : SpecialLinearGroup (Fin 2) F, ∃ y ∈ G, y.val = x.val ∨ y.val = -x.val := by
-  sorry
 
 open Matrix in
 /-- **External (Steinberg [42, Theorem 12.5.1]: every automorphism of `PSL₂(q)` is projective
