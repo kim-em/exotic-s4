@@ -51,7 +51,8 @@ theorem barFortyFive_selfTransport_of_projection {G : Type*} [Group G]
         (PathGroup.map ((barProjection H).comp (barPantsMap H 0 (a 0) (b 0)))
           (legParamBase 2)).range)
     (hcomm : ∀ (β : Path (seamMap barFortyFiveSeamPair H a b 0 (legParamBase 2))
-        (seamMap barFortyFiveSeamPair H a b 1 (legParamBase 2))) (u v : PathGroup Domain (legParamBase 2)),
+        (seamMap barFortyFiveSeamPair H a b 1 (legParamBase 2)))
+      (u v : PathGroup Domain (legParamBase 2)),
       let ψ := φ.comp (PathGroup.conjPath β.symm).toMonoidHom
       let B := PathGroup.map (seamMap barFortyFiveSeamPair H a b 0) (legParamBase 2)
       Commute (ψ (B u)) (ψ (B v))) :
