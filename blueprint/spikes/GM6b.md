@@ -139,7 +139,9 @@ region disjoint from the labeled balls. Within common product coordinates,
 two independently given smooth defining equations through a point are read
 as graphs on the same open neighborhood when both are transverse to the
 chosen vertical direction. The inverse function theorem retains the base,
-which includes the framing coordinates.
+which includes the framing coordinates. The joint transversality hypotheses
+also supply a vertical direction tangent to the framing kernel with both
+cut derivatives nonzero at the shared point.
 
 For a compact region of disagreement in the base, the same bump function
 extends both local profiles to the model space. The vertical comparison
@@ -147,9 +149,12 @@ restricts to the open chart and extends to the actual filling, fixing its
 exterior and all closed input charts. It preserves the sides over the compact
 region, the full surface data and the dependent labels. A local chart
 suffices, so the framed defining coordinates need only read the actual
-framing in its range. Comparing different marking choices over overlaps,
-and reducing arbitrary independently rounded gluings to a finite sequence
-of common graph comparisons, remain open.
+framing in its range. For such a comparison the variable-frame ball atlas
+of T4b gives a finite path between every pair of supplied endpoint
+readings and equality of evaluations invariant under the global templates.
+This uses the existing atlas contract. Comparing different cut choices
+over overlaps and reducing arbitrary independently rounded gluings to a
+finite sequence of common graph comparisons remain open.
 
 [GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
 isotopy between any two smooth graph profiles which agree outside a compact

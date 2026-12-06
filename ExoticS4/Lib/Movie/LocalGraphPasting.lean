@@ -3,6 +3,7 @@ Bends and corner roundings in local framed charts (F l.601–605, 709–713).
 -/
 module
 
+public import ExoticS4.Lib.Movie.BallMovieAtlas
 public import ExoticS4.Lib.Movie.GraphRounding
 public import ExoticS4.Lib.Movie.Germs
 public import ExoticS4.Lib.Movie.Motion
@@ -443,6 +444,39 @@ theorem exists_local_rounding_comparison
   · intro z hz
     obtain ⟨w, hw, hb, hs⟩ := hsides z
     exact ⟨w, hw, hb, by simpa only [ef hz, eg (hb.symm ▸ hz)] using hs⟩
+
+
+universe v w u
+
+/-- F l.596–605, 709–713: the actual relative rounding motion compares all
+marked movie readings of its two endpoints by the variable-frame atlas.
+An evaluation invariant under the global templates therefore agrees on
+these readings, including when they use different chart choices. -/
+theorem exists_marked_localRoundingComparison
+    {S : Syntax.{0, v} (Filling H X o c)} {ι : Type w} {B : ι → BallReadingContext S}
+    (atlas : BallMovieAtlas B) {Y : Type u} (eval : S.Presentation → Y)
+    (hstep : ∀ m n, S.step m n → eval m = eval n)
+    (F : Filling H X o c) (U : TopologicalSpace.Opens D)
+    (χ : U → X) (hχ : IsLocalDiffeomorph J (𝓡 4) ∞ χ) (hopen : IsOpenEmbedding χ)
+    (hchart : ∀ z : U, (χ z ∈ F.surface.carrier ↔ z.val.1.1 = 0) ∧
+      F.surface.f (χ z) = z.val.1.1)
+    {A V : Set (E2 × ℝ)} (hA : IsCompact A) (hV : IsOpen V) (hAV : A ⊆ V)
+    {f g : E2 × ℝ → ℝ} (hf : ContDiffOn ℝ ∞ f V) (hg : ContDiffOn ℝ ∞ g V)
+    (heq : EqOn f g (V \ A))
+    (htrack : ∀ (t : unitInterval) z, z ∈ A → (z, f z + (t : ℝ) * (g z - f z)) ∈ U)
+    (hballs : ∀ i, Disjoint (F.chart i '' closedBall (0 : E4) 1) (range χ)) :
+    ∃ Φ : Diffeotopy (𝓡 4) ∞ X,
+      (∀ t y, y ∉ range χ → Φ (t, y) = y) ∧
+      (∀ (t : unitInterval) z (hz : z ∈ A),
+        Φ (t, χ ⟨(z, f z), by simpa using htrack 0 z hz⟩) =
+          χ ⟨(z, f z + (t : ℝ) * (g z - f z)), htrack t z hz⟩) ∧
+      ∀ m n, S.represents m F → S.represents n (move F Φ) →
+        Relation.EqvGen S.step m n ∧ eval m = eval n := by
+  obtain ⟨Φ, hfix, hmotion, _, hisotopic, _, _, _⟩ :=
+    exists_local_rounding_comparison F U χ hχ hopen hchart hA hV hAV hf hg heq htrack hballs
+  exact ⟨Φ, hfix, hmotion, fun m n hm hn =>
+    let h := atlas.complete m n F (move F Φ) hm hn hisotopic
+    ⟨h, S.eval_eq_of_moves eval hstep h⟩⟩
 
 
 end Pasting
