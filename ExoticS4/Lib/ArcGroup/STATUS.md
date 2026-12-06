@@ -13,7 +13,7 @@ in degree 0 and vanishes in positive degrees.
 | `H⁰ = k` for every bialgebra (`rationalCohomologyZeroIso`) | `Basic.lean` |
 | Constant groups `SL₂`, `PGL₂` have no higher cohomology in char 0 | `Basic.lean` |
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
-| Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
+| Theorem `AnnularTheory.lemma_7_9` supplies the characteristic-zero PGL₂ clause | `Paper/Annular.lean` |
 | Step A: Shapiro's lemma for comodule cohomology and chain homotopy equivalence / quasi-isomorphism from `cochainComplex k O(L⁺G) k` to constant-group-invariant Hochschild cochains `(O(K₁)^{⊗•})^G` (`arcStepAHomotopyEquiv`, `arcStepACohomologyIso`, plus `SL₂` and `PGL₂` in char 0) | `Reduction/` (see its `STATUS.md`) |
 | Step W: finite jet pullbacks, fixed-weight stabilization, and the passage to the arc complex | `Reduction/JetWeights.lean`, `Reduction/JetWeightComparison.lean` |
 | Step B: all-degree finite comparisons on invariant weights for both rank-two groups | `Reduction/RankTwoRelativeComparison.lean`, `Reduction/RankTwoArcCohomology.lean` |
