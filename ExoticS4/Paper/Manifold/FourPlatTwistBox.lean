@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
+import ExoticS4.Paper.Manifold.BarSelfTransport
 import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
 import TauCeti.Analysis.Normed.Module.Ball.Radial.OrderIso
 
@@ -742,6 +743,102 @@ theorem twistBox_conj_inner_loop
     (Path.Homotopic.Quotient.mk twistBoxIncomingBasing).symm
     (Path.Homotopic.Quotient.mk twistBoxIncomingBasing),
     Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
+
+private theorem twistBox_circle_exp_pi : Circle.exp Real.pi = -1 :=
+  Circle.ext (by simp [Circle.coe_exp, Complex.exp_pi_mul_I])
+
+private def twistBoxLeftHalfCircle : Path (1 : Circle) (-1) where
+  toFun t := Circle.exp (Real.pi * (t : ℝ))
+  continuous_toFun := by fun_prop
+  source' := by simp
+  target' := by simpa using twistBox_circle_exp_pi
+
+private def twistBoxRightHalfCircle : Path (-1 : Circle) 1 where
+  toFun t := Circle.exp (Real.pi + Real.pi * (t : ℝ))
+  continuous_toFun := by fun_prop
+  source' := by simpa using twistBox_circle_exp_pi
+  target' := by
+    convert Circle.exp_two_pi_mul_int 1 using 2
+    norm_num
+    ring
+
+private theorem twistBox_halfCircles :
+    Circle.expLoop = twistBoxLeftHalfCircle.trans twistBoxRightHalfCircle := by
+  apply Path.ext
+  funext t
+  rw [Path.trans_apply]
+  split_ifs
+  · change Circle.exp (2 * Real.pi * (t : ℝ)) =
+      Circle.exp (Real.pi * (2 * (t : ℝ)))
+    congr 1
+    ring
+  · change Circle.exp (2 * Real.pi * (t : ℝ)) =
+      Circle.exp (Real.pi + Real.pi * (2 * (t : ℝ) - 1))
+    congr 1
+    ring
+
+private def twistBoxReturningDiameter (t : I) : ℂ :=
+  ((2 * (t : ℝ) - 1) * (5 / 8 : ℝ)) • Complex.I
+
+private theorem twistBoxReturningDiameter_mem (t : I) :
+    twistBoxReturningDiameter t ∈ (range boxModelPuncture)ᶜ := by
+  rintro ⟨i, hi⟩
+  have he := congrArg Complex.re hi
+  have hz : (twistBoxReturningDiameter t).re = 0 := by
+    simp [twistBoxReturningDiameter, Complex.real_smul]
+  rw [hz] at he
+  fin_cases i <;> norm_num [boxModelPuncture] at he
+
+private def twistBoxDiameter : Path (twistBoxInnerBoundary (-1)) twistBoxInnerAnnularBase where
+  toFun t := ⟨twistBoxReturningDiameter t, twistBoxReturningDiameter_mem t⟩
+  continuous_toFun := by
+    apply Continuous.subtype_mk
+    unfold twistBoxReturningDiameter
+    fun_prop
+  source' := by
+    apply Subtype.ext
+    change twistBoxReturningDiameter 0 = ((5 / 8 : ℝ) • Complex.I) * (↑(-1 : Circle) : ℂ)
+    norm_num [twistBoxReturningDiameter, Complex.real_smul]
+  target' := by
+    apply Subtype.ext
+    change twistBoxReturningDiameter 1 = ((5 / 8 : ℝ) • Complex.I) * (↑(1 : Circle) : ℂ)
+    norm_num [twistBoxReturningDiameter, Complex.real_smul]
+
+/-- The left inner puncture loop, following the counterclockwise semicircle
+and returning along the vertical diameter. -/
+def twistBoxLeftDiskLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase :=
+  (twistBoxLeftHalfCircle.map twistBoxInnerBoundary.continuous).trans twistBoxDiameter
+
+/-- The right inner puncture loop, following the diameter and then the
+counterclockwise semicircle back to the common basepoint. -/
+def twistBoxRightDiskLoop : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase :=
+  twistBoxDiameter.symm.trans (twistBoxRightHalfCircle.map twistBoxInnerBoundary.continuous)
+
+/-- The positive inner boundary is the ordered product of the two disk loops
+around the middle strands (X l.1034–1035). -/
+theorem twistBoxInnerBoundaryLoop_product :
+    pathClass twistBoxInnerBoundaryLoop =
+      pathClass twistBoxLeftDiskLoop * pathClass twistBoxRightDiskLoop := by
+  rw [← pathClass_trans]
+  apply pathClass_eq
+  unfold twistBoxInnerBoundaryLoop
+  rw [twistBox_halfCircles, Path.map_trans, ← Path.Homotopic.Quotient.eq]
+  simp only [twistBoxLeftDiskLoop, twistBoxRightDiskLoop, Path.Homotopic.Quotient.mk_trans,
+    Path.Homotopic.Quotient.mk_symm, Path.Homotopic.Quotient.trans_assoc]
+  rw [← Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk twistBoxDiameter),
+    Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.refl_trans]
+
+/-- The two positive turns conjugate by the square of the ordered product of
+the two based inner disk loops (X l.1034–1035). -/
+theorem twistBox_conj_disk_product
+    (γ : Path twistBoxInnerAnnularBase twistBoxInnerAnnularBase) :
+    let incoming := PathGroup.conjPath twistBoxIncomingBasing
+    let c := (incoming (pathClass twistBoxLeftDiskLoop) *
+      incoming (pathClass twistBoxRightDiskLoop)) ^ 2
+    PathGroup.conjPath twistBoxOutgoingBasing (pathClass γ) =
+      c * incoming (pathClass γ) * c⁻¹ := by
+  simpa only [← PathGroup.conjPath_pathClass, twistBoxInnerBoundaryLoop_product, map_mul] using
+    twistBox_conj_inner_loop γ
 
 end
 
