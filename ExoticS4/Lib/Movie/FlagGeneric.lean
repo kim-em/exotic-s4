@@ -65,6 +65,22 @@ def IsBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
 def IsHeightCritical (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
   mfderiv 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, ℝ) (A.height s) p = 0
 
+/-- The two spatial Jacobian minors using physical movie height, in the
+fixed source chart about p. At a height-regular point they cut out the
+rank-one projection locus (F l.587–601, S3-01d). -/
+def heightProjectionMinors (A : FlagFamily M) (s : ℝ) (p : M)
+    (w : FlagSourcePlane) : FlagSourcePlane :=
+  let L := fderiv ℝ (fun u => A.projection s ((chartAt FlagSourcePlane p).symm u)) w
+  let a := L (1, 0)
+  let b := L (0, 1)
+  (a.2.2 * b.1 - b.2.2 * a.1, a.2.2 * b.2.1 - b.2.2 * a.2.1)
+
+/-- Fixed-time Whitney transversality of the projected branch in a
+height-regular chart. This is a test on the actual projection, before
+taking the zero set of its divided equation (F l.587–601, S3-01d). -/
+def IsTransverseHeightBranch (A : FlagFamily M) (s : ℝ) (p : M) : Prop :=
+  Surjective (fderiv ℝ (A.heightProjectionMinors s p) (chartAt FlagSourcePlane p p))
+
 /-- Ordered distinct-source multisheet incidence. Sheet order is forgotten in
 `ExceptionalPoint.sources`. -/
 def multiple (A : FlagFamily M) (k : ℕ) : Set (ℝ × (Fin k → M)) :=
@@ -379,10 +395,11 @@ def regularDouble {A : FlagFamily M} (q : A.multiple 2) : Prop :=
 /-- At an ordinary MM8, the resolved internal double is regular in time
 and has nonhorizontal height. On the pair consisting of the branch source
 and the separate source, fixed-time incidence is regular and restricted
-height is Morse. In mixed Morse coordinates these are the independent tests
-of S3-01b/c (F l.587–601). -/
+height is Morse. Fixed-time Whitney transversality tests the raw projection
+before odd division (F l.587–601, S3-01d). -/
 def ordinaryMixedPassage {A : FlagFamily M} (s : ℝ) (p q : M) : Prop :=
   (¬A.IsHeightCritical s p ∧ ¬A.IsHeightCritical s q) ∧
+  A.IsTransverseHeightBranch s p ∧
   (∃ b : FlagBranchChart A s p, b.IsTransverseSheet q ∧
     fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0 ∧ b.reduced.jacobian 0 ≠ 0) ∧
   ∃ d : A.multiple 2, d.val = (s, ![p, q]) ∧ A.IsRegularMultipleAtTime s ![p, q] ∧
