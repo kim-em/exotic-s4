@@ -38,11 +38,13 @@ noncomputable def groundD₂ :
     LinearMap.mul' k _ +
     (TensorProduct.rid k _).toLinearMap ∘ₗ TensorProduct.map LinearMap.id residue
 
-private theorem groundD₂_tmul (a b : DualNumber k) :
+/-- The length-two bar boundary on a pure word (F l.3014–3019). -/
+theorem groundD₂_tmul (a b : DualNumber k) :
     groundD₂ (a ⊗ₜ[k] b) = a.fst • b - a * b + b.fst • a := by
   simp [groundD₂, residue]
 
-private theorem snd_comp_groundD₂ :
+/-- The infinitesimal coordinate kills length-two boundaries (F l.3014–3019). -/
+theorem snd_comp_groundD₂ :
     TrivSqZeroExt.sndHom k k ∘ₗ groundD₂ = 0 := by
   apply TensorProduct.ext'
   simp [groundD₂_tmul, mul_comm]
@@ -68,6 +70,38 @@ theorem residue_comp_groundD₂ :
       LinearMap.mul' k k ∘ₗ TensorProduct.map residue residue := by
   apply TensorProduct.ext'
   simp [groundD₂_tmul, residue, mul_comm]
+
+/-- The infinitesimal coordinate identifies the degree-one ground-field bar
+homology with the residue field (F l.3014–3019, 3027–3029). -/
+noncomputable def groundH₁Equiv :
+    (DualNumber k ⧸ LinearMap.range (groundD₂ (k := k))) ≃ₗ[k] k := by
+  let I := LinearMap.range (groundD₂ (k := k))
+  let snd := TrivSqZeroExt.sndHom k k
+  have hI : I ≤ LinearMap.ker snd := by
+    rintro _ ⟨y, rfl⟩
+    exact LinearMap.congr_fun (snd_comp_groundD₂ (k := k)) y
+  let f := I.liftQ snd hI
+  have h (a : k) : I.mkQ (TrivSqZeroExt.inl a) = 0 := by
+    apply (Submodule.Quotient.mk_eq_zero _).mpr
+    refine ⟨(1 : DualNumber k) ⊗ₜ[k] TrivSqZeroExt.inl a, ?_⟩
+    rw [groundD₂_tmul]
+    simp [← Algebra.algebraMap_eq_smul_one, TrivSqZeroExt.algebraMap_eq_inl]
+  refine
+    { f with
+      invFun := fun a => I.mkQ (TrivSqZeroExt.inr a)
+      left_inv := ?_
+      right_inv := TrivSqZeroExt.snd_inr k }
+  intro x
+  refine Submodule.Quotient.induction_on _ x fun a => ?_
+  change I.mkQ (TrivSqZeroExt.inr a.snd) = I.mkQ a
+  nth_rw 2 [← a.inl_fst_add_inr_snd_eq]
+  rw [map_add, h, zero_add]
+
+/-- The class of `1[ε]1` is carried to the unit by the infinitesimal
+coordinate (F l.3027–3029). -/
+theorem groundH₁Equiv_eps :
+    groundH₁Equiv ((LinearMap.range (groundD₂ (k := k))).mkQ ε) = 1 :=
+  rfl
 
 section Coefficients
 
