@@ -1,6 +1,6 @@
 # PLAN: work ledger for the Lean skeleton
 
-[Paper issues ledger](blueprint/paper-issues.md) — in-progress (ledger).
+[Paper issues ledger](blueprint/paper-issues.md)
 Target: `ExoticS4.smooth_poincare_dimension_four_false` in `ExoticS4/Main.lean`, the negation of
 Mathlib's `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4` over all `M`.
 
