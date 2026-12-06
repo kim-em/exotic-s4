@@ -337,6 +337,28 @@ theorem externalCuffCollar_disk (u : Circle) (s : ℝ) :
   exact congrArg Subtype.val (punctureDiskDiffeomorph_symm_apply
     (hoopInDisk (u, externalHeightDiffeomorph s))).symm
 
+/-- The torus coordinate retraces the same radius on the two sides of the external
+cuff (X l.750–756). -/
+theorem externalCuffCollar_torus_neg (u : Circle) (s : ℝ) :
+    (externalCuffCollar (u, -s)).val.val.1 = (externalCuffCollar (u, s)).val.val.1 := by
+  obtain ⟨p, hp, hpu⟩ := externalCuffCollar_disk u (-s)
+  obtain ⟨q, hq, hqu⟩ := externalCuffCollar_disk u s
+  have hpq : p = q := by
+    apply Subtype.ext
+    rw [hp, hq]
+    simp [externalHeightDiffeomorph_val, Real.arctan_neg, neg_div]
+  rw [hpu, hqu, hpq]
+
+/-- The angular basepoint of the external cuff projects to the real half-angle ray
+(X l.750–753). -/
+theorem externalCuffCollar_one_torus_snd (s : ℝ) :
+    (externalCuffCollar (1, s)).val.val.1.2 = (-1 : Circle) := by
+  obtain ⟨z, hz, hz'⟩ := externalCuffCollar_disk 1 s
+  rw [hz', punctureDiskDiffeomorph_symm_apply]
+  apply punctureDiskHomeomorph_symm_snd_of_im_zero
+  rw [hz]
+  simp [Complex.real_smul]
+
 /-- The actual smooth external cuff, at height zero on the rounded boundary
 (X l.624–632 and l.650–656). -/
 def externalCuff : C(Circle, RoundedBoundary) where

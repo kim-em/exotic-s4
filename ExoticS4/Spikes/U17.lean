@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 public import ExoticS4.Lib.Lasagna.Scalar
 public import ExoticS4.Paper.Detection
+public import ExoticS4.Paper.Characters.DetectionPrimes
 public import Mathlib.RingTheory.TensorProduct.Nontrivial
 
 /-!
@@ -24,7 +25,7 @@ open SweepAlgebra
 
 /-- The two graded pieces of the bent one-arc Hom exclude a scalar label
 (F l.1205–1212, 1294–1302). -/
-theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) :
+theorem scalar_fails_bend (T : Gl2DiskTheory ℂ) :
     let oneArc := Matching.oneArc
     let C := (T.disk 1).Hom (T.web oneArc) (T.web oneArc)
     IsEmpty (ℂ ≃ₗ[ℂ] (C.Hdeg 0 0 × C.Hdeg 0 2)) := by
@@ -39,7 +40,7 @@ theorem scalar_fails_bend (T : FunctorialGl2Theory ℂ) :
 
 /-- The production C3 marking cannot be instantiated with the scalar lasagna algebra
 (F l.1205–1212, 1294–1302). -/
-theorem no_scalar_marking (T : FunctorialGl2Theory ℂ) (U : CoherentDiskAlgebra ℂ T) :
+theorem no_scalar_marking (T : Gl2DiskTheory ℂ) (U : CoherentDiskAlgebra ℂ T) :
     IsEmpty (SignedBallMarking U (LasagnaTheory.scalar ℂ)) :=
   ⟨fun M => (scalar_fails_bend T).false (((M.label _).trans
     (M.evaluator.bend Matching.oneArc Matching.oneArc).symm).trans M.evaluator.oneArcParts.symm)⟩
@@ -192,13 +193,14 @@ def FixedConstructors.setup {K : KnotBarSphere 7 13} {pin : MatchedPin ℂ K.bar
     DetectionSetup G :=
   C.setupAt (by decide) (by decide) (by decide) (by decide) (by decide)
 
+open Characters.DetectionPrimes in
 /-- The ordered periodic characteristic-zero candidate of U04, with local residue prime 41.
 All geometric and representation constructors remain explicit inputs (X l.442–446,
 1330–1331, 1359–1363). -/
-def FixedConstructors.periodicSetup {K : KnotBarSphere 279047 20173} {pin : MatchedPin ℂ K.bars}
+def FixedConstructors.periodicSetup {K : KnotBarSphere bar03 bar12} {pin : MatchedPin ℂ K.bars}
     {E : ClosedEvaluation ℂ G.lasagna K.X K.o K.cutY} (C : FixedConstructors G K pin E A tie) :
     DetectionSetup G :=
-  C.setupAt (by norm_num1) (by norm_num1) (by decide) (by decide) (by decide)
+  C.setupAt admissible.1 admissible.2.1 admissible.2.2.2.2 admissible.2.2.1 admissible.2.2.2.1
 
 /-- On the independently specified cut evaluation the same map works for the empty
 filling and every nonempty insertion (X l.8156–8173). -/

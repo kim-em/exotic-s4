@@ -27,42 +27,6 @@ set_option backward.isDefEq.respectTransparency.types false
 variable {R : Type} [CommRing R] [Invertible (2 : R)] {k : Type} [CommRing k]
   [Algebra k R] {P : Pigments R} {B : Type}
 
-private def matrixIncl (K L : Cx (FoamCat P k B)) :
-    (K.X ⟶ L.X) →ₗ[k] (homComplex K L).V :=
-  homIncl K L 0 ∘ₗ
-    { toFun := matrixAtZero K L
-      map_add' := fun _ _ => funext fun _ => funext fun _ => Subtype.ext rfl
-      map_smul' := fun _ _ => funext fun _ => funext fun _ => Subtype.ext rfl }
-
-private theorem matrixIncl_homog (K L : Cx (FoamCat P k B))
-    (h : ℤ) (f : K.X ⟶ L.X) (hf : IsHomog K.deg L.deg h f) :
-    matrixIncl K L f ∈ (homComplex K L).deg h 0 := by
-  apply homIncl_homog
-  intro i j hz
-  exact hf i j (fun he => hz (by
-    apply Subtype.ext
-    exact congrArg (fun m : K.X.X i ⟶ L.X.X j => m.val) he))
-
-private theorem matrixIncl_d (K L : Cx (FoamCat P k B)) (f : K.X ⟶ L.X) :
-    (homComplex K L).d (matrixIncl K L f) =
-      matrixIncl K L (Cx.homDifferential (k := k) K L f) := by
-  change (homComplex K L).d (homIncl K L 0 (matrixAtZero K L f)) =
-    homIncl K L 0 (matrixAtZero K L (Cx.homDifferential (k := k) K L f))
-  rw [hom_d_incl]
-  apply congrArg (homIncl K L 0)
-  apply matrixForget_injective K L 0
-  rw [matrixForget_d, matrixForget_atZero, matrixForget_atZero, Cx.matrixMap_differential]
-  rfl
-
-private theorem matrixIncl_comp (K L M : Cx (FoamCat P k B)) (f : K.X ⟶ L.X) (g : L.X ⟶ M.X) :
-    homCompL K L M (matrixIncl L M g) (matrixIncl K L f) = matrixIncl K M (f ≫ g) := by
-  change homCompL K L M (homIncl L M 0 (matrixAtZero L M g))
-    (homIncl K L 0 (matrixAtZero K L f)) = homIncl K M 0 (matrixAtZero K M (f ≫ g))
-  rw [homCompL_incl]
-  apply homIncl_congr K M (zero_add 0)
-  rw [matrixForget_compQ, matrixForget_atZero, matrixForget_atZero, matrixForget_atZero]
-  exact (forgetDegree.mapMat_.map_comp f g).symm
-
 /-- The two new objects in the finite cone extension. -/
 inductive ConeExtension
   | shiftedSource

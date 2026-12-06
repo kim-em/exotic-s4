@@ -559,6 +559,14 @@ def punctureDiskDiffeomorph :
 @[simp] theorem punctureDiskDiffeomorph_symm_apply (z : roundDiskOpen) :
     punctureDiskDiffeomorph.symm z = punctureDiskHomeomorph.symm z := by rfl
 
+/-- Inverse half-angle coordinates as two complex points of unit norm. -/
+theorem punctureDiskDiffeomorph_symm_complex (z : roundDiskOpen) :
+    (((punctureDiskDiffeomorph.symm z).val.1 : ℂ),
+      ((punctureDiskDiffeomorph.symm z).val.2 : ℂ)) =
+    (⟨z.val.re ^ 2 - 1, z.val.re * Real.sqrt (2 - z.val.re ^ 2)⟩,
+     ⟨z.val.im ^ 2 - 1, z.val.im * Real.sqrt (2 - z.val.im ^ 2)⟩) := by
+  rfl
+
 /-- Smoothness in the intrinsic rounded boundary can be read in the ambient product chart. -/
 theorem roundedBoundary_contMDiff_iff_ambient {E H M : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] [TopologicalSpace M]
@@ -669,6 +677,15 @@ theorem torusRadiusSq_pos_iff (q : Circle × Circle) : 0 < torusRadiusSq q ↔ q
 theorem punctureDiskHomeomorph_norm_sq (q : punctureDisk) :
     ‖(punctureDiskHomeomorph q).val‖ ^ 2 = torusRadiusSq q.val :=
   diskCoord_sq q
+
+/-- The real ray in the half-angle disk leaves the second torus coordinate at the puncture
+angle (X l.750–753). -/
+theorem punctureDiskHomeomorph_symm_snd_of_im_zero
+    (w : Metric.ball (0 : ℂ) (Real.sqrt 2)) (hw : w.val.im = 0) :
+    (punctureDiskHomeomorph.symm w).val.2 = (-1 : Circle) := by
+  apply Circle.ext
+  change fromHalfAngle (roundY w) = (-1 : ℂ)
+  apply Complex.ext <;> simp [fromHalfAngle, roundY, hw]
 
 end
 

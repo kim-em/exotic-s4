@@ -102,7 +102,8 @@ private theorem exp_arg_circlePhase {z : ℂ} (hz : z ≠ 0) :
   apply Circle.ext
   exact Complex.exp_arg_mul_I hz
 
-private def phasePath {a b : ℂ} (γ : Path a b) (hn : ∀ t, γ t ≠ 0) :
+/-- Normalize a path that avoids zero to a path in the circle. -/
+def phasePath {a b : ℂ} (γ : Path a b) (hn : ∀ t, γ t ≠ 0) :
     Path (PantsShear.circlePhase a (γ.source ▸ hn 0))
       (PantsShear.circlePhase b (γ.target ▸ hn 1)) where
   toFun t := PantsShear.circlePhase (γ t) (hn t)
@@ -111,7 +112,8 @@ private def phasePath {a b : ℂ} (γ : Path a b) (hn : ∀ t, γ t ≠ 0) :
   source' := Circle.ext (by simp [PantsShear.circlePhase])
   target' := Circle.ext (by simp [PantsShear.circlePhase])
 
-private theorem phasePath_angleChange {a b : ℂ} (γ : Path a b)
+/-- The principal argument computes the phase change on the usual slit plane. -/
+theorem phasePath_angleChange {a b : ℂ} (γ : Path a b)
     (h : ∀ t, γ t ∈ Complex.slitPlane) :
     Circle.angleChange (phasePath γ (fun t ↦ Complex.slitPlane_ne_zero (h t))) =
       Complex.arg b - Complex.arg a := by
@@ -122,7 +124,8 @@ private theorem phasePath_angleChange {a b : ℂ} (γ : Path a b)
         (fun t ↦ exp_arg_circlePhase (Complex.slitPlane_ne_zero (h t)))
     _ = _ := by rw [Path.target, Path.source]
 
-private theorem phasePath_angleChange_neg {a b : ℂ} (γ : Path a b)
+/-- The argument of the negative coordinate computes phase change on the opposite slit. -/
+theorem phasePath_angleChange_neg {a b : ℂ} (γ : Path a b)
     (h : ∀ t, -γ t ∈ Complex.slitPlane) (hn : ∀ t, γ t ≠ 0) :
     Circle.angleChange (phasePath γ hn) = Complex.arg (-b) - Complex.arg (-a) := by
   have hc : Continuous (fun t ↦ (Complex.arg (-γ t)) + Real.pi) :=
@@ -173,7 +176,8 @@ private theorem bTrianglePhase_degree : Circle.degree bTrianglePhase = 1 := by
     (by linear_combination h)
   exact_mod_cast (mul_right_cancel₀ (by positivity : 2 * Real.pi ≠ 0) heq).symm
 
-private theorem trans_pointwise {M N P : Type*} [TopologicalSpace M] [TopologicalSpace N]
+/-- Pointwise comparisons in two different spaces persist under path concatenation. -/
+theorem trans_pointwise {M N P : Type*} [TopologicalSpace M] [TopologicalSpace N]
     {a b c : M} {a' b' c' : N} (f : M → P) (g : N → P)
     {α : Path a b} {β : Path b c} {α' : Path a' b'} {β' : Path b' c'}
     (hα : ∀ t, f (α t) = g (α' t)) (hβ : ∀ t, f (β t) = g (β' t)) (t : I) :
@@ -183,7 +187,8 @@ private theorem trans_pointwise {M N P : Type*} [TopologicalSpace M] [Topologica
   · exact hα _
   · exact hβ _
 
-private theorem loopB_proj (t : I) : BundleSpace.proj (loopB t) =
+/-- The bundle projection of the marked B loop is its three base segments. -/
+theorem loopB_proj (t : I) : BundleSpace.proj (loopB t) =
     (((Path.segment wUL wLL).trans (Path.segment wLL wMid)).trans
       (Path.segment wMid wUL)) t := by
   unfold loopB loopBAt
@@ -193,7 +198,8 @@ private theorem loopB_proj (t : I) : BundleSpace.proj (loopB t) =
     · exact bundleBase_ptA (f := fiberBase) ⟨fiberBase_notMem, segB₂_mem u⟩
   · exact bundleBase_ptA (f := fiberBase) ⟨fiberBase_notMem, segB₃_mem s⟩
 
-private theorem degree_oLoopB_phase :
+/-- The marked B loop has positive degree one about the B puncture. -/
+theorem degree_oLoopB_phase :
     Circle.degree (oLoopB.map filledBasePhase.continuous) = 1 := by
   refine (Circle.degree_congr _ bTrianglePhase ?_).trans bTrianglePhase_degree
   intro t

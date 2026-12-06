@@ -4,7 +4,9 @@ Finite-length convergence for the tested relative remainder tower (X l.253–258
 module
 
 public import ExoticS4.Lib.Homological.DGCat.BarLength
+public import ExoticS4.Lib.Homological.DGCat.LeftBarCone
 public import ExoticS4.Lib.Homological.DGCat.RelativeBarCounit
+public import ExoticS4.Lib.Homological.Filtration
 
 /-!
 # Convergence of the relative remainder tower
@@ -90,6 +92,26 @@ theorem DGFunctor.relativeRemainderStep_lowers (F : DGFunctor C D)
     exact F.relativeRemainderStep_contract L i c
   choose g hg using hh
   exact barMapH_lowers_of_nullhomotopy M (F.relativeRemainderStep L i) g hg n hξ
+
+/-- A tested class killed by a remainder step comes from the tested induced term
+(F l.3022–3026, X l.8148–8152). -/
+theorem DGFunctor.exists_mapH_eq_of_relativeRemainderStep {K : Type} [Field K]
+    {A B : DGCat K} (F : DGFunctor A B) (M : B.RightModule) (L : B.LeftModule) (i : ℕ)
+    {ξ : (barTensor M (F.relativeRemainder L i)).H}
+    (hξ : (barMap M (F.relativeRemainderStep L i)).mapH ξ = 0) :
+    ∃ η, (barMap M (F.relativeAug (F.relativeRemainder L i))).mapH η = ξ := by
+  let φ := F.relativeAug (F.relativeRemainder L i)
+  let f := barMap M φ
+  let p := leftBarCone M φ
+  let ι := GComplex.coneIncl f
+  have hcomp : ∀ x, (p.comp ι).f x = (barMap M (F.relativeRemainderStep L i)).f x := by
+    intro x
+    change barConeJ M φ 0 + barConeI M φ x = _
+    rw [map_zero, zero_add]
+    rfl
+  refine GComplex.exists_mapH_eq_of_coneIncl f ((leftBarCone_quasiIso M φ).1 ?_)
+  rw [map_zero, ← GComplex.Hom.mapH_comp]
+  exact (GComplex.Hom.mapH_congr hcomp ξ).trans hξ
 
 /-- Compose the specified tested remainder maps over a finite interval. -/
 noncomputable def DGFunctor.relativeRemainderTrans (F : DGFunctor C D)
