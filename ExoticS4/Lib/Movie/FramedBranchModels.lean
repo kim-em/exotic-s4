@@ -110,22 +110,23 @@ theorem normal_eq_zero_iff {q : ℝ × ℝ → ℝ} (hq : ContDiff ℝ ∞ q)
 /-- A sufficiently small multiple of a smooth ambient displacement agrees on
 a prescribed compact core with a motion supported in the allowed open set
 (F l.596–598). -/
-theorem exists_supportedDisplacement {field : Ambient → Ambient}
-    (hfield : ContDiff ℝ ∞ field) {A U : Set Ambient} (hA : IsCompact A)
+theorem exists_supportedDisplacement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] [CompleteSpace V] {field : V → V}
+    (hfield : ContDiff ℝ ∞ field) {A U : Set V} (hA : IsCompact A)
     (hU : IsOpen U) (hAU : A ∩ tsupport field ⊆ U) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ s : ℝ, ‖s‖ < ε →
-      ∃ Ψ : Diffeotopy 𝓘(ℝ, Ambient) ∞ Ambient, ∃ K : Set Ambient, IsCompact K ∧
+      ∃ Ψ : Diffeotopy 𝓘(ℝ, V) ∞ V, ∃ K : Set V, IsCompact K ∧
         (∀ t z, z ∉ K → Ψ (t, z) = z) ∧
         (∀ t z, z ∉ U → Ψ (t, z) = z) ∧
         ∀ (t : unitInterval) z, z ∈ A →
           Ψ (t, z) = z + ((unitInterval.smoothTransition t : ℝ) * s) • field z := by
   obtain ⟨ρ, hρ, -, hone, hρc, hρU⟩ :=
     (hA.inter_right (isClosed_tsupport field)).exists_contDiff_cutoff hU hAU
-  let v := fun z : Ambient => ρ z • field z
+  let v := fun z : V => ρ z • field z
   have hv : ContDiff ℝ ∞ v := hρ.smul hfield
   have hvc : HasCompactSupport v := hρc.smul_right
   have hvs : tsupport v ⊆ U := (tsupport_smul_subset_left ρ field).trans hρU
-  have hvA (z : Ambient) (hz : z ∈ A) : v z = field z := by
+  have hvA (z : V) (hz : z ∈ A) : v z = field z := by
     by_cases h : z ∈ tsupport field
     · have hz1 : ρ z = 1 := interior_subset (hone ⟨hz, h⟩)
       simp [v, hz1]
@@ -137,7 +138,7 @@ theorem exists_supportedDisplacement {field : Ambient → Ambient}
       norm_nonneg s]
   obtain ⟨Ψ, K, hK, hout, hΨ, hfix⟩ := exists_relativeDisplacement
     (contDiff_const.smul hv) ((lipschitzWith_smul s).comp hL) (by exact_mod_cast hsL)
-    hvc.smul_left hU ((tsupport_smul_subset_right (fun _ : Ambient => s) v).trans hvs) hA
+    hvc.smul_left hU ((tsupport_smul_subset_right (fun _ : V => s) v).trans hvs) hA
   refine ⟨Ψ, K, hK, hout, hfix, fun t z hz => ?_⟩
   have heq := hΨ t z hz
   change Ψ (t, z) = z + (unitInterval.smoothTransition t : ℝ) • (s • v z) at heq
