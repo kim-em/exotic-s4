@@ -4,7 +4,7 @@ functors.
 -/
 module
 
-public import ExoticS4.Lib.Homological.RelativeBound
+public import ExoticS4.Lib.Homological.DGCat.CofiberMap
 
 /-!
 # Filtrations and natural quasi-isomorphisms
@@ -26,12 +26,8 @@ one bar skeleton to the next injective").
 * `DGCat.DGFunctor.NatQuasiIso F G`: a natural transformation `F ⇒ G` of dg functors that is
   invertible on cohomology; `DGFunctor.IsStrict.of_natQuasiIso` transports strictness.
 
-## Status of the proofs
-
-The two statements `GComplex.cohGE_of_cone` and `GComplex.injective_of_cone_cohGE` about the
-long exact sequence of a cone (node `H.15` of `PLAN.md`) are proved here, so the filtration
-results are proved. `DGFunctor.IsStrict.of_natQuasiIso` (node `H.14`) is still `sorry`; its
-docstring gives the argument.
+The filtration results use exactness of cones. Strictness transport uses the
+left and right cofiber comparisons from Jack McCarthy's proof in pull request 263.
 -/
 
 @[expose] public section
@@ -241,6 +237,72 @@ end GComplex
 
 namespace DGCat
 
+/-! ### Composition with a homotopy equivalence -/
+
+section Comp
+
+variable {k : Type} [CommRing k] (C : DGCat k)
+
+/-- Post-composition `x ↦ u ∘ x` with a closed morphism `u : b → c` of bidegree `(0, 0)`. -/
+def postComp {b c : C.Obj} (u : (C.Hom b c).V) (hu : (C.Hom b c).d u = 0)
+    (hdeg : u ∈ (C.Hom b c).deg 0 0) (a : C.Obj) : GComplex.Hom (C.Hom a b) (C.Hom a c) where
+  f := C.compL a b c u
+  comm := LinearMap.ext fun x => by
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, C.d_compL, hu, map_zero, LinearMap.zero_apply,
+      zero_add, (C.Hom b c).sgn_deg 0 0 u hdeg]
+    simp
+  deg_le h q _ hx := C.compL_mem a b c hdeg hx (zero_add h) (zero_add q)
+
+/-- Pre-composition `y ↦ y ∘ u` with a closed morphism `u : a → b` of bidegree `(0, 0)`. -/
+def preComp {a b : C.Obj} (u : (C.Hom a b).V) (hu : (C.Hom a b).d u = 0)
+    (hdeg : u ∈ (C.Hom a b).deg 0 0) (c : C.Obj) : GComplex.Hom (C.Hom b c) (C.Hom a c) where
+  f := (C.compL a b c).flip u
+  comm := LinearMap.ext fun y => by
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.flip_apply, LinearMap.flip_apply,
+      C.d_compL, hu, map_zero, add_zero]
+  deg_le h q _ hy := C.compL_mem a b c hy hdeg (add_zero h) (add_zero q)
+
+/-- Post-composition with a homotopy equivalence is a quasi-isomorphism. -/
+theorem postComp_quasiIso {b c : C.Obj} {u : (C.Hom b c).V} (hu : (C.Hom b c).d u = 0)
+    (hdeg : u ∈ (C.Hom b c).deg 0 0) {v : (C.Hom c b).V} (hv : (C.Hom c b).d v = 0)
+    (hvdeg : v ∈ (C.Hom c b).deg 0 0)
+    (hvu : ∃ z, C.compL b c b v u = C.id b + (C.Hom b b).d z)
+    (huv : ∃ z, C.compL c b c u v = C.id c + (C.Hom c c).d z) (a : C.Obj) :
+    (C.postComp u hu hdeg a).QuasiIso := by
+  obtain ⟨z, hz⟩ := hvu
+  obtain ⟨z', hz'⟩ := huv
+  refine GComplex.Hom.quasiIso_of_inverse _ (C.postComp v hv hvdeg a)
+    (fun x hx => ⟨C.compL a b b z x, ?_⟩) (fun x hx => ⟨C.compL a c c z' x, ?_⟩)
+  · change C.compL a c b v (C.compL a b c u x) = x + (C.Hom a b).d (C.compL a b b z x)
+    rw [← C.compL_assoc, hz, map_add, LinearMap.add_apply, C.id_compL, C.d_compL, hx, map_zero,
+      add_zero]
+  · change C.compL a b c u (C.compL a c b v x) = x + (C.Hom a c).d (C.compL a c c z' x)
+    rw [← C.compL_assoc, hz', map_add, LinearMap.add_apply, C.id_compL, C.d_compL, hx, map_zero,
+      add_zero]
+
+/-- Pre-composition with a homotopy equivalence is a quasi-isomorphism. -/
+theorem preComp_quasiIso {a b : C.Obj} {u : (C.Hom a b).V} (hu : (C.Hom a b).d u = 0)
+    (hdeg : u ∈ (C.Hom a b).deg 0 0) {v : (C.Hom b a).V} (hv : (C.Hom b a).d v = 0)
+    (hvdeg : v ∈ (C.Hom b a).deg 0 0)
+    (hvu : ∃ z, C.compL a b a v u = C.id a + (C.Hom a a).d z)
+    (huv : ∃ z, C.compL b a b u v = C.id b + (C.Hom b b).d z) (c : C.Obj) :
+    (C.preComp u hu hdeg c).QuasiIso := by
+  obtain ⟨z, hz⟩ := hvu
+  obtain ⟨z', hz'⟩ := huv
+  refine GComplex.Hom.quasiIso_of_inverse _ (C.preComp v hv hvdeg c)
+    (fun y hy => ⟨C.compL b b c ((C.Hom b c).sgn y) z', ?_⟩)
+    (fun x hx => ⟨C.compL a a c ((C.Hom a c).sgn x) z, ?_⟩)
+  · change C.compL b a c (C.compL a b c y u) v =
+      y + (C.Hom b c).d (C.compL b b c ((C.Hom b c).sgn y) z')
+    rw [C.compL_assoc, hz', map_add, C.compL_id, C.d_compL, GComplex.d_sgn, hy, map_zero, neg_zero,
+      map_zero, LinearMap.zero_apply, zero_add, GComplex.sgn_sgn]
+  · change C.compL a b c (C.compL b a c x v) u =
+      x + (C.Hom a c).d (C.compL a a c ((C.Hom a c).sgn x) z)
+    rw [C.compL_assoc, hz, map_add, C.compL_id, C.d_compL, GComplex.d_sgn, hx, map_zero, neg_zero,
+      map_zero, LinearMap.zero_apply, zero_add, GComplex.sgn_sgn]
+
+end Comp
+
 variable {k : Type} [Field k] {C D : DGCat k}
 
 namespace DGFunctor
@@ -284,6 +346,80 @@ def NatQuasiIso.refl (F : DGFunctor C D) : NatQuasiIso F F where
 def NatQuasiIso.ofEq {F G : DGFunctor C D} (h : F = G) : NatQuasiIso F G :=
   h ▸ NatQuasiIso.refl F
 
+namespace NatQuasiIso
+
+variable {F G : DGFunctor C D} (η : NatQuasiIso F G) (a : C.Obj)
+
+/-- Post-composition with `η`, `Hom_D(F a, F -) → Hom_D(F a, G -)`, where `C` acts on the target
+through `G`. -/
+def yonedaPost :
+    (F.restrictLeft (D.yoneda (F.obj a))).Hom (G.restrictLeft (D.yoneda (F.obj a))) where
+  app b := D.postComp (η.η b) (η.η_closed b) (η.η_deg b) (F.obj a)
+  natural b c f x :=
+    (D.compL_assoc (F.obj a) (F.obj b) (F.obj c) (G.obj c) x ((F.map b c).f f) (η.η c)).symm.trans
+      ((congrArg (fun g => D.compL (F.obj a) (F.obj b) (G.obj c) g x) (η.natural b c f)).trans
+        (D.compL_assoc (F.obj a) (F.obj b) (G.obj b) (G.obj c) x (η.η b) ((G.map b c).f f)))
+
+/-- Pre-composition with `η a`, `Hom_D(G a, G -) → Hom_D(F a, G -)`. -/
+def yonedaPre :
+    (G.restrictLeft (D.yoneda (G.obj a))).Hom (G.restrictLeft (D.yoneda (F.obj a))) where
+  app b := D.preComp (η.η a) (η.η_closed a) (η.η_deg a) (G.obj b)
+  natural b c f y := D.compL_assoc (F.obj a) (G.obj a) (G.obj b) (G.obj c) (η.η a) y
+    ((G.map b c).f f)
+
+/-- The map `Hom_C(a, -) → Hom_D(F a, G -)`, `f ↦ G f ∘ η a = η ∘ F f`. -/
+def yonedaMid : (C.yoneda a).Hom (G.restrictLeft (D.yoneda (F.obj a))) :=
+  (G.restrictLeft (D.yoneda (F.obj a))).ofElement a (η.η a) (η.η_closed a) (η.η_deg a)
+
+/-- Post-composition with `η a`, `Hom_D(F -, F a) → Hom_D(F -, G a)`. -/
+def coyonedaPost :
+    (F.restrictRight (D.coyoneda (F.obj a))).Hom (F.restrictRight (D.coyoneda (G.obj a))) where
+  app b := D.postComp (η.η a) (η.η_closed a) (η.η_deg a) (F.obj b)
+  natural c b f x := (D.compL_assoc (F.obj c) (F.obj b) (F.obj a) (G.obj a) ((F.map c b).f f) x
+    (η.η a)).symm
+
+/-- Pre-composition with `η`, `Hom_D(G -, G a) → Hom_D(F -, G a)`, where `C` acts on the target
+through `F`. -/
+def coyonedaPre :
+    (G.restrictRight (D.coyoneda (G.obj a))).Hom (F.restrictRight (D.coyoneda (G.obj a))) where
+  app b := D.preComp (η.η b) (η.η_closed b) (η.η_deg b) (G.obj a)
+  natural c b f y :=
+    (D.compL_assoc (F.obj c) (G.obj c) (G.obj b) (G.obj a) (η.η c) ((G.map c b).f f) y).trans
+      ((congrArg (D.compL (F.obj c) (G.obj b) (G.obj a) y) (η.natural c b f).symm).trans
+        (D.compL_assoc (F.obj c) (F.obj b) (G.obj b) (G.obj a) ((F.map c b).f f) (η.η b) y).symm)
+
+/-- The map `Hom_C(-, a) → Hom_D(F -, G a)`, `f ↦ η a ∘ F f = G f ∘ η`. -/
+def coyonedaMid : (C.coyoneda a).Hom (F.restrictRight (D.coyoneda (G.obj a))) where
+  app b := (D.postComp (η.η a) (η.η_closed a) (η.η_deg a) (F.obj b)).comp (F.map b a)
+  natural c b f x := by
+    change D.compL (F.obj c) (F.obj a) (G.obj a) (η.η a)
+        ((F.map c a).f ((C.comp c b a).f (x ⊗ₜ f))) =
+      D.compL (F.obj c) (F.obj b) (G.obj a)
+        (D.compL (F.obj b) (F.obj a) (G.obj a) (η.η a) ((F.map b a).f x)) ((F.map c b).f f)
+    rw [F.map_comp]
+    exact (D.compL_assoc (F.obj c) (F.obj b) (F.obj a) (G.obj a) ((F.map c b).f f)
+      ((F.map b a).f x) (η.η a)).symm
+
+theorem yonedaPost_yonedaMap (b : C.Obj) (f : (C.Hom a b).V) :
+    ((η.yonedaPost a).app b).f (((F.yonedaMap a).app b).f f) = ((η.yonedaMid a).app b).f f :=
+  η.natural a b f
+
+theorem yonedaPre_yonedaMap (b : C.Obj) (f : (C.Hom a b).V) :
+    ((η.yonedaPre a).app b).f (((G.yonedaMap a).app b).f f) = ((η.yonedaMid a).app b).f f :=
+  rfl
+
+theorem coyonedaPost_coyonedaMap (b : C.Obj) (f : (C.Hom b a).V) :
+    ((η.coyonedaPost a).app b).f (((F.coyonedaMap a).app b).f f) =
+      ((η.coyonedaMid a).app b).f f :=
+  rfl
+
+theorem coyonedaPre_coyonedaMap (b : C.Obj) (f : (C.Hom b a).V) :
+    ((η.coyonedaPre a).app b).f (((G.coyonedaMap a).app b).f f) =
+      ((η.coyonedaMid a).app b).f f :=
+  (η.natural b a f).symm
+
+end NatQuasiIso
+
 /-- **Node H.14: strictness is invariant under natural quasi-isomorphism.**
 
 Proof: for `a : C`, post-composition with `η` and pre-composition with `η a` are maps of left
@@ -294,8 +430,34 @@ of `F` and `G` at `a` are joined by a zigzag of objectwise quasi-isomorphisms, a
 bounds are invariant under these (`LeftModule.HasRelativeBound.of_quasiIso`). The right
 cofibres are treated in the same way. -/
 theorem IsStrict.of_natQuasiIso {F G : DGFunctor C D} (η : NatQuasiIso F G) (hF : F.IsStrict) :
-    G.IsStrict := by
-  sorry
+    G.IsStrict := fun a => by
+  refine ⟨?_, ?_⟩
+  · have h₁ := LeftModule.HasRelativeBound.of_quasiIso
+      (LeftModule.coneMap (F.yonedaMap a) (η.yonedaMid a) (η.yonedaPost a)
+        (η.yonedaPost_yonedaMap a))
+      (fun b => GComplex.coneMap_quasiIso _ _ _ (η.yonedaPost_yonedaMap a b)
+        (D.postComp_quasiIso (η.η_closed b) (η.η_deg b) (η.θ_closed b) (η.θ_deg b) (η.θ_η b)
+          (η.η_θ b) (F.obj a))) 1
+    have h₂ := LeftModule.HasRelativeBound.of_quasiIso
+      (LeftModule.coneMap (G.yonedaMap a) (η.yonedaMid a) (η.yonedaPre a)
+        (η.yonedaPre_yonedaMap a))
+      (fun b => GComplex.coneMap_quasiIso _ _ _ (η.yonedaPre_yonedaMap a b)
+        (D.preComp_quasiIso (η.η_closed a) (η.η_deg a) (η.θ_closed a) (η.θ_deg a) (η.θ_η a)
+          (η.η_θ a) (G.obj b))) 1
+    exact h₂.mpr (h₁.mp (hF a).1)
+  · have h₁ := RightModule.HasRelativeBound.of_quasiIso
+      (RightModule.coneMap (F.coyonedaMap a) (η.coyonedaMid a) (η.coyonedaPost a)
+        (η.coyonedaPost_coyonedaMap a))
+      (fun b => GComplex.coneMap_quasiIso _ _ _ (η.coyonedaPost_coyonedaMap a b)
+        (D.postComp_quasiIso (η.η_closed a) (η.η_deg a) (η.θ_closed a) (η.θ_deg a) (η.θ_η a)
+          (η.η_θ a) (F.obj b))) 1
+    have h₂ := RightModule.HasRelativeBound.of_quasiIso
+      (RightModule.coneMap (G.coyonedaMap a) (η.coyonedaMid a) (η.coyonedaPre a)
+        (η.coyonedaPre_coyonedaMap a))
+      (fun b => GComplex.coneMap_quasiIso _ _ _ (η.coyonedaPre_coyonedaMap a b)
+        (D.preComp_quasiIso (η.η_closed b) (η.η_deg b) (η.θ_closed b) (η.θ_deg b) (η.θ_η b)
+          (η.η_θ b) (G.obj a))) 1
+    exact h₂.mpr (h₁.mp (hF a).2)
 
 end DGFunctor
 
