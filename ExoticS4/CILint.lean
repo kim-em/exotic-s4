@@ -354,6 +354,7 @@ import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.ClosedSurface
+import ExoticS4.Lib.Movie.ComponentTwist
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
 import ExoticS4.Lib.Movie.CriticalHeights
@@ -376,6 +377,7 @@ import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.InputBoundary
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkCircles
+import ExoticS4.Lib.Movie.LinkGaugeExtension
 import ExoticS4.Lib.Movie.LinkOrientation
 import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
@@ -389,6 +391,7 @@ import ExoticS4.Lib.Movie.OrientationContinuity
 import ExoticS4.Lib.Movie.OrientationExact
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionBranch
 import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
@@ -429,10 +432,14 @@ import ExoticS4.Lib.Strict.TorusBandBarAcceptance
 import ExoticS4.Lib.Strict.TorusBandObstruction
 import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
+import ExoticS4.Lib.Strict.TraceBoundary
+import ExoticS4.Lib.Strict.TraceComplex
 import ExoticS4.Lib.Strict.TraceFubini
 import ExoticS4.Lib.Strict.TraceGrading
 import ExoticS4.Lib.Strict.TraceInternal
+import ExoticS4.Lib.Strict.TraceMap
 import ExoticS4.Lib.Strict.TraceModules
+import ExoticS4.Lib.Strict.TraceNormalization
 import ExoticS4.Lib.Strict.Unipotent
 import ExoticS4.Lib.Topology.Manifold4
 import ExoticS4.Lib.Topology.TorusBallCompression
@@ -541,9 +548,12 @@ import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
+import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
+import ExoticS4.Spikes.S1
+import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Topology.Pi1
