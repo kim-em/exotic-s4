@@ -1481,6 +1481,7 @@ import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarSelf
 import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 import ExoticS4.Paper.Manifold.ProductBarTorus
+import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
 import ExoticS4.Paper.Manifold.SatelliteAnnulusComparison
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCorner
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
