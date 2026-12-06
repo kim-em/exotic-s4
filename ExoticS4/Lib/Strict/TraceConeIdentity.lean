@@ -368,10 +368,15 @@ the cone of the dot, `incl` and `proj` read its first summand, and `other` reads
 its second summand with the degree shift. The dots act on the straight strand
 and the first cone summand respectively. -/
 structure ResidueBead (S Q : C.Obj) where
+  /-- Graded inclusion of the straight strand as the first cone summand. -/
   incl : (C.Hom S Q).V
+  /-- Graded projection onto the straight strand from the first cone summand. -/
   proj : (C.Hom Q S).V
+  /-- Graded inclusion into the other cone summand, with its shift recorded below. -/
   other : (C.Hom S Q).V
+  /-- The dot on the straight strand. -/
   dot : (C.Hom S S).V
+  /-- The dot on the first summand of the residue cone. -/
   cornerDot : (C.Hom Q Q).V
   incl_deg : incl ∈ (C.Hom S Q).deg 0 0
   proj_deg : proj ∈ (C.Hom Q S).deg 0 0
