@@ -63,3 +63,35 @@ $$
 Both quadratics take more than half the field as values, so the first value set meets the negative of the second. With $W=M^{-1}U$, the desired differences are $UW^{-1}$ and $VW^{-1}$. This works at nonsplit as well as split regular specializations, without adjoining either fixed edge's eigenvalues. For the two neighbors of $(1,\mu,a)$, the fixed differences are $a$ and $\mu a^{-1}=aba^{-1}$. At one point the two independent apex matrices can realize all four other traces. A field of odd order greater than three has both regular discriminant types. After substituting the fixed squared trace, a nonzero face polynomial in the other two squares can be met once the field size exceeds twice its outer degree and twice the degree of its leading coefficient in the inner variable. The joint projective surjection supplies one word per apex across the prescribed tests, since changing its lift sign preserves both squares. [Finite-field traces and word tests](../../ExoticS4/Paper/Characters/FixedEdgeTrace.lean)
 
 Thus the local matrix step for the two neighbors in X 1567–1577 can use the original test fields after restricting to the regular loci of $a,b$. X 1537–1558 must still supply the simultaneous good points and projective images on the chosen pin model, with the finite exclusions for the specialized opens and distinct values for nonconstancy. The distinguished face with $w=a$ must itself satisfy its prescribed open and its independence test. Its fixed tuple still cannot meet every open in X 1471–1473. The unrestricted case in the first section retains the choice $w=w(U)$.
+
+## S3-17e. The physical external perimeter
+
+For every odd `p`, the strip at each end runs from the radius-(1/4) meridian about (1)
+to the outer circle of radius (2). At strip parameter (s) its points are
+(1-s+(1/4+7s/4)e^{i\theta}) for (|\theta|\le 1/4) in radians. Strict nesting of
+the intermediate circles recovers (s) from the point, and the angular interval
+recovers (\theta). In the complementary annulus the strip makes the preferred
+integer winding and has the same angular width. Longitude determines its longitudinal
+parameter. The three pieces intersect along exactly the two specified meridional
+edges and paste to an embedded rectangle in the physical drilled bar.
+
+The long meridian arcs meet this band at the ends of their attaching intervals.
+The perimeter traverses the remaining low meridian, the low-to-high edge, the
+reversed remaining high meridian, and the high-to-low edge. Shrinking the width
+gives a homotopy with moving low basepoint. The radial access on the center
+line is a reparametrization of the access in the earlier strand-word calculation.
+After transporting to the common outer-cuff basepoint, the perimeter reads
+([a,\lambda^{-1}]) with the orientation of X 876–879 chosen in S3-17d.
+This calculation works on the drilled source of any retained pair. The placed
+group statement uses the based homotopy of the specified marked cuff to the
+image of this perimeter and the placed self and longitude calibrations.
+[Embedded strip and perimeter](../../ExoticS4/Paper/Manifold/DrilledBarExternalStrip.lean)
+
+The receiving comparison still needs the concrete rounded bar of the actual
+sphere. The abstract `PlacedHandleBar` supplies a smooth product map from its
+specified factor and the class of its chosen cuff. It has no field relating the
+factor or that cuff to the physical drilled subset. At X 976–978 the two framed
+ribbons also need actual representatives on a Heegaard surface of the same knot
+exterior. The relative handle attachment and both disk cuts of X 1445–1455
+require that placement and the charts of the original compression bodies.
+The geometric C7 handoff stays at TRL 4.
