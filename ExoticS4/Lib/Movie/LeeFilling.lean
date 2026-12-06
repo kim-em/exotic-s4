@@ -46,6 +46,7 @@ def inputSheet (i : Fin F.n) : LinkComponent (F.link i) → Sheet F :=
 
 /-- A positive cutoff in the conical end. Every ball filling admits one. -/
 structure EndRadius where
+  /-- The cutoff radius. -/
   radius : ℝ
   pos : 0 < radius
   cone : ∀ y : E4, radius ≤ ‖y‖ → (y ∈ F.surface.carrier ↔ y ∈ L.cone)
