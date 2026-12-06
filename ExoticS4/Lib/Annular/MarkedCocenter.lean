@@ -86,7 +86,9 @@ private theorem neck (balance : RestorativeBalance hT r read) (a : Matching m)
   rcases p.flip_evenFeet with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
   all_goals
     apply add_left_cancel (a := read a (Arc₀.dot₀ A (a.evenFoot p.outer)))
-    convert e using 1 <;> dsimp only [A,B] <;> abel
+    convert e using 1
+    dsimp only [A, B]
+    abel
 
 /-- With the alternating orientation, the two marks before surgery equal the
 two after surgery with the signs displayed here (X 4454–4457). -/
@@ -100,11 +102,11 @@ theorem oriented_neck (balance : RestorativeBalance hT r read) (a : Matching m)
   unfold orientedClass
   by_cases h : Even p.outer.val
   · have hn := he.not.mpr (not_not.mpr h)
-    simp only [if_neg hn, if_pos h, if_pos (hi.mpr hn), neck hT r read balance a p]
+    simp only [ite_eq_right hn, ite_eq_left h, ite_eq_left (hi.mpr hn), neck hT r read balance a p]
     abel
   · have hy := he.mpr h
     have hn := hi.not.mpr (not_not.mpr hy)
-    simp only [if_neg h, if_pos hy, if_neg hn, neck hT r read balance a p]
+    simp only [ite_eq_right h, ite_eq_left hy, ite_eq_right hn, neck hT r read balance a p]
     abel
 
 /-- The image of *all* weight-two diagonal words is spanned by the signed outer
@@ -143,11 +145,12 @@ theorem markedImage_le_outer (balance : RestorativeBalance hT r read) :
 including the empty matching (X 4454–4464). -/
 theorem finrank_markedImage_le (balance : RestorativeBalance hT r read) :
     Module.finrank k (markedImage hT r read) ≤ TauCeti.halfCount (2 * m) 2 := by
-  letI := Fintype.ofFinite (Matching.OuterMark m)
+  let := Fintype.ofFinite (Matching.OuterMark m)
   let v := fun x : Matching.OuterMark m => orientedClass r read x.val.1 x.val.2
   have : Module.Finite k (Submodule.span k (Set.range v)) :=
     Module.Finite.span_of_finite k (Set.finite_range _)
   exact (Submodule.finrank_mono (markedImage_le_outer hT r read balance)).trans
-    ((finrank_range_le_card v).trans (by simpa only [Nat.card_eq_fintype_card] using Matching.card_outerMark_le m))
+    ((finrank_range_le_card v).trans (by
+      simpa only [Nat.card_eq_fintype_card] using Matching.card_outerMark_le m))
 
 end ExoticS4.Gl2.Annular

@@ -12,7 +12,8 @@ these lifts to the ungraded sections is the descent step in X 4345–4353, 4923�
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Category CategoryTheory.Limits DerivedCategory Pretriangulated TauCeti
+open CategoryTheory CategoryTheory.Category CategoryTheory.Limits DerivedCategory
+open Pretriangulated TauCeti
 
 namespace ExoticS4.Annular
 
@@ -70,7 +71,8 @@ def RadialBoundary.vacuumScalarEquiv (R : RadialBoundary D) : k ≃+ D.vacuumSec
       map_zero' := by simp [scalarEnd]
       map_add' := fun _ _ => by simp [scalarEnd, add_smul, Preadditive.add_comp] }
   AddEquiv.ofBijective f (by
-    change Function.Bijective (fun r : k => S.map (scalarEnd r) ≫ e.inv ≫ D.coordinates.arcRestriction.map D.defectUnit)
+    change Function.Bijective (fun r : k => S.map (scalarEnd r) ≫ e.inv ≫
+      D.coordinates.arcRestriction.map D.defectUnit)
     simpa only [f, Function.comp_def, Iso.homToEquiv, Iso.symm_hom, Equiv.coe_fn_mk, assoc] using
       (R.vacuumUnit_bijective 0 (by decide)).comp
         (e.symm.homToEquiv.bijective.comp
@@ -108,14 +110,15 @@ theorem VacuumLiftTests.vanishes {n : ℤ} (V : VacuumLiftTests D n)
     (zero : Subsingleton ↥((C.Hom one one).Hδ n)) : Subsingleton (D.vacuumSections n) := by
   obtain ⟨test, mark, detect, generate⟩ := V
   have hz (q : ℤ) : Subsingleton ↥((C.Hom one one).Hdeg (n - 2 * q) (2 * q)) :=
-    (Submodule.inclusion_injective ((C.Hom one one).Hdeg_le_Hδ (h := n - 2 * q) (q := 2 * q) (n := n) (by omega))).subsingleton
+    (Submodule.inclusion_injective ((C.Hom one one).Hdeg_le_Hδ
+      (h := n - 2 * q) (q := 2 * q) (n := n) (by omega))).subsingleton
   have small (q : ℤ) : Subsingleton ((test q).obj ⟶ D.defect) :=
     let := hz q
     let e := (D.adjunctionOnUnit.app (Opposite.op (test q))).toEquiv
     ((detect q).some.injective.comp e.symm.injective).subsingleton
   exact subsingleton_of_forall_eq 0 fun x => by
     obtain ⟨weights, f, hx⟩ := generate x
-    exact hx.trans (Finset.sum_eq_zero fun q _ => by rw [DefectRealization.restrictLift, (small q).elim (f q) 0, Functor.map_zero,
-      comp_zero])
+    exact hx.trans (Finset.sum_eq_zero fun q _ => by
+      rw [DefectRealization.restrictLift, (small q).elim (f q) 0, Functor.map_zero, comp_zero])
 
 end ExoticS4.Annular
