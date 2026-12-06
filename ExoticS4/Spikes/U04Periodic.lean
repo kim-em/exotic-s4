@@ -45,7 +45,9 @@ private def longitude (u v : SL) (n : ℤ) : SL :=
   let power := DoubleTwist.w u v ^ n
   twist⁻¹ * power⁻¹ * twist * power
 
-private def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
+/-- The signed filling equation, simple reciprocal-trace root and longitude parameter
+at an auxiliary point for exponent `-m` (X l.1055–1090, 1352–1354). -/
+def branchTest (u v : SL) (m : ℕ) (expectedS expectedT expectedH expectedDer : F) : Prop :=
   let W := DoubleTwist.w u v
   let s := W.val.trace
   let t := (u * v⁻¹).val.trace
@@ -356,8 +358,10 @@ theorem retained_residue_branches (P : PrimePairFamily 41 40 42 7 13) (N i : ℕ
   have hq := Q.period_right i
   have hw := residue_periodic hp hq
   ⟨branchTest_of_modEq (a := 40) (by decide +kernel) (hp.mul_left 2)
-      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.1) residue_branches.1,
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.1)
+      residue_branches.1,
    branchTest_of_modEq (a := 42) (by decide +kernel) (hq.mul_left 2)
-      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.2) residue_branches.2⟩
+      (by simpa only [Nat.cast_mul, Nat.cast_ofNat, Int.reduceMul, Q] using hw.2)
+      residue_branches.2⟩
 
 end ExoticS4.Spikes.U04Periodic
