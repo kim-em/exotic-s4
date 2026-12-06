@@ -257,6 +257,36 @@ noncomputable def slotFourSixChart : OpenPartialHomeomorph OSpace (ℂ × ℂ) :
 noncomputable def slotFiveSevenChart : OpenPartialHomeomorph OSpace (ℂ × ℂ) :=
   bundleOpenInclusion.symm.trans slotFiveSevenBundleChart
 
+/-- Read the inverse B-node frame in the first bundle slit (X l.505–511, 789–790). -/
+theorem slotFourSixChart_symm_ptA {q : ℂ × ℂ} (hf : q.1 ∈ nodeAnnulus 0)
+    (hw : q.2 ∈ nodeSlotBaseA 0) :
+    slotFourSixChart.symm q = bundleOpenInclusion
+      (ptA (nodeFrame 0 (fun w ↦ -(Complex.arg w / 2)) q)) := by
+  let e := nodeFrameChart 0 (nodeSlotBaseA 0) _ nodeAngleBA_smooth
+  have hq : q ∈ e.target := by
+    dsimp only [e]
+    rw [nodeFrameChart_target]
+    exact ⟨hf, hw⟩
+  have hq' := e.map_target hq
+  dsimp only [e] at hq'
+  rw [nodeFrameChart_source] at hq'
+  let x : blockA := ⟨e.symm q, nodeAnnulus_avoids (.inl rfl) hq'.1, hq'.2.1⟩
+  have hFrame : nodeFrame 0 (fun w ↦ Complex.arg w / 2) x.val = q := by
+    rw [← nodeFrameChart_apply 0 (nodeSlotBaseA 0) _ nodeAngleBA_smooth]
+    exact e.right_inv hq
+  have he : slotFourSixBundleChart (OpenGlue.inl bundleGlue x) = q :=
+    (nodeBundleChart_apply_A 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth
+      (fun h hn ↦ nodeFrameB_agree h hn) x hq'.1 hq'.2.2).trans hFrame
+  have hx : OpenGlue.inl bundleGlue x ∈ slotFourSixBundleChart.source := by
+    rw [slotFourSixBundleChart, nodeBundleChart, OpenGlue.partialHomeomorph_source]
+    exact .inl ⟨x, (nodeBlock_source blockA 0 (nodeSlotBaseA 0) _ nodeAngleBA_smooth x).2
+      hq', rfl⟩
+  rw [← nodeFrameChart_symm_apply _ _ _ nodeAngleBA_smooth]
+  change bundleOpenInclusion (slotFourSixBundleChart.symm q) = bundleOpenInclusion (ptA x.val)
+  apply congrArg bundleOpenInclusion
+  exact (congrArg slotFourSixBundleChart.symm he.symm).trans
+    ((slotFourSixBundleChart.left_inv hx).trans (ptA_of_mem x.property).symm)
+
 /-- The B node has a slit-independent product range. -/
 theorem slotFourSixChart_target : slotFourSixChart.target =
     (nodeAnnulus 0 : Set ℂ) ×ˢ (baseEndAnnulus 0 : Set ℂ) := by

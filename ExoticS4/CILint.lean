@@ -548,6 +548,7 @@ import ExoticS4.Lib.Gluing.SweepAlgebra.FractionActions
 import ExoticS4.Lib.Gluing.SweepAlgebra.GradedPassage
 import ExoticS4.Lib.Gluing.SweepAlgebra.LaurentSupport
 import ExoticS4.Lib.Gluing.SweepAlgebra.Localization
+import ExoticS4.Lib.Gluing.SweepAlgebra.MarkedCoefficients
 import ExoticS4.Lib.Gluing.SweepAlgebra.MixedProjector
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelCurvature
 import ExoticS4.Lib.Gluing.SweepAlgebra.ParallelExchangeWord
@@ -585,6 +586,7 @@ import ExoticS4.Lib.Gluing.TorusPairsLift
 import ExoticS4.Lib.Gluing.VacuumLiftExtension
 import ExoticS4.Lib.Gluing.WidthCofiberSupport
 import ExoticS4.Lib.Gluing.WidthLayerSupport
+import ExoticS4.Lib.Gluing.WidthRelativePrime
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
@@ -612,6 +614,7 @@ import ExoticS4.Lib.Homological.DGCat.BarStringSupport
 import ExoticS4.Lib.Homological.DGCat.BarSupport
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
+import ExoticS4.Lib.Homological.DGCat.ChangeOfSewing
 import ExoticS4.Lib.Homological.DGCat.CofiberMap
 import ExoticS4.Lib.Homological.DGCat.CohomologyBar
 import ExoticS4.Lib.Homological.DGCat.CohomologyBarFaces
@@ -659,10 +662,13 @@ import ExoticS4.Lib.Homological.DGCat.SheetProjector
 import ExoticS4.Lib.Homological.DGCat.StrictRelativeBound
 import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
 import ExoticS4.Lib.Homological.DGCat.TranslatedBar
+import ExoticS4.Lib.Homological.DGCat.WidthCapMap
+import ExoticS4.Lib.Homological.DGCat.WidthCompletedHom
 import ExoticS4.Lib.Homological.DGCat.WidthCounit
 import ExoticS4.Lib.Homological.DGCat.WidthDiagonal
 import ExoticS4.Lib.Homological.DGCat.WidthKanSewing
 import ExoticS4.Lib.Homological.DGCat.WidthPairing
+import ExoticS4.Lib.Homological.DGCat.WidthQuotientDiagonal
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
@@ -857,6 +863,7 @@ import ExoticS4.Lib.Movie.BallReadings
 import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.BoundaryKernel
 import ExoticS4.Lib.Movie.BoundaryOrientationComparison
+import ExoticS4.Lib.Movie.BranchCollisionLimits
 import ExoticS4.Lib.Movie.BranchFiberBound
 import ExoticS4.Lib.Movie.CarrierTransport
 import ExoticS4.Lib.Movie.ClosedSurface
@@ -1486,6 +1493,7 @@ import ExoticS4.Paper.Manifold.BarHeegaard
 import ExoticS4.Paper.Manifold.BarOppositeSeam
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BarSelfTransport
+import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
 import ExoticS4.Paper.Manifold.BarVanKampen
 import ExoticS4.Paper.Manifold.BarVanKampenCollapse
 import ExoticS4.Paper.Manifold.BarZeroThreeCollars
@@ -1668,6 +1676,7 @@ import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.UnknotBarMarking
 import ExoticS4.Paper.MarkedMeridionalCut
+import ExoticS4.Paper.MarkedSeamVolume
 import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.MeridionalBendCalibration
 import ExoticS4.Paper.MeridionalCharge
@@ -1741,6 +1750,9 @@ import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.Tracks
 import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
+import ExoticS4.Paper.SeamVolumeCap
+import ExoticS4.Paper.SeamVolumeFoam
+import ExoticS4.Paper.SeamVolumeGeometry
 import ExoticS4.Paper.SelectedTail
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Sewing.CuffFractions
@@ -1760,6 +1772,7 @@ import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
 import ExoticS4.Paper.SewingWidthParity
+import ExoticS4.Paper.SewingWidthSupport
 import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.SignedCocenterSaddles
 import ExoticS4.Paper.Survival.PairedComparison
@@ -1824,6 +1837,7 @@ import ExoticS4.Spikes.MeridionalFoamStacks
 import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid
+import ExoticS4.Spikes.MixedDotSpecialization
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector

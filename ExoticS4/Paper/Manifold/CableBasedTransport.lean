@@ -12,6 +12,7 @@ original basepoint in the core (X l.732–743, 786–792).
 set_option autoImplicit false
 
 open Topology
+open scoped unitInterval
 
 namespace ExoticS4.KnotBar.CableBar
 
@@ -25,31 +26,63 @@ exchange (X l.788–791). -/
 def matchedBNodeLoop : Path matchedBNode.1 matchedBNode.1 :=
   bCableNodeLoop.map (matchedLeftParameters.continuous.fst)
 
-private theorem matchedBNodeLoop_left (t : Set.Icc (0 : ℝ) 1) :
-    leftCoreSlice matchedEndCollars matchedBNode.2 (matchedBNodeLoop t) =
-      leftProductCollar (bCableNodeLoop t) :=
-  matchedEndCollars_left (bCableNodeLoop t)
+/-- At the C image of the B-node loop the transverse phase is a negative
+turn. This is the transverse component of the slope in X l.790–792. -/
+theorem matchedBNodeLoop_transverse_phase (t : I) :
+    PantsShear.phase (matchedBNodeLoop t).val.1 = (Circle.expLoop t : ℂ)⁻¹ := by
+  change PantsShear.phase (endExchange.sectionHomeomorph (bCableNodeLoop t).1).val.1 = _
+  rw [OrbitMatch.sectionHomeomorph_phase, bCableNodeLoop_transverse]
+  simpa only [Circle.coe_inv, Complex.ofReal_div, Complex.ofReal_ofNat] using
+    PantsShear.phase_pos_mul (by norm_num : (0 : ℝ) < 11 / 8) (Circle.expLoop t)⁻¹
 
 /-- The original B approach, with its endpoint in the common cable coordinates. -/
 def matchedBLeftApproach : Path oBase
     (leftCoreSlice matchedEndCollars matchedBNode.2 matchedBNode.1) :=
   bCableNodeApproach.cast rfl (matchedEndCollars_left bCableNodeBase)
 
-private theorem matchedBNodeLoop_left_basing :
+private theorem matchedLeft_basing
+    (γ : Path bCableNodeBase bCableNodeBase)
+    (hr : ∀ t, (γ t).2 = bCableNodeBase.2) :
     PathGroup.conjPath matchedBLeftApproach
       (PathGroup.map (leftCoreSlice matchedEndCollars matchedBNode.2) matchedBNode.1
-        (pathClass matchedBNodeLoop)) = pathClass oLoopB := by
+        (pathClass (γ.map matchedLeftParameters.continuous.fst))) =
+      PathGroup.conjPath bCableNodeApproach
+        (PathGroup.map ⟨leftProductCollar, isOpenEmbedding_leftProductCollar.continuous⟩
+          bCableNodeBase (pathClass γ)) := by
   let f : C(LeftSection × LeftBand, OSpace) :=
     ⟨leftProductCollar, isOpenEmbedding_leftProductCollar.continuous⟩
   let h : leftCoreSlice matchedEndCollars matchedBNode.2 matchedBNode.1 = f bCableNodeBase :=
     matchedEndCollars_left bCableNodeBase
-  have he : (matchedBNodeLoop.map
+  have he : ((γ.map matchedLeftParameters.continuous.fst).map
       (leftCoreSlice matchedEndCollars matchedBNode.2).continuous).cast h.symm h.symm =
-        bCableNodeLoop.map f.continuous :=
-    Path.ext (funext matchedBNodeLoop_left)
+        γ.map f.continuous := by
+    ext t
+    have hh : (matchedLeftParameters (γ t)).2 = matchedBNode.2 :=
+      congrArg (fun r ↦ (matchedLeftParameters ((γ t).1, r)).2) (hr t)
+    change matchedEndCollars.left ((matchedLeftParameters (γ t)).1, matchedBNode.2) =
+      leftProductCollar (γ t)
+    rw [← hh]
+    exact matchedEndCollars_left (γ t)
   change PathGroup.conjPath (bCableNodeApproach.cast rfl h) (PathGroup.map _ _ _) = _
-  rw [PathGroup.map_pathClass, conjPath_cast_target, he]
-  exact bCableNodeLoop_basing
+  rw [PathGroup.map_pathClass, conjPath_cast_target, he, PathGroup.map_pathClass]
+
+private theorem matchedBNodeLoop_left_basing :
+    PathGroup.conjPath matchedBLeftApproach
+      (PathGroup.map (leftCoreSlice matchedEndCollars matchedBNode.2) matchedBNode.1
+        (pathClass matchedBNodeLoop)) = pathClass oLoopB :=
+  (matchedLeft_basing bCableNodeLoop (fun _ ↦ rfl)).trans bCableNodeLoop_basing
+
+/-- The marked B meridian in the common cable section (X l.786–792). -/
+def matchedPMeridian : Path matchedBNode.1 matchedBNode.1 :=
+  bCablePMeridian.map matchedLeftParameters.continuous.fst
+
+/-- The meridian p and the node loop b use the same B approach in the open bar
+(X l.786–792). -/
+theorem matchedPMeridian_left_basing :
+    PathGroup.conjPath matchedBLeftApproach
+      (PathGroup.map (leftCoreSlice matchedEndCollars matchedBNode.2) matchedBNode.1
+        (pathClass matchedPMeridian)) = pathClass oLoopP :=
+  (matchedLeft_basing bCablePMeridian bCablePMeridian_radius).trans bCablePMeridian_basing
 
 /-- Follow the marked B-node approach and then cross to the C collar. -/
 def matchedBRightApproach : Path (coreMap matchedEndCollars oBase)
