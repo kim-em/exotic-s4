@@ -111,21 +111,22 @@ private theorem labelProduct_graft (hB : B.n = 1) (graft : B.IsSubstAlong i G D 
 
 private theorem exponent_graft [Unique (Sheet B)] [Unique (Sheet G)] [Unique (Sheet D)]
     [Unique (LinkComponent (B.link i))] (hB : B.n = 1) (graft : B.IsSubstAlong i G D a)
-    (hL : Nat.card (LinkComponent L) = 2) (saddleEuler : sheetEuler B default = -1)
+    (shellParity : Even (-sheetEuler B default + (Nat.card (LinkComponent L) : ℤ) - 1))
     (graftEuler : sheetEuler D default = sheetEuler B default + sheetEuler G default)
     (b : EndRadius B) (g : EndRadius G) (d : EndRadius D) :
     exponent D d.outputSheet default =
       exponent G g.outputSheet default + exponent B b.outputSheet default := by
   rw [exponent_connected, exponent_connected, exponent_connected,
-    inputCard_graft hB graft, inputCard_shell (i := i) hB, hL,
-    (Nat.card_unique : Nat.card (LinkComponent (B.link i)) = 1), graftEuler, saddleEuler]
+    inputCard_graft hB graft, inputCard_shell (i := i) hB,
+    (Nat.card_unique : Nat.card (LinkComponent (B.link i)) = 1), graftEuler]
+  obtain ⟨m, hm⟩ := shellParity
   omega
 
 open Classical in
 private theorem operation_graft_connected_of_euler
     [Unique (Sheet B)] [Unique (Sheet G)] [Unique (Sheet D)] [Unique (LinkComponent (B.link i))]
-    (hB : B.n = 1) (graft : B.IsSubstAlong i G D a) (hL : Nat.card (LinkComponent L) = 2)
-    (saddleEuler : sheetEuler B default = -1)
+    (hB : B.n = 1) (graft : B.IsSubstAlong i G D a)
+    (shellParity : Even (-sheetEuler B default + (Nat.card (LinkComponent L) : ℤ) - 1))
     (graftEuler : sheetEuler D default = sheetEuler B default + sheetEuler G default) :
     operation D D.label = operation B (Function.update B.label i (operation G G.label)) := by
   funext o
@@ -138,7 +139,7 @@ private theorem operation_graft_connected_of_euler
     rw [Fintype.prod_unique, show (default : Fin B.n) = i from onlyInput hB _]
     simp
   rw [hp, connectedTerm G (endRadius G),
-    exponent_graft hB graft hL saddleEuler graftEuler (endRadius B) (endRadius G) (endRadius D),
+    exponent_graft hB graft shellParity graftEuler (endRadius B) (endRadius G) (endRadius D),
     labelProduct_graft hB graft b]
   by_cases hb : (fun _ => b) = o
   · simp only [hb, ite_true]
@@ -167,6 +168,26 @@ theorem sheetEuler_graft (hG : G.IsInUnitBall) (graft : B.IsSubstAlong i G D a)
   exact sheetEuler_graft_of_openCover hG b d cB cG cD hb.betti_vanish hi.betti_vanish
     hd.betti_vanish hU hV hUV outer inner overlap seam
 
+/-- Gluing along one circle composes the actual orientation sums for connected
+pieces whenever the shell exponent has even numerator. This includes the
+cases of no retained output circles or no inner input balls
+(F l.1294–1306; Ren–Willis Prop. 2.8(5), equation (12)). -/
+theorem operation_graft_connected_of_even
+    [ConnectedSpace B.surface.carrier] [ConnectedSpace G.surface.carrier]
+    (hB : B.n = 1) (hG : G.IsInUnitBall) (graft : B.IsSubstAlong i G D a)
+    (seam : linkSupport (B.link i) ≃ₜ Circle) (cB : Sheet B)
+    (shellParity : Even (-sheetEuler B cB + (Nat.card (LinkComponent L) : ℤ) - 1)) :
+    operation D D.label = operation B (Function.update B.label i (operation G G.label)) := by
+  let : ConnectedSpace D.surface.carrier := graft_connected graft hG seam
+  let : ConnectedSpace (linkSupport (B.link i)) := seam.connectedSpace_iff.mpr inferInstance
+  let : Unique (Sheet B) := uniqueOfSubsingleton cB
+  let : Unique (Sheet G) := uniqueOfSubsingleton (Classical.choice inferInstance)
+  let : Unique (Sheet D) := uniqueOfSubsingleton (Classical.choice inferInstance)
+  let : Unique (LinkComponent (B.link i)) :=
+    uniqueOfSubsingleton (ConnectedComponents.mk (seam.symm 1))
+  exact operation_graft_connected_of_euler hB graft shellParity
+    (sheetEuler_graft hG graft default default default seam)
+
 /-- Sew a connected filling with a positive number of input balls into a one-input split
 saddle. The input labels are the actual labels preserved by substitution. The
 Euler comparison uses the finite compact cores, and the powers and reversal
@@ -178,15 +199,10 @@ theorem operation_graft_connected
     (seam : linkSupport (B.link i) ≃ₜ Circle) (b : EndRadius B)
     (pants : Core B b.radius ≃ₜ planarSurface 2) :
     operation D D.label = operation B (Function.update B.label i (operation G G.label)) := by
-  let : ConnectedSpace D.surface.carrier := graft_connected graft hG seam
-  let : ConnectedSpace (linkSupport (B.link i)) := seam.connectedSpace_iff.mpr inferInstance
-  let : Unique (Sheet B) := uniqueOfSubsingleton (Classical.choice inferInstance)
-  let : Unique (Sheet G) := uniqueOfSubsingleton (Classical.choice inferInstance)
-  let : Unique (Sheet D) := uniqueOfSubsingleton (Classical.choice inferInstance)
-  let : Unique (LinkComponent (B.link i)) :=
-    uniqueOfSubsingleton (ConnectedComponents.mk (seam.symm 1))
-  exact operation_graft_connected_of_euler hB graft hL (sheetEuler_of_planarPants B b default pants)
-    (sheetEuler_graft hG graft default default default seam)
+  let cB : Sheet B := Classical.choice inferInstance
+  refine operation_graft_connected_of_even hB hG graft seam cB ⟨1, ?_⟩
+  rw [sheetEuler_of_planarPants B b cB pants, hL]
+  norm_num
 
 /-- Read every output orientation of the one-input split saddle in the indicated
 circle order. The agreement and reversal coefficients are `2` and `-2`; the
