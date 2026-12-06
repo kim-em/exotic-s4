@@ -50,6 +50,18 @@ is kept as a cross-check only.
 | `BarSelfTransport.lean` | In the actual two-pants attachment, transport fixes the product circle fiber. A path through the self cuff gives the section equation `τ ℓ₀ τ⁻¹ = xᵢ^(a+b) ℓ₁⁻¹` for the two self legs. The external cuff has its own section transport formula. |
 | `BarVanKampenCollapse.lean` | If a group homomorphism kills the path-connected core containing the two attaching seams, it kills the entire image of the attached certified knot bar, for any basing. The collar equations transfer the product fiber and both normal-generating self cuffs into the core. |
 
+The bar 45 attachment reverses the fiber and pants parameters at seam 4, keeping the
+same tapered collar images. `BarFortyFiveMarking.lean` proves that for zero external twist
+the actual strip inverts the seam-coordinate regular fiber and preserves the external
+section (X l.604, 615–617). `BarFortyFiveTransport.lean` proves that the self-transport
+satisfying the cuff equation also fixes the external section if its projected loop lies
+in the opposite pants image and that image is abelian. The projected comparison is
+an explicit input until the product-bar boundary marking is available.
+`GlobalBarTransport.lean` converts the based C-end equation to the `Pi1.BarTransport`
+condition using the geometric corner relation. The C-end global loop comparisons and
+B-end image containment are inputs. `Pi1.BarTransport.of_stages` lets the later geometric
+comparisons use the earlier cable and bar 45 conclusions.
+
 In `PolygonWords.lean` the four directed circuits of (2.3) use the strip indices
 of `barMatch`. Consecutive endpoints meet at the actual Table 1 labels and each exposed
 strip occurs once. Their graph words are the four existing meridian basis words
@@ -408,8 +420,14 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    fundamental group using the cover by the two open cylinders. The positive coordinate
    circles give its marked free basis. `ProductBarPuncture.lean` identifies the square
    boundary with the commutator of this basis and moves it by a based radial homotopy to
-   a small square around the puncture. The collared genus-two end of the product bar
-   and the geometric knot-bar instances, including `K(1)`, remain open.
+   a small square around the puncture. `ProductBarCore.lean` constructs the compact rounded
+   regular domain with equation `t² + 1/2 ≤ 2 + Re(u) + Re(v)` and a smooth collar of its
+   whole boundary. The open interior is a product over the cut torus, and the positive
+   and negative sheets of the boundary each project homeomorphically to that cut torus.
+   In half-angle coordinates around the missing point the cut is a round disk and the
+   zero-height locus is the external circle. The identification of this collar with the
+   marked pants charts and based cuffs, and the geometric knot-bar instances including
+   `K(1)`, remain open.
    `BarAttachment.lean` constructs the simultaneous two-pants attachment to any receiving space
    from an explicit seam-side open embedding of the full disconnected collar parameters.
    Its constructor combines two disjoint seam collars; the bar-side map uses the actual sheared

@@ -637,6 +637,23 @@ private theorem collar_legSection_rev (H : KnotBarPiece) (i : Fin 2) (a₀ b₀ 
   rw [hloop]
   exact hid
 
+/-- The image in the attachment of a path inside the bar between two seam points. -/
+noncomputable def barCollarPath (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    (i j : Fin 2) {p q : Domain}
+    (γ : Path (collar H i (a i) (b i) p) (collar H j (a j) (b j) q)) :
+    Path (seamMap S H a b i p) (seamMap S H a b j q) :=
+  (γ.map (barMap S H a b).continuous).cast
+    (barMap_collar_eq_seamMap S H a b i p).symm
+    (barMap_collar_eq_seamMap S H a b j q).symm
+
+/-- Follow the seam from the first self leg to the second and return across the bar. -/
+noncomputable def seamSelfLoop (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    (i : Fin 2) (δ : Path (legParamBase 0) (legParamBase 1))
+    (γ : Path (collar H i (a i) (b i) (legParamBase 0))
+      (collar H i (a i) (b i) (legParamBase 1))) :
+    Path (seamMap S H a b i (legParamBase 0)) (seamMap S H a b i (legParamBase 0)) :=
+  (δ.map (seamMap S H a b i).continuous).trans (barCollarPath S H a b i i γ).symm
+
 /-- **Geometric self-transport match equation (2.2) in `Space S H a b`**
 (paper X l.615, 636–648, 746–760). For either seam `i : Fin 2` of `H` and any chosen path
 `δ : Path (legParamBase 0) (legParamBase 1)` inside seam `i`'s parameter space `Domain`, there is
@@ -645,9 +662,12 @@ along `δ` in seam `i` and returning across the self-match cuff collar `cuffColl
 `H.Bar`) such that:
 1. `τ` commutes with the seam circle fiber `seamFiberClass S H a b i (legParamBase 0)`; and
 2. `pathClass τ * seamLeg₀ * (pathClass τ)⁻¹ = seamFiber ^ (a i + b i) * seamLeg₁(δ)⁻¹`. -/
-theorem selfTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+theorem selfTransport_legSection_eq_of_strip (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
     (i : Fin 2) (δ : Path (legParamBase 0) (legParamBase 1)) :
-    ∃ τ : Path (seamMap S H a b i (legParamBase 0)) (seamMap S H a b i (legParamBase 0)),
+    ∃ γ : Path (collar H i (a i) (b i) (legParamBase 0))
+        (collar H i (a i) (b i) (legParamBase 1)),
+      (∀ t, (γ t).2 = cuffAcrossPath H i.castSucc (-1) 1 t) ∧
+      let τ := seamSelfLoop S H a b i δ γ
       Commute (pathClass τ) (seamFiberClass S H a b i (legParamBase 0)) ∧
       pathClass τ * seamLegClass S H a b i 0 * (pathClass τ)⁻¹ =
         (seamFiberClass S H a b i (legParamBase 0)) ^ (a i + b i) *
@@ -666,12 +686,8 @@ theorem selfTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : F
   let γ_bar : Path (collar H i (a i) (b i) (legParamBase 0))
       (collar H i (a i) (b i) (legParamBase 1)) :=
     stripRaw.cast hp₀ hp₁
-  let τ : Path (seamMap S H a b i (legParamBase 0)) (seamMap S H a b i (legParamBase 0)) :=
-    (δ.map (seamMap S H a b i).continuous).trans
-      ((γ_bar.symm.map (barMap S H a b).continuous).cast
-        (barMap_collar_eq_seamMap S H a b i (legParamBase 1)).symm
-        (barMap_collar_eq_seamMap S H a b i (legParamBase 0)).symm)
-  refine ⟨τ, selfTransport_commute_seamFiber S H a b i δ γ_bar, ?_⟩
+  let τ := seamSelfLoop S H a b i δ γ_bar
+  refine ⟨γ_bar, fun _ ↦ rfl, selfTransport_commute_seamFiber S H a b i δ γ_bar, ?_⟩
   have hleg0 := collar_legSection_pos H i (a i) (b i) 0 (by fin_cases i <;> rfl)
   have hleg1 := collar_legSection_rev H i (a i) (b i) 1 (by fin_cases i <;> rfl)
   have hexp0 : PantsShear.boundaryExponent (a i) (b i) 0 = a i := rfl
@@ -746,12 +762,28 @@ theorem selfTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : F
           (PathGroup.conjPath δS (seamLegClass S H a b i 1))⁻¹ := by
         rw [hcomm_pow.eq, mul_inv_cancel_right, hconj_leg1]
 
+/-- Self-transport compares the two based product sections, with the sum of the two
+framing exponents (X l.615, 746–760). -/
+theorem selfTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    (i : Fin 2) (δ : Path (legParamBase 0) (legParamBase 1)) :
+    ∃ τ : Path (seamMap S H a b i (legParamBase 0)) (seamMap S H a b i (legParamBase 0)),
+      Commute (pathClass τ) (seamFiberClass S H a b i (legParamBase 0)) ∧
+      pathClass τ * seamLegClass S H a b i 0 * (pathClass τ)⁻¹ =
+        (seamFiberClass S H a b i (legParamBase 0)) ^ (a i + b i) *
+          (PathGroup.conjPath (δ.map (seamMap S H a b i).continuous)
+            (seamLegClass S H a b i 1))⁻¹ := by
+  obtain ⟨γ, -, hγ⟩ := selfTransport_legSection_eq_of_strip S H a b i δ
+  exact ⟨seamSelfLoop S H a b i δ γ, hγ⟩
+
 /-- **External cuff strip transport across `cuffCollar 2`** (paper X l.615): there is an explicit
 path `γ_ext` in `Space S H a b` across `H.Bar` from seam `0` leg `2` to seam `1` leg `2` that
 transports seam `1`'s circle fiber to seam `0`'s circle fiber and relates the two external leg
 sections with circle winding `-(a 0 + b 0 + a 1 + b 1)`. -/
-theorem externalTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ) :
-    ∃ γ_ext : Path (seamMap S H a b 0 (legParamBase 2)) (seamMap S H a b 1 (legParamBase 2)),
+theorem externalTransport_legSection_eq_of_strip (S : SeamPair M) (H : KnotBarPiece)
+    (a b : Fin 2 → ℤ) :
+    ∃ γ : Path (collar H 0 (a 0) (b 0) (legParamBase 2)) (collar H 1 (a 1) (b 1) (legParamBase 2)),
+      (∀ t, (γ t).2 = cuffAcrossPath H 2 (-1) 1 t) ∧
+      let γ_ext := barCollarPath S H a b 0 1 γ
       PathGroup.conjPath γ_ext (seamFiberClass S H a b 1 (legParamBase 2)) =
         seamFiberClass S H a b 0 (legParamBase 2) ∧
       seamLegClass S H a b 0 2 =
@@ -773,7 +805,7 @@ theorem externalTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b
     (γ_bar.map (barMap S H a b).continuous).cast
       (barMap_collar_eq_seamMap S H a b 0 (legParamBase 2)).symm
       (barMap_collar_eq_seamMap S H a b 1 (legParamBase 2)).symm
-  refine ⟨γ_ext, seamFiber_transport_across_bar S H a b 0 1 γ_bar, ?_⟩
+  refine ⟨γ_bar, fun _ ↦ rfl, seamFiber_transport_across_bar S H a b 0 1 γ_bar, ?_⟩
   have hleg0 := collar_legSection_pos H 0 (a 0) (b 0) 2 rfl
   have hleg1 := collar_legSection_rev H 1 (a 1) (b 1) 2 rfl
   have hexp0 : PantsShear.boundaryExponent (a 0) (b 0) 2 = -(a 0 + b 0) := by
@@ -829,6 +861,18 @@ theorem externalTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b
     · rfl
   rw [hφL₀, hφL₁] at hpush
   exact hpush
+
+/-- The transported product fiber and external section satisfy the external strip equation
+(X l.615, 750–756). -/
+theorem externalTransport_legSection_eq (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ) :
+    ∃ γ_ext : Path (seamMap S H a b 0 (legParamBase 2)) (seamMap S H a b 1 (legParamBase 2)),
+      PathGroup.conjPath γ_ext (seamFiberClass S H a b 1 (legParamBase 2)) =
+        seamFiberClass S H a b 0 (legParamBase 2) ∧
+      seamLegClass S H a b 0 2 =
+        (seamFiberClass S H a b 0 (legParamBase 2)) ^ (-(a 0 + b 0 + a 1 + b 1)) *
+          (PathGroup.conjPath γ_ext (seamLegClass S H a b 1 2))⁻¹ := by
+  obtain ⟨γ, -, hγ⟩ := externalTransport_legSection_eq_of_strip S H a b
+  exact ⟨barCollarPath S H a b 0 1 γ, hγ⟩
 
 /-! ### Self-cuff decomposition for normal-generation collapse -/
 
