@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.Manifold.ArtinNodeWord
 public import ExoticS4.Paper.Manifold.PathGroup
+public import TauCeti.Topology.Circle.Degree
 
 /-!
 # The enclosing word in the actual bundle fiber
@@ -256,5 +257,139 @@ theorem pathClass_outerMeridian :
       pathClass bundleY)⁻¹ := by
   rw [pathClass_symm, pathClass_eq bundleEnclosingCircle_homotopic,
     pathClass_trans, pathClass_trans]
+
+
+/-! ### The enclosing word of the C node -/
+
+/-- The affine change taking the radius-`1/8` circle to the C node circle
+(X l.507–509). -/
+noncomputable def nodeCircleRescale (f : ℂ) : ℂ := 2 + 18 * f
+
+/-- The affine change for the stationary C circle is continuous (X l.507–509). -/
+theorem continuous_nodeCircleRescale : Continuous nodeCircleRescale := by
+  unfold nodeCircleRescale
+  fun_prop
+
+/-- The upper point on the stationary side of the C node (X l.505–509, 735–736). -/
+noncomputable def cNodeCircleTop : ℂ := nodeCircleRescale (meridianTop 0)
+
+/-- The lower reference point of the C node circle (X l.507–509). -/
+noncomputable def cNodeCircleBottom : ℂ := nodeCircleRescale (meridianBottom 0)
+
+/-- The left half of the stationary C node circle (X l.507–509). -/
+noncomputable def cNodeCircleLeft : Path cNodeCircleTop cNodeCircleBottom :=
+  (meridianLeft 0).map continuous_nodeCircleRescale
+
+/-- The right half of the stationary C node circle (X l.507–509). -/
+noncomputable def cNodeCircleRight : Path cNodeCircleBottom cNodeCircleTop :=
+  (meridianRight 0).map continuous_nodeCircleRescale
+
+/-- A positive circle about the two rotating holes on the stationary side of C
+(X l.507–509, 734–736). -/
+noncomputable def cNodeCircle : Path cNodeCircleTop cNodeCircleTop :=
+  cNodeCircleLeft.trans cNodeCircleRight
+
+/-- The positive circle around the C disk has its standard angular parametrization
+(X l.507–509). -/
+theorem cNodeCircle_apply (t : I) :
+    cNodeCircle t = 2 + (9 / 4 : ℂ) * (Complex.I * (Circle.expLoop t : ℂ)) := by
+  have h₁ : cNodeCircle t = nodeCircleRescale (meridianCircle 0 t) := calc
+    cNodeCircle t = (((meridianLeft 0).trans (meridianRight 0)).map
+          continuous_nodeCircleRescale) t :=
+      congrArg (fun γ : Path cNodeCircleTop cNodeCircleTop ↦ γ t)
+        (Path.map_trans (meridianLeft 0) (meridianRight 0) continuous_nodeCircleRescale).symm
+    _ = nodeCircleRescale (meridianCircle 0 t) :=
+      congrArg (fun γ : Path (meridianTop 0) (meridianTop 0) ↦ nodeCircleRescale (γ t))
+        (meridianCircle_eq_trans 0).symm
+  rw [h₁, Circle.expLoop_apply, Circle.coe_exp]
+  change 2 + 18 * (↑(0 : ℝ) + Complex.I / 8 *
+      Complex.exp (↑(2 * Real.pi * (t : ℝ)) * Complex.I)) = _
+  push_cast
+  ring
+
+private theorem nodeCircle_left_mem (t : I) : cNodeCircleLeft t ∈ fiberDoubleSlit (-1) 1 := by
+  change nodeCircleRescale (meridianLeft 0 t) ∈ fiberDoubleSlit (-1) 1
+  by_cases h : (meridianLeft 0 t).im = 0
+  · right
+    have h' := re_eq_sub_of_left_radius (meridianLeft_radius 0 t) (meridianLeft_re_le 0 t) h
+    norm_num [nodeCircleRescale, Complex.add_re, Complex.mul_re, h']
+  · exact .inl (by norm_num [nodeCircleRescale, Complex.add_im, Complex.mul_im, h])
+
+private theorem nodeCircle_right_mem (t : I) : cNodeCircleRight t ∈ fiberRightSlit 3 := by
+  change nodeCircleRescale (meridianRight 0 t) ∈ fiberRightSlit 3
+  by_cases h : (meridianRight 0 t).im = 0
+  · right
+    have h' := re_eq_add_of_right_radius (meridianRight_radius 0 t) (meridianRight_re_ge 0 t) h
+    norm_num [nodeCircleRescale, Complex.add_re, Complex.mul_re, h']
+  · exact .inl (by norm_num [nodeCircleRescale, Complex.add_im, Complex.mul_im, h])
+
+/-- The C node circle misses the punctures in the bundle fiber (X l.507–509, 735–736). -/
+theorem cNodeCircle_notMem (t : I) : cNodeCircle t ∉ punctures :=
+  path_trans_mem (S := puncturesᶜ) _ _
+    (fun s ↦ fiberDoubleSlit_neg_one_one_notMem _ (nodeCircle_left_mem s))
+    (fun s ↦ fiberRightSlit_three_notMem _ (nodeCircle_right_mem s)) t
+
+/-- The upper approach from the Artin basepoint to the stationary C node
+(X l.734–736). -/
+noncomputable def cNodeCircleTail : Path fiberBase cNodeCircleTop :=
+  Path.segment fiberBase cNodeCircleTop
+
+/-- The approach to the C node stays above the rotating disk (X l.734–736). -/
+theorem cNodeCircleTail_im (t : I) : 9 / 4 ≤ (cNodeCircleTail t).im := by
+  change 9 / 4 ≤ (Path.segment fiberBase cNodeCircleTop t).im
+  rw [segment_im]
+  norm_num [fiberBase, cNodeCircleTop, nodeCircleRescale, meridianTop, Complex.mul_im]
+  linarith [t.property.2]
+
+private theorem cNodeCircleTail_im_pos (t : I) : 0 < (cNodeCircleTail t).im :=
+  (by norm_num : (0 : ℝ) < 9 / 4).trans_le (cNodeCircleTail_im t)
+
+/-- The upper approach to the C node misses all punctures (X l.734–736). -/
+theorem cNodeCircleTail_notMem (t : I) : cNodeCircleTail t ∉ punctures :=
+  notMem_punctures_of_im_pos (cNodeCircleTail_im_pos t)
+
+private theorem cNodeCircleBottom_im : cNodeCircleBottom.im < 0 := by
+  norm_num [cNodeCircleBottom, nodeCircleRescale, meridianBottom, Complex.mul_im]
+
+private noncomputable def cNodeAcrossLeft :=
+  fiberAcross cNodeCircleTail cNodeCircleLeft cNodeCircleTail_im_pos
+    (fun t ↦ fiberDoubleSlit_neg_one_one_notMem _ (nodeCircle_left_mem t)) cNodeCircleBottom_im
+
+private noncomputable def cNodeAcrossRight :=
+  fiberAcross cNodeCircleTail cNodeCircleRight.symm cNodeCircleTail_im_pos
+    (fun t ↦ fiberRightSlit_three_notMem _ (nodeCircle_right_mem (unitInterval.symm t)))
+    cNodeCircleBottom_im
+
+private theorem cNodeAcrossLeft_homotopic :
+    cNodeAcrossLeft.Homotopic (acrossLeft 1 (.inr (.inl rfl))) :=
+  fiberAcross_homotopic (starConvex_fiberDoubleSlit (a := -1) (b := 1) (by norm_num))
+    (fun _ h ↦ .inl h) fiberDoubleSlit_neg_one_one_notMem _ _ _ _ cNodeCircleTail_im_pos
+    nodeCircle_left_mem cNodeCircleBottom_im (meridianTail_im_pos 1)
+    meridianLeftQ_mem_doubleSlit (meridianBottom_im 1)
+
+private theorem cNodeAcrossRight_homotopic :
+    cNodeAcrossRight.Homotopic (acrossRight 3 (.inr (.inr rfl))) :=
+  fiberAcross_homotopic (starConvex_fiberRightSlit 3) (fun _ h ↦ .inl h)
+    fiberRightSlit_three_notMem _ _ _ _ cNodeCircleTail_im_pos
+    (fun t ↦ nodeCircle_right_mem (unitInterval.symm t)) cNodeCircleBottom_im
+    (meridianTail_im_pos 3)
+    (fun t ↦ meridianRightY_mem_rightSlit3 (unitInterval.symm t)) (meridianBottom_im 3)
+
+/-- The positively oriented stationary node circle gives the marked word `q y`
+with its upper Artin basing (X l.734–743). -/
+theorem cNodeCircle_basing :
+    (basedLoop (fibA cNodeCircleTail cNodeCircleTail_notMem wUL_mem)
+      (fibA cNodeCircle cNodeCircle_notMem wUL_mem)).Homotopic (bundleQ.trans bundleY) := by
+  have h := fiberAcross_cancel cNodeCircleTail cNodeCircleLeft cNodeCircleRight
+    cNodeCircleTail_im_pos (fun t ↦ fiberDoubleSlit_neg_one_one_notMem _ (nodeCircle_left_mem t))
+    (fun t ↦ fiberRightSlit_three_notMem _ (nodeCircle_right_mem t)) cNodeCircleBottom_im
+  refine h.symm.trans (?_ : (cNodeAcrossLeft.trans cNodeAcrossRight.symm).Homotopic _)
+  refine Path.Homotopic.trans ?_ ((bundleAcross_meridian 1 (.inr (.inl rfl))).hcomp
+    (bundleAcross_meridian 3 (.inr (.inr rfl))))
+  rw [← Path.Homotopic.Quotient.eq]
+  simp only [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm,
+    Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.eq.mpr cNodeAcrossLeft_homotopic,
+    Path.Homotopic.Quotient.eq.mpr acrossQY_homotopic,
+    Path.Homotopic.Quotient.eq.mpr cNodeAcrossRight_homotopic, quotient_symm_trans_cancel]
 
 end ExoticS4.KnotBar
