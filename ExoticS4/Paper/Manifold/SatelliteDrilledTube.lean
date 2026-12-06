@@ -356,26 +356,34 @@ theorem detector_band (S : KnotBarSphere bar03 bar12)
 def physicalAnnulus : C(Circle × I, physicalExterior p hp) :=
   (physicalBar p hp).toContinuousMap.comp ((fromPants p hp).hom.comp pantsAnnulus)
 
-private abbrev middle : I := ⟨1 / 2, by constructor <;> norm_num⟩
-
-/-- Following the annular strip from midheight to any other level preserves the
-positive meridian as the based product of the same two pants generators (X 864–867,
-1445–1450). The access path can also move in the angular direction. -/
-theorem meridian_transport {t : I} (γ : Path ((1 : Circle), middle) (1, t)) :
-    PathGroup.conjPath (γ.map (physicalAnnulus p hp).continuous)
-        (PathGroup.map (physicalAnnulus p hp) _ (pathClass (circleFiberAt (1, t)))) =
-      let f := (physicalBar p hp).toContinuousMap.comp (fromMiddlePants p hp)
-      PathGroup.map f _ innerMeridianOne * PathGroup.map f _ innerMeridianZero := by
-  rw [← PathGroup.map_conjPath, conjPath_circleFiberAt]
-  dsimp only
-  rw [← map_mul, ← outerCuff_eq_innerMeridians, PathGroup.map_pathClass, PathGroup.map_pathClass]
-  exact congrArg pathClass (Path.ext (funext fun s ↦ congrArg (fun z : Circle ↦
-    physicalAnnulus p hp (z, middle)) (mul_one (Circle.expLoop s))))
-
 /-- Include a compact pants slice at its specified product height (X 861–868). -/
 def physicalSlice (t : I) : C(Pants, physicalExterior p hp) :=
   (physicalBar p hp).toContinuousMap.comp <| (fromPants p hp).hom.comp
     ⟨fun x ↦ (x, t), continuous_id.prodMk continuous_const⟩
+
+/-- Following the annular strip between any two levels preserves the
+positive meridian as the based product of the same two pants generators (X 864–867,
+1445–1450). The access path can also move in the angular direction. -/
+theorem meridian_transport_from {s t : I} (γ : Path ((1 : Circle), s) (1, t)) :
+    PathGroup.conjPath (γ.map (physicalAnnulus p hp).continuous)
+        (PathGroup.map (physicalAnnulus p hp) _ (pathClass (circleFiberAt (1, t)))) =
+      let f := physicalSlice p hp s
+      PathGroup.map f _ innerMeridianOne * PathGroup.map f _ innerMeridianZero := by
+  rw [← PathGroup.map_conjPath, conjPath_circleFiberAt]
+  dsimp only
+  rw [← map_mul, ← outerCuff_eq_innerMeridians, PathGroup.map_pathClass, PathGroup.map_pathClass]
+  exact congrArg pathClass (Path.ext (funext fun u ↦ congrArg (fun z : Circle ↦
+    physicalAnnulus p hp (z, s)) (mul_one (Circle.expLoop u))))
+
+private abbrev middle : I := ⟨1 / 2, by constructor <;> norm_num⟩
+
+/-- The meridian can be based in the middle pants (X 864–867). -/
+theorem meridian_transport {t : I} (γ : Path ((1 : Circle), middle) (1, t)) :
+    PathGroup.conjPath (γ.map (physicalAnnulus p hp).continuous)
+        (PathGroup.map (physicalAnnulus p hp) _ (pathClass (circleFiberAt (1, t)))) =
+      let f := (physicalBar p hp).toContinuousMap.comp (fromMiddlePants p hp)
+      PathGroup.map f _ innerMeridianOne * PathGroup.map f _ innerMeridianZero :=
+  meridian_transport_from p hp γ
 
 /-- Transport between the two end pants along a single outer-cuff whisker
 preserves every based pants word, in particular both inner meridians (X 864–879). -/
