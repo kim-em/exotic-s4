@@ -70,7 +70,7 @@ def realizationDefectUnit : 𝟙_ C ⟶ R.obj (𝟙_ D) :=
 /-- After identifying the realized unit with the target unit, the adjoint of
 the defect unit is its identity (X l.4342–4343 and 4923–4926). -/
 @[simp] theorem realizationDefectUnit_adjoint :
-    (εIso L).hom ≫ (adj.homEquiv (𝟙_ C) (𝟙_ D)).symm (realizationDefectUnit adj) =
+    ε L ≫ (adj.homEquiv (𝟙_ C) (𝟙_ D)).symm (realizationDefectUnit adj) =
       𝟙 (𝟙_ D) := by
   simp [realizationDefectUnit]
 
