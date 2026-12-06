@@ -139,6 +139,19 @@ complexes for each rank-two group. The finite Hopf-to-tangent comparisons
 in #334 and #384 supply part of Step B. The positive-current identifications
 and equivariance of the all-degree comparison are still needed.
 
+## Relative cochains of finite current jets
+
+`SplitRelativeCochains.lean` identifies relative cochains of a split Lie
+quotient with invariant CE cochains of the complementary ideal. Restriction
+and extension along the projection are mutually inverse chain maps.
+`CurrentRelativeCochains.lean` gives the constant splitting of
+`CurrentJet k (N + 1)`, so the invariant ideal in the generic result is the
+`PositiveCurrentJet k N` of the tangent comparison. It proves that testing
+relativity after pullback to polynomial currents, as in
+`jetWeightRelativeCochains`, is exactly finite relative invariance plus
+the designated weight. The rational conjugation comparison and final
+quasi-isomorphism still need to be assembled.
+
 ## Natural finite comparison
 
 `AmitsurToDeRham.lean` constructs the explicit cochain map
@@ -157,6 +170,22 @@ conjugation by field-valued constant points when those are expressed as Hopf
 endomorphisms. To apply the assembly theorem, one still needs to identify the
 rational constant-group invariants and the rotation weight subcomplexes with
 the relative current target, and prove the restricted quasi-isomorphism.
+
+## Finite rotation
+
+`FiniteRotation.lean` constructs the genuine Hopf rotation of the finite
+congruence kernels for an arbitrary constant group. It commutes with arc
+truncation. For a formally smooth group, the finite Hochschild cochain of a
+fixed-weight jet cochain has the stated eigenvalue for this rotation.
+`FiniteRotationTangent.lean` identifies the induced tangent map with parameter
+substitution in the coefficient-valued Lie model. It also computes the weight of
+the basis modes in the truncated current matrix model.
+`RotationComparison.lean` sends this eigenvalue across the actual all-degree
+comparison to the tangent CE complex.
+
+The comparison on rational constant-group invariant cochains, its identification
+with the relative CE weight complex and the final `FiniteJetWeightComparison`
+instances remain open.
 
 ## Scope
 

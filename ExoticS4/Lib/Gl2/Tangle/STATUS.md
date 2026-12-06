@@ -733,8 +733,32 @@ Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
 `000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
 MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
 `k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
-`--+`, and its sweep representative and comparison remain open. The obstruction
-uses the explicit Gaussian maps and has no `sorryAx` dependency.
+`--+`, and its sweep representative and comparison remain open.
+
+`SweepAround/R3HomotopyObstruction.lean` shows that every map in the Gaussian
+homotopy class has the same invertible `110 → 101` entry. In the external
+cohomological grading of `positiveSweepExternalDegree` that entry drops from
+`0` to `-1`. Every homotopy term at that entry either vanishes by cube
+support or involves a negative quantum degree between two circle-free
+matchings, where the matching lattice normal form gives zero. Consequently,
+nondecreasing external cohomological degree is impossible in this homotopy
+class over a nontrivial coefficient ring. The check introduces no admissions.
+
+In MWW (3.3), the passage from the internal thick state at `110` to the
+internal parallel state at `101` is green. MWW lines 677–683 allow a decrease
+of internal homological degree on that component. In the Lean crossing
+complex it increases the internal cohomological degree from `-1` to `0`.
+Reading the MWW inequality in this convention therefore requires reversing
+the cohomological inequality. `positiveInv_sweep_filtered_neg` proves that the
+existing positive Gaussian map is filtered after negating the external
+cohomological degree. Its chain degree leaves four entries to check, and the
+actual Gaussian projection and inclusion force all four to vanish. Thus the
+positive homotopy class has a representative with the translated filtration.
+The exact comparison with the paper's `y = 0` coefficients remains open.
+
+MWW §3.6, line 713, cites Proposition 3.13 for the monotonicity proved by
+Lemma 3.12. Lines 724 and 735 use `t(W)` for the state denoted `s(W)` in
+Definition 3.6 (lines 466–473).
 
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
@@ -879,14 +903,11 @@ boundary is reglued before closure, so the R2 survivor is an interval **plus a
 circle**, with explicit cylinders from `curlCore.circleObject`. The four-term
 bigons contract using the original R2 maps. `reduced_down` and `reduced_up` prove
 exact cup/cap formulas, and the placed clips are exactly compatible across their
-computed R2-induced `endpointComparison`. That equivalence has not been identified
-with MM14's geometric planar cylinder, so it is not used to declare the whole move
-proved. The integral certificate inputs are exactly
-`(curlCore.shiftBy 1 ⟶ curlCore.circleObject) ≃ₗ[k] k`, sending `circleCup` to 1,
-and `(curlCore.circleObject ⟶ curlCore.shiftBy (-1)) ≃ₗ[k] k`, sending `circleCap`
-to 1. These are visible inputs to the coordinate-one tests, not asserted instances.
-An endomorphism coordinate for an arbitrary exterior or circle is not substituted.
-No ETW normalization is inferred from these R2 cancellation tests.
+computed R2-induced `endpointComparison`. `Movie/CircleHom.lean` identifies the
+reduced Hom modules with the integral cup and cap lines on the core interval.
+`down_integral_one` and `up_integral_one` prove coordinate +1 on all eight clips.
+The identification of the computed equivalence with MM14's actual geometric
+planar cylinder and agreement with the signed oriented evaluator remain open.
 
 The remaining assigned Figure 13 comparisons have these actual clip shapes:
 
@@ -894,7 +915,7 @@ The remaining assigned Figure 13 comparisons have these actual clip shapes:
 | --- | --- |
 | K.4.MM12 | The undotted downward positive and upward negative closed comparisons are proved above. Both closed-core decorated standard R1 formulas and the negative decorated birth clips are proved; the latter have raw coefficients +1/-1 and agree after an explicit minus-one correction. Positive decorated reverse clips, the final bare-coordinate standard-event identification, local Hom reduction/spanning and the oriented ETW comparison remain. |
 | K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
-| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. Its identification with the geometric planar cylinder, the normalized integral cup/cap Hom coordinates, and oriented ETW comparison remain open. |
+| K.4.MM14 | Eight actual birth/R2 and R2/death placements, the circle-bearing survivor cylinders, exact reduced cup/cap formulas, and compatibility across the computed R2 endpoint equivalence are proved. The integral cup and cap coordinates are +1. The geometric planar cylinder and oriented ETW comparison remain open. |
 | K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
 
 Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not

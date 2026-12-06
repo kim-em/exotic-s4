@@ -692,11 +692,80 @@ noncomputable def barTwelveSeamPair : SeamPair OSpace :=
     isOpenEmbedding_seamOneCollar isOpenEmbedding_seamTwoCollar
     disjoint_seamOneCollar_seamTwoCollar
 
-/-- **Concrete seam pair for handle bar `45`** (seams `4` and `5`, X l.610–611). -/
+/-- The B end of bar `45` reverses both the regular fiber and the oriented pants
+loops relative to their seam coordinates. The normal coordinate is unchanged
+(X l.615–617, 633–639). -/
+noncomputable def barFortyFiveReverse (p : Domain) : Domain :=
+  (p.1⁻¹, (⟨star (p.2.1 : ℂ), by
+    exact ⟨fun h ↦ p.2.1.property.1 (by simpa using congrArg star h),
+      fun h ↦ p.2.1.property.2 (by simpa using congrArg star h)⟩⟩, p.2.2))
+
+theorem barFortyFiveReverse_involutive : Function.Involutive barFortyFiveReverse := by
+  intro p
+  simp [barFortyFiveReverse]
+
+theorem barFortyFiveReverse_smooth : ContMDiff model model ∞ barFortyFiveReverse := by
+  have hinv : ContMDiff (𝓡 1) (𝓡 1) ∞ (Inv.inv : Circle → Circle) := contMDiff_inv (𝓡 1) ∞
+  refine (hinv.comp contMDiff_fst).prodMk (ContMDiff.prodMk ?_ (contMDiff_snd.comp contMDiff_snd))
+  have hpants : ContMDiff model 𝓘(ℝ, ℂ) ∞ (fun p : Domain ↦ p.2.1) :=
+    contMDiff_fst.comp contMDiff_snd
+  have hmem (p : Domain) : Complex.conjCLE (p.2.1 : ℂ) ∈ pantsInclusion.target := by
+    rw [pantsInclusion, TopologicalSpace.Opens.openPartialHomeomorphSubtypeCoe_target]
+    exact (barFortyFiveReverse p).2.1.property
+  refine (pantsInclusion_symm_smooth.comp_contMDiff
+    (Complex.conjCLE.contDiff.contMDiff.comp (contMDiff_subtypeVal.comp hpants)) hmem).congr
+    (fun p ↦ ?_)
+  exact (pantsInclusion.left_inv (by simp [pantsInclusion] :
+    (barFortyFiveReverse p).2.1 ∈ pantsInclusion.source)).symm
+
+/-- The change of parameters at the B end of bar `45`. -/
+noncomputable def barFortyFiveReverseDiffeomorph : Domain ≃ₘ⟮model, model⟯ Domain where
+  toFun := barFortyFiveReverse
+  invFun := barFortyFiveReverse
+  left_inv := barFortyFiveReverse_involutive
+  right_inv := barFortyFiveReverse_involutive
+  contMDiff_toFun := barFortyFiveReverse_smooth
+  contMDiff_invFun := barFortyFiveReverse_smooth
+
+/-- The seam 4 collar with the bar 45 parameter directions. -/
+noncomputable def barFortyFiveFirstCollar : OpenPartialHomeomorph Domain OSpace :=
+  barFortyFiveReverseDiffeomorph.toHomeomorph.toOpenPartialHomeomorph.trans seamFourCollar
+
+@[simp] theorem barFortyFiveFirstCollar_apply (p : Domain) :
+    barFortyFiveFirstCollar p = seamFourCollar (barFortyFiveReverse p) := rfl
+
+@[simp] theorem barFortyFiveFirstCollar_source : barFortyFiveFirstCollar.source = univ := by
+  simp [barFortyFiveFirstCollar]
+
+theorem isOpenEmbedding_barFortyFiveFirstCollar : IsOpenEmbedding barFortyFiveFirstCollar :=
+  barFortyFiveFirstCollar.isOpenEmbedding barFortyFiveFirstCollar_source
+
+theorem barFortyFiveFirstCollar_range :
+    range barFortyFiveFirstCollar = range seamFourCollar :=
+  (barFortyFiveReverse_involutive.surjective.range_comp seamFourCollar)
+
+theorem barFortyFiveFirstCollar_smooth : ContMDiff model 𝓘(ℝ, ℂ × ℂ) ∞ barFortyFiveFirstCollar :=
+  seamFourCollar_smooth.comp barFortyFiveReverse_smooth
+
+theorem barFortyFiveFirstCollar_symm_smooth :
+    ContMDiffOn 𝓘(ℝ, ℂ × ℂ) model ∞ barFortyFiveFirstCollar.symm
+      barFortyFiveFirstCollar.target := by
+  rw [barFortyFiveFirstCollar, OpenPartialHomeomorph.coe_trans_symm,
+    OpenPartialHomeomorph.trans_target]
+  exact barFortyFiveReverseDiffeomorph.contMDiff_invFun.comp_contMDiffOn
+    (seamFourCollar_symm_smooth.mono inter_subset_left)
+
+theorem disjoint_barFortyFiveFirstCollar_seamFiveCollar :
+    Disjoint (range barFortyFiveFirstCollar) (range seamFiveCollar) := by
+  rw [barFortyFiveFirstCollar_range]
+  exact disjoint_seamFourCollar_seamFiveCollar
+
+/-- **Concrete seam pair for handle bar `45`** with opposite fiber and pants
+directions at its two ends (X l.610–617). -/
 noncomputable def barFortyFiveSeamPair : SeamPair OSpace :=
-  SeamPair.ofEmbeddings seamFourCollar seamFiveCollar
-    isOpenEmbedding_seamFourCollar isOpenEmbedding_seamFiveCollar
-    disjoint_seamFourCollar_seamFiveCollar
+  SeamPair.ofEmbeddings barFortyFiveFirstCollar seamFiveCollar
+    isOpenEmbedding_barFortyFiveFirstCollar isOpenEmbedding_seamFiveCollar
+    disjoint_barFortyFiveFirstCollar_seamFiveCollar
 
 theorem barTwelveSeamPair_smooth :
     ContMDiff model 𝓘(ℝ, ℂ × ℂ) ∞ barTwelveSeamPair.chart :=
@@ -712,16 +781,16 @@ theorem barTwelveSeamPair_symm_smooth :
 
 theorem barFortyFiveSeamPair_smooth :
     ContMDiff model 𝓘(ℝ, ℂ × ℂ) ∞ barFortyFiveSeamPair.chart :=
-  seamFourCollar_smooth.sumElim seamFiveCollar_smooth
+  barFortyFiveFirstCollar_smooth.sumElim seamFiveCollar_smooth
 
 theorem barFortyFiveSeamPair_symm_smooth :
     ContMDiffOn 𝓘(ℝ, ℂ × ℂ) model ∞ barFortyFiveSeamPair.chart.symm
       barFortyFiveSeamPair.chart.target :=
-  ofEmbeddings_symm_smooth 𝓘(ℝ, ℂ × ℂ) seamFourCollar seamFiveCollar
-    seamFourCollar_source seamFiveCollar_source
-    isOpenEmbedding_seamFourCollar isOpenEmbedding_seamFiveCollar
-    disjoint_seamFourCollar_seamFiveCollar
-    seamFourCollar_symm_smooth seamFiveCollar_symm_smooth
+  ofEmbeddings_symm_smooth 𝓘(ℝ, ℂ × ℂ) barFortyFiveFirstCollar seamFiveCollar
+    barFortyFiveFirstCollar_source seamFiveCollar_source
+    isOpenEmbedding_barFortyFiveFirstCollar isOpenEmbedding_seamFiveCollar
+    disjoint_barFortyFiveFirstCollar_seamFiveCollar
+    barFortyFiveFirstCollar_symm_smooth seamFiveCollar_symm_smooth
 
 /-- The attaching regions of handle bars `12` and `45` are completely disjoint in `OSpace`. -/
 theorem disjoint_barTwelve_barFortyFive :
@@ -729,7 +798,8 @@ theorem disjoint_barTwelve_barFortyFive :
   have h12 : range barTwelveSeamPair.chart = range seamOneCollar ∪ range seamTwoCollar :=
     Set.Sum.elim_range seamOneCollar seamTwoCollar
   have h45 : range barFortyFiveSeamPair.chart = range seamFourCollar ∪ range seamFiveCollar :=
-    Set.Sum.elim_range seamFourCollar seamFiveCollar
+    (Set.Sum.elim_range barFortyFiveFirstCollar seamFiveCollar).trans
+      (congrArg (· ∪ range seamFiveCollar) barFortyFiveFirstCollar_range)
   rw [h12, h45]
   exact (disjoint_seamOneCollar_seamFourCollar.union_right
     disjoint_seamOneCollar_seamFiveCollar).union_left
