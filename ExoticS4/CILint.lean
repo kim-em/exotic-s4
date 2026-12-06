@@ -1342,6 +1342,7 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Sewing.CuffFractions
+import ExoticS4.Paper.Sewing.ExternalLaurentPoint
 import ExoticS4.Paper.Sewing.KnotCapPairing
 import ExoticS4.Paper.Sewing.MiddleLocalization
 import ExoticS4.Paper.Sewing.MiddleSupport
