@@ -59,9 +59,9 @@ theorem SweepFaceGeometry.vacuum_width {F : FaceTheory k o cut T}
   have hcarrier : G.vacuum.toLiftedPresentation.surface.carrier = ∅ :=
     congrArg SurfaceData.carrier hsurface
   have hwire : G.vacuum.toLiftedPresentation.wire i = ∅ :=
-    Set.eq_empty_of_subset_empty fun x hx =>
-      hcarrier ▸ (G.vacuum.toLiftedPresentation.carrier_eq ▸
-        Set.mem_iUnion.mpr ⟨i, hx⟩)
+    Set.eq_empty_of_subset_empty
+      ((Set.subset_iUnion G.vacuum.toLiftedPresentation.wire i).trans
+        ((G.vacuum.toLiftedPresentation.carrier_eq.symm.trans hcarrier).subset))
   simp [SweepGeometry.AdaptedPresentation.width, SweepGeometry.LiftedPresentation.widthAt,
     SweepGeometry.LiftedPresentation.configuration, hwire]
 

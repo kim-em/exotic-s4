@@ -87,7 +87,7 @@ def configuration (A : Set M) : Fin G.numColors → Set M :=
 
 /-- The restriction of the prescribed lift to an actual subregion. -/
 def liftOn (A : Set M) : FramedLift T (p.surface.pullback (Subtype.val : A → M)) :=
-  p.lift.pullback ⟨Subtype.val, continuous_subtype_val⟩
+  p.lift.pullback ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- The normal framing pulled back to a torus slice. Its regular zeros are
 the wire intersections, with orientation given by the framing and the torus. -/
