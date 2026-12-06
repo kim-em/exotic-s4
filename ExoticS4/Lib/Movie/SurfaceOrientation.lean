@@ -12,7 +12,8 @@ public import TauCeti.LinearAlgebra.Orientation.ShortExact
 The ambient orientation and the ordered defining normal coordinates orient the
 tangent planes by the short exact sequence, with tangent vectors first. This file
 constructs the pointwise orientations of the actual regular sheet and proves their
-characterization. Local constancy as a manifold orientation is a separate assertion.
+characterization. `Movie/OrientationContinuity.lean` proves local constancy and
+constructs the corresponding manifold orientation.
 -/
 
 @[expose] public section

@@ -158,3 +158,47 @@ smallness for the original increments, not automatically for their residuals.
 The actual-filling and framed-germ lifting adapters of #214 are ready once
 that list exists. `isotopic_local_generation` remains unchanged and admitted.
 No new defect was found in F l.587–601 or 700–713.
+
+
+## GM.6a continuation: finite-cover residual induction
+
+The obstruction described above is now discharged by a smooth-family argument.
+`ResidualFamilies.lean` treats two real parameters. A jointly smooth family which
+is the identity on a compact parameter set has uniformly small value and spatial
+derivative in each compact chart core on an open neighbourhood of that set. A
+smooth parameter cutoff supported in this neighbourhood gives a globally defined,
+jointly smooth family of 1/2-Lipschitz spatial cutoff displacements. Near the
+stationary set it agrees exactly with the intended correction. This derives the
+smallness for the current residual, rather than recycling the original increment's
+estimate or supplying an unproved bound for later residuals.
+
+`ResidualStep.lean` extends those corrections to actual `SupportedMotion` values
+with one common compact support. The endpoint family is jointly smooth, and
+TauCeti's inverse-family theorem makes its inverse jointly smooth. Consequently
+`a(p).final⁻¹ ∘ R(p)` is a smooth next residual. Every point fixed by `R(p)` is fixed
+by the correction throughout time, so all old fixed cores and protected points
+survive. The exact recovery equation is proved in the noncommutative order used by
+the list construction.
+
+`FiniteFragmentation.lean` proves the complete finite-list induction, retaining
+smoothness, stationarity, exact recovery, all previously fixed cores, and the
+protection of every initially fixed point. Only finitely many open parameter
+neighbourhoods are intersected. When the plateau cores cover the manifold, the
+terminal residual is exactly the identity everywhere, and the constructed factor
+list has exactly the specified residual endpoint. No smallness bound for later
+residuals, disjointness of the cover, or supplied local factors are hypotheses.
+
+`FragmentationCover.lean` constructs oriented global discs centred at arbitrary
+points inside any prescribed open neighbourhoods. Compactness selects finitely
+many open unit-ball cores. One standard compact smooth bump, equal to one on the
+closed unit ball, supplies the spatial cutoffs. Thus the cover data required by the
+induction are constructed and the resulting factor charts can be confined to
+arbitrarily small specified neighbourhoods.
+
+Remaining integration: apply this spatial theorem to a globally smooth real-time
+quotient family of the original isotopy, use the existing time-subdivision theorem
+on its resulting open diagonal neighbourhood, concatenate the factor lists and
+invoke the actual-filling adapter. This PR leaves `isotopic_local_generation` and
+its statement unchanged. The spatial residual induction itself has no sorry,
+axiom, or supplied residual estimate. No new paper defect was found in
+F l.587–601 or 700–713; the remaining movie-pasting obligations are separate.
