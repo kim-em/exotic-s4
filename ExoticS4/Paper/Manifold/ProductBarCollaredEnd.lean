@@ -357,6 +357,19 @@ def roundedGenusTwoMarking : GenusTwoMarking := by
     rw [hSource i, roundedTorusRegion_cuff]
     exact (pants_self_eq_sheet _).symm
 
+/-- In the actual genus-two marking, both normalized charts cover the corresponding
+rounded pants, and the external chart uses a common positive normal scale. -/
+theorem roundedGenusTwoMarking_coordinates :
+    (∀ i, (roundedGenusTwoMarking.pantsChart i).source =
+      (roundedPantsChart (decide (i = 0))).source) ∧
+    ∃ s > 0, (∀ t : ℝ, roundedGenusTwoMarking.cuffCollar 2 (1, t) =
+      externalCuffCollar (1, -(s * t))) ∧
+      ∀ t : ℝ, roundedGenusTwoMarking.cuffCollar 1 (1, t) = selfCuffCollar false (1, t) := by
+  let s := exists_markedRoundedPantsCharts.choose
+  have hs : 0 < s := exists_markedRoundedPantsCharts.choose_spec.choose
+  refine ⟨exists_markedRoundedPantsCharts.choose_spec.choose_spec.choose_spec.1,
+    s, hs, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-! ### The whole-core collar on the open interior -/
 
 private abbrev intrinsicInterior := (𝓡∂ 3).interior roundedCore
@@ -704,6 +717,18 @@ def roundedEndAmbient (x : roundedCollaredGenusTwoEnd.carrier) : Ambient := x.va
 
 theorem roundedEndAmbient_injective : Function.Injective roundedEndAmbient :=
   Subtype.val_injective.comp Subtype.val_injective
+
+/-- Identify the regular open sublevel model with the marked product-bar interior. -/
+def roundedInteriorToEnd : C(roundedInterior, roundedCollaredGenusTwoEnd.carrier) :=
+  interiorComparison.toContinuousMap
+
+/-- Normal coordinate zero in the marked end is the half-depth slice of the whole-core collar. -/
+theorem roundedInteriorToEnd_halfDepth (p : RoundedBoundary) (x : roundedInterior)
+    (hx : x.val = (roundedCoreCollar (p, roundedCoreHalfDepth)).val) :
+    roundedInteriorToEnd x = roundedCollaredGenusTwoEnd.collar (p, 0) := by
+  apply roundedEndAmbient_injective
+  change x.val = (roundedCoreCollar (p, endDepth 0)).val
+  exact endDepth_zero ▸ hx
 
 /-- The ambient inclusion uses the regular-sublevel smooth structure, also in the
 complex-times-real coordinates of the marked end (X l.1619–1620). -/
