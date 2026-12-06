@@ -425,6 +425,45 @@ compatible half-space charts on the **original punctured carrier**, prove its
 boundary and induced orientation comparisons, and construct tubular coordinates
 relative to the full specified collar germs for arbitrary collared embeddings.
 No new sorry is introduced by these modules; GM.0 and K.12 remain incomplete.
+#### Finite recut cylinders and the geometric witness boundary (#312, mmB)
+
+The frozen `AdditionalKind.planarIsotopy` is unchanged. A recut is **not** an
+arbitrary supplied chain isomorphism. `Gl2/Tangle/Movie/Recut.lean` constructs
+finite web cylinders from arc relabelling, subdivision, inverse operations,
+checked equalities and common quantum offsets. `CubeRecut` records the finite
+resolution bijection, those programs, homological degrees and checked squares
+against the **existing signed differential**. It constructs the chain iso;
+identity, composition and every PR #222 context/endpoint placement are proved.
+It does not redefine a differential by conjugation to manufacture a square.
+
+`RecutSaddle.lean` proves the elementary successor-table and forward/reverse
+matrix squares, moving a surgery tail to the inserted arc when necessary. The
+square preserves any scalar sign. `RecutCrossing.lean` builds both signed crossing
+subdivisions with those squares, with no supplied commutation hypothesis.
+
+`RecutGeometry.lean` supplies `PlanarRecut` / `RecutEvent`: a planar event must
+store both the finite program and an `AdditionalTemplate ... .planarIsotopy`
+witness. The witness remains inside the actual movie event; evaluation uses
+only the finite program. As in §6.1, an implementation of `LocalTemplates` must
+retain the actual boundary-fixed path, embeddings, blue arrows, protected
+collars and full framing transport. No implementation is constructed here;
+`BlackboardTransport`, equal successor tables and a component bijection do not
+supply a path. This is the distinction required by `astra-gm3.md` and
+Carter–Rieger–Saito §§3.3–3.4. The mailbox is
+`~/spc4-work/mmB-gm1-recuts.md`; no unreceived GM endorsement is asserted.
+
+For MM7, `MM7Recut.lean` specifies the second-insertion three-cycle, retained
+end, returning-arc relabelling, two subdivisions, and the common +1 offset. The
+actual first/second source vertex tables agree under those finite programs;
+the second-curl vertices agree with the retained-left-cut antiparallel bigon.
+The final +1 shifted matching is exactly the initial positive R1 strand (`e3`).
+These are **vertex** identifications, not assembled e1/e2 chain cylinders, an
+actual framed planar path, a complete movie, or a coefficient-one calculation.
+MM7 and MM9 remain open. The old #299 obstruction still applies to the unchanged
+`Movie ReidemeisterEvent` fragment; it does not assert an obstruction for the
+extended witnessed family. No paper discrepancy is established (Bar-Natan text
+1279–1290, Figure 12 at 1298–1319, 1418–1427; F 1272–1283, 1295–1302).
+
 ### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
 
 `Motion.lean` constructs the actual transported filling, retaining links, dependent
@@ -636,7 +675,6 @@ simultaneous relative ambient product straightening and oriented/framed frozen
 Morse templates are unconstructed, so no adapted movie existence is asserted.
 See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
 projection-stratum work, new sorry, or new paper defect is introduced.
-
 
 ### GM.6a arbitrary-isotopy fragmentation completed
 
