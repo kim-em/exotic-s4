@@ -115,13 +115,14 @@ with their geometric chart hypotheses.
 MWW Definition 2.3 uses oriented link cobordisms as morphisms between framed
 boundary links. Definition 4.10 applies this convention to the punctured
 product, and Lemma 4.11 identifies the small meridional loop with
-sweep-around and invokes Theorem 1.1. Thus the fixed-frame map for a meridian
-in any admissible axes is identity. For a general based loop, use based
-meridians with joining paths, as in the Wirtinger generators. These statements
-give signed equality on labels even when the projected movie is nonconstant.
-The equality of fixed and carried maps for the frame-only clip follows
-directly from the common oriented movie and identical boundary shifts.
-MWW's flatness alone would only evaluate the fixed-link transport.
+sweep-around and invokes Theorem 1.1. For a general based loop, use based
+meridians with joining paths, as in the Wirtinger generators. This also
+compares the label maps of a closed chart path that moves the carrier,
+provided the chart returns at both ends and its pole avoids the fixed link
+throughout. The fixed reading evaluates to identity by Lemma 4.11. The
+carried link and the carried pole have constant relative coordinates, so
+the carried reading evaluates to identity by the product rule. For the
+frame-only clip the direct proof uses a single common oriented movie.
 [Morrison, Walker and Wedrich, §§2, 4.1–4.2](https://arxiv.org/abs/1907.12194).
 
 At F 596–598, the half-turn and the degree-one shell show where an
@@ -150,7 +151,7 @@ of the passage through infinity in MWW Lemma 4.11. For the round model
 above, an explicit disk is
 `v ↦ ((1 - |v|²)/(1 + |v|²), 2v/(1 + |v|²))` in the `(z,w)`
 coordinates. On its unit boundary the pole is `(0,v)`, exactly the path
-`R_t(0,1)` when `v = exp(2πit)`. At the center the `w)-differential is
+`R_t(0,1)` when `v = exp(2πit)`. At the center the `w`-differential is
 `2 id`, in the positive normal orientation.
 
 `PoleFramingComparison` proves the fixed point projection and the complete
