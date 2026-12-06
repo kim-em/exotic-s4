@@ -47,7 +47,8 @@ def GradedArcCoordinates.constantArcCoordinate (B : GradedArcCoordinates k)
       (CommAlgCat.of k k)) : B.coordinate →ₐ[k] k :=
   let A := CommAlgCat.of k k
   (B.points.inv.app A ((gradedArcInclusion k).app A
-    (HopfAlgebra.constantPositiveLoop k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) k g))).ofConv
+    (HopfAlgebra.constantPositiveLoop k
+      (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) k g))).ofConv
 
 /-- The weight-one subspace of a rational graded arc representation. The equation is
 evaluated at the universal rotation parameter, including over coefficient algebras. -/
@@ -140,11 +141,12 @@ structure RadialBoundary {C : DGCat k} {one : C.Obj} (D : DefectRealization C on
   its action by matrix-algebra automorphisms. -/
   adjoint_equivariant : ∀ g (m : D.coordinates.weightOne
     ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj Dplus)),
-    ∃ m' : D.coordinates.weightOne ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj Dplus),
-    (m' : (DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj Dplus) =
-      Comodule.coactComponent (D.coordinates.constantArcCoordinate g).toLinearMap m.val ∧
-    (adjoint m').val = ProjectiveGeneralLinear.pointsMulEquiv 2 k (CommAlgCat.of k k) g
-      (adjoint m).val
+    ∃ m' : D.coordinates.weightOne
+        ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj Dplus),
+      (m' : (DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj Dplus) =
+        Comodule.coactComponent (D.coordinates.constantArcCoordinate g).toLinearMap m.val ∧
+      (adjoint m').val = ProjectiveGeneralLinear.pointsMulEquiv 2 k (CommAlgCat.of k k) g
+        (adjoint m).val
   /-- The connecting map followed by (H^2(D) → H^2(D_+)) has image (kE_{12}). -/
   boundary_range : LinearMap.range
       ((DerivedCategory.HomologySequence.δ (Triangle.mk compare fromRadial radialBoundary) 1 2 ≫
