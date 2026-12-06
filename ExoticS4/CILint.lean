@@ -143,6 +143,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridRegionSampling
 import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
@@ -226,6 +227,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCoordinates
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeEdges
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedCubeSupport
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedOrdinaryComparison
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurSupport
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCoefficients
@@ -611,6 +613,7 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SignedModelPlacement
 import ExoticS4.Lib.Movie.SlabPasting
 import ExoticS4.Lib.Movie.SlabProductConstruction
 import ExoticS4.Lib.Movie.SlabRealization
@@ -777,6 +780,8 @@ import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
+import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
@@ -861,6 +866,9 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
+import ExoticS4.Spikes.AlternatingR3Bigon
+import ExoticS4.Spikes.AlternatingR3Grid
+import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
