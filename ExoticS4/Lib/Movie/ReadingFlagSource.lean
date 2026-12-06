@@ -86,12 +86,14 @@ theorem isCompact_readingSurface {β : E4 → X} (hβ : IsBallChart o β)
 
 /-- Construct the unperturbed reading family and its exact compact source core
 from the original framed filling in any chosen reading chart (F l.587–601).
-The source remains a smooth surface across the input and reading boundaries. -/
-theorem exists_stationary_readingFlag {β : E4 → X} (hβ : IsBallChart o β)
+The source remains a smooth surface across the input and reading boundaries. The original normal equation vanishes on
+the entire continuation. -/
+theorem exists_stationary_readingFlag_zero {β : E4 → X} (hβ : IsBallChart o β)
     (F : Filling H X o c) :
     ∃ (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)
       (_ : IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M) (A : FlagFamily M),
       (∀ s, A.embed s = A.embed 0) ∧
+      (∀ p, F.surface.f (β (ballFlagEquiv.symm (A.embed 0 p))) = 0) ∧
       A.embed 0 '' A.core = ballFlagCoordinates '' (readingSurface β F).carrier := by
   obtain ⟨C⟩ := exists_readingContinuation hβ F
   let M : Type := C.sheet.carrier
@@ -129,9 +131,25 @@ theorem exists_stationary_readingFlag {β : E4 → X} (hβ : IsBallChart o β)
   have hemb : A.embed 0 = ballFlagCoordinates ∘ i := by
     simp only [A, v, Diffeomorph.coe_chartedSpaceCompDiffeomorph, Function.comp_id,
       ContinuousLinearEquiv.coe_toDiffeomorph, funext ballFlagEquiv_apply]
-  exact ⟨M, inferInstance, atlas, hnew, A, fun _ => rfl,
+  exact ⟨M, inferInstance, atlas, hnew, A, fun _ => rfl, fun p => by
+    rw [hemb]
+    change F.surface.f (β (ballFlagEquiv.symm (ballFlagEquiv (i p)))) = 0
+    rw [ballFlagEquiv.symm_apply_apply]
+    exact p.property.2,
     (congrArg (· '' A.core) hemb).trans
       ((image_image ballFlagCoordinates i K).symm.trans
         (congrArg (ballFlagCoordinates '' ·) (image_preimage_eq_of_subset hcover)))⟩
+
+/-- Construct the unperturbed reading family and its exact compact source core
+from the original framed filling in any chosen reading chart (F l.587–601).
+The source remains a smooth surface across the input and reading boundaries. -/
+theorem exists_stationary_readingFlag {β : E4 → X} (hβ : IsBallChart o β)
+    (F : Filling H X o c) :
+    ∃ (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)
+      (_ : IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M) (A : FlagFamily M),
+      (∀ s, A.embed s = A.embed 0) ∧
+      A.embed 0 '' A.core = ballFlagCoordinates '' (readingSurface β F).carrier := by
+  obtain ⟨M, top, charts, sm, A, stationary, _, carrier⟩ := exists_stationary_readingFlag_zero hβ F
+  exact ⟨M, top, charts, sm, A, stationary, carrier⟩
 
 end ExoticS4.Movie
