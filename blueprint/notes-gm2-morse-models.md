@@ -93,7 +93,7 @@ In normal coordinates the invariant is the critical value
 of height on each nearby normal fiber. With a smooth
 fiberwise critical section and the parametric Morse lemma,
 the local form is `s = c(n) + q(x,y)`, where `n` is the
-original *ordered* defining value and `c(n)) is this
+original *ordered* defining value and `c(n)` is this
 critical-value germ. The example differs by a square in
 one normal coordinate. Lean checks the obstruction in
 `curvedBirthNormal_obstruction`. Changing the original defining map
