@@ -723,6 +723,18 @@ unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
 foams with these shaded dots and realizing the geometric sweep clips remain
 open. No discrepancy with MWW lines 505–533 was found.
 
+`SweepAround/R3Support.lean` checks the existing positive Gaussian RIII representative
+against MWW (3.3) and Lemma 3.12. In the front `212 → 121` clip the external crossings
+are the first two at the source and the last two at the target. Its actual `010 → 100`
+entry is nonzero over any nontrivial coefficient ring, and its external degree drops
+from `-1` to `-2`. The chain equation at source `000` forces this entry since the
+Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
+`000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
+MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
+`k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
+`--+`, and its sweep representative and comparison remain open. The obstruction
+uses the explicit Gaussian maps and has no `sorryAx` dependency.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
@@ -1192,3 +1204,24 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+
+## Uniform-sign R3 assembled; negative primitive normalization (rmaps, #404/#381)
+
+`Reidemeister/Three.lean` now proves `reidemeisterThree` without a sorry by selecting the
+actual positive (#370) and negative (#365) Gaussian equivalences. Its foundational diagram
+definitions moved to `ThreeBasic.lean`, preserving the public names. Both signs have actual
+forward/backward `ReidemeisterEvent` maps, contextual inverse homotopies and time reversal.
+`Movie/MM5Uniform.lean` proves both fixed uniform-sign MM5 inverse comparisons in every
+presented exterior. These results supersede earlier pending-R3 notices above.
+
+`ThreeNegativeOrientedEntries.lean` derives the actual all-oriented entries of both negative
+maps using uniqueness of the intermediate degree-zero term and the proved Gaussian map
+entries. `ThreeNegativeNormalization.lean` proves both exact `R3Input` primitive entries are
+the identity foam, hence both tested coefficients are +1 for every boundary colouring.
+`negative_orientedNormalization` supplies the negative uniform input requested in #269;
+it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
+
+The other five signed primitive normalization inputs, mixed-sign maps, geometric
+blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
+separate obligations. No discrepancy was found in F lines 1272–1283.
