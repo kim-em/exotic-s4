@@ -173,13 +173,14 @@ def tube (P : BallProductPatch) : TopologicalSpace.Opens E4 :=
 
 /-- F l.589–598. In the reading chart the actual carrier and its full defining
 map agree on the ambient tube with the same spatial profile at every height. -/
-def Agrees (P : BallProductPatch) (β : E4 → X) (F : SurfaceData X) : Prop :=
+def Agrees {X : Type} (P : BallProductPatch) (β : E4 → X) (F : SurfaceData X) : Prop :=
   ∀ z ∈ P.tube, (β z ∈ F.carrier ↔ ballSpatialCoordinates z ∈ P.profile.carrier) ∧
     F.f (β z) = P.profile.f (ballSpatialCoordinates z)
 
 /-- F l.589–598 and T8. The protected normal value agrees even at distinct
 heights of different represented fillings, including off-sheet offsets. -/
-theorem normal_eq_of_spatial_eq {P : BallProductPatch} {β : E4 → X} {F G : SurfaceData X}
+theorem normal_eq_of_spatial_eq {X : Type} {P : BallProductPatch} {β : E4 → X}
+    {F G : SurfaceData X}
     (hF : P.Agrees β F) (hG : P.Agrees β G) {z w : E4} (hz : z ∈ P.tube) (hw : w ∈ P.tube)
     (hs : ballSpatialCoordinates z = ballSpatialCoordinates w) : F.f (β z) = G.f (β w) :=
   (hF z hz).2.trans ((congrArg P.profile.f hs).trans (hG w hw).2.symm)

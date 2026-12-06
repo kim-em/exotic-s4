@@ -4,6 +4,7 @@ Bends and corner roundings in local framed charts (F l.601–605, 709–713).
 module
 
 public import ExoticS4.Lib.Movie.BallMovieAtlas
+import ExoticS4.Lib.Movie.BallChartMotion
 public import ExoticS4.Lib.Movie.GraphRounding
 public import ExoticS4.Lib.Movie.Germs
 public import ExoticS4.Lib.Movie.Motion
@@ -292,39 +293,6 @@ theorem exists_local_framedBendChart (F : Filling H X o c)
   exact ⟨⟨fun h => hframe.symm.trans (F.isFramedSurface.f_eq_zero _ h),
       fun h => ((hlocal _ hy.1).2 (hframe.trans h)).resolve_right hoff⟩,
     hframe, congrArg (fun p : D => p.1.2) hcoords, congrArg Prod.snd hcoords⟩
-
-/-- A diffeotopy supported inside an open chart restricts to that chart. -/
-private theorem exists_diffeotopy_restrictOpen (Λ : Diffeotopy J ∞ D)
-    (U : TopologicalSpace.Opens D) {K : Set D} (hKU : K ⊆ U)
-    (hfix : ∀ t z, z ∉ K → Λ (t, z) = z) :
-    ∃ ΛU : Diffeotopy J ∞ U, ∀ t z, (ΛU (t, z) : D) = Λ (t, (z : D)) := by
-  have hmap (t : unitInterval) (z : U) : Λ (t, (z : D)) ∈ U := by
-    by_contra hn
-    have hsame := hfix t (Λ (t, (z : D))) (fun hk => hn (hKU hk))
-    have he := congrArg (fun y => Λ.symm (t, y)) hsame
-    rw [Λ.symm_apply_mk_apply, Λ.symm_apply_mk_apply] at he
-    exact hn (he.symm ▸ z.property)
-  have hmapInv (t : unitInterval) (z : U) : Λ.symm (t, (z : D)) ∈ U := by
-    by_contra hn
-    have hsame := hfix t (Λ.symm (t, (z : D))) (fun hk => hn (hKU hk))
-    rw [Λ.apply_mk_symm_apply] at hsame
-    exact hn (hsame ▸ z.property)
-  let w (p : unitInterval × U) : unitInterval × D := (p.1, p.2.val)
-  have hw : ContMDiff ((𝓡∂ 1).prod J) ((𝓡∂ 1).prod J) ∞ w :=
-    contMDiff_fst.prodMk (contMDiff_subtypeVal.comp contMDiff_snd)
-  let φ (p : unitInterval × U) : U := ⟨Λ (w p), hmap p.1 p.2⟩
-  let ψ (p : unitInterval × U) : U := ⟨Λ.symm (w p), hmapInv p.1 p.2⟩
-  have hφ : ContMDiff ((𝓡∂ 1).prod J) J ∞ φ :=
-    (ContMDiff.subtypeVal_comp_iff U _).mp (Λ.contMDiff.comp hw)
-  have hψ : ContMDiff ((𝓡∂ 1).prod J) J ∞ ψ :=
-    (ContMDiff.subtypeVal_comp_iff U _).mp (Λ.symm.contMDiff.comp hw)
-  let d : (unitInterval × U) ≃ₘ^∞⟮(𝓡∂ 1).prod J, (𝓡∂ 1).prod J⟯ (unitInterval × U) :=
-    { toEquiv := ⟨fun p => (p.1, φ p), fun p => (p.1, ψ p),
-        fun p => Prod.ext rfl (Subtype.ext (Λ.symm_apply_mk_apply p.1 (p.2 : D))),
-        fun p => Prod.ext rfl (Subtype.ext (Λ.apply_mk_symm_apply p.1 (p.2 : D)))⟩
-      contMDiff_toFun := contMDiff_fst.prodMk hφ
-      contMDiff_invFun := contMDiff_fst.prodMk hψ }
-  exact ⟨⟨d, fun _ => rfl, fun z => Subtype.ext (Λ.apply_zero (z : D))⟩, fun _ _ => rfl⟩
 
 /-- F l.601–605, 709–713: the graph comparison extends along the inverse of
 a framed chart on an open subset of the model. The two sides, full framing,
