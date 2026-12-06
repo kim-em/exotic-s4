@@ -57,7 +57,8 @@ theorem trace_projectivePairedTransport (g : GL₂) :
 /-- For a determinant-one lift this projective action agrees with the pinned matrix
 calculation (X l.3552–3554, 3621–3627). -/
 @[simp] theorem projectivePairedTransport_toPGL (g : SpecialLinearGroup (Fin 2) k) :
-    projectivePairedTransport (SpecialLinearGroup.toPGL g) = pairedTransport g := rfl
+    projectivePairedTransport (ProjGenLinGroup.mk (SpecialLinearGroup.toGL g)) =
+      pairedTransport g := rfl
 
 section Paths
 
