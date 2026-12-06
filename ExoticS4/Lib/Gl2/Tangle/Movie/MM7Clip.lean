@@ -129,6 +129,7 @@ private theorem recut_row {C : Type} {K L : Cx (FoamCat P k C)}
     (∑ j, r.iso.hom.f i j ≫ f j) = (r.term i).iso.hom ≫ f (r.vertex i) :=
   r.matrix_comp (M := ⟨Unit, fun _ => Z⟩) (fun j _ => f j) i ()
 
+omit [Invertible (2 : R)] in
 private theorem matrix_mul_row {I J H : Type} [Fintype J]
     (A : I → J → R) (M : J → H → R) (i : I) (j₀ : J) (h : H) (c : R)
     (ha : ∀ j, A i j = Web.chi (j = j₀) * c) :

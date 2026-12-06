@@ -29,6 +29,7 @@ private theorem sum_bool_states {M : Type} [AddCommMonoid M]
   (((Equiv.boolArrowEquivProd Bool).symm.sum_comp f).symm.trans
     (Fintype.sum_prod_type _))
 
+omit [Invertible (2 : R)] in
 private theorem pigment_ratio (s : Bool) :
     (P.r s : R) ^ 2 * (((P.r (!s))⁻¹ : Rˣ) : R) ^ 2 = -1 := by
   have hs : (P.r s : R) ^ 2 = -(P.r (!s) : R) ^ 2 := by

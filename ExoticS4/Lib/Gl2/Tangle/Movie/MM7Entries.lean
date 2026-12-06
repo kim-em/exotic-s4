@@ -18,6 +18,7 @@ variable {R : Type} [CommRing R] {P : Pigments R} {k : Type}
 /-- The two circle arc colours in the actual curl presentation. -/
 def curlState (s t : Bool) : Bool → Bool := fun b => if b then t else s
 
+omit [Invertible (2 : R)] in
 private theorem transpose_insert_mul_apply {C E J : Type} [Fintype E] [DecidableEq E]
     (W : Web C E) (a : E) (M : (E → Bool) → J → R)
     (τ : Option E → Bool) (j : J) :
