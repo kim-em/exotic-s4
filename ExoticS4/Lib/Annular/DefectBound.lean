@@ -29,7 +29,7 @@ variable {A B : Type*} [Category A] [Category B] [Preadditive A] [Preadditive B]
 /-- The splice argument for injectivity in X l.4333–4336. For the shifted triangle of
 a short exact sequence, the surjectivity and injectivity hypotheses are the two
 degree-one comparisons. -/
-theorem splice_eq_zero_of_realization (L : A ⥤ B) [L.Additive] [L.CommShift ℤ]
+theorem splice_eq_zero_of_realization (L : A ⥤ B) [L.CommShift ℤ]
     [L.IsTriangulated] (T : Triangle A) (hT : T ∈ distTriang A) {W : A}
     (x : W ⟶ T.obj₃)
     (surj : Function.Surjective (L.map : (W ⟶ T.obj₂) → _))
