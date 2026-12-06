@@ -24,15 +24,23 @@ variable {k : Type} [Field k] [CharZero k]
 pants cuffs of the pin (X l.1991–1997, 2025–2028). -/
 structure InitialPageMarking {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) (pin : MatchedPin k K.bars)
     (T : ThomModel) where
+  /-- The pin uses the same bar factors as their placements in the knot-bar sphere. -/
   bar_eq : ∀ i, (pin.marking i).bar = (K.placedBar i).marked
+  /-- The three additional cuts of the four-manifold. -/
   cut : Fin 3 → Cut K.X
+  /-- The product chart on each cut face, using the regular circle and Heegaard surface. -/
   chart : ∀ i, (Circle × (pin.marking i).splitting.surface.carrier) ≃ₜ (cut i).Face
+  /-- The chart agrees with the placement of the corresponding bar product. -/
   chart_eq : ∀ i z a, (chart i (z, a)).val = (K.placedBar i).place (z,
     cast (congrArg (fun b : MarkedBarSpace K.bars i => b.space.carrier) (bar_eq i))
       ((pin.marking i).splitting.surface.incl a))
+  /-- The three face categories use the Thom model of the exterior cut. -/
   face : ∀ i, FaceTheory k K.o (cut i) T
+  /-- The adapted tangle presentations and sweep collars on these faces. -/
   geometry : ∀ i, SweepFaceGeometry (face i)
+  /-- Every sweep collar on a page corresponds to one cuff of its marked pants. -/
   cuffIndex : ∀ i, Fin (3 * (pin.marking i).genus - 3) ≃ Fin (geometry i).geometry.numCuts
+  /-- The central slice of the sweep collar is the product with the embedded cuff. -/
   cuffSlice_eq : ∀ i e, (geometry i).geometry.slice (cuffIndex i e) 0 =
     range (fun z : Circle × Circle => chart i (z.1, (pin.marking i).embeddedPants.cuff e z.2))
 
@@ -46,12 +54,18 @@ for each object identifies its actual wire intersections at every cut. -/
 structure MarkedInitialSewing (Y : SweepFaceGeometry F) (P : InitialPageMarking K pin T) where
   /-- The eleven marked slot tori placed on the actual exterior cut. -/
   slotTorus : Fin 11 → C(Circle × Circle, K.cutY.Face)
+  /-- Every sweep collar of the exterior face corresponds to one of its slots. -/
   slotIndex : Fin 11 ≃ Fin Y.geometry.numCuts
+  /-- The central slice of that collar has the carrier of the corresponding slot torus. -/
   slotSlice_eq : ∀ e, Y.geometry.slice (slotIndex e) 0 = range (slotTorus e)
+  /-- The localized dg model on the geometric generators of the four faces. -/
   localized : DGCat k
+  /-- The exterior tangle and the three page tangles assigned to a generator. -/
   presentation : localized.Obj ≃
     (Y.geometry.AdaptedPresentation × ∀ i, (P.geometry i).geometry.AdaptedPresentation)
+  /-- The positive cap coefficient on the localized generators. -/
   pos : localized.RightModule
+  /-- The negative cap coefficient on the localized generators. -/
   neg : localized.LeftModule
 
 namespace MarkedInitialSewing
