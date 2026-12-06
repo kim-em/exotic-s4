@@ -40,12 +40,16 @@ import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
 import ExoticS4.Lib.ArcGroup.Unipotent.CurrentJets
+import ExoticS4.Lib.ArcGroup.Unipotent.DeRhamContraction
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstCE
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstComparison
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstJet
 import ExoticS4.Lib.ArcGroup.Unipotent.FirstJetComparison
+import ExoticS4.Lib.ArcGroup.Unipotent.HopfDeRham
+import ExoticS4.Lib.ArcGroup.Unipotent.InvariantFormsCE
 import ExoticS4.Lib.ArcGroup.Unipotent.JetKernels
 import ExoticS4.Lib.ArcGroup.Unipotent.LowDegree
+import ExoticS4.Lib.ArcGroup.Unipotent.PolynomialDeRham
 import ExoticS4.Lib.ArcGroup.Unipotent.Restricted
 import ExoticS4.Lib.ArcGroup.Unipotent.VectorFirst
 import ExoticS4.Lib.ArcGroup.Unipotent.Weights
@@ -82,6 +86,7 @@ import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
 import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
+import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.MorseGeneration
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
@@ -406,6 +411,7 @@ import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
 import ExoticS4.Lib.Movie.OrientationContinuity
 import ExoticS4.Lib.Movie.OrientationExact
+import ExoticS4.Lib.Movie.PlanarLift
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
 import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
@@ -575,6 +581,7 @@ import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
+import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.RelativeBar
