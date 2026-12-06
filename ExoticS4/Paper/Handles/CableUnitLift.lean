@@ -5,6 +5,8 @@ module
 
 public import ExoticS4.Paper.Handles.Sewing
 public import ExoticS4.Lib.Homological.DGCat.BarProduct
+public import ExoticS4.Lib.Homological.DGCat.BarModuleFiltration
+public import ExoticS4.Lib.Strict.TraceComplex
 
 /-! # The cable unit through the all-even trace
 
@@ -76,5 +78,65 @@ def CableResolution.ofEvenBlock (unit : J.Hom R)
       (adjUnit.comp bandUnit).cone_comp_cohGE _
         ((bandUnit.cone_comp_cohGE adjUnit hBand hAdj).mono (by decide))
         (cableBlock_cofiber join hJoin hOther)⟩
+
+/-- Test a single localized counit tower, then read it in the geometric
+cable module. The signed reading is a quasi-isomorphism of left modules over
+the common coefficient category. For the regular source, the marking is
+checked on its identity at the empty cut (X l.5906–5919, 5975–6010). -/
+def CableResolution.ofCounitFiltration {A : C.LeftModule} (a : C.Obj)
+    (x : (R.obj a).V) (hx : (R.obj a).d x = 0) (hxdeg : x ∈ (R.obj a).deg 0 0)
+    (F : A.Filtration) (read : A.Hom R) (hread : ∀ b, (read.app b).QuasiIso)
+    (hLayer : ∀ n, (F.layer n).HasRelativeBound 0)
+    (u₀ : (C.yoneda a).Hom (F.stage 0))
+    (h₀ : (DGCat.LeftModule.cone u₀).HasRelativeBound 0)
+    (mark : (read.app a).f (((F.incl 0).app a).f ((u₀.app a).f (C.id a))) = x) :
+    CableResolution (R.ofElement a x hx hxdeg) where
+  targetLayer := F.layer
+  target_layer_bound := hLayer
+  target_filtration T hT := by
+    let r := DGCat.barMap T read
+    let H := (F.test T).postcompose r (DGCat.barMap_quasiIso T read hread)
+    refine ⟨H, ⟨_, Hom.id _, Hom.id _, (Hom.id _).quasiIso_of_bijective Function.bijective_id,
+      (Hom.id _).quasiIso_of_bijective Function.bijective_id⟩, F.test_layer T,
+      DGCat.barMap T u₀, ?_, CohGE.of_injective _ (DGCat.leftBarCone_quasiIso T u₀).1 (h₀ T hT)⟩
+    apply Hom.ext
+    apply LinearMap.ext
+    intro y
+    change r.f ((DGCat.barMap T (F.incl 0)).f ((DGCat.barMap T u₀).f y)) = _
+    rw [DGCat.barMap_f, DGCat.barMap_f, DGCat.barMapV_comp, DGCat.barMap_f, DGCat.barMapV_comp]
+    apply DGCat.barMapV_congr
+    intro b f
+    have h := u₀.app_actL a b f (C.id a)
+    change (u₀.app b).f (C.compL a a b f (C.id a)) =
+      (F.stage 0).actL a b f ((u₀.app a).f (C.id a)) at h
+    rw [C.compL_id] at h
+    exact (congrArg (fun v => (read.app b).f (((F.incl 0).app b).f v)) h).trans
+      ((congrArg (read.app b).f ((F.incl 0).app_actL a b f _)).trans
+        ((read.app_actL a b f _).trans (congrArg (R.actL a b f) mark)))
+
+/-- The localized geometric input for the pointed cable counit
+(X l.5906–5919, 5975–6010). The signed reading uses the common leg action
+on the normalized counit model and on the actual cable. -/
+structure CableCounit (R : C.LeftModule) (a : C.Obj) (x : (R.obj a).V) where
+  /-- The coefficient module of the resolved twisted trace. -/
+  model : C.LeftModule
+  /-- The module tower of normalized counit skeleta. -/
+  filtration : model.Filtration
+  /-- The localized, signed comparison to the actual cable module. -/
+  read : model.Hom R
+  read_quasiIso : ∀ b, (read.app b).QuasiIso
+  layer_bound : ∀ n, (filtration.layer n).HasRelativeBound 0
+  /-- The stage-zero unit through the band trace and the all-even summand. -/
+  unit : (C.yoneda a).Hom (filtration.stage 0)
+  unit_cofiber_bound : (DGCat.LeftModule.cone unit).HasRelativeBound 0
+  mark : (read.app a).f (((filtration.incl 0).app a).f ((unit.app a).f (C.id a))) = x
+
+/-- The chain-level marked counit data give the pointed tested resolution
+used in Proposition 9.3 (X l.5994–6010). -/
+def CableCounit.resolution {a : C.Obj} {x : (R.obj a).V} (B : CableCounit R a x)
+    (hx : (R.obj a).d x = 0) (hxdeg : x ∈ (R.obj a).deg 0 0) :
+    CableResolution (R.ofElement a x hx hxdeg) :=
+  CableResolution.ofCounitFiltration a x hx hxdeg B.filtration B.read B.read_quasiIso
+    B.layer_bound B.unit B.unit_cofiber_bound B.mark
 
 end ExoticS4.Handles
