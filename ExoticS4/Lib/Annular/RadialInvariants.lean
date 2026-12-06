@@ -1,6 +1,8 @@
 module
 
 public import ExoticS4.Lib.Annular.RadialBoundary
+public import Mathlib.CategoryTheory.Generator.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InnerAut
 
 /-!
@@ -86,6 +88,26 @@ theorem RadialBoundaryGeometry.weightOne_fixed_eq_zero [CharZero k]
   apply R.adjoint.injective
   rw [map_zero]
   exact Subtype.ext (hr.symm.trans (by simp [hr0]))
+
+/-- A detected adjoint inclusion exhausts a rational constant-group coefficient if
+every balanced power satisfies the outer-mark multiplicity bound and those powers
+separate morphisms (X 4454–4467, 4721–4745). Only the test spaces need be finite. -/
+theorem isIso_of_power_multiplicity_bound
+    {A M : ComoduleCat.{0, 0, 0} k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)}
+    (i : A ⟶ M) [Mono i] (T : ℕ → ComoduleCat k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))
+    (separates : (ObjectProperty.ofObj T).IsSeparating)
+    (finite : ∀ e, Module.Finite k (T e ⟶ M))
+    (bound : ∀ e, Module.finrank k (T e ⟶ M) ≤ Module.finrank k (T e ⟶ A)) : IsIso i := by
+  apply separates.isDetecting i
+  rintro _ ⟨e⟩ f
+  let post := Linear.rightComp k (T e) i
+  have inj : Function.Injective post := fun _ _ h => (cancel_mono i).mp h
+  have : Module.Finite k (T e ⟶ M) := finite e
+  have onto : Function.Surjective post := LinearMap.range_eq_top.mp
+    (Submodule.eq_top_of_finrank_eq ((Submodule.finrank_le _).antisymm
+      ((bound e).trans_eq (LinearMap.finrank_range_of_inj inj).symm)))
+  obtain ⟨g, hg⟩ := onto f
+  exact ⟨g, hg, fun t ht => inj (ht.trans hg.symm)⟩
 
 /-- The same vanishing on the actual realization defect, for vectors whose
 image under the unit-triangle map has rotation weight one (X 4738–4745). -/

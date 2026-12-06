@@ -447,6 +447,52 @@ theorem FlagFamily.ae_regularProjectionTies (A : FlagFamily M)
         A.core (fun s p => b (e (s, A.embed s p)) ≠ 0) d :=
   (A.ae_regularProjectionTiesWithTangents e hb).mono fun _ h => h.toRegularProjectionTies
 
+/-- A further full-measure coefficient test can be imposed on the very same
+relative embedding as the countable jet and projection tests (F l.587–601). -/
+theorem FlagFamily.exists_relative_family_regularProjectionTiesWithTangents_and
+    {I : Type*} [Countable I] (A : FlagFamily M) {r : ℕ} (C : I → FlagJetChart ι r d 3)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {W : Set (ℝ × FlagAmbientSpace)}
+    (ho : IsOpen W) (hc : IsCompact (closure W)) (hend : closure W ⊆ Ioo (0 : ℝ) 1 ×ˢ univ)
+    (hW : ∀ i, ∀ p ∈ (C i).domain, ∀ j, e.symm ((C i).centers p.1 j) ∈ W)
+    (hR : ∀ i, (C i).RegularEquation)
+    (extra : (E → ℝ) → P → Prop)
+    (he : ∀ b, ContDiff ℝ ∞ b → support (b ∘ e) = W → ∀ᵐ a ∂Measure.addHaar, extra b a)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (b : E → ℝ) (a : P) (A' : FlagFamily M), extra b a ∧
+      (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+      RegularProjectionTiesWithTangents A'.projection A'.core (fun s p => (s, A.embed s p) ∈ W) d ∧
+      (∀ s p, (s, A.embed s p) ∉ W →
+        mvfderiv 𝓘(ℝ, FlagSourcePlane) (A'.projection s) p =
+          mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p) ∧
+      (∀ k ≤ 5, ∀ z, ‖iteratedFDeriv ℝ k (projectedPolynomialMotion e b a) z‖ < ε) ∧
+      A'.core = A.core ∧
+      (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
+      (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
+  let test b := {a : P | extra b a ∧
+    (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
+    RegularProjectionTiesWithTangents (fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
+      A.core (fun s p => (s, A.embed s p) ∈ W) d ∧
+    ∀ s p, (s, A.embed s p) ∉ W →
+      mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
+        (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) p =
+        mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p}
+  have good b (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W)
+      (flat : ∀ q ∉ W, ∀ n : ℕ, SameJetAt ℝ n q (b ∘ e) (fun _ => 0)) : ∀ᵐ a ∂Measure.addHaar,
+      a ∈ test b :=
+    ((he b hb hs).and ((FlagJetChart.ae_regular_atlas C e hb hs hW hR).and
+      (show ∀ᵐ a : P ∂Measure.addHaar, _ from by
+        simpa only [← hs, mem_support, comp_apply] using
+          A.ae_regularProjectionTiesWithTangents (d := d) e hb))).mono fun a h =>
+      ⟨h.1, h.2.1, h.2.2, fun s p hp => A.frozen_projected_derivative e hb a (flat _ hp 1)⟩
+  obtain ⟨b, a, A', h, geom⟩ := A.exists_relative_polynomial_family e ho hc hend test
+    good hε
+  have eqn : A'.projection = fun s p =>
+      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1 :=
+    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
+  exact ⟨b, a, A', h.1, h.2.1, eqn.symm ▸ geom.2.1.symm ▸ h.2.2.1, eqn.symm ▸ h.2.2.2, geom⟩
+
 /-- The countable jet atlas and all coordinate-partition tests hold on one
 displaced embedding. Each actual value test is derived from source charts;
 only the extra atlas uses the supplied independent-jet ranks (F l.587–601). -/
@@ -466,29 +512,11 @@ theorem FlagFamily.exists_relative_family_regularProjectionTiesWithTangents
       A'.core = A.core ∧
       (∀ s p, A'.embed s p = A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)) ∧
       (∀ s p, (s, A.embed s p) ∉ W → A'.embed s p = A.embed s p) ∧
-      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s := by
-  let test b := {a : P | (∀ i, IsRegularParameterOn ((C i).family b) ((C i).familyDomain b) 0 a) ∧
-    RegularProjectionTiesWithTangents (fun s p =>
-      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1)
-      A.core (fun s p => (s, A.embed s p) ∈ W) d ∧
-    ∀ s p, (s, A.embed s p) ∉ W →
-      mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
-        (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) p =
-        mvfderiv 𝓘(ℝ, FlagSourcePlane) (A.projection s) p}
-  have good b (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = W)
-      (flat : ∀ q ∉ W, ∀ n : ℕ, SameJetAt ℝ n q (b ∘ e) (fun _ => 0)) : ∀ᵐ a ∂Measure.addHaar,
-      a ∈ test b :=
-    ((FlagJetChart.ae_regular_atlas C e hb hs hW hR).and
-      (show ∀ᵐ a : P ∂Measure.addHaar, _ from by
-        simpa only [← hs, mem_support, comp_apply] using
-          A.ae_regularProjectionTiesWithTangents (d := d) e hb)).mono fun a h =>
-      ⟨h.1, h.2, fun s p hp => A.frozen_projected_derivative e hb a (flat _ hp 1)⟩
-  obtain ⟨b, a, A', h, geom⟩ := A.exists_relative_polynomial_family e ho hc hend test
-    good hε
-  have eqn : A'.projection = fun s p =>
-      (A.embed s p + projectedPolynomialMotion e b a (s, A.embed s p)).1 :=
-    funext fun s => funext fun p => congrArg Prod.fst (geom.2.2.1 s p)
-  exact ⟨b, a, A', h.1, eqn.symm ▸ geom.2.1.symm ▸ h.2.1, eqn.symm ▸ h.2.2, geom⟩
+      ∃ T : Set ℝ, IsOpen T ∧ 0 ∈ T ∧ 1 ∈ T ∧ ∀ s ∈ T, A'.embed s = A.embed s :=
+  let ⟨b, a, A', _, h⟩ := A.exists_relative_family_regularProjectionTiesWithTangents_and
+    C e ho hc hend hW hR (fun _ _ => True)
+    (fun _ _ _ => Filter.Eventually.of_forall fun _ => trivial) hε
+  ⟨b, a, A', h⟩
 
 /-- The countable jet atlas and all coordinate-partition tests hold on one
 displaced embedding. Each actual value test is derived from source charts;

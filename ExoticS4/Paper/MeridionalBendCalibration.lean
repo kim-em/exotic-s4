@@ -77,8 +77,7 @@ theorem RoundedMovies.reads_of_snake
       adj.counit.app web = openCoord (M.disk i)) :
     M.Reads (G.marking.evaluator.bend a b).toLinearMap :=
   fun i => (closedCoord.injective ((cup i).trans
-    ((congrArg (adj.homEquiv vac web) (cap i).symm).trans
-      ((adj.homEquiv vac web).apply_symm_apply _)))).trans (G.marking.ball_eq _)
+    ((adj.eq_unit_comp_map_iff _ _).mpr (cap i)).symm)).trans (G.marking.ball_eq _)
 
 /-- A signed geometric marking refines the raw evaluator by identifying its
 bend with ball evaluation on independently presented open movies (F 1294–1302). -/
