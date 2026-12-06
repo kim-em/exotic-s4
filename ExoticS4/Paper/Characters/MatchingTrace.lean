@@ -27,7 +27,7 @@ private theorem eval_ne_zero_of_dvd {s : L} {p q : L[X]} (h : p ∣ q) (hq : q.e
 noncomputable def constAt (s : L) : L →+* regularSubring s :=
   RatFunc.C.codRestrict _ (fun a ↦ by simp)
 
-@[simp] theorem specialize_constAt (s a : L) : regularEval s (constAt s a) = a := by
+theorem specialize_constAt (s a : L) : regularEval s (constAt s a) = a := by
   exact RatFunc.eval_C (RingHom.id L) s
 
 theorem coe_ne_zero_of_specialize {s : L} {f : regularSubring s} (h : regularEval s f ≠ 0) :
