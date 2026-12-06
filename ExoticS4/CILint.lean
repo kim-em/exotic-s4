@@ -104,6 +104,7 @@ import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
 import ExoticS4.Lib.Gl2.Tangle.CxCancelEntries
+import ExoticS4.Lib.Gl2.Tangle.CxCone
 import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
 import ExoticS4.Lib.Gl2.Tangle.CxDG
 import ExoticS4.Lib.Gl2.Tangle.CxDual
@@ -115,6 +116,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
+import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
@@ -232,6 +234,8 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSchurCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSecondPivot
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedEdges
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedMiddlePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
@@ -521,6 +525,8 @@ import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
 import ExoticS4.Lib.Movie.MM9Endpoints
+import ExoticS4.Lib.Movie.MorseModel
+import ExoticS4.Lib.Movie.MorseModelEndpoints
 import ExoticS4.Lib.Movie.MorseRealization
 import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion
@@ -545,6 +551,7 @@ import ExoticS4.Lib.Movie.ProjectionMultisheet
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
+import ExoticS4.Lib.Movie.RegularFillingSlab
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabExistence
 import ExoticS4.Lib.Movie.RegularSlabs
@@ -615,6 +622,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
 import ExoticS4.Lib.Strict.TorusBandAcceptance
@@ -721,6 +729,7 @@ import ExoticS4.Paper.Manifold.PathSquare
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarTorus
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
