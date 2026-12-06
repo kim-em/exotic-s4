@@ -770,6 +770,7 @@ import ExoticS4.Lib.Movie.FiniteModelCover
 import ExoticS4.Lib.Movie.FiniteModelReading
 import ExoticS4.Lib.Movie.FixedBoundaryCut
 import ExoticS4.Lib.Movie.FlagAdaptedSource
+import ExoticS4.Lib.Movie.FlagAtlasTransversality
 import ExoticS4.Lib.Movie.FlagBraidSourceCharts
 import ExoticS4.Lib.Movie.FlagBranchReduction
 import ExoticS4.Lib.Movie.FlagChange
@@ -859,6 +860,8 @@ import ExoticS4.Lib.Movie.MM8GeometricIncidence
 import ExoticS4.Lib.Movie.MM8HeightExclusion
 import ExoticS4.Lib.Movie.MM8HorizontalAvoidance
 import ExoticS4.Lib.Movie.MM8MixedMorseCoordinates
+import ExoticS4.Lib.Movie.MM8SeparateSheet
+import ExoticS4.Lib.Movie.MM8WhitneyMinor
 import ExoticS4.Lib.Movie.MM9Endpoints
 import ExoticS4.Lib.Movie.MM9HeightExclusion
 import ExoticS4.Lib.Movie.MarkedBoundaryMate
@@ -1118,10 +1121,13 @@ import ExoticS4.Paper.Characters.MatchedCoordinateRing
 import ExoticS4.Paper.Characters.MatchedPoint
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.MatchingFamily
+import ExoticS4.Paper.Characters.MatchingInvariantOrders
 import ExoticS4.Paper.Characters.MatchingLaurent
 import ExoticS4.Paper.Characters.MatchingPullback
 import ExoticS4.Paper.Characters.MatchingSpreading
+import ExoticS4.Paper.Characters.MixedDerivation
 import ExoticS4.Paper.Characters.PeripheralSpecialization
+import ExoticS4.Paper.Characters.PinCurveCount
 import ExoticS4.Paper.Characters.PinPoint
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.QuadraticBranch
@@ -1429,6 +1435,7 @@ import ExoticS4.Spikes.GlobalAnnularHeart
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
+import ExoticS4.Spikes.KnotCapCocone
 import ExoticS4.Spikes.LiftedRoundingBirth
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.MM13Overpass
