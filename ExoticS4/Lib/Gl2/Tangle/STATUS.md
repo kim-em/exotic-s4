@@ -56,10 +56,10 @@ are the frozen endpoints in `blueprint/blueprint-movies.md`, F l.1272–1283.
 
 | File | Proved in the presented shaded model | Still open |
 |---|---|---|
-| `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Full local Hom certificate and geometric oriented variants. |
-| `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Full local Hom certificate and geometric oriented variants. |
-| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | Full local Hom certificate, ETW dictionary and geometric variants. |
-| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | Full local Hom certificate, ETW dictionary and geometric variants. |
+| `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Signed geometric oriented variants. |
+| `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Signed geometric oriented variants. |
+| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | ETW dictionary and geometric variants. |
+| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | ETW dictionary and geometric variants. |
 | `Movie/MM5.lean` | Both uniform-sign braid words have explicit R3/inverse clips and stationary clips as formal movies. | No evaluator is constructed. #184 deloops each individual cube but does not supply R3 maps between words. Await k4r3/rmaps; mixed signs, geometric variants and the full certificate remain open. |
 
 Parallel MM3/MM4 now use the actual shared `ReidemeisterEvent` constructors and
@@ -73,11 +73,9 @@ the actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses th
 homotopy equivalences, not an existence witness. Both the round-trip and stationary
 MM2/MM4 clips test to coefficient `1` after the same cancellation. The round-trip
 coefficient is proved
-nonzero when `R` is nontrivial. `CrossinglessCertificateTarget` and each MM1–MM4
-`CertificateTarget` explicitly state the **unconstructed** `k`-valued `SimpleLocalHom`
-with identity generator: its spanning bound and scalar functional have not been supplied.
-Thus these rows remain partial even though the displayed Type I comparisons are proved.
-The normal-form work in #191 is a possible route, not an assumption used by these proofs.
+nonzero when `R` is nontrivial. Each MM1–MM4 `CertificateTarget` asks for a
+`SimpleLocalHom` with identity generator on the reduced complex. The integral
+versions now follow from the generated-lattice bounds of #323.
 
 There are no new sorries, axioms, or assumptions in the proved comparisons. The ETW
 simple-resolution normalization dictionary, geometric blue-orientation/framing templates,
@@ -85,7 +83,7 @@ and all required placements remain separate. Bar-Natan's general Section 8.3 res
 up to sign; these particular named shaded round trips are checked against **positive**
 identity. No discrepancy with F l.1272–1283 or Bar-Natan's Type I argument was found.
 
-### Type I quantum offsets and the two remaining Hom bounds (#265)
+### Type I quantum offsets and integral Hom certificates
 
 `Movie/Framing.lean` proves `shiftHomEquiv` on the actual generated foam lattice,
 transports the entire `SimpleLocalHom` in both directions, and proves that an
@@ -106,12 +104,11 @@ The four old `CertificateTarget`s reduce to exactly two base obligations:
 * MM1 and MM2: `CrossinglessCertificateTarget FoamCat.curlStrand`, without a shift.
 * MM3 and MM4, both alignments: `CrossinglessCertificateTarget FoamCat.swapArcs`.
 
-Neither bound is proved here. The mmtools #256 empty-web certificate over `R`
-is a different endpoint and coefficient ring; it cannot discharge either target.
-The generated foam Hom calculation remains mmtools-owned; #265 reuses the merged
-#227 certificate constructor and #222 placement infrastructure rather than
-rebuilding their endpoint or foam-Hom files. The local handoff is
-`~/spc4-work/mmA-mmtools-rendezvous.md`.
+#323 proves both bounds on the generated foam lattice.
+`TypeI.mm1_integral_certificate` through `TypeI.mm4_integral_certificate` discharge
+the four targets over ℤ. `TypeI.integral_coefficients` descends both previously
+computed coefficients to +1 in the integral coordinate for each of the eight
+clips.
 
 After #256 merged, `Movie/TypeIBent.lean` directly reuses its `Bent.bigon`,
 `homReduction` and `toCommonStrand` APIs for the actual MM4 removal/insertion
@@ -126,8 +123,9 @@ Full blue-oriented, rotated/reflected and mirrored geometric templates remain
 open under `blueprint/blueprint-movies.md` §6. A common quantum offset is not a
 proof of those variants. Agreement with ETW's individual normalization also
 remains unproved; it is not an extra prerequisite if all required shaded variants
-are instead proved directly with scalar `+1`. Thus MM1–MM4 remain partial. R3
-matrices remain pending in #258, so MM5 stays blocked. MM6–MM15 are already
+are instead proved directly with scalar `+1`. The MM1–MM4 integral certificates
+are complete for the presented clips. R3 matrices remain pending in #258, so
+MM5 stays blocked. MM6–MM15 are already
 claimed by mmB/mmC; no overlapping row was taken. No contradiction with F
 l.1272–1283 or Bar-Natan §8.3 was found in this continuation.
 
@@ -725,6 +723,18 @@ unshifted R1 maps of a common framed tangle. Identifying the oriented MWW
 foams with these shaded dots and realizing the geometric sweep clips remain
 open. No discrepancy with MWW lines 505–533 was found.
 
+`SweepAround/R3Support.lean` checks the existing positive Gaussian RIII representative
+against MWW (3.3) and Lemma 3.12. In the front `212 → 121` clip the external crossings
+are the first two at the source and the last two at the target. Its actual `010 → 100`
+entry is nonzero over any nontrivial coefficient ring, and its external degree drops
+from `-1` to `-2`. The chain equation at source `000` forces this entry since the
+Gaussian map kills `000`, the `100 → 100` component is zero, and the remaining
+`000 → 001 → 100` path is a nonzero saddle followed by the retained cylinder.
+MWW proves filtration for its specialized `y = 0` maps (lines 672–683 of
+`k7-mww.txt`). The companion mixed-sign source for this clip is `212` with signs
+`--+`, and its sweep representative and comparison remain open. The obstruction
+uses the explicit Gaussian maps and has no `sorryAx` dependency.
+
 **K.7 is still open.** Missing: a marked oriented framed 1–1-tangle and its two realized
 closures; actual R1/R2/R3 clips and reversed clips of MWW (3.1) with framing corrections;
 RIII external-filtration monotonicity and agreement of its filtration-preserving components;
@@ -802,10 +812,8 @@ includes an explicit stationary identification of the successor table after two 
 All event matrices are defined from the existing foams; none is supplied as an arbitrary map.
 The comparison is by exact matrix equality, which is stronger than homotopy. The two
 constant-pigment coefficients are +1 before specialization, and homotopies extend through
-all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s, and all four reduced maps
-are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
-template is constructed here; K.4.MM11 remains partial under the ledger's
-complete local-certificate requirements.
+all `DiagramContext`s. Both directions supply explicit `LocalHomReduction`s, and all
+four reduced maps are exactly +identity.
 
 Both MM11 coefficient tests now descend through homotopy. With faithful coefficient
 scalars, each clip has a unique scalar relative to its stationary cylinder, and that
@@ -818,8 +826,11 @@ identity-generator `CrossinglessCertificateTarget` is false for `X.circleObject`
 whenever `X` has an admissible state and `R` is nontrivial. The Hom request for MM11
 must concern the interval in the support disc, not its unrestricted exterior `X`.
 This agrees with Bar-Natan Lemma 8.6 (shared text lines 1765–1767), which explicitly
-excludes closed components. The pending integral matching normal form is #234;
-#270 owns the bridge and bent endpoints. Neither supplies the oriented template yet.
+excludes closed components. `Movie/MM11Certificate.lean` uses #323 to construct a
+`SimpleLocalHom` on that interval at every common quantum shift. Both clips in both
+time directions have integral coordinate +1. Its `framed_comparison` takes the two
+signed transport equations from the red-completion evaluator described in R10c as
+explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
 `Movie/MM12Certificate.lean` recuts both signed closed crossings to the actual MM12
 diagrams. The computed cylinders use the same arc relabelling at both resolutions
@@ -1202,3 +1213,24 @@ adapters are the next increment. General matching-to-matching integrality in
 all quantum degrees, the reduced matching category equivalence and the dg
 comparison remain open in this increment. No new sorry or rank assumption is
 introduced. No discrepancy was found in F lines 1201–1232.
+
+
+## Uniform-sign R3 assembled; negative primitive normalization (rmaps, #404/#381)
+
+`Reidemeister/Three.lean` now proves `reidemeisterThree` without a sorry by selecting the
+actual positive (#370) and negative (#365) Gaussian equivalences. Its foundational diagram
+definitions moved to `ThreeBasic.lean`, preserving the public names. Both signs have actual
+forward/backward `ReidemeisterEvent` maps, contextual inverse homotopies and time reversal.
+`Movie/MM5Uniform.lean` proves both fixed uniform-sign MM5 inverse comparisons in every
+presented exterior. These results supersede earlier pending-R3 notices above.
+
+`ThreeNegativeOrientedEntries.lean` derives the actual all-oriented entries of both negative
+maps using uniqueness of the intermediate degree-zero term and the proved Gaussian map
+entries. `ThreeNegativeNormalization.lean` proves both exact `R3Input` primitive entries are
+the identity foam, hence both tested coefficients are +1 for every boundary colouring.
+`negative_orientedNormalization` supplies the negative uniform input requested in #269;
+it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
+
+The other five signed primitive normalization inputs, mixed-sign maps, geometric
+blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
+separate obligations. No discrepancy was found in F lines 1272–1283.
