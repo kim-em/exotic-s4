@@ -14,7 +14,7 @@ in degree 0 and vanishes in positive degrees.
 | Constant groups `SL₂`, `PGL₂` have no higher cohomology in char 0 | `Basic.lean` |
 | Group functor `J^g`, `constDetSubgroup`, `scalarTorus` | `Jg.lean` |
 | Skeleton field `AnnularTheory.lemma_7_9` uses the genuine cohomology | `Paper/Annular.lean` |
-| Step A prerequisites: comparison of the two Hochschild complexes, cofree and injective acyclicity, induction from linearly reductive subgroups | `Reduction/` (see its `STATUS.md`) |
+| Step A: Shapiro's lemma for comodule cohomology and chain homotopy equivalence / quasi-isomorphism from `cochainComplex k O(L⁺G) k` to constant-group-invariant Hochschild cochains `(O(K₁)^{⊗•})^G` (`arcStepAHomotopyEquiv`, `arcStepACohomologyIso`, plus `SL₂` and `PGL₂` in char 0) | `Reduction/` (see its `STATUS.md`) |
 | Step C: `relativeCurrentCohomologyVanishes : RelativeCurrentCohomologyVanishes k` for `k` a field of characteristic zero | `CurrentCohomology.lean` (statement), `RelativeVanishing.lean` (proof) |
 | Codifferential `∂` of a cobracket; the cobracket of `𝔰𝔩₂[u]` | `Codifferential.lean`, `Cobracket.lean` |
 
@@ -132,13 +132,10 @@ The steps:
    `exists_relativeCochain_d_eq` (a relative cocycle `ω` of degree `n + 1` is
    `d (½ ∂ (weightInv 0 ω))`), and `relativeCurrentCohomologyVanishes`.
 
-Step C is complete. Step A has checked cofree/injective coefficient acyclicity and
-acyclicity of induction from linearly reductive subgroups in `Reduction/` (see `Reduction/STATUS.md`); the Shapiro
-comparison with actual Hochschild cochains and concrete kernel identifications are still open.
-`Reduction/Homogeneous.lean` constructs an exact equivariant homogeneous resolution for an
-abstract comodule algebra; `Reduction/Shapiro.lean` proves Shapiro for fixed complexes of injective
-resolutions under an explicit exact-induction hypothesis. Neither instantiates the arc kernel.
-Step B is being developed separately by arcB.
+Steps A and C are complete (`Reduction/KernelCochains.lean` proves `arcStepAHomotopyEquiv`,
+`arcStepA_quasiIso`, and `arcStepACohomologyIso`, plus Shapiro's lemma on actual comodule
+cohomology in `Reduction/Shapiro.lean`; see `Reduction/STATUS.md`).
+Step B and weightwise stabilization are being developed separately in `Unipotent/` by arcB.
 
 ## What steps A and B must deliver, given step C as proved
 

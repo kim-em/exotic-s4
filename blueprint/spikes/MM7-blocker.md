@@ -58,3 +58,35 @@ No false statement in the paper was found. Bar-Natan's text lines 1279–1290 re
 The added Lean declarations have no admissions, `axiom`, or `native_decide`. The positive MM7 movie, its coefficient-one calculation, geometric recuts, and any needed orientation/mirror dictionary remain unproved. The result of this spike is the checked syntax obstruction and this exact delivery target, not a new assumed movie theorem.
 
 Validation: the module passed `lake env lean`; full `nice -n 10 lake build` completed successfully (23959 jobs), and `nice -n 10 lake lint` passed. `#print axioms no_unrecut_mm7` reports only `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
+
+## Follow-up #312: finite candidate cut data, not a completed clip
+
+`Movie/MM7Recut.lean` now gives a concrete finite candidate for the earlier missing
+data. Take `K = positiveStrand.complex`, `H1 = hole`, `n1 = 0`,
+`H2 = MM7Recut.secondExterior`, `n2 = 1`, `H3 = Bent.exterior false`, `n3 = 1`.
+The candidate e0 is the identity. The final equality and constructed e3 are proved
+in `final_complex` / `e3`.
+
+`secondPerm` is the three-cycle on the positive crossing's two cuts and the
+retained cut of the negative R1 strand. `secondEnd` retains the positive
+crossing's true arc. `returningRecut i n` subdivides the first curl's true arc
+twice and applies `returningArcLabels`. `first_vertex`, `second_vertex` and
+`returning_web` identify **actual** first/second-source resolution objects,
+including their common +1 offset. `nested_eq_bent` / `e2_vertex` identify all
+second-target vertices with the retained-left-cut antiparallel bigon. No
+arbitrary chain isomorphism is used for any of these finite identifications.
+
+The remaining algebraic assembly is now concrete: use the first/second vertex
+equalities around `returningRecut` to define e1's blocks, and `e2_vertex` for
+e2's blocks; prove their `CubeRecut.edge` squares against the actual signed
+differentials. `RecutSaddle.lean` / `RecutCrossing.lean` prove the general
+subdivision-tail and actual crossing squares that this assembly can reuse.
+Neither e1/e2 chain isomorphism nor the R1/R1/R2 composite's two reduced entries
+is asserted here. The #269 comparison test is therefore still unapplied.
+
+This candidate is also not a geometric orientation/framing dictionary. The
+actual planar embedding, chosen path, protected ends and full framing must
+still be constructed and retained under `PlanarRecut`'s independent GM witness.
+#312 implements that adapter, not an instance of geometric `LocalTemplates`.
+The MM1–MM15 presentation audit is in `Tangle/STATUS.md`. MM9's common
+three-crossing overlap remains unconstructed. MM7 and MM9 are not DONE.

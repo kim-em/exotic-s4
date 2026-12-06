@@ -1,8 +1,9 @@
-# Step A of X Lemma 7.9: acyclic coefficients
+# Step A of X Lemma 7.9: reduction to constant-group-invariant kernel cochains
 
-This directory is arcA's step-A work for ledger III.10 (X lines 4830–4913).
-It does not prove step A or Lemma 7.9. Step B remains in `../Unipotent/` (arcB,
-PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
+This directory completes arcA's step-A reduction for ledger III.10 (X lines
+4830–4913). Full Lemma 7.9 is not proved here: Step B remains in `../Unipotent/`
+(arcB) and weightwise stabilization remains to connect with Step C, which is
+already proved in `../RelativeVanishing.lean`.
 
 ## Proved
 
@@ -72,35 +73,57 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   algebra. Restriction to the kernel is ordinary translation (including equality
   of algebra coactions with the Hopf comultiplication); restriction to the section
   is inverse conjugation. No quotient-space representability theorem is assumed.
+* `CoordinateShear.lean`: constructs the 2-factor right tensor shear
+  `rightShearEquiv` (`a ⊗ b ↦ Δ(a) * (1 ⊗ b)`) on any commutative Hopf algebra,
+  the signed tensor reversal `revEquiv` from right-associated `Amitsur.cochain`
+  to left-associated `Cohomology.cochains`, and the all-degree consecutive-ratio
+  shear `shearEquiv` (`termShearEquiv`), together with their equivariance theorems.
+* `SplitInduced.lean`: for any split coordinate Hopf morphism `f : D ⟶ B`,
+  `s : B ⟶ D` (`f ≫ s = 𝟙 D`), constructs the normalized kernel projection
+  `kernelProj`, proves the semidirect factorization `mul_section_kernelProj_comul`,
+  and establishes `splitInducedIso : (Corestrict f M) ⊗ A ≅ Ind_s M` via Frobenius
+  reciprocity. Combining with equivariance of `rightShearEquiv` yields
+  `termShearIso`, `termInducedIso` (identifying every homogeneous term as
+  `Ind_s (kernelCochainTerm n)`), and `term_injective_of_linearlyReductive`.
 * `KernelResolution.lean`: instantiates this with the actual arc Hopf algebra.
   The represented points are proved isomorphic to the ordinary first congruence
   subgroup over every test algebra. It defines both the arc-group coaction and
   the constant-group conjugation coaction, including its algebra map.
-  `arcKernelComplex` and `arcKernelAugmentation` instantiate the existing
-  homogeneous resolution; `arcKernelAugmentation_quasiIso` proves exactness in
-  rational arc-group comodules over a field, before taking invariants. This
-  result does **not** assert that its terms are injective.
+  `arcKernelComplex` and `arcKernelAugmentation` instantiate the homogeneous
+  resolution with exactness `arcKernelAugmentation_quasiIso` in rational
+  arc-group comodules over a field. `arcKernelTermInducedIso` identifies every
+  term as cotensor induction from the constant group; when `H` is linearly
+  reductive, `arcKernelTerm_injective` proves termwise injectivity,
+  `arcKernelInjectiveResolution` packages `arcKernelComplex` as a genuine
+  `InjectiveResolution`, and `arcFixedHochschildComparison` gives a homotopy
+  equivalence between the fixed homogeneous arc-kernel complex and the actual
+  trivial-coefficient Hochschild complex of the arc group.
+
+* `KernelCochains.lean`: proves `termShearEquiv_comp_differential`, showing
+  that `CoordinateShear.termShearEquiv` intertwines `Amitsur.differential A k n`
+  with `Standard.augLinear k A k (n + 1)` on the nose. Deduces `D`-equivariance
+  of `Comodule.Cohomology.d k (SplitKernel.kernel f) k n` under conjugation,
+  assembling `kernelCochainComplex` (`arcKernelCochainComplex`, whose underlying
+  `ModuleCat k` complex is isomorphic to `Comodule.Cohomology.cochainComplex` of
+  `arcKernelHopfAlgebra k H` via `forgetArcKernelCochainComplexIso`), and proves
+  the cochain-complex isomorphism `fixedHomogeneousIso` (`arcFixedHomogeneousIso`)
+  identifying the arc-group-fixed homogeneous complex (including its differential)
+  with the constant-group-fixed subcomplex `(O(K₁)^{⊗•})^G`. Composing with
+  `arcFixedHochschildComparison` yields Step A: `arcStepAHomotopyEquiv`,
+  `arcStepA_quasiIso`, and `arcStepACohomologyIso` for any linearly reductive
+  constant group `Spec H`, plus `[CharZero k]` specializations
+  `sl2ArcStepAHomotopyEquiv` / `sl2ArcStepACohomologyIso` and
+  `pgl2ArcStepAHomotopyEquiv` / `pgl2ArcStepACohomologyIso`.
 
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
-## Still required
-
-1. Identify the concrete terms of `arcKernelComplex` as inductions from the
-   constant group, then use `term_injective_of_induced` and
-   `fixedHochschildComparison`. The kernel Hopf algebra, both coactions,
-   invariant unit, and exact augmented homogeneous complex are now constructed;
-   termwise injectivity remains open.
-2. Identify its actual fixed homogeneous complex with the kernel-invariant
-   inhomogeneous cochains `(O(K₁)^{⊗•})^G`, including the differential, to obtain
-   step A. The translation/conjugation restrictions above supply the concrete
-   action conventions; they do not yet supply the all-degree tensor-coordinate
-   change or the resulting isomorphism of complexes.
+## Scope and remaining Lemma 7.9 steps
 
 The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
-this directory implements the alternative characteristic-zero algebraic route
-explained in `../STATUS.md`. No error in the paper was established. The weightwise
-stabilization at X lines 4892–4901 remains necessary and is not replaced by these
-resolution results. No fixed-complex step-A quasi-isomorphism, full Lemma 7.9, or
-positive-characteristic cohomology vanishing is claimed. The concrete coactions
-work over arbitrary commutative base rings; the augmented exactness is over a field.
+this directory completes Step A of the alternative characteristic-zero algebraic
+route explained in `../STATUS.md`. No error in the paper was established. The
+weightwise stabilization (X lines 4892–4901) and Step B's comparison of
+`(O(K₁)^{⊗•})^G` with relative Chevalley-Eilenberg cochains in `../Unipotent/`
+remain necessary to deduce full Lemma 7.9, and positive-characteristic
+cohomology vanishing is not addressed here.
