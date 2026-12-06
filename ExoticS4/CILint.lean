@@ -91,7 +91,10 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Transport
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
@@ -102,6 +105,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
+import ExoticS4.Lib.Gl2.Tangle.Movie.RecutObstruction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reversal
@@ -367,6 +371,7 @@ import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.MorseRealization
+import ExoticS4.Lib.Movie.MorseSlabs
 import ExoticS4.Lib.Movie.Motion
 import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
@@ -376,6 +381,7 @@ import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
+import ExoticS4.Lib.Movie.RegularSlabs
 import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SmallDisplacement
@@ -512,6 +518,7 @@ import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Spikes.AnnularFirstJet
+import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.S6
 import ExoticS4.Topology.Pi1

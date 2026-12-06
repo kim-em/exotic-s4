@@ -548,3 +548,16 @@ constructed from compactness, not supplied as a hypothesis. Spatial cutoff
 fragmentation and residual control are still required to prove the unchanged
 `isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
 
+
+### GM.2 intrinsic slab decomposition
+
+`Movie/{RegularSlabs,MorseSlabs}.lean` constructs finite ordered intrinsic
+regular/Morse slab decompositions on compact saturated bands, including heights
+Morse only on that band. Regular slabs retain the actual smooth flow, closed-band
+product homeomorphism, smooth open-band product coordinates, and protected ambient
+motions following the level paths. Elementary slabs contain exactly one Morse
+point with a smooth normalized chart. This remains a partial GM.2 step 2:
+simultaneous relative ambient product straightening and oriented/framed frozen
+Morse templates are unconstructed, so no adapted movie existence is asserted.
+See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
+projection-stratum work, new sorry, or new paper defect is introduced.

@@ -13,9 +13,11 @@ positive variant, a birth is followed by a cup into either component of that res
 Every matrix is an actual undotted cup, cap or relabelling cylinder. Both terms of each
 crossing complex are retained. The empty source/target shifts are respectively +2 and -2.
 
-These are the bare-circle undotted formulas of `Reidemeister/One.lean`; identifying
-them with closed instances of that file's standard curl presentation still requires
-the presentation cylinders. The decorated variants, blue-oriented geometric templates,
+These are the bare-circle undotted formulas of `Reidemeister/One.lean`.
+`MM12Transport` proves the closed-core dictionary for both decorated components;
+`MM12Decorated` constructs the negative decorated birth clips and their exact raw
+opposite-sign comparison. Identifying all bare-coordinate events with the transported
+standard maps, the positive decorated reverse clips, blue-oriented geometric templates,
 ETW normalization comparison, and local rank-one Hom reduction/certificate remain open.
 This file does not infer the decorated MM12 comparison from Bar-Natan's up-to-sign
 argument (text l.1897–1908 in `mmC-bn.txt`). No missing input is assumed by the proofs.
