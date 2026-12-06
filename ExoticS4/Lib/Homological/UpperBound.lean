@@ -1,0 +1,299 @@
+/-
+Homological upper bounds on internal bar terms.
+X l.5857–5864.
+-/
+module
+
+public import ExoticS4.Lib.Homological.FieldFormality
+public import ExoticS4.Lib.Homological.Quotient
+public import ExoticS4.Lib.Homological.RelativeBound
+
+/-!
+# Homological upper bounds on bigraded complexes
+
+Over a field each bigraded complex retracts onto its bigraded cohomology
+with zero differential. Tensor products add the upper bounds. Direct sums
+and the graded reductions used for the cyclic bar preserve the bounds
+needed in X l.5862–5864.
+-/
+
+public noncomputable section
+
+set_option backward.isDefEq.respectTransparency false
+
+namespace ExoticS4.GComplex
+
+open DirectSum TensorProduct
+
+variable {k : Type} [Field k]
+
+/-- The induced bigraded subcomplex of cocycles. -/
+@[expose] def cycleSubcomplex (A : GComplex k) : A.Subcomplex where
+  carrier := A.cocycles
+  sgn_mem x hx := (A.d_sgn x).trans (by simp only [LinearMap.mem_ker.mp hx, map_zero, neg_zero])
+  d_mem x _ := A.d_d x
+  proj_mem p x hx := (A.d_proj_shift p x).trans (by rw [LinearMap.mem_ker.mp hx, map_zero])
+
+private theorem cycleSubcomplex_d (A : GComplex k) : (cycleSubcomplex A).complex.d = 0 :=
+  LinearMap.ext fun x => Subtype.ext x.property
+
+/-- Coboundaries as a graded subcomplex of the cocycles. -/
+@[expose] def boundarySubcomplex (A : GComplex k) : (cycleSubcomplex A).complex.Subcomplex where
+  carrier := A.coboundaries.comap A.cocycles.subtype
+  sgn_mem x hx := by
+    obtain ⟨y, hy⟩ := hx
+    exact ⟨-A.sgn y, by simp only [map_neg, A.d_sgn, neg_neg, hy]; rfl⟩
+  d_mem x _ := by rw [cycleSubcomplex_d, LinearMap.zero_apply]; exact zero_mem _
+  proj_mem p x hx := by
+    obtain ⟨y, hy⟩ := hx
+    refine ⟨A.proj (p.1 - 1, p.2) y, ?_⟩
+    change A.d _ = (cycleSubcomplex A).incl.f ((cycleSubcomplex A).complex.proj p x)
+    rw [(cycleSubcomplex A).incl.proj_apply, A.d_proj_shift, sub_add_cancel]
+    exact congrArg (A.proj p) hy
+
+/-- The cohomology of a bigraded complex as a chain complex with zero
+differential (X l.5862–5864). -/
+@[expose] def quotientCohomologyComplex (A : GComplex k) : GComplex k := (boundarySubcomplex A).quotient
+
+theorem quotientCohomologyComplex_d (A : GComplex k) : A.quotientCohomologyComplex.d = 0 :=
+  LinearMap.ext ((boundarySubcomplex A).carrier.mkQ_surjective.forall.2 fun x =>
+    congrArg (boundarySubcomplex A).carrier.mkQ
+      (LinearMap.congr_fun (cycleSubcomplex_d A) x) |>.trans (map_zero _))
+
+theorem quotientCohomologyComplex_deg (A : GComplex k) (h q : ℤ) :
+    A.quotientCohomologyComplex.deg h q = A.Hdeg h q := rfl
+
+private def cycleSection (A : GComplex k) :
+    A.quotientCohomologyComplex.V →ₗ[k] (cycleSubcomplex A).complex.V :=
+  ((boundarySubcomplex A).carrier.mkQ.exists_rightInverse_of_surjective
+    (LinearMap.range_eq_top.mpr (boundarySubcomplex A).carrier.mkQ_surjective)).choose
+
+private theorem cycleSection_apply (A : GComplex k) (x : A.quotientCohomologyComplex.V) :
+    (boundarySubcomplex A).quotientMap.f (cycleSection A x) = x :=
+  LinearMap.congr_fun ((boundarySubcomplex A).carrier.mkQ.exists_rightInverse_of_surjective
+    (LinearMap.range_eq_top.mpr (boundarySubcomplex A).carrier.mkQ_surjective)).choose_spec x
+
+private def cohomologyToCycles (A : GComplex k) :
+    Hom A.quotientCohomologyComplex (cycleSubcomplex A).complex where
+  f := homogeneousPart (cycleSection A) 0 0
+  comm := by rw [cycleSubcomplex_d, quotientCohomologyComplex_d, LinearMap.comp_zero, LinearMap.zero_comp]
+  deg_le := fun h q x hx => by
+    change homogeneousPart (cycleSection A) 0 0 x ∈ (cycleSubcomplex A).complex.deg h q
+    simpa only [add_zero] using homogeneousPart_mem (cycleSection A) 0 0 hx
+
+private theorem cohomologyToCycles_apply (A : GComplex k) (x : A.quotientCohomologyComplex.V) :
+    (boundarySubcomplex A).quotientMap.f ((cohomologyToCycles A).f x) = x := by
+  let Q := (boundarySubcomplex A).quotientMap
+  suffices h : Q.f ∘ₗ (cohomologyToCycles A).f = LinearMap.id from LinearMap.congr_fun h x
+  refine A.quotientCohomologyComplex.hom_ext fun h q y hy => ?_
+  change Q.f (homogeneousPart (cycleSection A) 0 0 y) = y
+  rw [homogeneousPart_apply (cycleSection A) 0 0 hy, add_zero, add_zero, Q.proj_apply]
+  exact (congrArg (A.quotientCohomologyComplex.proj (h, q)) (cycleSection_apply A y)).trans
+    (A.quotientCohomologyComplex.proj_of_mem (h, q) hy)
+
+private def embedCohomology (A : GComplex k) : Hom A.quotientCohomologyComplex A :=
+  (cycleSubcomplex A).incl.comp (cohomologyToCycles A)
+
+private theorem embedCohomology_cls (A : GComplex k) (x : A.quotientCohomologyComplex.V)
+    (hx : A.quotientCohomologyComplex.d x = 0) :
+    (embedCohomology A).mapH (A.quotientCohomologyComplex.cls x hx) = x :=
+  ((embedCohomology A).mapH_cls x hx).trans (cohomologyToCycles_apply A x)
+
+private theorem embedCohomology_quasiIso (A : GComplex k) : (embedCohomology A).QuasiIso := by
+  constructor
+  · intro ξ η he
+    obtain ⟨x, hx, rfl⟩ := A.quotientCohomologyComplex.exists_cls ξ
+    obtain ⟨y, hy, rfl⟩ := A.quotientCohomologyComplex.exists_cls η
+    rw [embedCohomology_cls, embedCohomology_cls] at he
+    subst y
+    rfl
+  · intro ξ
+    have hξ : A.quotientCohomologyComplex.d ξ = 0 := LinearMap.congr_fun (quotientCohomologyComplex_d A) ξ
+    exact ⟨A.quotientCohomologyComplex.cls ξ hξ, embedCohomology_cls A ξ hξ⟩
+
+/-- A complex over a field has a bigraded deformation retract onto its cohomology. -/
+def cohomologyRetract (A : GComplex k) : DeformationRetract A A.quotientCohomologyComplex :=
+  .ofQuasiIsoFromZero (embedCohomology A) (embedCohomology_quasiIso A) (quotientCohomologyComplex_d A)
+
+
+variable {A A' B B' : GComplex k}
+
+private theorem retraction_sgn (r : DeformationRetract A A') (x : A.V) :
+    A.sgn (r.homotopy x) = -r.homotopy (A.sgn x) := by
+  suffices h : A.sgn ∘ₗ r.homotopy = -(r.homotopy ∘ₗ A.sgn) from LinearMap.congr_fun h x
+  refine A.hom_ext fun h q y hy => ?_
+  change A.sgn (r.homotopy y) = -r.homotopy (A.sgn y)
+  rw [A.sgn_deg _ _ _ (r.homotopy_deg hy), A.sgn_deg _ _ _ hy, map_zsmul,
+    negOnePow_pred_val, neg_smul]
+
+private def tensorHomotopy (r : DeformationRetract A A') (s : DeformationRetract B B') :
+    (A.tensor B).V →ₗ[k] (A.tensor B).V :=
+  TensorProduct.map r.homotopy LinearMap.id +
+    TensorProduct.map (A.sgn ∘ₗ (r.embed.comp r.project).f) s.homotopy
+
+private theorem tensorHomotopy_tmul (r : DeformationRetract A A')
+    (s : DeformationRetract B B') (x : A.V) (y : B.V) :
+    tensorHomotopy r s (x ⊗ₜ[k] y) =
+      r.homotopy x ⊗ₜ[k] y + A.sgn ((r.embed.comp r.project).f x) ⊗ₜ[k] s.homotopy y :=
+  rfl
+
+private theorem tensorHomotopy_contract (r : DeformationRetract A A')
+    (s : DeformationRetract B B') (z : (A.tensor B).V) :
+    (A.tensor B).d (tensorHomotopy r s z) + tensorHomotopy r s ((A.tensor B).d z) =
+      z - ((r.embed.comp r.project).tensorMap (s.embed.comp s.project)).f z := by
+  suffices h : (A.tensor B).d ∘ₗ tensorHomotopy r s + tensorHomotopy r s ∘ₗ (A.tensor B).d =
+      LinearMap.id - ((r.embed.comp r.project).tensorMap (s.embed.comp s.project)).f from
+    LinearMap.congr_fun h z
+  let i := r.embed.comp r.project
+  let j := s.embed.comp s.project
+  apply TensorProduct.ext'
+  intro x y
+  have hsgn (u : A.V) : A.sgn (A.sgn u) = u := LinearMap.congr_fun A.sgn_comp_sgn u
+  calc
+    _ = (A.d (r.homotopy x) + r.homotopy (A.d x)) ⊗ₜ[k] y +
+        i.f x ⊗ₜ[k] (B.d (s.homotopy y) + s.homotopy (B.d y)) := by
+      change (A.tensor B).d (tensorHomotopy r s (x ⊗ₜ[k] y)) +
+        tensorHomotopy r s ((A.tensor B).d (x ⊗ₜ[k] y)) = _
+      simp only [tensorHomotopy_tmul, map_add, tensor_d_tmul, retraction_sgn, A.d_sgn,
+        ← (r.embed.comp r.project).comm_apply, (r.embed.comp r.project).sgn_apply,
+        hsgn, neg_tmul, add_tmul, tmul_add]
+      abel
+    _ = x ⊗ₜ[k] y - i.f x ⊗ₜ[k] j.f y := by
+      rw [r.contract, s.contract, sub_tmul, tmul_sub]
+      simp only [i, j, Hom.comp, LinearMap.comp_apply]
+      abel
+    _ = _ := rfl
+
+private theorem tensorHomotopy_primitive (r : DeformationRetract A A')
+    (s : DeformationRetract B B') {x : (A.tensor B).V} (hx : (A.tensor B).d x = 0)
+    (hp : (r.project.tensorMap s.project).f x = 0) :
+    (A.tensor B).d (tensorHomotopy r s x) = x := by
+  have h : ((r.embed.comp r.project).tensorMap (s.embed.comp s.project)).f =
+      ((r.embed.tensorMap s.embed).comp (r.project.tensorMap s.project)).f :=
+    TensorProduct.ext' fun _ _ => rfl
+  have hcontract := tensorHomotopy_contract r s x
+  rw [hx, map_zero, add_zero, h] at hcontract
+  simpa only [Hom.comp, LinearMap.comp_apply, hp, map_zero, sub_zero] using hcontract
+
+
+/-- Cycles above a cohomological homological bound admit primitives
+(X l.5862–5864). -/
+theorem CohHLE.primitive {bound h q : ℤ} (hA : A.CohHLE bound) (hh : bound < h)
+    {x : A.V} (hx : x ∈ A.deg h q) (hd : A.d x = 0) :
+    ∃ y, A.d y = x := by
+  have hcls := A.cls_mem_Hdeg hd hx
+  rw [hA h q hh, Submodule.mem_bot] at hcls
+  exact (A.cls_eq_zero_iff_exists x hd).mp hcls
+
+/-- Filling homogeneous cycles above the proposed bound gives the
+cohomological upper bound (X l.5862–5864). -/
+theorem cohHLE_of_primitives {bound : ℤ}
+    (hp : ∀ h q : ℤ, bound < h → ∀ x ∈ A.deg h q, A.d x = 0 → ∃ y, A.d y = x) :
+    A.CohHLE bound := by
+  intro h q hh
+  rw [eq_bot_iff]
+  intro ξ hξ
+  obtain ⟨x, hd, hx, rfl⟩ := A.exists_cls_of_mem_Hdeg hξ
+  exact (Submodule.mem_bot k).mpr ((A.cls_eq_zero_iff_exists x hd).mpr (hp h q hh x hx hd))
+
+/-- A degree-preserving map injective on cohomology transfers homological
+upper bounds to its source (X l.5862–5864). -/
+theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH)
+    {bound : ℤ} (hB : B.CohHLE bound) : A.CohHLE bound := by
+  intro h q hh
+  rw [eq_bot_iff]
+  intro ξ hξ
+  have hg := φ.mapH_mem_Hdeg hξ
+  rw [hB h q hh, Submodule.mem_bot] at hg
+  exact (Submodule.mem_bot k).mpr (hφ (hg.trans (map_zero _).symm))
+
+/-- A degree-preserving map surjective on cohomology transfers homological
+upper bounds to its target (X l.5862–5864). -/
+theorem CohHLE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH)
+    {bound : ℤ} (hA : A.CohHLE bound) : B.CohHLE bound := by
+  intro h q hh
+  rw [eq_bot_iff]
+  intro ξ hξ
+  obtain ⟨x, hd, hx, rfl⟩ := B.exists_cls_of_mem_Hdeg hξ
+  obtain ⟨η, hη⟩ := hφ (B.cls x hd)
+  have hg := A.HProj_mem (h, q) η
+  rw [hA h q hh, Submodule.mem_bot] at hg
+  have hi := φ.mapH_HProj (h, q) η
+  rw [hg, map_zero, hη, B.HProj_cls] at hi
+  exact (Submodule.mem_bot k).mpr ((B.cls_congr _ hd (B.proj_of_mem (h, q) hx)).symm.trans hi.symm)
+
+/-- Homological upper bounds add in tensor products over a field
+(X l.5862–5864). -/
+theorem CohHLE.tensor {a b : ℤ} (hA : A.CohHLE a) (hB : B.CohHLE b) :
+    (A.tensor B).CohHLE (a + b) := by
+  apply cohHLE_of_primitives
+  intro h q hh x hx hd
+  let r := cohomologyRetract A
+  let s := cohomologyRetract B
+  have hdeg : (A.quotientCohomologyComplex.tensor B.quotientCohomologyComplex).deg h q = ⊥ := by
+    rw [eq_bot_iff]
+    refine tensorDeg_le _ _ fun i j u v hu hv => ?_
+    by_cases hi : a < i
+    · rw [quotientCohomologyComplex_deg, hA i j hi, Submodule.mem_bot] at hu
+      simp [hu]
+    · have hj : b < h - i := by omega
+      rw [quotientCohomologyComplex_deg, hB (h - i) (q - j) hj, Submodule.mem_bot] at hv
+      simp [hv]
+  have hp := (r.project.tensorMap s.project).map_mem_deg hx
+  rw [hdeg, Submodule.mem_bot] at hp
+  exact ⟨tensorHomotopy r s x, tensorHomotopy_primitive r s hd hp⟩
+
+/-- Suspending one bar letter lowers its homological bound by one
+(X l.5862–5864). -/
+theorem CohHLE.shift {bound : ℤ} (hA : A.CohHLE bound) :
+    A.shift.CohHLE (bound - 1) := by
+  apply cohHLE_of_primitives
+  intro h q hh x hx hd
+  have hd' : A.d x = 0 := neg_eq_zero.mp hd
+  obtain ⟨y, hy⟩ := hA.primitive (show bound < h + 1 by omega) hx hd'
+  exact ⟨-y, by simpa only [GComplex.shift, LinearMap.neg_apply, map_neg, neg_neg] using hy⟩
+
+/-- A bound transfers to the quotient if the subcomplex vanishes above the
+next homological degree (X l.5862–5864). -/
+theorem CohHLE.quotient {bound : ℤ} (hA : A.CohHLE bound) (S : A.Subcomplex)
+    (hS : ∀ h q : ℤ, bound + 1 < h → S.complex.deg h q = ⊥) :
+    S.quotient.CohHLE bound := by
+  apply cohHLE_of_primitives
+  intro h q hh x hx hd
+  obtain ⟨y, hy, rfl⟩ := hx
+  have hdy : S.carrier.mkQ (A.d y) = 0 := (S.quotientMap.comm_apply y).trans hd
+  have hz : A.d y ∈ S.carrier := (Submodule.Quotient.mk_eq_zero S.carrier).mp hdy
+  have hzdeg : (⟨A.d y, hz⟩ : S.complex.V) ∈ S.complex.deg (h + 1) q :=
+    A.d_deg h q y hy
+  rw [hS _ _ (show bound + 1 < h + 1 by omega), Submodule.mem_bot] at hzdeg
+  obtain ⟨z, hz'⟩ := hA.primitive hh hy (congrArg Subtype.val hzdeg)
+  exact ⟨S.carrier.mkQ z, (S.quotientMap.comm_apply z).symm.trans (congrArg S.carrier.mkQ hz')⟩
+
+/-- A direct sum of complexes with one upper bound has that same bound
+(X l.5862–5864). -/
+theorem CohHLE.sum {ι : Type} (X : ι → GComplex k) {bound : ℤ}
+    (hX : ∀ i, (X i).CohHLE bound) : (GComplex.sum ι X).CohHLE bound := by
+  classical
+  apply cohHLE_of_primitives
+  intro h q hh x hx hd
+  let z : ⨁ i, (X i).V := x
+  have hx' (i : ι) : z i ∈ (X i).deg h q := by
+    refine (sum_deg_le (A := X) (S := ((X i).deg h q).comap (component k ι _ i)) ?_) hx
+    intro j y hy
+    change component k ι (fun a => (X a).V) i (lof k ι (fun a => (X a).V) j y) ∈ (X i).deg h q
+    rw [component.of]
+    split
+    · rename_i he
+      subst j
+      exact hy
+    · exact zero_mem _
+  have hd' (i : ι) : (X i).d (z i) = 0 :=
+    congrArg (fun w : ⨁ i, (X i).V => w i) hd
+  choose y hy using fun i => (hX i).primitive hh (hx' i) (hd' i)
+  refine ⟨DFinsupp.mk z.support (fun i => y i), DFinsupp.ext fun i => ?_⟩
+  change (X i).d ((DFinsupp.mk (β := fun j => (X j).V) z.support (fun j => y j)) i) = z i
+  by_cases hi : i ∈ z.support
+  · rw [DFinsupp.mk_of_mem hi, hy]
+  · rw [DFinsupp.mk_of_notMem hi, map_zero, DFinsupp.notMem_support_iff.mp hi]
+
+end ExoticS4.GComplex

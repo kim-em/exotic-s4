@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Strict.TraceComplex
+public import ExoticS4.Lib.Strict.TracePushforward
 
 /-!
 # The cyclic identity of a cone
@@ -253,5 +253,108 @@ theorem ConeBlocks.identityClass_triangle (B : ConeBlocks X₁ Y K) {X : C.Obj}
   simp only [Int.reduceNeg, Int.negOnePow_neg, Int.negOnePow_one, Units.val_neg, Units.val_one,
     neg_smul, one_smul, sub_eq_add_neg]
   abel
+
+section Exterior
+
+variable {D : DGCat k} {Q : Bimodule D D} {F : DGFunctor C D}
+  (J : @Bimodule.Hom k _ C C (Bimodule.diagonal C)
+    (Bimodule.restrictTarget (Bimodule.restrictSource Q F) F))
+
+include J
+
+private def exteriorWordOne (a b : C.Obj) (f : (C.Hom b a).V) (x : (C.Hom a b).V) :
+    RawChains Q :=
+  GComplex.sumIncl (rawLayerComplex Q) 1
+    (rawGen Q 0 (F.obj a) (F.obj b) ((F.map b a).f f)
+      ((Bimodule.Hom.app J a b).f x))
+
+private def exteriorWordTwo (a b c : C.Obj) (f : (C.Hom b a).V) (g : (C.Hom c b).V)
+    (x : (C.Hom a c).V) : RawChains Q :=
+  GComplex.sumIncl (rawLayerComplex Q) 2
+    (rawGen Q 1 (F.obj a) (F.obj b) ((F.map b a).f f)
+      (barGen D (Q.left (F.obj a)).obj (F.obj b) (F.obj c) ((F.map c b).f g)
+        ((Bimodule.Hom.app J a c).f x)))
+
+private theorem push_wordOne (a b : C.Obj) (f : (C.Hom b a).V) (x : (C.Hom a b).V) :
+    (pushRaw J).f (wordOne a b f x) = exteriorWordOne J a b f x := by
+  change (pushRawInternal J).f _ = _
+  rw [wordOne, pushRawInternal_incl, pushRawLayer_gen]
+  rfl
+
+private theorem push_wordTwo (a b c : C.Obj) (f : (C.Hom b a).V) (g : (C.Hom c b).V)
+    (x : (C.Hom a c).V) :
+    (pushRaw J).f (wordTwo a b c f g x) = exteriorWordTwo J a b c f g x := by
+  change (pushRawInternal J).f _ = _
+  rw [wordTwo, pushRawInternal_incl, pushRawLayer_gen]
+  unfold exteriorWordTwo
+  exact congrArg (fun y => GComplex.sumIncl (rawLayerComplex Q) 2
+    (rawGen Q 1 (F.obj a) (F.obj b) ((F.map b a).f f) y))
+    (F.pushBarT_gen (pushLeft J a) 0 b c g x)
+
+/-- The cone primitive in a chosen cyclic coefficient. The two block terms
+retain their placed factors, and the length-two term retains the image of the
+actual cone arrow (F l.2587–2601). -/
+def ConeBlocks.exteriorPrimitive (B : ConeBlocks X₁ Y K) : (complex Q).V :=
+  normalize Q (exteriorWordOne J K X₁ B.inclX B.projX + exteriorWordOne J K Y B.inclY B.projY +
+    exteriorWordTwo J K Y X₁ B.inclY B.arrow B.projX)
+
+/-- The signed cyclic pushforward computes the displayed exterior primitive
+term by term across all of its bar lengths (F l.2591–2600). -/
+theorem ConeBlocks.push_primitive (B : ConeBlocks X₁ Y K) :
+    (pushHom J).f (normalize Δ B.primitive) = B.exteriorPrimitive J := by
+  change pushNormalized J (normalize Δ B.primitive) = _
+  refine (pushNormalized_normalize J _).trans (congrArg (normalize Q) ?_)
+  rw [ConeBlocks.primitive, map_add (pushRaw J).f, map_add (pushRaw J).f,
+    push_wordOne, push_wordOne, push_wordTwo]
+
+omit J in
+private theorem normalize_wordZero (a : C.Obj) (x : (C.Hom a a).V) :
+    normalize Δ (wordZero a x) = insertZero Δ a x := by
+  exact (normalize_incl Δ 0 _).trans
+    ((congrArg (GComplex.sumIncl (layerComplex Δ) 0) (normalizeLayer_incl Δ 0 a x)).trans
+      (insertZero_eq_sumIncl Δ a x).symm)
+
+/-- Boundary in the actual normalized trace with the retained exterior
+coefficient. In particular the inserted identity is the length-zero value of
+the specified coefficient map, and the primitive need not vanish at positive
+bar length (F l.2591–2600). -/
+theorem ConeBlocks.exteriorPrimitive_spec (B : ConeBlocks X₁ Y K) :
+    (complex Q).d (B.exteriorPrimitive J) =
+      insertZero Q (F.obj K) ((J.app K K).f (C.id K)) -
+        (insertZero Q (F.obj X₁) ((J.app X₁ X₁).f (C.id X₁)) +
+         insertZero Q (F.obj Y) ((J.app Y Y).f (C.id Y))) := by
+  rw [← B.push_primitive J, ← (pushHom J).comm_apply]
+  change (pushHom J).f ((complex Δ).d ((normalizeChainHom Δ).f B.primitive)) = _
+  rw [← (normalizeChainHom Δ).comm_apply, B.primitive_spec]
+  change (pushHom J).f (normalize Δ (rawIdentity K - (rawIdentity X₁ + rawIdentity Y))) = _
+  simp only [map_sub, map_add, rawIdentity, normalize_wordZero, pushHom_insertZero]
+
+/-- Insertion sends the disk identity to the class of its actual diagonal
+coefficient in the chosen exterior (F l.2591–2595). -/
+theorem push_identityClass (a : C.Obj) :
+    let x := (J.app a a).f (C.id a)
+    (pushHom J).mapH (identityClass a) =
+      (complex Q).cls (insertZero Q (F.obj a) x)
+        ((complex_d_insertZero Q (F.obj a) x).trans
+          ((congrArg (insertZero Q (F.obj a)) ((J.app a a).map_closed (C.id_closed a))).trans
+            (map_zero _))) := by
+  rw [identityClass, rawIdentityClass, GComplex.Hom.mapH_cls, GComplex.Hom.mapH_cls]
+  exact GComplex.cls_congr _ _ _ <|
+    (congrArg (pushHom J).f (normalize_wordZero a (C.id a))).trans
+      (pushHom_insertZero J a (C.id a))
+
+/-- Cone additivity after insertion into the normalized cyclic exterior
+(F l.2587–2601). Both diagonal terms use the same exterior coefficient. -/
+theorem ConeBlocks.exterior_identity_triangle (B : ConeBlocks X₁ Y K) {X : C.Obj}
+    {f : (C.Hom X X₁).V} {g : (C.Hom X₁ X).V}
+    (hf : f ∈ (C.Hom X X₁).deg (-1) 0) (hg : g ∈ (C.Hom X₁ X).deg 1 0)
+    (hdf : (C.Hom X X₁).d f = 0) (hdg : (C.Hom X₁ X).d g = 0)
+    (hfg : C.compL X₁ X X₁ f g = C.id X₁) (hgf : C.compL X X₁ X g f = C.id X) :
+    (pushHom J).mapH (identityClass K) =
+      (pushHom J).mapH (identityClass Y) - (pushHom J).mapH (identityClass X) := by
+  exact (congrArg (pushHom J).mapH (B.identityClass_triangle hf hg hdf hdg hfg hgf)).trans
+    (map_sub (pushHom J).mapH _ _)
+
+end Exterior
 
 end ExoticS4.Strict.Trace

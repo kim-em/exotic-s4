@@ -1,6 +1,7 @@
 # GM.4 pole transport through a labelled ball
 
-VERDICT: REPAIR
+VERDICT: SIGNED COMPARISON HOLDS FOR THE FRAME-ONLY CLIP.
+DESIGN B STILL NEEDS THE FRAMED SHELL COMPARISON.
 
 The complete placed input sphere returns with the same ordered normal germ,
 orientation, and raw label. The path winds the normal frame once, and its
@@ -82,28 +83,55 @@ local chart transitions only give equality of coordinates on overlaps.
 
 ## Signed comparison
 
-F 1756–1762 explicitly assigns identity to the normal-frame loop on a fixed
-underlying link, using the unframed maps with boundary-framing grading shifts.
-For the example, in the co-rotating sphere coordinates one can read the
-constant oriented unknot. The underlying cylinder is a product and both
-boundary shifts agree. In that reading the ordinary signed map is identity,
-including on the dotted unknot generator. There is neither a permutation of
-label factors nor the endpoint writhe shift of a positive framing curl from
-F 1275–1282. This uses the signed functor's identity-cylinder rule. It leaves
-the comparison to independently normalized mirrored readings as an explicit
-signed obligation. F 1294–1302 invokes the ball evaluation of [Morrison,
-Walker and Wedrich, §5.2](https://arxiv.org/abs/1907.12194) for independence of
-input-ball presentations. Their sweep-around theorem concerns passage through
-infinity in a comparison of movies. A single compact pole-free track like
-the one above need not contain such a passage.
+Use one stereographic chart `σ` at `p` and read in
+`(t,x) ↦ (t,σ(R_t⁻¹ x))`. MWW Definition 4.10 inserts the **fixed**
+spherical framed link and the oriented product carrier. The carried
+convention pushes the normal equation forward by `R_t`. On the common
+chart domain, writing `y = σ⁻¹(u)`, the two ordered equations are
+`f(R_t y)` (fixed) and `f(y)` (carried). In the round example these
+are `exp(2πit)w` and `w`, in complex coordinates on the unit sphere.
+At the half-turn they have opposite differentials on the normal plane,
+and they agree as full equations at both ends. The ordered normal plane
+keeps its orientation at every time. The trace itself in either reading
+is exactly `(t,x) ↦ (t,σ(x))` on the link, pointwise with its
+orientation. The statement extends to any chart motion fixing the link
+pointwise. The same argument applies to a pure rotation of one component's
+normal frame in a fixed chart, as at F 1759–1762.
 
-MWW Definition 4.10 trivializes the complement of the moving pole in
-spacetime and reads the product cylinder there. Lemma 4.11 compares a
-meridional pole loop for the **fixed** spherical framed link with a
-sweep-around and obtains identity through Theorem 1.1. This is the signed
-descent statement needed to discard the choice of pole path. The supported
-shell still carries its relative winding on the fixed annulus.
-[Morrison, Walker and Wedrich, §4.2](https://arxiv.org/abs/1907.12194).
+Choose the same mirrored endpoint diagram, crossing order and normalization
+for both readings. For the round test take axes making the projected unknot
+a planar circle and use its single product interval. The identity movie is
+a common signed reference, with an identical boundary framing offset at its
+two ends. F 1272–1282 and 1759–1762 apply that common quantum shift to the
+unframed identity map. As a functor the shift sends this map to the actual
+identity, so the scalar is `+1`. The result acts identically on every label,
+including the dotted generator. If one changes the cuts or endpoint charts,
+signed homotopies from each reading to this reference are sufficient.
+`Movie.SignedEvaluatorComparison` gives the comparison without exchanging
+any tensor factors. No MM7 or MM13 event occurs in the common product reading.
+Those signed certificates apply to actual MM7 or MM13 changes in a recut,
+with their geometric chart hypotheses.
+
+MWW Definition 2.3 uses oriented link cobordisms as morphisms between framed
+boundary links. Definition 4.10 applies this convention to the punctured
+product, and Lemma 4.11 identifies the small meridional loop with
+sweep-around and invokes Theorem 1.1. For a general based loop, use based
+meridians with joining paths, as in the Wirtinger generators. This also
+compares the label maps of a closed chart path that moves the carrier,
+provided the chart returns at both ends and its pole avoids the fixed link
+throughout. The fixed reading evaluates to identity by Lemma 4.11. The
+carried link and the carried pole have constant relative coordinates, so
+the carried reading evaluates to identity by the product rule. For the
+frame-only clip the direct proof uses a single common oriented movie.
+[Morrison, Walker and Wedrich, §§2, 4.1–4.2](https://arxiv.org/abs/1907.12194).
+
+At F 596–598, the half-turn and the degree-one shell show where an
+identification by the full normal germ fails. The end framings and equality
+of evaluated maps do not give the required comparison in the framed syntax.
+F allows comparisons by actual isotopies and their transport cylinders
+(578–581, 596–598). The frame-only loop at F 1756–1762 checks out in its
+stated evaluation convention. Its argument does not yield a framed
+product comparison on the fixed protected annulus.
 
 ## Lean comparison input
 
@@ -123,20 +151,23 @@ of the passage through infinity in MWW Lemma 4.11. For the round model
 above, an explicit disk is
 `v ↦ ((1 - |v|²)/(1 + |v|²), 2v/(1 + |v|²))` in the `(z,w)`
 coordinates. On its unit boundary the pole is `(0,v)`, exactly the path
-`R_t(0,1)` when `v = exp(2πit)`. At the center the `w)-differential is
+`R_t(0,1)` when `v = exp(2πit)`. At the center the `w`-differential is
 `2 id`, in the positive normal orientation.
 
-When the chart fixes the spherical link pointwise, pulling the fixed
-spherical frame into the moving chart gives the original normal equation
-composed with the chart motion. The carried frame gives the time-independent
-equation in those coordinates. The two carriers coincide and the normal
-equations agree at both ends of a closed chart path. F 1756–1762 uses the
-unframed movie and the boundary framing shifts for the signed comparison.
-The exact identification with the signed front transfer and reversed back
-transfer remains a geometric movie-reading input to `collarTurn_eval_eq_id`.
-Its only K.7 algebra input is `TransferPair.IdentityLaw` for that pair and
-the same event evaluator. The reverse-oriented comparison uses cancellation
-for the actual reversed movie.
+`PoleFramingComparison` proves the fixed point projection and the complete
+carried equation in the reference chart, equality of the full equations
+on returning chart slices, and the identity of the commonly shifted signed
+product map. Its independent-readings corollary uses mmA's signed comparison
+record. The exact geometric identification with the signed front transfer
+and reversed back transfer remains the `realizes_sweep` input of
+`collarTurn_eval_eq_id`. MWW Lemma 4.11 cites the punctured cylinder's
+identification with (1.1) in one sentence. The orientation of the pole
+crossing is available in `PoleMeridian`. To instantiate the Lean input,
+identify the projected local branches and closures with the specified
+front and reversed-back clips, retaining normalized endpoint comparisons
+in the same event evaluator. The reverse orientation uses cancellation for
+the actual reversed movie. K.7 owns the transfer algebra and its almost-braid
+conjugacy.
 
 The finite Design B comparison uses an open overlap condition on pairs of
 times along the chosen path. Monotone subdivision then supplies one
@@ -144,3 +175,35 @@ supported framed transport on every band. Each band still needs a
 comparison in the independently defined decorated syntax, with the full
 exterior and the actual endpoint readings. This is the local input shared
 with T4c; the global chain is their finite concatenation.
+
+## Placement with an arbitrary exterior collar
+
+In the straightened finite chart, take the meridian radius $r<\rho/4$ and
+a core of half-length at most $\rho/4$. Under the same translated
+inversion, the exterior $\lVert x\rVert\ge\rho$ of any shape reads inside
+the ball of radius $2/\rho$, and the active core reads outside that ball.
+When their planar coordinates coincide, the core therefore has strictly
+larger absolute depth. Its depth is positive in the first half and negative
+in the reversed second half, which gives the relative signs in MWW (3.1).
+The core also has no coincident projection with the exterior at the three
+cuts. The punctured coordinate map has positive Jacobian.
+
+On a specified compact exterior thickening the spatial extension from GM.2
+freezes every point of the lower-cut exterior on an open time neighbourhood
+of $[0,1]$. Its pullback agrees there with the stationary product,
+including normal values away from the carrier. The same correction fixes
+the whole short core. The two independently placed extensions paste by
+the physical seam of #581 when they read that common padded continuation.
+The coordinate change acts on the actual supplied exterior.
+
+The straightened chart still has to be identified with the actual spherical
+pole cylinder. These estimates control the short straight core and the
+compact exterior collar. They leave the connecting strands, their movie
+events and the signed comparison with the K.7 references open. Padded
+agreement of fully decorated readings and the common signed endpoint
+identifications remain independent obligations. In particular the ambient
+correction need only return the specified exterior and core, so the
+returning identification of a complete decorated reading must be checked
+separately. The statement in F 596–598 needs these realizations for general
+changes of chart. The fixed versus carried full-germ distinction above
+still applies.
