@@ -1093,6 +1093,39 @@ No new sorry or rank assumption is used. No discrepancy was found in F lines
 1201–1232 or 1272–1283.
 
 
+## All-degree matching normal form and homogeneous reduction (k1d, #338)
+
+`MatchingSpanning.lean` proves `MatchingModel.normalForm` and its noncrossing
+corollary `matchingNormalForm`: every actual generated foam between fully cut
+matching webs decodes into the homogeneous arc lattice in the same degree.
+Together with #191's constructive lower inclusion this proves surjectivity of
+`arcToFoam` and the original-ring linear equivalence `arcFoamEquiv` in every
+quantum degree. `arcFoamEquiv_symm_val` is the actual normalized diagonal decoder.
+The result is proved for all fully cut permutation webs; the noncrossing family
+of F Lemma 2.2 is an immediate specialization. No arbitrary-web normal form is assumed.
+
+The proof closes the source against itself, so it becomes a union of one-arc
+circles and the target has the relative-permutation cycles. Applying #234's
+integral closed-state preservation to the lowest source state gives exactly the
+arc lattice, including the bending shift. It uses the generated Morse lattice,
+homogeneous dot reduction, Frobenius trace and graded saddle product; no foam/MOY
+rank or freeness input is imported.
+
+The comparison preserves the exact degree-four relation:
+`arcFoamEquiv_map_teeRelation` and `reducedArcFoamEquiv` identify the homogeneous
+module quotients. `reducedMatchingHomEquiv` then identifies that arc quotient
+with the Hom module of the **actual** `FoamCat₀` quotient category, at arbitrary
+source/target quantum shifts. Its representative formula is
+`reducedMatchingHomEquiv_mk`. This is not merely an ambient matrix quotient.
+
+The identification with the existing total `Arc₀` category and its bigraded
+dg category remains open: it still needs the homogeneous quotient/graded-basis
+identification and compatibility after assembling the quantum direct sums.
+No new sorry, rank assumption, coefficient extension or transcendence assumption
+is needed for the results in this increment. No discrepancy was found in F
+lines 1196–1200 or 1201–1232.
+
+
 ## Integral degree-zero matching spanning (K.1c, k1d)
 
 `ClosedStates.lean` proves `MatchingModel.degree_zero_matching_span`: for any
