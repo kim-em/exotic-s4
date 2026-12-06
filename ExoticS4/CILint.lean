@@ -65,11 +65,13 @@ import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
 import ExoticS4.Lib.Gl2.Tangle.CxDG
+import ExoticS4.Lib.Gl2.Tangle.CxDual
 import ExoticS4.Lib.Gl2.Tangle.CxExpand
 import ExoticS4.Lib.Gl2.Tangle.CxNatural
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Diagram
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
+import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
@@ -79,6 +81,7 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
+import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
@@ -94,14 +97,19 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM9
+import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
+import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
+import ExoticS4.Lib.Gl2.Tangle.Movie.Reversal
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
+import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
+import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
@@ -120,6 +128,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativeCancellation
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNegativePivots
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeNormal
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreePivots
@@ -352,6 +361,8 @@ import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.InputBoundary
 import ExoticS4.Lib.Movie.LinkCharts
+import ExoticS4.Lib.Movie.LinkCircles
+import ExoticS4.Lib.Movie.LinkOrientation
 import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
 import ExoticS4.Lib.Movie.LocalFactors
@@ -361,6 +372,7 @@ import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
+import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
@@ -500,6 +512,7 @@ import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Spikes.AnnularFirstJet
+import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
 import ExoticS4.Topology.Pi1.Lemma21

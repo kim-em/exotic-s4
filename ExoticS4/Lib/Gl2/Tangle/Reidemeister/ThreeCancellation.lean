@@ -63,7 +63,8 @@ def positiveFirstTarget (leftWord : Bool) :
     (deloopedComplex (P := P) (k := k) leftWord true).X.ι :=
   splitCircleIndex leftWord true true
 
-private theorem object_cast {A : Type*} {M N : Mat_ A}
+/-- Transporting a summand index along a matrix-family equality transports its object. -/
+theorem object_cast {A : Type*} {M N : Mat_ A}
     (h : M = N) (j : N.ι) : M.X (cast (congrArg Mat_.ι h).symm j) = N.X j := by
   cases h
   rfl
@@ -96,7 +97,7 @@ private theorem eqToHom_apply_rev {A : Type*} [Category A] [Preadditive A]
   simp only [eqToHom_refl, cast_eq, Mat_.id_apply_self]
 
 /-- The local inverse at an ordinary summand is its object-transport cylinder. -/
-private theorem plainIndex_inv (leftWord positive : Bool)
+theorem plainIndex_inv (leftWord positive : Bool)
     (i : (word (P := P) (k := k) leftWord positive).complex.X.ι)
     (h : i ≠ circleVertex leftWord positive) :
     (deloopVertexIso leftWord positive i).inv (plainIndex leftWord positive i h).2 PUnit.unit =
@@ -104,7 +105,8 @@ private theorem plainIndex_inv (leftWord positive : Bool)
   simp only [deloopVertexIso, dite_eq_right h]
   exact eqToHom_apply (deloopedVertex_plain leftWord positive i h) PUnit.unit
 
-private theorem plainIndex_hom (leftWord positive : Bool)
+/-- The local projection at an ordinary summand is its object-transport cylinder. -/
+theorem plainIndex_hom (leftWord positive : Bool)
     (i : (word (P := P) (k := k) leftWord positive).complex.X.ι)
     (h : i ≠ circleVertex leftWord positive) :
     (deloopVertexIso leftWord positive i).hom PUnit.unit (plainIndex leftWord positive i h).2 =
@@ -112,7 +114,8 @@ private theorem plainIndex_hom (leftWord positive : Bool)
   simp only [deloopVertexIso, dite_eq_right h]
   exact eqToHom_apply_rev (deloopedVertex_plain leftWord positive i h) PUnit.unit
 
-private theorem splitCircleIndex_hom (leftWord positive b : Bool) :
+/-- The expanded circle projection is the named delooping component after object transport. -/
+theorem splitCircleIndex_hom (leftWord positive b : Bool) :
     (deloopVertexIso (P := P) (k := k) leftWord positive (circleVertex leftWord positive)).hom
       PUnit.unit (splitCircleIndex leftWord positive b).2 =
       (circleVertexDelooping leftWord positive).hom PUnit.unit b ≫
@@ -124,7 +127,8 @@ private theorem splitCircleIndex_hom (leftWord positive b : Bool) :
   exact comp_eqToHom_apply (deloopedVertex_circle leftWord positive)
     (circleVertexDelooping leftWord positive).hom PUnit.unit b
 
-private theorem splitCircleIndex_inv (leftWord positive b : Bool) :
+/-- The expanded circle inclusion is the inverse delooping component after object transport. -/
+theorem splitCircleIndex_inv (leftWord positive b : Bool) :
     (deloopVertexIso (P := P) (k := k) leftWord positive (circleVertex leftWord positive)).inv
       (splitCircleIndex leftWord positive b).2 PUnit.unit =
       eqToHom (object_cast (deloopedVertex_circle leftWord positive) b) ≫
