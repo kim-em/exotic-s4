@@ -102,8 +102,8 @@ theorem evaluate_emptyBall : evaluate (Filling.emptyBall Label) = 1 := by
   let B := Filling.emptyBall Label
   have hempty : IsEmpty (Sheet B) := ConnectedComponents.isEmpty_iff_isEmpty.mpr
     (inferInstanceAs (IsEmpty (∅ : Set E4)))
-  have hout : IsEmpty (LinkComponent FramedLink.empty) := ConnectedComponents.isEmpty_iff_isEmpty.mpr
-    ⟨fun z => z.property.1⟩
+  have hout : IsEmpty (LinkComponent FramedLink.empty) :=
+    ConnectedComponents.isEmpty_iff_isEmpty.mpr ⟨fun z => z.property.1⟩
   funext o
   change operation B B.label o = 1
   rw [operation_apply B (endRadius B)]
