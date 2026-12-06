@@ -8,7 +8,7 @@ public import ExoticS4.Paper.Handles.JetTelescope
 public import ExoticS4.Lib.Homological.DGCat.CommonDiagonal
 public import ExoticS4.Lib.Homological.DGCat.MarkedInduction
 public import ExoticS4.Lib.Homological.Filtration
-public import ExoticS4.Paper.PageEstimate.Interfaces
+public import ExoticS4.Paper.PageEstimate.TestModel
 
 /-!
 # The page estimate and Theorem 13.1 (paper X, Sections 11 and 13)

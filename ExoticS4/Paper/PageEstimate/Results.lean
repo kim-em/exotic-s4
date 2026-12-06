@@ -3,7 +3,7 @@ The conditional page estimates assembled from the explicit test construction int
 -/
 module
 
-public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.PageEstimate.Interfaces
 
 /-! # Theorem 11.1 and first-jet transfer from page-test models
 
