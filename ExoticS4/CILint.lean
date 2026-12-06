@@ -118,6 +118,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM12Decorated
@@ -135,6 +136,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10Comparison
+import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
 import ExoticS4.Lib.Gl2.Tangle.Movie.R1Bordered
 import ExoticS4.Lib.Gl2.Tangle.Movie.R3Inputs
 import ExoticS4.Lib.Gl2.Tangle.Movie.Recut
@@ -396,6 +398,7 @@ import ExoticS4.Lib.Lasagna.Skein
 import ExoticS4.Lib.Lasagna.Sphere
 import ExoticS4.Lib.Lasagna.Surface
 import ExoticS4.Lib.Lasagna.Torus
+import ExoticS4.Lib.Movie.ActualCutBands
 import ExoticS4.Lib.Movie.AdaptedMovie
 import ExoticS4.Lib.Movie.AmbientFragmentation
 import ExoticS4.Lib.Movie.AmbientLift
@@ -487,6 +490,7 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ResidualFamilies
 import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
+import ExoticS4.Lib.Movie.SlabPasting
 import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
@@ -495,6 +499,7 @@ import ExoticS4.Lib.Movie.SubstitutionCuts
 import ExoticS4.Lib.Movie.SubstitutionTransport
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
+import ExoticS4.Lib.Movie.SurfacePasting
 import ExoticS4.Lib.Movie.TimeCharts
 import ExoticS4.Lib.Movie.TimeSubdivision
 import ExoticS4.Lib.Movie.TubeExistence

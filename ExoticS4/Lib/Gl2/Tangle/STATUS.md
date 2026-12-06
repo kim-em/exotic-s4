@@ -802,10 +802,8 @@ includes an explicit stationary identification of the successor table after two 
 All event matrices are defined from the existing foams; none is supplied as an arbitrary map.
 The comparison is by exact matrix equality, which is stronger than homotopy. The two
 constant-pigment coefficients are +1 before specialization, and homotopies extend through
-all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s, and all four reduced maps
-are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
-template is constructed here; K.4.MM11 remains partial under the ledger's
-complete local-certificate requirements.
+all `DiagramContext`s. Both directions supply explicit `LocalHomReduction`s, and all
+four reduced maps are exactly +identity.
 
 Both MM11 coefficient tests now descend through homotopy. With faithful coefficient
 scalars, each clip has a unique scalar relative to its stationary cylinder, and that
@@ -818,8 +816,11 @@ identity-generator `CrossinglessCertificateTarget` is false for `X.circleObject`
 whenever `X` has an admissible state and `R` is nontrivial. The Hom request for MM11
 must concern the interval in the support disc, not its unrestricted exterior `X`.
 This agrees with Bar-Natan Lemma 8.6 (shared text lines 1765–1767), which explicitly
-excludes closed components. The pending integral matching normal form is #234;
-#270 owns the bridge and bent endpoints. Neither supplies the oriented template yet.
+excludes closed components. `Movie/MM11Certificate.lean` uses #323 to construct a
+`SimpleLocalHom` on that interval at every common quantum shift. Both clips in both
+time directions have integral coordinate +1. Its `framed_comparison` takes the two
+signed transport equations from the red-completion evaluator described in R10c as
+explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
