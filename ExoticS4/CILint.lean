@@ -1450,6 +1450,7 @@ import ExoticS4.Paper.Manifold.BarHeegaard
 import ExoticS4.Paper.Manifold.BarOppositeSeam
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BarSelfTransport
+import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
 import ExoticS4.Paper.Manifold.BarVanKampen
 import ExoticS4.Paper.Manifold.BarVanKampenCollapse
 import ExoticS4.Paper.Manifold.BarZeroThreeCollars
