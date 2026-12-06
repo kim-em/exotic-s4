@@ -30,7 +30,9 @@ set_option backward.isDefEq.respectTransparency false
 Odd distance means odd blue intersection parity from its solid arc, or even
 parity from its dashed arc, as in BHPW 1471–1475. -/
 structure SurroundingLoop where
+  /-- Whether the loop winds anticlockwise in the oriented projection plane. -/
   anticlockwise : Bool
+  /-- The parity of the blue distance from the saddle to the loop. -/
   oddDistance : Bool
 
 /-- BHPW counts clockwise loops at even distance and anticlockwise loops at odd distance. -/
@@ -41,7 +43,9 @@ def SurroundingLoop.contributes (loop : SurroundingLoop) : Bool :=
 red edge is created in `edgeLoop`. For the unzip it is removed from `edgeLoop`.
 A loop disjoint from the saddle and surrounding neither side is omitted. -/
 structure Completion where
+  /-- Surrounding red loops disjoint from the short red edge. -/
   surrounding : List SurroundingLoop
+  /-- The loop that contains the short red edge. -/
   edgeLoop : SurroundingLoop
 
 /-- The exponent in BHPW (5.18). The loop through the created edge enters the
