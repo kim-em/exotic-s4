@@ -142,10 +142,15 @@ def identityClass (a : C.Obj) : (complex Δ).H :=
 The differential on inclusion and projection is the off-diagonal cone differential.
 The four maps are allowed to be nonclosed. -/
 structure ConeBlocks (X₁ Y K : C.Obj) where
+  /-- Graded inclusion of the shifted source block. -/
   inclX : (C.Hom X₁ K).V
+  /-- Graded inclusion of the target block. -/
   inclY : (C.Hom Y K).V
+  /-- Graded projection onto the shifted source block. -/
   projX : (C.Hom K X₁).V
+  /-- Graded projection onto the target block. -/
   projY : (C.Hom K Y).V
+  /-- Closed degree-one arrow from the shifted source into the target block. -/
   arrow : (C.Hom X₁ Y).V
   inclX_deg : inclX ∈ (C.Hom X₁ K).deg 0 0
   inclY_deg : inclY ∈ (C.Hom Y K).deg 0 0
