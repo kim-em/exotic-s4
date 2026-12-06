@@ -4,6 +4,7 @@ Restriction of relative bounds along a strict dg functor (X 8139–8142).
 module
 
 public import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
+public import ExoticS4.Lib.Homological.DGCat.LeftBarCone
 public import ExoticS4.Lib.Homological.Filtration
 public import ExoticS4.Lib.Strict.BarRightUnit
 public import ExoticS4.Lib.Strict.BimoduleTwist
@@ -12,8 +13,8 @@ public import ExoticS4.Lib.Strict.BimoduleTwist
 # Change of rings for strict restriction
 
 Test restriction by inducing the test module. The strictness cofiber controls
-connectivity of left induction. For right induction the other reassociation
-and the representable augmentation give the tested change-of-rings formula.
+connectivity of induction on each side. For right induction the other
+reassociation and the representable augmentation give the tested change-of-rings formula.
 -/
 
 @[expose] public section
@@ -79,5 +80,42 @@ theorem DGFunctor.derivedChangeOfRingsRight_cohGE_iff (F : DGFunctor C D)
     (GComplex.CohGE.of_surjective reassoc hReassoc.2 h),
     fun h => GComplex.CohGE.of_injective reassoc hReassoc.1
       (GComplex.CohGE.of_injective aug hAug.1 h)⟩
+
+/-- Induction along a strict functor preserves connectivity of right tests
+for the lower path of (13.1) (X 8139–8141). -/
+theorem DGFunctor.induceRight_cohGE_of_strict (F : DGFunctor C D)
+    (hsurj : Function.Surjective F.obj) (hF : F.IsStrict)
+    (T : C.RightModule) (hT : T.CohGE 0) : (F.induceRight T).CohGE 0 := by
+  intro b
+  obtain ⟨a, rfl⟩ := hsurj b
+  let φ := F.yonedaMap a
+  have hSource : (barTensor T (C.yoneda a)).CohGE 0 := yoneda_hasRelativeBound C a T hT
+  have hCofiber : (barTensor T (LeftModule.cone φ)).CohGE 0 :=
+    fun n hn => (hF a).1 T hT n (by omega)
+  have hCone := GComplex.CohGE.of_injective (leftBarCone T φ)
+    (leftBarCone_quasiIso T φ).1 hCofiber
+  exact GComplex.cohGE_of_cone (barMap T φ) hSource hCone
+
+/-- The unpointed restriction of left-module relative bounds along a strict
+functor, as used before the sector split of the page module (X 8139–8142). -/
+theorem LeftModule.HasRelativeBound.restrictAlongStrict (F : DGFunctor C D)
+    (hsurj : Function.Surjective F.obj) (hF : F.IsStrict) {P : D.LeftModule}
+    {n : ℤ} (hP : P.HasRelativeBound n) : (F.restrictLeft P).HasRelativeBound n :=
+  fun T hT => (F.derivedChangeOfRingsRight_cohGE_iff T P n).mp
+    (hP (F.induceRight T) (F.induceRight_cohGE_of_strict hsurj hF T hT))
+
+/-- The lower-path bound for a composite, with the same chain actions as
+restriction along the composite functor (X 8139–8142, H.7). -/
+theorem LeftModule.HasRelativeBound.restrictCompositeAlongStrict {E : DGCat k}
+    (F : DGFunctor C D) (hsurj : Function.Surjective F.obj) (hF : F.IsStrict)
+    (G : DGFunctor D E) {L : E.LeftModule} {n : ℤ}
+    (hL : (G.restrictLeft L).HasRelativeBound n) :
+    ((F.comp G).restrictLeft L).HasRelativeBound n := by
+  let φ : (F.restrictLeft (G.restrictLeft L)).Hom ((F.comp G).restrictLeft L) :=
+    { app := fun c => GComplex.Hom.id (L.obj (G.obj (F.obj c)))
+      natural := fun _ _ _ _ => rfl }
+  exact (LeftModule.HasRelativeBound.of_quasiIso φ
+    (fun c => (φ.app c).quasiIso_of_bijective Function.bijective_id) n).mp
+    (hL.restrictAlongStrict F hsurj hF)
 
 end ExoticS4.DGCat
