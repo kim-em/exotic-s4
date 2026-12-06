@@ -28,13 +28,16 @@ def enclosing (a : Matching m) (i : Fin (2 * m)) : Finset (Fin (2 * m)) :=
 /-- A cup with at least one surrounding cup has a unique nearest parent,
 whose left endpoint is the greatest enclosing left endpoint (X 4455). -/
 structure ParentPair (a : Matching m) where
+  /-- Left foot of the immediate enclosing cup. -/
   outer : Fin (2 * m)
+  /-- Left foot of the nested cup carrying the mark. -/
   inner : Fin (2 * m)
   left_lt : outer < inner
   inner_lt : inner < a.σ inner
   right_lt : a.σ inner < a.σ outer
   nearest : ∀ z ∈ a.enclosing inner, z ≤ outer
 
+/-- Choose the immediate parent of a nested cup by its greatest enclosing left endpoint. -/
 def parentPair (a : Matching m) {i : Fin (2 * m)} (hi : i < a.σ i)
     (h : (a.enclosing i).Nonempty) : ParentPair a :=
   let j := (a.enclosing i).max' h

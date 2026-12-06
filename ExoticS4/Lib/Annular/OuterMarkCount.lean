@@ -18,6 +18,7 @@ namespace ExoticS4.Matching
 
 variable {m : ℕ}
 
+/-- Open the marked cup by making both of its feet fixed points of the partner permutation. -/
 def cutOuterPerm (a : Matching m) (i : Fin (2 * m)) : Perm (Fin (2 * m)) :=
   swap i (a.σ i) * a.σ
 

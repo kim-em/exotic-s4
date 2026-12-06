@@ -82,7 +82,7 @@ variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A] [HasZeroObj
 
 /-- Only the identification of the first pushed arrow with the realized
 marked disk birth remains in the untwisted flag test (X 4692–4705). -/
-def cone_of_marked_birth (push : A ⥤ V) [push.CommShift ℤ] [push.IsTriangulated]
+def coneOfMarkedBirth (push : A ⥤ V) [push.CommShift ℤ] [push.IsTriangulated]
     (chart : Arrow.mk (push.map T.mor₁) ≅ Arrow.mk (F.map (adjunction.unit.app ((Q).obj X)))) :
     push.obj T.obj₃ ≅ (Q ⋙ F).obj ((X.shiftBy (-1)).shiftBy (-1)) := by
   let e := chart ≪≫ realizedBirth F X
