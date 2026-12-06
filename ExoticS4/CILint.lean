@@ -1121,6 +1121,8 @@ import ExoticS4.Paper.AnnularClosure
 import ExoticS4.Paper.AnnularShadow
 import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
+import ExoticS4.Paper.Characters.ActiveLinkCharacter
+import ExoticS4.Paper.Characters.ActiveLinkFamily
 import ExoticS4.Paper.Characters.BombieriTwists
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CompanionMatching
@@ -1145,6 +1147,7 @@ import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
 import ExoticS4.Paper.Characters.FreePairConstancy
+import ExoticS4.Paper.Characters.FreePairTrace
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.GaussVariable
 import ExoticS4.Paper.Characters.Generic
