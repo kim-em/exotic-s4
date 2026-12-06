@@ -24,7 +24,8 @@ the finite relation closure. Soundness asks for a motion in the same specified b
 fixing the protected open set throughout; it does not merely assert unrestricted
 isotopy of the endpoints. The labelled charts and defining germs move together by
 `RealizesMotion`. Relative genericity is allowed to require the supplied collar data
-to be generic already, via `admissible`.
+to be generic already, via `admissible`. For the choice of charts along an
+unrestricted fragmented comparison see `BallMovieAtlas`.
 -/
 
 @[expose] public section
@@ -263,6 +264,18 @@ def RelativeBallIsotopic (β : E4 → X) (collars : Set X)
     RealizesMotion F G Φ e ∧
       (∀ t, ∀ x ∉ β '' Metric.ball (0 : E4) 1, Φ (t, x) = x) ∧
       ∀ t, ∀ x ∈ collars, Φ (t, x) = x
+
+/-- F l.589–598. Reuse the very same relative motion in larger reading
+coordinates, protecting any subset of its original collars. Only the ball
+images enter the support test, so an oriented reparametrization of the same
+ball also preserves the motion. Admissibility of its flag is a separate input. -/
+theorem RelativeBallIsotopic.of_ball_subset {β γ : E4 → X} {U V : Set X}
+    {F G : Filling H X o c} (h : RelativeBallIsotopic β U F G)
+    (hball : β '' ball (0 : E4) 1 ⊆ γ '' ball 0 1) (hcollar : V ⊆ U) :
+    RelativeBallIsotopic γ V F G :=
+  let ⟨Φ, e, hm, hext, hfix⟩ := h
+  ⟨Φ, e, hm, fun t x hx => hext t x (fun hβ => hx (hball hβ)),
+    fun t x hx => hfix t x (hcollar hx)⟩
 
 /-- F l.587–601 and T4: a relative comparison retains the carrier on the
 closure of the protected collar and throughout the fixed exterior. -/
