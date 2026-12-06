@@ -2,6 +2,8 @@
 
 III.3 / C9 remains at **TRL 2** on the geometric annulus. The three tests below are in decreasing order of geometric uncertainty. All local PASS results are Lean theorems. The first test also gives a counterexample to extracting coherent gluing from the current pairwise comparison field.
 
+The [signed meridional excision follow-up](S3-05e-signed-meridional-excision.md) checks the product-collar contraction on the marked disk, the incompatible-sector boundary test, and a sign ambiguity that changes a positive core identity in the same C9 comparison.
+
 ## 1. Gluing and augmentation on the powers and their summands
 
 **VERDICT — PASS on strict identity bands and homotopy summands, TRL 4. FAIL for the inference from pairwise quasi-isomorphisms, TRL 4. Geometric gluing remains open.**
