@@ -4,6 +4,7 @@ public import ExoticS4.Lib.Gluing.SweepWidth
 public import ExoticS4.Lib.Homological.DGCat.FullBar
 public import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
 public import ExoticS4.Lib.Homological.DGCat.BarModuleAssoc
+public import ExoticS4.Lib.Homological.Filtration
 public import ExoticS4.Paper.MatchedPin
 
 /-!
@@ -158,6 +159,97 @@ theorem zeroIncl_emptyPair (x : (S.pos.obj S.empty).V) (y : (S.neg.obj S.empty).
 (X l.8165–8168). -/
 noncomputable def pasteEmpty (y : (S.neg.obj S.empty).H) : (S.pos.obj S.empty).H →ₗ[k] S.Wzero.H :=
   S.emptyPair.mapH₂.flip y
+
+omit [CharZero k] in
+/-- A width transition is a quasi-isomorphism if its cofiber has the resolved
+quotient-bar model and the ground-field quotient bar has empty exterior support.
+The comparison of the models uses the free resolution of the left quotient cap
+(F l.3014–3017, X l.2224–2244). -/
+theorem widthStep_quasiIso_of_resolvedSupport {A B : GComplex k} (f : GComplex.Hom A B)
+    {E C F : DGCat k} (P : Strict.Bimodule E C) (Q : Strict.Bimodule C F) (a : E.Obj) (b : F.Obj)
+    (q : GComplex.Hom (GComplex.cone f) ((P.leftCapResolution.tensor Q).obj a b))
+    (hq : q.QuasiIso) {R : Type*} [CommRing R] [Module R ((P.tensor Q).obj a b).H]
+    (hSupport : Module.support R ((P.tensor Q).obj a b).H = ∅) : f.QuasiIso := by
+  apply f.quasiIso_of_acyclic_cone
+  intro ξ
+  have hzero := (Module.support_eq_empty_iff (R := R)).mp hSupport
+  let c := (Strict.Bimodule.leftCapTensorComparison P Q).app a b
+  have hc := Strict.Bimodule.leftCapTensorComparison_quasiIso P Q a b
+  exact hq.1 ((hc.1 ((hzero.elim (c.mapH (q.mapH ξ)) 0).trans (map_zero c.mapH).symm)).trans
+    (map_zero q.mapH).symm)
+
+omit [CharZero k] in
+private theorem widthFiltration_incl_quasiIso {A : GComplex k} (T : GComplex.Filtration A)
+    (h : ∀ n, (T.next n).QuasiIso) : (T.incl 0).QuasiIso := by
+  have incl_next (n : ℕ) (ξ : (T.stage n).H) :
+      (T.incl (n + 1)).mapH ((T.next n).mapH ξ) = (T.incl n).mapH ξ :=
+    (GComplex.Hom.mapH_comp (T.incl (n + 1)) (T.next n) ξ).symm.trans
+      (GComplex.Hom.mapH_congr (T.incl_next n) ξ)
+  constructor
+  · apply LinearMap.ker_eq_bot.mp
+    refine LinearMap.ker_eq_bot'.mpr fun ξ hξ => ?_
+    obtain ⟨m, hm⟩ := T.separated 0 ξ hξ
+    induction m with
+    | zero => exact hm
+    | succ m ih =>
+      exact ih ((h (0 + m)).1 (hm.trans (map_zero (T.next (0 + m)).mapH).symm))
+  · intro ξ
+    obtain ⟨n, η, rfl⟩ := T.exhaustive ξ
+    induction n with
+    | zero => exact ⟨η, rfl⟩
+    | succ n ih =>
+      obtain ⟨η', rfl⟩ := (h n).2 η
+      obtain ⟨ζ, hζ⟩ := ih η'
+      exact ⟨ζ, hζ.trans (incl_next n η').symm⟩
+
+/-- An exhaustive width filtration gives the marked width-zero equivalence
+once every transition is a quasi-isomorphism and its first stage reads the
+actual marked inclusion (X l.2221–2245). -/
+theorem zeroIncl_quasiIso_of_widthFiltration (T : GComplex.Filtration S.Wini)
+    (zero : GComplex.Hom S.Wzero (T.stage 0)) (hzero : zero.QuasiIso)
+    (hIncl : ∀ x, (T.incl 0).f (zero.f x) = S.zeroIncl.f x)
+    (hSteps : ∀ n, (T.next n).QuasiIso) : S.zeroIncl.QuasiIso := by
+  have h := (widthFiltration_incl_quasiIso T hSteps).comp hzero
+  exact show Function.Bijective S.zeroIncl.mapH from
+    (show (T.incl 0).mapH ∘ zero.mapH = S.zeroIncl.mapH from
+      funext fun ξ => (GComplex.Hom.mapH_comp (T.incl 0) zero ξ).symm.trans
+        (GComplex.Hom.mapH_congr hIncl ξ)) ▸ h
+
+/-- The total width of the marked tuple, summed across all designated tori
+and colors (X l.2025–2028, 2223–2224). -/
+noncomputable def totalWidth (a : S.localized.Obj) : ℕ :=
+  (∑ e, ∑ i, S.slotWidth a e i) + ∑ j, ∑ e, ∑ i, S.cuffWidth a j e i
+
+/-- Bounding total width by zero selects exactly the prescribed full
+subcategory (X l.2027–2028). -/
+theorem zero_iff_totalWidth_le_zero (a : S.localized.Obj) :
+    S.Zero a ↔ S.totalWidth a ≤ 0 := by
+  simp only [Zero, totalWidth, Nat.le_zero, Nat.add_eq_zero_iff, Finset.sum_eq_zero_iff,
+    Finset.mem_univ, true_implies]
+
+/-- The exhaustive filtration of the marked ground-field sewing by its full
+bars up to the indicated total width (X l.2223–2225, 2244–2245). -/
+noncomputable def widthFiltration : GComplex.Filtration S.Wini :=
+  GComplex.Subcomplex.filtration (DGCat.fullBarWidthSubcomplex S.pos S.neg S.totalWidth)
+    (DGCat.fullBarWidthSubcomplex_mono S.pos S.neg S.totalWidth) fun x => by
+      obtain ⟨n, hn⟩ := DGCat.fullBarInclusion_eventually_range S.pos S.neg S.totalWidth x
+      exact ⟨n, hn n le_rfl⟩
+
+/-- The actual marked width-zero inclusion is a quasi-isomorphism once the
+transitions of its total-width filtration are quasi-isomorphisms
+(X l.2221–2245). The initial stage uses the original cap restrictions. -/
+theorem zeroIncl_quasiIso_of_widthSteps
+    (hSteps : ∀ n, (S.widthFiltration.next n).QuasiIso) : S.zeroIncl.QuasiIso := by
+  let zeroToBound := DGCat.fullBarMap S.pos S.neg (fun c => (S.zero_iff_totalWidth_le_zero c).mp)
+  let boundToStage := DGCat.fullBarToWidthSubcomplex S.pos S.neg S.totalWidth 0
+  have h₀ := DGCat.fullBarMap_quasiIso_of_iff S.Zero S.pos S.neg S.zero_iff_totalWidth_le_zero
+  have h₁ := DGCat.fullBarToWidthSubcomplex_quasiIso S.pos S.neg S.totalWidth 0
+  refine S.zeroIncl_quasiIso_of_widthFiltration S.widthFiltration
+    (boundToStage.comp zeroToBound) ?_ ?_ hSteps
+  · change Function.Bijective (boundToStage.comp zeroToBound).mapH
+    convert h₁.comp h₀ using 1
+    exact funext (GComplex.Hom.mapH_comp boundToStage zeroToBound)
+  · exact DGCat.fullBarInclusion_map S.pos S.neg (fun c => (S.zero_iff_totalWidth_le_zero c).mp)
 
 end MarkedInitialSewing
 
