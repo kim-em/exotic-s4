@@ -407,6 +407,17 @@ def offsets : Recut → ℤ × ℤ
 theorem same_scene (r : Recut) : r.source.scene = r.target.scene := by
   cases r <;> rfl
 
+/-- The stationary recuts preserve the one component, both end assignments,
+and the ledger computed relative to the same geometric closure reference. -/
+def framing {R : Type} [CommRing R] {P : Gl2.Pigments R} {k : Type}
+    [CommRing k] [Algebra k R] [Invertible (2 : R)]
+    (r : Recut) (ref : ℤ) :
+    BlackboardTransport (r.source.decorated (P := P) (k := k) ref) (r.target.decorated ref) where
+  component := Equiv.refl _
+  boundary := fun _ => rfl
+  writhe := fun _ => by cases r <;> rfl
+  correction := fun _ => by cases r <;> rfl
+
 open scoped Manifold ContDiff in
 /-- The actual ambient path for these simultaneous choices of charts is stationary.
 It is supported on the empty set and fixes both blue endpoint collars. -/
