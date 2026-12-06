@@ -62,11 +62,14 @@ ordinary lasagna theory (F l.1294–1302, 1560–1575). The equations are on all
 the given fiber, including the empty tuple for a nullary ball. -/
 structure Fiber (I : IntegralSignedBallOps A) (E : DiskBallEvaluator U)
     (L : LasagnaTheory k) (label : ∀ ℓ, L.algebra.H ℓ ≃ₗ[k] E.signed.linkHomology ℓ) where
+  /-- Read an extended operation on ordered labels of the actual geometric ball. -/
   read : ∀ ℓ (B : BallFilling (fun _ => Unit) ℓ),
     k ⊗[A] I.Hom ℓ B →ₗ[k] ((∀ i, L.algebra.H (B.link i)) → E.signed.linkHomology ℓ)
+  /-- The ordinary operation reads as ordinary lasagna evaluation through the label marking. -/
   read_ordinary : ∀ ℓ (B : BallFilling L.algebra.H ℓ),
     read ℓ B.geometry (1 ⊗ₜ[A] I.ordinary ℓ B.geometry) B.label =
       label ℓ (L.algebra.ev B)
+  /-- The signed operation reads as split input states followed by the actual exterior map. -/
   read_signed : ∀ ℓ (B : BallFilling L.algebra.H ℓ),
     read ℓ B.geometry (1 ⊗ₜ[A] I.signed ℓ B.geometry) B.label =
       E.toClosedDiskMovies.op B.geometry (⨂ₜ[k] i, label (B.link i) (B.label i))
