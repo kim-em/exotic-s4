@@ -74,7 +74,8 @@ theorem exists_exactSpatialTransport {G : ℝ × M → V}
         simpa only [timeDependentFlowDiffeomorph_symm_apply, comp_def] using
           (contMDiff_timeDependentFlowOf hcomplete (by simp) hX).comp
             ((contMDiff_fst.prodMk contMDiff_const).prodMk contMDiff_snd)
-      at_base := fun y => by simp only [timeDependentFlowDiffeomorph_apply, timeDependentFlowOf_self]
+      at_base := fun y => by
+        simp only [timeDependentFlowDiffeomorph_apply, timeDependentFlowOf_self]
       support := K
       compact := hK
       outside := fun t y hy => by
@@ -92,7 +93,7 @@ theorem exists_exactSpatialTransport {G : ℝ × M → V}
 normal equation on a neighbourhood of the CLOSED band, including both ends.
 The coordinate value `v x` is the original defining map's transverse coordinate.
 This constructs the spatial transport; it is not supplied as a hypothesis. -/
-theorem exists_exactFramedSpatialTransport [FiniteDimensional ℝ E]
+theorem exists_exactFramedSpatialTransport
     {G : ℝ × M → V}
     (hG : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) ∞ G)
     (hslice : ∀ t, Manifold.IsSmoothEmbedding I 𝓘(ℝ, V) ∞ fun x => G (t, x))

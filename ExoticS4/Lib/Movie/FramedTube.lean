@@ -167,7 +167,7 @@ omit [CompleteSpace E] [CompleteSpace F] in
 coordinate in the retraction is replaced by actual time before applying the
 inverse function theorem. Thus the inverse parametrizes spatial tubes at fixed
 height, including off the zero section (F l.587–598). -/
-theorem exists_spatialFramedTube [T2Space B] [SecondCountableTopology B]
+theorem exists_spatialFramedTube
     {q : ℝ × B → V} {N : ℝ × V → F}
     (hq : Manifold.IsSmoothEmbedding (𝓘(ℝ, ℝ).prod I)
       (𝓘(ℝ, ℝ).prod 𝓘(ℝ, V)) ∞ (fun p => (p.1, q p)))
@@ -197,7 +197,8 @@ theorem exists_spatialFramedTube [T2Space B] [SecondCountableTopology B]
     (hN.comp contMDiff_subtypeVal) hzero
     (fun p => IsRegularPoint.comp (f := N) (g := Subtype.val)
       (hreg p) (isRegularPoint_subtype_val _))
-    (by simpa only [Module.finrank_prod, Module.finrank_self, add_assoc] using congrArg (1 + ·) hdim)
+    (by simpa only [Module.finrank_prod, Module.finrank_self, add_assoc] using
+      congrArg (1 + ·) hdim)
   refine ⟨⟨W, hW⟩, Φ, htarget, fun p hp => ⟨?_, hnormal p hp⟩,
     fun p => congrArg Subtype.val (hcore p)⟩
   simpa only [PartialDiffeomorph.coe_toPartialEquiv_symm, hΦ, comp_apply] using
