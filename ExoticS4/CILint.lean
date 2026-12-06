@@ -54,6 +54,7 @@ import ExoticS4.Lib.Annular.IdentityBandCut
 import ExoticS4.Lib.Annular.IdentityBandGluing
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.LabelGeneration
+import ExoticS4.Lib.Annular.MatchingCupAdjoints
 import ExoticS4.Lib.Annular.MatchingFoamCut
 import ExoticS4.Lib.Annular.MeridionalBankFaces
 import ExoticS4.Lib.Annular.MeridionalCut
