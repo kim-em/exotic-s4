@@ -95,22 +95,52 @@ theorem middle_one (r height : Bool) (colors : Fin 3 → Bool) :
 /-- Multiply the independently read simple entries of the five primitive
 chain maps in temporal order. On the grouped and parallel cylinders the
 coefficient is independent of all spectator pigments. -/
-def primitiveEntries (r height s : Bool) (p q : Bool → Bool) (colors : Fin 3 → Bool) : R :=
+def entriesThrough (r s : Bool) (p q : Bool → Bool) (middle : R) : R :=
   ((siteEquiv (P := P) (k := k) r).inv.f () (true,false)).val
       (fun _ => s) (nestedState s (!s)) *
     movieCoefficient () (true,false) p (RII.expandC p) (RII.Parallel.inclusion (P := P) (k := k)) *
-    middleEntry (P := P) (k := k) r height colors *
+    middle *
     movieCoefficient (true,false) () (RII.expandC q) q (RII.Parallel.projection (P := P) (k := k)) *
     ((siteEquiv (P := P) (k := k) (!r)).hom.f (true,false) ()).val
       (nestedState s (!s)) (fun _ => s)
+
+/-- The two uniform grouped representatives with the four signed R2 entries. -/
+def primitiveEntries (r height s : Bool) (p q : Bool → Bool) (colors : Fin 3 → Bool) : R :=
+  entriesThrough (P := P) (k := k) r s p q (middleEntry (P := P) (k := k) r height colors)
+
+/-- The other four entries fix the relative scalar for any grouped primitive.
+The native favorite coefficient is a unit, so this also detects an incorrect sign. -/
+theorem entriesThrough_eq (r s : Bool) (p q : Bool → Bool) (middle : R) :
+    entriesThrough (P := P) (k := k) r s p q middle =
+      middle * monkey P r (fun _ => s, !s) (fun _ => s, !s) := by
+  rw [entriesThrough, parallel_insert_coefficient, parallel_remove_coefficient,
+    site_birth (t := !s), site_death (t := !s)]
+  cases r <;> simp [bentBirth, bentDeath, monkey, bent_phases, reference_phase] <;> ring
+
+/-- Coefficient of a candidate for the printed mixed middle in its physical
+time direction. The two endpoints are the actual grouped words of #269. -/
+def printedEntry (r : Bool) (e : Cx.HEquiv (leftSigned (P := P) (k := k) true true false).complex
+    (rightSigned true true false).complex) (colors : Fin 3 → Bool) : R :=
+  if r then backwardCoefficient (p := true) (q := true) (r := false) e.inv colors
+  else forwardCoefficient (p := true) (q := true) (r := false) e.hom colors
+
+/-- For the printed overpasses, the five primitive entries match the native
+monkey saddle exactly when the independently implemented mixed R3 entry is +1. -/
+theorem printed_eq_iff (r s : Bool) (p q : Bool → Bool)
+    (e : Cx.HEquiv (leftSigned (P := P) (k := k) true true false).complex
+      (rightSigned true true false).complex) (colors : Fin 3 → Bool) :
+    entriesThrough (P := P) (k := k) r s p q (printedEntry r e colors) =
+      monkey P r (fun _ => s, !s) (fun _ => s, !s) ↔ printedEntry r e colors = 1 := by
+  have favorite := favorite_entry P r s 1 1 1 1
+  rw [five_eq_monkey] at favorite
+  rw [entriesThrough_eq, favorite]
+  simp
 
 /-- The chain representatives on the five simple entries give exactly
 the independent Euler weight of the native cap, cubic disk and cup. -/
 theorem primitive_eq_monkey (r height s : Bool) (p q : Bool → Bool) (colors : Fin 3 → Bool) :
     primitiveEntries (P := P) (k := k) r height s p q colors =
       monkey P r (fun _ => s, !s) (fun _ => s, !s) := by
-  rw [primitiveEntries, parallel_insert_coefficient, middle_one, parallel_remove_coefficient,
-    site_birth (t := !s), site_death (t := !s)]
-  cases r <;> simp [bentBirth, bentDeath, monkey, bent_phases, reference_phase] <;> ring
+  rw [primitiveEntries, entriesThrough_eq, middle_one, one_mul]
 
 end ExoticS4.Spikes.AlternatingR3
