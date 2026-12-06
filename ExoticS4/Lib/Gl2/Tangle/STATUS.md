@@ -832,6 +832,15 @@ time directions have integral coordinate +1. Its `framed_comparison` takes the t
 signed transport equations from the red-completion evaluator described in R10c as
 explicit hypotheses on the actual framed clips, with shared endpoint comparisons.
 
+`Movie/MM12Certificate.lean` recuts both signed closed crossings to the actual MM12
+diagrams. The computed cylinders use the same arc relabelling at both resolutions
+and commute with the saddle edge. The existing closed R1 contractions now reduce
+both undotted comparisons and the decorated negative comparison to integral cup
+or cap Hom lines. `Movie/CircleHom.lean` derives these lines from the matching
+normal form and circle splitting. The reduced coordinates agree for the undotted
+clips and for the explicitly corrected decorated clips. The algebraic dual
+preserves that correction; the signed geometric event comparison is still open.
+
 `Movie/MM12.lean` now constructs the two downward positive and two upward negative
 undotted closed clips, with both crossing resolutions retained. Both pairs agree
 exactly as chain maps and hence up to homotopy, and extend through every
