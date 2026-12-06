@@ -14,11 +14,17 @@ variable {k : Type} [CommRing k] {A B : GComplex k}
 /-- A split chain homotopy equivalence with a retraction of bidegree `(0,0)`
 and a contracting homotopy of bidegree `(-1,0)` (F l.1334–1345). -/
 structure DeformationRetract (A B : GComplex k) where
+  /-- Project to the smaller complex. -/
   project : Hom A B
+  /-- Include the model as a subcomplex. -/
   embed : Hom B A
+  /-- The linear homotopy from the identity to the composite. -/
   homotopy : A.V →ₗ[k] A.V
+  /-- The homotopy lowers homological degree and preserves quantum degree. -/
   homotopy_deg : ∀ {h q : ℤ} {x : A.V}, x ∈ A.deg h q → homotopy x ∈ A.deg (h - 1) q
+  /-- The composite on the model is the identity. -/
   project_include : ∀ x, project.f (embed.f x) = x
+  /-- The commutator of the homotopy with the differential. -/
   contract : ∀ x, A.d (homotopy x) + homotopy (A.d x) = x - embed.f (project.f x)
 
 namespace DeformationRetract

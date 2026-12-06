@@ -47,8 +47,11 @@ end Fam
 /-- A degree-zero model for every coefficient Hom in the restricted end
 (F l.1334–1350). The models need no action of the input arrows. -/
 structure QTransferData (U V : DGFunctor C D) where
+  /-- A model for each Hom between the two functors. -/
   model : C.Obj → C.Obj → GComplex k
+  /-- The chosen bigraded chain retraction onto the model. -/
   retract : ∀ a b, GComplex.DeformationRetract (D.Hom (U.obj a) (V.obj b)) (model a b)
+  /-- The model has chains only in homological degree zero. -/
   concentrated : ∀ a b h q, h ≠ 0 → (model a b).deg h q = ⊥
 
 namespace QTransferData
