@@ -188,6 +188,48 @@ theorem operation_graft_connected
   exact operation_graft_connected_of_euler hB graft hL (sheetEuler_of_planarPants B b default pants)
     (sheetEuler_graft hG graft default default default seam)
 
+/-- Read every output orientation of the one-input split saddle in the indicated
+circle order. The agreement and reversal coefficients are `2` and `-2`; the
+mixed cases vanish (F l.1294–1306; Ren–Willis equations (11)–(12)). -/
+theorem operation_split_coordinates
+    [Unique (Sheet B)] [Unique (LinkComponent (B.link i))]
+    (hB : B.n = 1) (b : EndRadius B) (pants : Core B b.radius ≃ₜ planarSurface 2)
+    (out : Bool ≃ LinkComponent L) (v : ∀ j, Label (B.link j)) (σ : Bool → Bool) :
+    operation B v (σ ∘ out.symm) =
+      if σ false = σ true then (if σ false then -2 else 2) * v i (fun _ => σ false)
+      else 0 := by
+  classical
+  have hprod (c : Bool) : (∏ j, v j (fun _ => c)) = v i (fun _ => c) :=
+    Finset.prod_eq_single i (fun j _ hj => (hj (onlyInput hB j)).elim)
+      (fun hi => (hi (Finset.mem_univ i)).elim)
+  have hcard : Nat.card (LinkComponent L) = 2 :=
+    (Nat.card_congr out).symm.trans (by rw [Nat.card_eq_fintype_card]; decide)
+  have hexp : exponent B b.outputSheet default = 1 := by
+    rw [exponent_connected, sheetEuler_of_planarPants B b default pants, hcard,
+      inputCard_shell (i := i) hB]
+    norm_num
+  have hmatch (c : Bool) : (fun _ => c) = σ ∘ out.symm ↔
+      c = σ false ∧ σ false = σ true := by
+    constructor
+    · intro h
+      exact ⟨by simpa using congrFun h (out false), by
+        have hf : c = σ false := by simpa using congrFun h (out false)
+        have ht : c = σ true := by simpa using congrFun h (out true)
+        exact hf.symm.trans ht⟩
+    · rintro ⟨hc, he⟩
+      funext y
+      change c = σ (out.symm y)
+      cases out.symm y <;> simp_all
+  rw [connectedTerms B b]
+  simp only [hexp, zpow_one, hprod, hmatch]
+  by_cases hs : σ false = σ true
+  · rw [ite_eq_left hs, Finset.sum_eq_single (σ false)]
+    · simp [hs, mul_comm]
+    · intro c _ hc
+      simp [hc]
+    · simp
+  · simp [hs]
+
 /-- In the genus-two example with one incoming and two outgoing circles, the graft
 has Euler number `−5`. Its two constant output orientations have signed factors
 `8` and `−8` (F l.1294–1306; Ren–Willis l.428–438). -/

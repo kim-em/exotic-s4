@@ -75,7 +75,8 @@ on the turnback and phase `+1` on the through smoothing. -/
 abbrev parallelIncreasing (z : k) : parallelFamily (P := P) (k := k) ⟶ parallelFamily :=
   parallelPassageDiag 1 (-z)
 
-private theorem parallel_comp_apply (f g : parallelFamily (P := P) (k := k) ⟶ parallelFamily)
+/-- Composition through the two smoothing indices (F l.1641–1651). -/
+theorem parallel_comp_apply (f g : parallelFamily (P := P) (k := k) ⟶ parallelFamily)
     (i j : Bool) :
     (f ≫ g) i j = f i true ≫ g true j + f i false ≫ g false j :=
   Fintype.sum_bool (fun b : Bool => f i b ≫ g b j)

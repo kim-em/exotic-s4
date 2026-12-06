@@ -156,8 +156,9 @@ subspace topology (F l.1294–1306). -/
   exact (hf.isClosedEmbedding hj).isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr (hr.trans (graft_intersection hG).symm))
 
-/-- The unit sphere is an end cutoff for the inserted filling (F l.1294–1306). -/
-def unitEndRadius (hG : G.IsInUnitBall) : EndRadius G :=
+/-- The unit sphere is an end cutoff for a filling collared inside that sphere
+(F l.1294–1306). -/
+def unitEndRadius {G : BallFilling H L} (hG : G.IsInUnitBall) : EndRadius G :=
   ⟨1, zero_lt_one, fun y hy =>
     (hG.2.choose_spec.2 y (hG.2.choose_spec.1.le.trans hy)).2⟩
 
