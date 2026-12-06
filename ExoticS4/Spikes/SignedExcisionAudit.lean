@@ -1,9 +1,11 @@
 module
 
+public import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
 public import Mathlib.Algebra.DualNumber
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -11,8 +13,9 @@ import Mathlib.Tactic.NormNum
 
 The collar tests use one strand or one moving center (F l.319–324, 378–426).
 The lift equations use longitude and meridian on a Heegaard torus (F l.220–228,
-943–947). The last test computes the residue of a secondary composite on the
-two-end disk matching (F l.213–219, 245–247, 571–574, 1201–1212).
+943–947). The two-end disk tests compute triple and fourfold Toda residues
+(F l.213–219, 245–247, 561–576, 1201–1212). Two moving centers force a
+section over their parameter triangle to use three levels (F l.399–426).
 See `blueprint/spikes/RT-F11.md` for the geometric identifications.
 -/
 
@@ -104,5 +107,59 @@ multipliers s and t, the scalar part of their secondary composite is one. -/
 theorem dotCone_residue {k : Type*} [CommRing k] (s t : DualNumber k)
     (hs : ε * s = ε) : (s - t * ε).fst = 1 := by
   simpa [DualNumber.snd_mul] using congrArg TrivSqZeroExt.snd hs
+
+/-- F l.561–576, 664–686. In the length-three dot complex, the nullhomotopy
+of the triple composite lifts the preceding nullhomotopy across a second dot.
+Every resulting fourfold bracket value has scalar part one. -/
+theorem fourfoldDot_residue {k : Type*} [CommRing k] (s u v : DualNumber k)
+    (hs : ε * s = ε) (hu : ε * u = s * ε) : (u - v * ε).fst = 1 :=
+  dotCone_residue u v (hu.trans ((mul_comm s ε).trans hs))
+
+/-- F l.378–385, 399–426. The first two gap lengths between two ordered
+input heights. The last gap has length one minus their sum. -/
+def gapTriangle : Set (ℝ × ℝ) :=
+  (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc 0 1) ∩ {p | p.1 + p.2 ≤ 1}
+
+private theorem gapTriangle_fixedPoint (f : C(gapTriangle, gapTriangle)) :
+    ∃ p, Function.IsFixedPt f p :=
+  TauCeti.brouwerFixedPoint_compactConvex (C := gapTriangle)
+    ((isCompact_Icc.prod isCompact_Icc).inter_right
+      (isClosed_le (continuous_fst.add continuous_snd) continuous_const))
+    (((convex_Icc _ _).prod (convex_Icc _ _)).inter
+      (convex_halfSpace_le IsLinearMap.isLinearMap_add 1))
+    ⟨(0, 0), ⟨⟨le_rfl, zero_le_one⟩, le_rfl, zero_le_one⟩, by norm_num⟩ f
+
+private def rotateGaps : C(gapTriangle, gapTriangle) where
+  toFun p :=
+    let a := p.val.1
+    let b := p.val.2
+    have ha : 0 ≤ a := p.property.1.1.1
+    have hb : 0 ≤ b := p.property.1.2.1
+    have hab : a + b ≤ 1 := p.property.2
+    ⟨(b, 1 - (a + b)), ⟨p.property.1.2, sub_nonneg.mpr hab, by linarith⟩,
+      show b + (1 - (a + b)) ≤ 1 by linarith⟩
+  continuous_toFun := Continuous.subtype_mk
+    ((continuous_snd.comp continuous_subtypeVal).prodMk (continuous_const.sub
+      ((continuous_fst.add continuous_snd).comp continuous_subtypeVal))) _
+
+/-- F l.399–426. Any continuous distribution of cut weights among the three
+gaps, assigning zero to a vanished gap, uses all three at some parameter.
+The triangle coordinates give the first two weights, with the third implicit. -/
+theorem threeGaps_necessary (w : C(gapTriangle, gapTriangle))
+    (h₀ : ∀ p, p.val.1 = 0 → (w p).val.1 = 0)
+    (h₁ : ∀ p, p.val.2 = 0 → (w p).val.2 = 0)
+    (h₂ : ∀ p, p.val.1 + p.val.2 = 1 → (w p).val.1 + (w p).val.2 = 1) :
+    ∃ p, 0 < (w p).val.1 ∧ 0 < (w p).val.2 ∧ (w p).val.1 + (w p).val.2 < 1 :=
+  let ⟨p, hp⟩ := gapTriangle_fixedPoint (rotateGaps.comp w)
+  have hx : (w p).val.2 = p.val.1 := congrArg (fun q : gapTriangle => q.val.1) hp
+  have hy : 1 - ((w p).val.1 + (w p).val.2) = p.val.2 :=
+    congrArg (fun q : gapTriangle => q.val.2) hp
+  have ha : 0 ≤ (w p).val.1 := (w p).property.1.1.1
+  have hb : 0 ≤ (w p).val.2 := (w p).property.1.2.1
+  have hab : (w p).val.1 + (w p).val.2 ≤ 1 := (w p).property.2
+  have e₀ := h₀ p
+  have e₁ := h₁ p
+  have e₂ := h₂ p
+  ⟨p, by grind⟩
 
 end ExoticS4.Spikes.SignedExcisionAudit
