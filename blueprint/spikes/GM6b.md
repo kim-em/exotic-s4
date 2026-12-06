@@ -362,6 +362,40 @@ uses the local framed comparisons on restricted patches of a common
 product over an arbitrary smooth base. It assembles the resulting motions
 and identifies the actual images of both banks.
 
+## A common lower cut fixed at the boundary
+
+For F 698–700, suppose two graph cuts in the joining collar agree on
+an open set containing the prescribed closed boundary. Their common
+cut must already be transverse there. The smooth separation lemma gives
+a cutoff $χ$ equal to zero near the protected set and one outside the
+open collar. Write $s$ for the strict smooth lower approximation and
+choose a small positive parameter $a$. The new height is
+$$
+q=f-χ^2(f-s+a).
+$$
+Where $χ<1$ the original graphs agree. Everywhere the gap from their
+minimum is $χ^2(\min(f,g)-s+a)$. It is positive on the moving part and
+uniformly as small as desired, including on compact labelled balls
+missed by both original cuts. At $χ=0$ the differential of the correction
+vanishes. The original transversality therefore supplies regularity at
+every pin, and relative Sard gives a regular common cut for one positive
+$a$. Both heights are fixed on a neighbourhood of the prescribed set.
+
+The affine parameterization of either normalized strip covers exactly the
+closed physical strip, even over a zero-width fiber. In a local base chart
+the nonnegative width has zero derivative at any interior zero. There
+the horizontal derivative reads the framing of the common end graph,
+which is surjective by endpoint transversality. At positive width the
+placement derivative is surjective onto the ambient collar. This gives
+regularity of the pulled-back defining function across the transition
+between the two regimes. On a pinned side the pulled-back carrier and
+ordered defining function are constant through strip time. In a ball-free
+placement the collapse, its tube and the whole integral Thom path are
+also stationary. These facts supply the geometric fixed-boundary
+refinement. Applying it to arbitrary marked caps still uses their cylinder
+action and its compatibility with exterior labels.
+[Lean proof](../../ExoticS4/Lib/Movie/FixedBoundaryCut.lean)
+
 ## Transport between independent collars
 
 Suppose two bicollars agree pointwise on the same compact cut and read the
@@ -589,9 +623,23 @@ contraction. Unrestricted independent three-cap rounding remains open.
    construction to the chosen small roundings does not prove this
    comparison for other positions.
 
-**Remaining obligation.** The concrete calculation realizes the local
-foam marking in the product kernels. For arbitrary caps, the bar relation
-is already proved for all module classes. To use it on two actual
+**Arbitrary exterior coefficients.** Let a dg functor send the shifted
+local webs and their foams to the actual seam category. At the equator
+the upper mark is the cap action on an exterior class $m$, and the lower
+mark is the cup action on an exterior class $x$. Balance moves the cup
+to the upper side. The module action law and functoriality identify the
+two upper actions with the action of the placed composite sphere. The
+undotted composite gives zero for all $m,x$. With an ordinary dot and
+the standard Morse phases, the result is the original lower-index
+pairing of $m$ and $x$. In the shaded sign convention of
+`Web.phase_sphere`, the result gains a minus sign for each negative Morse
+phase and for a dual dot. Both cuts acquire the same sign. The computation
+applies to nonrepresentable caps and does not require the exterior pairing
+to be nonzero.
+[Placed sphere calculation](../../ExoticS4/Spikes/PlacedRoundingBirth.lean)
+
+**Remaining obligation.** The product foams give an explicit local
+calculation. Its transport above takes a dg placement as input. To use it on two actual
 roundings one must identify the two bank marks with the two module
 actions on a *single* marked strip, including the reflected side band if
 there are external ends. The fields of `MarkedCutCaps` give functions on

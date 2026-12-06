@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Characters.Trace
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import ExoticS4.Paper.Characters.Trace
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
 # The trace of the braid axis (Lemma 3.1 of the paper)
@@ -29,6 +31,8 @@ is trivial. It uses the topology of the satellite (the Seifert surface lifts to 
 cyclic cover, `μ_J = 1`, and `λ_J = μ_T` normally generates the companion group; lines
 1000–1004), for which the groups of `E(L)` and `E(K(p))` would have to be presented.
 -/
+
+@[expose] public section
 
 open Matrix
 
