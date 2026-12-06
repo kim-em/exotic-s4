@@ -65,8 +65,29 @@ private def cuffBasis : FreeGroup (Fin 2) ≃* FreeGroup (Fin 2) :=
     (FreeGroup.ext_hom _ _ fun i ↦ by fin_cases i <;> simp [changeBasis, inverseBasis])
     (FreeGroup.ext_hom _ _ fun i ↦ by fin_cases i <;> simp [changeBasis, inverseBasis])
 
-private def invertedPantsGroup : PathGroup Pants (outerCuff 1) ≃* FundamentalGroup _ basePt :=
+/-- Invert the planar coordinate and compare based groups at the point 1/2
+(X 864–867). Path-order classes map to reversed loops. -/
+def invertedPantsGroup : PathGroup Pants (outerCuff 1) ≃* FundamentalGroup _ basePt :=
   pathGroupEquiv.trans <| (compactPantsFundamentalGroup _).trans inversionGroup
+
+/-- Pointwise comparison with a based loop in the inverted plane, with the
+path-order reversal made explicit (X 864–869). -/
+theorem invertedPantsGroup_pathClass (α : Path (outerCuff 1) (outerCuff 1))
+    (β : Path basePt basePt)
+    (h : ∀ t, mob0Inf (compactPantsHomotopyEquiv (α t)) = β t) :
+    invertedPantsGroup (pathClass α) = (FundamentalGroup.fromPath (.mk β))⁻¹ :=
+  have he : invertedPantsGroup (pathClass α.symm) = FundamentalGroup.fromPath (.mk β) := by
+    change inversionGroup (compactPantsFundamentalGroup _ (pathGroupEquiv (pathClass α.symm))) = _
+    rw [pathGroupEquiv_pathClass, Path.symm_symm]
+    change FundamentalGroup.homeomorphMulEquivOfEq _ _ (FundamentalGroup.map _ _
+      (FundamentalGroup.fromPath (.mk α))) = _
+    erw [TauCeti.FundamentalGroup.map_fromPath, FundamentalGroup.homeomorphMulEquivOfEq_apply]
+    erw [FundamentalGroup.mapOfEq_apply]
+    dsimp only [FundamentalGroup.fromPath, FundamentalGroup.fromArrow]
+    rw [← Path.Homotopic.Quotient.mk_map, ← Path.Homotopic.Quotient.mk_cast]
+    congr 2
+    exact Path.ext (funext fun t ↦ h t)
+  by simpa only [pathClass_symm, map_inv, inv_inv] using congrArg Inv.inv he
 
 /-- The compact pants presentation in path order at its outer attaching point (X l.861–866). -/
 def pantsPresentation : PathGroup Pants (outerCuff 1) ≃* FreeGroup (Fin 2) :=
