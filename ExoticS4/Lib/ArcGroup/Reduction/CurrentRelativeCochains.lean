@@ -70,7 +70,7 @@ theorem currentJetConstantMode_apply (N : ℕ) (z : 𝔤) :
     currentJetConstantMode k N z = currentJetProjection k (N + 1) (1 ⊗ₜ[k] z) :=
   rfl
 
-@[simp]
+/-- A constant mode is unchanged by the first-current equivalence. -/
 theorem firstCurrentLieEquiv_constant (z : 𝔤) :
     firstCurrentLieEquiv k (currentJetConstantMode k 0 z) = z := by
   rw [firstCurrentLieEquiv, LieEquiv.trans_apply, currentJetConstantMode_apply,

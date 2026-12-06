@@ -28,6 +28,7 @@ variable (H : LieSubalgebra k L) (I : LieIdeal k L)
 
 /-- Projection to the complementary ideal, along the relative subalgebra. -/
 structure Projection where
+  /-- The projection is equivariant for the action of the relative subalgebra. -/
   proj : L →ₗ⁅k, H⁆ I
   proj_ideal (x : I) : proj x.val = x
   proj_subalgebra (x : H) : proj x.val = 0
