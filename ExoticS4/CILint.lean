@@ -120,6 +120,7 @@ import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
@@ -140,6 +141,8 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+import ExoticS4.Lib.Gl2.Tangle.Movie.GridWinding
 import ExoticS4.Lib.Gl2.Tangle.Movie.HomScope
 import ExoticS4.Lib.Gl2.Tangle.Movie.IntegralHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
@@ -579,6 +582,7 @@ import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.R3FramedEndpoints
 import ExoticS4.Lib.Movie.R3GroupedEvaluation
+import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
 import ExoticS4.Lib.Movie.R3OrientedStrips
 import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
@@ -655,6 +659,7 @@ import ExoticS4.Lib.Strict.RelativeCategory
 import ExoticS4.Lib.Strict.RelativeCoefficientAssoc
 import ExoticS4.Lib.Strict.RelativeComposition
 import ExoticS4.Lib.Strict.RelativeUnit
+import ExoticS4.Lib.Strict.SlideMarkedPrefix
 import ExoticS4.Lib.Strict.SlideMoviePrefix
 import ExoticS4.Lib.Strict.SlideOperations
 import ExoticS4.Lib.Strict.SlideTransfer
@@ -833,6 +838,7 @@ import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.CompletedGridCharts
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.FullBoundaryPants
