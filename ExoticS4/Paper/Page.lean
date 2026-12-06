@@ -8,6 +8,7 @@ public import ExoticS4.Paper.Handles.JetTelescope
 public import ExoticS4.Lib.Homological.DGCat.CommonDiagonal
 public import ExoticS4.Lib.Homological.DGCat.MarkedInduction
 public import ExoticS4.Lib.Homological.Filtration
+public import ExoticS4.Paper.PageEstimate.TestModel
 
 /-!
 # The page estimate and Theorem 13.1 (paper X, Sections 11 and 13)
@@ -28,8 +29,8 @@ here from the fields through `DGCat.sector_survival`.
   test module to the ordinary algebra before tensoring" (X l.7962-7964; also l.7687-7688).
   Both tested comparisons are derived from the single square `markedLocalization`.
 * The framing and shift table of Section 11.5 (X l.7289-7456, table at l.7449-7452) is read
-  off Figures 7 and 8 and cannot be transcribed from the text; `two_intersection` is the
-  conclusion of that section.
+  off Figures 7 and 8. Its support consequence is part of `pageTests.geometry`, on the
+  actual placed parallel presentations and with the source vacuum action retained.
 * Diagram (13.1) is recorded sector by sector (review `blueprint/astra-skeleton-review.md`,
   item 3): the unprojected map `F' → F₁` adjoins a square root and is not strict, so only the
   projections `F' → F₁^χ → F₂^χ → R_f^χ` appear. The maps of relative diagonals factor through
@@ -107,38 +108,21 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   kO3_deg : kO3 ∈ ((omit3o.restrictLeft S.Kmod).obj pt3o).deg 0 0
   omit3o_pt : omit3o.obj pt3o = S.pt
   kO3_eq : HEq kO3 S.kO
-  /-- Pairs of simple page placements (node IV.1). -/
-  PageLabel : Type
-  /-- The intersection numbers of the two labels with the node (X l.7153-7160). -/
-  nodeInt : PageLabel → ℕ × ℕ
-  /-- The test modules (11.3) (node IV.1; X l.6826-6839). -/
-  test : PageLabel → R3o.LeftModule
+  /-- The placed page geometry and its reflected source-localized vacuum action
+  (node IV.1, X l.6764–6839). Counts and tests are read on its actual simple labels. -/
+  pageGeometry : PageCalculation.PageTestGeometry R3o pt3o
+  /-- Uniform geometric support comparisons for all truncated tests (nodes IV.3–IV.7). -/
+  pageTests : PageCalculation.PageTestModel pageGeometry
   /-- **Proposition 9.2 for the cap of the filling** (nodes III.17, IV.2; X l.5805-5811,
   6842-6851): the counit resolution of `K_O(e)_o`, evaluated at the vacuum pair, has cells that
   are "shifts and summands of the Homs in (11.3)". -/
-  resK : CellResolution test (omit3o.restrictLeft S.Kmod)
+  resK : CellResolution pageGeometry.test (omit3o.restrictLeft S.Kmod)
   /-- **The same resolution for the cofibre of the free module** (node IV.2; X l.6852-6868):
   "the regular summand maps to the cap by the ordinary vacuum map of Theorem 11.1. Forming the
   cofiber removes exactly this summand from the length-zero term. The other blocks there, and
   every positive-length layer, retain the cell bound." -/
-  resCone : CellResolution test
+  resCone : CellResolution pageGeometry.test
     (DGCat.LeftModule.cone ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed kO3_deg))
-  /-- **Lemma 11.3(2)** (node IV.3; X l.6923-6958): a uniform upper bound on `h`, "via an
-  invertible torus insertion that is locally nilpotent". Lemma 11.3(1) (X l.6904-6922), the
-  case of links disjoint from the nodes, is the case `nodeInt l = (0, 0)` of
-  `two_intersection`. -/
-  lemma_11_3 : ∀ l, ∃ n : ℤ, ∀ c, ((test l).obj c).CohHLE n
-  /-- **The two-intersection test** (nodes IV.3(1), IV.5, IV.6; Lemma 11.5 and Section 11.5,
-  X l.7075-7468): "If both simple page labels meet the node at most twice, `D(l)` is in
-  `δ ≥ 0` for all lifts." -/
-  two_intersection : ∀ l, (nodeInt l).1 ≤ 2 → (nodeInt l).2 ≤ 2 → (test l).HasRelativeBound 0
-  /-- **Crossing stacks** (nodes IV.4, IV.7; Lemma 11.4 and Section 11.6, X l.6970-7067,
-  7469-7586): the induction step on node intersection numbers through the through-state
-  lemma. -/
-  crossing_stacks : ∀ l, (2 < (nodeInt l).1 ∨ 2 < (nodeInt l).2) →
-    (∀ l', (nodeInt l').1 + (nodeInt l').2 < (nodeInt l).1 + (nodeInt l).2 →
-      (test l').HasRelativeBound 0) →
-    (test l).HasRelativeBound 0
   /-- `R'_f = R̂₃ = B ⊗_{E_b} R_H`: the boundary algebra with seam 3 omitted, at the final
   localization (X l.7979). -/
   R3f : DGCat k
@@ -269,18 +253,19 @@ variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p
   {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} {M : PolygonModule S}
   (P : PageEstimate M)
 
-/-- Section 11.6 (node IV.7; X l.7469-7586): every test module has relative bound zero, by
-induction on the node intersection numbers. -/
-theorem test_hasRelativeBound (l : P.PageLabel) : (P.test l).HasRelativeBound 0 := by
-  induction h : (P.nodeInt l).1 + (P.nodeInt l).2 using Nat.strong_induction_on
-    generalizing l with
-  | _ n ih =>
-    by_cases hl : (P.nodeInt l).1 ≤ 2 ∧ (P.nodeInt l).2 ≤ 2
-    · exact P.two_intersection l hl.1 hl.2
-    · refine P.crossing_stacks l ?_ (fun l' hl' => ih _ (h ▸ hl') l' rfl)
-      rcases not_and_or.mp hl with h1 | h2
-      · exact Or.inl (not_le.mp h1)
-      · exact Or.inr (not_le.mp h2)
+/-- Pairs of simple labels on the prescribed two pages (X l.6833–6839). -/
+abbrev PageLabel := P.pageGeometry.Label
+
+/-- The node counts of the actual parallel presentations (X l.7153–7155). -/
+noncomputable abbrev nodeInt (l : P.PageLabel) := P.pageGeometry.nodeInt l
+
+/-- The reflected, source-localized Hom (11.3), X l.6833–6839. -/
+abbrev test (l : P.PageLabel) := P.pageGeometry.test l
+
+/-- Section 11.6 (node IV.7; X l.7469-7586): every geometric test module has relative
+bound zero, by induction on the actual node intersection numbers. -/
+theorem test_hasRelativeBound (l : P.PageLabel) : (P.test l).HasRelativeBound 0 :=
+  P.pageTests.relative_bound l
 
 /-- **Lemma 11.2** (node IV.2; X l.6840-6870): "If every module in (11.3) has bound zero,
 then Theorem 11.1 holds." From the counit resolutions `resK` and `resCone`. -/

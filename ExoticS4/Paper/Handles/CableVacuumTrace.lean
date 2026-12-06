@@ -7,6 +7,7 @@ module
 public import ExoticS4.Lib.Annular.IdentityBandCut
 public import ExoticS4.Lib.Homological.GComplexInverse
 public import ExoticS4.Lib.Strict.MixedTraceFubini
+public import ExoticS4.Lib.Strict.TraceLayerUpperBound
 
 /-!
 # The cable vacuum in the strict cut model
@@ -123,5 +124,21 @@ theorem cableVacuum_compare_insert {R : GComplex k} (glue : GComplex.Hom (cableC
   let cutArrow := (DGBicat.twistedTraceInsert D.toDGBicat.tautologicalBimodule (cableSeamTwist D T)
     (cableVacuum D T) (cableVacuum D T) a).f x
   exact congrArg (fun f => glue.f (f.f cutArrow)) (traceToCableCut_comp D T)
+
+section Field
+
+variable {K : Type} [Field K] (D' : StrictMonoidalDGCat K) (T' : DGFunctor D'.cat D'.cat)
+
+/-- The upper bound in Proposition 9.3 follows once the pants Homs between
+the chosen generators and their transports satisfy Proposition 7.2, and the
+marked self-gluing map is a quasi-isomorphism (X l.5850–5864). -/
+theorem cableVacuum_cohHLE {R : GComplex K} (glue : GComplex.Hom (cableCutHom D' T') R)
+    (hglue : glue.QuasiIso) (hHom : ∀ a b, (D'.cat.Hom a b).CohHLE 0)
+    (hTwisted : ∀ a b, (D'.cat.Hom a (T'.obj b)).CohHLE 0) :
+    R.CohHLE 0 :=
+  GComplex.CohHLE.of_surjective _ (cableVacuum_quasiIso D' T' glue hglue).2
+    (Trace.twistedDiagonalCohHLE T' hHom hTwisted)
+
+end Field
 
 end ExoticS4.Handles
