@@ -1378,6 +1378,7 @@ import ExoticS4.Paper.Manifold.ProductBarProjection
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarSelf
 import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
+import ExoticS4.Paper.Manifold.ProductBarThetaBand
 import ExoticS4.Paper.Manifold.ProductBarThetaBridge
 import ExoticS4.Paper.Manifold.ProductBarThetaWord
 import ExoticS4.Paper.Manifold.ProductBarTorus

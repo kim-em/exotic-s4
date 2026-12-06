@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.ProductBarThetaBridge
+import ExoticS4.Paper.Manifold.ProductBarThetaBand
 import ExoticS4.Paper.Manifold.ProductBarProjection
 import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
 import ExoticS4.Paper.Manifold.BarHeegaard
@@ -63,6 +63,20 @@ theorem placedThetaBridge_isEmbedding {h : ℝ} (hh : h < 0) :
     IsEmbedding (fun t : I =>
       (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).incl (thetaBridge t)) :=
   (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).embedding.comp thetaBridge_isEmbedding
+
+namespace ThetaBand
+
+/-- Place the annuli and attached rectangle at the chosen height inside
+the product bar (X l.1619–1624). -/
+def placed {h : ℝ} (hh : h < 0) : Set roundedCollaredGenusTwoEnd.carrier :=
+  (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).incl '' pants
+
+/-- The actual placement of the closed annuli and band is a homeomorphism
+onto its image on the boundary-parallel surface (X l.1619–1624). -/
+def placementHomeomorph {h : ℝ} (hh : h < 0) : pants ≃ₜ placed hh :=
+  (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).embedding.homeomorphImage pants
+
+end ThetaBand
 
 end
 
