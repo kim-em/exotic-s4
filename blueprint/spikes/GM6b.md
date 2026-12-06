@@ -1,4 +1,4 @@
-VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Regular relative selection at a prescribed boundary level and reassociation of independently rounded presentations remain open.
+VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Prescribed-level relative selection is proved when the retained contacts have full height-product germs, with pointwise ball clearing for actual fillings. Reassociation of independently rounded presentations remains open.
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -195,8 +195,23 @@ protected collar, so the motion preserves the original framing and carrier
 near the collar. Relative transversality on the continued moved sheet keeps
 the original level there. This gives local pointwise choices with the moving
 balls, and the finite cover theorem applies to already cleared families.
+[HeightProductGerm](../../ExoticS4/Lib/Movie/HeightProductGerm.lean) supplies
+the regularity at the retained contacts. In the open product chart the
+height is the vertical coordinate, and both the carrier and the entire
+ordered defining map are pulled back from the spatial slice. In particular,
+the equation includes off-sheet points, as required by T8. Along the vertical
+line through a contact the framing is constant and the derivative of height
+is one. The actual framing submersion then gives joint surjectivity. In a
+smooth embedded family the same curve lifts to the source and yields
+spatial regularity at each protected point. The ambient framed cut collar
+gives this full germ at cut-sheet points away from the closed holes. Both
+prescribed-level selectors have versions taking these product germs.
+
 Comparing the marked representatives from different local clearings and
-cut functions on overlaps remains open.
+cut functions on overlaps remains open. When the same protected collar
+appears in several readings, the spatial identification and the full
+profiles must be retained together, as in T4b. Regularity of each reading
+alone does not identify its boundary link or framing with another reading.
 
 ## A common regular band for an actual substitution
 
@@ -251,3 +266,105 @@ compatible local models implicit. The common collars account for the
 unrounded cut of a single filling. The graph construction covers profiles
 in one chart, while comparison of independently rounded marked
 presentations still requires a reduction to these charts.
+
+## From a global product bend to finitely many chart comparisons
+
+F 601–605 first uses the ordinary marking on local arrows, then identifies
+their placement through slabs with the global bend. F 709–713 also uses
+this identification at both stages of a three-cap gluing. Here is the
+geometric reduction when the bend or rounding is given by cooriented
+graphs in a common product. The product must include an open neighborhood
+of the compact track in the ambient manifold. Its spatial variables
+include the ordered normal coordinates of the filling, or keep the full
+defining map and the carrier pulled back from a spatial slice. Use the
+same spatial identification on the protected collar on every bank.
+
+Read the two cut hypersurfaces as the graphs of smooth profiles `f` and
+`g`. The two closed banks are given by `f(x) ≤ t` and `t ≤ f(x)`,
+respectively, and likewise for `g`. In a product normal disk, an ordinary
+cooriented smoothing of two rays that is transverse to a common vertical
+direction has this form. This condition means that projection along the
+vertical fibers gives one point per fiber over the rounded segment.
+Shorten to the ball-free part of the collar and choose the supports
+inside the region where the exterior is allowed to move. If (K) is the
+compact projection of the disagreement, cover it by open base patches
+whose vertical tubes contain the corresponding part of the interpolation.
+Use a finite nonnegative smooth partition on (K) subordinate to those
+patches.
+
+For any initial subset (J) of the patch order use the intermediate
+profile
+```text
+f_J = f + (sum_{j in J} ρ_j) (g - f).
+```
+For the step adding patch (i), the changing points have base in
+(K ∩ \operatorname{tsupp}(ρ_i)). At intermediate time (u) the coefficient
+of (g-f) is (\sum_{j\in J}ρ_j+uρ_i), in ([0,1]). This keeps the whole
+step inside the given track over that patch, even when several patches
+overlap and the two profiles cross. Run the local supported comparison
+there. It keeps the base fixed and is increasing in each vertical fiber,
+so it sends both closed banks and their common boundary to the new ones.
+Off the patch the profiles agree and the motion is stationary. Consequently
+every intermediate cut is a single actual cut with the same sheet, ordered
+defining equation, and input chart germs. The last profile is exactly
+(g). Composition keeps the two side tests and gives the claimed finite
+reduction. The prescribed order handles overlapping patches.
+
+For three caps cut out of one filling, first use the common normal chart
+of [CornerCollar](../../ExoticS4/Lib/Movie/CornerCollar.lean) and the compatible
+open extensions from [CornerPasting](../../ExoticS4/Lib/Movie/CornerPasting.lean).
+Choose a reference rounding in that product. To compare each independently
+chosen graphical rounding with the reference, retain the same active
+vertical fibers and padded collars on the seam. Apply the finite reduction
+above to the first rounded interface and then to the second interface,
+with the previously retained region outside the next support. Each move
+transports the two adjacent cap restrictions at once. Thus after moving each
+bracketing to this shared rounded presentation the equality of the common
+extension applies, with the same dependent input labels. A comparison on
+the level of markings uses the supplied readings of these actual motions.
+The comparison of the bank restrictions uses the actual two-bank transport
+alongside the atlas comparison of the total filling.
+
+[GraphProfileSubdivision](../../ExoticS4/Lib/Movie/GraphProfileSubdivision.lean)
+checks the subdivision on a general smooth finite-dimensional base.
+[GlobalGraphPasting](../../ExoticS4/Lib/Movie/GlobalGraphPasting.lean)
+uses the local framed comparisons on restricted patches of a common
+product over an arbitrary smooth base. It assembles the resulting motions
+and identifies the actual images of both banks.
+
+## Transport between independent collars
+
+Suppose two bicollars agree pointwise on the same compact cut and read the
+same actual height. Their transition on a uniformly smaller tube has the
+form `(b,t) ↦ (a_t(b),t)` with `a_0 = id`. Choose a smooth real cutoff
+`η(t)` equal to (t) near zero, bounded in the common tube and zero
+outside its interior. At time (u) use `(b,t) ↦ (a_{u η(t)}(b),t)`, whose
+inverse uses `a_{u η(t)}⁻¹`. This keeps the common cut fixed and matches
+the independent collars as open germs at the final time. A chart transition
+that already fixes a protected spatial point at every height fixes it
+throughout the contraction. If both collars read the same spatial
+profile of the original sheet and full defining map, the transition and
+its contraction preserve that profile. Since the support fits in a
+compact strip, the motion extends by the identity to the actual ambient
+manifold. It transports the full defining function and carrier in the
+new coordinates and preserves the height, hence the two banks.
+
+[CollarTransition](../../ExoticS4/Lib/Movie/CollarTransition.lean)
+checks the contraction and the ambient extension on the whole compact cut.
+[MarkedPasting](../../ExoticS4/Lib/Movie/MarkedPasting.lean) compares its
+actual endpoint readings in T4b's global syntax. The readings can use
+different contexts and a common global syntax suffices even for different
+atlases. The equality of marked values follows from invariance under the
+global templates. T4b still needs a geometrically constructed atlas with
+the common endpoint admission, recuts, change of reading and local movie
+targets required by its interface.
+
+The graphical proof uses cooriented roundings in a shared vertical product.
+An embedded rounded hypersurface requires an additional geometric argument
+to obtain a common graphical direction. The reduction of such general
+presentations to common supported products, the simultaneous relative
+construction at all independent seams, and the marked cylinder or
+boundary-band mate for comparisons between *different* cut heights still
+require work. F 601–605 and 709–713 leave these geometric identifications
+implicit. This is a missing construction at the proposed level of
+generality. The product-collared construction agrees with F on its domain.

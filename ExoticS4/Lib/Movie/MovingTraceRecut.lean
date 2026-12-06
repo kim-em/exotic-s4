@@ -303,8 +303,10 @@ theorem seam_still {l m r : ℝ} (hl : l ≤ m) (hr : m ≤ r) :
         (G.trace m m (.identity (track.diagram m))) := by
   have hL := traceOn_sameGerm (track.realizes l m hl) {m}
   have hR := traceOn_sameGerm (track.realizes m r hr) {m}
-  rw [traceOn_traceOn, inter_eq_right.mpr (singleton_subset_iff.mpr (show m ∈ Icc l m from ⟨hl, le_rfl⟩))] at hL
-  rw [traceOn_traceOn, inter_eq_right.mpr (singleton_subset_iff.mpr (show m ∈ Icc m r from ⟨le_rfl, hr⟩))] at hR
+  rw [traceOn_traceOn, inter_eq_right.mpr
+    (singleton_subset_iff.mpr (show m ∈ Icc l m from ⟨hl, le_rfl⟩))] at hL
+  rw [traceOn_traceOn, inter_eq_right.mpr
+    (singleton_subset_iff.mpr (show m ∈ Icc m r from ⟨le_rfl, hr⟩))] at hR
   exact ⟨hL.trans (track.still m).symm, hR.trans (track.still m).symm⟩
 
 /-- Read a finite subdivision with the actual decorated still at every
