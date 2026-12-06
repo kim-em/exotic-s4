@@ -219,10 +219,11 @@ it does not make those theorems consequences of matching-object categories.
   to obtain rank three for `(S.f, height)`. It needs no new germ dictionary assumption
   and concerns closed surfaces without input holes. `exists_isotopic_balls_off_cut`
   is proved by constructed disjoint disc configurations and finite supported local factors.
-  The concrete target `isotopic_local_generation` remains admitted. Definitions of
+  The unchanged `isotopic_local_generation` is proved by constructed arbitrary ambient
+  fragmentation and actual filling transport. Definitions of
   `TransverseLevel`, `RealizesMotion`, `BallSupportedChange` are explicit, with no
   admitted data. These isolate genuine geometry without pretending that a finite
-  event enum is a realization theorem. Fragmentation is a proposed stronger local
+  event enum is a realization theorem. Fragmentation is a proved stronger local
   reduction target; it does not by itself clear input balls from chart boundaries
   or establish K.4's syntactic completeness.
 * `RegularLevels.lean`: proved regular levels avoiding finitely many event heights,
@@ -440,9 +441,9 @@ ambient factors, assembles them into a finite list, and clears all labelled ball
 through actual intermediate fillings. This proves `exists_isotopic_balls_off_cut`
 with its original statement, and additionally proves finite ball-supported generation
 for the constructed clearing motion. These constructions have no admitted proofs or
-data. The arbitrary-isotopy target `isotopic_local_generation` remains open: spatial
-localization and residual-motion control remain. Uniform chartwise C¹ time subdivision
-is proved in `TimeCharts.lean`. See
+data. The arbitrary-isotopy target `isotopic_local_generation` is now proved by the
+finite spatial residual induction and `AmbientFragmentation.lean`. Uniform chartwise
+C¹ time subdivision is proved in `TimeCharts.lean`. See
 [`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
 paper lines. No new paper defect is asserted.
 
@@ -612,10 +613,47 @@ exterior throughout time. `Movie/TimeCharts.lean` derives uniform `C¹` smallnes
 of every relative subinterval motion on any supplied finite family of compact
 coordinate subsets, with chart-domain control. The finite subdivision is
 constructed from compactness, not supplied as a hypothesis. Spatial cutoff
-fragmentation and residual control are still required to prove the unchanged
-`isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
+fragmentation and residual control are now proved by `ResidualFamilies.lean`,
+`ResidualStep.lean` and `FiniteFragmentation.lean`; the arbitrary-isotopy integration
+in `AmbientFragmentation.lean` proves the unchanged `isotopic_local_generation`.
+See `notes-gm6-fragmentation.md`.
 
 
+
+### GM.1i actual phase extension and component twist realization
+
+`Movie/LinkGaugeExtension.lean` uses TauCeti's genuine smooth tubular retraction
+of the original embedded spherical carrier and positive radial normalization.
+Every smooth nonzero complex phase on a nonempty actual link extends to an actual
+radial `NormalGauge` near the whole original cone. Its values stay in the range
+of the original phase, so unit phases give globally unit multipliers. If the
+original phase is locally constant at a link point, the extension has that same
+constant germ in ambient four-space. No ambient extension is supplied as input.
+
+`Movie/ComponentTwist.lean` takes an actual component circle parametrization,
+reads its inverse as the unit phase on that component, and sets the phase to one
+on the other components. The phase is smooth because original components are
+open and closed. The preceding extension realizes a degree-one radial unit gauge
+on any actual component. `NormalGauge.twist n` then realizes each integer normal
+frame twist; its original defining differential is multiplied by `z^(-n)` along
+the chosen circle, while its full original defining germ is retained near every
+other component. The rotation loop is identified exactly with
+`normalRotationLoop n`, whose degree is `n`. Combining with GM.1h gives this
+construction without a supplied circle parametrization or manifold orientation.
+This retains the tangent-first orientation convention of GM.1h.
+
+This is a framing change, not an asserted isotopy preserving the original
+framing and not an additional syntactic movie event. Prescribed protected arcs
+on the chosen component, simultaneous relative smooth polygonal approximation,
+blackboard self-writhe/correction comparison and complete relative framing
+classification remain open. In particular, TauCeti's inscribed-polygon theorem
+supplies a topological ambient isotopy, and its sampled smooth geodesic polygons
+are constant near vertices; neither gives the C1 embedded relative smoothing
+required here. Endpoint collars, pole-change ambient isotopy and the geometric
+instances of the frozen vocabulary remain unconstructed. Frozen Morse events
+(birth, death and saddle) require surface cobordism models; they cannot be link
+isotopies because link topology changes. No paper contradiction is established
+by these distinctions (F l.582–601, 698–713).
 
 ### GM.2 intrinsic slab decomposition
 
@@ -629,3 +667,17 @@ simultaneous relative ambient product straightening and oriented/framed frozen
 Morse templates are unconstructed, so no adapted movie existence is asserted.
 See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
 projection-stratum work, new sorry, or new paper defect is introduced.
+
+
+### GM.6a arbitrary-isotopy fragmentation completed
+
+`AmbientFragmentation.lean` constructs a smooth real-time retiming with the original
+endpoint, applies the complete finite-cover residual induction near the compact
+time diagonal, and subdivides time inside the resulting open neighbourhood. The
+concatenated spatial lists telescope to exactly the original endpoint. Every factor
+fixes every point fixed throughout the supplied isotopy, including any protected
+exterior. `Geometric.isotopic_local_generation` now follows with its original
+statement through the actual-filling adapter, retaining dependent labels, chart
+collars, full framed germs and the terminal reindexing/germ comparison. No sorry or
+new axiom occurs in this proof. This closes GM.6a, while GM.6b's substitution/pasting
+and the remaining movie-realization/completeness obligations stay separate.
