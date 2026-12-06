@@ -1372,6 +1372,7 @@ import ExoticS4.Paper.Sewing.KnotCapPairing
 import ExoticS4.Paper.Sewing.MiddleLocalization
 import ExoticS4.Paper.Sewing.MiddleSupport
 import ExoticS4.Paper.Sewing.ProductCapEvaluation
+import ExoticS4.Paper.Sewing.StringPageSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
