@@ -53,6 +53,16 @@ def generatedLeeEvaluate {q : ℤ} (m : G.Presentation ℓ ℓ' q) :
       (generatedLeeComplex φ h (G.diagram ℓ').diagram).H :=
   (Cx.homComp₀ (groundLineCx k) _ _).mapH₂ (Cx.chainClass₀ (M.generatedLeeChain φ h m))
 
+/-- The action on a closed vacuum representative is postcomposition by the
+actual signed chain map, with its target normalization (F l.1294–1303). -/
+theorem generatedLeeEvaluate_chainClass {q : ℤ} (m : G.Presentation ℓ ℓ' q)
+    (x : groundLineCx k ⟶ (Cx.map (generatedLeeFunctor φ h)).obj (G.diagram ℓ).diagram.complex) :
+    M.generatedLeeEvaluate φ h m (Cx.chainClass₀ x) =
+      Cx.chainClass₀ (x ≫ M.generatedLeeChain φ h m) := by
+  exact ((Cx.homComp₀ (k := k) (groundLineCx k) _ _).mapH₂_cls
+    (M.generatedLeeChain φ h m).closed x.closed).trans
+    (GComplex.cls_congr _ _ _ (TensorProduct.lift.tmul _ _))
+
 /-- Each move in the signed movie calculus compares the two actual generated
 maps, including their target normalization (F l.1272–1283, 1294–1303). -/
 theorem generatedLeeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ ℓ' q}
@@ -60,20 +70,31 @@ theorem generatedLeeChain_homotopic_of_step {q : ℤ} {m n : G.Presentation ℓ 
     Cx.Homotopic (M.generatedLeeChain φ h m) (M.generatedLeeChain φ h n) :=
   (Cx.Homotopic.comp_left (M.rawMap_homotopic_of_step step) _).map (generatedLeeFunctor φ h)
 
+/-- Relative isotopy compares the normalized generated chain maps, even when
+the two readings initially use different quantum degrees (F l.1294–1306). -/
+theorem generatedLeeChain_homotopic_of_isotopic {F F' : SphericalCobordism ℓ ℓ'}
+    (motion : F.Isotopic F') {q q' : ℤ}
+    {m : G.Presentation ℓ ℓ' q} {n : G.Presentation ℓ ℓ' q'}
+    (hm : G.represents m F) (hn : G.represents n F') :
+    Cx.Homotopic (M.generatedLeeChain φ h m) (M.generatedLeeChain φ h n) := by
+  have eqDegree := (G.represents_degree hm).trans
+    ((G.quantumDegree_isotopic motion).trans (G.represents_degree hn).symm)
+  subst q'
+  apply (Cx.chainClass₀_eq_iff (k := k) _ _).mp
+  exact (G.toSyntax ℓ ℓ' q).eval_eq_of_isotopic (G.syntax_complete q)
+    (fun m => Cx.chainClass₀ (M.generatedLeeChain φ h m))
+    (fun _ _ step => (Cx.chainClass₀_eq_iff _ _).mpr
+      (M.generatedLeeChain_homotopic_of_step φ h step)) hm hn motion
+
 /-- Relative isotopy preserves the Lee action on generated labels. Each
 presentation is normalized at its own exterior degree (F l.1294–1306). -/
 theorem generatedLeeEvaluate_eq_of_isotopic {F F' : SphericalCobordism ℓ ℓ'}
     (motion : F.Isotopic F') {q q' : ℤ}
     {m : G.Presentation ℓ ℓ' q} {n : G.Presentation ℓ ℓ' q'}
     (hm : G.represents m F) (hn : G.represents n F') :
-    M.generatedLeeEvaluate φ h m = M.generatedLeeEvaluate φ h n := by
-  have eqDegree := (G.represents_degree hm).trans
-    ((G.quantumDegree_isotopic motion).trans (G.represents_degree hn).symm)
-  subst q'
-  exact (G.toSyntax ℓ ℓ' q).eval_eq_of_isotopic (G.syntax_complete q)
-    (M.generatedLeeEvaluate φ h) (fun _ _ step =>
-      congrArg ((Cx.homComp₀ (groundLineCx k) _ _).mapH₂)
-      ((Cx.chainClass₀_eq_iff _ _).2 (M.generatedLeeChain_homotopic_of_step φ h step))) hm hn motion
+    M.generatedLeeEvaluate φ h m = M.generatedLeeEvaluate φ h n :=
+  congrArg ((Cx.homComp₀ (groundLineCx k) _ _).mapH₂)
+    ((Cx.chainClass₀_eq_iff _ _).mpr (M.generatedLeeChain_homotopic_of_isotopic φ h motion hm hn))
 
 /-- Evaluate a smooth one-input shell by the signed movie on its generated
 Lee labels (Ren–Willis Proposition 2.6, HTML l.362–367). -/

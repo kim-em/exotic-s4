@@ -294,7 +294,8 @@ private def coordinates : (ℂ × ℝ) ≃L[ℝ] E₃ :=
 /-- The common stereographic chart taking both labeled link components into the round sphere. -/
 def chart : ℂ × ℝ → Sphere₃ := (stereographic' 3 north).symm ∘ coordinates
 
-private theorem chart_embedding : IsSmoothEmbedding 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ chart :=
+/-- The stereographic placement is an embedding of the whole plotted chart. -/
+theorem chart_embedding : IsSmoothEmbedding 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ chart :=
   isSmoothEmbedding_comp_continuousLinearEquiv coordinates (isSmoothEmbedding_stereographic'_symm _)
 
 private theorem range_chart : range chart = {north}ᶜ := by
