@@ -1,8 +1,8 @@
-VERDICT: REPAIR. The ordered cut resolution gives a natural comparison on
-exterior chains after restricting to shared levels. The comparison does not
-construct the coherent disk action on enriched Homs. TRL 4 for the local
-geometric resolution and its shared-level comparison. TRL 3 for the marked
-enriched action and excision.
+VERDICT: REPAIR. A common cut at every vertex resolves an entire simplicial
+family of substitution strings on ordinary chains. Positive-radius input
+supports preserve cuts under insertion and admit a continuous shrinking
+comparison on metrizable charts. TRL 4 for these two comparisons. TRL 3
+for the enriched disk action, chamber excision, and marked annular Hom.
 
 # C9 · Meridional cut resolution and the enriched disk action
 
@@ -77,6 +77,74 @@ It leaves the construction of those representatives and their face maps
 on the space of all substitutions open. See
 [MeridionalRefinement.lean](../../ExoticS4/Lib/Annular/MeridionalRefinement.lean)
 for the shared level, the same-base refinement, and the insertion example.
+
+## Substitution strings and positive-radius inputs
+
+**Coherent cuts.** Let $X_n$ parameterize $n$ successive substitutions,
+with the partial composite exterior at each vertex. Given the fixed-level
+open $U_t$ on vertices, take the intersection of its pullbacks at **all**
+$n+1$ vertices. For any simplicial operator $a:[m]\to[n]$, vertex $i$
+of the restricted string is vertex $a(i)$ of the original. Thus the same
+cut works on every face, including deletion of the first exterior,
+composition of adjacent stages, and repetition of a stage. The ordered
+Čech complexes form a simplicial chain complex. Its augmentation to
+ordinary singular chains is natural. When the intersections cover each
+string space, taking alternating faces and totalizing preserves the
+quasi-isomorphism. All complexes here are first-quadrant chain complexes.
+For an exterior read in a smooth compact-strand chart, openness and
+density of the admissible levels at each of finitely many vertices give
+the required cover in every prescribed open collar interval. Transport
+of strings preserving the vertex opens gives a commuting augmentation
+square. [SubstitutionLevels.lean](../../ExoticS4/Lib/Annular/SubstitutionLevels.lean)
+
+This construction takes a simplicial space and its vertex readings as
+input. A degree-one simplex records both the original and substituted
+exterior; a vertex cut can require refinement before that edge can be
+used. The proof supplies higher face identities on constant-coefficient
+exterior chains. Applying it to F 339–352 requires the geometric operator
+spaces, their inert projections, and the corresponding partial composites.
+An enriched action additionally assigns an exact multilinear functor and
+identifies the induced Hom maps under substitution (F 354–368). The
+contractibility of the cut choices does not supply those functors.
+
+**Strict selection.** A hierarchical choice depending on one fixed forest
+can use the intersection above. A single choice depending only on the
+exterior already fails for a unary empty-port ball capped by the nullary
+empty tangle. Every center $c$ in the collar interval caps to the same
+empty exterior. Preservation would force its cut to equal the cut $t$
+of that exterior for every $c$, including $c=t$.
+`no_cap_invariant_center_selector` proves this contradiction. The earlier
+$5/16$ example exhibits failure even for two positive-radius stages
+carrying a specified cut.
+
+**Positive-radius model.** On a metrizable parameter chart $B$, let $K$
+be the compact union of the model balls and let $e(b,s,z)$ evaluate their
+charts after common scaling by $s$. Take as forbidden the pairs $(b,s)$
+with $s\ge1$ or with some $z\in K$ on the cut. This is closed by compact
+projection. If all centers miss the cut, half the distance from $(b,0)$
+to the forbidden set gives a continuously varying positive radius. Every
+shell through this radius misses the cut. At fixed $b$ the safe radii form
+a convex interval, so linear interpolation gives a homotopy inverse to
+forgetting the positive radius. A child ball inside the retained parent
+misses the same cut pointwise. This also handles several levels by taking
+their finite union. A chosen fixed radius is unnecessary. The chart
+evaluation still retains its unshrunk parametrizations and this proof
+only varies scale. Comparing actual framed tangle extensions and the
+limiting direction spheres remains the geometric input at F 388–397.
+[CutRadii.lean](../../ExoticS4/Lib/Annular/CutRadii.lean)
+
+**Downstream verdict.** F 427–430 uses the factorization of substitutions
+*inside a chamber*. An infinitesimal input center at $1/4$ and its child
+at $5/16$ need not belong to one open chamber at the specified level.
+The failed step would be to use this strictly transported center cut in
+the Day convolution, then obtain the faces of the annular Hochschild bar
+from it at F 434–438. The positive-ball statement at F 380–385 and the
+aritywise argument at F 386–398 survive this test. To obtain
+`exists_annularComparison`, the chamber identifications still have to
+give a map from the full disk Hochschild complex to the geometric annular
+Hom, compatible with bar faces, signs, and moving configurations. Neither
+the comparison of exterior chains nor a choice of clear radius defines
+that map.
 
 ## The signed Hom comparison still needed
 
