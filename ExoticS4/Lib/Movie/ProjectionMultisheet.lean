@@ -230,6 +230,51 @@ theorem dense_forall_regular_projectionPolynomialIncidence
         (he i) hb z.1 (hplateau i z.1 hz.1) (hdistinct i z.1 hz.1) z.2)
       (by simp))
 
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
+/-- An arbitrarily small supported polynomial displacement can be chosen from
+any dense coefficient set, with a simultaneous Lipschitz and joint `C^5`
+bound (F l.587–601). -/
+theorem exists_small_projectionPolynomialDisplacement_of_dense {degree : ℕ}
+    (lift : W →L[ℝ] V) {b : ℝ × V → ℝ} (hb : ContDiff ℝ ∞ b)
+    (hbC : HasCompactSupport b) {S : Set (ProjectionPolynomial V W degree)} (hS : Dense S)
+    {ε : ℝ≥0} (hε : 0 < ε) :
+    ∃ a ∈ S, let u := fun z => projectionPolynomialDisplacement lift b z a
+      ContDiff ℝ ∞ u ∧ HasCompactSupport u ∧ tsupport u ⊆ tsupport b ∧
+      (∃ L < min ε 1, LipschitzWith L u) ∧
+      (∀ n ≤ 5, ∀ z, ‖iteratedFDeriv ℝ n u z‖ < ε) := by
+  let P := projectionPolynomialDisplacement (degree := degree) lift b
+  have hP : ContDiff ℝ ∞ P := contDiff_projectionPolynomialDisplacement lift hb
+  have hSupp : tsupport P ⊆ tsupport b := tsupport_projectionPolynomialDisplacement lift b
+  have hPC : HasCompactSupport P := hbC.isCompact.of_isClosed_subset isClosed_closure hSupp
+  obtain ⟨B, hB⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hPC hP (by simp)
+  obtain ⟨C, _, hC⟩ := HasCompactSupport.exists_bound_iteratedFDeriv_of_contDiff hPC
+    (n := 5) (hP.of_le (by simp))
+  have hnear5 : ∀ᶠ a : ProjectionPolynomial V W degree in 𝓝 0, ‖a‖ * C < ε :=
+    (continuous_norm.mul_const C).continuousAt.eventually
+      (gt_mem_nhds (by simpa using hε))
+  have hnear : ∀ᶠ a : ProjectionPolynomial V W degree in 𝓝 0, ‖a‖₊ * B < min ε 1 :=
+    (continuous_nnNorm.mul_const B).continuousAt.eventually
+      (gt_mem_nhds (by simpa using lt_min hε zero_lt_one))
+  obtain ⟨a, ⟨ha, ha5⟩, haS⟩ :=
+    ((hnear.and hnear5).and_frequently (mem_closure_iff_frequently.mp (hS 0))).exists
+  let eval := ContinuousLinearMap.apply ℝ V a
+  let u := eval ∘ P
+  have hN : ‖eval‖ ≤ ‖a‖ :=
+    eval.opNorm_le_bound (norm_nonneg a) fun l => (l.le_opNorm a).trans_eq (mul_comm _ _)
+  have hlip : LipschitzWith (‖a‖₊ * B) u :=
+    (eval.lipschitzWith.comp hB).weaken
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast hN) (by positivity))
+  have huSupp : tsupport u ⊆ tsupport P :=
+    closure_mono fun z hz => Function.mem_support.mpr fun hPz =>
+      (Function.mem_support.mp hz) (by simp [u, hPz])
+  have hu5 : ∀ n ≤ 5, ∀ z, ‖iteratedFDeriv ℝ n u z‖ < ε := fun n hn z => by
+    rw [eval.iteratedFDeriv_comp_left (hP.contDiffAt (x := z)) (by simp)]
+    exact (eval.norm_compContinuousMultilinearMap_le _).trans_lt
+      ((mul_le_mul hN (hC n hn z) (norm_nonneg _) (norm_nonneg _)).trans_lt ha5)
+  exact ⟨a, haS, eval.contDiff.comp hP,
+    hPC.isCompact.of_isClosed_subset isClosed_closure huSupp,
+    huSupp.trans hSupp, ⟨_, ha, hlip⟩, hu5⟩
+
 /-- One actual arbitrarily small supported perturbation makes the projected
 difference regular on all the specified distinct chart configurations in the
 common active core. Degree four handles two, three, four and five sheets at once
@@ -253,39 +298,12 @@ theorem exists_supportedProjectionMultisheetPerturbation
     hK.exists_contDiff_cutoff_eventuallyEq_one (isOpen_Ioo.prod hU) hKU
   let lift := projectionLift π hπ
   have hLift := projectionLift_rightInverse π hπ
-  let P := projectionPolynomialDisplacement (degree := degree) lift b
-  have hP : ContDiff ℝ ∞ P := contDiff_projectionPolynomialDisplacement lift hb
-  have hSupp : tsupport P ⊆ tsupport b := tsupport_projectionPolynomialDisplacement lift b
-  have hPC : HasCompactSupport P := hbC.isCompact.of_isClosed_subset isClosed_closure hSupp
-  obtain ⟨B, hB⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hPC hP (by simp)
-  obtain ⟨C, _, hC⟩ := HasCompactSupport.exists_bound_iteratedFDeriv_of_contDiff hPC
-    (n := 5) (hP.of_le (by simp))
-  have hnear5 : ∀ᶠ a : ProjectionPolynomial V W degree in 𝓝 0, ‖a‖ * C < ε :=
-    (continuous_norm.mul_const C).continuousAt.eventually
-      (gt_mem_nhds (by simpa using hε))
-  have hnear : ∀ᶠ a : ProjectionPolynomial V W degree in 𝓝 0, ‖a‖₊ * B < min ε 1 :=
-    (continuous_nnNorm.mul_const B).continuousAt.eventually
-      (gt_mem_nhds (by simpa using lt_min hε zero_lt_one))
   have hdense := dense_forall_regular_projectionPolynomialIncidence k hk π lift hLift e he hb Q
     (fun i q hq j => (hbOne _ (htrack i q hq j)).self_of_nhds) hdistinct
-  obtain ⟨a, ⟨ha, ha5⟩, hreg⟩ :=
-    ((hnear.and hnear5).and_frequently (mem_closure_iff_frequently.mp (hdense 0))).exists
-  let eval := ContinuousLinearMap.apply ℝ V a
-  let u := eval ∘ P
-  have hN : ‖eval‖ ≤ ‖a‖ :=
-    eval.opNorm_le_bound (norm_nonneg a) fun l => (l.le_opNorm a).trans_eq (mul_comm _ _)
-  have hlip : LipschitzWith (‖a‖₊ * B) u :=
-    (eval.lipschitzWith.comp hB).weaken
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast hN) (by positivity))
-  have huSupp : tsupport u ⊆ tsupport P :=
-    closure_mono fun z hz => Function.mem_support.mpr fun hPz =>
-      (Function.mem_support.mp hz) (by simp [u, hPz])
-  have hu5 : ∀ n ≤ 5, ∀ z, ‖iteratedFDeriv ℝ n u z‖ < ε := fun n hn z => by
-    rw [eval.iteratedFDeriv_comp_left (hP.contDiffAt (x := z)) (by simp)]
-    exact (eval.norm_compContinuousMultilinearMap_le _).trans_lt
-      ((mul_le_mul hN (hC n hn z) (norm_nonneg _) (norm_nonneg _)).trans_lt ha5)
-  refine ⟨u, eval.contDiff.comp hP, hPC.isCompact.of_isClosed_subset isClosed_closure huSupp,
-    huSupp.trans (hSupp.trans hbS), ⟨_, ha, hlip⟩, hu5, fun i q hq hzero => ?_⟩
+  obtain ⟨a, hreg, hu, huC, huS, hlip, hu5⟩ :=
+    exists_small_projectionPolynomialDisplacement_of_dense lift hb hbC hdense hε
+  let u := fun z => projectionPolynomialDisplacement lift b z a
+  refine ⟨u, hu, huC, huS.trans hbS, hlip, hu5, fun i q hq hzero => ?_⟩
   have hslice := fderiv_slice_left
     ((contDiff_projectionPolynomialIncidence π lift (he i) hb).differentiable (by simp) (q, a))
   have hEq : (fun x => projectionPolynomialIncidence π lift (e i) b (x, a)) =
