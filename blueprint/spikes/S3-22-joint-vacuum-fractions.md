@@ -47,3 +47,29 @@ The same `Strict.LowerWidth.completedQuotient` accepts the preceding width
 stage at X 2223–2228. Width reduction takes place after page localization.
 The geometric proof of local nilpotence, the enhanced comparison with
 `initialSewing.localized`, and the two geometric cap comparisons remain open.
+
+## Source fractions and geometric descent
+
+For a numerator between translated tuples, a sufficiently large source power
+moves across a single target denominator. If postcomposition kills the numerator,
+a source power kills it as well. Induction on products gives source clearing
+and the equality criterion in the same quotient under the same ordinary end
+comparison. Evaluation by homogeneous cycles is a monoid map in the homotopy
+category, so each clearing product at either end is the evaluation of one
+permitted rational polynomial (F 3155–3177).
+[Polynomial evaluation](../../ExoticS4/Paper/PageDenominatorAction.lean) · [Both fraction formulas](../../ExoticS4/Paper/PageSourceFractions.lean)
+
+In the supplied localized page, the image of each ordinary test acts on every
+localized Hom by its prescribed unit action. Its Yoneda cone is objectwise
+acyclic. A homogeneous representative of the inverse gives an isomorphism
+on every internally translated tuple. The resulting geometric finite-hull
+functor kills the thick closure of the test cones and descends through the
+idempotent-completed Verdier quotient. Its factorization is natural on the
+whole ordinary finite hull (F 3151–3164).
+[Geometric images](../../ExoticS4/Paper/PageDenominatorImage.lean) · [Comparison functor](../../ExoticS4/Paper/PageQuotientComparison.lean)
+
+The localized action and its compatibility with the ordinary classes are
+supplied by the marked sewing. Invertibility in the geometric page uses these
+fields; it does not establish the geometric Hom fraction comparisons. The
+enhanced equivalence, ordinary end comparison on the placed Hom complexes,
+and cap base-change comparisons still require geometric constructions.
