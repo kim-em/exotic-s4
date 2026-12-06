@@ -252,11 +252,20 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    meridian bounds an explicit disk. All proofs are without `sorry`. Identification with
    the other two geometric legs, the stationary/rotating node slopes and the global
    three-leg Euler relation of Table 1 are not asserted.
-   Left: collars for seams 0, 3, the global identification of the filled seam 7 region
-   with a cable-seam collar, the other seven slots, and the global geometric Table 1 markings
+   `FixedHoleSlots.lean` constructs both stationary A-end slots in `OSpace`, with positive
+   coordinates `(f−3,1/w)` and `(1/f,1/w)`. The `(1,2)` candidate and its `(1,1)` midpoint
+   have their coordinate degrees measured by `Circle.degree`; the midpoint tracks are read
+   in the seam 1 and 2 receiving charts at the R12 radii. `OuterMeridian.lean` proves the
+   based clockwise enclosing circle is `(p q y)⁻¹`. `FixedHoleTransport.lean` compares the
+   two based twice-around candidates, using actual meridians and the inverse product of the
+   two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling
+   and the comparison persists in `OSpace`.
+   Left: collars for seams 0 and 3, the global identification of the filled seam 7 region
+   with a cable-seam collar, five further slots, and the global geometric Table 1 markings
    (including the full three-leg Euler relation for seam 7).
-   Seam 3 still needs an explicit braid isotopy to the half-turn end coordinates of X
-   l.474–492; the existing cutoff bundle transitions do not themselves supply that isotopy.
+   Seam 3 still needs the half-turn collar of X l.474–504 in the actual A end, together with
+   the identification of its regular orbit with the two stationary candidates. The
+   based transport result uses the actual bundle and does not construct this orbit.
    The exchanged-hole collar still needs global coordinate descent and extension through
    the corner filling.
 2. **Bars** (coefficient checks, smooth shears and boundary degrees done; geometric bars open).
@@ -350,8 +359,26 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    `SatelliteBarGroup p`, unconditional meridian and self-circle normal generation for odd `p`,
    the `p = 1` specialization `unknotBarGroupEquiv`, and `satelliteBarGroups : ExoticS4.BarGroups`
    with `satelliteBarGroups_companion₁/₂`. Smooth 3-manifold exteriors for `L` and `T(2,p)` and
-   their van Kampen identifications with these presentations remain open. None of these new files
-   contains `sorry` or a new axiom.
+   their van Kampen identifications with these presentations remain open.
+   `StationaryTaper.lean` and `SeamBarCollars.lean` construct smooth tapered stationary seam
+   collars `seamOneCollar`, `seamTwoCollar`, `seamFourCollar`, `seamFiveCollar` in `OSpace`
+   (tapering at all three pants punctures so slots remain exposed and `‖f‖ = 2` / `‖f - 2‖ = 2`
+   degenerations escape `OSpace`), prove forward and inverse `C^∞` smoothness and pairwise
+   disjointness across all four collars, and assemble `barTwelveSeamPair` and
+   `barFortyFiveSeamPair : SeamPair OSpace`. `SeamBarAttachment.lean` introduces
+   `CollaredGenusTwoEnd.IsClosedRays` (needed because `core_disjoint_tail` alone does not rule
+   out `s → +∞` accumulating on `core`) and `SeamPair.HasClosedTruncations`, proves the general
+   Hausdorff theorem `t2Space_of_closedTruncations`, proves `HasClosedTruncations` in `OSpace`
+   for both concrete seam pairs, lifts disjoint seam pairs across `OpenGlue.inl`, and establishes
+   `T2Space`, `IsManifold (𝓡 4) ∞`, and `PathConnectedSpace` preservation for `BarTwelveSpace`,
+   `BarFortyFiveSpace`, and sequential `TwoHandleBarsSpace`. `CableCoreMatch.lean` constructs
+   the global smooth solid-torus matching diffeomorphism
+   `cableCoreDiffeo : seamSixCoreBlock ≃ₘ fillBlock` across both order-two cores (`z = 0` and
+   `α = 0`), proving `x₆ ↦ -x₇`, `x₁₀ ↦ x₁₁ - x₇`, `2x₁₀ - x₆ ↦ 2x₁₁ - x₇`, positive-real
+   orbit scaling `z²/w ↦ α²β`, and disjointness in `OSpace`. (Note: in `Corner.lean`, `fillSet`
+   truncates `1/2 < ‖β‖ < 2` rather than `{‖α‖ < 1/4, β ≠ 0, ‖α²β‖ < 1/8}` as in `Core.lean`,
+   so full global seam-0 and seam-7 end collars will need `fillSet` widened at `α = 0`.)
+   None of these new files contains `sorry` or a new axiom.
 3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
    `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
    and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
