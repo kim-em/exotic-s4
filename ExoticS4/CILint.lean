@@ -863,6 +863,9 @@ import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
 import ExoticS4.Paper.Sewing
 import ExoticS4.Paper.Survival.ProductCap
+import ExoticS4.Spikes.AlternatingR3Bigon
+import ExoticS4.Spikes.AlternatingR3Grid
+import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularSaddles
 import ExoticS4.Spikes.AnnularUnit
