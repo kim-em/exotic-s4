@@ -96,3 +96,11 @@ Walker and Wedrich, §5.2](https://arxiv.org/abs/1907.12194) for independence of
 input-ball presentations. Their sweep-around theorem concerns passage through
 infinity in a comparison of movies. A single compact pole-free track like
 the one above need not contain such a passage.
+
+MWW Definition 4.10 trivializes the complement of the moving pole in
+spacetime and reads the product cylinder there. Lemma 4.11 compares a
+meridional pole loop for the **fixed** spherical framed link with a
+sweep-around and obtains identity through Theorem 1.1. This is the signed
+descent statement needed to discard the choice of pole path. The supported
+shell still carries its relative winding on the fixed annulus.
+[Morrison, Walker and Wedrich, §4.2](https://arxiv.org/abs/1907.12194).
