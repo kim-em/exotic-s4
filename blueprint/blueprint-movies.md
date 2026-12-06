@@ -458,9 +458,13 @@ end, returning-arc relabelling, two subdivisions, and the common +1 offset. The
 actual first/second source vertex tables agree under those finite programs;
 the second-curl vertices agree with the retained-left-cut antiparallel bigon.
 The final +1 shifted matching is exactly the initial positive R1 strand (`e3`).
-These are **vertex** identifications, not assembled e1/e2 chain cylinders, an
-actual framed planar path, a complete movie, or a coefficient-one calculation.
-MM7 and MM9 remain open. The old #299 obstruction still applies to the unchanged
+PR #339 assembles both e1/e2 `CubeRecut` cylinders against the actual signed
+edges and constructs the full raw R1/R1/R2 chain composite. Its complete two-entry
+test proves exact **minus identity**, not a positive movie certificate. The
+orientation/mirror/ETW normalization and actual framed planar paths remain open;
+see `spikes/MM7-phase.md`. `RecutRealization.lean` states the independent path,
+endpoint-offset equations and cylinder-homotopy obligations for gm1. MM9's common
+three-crossing overlap remains unconstructed. The old #299 obstruction still applies to the unchanged
 `Movie ReidemeisterEvent` fragment; it does not assert an obstruction for the
 extended witnessed family. No paper discrepancy is established (Bar-Natan text
 1279–1290, Figure 12 at 1298–1319, 1418–1427; F 1272–1283, 1295–1302).
@@ -831,9 +835,13 @@ in F l.582–601 is refuted by these remaining proof gaps.
   closed set with dense complement). It retains the identical inserted filling and
   dependent labels, and proves isotopy, substitution, full cut-germ equality and
   clearance of every original/resulting input ball together.
-  These are no-sorry local leaves, not global pasting: general relative cut selection,
-  collared cut-filling assembly, standard oriented chart conventions, reflection,
-  bends and rounded three-cap comparison remain open. GM.6b remains partial.
+  `SubstitutionBands.lean` combines this transport with Sard: one motion and one
+  nearby normal level give both fillings the same framed germ on a positive-width
+  band whose fibers are regular and transverse and clear of every closed input
+  ball. Ambient regularity of the original reference level is unnecessary when
+  it can be recentered. For assembly, reflection and graph-model rounding see the
+  [worked check](spikes/GM6b.md). Prescribed parameter-relative cuts, compatible
+  corner collars and arbitrary rounded three-cap comparisons remain open.
 
 ## GM.0 independent input-boundary orientation (gm0, PR #341)
 
