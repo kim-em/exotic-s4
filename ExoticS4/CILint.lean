@@ -98,6 +98,7 @@ import ExoticS4.Lib.Gl2.Matching
 import ExoticS4.Lib.Gl2.OrbitGenus
 import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
+import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.Crossing
@@ -821,6 +822,7 @@ import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PlanarHom
 import ExoticS4.Paper.PlanarHom.AnnularBound
 import ExoticS4.Paper.PlanarHom.AnnularIdentityRank
+import ExoticS4.Paper.PlanarHom.BlueEndpointMotion
 import ExoticS4.Paper.PlanarHom.BottomKunneth
 import ExoticS4.Paper.PlanarHom.Catalan
 import ExoticS4.Paper.PlanarHom.CutWords
