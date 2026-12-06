@@ -464,6 +464,71 @@ theorem taperedProduct_transverse_phase (p : Section × Band) :
   · field_simp [Complex.ofReal_ne_zero.mpr hs.ne',
       Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz)]
 
+theorem taperedProduct_second_phase (p : Section × Band) :
+    PantsShear.phase (taperedProduct p).val.2 = p.1.val.2 := by
+  change PantsShear.phase ((taperedRadius (sectionOrbit p.1.val) p.2 : ℂ) *
+    (p.1.val.2 : ℂ)) = p.1.val.2
+  exact PantsShear.phase_pos_mul (taper_rpos _ _) _
+
+/-- Normal tapering commutes with the C regular-fiber action, including at the
+cone (X l.620–623). -/
+theorem taperedProduct_weightedRotate (u : Circle) (p : Section × Band) :
+    let q : Section := ⟨OrbitMatch.weightedRotate u p.1.val, by
+      change sectionOrbit (OrbitMatch.weightedRotate u p.1.val) ∈ RightOrbit
+      rw [OrbitMatch.weightedRotate_orbit]
+      exact p.1.property⟩
+    (taperedProduct (q, p.2)).val = seamSevenRotate u (taperedProduct p).val := by
+  intro q
+  have hq : sectionOrbit q.val = sectionOrbit p.1.val := OrbitMatch.weightedRotate_orbit _ _
+  change taperedCoordinates (q, p.2) = seamSevenRotate u (taperedCoordinates p)
+  unfold taperedCoordinates seamSevenRotate
+  dsimp only
+  rw [hq]
+  refine Prod.ext ?_ ?_
+  · change ((u : ℂ) * p.1.val.1) / _ = (u : ℂ) * (p.1.val.1 / _)
+    ring
+  · change _ = _
+    simp only [q, OrbitMatch.weightedRotate, Circle.coe_mul, Circle.coe_inv, Circle.coe_pow,
+      ← inv_pow]
+    ring
+
+/-- The actual tapered match reverses the regular fiber in the weighted
+coordinates, including its action at either exceptional axis (X l.620). -/
+theorem taperedOverlap_regular (u : Circle) (q : seamSixSet) :
+    let q' : seamSixSet := ⟨seamSixRotate u q.val, seamSixRotate_mem u q.property⟩
+    (taperedOverlapDiffeomorph q').val =
+      seamSevenRotate u⁻¹ (taperedOverlapDiffeomorph q).val := by
+  intro q'
+  let b := seamSixProduct q
+  let b' : LeftSection := ⟨OrbitMatch.weightedRotate u⁻¹ b.1.val, by
+    change sectionOrbit (OrbitMatch.weightedRotate u⁻¹ b.1.val) ∈ LeftOrbit
+    rw [OrbitMatch.weightedRotate_orbit]
+    exact b.1.property⟩
+  have h₁ : (seamSixProduct q').1 = b' := by
+    obtain ⟨hα, hβ⟩ := seamSixProduct_regular_reverse u q
+    apply Subtype.ext
+    apply Prod.ext hα
+    exact Circle.ext (by simpa [b', b, OrbitMatch.weightedRotate, inv_pow] using hβ)
+  have h₂ : (seamSixProduct q').2 = b.2 := by
+    apply Subtype.ext
+    change ‖(u : ℂ) ^ (2 : ℤ) * q.val.2‖ = ‖q.val.2‖
+    simp
+  have h : seamSixProduct q' = (b', b.2) := Prod.ext h₁ h₂
+  change (taperedProduct (matchedLeftParameters (seamSixProduct q'))).val =
+    seamSevenRotate u⁻¹ (taperedProduct (matchedLeftParameters b)).val
+  rw [h]
+  let p := matchedLeftParameters b
+  have hs : (matchedLeftParameters (b', b.2)).1.val =
+      OrbitMatch.weightedRotate u⁻¹ p.1.val :=
+    sectionEndExchange_weightedRotate u⁻¹ b.1
+  have hp : matchedLeftParameters (b', b.2) =
+      (⟨OrbitMatch.weightedRotate u⁻¹ p.1.val, by
+        change sectionOrbit (OrbitMatch.weightedRotate u⁻¹ p.1.val) ∈ RightOrbit
+        rw [OrbitMatch.weightedRotate_orbit]
+        exact p.1.property⟩, p.2) := Prod.ext (Subtype.ext hs) rfl
+  rw [hp]
+  exact taperedProduct_weightedRotate u⁻¹ p
+
 /-- The tapered right end in the original corner-filled core (X l.514–523,
 619–623). -/
 def taperedRightCollar (p : Section × Band) : OSpace :=

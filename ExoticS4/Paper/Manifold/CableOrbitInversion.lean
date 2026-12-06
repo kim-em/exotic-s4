@@ -191,7 +191,7 @@ private def openInClosed :
   continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- The radial homeomorphism interchanging the two ends of the annulus. -/
-def radiusInversion : Ioo (0 : ℝ) 1 ≃ₜ Ioo (0 : ℝ) 1 :=
+public def radiusInversion : Ioo (0 : ℝ) 1 ≃ₜ Ioo (0 : ℝ) 1 :=
   openInClosed.trans
     ((closedRadiusInversion.subtype invertedRadius_mem_Ioo).trans openInClosed.symm)
 
@@ -377,11 +377,11 @@ private def puncturedDiscCoordinates (c : ℂ) (r : ℝ) (hr : 0 < r)
   b.trans (h.trans d)
 
 /-- The B orbit disk after recentering on its ordinary puncture at 1. -/
-def bOrbitCoordinates : ↥(ball (0 : ℂ) (9 / 4) \ {1}) ≃ₜ PuncturedDisc :=
+public def bOrbitCoordinates : ↥(ball (0 : ℂ) (9 / 4) \ {1}) ≃ₜ ↥(ball (0 : ℂ) 1 \ {0}) :=
   puncturedDiscCoordinates 0 (9 / 4) (by norm_num) ⟨1, by norm_num [mem_ball_zero_iff]⟩
 
 /-- The C orbit disk after recentering on its ordinary puncture at 2. -/
-def cOrbitCoordinates : ↥(ball (1 : ℂ) (3 / 2) \ {2}) ≃ₜ PuncturedDisc :=
+public def cOrbitCoordinates : ↥(ball (1 : ℂ) (3 / 2) \ {2}) ≃ₜ ↥(ball (0 : ℂ) 1 \ {0}) :=
   puncturedDiscCoordinates 1 (3 / 2) (by norm_num) ⟨2, by
     rw [mem_ball, dist_eq_norm, show (2 : ℂ) - 1 = 1 by norm_num, norm_one]
     norm_num⟩
@@ -391,6 +391,19 @@ def cOrbitCoordinates : ↥(ball (1 : ℂ) (3 / 2) \ {2}) ≃ₜ PuncturedDisc :
 public def swappedOrbitDisks : ↥(ball (0 : ℂ) (9 / 4) \ {1}) ≃ₜ
     ↥(ball (1 : ℂ) (3 / 2) \ {2}) :=
   bOrbitCoordinates.trans (puncturedDiscInversion.trans cOrbitCoordinates.symm)
+
+/-- In the two centered orbit disks the exchange inverts the circle and reverses
+the radial interval. Thus it interchanges the two ordinary ends (X l.605, 619–623). -/
+public theorem swappedOrbitDisks_polar (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
+    Complex.UnitDisc.puncturedPolar (cOrbitCoordinates (swappedOrbitDisks z)) =
+      (((Complex.UnitDisc.puncturedPolar (bOrbitCoordinates z)).1)⁻¹,
+        radiusInversion (Complex.UnitDisc.puncturedPolar (bOrbitCoordinates z)).2) := by
+  change Complex.UnitDisc.puncturedPolar
+    (cOrbitCoordinates (cOrbitCoordinates.symm (puncturedDiscInversion (bOrbitCoordinates z)))) = _
+  rw [Homeomorph.apply_symm_apply]
+  change Complex.UnitDisc.puncturedPolar (Complex.UnitDisc.puncturedPolar.symm _) = _
+  rw [Homeomorph.apply_symm_apply]
+  rfl
 
 private theorem puncturedDiscCoordinates_val (c : ℂ) (r : ℝ) (hr : 0 < r)
     (a : ball c r) (z : ↥(ball c r \ {a.val})) :
@@ -533,7 +546,7 @@ public theorem contDiffAt_swapOrbitsInv {z : ℂ} (hz : z ∈ ball (1 : ℂ) (3 
         ⟨norm_pos_iff.mpr hcn, mem_ball_zero_iff.mp c.property.1⟩)
     exact hpolar.comp z (orbitToCentered_contDiffAt 1 (3 / 2) (by norm_num) _ hz.1)
 
-private theorem bOrbitCoordinates_val (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
+public theorem bOrbitCoordinates_val (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
     (bOrbitCoordinates z).val = ((4 / 9 : ℂ) * (z.val - 1)) / (1 - (16 / 81 : ℂ) * z.val) := by
   rw [bOrbitCoordinates, puncturedDiscCoordinates_val, coe_unitDiscMoebius]
   change ((z.val - 0) / ((9 / 4 : ℝ) : ℂ) - (1 - 0) / ((9 / 4 : ℝ) : ℂ)) /
@@ -542,7 +555,7 @@ private theorem bOrbitCoordinates_val (z : ↥(ball (0 : ℂ) (9 / 4) \ {1})) :
   simp only [sub_zero, map_div₀, map_one, map_ofNat]
   ring
 
-private theorem cOrbitCoordinates_symm_val (z : PuncturedDisc) :
+public theorem cOrbitCoordinates_symm_val (z : ↥(ball (0 : ℂ) 1 \ {0})) :
     (cOrbitCoordinates.symm z).val =
       (2 + (13 / 6 : ℂ) * z.val) / (1 + (2 / 3 : ℂ) * z.val) := by
   rw [cOrbitCoordinates, puncturedDiscCoordinates_symm_val, coe_unitDiscMoebius,
@@ -735,7 +748,8 @@ public theorem contDiffAt_swapOrbitFactor {z : ℂ} (hz : z ∈ ball (0 : ℂ) (
       have hu' : u w = (bOrbitCoordinates x).val :=
         orbitToCentered_val 0 (9 / 4) (by norm_num) bOrdinary x
       rw [hu'] at hl hh
-      rw [swapOrbitFactor, ite_eq_right hw₀, ← swappedOrbitDisks_eq x, swappedOrbitDisks_val x hl hh]
+      rw [swapOrbitFactor, ite_eq_right hw₀, ← swappedOrbitDisks_eq x,
+        swappedOrbitDisks_val x hl hh]
       exact mul_div_cancel_left₀ _ hw₀
   · have hf : ContDiffAt ℝ ∞ (fun w ↦ swapOrbits w / w) z := by
       simpa only [div_eq_mul_inv] using (contDiffAt_swapOrbits hz).mul (contDiffAt_inv ℝ h)
@@ -840,7 +854,7 @@ public theorem swappedOrbitDisks_re_gt_of_eq (z : ↥(ball (0 : ℂ) (9 / 4) \ {
   subst w
   exact swappedOrbitDisks_re_gt z hz
 
-private theorem phase_mul_div_ne_neg {z n d : ℂ} (hz : z ≠ 0)
+public theorem phase_mul_div_ne_neg {z n d : ℂ} (hz : z ≠ 0)
     (hn : 0 < n.re) (hd : 0 < d.re) :
     PantsShear.phase (z * n / d) ≠ -PantsShear.phase z := by
   have hdn : d ≠ 0 := by
@@ -863,7 +877,7 @@ private theorem phase_mul_div_ne_neg {z n d : ℂ} (hz : z ≠ 0)
     Complex.neg_re] at hr
   nlinarith [mul_pos hn hz', mul_pos hm hd]
 
-private theorem positive_factor_re {w : ℂ} (hw : ‖w‖ < 1) : 0 < (1 - w).re := by
+public theorem positive_factor_re {w : ℂ} (hw : ‖w‖ < 1) : 0 < (1 - w).re := by
   rw [Complex.sub_re, Complex.one_re]
   exact sub_pos.mpr ((Complex.re_le_norm w).trans_lt hw)
 

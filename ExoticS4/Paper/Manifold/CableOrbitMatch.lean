@@ -170,6 +170,11 @@ theorem sectionHomeomorph_phase (p : LeftSection) :
     Real.norm_of_nonneg hs.le, Complex.ofReal_mul]
   exact mul_div_mul_right _ _ (Complex.ofReal_ne_zero.mpr hs.ne')
 
+theorem sectionHomeomorph_second_phase (p : LeftSection) :
+    ((M.sectionHomeomorph p).val.2 : ℂ) =
+      (p.val.2 : ℂ) * PantsShear.phase (M.factor (leftOrbitMap p)) :=
+  Circle.coe_mul _ _
+
 /-- The weighted fiber action in the normalized C convention (X l.620). -/
 def weightedRotate (u : Circle) (p : ℂ × Circle) : ℂ × Circle :=
   ((u : ℂ) * p.1, (u ^ 2)⁻¹ * p.2)

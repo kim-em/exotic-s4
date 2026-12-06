@@ -230,6 +230,19 @@ theorem seamSixProduct_orbit (q : seamSixSet) :
     sectionOrbit (seamSixProduct q).1 = seamSixOrbit q.val :=
   leftCoordinate_orbit q
 
+theorem seamSixProduct_first_phase (q : seamSixSet) :
+    PantsShear.phase (seamSixProduct q).1.val.1 =
+      PantsShear.phase q.val.1 / PantsShear.phase q.val.2 := by
+  change PantsShear.phase ((Real.sqrt ‖q.val.2‖ : ℂ) * q.val.1 / q.val.2) = _
+  have h : 0 < Real.sqrt ‖q.val.2‖ := Real.sqrt_pos.mpr (radius_pos_left q)
+  rw [PantsShear.phase_div, PantsShear.phase_mul]
+  have he : PantsShear.phase (Real.sqrt ‖q.val.2‖ : ℂ) = 1 := by
+    simp [PantsShear.phase, abs_of_pos h, h.ne']
+  rw [he, one_mul]
+
+theorem seamSixProduct_second_phase (q : seamSixSet) :
+    ((seamSixProduct q).1.val.2 : ℂ) = PantsShear.phase q.val.2 := rfl
+
 /-- In the normalized section the actual B regular fiber has the reversed C
 weights `(-1, 2)` (X l.620–622). -/
 theorem seamSixProduct_regular_reverse (u : Circle) (q : seamSixSet) :

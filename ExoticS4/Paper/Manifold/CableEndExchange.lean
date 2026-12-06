@@ -18,13 +18,13 @@ namespace ExoticS4.KnotBar.CableBar
 
 noncomputable section
 
-private def leftOrbitDisk : LeftOrbit ≃ₜ ↥(ball (0 : ℂ) (9 / 4) \ {1}) :=
+def leftOrbitDisk : LeftOrbit ≃ₜ ↥(ball (0 : ℂ) (9 / 4) \ {1}) :=
   Homeomorph.setCongr (by
     ext z
     change (‖z‖ < (3 / 2 : ℝ) ^ 2 ∧ z ≠ 1) ↔ z ∈ ball (0 : ℂ) (9 / 4) \ {1}
     norm_num [mem_ball_zero_iff])
 
-private def rightOrbitDisk : RightOrbit ≃ₜ ↥(ball (1 : ℂ) (3 / 2) \ {2}) :=
+def rightOrbitDisk : RightOrbit ≃ₜ ↥(ball (1 : ℂ) (3 / 2) \ {2}) :=
   Homeomorph.setCongr (by
     ext z
     change (‖z - 1‖ < 3 / 2 ∧ z ≠ 2) ↔ z ∈ ball (1 : ℂ) (3 / 2) \ {2}
@@ -44,6 +44,7 @@ def sectionEndExchange : LeftSection ≃ₜ Section :=
   endExchange.sectionHomeomorph
 
 set_option maxHeartbeats 500000 in
+-- Elaborating the compositions through the open orbit subtype is expensive.
 private theorem endExchange_factor_smooth :
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ endExchange.factor := by
   have hf : ContDiffOn ℝ ∞ swapOrbitFactor (ball (0 : ℂ) (9 / 4) \ {1}) :=
@@ -56,6 +57,7 @@ private theorem endExchange_factor_smooth :
   exact hc.congr fun z ↦ swappedOrbitMultiplier_eq (leftOrbitDisk z)
 
 set_option maxHeartbeats 500000 in
+-- The target subtype introduces the same chart coercions as the forward direction.
 private theorem endExchange_inverse_smooth :
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ endExchange.base.symm := by
   have hf : ContDiffOn ℝ ∞ swapOrbitsInv (ball (1 : ℂ) (3 / 2) \ {2}) :=
