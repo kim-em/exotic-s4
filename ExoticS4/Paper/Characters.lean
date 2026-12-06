@@ -8,6 +8,7 @@ import ExoticS4.Paper.Characters.PeriodicDegreeReduction
 import ExoticS4.Paper.Characters.PeriodicTwistSequence
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.MarkingTestFields
+import ExoticS4.Paper.Characters.PinProjectiveTests
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.GenericOpen
 import ExoticS4.Paper.Characters.Recovery
@@ -27,8 +28,10 @@ import ExoticS4.Paper.Characters.Galois
   `j`-invariant of the Jacobian of the binary quartic.
 * `ExoticS4.Paper.Characters.Marking`: the Goursat-type group theory and the diagonal calculation
   in the proof of Proposition 3.4. `MarkingTestFields` handles distinct test fields.
-* `ExoticS4.Paper.Characters.External`: the external inputs of Section 3 (elliptic surfaces,
-  Lang–Weil, Dickson, Steinberg).
+* `ExoticS4.Paper.Characters.PinProjectiveTests`: the large-order test point count and the six
+  projective surjections, conditional on the Hasse–Weil lower bound for the chosen slice.
+* `ExoticS4.Paper.Characters.External`: the algebraic rigidity results and the automorphism
+  input for the common-field route.
 * `ExoticS4.Paper.Characters.Generic`, `GenericOpen`: the quartic invariants for generic
   parameters; the degree-36 condition holds on a nonempty Zariski open set of parameters.
 * `ExoticS4.Paper.Characters.Descent`: descent of that open set from `(q, Q)` to `(c, C)`.
