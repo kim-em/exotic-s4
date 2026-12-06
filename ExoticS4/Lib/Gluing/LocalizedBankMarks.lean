@@ -81,8 +81,8 @@ private theorem comp_qi {A B D : GComplex k} (f : GComplex.Hom A B) (g : GComple
     (show (g.comp f).mapH = g.mapH.comp f.mapH from
       LinearMap.ext fun x => GComplex.Hom.mapH_comp g f x) ▸ hg.comp hf
 
-/-- The two tested base-change hypotheses identify the actual stalk complexes
-at every localized object (F l.3148–3158, X l.2023–2024). -/
+/-- The two tested base-change hypotheses identify both cap complexes at
+every localized object (F l.3148–3158, X l.2023–2024). -/
 theorem bankTests_quasiIso (v : M.Hom (F.restrictRight N)) (w : L.Hom (F.restrictLeft K))
     (hv : ∀ T : D.LeftModule, (F.pushBarTensor v (L₂ := T) (F.restrictLeftIdentity T)).QuasiIso)
     (hw : ∀ T : D.RightModule, (F.pushBarTensor (M₂ := T) (F.restrictRightIdentity T) w).QuasiIso)
