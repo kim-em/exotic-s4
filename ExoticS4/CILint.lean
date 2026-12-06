@@ -9,11 +9,13 @@ import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Annular.ArcChains
+import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.Normalization
 import ExoticS4.Lib.Annular.OrientedCore
 import ExoticS4.Lib.Annular.PlanarStack
 import ExoticS4.Lib.Annular.RelativeChains
+import ExoticS4.Lib.Annular.UnreducedChains
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
 import ExoticS4.Lib.ArcGroup.CobracketCocycle
@@ -85,6 +87,7 @@ import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
 import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
 import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
 import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
@@ -224,6 +227,7 @@ import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
 import ExoticS4.Lib.Homological.Hochschild.Complex
+import ExoticS4.Lib.Homological.Hochschild.CyclicContraction
 import ExoticS4.Lib.Homological.Hochschild.Descent
 import ExoticS4.Lib.Homological.Hochschild.Differential
 import ExoticS4.Lib.Homological.Hochschild.Evaluation
@@ -236,6 +240,7 @@ import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.UnreducedBoundary
 import ExoticS4.Lib.Homological.Hochschild.UnreducedDescent
 import ExoticS4.Lib.Homological.Hochschild.UnreducedDifferential
+import ExoticS4.Lib.Homological.Hochschild.UnreducedGrading
 import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
 import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
@@ -453,6 +458,7 @@ import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
 import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SubstitutionCuts
+import ExoticS4.Lib.Movie.SubstitutionTransport
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
 import ExoticS4.Lib.Movie.TimeCharts
@@ -606,6 +612,8 @@ import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
+import ExoticS4.Spikes.DiagonalCofiber
+import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.HandleMatch
 import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
