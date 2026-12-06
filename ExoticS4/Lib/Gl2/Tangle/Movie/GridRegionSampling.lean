@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.GridEventSigns
+public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 public import TauCeti.Analysis.Contour.Grid
 public import TauCeti.Analysis.Contour.Cycle.Winding
 
@@ -19,7 +20,7 @@ original identities when their boundary is written as a sum of squares.
 namespace ExoticS4.Gl2.Tangle.MovieMove.Grid
 
 open Set Filter TauCeti.Contour
-open scoped Topology Classical
+open scoped Topology
 
 /-- The positively oriented unit-square boundary with southwest corner at this cell. -/
 def cellBoundary (p : Point) : Outline :=
@@ -66,10 +67,96 @@ theorem eventually_reads_region {K : Set ℂ} (hK : IsCompact K) (z : ℂ) :
       (Set.disjoint_singleton_right.mpr hz)] with δ h q hq
     exact ⟨fun hm => False.elim ((Set.disjoint_left.mp (h q hm)) hq rfl), False.elim ∘ hz⟩
 
+private theorem first_entry {f : ℤ → Prop} {lo hi : ℤ} (order : lo ≤ hi)
+    (left : ¬ f lo) (right : f hi) :
+    ∃ j, lo ≤ j ∧ j < hi ∧ ¬ f j ∧ f (j + 1) := by
+  classical
+  let hits := (Finset.Icc lo hi).filter f
+  have hi_mem : hi ∈ hits := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨order, le_rfl⟩, right⟩
+  let k := hits.min' ⟨hi, hi_mem⟩
+  have mem := Finset.mem_filter.mp (Finset.min'_mem hits ⟨hi, hi_mem⟩)
+  have bounds : lo ≤ k ∧ k ≤ hi := Finset.mem_Icc.mp mem.1
+  have hk : f k := mem.2
+  have ne : k ≠ lo := fun he => left (he ▸ hk)
+  refine ⟨k-1, by omega, by omega, ?_, by simpa using hk⟩
+  intro h
+  have earlier : k - 1 ∈ hits :=
+    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, h⟩
+  have least : k ≤ k - 1 := Finset.min'_le hits _ earlier
+  omega
+
+/-- A transverse mark produces an actual horizontal boundary edge in its
+prescribed bracket. Its north cell is occupied and its south cell is empty.
+Both incident closed squares contain the same physical point on the transverse
+segment, so an eastward red edge reads the north cell on its left. -/
+theorem marked_boundary_edge {K : Set ℂ} (compact : IsCompact K) (x lo hi : ℝ)
+    (order : lo ≤ hi) (outside : (⟨x,lo⟩ : ℂ) ∉ K) (inside : (⟨x,hi⟩ : ℂ) ∈ K) :
+    ∀ᶠ δ in 𝓝[>] 0, ∀ hδ : 0 < δ, ∃ j : ℤ, ∃ y ∈ Icc lo hi,
+      (⌊x / δ⌋, j) ∉ occupied compact hδ ∧ (⌊x / δ⌋, j + 1) ∈ occupied compact hδ ∧
+      (⟨x,y⟩ : ℂ) ∈ gridSquare δ (⌊x / δ⌋, j) ∧
+      (⟨x,y⟩ : ℂ) ∈ gridSquare δ (⌊x / δ⌋, j + 1) := by
+  filter_upwards [eventually_reads_region compact ⟨x,lo⟩] with δ low hδ
+  have col := TauCeti.mem_Icc_mul_floor_div hδ x
+  have lowCell := TauCeti.mem_Icc_mul_floor_div hδ lo
+  have highCell := TauCeti.mem_Icc_mul_floor_div hδ hi
+  have ends := Int.floor_mono (div_le_div_of_nonneg_right order hδ.le)
+  have south : (⌊x / δ⌋, ⌊lo / δ⌋) ∉ gridIndices δ K :=
+    fun h => outside ((low _ (mem_gridSquare.mpr ⟨col, lowCell⟩)).mp h)
+  have north : (⌊x / δ⌋, ⌊hi / δ⌋) ∈ gridIndices δ K :=
+    mem_gridIndices.mpr ⟨⟨x,hi⟩, mem_gridSquare.mpr ⟨col, highCell⟩, inside⟩
+  obtain ⟨j, hj, hj', south', north'⟩ :=
+    first_entry (f := fun n => (⌊x / δ⌋, n) ∈ gridIndices δ K) ends south north
+  have lower : (⌊lo / δ⌋ : ℝ) + 1 ≤ (j : ℝ) + 1 := by
+    exact_mod_cast (by omega : ⌊lo / δ⌋+1 ≤ j+1)
+  have upper : (j : ℝ) + 1 ≤ (⌊hi / δ⌋ : ℝ) := by exact_mod_cast (by omega : j+1 ≤ ⌊hi / δ⌋)
+  refine ⟨j, δ * ((j : ℝ)+1), ⟨lowCell.2.trans (mul_le_mul_of_nonneg_left lower hδ.le),
+    (mul_le_mul_of_nonneg_left upper hδ.le).trans highCell.1⟩, ?_, ?_, ?_, ?_⟩
+  · simpa [occupied] using south'
+  · simpa [occupied] using north'
+  · refine mem_gridSquare.mpr ⟨col, ?_⟩
+    exact ⟨by dsimp; linarith, le_rfl⟩
+  · refine mem_gridSquare.mpr ⟨col, ?_⟩
+    simp only [Set.mem_Icc, Int.cast_add, Int.cast_one]
+    exact ⟨le_rfl, by linarith⟩
+
+/-- A transverse bracket in a closed collar can carry the markings of every
+other blue or red contour. All those regions either contain or miss the collar.
+Both incident cells give their same physical reading, even when the active
+red contour changes the color across the selected edge. -/
+theorem marked_boundary_samples {ι : Type*} [Finite ι] {K S : Set ℂ} (compact : IsCompact K)
+    (closed : IsClosed S) (x lo hi : ℝ) (order : lo ≤ hi)
+    (outside : (⟨x,lo⟩ : ℂ) ∉ K) (inside : (⟨x,hi⟩ : ℂ) ∈ K)
+    (bracket : ∀ y ∈ Icc lo hi, (⟨x,y⟩ : ℂ) ∈ S)
+    (other : ι → Set ℂ) (bounded : ∀ i, IsCompact (other i))
+    (stable : ∀ i, S ⊆ other i ∨ Disjoint (other i) S) :
+    ∀ᶠ δ in 𝓝[>] 0, ∀ hδ : 0 < δ, ∃ j : ℤ,
+      (⌊x / δ⌋, j) ∉ occupied compact hδ ∧ (⌊x / δ⌋, j + 1) ∈ occupied compact hδ ∧
+      ∀ i, ∀ n ∈ ({j,j+1} : Finset ℤ),
+        ((⌊x / δ⌋, n) ∈ occupied (bounded i) hδ ↔ (⟨x,hi⟩ : ℂ) ∈ other i) := by
+  have upper := bracket hi ⟨order, le_rfl⟩
+  have each (i) : ∀ᶠ δ in 𝓝[>] 0, ∀ z ∈ S, ∀ q, z ∈ gridSquare δ q →
+      (q ∈ gridIndices δ (other i) ↔ (⟨x,hi⟩ : ℂ) ∈ other i) := by
+    rcases stable i with incl | apart
+    · exact Eventually.of_forall fun _ z hz q hq =>
+        ⟨fun _ => incl upper, fun _ => mem_gridIndices.mpr ⟨z, hq, incl hz⟩⟩
+    · filter_upwards [eventually_misses (bounded i) closed apart] with δ h z hz q hq
+      exact ⟨fun hm => ((Set.disjoint_left.mp (h q hm)) hq hz).elim,
+        fun hm => (Set.disjoint_left.mp apart hm upper).elim⟩
+  filter_upwards [marked_boundary_edge compact x lo hi order outside inside,
+    eventually_all.2 each] with δ edge same hδ
+  obtain ⟨j, y, hy, south, north, hs, hn⟩ := edge hδ
+  refine ⟨j, south, north, ?_⟩
+  intro i n h
+  have atEdge := same i _ (bracket y hy)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h
+  rcases h with rfl | rfl
+  · simpa [occupied] using atEdge _ hs
+  · simpa [occupied] using atEdge _ hn
+
 /-- One finite mesh reads all faces and all marked probes. The input is the
 plane region of each completed face, before sampling. -/
 theorem common_mesh {ι μ : Type*} [Finite ι] [Finite μ] (K : ι → Set ℂ)
-    (hK : ∀ i, IsCompact (K i)) (z : μ → ℂ) :
+    (hK : ∀ i, IsCompact (K i)) (z : μ → ℂ) [∀ i, DecidablePred (· ∈ K i)] :
     ∀ᶠ δ in 𝓝[>] 0, ∀ hδ : 0 < δ, ∀ i j q, z j ∈ gridSquare δ q →
       regionWinding (occupied (hK i) hδ) q = if z j ∈ K i then 1 else 0 := by
   classical
@@ -77,6 +164,29 @@ theorem common_mesh {ι μ : Type*} [Finite ι] [Finite μ] (K : ι → Set ℂ)
     eventually_reads_region (hK i) (z j)
   filter_upwards [together] with δ h hδ i j q hq
   simp [regionWinding_eq, occupied, (h i j q hq)]
+
+/-- Change of physical placement by a local planar chart. All closed faces and
+marked probes lie in its source. The original and transported probes can each
+use any incident square on the same mesh. For an oriented placement the left
+probes are transported with the distinguished edges. -/
+theorem common_mesh_chart {ι μ : Type*} [Finite ι] [Finite μ] (e : OpenPartialHomeomorph ℂ ℂ)
+    (K : ι → Set ℂ) (compact : ∀ i, IsCompact (K i)) (covered : ∀ i, K i ⊆ e.source)
+    (z : μ → ℂ) (marks : ∀ j, z j ∈ e.source) :
+    ∀ᶠ δ in 𝓝[>] 0, ∀ hδ : 0 < δ, ∀ i j q q', z j ∈ gridSquare δ q →
+      e (z j) ∈ gridSquare δ q' →
+      regionWinding (occupied (compact i) hδ) q =
+        regionWinding (occupied ((compact i).image_of_continuousOn
+          (e.continuousOn.mono (covered i))) hδ) q' := by
+  classical
+  have imageCompact (i) := (compact i).image_of_continuousOn (e.continuousOn.mono (covered i))
+  filter_upwards [common_mesh K compact z,
+    common_mesh (fun i => e '' K i) imageCompact (fun j => e (z j))] with δ hs ht hδ i j q q' hq hq'
+  have same : e (z j) ∈ e '' K i ↔ z j ∈ K i := by
+    constructor
+    · rintro ⟨x, hx, he⟩
+      exact e.injOn (covered i hx) (marks j) he ▸ hx
+    · exact fun h => ⟨z j, h, rfl⟩
+  rw [hs hδ i j q hq, ht hδ i j q' hq', same]
 
 /-- The closed region cut out by the nonzero winding of a physical contour cycle. -/
 def contourRegion (C : Cycle) : Set ℂ := tsupport (fun z => Cycle.windingNumber z C)
