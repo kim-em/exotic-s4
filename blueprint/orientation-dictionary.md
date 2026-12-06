@@ -1,0 +1,124 @@
+# Orientation dictionary: proved normal and phase constraints
+
+**Status: partial; no oriented event functor is constructed.** This note is the
+shared mmA/mmB/mmC/k7 contract for R10. The implementation is
+[`SweepAround/OrientationDictionary.lean`](../ExoticS4/Lib/Gl2/Tangle/SweepAround/OrientationDictionary.lean).
+It derives local geometric normal comparisons and actual shaded matrix identities.
+It does not identify an oriented Carter–Saito clip with those matrices.
+
+## Reference and domain
+
+Fix an oriented projection plane and a marked white region. Each *resolved*
+underlying blue curve has its blue-only checkerboard shading. Its reference
+orientation is the boundary orientation of white: white lies to its left
+(BHPW Remark 3.2, local `k7-bhpw.txt` **805–824**). This is distinct from the
+independent oriented blue facets of a completed red/blue web. The original
+unresolved strand arrow is insufficient to orient all resolved blue pieces.
+
+`PlanarNormalChart` contains an actual positive tangent `t : ℝ²` and a vector
+`w : ℝ²` into the reference white side, with `det(t,w) ≠ 0`. Its normal comparison
+is ordinary for `det(t,w)>0`, dual for `det(t,w)<0`. In an actual foam dictionary,
+one must construct the comparison from that oriented blue facet to the reference
+facet and prove that it acts on its marked dot by this convention. **That
+red-foam realization is still missing.** Merely attaching these charts as
+extra fields to `FramedDiagram` would not prove it.
+
+The dot translation is `X ↦ X` for ordinary and `X ↦ h-X` for dual; at the
+project's `h=0`, dual means `-X`. This is BHPW (2.12), **532–536**. Existing
+`DotDictionary.lean` identifies dual-dot evaluation with pigment complementation.
+The new `dualValue_involutive` checks the general `h-X` involution.
+
+Framing remains the actual normal framing with protected endpoint collars, plus
+the already recorded blackboard/correction ledger. It is not a normal-comparison
+bit or a free choice of event sign. No theorem here changes a framing, realizes
+a curl correction, or equates a grading shift with geometric framing transport.
+
+## Recut and symmetry rules
+
+`PlaneChange.normalArea_map` computes `det(At,Aw)=det(A)det(t,w)`. Consequently
+`convention_map_pos` proves invariance under every orientation-preserving affine
+chart change, and `convention_map_neg` proves toggling under every
+orientation-reversing one. Reversing the blue tangent with the shading held fixed
+also toggles the convention. These are statements about actual vectors.
+Their use along a smooth planar isotopy requires the geometric path, its local
+charts and the derivative comparison, as well as the collar/framing witness.
+There is no universal smooth-isotopy or chart-cover theorem in this contribution.
+
+For mmB's finite `WebRecut` generators (PR
+[312](https://github.com/kim-em/exotic-s4/pull/312)), the marked-dot squares are
+`conventionDotMat_relabel`, `conventionDotMat_subdivide`,
+`conventionDotMat_subdivide_new`, and `conventionDotMat_unsubdivide`.
+The inserted arc has the **same** convention as the subdivided arc. The general
+`Supported.conventionDotMat_of_eq` transports any preserved convention through
+any supported matrix with the proved marked-pigment correspondence. These
+squares compose. Cube-resolution permutations still require mmB's signed edge
+squares. None of these statements certifies a planar realization of a permutation.
+If the red completion changes during a recut, its dot replacements and scalar
+signs must also be evaluated; a blue-only subdivision cylinder does not supply them.
+
+A spatial mirror is covariant in movie time and toggles the normal comparison.
+`conventionDotMat_mirror` therefore negates the dot. By contrast,
+`conventionDotMat_transpose` proves that PR
+[274](https://github.com/kim-em/exotic-s4/pull/274)'s algebraic time duality
+preserves its diagonal matrix. A mirror/dual chain comparison must supply this
+additional identification and its event squares. Transpose alone cannot do so.
+
+## Morse phases and the k7 test
+
+BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
+shaded sign is specified by the equality
+
+```
+S I_source = sign(S) I_target E(S_blue).
+```
+
+BHPW computes it by gluing a detecting cup and taking the ratio of two nonzero
+closed-foam evaluations (**1150–1161**). Neither these `Iω` nor oriented
+red-facet detachment/evaluation data are constructed in the current model.
+The sign cannot be defined by an arbitrary field while claiming it is derived.
+Bicolored isotopy itself only gives agreement *up to sign and dualizing dots*
+(BHPW Lemma 3.6, **926–953**). Example 4.4 (**1172–1189**) already shows the
+Morse-sign issue for a reversed circle. This is an implementation gap, not a
+contradiction in BHPW or MWW.
+
+`phase_sphere` derives the constraint on the existing shaded birth, death and
+dot matrices. With cup phase `b`, cap phase `d`, and dual-circle bit `c`, the
+dotted sphere is `(-1)^(b xor d xor c) identity`. `dual_sphere_ne` proves that
+changing only the circle dot genuinely gives the wrong sphere map, over every
+nontrivial allowed coefficient ring. `dual_sphere_two_gauges` proves that either
+the cup or the cap may absorb the compensating minus. Thus this local test fixes
+a phase **product**, not a unique coherent set of event phases.
+
+For k7, `normal_r1_tests` proves both the actual saddle kernel and +identity
+sphere test if the resolved strand normal has negative determinant and the
+circle normal positive determinant. The translated decoration is then `Y-X`.
+This reduces k7's geometric obligation to these *resolved-facet* comparisons,
+their red realization and the undotted Morse phases. It does not prove that
+MWW's drawn resolution has those comparisons. The opposite mirror conventions
+also require the corresponding phase adjustment. The original ordinary/ordinary
+interpretation still fails the saddle test (MWW **505–533**).
+
+## MM13 and remaining event work
+
+mmC should use `R10.down_eq` and `down_exchange` with the actual curl/saddle arc
+correspondence at each endpoint. `testPhase_opposite` proves that opposite
+phases reconcile the exchanged downward placements; `testPhase_same_ne` proves
+that equal phases cannot, using the nonzero pigment test. `testPhase` is only a
+diagnostic, **not an evaluator or a geometric sign assignment**. To obtain an
+oriented +1, supply the realized placement, its red-comparison reduction and
+its normal/framing endpoint comparisons. Do not choose a phase from the desired
+answer. The upward undotted map remains +identity and is not the decorated
+adjoint.
+
+| Family | Available | Still required for a geometric dictionary |
+| --- | --- | --- |
+| R1 | Actual standard maps; dot kernel and sphere constraints | Resolved red/blue comparison, placed chart and cup/cap phases |
+| R2 | Actual parallel and antiparallel maps and contractions | Oriented red-facet reductions and their sign comparisons |
+| R3 | Cubes, cancellations and partial cross-word work | Normalized event maps and all oriented/mirrored comparisons |
+| Morse | Actual shaded birth/death/saddle | Oriented normal/framing extension and red-foam phase calculation |
+| Recut | Explicit finite cylinders and marked-dot squares | Actual planar path, blue/red comparisons and full framing transport |
+
+No ETW signed functor is assumed. No all-oriented MM13 comparison or explicit
+oriented counterexample has been established. R10 therefore remains **REPAIR**,
+with signed geometric functoriality TRL **5 unchanged** from the risk register.
+A PASS or a FAIL with a geometric clip would assert more than these proofs show.
