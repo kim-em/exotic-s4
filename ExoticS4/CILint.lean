@@ -286,6 +286,8 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
+import ExoticS4.Lib.Gluing.OmittedDisk
+import ExoticS4.Lib.Gluing.OmittedDiskSigns
 import ExoticS4.Lib.Gluing.RelativeLift
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
@@ -780,6 +782,8 @@ import ExoticS4.Paper.Manifold.GenusTwoSurface
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
+import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
 import ExoticS4.Paper.Manifold.NodeBasing
 import ExoticS4.Paper.Manifold.NodeCircle
