@@ -30,19 +30,6 @@ theorem RightModule.Hom.ext_apply {M N : C.RightModule} {f g : M.Hom N}
   funext a
   exact GComplex.Hom.ext (LinearMap.ext (h a))
 
-/-- Tensoring a right-module map respects the two-sided bar's exterior action
-(X l.253–258, 4330–4332). -/
-def _root_.ExoticS4.Strict.Bimodule.tensorRightMap (P : Bimodule D C) {M N : C.RightModule}
-    (f : M.Hom N) : (P.tensorRight M).Hom (P.tensorRight N) where
-  app a := barMapRight f (P.left a)
-  natural a b g x := by
-    change (barMapRight f (P.left a)).f
-      (TensorProduct.lift (P.barActR M a b) (x ⊗ₜ g)) =
-        TensorProduct.lift (P.barActR N a b) ((barMapRight f (P.left b)).f x ⊗ₜ g)
-    simp only [TensorProduct.lift.tmul, Bimodule.barActR_apply]
-    exact barMapRight_barMapV f false (L := P.left b) (L' := P.left a)
-      (fun d => ((P.right d).actR a b).flip g) x
-
 /-- The two-sided bar `M ⊗ᴸ_C D(-, F-)` on right modules (X l.4330–4332). -/
 def DGFunctor.induceRightFunctor (F : DGFunctor C D) : C.RightModule ⥤ D.RightModule where
   obj := F.induceRight
@@ -84,13 +71,13 @@ def DGFunctor.derivedRestrictRight (F : DGFunctor C D) : D.DerivedRightModules �
 
 /-- Derived induction agrees with applying the two-sided bar before localization
 (X l.4330–4332). -/
-def DGFunctor.derivedInduceRight_fac (F : DGFunctor C D) :
+def DGFunctor.derivedInduceRightFac (F : DGFunctor C D) :
     C.rightModuleQuasiIso.Q ⋙ F.derivedInduceRight ≅
       F.induceRightFunctor ⋙ D.rightModuleQuasiIso.Q :=
   Localization.fac _ F.induceRight_inverts C.rightModuleQuasiIso.Q
 
 /-- Derived restriction agrees with restriction before localization (X l.4330–4332). -/
-def DGFunctor.derivedRestrictRight_fac (F : DGFunctor C D) :
+def DGFunctor.derivedRestrictRightFac (F : DGFunctor C D) :
     D.rightModuleQuasiIso.Q ⋙ F.derivedRestrictRight ≅
       F.restrictRightFunctor ⋙ C.rightModuleQuasiIso.Q :=
   Localization.fac _ F.restrictRight_inverts D.rightModuleQuasiIso.Q
@@ -122,7 +109,7 @@ def DGFunctor.derivedInduceRightRepresentable (F : DGFunctor C D) (c : C.Obj) :
     F.derivedInduceRight.obj (C.derivedRepresentable c) ≅ D.derivedRepresentable (F.obj c) :=
   let aug : F.induceRight (C.coyoneda c) ⟶ D.coyoneda (F.obj c) :=
     F.induceRightRepresentableAug c
-  F.derivedInduceRight_fac.app (C.coyoneda c) ≪≫
+  F.derivedInduceRightFac.app (C.coyoneda c) ≪≫
     @asIso _ _ _ _ (D.rightModuleQuasiIso.Q.map aug)
       (D.rightModuleQuasiIso.Q_inverts aug (F.induceRightRepresentableAug_quasiIso c))
 

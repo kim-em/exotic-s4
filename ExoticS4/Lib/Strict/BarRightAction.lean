@@ -118,4 +118,13 @@ noncomputable def tensorRight (P : Bimodule C D) (M : D.RightModule) : C.RightMo
         TensorProduct.lift (P.barActR M a c) (x ⊗ₜ C.compL a b c g f)
     simpa only [TensorProduct.lift.tmul] using P.barActR_assoc M a b c f g x
 
+/-- The map induced by a change of right coefficient, natural in every arrow
+of the residual category (X 3447–3472, 4330–4332). -/
+noncomputable def tensorRightMap (P : Bimodule C D) {M M' : D.RightModule}
+    (φ : M.Hom M') : (P.tensorRight M).Hom (P.tensorRight M') where
+  app c := barMapRight φ (P.left c)
+  natural a b f x :=
+    barMapRight_barMapV φ false (L := P.left b) (L' := P.left a)
+      (fun d => ((P.right d).actR a b).flip f) x
+
 end ExoticS4.Strict.Bimodule
