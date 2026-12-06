@@ -26,8 +26,8 @@ theorem CapLift.exterior_empty {L : LasagnaTheory k}
     {E : ClosedEvaluation k L K.X K.o K.cutY} {j : ℕ} (D : CapLift E j) :
     (CutTangle.ofFilling D.transverse D.lift).lift.tube = ∅ ∧
       ∀ t x, (CutTangle.ofFilling D.transverse D.lift).lift.path (t, x) = E.thom.zero := by
-  have outside (x : K.cutY.Face) : x.val ∉ Set.range (K.cap 0).ι := by
-    rintro ⟨p, hp⟩
+  have outside (x : K.cutY.Face) : x.val ∉ (K.cap 0).closedDisk := by
+    rintro ⟨p, _, hp⟩
     have hz : K.cutY.f x.val = 0 := x.property
     exact (K.cap_pos 0 p).ne' ((congrArg K.cutY.f hp).trans hz)
   refine ⟨Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_, fun t x => ?_⟩
