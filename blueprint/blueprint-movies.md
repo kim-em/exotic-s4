@@ -245,7 +245,15 @@ it does not make those theorems consequences of matching-object categories.
   `df_y(y)=0`; the squared-radius differential sends `y` to `2` on the unit sphere,
   so `(L.f, norm²)` has rank three. TauCeti supplies the regular-level atlas after
   restricting to the supplied germ's genuine open zero-set neighbourhood. This does
-  not yet give smooth circle parametrizations or framed polygonal approximation.
+  not by itself give smooth circle parametrizations or framed polygonal approximation.
+* `LinkOrientation.lean` and `LinkCircles.lean` (GM.1h, #241) construct the
+  continuous orientation induced by the ordered framing/radius equation on the
+  actual tangent bundle and its restriction to each original compact connected
+  component. Every such component is smoothly diffeomorphic to the oriented
+  circle, with `1` sent to any specified original point. This is unconditional: no
+  manifold orientation is supplied as a hypothesis. The convention puts tangent
+  first, normal coordinates next and radius last. Its comparison with the
+  outward-first sphere/cone blue convention remains a separate sign calculation.
 * `LinkPole.lean` (GM.1f, #197): an admissible pole gives a compact smooth embedded
   one-manifold in actual Euclidean three-space, explicitly homeomorphic to the
   original spherical carrier. The normal equation is exactly `L.f` pulled back by
@@ -369,8 +377,8 @@ twist realization, a geometric template, or a movie relation.
 
 Start next with the remaining germ-to-parametrized surface/link dictionary GM.0 and the
 geometric realization of the frozen framed oriented language GM.1. A finite set of spherical components
-is now proved; smooth parametrizations by circles, simultaneous relative framed
-polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
+and oriented smooth circle parametrizations of each component
+are now proved; simultaneous relative framed polygonal approximation, general relative integer-twist extension/classification, endpoint collars and
 pole-change ambient isotopy/sweep comparison remain. GM.1f supplies the smooth
 coordinate comparison and exact normal-germ transport, not that isotopy. The surveyed
 TauCeti `Boundary/OneDimensional.lean` counts ends and alone supplies no smooth
@@ -378,9 +386,11 @@ circle-parametrization theorem. The pinned revision **does** provide the needed
 oriented compact connected boundaryless one-manifold theorem in
 `Orientation/OneDimensional.lean`, namely
 `exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`.
-The earlier boundary-module survey missed this separate theorem. Its application
-still needs the actual component atlases, compactness and induced orientation,
-and compatibility with the original ordered normal germ. In parallel ownership
+The earlier boundary-module survey missed this separate theorem. GM.1h now
+constructs the actual component atlases, compactness and continuous induced
+orientation, and applies that theorem. The tangent orientation is identified
+with the original ordered normal/radius kernel. The outward-first sphere/cone
+blue sign comparison remains open. In parallel ownership
 terms, the remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
 
@@ -538,3 +548,16 @@ constructed from compactness, not supplied as a hypothesis. Spatial cutoff
 fragmentation and residual control are still required to prove the unchanged
 `isotopic_local_generation`; see `notes-gm6-fragmentation.md`.
 
+
+### GM.2 intrinsic slab decomposition
+
+`Movie/{RegularSlabs,MorseSlabs}.lean` constructs finite ordered intrinsic
+regular/Morse slab decompositions on compact saturated bands, including heights
+Morse only on that band. Regular slabs retain the actual smooth flow, closed-band
+product homeomorphism, smooth open-band product coordinates, and protected ambient
+motions following the level paths. Elementary slabs contain exactly one Morse
+point with a smooth normalized chart. This remains a partial GM.2 step 2:
+simultaneous relative ambient product straightening and oriented/framed frozen
+Morse templates are unconstructed, so no adapted movie existence is asserted.
+See [notes-gm2-slabs.md](notes-gm2-slabs.md) for exact APIs and hypotheses. No
+projection-stratum work, new sorry, or new paper defect is introduced.
