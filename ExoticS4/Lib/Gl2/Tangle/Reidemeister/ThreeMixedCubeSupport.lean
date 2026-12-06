@@ -1,10 +1,10 @@
-/- Support of actual mixed R3 cube entries (F l.1272–1283). -/
+/- Support of actual signed R3 cube entries (F l.1272–1283). -/
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedCancellation
 
 /-!
-# Mixed R3 cube support
+# Signed R3 cube support
 
 The original signed differential vanishes outside single forward bit steps.
 The same statement holds after transporting to the nine-arc matrix presentation.
@@ -86,11 +86,11 @@ private theorem second_negative_d_of_no_step (a b : Bool)
   cases a <;> cases b <;> first | exact (h ⟨rfl, rfl⟩).elim | rfl
 
 set_option maxHeartbeats 1600000 in
--- The eight signed diagrams have different reducible index presentations.
+-- The sixteen signed diagrams have different reducible index presentations.
 /-- An entry that does not raise a single crossing bit is zero in the actual signed cube. -/
-theorem mixedCube_zero_of_no_step (w p q : Bool) (a b : (Bool × Bool) × Bool)
+theorem signedCube_zero_of_no_step (w p q r : Bool) (a b : (Bool × Bool) × Bool)
     (h : ¬ SignedCubeStep a b) :
-    signedCubeMatrix (P := P) (k := k) w p q (!p) a b = 0 := by
+    signedCubeMatrix (P := P) (k := k) w p q r a b = 0 := by
   have h₁ : (¬ (a.1.1 = false ∧ b.1.1 = true)) ∨ a.1.2 ≠ b.1.2 ∨ a.2 ≠ b.2 := by
     unfold SignedCubeStep at h
     tauto
@@ -102,7 +102,7 @@ theorem mixedCube_zero_of_no_step (w p q : Bool) (a b : (Bool × Bool) × Bool)
     tauto
   obtain ⟨⟨a₁, a₂⟩, a₃⟩ := a
   obtain ⟨⟨b₁, b₂⟩, b₃⟩ := b
-  cases w <;> cases p <;> cases q
+  cases w <;> cases p <;> cases q <;> cases r
   all_goals ext σ τ
   all_goals dsimp only [signedCubeMatrix, Bool.not, signedIndex, Equiv.ofBijective,
     Equiv.coe_fn_mk, signedVertex, signedWord, MovieTool.R3Input.leftSigned,
@@ -137,20 +137,32 @@ theorem mixedCube_zero_of_no_step (w p q : Bool) (a b : (Bool × Bool) × Bool)
       | exact second_positive_d_of_no_step _ _ hn
       | exact second_negative_d_of_no_step _ _ hn
 
+/-- Off-edge vanishing in the complementary mixed outer signs. -/
+theorem mixedCube_zero_of_no_step (w p q : Bool) (a b : (Bool × Bool) × Bool)
+    (h : ¬ SignedCubeStep a b) :
+    signedCubeMatrix (P := P) (k := k) w p q (!p) a b = 0 :=
+  signedCube_zero_of_no_step w p q (!p) a b h
+
 /-- The zero test also holds at the original indexed vertices, before matrix transport. -/
+theorem signedCube_d_zero_of_no_step (w p q r : Bool) (a b : (Bool × Bool) × Bool)
+    (h : ¬ SignedCubeStep a b) :
+    (signedWord (P := P) (k := k) w p q r).complex.d
+      (signedIndex w p q r a) (signedIndex w p q r b) = 0 := by
+  have hz : signedCubeArrow (P := P) (k := k) w p q r a b = 0 := by
+    apply FoamCat.hom_ext
+    rw [signedCubeArrow_val]
+    exact signedCube_zero_of_no_step w p q r a b h
+  calc
+    _ = eqToHom (signedIndex_obj w p q r a.1.1 a.1.2 a.2) ≫
+        signedCubeArrow w p q r a b ≫
+          eqToHom (signedIndex_obj w p q r b.1.1 b.1.2 b.2).symm := by
+      simp [signedCubeArrow]
+    _ = 0 := by rw [hz, Limits.zero_comp, Limits.comp_zero]
+/-- Off-edge vanishing at the indexed vertices of a mixed cube. -/
 theorem mixedCube_d_zero_of_no_step (w p q : Bool) (a b : (Bool × Bool) × Bool)
     (h : ¬ SignedCubeStep a b) :
     (signedWord (P := P) (k := k) w p q (!p)).complex.d
-      (signedIndex w p q (!p) a) (signedIndex w p q (!p) b) = 0 := by
-  have hz : signedCubeArrow (P := P) (k := k) w p q (!p) a b = 0 := by
-    apply FoamCat.hom_ext
-    rw [signedCubeArrow_val]
-    exact mixedCube_zero_of_no_step w p q a b h
-  calc
-    _ = eqToHom (signedIndex_obj w p q (!p) a.1.1 a.1.2 a.2) ≫
-        signedCubeArrow w p q (!p) a b ≫
-          eqToHom (signedIndex_obj w p q (!p) b.1.1 b.1.2 b.2).symm := by
-      simp [signedCubeArrow]
-    _ = 0 := by rw [hz, Limits.zero_comp, Limits.comp_zero]
+      (signedIndex w p q (!p) a) (signedIndex w p q (!p) b) = 0 :=
+  signedCube_d_zero_of_no_step w p q (!p) a b h
 
 end ExoticS4.Gl2.Tangle.ReidemeisterThree
