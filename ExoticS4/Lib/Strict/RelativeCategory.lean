@@ -64,7 +64,7 @@ open TensorProduct
 variable {k : Type} [CommRing k]
 
 /-- Three homogeneous factors determine a map out of their iterated tensor. -/
-private theorem tensor_hom_ext₃ (A B C : GComplex k) {W : Type} [AddCommGroup W] [Module k W]
+theorem tensor_hom_ext₃ (A B C : GComplex k) {W : Type} [AddCommGroup W] [Module k W]
     {f g : ((A.tensor B).tensor C).V →ₗ[k] W}
     (hfg : ∀ h₁ q₁ h₂ q₂ h₃ q₃ (x : A.V) (y : B.V) (z : C.V),
       x ∈ A.deg h₁ q₁ → y ∈ B.deg h₂ q₂ → z ∈ C.deg h₃ q₃ →
