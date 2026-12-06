@@ -6,6 +6,8 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.RelativeBarEdge
 public import ExoticS4.Lib.Homological.DGCat.ConeComposition
+public import ExoticS4.Lib.Homological.DGCat.PointedModuleHomotopy
+public import ExoticS4.Lib.Homological.DGCat.SectorInduction
 
 /-!
 # Survival under a strict change of algebra, sector by sector
@@ -33,8 +35,9 @@ objects, and strictness is a hypothesis on the sector projections only.
 The survival theorems use the proved relative bound transfer (III.1),
 the relative edge injection (H.6), and the pairing lemma (H.5).
 Restriction of bounds and pointed cones (H.7) and strict composition (H.8) use the
-tested cofiber bounds. Sector splitting (H.9) and sector restriction (H.11)
-remain admitted.
+tested cofiber bounds. Sector splitting (H.9) uses representable evaluation, change of rings,
+and additivity. Sector restriction (H.11) uses additivity and the signed module homotopy of the
+opposite unit.
 
 All statements are over a field: over a general commutative ring the bar construction with
 underived tensor products over `k` is not invariant under quasi-isomorphism (review item 12).
@@ -227,17 +230,35 @@ structure SectorSplitting (R : DGCat k) (M : R.RightModule) (L : R.LeftModule) w
 
 namespace SectorSplitting
 
+open Strict
+
 variable {R : DGCat k} {M : R.RightModule} {L : R.LeftModule} (S : SectorSplitting R M L)
+
+private theorem inducedAug_quasiIso (χ : Bool) (b : (S.alg χ).Obj) :
+    (((S.proj χ).inducedAug L (S.left χ) (S.toLeft χ)).app b).QuasiIso := by
+  obtain ⟨a, rfl⟩ := S.proj_surj χ b
+  have h := barMapRight_jointlyQuasiIso ((S.proj true).coyonedaMap a)
+    ((S.proj false).coyonedaMap a) (fun c => S.alg_split c a) L
+  let v (i : Bool) := ((S.proj i).inducedAug L (S.left i) (S.toLeft i)).app ((S.proj i).obj a)
+  have h' := (S.left_split a).comp (coyonedaAug_quasiIso L a)
+  have hcancel := h.cancel_pair h' (v true) (v false)
+    (fun ξ => ((S.proj true).inducedAug_coyoneda L (S.left true) (S.toLeft true) a ξ).trans
+      (GComplex.Hom.mapH_comp _ _ ξ).symm)
+    (fun ξ => ((S.proj false).inducedAug_coyoneda L (S.left false) (S.toLeft false) a ξ).trans
+      (GComplex.Hom.mapH_comp _ _ ξ).symm)
+  cases χ
+  · exact hcancel.2
+  · exact hcancel.1
 
 /-- **Node H.9: the sewing splits into sectors** (X l.8153: "Summing over the sectors").
 `M ⊗^L_R L ≃ (M^+ ⊗^L_{R^+} L^+) ⊕ (M^- ⊗^L_{R^-} L^-)`, compatibly with the length-zero
 pairings.
 
-Proof: `R` is quasi-isomorphic to the full subcategory of `R^+ × R^-` on the objects
-`(proj a, proj a)`, which generates the product under sums and retracts because the
-projections are surjective on objects; the bar construction is invariant under
-quasi-equivalence and Morita equivalence, and over a product it is the sum of the bar
-constructions of the factors. -/
+The restricted right representables jointly recover the original right representable.
+After tensoring with `L`, their two evaluation maps give the projected components of
+the co-Yoneda augmentation. This identifies the induced left modules with their
+sector projections. Change of rings and additivity in the right variable then give
+the comparison, and the section of change of rings records the empty-word formula. -/
 theorem barTensor_split :
     ∃ Φ : ∀ χ, GComplex.Hom (barTensor M L) (barTensor (S.right χ) (S.left χ)),
       (∀ χ (c : R.Obj) (m : (M.obj c).V) (x : (L.obj c).V),
@@ -245,7 +266,41 @@ theorem barTensor_split :
           (barPair (S.right χ) (S.left χ) ((S.proj χ).obj c)).f
             (((S.toRight χ).app c).f m ⊗ₜ ((S.toLeft χ).app c).f x)) ∧
       GComplex.JointlyQuasiIso (Φ true) (Φ false) := by
-  sorry
+  choose s hs hpair using fun χ => (S.proj χ).exists_changeOfRings_section (S.right χ) L
+  let p (χ : Bool) := barMapRight (S.toRight χ) L
+  let aug (χ : Bool) := (S.proj χ).inducedAug L (S.left χ) (S.toLeft χ)
+  let g (χ : Bool) := (barMap (S.right χ) (aug χ)).comp (s χ)
+  have hg (χ : Bool) : (g χ).QuasiIso := by
+    have h := barMap_quasiIso (S.right χ) (aug χ) (S.inducedAug_quasiIso χ)
+    have he : (g χ).mapH = (barMap (S.right χ) (aug χ)).mapH ∘ₗ (s χ).mapH :=
+      LinearMap.ext fun ξ => GComplex.Hom.mapH_comp _ _ ξ
+    unfold GComplex.Hom.QuasiIso
+    rw [he]
+    change Function.Bijective ((barMap (S.right χ) (aug χ)).mapH ∘ (s χ).mapH)
+    exact Function.Bijective.comp h (hs χ)
+  refine ⟨fun χ => (g χ).comp (p χ), ?_, ?_⟩
+  · intro χ c m x
+    let F := S.proj χ
+    let N := S.right χ
+    let K := S.left χ
+    let m' : (N.obj (F.obj c)).V := ((S.toRight χ).app c).f m
+    let y : ((F.induceLeft L).obj (F.obj c)).V :=
+      (barPair ((Bimodule.ofFunctor F).right (F.obj c)) L c).f
+        ((S.alg χ).id (F.obj c) ⊗ₜ[k] x)
+    have hy : ((aug χ).app (F.obj c)).f y = ((S.toLeft χ).app c).f x :=
+      (F.inducedAug_pair L K (S.toLeft χ) (F.obj c) c ((S.alg χ).id (F.obj c)) x).trans
+        (K.id_actL (F.obj c) (((S.toLeft χ).app c).f x))
+    exact (congrArg (g χ).f (barMapRight_pair (S.toRight χ) L c m x)).trans
+      ((congrArg (barMap N (aug χ)).f (hpair χ c m' x)).trans
+        ((barMap_pair N (aug χ) (F.obj c) m' y).trans
+          (congrArg (fun z => (barPair N K (F.obj c)).f (m' ⊗ₜ[k] z)) hy)))
+  · have h := barMapRight_jointlyQuasiIso (S.toRight true) (S.toRight false) S.right_split L
+    unfold GComplex.JointlyQuasiIso
+    have he : (fun ξ => (((g true).comp (p true)).mapH ξ, ((g false).comp (p false)).mapH ξ)) =
+        Prod.map (g true).mapH (g false).mapH ∘ (fun ξ => ((p true).mapH ξ, (p false).mapH ξ)) :=
+      funext fun ξ => Prod.ext (GComplex.Hom.mapH_comp _ _ ξ) (GComplex.Hom.mapH_comp _ _ ξ)
+    rw [he]
+    exact Function.Bijective.comp ((hg true).prodMap (hg false)) h
 
 /-- **Node H.10.** A lower bound on `M` gives the same bound on each sector
 ("Take `M = N_f^χ`, nonnegative by Theorem 10.6", X l.8145).
@@ -264,6 +319,26 @@ theorem right_cohGE {n : ℤ} (hM : M.CohGE n) (χ : Bool) : (S.right χ).CohGE 
       exact ⟨ξ, congrArg Prod.fst hξ⟩
   exact GComplex.CohGE.of_surjective _ (hsurj χ) (hM c)
 
+private def restrictLeftProjection (G : DGFunctor C R) (χ : Bool) :
+    (G.restrictLeft L).Hom ((G.comp (S.proj χ)).restrictLeft (S.left χ)) :=
+  ⟨fun c => (S.toLeft χ).app (G.obj c),
+    fun a b f x => (S.toLeft χ).natural _ _ ((G.map a b).f f) x⟩
+
+private theorem restrictLeft_jointlyQuasiIso (G : DGFunctor C R) (χ : Bool)
+    (T : C.RightModule) : GComplex.JointlyQuasiIso
+      (barMap T (S.restrictLeftProjection G χ)) (barMap T (S.restrictLeftProjection G (!χ))) := by
+  apply barMap_jointlyQuasiIso
+  intro c
+  have h := S.left_split (G.obj c)
+  cases χ
+  · constructor
+    · intro x y e
+      exact h.1 (Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e))
+    · rintro ⟨x, y⟩
+      obtain ⟨z, hz⟩ := h.2 (y, x)
+      exact ⟨z, Prod.ext (congrArg Prod.snd hz) (congrArg Prod.fst hz)⟩
+  · exact h
+
 /-- **Node H.11.** A relative bound on `L` over a third category `C` gives the same bound on
 each sector ("each summand `K^χ` has relative bound zero over `F'`", X l.8141-8142).
 
@@ -272,7 +347,11 @@ additive and invariant under objectwise quasi-isomorphism over a field. -/
 theorem restrict_hasRelativeBound (G : DGFunctor C R) {d : ℤ}
     (h : (G.restrictLeft L).HasRelativeBound d) (χ : Bool) :
     ((G.comp (S.proj χ)).restrictLeft (S.left χ)).HasRelativeBound d := by
-  sorry
+  intro T hT
+  refine GComplex.CohGE.of_surjective (barMap T (S.restrictLeftProjection G χ))
+    (fun ξ => ?_) (h T hT)
+  obtain ⟨η, hη⟩ := (S.restrictLeft_jointlyQuasiIso G χ T).2 (ξ, 0)
+  exact ⟨η, congrArg Prod.fst hη⟩
 
 /-- **Node H.11, cofibre of the unit** ("the injection lands already in
 `H_δ^0(T ⊗_{F'} K^+)`. Indeed the `F'`-linear map from the regular module given by the unit
@@ -292,7 +371,40 @@ theorem cone_ofElement_restrict (G : DGFunctor C R) (a : C.Obj)
     (LeftModule.cone (((G.comp (S.proj χ)).restrictLeft (S.left χ)).ofElement a
       (((S.toLeft χ).app (G.obj a)).f x) (((S.toLeft χ).app (G.obj a)).map_closed hx)
       (((S.toLeft χ).app (G.obj a)).map_mem_deg hdeg))).HasRelativeBound 0 := by
-  sorry
+  intro T hT
+  let f := (G.restrictLeft L).ofElement a x hx hdeg
+  let v (i : Bool) := S.restrictLeftProjection G i
+  let g (i : Bool) := ((G.comp (S.proj i)).restrictLeft (S.left i)).ofElement a
+    (((v i).app a).f x) (((v i).app a).map_closed hx) (((v i).app a).map_mem_deg hdeg)
+  have hj := S.restrictLeft_jointlyQuasiIso G χ T
+  have hnat (i : Bool) (ξ : (barTensor T (C.yoneda a)).H) :
+      (barMap T (g i)).mapH ξ = (barMap T (v i)).mapH ((barMap T f).mapH ξ) := by
+    rw [← GComplex.Hom.mapH_comp]
+    apply GComplex.Hom.mapH_congr
+    intro z
+    simp only [GComplex.Hom.comp, LinearMap.comp_apply, barMap_f, barMapV_comp]
+    exact barMapV_congr false T (fun b r => ((v i).natural a b r x).symm) z
+  have hnegative (ξ : (barTensor T (C.yoneda a)).H) :
+      (barMap T (g (!χ))).mapH ξ = 0 := by
+    let L' := (G.comp (S.proj (!χ))).restrictLeft (S.left (!χ))
+    let x' := (((v (!χ)).app a).f x : (L'.obj a).V)
+    exact L'.barMap_ofElement_mapH_eq_zero a x'
+      (((v (!χ)).app a).map_closed hx) (((v (!χ)).app a).map_mem_deg hdeg) hx0 T ξ
+  have hc := GComplex.CohGE.of_injective _ (leftBarCone_quasiIso T f).1 (h T hT)
+  refine GComplex.CohGE.of_surjective _ (leftBarCone_quasiIso T (g χ)).2 ?_
+  apply (barMap T (g χ)).cone_cohGE_of_exact
+  · intro n hn η hη
+    obtain ⟨ζ, hz⟩ := hj.2 (η, 0)
+    have hz₁ : (barMap T (v χ)).mapH ζ = η := congrArg Prod.fst hz
+    obtain ⟨ζ', hζ', hz'⟩ := (barMap T (v χ)).exists_mem_Hδ_of_mapH_mem
+      (show (barMap T (v χ)).mapH ζ ∈ _ from hz₁.symm ▸ hη)
+    obtain ⟨ξ, hξ, hmap⟩ := (barMap T f).surjectiveBelow_of_cone hc hn hζ'
+    exact ⟨ξ, hξ, (hnat χ ξ).trans (by rw [hmap, hz', hz₁])⟩
+  · intro n hn ξ hξ hz
+    apply GComplex.injective_of_cone_cohGE (barMap T f) (hc.mono hn) ξ hξ
+    apply hj.1
+    exact Prod.ext ((hnat χ ξ).symm.trans (hz.trans (map_zero _).symm))
+      ((hnat (!χ) ξ).symm.trans ((hnegative ξ).trans (map_zero _).symm))
 
 end SectorSplitting
 
