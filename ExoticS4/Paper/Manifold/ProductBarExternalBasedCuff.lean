@@ -222,6 +222,30 @@ private theorem externalCuffAtDepth_homotopic_round (r : ℝ) (hr : externalCutR
   have H₂ := e.left_inv.comp (ContinuousMap.Homotopic.refl (roundMiddleCircle r hr h))
   simpa [ContinuousMap.comp_assoc] using H₁.symm.trans (H.trans H₂)
 
+/-- The depth used for the marked cuff loops in the whole-core collar (X l.624–632). -/
+def roundedCoreHalfDepth : normalIioOpens 1 := coreDepth 1
+
+/-- The real normal coordinate of the marked cuff slice. -/
+theorem roundedCoreHalfDepth_coordinate : roundedCoreHalfDepth.val.val 0 = 1 / 2 := by
+  rw [← coe_homeomorphNormalIioOpens]
+  change ((homeomorphNormalIioOpens 1)
+    ((homeomorphNormalIioOpens 1).symm ⟨(1 : I).val / 2, _⟩)).val = 1 / 2
+  rw [Homeomorph.apply_symm_apply]
+  rfl
+
+/-- The based self loop lies on the common half-depth slice with its original cuff
+parametrization (X l.626–632). -/
+theorem selfCuffAtDepth_val (b : Bool) (t : I) :
+    (selfCuffAtDepth b t).val =
+      (roundedCoreCollar (selfCuff b (Circle.expLoop t), roundedCoreHalfDepth)).val := by rfl
+
+/-- The external loop lies on the common half-depth slice with its original cuff
+parametrization (X l.624–632). -/
+theorem externalCuffAtDepth_val (u : Circle) :
+    (externalCuffAtDepth u).val =
+      (roundedCoreCollar (externalCuff u, roundedCoreHalfDepth)).val := by rfl
+
+
 /-- The positive based loop on the external cuff measured in the whole-core collar. -/
 def externalCuffDepthLoop : Path (externalCuffAtDepth 1) (externalCuffAtDepth 1) :=
   Circle.expLoop.map externalCuffAtDepth.continuous

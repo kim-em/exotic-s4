@@ -148,6 +148,31 @@ The source of this theorem is the adapted framed branch graph; obtaining
 that graph from the general `FlagBranchChart` and identifying the boundary
 movies with the decorated R1/R2 reference clips are further steps.
 
+### An MM7 reduced flag does not imply a Whitney second jet
+
+Take projected coordinates and depth
+`((t − h)uQ, u², t; u)` with `h = u⁴ − su²` and `Q = s² + t² + u²`.
+Since the physical coordinates include height and depth, the lifted surface is embedded.
+The squared coordinate forces any distinct pair to have depths `u` and `−u`.
+At those pairs `Q > 0`, so the actual unordered double curve is exactly
+`t = ξ² − sξ`, where `ξ = u² > 0`. Its signed resolution and reduced MM7 flag agree
+with the reference. The projected derivative drops rank exactly at `t = u = 0`.
+For nonzero outer time, division of the first planar coordinate by `s² + t² + ξ`
+is a smooth increasing planar coordinate change on a neighborhood of both real sheets.
+Thus it gives the same ordinary boundary movies.
+
+At the central point the projection on the fixed outer slice has kernel `∂u` and image
+the height line. Consider the map taking `v` to the class of `D²P(∂u,v)` modulo
+that line. Its rank is invariant under smooth source and projected target coordinate
+changes: terms from the second derivative of the source change lie in the image, and
+terms from the second derivative of the target change contain `DP(∂u) = 0`.
+The rank here is one, from the second coordinate `u²`. The ordinary Whitney projection
+has rank two for this test, from `u²` and the mixed term `tu`. Hence the reduced flag
+alone cannot produce an exact Whitney chart on the central slice. A nonzero transverse
+height derivative of the odd coefficient is a sufficient extra hypothesis for the
+split-chart adapter in `ProjectionMM7SplitGraph.lean`. The example requires no further
+movie move in F lines 596–601.
+
 ### MM7 reference sides
 
 The three reference scenes from GM.1's `MM7Endpoints` fit in any neighborhood
