@@ -337,9 +337,21 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    is not used to infer it. `SatelliteFilling.lean` proves that an infinite cyclic companion
    with meridian `1 ∈ ℤ` and trivial longitude reduces to meridional filling of the link group,
    by an isomorphism fixing every link-side element. This is the group part of the `p = 1`
-   specialization, not a geometric proof that `K(1)` is an unknot. Geometric exteriors for `L`
-   and `T(2,p)`, their peripheral certificates and the comparison with a collared `H(K(p))`
-   remain open. None of these new files contains `sorry` or a new axiom.
+   specialization, not a geometric proof that `K(1)` is an unknot. `SatelliteCompanion.lean`
+   constructs `TorusKnotGroup p` (`⟨b_T, r | b_T² = r^p⟩`, matching `KnotBarSphere.companion₁/₂`
+   definitionally) with its (3.1) peripheral pair `(μ_T, λ_T)`, proves centrality of `b_T²`,
+   peripheral commutation, meridian normal generation for odd `p`, the abelianization map, and
+   the `p = 1` isomorphism `TorusKnotGroup 1 ≃* Multiplicative ℤ`. `SatelliteLink.lean` constructs
+   the four-plat crossing-circle presentation `LinkGroup` for `L = D(0) ∪ J` (X l.926–955, 1030–1039),
+   proves `l_J = DoubleTwist.w u v`, commutation of both peripheral pairs `(m_J, l_J)` and `(l_D, m_D)`,
+   `normalClosure {m_D, m_J} = ⊤`, `l_J ∈ normalClosure {m_D}`, meridional filling to `ℤ`, the
+   parity sign character of X l.1010–1014, and the `1/n` twist-filling isomorphism to
+   `DoubleTwistGroup n`. `SatelliteBarGroups.lean` assembles `SatelliteKnotGroup p`,
+   `SatelliteBarGroup p`, unconditional meridian and self-circle normal generation for odd `p`,
+   the `p = 1` specialization `unknotBarGroupEquiv`, and `satelliteBarGroups : ExoticS4.BarGroups`
+   with `satelliteBarGroups_companion₁/₂`. Smooth 3-manifold exteriors for `L` and `T(2,p)` and
+   their van Kampen identifications with these presentations remain open. None of these new files
+   contains `sorry` or a new axiom.
 3. **Caps and the closed manifold** (geometric attachments not started; coordinate circuits checked).
    `PolygonCircuits.lean` proves that a list of monomial maps is the map of the product matrix,
    and uses `polygon_monodromy` to prove that all four signed return maps of (2.3) are exactly
