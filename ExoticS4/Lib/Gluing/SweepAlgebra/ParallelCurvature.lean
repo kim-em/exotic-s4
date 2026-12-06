@@ -58,7 +58,9 @@ def parallelDoubleSaddle (b : Bool) :
   | false => parallelSaddle false ≫ shiftMap 1 (parallelSaddle true)
   | true => parallelSaddle true ≫ shiftMap 1 (parallelSaddle false)
 
-private theorem parallelDoubleSaddle_val (b : Bool) :
+/-- The composite at either resolution has the two outgoing dot matrices
+(F l.1652–1659). -/
+theorem parallelDoubleSaddle_val (b : Bool) :
     (parallelDoubleSaddle (P := P) (k := k) b).val =
       let W := (parallelResolution (P := P) (k := k) b).web
       W.dotMat P false + W.dotMat P true := by
