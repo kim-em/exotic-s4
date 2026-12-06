@@ -66,16 +66,8 @@ def stationaryRealization {K : Set (SlabSpace V)} (hK : IsCompact K)
     (hinside : K ⊆ G.chart.source) (C : Set (SlabSpace V)) (a b : ℝ) :
     CollaredSlabRealization (traceOn (G.withExterior hK) (Icc a b))
       (traceOn S (Icc a b)) C a b :=
-  ⟨{ motion := Diffeotopy.refl (slabModel V) ∞ (SlabSpace V)
-     support := ∅
-     compact := isCompact_empty
-     outside := fun t p _ => Diffeotopy.refl_apply (t, p)
-     fixed := fun t p _ => Diffeotopy.refl_apply (t, p)
-     height := fun t p => congrArg Prod.fst (Diffeotopy.refl_apply (t, p))
-     germ := by
-       rw [G.withExterior_eq hK hinside, Diffeotopy.final_refl]
-       exact ⟨(image_id _).symm, EventuallyEq.rfl⟩ },
-    ⟨inter_subset_right, empty_subset _⟩⟩
+  CollaredSlabRealization.stationary inter_subset_right
+    (by rw [G.withExterior_eq hK hinside])
 
 /-- F l.583–598. In finite-dimensional reading coordinates a compact core
 can be chosen strictly inside the open graph placement around the event. -/
