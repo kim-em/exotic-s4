@@ -39,7 +39,8 @@ theorem inclusion_entry (s : Bool) :
     simp [Web.bigonResolution_adm, RII.expandC, nestedState, RII.boundary, Web.chi,
       funext_iff]
   · intro b _ hb
-    simp [RII.isoC_hom_apply, Web.chi]
+    simp only [RII.isoC_hom_apply, Web.chi, Int.reduceSub, Int.reduceNeg, ite_mul, one_mul,
+      zero_mul, ite_eq_right_iff]
     exact fun he => (hb he).elim
   · simp
 
@@ -71,7 +72,7 @@ theorem site_death (r s t : Bool) :
 have homological degree zero. Every graded interchange at this vertex has
 sign +1, for any order of the crossings of (3-6), F lines 1281–1283. -/
 theorem oriented_leaf_degrees {C : Type} (X : FoamCat P k C) {a b : X.E} (h : a ≠ b) :
-    (X.posCrossing h).deg true = 0 ∧ (X.negCrossing h).deg false = 0 := by decide
+    (X.posCrossing h).deg true = 0 ∧ (X.negCrossing h).deg false = 0 := ⟨rfl, rfl⟩
 
 open MovieTool.R3Input MovieTool.R3Placement MovieMove.MM9
 

@@ -115,8 +115,8 @@ have the middle paths, with a separate circle on either side. -/
 def still (i : Fin 3) : Drawing := drawing (i == 0) (i == 2) (i != 0) (i != 2)
 
 set_option maxRecDepth 8192 in
--- Trace each unit edge of each of the nine paths against every rectangle.
 set_option maxHeartbeats 1600000 in
+-- Trace each unit edge of each of the nine paths against every rectangle.
 /-- Trace the three pairings directly on the completed shading. -/
 theorem actual_arcs (i : Fin 3) : (arcs i).all (followsArc (still i)) = true := by
   fin_cases i <;> decide
