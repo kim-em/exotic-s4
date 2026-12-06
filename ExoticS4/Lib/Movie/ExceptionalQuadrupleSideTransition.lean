@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Movie.ExceptionalQuadrupleBoundary
+public import ExoticS4.Lib.Movie.ExceptionalQuadrupleWord
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 
@@ -58,8 +59,8 @@ theorem inverseBoundaryHeight_apply {h v : ℝ} (hh : |h| < 1 / 16)
   rw [hdenom, boundaryHeight]
   field_simp [hpos.ne']
 
-/-- The open target height band contains the full interval used for the
-reference word, including the regular end stills (F l.596–601, 692–700). -/
+/-- The open target height band contains the closed interval around all
+reference event heights (F l.596–601, 692–700). -/
 theorem boundaryHeight_open_covers {h : ℝ} (hh : |h| < 1 / 16) :
     Icc (-(3 / 2) : ℝ) (3 / 2) ⊆ boundaryHeight h '' Ioo (-2 : ℝ) 2 := by
   intro w hw
@@ -306,5 +307,58 @@ theorem contDiffOn_quadraticCut {s : ℝ} (hsmall : |s| < 1 / 16) :
     (contDiffOn_const.add ((show ContDiffOn ℝ ∞
       (fun p : ℝ × ℝ => 1 - 4 * ((1 - p.1) * s) * p.2 ^ 2) A from by fun_prop).sqrt hrad))
     (fun _ _ => by positivity))
+
+/-- With a smaller outer-time bound, extend the same transition to
+include all reference levels through normalized height two, with open
+padding beyond that level (F l.596–601, 692–700). -/
+theorem exists_expandedBoundaryTransition {h s : ℝ} (hh : |h| < 1 / 36) (hs : s ≠ 0) :
+    ∃ e : OpenPartialHomeomorph Ambient Ambient,
+      (e : Ambient → Ambient) = straightenBoundary h s ∧
+      ContDiffOn ℝ ∞ e e.source ∧ ContDiffOn ℝ ∞ e.symm e.target ∧
+      ∀ p : Ambient, p.1.2 / s ∈ Icc (-2 : ℝ) 2 → p ∈ e.target := by
+  let c : ℝ := 3 / 2
+  have hc : 0 < c := by norm_num [c]
+  have hsmall : |h * c ^ 2| < 1 / 16 := by
+    rw [abs_mul, abs_of_pos (pow_pos hc 2)]
+    dsimp [c]
+    nlinarith
+  obtain ⟨e, _, hT, heq, hF, hG⟩ := exists_smoothBoundaryTransition hsmall (mul_ne_zero hs hc.ne')
+  refine ⟨e, heq.trans (funext fun p => ?_), hF, hG, fun p hp => ?_⟩
+  · change resizeBoundary (boundaryFactor (h * c ^ 2) (p.1.2 / (s * c))) p =
+      resizeBoundary (boundaryFactor h (p.1.2 / s)) p
+    congr 1
+    rw [← div_div]
+    unfold boundaryFactor
+    field_simp [hc.ne']
+  · have hw : p.1.2 / (s * c) ∈ Icc (-(3 / 2) : ℝ) (3 / 2) := by
+      rw [← div_div]
+      change p.1.2 / s / (3 / 2) ∈ Icc (-(3 / 2) : ℝ) (3 / 2)
+      constructor <;> linarith [hp.1, hp.2]
+    rw [hT]
+    change p.1.2 / (s * c) ∈ Ioo _ _
+    rw [← boundaryHeight_image_Ioo hsmall]
+    exact boundaryHeight_open_covers hsmall hw
+
+/-- The exact ten stills used in the signed crossing-word computation
+lift into the padded chart after scaling the reference outer time to
+the small nonzero outer time of the chamber path
+(F l.596–601 and Bar-Natan Fig. 12 l.1285–1291). -/
+theorem exists_referenceWordBoundaryTransition {s : ℝ} (hs : s ≠ 0)
+    (hsmall : |s| < 1 / 36) (u : I) :
+    let h := (1 - (u : ℝ)) * s
+    ∃ e : OpenPartialHomeomorph Ambient Ambient,
+      (e : Ambient → Ambient) = straightenBoundary h s ∧
+      ContDiffOn ℝ ∞ e e.source ∧ ContDiffOn ℝ ∞ e.symm e.target ∧
+      ∀ (positive : Bool) (stage : Fin 5) (p : Ambient),
+        p.1.2 / s = gapHeight 2 1 (ReferenceWord.time positive) stage /
+          ReferenceWord.time positive → p ∈ e.target := by
+  have hh : |(1 - (u : ℝ)) * s| < 1 / 36 := by
+    rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr u.prop.2)]
+    exact (mul_le_of_le_one_left (abs_nonneg s) (by linarith [u.prop.1])).trans_lt hsmall
+  obtain ⟨e, he, hF, hG, covers⟩ := exists_expandedBoundaryTransition hh hs
+  refine ⟨e, he, hF, hG, fun positive stage p hp => covers p ?_⟩
+  rw [hp]
+  cases positive <;> fin_cases stage <;>
+    norm_num [ReferenceWord.time, gapHeight, positiveGapHeight, heightSlopeTriple]
 
 end ExoticS4.Movie.ExceptionalQuadruple
