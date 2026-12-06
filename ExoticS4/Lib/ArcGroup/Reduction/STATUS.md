@@ -72,30 +72,42 @@ PRs #95 and #147); step C is already proved in `../RelativeVanishing.lean`.
   algebra. Restriction to the kernel is ordinary translation (including equality
   of algebra coactions with the Hopf comultiplication); restriction to the section
   is inverse conjugation. No quotient-space representability theorem is assumed.
+* `CoordinateShear.lean`: constructs the 2-factor right tensor shear
+  `rightShearEquiv` (`a ⊗ b ↦ Δ(a) * (1 ⊗ b)`) on any commutative Hopf algebra,
+  the signed tensor reversal `revEquiv` from right-associated `Amitsur.cochain`
+  to left-associated `Cohomology.cochains`, and the all-degree consecutive-ratio
+  shear `shearEquiv` (`termShearEquiv`), together with their equivariance theorems.
+* `SplitInduced.lean`: for any split coordinate Hopf morphism `f : D ⟶ B`,
+  `s : B ⟶ D` (`f ≫ s = 𝟙 D`), constructs the normalized kernel projection
+  `kernelProj`, proves the semidirect factorization `mul_section_kernelProj_comul`,
+  and establishes `splitInducedIso : (Corestrict f M) ⊗ A ≅ Ind_s M` via Frobenius
+  reciprocity. Combining with equivariance of `rightShearEquiv` yields
+  `termShearIso`, `termInducedIso` (identifying every homogeneous term as
+  `Ind_s (kernelCochainTerm n)`), and `term_injective_of_linearlyReductive`.
 * `KernelResolution.lean`: instantiates this with the actual arc Hopf algebra.
   The represented points are proved isomorphic to the ordinary first congruence
   subgroup over every test algebra. It defines both the arc-group coaction and
   the constant-group conjugation coaction, including its algebra map.
-  `arcKernelComplex` and `arcKernelAugmentation` instantiate the existing
-  homogeneous resolution; `arcKernelAugmentation_quasiIso` proves exactness in
-  rational arc-group comodules over a field, before taking invariants. This
-  result does **not** assert that its terms are injective.
+  `arcKernelComplex` and `arcKernelAugmentation` instantiate the homogeneous
+  resolution with exactness `arcKernelAugmentation_quasiIso` in rational
+  arc-group comodules over a field. `arcKernelTermInducedIso` identifies every
+  term as cotensor induction from the constant group; when `H` is linearly
+  reductive, `arcKernelTerm_injective` proves termwise injectivity,
+  `arcKernelInjectiveResolution` packages `arcKernelComplex` as a genuine
+  `InjectiveResolution`, and `arcFixedHochschildComparison` gives a homotopy
+  equivalence between the fixed homogeneous arc-kernel complex and the actual
+  trivial-coefficient Hochschild complex of the arc group.
 
 All definitions and proofs are free of sorrys, new axioms and native_decide.
 These results concern rational comodules, not abstract group cochains.
 
 ## Still required
 
-1. Identify the concrete terms of `arcKernelComplex` as inductions from the
-   constant group, then use `term_injective_of_induced` and
-   `fixedHochschildComparison`. The kernel Hopf algebra, both coactions,
-   invariant unit, and exact augmented homogeneous complex are now constructed;
-   termwise injectivity remains open.
-2. Identify its actual fixed homogeneous complex with the kernel-invariant
-   inhomogeneous cochains `(O(K₁)^{⊗•})^G`, including the differential, to obtain
-   step A. The translation/conjugation restrictions above supply the concrete
-   action conventions; they do not yet supply the all-degree tensor-coordinate
-   change or the resulting isomorphism of complexes.
+1. Identify the actual fixed homogeneous complex (including the differential)
+   under `termInducedIso` and `inducedFixedIso` with the constant-group-invariant
+   inhomogeneous Hochschild cochains `(O(K₁)^{⊗•})^G`, and compose with
+   `arcFixedHochschildComparison` to obtain the full step-A homotopy equivalence
+   and cohomology isomorphism.
 
 The paper itself uses the lattice/loop-group argument at X lines 4833–4909;
 this directory implements the alternative characteristic-zero algebraic route
