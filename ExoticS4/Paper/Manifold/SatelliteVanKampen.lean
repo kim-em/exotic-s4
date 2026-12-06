@@ -21,11 +21,14 @@ namespace ExoticS4.KnotBar.Satellite
 parametrized torus collar. The first torus direction is the meridian on the link side and
 the second is its longitude (X l.956–961). -/
 structure TorusCover (X : Type) [TopologicalSpace X] where
+  /-- The open part coming from the link exterior. -/
   linkRegion : Opens X
+  /-- The open part coming from the companion exterior. -/
   companionRegion : Opens X
   covers : (linkRegion : Set X) ∪ companionRegion = univ
   link_pathConnected : IsPathConnected (linkRegion : Set X)
   companion_pathConnected : IsPathConnected (companionRegion : Set X)
+  /-- The two oriented torus coordinates and the transverse collar coordinate. -/
   collar : ((Circle × Circle) × ℝ) ≃ₜ
     ↥((linkRegion : Set X) ∩ (companionRegion : Set X))
 
@@ -36,7 +39,9 @@ an actual torus cover (X l.956–961). Both open regions are the images of the o
 noncomputable def ofOpenGlue {L T : Type} [TopologicalSpace L] [TopologicalSpace T]
     [PathConnectedSpace L] [PathConnectedSpace T] (e : OpenPartialHomeomorph L T)
     (torus : ((Circle × Circle) × ℝ) ≃ₜ e.source) : TorusCover (OpenGlue e) where
+  /-- The open part coming from the link exterior. -/
   linkRegion := ⟨range (OpenGlue.inl e), OpenGlue.isOpenEmbedding_inl.isOpen_range⟩
+  /-- The open part coming from the companion exterior. -/
   companionRegion := ⟨range (OpenGlue.inr e), OpenGlue.isOpenEmbedding_inr.isOpen_range⟩
   covers := OpenGlue.range_inl_union_range_inr (e := e)
   link_pathConnected := isPathConnected_range OpenGlue.continuous_inl
@@ -125,7 +130,9 @@ end TorusCover
 /-- The constituent identifications and four peripheral slopes on the same open cover
 (X l.956–961). The ordered link slopes `(m_J,l_J)` go to `(λ_T,μ_T)` on the companion side. -/
 structure PeripheralMarking {X : Type} [TopologicalSpace X] (S : TorusCover X) (p : ℕ) where
+  /-- The marked based presentation of the link exterior. -/
   linkEquiv : FundamentalGroup _ S.linkBase ≃* LinkGroup
+  /-- The marked based presentation of the torus-knot companion exterior. -/
   companionEquiv : FundamentalGroup _ S.companionBase ≃* TorusKnotGroup p
   link_meridian : linkEquiv (S.intoLink (S.basis.symm (ofAdd 1, 1))) = LinkGroup.mJ
   link_longitude : linkEquiv (S.intoLink (S.basis.symm (1, ofAdd 1))) = LinkGroup.lJ
