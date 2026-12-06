@@ -91,19 +91,6 @@ theorem LeftModule.elemAt_deg (L : C.LeftModule) {c c' : C.Obj} (h : c' = c)
   subst h
   exact hx
 
-namespace DGFunctor
-
-/-- Composition of dg functors, in diagrammatic order: `F.comp G` is `F` followed by `G`. -/
-def comp (F : DGFunctor C D) (G : DGFunctor D E) : DGFunctor C E where
-  obj a := G.obj (F.obj a)
-  map a b := (G.map (F.obj a) (F.obj b)).comp (F.map a b)
-  map_id a := by
-    simp only [GComplex.Hom.comp, LinearMap.comp_apply, F.map_id, G.map_id]
-  map_comp a b c f g := by
-    simp only [GComplex.Hom.comp, LinearMap.comp_apply, F.map_comp, G.map_comp]
-
-end DGFunctor
-
 /-! ### Statements about the bar construction (scaffolding, nodes H.6-H.8) -/
 
 /-- **Node H.6: the length-zero term of the relative bar injects** (X l.8147-8151). Let

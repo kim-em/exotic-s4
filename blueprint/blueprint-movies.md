@@ -761,7 +761,7 @@ in F l.582–601 is refuted by these remaining proof gaps.
 
 * GM.6b risk-first leaves (`CommonSurface.lean`, `CommonSurfaceModel.lean`,
   `ParametricCuts.lean`, `RelativeCutExistence.lean`, `SmoothCutFamilies.lean`,
-  `SubstitutionCuts.lean`):
+  `SubstitutionCuts.lean`, `SubstitutionTransport.lean`):
   [worked check](spikes/GM6b.md). The inverse function theorem constructs one
   `(original framing, common normal)` chart for all three sectors at a transverse
   common point, and jointly smooth parameter charts. Compact transverse intersections
@@ -778,6 +778,11 @@ in F l.582–601 is refuted by these remaining proof gaps.
   region, including closed balls that originally missed the cut. Compatible ambient
   cut embeddings/collars remain separate. An actual `Filling.IsSubst` preserves the complete
   cut germ and all resulting balls' clearance when its original balls miss the cut.
+  `SubstitutionTransport.lean` constructs one actual ambient motion transporting both
+  sides of a unit-ball substitution off any regular ambient cut (more generally any
+  closed set with dense complement). It retains the identical inserted filling and
+  dependent labels, and proves isotopy, substitution, full cut-germ equality and
+  clearance of every original/resulting input ball together.
   These are no-sorry local leaves, not global pasting: general relative cut selection,
   collared cut-filling assembly, standard oriented chart conventions, reflection,
   bends and rounded three-cap comparison remain open. GM.6b remains partial.

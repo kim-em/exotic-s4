@@ -110,6 +110,16 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   and constructs the natural degree-zero relabelling isomorphism `objAssocIso`
   (`objAssocIso_natural`) on `FoamCat` stacking, together with the parallel seam unit
   `seamUnit`.
+- `CyclicRecut.lean` gives the two-bank closure of actual planar foam generators and arrows.
+  `closeWeb_stack` and `closeSeam_map_stack` compare sewing both banks with stacking at one
+  bank and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving
+  the cut to the opposite bank, with inverse given by recutting again. The arc-level
+  crossing counts at the two seams differ by a telescoping boundary term, so
+  `winding_rotate` preserves the signed winding of each closed component.
+- `Hochschild/Functoriality.lean` transports the positive chain complex and the relative
+  quotient along dg functors. Transport respects the cyclic differential in every length,
+  both degrees, and the length-zero identity from the unit test. Inverse dg functors induce
+  quasi-isomorphisms. The matching dg comparison can use these maps once it is available.
 
 ## Remaining construction and later external input
 
@@ -123,8 +133,9 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
    matching chains and prove it is a quasi-isomorphism (X l.3980–3993), starting from
    the `FoamCat₀`–`Arc₀` normal form and dg comparison. Merged PR #191 proves an
-   injective graded realization `arcToFoam`, and PR #234 supplies closed-foam state
-   preservation. No `AnnularCutModel` instance is asserted yet.
+   injective graded realization `arcToFoam`. PR #338 establishes the matching normal form,
+   and PR #348 identifies the reduced homogeneous Hom modules. The comparison as dg
+   categories is being assembled in PR #357. No `AnnularCutModel` instance is asserted yet.
 3. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
    embedding and maximal-length cycle bound, X l.3996–4012. They remain external;
    this additional input is not a field or prerequisite of `AnnularCutModel`.
@@ -135,5 +146,8 @@ assumed comparison nor moves a missing proof into a new structure field.
 `SeamedWeb.direction_next` only specifies compatible orientation of the input
 presentation; it does not assert an embedding, an isotopy theorem, or a cut formula.
 
-No contradiction in the paper was found. X l.3980–3993 and 4035–4067 invoke geometric
-comparisons not yet proved here; this is an implementation gap, not a counterexample.
+The mixed-color comparison of X l.4406–4418 and the equivariant realization adjunction of
+X l.3890–3896 remain open. S7 verifies bead functionals and S7b verifies the empty matching
+sector. The two-bank recut handles the planar sewing and winding needed in a geometric
+comparison, which still requires the ambient isotopy and categorical gluing arguments.
+No contradiction was found in these passages or in X l.3980–3993 and 4035–4067.
