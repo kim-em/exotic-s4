@@ -294,7 +294,8 @@ def regularTube (s : ℝ) : ((ℝ × ℝ) × (ℝ × ℝ)) ≃ₘ[ℝ] Ambient w
 theorem regularNormal_eq_zero_iff (s : ℝ) (z : Ambient) :
     regularNormal s z = 0 ↔ z ∈ range (regularSheet s) := by
   rcases z with ⟨⟨y, x, t⟩, u⟩
-  simp [regularNormal, regularSheet, Prod.ext_iff, sub_eq_zero, eq_comm]
+  simp [regularNormal, regularSheet, Prod.ext_iff, sub_eq_zero]
+  exact and_congr eq_comm eq_comm
 
 /-- The regular sheet's actual defining map has rank two everywhere. -/
 theorem surjective_fderiv_regularNormal (s : ℝ) (z : Ambient) :
