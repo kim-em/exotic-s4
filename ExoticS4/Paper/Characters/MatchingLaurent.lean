@@ -1,7 +1,6 @@
-import ExoticS4.Paper.Characters.External
-import ExoticS4.Paper.Characters.Generic
+import ExoticS4.Paper.Characters.MatchingQuartic
+import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import ExoticS4.Paper.Characters.WeierstrassDegree
-import TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse
 
 /-!
 # Laurent bounds for the matching invariants
@@ -97,18 +96,10 @@ theorem matchingJ_natDegree_le (q Q h H' : k) : (matchingJ q Q h H').natDegree �
 
 variable {F : Type*} [Field F] (φ : k →+* F)
 
-private theorem map_inv_entry (q : k) (i j : Fin 2) :
-    φ ((M q)⁻¹ i j) = (M (φ q))⁻¹ i j := by
-  have hM : (M q).map φ = M (φ q) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [M, map_inv₀]
-  exact congrArg (fun A : Matrix (Fin 2) (Fin 2) F ↦ A i j)
-    ((Matrix.map_nonsing_inv φ (M q)).trans (congrArg Inv.inv hM))
-
 private theorem eval_conicNumerator (q h : k) {t : F} (ht : t ≠ 0) (i : Fin 2) :
     (conicNumerator q h i).eval₂ φ t = t * xy (φ q) (φ h) t i := by
   simp only [conicNumerator, eval₂_add, eval₂_mul, eval₂_C, eval₂_X, eval₂_pow,
-    xy, Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, map_mul, map_inv_entry]
+    xy, Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, map_mul, map_inv_matrix_entry]
   have hc : φ (![x₀ q h, y₀ q h] i) = ![x₀ (φ q) (φ h), y₀ (φ q) (φ h)] i := by
     fin_cases i <;> simp [x₀, y₀, tr, map_div₀, map_inv₀, map_ofNat]
   rw [hc]
@@ -141,7 +132,7 @@ theorem eval_matchingI (q Q h H' : k) {t : F} (ht : t ≠ 0) :
   simp only [matchingI, middleNumerator, eval₂_add, eval₂_sub, eval₂_mul, eval₂_pow,
     eval₂_C, eval₂_X, eval₂_ofNat, eval_conicANumerator φ q h ht,
     eval_conicBNumerator φ q Q h H' ht, invI, quarticI, a₄, a₃, a₂, a₁, a₀,
-    α, β, γ, ε, map_mul, map_pow, map_inv_entry, map_ofNat]
+    α, β, γ, ε, map_mul, map_pow, map_inv_matrix_entry, map_ofNat]
   ring
 
 /-- Evaluation of the finite Laurent representative of `J₄` after any field extension,
@@ -151,10 +142,11 @@ theorem eval_matchingJ (q Q h H' : k) {t : F} (ht : t ≠ 0) :
   simp only [matchingJ, middleNumerator, eval₂_add, eval₂_sub, eval₂_mul, eval₂_pow,
     eval₂_C, eval₂_X, eval₂_ofNat, eval_conicANumerator φ q h ht,
     eval_conicBNumerator φ q Q h H' ht, invJ, quarticJ, a₄, a₃, a₂, a₁, a₀,
-    α, β, γ, ε, map_mul, map_pow, map_add, map_inv_entry, map_ofNat]
+    α, β, γ, ε, map_mul, map_pow, map_add, map_inv_matrix_entry, map_ofNat]
   ring
 
 set_option maxHeartbeats 800000 in
+-- Comparing the two explicit polynomial quotients requires unfolding their coefficient formulas.
 /-- Degree 36 forces coprimality on the finite chart and saturation of at least one of
 the degree bounds at infinity (X 1229–1252). -/
 theorem matchingI_J_of_degree {q Q h H' : k}
@@ -166,7 +158,9 @@ theorem matchingI_J_of_degree {q Q h H' : k}
       max j.num.natDegree j.denom.natDegree = 12 * 3 := by
     have hI := eval_matchingI (RatFunc.C (K := k)) q Q h H' RatFunc.X_ne_zero
     have hJ := eval_matchingJ (RatFunc.C (K := k)) q Q h H' RatFunc.X_ne_zero
-    rw [← eval_map, Generic.eval_map_C_X] at hI hJ
+    change aeval RatFunc.X (matchingI q Q h H') = _ at hI
+    change aeval RatFunc.X (matchingJ q Q h H') = _ at hJ
+    rw [RatFunc.aeval_X_left_eq_algebraMap] at hI hJ
     simp only [map_mul, map_ofNat, map_pow, map_sub, hI, hJ]
     have heq :
         1728 * (4 * (RatFunc.X ^ 6 *
