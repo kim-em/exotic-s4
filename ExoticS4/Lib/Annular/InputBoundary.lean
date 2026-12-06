@@ -38,7 +38,8 @@ each framed centre to be locally constant in the configuration space. -/
 theorem HasSupportedLinearSections.locallyConstant_interior {n : ℕ} {U : TopologicalSpace.Opens N}
     {o : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)} {a : TauCeti.Manifold.Orientation J N (Fin 3)}
     (h : HasSupportedLinearSections n U o a) (i : Fin n) :
-    IsLocallyConstant (fun b : LinearInputConfiguration n U o a => J.IsInteriorPoint (b.val i).proj) :=
+    IsLocallyConstant (fun b : LinearInputConfiguration n U o a =>
+      J.IsInteriorPoint (b.val i).proj) :=
   locallyConstant_of_supported h _ fun e b b' hb =>
     propext ((hb i).choose ▸ ((e.isLocalDiffeomorph _).isInteriorPoint_iff (by simp)).symm)
 
@@ -49,7 +50,8 @@ theorem HasSupportedBallSections.locallyConstant_interior {n : ℕ} {U : Topolog
       (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1) (Fin 3)}
     {a : TauCeti.Manifold.Orientation J N (Fin 3)} (h : HasSupportedBallSections n U o a)
     (i : Fin n) (x : Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1) :
-    IsLocallyConstant (fun b : PositiveInputConfiguration n U o a => J.IsInteriorPoint (b.val i x)) :=
+    IsLocallyConstant (fun b : PositiveInputConfiguration n U o a =>
+      J.IsInteriorPoint (b.val i x)) :=
   locallyConstant_of_supported h _ fun e b b' hb =>
     propext (hb i x ▸ ((e.isLocalDiffeomorph _).isInteriorPoint_iff (by simp)).symm)
 
@@ -57,15 +59,18 @@ section HalfSpace
 
 local notation "V₃" => EuclideanSpace ℝ (Fin 3)
 local notation "H₃" => EuclideanHalfSpace 3
-private abbrev modelFrame : (Fin 3 → ℝ) ≃L[ℝ] V₃ := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm
+private abbrev modelFrame : (Fin 3 → ℝ) ≃L[ℝ] V₃ :=
+  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm
 
 private def halfOrientation (o : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)) :
     TauCeti.Manifold.Orientation (𝓡∂ 3) H₃ (Fin 3) :=
-  TauCeti.Manifold.Orientation.model (_root_.Orientation.map (Fin 3) modelFrame.toLinearEquiv o) (by simp)
+  TauCeti.Manifold.Orientation.model
+    (_root_.Orientation.map (Fin 3) modelFrame.toLinearEquiv o) (by simp)
 
 private def halfCentre (o : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)) (x : H₃) :
     LinearInputConfiguration 1 (⊤ : TopologicalSpace.Opens H₃) o (halfOrientation o) := by
-  refine ⟨fun _ => FrameBundle.mk x modelFrame, fun _ => ⟨trivial, ?_⟩, fun i j _ => Subsingleton.elim i j⟩
+  refine ⟨fun _ => FrameBundle.mk x modelFrame, fun _ => ⟨trivial, ?_⟩,
+    fun i j _ => Subsingleton.elim i j⟩
   have h : (FrameBundle.mk x modelFrame :
       FrameBundle ℝ 3 V₃ (TangentSpace (𝓡∂ 3) (M := H₃))).frameEquiv = modelFrame :=
     ContinuousLinearEquiv.ext (funext fun v => FrameBundle.frameEquiv_apply _ v)

@@ -33,7 +33,8 @@ private theorem chartDerivative_eq (f : C^∞⟮I, M; J, N⟯) (x : M) (y : N)
         (mfderiv I J f x) := by
   have hd := fderivWithin_comp_extChartAt_symm (I := I) (f := extChartAt J y ∘ f) x
     (mem_extChartAt_source x)
-  rw [fderivWithin_congr_set (extChartAt_target_eventuallyEqSet (I := I) (x := x)), ← comp_assoc, hd,
+  rw [fderivWithin_congr_set (extChartAt_target_eventuallyEqSet (I := I) (x := x)),
+    ← comp_assoc, hd,
     mfderiv_comp x (mdifferentiableAt_extChartAt hy) (f.contMDiff.mdifferentiableAt (by simp))]
   rw [TangentBundle.continuousLinearMapAt_trivializationAt hy]
   exact ContinuousLinearMap.ext fun v => congrArg
@@ -42,7 +43,8 @@ private theorem chartDerivative_eq (f : C^∞⟮I, M; J, N⟯) (x : M) (y : N)
 
 /-- F l.387–390. Evaluation of the derivative on a fixed source frame is continuous
 as a map to the total Hom bundle, with the target base point allowed to move. -/
-theorem continuous_inputDerivative [LocallyCompactSpace E] (x : M) (A : (Fin 3 → ℝ) →L[ℝ] TangentSpace I x) :
+theorem continuous_inputDerivative [LocallyCompactSpace E] (x : M)
+    (A : (Fin 3 → ℝ) →L[ℝ] TangentSpace I x) :
     Continuous (fun f : C^∞⟮I, M; J, N⟯ =>
       TotalSpace.mk' ((Fin 3 → ℝ) →L[ℝ] V) (E := fun y =>
         Trivial N (Fin 3 → ℝ) y →L[ℝ] TangentSpace J y) (f x) ((mfderiv I J f x).comp A)) := by

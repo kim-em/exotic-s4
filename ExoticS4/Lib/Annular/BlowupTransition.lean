@@ -43,7 +43,8 @@ private theorem radialSecant_eq_hadamard [CompleteSpace F] {f : E → F} (hf : C
     radialSecant f c r u = hadamardFactor f c (c + r • u) u := by
   by_cases h : r = 0
   · simp [h]
-  · simp [radialSecant, h, ContDiff.sub_eq_hadamardFactor_apply f (hf.of_le (by simp)) c (c + r • u)]
+  · simp [radialSecant, h,
+      ContDiff.sub_eq_hadamardFactor_apply f (hf.of_le (by simp)) c (c + r • u)]
 
 /-- For a global smooth chart representative, division costs one derivative and extends
 smoothly in the centre, radius and (unnormalized) direction, including at radius zero. -/
@@ -136,7 +137,8 @@ private theorem radialSecant_comp {G : Type*} [NormedAddCommGroup G] [NormedSpac
   · have hR : (polarChange f (c, r, u)).2.1 ≠ 0 := mul_ne_zero hr (norm_ne_zero_iff.mpr hv)
     have hbase := polarChange_blowdown f c r u
     change f c + _ = _ at hbase
-    simp only [radialSecant, ite_eq_right hR, ite_eq_right hr, hbase, Function.comp_apply, smul_smul]
+    simp only [radialSecant, ite_eq_right hR, ite_eq_right hr, hbase, Function.comp_apply,
+      smul_smul]
     simp [polarChange, radialSecant, hr]
 
 /-- F l.388–390. The radial formulas satisfy the transition cocycle, also on the
