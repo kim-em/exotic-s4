@@ -260,8 +260,11 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3MixedSupport
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
@@ -535,6 +538,8 @@ import ExoticS4.Lib.Movie.LocalFactors
 import ExoticS4.Lib.Movie.LocalGraphPasting
 import ExoticS4.Lib.Movie.MM7BoundaryComparison
 import ExoticS4.Lib.Movie.MM7Endpoints
+import ExoticS4.Lib.Movie.MM7ProductCylinder
+import ExoticS4.Lib.Movie.MM7RecutRealizations
 import ExoticS4.Lib.Movie.MM9Endpoints
 import ExoticS4.Lib.Movie.MorseMatching
 import ExoticS4.Lib.Movie.MorseModel
@@ -677,6 +682,9 @@ import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
+import ExoticS4.Paper.Handles.BoundaryLayer
+import ExoticS4.Paper.Handles.BoundaryLocalization
+import ExoticS4.Paper.Handles.BoundarySewing
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
@@ -819,6 +827,7 @@ import ExoticS4.Spikes.InverseSymbol
 import ExoticS4.Spikes.KnotBarPeripheral
 import ExoticS4.Spikes.LinkGram
 import ExoticS4.Spikes.MM13Overpass
+import ExoticS4.Spikes.MM7CompletedCup
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
