@@ -59,8 +59,10 @@ structure RegularFlagStrip (A : FlagFamily M) (a b : ℝ) : Prop where
 explicit connected model families. Continuous moduli are retained within
 each family, as for the quadruple-point slope (F l.599–601). -/
 structure FlagModelCatalogue where
+  /-- The possible discrete decorations for each exceptional kind. -/
   Variant : ExceptionalKind → Type
   finite : ∀ kind, Finite (Variant kind)
+  /-- The explicit model family for a fixed decorated variant. -/
   family : {kind : ExceptionalKind} → Variant kind → ExceptionalModel.Family
 
 /-- A local comparison with an explicit representative of the appropriate
@@ -73,8 +75,11 @@ exterior realizing the chart must still be supplied by the relative reader
 (F l.596–601). -/
 structure FlagModelChart (catalogue : FlagModelCatalogue)
     {A : FlagFamily M} (q : ExceptionalPoint A) where
+  /-- The discrete model variant selected by this chart. -/
   variant : catalogue.Variant q.kind
+  /-- The member of the model family selected by the geometric normalization. -/
   parameter : (catalogue.family variant).Parameter
+  /-- The change from actual outer time to the model's outer time. -/
   clock : OpenPartialHomeomorph ℝ ℝ
   time_mem : q.parameter ∈ clock.source
   time_center : clock q.parameter = 0
@@ -97,10 +102,13 @@ structure FlagModelChart (catalogue : FlagModelCatalogue)
   mem_window : q.parameter ∈ window
   in_clock : window ⊆ clock.source
   active_source : ∀ s ∈ window, ∀ i, (clock s, 0) ∈ (source i).source
+  /-- The ambient coordinate change on the space-time track. -/
   ambient : OpenPartialHomeomorph (ℝ × FlagAmbientSpace) (ℝ × FlagAmbientSpace)
   ambient_smooth : ContDiffOn ℝ ∞ ambient ambient.source
   ambient_symm_smooth : ContDiffOn ℝ ∞ ambient.symm ambient.target
+  /-- The induced coordinate change on projected sheet points along the track. -/
   projected : OpenPartialHomeomorph (ℝ × FlagProjectionSpace) (ℝ × FlagProjectionSpace)
+  /-- The induced change of movie height along the track. -/
   height : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ)
   height_order : ∀ s, StrictMonoOn (fun t => (height (s, t)).2) {t | (s, t) ∈ height.source} ∨
     StrictAntiOn (fun t => (height (s, t)).2) {t | (s, t) ∈ height.source}
@@ -118,7 +126,9 @@ structure FlagModelChart (catalogue : FlagModelCatalogue)
 event can occur between the cuts (F l.599–601). -/
 structure ExceptionalFlagStrip (catalogue : FlagModelCatalogue) (A : FlagFamily M)
     (a b : ℝ) where
+  /-- The unique exceptional configuration in this strip. -/
   event : ExceptionalPoint A
+  /-- The actual local chart containing the strip. -/
   chart : FlagModelChart catalogue event
   inside : event.parameter ∈ Ioo a b
   in_window : Icc a b ⊆ chart.window

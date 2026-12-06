@@ -426,6 +426,7 @@ import ExoticS4.Lib.Movie.ExceptionalModelFamily
 import ExoticS4.Lib.Movie.ExceptionalQuadruple
 import ExoticS4.Lib.Movie.ExceptionalTriple
 import ExoticS4.Lib.Movie.FiniteFragmentation
+import ExoticS4.Lib.Movie.FiniteModelCover
 import ExoticS4.Lib.Movie.FlagDiagonalFiniteness
 import ExoticS4.Lib.Movie.FlagGeneric
 import ExoticS4.Lib.Movie.FlagImplicitBranch
