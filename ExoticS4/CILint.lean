@@ -1141,6 +1141,7 @@ import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.TorsionFiber
 import ExoticS4.Paper.Characters.Trace
+import ExoticS4.Paper.Characters.TraceDescent
 import ExoticS4.Paper.Characters.TranscendentalDegree
 import ExoticS4.Paper.Characters.TranscendentalDensity
 import ExoticS4.Paper.Characters.TranscendentalDensityTorus
