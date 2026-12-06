@@ -145,19 +145,25 @@ def pagePath {X : ClosedSmooth4} (cut : Cut X) :
 /-- At the numerator the signed level gives one increasing loop. At the denominator
 the displacement is pointwise trivial (X 8114–8120). -/
 theorem sweep_ends {X : ClosedSmooth4} (cut : Cut X) (x : PageBank cut) :
-    (sweep cut 0).val x = Circle.expLoop (height cut x) ∧ (sweep cut 1).val x = 1  :=
+    (sweep cut 0).val x = Circle.expLoop (height cut x) ∧ (sweep cut 1).val x = 1 :=
   ⟨congrArg Circle.expLoop (max_eq_right (height cut x).property.1),
     (congrArg Circle.expLoop (max_eq_left (height cut x).property.2)).trans Circle.expLoop.target⟩
 
-/-- The component equality for the two independently specified bounding chains,
+/-- The path for the two independently specified bounding chains,
 with their respective ordered normal charts (X 8098–8120). -/
-theorem framed_level {X : ClosedSmooth4} (cut : Cut X) :
-    ZerothHomotopy.mk ((1 : Circle), liftReading cut cores) =
-      ZerothHomotopy.mk ((-1 : Circle), liftReading cut negCollars) :=
+def framedPath {X : ClosedSmooth4} (cut : Cut X) :
+    Path ((1 : Circle), liftReading cut cores) ((-1 : Circle), liftReading cut negCollars) :=
   have hN : liftReading cut cores = sweep cut 0 :=
     Subtype.ext (ContinuousMap.ext fun _ => by simp [liftReading, cores, negCollars])
   have hD : liftReading cut negCollars = sweep cut 1 :=
     Subtype.ext (ContinuousMap.ext fun x => by simp [liftReading, (sweep_ends cut x).2])
-  by simpa only [hN, hD] using ZerothHomotopy.sound (pagePath cut)
+  by simpa only [hN, hD] using pagePath cut
+
+/-- The unnormalized numerator and denominator have the same framed, lifted
+component after attachment (X 8113–8120). -/
+theorem framed_level {X : ClosedSmooth4} (cut : Cut X) :
+    ZerothHomotopy.mk ((1 : Circle), liftReading cut cores) =
+      ZerothHomotopy.mk ((-1 : Circle), liftReading cut negCollars) :=
+  ZerothHomotopy.sound (framedPath cut)
 
 end ExoticS4.SeamVolume

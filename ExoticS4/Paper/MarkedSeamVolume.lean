@@ -25,6 +25,29 @@ theorem handle_trace {A : Type*} [CommRing A] (g h : Matrix.SpecialLinearGroup (
       tr g ^ 2 * tr (g * h * g⁻¹ * h⁻¹) := by
   rw [tr_conj, tr_inv, tr_inv, pow_two, mul_assoc g h, mul_assoc g (h * g⁻¹), mul_assoc h]
 
+open Characters.SL2 in
+/-- On knot bars 03 and 12 the two strand meridians multiply to the
+peripheral meridian. Its longitude commutes with that product. Hence reading
+the *other* meridian gives the same signed external trace, without choosing a
+square root or a common sign (X 866–884, 1118–1125, 6506–6515). -/
+theorem knot_external_trace {A : Type*} [CommRing A]
+    (a b l : Matrix.SpecialLinearGroup (Fin 2) A) (peripheral : Commute (a * b) l) :
+    tr (b * l * b⁻¹ * l⁻¹) = tr (a * l * a⁻¹ * l⁻¹) := by
+  have transport : b * l * b⁻¹ = a⁻¹ * l * a := calc
+    _ = a⁻¹ * ((a * b) * l * (a * b)⁻¹) * a := by group
+    _ = _ := by rw [peripheral.eq]; group
+  have word : b * l * b⁻¹ * l⁻¹ = a⁻¹ * (a * l * a⁻¹ * l⁻¹)⁻¹ * (a⁻¹)⁻¹ := by
+    rw [transport]; group
+  rw [word, tr_conj, tr_inv]
+
+open Characters.SL2 in
+/-- On bar 45, cutting at the other self circle interchanges the two generators
+of the punctured torus. Its external word becomes the inverse, retaining the
+signed trace (X 1125–1127, 6506–6515). -/
+theorem free_external_trace {A : Type*} [CommRing A] (a b : Matrix.SpecialLinearGroup (Fin 2) A) :
+    tr (b * a * b⁻¹ * a⁻¹) = tr (a * b * a⁻¹ * b⁻¹) := by
+  rw [show b * a * b⁻¹ * a⁻¹ = (a * b * a⁻¹ * b⁻¹)⁻¹ by group, tr_inv]
+
 /-- Opposite-end composition of the cable reads each leg in the two opposite
 orientations. Before any determinant-one choice the two products are the two
 ordinary squared traces (X 6299–6308, 6516–6519). -/
@@ -220,8 +243,10 @@ structure Placement (s : Sheets M) where
   slots : ∀ e a, rightAct (M := M) (M.scal a) (s.slot e) = M.scal (a * M.t (slotPolygon e))
   /-- Mark framed placements relative to the empty outgoing boundary, after gluing to O. -/
   page : (Fin 11 → ℤ × ℤ) → ZerothHomotopy (Circle × Displacement K.cutY) → (M.Kf.obj M.ptf).H
-  num_page : leftAct (M := M) s.num (vacuum M) = page (banks cores) (.mk (1, liftReading K.cutY cores))
-  den_page : leftAct (M := M) s.den (vacuum M) = page (banks negCollars) (.mk (-1, liftReading K.cutY negCollars))
+  num_page : leftAct (M := M) s.num (vacuum M) =
+    page (banks cores) (.mk (1, liftReading K.cutY cores))
+  den_page : leftAct (M := M) s.den (vacuum M) =
+    page (banks negCollars) (.mk (-1, liftReading K.cutY negCollars))
 
 private theorem read_stack {ι : Type} (b : ι → EndAt M) (r : ι → M.Af)
     (read : ∀ i a, rightAct (M := M) (M.scal a) (b i) = M.scal (a * r i))
@@ -252,11 +277,13 @@ include P
 private theorem handleCable (i : Fin 7) (a : M.Af) :
     rightAct (M := M) (M.scal a) (s.block i) = M.scal (a * blockCoeff M i) :=
   Fin.lastCases (motive := fun j => rightAct (M := M) (M.scal a) (s.block j) =
-    M.scal (a * blockCoeff M j)) ((P.cable a).trans (cable_pair_scalar a)) (fun j => P.handles j a) i
+    M.scal (a * blockCoeff M j)) ((P.cable a).trans (cable_pair_scalar a))
+      (fun j => P.handles j a) i
 
 /-- Both right readings of the unnormalized stacks agree on every scalar,
 including nonconstant functions of the jets (X 6498–6523). -/
-theorem polygon_raw (a : M.Af) : rightAct (M := M) (M.scal a) s.num = rightAct (M := M) (M.scal a) s.den :=
+theorem polygon_raw (a : M.Af) :
+    rightAct (M := M) (M.scal a) s.num = rightAct (M := M) (M.scal a) s.den :=
   (read_all s.block _ P.handleCable a).trans ((congrArg (fun z => M.scal (a * z))
     (block_product M)).trans (read_all s.slot _ P.slots a).symm)
 
@@ -270,7 +297,8 @@ theorem page_raw : leftAct (M := M) s.num (vacuum M) = leftAct (M := M) s.den (v
 /-- The same class of the same seam fixes both endpoints. The proof uses neither
 C10's positive-sector field nor C11's vacuum boundary field (X 6522–6523, 8126–8127). -/
 theorem fixes_both (a : M.Af) :
-    rightAct (M := M) (M.scal a) P.volume = M.scal a ∧ leftAct (M := M) P.volume (vacuum M) = vacuum M :=
+    rightAct (M := M) (M.scal a) P.volume = M.scal a ∧
+      leftAct (M := M) P.volume (vacuum M) = vacuum M :=
   let u := P.scalarUnit.unit
   let a' := a * (↑u⁻¹ : M.Af)
   have hcoeff : a' * (List.ofFn fun e : Fin 11 => M.t (slotPolygon e)).prod = a :=
@@ -291,6 +319,33 @@ theorem fixes_both (a : M.Af) :
         ((left_mul (M := M) P.inverse s.den (vacuum M)).symm.trans
           ((congrArg (fun e => leftAct (M := M) e (vacuum M)) P.inverse_den).trans
             (M.Kf.cohomology.id_actL M.ptf (vacuum M)))))⟩
+
+omit P [CharZero k] in
+private theorem negative_fixed {V : Type} [AddCommGroup V] [Module k V]
+    (f : Module.End k V) (x : V) (hx : f x = x) : DGCat.sheetProjector f false x = 0 := by
+  simp [DGCat.sheetProjector, hx]
+
+set_option maxRecDepth 4096 in
+/-- Feed the computation into the existing C10/C11 sector projections. The
+normalized class at the marked object must be the localized fraction built
+from these sheets. The negative components of every scalar and of the page
+vacuum vanish without either positive-sector premise (X 8126–8127). -/
+theorem negative_projections (Q : DGCat.SectorSplitting M.Rf M.Nf M.Kf)
+    (u : ∀ b, (M.Rf.Hom b b).H) (read : Q.ReadsVolume u) (mark : u M.ptf = P.volume)
+    (a : M.Af) :
+    ((Q.toRight false).app M.ptf).mapH (M.scal a) = 0 ∧
+      ((Q.toLeft false).app M.ptf).mapH (vacuum M) = 0 :=
+  have hh := P.fixes_both a
+  have hr : (M.Nf.act M.ptf M.ptf).mapH₂ (M.scal a) P.volume = M.scal a :=
+    ((M.Nf.act M.ptf M.ptf).cohomologyTensor_tmul (M.scal a) P.volume).symm.trans hh.1
+  have hl : (M.Kf.act M.ptf M.ptf).mapH₂ P.volume (vacuum M) = vacuum M :=
+    ((M.Kf.act M.ptf M.ptf).cohomologyTensor_tmul P.volume (vacuum M)).symm.trans hh.2
+  ⟨(Q.right_projector_eq_zero_iff u read two_ne_zero false M.ptf _).mp
+     (negative_fixed _ _ ((congrArg (fun b => (M.Nf.act M.ptf M.ptf).mapH₂ (M.scal a) b)
+       mark).trans hr)),
+   (Q.left_projector_eq_zero_iff u read two_ne_zero false M.ptf _).mp
+     (negative_fixed _ _ ((congrArg (fun b => (M.Kf.act M.ptf M.ptf).mapH₂ b (vacuum M))
+       mark).trans hl))⟩
 
 end Placement
 

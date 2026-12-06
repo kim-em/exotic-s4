@@ -66,8 +66,7 @@ include P
 
 /-- The final module morphism preserves the ordinary slot action. Marking the
 source move and empty vector suffices for all powers of the very slot tested by
-the seam volume (X 8169–8173). No preservation axiom for the action after
-localization is required. -/
+the seam volume (X 8169–8173). Naturality supplies the localized action. -/
 theorem cap_powers (move : CapSlotMove s) (empty : capImage s v (S.polygonCap.cls 0) = M.scal 1)
     (j : ℕ) : capImage s v (S.polygonCap.cls j) = M.scal (M.t 0 ^ j) :=
   match j with
