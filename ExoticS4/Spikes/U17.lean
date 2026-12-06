@@ -133,6 +133,7 @@ structure FixedConstructors (G : DerivedGluingTheory ℂ) (K : KnotBarSphere 7 1
   tie_eq : (annular_eq ▸ polygon.annularTie) = tie
   /-- The page, including its pointed comparisons on this coefficient (X l.8132–8155). -/
   page : PageEstimate polygon
+  lifts : ∀ j, CapLift sewing.eval j
   groups : SphereGroupMarking K
   pinAction : VacuumPinAction sewing
   traceLocalization : PolygonTraceLocalization polygon
@@ -152,6 +153,7 @@ def FixedConstructors.setup (C : FixedConstructors G K pin E A tie) : DetectionS
   distinct := by decide
   five_le₁ := by decide
   five_le₂ := by decide
+  lifts := C.lifts
   groups := C.groups
   sphere := K
   pin := pin
@@ -174,8 +176,8 @@ theorem FixedConstructors.marked_square (C : FixedConstructors G K pin E A tie) 
     ∃ Φ : E.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
       Φ (E.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
         C.polygon.scalFin (C.polygon.t 0 ^ j) := by
-  exact C.eval_eq ▸ (show ∃ Φ : C.sewing.eval.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
-    Φ (C.sewing.eval.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
-      C.polygon.scalFin (C.polygon.t 0 ^ j) from ⟨C.setup.toFin, C.setup.toFin_torusClass⟩)
+  exact Eq.rec (motive := fun E' _ => ∃ Φ : E'.V.H →ₗ[ℂ] C.polygon.Wfin.H, ∀ j : ℕ,
+    Φ (E'.fromLasagna (G.lasagna.torusPairs K.X K.o (K.cap 0) j)) =
+      C.polygon.scalFin (C.polygon.t 0 ^ j)) ⟨C.setup.toFin, C.setup.toFin_torusClass⟩ C.eval_eq
 
 end ExoticS4.Spikes.U17

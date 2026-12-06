@@ -51,6 +51,8 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
   eval_eq : sewing.eval = cutEvaluation
+  /-- The integral lifts used for every marked insertion (X l.8164–8169). -/
+  lifts : ∀ j, CapLift sewing.eval j
   /-- Joint rational action at this pin (X l.1998–2024). -/
   pinAction : VacuumPinAction sewing
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
@@ -106,6 +108,16 @@ theorem toFin_torusClass (j : ℕ) :
     D.toFin (D.torusClass j) = D.polygon.scalFin (D.polygon.t 0 ^ j) := by
   simp only [toFin, LinearMap.comp_apply, torusClass, D.sewing.toClv_torusClass j]
   exact D.polygon.fin_torus j
+
+/-- Follow the supported integral lift through the two actual cap module maps.
+The image is the power of the ordinary polygon trace paired with the marked page
+vacuum (X l.8160–8173). -/
+theorem localized_pair (j : ℕ) :
+    (D.polygon.vacuumToFinal.pushBarTensor D.finalComparison.right D.finalComparison.left).mapH
+      (D.sewing.toClv (D.sewing.eval.caps.pair _ (D.lifts j).transverse (D.lifts j).lift)) =
+      D.polygon.scalFin (D.polygon.t 0 ^ j) := by
+  simpa only [toFin, torusClass, LinearMap.comp_apply, ← D.finalComparison.fin_eq,
+    (D.lifts j).pair_eq] using D.toFin_torusClass j
 
 /-- **Theorem 1.2 (Torus detection)** (node G.2; X l.269-272, proof l.8156-8180): "The images
 in `H^{0,0} V(X_i)` of the surfaces in Theorem 1.1(1), including the empty filling, are

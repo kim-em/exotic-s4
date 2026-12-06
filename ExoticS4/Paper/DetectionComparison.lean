@@ -3,6 +3,7 @@ module
 public import ExoticS4.Paper.Page
 public import ExoticS4.Paper.Manifold.SatelliteBarGroups
 public import ExoticS4.Paper.Manifold.PathGroup
+public import TauCeti.Topology.Circle.Degree
 public import ExoticS4.Lib.Strict.BarPushforward
 public import ExoticS4.Lib.Gluing.SweepAlgebra.Character
 
@@ -62,6 +63,30 @@ structure SphereGroupMarking (K : KnotBarSphere p₁ p₂) where
   basis_eq : ∀ i, basis (KnotBar.pathClass (((tail i).trans (loop i)).trans (tail i).symm)) =
     FreeGroup.of i
 
+/-- The ordinary filling used at every stage of detection (X l.8156–8169). -/
+noncomputable abbrev KnotBarSphere.polygonPairs (K : KnotBarSphere p₁ p₂) (L : LasagnaTheory k)
+    (j : ℕ) := Filling.torusPairs L.algebra.H K.o (SurfaceData.empty K.X)
+      (K.cap 0).injective (K.cap 0).isLocalDiffeomorph j
+
+/-- The integral nullhomotopy is supported in the actual polygon cap. Its restriction to
+the exterior cut is evaluated at the chosen vacuum object (X l.8164–8169). The empty
+surface germ permits different extensions of its defining map off its support. -/
+structure CapLift {L : LasagnaTheory k} (E : ClosedEvaluation k L K.X K.o K.cutY) (j : ℕ) where
+  lift : FramedLift E.thom ((K.polygonPairs L j).surface.pullback
+    (Subtype.val : (K.polygonPairs L j).Exterior → K.X))
+  tube_cap : ∀ x ∈ lift.tube, x.val ∈ Set.range (K.cap 0).ι
+  path_cap : ∀ t x, x.val ∉ Set.range (K.cap 0).ι → lift.path (t, x) = E.thom.zero
+  transverse : (K.polygonPairs L j).TransverseAt K.cutY
+  vacuum : E.face.obj (CutTangle.ofFilling transverse lift) = E.face.vacObj
+
+omit [CharZero k] in
+/-- The supported reading gives the ordinary class of this very filling (F l.275–280,
+X l.8164–8169). -/
+theorem CapLift.pair_eq {L : LasagnaTheory k} {E : ClosedEvaluation k L K.X K.o K.cutY}
+    {j : ℕ} (D : CapLift E j) :
+    E.caps.pair (K.polygonPairs L j) D.transverse D.lift = E.torusClass (K.cap 0) j :=
+  (E.fromLasagna_cut _ D.transverse D.lift).symm
+
 /-- External vacuum words used by the existing sewing, X l.1998–2005. -/
 abbrev BarGroups.ExternalVacuumWord (B : BarGroups) :=
   Σ i : Fin 3, {g : B.H i // (∃ j, g ∈ (B.incl i j).range) ∨
@@ -78,7 +103,7 @@ cohomology class. The cap actions below use that same endomorphism (X l.1998–2
 structure VacuumPinAction (S : VacuumSewing G K pin) where
   /-- The common domain after inverting exactly the pin denominators over ℚ. -/
   coefficients :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
       Module.End k (S.R.Hom S.pt S.pt).H
   generator : ∀ (w : K.bars.ExternalVacuumWord) x,
     coefficients (algebraMap _ _ (MvPolynomial.X w : MvPolynomial _ ℚ)) x =
@@ -88,10 +113,10 @@ structure VacuumPinAction (S : VacuumSewing G K pin) where
           (S.sweeps.vacValue_closed _))) x
   /-- The two cap actions of a fraction use its value on the vacuum identity. -/
   rightAction :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
       Module.End k (S.N.obj S.pt).H
   leftAction :
-    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →ₐ[ℚ]
+    Localization (SweepAlgebra.pinDenominators pin.vacuumTest.toRingHom) →+*
       Module.End k (S.Kmod.obj S.pt).H
   right_eq : ∀ d x, rightAction d x = (S.N.act S.pt S.pt).mapH₂ x
     (coefficients d ((S.R.Hom S.pt S.pt).cls (S.R.id S.pt) (S.R.id_closed _)))
@@ -114,6 +139,12 @@ structure PolygonTraceLocalization (M : PolygonModule S) where
   squaredTrace : ∀ i, K.bars.H i → chart
   polygonTrace : Fin 4 → chart
   matched : PolygonMatched K.bars squaredTrace polygonTrace
+  /-- At geometric points these functions are the squared characters of actual projective
+  holonomies. Representatives multiply up to a nonzero scalar (X l.166–170, 6081–6098). -/
+  holonomy : ∀ (B : Type) [Field B] [IsAlgClosed B] [Algebra k B] (p : chart →ₐ[k] B),
+    ∃ r : ∀ i, K.bars.H i → Matrix.GeneralLinearGroup (Fin 2) B,
+      (∀ i g h, ∃ u : Bˣ, (r i (g * h)).val = (u : B) • ((r i g).val * (r i h).val)) ∧
+      ∀ i g, p (squaredTrace i g) = sqTrace (r i g).val
   atPin : chart →ₐ[k] k
   pin_eq : ∀ i g, atPin (squaredTrace i g) = (pin.ρ i g).val.trace ^ 2
   /-- The universal arc of that chart. -/

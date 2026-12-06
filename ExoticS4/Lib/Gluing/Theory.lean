@@ -429,7 +429,8 @@ structure DiskBallEvaluator [Field k] {T : FunctorialGl2Theory k}
     (h q : Fin B.n → ℤ) (v : ∀ i, (T.closedStates (movie (B.link i))).H),
     (∀ i, v i ∈ (T.closedStates (movie (B.link i))).Hdeg (h i) (q i)) →
     toClosedDiskMovies.op (B.reindex e) (⨂ₜ[k] j, v (e j)) =
-      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) • toClosedDiskMovies.op B (⨂ₜ[k] i, v i)
+      ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) •
+        toClosedDiskMovies.op B (⨂ₜ[k] i, v i)
 
 open scoped TensorProduct in
 /-- The marking of ordinary lasagna by the signed disk evaluator (F l.1294–1302).
