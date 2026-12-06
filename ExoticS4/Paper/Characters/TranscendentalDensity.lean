@@ -542,7 +542,8 @@ private theorem exists_diagonalize_with_order_bound [IsAlgClosed K] (G : Subgrou
   have hfinite : bad.Finite := (Polynomial.rootSet_finite p K).union (Set.finite_range _)
   have hex : ∃ g : G, SL2.tr g.val ∉ bad := by
     by_contra! h
-    exact (not_finite_iff_infinite.mpr (inferInstance : Infinite G)) (finite_of_finite_trace G hline (hfinite.subset (Set.range_subset_iff.mpr h)))
+    exact (not_finite_iff_infinite.mpr (inferInstance : Infinite G))
+      (finite_of_finite_trace G hline (hfinite.subset (Set.range_subset_iff.mpr h)))
   obtain ⟨g, hg⟩ := hex
   have hreg : SL2.tr g.val ^ 2 ≠ 4 := fun h =>
     hg (Or.inl (Polynomial.mem_rootSet.mpr

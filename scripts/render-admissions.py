@@ -36,8 +36,9 @@ NAMED = {
                      (794, 741, 771), "Standalone C9 route. Geometric meridional comparison over the same disks."),
     EXTERNAL + "matchingSurface_not_uniruled": Entry(2, "X 1236–1265", "UNOWNED",
                      note="Weil/Miranda, two-form and spreading obstruction. U04 audits C7 in #754."),
-    EXTERNAL + "lang_weil": Entry(2, "X 1533–1545", "UNOWNED",
-                     note="Generic finite test points and avoidance of Frobenius collisions. U04 audits in #754."),
+    PROJECT + "Characters.Marking.card_pin_tests_of_curve_count": Entry(
+        3, "X 1523–1545", "S3-08 / n08b", (),
+        "Proved conditional count. The mod-41 slice and its uniform curve estimate remain inputs."),
     EXTERNAL + "dickson_SL2": Entry(2, "X 1543–1551", "UNOWNED",
                      note="Dickson projective subgroup classification. U04 audits in #754."),
     EXTERNAL + "zariski_dense_SL2": Entry(6, "X 1195–1207", "n15b", (),
