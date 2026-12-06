@@ -213,7 +213,7 @@ private theorem mixedMorse_sites {A : FlagFamily M} {c : FlagConfiguration A}
 /-- The geometric rank tests give finiteness of the actual unordered MM14/15
 exceptional points on the full compact core. This does not use the finiteness
 or time-separation fields of `FlagGeneric` (F l.599–601). -/
-theorem finite_mixedMorse_exceptionalPoints [T2Space M] (A : FlagFamily M)
+theorem finite_mixedMorse_exceptionalPoints (A : FlagFamily M)
     (hr : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x : Fin 2 → M, (∀ i, x i ∈ A.core) →
       A.projection s (x 1) = A.projection s (x 0) → A.IsHeightCritical s (x 0) →
       x 1 ≠ x 0 → A.IsRegularMorseSheetPassage s x)
