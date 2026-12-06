@@ -258,7 +258,8 @@ by the half-turn and `x₆ = 2x₄ + w_B`. This is (2.1), and it is why `fillGlu
    in the seam 1 and 2 receiving charts at the R12 radii. `OuterMeridian.lean` proves the
    based clockwise enclosing circle is `(p q y)⁻¹`. `FixedHoleTransport.lean` compares the
    two based twice-around candidates, using actual meridians and the inverse product of the
-   two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling.
+   two local stationary base legs. They agree in `π₁ BundleSpace` before corner filling
+   and the comparison persists in `OSpace`.
    Left: collars for seams 0 and 3, the global identification of the filled seam 7 region
    with a cable-seam collar, five further slots, and the global geometric Table 1 markings
    (including the full three-leg Euler relation for seam 7).

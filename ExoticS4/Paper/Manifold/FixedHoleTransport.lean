@@ -158,4 +158,15 @@ theorem fixedHoleTracks_agree :
   rw [← pathClass_symm bundleEnclosingCircle, pathClass_outerMeridian]
   exact bundle_fixedHole_transport
 
+/-- The based transport survives inclusion into the actual corner-filled `OSpace`. -/
+theorem fixedHoleTracks_homotopic_inO :
+    ((basedLoop fixedHoleYTail fixedHoleYTrack).map bundleInclusion.continuous).Homotopic
+      ((basedLoop fixedHoleZTail fixedHoleZTrack).map bundleInclusion.continuous) := by
+  have h : (basedLoop fixedHoleYTail fixedHoleYTrack).Homotopic
+      (basedLoop fixedHoleZTail fixedHoleZTrack) :=
+    Path.Homotopic.Quotient.eq.mp <| congrArg
+      (fun g : PathGroup BundleSpace bundleBase ↦ FundamentalGroup.toPath g.unop)
+      fixedHoleTracks_agree
+  exact h.map bundleInclusion
+
 end ExoticS4.KnotBar

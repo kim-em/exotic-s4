@@ -143,7 +143,7 @@ theorem fixedHoleSlotBlock_target_two : (fixedHoleSlotBlock : Set (ℂ × ℂ)) 
 /-- An integral torus slope, acting at fixed radial coordinates in either slot. -/
 noncomputable def fixedHoleSlope (a b : ℤ) (u : Circle) (p : fixedHoleSlotBlock) :
     fixedHoleSlotBlock :=
-  ⟨((u : ℂ) ^ a * p.1.1, (u : ℂ) ^ b * p.1.2), by
+  ⟨((u : ℂ) ^ a * p.val.1, (u : ℂ) ^ b * p.val.2), by
     simpa [fixedHoleSlotBlock, norm_mul, norm_zpow, zpow_ne_zero _ u.coe_ne_zero] using p.property⟩
 
 /-- The parametrized slope at an actual slot point (X l.525–535). -/
@@ -152,9 +152,9 @@ noncomputable def fixedHoleSlopeLoop (a b : ℤ) (p : fixedHoleSlotBlock) : Path
   continuous_toFun :=
     let hc : Continuous (fun u : Circle ↦ (u : ℂ)) := continuous_subtypeVal
     (((hc.comp ((continuous_zpow a).comp Circle.expLoop.continuous)).mul
-      (continuous_const : Continuous fun _ : I ↦ p.1.1)).prodMk
+      (continuous_const : Continuous fun _ : I ↦ p.val.1)).prodMk
         ((hc.comp ((continuous_zpow b).comp Circle.expLoop.continuous)).mul
-          (continuous_const : Continuous fun _ : I ↦ p.1.2))).subtype_mk _
+          (continuous_const : Continuous fun _ : I ↦ p.val.2))).subtype_mk _
   source' := Subtype.ext (by simp [fixedHoleSlope])
   target' := Subtype.ext (by simp [fixedHoleSlope])
 
@@ -181,13 +181,13 @@ theorem degree_fixedHoleExponentLoop (a : ℤ) : Circle.degree (fixedHoleExponen
 /-- The slot chart at `y` recovers the two windings of the pushed-in loop pointwise. -/
 theorem slotOneThreeLoop_coordinates (a b : ℤ) (p : fixedHoleSlotBlock) (t : I) :
     slotOneThreeChart (slotOneThreeLoop a b p t) =
-      ((fixedHoleExponentLoop a t : ℂ) * p.1.1, (fixedHoleExponentLoop b t : ℂ) * p.1.2) :=
+      ((fixedHoleExponentLoop a t : ℂ) * p.val.1, (fixedHoleExponentLoop b t : ℂ) * p.val.2) :=
   slotOneThreeChart.right_inv (fixedHoleSlotBlock_target_one (fixedHoleSlopeLoop a b p t).property)
 
 /-- The slot chart at `z` recovers the two windings in the positive reciprocal directions. -/
 theorem slotTwoThreeLoop_coordinates (a b : ℤ) (p : fixedHoleSlotBlock) (t : I) :
     slotTwoThreeChart (slotTwoThreeLoop a b p t) =
-      ((fixedHoleExponentLoop a t : ℂ) * p.1.1, (fixedHoleExponentLoop b t : ℂ) * p.1.2) :=
+      ((fixedHoleExponentLoop a t : ℂ) * p.val.1, (fixedHoleExponentLoop b t : ℂ) * p.val.2) :=
   slotTwoThreeChart.right_inv (fixedHoleSlotBlock_target_two (fixedHoleSlopeLoop a b p t).property)
 
 /-- Twice the candidate section `(1,1)` is the sum of the meridian and the
