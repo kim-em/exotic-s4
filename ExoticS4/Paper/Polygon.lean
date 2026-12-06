@@ -9,6 +9,7 @@ public import ExoticS4.Lib.Algebra.Toolkit
 public import ExoticS4.Paper.Handles.BoundaryDefect
 public import ExoticS4.Paper.Handles.Pages
 public import ExoticS4.Paper.Handles.Sewing
+public import ExoticS4.Paper.Handles.CableLegs
 public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 
 /-!
@@ -19,9 +20,9 @@ public import ExoticS4.Lib.Homological.DGCat.SheetProjector
 injection into `H_δ^0 N_f` (Theorem 10.6). Blueprint nodes III.12-III.22.
 
 **Interface warnings.**
-* Jet rings and arc spaces of character varieties are not formalized; `Af`, `SH`, `slotJet`,
-  `Jlegs` are carriers with ring structures, and the comparison maps are dg functors from
-  `DGCat.ofAlgebra`.
+* The cable coefficient uses the order grading of the two localized leg series. The
+  matching and geometric module realizations are supplied. The other coefficient
+  interfaces retain the abstract rings `Af`, `SH` and `slotJet`.
 * Corollary 8.4 retains the relative layer bounds `n - p`. Theorem 8.5 has additional
   intermediate collar comparisons and a punctured-torus bound over the joint jet ring;
   `thm_8_5_1` records the slot strictness consequence used downstream.
@@ -149,13 +150,13 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   in Table 1 on each pants. At A this is slot 3–0 (X l.5483–5487, 7954–7959). -/
   boundaryFirstJet : ∀ i, Handles.LocalizedBoundary (boundary i)
     (fun _ : Unit => (0 : Fin 3)) (cuffFirstJet i)
-  /-- The ring `J_legs` of leg jets of the cable space. -/
-  Jlegs : Type
-  [jlegsRing : CommRing Jlegs]
-  [jlegsAlg : Algebra k Jlegs]
-  /-- The cable algebra `R_cab` as a module over `J_legs`. -/
-  Rcab : (DGCat.ofAlgebra (k := k) Jlegs).LeftModule
-  /-- The unit of `R_cab`. -/
+  /-- The joint ordinary squared-trace denominators at the two ordered cable legs
+  (X l.5850–5855, 6076–6081). -/
+  cableOrdinaryTests : Set (MvPolynomial (Fin 2) k)
+  /-- The cable algebra `R_cab` as a module over the bigraded leg coefficients
+  (X l.5850–5855). -/
+  Rcab : (Handles.CableLegs.category cableOrdinaryTests).LeftModule
+  /-- The cable vacuum unit, a cycle of bidegree `(0,0)` (X l.5975–5996). -/
   cabUnit : (Rcab.obj ()).V
   cabUnit_closed : (Rcab.obj ()).d cabUnit = 0
   cabUnit_deg : cabUnit ∈ (Rcab.obj ()).deg 0 0
@@ -196,12 +197,11 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
   /-- **Theorem 10.6**, first sentence, for `N` (node III.22; X l.6380, 6436-6445): "Both `N`
   and `N_f` have cohomology in `δ ≥ 0`." -/
   thm_10_6_N : S.N.CohGE 0
-  /-- `A_f` as a right module over the cable leg jets `J_legs`: the derived scalar extension
-  "to `A` from the polygon, match, and cable rings" (X l.6424-6428); it is discrete
-  (Lemma 10.1). -/
-  afMod : (DGCat.ofAlgebra (k := k) Jlegs).RightModule
+  /-- `A_f` as a right module over the same bigraded leg coefficients for the derived
+  scalar extension (X l.6424–6428). First coefficients have bidegree `(-2,2)`. -/
+  afMod : (Handles.CableLegs.category cableOrdinaryTests).RightModule
   afMod_cohGE : afMod.CohGE 0
-  /-- `A_f` is the cohomology of `afMod`, in bidegree zero. -/
+  /-- The classes of `A_f` in diagonal degree zero of `afMod` (X l.6424–6432). -/
   afCls : Af →ₗ[k] (afMod.obj ()).H
   afCls_injective : Function.Injective afCls
   afCls_deg : ∀ a, afCls a ∈ (afMod.obj ()).Hδ 0
@@ -226,7 +226,7 @@ structure PolygonData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBar
 
 attribute [instance] PolygonData.shRing PolygonData.shAlg PolygonData.slotJetRing
   PolygonData.slotJetAlg PolygonData.seamClassicalRing PolygonData.seamClassicalAlg
-  PolygonData.jlegsRing PolygonData.jlegsAlg PolygonData.afRing PolygonData.afAlg
+  PolygonData.afRing PolygonData.afAlg
   PolygonData.afDomain
 
 namespace PolygonData
@@ -277,11 +277,32 @@ theorem cor_8_4_positive (p n : ℕ) (hp : 0 < p) (hn : 2 * p ≤ n) :
     (M.layer p n).HasRelativeBound 1 :=
   fun T hT => (M.cor_8_4_layer p n T hT).mono (Handles.positive_degree hp hn)
 
-/-- Proposition 9.3's target and unit-cofiber bounds from their separate tested
-filtrations (X l.6003–6010). This does not assert the untyped geometric trace formula. -/
+/-- The underlying ring of the cable coefficients (X l.5852–5855). -/
+abbrev Jlegs : Type := Handles.CableLegs.Ring M.cableOrdinaryTests
+
+/-- The pointed map from the graded regular module used for the cable cofiber
+(X l.5854–5855, 5975–5996). -/
+noncomputable def cabUnitMap : (Handles.CableLegs.regular M.cableOrdinaryTests).Hom M.Rcab :=
+  M.Rcab.ofElement () M.cabUnit M.cabUnit_closed M.cabUnit_deg
+
+/-- The pointed map takes the regular identity to the specified cable vacuum unit
+(X l.5975–5996). -/
+theorem cabUnitMap_id :
+    (M.cabUnitMap.app ()).f ((Handles.CableLegs.category M.cableOrdinaryTests).id ()) =
+      M.cabUnit := by
+  rw [cabUnitMap, DGCat.LeftModule.ofElement_app, DGCat.LeftModule.id_actL]
+
+/-- Acting by a leg's first coefficient on the specified cable unit produces an element
+of bidegree `(-2,2)` (X l.5850–5855, 6066–6081). -/
+theorem cabUnitMap_first_deg (i : Fin 2) :
+    (M.cabUnitMap.app ()).f (Handles.CableLegs.coeff M.cableOrdinaryTests i 1) ∈
+      (M.Rcab.obj ()).deg (-2) 2 :=
+  (M.cabUnitMap.app ()).deg_le _ _ (Handles.CableLegs.coeff_deg _ i 1)
+
+/-- Proposition 9.3's target and graded unit-cofiber bounds from their separate tested
+filtrations (X l.6003–6010). -/
 theorem prop_9_3 : M.Rcab.HasRelativeBound 0 ∧
-    (DGCat.LeftModule.cone
-      (M.Rcab.ofElement () M.cabUnit M.cabUnit_closed M.cabUnit_deg)).HasRelativeBound 0 :=
+    (DGCat.LeftModule.cone M.cabUnitMap).HasRelativeBound 0 :=
   M.cableResolution.bounds
 
 /-- **Theorem 10.6**, first sentence, for `N_f` (node III.22; X l.6380, 6445): "Nonnegativity
