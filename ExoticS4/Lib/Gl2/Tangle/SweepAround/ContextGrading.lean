@@ -13,8 +13,8 @@ lines 452–459 and 511–517), distinguish the internal crossings of the
 original tangle from the external crossings introduced by the sweep.
 For a presented local R1 clip, the original crossings are exactly the
 spectator factors of its context. This module computes their grading and
-the grading of the hole separately. No geometric realization is inferred
-from the context syntax.
+the grading of the hole separately. Both use MWW homological degree,
+the negative of the corresponding degree in the Lean cochain complex.
 -/
 
 @[expose] public noncomputable section
@@ -35,7 +35,7 @@ def localState : {D : Type} → (H : DiagramContext P k C D) →
   | _, .reglue _ H, X, p => H.localState X p
   | _, .close _ H, X, p => H.localState X p
 
-/-- Sum of the homological degrees of all spectator resolutions. -/
+/-- Sum of the Lean cohomological degrees of all spectator resolutions. -/
 def spectatorDegree : {D : Type} → (H : DiagramContext P k C D) →
     H.SpectatorState → ℤ
   | _, .hole, _ => 0
@@ -44,23 +44,28 @@ def spectatorDegree : {D : Type} → (H : DiagramContext P k C D) →
   | _, .reglue _ H, p => H.spectatorDegree p
   | _, .close _ H, p => H.spectatorDegree p
 
-/-- Internal degree when the exterior contains the original tangle crossings. -/
+/-- MWW internal degree when the exterior contains the original tangle crossings. -/
 def internalDegree {D : Type} (H : DiagramContext P k C D) (X : Diagram P k C)
-    (p : (H.plug X).complex.X.ι) : ℤ := H.spectatorDegree (H.spectatorState X p)
+    (p : (H.plug X).complex.X.ι) : ℤ := -H.spectatorDegree (H.spectatorState X p)
 
-/-- External degree when the hole contains the newly introduced crossings. -/
+/-- MWW external degree when the hole contains the newly introduced crossings. -/
 def externalDegree {D : Type} (H : DiagramContext P k C D) (X : Diagram P k C)
-    (p : (H.plug X).complex.X.ι) : ℤ := X.complex.deg (H.localState X p)
+    (p : (H.plug X).complex.X.ι) : ℤ := -X.complex.deg (H.localState X p)
 
-/-- The total homological degree is the sum of internal and external degrees,
-including contexts with closure and incoming-boundary regluing (MWW Definition 3.5). -/
+private theorem cohomological_degree_split {D : Type} (H : DiagramContext P k C D)
+    (X : Diagram P k C) (p : (H.plug X).complex.X.ι) :
+    (H.plug X).complex.deg p =
+      H.spectatorDegree (H.spectatorState X p) + X.complex.deg (H.localState X p) := by
+  induction H <;> simp_all only [spectatorDegree, spectatorState, localState, plug,
+    Diagram.complex, Pairing.tensor, Cx.map, add_assoc, add_comm, add_left_comm, zero_add]
+  all_goals apply_assumption
+
+/-- Total MWW homological degree splits into internal and external degrees,
+including contexts with closure and incoming-boundary regluing (Definition 3.5). -/
 theorem degree_split {D : Type} (H : DiagramContext P k C D) (X : Diagram P k C)
     (p : (H.plug X).complex.X.ι) :
-    (H.plug X).complex.deg p = H.internalDegree X p + H.externalDegree X p := by
-  induction H <;> simp_all only [internalDegree, externalDegree, spectatorDegree,
-    spectatorState, localState, plug, Diagram.complex, Pairing.tensor, Cx.map, add_assoc, add_comm,
-    add_left_comm, zero_add]
-  all_goals apply_assumption
+    -(H.plug X).complex.deg p = H.internalDegree X p + H.externalDegree X p :=
+  (congrArg Neg.neg (cohomological_degree_split H X p)).trans (neg_add _ _)
 
 /-- A local support condition on resolution labels survives every presented exterior.
 Unlike spectator preservation, this follows the resolution in the hole. -/
@@ -84,7 +89,7 @@ all spectator resolutions (MWW Lemma 3.8 for a local R1 clip). -/
 theorem map_preserves_internal {D : Type} (H : DiagramContext P k C D)
     {X Y : Diagram P k C} (φ : X.complex ⟶ Y.complex) :
     Preserves (H.internalDegree X) (H.internalDegree Y) (H.map φ).f :=
-  (H.map_preserves_spectator φ).postcomp H.spectatorDegree
+  (H.map_preserves_spectator φ).postcomp (fun p => -H.spectatorDegree p)
 
 /-- A placed chain map also preserves the homological degree of the local
 crossings, separately from the internal spectator degree. -/
@@ -92,7 +97,7 @@ theorem map_preserves_external {D : Type} (H : DiagramContext P k C D)
     {X Y : Diagram P k C} (φ : X.complex ⟶ Y.complex) :
     Preserves (H.externalDegree X) (H.externalDegree Y) (H.map φ).f :=
   H.map_preserves_local (fun i j h =>
-    (add_zero (X.complex.deg i)).symm.trans (φ.deg i j h).symm)
+    congrArg Neg.neg ((add_zero (X.complex.deg i)).symm.trans (φ.deg i j h).symm))
 
 /-- External-degree-zero support of a local map extends through every exterior.
 The statement retains both endpoints, as required in MWW Lemma 3.8. -/
@@ -102,9 +107,9 @@ theorem map_external_zero {D : Type} (H : DiagramContext P k C D)
     (i : (H.plug X).complex.X.ι) (j : (H.plug Y).complex.X.ι)
     (h : (H.map φ).f i j ≠ 0) :
     H.externalDegree X i = 0 ∧ H.externalDegree Y j = 0 :=
-  ⟨H.map_preserves_local (s := X.complex.deg) (t := fun _ => (0 : ℤ))
-      (fun i j h => (hf i j h).1) i j h,
-    (H.map_preserves_local (s := fun _ => (0 : ℤ)) (t := Y.complex.deg)
+  ⟨neg_eq_zero.mpr (H.map_preserves_local (s := X.complex.deg) (t := fun _ => (0 : ℤ))
+      (fun i j h => (hf i j h).1) i j h),
+    neg_eq_zero.mpr (H.map_preserves_local (s := fun _ => (0 : ℤ)) (t := Y.complex.deg)
       (fun i j h => (hf i j h).2.symm) i j h).symm⟩
 
 end ExoticS4.Gl2.Tangle.DiagramContext
