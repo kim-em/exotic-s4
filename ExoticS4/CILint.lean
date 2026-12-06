@@ -1342,6 +1342,7 @@ import ExoticS4.Spikes.AlternatingR3CutObjects
 import ExoticS4.Spikes.AlternatingR3CutWebs
 import ExoticS4.Spikes.AlternatingR3Cuts
 import ExoticS4.Spikes.AlternatingR3Grid
+import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AnnularFirstJet
 import ExoticS4.Spikes.AnnularResidueIdentity
