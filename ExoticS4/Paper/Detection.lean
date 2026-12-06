@@ -3,7 +3,8 @@ Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
 -/
 module
 
-public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.BasedPageLoops
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -42,16 +43,39 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   five_le₂ : 5 ≤ p₂
   /-- The knot-bar sphere (C6). -/
   sphere : KnotBarSphere p₁ p₂
+  /-- The based C6 comparisons for the marked exterior and the pin (X l.815–963). -/
+  groups : SphereGroupMarking sphere
+  /-- The ordinary coefficient extension to the chosen pin field (X l.273–280). -/
+  ordinary : RationalFillingComparison G.lasagna sphere
   /-- The pin (C7). -/
   pin : MatchedPin k sphere.bars
+  /-- The fixed ordinary evaluation of this cut (F l.275–280). -/
+  cutEvaluation : ClosedEvaluation k G.lasagna sphere.X sphere.o sphere.cutY
   /-- The pin's Heegaard surfaces belong to the marked bars placed in the cut sphere. -/
   pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
+  /-- Basing paths for all external page representatives at this pin (X l.1998–2004). -/
+  loops : BasedPageLoops pin
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
+  eval_eq : sewing.eval = cutEvaluation
+  /-- The integral lifts used for every marked insertion (X l.8164–8169). -/
+  lifts : ∀ j, CapLift sewing.eval j
+  /-- Joint rational action at this pin (X l.1998–2024). -/
+  pinAction : VacuumPinAction sewing
+  /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
+  annular : AnnularTheory k
+  /-- The comparison with the full meridional trace of the chosen disk theory. -/
+  annularComparison : AnnularComparison G.gl2 annular
   /-- The polygon module (C10). -/
   polygon : PolygonModule sewing
+  annular_eq : polygon.annular = annular
+  annularComparison_eq : (annular_eq ▸ polygon.annularTie) = annularComparison
+  /-- Scalar comparison on the ordinary and first-jet charts (X l.6090–6177). -/
+  traceLocalization : PolygonTraceLocalization polygon
   /-- The page estimate (C11). -/
   page : PageEstimate polygon
+  /-- Pointed cap and omitted-seam comparisons (X l.7962–8038, 8160–8173). -/
+  finalComparison : FinalSewingComparison page
 
 /-- **Construct nodes C3, C6-C8, C10, C11** (paper F, Sections 1-2; paper X, Sections 2-13):
 there is a derived gluing theory over `ℂ` together with the constructions of paper X on it.
@@ -93,6 +117,16 @@ theorem toFin_torusClass (j : ℕ) :
   simp only [toFin, LinearMap.comp_apply, torusClass, D.sewing.toClv_torusClass j]
   exact D.polygon.fin_torus j
 
+/-- Follow the supported integral lift through the two actual cap module maps.
+The image is the power of the ordinary polygon trace paired with the marked page
+vacuum (X l.8160–8173). -/
+theorem localized_pair (j : ℕ) :
+    (D.polygon.vacuumToFinal.pushBarTensor D.finalComparison.right D.finalComparison.left).mapH
+      (D.sewing.toClv (D.sewing.eval.caps.pair _ (D.lifts j).transverse (D.lifts j).lift)) =
+      D.polygon.scalFin (D.polygon.t 0 ^ j) := by
+  simpa only [toFin, torusClass, LinearMap.comp_apply, ← D.finalComparison.fin_eq,
+    (D.lifts j).pair_eq] using D.toFin_torusClass j
+
 /-- **Theorem 1.2 (Torus detection)** (node G.2; X l.269-272, proof l.8156-8180): "The images
 in `H^{0,0} V(X_i)` of the surfaces in Theorem 1.1(1), including the empty filling, are
 linearly independent." -/
@@ -109,12 +143,42 @@ theorem torusPairs_linearIndependent [IsAlgClosed k] :
   D.sewing.eval.torusPairs_linearIndependent (D.sphere.cap 0)
     D.torus_detection
 
+open scoped TensorProduct in
+/-- The ordinary rational parallel pairs detect the same family before extension to the
+pin field. Their ball-label tuples are empty (X l.269–280, 8156–8173). -/
+theorem rational_torusPairs_of_linearIndependent
+    (h : LinearIndependent k (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0))) :
+    LinearIndependent ℚ
+      (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) := by
+  let : Module ℚ (G.lasagna.S D.sphere.X D.sphere.o) := Module.compHom _ (algebraMap ℚ k)
+  let : IsScalarTower ℚ k (G.lasagna.S D.sphere.X D.sphere.o) :=
+    ⟨fun r a x => by rw [Algebra.smul_def r a]; exact mul_smul _ _ _⟩
+  let f := (D.ordinary.fillings.restrictScalars ℚ).comp
+    (TensorProduct.mk ℚ k (D.ordinary.rational.S D.sphere.X D.sphere.o) 1)
+  apply LinearIndependent.of_comp f
+  have hj (j : ℕ) :
+      f (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) j) =
+        G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) j := by
+    refine (D.ordinary.filling_eq (D.sphere.polygonPairs D.ordinary.rational j)).trans ?_
+    apply congrArg G.lasagna.cls
+    congr 1
+    funext i
+    exact Fin.elim0 i
+  simpa only [Function.comp_def, hj] using h.restrict_scalars' ℚ
+
+/-- Apply ordinary rational descent to the independence obtained from the two detection
+maps (X l.269–280). -/
+theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent ℚ
+      (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) :=
+  D.rational_torusPairs_of_linearIndependent D.torusPairs_linearIndependent
+
 /-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the
 knot-bar sphere is not diffeomorphic to `S⁴`. -/
 theorem isEmpty_diffeo [IsAlgClosed k] : IsEmpty (D.sphere.X.Diffeo standardS4) :=
-  G.lasagna.isEmpty_diffeo_of_linearIndependent D.sphere.X D.sphere.o
-    (fun i : Fin 2 => G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) i)
-    (D.torusPairs_linearIndependent.comp (fun i : Fin 2 => (i : ℕ)) Fin.val_injective)
+  D.ordinary.rational.isEmpty_diffeo_of_linearIndependent D.sphere.X D.sphere.o
+    (fun i : Fin 2 => D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) i)
+    (D.rational_torusPairs_linearIndependent.comp (fun i : Fin 2 => (i : ℕ)) Fin.val_injective)
 
 end DetectionSetup
 
