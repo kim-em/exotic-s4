@@ -27,7 +27,9 @@ namespace ExoticS4.Annular
 /-- Coordinate Hopf algebra for the extension by loop rotation (X l.3868–3888).
 The presentation is required on all commutative algebras. -/
 structure GradedArcCoordinates (k : Type) [Field k] where
+  /-- The coordinate Hopf algebra of the semidirect product. -/
   coordinate : CommHopfAlgCat.{0} k
+  /-- Its represented points with their multiplication over every value algebra. -/
   points : HopfAlgebra.pointsFunctor (R := k) (H := coordinate) ≅ gradedArcPoints k
 
 variable {k : Type} [Field k]
@@ -59,7 +61,8 @@ def GradedArcCoordinates.restrict (B : GradedArcCoordinates k) :
 abbrev GradedArcCoordinates.Rep (B : GradedArcCoordinates k) :=
   ComoduleCat.{0, 0, 0} k B.coordinate
 
-scoped instance (k H : Type) [Field k] [Ring H] [Bialgebra k H] :
+/-- Use the standard localization of rational cochain complexes. -/
+scoped instance instDerivedRationalComodules (k H : Type) [Field k] [Ring H] [Bialgebra k H] :
     HasDerivedCategory.{1} (ComoduleCat.{0, 0, 0} k H) := HasDerivedCategory.standard _
 
 /-- Forget the grading torus and retain the rational arc action. -/
@@ -86,13 +89,17 @@ abbrev GradedArcCoordinates.Compact (B : GradedArcCoordinates k) :=
 /-- Winding-zero realization and its right-adjoint value on the empty core,
 specified on bounded finite tests (X l.3890–3896, 4330–4353). -/
 structure DefectRealization (C : DGCat k) (one : C.Obj) where
+  /-- Rational coordinates for the grading-torus extension. -/
   coordinates : GradedArcCoordinates k
+  /-- Winding-zero realization on bounded finite rational tests. -/
   L : coordinates.Compact ⥤ C.DerivedRightModules
   /-- Realizations of bounded objects come from the annular dg category. -/
   realization : ∀ X : coordinates.Compact, Σ a : C.Obj, L.obj X ≅ C.derivedRepresentable a
   /-- The source of the adjoint unit is the actual trivial rational representation. -/
   unit_compact : coordinates.boundedFinite coordinates.unit
+  /-- Realization sends the trivial representation to the empty core. -/
   unitIso : L.obj ⟨coordinates.unit, unit_compact⟩ ≅ C.derivedRepresentable one
+  /-- The bounded-below rational object representing maps to the empty core. -/
   defect : DerivedCategory coordinates.Rep
   /-- The bounded-below rational model of the right-adjoint value (X l.4346–4353). -/
   defect_boundedBelow : ∃ lo : ℤ, defect.IsGE lo
@@ -106,15 +113,21 @@ representing the same defect. The two-variable comparison expresses the
 adjunction on objects in the image of realization. -/
 structure DefectProjection {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
   [coproducts : Limits.HasCoproducts.{0} D.coordinates.Rep]
+  /-- A rational cochain model for the defect. -/
   model : CochainComplex D.coordinates.Rep ℤ
+  /-- Identification of the model with the adjunction defect. -/
   modelIso : DerivedCategory.Q.obj model ≅ D.defect
+  /-- The functor of derived tensor with the defect on the left. -/
   tensorWithDefect : DerivedCategory D.coordinates.Rep ⥤ DerivedCategory D.coordinates.Rep
+  /-- This functor descends the total tensor of rational cochain complexes. -/
   tensorModel : DerivedCategory.Q ⋙ tensorWithDefect ≅
     ((rationalTensor k D.coordinates.coordinate).map₂CochainComplex.obj model) ⋙ DerivedCategory.Q
+  /-- The Hom comparison, natural in the two bounded finite arguments. -/
   compare : (D.L.op.prod D.L) ⋙ Functor.hom C.DerivedRightModules ≅
     ((ObjectProperty.ι D.coordinates.boundedFinite).op.prod
       (ObjectProperty.ι D.coordinates.boundedFinite ⋙ tensorWithDefect)) ⋙
         Functor.hom (DerivedCategory D.coordinates.Rep)
+  /-- Tensoring the defect with the trivial representation recovers the defect. -/
   tensorUnitIso : tensorWithDefect.obj D.coordinates.unit ≅ D.defect
   compareUnit : ∀ (X : D.coordinates.Compact)
     (f : D.L.obj X ⟶ D.L.obj ⟨D.coordinates.unit, D.unit_compact⟩),
