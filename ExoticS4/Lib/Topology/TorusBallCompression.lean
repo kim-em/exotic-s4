@@ -14,7 +14,7 @@ pair whenever it is contained in an arbitrary smooth ball. No comparison between
 decompositions is assumed.
 
 `detect (some cap)` is defined for **every** embedded framed torus cap in `X`; it evaluates
-the pair at normal coordinates `(1, 0)` and `(2, 0)` used by `torusSurface cap.ι 1`.
+the pair at normal coordinates `(1, 0)` and `(2, 0)` used by `torusSurface cap.pairsChart.ι 1`.
 `detect none` evaluates the empty configuration. Ball coordinates describe the same embedded
 configuration in `X`, whose class is always `detect (some cap)`. Compression of the distinguished
 pair is required for every containing ball, including balls that cross all chosen gluing cuts.
@@ -49,7 +49,7 @@ structure TorusBallCompression (X : ClosedSmooth4) (V : Type) [AddCommGroup V] [
   independent : LinearIndependent k ![v0, v1]
   /-- Every containing ball is allowed, without any restriction relative to the fixed cuts. -/
   compress : ∀ (β : E4 → X), IsBallChart o β →
-    (torusSurface cap.ι 1).carrier ⊆ β '' ball (0 : E4) 1 →
+    (torusSurface cap.pairsChart.ι 1).carrier ⊆ β '' ball (0 : E4) 1 →
       detect (some cap) ∈ k ∙ v0
 
 /-- If `X` is diffeomorphic to `S⁴`, a torus pair in `X` lies in an oriented smooth ball.
@@ -58,7 +58,7 @@ The pair misses a point by `Filling.exists_notMem`; use inverse stereographic pr
 theorem TorusCap.exists_isBallChart_of_diffeo {X : ClosedSmooth4} (cap : TorusCap X)
     (o : X.Orientation) (φ : X.Diffeo standardS4) :
     ∃ β : E4 → X, IsBallChart o β ∧
-      (torusSurface cap.ι 1).carrier ⊆ β '' ball (0 : E4) 1 := by
+      (torusSurface cap.pairsChart.ι 1).carrier ⊆ β '' ball (0 : E4) 1 := by
   let F := Filling.torusPairs (fun _ => Unit) o (SurfaceData.empty X)
     cap.injective cap.isLocalDiffeomorph 1
   obtain ⟨p, hp, -⟩ := F.exists_notMem

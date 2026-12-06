@@ -252,6 +252,16 @@ def flipLetter (s : Bool) := place P hT s (!s) 1 (flipFoam P s)
 /-- The reverse saddle carries the dot at foot zero on the nested side (X 4454–4457). -/
 def dottedReverse := place P hT true false 3 (fuse P (dotFoam P true p₀) (flipFoam P true))
 
+omit [Fintype E] [DecidableEq E] in
+/-- Fusing the marked cap dot with the return band reads the dotted reverse
+saddle in the reduced disk (F l.1196–1232). -/
+theorem dottedReverse_val :
+    (dottedReverse P hT).val =
+      (Gl2.Annular.matchingDisk hT adjacent).compL nested nested adjacent
+        (flipLetter P hT true).val (place P hT true true 2 (dotFoam P true p₀)).val :=
+  (congrArg Arrow.val
+    (place_fuse P hT (dotFoam P true p₀) (flipFoam P true))).symm
+
 /-- One dot on each disk at the specified seam matching (X 3992–3996). -/
 def topLetter (s : Bool) := place P hT s s 4 (fuse P (dotFoam P s p₀) (dotFoam P s p₂))
 
@@ -369,6 +379,47 @@ private theorem place_dot (s : Bool) (p : Matching.Evens 2) :
   rw [hout]
   change decode (k := k) P ((cutWeb s).dotMat P p) = P.lam (a.perm⁻¹ * a.perm) * P.dot p
   rw [inv_mul_cancel, ← encode_dot (k := k) P ((side s).evenPerm adjacent), decode_encode]
+
+omit [Fintype E] [DecidableEq E] in
+open Classical in
+/-- The two named dots exhaust the two circles of the diagonal disk closure.
+The actual reduced foam is the full dotted basis vector (F l.1196–1232). -/
+theorem topLetter_val (s : Bool) :
+    let a := Matching.toArc P k adjacent (side s)
+    (topLetter P hT s).val = Arc₀.dotted₀ hT a a Finset.univ := by
+  classical
+  let a := Matching.toArc P k adjacent (side s)
+  let orbit := Quotient.mk (Equiv.Perm.SameCycle.setoid (a.perm⁻¹ * a.perm))
+  have hinj := diagonal_cycle_injective P a
+  have hd : orbit p₀ ≠ orbit p₂ := fun h => (show p₀ ≠ p₂ by decide) (hinj h)
+  have ho (p : Matching.Evens 2) : (orbit p).out = p := hinj (Quotient.out_eq _)
+  have he : (Finset.univ : Finset (_root_.Quotient
+      (Equiv.Perm.SameCycle.setoid (a.perm⁻¹ * a.perm)))) = {orbit p₀, orbit p₂} := by
+    symm
+    apply Finset.eq_univ_iff_forall.2
+    intro x
+    obtain ⟨p, rfl⟩ := Quotient.mk_surjective x
+    rcases p with ⟨i, hi⟩
+    fin_cases i
+    · exact Finset.mem_insert_self _ _
+    · exact (show ¬ Even (1 : ℕ) by decide) hi |>.elim
+    · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+    · exact (show ¬ Even (3 : ℕ) by decide) hi |>.elim
+  dsimp only
+  rw [topLetter, place_val]
+  change (Arc₀.reduce P k _).map _ = (Arc₀.reduce P k _).map _
+  apply congrArg (Arc₀.reduce P k _).map
+  apply Subtype.ext
+  rw [P.homBasis_apply, pow_zero, one_mul, Pigments.dotted, he,
+    Finset.prod_insert (by simpa only [Finset.mem_singleton] using hd),
+    Finset.prod_singleton, ho, ho]
+  change decode (k := k) P ((cutWeb s).dotMat P p₀ * (cutWeb s).dotMat P p₂) =
+    P.lam (a.perm⁻¹ * a.perm) * (P.dot p₀ * P.dot p₂)
+  rw [inv_mul_cancel, ← encode_dot (k := k) P ((side s).evenPerm adjacent),
+    ← encode_dot (k := k) P ((side s).evenPerm adjacent), ← encode_product, decode_encode]
+  calc
+    _ = P.lam 1 * (P.dot p₀ * P.dot p₂) * (P.lam 1 * P.theta) := by ring
+    _ = _ := by rw [P.lam_one_mul_theta, mul_one]
 
 section Field
 

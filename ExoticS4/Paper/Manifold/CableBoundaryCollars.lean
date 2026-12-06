@@ -249,6 +249,22 @@ def exchangedCuffProduct : cuffRegion exchangedCuffBase ≃ₜ exchangedCuffBase
   cuffProduct (fun w ↦ Complex.slitPlane_ne_zero (exchangedCuffBase_slit w)) exchangedRoot
     norm_exchangedRoot exchangedCuffBase_inside
 
+/-- The transport in the actual fixed-cuff collar uses the product rotation
+and leaves the orbit coordinate fixed (X l.5845–5849, 5865–5867). -/
+theorem fixedCuffProduct_unfold (z : HalfTurnFiber) (hz : (z : ℂ) ^ 2 ∈ fixedCuffBase)
+    (t : ℝ) :
+    fixedCuffProduct (cuffUnfold z hz t) =
+      (⟨(z : ℂ) ^ 2, hz⟩, (fixedCuffProduct (cuffUnfold z hz 0)).2 * Circle.exp (t / 2)) :=
+  cuffProduct_cuffUnfold _ _ _ _ z hz t
+
+/-- The very same angular move compares the two exchanged banks in the second
+product collar (X l.5845–5849, 5866–5869). -/
+theorem exchangedCuffProduct_return (z : HalfTurnFiber)
+    (hz : (z : ℂ) ^ 2 ∈ exchangedCuffBase) :
+    exchangedCuffProduct (cuffUnfold z hz (2 * Real.pi)) =
+      (⟨(z : ℂ) ^ 2, hz⟩, -(exchangedCuffProduct (cuffUnfold z hz 0)).2) :=
+  cuffProduct_cuffUnfold_return _ _ _ _ z hz
+
 /-- The outer and ordinary-hole collars of the actual section are disjoint
 (X l.5865–5869). -/
 theorem disjoint_cuffRegions : Disjoint (cuffRegion fixedCuffBase : Set Section)
