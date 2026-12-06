@@ -1,6 +1,7 @@
 /- MM13 in the T1 chart (ETW Figure 12 and Lemma 4.18, l.2288–2320; F l.1272–1283). -/
 module
 
+public import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
 public import ExoticS4.Lib.Gl2.Tangle.Movie.R10Detection
 public import ExoticS4.Lib.Movie.FramedVocabulary
 
@@ -58,30 +59,35 @@ variable {Label : Type} {B : ExoticS4.Movie.DiagramBoundary Bool}
   (eval : ExoticS4.Movie.FramedMovie T D E → (K ⟶ L))
   (leftClip rightClip : ExoticS4.Movie.FramedMovie T D E)
 
-/-- In the downward chart two independently evaluated clips agree once their
-transported simple-resolution entries have the T1 normalization. -/
+/-- In the downward chart both transported readings must match the T1
+coefficient of their signed references. The two entries detect the full maps. -/
 theorem framed_down
     (s : K ≅ Cx.single ((FoamCat.twoArcs (P := P) (k := k)).shiftBy (-1)) 0)
     (t : L ≅ (FoamCat.twoArcs.shiftBy 1).negCrossing Bool.false_ne_true)
-    (leftEntry : downCoefficient (s.inv ≫ eval leftClip ≫ t.hom) = 1)
-    (rightEntry : downCoefficient (s.inv ≫ eval rightClip ≫ t.hom) = 1) :
-    eval leftClip = eval rightClip :=
-  (cancel_mono t.hom).mp ((cancel_epi s.inv).mp (by
-    simpa only [Category.assoc] using
-      (R10.downComparisonChain_of_coefficient _ leftEntry).trans
-        (R10.downComparisonChain_of_coefficient _ rightEntry).symm))
+    (comparison : Movie.SignedEvaluatorComparison s t (eval leftClip) (eval rightClip)
+      (R10.downComparisonChain FoamCat.twoArcs Bool.false_ne_true false)
+      (R10.downComparisonChain FoamCat.twoArcs Bool.false_ne_true true)
+      (fun f g => downCoefficient f = downCoefficient g)) :
+    eval leftClip = eval rightClip := by
+  have h := R10.downComparisonChain_eq (FoamCat.twoArcs (P := P) (k := k)) Bool.false_ne_true
+  refine Movie.SignedEvaluatorComparison.eq_of_eq (source := s) (target := t) ?_ h
+  exact ⟨R10.downComparisonChain_of_coefficient _ (comparison.left.trans (down_one false)),
+    (R10.downComparisonChain_of_coefficient _ (comparison.right.trans (down_one true))).trans h⟩
 
-/-- In the upward chart the undotted entry determines both evaluated clips. -/
+/-- In the upward chart the two undotted coefficient tests detect the full
+signed readings, using the same evaluator comparison form as the downward chart. -/
 theorem framed_up
     (s : K ≅ (FoamCat.twoArcs (P := P) (k := k)).negCrossing Bool.false_ne_true)
     (t : L ≅ Cx.single FoamCat.twoArcs 0)
-    (leftEntry : upCoefficient (s.inv ≫ eval leftClip ≫ t.hom) = 1)
-    (rightEntry : upCoefficient (s.inv ≫ eval rightClip ≫ t.hom) = 1) :
-    eval leftClip = eval rightClip :=
-  (cancel_mono t.hom).mp ((cancel_epi s.inv).mp (by
-    simpa only [Category.assoc] using
-      (R10.upComparisonChain_of_coefficient _ leftEntry).trans
-        (R10.upComparisonChain_of_coefficient _ rightEntry).symm))
+    (comparison : Movie.SignedEvaluatorComparison s t (eval leftClip) (eval rightClip)
+      (R10.upComparisonChain FoamCat.twoArcs Bool.false_ne_true false)
+      (R10.upComparisonChain FoamCat.twoArcs Bool.false_ne_true true)
+      (fun f g => upCoefficient f = upCoefficient g)) :
+    eval leftClip = eval rightClip := by
+  have h := R10.upComparisonChain_eq (FoamCat.twoArcs (P := P) (k := k)) Bool.false_ne_true
+  refine Movie.SignedEvaluatorComparison.eq_of_eq (source := s) (target := t) ?_ h
+  exact ⟨R10.upComparisonChain_of_coefficient _ (comparison.left.trans (up_one false)),
+    (R10.upComparisonChain_of_coefficient _ (comparison.right.trans (up_one true))).trans h⟩
 
 end Framed
 end ExoticS4.Gl2.Tangle.MovieMove.MM13

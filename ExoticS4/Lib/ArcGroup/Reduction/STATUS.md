@@ -139,6 +139,19 @@ complexes for each rank-two group. The finite Hopf-to-tangent comparisons
 in #334 and #384 supply part of Step B. The positive-current identifications
 and equivariance of the all-degree comparison are still needed.
 
+## Relative cochains of finite current jets
+
+`SplitRelativeCochains.lean` identifies relative cochains of a split Lie
+quotient with invariant CE cochains of the complementary ideal. Restriction
+and extension along the projection are mutually inverse chain maps.
+`CurrentRelativeCochains.lean` gives the constant splitting of
+`CurrentJet k (N + 1)`, so the invariant ideal in the generic result is the
+`PositiveCurrentJet k N` of the tangent comparison. It proves that testing
+relativity after pullback to polynomial currents, as in
+`jetWeightRelativeCochains`, is exactly finite relative invariance plus
+the designated weight. The rational conjugation comparison and final
+quasi-isomorphism still need to be assembled.
+
 ## Natural finite comparison
 
 `AmitsurToDeRham.lean` constructs the explicit cochain map
@@ -173,6 +186,16 @@ comparison to the tangent CE complex.
 The comparison on rational constant-group invariant cochains, its identification
 with the relative CE weight complex and the final `FiniteJetWeightComparison`
 instances remain open.
+
+## Retraction to a finite invariant weight
+
+`JetWeightRetraction.lean` pulls finite cochains back to the arc kernel, applies
+the Reynolds projection, selects the rotation weight, and descends through
+`fixedJetWeightIso`. The resulting map retracts the inclusion of finite
+invariant weight cochains whenever `w ≤ N`. Once the finite absolute comparison
+restricts to the relative weight complex, its quasi-isomorphism and Step C
+give positive-degree vanishing through this retraction. The degree-zero
+comparison is a separate input to `quasiIso_finiteJetWeight_of_comparison`.
 
 ## Scope
 

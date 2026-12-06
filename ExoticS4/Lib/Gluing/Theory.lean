@@ -4,6 +4,7 @@ four"), Theorem F:1.1, as an interface in the language of dg categories and bar 
 -/
 module
 
+public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Interfaces.Gl2Disk
 public import ExoticS4.Lib.Lasagna.Module
 
@@ -117,7 +118,12 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
   pos : ∀ F : Filling L.algebra.H X o (SurfaceData.empty X), F.IsPositive cut →
     (capPos.obj face.vacObj).V
   pos_closed : ∀ F hF, (capPos.obj face.vacObj).d (pos F hF) = 0
-  pos_deg : ∀ F hF, pos F hF ∈ (capPos.obj face.vacObj).deg 0 0
+  /-- The paired tori (including the empty filling) have Euler characteristic zero and
+  no labels or dots (X l.269–272). General positive fillings retain their own grading
+  (F l.199–210, 4154–4177). -/
+  pos_torusPairs_deg : ∀ (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ),
+    pos _ (Filling.torusPairs_isPositive L.algebra.H o cut cap h j) ∈
+      (capPos.obj face.vacObj).deg 0 0
   /-- The evaluation of a lasagna filling of `X`. -/
   evalFilling : Filling L.algebra.H X o (SurfaceData.empty X) →
     (DGCat.barTensor capPos capNeg).H
@@ -135,8 +141,9 @@ structure ClosedEvaluation (k : Type) [Field k] (L : LasagnaTheory k) (X : Close
     evalFilling (F.updateLabel i (a • v)) = a • evalFilling (F.updateLabel i v)
   evalFilling_pos : ∀ F hF,
     evalFilling F =
-      DGCat.barClass capPos capNeg face.vacObj (pos F hF) emptyNeg
-        (pos_closed F hF) emptyNeg_closed emptyNeg_deg
+      (DGCat.barPair capPos capNeg face.vacObj).mapH₂
+        ((capPos.obj face.vacObj).cls (pos F hF) (pos_closed F hF))
+        ((capNeg.obj face.vacObj).cls emptyNeg emptyNeg_closed)
 
 namespace ClosedEvaluation
 
@@ -166,7 +173,7 @@ theorem torusPos_closed (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j 
 
 theorem torusPos_deg (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (j : ℕ) :
     E.torusPos cap h j ∈ (E.capPos.obj E.face.vacObj).deg 0 0 :=
-  E.pos_deg _ _
+  E.pos_torusPairs_deg cap h j
 
 /-- "A transverse filling maps to the length-zero pairing at its actual cut tangle" (F l.277),
 for parallel torus pairs inside a cap on the positive side, where the cut tangle is empty. -/
@@ -174,7 +181,8 @@ theorem fromLasagna_torus (cap : TorusCap X) (h : ∀ p, 0 < cut.f (cap.ι p)) (
     E.fromLasagna (L.torusPairs X o cap j) =
       DGCat.barClass E.capPos E.capNeg E.face.vacObj (E.torusPos cap h j) E.emptyNeg
         (E.torusPos_closed cap h j) E.emptyNeg_closed E.emptyNeg_deg :=
-  (E.fromLasagna_cls _).trans (E.evalFilling_pos _ _)
+  ((E.fromLasagna_cls _).trans (E.evalFilling_pos _ _)).trans
+    (DGCat.barPair_mapH₂_eq_barClass _ _ _ _ _ E.emptyNeg_deg)
 
 end ClosedEvaluation
 
