@@ -1130,3 +1130,29 @@ or certificate is asserted; no admissions were added. The stop condition defers
 MM9, whose event word has weight zero and is not ruled out by this invariant.
 MM6/MM8/MM10 were not started. No paper discrepancy was found (Bar-Natan text
 1279–1290, 1418–1427; F 1272–1283, 1295–1302).
+
+
+## Integral degree-zero matching spanning (K.1c, k1d)
+
+`ClosedStates.lean` proves `MatchingModel.degree_zero_matching_span`: for any
+fully cut matching `MatchingModel.web a`, every matrix in the actual generated
+homogeneous degree-zero foam lattice is `c • (web a).proj` for some `c : k`.
+This works over any original coefficient ring `k` inside the pigment ring `R`;
+it does not replace `k` by `R`, specialize T, or assume the foam/MOY rank formula.
+In particular, the spanning statement is integral when `k = ℤ`.
+
+`MorseGeneration.lean` first proves `isFoam_iff_isMorseFoam`, eliminating the
+three planar constructors by ordinary Morse composites. Closed Morse foams
+preserve `Pigments.closedDegree` (`IsFoam.closedStates`). Squarefree dot reduction
+and an explicit two-pigment Frobenius trace prove the cap case, with its actual
+quantum degree. Closing a matching against itself gives a union of circles;
+its lowest state degree is exactly the undotted integral line. Boundary support
+then recovers the entire original matrix from this state calculation.
+
+This is the spanning half required for the local movie Hom bound. Scalar
+uniqueness under a faithful coefficient map, subdivision transport to the named
+`curlStrand`, the resulting base-Hom linear equivalences and movie certificate
+adapters are the next increment. General matching-to-matching integrality in
+all quantum degrees, the reduced matching category equivalence and the dg
+comparison remain open in this increment. No new sorry or rank assumption is
+introduced. No discrepancy was found in F lines 1201–1232.

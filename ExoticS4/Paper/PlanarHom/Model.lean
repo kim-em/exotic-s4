@@ -195,7 +195,7 @@ def planarOK : Bool :=
   X.ports.all fun P =>
     let fs := X.portFeet P
     fs.all fun x => fs.all fun y => fs.all fun x' => fs.all fun y' =>
-      if X.level x == X.level y && X.level x' == X.level y' &&
+      if x != y && x' != y' && X.level x == X.level y && X.level x' == X.level y' &&
           portOf (X.iota x') == portOf (X.iota x) then
         if portOf (X.iota x) == portOf (X.iota y) then
           if portOf (X.iota y') == portOf (X.iota x) then
