@@ -465,7 +465,9 @@ theorem barPageTwoToGradedPairing_injective (n : ℕ) :
     (gradedBarHomologyEquiv M L n).symm.injective
 
 
+/-- The additive structures on the second-page quotients, collected by length. -/
 noncomputable local instance : ∀ n, AddCommMonoid (barPageTwo M L n) := fun _ => inferInstance
+/-- The ground-field module structures on the second-page quotients, collected by length. -/
 noncomputable local instance : ∀ n, Module K (barPageTwo M L n) := fun _ => inferInstance
 
 /-- After summing lengths, the second page of the ground-field bar is the
