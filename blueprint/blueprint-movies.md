@@ -831,9 +831,13 @@ in F l.582–601 is refuted by these remaining proof gaps.
   closed set with dense complement). It retains the identical inserted filling and
   dependent labels, and proves isotopy, substitution, full cut-germ equality and
   clearance of every original/resulting input ball together.
-  These are no-sorry local leaves, not global pasting: general relative cut selection,
-  collared cut-filling assembly, standard oriented chart conventions, reflection,
-  bends and rounded three-cap comparison remain open. GM.6b remains partial.
+  `SubstitutionBands.lean` combines this transport with Sard: one motion and one
+  nearby normal level give both fillings the same framed germ on a positive-width
+  band whose fibers are regular and transverse and clear of every closed input
+  ball. Ambient regularity of the original reference level is unnecessary when
+  it can be recentered. For assembly, reflection and graph-model rounding see the
+  [worked check](spikes/GM6b.md). Prescribed parameter-relative cuts, compatible
+  corner collars and arbitrary rounded three-cap comparisons remain open.
 
 ## GM.0 independent input-boundary orientation (gm0, PR #341)
 
