@@ -1,0 +1,86 @@
+module
+
+public import ExoticS4.Spikes.AnnularHeartExtension
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+
+/-!
+# What the length-zero meridional tests can detect
+
+The signed generators include the two-foot endomorphism disk of the positive
+core (X 1752–1765, 3982–3996). Its barred dot survives at bidegree `(-1,2)`.
+A chain endomorphism of this very matching complex can fix every ordinary
+disk reading and every boundary while killing that generator. Thus the
+remaining cyclic strings after the collar contraction at F 574–576 give
+independent tests for an excision comparison.
+-/
+
+@[expose] public noncomputable section
+
+namespace ExoticS4.Spikes.MeridionalReadingKernel
+
+open Gl2 Hochschild AnnularHeartExtension
+
+private theorem erase_class {k : Type} [Field k] (K : GComplex k) (b : K.V)
+    (hd : K.d b = 0) (hb : b ∈ K.deg (-1) 2)
+    (boundary : ∀ x, K.proj (-1, 2) (K.d x) = 0) (nonzero : K.cls b hd ≠ 0) :
+    ∃ f : GComplex.Hom K K, (∀ (q : ℤ) x, x ∈ K.deg 0 q → f.f x = x) ∧
+      (∀ x, f.f (K.d x) = K.d x) ∧ f.f b = 0 ∧ ¬ f.QuasiIso := by
+  have hb0 : b ≠ 0 := fun e => nonzero ((K.cls_eq_zero_iff_exists b hd).mpr
+    ⟨0, (map_zero _).trans e.symm⟩)
+  obtain ⟨coord, coord_dot⟩ := Module.Projective.exists_dual_eq_one k hb0
+  let coeff := coord ∘ₗ K.proj (-1, 2)
+  let erase := LinearMap.id - coeff.smulRight b
+  have erase_apply (x : K.V) : erase x = x - coeff x • b := rfl
+  have fixes (x : K.V) : erase (K.d x) = K.d x := by
+    simp only [erase_apply, coeff, LinearMap.comp_apply, boundary, map_zero,
+      zero_smul, sub_zero]
+  have away {h q : ℤ} {x : K.V} (hne : (h, q) ≠ (-1, 2)) (hx : x ∈ K.deg h q) :
+      erase x = x := by
+    simp only [erase_apply, coeff, LinearMap.comp_apply, K.proj_of_mem_ne hne hx,
+      map_zero, zero_smul, sub_zero]
+  let f : GComplex.Hom K K := {
+    f := erase
+    comm := LinearMap.ext fun x => (fixes x).trans (by simp [erase_apply, hd])
+    deg_le := fun h q x hx => by
+      by_cases he : (h, q) = (-1, 2)
+      · cases he
+        exact sub_mem hx (Submodule.smul_mem _ _ hb)
+      · exact show erase x ∈ K.deg h q from (away he hx).symm ▸ hx }
+  have kill : f.f b = 0 := by
+    simp only [f, erase_apply, coeff, LinearMap.comp_apply, K.proj_of_mem (-1, 2) hb,
+      coord_dot, one_smul, sub_self]
+  have killH : f.mapH (K.cls b hd) = 0 := (f.mapH_cls b hd).trans
+    ((K.cls_eq_zero_iff_exists _ _).mpr ⟨0, (map_zero _).trans kill.symm⟩)
+  exact ⟨f, fun q _ hx => away (fun e => (by decide : (0 : ℤ) ≠ -1) (congrArg Prod.fst e)) hx, fixes, kill,
+    fun eqv => nonzero (eqv.1 (killH.trans (map_zero f.mapH).symm))⟩
+
+private theorem no_incoming {k : Type} [Field k] (K : GComplex k) (hdeg : K.deg (-2) 2 = ⊥)
+    (x : K.V) : K.proj (-1, 2) (K.d x) = 0 := by
+  have hm : K.proj (-2, 2) x ∈ K.deg (-2) 2 := K.proj_mem (-2, 2) x
+  have hz : K.proj (-2, 2) x = 0 := (Submodule.mem_bot k).mp (hdeg ▸ hm)
+  exact (K.d_proj_shift (-2, 2) x).symm.trans ((congrArg K.d hz).trans (map_zero _))
+
+variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
+  {P : Pigments R} (hT : Transcendental k P.teeVal) (r : Matching 1)
+
+local notation "D" => Gl2.Annular.matchingDisk hT r
+local notation "A" => complex D
+local notation "b" => tensor D (barredDot hT r)
+
+/-- In the two-foot cut, every boundary has zero `(-1,2)` coordinate:
+a primitive would need a length-two tensor of weight two (X 3982–3996). -/
+theorem boundary_coordinate (x : (A).V) : (A).proj (-1, 2) ((A).d x) = 0 :=
+  no_incoming A (no_primitive_degree hT r) x
+
+/-- There is an actual chain map fixing every degree-zero disk tensor and
+every boundary, including the signed length-one boundaries. It kills the
+barred dot on chains and fails injectivity on cohomology (F 572–576,
+X 3982–3996). -/
+theorem exists_reading_killing_barredDot :
+    ∃ f : GComplex.Hom A A,
+      (∀ (q : ℤ) x, x ∈ (A).deg 0 q → f.f x = x) ∧
+      (∀ x, f.f ((A).d x) = (A).d x) ∧ f.f b = 0 ∧ ¬ f.QuasiIso :=
+  erase_class A b (barredDot_closed hT r) (tensor_mem_degree (barredDot hT r))
+    (boundary_coordinate hT r) (fun e => extensionClass_ne_zero hT r (Subtype.ext e))
+
+end ExoticS4.Spikes.MeridionalReadingKernel
