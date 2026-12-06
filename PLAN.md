@@ -505,7 +505,7 @@ The III.10 weight stabilization and finite-jet colimit passage are proved.
 The rank-two conclusion still requires the finite equivariant comparison of Step B.
 III.10 Step B has a natural all-degree comparison on finite polynomial Hopf algebras (arcA #415). The restriction to invariant weight complexes is open.
 III.10 Step B finite constant conjugation and the pullback of invariant cochains are proved (#457).
-The positive tangent action is in-progress (arcB).
+The positive tangent action and the constant Lie invariance of the finite comparison are proved (arcB).
 See the [ArcGroup status](ExoticS4/Lib/ArcGroup/STATUS.md) for the current interface.
 III.10 invariant weight retraction proved (arcA #462). The comparison square and degree-zero comparison still feed the final assembly.
 
