@@ -111,3 +111,39 @@ regularity on the protected region and initial clearance. This changes the
 reference level before keeping the chosen protected collar fixed. The result
 does not move a prescribed singular protected cut or compare the two flows
 by a single ambient collar preserving the framing function.
+
+## A global framed cut collar and its reflection
+
+[CutCollarField](../../ExoticS4/Lib/Movie/CutCollarField.lean) constructs a smooth
+ambient vector field whose height derivative is minus one near the entire cut.
+Near the transverse cut sheet the derivative of the original framing function
+along that same field vanishes. The joint regular chart supplies the latter
+field locally. Convex patching combines it with scalar height fields off the sheet.
+
+[FramedCutCollar](../../ExoticS4/Lib/Movie/FramedCutCollar.lean) flows to the cut
+and uses the compatible retraction to construct smooth coordinates on one open
+neighborhood of the whole compact cut. Their target contains a product of the
+cut and one interval of uniform positive width. The coordinates preserve
+the actual height and read the complete framing at the collar base near the
+cut sheet. Negating the product height gives a smooth ambient reflection that
+fixes the cut and preserves the complete framing and the carrier near the cut
+sheet away from input holes. F 580 and 692–713 also use marked reflection, bends
+and rounding. Those comparisons require additional constructions.
+
+## Graph bends and rounded graph profiles
+
+[GraphRounding](../../ExoticS4/Lib/Movie/GraphRounding.lean) constructs an ambient
+isotopy between any two smooth graph profiles which agree outside a compact
+base and have their compact track inside a chosen open region. It fixes the
+base variables and the exterior of that region. Each vertical fiber retains
+its order, so both sides of the cut follow the interpolated profile. Introducing
+an intermediate graph gives the same two final side tests. An explicit smooth
+rounding of the two-ray corner agrees with the rays off the rounding interval
+and admits compactly supported comparison between any two positive widths.
+
+[GraphPasting](../../ExoticS4/Lib/Movie/GraphPasting.lean) extends the motion
+along an open framed chart of an actual filling. This transports both sides
+while preserving the original carrier and defining map, the cleared input
+balls and their dependent labels. Motions with disjoint supports commute in
+the actual filling type. Arbitrary corner roundings and ordinary band bends
+still need an adapter to these local graph models and to marked evaluation.
