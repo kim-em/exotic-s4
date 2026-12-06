@@ -1709,6 +1709,10 @@ import ExoticS4.Paper.Survival.ProductCap
 import ExoticS4.Paper.VacuumJointFractions
 import ExoticS4.Paper.VacuumSweepCone
 import ExoticS4.Spikes.AlternatingR3Bigon
+import ExoticS4.Spikes.AlternatingR3BoxRead
+import ExoticS4.Spikes.AlternatingR3BoxRecut
+import ExoticS4.Spikes.AlternatingR3BoxSegments
+import ExoticS4.Spikes.AlternatingR3Boxes
 import ExoticS4.Spikes.AlternatingR3CutObjects
 import ExoticS4.Spikes.AlternatingR3CutWebs
 import ExoticS4.Spikes.AlternatingR3Cuts
