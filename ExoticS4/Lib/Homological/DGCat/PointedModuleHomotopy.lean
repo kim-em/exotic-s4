@@ -5,6 +5,13 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 
+/-!
+# Homotopy of a pointed unit
+
+The signed action of a primitive gives the module homotopy at the unit and
+its extension to every bar length.
+-/
+
 @[expose] public section
 
 namespace ExoticS4.DGCat

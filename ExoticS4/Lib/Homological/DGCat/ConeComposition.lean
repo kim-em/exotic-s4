@@ -5,6 +5,13 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.RestrictionBound
 
+/-!
+# Cofiber bounds under composition
+
+A cofiber bound is equivalent to the adjacent injectivity and surjectivity
+conditions. These conditions compose, including after either bar test.
+-/
+
 @[expose] public section
 
 namespace ExoticS4

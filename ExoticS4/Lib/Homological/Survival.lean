@@ -341,7 +341,8 @@ theorem restrict_hasRelativeBound (G : DGFunctor C R) {d : ℤ}
     (h : (G.restrictLeft L).HasRelativeBound d) (χ : Bool) :
     ((G.comp (S.proj χ)).restrictLeft (S.left χ)).HasRelativeBound d := by
   intro T hT
-  refine GComplex.CohGE.of_surjective (barMap T (S.restrictLeftProjection G χ)) (fun ξ => ?_) (h T hT)
+  refine GComplex.CohGE.of_surjective (barMap T (S.restrictLeftProjection G χ))
+    (fun ξ => ?_) (h T hT)
   obtain ⟨η, hη⟩ := (S.restrictLeft_jointlyQuasiIso G χ T).2 (ξ, 0)
   exact ⟨η, congrArg Prod.fst hη⟩
 

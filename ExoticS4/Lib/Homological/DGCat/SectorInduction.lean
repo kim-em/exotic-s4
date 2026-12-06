@@ -8,6 +8,13 @@ public import ExoticS4.Lib.Homological.DGCat.RelativeBarCounit
 public import ExoticS4.Lib.Homological.DGCat.InducedCone
 public import ExoticS4.Lib.Homological.DGCat.BarProduct
 
+/-!
+# Induction and the empty-word pairing
+
+A section of change of rings records the empty-word pairing. Evaluation of
+the induced augmentation recovers the original module projection.
+-/
+
 @[expose] public section
 
 namespace ExoticS4.DGCat

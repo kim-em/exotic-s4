@@ -6,6 +6,13 @@ module
 public import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
 public import ExoticS4.Lib.Homological.RelativeBound
 
+/-!
+# Products of tested modules
+
+Finite module products commute with bar testing. The two product projections
+therefore remain jointly quasi-isomorphic after testing.
+-/
+
 @[expose] public section
 
 namespace ExoticS4
