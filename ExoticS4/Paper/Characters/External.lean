@@ -3,6 +3,7 @@ import ExoticS4.Certificate.Quartic
 import ExoticS4.Paper.Characters.Trace
 import ExoticS4.Paper.Characters.DoubleTwistCurve
 import ExoticS4.Paper.Characters.Longitude
+import ExoticS4.Paper.Characters.QuarticFiber
 
 /-!
 # Inputs of Section 3 from algebraic geometry and finite group theory
@@ -50,6 +51,37 @@ noncomputable def jInvariant {k : Type*} [Field k] (q Q h H' : k) : RatFunc k :=
   1728 * (4 * invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 3) /
     (4 * invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 3 -
       invJ (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X ^ 2)
+
+/-- The binary quartic `F_T(U)` over the rational `T`-line (X 1236–1247). -/
+noncomputable def matchingQuartic {k : Type*} [Field k] (q Q h H' : k) :
+    TauCeti.BinaryQuartic (RatFunc k) :=
+  let q' := RatFunc.C q
+  let Q' := RatFunc.C Q
+  let h' := RatFunc.C h
+  let H'' := RatFunc.C H'
+  ![a₄ q' Q' h' H'' RatFunc.X, a₃ q' Q' h' H'' RatFunc.X, a₂ q' Q' h' H'' RatFunc.X,
+    a₁ q' Q' h' H'' RatFunc.X, a₀ q' Q' h' H'' RatFunc.X]
+
+/-- Degree 36 of the matching `j`-function implies nonsingularity of its generic binary
+quartic (X 1246–1252). -/
+theorem matchingQuartic_disc_ne_zero {k : Type*} [Field k] {q Q h H' : k}
+    (hdeg : max (jInvariant q Q h H').num.natDegree (jInvariant q Q h H').denom.natDegree = 36) :
+    (matchingQuartic q Q h H').disc ≠ 0 := by
+  intro hz
+  have hdisc := TauCeti.BinaryQuartic.disc_relation (matchingQuartic q Q h H')
+  have hI : (matchingQuartic q Q h H').invI =
+      invI (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X := rfl
+  have hJ : (matchingQuartic q Q h H').invJ =
+      invJ (RatFunc.C q) (RatFunc.C Q) (RatFunc.C h) (RatFunc.C H') RatFunc.X := by
+    simp only [TauCeti.BinaryQuartic.invJ_def, invJ, quarticJ, matchingQuartic,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.cons_val_four, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
+      Matrix.cons_val_succ]
+    ring
+  have hj : jInvariant q Q h H' = 0 := by
+    rw [hI, hJ] at hdisc
+    rw [jInvariant, ← hdisc, hz, mul_zero, div_zero]
+  simp [hj, RatFunc.num_zero, RatFunc.denom_zero] at hdeg
 
 /-- **External (Weil [39, §2]; Miranda [38, (II.5.2), (III.4.3)]; birational invariance of
 `p_g`); paper lines 1236–1255.**

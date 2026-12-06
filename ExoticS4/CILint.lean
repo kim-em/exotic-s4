@@ -1078,6 +1078,7 @@ import ExoticS4.Paper.Characters.PeripheralSpecialization
 import ExoticS4.Paper.Characters.PinPoint
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.QuadraticBranch
+import ExoticS4.Paper.Characters.QuarticFiber
 import ExoticS4.Paper.Characters.RationalSpecialization
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.ReducedPoint
