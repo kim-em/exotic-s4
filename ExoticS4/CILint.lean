@@ -46,6 +46,10 @@ import ExoticS4.Lib.Annular.EvenShift
 import ExoticS4.Lib.Annular.ExtensionConeTest
 import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.ExteriorArityComparison
+import ExoticS4.Lib.Annular.ExteriorChartHomotopies
+import ExoticS4.Lib.Annular.ExteriorConeReduction
+import ExoticS4.Lib.Annular.ExteriorMergerCone
+import ExoticS4.Lib.Annular.ExteriorSubstitutionFlag
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FoamConePair
@@ -88,6 +92,8 @@ import ExoticS4.Lib.Annular.MeridionalRefinement
 import ExoticS4.Lib.Annular.MeridionalSlabs
 import ExoticS4.Lib.Annular.MeridionalSubdivision
 import ExoticS4.Lib.Annular.MeridionalWordPlacement
+import ExoticS4.Lib.Annular.MovingApertureAction
+import ExoticS4.Lib.Annular.MovingApertureFamilies
 import ExoticS4.Lib.Annular.MovingWireReduction
 import ExoticS4.Lib.Annular.MovingWireResidueCut
 import ExoticS4.Lib.Annular.NormalFrameCollar
@@ -1813,6 +1819,7 @@ import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
 import ExoticS4.Spikes.MeridionalCylinderReading
+import ExoticS4.Spikes.MeridionalFaceTarget
 import ExoticS4.Spikes.MeridionalFoamStacks
 import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
