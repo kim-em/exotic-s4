@@ -146,6 +146,46 @@ structure OrdinaryBallSlice (β : E4 → X) (F : Filling H X o c) where
   /-- This time is suitable for an endpoint reading. -/
   nonexceptional : family.IsNonexceptional time
 
+/-- Spatial coordinates of a still, including omitted depth. The remaining
+coordinate `z 2` is movie height (F l.587–598). -/
+def ballSpatialCoordinates (z : E4) : ℝ × ℝ × ℝ := (z 0, z 1, z 3)
+
+/-- F l.589–598, 692–713. One open product tube in the chosen height
+coordinates. A tube used across a closed band extends beyond its two cuts.
+All readings using it share its spatial carrier and ordered normal equation. -/
+structure BallProductPatch where
+  /-- Padded lower and upper height bounds. -/
+  lower : ℝ
+  /-- Upper end of the open interval. -/
+  upper : ℝ
+  /-- Open spatial neighbourhood of the strands in these coordinates. -/
+  spatial : TopologicalSpace.Opens (ℝ × ℝ × ℝ)
+  /-- Reference strand carrier and full ordered equation, independent of height. -/
+  profile : SurfaceData (ℝ × ℝ × ℝ)
+
+namespace BallProductPatch
+
+/-- The ambient tube includes off-sheet points (F l.589–598). -/
+def tube (P : BallProductPatch) : TopologicalSpace.Opens E4 :=
+  ⟨{z | z 2 ∈ Ioo P.lower P.upper ∧ ballSpatialCoordinates z ∈ P.spatial},
+    (isOpen_Ioo.preimage (by fun_prop : Continuous fun z : E4 => z 2)).inter
+      (P.spatial.isOpen.preimage (by unfold ballSpatialCoordinates; fun_prop))⟩
+
+/-- F l.589–598. In the reading chart the actual carrier and its full defining
+map agree on the ambient tube with the same spatial profile at every height. -/
+def Agrees (P : BallProductPatch) (β : E4 → X) (F : SurfaceData X) : Prop :=
+  ∀ z ∈ P.tube, (β z ∈ F.carrier ↔ ballSpatialCoordinates z ∈ P.profile.carrier) ∧
+    F.f (β z) = P.profile.f (ballSpatialCoordinates z)
+
+/-- F l.589–598 and T8. The protected normal value agrees even at distinct
+heights of different represented fillings, including off-sheet offsets. -/
+theorem normal_eq_of_spatial_eq {P : BallProductPatch} {β : E4 → X} {F G : SurfaceData X}
+    (hF : P.Agrees β F) (hG : P.Agrees β G) {z w : E4} (hz : z ∈ P.tube) (hw : w ∈ P.tube)
+    (hs : ballSpatialCoordinates z = ballSpatialCoordinates w) : F.f (β z) = G.f (β w) :=
+  (hF z hz).2.trans ((congrArg P.profile.f hs).trans (hG w hw).2.symm)
+
+end BallProductPatch
+
 /-- F l.585–598. In the oriented coordinates of `chart`, take the first three
 coordinates for projection and the third for height. Thus changing the
 parametrization can change the flag even with the same ball image. The predicates
@@ -159,13 +199,15 @@ structure BallReadingContext (S : Syntax.{0, v} (Filling H X o c)) where
   collars : TopologicalSpace.Opens X
   /-- The gluing sphere has a fixed open neighbourhood throughout this choice. -/
   boundary_in_collars : chart.val '' sphere 0 1 ⊆ collars
-  /-- Required product germs, label and exterior conditions for this choice. -/
+  /-- Shared product tubes on retained protected contacts. -/
+  productPatches : Set BallProductPatch
+  /-- Additional label and exterior compatibility for this choice. -/
   compatible : Filling H X o c → Prop
   /-- Presentations adapted to the chosen flag, exterior and collars. -/
   adapted : S.Presentation → Prop
   /-- Realization of the movie on the specified ordinary slice, including its
   ordered defining germs, labelled charts, exterior and product collars. -/
-  reads : S.Presentation → (G : Filling H X o c) → OrdinaryBallSlice chart.val G → Prop
+  realizesSlice : S.Presentation → (G : Filling H X o c) → OrdinaryBallSlice chart.val G → Prop
   /-- Independently specified relative templates, with this exterior. -/
   localStep : S.Presentation → S.Presentation → Prop
 
@@ -173,16 +215,55 @@ namespace BallReadingContext
 
 variable (b : BallReadingContext S)
 
+/-- F l.587–598, 692–713. Every in-ball contact with the closed protected
+region has an open height-product neighbourhood. All the selected tubes use
+the context's profiles, including at both padded ends of a retained band. -/
+def HasProductCollars (F : Filling H X o c) : Prop :=
+  (∀ z ∈ closedBall (0 : E4) 1, b.chart.val z ∈ closure (b.collars : Set X) →
+    b.chart.val z ∈ F.surface.carrier → ∃ P ∈ b.productPatches, z ∈ P.tube) ∧
+  ∀ P ∈ b.productPatches, P.Agrees b.chart.val F.surface
+
+/-- F l.589–598 and T8. Extract an ambient germ of the ordered product
+equation at any protected contact, from the very same tube for this context. -/
+theorem exists_product_germ {F : Filling H X o c} (h : b.HasProductCollars F)
+    {z : E4} (hz : z ∈ closedBall 0 1) (hC : b.chart.val z ∈ closure (b.collars : Set X))
+    (hS : b.chart.val z ∈ F.surface.carrier) :
+    ∃ P ∈ b.productPatches, z ∈ P.tube ∧
+      F.surface.f ∘ b.chart.val =ᶠ[𝓝 z] P.profile.f ∘ ballSpatialCoordinates :=
+  let ⟨P, hP, ht⟩ := h.1 z hz hC hS
+  have hnear : ∀ᶠ w in 𝓝 z, w ∈ P.tube := P.tube.isOpen.mem_nhds ht
+  ⟨P, hP, ht, hnear.mono fun w hw => (h.2 P hP w hw).2⟩
+
+/-- F l.589–598 and T8. Variation in the normal equation between heights
+at the same spatial offset, arbitrarily near a protected contact, excludes
+a relative product even when the two end slices agree. -/
+theorem not_hasProductCollars_of_varying_normal {F : Filling H X o c} {z : E4}
+    (hz : z ∈ closedBall 0 1) (hC : b.chart.val z ∈ closure (b.collars : Set X))
+    (hS : b.chart.val z ∈ F.surface.carrier)
+    (hvar : ∀ N ∈ 𝓝 z, ∃ v ∈ N, ∃ w ∈ N, ballSpatialCoordinates v = ballSpatialCoordinates w ∧
+      F.surface.f (b.chart.val v) ≠ F.surface.f (b.chart.val w)) : ¬ b.HasProductCollars F :=
+  fun h =>
+    let ⟨P, hP, ht⟩ := h.1 z hz hC hS
+    let ⟨_, hv, _, hw, hs, hne⟩ := hvar _ (P.tube.isOpen.mem_nhds ht)
+    hne (BallProductPatch.normal_eq_of_spatial_eq (h.2 P hP) (h.2 P hP) hv hw hs)
+
+/-- The endpoint movie realizes the regular representative with its common
+height-product collar profiles (F l.589–598). -/
+def reads (m : S.Presentation) (G : Filling H X o c) (g : OrdinaryBallSlice b.chart.val G) :
+    Prop := b.HasProductCollars G ∧ b.realizesSlice m G g
+
 /-- F l.587–598. A raw endpoint must have compatible protected data and
 reach an ordinary slice in this very chart by a collar-fixed framed motion. -/
 def admissible (F : Filling H X o c) : Prop :=
-  b.compatible F ∧ ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧
-    Nonempty (OrdinaryBallSlice b.chart.val G)
+  b.compatible F ∧ b.HasProductCollars F ∧
+    ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧ b.HasProductCollars G ∧
+      Nonempty (OrdinaryBallSlice b.chart.val G)
 
 /-- F l.587–598. In a common family of permissible reading contexts, an
 open nonempty set of flags admitting one endpoint meets a dense set admitting
 the other. The same motion realizes the fragment at the selected flag. The
-openness and density hypotheses concern the full ordinary endpoint predicate. -/
+openness and density hypotheses concern full admission in this family, including
+the product patches retained in each context. -/
 theorem exists_common_reading {P : Type w} [TopologicalSpace P]
     (B : P → BallReadingContext S) {β : E4 → X} {U : Set X} {F G : Filling H X o c}
     (hFG : RelativeBallIsotopic β U F G)
@@ -198,7 +279,7 @@ theorem exists_common_reading {P : Type w} [TopologicalSpace P]
 /-- F l.585–598. Attach the movie to an actual regular representative with
 the required normalization of the raw endpoint. -/
 def representsRel (m : S.Presentation) (F : Filling H X o c) : Prop :=
-  ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧
+  b.HasProductCollars F ∧ ∃ G, RelativeBallIsotopic b.chart.val b.collars F G ∧
     ∃ g : OrdinaryBallSlice b.chart.val G, b.reads m G g
 
 /-- F l.587–601. The two represented ordinary endpoints are connected by
@@ -213,8 +294,8 @@ theorem exists_collared_comparison {m n : S.Presentation} {F G : Filling H X o c
         RealizesMotion F' G' Φ e ∧ Φ.IsCollared ∧
           (∀ t, ∀ x ∉ b.chart.val '' ball 0 1, Φ (t, x) = x) ∧
           ∀ t, ∀ x ∈ b.collars, Φ (t, x) = x :=
-  let ⟨F', hF, p, hp⟩ := hm
-  let ⟨G', hG, q, hq⟩ := hn
+  let ⟨F', hF, p, hp⟩ := hm.2
+  let ⟨G', hG, q, hq⟩ := hn.2
   ⟨F', G', p, q, hp, hq, hF.splice_endpoints hFG hG⟩
 
 /-- F l.587–601. The relative language for one reading choice. -/
