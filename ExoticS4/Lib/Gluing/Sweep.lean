@@ -28,15 +28,17 @@ namespace ExoticS4
 
 open TensorProduct
 
-variable {k : Type} [Field k]
+variable {k : Type} [Field k] {X : ClosedSmooth4} {o : X.Orientation}
+  {cut : Cut X} {T₀ : ThomModel}
 
 /-- The product of two endomorphisms of the vacuum. -/
-noncomputable def FaceTheory.vacMul (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) :
-    (F.C.Hom F.vacObj F.vacObj).V :=
+noncomputable def FaceTheory.vacMul (F : FaceTheory k o cut T₀)
+    (a b : (F.C.Hom F.vacObj F.vacObj).V) : (F.C.Hom F.vacObj F.vacObj).V :=
   (F.C.comp F.vacObj F.vacObj F.vacObj).f (a ⊗ₜ b)
 
 /-- Two endomorphisms of the vacuum differ by a coboundary. -/
-def FaceTheory.VacCohomologous (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vacObj).V) : Prop :=
+def FaceTheory.VacCohomologous (F : FaceTheory k o cut T₀)
+    (a b : (F.C.Hom F.vacObj F.vacObj).V) : Prop :=
   ∃ z, a - b = (F.C.Hom F.vacObj F.vacObj).d z
 
 /-- **Sweep operators on a face category** (nodes F.13-F.20, F.22-F.25).
@@ -72,9 +74,9 @@ def FaceTheory.VacCohomologous (F : FaceTheory k) (a b : (F.C.Hom F.vacObj F.vac
   unlifted operations on the complement of a disk; the source does not say which subsurfaces
   are meant.
 
-The words and widths are abstract: `FaceTheory.Link` does not carry the geometry of curves in
-the face, so `width` cannot be stated to be a geometric intersection number, and the structure
-does not characterise sweeps. It has a formal instance (trivial group of words, all widths
+The links carry their actual geometry. The words and their cutting tori still need a
+geometric realization for `width` to be an intersection number. The sweep contract has a
+formal instance (trivial group of words, all widths
 zero, `T = 2`, `P = 4`; review `blueprint/astra-skeleton-review-2.md`, item 1). For this
 reason there is no existence statement for `SweepTheory` on its own: sweeps are constructed
 as the field `VacuumSewing.sweeps` (construct node C8), where `VacuumSewing.torus_sweep`
@@ -83,7 +85,7 @@ and `VacuumSewing.pinned` compares the vacuum values with the pin. The formal in
 satisfies neither. Positive widths cannot be faked either: by `coeff_deg` the leading
 coefficient at a link of width `m > 0` has bidegree `(2m, -2m)`, and by `leading` it acts
 invertibly modulo smaller width. -/
-structure SweepTheory (k : Type) [Field k] (F : FaceTheory k) where
+structure SweepTheory (k : Type) [Field k] (F : FaceTheory k o cut T₀) where
   /-- The loops along which the second colour is swept: the fundamental group of the page.
   The sweeps depend on the "oriented free homotopy class" only (F l.2458), see `coeff_conj`. -/
   Word : Type

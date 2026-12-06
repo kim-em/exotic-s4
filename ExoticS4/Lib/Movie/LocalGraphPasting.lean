@@ -4,7 +4,6 @@ Bends and corner roundings in local framed charts (F l.601–605, 709–713).
 module
 
 public import ExoticS4.Lib.Movie.BallMovieAtlas
-import ExoticS4.Lib.Movie.BallChartMotion
 public import ExoticS4.Lib.Movie.GraphRounding
 public import ExoticS4.Lib.Movie.Germs
 public import ExoticS4.Lib.Movie.Motion
@@ -294,6 +293,126 @@ theorem exists_local_framedBendChart (F : Filling H X o c)
       fun h => ((hlocal _ hy.1).2 (hframe.trans h)).resolve_right hoff⟩,
     hframe, congrArg (fun p : D => p.1.2) hcoords, congrArg Prod.snd hcoords⟩
 
+/-- A diffeotopy supported inside an open chart restricts to that chart. -/
+theorem exists_diffeotopy_restrictOpen
+    {E B M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace B]
+    {I : ModelWithCorners ℝ E B} [TopologicalSpace M] [ChartedSpace B M] (Λ : Diffeotopy I ∞ M)
+    (U : TopologicalSpace.Opens M) {K : Set M} (hKU : K ⊆ U)
+    (hfix : ∀ t z, z ∉ K → Λ (t, z) = z) :
+    ∃ ΛU : Diffeotopy I ∞ U, ∀ t z, (ΛU (t, z) : M) = Λ (t, (z : M)) := by
+  have hmap (t : unitInterval) (z : U) : Λ (t, (z : M)) ∈ U := by
+    by_contra hn
+    have hsame := hfix t (Λ (t, (z : M))) (fun hk => hn (hKU hk))
+    have he := congrArg (fun y => Λ.symm (t, y)) hsame
+    rw [Λ.symm_apply_mk_apply, Λ.symm_apply_mk_apply] at he
+    exact hn (he.symm ▸ z.property)
+  have hmapInv (t : unitInterval) (z : U) : Λ.symm (t, (z : M)) ∈ U := by
+    by_contra hn
+    have hsame := hfix t (Λ.symm (t, (z : M))) (fun hk => hn (hKU hk))
+    rw [Λ.apply_mk_symm_apply] at hsame
+    exact hn (hsame ▸ z.property)
+  let w (p : unitInterval × U) : unitInterval × M := (p.1, p.2.val)
+  have hw : ContMDiff ((𝓡∂ 1).prod I) ((𝓡∂ 1).prod I) ∞ w :=
+    contMDiff_fst.prodMk (contMDiff_subtypeVal.comp contMDiff_snd)
+  let φ (p : unitInterval × U) : U := ⟨Λ (w p), hmap p.1 p.2⟩
+  let ψ (p : unitInterval × U) : U := ⟨Λ.symm (w p), hmapInv p.1 p.2⟩
+  have hφ : ContMDiff ((𝓡∂ 1).prod I) I ∞ φ :=
+    (ContMDiff.subtypeVal_comp_iff U _).mp (Λ.contMDiff.comp hw)
+  have hψ : ContMDiff ((𝓡∂ 1).prod I) I ∞ ψ :=
+    (ContMDiff.subtypeVal_comp_iff U _).mp (Λ.symm.contMDiff.comp hw)
+  let d : (unitInterval × U) ≃ₘ^∞⟮(𝓡∂ 1).prod I, (𝓡∂ 1).prod I⟯ (unitInterval × U) :=
+    { toEquiv := ⟨fun p => (p.1, φ p), fun p => (p.1, ψ p),
+        fun p => Prod.ext rfl (Subtype.ext (Λ.symm_apply_mk_apply p.1 (p.2 : M))),
+        fun p => Prod.ext rfl (Subtype.ext (Λ.apply_mk_symm_apply p.1 (p.2 : M)))⟩
+      contMDiff_toFun := contMDiff_fst.prodMk hφ
+      contMDiff_invFun := contMDiff_fst.prodMk hψ }
+  exact ⟨⟨d, fun _ => rfl, fun z => Subtype.ext (Λ.apply_zero (z : M))⟩, fun _ _ => rfl⟩
+
+section ProductGraph
+
+variable {E B : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace B] {I : ModelWithCorners ℝ E B}
+  [TopologicalSpace M] [ChartedSpace B M] [T2Space M] [IsManifold I ∞ M] [I.Boundaryless]
+
+local notation "Jp" => ModelWithCorners.prod I 𝓘(ℝ, ℝ)
+
+/-- F l.601–605, 709–713: the graph comparison extends along the inverse of
+a framed chart on an open subset of the model. The two sides, full framing,
+and original labeled input charts are carried by the same motion. -/
+theorem exists_productGraphPasting (F : Filling H X o c) (U : TopologicalSpace.Opens (M × ℝ))
+    (χ : U → X) (hχ : IsLocalDiffeomorph Jp (𝓡 4) ∞ χ) (hopen : IsOpenEmbedding χ)
+    (profile : SurfaceData M)
+    (hchart : ∀ z : U, (χ z ∈ F.surface.carrier ↔ z.val.1 ∈ profile.carrier) ∧
+      F.surface.f (χ z) = profile.f z.val.1)
+    (f g : M → ℝ) (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) (hg : ContMDiff I 𝓘(ℝ, ℝ) ∞ g)
+    {A : Set M} (hA : IsCompact A) (heq : EqOn f g Aᶜ)
+    (htrack : ∀ (t : unitInterval) z, z ∈ A → (z, f z + (t : ℝ) * (g z - f z)) ∈ U)
+    (hballs : ∀ i, Disjoint (F.chart i '' closedBall (0 : E4) 1) (range χ)) :
+    ∃ Φ : Diffeotopy (𝓡 4) ∞ X,
+      (∀ t y, y ∉ range χ → Φ (t, y) = y) ∧
+      (∀ (t : unitInterval) z (hz : z ∈ A),
+        Φ (t, χ ⟨(z, f z), by simpa using htrack 0 z hz⟩) =
+          χ ⟨(z, f z + (t : ℝ) * (g z - f z)), htrack t z hz⟩) ∧
+      (∀ z : U, ∃ w : U, Φ.final (χ z) = χ w ∧ w.val.1 = z.val.1 ∧
+        (g w.val.1 ≤ w.val.2 ↔ f z.val.1 ≤ z.val.2) ∧
+        (w.val.2 ≤ g w.val.1 ↔ z.val.2 ≤ f z.val.1)) ∧
+      F.Isotopic (move F Φ) ∧ (move F Φ).surface = F.surface ∧
+      (∀ i, (move F Φ).tag i = F.tag i) ∧
+      ∀ i, (move F Φ).chart i =ᶠ[𝓝ˢ (closedBall (0 : E4) 1)] F.chart i := by
+  obtain ⟨Λ, K, hK, hKU, hΛ, hbase, hgraphs⟩ :=
+    exists_supportedProductGraphInterpolation f g hf hg hA heq U.isOpen
+      (fun t ht z hz => htrack ⟨t, ht⟩ z hz)
+  obtain ⟨ΛU, hΛU⟩ := exists_diffeotopy_restrictOpen Λ U hKU hΛ
+  let KU : Set U := (Subtype.val : U → (M × ℝ)) ⁻¹' K
+  have hKUcompact : IsCompact KU := IsEmbedding.subtypeVal.isCompact_iff.mpr (by
+    change IsCompact (Subtype.val '' ((Subtype.val : U → (M × ℝ)) ⁻¹' K))
+    rw [image_preimage_eq_inter_range, show range (Subtype.val : U → (M × ℝ)) = (U : Set (M × ℝ))
+      from Subtype.range_coe, inter_eq_left.mpr hKU]
+    exact hK)
+  obtain ⟨Φ, hΦ, hfix⟩ := Diffeotopy.exists_extend_of_isCompact hχ hopen ΛU hKUcompact
+    (fun t z hz => Subtype.ext ((hΛU t z).trans (hΛ t z hz)))
+  have hfixU : ∀ t y, y ∉ range χ → Φ (t, y) = y :=
+    fun t y hy => hfix t y fun h => hy (image_subset_range _ _ h)
+  have hbaseU (t : unitInterval) (z : U) : (ΛU (t, z) : (M × ℝ)).1 = z.val.1 :=
+    (congrArg Prod.fst (hΛU t z)).trans (hbase t z)
+  have hkeep y : F.surface.f (Φ.final y) = F.surface.f y ∧
+      (Φ.final y ∈ F.surface.carrier ↔ y ∈ F.surface.carrier) := by
+    by_cases hy : y ∈ range χ
+    · obtain ⟨z, rfl⟩ := hy
+      rw [Diffeotopy.final_apply, hΦ]
+      have hb := hbaseU 1 z
+      exact ⟨(hchart (ΛU (1, z))).2.trans ((congrArg profile.f hb).trans (hchart z).2.symm),
+        (hchart (ΛU (1, z))).1.trans ((congrArg (· ∈ profile.carrier) hb).to_iff.trans
+          (hchart z).1.symm)⟩
+    · simp only [Diffeotopy.final_apply, hfixU _ _ hy, and_self]
+  have hcarrier : Φ.final '' F.surface.carrier = F.surface.carrier :=
+    Set.ext fun y => ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ (hkeep x).2.mpr hx,
+      fun hy => ⟨Φ.final.symm y, (hkeep _).2.mp ((Φ.final.apply_symm_apply y).symm ▸ hy),
+        Φ.final.apply_symm_apply y⟩⟩
+  have hnormal : F.surface.f ∘ Φ.final.toEquiv.symm = F.surface.f :=
+    funext fun y => ((hkeep (Φ.final.symm y)).1).symm.trans
+      (congrArg F.surface.f (Φ.final.apply_symm_apply y))
+  have hsurface : (move F Φ).surface = F.surface := congrArg₂ SurfaceData.mk hcarrier hnormal
+  have hfinal z : Λ.final (z, f z) = (z, g z) := by
+    rw [Diffeotopy.final_apply, hgraphs, Set.Icc.coe_one, one_mul, add_comm (f z), sub_add_cancel]
+  refine ⟨Φ, hfixU, fun t z hz => (hΦ t _).trans (congrArg χ (Subtype.ext
+      ((hΛU t _).trans (hgraphs t z)))), ?_, isotopic_move F Φ, hsurface,
+    move_tag F Φ, fun i => eventually_nhdsSet_iff_forall.mpr (fun y hy => ?_)⟩
+  · intro z
+    refine ⟨ΛU (1, z), (Diffeotopy.final_apply Φ _).trans (hΦ 1 z), hbaseU 1 z, ?_⟩
+    simpa only [Diffeotopy.final_apply, hΛU 1 z] using
+      productGraphSides_of_ambientInterpolation Λ f g hbase hfinal (z : (M × ℝ))
+  · obtain ⟨V, -, hV, -, hlocal⟩ := F.isBallChart i
+    have hclosed := (hKUcompact.image hχ.contMDiff.continuous).isClosed
+    have hout : F.chart i y ∉ χ '' KU := fun h =>
+      Set.disjoint_left.mp (hballs i) (mem_image_of_mem _ hy) (image_subset_range _ _ h)
+    have hnear : ∀ᶠ u in 𝓝 y, F.chart i u ∉ χ '' KU :=
+      ((hlocal y (hV hy)).1.contMDiffAt.continuousAt.eventually
+        (hclosed.isOpen_compl.mem_nhds hout))
+    exact hnear.mono fun u hu => (Diffeotopy.final_apply Φ _).trans (hfix 1 _ hu)
+
+end ProductGraph
+
 /-- F l.601–605, 709–713: the graph comparison extends along the inverse of
 a framed chart on an open subset of the model. The two sides, full framing,
 and original labeled input charts are carried by the same motion. -/
@@ -316,56 +435,11 @@ theorem exists_localGraphPasting (F : Filling H X o c) (U : TopologicalSpace.Ope
       F.Isotopic (move F Φ) ∧ (move F Φ).surface = F.surface ∧
       (∀ i, (move F Φ).tag i = F.tag i) ∧
       ∀ i, (move F Φ).chart i =ᶠ[𝓝ˢ (closedBall (0 : E4) 1)] F.chart i := by
-  obtain ⟨Λ, K, hK, hKU, hΛ, hbase, hgraphs⟩ :=
-    exists_supportedGraphInterpolation f g hf hg hA heq U.isOpen
-      (fun t ht z hz => htrack ⟨t, ht⟩ z hz)
-  obtain ⟨ΛU, hΛU⟩ := exists_diffeotopy_restrictOpen Λ U hKU hΛ
-  let KU : Set U := (Subtype.val : U → D) ⁻¹' K
-  have hKUcompact : IsCompact KU := IsEmbedding.subtypeVal.isCompact_iff.mpr (by
-    change IsCompact (Subtype.val '' ((Subtype.val : U → D) ⁻¹' K))
-    rw [image_preimage_eq_inter_range, show range (Subtype.val : U → D) = (U : Set D)
-      from Subtype.range_coe, inter_eq_left.mpr hKU]
-    exact hK)
-  obtain ⟨Φ, hΦ, hfix⟩ := Diffeotopy.exists_extend_of_isCompact hχ hopen ΛU hKUcompact
-    (fun t z hz => Subtype.ext ((hΛU t z).trans (hΛ t z hz)))
-  have hfixU : ∀ t y, y ∉ range χ → Φ (t, y) = y :=
-    fun t y hy => hfix t y fun h => hy (image_subset_range _ _ h)
-  have hbaseU (t : unitInterval) (z : U) : (ΛU (t, z) : D).1 = z.val.1 :=
-    (congrArg Prod.fst (hΛU t z)).trans (hbase t z)
-  have hkeep y : F.surface.f (Φ.final y) = F.surface.f y ∧
-      (Φ.final y ∈ F.surface.carrier ↔ y ∈ F.surface.carrier) := by
-    by_cases hy : y ∈ range χ
-    · obtain ⟨z, rfl⟩ := hy
-      rw [Diffeotopy.final_apply, hΦ]
-      have hb := congrArg Prod.fst (hbaseU 1 z)
-      exact ⟨(hchart (ΛU (1, z))).2.trans (hb.trans (hchart z).2.symm),
-        (hchart (ΛU (1, z))).1.trans ((congrArg (· = 0) hb).to_iff.trans (hchart z).1.symm)⟩
-    · simp only [Diffeotopy.final_apply, hfixU _ _ hy, and_self]
-  have hcarrier : Φ.final '' F.surface.carrier = F.surface.carrier :=
-    Set.ext fun y => ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ (hkeep x).2.mpr hx,
-      fun hy => ⟨Φ.final.symm y, (hkeep _).2.mp ((Φ.final.apply_symm_apply y).symm ▸ hy),
-        Φ.final.apply_symm_apply y⟩⟩
-  have hnormal : F.surface.f ∘ Φ.final.toEquiv.symm = F.surface.f :=
-    funext fun y => ((hkeep (Φ.final.symm y)).1).symm.trans
-      (congrArg F.surface.f (Φ.final.apply_symm_apply y))
-  have hsurface : (move F Φ).surface = F.surface := congrArg₂ SurfaceData.mk hcarrier hnormal
-  have hfinal z : Λ.final (z, f z) = (z, g z) := by
-    rw [Diffeotopy.final_apply, hgraphs, Set.Icc.coe_one, one_mul, add_comm (f z), sub_add_cancel]
-  refine ⟨Φ, hfixU, fun t z hz => (hΦ t _).trans (congrArg χ (Subtype.ext
-      ((hΛU t _).trans (hgraphs t z)))), ?_, isotopic_move F Φ, hsurface,
-    move_tag F Φ, fun i => eventually_nhdsSet_iff_forall.mpr (fun y hy => ?_)⟩
-  · intro z
-    refine ⟨ΛU (1, z), (Diffeotopy.final_apply Φ _).trans (hΦ 1 z), hbaseU 1 z, ?_⟩
-    simpa only [Diffeotopy.final_apply, hΛU 1 z] using
-      graphSides_of_ambientInterpolation Λ f g hbase hfinal (z : D)
-  · obtain ⟨V, -, hV, -, hlocal⟩ := F.isBallChart i
-    have hclosed := (hKUcompact.image hχ.contMDiff.continuous).isClosed
-    have hout : F.chart i y ∉ χ '' KU := fun h =>
-      Set.disjoint_left.mp (hballs i) (mem_image_of_mem _ hy) (image_subset_range _ _ h)
-    have hnear : ∀ᶠ u in 𝓝 y, F.chart i u ∉ χ '' KU :=
-      ((hlocal y (hV hy)).1.contMDiffAt.continuousAt.eventually
-        (hclosed.isOpen_compl.mem_nhds hout))
-    exact hnear.mono fun u hu => (Diffeotopy.final_apply Φ _).trans (hfix 1 _ hu)
+  revert χ
+  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+  intro χ hχ hopen hchart hballs
+  exact exists_productGraphPasting F U χ hχ hopen ⟨{p | p.1 = 0}, Prod.fst⟩
+    hchart f g hf.contMDiff hg.contMDiff hA heq htrack hballs
 
 /-- F l.601–605, 709–713: compare two independently supplied local graph
 profiles on their compact region of disagreement. The full comparison is
