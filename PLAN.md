@@ -912,7 +912,6 @@ The algebraic C11 comparisons in [U12](blueprint/spikes/U12.md) are at TRL 5. Th
 | G.4 | handles X l.297-300 | none | | | | F.26 | | not needed |
 | G.5 | embeddings X l.301-306 | none | | | | | | not needed |
 | MAIN | | `exists_exotic_sphere`, `smooth_poincare_dimension_four_false` | `Main.lean` | T | S | C3, C6-C11, I.11, G.3b | done (conditional assembly) | `Type` (universe 0); [U17](blueprint/spikes/U17.md) tracks the admitted joint input |
-| MAIN.audit.circle | Review the external tubular collar for X 1619–1624 | `blueprint/difftop-review.md` | review | S | #1102 | in-progress (difftop-rev3) | Check the exact Lean statement, source and reuse. |
 | MAIN.audit | The headline admission and construction-obligation map | `blueprint/admissions.md`, `scripts/` | D | S | MAIN | in-progress (U17: admission map) | Audit the actual kernel dependencies and the interfaces behind the joint witness. |
 
 ## 4. Places where no faithful statement could be made
