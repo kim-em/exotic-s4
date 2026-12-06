@@ -1,6 +1,7 @@
 import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Characters.Generic
 import ExoticS4.Paper.Characters.PrimePairFamily
+import ExoticS4.Paper.SelectedTail
 import ExoticS4.Spikes.LinkGram
 
 /-!
@@ -75,6 +76,11 @@ theorem residue_periodic {p q : ℕ} (hp : p ≡ 7 [MOD 40]) (hq : q ≡ 13 [MOD
   exact ⟨SL2.zpow_eq_zpow_of_modEq periods.1 (by simpa using two_mul_modEq hp (-1)),
     SL2.zpow_eq_zpow_of_modEq periods.2 (by simpa using two_mul_modEq hq (-1))⟩
 
+/-- The candidate characteristic passes the period, rational ground-field and
+single-recipient size checks (X l.1355–1363, M l.570–574 and 807–812). -/
+theorem mod41_arithmetic :
+    Nat.Prime 41 ∧ Odd 41 ∧ Nat.Coprime 41 (40 * 42) ∧ 1 < 41 ∧ 32 < 41 := by decide
+
 /-- Arbitrarily large prime pairs with the two verified periods and arbitrary required
 powers of 41 in `p - 1` and `q - 1` (X 1330–1331, 1359–1363). -/
 theorem exists_periodic_pair (i N : ℕ) :
@@ -91,6 +97,64 @@ The arithmetic sequence exists unconditionally. M l.1637–1651 also requires
 the disk, sweep, seed and packet hypotheses at 41. -/
 noncomputable def periodicFamily : PrimePairFamily 41 40 42 7 13 :=
   PrimePairFamily.ofUnboundedPairs exists_periodic_pair
+
+/-- An arithmetic family on the same residue branches starting with the labeled fixed
+pair, in the order bar 03, bar 12 (X l.1330–1331, 1359–1363). -/
+noncomputable def detectionFamily : PrimePairFamily 41 40 42 7 13 :=
+  PrimePairFamily.ofFirstPair (p := DetectionPrimes.bar03) (q := DetectionPrimes.bar12)
+    (by decide) DetectionPrimes.admissible.2.2.2.2 DetectionPrimes.admissible.1
+    DetectionPrimes.admissible.2.1 DetectionPrimes.periodic.1 DetectionPrimes.periodic.2
+    (by decide) (by decide) exists_periodic_pair
+
+/-- The fixed pair occurs at the first index of `detectionFamily` with its bar labels intact. -/
+theorem detectionFamily_first :
+    detectionFamily.left 0 = DetectionPrimes.bar03 ∧
+      detectionFamily.right 0 = DetectionPrimes.bar12 :=
+  ⟨rfl, rfl⟩
+
+/-- The fixed pair can only appear at paper index 1 or 2 in any mod-41 family
+(X l.1330–1331). -/
+theorem detection_index_lt_two (P : PrimePairFamily 41 40 42 7 13) {i : ℕ}
+    (h : P.left i = DetectionPrimes.bar03) : i < 2 := by
+  by_contra! hi
+  have hdiv := (pow_dvd_pow 41 (show 3 ≤ i + 1 by omega)).trans (P.power_left i)
+  exact (by decide : ¬ 41 ^ 3 ∣ DetectionPrimes.bar03 - 1) (h ▸ hdiv)
+
+/-- An initial deletion from `detectionFamily` retains the fixed pair exactly when
+nothing is deleted (X l.1415–1417). -/
+theorem detectionFamily_tail_iff (N : ℕ) :
+    (∃ i, (detectionFamily.tail N).left i = DetectionPrimes.bar03 ∧
+      (detectionFamily.tail N).right i = DetectionPrimes.bar12) ↔ N = 0 := by
+  constructor
+  · rintro ⟨i, h, _⟩
+    by_contra! hN
+    have hlt := detectionFamily.max_lt_later_min (i := 0) (j := N + i) (by omega)
+    exact (ne_of_lt <| ((le_max_left ..).trans_lt hlt).trans_le (min_le_left ..))
+      (detectionFamily_first.1.trans h.symm)
+  · rintro rfl
+    exact ⟨0, detectionFamily_first⟩
+
+/-- Exact third-power failure and second-power success for all four signed twists
+of the ordered fixed pair (M l.1675–1678). -/
+theorem detection_twist_divisibility :
+    let m := ((DetectionPrimes.bar03 - 1) / 2 : ℕ)
+    let n := ((DetectionPrimes.bar12 - 1) / 2 : ℕ)
+    let exponents := [(m : ℤ), -4 * (m : ℤ), (n : ℤ), -4 * (n : ℤ)]
+    ∀ z ∈ exponents, (41 : ℤ) ^ 2 ∣ z ∧ ¬ (41 : ℤ) ^ 3 ∣ z := by decide +kernel
+
+/-- After the computed initial deletion all four signed twist exponents are
+multiples of a 41-power at least `d` (M l.1671–1678). -/
+theorem cutoff41_dvd_twists (P : PrimePairFamily 41 40 42 7 13) {d i : ℕ}
+    (h : SelectedTail.cutoff41 d ≤ i) :
+    let e := ((41 ^ Nat.clog 41 d : ℕ) : ℤ)
+    let m := (((P.left i - 1) / 2 : ℕ) : ℤ)
+    let n := (((P.right i - 1) / 2 : ℕ) : ℤ)
+    d ≤ 41 ^ Nat.clog 41 d ∧ e ∣ m ∧ e ∣ -4 * m ∧ e ∣ n ∧ e ∣ -4 * n :=
+  have ⟨hm, hn⟩ := P.pow_dvd_twists (by decide : Odd 41) h
+  have hm' := Int.natCast_dvd_natCast.mpr hm
+  have hn' := Int.natCast_dvd_natCast.mpr hn
+  ⟨Nat.le_pow_clog (by decide) d, hm', dvd_mul_of_dvd_right hm' _, hn',
+    dvd_mul_of_dvd_right hn' _⟩
 
 /-- The two signed filling powers on every member of the sequence agree with the
 reference powers at the same residue points (X l.1364–1376). -/
