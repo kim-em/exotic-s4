@@ -1,4 +1,4 @@
-VERDICT: PASS for the common-surface model, compact parameter stability, cutoff-relative regular-cut functions, and reassociation of caps cut from a common actual filling. Prescribed-level relative selection is proved when the retained contacts have full height-product germs, with pointwise ball clearing for actual fillings. Reassociation of independently rounded presentations remains open.
+VERDICT: REPAIRED for the marked sphere disk birth; partial for independently rounded three-cap fillings. See [the marked calculation](#moving-the-disk-birth-from-one-bank-to-the-other).
 
 # GM.6b: the common surface before pairwise pasting
 
@@ -384,10 +384,8 @@ such as a two-torus. Use a rounding with a straight open segment on one
 interface, away from the common surface, the other interfaces and the
 protected exterior. In local affine coordinates ((x,y,z,w)), let ((x,y))
 be the base and ((z,w)) the normal plane. Use the segment (z=-2).
-Replace the rounding there by the graph (z=-2+2
-ho(w)), where (
-ho)
-is a smooth cutoff equal to one for (|w|le 2) and zero near the ends of
+Replace the rounding there by the graph $z=-2+2\rho(w)$, where $\rho$
+is a smooth cutoff equal to one for $|w|\le 2$ and zero near the ends of
 the straight segment. Perform this change on the same normal fibers over
 the closed surface. The support in the normal disk can lie in an arbitrarily
 small rectangle disjoint from the three-cap core and the other interface:
@@ -399,19 +397,18 @@ extends the example to the three caps.
 
 In the coordinate box take the only sheet of the filling to be the
 two-sphere
-[
-   w=0,qquad x^2+y^2+z^2=1 .
-]
+$$
+   w=0,\qquad x^2+y^2+z^2=1.
+$$
 The box contains the whole sphere, and no sheet meets the ends or the
 common surface. The ordered defining map is
 ((w,x^2+y^2+z^2-1)); its differential has rank two along the sphere.
 The first rounded cut misses the sheet. The second cuts out the equator
 (w=z=0, x^2+y^2=1). At the equator its height differential (dz) is
 independent of the two framing differentials (dw) and
-(2x,dx+2y,dy). Both rounded ends are therefore transverse, including
+$2x\,dx+2y\,dy$. Both rounded ends are therefore transverse, including
 the vacuous first end. They admit framed collars at their own contacts.
-Along the interpolation (z=-2+2s
-ho(w)), the first failure of
+Along the interpolation $z=-2+2s\rho(w)$, the first failure of
 transversality is at (s=1/2), at the south pole; immediately afterwards
 a circle is present.
 
@@ -434,3 +431,84 @@ the cylinder used in F 692–698. For the latter approach, the overlap
 cylinder must be allowed to have Morse events. At a moving external
 boundary it must also record the band and its reflected mate
 (F 702–706).
+
+## Moving the disk birth from one bank to the other
+
+VERDICT: REPAIRED for the first-face sphere of PR 588, by the marked
+cylinder relation in F 692–698. Its undotted evaluation difference is
+zero. The once-dotted test has the same difference and a nonzero common
+contraction. Unrestricted independent three-cap rounding remains open.
+
+1. **Zigzag test.** Intersect both closed banks with the fixed sheet. A
+   supported comparison carrying the two banks induces a bijection of the
+   resulting cut tangles, as does its inverse. Compose along any finite
+   zigzag. Starting with the empty tangle, every vertex still has the
+   empty tangle. The equator at the last vertex excludes this repair.
+2. **Disk-birth test.** Keep the coorientation of increasing $z$ and
+   take $0\leq\rho\leq1$. On the entire sphere $w=0$ the normalized
+   cut height is $-2+2s$. It passes the south pole at $s=1/2$. The
+   lower hemisphere is an ordinary disk from the empty link $a$ to the
+   equator $b$. Write its marked foam as $u:a\to b$ and the upper
+   hemisphere as $v:b\to c$, absorbing the quantum shifts into $a,c$.
+   There are no external ends, input balls, or Koszul permutations of
+   labels. On the sheet the sphere misses the taper of $\rho$. One may
+   take a box containing the whole sphere inside the straight patch,
+   and continue the two levels as parallel levels on this box. The
+   spectator complement is empty of sheet. Thus the possible collapse
+   of the strip where the two original profiles coincide contributes
+   no local foam. No diffeomorphism assertion about that collapsed strip
+   is needed for this calculation.
+
+   The low cut gives $[v\circ u\mid 1_a]_a$. The equatorial cut gives
+   $[v\mid u]_b$. Their difference (equatorial minus low) is exactly
+   $d(v[u]1_a)$ with the suspension sign of the two-sided bar.
+   This holds before either product cap is contracted, so it continues
+   to hold after a compatible exterior placement. The disk is a map
+   between different objects. A movie move between presentations fixes
+   its ends and cannot identify the disk with an identity. The comparison
+   is dinaturality for that map. At the level of F 607–609 the needed input
+   is precisely the ordinary cap action on the intervening cylinder and
+   its reflected reading. No MM7 or MM13 cancellation is used.
+
+   For the empty web (or with a spectator web $X$), $u$ is the ordinary
+   cup and $v$ the ordinary cap. Their composite vanishes by the
+   undotted sphere relation. If one places a dot in the upper open
+   hemisphere, use the same cup and the dotted cap in both readings.
+   Their composite is the identity of the shifted spectator. The dot
+   test distinguishes equality from simply killing both configurations.
+   The two undotted disks have degree $(0,-1)$ each, the dot adds
+   $(0,2)$, and the endpoint shift here is zero. For a different normal
+   convention the signed dotted contraction is
+   $(-1)^{p_u+p_v+d}\operatorname{proj}_X$, where $d$ is one for the
+   dual dot. Both cuts use the *same* transported phases.
+   [Signed sphere formula](../../ExoticS4/Lib/Gl2/Tangle/SweepAround/OrientationDictionary.lean)
+   · [Local signed Morse check](../../ExoticS4/Lib/Gl2/Tangle/Movie/R10LeftEvents.lean)
+   · [Bar calculation on the actual foams](../../ExoticS4/Spikes/RoundingBirth.lean)
+
+3. **Restriction test.** F 197–202 and Theorem 1.1 (237–241) specify
+   product collars, and 276–286 and 711–713 fix the decomposition. For
+   a construction that chooses its own roundings after making the
+   filling jointly transverse, choose the compact common-corner collar,
+   take nested normal disks inside it, and round the common restrictions
+   there. The collar reads the complete framing near the sheet. A closed
+   component disjoint from the core can be excluded by shrinking. The
+   common-extension reassociation and supported graph comparisons apply
+   with their stated seam and support hypotheses. The theorem also
+   asserts naturality for ordinary boundary cylinders and the
+   length-zero formula on an actual transverse filling. Its proof compares
+   different transverse positions (692–706, 709–710). The product collar
+   of the *ambient* cut alone gives no bound tying an independently
+   prescribed rounding to this filling-adapted radius. Restricting the
+   construction to the chosen small roundings does not prove this
+   comparison for other positions.
+
+**Remaining obligation.** The concrete calculation realizes the local
+foam marking in the product kernels. For arbitrary caps, the bar relation
+is already proved for all module classes. To use it on two actual
+roundings one must identify the two bank marks with the two module
+actions on a *single* marked strip, including the reflected side band if
+there are external ends. The fields of `MarkedCutCaps` give functions on
+banks and lift matches. They impose no such action law by themselves.
+For several seams these identifications must also respect the seam
+already contracted. F 601–605 and 709–713 compress these steps. The
+example supplies no unequal evaluations for the stated theorem.
