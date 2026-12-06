@@ -123,17 +123,30 @@ theorem splitCoefficient_swap :
     (transport_tprod (fun _ => -3) ℚ (fun _ => OddLine) (Equiv.refl (Fin 2))
       (Equiv.swap 0 1) (fun _ => trefoilLine.symm 1))
 
-/-- No filling with two enumerated balls in the current interface can read the two
+/-- No filling with two enumerated balls with unsigned reindex invariance can read the two
 ordered split coefficients of F l.203–209 at a fixed output. The argument uses
-only the identity diffeotopy and the displayed diagram homology line. -/
+the raw unsigned reindex equality from the old interface. -/
 theorem no_unsigned_split_reading (A : LasagnaAlgebra ℚ) {ℓ : FramedLink}
-    (F : BallFilling A.H ℓ) (a : Fin 2 ≃ Fin F.n) (read : A.H ℓ →ₗ[ℚ] ℚ) :
+    (F : BallFilling A.H ℓ) (a : Fin 2 ≃ Fin F.n) (read : A.H ℓ →ₗ[ℚ] ℚ)
+    (unsigned : A.ev (F.reindex a) = A.ev (F.reindex ((Equiv.swap 0 1).trans a))) :
     ¬ (read (A.ev (F.reindex a)) = splitCoefficient splitClass ∧
       read (A.ev (F.reindex ((Equiv.swap 0 1).trans a))) =
         splitCoefficient (transport (fun _ => -3) ℚ (fun _ => OddLine)
           (Equiv.refl (Fin 2)) (Equiv.swap 0 1) splitClass)) := by
-  rw [A.ev_reindex, A.ev_reindex, splitCoefficient_splitClass, splitCoefficient_swap]
+  rw [unsigned, splitCoefficient_splitClass, splitCoefficient_swap]
   exact fun ⟨h₁, h₂⟩ => (by decide : (1 : ℚ) ≠ -1) (h₁.symm.trans h₂)
+
+/-- The migrated evaluator gives opposite raw values on the two odd-input orders
+(F l.203–209, 1281–1283). -/
+theorem ev_two_odd_swap (A : LasagnaAlgebra ℚ) {ℓ : FramedLink}
+    (F : BallFilling A.H ℓ) (a : Fin 2 ≃ Fin F.n)
+    (odd : ∀ j, F.label (a j) ∈ A.grade (F.link (a j)) (-3)) :
+    A.ev ((F.reindex a).reindex (Equiv.swap (0 : Fin 2) (1 : Fin 2))) = -A.ev (F.reindex a) := by
+  have h := A.ev_reindex (F.reindex a) (Equiv.swap (0 : Fin 2) (1 : Fin 2)) (fun _ => -3)
+    (fun j => odd (Equiv.swap (0 : Fin 2) (1 : Fin 2) j))
+  change A.ev _ =
+    ((sign (fun _ : Fin 2 => -3) (Equiv.refl _) (Equiv.swap 0 1) : ℤ) : ℚ) • A.ev _ at h
+  simpa [two_odd_sign] using h
 
 /-- The degree-zero unknot input in native quantum degree +1 (undotted generator). -/
 noncomputable abbrev UnknotLine :=

@@ -54,7 +54,8 @@ theorem mem_bank_iff (h : F.TransverseAt cut) (i : Fin F.n) (side : Cut.Side)
   let B := closedBall (0 : E4) 1
   let g : E4 → ℝ := cut.f ∘ F.chart i
   have hB : IsPreconnected B := (convex_closedBall (0 : E4) 1).isPreconnected
-  have hg : ContinuousOn g B := cut.smooth.continuous.comp_continuousOn (F.isBallChart i).continuousOn
+  have hg : ContinuousOn g B :=
+    cut.smooth.continuous.comp_continuousOn (F.isBallChart i).continuousOn
   have h0 : (0 : E4) ∈ B := mem_closedBall_self zero_le_one
   have hn : (0 : ℝ) ∉ g '' B := fun ⟨z, hz, hgz⟩ =>
     Set.disjoint_left.mp (h.balls_clear i) (Set.mem_image_of_mem _ hz) hgz
@@ -183,5 +184,12 @@ def moveLift {T : ThomModel} {F : Filling H X o c}
         fun ⟨_, hy, hxy⟩ => show Φ.final.symm x ∈ F.surface.carrier from
           (Φ.final.symm_apply_eq.mpr hxy.symm).symm ▸ hy⟩
   h ▸ L.pullback (moveExterior F Φ)
+
+/-- An ambient motion carries the ball enumeration in order, so its signed
+isotopy coefficient is one (F l.203–207, 587–601). -/
+theorem signedIsotopy_move {k : Type} [CommRing k] (A : LasagnaAlgebra k)
+    (F : Filling A.H X o c) (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X) :
+    F.SignedIsotopy A.grade (move F Φ) 1 :=
+  .ordered (realizesMotion_move F Φ) strictMono_id
 
 end ExoticS4.Movie
