@@ -647,6 +647,7 @@ import ExoticS4.Lib.Homological.DGCat.RelativeConeComparison
 import ExoticS4.Lib.Homological.DGCat.RelativeRemainderBound
 import ExoticS4.Lib.Homological.DGCat.RelativeSkeleta
 import ExoticS4.Lib.Homological.DGCat.RelativeSkeletonLayers
+import ExoticS4.Lib.Homological.DGCat.RelativeStringClasses
 import ExoticS4.Lib.Homological.DGCat.RelativeTermCohomology
 import ExoticS4.Lib.Homological.DGCat.RestrictionBound
 import ExoticS4.Lib.Homological.DGCat.RightBarCone
@@ -661,7 +662,10 @@ import ExoticS4.Lib.Homological.DGCat.WidthCompletedHom
 import ExoticS4.Lib.Homological.DGCat.WidthCounit
 import ExoticS4.Lib.Homological.DGCat.WidthDiagonal
 import ExoticS4.Lib.Homological.DGCat.WidthKanSewing
+import ExoticS4.Lib.Homological.DGCat.WidthLocalizing
 import ExoticS4.Lib.Homological.DGCat.WidthPairing
+import ExoticS4.Lib.Homological.DGCat.WidthProductBar
+import ExoticS4.Lib.Homological.DGCat.WidthProductBarLast
 import ExoticS4.Lib.Homological.DGCat.WidthQuotientDiagonal
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
@@ -1765,9 +1769,12 @@ import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
 import ExoticS4.Paper.SewingWidth
+import ExoticS4.Paper.SewingWidthClasses
 import ExoticS4.Paper.SewingWidthParity
+import ExoticS4.Paper.SewingWidthProduct
 import ExoticS4.Paper.SewingWidthSupport
 import ExoticS4.Paper.SewingWidthTuple
+import ExoticS4.Paper.SewingWidthValuation
 import ExoticS4.Paper.SignedCocenterSaddles
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
