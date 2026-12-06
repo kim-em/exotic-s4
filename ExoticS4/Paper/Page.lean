@@ -238,7 +238,9 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   /-- The two marked sewings in diagram (13.1) give a common relative diagonal in
   each sector (X l.7989–8001, l.8081–8087). Both bimodule maps agree on the source
   diagonal. In the common bar this agreement uses the same b-slot placements
-  and the length-zero insertion of the unit of `R_A`. -/
+  and the length-zero insertion of the unit of `R_A`. The translation assertion on the
+  unprojected arrow additionally uses marked Hom comparisons (X l.7997–8001, 8086–8087);
+  see `PageEstimate/MarkedTranslation.lean`. -/
   diagram : ∀ χ, DGCat.DGFunctor.CommonSewing (((toF1 χ).comp (f12 χ)).comp (f2R χ))
     ((lower.comp omit3f).comp (M.sectors.proj χ))
   /-- The geometric volume acts as the identity on the class of the empty
@@ -283,6 +285,12 @@ theorem thm_11_1 :
       (DGCat.LeftModule.cone ((P.omit3o.restrictLeft S.Kmod).ofElement P.pt3o P.kO3 P.kO3_closed
         P.kO3_deg)).HasRelativeBound 0 :=
   P.lemma_11_2 P.test_hasRelativeBound
+
+/-- The actual ordinary cap value, with its shifts and transition maps at
+one of the eleven marked first jets (X l.6051–6063, l.7624–7632). -/
+def slotCapStages (e : Fin 11) : GComplex.DirectedComplex k ℕ :=
+  (M.slotFirstJet e).placedLeftStages (P.ordinarySlot e) (P.omit3o.restrictLeft S.Kmod)
+    (M.slotVacuum e)
 
 /-- The ordinary and localized page readings induce a square of the shifted
 first-jet stages, using the U03 collar coefficient (X l.6042–6063). -/
@@ -352,6 +360,33 @@ theorem sector_strict (χ : Bool) :
   exact ((DGCat.DGFunctor.IsStrict.of_isQuasiFullyFaithful (P.toF1_equiv χ)).comp
     (P.toF1_surj χ) (P.f12_strict χ)).comp
     ((P.f12_surj χ).comp (P.toF1_surj χ)) (P.f2R_strict χ)
+
+omit [CharZero k] in
+/-- Cancel the slot denominator on cap cohomology after comparing the two
+unnormalized framed cylinders (X l.8098–8126). The relation between numerator
+and denominator is an equality up to a boundary in the sewn Hom. -/
+theorem volumeBoundary_of_sheetDifference {A : DGCat k} (L : A.LeftModule) (a : A.Obj)
+    {u numerator denominator : (A.Hom a a).V} {x : (L.obj a).V}
+    (hu : (A.Hom a a).d u = 0) (hud : u ∈ (A.Hom a a).deg 0 0)
+    (hx : (L.obj a).d x = 0) (hxd : x ∈ (L.obj a).deg 0 0)
+    (normalize : ∃ z, (A.Hom a a).d z = numerator - A.compL a a a denominator u)
+    (sheetDifference : ∃ y, (L.obj a).d y =
+      L.actL a a numerator x - L.actL a a denominator x)
+    (cancel : ∀ v, (L.obj a).d v = 0 →
+      (∃ w, (L.obj a).d w = L.actL a a denominator v) → ∃ w, (L.obj a).d w = v) :
+    ∃ w ∈ (L.obj a).deg (-1) 0, (L.obj a).d w = L.actL a a u x - x := by
+  obtain ⟨z, hz⟩ := normalize
+  obtain ⟨y, hy⟩ := sheetDifference
+  have closed : (L.obj a).d (L.actL a a u x - x) = 0 := by
+    rw [map_sub, L.d_actL, hu, hx, map_zero, map_zero, LinearMap.zero_apply, add_zero, sub_zero]
+  have boundary : (L.obj a).d (y - L.actL a a z x) =
+      L.actL a a denominator (L.actL a a u x - x) := by
+    rw [map_sub, hy, L.d_actL, hz, hx, map_zero, add_zero, map_sub, LinearMap.sub_apply,
+      ← L.actL_actL, map_sub]
+    abel
+  obtain ⟨w, hw⟩ := cancel _ closed ⟨_, boundary⟩
+  exact (L.obj a).exists_primitive_of_mem_deg
+    (Submodule.sub_mem _ (L.actL_mem a a hud hxd (zero_add 0) (zero_add 0)) hxd) w hw
 
 include P in
 /-- The negative sector admits a primitive of the projected vacuum in bidegree

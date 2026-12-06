@@ -120,6 +120,14 @@ private def compareGraphTo (F : DGFunctor C D) (Q : DGFunctor D E)
     (Bimodule.ofFunctor F).Hom ((Bimodule.ofFunctor H).restrictTarget Q) :=
   e ▸ compareGraph F Q
 
+/-- A strict square compares the entire arrow graph with both endpoint
+actions (X l.7997–8001). Applied to translation, the square records the
+unprojected collar placements. -/
+def graphMap {C' D' : DGCat k} {F : DGFunctor C D} {F' : DGFunctor C' D'}
+    (T : DGFunctor C C') (U : DGFunctor D D') (h : F.comp U = T.comp F') :
+    (Bimodule.ofFunctor F).Hom ((Bimodule.ofFunctor (T.comp F')).restrictTarget U) :=
+  compareGraphTo F U (T.comp F') h
+
 private theorem compareGraphTo_quasiIso (F : DGFunctor C D) (Q : DGFunctor D E)
     (H : DGFunctor C E) (e : F.comp Q = H) (hQ : Q.IsQuasiFullyFaithful) (a : C.Obj) (d : D.Obj) :
     ((compareGraphTo F Q H e).app a d).QuasiIso := by

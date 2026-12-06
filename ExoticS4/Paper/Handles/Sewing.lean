@@ -4,6 +4,7 @@ Paper X, Section 9: counit and cable resolutions with their test-module actions.
 module
 
 public import ExoticS4.Paper.Handles.Relative
+public import ExoticS4.Lib.Homological.DGCat.ConeComposition
 
 /-!
 # Sewing resolutions with relative bounds
@@ -15,10 +16,10 @@ Proposition 9.2 therefore gives nonnegative representable cells **with their act
 unrelated `sewingLayer n` complexes. Constructing the coend (9.1) and this resolution from
 collar placements still requires the stable-category and enriched Yoneda constructions.
 
-For Proposition 9.3 the unit cofiber has a different length-zero layer from the target.
-`CableResolution` keeps both filtrations. Its cofiber layer has bound **zero**, including
-at length zero; it must not be strengthened to one, because other diagonal blocks of the
-collar resolution contribute (X l.5998–6002).
+For Proposition 9.3 the unit factors through the first stage of the tested
+target filtration. Its cofiber there has bound zero, because the other diagonal
+blocks can contribute in degree zero (X l.5998–6003). The positive target layers
+already suffice to propagate this bound to the total unit cofiber.
 -/
 
 @[expose] public section
@@ -41,26 +42,41 @@ theorem CounitResolution.bound {M : C.RightModule} (P : CounitResolution M) :
     M.HasRelativeBound 0 :=
   right_bound_of_filtered P.tested_filtration P.layer_bound
 
-/-- Proposition 9.3's two tested resolutions, X l.5941–6010. The unit cofiber uses its
-own length-zero term. `unit` is the actual unit map, not an unrelated closed class. -/
+/-- The tested cable counit filtration, with the specified unit placed in stage
+zero (X l.5975–6007). Only its stage-zero cofiber requires a separate test;
+the later layers are the target layers. -/
 structure CableResolution {R : C.LeftModule} {J : C.LeftModule} (unit : J.Hom R) where
   targetLayer : ℕ → C.LeftModule
-  unitCofiberLayer : ℕ → C.LeftModule
   target_layer_bound : ∀ n, (targetLayer n).HasRelativeBound 0
-  unit_cofiber_layer_bound : ∀ n, (unitCofiberLayer n).HasRelativeBound 0
   target_filtration : ∀ T : C.RightModule, T.CohGE 0 →
-    GComplex.Filtered (DGCat.barTensor T R) (fun n => DGCat.barTensor T (targetLayer n))
-  unit_cofiber_filtration : ∀ T : C.RightModule, T.CohGE 0 →
-    GComplex.Filtered (DGCat.barTensor T (DGCat.LeftModule.cone unit))
-      (fun n => DGCat.barTensor T (unitCofiberLayer n))
+    ∃ F : GComplex.Filtration (DGCat.barTensor T R),
+      GComplex.QuasiIsomorphic (DGCat.barTensor T (targetLayer 0)) (F.stage 0) ∧
+      (∀ n, GComplex.QuasiIsomorphic (DGCat.barTensor T (targetLayer (n + 1)))
+        (GComplex.cone (F.next n))) ∧
+      ∃ u₀ : GComplex.Hom (DGCat.barTensor T J) (F.stage 0),
+        (F.incl 0).comp u₀ = DGCat.barMap T unit ∧ (GComplex.cone u₀).CohGE 0
 
-/-- Proposition 9.3, relative part, X l.5855–5858, 6003–6010. The construction of the
-resolutions, their geometric unit identification, and the separate `h ≤ 0` assertion are
-not consequences of this theorem. -/
+/-- The relative bounds of Proposition 9.3 follow from a single tested
+filtration and the length-zero unit comparison (X l.6003–6010). -/
 theorem CableResolution.bounds {R J : C.LeftModule} {unit : J.Hom R}
     (P : CableResolution unit) :
-    R.HasRelativeBound 0 ∧ (DGCat.LeftModule.cone unit).HasRelativeBound 0 :=
-  ⟨left_bound_of_filtered P.target_filtration P.target_layer_bound,
-    left_bound_of_filtered P.unit_cofiber_filtration P.unit_cofiber_layer_bound⟩
+    R.HasRelativeBound 0 ∧ (DGCat.LeftModule.cone unit).HasRelativeBound 0 := by
+  have hR : R.HasRelativeBound 0 := left_bound_of_filtered
+    (fun T hT => by
+      obtain ⟨F, h0, hn, _⟩ := P.target_filtration T hT
+      exact ⟨F, h0, hn⟩) P.target_layer_bound
+  refine ⟨hR, fun T hT => ?_⟩
+  obtain ⟨F, _, hn, u₀, hu₀, hcone₀⟩ := P.target_filtration T hT
+  have hpos (n : ℕ) : (GComplex.cone (F.next n)).CohGE 0 :=
+    GComplex.CohGE.of_quasiIsomorphic (hn n) (P.target_layer_bound (n + 1) T hT)
+  apply GComplex.CohGE.of_surjective _ (DGCat.leftBarCone_quasiIso T unit).2
+  apply (DGCat.barMap T unit).cone_cohGE_of_exact
+  · intro m hm η hη
+    rw [hR T hT m hm, Submodule.mem_bot] at hη
+    exact ⟨0, zero_mem _, (map_zero _).trans hη.symm⟩
+  · intro m hm ξ hξ hzero
+    exact GComplex.injective_of_cone_cohGE u₀ (hcone₀.mono hm) ξ hξ
+      (F.incl_zero_injective (fun n => (hpos n).mono hm) _ (u₀.mapH_mem_Hδ hξ)
+        (by rwa [← GComplex.Hom.mapH_comp, hu₀]))
 
 end ExoticS4.Handles

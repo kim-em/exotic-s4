@@ -1,5 +1,7 @@
-import ExoticS4.Lib.Homological.Survival
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import ExoticS4.Lib.Homological.Survival
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # Bidegree components of cohomology and transfer along quasi-isomorphisms
@@ -10,6 +12,8 @@ remark (`GComplex.Hom.QuasiIso.hdegEquiv`) and its consequences for the support 
 `CohGE`, `CohHLE`, which is what is needed to move the bounds of Proposition 7.2 (paper X) from
 a cut complex to the Hom complex it computes.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.GComplex
 
