@@ -63,13 +63,13 @@ def BandTangle.transport {T : ThomModel} {p q : S.LiftedEndpoints T}
 
 /-- The transported Thom trivialization starts at the same zero cocycle
 at every depth (F l.943–965). -/
-@[simp] theorem BandTangle.transport_zero {T : ThomModel} {p q : S.LiftedEndpoints T}
+theorem BandTangle.transport_zero {T : ThomModel} {p q : S.LiftedEndpoints T}
     (a : C.BandTangle p q) (t : I) (x : S.carrier) :
     a.transport t (0, x) = T.zero := by simp
 
 /-- The transported trivialization ends at the normal collapse at every depth
 (F l.943–965). -/
-@[simp] theorem BandTangle.transport_one {T : ThomModel} {p q : S.LiftedEndpoints T}
+theorem BandTangle.transport_one {T : ThomModel} {p q : S.LiftedEndpoints T}
     (a : C.BandTangle p q) (t : I) (x : S.carrier) :
     a.transport t (1, x) = T.sphere (a.lift.collapse (x, C.depthParam t)) := by simp
 
