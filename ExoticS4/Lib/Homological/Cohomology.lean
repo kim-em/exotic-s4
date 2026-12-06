@@ -301,6 +301,17 @@ theorem Hom.mapH_id (A : GComplex k) (ξ : A.H) : (Hom.id A).mapH ξ = ξ := by
   obtain ⟨x, hx, rfl⟩ := exists_cls ξ
   rfl
 
+/-- **Node H.12.** A lower bound on cohomology is invariant under a zigzag of
+quasi-isomorphisms.
+
+Proof: a quasi-isomorphism is a bijection on `H` that preserves `H_δ^m` for every `m`
+(`Hom.mapH_mem_Hδ`); since `H` is the direct sum of the `H_δ^m` (the differential is
+homogeneous), it is a bijection on each `H_δ^m`. -/
+theorem CohGE.of_quasiIsomorphic (h : QuasiIsomorphic A B) {n : ℤ} (hA : A.CohGE n) :
+    B.CohGE n := by
+  obtain ⟨Z, f, g, hf, hg⟩ := h
+  exact CohGE.of_surjective g hg.2 (CohGE.of_injective f hf.1 hA)
+
 end GComplex
 
 end ExoticS4

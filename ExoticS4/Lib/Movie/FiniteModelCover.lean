@@ -39,9 +39,12 @@ structure FlagModelCatalogue where
   finite : ∀ kind, Finite (Variant kind)
   /-- The explicit model family for a fixed decorated variant. -/
   family : {kind : ExceptionalKind} → Variant kind → ExceptionalModel.Family
+  /-- The geometric chamber of charted germs for this decorated variant. -/
+  chamber : {kind : ExceptionalKind} → Variant kind → ExceptionalModel.Charts → Prop
 
-/-- A local comparison with an explicit representative of the appropriate
-exceptional kind. The common ambient chart compares the lifted sheets.
+/-- A local chart for a germ in the chamber of the appropriate exceptional
+kind. The common ambient chart compares the actual lifted sheets to the
+start of a chamber deformation.
 On their track it descends through projection, movie height and outer time.
 The projection and height maps are local homeomorphisms on the corresponding
 tracks. The clock may reverse outer time, as allowed by the symmetric move
@@ -54,6 +57,9 @@ structure FlagModelChart (catalogue : FlagModelCatalogue)
   variant : catalogue.Variant q.kind
   /-- The member of the model family selected by the geometric normalization. -/
   parameter : (catalogue.family variant).Parameter
+  /-- Deform the charted germ through this chamber to the selected model. -/
+  deformation : ExceptionalModel.ChamberPath (catalogue.chamber variant)
+    ((catalogue.family variant).charts parameter)
   /-- The change from actual outer time to the model's outer time. -/
   clock : OpenPartialHomeomorph ℝ ℝ
   time_mem : q.parameter ∈ clock.source
@@ -87,12 +93,12 @@ structure FlagModelChart (catalogue : FlagModelCatalogue)
   height : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ)
   height_order : ∀ s, StrictMonoOn (fun t => (height (s, t)).2) {t | (s, t) ∈ height.source} ∨
     StrictAntiOn (fun t => (height (s, t)).2) {t | (s, t) ∈ height.source}
-  /-- Commutation with the flag and equality with the explicit model on the
-  open source patches. The coordinates of stills can depend on both times. -/
+  /-- Commutation with the flag and equality with the initial charts of the
+  deformation on the open source patches. The coordinates of stills can depend on both times. -/
   realizes : ∀ i z, z ∈ (source i).source →
     let p := source i z
     let x := A.embed p.1 p.2
-    let y := ((catalogue.family variant).charts parameter).sheet z.1 i z.2
+    let y := (deformation.charts 0).sheet z.1 i z.2
     (p.1, x) ∈ ambient.source ∧ ambient (p.1, x) = (z.1, y) ∧
     (p.1, x.1) ∈ projected.source ∧ projected (p.1, x.1) = (z.1, y.1) ∧
     (p.1, x.1.2.2) ∈ height.source ∧ height (p.1, x.1.2.2) = (z.1, y.1.2.2)
