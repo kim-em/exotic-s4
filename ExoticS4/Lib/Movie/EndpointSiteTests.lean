@@ -158,16 +158,35 @@ private theorem spatial_eq (e : (ℝ × A) ≃L[ℝ] E) (b : E → ℝ) (a : P) 
       projectedPolynomialMotion e b a (0, y) := by
   simp [spatial, projectedPolynomialMotion, Fin.sum_univ_three, -ballFlagEquiv_apply]
 
+/-- At a fixed time every active height-critical point has immersive projection
+(F l.596–601). Both derivatives are taken on the same source. -/
+def CriticalSourcesImmersed (project : M → Q) (core : Set M) (active : M → Prop) : Prop :=
+  ∀ p ∈ core, active p → mfderiv 𝓘(ℝ, V) 𝓘(ℝ) (fun q => (project q).2.2) p = 0 →
+    Injective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, Q) project p)
+
+/-- Even a single coalescing pair cannot limit to an active height-critical
+endpoint. This uses the projection branch forced by the full spacetime closure
+of the distinct-source locus (F l.596–601). -/
+theorem CriticalSourcesImmersed.exclude_critical_collision {F : FlagFamily M} {s : ℝ}
+    {active : M → Prop} (h : CriticalSourcesImmersed (F.projection s) F.core active)
+    {n : ℕ} {x : Fin n → M} {i j : Fin n} (ne : i ≠ j) (same : x i = x j)
+    (core : x i ∈ F.core) (act : active (x i)) (crit : F.IsHeightCritical s (x i)) :
+    (s,x) ∉ closure (F.multiple n) := fun limit =>
+  F.isBranch_of_mem_closure_multiple_of_collision limit ne same (h _ core act crit)
+
 /-- One common spatial diffeotopy imposes the active fixed-time incidence tests
-and makes the physical height Morse on both endpoint cores whenever the frozen
+and excludes branch points at active height-critical sources. It makes height
+Morse on both endpoint cores whenever the frozen
 heights are Morse and the coefficient budget contains linear terms (F l.596–601). -/
-theorem exists_endpointSiteTests_morse (F : FlagFamily M)
+theorem exists_endpointSiteTests_critical_morse (F : FlagFamily M)
     {W : Set E4} (ho : IsOpen W) (hc : IsCompact (closure W)) {ε : ℝ} (hε : 0 < ε) :
     ∃ Φ : Diffeotopy (𝓡 4) ∞ E4,
       (∀ t, ∀ y ∉ W, Φ (t, y) = y) ∧
       (∀ i ≤ 5, ∀ y, ‖iteratedFDeriv ℝ i (fun z => Φ.final z - z) y‖ < ε) ∧
-      ∀ s ∈ ({0, 1} : Set ℝ), EndpointSiteTests ((F.transportReading Φ.final).projection s)
+      ∀ s ∈ ({0, 1} : Set ℝ), (EndpointSiteTests ((F.transportReading Φ.final).projection s)
         F.core (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W) d ∧
+        (1 ≤ d → CriticalSourcesImmersed ((F.transportReading Φ.final).projection s) F.core
+          (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W))) ∧
         (1 ≤ d → IsMorseOn 𝓘(ℝ, V) (F.height s)
           {p ∈ F.core | ballFlagEquiv.symm (F.embed s p) ∉ W} →
           IsMorseOn 𝓘(ℝ, V) ((F.transportReading Φ.final).height s) F.core) :=
@@ -186,15 +205,24 @@ theorem exists_endpointSiteTests_morse (F : FlagFamily M)
       (closure_mono fun y hy => by_contra fun h => hy (off y h))
   let sites (s : ℝ) (a : Fin 3 → FlagPolynomialCoefficients I d) :=
     EndpointSiteTests (displaced (stationary F s) e b a 0) F.core
-      (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W) d
+      (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W) d ∧
+      (1 ≤ d → CriticalSourcesImmersed (displaced (stationary F s) e b a 0) F.core
+        (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W))
   let test (s : ℝ) (a : Fin 3 → FlagPolynomialCoefficients I d) :=
     sites s a ∧ (1 ≤ d → IsMorseOn 𝓘(ℝ, V) (F.height s)
       {p ∈ F.core | ballFlagEquiv.symm (F.embed s p) ∉ W} →
       IsMorseOn 𝓘(ℝ, V) (EndpointMorseHeight.height F s 0 e b a) F.core)
   have ae (s : ℝ) : ∀ᵐ a : Fin 3 → FlagPolynomialCoefficients I d ∂Measure.addHaar, test s a := by
     apply Filter.Eventually.and
-    · simpa only [sites, b, e.symm_apply_apply, ← supp, mem_support, stationary] using
-        ae_endpointSiteTests (stationary F s) 0 e hb (d := d)
+    · apply Filter.Eventually.and
+      · simpa only [b, e.symm_apply_apply, ← supp, mem_support, stationary] using
+          ae_endpointSiteTests (stationary F s) 0 e hb (d := d)
+      · by_cases degree : 1 ≤ d
+        · apply (ae_no_criticalBranch_at_time 0 (stationary F s) e hb degree).mono
+          intro a ha _
+          simpa only [CriticalSourcesImmersed, b, e.symm_apply_apply, ← supp, mem_support,
+            stationary] using ha
+        · exact .of_forall fun _ hd => (degree hd).elim
     · by_cases budget : 1 ≤ d
       · by_cases frozen : IsMorseOn 𝓘(ℝ, V) (F.height s)
             {p ∈ F.core | ballFlagEquiv.symm (F.embed s p) ∉ W}
@@ -239,6 +267,22 @@ theorem exists_endpointSiteTests_morse (F : FlagFamily M)
         simp [displaced, stationary, FlagFamily.height, FlagFamily.projection,
           EndpointMorseHeight.height, projectedPolynomialMotion, Fin.sum_univ_three]
       exact heightEq.symm ▸ h.2 budget frozen⟩
+
+/-- One common spatial diffeotopy imposes the active fixed-time incidence tests
+and makes the physical height Morse on both endpoint cores whenever the frozen
+heights are Morse and the coefficient budget contains linear terms (F l.596–601). -/
+theorem exists_endpointSiteTests_morse (F : FlagFamily M)
+    {W : Set E4} (ho : IsOpen W) (hc : IsCompact (closure W)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ Φ : Diffeotopy (𝓡 4) ∞ E4,
+      (∀ t, ∀ y ∉ W, Φ (t, y) = y) ∧
+      (∀ i ≤ 5, ∀ y, ‖iteratedFDeriv ℝ i (fun z => Φ.final z - z) y‖ < ε) ∧
+      ∀ s ∈ ({0, 1} : Set ℝ), EndpointSiteTests ((F.transportReading Φ.final).projection s)
+        F.core (fun p => ballFlagEquiv.symm (F.embed s p) ∈ W) d ∧
+        (1 ≤ d → IsMorseOn 𝓘(ℝ, V) (F.height s)
+          {p ∈ F.core | ballFlagEquiv.symm (F.embed s p) ∉ W} →
+          IsMorseOn 𝓘(ℝ, V) ((F.transportReading Φ.final).height s) F.core) := by
+  obtain ⟨Φ, fixed, small, tests⟩ := exists_endpointSiteTests_critical_morse (d := d) F ho hc hε
+  exact ⟨Φ, fixed, small, fun s hs => ⟨(tests s hs).1.1, (tests s hs).2⟩⟩
 
 /-- One arbitrarily small spatial diffeotopy imposes the fixed-time position and
 mixed critical/branch bounds at both physical endpoints. All partitions and
