@@ -88,6 +88,10 @@ private def matchRadii : Band ≃ₜ LeftBand :=
 private def reparametrizeB : Section × Band ≃ₜ LeftSection × LeftBand :=
   sectionEndExchange.symm.prodCongr matchRadii
 
+/-- Express the B collar coordinates in the common parameters of the bar. -/
+abbrev matchedLeftParameters : LeftSection × LeftBand ≃ₜ Section × Band :=
+  reparametrizeB.symm
+
 /-- The concrete B and C collars in the common interval-product parameters.
 This gives the topological open gluing of the full cable sections. -/
 def matchedEndCollars : EndCollars where
@@ -96,6 +100,11 @@ def matchedEndCollars : EndCollars where
   left_open := isOpenEmbedding_leftProductCollar.comp reparametrizeB.isOpenEmbedding
   right_open := isOpenEmbedding_rightCollar
   disjoint := disjoint_cableProductCollars.mono_left (range_comp_subset_range _ _)
+
+/-- The common parameters recover the given B collar point (X l.619–623). -/
+theorem matchedEndCollars_left (p : LeftSection × LeftBand) :
+    matchedEndCollars.left (matchedLeftParameters p) = leftProductCollar p :=
+  congrArg leftProductCollar (reparametrizeB.apply_symm_apply p)
 
 /-- The full cable product attached to the filled core using the end exchange. -/
 abbrev MatchedSpace := Space matchedEndCollars

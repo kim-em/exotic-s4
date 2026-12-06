@@ -4,6 +4,7 @@ public import ExoticS4.Lib.ArcGroup.Unipotent.EtaleJetKernels
 public import ExoticS4.Lib.ArcGroup.Unipotent.SL2JetComparison
 public import TauCeti.Algebra.AlgebraicGroup.SpecialLinear.CentralIsogeny
 public import TauCeti.Algebra.AlgebraicGroup.Isogeny.Etale
+import TauCeti.Algebra.MonoidAlgebra.Etale
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Etale
 
 /-!
@@ -21,15 +22,28 @@ open CategoryTheory TauCeti
 namespace ExoticS4.ArcGroup.Unipotent
 
 
-variable (k : Type) [Field k] [CharZero k]
+variable (k : Type) [Field k]
+
+/-- The central isogeny `SL₂ → PGL₂` is étale when 2 is invertible (X l.5620–5637). -/
+theorem sl2ConjugationMap_etale_of_two_ne_zero (h₂ : (2 : k) ≠ 0) :
+    (SpecialLinear.conjugationMap 2 k).hom.toAlgHom.toRingHom.Etale := by
+  refine (CommHopfAlgCat.etale_iff_algebraEtale_quotient_kernelHopfIdeal
+    (SpecialLinear.conjugationMap 2 k)
+    (SpecialLinear.isCentralIsogeny_conjugationMap 2 k).faithfullyFlat).mpr ?_
+  rw [SpecialLinear.kernelHopfIdeal_conjugationMap]
+  let e := CommHopfAlgCat.ofIso (SpecialLinear.centerCoordinateIsoGroupAlgebra (k := k) 2
+    (by decide))
+  let : Algebra.Etale k (MonoidAlgebra k (Multiplicative (ZMod 2))) :=
+    TauCeti.MonoidAlgebra.etale_of_isUnit_card k _ (by
+      simpa [Nat.card_eq_fintype_card] using isUnit_iff_ne_zero.mpr h₂)
+  exact Algebra.Etale.of_equiv e.toAlgEquiv.symm
+
+variable [CharZero k]
 
 /-- The central isogeny `SL₂ → PGL₂` is étale in characteristic zero. -/
 theorem sl2ConjugationMap_etale :
-    (SpecialLinear.conjugationMap 2 k).hom.toAlgHom.toRingHom.Etale := by
-  have h := SpecialLinear.isCentralIsogeny_conjugationMap 2 k
-  exact (CommHopfAlgCat.etale_iff_algebraEtale_quotient_kernelHopfIdeal
-    (SpecialLinear.conjugationMap 2 k) h.faithfullyFlat).mpr
-      h.isIsogeny.algebraEtale_quotient_kernelHopfIdeal_of_charZero
+    (SpecialLinear.conjugationMap 2 k).hom.toAlgHom.toRingHom.Etale :=
+  sl2ConjugationMap_etale_of_two_ne_zero k (by exact_mod_cast (by decide : (2 : ℕ) ≠ 0))
 
 variable (N : ℕ)
 
