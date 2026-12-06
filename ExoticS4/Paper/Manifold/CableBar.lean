@@ -211,6 +211,17 @@ noncomputable def attachment (L : EndCollars) : OpenPartialHomeomorph OSpace Cyl
 /-- The topological open cable attachment with the chosen end charts. -/
 abbrev Space (L : EndCollars) := OpenGlue (attachment L)
 
+/-- The two supplied attaching collars parametrize exactly the source of the
+cable attachment (X l.619–623). -/
+noncomputable def endPairHomeomorph (L : EndCollars) :
+    ((Section × Band) ⊕ (Section × Band)) ≃ₜ (attachment L).source := by
+  let A := pair L.left L.right L.left_open L.right_open L.disjoint
+  have h : (attachment L).source = A.target := by
+    rw [attachment, OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source]
+    exact inter_univ _
+  exact ((Homeomorph.Set.univ _).symm.trans A.toHomeomorphSourceTarget).trans
+    (Homeomorph.setCongr h.symm)
+
 /-- On the seam-6 collar the attaching map is the negative end of the product. -/
 theorem attachment_left (L : EndCollars) (p : Section × Band) :
     attachment L (L.left p) = leftEnd p := by

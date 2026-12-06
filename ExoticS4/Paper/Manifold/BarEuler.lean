@@ -30,7 +30,8 @@ theorem euler_disjointCover {X : Type} [TopologicalSpace X] {U V : Set X}
   have h : univ ⊆ interior U ∪ interior V := by rw [hU.interior_eq, hV.interior_eq, hcover]
   simpa using HasEulerCharacteristic.open_cover h hA hB hI
 
-private theorem euler_sum {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+/-- Rational singular Euler characteristic adds over a disjoint topological sum. -/
+theorem euler_sum {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
     {a b : ℤ} (hA : HasEulerCharacteristic ℚ X a) (hB : HasEulerCharacteristic ℚ Y b) :
     HasEulerCharacteristic ℚ (X ⊕ Y) (a + b) := by
   have hL : IsOpenEmbedding (Sum.inl : X → X ⊕ Y) := Topology.IsOpenEmbedding.inl
