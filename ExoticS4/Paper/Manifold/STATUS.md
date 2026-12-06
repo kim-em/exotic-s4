@@ -63,6 +63,12 @@ condition using the geometric corner relation. The C-end global loop comparisons
 B-end image containment are inputs. `Pi1.BarTransport.of_stages` lets the later geometric
 comparisons use the earlier cable and bar 45 conclusions.
 
+In `PolygonWords.lean` the four directed circuits of (2.3) use the strip indices
+of `barMatch`. Consecutive endpoints meet at the actual Table 1 labels and each exposed
+strip occurs once. Their graph words are the four existing meridian basis words
+(X l.658–669, 844–855). The geometric basis theorem takes the stable-letter isomorphism
+and the image of each based exterior passage as inputs.
+
 ## The model of `O` (new; not in the paper)
 
 The paper describes `O` by monodromy and a handle attachment. We use an algebraic model, which
