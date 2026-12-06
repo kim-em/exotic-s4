@@ -90,30 +90,42 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   homogeneous arrows and the identity-insertion contraction of the **open** raw
   internal/last-face bar complex, in every length. This does not contract the
   cyclic degenerate subcomplex.
+- `Hochschild/UnreducedGrading.lean` establishes the internal direct-sum bigrading,
+  parity, and bidegree `(1,0)` differential on `Unreduced.Chains`, assembling the
+  full unreduced cyclic Hochschild `GComplex` `Unreduced.complex` and the chain
+  inclusion `Unreduced.insertHom`.
+- `Hochschild/CyclicContraction.lean` constructs the explicit cyclic degenerate
+  contracting homotopy `Unreduced.homotopy` under `ScalarWeightZero C` (inserting
+  `Arrow.unit` immediately before the first weight-zero bar letter with alternating
+  sign) and proves the global strong deformation retraction
+  `boundary ∘ₗ homotopy + homotopy ∘ₗ boundary = id - normalize` over any commutative
+  ring `k`. From `boundary_sq` this yields preservation and acyclicity of
+  `degenerates C`, chain-map compatibility of `Unreduced.project` and `(degenerates C).mkQ`,
+  and `GComplex.Hom.QuasiIso` for `insertHom`, `projectHom`, and `mkQHom`.
+- `UnreducedChains.lean` instantiates `ScalarWeightZero` for `Arc₀.dgCat` and
+  `matchingDisk hT r` and exports `unreducedComplex`, `unreducedHomotopy`,
+  `unreduced_contraction`, and the `QuasiIso` equivalences with `complex` and
+  `normalizedComplex`.
+- `CutCoherence.lean` proves reassociation of three cut-stacked webs (`web_assoc`)
+  and constructs the natural degree-zero relabelling isomorphism `objAssocIso`
+  (`objAssocIso_natural`) on `FoamCat` stacking, together with the parallel seam unit
+  `seamUnit`.
 
 ## Remaining construction and later external input
 
-1. Check preservation of cyclic degenerates using the scalar-identity degree-zero
-   theorem, and contract that cyclic degenerate subcomplex. The unreduced cyclic
-   differential and the open bar contraction above do not yet prove that the
-   existing relative normalized quotient is quasi-isomorphic to the unreduced bar.
-2. Construct the geometric annular dg category from cut presentations. The supplied
-   `PlanarStack` pairing now gives explicit planar stacking, and `core P` retains
-   orientations and the seam. Associativity/unit comparisons for different cut
-   presentations, the annular isotopy quotient, bending and transverse-braiding
-   comparisons remain open. Sewing to `FoamCat ... Empty` discards the seam and
-   supplies only a disk category, so that operation cannot be substituted for the
-   annular category. The all-quantum dg category of cut foam generators alone
-   does not supply the category-valued trace or its shuffle composition.
-3. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
-   matching chains and prove it is a quasi-isomorphism (X l.3980–3993). Merged
-   PR #191 proves an injective graded realization `arcToFoam`, but explicitly
-   leaves its surjectivity, the integral generated-lattice normal form, and the
-   FoamCat₀–Arc₀ equivalence/dg comparison open. It therefore does not yet supply
-   the matching-category equivalence needed here. The length-zero
-   `AnnularComparison` also does not supply the full comparison. No
-   `AnnularCutModel` instance is asserted.
-4. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
+1. Construct the geometric annular dg category / Hom complex from cut presentations.
+   `PlanarStack` and `CutCoherence` supply planar stacking and its natural
+   associativity isomorphism, and `core P` retains orientations and the seam.
+   Unit cylinder isomorphisms, bending, and transverse-braiding comparisons remain
+   to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
+   seam and supplies only a disk category, so that operation cannot be substituted
+   for the annular category.
+2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
+   matching chains and prove it is a quasi-isomorphism (X l.3980–3993), starting from
+   the `FoamCat₀`–`Arc₀` normal form and dg comparison. Merged PR #191 proves an
+   injective graded realization `arcToFoam`, and PR #234 supplies closed-foam state
+   preservation. No `AnnularCutModel` instance is asserted yet.
+3. For the later `δ = 0` concentration theorem, supply the Brundan–Stroppel corner
    embedding and maximal-length cycle bound, X l.3996–4012. They remain external;
    this additional input is not a field or prerequisite of `AnnularCutModel`.
 
