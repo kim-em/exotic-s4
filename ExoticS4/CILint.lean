@@ -1281,6 +1281,7 @@ import ExoticS4.Lib.Strict.CompletedVerdier
 import ExoticS4.Lib.Strict.DGBicat
 import ExoticS4.Lib.Strict.DotAlgebra
 import ExoticS4.Lib.Strict.Generators
+import ExoticS4.Lib.Strict.GeneratorsCohomology
 import ExoticS4.Lib.Strict.GeneratorsMorita
 import ExoticS4.Lib.Strict.GluedHom
 import ExoticS4.Lib.Strict.Hochschild
