@@ -125,31 +125,31 @@ private theorem basedHurewicz_apply {a : OSpace} (β : Path oBase a) (γ : Path 
   simp only [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm,
     Path.Homotopic.Quotient.trans_assoc]
 
-/-- At the marked basepoint, agreement of three exterior winding numbers gives
-agreement of the two core homology classes (X l.525–535, 564–593). -/
-theorem exteriorProduct_same_class (f : StationaryExteriorFiber)
-    (β : Path oBase (exteriorInCore (f, projectedBasepoint)))
+/-- Two loops in a product over the marked base pants give the same class in the
+core if their fiber loops are homotopic and both base windings agree
+(X l.525–535, 564–593). -/
+theorem stationaryProduct_same_class {Y : Type} [TopologicalSpace Y]
+    (J : C(Y × BundleBasePants, OSpace)) (f : Y)
+    (β : Path oBase (J (f, projectedBasepoint)))
     (γ δ : Path (f, projectedBasepoint) (f, projectedBasepoint))
-    (hF : Circle.degree (γ.map (stationaryExteriorPhase.continuous.comp continuous_fst)) =
-      Circle.degree (δ.map (stationaryExteriorPhase.continuous.comp continuous_fst)))
+    (hf : (γ.map continuous_fst).Homotopic (δ.map continuous_fst))
     (hB : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) =
       Circle.degree (δ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)))
     (hC : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) =
       Circle.degree (δ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd))) :
-    oLoopClass (basedLoop β (γ.map exteriorInCore.continuous)) =
-      oLoopClass (basedLoop β (δ.map exteriorInCore.continuous)) := by
+    oLoopClass (basedLoop β (γ.map J.continuous)) =
+      oLoopClass (basedLoop β (δ.map J.continuous)) := by
   let γf := γ.map continuous_fst
   let δf := δ.map continuous_fst
   let γb := γ.map continuous_snd
   let δb := δ.map continuous_snd
   have hγ : γ = γf.prod γb := by ext t <;> rfl
   have hδ : δ = δf.prod δb := by ext t <;> rfl
-  have hf : γf.Homotopic δf := exteriorFiber_homotopic_of_degree hF
   have hff : (γf.prod (Path.refl projectedBasepoint)).Homotopic
       (δf.prod (Path.refl projectedBasepoint)) := by
     obtain ⟨H⟩ := hf
     exact ⟨Path.Homotopic.prodHomotopy H (Path.Homotopy.refl _)⟩
-  let j : C(BundleBasePants, OSpace) := exteriorInCore.comp
+  let j : C(BundleBasePants, OSpace) := J.comp
     ⟨fun b ↦ (f,b), continuous_const.prodMk continuous_id⟩
   let φ := (basedHurewicz β).comp (FundamentalGroup.map j projectedBasepoint)
   have hb : φ (FundamentalGroup.fromPath (.mk γb)) = φ (FundamentalGroup.fromPath (.mk δb)) := by
@@ -165,12 +165,27 @@ theorem exteriorProduct_same_class (f : StationaryExteriorFiber)
     (FundamentalGroup.fromPath (.mk δb)))).toAdd at hb'
   rw [TauCeti.FundamentalGroup.map_fromPath, TauCeti.FundamentalGroup.map_fromPath,
     basedHurewicz_apply, basedHurewicz_apply] at hb'
-  rw [hγ, hδ, oLoopClass_based_homotopic β ((path_prod_split γf γb).map exteriorInCore),
-    oLoopClass_based_homotopic β ((path_prod_split δf δb).map exteriorInCore),
+  rw [hγ, hδ, oLoopClass_based_homotopic β ((path_prod_split γf γb).map J),
+    oLoopClass_based_homotopic β ((path_prod_split δf δb).map J),
     Path.map_trans, Path.map_trans, oLoopClass_based_trans, oLoopClass_based_trans,
-    oLoopClass_based_homotopic β (hff.map exteriorInCore)]
+    oLoopClass_based_homotopic β (hff.map J)]
   exact congrArg (fun x ↦ oLoopClass (basedLoop β ((δf.prod (Path.refl projectedBasepoint)).map
-    exteriorInCore.continuous)) + x) hb'
+    J.continuous)) + x) hb'
+
+/-- At the marked basepoint, agreement of three exterior winding numbers gives
+agreement of the two core homology classes (X l.525–535, 564–593). -/
+theorem exteriorProduct_same_class (f : StationaryExteriorFiber)
+    (β : Path oBase (exteriorInCore (f, projectedBasepoint)))
+    (γ δ : Path (f, projectedBasepoint) (f, projectedBasepoint))
+    (hF : Circle.degree (γ.map (stationaryExteriorPhase.continuous.comp continuous_fst)) =
+      Circle.degree (δ.map (stationaryExteriorPhase.continuous.comp continuous_fst)))
+    (hB : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) =
+      Circle.degree (δ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)))
+    (hC : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) =
+      Circle.degree (δ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd))) :
+    oLoopClass (basedLoop β (γ.map exteriorInCore.continuous)) =
+      oLoopClass (basedLoop β (δ.map exteriorInCore.continuous)) :=
+  stationaryProduct_same_class exteriorInCore f β γ δ (exteriorFiber_homotopic_of_degree hF) hB hC
 
 private theorem enclosingCircle_exterior (t : I) : 4 < ‖enclosingCircle t - 1‖ := by
   have h := norm_add_le (enclosingCircle t - 1) (1 : ℂ)
@@ -186,7 +201,8 @@ private def exteriorOuterCircle : Path exteriorOuterPoint exteriorOuterPoint whe
   source' := Subtype.ext enclosingCircle.source
   target' := Subtype.ext enclosingCircle.target
 
-private theorem enclosingCircle_as_meridian (t : I) : enclosingCircle t = 48 * meridianCircle 0 t := by
+/-- The outer circle is the enlarged positive circle about zero. -/
+theorem enclosingCircle_as_meridian (t : I) : enclosingCircle t = 48 * meridianCircle 0 t := by
   calc
     enclosingCircle t =
         (((meridianLeft 0).trans (meridianRight 0)).map (continuous_const.mul continuous_id)) t :=
@@ -215,7 +231,8 @@ private theorem exteriorOuterCircle_degree :
   rw [he]
   simp [η, Circle.degree_expLoop]
 
-private theorem projectedBasepoint_val : projectedBasepoint.val = wUL := by
+/-- The marked basepoint is the upper left corner of the two base marks. -/
+theorem projectedBasepoint_val : projectedBasepoint.val = wUL := by
   change (ptA (fiberBase, wUL)).proj = wUL
   rw [ptA_of_mem ⟨fiberBase_notMem, wUL_mem⟩]
   rfl
@@ -234,12 +251,14 @@ private def exteriorZLegC : Path exteriorZMark exteriorZMark :=
 private def exteriorZCandidate : Path exteriorZMark exteriorZMark :=
   fixedHoleTwiceAround exteriorZMeridian exteriorZLegB exteriorZLegC
 
-private theorem path_map_basedLoop {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+/-- A continuous map preserves a loop with its basing tail. -/
+theorem path_map_basedLoop {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
     {x p : X} (τ : Path x p) (γ : Path p p) (f : C(X,Y)) :
     (basedLoop τ γ).map f.continuous = basedLoop (τ.map f.continuous) (γ.map f.continuous) := by
   simp only [basedLoop, Path.map_trans, Path.map_symm]
 
-private theorem degree_basedLoop_map {X : Type} [TopologicalSpace X] {x p : X} (τ : Path x p)
+/-- Changing the basing path leaves the projected circle degree unchanged. -/
+theorem degree_basedLoop_map {X : Type} [TopologicalSpace X] {x p : X} (τ : Path x p)
     (γ : Path p p) (f : C(X, Circle)) :
     Circle.degree ((basedLoop τ γ).map f.continuous) = Circle.degree (γ.map f.continuous) := by
   rw [path_map_basedLoop τ γ f]
@@ -348,14 +367,16 @@ private theorem exteriorZCandidate_apply (t : I) :
     (unitInterval.symm u)
   exact trans_pointwise stationaryExteriorMap id h h s
 
-private theorem basedLoop_nested_exterior {X : Type} [TopologicalSpace X] {x y z : X}
+/-- Changing basepoint along two successive paths agrees with their concatenation. -/
+theorem basedLoop_nested_exterior {X : Type} [TopologicalSpace X] {x y z : X}
     (α : Path x y) (β : Path y z) (γ : Path z z) :
     (basedLoop α (basedLoop β γ)).Homotopic (basedLoop (α.trans β) γ) := by
   rw [← Path.Homotopic.Quotient.eq]
   simp [basedLoop, Path.trans_symm, Path.Homotopic.Quotient.mk_trans,
     Path.Homotopic.Quotient.trans_assoc]
 
-private theorem oLoopClass_based_independent {a : OSpace} (α β : Path oBase a) (γ : Path a a) :
+/-- The integral homology class of a geometric loop is independent of its basing tail. -/
+theorem oLoopClass_based_independent {a : OSpace} (α β : Path oBase a) (γ : Path a a) :
     oLoopClass (basedLoop α γ) = oLoopClass (basedLoop β γ) := by
   let basing := α.trans β.symm
   have he : (basedLoop basing (basedLoop β γ)).Homotopic (basedLoop α γ) := by
