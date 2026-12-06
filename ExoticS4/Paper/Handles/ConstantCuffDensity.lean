@@ -48,16 +48,12 @@ theorem not_isReduciblePair_of_pants_divisor_ne_zero {K : Type} [Field K]
   rw [SL2.trace_commutator] at hcomm
   linear_combination hcomm
 
-/-- On the constant pants chart, irreducibility and squared cuff traces
-transcendental over the subfield `F` imply the polynomial density test for
-determinant-one lifts over the algebraically closed field `K`. The first trace
-gives a regular element of infinite order. Both traces rule out swapping the
-lines of an invariant pair. This criterion requires no characteristic restriction
-(X l.1195–1207, 1529–1535, 5615–5619). -/
-theorem zariski_dense_constant_cuffs {F : Type*} [Field F] [Algebra F K]
+/-- An irreducible pair with one transcendental squared trace and a second nonzero
+trace is dense. This includes the companion meridian and axis of X l.1202–1204. -/
+theorem zariski_dense_of_transcendental_nonzero {F : Type*} [Field F] [Algebra F K]
     [IsAlgClosed K] (a b : SpecialLinearGroup (Fin 2) K)
     (hirr : ¬ IsReduciblePair a.val b.val)
-    (ha : Transcendental F (SL2.tr a ^ 2)) (hb : Transcendental F (SL2.tr b ^ 2))
+    (ha : Transcendental F (SL2.tr a ^ 2)) (hb : SL2.tr b ≠ 0)
     (P : MvPolynomial (Fin 2 × Fin 2) K)
     (hP : ∀ g ∈ Subgroup.closure {a, b},
       MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
@@ -74,11 +70,29 @@ theorem zariski_dense_constant_cuffs {F : Type*} [Field F] [Algebra F K]
     exact hirr ⟨v, hv, h a hma, h b hmb⟩
   · rintro ⟨v, w, hlin, h⟩
     have fixes (z : SpecialLinearGroup (Fin 2) K) (hz : z ∈ Subgroup.closure ({a, b} : Set _))
-        (ht : Transcendental F (SL2.tr z ^ 2)) : ∃ c : K, z.val *ᵥ v = c • v := by
+        (ht : SL2.tr z ≠ 0) : ∃ c : K, z.val *ᵥ v = c • v := by
       refine ((h z hz).resolve_right ?_).1
       rintro ⟨⟨c, hc⟩, d, hd⟩
-      exact ht.ne_zero (by simp [SL2.tr, trace_eq_zero_of_exchanges_lines z.val hlin hc hd])
-    exact hirr ⟨v, hlin.ne_zero 0, fixes a hma ha, fixes b hmb hb⟩
+      exact ht (trace_eq_zero_of_exchanges_lines z.val hlin hc hd)
+    exact hirr ⟨v, hlin.ne_zero 0, fixes a hma (fun ht => ha.ne_zero (by simp [ht])), fixes b hmb hb⟩
+
+/-- On the constant pants chart, irreducibility and squared cuff traces
+transcendental over the subfield `F` imply the polynomial density test for
+determinant-one lifts over the algebraically closed field `K`. The first trace
+gives a regular element of infinite order. Both traces rule out swapping the
+lines of an invariant pair. This criterion requires no characteristic restriction
+(X l.1195–1207, 1529–1535, 5615–5619). -/
+theorem zariski_dense_constant_cuffs {F : Type*} [Field F] [Algebra F K]
+    [IsAlgClosed K] (a b : SpecialLinearGroup (Fin 2) K)
+    (hirr : ¬ IsReduciblePair a.val b.val)
+    (ha : Transcendental F (SL2.tr a ^ 2)) (hb : Transcendental F (SL2.tr b ^ 2))
+    (P : MvPolynomial (Fin 2 × Fin 2) K)
+    (hP : ∀ g ∈ Subgroup.closure {a, b},
+      MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0)
+    (g : SpecialLinearGroup (Fin 2) K) :
+    MvPolynomial.eval (fun ij => g.val ij.1 ij.2) P = 0 :=
+  zariski_dense_of_transcendental_nonzero a b hirr ha
+    (fun ht => hb.ne_zero (by simp [ht])) P hP g
 
 end ExoticS4.Handles
 
