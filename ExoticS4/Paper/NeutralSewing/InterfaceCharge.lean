@@ -1,0 +1,190 @@
+module
+
+public import ExoticS4.Paper.NeutralSewing.SlotCharge
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Abel
+
+/-!
+# The charge group of a sewn interface
+
+The two incidence coordinates of a torus slot remain distinct even when both
+are assigned to the same piece. We use physical offset units and even charges
+represented in coordinates on half the charge lattice. X l.2692–2710, 2763–2792.
+-/
+
+@[expose] public section
+
+namespace ExoticS4.NeutralSewing
+
+/-- The sign is part of each offset functional's marking. Bank `false` adds
+its offset and bank `true` subtracts its offset in the slot relation
+(X l.2701–2707 and l.2770–2774). -/
+structure Interface (Slot Piece : Type) where
+  /-- The piece incident to each oriented bank. -/
+  piece : Slot × Bool → Piece
+  /-- Half the physical offset gained by absorbing the physical even charge `2v`,
+  using the marked reflection or dual at this bank. -/
+  offset : Slot → Bool → EvenCharge →+ ℤ
+
+namespace Interface
+
+variable {Slot Piece Match : Type} (I : Interface Slot Piece)
+
+/-- The subgroup \(C_0\) of integral offsets with common parity on each piece
+(X l.2697–2699). -/
+def offsets : AddSubgroup (Slot × Bool → ℤ) where
+  carrier := {n | ∀ l l', I.piece l = I.piece l' → (n l : ZMod 2) = (n l' : ZMod 2)}
+  zero_mem' := by simp
+  add_mem' := by
+    intro a b ha hb l l' hp
+    simpa only [Pi.add_apply, Int.cast_add] using congrArg₂ (· + ·) (ha l l' hp) (hb l l' hp)
+  neg_mem' := by
+    intro a ha l l' hp
+    simpa only [Pi.neg_apply, Int.cast_neg] using congrArg Neg.neg (ha l l' hp)
+
+/-- Signed even contribution at one bank of a slot (X l.2705–2707). -/
+def relationCoordinate (v : Slot → EvenCharge) (l : Slot × Bool) : ℤ :=
+  let offset := 2 * I.offset l.1 l.2 (v l.1)
+  if l.2 then -offset else offset
+
+/-- Every relation is even in every physical offset, regardless of piece parity.
+The two incidence contributions of a given charge have opposite relation signs
+(X l.2703–2709). -/
+def incidenceRelation : (Slot → EvenCharge) →+ I.offsets where
+  toFun v := ⟨I.relationCoordinate v, by
+    intro l l' _
+    simp [relationCoordinate, show (2 : ZMod 2) = 0 from by decide]⟩
+  map_zero' := by
+    ext l
+    simp [relationCoordinate]
+  map_add' v w := by
+    ext l
+    rcases l with ⟨s, side⟩
+    cases side <;> simp [relationCoordinate, mul_add, add_comm]
+
+/-- The two match coordinates adjacent to each slot, in common polygon frames
+(X l.2763–2774). -/
+structure MatchMarks (Slot Match : Type) where
+  /-- The match reached on the preceding side in the marked polygon traversal. -/
+  previous : Slot → Match
+  /-- The match reached on the following side in the marked polygon traversal. -/
+  next : Slot → Match
+
+/-- For a finite interface the range of the incidence relations is \(C_1\).
+This quotient is \(B_Y\) on exterior slots or \(B_\Sigma\) on page cuffs
+(X l.2705–2710). -/
+abbrev IncidenceCharge := I.offsets ⧸ I.incidenceRelation.range
+
+/-- The neutral incidence class has even offset at every bank,
+including the two banks of a self-gluing (X l.2726–2733). -/
+theorem even_of_incidence_neutral {n : I.offsets}
+    (neutral : (QuotientAddGroup.mk' I.incidenceRelation.range) n = 0)
+    (l : Slot × Bool) : Even (n.val l) := by
+  obtain ⟨v, rfl⟩ := (QuotientAddGroup.eq_zero_iff _).mp neutral
+  rcases l with ⟨s, side⟩
+  cases side <;> simp [incidenceRelation, relationCoordinate]
+
+variable [Fintype Slot] (M : MatchMarks Slot Match)
+
+/-- Add the match contributions of the slot relations before taking the
+quotient (X l.2770–2774). -/
+noncomputable def matchRelation : (Slot → EvenCharge) →+ (Match → EvenCharge) := by
+  classical
+  exact
+    { toFun := fun v m => ∑ s,
+        ((if M.previous s = m then v s else 0) - (if M.next s = m then v s else 0))
+      map_zero' := by
+        funext m
+        simp
+      map_add' := by
+        intro v w
+        funext m
+        simp only [Pi.add_apply, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro s _
+        split_ifs <;> abel }
+
+/-- The incidence and match coordinates change together in a slot relation
+(X l.2770–2774). -/
+noncomputable def jointRelation : (Slot → EvenCharge) →+ (I.offsets × (Match → EvenCharge)) :=
+  I.incidenceRelation.prod (matchRelation M)
+
+/-- The paper's \(B_{YM}\) (X l.2763–2789). -/
+noncomputable abbrev MatchCharge := (I.offsets × (Match → EvenCharge)) ⧸ (I.jointRelation M).range
+
+/-- Forget the match entries after taking the quotient (X l.2786–2787). -/
+noncomputable def forgetMatches : I.MatchCharge M →+ I.IncidenceCharge :=
+  QuotientAddGroup.lift _ ((QuotientAddGroup.mk' I.incidenceRelation.range).comp
+    (AddMonoidHom.fst _ _)) (by
+      rintro _ ⟨v, rfl⟩
+      exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨v, rfl⟩)
+
+/-- Include the pure match entries in the charge quotient (X l.2786–2789). -/
+noncomputable def matchInclusion : (Match → EvenCharge) →+ I.MatchCharge M :=
+  (QuotientAddGroup.mk' (I.jointRelation M).range).comp
+    ((0 : (Match → EvenCharge) →+ I.offsets).prod (AddMonoidHom.id _))
+
+omit [Fintype Slot] in
+/-- If a slot's two marked axes are independent in its torus lattice, no
+nonzero slot tuple has vanishing incidence part (X l.2786–2789). -/
+theorem incidenceRelation_eq_zero
+    (detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0)
+    {v : Slot → EvenCharge} (hv : I.incidenceRelation v = 0) : v = 0 := by
+  funext s
+  have read (side : Bool) : I.relationCoordinate v (s, side) = 0 :=
+    congrArg (fun n : I.offsets => n.val (s, side)) hv
+  apply detect s
+  · have h : 2 * I.offset s false (v s) = 0 := read false
+    omega
+  · have h : -(2 * I.offset s true (v s)) = 0 := read true
+    omega
+
+/-- The complete match lattice embeds in the quotient for independent slot
+axes. In particular a pure match label is neutral exactly at zero
+(X l.2786–2789, 3046–3051). -/
+theorem matchInclusion_injective
+    (detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0) :
+    Function.Injective (I.matchInclusion M) := by
+  apply (AddMonoidHom.ker_eq_bot_iff _).mp
+  rw [eq_bot_iff]
+  intro b hb
+  change (QuotientAddGroup.mk' (I.jointRelation M).range) (0, b) = 0 at hb
+  obtain ⟨v, hv⟩ := (QuotientAddGroup.eq_zero_iff _).mp hb
+  have h := I.incidenceRelation_eq_zero detect (congrArg Prod.fst hv)
+  exact (AddSubgroup.mem_bot).mpr (by simpa [h] using (congrArg Prod.snd hv).symm)
+
+/-- The quotient surjects onto the ordinary interface charge (X l.2786–2787). -/
+theorem forgetMatches_surjective : Function.Surjective (I.forgetMatches M) := by
+  intro x
+  obtain ⟨n, rfl⟩ := QuotientAddGroup.mk'_surjective I.incidenceRelation.range x
+  exact ⟨QuotientAddGroup.mk' (I.jointRelation M).range (n, 0), rfl⟩
+
+/-- The kernel of forgetting the match variables consists exactly of their
+classes. This equality also holds before checking independence of axes
+(X l.2786–2789). -/
+theorem range_matchInclusion :
+    (I.matchInclusion M).range = (I.forgetMatches M).ker := by
+  ext x
+  obtain ⟨⟨n, b⟩, rfl⟩ := QuotientAddGroup.mk'_surjective (I.jointRelation M).range x
+  constructor
+  · rintro ⟨c, hc⟩
+    rw [← hc]
+    exact map_zero (QuotientAddGroup.mk' I.incidenceRelation.range)
+  · intro hx
+    have hz : (QuotientAddGroup.mk' I.incidenceRelation.range) n = 0 := hx
+    obtain ⟨v, rfl⟩ := (QuotientAddGroup.eq_zero_iff _).mp hz
+    refine ⟨b - matchRelation M v, ?_⟩
+    apply QuotientAddGroup.eq_iff_sub_mem.mpr
+    exact ⟨-v, by simp [jointRelation, Prod.sub_def, sub_sub_cancel_left]⟩
+
+end Interface
+
+/-- The one-color charge group of X l.2790. Take the disjoint union of
+the page cuff sets for the page interface. The exterior interface retains
+the two neighboring match variables at every slot. -/
+noncomputable abbrev SewingCharge {Cuff Pants Slot Seam Match : Type} [Fintype Slot]
+    (pages : Interface Cuff Pants) (exterior : Interface Slot Seam)
+    (marks : Interface.MatchMarks Slot Match) :=
+  pages.IncidenceCharge × exterior.MatchCharge marks
+
+end ExoticS4.NeutralSewing
