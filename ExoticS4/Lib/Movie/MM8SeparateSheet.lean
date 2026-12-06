@@ -137,22 +137,16 @@ theorem mixed_normal_ne_zero (A : FlagFamily M) {s : ℝ} {x : Fin 2 → M}
         omega)).symm
   exact fun h => hu (LinearMap.mem_ker.mp (hker ▸ (show u ∈ T.toLinearMap.ker from h)))
 
-/-- The defining equation from the actual separate chart gives the mixed
-first-order minor on the actual branch, with no conormal rank assumption.
-The directional derivative in the planar shear direction equals one. -/
-theorem mixed_minor_of_separateSheetEquation (A : FlagFamily M) {s : ℝ} {x : Fin 2 → M}
-    (hr : A.IsRegularMultipleAtTime s x) (hb : A.IsBranch s (x 0))
-    (hco : A.projection s (x 0) = A.projection s (x 1))
+/-- The physical graph normal annihilates the full sheet derivative. Its
+value on the fixed-height lateral direction is one (F l.587–601). -/
+theorem separateSheet_normal (A : FlagFamily M) {s : ℝ} {p : M}
     {c : ℝ} {Q : ℝ × FlagProjectionSpace → ℝ} (hQ : ContDiff ℝ ∞ Q)
     (hshift : ∀ (z : ℝ × FlagProjectionSpace) u,
       Q (z.1, (z.2.1 - c * u, z.2.2.1 + u, z.2.2.2)) = Q z + u)
-    (hsheet : ∀ᶠ w in 𝓝 (s, chartAt FlagSourcePlane (x 1) (x 1)),
-      Q (w.1, (A.sourceLift (x 1) w).1) = 0) :
-    let N := fderiv ℝ (fun z => Q (s, z)) (A.projection s (x 0))
-    N (-c, 1, 0) = 1 ∧ ∀ u, A.projectedSheetDerivative s (x 0) u ≠ 0 →
-      N (A.projectedSheetDerivative s (x 0) u) ≠ 0 := by
-  rw [hco]
-  let p := x 1
+    (hsheet : ∀ᶠ w in 𝓝 (s, chartAt FlagSourcePlane p p),
+      Q (w.1, (A.sourceLift p w).1) = 0) :
+    let N := fderiv ℝ (fun z => Q (s, z)) (A.projection s p)
+    N (-c, 1, 0) = 1 ∧ N.comp (A.projectedSheetDerivative s p) = 0 := by
   let z := A.projection s p
   let w := chartAt FlagSourcePlane p p
   let q (y : FlagProjectionSpace) := Q (s, y)
@@ -184,9 +178,29 @@ theorem mixed_minor_of_separateSheetEquation (A : FlagFamily M) {s : ℝ} {x : F
   have hker : N.comp (A.projectedSheetDerivative s p) = 0 :=
     ((hval.symm ▸ hd : HasFDerivAt q N ((A.sourceLift p (s, w)).1)).comp w hP).fderiv.symm.trans
       (hs.fderiv_eq.trans (by simp))
-  refine ⟨hone, fun _ hu => A.mixed_normal_ne_zero hr hb N (fun t => ⟨t • v, ?_⟩)
+  exact ⟨hone, hker⟩
+
+/-- The defining equation from the actual separate chart gives the mixed
+first-order minor on the actual branch, with no conormal rank assumption.
+The directional derivative in the planar shear direction equals one. -/
+theorem mixed_minor_of_separateSheetEquation (A : FlagFamily M) {s : ℝ} {x : Fin 2 → M}
+    (hr : A.IsRegularMultipleAtTime s x) (hb : A.IsBranch s (x 0))
+    (hco : A.projection s (x 0) = A.projection s (x 1))
+    {c : ℝ} {Q : ℝ × FlagProjectionSpace → ℝ} (hQ : ContDiff ℝ ∞ Q)
+    (hshift : ∀ (z : ℝ × FlagProjectionSpace) u,
+      Q (z.1, (z.2.1 - c * u, z.2.2.1 + u, z.2.2.2)) = Q z + u)
+    (hsheet : ∀ᶠ w in 𝓝 (s, chartAt FlagSourcePlane (x 1) (x 1)),
+      Q (w.1, (A.sourceLift (x 1) w).1) = 0) :
+    let N := fderiv ℝ (fun z => Q (s, z)) (A.projection s (x 0))
+    N (-c, 1, 0) = 1 ∧ ∀ u, A.projectedSheetDerivative s (x 0) u ≠ 0 →
+      N (A.projectedSheetDerivative s (x 0) u) ≠ 0 := by
+  obtain ⟨hone, hker⟩ := A.separateSheet_normal hQ hshift hsheet
+  rw [hco]
+  let N := fderiv ℝ (fun z => Q (s, z)) (A.projection s (x 1))
+  exact ⟨hone, fun _ hu => A.mixed_normal_ne_zero hr hb N
+    (fun t => ⟨t • (-c, 1, 0), by
+      rw [map_smul, show N (-c, 1, 0) = 1 from hone, smul_eq_mul, mul_one]⟩)
     (fun y => DFunLike.congr_fun hker y) hu⟩
-  simp [hone]
 
 /-- Transport the Morse test on the actual double curve to the mixed vertical
 Hessian. Here γ parametrizes that fixed-outer-time curve in physical

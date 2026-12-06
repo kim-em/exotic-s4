@@ -743,6 +743,10 @@ import ExoticS4.Lib.Movie.CommonLowerCut
 import ExoticS4.Lib.Movie.CommonSurface
 import ExoticS4.Lib.Movie.CommonSurfaceModel
 import ExoticS4.Lib.Movie.ComponentTwist
+import ExoticS4.Lib.Movie.ConfluenceGraphRank
+import ExoticS4.Lib.Movie.ConfluenceHeightExclusion
+import ExoticS4.Lib.Movie.ConfluenceIncidenceRank
+import ExoticS4.Lib.Movie.ConfluenceRankGerms
 import ExoticS4.Lib.Movie.ConnectingPoles
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.ContinuedGraphAdmission
@@ -1137,9 +1141,11 @@ import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 import ExoticS4.Paper.Characters.DoubleTwistSpecialization
 import ExoticS4.Paper.Characters.External
 import ExoticS4.Paper.Characters.ExternalPoles
+import ExoticS4.Paper.Characters.FilledKnotFamily
 import ExoticS4.Paper.Characters.FiniteExternal
 import ExoticS4.Paper.Characters.FiniteProjectiveImage
 import ExoticS4.Paper.Characters.FiniteTrace
+import ExoticS4.Paper.Characters.FreePairConstancy
 import ExoticS4.Paper.Characters.Galois
 import ExoticS4.Paper.Characters.GaussVariable
 import ExoticS4.Paper.Characters.Generic
@@ -1229,8 +1235,11 @@ import ExoticS4.Paper.Handles.MatchedCableScalars
 import ExoticS4.Paper.Handles.Pages
 import ExoticS4.Paper.Handles.ProjectiveCuffDensity
 import ExoticS4.Paper.Handles.RadialCuffSplitting
+import ExoticS4.Paper.Handles.RadialThreeCuffTests
 import ExoticS4.Paper.Handles.Relative
 import ExoticS4.Paper.Handles.Sewing
+import ExoticS4.Paper.Handles.ThreeCuffComplex
+import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
