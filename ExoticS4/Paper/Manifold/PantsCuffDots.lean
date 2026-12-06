@@ -186,7 +186,9 @@ theorem slide_difference_degree : Circle.degree ((slide true).trans (slide false
 labels select the lower (0) or upper (1) end. Constant labels are vertex
 dots. Restriction to a face deletes one vertex (F 254–266, 498–505). -/
 @[ext] structure Track (d : ℕ) where
+  /-- Select the clockwise route through the negative real seam (F 254–266). -/
   negative : Bool
+  /-- Lower or upper chamber for the dot at each simplex vertex (F 498–505). -/
   vertices : Fin (d + 1) → Fin 2
 
 /-- Angular position of a labelled dot in its physical simplex (F 254–266). -/
@@ -330,7 +332,9 @@ abbrev collisions (R : V) (j : ℕ) :=
 The second field specifies the nullhomotopy on *all* collision chains, including
 intersections of collision faces (F 354–368, 447–530). -/
 structure ExteriorEvaluation (R : V) (j : ℕ) (F : ChainComplex V ℕ) where
+  /-- Substitute absolute singular chains in the exterior target (F 354–368). -/
   evaluate : ((𝟭 SSet).obj (TopPair.toSSetPair.obj (sheetPair j)).right).chainComplex R ⟶ F
+  /-- Chosen nullhomotopy on all chains supported on collisions (F 498–530). -/
   collisionHomotopy : Homotopy (collisions R j ≫ evaluate) 0
 
 namespace ExteriorEvaluation
