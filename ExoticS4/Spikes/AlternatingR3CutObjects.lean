@@ -116,6 +116,20 @@ private theorem tail_commute (i : Fin 6) (a b : Nat)
     exact List.Nodup.of_map Subtype.val different
   all_goals first | exact Commute.one_left _ | exact Commute.one_right _
 
+private theorem commute_disks (c : Fin 4) (bits : Nat → Bool) :
+    ((outgoing c).map (disk ⟨c.val + 1, by omega⟩ bits)).Pairwise Commute := by
+  let i : Fin 6 := ⟨c.val + 1, by omega⟩
+  have hd : (outgoing c).Pairwise (fun a b => [(tailPieces i a).1, (tailPieces i a).2,
+      (tailPieces i b).1, (tailPieces i b).2].Nodup) := by
+    dsimp only [i]
+    fin_cases c <;> decide
+  rw [List.pairwise_map]
+  apply hd.imp
+  intro a b h
+  unfold disk
+  split_ifs
+  all_goals first | exact Commute.one_left _ | exact tail_commute i a b h
+
 /-- The two constructed shaded webs are equal at *every* resolution of every
 one of the four intermediate cuts. This uses disjointness of the actual tails
 even for crossing disks meeting a common physical sheet. -/
@@ -123,18 +137,7 @@ theorem recut_web (c : Fin 4) (bits : Nat → Bool) :
     cutWeb ⟨c.val + 1, by omega⟩ (outgoing c) bits =
       cutWeb ⟨c.val + 1, by omega⟩ (incoming c) bits := by
   let i : Fin 6 := ⟨c.val + 1, by omega⟩
-  have hd : (outgoing c).Pairwise (fun a b => [(tailPieces i a).1, (tailPieces i a).2,
-      (tailPieces i b).1, (tailPieces i b).2].Nodup) := by
-    dsimp only [i]
-    fin_cases c <;> decide
-  have hc : ((outgoing c).map (disk i bits)).Pairwise Commute := by
-    rw [List.pairwise_map]
-    apply hd.imp
-    intro a b h
-    unfold disk
-    split_ifs
-    all_goals first | exact Commute.one_left _ | exact tail_commute i a b h
-  have eq := ((same_crossings c).1.map (disk i bits)).prod_eq' hc
+  have eq := ((same_crossings c).1.map (disk i bits)).prod_eq' (commute_disks c bits)
   change cutWeb i _ _ = cutWeb i _ _
   simp only [cutWeb, eq]
 
@@ -156,6 +159,94 @@ def termRecut {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
       (cutObject P k ⟨c.val + 1, by omega⟩ (incoming c) bits) := .identify (by
   have shifts := ((same_crossings c).1.map (leafShift bits)).sum_eq
   simp only [cutObject, recut_web, shifts])
+
+/-- The actual signed vertex cylinder. A nontrivial shuffle negates both
+directions of the same term isomorphism. The parity comes from the two
+physical tensor orders, and is trivial on the oriented vertex. -/
+def signedTermIso {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+    [CommRing k] [Algebra k R] [Invertible (2 : R)] (c : Fin 4) (bits : Nat → Bool) :
+    CategoryTheory.Iso (cutObject P k ⟨c.val + 1, by omega⟩ (outgoing c) bits)
+      (cutObject P k ⟨c.val + 1, by omega⟩ (incoming c) bits) :=
+  let u := (termRecut P k c bits).iso
+  if koszul c (fun j => positive j != bits j) then
+    { hom := -u.hom
+      inv := -u.inv
+      hom_inv_id := by simp
+      inv_hom_id := by simp }
+  else u
+
+/-- Flip the indicated leaf of the resolution cube. -/
+def toggle (e : Nat) (bits : Nat → Bool) (n : Nat) : Bool :=
+  if n = e then !(bits n) else bits n
+
+private theorem disk_flip (i : Fin 6) (n : Nat) (bits : Nat → Bool) :
+    disk i (toggle n bits) n = tailSwap i n * disk i bits n := by
+  have square : tailSwap i n * tailSwap i n = 1 := by
+    unfold tailSwap
+    split <;> simp [Equiv.swap_mul_self]
+  cases hp : positive n <;> cases hb : bits n <;>
+    simp [disk, toggle, hp, hb, square]
+
+/-- Each actual source and target web differ by exactly the saddle at the
+two indicated physical tails. This checks changing a bit of the entire
+unreduced cube, including all spectator smoothings and the raw quantum shift. -/
+theorem surgery_target {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+    (c : Fin 4) (e : Nat) (he : e ∈ outgoing c) (bits : Nat → Bool) (hb : bits e = false) :
+    let i : Fin 6 := ⟨c.val + 1, by omega⟩
+    let t := tails i e ((same_crossings c).2.2.mem_iff.mp he)
+    (cutObject P k i (outgoing c) bits).surgery t.1 t.2 =
+      cutObject P k i (outgoing c) (toggle e bits) := by
+  let i : Fin 6 := ⟨c.val + 1, by omega⟩
+  have named : e ∈ names i := (same_crossings c).2.2.mem_iff.mp he
+  let rest := (outgoing c).erase e
+  have ne {n} (h : n ∈ rest) : n ≠ e := ((same_crossings c).2.1.mem_erase_iff.mp h).1
+  have perm := List.perm_cons_erase he
+  have first (v) := ((perm.map (disk i v)).prod_eq' (commute_disks c v))
+  have unchanged : rest.map (disk i (toggle e bits)) = rest.map (disk i bits) :=
+    List.map_congr_left fun n hn => by simp [disk, toggle, ne hn]
+  have prod : ((outgoing c).map (disk i (toggle e bits))).prod =
+      tailSwap i e * ((outgoing c).map (disk i bits)).prod := by
+    rw [first (toggle e bits), first bits]
+    change disk i (toggle e bits) e * (rest.map _).prod =
+      tailSwap i e * (disk i bits e * (rest.map _).prod)
+    rw [unchanged, disk_flip, mul_assoc]
+  have shifted (v) := (perm.map (leafShift v)).sum_eq
+  have shifts : rest.map (leafShift (toggle e bits)) = rest.map (leafShift bits) :=
+    List.map_congr_left fun n hn => by simp [leafShift, toggle, ne hn]
+  have shift : ((outgoing c).map (leafShift (toggle e bits))).sum =
+      ((outgoing c).map (leafShift bits)).sum + 1 := by
+    rw [shifted (toggle e bits), shifted bits]
+    change leafShift (toggle e bits) e + (rest.map _).sum =
+      leafShift bits e + (rest.map _).sum + 1
+    rw [shifts]
+    simp [leafShift, toggle, hb]
+    omega
+  have segment : (cutWeb i (outgoing c) bits).surgery (tails i e named).1 (tails i e named).2 =
+      cutWeb i (outgoing c) (toggle e bits) := by
+    simp only [cutWeb, Web.surgery, prod, mul_assoc]
+    simp [tailSwap, named]
+  exact congrArg₂ (fun w q => (⟨Arc i, w, q⟩ : FoamCat P k (Fin 3))) segment shift.symm
+
+/-- The two actual saddle tails lie on distinct segments of one sheet. -/
+theorem tails_ne (i : Fin 6) (e : Nat) (he : e ∈ names i) :
+    (tails i e he).1 ≠ (tails i e he).2 := by
+  intro h
+  have positions := congrArg (fun p : Arc i => p.val.2) h
+  simp [tails, tailPieces] at positions
+
+open CategoryTheory
+
+/-- A typed elementary edge on the entire segmented web. Its codomain is
+the adjacent vertex of the same unreduced cube with all spectator bits fixed. -/
+def cutSaddle {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+    [CommRing k] [Algebra k R] [Invertible (2 : R)]
+    (c : Fin 4) (e : Nat) (he : e ∈ outgoing c) (bits : Nat → Bool) (hb : bits e = false) :
+    cutObject P k ⟨c.val + 1, by omega⟩ (outgoing c) bits ⟶
+      cutObject P k ⟨c.val + 1, by omega⟩ (outgoing c) (toggle e bits) :=
+  let i : Fin 6 := ⟨c.val + 1, by omega⟩
+  let h := (same_crossings c).2.2.mem_iff.mp he
+  (cutObject P k i (outgoing c) bits).saddle (tails_ne i e h) ≫
+    eqToHom (surgery_target P k c e he bits hb)
 
 /-- Convert a Koszul parity to its scalar in the foam coefficient ring. -/
 def phase {R : Type} [CommRing R] (bit : Bool) : R := if bit then -1 else 1

@@ -19,6 +19,48 @@ def word (i : Fin 6) : Fin 3 → List Nat
   | 1 => fingerLabels i
   | 2 => (recorded i).2
 
+/-- Named crossings inside each ETW event disk, in primitive leaf order.
+The grouped move reverses that order on its target. -/
+def active : Fin 5 → List Nat
+  | 0 => [3, 4]
+  | 1 => [6, 5]
+  | 2 => [6, 0, 4]
+  | 3 => [6, 1]
+  | 4 => [2, 4]
+
+/-- The actual exterior prefix/suffix on a sheet, read on the expanded
+side of a bigon or the source of the middle move. An empty block on the
+other side has the same specified cut position. -/
+def exteriorWords (e : Fin 5) (s : Fin 3) : List Nat × List Nat :=
+  let still : Fin 6 := if e.val < 2 then ⟨e.val + 1, by omega⟩ else e.castSucc
+  let w := word still s
+  let inside := (active e).contains
+  (w.takeWhile (fun n => !(inside n)), (w.dropWhile (fun n => !(inside n))).dropWhile inside)
+
+/-- Each of the five placements has exactly the same exterior on both
+sides. The local block is contiguous on each physical sheet, including
+the spectator sheet of a bigon and the empty block on the contracted side. -/
+theorem same_exterior (e : Fin 5) (s : Fin 3) :
+    let left := word e.castSucc s
+    let right := word e.succ s
+    let outside := exteriorWords e s
+    let localWord := fun w : List Nat => w.filter (active e).contains
+    outside.1 ++ localWord left ++ outside.2 = left ∧
+    outside.1 ++ localWord right ++ outside.2 = right := by
+  fin_cases e <;> fin_cases s <;> decide
+
+/-- Along the actual physical strands the outer R2 pairs have opposite
+orders, while both inner parallel R2 pairs have the same order. -/
+theorem bigon_alignments :
+    ((word 1 1).filter (active 0).contains, (word 1 2).filter (active 0).contains) =
+      ([3, 4], [4, 3]) ∧
+    ((word 2 1).filter (active 1).contains, (word 2 0).filter (active 1).contains) =
+      ([5, 6], [5, 6]) ∧
+    ((word 3 1).filter (active 3).contains, (word 3 0).filter (active 3).contains) =
+      ([6, 1], [6, 1]) ∧
+    ((word 4 1).filter (active 4).contains, (word 4 2).filter (active 4).contains) =
+      ([4, 2], [2, 4]) := by decide
+
 /-- Physical sheet and the position of a strand piece along that sheet. -/
 abbrev Piece := Fin 3 × Nat
 

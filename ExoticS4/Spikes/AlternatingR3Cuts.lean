@@ -236,4 +236,10 @@ theorem koszul_edges (i : Fin 4) (e : Fin 7) (odd : Nat → Bool) :
 theorem koszul_favorite (i : Fin 4) : koszul i (fun _ => false) = false := by
   fin_cases i <;> decide
 
+/-- Each unreduced recut really uses a minus sign somewhere. The indicated
+two odd leaves are in opposite orders at the two sides of their cut. -/
+theorem nontrivial_recut (i : Fin 4) :
+    let pair := (![ [0, 3], [0, 5], [0, 4], [0, 2] ] : Fin 4 → List Nat) i
+    koszul i pair.contains = true := by fin_cases i <;> decide
+
 end ExoticS4.Spikes.AlternatingCuts
