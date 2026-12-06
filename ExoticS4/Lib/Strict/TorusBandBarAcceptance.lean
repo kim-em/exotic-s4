@@ -138,20 +138,20 @@ structure TwoCellSlideData (D : Type u) [Category.{v} D] [MonoidalCategory D] wh
   /-- Explicit 2-cells (e.g. movie chain homotopies) between parallel diagram operations. -/
   TwoCell : ∀ {a b : D}, (a ⟶ b) → (a ⟶ b) → Type v
   /-- Forward-then-inverse round trip with retained exterior. -/
-  hom_inv : ∀ (a b exterior : D),
+  homInv : ∀ (a b exterior : D),
     TwoCell ((slideHom a b ⊗ₘ 𝟙 exterior) ≫ (slideInv a b ⊗ₘ 𝟙 exterior))
       (𝟙 ((b ⊗ a) ⊗ exterior))
   /-- Inverse-then-forward round trip with retained exterior. -/
-  inv_hom : ∀ (a b exterior : D),
+  invHom : ∀ (a b exterior : D),
     TwoCell ((slideInv a b ⊗ₘ 𝟙 exterior) ≫ (slideHom a b ⊗ₘ 𝟙 exterior))
       (𝟙 ((a ⊗ b) ⊗ exterior))
   /-- Front stacking 2-cell, replacing the braided hexagon equality. -/
-  front_stack : ∀ (a₂ a₁ b exterior : D),
+  frontStack : ∀ (a₂ a₁ b exterior : D),
     TwoCell (slideHom (a₂ ⊗ a₁) b ⊗ₘ 𝟙 exterior)
       (((α_ b a₂ a₁).inv ≫ slideHom a₂ b ▷ a₁ ≫ (α_ a₂ b a₁).hom ≫
         a₂ ◁ slideHom a₁ b ≫ (α_ a₂ a₁ b).inv) ⊗ₘ 𝟙 exterior)
   /-- Back stacking 2-cell, replacing the braided hexagon equality. -/
-  back_stack : ∀ (a b₂ b₁ exterior : D),
+  backStack : ∀ (a b₂ b₁ exterior : D),
     TwoCell (slideHom a (b₂ ⊗ b₁) ⊗ₘ 𝟙 exterior)
       (((α_ b₂ b₁ a).hom ≫ b₂ ◁ slideHom a b₁ ≫ (α_ b₂ a b₁).inv ≫
         slideHom a b₂ ▷ b₁ ≫ (α_ a b₂ b₁).hom) ⊗ₘ 𝟙 exterior)
@@ -160,7 +160,7 @@ structure TwoCellSlideData (D : Type u) [Category.{v} D] [MonoidalCategory D] wh
 structure TwoCellCapSlide {D : Type u} [Category.{v} D] [MonoidalCategory D]
     (S : TwoCellSlideData D) (P : MarkedCap D) where
   /-- Sliding then capping is connected by a 2-cell to capping then the unit slide. -/
-  cap_slide : ∀ (exterior : D),
+  capSlide : ∀ (exterior : D),
     S.TwoCell
       (((𝟙 P.twoWires ⊗ₘ P.cap) ⊗ₘ 𝟙 exterior) ≫ (S.slideHom (𝟙_ D) P.twoWires ⊗ₘ 𝟙 exterior))
       ((S.slideHom P.capBlock P.twoWires ⊗ₘ 𝟙 exterior) ≫ ((P.cap ⊗ₘ 𝟙 P.twoWires) ⊗ₘ 𝟙 exterior))
@@ -209,17 +209,17 @@ theorem slide_preserves_length (a b exterior : D) (n : ℕ)
     (E.slide a b exterior).f x ∈ CoherentBar.length (E.layer ((a ⊗ b) ⊗ exterior)) n :=
   (E.operation (S.slideHom a b ⊗ₘ 𝟙 exterior)).preserves_length n hx
 
-/-- Forward-then-inverse cancels on cohomology via the 2-cell homotopy `S.hom_inv`. -/
+/-- Forward-then-inverse cancels on cohomology via the 2-cell homotopy `S.homInv`. -/
 theorem slide_inv_H (a b exterior : D) :
     (E.slideInv a b exterior).mapH ∘ₗ (E.slide a b exterior).mapH = LinearMap.id :=
   (E.map_comp (S.slideHom a b ⊗ₘ 𝟙 exterior) (S.slideInv a b ⊗ₘ 𝟙 exterior)).symm.trans
-    ((E.twoCell_mapH (S.hom_inv a b exterior)).trans (E.map_id _))
+    ((E.twoCell_mapH (S.homInv a b exterior)).trans (E.map_id _))
 
-/-- Inverse-then-forward cancels on cohomology via the 2-cell homotopy `S.inv_hom`. -/
+/-- Inverse-then-forward cancels on cohomology via the 2-cell homotopy `S.invHom`. -/
 theorem slide_H_inv (a b exterior : D) :
     (E.slide a b exterior).mapH ∘ₗ (E.slideInv a b exterior).mapH = LinearMap.id :=
   (E.map_comp (S.slideInv a b ⊗ₘ 𝟙 exterior) (S.slideHom a b ⊗ₘ 𝟙 exterior)).symm.trans
-    ((E.twoCell_mapH (S.inv_hom a b exterior)).trans (E.map_id _))
+    ((E.twoCell_mapH (S.invHom a b exterior)).trans (E.map_id _))
 
 /-- Quasi-isomorphism of the realized slide from 2-cell invertibility. -/
 theorem slide_quasiIso (a b exterior : D) : (E.slide a b exterior).QuasiIso :=
@@ -229,21 +229,21 @@ theorem slide_quasiIso (a b exterior : D) : (E.slide a b exterior).QuasiIso :=
     fun y => ⟨(E.slideInv a b exterior).mapH y,
       LinearMap.congr_fun (E.slide_H_inv a b exterior) y⟩⟩
 
-/-- Front stacking transfers to cohomology from the 2-cell witness `S.front_stack`. -/
+/-- Front stacking transfers to cohomology from the 2-cell witness `S.frontStack`. -/
 theorem front_stack_H (a₂ a₁ b exterior : D) :
     (E.slide (a₂ ⊗ a₁) b exterior).mapH =
       (E.operation (((α_ b a₂ a₁).inv ≫ S.slideHom a₂ b ▷ a₁ ≫ (α_ a₂ b a₁).hom ≫
         a₂ ◁ S.slideHom a₁ b ≫ (α_ a₂ a₁ b).inv) ⊗ₘ 𝟙 exterior)).chainMap.mapH :=
-  E.twoCell_mapH (S.front_stack a₂ a₁ b exterior)
+  E.twoCell_mapH (S.frontStack a₂ a₁ b exterior)
 
-/-- Back stacking transfers to cohomology from the 2-cell witness `S.back_stack`. -/
+/-- Back stacking transfers to cohomology from the 2-cell witness `S.backStack`. -/
 theorem back_stack_H (a b₂ b₁ exterior : D) :
     (E.slide a (b₂ ⊗ b₁) exterior).mapH =
       (E.operation (((α_ b₂ b₁ a).hom ≫ b₂ ◁ S.slideHom a b₁ ≫ (α_ b₂ a b₁).inv ≫
         S.slideHom a b₂ ▷ b₁ ≫ (α_ a b₂ b₁).hom) ⊗ₘ 𝟙 exterior)).chainMap.mapH :=
-  E.twoCell_mapH (S.back_stack a b₂ b₁ exterior)
+  E.twoCell_mapH (S.backStack a b₂ b₁ exterior)
 
-/-- Marked cap/two-wire naturality on cohomology from a 2-cell witness `C.cap_slide`,
+/-- Marked cap/two-wire naturality on cohomology from a 2-cell witness `C.capSlide`,
 without assuming 1-morphism equality in `D`. -/
 theorem cap_twoWire_H (P : MarkedCap D) (C : TwoCellCapSlide S P) (exterior : D) :
     (E.slide (𝟙_ D) P.twoWires exterior).mapH ∘ₗ
@@ -252,7 +252,7 @@ theorem cap_twoWire_H (P : MarkedCap D) (C : TwoCellCapSlide S P) (exterior : D)
       (E.slide P.capBlock P.twoWires exterior).mapH :=
   (E.map_comp ((𝟙 P.twoWires ⊗ₘ P.cap) ⊗ₘ 𝟙 exterior)
     (S.slideHom (𝟙_ D) P.twoWires ⊗ₘ 𝟙 exterior)).symm.trans
-      ((E.twoCell_mapH (C.cap_slide exterior)).trans
+      ((E.twoCell_mapH (C.capSlide exterior)).trans
         (E.map_comp (S.slideHom P.capBlock P.twoWires ⊗ₘ 𝟙 exterior)
           ((P.cap ⊗ₘ 𝟙 P.twoWires) ⊗ₘ 𝟙 exterior)))
 
