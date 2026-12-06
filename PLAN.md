@@ -164,6 +164,8 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 
 [Sprint 3 geometric-input census](blueprint/spikes/GEOMETRIC-INPUTS.md) — done (census).
 
+Shared task 1, signed meridional cylinder and bank absorptions — in-progress (f1, product-framed opposite cores).
+
 ### Homological algebra and toolkit (added nodes)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
