@@ -786,3 +786,15 @@ in F l.582–601 is refuted by these remaining proof gaps.
   These are no-sorry local leaves, not global pasting: general relative cut selection,
   collared cut-filling assembly, standard oriented chart conventions, reflection,
   bends and rounded three-cap comparison remain open. GM.6b remains partial.
+
+### GM.6b three-cap pasting on common open collars
+
+`CollaredPasting.lean` constructs a paste of two framed cap extensions already
+placed in one smooth ambient manifold. Exact agreement of the carrier and
+defining function on open overlaps implies the original framed-surface conditions
+on the union. Three compatible extensions yield both actual `Filling`s, with
+equal surface data and a stationary filling isotopy. The radial input collars,
+ball charts and dependent labels are retained under either enumeration, and the
+reference germ is retained at the ambient ends. This applies through the common
+surface when the three extensions cover it. Constructing compatible collars and
+comparing different rounded ambient identifications remain open.
