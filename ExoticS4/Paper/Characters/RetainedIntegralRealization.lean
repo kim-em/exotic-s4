@@ -89,7 +89,9 @@ variable {O : Type} [CommRing O]
 The meridian relation determines the second matrix over the same ring
 (X l.857–888, 1195–1198, 1397–1405). -/
 structure SatelliteMatrices (p : ℕ) (O : Type) [CommRing O] where
+  /-- The representation on the full satellite knot group. -/
   knot : SatelliteKnotGroup p →* SL O
+  /-- The matrix assigned to the first marked free meridian. -/
   first : SL O
 
 namespace SatelliteMatrices
