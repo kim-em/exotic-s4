@@ -505,6 +505,11 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gluing.AnnularBendGraph
 import ExoticS4.Lib.Gluing.BandLocalization
+import ExoticS4.Lib.Gluing.BandSlideFilling
+import ExoticS4.Lib.Gluing.BandSlideGeometry
+import ExoticS4.Lib.Gluing.BandSlideLayer
+import ExoticS4.Lib.Gluing.BandSlidePrimitive
+import ExoticS4.Lib.Gluing.BandSlideTuple
 import ExoticS4.Lib.Gluing.BankOrder
 import ExoticS4.Lib.Gluing.CollarPathCategory
 import ExoticS4.Lib.Gluing.CollarTransport
