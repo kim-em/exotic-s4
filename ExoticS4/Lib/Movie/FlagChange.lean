@@ -168,7 +168,9 @@ structure FlagChangeReading (S : Syntax.{0, v} (Filling H X o c))
     Nonempty (ExceptionalStripReading strip recut S.step (readsModel strip)
       (read a strip.left_nonexceptional) (read b strip.right_nonexceptional))
 
-private theorem endpoint_moves (b : BallReadingContext S)
+/-- Compare two supplied adapted readings of the same raw filling, using
+the constant motion in their common chart (F l.585–601). -/
+theorem BallReadingContext.compare_same_filling (b : BallReadingContext S)
     (T : BallMovieTargets S b.admissible b.adapted b.representsRel b.localStep b.chart b.collars)
     {F : Filling H X o c} {hF : b.admissible F} {p q : b.syntaxIn.Presentation}
     (hp : b.syntaxIn.represents p ⟨F, hF⟩) (hq : b.syntaxIn.represents q ⟨F, hF⟩) :
@@ -198,8 +200,8 @@ theorem flag_change_by_moves {b₀ b₁ : BallReadingContext S}
   let ⟨cover⟩ := exists_finite_model_cover D.generic D.models
   let ⟨_, hl⟩ := left cover.left_nonexceptional
   let ⟨_, hr⟩ := right cover.right_nonexceptional
-  .trans _ _ _ (endpoint_moves b₀ T₀ hp hl)
+  .trans _ _ _ (b₀.compare_same_filling T₀ hp hl)
     (.trans _ _ _ (cover.compare D.read D.recut_step D.nearby D.exceptional)
-      (endpoint_moves b₁ T₁ hr hq))
+      (b₁.compare_same_filling T₁ hr hq))
 
 end ExoticS4.Movie

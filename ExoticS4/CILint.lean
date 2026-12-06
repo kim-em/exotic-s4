@@ -608,6 +608,7 @@ import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.R3FramedEndpoints
 import ExoticS4.Lib.Movie.R3GroupedEvaluation
 import ExoticS4.Lib.Movie.R3MixedFramedEndpoints
+import ExoticS4.Lib.Movie.R3MixedGroupedEvaluation
 import ExoticS4.Lib.Movie.R3OrientedStrips
 import ExoticS4.Lib.Movie.R3Placement
 import ExoticS4.Lib.Movie.RadialCollars
