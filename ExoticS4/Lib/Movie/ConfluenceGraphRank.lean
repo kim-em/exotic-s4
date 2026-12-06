@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Movie.FlagGeneric
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import TauCeti.Analysis.Calculus.SecondDerivative
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Incidence ranks at critical points of outer time
@@ -68,6 +69,35 @@ theorem confluence_graph_minors {F : ℝ × E → ℝ} {S : E → ℝ}
           congrArg (_ + ·) (split a.1 a.2).symm
         _ = 0 := by simpa only [dg] using eqn.symm.trans hzero
     by linarith only [ha ▸ sum]⟩
+
+/-- Before splitting a height-regular branch, suppose the two physical
+minors vanish along its boundary curve, with stationary outer time and
+nonzero height velocity there. Full family rank already gives an invertible
+(time, depth) minor. In coordinates (s,t,v) the depth column is the
+projected kernel acceleration (Xᵥᵥ,Yᵥᵥ), so a Morse splitting direction
+exists (F l.587–601, MM1/2). -/
+theorem branch_fold_time_depth_minor {K : ℝ × FlagSourcePlane → FlagSourcePlane}
+    {γ : ℝ → ℝ × FlagSourcePlane} (hK : DifferentiableAt ℝ K (γ 0))
+    (hγ : DifferentiableAt ℝ γ 0) (zeros : K ∘ γ =ᶠ[𝓝 0] fun _ => 0)
+    (rank : Surjective (fderiv ℝ K (γ 0))) (ht : (deriv γ 0).1 = 0)
+    (hh : (deriv γ 0).2.1 ≠ 0) :
+    let I := (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+      ((0 : FlagSourcePlane →L[ℝ] ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
+    ((fderiv ℝ K (γ 0)).comp I).IsInvertible :=
+  let L := fderiv ℝ K (γ 0)
+  let u := deriv γ 0
+  have du : L u = 0 :=
+    (hK.hasFDerivAt.comp_hasDerivAt 0 hγ.hasDerivAt).unique
+      ((hasDerivAt_const 0 (0 : FlagSourcePlane)).congr_of_eventuallyEq zeros)
+  (ContinuousLinearMap.isInvertible_iff_surjective_of_finrank_eq rfl).mpr fun y =>
+    let ⟨v, hv⟩ := rank y
+    let a := v.2.1 / u.2.1
+    let w := v - a • u
+    have hw : w.2.1 = 0 := sub_eq_zero.mpr (div_mul_cancel₀ _ hh).symm
+    have same : (v.1, (0 : ℝ), w.2.2) = w :=
+      Prod.ext (by simp [w, u, ht]) (Prod.ext hw.symm rfl)
+    ⟨(v.1, w.2.2), (congrArg L same).trans
+      (show L (v - a • u) = y by rw [map_sub, map_smul, du, smul_zero, sub_zero, hv])⟩
 
 /-- In a split MM1/2 chart the first projection minor is `2v`. Family
 transversality is equivalent to a nonzero boundary differential of the
