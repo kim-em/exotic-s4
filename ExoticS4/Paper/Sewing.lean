@@ -21,9 +21,9 @@ knot-bar sphere `K`, with the statements of Theorem 5.A, Theorem 5.B, Propositio
 
 **Interface warning (vagueness in the source).** "No formula for `W^ini` or `G_-` is displayed"
 (blueprint II.5; X l.1984-2028, 2306-2313). The complexes `Wini`, `Wzero`, `W`, `We`, `Wred`,
-`Wcommon`, `Wvert`, `Wmid`, `WvertA` are therefore data of the structure, not definitions.
-The statements below are properties that the eventual definitions must satisfy. The only complex with a
-formula is `W^clv = N ⊗^L_R K`.
+`Wcommon`, `Wvert`, `Wmid`, and `WvertA` are structure fields. The eventual geometric
+construction must satisfy the comparison equations below. The cleaved complex is the
+derived tensor `W^clv = N ⊗^L_R K`.
 -/
 
 @[expose] public section
