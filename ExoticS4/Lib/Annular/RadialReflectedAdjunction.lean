@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Annular.RadialClosureDG
+public import ExoticS4.Lib.Annular.RadialGradedMate
 public import ExoticS4.Lib.Gl2.Tangle.Dual
 
 /-!
@@ -137,6 +137,8 @@ theorem leftAdjunction_counit (X : FoamCat P k B) :
     leftAdjunction.counit.app X = leftCounit X :=
   (leftHomEquiv_symm_apply (𝟙 (place.obj X))).trans (by simp)
 
+section FiniteInputs
+
 variable {I J : Type} (L : I → Cx (FoamCat P k (B ⊕ Unit))) (K : J → Cx (FoamCat P k B))
 
 /-- Both left bend triangles and both naturality squares on finite complexes,
@@ -162,5 +164,63 @@ theorem normalizedLeftAdjunction₀_counit_entry (y : Cx.AdjunctionOn.RightInput
       leftCounit ((Cx.AdjunctionOn.realizeRight L K leftClose place y).X.X i) :=
   (Cx.AdjunctionOn.normalizedAdjunction₀_counit_entry L K leftAdjunction y i).trans
     (leftAdjunction_counit _)
+
+end FiniteInputs
+
+/-- The product strand has shift zero. Moving a quantum shift past its placement
+preserves all its marked cut data and the spectator foam (F l.1519–1528). -/
+theorem shift_place (q : ℤ) :
+    FoamCat.shiftFunctor P k B q ⋙ place = place ⋙ FoamCat.shiftFunctor P k (B ⊕ Unit) q :=
+  Functor.hext
+    (fun X => congrArg (fun n : ℤ =>
+      ({ place.obj X with shift := n } : FoamCat P k (B ⊕ Unit)))
+      (add_right_comm X.shift q 0))
+    (fun X Y _ => (Subtype.heq_iff_coe_eq (fun M => show
+      IsFoam P k (place.obj X).web (place.obj Y).web ((Y.shift + q + 0) - (X.shift + q + 0)) M ↔
+      IsFoam P k (place.obj X).web (place.obj Y).web ((Y.shift + 0 + q) - (X.shift + 0 + q)) M
+      from by simp only [add_zero])).2 rfl)
+
+/-- The stored target shift commutes with entrywise strand placement (F l.1522–1524). -/
+theorem place_shift_complex (K : Cx (FoamCat P k B)) (q : ℤ) :
+    (Cx.map place).obj ((FoamCat.shiftCx q).obj K) =
+      (FoamCat.shiftCx q).obj ((Cx.map place).obj K) :=
+  let lift {F G : FoamCat P k B ⥤ FoamCat P k (B ⊕ Unit)} [F.Additive] [G.Additive]
+      (e : F = G) : (Cx.map F).obj K = (Cx.map G).obj K := e ▸ rfl
+  lift (shift_place q)
+
+variable (L : Cx (FoamCat P k (B ⊕ Unit))) (K : Cx (FoamCat P k B))
+
+/-- The left bend on the whole quantum-preserving matrix Hom, including
+nonclosed chains (F l.1519–1528). -/
+def leftMatrixMate :
+    GComplex.ChainIso (Cx.homComplex₀ (k := k) ((Cx.map leftClose).obj L) K)
+      (Cx.homComplex₀ L ((Cx.map place).obj K)) :=
+  let adj := normalizedLeftAdjunction₀ (fun _ : Unit => L) (fun _ : Unit => K)
+  ⟨adj.mate (.input ()) (.input ()), adj.unmate (.input ()) (.input ()),
+    adj.unmate_mate (.input ()) (.input ()), adj.mate_unmate (.input ()) (.input ())⟩
+
+/-- The normalized reflected left mate on the quantum-`q` summand of the
+routed finite-complex Hom (F l.1525–1528). -/
+def leftMateQ (q : ℤ) :
+    GComplex.ChainIso (FoamCat.homComplexQ ((Cx.map leftClose).obj L) K q)
+      (FoamCat.homComplexQ L ((Cx.map place).obj K) q) :=
+  Eq.ndrec (motive := fun Z => GComplex.ChainIso _ ((Cx.homComplex₀ (k := k) L Z).qshift q))
+    ((leftMatrixMate L ((FoamCat.shiftCx q).obj K)).qshift q) (place_shift_complex K q)
+
+/-- The reflected saddle and disk on the full bigraded Hom of the routed
+left adjunction (F l.1519–1528 and 1532–1545). -/
+def gradedLeftMate :
+    GComplex.ChainIso (FoamCat.homComplex ((Cx.map leftClose).obj L) K)
+      (FoamCat.homComplex L ((Cx.map place).obj K)) :=
+  GComplex.ChainIso.sum (leftMateQ L K)
+
+
+/-- Bending a homogeneous left arrow retains its quantum label and uses the
+reflected saddle on that summand (F l.1525–1528). -/
+theorem gradedLeftMate_hom_incl (q : ℤ)
+    (f : (FoamCat.homComplexQ ((Cx.map leftClose).obj L) K q).V) :
+    (gradedLeftMate L K).hom.f (FoamCat.homIncl _ _ q f) =
+      FoamCat.homIncl _ _ q ((leftMateQ L K q).hom.f f) :=
+  GComplex.Hom.sumFamily_incl (fun t => (leftMateQ L K t).hom) q f
 
 end ExoticS4.Annular.RadialClosure
