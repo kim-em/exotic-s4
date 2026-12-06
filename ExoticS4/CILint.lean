@@ -1080,6 +1080,7 @@ import ExoticS4.Paper.Characters.PinPoint
 import ExoticS4.Paper.Characters.PrimePairFamily
 import ExoticS4.Paper.Characters.QuadraticBranch
 import ExoticS4.Paper.Characters.QuarticFiber
+import ExoticS4.Paper.Characters.QuarticJacobian
 import ExoticS4.Paper.Characters.RationalSpecialization
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.ReducedPoint
@@ -1088,6 +1089,7 @@ import ExoticS4.Paper.Characters.SatellitePoint
 import ExoticS4.Paper.Characters.SatelliteRealization
 import ExoticS4.Paper.Characters.TorsionFiber
 import ExoticS4.Paper.Characters.Trace
+import ExoticS4.Paper.Characters.WeierstrassDegree
 import ExoticS4.Paper.Characters.TranscendentalDegree
 import ExoticS4.Paper.Characters.TwoPrimeCharacters
 import ExoticS4.Paper.Characters.VaryingPrimes
