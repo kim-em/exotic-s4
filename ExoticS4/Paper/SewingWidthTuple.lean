@@ -101,6 +101,31 @@ theorem widthIndex_lt_of_component_drop {a b : S.localized.Obj} (i : S.WidthSite
     rw [← S.sum_widthTuple, ← S.sum_widthTuple]
     exact Finset.sum_lt_sum (fun j _ => h j) ⟨i, Finset.mem_univ _, hi⟩)
 
+/-- At an earlier geometric index some component misses the new bound, even
+within a tie in total width (X l.2223–2237). -/
+theorem exists_width_deficit {old new : S.localized.Obj}
+    (h : S.widthIndex old < S.widthIndex new) :
+    ∃ i, S.widthTuple old i < S.widthTuple new i := by
+  by_contra! hle
+  have ne := mt S.widthIndex_eq_iff.mpr h.ne
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
+  exact h.asymm (S.widthIndex_lt_of_component_drop i (lt_of_le_of_ne (hle i) hi.symm) hle)
+
+/-- For an arrow between a new and an old geometric index, use the commutative
+end symbol ring on its total cohomology. At a deficit the old coefficient is
+zero by the pole bound, so the end comparison gives the assumption below
+(F l.2482–2499). The product over sites (with 1 at inactive sites) kills every
+class up to a class-dependent power (X l.2235–2242). -/
+theorem widthProduct_torsion {old new : S.localized.Obj} (h : S.widthIndex old < S.widthIndex new)
+    {A V : Type*} [CommRing A] [AddCommGroup V] [Module A V] (θ : S.WidthSite → A)
+    (deficit : ∀ i, S.widthTuple old i < S.widthTuple new i →
+      ∀ v : V, ∃ n : ℕ, θ i ^ n • v = 0) (v : V) :
+    ∃ n : ℕ, (∏ i, θ i) ^ n • v = 0 := by
+  obtain ⟨i, hi⟩ := S.exists_width_deficit h
+  obtain ⟨n, hn⟩ := deficit i hi v
+  obtain ⟨b, hb⟩ := pow_dvd_pow_of_dvd (Finset.dvd_prod_of_mem θ (Finset.mem_univ i)) n
+  exact ⟨n, by rw [hb, mul_comm, mul_smul, hn, smul_zero]⟩
+
 private theorem tupleIndex_zero {I : Type} [Fintype I] (v : I → Fin (0 + 1)) :
     tupleIndex 0 v = 0 :=
   have h := (Fintype.equivFin _ v).isLt
