@@ -416,4 +416,77 @@ theorem seamZeroBarCollar_closed_trunc (R : ℝ) :
     · exact fill_core R x h
     · exact fill_off_core R x h
 
+/-- Far out in the base, a seam-zero point has a native fiber within inverse
+base modulus of one of the two exchanged punctures (X l.500–519). -/
+theorem seamZeroBarCollar_outer_sheet (p : Domain) (hr : 256 < ‖filledBase (seamZeroBarCollar p)‖) :
+    let x := seamZeroBarCollar p
+    let w := filledBase x
+    ∃ f e : ℂ, (e = 1 ∨ e = -1) ∧ f ∉ punctures ∧ ‖f - e‖ * ‖w‖ ≤ 1 ∧
+      ((w ∈ baseA ∧ x = bundleInclusion (ptA (f, w))) ∨
+       (w ∈ baseB ∧ x = bundleInclusion (ptB (f, w)))) := by
+  let x := seamZeroBarCollar p
+  let q := E x
+  let s := q.2
+  let d := q.1
+  let u := fiberSeamRadius p.2.1 p.2.2
+  have hx := mem_chart p
+  have hq : q ∈ E.target := E.map_source hx
+  have hinv : E.symm q = x := E.left_inv hx
+  have hw : filledBase x = s ^ 2 := hinv ▸ filledBase_coord hq
+  have hc := seamZeroBarCollar_coordinates p
+  have hs : s = -(p.2.1 : ℂ) := congrArg Prod.snd hc
+  have hsn : ‖s‖ ^ 2 = ‖filledBase x‖ := by rw [hw, norm_pow]
+  have hbig : 16 < ‖s‖ := by nlinarith [show 256 < ‖filledBase x‖ from hr, sq_nonneg (‖s‖ + 16), norm_nonneg s]
+  have ha : 2 ≤ ‖s - 1‖ ^ 2 := by
+    have hl := norm_sub_norm_le s 1
+    rw [norm_one] at hl
+    nlinarith [sq_nonneg (‖s - 1‖ - 15)]
+  have hu : 0 < u := fiberSeamRadius_pos p.2.1.property _
+  have hT := (seamZeroTaperRadius_bounds (sq_nonneg (‖s - 1‖)) hu
+    ((fiberSeamRadius_lt_bound p.2.1.property _).trans (by linarith [pantsTaper_lt_one p.2.1.val]))).1
+  have hdn : ‖d‖ = seamZeroTaperRadius (‖s - 1‖ ^ 2) u := by
+    have h := congrArg (fun z : ℂ × ℂ ↦ ‖z.1‖) hc
+    change ‖d‖ = ‖(seamZeroTaperRadius (‖-(p.2.1 : ℂ) - 1‖ ^ 2) u : ℂ) * (p.1 : ℂ)‖ at h
+    simpa only [← hs, norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_of_nonneg hT.le] using h
+  have hdu : ‖d‖ ≤ 2 * u := by
+    rw [hdn, seamZeroTaperRadius]
+    have hdiv : 2 * u / (‖s - 1‖ ^ 2 + u) ≤ u :=
+      (div_le_iff₀ (by positivity)).mpr (by nlinarith [mul_nonneg hu.le (sub_nonneg.mpr ha), sq_nonneg u])
+    linarith
+  have hur : u * ‖filledBase x‖ ≤ 1 / 16 := by
+    rw [← hsn, hs, norm_neg]
+    calc
+      u * ‖(p.2.1 : ℂ)‖ ^ 2 ≤ (1 / 16 * pantsTaper p.2.1) * ‖(p.2.1 : ℂ)‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (fiberSeamRadius_lt_bound p.2.1.property _).le (sq_nonneg _)
+      _ ≤ 1 / 16 := by nlinarith [pantsTaper_mul_norm_sq_le_one (p.2.1 : ℂ)]
+  have hn : ‖seamZeroRadius s * d‖ * ‖filledBase x‖ ≤ 1 := by
+    rw [norm_mul, mul_assoc]
+    have hd' := mul_le_mul_of_nonneg_right hdu (norm_nonneg (filledBase x))
+    have hρ := norm_seamZeroRadius_lt s
+    nlinarith [mul_nonneg (norm_nonneg (seamZeroRadius s)) (show 0 ≤ 1 / 8 - ‖d‖ * ‖filledBase x‖ by linarith)]
+  have ht := hq
+  rw [seamZeroFilledChartIn_target] at ht
+  have hne : s ^ 2 ≠ 0 ∧ s ^ 2 ≠ 1 := by
+    constructor <;> intro he
+    all_goals have h : 256 < ‖s ^ 2‖ := hw ▸ hr; rw [he] at h; norm_num at h
+  have aux (B : Slit) (hb : s ^ 2 ∈ B.base) :
+      ∃ f e : ℂ, (e = 1 ∨ e = -1) ∧ f ∉ punctures ∧ ‖f - e‖ * ‖filledBase x‖ ≤ 1 ∧
+        x = bundleInclusion (B.pt (f, s ^ 2)) := by
+    obtain ⟨hf, hx'⟩ := B.read (d := d) ht.1 hb
+    let r := B.root (s ^ 2)
+    have hsq : r ^ 2 = s ^ 2 := B.sqr _ hb
+    have hr₀ : r ≠ 0 := (roots_avoid hsq hne).1
+    have hse : s / r = 1 ∨ s / r = -1 := by
+      rcases (sq_eq_sq_iff_eq_or_eq_neg.mp hsq.symm) with h | h
+      · exact Or.inl (by rw [h, div_self hr₀])
+      · exact Or.inr (by rw [h, neg_div, div_self hr₀])
+    refine ⟨s / r * (1 + seamZeroRadius s * d), s / r, hse, hf, ?_, hinv.symm.trans hx'⟩
+    rcases hse with h | h <;> simpa [h, neg_sub_neg] using hn
+  change ∃ f e : ℂ, _ ∧ _ ∧ _ ∧ _
+  rcases (Set.ext_iff.mp baseA_union_baseB _).mpr hne with h | h
+  · obtain ⟨f,e,he,hf,hb,hx'⟩ := aux slitA h
+    exact ⟨f,e,he,hf,hb,.inl ⟨hw.symm ▸ h,hw.symm ▸ hx'⟩⟩
+  · obtain ⟨f,e,he,hf,hb,hx'⟩ := aux slitB h
+    exact ⟨f,e,he,hf,hb,.inr ⟨hw.symm ▸ h,hw.symm ▸ hx'⟩⟩
+
 end ExoticS4.KnotBar

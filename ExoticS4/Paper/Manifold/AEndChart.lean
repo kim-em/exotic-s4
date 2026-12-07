@@ -42,7 +42,8 @@ def aEndModelRegion : TopologicalSpace.Opens (ℂ × ℂ) :=
       ((isOpen_ne_fun continuous_fst continuous_const).inter
         (isOpen_ne_fun ((continuous_fst.pow 2).mul continuous_snd) continuous_const))⟩
 
-private theorem rightTwist_punctures :
+/-- The right half-twist fixes the first puncture and exchanges the other two. -/
+theorem rightHalfTwist_punctures :
     rightHalfTwist (-1) = -1 ∧ rightHalfTwist 1 = 3 ∧ rightHalfTwist 3 = 1 := by
   unfold rightHalfTwist twistProfile
   refine ⟨twist_of_ge 2 _ twistProfile_lt (by norm_num), ?_, ?_⟩
@@ -53,7 +54,7 @@ private theorem rightTwist_punctures :
 
 private theorem rightTwist_notMem_iff (z : ℂ) :
     rightHalfTwist z ∉ punctures ↔ z ∉ punctures := by
-  obtain ⟨hp, hq, hy⟩ := rightTwist_punctures
+  obtain ⟨hp, hq, hy⟩ := rightHalfTwist_punctures
   have hinj : Function.Injective rightHalfTwist := twist_injective 2 Real.pi twistProfile
   constructor
   · intro h hz
