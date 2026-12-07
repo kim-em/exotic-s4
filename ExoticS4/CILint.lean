@@ -1536,6 +1536,7 @@ import ExoticS4.Paper.Manifold.ArtinBraidP
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
 import ExoticS4.Paper.Manifold.ArtinNodeWord
+import ExoticS4.Paper.Manifold.AttachmentOverlapComponents
 import ExoticS4.Paper.Manifold.BCableHomology
 import ExoticS4.Paper.Manifold.BarAttachment
 import ExoticS4.Paper.Manifold.BarBoundaryHandleTransport
