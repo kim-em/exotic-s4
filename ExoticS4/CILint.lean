@@ -1682,6 +1682,7 @@ import ExoticS4.Paper.Manifold.PolygonCapClosure
 import ExoticS4.Paper.Manifold.PolygonCapFilling
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
+import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
 import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.ProductBarBasedCuffs
