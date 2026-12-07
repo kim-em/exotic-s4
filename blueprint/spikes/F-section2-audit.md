@@ -18,13 +18,24 @@ that the text already contains.
   is correct as stated, its reduction to the cited result is correct, and with infinitesimal
   inputs the hypotheses hold on the nose. What remains is two collar comparisons and
   isotopy extension, which involve no Khovanov data.
-* Lemma 2.1 and the unit extension of F 326–352 are **not verified**. They are additivity and
-  unitality statements for a coloured operad, of the same type as known theorems, proved in
-  the text by a sketch. I found no counterexample and no inconsistency, and I could not
-  reduce them to a finite check. This is where the remaining risk lies.
+* Lemma 2.1 is **not verified**. It is an additivity statement for a coloured operad, of the
+  same type as a known theorem, proved in the text by a sketch. I found no counterexample
+  and no inconsistency, and I could not reduce it to a finite check. This is where the
+  remaining risk lies. The unit extension of F 326–352 reduces to the cited theorem on
+  quasi-unital semi-Segal spaces (see "Units" below).
 
 The audit is therefore negative as a search for a hole, and inconclusive as a proof of
 Lemma 2.1.
+
+**Context.** Section 2 amounts to a chain-level, homotopy-coherent four-categorical structure
+on gl₂ Khovanov theory with duals: coherent actions of families of isotopies and rotations
+of balls on tangle complexes. Given such a structure, a gluing formula of the shape of
+Theorem F 1.1 is the kind of statement proved for the blob complex by Morrison and Walker
+(the gluing theorem of *Blob homology*, Section 7.2, cited from memory). The hard and new
+part of F Sections 1 and 2 is the structure itself, and within it the two places where
+knottedness could obstruct coherence: the slides (2.1) on composites, and the assignment on
+the space of tangles. Both are handled by confining every choice to a Hom complex with
+cohomology in one degree. The audit below finds that this confinement is done correctly.
 
 Status words: **checked** means the script
 [`check-f-section2.py`](../../scripts/check-f-section2.py); **argued** means a proof is
@@ -259,6 +270,19 @@ automorphisms. The automorphism space is discrete by the end computation and is 
 the two paragraphs above. The rotation group is connected, so it preserves the component,
 and homotopy fixed points of a contractible space are contractible.
 
+### Units (F 326–352)
+
+A proper operation `c` that inserts a product collar is a quasi-unit: for an operation `f`
+whose inputs are interior, `f ∘ c` is joined to `f` by growing the inner ball of `c` to the
+slot of `f`, and this path stays in proper operations, ending at `f` itself. Likewise on the
+other side. So the semi-Segal space of leveled forests of proper operations over finite
+pointed sets is quasi-unital, and the cited theorem (Segal spaces are equivalent to
+quasi-unital semi-Segal spaces with maps preserving quasi-units) gives the unital object and
+identifies maps out of it with maps of the semi-Segal space that send collar compressions to
+equivalences. The condition on inert projections (F 349–352) is the only operadic addition.
+I did not check the cited theorem against its source, and the slice over finite pointed sets
+is used without comment. With that caveat this step is **argued**.
+
 ### Lemma 2.1 (F 1045–1180, PI-012)
 
 Restricted to stacking and placement of cylinders with no strands, the lemma says that an
@@ -394,9 +418,9 @@ These values follow from F's formulas and agree with independent expectations.
 
 ## Residual risk
 
-1. Lemma 2.1 and the unit extension (F 326–352) are sketches of theorems of a known type.
-   A failure here would be a failure of the homotopy theory of the operad of balls with
-   exterior tangles and would not be visible in any Khovanov computation.
+1. Lemma 2.1 is a sketch of a theorem of a known type. A failure here would be a failure of
+   the homotopy theory of the operad of balls with exterior tangles and would not be visible
+   in any Khovanov computation.
 2. Disk descent for algebroids (F 447–530, PI-005) was read and not rederived. It is the
    many-object form of the statement that factorization homology of `S × ℝ` as an `E_1`
    algebra is the colimit over disks in `S` computed in `E_1` algebras.
