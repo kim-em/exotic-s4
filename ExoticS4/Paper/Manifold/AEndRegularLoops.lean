@@ -174,6 +174,23 @@ theorem aEndDiscProduct_smooth :
     intro p _
     simp only [div_eq_mul_inv, Pi.inv_apply]
 
+/-- The A-end disc-product coordinates as an ambient partial chart, so they
+can be composed with open attaching collars in complex coordinates. -/
+def aEndDiscProductChart : OpenPartialHomeomorph (ℂ × ℂ) (ℂ × ℂ) where
+  toFun p := (p.1 / (Real.sqrt ‖p.1 ^ 2 * p.2‖ : ℂ), p.1 ^ 2 * p.2)
+  invFun p := (p.1 * (Real.sqrt ‖p.2‖ : ℂ), p.2 / (p.1 * (Real.sqrt ‖p.2‖ : ℂ)) ^ 2)
+  source := aEndModelRegion
+  target := (Metric.ball (0 : ℂ) 1 \ {0}) ×ˢ ({0, 4} : Set ℂ)ᶜ
+  map_source' p hp := ⟨(collarCoordinates ⟨p, hp⟩).1.property, (collarCoordinates ⟨p, hp⟩).2.property⟩
+  map_target' p hp := (collarParam (⟨p.1, hp.1⟩, ⟨p.2, hp.2⟩)).property
+  left_inv' p hp := congrArg Subtype.val (collarCoordinates_right ⟨p, hp⟩)
+  right_inv' p hp := congrArg (fun q : puncturedDisk × AEndOrbitPants ↦ (q.1.val, q.2.val))
+    (collarCoordinates_left (⟨p.1, hp.1⟩, ⟨p.2, hp.2⟩))
+  open_source := aEndModelRegion.isOpen
+  open_target := (Metric.isOpen_ball.sdiff isClosed_singleton).prod ((Set.toFinite _).isClosed.isOpen_compl)
+  continuousOn_toFun := aEndDiscProduct_smooth.1.continuousOn
+  continuousOn_invFun := aEndDiscProduct_smooth.2.continuousOn
+
 /-- Product coordinates on the A-end model, ordered as regular circle, orbit surface
 and inward collar radius (X l.492–504). -/
 def aEndProductCoordinates : aEndModelRegion ≃ₜ Circle × (AEndOrbitPants × Ioo (0 : ℝ) 1) :=
@@ -197,6 +214,12 @@ theorem aEndProductCoordinates_radius (p : aEndModelRegion) :
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
     norm_mul, norm_pow, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)]
   rw [div_mul_eq_div_div, div_self (norm_ne_zero_iff.mpr p.property.2.1), one_div]
+
+/-- The norm of the punctured-disc coordinate is the original inward radius. -/
+theorem aEndDiscProductChart_radius (p : ℂ × ℂ) (hp : p ∈ aEndModelRegion) :
+    ‖(aEndDiscProductChart p).1‖ = (Real.sqrt ‖p.2‖)⁻¹ :=
+  (TauCeti.Complex.UnitDisc.puncturedPolar_apply_snd (collarCoordinates ⟨p, hp⟩).1).symm.trans
+    (aEndProductCoordinates_radius ⟨p, hp⟩)
 
 private theorem orbitInvariant_move (u : Circle) (p : aEndModelRegion) :
     orbitInvariant (aEndOrbitMove u p) = orbitInvariant p := by

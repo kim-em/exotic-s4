@@ -6,7 +6,7 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
-public import ExoticS4.Lib.Gluing.CutGeometry
+public import ExoticS4.Lib.Gluing.ExteriorSubstitution
 public import ExoticS4.Lib.Lasagna.Reindex
 public import ExoticS4.Lib.Lasagna.SignedInputs
 public import Mathlib.Algebra.DirectSum.Decomposition
@@ -64,13 +64,20 @@ theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmoot
 (F l.231-236, 313-376), with its objects coming from actual links.
 
 * `generate`: Theorem F:1.1(1), "Actual tangles generate `C(M; p)`" (F l.243). -/
-structure FaceTheory (k : Type) [Field k] {X : ClosedSmooth4}
+structure GeneratedFace (k : Type) [Field k] {X : ClosedSmooth4}
     (o : X.Orientation) (cut : Cut X) (T : ThomModel) where
   /-- The category `C(M; ∅)`. -/
   C : DGCat k
   /-- The object of an actual lifted link in the oriented cut. -/
   obj : CutTangle cut T → C.Obj
   generate : C.Generates (Set.range obj)
+
+/-- Closed cutting-face data with the exterior substitution of F 354–374.
+The same placement reads the actual links and their opened disk coefficients. -/
+structure FaceTheory (k : Type) [Field k] {X : ClosedSmooth4}
+    (o : X.Orientation) (cut : Cut X) (T : ThomModel) extends GeneratedFace k o cut T where
+  /-- Coherent disk-to-face evaluation in the supplied exterior diagram. -/
+  substitution : FaceExteriorSubstitution o cut T C obj
 
 namespace FaceTheory
 

@@ -441,6 +441,104 @@ theorem ae_mixedSiteBound_at_time (s : ℝ) (F : FlagFamily M) (e : (ℝ × A) �
     F e hb budget L onto mark).mono
     fun _ h => by simpa using h 0
 
+private def criticalBranchRows (sw : Bool) (t : ℝ) :
+    (Fin 1 → Sheet) →L[ℝ] (V × V) :=
+  let dx := dxRow (k := 0) 0
+  let dy := dyRow (k := 0) 0
+  let dir := if sw then dy + t • dx else dx + t • dy
+  (((flagCoordinate 0).comp dir).prod ((flagCoordinate 1).comp dir)).prod
+    (((flagCoordinate 2).comp dx).prod ((flagCoordinate 2).comp dy))
+
+private theorem onto_criticalBranchRows (sw : Bool) (t : ℝ) :
+    Surjective (criticalBranchRows sw t) := by
+  rintro ⟨⟨a,b⟩,u,v⟩
+  cases sw
+  · exact ⟨fun _ => (0, (a,b,u), (0,0,v)), by
+      simp [criticalBranchRows, dxRow, dyRow, flagCoordinate]⟩
+  · exact ⟨fun _ => (0, (0,0,u), (a,b,v)), by
+      simp [criticalBranchRows, dxRow, dyRow, flagCoordinate]⟩
+
+/-- At a prescribed time a height-critical source cannot also be a projection
+branch on the active core for almost every physical coefficient (F l.596–601).
+The two planar derivatives along a kernel direction and the two height
+derivatives give four independent rows against two source variables and one slope. -/
+theorem ae_no_criticalBranch_at_time (s : ℝ) (F : FlagFamily M)
+    (e : (ℝ × A) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : 1 ≤ d) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ p ∈ F.core, b (e (s, F.embed s p)) ≠ 0 →
+      mfderiv 𝓘(ℝ, V) 𝓘(ℝ) (fun q => (displaced F e b a s q).2.2) p = 0 →
+      Injective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, Q) (displaced F e b a s) p) := by
+  classical
+  let c := chartAt V (M := M)
+  obtain ⟨T, _, cover⟩ := F.compact_core.elim_nhds_subcover (fun p => (c p).source)
+    (fun p _ => (c p).open_source.mem_nhds (mem_chart_source _ _))
+  let film (j : M) (z : S) := F.embed z.1 ((c j).symm z.2)
+  let track (j : M) (z : S) := e (z.1, film j z)
+  let f (j : M) (z : S) := (film j z).1
+  let node (x : V × ℝ) := (s,x.1)
+  let U (j : M) := {x : V × ℝ | x.1 ∈ (c j).target ∧ b (track j (node x)) ≠ 0}
+  have smooth (j : M) (z : S) (hz : z.2 ∈ (c j).target) :
+      ContDiffAt ℝ ∞ (track j) z ∧ ContDiffAt ℝ ∞ (f j) z := by
+    have h := (contDiffOn_family_chart F.smooth j).contDiffAt
+      ((isOpen_univ.prod (c j).open_target).mem_nhds (x := z) ⟨trivial,hz⟩)
+    exact ⟨e.contDiff.contDiffAt.comp z (contDiffAt_fst.prodMk h), h.fst⟩
+  let g (j : M) (a : P) := perturbed (track j) (f j) b a
+  let row (j : M) (a : P) (sw : Bool) (x : V × ℝ) :=
+    criticalBranchRows sw x.2 (fun _ => sample (g j a) (node x))
+  have allCharts : ∀ᵐ a : P ∂Measure.addHaar, ∀ (j : T) sw, ∀ x ∈ U j, row j a sw x ≠ 0 := by
+    refine ae_all_iff.mpr fun j => ae_all_iff.mpr fun sw => ?_
+    have reg := ae_site_rows (fun _ : Fin 1 => track j) (fun _ => f j) (fun x _ => node x)
+      hb (k := 0) (d := d) (by simpa using budget) (U j)
+      (fun x hx => (continuous_fst.continuousAt.eventually_mem
+        ((c j).open_target.mem_nhds hx.1)).mono fun _ h _ => smooth j _ h)
+      (fun x => criticalBranchRows sw x.2) (fun _ _ _ => contDiffAt_const.prodMk contDiffAt_fst)
+      (fun x hx _ => (smooth j _ hx.1).1) (fun x hx _ => (smooth j _ hx.1).2)
+      (fun x hx _ => immersed_track F j e _ hx.1) (fun _ _ _ _ _ => Fin.eq_of_val_eq (by omega))
+      (fun _ hx _ => hx.2) (fun x hx v => by
+        cases sw <;> simp only [criticalBranchRows, Bool.false_eq_true, ↓reduceIte,
+          ContinuousLinearMap.prod_apply, ContinuousLinearMap.comp_apply, add_apply, smul_apply] <;>
+            fun_prop) (fun x _ => onto_criticalBranchRows sw x.2)
+    exact reg.mono fun a ha x hx zero => by
+      have dim := LinearMap.finrank_le_finrank_of_surjective (f := _) (ha x hx zero)
+      norm_num [FlagSourcePlane, Module.finrank_prod] at dim
+  exact allCharts.mono fun a ha p core act grad => by
+    by_contra noninj
+    obtain ⟨j,hj,mem⟩ := mem_iUnion₂.mp (cover core)
+    let v := c j p
+    let D := fderiv ℝ (fun w => g j a (s,w)) v
+    have agree : (fun w => g j a (s,w)) = displaced F e b a s ∘ (c j).symm :=
+      funext fun w => physical_in_chart F e b a j (s,w)
+    obtain ⟨t,sw,ker⟩ := normalized_kernel D (by
+      dsimp only [D]
+      rw [agree]
+      exact chart_noninjective mem noninj)
+    have hv := (c j).map_source mem
+    have hx : (v,t) ∈ U j := ⟨hv, by simpa [node,track,film,v,(c j).left_inv mem] using act⟩
+    apply ha ⟨j,hj⟩ sw (v,t) hx
+    obtain ⟨hz,hf⟩ := smooth j (s,v) hv
+    have sa (i : Fin 3) := (((contDiff_flagPolynomialEval d hb).contDiffAt.comp _ hz).clm_apply
+      (contDiffAt_const (c := a i))).differentiableAt (by simp)
+    have ds : DifferentiableAt ℝ (g j a) (s,v) :=
+      (hf.differentiableAt (by simp)).add ((sa 0).prodMk ((sa 1).prodMk (sa 2)))
+    have col (u : V) : fderiv ℝ (g j a) (s,v) (0,u) = D u :=
+      (DFunLike.congr_fun (fderiv_slice_right ds) u).symm
+    have hgrad : fderiv ℝ (fun w => (g j a (s,w)).2.2) v = 0 := by
+      change fderiv ℝ ((fun y : Q => y.2.2) ∘ fun w => g j a (s,w)) v = 0
+      rw [agree]
+      exact chart_critical mem grad
+    have ds' := ds.comp v (f := fun w : V => (s,w))
+      ((hasFDerivAt_const s v).prodMk (hasFDerivAt_id v)).differentiableAt
+    have dz (u : V) : (D u).2.2 = 0 := by
+      have h := (flagCoordinate 2).hasFDerivAt.comp v ds'.hasFDerivAt
+      exact (DFunLike.congr_fun (h.fderiv.symm.trans hgrad) u)
+    change criticalBranchRows sw t (fun _ => sample (g j a) (s,v)) = 0
+    have eqSample : sample (g j a) (s,v) = (g j a (s,v), D (1,0), D (0,1)) :=
+      Prod.ext rfl (Prod.ext (col _) (col _))
+    rw [eqSample]
+    cases sw <;> refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext (dz _) (dz _)) <;>
+      first
+      | simpa [criticalBranchRows, dxRow, dyRow] using congrArg (flagCoordinate 0) ker
+      | simpa [criticalBranchRows, dxRow, dyRow] using congrArg (flagCoordinate 1) ker
+
 /-- All coordinate partitions and disjoint critical/branch markings within the
 interpolation budget, tested on one family (F l.599–601). -/
 def MixedComparisons (project : ℝ → M → Q) (core : Set M)

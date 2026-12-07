@@ -543,6 +543,8 @@ import ExoticS4.Lib.Gluing.CollaredCut
 import ExoticS4.Lib.Gluing.CutBaseChange
 import ExoticS4.Lib.Gluing.CutGeometry
 import ExoticS4.Lib.Gluing.CutWidthPairing
+import ExoticS4.Lib.Gluing.ExteriorSubstitution
+import ExoticS4.Lib.Gluing.FaceApertures
 import ExoticS4.Lib.Gluing.IndependentPageHom
 import ExoticS4.Lib.Gluing.Khovanov
 import ExoticS4.Lib.Gluing.LiftedDiskBirth
@@ -553,8 +555,11 @@ import ExoticS4.Lib.Gluing.MarkedDiskTurn
 import ExoticS4.Lib.Gluing.MarkedExcision
 import ExoticS4.Lib.Gluing.MarkedExcisionReading
 import ExoticS4.Lib.Gluing.MixedWidth
+import ExoticS4.Lib.Gluing.OmittedBandLongitude
 import ExoticS4.Lib.Gluing.OmittedDisk
+import ExoticS4.Lib.Gluing.OmittedDiskCylinder
 import ExoticS4.Lib.Gluing.OmittedDiskLift
+import ExoticS4.Lib.Gluing.OmittedDiskPlacement
 import ExoticS4.Lib.Gluing.OmittedDiskSigns
 import ExoticS4.Lib.Gluing.PageEndSlide
 import ExoticS4.Lib.Gluing.PlacedDiskTurn
@@ -1220,6 +1225,7 @@ import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
+import ExoticS4.Lib.Movie.WhitneyCubicHeight
 import ExoticS4.Lib.Movie.WhitneyEndAdmission
 import ExoticS4.Lib.Movie.WhitneyEndNormalization
 import ExoticS4.Lib.Strict.Adjunction
@@ -1717,6 +1723,7 @@ import ExoticS4.Paper.Manifold.SeamSevenFilling
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
+import ExoticS4.Paper.Manifold.SeamThreeTaper
 import ExoticS4.Paper.Manifold.SeamZero
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
 import ExoticS4.Paper.Manifold.SeamZeroFilling
