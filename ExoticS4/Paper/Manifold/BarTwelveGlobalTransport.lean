@@ -71,7 +71,9 @@ theorem ospace_range_commutative_of_generators {G : Type*} [Group G] (i : PathGr
     IsMulCommutative i.range :=
   (ospace_imageP_map_eq_range i) ▸ imageP_commutative hpq hpy hpb hyb
 
-private theorem seamRead {G : Type*} [Group G] {X : Type} [TopologicalSpace X]
+/-- Read the image of a based seam loop from its integral Table 1 class whenever
+the image of the whole core is abelian. -/
+theorem seamRead_of_tableOneImage {G : Type*} [Group G] {X : Type} [TopologicalSpace X]
     (f : C(OSpace, X)) (φ : PathGroup X (f oBase) →* G)
     [IsMulCommutative (φ.comp (PathGroup.map f oBase)).range]
     (s : C(Domain, OSpace)) {u : Domain} (η : Path oBase (s u)) (γ : Path u u)
@@ -107,12 +109,12 @@ theorem barTwelve_globalTransport {G : Type*} [Group G] (H : KnotBarPiece) (a b 
   let η₀ : Path (f oBase) (C (legParamBase 0)) := η.map f.continuous
   let ψ := φ.comp (PathGroup.conjPath η₀).toMonoidHom
   have hF : ψ (seamFiberClass S H a b 1 (legParamBase 0)) = Pi1.slope p y B 2 :=
-    seamRead f φ s η _ 2 (seamTwo_regularFiber_tableOne _ η)
+    seamRead_of_tableOneImage f φ s η _ 2 (seamTwo_regularFiber_tableOne _ η)
   have hB : ψ (seamLegClass S H a b 1 0) = Pi1.slope p y B 4 :=
-    seamRead f φ s η _ 4 (seamTwo_legB_tableOne η)
+    seamRead_of_tableOneImage f φ s η _ 4 (seamTwo_legB_tableOne η)
   let η' := η.trans (δ.map s.continuous)
   have hC : ψ (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1)) = Pi1.slope p y B 5 := by
-    have h := seamRead f φ s η' _ 5 (seamTwo_legC_tableOne η')
+    have h := seamRead_of_tableOneImage f φ s η' _ 5 (seamTwo_legC_tableOne η')
     change φ (PathGroup.conjPath η₀
       (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1))) = _
     rw [← PathGroup.conjPath_trans η₀ (δ.map C.continuous)]
