@@ -216,11 +216,20 @@ both.
   sheet with a compressible curve its source is too large. Comparisons for general strings
   should have the cut bar as source.
 * The face interface after [#1111](https://github.com/kim-em/exotic-s4/pull/1111) is a
-  cocone. The statement that would settle PI-005x and PI-f1g together is its universal
-  property among perfect categories, stated for quasi-functors and not strict dg functors,
-  or equivalently the Hom formula (1.1) as a field with the cut bar as source. Given that
-  field, the reduction above is a short calculation with the existing matrix contraction.
+  cocone, and `Excision.glue_quasiIso` in
+  [the gluing interface](../../ExoticS4/Lib/Gluing/Theory.lean) is a field. No amount of
+  further cocone data can produce that field, by the remark on upper bounds above. There
+  are two ways to obtain it. One is the universal property of the cocone among perfect
+  categories, stated for quasi-functors and not strict dg functors, followed by the formal
+  steps 3 and 4. The other is to define the face category of a fixed decomposition as its
+  iterated cut bar, so that excision along the chosen cuts holds by definition, and to
+  prove directly that isotopic transverse fillings give cohomologous bar cycles. F 284–286
+  permits the second for the map on fillings. Comparisons between different cuts then
+  reduce to the formal statements of the previous section.
+* On either route the reduction above is a short calculation with the existing matrix
+  contraction once the Hom formula for one self-gluing is available.
 * The remaining mathematical risk is in PI-004 and in F Section 2, not in this cycle.
+  This note does not audit F Section 2.
 
 ## Reproduce
 
