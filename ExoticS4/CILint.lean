@@ -1631,6 +1631,7 @@ import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
 import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarFreeBasis
+import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
 import ExoticS4.Paper.Manifold.FourBarPolygonWords
 import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
