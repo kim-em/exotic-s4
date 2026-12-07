@@ -660,6 +660,10 @@ def roundedCollaredGenusTwoEnd : CollaredGenusTwoEnd where
   basepoint := interiorComparison roundedBase
   tail := roundedEndTail
 
+/-- The carrier of the collared end is the open rounded product interior. -/
+def roundedCollaredGenusTwoEndHomeomorph : roundedInterior ≃ₜ roundedCollaredGenusTwoEnd.carrier :=
+  interiorComparison
+
 private theorem compact_depthBand {d : ℝ} (hd : d < 1) :
     IsCompact {z : normalIioOpens 1 | z.val.val 0 ≤ d} := by
   apply IsEmbedding.subtypeVal.isCompact_iff.2
