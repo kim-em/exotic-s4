@@ -5,7 +5,13 @@ import ExoticS4.Certificate.Data
 import ExoticS4.Certificate.ListPoly
 import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
+import ExoticS4.External.DiffTop
+import ExoticS4.External.DiffTopBlowup
+import ExoticS4.External.DiffTopCurveCollar
+import ExoticS4.External.DiffTopCurveRounding
 import ExoticS4.External.DiffTopSurfaceCapping
+import ExoticS4.External.DiffTopSurfaceCircle
+import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
@@ -1617,6 +1623,7 @@ import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
 import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
+import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
