@@ -5,6 +5,7 @@ import ExoticS4.Certificate.Data
 import ExoticS4.Certificate.ListPoly
 import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
+import ExoticS4.External.DiffTopSurfaceCapping
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
@@ -1581,6 +1582,7 @@ import ExoticS4.Paper.Manifold.CableEndExchange
 import ExoticS4.Paper.Manifold.CableFramedReturn
 import ExoticS4.Paper.Manifold.CableHalfTurn
 import ExoticS4.Paper.Manifold.CableHandleAttachment
+import ExoticS4.Paper.Manifold.CableHandleEuler
 import ExoticS4.Paper.Manifold.CableOrbitInversion
 import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
@@ -1614,6 +1616,9 @@ import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FiberWinding
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
+import ExoticS4.Paper.Manifold.FourBarAttachment
+import ExoticS4.Paper.Manifold.FourBarBasedCovers
+import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
 import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
@@ -1654,7 +1659,9 @@ import ExoticS4.Paper.Manifold.OSpaceGeneration
 import ExoticS4.Paper.Manifold.OSpaceVanKampen
 import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
+import ExoticS4.Paper.Manifold.OpenGlueCrossingMarking
 import ExoticS4.Paper.Manifold.OpenGlueMap
+import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
 import ExoticS4.Paper.Manifold.OpenGlueStarCover
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
@@ -1758,6 +1765,7 @@ import ExoticS4.Paper.Manifold.SeamZeroFilling
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
+import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
