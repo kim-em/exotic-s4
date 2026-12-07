@@ -550,7 +550,6 @@ import ExoticS4.Lib.Gluing.OmittedDiskCylinder
 import ExoticS4.Lib.Gluing.OmittedDiskLift
 import ExoticS4.Lib.Gluing.OmittedDiskPlacement
 import ExoticS4.Lib.Gluing.OmittedDiskSigns
-import ExoticS4.Lib.Gluing.PageEndSlide
 import ExoticS4.Lib.Gluing.PositiveBank
 import ExoticS4.Lib.Gluing.RedReconnection
 import ExoticS4.Lib.Gluing.ReflectedBankStack
@@ -1762,7 +1761,6 @@ import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
 import ExoticS4.Paper.PageEstimate.UpperTruncation
-import ExoticS4.Paper.PagePlacedEndActions
 import ExoticS4.Paper.PageQuotientComparison
 import ExoticS4.Paper.PageSourceFractions
 import ExoticS4.Paper.PageVacuumCone
@@ -1887,7 +1885,6 @@ import ExoticS4.Spikes.MeridionalLongitude
 import ExoticS4.Spikes.MeridionalReadingKernel
 import ExoticS4.Spikes.MeridionalThroughBraid
 import ExoticS4.Spikes.MixedDotSpecialization
-import ExoticS4.Spikes.PageEndPinTest
 import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
