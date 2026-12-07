@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Annular.MeridionalCoreLift
+public import ExoticS4.Lib.Annular.OppositeCoreCylinder
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import TauCeti.Topology.Circle.Degree
 
@@ -10,7 +10,7 @@ public import TauCeti.Topology.Circle.Degree
 The band at an omitted page disk is longitudinally periodic. F 2770–2772
 appends its tangles to the punctured-page tangles. A whole longitude cannot
 be assigned to disjoint ball inputs: its projection to the circle has degree
-one. This also applies to each component of the oppositely framed core pair.
+one. This also applies to each component of the oppositely oriented core pair.
 -/
 
 @[expose] public noncomputable section

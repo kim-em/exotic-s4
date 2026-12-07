@@ -238,7 +238,8 @@ theorem disk_restorations_boundary
   exact
     let B := (complex P).tensor ((D).linkComplex o)
     let iso := isotopic_of_disk_restorations π d e s p c read
-    let ⟨_, _, h⟩ := M.recut_filling_boundary (c false) iso m hm P f g n (placeOrder π d s B false) x
+    let ⟨_, _, h⟩ := M.recut_filling_boundary (c false) iso m hm P f g n
+      (placeOrder π d s B false) x
     ⟨_, h.trans (by rw [← placeOrder_eq π d s ((complex P).tensor ((D).linkComplex o))])⟩
 
 end ExoticS4.SignedBallMarking
