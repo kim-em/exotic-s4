@@ -864,6 +864,7 @@ import ExoticS4.Lib.HomotopySphere.SingularChains.Support
 import ExoticS4.Lib.HomotopySphere.SingularChains.UniversalChains
 import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
 import ExoticS4.Lib.HomotopySphere.VanKampen.Paths
+import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterBasis
 import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterQuotient
 import ExoticS4.Lib.HomotopySphere.VanKampen.StarCover
 import ExoticS4.Lib.HomotopySphere.VanKampen.Subdivision
@@ -1648,6 +1649,7 @@ import ExoticS4.Paper.Manifold.OSpaceGeneration
 import ExoticS4.Paper.Manifold.OSpaceVanKampen
 import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueMap
+import ExoticS4.Paper.Manifold.OpenGlueStarCover
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterMeridian
