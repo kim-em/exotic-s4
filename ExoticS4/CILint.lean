@@ -1138,6 +1138,7 @@ import ExoticS4.Lib.Movie.ProjectionTieFiniteness
 import ExoticS4.Lib.Movie.ProjectionTripleReading
 import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.ProtectedProfileReading
+import ExoticS4.Lib.Movie.ProtectedSourceCollision
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.QuadrupleFlagModelChart
 import ExoticS4.Lib.Movie.R3FramedEndpoints
