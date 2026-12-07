@@ -504,4 +504,37 @@ theorem aEndRegularOrbit_tableOne (p : aEndModelRegion) (β : Path oBase (aEndMo
     aEndRegularOrbit_coreClass_transport connector α, hq]
   exact tableOneCoreImages.2.2.2.1.symm
 
+/-- Exterior loops with the same three windings have the same based class in the
+core, even when their initial points and basing paths differ. -/
+theorem exteriorProduct_same_class_of_degrees {p q : StationaryExteriorFiber × BundleBasePants}
+    (γ : Path p p) (δ : Path q q)
+    (α : Path oBase (bundleInclusion (stationaryExteriorMap p)))
+    (β : Path oBase (bundleInclusion (stationaryExteriorMap q)))
+    (hF : Circle.degree (γ.map (stationaryExteriorPhase.continuous.comp continuous_fst)) =
+      Circle.degree (δ.map (stationaryExteriorPhase.continuous.comp continuous_fst)))
+    (hB : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) =
+      Circle.degree (δ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)))
+    (hC : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) =
+      Circle.degree (δ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd))) :
+    oLoopClass (basedLoop α (γ.map (bundleInclusion.comp stationaryExteriorMap).continuous)) =
+      oLoopClass (basedLoop β (δ.map (bundleInclusion.comp stationaryExteriorMap).continuous)) := by
+  let : PathConnectedSpace BundleBasePants := BarAttachment.pantsPathConnected
+  let c : Path oBase (exteriorInCore exteriorZMark) :=
+    (fixedHoleZTail.map bundleInclusion.continuous).cast rfl (congrArg bundleInclusion exteriorZMark_bundle)
+  let connect (e : ExteriorProduct) := PathConnectedSpace.somePath (X := ExteriorProduct) exteriorZMark e
+  have move {e : ExteriorProduct} (η : Path e e) (b : Path oBase (exteriorInCore e)) :
+      oLoopClass (basedLoop c ((basedLoop (connect e) η).map exteriorInCore.continuous)) =
+        oLoopClass (basedLoop b (η.map exteriorInCore.continuous)) := by
+    rw [path_map_basedLoop]
+    exact (congrArg (fun g ↦ (ospaceHurewicz g).toAdd) (pathClass_eq
+      (basedLoop_nested_exterior c ((connect e).map exteriorInCore.continuous) _))).trans
+      (oLoopClass_based_independent _ b _)
+  refine (move γ α).symm.trans (Eq.trans ?_ (move δ β))
+  apply exteriorProduct_same_class
+  · exact (degree_basedLoop_map (connect p) γ exteriorFiberPhase).trans (hF.trans (degree_basedLoop_map (connect q) δ exteriorFiberPhase).symm)
+  · exact (degree_basedLoop_map (connect p) γ (exteriorBasePhase 0 (.inl rfl))).trans
+      (hB.trans (degree_basedLoop_map (connect q) δ (exteriorBasePhase 0 (.inl rfl))).symm)
+  · exact (degree_basedLoop_map (connect p) γ (exteriorBasePhase 1 (.inr rfl))).trans
+      (hC.trans (degree_basedLoop_map (connect q) δ (exteriorBasePhase 1 (.inr rfl))).symm)
+
 end ExoticS4.KnotBar

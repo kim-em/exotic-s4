@@ -12,6 +12,7 @@ tapered cable attachment (X l.514–523, 619–623).
 set_option autoImplicit false
 
 open Set Topology
+open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar.CableBar
 
@@ -312,7 +313,7 @@ def taperedProduct : Section × Band ≃ₜ TaperedBlock where
           (fun q ↦ norm_pos_iff.mp (taperedBlock_pos q))).subtype_mk _))
     exact (hp.subtype_mk _).prodMk ht
 
-private theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeightedChart.target := by
+theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeightedChart.target := by
   have hβ := taperedBlock_pos q
   have hρ := q.property.1.1
   have ho := q.property.2
@@ -333,6 +334,199 @@ private theorem taperedBlock_subset (q : TaperedBlock) : q.val ∈ seamSevenWeig
     · exact Or.inl ⟨fun h ↦ hz (by simp [seamSevenOrbitValue, h]), norm_pos_iff.mp hβ⟩
     · have hρ' : 1 / 2 + 200 * Complex.normSq (seamSevenOrbitValue q.val) < ‖q.val.2‖ := hρ
       exact Or.inr ⟨by linarith [Complex.normSq_nonneg (seamSevenOrbitValue q.val), hρ'], hsmall⟩
+
+private abbrev diskModel := 𝓘(ℝ, ℂ)
+private abbrev weightedModel := 𝓘(ℝ, ℂ × ℂ)
+private abbrev sectionModel := diskModel.prod (𝓡 1)
+private abbrev collarModel := sectionModel.prod 𝓘(ℝ)
+
+attribute [local instance] finrank_real_complex_fact'
+
+private instance : ContMDiffMul diskModel ∞ ℂ where
+  contMDiff_mul := by
+    change ContMDiff (diskModel.prod diskModel) diskModel ∞ (fun p : ℂ × ℂ ↦ p.1 * p.2)
+    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
+    exact (contDiff_fst.mul contDiff_snd).contMDiff
+
+private instance : ContMDiffInv₀ diskModel ∞ ℂ where
+  contMDiffAt_inv₀ _ h := (contDiffAt_inv ℝ h).contMDiffAt
+
+private theorem smooth_normSq : ContDiff ℝ ∞ Complex.normSq := by
+  change ContDiff ℝ ∞ (fun z : ℂ ↦ Complex.normSq z)
+  rw [show (fun z : ℂ ↦ Complex.normSq z) = fun z : ℂ ↦ z.re ^ 2 + z.im ^ 2 from
+    funext (fun z ↦ by simp [Complex.normSq_apply, sq])]
+  exact (Complex.reCLM.contDiff.pow 2).add (Complex.imCLM.contDiff.pow 2)
+
+private theorem contMDiff_taperedCoordinates :
+    ContMDiff collarModel weightedModel ∞ taperedCoordinates := by
+  have hr : ContMDiff collarModel 𝓘(ℝ) ∞ (fun p : Section × Band ↦ p.2.val) :=
+    (contMDiff_subtypeVal (U := bandOpens)).comp contMDiff_snd
+  have hp : ContMDiff collarModel sectionModel ∞ (fun p : Section × Band ↦ p.1.val) :=
+    contMDiff_subtypeVal.comp contMDiff_fst
+  have hz : ContMDiff collarModel diskModel ∞ (fun p : Section × Band ↦ sectionOrbit p.1.val) :=
+    (OrbitMatch.sectionOrbit_contMDiff Section).comp contMDiff_fst
+  have hd : ContMDiff collarModel 𝓘(ℝ) ∞
+      (fun p : Section × Band ↦ Complex.normSq (sectionOrbit p.1.val)) :=
+    smooth_normSq.contMDiff.comp hz
+  have hf : ContMDiff collarModel 𝓘(ℝ) ∞
+      (fun p : Section × Band ↦ taperedRadius (sectionOrbit p.1.val) p.2) :=
+    ((contMDiff_const.sub hr).add (contMDiff_const.mul hd)).add
+      (hd.mul ((contMDiff_const.sub hr).div₀ (hr.sub contMDiff_const)
+        (fun p ↦ sub_ne_zero.mpr p.2.property.1.ne')))
+  have hs := Complex.ofRealCLM.contDiff.contMDiff.comp
+    (hf.sqrt fun p ↦ (taper_rpos _ _).ne')
+  have hβ := (contMDiff_coe_sphere (E := ℂ) (n := 1)).comp (contMDiff_snd.comp hp)
+  exact ((contMDiff_fst.comp hp).div₀ hs (fun p ↦
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (taper_rpos _ _)).ne')).prodMk_space
+      ((Complex.ofRealCLM.contDiff.contMDiff.comp hf).mul hβ)
+
+private theorem taperedDiscriminant_pos (p : TaperedRadii) :
+    0 < taperDiscriminant p.val.1 p.val.2 ^ 2 + 6 * Complex.normSq p.val.1 := by
+  rcases p.property.2 with hz | hρ
+  · exact add_pos_of_nonneg_of_pos (sq_nonneg _)
+      (mul_pos (by norm_num) (Complex.normSq_pos.mpr hz))
+  · have ha : 0 < taperDiscriminant p.val.1 p.val.2 := by
+      unfold taperDiscriminant
+      linarith [Complex.normSq_nonneg p.val.1]
+    exact add_pos_of_pos_of_nonneg (sq_pos_of_pos ha)
+      (mul_nonneg (by norm_num) (Complex.normSq_nonneg _))
+
+private theorem contMDiff_taperUnsplit :
+    ContMDiff weightedModel collarModel ∞ taperUnsplit := by
+  have hq : ContMDiff weightedModel weightedModel ∞ (Subtype.val : TaperedBlock → ℂ × ℂ) :=
+    contMDiff_subtypeVal
+  have hα : ContMDiff weightedModel diskModel ∞ (fun q : TaperedBlock ↦ q.val.1) :=
+    (contDiff_fst : ContDiff ℝ ∞ (Prod.fst : ℂ × ℂ → ℂ)).contMDiff.comp hq
+  have hβ : ContMDiff weightedModel diskModel ∞ (fun q : TaperedBlock ↦ q.val.2) :=
+    (contDiff_snd : ContDiff ℝ ∞ (Prod.snd : ℂ × ℂ → ℂ)).contMDiff.comp hq
+  have hβ₀ (q : TaperedBlock) : q.val.2 ≠ 0 :=
+    norm_pos_iff.mp (taperedBlock_pos q)
+  have hρ : ContMDiff weightedModel 𝓘(ℝ) ∞ (fun q : TaperedBlock ↦ ‖q.val.2‖) := by
+    rw [← contMDiffOn_univ]
+    exact ((contDiffOn_id : ContDiffOn ℝ ∞ (id : ℂ → ℂ) {z | z ≠ 0}).norm ℂ
+      (fun _ hz ↦ hz)).contMDiffOn.comp hβ.contMDiffOn (fun q _ ↦ hβ₀ q)
+  have hz := contDiff_seamSevenOrbitValue.contMDiff.comp hq
+  have hd := smooth_normSq.contMDiff.comp hz
+  have ha : ContMDiff weightedModel 𝓘(ℝ) ∞ (fun q : TaperedBlock ↦
+      taperDiscriminant (seamSevenOrbitValue q.val) ‖q.val.2‖) :=
+    (contMDiff_const.add (contMDiff_const.mul hd)).sub hρ
+  have hrad : ContMDiff weightedModel 𝓘(ℝ) ∞ (fun q : TaperedBlock ↦
+      taperDiscriminant (seamSevenOrbitValue q.val) ‖q.val.2‖ ^ 2 +
+        6 * Complex.normSq (seamSevenOrbitValue q.val)) :=
+    (ha.pow 2).add (contMDiff_const.mul hd)
+  have hs := hrad.sqrt (fun q ↦ (taperedDiscriminant_pos
+    ⟨(seamSevenOrbitValue q.val, ‖q.val.2‖), q.property.1⟩).ne')
+  have ht : ContMDiff weightedModel 𝓘(ℝ) ∞ (fun q : TaperedBlock ↦ (taperUnsplit q).2.val) :=
+    ((ha.add hs).div_const 2).add contMDiff_const
+  have hroot := Complex.ofRealCLM.contDiff.contMDiff.comp
+    (hρ.sqrt fun q ↦ (taperedBlock_pos q).ne')
+  have hϕ : ContMDiff weightedModel diskModel ∞ (fun q : TaperedBlock ↦
+      ((taperSplit q).2 : ℂ)) :=
+    PantsShear.contDiffOn_phase.contMDiffOn.comp_contMDiff hβ hβ₀
+  have hsect : ContMDiff weightedModel sectionModel ∞ (fun q : TaperedBlock ↦
+      (taperUnsplit q).1) :=
+    (TauCeti.ContMDiff.subtypeVal_comp_iff Section _).mp
+      ((hroot.mul hα).prodMk (hϕ.codRestrict_sphere (fun q ↦ (taperSplit q).2.property)))
+  exact hsect.prodMk ((TauCeti.ContMDiff.subtypeVal_comp_iff bandOpens _).mp ht)
+
+/-- The taper is a smooth product collar including at the exceptional axis
+(X l.514–523, 619–623). -/
+def taperedProductDiffeomorph : (Section × Band) ≃ₘ⟮collarModel, weightedModel⟯ TaperedBlock where
+  toEquiv := taperedProduct.toEquiv
+  contMDiff_toFun :=
+    (TauCeti.ContMDiff.subtypeVal_comp_iff TaperedBlock _).mp contMDiff_taperedCoordinates
+  contMDiff_invFun := contMDiff_taperUnsplit
+
+/-- The actual B-to-C weighted coordinate comparison of the tapered product.
+It includes the two exceptional axes (X l.619–623, 646–647). -/
+def taperedOverlapDiffeomorph : seamSixSet ≃ₘ⟮weightedModel, weightedModel⟯ TaperedBlock :=
+  seamSixProductDiffeomorph.trans (matchedLeftDiffeomorph.trans taperedProductDiffeomorph)
+
+theorem taperedProduct_radius (p : Section × Band) :
+    ‖(taperedProduct p).val.2‖ = taperedRadius (sectionOrbit p.1.val) p.2 :=
+  taperedCoordinates_beta p
+
+theorem taperedProduct_orbit (p : Section × Band) :
+    seamSevenOrbitValue (taperedProduct p).val = sectionOrbit p.1.val :=
+  taperedCoordinates_orbit p
+
+/-- Tapering changes only the positive size of the transverse coordinate.
+Its phase continues to read the same slopes (X l.619–623, 646–647). -/
+theorem taperedProduct_transverse_phase (p : Section × Band) :
+    PantsShear.phase (taperedProduct p).val.1 = PantsShear.phase p.1.val.1 := by
+  let r := taperedRadius (sectionOrbit p.1.val) p.2
+  have hs : 0 < Real.sqrt r := Real.sqrt_pos.mpr (taper_rpos _ _)
+  change PantsShear.phase (p.1.val.1 / (Real.sqrt r : ℂ)) = PantsShear.phase p.1.val.1
+  rw [PantsShear.phase, PantsShear.phase, norm_div, Complex.norm_real,
+    Real.norm_of_nonneg hs.le, Complex.ofReal_div]
+  by_cases hz : p.1.val.1 = 0
+  · simp [hz]
+  · field_simp [Complex.ofReal_ne_zero.mpr hs.ne',
+      Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz)]
+
+theorem taperedProduct_second_phase (p : Section × Band) :
+    PantsShear.phase (taperedProduct p).val.2 = p.1.val.2 := by
+  change PantsShear.phase ((taperedRadius (sectionOrbit p.1.val) p.2 : ℂ) *
+    (p.1.val.2 : ℂ)) = p.1.val.2
+  exact PantsShear.phase_pos_mul (taper_rpos _ _) _
+
+/-- Normal tapering commutes with the C regular-fiber action, including at the
+cone (X l.620–623). -/
+theorem taperedProduct_weightedRotate (u : Circle) (p : Section × Band) :
+    let q : Section := ⟨OrbitMatch.weightedRotate u p.1.val, by
+      change sectionOrbit (OrbitMatch.weightedRotate u p.1.val) ∈ RightOrbit
+      rw [OrbitMatch.weightedRotate_orbit]
+      exact p.1.property⟩
+    (taperedProduct (q, p.2)).val = seamSevenRotate u (taperedProduct p).val := by
+  intro q
+  have hq : sectionOrbit q.val = sectionOrbit p.1.val := OrbitMatch.weightedRotate_orbit _ _
+  change taperedCoordinates (q, p.2) = seamSevenRotate u (taperedCoordinates p)
+  unfold taperedCoordinates seamSevenRotate
+  dsimp only
+  rw [hq]
+  refine Prod.ext ?_ ?_
+  · change ((u : ℂ) * p.1.val.1) / _ = (u : ℂ) * (p.1.val.1 / _)
+    ring
+  · simp only [q, OrbitMatch.weightedRotate, Circle.coe_mul, Circle.coe_inv, Circle.coe_pow,
+      ← inv_pow]
+    ring
+
+/-- The actual tapered match reverses the regular fiber in the weighted
+coordinates, including its action at either exceptional axis (X l.620). -/
+theorem taperedOverlap_regular (u : Circle) (q : seamSixSet) :
+    let q' : seamSixSet := ⟨seamSixRotate u q.val, seamSixRotate_mem u q.property⟩
+    (taperedOverlapDiffeomorph q').val =
+      seamSevenRotate u⁻¹ (taperedOverlapDiffeomorph q).val := by
+  intro q'
+  let b := seamSixProduct q
+  let b' : LeftSection := ⟨OrbitMatch.weightedRotate u⁻¹ b.1.val, by
+    change sectionOrbit (OrbitMatch.weightedRotate u⁻¹ b.1.val) ∈ LeftOrbit
+    rw [OrbitMatch.weightedRotate_orbit]
+    exact b.1.property⟩
+  have h₁ : (seamSixProduct q').1 = b' := by
+    obtain ⟨hα, hβ⟩ := seamSixProduct_regular_reverse u q
+    apply Subtype.ext
+    apply Prod.ext hα
+    exact Circle.ext (by simpa [b', b, OrbitMatch.weightedRotate, inv_pow] using hβ)
+  have h₂ : (seamSixProduct q').2 = b.2 := by
+    apply Subtype.ext
+    change ‖(u : ℂ) ^ (2 : ℤ) * q.val.2‖ = ‖q.val.2‖
+    simp
+  have h : seamSixProduct q' = (b', b.2) := Prod.ext h₁ h₂
+  change (taperedProduct (matchedLeftParameters (seamSixProduct q'))).val =
+    seamSevenRotate u⁻¹ (taperedProduct (matchedLeftParameters b)).val
+  rw [h]
+  let p := matchedLeftParameters b
+  have hs : (matchedLeftParameters (b', b.2)).1.val =
+      OrbitMatch.weightedRotate u⁻¹ p.1.val :=
+    sectionEndExchange_weightedRotate u⁻¹ b.1
+  have hp : matchedLeftParameters (b', b.2) =
+      (⟨OrbitMatch.weightedRotate u⁻¹ p.1.val, by
+        change sectionOrbit (OrbitMatch.weightedRotate u⁻¹ p.1.val) ∈ RightOrbit
+        rw [OrbitMatch.weightedRotate_orbit]
+        exact p.1.property⟩, p.2) := Prod.ext (Subtype.ext hs) rfl
+  rw [hp]
+  exact taperedProduct_weightedRotate u⁻¹ p
 
 /-- The tapered right end in the original corner-filled core (X l.514–523,
 619–623). -/

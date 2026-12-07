@@ -78,7 +78,8 @@ occupied seam (F l.220–228, 943–960). -/
 def lift (T : ThomModel) : FramedLift T annulus :=
   (TorusPairDisk.lift T).pullback normalDisk
 
-private theorem mem_pair {z : E2} : z ∈ torusPoints 1 ↔
+/-- The two opposite normal centers of the disk used in the lifted movies (F 220–228). -/
+theorem mem_pair {z : E2} : z ∈ torusPoints 1 ↔
     z 1 = 0 ∧ (z 0 = 1 ∨ z 0 = 2) := by
   exact and_congr_right fun _ =>
     ⟨fun ⟨m, hm, hn, he⟩ => (show m = 1 ∨ m = 2 by omega).elim
@@ -308,7 +309,8 @@ def parametrization : Circle × Across ≃ₜ ↥annulus.carrier :=
   (Equiv.ofBijective f h).toHomeomorphOfContinuousClosed
     (continuous_point.subtype_mk _) (continuous_point.subtype_mk _).isClosedMap
 
-private theorem circle_im_zero (a : Circle) :
+/-- The two real longitudes of a cuff are the signed cut positions (F 378–385). -/
+theorem circle_im_zero (a : Circle) :
     (a : ℂ).im = 0 ↔ a = 1 ∨ a = -1 := by
   constructor
   · intro hi

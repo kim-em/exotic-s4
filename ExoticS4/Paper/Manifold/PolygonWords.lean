@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.SeamData
-import ExoticS4.Topology.Pi1.FreeBasis
+module
+
+public import ExoticS4.Paper.Manifold.SeamData
+public import ExoticS4.Topology.Pi1.FreeBasis
 
 /-!
 # Directed polygon circuits and meridian words
@@ -9,6 +11,8 @@ A self strip and either midpoint change have trivial word after the vertex group
 are killed. An external strip gives the bar's stable letter, with the sign determined
 by its direction (X l.844–855).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +45,8 @@ def PolygonPassage.ends : PolygonPassage → (Fin 8 × Fin 12) × (Fin 8 × Fin 
     if forward then (a, b) else (b, a)
   | .midpoint i => if i = 0 then ((1, 8), (3, 8)) else ((3, 9), (2, 9))
 
-private def PolygonPassage.isMidpoint : PolygonPassage → Bool
+/-- Whether the circuit changes section at an intermediate slope. -/
+def PolygonPassage.isMidpoint : PolygonPassage → Bool
   | .strip _ _ => false
   | .midpoint _ => true
 
@@ -79,7 +84,8 @@ theorem polygonPassages_close (j : Fin 4) :
   revert j
   decide
 
-private def PolygonPassage.stripIndex : PolygonPassage → Option (Fin 11)
+/-- The index of an exposed strip; midpoint changes have no strip. -/
+def PolygonPassage.stripIndex : PolygonPassage → Option (Fin 11)
   | .strip m _ => some m
   | .midpoint _ => none
 
@@ -90,7 +96,8 @@ theorem polygonPassages_strip_count (m : Fin 11) :
   revert m
   decide
 
-private def stripBar (m : Fin 11) : Pi1.Bar :=
+/-- The bar carrying an exposed strip of Table 2. -/
+def stripBar (m : Fin 11) : Pi1.Bar :=
   ![Pi1.Bar.b03, Pi1.Bar.b12, Pi1.Bar.b45, Pi1.Bar.b67]
     (⟨m.val / 3, by omega⟩ : Fin 4)
 

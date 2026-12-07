@@ -49,7 +49,9 @@ theorem map_eq_slope_of_tableOneImage {G : Type*} [Group G] (φ : PathGroup OSpa
       fin_cases r <;> rfl
     _ = _ := by simp [w, Pi1.slope]
 
-private theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
+/-- Equality of the exchanged meridians and pairwise commutation of the three
+remaining marks make the whole marked subgroup abelian (X l.761–815). -/
+theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
     (hpq : p = q) (hpy : Commute p y) (hpb : Commute p b) (hyb : Commute y b) :
     IsMulCommutative (Pi1.imageP p q y b) := by
   rw [← hpq, Pi1.imageP, Set.insert_idem]
@@ -59,7 +61,19 @@ private theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
   rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
     first | exact Commute.refl _ | assumption | exact hpy.symm | exact hpb.symm | exact hyb.symm
 
-private theorem seamRead {G : Type*} [Group G] {X : Type} [TopologicalSpace X]
+/-- The four late-stage relations give a commutative image of the whole core,
+so Table 1 readings apply to any based loop of the core (X l.800–839). -/
+theorem ospace_range_commutative_of_generators {G : Type*} [Group G] (i : PathGroup OSpace oBase →* G)
+    (hpq : i (pathClass oLoopP) = i (pathClass oLoopQ))
+    (hpy : Commute (i (pathClass oLoopP)) (i (pathClass oLoopY)))
+    (hpb : Commute (i (pathClass oLoopP)) (i (pathClass oLoopB)))
+    (hyb : Commute (i (pathClass oLoopY)) (i (pathClass oLoopB))) :
+    IsMulCommutative i.range :=
+  (ospace_imageP_map_eq_range i) ▸ imageP_commutative hpq hpy hpb hyb
+
+/-- Read the image of a based seam loop from its integral Table 1 class whenever
+the image of the whole core is abelian. -/
+theorem seamRead_of_tableOneImage {G : Type*} [Group G] {X : Type} [TopologicalSpace X]
     (f : C(OSpace, X)) (φ : PathGroup X (f oBase) →* G)
     [IsMulCommutative (φ.comp (PathGroup.map f oBase)).range]
     (s : C(Domain, OSpace)) {u : Domain} (η : Path oBase (s u)) (γ : Path u u)
@@ -89,18 +103,18 @@ theorem barTwelve_globalTransport {G : Type*} [Group G] (H : KnotBarPiece) (a b 
   let f := coreMap S H a b
   let s := seamInCore S 1
   let C := seamMap S H a b 1
-  let : IsMulCommutative i.range := (ospace_imageP_map_eq_range i) ▸ imageP_commutative hpq hpy hpB hyB
+  let : IsMulCommutative i.range := ospace_range_commutative_of_generators i hpq hpy hpB hyB
   let η : Path oBase (s (legParamBase 0)) := PathConnectedSpace.somePath _ _
   let δ : Path (legParamBase 0) (legParamBase 1) := PathConnectedSpace.somePath _ _
   let η₀ : Path (f oBase) (C (legParamBase 0)) := η.map f.continuous
   let ψ := φ.comp (PathGroup.conjPath η₀).toMonoidHom
   have hF : ψ (seamFiberClass S H a b 1 (legParamBase 0)) = Pi1.slope p y B 2 :=
-    seamRead f φ s η _ 2 (seamTwo_regularFiber_tableOne _ η)
+    seamRead_of_tableOneImage f φ s η _ 2 (seamTwo_regularFiber_tableOne _ η)
   have hB : ψ (seamLegClass S H a b 1 0) = Pi1.slope p y B 4 :=
-    seamRead f φ s η _ 4 (seamTwo_legB_tableOne η)
+    seamRead_of_tableOneImage f φ s η _ 4 (seamTwo_legB_tableOne η)
   let η' := η.trans (δ.map s.continuous)
   have hC : ψ (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1)) = Pi1.slope p y B 5 := by
-    have h := seamRead f φ s η' _ 5 (seamTwo_legC_tableOne η')
+    have h := seamRead_of_tableOneImage f φ s η' _ 5 (seamTwo_legC_tableOne η')
     change φ (PathGroup.conjPath η₀
       (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1))) = _
     rw [← PathGroup.conjPath_trans η₀ (δ.map C.continuous)]

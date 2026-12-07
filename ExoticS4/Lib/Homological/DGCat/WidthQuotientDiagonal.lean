@@ -89,7 +89,8 @@ theorem quotientMap_tensor_width_quasiIso (hJ : J.IsQuasiFullyFaithful)
     (barMapRight_quasiIso ((Hom.id W).right b) _ fun c =>
       (GComplex.Hom.id ((W).obj c b)).quasiIso_of_bijective Function.bijective_id)
 
-private theorem coneInclQI {A B : GComplex k} (f : GComplex.Hom A B) (hA : A.Acyclic) :
+/-- Inclusion of the target is a quasi-isomorphism if the source is acyclic. -/
+theorem coneInclQI {A B : GComplex k} (f : GComplex.Hom A B) (hA : A.Acyclic) :
     (coneIncl f).QuasiIso :=
   ⟨(injective_iff_map_eq_zero _).2 fun _ hx =>
     let ⟨y, hy⟩ := exists_mapH_eq_of_coneIncl f hx

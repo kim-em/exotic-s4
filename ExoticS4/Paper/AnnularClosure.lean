@@ -31,9 +31,11 @@ gluing theory and its annular comparison together (F 237–266). -/
 theorem exists_annularComparison (k : Type) [Field k] [CharZero k] [IsAlgClosed k]
     (_signed : AdmitsSignedDiskComparison k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
-  suffices h : Nonempty (AnnularComparisonGeometry.{0, 1} k) from
-    h.elim AnnularComparisonGeometry.exists_comparison
-  -- Common small geometric perfect category, calibrated cut, placed heart and radial data.
+  suffices h : ∃ p : AnnularComparisonPlacement.{0, 1} k,
+      p.defect.HasRotationCycles 2 ∧ p.ReadsCharacters 2 by
+    obtain ⟨p, cycles, read⟩ := h
+    exact p.exists_comparison cycles read
+  -- Common marked placement, restricted cycle representatives and the two radial chart readings.
   sorry
 
 /-- The standalone annular existence assertion follows by forgetting the disk cut of

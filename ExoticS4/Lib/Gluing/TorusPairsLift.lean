@@ -410,5 +410,52 @@ def placedLift {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel) (j : ℕ) 
   ⟨L.val, L.property.1.trans cap.pairsChart_range_subset_closedDisk,
     fun t x hx => L.property.2 t x (fun h => hx (cap.pairsChart_range_subset_closedDisk h))⟩
 
+private theorem placed_path_read {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel)
+    (j : ℕ) (t : unitInterval) (p : (Circle × Circle) × E2) :
+    (placedLiftInChart cap T j).val.path (t, cap.ι p) = (planeLift T j).path (t, p.2) := by
+  by_cases hp : cap.ι p ∈ placed cap j
+  · unfold placedLiftInChart
+    rw [FramedLift.extendVacuum_path_on _ _ _ _ _ _ hp, FramedLift.recast_path]
+    exact congrArg (fun z => (planeLift T j).path (t, z)) (placedCoord_apply cap j p hp)
+  · have hoff : p.2 ∉ ⋃ i : Fin j, openBoxAt i :=
+      fun h => hp ⟨p, ⟨mem_univ _, (iUnion_mono fun i =>
+        (show openBoxAt i ⊆ boxAt i from fun _ hx => openBox_subset_box hx)) h⟩, rfl⟩
+    unfold placedLiftInChart
+    rw [FramedLift.extendVacuum_path_off _ _ _ _ _ _ hp, planeLift_path_off T j t p.2 hoff]
+
+private theorem placed_tube_read {X : ClosedSmooth4} (cap : TorusCap X) (T : ThomModel)
+    (j : ℕ) (p : (Circle × Circle) × E2) :
+    cap.ι p ∈ (placedLiftInChart cap T j).val.tube ↔ p.2 ∈ (planeLift T j).tube := by
+  unfold placedLiftInChart
+  rw [FramedLift.extendVacuum_tube, recast_tube_eq]
+  constructor
+  · rintro ⟨⟨_, hp⟩, hx, rfl⟩
+    change placedCoord cap j _ ∈ (planeLift T j).tube at hx
+    simpa only [placedCoord_apply] using hx
+  · intro hp
+    have hb : cap.ι p ∈ placed cap j :=
+      ⟨p, ⟨mem_univ _, (iUnion_mono fun i =>
+        (show openBoxAt i ⊆ boxAt i from fun _ hx => openBox_subset_box hx))
+          (planeLift_tube_inside T j hp)⟩, rfl⟩
+    exact ⟨⟨cap.ι p, hb⟩, (show placedCoord cap j _ ∈ (planeLift T j).tube by
+      simpa only [placedCoord_apply] using hp), rfl⟩
+
+/-- The tube of the cap-supported lift moves with the marked rectangles
+at all points of the product chart (X 8164–8169). -/
+theorem placedLift_tube_transport {X X' : ClosedSmooth4} (c : TorusCap X) (c' : TorusCap X')
+    (T : ThomModel) (j : ℕ) (p : (Circle × Circle) × E2) :
+    c.pairsChart.ι p ∈ (placedLift c T j).val.tube ↔
+      c'.pairsChart.ι p ∈ (placedLift c' T j).val.tube :=
+  (placed_tube_read c.pairsChart T j p).trans (placed_tube_read c'.pairsChart T j p).symm
+
+/-- In any two framed product tubes the supported lifts read the same
+Thom path at every marked point and at every lift time. This includes
+boundary points of the joining rectangles (X 8164–8169). -/
+theorem placedLift_path_transport {X X' : ClosedSmooth4} (c : TorusCap X) (c' : TorusCap X')
+    (T : ThomModel) (j : ℕ) (t : unitInterval) (p : (Circle × Circle) × E2) :
+    (placedLift c T j).val.path (t, c.pairsChart.ι p) =
+      (placedLift c' T j).val.path (t, c'.pairsChart.ι p) :=
+  (placed_path_read c.pairsChart T j t p).trans (placed_path_read c'.pairsChart T j t p).symm
+
 end TorusPairsLift
 end ExoticS4
