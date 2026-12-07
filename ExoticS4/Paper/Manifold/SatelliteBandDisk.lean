@@ -160,6 +160,28 @@ theorem arc_ends (y : Normal) : ‖arc 0 y‖ = 1 / 4 ∧ ‖arc 1 y - 1‖ = 1 
   ⟨by nlinarith only [norm_nonneg (arc 0 y), e₀ ▸ h₀, hw],
    by nlinarith only [norm_nonneg (arc 1 y - 1), e₁ ▸ h₁, hw]⟩
 
+/-- In every normal slice, only the two endpoints lie on the two inner cuff walls. -/
+theorem arc_inner_walls (u : I) (y : Normal) :
+    (‖arc u y‖ = 1 / 4 ↔ u = 0) ∧ (‖arc u y - 1‖ = 1 / 4 ↔ u = 1) := by
+  have hlip : 0 ≤ lip y := Real.sqrt_nonneg _
+  have hb := re_bounds u y
+  have hs := lip_sq (normal_bound y)
+  have hgap := gap_ne y
+  constructor
+  · refine ⟨fun h ↦ ?_, fun h ↦ h ▸ (arc_ends y).1⟩
+    have hr : (arc u y).re = lip y := by
+      nlinarith only [h ▸ norm_sq u y, hs, hlip, hb.1]
+    change lip y + u.val * (1 - 2 * lip y) = lip y at hr
+    exact Subtype.ext ((mul_eq_zero.mp (add_eq_left.mp hr)).resolve_right hgap)
+  · refine ⟨fun h ↦ ?_, fun h ↦ h ▸ (arc_ends y).2⟩
+    have hr : (arc u y).re = 1 - lip y := by
+      nlinarith only [h ▸ sub_norm_sq u y, hs, hlip, hb.2]
+    change lip y + u.val * (1 - 2 * lip y) = 1 - lip y at hr
+    apply Subtype.ext
+    apply mul_right_cancel₀ hgap
+    change u.val * (1 - 2 * lip y) = 1 * (1 - 2 * lip y)
+    linarith
+
 /-- The middle of the thickening runs along the real segment from `1/4` to
 `3/4`, X 1445–1447. -/
 theorem arc_zero (u : ℝ) : arc u 0 = ((1 / 4 + u / 2 : ℝ) : ℂ) :=
