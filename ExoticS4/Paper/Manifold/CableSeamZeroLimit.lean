@@ -1,12 +1,13 @@
 import ExoticS4.Paper.Manifold.CableSeamZeroOverlap
 
 /-!
-# The B inner edge at slot 0–6
+# The inner cable edges along seam zero
 
 Along the intersection of seam zero and the B end, the distance of the
 normalized B orbit to its deleted point is bounded by the base modulus.
 This excludes the inner cylinder edge from the closure, uniformly in the
-normal and angular parameters of seam zero (X l.500–519, 619–623).
+normal and angular parameters of seam zero. At C the compatible rotating sheet has raw
+radius below one, including on the filled axis (X l.500–519, 619–623).
 -/
 
 open Set Topology
@@ -91,6 +92,60 @@ theorem seamZero_taperedLeft_closure_height {x : Cylinder}
     change ‖sectionOrbit (sectionEndExchange.symm u.1).val - 1‖ ≤ -(-(u.2 : ℝ)) / 6 - 1 / 12
     rw [neg_neg]
     exact seamZero_taperedLeft_orbit_bound p u hp.symm
+
+/-- The seam-zero part of the actual C cable overlap has raw filling radius below one,
+including on the exceptional axis. -/
+theorem seamZero_taperedRight_radius_bound (p : Domain) (u : Section × Band)
+    (hu : taperedEndCollars.right u = seamZeroBarCollar p) : ‖(taperedProduct u).val.2‖ < 1 := by
+  let q := (taperedProduct u).val
+  have ht := taperedBlock_subset (taperedProduct u)
+  have he : seamZeroBarCollar p = seamSevenWeightedChart.symm q := hu.symm
+  have hm := ht
+  change q ∈ seamSevenWeightedChart.target at hm
+  rw [seamSevenWeightedChart_target] at hm
+  by_cases hα : q.1 = 0
+  · have hf : q ∈ fillSet :=
+      ⟨hm.1, hm.2.2.2.resolve_left (fun h ↦ h.1 hα)⟩
+    exact seamZeroBarCollar_coreC_radius p ⟨q,hf⟩ hα (he.trans (seamSevenWeightedChart_symm_fill ⟨q,hf⟩))
+  · have hβ : q.2 ≠ 0 := by
+      rcases hm.2.2.2 with h | h
+      · exact h.2
+      · exact norm_pos_iff.mp ((by norm_num : (0 : ℝ) < 1 / 2).trans h.1)
+    apply seamZeroBarCollar_regularC_radius p q _ (he.trans (seamSevenWeightedChart_symm_regular ht hα hβ))
+    rw [seamSevenProductChart_target]
+    have hnorm : ‖(fillInv q).1 - 2‖ = ‖seamSevenOrbitValue q - 1‖ := by
+      unfold fillInv seamSevenOrbitValue
+      congr 1
+      ring
+    refine ⟨⟨?_, hnorm ▸ hm.2.1⟩, ?_⟩
+    · simp only [punctures, mem_insert_iff, mem_singleton_iff, fillInv]
+      rintro (h | h | h)
+      · have ho : seamSevenOrbitValue q - 1 = -3 := by unfold seamSevenOrbitValue; linear_combination h
+        have hn := hm.2.1
+        rw [ho, norm_neg] at hn
+        norm_num at hn
+      · exact (mul_ne_zero (pow_ne_zero 2 hα) hβ) (show q.1 ^ 2 * q.2 = 0 by linear_combination h)
+      · exact hm.2.2.1 (show q.1 ^ 2 * q.2 = 2 by linear_combination h)
+    · change 0 < ‖1 + q.1 - 1‖ ∧ ‖1 + q.1 - 1‖ < 1 / 4
+      simpa only [add_sub_cancel_left] using And.intro (norm_pos_iff.mpr hα) hm.1
+
+/-- The closure of the seam-zero overlap at the positive cylinder end stays at height at
+least `3/2`. The unfilled rotating region and the filled axis obey the same bound. -/
+theorem seamZero_taperedRight_closure_height {x : Cylinder}
+    (hx : x ∈ closure (rightEnd '' {u : Section × Band | taperedEndCollars.right u ∈ range seamZeroBarCollar})) :
+    3 / 2 ≤ (x.2 : ℝ) := by
+  apply (isClosed_le (continuous_const (y := 3 / 2)) (continuous_subtypeVal.comp
+    (continuous_snd : Continuous (Prod.snd : Cylinder → Height)))).closure_subset ((closure_mono ?_) hx)
+  rintro _ ⟨u, ⟨p,hp⟩, rfl⟩
+  have hr := seamZero_taperedRight_radius_bound p u hp.symm
+  rw [taperedProduct_radius] at hr
+  let z := sectionOrbit u.1.val
+  change 5 / 2 - u.2.val + 200 * Complex.normSq z +
+    Complex.normSq z * ((2 - u.2.val) / (u.2.val - 1 / 2)) < 1 at hr
+  have hz := Complex.normSq_nonneg z
+  have hdiv := div_nonneg (sub_nonneg.mpr u.2.property.2.le) (sub_nonneg.mpr u.2.property.1.le)
+  change 3 / 2 ≤ u.2.val
+  linarith [mul_nonneg hz hdiv]
 
 end
 
