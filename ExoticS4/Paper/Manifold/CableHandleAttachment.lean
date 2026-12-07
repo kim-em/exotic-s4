@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.CableSquare
+import ExoticS4.Paper.Manifold.ExceptionalCableStage
 import ExoticS4.Paper.Manifold.TwoHandleBarTransport
 
 /-!
@@ -6,8 +6,9 @@ import ExoticS4.Paper.Manifold.TwoHandleBarTransport
 
 The original open copy of the core in the two-bar space carries both cable
 collars. Gluing the cable cylinder there preserves the common core marking.
-For the matched cable and rounded bar 45 the cable and both handle transports
-can therefore be read at a single basepoint (X l.718–760, 786–839).
+For rounded bar 45 the cable and both handle transports can therefore be read
+at a single basepoint. With the tapered ends, the bar-03 comparison suffices
+to kill the core image (X l.718–760, 786–839).
 -/
 
 set_option autoImplicit false
@@ -84,9 +85,47 @@ def coreRead {G : Type*} [Group G] (φ : PathGroup (Space H K a b c d L) (coreMa
     PathGroup OSpace oBase →* G :=
   φ.comp (PathGroup.map (coreMap H K a b c d L) oBase)
 
-section Matched
+section Restricted
 
-local notation "j" => coreMap H roundedProductBarPiece a b c d matchedEndCollars
+local notation "j" => coreMap H roundedProductBarPiece a b c d L
+local notation "readCore" => coreRead H roundedProductBarPiece a b c d L
+
+variable {G : Type*} [Group G] (h₁₂ : a 1 + b 1 = 0) (h₄₅ : c 1 + d 1 = 1)
+  (φ : PathGroup (Space H roundedProductBarPiece a b c d L)
+    (coreMap H roundedProductBarPiece a b c d L oBase) →* G)
+
+include h₁₂ h₄₅ φ
+
+private theorem restrictedStages :
+    let i := readCore φ
+    let p := i (pathClass oLoopP)
+    let q := i (pathClass oLoopQ)
+    let y := i (pathClass oLoopY)
+    let B := i (pathClass oLoopB)
+    let x := i (pathClass oLoopX5)
+    (∃ ψ : PathGroup (CableBar.Space L) (CableBar.coreMap L oBase) →* G,
+      ψ.comp (PathGroup.map (CableBar.coreMap L) oBase) = i) ∧
+    (Commute B (p ^ 2) → ∃ τ : G, Commute τ x ∧ Commute τ (p * q * y)⁻¹ ∧ τ * p * τ⁻¹ = x ^ 2 * q ^ 2) ∧
+    (p = q → Commute p y → Commute p B → Commute y B →
+      ∃ τ : G, Commute τ (Pi1.slope p y B 2) ∧ τ * Pi1.slope p y B 4 * τ⁻¹ = (Pi1.slope p y B 5)⁻¹) := by
+  let i := readCore φ
+  let c₁ := twoHandleCoreMap H roundedProductBarPiece a b c d
+  let f₁ := handlesMap H roundedProductBarPiece a b c d L
+  let c₂ := CableBar.coreMap L
+  let f₂ := cableMap H roundedProductBarPiece a b c d L
+  have he : f₂.comp c₂ = j := cableMap_comp_core _ _ _ _ _ _ _
+  let φ₁ := φ.comp (PathGroup.mapOfEq f₁ (x := c₁ oBase) (y := j oBase) rfl)
+  let φ₂ := φ.comp (PathGroup.mapOfEq f₂ (x := c₂ oBase) (congrArg (fun k ↦ DFunLike.coe k oBase) he))
+  have eq₁ : φ₁.comp (PathGroup.map c₁ oBase) = i := PathGroup.restrict_core_comp_of_eq c₁ f₁ j rfl φ
+  have eq₂ : φ₂.comp (PathGroup.map c₂ oBase) = i := PathGroup.restrict_core_comp_of_eq c₂ f₂ j he φ
+  have hh := twoHandleBars_transportStages H a b c d h₁₂ h₄₅ φ₁
+  dsimp only at hh
+  rw [eq₁] at hh
+  exact ⟨⟨φ₂, eq₂⟩, hh⟩
+
+end Restricted
+
+section Matched
 local notation "readCore" => coreRead H roundedProductBarPiece a b c d matchedEndCollars
 
 variable {G : Type*} [Group G] (h₁₂ : a 1 + b 1 = 0) (h₄₅ : c 1 + d 1 = 1)
@@ -107,21 +146,10 @@ private theorem matched_stages :
     (Commute B (p ^ 2) → ∃ τ : G, Commute τ x ∧ Commute τ (p * q * y)⁻¹ ∧ τ * p * τ⁻¹ = x ^ 2 * q ^ 2) ∧
     (p = q → Commute p y → Commute p B → Commute y B →
       ∃ τ : G, Commute τ (Pi1.slope p y B 2) ∧ τ * Pi1.slope p y B 4 * τ⁻¹ = (Pi1.slope p y B 5)⁻¹) := by
-  let i := readCore φ
-  let c₁ := twoHandleCoreMap H roundedProductBarPiece a b c d
-  let f₁ := handlesMap H roundedProductBarPiece a b c d matchedEndCollars
-  let c₂ := CableBar.coreMap matchedEndCollars
-  let f₂ := cableMap H roundedProductBarPiece a b c d matchedEndCollars
-  have he : f₂.comp c₂ = j := cableMap_comp_core _ _ _ _ _ _ _
-  let φ₁ := φ.comp (PathGroup.mapOfEq f₁ (x := c₁ oBase) (y := j oBase) rfl)
-  let φ₂ := φ.comp (PathGroup.mapOfEq f₂ (x := c₂ oBase) (congrArg (fun k ↦ DFunLike.coe k oBase) he))
-  have eq₁ : φ₁.comp (PathGroup.map c₁ oBase) = i := PathGroup.restrict_core_comp_of_eq c₁ f₁ j rfl φ
-  have eq₂ : φ₂.comp (PathGroup.map c₂ oBase) = i := PathGroup.restrict_core_comp_of_eq c₂ f₂ j he φ
-  have hh := twoHandleBars_transportStages H a b c d h₁₂ h₄₅ φ₁
-  have hc := matchedCable_globalTransport φ₂
-  dsimp only at hh hc
-  rw [eq₁] at hh
-  rw [eq₂] at hc
+  obtain ⟨⟨ψ, e⟩, hh⟩ := restrictedStages H a b c d matchedEndCollars h₁₂ h₄₅ φ
+  have hc := matchedCable_globalTransport ψ
+  dsimp only at hc
+  rw [e] at hc
   exact ⟨hc, hh⟩
 
 /-- Lemma 2.1 for the open three-bar model: the core image is abelian, its two
@@ -160,5 +188,28 @@ theorem matchedCore_trivial_of_remaining :
     (fun hpq hpy hpB hyB ↦ ⟨bar12 hpq hpy hpB hyB, bar03, exc⟩)
 
 end Matched
+
+/-- In the attachment with bars 12 and 45 and the tapered cable, the bar-03
+comparison suffices to kill the entire core in every based image (X l.816–839). -/
+theorem taperedCore_trivial_of_bar03 {G : Type*} [Group G]
+    (h₁₂ : a 1 + b 1 = 0) (h₄₅ : c 1 + d 1 = 1)
+    (φ : PathGroup (Space H roundedProductBarPiece a b c d taperedEndCollars)
+      (coreMap H roundedProductBarPiece a b c d taperedEndCollars oBase) →* G) :
+    let i := coreRead H roundedProductBarPiece a b c d taperedEndCollars φ
+    let p := i (pathClass oLoopP)
+    let y := i (pathClass oLoopY)
+    let B := i (pathClass oLoopB)
+    (∃ τ : G, Commute τ (Pi1.slope p y B 3) ∧
+      τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹) →
+      ∀ z, i z = 1 := by
+  intro i p y B bar03 z
+  obtain ⟨⟨ψ, e⟩, bar45, bar12⟩ := restrictedStages H a b c d taperedEndCollars h₁₂ h₄₅ φ
+  have cable := taperedCable_globalTransport ψ
+  have exc := taperedCable_exceptionalStage ψ
+  dsimp only at cable exc
+  rw [e] at cable exc
+  apply ospace_hom_eq_one_of_barTransport i _ z
+  exact Pi1.BarTransport.of_stages (bundleRel_map i ospace_bundleRel) cable bar45
+    (fun hpq hpy hpB hyB ↦ ⟨bar12 hpq hpy hpB hyB, bar03, exc hpq hpy hpB hyB⟩)
 
 end ExoticS4.KnotBar.CableHandleAttachment
