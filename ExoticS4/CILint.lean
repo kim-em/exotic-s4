@@ -1608,6 +1608,7 @@ import ExoticS4.Paper.Manifold.CableTaperHausdorff
 import ExoticS4.Paper.Manifold.CapExteriorMeridians
 import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.ClosedBarPlacement
+import ExoticS4.Paper.Manifold.CollarClosedRays
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionLongitude
