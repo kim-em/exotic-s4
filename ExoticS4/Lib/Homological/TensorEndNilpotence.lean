@@ -24,7 +24,8 @@ section Modules
 variable {k M N : Type} [CommRing k] [AddCommGroup M] [AddCommGroup N]
   [Module k M] [Module k N]
 
-private theorem tensorMap_locallyNilpotent (f : M →ₗ[k] M) (g : N →ₗ[k] N)
+/-- Local nilpotence on either tensor factor implies it on the tensor product. -/
+theorem tensorMap_locallyNilpotent (f : M →ₗ[k] M) (g : N →ₗ[k] N)
     (h : (∀ x, ∃ n : ℕ, (f ^ n) x = 0) ∨ (∀ y, ∃ n : ℕ, (g ^ n) y = 0)) :
     ∀ z : M ⊗[k] N, ∃ n : ℕ, ((TensorProduct.map f g) ^ n) z = 0 := by
   intro z
@@ -39,7 +40,8 @@ private theorem tensorMap_locallyNilpotent (f : M →ₗ[k] M) (g : N →ₗ[k] 
       simp only [map_add, Module.End.pow_map_zero_of_le (le_max_left m n) hm,
         Module.End.pow_map_zero_of_le (le_max_right m n) hn, add_zero]⟩
 
-private theorem locallyNilpotent_of_semiconj (j : M →ₗ[k] N) (hj : Function.Surjective j)
+/-- A surjective intertwiner descends elementwise local nilpotence. -/
+theorem locallyNilpotent_of_semiconj (j : M →ₗ[k] N) (hj : Function.Surjective j)
     {f : M →ₗ[k] M} {g : N →ₗ[k] N} (hs : Function.Semiconj j f g)
     (h : ∀ x, ∃ n : ℕ, (f ^ n) x = 0) :
     ∀ y, ∃ n : ℕ, (g ^ n) y = 0 := by

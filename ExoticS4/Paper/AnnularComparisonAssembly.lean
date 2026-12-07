@@ -1,8 +1,11 @@
 module
 
+public import ExoticS4.Paper.EmptyCutSupport
 public import ExoticS4.Paper.MeridionalBendCalibration
 public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
+public import ExoticS4.Lib.Annular.RadialVacuumCharts
+public import ExoticS4.Lib.Annular.RotationCycles
 public import ExoticS4.Lib.Annular.VacuumLowDegree
 public import ExoticS4.Spikes.AnnularUnit
 public import TauCeti.RingTheory.MvPolynomial.Finrank
@@ -243,6 +246,34 @@ theorem emptyIdentity_of_scalar (u : GComplex.Hom (GComplex.unit k) (emptyCut.ch
   simp only [GComplex.Hom.mapH_comp]
   exact (E.glue_quasiIso emptyCut).comp hu
 
+include E in
+/-- An unmarked rank calculation on the full zero-foot trace suffices. The
+meridional quasi-isomorphism transfers the rank, and the identity of the actual
+empty core is nonzero because it acts by identity (X 4342–4343, 4923–4924). -/
+theorem emptyIdentity_of_rank (rank : Module.finrank k (emptyCut.chains T).H = 1) :
+    (Gl2.Annular.emptyScalarMap (B.Ann.Hom (B.core []) (B.core []))
+      (B.Ann.id _) (B.Ann.id_deg _) (B.Ann.id_closed _)).QuasiIso := by
+  let X := B.core []
+  let M := B.Ann.Hom X X
+  let z := B.Ann.cohomologyCategory.id X
+  let u := Gl2.Annular.emptyScalarMap M (B.Ann.id X) (B.Ann.id_deg X) (B.Ann.id_closed X)
+  have hr : Module.finrank k M.H = 1 :=
+    (LinearEquiv.ofBijective (E.glue emptyCut).mapH
+      (E.glue_quasiIso emptyCut)).finrank_eq.symm.trans rank
+  have nz : z ≠ 0 := MarkedMeridionalCut.id_ne_zero_of_rank _ _ (by
+    simpa [X] using B.end_rank 0)
+  have cls (t : k) : u.mapH ((GComplex.unit k).cls t rfl) = t • z :=
+    u.mapH_cls t rfl
+  constructor
+  · intro x y eq
+    obtain ⟨s, hs, rfl⟩ := GComplex.exists_cls x
+    obtain ⟨t, ht, rfl⟩ := GComplex.exists_cls y
+    have st : s = t := (smul_left_injective k nz) ((cls s).symm.trans (eq.trans (cls t)))
+    exact (GComplex.unit k).cls_congr hs ht st
+  · intro x
+    obtain ⟨t, ht⟩ := (finrank_eq_one_iff_of_ne_zero' z nz).mp hr x
+    exact ⟨(GComplex.unit k).cls t rfl, (cls t).trans ht⟩
+
 theorem glue_stack {P Q R} (i : SignedCutIndex P Q) (j : SignedCutIndex Q R)
     (l : SignedCutIndex P R) (g : (j.chains T).V) (f : (i.chains T).V) :
     (E.glue l).f ((op.stack i j l).f (g ⊗ₜ[k] f)) =
@@ -291,6 +322,93 @@ structure MarkedExcision (G : DerivedGluingTheory k) (place : SignedCutPlacement
 
 variable {G : DerivedGluingTheory k} {place : SignedCutPlacement G}
   {ops : SignedCutOperations G.gl2} (exc : MarkedExcision G place ops cut)
+
+include exc in
+/-- The scalar map for the actual empty core is forced by signed zero-foot excision.
+No independent trace augmentation or normalization is required (X 4342–4343, 4923–4924). -/
+theorem MarkedExcision.emptyIdentity :
+    (Gl2.Annular.emptyScalarMap (B.Ann.Hom (B.core []) (B.core []))
+      (B.Ann.id _) (B.Ann.id_deg _) (B.Ann.id_closed _)).QuasiIso := by
+  let A := B.Ann.Hom (B.core []) (B.core [])
+  let f := exc.glue emptyCut
+  have source (h q : ℤ) (hq : q ≠ 0) : (emptyCut.chains G.gl2).Hdeg h q = ⊥ := by
+    rw [← G.marking.evaluator.disks_eq]
+    exact G.marking.evaluator.signed.zeroFootTrace_support h q hq
+  have full : A.Hdeg 0 0 = ⊤ := by
+    apply top_unique
+    intro x _
+    obtain ⟨S, hs⟩ := A.exists_sum_HProj x
+    rw [hs]
+    apply Submodule.sum_mem
+    rintro ⟨h, q⟩ _
+    by_cases hq : q = 0
+    · subst q
+      rcases lt_trichotomy h 0 with hn | rfl | hp
+      · have deg := A.Hdeg_le_Hδ (h := h) (q := 0) (add_zero h) (A.HProj_mem (h, 0) x)
+        rw [B.hom_delta [] [] h hn, Submodule.mem_bot] at deg
+        rw [deg]
+        exact zero_mem _
+      · exact A.HProj_mem (0, 0) x
+      · have deg := A.HProj_mem (h, 0) x
+        change A.HProj (h, 0) x ∈ (B.Ann.Hom (B.core []) (B.core [])).Hdeg h 0 at deg
+        rw [B.hom_h [] [] h 0 hp, Submodule.mem_bot] at deg
+        rw [deg]
+        exact zero_mem _
+    · obtain ⟨y, hy⟩ := (exc.glue_quasiIso emptyCut).2 x
+      have mem := (emptyCut.chains G.gl2).HProj_mem (h, q) y
+      change (emptyCut.chains G.gl2).HProj (h, q) y ∈ (emptyCut.chains G.gl2).Hdeg h q at mem
+      rw [source h q hq, Submodule.mem_bot] at mem
+      have hz := f.mapH_HProj (h, q) y
+      change f.mapH y = x at hy
+      rw [mem, map_zero, hy] at hz
+      rw [← hz]
+      exact zero_mem _
+  apply exc.emptyIdentity_of_rank
+  calc
+    _ = Module.finrank k A.H :=
+      (LinearEquiv.ofBijective f.mapH (exc.glue_quasiIso emptyCut)).finrank_eq
+    _ = Module.finrank k (⊤ : Submodule k A.H) := (finrank_top k A.H).symm
+    _ = Module.finrank k (A.Hdeg 0 0) := congrArg (fun S : Submodule k A.H =>
+      Module.finrank k S) full.symm
+    _ = 1 := by simpa [A] using B.end_rank 0
+
+private theorem liftScalar {S A : GComplex k} (f : GComplex.Hom S A) (hf : f.QuasiIso)
+    (e : S.V) (de : S.d e = 0) (z : A.V) (hz : z ∈ A.deg 0 0) (dz : A.d z = 0)
+    (mark : f.f e = z) (scalar : (Gl2.Annular.emptyScalarMap A z hz dz).QuasiIso) :
+    ∃ u : GComplex.Hom (GComplex.unit k) S, u.QuasiIso ∧
+      u.mapH ((GComplex.unit k).cls (1 : k) rfl) = S.cls e de ∧ f.f (u.f (1 : k)) = z := by
+  let u := Gl2.Annular.emptyScalarMap S (S.proj (0, 0) e) (S.proj_mem (0, 0) e) (by
+    rw [S.d_proj_shift, de, map_zero])
+  have closed : f.f (u.f (1 : k)) = z := by
+    change f.f ((1 : k) • S.proj (0, 0) e) = z
+    rw [one_smul, f.proj_apply, mark]
+    exact A.proj_of_mem _ hz
+  have comp : f.comp u = Gl2.Annular.emptyScalarMap A z hz dz := by
+    apply GComplex.Hom.ext
+    exact LinearMap.ext_ring (closed.trans (one_smul k z).symm)
+  rw [← comp] at scalar
+  have hu : Function.Bijective (fun x => f.mapH (u.mapH x)) := by
+    change Function.Bijective (fun x => (f.comp u).mapH x) at scalar
+    simpa only [GComplex.Hom.mapH_comp] using scalar
+  refine ⟨u, ⟨fun _ _ he => hu.1 (congrArg f.mapH he), fun y => ?_⟩, ?_, closed⟩
+  · obtain ⟨x, hx⟩ := hu.2 (f.mapH y)
+    exact ⟨x, hf.1 hx⟩
+  · apply hf.1
+    simp only [GComplex.Hom.mapH_cls]
+    exact A.cls_congr _ _ (closed.trans mark.symm)
+
+include exc in
+/-- The homogeneous zero-foot scalar on the cut represents the original marked collar
+and closes to the literal empty-core identity. The supplied collar cycle may have
+inhomogeneous exact components (X 4342–4343, 4923–4924). -/
+theorem MarkedExcision.zeroFootScalar :
+    ∃ u : GComplex.Hom (GComplex.unit k) (emptyCut.chains G.gl2), u.QuasiIso ∧
+      u.mapH ((GComplex.unit k).cls (1 : k) rfl) =
+        (emptyCut.chains G.gl2).cls (ops.unit emptyCut) (ops.closed_unit emptyCut) ∧
+      (exc.glue emptyCut).f (u.f (1 : k)) = B.Ann.id (B.core []) :=
+  liftScalar (exc.glue emptyCut) (exc.glue_quasiIso emptyCut) (ops.unit emptyCut)
+    (ops.closed_unit emptyCut) _ (B.Ann.id_deg _) (B.Ann.id_closed _) (exc.glue_unit emptyCut)
+    exc.emptyIdentity
 
 include exc in
 /-- Reading the same ball at length zero gives the actual collar class (X 1752–1760). -/
@@ -467,7 +585,7 @@ end Annular
 /-- The geometric inputs left by the marked constructor. In particular
 the heart, its representation and the meridional comparison are built
 from the tests in these data (X 1752–1765, 3883–3896, 4294–4302). -/
-structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k] where
+structure AnnularComparisonPlacement.{u, v} (k : Type) [Field k] where
   /-- The marked disk and lasagna theory supplying the ball evaluations. -/
   disk : DerivedGluingTheory k
   /-- The annular core geometry, including its surface and seam data. -/
@@ -493,6 +611,10 @@ structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k] where
   projection : DefectProjection defect
   /-- The radial connecting line in its cofiber. -/
   boundary : RadialBoundary defect
+
+/-- Previous calibrated input format (X 4342–4343). -/
+structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k]
+    extends AnnularComparisonPlacement.{u, v} k where
   /-- Scalar calibration on the marked zero-foot trace (X 4342–4343). -/
   scalarCut : GComplex.Hom (GComplex.unit k) (emptyCut.chains disk.gl2)
   scalarCut_quasiIso : scalarCut.QuasiIso
@@ -500,14 +622,59 @@ structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k] where
   /-- Only the degree-two restricted tests are used for the bottom fixed vectors. -/
   vacuumTwo : VacuumLiftTests defect 2
 
+open Gl2 Gl2.Tangle Annular.RadialClosure.Fibre in
+/-- The two outstanding atlas embeddings on the actual reduced disk bank. They retain
+the realized source and use the same complexes on the two sides (X 4685–4695, 4923–4926). -/
+structure AnnularVacuumCharts (p : AnnularComparisonPlacement k) (n q : ℤ) where
+  /-- The remaining feet after closing the distinguished one. -/
+  feet : Type
+  /-- The parallel input in the signed movie fibre (X 4685–4695). -/
+  parallel : Cx (FoamCat₀ p.disk.marking.evaluator.signed.pigments k feet)
+  /-- The open complex with its additional marked foot (X 4685–4695). -/
+  radial : Cx (FoamCat₀ p.disk.marking.evaluator.signed.pigments k (feet ⊕ Unit))
+  /-- Place the represented annular test before the disk adjunction. -/
+  placeChart : ↥((p.base.Ann.Hom
+    (p.defect.realization (p.defect.coordinates.vacuumLift n q)).1 (p.base.core [])).Hdeg 0 0) ↪
+    ↥((FoamCat₀.homComplex ((Cx.map place).obj parallel) radial).Hdeg (n - 2 * q) (2 * q))
+  /-- Read the opposite closed bank into the actual vacuum. -/
+  closedChart : ↥((FoamCat₀.homComplex parallel ((Cx.map close).obj radial)).Hdeg
+    (n - 2 * q) (2 * q)) ↪ ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg
+      (n - 2 * q) (2 * q))
+
+/-- Only faithfulness on the marked bidegree is needed from the annular placement
+of the rotation characters. This formulation also accepts projected disk banks or
+a direct shift comparison for the realized characters (X 4342–4353, 4923–4926). -/
+def AnnularComparisonPlacement.ReadsCharacters (p : AnnularComparisonPlacement k) (n : ℤ) : Prop :=
+  ∀ q, Nonempty ((p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ⟶
+    p.base.Ann.derivedRepresentable (p.base.core [])) ↪
+      ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q)))
+
+/-- Place, bend and read the canonical characters on the signed disk bank (X 4685–4695). -/
+theorem AnnularComparisonPlacement.readsCharacters_of_charts (p : AnnularComparisonPlacement k)
+    (n : ℤ) (charts : ∀ q, Nonempty (AnnularVacuumCharts p n q)) : p.ReadsCharacters n :=
+  fun q => (charts q).map fun ch => p.defect.radialVacuumTest _ n q ch.parallel ch.radial
+    ch.placeChart ch.closedChart
+
+/-- The remaining vacuum inputs concern degree two alone. The signed disk
+comparison already fixes the zero-foot scalar and its identity (X 4923–4926). -/
+theorem AnnularComparisonPlacement.exists_comparison [CharZero k] (p : AnnularComparisonPlacement k)
+    (cycles : p.defect.HasRotationCycles 2) (read : p.ReadsCharacters 2) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
+  have tests := VacuumLiftTests.ofCharacters p.defect 2
+    (p.defect.generate_of_rotationCycles 2 cycles) read
+  apply SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
+    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire
+    p.defect p.projection p.boundary
+  apply p.boundary.invariants_of_vacuum_two (tests.vanishes _)
+  exact ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
+    (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm)
+
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
     (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire p.defect
     p.projection p.boundary (p.boundary.invariants_of_vacuum_two (p.vacuumTwo.vanishes
       (ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
-        (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _
-          (p.excision.emptyIdentity_of_scalar p.scalarCut p.scalarCut_quasiIso p.scalarCut_unit)
-            2).symm))))
+        (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm))))
 
 end ExoticS4
