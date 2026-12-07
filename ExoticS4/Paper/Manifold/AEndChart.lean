@@ -233,6 +233,20 @@ def aEndBundleChart : OpenPartialHomeomorph BundleSpace (ℂ × ℂ) :=
     (aEndBlockBChart aEndFramedIsotopy)
     (aEndBlock_agree aEndFramedIsotopy) (aEndBlock_inj aEndFramedIsotopy)
 
+/-- Throughout the bundle chart the second coordinate is the original base. -/
+theorem aEndBundleChart_snd {x : BundleSpace} (hx : x ∈ aEndBundleChart.source) :
+    (aEndBundleChart x).2 = BundleSpace.proj x := by
+  rw [aEndBundleChart, OpenGlue.partialHomeomorph_source] at hx
+  rcases hx with ⟨p, hp, rfl⟩ | ⟨p, hp, rfl⟩
+  · have hchart : aEndBundleChart (OpenGlue.inl bundleGlue p) = (aEndBlockAChart aEndFramedIsotopy) p :=
+      OpenGlue.partialHomeomorph_inl _ _ (aEndBlock_agree aEndFramedIsotopy) (aEndBlock_inj aEndFramedIsotopy) hp
+    rw [hchart]
+    exact aEndBlockA_base _ hp
+  · have hchart : aEndBundleChart (OpenGlue.inr bundleGlue p) = (aEndBlockBChart aEndFramedIsotopy) p :=
+      OpenGlue.partialHomeomorph_inr _ _ (aEndBlock_agree aEndFramedIsotopy) (aEndBlock_inj aEndFramedIsotopy) hp
+    rw [hchart]
+    exact aEndBlockB_base _ hp
+
 /-- The actual global A-end chart in `OSpace`, including both fixed holes
 and both branches of the exchanged hole (X l.492–504). -/
 def aEndChart : OpenPartialHomeomorph OSpace (ℂ × ℂ) :=
