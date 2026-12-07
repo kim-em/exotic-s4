@@ -1,5 +1,8 @@
 import ExoticS4.Paper.Manifold.CableBar
 import ExoticS4.Paper.Manifold.SeamSixSections
+import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The full weighted section of the B cable collar
@@ -12,6 +15,7 @@ convention, so the B regular-fiber action is reversed (X l.619–623, 786–792)
 set_option autoImplicit false
 
 open Set Topology
+open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar.CableBar
 
@@ -146,10 +150,98 @@ def seamSixProduct : seamSixSet ≃ₜ LeftSection × LeftBand where
         (continuous_fst.comp hf)).mul hφ).prodMk ((Complex.ofRealCLM.continuous.comp hr).mul hφ)
     exact h.subtype_mk _
 
+private abbrev diskModel := 𝓘(ℝ, ℂ)
+private abbrev weightedModel := 𝓘(ℝ, ℂ × ℂ)
+private abbrev sectionModel := diskModel.prod (𝓡 1)
+private abbrev collarModel := sectionModel.prod 𝓘(ℝ)
+
+/-- The B radius interval with its open-subset smooth structure. -/
+abbrev leftBandOpens : TopologicalSpace.Opens ℝ := ⟨LeftBand, isOpen_Ioo⟩
+
+noncomputable instance : ChartedSpace ℝ LeftBand :=
+  inferInstanceAs (ChartedSpace ℝ leftBandOpens)
+
+private def seamSixOpens : TopologicalSpace.Opens (ℂ × ℂ) :=
+  ⟨seamSixSet, isOpen_seamSixSet⟩
+
+noncomputable instance : ChartedSpace (ℂ × ℂ) seamSixSet :=
+  inferInstanceAs (ChartedSpace (ℂ × ℂ) seamSixOpens)
+
+instance : IsManifold weightedModel ∞ seamSixSet :=
+  inferInstanceAs (IsManifold weightedModel ∞ seamSixOpens)
+
+attribute [local instance] finrank_real_complex_fact'
+
+private instance : ContMDiffMul diskModel ∞ ℂ where
+  contMDiff_mul := by
+    change ContMDiff (diskModel.prod diskModel) diskModel ∞ (fun p : ℂ × ℂ ↦ p.1 * p.2)
+    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
+    exact (contDiff_fst.mul contDiff_snd).contMDiff
+
+private instance : ContMDiffInv₀ diskModel ∞ ℂ where
+  contMDiffAt_inv₀ _ h := (contDiffAt_inv ℝ h).contMDiffAt
+
+private theorem seamSixProduct_smooth :
+    ContMDiff weightedModel collarModel ∞ seamSixProduct := by
+  have hq : ContMDiff weightedModel weightedModel ∞ (Subtype.val : seamSixSet → ℂ × ℂ) :=
+    contMDiff_subtypeVal (U := seamSixOpens)
+  have hα : ContMDiff weightedModel diskModel ∞ (fun q : seamSixSet ↦ q.val.1) :=
+    (contDiff_fst : ContDiff ℝ ∞ (Prod.fst : ℂ × ℂ → ℂ)).contMDiff.comp hq
+  have hβ : ContMDiff weightedModel diskModel ∞ (fun q : seamSixSet ↦ q.val.2) :=
+    (contDiff_snd : ContDiff ℝ ∞ (Prod.snd : ℂ × ℂ → ℂ)).contMDiff.comp hq
+  have hρ : ContMDiff weightedModel 𝓘(ℝ) ∞ (fun q : seamSixSet ↦ ‖q.val.2‖) := by
+    rw [← contMDiffOn_univ]
+    exact ((contDiffOn_id : ContDiffOn ℝ ∞ (id : ℂ → ℂ) {z | z ≠ 0}).norm ℂ
+      (fun _ hz ↦ hz)).contMDiffOn.comp hβ.contMDiffOn (fun q _ ↦ collar_beta_ne_zero q)
+  have hroot := Complex.ofRealCLM.contDiff.contMDiff.comp
+    (hρ.sqrt fun q ↦ (radius_pos_left q).ne')
+  have hϕ : ContMDiff weightedModel diskModel ∞
+      (fun q : seamSixSet ↦ ((leftCoordinate q).2 : ℂ)) :=
+    PantsShear.contDiffOn_phase.contMDiffOn.comp_contMDiff hβ collar_beta_ne_zero
+  have hsect : ContMDiff weightedModel sectionModel ∞ (fun q ↦ (seamSixProduct q).1) :=
+    (TauCeti.ContMDiff.subtypeVal_comp_iff LeftSection _).mp
+      (((hroot.mul hα).div₀ hβ collar_beta_ne_zero).prodMk
+        (hϕ.codRestrict_sphere (fun q ↦ (leftCoordinate q).2.property)))
+  exact hsect.prodMk ((TauCeti.ContMDiff.subtypeVal_comp_iff leftBandOpens _).mp hρ)
+
+private theorem seamSixProduct_symm_smooth :
+    ContMDiff collarModel weightedModel ∞ seamSixProduct.symm := by
+  have hr : ContMDiff collarModel 𝓘(ℝ) ∞ (fun p : LeftSection × LeftBand ↦ p.2.val) :=
+    (contMDiff_subtypeVal (U := leftBandOpens)).comp contMDiff_snd
+  have hp : ContMDiff collarModel sectionModel ∞ (fun p : LeftSection × LeftBand ↦ p.1.val) :=
+    contMDiff_subtypeVal.comp contMDiff_fst
+  have hs := Complex.ofRealCLM.contDiff.contMDiff.comp
+    (hr.sqrt fun p ↦ p.2.property.1.ne')
+  have hϕ := (contMDiff_coe_sphere (E := ℂ) (n := 1)).comp (contMDiff_snd.comp hp)
+  apply (TauCeti.ContMDiff.subtypeVal_comp_iff seamSixOpens _).mp
+  exact (((hs.mul (contMDiff_fst.comp hp)).mul hϕ).prodMk_space
+    ((Complex.ofRealCLM.contDiff.contMDiff.comp hr).mul hϕ))
+
+/-- The entire weighted B chart, including its cone axis, splits smoothly
+in the normalized section and normal radius (X l.619–623). -/
+def seamSixProductDiffeomorph : seamSixSet ≃ₘ⟮weightedModel, collarModel⟯
+    (LeftSection × LeftBand) where
+  toEquiv := seamSixProduct.toEquiv
+  contMDiff_toFun := seamSixProduct_smooth
+  contMDiff_invFun := seamSixProduct_symm_smooth
+
 /-- Normalization preserves the actual B orbit coordinate, including the cone point. -/
 theorem seamSixProduct_orbit (q : seamSixSet) :
     sectionOrbit (seamSixProduct q).1 = seamSixOrbit q.val :=
   leftCoordinate_orbit q
+
+theorem seamSixProduct_first_phase (q : seamSixSet) :
+    PantsShear.phase (seamSixProduct q).1.val.1 =
+      PantsShear.phase q.val.1 / PantsShear.phase q.val.2 := by
+  change PantsShear.phase ((Real.sqrt ‖q.val.2‖ : ℂ) * q.val.1 / q.val.2) = _
+  have h : 0 < Real.sqrt ‖q.val.2‖ := Real.sqrt_pos.mpr (radius_pos_left q)
+  rw [PantsShear.phase_div, PantsShear.phase_mul]
+  have he : PantsShear.phase (Real.sqrt ‖q.val.2‖ : ℂ) = 1 := by
+    simp [PantsShear.phase, abs_of_pos h, h.ne']
+  rw [he, one_mul]
+
+theorem seamSixProduct_second_phase (q : seamSixSet) :
+    ((seamSixProduct q).1.val.2 : ℂ) = PantsShear.phase q.val.2 := rfl
 
 /-- In the normalized section the actual B regular fiber has the reversed C
 weights `(-1, 2)` (X l.620–622). -/

@@ -44,6 +44,12 @@ theorem phase_pos_mul {r : ℝ} (hr : 0 < r) (u : Circle) :
     phase ((r : ℂ) * u) = u := by
   simp [phase, abs_of_pos hr, hr.ne', mul_div_cancel_left₀]
 
+theorem phase_mul (z w : ℂ) : phase (z * w) = phase z * phase w := by
+  simp only [phase, norm_mul, Complex.ofReal_mul, div_mul_div_comm]
+
+theorem phase_div (z w : ℂ) : phase (z / w) = phase z / phase w := by
+  simp only [phase, norm_div, Complex.ofReal_div, div_div_div_comm]
+
 /-- A complex circle parametrized counterclockwise, with arbitrary center and radius. -/
 noncomputable def circleLoop (c : ℂ) (r : ℝ) : Path (c + r) (c + r) where
   toFun t := c + (r : ℂ) * (Circle.expLoop t : ℂ)
