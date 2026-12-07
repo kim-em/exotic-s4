@@ -52,11 +52,13 @@ import ExoticS4.Lib.Annular.ExteriorConeReduction
 import ExoticS4.Lib.Annular.ExteriorMergerCone
 import ExoticS4.Lib.Annular.ExteriorSubstitutionFlag
 import ExoticS4.Lib.Annular.FamilyCollarCorrection
+import ExoticS4.Lib.Annular.FibrewiseQuotient
 import ExoticS4.Lib.Annular.FiniteFiltration
 import ExoticS4.Lib.Annular.FirstJetPoint
 import ExoticS4.Lib.Annular.FlagFootTransport
 import ExoticS4.Lib.Annular.FlagQuotientAtlas
 import ExoticS4.Lib.Annular.FoamConePair
+import ExoticS4.Lib.Annular.FramedConfigurationProjection
 import ExoticS4.Lib.Annular.FramedExterior
 import ExoticS4.Lib.Annular.FramedExteriorTransport
 import ExoticS4.Lib.Annular.FramedShellCorner
@@ -74,6 +76,7 @@ import ExoticS4.Lib.Annular.IdentityBandGluing
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.InputBoundary
 import ExoticS4.Lib.Annular.InputJetTopology
+import ExoticS4.Lib.Annular.IntermediateStringCuts
 import ExoticS4.Lib.Annular.LabelGeneration
 import ExoticS4.Lib.Annular.LiftedBandCorner
 import ExoticS4.Lib.Annular.MarkedCocenter
@@ -84,6 +87,7 @@ import ExoticS4.Lib.Annular.MarkedWireBaseChange
 import ExoticS4.Lib.Annular.MarkedWireCut
 import ExoticS4.Lib.Annular.MatchingCupAdjoints
 import ExoticS4.Lib.Annular.MatchingFoamCut
+import ExoticS4.Lib.Annular.MeridianMatrixTrace
 import ExoticS4.Lib.Annular.MeridionalBankFaces
 import ExoticS4.Lib.Annular.MeridionalCollarReduction
 import ExoticS4.Lib.Annular.MeridionalCoreLift
@@ -171,6 +175,7 @@ import ExoticS4.Lib.Annular.VacuumExt
 import ExoticS4.Lib.Annular.VacuumLifts
 import ExoticS4.Lib.Annular.VacuumLowDegree
 import ExoticS4.Lib.Annular.VacuumSections
+import ExoticS4.Lib.Annular.WholeCollarAttachment
 import ExoticS4.Lib.Annular.WindingGraph
 import ExoticS4.Lib.Annular.WindingQuotient
 import ExoticS4.Lib.Annular.WireAssembly
@@ -938,6 +943,7 @@ import ExoticS4.Lib.Movie.DistantProjectionSites
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.EndpointMorseHeight
 import ExoticS4.Lib.Movie.EndpointSiteTests
 import ExoticS4.Lib.Movie.EndpointWhitney
 import ExoticS4.Lib.Movie.EventEndpointRecut
@@ -1644,10 +1650,15 @@ import ExoticS4.Paper.Manifold.OuterSlots
 import ExoticS4.Paper.Manifold.PantsCuffAperture
 import ExoticS4.Paper.Manifold.PantsCuffChartTransport
 import ExoticS4.Paper.Manifold.PantsCuffCollisionFlag
+import ExoticS4.Paper.Manifold.PantsCuffCutFour
+import ExoticS4.Paper.Manifold.PantsCuffCutLevels
 import ExoticS4.Paper.Manifold.PantsCuffDiskAction
 import ExoticS4.Paper.Manifold.PantsCuffDots
+import ExoticS4.Paper.Manifold.PantsCuffFactorizations
 import ExoticS4.Paper.Manifold.PantsCuffFoams
 import ExoticS4.Paper.Manifold.PantsCuffMovie
+import ExoticS4.Paper.Manifold.PantsCuffReturn
+import ExoticS4.Paper.Manifold.PantsCuffReturnChains
 import ExoticS4.Paper.Manifold.PantsCuffSubstitution
 import ExoticS4.Paper.Manifold.PantsDegree
 import ExoticS4.Paper.Manifold.PantsShear
@@ -1724,6 +1735,7 @@ import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
 import ExoticS4.Paper.Manifold.SeamThreeClosed
+import ExoticS4.Paper.Manifold.SeamThreeFiber
 import ExoticS4.Paper.Manifold.SeamThreeTaper
 import ExoticS4.Paper.Manifold.SeamZero
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
