@@ -203,6 +203,24 @@ theorem seamSevenWeightedChart_target : seamSevenWeightedChart.target =
     · exact .inl ⟨h.1, hα, hsize, h.2, hz⟩
     · exact .inr ⟨hα, h⟩
 
+/-- The inverse regular weighted chart reads the original C-end base coordinate
+(X l.514–523). -/
+theorem seamSevenWeightedChart_symm_bundle {q : ℂ × ℂ}
+    (hq : q ∈ seamSevenWeightedChart.target) (hα : q.1 ≠ 0) (hβ : q.2 ≠ 0) :
+    ∃ x : BundleSpace, seamSevenWeightedChart.symm q = OpenGlue.inl fillGlue x ∧
+      BundleSpace.proj x = 1 + q.1 := by
+  have hm : q ∈ seamSevenWeightedUnfilled.target := by
+    rw [seamSevenWeightedUnfilled_target]
+    rw [seamSevenWeightedChart_target] at hq
+    exact ⟨hα, hq.1, hq.2.1, hβ, hq.2.2.1⟩
+  have hmem := hm
+  rw [seamSevenWeightedUnfilled, OpenPartialHomeomorph.trans_target,
+    seamSevenBeforeFill_target, seamSevenProductChart_target] at hmem
+  exact ⟨seamSevenBeforeFill.symm (fillInv q),
+    OpenGlue.partialHomeomorph_symm_left seamSevenWeightedUnfilled
+      seamSevenWeightedFill seamSevenWeighted_agree seamSevenWeighted_inj hm,
+    seamSevenBeforeFill_symm_proj hmem.2.1.1 ⟨hmem.2.1.2, hmem.2.2⟩⟩
+
 /-- Off the exceptional axis, the weighted chart reads the original rotating C
 region by the corner inverse formula (X l.505–523). -/
 theorem seamSevenWeightedChart_symm_regular {q : ℂ × ℂ}
@@ -218,6 +236,11 @@ theorem seamSevenWeightedChart_symm_regular {q : ℂ × ℂ}
   exact h
 
 /-- The weighted chart agrees exactly with the original coordinate on the full fill block. -/
+theorem fillBlock_mem_seamSevenWeightedChart_target (q : fillBlock) :
+    q.val ∈ seamSevenWeightedChart.target := by
+  rw [seamSevenWeightedChart, OpenGlue.partialHomeomorph_target, seamSevenWeightedFill_target]
+  exact Or.inr q.property
+
 theorem seamSevenWeightedChart_symm_fill (q : fillBlock) :
     seamSevenWeightedChart.symm q = OpenGlue.inr fillGlue q := by
   have hq : (q : ℂ × ℂ) ∈ seamSevenWeightedFill.target := by

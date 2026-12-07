@@ -1,6 +1,7 @@
 import ExoticS4.Paper.Manifold.AEndExteriorMarking
 import ExoticS4.Paper.Manifold.CableBasedTransport
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
+import ExoticS4.Paper.Manifold.CableTaper
 
 /-!
 # The based transport and meridian-square relation in the open cable attachment
@@ -99,6 +100,38 @@ private theorem matchedBNodeLoop_slope_reading :
   rw [sameSectionApproach, PathGroup.conjPath_trans, PathGroup.conjPath_pathClass]
   exact h
 
+/-- The actual B node is read in the tapered C coordinates with one positive
+turn about the ordinary puncture and one inverse regular-fiber turn
+(X Table 2 l.605 and l.790–792). -/
+theorem taperedBNode_winding :
+    ∃ (u v : Circle) (δ : Path u u) (θ : Path v v),
+      (∀ t, let q := (taperedProduct (matchedBNodeLoop t, matchedBNode.2)).val
+         (δ t : ℂ) = PantsShear.phase (seamSevenOrbitValue q - 2) ∧
+         (θ t : ℂ) = (PantsShear.phase q.1)⁻¹) ∧
+      Circle.degree δ = 1 ∧ Circle.degree θ = 1 := by
+  refine ⟨_, _, nodeHoleLoop.map ordinaryDirection.continuous,
+    nodeHoleLoop.map ordinaryPhase.continuous, ?_, nodeHoleLoop_direction, nodeHoleLoop_phase⟩
+  intro t
+  dsimp only
+  rw [taperedProduct_orbit, taperedProduct_transverse_phase]
+  exact ⟨ordinaryDirection_coe (nodeHoleLoop t), ordinaryPhase_coe (nodeHoleLoop t)⟩
+
+/-- The transported B node has the class of the ordinary C meridian followed
+by the inverse regular fiber in the tapered C slice (X l.605, 790–792). -/
+theorem taperedBNode_signed_slope (r : Band) :
+    ∃ η : Path (taperedRightCollar (cCornerMark, r))
+        (taperedRightCollar (matchedBNode.1, r)),
+      PathGroup.conjPath η (pathClass
+        (matchedBNodeLoop.map (rightCoreSlice taperedEndCollars r).continuous)) =
+        pathClass (cCornerYLoop.map (rightCoreSlice taperedEndCollars r).continuous) *
+          pathClass (cCornerQLoop.map (rightCoreSlice taperedEndCollars r).continuous) ^ 2 := by
+  let f := rightCoreSlice taperedEndCollars r
+  refine ⟨sameSectionApproach.map f.continuous, ?_⟩
+  change PathGroup.conjPath (sameSectionApproach.map f.continuous)
+    (PathGroup.map f _ (pathClass matchedBNodeLoop)) =
+      PathGroup.map f _ (pathClass cCornerYLoop) * PathGroup.map f _ (pathClass cCornerQLoop) ^ 2
+  rw [← PathGroup.map_conjPath, matchedBNodeLoop_slope_reading, map_mul, map_pow]
+
 private instance : PathConnectedSpace Band :=
   isPathConnected_iff_pathConnectedSpace.mp
     ((convex_Ioo (1 / 2 : ℝ) 2).isPathConnected ⟨1, by norm_num⟩)
@@ -170,6 +203,61 @@ theorem matchedBNodeLoop_signed_slope :
   rw [map_mul, map_pow]
   exact congrArg₂ (· * ·) cCornerYLoop_basing (congrArg (· ^ (2 : ℕ)) cCornerQLoop_basing)
 
+/-- A path transporting the actual marked right section to the left in a common space
+gives both cable equations with a single conjugator (X l.786–792). -/
+theorem cable_globalTransport_of_crossing {X : Type*} [TopologicalSpace X]
+    (f : C(OSpace, X))
+    (crossing : Path (f (leftCoreSlice matchedEndCollars matchedBNode.2 matchedBNode.1))
+      (f (rightCoreSlice matchedEndCollars matchedBNode.2 matchedBNode.1)))
+    (transport : ∀ v : PathGroup Section matchedBNode.1, PathGroup.conjPath crossing
+      (PathGroup.map (f.comp (rightCoreSlice matchedEndCollars matchedBNode.2)) matchedBNode.1 v) =
+      PathGroup.map (f.comp (leftCoreSlice matchedEndCollars matchedBNode.2)) matchedBNode.1 v)
+    {G : Type*} [Group G] (φ : PathGroup X (f oBase) →* G) :
+    let i := φ.comp (PathGroup.map f oBase)
+    let p := i (pathClass oLoopP)
+    let q := i (pathClass oLoopQ)
+    let y := i (pathClass oLoopY)
+    let b := i (pathClass oLoopB)
+    ∃ g, ∃ p' ∈ Pi1.seamJ q y, ∃ j ∈ Pi1.seamJ q y,
+      p = g * p' * g⁻¹ ∧ b = g * (j * (y * q ^ 2) * j⁻¹) * g⁻¹ := by
+  intro i p q y b
+  let r := rightCoreSlice matchedEndCollars matchedBNode.2
+  let m := PathGroup.map (f.comp r) matchedBNode.1
+  let C := cRead _ _ matchedCApproach
+  let α := matchedCApproach.map f.continuous
+  let β := (matchedBLeftApproach.map f.continuous).trans crossing
+  let g := φ (pathClass (β.trans α.symm))
+  have read (v : PathGroup Section matchedBNode.1) :
+      φ (PathGroup.conjPath β (m v)) = g * i (C v) * g⁻¹ := by
+    have hC : PathGroup.conjPath α (m v) = PathGroup.map f oBase (C v) := by
+      change PathGroup.conjPath α (PathGroup.map (f.comp r) matchedBNode.1 v) = _
+      rw [PathGroup.map_comp, MonoidHom.comp_apply]
+      exact (PathGroup.map_conjPath f matchedCApproach _).symm
+    have h := PathGroup.conjPath_trans β α.symm (PathGroup.conjPath α (m v))
+    rw [PathGroup.conjPath_symm, MulEquiv.symm_apply_apply, PathGroup.conjPath_loop_apply, hC] at h
+    simpa only [g, i, MonoidHom.comp_apply, map_mul, map_inv] using congrArg φ h.symm
+  let u := pathClass matchedPMeridian
+  have leftRead (v : PathGroup Section matchedBNode.1) :
+      PathGroup.conjPath β (m v) = PathGroup.map f oBase
+        (PathGroup.conjPath matchedBLeftApproach
+          (PathGroup.map (leftCoreSlice matchedEndCollars matchedBNode.2) matchedBNode.1 v)) := by
+    rw [PathGroup.conjPath_trans, transport, PathGroup.map_comp, MonoidHom.comp_apply,
+      ← PathGroup.map_conjPath]
+  have hu : C u ∈ Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY) := by
+    rw [← matchedCApproach_range]
+    exact ⟨u, rfl⟩
+  have hJ : (Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY)).map i = Pi1.seamJ q y := by
+    simp [Pi1.seamJ, MonoidHom.map_closure, q, y]
+  refine ⟨g, i (C u), hJ ▸ ⟨_, hu, rfl⟩, 1, one_mem _, ?_, ?_⟩
+  · have hp := leftRead u
+    rw [matchedPMeridian_left_basing] at hp
+    exact (congrArg φ hp.symm).trans (read u)
+  · have hnode := leftRead (pathClass matchedBNodeLoop)
+    rw [matchedBNodeLoop_left_basing] at hnode
+    have hb := (congrArg φ hnode.symm).trans (read (pathClass matchedBNodeLoop))
+    rw [show C (pathClass matchedBNodeLoop) = _ from matchedBNodeLoop_signed_slope, map_mul, map_pow] at hb
+    simpa only [one_mul, inv_one, mul_one, b, y, q, i, MonoidHom.comp_apply] using hb
+
 /-- The cable input of `Pi1.BarTransport.of_stages` in every based image of the
 open matched attachment. Crossing from B and returning along the common C
 approach gives one conjugator for both markings, with inner conjugator one
@@ -182,41 +270,10 @@ theorem matchedCable_globalTransport {G : Type*} [Group G]
     let y := i (pathClass oLoopY)
     let b := i (pathClass oLoopB)
     ∃ g, ∃ p' ∈ Pi1.seamJ q y, ∃ j ∈ Pi1.seamJ q y,
-      p = g * p' * g⁻¹ ∧ b = g * (j * (y * q ^ 2) * j⁻¹) * g⁻¹ := by
-  intro i p q y b
-  let f := coreMap matchedEndCollars
-  let r := rightCoreSlice matchedEndCollars matchedBNode.2
-  let m := PathGroup.map (f.comp r) matchedBNode.1
-  let C := cRead _ _ matchedCApproach
-  let α := matchedCApproach.map f.continuous
-  let β := matchedBRightApproach
-  let g := φ (pathClass (β.trans α.symm))
-  have read (v : PathGroup Section matchedBNode.1) :
-      φ (PathGroup.conjPath β (m v)) = g * i (C v) * g⁻¹ := by
-    have hC : PathGroup.conjPath α (m v) = PathGroup.map f oBase (C v) := by
-      change PathGroup.conjPath α (PathGroup.map (f.comp r) matchedBNode.1 v) = _
-      rw [PathGroup.map_comp, MonoidHom.comp_apply]
-      exact (PathGroup.map_conjPath f matchedCApproach _).symm
-    have h := PathGroup.conjPath_trans β α.symm (PathGroup.conjPath α (m v))
-    rw [PathGroup.conjPath_symm, MulEquiv.symm_apply_apply, PathGroup.conjPath_loop_apply, hC] at h
-    simpa only [g, i, f, MonoidHom.comp_apply, map_mul, map_inv] using congrArg φ h.symm
-  let u := pathClass matchedPMeridian
-  have hp : PathGroup.conjPath β (m u) = PathGroup.map f oBase (pathClass oLoopP) := by
-    change PathGroup.conjPath matchedBRightApproach
-      (PathGroup.map ((coreMap matchedEndCollars).comp r) matchedBNode.1 u) = _
-    rw [matchedBRightApproach, PathGroup.conjPath_trans, coreAcross_conjPath,
-      PathGroup.map_comp, MonoidHom.comp_apply, ← PathGroup.map_conjPath]
-    exact congrArg (PathGroup.map f oBase) matchedPMeridian_left_basing
-  have hu : C u ∈ Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY) := by
-    rw [← matchedCApproach_range]
-    exact ⟨u, rfl⟩
-  have hJ : (Pi1.seamJ (pathClass oLoopQ) (pathClass oLoopY)).map i = Pi1.seamJ q y := by
-    simp [Pi1.seamJ, MonoidHom.map_closure, q, y]
-  refine ⟨g, i (C u), hJ ▸ ⟨_, hu, rfl⟩, 1, one_mem _, ?_, ?_⟩
-  · exact (congrArg φ hp.symm).trans (read u)
-  · have hb := (congrArg φ matchedBNodeLoop_right_basing.symm).trans (read (pathClass matchedBNodeLoop))
-    rw [show C (pathClass matchedBNodeLoop) = _ from matchedBNodeLoop_signed_slope, map_mul, map_pow] at hb
-    simpa only [one_mul, inv_one, mul_one, b, y, q, i, MonoidHom.comp_apply] using hb
+      p = g * p' * g⁻¹ ∧ b = g * (j * (y * q ^ 2) * j⁻¹) * g⁻¹ :=
+  cable_globalTransport_of_crossing (coreMap matchedEndCollars)
+    (coreAcross matchedEndCollars matchedBNode.1 matchedBNode.2)
+    (coreAcross_conjPath matchedEndCollars matchedBNode.1 matchedBNode.2) φ
 
 /-- The open matched cable bar identifies the squares of the two marked
 meridians (X l.786–792). -/

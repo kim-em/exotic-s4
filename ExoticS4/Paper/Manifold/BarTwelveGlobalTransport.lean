@@ -49,7 +49,9 @@ theorem map_eq_slope_of_tableOneImage {G : Type*} [Group G] (φ : PathGroup OSpa
       fin_cases r <;> rfl
     _ = _ := by simp [w, Pi1.slope]
 
-private theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
+/-- Equality of the exchanged meridians and pairwise commutation of the three
+remaining marks make the whole marked subgroup abelian (X l.761–815). -/
+theorem imageP_commutative {G : Type*} [Group G] {p q y b : G}
     (hpq : p = q) (hpy : Commute p y) (hpb : Commute p b) (hyb : Commute y b) :
     IsMulCommutative (Pi1.imageP p q y b) := by
   rw [← hpq, Pi1.imageP, Set.insert_idem]
