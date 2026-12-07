@@ -1694,6 +1694,7 @@ import ExoticS4.Paper.Manifold.SeamSevenFilling
 import ExoticS4.Paper.Manifold.SeamSevenSections
 import ExoticS4.Paper.Manifold.SeamSix
 import ExoticS4.Paper.Manifold.SeamSixSections
+import ExoticS4.Paper.Manifold.SeamThreeTaper
 import ExoticS4.Paper.Manifold.SeamZero
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
 import ExoticS4.Paper.Manifold.SeamZeroFilling
