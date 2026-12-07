@@ -297,7 +297,8 @@ theorem patch_subset_range : patch p hp ⊆ range (toBar p hp) := by
     obtain ⟨u,hu,rfl⟩ := hx
     exact tubeOpen_mem_range p hp hu
 
-private def restrictEmbedding {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty X]
+/-- Restrict an embedding to the inverse image of an open subset contained in its range. -/
+def restrictEmbedding {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty X]
     (f : X → Y) (hf : IsEmbedding f) (V : Set Y) (hV : IsOpen V) (hs : V ⊆ range f) :
     OpenPartialHomeomorph X Y where
   toFun := f
