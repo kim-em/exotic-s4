@@ -1,8 +1,8 @@
 # Audit of F Section 2 and of the spaces-of-exteriors step (PI-004)
 
 This note reads F 378–438 and F 1001–1575 line by line, with the aim of finding a false step.
-It follows the reduction in
-https://github.com/kim-em/exotic-s4/pull/1163 (doc: reconcile the two readings of the return
+It follows the reduction in [the PI-005x note](PI-005x-locality.md)
+(https://github.com/kim-em/exotic-s4/pull/1163, doc: reconcile the two readings of the return
 torus in PI-005x), which left two places where excision could fail: the spaces-of-exteriors
 step (PI-004) and the existence of the coherent disk algebra of Section 2.
 
