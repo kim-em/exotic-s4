@@ -35,6 +35,12 @@ def Section : TopologicalSpace.Opens (ℂ × Circle) :=
 /-- The positive normal radius of the chart from the filled C collar. -/
 noncomputable abbrev Band := Ioo (1 / 2 : ℝ) 2
 
+/-- The band equipped with its open-subset smooth structure. -/
+noncomputable abbrev bandOpens : TopologicalSpace.Opens ℝ := ⟨Band, isOpen_Ioo⟩
+
+noncomputable instance : ChartedSpace ℝ Band :=
+  inferInstanceAs (ChartedSpace ℝ bandOpens)
+
 private theorem radius_pos (r : Band) : 0 < (r : ℝ) :=
   lt_trans (by norm_num) r.property.1
 
@@ -262,6 +268,29 @@ theorem attachment_right (L : EndCollars) (p : Section × Band) :
     (A.symm (A (.inr p))) = rightEnd p
   rw [A.left_inv (show Sum.inr p ∈ A.source from trivial)]
   rfl
+
+/-- The attachment graph consists of the joint parametrizations of the two collars. -/
+theorem attachment_graph (L : EndCollars) :
+    OpenGlue.graph (attachment L) =
+      range (fun p ↦ (L.left p, leftEnd p)) ∪ range (fun p ↦ (L.right p, rightEnd p)) := by
+  let A := pair L.left L.right L.left_open L.right_open L.disjoint
+  let B := pair leftEnd rightEnd isOpenEmbedding_leftEnd isOpenEmbedding_rightEnd disjoint_ends
+  have hsource : (attachment L).source = A.target := by
+    rw [attachment, OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source]
+    exact inter_univ _
+  have htarget (p : (Section × Band) ⊕ (Section × Band)) : A p ∈ (attachment L).source :=
+    hsource.symm ▸ A.map_source (mem_univ p)
+  ext q
+  constructor
+  · rintro ⟨hx, hy⟩
+    have hA := A.right_inv (hsource ▸ hx)
+    change B (A.symm q.1) = q.2 at hy
+    cases h : A.symm q.1 with
+    | inl p => exact Or.inl ⟨p, Prod.ext (by rwa [h] at hA) (by rwa [h] at hy)⟩
+    | inr p => exact Or.inr ⟨p, Prod.ext (by rwa [h] at hA) (by rwa [h] at hy)⟩
+  · rintro (⟨p, rfl⟩ | ⟨p, rfl⟩)
+    · exact ⟨htarget (.inl p), attachment_left L p⟩
+    · exact ⟨htarget (.inr p), attachment_right L p⟩
 
 /-- The constant-height inclusion of the filled seam into the cylinder. -/
 abbrev slice (r : Height) : C(Section, Cylinder) :=

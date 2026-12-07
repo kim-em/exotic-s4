@@ -925,6 +925,7 @@ import ExoticS4.Lib.Movie.DistantProjectionSites
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.EndpointSiteTests
 import ExoticS4.Lib.Movie.EndpointWhitney
 import ExoticS4.Lib.Movie.EventEndpointRecut
 import ExoticS4.Lib.Movie.ExactSpatialExtension
@@ -1142,6 +1143,7 @@ import ExoticS4.Lib.Movie.ProjectionTieFiniteness
 import ExoticS4.Lib.Movie.ProjectionTripleReading
 import ExoticS4.Lib.Movie.ProtectedCutClearing
 import ExoticS4.Lib.Movie.ProtectedProfileReading
+import ExoticS4.Lib.Movie.ProtectedSourceCollision
 import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.QuadrupleFlagModelChart
 import ExoticS4.Lib.Movie.R3FramedEndpoints
@@ -1565,6 +1567,7 @@ import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.DrilledBarBoundary
 import ExoticS4.Paper.Manifold.DrilledBarExternalStrip
+import ExoticS4.Paper.Manifold.ExceptionalCableStage
 import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
 import ExoticS4.Paper.Manifold.FiberGeneration

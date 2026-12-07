@@ -1,6 +1,7 @@
 import ExoticS4.Paper.Manifold.AEndExteriorMarking
 import ExoticS4.Paper.Manifold.CableBasedTransport
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
+import ExoticS4.Paper.Manifold.CableTaper
 
 /-!
 # The based transport and meridian-square relation in the open cable attachment
@@ -98,6 +99,38 @@ private theorem matchedBNodeLoop_slope_reading :
   have h := cOrdinarySlope γ hγ h1 h2
   rw [sameSectionApproach, PathGroup.conjPath_trans, PathGroup.conjPath_pathClass]
   exact h
+
+/-- The actual B node is read in the tapered C coordinates with one positive
+turn about the ordinary puncture and one inverse regular-fiber turn
+(X Table 2 l.605 and l.790–792). -/
+theorem taperedBNode_winding :
+    ∃ (u v : Circle) (δ : Path u u) (θ : Path v v),
+      (∀ t, let q := (taperedProduct (matchedBNodeLoop t, matchedBNode.2)).val
+         (δ t : ℂ) = PantsShear.phase (seamSevenOrbitValue q - 2) ∧
+         (θ t : ℂ) = (PantsShear.phase q.1)⁻¹) ∧
+      Circle.degree δ = 1 ∧ Circle.degree θ = 1 := by
+  refine ⟨_, _, nodeHoleLoop.map ordinaryDirection.continuous,
+    nodeHoleLoop.map ordinaryPhase.continuous, ?_, nodeHoleLoop_direction, nodeHoleLoop_phase⟩
+  intro t
+  dsimp only
+  rw [taperedProduct_orbit, taperedProduct_transverse_phase]
+  exact ⟨ordinaryDirection_coe (nodeHoleLoop t), ordinaryPhase_coe (nodeHoleLoop t)⟩
+
+/-- The transported B node has the class of the ordinary C meridian followed
+by the inverse regular fiber in the tapered C slice (X l.605, 790–792). -/
+theorem taperedBNode_signed_slope (r : Band) :
+    ∃ η : Path (taperedRightCollar (cCornerMark, r))
+        (taperedRightCollar (matchedBNode.1, r)),
+      PathGroup.conjPath η (pathClass
+        (matchedBNodeLoop.map (rightCoreSlice taperedEndCollars r).continuous)) =
+        pathClass (cCornerYLoop.map (rightCoreSlice taperedEndCollars r).continuous) *
+          pathClass (cCornerQLoop.map (rightCoreSlice taperedEndCollars r).continuous) ^ 2 := by
+  let f := rightCoreSlice taperedEndCollars r
+  refine ⟨sameSectionApproach.map f.continuous, ?_⟩
+  change PathGroup.conjPath (sameSectionApproach.map f.continuous)
+    (PathGroup.map f _ (pathClass matchedBNodeLoop)) =
+      PathGroup.map f _ (pathClass cCornerYLoop) * PathGroup.map f _ (pathClass cCornerQLoop) ^ 2
+  rw [← PathGroup.map_conjPath, matchedBNodeLoop_slope_reading, map_mul, map_pow]
 
 private instance : PathConnectedSpace Band :=
   isPathConnected_iff_pathConnectedSpace.mp
