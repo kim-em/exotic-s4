@@ -103,9 +103,14 @@ private theorem connector_mark (j : κ) :
 
 variable {G : Type*} [Group G] (φ : Loops (OpenGlue e) (inl e x) →* G)
   (hleft : φ.comp (leftLoops e x) = 1) (hright : φ.comp (rightLoops e (x := x) (y := y) ((starCover C x y p pref a b).connectingPath () pref)) = 1)
-include hleft hright
+include hright
 
-private theorem read_connector {j : κ} (u : C.regions j) (l : Path x u.val) (r : Path y (e u.val)) :
+omit hright in
+private abbrev leftDifferenceKilled {j : κ} (u : C.regions j) (l : Path x u.val) :=
+  ∀ s : Path (p j) u, φ (leftLoops e x (toLoop (cl l ▷ (cl ((a j).trans (s.map continuous_subtypeVal))).symm))) = 1
+
+private theorem read_connector {j : κ} (u : C.regions j) (l : Path x u.val) (r : Path y (e u.val))
+    (hleft : leftDifferenceKilled C x p a φ u l) :
     φ (toLoop (connectorAt C u l r ▷ (K).symm)) = φ ((P).stableLetter () j) := by
   let : PathConnectedSpace (C.regions j) := isPathConnected_iff_pathConnectedSpace.mp (C.isPathConnected j)
   let s := PathConnectedSpace.somePath (p j) u
@@ -115,7 +120,7 @@ private theorem read_connector {j : κ} (u : C.regions j) (l : Path x u.val) (r 
     (connector_slide C s (a j) (b j)).trans (connector_mark C x y p pref a b j)
   have hl : φ (toLoop (cl (alongLeft C u l) ▷ (cl (alongLeft C u l')).symm)) = 1 := by
     rw [left_difference]
-    exact DFunLike.congr_fun hleft _
+    exact hleft s
   have hr : φ (toLoop (K ▷ (cl r').map (rightMap e) ▷ ((cl r).map (rightMap e)).symm ▷ (K).symm)) = 1 := by
     have h := DFunLike.congr_fun hright (toLoop (cl r' ▷ (cl r).symm))
     change φ (toLoop (K ▷ (cl r' ▷ (cl r).symm).map (rightMap e) ▷ (K).symm)) = 1 at h
@@ -129,21 +134,30 @@ private theorem read_connector {j : κ} (u : C.regions j) (l : Path x u.val) (r 
   erw [← Path.Homotopic.Quotient.trans_assoc]
   exact congrArg (fun z ↦ φ (toLoop (z ▷ (K).symm))) hc
 
-/-- After both vertex groups die, crossing from component `i` to component `j`
-reads the stable letter of `i` times the inverse stable letter of `j`.
-The crossing points and all three paths are arbitrary. -/
-theorem crossingLoop_read {i j : κ} (u : C.regions i) (v : C.regions j) (l : Path x u.val)
-    (d : Path (e u.val) (e v.val)) (r : Path x v.val) :
+private theorem read_of_differences {i j : κ} (u : C.regions i) (v : C.regions j) (l : Path x u.val)
+    (d : Path (e u.val) (e v.val)) (r : Path x v.val)
+    (hu : leftDifferenceKilled C x p a φ u l) (hv : leftDifferenceKilled C x p a φ v r) :
     φ (crossingLoop C u v l d r) = φ ((P).stableLetter () i) * (φ ((P).stableLetter () j))⁻¹ := by
   let t := PathConnectedSpace.somePath y (e u.val)
-  have hi := read_connector C x y p pref a b φ hleft hright u l t
-  have hj := read_connector C x y p pref a b φ hleft hright v r (t.trans d)
+  have hi := read_connector C x y p pref a b φ hright u l t hu
+  have hj := read_connector C x y p pref a b φ hright v r (t.trans d) hv
   rw [← hi, ← hj, ← map_inv, ← map_mul]
   apply congrArg φ
   apply toPathClass_injective
   simp only [crossingLoop, connectorAt, toPathClass_mul, toPathClass_inv, toPathClass_toLoop,
     Path.Homotopic.Quotient.mk_trans, map_trans, rev_trans, rev_rev, Path.Homotopic.Quotient.trans_assoc,
     left_cancelled]
+
+include hleft
+
+/-- After both vertex groups die, crossing from component `i` to component `j`
+reads the stable letter of `i` times the inverse stable letter of `j`.
+The crossing points and all three paths are arbitrary. -/
+theorem crossingLoop_read {i j : κ} (u : C.regions i) (v : C.regions j) (l : Path x u.val)
+    (d : Path (e u.val) (e v.val)) (r : Path x v.val) :
+    φ (crossingLoop C u v l d r) = φ ((P).stableLetter () i) * (φ ((P).stableLetter () j))⁻¹ := by
+  exact read_of_differences C x y p pref a b φ hright u v l d r
+    (fun _ ↦ DFunLike.congr_fun hleft _) (fun _ ↦ DFunLike.congr_fun hleft _)
 
 /-- From the preferred component to `j`, the passage reads the inverse letter. -/
 theorem crossingLoop_from_preferred {j : κ} (u : C.regions pref) (v : C.regions j) (l : Path x u.val)
@@ -164,5 +178,67 @@ theorem crossingLoop_same {j : κ} (u v : C.regions j) (l : Path x u.val)
     (d : Path (e u.val) (e v.val)) (r : Path x v.val) :
     φ (crossingLoop C u v l d r) = 1 := by
   simpa using crossingLoop_read C x y p pref a b φ hleft hright u v l d r
+
+omit hleft hright
+
+/-- Map a path in the supporting space into the receiving piece, reindexing
+its endpoint by the supplied overlap factorization. -/
+def coreApproach {A : Type*} [TopologicalSpace A] (c : C(A, M)) {z w : A} {m : M}
+    (hw : c w = m) (l : Path z w) : Path (c z) m :=
+  (l.map c.continuous).cast rfl hw.symm
+
+omit [PathConnectedSpace M] in
+private theorem coreApproach_difference {A : Type*} [TopologicalSpace A] (c : C(A, M)) {z w : A} {m : M}
+    (hw : c w = m) (l r : Path z w) :
+    cl (coreApproach c hw l) ▷ (cl (coreApproach c hw r)).symm = (cl l ▷ (cl r).symm).map c := by
+  subst m
+  simp [coreApproach, Path.Homotopic.Quotient.mk_map]
+
+variable {A : Type*} [TopologicalSpace A] (c : C(A, M)) (z : A)
+  (lift : ∀ j, C(C.regions j, A)) (h : ∀ j u, c (lift j u) = u.val)
+
+omit [PathConnectedSpace M] [PathConnectedSpace N] in
+private theorem coreApproach_slide {j : κ} {u v : C.regions j} (s : Path u v) (m : Path z (lift j u)) :
+    (coreApproach c (h j u) m).trans (s.map continuous_subtypeVal) =
+      coreApproach c (h j v) (m.trans (s.map (lift j).continuous)) := by
+  apply Path.ext
+  funext t
+  simp only [coreApproach, Path.cast_coe, Path.map_coe, Path.trans_apply, Function.comp_apply]
+  split_ifs
+  · rfl
+  · exact (h j (s _)).symm
+
+variable (a₀ : ∀ j, Path (c z) (p j).val)
+  (ha₀ : ∀ j, ∃ m : Path z (lift j (p j)), coreApproach c (h j (p j)) m = a₀ j)
+  (ψ : Loops (OpenGlue e) (inl e (c z)) →* G)
+  (hcore : ψ.comp (mapLoops ((⟨inl e, continuous_inl⟩ : C(M, OpenGlue e)).comp c) z) = 1)
+
+include ha₀ hcore
+
+/-- A crossing still reads the quotient of its two stable letters when only a
+supporting space in the left piece dies. Each overlap lifts continuously into
+that space, and the marked approaches and crossing tails come from it. -/
+theorem crossingLoop_read_of_core
+    (hr : ψ.comp (rightLoops e (x := c z) (y := y) ((starCover C (c z) y p pref a₀ b).connectingPath () pref)) = 1)
+    {i j : κ} (u : C.regions i) (v : C.regions j) (l : Path z (lift i u))
+    (d : Path (e u.val) (e v.val)) (r : Path z (lift j v)) :
+    let Q := starCover C (c z) y p pref a₀ b
+    ψ (crossingLoop C u v (coreApproach c (h i u) l) d (coreApproach c (h j v) r)) =
+      ψ (Q.stableLetter () i) * (ψ (Q.stableLetter () j))⁻¹ := by
+  have kill (k : κ) (w : C.regions k) (t : Path z (lift k w)) :
+      leftDifferenceKilled C (c z) p a₀ ψ w (coreApproach c (h k w) t) := by
+    intro s
+    obtain ⟨m, hm⟩ := ha₀ k
+    rw [← hm, coreApproach_slide C c z lift h s m, coreApproach_difference]
+    let γ := cl t ▷ (cl (m.trans (s.map (lift k).continuous))).symm
+    have hc : mapLoops c z (toLoop γ) = toLoop (γ.map c) := by
+      apply toPathClass_injective
+      simp [mapLoops]
+    change ψ (leftLoops e (c z) (toLoop (γ.map c))) = 1
+    rw [← hc]
+    have he := DFunLike.congr_fun (based_comp_mapLoops c (⟨inl e, continuous_inl⟩ : C(M, OpenGlue e))
+      (.refl (inl e (c z)))) (toLoop γ)
+    exact (congrArg ψ he).trans (DFunLike.congr_fun hcore _)
+  exact read_of_differences C (c z) y p pref a₀ b ψ hr u v _ d _ (kill i u l) (kill j v r)
 
 end ExoticS4.OpenGlue
