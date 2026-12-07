@@ -104,8 +104,8 @@ private theorem compressed_norm (z : E2) : ‖torusPairsDisk z‖ < 1 / 2 :=
 The angular origin can be set at the first interface in the circuit of
 polygon zero, independently of the scale of the two torus coordinates
 (X 665–666, 692–712). -/
-theorem at_mouth (b z : E2) (hb : ‖b‖ = 3 / 4) :
-    1 / 2 < ‖affine b 1 (torusPairsDisk z)‖ ∧ ‖affine b 1 (torusPairsDisk z)‖ < 1 :=
+theorem at_mouth (b z : E2) (hb : ‖b‖ = 3 / 2) :
+    1 < ‖affine b 1 (torusPairsDisk z)‖ ∧ ‖affine b 1 (torusPairsDisk z)‖ < 2 :=
   have small : ‖scale 1 • torusPairsDisk z‖ < 1 / 8 := by
     rw [norm_smul, Real.norm_eq_abs, show scale 1 = 1 / 8 by norm_num [scale],
       abs_of_pos (by norm_num)]
@@ -115,22 +115,41 @@ theorem at_mouth (b z : E2) (hb : ‖b‖ = 3 / 4) :
     constructor <;> linarith [norm_add_le b (scale 1 • torusPairsDisk z),
       norm_le_add_norm_add b (scale 1 • torusPairsDisk z)]
 
+/-- In the sphere's product coordinates the closed disk has radius one.
+The full mouth misses all four deleted caps (X 429–434, 701–712). -/
+theorem mouth_off_disks {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) (b : E2)
+    (hb : ‖b‖ = 3 / 2) (p : Tube) :
+    (K.cap 0).ι (p.1, affine b 1 (torusPairsDisk p.2)) ∉ ⋃ j, (K.cap j).closedDisk := by
+  intro h
+  obtain ⟨j, q, hq, eq⟩ := Set.mem_iUnion.mp h
+  by_cases hj : j = 0
+  · subst j
+    exact (at_mouth b p.2 hb).1.not_ge ((K.cap 0).injective eq ▸ hq)
+  · exact Set.disjoint_left.mp (K.cap_disjoint j 0 hj) ⟨q, eq⟩ ⟨_, rfl⟩
+
+/-- The attached four-cap atlas has cutoff radius one half. Scaling both
+normal coordinates carries the sphere's radius-one cutoff to this cutoff
+and preserves their signs (X 429–434, 701–712). -/
+def capCoordinate (p : Tube) (hp : ‖p.2‖ < 2) : Cap :=
+  (p.1, ⟨Complex.orthonormalBasisOneI.repr.symm ((1 / 2 : ℝ) • p.2), mem_ball_zero_iff.mpr
+    (by rw [LinearIsometryEquiv.norm_map, norm_smul]; norm_num; linarith)⟩)
+
 /-- The terminal tube point in the actual cap of the four-cap attachment
 (X 692–712, 8164–8171). -/
-def mouthPoint (b : E2) (hb : ‖b‖ = 3 / 4) (p : Tube) : Cap :=
-  let w := affine b 1 (torusPairsDisk p.2)
-  (p.1, ⟨Complex.orthonormalBasisOneI.repr.symm w, mem_ball_zero_iff.mpr (by
-    simpa only [w, LinearIsometryEquiv.norm_map] using (at_mouth b p.2 hb).2)⟩)
+def mouthPoint (b : E2) (hb : ‖b‖ = 3 / 2) (p : Tube) : Cap :=
+  capCoordinate (p.1, affine b 1 (torusPairsDisk p.2)) (at_mouth b p.2 hb).2
 
 /-- At the endpoint both readings of the tube are the same physical points
 in the four-cap gluing (X 486–490, 705–712). -/
 theorem mouth_in_exterior {W : Type} [TopologicalSpace W] [Nonempty W]
-    (C : Fin 4 → Collar W) (b : E2) (hb : ‖b‖ = 3 / 4) (p : Tube) :
+    (C : Fin 4 → Collar W) (b : E2) (hb : ‖b‖ = 3 / 2) (p : Tube) :
     includeCap C 0 (mouthPoint b hb p) =
       includeExterior C ((C 0).chart.symm (mouthPoint b hb p)) :=
   includeCap_eq_exterior C 0 (by
-    change 1 / 2 < ‖Complex.orthonormalBasisOneI.repr.symm _‖
-    simpa only [LinearIsometryEquiv.norm_map] using (at_mouth b p.2 hb).1)
+    change 1 / 2 < ‖Complex.orthonormalBasisOneI.repr.symm ((1 / 2 : ℝ) • _)‖
+    rw [LinearIsometryEquiv.norm_map, norm_smul]
+    norm_num
+    linarith [(at_mouth b p.2 hb).1])
 
 /-- In the exchanged A-end chart the two angles are the phases of d and v.
 Choose radii strictly inside its open annuli, using the two real coordinates
@@ -214,7 +233,7 @@ structure SlotBlock03 {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) where
   capMouth : E2
   /-- Center of the same annular disk in the pushed-in slot coordinates. -/
   slotMouth : E2
-  cap_radius : ‖capMouth‖ = 3 / 4
+  cap_radius : ‖capMouth‖ = 3 / 2
   slot_radius : ‖slotMouth‖ ≤ 1 / 4
 
 /-- A placed slot and its framed transition on the common annular disk,
@@ -238,6 +257,51 @@ def Collar03.ofAttachment {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (B : S
   toSlotBlock03 := B
   overlap p := (cap p).trans
     ((congrArg place (mouth_in_exterior A B.capMouth B.cap_radius p)).trans (slot p).symm)
+
+/-- Read the terminal slot disk back in the uncompressed parameter of the
+pushed-in exchanged A-end block (X 486–490, 535–536, 8169–8171). -/
+def SlotBlock03.mouthParameter {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    (B : SlotBlock03 K) (p : Tube) : Tube :=
+  (p.1, torusPairsDisk.symm (affine B.slotMouth 1 (torusPairsDisk p.2)))
+
+private theorem slotMouth_mem {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    (B : SlotBlock03 K) (p : Tube) :
+    affine B.slotMouth 1 (torusPairsDisk p.2) ∈ torusPairsDisk.target := by
+  rw [torusPairsDisk, OpenPartialHomeomorph.univBall_target _ (by norm_num : (0 : ℝ) < 1 / 2)]
+  apply mem_ball_zero_iff.mpr
+  have h := norm_add_le B.slotMouth (scale 1 • torusPairsDisk p.2)
+  simp only [affine, one_smul, norm_smul, show scale 1 = 1 / 8 by norm_num [scale]] at *
+  norm_num at h
+  linarith [B.slot_radius, compressed_norm p.2]
+
+/-- The slot tube marking on the terminal disk follows from the pushed-in
+chart at time one, including both normal coordinates (X 8169–8171). -/
+theorem SlotBlock03.slot_mouth {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (B : SlotBlock03 K)
+    (p : Tube) : B.slot.ι (p.1, affine B.slotMouth 1 (torusPairsDisk p.2)) =
+      B.push ⟨atSlot 1 (B.mouthParameter p), KnotBar.slotZeroThreeChart.map_target
+        (slotPolar_mem 1 (B.mouthParameter p))⟩ :=
+  (congrArg (fun z => B.slot.ι (p.1, z)) (torusPairsDisk.right_inv (slotMouth_mem B p)).symm).trans
+    (B.slot_mark (B.mouthParameter p))
+
+/-- Read the cap and the slot separately in the four-cap attachment. The
+sphere marking calibrates radius one to the closed half-radius cap. The
+exterior strip is read solely in W, before applying its inclusion. The
+pushed-in A-end chart places that same strip into the marked sphere
+(X 486–490, 701–712, 8164–8171). -/
+def Collar03.ofExteriorChart {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (B : SlotBlock03 K)
+    {W : Type} [TopologicalSpace W] [Nonempty W] (A : Fin 4 → Collar W)
+    (place : AttachedFour A ≃ₜ K.X)
+    (capChart : ∀ (q : Tube) (hq : ‖q.2‖ < 2),
+      (K.cap 0).ι q = place (includeCap A 0 (capCoordinate q hq)))
+    (strip : Tube → W) (inside : ∀ p, strip p ∈ (A 0).chart.source)
+    (coordinates : ∀ p, (A 0).chart (strip p) = mouthPoint B.capMouth B.cap_radius p)
+    (placed : ∀ p, B.push ⟨atSlot 1 (B.mouthParameter p),
+      KnotBar.slotZeroThreeChart.map_target (slotPolar_mem 1 (B.mouthParameter p))⟩ =
+      place (includeExterior A (strip p))) : Collar03 K :=
+  .ofAttachment B A place.toContinuousMap
+    (fun p => capChart _ (at_mouth _ _ B.cap_radius).2)
+    (fun p => (B.slot_mouth p).trans ((placed p).trans (congrArg (fun w => place (includeExterior A w))
+      (((A 0).chart.left_inv (inside p)).symm.trans (congrArg (A 0).chart.symm (coordinates p))))))
 
 /-- Position in the actual exchanged slot during the positive push-off. -/
 def Collar03.track {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (C : Collar03 K) (s : I) (p : Tube) :
