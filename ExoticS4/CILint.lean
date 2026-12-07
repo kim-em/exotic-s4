@@ -1184,6 +1184,7 @@ import ExoticS4.Lib.Movie.TubeClock
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
+import ExoticS4.Lib.Movie.WhitneyCubicHeight
 import ExoticS4.Lib.Movie.WhitneyEndAdmission
 import ExoticS4.Lib.Movie.WhitneyEndNormalization
 import ExoticS4.Lib.Strict.Adjunction
