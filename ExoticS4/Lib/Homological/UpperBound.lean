@@ -176,36 +176,43 @@ private theorem tensorHomotopy_primitive (r : DeformationRetract A A')
   simpa only [Hom.comp, LinearMap.comp_apply, hp, map_zero, sub_zero] using hcontract
 
 
-/-- Cycles above a cohomological homological bound admit primitives
-(X l.5862–5864). -/
-theorem CohHLE.primitive {bound h q : ℤ} (hA : A.CohHLE bound) (hh : bound < h)
-    {x : A.V} (hx : x ∈ A.deg h q) (hd : A.d x = 0) :
-    ∃ y, A.d y = x := by
-  have hcls := A.cls_mem_Hdeg hd hx
-  rw [hA h q hh, Submodule.mem_bot] at hcls
-  exact (A.cls_eq_zero_iff_exists x hd).mp hcls
+/-- Vanishing of a bidegree can be tested on its homogeneous cycles (X 4342–4343). -/
+theorem hdeg_eq_bot_iff_primitives {h q : ℤ} :
+    A.Hdeg h q = ⊥ ↔ ∀ x ∈ A.deg h q, A.d x = 0 → ∃ y, A.d y = x := by
+  constructor
+  · intro e x hx hd
+    have hcls := A.cls_mem_Hdeg hd hx
+    rw [e, Submodule.mem_bot] at hcls
+    exact (A.cls_eq_zero_iff_exists x hd).mp hcls
+  · intro hp
+    rw [eq_bot_iff]
+    intro ξ hξ
+    obtain ⟨x, hd, hx, rfl⟩ := A.exists_cls_of_mem_Hdeg hξ
+    exact (A.cls_eq_zero_iff_exists x hd).mpr (hp x hx hd)
 
-/-- Filling homogeneous cycles above the proposed bound gives the
-cohomological upper bound (X l.5862–5864). -/
+/-- Cycles above a cohomological homological bound admit primitives (X 5862–5864). -/
+theorem CohHLE.primitive {bound h q : ℤ} (hA : A.CohHLE bound) (hh : bound < h)
+    {x : A.V} (hx : x ∈ A.deg h q) (hd : A.d x = 0) : ∃ y, A.d y = x :=
+  hdeg_eq_bot_iff_primitives.mp (hA h q hh) x hx hd
+
+/-- Filling homogeneous cycles above the proposed bound gives the upper bound (X 5862–5864). -/
 theorem cohHLE_of_primitives {bound : ℤ}
     (hp : ∀ h q : ℤ, bound < h → ∀ x ∈ A.deg h q, A.d x = 0 → ∃ y, A.d y = x) :
-    A.CohHLE bound := by
-  intro h q hh
-  rw [eq_bot_iff]
-  intro ξ hξ
-  obtain ⟨x, hd, hx, rfl⟩ := A.exists_cls_of_mem_Hdeg hξ
-  exact (Submodule.mem_bot k).mpr ((A.cls_eq_zero_iff_exists x hd).mpr (hp h q hh x hx hd))
+    A.CohHLE bound := fun h q hh => hdeg_eq_bot_iff_primitives.mpr (hp h q hh)
 
-/-- A degree-preserving map injective on cohomology transfers homological
-upper bounds to its source (X l.5862–5864). -/
-theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH)
-    {bound : ℤ} (hB : B.CohHLE bound) : A.CohHLE bound := by
-  intro h q hh
+/-- Transfer vanishing of one bidegree through a cohomologically injective map (X 4342–4343). -/
+theorem hdeg_eq_bot_of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH)
+    {h q : ℤ} (hB : B.Hdeg h q = ⊥) : A.Hdeg h q = ⊥ := by
   rw [eq_bot_iff]
   intro ξ hξ
   have hg := φ.mapH_mem_Hdeg hξ
-  rw [hB h q hh, Submodule.mem_bot] at hg
+  rw [hB, Submodule.mem_bot] at hg
   exact (Submodule.mem_bot k).mpr (hφ (hg.trans (map_zero _).symm))
+
+/-- A degree-preserving map injective on cohomology transfers upper bounds (X 5862–5864). -/
+theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH)
+    {bound : ℤ} (hB : B.CohHLE bound) : A.CohHLE bound :=
+  fun h q hh => hdeg_eq_bot_of_injective φ hφ (hB h q hh)
 
 /-- A degree-preserving map surjective on cohomology transfers homological
 upper bounds to its target (X l.5862–5864). -/
@@ -222,60 +229,72 @@ theorem CohHLE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH)
   rw [hg, map_zero, hη, B.HProj_cls] at hi
   exact (Submodule.mem_bot k).mpr ((B.cls_congr _ hd (B.proj_of_mem (h, q) hx)).symm.trans hi.symm)
 
-/-- Homological upper bounds add in tensor products over a field
-(X l.5862–5864). -/
-theorem CohHLE.tensor {a b : ℤ} (hA : A.CohHLE a) (hB : B.CohHLE b) :
-    (A.tensor B).CohHLE (a + b) := by
-  apply cohHLE_of_primitives
-  intro h q hh x hx hd
+/-- A tensor bidegree vanishes if every splitting has a vanishing factor (X 4342–4343). -/
+theorem tensor_hdeg_eq_bot {h q : ℤ}
+    (split : ∀ i j, A.Hdeg i j = ⊥ ∨ B.Hdeg (h - i) (q - j) = ⊥) :
+    (A.tensor B).Hdeg h q = ⊥ := by
+  apply hdeg_eq_bot_iff_primitives.mpr
+  intro x hx hd
   let r := cohomologyRetract A
   let s := cohomologyRetract B
   have hdeg : (A.quotientCohomologyComplex.tensor B.quotientCohomologyComplex).deg h q = ⊥ := by
     rw [eq_bot_iff]
     refine tensorDeg_le _ _ fun i j u v hu hv => ?_
-    by_cases hi : a < i
-    · rw [quotientCohomologyComplex_deg, hA i j hi, Submodule.mem_bot] at hu
+    rcases split i j with hi | hj
+    · rw [quotientCohomologyComplex_deg, hi, Submodule.mem_bot] at hu
       simp [hu]
-    · have hj : b < h - i := by omega
-      rw [quotientCohomologyComplex_deg, hB (h - i) (q - j) hj, Submodule.mem_bot] at hv
+    · rw [quotientCohomologyComplex_deg, hj, Submodule.mem_bot] at hv
       simp [hv]
   have hp := (r.project.tensorMap s.project).map_mem_deg hx
   rw [hdeg, Submodule.mem_bot] at hp
   exact ⟨tensorHomotopy r s x, tensorHomotopy_primitive r s hd hp⟩
 
+/-- Homological upper bounds add in tensor products over a field (X 5862–5864). -/
+theorem CohHLE.tensor {a b : ℤ} (hA : A.CohHLE a) (hB : B.CohHLE b) :
+    (A.tensor B).CohHLE (a + b) := fun h q hh => tensor_hdeg_eq_bot fun i j =>
+  if hi : a < i then Or.inl (hA i j hi) else Or.inr (hB _ _ (by omega))
+
+/-- Suspension preserves quantum degree (X 4342–4343). -/
+theorem shift_hdeg_eq_bot {h q : ℤ} (previous : A.Hdeg (h + 1) q = ⊥) :
+    A.shift.Hdeg h q = ⊥ := by
+  apply hdeg_eq_bot_iff_primitives.mpr
+  intro x hx hd
+  obtain ⟨y, hy⟩ := hdeg_eq_bot_iff_primitives.mp previous x hx (neg_eq_zero.mp hd)
+  exact ⟨-y, by simpa only [GComplex.shift, LinearMap.neg_apply, map_neg, neg_neg] using hy⟩
+
 /-- Suspending one bar letter lowers its homological bound by one
 (X l.5862–5864). -/
 theorem CohHLE.shift {bound : ℤ} (hA : A.CohHLE bound) :
-    A.shift.CohHLE (bound - 1) := by
-  apply cohHLE_of_primitives
-  intro h q hh x hx hd
-  have hd' : A.d x = 0 := neg_eq_zero.mp hd
-  obtain ⟨y, hy⟩ := hA.primitive (show bound < h + 1 by omega) hx hd'
-  exact ⟨-y, by simpa only [GComplex.shift, LinearMap.neg_apply, map_neg, neg_neg] using hy⟩
+    A.shift.CohHLE (bound - 1) := fun h q hh => shift_hdeg_eq_bot (hA _ _ (by omega))
 
-/-- A bound transfers to the quotient if the subcomplex vanishes above the
-next homological degree (X l.5862–5864). -/
-theorem CohHLE.quotient {bound : ℤ} (hA : A.CohHLE bound) (S : A.Subcomplex)
-    (hS : ∀ h q : ℤ, bound + 1 < h → S.complex.deg h q = ⊥) :
-    S.quotient.CohHLE bound := by
-  apply cohHLE_of_primitives
-  intro h q hh x hx hd
+/-- Lifting a quotient cycle works when its potential differential in the subcomplex
+vanishes (X 4342–4343). -/
+theorem quotient_hdeg_eq_bot (S : A.Subcomplex) {h q : ℤ}
+    (hA : A.Hdeg h q = ⊥) (hS : S.complex.deg (h + 1) q = ⊥) :
+    S.quotient.Hdeg h q = ⊥ := by
+  apply hdeg_eq_bot_iff_primitives.mpr
+  intro x hx hd
   obtain ⟨y, hy, rfl⟩ := hx
   have hdy : S.carrier.mkQ (A.d y) = 0 := (S.quotientMap.comm_apply y).trans hd
   have hz : A.d y ∈ S.carrier := (Submodule.Quotient.mk_eq_zero S.carrier).mp hdy
   have hzdeg : (⟨A.d y, hz⟩ : S.complex.V) ∈ S.complex.deg (h + 1) q :=
     A.d_deg h q y hy
-  rw [hS _ _ (show bound + 1 < h + 1 by omega), Submodule.mem_bot] at hzdeg
-  obtain ⟨z, hz'⟩ := hA.primitive hh hy (congrArg Subtype.val hzdeg)
+  rw [hS, Submodule.mem_bot] at hzdeg
+  obtain ⟨z, hz'⟩ := hdeg_eq_bot_iff_primitives.mp hA y hy (congrArg Subtype.val hzdeg)
   exact ⟨S.carrier.mkQ z, (S.quotientMap.comm_apply z).symm.trans (congrArg S.carrier.mkQ hz')⟩
 
-/-- A direct sum of complexes with one upper bound has that same bound
-(X l.5862–5864). -/
-theorem CohHLE.sum {ι : Type} (X : ι → GComplex k) {bound : ℤ}
-    (hX : ∀ i, (X i).CohHLE bound) : (GComplex.sum ι X).CohHLE bound := by
+/-- A bound transfers to the quotient if the subcomplex vanishes above the
+next homological degree (X 5862–5864). -/
+theorem CohHLE.quotient {bound : ℤ} (hA : A.CohHLE bound) (S : A.Subcomplex)
+    (hS : ∀ h q : ℤ, bound + 1 < h → S.complex.deg h q = ⊥) :
+    S.quotient.CohHLE bound := fun h q hh => quotient_hdeg_eq_bot S (hA h q hh) (hS _ _ (by omega))
+
+/-- A direct sum preserves vanishing in a fixed bidegree (X 4342–4343). -/
+theorem sum_hdeg_eq_bot {ι : Type} (X : ι → GComplex k) {h q : ℤ}
+    (hX : ∀ i, (X i).Hdeg h q = ⊥) : (GComplex.sum ι X).Hdeg h q = ⊥ := by
   classical
-  apply cohHLE_of_primitives
-  intro h q hh x hx hd
+  apply hdeg_eq_bot_iff_primitives.mpr
+  intro x hx hd
   let z : ⨁ i, (X i).V := x
   have hx' (i : ι) : z i ∈ (X i).deg h q := by
     refine (sum_deg_le (A := X) (S := ((X i).deg h q).comap (component k ι _ i)) ?_) hx
@@ -289,11 +308,16 @@ theorem CohHLE.sum {ι : Type} (X : ι → GComplex k) {bound : ℤ}
     · exact zero_mem _
   have hd' (i : ι) : (X i).d (z i) = 0 :=
     congrArg (fun w : ⨁ i, (X i).V => w i) hd
-  choose y hy using fun i => (hX i).primitive hh (hx' i) (hd' i)
+  choose y hy using fun i => hdeg_eq_bot_iff_primitives.mp (hX i) (z i) (hx' i) (hd' i)
   refine ⟨DFinsupp.mk z.support (fun i => y i), DFinsupp.ext fun i => ?_⟩
   change (X i).d ((DFinsupp.mk (β := fun j => (X j).V) z.support (fun j => y j)) i) = z i
   by_cases hi : i ∈ z.support
   · rw [DFinsupp.mk_of_mem hi, hy]
   · rw [DFinsupp.mk_of_notMem hi, map_zero, DFinsupp.notMem_support_iff.mp hi]
+
+/-- A direct sum of complexes with one upper bound has that same bound (X 5862–5864). -/
+theorem CohHLE.sum {ι : Type} (X : ι → GComplex k) {bound : ℤ}
+    (hX : ∀ i, (X i).CohHLE bound) : (GComplex.sum ι X).CohHLE bound :=
+  fun h q hh => sum_hdeg_eq_bot X fun i => hX i h q hh
 
 end ExoticS4.GComplex
