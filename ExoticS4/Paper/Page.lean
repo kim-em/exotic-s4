@@ -92,8 +92,9 @@ theorem CellResolution.hasRelativeBound {C : DGCat k} {ι : Type} {test : ι →
 /-- The two b-slots on polygon 2 incident to seam 1 (X l.583–591, l.2820–2827). -/
 def incidentSlots : Fin 2 → Fin 11 := ![slotOneFour, 5]
 
-/-- **The page estimate and the seam comparison** (nodes IV.1-IV.11). -/
-structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+/-- The page estimates and comparison diagram prior to the vacuum-sign calculation
+(X 6764–6839, 7962–8094). -/
+structure PageEstimateData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
     {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S) where
   /-- `R'_o`: the boundary algebra with seam 3 omitted, at the ordinary localization
   (node IV.1; X l.6764-6839). -/
@@ -243,6 +244,12 @@ structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBa
   see `PageEstimate/MarkedTranslation.lean`. -/
   diagram : ∀ χ, DGCat.DGFunctor.CommonSewing (((toF1 χ).comp (f12 χ)).comp (f2R χ))
     ((lower.comp omit3f).comp (M.sectors.proj χ))
+
+/-- **The page estimate and the seam comparison** (nodes IV.1–IV.11),
+with the signed vacuum boundary on the assembled polygon module (X 8096–8127). -/
+structure PageEstimate {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S)
+    extends PageEstimateData M where
   /-- The geometric volume acts as the identity on the class of the empty
   filling. The framed push-off and lift comparison supplies this boundary
   (X l.8095–8127). -/

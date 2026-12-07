@@ -24,11 +24,18 @@ variable {k : Type} [Field k] {X : ClosedSmooth4} (o : X.Orientation) (cut : Cut
 
 /-- A candidate allowed by the generating-link fields of the face interface.
 The empty physical link already maps to its only object (F 354–374). -/
-def scalarFace : FaceTheory k o cut T where
+def scalarFace : GeneratedFace k o cut T where
   C := DGCat.ofAlgebra k
   obj _ := ()
   generate _ _ _ tested c :=
     tested c ⟨CutTangle.empty T, show () = (c : Unit) from Subsingleton.elim _ _⟩
+
+/-- The former scalar countermodel has no extension to the exterior
+substitution required by the face (F 354–374). -/
+theorem scalarFace_no_substitution :
+    IsEmpty (FaceExteriorSubstitution o cut T (scalarFace (k := k) o cut T).C
+      (scalarFace o cut T).obj) :=
+  FaceExteriorSubstitution.not_scalar _
 
 variable {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R] {P : Pigments R}
   (hT : Transcendental k P.teeVal) (r : Matching 1)

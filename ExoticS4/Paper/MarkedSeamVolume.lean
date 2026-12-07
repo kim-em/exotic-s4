@@ -1,6 +1,8 @@
-import ExoticS4.Paper.SeamVolumeGeometry
-import ExoticS4.Lib.Homological.DGCat.CohomologyBar
-import ExoticS4.Paper.Characters.Trace
+module
+
+public import ExoticS4.Paper.SeamVolumeGeometry
+public import ExoticS4.Lib.Homological.DGCat.CohomologyBar
+public import ExoticS4.Paper.Characters.Trace
 
 /-!
 # Both actions of one marked volume
@@ -9,6 +11,8 @@ X 6281–6309, 6367–6383, 6498–6523, 8096–8127. The input is the polygon
 data *before* adjoining a sector splitting. The local comparisons below mark
 unnormalized sheets. Neither a normalized eigenvalue nor a sector is supplied.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -59,7 +63,8 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
   (M : PolygonData S)
 
-private abbrev tests := cableTests M.cableOrdinaryTests M.matchedTests
+/-- The combined ordinary and matched tests of the polygon chart. -/
+abbrev tests := cableTests M.cableOrdinaryTests M.matchedTests
 
 /-- The determinant-one self and external traces from the three *signed* handle
 charts at order zero, before taking their squares (X 1117–1137, 6503–6515). -/
@@ -149,7 +154,8 @@ namespace Sheets
 
 variable (s : Sheets M)
 
-private def atSeam {A : DGCat k} (F : DGCat.DGFunctor A S.R) {a : A.Obj}
+/-- Place a local endomorphism at the common vacuum object. -/
+def atSeam {A : DGCat k} (F : DGCat.DGFunctor A S.R) {a : A.Obj}
     (h : F.obj a = S.pt) (x : (A.Hom a a).H) : (S.R.Hom S.pt S.pt).H :=
   Eq.rec (motive := fun z _ => (S.R.Hom z z).H) ((F.map a a).mapH x) h
 
@@ -228,7 +234,7 @@ mark takes a component of the product-chart framed push-offs with the relative
 circle displacement on the attached bank. Its two evaluation laws identify the
 actual unnormalized cylinder actions. These are geometric construction inputs
 (X 6498–6523, 8096–8120), independent of the sector-splitting fields. -/
-structure Placement (s : Sheets M) where
+structure PolygonPlacement (s : Sheets M) where
   /-- Ordinary slot inverses in the final seam and on the matched chart. -/
   inverse : EndAt M
   den_inverse : mulAt (M := M) s.den inverse = M.Rf.cohomologyCategory.id M.ptf
@@ -241,6 +247,10 @@ structure Placement (s : Sheets M) where
   cable : ∀ a, rightAct (M := M) (M.scal a) (s.block 6) = insertCable a (cablePair M)
   /-- Ordinary, order-zero squared slot traces, using the same orientation on both sides. -/
   slots : ∀ e a, rightAct (M := M) (M.scal a) (s.slot e) = M.scal (a * M.t (slotPolygon e))
+
+/-- Add the page readings for the same sheet coefficients and localization
+(X 8096–8127). -/
+structure Placement (s : Sheets M) extends PolygonPlacement s where
   /-- Mark framed placements relative to the empty outgoing boundary, after gluing to O. -/
   page : (Fin 11 → ℤ × ℤ) → ZerothHomotopy (Circle × Displacement K.cutY) → (M.Kf.obj M.ptf).H
   num_page : leftAct (M := M) s.num (vacuum M) =

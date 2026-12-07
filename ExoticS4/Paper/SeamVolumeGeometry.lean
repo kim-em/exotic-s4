@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Polygon
-import ExoticS4.Paper.Manifold.PolygonWords
-import TauCeti.Topology.Circle.Degree
+module
+
+public import ExoticS4.Paper.Polygon
+public import ExoticS4.Paper.Manifold.PolygonWords
+public import TauCeti.Topology.Circle.Degree
 
 /-!
 # The two marked representatives of the seam volume
@@ -9,6 +11,8 @@ X 8096–8120. Use the boundary orientation of the page, time first in its cylin
 and a collar coordinate increasing from the smaller seam to the larger. The positive
 torus is on the smaller bank. Both representatives use this one slot chart.
 -/
+
+@[expose] public section
 
 noncomputable section
 

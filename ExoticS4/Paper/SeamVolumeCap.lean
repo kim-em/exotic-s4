@@ -1,6 +1,8 @@
-import ExoticS4.Paper.MarkedSeamVolume
-import ExoticS4.Lib.Strict.RelativeComposition
-import ExoticS4.Paper.DetectionComparison
+module
+
+public import ExoticS4.Paper.MarkedSeamVolume
+public import ExoticS4.Lib.Strict.RelativeComposition
+public import ExoticS4.Paper.DetectionComparison
 
 /-!
 # Mark a single cap insertion at the ordinary slot
@@ -9,6 +11,8 @@ X 486–490, 665–666, 8162–8173. The slot 0|3 is on polygon 0. Once the
 positive-bank pasting moves one cap pair to this slot, a genuine morphism of
 endpoint modules transports the insertion through final localization.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -20,7 +24,8 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
   {M : PolygonData S} {s : Sheets M}
 
-private def atPoint {I : Type*} (V : I → Type*) {p q : I} (h : p = q) (x : V p) : V q :=
+/-- Transport a marked value along an equality of its indexing objects. -/
+def atPoint {I : Type*} (V : I → Type*) {p q : I} (h : p = q) (x : V p) : V q :=
   Eq.rec (motive := fun i _ => V i) x h
 
 section Functor
@@ -30,7 +35,8 @@ variable {C D : DGCat k} (F : DGFunctor C D) {N : C.RightModule} {N' : D.RightMo
   (w : L.Hom (F.restrictLeft L')) {c : C.Obj} {d : D.Obj} (h : F.obj c = d)
 
 omit [CharZero k] in
-private theorem move_right (x : (N.obj c).H) (e : (C.Hom c c).H) :
+/-- A pointed right-module morphism intertwines the two actions (X 8170–8172). -/
+theorem move_right (x : (N.obj c).H) (e : (C.Hom c c).H) :
     atPoint (fun b => (N'.obj b).H) h ((v.app c).mapH ((N.act c c).mapH₂ x e)) =
       (N'.act d d).mapH₂ (atPoint (fun b => (N'.obj b).H) h ((v.app c).mapH x))
         (atPoint (fun b => (D.Hom b b).H) h ((F.map c c).mapH e)) :=
@@ -38,7 +44,8 @@ private theorem move_right (x : (N.obj c).H) (e : (C.Hom c c).H) :
        (fun m a => v.app_actR c c a m) x e
 
 omit [CharZero k] in
-private theorem move_pair (x : (N.obj c).H) (y : (L.obj c).H) :
+/-- A pointed change of both factors transports a length-zero pairing (X 8169–8173). -/
+theorem move_pair (x : (N.obj c).H) (y : (L.obj c).H) :
     (F.pushBarTensor v w).mapH ((barPair N L c).mapH₂ x y) =
       (barPair N' L' d).mapH₂
         (atPoint (fun b => (N'.obj b).H) h ((v.app c).mapH x))
@@ -102,7 +109,8 @@ theorem sewn_cap_powers (w : S.Kmod.Hom (M.vacuumToFinal.restrictLeft M.Kf))
 omit P
 
 omit [CharZero k] in
-private theorem marked_cls {ι : Type} (B : ι → GComplex k) {a b : ι} (h : a = b)
+/-- Transport a cocycle class along the identification of its marked object. -/
+theorem marked_cls {ι : Type} (B : ι → GComplex k) {a b : ι} (h : a = b)
     {x : (B a).V} {y : (B b).V} {hx : (B a).d x = 0} {hy : (B b).d y = 0}
     (mark : HEq x y) : atPoint (fun i => (B i).H) h ((B a).cls x hx) = (B b).cls y hy := by
   cases h
@@ -110,7 +118,8 @@ private theorem marked_cls {ι : Type} (B : ι → GComplex k) {a b : ι} (h : a
   rfl
 
 omit [CharZero k] in
-private theorem elemAt_heq {C : DGCat k} (L : C.LeftModule) {a b : C.Obj}
+/-- The pointed left module transports its marked vector without changing its value. -/
+theorem elemAt_heq {C : DGCat k} (L : C.LeftModule) {a b : C.Obj}
     (h : a = b) (x : (L.obj b).V) : HEq (L.elemAt h x) x := by cases h; rfl
 
 /-- Apply the cap calculation to the final map in the existing detection

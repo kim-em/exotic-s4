@@ -263,15 +263,24 @@ theorem immersed_track (F : FlagFamily M) (j : M) (e : (ℝ × A) ≃L[ℝ] E)
       Prod.ext first ((F.injective_embed_in_readingChart z.1 j z.2 hz)
         (spatial.trans (map_zero _).symm))
 
+/-- At a time selected with `timeDim` real parameters, bound the number of
+independent rows on distinct physical sources. The position rows may
+compare different sites and tie heights across them. Each marked branch or
+height-critical point costs two further independent conditions (F l.599–601). -/
+def MixedSiteBoundAt (timeDim : ℕ) (project : M → Q) (core : Set M)
+    (active : M → Prop)
+    (L : (J → Q) →L[ℝ] Y) (mark : (Fin nB ⊕ Fin nH) ↪ J) : Prop :=
+  ∀ (x : J → M), Injective x → (∀ i, x i ∈ core) → (∀ i, active (x i)) →
+    (∀ i, ¬Injective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, Q) project (x (mark (.inl i))))) →
+    (∀ i, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, ℝ) (fun w => (project w).2.2) (x (mark (.inr i))) = 0) →
+    L (project ∘ x) = 0 → Module.finrank ℝ Y + 2 * (nB + nH) ≤ timeDim + 2 * (k + 1)
+
 /-- A dimension bound on distinct physical sources. The position rows may
 compare different sites and tie heights across them. Each marked branch or
 height-critical point costs two further independent conditions (F l.599–601). -/
 def MixedSiteBound (project : ℝ → M → Q) (core : Set M) (active : ℝ → M → Prop)
     (L : (J → Q) →L[ℝ] Y) (mark : (Fin nB ⊕ Fin nH) ↪ J) : Prop :=
-  ∀ s (x : J → M), Injective x → (∀ i, x i ∈ core) → (∀ i, active s (x i)) →
-    (∀ i, ¬Injective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, Q) (project s) (x (mark (.inl i))))) →
-    (∀ i, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, ℝ) (fun w => (project s w).2.2) (x (mark (.inr i))) = 0) →
-    L (project s ∘ x) = 0 → Module.finrank ℝ Y + 2 * (nB + nH) ≤ 1 + 2 * (k + 1)
+  ∀ s, MixedSiteBoundAt 1 (project s) core (active s) L mark
 
 /-- The projection of the actual polynomially displaced embedding (F l.587–601). -/
 def displaced (F : FlagFamily M) (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
@@ -293,23 +302,25 @@ private theorem normalized_kernel (D : V →L[ℝ] Q) (h : ¬Injective D) :
   · exact ⟨t, false, by simpa [← map_smul, ← map_add] using ht⟩
   · exact ⟨t, true, by simpa [← map_smul, ← map_add] using ht⟩
 
-local notation "Conf" => (ℝ × (J → V) × (Fin nB → ℝ))
+variable {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U] [FiniteDimensional ℝ U]
+
+local notation "Conf" => (U × (J → V) × (Fin nB → ℝ))
 
 set_option maxHeartbeats 1600000 in
 -- Finite chart choices for all physical sites and the two branch slope charts.
-/-- Almost every common coefficient satisfies the mixed dimension bound everywhere
-on the active compact core for the specified physical rows (F l.587–601). -/
-theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
+private theorem ae_mixedSiteBound_clock (clock : U → ℝ) (hc : ContDiff ℝ ∞ clock)
+    (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
     {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : 1 + 2 * k ≤ d)
     (L : (J → Q) →L[ℝ] Y) (onto : Surjective L)
     (mark : (Fin nB ⊕ Fin nH) ↪ J) :
-    ∀ᵐ a : P ∂Measure.addHaar, MixedSiteBound (displaced F e b a) F.core
-      (fun s p => b (e (s, F.embed s p)) ≠ 0) L mark := by
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ τ, MixedSiteBoundAt (Module.finrank ℝ U)
+      (displaced F e b a (clock τ)) F.core
+      (fun p => b (e (clock τ, F.embed (clock τ) p)) ≠ 0) L mark := by
   classical
   let c := chartAt V (M := M)
   obtain ⟨T, _, cover⟩ := F.compact_core.elim_nhds_subcover (fun p => (c p).source)
     (fun p _ => (c p).open_source.mem_nhds (mem_chart_source _ _))
-  let node (q : Conf) (i : J) : S := (q.1, q.2.1 i)
+  let node (q : Conf) (i : J) : S := (clock q.1, q.2.1 i)
   let src (j : J → T) (q : Conf) (i : J) := (c (j i)).symm (q.2.1 i)
   let film (j : J → T) (i : J) (q : S) := F.embed q.1 ((c (j i)).symm q.2)
   let z (j : J → T) (i : J) (q : S) := e (q.1, film j i q)
@@ -317,7 +328,8 @@ theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
   let U (j : J → T) := {q : Conf | (∀ i, q.2.1 i ∈ (c (j i)).target) ∧ Injective (src j q) ∧
     ∀ i, b (z j i (node q i)) ≠ 0}
   have nodes (i : J) : ContDiff ℝ ∞ (fun q : Conf => node q i) :=
-    contDiff_fst.prodMk (((proj (R := ℝ) (φ := fun _ : J => V) i).contDiff).comp contDiff_snd.fst)
+    (hc.comp contDiff_fst).prodMk
+      (((proj (R := ℝ) (φ := fun _ : J => V) i).contDiff).comp contDiff_snd.fst)
   have smooth (j : J → T) (i : J) (q : S) (hq : q.2 ∈ (c (j i)).target) :
       ContDiffAt ℝ ∞ (z j i) q ∧ ContDiffAt ℝ ∞ (f j i) q := by
     have h := (contDiffOn_family_chart F.smooth (j i : M)).contDiffAt
@@ -338,7 +350,7 @@ theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
     · intro q hq i
       exact immersed_track F (j i) e (node q i) (hq.1 i)
     · intro q hq _ _ eq
-      exact hq.2.1 ((F.embedding q.1).injective (congrArg Prod.snd (e.injective eq)))
+      exact hq.2.1 ((F.embedding (clock q.1)).injective (congrArg Prod.snd (e.injective eq)))
     · intro q hq
       exact hq.2.2
     · intro q hq v
@@ -350,7 +362,8 @@ theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
     · intro q hq
       exact Filter.eventually_all.mpr fun i => ((nodes i).continuous.snd.continuousAt.eventually_mem
         ((c (j i)).open_target.mem_nhds (hq.1 i))).mono fun r hr => smooth j i (node r i) hr
-  exact allCharts.mono fun a ha s x inj core act br cr tie => by
+  exact allCharts.mono fun a ha τ x inj core act br cr tie => by
+    let s := clock τ
     let pick i := mem_iUnion₂.mp (cover (core i))
     let j : J → T := fun i => ⟨(pick i).choose, (pick i).choose_spec.choose⟩
     have mem (i) : x i ∈ (c (j i)).source := (pick i).choose_spec.choose_spec
@@ -365,7 +378,7 @@ theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
         rw [eqn]
         exact chart_noninjective (mem _) (br i)))
     choose sl swap ker using directions
-    let q : Conf := (s,v,sl)
+    let q : Conf := (τ,v,sl)
     have back : src j q = x := funext fun i => (c (j i)).left_inv (mem i)
     have hq : q ∈ U j := ⟨fun i => (c (j i)).map_source (mem i), back.symm ▸ inj,
       fun i => by simpa only [z, film, node, q, v, (c (j i)).left_inv (mem i)] using act i⟩
@@ -403,6 +416,30 @@ theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
     simp [FlagProjectionSpace, FlagSourcePlane, Module.finrank_prod,
       Module.finrank_pi_fintype] at dim
     omega
+
+/-- Almost every common coefficient satisfies the mixed dimension bound everywhere
+on the active compact core for the specified physical rows (F l.587–601). -/
+theorem ae_mixedSiteBound (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
+    {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : 1 + 2 * k ≤ d)
+    (L : (J → Q) →L[ℝ] Y) (onto : Surjective L)
+    (mark : (Fin nB ⊕ Fin nH) ↪ J) :
+    ∀ᵐ a : P ∂Measure.addHaar, MixedSiteBound (displaced F e b a) F.core
+      (fun s p => b (e (s, F.embed s p)) ≠ 0) L mark := by
+  simpa [MixedSiteBound] using
+    ae_mixedSiteBound_clock (U := ℝ) id contDiff_id F e hb budget L onto mark
+
+/-- At a prescribed time the same position, critical and branch tests have only
+two source coordinates per sheet. A kernel direction still costs one slope
+variable. In particular a fourth sheet cannot coincide generically at a fixed
+time, although quadruples can occur in the interior of a movie (F l.596–601). -/
+theorem ae_mixedSiteBound_at_time (s : ℝ) (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
+    {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : 1 + 2 * k ≤ d)
+    (L : (J → Q) →L[ℝ] Y) (onto : Surjective L) (mark : (Fin nB ⊕ Fin nH) ↪ J) :
+    ∀ᵐ a : P ∂Measure.addHaar, MixedSiteBoundAt 0 (displaced F e b a s) F.core
+      (fun p => b (e (s, F.embed s p)) ≠ 0) L mark :=
+  (ae_mixedSiteBound_clock (U := Fin 0 → ℝ) (fun _ => s) contDiff_const
+    F e hb budget L onto mark).mono
+    fun _ h => by simpa using h 0
 
 /-- All coordinate partitions and disjoint critical/branch markings within the
 interpolation budget, tested on one family (F l.599–601). -/
