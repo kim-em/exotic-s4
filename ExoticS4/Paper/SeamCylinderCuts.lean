@@ -3,7 +3,7 @@ module
 public import ExoticS4.Paper.SeamVolumeCap
 public import ExoticS4.Paper.FramedCapSlide
 public import ExoticS4.Lib.Annular.SignedFillingAction
-public import ExoticS4.Lib.Annular.MeridionalFoamFamilies
+public import ExoticS4.Lib.Annular.MovingApertureFamilies
 
 /-!
 # From local disk cuts to the two actions of the same geometric sheet
@@ -69,6 +69,37 @@ theorem chart_coefficient {W W' : TopCat.{0}} (u : W ⟶ W') {n : ℕ} {h q : �
       foamSimplex ((TopCat.toSSet.map u).app _ s)
         ⟨d.action.f v.val, d.action.deg_le h q v.property⟩ :=
   placeFoamChains_apply u d.action s v
+
+open CategoryTheory Annular.MeridionalCut in
+open scoped Simplicial in
+/-- Changing aperture charts on a marked horizontal cut places the actual
+normalized signed disk operator on each exterior simplex, also on
+nonclosed foam coefficients. Its output keeps the movie's quantum shift
+(F 354–368, 578–586; X 6503–6507, 8121–8123). -/
+theorem chart_simplex {P W : Type} [TopologicalSpace P] [CompactSpace P] [T2Space P]
+    [TopologicalSpace W] [T2Space W] (T : ThomModel) (E E' : MovingCover P W)
+    (q : ℤ) {n : ℕ} (s : (patchFamilies T E.track) _⦋n⦌) :
+    (patchFamilies T E.track).ιChainComplex s ≫ (E.chartAction T E' d.action q).f n =
+      d.action.quantumCochains q ≫
+        (patchFamilies T E'.track).ιChainComplex ((E.chartIso T E').hom.app _ s) :=
+  E.chartAction_simplex T E' d.action q s
+
+open CategoryTheory Annular.MeridionalCut in
+open scoped Simplicial in
+/-- Recutting through an intermediate moving chart gives the same
+normalized coefficient in the final aperture as the direct recut
+(F 354–368, X 6503–6507, 8121–8123). -/
+theorem chart_through {P W : Type} [TopologicalSpace P] [CompactSpace P] [T2Space P]
+    [TopologicalSpace W] [T2Space W] (T : ThomModel) (E F J : MovingCover P W)
+    (q : ℤ) {n : ℕ} (s : (patchFamilies T E.track) _⦋n⦌) :
+    (patchFamilies T E.track).ιChainComplex s ≫ (E.chartAction T J d.action q).f n =
+      d.action.quantumCochains q ≫ (patchFamilies T J.track).ιChainComplex
+        ((F.chartIso T J).hom.app _ ((E.chartIso T F).hom.app _ s)) := by
+  rw [d.chart_simplex]
+  have h : (E.chartIso T F).hom ≫ (F.chartIso T J).hom = (E.chartIso T J).hom := by
+    simp [MovingCover.chartIso]
+  rw [← h]
+  rfl
 
 /-- Value using the actual signed action of the cylinder of the disk
 exterior on a cocycle in the split input (F 1272–1302, X 8121–8123). -/
