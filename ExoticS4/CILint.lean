@@ -1654,6 +1654,7 @@ import ExoticS4.Paper.Manifold.OSpaceVanKampen
 import ExoticS4.Paper.Manifold.OpenGlue
 import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
 import ExoticS4.Paper.Manifold.OpenGlueMap
+import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
 import ExoticS4.Paper.Manifold.OpenGlueStarCover
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
