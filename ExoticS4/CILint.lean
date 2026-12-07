@@ -5,7 +5,14 @@ import ExoticS4.Certificate.Data
 import ExoticS4.Certificate.ListPoly
 import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
+import ExoticS4.External.DiffTop
+import ExoticS4.External.DiffTopBlowup
+import ExoticS4.External.DiffTopCurveCollar
+import ExoticS4.External.DiffTopCurveRounding
 import ExoticS4.External.DiffTopSurfaceCapping
+import ExoticS4.External.DiffTopSurfaceCircle
+import ExoticS4.External.DiffTopTangent
+import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
@@ -1447,6 +1454,8 @@ import ExoticS4.Paper.Characters.QuarticJacobian
 import ExoticS4.Paper.Characters.RationalSpecialization
 import ExoticS4.Paper.Characters.Recovery
 import ExoticS4.Paper.Characters.ReducedPoint
+import ExoticS4.Paper.Characters.RetainedIntegralRealization
+import ExoticS4.Paper.Characters.RetainedThetaTraces
 import ExoticS4.Paper.Characters.RuledDifferential
 import ExoticS4.Paper.Characters.SL2TraceFiniteness
 import ExoticS4.Paper.Characters.SatellitePinActivity
@@ -1588,7 +1597,9 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 import ExoticS4.Paper.Manifold.CableOrdinaryMarks
 import ExoticS4.Paper.Manifold.CableOrdinarySlope
+import ExoticS4.Paper.Manifold.CableSeamOneEdge
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
+import ExoticS4.Paper.Manifold.CableSeamZeroOverlap
 import ExoticS4.Paper.Manifold.CableSectionGroup
 import ExoticS4.Paper.Manifold.CableSmoothRadius
 import ExoticS4.Paper.Manifold.CableSquare
@@ -1607,6 +1618,7 @@ import ExoticS4.Paper.Manifold.CornerLoops
 import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.DrilledBarBoundary
 import ExoticS4.Paper.Manifold.DrilledBarExternalStrip
+import ExoticS4.Paper.Manifold.DrilledBarRetainedPerimeter
 import ExoticS4.Paper.Manifold.ExceptionalCableStage
 import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
@@ -1617,6 +1629,7 @@ import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
 import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
+import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarFreeBasis
 import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
@@ -1715,12 +1728,18 @@ import ExoticS4.Paper.Manifold.ProductBarPantsPlane
 import ExoticS4.Paper.Manifold.ProductBarProjection
 import ExoticS4.Paper.Manifold.ProductBarPuncture
 import ExoticS4.Paper.Manifold.ProductBarSelf
+import ExoticS4.Paper.Manifold.ProductBarSelfCut
 import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 import ExoticS4.Paper.Manifold.ProductBarThetaBand
 import ExoticS4.Paper.Manifold.ProductBarThetaBridge
+import ExoticS4.Paper.Manifold.ProductBarThetaComponents
 import ExoticS4.Paper.Manifold.ProductBarThetaCorners
 import ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
+import ExoticS4.Paper.Manifold.ProductBarThetaIncidence
+import ExoticS4.Paper.Manifold.ProductBarThetaLegCharts
 import ExoticS4.Paper.Manifold.ProductBarThetaOuter
+import ExoticS4.Paper.Manifold.ProductBarThetaRounding
+import ExoticS4.Paper.Manifold.ProductBarThetaRoundingWord
 import ExoticS4.Paper.Manifold.ProductBarThetaSelfCollars
 import ExoticS4.Paper.Manifold.ProductBarThetaSweep
 import ExoticS4.Paper.Manifold.ProductBarThetaWord
@@ -1774,6 +1793,7 @@ import ExoticS4.Paper.Manifold.StationarySlots
 import ExoticS4.Paper.Manifold.StationaryTaper
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
+import ExoticS4.Paper.Manifold.TaperedCableAtlas
 import ExoticS4.Paper.Manifold.TaperedCableTransport
 import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist

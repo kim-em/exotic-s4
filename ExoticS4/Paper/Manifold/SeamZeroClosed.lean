@@ -489,4 +489,42 @@ theorem seamZeroBarCollar_outer_sheet (p : Domain) (hr : 256 < ‖filledBase (se
   · obtain ⟨f,e,he,hf,hb,hx'⟩ := aux slitB h
     exact ⟨f,e,he,hf,hb,.inr ⟨hw.symm ▸ h,hw.symm ▸ hx'⟩⟩
 
+/-- Away from the filled base point the seam-zero collar has native fiber modulus below
+`3/2` on either slit sheet. The lifted base coordinate is the square of the pants parameter. -/
+theorem seamZeroBarCollar_inner_sheet (p : Domain) (hw : (p.2.1 : ℂ) ^ 2 ≠ 1) :
+    let w := (p.2.1 : ℂ) ^ 2
+    ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧
+      ((w ∈ baseA ∧ seamZeroBarCollar p = bundleInclusion (ptA (f, w))) ∨
+       (w ∈ baseB ∧ seamZeroBarCollar p = bundleInclusion (ptB (f, w)))) := by
+  let q := E (seamZeroBarCollar p)
+  let s := q.2
+  let d := q.1
+  have hx := mem_chart p
+  have hs : s = -(p.2.1 : ℂ) := congrArg Prod.snd (seamZeroBarCollar_coordinates p)
+  have he : s ^ 2 = (p.2.1 : ℂ) ^ 2 := by rw [hs, neg_sq]
+  have hne : s ^ 2 ≠ 0 ∧ s ^ 2 ≠ 1 := he ▸ ⟨pow_ne_zero _ p.2.1.property.1, hw⟩
+  have ht := E.map_source hx
+  rw [seamZeroFilledChartIn_target] at ht
+  have hd : d ∈ seamZeroNormalDisk := ht.1
+  have aux (B : Slit) (hb : s ^ 2 ∈ B.base) :
+      ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧ seamZeroBarCollar p = bundleInclusion (B.pt (f, s ^ 2)) := by
+    obtain ⟨hf, hx'⟩ := B.read (d := d) hd hb
+    let r := B.root (s ^ 2)
+    have hsq : r ^ 2 = s ^ 2 := B.sqr _ hb
+    have hr : r ≠ 0 := (roots_avoid hsq hne).1
+    have hu : ‖s / r‖ = 1 := by
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq.symm with h | h <;> simp [h, hr]
+    refine ⟨_, hf, ?_, (E.left_inv hx).symm.trans hx'⟩
+    change ‖s / r * (1 + seamZeroRadius s * d)‖ < 3 / 2
+    rw [norm_mul, hu, one_mul]
+    have hn := norm_add_le (1 : ℂ) (seamZeroRadius s * d)
+    rw [norm_one, norm_mul] at hn
+    have hm := mul_le_mul_of_nonneg_right (norm_seamZeroRadius_lt s).le (norm_nonneg d)
+    linarith [show ‖d‖ < 5 from hd.2]
+  rcases (Set.ext_iff.mp baseA_union_baseB _).mpr hne with h | h
+  · obtain ⟨f, hf, hb, hx'⟩ := aux slitA h
+    exact ⟨f, hf, hb, .inl ⟨he ▸ h, he ▸ hx'⟩⟩
+  · obtain ⟨f, hf, hb, hx'⟩ := aux slitB h
+    exact ⟨f, hf, hb, .inr ⟨he ▸ h, he ▸ hx'⟩⟩
+
 end ExoticS4.KnotBar
