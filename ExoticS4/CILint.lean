@@ -1571,6 +1571,7 @@ import ExoticS4.Paper.Manifold.BarZeroThreeCorePair
 import ExoticS4.Paper.Manifold.BarZeroThreeGlobalTransport
 import ExoticS4.Paper.Manifold.BarZeroThreeMarking
 import ExoticS4.Paper.Manifold.BarZeroThreeSeparation
+import ExoticS4.Paper.Manifold.BarZeroThreeStationarySeparation
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleBaseLoops
@@ -1634,8 +1635,11 @@ import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
 import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarFreeBasis
+import ExoticS4.Paper.Manifold.FourBarHausdorff
 import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
 import ExoticS4.Paper.Manifold.FourBarPolygonWords
+import ExoticS4.Paper.Manifold.FourBarSmoothAtlas
+import ExoticS4.Paper.Manifold.FourBarStationaryClosure
 import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
@@ -1784,6 +1788,7 @@ import ExoticS4.Paper.Manifold.SeamThreeClosed
 import ExoticS4.Paper.Manifold.SeamThreeFiber
 import ExoticS4.Paper.Manifold.SeamThreeTaper
 import ExoticS4.Paper.Manifold.SeamZero
+import ExoticS4.Paper.Manifold.SeamZeroBarFortyFive
 import ExoticS4.Paper.Manifold.SeamZeroClosed
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
 import ExoticS4.Paper.Manifold.SeamZeroFilling
@@ -1801,6 +1806,8 @@ import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
 import ExoticS4.Paper.Manifold.TaperedCableTransport
+import ExoticS4.Paper.Manifold.ThreeBarHausdorff
+import ExoticS4.Paper.Manifold.ThreeBarOverlapClosure
 import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.TwoHandleBarTransport
