@@ -865,6 +865,7 @@ import ExoticS4.Lib.HomotopySphere.SingularChains.UniversalChains
 import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
 import ExoticS4.Lib.HomotopySphere.VanKampen.Paths
 import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterBasis
+import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterQuotient
 import ExoticS4.Lib.HomotopySphere.VanKampen.StarCover
 import ExoticS4.Lib.HomotopySphere.VanKampen.Subdivision
 import ExoticS4.Lib.HomotopySphere.VanKampen.SubspacePaths
