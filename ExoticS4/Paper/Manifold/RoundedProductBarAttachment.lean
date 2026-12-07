@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
+import ExoticS4.Paper.Manifold.CollarClosedRays
 import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 
@@ -55,5 +56,14 @@ theorem twoHandleBars_roundedFortyFive_isMarkedPushout (H₁₂ : KnotBarPiece)
     IsMarkedPushout (barFortyFiveSeamPair.liftToAttachment barTwelveSeamPair H₁₂ a₁₂ b₁₂)
       roundedProductBarPiece a₄₅ b₄₅ :=
   twoHandleBarsSpace_isMarkedPushout H₁₂ roundedProductBarPiece a₁₂ b₁₂ a₄₅ b₄₅
+
+/-- With the rounded product at bar 45, noncompactness of the marked bar 12
+suffices for the two successive handle attachments to be Hausdorff (X l.618–623, 652–656). -/
+theorem twoHandleBars_roundedFortyFive_t2Space (H₁₂ : KnotBarPiece)
+    (hn : ¬ IsCompact (Set.univ : Set H₁₂.space.carrier)) (a₁₂ b₁₂ a₄₅ b₄₅ : Fin 2 → ℤ) :
+    T2Space (TwoHandleBarsSpace H₁₂ roundedProductBarPiece a₁₂ b₁₂ a₄₅ b₄₅) :=
+  twoHandleBarsSpace_t2Space H₁₂ roundedProductBarPiece
+    (H₁₂.space.isClosedRays_iff_noncompact.mpr hn)
+    (fun R _ ↦ roundedEnd_isClosed_ray R) a₁₂ b₁₂ a₄₅ b₄₅
 
 end ExoticS4.KnotBar.ProductBar
