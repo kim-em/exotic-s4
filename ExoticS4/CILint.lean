@@ -1599,6 +1599,7 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 import ExoticS4.Paper.Manifold.CableOrdinaryMarks
 import ExoticS4.Paper.Manifold.CableOrdinarySlope
+import ExoticS4.Paper.Manifold.CablePolygonPassages
 import ExoticS4.Paper.Manifold.CableSeamOneEdge
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSeamZeroLimit
@@ -1635,7 +1636,9 @@ import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
 import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarFreeBasis
+import ExoticS4.Paper.Manifold.FourBarGeometricPassages
 import ExoticS4.Paper.Manifold.FourBarHausdorff
+import ExoticS4.Paper.Manifold.FourBarMeridianSubdivision
 import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
 import ExoticS4.Paper.Manifold.FourBarPolygonWords
 import ExoticS4.Paper.Manifold.FourBarSmoothAtlas
