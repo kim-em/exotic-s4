@@ -1755,6 +1755,7 @@ import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCollar
 import ExoticS4.Paper.Manifold.SatelliteAnnulusComparison
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCorner
+import ExoticS4.Paper.Manifold.SatelliteAnnulusEndpoint
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteCompanion
