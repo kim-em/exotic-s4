@@ -1517,6 +1517,7 @@ import ExoticS4.Paper.Manifold.AEndFramedIsotopy
 import ExoticS4.Paper.Manifold.AEndMidpointHomology
 import ExoticS4.Paper.Manifold.AEndMotions
 import ExoticS4.Paper.Manifold.AEndOrbits
+import ExoticS4.Paper.Manifold.AEndOuterLeg
 import ExoticS4.Paper.Manifold.AEndRegularLoops
 import ExoticS4.Paper.Manifold.AEndReturn
 import ExoticS4.Paper.Manifold.AEndSections
