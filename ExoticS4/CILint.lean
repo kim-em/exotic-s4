@@ -1599,6 +1599,7 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 import ExoticS4.Paper.Manifold.CableOrdinaryMarks
 import ExoticS4.Paper.Manifold.CableOrdinarySlope
+import ExoticS4.Paper.Manifold.CablePolygonPassages
 import ExoticS4.Paper.Manifold.CableSeamOneEdge
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSeamZeroLimit
@@ -1612,6 +1613,8 @@ import ExoticS4.Paper.Manifold.CapExteriorMeridians
 import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.ClosedBarPlacement
 import ExoticS4.Paper.Manifold.CollarClosedRays
+import ExoticS4.Paper.Manifold.CollaredEndDouble
+import ExoticS4.Paper.Manifold.CollaredEndEuler
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionLongitude
@@ -1635,7 +1638,9 @@ import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourBarBasedCovers
 import ExoticS4.Paper.Manifold.FourBarEuler
 import ExoticS4.Paper.Manifold.FourBarFreeBasis
+import ExoticS4.Paper.Manifold.FourBarGeometricPassages
 import ExoticS4.Paper.Manifold.FourBarHausdorff
+import ExoticS4.Paper.Manifold.FourBarMeridianSubdivision
 import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
 import ExoticS4.Paper.Manifold.FourBarPolygonWords
 import ExoticS4.Paper.Manifold.FourBarSmoothAtlas
@@ -1763,6 +1768,7 @@ import ExoticS4.Paper.Manifold.SatelliteAnnulusEndpoint
 import ExoticS4.Paper.Manifold.SatelliteBandBoundary
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
+import ExoticS4.Paper.Manifold.SatelliteBoundaryReturn
 import ExoticS4.Paper.Manifold.SatelliteBoundarySurface
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
@@ -2005,6 +2011,7 @@ import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
+import ExoticS4.Spikes.SeedDifferential
 import ExoticS4.Spikes.SelectedCompanionOrbitUnits
 import ExoticS4.Spikes.SelectedDetectionLinks
 import ExoticS4.Spikes.SelectedLinkOrbitUnits

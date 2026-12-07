@@ -92,6 +92,14 @@ section Retract
 
 variable {X W : Type} [TopologicalSpace X] [TopologicalSpace W]
 
+private theorem injective_homologyMap_of_retract (i : C(X, W)) (r : C(W, X))
+    (h : r.comp i = ContinuousMap.id X) (n : ℕ) :
+    Function.Injective ((mapChains i (k := ℚ)).homologyMap n) := by
+  apply Function.LeftInverse.injective (g := (mapChains r (k := ℚ)).homologyMap n)
+  intro x
+  rw [← LinearMap.comp_apply, ← AugmentedComplex.Hom.homologyMap_comp, map_comp, h, map_id,
+    AugmentedComplex.Hom.homologyMap_id, LinearMap.id_apply]
+
 /-- A retract of a space with finite-dimensional rational homology has finite-dimensional
 rational homology. -/
 theorem finiteDimensional_of_retract (i : C(X, W)) (r : C(W, X))
@@ -99,12 +107,18 @@ theorem finiteDimensional_of_retract (i : C(X, W)) (r : C(W, X))
     FiniteDimensional ℚ ((chain ℚ X).H n) := by
   obtain ⟨e, he⟩ := hW
   have := he.finite n
-  have hinj : Function.Injective ((mapChains i (k := ℚ)).homologyMap n) := by
-    apply Function.LeftInverse.injective (g := (mapChains r (k := ℚ)).homologyMap n)
-    intro x
-    rw [← LinearMap.comp_apply, ← AugmentedComplex.Hom.homologyMap_comp, map_comp, h, map_id,
-      AugmentedComplex.Hom.homologyMap_id, LinearMap.id_apply]
-  exact Module.Finite.of_injective _ hinj
+  exact Module.Finite.of_injective _ (injective_homologyMap_of_retract i r h n)
+
+/-- A retract of a space with finite Euler characteristic has finite rational homology,
+vanishing in sufficiently high degrees. -/
+theorem finiteHomology_of_retract (i : C(X, W)) (r : C(W, X))
+    (h : r.comp i = ContinuousMap.id X) (hW : ∃ e, HasEulerCharacteristic ℚ W e) :
+    (chain ℚ X).FiniteHomology := by
+  refine ⟨finiteDimensional_of_retract i r h hW, ?_⟩
+  obtain ⟨e, he⟩ := hW
+  filter_upwards [he.eventually_vanishes] with n hn
+  let _ := AugmentedComplex.vanishes_iff.mp hn
+  exact AugmentedComplex.vanishes_iff.mpr (injective_homologyMap_of_retract i r h n).subsingleton
 
 end Retract
 
@@ -119,11 +133,11 @@ variable {E H : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [IsManifold I ∞ X]
 
 include I in
-/-- The rational singular homology of a compact smooth manifold is finite-dimensional. -/
-theorem finiteDimensional_homology_of_manifold (n : ℕ) :
-    FiniteDimensional ℚ ((chain ℚ X).H n) := by
+/-- The rational singular homology of a compact smooth manifold is finite-dimensional in
+each degree and vanishes in sufficiently high degrees. -/
+theorem finiteHomology_of_manifold : (chain ℚ X).FiniteHomology := by
   rcases isEmpty_or_nonempty X with hX | hX
-  · exact (HasEulerCharacteristic.empty (k := ℚ) (X := X)).finite n
+  · exact (HasEulerCharacteristic.empty (k := ℚ) (X := X)).toFiniteHomology
   obtain ⟨g, -, -⟩ := exists_retract_of_manifold I (X := X)
   have hcont : ∀ x : X, ∃ ε > 0, ∀ y ∈ Metric.ball (g.embed x) ε, ContinuousAt g.retract y := by
     intro x
@@ -145,7 +159,12 @@ theorem finiteDimensional_homology_of_manifold (n : ℕ) :
   let r : C(W, X) := ⟨fun w ↦ g.retract w.val, continuous_iff_continuousAt.2 fun w ↦ by
     obtain ⟨y, hy, hwy⟩ := mem_iUnion₂.1 w.property
     exact (hcont y w.val hwy).comp continuous_subtypeVal.continuousAt⟩
-  exact finiteDimensional_of_retract i r (ContinuousMap.ext fun x ↦ g.retract_embed x) hW n
+  exact finiteHomology_of_retract i r (ContinuousMap.ext fun x ↦ g.retract_embed x) hW
+
+include I in
+/-- The rational singular homology of a compact smooth manifold is finite-dimensional. -/
+theorem finiteDimensional_homology_of_manifold (n : ℕ) :
+    FiniteDimensional ℚ ((chain ℚ X).H n) := (finiteHomology_of_manifold I).finite n
 
 end Manifold
 
