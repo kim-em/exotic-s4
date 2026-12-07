@@ -448,6 +448,53 @@ theorem stationaryMidpointY_tableOne (α : Path oBase (stationaryMidpointStart 0
     hy, hb, hc, tableOneCoreImages.2.2.2.2.2.2.2.1]
   simp [oLoopX8Candidate]
 
+/-- The polar product around the stationary middle puncture in the filled core. -/
+def stationaryMiddleInCore : C((Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants, OSpace) := midInCore 0
+
+/-- This product uses the argument and modulus of the ordinary displacement from three. -/
+theorem stationaryMiddleInCore_apply (p : (Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants) :
+    stationaryMiddleInCore p = seamOneChart.symm
+      (((p.1.2.val : ℂ) * (p.1.1 : ℂ)) + 3, p.2.val) := rfl
+
+/-- Both stationary slit inverses represent the same middle product chart in the core. -/
+theorem seamOneChart_slit_reading {f w : ℂ} (hf : f ∈ seamOneFiber) :
+    (w ∈ baseA → seamOneChart.symm (f, w) = bundleInclusion (ptA (f, w))) ∧
+    (w ∈ baseB → seamOneChart.symm (f, w) = bundleInclusion (ptB (f, w))) :=
+  ⟨fun ha ↦ stationaryInv_ptA seamOneFiber_fixed ⟨seamOneFiber_notMem_punctures _ hf, ha⟩ hf,
+   fun hb ↦ stationaryInv_ptB seamOneFiber_fixed ⟨seamOneFiber_notMem_punctures _ hf, hb⟩ hf⟩
+
+/-- A positive native middle-fiber turn over one clockwise circuit of both base
+punctures represents row 8 of Table 1, for arbitrary basing. -/
+theorem stationaryMiddleLoop_tableOneEight {p : (Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants}
+    (γ : Path p p) (α : Path oBase (stationaryMiddleInCore p))
+    (hf : Circle.degree (γ.map (continuous_fst.comp continuous_fst)) = 1)
+    (hb : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) = -1)
+    (hc : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) = -1) :
+    oLoopClass (basedLoop α (γ.map stationaryMiddleInCore.continuous)) = tableOneImage 8 := by
+  let : PathConnectedSpace BundleBasePants := BarAttachment.pantsPathConnected
+  let : PathConnectedSpace MidRadius := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Ioo (𝕜 := ℝ) (0 : ℝ) (1 / 5)).isPathConnected ⟨1 / 8, by norm_num⟩)
+  let β : Path oBase (midInCore 0 (mark 0)) :=
+    (fixedHoleYTail.map bundleInclusion.continuous).cast rfl (midMark_apply 0)
+  let τ := PathConnectedSpace.somePath (X := MidProduct) (mark 0) p
+  let η := basedLoop τ γ
+  have hF := (degree_basedLoop_map τ γ midFiberPhase).trans (hf.trans (midpointCandidate_degree_fiber 0).symm)
+  have hB := (degree_basedLoop_map τ γ (midBasePhase 0 (.inl rfl))).trans (hb.trans (midpointCandidate_degree_B 0).symm)
+  have hC := (degree_basedLoop_map τ γ (midBasePhase 1 (.inr rfl))).trans (hc.trans (midpointCandidate_degree_C 0).symm)
+  have h := stationaryProduct_same_class (midInCore 0) (markedFiber 0) β η (midpointCandidate 0)
+    (midFiber_homotopic _ _ hF) hB hC
+  dsimp only [η] at h
+  rw [path_map_basedLoop] at h
+  let k := τ.map (midInCore 0).continuous
+  have move := congrArg (fun g ↦ (ospaceHurewicz g).toAdd) (pathClass_eq
+    (basedLoop_nested_exterior β k (γ.map (midInCore 0).continuous)))
+  let pathToStart := PathConnectedSpace.somePath (X := MidProduct) (mark 0) (((1 : Circle), midpointRadius 0), midpointBase)
+  have hs := midpointTrack_apply 0 0
+  rw [Path.source, Path.source] at hs
+  let b := (β.trans (pathToStart.map (midInCore 0).continuous)).cast rfl hs.symm
+  exact (oLoopClass_based_independent α (β.trans k) _).trans
+    (move.symm.trans (h.trans ((midpointTrack_class 0 β b).symm.trans (stationaryMidpointY_tableOne b))))
+
 private theorem outerBasedLegB_class :
     oLoopClass ((basedLoop fixedHoleZTail (loopBAt outerMeridianTop_notMem outerMeridianTop_halfTwist)).map
       bundleInclusion.continuous) = oLoopClass oLoopB :=
@@ -504,7 +551,8 @@ private theorem outerCollarPoint_apply (p : Domain) :
   change ((fiberSeamRadius p.2.1 p.2.2 : ℂ) * (p.1 : ℂ))⁻¹ = _
   simp [seamTwoCoord, mul_inv_rev, mul_comm]
 
-private theorem basedClass_of_pointwise {x y : OSpace} (α : Path oBase x) (β : Path oBase y)
+/-- Pointwise equal loops represent the same homology class with any basing paths. -/
+theorem basedClass_of_pointwise {x y : OSpace} (α : Path oBase x) (β : Path oBase y)
     {γ : Path x x} {δ : Path y y} (h : ∀ t, γ t = δ t) :
     oLoopClass (basedLoop α γ) = oLoopClass (basedLoop β δ) := by
   have hxy := γ.source.symm.trans ((h 0).trans δ.source)

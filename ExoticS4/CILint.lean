@@ -1514,6 +1514,7 @@ import ExoticS4.Paper.Manifold.AEndExteriorMarking
 import ExoticS4.Paper.Manifold.AEndFiberDegree
 import ExoticS4.Paper.Manifold.AEndFiberFlow
 import ExoticS4.Paper.Manifold.AEndFramedIsotopy
+import ExoticS4.Paper.Manifold.AEndMiddleLeg
 import ExoticS4.Paper.Manifold.AEndMidpointHomology
 import ExoticS4.Paper.Manifold.AEndMotions
 import ExoticS4.Paper.Manifold.AEndOrbits

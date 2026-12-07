@@ -89,6 +89,28 @@ private theorem exteriorRotation_sq_oneTurn {s : ℝ} (hs : 0 ≤ s) (hs' : s �
       Complex.ofReal_ofNat, neg_mul, Complex.exp_neg, Complex.exp_two_pi_mul_I, inv_one]
   · rw [exteriorRotation_sq, clockwiseClock s h h']
 
+/-- Along a single clockwise turn at base radius two, the squared exterior
+rotation has a continuous angle lift whose net change is minus one turn. -/
+theorem aEndExteriorRotation_clockwiseLift : ∃ θ : C(I, ℝ),
+    θ 1 - θ 0 = -(2 * Real.pi) ∧ ∀ t : I,
+      aEndExteriorRotation (2 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ)) ^ 2 = (Circle.exp (θ t) : ℂ) := by
+  let θ : C(I, ℝ) := ⟨fun t ↦ -2 * Real.pi * exteriorClock (2 * (t : ℝ) - 1 / 2),
+    continuous_const.mul (continuous_exteriorClock.comp (by fun_prop))⟩
+  refine ⟨θ, ?_, fun t ↦ ?_⟩
+  · change -2 * Real.pi * exteriorClock (2 * 1 - 1 / 2) -
+      (-2 * Real.pi * exteriorClock (2 * 0 - 1 / 2)) = _
+    rw [exteriorClock_one (by norm_num), exteriorClock_zero (by norm_num)]
+    ring
+  · have hw : 2 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ) = twiceClockwiseBase ((t : ℝ) / 2) := by
+      rw [Circle.expLoop_apply, Circle.coe_inv, Circle.coe_exp, ← Complex.exp_neg, twiceClockwiseBase]
+      congr 2
+      push_cast
+      ring
+    rw [hw, exteriorRotation_sq_oneTurn (by linarith [t.property.1]) (by linarith [t.property.2])]
+    change (Circle.exp (-2 * Real.pi * exteriorClock (4 * ((t : ℝ) / 2) - 1 / 2)) : ℂ) = _
+    rw [show 4 * ((t : ℝ) / 2) = 2 * (t : ℝ) by ring]
+    rfl
+
 private def twiceClockLift (t : I) : ℝ :=
   -2 * Real.pi * (exteriorClock (4 * (t : ℝ) - 1 / 2) + exteriorClock (4 * (t : ℝ) - 5 / 2))
 
