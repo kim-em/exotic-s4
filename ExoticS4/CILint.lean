@@ -1767,6 +1767,7 @@ import ExoticS4.Paper.Manifold.SatelliteAnnulusCollar
 import ExoticS4.Paper.Manifold.SatelliteAnnulusComparison
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCorner
 import ExoticS4.Paper.Manifold.SatelliteAnnulusEndpoint
+import ExoticS4.Paper.Manifold.SatelliteAnnulusTransition
 import ExoticS4.Paper.Manifold.SatelliteBandBoundary
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
