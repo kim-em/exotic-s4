@@ -175,6 +175,19 @@ between the larger foot radius and one. -/
     (⟨fun w : I × SolidTorus => w.2.2, continuous_snd.comp continuous_snd⟩
       : C(I × SolidTorus, Disk))
 
+/-- At any parameter the collapse and the full Thom path of the moving feet
+are the ones constructed on the individual transverse disk (F 223–236,
+X 1748–1760). -/
+theorem movingFeet_value {B : Type} [TopologicalSpace B] (u v z : C(B, Disk)) (R : ℝ)
+    (hu : ∀ w, ‖(u w : ℂ)‖ < R) (hv : ∀ w, ‖(v w : ℂ)‖ < R) (hne : ∀ w, u w ≠ v w)
+    (T : ThomModel) (w : B) :
+    let d : C(Disk, ℂ) := ⟨Subtype.val, continuous_subtypeVal⟩
+    let M := CoreLift.lift R (d.comp u) (d.comp v) (d.comp z) hu hv
+      (fun b => Subtype.coe_ne_coe.mpr (hne b)) T
+    let L := footLift (u w) (v w) R (hu w) (hv w) (hne w) T
+    M.collapse w = L.collapse (z w) ∧ ∀ t, M.path (t, w) = L.path (t, z w) :=
+  ⟨rfl, fun _ => rfl⟩
+
 /-- The entire trivialization is stationary on the outer collar when the
 cutoff is less than one (F 225–228). -/
 theorem coreCylinderLift_off (T : ThomModel) (s t : I) (u : Circle) (z : Disk)

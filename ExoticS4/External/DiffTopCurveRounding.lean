@@ -20,8 +20,9 @@ abbrev edgeInterior : Opens ℝ := ⟨Ioo 0 1, isOpen_Ioo⟩
 def edgeInteriorMap {S : Type*} [TopologicalSpace S] (γ : C(I,S)) (t : edgeInterior) : S :=
   γ ⟨t.val,t.property.1.le,t.property.2.le⟩
 
-/-- Surface-curve case of C. T. C. Wall, *Differential Topology*, Proposition 2.6.4
-(proof, graph smoothing of the two rays, pp. 61–62), used at X l.1619–1624.
+/-- Surface-curve application of the graph smoothing construction in C. T. C. Wall,
+*Differential Topology*, §2.6, immediately after Proposition 2.6.4 (p. 62).
+Used at X l.1619–1624.
 The embedded circle is covered by four arcs with regular smooth interiors. At each
 vertex the curve is carried into the two coordinate axes by a local diffeomorphism.
 In a sufficiently small disk its two incident arms occupy two distinct half axes.

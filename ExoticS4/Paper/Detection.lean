@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.DetectionPageSewing
 public import ExoticS4.Paper.DetectionCapLift
+public import ExoticS4.Paper.GeometricDetectionModules
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -27,12 +28,12 @@ namespace ExoticS4
 
 variable {k : Type} [Field k] [CharZero k]
 
-/-- **The constructions of paper X for one member of the family** (construct nodes C6-C8,
-C10, C11).
+/-- The knot-bar sphere, pin and marked vacuum sewing for one member of the family
+(construct nodes C6–C8).
 
 * `p₁, p₂`: the primes of `X_i = X(K(p₁), K(p₂))`, chosen by the density argument "Varying the
   prime" (node I.19; X l.1103-1116). -/
-structure DetectionSetup (G : DerivedGluingTheory k) where
+structure DetectionGeometry (G : DerivedGluingTheory k) where
   /-- The two primes. -/
   (p₁ p₂ : ℕ)
   prime₁ : p₁.Prime
@@ -49,18 +50,22 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   ordinary : RationalFillingComparison G.lasagna sphere
   /-- The pin (C7). -/
   pin : MatchedPin k sphere.bars
-  /-- The fixed ordinary evaluation of this cut (F l.275–280). -/
-  cutEvaluation : ClosedEvaluation k G.lasagna sphere.X sphere.o sphere.cutY
   /-- The pin's Heegaard surfaces belong to the marked bars placed in the cut sphere. -/
   pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
   /-- Basing paths for all external page representatives at this pin (X l.1998–2004). -/
   loops : BasedPageLoops pin
   /-- The vacuum sewing (C8). -/
   sewing : VacuumSewing G sphere pin
-  eval_eq : sewing.eval = cutEvaluation
   /-- The three actual page cuts refine the fixed cut with the constructed polygon lifts
   (X l.8164–8169). -/
   pageSewing : DetectionPageSewing sewing loops (CapLift.ofPolygonPairs sewing.eval)
+
+/-- All geometric and module data used by the detection theorem
+(X 8156–8180). -/
+structure DetectionSetup (G : DerivedGluingTheory k) extends DetectionGeometry G where
+  /-- The fixed ordinary evaluation of this cut (F l.275–280). -/
+  cutEvaluation : ClosedEvaluation k G.lasagna sphere.X sphere.o sphere.cutY
+  eval_eq : sewing.eval = cutEvaluation
   /-- The meridional cut comparison from C9 on the same disk theory (X l.1752–1760). -/
   annular : AnnularTheory k
   /-- The comparison with the full meridional trace of the chosen disk theory. -/
@@ -75,6 +80,39 @@ structure DetectionSetup (G : DerivedGluingTheory k) where
   page : PageEstimate polygon
   /-- Pointed cap and omitted-seam comparisons (X l.7962–8038, 8160–8173). -/
   finalComparison : FinalSewingComparison page
+
+/-- Geometric construction inputs before calculating either detection sign
+(X 6498–6523, 8096–8127, 8162–8173). The original cut evaluation is already
+specified by C8, and the annular theory and comparison by the polygon data. -/
+structure DetectionConstruction (G : DerivedGluingTheory k) extends DetectionGeometry G where
+  /-- The polygon model and the splitting at the algebra level. -/
+  sector : PolygonSectorData sewing
+  /-- Horizontal cuts, page and polygon markings, and pointed cap comparisons. -/
+  modules : SeamVolume.GeometricModules sector
+  /-- The independent ordinary and first-jet trace comparison. -/
+  traceLocalization : PolygonTraceLocalization modules.polygon
+  /-- Page estimates prior to the vacuum-sign boundary. -/
+  estimates : PageEstimateData modules.polygon
+  /-- Base-change and omitted-seam tests of the same cap maps. -/
+  finalTests : FinalSewingTests (modules.page estimates) modules.caps
+
+/-- Construct C10 and C11 from unsigned module data and their local
+geometric markings. Neither positive-sector statement, the boundary for the
+volume action, nor the cap intertwining square is a construction input
+(X 6498–6523, 8096–8127, 8162–8173). -/
+noncomputable def DetectionConstruction.toSetup {G : DerivedGluingTheory k}
+    (d : DetectionConstruction G) : DetectionSetup G where
+  toDetectionGeometry := d.toDetectionGeometry
+  cutEvaluation := d.sewing.eval
+  eval_eq := rfl
+  annular := d.sector.annular
+  annularComparison := d.sector.annularTie
+  polygon := d.modules.polygon
+  annular_eq := rfl
+  annularComparison_eq := rfl
+  traceLocalization := d.traceLocalization
+  page := d.modules.page d.estimates
+  finalComparison := d.modules.finalComparison d.estimates d.finalTests
 
 /-- **Construct nodes C3, C6-C8, C10, C11** (paper F, Sections 1-2; paper X, Sections 2-13):
 there is a derived gluing theory over `ℂ` together with the constructions of paper X on it.
@@ -94,6 +132,9 @@ the pin needs eigenvalue ratios that are multiplicatively independent modulo alg
 "as needed to use the chosen pin" (X l.8157-8158). -/
 theorem exists_detectionSetup :
     ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
+  suffices h : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionConstruction G) by
+    obtain ⟨G, ⟨d⟩⟩ := h
+    exact ⟨G, ⟨d.toSetup⟩⟩
   sorry
 
 namespace DetectionSetup

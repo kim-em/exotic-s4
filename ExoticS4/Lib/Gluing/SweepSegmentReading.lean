@@ -134,21 +134,25 @@ theorem term_boundary (j l : ℕ) :
   rw [Int.negOnePow_even _ he]
   simp [closeTerm]
 
+/-- The finite length-one chain connecting the two cuts in Laurent order
+`n`. Below the common lower bound it is zero (F 2564–2574, 2744–2747). -/
+def recutChain (n : ℤ) : (complex P).V :=
+  if f.lower + x.lower ≤ n then
+    ∑ u ∈ Finset.HasAntidiagonal.antidiagonal (n - (f.lower + x.lower)).toNat,
+      insertOne P a b (f.term u.1).val (x.term u.2).val
+  else 0
+
+theorem recutChain_boundary (n : ℤ) :
+    (complex P).d (recutChain P f x n) =
+      (closeSegments P f x true n).val - (closeSegments P f x false n).val := by
+  by_cases hn : f.lower + x.lower ≤ n <;>
+    simp [recutChain, closeSegments, hn, term_boundary, Finset.sum_sub_distrib]
+
 /-- Summing the length-one primitives exchanges the two cuts of the
 whole regularized expansion, after the old-end evaluation (F 2564–2574). -/
 theorem coeff_change_cut {E : GComplex k} (place : GComplex.Hom (complex P) E) (n : ℤ) :
-    (reading P f x place true).coeff n = (reading P f x place false).coeff n := by
-  apply congrArg place.mapH
-  by_cases hn : f.lower + x.lower ≤ n
-  · let s := Finset.HasAntidiagonal.antidiagonal (n - (f.lower + x.lower)).toNat
-    apply (complex P).cls_eq_of_sub_eq_d _ _
-      (∑ u ∈ s, insertOne P a b (f.term u.1).val (x.term u.2).val)
-    change _ = (closeSegments P f x true n).val - (closeSegments P f x false n).val
-    simp only [map_sum, term_boundary, Finset.sum_sub_distrib, closeSegments, ite_eq_left hn,
-      Submodule.coe_sum, s]
-  · change (complex P).cls (closeSegments P f x true n).val _ =
-      (complex P).cls (closeSegments P f x false n).val _
-    simp [closeSegments, hn]
+    (reading P f x place true).coeff n = (reading P f x place false).coeff n :=
+  congrArg place.mapH ((complex P).cls_eq_of_sub_eq_d _ _ _ (recutChain_boundary P f x n))
 
 section Matching
 

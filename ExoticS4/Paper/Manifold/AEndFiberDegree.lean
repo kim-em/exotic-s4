@@ -89,6 +89,28 @@ private theorem exteriorRotation_sq_oneTurn {s : ℝ} (hs : 0 ≤ s) (hs' : s �
       Complex.ofReal_ofNat, neg_mul, Complex.exp_neg, Complex.exp_two_pi_mul_I, inv_one]
   · rw [exteriorRotation_sq, clockwiseClock s h h']
 
+/-- Along a single clockwise turn at base radius two, the squared exterior
+rotation has a continuous angle lift whose net change is minus one turn. -/
+theorem aEndExteriorRotation_clockwiseLift : ∃ θ : C(I, ℝ),
+    θ 1 - θ 0 = -(2 * Real.pi) ∧ ∀ t : I,
+      aEndExteriorRotation (2 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ)) ^ 2 = (Circle.exp (θ t) : ℂ) := by
+  let θ : C(I, ℝ) := ⟨fun t ↦ -2 * Real.pi * exteriorClock (2 * (t : ℝ) - 1 / 2),
+    continuous_const.mul (continuous_exteriorClock.comp (by fun_prop))⟩
+  refine ⟨θ, ?_, fun t ↦ ?_⟩
+  · change -2 * Real.pi * exteriorClock (2 * 1 - 1 / 2) -
+      (-2 * Real.pi * exteriorClock (2 * 0 - 1 / 2)) = _
+    rw [exteriorClock_one (by norm_num), exteriorClock_zero (by norm_num)]
+    ring
+  · have hw : 2 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ) = twiceClockwiseBase ((t : ℝ) / 2) := by
+      rw [Circle.expLoop_apply, Circle.coe_inv, Circle.coe_exp, ← Complex.exp_neg, twiceClockwiseBase]
+      congr 2
+      push_cast
+      ring
+    rw [hw, exteriorRotation_sq_oneTurn (by linarith [t.property.1]) (by linarith [t.property.2])]
+    change (Circle.exp (-2 * Real.pi * exteriorClock (4 * ((t : ℝ) / 2) - 1 / 2)) : ℂ) = _
+    rw [show 4 * ((t : ℝ) / 2) = 2 * (t : ℝ) by ring]
+    rfl
+
 private def twiceClockLift (t : I) : ℝ :=
   -2 * Real.pi * (exteriorClock (4 * (t : ℝ) - 1 / 2) + exteriorClock (4 * (t : ℝ) - 5 / 2))
 
@@ -193,6 +215,95 @@ theorem aEndOrbit_farFiber_degree : ∃ (R : ℝ) (_ : 4 < R) (p : AEndFarModel 
     exact (PantsShear.phase_pos_mul (by positivity) _).symm
   change Circle.degree γ = -1
   rw [show Circle.degree η = 2 * Circle.degree γ from Circle.degree_map_pow γ 2] at hη
+  omega
+
+/-- A far model point with positive real first coordinate and base on the circle of radius two. -/
+def aEndFarOuterPoint (R : ℝ) (hR : 4 < R) (u : Circle) : AEndFarModel R := by
+  let q : ℂ × ℂ := (↑(R + 1 : ℝ), 2 * (u : ℂ))
+  have ha : 0 < R + 1 := by linarith
+  have hn : ‖q.1 ^ 2 * q.2‖ = (R + 1) ^ 2 * 2 := by
+    change ‖(↑(R + 1 : ℝ) : ℂ) ^ 2 * (2 * (u : ℂ))‖ = _
+    rw [norm_mul, norm_mul, norm_pow, Circle.norm_coe, mul_one, Complex.norm_real,
+      Real.norm_of_nonneg ha.le]
+    norm_num
+  have hw : 1 < ‖q.2‖ := by change 1 < ‖(2 : ℂ) * u‖; simp
+  refine ⟨⟨q, hw, Complex.ofReal_ne_zero.mpr ha.ne', fun e ↦ ?_⟩, ?_⟩
+  · rw [e] at hn
+    norm_num at hn
+    nlinarith [sq_nonneg (R - 4)]
+  · change R ^ 2 ≤ ‖q.1 ^ 2 * q.2‖
+    rw [hn]
+    nlinarith [sq_nonneg R]
+
+/-- The far exterior reference section makes one clockwise base turn with the first
+model coordinate fixed. -/
+def aEndFarOuterLoop (R : ℝ) (hR : 4 < R) :
+    Path (aEndFarOuterPoint R hR 1) (aEndFarOuterPoint R hR 1) :=
+  (Circle.expLoop.map (f := fun u ↦ aEndFarOuterPoint R hR u⁻¹)
+    (((continuous_const.prodMk (continuous_const.mul
+      ((continuous_subtypeVal : Continuous (fun u : Circle ↦ (u : ℂ))).comp
+        (continuous_inv : Continuous (Inv.inv : Circle → Circle))))).subtype_mk _).subtype_mk _)).cast
+      (by rw [inv_one]) (by rw [inv_one])
+
+private def outerClockLift (t : I) : ℝ :=
+  -2 * Real.pi * (exteriorClock (2 * (t : ℝ) - 1 / 2) + (t : ℝ))
+
+private theorem outerClockLift_change :
+    outerClockLift 1 - outerClockLift 0 = (-2 : ℤ) * (2 * Real.pi) := by
+  unfold outerClockLift
+  change -2 * Real.pi * (exteriorClock (2 * 1 - 1 / 2) + 1) -
+    (-2 * Real.pi * (exteriorClock (2 * 0 - 1 / 2) + 0)) = _
+  rw [exteriorClock_one (by norm_num), exteriorClock_zero (by norm_num)]
+  push_cast
+  ring
+
+/-- The outer section reads one clockwise winding in the actual centered exterior
+fiber. The two factors of its squared phase are the framing rotation and the orbit
+coordinate, each making one clockwise turn. -/
+theorem aEndFarOuterLoop_degree (R : ℝ) (hR : 4 < R)
+    (F : C(AEndFarModel R, StationaryExteriorFiber × ↥PantsShear.pants))
+    (hsquare : ∀ q : AEndFarModel R, ((F q).1.val - 1) ^ 2 =
+      aEndExteriorRotation q.val.val.2 ^ 2 * (q.val.val.1 ^ 2 * q.val.val.2)) :
+    Circle.degree ((aEndFarOuterLoop R hR).map (stationaryExteriorPhase.continuous.comp
+      (continuous_fst.comp F.continuous))) = -1 := by
+  let γ := (aEndFarOuterLoop R hR).map (stationaryExteriorPhase.continuous.comp
+    (continuous_fst.comp F.continuous))
+  have hdeg : Circle.degree (γ.map (continuous_pow 2)) = -2 := by
+    apply Circle.degree_eq_of_sub_eq _ (θ := outerClockLift)
+      (continuous_const.mul ((continuous_exteriorClock.comp (by fun_prop)).add continuous_subtypeVal))
+      _ outerClockLift_change
+    intro t
+    let q := aEndFarOuterLoop R hR t
+    let u : Circle := (Circle.expLoop t)⁻¹
+    have hu : (u : ℂ) = (Circle.exp (-2 * Real.pi * (t : ℝ)) : ℂ) := by
+      simp only [u, Circle.expLoop_apply, Circle.coe_inv, Circle.coe_exp, ← Complex.exp_neg]
+      congr 1
+      push_cast
+      ring
+    have hw : q.val.val.2 = twiceClockwiseBase ((t : ℝ) / 2) := by
+      change 2 * (u : ℂ) = _
+      rw [hu, Circle.coe_exp, twiceClockwiseBase]
+      congr 2
+      push_cast
+      ring
+    have hr := exteriorRotation_sq_oneTurn (s := (t : ℝ) / 2) (by linarith [t.property.1])
+      (by linarith [t.property.2])
+    rw [show 4 * ((t : ℝ) / 2) - 1 / 2 = 2 * (t : ℝ) - 1 / 2 by ring] at hr
+    have hs := hsquare q
+    rw [show q.val.val.1 ^ 2 * q.val.val.2 = (((R + 1) ^ 2 * 2 : ℝ) : ℂ) * u by
+      change (↑(R + 1 : ℝ) : ℂ) ^ 2 * (2 * (u : ℂ)) = _
+      push_cast
+      ring, hw, hr] at hs
+    apply Circle.ext
+    change (Circle.exp (outerClockLift t) : ℂ) = PantsShear.phase ((F q).1.val - 1) ^ 2
+    rw [show ∀ z : ℂ, PantsShear.phase z ^ 2 = PantsShear.phase (z ^ 2) from
+      fun z ↦ by simp [PantsShear.phase, div_pow, norm_pow, Complex.ofReal_pow], hs,
+      mul_left_comm]
+    rw [outerClockLift, mul_add, Circle.exp_add, Circle.coe_mul, ← hu]
+    exact (PantsShear.phase_pos_mul (by positivity : 0 < (R + 1) ^ 2 * 2)
+      (Circle.exp (-2 * Real.pi * exteriorClock (2 * (t : ℝ) - 1 / 2)) * u)).symm
+  change Circle.degree γ = -1
+  rw [Circle.degree_map_pow] at hdeg
   omega
 
 end ExoticS4.KnotBar

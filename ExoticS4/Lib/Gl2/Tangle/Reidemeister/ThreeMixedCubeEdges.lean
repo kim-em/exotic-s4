@@ -1,10 +1,10 @@
-/- Actual mixed R3 cube edge matrices (F l.1272–1283). -/
+/- Actual signed R3 cube edge matrices (F l.1272–1283). -/
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeSignedCancellation
 
 /-!
-# Mixed R3 cube edges
+# Signed R3 cube edges
 
 The diagonal matrices in the nine-arc presentation use the original
 signed differential. Their support and pigment are read on the source web.
@@ -137,16 +137,16 @@ private theorem last_edge_matrix (w a b c : Bool) :
     simp [lastArc, Web.chi, h, hu]
   · simp [lastArc, Web.chi, h]
 
-set_option maxHeartbeats 3800000 in
--- All eight signed types retain the same nine-arc source picture.
+set_option maxHeartbeats 7600000 in
+-- All sixteen signed word types retain the same nine-arc source picture.
 /-- An arbitrary first-crossing edge uses the unsigned saddle coefficient on the source web. -/
-theorem mixedCube_first (w p q b c : Bool) :
-    signedCubeMatrix (P := P) (k := k) w p q (!p) ((false, b), c) ((true, b), c) =
+theorem signedCube_first (w p q r b c : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q r ((false, b), c) ((true, b), c) =
       Matrix.diagonal (fun σ : Arcs → Bool =>
-        Web.chi ((resolution w p (smoothingIndex q b) (smoothingIndex (!p) c)).Adm σ ∧
+        Web.chi ((resolution w p (smoothingIndex q b) (smoothingIndex r c)).Adm σ ∧
           σ (topActiveArc w) = σ (.inl (.inl 2))) *
           (P.r (σ (topActiveArc w)) : R)) := by
-  cases w <;> cases p <;> cases q <;> cases b <;> cases c
+  cases w <;> cases p <;> cases q <;> cases r <;> cases b <;> cases c
   all_goals dsimp only [signedCubeMatrix, Bool.not, signedIndex, Equiv.ofBijective,
     Equiv.coe_fn_mk, signedVertex, signedWord, MovieTool.R3Input.leftSigned,
     MovieTool.R3Input.rightSigned, cond, Equiv.cast_refl, Equiv.refl, Function.comp_def, id]
@@ -163,39 +163,16 @@ theorem mixedCube_first (w p q b c : Bool) :
   all_goals simp only [positiveFirst_web_false, positiveFirst_web_true, negativeFirst_web_false,
     negativeFirst_web_true, positiveSecond_web_false, positiveSecond_web_true,
     negativeSecond_web_false, negativeSecond_web_true]
-  case false.false.false.false.true | false.false.true.true.true =>
-    exact first_edge_matrix (P := P) false false false false
-  case false.false.false.false.false | false.false.true.true.false =>
-    exact first_edge_matrix (P := P) false false false true
-  case false.false.false.true.true | false.false.true.false.true =>
-    exact first_edge_matrix (P := P) false false true false
-  case false.false.false.true.false | false.false.true.false.false =>
-    exact first_edge_matrix (P := P) false false true true
-  case false.true.false.false.false | false.true.true.true.false =>
-    exact first_edge_matrix (P := P) false true false false
-  case false.true.false.false.true | false.true.true.true.true =>
-    exact first_edge_matrix (P := P) false true false true
-  case false.true.false.true.false | false.true.true.false.false =>
-    exact first_edge_matrix (P := P) false true true false
-  case false.true.false.true.true | false.true.true.false.true =>
-    exact first_edge_matrix (P := P) false true true true
-  case true.false.false.false.true | true.false.true.true.true =>
-    exact first_edge_matrix (P := P) true false false false
-  case true.false.false.false.false | true.false.true.true.false =>
-    exact first_edge_matrix (P := P) true false false true
-  case true.false.false.true.true | true.false.true.false.true =>
-    exact first_edge_matrix (P := P) true false true false
-  case true.false.false.true.false | true.false.true.false.false =>
-    exact first_edge_matrix (P := P) true false true true
-  case true.true.false.false.false | true.true.true.true.false =>
-    exact first_edge_matrix (P := P) true true false false
-  case true.true.false.false.true | true.true.true.true.true =>
-    exact first_edge_matrix (P := P) true true false true
-  case true.true.false.true.false | true.true.true.false.false =>
-    exact first_edge_matrix (P := P) true true true false
-  case true.true.false.true.true | true.true.true.false.true =>
-    exact first_edge_matrix (P := P) true true true true
+  all_goals exact first_edge_matrix (P := P) _ _ _ _
 
+/-- The first-crossing differential for the complementary mixed outer signs. -/
+theorem mixedCube_first (w p q b c : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q (!p) ((false, b), c) ((true, b), c) =
+      Matrix.diagonal (fun σ : Arcs → Bool =>
+        Web.chi ((resolution w p (smoothingIndex q b) (smoothingIndex (!p) c)).Adm σ ∧
+          σ (topActiveArc w) = σ (.inl (.inl 2))) *
+          (P.r (σ (topActiveArc w)) : R)) :=
+  signedCube_first w p q (!p) b c
 
 private theorem d_self (K : Cx (FoamCat P k (Fin 3))) (i : K.X.ι) :
     K.d i i = 0 := by
@@ -213,118 +190,26 @@ private theorem sgn_odd (K : Cx (FoamCat P k (Fin 3))) (i : K.X.ι)
   rcases h with h | h
   all_goals simp [Cx.sgn, h, Mat_.id_apply_self, Int.negOnePow_neg, Units.smul_def]
 
-set_option maxHeartbeats 4300000 in
--- The eight signed words require reducing the actual dependent vertex types.
+set_option maxHeartbeats 8600000 in
+-- The sixteen signed words require reducing the actual dependent vertex types.
 /-- The middle cube edge has the signed saddle coefficient of its source resolution. -/
-theorem mixedCube_middle (w p q a c : Bool) :
-    signedCubeMatrix (P := P) (k := k) w p q (!p) ((a, false), c) ((a, true), c) =
+theorem signedCube_middle (w p q r a c : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q r ((a, false), c) ((a, true), c) =
       (bif smoothingIndex p a then Neg.neg else id)
         (Matrix.diagonal (fun σ : Arcs → Bool =>
-          Web.chi ((resolution w (smoothingIndex p a) q (smoothingIndex (!p) c)).Adm σ ∧
+          Web.chi ((resolution w (smoothingIndex p a) q (smoothingIndex r c)).Adm σ ∧
             σ (middleArc w) = σ middleTwo) *
             (P.r (σ (middleArc w)) : R))) := by
-  cases w <;> cases p <;> cases q <;> cases a <;> cases c
+  cases w <;> cases p <;> cases q <;> cases r <;> cases a <;> cases c
   all_goals dsimp only [signedCubeMatrix, Bool.not, signedIndex, Equiv.ofBijective,
     Equiv.coe_fn_mk, signedVertex, signedWord, MovieTool.R3Input.leftSigned,
     MovieTool.R3Input.rightSigned, cond, Equiv.cast_refl, Equiv.refl, Function.comp_def, id]
   all_goals simp only [stack_d_apply, tensor_d_apply, first_d_self, second_d_self,
     Pairing.map_zero_left, Pairing.map_zero_right, add_zero, zero_add, Mat_.id_apply_self]
-  case' false.false.false.false.false =>
-    rw [sgn_even (second (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' false.false.false.false.true =>
-    rw [sgn_even (second (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' false.false.false.true.false =>
-    rw [sgn_odd (second (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' false.false.false.true.true =>
-    rw [sgn_odd (second (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' false.false.true.false.false =>
-    rw [sgn_even (second (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' false.false.true.false.true =>
-    rw [sgn_even (second (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' false.false.true.true.false =>
-    rw [sgn_odd (second (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' false.false.true.true.true =>
-    rw [sgn_odd (second (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' false.true.false.false.false =>
-    rw [sgn_odd (second (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' false.true.false.false.true =>
-    rw [sgn_odd (second (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' false.true.false.true.false =>
-    rw [sgn_even (second (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' false.true.false.true.true =>
-    rw [sgn_even (second (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' false.true.true.false.false =>
-    rw [sgn_odd (second (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' false.true.true.false.true =>
-    rw [sgn_odd (second (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' false.true.true.true.false =>
-    rw [sgn_even (second (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' false.true.true.true.true =>
-    rw [sgn_even (second (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' true.false.false.false.false =>
-    rw [sgn_even (first (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' true.false.false.false.true =>
-    rw [sgn_even (first (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' true.false.false.true.false =>
-    rw [sgn_odd (first (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' true.false.false.true.true =>
-    rw [sgn_odd (first (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' true.false.true.false.false =>
-    rw [sgn_even (first (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' true.false.true.false.true =>
-    rw [sgn_even (first (P := P) (k := k) false).complex false
-      (Or.inl rfl)]
-  case' true.false.true.true.false =>
-    rw [sgn_odd (first (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' true.false.true.true.true =>
-    rw [sgn_odd (first (P := P) (k := k) false).complex true
-      (Or.inr rfl)]
-  case' true.true.false.false.false =>
-    rw [sgn_odd (first (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' true.true.false.false.true =>
-    rw [sgn_odd (first (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' true.true.false.true.false =>
-    rw [sgn_even (first (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' true.true.false.true.true =>
-    rw [sgn_even (first (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' true.true.true.false.false =>
-    rw [sgn_odd (first (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' true.true.true.false.true =>
-    rw [sgn_odd (first (P := P) (k := k) true).complex false
-      (Or.inl rfl)]
-  case' true.true.true.true.false =>
-    rw [sgn_even (first (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
-  case' true.true.true.true.true =>
-    rw [sgn_even (first (P := P) (k := k) true).complex true
-      (Or.inl rfl)]
+  all_goals first
+    | rw [sgn_even _ _ (Or.inl rfl)]
+    | rw [sgn_odd _ _ (Or.inl rfl)]
+    | rw [sgn_odd _ _ (Or.inr rfl)]
   all_goals try simp only [Pairing.map_neg_left, Functor.map_neg, FoamCat.neg_val]
   all_goals simp only [FoamCat.reindex, FoamCat.reglue, FoamCat.tensor, FoamCat.tensorHom,
     FoamCat.id_val,
@@ -337,159 +222,43 @@ theorem mixedCube_middle (w p q a c : Bool) :
   all_goals simp only [positiveFirst_web_false, positiveFirst_web_true, negativeFirst_web_false,
     negativeFirst_web_true, positiveSecond_web_false, positiveSecond_web_true,
     negativeSecond_web_false, negativeSecond_web_true]
-  case false.false.false.false.true | false.true.false.true.false =>
-    exact middle_edge_matrix (P := P) false false false false
-  case false.false.false.false.false | false.true.false.true.true =>
-    exact middle_edge_matrix (P := P) false false false true
-  case false.false.true.false.true | false.true.true.true.false =>
-    exact middle_edge_matrix (P := P) false false true false
-  case false.false.true.false.false | false.true.true.true.true =>
-    exact middle_edge_matrix (P := P) false false true true
-  case false.false.false.true.true | false.true.false.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) false true false false)
-  case false.false.false.true.false | false.true.false.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) false true false true)
-  case false.false.true.true.true | false.true.true.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) false true true false)
-  case false.false.true.true.false | false.true.true.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) false true true true)
-  case true.false.false.false.true | true.true.false.true.false =>
-    exact middle_edge_matrix (P := P) true false false false
-  case true.false.false.false.false | true.true.false.true.true =>
-    exact middle_edge_matrix (P := P) true false false true
-  case true.false.true.false.true | true.true.true.true.false =>
-    exact middle_edge_matrix (P := P) true false true false
-  case true.false.true.false.false | true.true.true.true.true =>
-    exact middle_edge_matrix (P := P) true false true true
-  case true.false.false.true.true | true.true.false.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) true true false false)
-  case true.false.false.true.false | true.true.false.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) true true false true)
-  case true.false.true.true.true | true.true.true.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) true true true false)
-  case true.false.true.true.false | true.true.true.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (middle_edge_matrix (P := P) true true true true)
+  all_goals first
+    | exact middle_edge_matrix (P := P) _ _ _ _
+    | exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
+        (middle_edge_matrix (P := P) _ _ _ _)
 
-set_option maxHeartbeats 4300000 in
--- The eight signed words require reducing the actual dependent vertex types.
+/-- The middle-crossing differential for the complementary mixed outer signs. -/
+theorem mixedCube_middle (w p q a c : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q (!p) ((a, false), c) ((a, true), c) =
+      (bif smoothingIndex p a then Neg.neg else id)
+        (Matrix.diagonal (fun σ : Arcs → Bool =>
+          Web.chi ((resolution w (smoothingIndex p a) q (smoothingIndex (!p) c)).Adm σ ∧
+            σ (middleArc w) = σ middleTwo) *
+            (P.r (σ (middleArc w)) : R))) :=
+  signedCube_middle w p q (!p) a c
+
+set_option maxHeartbeats 8600000 in
+-- The sixteen signed words require reducing the actual dependent vertex types.
 /-- The last cube edge has the signed saddle coefficient of its source resolution. -/
-theorem mixedCube_last (w p q a b : Bool) :
-    signedCubeMatrix (P := P) (k := k) w p q (!p) ((a, b), false) ((a, b), true) =
+theorem signedCube_last (w p q r a b : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q r ((a, b), false) ((a, b), true) =
       (bif smoothingIndex p a != smoothingIndex q b then Neg.neg else id)
         (Matrix.diagonal (fun σ : Arcs → Bool =>
-          Web.chi ((resolution w (smoothingIndex p a) (smoothingIndex q b) (!p)).Adm σ ∧
+          Web.chi ((resolution w (smoothingIndex p a) (smoothingIndex q b) r).Adm σ ∧
             σ (lastArc w) = σ (.inr 2)) *
             (P.r (σ (lastArc w)) : R))) := by
-  cases w <;> cases p <;> cases q <;> cases a <;> cases b
+  cases w <;> cases p <;> cases q <;> cases r <;> cases a <;> cases b
   all_goals dsimp only [signedCubeMatrix, Bool.not, signedIndex, Equiv.ofBijective,
     Equiv.coe_fn_mk, signedVertex, signedWord, MovieTool.R3Input.leftSigned,
     MovieTool.R3Input.rightSigned, cond, Equiv.cast_refl, Equiv.refl, Function.comp_def, id]
   all_goals rw [stack_d_apply, tensor_d_apply]
   all_goals simp only [d_self, Pairing.map_zero_left, zero_add]
-  case' false.false.false.false.false =>
-    rw [sgn_even (stack (second (P := P) (k := k) false) (first false)).complex (false, false)
-      (Or.inl rfl)]
-  case' false.false.false.false.true =>
-    rw [sgn_odd (stack (second (P := P) (k := k) false) (first false)).complex (false, true)
-      (Or.inr rfl)]
-  case' false.false.false.true.false =>
-    rw [sgn_odd (stack (second (P := P) (k := k) false) (first false)).complex (true, false)
-      (Or.inr rfl)]
-  case' false.false.false.true.true =>
-    rw [sgn_even (stack (second (P := P) (k := k) false) (first false)).complex (true, true)
-      (Or.inr (Or.inr rfl))]
-  case' false.false.true.false.false =>
-    rw [sgn_odd (stack (second (P := P) (k := k) false) (first true)).complex (false, false)
-      (Or.inl rfl)]
-  case' false.false.true.false.true =>
-    rw [sgn_even (stack (second (P := P) (k := k) false) (first true)).complex (false, true)
-      (Or.inl rfl)]
-  case' false.false.true.true.false =>
-    rw [sgn_even (stack (second (P := P) (k := k) false) (first true)).complex (true, false)
-      (Or.inl rfl)]
-  case' false.false.true.true.true =>
-    rw [sgn_odd (stack (second (P := P) (k := k) false) (first true)).complex (true, true)
-      (Or.inr rfl)]
-  case' false.true.false.false.false =>
-    rw [sgn_odd (stack (second (P := P) (k := k) true) (first false)).complex (false, false)
-      (Or.inl rfl)]
-  case' false.true.false.false.true =>
-    rw [sgn_even (stack (second (P := P) (k := k) true) (first false)).complex (false, true)
-      (Or.inl rfl)]
-  case' false.true.false.true.false =>
-    rw [sgn_even (stack (second (P := P) (k := k) true) (first false)).complex (true, false)
-      (Or.inl rfl)]
-  case' false.true.false.true.true =>
-    rw [sgn_odd (stack (second (P := P) (k := k) true) (first false)).complex (true, true)
-      (Or.inr rfl)]
-  case' false.true.true.false.false =>
-    rw [sgn_even (stack (second (P := P) (k := k) true) (first true)).complex (false, false)
-      (Or.inr (Or.inl rfl))]
-  case' false.true.true.false.true =>
-    rw [sgn_odd (stack (second (P := P) (k := k) true) (first true)).complex (false, true)
-      (Or.inl rfl)]
-  case' false.true.true.true.false =>
-    rw [sgn_odd (stack (second (P := P) (k := k) true) (first true)).complex (true, false)
-      (Or.inl rfl)]
-  case' false.true.true.true.true =>
-    rw [sgn_even (stack (second (P := P) (k := k) true) (first true)).complex (true, true)
-      (Or.inl rfl)]
-  case' true.false.false.false.false =>
-    rw [sgn_even (stack (first (P := P) (k := k) false) (second false)).complex (false, false)
-      (Or.inl rfl)]
-  case' true.false.false.false.true =>
-    rw [sgn_odd (stack (first (P := P) (k := k) false) (second false)).complex (false, true)
-      (Or.inr rfl)]
-  case' true.false.false.true.false =>
-    rw [sgn_odd (stack (first (P := P) (k := k) false) (second false)).complex (true, false)
-      (Or.inr rfl)]
-  case' true.false.false.true.true =>
-    rw [sgn_even (stack (first (P := P) (k := k) false) (second false)).complex (true, true)
-      (Or.inr (Or.inr rfl))]
-  case' true.false.true.false.false =>
-    rw [sgn_odd (stack (first (P := P) (k := k) false) (second true)).complex (false, false)
-      (Or.inl rfl)]
-  case' true.false.true.false.true =>
-    rw [sgn_even (stack (first (P := P) (k := k) false) (second true)).complex (false, true)
-      (Or.inl rfl)]
-  case' true.false.true.true.false =>
-    rw [sgn_even (stack (first (P := P) (k := k) false) (second true)).complex (true, false)
-      (Or.inl rfl)]
-  case' true.false.true.true.true =>
-    rw [sgn_odd (stack (first (P := P) (k := k) false) (second true)).complex (true, true)
-      (Or.inr rfl)]
-  case' true.true.false.false.false =>
-    rw [sgn_odd (stack (first (P := P) (k := k) true) (second false)).complex (false, false)
-      (Or.inl rfl)]
-  case' true.true.false.false.true =>
-    rw [sgn_even (stack (first (P := P) (k := k) true) (second false)).complex (false, true)
-      (Or.inl rfl)]
-  case' true.true.false.true.false =>
-    rw [sgn_even (stack (first (P := P) (k := k) true) (second false)).complex (true, false)
-      (Or.inl rfl)]
-  case' true.true.false.true.true =>
-    rw [sgn_odd (stack (first (P := P) (k := k) true) (second false)).complex (true, true)
-      (Or.inr rfl)]
-  case' true.true.true.false.false =>
-    rw [sgn_even (stack (first (P := P) (k := k) true) (second true)).complex (false, false)
-      (Or.inr (Or.inl rfl))]
-  case' true.true.true.false.true =>
-    rw [sgn_odd (stack (first (P := P) (k := k) true) (second true)).complex (false, true)
-      (Or.inl rfl)]
-  case' true.true.true.true.false =>
-    rw [sgn_odd (stack (first (P := P) (k := k) true) (second true)).complex (true, false)
-      (Or.inl rfl)]
-  case' true.true.true.true.true =>
-    rw [sgn_even (stack (first (P := P) (k := k) true) (second true)).complex (true, true)
-      (Or.inl rfl)]
+  all_goals first
+    | rw [sgn_even _ _ (Or.inl rfl)]
+    | rw [sgn_even _ _ (Or.inr (Or.inl rfl))]
+    | rw [sgn_even _ _ (Or.inr (Or.inr rfl))]
+    | rw [sgn_odd _ _ (Or.inl rfl)]
+    | rw [sgn_odd _ _ (Or.inr rfl)]
   all_goals try simp only [Pairing.map_neg_left, Functor.map_neg, FoamCat.neg_val]
   all_goals simp only [FoamCat.reindex, FoamCat.reglue, FoamCat.tensor, FoamCat.tensorHom,
     FoamCat.id_val,
@@ -502,45 +271,19 @@ theorem mixedCube_last (w p q a b : Bool) :
   all_goals simp only [positiveFirst_web_false, positiveFirst_web_true, negativeFirst_web_false,
     negativeFirst_web_true, positiveSecond_web_false, positiveSecond_web_true,
     negativeSecond_web_false, negativeSecond_web_true]
-  case false.true.false.true.false | false.true.true.true.true =>
-    exact last_edge_matrix (P := P) false false false false
-  case false.false.false.false.false | false.false.true.false.true =>
-    exact last_edge_matrix (P := P) false false false true
-  case false.true.false.true.true | false.true.true.true.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) false false true false)
-  case false.false.false.false.true | false.false.true.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) false false true true)
-  case false.true.false.false.false | false.true.true.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) false true false false)
-  case false.false.false.true.false | false.false.true.true.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) false true false true)
-  case false.true.false.false.true | false.true.true.false.false =>
-    exact last_edge_matrix (P := P) false true true false
-  case false.false.false.true.true | false.false.true.true.false =>
-    exact last_edge_matrix (P := P) false true true true
-  case true.true.false.true.false | true.true.true.true.true =>
-    exact last_edge_matrix (P := P) true false false false
-  case true.false.false.false.false | true.false.true.false.true =>
-    exact last_edge_matrix (P := P) true false false true
-  case true.true.false.true.true | true.true.true.true.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) true false true false)
-  case true.false.false.false.true | true.false.true.false.false =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) true false true true)
-  case true.true.false.false.false | true.true.true.false.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) true true false false)
-  case true.false.false.true.false | true.false.true.true.true =>
-    exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
-      (last_edge_matrix (P := P) true true false true)
-  case true.true.false.false.true | true.true.true.false.false =>
-    exact last_edge_matrix (P := P) true true true false
-  case true.false.false.true.true | true.false.true.true.false =>
-    exact last_edge_matrix (P := P) true true true true
+  all_goals first
+    | exact last_edge_matrix (P := P) _ _ _ _
+    | exact congrArg (fun M : Matrix (Arcs → Bool) (Arcs → Bool) R => -M)
+        (last_edge_matrix (P := P) _ _ _ _)
+
+/-- The last-crossing differential for the complementary mixed outer signs. -/
+theorem mixedCube_last (w p q a b : Bool) :
+    signedCubeMatrix (P := P) (k := k) w p q (!p) ((a, b), false) ((a, b), true) =
+      (bif smoothingIndex p a != smoothingIndex q b then Neg.neg else id)
+        (Matrix.diagonal (fun σ : Arcs → Bool =>
+          Web.chi ((resolution w (smoothingIndex p a) (smoothingIndex q b) (!p)).Adm σ ∧
+            σ (lastArc w) = σ (.inr 2)) *
+            (P.r (σ (lastArc w)) : R))) :=
+  signedCube_last w p q (!p) a b
 
 end ExoticS4.Gl2.Tangle.ReidemeisterThree

@@ -1,0 +1,128 @@
+module
+
+public import ExoticS4.Lib.Annular.VacuumLifts
+public import TauCeti.Algebra.AlgebraicGroup.MultiplicativeGroup.Basic
+
+/-!
+# Compact rotation-character lifts of the arc vacuum
+
+Pull the Laurent characters back along the projection of the actual graded
+arc group to loop rotation. Their restrictions to the arc subgroup give the
+marked trivial comodule in every weight (X 3868–3888, 4342–4353, 4923–4926).
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory TauCeti WithConv DerivedCategory
+open scoped TensorProduct
+
+namespace ExoticS4.Annular
+
+attribute [local instance 1100] Module.Free.of_divisionRing Module.Flat.of_free
+
+variable {k : Type} [Field k] (B : GradedArcCoordinates k)
+
+/-- Project the semidirect product of arc points onto loop rotation. -/
+def rotationProjection (k : Type) [Field k] : gradedArcPoints k ⟶ gradingTorus k :=
+  TauCeti.GrpCat.semidirectProductRightHom
+    (HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))
+    (gradingTorus k) (gradingAction k) (fun {_ _} f a x => gradingAction_natural k f a x)
+
+/-- Read a rotation as the corresponding Laurent evaluation. -/
+def torusPoints (k : Type) [Field k] :
+    gradingTorus k ⟶ HopfAlgebra.pointsFunctor (R := k) (H := LaurentPolynomial k) where
+  app A := GrpCat.ofHom (MultiplicativeGroup.pointsMulEquiv (R := k) (A := A)).symm.toMonoidHom
+  naturality _ _ f := GrpCat.ext fun a =>
+    (MultiplicativeGroup.mapValue_pointsMulEquiv_symm_apply f.hom a).symm
+
+/-- The Hopf map classifying the rotation character of the fixed coordinate presentation. -/
+def GradedArcCoordinates.rotationPullback :
+    CommHopfAlgCat.of k (LaurentPolynomial k) ⟶ B.coordinate :=
+  TauCeti.CommHopfAlgCat.homOfPointsMap (B.points.hom ≫ rotationProjection k ≫ torusPoints k)
+
+/-- The actual group-like of rotation weight q on the graded arc group. -/
+def GradedArcCoordinates.vacuumCharacter (q : ℤ) : GroupLike k B.coordinate :=
+  B.rotationPullback.hom.mapGroupLike (MultiplicativeGroup.groupLikeT k ^ q)
+
+theorem GradedArcCoordinates.restrict_vacuumCharacter (q : ℤ) :
+    B.restrict.hom (B.vacuumCharacter q).val = 1 := by
+  let H := ArcGroup.PGL2Arc k
+  let A := CommAlgCat.of k H
+  let a : HopfAlgebra.points (R := k) (H := H) A := toConv (AlgHom.id k H)
+  let x := (_root_.CommHopfAlgCat.Hom.mapPointsFunctor B.restrict).app A a
+  let y := (gradedArcInclusion k).app A ((arcPointsIso k).hom.app A a)
+  have hx : B.points.hom.app A x = y := by
+    have e := congrArg (fun f => f.app A a)
+      (TauCeti.CommHopfAlgCat.mapPointsFunctor_homOfPointsMap
+        (H := _root_.CommHopfAlgCat.of k H) (K := B.coordinate)
+        ((arcPointsIso k).hom ≫ gradedArcInclusion k ≫ B.points.inv))
+    change x = B.points.inv.app A y at e
+    rw [e]
+    exact DFunLike.congr_fun (congrArg GrpCat.Hom.hom (B.points.inv_hom_id_app A)) y
+  have e := congrArg (fun f => (f.app A x).ofConv (LaurentPolynomial.T q))
+    (TauCeti.CommHopfAlgCat.mapPointsFunctor_homOfPointsMap
+      (H := B.coordinate) (K := _root_.CommHopfAlgCat.of k (LaurentPolynomial k))
+      (B.points.hom ≫ rotationProjection k ≫ torusPoints k))
+  have point := _root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_apply_apply
+    B.rotationPullback A x (LaurentPolynomial.T q)
+  have val := point.symm.trans e
+  change x.ofConv (B.rotationPullback.hom (LaurentPolynomial.T q)) =
+    ((MultiplicativeGroup.pointsMulEquiv (R := k) (A := A)).symm
+      ((rotationProjection k).app A (B.points.hom.app A x))).ofConv (LaurentPolynomial.T q) at val
+  rw [hx] at val
+  have hy : (rotationProjection k).app A y = (1 : Aˣ) := by
+    let N := HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)
+    have proj := TauCeti.GrpCat.semidirectProductRightHom_app_apply N (gradingTorus k)
+      (gradingAction k) (fun {_ _} f t z => gradingAction_natural k f t z) A y
+    have incl := TauCeti.GrpCat.semidirectProductInl_app_apply N (gradingTorus k)
+      (gradingAction k) (fun {_ _} f t z => gradingAction_natural k f t z) A
+        ((arcPointsIso k).hom.app A a)
+    exact proj.trans ((congrArg SemidirectProduct.right incl).trans (SemidirectProduct.right_inl _))
+  rw [hy] at val
+  rw [vacuumCharacter, BialgHom.val_mapGroupLike, MultiplicativeGroup.groupLikeT_zpow_val]
+  have ex := _root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_apply_apply B.restrict A a
+    (B.rotationPullback.hom (LaurentPolynomial.T q))
+  exact ex.symm.trans (val.trans (by simp))
+
+/-- The compact rational scalar of rotation weight q, placed in perverse degree n. -/
+def GradedArcCoordinates.vacuumLift (n q : ℤ) : B.Compact :=
+  letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
+  B.finiteSingle (ComoduleCat.of k B.coordinate k) (inferInstanceAs (Module.Finite k k)) n
+
+/-- The graded scalar with its actual rotation coaction (X 4345–4353). -/
+abbrev GradedArcCoordinates.characterLine (q : ℤ) : B.Rep :=
+  letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
+  ComoduleCat.of k B.coordinate k
+
+/-- The identity of the underlying field marks the restricted rotation line
+before passing to complexes (X 4345–4353). -/
+def GradedArcCoordinates.restrictCharacter (q : ℤ) :
+    B.forgetGrading.obj (B.characterLine q) ≅ vacuumScalar k (ArcGroup.PGL2Arc k) :=
+  ComoduleCat.isoOfLinearEquiv k _ (LinearEquiv.refl k k) (by
+    apply LinearMap.ext_ring
+    change TensorProduct.map LinearMap.id LinearMap.id (TensorProduct.map LinearMap.id
+      B.restrict.hom.toCoalgHom.toLinearMap ((1 : k) ⊗ₜ[k] (B.vacuumCharacter q).val)) =
+        (1 : k) ⊗ₜ[k] 1
+    simp [B.restrict_vacuumCharacter q])
+
+/-- Restriction to the arcs canonically marks each rotation-character lift. -/
+def GradedArcCoordinates.vacuumLiftMark (n q : ℤ) :
+    (singleFunctor _ n).obj (vacuumScalar k (ArcGroup.PGL2Arc k)) ≅
+      B.arcRestriction.obj (B.vacuumLift n q).obj :=
+  (((B.forgetGrading.mapDerivedCategorySingleFunctor n).app (B.characterLine q)) ≪≫
+    (singleFunctor _ n).mapIso (B.restrictCharacter q)).symm
+
+/-- For the canonical characters, the remaining rational input is generation
+by the restricted homogeneous maps. The second input places their geometric
+realizations at the prescribed bidegrees (X 4342–4353, 4923–4926). -/
+theorem VacuumLiftTests.ofCharacters {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
+    (n : ℤ)
+    (generate : ∀ x : D.vacuumSections n, ∃ (weights : Finset ℤ)
+      (f : ∀ q, (D.coordinates.vacuumLift n q).obj ⟶ D.defect),
+      x = ∑ q ∈ weights, D.restrictLift n _ (D.coordinates.vacuumLiftMark n q) (f q))
+    (detect : ∀ q, Nonempty ((D.L.obj (D.coordinates.vacuumLift n q) ⟶
+      C.derivedRepresentable one) ↪ ↥((C.Hom one one).Hdeg (n - 2 * q) (2 * q)))) :
+    VacuumLiftTests D n :=
+  ⟨D.coordinates.vacuumLift n, D.coordinates.vacuumLiftMark n, detect, generate⟩
+
+end ExoticS4.Annular

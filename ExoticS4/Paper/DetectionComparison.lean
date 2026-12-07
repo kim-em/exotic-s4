@@ -308,33 +308,35 @@ noncomputable def PageEstimate.testMap (P : PageEstimate M) {L : P.R3o.LeftModul
     { app a := GComplex.Hom.id ((P.loc3.restrictRight T).obj a)
       natural _ _ _ _ := rfl } f
 
-/-- The final sewing map is induced on the whole bar by the two module maps along
-one localization. The omitted-seam square commutes naturally and carries the page
-vacuum to the very cycle used for the polygon pairing (X l.7962–8038, 8160–8173). -/
-structure FinalSewingComparison (P : PageEstimate M) where
+/-- The pointed comparison of both cap modules before imposing any sector
+condition (X 7962–7964, 8160–8173). -/
+structure FinalCapMaps (M : PolygonData S) where
   /-- The first-jet localization, with its marked object. -/
   point : M.vacuumToFinal.obj S.pt = M.ptf
   /-- The comparison of right caps over the final localization. -/
   right : S.N.Hom (M.vacuumToFinal.restrictRight M.Nf)
   /-- The comparison of left caps over the same final localization. -/
   left : S.Kmod.Hom (M.vacuumToFinal.restrictLeft M.Kf)
-  right_at_point : ∀ x, HEq ((right.app S.pt).f x) (M.locN.f x)
   left_unit : (left.app S.pt).f S.kO = M.Kf.elemAt point M.kOf
+  fin_eq : M.fin.mapH = (M.vacuumToFinal.pushBarTensor right left).mapH
+
+/-- The remaining base-change and omitted-seam tests for the *specified*
+pair of module maps (X 7962–8038). -/
+structure FinalSewingTests (P : PageEstimate M) (F : FinalCapMaps M.toPolygonData) where
   /-- Base change of each cap tested against every module over the final algebra. -/
-  right_baseChange : ∀ T : M.Rf.LeftModule, (M.vacuumToFinal.pushBarTensor right (L₂ := T)
+  right_baseChange : ∀ T : M.Rf.LeftModule, (M.vacuumToFinal.pushBarTensor F.right (L₂ := T)
     { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictLeft T).obj a)
       natural _ _ _ _ := rfl }).QuasiIso
   left_baseChange : ∀ T : M.Rf.RightModule, (M.vacuumToFinal.pushBarTensor (M₂ := T)
     { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictRight T).obj a)
-      natural _ _ _ _ := rfl } left).QuasiIso
-  fin_eq : M.fin.mapH = (M.vacuumToFinal.pushBarTensor right left).mapH
+      natural _ _ _ _ := rfl } F.left).QuasiIso
   /-- Localizing before or after reinstating the omitted seam. -/
   square : DGCat.DGFunctor.NatQuasiIso (P.omit3o.comp M.vacuumToFinal) (P.loc3.comp P.omit3f)
   pagePoint : P.loc3.obj P.pt3o = P.lower.obj P.ptF
   /-- The omitted-seam cap comparison along the induced page localization. -/
   pageLeft : (P.omit3o.restrictLeft S.Kmod).Hom (P.loc3.restrictLeft (P.omit3f.restrictLeft M.Kf))
   pageLeft_eq : ∀ a x, (pageLeft.app a).f x =
-    (M.Kf.act _ _).f (square.η a ⊗ₜ[k] (left.app (P.omit3o.obj a)).f x)
+    (M.Kf.act _ _).f (square.η a ⊗ₜ[k] (F.left.app (P.omit3o.obj a)).f x)
   pageUnit : (pageLeft.app P.pt3o).f P.kO3 =
     M.Kf.elemAt ((congrArg P.omit3f.obj pagePoint).trans P.lower_pt) M.kOf
   /-- The map for every final right test is the actual base-change comparison (X l.7962–7964). -/
@@ -346,5 +348,11 @@ structure FinalSewingComparison (P : PageEstimate M) where
   cone_cap : ∀ a x, (pageCone.app a).f (0, x) = (0, (pageLeft.app a).f x)
   cone_free : ∀ a f, HEq ((pageCone.app a).f (f, 0)).1 ((P.loc3.map P.pt3o a).f f)
   tested_cone : ∀ T : P.R3f.RightModule, (P.testMap pageCone T).QuasiIso
+
+/-- Final sewing uses the same cap maps in the module, cofiber and bar
+comparisons (X 7962–8038, 8160–8173). -/
+structure FinalSewingComparison (P : PageEstimate M)
+    extends caps : FinalCapMaps M.toPolygonData, tests : FinalSewingTests P caps where
+  right_at_point : ∀ x, HEq ((right.app S.pt).f x) (M.locN.f x)
 
 end ExoticS4

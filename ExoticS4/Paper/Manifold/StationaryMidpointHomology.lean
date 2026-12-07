@@ -1,4 +1,6 @@
 import ExoticS4.Paper.Manifold.AEndExteriorMarking
+import ExoticS4.Paper.Manifold.BarSelfTransport
+import ExoticS4.Paper.Manifold.SeamBarCollars
 import ExoticS4.Paper.Manifold.StationarySections
 
 /-!
@@ -446,6 +448,67 @@ theorem stationaryMidpointY_tableOne (α : Path oBase (stationaryMidpointStart 0
     hy, hb, hc, tableOneCoreImages.2.2.2.2.2.2.2.1]
   simp [oLoopX8Candidate]
 
+/-- The polar product around the stationary middle puncture in the filled core. -/
+def stationaryMiddleInCore : C((Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants, OSpace) := midInCore 0
+
+/-- This product uses the argument and modulus of the ordinary displacement from three. -/
+theorem stationaryMiddleInCore_apply (p : (Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants) :
+    stationaryMiddleInCore p = seamOneChart.symm
+      (((p.1.2.val : ℂ) * (p.1.1 : ℂ)) + 3, p.2.val) := rfl
+
+/-- Both stationary slit inverses represent the same middle product chart in the core. -/
+theorem seamOneChart_slit_reading {f w : ℂ} (hf : f ∈ seamOneFiber) :
+    (w ∈ baseA → seamOneChart.symm (f, w) = bundleInclusion (ptA (f, w))) ∧
+    (w ∈ baseB → seamOneChart.symm (f, w) = bundleInclusion (ptB (f, w))) :=
+  ⟨fun ha ↦ stationaryInv_ptA seamOneFiber_fixed ⟨seamOneFiber_notMem_punctures _ hf, ha⟩ hf,
+   fun hb ↦ stationaryInv_ptB seamOneFiber_fixed ⟨seamOneFiber_notMem_punctures _ hf, hb⟩ hf⟩
+
+/-- A positive native middle-fiber turn over one clockwise circuit of both base
+punctures represents row 8 of Table 1, for arbitrary basing. -/
+theorem stationaryMiddleLoop_tableOneEight {p : (Circle × Ioo (0 : ℝ) (1 / 5)) × BundleBasePants}
+    (γ : Path p p) (α : Path oBase (stationaryMiddleInCore p))
+    (hf : Circle.degree (γ.map (continuous_fst.comp continuous_fst)) = 1)
+    (hb : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) = -1)
+    (hc : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) = -1) :
+    oLoopClass (basedLoop α (γ.map stationaryMiddleInCore.continuous)) = tableOneImage 8 := by
+  let : PathConnectedSpace BundleBasePants := BarAttachment.pantsPathConnected
+  let : PathConnectedSpace MidRadius := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Ioo (𝕜 := ℝ) (0 : ℝ) (1 / 5)).isPathConnected ⟨1 / 8, by norm_num⟩)
+  let β : Path oBase (midInCore 0 (mark 0)) :=
+    (fixedHoleYTail.map bundleInclusion.continuous).cast rfl (midMark_apply 0)
+  let τ := PathConnectedSpace.somePath (X := MidProduct) (mark 0) p
+  let η := basedLoop τ γ
+  have hF := (degree_basedLoop_map τ γ midFiberPhase).trans (hf.trans (midpointCandidate_degree_fiber 0).symm)
+  have hB := (degree_basedLoop_map τ γ (midBasePhase 0 (.inl rfl))).trans (hb.trans (midpointCandidate_degree_B 0).symm)
+  have hC := (degree_basedLoop_map τ γ (midBasePhase 1 (.inr rfl))).trans (hc.trans (midpointCandidate_degree_C 0).symm)
+  have h := stationaryProduct_same_class (midInCore 0) (markedFiber 0) β η (midpointCandidate 0)
+    (midFiber_homotopic _ _ hF) hB hC
+  dsimp only [η] at h
+  rw [path_map_basedLoop] at h
+  let k := τ.map (midInCore 0).continuous
+  have move := congrArg (fun g ↦ (ospaceHurewicz g).toAdd) (pathClass_eq
+    (basedLoop_nested_exterior β k (γ.map (midInCore 0).continuous)))
+  let pathToStart := PathConnectedSpace.somePath (X := MidProduct) (mark 0) (((1 : Circle), midpointRadius 0), midpointBase)
+  have hs := midpointTrack_apply 0 0
+  rw [Path.source, Path.source] at hs
+  let b := (β.trans (pathToStart.map (midInCore 0).continuous)).cast rfl hs.symm
+  exact (oLoopClass_based_independent α (β.trans k) _).trans
+    (move.symm.trans (h.trans ((midpointTrack_class 0 β b).symm.trans (stationaryMidpointY_tableOne b))))
+
+private theorem outerBasedLegB_class :
+    oLoopClass ((basedLoop fixedHoleZTail (loopBAt outerMeridianTop_notMem outerMeridianTop_halfTwist)).map
+      bundleInclusion.continuous) = oLoopClass oLoopB :=
+  coreClass_transport_square fixedHoleZTail _ loopB
+    (loopBAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
+      halfTwist_of_outer 1 (by simpa only [sub_zero] using (outerTail_twist_norms s).1)))
+
+private theorem outerBasedLegC_class :
+    oLoopClass ((basedLoop fixedHoleZTail (loopCAt outerMeridianTop_notMem outerMeridianTop_fullTwist)).map
+      bundleInclusion.continuous) = oLoopClass oLoopX5 :=
+  coreClass_transport_square fixedHoleZTail _ loopC
+    (loopCAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
+      fullTwist_of_outer 1 (outerTail_twist_norms s).2))
+
 /-- The actual stationary sector section at `z` gives row 9 of Table 1,
 with any basing into `O` (X l.525–535, 593). -/
 theorem stationaryMidpointZ_tableOne (α : Path oBase (stationaryMidpointStart 1)) :
@@ -458,18 +521,230 @@ theorem stationaryMidpointZ_tableOne (α : Path oBase (stationaryMidpointStart 1
   have hz : oLoopClass ((basedLoop fixedHoleZTail m).map bundleInclusion.continuous) = oLoopClass oLoopZ :=
     coreClass_of_bundle_homotopy (basedLoop_symm fixedHoleZTail (fibA enclosingCircle enclosingCircle_notMem wUL_mem))
   have hb : oLoopClass ((basedLoop fixedHoleZTail b).map bundleInclusion.continuous) = oLoopClass oLoopB :=
-    coreClass_transport_square fixedHoleZTail b loopB
-      (loopBAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
-        halfTwist_of_outer 1 (by simpa only [sub_zero] using (outerTail_twist_norms s).1)))
+    outerBasedLegB_class
   have hc : oLoopClass ((basedLoop fixedHoleZTail c).map bundleInclusion.continuous) = oLoopClass oLoopX5 :=
-    coreClass_transport_square fixedHoleZTail c loopC
-      (loopCAt_comm outerMeridianTail outerMeridianTail_notMem (fun s ↦
-        fullTwist_of_outer 1 (outerTail_twist_norms s).2))
+    outerBasedLegC_class
   change oLoopClass (basedLoop α (sectionLoop 1 0)) =
     oLoopClass (((basedLoop fixedHoleZTail m).trans
       ((basedLoop fixedHoleZTail b).trans (basedLoop fixedHoleZTail c)).symm).map bundleInclusion.continuous) at h
   rw [h, Path.map_trans, ← Path.map_symm, Path.map_trans, oLoopClass_trans, oLoopClass_symm, oLoopClass_trans,
     hz, hb, hc, tableOneCoreImages.2.2.2.2.2.2.2.2.1]
   simp [oLoopX9Candidate]
+
+open BarPantsCollar BarAttachment
+
+private abbrev OuterProduct := Circle × (MidRadius × BundleBasePants)
+
+private def outerProductInCore : C(OuterProduct, OSpace) :=
+  (midInCore 1).comp ⟨fun p ↦ ((p.1, p.2.1), p.2.2), by fun_prop⟩
+
+private def outerCollarPoint (p : Domain) : OuterProduct :=
+  (p.1, ⟨fiberSeamRadius p.2.1 p.2.2, fiberSeamRadius_pos p.2.1.property _,
+    by linarith [fiberSeamRadius_lt_bound p.2.1.property p.2.2, pantsTaper_lt_one p.2.1]⟩, p.2.1)
+
+private theorem outerCollarPoint_apply (p : Domain) :
+    outerProductInCore (outerCollarPoint p) = seamInCore barTwelveSeamPair 1 p := by
+  change seamTwoChart.symm (_, _) = seamTwoChart.symm (seamTwoParam p)
+  rw [seamTwoParam_apply]
+  apply congrArg seamTwoChart.symm
+  refine Prod.ext ?_ rfl
+  change ((fiberSeamRadius p.2.1 p.2.2 : ℂ) * (p.1 : ℂ))⁻¹ = _
+  simp [seamTwoCoord, mul_inv_rev, mul_comm]
+
+/-- Pointwise equal loops represent the same homology class with any basing paths. -/
+theorem basedClass_of_pointwise {x y : OSpace} (α : Path oBase x) (β : Path oBase y)
+    {γ : Path x x} {δ : Path y y} (h : ∀ t, γ t = δ t) :
+    oLoopClass (basedLoop α γ) = oLoopClass (basedLoop β δ) := by
+  have hxy := γ.source.symm.trans ((h 0).trans δ.source)
+  subst y
+  rw [show γ = δ from Path.ext (funext h)]
+  exact oLoopClass_based_independent _ _ _
+
+/-- Every positive circle fiber of the actual seam-2 collar represents row 2 of
+Table 1 in the core, with any path from the global basepoint (X l.571–595, 800–839). -/
+theorem seamTwo_regularFiber_tableOne (p : Domain) (α : Path oBase (seamInCore barTwelveSeamPair 1 p)) :
+    oLoopClass (basedLoop α ((circleFiberAt p).map (seamInCore barTwelveSeamPair 1).continuous)) =
+      tableOneImage 2 := by
+  let : PathConnectedSpace BundleBasePants := pantsPathConnected
+  let : PathConnectedSpace MidRadius := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Ioo (𝕜 := ℝ) (0 : ℝ) (1 / 5)).isPathConnected ⟨1 / 6, by norm_num⟩)
+  let ref : OuterProduct := ((markedFiber 1).1, (markedFiber 1).2, projectedBasepoint)
+  let τ : Path ref (outerCollarPoint p) := PathConnectedSpace.somePath _ _
+  let f := outerProductInCore
+  let β : Path oBase (f ref) :=
+    (fixedHoleZTail.map bundleInclusion.continuous).cast rfl (midMark_apply 1)
+  let m := (fibA enclosingCircle enclosingCircle_notMem wUL_mem).symm
+  have transport := congrArg (PathGroup.map f ref) (conjPath_circleFiberAt τ)
+  rw [PathGroup.map_conjPath, PathGroup.map_pathClass, PathGroup.map_pathClass] at transport
+  have basedTransport := congrArg (PathGroup.conjPath β) transport
+  rw [← PathGroup.conjPath_trans, PathGroup.conjPath_pathClass, PathGroup.conjPath_pathClass] at basedTransport
+  calc
+    _ = oLoopClass (basedLoop (β.trans (τ.map f.continuous))
+        ((circleFiberAt (outerCollarPoint p)).map f.continuous)) :=
+      basedClass_of_pointwise _ _ (fun t ↦ (outerCollarPoint_apply (circleFiberAt p t)).symm)
+    _ = oLoopClass (basedLoop β ((circleFiberAt ref).map f.continuous)) :=
+      congrArg (fun g ↦ (ospaceHurewicz g).toAdd) basedTransport
+    _ = oLoopClass (basedLoop (fixedHoleZTail.map bundleInclusion.continuous)
+        (m.map bundleInclusion.continuous)) := by
+      apply basedClass_of_pointwise
+      intro t
+      refine Eq.trans ?_ (midMeridian_apply 1 t)
+      change midInCore 1 ((Circle.expLoop t * (markedFiber 1).1, _), _) =
+        midInCore 1 (((markedFiber 1).1 * Circle.expLoop t, _), _)
+      rw [mul_comm]
+      rfl
+    _ = oLoopClass oLoopZ := by
+      rw [← path_map_basedLoop fixedHoleZTail m bundleInclusion]
+      exact coreClass_of_bundle_homotopy (basedLoop_symm fixedHoleZTail _)
+    _ = _ := tableOneCoreImages.2.2.1.symm
+
+private def outerCollarModel : C(Domain, MidProduct) where
+  toFun p := ((p.1, (outerCollarPoint p).2.1), p.2.1)
+  continuous_toFun := by
+    have hr : Continuous (fun p : Domain ↦ fiberSeamRadius p.2.1 p.2.2) := by
+      unfold fiberSeamRadius
+      exact (continuous_const.mul (contDiff_unitSigmoid.continuous.comp continuous_snd.snd)).mul
+        (contDiff_pantsTaper.continuous.comp (continuous_subtypeVal.comp continuous_snd.fst))
+    exact (continuous_fst.prodMk (hr.subtype_mk _)).prodMk continuous_snd.fst
+
+private abbrev outerLeg (r : Fin 3) := (legSectionLoop r).map outerCollarModel.continuous
+
+private theorem outerLeg_degree_B (r : Fin 3) :
+    Circle.degree ((outerLeg r).map (midBasePhase 0 (.inl rfl)).continuous) =
+      (![1, 0, -1] : Fin 3 → ℤ) r := by
+  refine (Circle.degree_congr _ (phaseLoop (PantsShear.legLoop r) (fun t ↦ (legLoop_mem r t).1)) ?_).trans
+    (degree_leg_zero r)
+  intro t
+  apply Circle.ext
+  change phase (PantsShear.legLoop r t - 0) = phase (PantsShear.legLoop r t)
+  rw [sub_zero]
+
+private theorem outerLeg_degree_C (r : Fin 3) :
+    Circle.degree ((outerLeg r).map (midBasePhase 1 (.inr rfl)).continuous) =
+      (![0, 1, -1] : Fin 3 → ℤ) r :=
+  (Circle.degree_congr _ (phaseLoop (subOneLoop (PantsShear.legLoop r))
+    (fun t ↦ sub_ne_zero.mpr (legLoop_mem r t).2)) (fun _ ↦ rfl)).trans (degree_leg_one r)
+
+private theorem outerLeg_class (r : Fin 3) (α : Path oBase (seamInCore barTwelveSeamPair 1 (legParamBase r)))
+    (δ : Path (mark 1) (mark 1)) (β : Path oBase (midInCore 1 (mark 1)))
+    (hf : Circle.degree (δ.map midFiberPhase.continuous) = 0)
+    (hb : Circle.degree (δ.map (midBasePhase 0 (.inl rfl)).continuous) = (![1, 0, -1] : Fin 3 → ℤ) r)
+    (hc : Circle.degree (δ.map (midBasePhase 1 (.inr rfl)).continuous) = (![0, 1, -1] : Fin 3 → ℤ) r) :
+    oLoopClass (basedLoop α ((legSectionLoop r).map (seamInCore barTwelveSeamPair 1).continuous)) =
+      oLoopClass (basedLoop β (δ.map (midInCore 1).continuous)) := by
+  let : PathConnectedSpace BundleBasePants := pantsPathConnected
+  let : PathConnectedSpace MidRadius := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Ioo (𝕜 := ℝ) (0 : ℝ) (1 / 5)).isPathConnected ⟨1 / 6, by norm_num⟩)
+  let τ : Path (mark 1) (outerCollarModel (legParamBase r)) := PathConnectedSpace.somePath _ _
+  let γ := basedLoop τ (outerLeg r)
+  have hF : Circle.degree (γ.map midFiberPhase.continuous) = Circle.degree (δ.map midFiberPhase.continuous) := by
+    rw [degree_basedLoop_map, hf]
+    exact Circle.degree_refl 1
+  have hB : Circle.degree (γ.map (midBasePhase 0 (.inl rfl)).continuous) = _ :=
+    (degree_basedLoop_map τ _ _).trans ((outerLeg_degree_B r).trans hb.symm)
+  have hC : Circle.degree (γ.map (midBasePhase 1 (.inr rfl)).continuous) = _ :=
+    (degree_basedLoop_map τ _ _).trans ((outerLeg_degree_C r).trans hc.symm)
+  have h := stationaryProduct_same_class (midInCore 1) (markedFiber 1) β γ δ (midFiber_homotopic _ _ hF) hB hC
+  dsimp only [γ] at h
+  rw [path_map_basedLoop τ (outerLeg r) (midInCore 1)] at h
+  refine Eq.trans (basedClass_of_pointwise α (β.trans (τ.map (midInCore 1).continuous))
+    (γ := (legSectionLoop r).map _) (δ := (outerLeg r).map (midInCore 1).continuous)
+    (fun t ↦ (outerCollarPoint_apply (legSectionLoop r t)).symm)) ?_
+  exact (congrArg (fun g ↦ (ospaceHurewicz g).toAdd) (pathClass_eq
+    (basedLoop_nested_exterior β (τ.map (midInCore 1).continuous) _).symm)).trans h
+
+private abbrev outerMarkTail : Path oBase (midInCore 1 (mark 1)) :=
+  (fixedHoleZTail.map bundleInclusion.continuous).cast rfl (midMark_apply 1)
+
+/-- The first seam-2 leg in the actual bar-12 collar represents the B section,
+row 4 of Table 1, for any basing into the core (X l.571–595, 800–839). -/
+theorem seamTwo_legB_tableOne (α : Path oBase (seamInCore barTwelveSeamPair 1 (legParamBase 0))) :
+    oLoopClass (basedLoop α ((legSectionLoop 0).map (seamInCore barTwelveSeamPair 1).continuous)) =
+      tableOneImage 4 := by
+  refine (outerLeg_class 0 α (midLegB 1) outerMarkTail (Circle.degree_refl _)
+    projectedLoopB_degree_B projectedLoopB_degree_C).trans ?_
+  have h := outerBasedLegB_class
+  rw [path_map_basedLoop] at h
+  exact (basedClass_of_pointwise _ _ (fun t ↦ midLegB_apply 1 t outerMeridianTop_halfTwist)).trans
+    (h.trans tableOneCoreImages.2.2.2.2.1.symm)
+
+/-- The second seam-2 leg in the actual bar-12 collar represents the C section,
+row 5 of Table 1, for any basing into the core (X l.571–595, 800–839). -/
+theorem seamTwo_legC_tableOne (α : Path oBase (seamInCore barTwelveSeamPair 1 (legParamBase 1))) :
+    oLoopClass (basedLoop α ((legSectionLoop 1).map (seamInCore barTwelveSeamPair 1).continuous)) =
+      tableOneImage 5 := by
+  refine (outerLeg_class 1 α (midLegC 1) outerMarkTail (Circle.degree_refl _)
+    projectedLoopC_degree_B projectedLoopC_degree_C).trans ?_
+  have h := outerBasedLegC_class
+  rw [path_map_basedLoop] at h
+  exact (basedClass_of_pointwise _ _ (fun t ↦ midLegC_apply 1 t outerMeridianTop_fullTwist)).trans
+    (h.trans tableOneCoreImages.2.2.2.2.2.1.symm)
+
+private def midpointExteriorFiber (u : Circle) : StationaryExteriorFiber :=
+  ⟨10 * ((u⁻¹ : Circle) : ℂ), by
+    have h := norm_sub_norm_le (10 * ((u⁻¹ : Circle) : ℂ)) (1 : ℂ)
+    rw [norm_mul, Circle.norm_coe, mul_one, norm_one] at h
+    rw [show ‖(10 : ℂ)‖ = 10 by norm_num] at h
+    linarith⟩
+
+private abbrev midpointExterior :=
+  (Circle.expLoop.map (f := midpointExteriorFiber) ((continuous_const.mul
+    ((continuous_subtypeVal : Continuous (fun u : Circle ↦ (u : ℂ))).comp
+      (continuous_inv : Continuous (Inv.inv : Circle → Circle)))).subtype_mk _)).prod midpointBasePath
+
+private theorem midpointExterior_apply (t : I) :
+    bundleInclusion (stationaryExteriorMap (midpointExterior t)) = sectionLoop 1 0 t := by
+  rw [← midpointTrack_apply 1]
+  have e : (midpointExterior t).1.val = (midCoord 1 (midpointTrack 1 t)).1 := by
+    change 10 * ((Circle.expLoop t)⁻¹ : Circle) = (((1 / 10 : ℝ) : ℂ) * (Circle.expLoop t : ℂ))⁻¹
+    rw [Circle.coe_inv, mul_inv_rev, mul_comm]
+    norm_num
+  have h : (midpointExterior t).2.val ∈ baseA ∪ baseB :=
+    baseA_union_baseB.symm ▸ (midpointExterior t).2.property
+  rcases h with ha | hb
+  · rw [stationaryExteriorMap_A _ ha, midInCore_A _ _ ha]
+    exact congrArg (fun z : ℂ ↦ bundleInclusion (ptA (z, (midpointExterior t).2.val))) e
+  · rw [stationaryExteriorMap_B _ hb, midInCore_B _ _ hb]
+    exact congrArg (fun z : ℂ ↦ bundleInclusion (ptB (z, (midpointExterior t).2.val))) e
+
+private theorem midpointExterior_degree :
+    Circle.degree (midpointExterior.map (stationaryExteriorPhase.continuous.comp continuous_fst)) = -1 := by
+  have h : Circle.degree (midpointExterior.map (stationaryExteriorPhase.continuous.comp continuous_fst)) =
+      Circle.degree Circle.expLoop.inv := by
+    apply Circle.degree_eq_of_norm_sub_lt _ _ (z := fun t ↦ (midpointExterior t).1.val - 1)
+      (w := fun t ↦ (midpointExterior t).1.val) (fun _ ↦ rfl)
+    · intro t
+      let u : Circle := (Circle.expLoop t)⁻¹
+      change (u : ℂ) = (10 * (u : ℂ)) / ↑‖10 * (u : ℂ)‖
+      rw [norm_mul, Circle.norm_coe, mul_one, show ‖(10 : ℂ)‖ = 10 by norm_num]
+      push_cast
+      ring
+    · intro t
+      change ‖10 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ) - 1 -
+        10 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ)‖ < ‖10 * (((Circle.expLoop t)⁻¹ : Circle) : ℂ)‖
+      rw [sub_right_comm, sub_self, norm_mul, Circle.norm_coe, mul_one]
+      norm_num
+  simpa [Circle.degree_inv] using h
+
+/-- An exterior product loop with three clockwise windings represents row 9, with
+arbitrary basing. The actual stationary midpoint supplies the reference loop. -/
+theorem exteriorLoop_tableOneNine {p : StationaryExteriorFiber × BundleBasePants} (γ : Path p p)
+    (α : Path oBase (bundleInclusion (stationaryExteriorMap p)))
+    (hf : Circle.degree (γ.map (stationaryExteriorPhase.continuous.comp continuous_fst)) = -1)
+    (hb : Circle.degree (γ.map ((basePuncturePhase 0 (.inl rfl)).continuous.comp continuous_snd)) = -1)
+    (hc : Circle.degree (γ.map ((basePuncturePhase 1 (.inr rfl)).continuous.comp continuous_snd)) = -1) :
+    oLoopClass (basedLoop α (γ.map (bundleInclusion.comp stationaryExteriorMap).continuous)) =
+      tableOneImage 9 := by
+  let : PathConnectedSpace BundleBasePants := BarAttachment.pantsPathConnected
+  let τ := PathConnectedSpace.somePath (X := StationaryExteriorFiber × BundleBasePants)
+    p (midpointExteriorFiber 1, midpointBase)
+  let β := α.trans (τ.map (bundleInclusion.comp stationaryExteriorMap).continuous)
+  have he := exteriorProduct_same_class_of_degrees γ midpointExterior α β
+    (hf.trans midpointExterior_degree.symm) (hb.trans (midpointTrack_degree_B 1).symm)
+    (hc.trans (midpointTrack_degree_C 1).symm)
+  have hs := midpointExterior_apply 0
+  rw [Path.source, Path.source] at hs
+  exact he.trans ((basedClass_of_pointwise β (β.cast rfl hs.symm) (midpointExterior_apply)).trans
+    (stationaryMidpointZ_tableOne _))
 
 end ExoticS4.KnotBar

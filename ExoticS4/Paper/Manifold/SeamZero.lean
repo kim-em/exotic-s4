@@ -293,18 +293,35 @@ theorem seamZeroBundleChart_symm_baseA (q : ℂ × ℂ) (ha : q.1 ∈ exchangedD
   rw [zero_symm_left hq, ← hc,
     ptA_of_mem (zeroBlockA.symm q).property]
 
+/-- The sheet root used by seam zero in the second slit block. -/
+noncomputable def seamZeroRootB : ℂ → ℂ := zeroRootB
+
+theorem seamZeroRootB_sq (w : ℂ) (hw : w ∈ baseB) : seamZeroRootB w ^ 2 = w :=
+  zeroRootB_sq w hw
+
+theorem continuousOn_seamZeroRootB : ContinuousOn seamZeroRootB baseB :=
+  contDiffOn_zeroRootB.continuousOn
+
+theorem seamZeroRootB_right {w : ℂ} (h : 1 / 2 < w.re) : seamZeroRootB w = Complex.sqrt w :=
+  ite_eq_right h.not_gt
+
+/-- Read the inverse seam zero coordinates throughout the second slit block. -/
+theorem seamZeroBundleChart_symm_baseB (q : ℂ × ℂ) (ha : q.1 ∈ exchangedDisk)
+    (hw : q.2 ^ 2 ∈ baseB) :
+    seamZeroBundleChart.symm q = ptB (exchangedCoordinatesInv seamZeroRootB q) := by
+  have hq : q ∈ zeroBlockB.target := by rw [zeroBlockB_target]; exact ⟨ha, hw⟩
+  have hc : ((zeroBlockB.symm q : blockB) : ℂ × ℂ) = exchangedCoordinatesInv zeroRootB q :=
+    (zeroAmbientB.subtypeRestr_symm_apply (inferInstance : Nonempty blockB) hq).trans
+      (exchangedChart_symm_apply zeroBaseB _ zeroBaseB_ne_zero zeroRootB_sq contDiffOn_zeroRootB q)
+  change seamZeroBundleChart.symm q = ptB (exchangedCoordinatesInv zeroRootB q)
+  rw [zero_symm_right hq, ← hc, ptB_of_mem (zeroBlockB.symm q).property]
+
 /-- Read the inverse seam 0 coordinates in the right second slit, including the C end. -/
 theorem seamZeroBundleChart_symm_baseB_right (q : ℂ × ℂ) (ha : q.1 ∈ exchangedDisk)
     (hw : q.2 ^ 2 ∈ baseB) (hr : 1 / 2 < (q.2 ^ 2).re) :
     seamZeroBundleChart.symm q = ptB (exchangedCoordinatesInv Complex.sqrt q) := by
-  have hq : q ∈ zeroBlockB.target := by rw [zeroBlockB_target]; exact ⟨ha, hw⟩
-  have hc : ((zeroBlockB.symm q : blockB) : ℂ × ℂ) = exchangedCoordinatesInv Complex.sqrt q :=
-    (zeroAmbientB.subtypeRestr_symm_apply (inferInstance : Nonempty blockB) hq).trans <|
-      (exchangedChart_symm_apply zeroBaseB _ zeroBaseB_ne_zero zeroRootB_sq
-        contDiffOn_zeroRootB q).trans
-        (by simp only [exchangedCoordinatesInv, zeroRootB, ite_eq_right hr.not_gt])
-  rw [zero_symm_right hq, ← hc,
-    ptB_of_mem (zeroBlockB.symm q).property]
+  rw [seamZeroBundleChart_symm_baseB q ha hw]
+  simp only [exchangedCoordinatesInv, seamZeroRootB_right hr]
 
 private theorem exchanged_to_six (r : ℂ → ℂ) (p : ℂ × ℂ) (ha : p.1 ^ 2 - 1 ∈ exchangedDisk)
     (hr : r p.2 ^ 2 = p.2) :

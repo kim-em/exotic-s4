@@ -288,7 +288,8 @@ theorem one_mem_seamZeroFillBase : (1 : ℂ) ∈ seamZeroFillBase := by
 private theorem fill_base_slit {p : ℂ × ℂ} (hp : p ∈ fillSet) : 1 + p.1 ∈ Complex.slitPlane :=
   Complex.mem_slitPlane_of_norm_lt_one (hp.1.trans (by norm_num))
 
-private theorem fillParameters_smooth : ContDiffOn ℝ ∞ seamZeroFillParameters fillSet := by
+/-- Smooth readout of the lifted coordinates on the entire filling block. -/
+theorem contDiffOn_seamZeroFillParameters : ContDiffOn ℝ ∞ seamZeroFillParameters fillSet := by
   have hsqrt : ContDiffOn ℝ ∞ Complex.sqrt Complex.slitPlane :=
     fun _ h ↦ (contDiffAt_halfTurnRoot h).contDiffWithinAt
   have hs : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ Complex.sqrt (1 + p.1)) fillSet :=
@@ -358,17 +359,17 @@ noncomputable def seamZeroFillChangeIn (N : TopologicalSpace.Opens ℂ) :
     exact hq⟩
   left_inv' p hp := fillChart_left p hp.2
   right_inv' := fillChart_right
-  open_source := fillParameters_smooth.continuousOn.isOpen_inter_preimage isOpen_fillSet
+  open_source := contDiffOn_seamZeroFillParameters.continuousOn.isOpen_inter_preimage isOpen_fillSet
     (isOpen_zeroFillTarget N)
   open_target := isOpen_zeroFillTarget N
-  continuousOn_toFun := fillParameters_smooth.continuousOn.mono inter_subset_left
+  continuousOn_toFun := contDiffOn_seamZeroFillParameters.continuousOn.mono inter_subset_left
   continuousOn_invFun := (fillCoordinates_smooth_on N).continuousOn
 
 /-- The actual fill-coordinate change is smooth in both directions. -/
 theorem seamZeroFillChangeIn_smooth (N : TopologicalSpace.Opens ℂ) :
     ContDiffOn ℝ ∞ (seamZeroFillChangeIn N) (seamZeroFillChangeIn N).source ∧
     ContDiffOn ℝ ∞ (seamZeroFillChangeIn N).symm (seamZeroFillChangeIn N).target :=
-  ⟨fillParameters_smooth.mono inter_subset_left,
+  ⟨contDiffOn_seamZeroFillParameters.mono inter_subset_left,
     fillCoordinates_smooth_on N⟩
 
 /-- The target retains exactly the points of the chosen coordinates in the actual fill block. -/

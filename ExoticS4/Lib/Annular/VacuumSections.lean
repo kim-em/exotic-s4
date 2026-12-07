@@ -85,7 +85,8 @@ def DefectRealization.vacuumUnit {C : DGCat k} {one : C.Obj}
     (D : DefectRealization C one) : D.vacuumSections 0 :=
   D.coordinates.restrictUnitIso.inv ≫ D.coordinates.arcRestriction.map D.defectUnit
 
-private theorem restrictedCofiberBound {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+/-- Forgetting rotation preserves the lower bound on the unit cofiber (X 4337–4338). -/
+theorem restrictedCofiberBound {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
     (R : RadialBoundary D) : (D.coordinates.arcRestriction.obj R.Dplus).IsGE 2 :=
   (isGE_iff _ _).mpr fun n hn =>
     (D.coordinates.forgetGrading.map_isZero ((isGE_iff _ _).mp R.cofiberBound n hn)).of_iso
@@ -94,9 +95,9 @@ private theorem restrictedCofiberBound {C : DGCat k} {one : C.Obj} {D : DefectRe
 /-- All derived sections of the unit cofiber vanish after restriction to the
 arc group. Below degree two this follows from the lower bound. In higher degrees
 use the marked empty cut and Lemma 7.9 on the unit triangle (X 4923–4926). -/
-theorem RadialBoundary.cofiber_vacuum_vanishes [CharZero k] {C : DGCat k} {one : C.Obj}
+theorem RadialBoundary.cofiber_vacuum_vanishes_at [CharZero k] {C : DGCat k} {one : C.Obj}
     {D : DefectRealization C one} (R : RadialBoundary D)
-    (vacuum : ∀ n : ℤ, n ≠ 0 → Subsingleton (D.vacuumSections n)) (n : ℤ) :
+    (n : ℤ) (vacuum : 2 ≤ n → Subsingleton (D.vacuumSections n)) :
     Subsingleton ((singleFunctor (ComoduleCat k (ArcGroup.PGL2Arc k)) n).obj
       (vacuumScalar k (ArcGroup.PGL2Arc k)) ⟶ D.coordinates.arcRestriction.obj R.Dplus) := by
   by_cases hn : n < 2
@@ -118,19 +119,29 @@ theorem RadialBoundary.cofiber_vacuum_vanishes [CharZero k] {C : DGCat k} {one :
       ).injective.subsingleton
   exact subsingleton_of_forall_eq 0 fun f => by
     obtain ⟨g, rfl⟩ := S.coyoneda_exact₃ hS f (last.elim _ _)
-    rw [(vacuum n (by omega)).elim g 0, zero_comp]
+    rw [(vacuum (by omega)).elim g 0, zero_comp]
+
+/-- All derived sections of the unit cofiber vanish after restriction to the
+arc group. Below degree two this follows from the lower bound. In higher degrees
+use the marked empty cut and Lemma 7.9 on the unit triangle (X 4923–4926). -/
+theorem RadialBoundary.cofiber_vacuum_vanishes [CharZero k] {C : DGCat k} {one : C.Obj}
+    {D : DefectRealization C one} (R : RadialBoundary D)
+    (vacuum : ∀ n : ℤ, n ≠ 0 → Subsingleton (D.vacuumSections n)) (n : ℤ) :
+    Subsingleton ((singleFunctor (ComoduleCat k (ArcGroup.PGL2Arc k)) n).obj
+      (vacuumScalar k (ArcGroup.PGL2Arc k)) ⟶ D.coordinates.arcRestriction.obj R.Dplus) :=
+  R.cofiber_vacuum_vanishes_at n fun hn => vacuum n (by omega)
 
 /-- At the bottom degree, the vanishing of derived sections gives the
 fixed-vector assertion of Theorem 7.1 on the original defect (X 4925–4926). -/
-theorem RadialBoundary.invariants_of_vacuum [CharZero k] {C : DGCat k} {one : C.Obj}
+theorem RadialBoundary.invariants_of_vacuum_two [CharZero k] {C : DGCat k} {one : C.Obj}
     {D : DefectRealization C one} (R : RadialBoundary D)
-    (vacuum : ∀ n : ℤ, n ≠ 0 → Subsingleton (D.vacuumSections n)) :
+    (vacuum : Subsingleton (D.vacuumSections 2)) :
     D.InvariantsVanish := by
   let B := D.coordinates
   let F := B.arcRestriction
   let U := vacuumScalar k (ArcGroup.PGL2Arc k)
   have := restrictedCofiberBound R
-  have cone := R.cofiber_vacuum_vanishes vacuum 2
+  have cone := R.cofiber_vacuum_vanishes_at 2 (fun _ => vacuum)
   let η := B.forgetGrading.mapDerivedCategoryCompHomologyFunctorIso
   let c := ((η 2).app R.Dplus).symm
   let d := B.forgetGrading.mapIso R.degreeTwoIso
@@ -142,5 +153,13 @@ theorem RadialBoundary.invariants_of_vacuum [CharZero k] {C : DGCat k} {one : C.
     ⟨fun x y => eqv.injective (cone.elim _ _)⟩
   exact fun v hv => congrArg Subtype.val (Subsingleton.elim
     (⟨v, hv⟩ : Comodule.fixedSubcomodule k (ArcGroup.PGL2Arc k) M) 0)
+
+/-- At the bottom degree, the vanishing of derived sections gives the
+fixed-vector assertion of Theorem 7.1 on the original defect (X 4925–4926). -/
+theorem RadialBoundary.invariants_of_vacuum [CharZero k] {C : DGCat k} {one : C.Obj}
+    {D : DefectRealization C one} (R : RadialBoundary D)
+    (vacuum : ∀ n : ℤ, n ≠ 0 → Subsingleton (D.vacuumSections n)) :
+    D.InvariantsVanish :=
+  R.invariants_of_vacuum_two (vacuum 2 (by decide))
 
 end ExoticS4.Annular

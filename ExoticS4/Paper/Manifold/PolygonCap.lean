@@ -380,4 +380,18 @@ theorem disjoint_innerCaps (i j : Fin 4) (hij : i ≠ j) :
 
 end FourCaps
 
+/-- Every point of a cap's annulus is identified with its original marked
+exterior point, including after the other three attachments (X l.705–712). -/
+theorem includeCap_eq_exterior {W : Type} [TopologicalSpace W] [Nonempty W]
+    (C : Fin 4 → Collar W) (j : Fin 4) {p : Cap} (hp : p ∈ annulus) :
+    includeCap C j p = includeExterior C ((C j).chart.symm p) := by
+  fin_cases j
+  · exact congrArg (OpenGlue.inl (fourthCollar C).chart ∘ OpenGlue.inl (thirdCollar C).chart ∘
+      OpenGlue.inl (secondCollar C).chart) (OpenGlue.inr_eq_inl ((C 0).chart_target.symm ▸ hp))
+  · exact congrArg (OpenGlue.inl (fourthCollar C).chart ∘ OpenGlue.inl (thirdCollar C).chart)
+      (OpenGlue.inr_eq_inl ((secondCollar C).chart_target.symm ▸ hp))
+  · exact congrArg (OpenGlue.inl (fourthCollar C).chart)
+      (OpenGlue.inr_eq_inl ((thirdCollar C).chart_target.symm ▸ hp))
+  · exact OpenGlue.inr_eq_inl ((fourthCollar C).chart_target.symm ▸ hp)
+
 end ExoticS4.KnotBar.PolygonCap

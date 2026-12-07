@@ -6,7 +6,7 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
-public import ExoticS4.Lib.Gluing.CutGeometry
+public import ExoticS4.Lib.Gluing.ExteriorSubstitution
 public import ExoticS4.Lib.Lasagna.Reindex
 public import ExoticS4.Lib.Lasagna.SignedInputs
 public import Mathlib.Algebra.DirectSum.Decomposition
@@ -64,13 +64,20 @@ theorem Filling.torusPairs_isPositive (H : FramedLink → Type) {X : ClosedSmoot
 (F l.231-236, 313-376), with its objects coming from actual links.
 
 * `generate`: Theorem F:1.1(1), "Actual tangles generate `C(M; p)`" (F l.243). -/
-structure FaceTheory (k : Type) [Field k] {X : ClosedSmooth4}
+structure GeneratedFace (k : Type) [Field k] {X : ClosedSmooth4}
     (o : X.Orientation) (cut : Cut X) (T : ThomModel) where
   /-- The category `C(M; ∅)`. -/
   C : DGCat k
   /-- The object of an actual lifted link in the oriented cut. -/
   obj : CutTangle cut T → C.Obj
   generate : C.Generates (Set.range obj)
+
+/-- Closed cutting-face data with the exterior substitution of F 354–374.
+The same placement reads the actual links and their opened disk coefficients. -/
+structure FaceTheory (k : Type) [Field k] {X : ClosedSmooth4}
+    (o : X.Orientation) (cut : Cut X) (T : ThomModel) extends GeneratedFace k o cut T where
+  /-- Coherent disk-to-face evaluation in the supplied exterior diagram. -/
+  substitution : FaceExteriorSubstitution o cut T C obj
 
 namespace FaceTheory
 
@@ -482,8 +489,8 @@ open scoped TensorProduct in
 /-- The signed ball operation on the fixed disk theory (F l.1205–1212, 1272–1302).
 The operations take unlabelled geometric balls. A change of order on homogeneous inputs
 acts by the Koszul sign of their actual disk degrees. -/
-structure DiskBallEvaluator [Field k] {T : Gl2DiskTheory k}
-    (U : CoherentDiskAlgebra k T) extends ClosedDiskMovies T where
+structure DiskTurnBallReadings [Field k] {T : Gl2DiskTheory k}
+    (turn : ∀ m, DGCat.DGFunctor (T.disk m) (T.disk m)) extends ClosedDiskMovies T where
   /-- Rounded boundary of a pair of matching generators. -/
   round : ∀ {m}, Matching m → Matching m → FramedLink
   /-- The standard one-arc closure is the equatorial blue unknot in the chosen chart. -/
@@ -502,10 +509,10 @@ structure DiskBallEvaluator [Field k] {T : Gl2DiskTheory k}
       (signed.linkComplex (round a b)).Hdeg h (q + roundShift a b)
   /-- Bending after the disk turn uses the same rounded boundary chart. -/
   turnedBend : ∀ {m} (a b : Matching m),
-    ((T.disk m).Hom ((U.turn m).obj (T.web a)) ((U.turn m).obj (T.web b))).H ≃ₗ[k]
+    ((T.disk m).Hom ((turn m).obj (T.web a)) ((turn m).obj (T.web b))).H ≃ₗ[k]
       signed.linkHomology (round a b)
   turn_eq : ∀ {m} (a b : Matching m) x,
-    turnedBend a b (((U.turn m).map (T.web a) (T.web b)).mapH x) = bend a b x
+    turnedBend a b (((turn m).map (T.web a) (T.web b)).mapH x) = bend a b x
   /-- Unit and dot degrees in the bent one-arc Hom, before the framing shift. -/
   oneArcParts : let C := (T.disk 1).Hom (T.web Matching.oneArc) (T.web Matching.oneArc)
     (C.Hdeg 0 0 × C.Hdeg 0 2) ≃ₗ[k] C.H
@@ -520,6 +527,12 @@ structure DiskBallEvaluator [Field k] {T : Gl2DiskTheory k}
     toClosedDiskMovies.op (B.reindex e) (⨂ₜ[k] j, v (e j)) =
       ((Lasagna.SignedInputs.sign h (Equiv.refl _) e : ℤ) : k) •
         toClosedDiskMovies.op B (⨂ₜ[k] i, v i)
+
+/-- The signed ball readings at an assembled disk turn (F 1272–1302,
+1539–1545). Their matching square can be evaluated before proving full
+faithfulness on arbitrary perfect objects. -/
+structure DiskBallEvaluator [Field k] {T : Gl2DiskTheory k}
+    (U : CoherentDiskAlgebra k T) extends DiskTurnBallReadings U.turn
 
 open scoped TensorProduct in
 /-- The marking of ordinary lasagna by the signed disk evaluator (F l.1294–1302).

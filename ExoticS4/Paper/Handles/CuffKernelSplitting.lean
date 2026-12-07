@@ -78,7 +78,8 @@ def cuffMatrixJetPair (n : ℕ) (a b : Arc) : Subgroup (WithConv (J n →ₐ[k] 
   Subgroup.closure {cuffMatrixJetPoint n (projectiveJet k n a),
     cuffMatrixJetPoint n (projectiveJet k n b)}
 
-private theorem cuffMatrixJetPair_eq (n : ℕ) (a b : Arc) :
+/-- The matrix cuff pair gives the represented subgroup obtained by jet projection. -/
+theorem cuffMatrixJetPair_eq (n : ℕ) (a b : Arc) :
     cuffMatrixJetPair n a b = Subgroup.closure
       {jetProjection k H k n (projectiveMatrixPoint k _ a),
        jetProjection k H k n (projectiveMatrixPoint k _ b)} := by

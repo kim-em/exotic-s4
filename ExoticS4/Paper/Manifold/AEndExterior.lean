@@ -114,6 +114,22 @@ private theorem aEndInverse_coords_B (p : aEndModelRegion) (h : p.val.2 ∈ base
     ((aEndBlockBChart_target _ _).mpr ⟨p.property, h⟩)).trans ?_
   exact aEndSecondCoordinates_symm _ ((aEndSecondCoordinates_target _ _).mpr ⟨p.property.1, h⟩)
 
+/-- The native first-slit representative of the inverse A-end model chart. -/
+theorem aEndModelInBundle_firstSector (p : aEndModelRegion) (h : p.val.2 ∈ baseA) :
+    aEndModelInBundle p = ptA
+      (aEndFirstSector aEndFramedIsotopy p.val.2 (1 + p.val.1 * aEndLeftRoot p.val.2), p.val.2) := by
+  have he := aEndInverse_coords_A p h
+  rw [aEndInverse_A p h, ptA_of_mem (he ▸ ((aEndBlockAChart aEndFramedIsotopy).symm p).property)]
+  exact congrArg (OpenGlue.inl bundleGlue) (Subtype.ext he)
+
+/-- The native second-slit representative of the inverse A-end model chart. -/
+theorem aEndModelInBundle_secondSector (p : aEndModelRegion) (h : p.val.2 ∈ baseB) :
+    aEndModelInBundle p = ptB
+      (aEndSecondSector aEndFramedIsotopy p.val.2 (1 + p.val.1 * aEndSecondRoot p.val.2), p.val.2) := by
+  have he := aEndInverse_coords_B p h
+  rw [aEndInverse_B p h, ptB_of_mem (he ▸ ((aEndBlockBChart aEndFramedIsotopy).symm p).property)]
+  exact congrArg (OpenGlue.inr bundleGlue) (Subtype.ext he)
+
 private theorem aEndModel_base_mem (p : aEndModelRegion) : p.val.2 ∈ PantsShear.pants := by
   have hp := p.property.1
   exact ⟨fun e ↦ by norm_num [e] at hp, fun e ↦ by norm_num [e] at hp⟩
@@ -173,7 +189,8 @@ private theorem aEndExteriorRaw_B {R : ℝ} (p : AEndFarModel R)
 def aEndExteriorRotation (w : ℂ) : ℂ :=
   Complex.exp (-((aEndAngle (Real.smoothTransition (aEndClock w)) : ℂ) * Complex.I))
 
-private theorem aEndExteriorRotation_pos_real {w : ℂ} (hi : w.im = 0) (hr : 0 < w.re) :
+/-- The exterior framing rotation is trivial on the positive real base ray. -/
+theorem aEndExteriorRotation_pos_real {w : ℂ} (hi : w.im = 0) (hr : 0 < w.re) :
     aEndExteriorRotation w = 1 := by
   have hw : w = (w.re : ℂ) := by
     apply Complex.ext
