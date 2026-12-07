@@ -416,6 +416,16 @@ These values follow from F's formulas and agree with independent expectations.
   evaluation of the four-sphere, a further bar construction over them, is infinite
   dimensional, consistently with the operation of degree `(2,2)` in F 105–107.
 
+* Surgery on the loop `d` times the generator of `S^1 × S^3` (Theorem F 6.1 with `r = 1`):
+  F gives cohomology of dimension `d` spanned by powers of the dotted meridian sphere `t`
+  with `t^d = 1`. The relation can be checked in the ordinary module by hand. The `d`
+  parallel meridian spheres bound a copy of `S^3` with `d` balls removed. Tube all but one
+  of them together inside that region. The result cobounds `S^2 × I` with the last sphere,
+  and a tube across `S^2 × I` gives a sphere bounding a ball, whose one-dot value is 1. Neck
+  cutting expresses a dotted tube as a sum of two terms, and every term with two dots on one
+  sphere vanishes, so the product of the `d` dotted spheres is the vacuum. This is outside
+  Section 2 and is recorded as a test of the theory that Sections 1 and 2 feed.
+
 ## Residual risk
 
 1. Lemma 2.1 is a sketch of a theorem of a known type. A failure here would be a failure of
