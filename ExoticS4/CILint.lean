@@ -1991,6 +1991,7 @@ import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
+import ExoticS4.Spikes.SeedDifferential
 import ExoticS4.Spikes.SelectedCompanionOrbitUnits
 import ExoticS4.Spikes.SelectedDetectionLinks
 import ExoticS4.Spikes.SelectedLinkOrbitUnits
