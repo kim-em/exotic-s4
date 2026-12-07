@@ -81,7 +81,9 @@ def cutEndDifference (u : (a.hom a).cocycles) (v : (b.hom b).cocycles) :
     Module.End k (a.hom b).V :=
   (D).compL a.obj b.obj b.obj v.val - ((D).compL a.obj a.obj b.obj).flip u.val
 
-private theorem cutEndDifference_comm (u : (a.hom a).cocycles) (v : (b.hom b).cocycles)
+/-- The marked end difference commutes with the bar differential for an even target
+cycle (F 2748–2754). -/
+theorem cutEndDifference_comm (u : (a.hom a).cocycles) (v : (b.hom b).cocycles)
     (hv : (b.hom b).sgn v.val = v.val) (x : (a.hom b).V) :
     a.cutEndDifference b u v ((a.hom b).d x) = (a.hom b).d (a.cutEndDifference b u v x) := by
   have du : ((D).Hom a.obj a.obj).d u.val = 0 := u.property

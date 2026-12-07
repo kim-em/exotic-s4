@@ -73,7 +73,9 @@ theorem barFortyFiveToTwoHandleBars_injective :
   · exact (cross _ _ h.symm).symm
   · exact congrArg (OpenGlue.inr e) (OpenGlue.inr_injective h)
 
-private theorem restrict_comp {X Y G : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Group G]
+/-- Restriction of a based homomorphism along two inclusions agrees with
+restriction along their composite, using its equality at the core basepoint. -/
+theorem PathGroup.restrict_core_comp_of_eq {X Y G : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Group G]
     (c : C(OSpace, X)) (f : C(X, Y)) (g : C(OSpace, Y)) (h : f.comp c = g) (φ : PathGroup Y (g oBase) →* G) :
     (φ.comp (PathGroup.mapOfEq f (congrArg (fun k : C(OSpace, Y) ↦ k oBase) h))).comp (PathGroup.map c oBase) =
       φ.comp (PathGroup.map g oBase) := by
@@ -107,8 +109,8 @@ theorem twoHandleBars_transportStages {G : Type*} [Group G]
   have eq₄₅ : f₄₅.comp c₄₅ = g := barFortyFiveToTwoHandleBars_comp_core _ _ _ _ _ _
   let φ₁ := φ.comp (PathGroup.mapOfEq f₁₂ (x := c₁₂ oBase) (y := g oBase) rfl)
   let φ₂ := φ.comp (PathGroup.mapOfEq f₄₅ (x := c₄₅ oBase) (congrArg (fun k ↦ DFunLike.coe k oBase) eq₄₅))
-  have e₁₂ : φ₁.comp (PathGroup.map c₁₂ oBase) = i := restrict_comp c₁₂ f₁₂ g rfl φ
-  have e₄₅ : φ₂.comp (PathGroup.map c₄₅ oBase) = i := restrict_comp c₄₅ f₄₅ g eq₄₅ φ
+  have e₁₂ : φ₁.comp (PathGroup.map c₁₂ oBase) = i := PathGroup.restrict_core_comp_of_eq c₁₂ f₁₂ g rfl φ
+  have e₄₅ : φ₂.comp (PathGroup.map c₄₅ oBase) = i := PathGroup.restrict_core_comp_of_eq c₄₅ f₄₅ g eq₄₅ φ
   have h₁ := barTwelve_globalTransport H₁₂ a₁₂ b₁₂ h₁₂ φ₁
   have h₂ := roundedBar_globalTransport a₄₅ b₄₅ h₄₅ φ₂
   dsimp only at h₁ h₂

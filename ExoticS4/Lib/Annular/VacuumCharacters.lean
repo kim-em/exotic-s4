@@ -89,20 +89,28 @@ def GradedArcCoordinates.vacuumLift (n q : ℤ) : B.Compact :=
   letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
   B.finiteSingle (ComoduleCat.of k B.coordinate k) (inferInstanceAs (Module.Finite k k)) n
 
+/-- The graded scalar with its actual rotation coaction (X 4345–4353). -/
+abbrev GradedArcCoordinates.characterLine (q : ℤ) : B.Rep :=
+  letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
+  ComoduleCat.of k B.coordinate k
+
+/-- The identity of the underlying field marks the restricted rotation line
+before passing to complexes (X 4345–4353). -/
+def GradedArcCoordinates.restrictCharacter (q : ℤ) :
+    B.forgetGrading.obj (B.characterLine q) ≅ vacuumScalar k (ArcGroup.PGL2Arc k) :=
+  ComoduleCat.isoOfLinearEquiv k _ (LinearEquiv.refl k k) (by
+    apply LinearMap.ext_ring
+    change TensorProduct.map LinearMap.id LinearMap.id (TensorProduct.map LinearMap.id
+      B.restrict.hom.toCoalgHom.toLinearMap ((1 : k) ⊗ₜ[k] (B.vacuumCharacter q).val)) =
+        (1 : k) ⊗ₜ[k] 1
+    simp [B.restrict_vacuumCharacter q])
+
 /-- Restriction to the arcs canonically marks each rotation-character lift. -/
 def GradedArcCoordinates.vacuumLiftMark (n q : ℤ) :
     (singleFunctor _ n).obj (vacuumScalar k (ArcGroup.PGL2Arc k)) ≅
-      B.arcRestriction.obj (B.vacuumLift n q).obj := by
-  letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
-  let V := ComoduleCat.of k B.coordinate k
-  symm
-  refine (B.forgetGrading.mapDerivedCategorySingleFunctor n).app V ≪≫
-    (singleFunctor _ n).mapIso (ComoduleCat.isoOfLinearEquiv k _ (LinearEquiv.refl k k) ?_)
-  apply LinearMap.ext_ring
-  change TensorProduct.map _ LinearMap.id (TensorProduct.map LinearMap.id
-    B.restrict.hom.toCoalgHom.toLinearMap ((1 : k) ⊗ₜ[k] (B.vacuumCharacter q).val)) =
-      (1 : k) ⊗ₜ[k] 1
-  simp [B.restrict_vacuumCharacter q]
+      B.arcRestriction.obj (B.vacuumLift n q).obj :=
+  (((B.forgetGrading.mapDerivedCategorySingleFunctor n).app (B.characterLine q)) ≪≫
+    (singleFunctor _ n).mapIso (B.restrictCharacter q)).symm
 
 /-- For the canonical characters, the remaining rational input is generation
 by the restricted homogeneous maps. The second input places their geometric

@@ -66,7 +66,8 @@ private theorem matchedLeft_basing
   change PathGroup.conjPath (bCableNodeApproach.cast rfl h) (PathGroup.map _ _ _) = _
   rw [PathGroup.map_pathClass, conjPath_cast_target, he, PathGroup.map_pathClass]
 
-private theorem matchedBNodeLoop_left_basing :
+/-- The B-node marking in the common section reads the global B loop on the left. -/
+theorem matchedBNodeLoop_left_basing :
     PathGroup.conjPath matchedBLeftApproach
       (PathGroup.map (leftCoreSlice matchedEndCollars matchedBNode.2) matchedBNode.1
         (pathClass matchedBNodeLoop)) = pathClass oLoopB :=
