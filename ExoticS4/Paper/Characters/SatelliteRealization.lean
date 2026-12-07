@@ -1,4 +1,4 @@
-import ExoticS4.Lib.Algebra.PeripheralTrace
+import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Paper.Manifold.SatelliteGroup
 
 /-!
@@ -14,7 +14,9 @@ namespace ExoticS4.Characters.SatelliteRealization
 
 open Matrix SL2 PeripheralTrace KnotBar.Satellite
 
-variable {K : Type*} [Field K]
+section Basis
+
+variable {K : Type*} [CommRing K]
 
 local notation "Mat" => Matrix (Fin 2) (Fin 2) K
 local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2) K
@@ -44,6 +46,43 @@ private theorem eq_changeBasis_of_intertwines (C : Matˣ) (g h : SL₂)
   rw [← hc, mul_assoc]
   simp
 
+end Basis
+
+section Integral
+
+variable {K : Type*} [CommRing K] [IsLocalRing K]
+local notation "Mat" => Matrix (Fin 2) (Fin 2) K
+local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2) K
+
+/-- Matching three peripheral traces suffices to glue the representations of the
+link and companion groups. The distinguished regular element is the longitude
+of the crossing circle, identified with the meridian of the companion. -/
+theorem exists_integral_satellite_rep {L T : Type*} [Group L] [Group T]
+    (mJ lJ : L) (mT lT : T) (hJ : Commute mJ lJ) (hT : Commute lT mT)
+    (ρ : L →* SL₂) (σ : T →* SL₂)
+    (hm : tr (ρ lJ) = tr (σ mT)) (hl : tr (ρ mJ) = tr (σ lT))
+    (hp : tr (ρ (lJ * mJ)) = tr (σ (mT * lT))) (hreg : IsUnit (tr (ρ lJ) ^ 2 - 4)) :
+    ∃ (R : GroupOf mJ lJ mT lT →* SL₂) (C : Matˣ),
+      (∀ x, R (link mJ lJ mT lT x) = ρ x) ∧
+      ∀ y, R (companion mJ lJ mT lT y) = changeBasis C (σ y) := by
+  obtain ⟨C, hC⟩ := exists_integral_meridian_intertwiner (ρ lJ) (σ mT) hm hreg
+  have hg (g h : SL₂) (c : Commute g h) : Commute (g : Mat) (h : Mat) :=
+    congrArg (fun x : SL₂ => (x : Mat)) c.eq
+  have hC' := intertwines_of_trace_pairings_of_unit (ρ lJ) (σ mT) (ρ mJ) (σ lT) (C : Mat) hm
+    hreg hC (hg _ _ (hJ.map ρ)) (hg _ _ (hT.map σ)) hl
+    (by simpa only [map_mul, tr, SpecialLinearGroup.coe_mul] using hp)
+  let σ' := (changeBasis C).comp σ
+  have hm' : ρ lJ = σ' mT := eq_changeBasis_of_intertwines C _ _ hC
+  have hl' : ρ mJ = σ' lT := eq_changeBasis_of_intertwines C _ _ hC'
+  exact ⟨lift mJ lJ mT lT ρ σ' hl' hm', C,
+    lift_link mJ lJ mT lT ρ σ' hl' hm', lift_companion mJ lJ mT lT ρ σ' hl' hm'⟩
+
+end Integral
+
+variable {K : Type*} [Field K]
+local notation "Mat" => Matrix (Fin 2) (Fin 2) K
+local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2) K
+
 /-- Matching three peripheral traces suffices to glue the representations of the
 link and companion groups. The distinguished regular element is the longitude
 of the crossing circle, identified with the meridian of the companion. -/
@@ -54,18 +93,9 @@ theorem exists_satellite_rep {L T : Type*} [Group L] [Group T]
     (hp : tr (ρ (lJ * mJ)) = tr (σ (mT * lT))) (hreg : tr (ρ lJ) ^ 2 ≠ 4) :
     ∃ (R : GroupOf mJ lJ mT lT →* SL₂) (C : Matˣ),
       (∀ x, R (link mJ lJ mT lT x) = ρ x) ∧
-      ∀ y, R (companion mJ lJ mT lT y) = changeBasis C (σ y) := by
-  obtain ⟨C, hC⟩ := exists_meridian_intertwiner (ρ lJ) (σ mT) hm hreg
-  have hg (g h : SL₂) (c : Commute g h) : Commute (g : Mat) (h : Mat) :=
-    congrArg (fun x : SL₂ => (x : Mat)) c.eq
-  have hC' := intertwines_of_trace_pairings (ρ lJ) (σ mT) (ρ mJ) (σ lT) (C : Mat) hm
-    hreg hC (hg _ _ (hJ.map ρ)) (hg _ _ (hT.map σ)) hl
-    (by simpa only [map_mul, tr, SpecialLinearGroup.coe_mul] using hp)
-  let σ' := (changeBasis C).comp σ
-  have hm' : ρ lJ = σ' mT := eq_changeBasis_of_intertwines C _ _ hC
-  have hl' : ρ mJ = σ' lT := eq_changeBasis_of_intertwines C _ _ hC'
-  exact ⟨lift mJ lJ mT lT ρ σ' hl' hm', C,
-    lift_link mJ lJ mT lT ρ σ' hl' hm', lift_companion mJ lJ mT lT ρ σ' hl' hm'⟩
+      ∀ y, R (companion mJ lJ mT lT y) = changeBasis C (σ y) :=
+  exists_integral_satellite_rep mJ lJ mT lT hJ hT ρ σ hm hl hp
+    (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hreg))
 
 /-- Attach the free pair along `ab = μ` by one further change of basis.
 The knot-side representation is preserved on every element, and the free-side
