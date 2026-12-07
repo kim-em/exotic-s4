@@ -113,8 +113,9 @@ theorem exists_cubicLateral_double_slope (f : V → V) (hf : ContDiff ℝ ∞ f)
   have left : fderiv ℝ G 0 (1, 0) = K + a := by
     have h := dg.hasFDerivAt.comp_hasDerivAt 0
       ((hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const 0 (0 : V)))
-    exact h.unique (by simpa [G, Pi.add_def, Function.comp_def, Function.id_def] using
-      line.add ((hasDerivAt_id (0 : ℝ)).smul_const a))
+    apply h.unique
+    simpa [G, Pi.add_def, Function.comp_def, Function.id_def] using
+      (line.add ((hasDerivAt_id (0 : ℝ)).smul_const a))
   have eqD : fderiv ℝ G 0 (1, deriv ψ 0) = 0 :=
     raw.unique ((hasDerivAt_const 0 (0 : V)).congr_of_eventuallyEq sol)
   have rD : fderiv ℝ G 0 (0, deriv ψ 0) = L (deriv ψ 0) := DFunLike.congr_fun right _
