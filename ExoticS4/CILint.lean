@@ -862,9 +862,11 @@ import ExoticS4.Lib.HomotopySphere.SingularChains.Subcomplex
 import ExoticS4.Lib.HomotopySphere.SingularChains.Subdivision
 import ExoticS4.Lib.HomotopySphere.SingularChains.Support
 import ExoticS4.Lib.HomotopySphere.SingularChains.UniversalChains
+import ExoticS4.Lib.HomotopySphere.VanKampen.BasedSubdivision
 import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
 import ExoticS4.Lib.HomotopySphere.VanKampen.Paths
 import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterBasis
+import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterQuotient
 import ExoticS4.Lib.HomotopySphere.VanKampen.StarCover
 import ExoticS4.Lib.HomotopySphere.VanKampen.Subdivision
 import ExoticS4.Lib.HomotopySphere.VanKampen.SubspacePaths
@@ -1652,6 +1654,7 @@ import ExoticS4.Paper.Manifold.OSpaceBundleRel
 import ExoticS4.Paper.Manifold.OSpaceGeneration
 import ExoticS4.Paper.Manifold.OSpaceVanKampen
 import ExoticS4.Paper.Manifold.OpenGlue
+import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import ExoticS4.Paper.Manifold.OpenGlueStarCover
 import ExoticS4.Paper.Manifold.OpenGlueVanKampen
@@ -1756,6 +1759,7 @@ import ExoticS4.Paper.Manifold.SeamZeroFilling
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
+import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
