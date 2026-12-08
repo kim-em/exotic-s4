@@ -159,3 +159,20 @@ Verified facts from that run (kept for the record; nothing landed):
 - One `rw [map_smul]` remained unsolved at the time the work was abandoned.
 
 No Lean file from that effort was committed; the merged upstream proof subsumes it.
+
+## 2026-12-08 — corner-rounding helper landed upstream; fork-only delta is DiffTop.lean
+
+- Upstream `main` merged our PR #1318 (`b6925ba`, merged 2026-12-08T05:44:55Z by kim-em):
+  `cornerModel`, `contDiff_cornerModel`, `cornerModel_eq_abs`, and the `DiffTopTangent.lean`
+  obstruction note are now upstream. Fork `main` is merged with `upstream/main` (`bb22d67`).
+- The fork's remaining unmerged delta vs upstream is now exactly two files:
+  `ExoticS4/External/DiffTop.lean` (the `exists_ambientCollar_of_neat` split, 58 lines)
+  and this log. Both were deliberately left out of PR #1318 because they introduce a new
+  `sorry`-backed admission rather than discharging one. If upstream wants them, they can be
+  upstreamed, but the admission split is a judgement call for maintainers, not for us.
+- `DiffTop.lean`'s `exists_neatSurfaceCollars` still reduces to the single new admission
+  `exists_ambientCollar_of_neat`; `TauCeti.nonempty_smoothCollar` discharges the rest.
+- Upstream `bc45567` discharged `exists_surfaceCircle_normalCoordinates`; the `Circle`/`sphere`
+  `RiemannianBundle` instance-synthesis failure we hit (and our `local instance` bridge)
+  turned out not to be needed for the final proof, which uses
+  `maxSynthPendingDepth 1` + `TauCeti.RoundCircle`-style reasoning from `Riemannian/Sphere/Circle.lean`.
