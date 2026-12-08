@@ -260,6 +260,30 @@ signed functor on mirrored movies without asserting that naive equality.
 No discrepancy with those paper lines was found. The integral strand/matching
 Hom bounds, geometric realization, and ETW event normalization remain open.
 
+## Finite recuts of the common MM6 source (c3h)
+
+`Movie/MM6SourceRecut.lean` compares the two parenthesizations of the actual
+four-crossing source `1+ 2- 1- 2-`. Kernel-checked finite calculations identify
+all sixteen successor tables and all three boundary cuts under the
+order-preserving arc relabelling. The proof first identifies the finite
+permutation transport with the existing noncomputable cut permutation;
+no native decision procedure is used.
+
+`mixed_source_obj` and `uniform_source_obj` identify the actual cube objects,
+including their stored quantum shifts. `sourceTerm` constructs each finite
+recut from these equalities and the arc relabelling. `sourceIndex` preserves
+the four crossing bits and the homological degree. `sourceBlocksIso` assembles
+explicit inverse sparse foam matrices, and both matrices preserve homological
+degree. `source_shift` retains the actual quantum labels.
+
+The differential equation is still open: for source complexes K and L and
+the constructed matrix M, one must prove d_K M = M d_L. Entrywise this is
+`K.d i j ≫ (sourceTerm j).iso.hom = (sourceTerm i).iso.hom ≫
+L.d (sourceIndex i) (sourceIndex j)`. The source chain cylinder and the
+R3-to-R2 cut cylinders required for the full MM6 comparison remain to prove.
+No such equation is a hypothesis or an admitted theorem. No paper discrepancy
+was found (F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
+
 ## MM6–MM10 dependency audit (worker mmB)
 
 These rows remain **incomplete**, not certified. The numbering is Bar-Natan's Section 8.3,
