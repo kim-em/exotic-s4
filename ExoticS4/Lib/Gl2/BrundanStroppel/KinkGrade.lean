@@ -20,6 +20,11 @@ variable {m : ℕ}
 def arcDegree (w : Weight m) (i j : Fin (2 * m)) : ℕ :=
   if min i j ∈ w.val then 0 else 1
 
+theorem arcDegree_eq (w : Weight m) (i j : Fin (2 * m)) :
+    arcDegree w i j = if min i j ∈ w.val then 0 else 1 := by
+  unfold arcDegree
+  rfl
+
 /-- Straightening the two cap partners of a cup removes one clockwise arc.
 The adjacency conditions only concern the two partners, so the formula also applies
 to consecutive feet of one circle when other circles have vertices between them. -/
