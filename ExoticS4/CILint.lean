@@ -1685,6 +1685,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingPlanarHalf
+import ExoticS4.Paper.Manifold.FourPlatCrossingRoundComponents
 import ExoticS4.Paper.Manifold.FourPlatCrossingSideRetract
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
