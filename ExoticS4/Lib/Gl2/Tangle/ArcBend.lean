@@ -72,17 +72,17 @@ local notation "T" => ofArc P hT templates closedBoundary realizesLink spherical
 /-- The `bend` field for the movie extension of the arc theory, conditional
 on its rounded-link diagram being the flat relative matching
 (F l.1201–1211, 1229–1231). -/
-def ofArc_bend {m : ℕ} (a b : Matching m) (ℓ : FramedLink)
+def ofArcBend {m : ℕ} (a b : Matching m) (ℓ : FramedLink)
     (hD : (spherical.diagram ℓ).diagram = Gl2DiskTheory.arcRoundedDiagram P a b) :
     (((T).disk m).Hom ((T).web a) ((T).web b)).H ≃ₗ[k] (T).linkHomology ℓ :=
   Gl2DiskTheory.arcBendToDiagram P hT a b _ hD
 
 /-- The `bend_grade` field for `ofArc`, with the constructed `roundShift = −m`
 (F l.1229–1231). -/
-theorem ofArc_bend_grade {m : ℕ} (a b : Matching m) (ℓ : FramedLink)
+theorem ofArcBend_grade {m : ℕ} (a b : Matching m) (ℓ : FramedLink)
     (hD : (spherical.diagram ℓ).diagram = Gl2DiskTheory.arcRoundedDiagram P a b) (h q : ℤ) :
     ((((T).disk m).Hom ((T).web a) ((T).web b)).Hdeg h q).map
-      (ofArc_bend P hT templates closedBoundary realizesLink spherical signedMovies
+      (ofArcBend P hT templates closedBoundary realizesLink spherical signedMovies
         a b ℓ hD).toLinearMap =
         ((T).linkComplex ℓ).Hdeg h (q + Gl2DiskTheory.arcRoundShift a b) :=
   Gl2DiskTheory.arcBendToDiagram_grade P hT a b _ hD h q

@@ -311,8 +311,10 @@ import ExoticS4.Lib.Gl2.Matching
 import ExoticS4.Lib.Gl2.OrbitGenus
 import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
+import ExoticS4.Lib.Gl2.Tangle.ArcBend
 import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
+import ExoticS4.Lib.Gl2.Tangle.ClosedCup
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.CommonBraidHom
 import ExoticS4.Lib.Gl2.Tangle.Crossing
@@ -339,6 +341,7 @@ import ExoticS4.Lib.Gl2.Tangle.LeeStates
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingBend
+import ExoticS4.Lib.Gl2.Tangle.MatchingBendHomology
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre
@@ -456,6 +459,7 @@ import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
 import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
+import ExoticS4.Lib.Gl2.Tangle.ReducedBend
 import ExoticS4.Lib.Gl2.Tangle.Reflection
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
@@ -1577,6 +1581,10 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.ThreeCuffComplex
 import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
+import ExoticS4.Paper.Heart.FirstPage
+import ExoticS4.Paper.Heart.PageInputs
+import ExoticS4.Paper.Heart.Statement
+import ExoticS4.Paper.Heart.UnitClassZigzag
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
 import ExoticS4.Paper.Manifold.AEndDiskTransport

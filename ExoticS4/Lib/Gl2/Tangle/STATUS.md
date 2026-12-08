@@ -31,8 +31,8 @@ identifies every homogeneous homology part. Composing with `homInv` gives the
 existing arc Hom, rather than introducing another disk model.
 
 `ArcBend.lean` supplies `Gl2DiskTheory.arcBendToDiagram` and its exact grading
-formula on the constructed `Gl2DiskTheory.arc`. `FunctorialGl2Theory.ofArc_bend`
-and `ofArc_bend_grade` apply them to the signed movie extension; the constructed
+formula on the constructed `Gl2DiskTheory.arc`. `FunctorialGl2Theory.ofArcBend`
+and `ofArcBend_grade` apply them to the signed movie extension; the constructed
 rounding shift is `−m` on `Matching m`. Their remaining premise identifies the
 chosen rounded-link diagram with the flat relative matching. No geometric
 realization or signed movie comparison is asserted by this adapter.
