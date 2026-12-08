@@ -1649,6 +1649,7 @@ import ExoticS4.Paper.Manifold.DrilledBarRetainedPerimeter
 import ExoticS4.Paper.Manifold.ExceptionalCableStage
 import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 import ExoticS4.Paper.Manifold.ExchangedHoleCoordinates
+import ExoticS4.Paper.Manifold.ExternalCuffTraversal
 import ExoticS4.Paper.Manifold.FiberGeneration
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FiberWinding
@@ -1910,6 +1911,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoCoreEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoFourBarEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
+import ExoticS4.Paper.Manifold.StripTwoExternalEntry
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
