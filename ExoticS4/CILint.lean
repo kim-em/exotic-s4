@@ -689,6 +689,7 @@ import ExoticS4.Lib.Homological.DGCat.CommonResidual
 import ExoticS4.Lib.Homological.DGCat.ConeComparison
 import ExoticS4.Lib.Homological.DGCat.ConeComposition
 import ExoticS4.Lib.Homological.DGCat.ConeExchange
+import ExoticS4.Lib.Homological.DGCat.ConeOctahedron
 import ExoticS4.Lib.Homological.DGCat.CutColorReduction
 import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
 import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
@@ -1594,11 +1595,13 @@ import ExoticS4.Paper.Handles.ThreeCuffComplex
 import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
+import ExoticS4.Paper.Heart.CubeFiltration
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.PageInputs
 import ExoticS4.Paper.Heart.PerverseSorting
 import ExoticS4.Paper.Heart.Placement
+import ExoticS4.Paper.Heart.StagedFiltration
 import ExoticS4.Paper.Heart.Statement
 import ExoticS4.Paper.Heart.ThroughState
 import ExoticS4.Paper.Heart.ThroughStateCube
