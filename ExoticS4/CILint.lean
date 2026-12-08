@@ -1282,6 +1282,7 @@ import ExoticS4.Lib.Strict.Cofree
 import ExoticS4.Lib.Strict.CompletedVerdier
 import ExoticS4.Lib.Strict.DGBicat
 import ExoticS4.Lib.Strict.DGBimodule
+import ExoticS4.Lib.Strict.DGGeneratorsMorita
 import ExoticS4.Lib.Strict.DGTower
 import ExoticS4.Lib.Strict.DotAlgebra
 import ExoticS4.Lib.Strict.Generators
