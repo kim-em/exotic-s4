@@ -504,4 +504,36 @@ theorem roundCut_joined_iff (b : Bool) (u v : roundCut b) :
   · intro h
     exact (roundCut_join_mark b u).trans (by simpa only [h] using (roundCut_join_mark b v).symm)
 
+/-- In the upper half, the two inner components are read by real sign. -/
+theorem roundCutComponent_upper (u : roundCut true) :
+    roundCutComponent true u =
+      if roundRadius u.val < 1 then (if u.val.1 < 0 then 0 else 1) else 2 := by
+  by_cases hr : roundRadius u.val < 1
+  · rw [ite_eq_left hr]
+    by_cases hx : u.val.1 < 0
+    · rw [ite_eq_left hx]
+      exact (component_eq_iff true u 0).2 ⟨u.property.1,hr,hx⟩
+    · rw [ite_eq_right hx]
+      have hp := lt_of_le_of_ne (le_of_not_gt hx) (upper_inner_x_ne_zero u.property.1 hr).symm
+      exact (component_eq_iff true u 1).2 ⟨u.property.1,hr,hp⟩
+  · rw [ite_eq_right hr]
+    exact (component_eq_iff true u 2).2 ⟨u.property.1,
+      lt_of_le_of_ne (le_of_not_gt hr) u.property.2.symm⟩
+
+/-- In the lower half, the two exterior components are read by the second coordinate sign. -/
+theorem roundCutComponent_lower (u : roundCut false) :
+    roundCutComponent false u =
+      if 1 < roundRadius u.val then (if u.val.2 < 0 then 0 else 1) else 2 := by
+  by_cases hr : 1 < roundRadius u.val
+  · rw [ite_eq_left hr]
+    by_cases hs : u.val.2 < 0
+    · rw [ite_eq_left hs]
+      exact (component_eq_iff false u 0).2 ⟨u.property.1,hr,hs⟩
+    · rw [ite_eq_right hs]
+      have hp := lt_of_le_of_ne (le_of_not_gt hs) (lower_outer_s_ne_zero u.property.1 hr).symm
+      exact (component_eq_iff false u 1).2 ⟨u.property.1,hr,hp⟩
+  · rw [ite_eq_right hr]
+    exact (component_eq_iff false u 2).2 ⟨u.property.1,
+      lt_of_le_of_ne (le_of_not_gt hr) u.property.2⟩
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
