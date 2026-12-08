@@ -16,8 +16,8 @@ Consequences for positivity in the basis of irreducibly labelled multicurves
 * `adjacent_mem_cone`: for every Farey triple `(γ_u, γ_v, γ_{u+v})`, the products of
   `γ_{u+v}` with `γ_u` and with `γ_v`, in both orders, are positive. So is every product of
   two curves that meet twice.
-* `distTwo_mem_cone`: the products `γ_v γ_{2u+v}` and `γ_u γ_{u+2v}` of curves that meet
-  four times are positive: `γ_v γ_{2u+v} = a² S₂(γ_u) + a⁻² S₂(γ_{u+v}) + a P_u γ_u +
+* `distTwo_mem_cone`, `distTwo_mem_cone'`: the products of `γ_v` with `γ_{2u+v}` and of
+  `γ_u` with `γ_{u+2v}`, curves that meet four times, are positive in both orders: `γ_v γ_{2u+v} = a² S₂(γ_u) + a⁻² S₂(γ_{u+v}) + a P_u γ_u +
   a⁻¹ P_{u+v} γ_{u+v} + Σ S₂(aᵢ) + z y p q + 2`.
 * `mul_band_two_mem_cone`: the product `γ_u S₂(γ_{u+v})` of a curve with the label of
   weight two on an adjacent curve is positive.
@@ -133,6 +133,31 @@ theorem mul_distTwo_flip : X₃ * next D X₂ X₁ X₃ P₃ =
     mul_assoc, mul_one, one_mul] at h23 h31 h12 hc ⊢
   rw [← sub_eq_zero] at h23 h31 h12 hc ⊢
   apply comb4 (-1) 1 (-1) 1 h23 h31 h12 hc
+  match_scalars <;> grind
+
+/-- The product of `γ_{2u+v}` and `γ_v`, in the other order. -/
+theorem mul_distTwo_left' : next D X₁ X₃ X₂ P₂ * X₂ =
+    (D.b ^ 2) • (X₁ * X₁) + ((D.a : R) ^ 2) • (X₃ * X₃) + (D.b * P₁) • X₁ +
+      ((D.a : R) * P₃) • X₃ + D.K • (1 : Skein D) := by
+  have hab := D.a_mul_b
+  have h23 := congrArg (fun e => X₁ * e) h.r23
+  have hc := h.cubic
+  simp only [next, mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm,
+    mul_assoc, mul_one, one_mul] at h23 hc ⊢
+  rw [← sub_eq_zero] at h23 hc ⊢
+  apply comb2 (-1) 1 h23 hc
+  match_scalars <;> grind
+
+/-- The product of `γ_{u+2v}` and `γ_u`, in the other order. -/
+theorem mul_distTwo_right' : next D X₃ X₂ X₁ P₁ * X₁ =
+    ((D.a : R) ^ 2) • (X₂ * X₂) + (D.b ^ 2) • (X₃ * X₃) + ((D.a : R) * P₂) • X₂ +
+      (D.b * P₃) • X₃ + D.K • (1 : Skein D) := by
+  have hab := D.a_mul_b
+  have e := h.mul_distTwo_flip
+  simp only [next, mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm,
+    mul_assoc, mul_one, one_mul] at e ⊢
+  rw [← sub_eq_zero] at e ⊢
+  apply comb1 1 e
   match_scalars <;> grind
 
 /-- **The move `(u, v) ↦ (u, u + v)` preserves the relations.** -/
@@ -373,6 +398,21 @@ theorem distTwo_mem_cone (neg : Bool) (w : List Bool) :
   · change (triple D neg w).cu * next D _ _ _ _ ∈ cone D
     rw [h.mul_distTwo_right]
     exact distTwo_form_mem_cone (isCurve_cw neg w) (isCurve_cv neg w) hpw hpv
+
+/-- The same in the other order: `γ_{2u+v} γ_v` and `γ_{u+2v} γ_u` are positive. -/
+theorem distTwo_mem_cone' (neg : Bool) (w : List Bool) :
+    ((triple D neg w).step D false).cw * (triple D neg w).cv ∈ cone D ∧
+      ((triple D neg w).step D true).cw * (triple D neg w).cu ∈ cone D := by
+  have h := triple_fareyRel D neg w
+  obtain ⟨hpu, hpv, hpw⟩ := triple_isPeriph D neg w
+  constructor
+  · change next D _ _ _ _ * (triple D neg w).cv ∈ cone D
+    rw [h.mul_distTwo_left', show ∀ x₁ x₂ x₃ x₄ x₅ : Skein D,
+      x₁ + x₂ + x₃ + x₄ + x₅ = x₂ + x₁ + x₄ + x₃ + x₅ from fun _ _ _ _ _ => by abel]
+    exact distTwo_form_mem_cone (isCurve_cw neg w) (isCurve_cu neg w) hpw hpu
+  · change next D _ _ _ _ * (triple D neg w).cu ∈ cone D
+    rw [h.mul_distTwo_right']
+    exact distTwo_form_mem_cone (isCurve_cv neg w) (isCurve_cw neg w) hpv hpw
 
 /-- **A curve on the label of weight two of an adjacent curve.** For a Farey triple
 `(γ_u, γ_v, γ_{u+v})`:
