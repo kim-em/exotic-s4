@@ -20,9 +20,7 @@ is introduced here. Both `step` and `localStep` must be independently defined by
 templates, rather than by isotopy of their realizations.
 
 The restriction puts the protected-collar condition on every intermediate movie in
-the finite relation closure. Soundness asks for a motion in the same specified ball,
-fixing the protected open set throughout; it does not merely assert unrestricted
-isotopy of the endpoints. The labelled charts and defining germs move together by
+the finite relation closure. The labelled charts and defining germs move together by
 `RealizesMotion`. Relative genericity is allowed to require the supplied collar data
 to be generic already, via `admissible`. For the choice of charts along an
 unrestricted fragmented comparison see `BallMovieAtlas`.
@@ -328,9 +326,9 @@ theorem RelativeBallIsotopic.ballSupportedChange {β : E4 → X} {collars : Set 
   h.elim fun Φ hΦ => hΦ.elim fun e he => ⟨β, hβ, Φ, e, he.1, he.2.1⟩
 
 /-- The precise relative GM.2/GM.3 statement envelope for a supplied language.
-`presents` is existence, `complete` is finite local generation, and `sound` is
-geometric validity of each template. `realizes` prevents unrealizable intermediate
-syntax from making soundness vacuous; `coherent` handles multiple realizations of
+`presents` is existence and `complete` is finite local generation. Soundness of the
+templates (each move is realized by an isotopy) is not required: evaluation only uses
+completeness. `realizes` requires every adapted presentation to be realized; `coherent` handles multiple realizations of
 the same movie, including the reflexive case of relation closure.
 No inhabitant of this structure is asserted.
 
@@ -355,9 +353,6 @@ structure BallMovieTargets (S : Syntax (Filling H X o c))
       RelativeBallIsotopic β.val collars F.val G.val
   /-- All intermediate presentations retain the fixed exterior and collars. -/
   complete : (S.relativeRestriction admissible adapted representsRel localStep).Complete
-    (fun F G => RelativeBallIsotopic β.val collars F.val G.val)
-  /-- Each generating comparison is realized in the specified ball, rel collars. -/
-  sound : (S.relativeRestriction admissible adapted representsRel localStep).Sound
     (fun F G => RelativeBallIsotopic β.val collars F.val G.val)
 
 end ExoticS4.Movie

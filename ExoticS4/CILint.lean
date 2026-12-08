@@ -1533,6 +1533,7 @@ import ExoticS4.Paper.DetectionCapLift
 import ExoticS4.Paper.DetectionComparison
 import ExoticS4.Paper.DetectionPageSewing
 import ExoticS4.Paper.DetectionRationalFillings
+import ExoticS4.Paper.DetectionSheetReading
 import ExoticS4.Paper.EmptyCutSupport
 import ExoticS4.Paper.FramedCapSlide
 import ExoticS4.Paper.GeometricDetectionModules
