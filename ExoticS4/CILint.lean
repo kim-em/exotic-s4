@@ -1628,7 +1628,7 @@ import ExoticS4.Paper.Manifold.CompanionGeometricPresentation
 import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
-import ExoticS4.Paper.Manifold.CompanionMeridianComparison
+import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
 import ExoticS4.Paper.Manifold.CompanionTransverseProduct
 import ExoticS4.Paper.Manifold.CompanionTubeLocalGroup
@@ -1866,6 +1866,7 @@ import ExoticS4.Paper.Manifold.SeamZeroBarFortyFive
 import ExoticS4.Paper.Manifold.SeamZeroClosed
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
 import ExoticS4.Paper.Manifold.SeamZeroFilling
+import ExoticS4.Paper.Manifold.SeamZeroFiveCuff
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
