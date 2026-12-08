@@ -171,8 +171,6 @@ structure DetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Trace : PolygonTraceLocalization c10Markings.polygon
   /-- C11: page estimates before the vacuum-sign boundary (X 6741–7632). -/
   c11Estimates : PageEstimateData c10Markings.polygon
-  /-- C11: base-change and omitted-seam tests of these cap maps (X 8162–8173). -/
-  c11Tests : FinalSewingTests (c10Markings.page c11Estimates) c10Markings.caps
 
 /-- Assemble C6–C11 from the named inputs, including the proved positive signs
 and supported cap comparison (X 6498–6523, 8096–8127, 8162–8173). -/
@@ -188,7 +186,7 @@ noncomputable def DetectionInputs.toSetup {G : DerivedGluingTheory ℂ}
   annularComparison_eq := inputs.c10Comparison
   traceLocalization := inputs.c10Trace
   page := inputs.c10Markings.page inputs.c11Estimates
-  finalComparison := inputs.c10Markings.finalComparison inputs.c11Estimates inputs.c11Tests
+  finalComparison := inputs.c10Markings.finalComparison inputs.c11Estimates
 
 
 /-- **Conditional assembly of C6–C11 on the local C3 theory**
