@@ -428,6 +428,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM6PairRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceDifferential
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Target
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Unit
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Certificate
@@ -469,6 +470,8 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.SignedR3Events
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.SplitKunneth
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackAssoc
+import ExoticS4.Lib.Gl2.Tangle.Movie.StackInverse
+import ExoticS4.Lib.Gl2.Tangle.Movie.StackScalar
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedClipFragments

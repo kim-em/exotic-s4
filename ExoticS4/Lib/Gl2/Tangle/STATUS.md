@@ -321,8 +321,15 @@ and below any three-strand diagram. Each boundary strand is cut once
 (`Movie/CutStrand.lean`). `Movie/MM6Target.lean` uses this to remove the strands
 left by the R2 moves. Both sides of MM6 are then homotopy equivalences
 `mixedEquivalence` and `uniformEquivalence` from the complex of `1+ 2- 1- 2-` to
-the complex of `2- 1-`. It remains to prove that they agree up to homotopy and a
-unit, and to determine the unit.
+the complex of `2- 1-`.
+
+`Movie/StackInverse.lean` cancels opposite braid crossings in both orders. The
+order `+ -` is the parallel R2 move, and `- +` is its dual. `Movie/StackScalar.lean`
+proves that stacking is natural in the upper diagram, and that a diagram with an
+inverse under stacking has only multiples of the identity as degree-zero
+endomorphisms, up to homotopy. `Movie/MM6Unit.lean` applies this to `2- 1-`: the two
+sides of MM6 are homotopic up to a unique unit, when the coefficient ring embeds in
+the pigment ring. The value of the unit remains to be determined.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
