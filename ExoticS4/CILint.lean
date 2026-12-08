@@ -1830,6 +1830,7 @@ import ExoticS4.Paper.Manifold.SeamFiveNodeBasing
 import ExoticS4.Paper.Manifold.SeamFivePuncture
 import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
 import ExoticS4.Paper.Manifold.SeamFiveStripEntry
+import ExoticS4.Paper.Manifold.SeamFiveStripTraversal
 import ExoticS4.Paper.Manifold.SeamFourBasing
 import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenCable
