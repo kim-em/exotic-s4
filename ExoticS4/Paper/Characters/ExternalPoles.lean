@@ -1,5 +1,7 @@
-import ExoticS4.Lib.Algebra.ValuationScale
-import ExoticS4.Paper.Characters.ReducedPoint
+module
+
+public import ExoticS4.Lib.Algebra.ValuationScale
+public import ExoticS4.Paper.Characters.ReducedPoint
 
 /-!
 # Exclusion of poles of the external Laurent-series point
@@ -12,6 +14,8 @@ polynomial family through the pin. This rules out every lower coefficient.
 The family is polynomial in the reciprocal parameter, so the argument consumes
 rigidity on the affine line only (`MatchedPinData.AffineRigid`).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedCoordinateRing
 

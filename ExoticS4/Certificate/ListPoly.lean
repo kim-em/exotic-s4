@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Algebra.Polynomial.Degree.Lemmas
+module
+
+public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 
 /-!
 # Polynomials given by integer coefficient lists
@@ -12,6 +14,8 @@ addition and multiplication of such lists are shown to commute with the interpre
 that vanishes in `R`) then reduce to a decidable statement about integer lists, which the Lean
 kernel evaluates with its built-in big-number arithmetic. No `native_decide` is involved.
 -/
+
+@[expose] public section
 
 open Polynomial
 

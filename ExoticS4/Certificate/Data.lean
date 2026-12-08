@@ -1,4 +1,6 @@
-import ExoticS4.Certificate.ListPoly
+module
+
+public import ExoticS4.Certificate.ListPoly
 
 /-!
 # Data for the certificate of Proposition 3.2
@@ -8,6 +10,8 @@ copied from the paper *leading coefficient first*, lists have the *constant coef
 Nothing in this file is trusted: the theorems in `ExoticS4.Certificate.Main` verify every
 property of these lists that is used.
 -/
+
+@[expose] public section
 
 set_option linter.style.longLine false
 

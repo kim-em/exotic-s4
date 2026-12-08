@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.MatchingPlace
-import ExoticS4.Paper.Characters.MatchingFamily
+module
+
+public import ExoticS4.Paper.Characters.MatchingPlace
+public import ExoticS4.Paper.Characters.MatchingFamily
 
 /-!
 # Constancy of rational families on the matching surface
@@ -8,6 +10,8 @@ The degree-36 condition gives the pole tests for the covariant coefficient. The
 algebraic spreading argument then detects every nonconstant family (X 1253–1265,
 1308–1309).
 -/
+
+@[expose] public section
 
 open TauCeti Polynomial
 

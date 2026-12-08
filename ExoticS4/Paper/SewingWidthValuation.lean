@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.ExternalPoles
-import ExoticS4.Paper.SewingWidthProduct
+module
+
+public import ExoticS4.Paper.Characters.ExternalIntegrality
+public import ExoticS4.Paper.SewingWidthProduct
 
 /-!
 # Reading the pin's regularity at the string prime
@@ -10,53 +12,9 @@ this at the residue field of the *same* vertex prime used to invert the
 positive leading factor (X 2221–2243).
 -/
 
+@[expose] public section
+
 noncomputable section
-
-namespace ExoticS4.Characters.MatchedCoordinateRing
-
-open SL2 MatchedPoint PoleRescaling
-open scoped PowerSeries LaurentSeries
-
-variable {B : BarGroups} {R K k L : Type} [CommRing R] [Field K] [IsAlgClosed K]
-    [Field k] [CharZero k] [Field L] [IsAlgClosed L] [Algebra k L]
-
-/-- Once the final single-centre valuation test applies, all elements of the
-external algebra have integral series under this point (X 2208–2219).
-There is no need for the selected cuff to occur on the finite test list.
-The hypothesis is rigidity on the affine line (X 2206–2207). -/
-theorem external_integral_series (pin : MatchedPinData k B) (rigid : pin.AffineRigid)
-    (P : ∀ i : Fin 2, KnotBarPresentation B i) {ι : Type} [Finite ι]
-    (w : ι → Σ i, ExternalWord B i)
-    (hgen : Algebra.adjoin R (Set.range fun j =>
-      squareSymbol (universal B R) R (w j).1 (w j).2) = ⊤)
-    (O : ValuationSubring K) (base : R →+* O) (incl : IsLocalRing.ResidueField O →+* L)
-    (d : ℕ) (A : ι → O⟦X⟧) (φ : ExternalAlgebra B R →+* K⸨X⸩)
-    (hC : ∀ a, φ (algebraMap R _ a) = integralSeries O (PowerSeries.C (base a)))
-    (hX : ∀ j, φ (squareSymbol (universal B R) R (w j).1 (w j).2) =
-      integralSeries O (A j) / integralSeries O (PowerSeries.X ^ d))
-    (hres : ∀ j n, n < d → IsLocalRing.residue O ((A j).coeff n) = 0)
-    (htop : ∀ j, incl (IsLocalRing.residue O ((A j).coeff d)) =
-      algebraMap k L (tr (pin.ρ (w j).1 (w j).2.eval) ^ 2)) (z : ExternalAlgebra B R) :
-    φ z ∈ (integralSeries O).range :=
-  let f := integralSeries O
-  have low := external_low_coeff_zero pin rigid P w hgen O base incl d A φ hC hX hres htop
-  have den : f (PowerSeries.X ^ d) ≠ 0 := fun h =>
-    (pow_ne_zero d PowerSeries.X_ne_zero) (integralSeries_injective O (h.trans f.map_zero.symm))
-  have generators j : φ (squareSymbol (universal B R) R (w j).1 (w j).2) ∈ f.range :=
-    let ⟨v, hv⟩ := PowerSeries.X_pow_dvd_iff.2 (low j)
-    ⟨v, (hX j).symm ▸ (by rw [hv, f.map_mul, mul_div_cancel_left₀ _ den])⟩
-  have hz : z ∈ Algebra.adjoin R (Set.range fun j =>
-      squareSymbol (universal B R) R (w j).1 (w j).2) := hgen ▸ Algebra.mem_top
-  by
-    induction hz using Algebra.adjoin_induction with
-    | mem y hy =>
-      obtain ⟨j, rfl⟩ := hy
-      exact generators j
-    | algebraMap a => exact ⟨_, (hC a).symm⟩
-    | add a b _ _ ha hb => exact φ.map_add a b ▸ f.range.add_mem ha hb
-    | mul a b _ _ ha hb => exact φ.map_mul a b ▸ f.range.mul_mem ha hb
-
-end ExoticS4.Characters.MatchedCoordinateRing
 
 namespace ExoticS4.MarkedInitialSewing
 

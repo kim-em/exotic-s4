@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.MixedDerivation
-import ExoticS4.Paper.Characters.WeierstrassPlace
+module
+
+public import ExoticS4.Paper.Characters.MixedDerivation
+public import ExoticS4.Paper.Characters.WeierstrassPlace
 
 /-!
 # Mixed regularity on a short Weierstrass chart
@@ -7,6 +9,8 @@ import ExoticS4.Paper.Characters.WeierstrassPlace
 This supplies the placewise derivative hypotheses for the short Weierstrass estimates
 in X 1253–1265, including at singular fibres.
 -/
+
+@[expose] public section
 
 open TauCeti Polynomial
 

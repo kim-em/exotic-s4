@@ -1,6 +1,8 @@
-import ExoticS4.Certificate.Quartic
-import ExoticS4.Paper.Characters.QuarticFiber
-import TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse
+module
+
+public import ExoticS4.Certificate.Quartic
+public import ExoticS4.Paper.Characters.QuarticFiber
+public import TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse
 
 /-!
 # The matching quartic and its invariants
@@ -8,6 +10,8 @@ import TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse
 The quartic in the second conic coordinate gives the generic fibre over the first
 coordinate line (X 1213–1252).
 -/
+
+@[expose] public section
 
 open Polynomial TauCeti
 open scoped Matrix
@@ -47,7 +51,11 @@ noncomputable def matchingQuartic (q Q h H' : k) : BinaryQuartic (RatFunc k) :=
 
 /-- The quadratic invariant is the matching formula of X 1224–1225. -/
 theorem quarticAt_invI (q Q h H' t : k) :
-    (quarticAt q Q h H' t).invI = invI q Q h H' t := rfl
+    (quarticAt q Q h H' t).invI = invI q Q h H' t := by
+  simp only [BinaryQuartic.invI_def, invI, quarticI, quarticAt,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.cons_val_four, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
+    Matrix.cons_val_succ]
 
 /-- The cubic invariant is the matching formula of X 1224–1225. -/
 theorem quarticAt_invJ (q Q h H' t : k) :
