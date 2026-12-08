@@ -689,6 +689,7 @@ import ExoticS4.Lib.Homological.DGCat.MarkedInduction
 import ExoticS4.Lib.Homological.DGCat.MarkedTranslation
 import ExoticS4.Lib.Homological.DGCat.OrderGraded
 import ExoticS4.Lib.Homological.DGCat.PointedModuleHomotopy
+import ExoticS4.Lib.Homological.DGCat.RegularModule
 import ExoticS4.Lib.Homological.DGCat.RelativeBarConvergence
 import ExoticS4.Lib.Homological.DGCat.RelativeBarCounit
 import ExoticS4.Lib.Homological.DGCat.RelativeBarEdge
@@ -1679,6 +1680,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
 import ExoticS4.Paper.Manifold.FourPlatCrossingCoverMarking
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
+import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
@@ -1921,6 +1923,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoCoreEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoFourBarEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
+import ExoticS4.Paper.Manifold.StripTwoExitCusp
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
 import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
 import ExoticS4.Paper.Manifold.TableOneHomology
@@ -1970,6 +1973,7 @@ import ExoticS4.Paper.PageEstimate.MarkedTranslation
 import ExoticS4.Paper.PageEstimate.PlacedSheets
 import ExoticS4.Paper.PageEstimate.PlacedTranslation
 import ExoticS4.Paper.PageEstimate.PointedCounit
+import ExoticS4.Paper.PageEstimate.RegularModule
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PageEstimate.TestModel
@@ -2133,6 +2137,7 @@ import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S5PositiveWidthSlide
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
+import ExoticS4.Spikes.SeamFiveTrace
 import ExoticS4.Spikes.SeedDifferential
 import ExoticS4.Spikes.SelectedCompanionOrbitUnits
 import ExoticS4.Spikes.SelectedDetectionLinks

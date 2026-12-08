@@ -248,3 +248,62 @@ consistent with the pattern recorded in PI-fable-twist.
    triple in `TorusTripleGroup.lean`.
 5. Theorem X:11.1 stated in Lean for an arbitrary right module, with (∗) as a corollary, so
    that the bar-independent content is a single named statement.
+
+## 7. The test of (∗) as a Lean statement (formalization run `fable-f1h`)
+
+`ExoticS4/Lib/Homological/DGCat/RegularModule.lean`,
+`ExoticS4/Paper/PageEstimate/RegularModule.lean`, `ExoticS4/Spikes/SeamFiveTrace.lean`.
+
+- `LeftModule.regular_injective_of_cofiber_bound`: for any dg category `C`, object `a`, left
+  module `L` and closed `x ∈ L a` of bidegree `(0,0)`: if the cofiber of `Hom(a,-) → L`,
+  `f ↦ f • x`, has relative bound zero and `Hom(c, a)` has no cohomology in negative `δ` for
+  every `c`, then a class of `H⁰_δ(End a)` that kills `x` on cohomology is zero. This is
+  X 6753–6757 with `N` the regular module, after the co-Yoneda contraction.
+- `PageEstimate.RegularFreeness P` is (∗) as a `Prop`; `PageEstimate.regularFreeness` derives it
+  from `thm_11_1` and `(P.R3o.coyoneda P.pt3o).CohGE 0`. `PageEstimate.kills_empty`: under (∗) a
+  `(0,0)`-cocycle `τ` of `R′_o` with `τ • k_O` a coboundary is a coboundary.
+- `trace_cubeCommutator`: `tr [B³, A] − 2 = (y² − 1)² (tr [A, B] − 2)` in `SL₂`. So on the
+  characters of seam 5, with `x = tr p`, `y = tr u`, `z = tr pu` and
+  `κ − 2 = x² + y² + z² − xyz − 4`,
+
+  ```
+  tr² ρ([u³, p]) − 4  =  (y² − 1)² (κ − 2) · ((y² − 1)² (κ − 2) + 4)      (seamFiveDefect).
+  ```
+
+  It is nonzero at the product-bar pin for every placement of polygon `3` on the three cuffs
+  and all signs (`seamFiveDefect_pin`), so it is a unit of the localized classical algebra. It
+  vanishes on every representation of a group with the relations (2.4)–(2.5)
+  (`seamFiveDefect_O`).
+
+**The test does not need Theorem 11.1.** The ordinary localization inverts every polynomial
+in the order-zero squared traces of the slots that is nonzero at the pin (X 6043–6045), and
+the classical algebra of the pants is finite étale over that ring (Theorem 8.5(2)). The
+function `seamFiveDefect` is nonzero at every point over the pin (all signs in
+`seamFiveDefect_pin`), so its image `τ ∈ R′_o` is a unit on cohomology. A unit cannot kill a
+nonzero class (`LeftModule.exists_primitive_of_unit_act`,
+`PageEstimate.emptyFilling_primitive_of_unit`). Hence, with no estimate used:
+
+> In `H(K_O(e)_o)` the pair of tori `S¹_C × [u³, p]` equals `4` times the empty filling of `O`
+> if and only if the empty filling of `O` is zero there.
+
+The paper needs the empty filling of `O` to be nonzero after the ordinary localization: it is
+the image of `1` under the injection of X 6753–6757 for `N = R′_o`
+(`PageEstimate.emptyFilling_ne_zero`), and the detection passes through it. So the paper is
+committed to the following statement about `O` alone (`unit_act_emptyFilling_ne_zero`):
+
+> (∗∗) After the ordinary localization at the pin, the skein class in `O` of the pair of tori
+> `S¹_C × γ₀` is not `4` times the empty filling, where `γ₀ = [u³, p]` is null-homotopic in
+> `O`. Equivalently, the localized module of `O` is nonzero at a character of seam 5 that does
+> not extend to a representation of `π₁ O` (`seamFiveDefect_O` against `seamFiveDefect_pin`).
+
+Two things are assumed in reading the class of `S¹_C × γ` as `tr² ρ(γ)` for the non-simple
+loop `γ₀`: that the identification of Theorem 8.5(2) of the degree-zero seam algebra with the
+classical algebra sends the torus pair over any loop of `F_stat × I` to its squared trace (as
+in Section 4), and that the map from the seam algebra to `R′_o` is unital. Neither is in Lean.
+
+The dichotomy for the next informal run is therefore sharper than "is the class torsion":
+either (i) the localized empty filling of `O` is zero, and then Theorem 11.1 and the detection
+both fail, for every choice of bars; or (ii) skein classes of tori `S¹ × γ` in `O` are not
+determined by the free homotopy class of `γ` in `O` even after localization, at a loop that
+bounds a disk. Statement (ii) is what a correct proof must contain somewhere, and it is a
+statement in which the bars do not occur.
