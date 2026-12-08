@@ -62,7 +62,7 @@ private abbrev firstBase := inclA p hp (overlapBase p hp)
 private abbrev secondBase := inclB p hp (overlapBase p hp)
 
 /-- The physical basepoint on the marked central parallel of the companion knot. -/
-def base : CompanionComplement p hp := (overlapBase p hp).val
+abbrev base : CompanionComplement p hp := (overlapBase p hp).val
 
 /-- The marked parallel to the companion on the central Clifford torus. -/
 def markedFiber : C(Circle, CompanionComplement p hp) :=
@@ -73,12 +73,31 @@ theorem markedFiber_apply (z : Circle) :
       (companionAnnulusChart p hp (z, fiberPhase) : CompanionSphere) :=
   companionOverlapChart_val_cliffordRadius p hp (z, fiberPhase)
 
-private def firstAxisNormalized : ContinuousMap.HomotopyEquiv ↥(A p hp) Circle :=
+/-- Retraction to the first axis with its basepoint rotated to 1. -/
+def firstAxisNormalized : ContinuousMap.HomotopyEquiv ↥(A p hp) Circle :=
   (companionFirstOpenSideAxis p hp).trans (Homeomorph.mulRight fiberPhase.val).toHomotopyEquiv
 
-private def secondAxisNormalized : ContinuousMap.HomotopyEquiv ↥(B p hp) Circle :=
+/-- Retraction to the second axis with its basepoint rotated to 1. -/
+def secondAxisNormalized : ContinuousMap.HomotopyEquiv ↥(B p hp) Circle :=
   (companionSecondOpenSideAxis p hp).trans
     (Homeomorph.mulRight (fiberPhase.val ^ (-(p / 2 : ℕ) : ℤ))⁻¹).toHomotopyEquiv
+
+theorem firstAxisNormalized_on_closed (x : companionFirstSide p hp) :
+    firstAxisNormalized p hp (companionFirstOpenSideEquiv p hp x) =
+      companionFirstSideAxis p hp x * (-1 : Circle) := by
+  change companionFirstSideAxis p hp ((companionFirstOpenSideEquiv p hp).invFun
+    (companionFirstOpenSideEquiv p hp x)) * (-1 : Circle) = _
+  rw [show (companionFirstOpenSideEquiv p hp).invFun (companionFirstOpenSideEquiv p hp x) = x from
+    ClosedPatches.inclusionHomotopyEquiv_invFun_inclusion _ _ _ _ _ _ _ _ _]
+
+theorem secondAxisNormalized_on_closed (x : companionSecondSide p hp) :
+    secondAxisNormalized p hp (companionSecondOpenSideEquiv p hp x) =
+      companionSecondSideAxis p hp x * (((-1 : Circle) ^ (-(p / 2 : ℕ) : ℤ))⁻¹) := by
+  change companionSecondSideAxis p hp ((companionSecondOpenSideEquiv p hp).invFun
+    (companionSecondOpenSideEquiv p hp x)) *
+      (fiberPhase.val ^ (-(p / 2 : ℕ) : ℤ))⁻¹ = _
+  rw [show (companionSecondOpenSideEquiv p hp).invFun (companionSecondOpenSideEquiv p hp x) = x from
+    ClosedPatches.inclusionHomotopyEquiv_invFun_inclusion _ _ _ _ _ _ _ _ _]
 
 private theorem firstAxisNormalized_fiber (z : Circle) :
     firstAxisNormalized p hp (inclA p hp (fiber p hp z)) = z ^ (2 : ℕ) := by
@@ -262,6 +281,53 @@ theorem groupEquiv_markedFiberClass :
       (CompanionPushout.isPushout p).isColimit WalkingSpan.left
   rw [hf]
   exact (DFunLike.congr_fun (congrArg GrpCat.Hom.hom h) (ofAdd (2 : ℤ))).trans (zpow_natCast _ _)
+
+
+/-- The first open-region basepoint above the same central point in the complement. -/
+abbrev firstOpenBase : ↥(A p hp) := firstBase p hp
+
+/-- The second open-region basepoint above the same central point in the complement. -/
+abbrev secondOpenBase : ↥(B p hp) := secondBase p hp
+
+/-- The oriented degree coordinate on the first open region. -/
+def firstOpenGroup : FundamentalGroup ↥(A p hp) (firstOpenBase p hp) ≃* Multiplicative ℤ :=
+  firstGroup p hp
+
+/-- The oriented degree coordinate on the second open region. -/
+def secondOpenGroup : FundamentalGroup ↥(B p hp) (secondOpenBase p hp) ≃* Multiplicative ℤ :=
+  secondGroup p hp
+
+theorem firstOpenGroup_apply (γ : FundamentalGroup ↥(A p hp) (firstOpenBase p hp)) :
+    firstOpenGroup p hp γ =
+      circleZ (FundamentalGroup.mapOfEq (firstAxisNormalized p hp).toFun
+        ((firstAxisNormalized_fiber p hp 1).trans (one_pow _)) γ) := rfl
+
+theorem secondOpenGroup_apply (γ : FundamentalGroup ↥(B p hp) (secondOpenBase p hp)) :
+    secondOpenGroup p hp γ =
+      circleZ (FundamentalGroup.mapOfEq (secondAxisNormalized p hp).toFun
+        ((secondAxisNormalized_fiber p hp 1).trans (one_pow _)) γ) := rfl
+
+theorem groupEquiv_firstOpen_map (γ : FundamentalGroup ↥(A p hp) (firstOpenBase p hp)) :
+    groupEquiv p hp (FundamentalGroup.map (ContinuousMap.subtypeVal (A p hp))
+      (firstOpenBase p hp) γ) = CompanionPushout.firstAxis p (firstOpenGroup p hp γ) := by
+  have h : GrpCat.ofHom (fromFirst p hp) ≫ (groupIso p hp).hom = GrpCat.ofHom (CompanionPushout.firstAxis p) :=
+    IsColimit.comp_coconePointUniqueUpToIso_hom (geometricCyclicSquare p hp).isColimit
+      (CompanionPushout.isPushout p).isColimit WalkingSpan.left
+  have he := DFunLike.congr_fun (congrArg GrpCat.Hom.hom h) (firstOpenGroup p hp γ)
+  change groupEquiv p hp (FundamentalGroup.map (includeA p hp) (firstBase p hp)
+    ((firstGroup p hp).symm (firstGroup p hp γ))) = _ at he
+  rwa [MulEquiv.symm_apply_apply] at he
+
+theorem groupEquiv_secondOpen_map (γ : FundamentalGroup ↥(B p hp) (secondOpenBase p hp)) :
+    groupEquiv p hp (FundamentalGroup.map (ContinuousMap.subtypeVal (B p hp))
+      (secondOpenBase p hp) γ) = CompanionPushout.secondAxis p (secondOpenGroup p hp γ) := by
+  have h : GrpCat.ofHom (fromSecond p hp) ≫ (groupIso p hp).hom = GrpCat.ofHom (CompanionPushout.secondAxis p) :=
+    IsColimit.comp_coconePointUniqueUpToIso_hom (geometricCyclicSquare p hp).isColimit
+      (CompanionPushout.isPushout p).isColimit WalkingSpan.right
+  have he := DFunLike.congr_fun (congrArg GrpCat.Hom.hom h) (secondOpenGroup p hp γ)
+  change groupEquiv p hp (FundamentalGroup.map (includeB p hp) (secondBase p hp)
+    ((secondGroup p hp).symm (secondGroup p hp γ))) = _ at he
+  rwa [MulEquiv.symm_apply_apply] at he
 
 end CompanionGeometricPresentation
 
