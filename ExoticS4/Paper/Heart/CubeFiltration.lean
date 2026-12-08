@@ -21,6 +21,10 @@ table `ExoticS4.PageTrace.ThroughState.table`. The hypothesis of the lemma on th
 * `ThroughStateCube.stackFactors`: this gives the field `pos` of a `CrossingStep` whose
   positive stack is `X`, once the placements of the simples of width less than `8` are built
   from tests of smaller intersection.
+* `SwitchedStateCube L M`, `SwitchedStateCube.negFactors`: the same for the corresponding
+  negative stack (X 7064–7068). The fiber `M` of the projection to the through power is
+  filtered by modules indexed by the 255 switched states, and this gives the fields
+  `neg_filtration` and `neg_small` of a `CrossingStep`.
 -/
 
 namespace ExoticS4.PageCalculation
@@ -85,5 +89,46 @@ theorem ThroughStateCube.stackFactors {P : DGCat k} {ι : Type} {L : ι → P.Ob
   have h2 := c.through_width y hy
   rw [hxy] at h1
   omega
+
+/-- **The switched states of the corresponding negative stack** (X 7064–7068), for the fiber
+`M` of the projection of the stack to its through power: "For the corresponding negative
+stack the through state comes first. We can project the stack onto the entire through power.
+[…] Filtering the fiber by switched states in the cube of resolutions forces all factors in
+both degrees to have smaller width." The negative stack has the projection of the stack of
+`γ_(1,2)` on `γ_(-1,2)` with the two levels exchanged, so its states are those of
+`ExoticS4.PageTrace.ThroughState.table`, numbered in the same way. This is the topological
+identification of the fiber with the cube of the switched states, and it is a hypothesis. -/
+structure SwitchedStateCube {P : DGCat k} {ι : Type} (L : ι → P.Obj) (M : P.LeftModule) where
+  /-- The shifted simples that filter the state `v`, after delooping its contractible circles
+  and filtering its powers by simples. -/
+  fac : ℕ → Multiset (ShiftLabel ι)
+  /-- The width of a simple: its "minimal intersection with the node on the page"
+  (X 6978–6979). -/
+  w : ι → ℕ
+  /-- The fiber is filtered by the modules of the 255 switched states, each filtered by its
+  shifted simples. No order of the states is used. -/
+  filtration : StagedFiltration L (((List.range 256).erase 0).map fac) M
+  /-- "filtering their powers by simples cannot increase width" (X 7062–7063): the simples of
+  a switched state `v` have width at most `width v`. -/
+  fac_width : ∀ v ∈ List.range 256, v ≠ 0 → ∀ x ∈ fac v, w x.1 ≤ width v
+
+/-- **The factors of the fiber of the projection of the negative stack** (X 7064–7068,
+7565–7567): from the cube of the switched states and the table of widths, the fiber has a
+finite filtration by shifts of simples of width less than `8`. If the module (11.3) of the
+placement of every simple of width less than `8` is built from tests of labels of smaller
+intersection than `l`, these are the fields `neg_filtration` and `neg_small` of a
+`CrossingStep`. -/
+theorem SwitchedStateCube.negFactors {P : DGCat k} {ι : Type} {L : ι → P.Obj}
+    {M : P.LeftModule} (c : SwitchedStateCube L M) {place : P.DGFunctor G.C} {l : G.Label}
+    (small : ∀ μ, c.w μ < 8 →
+      Series (SmallerFactor G T l) 0 (vacuumHom G.vacuum (place.obj (L μ)))) :
+    ∃ (negFactors : Multiset (ShiftLabel ι)) (e : ℤ), SimpleFiltration L false negFactors e M ∧
+      ∀ x ∈ negFactors,
+        Series (SmallerFactor G T l) 0 (vacuumHom G.vacuum (place.obj (L x.1))) := by
+  refine ⟨_, 0, c.filtration.simpleFiltration 0, fun x hx => small _ ?_⟩
+  obtain ⟨m, hm, hxm⟩ := StagedFiltration.exists_mem_of_mem_sum hx
+  obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hm
+  have hv' := (List.nodup_range.mem_erase_iff).1 hv
+  exact (c.fac_width v hv'.2 hv'.1 x hxm).trans_lt (width_lt v hv'.2 hv'.1)
 
 end ExoticS4.PageCalculation
