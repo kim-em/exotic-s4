@@ -1,5 +1,5 @@
 /-
-The two-sided bar construction of a bigraded shift (X l.211-217, 6966-6968).
+The two-sided bar construction of a bigraded shift (X l.211-217, 6968-6969).
 -/
 module
 
@@ -11,7 +11,7 @@ public import ExoticS4.Lib.Strict.BarEndpoint
 /-!
 # The derived tensor product commutes with bigraded shifts
 
-"A shift `⟨b⟩`, `b = (h, q)`, raises perverse degree by `δ(b) = h + q`" (X 6966–6967), and
+"A shift `⟨b⟩`, `b = (h, q)`, raises perverse degree by `δ(b) = h + q`" (X 6968), and
 "The functor `D` takes exact triangles of links to exact triangles" (X 6874–6876). The functor
 `D = N ⊗ᴸ -` also commutes with the bigraded shift of the left module.
 
@@ -20,6 +20,8 @@ public import ExoticS4.Lib.Strict.BarEndpoint
 * `DGCat.barTensorBishift`: the isomorphism `(M ⊗ᴸ L)⟨a, b⟩ → M ⊗ᴸ (L⟨a, b⟩)`. It is the
   identity on bar chains: the bar differential does not involve the parity of the last
   coefficient.
+* `DGCat.barTensorBishiftH`: the induced isomorphism `H(M ⊗ᴸ L) → H(M ⊗ᴸ L⟨a, b⟩)` of
+  bidegree `(a, b)`.
 * `DGCat.barTensor_bishift_Hdeg_eq_bot_iff`:
   `H^{h,q}(M ⊗ᴸ L⟨a, b⟩) = 0` if and only if `H^{h-a,q-b}(M ⊗ᴸ L) = 0`.
 * `Strict.Bimodule.tensorLeftBishift`: for a bimodule `P`, the isomorphism of left modules
@@ -64,6 +66,29 @@ theorem Hom.QuasiIso.Hdeg_eq_bot_iff {f : Hom A B} (hf : f.QuasiIso) (h q : ℤ)
 theorem Hom.QuasiIso.bishift_Hdeg_eq_bot_iff {a b : ℤ} {f : Hom (A.bishift a b) B}
     (hf : f.QuasiIso) (h q : ℤ) : B.Hdeg h q = ⊥ ↔ A.Hdeg (h - a) (q - b) = ⊥ :=
   (hf.Hdeg_eq_bot_iff h q).symm
+
+/-- The identity `H(A) → H(A⟨a, b⟩)`. -/
+def bishiftH (A : GComplex k) (a b : ℤ) : A.H →ₗ[k] (A.bishift a b).H := LinearMap.id
+
+theorem bishiftH_injective (A : GComplex k) (a b : ℤ) : Function.Injective (A.bishiftH a b) :=
+  fun _ _ h => h
+
+theorem bishiftH_mem (A : GComplex k) (a b : ℤ) {h q : ℤ} {ξ : A.H} (hξ : ξ ∈ A.Hdeg h q) :
+    A.bishiftH a b ξ ∈ (A.bishift a b).Hdeg (h + a) (q + b) := by
+  change ξ ∈ A.Hdeg (h + a - a) (q + b - b)
+  rwa [add_sub_cancel_right, add_sub_cancel_right]
+
+/-- The map `H(A) → H(B)` of bidegree `(a, b)` induced by a chain map `A⟨a, b⟩ → B`. -/
+def Hom.bishiftMapH {a b : ℤ} (f : Hom (A.bishift a b) B) : A.H →ₗ[k] B.H :=
+  f.mapH ∘ₗ A.bishiftH a b
+
+theorem Hom.bishiftMapH_injective {a b : ℤ} (f : Hom (A.bishift a b) B)
+    (hf : Function.Injective f.mapH) : Function.Injective f.bishiftMapH :=
+  hf.comp (A.bishiftH_injective a b)
+
+theorem Hom.bishiftMapH_mem {a b : ℤ} (f : Hom (A.bishift a b) B) {h q : ℤ} {ξ : A.H}
+    (hξ : ξ ∈ A.Hdeg h q) : f.bishiftMapH ξ ∈ B.Hdeg (h + a) (q + b) :=
+  f.mapH_mem_Hdeg (A.bishiftH_mem a b hξ)
 
 end GComplex
 
@@ -114,6 +139,21 @@ theorem barTensor_bishift_Hdeg_eq_bot_iff (M : C.RightModule) (L : C.LeftModule)
     (barTensor M (L.bishift a b)).Hdeg h q = ⊥ ↔ (barTensor M L).Hdeg (h - a) (q - b) = ⊥ :=
   ((barTensorBishift M L a b).quasiIso_of_bijective
     (barTensorBishift_bijective M L a b)).bishift_Hdeg_eq_bot_iff h q
+
+/-- The isomorphism `H(M ⊗ᴸ L) → H(M ⊗ᴸ L⟨a, b⟩)`, of bidegree `(a, b)`. -/
+noncomputable def barTensorBishiftH (M : C.RightModule) (L : C.LeftModule) (a b : ℤ) :
+    (barTensor M L).H →ₗ[k] (barTensor M (L.bishift a b)).H :=
+  (barTensorBishift M L a b).bishiftMapH
+
+theorem barTensorBishiftH_injective (M : C.RightModule) (L : C.LeftModule) (a b : ℤ) :
+    Function.Injective (barTensorBishiftH M L a b) :=
+  (barTensorBishift M L a b).bishiftMapH_injective
+    ((barTensorBishift M L a b).quasiIso_of_bijective (barTensorBishift_bijective M L a b)).1
+
+theorem barTensorBishiftH_mem (M : C.RightModule) (L : C.LeftModule) (a b : ℤ) {h q : ℤ}
+    {ξ : (barTensor M L).H} (hξ : ξ ∈ (barTensor M L).Hdeg h q) :
+    barTensorBishiftH M L a b ξ ∈ (barTensor M (L.bishift a b)).Hdeg (h + a) (q + b) :=
+  (barTensorBishift M L a b).bishiftMapH_mem hξ
 
 end DGCat
 

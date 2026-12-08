@@ -29,7 +29,7 @@ filtration by simples of one perverse degree.
   bound.** The fiber of `u` has maps from the simples in `δ ≥ 0` when `X` has, and `u`
   induces an injection on the classes of `δ = 0` of maps from each simple to `Y`: the map
   `g⟨b⟩ → W` is a monomorphism of the heart ("This is injective on bottom perverse
-  cohomology, so its cone has no negative perverse cohomology", X 7062–7063).
+  cohomology, so its cone has no negative perverse cohomology", X 7059–7060).
 * `SimpleFiltration.yoneda_simple`, `injective_of_cls_ne_zero`: a simple source is the case
   of one factor, and there the injectivity says that the class of `u` is not zero.
 
@@ -140,7 +140,7 @@ theorem yoneda_simple (ν : ι) (e : ℤ) :
     (.zero fun c => ((P.yoneda (L ν)).unshiftZero.app c).acyclic_cone
       ((P.yoneda (L ν)).unshiftZero_quasiIso c))
 
-/-- **The perverse bound of Lemma X:11.4** (X 6983–6984, 7062–7063), reflected, for a source
+/-- **The perverse bound of Lemma X:11.4** (X 6983–6984, 7059–7060), reflected, for a source
 `Y` filtered by shifted simples of perverse degree zero. If `X` has maps to the simples in
 `δ ≥ 0` and precomposition with `u : X → Y` is injective on the classes of `δ = 0` of maps
 from `Y` to each simple, the fiber of `u` has maps to the simples in `δ ≥ 0`. -/

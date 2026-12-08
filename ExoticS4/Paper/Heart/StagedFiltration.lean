@@ -1,5 +1,5 @@
 /-
-Refining a filtration by filtered stages (X l.6976-6984, 7064-7066, 7563-7565).
+Refining a filtration by filtered stages (X l.6975-6984, 7061-7063, 7565-7567).
 -/
 module
 
@@ -10,9 +10,11 @@ public import ExoticS4.Lib.Homological.DGCat.ConeOctahedron
 # Filtrations by filtered stages
 
 The filtrations of Lemma X:11.4 are not written with simple factors. They come from the cube
-of resolutions: "Resolve the crossings in that block. The all-through state is
-`P⟨1,-1⟩` […]; every switched state has smaller width after discarding contractibles"
-(X 6978–6980), and each state is then filtered by simples. This file proves the refinement:
+of resolutions: "A switch replaces a through smoothing by the other smoothing. […] every
+switched state has smaller width after discarding contractibles" (X 6975–6978), and each
+state is then filtered by simples: "All higher quantum layers come from smaller-width states,
+and filtering their powers by simples cannot increase width" (X 7061–7063). This file proves
+the refinement:
 a filtration whose stages are themselves filtered by shifted simples is a filtration by
 shifted simples, with the sum of the factor multisets.
 
@@ -20,9 +22,10 @@ shifted simples, with the sum of the factor multisets.
   factors `l₂`, then `M` has factors `l₁ + l₂`. The proof is the octahedron
   (`LeftModule.coneOctahedron`).
 * `StagedFiltration`, `StagedFiltration.simpleFiltration`: the iterated form.
-* `StagedFiltration.exists_distinguished`: when one stage is the single simple `ν` and the
-  labels of every other stage have smaller width, the result has the shape consumed by
-  `SimpleFiltration.cone_ofElement` and by `CrossingStep.pos_filtration`.
+* `StagedFiltration.exists_factors`: when the factors of one stage are a multiset `t` of
+  simples of width `W` and simples of smaller width, and the simples of every other stage
+  have smaller width, the result has the shape consumed by
+  `SimpleFiltration.cone_ofElement_of_filtration` and by `CrossingStep.pos`.
 
 Since the factors are unsorted, no order of the states is needed. In particular the
 homological order of the cube plays no role in the composition factors.
@@ -101,39 +104,40 @@ theorem exists_mem_of_mem_sum {α : Type} {x : α} {ms : List (Multiset α)} (hx
     · obtain ⟨m', hm', hxm'⟩ := ih hx
       exact ⟨m', List.mem_cons_of_mem _ hm', hxm'⟩
 
-/-- **The shape of the cube of resolutions** (X 6978–6980). The stages are indexed by a list
-of states. One state `s₀` (the all-through state) is the single simple `ν`, and the labels of
-every other state have width less than the width of `ν` ("every switched state has smaller
-width"). Then the module has a filtration by shifted simples in which `ν` occurs once,
-unshifted, and all other factors are shifts of other simples. -/
-theorem exists_distinguished {σ : Type} [DecidableEq σ] (states : List σ) (s₀ : σ)
-    (fac : σ → Multiset (ShiftLabel ι)) (ν : ι) (w : ι → ℕ) (width : σ → ℕ)
-    (hs : states.count s₀ = 1) (h₀ : fac s₀ = {(ν, 0, 0)})
-    (hfac : ∀ s ∈ states, ∀ x ∈ fac s, w x.1 ≤ width s)
-    (hwidth : ∀ s ∈ states, s ≠ s₀ → width s < w ν)
+/-- **The shape of the cube of resolutions** (X 6975–6979, 7061–7063). The stages are indexed
+by a list of states. The factors of one state `s₀` (the all-through state) are a multiset `t`
+of simples of width `W` and a multiset `rest` of simples of smaller width ("The quotient
+`∇(r)/L(r)` has smaller weights since the top factor occurs once"), and the simples of every
+other state `s` have width at most `width s < W` ("every switched state has smaller width",
+"filtering their powers by simples cannot increase width"). Then the module has a filtration
+by shifted simples with factors `t` and factors of width less than `W`. -/
+theorem exists_factors {σ : Type} [DecidableEq σ] (states : List σ) (s₀ : σ)
+    (fac : σ → Multiset (ShiftLabel ι)) (t rest : Multiset (ShiftLabel ι)) (w : ι → ℕ)
+    (width : σ → ℕ) (W : ℕ) (hs : states.count s₀ = 1) (h₀ : fac s₀ = t + rest)
+    (hrest : ∀ x ∈ rest, w x.1 < W)
+    (hfac : ∀ s ∈ states, s ≠ s₀ → ∀ x ∈ fac s, w x.1 ≤ width s)
+    (hwidth : ∀ s ∈ states, s ≠ s₀ → width s < W)
     (F : StagedFiltration L (states.map fac) M) (e : ℤ) :
-    ∃ l : Multiset (ShiftLabel ι), SimpleFiltration L false ((ν, 0, 0) ::ₘ l) e M ∧
-      ∀ x ∈ l, x.1 ≠ ν := by
+    SimpleFiltration L false (t + (rest + ((states.erase s₀).map fac).sum)) e M ∧
+      ∀ x ∈ rest + ((states.erase s₀).map fac).sum, w x.1 < W := by
   have hmem : s₀ ∈ states := List.count_pos_iff.mp (by omega)
-  refine ⟨((states.erase s₀).map fac).sum, ?_, ?_⟩
+  refine ⟨?_, fun x hx => ?_⟩
   · have hperm : (states.map fac).Perm (fac s₀ :: (states.erase s₀).map fac) :=
       ((List.perm_cons_erase hmem).map fac)
-    have hsum : (states.map fac).sum = (ν, 0, 0) ::ₘ ((states.erase s₀).map fac).sum := by
-      rw [hperm.sum_eq, List.sum_cons, h₀, Multiset.singleton_add]
+    have hsum : (states.map fac).sum = t + (rest + ((states.erase s₀).map fac).sum) := by
+      rw [hperm.sum_eq, List.sum_cons, h₀, add_assoc]
     exact hsum ▸ F.simpleFiltration e
-  · intro x hx hxν
-    obtain ⟨m, hm, hxm⟩ := exists_mem_of_mem_sum hx
-    obtain ⟨s, hs', rfl⟩ := List.mem_map.mp hm
-    have hne : s ≠ s₀ := by
-      rintro rfl
-      have := List.count_erase_self (a := s) (l := states)
-      have hc : 0 < (states.erase s).count s := List.count_pos_iff.mpr hs'
-      omega
-    have hs'' : s ∈ states := List.mem_of_mem_erase hs'
-    have h1 := hfac s hs'' x hxm
-    have h2 := hwidth s hs'' hne
-    rw [hxν] at h1
-    omega
+  · rcases Multiset.mem_add.1 hx with hx | hx
+    · exact hrest x hx
+    · obtain ⟨m, hm, hxm⟩ := exists_mem_of_mem_sum hx
+      obtain ⟨s, hs', rfl⟩ := List.mem_map.mp hm
+      have hne : s ≠ s₀ := by
+        rintro rfl
+        have := List.count_erase_self (a := s) (l := states)
+        have hc : 0 < (states.erase s).count s := List.count_pos_iff.mpr hs'
+        omega
+      have hs'' : s ∈ states := List.mem_of_mem_erase hs'
+      exact (hfac s hs'' hne x hxm).trans_lt (hwidth s hs'' hne)
 
 end StagedFiltration
 

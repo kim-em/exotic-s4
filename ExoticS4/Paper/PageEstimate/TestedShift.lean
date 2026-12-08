@@ -10,7 +10,7 @@ public import ExoticS4.Lib.Homological.DGCat.BarBishift
 # The test of a shift
 
 "We use centered bidegrees, which leave `δ = h + q` unchanged. The functor `D` takes exact
-triangles of links to exact triangles" (X 6873–6876), and Section X:11.6 reads the shifts
+triangles of links to exact triangles" (X 6874–6876), and Section X:11.6 reads the shifts
 `g⟨d, -d⟩` and `g'⟨-d', d'⟩` on the tests: `H^{h,q} D(g) ↪ H^{h+d,q-d} D(S)` (X 7576–7583).
 This file proves that the test of a shift is the shift of the test.
 
