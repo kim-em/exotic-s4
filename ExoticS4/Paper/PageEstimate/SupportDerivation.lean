@@ -5,6 +5,7 @@ statements of the paper and from Propositions 7.2 and 7.3.
 module
 
 public import ExoticS4.Paper.Heart.FilteredSource
+public import ExoticS4.Paper.Heart.QuantumLayer
 public import ExoticS4.Paper.PageEstimate.TestedShift
 public import ExoticS4.Paper.PageEstimate.ElementaryBound
 public import ExoticS4.Paper.PageEstimate.UpperSeries
@@ -70,11 +71,15 @@ The three sections of the paper:
   products of irreducible labels, and the tests are those of the placements. The source
   `g = L(r) ⊠ P` of Lemma X:11.4 need not be simple: it is filtered by simples of perverse
   degree zero, and the map `g⟨d, -d⟩ → S` is a monomorphism of the heart
-  (`Heart/FilteredSource.lean`). The perverse bounds on the fibers of the two maps are proved
-  from `DGCat.ExactStacking` (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
+  (`Heart/FilteredSource.lean`). It is the composite of the inclusion of `g⟨d, -d⟩` in the
+  bottom quantum layer of `S` and the inclusion of that layer, and the second is injective on
+  perverse cohomology by Proposition X:7.2(2) (X 6997–7001, `Heart/QuantumLayer.lean`). The
+  perverse bounds on the fibers of the two maps are proved from `DGCat.ExactStacking` (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
   shifts of the tests of `g⟨d, -d⟩` and `g'⟨-d', d'⟩` from `TestedShift.of_shift`. The
   remaining hypotheses are the placement, the objects `g`, `g'` with their shifts, the maps
-  themselves with the injectivity of the first, the isotopy between the two stacks, the two
+  themselves (for the first, the bottom quantum layer with the quantum shifts of its factors
+  and of the factors of the higher layers, X 6988–6996, and the injectivity of the inclusion
+  of the socle, X 7036–7060), the isotopy between the two stacks, the two
   unshifted comparisons of tests, and two finite filtrations by shifted simples, in any
   order: one of the positive stack by the factors of `g⟨d, -d⟩` and shifts of other simples
   of smaller intersection (`StackFactors`, X 6983–6984, 7061–7063; for the stack of `γ_(1,2)`
@@ -714,18 +719,12 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   gPos : γ
   /-- The positive stack `S` is `stack gPos μPos`. -/
   μPos : ι
-  /-- The map `g⟨d, -d⟩ → S` of Lemma X:11.4 (X 7556–7558), reflected. -/
-  proj : (P.Hom (stack gPos μPos) gShift).V
-  proj_closed : (P.Hom (stack gPos μPos) gShift).d proj = 0
-  proj_deg : proj ∈ (P.Hom (stack gPos μPos) gShift).deg 0 0
-  /-- The map `g⟨d, -d⟩ → S` is a monomorphism of the heart: "This is injective on bottom
-  perverse cohomology, so its cone has no negative perverse cohomology" (X 7059–7060). On
-  the classes of `δ = 0` of maps from each simple it is injective. When `g` is simple this
-  says that the class of the map is not zero
-  (`DGCat.SimpleFiltration.injective_of_cls_ne_zero`). -/
-  proj_injective : ∀ μ, ∀ ξ ∈ (P.Hom gShift (L μ)).Hδ 0,
-    (((P.yoneda (stack gPos μPos)).ofElement gShift proj proj_closed proj_deg).app
-      (L μ)).mapH ξ = 0 → ξ = 0
+  /-- The bottom quantum layer of `S` (Lemma X:11.4, X 6984–6996), of quantum shift `-d`,
+  with the inclusion of `g⟨d, -d⟩` in it (X 7058–7059). The map `g⟨d, -d⟩ → S` of the lemma
+  (X 7556–7558) is the composite `CrossingStep.proj`. It is a monomorphism of the heart:
+  "This is injective on bottom perverse cohomology, so its cone has no negative perverse
+  cohomology" (X 7059–7060), which is `DGCat.BottomLayer.proj_injective`. -/
+  bottom : BottomLayer L gShift (stack gPos μPos) (-d)
   /-- "The padded `g` contains the desired placement as an unshifted retract" (X 7570–7571):
   a nonzero tested bidegree of the lift `a` is a nonzero tested bidegree of the placement of
   `g`, with no shift. -/
@@ -775,8 +774,25 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
 
 variable {G T}
 
+/-- The map `g⟨d, -d⟩ → S` of Lemma X:11.4 (X 7556–7558), reflected. -/
+abbrev CrossingStep.proj {P : DGCat k} {ι γ : Type} {L : ι → P.Obj} {stack : γ → ι → P.Obj}
+    {l target : G.Label} {a : l.Relift} {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    (P.Hom (stack c.gPos c.μPos) c.gShift).V := c.bottom.proj
+
+theorem CrossingStep.proj_closed {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} {l target : G.Label} {a : l.Relift} {N : ℤ}
+    (c : CrossingStep G T L stack l target a N) :
+    (P.Hom (stack c.gPos c.μPos) c.gShift).d c.proj = 0 := c.bottom.proj_closed
+
+theorem CrossingStep.proj_deg {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} {l target : G.Label} {a : l.Relift} {N : ℤ}
+    (c : CrossingStep G T L stack l target a N) :
+    c.proj ∈ (P.Hom (stack c.gPos c.μPos) c.gShift).deg 0 0 := c.bottom.proj_deg
+
 /-- **The perverse bound of Lemma X:11.4** (X 6983–6984) for the map `g⟨d, -d⟩ → S`: the
-positive stack is in the heart by Proposition X:7.3 and the map is a monomorphism. -/
+positive stack is in the heart by Proposition X:7.3 and the map is a monomorphism, because the
+bottom quantum layer injects on perverse cohomology (X 6997–7001,
+`DGCat.SimpleFiltration.layer_injective`). -/
 theorem CrossingStep.proj_cohGE {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
     {stack : γ → ι → P.Obj} (E : P.ExactStacking L stack) {l target : G.Label} {a : l.Relift}
     {N : ℤ} (c : CrossingStep G T L stack l target a N) (μ : ι) :
@@ -784,7 +800,8 @@ theorem CrossingStep.proj_cohGE {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
       c.proj_deg)).obj (L μ)).CohGE 0 := by
   obtain ⟨e, F⟩ := c.g_filtration
   refine SimpleFiltration.cone_ofElement_cohGE_of_injective E.simples c.proj c.proj_closed
-    c.proj_deg F (fun x hx => ?_) (E.stack_inHeart c.gPos c.μPos).to_simple c.proj_injective μ
+    c.proj_deg F (fun x hx => ?_) (E.stack_inHeart c.gPos c.μPos).to_simple
+    (c.bottom.proj_injective E.simples (E.stack_inHeart c.gPos c.μPos).to_simple) μ
   obtain ⟨ν, -, rfl⟩ := Multiset.mem_map.1 hx
   exact (add_neg_cancel c.d).ge
 
