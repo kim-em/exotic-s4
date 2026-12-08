@@ -1623,6 +1623,7 @@ import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionCliffordCollar
 import ExoticS4.Paper.Manifold.CompanionExteriorRetract
+import ExoticS4.Paper.Manifold.CompanionGeometricPresentation
 import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
