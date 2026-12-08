@@ -98,7 +98,11 @@ theorem homotopic_of_chart {U V : Cx (FoamCat P k S.Port)}
 end SphericalLocalMove
 
 /-- Geometry of presentations on fixed source and target diagrams (GM.1–GM.4,
-F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
+F l.582–605). The GM realization is supplied independently of the signed evaluator.
+
+The fields `presents`, `complete` and `sound` are the framed Carter–Saito movie move theorem.
+They can be supplied from Qiuyu Ren's (currently private) formalization
+`Khovanov-functoriality`; the glue code is being developed on the branch `carter-saito`. -/
 structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
     (realizesLink : SphericalLinkRealization P k B) where
   /-- An admissible pole for the reference projection of each link. -/

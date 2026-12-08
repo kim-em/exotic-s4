@@ -598,6 +598,9 @@ calculation exist over a field of characteristic zero ("Over a field of characte
 the following assignments exist", F l.238-239). -/
 theorem exists_derivedGluingTheory (k : Type) [Field k] [CharZero k] :
     Nonempty (DerivedGluingTheory k) := by
+  -- The movie-geometry input (`Movie.SphericalMovieGeometry`, the framed Carter–Saito theorem)
+  -- can be supplied from Qiuyu Ren's (currently private) formalization; the glue code is on
+  -- the branch `carter-saito`. The other inputs of `KhovanovGluingInputs` remain open.
   sorry
 
 /-- The class in `H V(X)` of `j` parallel torus pairs in a cap (X l.8158-8160: "Write `c_j`
