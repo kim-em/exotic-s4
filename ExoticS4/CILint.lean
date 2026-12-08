@@ -7,6 +7,7 @@ import ExoticS4.Certificate.Main
 import ExoticS4.Certificate.Quartic
 import ExoticS4.External.DiffTop
 import ExoticS4.External.DiffTopBlowup
+import ExoticS4.External.DiffTopCornerIsotopy
 import ExoticS4.External.DiffTopCurveCollar
 import ExoticS4.External.DiffTopCurveRounding
 import ExoticS4.External.DiffTopSurfaceCapping
@@ -760,6 +761,7 @@ import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
+import ExoticS4.Lib.Homological.TensorEndHomotopy
 import ExoticS4.Lib.Homological.TensorEndNilpotence
 import ExoticS4.Lib.Homological.UpperBound
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.Basic
@@ -1279,7 +1281,7 @@ import ExoticS4.Lib.Strict.BimoduleTwist
 import ExoticS4.Lib.Strict.Cofree
 import ExoticS4.Lib.Strict.CompletedVerdier
 import ExoticS4.Lib.Strict.DGBicat
-import ExoticS4.Lib.Strict.DGGeneratorsMorita
+import ExoticS4.Lib.Strict.DGBimodule
 import ExoticS4.Lib.Strict.DGTower
 import ExoticS4.Lib.Strict.DotAlgebra
 import ExoticS4.Lib.Strict.Generators
