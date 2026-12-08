@@ -35,6 +35,19 @@ torus):
   label.
 * `TraceHeart.support_fullTwist`: the same for the full twist `τ(a, b) = (a, b + 2a)` about
   `c_C` (Section 6 of the note): `u + τ u ∝ v` and `w · |det(v, u)| = 2 n a²`.
+* `TraceHeart.support_unique`: the conditions of Theorem B determine the primitive slope
+  and the weight.
+* `TraceClasses.act_eq_zero` (Theorem C of the note, Section 4): if the classes of `δ = 0`
+  sit at simples with one nonperipheral part, and the trace class of the stack with the node
+  is supported on simples with a different nonperipheral part, the node class acts by zero.
+  `TraceClasses.act_sq_eq_zero` is the same for the slot class `t = c_B²`.
+* `localizedModule_atPrime_subsingleton`: a module killed by `t` vanishes after localization
+  at a prime not containing `t`. The consequence for the first Tor group is
+  `DGCat.residueTorOneAt_of_slot_class` in `ResidueEdgeCohomology.lean`.
+
+Nothing here proves the hypotheses packaged in `TraceHeart` and `TraceClasses` for the page
+category of the paper: they are Proposition X:7.2, Proposition X:7.3, Theorem F:1.1 and the
+mapping torus trace (H4) of the note.
 -/
 
 namespace ExoticS4.PageTrace

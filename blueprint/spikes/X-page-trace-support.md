@@ -381,21 +381,31 @@ filling.
 1. Done in this run: `ChainHLE`, `barLayer_deg_eq_bot_of_le`, `ResidueTorOneAt`,
    `residueTorOneAt_of_le`, `residueTorOneAt_of_cohGE`
    (`ExoticS4/Paper/PageEstimate/ResidueEdgeTop.lean`).
-2. The skein algebra of the four-holed sphere as a presented algebra (Bullock–Przytycki:
-   generators `x₁, x₂, x₃`, central `a₁, …, a₄`, three `q`-commutation relations and the
-   cubic), with the curves `γ_{(a,b)}` defined by the Farey recursion, and the statement
-   "the structure constants in the basis `S_n(γ) ∏ S_{m_i}(a_i)` lie in `ℕ[A², A⁻²]`" as a
-   `Prop` (the `K₀` shadow of Proposition X:7.3). Small cases by `decide`-free computation in
-   the presented algebra.
-3. Lemma A and Theorem B as statements about an abstract heart: a finite-length abelian
-   category with a shift, a set of simples indexed by labelled multicurves, an intersection
-   pairing satisfying Lemma A, and the three adjunctions (H3). Conclusion (3.1). This is
-   pure algebra once Lemma A is a hypothesis.
-4. Theorem C in the same abstract setting, from additivity of trace classes on filtrations
-   (`HH₀` of an exact endofunctor of a finite-length category).
-5. The corrected edge statement on cohomology rather than chains: replace the chain
-   hypotheses of `barPageTwoClass_one_eq_zero` by "`H(V)` vanishes in `h > j`, `q ≤ −j`"
-   through a good truncation of the left module.
+2. Done (formalization run `fable-f1h-skein`): `PageTrace.Skein`, the presented algebra
+   (generators `x₁, x₂, x₃` over a ring containing `a = A²` and the four peripheral classes,
+   three commutation relations and the cubic), `Skein.triple` (the Farey recursion from the
+   two starting triples), `Skein.band`, `Skein.cone` and the `Prop` `Skein.BandsPositive`.
+   Proved cases: `x₁_mul_x₂_mem_cone`, `x₂_mul_x₁_mem_cone`, `sq_mem_cone`, and the first
+   product that uses the cubic relation, `x₃_mul_x₃'_mem_cone`
+   (`ExoticS4/Paper/PageEstimate/FourHoledSkein.lean`). The general statement is not proved.
+3. Done: `PageTrace.TraceHeart` (composition factors, the two bendings and Lemma A as
+   fields), `TraceHeart.support_det`, `support_halfTwist` (Theorem B), `four_dvd_of_node`,
+   `not_homInto_node_of_lt_four`, `support_fullTwist` (Section 6), `support_unique`
+   (`ExoticS4/Paper/PageEstimate/TraceSupport.lean`).
+4. Done: `PageTrace.TraceClasses.act_eq_zero` and `act_sq_eq_zero` (Theorem C, with the
+   support of trace classes on the constituents of the states as a field),
+   `localizedModule_atPrime_subsingleton`, and the consequence
+   `DGCat.residueTorOneAt_of_slot_class`: no first Tor group on the line `δ = −1` when the
+   slot class is invertible and zero on `H⁰_δ`.
+5. Done, without a truncation: `DGCat.barPageTwoClass_one_eq_zero_of_Hdeg` (the edge with
+   cohomological conditions on the layers; a primitive is shortened one layer at a time) and
+   `DGCat.residueTorOneAt_of_cohCorner`: if `H(Hom)` is in `h ≤ 0`, `q ≥ 0` and
+   `H^{h,q}(L) = 0` for `h > n`, `q ≤ q₀`, the residue-field test in bidegree `(n − 1, q₀)`
+   implies the vanishing of the first Tor group there
+   (`ExoticS4/Paper/PageEstimate/ResidueEdgeCohomology.lean`).
+
+Not formalized: Lemma A itself (it needs the state sum, not only the presentation), the
+identification (H4), and the general positivity statement.
 
 **Next hardest step.** Decide `Tor₂^A(κ, H¹_δ V(z, g_C)_o)` for the weight-one pass
 `z = c_C ⊠ V_q ⊠ V_y`. This needs:
