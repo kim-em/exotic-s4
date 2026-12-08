@@ -77,4 +77,26 @@ def DefectRealization.perfectRadialVacuumTest (X : D.coordinates.Compact) (n q :
     (L : Idempotents.Karoubi (Cx (FoamCat pig k (B ⊕ Unit)))) :=
   D.vacuumTestOfMate X n q (RadialClosure.gradedSummandMate K L)
 
+/-- A pair of homogeneous shift arrows on the represented annular character
+gives its faithful reading directly in the actual vacuum. Only the composite
+on the realized test is needed. The second arrow need not be homogeneous
+(X 4342–4353, 4923–4926). -/
+def DefectRealization.readSplitCharacter (X : D.coordinates.Compact) (h q : ℤ)
+    (u : ↥((C.Hom one (D.realization X).1).Hdeg h q))
+    (v : (C.Hom (D.realization X).1 one).H)
+    (split : C.cohomologyCategory.compL _ _ _ u.val v = C.cohomologyCategory.id _) :
+    (D.L.obj X ⟶ C.derivedRepresentable one) ↪ ↥((C.Hom one one).Hdeg h q) :=
+  let A := C.cohomologyCategory
+  (D.representedVacuumTest X).toEmbedding.trans
+    { toFun := fun f => ⟨A.compL _ _ _ f.val u.val,
+        A.compL_mem _ _ _ f.property u.property (zero_add h) (zero_add q)⟩
+      inj' := by
+        intro f g eq
+        apply Subtype.ext
+        have back (w : (C.Hom (D.realization X).1 one).H) :
+            A.compL _ _ _ (A.compL _ _ _ w u.val) v = w :=
+          (A.compL_assoc _ _ _ _ v u.val w).trans (split ▸ A.compL_id _ _ w)
+        exact (back f.val).symm.trans ((congrArg (fun z => A.compL _ _ _ z v)
+          (congrArg Subtype.val eq)).trans (back g.val)) }
+
 end ExoticS4.Annular

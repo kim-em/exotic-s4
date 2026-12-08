@@ -79,6 +79,7 @@ import ExoticS4.Lib.Annular.FramedShellTree
 import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 import ExoticS4.Lib.Annular.GeometricCut
 import ExoticS4.Lib.Annular.GradedArc
+import ExoticS4.Lib.Annular.GradedArcSemidirect
 import ExoticS4.Lib.Annular.Heart
 import ExoticS4.Lib.Annular.HeartOfPerfectTowers
 import ExoticS4.Lib.Annular.HeartRealizationDescent
@@ -155,6 +156,7 @@ import ExoticS4.Lib.Annular.RationalTensor
 import ExoticS4.Lib.Annular.RealizationProjection
 import ExoticS4.Lib.Annular.ReducedBand
 import ExoticS4.Lib.Annular.ReducedRecut
+import ExoticS4.Lib.Annular.ReflectedMeridian
 import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.Annular.RelativeShellPresentation
 import ExoticS4.Lib.Annular.RepresentedCone
@@ -162,6 +164,7 @@ import ExoticS4.Lib.Annular.RepresentedLabels
 import ExoticS4.Lib.Annular.ResolutionTowers
 import ExoticS4.Lib.Annular.ResolvedMulticurve
 import ExoticS4.Lib.Annular.RotationCycles
+import ExoticS4.Lib.Annular.RotationResolution
 import ExoticS4.Lib.Annular.ShiftedCut
 import ExoticS4.Lib.Annular.ShiftedEnvelope
 import ExoticS4.Lib.Annular.SignedFillingAction
@@ -191,6 +194,7 @@ import ExoticS4.Lib.Annular.WindingGraph
 import ExoticS4.Lib.Annular.WindingQuotient
 import ExoticS4.Lib.Annular.WireAssembly
 import ExoticS4.Lib.Annular.WirePoint
+import ExoticS4.Lib.ArcGroup.ArcLinearization
 import ExoticS4.Lib.ArcGroup.ArcPresentation
 import ExoticS4.Lib.ArcGroup.ArcTranslation
 import ExoticS4.Lib.ArcGroup.Basic
@@ -206,6 +210,7 @@ import ExoticS4.Lib.ArcGroup.JetDensity
 import ExoticS4.Lib.ArcGroup.JetFaithfulFlatness
 import ExoticS4.Lib.ArcGroup.JetNormalGeneration
 import ExoticS4.Lib.ArcGroup.Jg
+import ExoticS4.Lib.ArcGroup.KernelTriviality
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
 import ExoticS4.Lib.ArcGroup.ProjectiveQuotientJets
@@ -767,6 +772,7 @@ import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.HomologicalGrading
 import ExoticS4.Lib.Homological.Koszul
+import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
@@ -1372,6 +1378,8 @@ import ExoticS4.Lib.Strict.VerdierEndComparison
 import ExoticS4.Lib.Strict.VerdierSourceDenominators
 import ExoticS4.Lib.Topology.BallInputSections
 import ExoticS4.Lib.Topology.CriticalValueCrossings
+import ExoticS4.Lib.Topology.CurveCollar
+import ExoticS4.Lib.Topology.CurveCollarSetup
 import ExoticS4.Lib.Topology.CurveRounding
 import ExoticS4.Lib.Topology.LinearInputSections
 import ExoticS4.Lib.Topology.Manifold4
@@ -1564,6 +1572,8 @@ import ExoticS4.Paper.Handles.CuffMarkedConstantJet
 import ExoticS4.Paper.Handles.CuffMarking
 import ExoticS4.Paper.Handles.JetTelescope
 import ExoticS4.Paper.Handles.MarkedDisk
+import ExoticS4.Paper.Handles.MatchedArcEquiv
+import ExoticS4.Paper.Handles.MatchedArcKoszul
 import ExoticS4.Paper.Handles.MatchedArcs
 import ExoticS4.Paper.Handles.MatchedCableScalars
 import ExoticS4.Paper.Handles.MatchedJacobian
@@ -2052,6 +2062,7 @@ import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.TwoHandleBarTransport
 import ExoticS4.Paper.Manifold.UnknotBarMarking
 import ExoticS4.Paper.MarkedDiskWeightOne
+import ExoticS4.Paper.MarkedDotCoefficient
 import ExoticS4.Paper.MarkedMeridionalCut
 import ExoticS4.Paper.MarkedSeamVolume
 import ExoticS4.Paper.MatchedPin
