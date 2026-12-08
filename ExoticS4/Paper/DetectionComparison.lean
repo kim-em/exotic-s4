@@ -290,24 +290,6 @@ structure PolygonTraceLocalization (M : PolygonModule S) where
   slot_action : ∀ e b, (M.Nf.act M.ptf M.ptf).mapH₂ (M.scal b) (slotClass e) =
     M.scal (b * algebraMap arcs M.Af (PowerSeries.coeff 1 (arc (polygonTrace (slotPolygon e)))))
 
-/-- The ordinary omitted-seam vacuum map (X l.7622–7632). -/
-noncomputable abbrev PageEstimate.ordinaryVacuumMap (P : PageEstimate M) :=
-  (P.omit3o.restrictLeft S.Kmod).ofElement P.pt3o P.kO3 P.kO3_closed P.kO3_deg
-
-/-- The same vacuum map in the final page model (X l.7962–7964). -/
-noncomputable abbrev PageEstimate.finalVacuumMap (P : PageEstimate M) :=
-  (P.omit3f.restrictLeft M.Kf).ofElement (P.lower.obj P.ptF)
-    (M.Kf.elemAt P.lower_pt M.kOf) (M.Kf.elemAt_closed P.lower_pt M.kOf_closed)
-    (M.Kf.elemAt_deg P.lower_pt M.kOf_deg)
-
-/-- Tensor the specified module map with the restricted test and push the bar forward
-(X l.7687–7688). This fixes the comparison in all bar lengths. -/
-noncomputable def PageEstimate.testMap (P : PageEstimate M) {L : P.R3o.LeftModule}
-    {L' : P.R3f.LeftModule} (f : L.Hom (P.loc3.restrictLeft L')) (T : P.R3f.RightModule) :=
-  P.loc3.pushBarTensor (M₂ := T)
-    { app a := GComplex.Hom.id ((P.loc3.restrictRight T).obj a)
-      natural _ _ _ _ := rfl } f
-
 /-- The pointed comparison of both cap modules before imposing any sector
 condition (X 7962–7964, 8160–8173). -/
 structure FinalCapMaps (M : PolygonData S) where
@@ -320,39 +302,14 @@ structure FinalCapMaps (M : PolygonData S) where
   left_unit : (left.app S.pt).f S.kO = M.Kf.elemAt point M.kOf
   fin_eq : M.fin.mapH = (M.vacuumToFinal.pushBarTensor right left).mapH
 
-/-- The remaining base-change and omitted-seam tests for the *specified*
-pair of module maps (X 7962–8038). -/
-structure FinalSewingTests (P : PageEstimate M) (F : FinalCapMaps M.toPolygonData) where
-  /-- Base change of each cap tested against every module over the final algebra. -/
-  right_baseChange : ∀ T : M.Rf.LeftModule, (M.vacuumToFinal.pushBarTensor F.right (L₂ := T)
-    { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictLeft T).obj a)
-      natural _ _ _ _ := rfl }).QuasiIso
-  left_baseChange : ∀ T : M.Rf.RightModule, (M.vacuumToFinal.pushBarTensor (M₂ := T)
-    { app a := GComplex.Hom.id ((M.vacuumToFinal.restrictRight T).obj a)
-      natural _ _ _ _ := rfl } F.left).QuasiIso
-  /-- Localizing before or after reinstating the omitted seam. -/
-  square : DGCat.DGFunctor.NatQuasiIso (P.omit3o.comp M.vacuumToFinal) (P.loc3.comp P.omit3f)
-  pagePoint : P.loc3.obj P.pt3o = P.lower.obj P.ptF
-  /-- The omitted-seam cap comparison along the induced page localization. -/
-  pageLeft : (P.omit3o.restrictLeft S.Kmod).Hom (P.loc3.restrictLeft (P.omit3f.restrictLeft M.Kf))
-  pageLeft_eq : ∀ a x, (pageLeft.app a).f x =
-    (M.Kf.act _ _).f (square.η a ⊗ₜ[k] (F.left.app (P.omit3o.obj a)).f x)
-  pageUnit : (pageLeft.app P.pt3o).f P.kO3 =
-    M.Kf.elemAt ((congrArg P.omit3f.obj pagePoint).trans P.lower_pt) M.kOf
-  /-- The map for every final right test is the actual base-change comparison (X l.7962–7964). -/
-  tested : ∀ T : P.R3f.RightModule, (P.testMap pageLeft T).QuasiIso
-  /-- The comparison on the unit cofibers is relative to that very cap map.
-  On the shifted free summand its projection is localization of the arrow. -/
-  pageCone : (DGCat.LeftModule.cone P.ordinaryVacuumMap).Hom
-    (P.loc3.restrictLeft (DGCat.LeftModule.cone P.finalVacuumMap))
-  cone_cap : ∀ a x, (pageCone.app a).f (0, x) = (0, (pageLeft.app a).f x)
-  cone_free : ∀ a f, HEq ((pageCone.app a).f (f, 0)).1 ((P.loc3.map P.pt3o a).f f)
-  tested_cone : ∀ T : P.R3f.RightModule, (P.testMap pageCone T).QuasiIso
+/-- The final sewing map is computed from the pair of cap maps, and at the marked object
+the right cap map is the localization of the polygon module (X 8160–8173).
 
-/-- Final sewing uses the same cap maps in the module, cofiber and bar
-comparisons (X 7962–8038, 8160–8173). -/
+The passage of the page estimate across first-jet inversion (X 7962–7964) is not a field
+here: it is `PageEstimateData.markedLocalization`, consumed by `PageEstimate.thm_11_1_f`.
+The base changes of X 8002–8008 enter through the strictness fields of `PageEstimateData`. -/
 structure FinalSewingComparison (P : PageEstimate M)
-    extends caps : FinalCapMaps M.toPolygonData, tests : FinalSewingTests P caps where
+    extends caps : FinalCapMaps M.toPolygonData where
   right_at_point : ∀ x, HEq ((right.app S.pt).f x) (M.locN.f x)
 
 end ExoticS4
