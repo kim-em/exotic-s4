@@ -6,6 +6,7 @@ public import ExoticS4.Paper.MeridionalBendCalibration
 public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 public import ExoticS4.Lib.Annular.CharacterShiftReading
+public import ExoticS4.Lib.Annular.RealizationAdjunction
 public import ExoticS4.Lib.Annular.RadialFlag
 public import ExoticS4.Lib.Annular.VacuumLowDegree
 public import ExoticS4.Spikes.AnnularUnit
@@ -611,14 +612,11 @@ structure AnnularComparisonPlacement.{u, v} (k : Type) [Field k] where
   /-- The radial connecting line in its cofiber. -/
   boundary : RadialBoundary defect
 
-/-- Previous calibrated input format (X 4342–4343). -/
+/-- Annular comparison placement together with degree-two vanishing tests
+(X 4342–4353, 4923–4929). -/
 structure AnnularComparisonGeometry.{u, v} (k : Type) [Field k]
     extends AnnularComparisonPlacement.{u, v} k where
-  /-- Scalar calibration on the marked zero-foot trace (X 4342–4343). -/
-  scalarCut : GComplex.Hom (GComplex.unit k) (emptyCut.chains disk.gl2)
-  scalarCut_quasiIso : scalarCut.QuasiIso
-  scalarCut_unit : scalarCut.f (1 : k) = operations.unit emptyCut
-  /-- Only the degree-two restricted tests are used for the bottom fixed vectors. -/
+  /-- Degree-two compact lifts whose realizations have vanishing Hom space to `1`. -/
   vacuumTwo : VacuumLiftTests defect 2
 
 open Gl2 Gl2.Tangle Annular.RadialClosure.Fibre in
@@ -844,6 +842,65 @@ theorem AnnularComparisonPlacement.exists_comparison_of_splits [CharZero k]
   obtain ⟨u, v, split⟩ := marks q
   have := p.subsingleton_end_unit_Hdeg (by decide : (2 : ℤ) ≠ 0) q
   exact (p.defect.splitCharacterEmbedding _ _ _ u v split).injective.subsingleton
+
+/-- If the realization functor `p.defect.L` intertwines cohomological shift `[1]`
+and weight-`1` rotation twist with the corresponding bigraded shifts on the
+annular category, then `Hom(L(vacuumLift n q), 1)` vanishes in every nonzero
+perverse degree `n` and every weight `q` by the adjunction `RΓ(J, D) = End(1) = k`
+(X 4325–4353, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_gradedRealization
+    (p : AnnularComparisonPlacement k) (G : Annular.GradedRealizationCompat p.defect)
+    {n : ℤ} (hn : n ≠ 0) : p.CharacterLiftsVanish n :=
+  p.characterLiftsVanish_of_bidegShift hn fun q => ⟨G.vacuumLiftIso n q⟩
+
+/-- Derive the all-degree derived-sections comparison `RΓ(J, D) = End(1) = k`
+(`VacuumSectionComparison p.defect`) from `GradedRealizationCompat p.defect`
+and `p.excision.emptyIdentity` (X 4342–4353, 4923–4929). -/
+def AnnularComparisonPlacement.vacuumSectionComparisonOfGradedRealization [CharZero k]
+    (p : AnnularComparisonPlacement k) (G : Annular.GradedRealizationCompat p.defect) :
+    Annular.VacuumSectionComparison p.defect :=
+  Annular.VacuumSectionComparison.ofLifts p.boundary p.excision.emptyIdentity fun n hn =>
+    Annular.VacuumLiftTests.ofCharacters p.defect n
+      (p.defect.generate_of_rotationCycles n (p.defect.hasRotationCycles n))
+      (p.characterLiftsVanish_of_gradedRealization G (by omega))
+
+/-- Construct C9 from an `AnnularComparisonPlacement` whose realization functor
+intertwines cohomological shift `[1]` and weight-`1` rotation twist with the
+corresponding bigraded shifts (X 4325–4353, 4923–4929). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_gradedRealization [CharZero k]
+    (p : AnnularComparisonPlacement k) (G : Annular.GradedRealizationCompat p.defect) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison (p.characterLiftsVanish_of_gradedRealization G (by decide))
+
+/-- If `p.defect.L` on the degree-`n` rotation-character lifts factors through
+derived induction `F.derivedInduceRight` along a dg realization functor
+`F : DGFunctor C₀ p.base.Ann` sending `u₀` to `one`, then `CharacterLiftsVanish n`
+follows for every `n ≠ 0` directly from the derived induction–restriction
+adjunction `F.derivedInduceRight ⊣ F.derivedRestrictRight` and `End(1) = k`
+(X 4330–4343, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_dgAdjunction
+    (p : AnnularComparisonPlacement k) {C₀ : DGCat k}
+    (F : DGCat.DGFunctor C₀ p.base.Ann) {u₀ : C₀.Obj} (hu : F.obj u₀ = p.base.core [])
+    {n : ℤ} (hn : n ≠ 0)
+    (factor : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ≅
+      F.derivedInduceRight.obj
+        (C₀.bidegShiftedRepresentable u₀ (-(n - 2 * q)) (-(2 * q))))) :
+    p.CharacterLiftsVanish n := fun q => by
+  obtain ⟨e⟩ := factor q
+  have := F.derivedInduceBidegShift_vanishes hu p.excision.emptyIdentity hn q
+  exact (e.homCongr (Iso.refl _)).injective.subsingleton
+
+/-- Construct C9 from an `AnnularComparisonPlacement` and a dg realization functor
+`F : DGFunctor C₀ p.base.Ann` whose derived induction realizes the degree-two
+rotation-character lifts (X 4330–4343, 4923–4929). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_dgAdjunction [CharZero k]
+    (p : AnnularComparisonPlacement k) {C₀ : DGCat k}
+    (F : DGCat.DGFunctor C₀ p.base.Ann) {u₀ : C₀.Obj} (hu : F.obj u₀ = p.base.core [])
+    (factor : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift 2 q) ≅
+      F.derivedInduceRight.obj
+        (C₀.bidegShiftedRepresentable u₀ (-(2 - 2 * q)) (-(2 * q))))) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison (p.characterLiftsVanish_of_dgAdjunction F hu (by decide) factor)
 
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
