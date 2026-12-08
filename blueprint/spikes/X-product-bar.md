@@ -17,7 +17,9 @@ matters. Summary:
 2. The one-colour proof of Theorem 5.A uses rigidity only for families on the whole affine
    line (X 2206–2207). Proved in Lean for the pole-exclusion chain: `external_integral_series`
    and everything below it now assume `MatchedPinData.AffineRigid` only.
-3. Rigidity on the affine line holds at a very general matched point of `X_prod`. Argued
+3. Rigidity on the affine line holds at a very general matched point of `X_prod`. Proved
+   in Lean (`ProductBar.externalAffineRigid`) under the hypothesis `AffineGeneric`, which
+   consists of countably many closed conditions; that they can be satisfied is argued
    below, not in Lean.
 4. Hence `X_prod` does not test the use of rigidity in Theorem 5.A, and no step of
    X 2044–2252 was found to fail on it. Unless a later section uses the knots in a way not
@@ -146,10 +148,13 @@ For the knot bars `affineRigid_of_marked_satellites` gives the hypothesis. The p
 `rigid_of_marked_satellites` uses regularity of the family at the pin parameter only, so
 on the knot bars every rational curve through the pin has constant external coordinates.
 On the product bars rational curves through a matched point exist (Section 2) while
-affine lines through a very general point do not (Section 4). The pole exclusion sees
-only affine lines.
+affine lines through a very general point do not (Section 4, in Lean). The pole exclusion
+sees only affine lines.
 
-## 4. Rigidity on the affine line holds on the product bars (argued, not Lean)
+## 4. Rigidity on the affine line holds on the product bars
+
+Proved in Lean by Vieta descent, see the end of this section. The geometric argument
+first.
 
 Claim: at a very general point of the squared-trace matched variety of `X_prod`, every
 family as in `AffineRigid` is constant.
@@ -188,9 +193,40 @@ point with a constant coordinate equal to `0`, `4` or `2 + c`. With a constant c
 `η` outside these values the curve is a conic `(U + b)(V + a) = ab − d²` with nonzero
 right side, `d = η − 2 − c`, and both factors are units of `L[T]`.
 `constant_of_veryGeneral`: a point of `Σ_c` none of whose Vieta images has a coordinate
-in `{0, 4, 2 + c}` lies on no affine line. Not in Lean: that these countably many
-conditions are proper; steps (i) and (iii); the passage from `AffineRigid` to polynomial
-points of the three surfaces.
+in `{0, 4, 2 + c}` lies on no affine line.
+
+Step (i) is `ExoticS4/Spikes/FrickeDescentSelf.lean`. With `ξ = tr [a, b] = ± tr a`,
+`Q = y²`, `R = z²` and `W = ± yz` the quotient surface is `W² = QR`,
+`ξ² + Q + R − ξW − 2 − ξ = 0`, with Vieta involutions `ξ ↦ W + 1 − ξ`,
+`Q ↦ ξ²R − 2ξW + Q`, `R ↦ ξ²Q − 2ξW + R`. `SelfPoint.exists_special`: a polynomial point
+is constant, or a word of involutions carries it to a point with `ξ` constant in
+`{0, 2, −2, −1}` or with `Q` or `R` constant in `{0, 3, 4}`. With `ξ = a` constant the
+curve lies on `Σ_a` with coordinate `a²`; with `Q = η` constant it is a conic
+`F G = −η²(η − 3)²`.
+
+The assembly is `ProductBar.externalAffineRigid`
+(`ExoticS4/Spikes/ProductBarAffine.lean`): if the squared traces of three representations
+of the product bars satisfy `AffineGeneric`, every family as in `AffineRigid` through
+them is constant. A family regular on the affine line has polynomial squared traces; on
+bar `03` the commutator trace and `W` are polynomials (`exists_selfPoint`); bar `12` then
+has constant commutator trace and gives a polynomial point of a squared Fricke cubic; on
+bar `45` three of the four coordinates are matched to constants (step (iii)). All words
+follow from `tr_mem_of_free_pair`. `ProductBar.affineRigid` is the statement for a
+`MatchedPinData`.
+
+`AffineGeneric ρ` says: `tr ρ₀(a) ≠ 0`; every point of the bar `03` surface over the
+squared traces of `ρ₀` is very general; and the squared traces of `ρ₁` are a very general
+point of each `Σ_c` containing them with `c = ± tr ρ₀(b)`. Not in Lean: that such
+representations exist. Each condition is the vanishing of a nonconstant function on an
+irreducible surface (a coordinate composed with an automorphism), so the conditions hold
+at a very general point over an uncountable field.
+
+The pole-exclusion chain itself (`external_integral_series`) still takes marked knot bar
+presentations `KnotBarPresentation` as an argument, through the realization of points of
+the external algebra by matched representations (X 2130–2138,
+`exists_matched_of_external_point`). The product bars have no such presentation. To run
+the Lean chain on `X_prod` one needs that realization for bars with a single vertex,
+where no gluing occurs.
 
 Special affine lines exist, for instance `{z = 2, x − y = const}` on
 `κ(x, y, z) = const² + 2` (script, Block 4). They do not pass through a very general
@@ -265,13 +301,15 @@ argument, the knots are unnecessary. Neither is established here.
 
 ## 8. Formalization targets made ready
 
-1. `AffineRigid` for the product bars at a very general pin (Vieta descent, Section 4).
+1. Done: `AffineRigid` for the product bars under `AffineGeneric`
+   (`ProductBar.externalAffineRigid`). Remaining: representations satisfying
+   `AffineGeneric` exist; the realization step of the pole-exclusion chain for bars with
+   one vertex.
 2. A `MatchedPinData` instance on `ProductBar.barGroups`, giving a concrete model on
    which `external_integral_series` applies with no knot input.
 3. Done: `SignedStringAt.regular` is derived from `external_integral_series` (Section 3).
    Remaining: construct the `PinSeriesReading` at a common point from the sweep
    coefficients (X 2044–2204).
-4. Existence of matched representations with `Nondegenerate` (the point of Block 3), to
-   make `not_externalRigid` unconditional.
+4. Done: `ProductBar.not_externalRigid_point` (Section 2).
 5. State Proposition 3.2(2) in the two forms and record which downstream theorem uses
    which: the affine residue test is the only consumer of the `P¹` form.
