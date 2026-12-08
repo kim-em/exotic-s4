@@ -1850,6 +1850,7 @@ import ExoticS4.Paper.Manifold.SeamData
 import ExoticS4.Paper.Manifold.SeamFiveImage
 import ExoticS4.Paper.Manifold.SeamFiveNodeBasing
 import ExoticS4.Paper.Manifold.SeamFivePuncture
+import ExoticS4.Paper.Manifold.SeamFiveRayTaper
 import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
 import ExoticS4.Paper.Manifold.SeamFiveStripEntry
 import ExoticS4.Paper.Manifold.SeamFiveStripRadialEscape
