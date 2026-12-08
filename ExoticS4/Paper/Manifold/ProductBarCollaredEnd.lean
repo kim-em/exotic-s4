@@ -3,7 +3,7 @@ The rounded product bar as a marked collared genus-two end.
 -/
 import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 import ExoticS4.Paper.Manifold.ProductBarMarkedPants
-import ExoticS4.Paper.Manifold.GenusTwoEuler
+import ExoticS4.Paper.Manifold.PantsCollarEuler
 import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
@@ -77,8 +77,6 @@ private theorem roundedAnnuli_disjoint : Pairwise fun r s : Fin 3 ↦
     | exact selfStrip_disjoint_externalStrip _
     | exact (selfStrip_disjoint_externalStrip _).symm
 
-private def collarRanges : Set RoundedBoundary := ⋃ r, (cuffAnnulus r).target
-
 private def pantsRanges : Set RoundedBoundary :=
   (roundedPantsChart true).source ∪ (roundedPantsChart false).source
 
@@ -103,106 +101,12 @@ private theorem euler_pantsRanges : HasEulerCharacteristic ℚ pantsRanges (-2) 
   exact StandardMarking.euler_disjoint_union (p true).open_source (p false).open_source hd
     (he true) (he false)
 
-private theorem euler_collarRanges : HasEulerCharacteristic ℚ collarRanges 0 := by
-  have he := StandardMarking.euler_finite_union (ι := Fin 3) (X := RoundedBoundary)
-    (fun r ↦ (cuffAnnulus r).target) (fun _ ↦ 0)
-    (fun r ↦ (cuffAnnulus r).open_target) roundedAnnuli_disjoint
-    (fun r ↦ by
-      rw [← cuffAnnulus_range]
-      exact HasEulerCharacteristic.homeomorph
-        (cuffAnnulus_isOpenEmbedding r).isEmbedding.toHomeomorph StandardMarking.euler_cuff)
-  rw [Finset.sum_const_zero] at he
-  exact he
-
-private abbrev puncturedAnnulus : Set (Circle × ℝ) := {p | p.2 ≠ 0}
-
-private theorem euler_puncturedAnnulus : HasEulerCharacteristic ℚ puncturedAnnulus 0 := by
-  let P := (OpenPartialHomeomorph.refl Circle).prod Real.expPartialHomeomorph
-  have hs : P.source = univ := univ_prod_univ
-  let e := (Homeomorph.Set.univ _).symm.trans
-    ((Homeomorph.setCongr hs.symm).trans P.toHomeomorphSourceTarget)
-  have hp := HasEulerCharacteristic.homeomorph e StandardMarking.euler_cuff
-  let Pos : Set (Circle × ℝ) := {p | 0 < p.2}
-  let Neg : Set (Circle × ℝ) := {p | p.2 < 0}
-  have hPos : P.target = Pos := by ext p; simp [P, Pos]
-  rw [hPos] at hp
-  let neg : (Circle × ℝ) ≃ₜ (Circle × ℝ) :=
-    (Homeomorph.refl Circle).prodCongr (Homeomorph.neg ℝ)
-  have hn : HasEulerCharacteristic ℚ Neg 0 :=
-    HasEulerCharacteristic.homeomorph
-      (neg.subtype (p := fun p ↦ p ∈ Pos) (q := fun p ↦ p ∈ Neg)
-        (fun p ↦ by simp [neg, Pos, Neg])) hp
-  have hoP : IsOpen Pos := isOpen_lt continuous_const continuous_snd
-  have hoN : IsOpen Neg := isOpen_lt continuous_snd continuous_const
-  have hd : Disjoint Pos Neg := disjoint_left.mpr fun p (hp : 0 < p.2) (hn : p.2 < 0) ↦
-    (hp.trans hn).false
-  have hUnion : Pos ∪ Neg = puncturedAnnulus := by
-    ext p
-    exact ⟨fun h ↦ h.elim (fun h ↦ LT.lt.ne' h) (fun h ↦ LT.lt.ne h),
-      fun h ↦ (lt_or_gt_of_ne h).symm⟩
-  rw [← hUnion]
-  exact StandardMarking.euler_disjoint_union hoP hoN hd hp hn
-
-private def overlap (r : Fin 3) : Set RoundedBoundary := (cuffAnnulus r).target ∩ pantsRanges
-
-private theorem cuffAnnulus_preimage_overlap (r : Fin 3) :
-    cuffAnnulus r ⁻¹' overlap r = puncturedAnnulus := by
-  ext p
-  have hpa : cuffAnnulus r p ∈ (cuffAnnulus r).target := by
-    rw [← cuffAnnulus_range]
-    exact mem_range_self _
-  change (cuffAnnulus r p ∈ _ ∩ pantsRanges) ↔ p.2 ≠ 0
-  rw [mem_inter_iff, and_iff_right hpa, pantsRanges_eq]
-  change cuffAnnulus r p ∉ (⋃ s, range (roundedMarkedCuff s)) ↔ _
-  constructor
-  · intro h hh
-    exact h (mem_iUnion_of_mem r ⟨p.1, (cuffAnnulus_zero r p.1).symm.trans
-      (congrArg (cuffAnnulus r) (Prod.ext rfl hh.symm))⟩)
-  · intro h hp
-    obtain ⟨s, u, hu⟩ := mem_iUnion.mp hp
-    have hq := roundedMarkedCuff_in_annulus s (mem_range_self u)
-    rw [hu] at hq
-    have he : r = s := by
-      by_contra hn
-      exact (disjoint_left.mp (roundedAnnuli_disjoint hn)) hpa hq
-    subst s
-    rw [← cuffAnnulus_zero] at hu
-    exact h (congrArg Prod.snd ((cuffAnnulus_isOpenEmbedding r).injective hu)).symm
-
-private theorem euler_collar_pants_overlap :
-    HasEulerCharacteristic ℚ (collarRanges ∩ pantsRanges : Set RoundedBoundary) 0 := by
-  have he (r : Fin 3) : HasEulerCharacteristic ℚ (overlap r) 0 := by
-    let e := (cuffAnnulus_isOpenEmbedding r).isEmbedding.homeomorphOfSubsetRange
-      (show overlap r ⊆ range (cuffAnnulus r) by rw [cuffAnnulus_range]; exact inter_subset_left)
-    apply HasEulerCharacteristic.homeomorph e
-    rw [cuffAnnulus_preimage_overlap]
-    exact euler_puncturedAnnulus
-  have hOverlap : collarRanges ∩ pantsRanges = ⋃ r, overlap r := by
-    ext x
-    simp [collarRanges, overlap, exists_and_right]
-  rw [hOverlap]
-  have ho : IsOpen pantsRanges :=
-    (roundedPantsChart true).open_source.union (roundedPantsChart false).open_source
-  simpa using StandardMarking.euler_finite_union overlap (fun _ ↦ 0)
-    (fun r ↦ (cuffAnnulus r).open_target.inter ho)
-    (fun i j hij ↦ (roundedAnnuli_disjoint hij).mono inter_subset_left inter_subset_left) he
-
 /-- The actual rounded boundary has rational singular Euler characteristic minus two
-(X l.652–656). The cover is two pants and three annuli, meeting in six half-annuli. -/
-theorem roundedBoundary_euler : HasEulerCharacteristic ℚ RoundedBoundary (-2) := by
-  have hOpenP : IsOpen pantsRanges :=
-    (roundedPantsChart true).open_source.union (roundedPantsChart false).open_source
-  have hOpenC : IsOpen collarRanges := isOpen_iUnion fun r ↦ (cuffAnnulus r).open_target
-  have hcov : univ ⊆ interior collarRanges ∪ interior pantsRanges := by
-    rw [hOpenC.interior_eq, hOpenP.interior_eq]
-    intro p _
-    rw [mem_union, pantsRanges_eq]
-    by_cases h : p ∈ ⋃ r, range (roundedMarkedCuff r)
-    · obtain ⟨r, hr⟩ := mem_iUnion.mp h
-      exact Or.inl (mem_iUnion_of_mem r (roundedMarkedCuff_in_annulus r hr))
-    · exact Or.inr h
-  exact HasEulerCharacteristic.open_cover hcov euler_collarRanges euler_pantsRanges
-    euler_collar_pants_overlap
+(X l.652–656). Cutting along its three annular collars gives the two open pants. -/
+theorem roundedBoundary_euler : HasEulerCharacteristic ℚ RoundedBoundary (-2) :=
+  StandardMarking.euler_of_cuff_complement cuffAnnulus cuffAnnulus_source roundedMarkedCuff
+    cuffAnnulus_zero roundedAnnuli_disjoint ((roundedPantsChart true).open_source.union
+      (roundedPantsChart false).open_source) pantsRanges_eq euler_pantsRanges
 
 /-! ### The marked boundary in its complex manifold model -/
 
