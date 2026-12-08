@@ -67,7 +67,7 @@ In Lean, [Theorem 5.A](../ExoticS4/Paper/Sewing.lean) concerns the actual inclus
 * (I4) **Leading coefficient** (F:4.4, F l.2488-2493): for a tangle of width `m_i > 0` at the
   cut, balanced in each colour, the coefficient `θ = a_{γ,-m_i}` of the sweep of the cut torus
   is an isomorphism up to shift in the Verdier quotient by smaller width.
-* (I5) **Rigidity** (Proposition 3.2(2); Lean `MatchedPin.rigid`).
+* (I5) **Rigidity** (Proposition 3.2(2); Lean `MatchedPin.affineRigid`, the affine-line form; the `P¹` form is `MatchedPinData.Rigid`).
 * (I6) **Narrow markings** (Proposition 3.4(1), X l.1462-1463): each pants cuff is an
   external word; disk systems are nonseparating.
 
