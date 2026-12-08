@@ -1832,7 +1832,10 @@ import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
+import ExoticS4.Paper.Manifold.SatelliteSelfCuffBankImages
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffCollars
+import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegSweep
+import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegs
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffTransitions
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
@@ -2106,6 +2109,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TorusTripleGroup
 import ExoticS4.Spikes.TwistedUnknotBar
 import ExoticS4.Spikes.U01
 import ExoticS4.Spikes.U04
