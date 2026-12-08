@@ -74,7 +74,8 @@ The three sections of the paper:
   (`Heart/FilteredSource.lean`). It is the composite of the inclusion of `g⟨d, -d⟩` in the
   bottom quantum layer of `S` and the inclusion of that layer, and the second is injective on
   perverse cohomology by Proposition X:7.2(2) (X 6997–7001, `Heart/QuantumLayer.lean`). The
-  perverse bounds on the fibers of the two maps are proved from `DGCat.ExactStacking` (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
+  perverse bounds on the fibers of the two maps are proved from `DGCat.ExactStacking`
+  (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
   shifts of the tests of `g⟨d, -d⟩` and `g'⟨-d', d'⟩` from `TestedShift.of_shift`. The
   remaining hypotheses are the placement, the objects `g`, `g'` with their shifts, the maps
   themselves (for the first, the bottom quantum layer with the quantum shifts of its factors
