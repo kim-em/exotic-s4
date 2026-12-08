@@ -221,7 +221,7 @@ Rows with multiple fields give the record name followed by each projection and i
 | --- | --- | --- | --- |
 | [`exists_movingBlowupAtlas`](../ExoticS4/External/DiffTopBlowup.lean) | F 386–393, 397–398 | Melrose, [18.156 Lecture Notes, Proposition 11, pp. 22–23](https://math.mit.edu/~rbm/18.156Sp20/L156Sp20.pdf#page=22), on the disjoint graphs of the centres | standard, to be discharged |
 | [`isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty`](../ExoticS4/External/DiffTopCurveCollar.lean) | F 319–324, 391–393 | Cerf, II §5, p. 331 Cor. 3 and p. 337 Prop. 9, applied to nonempty closed endpoint collars in [Kosanović–Teichner, Proposition 2.10 and §3](https://people.mpim-bonn.mpg.de/teichner/Math/ewExternalFiles/High-D.pdf#page=9) | standard, to be discharged |
-| [`continuous_ambientTangentProlongation`](../ExoticS4/External/DiffTopTangent.lean) | F 391–398 | Schmeding, Definition 2.1 and Remark 2.2, and [Glöckner, Lemmas 7.2–7.3](https://doi.org/10.4153/CJM-2017-048-5) for the restriction to diffeomorphisms in boundary charts | standard, to be discharged |
+| [`continuous_ambientTangentProlongation`](../ExoticS4/External/DiffTopTangent.lean) | F 391–398 | Schmeding, Definition 2.1 and Remark 2.2, and [Glöckner, Lemmas 7.2–7.3](https://doi.org/10.4153/CJM-2017-048-5) for the restriction to diffeomorphisms in boundary charts | proved |
 
 ## Section 3 external inputs
 
