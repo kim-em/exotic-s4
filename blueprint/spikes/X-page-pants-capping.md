@@ -143,12 +143,27 @@ Consequences.
   page by hand; check 1 confirms the exponent of `t` (no other exponent is compatible with
   the capping of `p, q`).
 - In the paper's theory surfaces are oriented and carry lifts, and `Hom(e, z)` is graded by
-  the classes in `H_2(W_B × I, z; Z)`. The operator `t` shifts the grading by the class of
-  the torus over `V_y`, `u` by that of the torus of the orbit, and these two classes are
-  independent (X 6890–6903). So `Λ` acts freely on every nonzero homogeneous class. With
-  orientations the relations carry the classes of the tori of weight two, of degree twice
-  a torus class: `Y_+ = t + D_y t^{-1}` and so on. Setting these to `1` gives the unoriented
-  relations used here.
+  the classes in `H_2(W_B × I, z; Z)`. The operator `t` shifts the grading by the class `b` of
+  the torus over `V_y`, `u` by the class `e` of the torus of the orbit, and these two classes
+  are independent (X 6890–6903); the node torus has class `e` and the torus over `V_z` has
+  class `−b − e`. So `Λ` acts freely on every nonzero homogeneous class. The relations have
+  homogeneous lifts: with `x_+`, `Y_+`, `E_+` the classes of the positively oriented tori,
+  `Z_-` the torus over `V_z` with the opposite orientation, and `D_y`, `D_E` the classes of
+  weight two (the determinant insertions of X 2384–2385), of degrees `2b`, `2e`,
+
+  ```
+  Y_+ = t + D_y t^{-1},        E_+ = u + D_E u^{-1},
+  x_+ η = D_E u^{-1} η + Z_- t^{-1} η − D_E D_y u^{-1} t^{-2} η,          (degree e)
+  Z_- η = u t η − D_y u t^{-1} η + D_y x_+ t^{-1} η,                     (degree b + e)
+  ```
+
+  and `(★)` is `(1 − D_y t^{-2})(x_+ − u − D_E u^{-1}) η = 0`. Every term of each line has the
+  same degree, which is a test of the exponents found by the engine. On `x_+ = u + D_E u^{-1}`
+  the eigenvalue ratios `t² / D_y`, `u² / D_E`, `(u t)² / (D_y D_E)` at the legs `y`, the
+  node and `z` have the third equal to the product of the first two: a reducible trace triple
+  in the sense of X 1440–1443. Setting `D_y = D_E = 1` gives the unoriented relations used
+  here. That the oriented theory has these relations, and not only relations with this
+  reduction, is assumed.
 
 The same construction is available in `−Y′`, with the Dehn twist along the slot `1|4` and
 `V_y` on the side of seam 1. That twist is not isotopic to the identity, so its action on
@@ -187,7 +202,10 @@ at the exterior tori.
 around the removed fibre) are algebraically independent. This is what Lemma 4.1 assumes for
 a cable ("take two algebraically independent values", X 1853; the reducibility polynomial
 `(t_1 − t_2)²` is a unit, X 1897–1898). For the sign determination it is enough that `x`
-is not a multiple of `E`. Not proved here.
+is not a multiple of `E`. Not proved here. In the proof of Lemma 4.1 the cable is the product
+with its third leg filled, where `t_3 = 4`, the squared traces `t_1, t_2` of the two free legs
+remain independent parameters, and the pair is reducible exactly when `t_1 = t_2`
+(X 1894–1898).
 
 Check 1. Let the ten signs `a, a′, b, b′, ε_1, …, ε_6` of the four relations and `τ, υ` be
 arbitrary. Apply `ψ_y` and `ψ_pq` to the relations multiplied by `u^k t^j`, `|k|, |j| ≤ 2`.
