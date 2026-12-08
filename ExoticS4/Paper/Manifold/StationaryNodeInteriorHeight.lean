@@ -61,7 +61,8 @@ private theorem cable_start_lower (s : cuffRegion fixedCuffBase) :
   change δ ^ 2 / 64 ≤ ‖1 + q.1 - 1‖
   simpa only [add_sub_cancel_left] using hbound
 
-private theorem cable_fiber_radius (s : cuffRegion fixedCuffBase) (h : Band) :
+/-- The initial node fibre radius reads the depth of the marked cable section. -/
+theorem outerCableNodeParam_fiberRadius (s : cuffRegion fixedCuffBase) (h : Band) :
     ‖(outerCableNodeParam s h).1 - 2‖ = 3 / 2 - cuffDepth s := by
   let q := (taperedProduct (s.val, h)).val
   have ho : q.1 ^ 2 * q.2 = sectionOrbit s.val.val := taperedProduct_orbit _
@@ -95,7 +96,7 @@ private theorem stationary_bounds (s : cuffRegion fixedCuffBase) (t : I) (d : Do
   let δ := cuffDepth s
   have hd : 0 < δ ∧ δ < 1 / 4 := cuffDepth_bounds s
   have hf := outerCableCoreConnector_fiberRadius s h t
-  rw [he, seamFive_coord_fiber, cable_fiber_radius] at hf
+  rw [he, seamFive_coord_fiber, outerCableNodeParam_fiberRadius] at hf
   have hb := outerCableCoreConnector_baseRadius s h t
   rw [he, seamFive_coord_base] at hb
   have hfar : baseSeamRadius p.2.1 p.2.2 ≤ δ ^ 2 / 64 := by

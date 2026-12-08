@@ -706,6 +706,23 @@ private theorem sheet_norm_sub_one {R : ℝ} {s f : ℂ} (hs : s ≠ 0 ∧ s ≠
   rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr (seamZeroRadius_ne_zero hs.2.1))] at hd
   linarith [norm_seamZeroRadius_lt s]
 
+/-- In either original slit, a native seam-zero point lies within distance
+`3/100` of one of the two exchanged holes. -/
+theorem seamZeroBarCollar_native_fiber {q : ℂ × ℂ} (hf : q.1 ∉ punctures) (p : Domain)
+    (he : (q.2 ∈ baseA ∧ seamZeroBarCollar p = bundleInclusion (ptA q)) ∨
+      (q.2 ∈ baseB ∧ seamZeroBarCollar p = bundleInclusion (ptB q))) :
+    ‖q.1 - 1‖ < 3 / 100 ∨ ‖q.1 + 1‖ < 3 / 100 := by
+  have bound' (B : Slit) (hb : q.2 ∈ B.base) (hx : seamZeroBarCollar p = bundleInclusion (B.pt q)) :
+      ‖q.1 - 1‖ < 3 / 100 ∨ ‖q.1 + 1‖ < 3 / 100 := by
+    rcases (native_mem B p.2.2 hf hb).mp ⟨p, (show p.2.2 ≤ p.2.2 from le_rfl), hx⟩ with h | h
+    · exact .inl (sheet_norm_sub_one (roots_avoid (B.sqr _ hb) (B.avoids hb)) h)
+    · have h' := sheet_norm_sub_one (roots_avoid ((neg_sq _).trans (B.sqr _ hb)) (B.avoids hb)) h
+      rw [show -q.1 - 1 = -(q.1 + 1) by ring, norm_neg] at h'
+      exact .inr h'
+  rcases he with ⟨h, hx⟩ | ⟨h, hx⟩
+  · exact bound' slitA h hx
+  · exact bound' slitB h hx
+
 /-- In a stationary chart, seam zero lies in the disk of radius 3/2.
 Over C a point outside the rotating disk about 2 lies on the negative sheet,
 whose displacement from -1 is at most the squared base displacement (X l.514–523). -/

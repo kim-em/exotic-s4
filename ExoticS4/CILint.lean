@@ -1651,6 +1651,7 @@ import ExoticS4.Paper.Manifold.FourBarGeometricPassages
 import ExoticS4.Paper.Manifold.FourBarHausdorff
 import ExoticS4.Paper.Manifold.FourBarMeridianSubdivision
 import ExoticS4.Paper.Manifold.FourBarNodeEndpointEscape
+import ExoticS4.Paper.Manifold.FourBarNodeInteriorEscape
 import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
 import ExoticS4.Paper.Manifold.FourBarPolygonWords
 import ExoticS4.Paper.Manifold.FourBarSmoothAtlas
@@ -1854,10 +1855,12 @@ import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryCableC
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+import ExoticS4.Paper.Manifold.StationaryNodeCableEscape
 import ExoticS4.Paper.Manifold.StationaryNodeConnectorEscape
 import ExoticS4.Paper.Manifold.StationaryNodeCorePath
 import ExoticS4.Paper.Manifold.StationaryNodeEscape
 import ExoticS4.Paper.Manifold.StationaryNodeInteriorHeight
+import ExoticS4.Paper.Manifold.StationaryNodeOtherSeams
 import ExoticS4.Paper.Manifold.StationaryNodeSlit
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
