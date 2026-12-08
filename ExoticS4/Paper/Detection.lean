@@ -107,7 +107,7 @@ structure DetectionSetup (G : DerivedGluingTheory k) extends DetectionGeometry G
   traceLocalization : PolygonTraceLocalization polygon
   /-- The page estimate (C11). -/
   page : PageEstimate polygon
-  /-- Pointed cap and omitted-seam comparisons (X l.7962–8038, 8160–8173). -/
+  /-- Pointed cap comparisons (X l.8160–8173). -/
   finalComparison : FinalSewingComparison page
 
 /-- Geometric construction inputs before calculating either detection sign
@@ -122,8 +122,6 @@ structure DetectionConstruction (G : DerivedGluingTheory k) extends DetectionGeo
   traceLocalization : PolygonTraceLocalization modules.polygon
   /-- Page estimates prior to the vacuum-sign boundary. -/
   estimates : PageEstimateData modules.polygon
-  /-- Base-change and omitted-seam tests of the same cap maps. -/
-  finalTests : FinalSewingTests (modules.page estimates) modules.caps
 
 /-- Construct C10 and C11 from unsigned module data and their local
 geometric markings. Neither positive-sector statement, the boundary for the
@@ -141,7 +139,7 @@ noncomputable def DetectionConstruction.toSetup {G : DerivedGluingTheory k}
   annularComparison_eq := rfl
   traceLocalization := d.traceLocalization
   page := d.modules.page d.estimates
-  finalComparison := d.modules.finalComparison d.estimates d.finalTests
+  finalComparison := d.modules.finalComparison d.estimates
 
 /-- Named, dependent C6–C11 construction inputs on the local C3 theory
 (X 6498–6523, 7962–8038, 8096–8127, 8156–8180).
