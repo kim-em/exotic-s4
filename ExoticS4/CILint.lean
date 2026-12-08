@@ -31,6 +31,7 @@ import ExoticS4.Lib.Annular.BandMateHomotopy
 import ExoticS4.Lib.Annular.BlownUpShell
 import ExoticS4.Lib.Annular.BlowupTransition
 import ExoticS4.Lib.Annular.BoundedHeartRealization
+import ExoticS4.Lib.Annular.CharacterShiftReading
 import ExoticS4.Lib.Annular.CocenterFlip
 import ExoticS4.Lib.Annular.CocenterPower
 import ExoticS4.Lib.Annular.CollarLifting
@@ -54,6 +55,7 @@ import ExoticS4.Lib.Annular.DerivedYoneda
 import ExoticS4.Lib.Annular.DirectionBlowup
 import ExoticS4.Lib.Annular.DiskWebReduction
 import ExoticS4.Lib.Annular.EmptyInput
+import ExoticS4.Lib.Annular.EquivariantFlagSquare
 import ExoticS4.Lib.Annular.EvenShift
 import ExoticS4.Lib.Annular.ExtensionConeTest
 import ExoticS4.Lib.Annular.ExtensionTower
@@ -447,6 +449,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Reduction
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reversal
 import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
+import ExoticS4.Lib.Gl2.Tangle.Movie.SignedR3Events
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedClipFragments
@@ -2080,6 +2083,7 @@ import ExoticS4.Paper.MarkedDotCoefficient
 import ExoticS4.Paper.MarkedMeridionalCut
 import ExoticS4.Paper.MarkedSeamVolume
 import ExoticS4.Paper.MatchedPin
+import ExoticS4.Paper.MatchingFunctorGenerators
 import ExoticS4.Paper.MeridionalBendCalibration
 import ExoticS4.Paper.MeridionalCharge
 import ExoticS4.Paper.NeutralSewing.AppendedHom
@@ -2172,6 +2176,7 @@ import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.Tracks
 import ExoticS4.Paper.PlanarHom.VertexSplit
 import ExoticS4.Paper.Polygon
+import ExoticS4.Paper.RoundedDotReading
 import ExoticS4.Paper.SeamCylinderCuts
 import ExoticS4.Paper.SeamIntegralTransport
 import ExoticS4.Paper.SeamVolumeCap

@@ -5,7 +5,8 @@ public import ExoticS4.Paper.EmptyCutSupport
 public import ExoticS4.Paper.MeridionalBendCalibration
 public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
-public import ExoticS4.Lib.Annular.RadialVacuumCharts
+public import ExoticS4.Lib.Annular.CharacterShiftReading
+public import ExoticS4.Lib.Annular.RadialFlag
 public import ExoticS4.Lib.Annular.VacuumLowDegree
 public import ExoticS4.Spikes.AnnularUnit
 public import TauCeti.RingTheory.MvPolynomial.Finrank
@@ -603,8 +604,6 @@ structure AnnularComparisonPlacement.{u, v} (k : Type) [Field k] where
   /-- Tensor automorphisms of the constructed heart acting on its moving core. -/
   reconstruction :
     HeartReconstruction (PlacedHeartData.ordinaryHeart (B := base) heartPlacement).heart
-  /-- The radial readings of that reconstructed wire. -/
-  wire : RadialWireComparison reconstruction
   /-- The realization defect at the annular vacuum. -/
   defect : DefectRealization base.Ann (base.core [])
   /-- Projection formula for this same defect. -/
@@ -671,26 +670,127 @@ theorem AnnularComparisonPlacement.no_full_oneArc_chart (p : AnnularComparisonPl
   have := Module.nontrivial_of_finrank_eq_succ rank
   exact ⟨fun f => not_subsingleton _ f.injective.subsingleton⟩
 
+open Gl2 Gl2.Tangle in
+/-- The projected open Hom complex for a pair of Karoubi foam complexes,
+matching the domain of `RadialClosure.gradedSummandMate` (F 1191–1195, 1519–1528). -/
+def projectedOpenHom {R B : Type} [CommRing R] [Algebra k R] [Invertible (2 : R)]
+    {P : Pigments R}
+    (K : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k B)))
+    (L : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k (B ⊕ Unit)))) : GComplex k :=
+  GComplex.sum ℤ fun r : ℤ =>
+    let Lr : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k (B ⊕ Unit))) :=
+      ((CategoryTheory.Idempotents.functorExtension₂ _ _).obj (FoamCat.shiftCx r)).obj L
+    let Ks := fun _ : Unit => K.X
+    let Ls := fun _ : Unit => Lr.X
+    let X := Annular.RadialClosure.projectorAt (k := k)
+      (Cx.AdjunctionOn.realizeLeft Ks Ls Annular.RadialClosure.place Annular.RadialClosure.close)
+      (.input ()) K.p K.idem
+    let Y := Annular.RadialClosure.projectorAt (k := k)
+      (Cx.AdjunctionOn.realizeRight Ks Ls Annular.RadialClosure.place Annular.RadialClosure.close)
+      (.input ()) Lr.p Lr.idem
+    ((X.map (Cx.AdjunctionOn.leftFunctor Ks Ls Annular.RadialClosure.place
+      Annular.RadialClosure.close)).hom Y).complex.qshift r
+
+open Gl2 Gl2.Tangle in
+/-- The projected closed Hom complex for a pair of Karoubi foam complexes,
+matching the codomain of `RadialClosure.gradedSummandMate` (F 1191–1195, 1519–1528). -/
+def projectedClosedHom {R B : Type} [CommRing R] [Algebra k R] [Invertible (2 : R)]
+    {P : Pigments R}
+    (K : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k B)))
+    (L : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k (B ⊕ Unit)))) : GComplex k :=
+  GComplex.sum ℤ fun r : ℤ =>
+    let Lr : CategoryTheory.Idempotents.Karoubi (Cx (FoamCat P k (B ⊕ Unit))) :=
+      ((CategoryTheory.Idempotents.functorExtension₂ _ _).obj (FoamCat.shiftCx r)).obj L
+    let Ks := fun _ : Unit => K.X
+    let Ls := fun _ : Unit => Lr.X
+    let X := Annular.RadialClosure.projectorAt (k := k)
+      (Cx.AdjunctionOn.realizeLeft Ks Ls Annular.RadialClosure.place Annular.RadialClosure.close)
+      (.input ()) K.p K.idem
+    let Y := Annular.RadialClosure.projectorAt (k := k)
+      (Cx.AdjunctionOn.realizeRight Ks Ls Annular.RadialClosure.place Annular.RadialClosure.close)
+      (.input ()) Lr.p Lr.idem
+    (X.hom (Y.map (Cx.AdjunctionOn.rightFunctor Ks Ls Annular.RadialClosure.place
+      Annular.RadialClosure.close))).complex.qshift r
+
+open Gl2 Gl2.Tangle in
+/-- Projected disk charts for a compact rotation-character test using the
+Karoubi summand mate `RadialClosure.gradedSummandMate`. Retaining the endpoint
+projectors avoids the unprojected one-arc obstruction `no_full_oneArc_chart`
+(F 1191–1195, 1519–1528; X 4685–4695, 4923–4926). -/
+structure AnnularProjectedVacuumCharts (p : AnnularComparisonPlacement k) (n q : ℤ) where
+  /-- The remaining feet after closing the distinguished one. -/
+  feet : Type
+  /-- Projected parallel input in the Karoubi envelope of finite foam complexes. -/
+  parallel : CategoryTheory.Idempotents.Karoubi
+    (Cx (FoamCat p.disk.marking.evaluator.signed.pigments k feet))
+  /-- Projected open complex with its additional marked foot. -/
+  radial : CategoryTheory.Idempotents.Karoubi
+    (Cx (FoamCat p.disk.marking.evaluator.signed.pigments k (feet ⊕ Unit)))
+  /-- Place the represented annular test into the projected open Hom complex. -/
+  placeChart : ↥((p.base.Ann.Hom
+    (p.defect.realization (p.defect.coordinates.vacuumLift n q)).1 (p.base.core [])).Hdeg 0 0) ↪
+    ↥((projectedOpenHom parallel radial).Hdeg (n - 2 * q) (2 * q))
+  /-- Read the opposite projected closed bank into the actual vacuum. -/
+  closedChart : ↥((projectedClosedHom parallel radial).Hdeg (n - 2 * q) (2 * q)) ↪
+    ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q))
+
 /-- Place, bend and read the canonical characters on the signed disk bank (X 4685–4695). -/
 theorem AnnularComparisonPlacement.readsCharacters_of_charts (p : AnnularComparisonPlacement k)
     (n : ℤ) (charts : ∀ q, Nonempty (AnnularVacuumCharts p n q)) : p.ReadsCharacters n :=
   fun q => (charts q).map fun ch => p.defect.radialVacuumTest _ n q ch.parallel ch.radial
     ch.placeChart ch.closedChart
 
+/-- Place, bend and read the canonical characters on projected Karoubi foam banks
+(F 1191–1195, 1519–1528; X 4685–4695, 4923–4926). -/
+theorem AnnularComparisonPlacement.readsCharacters_of_projectedCharts
+    (p : AnnularComparisonPlacement k) (n : ℤ)
+    (charts : ∀ q, Nonempty (AnnularProjectedVacuumCharts p n q)) : p.ReadsCharacters n :=
+  fun q => (charts q).map fun ch =>
+    p.defect.perfectRadialVacuumTest _ n q ch.parallel ch.radial ch.placeChart ch.closedChart
+
+/-- Identifying the realized rotation-character lift `D.L.obj (vacuumLift n q)`
+with the corresponding bigraded shift of the empty core representable directly
+supplies `p.ReadsCharacters n` without needing disk charts (X 4342–4353, 4923–4926). -/
+theorem AnnularComparisonPlacement.readsCharacters_of_bidegShift
+    (p : AnnularComparisonPlacement k) (n : ℤ)
+    (shifts : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ≅
+      p.base.Ann.bidegShiftedRepresentable (p.base.core []) (-(n - 2 * q)) (-(2 * q)))) :
+    p.ReadsCharacters n :=
+  fun q => (shifts q).map fun e =>
+    p.defect.embedBidegShift (p.defect.coordinates.vacuumLift n q) (n - 2 * q) (2 * q) e
+
 /-- The remaining vacuum inputs concern degree-two character readings alone.
-Both the zero-foot scalar and rational rotation-cycle descent are proved
-unconditionally (X 4342–4353, 4923–4926). -/
+The zero-foot scalar, rational rotation-cycle descent, and radial wire
+comparison are all supplied unconditionally (X 4342–4353, 4755–4794, 4923–4926). -/
 theorem AnnularComparisonPlacement.exists_comparison [CharZero k] (p : AnnularComparisonPlacement k)
     (read : p.ReadsCharacters 2) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
   have tests := VacuumLiftTests.ofCharacters p.defect 2
     (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) read
   apply SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
-    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire
+    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction
+    (Annular.radialWireOfScalar p.reconstruction 1)
     p.defect p.projection p.boundary
   apply p.boundary.invariants_of_vacuum_two (tests.vanishes _)
   exact ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
     (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm)
+
+/-- C9 using bigraded shift identifications on the realized degree-two
+rotation characters (X 4342–4353, 4923–4926). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_bidegShift [CharZero k]
+    (p : AnnularComparisonPlacement k)
+    (shifts : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift 2 q) ≅
+      p.base.Ann.bidegShiftedRepresentable (p.base.core []) (-(2 - 2 * q)) (-(2 * q)))) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison (p.readsCharacters_of_bidegShift 2 shifts)
+
+/-- C9 using projected Karoubi disk charts on the realized degree-two characters
+(F 1191–1195, X 4685–4695, 4923–4926). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_projectedCharts [CharZero k]
+    (p : AnnularComparisonPlacement k)
+    (charts : ∀ q, Nonempty (AnnularProjectedVacuumCharts p 2 q)) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison (p.readsCharacters_of_projectedCharts 2 charts)
 
 /-- C9 using only split shift arrows on the realized degree-two characters.
 The rational rotation cycles follow unconditionally from right-translation
@@ -712,7 +812,8 @@ theorem AnnularComparisonPlacement.exists_comparison_of_splits [CharZero k]
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
-    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire p.defect
+    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction
+    (Annular.radialWireOfScalar p.reconstruction 1) p.defect
     p.projection p.boundary (p.boundary.invariants_of_vacuum_two (p.vacuumTwo.vanishes
       (ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
         (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm))))

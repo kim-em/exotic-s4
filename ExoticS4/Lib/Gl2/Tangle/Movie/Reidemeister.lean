@@ -7,6 +7,7 @@ public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
+public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeMixedSchurComparison
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 
 /-!
@@ -17,13 +18,13 @@ The four R1 and four R2 events use the actual chain maps of `CurlMaps`,
 The positive curl removes to shift `1` (F's `q⁻¹`) and the negative curl to shift `-1`.
 Both strand-side insertion/removal clips are exact identities; both curl-side round trips
 are identities up to explicit cap/cup homotopies, also in every presented exterior.
-The antiparallel R2 matching-side round trip is also an exact identity. Both
-uniform-sign R3 cases use the explicit maps assembled by `Three`, with both inverse homotopies.
+The antiparallel R2 matching-side round trip is also an exact identity. All six signed braid
+R3 cases use the explicit Gaussian maps, with both inverse homotopies.
 
 The labels refer to F's mirrored-movie convention (l.1273, 1281–1282). The cut-permutation
 syntax does not itself encode oriented blue crossings, writhe, or normal framings. Geometric
-realization and comparison with the ETW normalization remain obligations. The other signed R3
-variants and the complete Carter–Saito movie comparisons remain separate.
+realization and comparison with the ETW normalization remain obligations. The bent, rotated
+and blue-orientation R3 variants and the complete Carter–Saito movie comparisons remain separate.
 -/
 
 @[expose] public noncomputable section
@@ -66,6 +67,14 @@ def parallelBigon : Diagram P k Bool :=
 /-- The exchanged matching remaining after RII removal. -/
 def r2Strands : Diagram P k Bool := .flat FoamCat.swapArcs
 
+/-- The mixed signed left braid in the shared Gaussian presentation (F l.1272–1283). -/
+def mixedR3Left (p q : Bool) : Diagram P k (Fin 3) :=
+  ReidemeisterThree.signedWord true p q (!p)
+
+/-- The other mixed braid carries the reversed outer signs (F l.1272–1283). -/
+def mixedR3Right (p q : Bool) : Diagram P k (Fin 3) :=
+  ReidemeisterThree.signedWord false (!p) q (!!p)
+
 /-- The antiparallel bigon has exactly four resolutions. -/
 theorem antiparallel_cube_size :
     Fintype.card (antiparallelBigon (P := P) (k := k)).complex.X.ι = 4 :=
@@ -98,7 +107,7 @@ end ReidemeisterDiagram
 
 open ReidemeisterDiagram
 
-/-- Concrete local events: four R1, four R2 and both directions of each uniform-sign R3. -/
+/-- Concrete local events: four R1, four R2 and both directions of all six signed braid R3s. -/
 inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C → Type
   | r1PositiveRemove : ReidemeisterEvent positiveCurl positiveStrand
   | r1PositiveInsert : ReidemeisterEvent positiveStrand positiveCurl
@@ -116,6 +125,8 @@ inductive ReidemeisterEvent : {C : Type} → Diagram P k C → Diagram P k C →
       (ReidemeisterThree.right true)
   | r3PositiveBackward : ReidemeisterEvent (ReidemeisterThree.right true)
       (ReidemeisterThree.left true)
+  | r3MixedForward (p q : Bool) : ReidemeisterEvent (mixedR3Left p q) (mixedR3Right p q)
+  | r3MixedBackward (p q : Bool) : ReidemeisterEvent (mixedR3Right p q) (mixedR3Left p q)
 
 namespace ReidemeisterEvent
 
@@ -133,6 +144,8 @@ def map {C : Type} {D E : Diagram P k C} : ReidemeisterEvent D E → (D.complex 
   | .r3NegativeBackward => ReidemeisterThree.negativeInv
   | .r3PositiveForward => ReidemeisterThree.positiveHom
   | .r3PositiveBackward => ReidemeisterThree.positiveInv
+  | .r3MixedForward p q => (ReidemeisterThree.mixedEquiv p q).hom
+  | .r3MixedBackward p q => (ReidemeisterThree.mixedEquiv p q).inv
 
 /-- The actual positive-curl insertion followed by removal. -/
 def positiveRoundTrip : Movie (ReidemeisterEvent (P := P) (k := k)) positiveStrand
@@ -301,6 +314,42 @@ theorem positiveR3RightRoundTrip_inContext {C : Type} (H : DiagramContext P k (F
     Cx.Homotopic (H.map ((positiveR3RightRoundTrip (P := P) (k := k)).map map))
       (H.map ((Movie.identity (ReidemeisterThree.right true)).map map)) :=
   H.map_homotopic map_positiveR3RightRoundTrip
+
+/-- Forward then backward at either mixed left braid (F l.1272–1283). -/
+def mixedR3LeftRoundTrip (p q : Bool) : Movie (ReidemeisterEvent (P := P) (k := k))
+    (mixedR3Left p q) (mixedR3Left p q) :=
+  .then (.event (.r3MixedForward p q)) (.event (.r3MixedBackward p q))
+
+/-- Backward then forward at the corresponding right braid (F l.1272–1283). -/
+def mixedR3RightRoundTrip (p q : Bool) : Movie (ReidemeisterEvent (P := P) (k := k))
+    (mixedR3Right p q) (mixedR3Right p q) :=
+  .then (.event (.r3MixedBackward p q)) (.event (.r3MixedForward p q))
+
+/-- Each actual mixed left retracing is homotopic to positive identity (F l.1272–1283). -/
+theorem map_mixedR3LeftRoundTrip (p q : Bool) :
+    Cx.Homotopic ((mixedR3LeftRoundTrip (P := P) (k := k) p q).map map)
+      (𝟙 (mixedR3Left p q).complex) := (ReidemeisterThree.mixedEquiv p q).hom_inv
+
+/-- The right mixed retracing uses the other Gaussian homotopy (F l.1272–1283). -/
+theorem map_mixedR3RightRoundTrip (p q : Bool) :
+    Cx.Homotopic ((mixedR3RightRoundTrip (P := P) (k := k) p q).map map)
+      (𝟙 (mixedR3Right p q).complex) := (ReidemeisterThree.mixedEquiv p q).inv_hom
+
+/-- The mixed left inverse homotopy extends through every presented exterior
+(F l.1272–1283). -/
+theorem mixedR3LeftRoundTrip_inContext (p q : Bool) {C : Type}
+    (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((mixedR3LeftRoundTrip (P := P) (k := k) p q).map map))
+      (H.map ((Movie.identity (mixedR3Left p q)).map map)) :=
+  H.map_homotopic (map_mixedR3LeftRoundTrip p q)
+
+/-- The mixed right inverse homotopy extends through every presented exterior
+(F l.1272–1283). -/
+theorem mixedR3RightRoundTrip_inContext (p q : Bool) {C : Type}
+    (H : DiagramContext P k (Fin 3) C) :
+    Cx.Homotopic (H.map ((mixedR3RightRoundTrip (P := P) (k := k) p q).map map))
+      (H.map ((Movie.identity (mixedR3Right p q)).map map)) :=
+  H.map_homotopic (map_mixedR3RightRoundTrip p q)
 
 end ReidemeisterEvent
 end ExoticS4.Gl2.Tangle
