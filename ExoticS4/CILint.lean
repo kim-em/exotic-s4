@@ -682,6 +682,7 @@ import ExoticS4.Lib.Homological.DGCat.BarStringSupport
 import ExoticS4.Lib.Homological.DGCat.BarSupport
 import ExoticS4.Lib.Homological.DGCat.Basic
 import ExoticS4.Lib.Homological.DGCat.Bishift
+import ExoticS4.Lib.Homological.DGCat.BishiftCone
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.ChangeOfSewing
 import ExoticS4.Lib.Homological.DGCat.CofiberMap
