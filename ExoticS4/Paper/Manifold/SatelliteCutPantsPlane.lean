@@ -210,6 +210,35 @@ def sectorParallelPoint (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
     (v : sphere (0 : ℝ × ℝ) 1) (r : Ioc (1 : ℝ) (6/5)) : cutSide p hp n b :=
   stripHomeomorph p hp n b ((stripPlane b).symm (sectorParallel v r))
 
+/-- Angular and axial cylinder coordinates for a point of the logarithmic sector chart,
+including the whole perimeter of the removed square. -/
+def logarithmicCylinder (b : Bool) (x : ℝ × ℝ) : Cyl :=
+  (cylinderPlane b).symm ⟨sectorMap x,sectorMap_ne_zero x⟩
+
+theorem logarithmicCylinder_continuous (b : Bool) : Continuous (logarithmicCylinder b) :=
+  (cylinderPlane b).symm.continuous.comp (sector_cont.subtype_mk _)
+
+theorem logarithmicCylinder_injOn (b : Bool) : InjOn (logarithmicCylinder b) (closedBall 0 (6/5)) := by
+  intro x hx y hy he
+  have h := (cylinderPlane b).symm.injective he
+  have hh := congrArg sectorRead (congrArg Subtype.val h)
+  rwa [sectorRead_sectorMap (by simpa using hx), sectorRead_sectorMap (by simpa using hy)] at hh
+
+/-- The angular and axial inequalities in the physical cylinder on the entire excised square. -/
+theorem logarithmicCylinder_square (b : Bool) {x : ℝ × ℝ} (hx : ‖x‖ ≤ 1) :
+    1/4 ≤ facing b (logarithmicCylinder b x).1 ∧ |(logarithmicCylinder b x).2.val| ≤ 1/2 := by
+  apply (sector_cylinder b _).mp
+  rw [logarithmicCylinder, Homeomorph.apply_symm_apply]
+  exact ⟨x,by simpa using hx,rfl⟩
+
+/-- Read an exterior parallel directly in the physical product coordinates of the bar. -/
+theorem sectorParallelPoint_product (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
+    (v : sphere (0 : ℝ × ℝ) 1) (r : Ioc (1 : ℝ) (6/5)) :
+    let q := logarithmicCylinder b (r.val • v.val)
+    ((SeparatingSlit.placementHomeomorph p hp n).symm (sectorParallelPoint p hp n b v r).val).val =
+      ((halfAnnulus b (q.1,(openRimParam q.2).val.1)).val,(openRimParam q.2).val.2) :=
+  strip_coordinates p hp n b _
+
 /-- The selected physical chart retains every logarithmic approach direction to the external cuff. -/
 theorem planarEquiv_sectorParallel (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
     (v : sphere (0 : ℝ × ℝ) 1) (r : Ioc (1 : ℝ) (6/5)) :

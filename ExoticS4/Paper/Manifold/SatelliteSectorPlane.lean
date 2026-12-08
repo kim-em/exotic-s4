@@ -94,6 +94,14 @@ private theorem small_window {x : Plane} (hx : ‖x‖ ≤ 6/5) : x ∈ sectorWi
   rw [abs_mul, abs_of_pos aperture_pos]
   nlinarith [mul_le_mul_of_nonneg_left ht aperture_pos.le, Real.pi_pos]
 
+/-- The native logarithmic angle and height are recovered throughout the transition square. -/
+theorem sectorRead_sectorMap {x : ℝ × ℝ} (hx : ‖x‖ ≤ 6/5) : sectorRead (sectorMap x) = x :=
+  read_map (small_window hx)
+
+theorem sectorMap_ne_zero (x : ℝ × ℝ) : sectorMap x ≠ 0 := by
+  rw [sector_exp]
+  exact Complex.exp_ne_zero _
+
 /-- The compact support containing the planar sector and the whole transition region. -/
 private def supportBox := sectorMap '' closedBall (0 : Plane) (6/5)
 
