@@ -1629,6 +1629,7 @@ import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.CompanionLongitudeAlgebra
+import ExoticS4.Paper.Manifold.CompanionLongitudeComparison
 import ExoticS4.Paper.Manifold.CompanionMeridianComparison
 import ExoticS4.Paper.Manifold.CompanionPeripheralBasis
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
