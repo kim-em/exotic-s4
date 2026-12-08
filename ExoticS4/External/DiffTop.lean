@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 
+import ExoticS4.Lib.Topology.BallInputSections
 import ExoticS4.Lib.Topology.LinearInputSections
 import ExoticS4.Lib.Topology.NeatCollar
 import ExoticS4.Lib.Topology.NeatTube
@@ -42,6 +43,7 @@ variable {K N : Type*} [TopologicalSpace K] [TopologicalSpace N] [ChartedSpace K
   {ambient : TauCeti.Manifold.Orientation I N (Fin 3)}
   {coordinates : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)}
 
+omit [SecondCountableTopology N] in
 /-- Supported local isotopy sections for labelled closed 3-balls lying in an open
 interior region. Cerf, *Topologie de certains espaces de plongements* (1961),
 II §2.2.1, Théorème 5, applied on relatively compact interior neighbourhoods of
@@ -53,8 +55,8 @@ The inverse varies continuously in the same weak Whitney topology on fixed suppo
 Consumers are `Annular.HasSupportedBallSections` and the positive exterior projection
 in S3-04e/f (F 315–324, 385–398). -/
 theorem hasSupportedBallSections_interior (hU : (U : Set N) ⊆ I.interior N) :
-    HasSupportedBallSections (n + 1) U disc ambient := by
-  sorry
+    HasSupportedBallSections (n + 1) U disc ambient :=
+  hasSupportedBallSections_of_subset_interior hU
 
 omit [SecondCountableTopology N] in
 /-- Supported local isotopy sections for the full oriented first jets at distinct

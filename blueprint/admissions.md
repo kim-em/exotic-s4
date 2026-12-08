@@ -240,7 +240,7 @@ These are textbook theorem statements with admitted proofs in [`ExoticS4.Externa
 
 | Lean declaration | Paper lines | Numbered reference | Consumer | Status |
 | --- | --- | --- | --- | --- |
-| `hasSupportedBallSections_interior` | F 315–324, 385–398 | Cerf (1961), II §2.2.1, Théorème 5 | S3-04e/f positive exterior | standard, to be discharged |
+| [`hasSupportedBallSections_interior`](../ExoticS4/External/DiffTop.lean) | F 315–324, 385–398 | Cerf (1961), II §2.2.1, Théorème 5 | S3-04e/f positive exterior | proved |
 | [`hasSupportedLinearSections_interior`](../ExoticS4/External/DiffTop.lean) | F 387–398 | Cerf (1961), II §3.4.3, Théorème 6′ | S3-04e/f direction-sphere model | proved |
 | `isWeakHomotopyEquivalence_positiveInputJet` | F 385–398 | Cerf (1961), II §5.1.5, Proposition 8 and corollary, and Lucas, Lemma 2.4 | S3-04d/f base comparison | standard, to be discharged |
 | [`exists_neatSurfaceCollars`](../ExoticS4/External/DiffTop.lean) | F 589–598, 1294–1306 | Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2) | GM.2 slab collars and S3-09 sheet boundary | proved |
