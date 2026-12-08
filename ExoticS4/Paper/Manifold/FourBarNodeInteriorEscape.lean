@@ -21,7 +21,8 @@ namespace ExoticS4.KnotBar.FourBarAttachment
 
 open CableBar ProductBar BarAttachment BarPantsCollar
 
-private theorem left_no_limit_on_overlap {ι : Type*} {M N : Type} [TopologicalSpace M] [TopologicalSpace N]
+/-- A family escaping the left piece escapes its open gluing when its representatives in the right piece also escape. -/
+theorem left_no_limit_on_overlap {ι : Type*} {M N : Type} [TopologicalSpace M] [TopologicalSpace N]
     {l : Filter ι} (e : OpenPartialHomeomorph M N) (f : ι → M) (hl : ∀ x, ¬ Tendsto f l (𝓝 x))
     (hr : (∀ᶠ i in l, f i ∈ e.source) → ∀ y, ¬ Tendsto (fun i ↦ e (f i)) l (𝓝 y)) :
     ∀ z : OpenGlue e, ¬ Tendsto (fun i ↦ OpenGlue.inl e (f i)) l (𝓝 z) := by
@@ -35,7 +36,8 @@ private theorem left_no_limit_on_overlap {ι : Type*} {M N : Type} [TopologicalS
     apply (OpenGlue.isOpenEmbedding_inr (e := e)).isEmbedding.tendsto_nhds_iff.mpr
     exact hz.congr' (hm.mono fun i hi ↦ OpenGlue.inl_eq_inr hi)
 
-private theorem eventually_select {ι P : Type*} {l : Filter ι} [NeBot l] {R : ι → P → Prop}
+/-- Choose a family of representatives on an eventual overlap of a nontrivial filter. -/
+theorem eventually_select {ι P : Type*} {l : Filter ι} [NeBot l] {R : ι → P → Prop}
     (h : ∀ᶠ i in l, ∃ d, R i d) : ∃ p : ι → P, ∀ᶠ i in l, R i (p i) := by
   classical
   obtain ⟨_, ⟨d, _⟩⟩ := h.exists

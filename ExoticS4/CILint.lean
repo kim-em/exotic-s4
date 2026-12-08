@@ -1898,6 +1898,7 @@ import ExoticS4.Paper.Manifold.StationarySlots
 import ExoticS4.Paper.Manifold.StationaryTaper
 import ExoticS4.Paper.Manifold.StripSevenTwoConnector
 import ExoticS4.Paper.Manifold.StripSevenTwoCoreEscape
+import ExoticS4.Paper.Manifold.StripSevenTwoFourBarEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
 import ExoticS4.Paper.Manifold.TableOneHomology
