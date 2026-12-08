@@ -500,10 +500,9 @@ private def interiorBlock (q : Circle × ℝ × ℝ) (hq : q ∈ interiorRegion)
     ⟨q.2.2, by constructor <;> linarith [hq.2.1,hq.2.2]⟩),
     Or.inr ⟨hq.2.1.le,hq.2.2.le⟩⟩
 
-private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct x ∈ interiorRegion) :
+private theorem toBar_mem_patch_of_bounds {x : Block} (hn : normal x ∈ Ioo (-(1/4)) (1/4))
+    (ht : height x ∈ Ioo (-(1/4)) (5/4)) :
     toBar p hp x ∈ patch p hp := by
-  change normal x ∈ Ioo (-(1/4)) (1/4) ∧ height x ∈ Ioo 0 1 at hx
-  let t : I := ⟨height x,hx.2.1.le,hx.2.2.le⟩
   by_cases hs : 0 ≤ normal x
   · rw [toBar_exterior p hp x hs]
     rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
@@ -513,17 +512,40 @@ private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct
       norm_num
     · apply hy
       rw [(fromExterior_closed p hp).injective he]
-      exact ⟨((angle x,longitudeArc t),⟨normal x,hs⟩),⟨outerLongitude_mem t,hx.1.2⟩,rfl⟩
+      refine ⟨((angle x,Circle.exp (height x - 1/2)),⟨normal x,hs⟩),⟨?_,hn.2⟩,rfl⟩
+      exact ⟨height x - 1/2, ⟨by linarith [ht.1], by linarith [ht.2]⟩, rfl⟩
   · have hs' := le_of_lt (lt_of_not_ge hs)
-    rw [toBar_pants p hp x hs' t.property]
+    rw [toBar_pants p hp x hs' (x.property.resolve_left hs)]
     rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
     · apply hy
       rw [(fromPants_closed p hp).injective he]
       change 7/4 < ‖(pantsPoint x : ℂ)‖
       rw [norm_pantsPoint,radius,min_eq_right hs']
-      linarith [hx.1.1]
+      linarith [hn.1]
     · obtain ⟨u,-,rfl⟩ := (bar_identify_iff p hp _ _).mp he.symm
       exact hy ⟨((u.1,longitudeArc u.2),0),⟨outerLongitude_mem _,by norm_num⟩,knotBoundaryCollar_zero p hp _⟩
+
+private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct x ∈ interiorRegion) :
+    toBar p hp x ∈ patch p hp := by
+  change normal x ∈ Ioo (-(1/4)) (1/4) ∧ height x ∈ Ioo 0 1 at hx
+  exact toBar_mem_patch_of_bounds p hp hx.1 ⟨by linarith [hx.2.1], by linarith [hx.2.2]⟩
+
+/-- All native points strictly inside the two endpoint coordinate bounds lie in the actual chart. -/
+theorem mem_chart_of_bounds (upper : Bool) (x : Block) (hs : |normal x| < 1 / 4)
+    (ht : |if upper then 1 - height x else height x| < 1 / 4) :
+    toBar p hp x ∈ (chart p hp upper).source := by
+  have hn := abs_lt.mp hs
+  have hv := abs_lt.mp ht
+  have hb : x ∈ (nativeChart p hp).source := toBar_mem_patch_of_bounds p hp hn (by
+    cases upper <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hv <;>
+      exact ⟨by linarith [hv.1,hv.2], by linarith [hv.1,hv.2]⟩)
+  refine ⟨(nativeChart p hp).map_source hb, ?_⟩
+  change (nativeChart p hp).symm ((nativeChart p hp) x) ∈ (modelChart upper).source
+  rw [(nativeChart p hp).left_inv hb]
+  change |(signed upper (modelMap upper x)).1| < _ ∧ |reflect upper (signed upper (modelMap upper x)).2| < _
+  have he : signed upper (modelMap upper x) = (normal x,height x) := (plane upper).symm_apply_apply _
+  rw [he]
+  exact ⟨hs,ht⟩
 
 theorem interiorRegion_subset_range : interiorRegion ⊆ range signedProduct :=
   fun q hq ↦ ⟨interiorBlock q hq,rfl⟩
