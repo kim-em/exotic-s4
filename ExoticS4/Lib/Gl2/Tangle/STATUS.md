@@ -10,8 +10,31 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
 round trips. Both R2 alignments have explicit events. The parallel case has an exact
-matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
-events and complete Carter–Saito certificates remain open.
+matching-side round trip and a bigon-side homotopy, both extended through exteriors.
+All six compatible signed braid R3s now have shared events.
+Complete Carter–Saito certificates remain open.
+
+## Both time directions of the displayed signed MM7 comparison (c3h)
+
+`Movie/MM7Certificate.lean` assembles the existing elementary maps and finite
+recut cylinders into `MM7.rawEquiv`. Its expanded inverse retains the last
+cylinder, the actual antiparallel R2 inclusion, the nested-curl cylinder,
+the inner R1 projection, the returning-arc cylinder and the outer R1
+projection, in that order. The two unnormalized maps both equal minus the
+identity on the actual shifted strand complex.
+
+The computed red completion of `Spikes/MM7CompletedCup.lean` gives the
+opposite inner cup. `MM7.signedEquiv` agrees with that full forward map;
+both its forward and reverse maps equal positive identity. The existing
+integral strand Hom line gives coordinates −1 in both unnormalized directions
+and +1 in both completed directions. Every presented exterior and common
+quantum shift preserves the completed comparisons.
+
+This is the specified red completion and its reversed elementary maps.
+Identifying other oriented templates, the general signed evaluator, the
+MM6/MM8/MM10 cut comparisons, sweep-around, and the remaining ClosedDiskMovies
+constructions are still open. No new admission or paper discrepancy is
+introduced (F l.1272–1283; Bar-Natan Figure 12, l.1698–1725, 1860–1871).
 
 ## Undeformed integral matching bend (c3g)
 

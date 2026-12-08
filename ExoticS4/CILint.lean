@@ -415,6 +415,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Chain
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Clip
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Entries
