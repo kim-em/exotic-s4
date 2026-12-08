@@ -1789,6 +1789,7 @@ import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
+import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
 import ExoticS4.Paper.Manifold.SeamBarAttachment
