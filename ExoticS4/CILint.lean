@@ -290,11 +290,13 @@ import ExoticS4.Lib.Gl2.BrundanStroppel.CanonicalCups
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosedDiagrams
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureCups
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureProduct
+import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureTriangular
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureWeights
 import ExoticS4.Lib.Gl2.BrundanStroppel.CornerBasis
 import ExoticS4.Lib.Gl2.BrundanStroppel.CupWeights
 import ExoticS4.Lib.Gl2.BrundanStroppel.DiagonalProduct
 import ExoticS4.Lib.Gl2.BrundanStroppel.Diagrams
+import ExoticS4.Lib.Gl2.BrundanStroppel.GlobalGrade
 import ExoticS4.Lib.Gl2.BrundanStroppel.KinkGrade
 import ExoticS4.Lib.Gl2.BrundanStroppel.MixedSaddles
 import ExoticS4.Lib.Gl2.BrundanStroppel.WeightOrder
