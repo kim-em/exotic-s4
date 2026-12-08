@@ -1991,6 +1991,7 @@ import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
 import ExoticS4.Spikes.FrickeDescent
 import ExoticS4.Spikes.FrickeDescentSelf
+import ExoticS4.Spikes.FrickeFuchsian
 import ExoticS4.Spikes.FullBoundaryPants
 import ExoticS4.Spikes.GlobalAnnularHeart
 import ExoticS4.Spikes.HandleMatch
@@ -2025,6 +2026,7 @@ import ExoticS4.Spikes.PointedSector
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.ProductBarAffine
+import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
