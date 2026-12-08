@@ -1283,6 +1283,8 @@ import ExoticS4.Lib.Strict.CompletedVerdier
 import ExoticS4.Lib.Strict.DGBicat
 import ExoticS4.Lib.Strict.DGBimodule
 import ExoticS4.Lib.Strict.DGCone
+import ExoticS4.Lib.Strict.DGConeNil
+import ExoticS4.Lib.Strict.DGConeTwist
 import ExoticS4.Lib.Strict.DGGeneratorsMorita
 import ExoticS4.Lib.Strict.DGShift
 import ExoticS4.Lib.Strict.DGTower
