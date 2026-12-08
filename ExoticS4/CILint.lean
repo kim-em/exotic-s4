@@ -1685,8 +1685,12 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingPlanarHalf
+import ExoticS4.Paper.Manifold.FourPlatCrossingRoundComponents
+import ExoticS4.Paper.Manifold.FourPlatCrossingRoundCover
+import ExoticS4.Paper.Manifold.FourPlatCrossingSideGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingSideRetract
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
+import ExoticS4.Paper.Manifold.FourPlatCrossingTransversePassages
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
 import ExoticS4.Paper.Manifold.FourPlatExteriorRetract
 import ExoticS4.Paper.Manifold.FourPlatLink
@@ -1859,11 +1863,14 @@ import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
 import ExoticS4.Paper.Manifold.SatelliteOrientedTube
 import ExoticS4.Paper.Manifold.SatelliteOuterTransition
+import ExoticS4.Paper.Manifold.SatellitePhysicalPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePhysicalPolarLimit
+import ExoticS4.Paper.Manifold.SatellitePolarCollarMarking
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
+import ExoticS4.Paper.Manifold.SatelliteRoundedTorusRegions
 import ExoticS4.Paper.Manifold.SatelliteSectorCollapse
 import ExoticS4.Paper.Manifold.SatelliteSectorMarkedCollar
 import ExoticS4.Paper.Manifold.SatelliteSectorPlane
@@ -1878,6 +1885,7 @@ import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegs
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffTransitions
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
+import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
@@ -1938,6 +1946,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
 import ExoticS4.Paper.Manifold.StripTwoExitCusp
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
+import ExoticS4.Paper.Manifold.StripTwoPositiveWord
 import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
@@ -2134,6 +2143,7 @@ import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
 import ExoticS4.Spikes.ProductBarPages
+import ExoticS4.Spikes.ProductBarPin
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.ProductBarPoles
 import ExoticS4.Spikes.QuotientPersistence

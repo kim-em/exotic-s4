@@ -85,6 +85,20 @@ private theorem Crossing.read {C : CoreBasedCover e ι} {i k : Fin 2} (d : Cross
   rw [hread, hletter i, hletter k]
   simp only [crossingWord, inv_inv, ψ]
 
+/-- A directed crossing from overlap zero to one reads the inverse of
+the cover letter, the positive direction of the paper. -/
+theorem Crossing.read_zero_one {C : CoreBasedCover e ι} (d : Crossing C 0 1)
+    (hc : PathGroup.map C.nextCore oBase = 1)
+    (hr : PathGroup.map (⟨OpenGlue.inr e, OpenGlue.continuous_inr⟩ : C(N, OpenGlue e)) C.sidePoint = 1) :
+    d.loop = C.stableLetter⁻¹ := by
+  let f := ContinuousMap.id (OpenGlue e)
+  have h := d.read f hc hr
+  have hid : mapLoops f (C.nextCore oBase) = MonoidHom.id _ :=
+    (mapLoops_eq_pathGroupMap _ _).trans (PathGroup.map_id _)
+  rw [hid] at h
+  change d.loop = crossingWord C.stableLetter⁻¹ 0 1 at h
+  simpa [crossingWord] using h
+
 end CoreBasedCover
 
 
