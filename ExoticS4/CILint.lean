@@ -1616,6 +1616,7 @@ import ExoticS4.Paper.Manifold.CapExteriorMeridians
 import ExoticS4.Paper.Manifold.CapMeridianTails
 import ExoticS4.Paper.Manifold.ClosedBarPlacement
 import ExoticS4.Paper.Manifold.ClosedPatchRetraction
+import ExoticS4.Paper.Manifold.ClosedPrintedPolygonWord
 import ExoticS4.Paper.Manifold.ClosedPrintedPolygonZero
 import ExoticS4.Paper.Manifold.CollarClosedRays
 import ExoticS4.Paper.Manifold.CollaredEndDouble

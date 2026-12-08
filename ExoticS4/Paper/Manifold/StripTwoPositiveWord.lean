@@ -46,24 +46,38 @@ local notation "C₄" => basedCover H J a b c d i j
 letter is the inverse of the cover's outgoing-1, returning-0 convention. -/
 def positiveBar03 (p : Section × Band) : Loops Y (k oBase) := ((C₄ p).stableLetter)⁻¹
 
-/-- The positive bar-03 letter has integral degree one in a cyclic
-quotient of the entire printed four-bar group. -/
-theorem exists_positiveBar03_degree (p : Section × Band) :
-    ∃ χ : Loops Y (k oBase) →* Multiplicative ℤ, χ (positiveBar03 H J a b c d i j p) = Multiplicative.ofAdd 1 := by
+/-- The positive final-bar letter has degree one under a character
+that kills the entire preceding three-bar space. -/
+theorem exists_positiveBar03_degree_trivial_old (p : Section × Band) :
+    ∃ χ : Loops Y (k oBase) →* Multiplicative ℤ,
+      (∀ z, χ (OpenGlue.leftLoops E (ι oBase) z) = 1) ∧
+        χ (positiveBar03 H J a b c d i j p) = Multiplicative.ofAdd 1 := by
   let C := C₄ p
   let _ := C.connectedLeft
   let _ := C.connectedRight
   let q : Loops _ (ι oBase) →* FreeGroup (Fin 0) := 1
   have hq : Function.Surjective q := fun z ↦ ⟨1,Subsingleton.elim _ _⟩
-  obtain ⟨F,_,_,_,hnew⟩ := OpenGlue.exists_freeQuotient C.overlaps (ι oBase) C.sidePoint
+  obtain ⟨F,_,_,hold,hnew⟩ := OpenGlue.exists_freeQuotient C.overlaps (ι oBase) C.sidePoint
     (fun n ↦ ⟨ι (C.point n),C.point_mem n⟩) 0 (fun n ↦ (C.corePath n).map (ι).continuous)
     C.rightPath q hq (fun _ _ ↦ rfl)
   let score : FreeGroup (Fin 0 ⊕ {n : Fin 2 // n ≠ 0}) →* Multiplicative ℤ :=
     FreeGroup.lift fun _ ↦ Multiplicative.ofAdd (-1 : ℤ)
   have hletter : F C.stableLetter = FreeGroup.of (Sum.inr ⟨1,by decide⟩) := hnew 1 (by decide)
-  refine ⟨score.comp F,?_⟩
+  refine ⟨score.comp F,?_,?_⟩
+  · intro z
+    change score (F (OpenGlue.leftLoops E (ι oBase) z)) = 1
+    rw [hold]
+    change score (FreeGroup.map Sum.inl 1) = 1
+    rw [map_one,map_one]
   change score (F C.stableLetter⁻¹) = _
   erw [map_inv,hletter,map_inv]
+
+/-- The positive bar-03 letter has integral degree one in a cyclic
+quotient of the entire printed four-bar group. -/
+theorem exists_positiveBar03_degree (p : Section × Band) :
+    ∃ χ : Loops Y (k oBase) →* Multiplicative ℤ, χ (positiveBar03 H J a b c d i j p) = Multiplicative.ofAdd 1 := by
+  obtain ⟨χ,_,hχ⟩ := exists_positiveBar03_degree_trivial_old H J a b c d i j p
+  exact ⟨χ,hχ⟩
 
 /-- The explicit exterior path reads the positive bar-03 letter for any
 basing tails in the physical core. -/
