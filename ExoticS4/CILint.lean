@@ -1678,6 +1678,7 @@ import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
 import ExoticS4.Paper.Manifold.FourPlatComponents
 import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
+import ExoticS4.Paper.Manifold.FourPlatCrossingAnnularConjugation
 import ExoticS4.Paper.Manifold.FourPlatCrossingAnnularTurnWord
 import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingBandStraighten
@@ -1830,6 +1831,7 @@ import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarAtlas
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteBarMeridian
+import ExoticS4.Paper.Manifold.SatelliteBarOrientation
 import ExoticS4.Paper.Manifold.SatelliteBarVanKampen
 import ExoticS4.Paper.Manifold.SatelliteBoundaryEuler
 import ExoticS4.Paper.Manifold.SatelliteBoundaryOrientation
@@ -1860,6 +1862,7 @@ import ExoticS4.Paper.Manifold.SatelliteExchangedLegs
 import ExoticS4.Paper.Manifold.SatelliteExteriorAtlas
 import ExoticS4.Paper.Manifold.SatelliteExteriorConnected
 import ExoticS4.Paper.Manifold.SatelliteExteriorOrientation
+import ExoticS4.Paper.Manifold.SatelliteExteriorPolarTransition
 import ExoticS4.Paper.Manifold.SatelliteExteriorTorusCover
 import ExoticS4.Paper.Manifold.SatelliteExteriorTransition
 import ExoticS4.Paper.Manifold.SatelliteFilling

@@ -287,6 +287,13 @@ def sliceAnnularIncoming (h : Height) :
     ((annular_inner h 0).trans (congrArg (fun u ↦ sliceAnnularPoint h (1,u))
       sliceUntwistPhase.source)).symm
 
+/-- The original radial access follows the positive imaginary ray at every time. -/
+theorem sliceAnnularIncoming_coordinates (h : Height) (t : I) :
+    (sliceAnnularIncoming h t).val = (Real.sqrt (sliceAnnulusRadiusSq h t) : ℂ) * Complex.I := by
+  change (sliceAnnularPoint h (t,sliceUntwistPhase (phaseTime (0,t)))).val = _
+  rw [phaseTime_zero_left,Path.source]
+  simp [sliceAnnularPoint]
+
 /-- The original radial access path after actual untwisting. -/
 def sliceAnnularOutgoing (h : Height) :
     Path (sliceAnnularPoint h (0,1)) (sliceAnnularPoint h (1,1)) :=
