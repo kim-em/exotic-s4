@@ -163,10 +163,15 @@ theorem path_coordinates (d : Entry) (level : ℝ) (t : I) :
 theorem path_mem_extended (d : Entry) (level : ℝ) (t : I) : path d level t ∈ (Z).source :=
   (Z).map_target (coords_mem d level t)
 
-/-- Every interpolated point has a native stationary representative, with
-unchanged physical base and fiber within the punctured disk about `-1`. -/
-theorem path_stationary (d : Entry) (level : ℝ) (t : I) :
-    ∃ f : ℂ, ‖f + 1‖ < 1 / 20 ∧ (f,(seamFiveCoord d.val).2) ∈ seamFiveChart.target ∧
+/-- Physical stationary fiber coordinate of a point on the radial crossing. -/
+def stationaryFiber (d : Entry) (level : ℝ) (t : I) : ℂ :=
+  -(1 + seamZeroRadius (sheet d.val) * (coords d level t).1)
+
+/-- The explicit stationary fiber stays in the punctured disk about `-1`,
+and together with the unchanged base represents the actual crossing point. -/
+theorem path_stationary_coordinates (d : Entry) (level : ℝ) (t : I) :
+    let f := stationaryFiber d level t
+    ‖f + 1‖ < 1 / 20 ∧ (f,(seamFiveCoord d.val).2) ∈ seamFiveChart.target ∧
       path d level t = seamFiveChart.symm (f,(seamFiveCoord d.val).2) := by
   let n := (coords d level t).1
   have hn : n ∈ seamZeroNormalDisk := (seamZeroFilledChartIn_target _ ▸ coords_mem d level t).1
@@ -179,7 +184,8 @@ theorem path_stationary (d : Entry) (level : ℝ) (t : I) :
     have hh := (abs_le.mp (Complex.abs_re_le_norm u)).1
     dsimp only [f, Complex.neg_re, Complex.add_re, Complex.one_re]
     linarith
-  refine ⟨f,hf,?_,normalDisk_eq_stationary d.val hn⟩
+  change ‖f+1‖ < 1/20 ∧ (f,(seamFiveCoord d.val).2) ∈ seamFiveChart.target ∧ _ = _
+  refine ⟨hf,?_,normalDisk_eq_stationary d.val hn⟩
   rw [seamFiveChart_target]
   refine ⟨⟨?_,?_⟩,base_mem d.val⟩
   · intro hm
@@ -193,6 +199,13 @@ theorem path_stationary (d : Entry) (level : ℝ) (t : I) :
     norm_num [Complex.sub_re] at hh
     change 2 < ‖f - 2‖
     linarith
+
+/-- Every interpolated point has a native stationary representative, with
+unchanged physical base and fiber within the punctured disk about `-1`. -/
+theorem path_stationary (d : Entry) (level : ℝ) (t : I) :
+    ∃ f : ℂ, ‖f + 1‖ < 1 / 20 ∧ (f,(seamFiveCoord d.val).2) ∈ seamFiveChart.target ∧
+      path d level t = seamFiveChart.symm (f,(seamFiveCoord d.val).2) :=
+  ⟨_,path_stationary_coordinates d level t⟩
 
 private theorem coord_continuous : Continuous seamFiveCoord :=
   seamFiveParam_smooth.continuous.congr fun d ↦ seamFiveParam_apply d
@@ -283,7 +296,8 @@ private theorem sheet_at_one {ι : Type*} {l : Filter ι} {w : ι → ℂ} (h : 
   rw [Complex.sqrt_one] at hs
   exact hs.neg
 
-private theorem fiber_at_one {ι : Type*} {l : Filter ι} {z : ι → ℂ} (h : Tendsto z l (𝓝 1)) :
+/-- Along native pants approaching one, the stationary fiber approaches the physical puncture `-1`. -/
+theorem fiber_at_one {ι : Type*} {l : Filter ι} {z : ι → ℂ} (h : Tendsto z l (𝓝 1)) :
     Tendsto (fun j ↦ seamFiveFiberMap (z j)) l (𝓝 (-1)) := by
   have ho : ContinuousAt outerFiberMap 1 := contDiffOn_outerFiberMap.continuousOn.continuousAt
     (isOpen_ne.mem_nhds (show (1 : ℂ) ≠ 0 by norm_num))
