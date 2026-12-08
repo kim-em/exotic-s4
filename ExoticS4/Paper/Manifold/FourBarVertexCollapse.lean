@@ -61,7 +61,9 @@ private theorem mapOfEq_killed {X Y Z : Type*} [TopologicalSpace X] [Topological
   simpa only [PathGroup.mapOfEq_pathClass, Path.cast_rfl_rfl, PathGroup.map_pathClass,
     Path.map_map, ContinuousMap.comp_apply, MonoidHom.one_apply] using he
 
-private theorem cable_image {Y : Type*} [TopologicalSpace Y] (L : CableBar.EndCollars)
+/-- A map from a cable attachment that kills the core group kills the
+entire cylinder vertex group at every basepoint. -/
+theorem cable_image_of_core_trivial {Y : Type*} [TopologicalSpace Y] (L : CableBar.EndCollars)
     (F : C(CableBar.Space L, Y)) (hf : PathGroup.map (F.comp (CableBar.coreMap L)) oBase = 1)
     (v : CableBar.Cylinder) : PathGroup.map (F.comp (CableBar.cylinderMap L)) v = 1 := by
   let r : CableBar.Band := ⟨1, by constructor <;> norm_num⟩
@@ -143,7 +145,7 @@ theorem map_cylinder_eq_one (v : CableBar.Cylinder) :
     simp only [CableHandleAttachment.cableMap, CableBar.cylinderMap, ContinuousMap.coe_mk,
       OpenGlue.lift_inr]
   rw [← hb]
-  apply cable_image
+  apply cable_image_of_core_trivial
   rw [ContinuousMap.comp_assoc, CableHandleAttachment.cableMap_comp_core]
   exact map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃
 
