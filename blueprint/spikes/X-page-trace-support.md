@@ -7,6 +7,15 @@ X:11.2, Section 11.2), X 6959–7067 (Lemma X:11.4), X 7153–7290 (Section 11.5
 Scripts: `scripts/four_holed_skein.py`, `scripts/check-page-trace-support.py`.
 Lean: `ExoticS4/Paper/PageEstimate/ResidueEdgeTop.lean`.
 
+> **Correction (run fable-f1h-ext1, [X-page-first-extensions](X-page-first-extensions.md)).**
+> Formula (1.1) and the statement "`H⁰_δ` of the coend is the coend of `H⁰_δ`" in Section 1(c)
+> describe only the summand of bar length zero of `H⁰_δ` of the trace: chains
+> `(f₁, …, f_n; m)` with the `f_i` of `δ = 1` and `m` of `δ = 0` also have total degree
+> `δ = 0`. `A_B` below is `H^{0,0} End(e)`, not `H⁰_δ End(e)` (the jets are missing). Theorems
+> B and C stand for the summand of bar length zero. The corollary `H⁰_δ V(g_B, g_C)_o = 0`
+> and the conclusion that the first Tor group vanishes "because the module is zero" are not
+> established. For `w = 4` the class exists for one handedness only, in bidegree `(4, −4)`.
+
 ## Verdict
 
 **(T-res) is not refuted at its first page, and the test proposed in the earlier note is

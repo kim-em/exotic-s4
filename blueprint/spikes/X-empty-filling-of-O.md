@@ -347,6 +347,12 @@ compute is `⊕_j H^{j,−j} V` and it is given by socles of stacks, and at ever
 the node of `B` it vanishes after the ordinary localization. So the first Tor group gives no
 obstruction there. The question moves to `Tor_2` of `H¹_δ V_o`.
 
+Update (run fable-f1h-ext1, [X-page-first-extensions](X-page-first-extensions.md)): the
+vanishing at labels crossing a node was proved only for the classes of bar length zero of
+the trace. Chains of positive bar length made of arrows of `δ = 1` also have `δ = 0`, so the
+row `δ = 0` is open again. At `μ = γ_(1,1)` and `γ_(2,1)` no such class is found on the
+first page with arrows of bidegree `(0, 1)`. The part of bidegree `(−1, 2)` is not computed.
+
 With part 1, a nonzero `Tor_1` contradicts Theorem X:11.1 for every choice of bars. Vanishing
 for the first few labels is evidence for the estimate that does not pass through Sections 11.2
 to 11.6.
