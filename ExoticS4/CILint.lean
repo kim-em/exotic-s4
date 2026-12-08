@@ -1860,6 +1860,7 @@ import ExoticS4.Paper.Manifold.SeamZeroBarFortyFive
 import ExoticS4.Paper.Manifold.SeamZeroClosed
 import ExoticS4.Paper.Manifold.SeamZeroFilledCoordinates
 import ExoticS4.Paper.Manifold.SeamZeroFilling
+import ExoticS4.Paper.Manifold.SeamZeroFiveCuff
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
