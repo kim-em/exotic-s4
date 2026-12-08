@@ -649,6 +649,7 @@ Shared task 1 transport between exterior charts into the independent annular Hom
 | F.SA | Independent algebra of F.14-F.24 | `RankTwoTrace.det_mul`, `.paired_mul_det`, `Crossing.passage_intertwines`, `PoleSeries.leading_mul_unit_mod`, `bijective_smul_of_unit_mod`, `LengthFiltration.locallyNilpotent`, `isUnit_unit_sub`, `traceAlgebra_isIntegral` | `Lib/Gluing/SweepAlgebra/` | D+T | M | Mathlib | done | PR #96; no sorry; geometric sweep construction, smoothing cones, bar comparisons, pseudocharacter realization and categorical localization remain inputs; precise obligations in directory README |
 | F.26 | F:6.1-F:6.9 F l.3562-4267 | none | | | L-XL | | todo | not needed for the headline |
 | F.26b | width-zero Laurent factor of a loop surgery, F l.3600-3604, 4063-4086 | new | `Paper/LoopSurgery/` | T | M | | in-progress (karimrvm) | not needed for the headline. For an integral matrix with nonzero determinant, the group algebra of `ℤ^r` tensored with the augmentation along `Aᵀ` is the group algebra of `ℤ^r/Aᵀℤ^r`, of dimension `|det A|`. |
+| F.26d | power maps on the charge-zero Hopf factor, Lemma F:6.5 last clause, F l.≈3888-3893, 3936-3942 | new | `Paper/LoopSurgery/HopfPower.lean` | T | M-L | | in-progress (karimrvm) | not needed for the headline. On a commutative cocommutative Hopf algebra over a field of characteristic zero on which `id − ηε` is locally convolution-nilpotent, the `d`th convolution power of the identity is a bialgebra automorphism, inverted by the binomial series. |
 
 ### Part I (X Sections 2-3)
 
