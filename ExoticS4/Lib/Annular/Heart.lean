@@ -15,7 +15,7 @@ public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 
 The heart is realized in the annular dg category and its coefficient-algebra points
 are the tensor automorphisms of the extended augmentation that fix the shifts of
-the unit. Evaluation on the order-(s) moving core reads the corresponding wire
+the unit. Evaluation on the order-(s) moving core computes the corresponding wire
 coefficients (X lines 4202–4222, 4294–4314, 4355–4398, 4915–4922).
 -/
 
@@ -80,7 +80,7 @@ def AugmentedHeart.actOn (H : AugmentedHeart C one positive) (A : CommAlgCat k)
   e (g.asIso.hom.hom.app a (e.symm v))
 
 /-- A reconstructed group acts by tensor automorphisms, including over nonreduced coefficient
-algebras. The moving-wire coefficients are read from those automorphisms on the finite-order
+algebras. The moving-wire coefficients are extracted from those automorphisms on the finite-order
 core objects. The indexing starts at the residue object, of order one. -/
 structure HeartReconstruction (H : AugmentedHeart C one positive) where
   /-- The coefficient-algebra group functor of the reconstructed heart. -/

@@ -458,23 +458,23 @@ namespace Annular
 
 variable {k : Type} [Field k] {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
 
-/-- If the realization of a compact test `X` is isomorphic to the `(-h, -q)`
-bigraded shift of the empty core representable, arrows from `D.L.obj X` to the
-empty core are canonically equivalent to `H^{h, q}(End(one))`
-(X 4342–4353, 4923–4926). -/
-def DefectRealization.readBidegShift (X : D.coordinates.Compact) (h q : ℤ)
+/-- If the realization of a compact object `X` is isomorphic to the `(-h, -q)`
+bigraded shift of the annular unit representable, morphisms from `D.L.obj X` to
+the annular unit are canonically equivalent to `H^{h, q}(End(one))`
+(X 4342–4353, 4923–4929). -/
+def DefectRealization.bidegShiftHomEquiv (X : D.coordinates.Compact) (h q : ℤ)
     (e : D.L.obj X ≅ C.bidegShiftedRepresentable one (-h) (-q)) :
     (D.L.obj X ⟶ C.derivedRepresentable one) ≃ ↥((C.Hom one one).Hdeg h q) :=
   (e.homCongr (Iso.refl _)).trans
     ((C.derivedBidegShiftHomEquiv one (C.coyoneda one) (-h) (-q)).trans
       (Equiv.cast (by simp)))
 
-/-- Any bigraded shift identification `D.L.obj X ≅ one[-h]⟨-q⟩` on a compact
-test produces a faithful reading of `D.L.obj X ⟶ one` into `H^{h,q}(End(one))`. -/
+/-- Any bigraded shift isomorphism `D.L.obj X ≅ one[-h]⟨-q⟩` on a compact
+object induces an injection from `Hom(D.L.obj X, 1)` into `H^{h, q}(End(one))`. -/
 def DefectRealization.embedBidegShift (X : D.coordinates.Compact) (h q : ℤ)
     (e : D.L.obj X ≅ C.bidegShiftedRepresentable one (-h) (-q)) :
     (D.L.obj X ⟶ C.derivedRepresentable one) ↪ ↥((C.Hom one one).Hdeg h q) :=
-  (D.readBidegShift X h q e).toEmbedding
+  (D.bidegShiftHomEquiv X h q e).toEmbedding
 
 private theorem bidegShift_eqToIso_f {k : Type} [CommRing k] {C : DGCat k}
     {a b a' b' : ℤ} (ha : a = a') (hb : b = b') (M : C.RightModule) (c : C.Obj) (y : (M.obj c).V) :
@@ -484,9 +484,9 @@ private theorem bidegShift_eqToIso_f {k : Type} [CommRing k] {C : DGCat k}
   subst hb
   rfl
 
-/-- A bigraded shift identification `D.L.obj X ≅ one[-h]⟨-q⟩` automatically
-supplies mutually inverse homogeneous shift arrows on the realized object
-`a = (D.realization X).1`, matching `readSplitCharacter` (X 4342–4353). -/
+/-- A bigraded shift isomorphism `D.L.obj X ≅ one[-h]⟨-q⟩` supplies mutually
+inverse homogeneous shift morphisms on the realized object `a = (D.realization X).1`,
+matching `splitCharacterEmbedding` (X 4342–4353). -/
 theorem DefectRealization.splitArrows_of_bidegShift (X : D.coordinates.Compact) (h q : ℤ)
     (e : D.L.obj X ≅ C.bidegShiftedRepresentable one (-h) (-q)) :
     let a := (D.realization X).1

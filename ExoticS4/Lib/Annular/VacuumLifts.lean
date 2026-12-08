@@ -61,7 +61,7 @@ private theorem scalarEnd_bijective : Function.Bijective (scalarEnd (k := k)) :=
     change f 1 * 1 = f 1
     exact mul_one _
 
-/-- The unique degree-zero reading of the scalar on the rational side, normalized
+/-- The degree-zero identification of `k` with `Hom(1, D)` on the rational side, normalized
 at the marked unit of X 4923–4924. -/
 def RadialBoundary.vacuumScalarEquiv (R : RadialBoundary D) : k ≃+ D.vacuumSections 0 :=
   let S := singleFunctor (ComoduleCat k (ArcGroup.PGL2Arc k)) 0

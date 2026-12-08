@@ -166,7 +166,7 @@ abbrev OuterMark (m : ℕ) := {x : CupMark m // x.1.enclosing x.2.val = ∅}
 
 variable {k M : Type*} [Field k] [AddCommGroup M] [Module k M]
 
-/-- In any reading of the singly dotted generators, the signed four-term
+/-- Under any linear map on the singly dotted generators, the signed four-term
 neck-cutting relations imply that outer marks span every marked cup (X 4454–4459).
 The units allow independent orientations of all four dots. -/
 theorem span_outer_of_neck (dot : (a : Matching m) → Fin (2 * m) → M)

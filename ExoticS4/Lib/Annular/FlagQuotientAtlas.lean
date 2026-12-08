@@ -45,7 +45,7 @@ theorem flagAtlasQuotient_section (v : V) :
   rw [show (homogeneousSubmoduleOneEquiv R V).symm v = ⟨_, ι_mem_homogeneousSubmodule R V v⟩ from
     Subtype.ext (coe_homogeneousSubmoduleOneEquiv_symm_apply R V v)]
 
-/-- The quotient-line chart on sections is independent of the frame of the
+/-- The quotient-line evaluation on sections is independent of the frame of the
 wire: both inverses produce the *same section* of the twisting sheaf on the
 whole projective line (X 4681–4685, 4705–4708). -/
 theorem flagAtlasQuotient_frame (b' : Module.Basis (Fin 2) R V) :

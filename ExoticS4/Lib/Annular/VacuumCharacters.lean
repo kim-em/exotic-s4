@@ -28,7 +28,7 @@ def rotationProjection (k : Type) [Field k] : gradedArcPoints k ⟶ gradingTorus
     (HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))
     (gradingTorus k) (gradingAction k) (fun {_ _} f a x => gradingAction_natural k f a x)
 
-/-- Read a rotation as the corresponding Laurent evaluation. -/
+/-- Map loop-rotation points to the corresponding Laurent characters. -/
 def torusPoints (k : Type) [Field k] :
     gradingTorus k ⟶ HopfAlgebra.pointsFunctor (R := k) (H := LaurentPolynomial k) where
   app A := GrpCat.ofHom (MultiplicativeGroup.pointsMulEquiv (R := k) (A := A)).symm.toMonoidHom

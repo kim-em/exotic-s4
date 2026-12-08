@@ -94,7 +94,7 @@ theorem normalizedFoamCutMap_identity (a : Matching m) :
   exact (mapRelativeHom_insert F _).trans (congrArg (normalizedInsert hT r).f
     ((mapChains_tensor F _).trans (congrArg (Hochschild.tensor _) (Word.map_identityWord F a))))
 
-/-- Normalize the unreduced cyclic foam cut and read its coefficients and bar letters
+/-- Normalize the unreduced cyclic foam cut and evaluate its coefficients and bar letters
 in the arc basis. -/
 def foamCutMap : GComplex.Hom (Unreduced.complex (foamMatchingDisk (k := k) P r))
     (normalizedComplex hT r) :=

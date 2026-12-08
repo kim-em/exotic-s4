@@ -8,7 +8,7 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 # Closing the routed radial strand on a product disk
 
 In X lines 4685–4695 the two feet are routed to the same side before the
-closure is performed. In that disk chart the strand has one marked cut. Tensoring
+closure is performed. In that disk presentation the strand has one marked cut. Tensoring
 with the straight strand places the two feet and gluing just their cut closes them.
 The quantum shift of closure is +1 in the paper and −1 in the stored foam shift.
 -/
@@ -69,7 +69,7 @@ def split (X : FoamCat P k B) :
     (Mat_.embedding _).obj (close.obj (place.obj X)) ≅ (X.shiftBy (-1)).circlePair :=
   ((Mat_.embedding _).mapIso (closedCircleIso X)).trans (X.shiftBy (-1)).delooping
 
-/-- In the chart with its own extra cut the disk has its birth coefficient on
+/-- In the disk presentation with an extra cut the disk has its birth coefficient on
 each extension by the new colour (X lines 4689–4691). -/
 theorem cup_entry (X : FoamCat P k B) (σ : X.E → Bool) (τ : X.E ⊕ Unit → Bool) :
     (cup X).val σ τ = Web.chi (X.web.Adm σ ∧ τ ∘ Sum.inl = σ) *

@@ -39,7 +39,7 @@ def DGFunctor.induceRightFunctor (F : DGFunctor C D) : C.RightModule ⥤ D.Right
   map_comp f g := RightModule.Hom.ext_apply fun _ x =>
     (barMapRight_comp g f (f ≫ g) (fun _ _ => rfl) _ x).symm
 
-/-- Restriction reads both the component of a map and the corresponding action at
+/-- Restriction evaluates both the component of a morphism and the corresponding action at
 the image object (X l.4330–4332). -/
 def DGFunctor.restrictRightFunctor (F : DGFunctor C D) : D.RightModule ⥤ C.RightModule where
   obj := F.restrictRight

@@ -51,7 +51,7 @@ variable {A B : Type*} [Category* A] [Category* B] [Preadditive A] [Preadditive 
 
 include hT
 
-/-- The untwisted test of (7.3). Read the two projections of the *same* first
+/-- The untwisted test of (7.3). Evaluate the two projections of the *same* first
 arrow of the pushed triangle as the identity and zero after delooping the birth
 (X 4692–4695, 4703–4705). -/
 def radialPushforwardCone (push : A ⥤ B) [push.CommShift ℤ] [push.IsTriangulated]

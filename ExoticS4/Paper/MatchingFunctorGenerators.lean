@@ -766,13 +766,13 @@ theorem adjoint_iso_of_matching_generators (E : SignedPowerExcision op cut)
     (webs : ∀ e, (M e).obj = T.web (m := (idx e).pairs))
     (topDot : ∀ e a, ((T.disk (idx e).pairs).Hom ((M e).obj a) ((M e).obj a)).cls
       ((M e).topDot a) ((M e).topDot_closed a) ≠ 0)
-    (read : ∀ e, (power e ⟶ N) ≃ₗ[k] (B.Ann.Hom (B.core (feet e)) (B.core [])).Hdeg 0 2)
+    (homIso : ∀ e, (power e ⟶ N) ≃ₗ[k] (B.Ann.Hom (B.core (feet e)) (B.core [])).Hdeg 0 2)
     (tensorRule : ∀ e, TauCeti.halfCount (2 * e) 2 ≤ Module.finrank k (power e ⟶ Adj)) :
     IsIso ι :=
   adjoint_iso_of_matching_functors hT E ι power separates feet idx arity ref
     (fun e => (M e).toDGFunctor) webs
     (fun e a => (M e).diagonal_quasiIso_of_topDot (webs e) a (topDot e a))
-    read tensorRule
+    homIso tensorRule
 
 /-- Full constant-`PGL₂` adjoint exhaustion from dg functors out of the reduced
 foam matching categories `foamMatchingDisk pig (ref e)` (X 4454–4467, 4721–4745). -/
@@ -787,16 +787,16 @@ theorem adjoint_iso_of_foam_functors (hT : Transcendental k pig.teeVal)
     (F : ∀ e, DGCat.DGFunctor (foamMatchingDisk (k := k) pig (ref e)) (T.disk (idx e).pairs))
     (webs : ∀ e, (F e).obj = T.web (m := (idx e).pairs))
     (diagonal : ∀ e a, ((F e).map a a).QuasiIso)
-    (read : ∀ e, (power e ⟶ N) ≃ₗ[k] (B.Ann.Hom (B.core (feet e)) (B.core [])).Hdeg 0 2)
+    (homIso : ∀ e, (power e ⟶ N) ≃ₗ[k] (B.Ann.Hom (B.core (feet e)) (B.core [])).Hdeg 0 2)
     (tensorRule : ∀ e, TauCeti.halfCount (2 * e) 2 ≤ Module.finrank k (power e ⟶ Adj)) :
     IsIso ι := by
   apply isIso_of_power_multiplicity_bound ι power separates
   · intro e
     have := (E.bound_of_foam_functor hT (idx e) (ref e) (F e) (webs e) (diagonal e)).1
-    exact Module.Finite.equiv (read e).symm
+    exact Module.Finite.equiv (homIso e).symm
   · intro e
     have h := (E.bound_of_foam_functor hT (idx e) (ref e) (F e) (webs e) (diagonal e)).2
     rw [arity e] at h
-    exact (read e).finrank_eq.le.trans (h.trans (tensorRule e))
+    exact (homIso e).finrank_eq.le.trans (h.trans (tensorRule e))
 
 end ExoticS4.Annular
