@@ -420,6 +420,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Mixed
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceDifferential
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly

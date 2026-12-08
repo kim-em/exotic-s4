@@ -299,13 +299,13 @@ the four crossing bits and the homological degree. `sourceBlocksIso` assembles
 explicit inverse sparse foam matrices, and both matrices preserve homological
 degree. `source_shift` retains the actual quantum labels.
 
-The differential equation is still open: for source complexes K and L and
-the constructed matrix M, one must prove d_K M = M d_L. Entrywise this is
-`K.d i j ≫ (sourceTerm j).iso.hom = (sourceTerm i).iso.hom ≫
-L.d (sourceIndex i) (sourceIndex j)`. The source chain cylinder and the
-R3-to-R2 cut cylinders required for the full MM6 comparison remain to prove.
-No such equation is a hypothesis or an admitted theorem. No paper discrepancy
-was found (F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
+`Movie/MM6SourceDifferential.lean` proves that these matrices commute with the
+signed differentials (`source_edge`). On an admissible state, the differential of
+a stack is `d ⊗ 1 + sgn ⊗ d`, and its identity and sign operator are tensor
+products, so both parenthesizations have the same four signed terms. `sourceIso`
+is the resulting chain isomorphism. The R3-to-R2 cut comparisons required for the
+full MM6 equality remain to prove. No paper discrepancy was found
+(F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
 
 ## MM6–MM10 dependency audit (worker mmB)
 

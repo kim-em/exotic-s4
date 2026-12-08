@@ -14,8 +14,8 @@ at the word `1+ 2- 1- 2-`, with two different parenthesizations. The
 arc labels below retain the physical order of all four crossings.
 
 The construction gives inverse matrices on the underlying graded finite
-families. Commutation with the existing signed cube differentials remains
-open; the finite recuts and both degree calculations are proved here.
+families, with the finite recuts and both degree calculations. Commutation
+with the signed cube differentials is proved in `MM6SourceDifferential`.
 -/
 
 @[expose] public noncomputable section
