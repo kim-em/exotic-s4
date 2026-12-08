@@ -31,7 +31,8 @@ private instance : CompactSpace retainedFaces := isCompact_iff_compactSpace.mp r
 /-- The boundary of the pants product as the union of its ends and three side walls. -/
 def pantsProductBoundary := retainedFaces ∪ range pantsAnnulus
 
-private theorem mem_outerWall (q : Pants × I) :
+/-- The parametrized outer wall consists exactly of the points of radius two. -/
+theorem mem_outerWall (q : Pants × I) :
     q ∈ range pantsAnnulus ↔ ‖(q.1 : ℂ)‖ = 2 := by
   constructor
   · rintro ⟨a, rfl⟩
@@ -198,6 +199,12 @@ theorem pants_eq_outsideAnnulus_iff (q : Pants × I) (a : Circle × I) :
 
 private abbrev Faces := retainedFaces ⊕ (Circle × I)
 
+private theorem pantsAnnulus_injective : Function.Injective pantsAnnulus := by
+  intro a b h
+  have e : 2 * (a.1 : ℂ) = 2 * (b.1 : ℂ) := congrArg (fun q : Pants × I ↦ (q.1 : ℂ)) h
+  exact Prod.ext (Subtype.ext (mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) e))
+    (congrArg (fun q : Pants × I ↦ q.2) h)
+
 private def present : C(Faces, pantsProductBoundary) :=
   ⟨Sum.elim (fun q ↦ ⟨q.val, Or.inl q.property⟩) (fun a ↦ ⟨pantsAnnulus a, Or.inr ⟨a, rfl⟩⟩),
     (continuous_subtypeVal.subtype_mk _).sumElim (pantsAnnulus.continuous.subtype_mk _)⟩
@@ -207,6 +214,81 @@ private theorem present_quotient : IsQuotientMap present := by
   rintro ⟨x, hx | ⟨a, rfl⟩⟩
   · exact ⟨Sum.inl ⟨x, hx⟩, rfl⟩
   · exact ⟨Sum.inr a, rfl⟩
+
+/-- Rotate the outer wall by `n` meridional turns while moving from the high pants to the low
+pants. This direction agrees with the satellite spanning arc in X l.869–873. -/
+def outerWallTurn (n : ℤ) : C(Circle × I, Circle × I) :=
+  ⟨fun a ↦ (Circle.exp (n * (2 * Real.pi) * (1 - a.2.val)) * a.1, a.2), by fun_prop⟩
+
+private theorem outerWallTurn_end (n : ℤ) (a : Circle × I) (h : a.2 = 0 ∨ a.2 = 1) :
+    outerWallTurn n a = a := by
+  obtain ⟨z, t⟩ := a
+  rcases h with h | h <;> change t = _ at h <;> subst t <;>
+    simp [outerWallTurn]
+
+private def turnPieces (n : ℤ) : C(Faces, pantsProductBoundary) :=
+  ⟨Sum.elim (fun q ↦ present (Sum.inl q)) (fun a ↦ present (Sum.inr (outerWallTurn n a))),
+    (present.continuous.comp continuous_inl).sumElim
+      (present.continuous.comp (continuous_inr.comp (outerWallTurn n).continuous))⟩
+
+private theorem turnPieces_factors (n : ℤ) : Function.FactorsThrough (turnPieces n) present := by
+  have cross (q : retainedFaces) (a : Circle × I) (e : present (Sum.inl q) = present (Sum.inr a)) :
+      turnPieces n (Sum.inl q) = turnPieces n (Sum.inr a) := by
+    change present (Sum.inl q) = present (Sum.inr (outerWallTurn n a))
+    have hv : q.val = pantsAnnulus a := congrArg Subtype.val e
+    rw [outerWallTurn_end n a ((retained_outer a).mp (hv ▸ q.property))]
+    exact e
+  intro x y he
+  cases x with
+  | inl x =>
+    cases y with
+    | inl y => exact he
+    | inr y => exact cross x y he
+  | inr x =>
+    cases y with
+    | inl y => exact (cross y x he.symm).symm
+    | inr y =>
+      rw [pantsAnnulus_injective (show pantsAnnulus x = pantsAnnulus y from congrArg Subtype.val he)]
+
+private def turnBoundary (n : ℤ) := present_quotient.lift (turnPieces n) (turnPieces_factors n)
+
+private theorem turnBoundary_present (n : ℤ) (a : Faces) :
+    turnBoundary n (present a) = turnPieces n a :=
+  ContinuousMap.congr_fun (present_quotient.lift_comp (turnPieces n) (turnPieces_factors n)) a
+
+private theorem turnBoundary_cancel (m n : ℤ) (hmn : m = -n) (q : pantsProductBoundary) :
+    turnBoundary m (turnBoundary n q) = q := by
+  subst m
+  obtain ⟨a | a, rfl⟩ := present_quotient.surjective q
+  · rw [turnBoundary_present]
+    exact turnBoundary_present _ (Sum.inl a)
+  · rw [turnBoundary_present]
+    change turnBoundary (-n) (present (Sum.inr (outerWallTurn n a))) = _
+    rw [turnBoundary_present]
+    change present (Sum.inr (outerWallTurn (-n) (outerWallTurn n a))) = _
+    congr 2
+    rcases a with ⟨z, t⟩
+    simp [outerWallTurn, mul_assoc]
+
+/-- The boundary Dehn twist along the complementary annulus, fixing both end pants pointwise. -/
+def boundaryTwist (n : ℤ) : pantsProductBoundary ≃ₜ pantsProductBoundary where
+  toFun := turnBoundary n
+  invFun := turnBoundary (-n)
+  left_inv := turnBoundary_cancel _ _ rfl
+  right_inv := turnBoundary_cancel _ _ (neg_neg n).symm
+  continuous_toFun := (turnBoundary n).continuous
+  continuous_invFun := (turnBoundary (-n)).continuous
+
+/-- The twist preserves the end pants and both inner walls pointwise. -/
+theorem boundaryTwist_retained (n : ℤ) (q : retainedFaces) :
+    boundaryTwist n ⟨q.val, Or.inl q.property⟩ = ⟨q.val, Or.inl q.property⟩ :=
+  turnBoundary_present n (Sum.inl q)
+
+/-- On the outer wall the same twist realizes the chosen meridional winding. -/
+theorem boundaryTwist_outer (n : ℤ) (a : Circle × I) :
+    boundaryTwist n ⟨pantsAnnulus a, Or.inr ⟨a, rfl⟩⟩ =
+      ⟨pantsAnnulus (outerWallTurn n a), Or.inr ⟨_, rfl⟩⟩ :=
+  turnBoundary_present n (Sum.inr a)
 
 private def placeFaces : C(Faces, Bar p hp) :=
   ⟨Sum.elim (fun q ↦ fromPants p hp q.val) (outsideAnnulus p hp),
@@ -231,12 +313,7 @@ private theorem placeFaces_eq_iff (x y : Faces) :
     | inl y =>
       exact eq_comm.trans ((sharedFace p hp y x).trans eq_comm)
     | inr y =>
-      have hinj : Function.Injective pantsAnnulus := by
-        intro a b h
-        have he : 2 * (a.1 : ℂ) = 2 * (b.1 : ℂ) := congrArg (fun q : Pants × I ↦ (q.1 : ℂ)) h
-        exact Prod.ext (Subtype.ext (mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) he))
-          (congrArg (fun q : Pants × I ↦ q.2) h)
-      exact (outsideAnnulus_closed p hp).injective.eq_iff.trans hinj.eq_iff.symm
+      exact (outsideAnnulus_closed p hp).injective.eq_iff.trans pantsAnnulus_injective.eq_iff.symm
 
 /-- Replace the outer wall of the pants product with the complementary satellite annulus. -/
 def boundarySurface : C(pantsProductBoundary, Bar p hp) :=
