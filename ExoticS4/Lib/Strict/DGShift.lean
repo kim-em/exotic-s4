@@ -17,17 +17,17 @@ degree `0`. Here the splitting arrows may be odd and of nonzero degree, as for a
 ## Twisting by a shift
 
 A `DGLinCat` has no shift functor. Instead, a shift `n : C.Obj → ℤ` of all objects is applied
-to the whole source: `DGLinCat.twist C n` has the same objects, arrows and composition, the
+to the whole source: `DGLinCat.regrade C n` has the same objects, arrows and composition, the
 arrows `a → b` regraded by `n a - n b`, the parity flipped when `n a + n b` is odd and the
-differential `(-1)^{n b} d`. A dg bimodule `M` over `C` gives `DGCoeff.twist M n` over it (same
+differential `(-1)^{n b} d`. A dg bimodule `M` over `C` gives `DGCoeff.regrade M n` over it (same
 modules and actions, sign `(-1)^{n a + n b} ε` and differential `(-1)^{n b} d` on `B a b`).
 This is the source with every object `a` replaced by `a[n a]`.
 
 The twisted tower is isomorphic to the original one: `DGLinCat.twIter` multiplies a cochain
 `φ(f₁, …, f_s)` by Koszul signs, `(Φ φ)(f) = Φ (ε^{n b + n b'} φ (ε^{n b} f))` for `f : b → b'`
 and `Φ x = ε^{n b} x` on values in `B a b`. It is an involution commuting with the vertical
-differential, the Koszul-signed zeroth coface and the other cofaces (`DGCoeff.twistMap`,
-`DGCoeff.twistMapInv`), so it is bijective on cohomology in every degree, and it commutes with
+differential, the Koszul-signed zeroth coface and the other cofaces (`DGCoeff.regradeMap`,
+`DGCoeff.regradeMapInv`), so it is bijective on cohomology in every degree, and it commutes with
 restriction to the generators.
 
 A splitting whose arrows `i_j : a → ι (g j)` are closed, of degree `n a - n (ι (g j))` and of the
@@ -37,9 +37,10 @@ there and transports back.
 
 ## Main results
 
-* `DGLinCat.twist`, `DGCoeff.twist`: the twisted source and bimodule.
-* `DGCoeff.twistMap`, `DGCoeff.twistMap_cohomology_bijective`: the twist isomorphism of towers.
-* `DGCoeff.restrictMap_cohomology_bijective_twist`: generator reduction for splittings that are
+* `DGLinCat.regrade`, `DGCoeff.regrade`: the twisted source and bimodule.
+* `DGCoeff.regradeMap`, `DGCoeff.regradeMap_cohomology_bijective`: the regrading isomorphism
+  of towers.
+* `DGCoeff.restrictMap_cohomology_bijective_regrade`: generator reduction for splittings that are
   closed, even and of degree `0` after twisting; `DGCoeff.restrictMap_cohomology_bijective_shift`
   for closed homogeneous splittings (`DGLinCat.SplitShift`).
 * `DGCoeff.restrictMap_cohomology_bijective_oddRetract`: **the shift step**. If `x` is a retract
@@ -161,7 +162,7 @@ theorem twOdd_sgn {a b : C.Obj} (f : C.Hom a b) :
       not_true_eq_false, ↓reduceIte, even_apply, sgn_apply] <;>
     module
 
-theorem twist_dH_comp {a b c : C.Obj} (g : C.Hom b c) (f : C.Hom a b) :
+theorem regrade_dH_comp {a b c : C.Obj} (g : C.Hom b c) (f : C.Hom a b) :
     (sgnZ k (n c) • C.dH a c) (C.comp a b c g f) =
       C.comp a b c ((sgnZ k (n c) • C.dH b c) g) f +
         C.comp a b c (g - (2 : k) • C.twOdd n b c g) ((sgnZ k (n b) • C.dH a b) f) := by
@@ -171,11 +172,11 @@ theorem twist_dH_comp {a b c : C.Obj} (g : C.Hom b c) (f : C.Hom a b) :
 
 variable (C n)
 
-/-- **The twist of a dg source along a shift `n` of its objects**: the source with every
+/-- **The regrade of a dg source along a shift `n` of its objects**: the source with every
 object `a` replaced by `a[n a]`. Same arrows and composition; the arrows `a → b` of degree `p`
 are those of degree `p + n a - n b` of `C`, their parity is flipped when `n a + n b` is odd,
 and the differential is `(-1)^{n b} d`. -/
-abbrev twist : DGLinCat k where
+abbrev regrade : DGLinCat k where
   toLinCat := C.toLinCat
   dH a b := sgnZ k (n b) • C.dH a b
   odd := C.twOdd n
@@ -185,7 +186,7 @@ abbrev twist : DGLinCat k where
   odd_odd _ _ f := twOdd_twOdd f
   odd_dH _ _ f := twOdd_dH f
   odd_comp _ _ _ g f := twOdd_comp g f
-  dH_comp _ _ _ g f := twist_dH_comp g f
+  dH_comp _ _ _ g f := regrade_dH_comp g f
   dH_deg a b p f hf := by
     have := C.dH_deg a b _ f hf
     rw [show p + n a - n b + 1 = p + 1 + n a - n b by ring] at this
@@ -200,28 +201,28 @@ abbrev twist : DGLinCat k where
 
 variable {C n}
 
-theorem twist_sgn_apply {a b : C.Obj} (f : C.Hom a b) :
-    (C.twist n).sgn a b f = (sgnZ k (n a) * sgnZ k (n b)) • C.sgn a b f :=
+theorem regrade_sgn_apply {a b : C.Obj} (f : C.Hom a b) :
+    (C.regrade n).sgn a b f = (sgnZ k (n a) * sgnZ k (n b)) • C.sgn a b f :=
   twOdd_sgn f
 
-theorem twist_dH_apply {a b : C.Obj} (f : C.Hom a b) :
-    (C.twist n).dH a b f = sgnZ k (n b) • C.dH a b f := rfl
+theorem regrade_dH_apply {a b : C.Obj} (f : C.Hom a b) :
+    (C.regrade n).dH a b f = sgnZ k (n b) • C.dH a b f := rfl
 
-theorem twist_odd_of_even {a b : C.Obj} (h : Even (n a + n b)) (f : C.Hom a b) :
-    (C.twist n).odd a b f = C.odd a b f := twOdd_of_even h f
+theorem regrade_odd_of_even {a b : C.Obj} (h : Even (n a + n b)) (f : C.Hom a b) :
+    (C.regrade n).odd a b f = C.odd a b f := twOdd_of_even h f
 
-theorem twist_odd_of_not_even {a b : C.Obj} (h : ¬Even (n a + n b)) (f : C.Hom a b) :
-    (C.twist n).odd a b f = C.even a b f := twOdd_of_not_even h f
+theorem regrade_odd_of_not_even {a b : C.Obj} (h : ¬Even (n a + n b)) (f : C.Hom a b) :
+    (C.regrade n).odd a b f = C.even a b f := twOdd_of_not_even h f
 
-theorem twist_even_of_even {a b : C.Obj} (h : Even (n a + n b)) (f : C.Hom a b) :
-    (C.twist n).even a b f = C.even a b f := by
-  rw [even_apply, twist_odd_of_even h, even_apply]
+theorem regrade_even_of_even {a b : C.Obj} (h : Even (n a + n b)) (f : C.Hom a b) :
+    (C.regrade n).even a b f = C.even a b f := by
+  rw [even_apply, regrade_odd_of_even h, even_apply]
 
-theorem twist_even_of_not_even {a b : C.Obj} (h : ¬Even (n a + n b)) (f : C.Hom a b) :
-    (C.twist n).even a b f = C.odd a b f := by
-  rw [even_apply, twist_odd_of_not_even h, even_apply, sub_sub_cancel]
+theorem regrade_even_of_not_even {a b : C.Obj} (h : ¬Even (n a + n b)) (f : C.Hom a b) :
+    (C.regrade n).even a b f = C.odd a b f := by
+  rw [even_apply, regrade_odd_of_not_even h, even_apply, sub_sub_cancel]
 
-/-! ### The twist isomorphism on cochains -/
+/-! ### The regrade isomorphism on cochains -/
 
 variable {W : Fam C.toLinCat}
 
@@ -234,7 +235,7 @@ theorem sgnPow_cofreeSgn_apply (e : Fam.Hom W W) (m : ℤ) {b b' : C.Obj} (χ : 
 
 variable (n)
 
-/-- One step of the twist isomorphism: `(Φ φ)(f) = T (e^{n b + n b'} (φ (ε^{n b} f)))` for
+/-- One step of the regrade isomorphism: `(Φ φ)(f) = T (e^{n b + n b'} (φ (ε^{n b} f)))` for
 `f : b → b'`. -/
 def cofreeTw (T e : Fam.Hom W W) : Fam.Hom W.cofree W.cofree := fun b =>
   { toFun := fun φ b' => T b' ∘ₗ sgnPow (n b + n b') (e b') ∘ₗ φ b' ∘ₗ sgnPow (n b) (C.sgn b b')
@@ -247,7 +248,7 @@ theorem cofreeTw_apply (T e : Fam.Hom W W) {b b' : C.Obj} (φ : W.cofree.X b) (f
     cofreeTw n T e b φ b' f =
       T b' (sgnPow (n b + n b') (e b') (φ b' (sgnPow (n b) (C.sgn b b') f))) := rfl
 
-/-- **The twist isomorphism** on `s`-step cochains: `ε^{n b}` on values in `W b`, and
+/-- **The regrade isomorphism** on `s`-step cochains: `ε^{n b}` on values in `W b`, and
 `(Φ φ)(f) = Φ (ε^{n b + n b'} (φ (ε^{n b} f)))` for `f : b → b'`. -/
 def twIter (e : Fam.Hom W W) : ∀ s, Fam.Hom (W.iter s) (W.iter s)
   | 0 => fun b => sgnPow (n b) (e b)
@@ -285,7 +286,7 @@ theorem twIter_twIter (e : Fam.Hom W W) (he : ∀ b x, e b (e b x) = x) :
       sgnPow_sgnPow (sgnIter_sgnIter e he s b')]
 
 theorem twIter_dIter (d e : Fam.Hom W W) (hde : ∀ b x, d b (e b x) = -e b (d b x)) :
-    ∀ s b x, dIter (C := C.twist n) (fun b => sgnZ k (n b) • d b) s b (twIter n e s b x) =
+    ∀ s b x, dIter (C := C.regrade n) (fun b => sgnZ k (n b) • d b) s b (twIter n e s b x) =
       twIter n e s b (dIter d s b x)
   | 0 => fun b (x : W.X b) => by
     change sgnZ k (n b) • d b (sgnPow (n b) (e b) x) = sgnPow (n b) (e b) (d b x)
@@ -293,7 +294,7 @@ theorem twIter_dIter (d e : Fam.Hom W W) (hde : ∀ b x, d b (e b x) = -e b (d b
   | s + 1 => fun b x => by
     funext b'; ext f : 1
     have ih := twIter_dIter d e hde s
-    rw [dIter_succ_apply (C := C.twist n), twist_sgn_apply, twist_sgn_apply, twist_dH_apply]
+    rw [dIter_succ_apply (C := C.regrade n), regrade_sgn_apply, regrade_sgn_apply, regrade_dH_apply]
     simp only [twIter_succ_apply, dIter_succ_apply, map_smul, map_add, ih]
     rw [← map_smul, ← map_smul, ← map_add, ← map_add]
     have hd := dIter_sgnIter d e hde s b'
@@ -308,9 +309,9 @@ theorem twIter_deg {D : ∀ b, ℤ → Submodule k (W.X b)} (e : Fam.Hom W W)
     twIter_deg e he s b' _ _ (sgnPow_mem (sgnIter_deg e he s b' _) _
       (hφ b' p _ (sgnPow_mem (fun _ hg => sgn_deg hg) _ hf)))
 
-theorem mem_iterDeg_twist (D : ∀ b, ℤ → Submodule k (W.X b)) (m : ℤ) :
+theorem mem_iterDeg_regrade (D : ∀ b, ℤ → Submodule k (W.X b)) (m : ℤ) :
     ∀ s b t (x : (W.iter s).X b),
-      x ∈ iterDeg (C := C.twist n) (fun b t => D b (t + m - n b)) s b t ↔
+      x ∈ iterDeg (C := C.regrade n) (fun b t => D b (t + m - n b)) s b t ↔
         x ∈ iterDeg D s b (t + m - n b)
   | 0 => fun _ _ _ => Iff.rfl
   | s + 1 => fun b t φ => by
@@ -319,23 +320,23 @@ theorem mem_iterDeg_twist (D : ∀ b, ℤ → Submodule k (W.X b)) (m : ℤ) :
       have h1 := hφ b' (q - n b + n b') f
         (show f ∈ C.degH b b' (q - n b + n b' + n b - n b') by
           rwa [show q - n b + n b' + n b - n b' = q by ring])
-      rw [mem_iterDeg_twist D m s] at h1
+      rw [mem_iterDeg_regrade D m s] at h1
       rwa [show q - n b + n b' + t + m - n b' = q + (t + m - n b) by ring] at h1
     · intro hφ b' p f hf
-      rw [mem_iterDeg_twist D m s]
+      rw [mem_iterDeg_regrade D m s]
       have h1 := hφ b' (p + n b - n b') f hf
       rwa [show p + n b - n b' + (t + m - n b) = p + t + m - n b' by ring] at h1
 
-theorem sgnIter_twist (e : Fam.Hom W W) (m : ℤ) :
-    ∀ s b x, sgnIter (C := C.twist n) (fun b => (sgnZ k m * sgnZ k (n b)) • e b) s b x =
+theorem sgnIter_regrade (e : Fam.Hom W W) (m : ℤ) :
+    ∀ s b x, sgnIter (C := C.regrade n) (fun b => (sgnZ k m * sgnZ k (n b)) • e b) s b x =
       (sgnZ k m * sgnZ k (n b)) • sgnIter e s b x
   | 0 => fun _ _ => rfl
   | s + 1 => fun b x => by
     funext b'; ext f : 1
-    change sgnIter (C := C.twist n) (fun b => (sgnZ k m * sgnZ k (n b)) • e b) s b'
-        (x b' ((C.twist n).sgn b b' f)) =
+    change sgnIter (C := C.regrade n) (fun b => (sgnZ k m * sgnZ k (n b)) • e b) s b'
+        (x b' ((C.regrade n).sgn b b' f)) =
       (sgnZ k m * sgnZ k (n b)) • sgnIter e s b' (x b' (C.sgn b b' f))
-    rw [twist_sgn_apply, map_smul, sgnIter_twist e m s, map_smul, smul_smul]
+    rw [regrade_sgn_apply, map_smul, sgnIter_regrade e m s, map_smul, smul_smul]
     congr 1
     by_cases hm : Even m <;> by_cases hb : Even (n b) <;> by_cases hb' : Even (n b') <;>
       simp [sgnZ, hm, hb, hb']
@@ -380,7 +381,7 @@ theorem resIter_twIter {ι : I → C.Obj} (W : Fam C.toLinCat) (e : Fam.Hom W W)
 
 /-! ### Identities -/
 
-theorem dH_one (u : C.toLinCat.Units) (a : C.Obj) : C.dH a a (u.one a) = 0 := by
+theorem dH_unit_one (u : C.toLinCat.Units) (a : C.Obj) : C.dH a a (u.one a) = 0 := by
   have h := C.dH_comp' (u.one a) (u.one a)
   simp only [u.one_comp, u.comp_one, sgn_of_odd_eq (odd_one u a)] at h
   exact left_eq_add.mp h
@@ -404,27 +405,27 @@ structure SplitShift (S : ∀ a, Split u ι a) : Prop where
 
 variable {n} in
 /-- Closed homogeneous splittings are closed, even and of degree `0` in the twisted source. -/
-theorem SplitShift.twist {S : ∀ a, Split u ι a} (hS : SplitShift n S) :
-    SplitClosed (C := C.twist n) S where
-  i_dH a j := by rw [twist_dH_apply, hS.i_dH, smul_zero]
+theorem SplitShift.regrade {S : ∀ a, Split u ι a} (hS : SplitShift n S) :
+    SplitClosed (C := C.regrade n) S where
+  i_dH a j := by rw [regrade_dH_apply, hS.i_dH, smul_zero]
   i_odd a j := by
     have h := hS.i_odd a j
     by_cases hy : Even (n a + n (ι ((S a).g j)))
     · simp only [hy, ↓reduceIte] at h
-      rw [twist_odd_of_even (C := C) hy, h]
+      rw [regrade_odd_of_even (C := C) hy, h]
     · simp only [hy, ↓reduceIte] at h
-      rw [twist_odd_of_not_even (C := C) hy, even_apply, h, sub_self]
+      rw [regrade_odd_of_not_even (C := C) hy, even_apply, h, sub_self]
   i_deg a j := by
     change _ ∈ C.degH _ _ (0 + n a - n (ι ((S a).g j)))
     rw [zero_add]; exact hS.i_deg a j
-  p_dH a j := by rw [twist_dH_apply, hS.p_dH, smul_zero]
+  p_dH a j := by rw [regrade_dH_apply, hS.p_dH, smul_zero]
   p_odd a j := by
     have h := hS.p_odd a j
     by_cases hy : Even (n (ι ((S a).g j)) + n a)
     · simp only [hy, ↓reduceIte] at h
-      rw [twist_odd_of_even (C := C) hy, h]
+      rw [regrade_odd_of_even (C := C) hy, h]
     · simp only [hy, ↓reduceIte] at h
-      rw [twist_odd_of_not_even (C := C) hy, even_apply, h, sub_self]
+      rw [regrade_odd_of_not_even (C := C) hy, even_apply, h, sub_self]
   p_deg a j := by
     change _ ∈ C.degH _ _ (0 + n (ι ((S a).g j)) - n a)
     rw [zero_add]; exact hS.p_deg a j
@@ -456,11 +457,11 @@ theorem oddRetractSplit_shift {x : C.Obj} {i0 : I} {d : ℤ} (hd : Odd d) (α : 
   i_dH o j := by
     cases o with
     | none => exact hα
-    | some i => exact dH_one u (ι i)
+    | some i => exact dH_unit_one u (ι i)
   p_dH o j := by
     cases o with
     | none => exact hβ
-    | some i => exact dH_one u (ι i)
+    | some i => exact dH_unit_one u (ι i)
   i_odd o j := by
     have hd' : ¬Even d := Int.not_even_iff_odd.mpr hd
     cases o with
@@ -522,58 +523,58 @@ open DGLinCat
 
 variable {C : DGLinCat k} (M : DGCoeff C) (n : C.Obj → ℤ)
 
-theorem twist_d_d (a b : C.Obj) (x : (M.B a).X b) :
+theorem regrade_d_d (a b : C.Obj) (x : (M.B a).X b) :
     (sgnZ k (n b) • M.d a b) ((sgnZ k (n b) • M.d a b) x) = 0 := by
   simp only [LinearMap.smul_apply, map_smul, M.d_d, smul_zero]
 
-theorem twist_sgn_sgn (a b : C.Obj) (x : (M.B a).X b) :
+theorem regrade_sgn_sgn (a b : C.Obj) (x : (M.B a).X b) :
     ((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b)
       (((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) x) = x := by
   simp only [LinearMap.smul_apply, map_smul, M.sgn_sgn, smul_smul]
   rw [mul_mul_mul_comm, sgnZ_mul_self, sgnZ_mul_self, one_mul, one_smul]
 
-theorem twist_d_sgn (a b : C.Obj) (x : (M.B a).X b) :
+theorem regrade_d_sgn (a b : C.Obj) (x : (M.B a).X b) :
     (sgnZ k (n b) • M.d a b) (((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) x) =
       -((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) ((sgnZ k (n b) • M.d a b) x) := by
   simp only [LinearMap.smul_apply, map_smul, M.d_sgn, smul_neg, smul_smul, mul_comm]
 
-theorem twist_sgn_l (a : C.Obj) {b b' : C.Obj} (g : C.Hom b b') (x : (M.B a).X b) :
+theorem regrade_sgn_l (a : C.Obj) {b b' : C.Obj} (g : C.Hom b b') (x : (M.B a).X b) :
     ((sgnZ k (n a) * sgnZ k (n b')) • M.sgn a b') (M.l a g x) =
-      M.l a ((C.twist n).sgn b b' g) (((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) x) := by
-  rw [twist_sgn_apply]
+      M.l a ((C.regrade n).sgn b b' g) (((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) x) := by
+  rw [regrade_sgn_apply]
   simp only [LinearMap.smul_apply, map_smul, M.sgn_l, smul_smul]
   congr 1
   by_cases ha : Even (n a) <;> by_cases hb : Even (n b) <;> by_cases hb' : Even (n b') <;>
     simp [sgnZ, ha, hb, hb']
 
-theorem twist_sgn_r {a a' : C.Obj} (b : C.Obj) (f : C.Hom a a') (x : (M.B a').X b) :
+theorem regrade_sgn_r {a a' : C.Obj} (b : C.Obj) (f : C.Hom a a') (x : (M.B a').X b) :
     ((sgnZ k (n a) * sgnZ k (n b)) • M.sgn a b) (M.r b f x) =
-      M.r b ((C.twist n).sgn a a' f) (((sgnZ k (n a') * sgnZ k (n b)) • M.sgn a' b) x) := by
-  rw [twist_sgn_apply]
+      M.r b ((C.regrade n).sgn a a' f) (((sgnZ k (n a') * sgnZ k (n b)) • M.sgn a' b) x) := by
+  rw [regrade_sgn_apply]
   simp only [LinearMap.smul_apply, map_smul, M.sgn_r, smul_smul]
   congr 1
   by_cases ha : Even (n a) <;> by_cases ha' : Even (n a') <;> by_cases hb : Even (n b) <;>
     simp [sgnZ, ha, ha', hb]
 
-theorem twist_d_l (a : C.Obj) {b b' : C.Obj} (g : C.Hom b b') (x : (M.B a).X b) :
+theorem regrade_d_l (a : C.Obj) {b b' : C.Obj} (g : C.Hom b b') (x : (M.B a).X b) :
     (sgnZ k (n b') • M.d a b') (M.l a g x) =
-      M.l a ((C.twist n).dH b b' g) x +
-        M.l a ((C.twist n).sgn b b' g) ((sgnZ k (n b) • M.d a b) x) := by
-  rw [twist_sgn_apply, twist_dH_apply]
+      M.l a ((C.regrade n).dH b b' g) x +
+        M.l a ((C.regrade n).sgn b b' g) ((sgnZ k (n b) • M.d a b) x) := by
+  rw [regrade_sgn_apply, regrade_dH_apply]
   simp only [LinearMap.smul_apply, map_smul, M.d_l, smul_add, smul_smul]
   by_cases hb : Even (n b) <;> by_cases hb' : Even (n b') <;> simp [sgnZ, hb, hb']
 
-theorem twist_d_r {a a' : C.Obj} (b : C.Obj) (f : C.Hom a a') (x : (M.B a').X b) :
+theorem regrade_d_r {a a' : C.Obj} (b : C.Obj) (f : C.Hom a a') (x : (M.B a').X b) :
     (sgnZ k (n b) • M.d a b) (M.r b f x) = M.r b f ((sgnZ k (n b) • M.d a' b) x) +
-      M.r b ((C.twist n).dH a a' f) (((sgnZ k (n a') * sgnZ k (n b)) • M.sgn a' b) x) := by
-  rw [twist_dH_apply]
+      M.r b ((C.regrade n).dH a a' f) (((sgnZ k (n a') * sgnZ k (n b)) • M.sgn a' b) x) := by
+  rw [regrade_dH_apply]
   simp only [LinearMap.smul_apply, map_smul, M.d_r, smul_add, smul_smul]
   by_cases ha' : Even (n a') <;> by_cases hb : Even (n b) <;> simp [sgnZ, ha', hb]
 
-/-- **The twist of a dg bimodule along a shift `n`** of the objects of its source: the same
-modules and actions over `C.twist n`, with differential `(-1)^{n b} d` and sign
+/-- **The regrade of a dg bimodule along a shift `n`** of the objects of its source: the same
+modules and actions over `C.regrade n`, with differential `(-1)^{n b} d` and sign
 `(-1)^{n a + n b} ε` on `B a b`, and degrees shifted by `n a - n b`. -/
-abbrev twist : DGCoeff (C.twist n) where
+abbrev regrade : DGCoeff (C.regrade n) where
   B := M.B
   l := M.l
   r := M.r
@@ -583,13 +584,13 @@ abbrev twist : DGCoeff (C.twist n) where
   l_l := M.l_l
   r_r := M.r_r
   l_r := M.l_r
-  d_d := M.twist_d_d n
-  sgn_sgn := M.twist_sgn_sgn n
-  d_sgn := M.twist_d_sgn n
-  sgn_l a _ _ g x := M.twist_sgn_l n a g x
-  sgn_r b f x := M.twist_sgn_r n b f x
-  d_l a _ _ g x := M.twist_d_l n a g x
-  d_r b f x := M.twist_d_r n b f x
+  d_d := M.regrade_d_d n
+  sgn_sgn := M.regrade_sgn_sgn n
+  d_sgn := M.regrade_d_sgn n
+  sgn_l a _ _ g x := M.regrade_sgn_l n a g x
+  sgn_r b f x := M.regrade_sgn_r n b f x
+  d_l a _ _ g x := M.regrade_d_l n a g x
+  d_r b f x := M.regrade_d_r n b f x
   d_deg a b t x hx := by
     have := M.d_deg a b _ x hx
     rw [show t + n a - n b + 1 = t + 1 + n a - n b by ring] at this
@@ -603,18 +604,18 @@ abbrev twist : DGCoeff (C.twist n) where
     convert this using 2; ring
 
 variable {M} in
-theorem Unital.twist {u : C.toLinCat.Units} (hu : M.Unital u) : (M.twist n).Unital u :=
+theorem Unital.regrade {u : C.toLinCat.Units} (hu : M.Unital u) : (M.regrade n).Unital u :=
   ⟨hu.l_one, hu.r_one⟩
 
-theorem twist_rho {a a' : C.Obj} (h : C.Hom a a') : (M.twist n).rho h = M.rho h := rfl
+theorem regrade_rho {a a' : C.Obj} (h : C.Hom a a') : (M.regrade n).rho h = M.rho h := rfl
 
-theorem Ds_twist (a : C.Obj) : ∀ s, (M.twist n).Ds a s = M.Ds a s
+theorem Ds_regrade (a : C.Obj) : ∀ s, (M.regrade n).Ds a s = M.Ds a s
   | 0 => rfl
   | s + 1 => by
-    change next ((M.twist n).Ds a s) = next (M.Ds a s)
-    rw [Ds_twist a s]
+    change next ((M.regrade n).Ds a s) = next (M.Ds a s)
+    rw [Ds_regrade a s]
 
-/-! ### The twist isomorphism and the cofaces -/
+/-! ### The regrade isomorphism and the cofaces -/
 
 theorem sgnPow_sgnIter_rho {a a' : C.Obj} (h : C.Hom a a') (m : ℤ) (s : ℕ) (b : C.Obj)
     (z : ((M.B a').iter s).X b) :
@@ -662,31 +663,31 @@ theorem twIter_Ds (a : C.Obj) : ∀ s b (x : ((M.B a).iter s).X b),
 theorem twIter_kos {a a' : C.Obj} (f : C.Hom a a') (s : ℕ) (x : ((M.B a').iter s).X a') :
     twIter n (M.sgn a) s a' (sgnPow (n a + n a') (sgnIter (M.sgn a) s a')
         (M.kos (sgnPow (n a) (C.sgn a a') f) s a' x)) =
-      (M.twist n).kos (C := C.twist n) f s a' (twIter n (M.sgn a') s a' x) := by
-  have hS := sgnIter_twist n (M.sgn a') (n a') s a' (twIter n (M.sgn a') s a' x)
+      (M.regrade n).kos (C := C.regrade n) f s a' (twIter n (M.sgn a') s a' x) := by
+  have hS := sgnIter_regrade n (M.sgn a') (n a') s a' (twIter n (M.sgn a') s a' x)
   rw [sgnZ_mul_self, one_smul] at hS
-  rw [kos_apply (M := M.twist n), hS, twist_rho, twist_rho, kos_apply, map_add, map_add,
+  rw [kos_apply (M := M.regrade n), hS, regrade_rho, regrade_rho, kos_apply, map_add, map_add,
     sgnPow_sgnIter_rho, sgnPow_sgnIter_rho, M.twIter_rho, M.twIter_rho, twIter_sgnPow,
     twIter_sgnPow, twIter_sgnIter]
   have hss := sgnIter_sgnIter _ (M.sgn_sgn a') s a'
   by_cases ha : Even (n a) <;> by_cases ha' : Even (n a')
   · have hy : Even (n a + n a') := by simp [Int.even_add, ha, ha']
-    rw [twist_even_of_even hy, twist_odd_of_even hy]
+    rw [regrade_even_of_even hy, regrade_odd_of_even hy]
     simp [sgnPow, ha, ha', hy]
   · have hy : ¬Even (n a + n a') := by simp [Int.even_add, ha, ha']
-    rw [twist_even_of_not_even hy, twist_odd_of_not_even hy]
+    rw [regrade_even_of_not_even hy, regrade_odd_of_not_even hy]
     simp [sgnPow, ha, ha', hy, hss, DGLinCat.sgn_sgn, add_comm]
   · have hy : ¬Even (n a + n a') := by simp [Int.even_add, ha, ha']
-    rw [twist_even_of_not_even hy, twist_odd_of_not_even hy]
+    rw [regrade_even_of_not_even hy, regrade_odd_of_not_even hy]
     simp [sgnPow, ha, ha', hy, hss, even_sgn, odd_sgn, sgn_even, sgn_odd, add_comm]
   · have hy : Even (n a + n a') := by simp [Int.even_add, ha, ha']
-    rw [twist_even_of_even hy, twist_odd_of_even hy]
+    rw [regrade_even_of_even hy, regrade_odd_of_even hy]
     simp [sgnPow, ha, ha', hy, even_sgn, odd_sgn, sgn_even, sgn_odd]
 
-/-! ### The twist isomorphism of towers -/
+/-! ### The regrade isomorphism of towers -/
 
-/-- **The twist isomorphism** from the tower of `M` to the tower of its twist. -/
-def twistMap : Tower.Map M.tower (M.twist n).tower where
+/-- **The regrade isomorphism** from the tower of `M` to the tower of its regrade. -/
+def regradeMap : Tower.Map M.tower (M.regrade n).tower where
   f s :=
     { toFun := fun φ a => twIter n (M.sgn a) s a (φ a)
       map_add' := fun φ ψ => by funext a; exact map_add (twIter n (M.sgn a) s a) _ _
@@ -697,70 +698,70 @@ def twistMap : Tower.Map M.tower (M.twist n).tower where
   f_δ s φ := by
     funext a
     change twIter n (M.sgn a) (s + 1) a (M.δ0 s φ a + M.δ1 s φ a) =
-      (M.twist n).δ0 s (fun a => twIter n (M.sgn a) s a (φ a)) a +
-        (M.twist n).δ1 s (fun a => twIter n (M.sgn a) s a (φ a)) a
+      (M.regrade n).δ0 s (fun a => twIter n (M.sgn a) s a (φ a)) a +
+        (M.regrade n).δ1 s (fun a => twIter n (M.sgn a) s a (φ a)) a
     rw [map_add]
     congr 1
     · funext a'; ext f : 1
       exact M.twIter_kos n f s (φ a')
     · change twIter n (M.sgn a) (s + 1) a (M.Ds a s a (φ a)) =
-        (M.twist n).Ds a s a (twIter n (M.sgn a) s a (φ a))
-      rw [Ds_twist, twIter_Ds]
+        (M.regrade n).Ds a s a (twIter n (M.sgn a) s a (φ a))
+      rw [Ds_regrade, twIter_Ds]
   f_deg s t φ hφ a := by
-    refine (mem_iterDeg_twist n (M.deg a) (n a) s a t _).mpr ?_
+    refine (mem_iterDeg_regrade n (M.deg a) (n a) s a t _).mpr ?_
     rw [add_sub_cancel_right]
     exact twIter_deg n (M.sgn a) (M.sgn_deg a) s a t _ (hφ a)
 
-theorem twistMap_f_f (s : ℕ) (φ : M.Col s) :
-    (M.twistMap n).f s ((M.twistMap n).f s φ) = φ :=
+theorem regradeMap_f_f (s : ℕ) (φ : M.Col s) :
+    (M.regradeMap n).f s ((M.regradeMap n).f s φ) = φ :=
   funext fun a => twIter_twIter n (M.sgn a) (M.sgn_sgn a) s a (φ a)
 
-/-- The inverse of the twist isomorphism (the same involution). -/
-def twistMapInv : Tower.Map (M.twist n).tower M.tower where
-  f := (M.twistMap n).f
+/-- The inverse of the regrade isomorphism (the same involution). -/
+def regradeMapInv : Tower.Map (M.regrade n).tower M.tower where
+  f := (M.regradeMap n).f
   f_d s ψ := by
-    have h := (M.twistMap n).f_d s ((M.twistMap n).f s ψ)
-    rw [M.twistMap_f_f n s ψ] at h
-    exact (congrArg ((M.twistMap n).f s) h.symm).trans (M.twistMap_f_f n s _)
+    have h := (M.regradeMap n).f_d s ((M.regradeMap n).f s ψ)
+    rw [M.regradeMap_f_f n s ψ] at h
+    exact (congrArg ((M.regradeMap n).f s) h.symm).trans (M.regradeMap_f_f n s _)
   f_δ s ψ := by
-    have h := (M.twistMap n).f_δ s ((M.twistMap n).f s ψ)
-    rw [M.twistMap_f_f n s ψ] at h
-    exact (congrArg ((M.twistMap n).f (s + 1)) h.symm).trans (M.twistMap_f_f n (s + 1) _)
+    have h := (M.regradeMap n).f_δ s ((M.regradeMap n).f s ψ)
+    rw [M.regradeMap_f_f n s ψ] at h
+    exact (congrArg ((M.regradeMap n).f (s + 1)) h.symm).trans (M.regradeMap_f_f n (s + 1) _)
   f_deg s t ψ hψ a := by
-    have := (mem_iterDeg_twist n (M.deg a) (n a) s a t _).mp (hψ a)
+    have := (mem_iterDeg_regrade n (M.deg a) (n a) s a t _).mp (hψ a)
     rw [add_sub_cancel_right] at this
     exact twIter_deg n (M.sgn a) (M.sgn_deg a) s a t _ this
 
-/-- **Shift invariance of the tower**: the twist isomorphism is bijective on cohomology in every
+/-- **Shift invariance of the tower**: the regrade isomorphism is bijective on cohomology in every
 degree. -/
-theorem twistMap_cohomology_bijective (m : ℤ) :
-    Function.Bijective ((M.twistMap n).cohomology m) :=
-  Function.bijective_iff_has_inverse.mpr ⟨(M.twistMapInv n).cohomology m,
-    Tower.Map.cohomology_leftInverse _ _ (fun s φ => M.twistMap_f_f n s φ) m,
-    Tower.Map.cohomology_leftInverse _ _ (fun s φ => M.twistMap_f_f n s φ) m⟩
+theorem regradeMap_cohomology_bijective (m : ℤ) :
+    Function.Bijective ((M.regradeMap n).cohomology m) :=
+  Function.bijective_iff_has_inverse.mpr ⟨(M.regradeMapInv n).cohomology m,
+    Tower.Map.cohomology_leftInverse _ _ (fun s φ => M.regradeMap_f_f n s φ) m,
+    Tower.Map.cohomology_leftInverse _ _ (fun s φ => M.regradeMap_f_f n s φ) m⟩
 
 /-! ### Generator reduction for shifted splittings -/
 
 /-- **Generator reduction over a dg source for twisted splittings**: if the splitting arrows
 are closed, even and of degree `0` after twisting by a shift `n`, restriction to the generators
 is bijective on cohomology of the tower in every degree. -/
-theorem restrictMap_cohomology_bijective_twist {u : C.toLinCat.Units} {ι : I → C.Obj}
-    (S : ∀ a, Split u ι a) (hu : M.Unital u) (hS : SplitClosed (C := C.twist n) S) (m : ℤ) :
+theorem restrictMap_cohomology_bijective_regrade {u : C.toLinCat.Units} {ι : I → C.Obj}
+    (S : ∀ a, Split u ι a) (hu : M.Unital u) (hS : SplitClosed (C := C.regrade n) S) (m : ℤ) :
     Function.Bijective ((M.restrictMap ι).cohomology m) := by
-  have h1 : Function.Bijective (((M.twist n).restrictMap ι).cohomology m) :=
-    (M.twist n).restrictMap_cohomology_bijective S (hu.twist n) hS m
-  have h2 := M.twistMap_cohomology_bijective n m
-  have h3 := (M.restrict ι).twistMap_cohomology_bijective (n ∘ ι) m
-  have sq := Tower.Map.cohomology_eq (((M.restrict ι).twistMap (n ∘ ι)).comp (M.restrictMap ι))
-    (((M.twist n).restrictMap ι).comp (M.twistMap n))
+  have h1 : Function.Bijective (((M.regrade n).restrictMap ι).cohomology m) :=
+    (M.regrade n).restrictMap_cohomology_bijective S (hu.regrade n) hS m
+  have h2 := M.regradeMap_cohomology_bijective n m
+  have h3 := (M.restrict ι).regradeMap_cohomology_bijective (n ∘ ι) m
+  have sq := Tower.Map.cohomology_eq (((M.restrict ι).regradeMap (n ∘ ι)).comp (M.restrictMap ι))
+    (((M.regrade n).restrictMap ι).comp (M.regradeMap n))
     (fun s φ => funext fun i => (resIter_twIter n (M.B (ι i)) (M.sgn (ι i)) s i (φ (ι i))).symm) m
   have hb : Function.Bijective
-      (((M.restrict ι).twistMap (n ∘ ι)).cohomology m ∘ (M.restrictMap ι).cohomology m) := by
-    have e : ((M.restrict ι).twistMap (n ∘ ι)).cohomology m ∘ (M.restrictMap ι).cohomology m =
-        ((M.twist n).restrictMap ι).cohomology m ∘ (M.twistMap n).cohomology m :=
+      (((M.restrict ι).regradeMap (n ∘ ι)).cohomology m ∘ (M.restrictMap ι).cohomology m) := by
+    have e : ((M.restrict ι).regradeMap (n ∘ ι)).cohomology m ∘ (M.restrictMap ι).cohomology m =
+        ((M.regrade n).restrictMap ι).cohomology m ∘ (M.regradeMap n).cohomology m :=
       funext fun c => (LinearMap.congr_fun (Tower.Map.cohomology_comp _ _ m) c).symm.trans
         ((LinearMap.congr_fun sq c).trans
-          (LinearMap.congr_fun (Tower.Map.cohomology_comp ((M.twist n).restrictMap ι) _ m) c))
+          (LinearMap.congr_fun (Tower.Map.cohomology_comp ((M.regrade n).restrictMap ι) _ m) c))
     rw [e]
     exact h1.comp h2
   exact (h3.of_comp_iff' _).mp hb
@@ -771,7 +772,7 @@ in every degree. -/
 theorem restrictMap_cohomology_bijective_shift {u : C.toLinCat.Units} {ι : I → C.Obj}
     (S : ∀ a, Split u ι a) (hu : M.Unital u) (hS : SplitShift n S) (m : ℤ) :
     Function.Bijective ((M.restrictMap ι).cohomology m) :=
-  M.restrictMap_cohomology_bijective_twist n S hu hS.twist m
+  M.restrictMap_cohomology_bijective_regrade n S hu hS.regrade m
 
 /-- **The shift step.** Let `x` be a retract of a generator `ι i₀` through closed odd arrows
 `α : x → ι i₀` of degree `d` and `β : ι i₀ → x` of degree `-d` (`d` odd, for instance a closed
