@@ -447,6 +447,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedFillingLee
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
+import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumComparison
 import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom
@@ -565,6 +566,7 @@ import ExoticS4.Lib.Gluing.ExteriorSubstitution
 import ExoticS4.Lib.Gluing.FaceApertures
 import ExoticS4.Lib.Gluing.IndependentPageHom
 import ExoticS4.Lib.Gluing.Khovanov
+import ExoticS4.Lib.Gluing.KhovanovInputs
 import ExoticS4.Lib.Gluing.LiftedDiskBirth
 import ExoticS4.Lib.Gluing.LocalizedBankMarks
 import ExoticS4.Lib.Gluing.MarkedBankSewing
@@ -710,6 +712,7 @@ import ExoticS4.Lib.Homological.DGCat.RelativeStringClasses
 import ExoticS4.Lib.Homological.DGCat.RelativeTermCohomology
 import ExoticS4.Lib.Homological.DGCat.RestrictionBound
 import ExoticS4.Lib.Homological.DGCat.RightBarCone
+import ExoticS4.Lib.Homological.DGCat.ScalarFunctor
 import ExoticS4.Lib.Homological.DGCat.ScalarLift
 import ExoticS4.Lib.Homological.DGCat.SectorInduction
 import ExoticS4.Lib.Homological.DGCat.SheetProjector
@@ -1375,6 +1378,15 @@ import ExoticS4.Lib.Topology.Manifold4
 import ExoticS4.Lib.Topology.NeatCollar
 import ExoticS4.Lib.Topology.NeatTube
 import ExoticS4.Lib.Topology.PolarCoordinates
+import ExoticS4.Lib.Topology.PositiveInputJet
+import ExoticS4.Lib.Topology.PositiveInputJetBasic
+import ExoticS4.Lib.Topology.PositiveInputJetFibre
+import ExoticS4.Lib.Topology.PositiveInputJetFibreImmersion
+import ExoticS4.Lib.Topology.PositiveInputJetFibreLinearize
+import ExoticS4.Lib.Topology.PositiveInputJetFibreLocal
+import ExoticS4.Lib.Topology.PositiveInputJetFibreShrink
+import ExoticS4.Lib.Topology.PositiveInputJetTrivialization
+import ExoticS4.Lib.Topology.SerreFibrationLocal
 import ExoticS4.Lib.Topology.SurfaceCap
 import ExoticS4.Lib.Topology.TangentMap
 import ExoticS4.Lib.Topology.TorusBallCompression
@@ -1521,6 +1533,7 @@ import ExoticS4.Paper.DetectionCapLift
 import ExoticS4.Paper.DetectionComparison
 import ExoticS4.Paper.DetectionPageSewing
 import ExoticS4.Paper.DetectionRationalFillings
+import ExoticS4.Paper.DetectionSheetReading
 import ExoticS4.Paper.EmptyCutSupport
 import ExoticS4.Paper.FramedCapSlide
 import ExoticS4.Paper.GeometricDetectionModules
@@ -1564,6 +1577,14 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.ThreeCuffComplex
 import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
+import ExoticS4.Paper.Heart.FinalInputs
+import ExoticS4.Paper.Heart.FirstPage
+import ExoticS4.Paper.Heart.PageInputs
+import ExoticS4.Paper.Heart.Placement
+import ExoticS4.Paper.Heart.Statement
+import ExoticS4.Paper.Heart.ThroughState
+import ExoticS4.Paper.Heart.ThroughStateCube
+import ExoticS4.Paper.Heart.UnitClassZigzag
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
 import ExoticS4.Paper.Manifold.AEndDiskTransport
@@ -2080,6 +2101,7 @@ import ExoticS4.Paper.PageEstimate.ResidueModule
 import ExoticS4.Paper.PageEstimate.ResidueTest
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
+import ExoticS4.Paper.PageEstimate.SupportDerivation
 import ExoticS4.Paper.PageEstimate.SurfaceFrobenius
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport

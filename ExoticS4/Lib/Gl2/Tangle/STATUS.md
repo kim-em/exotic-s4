@@ -13,6 +13,23 @@ round trips. Both R2 alignments have explicit events. The parallel case has an e
 matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
 events and complete Carter–Saito certificates remain open.
 
+## Undeformed integral matching bend (c3g)
+
+`ClosedCup.lean` constructs the simultaneous cup on every finite set of arcs,
+with row `P.lam 1` and degree minus the number of arcs. Closing any generated
+matching foam and composing with this cup gives its normalized diagonal.
+Closed-state preservation proves the inverse belongs to the original integral
+homogeneous lattice. `bendFoamEquiv` therefore supplies both directions before
+specialization, without a field or transcendence assumption.
+
+`ReducedBend.lean` proves exact preservation and reflection of the homogeneous
+T relation, including its degree-four source. `reducedBendHomEquiv` identifies
+the actual reduced matching Hom with the actual reduced vacuum-to-rounded Hom,
+with quantum shift `−|E|`. The quantum direct sum, homology comparison and the
+adapter for the chosen diagram of a geometric rounded link remain to be assembled.
+No new admission or paper discrepancy is introduced; the reference is F
+lines 1198–1200, 1201–1211 and 1229–1231.
+
 ## Matching category and dg comparison completed (k1d, #357)
 
 Import `MatchingDG.lean`. `MatchingModel.homEquiv` identifies all quantum
