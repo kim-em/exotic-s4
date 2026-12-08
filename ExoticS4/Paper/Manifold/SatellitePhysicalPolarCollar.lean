@@ -224,6 +224,14 @@ theorem polarCollar_off (s : I) (w : Circle) {t : ℝ} (ht : t ≠ 0) :
   rw [norm_inv,norm_mul,Complex.norm_real,Real.norm_of_nonneg (rad_nonneg _),Circle.norm_coe,mul_one,← one_div]
   exact (lt_div_iff₀ (rad_pos ht)).mpr (by linarith [rad_lt t])
 
+/-- Off the central circle the ordinary reciprocal angle and radius recover the physical point. -/
+theorem polarCollar_apply_ne_zero (s : I) (w : Circle) {t : ℝ} (ht : t ≠ 0) :
+    polarCollar p hp n s (w,t) = (roundedChart p hp n s (decide (0<t))).symm
+      ((((2*|t|/(1+3*|t|):ℝ):ℂ)*((if 0<t then w⁻¹ else w : Circle):ℂ))⁻¹) := by
+  have h := polarBand_off p hp n s (w,t) ht
+  change polarBand p hp n s (w,t) = _
+  simpa only [ray,angle,side,rad,decide_eq_true_eq] using h
+
 /-- The physical center reads the original four-edge traversal in the polar phase coordinate. -/
 theorem polarCollar_zero (s : I) (w : Circle) : polarCollar p hp n s (w,0) =
     roundedSectorCollar p hp n s ((perimeterPhase p hp n).symm w,0) :=
