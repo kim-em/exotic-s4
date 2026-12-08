@@ -41,14 +41,14 @@ abbrev Vec : Type := {v : ℤ × ℤ // v ≠ 0}
 
 /-- The shear `(x, y) ↦ (x + n y, y)`. -/
 def shearX (n : ℤ) : Equiv.Perm Vec where
-  toFun v := ⟨(v.1.1 + n * v.1.2, v.1.2), fun h => v.2 (by
-    have h2 : v.1.2 = 0 := congrArg Prod.snd h
-    have h1 : v.1.1 + n * v.1.2 = 0 := congrArg Prod.fst h
+  toFun v := ⟨(v.val.fst + n * v.val.snd, v.val.snd), fun h => v.property (by
+    have h2 : v.val.snd = 0 := congrArg Prod.snd h
+    have h1 : v.val.fst + n * v.val.snd = 0 := congrArg Prod.fst h
     rw [h2, mul_zero, add_zero] at h1
     exact Prod.ext h1 h2)⟩
-  invFun v := ⟨(v.1.1 - n * v.1.2, v.1.2), fun h => v.2 (by
-    have h2 : v.1.2 = 0 := congrArg Prod.snd h
-    have h1 : v.1.1 - n * v.1.2 = 0 := congrArg Prod.fst h
+  invFun v := ⟨(v.val.fst - n * v.val.snd, v.val.snd), fun h => v.property (by
+    have h2 : v.val.snd = 0 := congrArg Prod.snd h
+    have h1 : v.val.fst - n * v.val.snd = 0 := congrArg Prod.fst h
     rw [h2, mul_zero, sub_zero] at h1
     exact Prod.ext h1 h2)⟩
   left_inv v := Subtype.ext (Prod.ext (by simp) rfl)
@@ -56,30 +56,30 @@ def shearX (n : ℤ) : Equiv.Perm Vec where
 
 /-- The shear `(x, y) ↦ (x, y + n x)`. -/
 def shearY (n : ℤ) : Equiv.Perm Vec where
-  toFun v := ⟨(v.1.1, v.1.2 + n * v.1.1), fun h => v.2 (by
-    have h1 : v.1.1 = 0 := congrArg Prod.fst h
-    have h2 : v.1.2 + n * v.1.1 = 0 := congrArg Prod.snd h
+  toFun v := ⟨(v.val.fst, v.val.snd + n * v.val.fst), fun h => v.property (by
+    have h1 : v.val.fst = 0 := congrArg Prod.fst h
+    have h2 : v.val.snd + n * v.val.fst = 0 := congrArg Prod.snd h
     rw [h1, mul_zero, add_zero] at h2
     exact Prod.ext h1 h2)⟩
-  invFun v := ⟨(v.1.1, v.1.2 - n * v.1.1), fun h => v.2 (by
-    have h1 : v.1.1 = 0 := congrArg Prod.fst h
-    have h2 : v.1.2 - n * v.1.1 = 0 := congrArg Prod.snd h
+  invFun v := ⟨(v.val.fst, v.val.snd - n * v.val.fst), fun h => v.property (by
+    have h1 : v.val.fst = 0 := congrArg Prod.fst h
+    have h2 : v.val.snd - n * v.val.fst = 0 := congrArg Prod.snd h
     rw [h1, mul_zero, sub_zero] at h2
     exact Prod.ext h1 h2)⟩
   left_inv v := Subtype.ext (Prod.ext rfl (by simp))
   right_inv v := Subtype.ext (Prod.ext rfl (by simp))
 
 theorem shearX_apply (n : ℤ) (v : Vec) :
-    (shearX n v).1 = (v.1.1 + n * v.1.2, v.1.2) := rfl
+    (shearX n v).val = (v.val.fst + n * v.val.snd, v.val.snd) := rfl
 
 theorem shearX_symm_apply (n : ℤ) (v : Vec) :
-    ((shearX n)⁻¹ v).1 = (v.1.1 - n * v.1.2, v.1.2) := rfl
+    ((shearX n)⁻¹ v).val = (v.val.fst - n * v.val.snd, v.val.snd) := rfl
 
 theorem shearY_apply (n : ℤ) (v : Vec) :
-    (shearY n v).1 = (v.1.1, v.1.2 + n * v.1.1) := rfl
+    (shearY n v).val = (v.val.fst, v.val.snd + n * v.val.fst) := rfl
 
 theorem shearY_symm_apply (n : ℤ) (v : Vec) :
-    ((shearY n)⁻¹ v).1 = (v.1.1, v.1.2 - n * v.1.1) := rfl
+    ((shearY n)⁻¹ v).val = (v.val.fst, v.val.snd - n * v.val.fst) := rfl
 
 /-- The shears `(x, y) ↦ (x, y + n x)` form a one-parameter group. -/
 def shearYHom : Multiplicative ℤ →* Equiv.Perm Vec where
@@ -91,22 +91,26 @@ def shearYHom : Multiplicative ℤ →* Equiv.Perm Vec where
 
 /-- The attracting set of the shear `(x, y) ↦ (x + 2y, y)`. -/
 def XA : Set Vec :=
-  {v | (0 < v.1.2 ∧ v.1.2 < v.1.1) ∨ (v.1.1 < v.1.2 ∧ v.1.2 < 0) ∨ v.1.2 = 0}
+  {v | (0 < v.val.snd ∧ v.val.snd < v.val.fst) ∨ (v.val.fst < v.val.snd ∧ v.val.snd < 0) ∨
+    v.val.snd = 0}
 
 /-- The attracting set of its inverse. -/
-def YA : Set Vec := {v | (0 < v.1.2 ∧ v.1.1 ≤ -v.1.2) ∨ (v.1.2 < 0 ∧ -v.1.2 ≤ v.1.1)}
+def YA : Set Vec :=
+  {v | (0 < v.val.snd ∧ v.val.fst ≤ -v.val.snd) ∨ (v.val.snd < 0 ∧ -v.val.snd ≤ v.val.fst)}
 
 /-- The attracting set of the shear `(x, y) ↦ (x, y + 2x)`. -/
 def XB : Set Vec :=
-  {v | (0 < v.1.1 ∧ v.1.1 ≤ v.1.2) ∨ (v.1.2 ≤ v.1.1 ∧ v.1.1 < 0) ∨ v.1.1 = 0}
+  {v | (0 < v.val.fst ∧ v.val.fst ≤ v.val.snd) ∨ (v.val.snd ≤ v.val.fst ∧ v.val.fst < 0) ∨
+    v.val.fst = 0}
 
 /-- The attracting set of its inverse. -/
-def YB : Set Vec := {v | (0 < v.1.1 ∧ v.1.2 < -v.1.1) ∨ (v.1.1 < 0 ∧ -v.1.1 < v.1.2)}
+def YB : Set Vec :=
+  {v | (0 < v.val.fst ∧ v.val.snd < -v.val.fst) ∨ (v.val.fst < 0 ∧ -v.val.fst < v.val.snd)}
 
-theorem vec_ne (v : Vec) : v.1.1 ≠ 0 ∨ v.1.2 ≠ 0 := by
+theorem vec_ne (v : Vec) : v.val.fst ≠ 0 ∨ v.val.snd ≠ 0 := by
   by_contra h
   push Not at h
-  exact v.2 (Prod.ext h.1 h.2)
+  exact v.property (Prod.ext h.left h.right)
 
 theorem disjoint_XA_YB : Disjoint XA YB :=
   Set.disjoint_left.mpr fun v h1 h2 => by
