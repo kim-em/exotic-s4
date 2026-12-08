@@ -314,6 +314,7 @@ import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
 import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
+import ExoticS4.Lib.Gl2.Tangle.ClosedCup
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.CommonBraidHom
 import ExoticS4.Lib.Gl2.Tangle.Crossing
@@ -457,6 +458,7 @@ import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
 import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
+import ExoticS4.Lib.Gl2.Tangle.ReducedBend
 import ExoticS4.Lib.Gl2.Tangle.Reflection
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
@@ -592,6 +594,7 @@ import ExoticS4.Lib.Gluing.ReturningCollar
 import ExoticS4.Lib.Gluing.RotatedDiskAssembly
 import ExoticS4.Lib.Gluing.SignedDiskReduction
 import ExoticS4.Lib.Gluing.SignedLayerSupport
+import ExoticS4.Lib.Gluing.SmallDiskMovies
 import ExoticS4.Lib.Gluing.SupportedReconnection
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character

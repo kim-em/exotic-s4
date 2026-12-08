@@ -30,6 +30,27 @@ adapter for the chosen diagram of a geometric rounded link remain to be assemble
 No new admission or paper discrepancy is introduced; the reference is F
 lines 1198–1200, 1201–1211 and 1229–1231.
 
+## Normalized nullary and one-input disk movies (c3g)
+
+`Lib/Gluing/SmallDiskMovies.lean` converts the actual ordered substitution of
+`NullaryShell.exists_nullary_shell` into the `ClosedDiskMovies.presents` relation.
+For a nullary filling already in the unit ball, `nullaryExterior` and
+`nullaryExterior_presents` construct the exterior and recover the original
+input-tagged filling by a compactly supported ambient isotopy. The inverse
+motion retains the ball charts and the full ordered normal germ.
+
+`nullaryInputs`, `nullaryInner`, `nullaryOrder`, `nullaryStates`,
+`nullary_empty_states` and `nullaryStates_grade` supply the nullary split data
+and vacuum normalization. `oneInputInner`, its unit-ball, label and link laws,
+`oneInputOrder`, `oneInputStates` and `oneInputStates_grade` supply the one-input
+split data, preserving the sole label with coefficient +1.
+
+The nullary exterior requires unit-ball normalization; the vacuum state
+requires the chosen empty diagram to be the foam vacuum. General filling
+normalization and the one-input exterior/collar insertion remain unconstructed.
+No complete `ClosedDiskMovies` instance or C3 witness is asserted. No new
+admission or discrepancy is introduced (MWW l.1045–1076; F l.1294–1302).
+
 ## Matching category and dg comparison completed (k1d, #357)
 
 Import `MatchingDG.lean`. `MatchingModel.homEquiv` identifies all quantum
