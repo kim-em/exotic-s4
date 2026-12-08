@@ -155,22 +155,31 @@ theorem stripPassage_of_mem (m : Fin 11) (forward : Bool) {x y : Y}
   exact hd.symm.trans (barCrossingValue_eq_strip h₁₂ h₄₅ h₀₃ m forward d)
 
 
+/-- A path and its two basing tails inside an embedded vertex have
+trivial based class whenever the vertex group maps trivially. -/
+theorem coreConnector_reading_of_map_eq_one {T Z : Type} [TopologicalSpace T] [TopologicalSpace Z]
+    (f : C(T,Z)) (hf : IsEmbedding f) (z : T) (hk : PathGroup.map f z = 1) {x y : Z}
+    (α : Path (f z) x) (γ : Path x y) (β : Path (f z) y)
+    (hα : ∀ t, α t ∈ range f) (hγ : ∀ t, γ t ∈ range f) (hβ : ∀ t, β t ∈ range f) :
+    toLoop (cl α ▷ cl γ ▷ (cl β).symm) = 1 := by
+  let δ := α.trans (γ.trans β.symm)
+  have hh (t) : δ t ∈ range f := by
+    simp only [δ, Path.trans_apply, Path.symm_apply, Function.comp_apply]
+    split_ifs <;> first | apply hα | apply hγ | apply hβ
+  obtain ⟨l, hl⟩ := lift_path hf δ rfl rfl hh
+  have h : l.map f.continuous = δ := Path.ext (funext hl)
+  change pathClass δ = 1
+  rw [← h, ← PathGroup.map_pathClass, hk]
+  rfl
+
 include p h₁₂ h₄₅ h₀₃ in
 /-- A connector with its two basing tails in the original core contributes the identity. -/
 theorem coreConnector_reading {x y : Y}
     (α : Path (j oBase) x) (γ : Path x y) (β : Path (j oBase) y)
     (hα : ∀ t, α t ∈ range j) (hγ : ∀ t, γ t ∈ range j) (hβ : ∀ t, β t ∈ range j) :
     toLoop (cl α ▷ cl γ ▷ (cl β).symm) = 1 := by
-  let δ := α.trans (γ.trans β.symm)
-  have he : IsEmbedding j := (OpenGlue.isOpenEmbedding_inl.comp (C₄).coreOpen).isEmbedding
-  have hh (t) : δ t ∈ range j := by
-    simp only [δ, Path.trans_apply, Path.symm_apply, Function.comp_apply]
-    split_ifs <;> first | apply hα | apply hγ | apply hβ
-  obtain ⟨l, hl⟩ := lift_path he δ rfl rfl hh
-  have h : l.map (j).continuous = δ := Path.ext (funext hl)
-  change pathClass δ = 1
-  rw [← h, ← PathGroup.map_pathClass, map_core_eq_one _ _ _ _ _ _ _ _ h₁₂ h₄₅ h₀₃]
-  rfl
+  exact coreConnector_reading_of_map_eq_one j (OpenGlue.isOpenEmbedding_inl.comp (C₄).coreOpen).isEmbedding
+    oBase (map_core_eq_one _ _ _ _ _ _ _ _ h₁₂ h₄₅ h₀₃) α γ β hα hγ hβ
 
 /-- Pointwise placement of a polygon segment in the marked four-bar space.
 A strip lies in the open image of its bar and joins its indicated overlaps.
