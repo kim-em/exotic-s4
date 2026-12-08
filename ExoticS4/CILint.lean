@@ -1352,6 +1352,7 @@ import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.ActiveLinkCharacter
 import ExoticS4.Paper.Characters.ActiveLinkFamily
+import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.BombieriAuxiliary
 import ExoticS4.Paper.Characters.BombieriDescent
 import ExoticS4.Paper.Characters.BombieriTwists
@@ -1676,6 +1677,7 @@ import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
 import ExoticS4.Paper.Manifold.MarkedBarCompletion
+import ExoticS4.Paper.Manifold.MarkedBarCompletionGroup
 import ExoticS4.Paper.Manifold.MarkedPantsWord
 import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
@@ -1778,7 +1780,9 @@ import ExoticS4.Paper.Manifold.SatelliteBoundarySurface
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteCompanionSeam
+import ExoticS4.Paper.Manifold.SatelliteContourPieces
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
+import ExoticS4.Paper.Manifold.SatelliteCuffClass
 import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteFilling
@@ -1790,6 +1794,7 @@ import ExoticS4.Paper.Manifold.SatelliteOrientedTube
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
+import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
@@ -2011,6 +2016,7 @@ import ExoticS4.Spikes.PantsCuts
 import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
 import ExoticS4.Spikes.PointedSlot
+import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
 import ExoticS4.Spikes.RelativeBar

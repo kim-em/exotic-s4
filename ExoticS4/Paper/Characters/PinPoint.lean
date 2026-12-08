@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.MatchingTracePoint
 
 /-!
@@ -19,7 +20,7 @@ variable {B : BarGroups} {A k L : Type} [CommRing A] [Field k] [CharZero k]
 omit [IsAlgClosed L] in
 /-- Realize the generic point of a squared-trace family whose specialization is the pin
 (X 2130–2138). -/
-theorem exists_family_at_pin (pin : MatchedPin k B)
+theorem exists_family_at_pin (pin : MatchedPinData k B)
     (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
     (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
     (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
@@ -66,8 +67,25 @@ theorem external_family_constant (pin : MatchedPin k B)
     (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
       algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
     ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
-  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s₀ hpin
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin.toMatchedPinData u R P χ hm s₀ hpin
   exact pin.rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' bad s₀ hs
+    (fun i e => (hρ i e).symm) hpoles hpin hmatch
+
+/-- The same conclusion for a family regular on the whole affine line, from rigidity on the
+affine line alone. This is the only case used by the exclusion of poles in one colour
+(X l.2205–2207). -/
+theorem external_family_constant_of_affineRigid (pin : MatchedPinData k B)
+    (rigid : pin.AffineRigid)
+    (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
+    (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
+    (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
+    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t) (s₀ : L)
+    (hpoles : ∀ i e, ∀ a, (χ (squareSymbol u R i e)).denom.eval a ≠ 0)
+    (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
+      algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
+    ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s₀ hpin
+  exact rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' s₀
     (fun i e => (hρ i e).symm) hpoles hpin hmatch
 
 /-- For a family realized by the common squared-trace algebra, the fixed-knot proof of I.22
@@ -99,8 +117,9 @@ theorem external_family_constant_at_squarePoint_of_fixed_knots
     (hfixed : ∀ (i : Fin 2) (j : Fin 3) (w : B.piece i.castSucc j), j ≠ 0 →
       ∃ a : L, χ (squareSymbol u R i.castSucc (.piece j w)) = RatFunc.C a) :
     ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
-  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s hpin
-  exact external_family_constant_of_fixed_knots pin.toMatchedPinData P handle_gen handle_ext hq hQ hdeg
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin.toMatchedPinData u R P χ hm s hpin
+  exact external_family_constant_of_fixed_knots pin.toMatchedPinData P handle_gen handle_ext hq hQ
+    hdeg
     hdata hgeneric hnz ρ (fun i e ↦ χ (squareSymbol u R i e)) t' s
     (fun i e ↦ (hρ i e).symm) hreg hpin hmatch hfixed
 

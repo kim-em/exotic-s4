@@ -144,7 +144,8 @@ theorem exists_finite_pole_test {k K L : Type} [Field k] [CharZero k] [Field K] 
           algebraMap k L (tr (pin.ρ j.val.1 j.val.2.eval) ^ 2)) →
         ∀ j n, n < d → (A j).coeff n = 0 := by
   obtain ⟨s, hs⟩ := exists_finite_external_generators_of_pin pin P R links companions
-  exact ⟨s, hs, fun d A φ => external_low_coeff_zero pin P (fun j : s => j.val) hs O base incl
+  exact ⟨s, hs, fun d A φ => external_low_coeff_zero pin.toMatchedPinData
+    pin.affineRigid P (fun j : s => j.val) hs O base incl
     d A φ⟩
 
 end ExoticS4.Characters.MatchedCoordinateRing
