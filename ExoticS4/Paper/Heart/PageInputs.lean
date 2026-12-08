@@ -27,8 +27,7 @@ are the statements about it on which `exists_detectionSetup` depends.
   only.
 
 No field of `PageEstimateData` is constructed here. The hypotheses that remain are exactly
-`pageTests.geometry`, `resK`, `resCone` and `markedLocalization` (and, for the comparison at
-the end of the proof of Theorem X:1.2, the fields of `FinalSewingTests`).
+`pageTests.geometry`, `resK`, `resCone` and `markedLocalization`.
 
 `testBound_of_supportInputs` replaces `pageTests.geometry` by the statements of Sections
 11.2–11.6 named in `PageEstimate/SupportDerivation.lean` (`PageCalculation.SupportInputs`),

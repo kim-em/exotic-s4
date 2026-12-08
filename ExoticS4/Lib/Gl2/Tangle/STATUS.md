@@ -25,10 +25,40 @@ specialization, without a field or transcendence assumption.
 `ReducedBend.lean` proves exact preservation and reflection of the homogeneous
 T relation, including its degree-four source. `reducedBendHomEquiv` identifies
 the actual reduced matching Hom with the actual reduced vacuum-to-rounded Hom,
-with quantum shift `−|E|`. The quantum direct sum, homology comparison and the
-adapter for the chosen diagram of a geometric rounded link remain to be assembled.
+with quantum shift `−|E|`. `MatchingBendHomology.lean` assembles all quantum degrees, proves the exact
+inclusion labels, and constructs a bijective bigraded chain map. Its inverse
+identifies every homogeneous homology part. Composing with `homInv` gives the
+existing arc Hom, rather than introducing another disk model.
+
+`ArcBend.lean` supplies `Gl2DiskTheory.arcBendToDiagram` and its exact grading
+formula on the constructed `Gl2DiskTheory.arc`. `FunctorialGl2Theory.ofArcBend`
+and `ofArcBend_grade` apply them to the signed movie extension; the constructed
+rounding shift is `−m` on `Matching m`. Their remaining premise identifies the
+chosen rounded-link diagram with the flat relative matching. No geometric
+realization or signed movie comparison is asserted by this adapter.
 No new admission or paper discrepancy is introduced; the reference is F
 lines 1198–1200, 1201–1211 and 1229–1231.
+
+## Normalized nullary and one-input disk movies (c3g)
+
+`Lib/Gluing/SmallDiskMovies.lean` converts the actual ordered substitution of
+`NullaryShell.exists_nullary_shell` into the `ClosedDiskMovies.presents` relation.
+For a nullary filling already in the unit ball, `nullaryExterior` and
+`nullaryExterior_presents` construct the exterior and recover the original
+input-tagged filling by a compactly supported ambient isotopy. The inverse
+motion retains the ball charts and the full ordered normal germ.
+
+`nullaryInputs`, `nullaryInner`, `nullaryOrder`, `nullaryStates`,
+`nullary_empty_states` and `nullaryStates_grade` supply the nullary split data
+and vacuum normalization. `oneInputInner`, its unit-ball, label and link laws,
+`oneInputOrder`, `oneInputStates` and `oneInputStates_grade` supply the one-input
+split data, preserving the sole label with coefficient +1.
+
+The nullary exterior requires unit-ball normalization; the vacuum state
+requires the chosen empty diagram to be the foam vacuum. General filling
+normalization and the one-input exterior/collar insertion remain unconstructed.
+No complete `ClosedDiskMovies` instance or C3 witness is asserted. No new
+admission or discrepancy is introduced (MWW l.1045–1076; F l.1294–1302).
 
 ## Matching category and dg comparison completed (k1d, #357)
 

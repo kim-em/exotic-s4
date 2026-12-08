@@ -9,32 +9,34 @@ public import ExoticS4.Paper.SeamVolumeCap
 # The inputs of the final comparison, by name
 
 `DetectionComparison.lean` bundles the comparison at the end of the proof of Theorem X:1.2
-(X 7962–8038, 8160–8173) in `FinalSewingComparison`, which extends `FinalCapMaps` (the pair
-of cap maps over the final localization) and `FinalSewingTests` (base change of each cap,
-the square of the omitted seam, and the tested page and cofiber comparisons).
+(X 8160–8173) in `FinalSewingComparison`, which extends `FinalCapMaps` (the pair of cap maps
+over the final localization).
 
 The only theorem that takes a `FinalSewingComparison` is `SeamVolume.final_cap_powers`
 (X 8162–8173), and it uses
 
 * `FinalCapMaps.fin_eq`: the final sewing map is, on cohomology, the push forward of the bar
-  along the pair of cap maps (X 7962–7964: "Its estimate extends across first-jet inversion by
-  restricting the localized test module to the ordinary algebra before tensoring");
+  along the pair of cap maps;
 * `FinalCapMaps.point`, `FinalCapMaps.left_unit`: the left cap map sends the ordinary empty
   filling to the final one (X 8160–8162);
 * `FinalSewingComparison.right_at_point`: at the marked object the right cap map is the
   localization of the polygon module (X 8170–8172).
 
-`final_cap_powers_of_capMaps` is the same statement from these alone. **No field of
-`FinalSewingTests` is used by a theorem**: `right_baseChange`, `left_baseChange` (X 8002–8008),
-`square` (X 7986–8000), `tested` and `tested_cone` (X 7962–7964) are carried by
-`DetectionConstruction.finalTests` and consumed nowhere. The passage of the page estimate
-across first-jet inversion is `PageEstimateData.localizedBoundZero_of_boundZero`
-(`Heart/PageInputs.lean`), from the field `markedLocalization`, and the changes of seam
-algebra are the strictness fields of `PageEstimateData`.
+`final_cap_powers_of_capMaps` is the same statement from these alone.
 
-So the statements about the final comparison on which `exists_detectionSetup` depends for
-its use are the four above, and `FinalSewingTests` is a record of the paper's intermediate
-claims that the formal argument does not need.
+The base changes of the caps (X 8002–8008), the square of the omitted seam (X 7986–8000) and
+the tested page and cofiber comparisons (X 7962–7964) are not fields of the final
+comparison: no theorem used them when they were (the former structure `FinalSewingTests`).
+The passage of the page estimate across first-jet inversion is
+`PageEstimateData.localizedBoundZero_of_boundZero` (`Heart/PageInputs.lean`), from the field
+`markedLocalization`, and the changes of seam algebra are the strictness fields of
+`PageEstimateData`.
+
+The proof of Theorem X:1.2 itself (`DetectionSetup.torus_detection`) uses
+`PolygonModule.fin_pair`, `loc_cap_pair`, `scalar_empty`, `scalar_pair`, which
+`SeamVolume.GeometricModules.polygon` derives from `FinalCapMaps`, `CapPasting`,
+`CylinderMarking` and `GeometricModules.empty`, and `PageEstimate.scalFin_injective`
+(Theorem X:13.1).
 -/
 
 @[expose] public section

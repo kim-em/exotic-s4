@@ -4,7 +4,7 @@ statements of the paper and from Propositions 7.2 and 7.3.
 -/
 module
 
-public import ExoticS4.Paper.Heart.ThroughState
+public import ExoticS4.Paper.Heart.PerverseSorting
 public import ExoticS4.Paper.PageEstimate.TestModel
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
 
@@ -18,13 +18,12 @@ from statements of Sections 11.2–11.6 of X, each a field of `SupportInputs`, a
 
 Homological lemmas, for a fixed right test module `T`:
 
-* `DGCat.barMap_Hdeg_ne_bot`: the exact segment of X 7317–7320. If the tested cone of
-  `φ : L → L'` vanishes in bidegree `(h - 1, q)`, a nonzero tested class of `L` of bidegree
-  `(h, q)` stays nonzero in `L'`.
-* `DGCat.Series`, `DGCat.Series.cohGE`: the modules built by cones, suspensions and
-  quasi-isomorphisms from base modules with given shifts ("Generation uses finite
-  extensions, finite sums and retracts", X 7085–7086; "a bound `b` means that the elementary
-  terms […] occur with shifts `δ ≥ b`", X 7334–7335) have the tested bound of their shifts.
+* `DGCat.barMap_Hdeg_ne_bot`, `DGCat.Series`, `DGCat.Series.cohGE`
+  (`Heart/CompositionSeries.lean`): the exact segment of X 7317–7320, and the modules built
+  by cones, extensions, suspensions and quasi-isomorphisms from base modules with given
+  shifts ("Generation uses finite extensions, finite sums and retracts", X 7085–7086; "a
+  bound `b` means that the elementary terms […] occur with shifts `δ ≥ b`", X 7334–7335),
+  which have the tested bound of their shifts.
 * `DGCat.Sweep`, `DGCat.Sweep.Hdeg_eq_bot`: the end of the proof of Lemma X:11.3(2)
   (X 6957–6959). A locally nilpotent operator of bidegree `(a, b)`, `a > 0`, whose tested cone
   is bounded above in `h`, forces the tested cohomology to be bounded above in `h`.
@@ -35,16 +34,24 @@ The three sections of the paper:
   hypotheses are the bound at width zero (X 6920–6929) and, at positive width, the product
   `s` of the leading sweep coefficients with its local nilpotence (X 6934–6951) and the bound
   of its cone (X 6952–6956).
-* `PassCone`, `PassCone.raise`: **Section X:11.5**, field `small`. The remaining hypothesis
-  is the map `f : l⟨2, -2⟩ → l` of the four half twists (X 7305–7310) with the reduction of
-  its cone to elementary terms of total shift at least one (X 7334–7476), and Lemma
-  X:11.3(1) for the elementary terms.
 * `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
-  removes a regular fiber (X 7121–7135), used for the closures of Section X:11.5. The
+  removes a regular fiber (X 7113–7135), used for the closures of Section X:11.5. The
   perverse bound on the cone of the map of Lemma X:11.4 is proved from
-  `DGCat.SimpleLabels`. The remaining hypotheses are the lower bound of `X(V^{⊗n})`
-  (X 7111–7121, which contains the estimate for the auxiliary slope `Z`), the map of Lemma
-  X:11.4, the start of the induction and the two filtrations.
+  `DGCat.SimpleLabels`, and its composition series (`TubeReduction.factor_series`) from a
+  finite filtration of the power by shifted simples, in any order. The remaining hypotheses
+  are the lower bound of `X(V^{⊗n})` (X 7113–7121, which contains the estimate for the
+  auxiliary slope `Z`), the map of Lemma X:11.4, the start of the induction and the two
+  filtrations.
+* `PassStep`, `PassTable`, `PassFamily`: **Section X:11.5**, field `small`.
+  `PassStep.raise` is the kernel argument (X 7262–7279). `Closures` is the table of
+  X 7449–7453 with its columns, and `PassTable.passStep` derives the step from the cone
+  filtered by the last switch, the closures on `Q` being reduced by `TubeReduction.series`
+  (`TubeClosure.series`). `PassFamily.cohGE` is the argument for a pass on each page
+  (X 7456–7468). The remaining hypotheses are the map `f : l⟨2, -2⟩ → l` of the four half
+  twists (X 7236–7239), the filtration of its cone by the last switch with the shifts of the
+  columns "curl", `P` and "hoop" (X 7279–7447), the fields of `TubeReduction` at each
+  closure on `Q`, the upper bound of Lemma X:11.3(2) for the elementary outputs with a pass,
+  and Lemma X:11.3(1) for the elementary terms.
 * `CrossingStep`, `CrossingStep.transfer`: **Section X:11.6**, field `large`. The two maps
   to and from the through states are maps in the page category between a stack and a simple,
   and between two stacks. The page category is a separate dg category `P` with a placement
@@ -52,11 +59,20 @@ The three sections of the paper:
   about `P`, and the tests are those of the placements. The perverse bounds on the fibers
   of the two maps are proved from `DGCat.ExactStacking` (`Heart/ThroughState.lean`). The
   remaining hypotheses are the placement, the maps themselves (Lemma X:11.4 for the positive
-  stack), the isotopy between the two stacks, the three regradings, and
-  `HasCompositionSeries`: a fiber with maps to the simples in `δ ≥ n`
-  is built from the tests of labels of smaller intersection with shifts at least `n`
-  ("By finite perverse truncations and composition series", X 7574–7575; the finite length
-  of the heart, X 4202–4203, and the widths of the factors, X 6984, 7564–7565).
+  stack), the isotopy between the two stacks, the three regradings, and two finite
+  filtrations by shifted simples, in any order: one of the positive stack, in which the
+  simple `g⟨d, -d⟩` occurs once and every other factor is a shift of another simple of
+  smaller intersection (X 6984, 7064–7066), and one of the fiber of the projection of the
+  negative stack, with factors of smaller intersection ("The switched cube filters this
+  fiber by shifts of smaller-intersection states", X 7563–7564). The composition series
+  `PlacedFiltration` of the two fibers, in nondecreasing perverse degree, are theorems:
+  `CrossingStep.proj_series` and `CrossingStep.incl_series`, by
+  `PlacedFiltration.of_stackFiltration` and `PlacedFiltration.of_simpleFiltration`. They use
+  the existence of the perverse truncations, proved in `Heart/PerverseSorting.lean` from
+  Proposition X:7.2(2) (`DGCat.SimpleFiltration.sort`). That the factors have shifts at least
+  `n` when the fiber has maps from the simples in `δ ≥ n` ("By finite perverse truncations
+  and composition series", X 7574–7575) is `PlacedFiltration.series`, from
+  `DGCat.SortedFiltration.series_cone_vacuumHom`.
 
 `SupportInputs.intersectionSupport` assembles the three, and `PageTestModel.ofSupportInputs`
 is the resulting `PageTestModel`.
@@ -67,70 +83,6 @@ is the resulting `PageTestModel`.
 namespace ExoticS4.DGCat
 
 variable {k : Type} [Field k] {C : DGCat k}
-
-/-- **The exact segment of X 7317–7320.** A tested class of bidegree `(h, q)` that dies under
-`φ` is zero when the tested cone vanishes in bidegree `(h - 1, q)`. -/
-theorem barMap_mapH_eq_zero_of_cone_Hdeg {L L' : C.LeftModule} (T : C.RightModule)
-    (φ : L.Hom L') {h q : ℤ} (hcone : (barTensor T (LeftModule.cone φ)).Hdeg (h - 1) q = ⊥)
-    {ξ : (barTensor T L).H} (hξ : ξ ∈ (barTensor T L).Hdeg h q)
-    (h0 : (barMap T φ).mapH ξ = 0) : ξ = 0 := by
-  obtain ⟨z, hz, hdeg, rfl⟩ := GComplex.exists_cls_of_mem_Hdeg _ hξ
-  rw [GComplex.Hom.mapH_cls, GComplex.cls_eq_zero_iff_exists] at h0
-  obtain ⟨w, hw⟩ := h0
-  obtain ⟨v, hv⟩ := barCone_exact T φ hcone z hz hdeg w hw
-  exact (GComplex.cls_eq_zero_iff_exists _ z hz).2 ⟨v, hv⟩
-
-/-- A nonzero tested bidegree of `L` is a nonzero tested bidegree of `L'` when the tested cone
-vanishes one step below. -/
-theorem barMap_Hdeg_ne_bot {L L' : C.LeftModule} (T : C.RightModule) (φ : L.Hom L') {h q : ℤ}
-    (hcone : (barTensor T (LeftModule.cone φ)).Hdeg (h - 1) q = ⊥)
-    (hne : (barTensor T L).Hdeg h q ≠ ⊥) : (barTensor T L').Hdeg h q ≠ ⊥ := by
-  obtain ⟨ξ, hξ, hξ0⟩ := (Submodule.ne_bot_iff _).mp hne
-  exact (Submodule.ne_bot_iff _).mpr ⟨(barMap T φ).mapH ξ, (barMap T φ).mapH_mem_Hdeg hξ,
-    fun h0 => hξ0 (barMap_mapH_eq_zero_of_cone_Hdeg T φ hcone hξ h0)⟩
-
-/-- The left modules built from base modules by cones, suspensions and quasi-isomorphisms,
-with the lower bound of their shifts (X 7085–7086, 7334–7335). `base n M` says that `M` is a
-base module of shift at least `n`. -/
-inductive Series (base : ℤ → C.LeftModule → Prop) : ℤ → C.LeftModule → Prop
-  | base {n : ℤ} {M : C.LeftModule} (h : base n M) : Series base n M
-  | mono {n m : ℤ} {M : C.LeftModule} (hm : m ≤ n) (h : Series base n M) : Series base m M
-  | cone {n : ℤ} {L L' : C.LeftModule} (φ : L.Hom L') (hL : Series base (n + 1) L)
-      (hL' : Series base n L') : Series base n (LeftModule.cone φ)
-  | suspend {n : ℤ} {M : C.LeftModule} (h : Series base n M) : Series base (n - 1) M.suspend
-  | fiber {n : ℤ} {L L' : C.LeftModule} (φ : L.Hom L') (hL' : Series base n L')
-      (hc : Series base (n - 1) (LeftModule.cone φ)) : Series base n L
-  | quasiIso {n : ℤ} {M M' : C.LeftModule} (φ : M.Hom M') (hφ : ∀ c, (φ.app c).QuasiIso)
-      (h : Series base n M) : Series base n M'
-  | quasiIso' {n : ℤ} {M M' : C.LeftModule} (φ : M.Hom M') (hφ : ∀ c, (φ.app c).QuasiIso)
-      (h : Series base n M') : Series base n M
-
-/-- A module built with shifts at least `n` from base modules that have the tested bound of
-their shifts has tested bound `n`. -/
-theorem Series.cohGE {base : ℤ → C.LeftModule → Prop} (T : C.RightModule)
-    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) {n : ℤ} {M : C.LeftModule}
-    (h : Series base n M) : (barTensor T M).CohGE n := by
-  induction h with
-  | base h => exact hb _ _ h
-  | mono hm _ ih => exact ih.mono hm
-  | cone φ _ _ ihL ihL' =>
-    exact GComplex.CohGE.of_surjective _ (leftBarCone_quasiIso T φ).2
-      (GComplex.cone_cohGE_of_bounds (barMap T φ) ihL ihL')
-  | @suspend n M _ ih =>
-    refine GComplex.CohGE.of_surjective _ ((barTensorSuspend T M).quasiIso_of_bijective
-      (barTensorSuspend_bijective T M)).2 ((GComplex.shift_cohGE_iff _ (n - 1)).2 ?_)
-    rwa [sub_add_cancel]
-  | fiber φ _ _ ihL' ihc =>
-    intro m hm
-    refine iSup_eq_bot.mpr fun h => ?_
-    rw [eq_bot_iff]
-    intro ξ hξ
-    have hz := (barMap T φ).mapH_mem_Hdeg hξ
-    rw [ihL'.Hdeg_eq_bot (by omega), Submodule.mem_bot] at hz
-    exact (Submodule.mem_bot k).2
-      (barMap_mapH_eq_zero_of_cone_Hdeg T φ (ihc.Hdeg_eq_bot (by omega)) hξ hz)
-  | quasiIso φ hφ _ ih => exact GComplex.CohGE.of_surjective _ (barMap_quasiIso T φ hφ).2 ih
-  | quasiIso' φ hφ _ ih => exact GComplex.CohGE.of_injective _ (barMap_quasiIso T φ hφ).1 ih
 
 /-- An operator of bidegree `(a, b)` on the tested cohomology of `L`, induced by a map of left
 modules from a regrading of `L` (the product `s` of the leading sweep coefficients,
@@ -233,50 +185,26 @@ theorem UpperBound.le {l : G.Label} (U : UpperBound G T l) {h q : ℤ}
 
 variable (G T)
 
-/-- **The shifted cone of Section X:11.5** (X 7305–7335). For every lift of the label there is
-a lift of the same label and a map `f : l⟨2, -2⟩ → l` between them, "It suffices to prove
-nonnegative support for this shifted cone, for all lifts. Its shift adds one to the combined
-degree of every resolution." The cone of `f` is built from the base modules with shifts at
-least one (the table of X 7443–7447 and the two-pass argument of X 7462–7476). -/
-structure PassCone (base : ℤ → R.LeftModule → Prop) (l : G.Label) : Prop where
-  step : ∀ a : l.Relift, ∃ (a' : l.Relift) (shifted : R.LeftModule)
-    (f : shifted.Hom (G.test a'.val)), TestedShift T (G.test a.val) shifted 2 (-2) ∧
-      Series base 1 (LeftModule.cone f)
-
-variable {G T}
-
-/-- **The kernel argument of Section X:11.5** (X 7311–7330), the field `small` of the
-intersection induction: a tested class of negative `δ` is not in the kernel of `f`. -/
-theorem PassCone.raise {base : ℤ → R.LeftModule → Prop} {l : G.Label}
-    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (P : PassCone G T base l) {h q : ℤ}
-    (hs : G.testedSupport T l h q) (hn : h + q < 0) : G.testedSupport T l (h + 2) (q - 2) := by
-  obtain ⟨a, ha⟩ := hs
-  obtain ⟨a', shifted, f, hshift, hser⟩ := P.step a
-  refine ⟨a', ?_⟩
-  rw [sub_eq_add_neg]
-  exact barMap_Hdeg_ne_bot T f ((hser.cohGE T hb).Hdeg_eq_bot (by omega)) (hshift h q ha)
-
-variable (G T)
-
-/-- A module that is, on tested cohomology, a shift that does not lower `δ` of the test of a
-label of smaller intersection with the nodes: a composition factor `L⟨j, -j⟩[-e]`, `e ≥ 0`,
-with any lift. These are the base modules of Section X:11.6, with shift zero. -/
+/-- A module that is, on tested cohomology, the test of a label of smaller intersection with
+the nodes shifted by at least `n` in `δ`: a composition factor `L⟨a, b⟩` with `a + b ≥ n`,
+with any lift. These are the base modules of Section X:11.6. -/
 def SmallerFactor (l : G.Label) (n : ℤ) (M : R.LeftModule) : Prop :=
-  n ≤ 0 ∧ ∃ l' : G.Label, (G.nodeInt l').1 + (G.nodeInt l').2 < (G.nodeInt l).1 + (G.nodeInt l).2 ∧
+  ∃ l' : G.Label, (G.nodeInt l').1 + (G.nodeInt l').2 < (G.nodeInt l).1 + (G.nodeInt l).2 ∧
     ∀ h q, (barTensor T M).Hdeg h q ≠ ⊥ →
-      ∃ h' q' : ℤ, h' + q' ≤ h + q ∧ G.testedSupport T l' h' q'
+      ∃ h' q' : ℤ, h' + q' + n ≤ h + q ∧ G.testedSupport T l' h' q'
 
 variable {G T}
 
-/-- Under the induction hypothesis the smaller factors are tested in `δ ≥ 0`. -/
+/-- Under the induction hypothesis a smaller factor of shift `n` is tested in `δ ≥ n`. -/
 theorem SmallerFactor.cohGE {l : G.Label}
     (ih : ∀ l' : G.Label, (G.nodeInt l').1 + (G.nodeInt l').2 < (G.nodeInt l).1 + (G.nodeInt l).2 →
       ∀ h q, G.testedSupport T l' h q → 0 ≤ h + q)
     (n : ℤ) (M : R.LeftModule) (hM : SmallerFactor G T l n M) : (barTensor T M).CohGE n := by
-  obtain ⟨hn, l', hlt, hM⟩ := hM
-  refine (cohGE_of_bidegrees _ fun h q hneg => ?_).mono hn
+  obtain ⟨l', hlt, hM⟩ := hM
+  intro m hm
+  refine iSup_eq_bot.mpr fun h => ?_
   by_contra hne
-  obtain ⟨h', q', hle, hs⟩ := hM h q hne
+  obtain ⟨h', q', hle, hs⟩ := hM h (m - h) hne
   have := ih l' hlt _ _ hs
   omega
 
@@ -292,17 +220,75 @@ def placedMap {P : DGCat k} (place : P.DGFunctor G.C) {X Y : P.Obj} (u : (P.Hom 
   vacuumHomMap G.vacuum ((place.map X Y).f u) ((place.map X Y).map_closed hu)
     ((place.map X Y).map_mem_deg hdeg)
 
-/-- **Composition series** (X 4202–4203, 6984, 7564–7565, 7574–7575). For a closed map
-`u : X → Y` of bidegree `(0, 0)` of the page category `P`: if the fiber of `u` has maps to the
-simples of `P` in `δ ≥ n`, the cone of the induced map of tests of the placements is built
-from the base modules with shifts at least `n`. This is the finite length of the heart of
-Proposition X:7.3, the statement of Lemma X:11.4 and Section X:11.6 that the factors have
-smaller intersection, and exactness of the placement followed by the test. -/
-def HasCompositionSeries {P : DGCat k} (place : P.DGFunctor G.C) {ι : Type} (L : ι → P.Obj)
+/-- **Composition series** (X 4202–4203, 6984, 7564–7565). For a closed map `u : X → Y` of
+bidegree `(0, 0)` of the page category `P`: the fiber of `u` has a finite filtration by
+shifted simples in nondecreasing perverse degree, and each factor, placed, is built from the
+base modules with the shift of its degree. This is the finite length of the heart of
+Proposition X:7.3 and the statement of Lemma X:11.4 and Section X:11.6 that the factors have
+smaller intersection. It contains no bound on the degrees. It is derived from a filtration in
+any order by `PlacedFiltration.of_simpleFiltration` and
+`PlacedFiltration.of_stackFiltration`. -/
+def PlacedFiltration {P : DGCat k} (place : P.DGFunctor G.C) {ι : Type} (L : ι → P.Obj)
     (base : ℤ → R.LeftModule → Prop) {X Y : P.Obj} (u : (P.Hom X Y).V)
-    (hu : (P.Hom X Y).d u = 0) (hdeg : u ∈ (P.Hom X Y).deg 0 0) (n : ℤ) : Prop :=
-  (∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg)).obj (L μ)).CohGE n) →
-    Series base n (LeftModule.cone (placedMap G place u hu hdeg))
+    (hu : (P.Hom X Y).d u = 0) (hdeg : u ∈ (P.Hom X Y).deg 0 0) : Prop :=
+  ∃ e, SortedFiltration
+    (fun e N => ShiftedSimple L e N ∧ Series base e (G.vacuum.transfer place N)) e
+    (LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg))
+
+variable {G} in
+/-- **"By finite perverse truncations and composition series"** (X 7574–7575): if the fiber
+of `u` has maps from the simples of `P` in `δ ≥ n`, the cone of the induced map of tests of
+the placements is built from the base modules with shifts at least `n`. The bound on the
+degrees of the factors is `DGCat.SortedFiltration.of_cohGE`, from Proposition X:7.2(2), and
+the placement is exact because it is a dg functor (`DGCat.Series.of_transfer_cone`). -/
+theorem PlacedFiltration.series {P : DGCat k} {place : P.DGFunctor G.C} {ι : Type}
+    {L : ι → P.Obj} (S : P.SimpleLabels L) {base : ℤ → R.LeftModule → Prop} {X Y : P.Obj}
+    {u : (P.Hom X Y).V} {hu : (P.Hom X Y).d u = 0} {hdeg : u ∈ (P.Hom X Y).deg 0 0}
+    (F : PlacedFiltration G place L base u hu hdeg) {n : ℤ}
+    (hn : ∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg)).obj (L μ)).CohGE n) :
+    Series base n (LeftModule.cone (placedMap G place u hu hdeg)) := by
+  obtain ⟨e, F⟩ := F
+  exact F.series_cone_vacuumHom G.vacuum place S (fun _ _ h => h.1) (fun _ _ h => h.2) u hu
+    hdeg hn
+
+variable {G} in
+/-- **Finite perverse truncations** (X 7563–7565, 7574–7575): "The switched cube filters this
+fiber by shifts of smaller-intersection states, so both cohomologies have only
+smaller-intersection factors." If the fiber of `u` has a finite filtration by shifted simples,
+in any order, each of which, placed, is built from the base modules with the shift of its
+degree, then it has a composition series with such factors. The sorting is
+`DGCat.SimpleFiltration.sort`, from Proposition X:7.2(2). -/
+theorem PlacedFiltration.of_simpleFiltration {P : DGCat k} {place : P.DGFunctor G.C} {ι : Type}
+    {L : ι → P.Obj} (S : P.SimpleLabels L) {base : ℤ → R.LeftModule → Prop} {X Y : P.Obj}
+    {u : (P.Hom X Y).V} {hu : (P.Hom X Y).d u = 0} {hdeg : u ∈ (P.Hom X Y).deg 0 0}
+    {l : Multiset (ShiftLabel ι)} {e : ℤ}
+    (F : SimpleFiltration L false l e (LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg)))
+    (hl : ∀ x ∈ l, Series base x.deg (G.vacuum.transfer place (shiftedSimple L x))) :
+    PlacedFiltration G place L base u hu hdeg := by
+  obtain ⟨l', e', F', hmem⟩ := F.exists_sorted S
+  exact ⟨e', F'.sortedFiltration fun x hx =>
+    ⟨ShiftedSimple.bishift L x.1 x.2.1 x.2.2, hl x (hmem x hx)⟩⟩
+
+variable {G} in
+/-- **The composition series of the cone of Lemma X:11.4** (X 6983–6984, "with `U` in perverse
+degrees at least `s` and all its simple factors of smaller width"), from a finite filtration
+of the stack. Let `u : X → L ν` be the map of the lemma, reflected, and let the module of `X`
+have a finite filtration by shifted simples, in any order, in which `L ν` occurs once,
+unshifted, and every other factor is a shift of a different simple that, placed, is built from
+the base modules with the shift of its degree. If the fiber of `u` has maps from the simples
+in `δ ≥ 0`, it has a composition series with such factors: the factor `L ν[1]` of the fiber
+can only cancel against the factor `L ν` of `X` (`DGCat.SimpleFiltration.sort_of_cohGE`). -/
+theorem PlacedFiltration.of_stackFiltration {P : DGCat k} {place : P.DGFunctor G.C} {ι : Type}
+    {L : ι → P.Obj} (S : P.SimpleLabels L) {base : ℤ → R.LeftModule → Prop} {X : P.Obj} {ν : ι}
+    {u : (P.Hom X (L ν)).V} {hu : (P.Hom X (L ν)).d u = 0}
+    {hdeg : u ∈ (P.Hom X (L ν)).deg 0 0} {l : Multiset (ShiftLabel ι)} {e : ℤ}
+    (F : SimpleFiltration L false ((ν, 0, 0) ::ₘ l) e (P.yoneda X))
+    (hl : ∀ x ∈ l, x.1 ≠ ν ∧ Series base x.deg (G.vacuum.transfer place (shiftedSimple L x)))
+    (hn : ∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement (L ν) u hu hdeg)).obj (L μ)).CohGE 0) :
+    PlacedFiltration G place L base u hu hdeg := by
+  obtain ⟨l', e', F', hmem⟩ := F.cone_ofElement S u hu hdeg (fun x hx => (hl x hx).1) hn
+  exact ⟨e', F'.sortedFiltration fun x hx =>
+    ⟨ShiftedSimple.bishift L x.1 x.2.1 x.2.2, (hl x (hmem x hx)).2⟩⟩
 
 /-- **Removing a regular fiber** (Lemma X:11.5, X 7121–7135). `A` is the category of the
 tube, reflected, with its simples `L`, and `place` its placement in the lifted exterior with
@@ -330,12 +316,33 @@ structure TubeReduction {A : DGCat k} (place : A.DGFunctor G.C) {ι : Type} (L :
   are built. -/
   power_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
     Series base 1 (vacuumHom G.vacuum (place.obj (power n)))
-  /-- The factors of the cone have "widths at most `n`" (X 7129): once the simples of width at
-  most `n` are built, the composition series of the cone is built from them. -/
-  factor_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
-    HasCompositionSeries G place L base (proj n) (proj_closed n) (proj_deg n) 0
+  /-- The factors, other than `L(n + 2)⟨b⟩`, of a finite filtration of the power by shifted
+  simples, in any order: the states of the cube of resolutions of the regular fiber, with
+  their powers filtered by simples (Lemma X:11.4, X 6976–6980, 7064–7066). -/
+  powerFactors : ℕ → Multiset (ShiftLabel ι)
+  power_filtration : ∀ n, ∃ e, SimpleFiltration L false
+    ((simple (n + 2), 0, 0) ::ₘ powerFactors n) e (A.yoneda (power n))
+  /-- The other factors have "widths at most `n`" (X 7129): they are shifts of other simples,
+  and once the simples of width at most `n` are built, each of them, placed, is built from
+  the base modules with the shift of its degree. -/
+  factor_small : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
+    ∀ x ∈ powerFactors n, x.1 ≠ simple (n + 2) ∧
+      Series base x.deg (G.vacuum.transfer place (shiftedSimple L x))
 
 variable {G}
+
+/-- **The composition series of the cone of Lemma X:11.4 in the tube** (X 7128–7129, "The
+triangle in the lemma has a cone with nonnegative lower bound and widths at most `n`"), from
+the filtration of the power and Proposition X:7.2(2). -/
+theorem TubeReduction.factor_series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
+    {L : ι → A.Obj} {base : ℤ → R.LeftModule → Prop} (S : A.SimpleLabels L)
+    (D : TubeReduction G place L base) (n : ℕ)
+    (hm : ∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (D.simple m))))) :
+    PlacedFiltration G place L base (D.proj n) (D.proj_closed n) (D.proj_deg n) := by
+  obtain ⟨e, F⟩ := D.power_filtration n
+  exact PlacedFiltration.of_stackFiltration S F (D.factor_small n hm)
+    (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
+      (D.proj_ne n))
 
 /-- **Lemma X:11.5, the induction on width** (X 7129–7135): "We can therefore induct on width,
 applying the construction to the smaller simples on the first side and to the inner power of
@@ -355,9 +362,203 @@ theorem TubeReduction.series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
         fun m hm => ih m (by omega)
       exact Series.fiber (placedMap G place (D.proj n) (D.proj_closed n) (D.proj_deg n))
         (Series.mono (show (0 : ℤ) ≤ 1 by omega) (D.power_series n hm))
-        (Series.mono (show (0 : ℤ) - 1 ≤ 0 by omega) (D.factor_series n hm
+        (Series.mono (show (0 : ℤ) - 1 ≤ 0 by omega) ((D.factor_series S n hm).series S
           (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
             (D.proj_ne n))))
+
+variable (T)
+
+/-- **One step of the kernel argument of Section X:11.5** (X 7236–7279), at level `s`. There
+is a map `f : M⟨2, -2⟩ → M'` ("Including the all-through term gives `f : l⟨2, -2⟩ → l`",
+X 7238) whose cone is built from the base modules with shifts at least `s - 1`: "It suffices
+to prove nonnegative support for this shifted cone […]. Its shift adds one to the combined
+degree of every resolution" (X 7277–7278). -/
+def PassStep (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M M' : R.LeftModule) : Prop :=
+  ∃ (shifted : R.LeftModule) (f : shifted.Hom M'), TestedShift T M shifted 2 (-2) ∧
+    Series base (s - 1) (LeftModule.cone f)
+
+variable {T}
+
+/-- **The exact segment** (X 7268–7274): a tested class of `M` of `δ < s` is not in the kernel
+of `f`. -/
+theorem PassStep.raise {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M M' : R.LeftModule}
+    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (P : PassStep T base s M M') {h q : ℤ}
+    (hne : (barTensor T M).Hdeg h q ≠ ⊥) (hn : h + q < s) :
+    (barTensor T M').Hdeg (h + 2) (q - 2) ≠ ⊥ := by
+  obtain ⟨shifted, f, hshift, hser⟩ := P
+  rw [sub_eq_add_neg]
+  exact barMap_Hdeg_ne_bot T f ((hser.cohGE T hb).Hdeg_eq_bot (by omega)) (hshift h q hne)
+
+/-- The rows of the table of X 7449–7453: the closures left by a last switch at `H` or `I`
+(X 7302–7305). -/
+inductive Closures
+  /-- `(L_I, U_I)`. -/
+  | lowerI_upperI
+  /-- `(L_H, U_H)`. -/
+  | lowerH_upperH
+  /-- `(L_I, middle hoop, U_H)`. -/
+  | lowerI_hoop_upperH
+
+namespace Closures
+
+/-- The column "curl": "the cap acquires a positive curl of shift `δ = -1`" (X 7300–7301). -/
+def curl : Closures → ℤ := fun _ => -1
+
+/-- The column `P`: "`L_H` has bound zero and `L_I` has bound `-1`" (X 7359–7360). -/
+def lower : Closures → ℤ
+  | lowerI_upperI => -1
+  | lowerH_upperH => 0
+  | lowerI_hoop_upperH => -1
+
+/-- The column "hoop": "one negative twist relative to the torus framing, contributing `+1` to
+`δ`" (X 7329–7330). -/
+def hoop : Closures → ℤ
+  | lowerI_hoop_upperH => 1
+  | _ => 0
+
+/-- The column `Q` is `+∞`: every term of the closure `U_I` contains an exceptional core
+(X 7401–7402, 7431–7432); `U_H` has bound zero (X 7419–7420, 7445). -/
+def cored : Closures → Bool
+  | lowerI_upperI => true
+  | _ => false
+
+/-- The shift of a row outside the tube of `Q`: curl, `P` and hoop. -/
+def outside (r : Closures) : ℤ := r.curl + r.lower + r.hoop
+
+/-- The column "total" (X 7449–7453): with the `+1` of the cone and the bound zero of `U_H`,
+every row is cored or has total zero. -/
+theorem total (r : Closures) : r.cored = true ∨ 1 + r.outside + 0 = 0 := by
+  cases r <;> decide
+
+end Closures
+
+variable (G)
+
+/-- **The closure on `Q` in one row of the table**, reduced by Lemma X:11.5 (X 7075–7082,
+used at X 7401–7402 and 7419–7420). `A` is the category of the filling tube, reflected, with
+its simples, and `place` its placement in the lifted exterior with the closures on `P`, the
+hoop and every other label fixed. The elementary systems that generate the closure are base
+modules with the shift `s` of the row outside the tube; when every term contains an
+exceptional core they are base modules of every shift. -/
+structure TubeClosure (base : ℤ → R.LeftModule → Prop) (s : ℤ) (cored : Bool) where
+  /-- The category of the tube. -/
+  A : DGCat k
+  /-- The index of its simples. -/
+  ι : Type
+  /-- The simples. -/
+  L : ι → A.Obj
+  /-- Proposition X:7.2(2) for the tube. -/
+  simples : A.SimpleLabels L
+  /-- The placement of the tube. -/
+  place : A.DGFunctor G.C
+  /-- Lemma X:11.5 at this placement. -/
+  reduction : TubeReduction G place L
+    (fun n M => (cored = true → ∀ m, base m M) ∧ (cored = false → base (n + s) M))
+  /-- The width of the closure. -/
+  width : ℕ
+
+variable {G}
+
+/-- The test of the closure. -/
+def TubeClosure.term {base : ℤ → R.LeftModule → Prop} {s : ℤ} {cored : Bool}
+    (c : TubeClosure G base s cored) : R.LeftModule :=
+  vacuumHom G.vacuum (c.place.obj (c.L (c.reduction.simple c.width)))
+
+/-- **Lemma X:11.5 in a row of the table**: the closure is built from the base modules with
+the shift of the row, and with every shift when the row is cored. -/
+theorem TubeClosure.series {base : ℤ → R.LeftModule → Prop} {s : ℤ} {cored : Bool}
+    (c : TubeClosure G base s cored) {n : ℤ} (hn : cored = true ∨ n ≤ s) :
+    Series base n c.term := by
+  have h := c.reduction.series c.simples c.width
+  rcases hn with hc | hn
+  · have h' := h.translate n fun m M hM => Series.base (hM.1 hc (m + n))
+    rwa [zero_add] at h'
+  · cases cored with
+    | true =>
+      have h' := h.translate n fun m M hM => Series.base (hM.1 rfl (m + n))
+      rwa [zero_add] at h'
+    | false =>
+      have h' := h.translate s fun m M hM => Series.base (hM.2 rfl)
+      rw [zero_add] at h'
+      exact h'.mono hn
+
+variable (G T)
+
+/-- The terms of the cone filtered by the last switch (X 7279–7281, 7286–7289, 7449–7455):
+a base module with its shift (the switches at `A` and `B₀`, "The width-zero reductions
+apply"), or the closure on `Q` of a row of the table, at a level at most the shift of the
+row outside the tube unless the row is cored. -/
+def tableBase (base : ℤ → R.LeftModule → Prop) (s n : ℤ) (M : R.LeftModule) : Prop :=
+  base n M ∨ ∃ (r : Closures) (c : TubeClosure G base (s + r.outside) r.cored),
+    c.term = M ∧ (r.cored = true ∨ n ≤ s + r.outside)
+
+/-- **The test for the pair of generators** (X 7448–7455), at level `s`: the map
+`f : M⟨2, -2⟩ → M'` of the four half twists, with its cone filtered by the last switch into
+the terms of `tableBase`. -/
+def PassTable (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M M' : R.LeftModule) : Prop :=
+  ∃ (shifted : R.LeftModule) (f : shifted.Hom M'), TestedShift T M shifted 2 (-2) ∧
+    Series (tableBase G base s) (s - 1) (LeftModule.cone f)
+
+variable {G T}
+
+/-- **"every elementary term of the shifted cone now either has nonnegative shift or contains
+an exceptional core"** (X 7454–7455): the table gives the step of the kernel argument. The
+closures on `Q` are reduced by Lemma X:11.5 (`TubeReduction.series`), which uses Proposition
+X:7.2(2) for the tube. -/
+theorem PassTable.passStep {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M M' : R.LeftModule}
+    (P : PassTable G T base s M M') : PassStep T base s M M' := by
+  obtain ⟨shifted, f, hshift, hser⟩ := P
+  refine ⟨shifted, f, hshift, hser.bind fun n M hM => ?_⟩
+  rcases hM with hM | ⟨r, c, rfl, hn⟩
+  · exact .base hM
+  · exact c.series hn
+
+variable (G T)
+
+/-- **A pass on the other page** (X 7456–7468). A family of modules `test x`, closed under
+the changes of lift, bounded above in `h` uniformly (Lemma X:11.3), each with the table of
+its pass at level `s`: "Fix an elementary output `E` of the first shifted cone, with its
+shift. Resolve the second pass while keeping `E` in place." -/
+def PassFamily (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M : R.LeftModule) : Prop :=
+  ∃ (X : Type) (test : X → R.LeftModule) (x₀ : X) (upper : ℤ), test x₀ = M ∧
+    (∀ x, (barTensor T (test x)).CohHLE upper) ∧
+    ∀ x, ∃ x', PassTable G T base s (test x) (test x')
+
+variable {G T}
+
+/-- **The kernel argument for the second pass** (X 7262–7267, 7463–7467): "every nonzero
+class eventually has a last nonzero iterate". A module with a pass at level `s` is tested in
+`δ ≥ s`. -/
+theorem PassFamily.cohGE {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M : R.LeftModule}
+    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (F : PassFamily G T base s M) :
+    (barTensor T M).CohGE s := by
+  obtain ⟨X, test, x₀, upper, rfl, bounded, step⟩ := F
+  have key : ∀ N : ℕ, ∀ (x : X) (h q : ℤ), h + q < s → upper - h < 2 * N →
+      (barTensor T (test x)).Hdeg h q = ⊥ := by
+    intro N
+    induction N with
+    | zero => intro x h q _ hN; exact bounded x h q (by omega)
+    | succ N ih =>
+      intro x h q hn hN
+      by_contra hne
+      obtain ⟨x', hx'⟩ := step x
+      exact hx'.passStep.raise hb hne hn (ih x' (h + 2) (q - 2) (by omega) (by omega))
+  exact fun m hm => iSup_eq_bot.mpr fun h =>
+    key ((upper - h).toNat + 1) x₀ h (m - h) (by omega) (by omega)
+
+variable (G T)
+
+/-- The base modules of the first pass: an elementary term with its shift, or an elementary
+output of the first cone together with the pass on the other page (X 7456–7468). -/
+def twoPassBase (elementary : ℤ → R.LeftModule → Prop) (n : ℤ) (M : R.LeftModule) : Prop :=
+  elementary n M ∨ PassFamily G T elementary n M
+
+variable {G T}
+
+theorem twoPassBase.cohGE {elementary : ℤ → R.LeftModule → Prop}
+    (hb : ∀ n M, elementary n M → (barTensor T M).CohGE n) (n : ℤ) (M : R.LeftModule)
+    (hM : twoPassBase G T elementary n M) : (barTensor T M).CohGE n :=
+  hM.elim (hb n M) fun F => F.cohGE hb
 
 variable (G T)
 
@@ -390,9 +591,17 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   proj_ne : (P.Hom (stack gPos μPos) (L ν)).cls proj proj_closed ≠ 0
   /-- The test of the placement of `g⟨d, -d⟩` is the test of the lift `a`, shifted. -/
   source : TestedShift T (G.test a.val) (vacuumHom G.vacuum (place.obj (L ν))) d (-d)
-  /-- "The cone has nonnegative perverse degrees and only factors of smaller width"
-  (X 7558–7559). -/
-  proj_series : HasCompositionSeries G place L (SmallerFactor G T l) proj proj_closed proj_deg 0
+  /-- The factors, other than `g⟨d, -d⟩`, of a finite filtration of the positive stack by
+  shifted simples, in any order: the states of the cube of resolutions, with their powers
+  filtered by simples (Lemma X:11.4, X 6976–6980, 7064–7066). -/
+  posFactors : Multiset (ShiftLabel ι)
+  pos_filtration : ∃ e, SimpleFiltration L false ((ν, 0, 0) ::ₘ posFactors) e
+    (P.yoneda (stack gPos μPos))
+  /-- "The cone has […] only factors of smaller width" (X 7558–7559): the other factors are
+  shifts of other simples, and each of them, placed, is a test of smaller intersection with
+  the shift of its degree. -/
+  pos_small : ∀ x ∈ posFactors, x.1 ≠ ν ∧
+    Series (SmallerFactor G T l) x.deg (G.vacuum.transfer place (shiftedSimple L x))
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
   gNeg : γ
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
@@ -408,10 +617,16 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   incl : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).V
   incl_closed : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).d incl = 0
   incl_deg : incl ∈ (P.Hom (stack gThr μThr) (stack gNeg μNeg)).deg 0 0
-  /-- "The switched cube filters this fiber by shifts of smaller-intersection states, so both
-  cohomologies have only smaller-intersection factors." (X 7563–7565.) -/
-  incl_series :
-    HasCompositionSeries G place L (SmallerFactor G T l) incl incl_closed incl_deg (-1)
+  /-- "The switched cube filters this fiber by shifts of smaller-intersection states"
+  (X 7563–7564): the factors of a finite filtration of the fiber by shifted simples, in any
+  order. -/
+  negFactors : Multiset (ShiftLabel ι)
+  neg_filtration : ∃ e, SimpleFiltration L false negFactors e
+    (LeftModule.cone ((P.yoneda (stack gThr μThr)).ofElement (stack gNeg μNeg) incl incl_closed
+      incl_deg))
+  /-- Each factor, placed, is a test of smaller intersection with the shift of its degree. -/
+  neg_small : ∀ x ∈ negFactors,
+    Series (SmallerFactor G T l) x.deg (G.vacuum.transfer place (shiftedSimple L x))
   /-- The lift of the fixed target (X 7570–7572). -/
   tgt : target.Relift
   /-- The test of the target is the test of `g'⟨-d', d'⟩`, shifted back. -/
@@ -419,6 +634,27 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
     TestedShift T (vacuumHom G.vacuum (place.obj (stack gThr μThr))) (G.test tgt.val) d' (-d')
 
 variable {G T}
+
+/-- **"The cone has nonnegative perverse degrees and only factors of smaller width"**
+(X 7558–7559): the composition series of the cone of the map of Lemma X:11.4, from the
+filtration of the positive stack, Proposition X:7.2(2) and Proposition X:7.3. -/
+theorem CrossingStep.proj_series {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} (E : P.ExactStacking L stack) {l target : G.Label} {a : l.Relift}
+    {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    PlacedFiltration G c.place L (SmallerFactor G T l) c.proj c.proj_closed c.proj_deg := by
+  obtain ⟨e, F⟩ := c.pos_filtration
+  exact PlacedFiltration.of_stackFiltration E.simples F c.pos_small
+    (E.cone_stack_to_simple_cohGE c.gPos c.μPos c.proj c.proj_closed c.proj_deg c.proj_ne)
+
+/-- **"so both cohomologies have only smaller-intersection factors"** (X 7564–7565): the
+composition series of the fiber of the projection of the negative stack, from its filtration
+by the switched states and Proposition X:7.2(2). -/
+theorem CrossingStep.incl_series {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} (S : P.SimpleLabels L) {l target : G.Label} {a : l.Relift}
+    {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    PlacedFiltration G c.place L (SmallerFactor G T l) c.incl c.incl_closed c.incl_deg := by
+  obtain ⟨e, F⟩ := c.neg_filtration
+  exact PlacedFiltration.of_simpleFiltration S F c.neg_small
 
 /-- **The two long exact sequences and the isotopy** (X 7576–7583): for `h + q < 0`,
 `H^{h,q} D(g) ↪ H^{h+d,q-d} D(S) ≃ H^{h+d,q-d} D(S') ↪ H^{h+d+d',q-d-d'} D(g')`. The bounds on
@@ -430,10 +666,10 @@ theorem CrossingStep.transfer {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
     (ih : ∀ n M, SmallerFactor G T l n M → (barTensor T M).CohGE n) {h q : ℤ}
     (hn : h + q < 0) (hne : (barTensor T (G.test a.val)).Hdeg h q ≠ ⊥) :
     (barTensor T (G.test c.tgt.val)).Hdeg (h + c.d + c.d') (q - c.d - c.d') ≠ ⊥ := by
-  have hc1 := (c.proj_series (E.cone_stack_to_simple_cohGE c.gPos c.μPos c.proj c.proj_closed
-    c.proj_deg c.proj_ne)).cohGE T ih
-  have hc2 := (c.incl_series (E.cone_stack_stack_cohGE c.gThr c.gNeg c.μThr c.μNeg c.incl
-    c.incl_closed c.incl_deg)).cohGE T ih
+  have hc1 := ((c.proj_series E).series E.simples (E.cone_stack_to_simple_cohGE c.gPos c.μPos
+    c.proj c.proj_closed c.proj_deg c.proj_ne)).cohGE T ih
+  have hc2 := ((c.incl_series E.simples).series E.simples (E.cone_stack_stack_cohGE c.gThr c.gNeg
+    c.μThr c.μNeg c.incl c.incl_closed c.incl_deg)).cohGE T ih
   have h2 := barMap_Hdeg_ne_bot T _ (hc1.Hdeg_eq_bot (by omega)) (c.source h q hne)
   have h4 := barMap_Hdeg_ne_bot T _ (hc2.Hdeg_eq_bot (by omega)) (c.isotopy _ _ h2)
   have h5 := c.through _ _ h4
@@ -455,8 +691,11 @@ structure SupportInputs where
   elementary : ℤ → R.LeftModule → Prop
   /-- **Lemma X:11.3(1)** (X 6906–6911). -/
   elementary_bound : ∀ n M, elementary n M → (barTensor T M).CohGE n
-  /-- Section X:11.5: the shifted cone of a pass. -/
-  pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → PassCone G T elementary l
+  /-- **Section X:11.5**: for every lift, the table of the pass (X 7448–7455), over the
+  elementary terms and, when the other page carries a pass too, the elementary outputs with
+  that pass (X 7456–7468). -/
+  pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → ∀ a : l.Relift,
+    ∃ a' : l.Relift, PassTable G T (twoPassBase G T elementary) 0 (G.test a.val) (G.test a'.val)
   /-- The category of the four-holed page, reflected. -/
   page : DGCat k
   /-- The index of the simples of the page. -/
@@ -483,7 +722,10 @@ def SupportInputs.intersectionSupport (I : SupportInputs G T) :
     IntersectionSupport G.nodeInt (G.testedSupport T) where
   upper l := (I.upperBound l).upper
   bounded l _ _ hs := (I.upperBound l).le hs
-  small l h1 h2 _ _ hs hn := (I.pass l h1 h2).raise I.elementary_bound hs hn
+  small l h1 h2 _ _ hs hn := by
+    obtain ⟨a, ha⟩ := hs
+    obtain ⟨a', ht⟩ := I.pass l h1 h2 a
+    exact ⟨a', ht.passStep.raise (twoPassBase.cohGE I.elementary_bound) ha (by omega)⟩
   large l hl ih := ⟨I.target l hl, fun h q hs hn n => by
     obtain ⟨a, ha⟩ := hs
     have c := I.crossing l hl a (n - h)
