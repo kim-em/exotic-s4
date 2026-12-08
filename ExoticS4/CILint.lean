@@ -1890,6 +1890,7 @@ import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
+import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
 import ExoticS4.Paper.Manifold.SatelliteStrictSelfLegs
 import ExoticS4.Paper.Manifold.SatelliteThreeCollarTargets
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
