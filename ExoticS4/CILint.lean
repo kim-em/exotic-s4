@@ -1837,7 +1837,9 @@ import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
 import ExoticS4.Paper.Manifold.SatelliteSectorCollapse
+import ExoticS4.Paper.Manifold.SatelliteSectorMarkedCollar
 import ExoticS4.Paper.Manifold.SatelliteSectorPlane
+import ExoticS4.Paper.Manifold.SatelliteSectorSignedBand
 import ExoticS4.Paper.Manifold.SatelliteSectorSlitLimit
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffBankImages
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffCollars

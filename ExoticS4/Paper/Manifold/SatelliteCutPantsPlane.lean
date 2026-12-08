@@ -218,6 +218,20 @@ def logarithmicCylinder (b : Bool) (x : ℝ × ℝ) : Cyl :=
 theorem logarithmicCylinder_continuous (b : Bool) : Continuous (logarithmicCylinder b) :=
   (cylinderPlane b).symm.continuous.comp (sector_cont.subtype_mk _)
 
+/-- The native angular and axial coordinates of both logarithmic sector charts. -/
+theorem logarithmicCylinder_angle (b : Bool) (x : ℝ × ℝ) :
+    (logarithmicCylinder b x).1 = markedAngle b (Circle.exp (aperture*x.1)) := by
+  apply congrArg (markedAngle b)
+  apply Subtype.ext
+  change sectorMap x / (‖sectorMap x‖ : ℂ) = _
+  rw [sector_norm, sectorMap]
+  exact mul_div_cancel_left₀ _ (by exact_mod_cast (Real.exp_pos (reach*x.2)).ne')
+
+theorem logarithmicCylinder_height (b : Bool) (x : ℝ × ℝ) :
+    (logarithmicCylinder b x).2.val = 2*(Real.exp (reach*x.2)-1)/(Real.exp (reach*x.2)+1) := by
+  change 2*(‖sectorMap x‖-1)/(‖sectorMap x‖+1) = _
+  rw [sector_norm]
+
 theorem logarithmicCylinder_injOn (b : Bool) : InjOn (logarithmicCylinder b) (closedBall 0 (6/5)) := by
   intro x hx y hy he
   have h := (cylinderPlane b).symm.injective he
