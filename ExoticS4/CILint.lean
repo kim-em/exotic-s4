@@ -316,6 +316,7 @@ import ExoticS4.Lib.Gl2.Matching
 import ExoticS4.Lib.Gl2.OrbitGenus
 import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
+import ExoticS4.Lib.Gl2.Tangle.ArcBend
 import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
 import ExoticS4.Lib.Gl2.Tangle.ClosedCup
@@ -345,6 +346,7 @@ import ExoticS4.Lib.Gl2.Tangle.LeeStates
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
 import ExoticS4.Lib.Gl2.Tangle.MatchingBend
+import ExoticS4.Lib.Gl2.Tangle.MatchingBendHomology
 import ExoticS4.Lib.Gl2.Tangle.MatchingDG
 import ExoticS4.Lib.Gl2.Tangle.MatchingDecoder
 import ExoticS4.Lib.Gl2.Tangle.MatchingFibre

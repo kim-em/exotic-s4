@@ -25,8 +25,17 @@ specialization, without a field or transcendence assumption.
 `ReducedBend.lean` proves exact preservation and reflection of the homogeneous
 T relation, including its degree-four source. `reducedBendHomEquiv` identifies
 the actual reduced matching Hom with the actual reduced vacuum-to-rounded Hom,
-with quantum shift `−|E|`. The quantum direct sum, homology comparison and the
-adapter for the chosen diagram of a geometric rounded link remain to be assembled.
+with quantum shift `−|E|`. `MatchingBendHomology.lean` assembles all quantum degrees, proves the exact
+inclusion labels, and constructs a bijective bigraded chain map. Its inverse
+identifies every homogeneous homology part. Composing with `homInv` gives the
+existing arc Hom, rather than introducing another disk model.
+
+`ArcBend.lean` supplies `Gl2DiskTheory.arcBendToDiagram` and its exact grading
+formula on the constructed `Gl2DiskTheory.arc`. `FunctorialGl2Theory.ofArcBend`
+and `ofArcBend_grade` apply them to the signed movie extension; the constructed
+rounding shift is `−m` on `Matching m`. Their remaining premise identifies the
+chosen rounded-link diagram with the flat relative matching. No geometric
+realization or signed movie comparison is asserted by this adapter.
 No new admission or paper discrepancy is introduced; the reference is F
 lines 1198–1200, 1201–1211 and 1229–1231.
 
