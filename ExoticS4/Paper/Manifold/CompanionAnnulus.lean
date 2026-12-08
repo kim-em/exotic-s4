@@ -32,7 +32,7 @@ def cliffordPoint : C(Circle × Circle, CompanionSphere) :=
     unfold scaledPair
     fun_prop⟩
 
-private theorem cliffordPoint_embedding : IsEmbedding cliffordPoint :=
+theorem cliffordPoint_embedding : IsEmbedding cliffordPoint :=
   cliffordPoint.continuous.isClosedEmbedding (fun x y he ↦ by
     have h := congrArg Subtype.val he
     change scaledPair x = scaledPair y at h

@@ -1621,6 +1621,7 @@ import ExoticS4.Paper.Manifold.CollaredEndEuler
 import ExoticS4.Paper.Manifold.CompactBarCompletion
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
+import ExoticS4.Paper.Manifold.CompanionCliffordCollar
 import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.CoreWinding
