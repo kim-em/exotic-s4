@@ -760,6 +760,7 @@ import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
+import ExoticS4.Lib.Homological.TensorEndHomotopy
 import ExoticS4.Lib.Homological.TensorEndNilpotence
 import ExoticS4.Lib.Homological.UpperBound
 import ExoticS4.Lib.HomotopySphere.AugmentedComplex.Basic
