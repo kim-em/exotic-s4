@@ -328,3 +328,9 @@ both fail, for every choice of bars; or (ii) skein classes of tori `S¹ × γ` i
 determined by the free homotopy class of `γ` in `O` even after localization, at a loop that
 bounds a disk. Statement (ii) is what a correct proof must contain somewhere, and it is a
 statement in which the bars do not occur.
+
+**Follow-up (run `fable-empty-filling`).** The test is examined in
+[X-empty-filling-of-O](X-empty-filling-of-O.md). Outcome: (i) does not happen inside the
+paper's framework, because the regular-module case of Theorem X:11.1 needs only the absolute
+lower bounds of Sections 7 and 9; (ii) is the expected behaviour, and the null-homotopy of
+`[u³, p]` gives no lasagna relation. The test does not probe the relative page estimate.

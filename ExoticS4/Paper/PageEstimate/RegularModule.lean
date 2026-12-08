@@ -32,6 +32,12 @@ For a `τ` that is invertible on cohomology the test needs no estimate at all:
 the ordinary localization, the question "does the empty filling of `O` vanish there".
 `unit_act_emptyFilling_ne_zero` is the resulting commitment of Theorem X:11.1.
 
+`emptyFilling_ne_zero_of_test` shows that the nonvanishing of the empty filling does not
+depend on the hypothesis `hreg` on the regular module: one nonnegative test module with a
+nonzero class of `H_δ^0` suffices. See `blueprint/spikes/X-empty-filling-of-O.md` for why the
+regular-module case of the theorem is the formal one, and for what the test of (∗) by
+`[u³, p]` can and cannot decide.
+
 Nothing here asserts (∗) outright: `PageEstimate M` is a hypothesis.
 -/
 
@@ -126,5 +132,17 @@ theorem unit_act_emptyFilling_ne_zero (hfree : P.RegularFreeness)
       (P.omit3o.restrictLeft S.Kmod).actL P.pt3o P.pt3o τ P.kO3 :=
   fun hkill => P.emptyFilling_ne_zero hfree hne
     (P.emptyFilling_primitive_of_unit τ σ hσ hσdeg hinv hkill)
+
+/-- **The empty filling of `O` is nonzero as soon as one test module has a nonzero class.**
+Theorem X:11.1 gives this with no hypothesis on the regular module of `R'_o`: if some right
+`R'_o`-module supported in `δ ≥ 0` has a nonzero class of `H_δ^0` at the base object, then
+`k_O` is not a coboundary in `K_O(e)_o`. In the paper such a module is the polygon module
+restricted to `R'_o`, with the class of its vacuum (Theorem X:10.6, X l.6353–6358); the proof
+of Theorem X:13.1 (X l.8136–8152) uses the estimate only on modules of this kind. -/
+theorem emptyFilling_ne_zero_of_test (N : P.R3o.RightModule) (hN : N.CohGE 0)
+    (ξ : (N.obj P.pt3o).H) (hξ : ξ ∈ (N.obj P.pt3o).Hδ 0) (hne : ξ ≠ 0) :
+    ¬ ∃ w, ((P.omit3o.restrictLeft S.Kmod).obj P.pt3o).d w = P.kO3 :=
+  (P.omit3o.restrictLeft S.Kmod).not_primitive_of_cofiber_bound P.pt3o P.kO3 P.kO3_closed
+    P.kO3_deg P.thm_11_1.2 N hN ξ hξ hne
 
 end ExoticS4.PageEstimate

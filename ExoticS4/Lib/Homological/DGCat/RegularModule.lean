@@ -22,6 +22,11 @@ No hypothesis on `L` other than the cofibre bound is used.
 
 `LeftModule.exists_primitive_of_unit_act` records the elementary companion: an endomorphism
 that is invertible on cohomology cannot kill a nonzero class.
+
+`LeftModule.not_primitive_of_cofiber_bound` removes the hypothesis on the regular module from
+the nonvanishing of `x`: any right module in `δ ≥ 0` with one nonzero class of `H_δ^0` at `a`
+will do, because pairing with a coboundary is zero on cohomology
+(`barPairWith_mapH_eq_zero_of_primitive`).
 -/
 
 @[expose] public section
@@ -68,5 +73,35 @@ theorem LeftModule.exists_primitive_of_unit_act (L : C.LeftModule) (a : C.Obj)
   rw [map_sub, L.d_actL, L.d_actL, hσ, hx, hz, hv, (C.Hom a a).sgn_deg 0 0 _ hσdeg,
     L.actL_actL]
   simp [L.id_actL]
+
+/-- **Pairing with a coboundary is zero on cohomology.** If the closed element `x ∈ L c` is a
+coboundary, then `m ↦ m ⊗ x` induces the zero map `H (M c) → H (M ⊗^L_C L)`, for every right
+module `M`. So one nonzero class in the image of the pairing shows that `x` is not a
+coboundary. -/
+theorem barPairWith_mapH_eq_zero_of_primitive (M : C.RightModule) (L : C.LeftModule)
+    (c : C.Obj) (x : (L.obj c).V) (hx : (L.obj c).d x = 0) (hdeg : x ∈ (L.obj c).deg 0 0)
+    (h : ∃ w, (L.obj c).d w = x) (ξ : (M.obj c).H) :
+    (barPairWith M L c x hx hdeg).mapH ξ = 0 := by
+  obtain ⟨w, hw⟩ := h
+  obtain ⟨m, hm, rfl⟩ := GComplex.exists_cls ξ
+  rw [GComplex.Hom.mapH_cls, GComplex.cls_eq_zero_iff_exists]
+  refine ⟨(barPair M L c).f ((M.obj c).sgn m ⊗ₜ[k] w), ?_⟩
+  have e : ((M.obj c).tensor (L.obj c)).d ((M.obj c).sgn m ⊗ₜ[k] w) =
+      (m ⊗ₜ[k] x : (M.obj c).V ⊗[k] (L.obj c).V) := by
+    rw [GComplex.tensor_d_tmul, GComplex.d_sgn, hm, map_zero, neg_zero,
+      TensorProduct.zero_tmul, zero_add, GComplex.sgn_sgn, hw]
+  exact ((barPair M L c).comm_apply _).symm.trans (congrArg (barPair M L c).f e)
+
+/-- **The cofibre estimate detects that `x` is not a coboundary, with no hypothesis on the
+regular module.** If the cofibre of `Hom(a, -) → L`, `f ↦ f • x`, has relative bound zero and
+some right module supported in `δ ≥ 0` has a nonzero class of `H_δ^0` at `a`, then `x` is not
+a coboundary in `L a`. -/
+theorem LeftModule.not_primitive_of_cofiber_bound (L : C.LeftModule) (a : C.Obj)
+    (x : (L.obj a).V) (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0)
+    (hcof : (LeftModule.cone (L.ofElement a x hx hdeg)).HasRelativeBound 0)
+    (N : C.RightModule) (hN : N.CohGE 0) (ξ : (N.obj a).H) (hξ : ξ ∈ (N.obj a).Hδ 0)
+    (hne : ξ ≠ 0) : ¬ ∃ w, (L.obj a).d w = x := fun h =>
+  hne (L.pair_injective_of_cofiber_bound a x hx hdeg hcof N hN ξ hξ
+    (barPairWith_mapH_eq_zero_of_primitive N L a x hx hdeg h ξ))
 
 end ExoticS4.DGCat
