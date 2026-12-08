@@ -46,7 +46,8 @@ theorem cliffordPoint_knot (p : ℕ) (hp : Odd p) (z : Circle) :
     cliffordPoint (z ^ (2 : ℕ), z ^ p) = companionKnot p hp z :=
   Subtype.ext (by simp [companionKnot, cliffordPoint, scaledPair, -complexProdToEuclideanFour_apply])
 
-private def slopeChange (p : ℕ) (hp : Odd p) : Circle × Circle ≃ₜ Circle × Circle :=
+/-- Oriented fiber and transverse coordinates on the companion splitting torus. -/
+def companionSlopeChange (p : ℕ) (hp : Odd p) : Circle × Circle ≃ₜ Circle × Circle :=
   torusGluing 2 p (-(p / 2 : ℕ) : ℤ) 1 (by
     obtain ⟨m, rfl⟩ := hp
     have hm : (2 * m + 1) / 2 = m := by omega
@@ -54,19 +55,24 @@ private def slopeChange (p : ℕ) (hp : Odd p) : Circle × Circle ≃ₜ Circle 
     push_cast
     ring)
 
-private theorem slopeChange_one (p : ℕ) (hp : Odd p) (z : Circle) :
-    slopeChange p hp (z, 1) = (z ^ (2 : ℕ), z ^ p) := by
-  simp [slopeChange]
+theorem companionSlopeChange_one (p : ℕ) (hp : Odd p) (z : Circle) :
+    companionSlopeChange p hp (z, 1) = (z ^ (2 : ℕ), z ^ p) := by
+  simp [companionSlopeChange]
+
+theorem companionSlopeChange_apply (p : ℕ) (hp : Odd p) (z v : Circle) :
+    companionSlopeChange p hp (z, v) =
+      (z ^ (2 : ℕ) * v⁻¹, z ^ p * v ^ (-(p / 2 : ℕ) : ℤ)) := by
+  simp [companionSlopeChange]
 
 /-- The fiber coordinate ranges over the circle, the transverse coordinate over the
 circle punctured at 1. The removed fiber is the geometric knot itself. -/
 abbrev CompanionAnnulus := Circle × {v : Circle // v ≠ 1}
 
 private def annulusIn (p : ℕ) (hp : Odd p) (x : CompanionAnnulus) : CompanionSphere :=
-  cliffordPoint (slopeChange p hp (x.1, x.2.val))
+  cliffordPoint (companionSlopeChange p hp (x.1, x.2.val))
 
 private theorem annulusIn_embedding (p : ℕ) (hp : Odd p) : IsEmbedding (annulusIn p hp) :=
-  cliffordPoint_embedding.comp ((slopeChange p hp).isEmbedding.comp
+  cliffordPoint_embedding.comp ((companionSlopeChange p hp).isEmbedding.comp
     (IsEmbedding.id.prodMap (IsEmbedding.subtypeVal (p := fun v : Circle ↦ v ≠ 1))))
 
 private theorem annulusIn_range (p : ℕ) (hp : Odd p) :
@@ -76,14 +82,14 @@ private theorem annulusIn_range (p : ℕ) (hp : Odd p) :
   · rintro ⟨⟨z, v⟩, rfl⟩
     refine ⟨⟨_, rfl⟩, ?_⟩
     rintro ⟨w, hw⟩
-    rw [← cliffordPoint_knot, ← slopeChange_one p hp] at hw
+    rw [← cliffordPoint_knot, ← companionSlopeChange_one p hp] at hw
     exact v.property (congrArg Prod.snd
-      ((slopeChange p hp).injective (cliffordPoint_embedding.injective hw))).symm
+      ((companionSlopeChange p hp).injective (cliffordPoint_embedding.injective hw))).symm
   · rintro ⟨⟨q, rfl⟩, h⟩
-    obtain ⟨⟨z, v⟩, rfl⟩ := (slopeChange p hp).surjective q
+    obtain ⟨⟨z, v⟩, rfl⟩ := (companionSlopeChange p hp).surjective q
     refine ⟨⟨z, ⟨v, ?_⟩⟩, rfl⟩
     rintro rfl
-    exact h ⟨z, by rw [slopeChange_one, cliffordPoint_knot]⟩
+    exact h ⟨z, by rw [companionSlopeChange_one, cliffordPoint_knot]⟩
 
 /-- The actual Clifford torus minus T(2,p) is an open annulus (X l.980–989). -/
 def companionAnnulusChart (p : ℕ) (hp : Odd p) :
@@ -95,7 +101,7 @@ respectively twice and p times. The second coordinate of the annulus sets the ph
 theorem companionAnnulusChart_fiber (p : ℕ) (hp : Odd p) (v : {v : Circle // v ≠ 1})
     (z : Circle) : (companionAnnulusChart p hp (z, v) : CompanionSphere) =
       cliffordPoint (z ^ (2 : ℕ) * v.val⁻¹, z ^ p * v.val ^ (-(p / 2 : ℕ) : ℤ)) := by
-  change cliffordPoint (slopeChange p hp (z, v.val)) = _
-  simp [slopeChange]
+  change cliffordPoint (companionSlopeChange p hp (z, v.val)) = _
+  rw [companionSlopeChange_apply]
 
 end ExoticS4.KnotBar.Satellite
