@@ -131,7 +131,7 @@ intertwining the restricted comultiplication $(\mathrm{id}\otimes \mathrm{restri
 with $\mathrm{id}_{k[T]}\otimes\Delta_N$.
 
 This proves both descent ingredients **unconditionally in Lean**:
-1. `B.forgetGrading_cofree_iso` identifies the restriction of the cofree
+1. `B.forgetGradingCofreeIso` identifies the restriction of the cofree
    $B$-comodule on $U$ with the cofree $N$-comodule on $U\otimes k[T]$, so
    `B.forgetGrading_preserves_injective` shows restriction preserves all
    injectives.

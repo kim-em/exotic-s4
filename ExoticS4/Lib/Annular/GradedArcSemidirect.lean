@@ -746,7 +746,7 @@ theorem forgetGrading_cofree_coact_rhs_gen {U T N : Type}
       TensorProduct.tmul_add, map_add, map_add, hx, hy]
 
 /-- Polymorphic corestriction of a cofree comodule along a right-translation splitting. -/
-def corestrict_cofree_iso {C T N : Type} [CommRing C] [Bialgebra k C]
+def corestrictCofreeIso {C T N : Type} [CommRing C] [Bialgebra k C]
     [CommRing T] [Algebra k T] [CommRing N] [Bialgebra k N]
     (r : C →ₐc[k] N) (eC : C ≃ₐ[k] T ⊗[k] N)
     (hcomul : ∀ h : C,
@@ -785,16 +785,16 @@ theorem corestrict_injective_cofree {C T N : Type} [CommRing C] [Bialgebra k C]
         ((Algebra.TensorProduct.map (AlgHom.id k T) (Bialgebra.comulAlgHom k N)) (eC h)))
     (U : ModuleCat.{0} k) :
     Injective ((ComoduleCat.corestrict r.toCoalgHom).obj (ComoduleCat.cofree k C U)) :=
-  Injective.of_iso (corestrict_cofree_iso r eC hcomul U).symm
+  Injective.of_iso (corestrictCofreeIso r eC hcomul U).symm
     (@injective_cofree_of_injective k _ N _ _ _ _ (ModuleCat.of k (U ⊗[k] T))
       (moduleCat_injective_of_field _))
 
 /-- Restricting a cofree `B.coordinate`-comodule to the normal arc subgroup yields
 a cofree `PGL₂[[u]]`-comodule on `U ⊗ k[T]` (X 4345–4353). -/
-def GradedArcCoordinates.forgetGrading_cofree_iso (U : ModuleCat.{0} k) :
+def GradedArcCoordinates.forgetGradingCofreeIso (U : ModuleCat.{0} k) :
     B.forgetGrading.obj (ComoduleCat.cofree k B.coordinate U) ≅
       ComoduleCat.cofree k (ArcGroup.PGL2Arc k) (ModuleCat.of k (U ⊗[k] LaurentPolynomial k)) :=
-  corestrict_cofree_iso B.restrict.hom B.rightCoordEquiv
+  corestrictCofreeIso B.restrict.hom B.rightCoordEquiv
     (rightCoordEquiv_comul_restrict_apply B) U
 
 /-- Every cofree `B.coordinate`-comodule remains injective after restricting to
