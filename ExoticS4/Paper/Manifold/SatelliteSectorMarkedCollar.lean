@@ -202,4 +202,16 @@ theorem roundedSectorCollar_base (s : I) : roundedSectorCollar p hp n s (1,0) =
     endPantsOnBoundary p hp 0 (Or.inl rfl) (OneHoleContour.loop OneHoleContour.upperCut) := by
   simpa using roundedSectorCollar_perimeter p hp n s 0
 
+/-- Invariance of domain for a cylinder mapping into the physical boundary wherever the
+rounded pants charts and the marked external collar cover its image. -/
+theorem isOpenMap_of_mem_collar_or_pants (s : I) {f : Circle × ℝ → boundaryFaces p hp}
+    (hc : Continuous f) (hi : Function.Injective f) (h : ∀ x, f x ∈ (roundedSectorCollar p hp n s).target ∨
+      ∃ b, f x ∈ (roundedChart p hp n s b).source) : IsOpenMap f := by
+  intro U hU
+  apply isOpen_iff_mem_nhds.mpr
+  rintro _ ⟨x,hx,rfl⟩
+  rcases h x with he|⟨b,he⟩
+  · exact image_nhds (F:=CylModel) hc hi (roundedSectorCollar p hp n s).symm he hU hx rfl
+  · exact image_nhds (F:=ℂ) hc hi (roundedChart p hp n s b) he hU hx (by simp [CylModel])
+
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
