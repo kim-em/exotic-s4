@@ -1858,6 +1858,7 @@ import ExoticS4.Paper.Manifold.SatelliteInnerCorner
 import ExoticS4.Paper.Manifold.SatelliteInnerTransition
 import ExoticS4.Paper.Manifold.SatelliteInteriorComparison
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
 import ExoticS4.Paper.Manifold.SatelliteKnotCollar
