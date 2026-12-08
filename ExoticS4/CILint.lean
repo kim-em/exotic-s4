@@ -1732,6 +1732,7 @@ import ExoticS4.Paper.Manifold.OuterCableNodeOverlap
 import ExoticS4.Paper.Manifold.OuterCableNodePlacement
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCollarEuler
 import ExoticS4.Paper.Manifold.PantsCollarHeightEscape
 import ExoticS4.Paper.Manifold.PantsCuffAperture
 import ExoticS4.Paper.Manifold.PantsCuffChartTransport
@@ -1760,7 +1761,7 @@ import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
 import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.PrintedBarZeroThree
-import ExoticS4.Paper.Manifold.PrintedFourBarCore
+import ExoticS4.Paper.Manifold.PrintedFourBarHausdorff
 import ExoticS4.Paper.Manifold.ProductBarBasedCuffs
 import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
 import ExoticS4.Paper.Manifold.ProductBarCore
@@ -1813,6 +1814,7 @@ import ExoticS4.Paper.Manifold.SatelliteBarAtlas
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteBarMeridian
 import ExoticS4.Paper.Manifold.SatelliteBarVanKampen
+import ExoticS4.Paper.Manifold.SatelliteBoundaryEuler
 import ExoticS4.Paper.Manifold.SatelliteBoundaryReturn
 import ExoticS4.Paper.Manifold.SatelliteBoundarySurface
 import ExoticS4.Paper.Manifold.SatelliteCanonicalSelfLegs
