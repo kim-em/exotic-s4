@@ -1678,6 +1678,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
 import ExoticS4.Paper.Manifold.FourPlatCrossingCoverMarking
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
+import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
