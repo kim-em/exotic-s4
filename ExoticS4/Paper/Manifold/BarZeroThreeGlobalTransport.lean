@@ -128,6 +128,70 @@ private theorem markedMiddle_read (α : Path oBase (markedSeam (legParamBase 0))
         ← seamThree_regularFiber_tableOne p β]
       exact (seamThree_middleLeg_decomposition markedHeight β).symm.trans (seamThree_middleLeg_tableOne markedHeight β)
 
+/-- The late bar-03 transport uses only the seam-three marking. It applies
+unchanged to each first-side parametrization with the same marked second chart. -/
+theorem barZeroThree_globalTransport_of_right {G : Type*} [Group G]
+    (S : SeamPair OSpace) (hS : seamInCore S 1 = seamInCore barZeroThreeMarkedSeamPair 1) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    (hframing : a 1 + b 1 = 0)
+    (φ : PathGroup (Space S H a b) (coreMap S H a b oBase) →* G) :
+    let i := φ.comp (PathGroup.map (coreMap S H a b) oBase)
+    let p := i (pathClass oLoopP)
+    let q := i (pathClass oLoopQ)
+    let y := i (pathClass oLoopY)
+    let B := i (pathClass oLoopB)
+    p = q → Commute p y → Commute p B → Commute y B →
+      ∃ τ : G, Commute τ (Pi1.slope p y B 3) ∧
+        τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹ := by
+  intro i p q y B hpq hpy hpB hyB
+  let m := seamInCore S 1
+  let Reads (k : C(Domain,OSpace)) : Prop :=
+    (∀ (p : Domain) (η : Path oBase (k p)),
+      oLoopClass (basedLoop η ((circleFiberAt p).map k.continuous)) = tableOneImage 3) ∧
+    (∀ η : Path oBase (k (legParamBase 0)),
+      oLoopClass (basedLoop η (((circleFiberAt (legParamBase 0)).trans (legSectionLoop 0)).map k.continuous)) =
+        tableOneImage 8) ∧
+    (∀ η : Path oBase (k (legParamBase 1)),
+      oLoopClass (basedLoop η ((legSectionLoop 1).map k.continuous)) = tableOneImage 9)
+  have hread : Reads m := by
+    rw [show m = markedSeam from hS]
+    exact ⟨markedFiber_read,markedMiddle_read,markedExterior_read⟩
+  obtain ⟨hfiber,hmid,hext⟩ := hread
+  let f := coreMap S H a b
+  let C := seamMap S H a b 1
+  let : IsMulCommutative i.range := ospace_range_commutative_of_generators i hpq hpy hpB hyB
+  let η : Path oBase (m (legParamBase 0)) := PathConnectedSpace.somePath _ _
+  let δ : Path (legParamBase 0) (legParamBase 1) := PathConnectedSpace.somePath _ _
+  let η₀ : Path (f oBase) (C (legParamBase 0)) := η.map f.continuous
+  let ψ := φ.comp (PathGroup.conjPath η₀).toMonoidHom
+  let F := seamFiberClass S H a b 1 (legParamBase 0)
+  let L := seamLegClass S H a b 1 0
+  have hF : ψ F = Pi1.slope p y B 3 :=
+    seamRead_of_tableOneImage f φ m η _ 3 (hfiber _ η)
+  have hM : ψ F * ψ L = Pi1.slope p y B 8 := by
+    have h := seamRead_of_tableOneImage f φ m η _ 8 (hmid η)
+    change ψ (PathGroup.map C (legParamBase 0) (pathClass ((circleFiberAt (legParamBase 0)).trans (legSectionLoop 0)))) =
+      Pi1.slope p y B 8 at h
+    rw [pathClass_trans, map_mul, map_mul] at h
+    exact h
+  let η' := η.trans (δ.map m.continuous)
+  have hE : ψ (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1)) = Pi1.slope p y B 9 := by
+    have h := seamRead_of_tableOneImage f φ m η' _ 9 (hext η')
+    change φ (PathGroup.conjPath η₀
+      (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1))) = _
+    rw [← PathGroup.conjPath_trans η₀ (δ.map C.continuous)]
+    have he : η₀.trans (δ.map C.continuous) = η'.map f.continuous :=
+      (Path.map_trans η (δ.map m.continuous) f.continuous).symm
+    rw [he]
+    exact h
+  obtain ⟨τ, hτF, hτL⟩ := selfTransport_legSection_eq S H a b 1 δ
+  have hcomm : Commute (ψ (pathClass τ)) (ψ F) := hτF.map ψ
+  refine ⟨ψ (pathClass τ), hF ▸ hcomm, ?_⟩
+  rw [hframing, zpow_zero, one_mul] at hτL
+  have hraw : ψ (pathClass τ) * ψ L * (ψ (pathClass τ))⁻¹ = (Pi1.slope p y B 9)⁻¹ := by
+    rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ]
+    rw [hτL, map_inv ψ, hE]
+  rw [← hM, ← hF, ← mul_assoc (ψ (pathClass τ)), hcomm.eq, mul_assoc (ψ F), mul_assoc (ψ F), hraw]
+
 /-- The actual marked bar-03 attachment supplies its late-stage conjugator when
 the core image is abelian. The two raw product sections have total framing
 zero. Adding the positive fiber to the middle section gives the marked
@@ -142,43 +206,7 @@ theorem barZeroThree_globalTransport {G : Type*} [Group G] (H : KnotBarPiece) (a
     let B := i (pathClass oLoopB)
     p = q → Commute p y → Commute p B → Commute y B →
       ∃ τ : G, Commute τ (Pi1.slope p y B 3) ∧
-        τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹ := by
-  intro i p q y B hpq hpy hpB hyB
-  let S := barZeroThreeMarkedSeamPair
-  let f := coreMap S H a b
-  let C := seamMap S H a b 1
-  let : IsMulCommutative i.range := ospace_range_commutative_of_generators i hpq hpy hpB hyB
-  let η : Path oBase (markedSeam (legParamBase 0)) := PathConnectedSpace.somePath _ _
-  let δ : Path (legParamBase 0) (legParamBase 1) := PathConnectedSpace.somePath _ _
-  let η₀ : Path (f oBase) (C (legParamBase 0)) := η.map f.continuous
-  let ψ := φ.comp (PathGroup.conjPath η₀).toMonoidHom
-  let F := seamFiberClass S H a b 1 (legParamBase 0)
-  let L := seamLegClass S H a b 1 0
-  have hF : ψ F = Pi1.slope p y B 3 :=
-    seamRead_of_tableOneImage f φ markedSeam η _ 3 (markedFiber_read _ η)
-  have hM : ψ F * ψ L = Pi1.slope p y B 8 := by
-    have h := seamRead_of_tableOneImage f φ markedSeam η _ 8 (markedMiddle_read η)
-    change ψ (PathGroup.map C (legParamBase 0) (pathClass ((circleFiberAt (legParamBase 0)).trans (legSectionLoop 0)))) =
-      Pi1.slope p y B 8 at h
-    rw [pathClass_trans, map_mul, map_mul] at h
-    exact h
-  let η' := η.trans (δ.map markedSeam.continuous)
-  have hE : ψ (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1)) = Pi1.slope p y B 9 := by
-    have h := seamRead_of_tableOneImage f φ markedSeam η' _ 9 (markedExterior_read η')
-    change φ (PathGroup.conjPath η₀
-      (PathGroup.conjPath (δ.map C.continuous) (seamLegClass S H a b 1 1))) = _
-    rw [← PathGroup.conjPath_trans η₀ (δ.map C.continuous)]
-    have he : η₀.trans (δ.map C.continuous) = η'.map f.continuous :=
-      (Path.map_trans η (δ.map markedSeam.continuous) f.continuous).symm
-    rw [he]
-    exact h
-  obtain ⟨τ, hτF, hτL⟩ := selfTransport_legSection_eq S H a b 1 δ
-  have hcomm : Commute (ψ (pathClass τ)) (ψ F) := hτF.map ψ
-  refine ⟨ψ (pathClass τ), hF ▸ hcomm, ?_⟩
-  rw [hframing, zpow_zero, one_mul] at hτL
-  have hraw : ψ (pathClass τ) * ψ L * (ψ (pathClass τ))⁻¹ = (Pi1.slope p y B 9)⁻¹ := by
-    rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ]
-    rw [hτL, map_inv ψ, hE]
-  rw [← hM, ← hF, ← mul_assoc (ψ (pathClass τ)), hcomm.eq, mul_assoc (ψ F), mul_assoc (ψ F), hraw]
+        τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹ :=
+  barZeroThree_globalTransport_of_right barZeroThreeMarkedSeamPair rfl H a b hframing φ
 
 end ExoticS4.KnotBar
