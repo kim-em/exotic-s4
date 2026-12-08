@@ -61,7 +61,8 @@ def barGroups : BarGroups where
   incl _ _ := MonoidHom.id _
   generated i := by
     exact eq_top_iff.mpr (le_trans
-      (le_of_eq (MonoidHom.range_eq_top.mpr Function.surjective_id).symm) (le_iSup (fun _ : Fin 3 => (MonoidHom.id F₂).range) 0))
+      (le_of_eq (MonoidHom.range_eq_top.mpr Function.surjective_id).symm)
+      (le_iSup (fun _ : Fin 3 => (MonoidHom.id F₂).range) 0))
   self_mem _ := ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
   meridian_mem _ _ := ⟨_, rfl⟩
   long_mem _ _ := ⟨_, rfl⟩
@@ -93,7 +94,8 @@ theorem scalarUnit_comm {T : Type*} [CommRing T] (u : Tˣ) (v : (M₂ T)ˣ) :
   exact (Matrix.scalar_commute (u : T) (fun r => Commute.all _ r) (v : M₂ T)).eq
 
 theorem central_twist {T : Type*} [CommRing T] (c : F₂ →* Tˣ) (h h' : F₂ →* (M₂ T)ˣ)
-    (hgen : ∀ i, h' (FreeGroup.of i) = scalarUnit T (c (FreeGroup.of i)) * h (FreeGroup.of i)) (g : F₂) :
+    (hgen : ∀ i, h' (FreeGroup.of i) = scalarUnit T (c (FreeGroup.of i)) * h (FreeGroup.of i))
+    (g : F₂) :
     h' g = scalarUnit T (c g) * h g := by
   induction g using FreeGroup.induction_on with
   | one => simp
@@ -656,7 +658,8 @@ theorem not_externalRigid (ρ : Fin 3 → (F₂ →* SL₂ k)) (t : Fin 4 → k)
   let ι : S →+* Kc := (algebraMap K Kc).comp φ
   let κ : k →+* Kc := ι.comp jS
   have hκ (x : k) : κ x = algebraMap K Kc (RatFunc.C (algebraMap k L x)) := by
-    change algebraMap K Kc (toRatFunc D hD (algebraMap L[X] S (Polynomial.C (algebraMap k L x)))) = _
+    change algebraMap K Kc
+      (toRatFunc D hD (algebraMap L[X] S (Polynomial.C (algebraMap k L x)))) = _
     rw [toRatFunc_algebraMap, RatFunc.algebraMap_C]
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (ι PS) (n := 2) (by norm_num)
   have hz0 : z ≠ 0 := by
@@ -762,14 +765,16 @@ theorem not_externalRigid (ρ : Fin 3 → (F₂ →* SL₂ k)) (t : Fin 4 → k)
     · change (Matrix.SpecialLinearGroup.map κ (ρ 0 gb)).val.trace ^ 2 = κ (t 1 ^ 2)
       rw [trκ, hp1.1]
     · change (V₁.rep s hs₁ ⁅ga, gb⁆).val.trace ^ 2 = κ (t 1 ^ 2)
-      rw [Twist.rep_commutator, hA₁, hB₁, ← map_commutatorElement, ← map_commutatorElement, trκ, hp1.2]
+      rw [Twist.rep_commutator, hA₁, hB₁, ← map_commutatorElement, ← map_commutatorElement, trκ,
+        hp1.2]
     · rfl
     · change (V₂.rep s hs₂ ga).val.trace ^ 2 = (V₁.rep s hs₁ ga).val.trace ^ 2
       rw [Twist.rep_trace_sq, Twist.rep_trace_sq, Twist.map_R, Twist.map_R, hR]
     · change (V₁.rep s hs₁ gb).val.trace ^ 2 = κ (t 3 ^ 2)
       rw [Twist.rep_gb, hB₁, trκ, hy₁, hp3.1]
     · change (V₂.rep s hs₂ ⁅ga, gb⁆).val.trace ^ 2 = κ (t 3 ^ 2)
-      rw [Twist.rep_commutator, hA₂, hB₂, ← map_commutatorElement, ← map_commutatorElement, trκ, hp3.2]
+      rw [Twist.rep_commutator, hA₂, hB₂, ← map_commutatorElement, ← map_commutatorElement, trκ,
+        hp3.2]
   obtain ⟨a, ha⟩ := hrig L ρ' r t' D.roots.toFinset s₀ h_s₀ (fun i w => h_alg' i w.eval)
     (fun i w => h_reg' i w.eval) (fun i w => h_pin' i w.eval) h_match 1
     (.piece 0 ga)
@@ -779,7 +784,8 @@ theorem not_externalRigid (ρ : Fin 3 → (F₂ →* SL₂ k)) (t : Fin 4 → k)
   have hTD : φ (W₁.R ga) * algebraMap L[X] K D = algebraMap L[X] K (T ^ 2) := by
     rw [← toRatFunc_algebraMap D hD D, ← toRatFunc_algebraMap D hD (T ^ 2)]
     change φ (W₁.R ga) * φ (aS D) = φ (aS (T ^ 2))
-    rw [← map_mul, hR₁, ← hPS, mul_comm, ← mul_assoc, Units.mul_inv, one_mul, map_pow, map_pow, map_pow]
+    rw [← map_mul, hR₁, ← hPS, mul_comm, ← mul_assoc, Units.mul_inv, one_mul, map_pow, map_pow,
+      map_pow]
   rw [ha, ← RatFunc.algebraMap_C, ← map_mul] at hTD
   have hpoly : Polynomial.C a * D = T ^ 2 := RatFunc.algebraMap_injective L hTD
   have evT : evk m₀ T = algebraMap k L (n₁ m₀ X y₁ y₂ Z₁ Z₂) * algebraMap k L X := by
