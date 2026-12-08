@@ -659,6 +659,7 @@ import ExoticS4.Lib.Homological.DGCat.BankDifferential
 import ExoticS4.Lib.Homological.DGCat.BankReading
 import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 import ExoticS4.Lib.Homological.DGCat.BarBalance
+import ExoticS4.Lib.Homological.DGCat.BarBishift
 import ExoticS4.Lib.Homological.DGCat.BarChainSection
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
@@ -1598,6 +1599,7 @@ import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.CubeFiltration
+import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.PageInputs
@@ -2099,6 +2101,7 @@ import ExoticS4.Paper.PageDenominatorImage
 import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
+import ExoticS4.Paper.PageEstimate.ElementaryBound
 import ExoticS4.Paper.PageEstimate.FirstPage
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
 import ExoticS4.Paper.PageEstimate.FourHoledSkeinFarey
@@ -2129,6 +2132,7 @@ import ExoticS4.Paper.PageEstimate.SupportDerivation
 import ExoticS4.Paper.PageEstimate.SurfaceFrobenius
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport
+import ExoticS4.Paper.PageEstimate.TestedShift
 import ExoticS4.Paper.PageEstimate.TraceSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
 import ExoticS4.Paper.PageEstimate.UnitClassCube
