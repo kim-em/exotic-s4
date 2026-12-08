@@ -2016,6 +2016,7 @@ import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.ProductBar
+import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
 import ExoticS4.Spikes.RelativeBar

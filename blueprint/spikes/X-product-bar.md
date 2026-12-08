@@ -88,10 +88,22 @@ closure of `RatFunc L`, takes a square root of `D` to normalise determinants, an
 contradicts the constancy asserted by rigidity for the external word `a` of bar `12`.
 No `sorry`, no new axioms.
 
-Not in Lean: that matched representations satisfying `Nondegenerate` exist. Block 3 of
-the script exhibits the character point `(x, y, X, Y) = (3, 5, 7, 11)` with
-`n₁(0) = −(Y − x² + 2) = −4` and `n₁(m₀) ≈ −9.64`; every character triple is the
-character of an `SL₂` representation of `F₂` over an algebraically closed field.
+Matched representations satisfying `Nondegenerate` exist over `ℚ`
+(`ExoticS4/Spikes/ProductBarPoint.lean`): with polygon traces
+`(x, y, X, Y) = (257/16, 17/4, 5/2, 17/4)`,
+
+```
+bar 03:  a ↦ [0, −1; 1, 257/16],   b ↦ diag(4, 1/4)
+bar 12:  a ↦ diag(2, 1/2),         b ↦ [17/4, −1; 1, 0]
+bar 45:  a ↦ diag(2, 1/2),         b ↦ [0, −1; 1, 257/16]
+```
+
+For `B = diag(u, u⁻¹)` and `A = [a, b; c, d]` the commutator has trace
+`2 − bc(u − u⁻¹)²`, linear in `bc`, which makes the matching equations solvable over `ℚ`.
+No commutator has trace two, so the three representations are irreducible.
+`ProductBar.not_externalRigid_point` is the resulting statement with no hypotheses, over
+every field of characteristic zero. Block 3 of the script exhibits a second point,
+`(x, y, X, Y) = (3, 5, 7, 11)`, in a tower of quadratic extensions.
 
 ## 3. What the proof of Theorem 5.A consumes
 
