@@ -1832,6 +1832,7 @@ import ExoticS4.Paper.Manifold.SatelliteCutPantsModels
 import ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 import ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
 import ExoticS4.Paper.Manifold.SatelliteCutRegions
+import ExoticS4.Paper.Manifold.SatelliteDrilledBoundaryIdentification
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
 import ExoticS4.Paper.Manifold.SatelliteExteriorAtlas
@@ -1847,6 +1848,7 @@ import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteInnerCorner
 import ExoticS4.Paper.Manifold.SatelliteInnerTransition
 import ExoticS4.Paper.Manifold.SatelliteInteriorComparison
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicBoundary
 import ExoticS4.Paper.Manifold.SatelliteKnotCollar
 import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
