@@ -288,6 +288,33 @@ theorem slotFourSixChart_symm_ptA {q : ℂ × ℂ} (hf : q.1 ∈ nodeAnnulus 0)
   exact (congrArg slotFourSixBundleChart.symm he.symm).trans
     ((slotFourSixBundleChart.left_inv hx).trans (ptA_of_mem x.property).symm)
 
+/-- The C node is covered by the two actual slit-block representatives.
+Changing from slit to node coordinates preserves the base coordinate. -/
+theorem slotFiveSevenChart_source_cases {x : OSpace} (hx : x ∈ slotFiveSevenChart.source) :
+    (∃ p : blockA, (p.val.1 ∈ nodeAnnulus 2 ∧ p.val.2 ∈ baseEndAnnulus 1) ∧
+      bundleOpenInclusion (OpenGlue.inl bundleGlue p) = x ∧ (slotFiveSevenChart x).2 = p.val.2) ∨
+    (∃ p : blockB, (p.val.1 ∈ nodeAnnulus 2 ∧ p.val.2 ∈ baseEndAnnulus 1) ∧
+      bundleOpenInclusion (OpenGlue.inr bundleGlue p) = x ∧ (slotFiveSevenChart x).2 = p.val.2) := by
+  let y := bundleOpenInclusion.symm x
+  have hy : y ∈ slotFiveSevenBundleChart.source := hx.2
+  have he : bundleOpenInclusion y = x := bundleOpenInclusion.right_inv hx.1
+  rw [slotFiveSevenBundleChart, nodeBundleChart, OpenGlue.partialHomeomorph_source] at hy
+  rcases hy with ⟨p, hp, hpy⟩ | ⟨p, hp, hpy⟩
+  · have hm := (nodeBlock_source blockA 2 (nodeSlotBaseA 1) _ nodeAngleCA_smooth p).1 hp
+    refine .inl ⟨p, ⟨hm.1, hm.2.2⟩, (congrArg bundleOpenInclusion hpy).trans he, ?_⟩
+    change (slotFiveSevenBundleChart y).2 = _
+    rw [← hpy]
+    have hread := nodeBundleChart_apply_A 2 1 _ _ nodeAngleCA_smooth nodeAngleCB_smooth
+      (fun h hn ↦ nodeFrameC_agree h hn) p hm.1 hm.2.2
+    exact (congrArg Prod.snd hread).trans rfl
+  · have hm := (nodeBlock_source blockB 2 (nodeSlotBaseB 1) _ nodeAngleCB_smooth p).1 hp
+    refine .inr ⟨p, ⟨hm.1, hm.2.2⟩, (congrArg bundleOpenInclusion hpy).trans he, ?_⟩
+    change (slotFiveSevenBundleChart y).2 = _
+    rw [← hpy]
+    have hread := nodeBundleChart_apply_B 2 1 _ _ nodeAngleCA_smooth nodeAngleCB_smooth
+      (fun h hn ↦ nodeFrameC_agree h hn) p hm.1 hm.2.2
+    exact (congrArg Prod.snd hread).trans rfl
+
 /-- The B node has a slit-independent product range. -/
 theorem slotFourSixChart_target : slotFourSixChart.target =
     (nodeAnnulus 0 : Set ℂ) ×ˢ (baseEndAnnulus 0 : Set ℂ) := by

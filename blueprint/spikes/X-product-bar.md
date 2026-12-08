@@ -171,11 +171,26 @@ coordinates are constant.
 
 (iii) With `x, X, Y` fixed bar `45` has finitely many characters.
 
-An elementary route for a Lean proof: Vieta descent. For a polynomial solution
-`(p, q, r)(T)` of a Fricke relation of degrees `(a, b, c)`, the top-degree terms force
-the largest degree to equal the sum of the other two; the Vieta involution in the
-largest coordinate lowers the total degree; the terminal case has one coordinate
-constant and equal to a special algebraic value.
+An elementary route: Vieta descent. For a polynomial solution `(p, q, r)(T)` of a Fricke
+relation of degrees `(a, b, c)`, the top-degree terms force the largest degree to equal
+the sum of the other two; the Vieta involution in the largest coordinate lowers the
+total degree; the terminal case has one coordinate constant and equal to a special
+algebraic value.
+
+Step (ii) is proved in Lean in this form, in squared coordinates
+(`ExoticS4/Spikes/FrickeDescent.lean`). With `P = X²`, `Q = Y²`, `R = z₂²` and
+`S = XYz₂ = P + Q + R − 2 − c`, the squared-trace characters with commutator trace `c`
+form the cubic surface `Σ_c : (P + Q + R − 2 − c)² = PQR`, and the Vieta involution in
+`R` is `R ↦ PQ − 2S + R`. The two roots have product `(S − R)²`, which bounds the degree
+without leading coefficients. `exists_special`: a polynomial point of `Σ_c` over an
+algebraically closed field is constant, or some word of Vieta involutions carries it to a
+point with a constant coordinate equal to `0`, `4` or `2 + c`. With a constant coordinate
+`η` outside these values the curve is a conic `(U + b)(V + a) = ab − d²` with nonzero
+right side, `d = η − 2 − c`, and both factors are units of `L[T]`.
+`constant_of_veryGeneral`: a point of `Σ_c` none of whose Vieta images has a coordinate
+in `{0, 4, 2 + c}` lies on no affine line. Not in Lean: that these countably many
+conditions are proper; steps (i) and (iii); the passage from `AffineRigid` to polynomial
+points of the three surfaces.
 
 Special affine lines exist, for instance `{z = 2, x − y = const}` on
 `κ(x, y, z) = const² + 2` (script, Block 4). They do not pass through a very general

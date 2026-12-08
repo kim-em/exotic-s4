@@ -1651,6 +1651,7 @@ import ExoticS4.Paper.Manifold.FourBarStationaryClosure
 import ExoticS4.Paper.Manifold.FourBarVertexCollapse
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
+import ExoticS4.Paper.Manifold.FourPlatComponents
 import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
 import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
@@ -1788,6 +1789,7 @@ import ExoticS4.Paper.Manifold.SatelliteCornerScale
 import ExoticS4.Paper.Manifold.SatelliteCuffClass
 import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
+import ExoticS4.Paper.Manifold.SatelliteExteriorConnected
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteInnerCorner
@@ -1830,6 +1832,7 @@ import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryCableC
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+import ExoticS4.Paper.Manifold.StationaryNodeEscape
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
 import ExoticS4.Paper.Manifold.StationarySlots
@@ -1987,6 +1990,7 @@ import ExoticS4.Spikes.DetectionSigns
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
+import ExoticS4.Spikes.FrickeDescent
 import ExoticS4.Spikes.FullBoundaryPants
 import ExoticS4.Spikes.GlobalAnnularHeart
 import ExoticS4.Spikes.HandleMatch
