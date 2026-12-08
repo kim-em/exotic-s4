@@ -11,6 +11,7 @@ public import ExoticS4.Lib.Homological.DGCat.ConeComposition
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
 public import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 public import ExoticS4.Lib.Homological.DGCat.RelativeBarShift
+public import ExoticS4.Lib.Homological.DGCat.Bishift
 
 /-!
 # Finite perverse truncations and composition series
@@ -146,6 +147,7 @@ quasi-isomorphisms, with the lower bound of their shifts (X 7085–7086, 7334–
 `base n M` says that `M` is a base module of shift at least `n`. -/
 inductive Series (base : ℤ → C.LeftModule → Prop) : ℤ → C.LeftModule → Prop
   | base {n : ℤ} {M : C.LeftModule} (h : base n M) : Series base n M
+  | zero {n : ℤ} {M : C.LeftModule} (h : ∀ c, (M.obj c).Acyclic) : Series base n M
   | mono {n m : ℤ} {M : C.LeftModule} (hm : m ≤ n) (h : Series base n M) : Series base m M
   | cone {n : ℤ} {L L' : C.LeftModule} (φ : L.Hom L') (hL : Series base (n + 1) L)
       (hL' : Series base n L') : Series base n (LeftModule.cone φ)
@@ -166,6 +168,7 @@ theorem Series.cohGE {base : ℤ → C.LeftModule → Prop} (T : C.RightModule)
     (h : Series base n M) : (barTensor T M).CohGE n := by
   induction h with
   | base h => exact hb _ _ h
+  | zero h => exact (barTensor_acyclic T _ h).cohGE _
   | mono hm _ ih => exact ih.mono hm
   | cone φ _ _ ihL ihL' =>
     exact GComplex.CohGE.of_surjective _ (leftBarCone_quasiIso T φ).2
@@ -195,6 +198,7 @@ theorem Series.translate {b b' : ℤ → C.LeftModule → Prop} (c : ℤ)
     Series b' (n + c) M := by
   induction h with
   | base h => exact hb _ _ h
+  | zero h => exact .zero h
   | mono hm _ ih => exact ih.mono (by omega)
   | @cone n L L' φ _ _ ihL ihL' =>
     rw [add_right_comm] at ihL
@@ -218,7 +222,9 @@ theorem Series.bind {b b' : ℤ → C.LeftModule → Prop} (hb : ∀ n M, b n M 
 /-! ### Shifted simples and sorted filtrations -/
 
 /-- `N'` is `N` shifted by `(a, b)`, on the cohomology of every value: the internal shift
-`⟨j, -j⟩` and the cohomological shift of X 4202–4204, read on cohomology. -/
+`⟨j, -j⟩` and the cohomological shift of X 4202–4204, read on cohomology. The shift
+`N.bishift a b` of `Lib/Homological/DGCat/Bishift.lean` is one (`LeftModule.isShift_bishift`),
+and so is every module quasi-isomorphic to it. -/
 def LeftModule.IsShift (N N' : C.LeftModule) (a b : ℤ) : Prop :=
   ∀ c, ∃ f : (N.obj c).H ≃ₗ[k] (N'.obj c).H,
     (∀ (h q : ℤ) (ξ : (N.obj c).H), ξ ∈ (N.obj c).Hdeg h q →
@@ -226,11 +232,23 @@ def LeftModule.IsShift (N N' : C.LeftModule) (a b : ℤ) : Prop :=
     ∀ (h q : ℤ) (ξ : (N'.obj c).H), ξ ∈ (N'.obj c).Hdeg h q →
       f.symm ξ ∈ (N.obj c).Hdeg (h - a) (q - b)
 
+/-- **The bigraded shift of a left module is a shift**: the cohomology of `N⟨a, b⟩` is the
+cohomology of `N` with `H^{h,q}` placed in bidegree `(h + a, q + b)`. -/
+theorem LeftModule.isShift_bishift (N : C.LeftModule) (a b : ℤ) : N.IsShift (N.bishift a b) a b :=
+  fun c => ⟨LinearEquiv.refl k (N.obj c).H, fun h q ξ hξ => by
+    change ξ ∈ (N.obj c).Hdeg (h + a - a) (q + b - b)
+    rwa [add_sub_cancel_right, add_sub_cancel_right], fun _ _ _ hξ => hξ⟩
+
 /-- A shift of a simple, of perverse degree `e`: the module `L(μ)⟨a, b⟩` with `a + b = e`
 (X 4202–4204, "The internal shifts of the products of irreducible axis labels form the
 simples"). -/
 def ShiftedSimple {ι : Type} (L : ι → C.Obj) (e : ℤ) (N : C.LeftModule) : Prop :=
   ∃ (μ : ι) (a b : ℤ), a + b = e ∧ (C.yoneda (L μ)).IsShift N a b
+
+/-- The module `Hom(L μ, -)⟨a, b⟩` is a shifted simple of degree `a + b`. -/
+theorem ShiftedSimple.bishift {ι : Type} (L : ι → C.Obj) (μ : ι) (a b : ℤ) :
+    ShiftedSimple L (a + b) ((C.yoneda (L μ)).bishift a b) :=
+  ⟨μ, a, b, rfl, (C.yoneda (L μ)).isShift_bishift a b⟩
 
 namespace ShiftedSimple
 
@@ -268,6 +286,7 @@ end ShiftedSimple
 `fac`, the degree of a factor being the first argument of `fac`; the degrees are at least `e`
 and do not decrease along the filtration, the lowest coming first as a submodule. -/
 inductive SortedFiltration (fac : ℤ → C.LeftModule → Prop) : ℤ → C.LeftModule → Prop
+  | zero {e : ℤ} {M : C.LeftModule} (h : ∀ c, (M.obj c).Acyclic) : SortedFiltration fac e M
   | single {e : ℤ} {M : C.LeftModule} (h : fac e M) : SortedFiltration fac e M
   | step {e : ℤ} {S M : C.LeftModule} (ψ : S.Hom M) (hS : fac e S)
       (hQ : SortedFiltration fac e (LeftModule.cone ψ)) : SortedFiltration fac e M
@@ -283,6 +302,7 @@ simples in `δ ≥ e`. -/
 theorem cohGE (S : C.SimpleLabels L) (hfac : ∀ e N, fac e N → ShiftedSimple L e N)
     (F : SortedFiltration fac e M) (ν : ι) : (M.obj (L ν)).CohGE e := by
   induction F with
+  | zero h => exact (h _).cohGE _
   | single h => exact (hfac _ _ h).cohGE S ν
   | step ψ hS _ ih => exact GComplex.CohGE.of_cone (ψ.app (L ν)) ((hfac _ _ hS).cohGE S ν) ih
   | mono he _ ih => exact ih.mono he
@@ -294,6 +314,7 @@ theorem of_cohGE (S : C.SimpleLabels L) (hfac : ∀ e N, fac e N → ShiftedSimp
     (F : SortedFiltration fac e M) (hM : ∀ ν, (M.obj (L ν)).CohGE n) :
     SortedFiltration fac n M := by
   induction F with
+  | zero h => exact .zero h
   | @single e M h =>
     rcases le_or_gt n e with hle | hlt
     · exact .mono hle (.single h)
@@ -359,6 +380,7 @@ theorem SortedFiltration.series_transfer {fac : ℤ → P.LeftModule → Prop}
     {M : P.LeftModule} (F : SortedFiltration fac e M) :
     Series base e (vacuum.transfer place M) := by
   induction F with
+  | zero h => exact .zero fun c => barTensor_acyclic _ _ h
   | single h => exact hbase _ _ h
   | step ψ hS _ ih =>
     exact .ext (vacuum.transferMap place ψ) (hbase _ _ hS)
