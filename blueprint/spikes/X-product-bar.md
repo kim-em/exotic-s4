@@ -264,6 +264,12 @@ the pin is hit at `T = ∞` by 2203–2204.
 
 ## 6. Is X_prod standard? (undecided)
 
+Update (spike `fable-twist`): see [X-twisted-unknot-family](X-twisted-unknot-family.md).
+`X_prod` is the member `(±1, ±1, ±1)` of a three-parameter family; a member with one twist
+number zero is diffeomorphic to the all-split sphere, so either one of the two torus
+surgeries from `X_*` is trivial, and the hypotheses of the detection argument fail in
+exactly those cases. The case of three nonzero twists remains undecided.
+
 `productBarExternal_ne_one` records that the argument of M Lemma 6.1 does not transfer.
 What was established:
 
