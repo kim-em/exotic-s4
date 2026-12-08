@@ -1622,6 +1622,7 @@ import ExoticS4.Paper.Manifold.CompactBarCompletion
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionCliffordCollar
+import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.Core
@@ -1794,6 +1795,8 @@ import ExoticS4.Paper.Manifold.SatelliteContourPieces
 import ExoticS4.Paper.Manifold.SatelliteCornerRounding
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
 import ExoticS4.Paper.Manifold.SatelliteCuffClass
+import ExoticS4.Paper.Manifold.SatelliteCutPantsModels
+import ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
 import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
@@ -1822,6 +1825,7 @@ import ExoticS4.Paper.Manifold.SeamFiveImage
 import ExoticS4.Paper.Manifold.SeamFiveNodeBasing
 import ExoticS4.Paper.Manifold.SeamFivePuncture
 import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
+import ExoticS4.Paper.Manifold.SeamFiveStripEntry
 import ExoticS4.Paper.Manifold.SeamFourBasing
 import ExoticS4.Paper.Manifold.SeamSeven
 import ExoticS4.Paper.Manifold.SeamSevenCable
