@@ -1633,6 +1633,7 @@ import ExoticS4.Paper.Manifold.CompanionPeripheralBasis
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
 import ExoticS4.Paper.Manifold.CompanionPolynomial
+import ExoticS4.Paper.Manifold.CompanionPolynomialMeridian
 import ExoticS4.Paper.Manifold.CompanionPolynomialWinding
 import ExoticS4.Paper.Manifold.CompanionTransverseProduct
 import ExoticS4.Paper.Manifold.CompanionTubeLocalGroup
