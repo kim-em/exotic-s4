@@ -46,7 +46,34 @@ Remaining:
 5. `finrank ℝ ℝ = 1` for the `hF` argument of `unitSectionDiffeomorph`; needs the
    ambient `Fact (finrank ℝ ℂ = 1 + 1)` trick already in place.
 
-### `exists_neatSurfaceCollars` (DiffTop.lean) — split, core admits remaining
+### Assembly step verified end-to-end (2026-12-08)
+
+A separate scratch development (/tmp/scratch/agent_assembly.lean) verified the
+entire back half of the normal-coordinate construction:
+
+- `TauCeti.SmoothEmbedding.exists_intrinsicUnitSection` consumes
+  `ν : (x) → TangentSpace J (f x)` with `ContMDiff` and `‖ν x‖ = 1`,
+  `ν x ∈ orthogonalNormalSpace I J f x`, and produces a unit intrinsic section `u`,
+  with `‖u x‖ = 1` and `f.normalRepresentative x hn (u x) = ν x`.
+- `TauCeti.VectorBundle.unitSectionDiffeomorph (𝓡 1) ℝ F (Module.finrank_self ℝ)
+  huCont huUnit` then gives
+  `τ : (Circle × ℝ) ≃ₘ^∞⟮(𝓡 1).prod 𝓘(ℝ), (𝓡 1).prod 𝓘(ℝ)⟯ TotalSpace ℝ F`
+  with `τ (z, 0) = zeroSection ℝ F z`; `rfl` closes the final step
+  (`zeroSection` vs `TotalSpace.mk' _ _ 0` after `zero_smul`).
+- `refine ⟨τ, _⟩` unifies directly with the goal; no massaging needed. `𝓘(ℝ)` is
+  `modelWithCornersSelf ℝ ℝ`; `(𝓡 1).prod 𝓘(ℝ)` and `(𝓡 1).prod 𝓘(ℝ, ℝ)` coincide.
+- `ν` cannot be a theorem binder (the `‖ν z‖` hypothesis needs the `RiemannianBundle`
+  instance that only exists inside the proof); it enters as a hypothesis on the
+  lemma/as `have` inside the proof.
+
+Remaining obligations, all on the unit-field side: construct
+`ν z := J (mfderiv (𝓡 1) (𝓡 2) e z (circleRotationField z)) / ‖…‖` or the
+unnormalized version + `exists_intrinsicUnitSection`'s requirement of ‖ν z‖ = 1.
+Concretely: prove (i) the J-rotated field is smooth along `e`, (ii) nonzero and
+orthogonal to the tangent line (hence in `orthogonalNormalSpace`), (iii) normalize
+to unit length with `ContMDiff.sqrt` + `ContMDiff.inv₀`.
+
+### exists_neatSurfaceCollars (DiffTop.lean) — split, core admits remaining
 
 The proof of the wrapper is now real: `exists_ambientCollar_of_neat` (new private
 admission) encapsulates the geometric input; `exists_neatSurfaceCollars` itself is
