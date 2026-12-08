@@ -91,31 +91,30 @@ def DefectRealization.restrictLift (D : DefectRealization C one) (n : ℤ)
     (f : X.obj ⟶ D.defect) : D.vacuumSections n :=
   e.hom ≫ D.coordinates.arcRestriction.map f
 
-/-- The remaining rotation descent in one degree. A test becomes the arc vacuum
-after restriction. Its maps to the defect generate ungraded sections additively.
-The annular reading tests its realization in the indicated bidegree
-(X 4325–4343, 4923–4926). -/
+/-- Compact lifts of the trivial arc comodule in degree `n` whose images under
+the realization functor `D.L` have vanishing Hom space to the unit of the
+annular category, and whose maps to `D.defect` additively generate the
+degree-`n` derived invariants of `D.defect`. In X 4923–4929 this vanishing is
+obtained from the adjunction `RΓ(J, D) = End(1) = k` in nonzero perverse
+degrees (X 4325–4343, 4923–4929). -/
 def VacuumLiftTests (D : DefectRealization C one) (n : ℤ) : Prop :=
   ∃ (test : ℤ → D.coordinates.Compact)
     (mark : ∀ q, (singleFunctor (ComoduleCat k (ArcGroup.PGL2Arc k)) n).obj
       (vacuumScalar k (ArcGroup.PGL2Arc k)) ≅ D.coordinates.arcRestriction.obj (test q).obj),
-    (∀ q, Nonempty ((D.L.obj (test q) ⟶ C.derivedRepresentable one) ↪
-      ↥((C.Hom one one).Hdeg (n - 2 * q) (2 * q)))) ∧
+    (∀ q, Subsingleton (D.L.obj (test q) ⟶ C.derivedRepresentable one)) ∧
     ∀ x : D.vacuumSections n, ∃ (weights : Finset ℤ) (f : ∀ q, (test q).obj ⟶ D.defect),
       x = ∑ q ∈ weights, D.restrictLift n (test q) (mark q) (f q)
 
-/-- Once the homogeneous annular tests vanish, the compact adjunction kills every
-graded lift, and additive generation kills all the ungraded sections (X 4923–4926). -/
-theorem VacuumLiftTests.vanishes {n : ℤ} (V : VacuumLiftTests D n)
-    (zero : Subsingleton ↥((C.Hom one one).Hδ n)) : Subsingleton (D.vacuumSections n) := by
-  obtain ⟨test, mark, detect, generate⟩ := V
-  have hz (q : ℤ) : Subsingleton ↥((C.Hom one one).Hdeg (n - 2 * q) (2 * q)) :=
-    (Submodule.inclusion_injective ((C.Hom one one).Hdeg_le_Hδ
-      (h := n - 2 * q) (q := 2 * q) (n := n) (by omega))).subsingleton
+/-- If the Hom space from each realized lift to the annular unit vanishes, then
+the adjunction `RΓ(J, D) = End(1) = k` kills every morphism from `test q` to
+`D.defect`, and additive generation kills all degree-`n` derived invariants of
+`D.defect` (X 4923–4929). -/
+theorem VacuumLiftTests.vanishes {n : ℤ} (V : VacuumLiftTests D n) :
+    Subsingleton (D.vacuumSections n) := by
+  obtain ⟨test, mark, vanish, generate⟩ := V
   have small (q : ℤ) : Subsingleton ((test q).obj ⟶ D.defect) :=
-    let := hz q
-    let e := (D.adjunctionOnUnit.app (Opposite.op (test q))).toEquiv
-    ((detect q).some.injective.comp e.symm.injective).subsingleton
+    ⟨fun f g => (D.adjunctionOnUnit.app (Opposite.op (test q))).toEquiv.symm.injective
+      ((vanish q).elim _ _)⟩
   exact subsingleton_of_forall_eq 0 fun x => by
     obtain ⟨weights, f, hx⟩ := generate x
     exact hx.trans (Finset.sum_eq_zero fun q _ => by

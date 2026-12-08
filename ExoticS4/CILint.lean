@@ -19,6 +19,7 @@ import ExoticS4.Lib.Algebra.MultiSquareRootExtension
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.ReciprocalPoint
+import ExoticS4.Lib.Algebra.ReducibleMetabelian
 import ExoticS4.Lib.Algebra.RescaledRelations
 import ExoticS4.Lib.Algebra.SquareRootExtension
 import ExoticS4.Lib.Algebra.Support
@@ -293,6 +294,7 @@ import ExoticS4.Lib.ArcGroup.Unipotent.WeilTangent
 import ExoticS4.Lib.ArcGroup.WeightInverse
 import ExoticS4.Lib.Gl2.Arc
 import ExoticS4.Lib.Gl2.Basis
+import ExoticS4.Lib.Gl2.BrundanStroppel.AllArityBound
 import ExoticS4.Lib.Gl2.BrundanStroppel.CanonicalCups
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosedDiagrams
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureCups
@@ -300,6 +302,7 @@ import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureProduct
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureTriangular
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosureWeights
 import ExoticS4.Lib.Gl2.BrundanStroppel.CornerBasis
+import ExoticS4.Lib.Gl2.BrundanStroppel.CornerEmbedding
 import ExoticS4.Lib.Gl2.BrundanStroppel.CupWeights
 import ExoticS4.Lib.Gl2.BrundanStroppel.DiagonalProduct
 import ExoticS4.Lib.Gl2.BrundanStroppel.Diagrams
@@ -413,8 +416,10 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Mixed
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Chain
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Clip
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Entries
@@ -1093,6 +1098,8 @@ import ExoticS4.Lib.Movie.LeeFiniteSurface
 import ExoticS4.Lib.Movie.LeeGraft
 import ExoticS4.Lib.Movie.LeeGraftGeometry
 import ExoticS4.Lib.Movie.LeeIsotopy
+import ExoticS4.Lib.Movie.LeeMultiGraft
+import ExoticS4.Lib.Movie.LeeMultiGraftGeometry
 import ExoticS4.Lib.Movie.LeeOrientationSum
 import ExoticS4.Lib.Movie.LeePants
 import ExoticS4.Lib.Movie.LeeRadial
@@ -1427,6 +1434,7 @@ import ExoticS4.Paper.Characters.ActiveLinkFamily
 import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.BombieriAuxiliary
 import ExoticS4.Paper.Characters.BombieriDescent
+import ExoticS4.Paper.Characters.BombieriLowerBound
 import ExoticS4.Paper.Characters.BombieriTwists
 import ExoticS4.Paper.Characters.Companion
 import ExoticS4.Paper.Characters.CompanionCharacter
