@@ -1776,6 +1776,7 @@ import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteCompanionSeam
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
+import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
