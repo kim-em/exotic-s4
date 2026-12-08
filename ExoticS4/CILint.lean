@@ -665,6 +665,7 @@ import ExoticS4.Lib.Homological.DGCat.BarBalance
 import ExoticS4.Lib.Homological.DGCat.BarBishift
 import ExoticS4.Lib.Homological.DGCat.BarChainSection
 import ExoticS4.Lib.Homological.DGCat.BarCone
+import ExoticS4.Lib.Homological.DGCat.BarEvenNilpotence
 import ExoticS4.Lib.Homological.DGCat.BarFaces
 import ExoticS4.Lib.Homological.DGCat.BarFiltration
 import ExoticS4.Lib.Homological.DGCat.BarHigher
@@ -695,6 +696,7 @@ import ExoticS4.Lib.Homological.DGCat.CommonResidual
 import ExoticS4.Lib.Homological.DGCat.ConeComparison
 import ExoticS4.Lib.Homological.DGCat.ConeComposition
 import ExoticS4.Lib.Homological.DGCat.ConeExchange
+import ExoticS4.Lib.Homological.DGCat.ConeExtension
 import ExoticS4.Lib.Homological.DGCat.ConeOctahedron
 import ExoticS4.Lib.Homological.DGCat.CutColorReduction
 import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
@@ -1609,6 +1611,7 @@ import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.PageInputs
 import ExoticS4.Paper.Heart.PerverseSorting
 import ExoticS4.Paper.Heart.Placement
+import ExoticS4.Paper.Heart.QuantumLayer
 import ExoticS4.Paper.Heart.StagedFiltration
 import ExoticS4.Paper.Heart.Statement
 import ExoticS4.Paper.Heart.ThroughState

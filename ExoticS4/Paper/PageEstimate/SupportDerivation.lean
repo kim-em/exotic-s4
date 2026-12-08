@@ -5,11 +5,13 @@ statements of the paper and from Propositions 7.2 and 7.3.
 module
 
 public import ExoticS4.Paper.Heart.FilteredSource
+public import ExoticS4.Paper.Heart.QuantumLayer
 public import ExoticS4.Paper.PageEstimate.TestedShift
 public import ExoticS4.Paper.PageEstimate.ElementaryBound
 public import ExoticS4.Paper.PageEstimate.UpperSeries
 public import ExoticS4.Paper.PageEstimate.TestModel
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
+public import ExoticS4.Lib.Homological.DGCat.BarEvenNilpotence
 
 /-!
 # The intersection induction, from the heart
@@ -39,8 +41,10 @@ The three sections of the paper:
   induction on the total width, for a test module bounded above in `h`. The remaining
   hypotheses are that a width-zero test is a retract of a module built from shifted free
   modules (X 6923–6930) and, at positive width, the product `s` of the leading sweep coefficients
-  with its local nilpotence (X 6936–6949) and the construction of its cone from tests of
-  finitely many labels of smaller width with shifts independent of the lift (X 6950–6954).
+  with its local nilpotence on the cohomology of the marked Hom at every object
+  (X 6936–6945) and the construction of its cone from tests of finitely many labels of
+  smaller width with shifts independent of the lift (X 6950–6954). That `s` is then locally
+  nilpotent on the tests (X 6945–6949) is `DGCat.Sweep.onH_locallyNilpotent`.
   The bound on that cone is `DGCat.UpperSeries.cohHLE` (`PageEstimate/UpperSeries.lean`).
 * `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
   removes a regular fiber (X 7113–7135), used for the closures of Section X:11.5. The
@@ -70,11 +74,16 @@ The three sections of the paper:
   products of irreducible labels, and the tests are those of the placements. The source
   `g = L(r) ⊠ P` of Lemma X:11.4 need not be simple: it is filtered by simples of perverse
   degree zero, and the map `g⟨d, -d⟩ → S` is a monomorphism of the heart
-  (`Heart/FilteredSource.lean`). The perverse bounds on the fibers of the two maps are proved
-  from `DGCat.ExactStacking` (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
+  (`Heart/FilteredSource.lean`). It is the composite of the inclusion of `g⟨d, -d⟩` in the
+  bottom quantum layer of `S` and the inclusion of that layer, and the second is injective on
+  perverse cohomology by Proposition X:7.2(2) (X 6997–7001, `Heart/QuantumLayer.lean`). The
+  perverse bounds on the fibers of the two maps are proved from `DGCat.ExactStacking`
+  (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
   shifts of the tests of `g⟨d, -d⟩` and `g'⟨-d', d'⟩` from `TestedShift.of_shift`. The
   remaining hypotheses are the placement, the objects `g`, `g'` with their shifts, the maps
-  themselves with the injectivity of the first, the isotopy between the two stacks, the two
+  themselves (for the first, the bottom quantum layer with the quantum shifts of its factors
+  and of the factors of the higher layers, X 6988–6996, and the injectivity of the inclusion
+  of the socle, X 7036–7060), the isotopy between the two stacks, the two
   unshifted comparisons of tests, and two finite filtrations by shifted simples, in any
   order: one of the positive stack by the factors of `g⟨d, -d⟩` and shifts of other simples
   of smaller intersection (`StackFactors`, X 6983–6984, 7061–7063; for the stack of `γ_(1,2)`
@@ -152,6 +161,39 @@ theorem Hdeg_eq_bot (ha : 0 < a) (nil : ∀ ξ, ∃ N : ℕ, (s.onH T)^[N] ξ = 
   obtain ⟨N, hN⟩ := nil ξ
   exact (Submodule.mem_bot k).2 (key N h q ξ hh hξ hN)
 
+/-- The underlying linear maps of a map `L⟨2m, b⟩ → L` are even operators on `L`. -/
+theorem app_mem_evenEnds {m : ℤ} (s : Sweep L (2 * m) b) (c : C.Obj) :
+    ((s.app c).f : Module.End k (L.obj c).V) ∈ GComplex.evenEnds (L.obj c) :=
+  GComplex.mem_evenEnds_of_shift m b
+    (fun h q x hx => (s.app c).deg_le _ _ (show x ∈ (L.obj c).deg (h + 2 * m - 2 * m)
+      (q + b - b) by rwa [add_sub_cancel_right, add_sub_cancel_right]))
+    (fun x => (s.app c).comm_apply x)
+
+/-- **Local nilpotence passes to the tests** (X 6945–6949): "On each layer of the bar for
+tensor with `N`, tensoring over the ground field gives the same local nilpotence on
+cohomology. Every class comes from a finite skeleton. Some power of `s` lowers its
+filtration, so after finitely many such decreases it vanishes." If `s : L⟨2m, b⟩ → L` is
+locally nilpotent on the cohomology of `L` at every object, it is locally nilpotent on the
+tested cohomology `H(T ⊗ᴸ L)`, for every right module `T`. -/
+theorem onH_locallyNilpotent {m : ℤ} (s : Sweep L (2 * m) b)
+    (nil : ∀ (c : C.Obj) (ξ : (L.obj c).H),
+      ∃ N : ℕ, (GComplex.Hom.bishiftMapH (A := L.obj c) (s.app c))^[N] ξ = 0)
+    (ξ : (barTensor T L).H) : ∃ N : ℕ, (s.onH T)^[N] ξ = 0 := by
+  have hact : ∀ a' b' (f : (C.Hom a' b').V) (x : (L.obj a').V),
+      (s.app b').f (L.actL a' b' f x) = L.actL a' b' f ((s.app a').f x) :=
+    fun a' b' f x => s.app_actL a' b' f x
+  have e : s.onH T = GComplex.evenMapH _
+      (barMapV_mem_evenEnds T (L := L) (g := fun c => (s.app c).f) s.app_mem_evenEnds hact) := by
+    refine LinearMap.ext fun η => ?_
+    obtain ⟨x, hx, rfl⟩ := GComplex.exists_cls η
+    exact GComplex.cls_congr _ _ _ ((barMapV_comp false false T _ _ x).trans
+      (barMapV_congr false T (fun _ _ => rfl) x))
+  obtain ⟨N, hN⟩ := barMapV_locallyNilpotent T (L := L) (g := fun c => (s.app c).f)
+    s.app_mem_evenEnds hact (fun c η => by
+      obtain ⟨N, hN⟩ := nil c η
+      exact ⟨N, (pow_apply_eq_iterate _ N η).trans hN⟩) ξ
+  exact ⟨N, by rw [e, ← pow_apply_eq_iterate]; exact hN⟩
+
 end Sweep
 
 end ExoticS4.DGCat
@@ -195,16 +237,21 @@ structure UpperInputs (G : PageTestGeometry R pt) (T : R.RightModule) : Prop whe
     ∃ i₀ : ℤ, ∀ a : l.Relift, UpperFreeRetract pt i₀ (G.test a.val)
   /-- Positive width (X 6931–6954). "Let `s` be the product of the leading sweep
   coefficients for the two orientations. By Theorem F:4.4 their lift translations cancel and
-  their bidegrees add to `(2m, -2m)`." At every lift `s` is a map `l⟨2m, -2m⟩ → l` that
-  "acts locally nilpotently on `H(D(l))`", and its cone is a "finite smaller-width
-  construction": it is built from the tests of finitely many labels of smaller total width,
-  at lifts that may depend on the lift of `l`, with shifts bounded independently of the lift
-  ("Exterior torus translations preserve the construction and its shifts"). -/
+  their bidegrees add to `(2m, -2m)`." At every lift `s` is a map `l⟨2m, -2m⟩ → l` that is
+  locally nilpotent on the cohomology of the marked Hom `hom(e, l)` at every object `e`
+  ("Its action therefore lowers the finite skeletal filtration of each class and is locally
+  nilpotent. Vacuum fractions preserve this conclusion", X 6943–6945; that it then "acts
+  locally nilpotently on `H(D(l))`" is `DGCat.Sweep.onH_locallyNilpotent`), and its cone is
+  a "finite smaller-width construction": it is built from the tests of finitely many labels
+  of smaller total width, at lifts that may depend on the lift of `l`, with shifts bounded
+  independently of the lift ("Exterior torus translations preserve the construction and its
+  shifts"). -/
   sweep : ∀ l : G.Label, 0 < G.totalWidth l →
     ∃ (m i₀ : ℤ) (terms : List G.Label), 0 < m ∧
       (∀ l' ∈ terms, G.totalWidth l' < G.totalWidth l) ∧
       ∀ a : l.Relift, ∃ s : Sweep (G.test a.val) (2 * m) (-(2 * m)),
-        (∀ ξ, ∃ N : ℕ, (s.onH T)^[N] ξ = 0) ∧
+        (∀ (c : R.Obj) (ξ : ((G.test a.val).obj c).H), ∃ N : ℕ,
+            (GComplex.Hom.bishiftMapH (A := (G.test a.val).obj c) (s.app c))^[N] ξ = 0) ∧
           UpperSeries (WidthTerm G T terms) i₀ (LeftModule.cone s)
 
 variable {G T}
@@ -248,7 +295,7 @@ theorem UpperInputs.exists_upper (I : UpperInputs G T) {n₀ : ℤ} (hT : (T.obj
       exact ht h q hne (hV l' hl' a' _ _ (by omega))
     have hc' : (barTensor T (LeftModule.cone s)).CohHLE (V + i₀ - 2 * m + 1 + 2 * m - 1) :=
       fun h q hh => hc h q (by omega)
-    exact fun h q hh => s.Hdeg_eq_bot (by omega) nil hc' hh
+    exact fun h q hh => s.Hdeg_eq_bot (by omega) (s.onH_locallyNilpotent nil) hc' hh
 
 variable (G T)
 
@@ -714,18 +761,12 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   gPos : γ
   /-- The positive stack `S` is `stack gPos μPos`. -/
   μPos : ι
-  /-- The map `g⟨d, -d⟩ → S` of Lemma X:11.4 (X 7556–7558), reflected. -/
-  proj : (P.Hom (stack gPos μPos) gShift).V
-  proj_closed : (P.Hom (stack gPos μPos) gShift).d proj = 0
-  proj_deg : proj ∈ (P.Hom (stack gPos μPos) gShift).deg 0 0
-  /-- The map `g⟨d, -d⟩ → S` is a monomorphism of the heart: "This is injective on bottom
-  perverse cohomology, so its cone has no negative perverse cohomology" (X 7059–7060). On
-  the classes of `δ = 0` of maps from each simple it is injective. When `g` is simple this
-  says that the class of the map is not zero
-  (`DGCat.SimpleFiltration.injective_of_cls_ne_zero`). -/
-  proj_injective : ∀ μ, ∀ ξ ∈ (P.Hom gShift (L μ)).Hδ 0,
-    (((P.yoneda (stack gPos μPos)).ofElement gShift proj proj_closed proj_deg).app
-      (L μ)).mapH ξ = 0 → ξ = 0
+  /-- The bottom quantum layer of `S` (Lemma X:11.4, X 6984–6996), of quantum shift `-d`,
+  with the inclusion of `g⟨d, -d⟩` in it (X 7058–7059). The map `g⟨d, -d⟩ → S` of the lemma
+  (X 7556–7558) is the composite `CrossingStep.proj`. It is a monomorphism of the heart:
+  "This is injective on bottom perverse cohomology, so its cone has no negative perverse
+  cohomology" (X 7059–7060), which is `DGCat.BottomLayer.proj_injective`. -/
+  bottom : BottomLayer L gShift (stack gPos μPos) (-d)
   /-- "The padded `g` contains the desired placement as an unshifted retract" (X 7570–7571):
   a nonzero tested bidegree of the lift `a` is a nonzero tested bidegree of the placement of
   `g`, with no shift. -/
@@ -775,8 +816,25 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
 
 variable {G T}
 
+/-- The map `g⟨d, -d⟩ → S` of Lemma X:11.4 (X 7556–7558), reflected. -/
+abbrev CrossingStep.proj {P : DGCat k} {ι γ : Type} {L : ι → P.Obj} {stack : γ → ι → P.Obj}
+    {l target : G.Label} {a : l.Relift} {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    (P.Hom (stack c.gPos c.μPos) c.gShift).V := c.bottom.proj
+
+theorem CrossingStep.proj_closed {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} {l target : G.Label} {a : l.Relift} {N : ℤ}
+    (c : CrossingStep G T L stack l target a N) :
+    (P.Hom (stack c.gPos c.μPos) c.gShift).d c.proj = 0 := c.bottom.proj_closed
+
+theorem CrossingStep.proj_deg {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} {l target : G.Label} {a : l.Relift} {N : ℤ}
+    (c : CrossingStep G T L stack l target a N) :
+    c.proj ∈ (P.Hom (stack c.gPos c.μPos) c.gShift).deg 0 0 := c.bottom.proj_deg
+
 /-- **The perverse bound of Lemma X:11.4** (X 6983–6984) for the map `g⟨d, -d⟩ → S`: the
-positive stack is in the heart by Proposition X:7.3 and the map is a monomorphism. -/
+positive stack is in the heart by Proposition X:7.3 and the map is a monomorphism, because the
+bottom quantum layer injects on perverse cohomology (X 6997–7001,
+`DGCat.SimpleFiltration.layer_injective`). -/
 theorem CrossingStep.proj_cohGE {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
     {stack : γ → ι → P.Obj} (E : P.ExactStacking L stack) {l target : G.Label} {a : l.Relift}
     {N : ℤ} (c : CrossingStep G T L stack l target a N) (μ : ι) :
@@ -784,7 +842,8 @@ theorem CrossingStep.proj_cohGE {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
       c.proj_deg)).obj (L μ)).CohGE 0 := by
   obtain ⟨e, F⟩ := c.g_filtration
   refine SimpleFiltration.cone_ofElement_cohGE_of_injective E.simples c.proj c.proj_closed
-    c.proj_deg F (fun x hx => ?_) (E.stack_inHeart c.gPos c.μPos).to_simple c.proj_injective μ
+    c.proj_deg F (fun x hx => ?_) (E.stack_inHeart c.gPos c.μPos).to_simple
+    (c.bottom.proj_injective E.simples (E.stack_inHeart c.gPos c.μPos).to_simple) μ
   obtain ⟨ν, -, rfl⟩ := Multiset.mem_map.1 hx
   exact (add_neg_cancel c.d).ge
 
