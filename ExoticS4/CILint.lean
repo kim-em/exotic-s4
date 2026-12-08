@@ -2064,6 +2064,7 @@ import ExoticS4.Spikes.U15CentralLift
 import ExoticS4.Spikes.U17
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
+import ExoticS4.Topology.Pi1.KnotBarPushout
 import ExoticS4.Topology.Pi1.Lemma21
 import ExoticS4.Topology.Pi1.Presentation
 import ExoticS4.Topology.Pi1.Triviality
