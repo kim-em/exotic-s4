@@ -11,7 +11,7 @@ the exterior at every step (X l.692–715, 902–904).
 
 noncomputable section
 
-open Set Topology Metric OAI.AlgebraicTopology OAI.AlgebraicTopology.AugmentedSingular
+open Set Filter Topology Metric OAI.AlgebraicTopology OAI.AlgebraicTopology.AugmentedSingular
 open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar.PolygonCap
@@ -40,6 +40,63 @@ private def annulusCoordinates : ↥annulus ≃ₜ Torus × {z : ℂ // 1 / 2 < 
 theorem euler_annulus : HasEulerCharacteristic ℚ ↥annulus 0 :=
   HasEulerCharacteristic.homeomorph annulusCoordinates.symm
     (euler_prodAnnulus euler_torus (by norm_num) (by norm_num))
+
+private theorem mem_graph_of_mem_closure_and_mem_annulus {W : Type}
+    [TopologicalSpace W] [T2Space W] (C : Collar W) {x : W} {z : Cap}
+    (h : (x, z) ∈ closure (OpenGlue.graph C.chart)) (hz : z ∈ annulus) :
+    (x, z) ∈ OpenGlue.graph C.chart := by
+  let F := 𝓝[OpenGlue.graph C.chart] (x, z)
+  let : F.NeBot := mem_closure_iff_nhdsWithin_neBot.mp h
+  have hgraph : ∀ᶠ p in F, p ∈ OpenGlue.graph C.chart := self_mem_nhdsWithin
+  have hleft : Tendsto Prod.fst F (𝓝 x) := continuous_fst.continuousWithinAt
+  have hright : Tendsto Prod.snd F (𝓝[C.chart.target] z) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨continuous_snd.continuousWithinAt, ?_⟩
+    filter_upwards [hgraph] with p hp
+    exact hp.2 ▸ C.chart.map_source hp.1
+  have hinv := (C.chart.continuousOn_symm z (C.chart_target.symm ▸ hz)).tendsto.comp hright
+  have heq : Prod.fst =ᶠ[F] C.chart.symm ∘ Prod.snd := by
+    filter_upwards [hgraph] with p hp
+    exact ((congrArg C.chart.symm hp.2).symm.trans (C.chart.left_inv hp.1)).symm
+  have hx : x = C.chart.symm z := tendsto_nhds_unique hleft (hinv.congr' heq.symm)
+  have ht : z ∈ C.chart.target := C.chart_target.symm ▸ hz
+  exact ⟨hx ▸ C.chart.map_target ht, hx ▸ C.chart.right_inv ht⟩
+
+/-- A polygon cap attaching graph is closed exactly when no exterior point is a limit
+over the inner circle of the cap's attaching annulus. -/
+theorem isClosed_graph_iff_innerRadiusEscape {W : Type} [TopologicalSpace W] [T2Space W]
+    (C : Collar W) :
+    IsClosed (OpenGlue.graph C.chart) ↔
+      ∀ (x : W) (z : Cap), ‖(z.2 : ℂ)‖ = 1 / 2 → (x, z) ∉ closure (OpenGlue.graph C.chart) := by
+  have hann (p : W × Cap) (hp : p ∈ OpenGlue.graph C.chart) : p.2 ∈ annulus := by
+    rw [← C.chart_target, ← hp.2]
+    exact C.chart.map_source hp.1
+  constructor
+  · intro hc x z hz hp
+    have h := hann (x, z) (hc.closure_eq ▸ hp)
+    exact (ne_of_gt h) hz
+  · intro h
+    apply isClosed_of_closure_subset
+    rintro ⟨x, z⟩ hp
+    have hr : 1 / 2 ≤ ‖(z.2 : ℂ)‖ := by
+      apply closure_minimal (s := OpenGlue.graph C.chart) (t := {p : W × Cap | 1 / 2 ≤ ‖(p.2.2 : ℂ)‖}) ?_ ?_ hp
+      · exact fun p hp ↦ (show 1 / 2 < ‖(p.2.2 : ℂ)‖ from hann p hp).le
+      · exact isClosed_le continuous_const (continuous_subtypeVal.comp (continuous_snd.comp continuous_snd)).norm
+    rcases hr.lt_or_eq with hr | hr
+    · exact mem_graph_of_mem_closure_and_mem_annulus C hp hr
+    · exact (h x z hr.symm hp).elim
+
+/-- Radial escape can be checked on the members of a finite cover of the attaching graph,
+such as the individual strip and node charts. -/
+theorem isClosed_graph_of_finite_innerRadiusEscape {W : Type} [TopologicalSpace W] [T2Space W]
+    (C : Collar W) {ι : Type*} [Finite ι] (S : ι → Set (W × Cap))
+    (hcover : OpenGlue.graph C.chart ⊆ ⋃ j, S j)
+    (h : ∀ (j : ι) (x : W) (z : Cap), ‖(z.2 : ℂ)‖ = 1 / 2 → (x, z) ∉ closure (S j)) :
+    IsClosed (OpenGlue.graph C.chart) := by
+  refine (isClosed_graph_iff_innerRadiusEscape C).mpr fun x z hz hp ↦ ?_
+  have hmem := closure_mono hcover hp
+  rw [closure_iUnion_of_finite] at hmem
+  obtain ⟨j, hj⟩ := mem_iUnion.mp hmem
+  exact h j x z hz hj
 
 private def capOverlap {W : Type} [TopologicalSpace W] (C : Collar W) :
     ↥annulus ≃ₜ ↥(OpenGlue.leftImage C.chart ∩ OpenGlue.rightImage C.chart) :=
@@ -122,6 +179,16 @@ theorem attachedFour_t2Space_of_disjoint {W : Type} [TopologicalSpace W] [T2Spac
     (liftCollar (C 0) (C 3)) (hd₁ (show (2 : Fin 4) ≠ 3 by decide))
   exact attachedFour_t2Space C (h 0) (h₁ 1 (by decide)) (h₂ 2 (by decide) (by decide))
     (liftCollar_isClosed_graph (thirdCollar C) _ hd₂ (h₂ 3 (by decide) (by decide)))
+
+/-- For four disjoint cap collars, radial escape at their four inner circles suffices
+for Hausdorffness of the simultaneous attachment. -/
+theorem attachedFour_t2Space_of_innerRadiusEscape {W : Type} [TopologicalSpace W]
+    [T2Space W] [Nonempty W] (C : Fin 4 → Collar W)
+    (hdis : Pairwise fun i j ↦ Disjoint (C i).chart.source (C j).chart.source)
+    (h : ∀ (j : Fin 4) (x : W) (z : Cap),
+      ‖(z.2 : ℂ)‖ = 1 / 2 → (x, z) ∉ closure (OpenGlue.graph (C j).chart)) :
+    T2Space (AttachedFour C) :=
+  attachedFour_t2Space_of_disjoint C hdis fun j ↦ (isClosed_graph_iff_innerRadiusEscape (C j)).mpr (h j)
 
 /-- The cap truncation keeps both torus directions and the closed disk of radius `r`. -/
 def capTruncation (r : ℝ) : Set Cap := {p | ‖(p.2 : ℂ)‖ ≤ r}
