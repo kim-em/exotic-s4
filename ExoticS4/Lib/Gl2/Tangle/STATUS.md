@@ -10,8 +10,31 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
 round trips. Both R2 alignments have explicit events. The parallel case has an exact
-matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
-events and complete Carter–Saito certificates remain open.
+matching-side round trip and a bigon-side homotopy, both extended through exteriors.
+All six compatible signed braid R3s now have shared events.
+Complete Carter–Saito certificates remain open.
+
+## Both time directions of the displayed signed MM7 comparison (c3h)
+
+`Movie/MM7Certificate.lean` assembles the existing elementary maps and finite
+recut cylinders into `MM7.rawEquiv`. Its expanded inverse retains the last
+cylinder, the actual antiparallel R2 inclusion, the nested-curl cylinder,
+the inner R1 projection, the returning-arc cylinder and the outer R1
+projection, in that order. The two unnormalized maps both equal minus the
+identity on the actual shifted strand complex.
+
+The computed red completion of `Spikes/MM7CompletedCup.lean` gives the
+opposite inner cup. `MM7.signedEquiv` agrees with that full forward map;
+both its forward and reverse maps equal positive identity. The existing
+integral strand Hom line gives coordinates −1 in both unnormalized directions
+and +1 in both completed directions. Every presented exterior and common
+quantum shift preserves the completed comparisons.
+
+This is the specified red completion and its reversed elementary maps.
+Identifying other oriented templates, the general signed evaluator, the
+MM6/MM8/MM10 cut comparisons, sweep-around, and the remaining ClosedDiskMovies
+constructions are still open. No new admission or paper discrepancy is
+introduced (F l.1272–1283; Bar-Natan Figure 12, l.1698–1725, 1860–1871).
 
 ## Undeformed integral matching bend (c3g)
 
@@ -259,6 +282,30 @@ the proposed API, not a contradiction in F l.1272–1283, which invokes the
 signed functor on mirrored movies without asserting that naive equality.
 No discrepancy with those paper lines was found. The integral strand/matching
 Hom bounds, geometric realization, and ETW event normalization remain open.
+
+## Finite recuts of the common MM6 source (c3h)
+
+`Movie/MM6SourceRecut.lean` compares the two parenthesizations of the actual
+four-crossing source `1+ 2- 1- 2-`. Kernel-checked finite calculations identify
+all sixteen successor tables and all three boundary cuts under the
+order-preserving arc relabelling. The proof first identifies the finite
+permutation transport with the existing noncomputable cut permutation;
+no native decision procedure is used.
+
+`mixed_source_obj` and `uniform_source_obj` identify the actual cube objects,
+including their stored quantum shifts. `sourceTerm` constructs each finite
+recut from these equalities and the arc relabelling. `sourceIndex` preserves
+the four crossing bits and the homological degree. `sourceBlocksIso` assembles
+explicit inverse sparse foam matrices, and both matrices preserve homological
+degree. `source_shift` retains the actual quantum labels.
+
+The differential equation is still open: for source complexes K and L and
+the constructed matrix M, one must prove d_K M = M d_L. Entrywise this is
+`K.d i j ≫ (sourceTerm j).iso.hom = (sourceTerm i).iso.hom ≫
+L.d (sourceIndex i) (sourceIndex j)`. The source chain cylinder and the
+R3-to-R2 cut cylinders required for the full MM6 comparison remain to prove.
+No such equation is a hypothesis or an admitted theorem. No paper discrepancy
+was found (F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
 
 ## MM6–MM10 dependency audit (worker mmB)
 

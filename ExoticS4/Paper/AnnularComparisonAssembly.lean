@@ -571,7 +571,7 @@ def VacuumSectionComparison.ofLifts [CharZero k] {C : DGCat k} {one : C.Obj}
       have : Subsingleton (D.vacuumSections n) := by
         by_cases hn : n < 2
         · exact R.vacuum_low_vanishes hn h
-        · exact (tests n (by omega)).vanishes zero
+        · exact (tests n (by omega)).vanishes
       letI := uniqueOfSubsingleton (0 : D.vacuumSections n)
       letI := @uniqueOfSubsingleton ↥((C.Hom one one).Hδ n) zero 0
       exact AddEquiv.ofUnique
@@ -640,13 +640,28 @@ structure AnnularVacuumCharts (p : AnnularComparisonPlacement k) (n q : ℤ) whe
     (n - 2 * q) (2 * q)) ↪ ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg
       (n - 2 * q) (2 * q))
 
-/-- Only faithfulness on the marked bidegree is needed from the annular placement
-of the rotation characters. This formulation also accepts projected disk banks or
-a direct shift comparison for the realized characters (X 4342–4353, 4923–4926). -/
-def AnnularComparisonPlacement.ReadsCharacters (p : AnnularComparisonPlacement k) (n : ℤ) : Prop :=
-  ∀ q, Nonempty ((p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ⟶
-    p.base.Ann.derivedRepresentable (p.base.core [])) ↪
-      ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q)))
+/-- For every rotation weight `q`, the Hom space from the realization of the
+degree-`n` lift of the weight-`q` rotation character to the unit of the annular
+category vanishes. In X 4923–4929 this follows from the adjunction
+`RΓ(J, D) = End(1) = k` in nonzero perverse degrees `n`. -/
+def AnnularComparisonPlacement.CharacterLiftsVanish (p : AnnularComparisonPlacement k)
+    (n : ℤ) : Prop :=
+  ∀ q, Subsingleton (p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ⟶
+    p.base.Ann.derivedRepresentable (p.base.core []))
+
+/-- In any nonzero perverse degree `n`, the `(n - 2 * q, 2 * q)` cohomology of
+`End(1)` vanishes because the scalar map `k → End(1)` is a quasi-isomorphism
+(X 4342–4343, 4923–4929). -/
+theorem AnnularComparisonPlacement.subsingleton_end_unit_Hdeg
+    (p : AnnularComparisonPlacement k) {n : ℤ} (hn : n ≠ 0) (q : ℤ) :
+    Subsingleton
+      ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q)) := by
+  let H := p.base.Ann.Hom (p.base.core []) (p.base.core [])
+  have hδ : Subsingleton ↥(H.Hδ n) := ModuleCat.subsingleton_of_isZero
+    ((ofModule_perverse_isZero (ModuleCat.of k k) hn).of_iso
+      (perverseIso _ p.excision.emptyIdentity n).symm)
+  exact (Submodule.inclusion_injective (H.Hdeg_le_Hδ (h := n - 2 * q) (q := 2 * q) (n := n)
+    (by omega))).subsingleton
 
 /-- At degree two and rotation weight one, the complete one-arc disk Hom
 cannot be the chart that embeds in the empty core. Its dot has rank one at
@@ -734,67 +749,85 @@ structure AnnularProjectedVacuumCharts (p : AnnularComparisonPlacement k) (n q :
   closedChart : ↥((projectedClosedHom parallel radial).Hdeg (n - 2 * q) (2 * q)) ↪
     ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q))
 
-/-- Place, bend and read the canonical characters on the signed disk bank (X 4685–4695). -/
-theorem AnnularComparisonPlacement.readsCharacters_of_charts (p : AnnularComparisonPlacement k)
-    (n : ℤ) (charts : ∀ q, Nonempty (AnnularVacuumCharts p n q)) : p.ReadsCharacters n :=
-  fun q => (charts q).map fun ch => p.defect.radialVacuumTest _ n q ch.parallel ch.radial
-    ch.placeChart ch.closedChart
+/-- In nonzero perverse degree `n`, injective comparison maps through the radial
+foam adjunction into the `(n - 2 * q, 2 * q)` cohomology of `End(1)` imply that
+the Hom spaces from the realized rotation-character lifts to the annular unit
+vanish (X 4685–4695, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_charts (p : AnnularComparisonPlacement k)
+    {n : ℤ} (hn : n ≠ 0) (charts : ∀ q, Nonempty (AnnularVacuumCharts p n q)) :
+    p.CharacterLiftsVanish n := fun q => by
+  obtain ⟨ch⟩ := charts q
+  have := p.subsingleton_end_unit_Hdeg hn q
+  exact (p.defect.radialVacuumTest _ n q ch.parallel ch.radial
+    ch.placeChart ch.closedChart).injective.subsingleton
 
-/-- Place, bend and read the canonical characters on projected Karoubi foam banks
-(F 1191–1195, 1519–1528; X 4685–4695, 4923–4926). -/
-theorem AnnularComparisonPlacement.readsCharacters_of_projectedCharts
-    (p : AnnularComparisonPlacement k) (n : ℤ)
-    (charts : ∀ q, Nonempty (AnnularProjectedVacuumCharts p n q)) : p.ReadsCharacters n :=
-  fun q => (charts q).map fun ch =>
-    p.defect.perfectRadialVacuumTest _ n q ch.parallel ch.radial ch.placeChart ch.closedChart
+/-- In nonzero perverse degree `n`, injective comparison maps through the
+Karoubi-projected radial foam adjunction into the `(n - 2 * q, 2 * q)`
+cohomology of `End(1)` imply that the Hom spaces from the realized
+rotation-character lifts to the annular unit vanish
+(F 1191–1195, 1519–1528; X 4685–4695, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_projectedCharts
+    (p : AnnularComparisonPlacement k) {n : ℤ} (hn : n ≠ 0)
+    (charts : ∀ q, Nonempty (AnnularProjectedVacuumCharts p n q)) :
+    p.CharacterLiftsVanish n := fun q => by
+  obtain ⟨ch⟩ := charts q
+  have := p.subsingleton_end_unit_Hdeg hn q
+  exact (p.defect.perfectRadialVacuumTest _ n q ch.parallel ch.radial
+    ch.placeChart ch.closedChart).injective.subsingleton
 
-/-- Identifying the realized rotation-character lift `D.L.obj (vacuumLift n q)`
-with the corresponding bigraded shift of the empty core representable directly
-supplies `p.ReadsCharacters n` without needing disk charts (X 4342–4353, 4923–4926). -/
-theorem AnnularComparisonPlacement.readsCharacters_of_bidegShift
-    (p : AnnularComparisonPlacement k) (n : ℤ)
+/-- In nonzero perverse degree `n`, an isomorphism identifying the realization
+`D.L.obj (vacuumLift n q)` with the bigraded shift `1[-(n - 2q)]⟨-2q⟩` of the
+annular unit implies that `Hom(D.L.obj (vacuumLift n q), 1)` vanishes because
+`End(1) = k` in cohomology (X 4342–4353, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_bidegShift
+    (p : AnnularComparisonPlacement k) {n : ℤ} (hn : n ≠ 0)
     (shifts : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift n q) ≅
       p.base.Ann.bidegShiftedRepresentable (p.base.core []) (-(n - 2 * q)) (-(2 * q)))) :
-    p.ReadsCharacters n :=
-  fun q => (shifts q).map fun e =>
-    p.defect.embedBidegShift (p.defect.coordinates.vacuumLift n q) (n - 2 * q) (2 * q) e
+    p.CharacterLiftsVanish n := fun q => by
+  obtain ⟨e⟩ := shifts q
+  have := p.subsingleton_end_unit_Hdeg hn q
+  exact (p.defect.embedBidegShift (p.defect.coordinates.vacuumLift n q)
+    (n - 2 * q) (2 * q) e).injective.subsingleton
 
-/-- The remaining vacuum inputs concern degree-two character readings alone.
-The zero-foot scalar, rational rotation-cycle descent, and radial wire
-comparison are all supplied unconditionally (X 4342–4353, 4755–4794, 4923–4926). -/
+/-- Construct C9 from an `AnnularComparisonPlacement` whose realized degree-two
+rotation-character lifts have vanishing Hom space to the annular unit. The
+empty-annulus scalar quasi-isomorphism, rational rotation-cycle descent, and
+radial wire comparison are supplied unconditionally
+(X 4342–4353, 4755–4794, 4923–4929). -/
 theorem AnnularComparisonPlacement.exists_comparison [CharZero k] (p : AnnularComparisonPlacement k)
-    (read : p.ReadsCharacters 2) :
+    (vanish : p.CharacterLiftsVanish 2) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
   have tests := VacuumLiftTests.ofCharacters p.defect 2
-    (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) read
+    (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish
   apply SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
     (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction
     (Annular.radialWireOfScalar p.reconstruction 1)
     p.defect p.projection p.boundary
-  apply p.boundary.invariants_of_vacuum_two (tests.vanishes _)
-  exact ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
-    (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm)
+  exact p.boundary.invariants_of_vacuum_two tests.vanishes
 
-/-- C9 using bigraded shift identifications on the realized degree-two
-rotation characters (X 4342–4353, 4923–4926). -/
+/-- Construct C9 from bigraded shift isomorphisms identifying the realized
+degree-two rotation-character lifts with shifts of the annular unit
+(X 4342–4353, 4923–4929). -/
 theorem AnnularComparisonPlacement.exists_comparison_of_bidegShift [CharZero k]
     (p : AnnularComparisonPlacement k)
     (shifts : ∀ q : ℤ, Nonempty (p.defect.L.obj (p.defect.coordinates.vacuumLift 2 q) ≅
       p.base.Ann.bidegShiftedRepresentable (p.base.core []) (-(2 - 2 * q)) (-(2 * q)))) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
-  p.exists_comparison (p.readsCharacters_of_bidegShift 2 shifts)
+  p.exists_comparison (p.characterLiftsVanish_of_bidegShift (by decide) shifts)
 
-/-- C9 using projected Karoubi disk charts on the realized degree-two characters
-(F 1191–1195, X 4685–4695, 4923–4926). -/
+/-- Construct C9 from Karoubi-projected radial foam comparison maps on the
+realized degree-two rotation-character lifts
+(F 1191–1195, 1519–1528; X 4685–4695, 4923–4929). -/
 theorem AnnularComparisonPlacement.exists_comparison_of_projectedCharts [CharZero k]
     (p : AnnularComparisonPlacement k)
     (charts : ∀ q, Nonempty (AnnularProjectedVacuumCharts p 2 q)) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
-  p.exists_comparison (p.readsCharacters_of_projectedCharts 2 charts)
+  p.exists_comparison (p.characterLiftsVanish_of_projectedCharts (by decide) charts)
 
-/-- C9 using only split shift arrows on the realized degree-two characters.
-The rational rotation cycles follow unconditionally from right-translation
-coordinates on the graded arc group (X 4342–4353, 4923–4926). -/
+/-- Construct C9 from split shift morphisms on the realized degree-two
+rotation-character lifts. Rational rotation-cycle descent follows
+unconditionally from right-translation coordinates on the graded arc group
+(X 4342–4353, 4923–4929). -/
 theorem AnnularComparisonPlacement.exists_comparison_of_splits [CharZero k]
     (p : AnnularComparisonPlacement k)
     (marks : ∀ q : ℤ,
@@ -807,15 +840,14 @@ theorem AnnularComparisonPlacement.exists_comparison_of_splits [CharZero k]
   apply p.exists_comparison
   intro q
   obtain ⟨u, v, split⟩ := marks q
-  exact ⟨p.defect.readSplitCharacter _ _ _ u v split⟩
+  have := p.subsingleton_end_unit_Hdeg (by decide : (2 : ℤ) ≠ 0) q
+  exact (p.defect.readSplitCharacter _ _ _ u v split).injective.subsingleton
 
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
     (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction
     (Annular.radialWireOfScalar p.reconstruction 1) p.defect
-    p.projection p.boundary (p.boundary.invariants_of_vacuum_two (p.vacuumTwo.vanishes
-      (ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
-        (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm))))
+    p.projection p.boundary (p.boundary.invariants_of_vacuum_two p.vacuumTwo.vanishes)
 
 end ExoticS4
