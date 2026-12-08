@@ -49,6 +49,8 @@ def IsR1 {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → Prop
   | .r3NegativeBackward => False
   | .r3PositiveForward => False
   | .r3PositiveBackward => False
+  | .r3MixedForward _ _ => False
+  | .r3MixedBackward _ _ => False
 
 /-- All four actual R1 maps are supported in homological degree zero at
 both local endpoints, before placing them in an exterior (MWW Lemma 3.8). -/

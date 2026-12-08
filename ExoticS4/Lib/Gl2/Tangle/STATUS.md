@@ -1315,3 +1315,22 @@ it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
 The other five signed primitive normalization inputs, mixed-sign maps, geometric
 blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
 separate obligations. No discrepancy was found in F lines 1272–1283.
+
+
+## Shared normalized signed R3 events (c3g)
+
+`Movie/Reidemeister.lean` exposes the four mixed-sign Gaussian pairs in the
+common event language. Reversal and its computed inverse maps include these
+events. The recut syntax obstruction still holds for the extended language.
+`Movie/SignedR3Events.lean` selects the actual forward/backward events for all
+six compatible sign triples at the exact `R3Input` endpoints. Both primitive
+coefficients are +1, using the existing mixed and uniform normalization proofs.
+The left and right braid MM5 retracings are homotopic to positive identity,
+including every presented exterior. The redundant dependency of `R3Inputs`
+on the movie evaluator was removed so the matrices can underlie shared events.
+
+This supersedes the pending mixed-event notices above. It does not supply the
+bent/rotated event dictionaries, recut cylinders for the complete MM6/MM8/MM10
+clips, the remaining full signed Carter–Saito certificates, sweep-around or
+geometric Carter–Saito completeness. No new sorry or hypothesis is introduced,
+and no discrepancy was found in F lines 1272–1283.
