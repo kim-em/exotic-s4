@@ -1,7 +1,12 @@
-import ExoticS4.Lib.Algebra.PeripheralTrace
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+module
+
+public import ExoticS4.Lib.Algebra.PeripheralTrace
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-! # Matching meridians over the prescribed local ring (X l.1195–1198, 1394–1403) -/
+
+@[expose] public section
 
 open Matrix IsLocalRing
 namespace ExoticS4.PeripheralTrace

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.AffineRigidity
-import ExoticS4.Paper.Characters.MatchingTracePoint
+module
+
+public import ExoticS4.Paper.Characters.AffineRigidity
+public import ExoticS4.Paper.Characters.MatchingTracePoint
 
 /-!
 # A rational external-trace family through the pin
@@ -9,6 +11,8 @@ The knot and crossing-circle meridians are regular at the pin, hence also
 at the generic point. Realizing that point supplies the matched family
 required by the rigidity hypothesis.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

@@ -1,4 +1,6 @@
-import ExoticS4.Paper.MatchedPin
+module
+
+public import ExoticS4.Paper.MatchedPin
 
 /-!
 # Rigidity on the affine line
@@ -15,6 +17,8 @@ The two notions differ: on the product bars `S¹ × Σ₁,₁ × I` in all three
 fails (`ExoticS4.Spikes.ProductBar.not_rigid`) while the second holds by a descent on the
 Fricke cubics (blueprint/spikes/X-product-bar.md).
 -/
+
+@[expose] public section
 
 namespace ExoticS4
 

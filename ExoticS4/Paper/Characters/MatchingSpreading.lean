@@ -1,9 +1,13 @@
-import ExoticS4.Paper.Characters.RuledDifferential
-import TauCeti.RingTheory.Kaehler.Transcendental
-import TauCeti.RingTheory.Derivation.Localization
-import TauCeti.RingTheory.Derivation.MapCoeffs
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+module
+
+public import ExoticS4.Paper.Characters.RuledDifferential
+public import TauCeti.RingTheory.Kaehler.Transcendental
+public import TauCeti.FieldTheory.RatFunc.Kaehler
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import TauCeti.RingTheory.Derivation.Localization
+public import TauCeti.RingTheory.Derivation.MapCoeffs
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 
 /-!
 # Transverse derivatives of a rational family
@@ -12,6 +16,8 @@ The algebraic independence test in X 1262–1265 lets us choose a derivative sep
 other coordinate whenever the derivative along the parameter is nonzero. This expresses
 the mixed component of the pullback of a two-form at the level of fields.
 -/
+
+@[expose] public section
 
 open KaehlerDifferential TauCeti
 open scoped Polynomial

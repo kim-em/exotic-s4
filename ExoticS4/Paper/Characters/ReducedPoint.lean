@@ -1,6 +1,8 @@
-import ExoticS4.Lib.Algebra.ReciprocalPoint
-import ExoticS4.Paper.Characters.MatchedCoordinateRing
-import ExoticS4.Paper.Characters.PinPoint
+module
+
+public import ExoticS4.Lib.Algebra.ReciprocalPoint
+public import ExoticS4.Paper.Characters.MatchedCoordinateRing
+public import ExoticS4.Paper.Characters.PinPoint
 
 /-!
 # The scaled external family through the pin
@@ -11,6 +13,8 @@ homomorphism may take values in a common algebraically closed overfield of
 the residue field and the pin field. In the reciprocal parameter the family
 has polynomial coordinates, so the exceptional set in pin rigidity is empty.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedCoordinateRing
 

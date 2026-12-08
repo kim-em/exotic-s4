@@ -1,12 +1,14 @@
-import ExoticS4.Certificate.Quartic
-import ExoticS4.Certificate.Data
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.RingTheory.EuclideanDomain
-import Mathlib.Algebra.CharP.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.NormNum
+module
+
+public import ExoticS4.Certificate.Quartic
+public import ExoticS4.Certificate.Data
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import Mathlib.RingTheory.EuclideanDomain
+public import Mathlib.Algebra.CharP.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Tactic.NormNum
 
 /-!
 # The numerical certificate of Proposition 3.2
@@ -69,6 +71,8 @@ formalisation remain:
   is not uniruled;
 * part (3) of Proposition 3.2 (good reductions).
 -/
+
+@[expose] public section
 
 open Polynomial
 
