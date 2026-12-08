@@ -73,7 +73,7 @@ variable {X U} {Y : SimplicialObject TopCat.{0}} {V : ℝ → Opens (Y _⦋0⦌)
 
 include hf in
 /-- Checking transport at vertices suffices to retain every shared cut along the
-whole string. A transverse front movement preserving longitudinal readings is the
+whole string. A transverse front movement preserving longitudinal coordinates is the
 intended application (F l.339–352, 421–430). -/
 theorem mapsTo_stringOpen_of_naturality (n : SimplexCategoryᵒᵖ) (t : ℝ) :
     MapsTo (front.app n) (stringOpen X U n t) (stringOpen Y V n t) :=
@@ -154,13 +154,13 @@ theorem dense_chartLevels (p : P) :
     let ⟨t, ht, hr, haway⟩ := exists_goodLevel (J := J) hJ hne hK hh (center := center) p
     ⟨t, ht, mem_univ t, hr, haway⟩
 
-/-- The fixed-level opens of a smooth chart, pulled back by a continuous reading of
+/-- The fixed-level opens of a smooth chart, pulled back by a continuous map of
 the exterior at a vertex of the string (F l.399–401, 421–426). -/
 def chartStageOpen (read : X _⦋0⦌ ⟶ TopCat.of P) (t : ℝ) : Opens (X _⦋0⦌) :=
   Opens.comap read.hom (fixedLevelOpen (B := TopCat.of P) (goodLevels univ K height center)
     (isOpen_goodLevels isOpen_univ hK hh hc) t)
 
-/-- The total chain comparison for a simplicial family read in a compact-strand
+/-- The total chain comparison for a simplicial family evaluated in a compact-strand
 chart with finitely many input centers. All cuts lie in the prescribed open collar
 interval, including at endpoints of a string (F l.399–426). -/
 theorem quasiIso_total_chartStrings (read : X _⦋0⦌ ⟶ TopCat.of P)

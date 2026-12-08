@@ -78,7 +78,7 @@ structure SourceCollars (IM : ModelWithCorners ℝ ℝ H)
   collar : ∀ i, IsSmoothEmbedding (𝓡∂ 1) IM ∞ (ray i)
 
 /-- Target product rays and their two tangent lifts. In the application these are radial
-at input spheres and longitudinal at the output or the cut banks. -/
+at input spheres and longitudinal at the output or the cut boundary faces. -/
 structure TargetCollars (IN : ModelWithCorners ℝ V K)
     (N : Type*) [TopologicalSpace N] [ChartedSpace K N] [IsManifold IN 1 N] (ι : Type*) where
   /-- The marked product ray that starts at the end of the exterior tangle. -/
@@ -152,7 +152,8 @@ variable {V K N : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimen
 
 /-- F l.317–318, l.381 and l.386. The space of labelled positive input balls.
 Their closed images are disjoint and lie in the allowed open chambers. Taking the allowed
-set to be the interior with the cut collars deleted keeps the entire balls clear of the banks. -/
+set to be the interior with the cut collars deleted keeps the entire balls clear of the boundary
+faces. -/
 def PositiveInputConfiguration (n : ℕ) (U : Set N)
     (discOrientation : TauCeti.Manifold.Orientation (𝓡∂ 3) D₃ (Fin 3))
     (ambientOrientation : TauCeti.Manifold.Orientation IN N (Fin 3)) :=
@@ -181,7 +182,7 @@ def complementRegion (e : PositiveInputConfiguration n U discOrientation ambient
     Set N :=
   (⋃ i, (e.val i) '' {x | ¬ (𝓡∂ 3).IsBoundaryPoint x})ᶜ
 
-/-- The input spheres and the original boundary are the banks of the positive exterior. -/
+/-- The input spheres and the original boundary are the boundary faces of the positive exterior. -/
 def complementBank (e : PositiveInputConfiguration n U discOrientation ambientOrientation) :
     Set N :=
   {x | IN.IsBoundaryPoint x} ∪ ⋃ i, (e.val i) '' {x | (𝓡∂ 3).IsBoundaryPoint x}
@@ -269,7 +270,7 @@ abbrev LinearInputConfiguration (n : ℕ) (U : Set N)
 /-- The origin of the standard closed input disc. -/
 def inputDiscOrigin : D₃ := ⟨0, Metric.mem_closedBall_self zero_le_one⟩
 
-/-- F l.387–390. Read the centre and the entire differential of each parametrized ball
+/-- F l.387–390. Extract the centre and the entire differential of each parametrized ball
 in a chosen oriented coordinate frame at the origin of the source disc. -/
 def positiveInputJet {n : ℕ} {U : Set N}
     {disc : TauCeti.Manifold.Orientation (𝓡∂ 3) D₃ (Fin 3)}

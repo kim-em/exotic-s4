@@ -6,7 +6,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Restriction
 /-!
 # Framed curves in a simultaneous incidence complement
 
-F 315–324, 381–398. All signed polar readings of the same strand must
+F 315–324, 381–398. All signed polar coordinate lifts of the same strand must
 blow down to its physical curve and the same two physical tangent lifts.
 At an exceptional sphere the normal basis is tested in that sphere's
 three-dimensional radial chart. In the complement it is tested in physical
@@ -31,12 +31,12 @@ variable {H : Type*} {M : Type u} [TopologicalSpace H] [TopologicalSpace M]
   [ChartedSpace H M] {I : ModelWithCorners ℝ ℝ H} [IsManifold I ∞ M]
   {n : ℕ} (a : Fin n → E)
 
-/-- F 387–390. The physical position at a signed polar reading. -/
+/-- F 387–390. The physical position at a signed polar lift. -/
 def world (c : E) : C^∞⟮J,Y; 𝓘(ℝ,E),E⟯ :=
   ⟨fun y ↦ c + y.1 • y.2.val, contMDiff_const.add (contMDiff_fst.smul
     (contMDiff_coe_sphere.comp contMDiff_snd))⟩
 
-/-- F 387–393. Compatibility of the world and all the labelled polar readings
+/-- F 387–393. Compatibility of the world and all the labelled polar lifts
 includes both tangent representatives, even when their blowdowns lose rank. -/
 def Compatible (f : Readings I M n) : Prop :=
   ∀ i, MovingPolarExterior.mapCurve (world (a i)) (f.2 i) = f.1 ∧
@@ -120,16 +120,16 @@ theorem Framed.push {f : Readings I M n} (hf : Framed a f) (φ : Diff) :
 variable {ι : Type*} (source : SourceCollars I M ι)
 
 /-- Markings of the prescribed ends in the world and signed polar coordinates.
-A fixed physical bank has a fixed world marking. Its polar readings generally
+A fixed boundary face has a fixed world marking. Its polar lifts generally
 change when a centre moves, even for a stationary physical ray (F 397–398). -/
 structure Markings (n : ℕ) (ι : Type*) where
   /-- Physical rays and their two prescribed tangent representatives. -/
   physical : TargetCollars 𝓘(ℝ,E) E ι
-  /-- Signed polar readings of the rays and tangent representatives, one for each input. -/
+  /-- Signed polar lifts of the rays and tangent representatives, one for each input. -/
   radial : Fin n → TargetCollars J Y ι
 
 /-- F 315–324, 381–393. The prescribed complement with physical region and
-cut banks. Interior points of a proper strand miss all the boundary faces.
+cut boundary faces. Interior points of a proper strand miss all the boundary faces.
 The equalities of normal classes on collar germs use each chart's own tangent line. -/
 structure Prescribed (marks : Markings n ι) (region bank : Set E) (f : Readings I M n) :
     Prop extends Framed a f where
@@ -189,7 +189,7 @@ theorem Markings.carries_move (v : Markings n ι) (φ : Diff) : Carries a φ v (
   ⟨carries_moveRays _ _,fun _ ↦ carries_moveRays _ _⟩
 
 /-- A stationary physical neighbourhood fixes tangent representatives there,
-including at a cut port whose polar readings change (F 382–384, 397–398). -/
+including at a cut port whose polar lifts change (F 382–384, 397–398). -/
 theorem tangentMap_eq_of_fixed {φ : Diff} (z : TangentBundle 𝓘(ℝ, E) E)
     (hz : ⇑φ =ᶠ[𝓝 z.proj] id) : tangentMap 𝓘(ℝ,E) 𝓘(ℝ,E) φ z = z := by
   have hd : fderiv ℝ φ z.proj = ContinuousLinearMap.id ℝ E := hz.fderiv_eq.trans fderiv_id

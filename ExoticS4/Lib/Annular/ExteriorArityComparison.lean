@@ -122,7 +122,7 @@ theorem assemble_collarComparisons {Z : Type} [TopologicalSpace Z] (p : C(Z, Cen
 
 /-- F l.385–398 in arity zero. With no exceptional spheres, the original
 and infinitesimal exteriors are both the framed tangle space in the fixed
-ambient complement, with exactly the prescribed bank charts. -/
+ambient complement, with the prescribed boundary coordinate charts. -/
 def zeroExteriorComparison (q₀ : ExteriorProductProfile 0 U ι)
     (b₀ : PositiveInputConfiguration 0 U.chamber disc ambient) :
     q₀.Exterior (disc := disc) (ambient := ambient) source ≃ₜ q₀.Fiber source b₀ := by

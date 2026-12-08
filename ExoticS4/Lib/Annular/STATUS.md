@@ -1,6 +1,6 @@
 # Annular cut construction: partial prerequisite
 
-Worker `annular`, ledger III.2c / III.2f; paper X, lines 3980–4067.
+Worker `annular`, plan rows III.2c / III.2f; paper X, lines 3980–4067.
 
 ## Constructed, without new sorry or axioms
 
@@ -118,10 +118,10 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   `DGBicat`. The current `FoamCat` stacking associator is a relabelling isomorphism.
   Supplying the horizontal dg actions and strict unit and associativity laws for a disk
   model requires additional comparison and coherence proofs.
-- `CyclicRecut.lean` gives the two-bank closure of actual planar foam generators and arrows.
-  `closeWeb_stack` and `closeSeam_map_stack` compare sewing both banks with stacking at one
-  bank and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving
-  the cut to the opposite bank, with inverse given by recutting again. The arc-level
+- `CyclicRecut.lean` gives the two-sided closure of planar foam generators and morphisms.
+  `closeWeb_stack` and `closeSeam_map_stack` compare sewing both boundary sides with stacking at one
+  side and sewing the other. `rotate` is a natural degree-zero foam isomorphism for moving
+  the cut to the opposite side, with inverse given by recutting again. The arc-level
   crossing counts at the two seams differ by a telescoping boundary term, so
   `winding_rotate` preserves the signed winding of each closed component.
 - `Hochschild/Functoriality.lean` transports the positive chain complex and the relative
@@ -147,17 +147,17 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
   both the cyclic coefficient and every bar letter, retaining the length-zero insertion.
   Its external product commutes with the normalized cyclic shuffle.
 - `ReducedRecut.lean` descends sewing through `T = 0`, transports the signed port
-  potential, and compares the two bank orders by natural inverse cylinders on
+  potential, and compares the two cut-side orders by natural inverse cylinders on
   actual reduced foam morphisms.
 - `Paper/AnnularShadow.lean` proves that the two directional one-core objects
-  cannot both be read through the reduced planar closure. Their planar closures
+  cannot both factor through the reduced planar closure. Their planar closures
   agree, while winding separation and the nonzero weight-zero identity force
   distinct annular objects.
 
 - `MeridionalCut.lean` constructs the quotient map from the cut disk slab to
   the solid torus and identifies its fibers, so sewing and cutting invert each
-  other on closed supports with matched banks. Both operations commute with
-  transverse placement. For a string of oriented cut arcs the signed bank
+  other on closed supports with matched boundary sides. Both operations commute with
+  transverse placement. For a string of oriented cut arcs the signed boundary-side
   count is the degree of its actual sewn longitudinal loop and survives free
   homotopy and placement. The two single-core orientations realize the same
   support with degrees (+1) and (-1), and `core_winding_eq_longitude` identifies
@@ -191,6 +191,6 @@ presentation; it does not assert an embedding, an isotopy theorem, or a cut form
 
 The mixed-color comparison of X l.4406–4418 and the equivariant realization adjunction of
 X l.3890–3896 remain open. S7 verifies bead functionals and S7b verifies the empty matching
-sector. The two-bank recut handles the planar sewing and winding needed in a geometric
+sector. The two-sided recut handles the planar sewing and winding needed in a geometric
 comparison, which still requires the ambient isotopy and categorical gluing arguments.
 No contradiction was found in these passages or in X l.3980–3993 and 4035–4067.

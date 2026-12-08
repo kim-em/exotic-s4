@@ -290,7 +290,7 @@ local notation "A" => DGCat.Hom Cat₀ x y
 local notation "B" => face.C.Hom (r.functor.obj x) (r.functor.obj y)
 
 /-- The inverse along the identity band and its two specified chain
-homotopies give the actual two finite tests for the marked reading. The
+homotopies give the two finite tests for the marked evaluation. The
 target generators are those of the independently chosen face presentation
 (F 567–576). -/
 def reductionOfReopening (g : GComplex.Hom B A) (H : Module.End k (A).V) (J : Module.End k (B).V)
