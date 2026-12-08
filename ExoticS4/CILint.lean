@@ -1755,6 +1755,7 @@ import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
 import ExoticS4.Paper.Manifold.PolygonWords
+import ExoticS4.Paper.Manifold.PrintedBarZeroThree
 import ExoticS4.Paper.Manifold.ProductBarBasedCuffs
 import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
 import ExoticS4.Paper.Manifold.ProductBarCore
@@ -1918,6 +1919,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoFourBarEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
+import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
