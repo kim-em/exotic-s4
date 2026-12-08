@@ -2156,6 +2156,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TorusSingleComplement
 import ExoticS4.Spikes.TorusTripleComplement
 import ExoticS4.Spikes.TorusTripleGroup
 import ExoticS4.Spikes.TwistedBarGroups
