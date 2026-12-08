@@ -2188,6 +2188,7 @@ import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Spikes.SeamFiveCorner
 import ExoticS4.Spikes.SeamFiveTrace
+import ExoticS4.Spikes.SeamRing
 import ExoticS4.Spikes.SeedDifferential
 import ExoticS4.Spikes.SelectedCompanionOrbitUnits
 import ExoticS4.Spikes.SelectedDetectionLinks
