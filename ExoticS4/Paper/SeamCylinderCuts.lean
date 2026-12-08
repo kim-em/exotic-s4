@@ -251,7 +251,7 @@ end PageCylinderCut
 
 /-- Stack endomorphisms in a single unlocalized face, including its actual
 identity in the empty word (X 8097–8113). -/
-def stackAt (C : DGCat k) (p : C.Obj) (word : List (C.Hom p p).H) :=
+def stackAt {R : Type} [CommRing R] (C : DGCat R) (p : C.Obj) (word : List (C.Hom p p).H) :=
   word.foldr (fun x y => C.cohomologyCategory.compL p p p x y) (C.cohomologyCategory.id p)
 
 /-- Image of an endomorphism under a pointed functor. -/
@@ -260,7 +260,7 @@ def endMap {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : D.Obj}
   atPoint (fun z => (D.Hom z z).H) h ((F.map a a).mapH x)
 
 omit [CharZero k] in
-private theorem endMap_mul {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : D.Obj}
+theorem endMap_mul {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : D.Obj}
     (h : F.obj a = b) (x y : (C.Hom a a).H) :
     endMap F h (C.cohomologyCategory.compL a a a x y) =
       D.cohomologyCategory.compL b b b (endMap F h x) (endMap F h y) := by
@@ -269,7 +269,7 @@ private theorem endMap_mul {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : 
     (fun g f => F.map_comp a a a f g) x y
 
 omit [CharZero k] in
-private theorem endMap_id {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : D.Obj}
+theorem endMap_id {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b : D.Obj}
     (h : F.obj a = b) : endMap F h (C.cohomologyCategory.id a) = D.cohomologyCategory.id b := by
   cases h
   exact GComplex.cls_congr _ _ _ (F.map_id a)
@@ -282,6 +282,43 @@ private theorem endMap_stack {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b 
   | [] => endMap_id F h
   | x :: xs => (endMap_mul F h x _).trans (congrArg
       (D.cohomologyCategory.compL b b b (endMap F h x)) (endMap_stack F h xs))
+
+/-- Group the six handle sheets in bar order, composing the two cable
+ends in their marked order (X 6506–6519, 8097–8113). -/
+def sheetBlocks {R : Type} [CommRing R] (C : DGCat R) (p : C.Obj)
+    (core : Fin 8 → (C.Hom p p).H) : Fin 7 → (C.Hom p p).H :=
+  ![core 0, core 3, core 1, core 2, core 4, core 5,
+    C.cohomologyCategory.compL p p p (core 6) (core 7)]
+
+/-- The two unnormalized stacks at a specified object, also over the
+integral ring (X 8097–8113, 8121–8123). -/
+def sheetWord {R : Type} [CommRing R] (C : DGCat R) (p : C.Obj)
+    (core : Fin 8 → (C.Hom p p).H) (slot : Fin 11 → (C.Hom p p).H) (b : Bool) :=
+  stackAt C p (if b then List.ofFn (sheetBlocks C p core) else List.ofFn slot)
+
+/-- A change of coefficient rings which preserves the marked identity and
+composition takes the two words to the words in the new face. It suffices
+to compare individual sheets (X 8097–8113, 8121–8125). -/
+theorem map_sheetWord {R T : Type} [CommRing R] [CommRing T] {C : DGCat R} {D : DGCat T}
+    {p : C.Obj} {q : D.Obj} (f : (C.Hom p p).H → (D.Hom q q).H)
+    (id_eq : f (C.cohomologyCategory.id p) = D.cohomologyCategory.id q)
+    (comp_eq : ∀ x y, f (C.cohomologyCategory.compL p p p x y) =
+      D.cohomologyCategory.compL q q q (f x) (f y))
+    (cores : Fin 8 → (C.Hom p p).H) (slots : Fin 11 → (C.Hom p p).H)
+    (cores' : Fin 8 → (D.Hom q q).H) (slots' : Fin 11 → (D.Hom q q).H)
+    (hc : ∀ i, f (cores i) = cores' i) (hs : ∀ e, f (slots e) = slots' e) (b : Bool) :
+    f (sheetWord C p cores slots b) = sheetWord D q cores' slots' b := by
+  have stack_eq (l : List (C.Hom p p).H) :
+      f (stackAt C p l) = stackAt D q (l.map f) :=
+    List.recOn l id_eq (fun x xs ih => (comp_eq x _).trans (congrArg
+      (D.cohomologyCategory.compL q q q (f x)) ih))
+  have hb (i : Fin 7) : f (sheetBlocks C p cores i) = sheetBlocks D q cores' i := by
+    fin_cases i <;> first
+      | exact hc _
+      | exact (comp_eq _ _).trans
+          (congrArg₂ (fun x y => D.cohomologyCategory.compL q q q x y) (hc 6) (hc 7))
+  cases b <;> exact (stack_eq _).trans (congrArg (stackAt D q) ((List.map_ofFn ..).trans
+    (congrArg List.ofFn (funext (by first | exact hs | exact hb)))))
 
 namespace SheetCuts
 
@@ -296,14 +333,12 @@ def faceSlot (e : Fin 11) : FaceEnd S := ((c.slots e).map DiskCut.signed).sum.2
 /-- The six handle faces and the actual composite of the opposite cable
 ends before localization (X 6506–6519, 8096–8113). -/
 def faceBlock : Fin 7 → FaceEnd S :=
-  ![c.faceCore 0, c.faceCore 3, c.faceCore 1, c.faceCore 2, c.faceCore 4, c.faceCore 5,
-    S.eval.face.C.cohomologyCategory.compL _ _ _ (c.faceCore 6) (c.faceCore 7)]
+  sheetBlocks S.eval.face.C S.eval.face.vacObj c.faceCore
 
 /-- Two fixed cylinder endomorphisms obtained by composing the disk cuts
 in the **original** face algebra (X 8121–8123). -/
 def faceStack (numerator : Bool) : FaceEnd S :=
-  stackAt S.eval.face.C S.eval.face.vacObj
-    (if numerator then List.ofFn c.faceBlock else List.ofFn c.faceSlot)
+  sheetWord S.eval.face.C S.eval.face.vacObj c.faceCore c.faceSlot numerator
 
 end SheetCuts
 
