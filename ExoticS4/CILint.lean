@@ -423,12 +423,14 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM5
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Mixed
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM5Uniform
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Cuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6PairRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceDifferential
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Target
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Unit
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Value
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Certificate
@@ -444,6 +446,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM9Ends
 import ExoticS4.Lib.Gl2.Tangle.Movie.MarkedLee
 import ExoticS4.Lib.Gl2.Tangle.Movie.MorseDual
 import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
+import ExoticS4.Lib.Gl2.Tangle.Movie.PairColumn
 import ExoticS4.Lib.Gl2.Tangle.Movie.ParallelChecks
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.R10
@@ -470,6 +473,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.SignedR3Events
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.SplitKunneth
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackAssoc
+import ExoticS4.Lib.Gl2.Tangle.Movie.StackColumn
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackInverse
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackScalar
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackUnit
@@ -480,6 +484,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedFillingLee
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeIBent
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
+import ExoticS4.Lib.Gl2.Tangle.Movie.UnitColumn
 import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumComparison
 import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom

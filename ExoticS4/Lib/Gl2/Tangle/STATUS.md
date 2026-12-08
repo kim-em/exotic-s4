@@ -329,7 +329,15 @@ proves that stacking is natural in the upper diagram, and that a diagram with an
 inverse under stacking has only multiples of the identity as degree-zero
 endomorphisms, up to homotopy. `Movie/MM6Unit.lean` applies this to `2- 1-`: the two
 sides of MM6 are homotopic up to a unique unit, when the coefficient ring embeds in
-the pigment ring. The value of the unit remains to be determined.
+the pigment ring.
+
+`Movie/MM6Coefficient.lean` determines the unit by the matrix entry between the
+parallel resolutions, with the third strand coloured differently from the other two.
+All saddles vanish there, so the entry is a homotopy invariant. Both R3 maps have
+entry one, and the later maps have a single nonzero entry, equal to one, in the
+relevant column (`Movie/UnitColumn.lean`, `Movie/PairColumn.lean`,
+`Movie/StackColumn.lean`). `Movie/MM6Value.lean` concludes that the unit is one: the
+two sides of MM6 are homotopic. The geometric comparison remains.
 
 ## MM6–MM10 dependency audit (worker mmB)
 

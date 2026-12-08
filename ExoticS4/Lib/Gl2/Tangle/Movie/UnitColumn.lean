@@ -161,6 +161,21 @@ theorem recut (r : CubeRecut K L) (i : K.X.ι) {σ : (K.X.X i).E → Bool}
       have hm : r.matrix t (r.vertex i) = 0 := dite_eq_right fun he => ht (r.vertex.injective he)
       exact congrArg (fun f : K.X.X t ⟶ L.X.X (r.vertex i) => f.val υ τ) hm
 
+/-- A map whose row at `σ` is the indicator of one state selects one entry of the next map. -/
+theorem row_entry {φ : K ⟶ L} (ψ : L ⟶ N) {i : K.X.ι} {j : L.X.ι} (f : K.X.X i ⟶ L.X.X j)
+    (hf : φ.f i j = f) (h₀ : ∀ t, t ≠ j → φ.f i t = 0) {σ : (K.X.X i).E → Bool}
+    {τ : (L.X.X j).E → Bool} (h : ∀ υ, f.val σ υ = Web.chi (υ = τ)) (l : N.X.ι)
+    (ρ : (N.X.X l).E → Bool) : ((φ ≫ ψ).f i l).val σ ρ = (ψ.f j l).val τ ρ := by
+  rw [comp_apply, Finset.sum_eq_single j, Finset.sum_eq_single τ, hf, h, Web.chi_pos rfl, one_mul]
+  · intro υ _ hυ
+    rw [hf, h, Web.chi_neg hυ, zero_mul]
+  · simp
+  · intro t _ ht
+    refine Finset.sum_eq_zero fun υ _ => ?_
+    rw [h₀ t ht]
+    exact zero_mul _
+  · simp
+
 open ReidemeisterThree
 
 /-- Unit columns are preserved by stacking a fixed diagram below. -/
