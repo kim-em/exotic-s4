@@ -18,6 +18,12 @@ Throughout `z = c_C ⊠ V_q ⊠ V_y`, `Φ(w) = z ∘ σw` (`z` above `σw`; the 
 Hochschild complex of chains `(f_1 | … | f_n ; m)`, `f_i : w_{i−1} → w_i`,
 `m : w_n → Φ(w_0)`, of total degree `Σ δ(f_i) + δ(m) − n`.
 
+*Corrected in [X-page-pants-support](X-page-pants-support.md): `(R)` is now machine
+checked with all four components, but the flat model of Section 5 is false. At the labels
+`y` and `p q` the class `[w] · η` is a combination of the two exchange classes, and a second
+square gives a relation for `Z · η`. Items 3 of the verdict and Section 5 are the state
+before that.*
+
 ## Verdict
 
 1. **`Tor₂^A(κ, H¹_δ V(z, g_C)_o)` is not decided.** What is decided is that the shape
