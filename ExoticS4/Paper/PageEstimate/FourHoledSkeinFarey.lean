@@ -19,6 +19,8 @@ Consequences for positivity in the basis of irreducibly labelled multicurves
 * `distTwo_mem_cone`: the products `γ_v γ_{2u+v}` and `γ_u γ_{u+2v}` of curves that meet
   four times are positive: `γ_v γ_{2u+v} = a² S₂(γ_u) + a⁻² S₂(γ_{u+v}) + a P_u γ_u +
   a⁻¹ P_{u+v} γ_{u+v} + Σ S₂(aᵢ) + z y p q + 2`.
+* `mul_band_two_mem_cone`: the product `γ_u S₂(γ_{u+v})` of a curve with the label of
+  weight two on an adjacent curve is positive.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -371,6 +373,52 @@ theorem distTwo_mem_cone (neg : Bool) (w : List Bool) :
   · change (triple D neg w).cu * next D _ _ _ _ ∈ cone D
     rw [h.mul_distTwo_right]
     exact distTwo_form_mem_cone (isCurve_cw neg w) (isCurve_cv neg w) hpw hpv
+
+/-- **A curve on the label of weight two of an adjacent curve.** For a Farey triple
+`(γ_u, γ_v, γ_{u+v})`:
+`γ_u S₂(γ_{u+v}) = a² γ_{3u+2v} + a⁻² γ_{u+2v} + γ_u + (a + a⁻¹) P_u + P_v γ_{u+v}`. -/
+theorem mul_band_two (neg : Bool) (w : List Bool) :
+    (triple D neg w).cu * cheb (triple D neg w).cw 2 =
+      ((D.a : R) ^ 2) • (((triple D neg w).step D false).step D true).cw +
+        (D.b ^ 2) • ((triple D neg w).step D true).cw + (1 : R) • (triple D neg w).cu +
+        ((D.a : R) * (triple D neg w).pu) • (1 : Skein D) +
+        (D.b * (triple D neg w).pu) • (1 : Skein D) +
+        (triple D neg w).pv • (triple D neg w).cw := by
+  have hab := D.a_mul_b
+  have h := triple_fareyRel D neg w
+  generalize triple D neg w = t at h ⊢
+  have e1 := mul_eq_next t.cu t.cw t.cv t.pv
+  have e2 := mul_eq_next (next D t.cu t.cw t.cv t.pv) t.cw t.cu t.pu
+  have e3 := h.mul_next_right'
+  change t.cu * (t.cw * t.cw - 1) =
+    ((D.a : R) ^ 2) • next D (next D t.cu t.cw t.cv t.pv) t.cw t.cu t.pu +
+      (D.b ^ 2) • next D t.cw t.cv t.cu t.pu + (1 : R) • t.cu +
+      ((D.a : R) * t.pu) • (1 : Skein D) + (D.b * t.pu) • (1 : Skein D) + t.pv • t.cw
+  generalize next D (next D t.cu t.cw t.cv t.pv) t.cw t.cu t.pu = N₂ at e2 ⊢
+  generalize next D t.cw t.cv t.cu t.pu = N₃ at e3 ⊢
+  generalize next D t.cu t.cw t.cv t.pv = N at e1 e2
+  rw [mul_sub, mul_one, ← mul_assoc, e1]
+  simp only [add_mul, smul_mul_assoc, one_mul]
+  rw [e2, e3]
+  match_scalars <;> grind
+
+/-- **A curve on the label of weight two of an adjacent curve is positive.** This is the
+first case of the stack of a planar generator on a simple label which is not a curve. -/
+theorem mul_band_two_mem_cone (neg : Bool) (w : List Bool) :
+    (triple D neg w).cu * cheb (triple D neg w).cw 2 ∈ cone D := by
+  obtain ⟨hpu, hpv, -⟩ := triple_isPeriph D neg w
+  have hc := isCurve_cu (D := D) neg w
+  have hN₂ : IsCurve D (((triple D neg w).step D false).step D true).cw :=
+    ⟨neg, w ++ [false] ++ [true], Or.inr (Or.inr (by rw [triple_snoc, triple_snoc]))⟩
+  rw [mul_band_two]
+  refine add_mem (add_mem (add_mem (add_mem (add_mem ?_ ?_) ?_) ?_) ?_) ?_
+  · exact term_mem_cone hN₂ 2 1 0 0 0 0 (by simp [cheb, zpow_ofNat])
+  · exact term_mem_cone (isCurve_step_cw neg w true) (-2) 1 0 0 0 0
+      (by simp [cheb, b_sq_eq_zpow])
+  · exact term_mem_cone hc 0 1 0 0 0 0 (by simp [cheb])
+  · exact periph_term_mem_cone hpu hc 1 0 (by simp)
+  · exact periph_term_mem_cone hpu hc (-1) 0 (by simp [SkeinData.b])
+  · exact periph_term_mem_cone hpv (isCurve_cw neg w) 0 1 (by simp)
 
 end Skein
 
