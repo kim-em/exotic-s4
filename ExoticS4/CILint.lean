@@ -2032,6 +2032,7 @@ import ExoticS4.Paper.MeridionalCharge
 import ExoticS4.Paper.NeutralSewing.AppendedHom
 import ExoticS4.Paper.NeutralSewing.CyclicPage
 import ExoticS4.Paper.NeutralSewing.InterfaceCharge
+import ExoticS4.Paper.NeutralSewing.NeutralSector
 import ExoticS4.Paper.NeutralSewing.Projection
 import ExoticS4.Paper.NeutralSewing.RootDescent
 import ExoticS4.Paper.NeutralSewing.RootProjectors
