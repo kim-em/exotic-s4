@@ -156,7 +156,8 @@ theorem stripPassage_of_mem (m : Fin 11) (forward : Bool) {x y : Y}
 
 
 include p h₁₂ h₄₅ h₀₃ in
-private theorem midpointPassage_of_mem {x y : Y}
+/-- A connector with its two basing tails in the original core contributes the identity. -/
+theorem coreConnector_reading {x y : Y}
     (α : Path (j oBase) x) (γ : Path x y) (β : Path (j oBase) y)
     (hα : ∀ t, α t ∈ range j) (hγ : ∀ t, γ t ∈ range j) (hβ : ∀ t, β t ∈ range j) :
     toLoop (cl α ▷ cl γ ▷ (cl β).symm) = 1 := by
@@ -198,6 +199,22 @@ theorem PassagePlacement.mem_core_ends {x y : Y} {γ : Path x y} {passage : Poly
     exact ⟨by simpa only [Path.source] using hp 0, by simpa only [Path.target] using hp 1⟩
 
 include h₁₂ h₄₅ h₀₃ in
+/-- The based class of a native strip or midpoint arc, with any core tails. -/
+theorem PassagePlacement.read {x y : Y} {γ : Path x y} {passage : PolygonPassage}
+    (hp : PassagePlacement H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p γ passage)
+    (α : Path (j oBase) x) (β : Path (j oBase) y)
+    (hα : ∀ t, α t ∈ range j) (hβ : ∀ t, β t ∈ range j) :
+    toLoop (cl α ▷ cl γ ▷ (cl β).symm) = readPassage passage := by
+  cases passage with
+  | strip m forward =>
+    exact stripPassage_of_mem _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ m forward
+      hp.1 hp.2.1 _ _ _ hα hp.2.2 hβ
+  | midpoint i =>
+    change _ = FreeGroup.lift _ 1
+    rw [map_one]
+    exact coreConnector_reading _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ _ _ _ hα hp hβ
+
+include h₁₂ h₄₅ h₀₃ in
 /-- The subpath reading required by a meridian subdivision follows from the
 placement of its image and endpoints and from basing tails in the core. -/
 theorem basedSubpath_eq_polygonPassage {x y : Y} (γ : Path x y) {n : ℕ}
@@ -207,13 +224,42 @@ theorem basedSubpath_eq_polygonPassage {x y : Y} (γ : Path x y) {n : ℕ}
       (γ.subpath (time k.castSucc) (time k.succ)) passage)
     (hα : ∀ t, tail k.castSucc t ∈ range j) (hβ : ∀ t, tail k.succ t ∈ range j) :
     basedSubpath γ time tail k = readPassage passage := by
-  cases passage with
-  | strip m forward =>
-    exact stripPassage_of_mem _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ m forward
-      hp.1 hp.2.1 _ _ _ hα hp.2.2 hβ
-  | midpoint i =>
-    change _ = FreeGroup.lift _ 1
-    rw [map_one]
-    exact midpointPassage_of_mem _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ _ _ _ hα hp hβ
+  exact PassagePlacement.read _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ hp _ _ hα hβ
+
+include h₁₂ h₄₅ h₀₃ in
+/-- Following a placed path by a core connector preserves its based reading.
+The terminal point of the connector is free to lie in the next bar. -/
+theorem PassagePlacement.read_trans_core {x y z : Y} {γ : Path x y} {passage : PolygonPassage}
+    (hp : PassagePlacement H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p γ passage)
+    (η : Path y z) (hc : ∀ t, η t ∈ range j)
+    (α : Path (j oBase) x) (β : Path (j oBase) z)
+    (hα : ∀ t, α t ∈ range j) (hβ : ∀ t, β t ∈ range j) :
+    toLoop (cl α ▷ cl (γ.trans η) ▷ (cl β).symm) = readPassage passage := by
+  obtain ⟨m, hm⟩ := (PassagePlacement.mem_core_ends _ _ _ _ _ _ _ _ p hp).2
+  let middle := ((PathConnectedSpace.somePath oBase m).map (j).continuous).cast rfl hm.symm
+  have he : toLoop (cl α ▷ cl γ ▷ (cl middle).symm) *
+      toLoop (cl middle ▷ cl η ▷ (cl β).symm) = toLoop (cl α ▷ cl (γ.trans η) ▷ (cl β).symm) := by
+    apply toPathClass_injective _
+    simp only [toPathClass_mul, toPathClass_toLoop, Path.Homotopic.Quotient.mk_trans,
+      Path.Homotopic.Quotient.trans_assoc, left_cancelled]
+  have hmid (t : I) : middle t ∈ range j := ⟨_, rfl⟩
+  rw [← he, PassagePlacement.read _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ hp _ _ hα hmid,
+    coreConnector_reading _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ middle η _ hmid hc hβ, mul_one]
+
+include h₁₂ h₄₅ h₀₃ in
+/-- A placed subarc followed by a core subarc still reads the placed
+passage. Its final endpoint may lie in a different bar's overlap. -/
+theorem basedSubpath_eq_polygonPassage_of_core_connector {x y : Y} (γ : Path x y) {n : ℕ}
+    (time : Fin (n + 1) → I) (tail : ∀ q, Path (j oBase) (γ (time q))) (k : Fin n)
+    (cut : I) (passage : PolygonPassage)
+    (hp : PassagePlacement H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p
+      (γ.subpath (time k.castSucc) cut) passage)
+    (hc : ∀ t, γ.subpath cut (time k.succ) t ∈ range j)
+    (hα : ∀ t, tail k.castSucc t ∈ range j)
+    (hβ : ∀ t, tail k.succ t ∈ range j) :
+    basedSubpath γ time tail k = readPassage passage := by
+  have hr := PassagePlacement.read_trans_core _ _ _ _ _ _ _ _ p h₁₂ h₄₅ h₀₃ hp
+    (γ.subpath cut (time k.succ)) hc _ _ hα hβ
+  simpa only [basedSubpath, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.mk_subpath_trans_mk_subpath] using hr
 
 end ExoticS4.KnotBar.FourBarAttachment
