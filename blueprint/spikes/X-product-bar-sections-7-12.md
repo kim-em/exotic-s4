@@ -36,6 +36,11 @@ multiplicity-one surgery on a torus in `S⁴` with knot group `ℤ` gives an exo
 in particular that this torus is smoothly knotted. Conversely `X_prod` is standard as soon
 as this one torus bounds a solid torus in which `c₄₅` is a longitude.
 
+**Correction (PI-fable-zstd).** `X(-1, -1, 0) ≅ S⁴` is not proved: the earlier note proves only
+that members with a zero twist number are diffeomorphic to `X(0, 0, 0)`, and nothing shows that
+`X(0, 0, 0)` is standard. Read "torus in `S⁴`" below as "torus in `X(0, 0, 0)`". The knot group `ℤ`
+is a coset enumeration and covers only the sign pattern `(-1, -1, ·)`.
+
 The exact chain of evidence for "nothing fails" is in Section 2. The bar-independent claim
 that carries the weight is isolated in Section 4, with a concrete consequence that can be
 tested without the bars.

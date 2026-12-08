@@ -14,6 +14,7 @@ import ExoticS4.Lib.Topology.BallInputSections
 import ExoticS4.Lib.Topology.LinearInputSections
 import ExoticS4.Lib.Topology.NeatCollar
 import ExoticS4.Lib.Topology.NeatTube
+import ExoticS4.Lib.Topology.PositiveInputJet
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
@@ -72,6 +73,7 @@ theorem hasSupportedLinearSections_interior (hU : (U : Set N) ⊆ I.interior N) 
     HasSupportedLinearSections (n + 1) U coordinates ambient :=
   hasSupportedLinearSections_of_subset_interior hU
 
+omit [SecondCountableTopology N] in
 /-- The centre and first derivative of disjoint oriented closed 3-balls give a
 weak homotopy equivalence with the ordered oriented frame configurations in
 the same open interior region. Cerf, *Topologie de certains espaces de
@@ -93,8 +95,8 @@ theorem isWeakHomotopyEquivalence_positiveInputJet
       (positiveInputJet (n := n + 1) (U := (U : Set N)) (ambient := ambient) frame hframe)) :
     (⟨positiveInputJet frame hframe, hcont⟩ :
       C(PositiveInputConfiguration (n + 1) U disc ambient,
-        LinearInputConfiguration (n + 1) U coordinates ambient)).IsWeakHomotopyEquivalence := by
-  sorry
+        LinearInputConfiguration (n + 1) U coordinates ambient)).IsWeakHomotopyEquivalence :=
+  isWeakHomotopyEquivalence_positiveInputJet_of_subset_interior hU hcont
 
 end Inputs
 

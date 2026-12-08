@@ -128,6 +128,18 @@ Moving a down symbol to the right can only decrease these prefix counts. -/
 def PrefixLE (u v : Weight m) : Prop :=
   ∀ n : ℕ, (v.val.filter (fun i => i.val < n)).card ≤ (u.val.filter (fun i => i.val < n)).card
 
+theorem prefixLE_iff (u v : Weight m) :
+    u.PrefixLE v ↔
+      ∀ n : ℕ, (v.val.filter (fun i => i.val < n)).card ≤
+        (u.val.filter (fun i => i.val < n)).card := by
+  unfold PrefixLE
+  rfl
+
+theorem prefixLE_refl (u : Weight m) : u.PrefixLE u := fun _ => le_rfl
+
+theorem prefixLE_trans {u v w : Weight m} (h₁ : u.PrefixLE v) (h₂ : v.PrefixLE w) :
+    u.PrefixLE w := fun n => (h₂ n).trans (h₁ n)
+
 private theorem pad_prefix_card (w : Weight m) (n : ℕ) :
     (w.pad.val.filter (fun i => i.val < n)).card =
       (Finset.univ.filter (fun i : Fin m => i.val < n)).card +
