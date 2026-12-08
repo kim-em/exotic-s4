@@ -1630,6 +1630,7 @@ import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
 import ExoticS4.Paper.Manifold.CompanionTransverseProduct
+import ExoticS4.Paper.Manifold.CompanionTubeLocalGroup
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.CoreWinding
 import ExoticS4.Paper.Manifold.Corner
@@ -1877,6 +1878,7 @@ import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
 import ExoticS4.Paper.Manifold.StationarySlots
 import ExoticS4.Paper.Manifold.StationaryTaper
+import ExoticS4.Paper.Manifold.StripSevenTwoConnector
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
