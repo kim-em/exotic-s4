@@ -82,8 +82,9 @@ and `2` is invertible in `k`.
 6. **Not done:** the squares at `c_B ⊠ V_y` and `c_C ⊠ V_p ⊠ V_y`. They cannot settle the
    signs. The engine is unsigned; the invariant signs compare classes at different labels
    through operators, and the relations they would add are `(R)`, `(R_Z)` multiplied by
-   `t^{±1}`, which follow from Section 2. A system of relations of this shape never forces
-   the divisibility of the earlier note: `Λ[x] / (★)` is a consistent module for any signs.
+   `t^{±1}`, which follow from Section 2. Relations of this shape never force the
+   divisibility condition of the earlier note: for any signs they present a nonzero module,
+   the quotient of `Λ[x]` by one equation. That condition was a consequence of assuming `M2`.
 
 ## 1. The dictionary with the slots
 
