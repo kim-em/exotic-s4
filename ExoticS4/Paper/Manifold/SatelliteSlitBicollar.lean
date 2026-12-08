@@ -210,6 +210,14 @@ private def depthHomeomorph : ℝ ≃ₜ Axis where
     · intro x
       exact (div_pos (by linarith [x.property.1]) (by linarith [x.property.2])).ne'
 
+/-- The smooth bounded axial coordinate used by both the separating and the strand collars. -/
+def slitDepthHomeomorph : ℝ ≃ₜ Ioo (1/4 : ℝ) (3/4) := depthHomeomorph
+
+theorem slitDepthHomeomorph_val (v : ℝ) : (slitDepthHomeomorph v).val = slitDepth v := rfl
+
+theorem slitDepthHomeomorph_symm_apply (t : Ioo (1/4 : ℝ) (3/4)) :
+    slitDepthHomeomorph.symm t = slitSignedDepth t.val := rfl
+
 private def baseCircle : Circle ≃ₜ Slice mid :=
   modelCuff_closed.isEmbedding.toHomeomorph.trans (.setCongr modelCuff_range)
 
