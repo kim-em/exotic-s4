@@ -1894,6 +1894,7 @@ import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
 import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
+import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
