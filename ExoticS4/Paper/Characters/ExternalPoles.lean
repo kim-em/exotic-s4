@@ -9,6 +9,8 @@ squared traces has a common denominator `s^d`. Its integral numerators reduce
 in degree `d` to the matched pin, and their lower coefficients have positive
 valuation. Any nonzero lower coefficient would yield a scale and a nonconstant
 polynomial family through the pin. This rules out every lower coefficient.
+The family is polynomial in the reciprocal parameter, so the argument consumes
+rigidity on the affine line only (`MatchedPinData.AffineRigid`).
 -/
 
 namespace ExoticS4.Characters.MatchedCoordinateRing
@@ -32,7 +34,8 @@ theorem integralSeries_injective (O : ValuationSubring K) :
 
 /-- Every low coefficient of a finite generating family of external squared traces
 vanishes under the pin and valuation hypotheses of blueprint §§3.2–3.3. -/
-theorem external_low_coeff_zero [IsAlgClosed K] (pin : MatchedPin k B)
+theorem external_low_coeff_zero [IsAlgClosed K] (pin : MatchedPinData k B)
+    (rigid : pin.AffineRigid)
     (P : ∀ i : Fin 2, KnotBarPresentation B i)
     {ι : Type} [Finite ι] (w : ι → Σ i, ExternalWord B i)
     (hgen : Algebra.adjoin R
@@ -57,7 +60,7 @@ theorem external_low_coeff_zero [IsAlgClosed K] (pin : MatchedPin k B)
   have hD : integralSeries O (PowerSeries.X ^ d) ≠ 0 :=
     fun h => pow_ne_zero d PowerSeries.X_ne_zero
       (integralSeries_injective O (h.trans (map_zero _).symm))
-  apply no_unit_low_coefficient pin P w hgen (integralSeries O) (integralSeries_injective O)
+  apply no_unit_low_coefficient pin rigid P w hgen (integralSeries O) (integralSeries_injective O)
     base res b hb hr d A (fun j n hn => hdiv (j, ⟨n, hn⟩)) φ hC
     (fun j => by rw [hX, mul_div_cancel₀ _ hD]) htop p.1 p.2.isLt (c := 1) _ isUnit_one
   simpa only [mul_one] using hp
