@@ -23,17 +23,15 @@ namespace ExoticS4.KnotBar
 
 open BarPantsCollar
 
-private theorem seamFive_misses_fill (d : Domain) :
-    seamFiveCollar d ∉ range (OpenGlue.inr fillGlue) := by
-  let q := seamFiveCoord d
-  have he : seamFiveChart.symm q = seamFiveCollar d := congrArg seamFiveChart.symm (seamFiveParam_apply d).symm
-  have hm := seamFiveCoord_mem d
-  have hfar : 5 / 4 < ‖q.1 - 2‖ := (by norm_num : (5 / 4 : ℝ) < 2).trans hm.2.1
-  have ht := seamFiveImage_subset_target hm
+/-- The entire native seam-five chart misses the open filling summand. -/
+theorem seamFiveChart_symm_notMem_fill (q : ℂ × ℂ) (ht : q ∈ seamFiveChart.target) :
+    seamFiveChart.symm q ∉ range (OpenGlue.inr fillGlue) := by
+  have hm := seamFiveChart_target ▸ ht
+  have hfar : 5 / 4 < ‖q.1 - 2‖ := (by norm_num : (5 / 4 : ℝ) < 2).trans hm.1.2
   change q ∈ (stationaryRegionOSpaceChart seamFiveRegion seamFiveRegion_fixed).target at ht
   rw [stationaryRegionOSpaceChart_target, stationaryRegionChart_target] at ht
   rintro ⟨y,hy⟩
-  have hsrc := (OpenGlue.inl_eq_inr_iff.mp (he.trans hy.symm)).1
+  have hsrc := (OpenGlue.inl_eq_inr_iff.mp hy.symm).1
   change (stationaryRegionChart seamFiveRegion seamFiveRegion_fixed).symm q ∈ fillGlue.source at hsrc
   rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr ht.2.2 with hA | hB
   · rw [stationaryRegionChart_symm_of_mem_baseA _ _ q ht.1 hA ht.2.1] at hsrc
@@ -42,6 +40,11 @@ private theorem seamFive_misses_fill (d : Domain) :
   · rw [stationaryRegionChart_symm_of_mem_baseB _ _ q ht.1 hB ht.2.1] at hsrc
     have hc := fillB_source_of_inr_mem hsrc
     exact not_fill_of_far_fiber hfar hc.2.1 hc.2.2
+
+private theorem seamFive_misses_fill (d : Domain) :
+    seamFiveCollar d ∉ range (OpenGlue.inr fillGlue) := by
+  have he := congrArg seamFiveChart.symm (seamFiveParam_apply d).symm
+  exact he ▸ seamFiveChart_symm_notMem_fill _ (seamFiveImage_subset_target (seamFiveCoord_mem d))
 
 private theorem seamFive_base_dist (d : Domain) :
     dist (filledBase (seamFiveCollar d)) 1 = baseSeamRadius d.2.1 d.2.2 := by

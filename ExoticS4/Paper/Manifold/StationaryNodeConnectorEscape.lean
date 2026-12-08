@@ -86,17 +86,17 @@ theorem outerCableCoreConnector_no_limit {ι : Type*} {l : Filter ι} [NeBot l]
   slotFiveSevenChart_no_limit_at_one _ (.of_forall fun i ↦ (outerCableCoreConnector_phases (s i) (outerCrossingBand (s i)) (t i)).1)
     (outerCableCoreConnector_base_tendsto s t hd) x
 
-/-- A cuff-depth escape estimate rules out graph accumulation at the cap's
-inner radius for any normal angle with the prescribed radial coordinate. -/
-theorem cuffDepth_inner_notMem_closure {W : Type*} [TopologicalSpace W]
-    (point : cuffRegion fixedCuffBase × I → W)
-    (escape : ∀ (l : Filter (cuffRegion fixedCuffBase × I)), l.NeBot →
-      Tendsto (fun p ↦ cuffDepth p.1) l (𝓝 0) → ∀ x, ¬ Tendsto point l (𝓝 x))
-    (cap : cuffRegion fixedCuffBase × I → PolygonCap.Cap)
-    (hr : ∀ p, ‖((cap p).2 : ℂ)‖ = 1 / 2 + 2 * cuffDepth p.1)
+/-- A cuff-depth escape estimate on any parameter family excludes its graph
+from the inner cap circle for every choice of normal angle. -/
+theorem cuffDepth_inner_notMem_closure_of {P W : Type*} [TopologicalSpace W]
+    (s : P → cuffRegion fixedCuffBase) (point : P → W)
+    (escape : ∀ (l : Filter P), l.NeBot →
+      Tendsto (fun p ↦ cuffDepth (s p)) l (𝓝 0) → ∀ x, ¬ Tendsto point l (𝓝 x))
+    (cap : P → PolygonCap.Cap)
+    (hr : ∀ p, ‖((cap p).2 : ℂ)‖ = 1 / 2 + 2 * cuffDepth (s p))
     (x : W) (z : PolygonCap.Cap) (hz : ‖(z.2 : ℂ)‖ = 1 / 2) :
     (x, z) ∉ closure (range fun p ↦ (point p, cap p)) := by
-  let G (p : cuffRegion fixedCuffBase × I) := (point p, cap p)
+  let G (p : P) := (point p, cap p)
   let F := comap G (𝓝 (x, z))
   intro he
   have : F.NeBot := comap_neBot_iff.mpr fun U hU ↦ by
@@ -110,6 +110,18 @@ theorem cuffDepth_inner_notMem_closure {W : Type*} [TopologicalSpace W]
   have hd := (hrad.sub_const (1 / 2)).div_const 2
   simp only [add_sub_cancel_left, mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), sub_self, zero_div] at hd
   exact escape F this hd x (continuous_fst.continuousAt.tendsto.comp hg)
+
+/-- A cuff-depth escape estimate rules out graph accumulation at the cap's
+inner radius for any normal angle with the prescribed radial coordinate. -/
+theorem cuffDepth_inner_notMem_closure {W : Type*} [TopologicalSpace W]
+    (point : cuffRegion fixedCuffBase × I → W)
+    (escape : ∀ (l : Filter (cuffRegion fixedCuffBase × I)), l.NeBot →
+      Tendsto (fun p ↦ cuffDepth p.1) l (𝓝 0) → ∀ x, ¬ Tendsto point l (𝓝 x))
+    (cap : cuffRegion fixedCuffBase × I → PolygonCap.Cap)
+    (hr : ∀ p, ‖((cap p).2 : ℂ)‖ = 1 / 2 + 2 * cuffDepth p.1)
+    (x : W) (z : PolygonCap.Cap) (hz : ‖(z.2 : ℂ)‖ = 1 / 2) :
+    (x, z) ∉ closure (range fun p ↦ (point p, cap p)) :=
+  cuffDepth_inner_notMem_closure_of Prod.fst point escape cap hr x z hz
 
 /-- The connector supplies the inner-radius exclusion in the physical
 corner for every cap parametrization with the cable sector's radial

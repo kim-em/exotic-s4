@@ -65,23 +65,26 @@ abbrev Entry := {d : Domain // ‖normal d‖ < 5}
 private theorem normal_mem (d : Entry) : normal d.val ∈ seamZeroNormalDisk :=
   ⟨norm_pos_iff.mpr (normal_ne d.val),d.property⟩
 
+private theorem normalDisk_eq_stationary (d : Domain) {n : ℂ} (hn : n ∈ seamZeroNormalDisk) :
+    (Z).symm (n,sheet d) = seamFiveChart.symm (-(1 + seamZeroRadius (sheet d) * n),(seamFiveCoord d).2) := by
+  let q := (n,sheet d)
+  have hs := sheet_avoids d
+  rw [seamZeroFilledChartIn_symm_bundle le_rfl _ hn hs.1 hs.2.1 hs.2.2]
+  have hbase : (seamZeroOldCoordinates q).2 ^ 2 ∈ baseEndAnnulus 1 :=
+    (sheet_sq d).symm ▸ base_mem d
+  rw [slotZeroFive_symm _ (seamZeroOld_mem_disk_of_normalDisk hn hs.2.1) hbase (sheet_re d),
+    seamZeroOld_sqrt_of_normalDisk hn]
+  exact congrArg seamFiveChart.symm (Prod.ext rfl (sheet_sq d))
+
 /-- On the physical overlap the incoming seam-five endpoint equals the point
 with the computed negative root and extended normal coordinate of seam zero. -/
 theorem entry_eq (d : Entry) : (Z).symm (normal d.val, sheet d.val) = seamFiveCollar d.val := by
-  let q := (normal d.val,sheet d.val)
-  have hs := sheet_avoids d.val
-  have hq : q.1 ∈ seamZeroNormalDisk := normal_mem d
-  rw [seamZeroFilledChartIn_symm_bundle le_rfl _ hq hs.1 hs.2.1 hs.2.2]
-  have hbase : (seamZeroOldCoordinates q).2 ^ 2 ∈ baseEndAnnulus 1 :=
-    (sheet_sq d.val).symm ▸ base_mem d.val
-  rw [slotZeroFive_symm _ (seamZeroOld_mem_disk_of_normalDisk hq hs.2.1) hbase (sheet_re d.val),
-    seamZeroOld_sqrt_of_normalDisk hq]
+  rw [normalDisk_eq_stationary d.val (normal_mem d)]
   apply (congrArg seamFiveChart.symm _).trans (congrArg seamFiveChart.symm (seamFiveParam_apply d.val).symm)
-  apply Prod.ext
-  · change -(1 + seamZeroRadius (sheet d.val) * normal d.val) = (seamFiveCoord d.val).1
-    rw [normal,mul_div_cancel₀ _ (seamZeroRadius_ne_zero hs.2.1)]
-    ring
-  · exact sheet_sq d.val
+  refine Prod.ext ?_ rfl
+  change -(1 + seamZeroRadius (sheet d.val) * normal d.val) = (seamFiveCoord d.val).1
+  rw [normal,mul_div_cancel₀ _ (seamZeroRadius_ne_zero (sheet_avoids d.val).2.1)]
+  ring
 
 private def phase (d : Domain) : Circle := PantsShear.circlePhase (normal d) (normal_ne d)
 
@@ -144,6 +147,37 @@ def path (d : Entry) (level : ℝ) : Path (seamFiveCollar d.val) (seamZeroBarCol
     have hm : target d.val level ∈ seamZeroBarCollar.source := seamZeroBarCollar_source ▸ mem_univ _
     exact (Z).map_target hm.2
 
+/-- Every interpolated point has a native stationary representative, with
+unchanged physical base and fiber within the punctured disk about `-1`. -/
+theorem path_stationary (d : Entry) (level : ℝ) (t : I) :
+    ∃ f : ℂ, ‖f + 1‖ < 1 / 20 ∧ (f,(seamFiveCoord d.val).2) ∈ seamFiveChart.target ∧
+      path d level t = seamFiveChart.symm (f,(seamFiveCoord d.val).2) := by
+  let n := (coords d level t).1
+  have hn : n ∈ seamZeroNormalDisk := (seamZeroFilledChartIn_target _ ▸ coords_mem d level t).1
+  let u := seamZeroRadius (sheet d.val) * n
+  let f := -(1 + u)
+  have hu : ‖u‖ < 1 / 20 := seamZero_small_normal_disk hn
+  have hf : ‖f + 1‖ < 1 / 20 := by simpa only [show f + 1 = -u by dsimp [f]; ring, norm_neg] using hu
+  have hne : u ≠ 0 := mul_ne_zero (seamZeroRadius_ne_zero (sheet_avoids d.val).2.1) (norm_pos_iff.mp hn.1)
+  have hneg : f.re < 0 := by
+    have hh := (abs_le.mp (Complex.abs_re_le_norm u)).1
+    dsimp only [f, Complex.neg_re, Complex.add_re, Complex.one_re]
+    linarith
+  refine ⟨f,hf,?_,normalDisk_eq_stationary d.val hn⟩
+  rw [seamFiveChart_target]
+  refine ⟨⟨?_,?_⟩,base_mem d.val⟩
+  · intro hm
+    rcases (show f = -1 ∨ f = 1 ∨ f = 3 by simpa [punctures] using hm) with h | h | h
+    · exact hne (by dsimp only [f] at h; linear_combination -h)
+    · rw [h] at hneg
+      norm_num at hneg
+    · rw [h] at hneg
+      norm_num at hneg
+  · have hh := (abs_le.mp (Complex.abs_re_le_norm (f - 2))).1
+    norm_num [Complex.sub_re] at hh
+    change 2 < ‖f - 2‖
+    linarith
+
 private theorem coord_continuous : Continuous seamFiveCoord :=
   seamFiveParam_smooth.continuous.congr fun d ↦ seamFiveParam_apply d
 
@@ -203,7 +237,8 @@ theorem continuous_path :
     (f := fun p : (Entry × ℝ) × I ↦ coords p.1.1 p.1.2 p.2) (Z).continuousOn_symm hc
     (fun p ↦ coords_mem p.1.1 p.1.2 p.2)
 
-private theorem base_tendsto {ι : Type*} {l : Filter ι} (d : ι → Domain)
+/-- Native seam-five base tends to the missing value when its pants coordinate tends to one. -/
+theorem base_tendsto {ι : Type*} {l : Filter ι} (d : ι → Domain)
     (h : Tendsto (fun j ↦ ((d j).2.1 : ℂ)) l (𝓝 1)) :
     Tendsto (fun j ↦ (seamFiveCoord (d j)).2) l (𝓝 1) := by
   have hn := (h.sub_const 1).norm
