@@ -254,6 +254,11 @@ diagonal group at `(a, P)` is the one at `(−1 − a, σP)`: the table is symme
 vanishing at `a = 1, 2, 3` is the vanishing at `a = −2, −3, −4`. The rows `γ_(−2,1)`,
 `γ_(−3,1)` are computed independently and agree.
 
+*Corrected in [X-page-node-relation](X-page-node-relation.md): the groups at `y`, `zy`, `pq`
+have dimension two, so they are not spanned by `[w] · η_z`, and the classes at
+`c_B ⊠ P` are reached by a chain of bar length two. The paragraphs below are the state
+before that.*
+
 **Reading.** Let `η_z ∈ Hom^{(0,1)}(e, z)` be the pants class of the pass
 `z = c_C ⊠ V_q ⊠ V_y`. For a label `w` with `σw = w` (peripheral powers and parallels of
 the node) the group `Hom(w, z ∘ w)` contains `η_z ⊗ id_w`, and in the trace this is the
