@@ -38,10 +38,34 @@ nonzero class of `H_δ^0` suffices. See `blueprint/spikes/X-empty-filling-of-O.m
 regular-module case of the theorem is the formal one, and for what the test of (∗) by
 `[u³, p]` can and cannot decide.
 
+**The absolute form of Lemma X:11.2.** `CellResolution.cohGE_obj` evaluates a cell resolution
+at one object by testing it on the regular right module: if the test modules have no
+cohomology in negative `δ` at `a`, neither has the resolved module. Applied to the cofibre,
+`regularFreeness_of_cells` gives (∗) from the absolute bound `δ ≥ 0` on the Homs (11.3) at
+the base object. Neither `hreg` nor the relative estimate of Sections 11.2 to 11.6
+(`test_hasRelativeBound`) is used. `cohGE_of_cells` is the same for `K_O(e)_o` itself.
+
 Nothing here asserts (∗) outright: `PageEstimate M` is a hypothesis.
 -/
 
 @[expose] public section
+
+namespace ExoticS4
+
+/-- **Lemma X:11.2, absolute form** (X l.6842–6851, 6866–6868). A module resolved by cells that
+are retracts of nonnegatively shifted test modules has no cohomology in negative `δ` at an
+object `a` as soon as the test modules have none there. The filtration is tested on the
+regular right module `Hom(-, a)`, where the derived tensor is evaluation at `a`; no bound on
+that module is needed. -/
+theorem CellResolution.cohGE_obj {k : Type} [Field k] {C : DGCat k} {ι : Type}
+    {test : ι → C.LeftModule} {V : C.LeftModule} (R : CellResolution test V) (a : C.Obj)
+    (h : ∀ l, ((test l).obj a).CohGE 0) : (V.obj a).CohGE 0 :=
+  GComplex.CohGE.of_surjective (DGCat.coyonedaAug V a) (DGCat.coyonedaAug_quasiIso V a).2
+    (R.cohGE_tensor (C.coyoneda a) fun l =>
+      GComplex.CohGE.of_injective (DGCat.coyonedaAug (test l) a)
+        (DGCat.coyonedaAug_quasiIso _ a).1 (h l))
+
+end ExoticS4
 
 namespace ExoticS4.PageEstimate
 
@@ -66,6 +90,36 @@ def RegularFreeness : Prop :=
 theorem regularFreeness (hreg : (P.R3o.coyoneda P.pt3o).CohGE 0) : P.RegularFreeness :=
   fun ξ hξ h0 => (P.omit3o.restrictLeft S.Kmod).regular_injective_of_cofiber_bound P.pt3o
     P.kO3 P.kO3_closed P.kO3_deg P.thm_11_1.2 hreg ξ hξ h0
+
+/-- **(∗) from the absolute bound on the cells** (X l.6852–6868; note
+`blueprint/spikes/X-empty-filling-of-O.md`, Section 2). If the Homs (11.3) have no cohomology
+in negative `δ` at the base object, the cofibre of `R'_o → K_O(e)_o` has none there, and the
+exact triangle gives the injection of `H_δ^0 (R'_o)`. The hypothesis is the absolute lower
+bound of Section 7, not the relative estimate. -/
+theorem regularFreeness_of_cells (h : ∀ l, ((P.test l).obj P.pt3o).CohGE 0) :
+    P.RegularFreeness :=
+  fun ξ hξ h0 => GComplex.injective_of_cone_cohGE P.emptyAction
+    (P.resCone.cohGE_obj P.pt3o h) ξ hξ h0
+
+/-- The same for the cap itself: `K_O(e)_o` has no cohomology in negative `δ` at the base
+object when the Homs (11.3) have none. -/
+theorem cohGE_of_cells (h : ∀ l, ((P.test l).obj P.pt3o).CohGE 0) :
+    ((P.omit3o.restrictLeft S.Kmod).obj P.pt3o).CohGE 0 :=
+  P.resK.cohGE_obj P.pt3o h
+
+/-- **The empty filling of `O` is nonzero by the absolute bound alone.** If the Homs (11.3)
+have no cohomology in negative `δ` at the base object and the unit of `R'_o` is not a
+coboundary, then `k_O` is not a coboundary in `K_O(e)_o`. -/
+theorem emptyFilling_ne_zero_of_cells (h : ∀ l, ((P.test l).obj P.pt3o).CohGE 0)
+    (hne : ¬ ∃ w, (P.R3o.Hom P.pt3o P.pt3o).d w = P.R3o.id P.pt3o) :
+    ¬ ∃ w, ((P.omit3o.restrictLeft S.Kmod).obj P.pt3o).d w = P.kO3 := by
+  intro hk
+  obtain ⟨w, hw⟩ := hk
+  refine hne ((GComplex.cls_eq_zero_iff_exists _ _ (P.R3o.id_closed P.pt3o)).mp
+    (P.regularFreeness_of_cells h _ (GComplex.Hdeg_le_Hδ _ (add_zero 0)
+      (GComplex.cls_mem_Hdeg _ (P.R3o.id_closed P.pt3o) (P.R3o.id_deg P.pt3o))) ?_))
+  rw [GComplex.Hom.mapH_cls, GComplex.cls_eq_zero_iff_exists]
+  exact ⟨w, hw.trans ((P.omit3o.restrictLeft S.Kmod).id_actL P.pt3o P.kO3).symm⟩
 
 /-- **The test of (∗) by one element.** Let `τ` be a cocycle of `R'_o` of bidegree `(0, 0)` at
 the base object, for instance the image of a function in the classical page algebra of a seam

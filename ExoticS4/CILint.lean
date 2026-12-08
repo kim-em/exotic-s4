@@ -2021,6 +2021,9 @@ import ExoticS4.Paper.PageEstimate.PlacedSheets
 import ExoticS4.Paper.PageEstimate.PlacedTranslation
 import ExoticS4.Paper.PageEstimate.PointedCounit
 import ExoticS4.Paper.PageEstimate.RegularModule
+import ExoticS4.Paper.PageEstimate.ResidueEdge
+import ExoticS4.Paper.PageEstimate.ResidueModule
+import ExoticS4.Paper.PageEstimate.ResidueTest
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PageEstimate.TestModel

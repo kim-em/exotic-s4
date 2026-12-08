@@ -245,33 +245,101 @@ an IMPLICIT item, with this repair.
 
 ## 5. Formalization targets
 
-1. Done in this run: `LeftModule.not_primitive_of_cofiber_bound`,
+1. Done in the informal run: `LeftModule.not_primitive_of_cofiber_bound`,
    `barPairWith_mapH_eq_zero_of_primitive`, `PageEstimate.emptyFilling_ne_zero_of_test`,
    `seamFive_not_commute_overC`, `slot_independent`, `seam_cover`, `seam_cover_omit_three`.
-2. The absolute form of Lemma X:11.2: from a `CellResolution` of the cofibre whose cells are
-   in `δ ≥ 0` (not only of relative bound zero), deduce `PageEstimate.RegularFreeness`
-   without `hreg` and without `test_hasRelativeBound`. This makes Section 2 a Lean statement
-   and separates the formal case of Theorem X:11.1 from the estimate.
-3. (T-res) as a Lean statement: for a dg functor `R'_o → κ` to a field in bidegree `(0, 0)`,
-   `PageEstimate M` gives `H_δ^{<0}(κ ⊗^L K_O(e)_o) = 0` and the class of `1 ⊗ k_O` nonzero.
-   This is `pair_injective_of_cofiber_bound` at the right module `κ`; what is missing is the
-   construction of `κ` from the `h ≤ 0` model.
-4. The bidegree `(0, 0)` ring of `R'`: the presentation by slot classes and seam classes
-   with `b_i² = ∏ t_e`, as a commutative ring built from `slots` and `incident`, and the
-   statement that it is a domain (from `seam_cover_omit_three`) and that the eight-seam ring
-   has exactly the two sectors `u = ±1` (from `seam_cover`).
-5. The group of `W_C` as a presented group and the statement that seam 5 injects into it
+2. Done (run fable-f1h). The absolute form of Lemma X:11.2:
+   `CellResolution.cohGE_obj`, `PageEstimate.regularFreeness_of_cells`,
+   `cohGE_of_cells`, `emptyFilling_ne_zero_of_cells`
+   (`ExoticS4/Paper/PageEstimate/RegularModule.lean`). From the absolute bound `δ ≥ 0` on the
+   Homs (11.3) at the base object, `H_δ^0(R'_o)` acts freely on `k_O`, with neither `hreg` nor
+   `test_hasRelativeBound`. The field `CellResolution.filtration` now asks for the filtration
+   after tensoring with every right module, not only the nonnegative ones: the paper's
+   filtration is one of modules (X 6845–6847), and the regular module is where the absolute
+   form tests it.
+3. Done (run fable-f1h). (T-res) as a Lean statement:
+   `ExoticS4/Paper/PageEstimate/ResidueModule.lean` and `ResidueTest.lean`. See Section 6.
+4. Done (run fable-f1h). The bidegree `(0, 0)` ring: `ExoticS4/Spikes/SeamRing.lean`. The
+   presented ring `SeamRing R inc` on slot classes and seam classes with
+   `b_i² = ∏ t_e` embeds in the polynomial ring on square roots of the slot classes when no
+   nonempty set of seams meets every slot evenly (`toSlotsQ_injective`), so it is a domain
+   (`sevenSeam_isDomain` for `Y'`, from `seam_cover_omit_three`); values of the slots and
+   square roots of the seam products are points (`point`). With all eight seams
+   `(B − T)(B + T) = 0` for the seam volume `B` and slot volume `T`, and neither factor is
+   zero (`eightSeam_sectors`, `eightSeam_not_isDomain`).
+5. Open. The group of `W_C` as a presented group and the statement that seam 5 injects into it
    (an amalgam), strengthening `seamFive_not_commute_overC`.
 
-## 6. Next hardest step
+## 6. (T-res) in Lean, and what a Tor computation can decide
 
-Decide (T-res) at bidegree `(0, 0)` by a finite computation. The fibre at the pin of the
-block of a nonperipheral page label `z` is governed by the multiplicities
-`Hom^{δ=0}(w, z ⊗ σ(w))` for `σ` the half twist and the full twist, that is by the lowest
-quantum layers of products in the skein algebra of the four-holed sphere in the basis of
-irreducibly labelled multicurves (Lemma X:11.4 describes one such layer). Compute, for the
-simplest nonperipheral label (one curve of slope neither `u` nor the node of `B`), the module
-`H_δ^0 V(z, z^∨)_o` over the local ring of the slot classes at the pin and its `Tor_1` against
-the residue field. A nonzero `Tor_1` contradicts Theorem X:11.1 for every choice of bars;
-vanishing for the first few labels is evidence for the estimate that does not pass through
-Sections 11.2 to 11.6.
+**The test module.** An augmentation is a dg functor `ε : R'_o → κ` to an algebra in bidegree
+`(0, 0)`; `ε.residueModule` is `κ` at every object (`DGFunctor.residueModule`). It is an
+admissible test module (`residueModule_cohGE`) with a nonzero unit class. Augmentations come
+from the two bounds of X 6877–6881: over a dg category with no chains in `h > 0` and with
+`H^{0,q} = 0` for `q < 0`, a character of the bidegree `(0, 0)` cohomology category
+(`HCharacter`; for an algebra, a ring map `H^{0,0} → κ`) gives one
+(`HCharacter.toFunctor`). A chain goes to the character of the class of its component of
+bidegree `(0, 0)`. Multiplicativity uses both bounds: a product of chains of bidegrees
+`(0, q)` and `(0, −q)` is a coboundary because the factor of negative quantum degree is one.
+For `R'_o` itself the chain condition holds on the good truncation `τ_{≤0}`
+(`nonpositiveModel`), and `nonpositiveModel_Hdeg_eq_bot` supplies the second bound from
+`δ ≥ 0`.
+
+**The statements.** `PageEstimate.ResidueTest P ε l` is "`κ ⊗^L_{R'_o} V(l)` has no cohomology
+in `δ < 0`" for a pair `l` of page labels.
+
+- `residueTest`: Theorem X:11.1 asserts it for all `ε`, `l`.
+- `residue_cone_cohGE`, `residue_cap_cohGE`, `residue_emptyFilling_ne_zero`: Lemma X:11.2 run on
+  the single module `κ` (`CellResolution.cohGE_tensor`,
+  `LeftModule.pair_injective_of_cofiber_cohGE`). If `ResidueTest` holds at all labels then
+  `1 ⊗ k_O ≠ 0` in the fibre of the cap. No other test module enters.
+- `exists_not_residueTest`: if `1 ⊗ k_O = 0` in the fibre at one augmentation, `ResidueTest`
+  fails at some label, hence Theorem X:11.1 fails, for all bars.
+- `modelResidueTest`, `model_emptyFilling_ne_zero`, `character_emptyFilling_ne_zero`: the same
+  over `τ_{≤0} R'_o`, with `κ` given by a character; hypotheses `H(Hom)` in `h ≤ 0` and in
+  `δ ≥ 0`.
+
+**Tor₁ is the obstruction only under an upper bound on `h`.** The bar filtration of
+`κ ⊗^L_R V` has first page `E¹_{p,n} = κ ⊗ H(R)^{⊗ p} ⊗ H(V)` in internal degree `n ≥ 0` and
+total degree `δ = n − p`, second page `Tor_p^{H(R)}(κ, H(V))_n`, and `d_r` goes from `(p, n)`
+to `(p − r, n − r + 1)`. The term `(1, 0)`, which is `Tor_1` of `H_δ^0 V` over `H_δ^0 R`, is
+not the source of a differential, but it is the target of `d_r` from `(1 + r, r − 1)` for
+every `r ≥ 2`: triple and higher Massey operations with entries of positive `δ`. So in general
+a nonzero `Tor_1^{H⁰_δ R}(κ, H⁰_δ V)` does **not** by itself contradict (T-res). It does when
+the bigrading excludes those sources. The differentials preserve `q`. `H(R)` is in `h ≤ 0`,
+`δ ≥ 0`, hence in `q ≥ 0`. If `H(V)` is also in `h ≤ 0` (true for a Hom between planar
+generators by Proposition X:7.2(1), and for traces of such), every entry has `q ≥ 0`, a source
+of total `q = 0` has all entries of bidegree `(0, 0)`, and its internal degree is `0`, not
+`r − 1`. Then
+
+> `Tor_1^{A}(κ, H^{0,0} V)` is a subquotient of `H^{−1,0}(κ ⊗^L_R V)`, with `A = H^{0,0}(R)`,
+
+and a nonzero `Tor_1` refutes (T-res). Without the bound one needs
+`H^{h,q}(V) = 0` for `h ≥ 1`, `−h ≤ q ≤ 0`. Section 11.2 of the paper gives an upper bound on
+`h` for a fixed link, uniform over lifts, but not the bound `0`.
+
+In Lean (`ExoticS4/Paper/PageEstimate/ResidueEdge.lean`): the second page of the bar-length
+filtration is `barPageTwo M L n`, and `ResidueTorOne ε L` says that it vanishes at length one
+in bidegree `(−1, 0)` for `M` the residue module. `barPageTwoClass_one_eq_zero` is the edge
+argument for any `M`, `L` and bidegree, under the hypothesis that the layers of length at
+least three have no chains one step below. `residueTorOne_of_nonpositive`: if `R` and `V`
+have no chains in `h > 0`, then (T-res) in bidegree `(−1, 0)` implies `ResidueTorOne`. So
+over nonpositive models of both, a nonzero first Tor group refutes the test.
+
+## 7. Next hardest step
+
+Decide (T-res) at bidegree `(−1, 0)` by a finite computation, in two parts.
+
+1. For the simplest nonperipheral label `z` (one curve of slope neither `u` nor the node of
+   `B`), check that `H V(z, z^∨)` is in `h ≤ 0`, or list its classes with `h ≥ 1` and
+   `−h ≤ q ≤ 0`. This is what makes the next item decisive.
+2. Compute the module `M = H^{0,0} V(z, z^∨)_o` over the local ring of
+   `A = H^{0,0}(R'_o)` at the pin (`SeamRing`, a domain) and `Tor_1^A(κ, M)`. The fibre at the
+   pin of the block of `z` is governed by the multiplicities
+   `Hom^{δ=0}(w, z ⊗ σ(w))` for `σ` the half twist and the full twist, that is by the lowest
+   quantum layers of products in the skein algebra of the four-holed sphere in the basis of
+   irreducibly labelled multicurves (Lemma X:11.4 describes one such layer).
+
+With part 1, a nonzero `Tor_1` contradicts Theorem X:11.1 for every choice of bars. Vanishing
+for the first few labels is evidence for the estimate that does not pass through Sections 11.2
+to 11.6.
