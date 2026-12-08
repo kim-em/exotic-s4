@@ -46,7 +46,8 @@ page, built an engine for its entries, and computed them at `μ = γ_(1,1)` and
    `Hom(1, S₂(c_B))`. Geometrically it is the transport of the dot once around `c_B`, and
    it is nonzero if that loop represents the generator `dX` of
    `HH₁(k[X]/X²)` (Section 3). This is a finite test of Section 7 of X that does not
-   depend on the bars. It is not computed here.
+   depend on the bars. It is not computed here. (Computed in the run `fable-f1h-cut`:
+   the differential is `± dX`, see [X-cut-complex-unit-class](X-cut-complex-unit-class.md).)
 4. *First page at `μ = γ_(a,1)`, `a = 1, 2`* (Section 4). `Hom^{δ=0}(L_μ, σL_μ ⊗ z) = 0`
    (Theorem B of the earlier note, now at the level of morphisms, for both orders of
    stacking). The part of `Hom^{δ=1}(L_μ, σL_μ ⊗ z)` in internal homological degree zero
@@ -384,6 +385,9 @@ the punctures, where its target `H^{−1,2} hom(1, c_B c_B)` is zero as well. An
 it is nonzero in `F` must use that `c_B` is essential.
 
 ## 8. Next hardest step
+
+*Done in [X-cut-complex-unit-class](X-cut-complex-unit-class.md): `⟨D, D, u⟩ = ± dX ≠ 0`
+in every characteristic. The step as posed:*
 
 Compute the secondary differential `⟨D, D, u⟩ ∈ H^{−1,2} hom_D(1, c_B c_B)` of Section 3 in
 the cut complex of Proposition X:7.2 (arc algebras `H¹, H²` at the four edges of the
