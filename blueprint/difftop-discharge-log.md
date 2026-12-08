@@ -136,3 +136,26 @@ Cerf collar / critical values (`hasSupportedBallSections_interior`,
 `hasSupportedLinearSections_interior`, `isWeakHomotopyEquivalence_positiveInputJet`,
 `exists_morseCriticalValueCrossings`) and the two moving blow-ups need Cerf-style
 isotopy/jet arguments with no current formalization; expected to remain admitted.
+
+## 2026-12-08 — independent uField development (redundant, not landed)
+
+While upstream `bc45567` was already merged, a parallel effort produced an
+independent proof of the same theorem in `/tmp/scratch/agent_ufield.lean`.
+Verified facts from that run (kept for the record; nothing landed):
+
+- `circleRotationField` is stated at `sphere (0 : ℂ) 1`; `Circle` is defeq but
+  typeclass resolution does not see through it. The working bridge is a local
+  instance `RiemannianBundle fun _ : Circle ↦ TangentSpace (𝓡 1) ‹Circle› :=
+  inferInstanceAs (RiemannianBundle fun y : sphere (0 : ℂ) 1 ↦ TangentSpace (𝓡 1) y)`,
+  which makes `Norm`/`NormedAddCommGroup` fire on `TangentSpace (𝓡 1) z`.
+- `TauCeti.norm_circleRotationField` does not elaborate at `z : Circle` for the
+  same reason; use the `finrank_tangentSpace`/`finrank_euclideanSpace_fin` route
+  to get a nonzero tangent vector instead.
+- `finrank ℝ (TangentSpace (𝓡 1) z) = 1` via `finrank_tangentSpace` +
+  `finrank_euclideanSpace_fin`; nontriviality via `Module.finrank_pos_iff_exists_ne_zero`.
+- `contMDiff_tangentMap` + `circleRotationField.contMDiff` compiles fine;
+  `o.rightAngleAlmostComplexStructure.contMDiff_apply` works for the rotated field;
+  injectivity of J follows from `square_neg` (`J ∘ J = -id`).
+- One `rw [map_smul]` remained unsolved at the time the work was abandoned.
+
+No Lean file from that effort was committed; the merged upstream proof subsumes it.
