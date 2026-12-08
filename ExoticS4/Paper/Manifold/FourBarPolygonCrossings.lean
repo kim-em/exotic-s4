@@ -199,17 +199,26 @@ def PolygonPaths.passageLoop : PolygonPassage → Loops Y (j oBase)
   | .midpoint i => mapLoops j oBase (pathClass (paths.midpoint i))
 
 include h₁₂ h₄₅ h₀₃ in
+/-- A single native crossing between the two prescribed ends of an oriented
+strip reads its polygon word, independently of the other strips. -/
+theorem barCrossingValue_eq_strip (m : Fin 11) (forward : Bool)
+    (d : BarCrossing H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p (stripBar m)
+      (stripSides m forward).1 (stripSides m forward).2) :
+    barCrossingValue H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p (stripBar m) d =
+      polygonPassageValue H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p (.strip m forward) := by
+  change _ = FreeGroup.lift readBar (PolygonPassage.strip m forward).word
+  rw [barCrossingValue_read _ _ _ _ _ _ _ _ _ h₁₂ h₄₅ h₀₃, ← strip_word]
+  by_cases hi : (stripSides m forward).1 = 0 <;> by_cases hk : (stripSides m forward).2 = 0 <;>
+    simp [crossingWord, hi, hk]
+
+include h₁₂ h₄₅ h₀₃ in
 /-- Each directed native passage has the prescribed word in the actual
 four-bar group, including same-component strips and midpoint changes. -/
 theorem PolygonPaths.passageLoop_eq_word (passage : PolygonPassage) :
     paths.passageLoop passage = polygonPassageValue H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p passage := by
   cases passage with
   | strip m forward =>
-      change barCrossingValue H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p (stripBar m) (paths.strip m forward) =
-        FreeGroup.lift readBar (PolygonPassage.strip m forward).word
-      rw [barCrossingValue_read _ _ _ _ _ _ _ _ _ h₁₂ h₄₅ h₀₃, ← strip_word]
-      by_cases hi : (stripSides m forward).1 = 0 <;> by_cases hk : (stripSides m forward).2 = 0 <;>
-        simp [crossingWord, hi, hk]
+      exact barCrossingValue_eq_strip h₁₂ h₄₅ h₀₃ m forward (paths.strip m forward)
   | midpoint i =>
       change mapLoops j oBase (pathClass (paths.midpoint i)) = FreeGroup.lift readBar 1
       rw [mapLoops_eq_pathGroupMap, map_core_eq_one _ _ _ _ _ _ _ _ h₁₂ h₄₅ h₀₃]

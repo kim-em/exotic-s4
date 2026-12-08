@@ -127,6 +127,60 @@ private theorem isClosed_collar_graph
   have hp₁ := tendsto_nhds_unique_of_frequently_eq hcont continuous_fst.continuousAt hf
   exact ⟨E.symm p.2, Prod.ext hp₁ (E.right_inv hT)⟩
 
+/-- A physically convergent C-collar family cannot have heights tending to
+the inner band edge, even if its section parameters have no limit. -/
+theorem taperedRight_height_ne_half (p : OSpace × ℝ)
+    (hp : p ∈ closure (range fun a : Section × Band ↦ (taperedRightCollar a, a.2.val))) :
+    p.2 ≠ 1 / 2 := by
+  intro he
+  have hb : (2 - p.2) * ‖filledBase p.1 - 1‖ ^ 4 / 2 ≤ p.2 - 1 / 2 := by
+    have hcont : Continuous (fun u : OSpace × ℝ ↦
+        (2 - u.2) * ‖filledBase u.1 - 1‖ ^ 4 / 2) :=
+      (((continuous_const.sub continuous_snd).mul
+        (((filledBase.continuous.comp continuous_fst).sub continuous_const).norm.pow 4))).div_const 2
+    apply (isClosed_le hcont (continuous_snd.sub continuous_const)).closure_subset
+      ((closure_mono ?_) hp)
+    rintro _ ⟨a, rfl⟩
+    exact taperedRightCollar_edge_estimate a
+  have hx : filledBase p.1 = 1 := by
+    by_contra! h
+    have hh := pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr h)) 4
+    rw [he] at hb
+    linarith
+  obtain ⟨hs, hr⟩ := filledBase_one_chart hx
+  have hcont : ContinuousAt (fun u : OSpace × ℝ ↦
+      ‖(seamSevenWeightedChart u.1).2‖ - (5 / 2 - u.2)) p :=
+    (continuous_snd.continuousAt.comp
+      ((seamSevenWeightedChart.continuousOn.continuousAt
+        (seamSevenWeightedChart.open_source.mem_nhds hs)).comp continuous_fst.continuousAt)).norm.sub
+      (continuousAt_const.sub continuous_snd.continuousAt)
+  have hf : ∃ᶠ q in 𝓝 p,
+      0 ≤ ‖(seamSevenWeightedChart q.1).2‖ - (5 / 2 - q.2) :=
+    (mem_closure_iff_frequently.mp hp).mono fun q hq ↦ by
+      rcases hq with ⟨a, rfl⟩
+      change 0 ≤ ‖(seamSevenWeightedChart (taperedRightCollar a)).2‖ - (5 / 2 - a.2.val)
+      rw [right_chart]
+      exact sub_nonneg.mpr (right_radius_lower a)
+  have hlim : 0 ≤ ‖(seamSevenWeightedChart p.1).2‖ - (5 / 2 - p.2) :=
+    ge_of_tendsto_of_frequently hcont hf
+  rw [he] at hlim
+  linarith
+
+/-- The B-collar has the same escape property at positive band parameter
+1/2, since its original base approaches the missing point zero. -/
+theorem taperedLeft_height_ne_half (p : OSpace × ℝ)
+    (hp : p ∈ closure (range fun a : Section × Band ↦ (taperedEndCollars.left a, a.2.val))) :
+    p.2 ≠ 1 / 2 := by
+  have he : ‖filledBase p.1‖ = p.2 / 6 - 1 / 12 := by
+    apply (isClosed_eq (filledBase.continuous.comp continuous_fst).norm
+      (continuous_snd.div_const 6 |>.sub continuous_const)).closure_subset ((closure_mono ?_) hp)
+    rintro _ ⟨a, rfl⟩
+    exact left_base_norm a
+  intro hh
+  have hn := norm_pos_iff.mpr (filledBase_ne_zero p.1)
+  rw [hh] at he
+  linarith
+
 private theorem left_graph_closed :
     IsClosed (range fun a ↦ (taperedEndCollars.left a, leftEnd a)) := by
   apply isClosed_collar_graph _ taperedEndCollars.left_open.continuous _ isOpenEmbedding_leftEnd
@@ -156,40 +210,12 @@ private theorem right_graph_closed :
     rintro _ ⟨a, rfl⟩
     exact a.2.property.1.le
   have hhigh : height p < 2 := p.2.2.property.2
-  have hne : height p ≠ 1 / 2 := by
-    intro he
-    have hb : (2 - height p) * ‖filledBase p.1 - 1‖ ^ 4 / 2 ≤ height p - 1 / 2 := by
-      have hcont : Continuous (fun u : OSpace × Cylinder ↦
-          (2 - height u) * ‖filledBase u.1 - 1‖ ^ 4 / 2) :=
-        (((continuous_const.sub continuous_height).mul
-          (((filledBase.continuous.comp continuous_fst).sub continuous_const).norm.pow 4))).div_const 2
-      apply (isClosed_le hcont (continuous_height.sub continuous_const)).closure_subset
-        ((closure_mono ?_) hp)
-      rintro _ ⟨a, rfl⟩
-      exact taperedRightCollar_edge_estimate a
-    have hx : filledBase p.1 = 1 := by
-      by_contra! h
-      have hh := pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr h)) 4
-      rw [he] at hb
-      linarith
-    obtain ⟨hs, hr⟩ := filledBase_one_chart hx
-    have hcont : ContinuousAt (fun u : OSpace × Cylinder ↦
-        ‖(seamSevenWeightedChart u.1).2‖ - (5 / 2 - height u)) p :=
-      (continuous_snd.continuousAt.comp
-        ((seamSevenWeightedChart.continuousOn.continuousAt
-          (seamSevenWeightedChart.open_source.mem_nhds hs)).comp continuous_fst.continuousAt)).norm.sub
-        (continuousAt_const.sub continuous_height.continuousAt)
-    have hf : ∃ᶠ q in 𝓝 p,
-        0 ≤ ‖(seamSevenWeightedChart q.1).2‖ - (5 / 2 - height q) :=
-      (mem_closure_iff_frequently.mp hp).mono fun q hq ↦ by
-        rcases hq with ⟨a, rfl⟩
-        change 0 ≤ ‖(seamSevenWeightedChart (taperedRightCollar a)).2‖ - (5 / 2 - a.2.val)
-        rw [right_chart]
-        exact sub_nonneg.mpr (right_radius_lower a)
-    have hlim : 0 ≤ ‖(seamSevenWeightedChart p.1).2‖ - (5 / 2 - height p) :=
-      ge_of_tendsto_of_frequently hcont hf
-    rw [he] at hlim
-    linarith
+  have hm : MapsTo (fun q : OSpace × Cylinder ↦ (q.1, height q))
+      (range fun a ↦ (taperedRightCollar a, rightEnd a))
+      (range fun a : Section × Band ↦ (taperedRightCollar a, a.2.val)) := by
+    rintro _ ⟨a, rfl⟩
+    exact mem_range_self a
+  have hne := taperedRight_height_ne_half _ (hm.closure (continuous_fst.prodMk continuous_height) hp)
   exact ⟨(p.2.1, ⟨height p, lt_of_le_of_ne hlo (Ne.symm hne), hhigh⟩), rfl⟩
 
 /-- The tapered bar 67 has a closed attaching graph (X l.619–623). -/
