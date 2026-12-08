@@ -1289,6 +1289,7 @@ import ExoticS4.Lib.Strict.DGConeTwist
 import ExoticS4.Lib.Strict.DGGeneratorsMorita
 import ExoticS4.Lib.Strict.DGHull
 import ExoticS4.Lib.Strict.DGHullCone
+import ExoticS4.Lib.Strict.DGHullInf
 import ExoticS4.Lib.Strict.DGHullShift
 import ExoticS4.Lib.Strict.DGShift
 import ExoticS4.Lib.Strict.DGTower
