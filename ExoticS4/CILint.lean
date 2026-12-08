@@ -1938,6 +1938,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
 import ExoticS4.Paper.Manifold.StripTwoExitCusp
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
+import ExoticS4.Paper.Manifold.StripTwoPositiveWord
 import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
