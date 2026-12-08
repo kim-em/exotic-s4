@@ -23,7 +23,7 @@ Blueprint nodes II.1-II.4 and III.2-III.11.
 The defect is specified in winding zero by the rational derived adjunction on the annular
 unit. The gluing comparison in `AnnularClosure.lean` relates this same annular category to
 the local disk theory. The reconstructed heart acts on the moving core over every
-coefficient algebra. The two radial readings constrain the reflected wire and the
+coefficient algebra. The two radial comparisons constrain the reflected wire and the
 connecting line in the same rational realization defect.
 -/
 
@@ -94,7 +94,7 @@ structure AnnularTheory (k : Type) [Field k] extends AnnularCoreGeometry k where
   /-- Tensor automorphisms of its augmented fiber, evaluated on the moving core,
   and the group-functor comparison (X l.4355–4470, 4915–4922). -/
   reconstruction : Annular.HeartReconstruction heart
-  /-- The two radial wire readings (X l.4641–4662, 4746–4794). -/
+  /-- Comparison of the moving wire under reflection (X l.4641–4662, 4746–4794). -/
   radialWire : Annular.RadialWireComparison reconstruction
   /-- The bounded-below rational value of the realization right adjoint on the annular unit
   (X l.3890–3896, 4330–4353, 4923–4926). -/

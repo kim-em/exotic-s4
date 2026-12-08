@@ -33,7 +33,7 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
   [∀ n : ℤ, (shiftFunctor E n).Additive] [Pretriangulated E]
 
 /-- For heart objects, negative Hom vanishing removes the ambiguity in
-reading the cofiber comparison. If the specified map agrees on the second
+evaluating the cofiber comparison. If the specified map agrees on the second
 arrow, it is the canonical isomorphism of cofibers (X 4323–4327). -/
 theorem cofiberComparison_isIso {X Y Z Z' : E} {f : X ⟶ Y} {g : Y ⟶ Z} {g' : Y ⟶ Z'}
     {h : Z ⟶ X⟦(1 : ℤ)⟧} {h' : Z' ⟶ X⟦(1 : ℤ)⟧}
@@ -66,7 +66,7 @@ theorem totalization_isZero {T U : Triangle E} (e : T ⟶ U)
     (hV : Triangle.mk e.hom₃ f g ∈ distTriang E) : IsZero K :=
   ((Triangle.mk e.hom₃ f g).isZero₃_iff_isIso₁ hV).2 (isIso₃_of_isIso₁₂ e hT hU h₁ h₂)
 
-/-- Killing the short exact totalizations kills their thick envelope. This
+/-- Killing the short exact totalizations kills the thick subcategory they generate. This
 includes all shifts, finite extension towers and retracts (X 4321–4323). -/
 theorem isZero_of_triangEnvelope (G : C ⥤ E) [G.CommShift ℤ] [G.IsTriangulated]
     (tests : ObjectProperty C) (kill : ∀ K, tests K → IsZero (G.obj K))

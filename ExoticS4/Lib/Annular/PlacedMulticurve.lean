@@ -4,7 +4,7 @@ public import ExoticS4.Lib.Annular.ResolvedMulticurve
 public import ExoticS4.Lib.Annular.ResolutionTowers
 
 /-!
-# From resolved annular charts to finite foam cones
+# From resolved annular curves to finite foam cones
 
 A placement of an isolated disk identifies the web with a *bare circle*
 on its complement. The signed foam maps then supply both quantum shifts.

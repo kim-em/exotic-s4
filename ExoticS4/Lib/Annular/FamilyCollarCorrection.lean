@@ -192,7 +192,7 @@ omit [FiniteDimensional ℝ E] [CompleteSpace P]
 variable {a b : P → OpenPartialHomeomorph E E} {U V : Set P} {r s : ℝ}
   (A : Correction (fun z ↦ a z.1 z.2) U r) (B : Correction (fun z ↦ b z.1 z.2) V s)
 
-/-- The transition between two readings of a common reference collar,
+/-- The transition between two parametrizations of a common reference collar,
 after correcting both charts. It uses the actual inverse chart on the overlap. -/
 def overlap (p : P) (x : E) : E :=
   (B.changeChart p).symm (b p ((a p).symm (A.changeChart p x)))
@@ -223,7 +223,7 @@ theorem overlap_polar_germ (p : P) (hp : p ∈ U ∩ V)
     (eqn.mono ball_subset_closedBall)) (eqn (ball_subset_closedBall hqx))
 
 /-- F 319–324, 388–393. Every unit ray and every tangent representative
-in its doubled polar chart have the same reading under both corrected
+in its doubled polar chart have the same coordinates under both corrected
 charts, simultaneously on the common collar and at radius zero. -/
 theorem overlap_preserves_polar_collar (p : P) (hp : p ∈ U ∩ V)
     (ha : closedBall 0 (min r s) ⊆ (a p).source)

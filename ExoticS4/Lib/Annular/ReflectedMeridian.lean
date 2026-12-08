@@ -10,9 +10,9 @@ import Mathlib.Tactic.Ring
 /-!
 # The doubled product bend at the radial wire
 
-In a small angular chart use coordinates (angle, radius, height). The routed
+In a small angular neighborhood use coordinates (angle, radius, height). The bent
 straight strand and its height reflection are opposite halves of a meridional
-oval. Reading the split hoop obliquely gives the two sites of F 3757–3766.
+oval. Viewing the split hoop obliquely gives the two sites of F 3757–3766.
 Angular displacements over the *same meridional disk* straighten relative to
 the two feet, carrying every angular ribbon offset (X 4685–4698).
 
@@ -42,7 +42,7 @@ theorem slide_ribbon (a : ℝ × ℝ → ℝ) (t u : ℝ) (p : ℝ × ℝ) :
 theorem slide_relative {a : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (h : a p = 0) (t u : ℝ) :
     slide a t (u, p) = (u, p) := by simp [slide, h]
 
-/-- The paths of chart maps are ambient equivalences, also for large bends. -/
+/-- The paths of local coordinate maps are ambient equivalences, also for large bends. -/
 def slideEquiv (a : ℝ × ℝ → ℝ) (t : ℝ) : (ℝ × ℝ × ℝ) ≃ (ℝ × ℝ × ℝ) where
   toFun := slide a t
   invFun := slide a (-t)
@@ -57,7 +57,7 @@ theorem smooth_slide {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) :
     (q.2.1 - q.1 * a q.2.2, q.2.2)) from by fun_prop)
 
 /-- Oblique annular diagram coordinates. Height is retained separately as the
-over/under reading. This changes the view, leaving the two feet in space. -/
+over/under crossing sign. This changes the view, leaving the two feet in space. -/
 def diagram (ε : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ := (p.1 + ε * p.2.2, p.2.1)
 
 /-- No two points of the meridional disk have the same oblique projection. -/
@@ -77,7 +77,7 @@ theorem wire_meets_hoop_iff (ε c s x z : ℝ) (hoop : x ^ 2 + z ^ 2 = 1) :
   grind
 
 /-- At both crossings the exterior wire is on the same side of the *whole*
-meridional disk. The other placement reverses both height readings (X 4685–4692). -/
+meridional disk. The other placement reverses both height values (X 4685–4692). -/
 theorem wire_outside_disk {x z c : ℝ} (disk : x ^ 2 + z ^ 2 ≤ 1) :
     (1 < c → z < c) ∧ (c < -1 → c < z) := by
   constructor <;> intro h <;> nlinarith [sq_nonneg x, sq_nonneg (z - c)]
@@ -146,7 +146,7 @@ theorem doubledClosedShift_values :
     doubledClosedShift false = (0, 0) ∧ doubledClosedShift true = (0, 4) := by
   decide
 
-/-- The `(t, q)` coordinate reading of (7.1) on `(n, Q, q_*)` at scalar degree `d`
+/-- The `(t, q)` coordinate evaluation of (7.1) on `(n, Q, q_*)` at scalar degree `d`
 for the positive (`true`) and negative (`false`) placements (X 4584–4597). -/
 def torusInternalReading (pos : Bool) (d n qStar : ℤ) : ℤ × ℤ :=
   if pos then (n, qStar) else (-n, qStar + d - n)

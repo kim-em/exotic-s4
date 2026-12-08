@@ -48,7 +48,7 @@ including during the deformation of the angular data. -/
 def core (f : Fields) (r : U) : U × P := (r, (f.val r).1)
 
 /-- Translate the angular planes by the graph. This is a diffeomorphism
-even at the bank of the cylinder. -/
+even at the boundary of the cylinder. -/
 def graphTranslation (f : Fields) :
     (U × P) ≃ₘ⟮(I₁).prod 𝓘(ℝ,P), (I₁).prod 𝓘(ℝ,P)⟯ (U × P) where
   toFun p := (p.1, p.2 + (f.val p.1).1)

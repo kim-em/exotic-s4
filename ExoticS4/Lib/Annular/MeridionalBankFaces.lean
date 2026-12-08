@@ -6,13 +6,13 @@ public import ExoticS4.Lib.Homological.DGCat.BarBalance
 public import ExoticS4.Lib.Strict.BarRightUnit
 
 /-!
-# The two open bank faces in the matching disk
+# The two open boundary faces in the matching disk
 
 For the meridional cut of a positive and a negative product core the bent
 endomorphism disk has four feet (X 1748–1760, 3982–3996). In that disk the
 two outer matching webs and their shifts may be chosen independently. The
 two length-one faces use the composites of reduced foam representatives on
-the respective banks. Contracting the representable collar in F 572–576
+the respective boundary sides. Contracting the representable collar in F 572–576
 gives the same triple composite. The comparison here starts at the bent disk.
 -/
 
@@ -28,13 +28,13 @@ variable {R k : Type} [CommRing R] [Invertible (2 : R)] [CommRing k] [Algebra k 
 local notation "D" => matchingDisk hT r
 local notation "Δ" => Bimodule.diagonal D
 
-/-- A shifted reduced matching web on a marked bank (X 3982–3996). -/
+/-- A shifted reduced matching web on a marked boundary side (X 3982–3996). -/
 abbrev bank (a : Matching m) (i : ℤ) :=
   (FoamCat₀.reduce P k _).obj (obj P (Matching.toArc P k r a) i)
 
 local notation "W" => bank (k := k) P r
 
-/-- Read a bank foam in its actual two-ended Hom in the bent disk (F 1198–1200,
+/-- Map a boundary-side foam into its two-ended Hom in the bent disk (F 1198–1200,
 1217–1231). All quantum translates are allowed. -/
 def read {a b : Matching m} {i j : ℤ} (f : W a i ⟶ W b j) :
     ((D).Hom a b).V := reducedDecode P hT _ _ i j f
@@ -46,7 +46,7 @@ def pair {a b c : Matching m} {i j l : ℤ}
     (((Δ).tensor Δ).obj a c).V :=
   (barPair ((D).coyoneda c) ((Δ).left a) b).f (read P hT r g ⊗ₜ[k] read P hT r f)
 
-/-- The collar contraction on actual open bank foams computes their geometric
+/-- The collar contraction on open boundary-side foams computes their geometric
 vertical composition in the matching disk (F 569–576). -/
 theorem contract_pair {a b c : Matching m} {i j l : ℤ}
     (f : W a i ⟶ W b j) (g : W b j ⟶ W c l) :

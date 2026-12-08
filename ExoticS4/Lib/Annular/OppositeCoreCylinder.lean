@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Complex.Determinant
 At the two distinct transverse points of X 1748–1756, the ordered normal
 map is complex linear on one core and conjugate linear on the other. The
 actual defining map is constant along longitude and along movie time.
-The two slabs used in F 574–576 therefore read the same full framed cylinder
+The two slabs used in F 574–576 therefore present the same full framed cylinder
 at both joins.
 -/
 
@@ -95,9 +95,9 @@ theorem coreCylinder_slab (p q : Disk) (b : Bool) (t s : I) (z : Disk) :
     (coreCylinder p q).f (t, slab b (s, z)) =
       Movie.normalComplex.symm (pairEquation p q z) := rfl
 
-/-- The two cylinder readings determine its entire normal map, including its
+/-- The two cylinder presentations determine its entire normal map, including its
 values at the two disks. This uses the cover of the actual solid torus.
-Movie time and the transverse points are retained in both readings. -/
+Movie time and the transverse points are retained in both presentations. -/
 theorem coreCylinder_unique (p q : Disk) (N : I × SolidTorus → E2)
     (h : ∀ b t s z, N (t, slab b (s, z)) = Movie.normalComplex.symm (pairEquation p q z)) :
     N = (coreCylinder p q).f := funext fun w => by

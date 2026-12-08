@@ -13,13 +13,13 @@ On the rank-two flag atlas `p : BI^g → BΠ` (X 4673–4717):
    higher direct images.
 2. Given the equivariant left realization square `square : pull ⋙ radial ≅ parallel ⋙ place`,
    the canonical comparison `restrictionComparison : p^* D → D_T` automatically
-   satisfies the untwisted `FlagArrowChart` whenever `p.unit` is an isomorphism
-   (`birthChartOfUnitIso`).
+   satisfies the untwisted `FlagMorphismComparison` whenever `p.unit` is an
+   isomorphism (`untwistedComparisonOfUnitIso`).
 3. Identifying the universal flag-atlas quotient movie with the geometric crossing
    quotient `q : place(wire) → L` via the same left realization square
-   (`EquivariantQuotientMovie`) supplies the twisted `FlagArrowChart`, which
-   together with `windingQuotientMate` yields both direct-image equations of (7.3)
-   (`flagConeEquations`).
+   (`EquivariantQuotientMovie`) supplies the twisted `FlagMorphismComparison`,
+   which together with `windingQuotientMate` yields both direct-image equations
+   of (7.3) (`flagConeEquations`).
 4. Relative duality `push ⊣ pShriek` and generation by `O, O(-1)` then force the
    duality mate `C ⟶ pShriek(D⟨2,2⟩)` to be an isomorphism (`coneIsoRelativeDual`,
    X 4709–4717).
@@ -90,14 +90,15 @@ def restrictionComparison (one : P) :
   r.homEquiv _ _ (square.hom.app (coeff.obj one) ≫ place.map (a.counit.app one))
 
 /-- When `Rp_* p^* D ≅ D` via the adjunction unit `p.unit`, the canonical
-comparison `restrictionComparison` automatically satisfies the untwisted
-`FlagArrowChart` for the identity arrow on `place(one)` (X 4703–4705). -/
-def birthChartOfUnitIso (one : P) [IsIso (p.unit.app (coeff.obj one))] :
-    FlagArrowChart p a r square (𝟙 (place.obj one))
+comparison `restrictionComparison` satisfies the untwisted
+`FlagMorphismComparison` for the identity morphism on `place(one)`
+(X 4703–4705). -/
+def untwistedComparisonOfUnitIso (one : P) [IsIso (p.unit.app (coeff.obj one))] :
+    FlagMorphismComparison p a r square (𝟙 (place.obj one))
       (restrictionComparison a r square one) where
   source := (asIso (p.unit.app (coeff.obj one))).symm
   target := Iso.refl _
-  read := by
+  comm := by
     simp only [Iso.symm_inv, asIso_hom, Iso.refl_hom, Category.comp_id,
       restrictionComparison]
     have htri : pull.map (p.unit.app (coeff.obj one)) ≫ p.counit.app (pull.obj (coeff.obj one)) =
@@ -129,15 +130,16 @@ structure EquivariantQuotientMovie (twist : F ⥤ F) (one wire : P) {L : R}
 
 attribute [instance] EquivariantQuotientMovie.mateIso
 
-/-- Extract the twisted `FlagArrowChart` for `twist.map (restrictionComparison ...)`
-from the equivariant universal-quotient = crossing-quotient square (X 4705–4708). -/
-def EquivariantQuotientMovie.quotientChart {twist : F ⥤ F} {one wire : P} {L : R}
+/-- Extract the twisted `FlagMorphismComparison` for
+`twist.map (restrictionComparison ...)` from the equivariant
+universal-quotient = crossing-quotient square (X 4705–4708). -/
+def EquivariantQuotientMovie.twistedComparison {twist : F ⥤ F} {one wire : P} {L : R}
     {q : place.obj wire ⟶ L}
     (M : EquivariantQuotientMovie p a r square twist one wire q) :
-    FlagArrowChart p a r square q (twist.map (restrictionComparison a r square one)) where
+    FlagMorphismComparison p a r square q (twist.map (restrictionComparison a r square one)) where
   source := (asIso (p.homEquiv _ _ M.univQuot)).symm
   target := M.target
-  read := by
+  comm := by
     have hpull :
         pull.map (p.homEquiv _ _ M.univQuot) ≫
           p.counit.app (twist.obj (pull.obj (coeff.obj one))) = M.univQuot := by
@@ -179,7 +181,7 @@ theorem flagConeEquations (T : Triangle F) (hT : T ∈ distTriang F)
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hmor
     subst hmor
     exact flagConeImages p a r j square _ hT twist one wire q
-      (birthChartOfUnitIso p a r square one) M.quotientChart plain shifted deloop
+      (untwistedComparisonOfUnitIso p a r square one) M.twistedComparison plain shifted deloop
 
 /-- Relative duality on the projective-line flag bundle (X 4709–4717): given
 the direct-image equations (7.3) (`push.obj C ≅ S` and `IsZero (push.obj (twist.obj C))`),

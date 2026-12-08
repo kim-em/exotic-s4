@@ -105,7 +105,7 @@ private theorem shift_postcomp_injective [HasDerivedCategory.{1} (ComoduleCat k 
 
 /-- Surjectivity through degree one and injectivity through degree two on finite
 rational tests give the perverse bound on the cofiber (X l.4333–4338). Shifting the
-target by one in the injectivity test reads degree `n + 1`. -/
+target by one in the injectivity hypothesis tests degree `n + 1`. -/
 theorem cofiber_isGE_two_of_finite_tests [HasDerivedCategory.{1} (ComoduleCat k H)]
     {U D E : DerivedCategory (ComoduleCat k H)}
     {u : U ⟶ D} {j : D ⟶ E} {b : E ⟶ U⟦(1 : ℤ)⟧}

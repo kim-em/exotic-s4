@@ -1,8 +1,8 @@
-# S3-05n. Character shift readings, equivariant flag square, rounded dot reading, and matching generators
+# S3-05n. Bigraded shift equivalences, equivariant flag square, rounded dot cocenter nonvanishing, and matching generators
 
 Continuation of `S3-05l` (PR #1383) on C9 (`exists_annularComparison`).
 
-## 1. Degree-two character readings (`CharacterShiftReading.lean`, `AnnularComparisonAssembly.lean`)
+## 1. Degree-two character vanishing (`CharacterShiftReading.lean`, `AnnularComparisonAssembly.lean`)
 
 Bigraded shift `(a, b)` on `GComplex k` (`GComplex.bidegShift`) scales the
 differential and parity by `(-1)^a` so cocycles and coboundaries are unchanged
@@ -13,18 +13,19 @@ this descends to a self-equivalence `DGCat.derivedBidegShiftEquiv C a b` of
 
 Derived Yoneda (`derivedBidegShiftHomEquiv`) canonically identifies
 `(C.bidegShiftedRepresentable c a b ⟶ Q.obj M) ≃ (M.obj c).Hdeg (-a) (-b)`.
-For a compact test `X` on `D : DefectRealization C one`, an isomorphism
+For a compact object `X` on `D : DefectRealization C one`, an isomorphism
 `D.L.obj X ≅ C.bidegShiftedRepresentable one (-h) (-q)` is equivalent to a pair
-of mutually inverse homogeneous shift arrows `u ∈ H^{h,q}(one, a)` and
+of mutually inverse homogeneous shift morphisms `u ∈ H^{h,q}(one, a)` and
 `v ∈ H^{-h,-q}(a, one)` on `a = (D.realization X).1` (`splitArrows_of_bidegShift`,
-`bidegShiftIsoOfSplitArrows`), and directly yields `ReadsCharacters n`
-(`AnnularComparisonPlacement.readsCharacters_of_bidegShift`).
+`bidegShiftIsoOfSplitArrows`), and directly yields `CharacterLiftsVanish n`
+in nonzero perverse degrees (`AnnularComparisonPlacement.characterLiftsVanish_of_bidegShift`).
 
-Separately, `AnnularProjectedVacuumCharts` and `readsCharacters_of_projectedCharts`
-wire Karoubi projected disk banks through `RadialClosure.gradedSummandMate`
+Separately, `AnnularProjectedRadialComparison` and
+`characterLiftsVanish_of_projectedRadialComparison` route idempotent-projected
+foam Hom complexes through `RadialClosure.gradedSummandMate`
 (`perfectRadialVacuumTest`), avoiding the unprojected one-arc obstruction
-`no_full_oneArc_chart`. In addition, `AnnularComparisonPlacement` discharges its
-`wire : RadialWireComparison` field unconditionally via
+`no_oneArc_end_embedding`. In addition, `AnnularComparisonPlacement` discharges
+its `wire : RadialWireComparison` field unconditionally via
 `Annular.radialWireOfScalar p.reconstruction 1` (X 4755–4794).
 
 ## 2. Equivariant left realization square and flag duality (`EquivariantFlagSquare.lean`)
@@ -39,17 +40,17 @@ Given the four adjunctions `p : pull ⊣ push`, `a : parallel ⊣ coeff`,
 `r : radial ⊣ flag`, `j : place ⊣ close` and the equivariant left realization
 square `square : pull ⋙ radial ≅ parallel ⋙ place`, the canonical comparison
 `restrictionComparison : p^* D → D_T` automatically satisfies the untwisted
-`FlagArrowChart` whenever `p.unit.app (coeff.obj one)` is an isomorphism
-(`birthChartOfUnitIso`). The single equivariant square `EquivariantQuotientMovie`
-identifying the universal flag-atlas quotient movie `univQuot` with the geometric
-crossing quotient `q : place(wire) → L` constructs the twisted `FlagArrowChart`
-(`quotientChart`), yielding both direct-image equations of (7.3)
-(`flagConeEquations`). Relative duality `push ⊣ pShriek`, the trace isomorphism,
-`Rp_*(O(-1)) = 0`, and generation by `O, L` then prove that the relative duality
-mate `C ⟶ pShriek(D⟨2,2⟩)` is an isomorphism (`isIso_relativeDualMate`,
-`coneIsoRelativeDual`, X 4709–4717).
+`FlagMorphismComparison` whenever `p.unit.app (coeff.obj one)` is an isomorphism
+(`untwistedComparisonOfUnitIso`). The single equivariant square
+`EquivariantQuotientMovie` identifying the universal flag-atlas quotient movie
+`univQuot` with the geometric crossing quotient `q : place(wire) → L` constructs
+the twisted `FlagMorphismComparison` (`twistedComparison`), yielding both
+direct-image equations of (7.3) (`flagConeEquations`). Relative duality
+`push ⊣ pShriek`, the trace isomorphism, `Rp_*(O(-1)) = 0`, and generation by
+`O, L` then prove that the relative duality mate `C ⟶ pShriek(D⟨2,2⟩)` is an
+isomorphism (`isIso_relativeDualMate`, `coneIsoRelativeDual`, X 4709–4717).
 
-## 3. Rounded dot placement and reading (`RoundedDotReading.lean`)
+## 3. Rounded dot placement and cocenter nonvanishing (`RoundedDotReading.lean`)
 
 `Strict.Trace.descendTraceFunctional` descends any graded trace functional
 (killing internal coboundaries and graded commutators) to total Hochschild
@@ -84,7 +85,7 @@ directly into `bound_of_matching_generators` and `adjoint_iso_of_matching_genera
 ## Remaining gap in `exists_annularComparison`
 
 Constructing `p : AnnularComparisonPlacement.{0, 1} k` (now without `wire`)
-and `p.ReadsCharacters 2` still requires building the geometric annular core
+and `p.CharacterLiftsVanish 2` still requires building the geometric annular core
 category, signed power excision, represented heart, Tannakian reconstruction,
 defect realization, and radial boundary from the signed disk comparison
 (`AdmitsSignedDiskComparison k`).

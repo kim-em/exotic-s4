@@ -35,7 +35,7 @@ private theorem ext_collapse_path {L M : FramedLift T S}
   ext_data hc (Set.ext fun x => (L.mem_tube_iff_finite x).trans
     ((hc x) ▸ (M.mem_tube_iff_finite x).symm)) hp
 
-/-- The collapse and complete trivialization read at one point of the
+/-- The collapse and complete trivialization evaluated at one point of the
 exterior (F 223–228). -/
 @[expose] def readingAt (L : FramedLift T S) (x : W) : OnePoint E2 × (I → T.K) :=
   (L.collapse x, fun t => L.path (t, x))

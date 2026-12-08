@@ -18,15 +18,15 @@ boundary-parallel cap **relative to the feet**: the half disk between the cap
 and its face chord is an explicit bigon with interior disjoint from the tangle.
 Product rounding, or straightening that bigon to the reference cap, uses the
 same foot collars in both diagrams. In particular the first normal is the
-constant angular direction on both halves. For a displaced angular chart
+constant angular direction on both halves. For a displaced angular embedding
 write its meridional disk as the graph of a smooth function $a(x,z)$ which
-is zero on the foot collars and outside the interior chart. The smooth isotopy
+is zero on the foot collars and outside the interior domain. The smooth isotopy
 $s\mapsto s-t a(x,z)$ (angular addition modulo one) straightens the disk.
 It fixes the foot collars pointwise and takes ribbon offset $u$ to precisely
 the same offset $u$ at every time. Its inverse adds $t a(x,z)$.
 The reference rectangle has $a=0$. These assertions use the displayed disk.
 An arbitrary sector arc need not carry such a disk.
-[Lean chart and Fox 3-coloring calculation](../../ExoticS4/Lib/Annular/ReflectedMeridian.lean)
+[Lean isotopy and Fox 3-coloring calculation](../../ExoticS4/Lib/Annular/ReflectedMeridian.lean)
 
 ### Both smoothings, including the grading and red correction
 
@@ -119,7 +119,7 @@ The signed disk hypothesis in C9 supplies one marked gluing theory. Its
 restriction supplies neither an annular reconstruction functor nor this
 comparison of natural transformations.
 
-## 3. Unconditional rational rotation cycles and degree-two character readings (X 4342–4353, 4923–4926)
+## 3. Unconditional rational rotation cycles and degree-two character vanishing (X 4342–4353, 4923–4929)
 
 Write $G=N\rtimes T$, with $N=\mathrm{PGL}_2[[u]]$ the arc group and
 $T=\mathbb{G}_m$ loop rotation. In right-translation coordinates use
@@ -149,20 +149,20 @@ from the `sorry` in `exists_annularComparison`.
 [Semidirect coordinates](../../ExoticS4/Lib/Annular/GradedArcSemidirect.lean) ·
 [Unconditional rotation cycles](../../ExoticS4/Lib/Annular/RotationResolution.lean)
 
-For the character readings, a shorter sufficient input is a homogeneous arrow
-from the empty core to the realized character representer in bidegree
-$(2-2q,2q)$ and a right inverse in total cohomology (`readSplitCharacter`,
-`exists_comparison_of_splits`). Constructing these arrows requires
-compatibility of realization with the grading and translation. The alternative
-using the disk mate still needs both outer annular chart identifications from
-the same placement. One tempting choice fails already at $q=1$: on the full
-one-arc endomorphism bank the dot spans bidegree $(h,q)=(0,2)$ by the signed
-disk rank formula, while this bidegree has zero target in the marked empty
-annular core by the zero-foot comparison. There is no embedding of the former
-into the latter (`no_full_oneArc_chart`). A projected summand or a direct
-comparison on the realized character avoids this obstruction.
-[One-arc chart obstruction and reduced C9 constructor](../../ExoticS4/Paper/AnnularComparisonAssembly.lean) ·
-[Faithful reading](../../ExoticS4/Lib/Annular/RadialVacuumCharts.lean)
+For the vanishing of `Hom(D.L.obj (vacuumLift 2 q), 1)`, a shorter sufficient
+input is a homogeneous morphism from the empty core to the realized character
+representer in bidegree $(2-2q,2q)$ and a right inverse in total cohomology
+(`splitCharacterEmbedding`, `exists_comparison_of_splits`). Constructing these
+morphisms requires compatibility of realization with the grading and
+translation. The alternative using the radial foam adjunction still needs both
+outer Hom injections from the same placement. One tempting choice fails already
+at $q=1$: on the full one-arc endomorphism complex the dot spans bidegree
+$(h,q)=(0,2)$ by the signed disk rank formula, while this bidegree has zero
+target in `End(1)` by the zero-foot comparison. There is no injection of the
+former into the latter (`no_oneArc_end_embedding`). A projected summand or a
+direct comparison on the realized character avoids this obstruction.
+[One-arc obstruction and reduced C9 constructor](../../ExoticS4/Paper/AnnularComparisonAssembly.lean) ·
+[Split character injection](../../ExoticS4/Lib/Annular/RadialVacuumCharts.lean)
 
 ## 4. Signed saddles and the marked dot coefficient (X 4454–4467, 4721–4745)
 
@@ -183,12 +183,12 @@ the image of maps to the classical unit (`markedCoefficient_zero_iff`). The
 resulting rational arrow restricts to the actual rotation-weight-one kernels
 (`map_weightOne`, `markedWeightOne`). For a split two-strand test with simple
 adjoint and vanishing empty summand, a marked horizontal disk cut
-(`SeamVolume.DiskCut`) whose ordinary labelled value is detected by a reading
-killing classical units produces the monic adjoint inclusion for the actual
-signed cylinder (`mono_of_disk_reading`). Combining this with diagonal
+(`SeamVolume.DiskCut`) whose ordinary labelled value is detected by a linear
+functional killing classical units produces the monic adjoint inclusion for the
+actual signed cylinder (`mono_of_disk_reading`). Combining this with diagonal
 matching functors on the balanced powers gives the full adjoint isomorphism
 without requiring a Hochschild-level quasi-isomorphism
 (`adjoint_iso_of_matching_functors`). The outstanding geometric inputs are the
-exterior placement and reading of the rounded dot and the realization of the
+exterior placement and evaluation of the rounded dot and the realization of the
 matching functors on generators.
 [Marked edge map and exhaustion](../../ExoticS4/Paper/MarkedDotCoefficient.lean)

@@ -48,7 +48,7 @@ private theorem patch_cover (r : I) (w : SolidTorus) : ∃ i u, aperturePatch r 
       interior_subset (Classical.not_not.mp h : w ∈ interior (range (coreInputs r)))
     ⟨some b, u, hu⟩
 
-/-- Each of the two time halves reads the retained exterior and both
+/-- Each of the two time halves recovers the retained exterior and both
 independently parametrized inputs (F 233–236, 358–368). -/
 def moviePatch (r : I) (i : Bool × Option Bool) : C(I × AperturePatch r i.2, I × SolidTorus) :=
   ((ContinuousMap.id I).prodMap (aperturePatch r i.2)).comp (timeHalf i.1)
