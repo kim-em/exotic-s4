@@ -251,15 +251,15 @@ private theorem flip_d (front i j i' j' : Bool)
     (τ : ((braidCrossing (P := P) (k := k) front true).complex.X.X (braidIndex front true i')).E ⊕
       ((braidCrossing (P := P) (k := k) front false).complex.X.X (braidIndex front false j')).E →
         Bool)
-    (hσ : (stackWeb
+    (hσ : Web.Adm (stackWeb
       ((braidCrossing (P := P) (k := k) front false).complex.X.X (braidIndex front false (!i))).web
-      ((braidCrossing (P := P) (k := k) front true).complex.X.X (braidIndex front true (!j))).web
-      ).Adm (σ ∘ (Equiv.sumCongr (flipLabels (P := P) (k := k) front true i)
+      ((braidCrossing (P := P) (k := k) front true).complex.X.X (braidIndex front true (!j))).web)
+      (σ ∘ (Equiv.sumCongr (flipLabels (P := P) (k := k) front true i)
           (flipLabels (P := P) (k := k) front false j)).symm))
-    (hτ : (stackWeb
+    (hτ : Web.Adm (stackWeb
       ((braidCrossing (P := P) (k := k) front true).complex.X.X (braidIndex front true i')).web
-      ((braidCrossing (P := P) (k := k) front false).complex.X.X (braidIndex front false j')).web
-      ).Adm τ) :
+      ((braidCrossing (P := P) (k := k) front false).complex.X.X (braidIndex front false j')).web)
+      τ) :
     ((stack (braidCrossing (P := P) (k := k) front true) (braidCrossing front false)).complex.d
       (braidIndex front true i', braidIndex front false j')
       (braidIndex front true i, braidIndex front false j)).val τ σ =
