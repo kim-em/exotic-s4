@@ -358,6 +358,31 @@ one for each `a`, moved by the node class. This is the shape of a module free ov
 4. The class `u` of Section 3 as a statement about the cube of `γ_(2,1) ⊗ c_C` in the
    image of `Ψ` (16 states): a cocycle that is not a coboundary.
 
+**Status (formalization run `fable-f1h`).** All four targets are in Lean, without `sorry`.
+
+1. `ExoticS4/Paper/PageEstimate/FirstPage.lean`: `FirstPageData`, `FirstPage`,
+   `FirstPageData.chainsZeroEquiv`, `FirstPage.HZeroEquivCocycles`,
+   `FirstPage.cocycles_zero_eq_sup`, `jetPage_positive_cocycle`. The differential is a field
+   of `FirstPage` (only its bidegree is used). The docstrings of `TraceSupport.lean` and of
+   `DGCat.residueTorOneAt_of_slot_class` now say that they cover bar length zero.
+2. `PantsQuiver.lean`: `PantsArrow`, `PantsArrow.slope_eq`, `PantsAlgebra` with
+   `PantsAlgebra.loop_eq`, `PantsAlgebra.grading`, `PantsAlgebra.rep`. The classification of
+   Section 2 is the definition of `PantsArrow`, not a theorem.
+3. `SurfaceFrobenius.lean`: `Frob.mul_comul`, `Frob.comul_mul`, `Frob.Harm`,
+   `Frob.finrank_harm` (all `k`). `UnitClassCube.lean`: `cBcC_d_pants`,
+   `cBcC_pants_cocycle_iff`.
+4. `UnitClassCube.lean`: `unitCube_isComplex`, `unitClass_cocycle`,
+   `unitClass_notMem_range` (needs `2 ≠ 0`).
+
+Two remarks that came out of target 4. The proof for `u` uses only the state `s₀`: the two
+saddles into it split a contractible circle and the two saddles out of it merge `O₁` and
+`O₂`. On contractible circles `Ψ` is faithful, so the class exists in `BN(F)` without (H6).
+And read through `Ψ`, the cube of `γ_(2,1) ⊗ c_C` is a diagram of a two-component unlink
+(both curves bound disks in the sphere), whose Khovanov homology is `W ⊗ W` in height zero:
+`u` is one of its two classes of bidegree `(0, 0)`. So `⟨D, D, u⟩` is zero after filling
+the punctures, where its target `H^{−1,2} hom(1, c_B c_B)` is zero as well. Any proof that
+it is nonzero in `F` must use that `c_B` is essential.
+
 ## 8. Next hardest step
 
 Compute the secondary differential `⟨D, D, u⟩ ∈ H^{−1,2} hom_D(1, c_B c_B)` of Section 3 in
