@@ -60,6 +60,25 @@ def MatchedPinData.AffineRigid (pin : MatchedPinData k B) : Prop :=
     PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
 
+/-- Rigidity on the affine line as a property of three bar representations. The statement
+of `MatchedPinData.AffineRigid` refers to the pin only through its representations. -/
+def ExternalAffineRigid (B : BarGroups)
+    (ρ : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) k) : Prop :=
+  ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L]
+    (ρ' : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
+    (r : ∀ i, ExternalWord B i → RatFunc L) (t' : Fin 4 → AlgebraicClosure (RatFunc L))
+    (s₀ : L),
+    (∀ i w, algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (r i w) =
+      (ρ' i w.eval).val.trace ^ 2) →
+    (∀ i w, ∀ a, (r i w).denom.eval a ≠ 0) →
+    (∀ i w, (r i w).eval (RingHom.id L) s₀ = algebraMap k L ((ρ i w.eval).val.trace ^ 2)) →
+    PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
+    ∀ i w, ∃ a : L, r i w = RatFunc.C a
+
+theorem MatchedPinData.affineRigid_iff (pin : MatchedPinData k B) :
+    pin.AffineRigid ↔ ExternalAffineRigid B pin.ρ :=
+  Iff.rfl
+
 /-- Rigidity on open subsets of the line contains the case of the whole affine line. -/
 theorem MatchedPinData.Rigid.affineRigid {pin : MatchedPinData k B} (h : pin.Rigid) :
     pin.AffineRigid :=

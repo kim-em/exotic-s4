@@ -31,7 +31,8 @@ def negative (s : I) (v : ℝ) :=
 def positive (s : I) (v : ℝ) :=
   (1 - s.val) * max v 0 + s.val * (v * Real.smoothTransition (32*v - 1))
 
-private theorem negative_bound (s : I) {v : ℝ} (hv : -(1/4) < v) : -(1/4) < negative s v := by
+/-- The deformed pants displacement stays above the inner edge of the chart. -/
+theorem negative_bound (s : I) {v : ℝ} (hv : -(1/4) < v) : -(1/4) < negative s v := by
   have hb₀ : -(1/4 : ℝ) < min v 0 := lt_min hv (by norm_num)
   have hc := Real.smoothTransition.nonneg (-32*v - 1)
   have hd := Real.smoothTransition.le_one (-32*v - 1)
@@ -195,7 +196,8 @@ private theorem native_at_end (upper : Bool) {v : ℝ} (hv : v ≤ 0) :
     nativeHeight upper v = (AnnulusEndpoint.endpointHeight upper : ℝ) := by
   cases upper <;> simp [nativeHeight, AnnulusEndpoint.endpointHeight, max_eq_right hv]
 
-private def boundaryBlock (upper : Bool) (w : Circle) (v : Band) : AnnulusEndpoint.Block :=
+/-- The corner point of the native block at a given meridian and signed depth. -/
+def boundaryBlock (upper : Bool) (w : Circle) (v : Band) : AnnulusEndpoint.Block :=
   ⟨(w,⟨min v.val 0, (by exact ⟨le_min (by linarith [v.property.1]) (by norm_num),
     (min_le_right _ _).trans (by norm_num)⟩)⟩,⟨nativeHeight upper v,native_bounds upper v⟩), by
     rcases le_total 0 v.val with h | h
@@ -275,7 +277,8 @@ theorem arc_fixed (s : I) (upper plus : Bool) (n : ℤ) (x : ℝ) (v : Band)
   · rw [h,polar_corner,polar_corner]
   · exact polar_fixed_outside s upper plus n x h
 
-private theorem pants_end (upper : Bool) (w : Circle) (v : Band) (hv : v.val ≤ 0) :
+/-- On the pants side the corner point lies in the corresponding horizontal end. -/
+theorem pants_end (upper : Bool) (w : Circle) (v : Band) (hv : v.val ≤ 0) :
     AnnulusEndpoint.toBar p hp (boundaryBlock upper w v) =
       fromPants p hp (AnnulusEndpoint.pantsPoint (boundaryBlock upper w v),AnnulusEndpoint.endpointHeight upper) := by
   let b := boundaryBlock upper w v
@@ -283,13 +286,15 @@ private theorem pants_end (upper : Bool) (w : Circle) (v : Band) (hv : v.val ≤
   rw [AnnulusEndpoint.toBar_pants p hp b (min_le_right _ _) (hh ▸ (AnnulusEndpoint.endpointHeight upper).property)]
   exact congrArg (fromPants p hp) (Prod.ext rfl (Subtype.ext hh))
 
-private def wallParam (upper : Bool) (v : Band) (hv : 0 ≤ v.val) : I := by
+/-- The height on the complementary annulus at a nonnegative signed depth. -/
+def wallParam (upper : Bool) (v : Band) (hv : 0 ≤ v.val) : I := by
   have hd : 1 < 2 * Real.pi - 1 := by linarith [Real.pi_gt_three]
   let a := v.val / (2 * Real.pi - 1)
   have ha : a ∈ Icc 0 1 := ⟨div_nonneg hv (by linarith), (div_le_one (by linarith)).mpr (by linarith [v.property.2])⟩
   exact if upper then σ ⟨a,ha⟩ else ⟨a,ha⟩
 
-private theorem outer_end (upper : Bool) (w : Circle) (v : Band) (hv : 0 ≤ v.val) :
+/-- On the annular side the corner point lies at the signed complementary height. -/
+theorem outer_end (upper : Bool) (w : Circle) (v : Band) (hv : 0 ≤ v.val) :
     AnnulusEndpoint.toBar p hp (boundaryBlock upper w v) = outsideAnnulus p hp (w,wallParam upper v hv) := by
   let b := boundaryBlock upper w v
   have hn : AnnulusEndpoint.normal b = 0 := min_eq_right hv
@@ -361,7 +366,8 @@ theorem physicalArcIsotopy_closed (upper plus : Bool) (n : ℤ) (x : Ioo (1/4 : 
     IsClosedEmbedding (fun v ↦ physicalArcIsotopy p hp upper plus n x (s,v)) :=
   physicalArc_closed p hp s upper plus n x
 
-private def corePhase (plus : Bool) (x : ℝ) := Circle.exp (sign plus * Real.arccos (x / 2))
+/-- The meridian of the original chord at its positive or negative endpoint. -/
+def corePhase (plus : Bool) (x : ℝ) := Circle.exp (sign plus * Real.arccos (x / 2))
 
 private theorem phase_re (plus : Bool) {a : ℝ} (ha : a ∈ Icc (-1) 1) :
     (Circle.exp (sign plus * Real.arccos a) : ℂ).re = a := by
@@ -394,7 +400,8 @@ private theorem raw_pants_re (upper plus : Bool) (n : ℤ) (x : Ioo (1/4 : ℝ) 
   · have h := ratio_bounds (0 : I) x.property (show -(1/4) < v.val by linarith [v.property.1])
     simpa [negative] using And.intro h.1.le h.2.le
 
-private theorem raw_outer_angle (upper plus : Bool) (n : ℤ) (x : ℝ) (v : Band) (hv : 0 ≤ v.val) :
+/-- The initial endpoint phase records the original winding of the complementary annulus. -/
+theorem raw_outer_angle (upper plus : Bool) (n : ℤ) (x : ℝ) (v : Band) (hv : 0 ≤ v.val) :
     Circle.exp (polar 0 upper plus n x v) =
       (outerWallTurn n (corePhase plus x, wallParam upper v hv)).1 := by
   rw [polar_initial,min_eq_right hv,max_eq_left hv,add_zero]
