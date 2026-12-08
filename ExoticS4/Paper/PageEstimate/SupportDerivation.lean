@@ -11,6 +11,7 @@ public import ExoticS4.Paper.PageEstimate.ElementaryBound
 public import ExoticS4.Paper.PageEstimate.UpperSeries
 public import ExoticS4.Paper.PageEstimate.TestModel
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
+public import ExoticS4.Lib.Homological.DGCat.BarEvenNilpotence
 
 /-!
 # The intersection induction, from the heart
@@ -40,8 +41,10 @@ The three sections of the paper:
   induction on the total width, for a test module bounded above in `h`. The remaining
   hypotheses are that a width-zero test is a retract of a module built from shifted free
   modules (X 6923–6930) and, at positive width, the product `s` of the leading sweep coefficients
-  with its local nilpotence (X 6936–6949) and the construction of its cone from tests of
-  finitely many labels of smaller width with shifts independent of the lift (X 6950–6954).
+  with its local nilpotence on the cohomology of the marked Hom at every object
+  (X 6936–6945) and the construction of its cone from tests of finitely many labels of
+  smaller width with shifts independent of the lift (X 6950–6954). That `s` is then locally
+  nilpotent on the tests (X 6945–6949) is `DGCat.Sweep.onH_locallyNilpotent`.
   The bound on that cone is `DGCat.UpperSeries.cohHLE` (`PageEstimate/UpperSeries.lean`).
 * `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
   removes a regular fiber (X 7113–7135), used for the closures of Section X:11.5. The
@@ -158,6 +161,39 @@ theorem Hdeg_eq_bot (ha : 0 < a) (nil : ∀ ξ, ∃ N : ℕ, (s.onH T)^[N] ξ = 
   obtain ⟨N, hN⟩ := nil ξ
   exact (Submodule.mem_bot k).2 (key N h q ξ hh hξ hN)
 
+/-- The underlying linear maps of a map `L⟨2m, b⟩ → L` are even operators on `L`. -/
+theorem app_mem_evenEnds {m : ℤ} (s : Sweep L (2 * m) b) (c : C.Obj) :
+    ((s.app c).f : Module.End k (L.obj c).V) ∈ GComplex.evenEnds (L.obj c) :=
+  GComplex.mem_evenEnds_of_shift m b
+    (fun h q x hx => (s.app c).deg_le _ _ (show x ∈ (L.obj c).deg (h + 2 * m - 2 * m)
+      (q + b - b) by rwa [add_sub_cancel_right, add_sub_cancel_right]))
+    (fun x => (s.app c).comm_apply x)
+
+/-- **Local nilpotence passes to the tests** (X 6945–6949): "On each layer of the bar for
+tensor with `N`, tensoring over the ground field gives the same local nilpotence on
+cohomology. Every class comes from a finite skeleton. Some power of `s` lowers its
+filtration, so after finitely many such decreases it vanishes." If `s : L⟨2m, b⟩ → L` is
+locally nilpotent on the cohomology of `L` at every object, it is locally nilpotent on the
+tested cohomology `H(T ⊗ᴸ L)`, for every right module `T`. -/
+theorem onH_locallyNilpotent {m : ℤ} (s : Sweep L (2 * m) b)
+    (nil : ∀ (c : C.Obj) (ξ : (L.obj c).H),
+      ∃ N : ℕ, (GComplex.Hom.bishiftMapH (A := L.obj c) (s.app c))^[N] ξ = 0)
+    (ξ : (barTensor T L).H) : ∃ N : ℕ, (s.onH T)^[N] ξ = 0 := by
+  have hact : ∀ a' b' (f : (C.Hom a' b').V) (x : (L.obj a').V),
+      (s.app b').f (L.actL a' b' f x) = L.actL a' b' f ((s.app a').f x) :=
+    fun a' b' f x => s.app_actL a' b' f x
+  have e : s.onH T = GComplex.evenMapH _
+      (barMapV_mem_evenEnds T (L := L) (g := fun c => (s.app c).f) s.app_mem_evenEnds hact) := by
+    refine LinearMap.ext fun η => ?_
+    obtain ⟨x, hx, rfl⟩ := GComplex.exists_cls η
+    exact GComplex.cls_congr _ _ _ ((barMapV_comp false false T _ _ x).trans
+      (barMapV_congr false T (fun _ _ => rfl) x))
+  obtain ⟨N, hN⟩ := barMapV_locallyNilpotent T (L := L) (g := fun c => (s.app c).f)
+    s.app_mem_evenEnds hact (fun c η => by
+      obtain ⟨N, hN⟩ := nil c η
+      exact ⟨N, (pow_apply_eq_iterate _ N η).trans hN⟩) ξ
+  exact ⟨N, by rw [e, ← pow_apply_eq_iterate]; exact hN⟩
+
 end Sweep
 
 end ExoticS4.DGCat
@@ -201,16 +237,21 @@ structure UpperInputs (G : PageTestGeometry R pt) (T : R.RightModule) : Prop whe
     ∃ i₀ : ℤ, ∀ a : l.Relift, UpperFreeRetract pt i₀ (G.test a.val)
   /-- Positive width (X 6931–6954). "Let `s` be the product of the leading sweep
   coefficients for the two orientations. By Theorem F:4.4 their lift translations cancel and
-  their bidegrees add to `(2m, -2m)`." At every lift `s` is a map `l⟨2m, -2m⟩ → l` that
-  "acts locally nilpotently on `H(D(l))`", and its cone is a "finite smaller-width
-  construction": it is built from the tests of finitely many labels of smaller total width,
-  at lifts that may depend on the lift of `l`, with shifts bounded independently of the lift
-  ("Exterior torus translations preserve the construction and its shifts"). -/
+  their bidegrees add to `(2m, -2m)`." At every lift `s` is a map `l⟨2m, -2m⟩ → l` that is
+  locally nilpotent on the cohomology of the marked Hom `hom(e, l)` at every object `e`
+  ("Its action therefore lowers the finite skeletal filtration of each class and is locally
+  nilpotent. Vacuum fractions preserve this conclusion", X 6943–6945; that it then "acts
+  locally nilpotently on `H(D(l))`" is `DGCat.Sweep.onH_locallyNilpotent`), and its cone is
+  a "finite smaller-width construction": it is built from the tests of finitely many labels
+  of smaller total width, at lifts that may depend on the lift of `l`, with shifts bounded
+  independently of the lift ("Exterior torus translations preserve the construction and its
+  shifts"). -/
   sweep : ∀ l : G.Label, 0 < G.totalWidth l →
     ∃ (m i₀ : ℤ) (terms : List G.Label), 0 < m ∧
       (∀ l' ∈ terms, G.totalWidth l' < G.totalWidth l) ∧
       ∀ a : l.Relift, ∃ s : Sweep (G.test a.val) (2 * m) (-(2 * m)),
-        (∀ ξ, ∃ N : ℕ, (s.onH T)^[N] ξ = 0) ∧
+        (∀ (c : R.Obj) (ξ : ((G.test a.val).obj c).H), ∃ N : ℕ,
+            (GComplex.Hom.bishiftMapH (A := (G.test a.val).obj c) (s.app c))^[N] ξ = 0) ∧
           UpperSeries (WidthTerm G T terms) i₀ (LeftModule.cone s)
 
 variable {G T}
@@ -254,7 +295,7 @@ theorem UpperInputs.exists_upper (I : UpperInputs G T) {n₀ : ℤ} (hT : (T.obj
       exact ht h q hne (hV l' hl' a' _ _ (by omega))
     have hc' : (barTensor T (LeftModule.cone s)).CohHLE (V + i₀ - 2 * m + 1 + 2 * m - 1) :=
       fun h q hh => hc h q (by omega)
-    exact fun h q hh => s.Hdeg_eq_bot (by omega) nil hc' hh
+    exact fun h q hh => s.Hdeg_eq_bot (by omega) (s.onH_locallyNilpotent nil) hc' hh
 
 variable (G T)
 
