@@ -33,6 +33,18 @@ The multiplication of the arc algebras and their actions on the face spaces are 
 surgeries with the Frobenius algebra `k[X]/(X^2)` (Khovanov's unsigned convention). All
 arithmetic is over `F_p`.
 
+Handedness (blueprint/spikes/X-trace-handedness.md). The state 0 of a crossing joins the
+regions swept by turning the strand of the earlier curve of the list counterclockwise, and it
+is the earlier state. Papers X and F put the oriented smoothing of a positive crossing last
+(F 1272-1283). So for the orientation `(x, y)` of the pillowcase the first curve of a stack
+is the lowest one for X, and the coefficient `hom(w, g o sigma w)` of the trace of `W_B`
+(`g` above `sigma w`) is `ArcStack([sigma w, g], [w])`.
+
+Composition. `sites` are saddle bands on one level; `site_map` is the chain map of a saddle
+(precomposition on the lower level, postcomposition on the upper one), `TopState` the
+inclusion of the last state of a cube, and `induced_rank` the rank of an induced map on
+cohomology.
+
 Needs numpy: `uv run --no-project --with numpy python3 scripts/...`.
 """
 import itertools
@@ -270,14 +282,79 @@ def foot_position(C, t, name):
     return fold(y) if name[0] == "V" else fold(x)
 
 
+def canonical(P):
+    """The element of the group of the pillowcase (translations by 2 Z^2 and the central
+    symmetry) taking the point P of the unfolded plane into [0,2) x [0,1), as a function
+    of a point and a direction."""
+    x, y = Fr(P[0]), Fr(P[1])
+    wx, wy = 2 * floor_fr(x / 2), 2 * floor_fr(y / 2)
+    flip = (y - wy) >= 1
+
+    def g(Q, d=None):
+        u, v = Fr(Q[0]) - wx, Fr(Q[1]) - wy
+        if flip:
+            u, v = 2 - u, 2 - v
+            if d is not None:
+                d = (-d[0], -d[1])
+        return (u, v), d
+    return g
+
+
+def crosses(A, B, C, D):
+    """Do the segments AB and CD cross at an interior point of both?"""
+    def orient(P, Q, R):
+        v = (Q[0] - P[0]) * (R[1] - P[1]) - (Q[1] - P[1]) * (R[0] - P[0])
+        return (v > 0) - (v < 0)
+    o1, o2, o3, o4 = orient(A, B, C), orient(A, B, D), orient(C, D, A), orient(C, D, B)
+    return o1 * o2 < 0 and o3 * o4 < 0
+
+
+def hits_circle(A, B, corner, rho, skip=(False, False)):
+    """Does the segment AB meet the circle of radius rho at the corner, away from an end
+    that lies on that circle (skip)?"""
+    def d2(P):
+        return (P[0] - corner[0]) ** 2 + (P[1] - corner[1]) ** 2
+    r2 = rho * rho
+    ia, ib = d2(A) < r2, d2(B) < r2
+    if skip[0]:
+        # A is on the circle: the band leaves it outwards and may not come back
+        return d2(B) < r2
+    if skip[1]:
+        return d2(A) < r2
+    if ia != ib:
+        return True
+    if ia and ib:
+        return False
+    # both outside: compare the distance from the corner to the segment
+    w = (B[0] - A[0], B[1] - A[1])
+    t = ((corner[0] - A[0]) * w[0] + (corner[1] - A[1]) * w[1]) / (w[0] ** 2 + w[1] ** 2)
+    t = max(Fr(0), min(Fr(1), t))
+    return d2((A[0] + t * w[0], A[1] + t * w[1])) < r2
+
+
 class ArcStack:
-    def __init__(self, top, bottom=(), p=32003):
+    def __init__(self, top, bottom=(), p=32003, sites=(), site_state=None):
+        """`sites` is a list of saddle sites `(i, t_i, j, t_j)`: a band joining the curve
+        `i` at the parameter `t_i` to the curve `j` at `t_j` (indices in `top + bottom`,
+        both on the same level, possibly `i = j`, both points in one face, the band a
+        straight segment that meets no other strand of that level and no other band). `site_state[c]` is 0 before the saddle and 1
+        after it. Two stacks that differ in the state of one site have the same feet, arc
+        algebras and words, and `site_map` is the chain map of the saddle between them."""
         self.p = p
         curves = list(top) + list(bottom)
         self.curves = curves
         ntop = len(top)
+        self.ntop = ntop
+        self.sites = list(sites)
+        self.site_state = tuple(site_state) if site_state is not None else (0,) * len(sites)
+        assert len(self.site_state) == len(self.sites)
         ev = {i: [(t, ("edge", nm)) for (t, nm) in C.edge_events()]
               for i, C in enumerate(curves)}
+        for c, (i, ti, j, tj) in enumerate(self.sites):
+            assert (i < ntop) == (j < ntop), "a site joins two points of one level"
+            assert (i, Fr(ti)) != (j, Fr(tj))
+            ev[i].append((Fr(ti), ("site", c, 0)))
+            ev[j].append((Fr(tj), ("site", c, 1)))
         cr = []
         for i in range(ntop):
             for j in range(i + 1, ntop):
@@ -302,13 +379,27 @@ class ArcStack:
                 self.face[(i, k)] = (floor_fr(x) + floor_fr(y)) % 2
         feet = {}
         self.crpos = {}
+        self.sitepos = {}
         for i in ev:
             for k, (t, what) in enumerate(ev[i]):
                 if what[0] == "edge":
                     pos = foot_position(curves[i], t, what[1])
                     feet.setdefault(what[1], []).append((0 if i < ntop else 1, pos, (i, k)))
-                else:
+                elif what[0] == "cr":
                     self.crpos[(what[1], i)] = k
+                else:
+                    self.sitepos[(what[1], what[2])] = k
+        # a line that passes between a puncture and a peripheral circle of its own level
+        # crosses that circle: such a position is not a planar multicurve
+        for nm, fs in feet.items():
+            for lev in (0, 1):
+                ps = [f for f in fs if f[0] == lev and isinstance(curves[f[2][0]], Peripheral)]
+                for f in fs:
+                    if f[0] != lev or isinstance(curves[f[2][0]], Peripheral):
+                        continue
+                    lo = max([g[1] for g in ps if g[1] < Fr(1, 2)], default=Fr(0))
+                    hi = min([g[1] for g in ps if g[1] > Fr(1, 2)], default=Fr(1))
+                    assert lo < f[1] < hi, "a line crosses a peripheral circle on " + nm
         self.edges = sorted(feet)
         self.point = {}          # foot (i, k) -> (edge index, index on the cut disk)
         self.nfeet = []
@@ -327,6 +418,72 @@ class ArcStack:
         self.match = [matchings(k) for k in self.nfeet]
         self._strands, self._mod, self._act, self._sad = {}, {}, {}, {}
         self._pathc, self._basis = {}, {}
+        self.sitegeo = [self._site_geometry(c) for c in range(len(self.sites))]
+
+    # -------------------------------------------------------------- saddle sites
+
+    def _segments(self, i):
+        """The straight pieces of the curve i in the canonical squares:
+        (face, endpoint, endpoint), or (face, corner, radius) for a peripheral circle."""
+        C = self.curves[i]
+        if isinstance(C, Peripheral):
+            cx, cy = C.corner
+            return [("circle", (cx % 2, cy % 2), Fr(C.rank, 1000))]
+        out = []
+        m = len(self.ev[i])
+        for k in range(m):
+            t0 = self.ev[i][k][0]
+            t1 = self.ev[i][(k + 1) % m][0] + (1 if k == m - 1 else 0)
+            g = canonical(C.point((t0 + t1) / 2))
+            out.append(("line", g(C.point(t0))[0], g(C.point(t1))[0]))
+        return out
+
+    def _site_point(self, i, t):
+        """(face, position, direction) of the curve i at the parameter t, in the canonical
+        square of its face (front [0,1] x [0,1], back [1,2] x [0,1])."""
+        C = self.curves[i]
+        if isinstance(C, Peripheral):
+            assert t in (0, Fr(1, 2)), "a site on a peripheral circle is at t = 0 or 1/2"
+            rho = Fr(C.rank, 1000) * Fr(7, 10)
+            cx, cy = C.corner
+            if t == 0:
+                P, d = (cx + rho, cy + rho), (-1, 1)
+            else:
+                P, d = (cx - rho, cy + rho), (-1, -1)
+            g = canonical(P)
+            return g(P, d)
+        P = C.point(Fr(t))
+        g = canonical(P)
+        return g(P, C.v)
+
+    def _site_geometry(self, c):
+        """Checks the band of the site c and returns (face, a_in joins b_in)."""
+        i, ti, j, tj = self.sites[c]
+        (A, da), (B, db) = self._site_point(i, Fr(ti)), self._site_point(j, Fr(tj))
+        fa, fb = floor_fr(A[0]), floor_fr(B[0])
+        assert fa == fb, "the two ends of a site lie in different faces"
+        level = range(self.ntop) if i < self.ntop else range(self.ntop, len(self.curves))
+        for k in level:
+            for seg in self._segments(k):
+                if seg[0] == "circle":
+                    for corner in {(seg[1][0], seg[1][1]), (2 - seg[1][0], seg[1][1])}:
+                        if corner[0] not in (fa, fa + 1):
+                            continue
+                        if hits_circle(A, B, corner, seg[2], skip=(k == i, k == j)):
+                            raise AssertionError("the band of site %d meets curve %d" % (c, k))
+                else:
+                    if crosses(A, B, seg[1], seg[2]):
+                        raise AssertionError("the band of site %d meets curve %d" % (c, k))
+        for c2 in range(c):
+            i2, ti2, j2, tj2 = self.sites[c2]
+            (A2, _), (B2, _) = self._site_point(i2, Fr(ti2)), self._site_point(j2, Fr(tj2))
+            if floor_fr(A2[0]) == fa and (i2 < self.ntop) == (i < self.ntop):
+                assert not crosses(A, B, A2, B2), "two bands cross"
+        w = (B[0] - A[0], B[1] - A[1])
+        sa = w[0] * da[1] - w[1] * da[0]
+        sb = w[0] * db[1] - w[1] * db[0]
+        assert sa != 0 and sb != 0, "a band tangent to its curve"
+        return fa, (sa > 0) == (sb > 0)
 
     # -------------------------------------------------------------- faces
 
@@ -359,6 +516,21 @@ class ArcStack:
                 pairs = ((u_out, o_in), (u_in, o_out))
             else:
                 pairs = ((o_out, u_out), (o_in, u_in))
+            for x, y in pairs:
+                parent[find(x)] = find(y)
+        for c, (i, ti, j, tj) in enumerate(self.sites):
+            ki, kj = self.sitepos[(c, 0)], self.sitepos[(c, 1)]
+            a_in, a_out = self._before(i, ki), (i, ki)
+            b_in, b_out = self._before(j, kj), (j, kj)
+            if self.face[a_in] != face:
+                continue
+            assert self.sitegeo[c][0] == face
+            if self.site_state[c] == 0:
+                pairs = ((a_in, a_out), (b_in, b_out))
+            elif self.sitegeo[c][1]:
+                pairs = ((a_in, b_in), (a_out, b_out))
+            else:
+                pairs = ((a_in, b_out), (a_out, b_in))
             for x, y in pairs:
                 parent[find(x)] = find(y)
         cl = {}
@@ -634,3 +806,116 @@ class ArcStack:
                 if d:
                     out[(h, q)] = d
         return out
+
+
+# ------------------------------------------------------------------ chain maps
+
+
+def site_map(S0, S1):
+    """The chain map of the saddle between two stacks that differ in the state of exactly
+    one site: a function from a chain of S0 to a sparse vector of chains of S1. It has
+    bidegree (0, 1)."""
+    diff = [c for c in range(len(S0.sites)) if S0.site_state[c] != S1.site_state[c]]
+    assert len(diff) == 1 and S0.sites == S1.sites
+    face = S0.sitegeo[diff[0]][0]
+
+    def F(ch):
+        st, words, fl, bl = ch
+        a = tuple(w[0][0] for w in words) if face == 0 else tuple(w[0][-1] for w in words)
+        A = S0.module(face, st, a)[2]
+        B = S1.module(face, st, a)[2]
+        res = frobenius(A, B, {(fl if face == 0 else bl): 1})
+        if face == 0:
+            return {(st, words, l2, bl): co for l2, co in res.items()}
+        return {(st, words, fl, l2): co for l2, co in res.items()}
+    return F
+
+
+class TopState:
+    """The subcomplex of a stack on the state in which every crossing has the later
+    smoothing, in the degrees of the stack."""
+
+    def __init__(self, S):
+        self.S, self.p = S, S.p
+
+    def basis(self, h, q):
+        return [ch for ch in self.S.basis(h, q) if all(ch[0])]
+
+    def d(self, ch):
+        return self.S.d(ch)
+
+
+def _rows(S, h, q):
+    tgt = S.basis(h + 1, q)
+    idx = {ch: k for k, ch in enumerate(tgt)}
+    return [{idx[k]: v % S.p for k, v in S.d(ch).items()} for ch in S.basis(h, q)], len(tgt)
+
+
+def cohomology(S, h, q):
+    A, n = _rows(S, h - 1, q)
+    B, _ = _rows(S, h, q)
+    return n - sparse_rank(A, S.p) - sparse_rank(B, S.p)
+
+
+def induced_rank(S0, S1, F, h, q, dq=0, check=True):
+    """Rank of the map H^{h,q}(S0) -> H^{h,q+dq}(S1) induced by the chain map F (a function
+    from chains of S0 to sparse vectors of chains of S1). With `check`, F d = d F is
+    asserted on the chains of degree (h, q) and (h - 1, q)."""
+    p = S0.p
+    src = S0.basis(h, q)
+    t0 = S0.basis(h + 1, q)
+    t1 = S1.basis(h, q + dq)
+    i0 = {ch: k for k, ch in enumerate(t0)}
+    i1 = {ch: k + len(t0) for k, ch in enumerate(t1)}
+
+    def apply(vec, f):
+        out = {}
+        for ch, co in vec.items():
+            for k, v in f(ch).items():
+                out[k] = (out.get(k, 0) + co * v) % p
+        return {k: v for k, v in out.items() if v}
+
+    if check:
+        for ch in src + S0.basis(h - 1, q):
+            x = apply({k: v % p for k, v in S0.d(ch).items()}, F)
+            y = apply({k: v % p for k, v in F(ch).items()}, S1.d)
+            assert x == y, "not a chain map"
+    rows = []
+    for ch in src:
+        r = {i0[k]: v % p for k, v in S0.d(ch).items()}
+        for k, v in F(ch).items():
+            r[i1[k]] = v % p
+        rows.append(r)
+    d0 = sparse_rank([{i0[k]: v % p for k, v in S0.d(ch).items()} for ch in src], p)
+    low = [{i1[k]: v % p for k, v in S1.d(ch).items()} for ch in S1.basis(h - 1, q + dq)]
+    d1 = sparse_rank(low, p)
+    return sparse_rank(rows + low, p) - d0 - d1
+
+
+def find_site(top, bottom, i, j, others=()):
+    """A site joining the curves i and j (indices in top + bottom): the first pair of
+    parameters, among the midpoints of the pieces of the curves between their feet and
+    the two free points of a peripheral circle, whose band is admissible. `others` are
+    sites already chosen."""
+    curves = list(top) + list(bottom)
+
+    def params(C):
+        if isinstance(C, Peripheral):
+            return [Fr(0), Fr(1, 2)]
+        ts = sorted(t for t, _ in C.edge_events())
+        out = []
+        for k in range(len(ts)):
+            t1 = ts[(k + 1) % len(ts)] + (1 if k == len(ts) - 1 else 0)
+            for f in (Fr(1, 2), Fr(1, 3), Fr(2, 3), Fr(1, 5), Fr(4, 5)):
+                out.append((ts[k] + f * (t1 - ts[k])) % 1)
+        return out
+    for ti in params(curves[i]):
+        for tj in params(curves[j]):
+            if i == j and ti >= tj:
+                continue
+            try:
+                ArcStack(top, bottom, sites=list(others) + [(i, ti, j, tj)])
+            except AssertionError:
+                continue
+            return (i, ti, j, tj)
+    raise ValueError("no admissible band between the curves %d and %d" % (i, j))

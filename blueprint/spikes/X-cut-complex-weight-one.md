@@ -192,6 +192,10 @@ are exact, and that the answer at bar length zero is "nothing" for one handednes
 
 ## 5. The order of stacking in X
 
+*Decided in [X-trace-handedness](X-trace-handedness.md): the coefficient of the trace of
+`W_B` is the column "`σL_μ` over `z`" (the engine's list `[σL_μ, z]`, in which `z` is the
+upper curve for the orientation of X). The paragraph below is the state before that.*
+
 X 5920–5932 writes the coefficient of the trace as `z ↦ Φ(z) ⊙ W`, then `Φ(z) ⊗ W`, with
 "`⊙` for placement along the cut suspension interval and `⊗` for placement in collar
 depth", and "leave an outer depth interval empty beside `W`". So the label is placed on a
@@ -246,6 +250,9 @@ In priority order.
    for a proof by hand. Do it only after the handedness of Section 5 is settled.
 
 ## 9. Next hardest step
+
+*The handedness is fixed and composition with saddles is implemented in
+[X-trace-handedness](X-trace-handedness.md). The step as posed:*
 
 Fix the handedness: decide, from X 5843–5860, 5920–5932 and the construction of `W_B` in
 X (11.2), which of the two orders of Section 3 is the coefficient of the trace of `W_B`,
