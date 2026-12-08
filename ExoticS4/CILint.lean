@@ -2048,6 +2048,7 @@ import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
+import ExoticS4.Paper.PageEstimate.FourHoledSkeinFarey
 import ExoticS4.Paper.PageEstimate.Framing
 import ExoticS4.Paper.PageEstimate.Geometry
 import ExoticS4.Paper.PageEstimate.HoopCap

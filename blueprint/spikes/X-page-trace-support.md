@@ -387,7 +387,13 @@ filling.
    two starting triples), `Skein.band`, `Skein.cone` and the `Prop` `Skein.BandsPositive`.
    Proved cases: `x₁_mul_x₂_mem_cone`, `x₂_mul_x₁_mem_cone`, `sq_mem_cone`, and the first
    product that uses the cubic relation, `x₃_mul_x₃'_mem_cone`
-   (`ExoticS4/Paper/PageEstimate/FourHoledSkein.lean`). The general statement is not proved.
+   (`ExoticS4/Paper/PageEstimate/FourHoledSkein.lean`). In
+   `ExoticS4/Paper/PageEstimate/FourHoledSkeinFarey.lean`: the two moves of the recursion and
+   the flip preserve the relations (`FareyRel.stepL`, `stepR`, `flip`), so every Farey triple
+   satisfies them (`triple_fareyRel`); products of two curves meeting twice are positive in
+   both orders (`adjacent_mem_cone`), and the products `γ_v γ_{2u+v}`, `γ_u γ_{u+2v}` of
+   curves meeting four times are positive (`distTwo_mem_cone`). The general statement is not
+   proved.
 3. Done: `PageTrace.TraceHeart` (composition factors, the two bendings and Lemma A as
    fields), `TraceHeart.support_det`, `support_halfTwist` (Theorem B), `four_dvd_of_node`,
    `not_homInto_node_of_lt_four`, `support_fullTwist` (Section 6), `support_unique`
