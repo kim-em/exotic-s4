@@ -377,6 +377,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
+import ExoticS4.Lib.Gl2.Tangle.Movie.CutStrand
 import ExoticS4.Lib.Gl2.Tangle.Movie.DiskMotion
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
@@ -425,6 +426,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Cuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6PairRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceDifferential
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM6SourceRecut
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Target
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Assembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM7Certificate
@@ -466,6 +468,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.SignedR3Events
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.SplitKunneth
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackAssoc
+import ExoticS4.Lib.Gl2.Tangle.Movie.StackUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.Symmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedClipFragments
 import ExoticS4.Lib.Gl2.Tangle.Movie.TransportedDiskClips

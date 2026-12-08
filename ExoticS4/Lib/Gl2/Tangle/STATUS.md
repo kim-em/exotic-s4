@@ -314,8 +314,15 @@ associative up to an arc relabelling that commutes with the signed differentials
 the stack of its two crossings, at either site. The spare strand is subdivided
 once, and one relabelling serves all four resolutions. `Movie/MM6Cuts.lean`
 combines them in `mixedCut` and `uniformCut`, and composes each R3 step with the
-following R2 removal in `mixedSide` and `uniformSide`. It remains to identify the
-two presentations of `2- 1-` at the end and to compare the two composites.
+following R2 removal in `mixedSide` and `uniformSide`.
+
+`Movie/StackUnit.lean` proves that parallel strands are a unit for stacking above
+and below any three-strand diagram. Each boundary strand is cut once
+(`Movie/CutStrand.lean`). `Movie/MM6Target.lean` uses this to remove the strands
+left by the R2 moves. Both sides of MM6 are then homotopy equivalences
+`mixedEquivalence` and `uniformEquivalence` from the complex of `1+ 2- 1- 2-` to
+the complex of `2- 1-`. It remains to prove that they agree up to homotopy and a
+unit, and to determine the unit.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
