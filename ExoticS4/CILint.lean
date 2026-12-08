@@ -763,6 +763,7 @@ import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.Kunneth
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
+import ExoticS4.Lib.Homological.RootExtension
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.Homological.TensorEndHomotopy
@@ -2032,6 +2033,7 @@ import ExoticS4.Paper.NeutralSewing.AppendedHom
 import ExoticS4.Paper.NeutralSewing.CyclicPage
 import ExoticS4.Paper.NeutralSewing.InterfaceCharge
 import ExoticS4.Paper.NeutralSewing.Projection
+import ExoticS4.Paper.NeutralSewing.RootDescent
 import ExoticS4.Paper.NeutralSewing.RootProjectors
 import ExoticS4.Paper.NeutralSewing.SlotBarRegression
 import ExoticS4.Paper.NeutralSewing.SlotCharge
