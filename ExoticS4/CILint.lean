@@ -1615,6 +1615,7 @@ import ExoticS4.Paper.Manifold.ClosedBarPlacement
 import ExoticS4.Paper.Manifold.CollarClosedRays
 import ExoticS4.Paper.Manifold.CollaredEndDouble
 import ExoticS4.Paper.Manifold.CollaredEndEuler
+import ExoticS4.Paper.Manifold.CompactBarCompletion
 import ExoticS4.Paper.Manifold.CompactPantsGroup
 import ExoticS4.Paper.Manifold.CompanionAnnulus
 import ExoticS4.Paper.Manifold.CompanionLongitude
@@ -1674,6 +1675,7 @@ import ExoticS4.Paper.Manifold.HandleBarEuler
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
+import ExoticS4.Paper.Manifold.MarkedBarCompletion
 import ExoticS4.Paper.Manifold.MarkedPantsWord
 import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
@@ -1767,6 +1769,7 @@ import ExoticS4.Paper.Manifold.SatelliteAnnulusCollar
 import ExoticS4.Paper.Manifold.SatelliteAnnulusComparison
 import ExoticS4.Paper.Manifold.SatelliteAnnulusCorner
 import ExoticS4.Paper.Manifold.SatelliteAnnulusEndpoint
+import ExoticS4.Paper.Manifold.SatelliteAnnulusTransition
 import ExoticS4.Paper.Manifold.SatelliteBandBoundary
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
@@ -1776,13 +1779,17 @@ import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteCompanionSeam
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
+import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
+import ExoticS4.Paper.Manifold.SatelliteInnerCorner
 import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
+import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
+import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
 import ExoticS4.Paper.Manifold.SeamBarAttachment
 import ExoticS4.Paper.Manifold.SeamBarCollars

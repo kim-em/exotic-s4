@@ -10,7 +10,7 @@ outer annulus of X (2.6), l.861–867.
 -/
 
 open TauCeti Set Topology CategoryTheory Limits
-open scoped unitInterval NNReal
+open scoped unitInterval NNReal ContDiff
 
 noncomputable section
 
@@ -297,7 +297,8 @@ theorem patch_subset_range : patch p hp ⊆ range (toBar p hp) := by
     obtain ⟨u,hu,rfl⟩ := hx
     exact tubeOpen_mem_range p hp hu
 
-private def restrictEmbedding {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty X]
+/-- Restrict an embedding to the inverse image of an open subset contained in its range. -/
+def restrictEmbedding {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty X]
     (f : X → Y) (hf : IsEmbedding f) (V : Set Y) (hV : IsOpen V) (hs : V ⊆ range f) :
     OpenPartialHomeomorph X Y where
   toFun := f
@@ -335,7 +336,8 @@ private def diagonal (upper : Bool) : (ℝ × ℝ) ≃ₜ (ℝ × ℝ) where
     (continuous_fst.add ((reflect_cont _).comp continuous_snd))
   continuous_invFun := (by exact (show Continuous (fun z : ℝ × ℝ ↦ (z.1+z.2)/2) by fun_prop).prodMk ((reflect_cont upper).comp (by fun_prop)))
 
-private def plane (upper : Bool) := (diagonal upper).trans AnnulusCorner.chart
+/-- Change from signed physical normal coordinates to the flattened endpoint plane. -/
+def plane (upper : Bool) := (diagonal upper).trans AnnulusCorner.chart
 
 private theorem plane_nonneg (upper : Bool) (x : ℝ × ℝ) :
     0 ≤ (plane upper x).2 ↔ 0 ≤ x.1 ∨ 0 ≤ reflect upper x.2 :=
@@ -473,5 +475,142 @@ theorem chart_endpoint (upper : Bool) (θ : Circle) :
   · change toBar p hp _ ∈ patch p hp
     rw [center_toBar]
     exact attachment_mem_patch p hp _
+
+/-- Unfolding the compact block without rounding gives the signed radial and longitude
+coordinates on the joined open annulus. -/
+def signedProduct (x : Block) : Circle × ℝ × ℝ := (angle x, normal x, height x)
+
+private theorem signedProduct_embedding : IsEmbedding signedProduct :=
+  ((angle_cont.prodMk (normal_cont.prodMk height_cont)).isClosedEmbedding <| by
+    intro x y he
+    exact eq_of_coords (congrArg (fun q : Circle × ℝ × ℝ ↦ q.1) he)
+      (congrArg (fun q : Circle × ℝ × ℝ ↦ q.2.1) he)
+      (congrArg (fun q : Circle × ℝ × ℝ ↦ q.2.2) he)).isEmbedding
+
+/-- The angular product interval between the two endpoint circles. -/
+def interiorRegion : Set (Circle × ℝ × ℝ) :=
+  {q | q.2.1 ∈ Ioo (-(1/4)) (1/4) ∧ q.2.2 ∈ Ioo 0 1}
+
+private theorem interiorRegion_open : IsOpen interiorRegion :=
+  (isOpen_Ioo.preimage (continuous_fst.comp continuous_snd)).inter
+    (isOpen_Ioo.preimage (continuous_snd.comp continuous_snd))
+
+private def interiorBlock (q : Circle × ℝ × ℝ) (hq : q ∈ interiorRegion) : Block :=
+  ⟨(q.1, ⟨q.2.1,hq.1.1.le,hq.1.2.le⟩,
+    ⟨q.2.2, by constructor <;> linarith [hq.2.1,hq.2.2]⟩),
+    Or.inr ⟨hq.2.1.le,hq.2.2.le⟩⟩
+
+private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct x ∈ interiorRegion) :
+    toBar p hp x ∈ patch p hp := by
+  change normal x ∈ Ioo (-(1/4)) (1/4) ∧ height x ∈ Ioo 0 1 at hx
+  let t : I := ⟨height x,hx.2.1.le,hx.2.2.le⟩
+  by_cases hs : 0 ≤ normal x
+  · rw [toBar_exterior p hp x hs]
+    rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
+    · obtain ⟨u,rfl,-⟩ := (pants_eq_fromCollar_iff p hp _ _ _).mp he
+      apply hy
+      change 7/4 < ‖2 * (u.1 : ℂ)‖
+      norm_num
+    · apply hy
+      rw [(fromExterior_closed p hp).injective he]
+      exact ⟨((angle x,longitudeArc t),⟨normal x,hs⟩),⟨outerLongitude_mem t,hx.1.2⟩,rfl⟩
+  · have hs' := le_of_lt (lt_of_not_ge hs)
+    rw [toBar_pants p hp x hs' t.property]
+    rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
+    · apply hy
+      rw [(fromPants_closed p hp).injective he]
+      change 7/4 < ‖(pantsPoint x : ℂ)‖
+      rw [norm_pantsPoint,radius,min_eq_right hs']
+      linarith [hx.1.1]
+    · obtain ⟨u,-,rfl⟩ := (bar_identify_iff p hp _ _).mp he.symm
+      exact hy ⟨((u.1,longitudeArc u.2),0),⟨outerLongitude_mem _,by norm_num⟩,knotBoundaryCollar_zero p hp _⟩
+
+theorem interiorRegion_subset_range : interiorRegion ⊆ range signedProduct :=
+  fun q hq ↦ ⟨interiorBlock q hq,rfl⟩
+
+private def productChart := restrictEmbedding signedProduct signedProduct_embedding
+  interiorRegion interiorRegion_open interiorRegion_subset_range
+
+/-- The signed product chart of the actual compact bar on the open joined annulus.
+Its target contains both signs of the radial coordinate. -/
+def interiorChart : OpenPartialHomeomorph (Bar p hp) (Circle × ℝ × ℝ) :=
+  (nativeChart p hp).symm.trans productChart
+
+theorem interiorChart_target : (interiorChart p hp).target = interiorRegion := by
+  ext q
+  refine ⟨fun h ↦ h.1,fun hq ↦ ?_⟩
+  let x := interiorBlock q hq
+  have hx : x ∈ productChart.source := hq
+  refine ⟨hq,?_⟩
+  change productChart.symm (productChart x) ∈ (nativeChart p hp).source
+  rw [productChart.left_inv hx]
+  exact toBar_mem_patch_of_signedProduct p hp hq
+
+theorem interiorChart_toBar (x : Block) (hx : signedProduct x ∈ interiorRegion) :
+    toBar p hp x ∈ (interiorChart p hp).source ∧ interiorChart p hp (toBar p hp x) = signedProduct x := by
+  have hb : x ∈ (nativeChart p hp).source := toBar_mem_patch_of_signedProduct p hp hx
+  have hi := (nativeChart p hp).left_inv hb
+  refine ⟨⟨(nativeChart p hp).map_source hb,?_⟩,?_⟩
+  · change (nativeChart p hp).symm ((nativeChart p hp) x) ∈ productChart.source
+    rwa [hi]
+  · change productChart ((nativeChart p hp).symm ((nativeChart p hp) x)) = _
+    rw [hi]
+    rfl
+
+/-- The original annulus at every strictly intermediate height maps to the signed
+zero slice with its actual meridian and longitude parameters. -/
+theorem interiorChart_annulus (θ : Circle) (t : I) (ht : (t : ℝ) ∈ Ioo 0 1) :
+    fromPants p hp (pantsAnnulus (θ,t)) ∈ (interiorChart p hp).source ∧
+      interiorChart p hp (fromPants p hp (pantsAnnulus (θ,t))) = (θ,0,t.val) := by
+  have hq : (θ,(0:ℝ),t.val) ∈ interiorRegion := ⟨by constructor <;> norm_num,ht⟩
+  let x := interiorBlock (θ,0,t.val) hq
+  have he : toBar p hp x = fromPants p hp (pantsAnnulus (θ,t)) := by
+    rw [toBar_pants p hp x (show normal x ≤ 0 from le_rfl) t.property]
+    apply congrArg (fromPants p hp)
+    refine Prod.ext (Subtype.ext ?_) rfl
+    change ((2+min 0 (0:ℝ):ℝ):ℂ) * (θ:ℂ) = 2 * (θ:ℂ)
+    norm_num
+  rw [← he]
+  exact interiorChart_toBar p hp x hq
+
+private theorem diagonal_ne_zero (upper : Bool) (z : ℝ × ℝ) (hz : z.2 ∈ Ioo 0 1) :
+    diagonal upper z ≠ (0,0) := by
+  intro h
+  have h₁ := congrArg Prod.fst h
+  have h₂ := congrArg Prod.snd h
+  change z.1 - reflect upper z.2 = 0 at h₁
+  change z.1 + reflect upper z.2 = 0 at h₂
+  cases upper <;> simp [reflect] at h₁ h₂ <;> linarith [hz.1,hz.2]
+
+/-- The diagonal map entering the endpoint rounding misses the origin throughout
+the open longitude interval. Its inverse is smooth on the punctured normal plane. -/
+theorem plane_smooth_on_open_strip (upper : Bool) :
+    ContDiffOn ℝ ∞ (plane upper) {q | q.2 ∈ Ioo 0 1} ∧
+    ContDiffOn ℝ ∞ (plane upper).symm ({(0,0)} : Set (ℝ × ℝ))ᶜ := by
+  have hd : ContDiff ℝ ∞ (diagonal upper) := by
+    cases upper <;> change ContDiff ℝ ∞ (fun z : ℝ × ℝ ↦ (_, _)) <;>
+      simp only [reflect, Bool.false_eq_true,ite_true,ite_false] <;> fun_prop
+  have hi : ContDiff ℝ ∞ (diagonal upper).symm := by
+    cases upper <;> change ContDiff ℝ ∞ (fun z : ℝ × ℝ ↦ (_, _)) <;>
+      simp only [reflect, Bool.false_eq_true,ite_true,ite_false] <;> fun_prop
+  refine ⟨AnnulusCorner.chart_smooth_off_corner.1.comp hd.contDiffOn ?_,
+    hi.comp_contDiffOn AnnulusCorner.chart_smooth_off_corner.2⟩
+  exact fun z hz ↦ diagonal_ne_zero upper z hz
+
+theorem plane_height_pos_on_open_strip (upper : Bool) (z : ℝ × ℝ) (hz : z.2 ∈ Ioo 0 1) :
+    0 < (plane upper z).2 := by
+  have hv : 0 < reflect upper z.2 := by cases upper <;> simp [reflect] <;> linarith [hz.1,hz.2]
+  refine lt_of_le_of_ne ((plane_nonneg upper z).mpr (.inr hv.le)) ?_
+  intro h
+  have he : AnnulusCorner.chart (diagonal upper z) = ((plane upper z).1,0) := Prod.ext rfl h.symm
+  have hi := AnnulusCorner.chart.symm_apply_apply (diagonal upper z)
+  rw [he, AnnulusCorner.chart_symm_boundary] at hi
+  have h₁ := congrArg Prod.fst hi
+  have h₂ := congrArg Prod.snd hi
+  change (plane upper z).1 = z.1 - reflect upper z.2 at h₁
+  change -|(plane upper z).1| = z.1 + reflect upper z.2 at h₂
+  rw [h₁] at h₂
+  linarith [neg_le_abs (z.1 - reflect upper z.2)]
+
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.AnnulusEndpoint
