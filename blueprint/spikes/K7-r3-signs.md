@@ -57,9 +57,10 @@ edges are diagonal saddles with the sign from the preceding turnbacks.
 `signedCubeMatrix_colour` evaluates each edge in the finite colourings,
 using the circle pigment at the circle vertex when an edge meets it.
 This extends the mixed calculation in [#619](https://github.com/kim-em/exotic-s4/pull/619).
-The full identification of arbitrary
-normalized foam chain maps with the finite matching coefficient vectors
-is still needed. `R3HalfStatePhase.lean` gives the RII phase product if
+`exists_coefficients` identifies the
+matching entries of filtered chain maps with solutions of the finite
+equations. The comparison still has to be carried back to the entries
+before delooping. `R3HalfStatePhase.lean` gives the RII phase product if
 the two placed half-states read these active bits and a common spectator
 state. The geometric placement and independent signed completions still
 have to establish that description. The Python check remains a regression
@@ -97,8 +98,10 @@ local formulas is the finite differential times the common unit in
 its quantum degree. `R3TransportedDifferential.lean` composes the cube
 entries with the subdivision cylinders and the split-circle cups and
 caps, and shows that every entry of the differential in the matching
-presentation is this sum. The normalized chain equations for a filtered
-chain map still need to be deduced from these entries.
+presentation is this sum. `R3ChainEquations.lean` cancels the common
+unit in the equation for a filtered chain map and obtains the normalized
+chain equations. The finite check then compares the entries of the two
+passages in the matching presentation.
 
 ## Exposition notes
 

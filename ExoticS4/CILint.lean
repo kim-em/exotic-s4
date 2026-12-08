@@ -547,6 +547,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3ChainEquations
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientCertificate
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientCoordinates
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientData
