@@ -1631,6 +1631,7 @@ import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.CompanionLongitudeAlgebra
 import ExoticS4.Paper.Manifold.CompanionLongitudeComparison
 import ExoticS4.Paper.Manifold.CompanionMeridianComparison
+import ExoticS4.Paper.Manifold.CompanionOrientedPeripheralWords
 import ExoticS4.Paper.Manifold.CompanionPeripheralBasis
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
@@ -1678,6 +1679,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
 import ExoticS4.Paper.Manifold.FourPlatCrossingCoverMarking
 import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
+import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
@@ -1811,6 +1813,7 @@ import ExoticS4.Paper.Manifold.SatelliteBarVanKampen
 import ExoticS4.Paper.Manifold.SatelliteBoundaryEuler
 import ExoticS4.Paper.Manifold.SatelliteBoundaryReturn
 import ExoticS4.Paper.Manifold.SatelliteBoundarySurface
+import ExoticS4.Paper.Manifold.SatelliteCanonicalSelfLegs
 import ExoticS4.Paper.Manifold.SatelliteCompactBarPresentation
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionCoverMarking
@@ -2112,6 +2115,7 @@ import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
+import ExoticS4.Spikes.ProductBarPages
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.ProductBarPoles
 import ExoticS4.Spikes.QuotientPersistence
