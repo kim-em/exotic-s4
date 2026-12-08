@@ -52,7 +52,7 @@ namespace ExoticS4.Spikes.ProductBarPages
 
 section Charts
 
-variable {k : Type*} [Field k]
+variable {k : Type*} [CommRing k]
 
 /-- The reducibility polynomial of a pair of pants in squared cuff traces (X l.5514–5515). -/
 def pantsRed (x y w : k) : k := (x + y + w - 4) ^ 2 - x * y * w

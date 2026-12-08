@@ -2068,6 +2068,7 @@ import ExoticS4.Spikes.AnnularUnit
 import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.BallCut
 import ExoticS4.Spikes.Bar12ProjectiveImage
+import ExoticS4.Spikes.ChartGeneric
 import ExoticS4.Spikes.ClosedEvaluation
 import ExoticS4.Spikes.ClosedSignCuts
 import ExoticS4.Spikes.CompletedGridCharts
