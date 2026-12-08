@@ -339,3 +339,16 @@ argument, the knots are unnecessary. Neither is established here.
 4. Done: `ProductBar.not_externalRigid_point` (Section 2).
 5. State Proposition 3.2(2) in the two forms and record which downstream theorem uses
    which: the affine residue test is the only consumer of the `P¹` form.
+6. Done: the rank statement of Lemma X:10.1 for three free pairs
+   (`ProductBar.Jacobian.rankNine`, `pivotJacobian_det`). The nine squared matches of
+   three product bars, in the ambient space of nine handle traces and four polygon
+   coordinates, have Jacobian of rank nine where `tr a₄₅`, `tr b₄₅`, the three external
+   traces and the three quantities `2zᵢ − (product of the two generator traces)` are
+   nonzero. The free coordinates are `x, y, X, Y`, as for `V₄` in Section 1.
+7. Done: the matched equations of the twisted unknot family
+   (`TwistedUnknotBar.barGroups`, `polygonMatched_equations`): bar `j` with `w_j` twists
+   has longitude parameter `S_{w_j−1}(c_j)²` with `c_j` free, a pin on these bars has
+   `h = S_{w₀₃−1}(c)²`, `H′ = S_{w₁₂−1}(C)²` (`MatchedPinData.h_eq`, `H'_eq`), a twist number
+   zero forces the polygon trace through that external circle to be `2`
+   (`polygonMatched_zero`), and there is no pin when `w₀₃ = 0` or `w₁₂ = 0`
+   (`isEmpty_matchedPinData`).

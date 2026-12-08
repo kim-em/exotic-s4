@@ -2074,6 +2074,7 @@ import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
+import ExoticS4.Spikes.ProductBarJacobian
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
@@ -2103,6 +2104,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TwistedBarGroups
 import ExoticS4.Spikes.TwistedUnknotBar
 import ExoticS4.Spikes.U01
 import ExoticS4.Spikes.U04
