@@ -1721,6 +1721,7 @@ import ExoticS4.Paper.Manifold.OuterCableNodeOverlap
 import ExoticS4.Paper.Manifold.OuterCableNodePlacement
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCollarHeightEscape
 import ExoticS4.Paper.Manifold.PantsCuffAperture
 import ExoticS4.Paper.Manifold.PantsCuffChartTransport
 import ExoticS4.Paper.Manifold.PantsCuffCollisionFlag
@@ -1892,6 +1893,7 @@ import ExoticS4.Paper.Manifold.StationarySlots
 import ExoticS4.Paper.Manifold.StationaryTaper
 import ExoticS4.Paper.Manifold.StripSevenTwoConnector
 import ExoticS4.Paper.Manifold.StripSevenTwoCoreEscape
+import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas

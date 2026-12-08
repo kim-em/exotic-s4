@@ -36,7 +36,8 @@ private theorem base_mem (d : Domain) : (seamFiveCoord d).2 ∈ baseEndAnnulus 1
 private theorem sheet_sq (d : Domain) : sheet d ^ 2 = (seamFiveCoord d).2 := by
   rw [sheet,neg_sq,Complex.sq_sqrt]
 
-private theorem sheet_re (d : Domain) : (sheet d).re < 0 := by
+/-- The selected base square root has negative real part. -/
+theorem sheet_re (d : Domain) : (sheet d).re < 0 := by
   rw [sheet,Complex.neg_re,neg_lt_zero]
   apply (Complex.sqrt_re_pos_iff _).mpr
   exact Or.inl (lt_trans (by norm_num : (0 : ℝ) < 1 / 2) (baseEndAnnulus_one_re (base_mem d)))
@@ -53,7 +54,8 @@ private theorem sheet_avoids (d : Domain) : sheet d ≠ 0 ∧ sheet d ≠ 1 ∧ 
   · intro hn
     exact h.2 (by simpa only [hn,neg_sq,one_pow] using he.symm)
 
-private theorem normal_ne (d : Domain) : normal d ≠ 0 := by
+/-- The physical entry lies off the deleted exchanged fiber puncture. -/
+theorem normal_ne_zero (d : Domain) : normal d ≠ 0 := by
   apply div_ne_zero _ (seamZeroRadius_ne_zero (sheet_avoids d).2.1)
   intro he
   have hh : (seamFiveCoord d).1 = -1 := by linear_combination -he
@@ -63,7 +65,7 @@ private theorem normal_ne (d : Domain) : normal d ≠ 0 := by
 abbrev Entry := {d : Domain // ‖normal d‖ < 5}
 
 private theorem normal_mem (d : Entry) : normal d.val ∈ seamZeroNormalDisk :=
-  ⟨norm_pos_iff.mpr (normal_ne d.val),d.property⟩
+  ⟨norm_pos_iff.mpr (normal_ne_zero d.val),d.property⟩
 
 private theorem normalDisk_eq_stationary (d : Domain) {n : ℂ} (hn : n ∈ seamZeroNormalDisk) :
     (Z).symm (n,sheet d) = seamFiveChart.symm (-(1 + seamZeroRadius (sheet d) * n),(seamFiveCoord d).2) := by
@@ -86,7 +88,7 @@ theorem entry_eq (d : Entry) : (Z).symm (normal d.val, sheet d.val) = seamFiveCo
   rw [normal,mul_div_cancel₀ _ (seamZeroRadius_ne_zero (sheet_avoids d.val).2.1)]
   ring
 
-private def phase (d : Domain) : Circle := PantsShear.circlePhase (normal d) (normal_ne d)
+private def phase (d : Domain) : Circle := PantsShear.circlePhase (normal d) (normal_ne_zero d)
 
 private def pants (d : Domain) : ↥PantsShear.pants :=
   ⟨-sheet d, by
@@ -97,10 +99,12 @@ private def pants (d : Domain) : ↥PantsShear.pants :=
 computed extended normal direction and the lifted pants coordinate is `-s`. -/
 def target (d : Domain) (level : ℝ) : Domain := (phase d, pants d, level)
 
-private def targetRadius (d : Domain) (level : ℝ) : ℝ :=
+/-- Native seam-zero radius at the chosen receiving height on the negative sheet. -/
+def receivingRadius (d : Domain) (level : ℝ) : ℝ :=
   seamZeroTaperRadius (‖sheet d - 1‖ ^ 2) (fiberSeamRadius (pants d) level)
 
-private theorem targetRadius_mem (d : Domain) (level : ℝ) : targetRadius d level ∈ Ioo (0 : ℝ) 5 := by
+/-- The receiving radius stays in the punctured extended normal disk. -/
+theorem receivingRadius_mem (d : Domain) (level : ℝ) : receivingRadius d level ∈ Ioo (0 : ℝ) 5 := by
   have hl := fiberSeamRadius_lt_bound (pants d).property level
   have hu : fiberSeamRadius (pants d) level < 1 := by linarith [pantsTaper_lt_one (pants d)]
   have he := seamZeroTaperRadius_bounds (sq_nonneg ‖sheet d-1‖)
@@ -108,12 +112,12 @@ private theorem targetRadius_mem (d : Domain) (level : ℝ) : targetRadius d lev
   exact ⟨he.1,he.2.trans (by norm_num)⟩
 
 private def coords (d : Entry) (level : ℝ) (t : I) : ℂ × ℂ :=
-  ((AffineMap.lineMap ‖normal d.val‖ (targetRadius d.val level) (t : ℝ) : ℂ) * (phase d.val : ℂ),
+  ((AffineMap.lineMap ‖normal d.val‖ (receivingRadius d.val level) (t : ℝ) : ℂ) * (phase d.val : ℂ),
     sheet d.val)
 
 private theorem coords_mem (d : Entry) (level : ℝ) (t : I) : coords d level t ∈ (Z).target := by
   rw [seamZeroFilledChartIn_target]
-  have hr := (convex_Ioo (0 : ℝ) 5).lineMap_mem (normal_mem d) (targetRadius_mem d.val level) t.property
+  have hr := (convex_Ioo (0 : ℝ) 5).lineMap_mem (normal_mem d) (receivingRadius_mem d.val level) t.property
   have hs := sheet_avoids d.val
   refine ⟨?_,hs.1,hs.2.2,fun he ↦ (hs.2.1 he).elim⟩
   change 0 < ‖(_ : ℂ) * (phase d.val : ℂ)‖ ∧ ‖(_ : ℂ) * (phase d.val : ℂ)‖ < 5
@@ -121,12 +125,12 @@ private theorem coords_mem (d : Entry) (level : ℝ) (t : I) : coords d level t 
 
 private theorem coords_zero (d : Entry) (level : ℝ) : coords d level 0 = (normal d.val, sheet d.val) := by
   have hh : (‖normal d.val‖ : ℂ) * (phase d.val : ℂ) = normal d.val :=
-    mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (normal_ne _)))
+    mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (normal_ne_zero _)))
   simp only [coords,Set.Icc.coe_zero,AffineMap.lineMap_apply_zero,hh]
 
 private theorem coords_one (d : Entry) (level : ℝ) : coords d level 1 = Z (seamZeroBarCollar (target d.val level)) := by
   rw [seamZeroBarCollar_coordinates]
-  simp [coords, targetRadius, target, pants]
+  simp [coords, receivingRadius, target, pants]
 
 /-- At fixed lifted base and normal phase, join the physical seam-five
 endpoint to the actual tapered seam-zero collar at the indicated height. -/
@@ -137,7 +141,7 @@ def path (d : Entry) (level : ℝ) : Path (seamFiveCollar d.val) (seamZeroBarCol
       simp only [AffineMap.lineMap_apply_ring]
       fun_prop
     have hc : Continuous (coords d level) :=
-      ((Complex.continuous_ofReal.comp (hline ‖normal d.val‖ (targetRadius d.val level))).mul_const (phase d.val : ℂ)).prodMk
+      ((Complex.continuous_ofReal.comp (hline ‖normal d.val‖ (receivingRadius d.val level))).mul_const (phase d.val : ℂ)).prodMk
         (continuous_const (y := sheet d.val))
     exact (Z).continuousOn_symm.comp_continuous hc (coords_mem d level)
   source' := (congrArg (Z).symm (coords_zero d level)).trans (entry_eq d)
@@ -146,6 +150,18 @@ def path (d : Entry) (level : ℝ) : Path (seamFiveCollar d.val) (seamZeroBarCol
     apply (Z).left_inv
     have hm : target d.val level ∈ seamZeroBarCollar.source := seamZeroBarCollar_source ▸ mem_univ _
     exact (Z).map_target hm.2
+
+/-- The native normal coordinate of each crossing point varies linearly
+in radius at fixed lifted base and phase. -/
+theorem path_coordinates (d : Entry) (level : ℝ) (t : I) :
+    (Z) (path d level t) =
+      ((AffineMap.lineMap ‖normal d.val‖ (receivingRadius d.val level) (t : ℝ) : ℂ) * ((target d.val level).1 : ℂ),
+        sheet d.val) :=
+  (Z).right_inv (coords_mem d level t)
+
+/-- Every crossing point lies in the source of the extended seam-zero coordinates. -/
+theorem path_mem_extended (d : Entry) (level : ℝ) (t : I) : path d level t ∈ (Z).source :=
+  (Z).map_target (coords_mem d level t)
 
 /-- Every interpolated point has a native stationary representative, with
 unchanged physical base and fiber within the punctured disk about `-1`. -/
@@ -202,9 +218,9 @@ theorem isOpen_entry : IsOpen {d : Domain | ‖normal d‖ < 5} :=
 
 private theorem phase_continuous : Continuous (fun d : Domain ↦ (phase d : ℂ)) :=
   continuous_normal.div (Complex.continuous_ofReal.comp continuous_normal.norm)
-    (fun d ↦ Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (normal_ne d)))
+    (fun d ↦ Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (normal_ne_zero d)))
 
-private theorem targetRadius_continuous : Continuous (fun p : Domain × ℝ ↦ targetRadius p.1 p.2) := by
+private theorem receivingRadius_continuous : Continuous (fun p : Domain × ℝ ↦ receivingRadius p.1 p.2) := by
   have ha : Continuous (fun p : Domain × ℝ ↦ ‖sheet p.1 - 1‖ ^ 2) :=
     ((continuous_sheet.comp continuous_fst).sub continuous_const).norm.pow _
   have ht : Continuous (fun p : Domain × ℝ ↦ fiberSeamRadius ((pants p.1) : ℂ) p.2) :=
@@ -221,12 +237,12 @@ theorem continuous_path :
     continuous_subtypeVal.comp (continuous_fst.comp continuous_fst)
   have hl : Continuous (fun p : (Entry × ℝ) × I ↦ p.1.2) := continuous_snd.comp continuous_fst
   have ht : Continuous (fun p : (Entry × ℝ) × I ↦ (p.2 : ℝ)) := continuous_subtypeVal.comp continuous_snd
-  have hr : Continuous (fun p : (Entry × ℝ) × I ↦ targetRadius p.1.1.val p.1.2) :=
-    Continuous.comp (g := fun w : Domain × ℝ ↦ targetRadius w.1 w.2)
-      (f := fun p : (Entry × ℝ) × I ↦ (p.1.1.val,p.1.2)) targetRadius_continuous (hd.prodMk hl)
+  have hr : Continuous (fun p : (Entry × ℝ) × I ↦ receivingRadius p.1.1.val p.1.2) :=
+    Continuous.comp (g := fun w : Domain × ℝ ↦ receivingRadius w.1 w.2)
+      (f := fun p : (Entry × ℝ) × I ↦ (p.1.1.val,p.1.2)) receivingRadius_continuous (hd.prodMk hl)
   have h0 : Continuous (fun p : (Entry × ℝ) × I ↦ ‖normal p.1.1.val‖) := (continuous_normal.comp hd).norm
   have hline : Continuous (fun p : (Entry × ℝ) × I ↦
-      AffineMap.lineMap ‖normal p.1.1.val‖ (targetRadius p.1.1.val p.1.2) (p.2 : ℝ)) := by
+      AffineMap.lineMap ‖normal p.1.1.val‖ (receivingRadius p.1.1.val p.1.2) (p.2 : ℝ)) := by
     simp only [AffineMap.lineMap_apply_ring]
     fun_prop (disch := assumption)
   have hc : Continuous (fun p : (Entry × ℝ) × I ↦ coords p.1.1 p.1.2 p.2) :=
