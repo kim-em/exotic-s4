@@ -25,11 +25,12 @@ X:11.1.** Three separate statements.
    there) is a correct equivalence, but the expectation behind it, that a torus pair over a
    loop which is null-homotopic in `O` should be `4` times the empty filling, has no
    support. By Theorem X:8.5(2) the class of the pair `S¹_C × γ₀` is a polynomial in the three
-   slot classes of seam 5 (`SeamFiveTrace.seamFiveDefect`), so the test is the statement that
-   a unit of the slot ring does not kill `k_O`. The null-homotopy of `γ₀` leaves every part of
-   `O` in which `S¹_C` is a product direction (`seamFive_not_commute_overC`), and a compressing
-   disk, if one exists, turns the pair into dotted spheres of nonzero class in `π₂`, not into
-   a scalar (Section 1 below).
+   slot classes of seam 5 and its seam class (`SeamFiveTrace.seamFiveDefect`), so the test is
+   the statement that a unit of the bidegree `(0, 0)` ring of `R'_o` does not kill `k_O`. The
+   null-homotopy of `γ₀` leaves every part of `O` in which `S¹_C` is a product direction
+   (`seamFive_not_commute_overC`), and a compressing disk, if one exists, turns the pair into
+   a pair of dotted spheres that are not known to bound balls, not into a scalar (Section 1
+   below).
 3. *The puzzle about `X_prod` is not resolved in either direction.* `O`, `Y` and the algebra
    `R'` are the same for every member of the twisted unknot family, including the members
    diffeomorphic to `S⁴`. A statement about `O` and a generic point of the slot traces cannot
@@ -62,8 +63,9 @@ homotopy class of `K` in `F_stat × I`, and is computed by the Kauffman relation
 with loop value `2`. This is the identification with `tr² ρ(γ)` used in the earlier note, and
 it agrees with Theorem X:8.5(2), where the classical algebra of a pants seam is finite étale
 over the ring of the three cuff classes. Consequence: `τ = tr² ρ(γ₀) − 4` is the polynomial
-`seamFiveDefect` in the classes of the slots `0|5`, `5|7`, `2|5`. The loop `γ₀` adds nothing
-to the statement "no unit of the slot ring kills `k_O`".
+`seamFiveDefect` in the classes of the slots `0|5`, `5|7`, `2|5` and the seam class
+`b₅ = x y z` (it is a polynomial in `x², y², z², x y z`). The loop `γ₀` adds nothing
+to the statement "no unit of the bidegree `(0, 0)` ring of `R'_o` kills `k_O`".
 
 **(b) The null-homotopy of `γ₀` is not adapted to the torus.** The relation `[u³, p] = 1`
 uses `q⁶` central in `⟨p, q, y⟩`, which uses conjugation by `b`, the monodromy at `B`
@@ -84,10 +86,14 @@ disk `D ⊂ O` whose interior misses `T = S¹_C × K` and whose normal framing e
 longitude of `K` with the framing forced by homology must die in `π₁(O ∖ T)`, and the
 relative Euler number of `D` must vanish. Granting it, neck cutting gives `T = 2 S^•`, with
 `S` the sphere made of two parallel copies of `D` and the annulus `K × (S¹_C ∖ arc)`, carrying
-one dot. The class of `S` in `π₂(O)` is `(x₅ − 1) [D]`, where `x₅` is the loop `S¹_C`. There
-is no reason for a dotted sphere of this kind to be the scalar `1`. So even the most
-favourable geometry gives "pair `= 4 ·` (two dotted spheres)", and (∗∗) of the earlier note
-becomes the statement that those spheres are not trivial.
+one dot. `S` is the difference of `D` and its translate once around `S¹_C`. A dotted sphere
+is the scalar `1` when the sphere bounds a ball, and nothing here makes `S` bound one. (The
+group `π₂(O)` appears to vanish: `O` is an aspherical bundle with one round handle attached
+along the corner torus, and the centralizer of the filling slope `x₇ + 2x₀` in the bundle
+group is the group of that torus. If so `S` is null-homotopic, which still does not give an
+isotopy to a standard sphere. Not checked further.) So even the most favourable geometry
+gives "pair `= 4 ·` (two dotted spheres)", and (∗∗) of the earlier note becomes the statement
+that the product of those two dotted spheres is not `1`.
 
 **(d) The slot tori have no compressing disks at all.** `slot_independent` (Lean): at each of
 the eleven slots the two adjacent regular fibres are linearly independent in the lattice of
