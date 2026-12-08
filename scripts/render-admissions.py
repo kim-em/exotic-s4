@@ -371,9 +371,9 @@ def render(inventory, open_prs, revision, date):
         "",
         "| Declaration | Textbook statement | Paper caller | Status |",
         "| --- | --- | --- | --- |",
-        "| [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L27) "
+        "| [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L28) "
         "| J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle "
-        "| F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | standard, to be discharged |",
+        "| F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | proved |",
         "",
     ])
     return "\n".join(lines)
