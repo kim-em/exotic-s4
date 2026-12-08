@@ -17,6 +17,41 @@ noncomputable section
 
 open Set Topology
 
+namespace ExoticS4.KnotBar.BarAttachment
+
+open BarPantsCollar
+
+variable {M N : Type} [TopologicalSpace M] [TopologicalSpace N]
+  (S : SeamPair M) (T : SeamPair N) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+  (f : C(M,N)) (hf : ∀ p, f (S.chart p) = T.chart p)
+
+include hf
+
+private theorem mapAlong_agrees (x : M) (hx : x ∈ (attachment S H a b).source) :
+    barMap T H a b (attachment S H a b x) = coreMap T H a b (f x) := by
+  obtain ⟨p,rfl⟩ : x ∈ range S.chart := by
+    rwa [← SeamPair.target_eq_range,← attachment_source S H a b]
+  rw [attachment_chart,hf]
+  exact ((core_eq_bar_iff T H a b _ _).mpr ⟨p,rfl,rfl⟩).symm
+
+/-- Map a bar attachment along a compatible map of the two receiving
+seam charts, by the given map on the core and the identity on the bar. -/
+def mapAlong : C(Space S H a b, Space T H a b) :=
+  let c := (coreMap T H a b).comp f
+  let g := barMap T H a b
+  let h := mapAlong_agrees S T H a b f hf
+  ⟨OpenGlue.lift c g h, OpenGlue.continuous_lift h c.continuous g.continuous⟩
+
+@[simp] theorem mapAlong_comp_core :
+    (mapAlong S T H a b f hf).comp (coreMap S H a b) = (coreMap T H a b).comp f :=
+  ContinuousMap.ext fun x ↦ OpenGlue.lift_inl _ _ (mapAlong_agrees S T H a b f hf) x
+
+@[simp] theorem mapAlong_comp_bar :
+    (mapAlong S T H a b f hf).comp (barMap S H a b) = barMap T H a b :=
+  ContinuousMap.ext fun y ↦ OpenGlue.lift_inr _ _ (mapAlong_agrees S T H a b f hf) y
+
+end ExoticS4.KnotBar.BarAttachment
+
 namespace ExoticS4.KnotBar.FourBarAttachment
 
 open BarAttachment ProductBar
@@ -54,31 +89,47 @@ local notation "j" => coreMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a�
 local notation "S" => seamPair H₁₂ a₁₂ b₁₂ a₄₅ b₄₅
 local notation "e" => attachment barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃
 
-private theorem barZeroThree_agrees (x : OSpace) (hx : x ∈ (e).source) :
-    barMap S H₀₃ a₀₃ b₀₃ (e x) = j x := by
-  obtain ⟨t, rfl⟩ : x ∈ range barZeroThreeMarkedSeamPair.chart := by
-    rwa [← SeamPair.target_eq_range, ← BarAttachment.attachment_source barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃]
-  rw [attachment_chart]
-  exact ((core_eq_bar_iff S H₀₃ a₀₃ b₀₃ _ _).2 ⟨t, rfl, rfl⟩).symm
-
 /-- The single bar-03 attachment maps into the four-bar space by the common
 core inclusion and the new bar inclusion. -/
 def barZeroThreeMap : C(BarAttachment.Space barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃, Y) :=
-  let g := barMap S H₀₃ a₀₃ b₀₃
-  let h := barZeroThree_agrees H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
-  ⟨OpenGlue.lift j g h, OpenGlue.continuous_lift h (j).continuous g.continuous⟩
+  mapAlong barZeroThreeMarkedSeamPair S H₀₃ a₀₃ b₀₃ ι (fun _ ↦ rfl)
 
 /-- The two core markings agree in the four-bar attachment. -/
 @[simp] theorem barZeroThreeMap_comp_core :
     (barZeroThreeMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃).comp
       (BarAttachment.coreMap barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃) = j :=
-  ContinuousMap.ext fun x ↦ OpenGlue.lift_inl _ _ (barZeroThree_agrees H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) x
+  mapAlong_comp_core _ _ _ _ _ _ _
 
 /-- On the bar itself the comparison is the actual fourth bar inclusion. -/
 @[simp] theorem barZeroThreeMap_comp_bar :
     (barZeroThreeMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃).comp
       (barMap barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃) = barMap S H₀₃ a₀₃ b₀₃ :=
-  ContinuousMap.ext fun y ↦ OpenGlue.lift_inr _ _ (barZeroThree_agrees H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) y
+  mapAlong_comp_bar _ _ _ _ _ _ _
+
+/-- The core collapse uses the three-bar stage and the single bar-03
+comparison through their common core. Only the second seam chart enters
+the bar-03 transport, so the first seam may be relabeled. -/
+theorem core_trivial_of_last_marking {Z : Type} [TopologicalSpace Z] {G : Type*} [Group G]
+    (Q : SeamPair OSpace) (hQ : seamInCore Q 1 = seamInCore barZeroThreeMarkedSeamPair 1)
+    (F : C(X,Z)) (f : C(BarAttachment.Space Q H₀₃ a₀₃ b₀₃,Z))
+    (he : f.comp (BarAttachment.coreMap Q H₀₃ a₀₃ b₀₃) = F.comp ι)
+    (h₁₂ : a₁₂ 1 + b₁₂ 1 = 0) (h₄₅ : a₄₅ 1 + b₄₅ 1 = 1) (h₀₃ : a₀₃ 1 + b₀₃ 1 = 0)
+    (φ : PathGroup Z ((F.comp ι) oBase) →* G) :
+    ∀ z, φ (PathGroup.map (F.comp ι) oBase z) = 1 := by
+  let cS := BarAttachment.coreMap Q H₀₃ a₀₃ b₀₃
+  let φ₃ := φ.comp (PathGroup.mapOfEq F (x := ι oBase) (y := (F.comp ι) oBase) rfl)
+  let φ₀₃ := φ.comp (PathGroup.mapOfEq f (x := cS oBase) (congrArg (fun k ↦ DFunLike.coe k oBase) he))
+  have eq₃ : φ₃.comp (PathGroup.map ι oBase) = φ.comp (PathGroup.map (F.comp ι) oBase) :=
+    PathGroup.restrict_core_comp_of_eq ι F (F.comp ι) rfl φ
+  have eq₀₃ : φ₀₃.comp (PathGroup.map cS oBase) = φ.comp (PathGroup.map (F.comp ι) oBase) :=
+    PathGroup.restrict_core_comp_of_eq cS f (F.comp ι) he φ
+  have ht := barZeroThree_globalTransport_of_right Q hQ H₀₃ a₀₃ b₀₃ h₀₃ φ₀₃
+  have hc := CableHandleAttachment.taperedCore_trivial_of_bar03_stage H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ h₁₂ h₄₅ φ₃
+  dsimp only [CableHandleAttachment.coreRead] at hc
+  dsimp only at ht
+  rw [eq₃] at hc
+  rw [eq₀₃] at ht
+  exact hc ht
 
 /-- Every based homomorphism on the four-bar model kills the image of the
 original core. The bar-03 shear sum is measured in raw section coordinates
@@ -86,24 +137,10 @@ original core. The bar-03 shear sum is measured in raw section coordinates
 theorem core_trivial {G : Type*} [Group G]
     (h₁₂ : a₁₂ 1 + b₁₂ 1 = 0) (h₄₅ : a₄₅ 1 + b₄₅ 1 = 1) (h₀₃ : a₀₃ 1 + b₀₃ 1 = 0)
     (φ : PathGroup Y (j oBase) →* G) :
-    ∀ z, φ (PathGroup.map j oBase z) = 1 := by
-  let f₃ := threeBarMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
-  let f₀₃ := barZeroThreeMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
-  let c₀₃ := BarAttachment.coreMap barZeroThreeMarkedSeamPair H₀₃ a₀₃ b₀₃
-  have he : f₀₃.comp c₀₃ = j := barZeroThreeMap_comp_core _ _ _ _ _ _ _ _
-  let φ₃ := φ.comp (PathGroup.mapOfEq f₃ (x := ι oBase) (y := j oBase) rfl)
-  let φ₀₃ := φ.comp (PathGroup.mapOfEq f₀₃ (x := c₀₃ oBase) (congrArg (fun k ↦ DFunLike.coe k oBase) he))
-  have eq₃ : φ₃.comp (PathGroup.map ι oBase) = φ.comp (PathGroup.map j oBase) :=
-    PathGroup.restrict_core_comp_of_eq ι f₃ j rfl φ
-  have eq₀₃ : φ₀₃.comp (PathGroup.map c₀₃ oBase) = φ.comp (PathGroup.map j oBase) :=
-    PathGroup.restrict_core_comp_of_eq c₀₃ f₀₃ j he φ
-  have ht := barZeroThree_globalTransport H₀₃ a₀₃ b₀₃ h₀₃ φ₀₃
-  have hc := CableHandleAttachment.taperedCore_trivial_of_bar03_stage H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ h₁₂ h₄₅ φ₃
-  dsimp only [CableHandleAttachment.coreRead] at hc
-  dsimp only at ht
-  rw [eq₃] at hc
-  rw [eq₀₃] at ht
-  exact hc ht
+    ∀ z, φ (PathGroup.map j oBase z) = 1 :=
+  core_trivial_of_last_marking H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ barZeroThreeMarkedSeamPair rfl
+    (threeBarMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) (barZeroThreeMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃)
+    (barZeroThreeMap_comp_core _ _ _ _ _ _ _ _) h₁₂ h₄₅ h₀₃ φ
 
 /-- In particular, the core inclusion induces the trivial homomorphism on
 fundamental groups. -/

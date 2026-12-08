@@ -28,7 +28,8 @@ private theorem map_eq_one_along {X Y : Type*} [TopologicalSpace X] [Topological
   rw [← PathGroup.map_conjPath, hf, map_one]
   rfl
 
-private theorem bar_image {Y : Type*} [TopologicalSpace Y] (S : SeamPair OSpace)
+/-- Killing the original core kills the image of the attached knot bar at every basepoint. -/
+theorem bar_image_of_core_trivial {Y : Type*} [TopologicalSpace Y] (S : SeamPair OSpace)
     (H : KnotBarPiece) (a b : Fin 2 → ℤ) (F : C(BarAttachment.Space S H a b, Y))
     (hf : PathGroup.map (F.comp (BarAttachment.coreMap S H a b)) oBase = 1) (y : H.Bar) :
     PathGroup.map (F.comp (barMap S H a b)) y = 1 := by
@@ -104,7 +105,7 @@ include h₁₂ h₄₅ h₀₃
 theorem map_barTwelve_eq_one (y : H₁₂.Bar) :
     PathGroup.map (barTwelveMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) y = 1 := by
   unfold barTwelveMap
-  apply bar_image
+  apply bar_image_of_core_trivial
   simp only [ContinuousMap.comp_assoc]
   exact map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃
 
@@ -117,7 +118,7 @@ theorem map_barFortyFive_eq_one (y : (K).Bar) :
     rw [ContinuousMap.comp_assoc, barFortyFiveToTwoHandleBars_comp_bar]
     rfl
   rw [← hb]
-  apply bar_image
+  apply bar_image_of_core_trivial
   rw [ContinuousMap.comp_assoc, barFortyFiveToTwoHandleBars_comp_core, ContinuousMap.comp_assoc]
   exact map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃
 
@@ -126,7 +127,7 @@ theorem map_finalBar_eq_one (y : H₀₃.Bar) :
     PathGroup.map (finalBarMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) y = 1 := by
   rw [show finalBarMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ =
     _ from (barZeroThreeMap_comp_bar H₁₂ H₀₃ _ _ _ _ _ _).symm]
-  apply bar_image
+  apply bar_image_of_core_trivial
   rw [barZeroThreeMap_comp_core]
   exact map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃
 
