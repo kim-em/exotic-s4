@@ -1831,6 +1831,8 @@ import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryCableC
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+import ExoticS4.Paper.Manifold.StationaryNodeConnectorEscape
+import ExoticS4.Paper.Manifold.StationaryNodeCorePath
 import ExoticS4.Paper.Manifold.StationaryNodeEscape
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
