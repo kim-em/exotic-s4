@@ -1686,8 +1686,12 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapPunctures
 import ExoticS4.Paper.Manifold.FourPlatCrossingPlanarHalf
+import ExoticS4.Paper.Manifold.FourPlatCrossingRoundComponents
+import ExoticS4.Paper.Manifold.FourPlatCrossingRoundCover
+import ExoticS4.Paper.Manifold.FourPlatCrossingSideGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingSideRetract
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
+import ExoticS4.Paper.Manifold.FourPlatCrossingTransversePassages
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
 import ExoticS4.Paper.Manifold.FourPlatExteriorRetract
 import ExoticS4.Paper.Manifold.FourPlatLink
@@ -2135,6 +2139,7 @@ import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
 import ExoticS4.Spikes.ProductBarPages
+import ExoticS4.Spikes.ProductBarPin
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.ProductBarPoles
 import ExoticS4.Spikes.QuotientPersistence
@@ -2166,6 +2171,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TorusSingleComplement
 import ExoticS4.Spikes.TorusTripleComplement
 import ExoticS4.Spikes.TorusTripleGroup
 import ExoticS4.Spikes.TwistedBarGroups
