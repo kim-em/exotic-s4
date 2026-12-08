@@ -303,9 +303,19 @@ degree. `source_shift` retains the actual quantum labels.
 signed differentials (`source_edge`). On an admissible state, the differential of
 a stack is `d ⊗ 1 + sgn ⊗ d`, and its identity and sign operator are tensor
 products, so both parenthesizations have the same four signed terms. `sourceIso`
-is the resulting chain isomorphism. The R3-to-R2 cut comparisons required for the
-full MM6 equality remain to prove. No paper discrepancy was found
+is the resulting chain isomorphism. No paper discrepancy was found
 (F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
+
+## The R3 and R2 cuts of MM6
+
+`Movie/StackAssoc.lean` proves that stacking arbitrary three-strand diagrams is
+associative up to an arc relabelling that commutes with the signed differentials.
+`Movie/MM6PairRecut.lean` compares the parallel bigon beside a spare strand with
+the stack of its two crossings, at either site. The spare strand is subdivided
+once, and one relabelling serves all four resolutions. `Movie/MM6Cuts.lean`
+combines them in `mixedCut` and `uniformCut`, and composes each R3 step with the
+following R2 removal in `mixedSide` and `uniformSide`. It remains to identify the
+two presentations of `2- 1-` at the end and to compare the two composites.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
