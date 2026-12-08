@@ -94,9 +94,11 @@ coordinates. In a local edge formula, the ordinary saddle has degree
 one, the saddle with an undotted circle factor has degree zero, and
 the saddle with a dotted circle factor has degree two. The sum of the
 local formulas is the finite differential times the common unit in
-its quantum degree. To obtain the normalized chain equations, the raw
-entries still need to be composed with the actual subdivision cylinders
-and the split-circle cups and caps in the matching presentation.
+its quantum degree. `R3TransportedDifferential.lean` composes the cube
+entries with the subdivision cylinders and the split-circle cups and
+caps, and shows that every entry of the differential in the matching
+presentation is this sum. The normalized chain equations for a filtered
+chain map still need to be deduced from these entries.
 
 ## Exposition notes
 

@@ -156,6 +156,7 @@ import ExoticS4.Lib.Annular.RadialSpectator
 import ExoticS4.Lib.Annular.RadialVacuumCharts
 import ExoticS4.Lib.Annular.RadialWire
 import ExoticS4.Lib.Annular.RationalTensor
+import ExoticS4.Lib.Annular.RealizationAdjunction
 import ExoticS4.Lib.Annular.RealizationProjection
 import ExoticS4.Lib.Annular.ReducedBand
 import ExoticS4.Lib.Annular.ReducedRecut
@@ -560,6 +561,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3NegativeSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3TransportedDifferential
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAssembly
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
