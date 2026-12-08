@@ -1628,6 +1628,7 @@ import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.CompanionTransverseProduct
+import ExoticS4.Paper.Manifold.CompanionTubeLocalGroup
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.CoreWinding
 import ExoticS4.Paper.Manifold.Corner
