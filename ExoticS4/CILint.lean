@@ -1828,6 +1828,7 @@ import ExoticS4.Paper.Manifold.SatelliteBandDisk
 import ExoticS4.Paper.Manifold.SatelliteBarAtlas
 import ExoticS4.Paper.Manifold.SatelliteBarGroups
 import ExoticS4.Paper.Manifold.SatelliteBarMeridian
+import ExoticS4.Paper.Manifold.SatelliteBarOrientation
 import ExoticS4.Paper.Manifold.SatelliteBarVanKampen
 import ExoticS4.Paper.Manifold.SatelliteBoundaryEuler
 import ExoticS4.Paper.Manifold.SatelliteBoundaryOrientation
