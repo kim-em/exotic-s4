@@ -297,6 +297,273 @@ theorem patch_subset_range : patch p hp ⊆ range (toBar p hp) := by
     obtain ⟨u,hu,rfl⟩ := hx
     exact tubeOpen_mem_range p hp hu
 
+/-- The strict radial and longitude bounds in the physical annulus neighborhood. -/
+def patchCoordinates : Set Block :=
+  {x | normal x ∈ Ioo (-(1/4) : ℝ) (1/4) ∧ height x ∈ Ioo (-(1/4) : ℝ) (5/4)}
+
+private theorem longitude_mem_longitudeOpen_iff (x : Block) :
+    Circle.exp (height x - 1/2) ∈ longitudeOpen ↔ height x ∈ Ioo (-(1/4) : ℝ) (5/4) := by
+  constructor
+  · rintro ⟨v,hv,he⟩
+    have harg := congrArg (fun q : Circle ↦ Complex.arg (q : ℂ)) he
+    rw [arg_longitude, Circle.arg_exp (by linarith [hv.1, Real.pi_gt_three])
+      (by linarith [hv.2, Real.pi_gt_three])] at harg
+    exact ⟨by linarith [hv.1], by linarith [hv.2]⟩
+  · intro hx
+    exact ⟨height x - 1/2, ⟨by linarith [hx.1], by linarith [hx.2]⟩, rfl⟩
+
+/-- The physical open patch is exactly the part of the closed block with strict cut bounds. -/
+theorem toBar_mem_patch_iff (x : Block) : toBar p hp x ∈ patch p hp ↔ x ∈ patchCoordinates := by
+  by_cases hs : 0 ≤ normal x
+  · let q : (Circle × Circle) × ℝ≥0 := ((angle x, Circle.exp (height x - 1/2)), ⟨normal x,hs⟩)
+    rw [toBar_exterior p hp x hs]
+    have hq : q ∈ tubeOpen ↔ x ∈ patchCoordinates := by
+      change (_ ∧ normal x < 1 / 4) ↔ _
+      rw [longitude_mem_longitudeOpen_iff]
+      exact ⟨fun h ↦ ⟨⟨by linarith, h.2⟩, h.1⟩, fun h ↦ ⟨h.2, h.1.2⟩⟩
+    change fromExterior p hp (knotBoundaryCollar p hp q) ∈ patch p hp ↔ _
+    rw [← hq]
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · by_contra hn
+      apply h
+      exact Or.inr ⟨_, fun ⟨z,hz,he⟩ ↦ hn
+        ((knotBoundaryCollar_isOpenEmbedding p hp).injective he ▸ hz), rfl⟩
+    · rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
+      · obtain ⟨u,rfl,-⟩ := (pants_eq_fromCollar_iff p hp y q.1 q.2).mp he
+        apply hy
+        change 7 / 4 < ‖2 * (u.1 : ℂ)‖
+        norm_num
+      · exact hy ⟨q,h,(fromExterior_closed p hp).injective he.symm⟩
+  · have hs' : normal x < 0 := lt_of_not_ge hs
+    have ht : height x ∈ Icc 0 1 := x.property.resolve_left hs
+    let y : Pants × I := (pantsPoint x, ⟨height x,ht⟩)
+    have hry : ‖(y.1 : ℂ)‖ = 2 + normal x := by
+      change ‖(pantsPoint x : ℂ)‖ = _
+      rw [norm_pantsPoint, radius, min_eq_right hs'.le]
+    have hy : y ∈ pantsOpen ↔ x ∈ patchCoordinates := by
+      change 7 / 4 < ‖(y.1 : ℂ)‖ ↔ _
+      rw [hry]
+      exact ⟨fun h ↦ ⟨⟨by linarith, by linarith⟩, ⟨by linarith [ht.1], by linarith [ht.2]⟩⟩,
+        fun h ↦ by linarith [h.1.1]⟩
+    rw [toBar_pants p hp x hs'.le ht, ← hy]
+    change fromPants p hp y ∈ patch p hp ↔ _
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · by_contra hn
+      exact h (Or.inl ⟨y,hn,rfl⟩)
+    · rintro (⟨z,hz,e⟩ | ⟨z,-,e⟩)
+      · exact hz (((fromPants_closed p hp).injective e).symm ▸ h)
+      · obtain ⟨u,hu,-⟩ := (bar_identify_iff p hp y z).mp e.symm
+        have hnorm : ‖(y.1 : ℂ)‖ = 2 := by rw [← hu]; change ‖2 * (u.1 : ℂ)‖ = 2; norm_num
+        linarith
+
+/-- Signed coordinates on the entire physical open annulus neighborhood. -/
+def patchHomeomorph : ↥patchCoordinates ≃ₜ ↥(patch p hp) :=
+  ((toBar_isClosedEmbedding p hp).isEmbedding.homeomorphImage patchCoordinates).trans
+    (Homeomorph.setCongr (by
+      ext y
+      constructor
+      · rintro ⟨x,hx,rfl⟩
+        exact (toBar_mem_patch_iff p hp x).mpr hx
+      · intro hy
+        obtain ⟨x,rfl⟩ := patch_subset_range p hp hy
+        exact ⟨x,(toBar_mem_patch_iff p hp x).mp hy,rfl⟩))
+
+@[simp] theorem patchHomeomorph_apply (x : ↥patchCoordinates) :
+    (patchHomeomorph p hp x).val = toBar p hp x.val := rfl
+
+private def interpolatedHeight (q : I × ↥patchCoordinates) : ℝ :=
+  (1 - (q.1 : ℝ)) * height q.2.val +
+    (q.1 : ℝ) * (projIcc 0 1 zero_le_one (height q.2.val) : ℝ)
+
+private theorem interpolatedHeight_inside (q : I × ↥patchCoordinates) :
+    interpolatedHeight q ∈ Ioo (-(1/4) : ℝ) (5/4) := by
+  have h := (projIcc 0 1 zero_le_one (height q.2.val)).property
+  exact (convex_Ioo (-(1/4) : ℝ) (5/4)) q.2.property.2
+    ⟨by linarith [h.1], by linarith [h.2]⟩ (sub_nonneg.mpr q.1.property.2)
+    q.1.property.1 (sub_add_cancel _ _)
+
+private theorem interpolatedHeight_fixed {q : I × ↥patchCoordinates}
+    (h : height q.2.val ∈ Icc 0 1) : interpolatedHeight q = height q.2.val := by
+  rw [interpolatedHeight, projIcc_of_mem _ h]
+  change (1 - (q.1 : ℝ)) * height q.2.val + (q.1 : ℝ) * height q.2.val = height q.2.val
+  ring
+
+private theorem interpolatedNormal_inside (q : I × ↥patchCoordinates) :
+    (1 - (q.1 : ℝ)) * normal q.2.val ∈ Ioo (-(1/4) : ℝ) (1/4) := by
+  have h := (convex_Ioo (-(1/4) : ℝ) (1/4)) q.2.property.1
+    (show (0 : ℝ) ∈ Ioo (-(1/4) : ℝ) (1/4) by norm_num) (sub_nonneg.mpr q.1.property.2)
+    q.1.property.1 (sub_add_cancel _ _)
+  simpa only [smul_eq_mul, mul_zero, add_zero] using h
+
+/-- During the deformation the signed normal moves to zero and the height moves to its
+projection into the attaching longitude interval. -/
+def patchTrack : C(I × ↥patchCoordinates, ↥patchCoordinates) := by
+  let newNormal (q : I × ↥patchCoordinates) := (1 - (q.1 : ℝ)) * normal q.2.val
+  have hf (q : I × ↥patchCoordinates) : 0 ≤ newNormal q ∨ interpolatedHeight q ∈ Icc 0 1 := by
+    rcases q.2.val.property with hn | hh
+    · exact Or.inl (mul_nonneg (sub_nonneg.mpr q.1.property.2) hn)
+    · exact Or.inr (interpolatedHeight_fixed hh ▸ hh)
+  refine ⟨fun q ↦ ⟨⟨(angle q.2.val, ⟨newNormal q, ⟨(interpolatedNormal_inside q).1.le,
+      (interpolatedNormal_inside q).2.le⟩⟩, ⟨interpolatedHeight q, ⟨(interpolatedHeight_inside q).1.le,
+      (interpolatedHeight_inside q).2.le⟩⟩), hf q⟩,
+      interpolatedNormal_inside q, interpolatedHeight_inside q⟩, ?_⟩
+  repeat' apply Continuous.subtype_mk
+  refine (angle_cont.comp (continuous_subtypeVal.comp continuous_snd)).prodMk ?_
+  apply Continuous.prodMk
+  · apply Continuous.subtype_mk
+    unfold newNormal normal
+    fun_prop
+  · apply Continuous.subtype_mk
+    unfold interpolatedHeight height
+    fun_prop
+
+theorem patchTrack_zero (x : ↥patchCoordinates) : patchTrack (0, x) = x := by
+  apply Subtype.ext
+  exact eq_of_coords rfl (by change (1 - 0) * normal x.val = _; ring)
+    (by change interpolatedHeight (0, x) = _; simp [interpolatedHeight])
+
+theorem patchTrack_normal (t : I) (x : ↥patchCoordinates) :
+    normal (patchTrack (t, x)).val = (1 - (t : ℝ)) * normal x.val := rfl
+
+theorem patchTrack_height_fixed (t : I) (x : ↥patchCoordinates) (h : height x.val ∈ Icc 0 1) :
+    height (patchTrack (t, x)).val = height x.val :=
+  interpolatedHeight_fixed h
+
+theorem patchTrack_one_normal (x : ↥patchCoordinates) : normal (patchTrack (1, x)).val = 0 := by
+  simp [patchTrack_normal]
+
+theorem patchTrack_one_height (x : ↥patchCoordinates) :
+    height (patchTrack (1, x)).val ∈ Icc 0 1 := by
+  change interpolatedHeight (1, x) ∈ _
+  simp [interpolatedHeight]
+
+theorem patchTrack_fixed (t : I) (x : ↥patchCoordinates) (hn : normal x.val = 0)
+    (hh : height x.val ∈ Icc 0 1) : patchTrack (t, x) = x := by
+  apply Subtype.ext
+  exact eq_of_coords rfl (by simp [patchTrack_normal, hn]) (patchTrack_height_fixed t x hh)
+
+/-- In the block the exterior piece is exactly the side with nonnegative normal. -/
+theorem toBar_mem_exterior_iff (x : Block) :
+    toBar p hp x ∈ range (fromExterior p hp) ↔ 0 ≤ normal x := by
+  constructor
+  · intro hx
+    by_contra hn
+    have hs : normal x < 0 := lt_of_not_ge hn
+    have ht : height x ∈ Icc 0 1 := x.property.resolve_left hn
+    obtain ⟨z,hz⟩ := hx
+    rw [toBar_pants p hp x hs.le ht] at hz
+    obtain ⟨u,hu,-⟩ := (bar_identify_iff p hp _ _).mp hz.symm
+    have h : ‖(pantsPoint x : ℂ)‖ = 2 := by
+      have he : (pantsAnnulus u).1 = pantsPoint x := congrArg Prod.fst hu
+      rw [← he]
+      change ‖2 * (u.1 : ℂ)‖ = 2
+      norm_num
+    rw [norm_pantsPoint, radius, min_eq_right hs.le] at h
+    linarith
+  · intro hs
+    rw [toBar_exterior p hp x hs]
+    exact mem_range_self _
+
+/-- In the block the pants piece is exactly the nonpositive side over the attaching heights. -/
+theorem toBar_mem_pants_iff (x : Block) :
+    toBar p hp x ∈ range (fromPants p hp) ↔ normal x ≤ 0 ∧ height x ∈ Icc 0 1 := by
+  constructor
+  · intro hx
+    by_cases hn : 0 ≤ normal x
+    · obtain ⟨y,hy⟩ := hx
+      rw [toBar_exterior p hp x hn] at hy
+      obtain ⟨u,-,hu,hs⟩ := (pants_eq_fromCollar_iff p hp _ _ _).mp hy
+      have hs' : normal x = 0 := congrArg Subtype.val hs
+      have ha := congrArg (fun w : Circle × Circle ↦ Complex.arg (w.2 : ℂ)) hu
+      change Complex.arg (Circle.exp ((u.2 : ℝ) - 1 / 2) : ℂ) =
+        Complex.arg (Circle.exp (height x - 1 / 2) : ℂ) at ha
+      rw [arg_longitude, Circle.arg_exp (by linarith [u.2.property.1, Real.pi_gt_three])
+        (by linarith [u.2.property.2, Real.pi_gt_three])] at ha
+      exact ⟨hs'.le, ⟨by linarith [u.2.property.1], by linarith [u.2.property.2]⟩⟩
+    · exact ⟨le_of_not_ge hn, x.property.resolve_left hn⟩
+  · rintro ⟨hs,ht⟩
+    rw [toBar_pants p hp x hs ht]
+    exact mem_range_self _
+
+private def attachingCoordinates : C(Circle × I, ↥patchCoordinates) := by
+  let a (q : Circle × I) : Block :=
+    ⟨(q.1, ⟨0, by norm_num⟩, ⟨q.2.val, ⟨by linarith [q.2.property.1], by linarith [q.2.property.2]⟩⟩),
+      Or.inl le_rfl⟩
+  refine ⟨fun q ↦ ⟨a q, ?_⟩, ?_⟩
+  · change (0 : ℝ) ∈ Ioo (-(1/4)) (1/4) ∧ (q.2 : ℝ) ∈ Ioo (-(1/4)) (5/4)
+    exact ⟨by norm_num, ⟨by linarith [q.2.property.1], by linarith [q.2.property.2]⟩⟩
+  unfold a
+  repeat' apply Continuous.subtype_mk
+  exact continuous_fst.prodMk (continuous_const.prodMk
+    ((continuous_subtypeVal.comp continuous_snd).subtype_mk _))
+
+/-- The marked attaching annulus as a subspace of its actual open neighborhood. -/
+def patchAttaching : C(Circle × I, ↥(patch p hp)) :=
+  (patchHomeomorph p hp).toContinuousMap.comp attachingCoordinates
+
+@[simp] theorem patchAttaching_apply (q : Circle × I) :
+    (patchAttaching p hp q).val = fromPants p hp (pantsAnnulus q) := by
+  change toBar p hp (attachingCoordinates q).val = _
+  rw [toBar_pants p hp (attachingCoordinates q).val (show (0 : ℝ) ≤ 0 from le_rfl) q.2.property]
+  apply congrArg (fromPants p hp)
+  refine Prod.ext (Subtype.ext ?_) rfl
+  rw [pantsPoint_eq_of_nonpos (attachingCoordinates q).val (show (0 : ℝ) ≤ 0 from le_rfl)]
+  change ((2 + 0 : ℝ) : ℂ) * (q.1 : ℂ) = 2 * (q.1 : ℂ)
+  norm_num
+
+private def projectCoordinates : C(↥patchCoordinates, Circle × I) :=
+  ⟨fun x ↦ (angle x.val, projIcc 0 1 zero_le_one (height x.val)),
+    (angle_cont.comp continuous_subtypeVal).prodMk
+      (continuous_projIcc.comp (height_cont.comp continuous_subtypeVal))⟩
+
+private theorem projectCoordinates_attachingCoordinates (q : Circle × I) :
+    projectCoordinates (attachingCoordinates q) = q :=
+  Prod.ext rfl (projIcc_val zero_le_one q.2)
+
+private theorem patchTrack_one (x : ↥patchCoordinates) :
+    patchTrack (1, x) = attachingCoordinates (projectCoordinates x) := by
+  apply Subtype.ext
+  exact eq_of_coords rfl (patchTrack_one_normal x)
+    (by
+      change interpolatedHeight (1, x) = (projIcc 0 1 zero_le_one (height x.val) : ℝ)
+      simp [interpolatedHeight])
+
+private def physicalPatchTrack : C(I × ↥(patch p hp), ↥(patch p hp)) :=
+  (patchHomeomorph p hp).toContinuousMap.comp
+    (patchTrack.comp ((Homeomorph.refl I).prodCongr (patchHomeomorph p hp).symm).toContinuousMap)
+
+/-- The physical annulus patch retracts onto the entire actual attaching annulus.
+This homotopy fixes the marked annulus at every time. -/
+def patchRetraction :
+    (ContinuousMap.id ↥(patch p hp)).HomotopyRel
+      ((patchAttaching p hp).comp (projectCoordinates.comp (patchHomeomorph p hp).symm.toContinuousMap))
+      (range (patchAttaching p hp)) where
+  toContinuousMap := physicalPatchTrack p hp
+  map_zero_left x := by
+    change patchHomeomorph p hp (patchTrack (0, (patchHomeomorph p hp).symm x)) = x
+    rw [patchTrack_zero, Homeomorph.apply_symm_apply]
+  map_one_left x := congrArg (patchHomeomorph p hp) (patchTrack_one _)
+  prop' t := by
+    rintro _ ⟨q,rfl⟩
+    change patchHomeomorph p hp (patchTrack
+      (t, (patchHomeomorph p hp).symm (patchHomeomorph p hp (attachingCoordinates q)))) = _
+    rw [Homeomorph.symm_apply_apply, patchTrack_fixed t (attachingCoordinates q) rfl q.2.property]
+    rfl
+
+/-- The physical annulus patch has the homotopy type of the parametrized attaching annulus. -/
+def patchAttachingHomotopyEquiv : ContinuousMap.HomotopyEquiv (Circle × I) ↥(patch p hp) where
+  toFun := patchAttaching p hp
+  invFun := projectCoordinates.comp (patchHomeomorph p hp).symm.toContinuousMap
+  left_inv := by
+    have h : (projectCoordinates.comp (patchHomeomorph p hp).symm.toContinuousMap).comp
+        (patchAttaching p hp) = ContinuousMap.id (Circle × I) := by
+      ext q : 1
+      change projectCoordinates ((patchHomeomorph p hp).symm
+        (patchHomeomorph p hp (attachingCoordinates q))) = q
+      rw [Homeomorph.symm_apply_apply, projectCoordinates_attachingCoordinates]
+    rw [h]
+  right_inv := ⟨(patchRetraction p hp).toHomotopy.symm⟩
+
 /-- Restrict an embedding to the inverse image of an open subset contained in its range. -/
 def restrictEmbedding {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty X]
     (f : X → Y) (hf : IsEmbedding f) (V : Set Y) (hV : IsOpen V) (hs : V ⊆ range f) :
@@ -503,27 +770,7 @@ private def interiorBlock (q : Circle × ℝ × ℝ) (hq : q ∈ interiorRegion)
 private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct x ∈ interiorRegion) :
     toBar p hp x ∈ patch p hp := by
   change normal x ∈ Ioo (-(1/4)) (1/4) ∧ height x ∈ Ioo 0 1 at hx
-  let t : I := ⟨height x,hx.2.1.le,hx.2.2.le⟩
-  by_cases hs : 0 ≤ normal x
-  · rw [toBar_exterior p hp x hs]
-    rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
-    · obtain ⟨u,rfl,-⟩ := (pants_eq_fromCollar_iff p hp _ _ _).mp he
-      apply hy
-      change 7/4 < ‖2 * (u.1 : ℂ)‖
-      norm_num
-    · apply hy
-      rw [(fromExterior_closed p hp).injective he]
-      exact ⟨((angle x,longitudeArc t),⟨normal x,hs⟩),⟨outerLongitude_mem t,hx.1.2⟩,rfl⟩
-  · have hs' := le_of_lt (lt_of_not_ge hs)
-    rw [toBar_pants p hp x hs' t.property]
-    rintro (⟨y,hy,he⟩ | ⟨y,hy,he⟩)
-    · apply hy
-      rw [(fromPants_closed p hp).injective he]
-      change 7/4 < ‖(pantsPoint x : ℂ)‖
-      rw [norm_pantsPoint,radius,min_eq_right hs']
-      linarith [hx.1.1]
-    · obtain ⟨u,-,rfl⟩ := (bar_identify_iff p hp _ _).mp he.symm
-      exact hy ⟨((u.1,longitudeArc u.2),0),⟨outerLongitude_mem _,by norm_num⟩,knotBoundaryCollar_zero p hp _⟩
+  exact (toBar_mem_patch_iff p hp x).mpr ⟨hx.1, ⟨by linarith [hx.2.1], by linarith [hx.2.2]⟩⟩
 
 theorem interiorRegion_subset_range : interiorRegion ⊆ range signedProduct :=
   fun q hq ↦ ⟨interiorBlock q hq,rfl⟩
