@@ -4,6 +4,7 @@ Paper X, Section 11: the relative page estimate as named propositions on the pag
 module
 
 public import ExoticS4.Paper.Page
+public import ExoticS4.Paper.PageEstimate.SupportDerivation
 
 /-!
 # The inputs of the relative page estimate, by name
@@ -28,6 +29,13 @@ are the statements about it on which `exists_detectionSetup` depends.
 No field of `PageEstimateData` is constructed here. The hypotheses that remain are exactly
 `pageTests.geometry`, `resK`, `resCone` and `markedLocalization` (and, for the comparison at
 the end of the proof of Theorem X:1.2, the fields of `FinalSewingTests`).
+
+`testBound_of_supportInputs` replaces `pageTests.geometry` by the statements of Sections
+11.2–11.6 named in `PageEstimate/SupportDerivation.lean` (`PageCalculation.SupportInputs`),
+among them `DGCat.ExactStacking` for the category of the four-holed page: this is where the
+page estimate uses `Heart/Statement.lean`. It is stated for a source `R3o` that is nonpositive
+on chains. For a source with cohomology in `h ≤ 0` the same inputs are needed over the
+nonpositive model (`PageTestModel.relative_bound_of_hom_upper`).
 -/
 
 @[expose] public section
@@ -65,6 +73,15 @@ def LocalizedBoundZero : Prop :=
 tests (`pageTests`). -/
 theorem testBound : D.TestBound := D.pageTests.relative_bound
 
+/-- Sections 11.2–11.6 of X from their named inputs: the upper bound of Lemma X:11.3(2), the
+shifted cones of the passes with Lemma X:11.3(1), and the crossing stacks with Propositions
+X:7.2 and X:7.3 (`DGCat.ExactStacking`), on every bounded-above truncation of every right
+test module. -/
+theorem testBound_of_supportInputs (hR : D.R3o.NonpositiveHomological)
+    (inputs : ∀ T : D.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      PageCalculation.SupportInputs D.pageGeometry (T.upperTruncation hR n)) : D.TestBound :=
+  (PageCalculation.PageTestModel.ofSupportInputs hR inputs).relative_bound
+
 /-- **Lemma X:11.2** (X 6840–6870): "If every module in (11.3) has bound zero, then Theorem
 11.1 holds." Uses the two cell resolutions only. -/
 theorem boundZero_of_testBound (h : D.TestBound) : D.BoundZero :=
@@ -72,6 +89,12 @@ theorem boundZero_of_testBound (h : D.TestBound) : D.BoundZero :=
 
 /-- **Theorem X:11.1** for the page data. -/
 theorem boundZero : D.BoundZero := D.boundZero_of_testBound D.testBound
+
+/-- **Theorem X:11.1** from the inputs of Sections 11.2–11.6 and the two cell resolutions. -/
+theorem boundZero_of_supportInputs (hR : D.R3o.NonpositiveHomological)
+    (inputs : ∀ T : D.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      PageCalculation.SupportInputs D.pageGeometry (T.upperTruncation hR n)) : D.BoundZero :=
+  D.boundZero_of_testBound (D.testBound_of_supportInputs hR inputs)
 
 /-- The estimate passes across first-jet inversion (X 7687–7689): "Its estimate extends across
 first-jet inversion by restricting the localized test module to the ordinary algebra before
