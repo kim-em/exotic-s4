@@ -1,13 +1,17 @@
 # Admissions behind smooth 4D Poincaré
 
-Current endpoint update (#1382, 2026-12-08): `exists_detectionSetup` is proved
-conditional assembly with separately named C6–C11 hypotheses on a supplied C3
-theory. Both theorems in `Main.lean` carry those hypotheses explicitly. The
-former joint existence admission is removed; the required geometric inputs
-remain unconstructed. A fresh kernel audit of the conditional endpoint and
-the new assembly adapters reports only `propext`, `Classical.choice` and
-`Quot.sound`, with no `sorryAx`. The inventory below otherwise records the historical
-snapshot, not a new construction certificate.
+Current endpoint update (#1382, det3, 2026-12-08): `Main.lean` is byte-identical
+to `origin/main`, with unconditional headline statements. `DetectionInputs G`
+bundles the named C6–C11 inputs. `DetectionInputs.toSetup` and
+`exists_detectionSetup_of_inputs` prove their assembly without admissions.
+`exists_detectionSetup` retains its unconditional joint existence statement:
+it obtains C3 from the still-admitted `exists_derivedGluingTheory`, then uses
+one `sorry` in Detection.lean for `Nonempty (DetectionInputs G)` on that theory.
+A fresh kernel audit finds only `propext`, `Classical.choice` and `Quot.sound`
+for the conditional assembly and retained adapters; the unconditional endpoint
+and headline still depend on `sorryAx`. The geometric inputs remain unconstructed.
+The inventory below otherwise records the historical snapshot, not a new
+construction certificate.
 
 Audit of [`bfe08507907f`](https://github.com/kim-em/exotic-s4/commit/bfe08507907f49cd00d41aaa5708e359c61a5beb) and open PRs on 2026-12-06 UTC. Section 3 entries include the S3-13d update.
 
@@ -62,7 +66,7 @@ Rows with multiple fields give the record name followed by each projection and i
 | 2 | `PlanarHom.Matching`<br>[`toFun:56`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L56), [`invol':57`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L57), [`ne':58`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L58), [`nest':59`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L59) | [`Paper/PlanarHom/CutWords.lean`](../ExoticS4/Paper/PlanarHom/CutWords.lean) | Review needed | UNOWNED | No proof claim | Paper route fields. New interface outside the recorded ownership rules. |
 | 2 | `PlanarHom.Spine.Word`<br>[`bar:151`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L151), [`ne_nil:152`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L152), [`chain:153`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L153), [`digon:156`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L156) | [`Paper/PlanarHom/CutWords.lean`](../ExoticS4/Paper/PlanarHom/CutWords.lean) | Review needed | UNOWNED | No proof claim | Paper route fields. New interface outside the recorded ownership rules. |
 | 2 | `PlanarHom.Spine`<br>[`k:92`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L92), [`ι:94`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L94), [`ι_ι:95`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L95), [`ι_edge:98`](../ExoticS4/Paper/PlanarHom/CutWords.lean#L98) | [`Paper/PlanarHom/CutWords.lean`](../ExoticS4/Paper/PlanarHom/CutWords.lean) | Review needed | UNOWNED | No proof claim | Paper route fields. New interface outside the recorded ownership rules. |
-| 2 | `exists_detectionSetup` | [`Paper/Detection.lean`](../ExoticS4/Paper/Detection.lean) | X 269–293, 8156–8180; F 237–286 | U17 / det2 | [#1382](https://github.com/kim-em/exotic-s4/pull/1382) | Admission removed. Proved conditional assembly from named C6–C11 hypotheses on C3. Joint geometric existence remains open. |
+| 2 | `exists_detectionSetup` | [`Paper/Detection.lean`](../ExoticS4/Paper/Detection.lean) | X 269–293, 8156–8180; F 237–286 | U17 / det3 | [#1382](https://github.com/kim-em/exotic-s4/pull/1382) | Headline admission retained solely as existence of named `DetectionInputs G` after obtaining C3. `DetectionInputs.toSetup` and `exists_detectionSetup_of_inputs` are proved. Joint geometric existence remains open. |
 | 3 | `Annular.AugmentedHeart`<br>[`Obj:34`](../ExoticS4/Lib/Annular/Heart.lean#L34)†, [`category:35`](../ExoticS4/Lib/Annular/Heart.lean#L35)†, [`abelian:36`](../ExoticS4/Lib/Annular/Heart.lean#L36)†, [`tensor:37`](../ExoticS4/Lib/Annular/Heart.lean#L37)†, [`symmetric:38`](../ExoticS4/Lib/Annular/Heart.lean#L38)†, [`rigid:39`](../ExoticS4/Lib/Annular/Heart.lean#L39), [`inclusion:41`](../ExoticS4/Lib/Annular/Heart.lean#L41)†, [`inclusionFullyFaithful:43`](../ExoticS4/Lib/Annular/Heart.lean#L43), [`representable:45`](../ExoticS4/Lib/Annular/Heart.lean#L45), [`unitIso:47`](../ExoticS4/Lib/Annular/Heart.lean#L47), [`core:49`](../ExoticS4/Lib/Annular/Heart.lean#L49)†, [`coreIso:51`](../ExoticS4/Lib/Annular/Heart.lean#L51), [`unitShift:53`](../ExoticS4/Lib/Annular/Heart.lean#L53)†, [`fiber:55`](../ExoticS4/Lib/Annular/Heart.lean#L55)†, [`fiberBraided:56`](../ExoticS4/Lib/Annular/Heart.lean#L56)†, [`fiberFaithful:57`](../ExoticS4/Lib/Annular/Heart.lean#L57), [`fiberPreservesFiniteLimits:58`](../ExoticS4/Lib/Annular/Heart.lean#L58), [`fiberPreservesFiniteColimits:59`](../ExoticS4/Lib/Annular/Heart.lean#L59), [`finiteFiber:60`](../ExoticS4/Lib/Annular/Heart.lean#L60) | [`Lib/Annular/Heart.lean`](../ExoticS4/Lib/Annular/Heart.lean) | X 1742–1816, 3890–4012 | annular / k9 | No matching open PR in snapshot | Joint fields. C9 annular realization. |
 | 3 | `Annular.DefectProjection`<br>[`coproducts:115`](../ExoticS4/Lib/Annular/Defect.lean#L115), [`model:117`](../ExoticS4/Lib/Annular/Defect.lean#L117), [`modelIso:119`](../ExoticS4/Lib/Annular/Defect.lean#L119), [`tensorWithDefect:121`](../ExoticS4/Lib/Annular/Defect.lean#L121), [`tensorModel:123`](../ExoticS4/Lib/Annular/Defect.lean#L123), [`compare:126`](../ExoticS4/Lib/Annular/Defect.lean#L126), [`tensorUnitIso:131`](../ExoticS4/Lib/Annular/Defect.lean#L131), [`compareUnit:132`](../ExoticS4/Lib/Annular/Defect.lean#L132) | [`Lib/Annular/Defect.lean`](../ExoticS4/Lib/Annular/Defect.lean) | X 1742–1816, 3890–4012 | annular / k9 | No matching open PR in snapshot | Joint fields. C9 annular realization. |
 | 3 | `Annular.DefectRealization`<br>[`coordinates:93`](../ExoticS4/Lib/Annular/Defect.lean#L93)†, [`L:95`](../ExoticS4/Lib/Annular/Defect.lean#L95)†, [`realization:97`](../ExoticS4/Lib/Annular/Defect.lean#L97), [`unit_compact:99`](../ExoticS4/Lib/Annular/Defect.lean#L99)†, [`unitIso:101`](../ExoticS4/Lib/Annular/Defect.lean#L101)†, [`defect:103`](../ExoticS4/Lib/Annular/Defect.lean#L103)†, [`defect_boundedBelow:105`](../ExoticS4/Lib/Annular/Defect.lean#L105), [`adjunctionOnUnit:107`](../ExoticS4/Lib/Annular/Defect.lean#L107)† | [`Lib/Annular/Defect.lean`](../ExoticS4/Lib/Annular/Defect.lean) | X 1742–1816, 3890–4012 | annular / k9 | No matching open PR in snapshot | Joint fields. C9 annular realization. |
