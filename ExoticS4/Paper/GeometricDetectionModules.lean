@@ -175,12 +175,9 @@ def page (P : PageEstimateData A.polygon) : PageEstimate A.polygon where
   toPageEstimateData := P
   volume_fixes_kO := A.cylinders.page_boundary
 
-/-- The same module maps give the final comparison when equipped with their
-remaining base-change and omitted-seam tests (X 7962–8038, 8160–8173). -/
-def finalComparison (P : PageEstimateData A.polygon) (tests : FinalSewingTests (A.page P) A.caps) :
-    FinalSewingComparison (A.page P) where
+/-- The same module maps give the final comparison (X 8160–8173). -/
+def finalComparison (P : PageEstimateData A.polygon) : FinalSewingComparison (A.page P) where
   caps := A.caps
-  tests := tests
   right_at_point := atHom_heq D.Nf.obj A.caps.point (A.caps.right.app S.pt)
 
 include A
