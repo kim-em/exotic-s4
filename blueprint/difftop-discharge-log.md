@@ -1,0 +1,90 @@
+# DiffTop admissions: discharge log
+
+Standing log for the effort to discharge the "standard, to be discharged"
+differential-topology admissions listed in [admissions.md](admissions.md).
+Newest entries at the bottom. Results, failures and blockers included.
+
+## 2026-12-07 — status snapshot
+
+Scope: the nine admissions in `ExoticS4/External/DiffTop*.lean`. Fuchsia entries
+are honest about what is *not* done. Nothing below is a proof until CI
+agrees; every `sorry` remains a `sorry` unless stated.
+
+### `exists_surfaceCircle_normalCoordinates` (DiffTopSurfaceCircle.lean) — in progress, compiles with `sorry`
+
+Goal: trivialize the rank-1 normal bundle of a smooth embedding of the circle into
+an oriented Riemannian surface, with the trivialization carrying each basepoint
+`z` to fibre zero (Martelli 4.7.5). Proved collar theorem `exists_surfaceCircle_collar` in terms of it (Lean, this file).
+
+Landed so far:
+- Ambient orientation/metric setup: `nonempty_contMDiffRiemannianMetric` for the
+  tangent bundle; `RiemannianBundle` + `IsContMDiffRiemannianBundle` instances installed.
+- Normal bundle instances: `normalSpaceFiberBundle` / `normalSpaceVectorBundle` /
+  `normalRiemannianMetric` installed; `IsContMDiffRiemannianBundle` for the normal
+  bundle proved via `isContMDiffRiemannianBundle_normalRiemannianMetric`.
+- Instance-resolution gotcha recorded: the scoped `Bundle` instances for
+  `NormedAddCommGroup` / `InnerProductSpace` on the normal fibers only fire when the
+  bundle family is introduced by `let F : Circle → Type := fun x => …` and used as a
+  local `letI` before the metric instance; direct `letI := e.normalSpaceVectorBundle …`
+  into the goal does not discharge `∀ x, NormedAddCommGroup (F x)` for the
+  `isContMDiffRiemannianBundle_normalRiemannianMetric` hypothesis.
+
+Remaining:
+1. Define `wField z := tangentMap (𝓡 1) (𝓡 2) e ⟨z, circleRotationField z⟩`
+   (smoothness proved in scratch: `(ContMDiff.contMDiff_tangentMap e.contMDiff (by simp)).comp circleRotationField.contMDiff`).
+2. `uField z := J (wField z)` is a smooth ambient normal field, nonzero, orthogonal
+   to the tangent line (tangent line is spanned by `wField`; `J w ⟂ w` by
+   `inner_rightAngleRotation_self`). Needs a nonzero argument from
+   `mfderiv_injective` (rotation field is nonzero, embedding, so `wField z ≠ 0`,
+   and `J` is invertible since `J ∘ J = -id`).
+3. Normalize: `ν := ⟪uField, uField⟫⁻¹ᐟ² • uField`, smooth on the nonzero set via
+   `ContMDiff.inner_bundle` + `TauCeti.ContMDiff.sqrt` + `ContMDiff.inv₀`.
+4. Apply `TauCeti.SmoothEmbedding.exists_intrinsicUnitSection` to get a smooth unit
+   section `u` of the normal bundle; then
+   `TauCeti.VectorBundle.unitSectionDiffeomorph` gives
+   `(Circle × ℝ) ≃ₘ TotalSpace ℝ F` with `τ (z, 0) = zeroSection`.
+5. `finrank ℝ ℝ = 1` for the `hF` argument of `unitSectionDiffeomorph`; needs the
+   ambient `Fact (finrank ℝ ℂ = 1 + 1)` trick already in place.
+
+### `exists_neatSurfaceCollars` (DiffTop.lean) — split, core admits remaining
+
+The proof of the wrapper is now real: `exists_ambientCollar_of_neat` (new private
+admission) encapsulates the geometric input; `exists_neatSurfaceCollars` itself is
+proved from it plus `TauCeti.nonempty_smoothCollar`. What remains for the core is a
+neat tubular-neighbourhood theorem for manifolds with boundary, which TauCeti lacks
+(`exists_diffeomorph_normalBundle_subset` requires boundaryless `I`, `J`). See the
+docstring on `exists_ambientCollar_of_neat` for the precise missing library inputs
+and why the doubling trick fails. Documented there, not proved.
+
+### `exists_round_fourCornerCircle` (DiffTopCurveRounding.lean) — partial analysis, unchanged admission
+
+Proved and committed-worthy facts:
+- `cornerModel ε x = sqrt (x² + ε² * smoothTransition (1 - x²/ε²))` is `C^∞`
+  (`contDiff_cornerModel`).
+- `cornerModel ε x = |x|` for `ε ≤ |x|` (`cornerModel_eq_abs`).
+Remaining work is written into the file comment: local chart straightening of the
+cross, gluing four copies along the circle, and the local-to-global isotopy — none
+of it formalized. Admission unchanged.
+
+### `continuous_ambientTangentProlongation` (DiffTopTangent.lean) — blocked, documented
+
+Not discharged. The file now records precisely why: no formal statement exists that
+"the `m`-th iterated tangent of `f` is a universal polynomial in the `(≤ m+1)`-th
+jet of `f`" (Faà di Bruno in the chart of the tangent bundle). Without it the weak
+Whitney continuity statement cannot be reduced to `ContMDiffMap.continuous_chartIteratedFDeriv`.
+Suggested route recorded in the file.
+
+### `exists_cappedSurface_withPunctureBijection` (DiffTopSurfaceCapping.lean) — untouched
+
+Scouting says this needs attaching disks along boundary circles (Lee 9.29). Lean
+side: no ready `AttachDisks`/`boundary connected sum` API found; the proof needs
+(i) boundary of compact surface is a compact 1-manifold, (ii) each component is a
+circle, (iii) attach disks and show connectedness + puncture bijection. Feasible but
+a multi-file construction; not started beyond reading.
+
+### Other four DiffTop admissions — not started
+
+Cerf collar / critical values (`hasSupportedBallSections_interior`,
+`hasSupportedLinearSections_interior`, `isWeakHomotopyEquivalence_positiveInputJet`,
+`exists_morseCriticalValueCrossings`) and the two moving blow-ups need Cerf-style
+isotopy/jet arguments with no current formalization; expected to remain admitted.
