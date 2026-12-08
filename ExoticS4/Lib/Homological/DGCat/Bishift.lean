@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Homological.DGCat.ConeComparison
 public import ExoticS4.Lib.Homological.Acyclic
+public import ExoticS4.Lib.Homological.GComplexInverse
 
 /-!
 # Bigraded shifts of left modules
@@ -107,6 +108,20 @@ action. Reducible, so that `((L.bishift a b).obj c).V` is seen as `(L.obj c).V`.
 
 theorem LeftModule.bishift_actL (L : C.LeftModule) (a b : ℤ) (x y : C.Obj) (f : (C.Hom x y).V)
     (z : (L.obj x).V) : (L.bishift a b).actL x y f z = L.actL x y f z := rfl
+
+/-- The shift by `(0, 0)` is the module itself. -/
+def LeftModule.unshiftZero (L : C.LeftModule) : (L.bishift 0 0).Hom L where
+  app c :=
+    { f := LinearMap.id
+      comm := rfl
+      deg_le := fun h q x hx => by
+        have hx' : x ∈ (L.obj c).deg (h - 0) (q - 0) := hx
+        rwa [sub_zero, sub_zero] at hx' }
+  natural _ _ _ _ := rfl
+
+theorem LeftModule.unshiftZero_quasiIso (L : C.LeftModule) (c : C.Obj) :
+    (L.unshiftZero.app c).QuasiIso :=
+  GComplex.Hom.quasiIso_of_bijective _ Function.bijective_id
 
 /-- The identity map of a left module. -/
 def LeftModule.Hom.id (L : C.LeftModule) : L.Hom L where

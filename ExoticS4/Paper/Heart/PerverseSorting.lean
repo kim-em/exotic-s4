@@ -44,6 +44,9 @@ factors do not decrease along the filtration and are at least `e`.
   Let `U` be filtered by `S[1]` and the factors `l` of a module `W`, where `S` occurs exactly
   once in `l` and `S[2]` does not occur. If the values of `U` on the simples are in `δ ≥ deg S`,
   then `U` has a sorted filtration whose factors are factors of `W` other than `S`.
+* `SimpleFiltration.cone_ofElement`: the same for the fiber of a closed map `u : X → L ν` of
+  bidegree `(0, 0)`, from a filtration of the module of `X` in which `L ν` occurs once and
+  every other factor is a shift of a different simple.
 * `SimpleFiltration.sortedFiltration`: a sorted filtration is a `DGCat.SortedFiltration`.
 
 So the composition series of the cone of Lemma X:11.4 no longer uses the analysis of the
@@ -564,6 +567,42 @@ theorem sort_of_cohGE [DecidableEq ι] (S : P.SimpleLabels L) {U : P.LeftModule}
     · exact h
   · subst hxt
     exact Multiset.count_eq_zero.1 ht hx
+
+/-- **The composition series of the cone of Lemma X:11.4** (X 6983–6984), from a filtration
+of the stack. Let `u : X → L ν` be a closed map of bidegree `(0, 0)` and let the module of `X`
+have a finite filtration by shifted simples in which `L ν`, unshifted, occurs once and every
+other factor is a shift of a different simple. If the fiber of `u` has maps from the simples
+in `δ ≥ 0`, it has a sorted filtration whose factors are among the other factors. -/
+theorem cone_ofElement (S : P.SimpleLabels L) {X : P.Obj} {ν : ι} (u : (P.Hom X (L ν)).V)
+    (hu : (P.Hom X (L ν)).d u = 0) (hdeg : u ∈ (P.Hom X (L ν)).deg 0 0)
+    (F : SimpleFiltration L false ((ν, 0, 0) ::ₘ l) e (P.yoneda X)) (hl : ∀ x ∈ l, x.1 ≠ ν)
+    (hn : ∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement (L ν) u hu hdeg)).obj (L μ)).CohGE 0) :
+    ∃ (l' : Multiset (ShiftLabel ι)) (e' : ℤ),
+      SimpleFiltration L true l' e' (LeftModule.cone ((P.yoneda X).ofElement (L ν) u hu hdeg)) ∧
+        ∀ x ∈ l', x ∈ l := by
+  classical
+  let ψ₀ : (shiftedSimple L (ν, 0, 0)).Hom (P.yoneda X) :=
+    (P.yoneda X).ofShiftedElement (L ν) 0 0 u hu hdeg
+  have hnot : ((ν, 0, 0) : ShiftLabel ι) ∉ l := fun h => hl _ h rfl
+  obtain ⟨l', e', F', hmem⟩ := ((F.cone (ν, 0, 0) ψ₀).of_quasiIso
+    ((P.yoneda X).coneUnshiftZero (L ν) u hu hdeg)
+    ((P.yoneda X).coneUnshiftZero_quasiIso (L ν) u hu hdeg)).sort_of_cohGE S
+    (t := (ν, 0, 0)) (fun μ => (hn μ).mono (by simp [ShiftLabel.deg]))
+    (by rw [Multiset.count_cons_self, Multiset.count_eq_zero.2 hnot])
+    (fun h => by
+      rcases Multiset.mem_cons.1 h with h | h
+      · simp [ShiftLabel.susp] at h
+      · exact hl _ h rfl)
+  refine ⟨l', e', F', fun x hx => ?_⟩
+  obtain ⟨h1, h2⟩ := hmem x hx
+  exact (Multiset.mem_cons.1 h1).resolve_left h2
+
+/-- The factors of a sorted filtration obtained from an unsorted one are among its factors. -/
+theorem exists_sorted (S : P.SimpleLabels L) (F : SimpleFiltration L false l e M) :
+    ∃ (l' : Multiset (ShiftLabel ι)) (e' : ℤ), SimpleFiltration L true l' e' M ∧
+      ∀ x ∈ l', x ∈ l := by
+  obtain ⟨l', c, e', F', rfl⟩ := F.sort S
+  exact ⟨l', e', F', fun x hx => Multiset.mem_add.2 (Or.inl (Multiset.mem_add.2 (Or.inl hx)))⟩
 
 /-- A sorted filtration by shifted simples is a `SortedFiltration`. -/
 theorem sortedFiltration {fac : ℤ → P.LeftModule → Prop} (F : SimpleFiltration L true l e M)

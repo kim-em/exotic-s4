@@ -150,6 +150,23 @@ theorem LeftModule.conePush_quasiIso {A M M' : C.LeftModule} (ψ : A.Hom M) (φ 
   GComplex.coneComparison_quasiIso (ψ.app c) ((φ.comp ψ).app c) (GComplex.Hom.id _) (φ.app c)
     (fun _ => rfl) ((GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id) (hφ c)
 
+/-- The cone of the map out of `Hom(X, -)⟨0, 0⟩` given by an element of bidegree `(0, 0)` is
+the cone of the map out of `Hom(X, -)`. -/
+def LeftModule.coneUnshiftZero (N : C.LeftModule) (X : C.Obj) (u : (N.obj X).V)
+    (hu : (N.obj X).d u = 0) (hdeg : u ∈ (N.obj X).deg 0 0) :
+    (LeftModule.cone (N.ofShiftedElement X 0 0 u hu hdeg)).Hom
+      (LeftModule.cone (N.ofElement X u hu hdeg)) :=
+  LeftModule.coneComparison (N.ofShiftedElement X 0 0 u hu hdeg) (N.ofElement X u hu hdeg)
+    (C.yoneda X).unshiftZero (LeftModule.Hom.id N) fun _ _ => rfl
+
+theorem LeftModule.coneUnshiftZero_quasiIso (N : C.LeftModule) (X : C.Obj) (u : (N.obj X).V)
+    (hu : (N.obj X).d u = 0) (hdeg : u ∈ (N.obj X).deg 0 0) (c : C.Obj) :
+    ((N.coneUnshiftZero X u hu hdeg).app c).QuasiIso :=
+  GComplex.coneComparison_quasiIso ((N.ofShiftedElement X 0 0 u hu hdeg).app c)
+    ((N.ofElement X u hu hdeg).app c) ((C.yoneda X).unshiftZero.app c) (GComplex.Hom.id _)
+    (fun _ => rfl) ((C.yoneda X).unshiftZero_quasiIso c)
+    ((GComplex.Hom.id _).quasiIso_of_bijective Function.bijective_id)
+
 /-- The linear map `(y', (y, z)) ↦ (y, (y', z))`. -/
 def swapL (U V W : Type) [AddCommGroup U] [Module k U] [AddCommGroup V] [Module k V]
     [AddCommGroup W] [Module k W] : U × (V × W) →ₗ[k] V × (U × W) :=

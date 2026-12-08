@@ -4,7 +4,7 @@ statements of the paper and from Propositions 7.2 and 7.3.
 -/
 module
 
-public import ExoticS4.Paper.Heart.CompositionSeries
+public import ExoticS4.Paper.Heart.PerverseSorting
 public import ExoticS4.Paper.PageEstimate.TestModel
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
 
@@ -241,6 +241,45 @@ theorem PlacedFiltration.series {P : DGCat k} {place : P.DGFunctor G.C} {ι : Ty
   exact F.series_cone_vacuumHom G.vacuum place S (fun _ _ h => h.1) (fun _ _ h => h.2) u hu
     hdeg hn
 
+variable {G} in
+/-- **Finite perverse truncations** (X 7563–7565, 7574–7575): "The switched cube filters this
+fiber by shifts of smaller-intersection states, so both cohomologies have only
+smaller-intersection factors." If the fiber of `u` has a finite filtration by shifted simples,
+in any order, each of which, placed, is built from the base modules with the shift of its
+degree, then it has a composition series with such factors. The sorting is
+`DGCat.SimpleFiltration.sort`, from Proposition X:7.2(2). -/
+theorem PlacedFiltration.of_simpleFiltration {P : DGCat k} {place : P.DGFunctor G.C} {ι : Type}
+    {L : ι → P.Obj} (S : P.SimpleLabels L) {base : ℤ → R.LeftModule → Prop} {X Y : P.Obj}
+    {u : (P.Hom X Y).V} {hu : (P.Hom X Y).d u = 0} {hdeg : u ∈ (P.Hom X Y).deg 0 0}
+    {l : Multiset (ShiftLabel ι)} {e : ℤ}
+    (F : SimpleFiltration L false l e (LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg)))
+    (hl : ∀ x ∈ l, Series base x.deg (G.vacuum.transfer place (shiftedSimple L x))) :
+    PlacedFiltration G place L base u hu hdeg := by
+  obtain ⟨l', e', F', hmem⟩ := F.exists_sorted S
+  exact ⟨e', F'.sortedFiltration fun x hx =>
+    ⟨ShiftedSimple.bishift L x.1 x.2.1 x.2.2, hl x (hmem x hx)⟩⟩
+
+variable {G} in
+/-- **The composition series of the cone of Lemma X:11.4** (X 6983–6984, "with `U` in perverse
+degrees at least `s` and all its simple factors of smaller width"), from a finite filtration
+of the stack. Let `u : X → L ν` be the map of the lemma, reflected, and let the module of `X`
+have a finite filtration by shifted simples, in any order, in which `L ν` occurs once,
+unshifted, and every other factor is a shift of a different simple that, placed, is built from
+the base modules with the shift of its degree. If the fiber of `u` has maps from the simples
+in `δ ≥ 0`, it has a composition series with such factors: the factor `L ν[1]` of the fiber
+can only cancel against the factor `L ν` of `X` (`DGCat.SimpleFiltration.sort_of_cohGE`). -/
+theorem PlacedFiltration.of_stackFiltration {P : DGCat k} {place : P.DGFunctor G.C} {ι : Type}
+    {L : ι → P.Obj} (S : P.SimpleLabels L) {base : ℤ → R.LeftModule → Prop} {X : P.Obj} {ν : ι}
+    {u : (P.Hom X (L ν)).V} {hu : (P.Hom X (L ν)).d u = 0}
+    {hdeg : u ∈ (P.Hom X (L ν)).deg 0 0} {l : Multiset (ShiftLabel ι)} {e : ℤ}
+    (F : SimpleFiltration L false ((ν, 0, 0) ::ₘ l) e (P.yoneda X))
+    (hl : ∀ x ∈ l, x.1 ≠ ν ∧ Series base x.deg (G.vacuum.transfer place (shiftedSimple L x)))
+    (hn : ∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement (L ν) u hu hdeg)).obj (L μ)).CohGE 0) :
+    PlacedFiltration G place L base u hu hdeg := by
+  obtain ⟨l', e', F', hmem⟩ := F.cone_ofElement S u hu hdeg (fun x hx => (hl x hx).1) hn
+  exact ⟨e', F'.sortedFiltration fun x hx =>
+    ⟨ShiftedSimple.bishift L x.1 x.2.1 x.2.2, (hl x (hmem x hx)).2⟩⟩
+
 /-- **Removing a regular fiber** (Lemma X:11.5, X 7121–7135). `A` is the category of the
 tube, reflected, with its simples `L`, and `place` its placement in the lifted exterior with
 everything else fixed. `simple n` is the simple `L(n)` on the longitude parallels and
@@ -267,13 +306,33 @@ structure TubeReduction {A : DGCat k} (place : A.DGFunctor G.C) {ι : Type} (L :
   are built. -/
   power_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
     Series base 1 (vacuumHom G.vacuum (place.obj (power n)))
-  /-- The factors of the cone have "widths at most `n`" (X 7129): once the simples of width at
-  most `n` are built, the cone has a composition series whose factors, placed, are built from
-  the base modules with the shift of their degree. -/
-  factor_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
-    PlacedFiltration G place L base (proj n) (proj_closed n) (proj_deg n)
+  /-- The factors, other than `L(n + 2)⟨b⟩`, of a finite filtration of the power by shifted
+  simples, in any order: the states of the cube of resolutions of the regular fiber, with
+  their powers filtered by simples (Lemma X:11.4, X 6976–6980, 7064–7066). -/
+  powerFactors : ℕ → Multiset (ShiftLabel ι)
+  power_filtration : ∀ n, ∃ e, SimpleFiltration L false
+    ((simple (n + 2), 0, 0) ::ₘ powerFactors n) e (A.yoneda (power n))
+  /-- The other factors have "widths at most `n`" (X 7129): they are shifts of other simples,
+  and once the simples of width at most `n` are built, each of them, placed, is built from
+  the base modules with the shift of its degree. -/
+  factor_small : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
+    ∀ x ∈ powerFactors n, x.1 ≠ simple (n + 2) ∧
+      Series base x.deg (G.vacuum.transfer place (shiftedSimple L x))
 
 variable {G}
+
+/-- **The composition series of the cone of Lemma X:11.4 in the tube** (X 7128–7129, "The
+triangle in the lemma has a cone with nonnegative lower bound and widths at most `n`"), from
+the filtration of the power and Proposition X:7.2(2). -/
+theorem TubeReduction.factor_series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
+    {L : ι → A.Obj} {base : ℤ → R.LeftModule → Prop} (S : A.SimpleLabels L)
+    (D : TubeReduction G place L base) (n : ℕ)
+    (hm : ∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (D.simple m))))) :
+    PlacedFiltration G place L base (D.proj n) (D.proj_closed n) (D.proj_deg n) := by
+  obtain ⟨e, F⟩ := D.power_filtration n
+  exact PlacedFiltration.of_stackFiltration S F (D.factor_small n hm)
+    (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
+      (D.proj_ne n))
 
 /-- **Lemma X:11.5, the induction on width** (X 7129–7135): "We can therefore induct on width,
 applying the construction to the smaller simples on the first side and to the inner power of
@@ -293,7 +352,7 @@ theorem TubeReduction.series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
         fun m hm => ih m (by omega)
       exact Series.fiber (placedMap G place (D.proj n) (D.proj_closed n) (D.proj_deg n))
         (Series.mono (show (0 : ℤ) ≤ 1 by omega) (D.power_series n hm))
-        (Series.mono (show (0 : ℤ) - 1 ≤ 0 by omega) ((D.factor_series n hm).series S
+        (Series.mono (show (0 : ℤ) - 1 ≤ 0 by omega) ((D.factor_series S n hm).series S
           (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
             (D.proj_ne n))))
 
@@ -522,9 +581,17 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   proj_ne : (P.Hom (stack gPos μPos) (L ν)).cls proj proj_closed ≠ 0
   /-- The test of the placement of `g⟨d, -d⟩` is the test of the lift `a`, shifted. -/
   source : TestedShift T (G.test a.val) (vacuumHom G.vacuum (place.obj (L ν))) d (-d)
-  /-- "The cone has […] only factors of smaller width" (X 7558–7559): its composition
-  series. That its perverse degrees are nonnegative is proved in `CrossingStep.transfer`. -/
-  proj_series : PlacedFiltration G place L (SmallerFactor G T l) proj proj_closed proj_deg
+  /-- The factors, other than `g⟨d, -d⟩`, of a finite filtration of the positive stack by
+  shifted simples, in any order: the states of the cube of resolutions, with their powers
+  filtered by simples (Lemma X:11.4, X 6976–6980, 7064–7066). -/
+  posFactors : Multiset (ShiftLabel ι)
+  pos_filtration : ∃ e, SimpleFiltration L false ((ν, 0, 0) ::ₘ posFactors) e
+    (P.yoneda (stack gPos μPos))
+  /-- "The cone has […] only factors of smaller width" (X 7558–7559): the other factors are
+  shifts of other simples, and each of them, placed, is a test of smaller intersection with
+  the shift of its degree. -/
+  pos_small : ∀ x ∈ posFactors, x.1 ≠ ν ∧
+    Series (SmallerFactor G T l) x.deg (G.vacuum.transfer place (shiftedSimple L x))
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
   gNeg : γ
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
@@ -540,9 +607,16 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
   incl : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).V
   incl_closed : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).d incl = 0
   incl_deg : incl ∈ (P.Hom (stack gThr μThr) (stack gNeg μNeg)).deg 0 0
-  /-- "The switched cube filters this fiber by shifts of smaller-intersection states, so both
-  cohomologies have only smaller-intersection factors." (X 7563–7565.) -/
-  incl_series : PlacedFiltration G place L (SmallerFactor G T l) incl incl_closed incl_deg
+  /-- "The switched cube filters this fiber by shifts of smaller-intersection states"
+  (X 7563–7564): the factors of a finite filtration of the fiber by shifted simples, in any
+  order. -/
+  negFactors : Multiset (ShiftLabel ι)
+  neg_filtration : ∃ e, SimpleFiltration L false negFactors e
+    (LeftModule.cone ((P.yoneda (stack gThr μThr)).ofElement (stack gNeg μNeg) incl incl_closed
+      incl_deg))
+  /-- Each factor, placed, is a test of smaller intersection with the shift of its degree. -/
+  neg_small : ∀ x ∈ negFactors,
+    Series (SmallerFactor G T l) x.deg (G.vacuum.transfer place (shiftedSimple L x))
   /-- The lift of the fixed target (X 7570–7572). -/
   tgt : target.Relift
   /-- The test of the target is the test of `g'⟨-d', d'⟩`, shifted back. -/
@@ -550,6 +624,27 @@ structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : 
     TestedShift T (vacuumHom G.vacuum (place.obj (stack gThr μThr))) (G.test tgt.val) d' (-d')
 
 variable {G T}
+
+/-- **"The cone has nonnegative perverse degrees and only factors of smaller width"**
+(X 7558–7559): the composition series of the cone of the map of Lemma X:11.4, from the
+filtration of the positive stack, Proposition X:7.2(2) and Proposition X:7.3. -/
+theorem CrossingStep.proj_series {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} (E : P.ExactStacking L stack) {l target : G.Label} {a : l.Relift}
+    {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    PlacedFiltration G c.place L (SmallerFactor G T l) c.proj c.proj_closed c.proj_deg := by
+  obtain ⟨e, F⟩ := c.pos_filtration
+  exact PlacedFiltration.of_stackFiltration E.simples F c.pos_small
+    (E.cone_stack_to_simple_cohGE c.gPos c.μPos c.proj c.proj_closed c.proj_deg c.proj_ne)
+
+/-- **"so both cohomologies have only smaller-intersection factors"** (X 7564–7565): the
+composition series of the fiber of the projection of the negative stack, from its filtration
+by the switched states and Proposition X:7.2(2). -/
+theorem CrossingStep.incl_series {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} (S : P.SimpleLabels L) {l target : G.Label} {a : l.Relift}
+    {N : ℤ} (c : CrossingStep G T L stack l target a N) :
+    PlacedFiltration G c.place L (SmallerFactor G T l) c.incl c.incl_closed c.incl_deg := by
+  obtain ⟨e, F⟩ := c.neg_filtration
+  exact PlacedFiltration.of_simpleFiltration S F c.neg_small
 
 /-- **The two long exact sequences and the isotopy** (X 7576–7583): for `h + q < 0`,
 `H^{h,q} D(g) ↪ H^{h+d,q-d} D(S) ≃ H^{h+d,q-d} D(S') ↪ H^{h+d+d',q-d-d'} D(g')`. The bounds on
@@ -561,10 +656,10 @@ theorem CrossingStep.transfer {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
     (ih : ∀ n M, SmallerFactor G T l n M → (barTensor T M).CohGE n) {h q : ℤ}
     (hn : h + q < 0) (hne : (barTensor T (G.test a.val)).Hdeg h q ≠ ⊥) :
     (barTensor T (G.test c.tgt.val)).Hdeg (h + c.d + c.d') (q - c.d - c.d') ≠ ⊥ := by
-  have hc1 := (c.proj_series.series E.simples (E.cone_stack_to_simple_cohGE c.gPos c.μPos c.proj
-    c.proj_closed c.proj_deg c.proj_ne)).cohGE T ih
-  have hc2 := (c.incl_series.series E.simples (E.cone_stack_stack_cohGE c.gThr c.gNeg c.μThr
-    c.μNeg c.incl c.incl_closed c.incl_deg)).cohGE T ih
+  have hc1 := ((c.proj_series E).series E.simples (E.cone_stack_to_simple_cohGE c.gPos c.μPos
+    c.proj c.proj_closed c.proj_deg c.proj_ne)).cohGE T ih
+  have hc2 := ((c.incl_series E.simples).series E.simples (E.cone_stack_stack_cohGE c.gThr c.gNeg
+    c.μThr c.μNeg c.incl c.incl_closed c.incl_deg)).cohGE T ih
   have h2 := barMap_Hdeg_ne_bot T _ (hc1.Hdeg_eq_bot (by omega)) (c.source h q hne)
   have h4 := barMap_Hdeg_ne_bot T _ (hc2.Hdeg_eq_bot (by omega)) (c.isotopy _ _ h2)
   have h5 := c.through _ _ h4
