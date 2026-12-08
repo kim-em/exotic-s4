@@ -407,6 +407,19 @@ private theorem rightAngle_eq_high :
 def rectangleAccess : Path (base p hp) (leftAngle p hp lo hlo δ hδ hπ) :=
   ((approach δ hδ hπ).map (loMap p hp lo hlo).continuous).cast (base_eq_stripIn_left p hp lo _) rfl
 
+theorem rectangleAccess_coe (t : I) :
+    (rectangleAccess p hp lo hlo δ hδ hπ t : CompanionSphere) =
+      (companionTransverseChart p hp
+        (1, Circle.exp ((1 - (t : ℝ)) * (-π) + t.val * (-δ)), cliffordRadius) : CompanionSphere) := by
+  let q := approach δ hδ hπ t
+  have hzero : q.val.2 = 0 := by
+    change (1 - (t : ℝ)) * 0 + t.val * 0 = 0
+    simp
+  change (companionTransverseChart p hp
+    (1, Circle.exp q.val.1, stripRadius lo q) : CompanionSphere) = _
+  rw [(stripRadius_eq_iff lo (fun e ↦ hlo.ne (congrArg Subtype.val e)) q).mpr hzero]
+  rfl
+
 private def trailingArc : Path (rightAngle p hp lo hlo δ hδ hπ) (base p hp) :=
   ((depart δ hδ hπ).map (loMap p hp lo hlo).continuous).cast rfl (base_eq_stripIn_right p hp lo _)
 
@@ -524,12 +537,13 @@ theorem meridianRectangle_mem_image (p : ℕ) (hp : Odd p) (lo hi : Radius)
     exact ⟨q.val.1, stripRadius hi q, smallTurn_angle_in δ hδ hπ _,
       stripRadius_in lo hi hi hlo.le hhi.le ⟨hlo.le.trans hhi.le, le_rfl⟩ q, rfl⟩
 
-/-- The based rectangle can be chosen in any given open neighborhood of the marked core point. -/
-theorem exists_meridianRectangle_inside (p : ℕ) (hp : Odd p) (U : Set CompanionSphere)
-    (hU : IsOpen U) (hcore : companionKnot p hp 1 ∈ U) :
+/-- The based rectangle can be chosen in any open neighborhood of the core point,
+with any positive bound on its angular width. -/
+theorem exists_meridianRectangle_inside_of_width (p : ℕ) (hp : Odd p) (U : Set CompanionSphere)
+    (hU : IsOpen U) (hcore : companionKnot p hp 1 ∈ U) (η : ℝ) (hη : 0 < η) :
     ∃ (lo hi : Radius) (hlo : lo.val < cliffordRadius.val) (hhi : cliffordRadius.val < hi.val)
       (δ : ℝ) (hδ : 0 < δ) (hπ : δ ≤ π),
-      ∀ t : I, (meridianRectangle p hp lo hi hlo hhi δ hδ hπ t : CompanionSphere) ∈ U := by
+      δ < η ∧ ∀ t : I, (meridianRectangle p hp lo hi hlo hhi δ hδ hπ t : CompanionSphere) ∈ U := by
   let f : ℝ × Radius → CompanionSphere := fun q ↦ companionTransverseChart p hp (1, Circle.exp q.1, q.2)
   have hf : Continuous f :=
     continuous_subtypeVal.comp ((companionTransverseChart p hp).continuous.comp
@@ -552,10 +566,11 @@ theorem exists_meridianRectangle_inside (p : ℕ) (hp : Odd p) (U : Set Companio
     cliffordRadius.property.2]⟩
   have hlo : lo.val < cliffordRadius.val := by change cliffordRadius.val - e < _; linarith
   have hhi : cliffordRadius.val < hi.val := by change _ < cliffordRadius.val + e; linarith
-  let δ := min e (π / 2)
-  have hδ : 0 < δ := lt_min he (by linarith [Real.pi_pos])
-  have hπ : δ ≤ π := (min_le_right _ _).trans (by linarith [Real.pi_pos])
-  refine ⟨lo, hi, hlo, hhi, δ, hδ, hπ, fun t ↦ ?_⟩
+  let δ := min e (min (π / 2) (η / 2))
+  have hδ : 0 < δ := lt_min he (lt_min (by linarith [Real.pi_pos]) (by linarith))
+  have hπ : δ ≤ π := ((min_le_right _ _).trans (min_le_left _ _)).trans (by linarith [Real.pi_pos])
+  have hδη : δ < η := ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (by linarith)
+  refine ⟨lo, hi, hlo, hhi, δ, hδ, hπ, hδη, fun t ↦ ?_⟩
   obtain ⟨θ, r, hθ, hr, hq⟩ := meridianRectangle_mem_image p hp lo hi hlo hhi δ hδ hπ t
   rw [hq]
   change (θ, r) ∈ f ⁻¹' U
@@ -568,5 +583,15 @@ theorem exists_meridianRectangle_inside (p : ℕ) (hp : Odd p) (U : Set Companio
   · rw [Subtype.dist_eq, Real.dist_eq, abs_lt]
     change cliffordRadius.val - e ≤ r.val ∧ r.val ≤ cliffordRadius.val + e at hr
     exact ⟨by linarith [hr.1], by linarith [hr.2]⟩
+
+/-- The based rectangle can be chosen in any given open neighborhood of the marked core point. -/
+theorem exists_meridianRectangle_inside (p : ℕ) (hp : Odd p) (U : Set CompanionSphere)
+    (hU : IsOpen U) (hcore : companionKnot p hp 1 ∈ U) :
+    ∃ (lo hi : Radius) (hlo : lo.val < cliffordRadius.val) (hhi : cliffordRadius.val < hi.val)
+      (δ : ℝ) (hδ : 0 < δ) (hπ : δ ≤ π),
+      ∀ t : I, (meridianRectangle p hp lo hi hlo hhi δ hδ hπ t : CompanionSphere) ∈ U := by
+  obtain ⟨lo, hi, hlo, hhi, δ, hδ, hπ, -, h⟩ :=
+    exists_meridianRectangle_inside_of_width p hp U hU hcore 1 one_pos
+  exact ⟨lo, hi, hlo, hhi, δ, hδ, hπ, h⟩
 
 end ExoticS4.KnotBar.Satellite.CompanionGeometricPresentation

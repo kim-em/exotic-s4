@@ -1,7 +1,6 @@
 import ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
 import ExoticS4.Paper.Manifold.ProductBarPantsPlane
-import TauCeti.Topology.CellularSet.Basic
-import Mathlib.Topology.LocalAtTarget
+import ExoticS4.Paper.Manifold.SatelliteSectorPlane
 
 /-!
 # Planar pants from the actual satellite cut cylinder
@@ -102,27 +101,16 @@ private def cylinderPlane (b : Bool) : Cyl ≃ₜ PlaneStar where
     change Continuous (fun z : PlaneStar ↦ 2*(‖z.val‖-1)/(‖z.val‖+1))
     fun_prop (disch := intro z; positivity)
 
-private def aperture := Real.arccos (1/4)
-private theorem aperture_pos : 0 < aperture := Real.arccos_pos.mpr (by norm_num)
 private theorem aperture_lt : aperture < Real.pi := Real.arccos_lt_pi.mpr (by norm_num)
 private theorem cos_aperture : Real.cos aperture = 1/4 := Real.cos_arccos (by norm_num) (by norm_num)
 
-private def reach := Real.log (5/3)
-private theorem reach_pos : 0 < reach := Real.log_pos (by norm_num)
 private theorem exp_reach : Real.exp reach = 5/3 := Real.exp_log (by norm_num)
 private theorem exp_neg_reach : Real.exp (-reach) = 3/5 := by rw [Real.exp_neg, exp_reach]; norm_num
-
-private def sectorMap (v : ℝ × ℝ) : ℂ :=
-  (Real.exp (reach*v.2) : ℂ)*(Circle.exp (aperture*v.1) : ℂ)
-
-private theorem sector_cont : Continuous sectorMap := by unfold sectorMap; fun_prop
 
 private theorem sector_norm (v : ℝ × ℝ) : ‖sectorMap v‖ = Real.exp (reach*v.2) :=
   radial_norm _ (Real.exp_pos _).le _
 
 private def box := closedBall (0 : ℝ × ℝ) 1
-private def sector := sectorMap '' box
-
 private theorem box_iff (v : ℝ × ℝ) : v ∈ box ↔ |v.1| ≤ 1 ∧ |v.2| ≤ 1 := by
   rw [box, mem_closedBall, dist_zero_right, Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, max_le_iff]
 
@@ -190,143 +178,7 @@ private theorem sector_cylinder (b : Bool) (q : Cyl) :
   · rintro ⟨ha, hl, hu⟩
     exact ⟨by linarith, by linarith, ha⟩
 
-private theorem box_sector_cellular : TauCeti.IsCellularSet (ℝ × ℝ) sector := by
-  let U := {x : ℝ × ℝ | |aperture*x.1| < Real.pi}
-  have ho : IsOpen U := isOpen_lt ((continuous_const.mul continuous_fst).abs) continuous_const
-  have hb : box ⊆ U := by
-    intro x hx
-    change |aperture*x.1| < Real.pi
-    rw [abs_mul, abs_of_pos aperture_pos]
-    have hh := mul_le_mul_of_nonneg_left ((box_iff x).mp hx).1 aperture_pos.le
-    rw [mul_one] at hh
-    exact hh.trans_lt aperture_lt
-  apply (TauCeti.isCellularSet_closedBall (0 : ℝ × ℝ) (show (0:ℝ) ≤ 1 by norm_num)).image ho hb sector_cont.continuousOn
-  rintro v hv w hw he
-  have hnorm := congrArg norm he
-  change ‖sectorMap v‖ = ‖sectorMap w‖ at hnorm
-  rw [sector_norm, sector_norm] at hnorm
-  have hvw := Real.exp_injective hnorm
-  have h₂ : v.2 = w.2 := mul_left_cancel₀ reach_pos.ne' hvw
-  have hangle : Circle.exp (aperture*v.1) = Circle.exp (aperture*w.1) := by
-    apply Subtype.ext
-    unfold sectorMap at he
-    rw [h₂] at he
-    exact mul_left_cancel₀ (by exact_mod_cast (Real.exp_pos (reach*w.2)).ne') he
-  have hh := congrArg (fun u : Circle ↦ (u : ℂ).arg) hangle
-  change (Circle.exp (aperture*v.1) : ℂ).arg = (Circle.exp (aperture*w.1) : ℂ).arg at hh
-  change |aperture*v.1| < Real.pi at hv
-  change |aperture*w.1| < Real.pi at hw
-  rw [Circle.arg_exp (abs_lt.mp hv).1 (abs_lt.mp hv).2.le,
-    Circle.arg_exp (abs_lt.mp hw).1 (abs_lt.mp hw).2.le] at hh
-  exact Prod.ext (mul_left_cancel₀ aperture_pos.ne' hh) h₂
-
-private def supported := {z : ℂ | 1/2 < ‖z‖ ∧ ‖z‖ < 2}
-private theorem supported_open : IsOpen supported := by
-  change IsOpen ({z : ℂ | (1/2:ℝ) < ‖z‖} ∩ {z : ℂ | ‖z‖ < 2})
-  exact (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
-
-private theorem sector_supported : sector ⊆ supported := by
-  rintro z ⟨v, hv, rfl⟩
-  have h := (sector_radial (Real.exp_pos (reach*v.2)) (Circle.exp (aperture*v.1))).mp
-    (show (Real.exp (reach*v.2) : ℂ)*(Circle.exp (aperture*v.1) : ℂ) ∈ sector from ⟨v, hv, rfl⟩)
-  change 1/2 < ‖sectorMap v‖ ∧ ‖sectorMap v‖ < 2
-  rw [sector_norm]
-  exact ⟨by linarith [h.1], by linarith [h.2.1]⟩
-
-private theorem sector_one : (1:ℂ) ∈ sector := by
-  refine ⟨0, (box_iff _).mpr (by norm_num), ?_⟩
-  simp [sectorMap]
-
-private theorem sector_zero : (0:ℂ) ∉ sector := by
-  intro h
-  have hh := (sector_supported h).1
-  norm_num at hh
-
-private def outside := {z : ℂ | z ≠ 0 ∧ z ∉ sector}
-private def punctured (c : ℂ) := {z : ℂ | z ≠ 0 ∧ z ≠ c}
-
-private theorem closed_collapse {f : ℂ → ℂ} (hf : Continuous f) (hid : ∀ z ∉ supported, f z = z) : IsClosedMap f := by
-  intro A hA
-  let K := closedBall (0:ℂ) 2
-  let O := ball (0:ℂ) 2
-  have hfix (z : ℂ) (hz : z ∉ O) : f z = z := hid z (fun h ↦ hz (by simpa [O, mem_ball, dist_zero_right] using h.2))
-  have hi : f '' A = f '' (K ∩ A) ∪ (A ∩ Oᶜ) := by
-    ext z
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      by_cases h : x ∈ O
-      · exact Or.inl ⟨x, ⟨ball_subset_closedBall h, hx⟩, rfl⟩
-      · right
-        rw [hfix x h]
-        exact ⟨hx, h⟩
-    · rintro (⟨x, hx, rfl⟩|⟨ha, h⟩)
-      · exact ⟨x, hx.2, rfl⟩
-      · exact ⟨z, ha, hfix z h⟩
-  rw [hi]
-  exact (((isCompact_closedBall _ _).inter_right hA).image hf).isClosed.union (hA.inter isOpen_ball.isClosed_compl)
-
-private def rescale (c : ℂ) (hc : c ≠ 0) : punctured c ≃ₜ StandardMarking.planarPants where
-  toFun z := ⟨z.val/c, div_ne_zero z.property.1 hc, fun h ↦ z.property.2 ((div_eq_one_iff_eq hc).mp h)⟩
-  invFun z := ⟨z.val*c, mul_ne_zero z.property.1 hc, fun h ↦ z.property.2 (mul_right_cancel₀ hc (h.trans (one_mul c).symm))⟩
-  left_inv z := Subtype.ext (div_mul_cancel₀ z.val hc)
-  right_inv z := Subtype.ext (mul_div_cancel_right₀ z.val hc)
-  continuous_toFun := (continuous_subtypeVal.div_const _).subtype_mk _
-  continuous_invFun := (continuous_subtypeVal.mul_const _).subtype_mk _
-
-private theorem exists_marked_collapse :
-    ∃ (c : ℂ) (_ : c ≠ 0) (e : outside ≃ₜ StandardMarking.planarPants) (m : C(ℂ, ℂ)),
-      (∀ z, m z = 0 ↔ z ∈ sector) ∧ (∀ z : outside, (e z).val⁻¹ = m z.val) ∧
-      ∀ z : ℂ, (‖z‖ ≤ 1/2 ∨ 2 ≤ ‖z‖) → m z = 1-z/c := by
-  let _ : ChartedSpace (ℝ × ℝ) ℂ := Complex.equivRealProdCLM.symm.toHomeomorph.chartedSpace
-  obtain ⟨f, hcont, hsur, hfib, hfix⟩ := box_sector_cellular.exists_collapse supported_open sector_supported
-  let c := f 1
-  have hzero : f 0 = 0 := hfix 0 (by change ¬(1/2 < ‖(0:ℂ)‖ ∧ _); norm_num)
-  have hc : c ≠ 0 := by
-    intro he
-    rcases (hfib 1 0).mp (he.trans hzero.symm) with h | h
-    · exact one_ne_zero h
-    · exact sector_zero h.2
-  have fzero (z : ℂ) : f z = 0 ↔ z = 0 := by
-    calc
-      f z = 0 ↔ f z = f 0 := by rw [hzero]
-      _ ↔ z = 0 := (hfib z 0).trans (or_iff_left (fun h ↦ sector_zero h.2))
-  have fc (z : ℂ) : f z = c ↔ z ∈ sector := by
-    rw [show c = f 1 from rfl, hfib]
-    exact ⟨fun h ↦ h.elim (fun h ↦ h ▸ sector_one) And.left, fun h ↦ Or.inr ⟨h, sector_one⟩⟩
-  let V := punctured c
-  have heq : outside = f ⁻¹' V := by
-    ext z
-    exact (and_congr (fzero z).not (fc z).not).symm
-  have hclosed := (closed_collapse hcont hfix).restrictPreimage V
-  have hconi := hcont.restrictPreimage (s := V)
-  have hinj : Injective (V.restrictPreimage f) := by
-    intro x y he
-    apply Subtype.ext
-    have hh := (hfib x.val y.val).mp (congrArg Subtype.val he)
-    exact hh.resolve_right (fun h ↦ x.property.2 ((fc x.val).mpr h.1))
-  have hsur' : Surjective (V.restrictPreimage f) := by
-    intro y
-    obtain ⟨x, hx⟩ := hsur y.val
-    exact ⟨⟨x, show f x ∈ V from hx.symm ▸ y.property⟩, Subtype.ext hx⟩
-  let e := (Equiv.ofBijective (V.restrictPreimage f) ⟨hinj, hsur'⟩).toHomeomorphOfContinuousClosed hconi hclosed
-  let h := (Homeomorph.setCongr heq).trans (e.trans ((rescale c hc).trans ProductBar.pantsMobius.toHomeomorph))
-  let m : C(ℂ, ℂ) := ⟨fun z ↦ 1-f z/c, continuous_const.sub (hcont.div_const _)⟩
-  refine ⟨c, hc, h, m, ?_, ?_, ?_⟩
-  · intro z
-    change 1-f z/c = 0 ↔ z ∈ sector
-    rw [sub_eq_zero, eq_comm, div_eq_one_iff_eq hc, fc]
-  · intro z
-    change ((1-f z.val/c)⁻¹)⁻¹ = _
-    rw [inv_inv]
-    rfl
-  · intro z hz
-    have hf : f z = z := hfix z (by
-      rintro ⟨hl, hu⟩
-      rcases hz with hh|hh <;> linarith)
-    change 1-f z/c = _
-    rw [hf]
-
-private def stripPlane (b : Bool) : stripSide b ≃ₜ outside where
+private def stripPlane (b : Bool) : stripSide b ≃ₜ sectorPants where
   toFun q := ⟨(cylinderPlane b q.val).val, (cylinderPlane b q.val).property,
     (sector_cylinder b q.val).not.mpr q.property⟩
   invFun z := ⟨(cylinderPlane b).symm ⟨z.val, z.property.1⟩, by
@@ -338,6 +190,51 @@ private def stripPlane (b : Bool) : stripSide b ≃ₜ outside where
   continuous_toFun := (continuous_subtypeVal.comp ((cylinderPlane b).continuous.comp continuous_subtypeVal)).subtype_mk _
   continuous_invFun := ((cylinderPlane b).symm.continuous.comp (continuous_subtypeVal.subtype_mk _)).subtype_mk _
 
+/-- The selected planar chart on the full physical cut side, obtained from the smooth
+logarithmic-sector collapse and the marked Möbius map. -/
+def planarEquiv (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) : cutSide p hp n b ≃ₜ StandardMarking.planarPants :=
+  (stripHomeomorph p hp n b).symm.trans ((stripPlane b).trans
+    (sectorPantsDiffeomorph.toHomeomorph.trans ProductBar.pantsMobius.toHomeomorph))
+
+/-- The full selected planar chart has the explicit reciprocal throughout the physical cut strip. -/
+theorem planarEquiv_reciprocal (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) (x : stripSide b) :
+    (planarEquiv p hp n b (stripHomeomorph p hp n b x)).val⁻¹ =
+      1-sectorCollapse ((endRadius x.val.2 : ℂ)*(markedAngle b x.val.1 : ℂ)) := by
+  simp only [planarEquiv, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]
+  change ((1-(sectorPantsDiffeomorph (stripPlane b x)).val)⁻¹)⁻¹ = _
+  rw [inv_inv, sectorPantsDiffeomorph_apply]
+  rfl
+
+/-- A full exterior parallel on the actual cut side of the satellite boundary. -/
+def sectorParallelPoint (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
+    (v : sphere (0 : ℝ × ℝ) 1) (r : Ioc (1 : ℝ) (6/5)) : cutSide p hp n b :=
+  stripHomeomorph p hp n b ((stripPlane b).symm (sectorParallel v r))
+
+/-- The selected physical chart retains every logarithmic approach direction to the external cuff. -/
+theorem planarEquiv_sectorParallel (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
+    (v : sphere (0 : ℝ × ℝ) 1) (r : Ioc (1 : ℝ) (6/5)) :
+    sectorRead (1-(planarEquiv p hp n b (sectorParallelPoint p hp n b v r)).val⁻¹) =
+      (r.val * SectorCollapse.weight (r.val • v.val)) • v.val := by
+  simp only [planarEquiv, sectorParallelPoint, Homeomorph.trans_apply,
+    Homeomorph.symm_apply_apply, Homeomorph.apply_symm_apply]
+  change sectorRead (1-((1-(sectorPantsDiffeomorph (sectorParallel v r)).val)⁻¹)⁻¹) = _
+  rw [inv_inv, sub_sub_cancel]
+  exact sectorParallel_coordinates v r
+
+/-- Every approach to the removed sector escapes to infinity in the selected pants chart. -/
+theorem planarEquiv_tendsto_external (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
+    {ι : Type*} {l : Filter ι} (x : ι → stripSide b) {z : ℂ} (hz : z ∈ sector)
+    (h : Filter.Tendsto (fun i ↦ (endRadius (x i).val.2 : ℂ)*(markedAngle b (x i).val.1 : ℂ)) l (𝓝 z)) :
+    Filter.Tendsto (fun i ↦ ‖(planarEquiv p hp n b (stripHomeomorph p hp n b (x i))).val‖) l Filter.atTop := by
+  let e (i : ι) := planarEquiv p hp n b (stripHomeomorph p hp n b (x i))
+  have ho : Filter.Tendsto (fun i ↦ (e i).val⁻¹) l (𝓝 0) := by
+    have h' := (tendsto_const_nhds (x:=(1:ℂ))).sub (sectorCollapse_smooth.continuous.continuousAt.tendsto.comp h)
+    simpa only [e, planarEquiv_reciprocal, Function.comp_def, (sectorCollapse_eq_one z).mpr hz, sub_self] using h'
+  have hr : Filter.Tendsto (fun i ↦ ‖(e i).val⁻¹‖) l (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨by simpa using ho.norm, Filter.Eventually.of_forall fun i ↦ ?_⟩
+    exact norm_pos_iff.mpr (inv_ne_zero (e i).property.1)
+  simpa only [Function.comp_def, norm_inv, inv_inv] using tendsto_inv_nhdsGT_zero.comp hr
+
 /-- The reciprocal of the planar chart extends continuously across the entire removed
 external sector, where it vanishes precisely. Near the two self banks its exact value
 retains the original meridian argument and radial end coordinate. -/
@@ -347,19 +244,20 @@ theorem exists_markedPlanarPants (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) :
       (∀ x : stripSide b, (e (stripHomeomorph p hp n b x)).val⁻¹ = m x.val) ∧
       ∀ q : Cyl, (endRadius q.2 ≤ 1/2 ∨ 2 ≤ endRadius q.2) →
         m q = 1-(endRadius q.2 : ℂ)*(markedAngle b q.1 : ℂ)/c := by
-  obtain ⟨c, hc, e, m, hzero, hm, hend⟩ := exists_marked_collapse
-  let m' := m.comp ((ContinuousMap.subtypeVal _).comp (cylinderPlane b).toContinuousMap)
-  refine ⟨c, hc, (stripHomeomorph p hp n b).symm.trans ((stripPlane b).trans e), m', ?_, ?_, ?_⟩
+  let m : C(Cyl,ℂ) := ⟨fun q ↦ 1-sectorCollapse (cylinderPlane b q).val,
+    continuous_const.sub (sectorCollapse_smooth.continuous.comp
+      (continuous_subtypeVal.comp (cylinderPlane b).continuous))⟩
+  refine ⟨1,one_ne_zero,planarEquiv p hp n b,m,?_,planarEquiv_reciprocal p hp n b,?_⟩
   · intro q
-    exact (hzero (cylinderPlane b q).val).trans (sector_cylinder b q)
-  · intro x
-    change (e (stripPlane b ((stripHomeomorph p hp n b).symm (stripHomeomorph p hp n b x)))).val⁻¹ = _
-    rw [Homeomorph.symm_apply_apply]
-    exact hm (stripPlane b x)
+    change 1-sectorCollapse _ = 0 ↔ _
+    rw [sub_eq_zero, eq_comm, sectorCollapse_eq_one, sector_cylinder]
   · intro q hq
-    apply hend (cylinderPlane b q).val
-    change ‖(endRadius q.2 : ℂ)*(markedAngle b q.1 : ℂ)‖ ≤ 1/2 ∨ 2 ≤ ‖(endRadius q.2 : ℂ)*(markedAngle b q.1 : ℂ)‖
-    rwa [radial_norm _ (radii_pos _).le]
+    have hh := sectorCollapse_fixed_ends (cylinderPlane b q).val (by
+      change ‖(endRadius q.2 : ℂ)*(markedAngle b q.1 : ℂ)‖ ≤ 1/2 ∨ 2 ≤ ‖(endRadius q.2 : ℂ)*(markedAngle b q.1 : ℂ)‖
+      rwa [radial_norm _ (radii_pos _).le])
+    change 1-sectorCollapse _ = _
+    rw [hh, div_one]
+    rfl
 
 /-- Each cut side of the physical satellite boundary is homeomorphic to the standard
 planar pants, with an explicit marking near both banks of the cut self meridian. -/
@@ -372,10 +270,6 @@ theorem exists_planarPants (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) :
   refine ⟨c, hc, e, ?_⟩
   intro x hx
   exact (inv_inv _).symm.trans (congrArg (·⁻¹) ((hm x).trans (hend x.val hx)))
-
-/-- A choice of the marked planar coordinates on the full selected physical cut side. -/
-def planarEquiv (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) : cutSide p hp n b ≃ₜ StandardMarking.planarPants :=
-  (exists_markedPlanarPants p hp n b).choose_spec.choose_spec.choose
 
 private def incl (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) : OpenPartialHomeomorph StandardMarking.planarPants
     (DrilledTube.boundaryFaces p hp) :=
@@ -416,5 +310,14 @@ theorem planarChart_symm_apply (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) (z : 
   have h : inclPlane.symm z.val = z := inclPlane.left_inv (show z ∈ inclPlane.source from mem_univ _)
   rw [h]
   rfl
+
+/-- On its source the physical chart reads the selected planar homeomorphism. -/
+theorem planarChart_apply (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) (x : cutSide p hp n b) :
+    planarChart p hp n b x.val = (planarEquiv p hp n b x).val := by
+  have hz : (planarEquiv p hp n b x).val ∈ (planarChart p hp n b).target := by
+    rw [planarChart_target]
+    exact (planarEquiv p hp n b x).property
+  have h := (planarChart p hp n b).right_inv hz
+  rwa [planarChart_symm_apply, Homeomorph.symm_apply_apply] at h
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants

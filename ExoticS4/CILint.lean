@@ -1628,11 +1628,12 @@ import ExoticS4.Paper.Manifold.CompanionGeometricPresentation
 import ExoticS4.Paper.Manifold.CompanionGroupPushout
 import ExoticS4.Paper.Manifold.CompanionHeegaardSides
 import ExoticS4.Paper.Manifold.CompanionLongitude
+import ExoticS4.Paper.Manifold.CompanionMeridianComparison
 import ExoticS4.Paper.Manifold.CompanionPeripheralBasis
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
 import ExoticS4.Paper.Manifold.CompanionPolynomial
-import ExoticS4.Paper.Manifold.CompanionPolynomialMeridian
+import ExoticS4.Paper.Manifold.CompanionPolynomialWinding
 import ExoticS4.Paper.Manifold.CompanionTransverseProduct
 import ExoticS4.Paper.Manifold.CompanionTubeLocalGroup
 import ExoticS4.Paper.Manifold.Core
@@ -1722,6 +1723,7 @@ import ExoticS4.Paper.Manifold.OuterCableNodeOverlap
 import ExoticS4.Paper.Manifold.OuterCableNodePlacement
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
+import ExoticS4.Paper.Manifold.PantsCollarHeightEscape
 import ExoticS4.Paper.Manifold.PantsCuffAperture
 import ExoticS4.Paper.Manifold.PantsCuffChartTransport
 import ExoticS4.Paper.Manifold.PantsCuffCollisionFlag
@@ -1834,6 +1836,8 @@ import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
+import ExoticS4.Paper.Manifold.SatelliteSectorCollapse
+import ExoticS4.Paper.Manifold.SatelliteSectorPlane
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffBankImages
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffCollars
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegSweep
@@ -1893,6 +1897,7 @@ import ExoticS4.Paper.Manifold.StationarySlots
 import ExoticS4.Paper.Manifold.StationaryTaper
 import ExoticS4.Paper.Manifold.StripSevenTwoConnector
 import ExoticS4.Paper.Manifold.StripSevenTwoCoreEscape
+import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
@@ -2086,6 +2091,7 @@ import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
 import ExoticS4.Spikes.ProductBarPoint
+import ExoticS4.Spikes.ProductBarPoles
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
 import ExoticS4.Spikes.RelativeBar
@@ -2114,6 +2120,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TorusTripleComplement
 import ExoticS4.Spikes.TorusTripleGroup
 import ExoticS4.Spikes.TwistedBarGroups
 import ExoticS4.Spikes.TwistedUnknotBar

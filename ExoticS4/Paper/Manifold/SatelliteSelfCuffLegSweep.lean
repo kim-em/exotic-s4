@@ -216,7 +216,10 @@ def fixedSelfLeg (s : I) (b upper : Bool) : C(Circle, boundaryFaces p hp) :=
 /-- At the original angular basepoint and every phase this is the finite leg used in the paper. -/
 theorem fixedSelfLeg_apply (s : I) (b upper : Bool) (u : I) :
     fixedSelfLeg p hp n s b upper (Circle.expLoop u) =
-      (roundedChart p hp n s b).symm (legLoop (if upper then 0 else 1) u) := by cases upper <;> rfl
+      (roundedChart p hp n s b).symm (legLoop (if upper then 0 else 1) u) := by
+  change (roundedChart p hp n s b).symm (legPoint upper (1/4) (Circle.expLoop u)) = _
+  apply congrArg (roundedChart p hp n s b).symm
+  cases upper <;> rfl
 
 /-- A physical annulus from the prescribed radius-one-quarter leg to its oriented original middle meridian. -/
 def selfLegHomotopy (s : I) (b upper : Bool) :

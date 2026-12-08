@@ -220,4 +220,44 @@ theorem exists_polygonMatched_at_squarePoint [CharZero K]
       exact congrArg (fun z => algebraMap K (AlgebraicClosure K) (χ z)) (Subtype.ext he))
   exact ⟨ρ, t', hmatch, squares⟩
 
+/-- Realization (R2) of X l.2130–2138 for bars with one vertex group. If the first
+constituent of every bar surjects onto the bar group, as for the product bar `45`
+(`BarGroups.handle_surjective`), a point of the common squared-trace algebra gives a matched
+triple realizing every external squared trace. No gluing of constituent representations
+occurs, so no regularity of a gluing meridian is needed. -/
+theorem exists_polygonMatched_at_squarePoint_of_surjective [CharZero K]
+    (hsurj : ∀ i, Function.Surjective (B.incl i 0))
+    (χ : squareAlgebra (R := R) (externalTraces u) →+* K)
+    {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t) :
+    ∃ (ρ : ∀ i, B.H i →* SL (AlgebraicClosure K)) (t' : Fin 4 → AlgebraicClosure K),
+      PolygonMatched B (fun i g => tr (ρ i g) ^ 2) t' ∧
+      ∀ i (e : ExternalWord B i), tr (ρ i e.eval) ^ 2 =
+        algebraMap K (AlgebraicClosure K) (χ (squareSymbol u R i e)) := by
+  let S := (traceAlgebra (R := R) (externalTraces u)).toSubring
+  obtain ⟨ψ, hψ, _⟩ := exists_trace_point (externalTraces u) χ
+  have mem (i) (e : ExternalWord B i) : tr (u i e.eval) ∈ S :=
+    Algebra.subset_adjoin ⟨⟨i, e⟩, rfl⟩
+  have sq (i) (e : ExternalWord B i) : ψ ⟨_, mem i e⟩ ^ 2 =
+      algebraMap K (AlgebraicClosure K) (χ (squareSymbol u R i e)) := by
+    rw [← map_pow]
+    exact DFunLike.congr_fun hψ (squareSymbol u R i e)
+  have bars : ∀ i, ∃ ρ : B.H i →* SL (AlgebraicClosure K),
+      ∀ e : ExternalWord B i, tr (ρ e.eval) = ψ ⟨_, mem i e⟩ := by
+    intro i
+    have hall (g : B.H i) : tr (u i g) ∈ S := by
+      obtain ⟨a, rfl⟩ := hsurj i g
+      exact mem i (.piece 0 a)
+    obtain ⟨ρ, _, hr⟩ := RankTwoTrace.exists_specialLinearRep_of_matrix_point (u i) S hall ψ
+    exact ⟨ρ, fun e => hr e.eval⟩
+  choose ρ hr using bars
+  have squares (i) (e : ExternalWord B i) : tr (ρ i e.eval) ^ 2 =
+      algebraMap K (AlgebraicClosure K) (χ (squareSymbol u R i e)) :=
+    (congrArg (· ^ 2) (hr i e)).trans (sq i e)
+  obtain ⟨t', hmatch⟩ := polygonMatched_of_external
+    (w := fun i g => tr (ρ i g) ^ 2) hm (by
+      intro i e j f he
+      rw [squares, squares]
+      exact congrArg (fun z => algebraMap K (AlgebraicClosure K) (χ z)) (Subtype.ext he))
+  exact ⟨ρ, t', hmatch, squares⟩
+
 end ExoticS4.Characters.MatchedPoint
