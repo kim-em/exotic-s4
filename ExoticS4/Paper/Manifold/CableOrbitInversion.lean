@@ -972,6 +972,101 @@ public theorem degree_swappedOrbitDisks {z : ↥(ball (0 : ℂ) (9 / 4) \ {1})} 
       exact congrArg (fun c : Circle ↦ (c : ℂ)) h)
   rw [hνβ, Circle.degree_inv, hβ]
 
+private theorem bOrbitCoordinates_near_one (z : BDisk) (hz : ‖z.val-1‖ < 1 / 4) :
+    ‖(bOrbitCoordinates z).val‖ ≤ (2 / 3) * ‖z.val-1‖ := by
+  let d := 1 - (16 / 81 : ℂ) * z.val
+  have hn := norm_sub_norm_le z.val (1 : ℂ)
+  rw [norm_one] at hn
+  have hd := norm_sub_norm_le (1 : ℂ) ((16 / 81 : ℂ) * z.val)
+  rw [norm_one,norm_mul] at hd
+  norm_num [norm_div,Complex.norm_ofNat] at hd
+  have hd' : (2 / 3 : ℝ) ≤ ‖d‖ := by dsimp [d]; linarith
+  rw [bOrbitCoordinates_val,norm_div,norm_mul,div_le_iff₀ (lt_of_lt_of_le (by norm_num) hd')]
+  norm_num [norm_div,Complex.norm_ofNat]
+  nlinarith [mul_le_mul_of_nonneg_right hd' (norm_nonneg (z.val-1))]
+
+private theorem invertedRadius_near_zero {r : ℝ} (hr : 0 ≤ r) (hs : r < 1 / 6) :
+    invertedRadius r = 1 / (1 + r / 10) := by
+  unfold invertedRadius radialDenominator upperEndFactor inversionScale
+  rw [smoothPositive_zero_of_nonpos (by linarith : r - 16 / 39 * (1 + r / 10) ≤ 0),
+    smoothPositive_zero_of_nonpos (by linarith : 2*r - 1 ≤ 0)]
+  field_simp [show 1+r/10 ≠ 0 by positivity]
+  ring
+
+private theorem cOrbitCoordinates_outer_depth (w : PuncturedDisc) :
+    3 / 2 - ‖(cOrbitCoordinates.symm w).val - 1‖ ≤ 15 * (1 - ‖w.val‖) := by
+  let d := 1 + (2 / 3 : ℂ) * w.val
+  let n := ‖(cOrbitCoordinates.symm w).val - 1‖
+  have hw : ‖w.val‖ < 1 := mem_ball_zero_iff.mp w.property.1
+  have hn : n < 3 / 2 := by
+    simpa only [n, mem_ball, dist_eq_norm] using (cOrbitCoordinates.symm w).property.1
+  have hd := norm_sub_norm_le (1 : ℂ) (-((2 / 3 : ℂ) * w.val))
+  rw [norm_one,norm_neg,sub_neg_eq_add,norm_mul] at hd
+  norm_num [norm_div,Complex.norm_ofNat] at hd
+  have hd' : (1 / 3 : ℝ) ≤ ‖d‖ := by dsimp [d]; linarith
+  have hd₀ : d ≠ 0 := norm_pos_iff.mp (by linarith)
+  have he : ((cOrbitCoordinates.symm w).val - 1) * d = 1 + (3 / 2 : ℂ)*w.val := by
+    rw [cOrbitCoordinates_symm_val]
+    change ((_ / d) - 1) * d = _
+    field_simp [hd₀]
+    dsimp [d]
+    ring
+  have hnorm := congrArg (fun x : ℂ ↦ ‖x‖^2) he
+  change ‖_ * d‖^2 = _ at hnorm
+  rw [norm_mul,mul_pow] at hnorm
+  change n^2 * ‖d‖^2 = ‖1 + (3 / 2 : ℂ)*w.val‖^2 at hnorm
+  have hid : (9 / 4 : ℝ)*‖d‖^2 - ‖1+(3 / 2 : ℂ)*w.val‖^2 = 5 / 4*(1-‖w.val‖^2) := by
+    simp only [d,← Complex.normSq_eq_norm_sq,Complex.normSq_apply,Complex.add_re,Complex.add_im,
+      Complex.mul_re,Complex.mul_im,Complex.one_re,Complex.one_im]
+    norm_num
+    ring
+  have hn₀ : 0 ≤ n := norm_nonneg _
+  have hs : 0 ≤ 9 / 4 - n^2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hn.le) (add_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 2) hn₀)]
+  have hd₂ : 1 / 9 ≤ ‖d‖^2 := by nlinarith [sq_nonneg (‖d‖-1/3)]
+  have ha := mul_le_mul_of_nonneg_left hd₂ hs
+  have hl : 3 / 2 - n ≤ (2 / 3) * (9 / 4 - n^2) := by
+    nlinarith [mul_nonneg hn₀ (sub_nonneg.mpr hn.le)]
+  change 3 / 2 - n ≤ _
+  nlinarith [sq_nonneg (1-‖w.val‖)]
+
+/-- The entire B disk of radius one quarter about the ordinary hole lands
+in the fixed C cuff. Its positive distance to the outer orbit boundary is
+at most the distance to the original B puncture (X l.605, 619–623). -/
+public theorem swappedOrbitDisks_fixedCuff_depth (z : ↥(ball (0 : ℂ) (9 / 4) \ {1}))
+    (hz : ‖z.val-1‖ < 1 / 4) :
+    0 < 3 / 2 - ‖(swappedOrbitDisks z).val-1‖ ∧
+      3 / 2 - ‖(swappedOrbitDisks z).val-1‖ ≤ ‖z.val-1‖ := by
+  let r := ‖(bOrbitCoordinates z).val‖
+  let w := cOrbitCoordinates (swappedOrbitDisks z)
+  have hr : r ≤ (2 / 3) * ‖z.val-1‖ := bOrbitCoordinates_near_one z hz
+  have hr₀ : 0 ≤ r := norm_nonneg _
+  have hs : r < 1 / 6 := by linarith
+  have hw := congrArg (fun q : Circle × Ioo (0 : ℝ) 1 ↦ q.2.val) (swappedOrbitDisks_polar z)
+  simp only [Complex.UnitDisc.puncturedPolar_apply_snd,radiusInversion_val] at hw
+  change ‖w.val‖ = invertedRadius r at hw
+  rw [invertedRadius_near_zero hr₀ hs] at hw
+  have he := (eq_div_iff (by positivity : 1 + r / 10 ≠ 0)).mp hw
+  have hw₁ : ‖w.val‖ ≤ 1 := (mem_ball_zero_iff.mp w.property.1).le
+  have hd := cOrbitCoordinates_outer_depth w
+  rw [show cOrbitCoordinates.symm w = swappedOrbitDisks z from cOrbitCoordinates.symm_apply_apply _] at hd
+  have hb : ‖(swappedOrbitDisks z).val-1‖ < 3 / 2 := by
+    simpa only [mem_ball,dist_eq_norm] using (swappedOrbitDisks z).property.1
+  exact ⟨sub_pos.mpr hb,by nlinarith [mul_nonneg hr₀ (sub_nonneg.mpr hw₁)]⟩
+
+/-- Approaching the B puncture forces the matched C orbit radius to the
+outer boundary, with arbitrary angular coordinate. -/
+public theorem swappedOrbitDisks_tendsto_outer {ι : Type*} {l : Filter ι}
+    (z : ι → ↥(ball (0 : ℂ) (9 / 4) \ {1})) (hz : Filter.Tendsto (fun j ↦ (z j).val) l (𝓝 1)) :
+    Filter.Tendsto (fun j ↦ ‖(swappedOrbitDisks (z j)).val-1‖) l (𝓝 (3 / 2 : ℝ)) := by
+  have ht : Filter.Tendsto (fun j ↦ ‖(z j).val-1‖) l (𝓝 0) := by
+    simpa using (hz.sub_const 1).norm
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  filter_upwards [ht.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 4), ht.eventually_lt_const hε] with j hj he
+  obtain ⟨hpos,hle⟩ := swappedOrbitDisks_fixedCuff_depth (z j) hj
+  simpa only [Real.dist_eq,abs_of_neg (sub_neg.mpr (sub_pos.mp hpos)),neg_sub] using hle.trans_lt he
+
 end
 
 end ExoticS4.KnotBar.CableBar
