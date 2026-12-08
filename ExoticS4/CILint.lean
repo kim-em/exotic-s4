@@ -600,6 +600,7 @@ import ExoticS4.Lib.Gluing.ReturningCollar
 import ExoticS4.Lib.Gluing.RotatedDiskAssembly
 import ExoticS4.Lib.Gluing.SignedDiskReduction
 import ExoticS4.Lib.Gluing.SignedLayerSupport
+import ExoticS4.Lib.Gluing.SmallDiskMovies
 import ExoticS4.Lib.Gluing.SupportedReconnection
 import ExoticS4.Lib.Gluing.Sweep
 import ExoticS4.Lib.Gluing.SweepAlgebra.Character
@@ -1426,6 +1427,7 @@ import ExoticS4.Paper.Characters.CompanionMatching
 import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.CompanionSignGluing
 import ExoticS4.Paper.Characters.ConcreteBarPresentations
+import ExoticS4.Paper.Characters.ConcreteMatchedPin
 import ExoticS4.Paper.Characters.ConstituentDensity
 import ExoticS4.Paper.Characters.CycleFaceEigenbasis
 import ExoticS4.Paper.Characters.CycleFaceOpen
