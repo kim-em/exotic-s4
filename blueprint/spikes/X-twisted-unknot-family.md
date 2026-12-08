@@ -42,7 +42,10 @@ reason for expecting (c):
    (`trace_twisted`), which is generically nonzero.
 5. No step of X Sections 5, 6, 10 and 13 that was read uses the knot exteriors beyond what
    a product bar supplies (Section 6 below). Sections 7–9, 11 and 12 were not re-read in
-   this run.
+   this run. Update (spike `fable-x111`): they have been, and no such step was found; see
+   [X-product-bar-sections-7-12](X-product-bar-sections-7-12.md), which also shows that
+   `X(-1, -1, w)` is surgery on a single torus in `X(-1, -1, 0)` with infinite cyclic knot
+   group.
 
 So the cheap route to a contradiction is closed, and the cases where the conclusion of
 Theorem 1.2 is false for a visible geometric reason are exactly the cases the hypotheses

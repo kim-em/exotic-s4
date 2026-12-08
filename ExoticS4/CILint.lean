@@ -2084,6 +2084,7 @@ import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
+import ExoticS4.Spikes.ProductBarPages
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
