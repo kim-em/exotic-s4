@@ -4,7 +4,28 @@ Standing log for the effort to discharge the "standard, to be discharged"
 differential-topology admissions listed in [admissions.md](admissions.md).
 Newest entries at the bottom. Results, failures and blockers included.
 
-## 2026-12-07 — status snapshot
+## 2026-12-08 — superseded by upstream
+
+Upstream `kim-em/exotic-s4` `main` (merged into this fork) contains
+`bc45567` "feat: prove normal-line coordinates for a surface circle (#1162)" by
+PatrickKinnear (2026-12-07T14:33-08:00), which proves
+`exists_surfaceCircle_normalCoordinates` by the same construction this log was
+pursuing: rotate a smooth unit tangent field on the circle by the ambient right
+angle, normalize, apply `TauCeti.SmoothEmbedding.exists_intrinsicUnitSection`, then
+`unitSectionDiffeomorph`. It uses `set_option maxSynthPendingDepth 1` because the
+normal-bundle fibre instances time out at the default depth.
+
+Consequences for this log:
+- The section below on `exists_surfaceCircle_normalCoordinates` is superseded;
+  the admission is discharged upstream and its row was removed from
+  `blueprint/admissions.md` upstream.
+- Our partial progress on that proof (the `wField`/instance setup) was not
+  merged; the upstream version is what now builds.
+- This log's remaining value is the negative results: the `Circle`/`sphere`
+  `RiemannianBundle` local-instance bridge, the `maxSynthPendingDepth` timeout,
+  and the analysis of the other admissions.
+
+## 2026-12-07 — status snapshot (superseded above)
 
 Scope: the nine admissions in `ExoticS4/External/DiffTop*.lean`. Fuchsia entries
 are honest about what is *not* done. Nothing below is a proof until CI

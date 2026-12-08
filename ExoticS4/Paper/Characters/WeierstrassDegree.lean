@@ -1,6 +1,8 @@
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.Tactic.ComputeDegree
+module
+
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.Tactic.ComputeDegree
 
 /-!
 # Degree of the Weierstrass invariant quotient
@@ -8,6 +10,8 @@ import Mathlib.Tactic.ComputeDegree
 This is the polynomial degree bound in X 1254–1256, after trivializing the fundamental
 line bundle on the affine base chart.
 -/
+
+@[expose] public section
 
 open Polynomial
 

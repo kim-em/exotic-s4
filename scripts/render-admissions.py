@@ -283,7 +283,6 @@ def render(inventory, open_prs, revision, date):
         f"Audit of [`{revision[:12]}`](https://github.com/kim-em/exotic-s4/commit/{revision}) and open PRs on {date} UTC.", "",
         "| Standard differential topology input | Source and use | Status |",
         "| --- | --- | --- |",
-        "| [Normal-line coordinates for an embedded surface circle](../ExoticS4/External/DiffTopSurfaceCircle.lean) | [Martelli, Proposition 4.7.5, p. 130](https://people.cs.dm.unipi.it/martelli/didattica/matematica/2026/Manifolds.pdf#page=138). Used with the proved tubular neighborhood theorem for X 1619–1624. | standard, to be discharged |",
         "| [Relative rounding of a four-corner curve](../ExoticS4/External/DiffTopCurveRounding.lean) "
         "| [Wall, §2.6, construction after Proposition 2.6.4](https://www.math.auckland.ac.nz/~hekmati/Books/Wall.pdf#page=70). "
         "Smooth regular arcs, local coordinate crosses, and four disjoint neighborhoods are caller data for X 1619–1624. "

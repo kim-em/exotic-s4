@@ -1,6 +1,8 @@
-import ExoticS4.Lib.Algebra.ReciprocalPoint
-import ExoticS4.Paper.Characters.MatchedCoordinateRing
-import ExoticS4.Paper.Characters.PinPoint
+module
+
+public import ExoticS4.Lib.Algebra.ReciprocalPoint
+public import ExoticS4.Paper.Characters.MatchedCoordinateRing
+public import ExoticS4.Paper.Characters.PinPoint
 
 /-!
 # The scaled external family through the pin
@@ -12,6 +14,8 @@ the residue field and the pin field. In the reciprocal parameter the family
 has polynomial coordinates, so the exceptional set in pin rigidity is empty.
 -/
 
+@[expose] public section
+
 namespace ExoticS4.Characters.MatchedCoordinateRing
 
 open SL2 MatchedPoint PoleRescaling
@@ -22,7 +26,7 @@ variable {B : BarGroups} {R O F k L : Type} [CommRing R] [CommRing O] [IsDomain 
 
 /-- The matched pin defines a point of the universal external algebra, after
 extending the traces to the common field with the specified base coefficients. -/
-theorem exists_pin_point (pin : MatchedPin k B) (base : R →+* L) :
+theorem exists_pin_point (pin : MatchedPinData k B) (base : R →+* L) :
     ∃ π : ExternalAlgebra B R →+* L, (∀ a, π (algebraMap R _ a) = base a) ∧
       ∀ i e, π (squareSymbol (universal B R) R i e) = algebraMap k L (tr (pin.ρ i e.eval) ^ 2) := by
   let _ : Algebra R L := base.toAlgebra
@@ -48,9 +52,10 @@ theorem exists_pin_point (pin : MatchedPin k B) (base : R →+* L) :
 
 /-- In the presence of a matched pin, the rescaling divisibilities on a generating
 set of external symbols cannot be attained by a unit quotient below degree `d`.
-All other external coordinates specialize through polynomial expressions in the generators. -/
-theorem no_unit_low_coefficient [IsAlgClosed L] (pin : MatchedPin k B)
-    (P : ∀ i : Fin 2, KnotBarPresentation B i)
+All other external coordinates specialize through polynomial expressions in the generators.
+Only rigidity on the affine line is used. -/
+theorem no_unit_low_coefficient [IsAlgClosed L] (pin : MatchedPinData k B)
+    (rigid : pin.AffineRigid) (hreal : pin.Realizable)
     {ι : Type} (w : ι → Σ i, ExternalWord B i)
     (hgen : Algebra.adjoin R
       (Set.range fun j => squareSymbol (universal B R) R (w j).1 (w j).2) = ⊤)
@@ -96,9 +101,8 @@ theorem no_unit_low_coefficient [IsAlgClosed L] (pin : MatchedPin k B)
     rw [RatFunc.eval_algebraMap]
     change (χ (squareSymbol (universal B R) R j w)).eval 0 = _
     exact (DFunLike.congr_fun heq _).trans (hπ j w)
-  obtain ⟨a, ha⟩ := external_family_constant pin (universal B R) R P χrat
-    (universal_matched B R) ∅ 0 (Finset.notMem_empty 0) (fun i e a _ => poles i e a) atZero
-    (w j).1 (w j).2
+  obtain ⟨a, ha⟩ := external_family_constant_of_affineRigid pin rigid hreal (universal B R) R χrat
+    (universal_matched B R) 0 poles atZero (w j).1 (w j).2
   have hpoly : χ (t j) = Polynomial.C a := RatFunc.algebraMap_injective L ha
   rw [hχ] at hpoly
   exact reciprocal_ne_C res b hb d _ _ hn hunit hc a hpoly

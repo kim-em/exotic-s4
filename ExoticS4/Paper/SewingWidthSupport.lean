@@ -7,6 +7,7 @@ public import ExoticS4.Lib.Homological.DGCat.ChangeOfSewing
 public import ExoticS4.Lib.Homological.DGCat.WidthQuotientDiagonal
 public import ExoticS4.Paper.SewingWidthTuple
 public import ExoticS4.Lib.Gluing.SweepAlgebra.MarkedCoefficients
+public import ExoticS4.Paper.Characters.ExternalIntegrality
 
 /-!
 # Positive width at a common signed string prime
@@ -134,7 +135,13 @@ def SignedFourFaces.collar {x : S.localized.Obj} (Z : SignedFourFaces E B x A)
 
 /-- Data on a supported string. X 2235–2243 needs the cap equations, the
 comparison with the shifted inverse, and regularity after imposing all four
-sets of equations. The exponent uses this very vertex's width. -/
+sets of equations. The exponent uses this very vertex's width.
+
+Regularity is not a field. The geometric input is `pinned`: at a common point
+on the support of the string, the coefficients of the selected collar are read
+as an external Laurent series through the pin (X 2044–2204, 2221–2222).
+`SignedStringAt.regular` derives regularity from the rigidity of the pin on
+the affine line (X 2205–2219). -/
 structure SignedStringAt (x : S.localized.Obj) (site : S.WidthSite) (A : Type)
     [CommRing A] (H : ModuleCat.{0} A) (E : SweepTheory k F Y)
     (B : ∀ j, SweepTheory k (P.face j) (P.geometry j)) where
@@ -145,9 +152,26 @@ structure SignedStringAt (x : S.localized.Obj) (site : S.WidthSite) (A : Type)
   /-- The symbol of the inverse to the shifted leading arrow at the selected site. -/
   inverse : A
   inverseAction : ∀ z : H, (faces.collar site (-(S.widthTuple x site : ℤ)) * inverse - 1) • z = 0
-  regular : ∀ q : PrimeSpectrum A, faces.exterior.ideal ≤ q.asIdeal →
+  /-- The pin reading of the selected collar at each common point on the support
+  (X 2143–2182, 2221–2222). -/
+  pinned : ∀ q ∈ Module.support A H, faces.exterior.ideal ≤ q.asIdeal →
     (∀ j, (faces.page j).ideal ≤ q.asIdeal) →
-    ∀ e : ℤ, e < 0 → faces.collar site e ∈ q.asIdeal
+    Nonempty (Characters.MatchedCoordinateRing.PinSeriesReading pin.toMatchedPinData
+      (faces.collar site) q.asIdeal)
+
+/-- **Regularity at a common point** (X 2205–2219). The first test in the proof of
+Theorem 5.A: the pin forces the external coordinates of a supported string to be regular.
+The only input beyond the pin reading is rigidity of the pin on the affine line
+(`MatchedPin.affineRigid`, Proposition 3.2(2) on the domain of X 2206–2207). -/
+theorem SignedStringAt.regular {x : S.localized.Obj} {site : S.WidthSite} {A : Type}
+    [CommRing A] {H : ModuleCat.{0} A} {E : SweepTheory k F Y}
+    {B : ∀ j, SweepTheory k (P.face j) (P.geometry j)} (Z : SignedStringAt x site A H E B)
+    (q : PrimeSpectrum A) (hq : q ∈ Module.support A H)
+    (ext : Z.faces.exterior.ideal ≤ q.asIdeal)
+    (pages : ∀ j, (Z.faces.page j).ideal ≤ q.asIdeal) (e : ℤ) (he : e < 0) :
+    Z.faces.collar site e ∈ q.asIdeal :=
+  let ⟨D⟩ := Z.pinned q hq ext pages
+  D.mem_of_neg pin.affineRigid he
 
 /-- A surviving #806 term must have a fixed-string coefficient carrying
 a new marked vertex and the signed geometric realizations there. An old-only
@@ -200,7 +224,7 @@ theorem SignedWidthStrings.acyclic {n : ℕ} {site : S.WidthSite} {V : S.Geometr
     (fun z => ⟨1, by simpa only [pow_one] using Z.inverseAction z⟩) hq
   exact DGFunctor.no_prime_of_signed_leading (hw x.val hx) (Z.faces.collar site)
     Z.inverse q Z.faces.exterior.ideal (fun j => (Z.faces.page j).ideal)
-    (fun _ => ext _) (fun _ _ => page _ _) (Z.regular q) inv
+    (fun _ => ext _) (fun _ _ => page _ _) (Z.regular q hq) inv
 
 set_option maxHeartbeats 1400000 in
 -- The two restrictions of the ambient caps have nested full-subcategory types.

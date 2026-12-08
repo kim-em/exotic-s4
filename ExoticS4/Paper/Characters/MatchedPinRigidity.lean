@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Characters.ActiveLinkFamily
+import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.CompanionCharacter
 import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.MarkedSatellitePresentation
@@ -178,5 +179,35 @@ theorem rigid_of_marked_satellites {B : BarGroups} {k₀ k : Type} [Field k₀] 
     exact constL v
   · obtain ⟨v, rfl⟩ := (S i).companionEquiv.surjective w
     exact constT v
+
+/-- The marked satellite bars supply the rigidity consumed by the one-colour proof of
+Theorem 5.A (X 2206–2207): the pin is rigid on the affine line. This is the case of an
+empty exceptional set in `rigid_of_marked_satellites`. -/
+theorem affineRigid_of_marked_satellites {B : BarGroups} {k₀ k : Type} [Field k₀] [IsAlgClosed k₀]
+    [CharZero k₀] [Field k] [CharZero k] [Algebra k₀ k] (pin : MatchedPinData k B)
+    (P : ∀ i, KnotBarPresentation B i) {p : Fin 2 → ℕ}
+    (S : ∀ i, (P i).Satellite (p i)) (hodd : ∀ i, Odd (p i))
+    (htwist : ∀ i, 5 ≤ 2 * p i)
+    (handle_gen : Function.Surjective (FreeGroup.lift ![B.selfA 2, B.selfB 2]))
+    (handle_ext : B.ext 2 = B.selfA 2 * B.selfB 2 * (B.selfA 2)⁻¹ * (B.selfB 2)⁻¹)
+    {q Q h H' : k₀} (hq : q ≠ 0) (hQ : Q ≠ 0)
+    (hdeg : max (External.jInvariant q Q h H').num.natDegree
+      (External.jInvariant q Q h H').denom.natDegree = 36)
+    (hdata : let f := algebraMap k₀ k
+      pin.c = f (Certificate.tr q) ∧ pin.C = f (Certificate.tr Q) ∧
+        pin.h = f h ∧ pin.H' = f H')
+    (hgeneric : let f := algebraMap k₀ k
+      AlgebraicIndependent k₀ ![pin.x - f (Certificate.x₀ q h) -
+        f q * (pin.y - f (Certificate.y₀ q h)), pin.X - f Q * pin.Y])
+    (hnz : pin.x ≠ 0 ∧ pin.y ≠ 0 ∧ pin.X ≠ 0 ∧ pin.Y ≠ 0 ∧ pin.c ≠ 0 ∧ pin.C ≠ 0)
+    (hlink : ∀ i, tr (pin.ρ i.castSucc (B.incl i.castSucc 1 ((S i).linkEquiv
+      (LinkGroup.u * LinkGroup.v * LinkGroup.u⁻¹ * LinkGroup.v⁻¹)))) ≠ 2)
+    (hcomp : ∀ i, let a := companionAxis (p i)
+      let b := companionB (p i)
+      tr (pin.ρ i.castSucc (B.incl i.castSucc 2 ((S i).companionEquiv
+        (a * b * a⁻¹ * b⁻¹)))) ≠ 2) :
+    pin.AffineRigid :=
+  (rigid_of_marked_satellites pin P S hodd htwist handle_gen handle_ext hq hQ hdeg hdata
+    hgeneric hnz hlink hcomp).affineRigid
 
 end ExoticS4.Characters.MatchedPoint

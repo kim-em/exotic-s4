@@ -1,7 +1,9 @@
-import TauCeti.AlgebraicGeometry.WeilDivisor.Basic
-import TauCeti.FieldTheory.FunctionField.Divisor.Conorm
-import TauCeti.FieldTheory.FunctionField.Hyperelliptic.Genus.Basic
-import TauCeti.NumberTheory.BinaryQuartic.Dehomogenize
+module
+
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Basic
+public import TauCeti.FieldTheory.FunctionField.Divisor.Conorm
+public import TauCeti.FieldTheory.FunctionField.Hyperelliptic.Genus.Basic
+public import TauCeti.NumberTheory.BinaryQuartic.Dehomogenize
 
 /-!
 # The generic double cover for the matching surface
@@ -9,6 +11,8 @@ import TauCeti.NumberTheory.BinaryQuartic.Dehomogenize
 We construct the function field of a nonsingular binary quartic double cover and the
 degree-two divisor over infinity used in X 1246–1250 and 1257–1259.
 -/
+
+@[expose] public section
 
 open Polynomial TauCeti
 open TauCeti.AlgebraicGeometry

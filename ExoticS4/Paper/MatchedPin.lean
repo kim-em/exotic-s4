@@ -14,8 +14,8 @@ A *pin* is a generic solution of the matching equations (3.6)-(3.7) realized by 
 representations of the three handle bars. Blueprint nodes I.14-I.24.
 
 The explicit quartic and the mod-101 certificate of Proposition 3.2(2) are formalized in
-`ExoticS4/Certificate/` by another agent; the field `MatchedPin.rigid` is where that result
-connects. The underlying data can be constructed before proving rigidity.
+`ExoticS4/Certificate/` by another agent; the field `MatchedPin.affineRigid` is where that
+result connects, through `MatchedPinData.Rigid.affineRigid`. The underlying data can be constructed before proving rigidity.
 -/
 
 @[expose] public section
@@ -300,11 +300,42 @@ def MatchedPinData.Rigid [CharZero k] {B : BarGroups} (pin : MatchedPinData k B)
     PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
 
-/-- A pin with rigidity and narrow Heegaard markings (X l.1160–1165, 1456–1629). -/
+/-- **Proposition 3.2(2) on the affine line** (X l.1161–1163 with the domain of
+X l.2206–2207): a family of external squared traces which is regular on the whole affine line
+over an algebraically closed extension `L`, comes at its generic point from `SL₂`
+representations of the three bars with matching polygon squared traces, and passes through
+the pin, is constant.
+
+This is the instance `bad = ∅` of `MatchedPinData.Rigid`
+(`MatchedPinData.Rigid.affineRigid`). It is the only form of rigidity consumed in one colour:
+"In the individual test there is only a single root and the domain is an affine line"
+(X l.2206–2207). The two forms differ: three product bars `S¹ × Σ₁,₁ × I` satisfy this one and
+not `Rigid` (`ExoticS4.Spikes.ProductBar.rigidity_forms_differ`). -/
+def MatchedPinData.AffineRigid [CharZero k] {B : BarGroups} (pin : MatchedPinData k B) : Prop :=
+  ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L]
+    (ρ' : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
+    (r : ∀ i, ExternalWord B i → RatFunc L) (t' : Fin 4 → AlgebraicClosure (RatFunc L))
+    (s₀ : L),
+    (∀ i w, algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (r i w) =
+      (ρ' i w.eval).val.trace ^ 2) →
+    (∀ i w, ∀ a, (r i w).denom.eval a ≠ 0) →
+    (∀ i w, (r i w).eval (RingHom.id L) s₀ = algebraMap k L ((pin.ρ i w.eval).val.trace ^ 2)) →
+    PolygonMatched B (fun i g => (ρ' i g).val.trace ^ 2) t' →
+    ∀ i w, ∃ a : L, r i w = RatFunc.C a
+
+/-- A pin with rigidity and narrow Heegaard markings (X l.1160–1165, 1456–1629).
+
+The rigidity field is rigidity on the affine line, the form used by the proof of Theorem 5.A
+(X l.2205–2219) and the only form used anywhere in the chain to Theorem 1.2. The paper proves
+the stronger `MatchedPinData.Rigid` for the knot bars (Proposition 3.2(2)); it implies this
+field by `MatchedPinData.Rigid.affineRigid`. Stating the weaker field makes every structure
+built on a pin (`VacuumSewing` with Lemma 6.6 and Theorem 6.8, `PolygonModule`,
+`PageEstimate`, `DetectionSetup`) independent of which bars satisfy the `P¹` form. -/
 structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups)
     extends MatchedPinData k B where
-  /-- Rigidity of the external squared traces on a rational family through the pin. -/
-  rigid : toMatchedPinData.Rigid
+  /-- Rigidity of the external squared traces on a family over the whole affine line through
+  the pin (X l.1161–1163, 2206–2207). -/
+  affineRigid : toMatchedPinData.AffineRigid
   /-- Narrow Heegaard markings of the three bars. -/
   marking : ∀ i, NarrowMarking B i (ρ i)
 

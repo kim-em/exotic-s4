@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The quartic of Proposition 3.2 and its invariants
@@ -26,6 +28,8 @@ Paper notation ↔ Lean:
 * `I`, `J₄` of a binary quartic ↔ `quarticI`, `quarticJ`
 * `I`, `J₄` of the quartic `F` ↔ `invI q Q h H' T`, `invJ q Q h H' T`
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Certificate
 

@@ -66,7 +66,13 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
   /-- The comparison `V(X) → W^ini` (X l.2023-2024). -/
   toIni : GComplex.Hom eval.V initialSewing.Wini
   /-- Enhanced quotient and simultaneous signed readings on its derived
-  strings at the positive even width stages (X l.2224–2243, F l.3022–3041). -/
+  strings at the positive even width stages (X l.2224–2243, F l.3022–3041).
+
+  Regularity of the selected collar at a common point is not part of this field. Each
+  string carries a reading of its collar coefficients as an external Laurent series
+  through the pin (`MarkedInitialSewing.SignedStringAt.pinned`, X l.2044–2204), and
+  `MarkedInitialSewing.SignedStringAt.regular` derives regularity from the rigidity of the
+  pin on the affine line (X l.2205–2219). -/
   signedWidthTests : initialSewing.HasSignedWidthTests sweeps
   /-- `W = G ⊗_{U ⊗ A} (K ⊗ F)`, the balanced sewing over torus bands (node II.7;
   X l.2254-2362). -/
@@ -238,7 +244,8 @@ variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p
 
 /-- The field case of **Theorem 5.A** follows from the enhanced quotient and
 the common-prime signed cap realizations at occupied positive width tuples
-(X l.2034–2035, 2223–2245). -/
+(X l.2034–2035, 2223–2245). The pole exclusion of X l.2166–2219 enters through
+`MarkedInitialSewing.SignedStringAt.regular`, which consumes `MatchedPin.affineRigid`. -/
 theorem thm_5A : S.initialSewing.zeroIncl.QuasiIso :=
   MarkedInitialSewing.zeroIncl_quasiIso_of_signedWidthTests S.signedWidthTests
 
