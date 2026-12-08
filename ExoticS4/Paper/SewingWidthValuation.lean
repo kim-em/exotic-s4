@@ -22,8 +22,9 @@ variable {B : BarGroups} {R K k L : Type} [CommRing R] [Field K] [IsAlgClosed K]
 
 /-- Once the final single-centre valuation test applies, all elements of the
 external algebra have integral series under this point (X 2208–2219).
-There is no need for the selected cuff to occur on the finite test list. -/
-theorem external_integral_series (pin : MatchedPin k B)
+There is no need for the selected cuff to occur on the finite test list.
+The hypothesis is rigidity on the affine line (X 2206–2207). -/
+theorem external_integral_series (pin : MatchedPinData k B) (rigid : pin.AffineRigid)
     (P : ∀ i : Fin 2, KnotBarPresentation B i) {ι : Type} [Finite ι]
     (w : ι → Σ i, ExternalWord B i)
     (hgen : Algebra.adjoin R (Set.range fun j =>
@@ -38,7 +39,7 @@ theorem external_integral_series (pin : MatchedPin k B)
       algebraMap k L (tr (pin.ρ (w j).1 (w j).2.eval) ^ 2)) (z : ExternalAlgebra B R) :
     φ z ∈ (integralSeries O).range :=
   let f := integralSeries O
-  have low := external_low_coeff_zero pin P w hgen O base incl d A φ hC hX hres htop
+  have low := external_low_coeff_zero pin rigid P w hgen O base incl d A φ hC hX hres htop
   have den : f (PowerSeries.X ^ d) ≠ 0 := fun h =>
     (pow_ne_zero d PowerSeries.X_ne_zero) (integralSeries_injective O (h.trans f.map_zero.symm))
   have generators j : φ (squareSymbol (universal B R) R (w j).1 (w j).2) ∈ f.range :=
