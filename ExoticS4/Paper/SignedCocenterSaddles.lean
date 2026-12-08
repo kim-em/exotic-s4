@@ -90,4 +90,42 @@ theorem bound_of_placed_saddles
       ((finrank_range_le_card v).trans (by
         simpa only [Nat.card_eq_fintype_card] using Matching.card_outerMark_le i.pairs))⟩
 
+/-- One marked matching functor into the signed disk transports both orders of
+each restorative saddle. Quasi-isomorphism on the diagonal Homs suffices for
+coverage; the off-diagonal saddle images are the actual chain maps of this
+functor. No comparison on Hochschild chains is required (X 4454–4464). -/
+theorem bound_of_matching_functor (F : DGCat.DGFunctor D J) (webs : F.obj = W)
+    (diagonal : ∀ a, (F.map a a).QuasiIso) :
+    Module.Finite k ((B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 2) ∧
+      Module.finrank k ((B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 2) ≤
+        TauCeti.halfCount (2 * i.pairs) 2 := by
+  obtain ⟨obj, maps, unit, comp⟩ := F
+  change obj = W at webs
+  subst obj
+  let read (a : Matching i.pairs) := (maps a a).mapH.comp (((D).Hom a a).clsMap rfl)
+  apply E.bound_of_placed_saddles hT i r read
+  · intro a x hx
+    obtain ⟨y, hy⟩ := ((diagonal a).hdegEquiv 0 2).surjective ⟨x, hx⟩
+    obtain ⟨v, hv⟩ := (Arc₀.homDegEquivHdeg hT (A a) (A a) 2).surjective y
+    exact ⟨v.val, v.property,
+      congrArg Subtype.val ((congrArg ((diagonal a).hdegEquiv 0 2) hv).trans hy)⟩
+  · intro a p
+    let b := p.flip
+    have perm : (A b).perm⁻¹ * (A a).perm = Equiv.swap (a.evenFoot p.outer) (a.evenFoot p.inner) :=
+      (Matching.toArc_perm a b pig k r).trans p.evenPerm_flip
+    have rev : (A a).perm⁻¹ * (A b).perm =
+        Equiv.swap (a.evenFoot p.outer) (a.evenFoot p.inner) := by
+      simpa using congrArg Inv.inv perm
+    let saddle (x y : Matching i.pairs) (h : Arc₀.degree (A x) (A y) ∅ = 1) :
+        Trace.DiskArrow (C := J) (W x) (W y) 1 :=
+      let f := Arc₀.dotted₀ hT (A x) (A y) ∅
+      let deg : f ∈ Arc₀.homDeg hT (A x) (A y) 1 := Submodule.subset_span ⟨⟨∅, h⟩, rfl⟩
+      ⟨(maps x y).f f, (maps x y).deg_le 0 1 deg, (maps x y).map_closed rfl⟩
+    refine ⟨saddle a b (Arc₀.degree_empty_of_swap perm p.evenFoot_ne),
+      saddle b a (Arc₀.degree_empty_of_swap rev p.evenFoot_ne), ?_, ?_⟩
+    · exact ((maps a a).mapH_cls _ rfl).trans (((J).Hom _ _).cls_congr _ _
+        (comp a b a (Arc₀.dotted₀ hT (A a) (A b) ∅) (Arc₀.dotted₀ hT (A b) (A a) ∅)))
+    · exact ((maps b b).mapH_cls _ rfl).trans (((J).Hom _ _).cls_congr _ _
+        (comp b a b (Arc₀.dotted₀ hT (A b) (A a) ∅) (Arc₀.dotted₀ hT (A a) (A b) ∅)))
+
 end ExoticS4.SignedPowerExcision

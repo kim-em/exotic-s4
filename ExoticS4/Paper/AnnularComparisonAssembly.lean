@@ -1,11 +1,11 @@
 module
 
+public import ExoticS4.Lib.Annular.RotationResolution
 public import ExoticS4.Paper.EmptyCutSupport
 public import ExoticS4.Paper.MeridionalBendCalibration
 public import ExoticS4.Lib.Annular.MeridionalWordPlacement
 public import ExoticS4.Lib.Annular.GeometricAugmentedHeart
 public import ExoticS4.Lib.Annular.RadialVacuumCharts
-public import ExoticS4.Lib.Annular.RotationCycles
 public import ExoticS4.Lib.Annular.VacuumLowDegree
 public import ExoticS4.Spikes.AnnularUnit
 public import TauCeti.RingTheory.MvPolynomial.Finrank
@@ -649,25 +649,65 @@ def AnnularComparisonPlacement.ReadsCharacters (p : AnnularComparisonPlacement k
     p.base.Ann.derivedRepresentable (p.base.core [])) ↪
       ↥((p.base.Ann.Hom (p.base.core []) (p.base.core [])).Hdeg (n - 2 * q) (2 * q)))
 
+/-- At degree two and rotation weight one, the complete one-arc disk Hom
+cannot be the chart that embeds in the empty core. Its dot has rank one at
+`(0, 2)`, while the marked empty scalar kills this bidegree (X 4535–4537,
+4689–4695, 4923–4926). -/
+theorem AnnularComparisonPlacement.no_full_oneArc_chart (p : AnnularComparisonPlacement k) :
+    let T := p.disk.gl2
+    let a := T.web Matching.oneArc
+    let one := p.base.core []
+    IsEmpty (↥(((T.disk 1).Hom a a).Hdeg 0 2) ↪ ↥((p.base.Ann.Hom one one).Hdeg 0 2)) := by
+  intro T a one
+  let H := p.base.Ann.Hom one one
+  have vac : Subsingleton ↥(H.Hδ 2) := ModuleCat.subsingleton_of_isZero
+    ((ofModule_perverse_isZero (ModuleCat.of k k) (by decide : (2 : ℤ) ≠ 0)).of_iso
+      (perverseIso _ p.excision.emptyIdentity 2).symm)
+  have : Subsingleton ↥(H.Hdeg 0 2) :=
+    (Submodule.inclusion_injective (H.Hdeg_le_Hδ (h := 0) (q := 2) (n := 2) rfl)).subsingleton
+  have rank : Module.finrank k (((T.disk 1).Hom a a).Hdeg 0 2) = 1 :=
+    (T.hom_rank 1 Matching.oneArc Matching.oneArc 2).trans
+      ((congrArg (arcRank 1 · 2) Matching.oneArc.circleCount_self).trans (by decide))
+  have := Module.nontrivial_of_finrank_eq_succ rank
+  exact ⟨fun f => not_subsingleton _ f.injective.subsingleton⟩
+
 /-- Place, bend and read the canonical characters on the signed disk bank (X 4685–4695). -/
 theorem AnnularComparisonPlacement.readsCharacters_of_charts (p : AnnularComparisonPlacement k)
     (n : ℤ) (charts : ∀ q, Nonempty (AnnularVacuumCharts p n q)) : p.ReadsCharacters n :=
   fun q => (charts q).map fun ch => p.defect.radialVacuumTest _ n q ch.parallel ch.radial
     ch.placeChart ch.closedChart
 
-/-- The remaining vacuum inputs concern degree two alone. The signed disk
-comparison already fixes the zero-foot scalar and its identity (X 4923–4926). -/
+/-- The remaining vacuum inputs concern degree-two character readings alone.
+Both the zero-foot scalar and rational rotation-cycle descent are proved
+unconditionally (X 4342–4353, 4923–4926). -/
 theorem AnnularComparisonPlacement.exists_comparison [CharZero k] (p : AnnularComparisonPlacement k)
-    (cycles : p.defect.HasRotationCycles 2) (read : p.ReadsCharacters 2) :
+    (read : p.ReadsCharacters 2) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
   have tests := VacuumLiftTests.ofCharacters p.defect 2
-    (p.defect.generate_of_rotationCycles 2 cycles) read
+    (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) read
   apply SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
     (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction p.wire
     p.defect p.projection p.boundary
   apply p.boundary.invariants_of_vacuum_two (tests.vanishes _)
   exact ModuleCat.subsingleton_of_isZero ((ofModule_perverse_isZero (ModuleCat.of k k)
     (by decide : (2 : ℤ) ≠ 0)).of_iso (perverseIso _ p.excision.emptyIdentity 2).symm)
+
+/-- C9 using only split shift arrows on the realized degree-two characters.
+The rational rotation cycles follow unconditionally from right-translation
+coordinates on the graded arc group (X 4342–4353, 4923–4926). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_splits [CharZero k]
+    (p : AnnularComparisonPlacement k)
+    (marks : ∀ q : ℤ,
+      let X := (p.defect.realization (p.defect.coordinates.vacuumLift 2 q)).1
+      let one := p.base.core []
+      let A := p.base.Ann.cohomologyCategory
+      ∃ (u : ↥((p.base.Ann.Hom one X).Hdeg (2 - 2 * q) (2 * q))) (v : (p.base.Ann.Hom X one).H),
+        A.compL _ _ _ u.val v = A.id X) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
+  apply p.exists_comparison
+  intro q
+  obtain ⟨u, v, split⟩ := marks q
+  exact ⟨p.defect.readSplitCharacter _ _ _ u v split⟩
 
 theorem AnnularComparisonGeometry.exists_comparison [CharZero k] (p : AnnularComparisonGeometry k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
