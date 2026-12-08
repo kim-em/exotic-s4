@@ -104,6 +104,14 @@ def path (a b : ℤ) (p : Entry) : Path (collar H i a b p.val) (collar H i a b (
     rw [move_one H i a b p]
     exact Prod.ext (div_mul_cancel _ _).symm rfl
 
+/-- Physical angular phase and transverse depth for all times along the
+native passage. The transverse coordinate starts negative and changes sign. -/
+theorem exists_path_cuff_coordinates (a b : ℤ) (p : Entry) :
+    ∃ (u : Circle) (v : ℝ), v ∈ Ioo (-1 : ℝ) 0 ∧ C (u,v) = (P).symm (p.val.2.1 : ℂ) ∧
+      ∀ t : I, path H i a b p t = (p.val.1 * multiplier a b p.val.2.1,
+        H.space.collar (C (u, (1 - 2 * (t : ℝ)) * v), p.val.2.2)) :=
+  ⟨_, _, (coord_spec H i p).1, (coord_spec H i p).2, fun _ ↦ rfl⟩
+
 /-- At time one half the path reaches the central marked self circle. -/
 theorem path_midpoint (a b : ℤ) (p : Entry) :
     ∃ u : Circle, path H i a b p ⟨1 / 2, by norm_num, by norm_num⟩ =
@@ -167,7 +175,8 @@ local notation "ov" => barOverlapImage H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b
 local notation "incoming" => polygonZeroCableToSeamFive H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
 local notation "outgoing" => polygonZeroStripSevenExit (a₄₅ 1) (b₄₅ 1)
 
-private theorem seamFive_core_bar (d : Domain) :
+/-- The two native images of seam five agree in the final four-bar space. -/
+theorem seamFive_core_bar (d : Domain) :
     j (seamFiveCollar d) = bar (collar K 1 (a₄₅ 1) (b₄₅ 1) d) := by
   let S := barFortyFiveSeamPair.liftToAttachment barTwelveSeamPair H₁₂ a₁₂ b₁₂
   apply congrArg ((T).comp A)

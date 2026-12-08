@@ -17,7 +17,8 @@ open Set Filter Topology
 
 namespace ExoticS4.KnotBar
 
-private theorem left_fill_source {p : blockA} (hp : OpenGlue.inl bundleGlue p ∈ fillGlue.source) :
+/-- A point from the first bundle slit belongs to the filling source only on its native overlap. -/
+theorem fillA_source_of_inl_mem {p : blockA} (hp : OpenGlue.inl bundleGlue p ∈ fillGlue.source) :
     p ∈ fillA.source := by
   rw [fillGlue, OpenGlue.partialHomeomorph_source] at hp
   rcases hp with ⟨q, hq, he⟩ | ⟨q, hq, he⟩
@@ -25,7 +26,8 @@ private theorem left_fill_source {p : blockA} (hp : OpenGlue.inl bundleGlue p �
   · obtain ⟨hm, rfl⟩ := OpenGlue.inr_eq_inl_iff.mp he
     exact (fill_hsrc p hm).2 hq
 
-private theorem right_fill_source {p : blockB} (hp : OpenGlue.inr bundleGlue p ∈ fillGlue.source) :
+/-- A point from the second bundle slit belongs to the filling source only on its native overlap. -/
+theorem fillB_source_of_inr_mem {p : blockB} (hp : OpenGlue.inr bundleGlue p ∈ fillGlue.source) :
     p ∈ fillB.source := by
   rw [fillGlue, OpenGlue.partialHomeomorph_source] at hp
   rcases hp with ⟨q, hq, he⟩ | ⟨q, hq, he⟩
@@ -33,13 +35,13 @@ private theorem right_fill_source {p : blockB} (hp : OpenGlue.inr bundleGlue p �
     exact (fill_hsrc q hm).1 hq
   · rwa [← OpenGlue.inr_injective he]
 
-private theorem node_not_fill {p : ℂ × ℂ} (hn : p.1 ∈ nodeAnnulus 2) (hb : p.2 ≠ 1)
+/-- A stationary fiber farther than 5/4 from two misses the filling locus in either slit chart. -/
+theorem not_fill_of_far_fiber {p : ℂ × ℂ} (hlo : 5 / 4 < ‖p.1 - 2‖) (hb : p.2 ≠ 1)
     (hf : fillMap p ∈ fillSet) : False := by
   have hs := (norm_sub_one_of_fillMap_mem hb hf).1
   have he : p.1 - 2 = (p.1 - 1) - 1 := by ring
   have hr := norm_sub_le (p.1 - 1) (1 : ℂ)
   rw [← he, norm_one] at hr
-  have hlo : 5 / 4 < ‖p.1 - 2‖ := hn.1
   linarith
 
 /-- The entire actual 5|7 node misses the open filling summand. -/
@@ -48,10 +50,10 @@ theorem disjoint_slotFiveSevenChart_fill :
   rw [Set.disjoint_left]
   rintro x hx ⟨z, hz⟩
   rcases slotFiveSevenChart_source_cases hx with ⟨p, hp, he, _⟩ | ⟨p, hp, he, _⟩
-  · have hm := left_fill_source (OpenGlue.inl_eq_inr_iff.mp (he.trans hz.symm)).1
-    exact node_not_fill hp.1 hm.2.1 hm.2.2
-  · have hm := right_fill_source (OpenGlue.inl_eq_inr_iff.mp (he.trans hz.symm)).1
-    exact node_not_fill hp.1 hm.2.1 hm.2.2
+  · have hm := fillA_source_of_inl_mem (OpenGlue.inl_eq_inr_iff.mp (he.trans hz.symm)).1
+    exact not_fill_of_far_fiber hp.1.1 hm.2.1 hm.2.2
+  · have hm := fillB_source_of_inr_mem (OpenGlue.inl_eq_inr_iff.mp (he.trans hz.symm)).1
+    exact not_fill_of_far_fiber hp.1.1 hm.2.1 hm.2.2
 
 /-- In the physical 5|7 node the second chart coordinate is the extended
 base projection. -/
@@ -59,10 +61,9 @@ theorem filledBase_eq_slotFiveSevenChart {x : OSpace} (hx : x ∈ slotFiveSevenC
     filledBase x = (slotFiveSevenChart x).2 := by
   rcases slotFiveSevenChart_source_cases hx with ⟨p, _, rfl, he⟩ | ⟨p, _, rfl, he⟩ <;> exact he.symm
 
-/-- A family of node points with base tending to 1 has no limit in the
-corner-filled manifold, for any nontrivial filter. -/
-theorem slotFiveSevenChart_no_limit_at_one {ι : Type*} {l : Filter ι} [NeBot l]
-    (p : ι → OSpace) (hp : ∀ᶠ i in l, p i ∈ slotFiveSevenChart.source)
+/-- Any family missing the open filling summand escapes the corner when its physical base tends to one. -/
+theorem no_limit_at_missing_base_one {ι : Type*} {l : Filter ι} [NeBot l]
+    (p : ι → OSpace) (hp : ∀ᶠ i in l, p i ∉ range (OpenGlue.inr fillGlue))
     (hb : Tendsto (fun i ↦ filledBase (p i)) l (𝓝 1)) (x : OSpace) :
     ¬ Tendsto p l (𝓝 x) := by
   intro hx
@@ -76,6 +77,14 @@ theorem slotFiveSevenChart_no_limit_at_one {ι : Type*} {l : Filter ι} [NeBot l
     · exact mem_range_self b
   have hf := hx (OpenGlue.isOpenEmbedding_inr.isOpen_range.mem_nhds hfill)
   obtain ⟨i, hi, hi'⟩ := (hp.and hf).exists
-  exact Set.disjoint_left.mp disjoint_slotFiveSevenChart_fill hi hi'
+  exact hi hi'
+
+/-- A family of node points with base tending to 1 has no limit in the
+corner-filled manifold, for any nontrivial filter. -/
+theorem slotFiveSevenChart_no_limit_at_one {ι : Type*} {l : Filter ι} [NeBot l]
+    (p : ι → OSpace) (hp : ∀ᶠ i in l, p i ∈ slotFiveSevenChart.source)
+    (hb : Tendsto (fun i ↦ filledBase (p i)) l (𝓝 1)) (x : OSpace) :
+    ¬ Tendsto p l (𝓝 x) :=
+  no_limit_at_missing_base_one p (hp.mono fun _ hi ↦ Set.disjoint_left.mp disjoint_slotFiveSevenChart_fill hi) hb x
 
 end ExoticS4.KnotBar
