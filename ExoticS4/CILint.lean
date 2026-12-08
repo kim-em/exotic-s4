@@ -665,6 +665,7 @@ import ExoticS4.Lib.Homological.DGCat.BarBalance
 import ExoticS4.Lib.Homological.DGCat.BarBishift
 import ExoticS4.Lib.Homological.DGCat.BarChainSection
 import ExoticS4.Lib.Homological.DGCat.BarCone
+import ExoticS4.Lib.Homological.DGCat.BarEvenNilpotence
 import ExoticS4.Lib.Homological.DGCat.BarFaces
 import ExoticS4.Lib.Homological.DGCat.BarFiltration
 import ExoticS4.Lib.Homological.DGCat.BarHigher
