@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Annular.FramedExterior
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
+public import TauCeti.Geometry.Manifold.Boundary.Collar.Existence
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
@@ -108,6 +109,58 @@ def IsNeatSurfaceEmbedding (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) ∞ S W)
       (mfderiv (𝓡 3) (𝓡∂ 4) (Subtype.val : ↥((𝓡∂ 4).boundary W) → W)
         ⟨e x, hx⟩).toLinearMap.range = ⊤
 
+/-- The geometric core of `exists_neatSurfaceCollars`: the ambient collar of a
+neighbourhood of `e (∂S)` in `∂W`, compatible with a prescribed intrinsic collar of
+`S` along `∂S`.
+
+This is the neat tubular-neighbourhood/collar theorem, Hirsch, *Differential
+Topology* (1976), Ch. 4, Theorem 6.2, and Kosinski, *Differential Manifolds*
+(1993), II (2.8.2): a neat smooth embedding `e : S ↪ W` of a compact surface with
+boundary admits an open neighbourhood `B` of `e (∂S)` in `∂W` and a smooth
+local diffeomorphism `c : B × [0, 1) → W`, injective, with `c (y, 0) = y`, whose
+restriction to the boundary-parallel slice over `e (∂S)` reproduces the prescribed
+collar `cs`.
+
+Proof (not yet formalizable from the dependencies of this file). Give `W` an
+auxiliary Riemannian metric product near `∂W` with respect to a smooth collar
+`cW : ∂W × [0, 1) → W` (`TauCeti.nonempty_smoothCollar`). On the subbundle
+`ν := T W / d e (T S)` over `S`, neatness (`he.2`) identifies `ν` along `∂S` with
+the sum of the normal bundle of `e|∂S` in `∂W` and the inward normal line of `∂W`.
+Collapse `ν` onto those two factors using the collar coordinates of `S` and `W`,
+and let `F : U → W` be the metric exponential of `ν` on a neighbourhood `U` of the
+zero section, shrinking `U` by compactness of `S` until `F` is a local
+diffeomorphism and injective on `U`. Set
+`c (y, t) := F (z, t • (inward normal of `W` at `y` along the component
+`e (cs (·, t))`-matching `B`-coordinate))`, with `B := {y ∈ ∂W : the orthogonal
+projection of the `S`-collar onto `∂W` stays inside the tubular neighbourhood of
+`e (∂S)` in `∂W`}.` Then `c (y, 0) = y` by construction of the exponential, and
+`c (⟨e x, _⟩, t) = e (cs (x, t))` because both sides solve the same boundary-value
+problem for the collar flow with the same initial data `(e x, 0)` and agree on the
+normal component by the exponential formula. Injectivity of `c` follows from that of
+`F` on `U` and of `cs`. Local diffeomorphism follows from `dF` being invertible on
+`U` and from `B × [0,1)` being open.
+
+The missing library inputs are: (i) a tubular-neighbourhood theorem for a
+`C^k` neat submanifold of a manifold with boundary (`TauCeti` only has
+`exists_diffeomorph_normalBundle_subset`, whose hypotheses `[I.Boundaryless]
+[J.Boundaryless]` exclude `S` and `W`), and (ii) a relative isotopy-extension or
+boundary tubular-neighbourhood theorem producing `c` directly. Neither is available
+in `TauCeti` at the pinned revision, and doubling `W` across `∂W` does not make `e`
+extend smoothly (the reflection construction fails `C^1` across the seam unless `e`
+already preserves a collar), so the statement is not reducible to the boundaryless
+case without new infrastructure. -/
+private theorem exists_ambientCollar_of_neat (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) ∞ S W)
+    (he : IsNeatSurfaceEmbedding e) (cs : SmoothCollar 1 ∞ S) :
+    ∃ (B : TopologicalSpace.Opens ↥((𝓡∂ 4).boundary W))
+      (hB : ∀ x : ↥((𝓡∂ 2).boundary S),
+        (⟨e x, (he.1 x).2 x.property⟩ : ↥((𝓡∂ 4).boundary W)) ∈ B)
+      (c : B × normalIioOpens 1 → W),
+      IsLocalDiffeomorph ((𝓡 3).prod (𝓡∂ 1)) (𝓡∂ 4) ∞ c ∧ Function.Injective c ∧
+      (∀ y : B, c (y, normalIioOpensZero one_pos) = y.val.val) ∧
+      ∀ x : ↥((𝓡∂ 2).boundary S), ∀ t,
+        e (cs (x, t)) = c (⟨⟨e x, (he.1 x).2 x.property⟩, hB x⟩, t) := by
+  sorry
+
 /-- Compatible collars near the boundary of a compact neat surface. Hirsch,
 *Differential Topology* (1976), Ch. 4, Theorem 6.2, and Kosinski, *Differential
 Manifolds* (1993), II (2.8.2). Restrict the ambient collar to a neighbourhood
@@ -127,7 +180,11 @@ theorem exists_neatSurfaceCollars (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) �
       (∀ y : B, c (y, normalIioOpensZero one_pos) = y.val.val) ∧
       ∀ x : ↥((𝓡∂ 2).boundary S), ∀ t,
         e (cs (x, t)) = c (⟨⟨e x, (he.1 x).2 x.property⟩, hB x⟩, t) := by
-  sorry
+  classical
+  let cs : SmoothCollar 1 ∞ S :=
+    Classical.choice (TauCeti.nonempty_smoothCollar (n := 1) (M := S))
+  obtain ⟨B, hB, c, hc₁, hc₂, hc₃, hc₄⟩ := exists_ambientCollar_of_neat e he cs
+  exact ⟨cs, B, hB, c, hc₁, hc₂, hc₃, hc₄⟩
 
 /-- The tubular neighbourhood of a compact neat surface with a supplied smooth
 normal trivialization. Hirsch, *Differential Topology* (1976), Ch. 4, Theorem
