@@ -326,4 +326,65 @@ theorem groupEquiv_transverseContour (p : ℕ) (hp : Odd p) (lo hi : Radius)
   rw [he, map_mul, map_inv, groupEquiv_highPhaseLoop, groupEquiv_lowPhaseLoop, inv_inv,
     companionMeridian, show p / 2 = (p - 1) / 2 by obtain ⟨m, rfl⟩ := hp; omega]
 
+
+/-- The angular circle at a radius different from the Clifford radius, starting at phase −1. -/
+def transverseAngularMap (p : ℕ) (hp : Odd p) (r : Radius) (hr : r ≠ cliffordRadius) :
+    C(Circle, CompanionComplement p hp) :=
+  ⟨fun z ↦ phasePoint p hp (z * startPhase) r (Or.inr hr),
+    (phaseSphere_turn_continuous p hp r).subtype_mk _⟩
+
+theorem transverseAngularMap_apply (p : ℕ) (hp : Odd p) (r : Radius) (hr : r ≠ cliffordRadius)
+    (z : Circle) : (transverseAngularMap p hp r hr z : CompanionSphere) =
+      (companionTransverseChart p hp (1, z * (-1 : Circle), r) : CompanionSphere) :=
+  rfl
+
+/-- Radial access to an angular turn, at the common phase −1. -/
+def transverseRadialAccess (p : ℕ) (hp : Odd p) (r : Radius) (hr : r ≠ cliffordRadius) :
+    Path (base p hp) (transverseAngularMap p hp r hr 1) where
+  toContinuousMap :=
+    ⟨fun t ↦ phasePoint p hp startPhase (radialInterpolation r t) (Or.inl startPhase_ne),
+      (phaseSphere_radialInterpolation_continuous p hp r).subtype_mk _⟩
+  source' := by
+    apply Subtype.ext
+    change phaseSphere p hp startPhase (radialInterpolation r 0) = (base p hp : CompanionSphere)
+    rw [radialInterpolation_zero, base_eq_phasePoint]
+    rfl
+  target' := by
+    apply Subtype.ext
+    change phaseSphere p hp startPhase (radialInterpolation r 1) = phaseSphere p hp (1 * startPhase) r
+    rw [radialInterpolation_one, one_mul]
+
+theorem transverseRadialAccess_apply (p : ℕ) (hp : Odd p) (r : Radius) (hr : r ≠ cliffordRadius)
+    (t : I) : (transverseRadialAccess p hp r hr t : CompanionSphere) =
+      (companionTransverseChart p hp (1, (-1 : Circle), radialInterpolation r t) : CompanionSphere) :=
+  rfl
+
+theorem highPhaseLoop_eq_basedAngular (p : ℕ) (hp : Odd p) (r : Radius)
+    (h : cliffordRadius.val < r.val) :
+    highPhaseLoop p hp r h =
+      KnotBar.basedLoop (transverseRadialAccess p hp r (fun e ↦ h.ne' (congrArg Subtype.val e)))
+        (Circle.expLoop.map (transverseAngularMap p hp r (fun e ↦ h.ne' (congrArg Subtype.val e))).continuous) := by
+  let hr : r ≠ cliffordRadius := fun e ↦ h.ne' (congrArg Subtype.val e)
+  have he : (highAccess p hp r h).map continuous_subtypeVal = transverseRadialAccess p hp r hr :=
+    Path.ext (funext fun _ ↦ rfl)
+  have ht : ((Circle.expLoop.map (highPhaseIn p hp r h).continuous).map continuous_subtypeVal) =
+      Circle.expLoop.map (transverseAngularMap p hp r hr).continuous := Path.ext (funext fun _ ↦ rfl)
+  unfold highPhaseLoop highOpenLoop KnotBar.basedLoop
+  rw [Path.map_trans, Path.map_trans, ← Path.map_symm, he, ht]
+  rfl
+
+theorem lowPhaseLoop_eq_basedAngular (p : ℕ) (hp : Odd p) (r : Radius)
+    (h : r.val < cliffordRadius.val) :
+    lowPhaseLoop p hp r h =
+      KnotBar.basedLoop (transverseRadialAccess p hp r (fun e ↦ h.ne (congrArg Subtype.val e)))
+        (Circle.expLoop.map (transverseAngularMap p hp r (fun e ↦ h.ne (congrArg Subtype.val e))).continuous) := by
+  let hr : r ≠ cliffordRadius := fun e ↦ h.ne (congrArg Subtype.val e)
+  have he : (lowAccess p hp r h).map continuous_subtypeVal = transverseRadialAccess p hp r hr :=
+    Path.ext (funext fun _ ↦ rfl)
+  have ht : ((Circle.expLoop.map (lowPhaseIn p hp r h).continuous).map continuous_subtypeVal) =
+      Circle.expLoop.map (transverseAngularMap p hp r hr).continuous := Path.ext (funext fun _ ↦ rfl)
+  unfold lowPhaseLoop lowOpenLoop KnotBar.basedLoop
+  rw [Path.map_trans, Path.map_trans, ← Path.map_symm, he, ht]
+  rfl
+
 end ExoticS4.KnotBar.Satellite.CompanionGeometricPresentation
