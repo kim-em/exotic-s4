@@ -1348,6 +1348,7 @@ import ExoticS4.Lib.Strict.Unipotent
 import ExoticS4.Lib.Strict.VerdierEndComparison
 import ExoticS4.Lib.Strict.VerdierSourceDenominators
 import ExoticS4.Lib.Topology.Manifold4
+import ExoticS4.Lib.Topology.NeatCollar
 import ExoticS4.Lib.Topology.PolarCoordinates
 import ExoticS4.Lib.Topology.TangentMap
 import ExoticS4.Lib.Topology.TorusBallCompression

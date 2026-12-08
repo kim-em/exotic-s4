@@ -9,6 +9,9 @@ public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 
+import ExoticS4.Lib.Topology.NeatCollar
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
 /-!
 # Standard differential topology admissions
 
@@ -127,7 +130,19 @@ theorem exists_neatSurfaceCollars (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) �
       (∀ y : B, c (y, normalIioOpensZero one_pos) = y.val.val) ∧
       ∀ x : ↥((𝓡∂ 2).boundary S), ∀ t,
         e (cs (x, t)) = c (⟨⟨e x, (he.1 x).2 x.property⟩, hB x⟩, t) := by
-  sorry
+  let := isManifold_boundary (n := 3) (k := ∞) W
+  have : LocallyCompactSpace (EuclideanHalfSpace 4) := (𝓡∂ 4).locallyCompactSpace
+  have : LocallyCompactSpace W := ChartedSpace.locallyCompactSpace (EuclideanHalfSpace 4) W
+  obtain ⟨cs, cw, hcomp⟩ := exists_smoothCollar_comp_eq (k := 1) (m := 3)
+    e.isSmoothEmbedding_toFun he.1
+  refine ⟨cs, ⊤, fun _ ↦ trivial, fun p ↦ cw (p.1.val, p.2), fun p ↦ ?_,
+    fun p q h ↦ ?_, fun y ↦ cw.apply_zero y.val, fun x t ↦ hcomp x t⟩
+  · exact IsLocalDiffeomorphAt.comp
+      (hf := (isLocalDiffeomorph_subtype_val p.1).prodMap
+        ((Diffeomorph.refl (𝓡∂ 1) (normalIioOpens 1) ∞).isLocalDiffeomorph p.2))
+      (hg := cw.isLocalDiffeomorph _)
+  · have := cw.injective h
+    exact Prod.ext_iff.2 ⟨Subtype.ext (Prod.mk.inj this).1, (Prod.mk.inj this).2⟩
 
 /-- The tubular neighbourhood of a compact neat surface with a supplied smooth
 normal trivialization. Hirsch, *Differential Topology* (1976), Ch. 4, Theorem
