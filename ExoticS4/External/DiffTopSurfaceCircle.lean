@@ -6,13 +6,22 @@ public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Circle
+public import TauCeti.Geometry.Manifold.Riemannian.Orientation.Rotation
+public import TauCeti.Geometry.Manifold.Riemannian.Orientation.AlmostComplex
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.UnitSection
+public import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
+public import TauCeti.Geometry.Manifold.VectorBundle.MaximalAtlas
+public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
 /-! # A two-sided tubular neighborhood of a parametrized surface circle -/
 
 public noncomputable section
 
 open Bundle Set TauCeti Topology
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Bundle InnerProductSpace
 namespace ExoticS4.External.DiffTop
 
 variable {S : Type*} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
@@ -29,6 +38,30 @@ theorem exists_surfaceCircle_normalCoordinates (_o : Manifold.Orientation (𝓡 
     ∃ τ : (Circle × ℝ) ≃ₘ^∞⟮(𝓡 1).prod 𝓘(ℝ), (𝓡 1).prod 𝓘(ℝ)⟯
         TotalSpace ℝ (fun x => e.isImmersion.NormalSpace x (by simp)),
       ∀ z : Circle, τ (z, 0) = zeroSection ℝ _ z := by
+  classical
+  haveI : Fact (Module.finrank ℝ ℂ = 1 + 1) := finrank_real_complex_fact'
+  -- Step 0: ambient metric and orientation data.
+  haveI : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin 2)) S
+  haveI : IsManifold (𝓡 2) (∞ + 1) S := by simpa using (inferInstance : IsManifold (𝓡 2) ∞ S)
+  obtain ⟨g⟩ := TauCeti.nonempty_contMDiffRiemannianMetric
+    (IB := 𝓡 2) (n := ⊤) (F := EuclideanSpace ℝ (Fin 2))
+    (E := fun x : S ↦ TangentSpace (𝓡 2) x)
+  letI : RiemannianBundle (fun x : S ↦ TangentSpace (𝓡 2) x) := ⟨g.toRiemannianMetric⟩
+  haveI : IsContMDiffRiemannianBundle (𝓡 2) ∞ (EuclideanSpace ℝ (Fin 2))
+      (fun x : S ↦ TangentSpace (𝓡 2) x) :=
+    Bundle.instIsContMDiffRiemannianBundle g
+  -- Step 1: set up the normal bundle with its metric.
+  have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
+  have hdim : Module.finrank ℝ ℝ = Module.finrank ℝ (EuclideanSpace ℝ (Fin 2))
+      - Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) := by
+    rw [finrank_euclideanSpace, finrank_euclideanSpace]; simp
+  letI := e.instTopologicalSpaceNormalBundle (K := ℝ) hn
+  letI := e.normalSpaceFiberBundle (P := ℝ) hn hdim
+  letI := e.normalSpaceVectorBundle hn hdim
+  let F : Circle → Type := fun x => e.isImmersion.NormalSpace x hn
+  letI : RiemannianBundle F := ⟨e.normalRiemannianMetric hn⟩
+  haveI : IsContMDiffRiemannianBundle (𝓡 1) ∞ ℝ F :=
+    e.isContMDiffRiemannianBundle_normalRiemannianMetric (m := ∞) hn (by simp) hdim
   sorry
 
 /-- Hirsch, *Differential Topology*, Chapter 4, §5, Theorem 5.2 (tubular
