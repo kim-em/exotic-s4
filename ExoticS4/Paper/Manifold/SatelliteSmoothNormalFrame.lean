@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.FourPlatLink
+import ExoticS4.Paper.Manifold.FourPlatComponents
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import TauCeti.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition

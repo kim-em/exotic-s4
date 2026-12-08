@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
-import ExoticS4.Paper.Manifold.CompanionLongitude
+import TauCeti.LowDimTopology.SolidTorusNeighborhood.Orientation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import TauCeti.Analysis.Complex.Coordinates
 import TauCeti.Analysis.InnerProductSpace.Orientation

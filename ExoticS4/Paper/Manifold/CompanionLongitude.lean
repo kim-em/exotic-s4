@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
+import ExoticS4.Paper.Manifold.SatelliteOrientedTube
 import TauCeti.AlgebraicTopology.Singular.Sphere
 import TauCeti.LowDimTopology.DehnSurgery.SeifertFraming
 import TauCeti.LowDimTopology.SolidTorusNeighborhood.Orientation
@@ -22,15 +22,11 @@ namespace NormalCompanionTube
 
 variable {K : SmoothCircleEmbedding (𝓡 3) CompanionSphere} (T : NormalCompanionTube K)
 
-/-- The coordinate orientation of the four-dimensional ambient Euclidean space. -/
-noncomputable abbrev ambientOrientation := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis.orientation
-
 private theorem exists_oriented_parametrization :
     ∃ Φ : SolidTorus → CompanionSphere, IsSolidTorusNeighborhood K Φ ∧
-      range Φ ⊆ {x | T.equation x < 0} ∧ IsOrientationPreservingAtCore Φ ambientOrientation :=
-  exists_isSolidTorusNeighborhood_isOrientationPreservingAtCore
-    (K.contMDiff.of_le (by simp)) (fun z ↦ K.isImmersion.mfderiv_injective (by simp) z)
-    K.isEmbedding.injective ambientOrientation
+      (IsOrientationPreservingAtCore Φ ambientOrientation ∧ NormalFraming.SmoothParametrization Φ) ∧
+      range Φ ⊆ {x | T.equation x < 0} :=
+  NormalFraming.exists_oriented_smoothSolidTorus K ambientOrientation _
     ((isOpen_lt T.equation.contMDiff.continuous continuous_const).mem_nhdsSet.mpr
       (Set.range_subset_iff.mpr T.equation_knot_neg))
 
@@ -44,12 +40,16 @@ theorem peripheralTube_isNeighborhood : IsSolidTorusNeighborhood K T.peripheralT
 
 /-- The whole solid torus lies inside the smooth normal tube used for the compact exterior. -/
 theorem peripheralTube_inside : range T.peripheralTube ⊆ {x | T.equation x < 0} :=
-  T.exists_oriented_parametrization.choose_spec.2.1
+  T.exists_oriented_parametrization.choose_spec.2.2
 
 /-- The normal disc and core orientations agree with the boundary orientation of the sphere. -/
 theorem peripheralTube_oriented :
     IsOrientationPreservingAtCore T.peripheralTube ambientOrientation :=
-  T.exists_oriented_parametrization.choose_spec.2.2
+  T.exists_oriented_parametrization.choose_spec.2.1.1
+
+/-- The selected peripheral tube extends smoothly across its entire compact image. -/
+theorem peripheralTube_smooth : NormalFraming.SmoothParametrization T.peripheralTube :=
+  T.exists_oriented_parametrization.choose_spec.2.1.2
 
 /-- The half-radius tube inside the oriented chart, with room on both sides for gluing. -/
 noncomputable abbrev collaredTube := T.peripheralTube ∘ SolidTorus.halve

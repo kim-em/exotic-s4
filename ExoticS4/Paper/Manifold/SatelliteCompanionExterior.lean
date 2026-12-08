@@ -100,6 +100,9 @@ noncomputable def companionTube : NormalCompanionTube K :=
 
 namespace NormalCompanionTube
 
+/-- The coordinate orientation of the four-dimensional ambient Euclidean space. -/
+noncomputable abbrev ambientOrientation := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis.orientation
+
 variable {K} (T : NormalCompanionTube K)
 
 /-- The knot is in the interior of the chosen tube. -/
