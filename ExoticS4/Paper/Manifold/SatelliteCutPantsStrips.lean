@@ -159,6 +159,15 @@ theorem openRimParam_outer (x : Ioo (-(2:ℝ)) 2) : (openRimParam x).val.1 = 1 �
   exact ⟨fun h ↦ (trace_outer x.property).mp (congrArg Subtype.val h),
     fun h ↦ Subtype.ext ((trace_outer x.property).mpr h)⟩
 
+/-- The radius vanishes precisely on the two portions of the inner wall. -/
+theorem openRimParam_inner (x : Ioo (-(2:ℝ)) 2) :
+    (openRimParam x).val.1 = 0 ↔ 3/2 ≤ |x.val| := by
+  have hr : (openRimParam x).val.1 = 0 ↔ (trace x.val).1 = 0 :=
+    ⟨fun h ↦ congrArg Subtype.val h,fun h ↦ Subtype.ext h⟩
+  rw [hr,le_abs]
+  unfold trace
+  split_ifs <;> dsimp only <;> constructor <;> intro h <;> grind
+
 /-- Open angular cylinder with the closed chord-facing rectangle excised. -/
 def stripSide (b : Bool) := {q : Circle × Ioo (-(2:ℝ)) 2 | ¬(1/4 ≤ facing b q.1 ∧ |q.2.val| ≤ 1/2)}
 

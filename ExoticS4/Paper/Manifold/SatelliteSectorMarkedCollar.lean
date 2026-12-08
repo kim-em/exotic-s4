@@ -160,6 +160,16 @@ def roundedSectorCollar (s : I) : OpenPartialHomeomorph (Circle × ℝ) (boundar
 @[simp] theorem roundedSectorCollar_source (s : I) : (roundedSectorCollar p hp n s).source = univ := by
   simp [roundedSectorCollar]
 
+/-- Every point of the signed open collar lies on one of the two physical closed banks. -/
+theorem roundedSectorCollar_on_bank (s : I) (w : Circle) (t : ℝ) :
+    ∃ (b : Bool) (v : SectorRim) (r : SectorDepth), roundedSectorCollar p hp n s (w,t) =
+      physicalAmbient p hp n s (closedSectorBand p hp n b (v,r)) := by
+  change ∃ b v r, physicalAmbient p hp n s (signedSectorBand p hp n (markedSectorRim p hp n w,depth t)) = _
+  simp only [signedSectorBand,ContinuousMap.coe_mk]
+  split_ifs
+  · exact ⟨false,_,_,rfl⟩
+  · exact ⟨true,_,_,rfl⟩
+
 /-- Every nonzero real collar level is exactly the corresponding physical approach parallel,
 with the same radial scale on the two banks and the reflected angular argument on the right. -/
 theorem roundedSectorCollar_parallel (s : I) (w : Circle) {t : ℝ} (ht : t ≠ 0) :

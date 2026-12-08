@@ -259,6 +259,11 @@ private theorem support_annulus : supportBox ⊆ {z : ℂ | 1/2 < ‖z‖ ∧ �
   exact ⟨by nlinarith [mul_le_mul_of_nonneg_left ht.1 reach_pos.le],
     by nlinarith [mul_le_mul_of_nonneg_left ht.2 reach_pos.le]⟩
 
+/-- The whole closed domain of the external bank maps into the middle radial annulus. -/
+theorem sectorMap_norm_bounds {x : ℝ × ℝ} (hx : ‖x‖ ≤ 6/5) :
+    1/2 < ‖sectorMap x‖ ∧ ‖sectorMap x‖ < 2 :=
+  support_annulus ⟨x,by simpa using hx,rfl⟩
+
 /-- Neither self-meridian bank is changed by the explicit collapse. -/
 theorem sectorCollapse_fixed_ends (z : ℂ) (hz : ‖z‖ ≤ 1/2 ∨ 2 ≤ ‖z‖) : sectorCollapse z = z := by
   apply collapse_fixed_off
