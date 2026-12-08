@@ -359,8 +359,8 @@ def render(inventory, open_prs, revision, date):
          "proved"),
         ("`exists_neatSurfaceTube`", "F 589–598",
          "Hirsch, Ch. 4 Theorem 6.3", "GM.2 and S3-01 continued surface charts", "standard, to be discharged"),
-        ("`exists_morseCriticalValueCrossings`", "F 587–601",
-         "Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1", "Scalar heights in S3-01d", "standard, to be discharged"),
+        ("[`exists_morseCriticalValueCrossings`](../ExoticS4/External/DiffTop.lean)", "F 587–601",
+         "Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1", "Scalar heights in S3-01d", "proved"),
     ):
         lines.append(f"| {decl} | {paper} | {reference} | {consumer} | {status} |")
     lines.extend([

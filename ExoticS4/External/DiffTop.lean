@@ -4,6 +4,7 @@ Standard differential topology inputs. See blueprint/admissions.md.
 module
 
 public import ExoticS4.Lib.Annular.FramedExterior
+public import ExoticS4.Lib.Topology.CriticalValueCrossings
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
@@ -200,8 +201,8 @@ theorem exists_morseCriticalValueCrossings
       ∀ t x y, IsCriticalValueTie (fun z => g (t, z)) x y →
         (mfderiv (𝓡∂ 1) 𝓘(ℝ) (fun s => g (s, x) - g (s, y)) t ≠ 0) ∧
         (∀ x' y', IsCriticalValueTie (fun z => g (t, z)) x' y' →
-          (x' = x ∧ y' = y) ∨ (x' = y ∧ y' = x)) := by
-  sorry
+          (x' = x ∧ y' = y) ∨ (x' = y ∧ y' = x)) :=
+  ValueCrossing.exists_crossings f hf hends hA
 
 end CriticalValues
 
