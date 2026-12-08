@@ -110,6 +110,85 @@ theorem chordCrossing_re (t : I) : (chordCrossing t : ℂ).re = 1 / 2 := by
   change (loop (Set.Icc.convexComb upperCut lowerCut t) : ℂ).re = 1 / 2
   exact middle_re (conv_mem cut_order t).1 (conv_mem cut_order t).2
 
+/-- The polar interval between the corners traverses the chord without a repetition. -/
+theorem chordCrossing_injective : Function.Injective chordCrossing := by
+  intro t s h
+  let c := Set.Icc.convexComb upperCut lowerCut
+  have hm (r : I) : angle (c r) ∈ Icc cornerAngle (2 * Real.pi - cornerAngle) := by
+    exact ⟨angle_upper ▸ angle_mono (conv_mem cut_order r).1,
+      angle_lower ▸ angle_mono (conv_mem cut_order r).2⟩
+  have hd : Circle.exp (angle (c t)) = Circle.exp (angle (c s)) :=
+    contour_closed.injective h
+  have he := Circle.exp_injOn_Icc (by linarith [angle_bounds.1] :
+    (2 * Real.pi - cornerAngle) - cornerAngle < 2 * Real.pi) (hm t) (hm s) hd
+  have ht : (c t).val = (c s).val := mul_left_cancel₀ (by positivity : 2 * Real.pi ≠ 0) he
+  have hlt : upperCut.val < lowerCut.val := by
+    change cornerAngle / (2 * Real.pi) < 1 - cornerAngle / (2 * Real.pi)
+    field_simp [Real.pi_pos.ne']
+    linarith [angle_bounds.2]
+  apply Subtype.ext
+  apply mul_left_cancel₀ (sub_pos.mpr hlt).ne'
+  simp only [c, Icc.coe_convexComb] at ht
+  linarith only [ht]
+
+private theorem corners_ne : loop upperCut ≠ loop lowerCut := by
+  intro h
+  exact zero_ne_one (chordCrossing_injective (chordCrossing.source.trans (h.trans chordCrossing.target.symm)))
+
+private theorem im_sq_of_outer_chord {z : Pants} (hr : (z : ℂ).re = 1 / 2) (hn : ‖(z : ℂ)‖ = 2) :
+    (z : ℂ).im ^ 2 = 15 / 4 := by
+  have h := Complex.sq_norm_sub_sq_re (z : ℂ)
+  rw [hr, hn] at h
+  linarith
+
+private theorem corner_coordinates :
+    (loop upperCut : ℂ).re = 1 / 2 ∧ (loop lowerCut : ℂ).re = 1 / 2 ∧
+    (loop upperCut : ℂ).im ^ 2 = 15 / 4 ∧
+    (loop lowerCut : ℂ).im = -(loop upperCut : ℂ).im := by
+  have h₀ : (loop upperCut : ℂ).re = 1 / 2 := by simpa only [chordCrossing.source] using chordCrossing_re 0
+  have h₁ : (loop lowerCut : ℂ).re = 1 / 2 := by simpa only [chordCrossing.target] using chordCrossing_re 1
+  have s₀ := im_sq_of_outer_chord h₀ (by simpa only [upperApproach.target] using upperApproach_norm 1)
+  have s₁ := im_sq_of_outer_chord h₁ (by simpa only [lowerReturn.source] using lowerReturn_norm 0)
+  refine ⟨h₀, h₁, s₀, ?_⟩
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp (s₁.trans s₀.symm) with h | h
+  · exact (corners_ne (Subtype.ext (Complex.ext (h₀.trans h₁.symm) h.symm))).elim
+  · exact h
+
+/-- Only the two corner points of the chord lie on the outside cuff. -/
+theorem eq_corner_of_outer_chord {z : Pants} (hr : (z : ℂ).re = 1 / 2) (hn : ‖(z : ℂ)‖ = 2) :
+    z = loop upperCut ∨ z = loop lowerCut := by
+  obtain ⟨h₀, h₁, s₀, s₁⟩ := corner_coordinates
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp ((im_sq_of_outer_chord hr hn).trans s₀.symm) with h | h
+  · exact Or.inl (Subtype.ext (Complex.ext (hr.trans h₀.symm) h))
+  · exact Or.inr (Subtype.ext (Complex.ext (hr.trans h₁.symm) (h.trans s₁.symm)))
+
+/-- The middle subpath covers the entire chord, including both corner points. -/
+theorem chordCrossing_range : range chordCrossing = {z : Pants | (z : ℂ).re = 1 / 2} := by
+  apply Subset.antisymm (range_subset_iff.mpr chordCrossing_re)
+  intro z hz
+  change (z : ℂ).re = 1 / 2 at hz
+  let f (t : I) := (chordCrossing t : ℂ).im
+  have hf : Continuous f := Complex.continuous_im.comp (continuous_subtypeVal.comp chordCrossing.continuous)
+  obtain ⟨_, _, s₀, s₁⟩ := corner_coordinates
+  have h0 : f 0 = (loop upperCut : ℂ).im := congrArg (fun z : Pants ↦ (z : ℂ).im) chordCrossing.source
+  have h1 : f 1 = -(loop upperCut : ℂ).im :=
+    (congrArg (fun z : Pants ↦ (z : ℂ).im) chordCrossing.target).trans s₁
+  have hs := Complex.sq_norm_sub_sq_re (z : ℂ)
+  rw [hz] at hs
+  have hn : ‖(z : ℂ)‖ ≤ 2 := z.property.2.2
+  have hs' : (z : ℂ).im ^ 2 ≤ (loop upperCut : ℂ).im ^ 2 := by
+    nlinarith [norm_nonneg (z : ℂ), mul_nonneg (sub_nonneg.mpr hn)
+      (by linarith [norm_nonneg (z : ℂ)] : 0 ≤ 2 + ‖(z : ℂ)‖)]
+  have he : (z : ℂ).im ∈ uIcc (f 0) (f 1) := by
+    rw [h0, h1, mem_uIcc]
+    rcases le_total (0 : ℝ) (loop upperCut : ℂ).im with h | h
+    · exact Or.inr (abs_le_of_sq_le_sq' hs' h)
+    · have h' := (sq_le_sq.mp hs')
+      rw [abs_of_nonpos h] at h'
+      simpa only [neg_neg] using Or.inl (abs_le.mp h')
+  obtain ⟨t, _, ht⟩ := intermediate_value_uIcc hf.continuousOn he
+  exact ⟨t, Subtype.ext (Complex.ext ((chordCrossing_re t).trans hz.symm) ht)⟩
+
 /-- In the order of its three pieces the oriented contour is the marked one-strand class. -/
 theorem three_pieces_class :
     pathClass ((upperApproach.trans chordCrossing).trans lowerReturn) = innerMeridianOne := by
