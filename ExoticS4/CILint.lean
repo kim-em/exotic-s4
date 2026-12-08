@@ -15,6 +15,7 @@ import ExoticS4.External.DiffTopSurfaceCircle
 import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.LocalizedSupport
+import ExoticS4.Lib.Algebra.MultiSquareRootExtension
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.ReciprocalPoint
