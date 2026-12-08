@@ -138,4 +138,15 @@ def inclusionHomotopyEquiv (hA : IsClosed A) (hB : IsClosed B) (hcover : A ∪ B
       rw [dite_eq_right hx, hzero]
       rfl
 
+theorem inclusionHomotopyEquiv_invFun_inclusion (hA : IsClosed A) (hB : IsClosed B)
+    (hcover : A ∪ B = univ) (hO : A ∩ B ⊆ O) (F : C(I × ↥O, ↥O))
+    (hzero : ∀ x : ↥O, F (0,x) = x) (hone : ∀ x : ↥O, (F (1,x)).val ∈ A ∩ B)
+    (hfix : ∀ (t : I) (x : ↥O), x.val ∈ A ∩ B → F (t,x) = x) (x : A) :
+    (inclusionHomotopyEquiv hA hB hcover hO F hzero hone hfix).invFun
+      (Set.inclusion (subset_neighborhood hO) x) = x := by
+  classical
+  apply Subtype.ext
+  change ((if h : x.val ∈ A then _ else _) : ↥(neighborhood B O)).val = x.val
+  rw [dite_eq_left x.property]
+
 end ExoticS4.KnotBar.ClosedPatches
