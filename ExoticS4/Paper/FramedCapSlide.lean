@@ -124,7 +124,7 @@ theorem mouth_off_disks {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) (b : E2)
   obtain ⟨j, q, hq, eq⟩ := Set.mem_iUnion.mp h
   by_cases hj : j = 0
   · subst j
-    exact (at_mouth b p.2 hb).1.not_ge ((K.cap 0).injective eq ▸ hq)
+    exact (at_mouth b p.2 hb).1.not_ge ((congrArg (fun x : Tube => ‖x.2‖) ((K.cap 0).injective eq)) ▸ hq)
   · exact Set.disjoint_left.mp (K.cap_disjoint j 0 hj) ⟨q, eq⟩ ⟨_, rfl⟩
 
 /-- The attached four-cap atlas has cutoff radius one half. Scaling both
@@ -299,7 +299,8 @@ def Collar03.ofExteriorChart {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} (B 
       KnotBar.slotZeroThreeChart.map_target (slotPolar_mem 1 (B.mouthParameter p))⟩ =
       place (includeExterior A (strip p))) : Collar03 K :=
   .ofAttachment B A place.toContinuousMap
-    (fun p => capChart _ (at_mouth _ _ B.cap_radius).2)
+    (fun p => capChart (p.1, affine B.capMouth 1 (torusPairsDisk p.2))
+      (at_mouth B.capMouth p.2 B.cap_radius).2)
     (fun p => (B.slot_mouth p).trans ((placed p).trans (congrArg (fun w => place (includeExterior A w))
       (((A 0).chart.left_inv (inside p)).symm.trans (congrArg (A 0).chart.symm (coordinates p))))))
 

@@ -16,7 +16,7 @@ are added here.
 | OBS.sign | X/F bend, winding, crossing, frame, bar and cut conventions | proved for the normalized closed coefficient diagram (obs-sign); geometric mixed placement open. [Sign conventions, two cuts and counterexamples](blueprint/sign-conventions.md) |
 | OBS.sign2 | Mixed geometric sign test, exchange comparison and sensitivity of the final obstruction | proved the obstruction to unshifted closure, signed closed braid trace and opposite-sector vanishing (obs-sign2). Marked shifted filling and annular functor open. [Final sensitivity table](blueprint/sign-conventions.md#sensitivity-of-torus-detection) |
 | OBS.sign3 | Common marked seam volume on polygon scalars and the page vacuum, and cap insertion transport | computed relative sign +1 on the marked chart and proved both dg actions from local sheet placements. Cap powers follow from the framed source slide and marked comparisons, still open. The two mixed letters die over the common Laurent pigment base (obs-sign3). [Common volume and cap](blueprint/sign-conventions.md#where-a-sign-can-annihilate-the-detector) |
-| DET.assembly | C6–C11 marked inputs to detection after OBS.sign4 | in-progress (det2; resume of det1, #1123) |
+| DET.assembly | C6–C11 marked inputs to detection after OBS.sign4 | partial (det2; #1382 supersedes #1123; named C6–C11 assembly, geometric realization and numeric good prime open) |
 | OBS.sign4 | Framed cap slide at 0∣3, geometric cylinder markings and integral transport | proved the smooth slide from a marked C6 collar, both positive actions from horizontal disk readings, good reduction of the two fixed page classes, and the sewn cap powers. The collar overlap, ordinary readings and pointed comparisons remain geometric inputs. [Assembly](ExoticS4/Paper/GeometricDetectionModules.lean) |
 
 ## 0. How the skeleton is organized
@@ -34,7 +34,7 @@ are added here.
     construct node). It cannot be proved in isolation.
   - *def/data*: a definition or data field.
 - **Final composition.** `Main.lean` is proved, not `sorry`, from
-  `exists_detectionSetup` (C3 together with C6-C8, C10, C11), the recognition
+  the named C6–C11 inputs of `exists_detectionSetup` on a C3 theory, the recognition
   chain (T.*) and the assembled theorems G.1, G.2, G.3a, G.3b.
 - **End-game route.** The headline uses the ordinary lasagna module (invariance, `S⁴` has rank
   at most one), blueprint route "G.3b alternative". It does not use F:1.1(4) second paragraph
@@ -45,17 +45,15 @@ are added here.
 1. Structures are interfaces in progress. A theorem `∀ D : S, P D` is intended to follow from
    the fields of `S`. If a proof needs a property of the construction that is not a field, add
    the field and record it here.
-2. `exists_detectionSetup` asserts one gluing theory over `ℂ` together with a detection setup
-   on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
-   over all `G`: `G.lasagna.algebra` is a parameter, non-zero by
-   `LasagnaTheory.empty_ne_zero` but not required to be Khovanov homology (it may be
-   `LasagnaAlgebra.scalar`). Local data alone do not supply a compatible fixed evaluation or
-   the nonvanishing comparison chain required by `DetectionSetup`. A chosen evaluation with
-   zero face categories and caps has vanishing torus classes, contradicting `torus_detection`
-   (review item 4). It is over `ℂ`, not over every algebraically closed
-   field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
-   constructed it should be a definition `theGluingTheory`, and the statement should become
-   `Nonempty (DetectionSetup theGluingTheory)`.
+2. `exists_detectionSetup` is now conditional assembly on a specified local theory over `ℂ`.
+   Its separately named inputs are C6 (`DetectionManifold`), C7 (`DetectionPin`), C8
+   (`DetectionVacuum`), C9 and its disk comparison, C10 sector data tied to that C9,
+   C10 geometric markings and trace localization, and C11 estimates and final tests.
+   Their joint existence is open. `Main.lean` carries the same hypotheses explicitly.
+   A local theory alone cannot supply detection: it need not supply the chosen evaluation
+   and compatible nonvanishing comparisons. The field remains `ℂ` because C7 requires
+   transcendental eigenvalue ratios (X 1464–1468). No numeric good prime is certified by
+   the conditional integral clearing argument at X 8121–8125.
 3. `KnotBarSphere p₁ p₂` does not characterize `X(K(p₁), K(p₂))`: `O`, the seams, slots and
    bars are not formalized as manifolds. For that reason the sphere is existentially bundled
    with everything built on it in `DetectionSetup`.
@@ -112,7 +110,7 @@ are added here.
 | C9 | `AnnularTheory k` | `Paper/Annular{,Closure}.lean` | `exists_annularComparison` (construction scaffolding); `exists_annularTheory` is its projection; also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL; coefficient scope restricted to algebraically closed characteristic-zero fields admitting the signed disk comparison (n05i); [cut substitution repair](blueprint/spikes/C9-cut-action.md), TRL 4 on chart chains and positive-radius supports, TRL 3 enriched |
 | C10 | `PolygonModule S` (extends `PolygonData S`) | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
 | C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL; in-progress (U12), TRL 5 for the tested collar, pointed layers and support implications, TRL 4 for the geometric realizations. [U12](blueprint/spikes/U12.md) checks one hoop row in both orientations, TRL 5. |
-| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry): one theory `G` over `ℂ` with a setup on it | the gluing theory and five dependent components (C9 enters through C10) | XL; in-progress (U17). [FAIL](blueprint/spikes/U17.md), faithful joint witness TRL 2–3. Fixed-input record assembly and marked square checked; first missing map is the signed ball marking on this disk theory |
+| C3, C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup`: proved conditional assembly from named C6–C11 hypotheses on C3; joint existence open | the gluing theory and five dependent components (C9 enters through C10) | XL; in-progress (U17). [FAIL](blueprint/spikes/U17.md), faithful joint witness TRL 2–3. Fixed-input record assembly and marked square checked; first missing map is the signed ball marking on this disk theory |
 
 ### Endgame scope reduction (Astra Section 3 A/C)
 
@@ -129,7 +127,7 @@ derived torus compatibility theorems from PR #92 are retained. `SweepTheory` sti
 its auxiliary weighted-colour sweep interface.
 This follows F l.284-286: fixed-decomposition evaluation needs no decomposition comparison.
 C3 alone now constructs only the local package; the chosen evaluation is a C8 obligation
-inside the existing joint `exists_detectionSetup` node.
+among the named inputs of `exists_detectionSetup`.
 The [joint C8 page-cut refinement](ExoticS4/Paper/DetectionPageSewing.lean) requires ordinary Hom fractions and both cap comparisons on the marked width-zero sewing. Its geometric construction remains open.
 
 `Lib/Topology/TorusBallCompression.lean` adds an alternative endpoint, leaving `Main` on
@@ -158,14 +156,14 @@ Existing fields would supply an instance as follows:
   through the specified comparisons (X l.8164-8172); they do not prove arbitrary-ball compression.
 
 No instance of this new endpoint is asserted. The C3/C8 construction and
-`exists_detectionSetup` remain admitted. No new discrepancy in the papers is claimed;
+the joint C6–C11 construction remain open; `exists_detectionSetup` itself is conditional. No new discrepancy in the papers is claimed;
 the unit/torus compatibility obligation at X l.8168-8172 remains as documented in Section 4.
 
 Smaller carriers inside these: `FaceTheory`, `ClosedEvaluation`, `Excision`, `Cut`
 (`Lib/Gluing/Theory.lean`), `TorusCap` (`Lib/Lasagna/Module.lean`), `BarGroups`
 (`Paper/Construction.lean`), `NarrowMarking` (`Paper/MatchedPin.lean`).
 
-The final theorem is free of structure parameters once C3 and `DetectionSetup` are constructed.
+The final theorem now carries its C3 and C6–C11 parameters explicitly; discharging them remains open.
 C1, C9 are not used by `Main.lean` directly; they are inputs to the constructions of C3,
 C8 and C10.
 
@@ -1148,7 +1146,7 @@ The algebraic C11 comparisons in [U12](blueprint/spikes/U12.md) are at TRL 5. Th
 | G.3c | homeomorphic to `S⁴` X l.292-293 | none | | | | | | not needed: target is a homotopy equivalence |
 | G.4 | handles X l.297-300 | none | | | | F.26 | | not needed |
 | G.5 | embeddings X l.301-306 | none | | | | | | not needed |
-| MAIN | | `exists_exotic_sphere`, `smooth_poincare_dimension_four_false` | `Main.lean` | T | S | C3, C6-C11, I.11, G.3b | done (conditional assembly) | `Type` (universe 0); [U17](blueprint/spikes/U17.md) tracks the admitted joint input |
+| MAIN | | `exists_exotic_sphere`, `smooth_poincare_dimension_four_false` | `Main.lean` | T | S | C3, C6-C11, I.11, G.3b | done (conditional assembly; named C6–C11 hypotheses) | `Type` (universe 0); [U17](blueprint/spikes/U17.md) tracks the admitted joint input |
 | MAIN.audit | The headline admission and construction-obligation map | `blueprint/admissions.md`, `scripts/` | D | S | MAIN | in-progress (U17: admission map) | Audit the actual kernel dependencies and the interfaces behind the joint witness. |
 | EXT.difftop | Standard differential topology under the hybrid policy | textbook inputs | `External/DiffTop.lean`, `blueprint/admissions.md` | T | M | S3-01, S3-04, S3-09 | stated (difftop: standard, to be discharged) | Scoped textbook inputs for interior ball and frame sections, the centre jet, neat surface collars and tubes, and crossings of Morse critical values. |
 
@@ -1212,7 +1210,7 @@ The algebraic C11 comparisons in [U12](blueprint/spikes/U12.md) are at TRL 5. Th
 |---|---|---|
 | 2 (`thm_13_1` not provable) | resolved | Coverage fields on every functor; `thm_13_1` is proved from the fields and `DGCat.sector_survival`, modulo H.5-H.12 and III.1. |
 | 3 (unprojected strictness) | resolved | `PolygonModule.sectors : DGCat.SectorSplitting`; `PageEstimate` has the sector factors `F1 χ`, `F2 χ`, sectorwise strictness, `toF1_equiv`, and `diagram` as an equality of dg functors. |
-| 4 (universal detection) | resolved | `exists_detectionSetup : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. |
+| 4 (universal detection) | resolved | `exists_detectionSetup` assembles a setup on a supplied C3 theory from named C6–C11 hypotheses; joint existence remains open. |
 | 8 (`SweepTheory` empty) | partly | `coeff_one` (`T_1 = 2`), `width_vac`, `coeff_deg` (bidegree), `coeff_inv`, `coeff_conj` (words form a group, sweeps depend on the free homotopy class); `leading` states invertibility of the leading coefficient itself; the trace identities of Theorem F:4.4 at the vacuum (`vacT_trace` and its companions). A formal instance still exists; inside a `VacuumSewing` it is excluded by `torus_sweep` and `pinned`, and `exists_sweepTheory` is removed. Geometric widths need links as geometric objects in `FaceTheory`. |
 | 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`; eigenvalue ratios quantified in `AlgebraicClosure k`, so cuffs have transcendental squared traces over every field. The Heegaard surface and its disk systems need the three-manifold `H`. |
 | 10 (annular data disconnected) | partly | `AnnularComparison G.gl2 annular` requires the full coend quasi-isomorphism of Claim 4.0 in compatible windings. `DefectRealization` requires the restricted adjunction at the empty core with the actual rational arc group extended by loop rotation. Constructing geometric gluing and the enhanced realization on Ind-completions remains open. |

@@ -287,7 +287,8 @@ private theorem endMap_stack {C D : DGCat k} (F : DGFunctor C D) {a : C.Obj} {b 
 ends in their marked order (X 6506–6519, 8097–8113). -/
 def sheetBlocks {R : Type} [CommRing R] (C : DGCat R) (p : C.Obj)
     (core : Fin 8 → (C.Hom p p).H) : Fin 7 → (C.Hom p p).H :=
-  ![core 0, core 3, core 1, core 2, core 4, core 5, C.cohomologyCategory.compL p p p (core 6) (core 7)]
+  ![core 0, core 3, core 1, core 2, core 4, core 5,
+    C.cohomologyCategory.compL p p p (core 6) (core 7)]
 
 /-- The two unnormalized stacks at a specified object, also over the
 integral ring (X 8097–8113, 8121–8123). -/
@@ -312,8 +313,10 @@ theorem map_sheetWord {R T : Type} [CommRing R] [CommRing T] {C : DGCat R} {D : 
     List.recOn l id_eq (fun x xs ih => (comp_eq x _).trans (congrArg
       (D.cohomologyCategory.compL q q q (f x)) ih))
   have hb (i : Fin 7) : f (sheetBlocks C p cores i) = sheetBlocks D q cores' i := by
-    fin_cases i <;> first | exact hc _ | exact (comp_eq _ _).trans
-      (congrArg₂ (fun x y => D.cohomologyCategory.compL q q q x y) (hc 6) (hc 7))
+    fin_cases i <;> first
+      | exact hc _
+      | exact (comp_eq _ _).trans
+          (congrArg₂ (fun x y => D.cohomologyCategory.compL q q q x y) (hc 6) (hc 7))
   cases b <;> exact (stack_eq _).trans (congrArg (stackAt D q) ((List.map_ofFn ..).trans
     (congrArg List.ofFn (funext (by first | exact hs | exact hb)))))
 

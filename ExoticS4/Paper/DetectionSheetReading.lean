@@ -27,14 +27,20 @@ ordinary contractions of the cut disks on the original face (X 8097–8113,
 8121–8123). The opposite cable ends are kept separate. -/
 structure BankSheetReading (c : SheetCuts M) {seam : K.cutY.Seam}
     {collar : seam.ProductCollar} (B : MarkedBanks k S.eval.thom collar) where
+  /-- Signed placement of bank strings into the original face (F 561–574). -/
   reading : B.Reading S.eval.face
+  /-- The common cut profile of the page vacuum. -/
   profile : B.bands.Conf
+  /-- The vacuum tangle on the negative bank. -/
   neg : seam.PieceTangle .neg (B.profile profile)
+  /-- The vacuum tangle on the positive bank. -/
   pos : seam.PieceTangle .pos (B.profile profile)
   ends : collar.Reading S.eval.face.vac (B.profile profile) neg pos
+  /-- Eight core sheet identities in the relative bank category (X 8098–8106). -/
   core : ∀ _ : Fin 8, ((B.bands.relTensor B.negative B.positive).Hom
     ⟨profile, B.negObj profile neg, B.posObj profile pos⟩
     ⟨profile, B.negObj profile neg, B.posObj profile pos⟩).H
+  /-- Eleven paired slot identities in the relative bank category (X 8106–8113). -/
   slot : ∀ _ : Fin 11, ((B.bands.relTensor B.negative B.positive).Hom
     ⟨profile, B.negObj profile neg, B.posObj profile pos⟩
     ⟨profile, B.negObj profile neg, B.posObj profile pos⟩).H
@@ -48,9 +54,11 @@ namespace BankSheetReading
 variable {c : SheetCuts M} {seam : K.cutY.Seam} {collar : seam.ProductCollar}
   {B : MarkedBanks k S.eval.thom collar} (r : BankSheetReading c B)
 
-private abbrev node := B.bands.relTensor B.negative B.positive
+/-- Relative bank category in which the sheet words are composed (F 561–574). -/
+abbrev node := B.bands.relTensor B.negative B.positive
 
-private abbrev pt : (node (B := B)).Obj :=
+/-- The bank presentation of the original page vacuum (X 8121–8123). -/
+abbrev pt : (node (B := B)).Obj :=
   ⟨r.profile, B.negObj _ r.neg, B.posObj _ r.pos⟩
 
 /-- The unnormalized word in the relative category, before applying the

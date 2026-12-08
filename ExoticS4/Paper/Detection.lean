@@ -11,12 +11,12 @@ public import ExoticS4.Paper.GeometricDetectionModules
 # Torus detection (paper X, Theorems 1.1 and 1.2)
 
 `DetectionSetup G` bundles the constructions of the paper for one pair of primes: the knot-bar
-sphere, the pin, the vacuum sewing, the polygon module and the page estimate. The existence
-of a gluing theory with a detection setup (`exists_detectionSetup`) is the construct node for
+sphere, the pin, the vacuum sewing, the polygon module and the page estimate. The conditional
+assembly `exists_detectionSetup` displays the remaining inputs of the construct node for
 the structure parameters `C3`, `C6`-`C8`, `C10`, `C11` of `PLAN.md`. The components are
-dependent (each is built from the previous one), so their construction is one existence
-statement; it is to be proved by constructing the gluing theory, defining the five components
-in turn and proving their fields.
+dependent (each is built from the previous one). Constructing them remains open;
+the assembly theorem takes them as separately named hypotheses rather than admitting
+their joint existence.
 
 From a `DetectionSetup` the theorems below are proved, not assumed: equality of images
 (node G.1), Theorem 1.2 (node G.2), Theorem 1.1(1) (node G.3a) and the headline (node G.3b).
@@ -28,37 +28,67 @@ namespace ExoticS4
 
 variable {k : Type} [Field k] [CharZero k]
 
-/-- The knot-bar sphere, pin and marked vacuum sewing for one member of the family
-(construct nodes C6–C8).
-
-* `p₁, p₂`: the primes of `X_i = X(K(p₁), K(p₂))`, chosen by the density argument "Varying the
-  prime" (node I.19; X l.1103-1116). -/
-structure DetectionGeometry (G : DerivedGluingTheory k) where
-  /-- The two primes. -/
+/-- C6: the chosen knot-bar sphere and its based exterior marking
+(X 815–963, 1103–1116). This record asserts no existence of the construction. -/
+structure DetectionManifold where
+  /-- The knot primes chosen in X 1103–1116. -/
   (p₁ p₂ : ℕ)
   prime₁ : p₁.Prime
   prime₂ : p₂.Prime
   distinct : p₁ ≠ p₂
-  /-- "For an odd prime `p ≥ 5`" (X l.951). -/
   five_le₁ : 5 ≤ p₁
   five_le₂ : 5 ≤ p₂
-  /-- The knot-bar sphere (C6). -/
+  /-- The marked knot-bar sphere (C6, X 815–963). -/
   sphere : KnotBarSphere p₁ p₂
-  /-- The based C6 comparisons for the marked exterior and the pin (X l.815–963). -/
+  /-- Based exterior and bar-group comparisons (C6, X 816–963). -/
   groups : SphereGroupMarking sphere
-  /-- The ordinary coefficient extension to the chosen pin field (X l.273–280). -/
-  ordinary : RationalFillingComparison G.lasagna sphere
-  /-- The pin (C7). -/
-  pin : MatchedPin k sphere.bars
-  /-- The pin's Heegaard surfaces belong to the marked bars placed in the cut sphere. -/
-  pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
-  /-- Basing paths for all external page representatives at this pin (X l.1998–2004). -/
+
+/-- C7: the pin and its based page loops on the very bars of C6
+(X 1330–1468, 1998–2004). -/
+structure DetectionPin (m : DetectionManifold) where
+  /-- The pin on the placed knot bars (C7, X 1330–1468). -/
+  pin : MatchedPin k m.sphere.bars
+  pin_bar : ∀ i, (pin.marking i).bar = (m.sphere.placedBar i).marked
+  /-- Based representatives of the page loops (X 1998–2004). -/
   loops : BasedPageLoops pin
-  /-- The vacuum sewing (C8). -/
+
+/-- The knot-bar sphere, pin and marked vacuum sewing for one member of the
+family (construct nodes C6–C8). The ordinary coefficient comparison and chosen
+closed evaluation are C8 inputs, beyond the local C3 theory. -/
+structure DetectionGeometry (G : DerivedGluingTheory k) extends DetectionManifold where
+  /-- Ordinary scalar extension to the pin field (X 273–280). -/
+  ordinary : RationalFillingComparison G.lasagna sphere
+  /-- The pin on the placed knot bars (C7, X 1330–1468). -/
+  pin : MatchedPin k sphere.bars
+  pin_bar : ∀ i, (pin.marking i).bar = (sphere.placedBar i).marked
+  /-- Based representatives of the page loops (X 1998–2004). -/
+  loops : BasedPageLoops pin
+  /-- The chosen vacuum sewing on this sphere and pin (C8, X 1984–2028). -/
   sewing : VacuumSewing G sphere pin
-  /-- The three actual page cuts refine the fixed cut with the constructed polygon lifts
-  (X l.8164–8169). -/
+  /-- The actual three-page refinement with supported cap lifts (X 8164–8169). -/
   pageSewing : DetectionPageSewing sewing loops (CapLift.ofPolygonPairs sewing.eval)
+
+/-- C8: the ordinary coefficient comparison, vacuum sewing and actual three-page
+refinement on the specified C6 sphere and C7 pin (X 1991–2028, 8164–8169). -/
+structure DetectionVacuum (G : DerivedGluingTheory k) (m : DetectionManifold)
+    (p : DetectionPin (k := k) m) where
+  /-- Ordinary scalar extension to the pin field (X 273–280). -/
+  ordinary : RationalFillingComparison G.lasagna m.sphere
+  /-- The chosen vacuum sewing on this sphere and pin (C8, X 1984–2028). -/
+  sewing : VacuumSewing G m.sphere p.pin
+  /-- The actual three-page refinement with supported cap lifts (X 8164–8169). -/
+  pageSewing : DetectionPageSewing sewing p.loops (CapLift.ofPolygonPairs sewing.eval)
+
+/-- Assemble only the C6–C8 records, keeping all their geometric inputs explicit. -/
+def DetectionVacuum.geometry {G : DerivedGluingTheory k} {m : DetectionManifold}
+    {p : DetectionPin (k := k) m} (v : DetectionVacuum G m p) : DetectionGeometry G where
+  toDetectionManifold := m
+  ordinary := v.ordinary
+  pin := p.pin
+  pin_bar := p.pin_bar
+  loops := p.loops
+  sewing := v.sewing
+  pageSewing := v.pageSewing
 
 /-- All geometric and module data used by the detection theorem
 (X 8156–8180). -/
@@ -114,28 +144,43 @@ noncomputable def DetectionConstruction.toSetup {G : DerivedGluingTheory k}
   page := d.modules.page d.estimates
   finalComparison := d.modules.finalComparison d.estimates d.finalTests
 
-/-- **Construct nodes C3, C6-C8, C10, C11** (paper F, Sections 1-2; paper X, Sections 2-13):
-there is a derived gluing theory over `ℂ` together with the constructions of paper X on it.
+/-- **Conditional assembly of C6–C11 on the local C3 theory**
+(X 6498–6523, 7962–8038, 8096–8127, 8156–8180).
 
-The statement is an existence statement for one theory together with its detection setup. It is
-not quantified over all `G : DerivedGluingTheory ℂ`: the fields of `DerivedGluingTheory` are
-insufficient to construct detection: the local package does not specify the chosen closed
-evaluation, and zero face categories and caps give vanishing torus classes. Detection also
-requires the fixed evaluation and the comparisons in `VacuumSewing`, with nonvanishing supplied
-by `DetectionSetup.torus_detection` (review `blueprint/astra-skeleton-review.md`, item 4).
-The proof is to be given by constructing the local theory of paper F (node C3) and then
-the five components on that theory, including the chosen closed evaluation in C8.
+Each remaining construction is a named input owned by its PLAN claim. C9 is
+compared with the same disk theory and tied to the C10 sector. The markings
+construct both positive signs and the supported cap comparison; neither sign
+is assumed separately. C11 still requires its page estimates and final tests.
 
-The field is `ℂ` rather than an arbitrary algebraically closed field of characteristic zero:
-the pin needs eigenvalue ratios that are multiplicatively independent modulo algebraic constants
-(Proposition 3.4(2), X l.1464-1468), which is impossible over `ℚ̄`; the paper extends scalars
-"as needed to use the chosen pin" (X l.8157-8158). -/
-theorem exists_detectionSetup :
-    ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
-  suffices h : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionConstruction G) by
-    obtain ⟨G, ⟨d⟩⟩ := h
-    exact ⟨G, ⟨d.toSetup⟩⟩
-  sorry
+This replaces the admitted joint existence statement: no construction of
+these geometric inputs is asserted here. In particular it does not certify
+a numerical good prime for an integral marking (X 8121–8125).
+The field is ℂ because C7 requires multiplicative independence modulo
+algebraic constants (X 1464–1468). -/
+theorem exists_detectionSetup (G : DerivedGluingTheory ℂ)
+    (C6 : DetectionManifold) (C7 : DetectionPin (k := ℂ) C6)
+    (C8 : DetectionVacuum G C6 C7)
+    (C9 : AnnularTheory ℂ) (C9_comparison : AnnularComparison G.gl2 C9)
+    (C10_sector : PolygonSectorData C8.sewing)
+    (C10_annular : C10_sector.annular = C9)
+    (C10_comparison : (C10_annular ▸ C10_sector.annularTie) = C9_comparison)
+    (C10_markings : SeamVolume.GeometricModules C10_sector)
+    (C10_trace : PolygonTraceLocalization C10_markings.polygon)
+    (C11_estimates : PageEstimateData C10_markings.polygon)
+    (C11_tests : FinalSewingTests (C10_markings.page C11_estimates) C10_markings.caps) :
+    ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) :=
+  ⟨G, ⟨{
+    toDetectionGeometry := C8.geometry
+    cutEvaluation := C8.sewing.eval
+    eval_eq := rfl
+    annular := C9
+    annularComparison := C9_comparison
+    polygon := C10_markings.polygon
+    annular_eq := C10_annular
+    annularComparison_eq := C10_comparison
+    traceLocalization := C10_trace
+    page := C10_markings.page C11_estimates
+    finalComparison := C10_markings.finalComparison C11_estimates C11_tests }⟩⟩
 
 namespace DetectionSetup
 
