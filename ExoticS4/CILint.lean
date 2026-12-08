@@ -2077,6 +2077,7 @@ import ExoticS4.Spikes.T2MatchingSandwich
 import ExoticS4.Spikes.T2Return
 import ExoticS4.Spikes.T6
 import ExoticS4.Spikes.T8
+import ExoticS4.Spikes.TorusTripleGroup
 import ExoticS4.Spikes.TwistedUnknotBar
 import ExoticS4.Spikes.U01
 import ExoticS4.Spikes.U04
