@@ -264,4 +264,15 @@ theorem polygonZeroStripSeven_no_limit {ι : Type*} {l : Filter ι} [NeBot l]
     change j₃ (barZeroThreeMarkedSeamPair.chart p) = OpenGlue.inl e₃ (g i) at hp
     exact extract i (j₁ (barZeroThreeMarkedSeamPair.chart p)) (OpenGlue.inl_injective hp)
 
+/-- The strip-7 portion of an attachment has no graph limit at inner
+radius one half for any cap map with the actual radial coordinate. -/
+theorem polygonZeroStripSeven_inner_notMem_closure
+    (h : cuffRegion fixedCuffBase × I → Band) (cap : cuffRegion fixedCuffBase × I → PolygonCap.Cap)
+    (hr : ∀ p, ‖((cap p).2 : ℂ)‖ = 1 / 2 + 2 * cuffDepth p.1)
+    (x : Space H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃) (z : PolygonCap.Cap) (hz : ‖(z.2 : ℂ)‖ = 1 / 2) :
+    (x, z) ∉ closure (range fun p : cuffRegion fixedCuffBase × I ↦ (strip p.1 (h p) p.2, cap p)) := by
+  apply cuffDepth_inner_notMem_closure _ _ cap hr x z hz
+  intro l hl hd
+  exact polygonZeroStripSeven_no_limit H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ Prod.fst h Prod.snd hd
+
 end ExoticS4.KnotBar.FourBarAttachment
