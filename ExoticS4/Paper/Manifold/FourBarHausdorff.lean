@@ -37,6 +37,24 @@ theorem graph_eq_core_image :
   rw [BarAttachment.graph_eq_range, BarAttachment.graph_eq_range, ← range_comp]
   rfl
 
+/-- A closed final graph in the core stays closed in the three-bar space
+when all three mixed attaching relations are closed. -/
+theorem t2Space_of_closed_final_graph (S : SeamPair (CableHandleAttachment.Space H roundedProductBarPiece a b c d
+      taperedEndCollars)) (D : Set (OSpace × J.Bar))
+    (hH : H.space.IsClosedRays) (hD : IsClosed D)
+    (hg : OpenGlue.graph (BarAttachment.attachment S J i j) = Prod.map ι₃ (id : J.Bar → J.Bar) '' D)
+    (h12 : IsClosed (OpenGlue.relationOnRight A D)) (h45 : IsClosed (OpenGlue.relationOnRight B D))
+    (hcable : IsClosed (OpenGlue.relationOnRight (CableBar.attachment taperedEndCollars) D)) :
+    T2Space (BarAttachment.Space S J i j) := by
+  let _ := CableHandleAttachment.tapered_t2Space_of_closedRays
+    H roundedProductBarPiece a b c d hH (fun r _ ↦ roundedEnd_isClosed_ray r)
+  apply OpenGlue.t2Space
+  rw [hg]
+  change IsClosed ((Prod.map (OpenGlue.inl E) (id : J.Bar → J.Bar) ∘
+    Prod.map ι₂ (id : J.Bar → J.Bar)) '' D)
+  rw [image_comp, OpenGlue.isClosed_image_inl_prod_iff,CableHandleAttachment.relationOnRight_core_image]
+  exact ⟨CableHandleAttachment.isClosed_core_image_prod H roundedProductBarPiece a b c d D hD h12 h45,hcable⟩
+
 /-- Hausdorffness of the actual four-bar space reduces to closedness of the two
 mixed graphs between bar 03 and the stationary handles. The cable contribution
 uses its verified overlap bounds. -/
@@ -44,20 +62,11 @@ theorem t2Space_of_closed_handle_relations (hH : H.space.IsClosedRays) (hJ : J.s
     (h12 : IsClosed (OpenGlue.relationOnRight A R))
     (h45 : IsClosed (OpenGlue.relationOnRight B R)) :
     T2Space (Space H J a b c d i j) := by
-  let _ := CableHandleAttachment.tapered_t2Space_of_closedRays
-    H roundedProductBarPiece a b c d hH (fun r _ ↦ roundedEnd_isClosed_ray r)
   let _ : T2Space (BarAttachment.Space barZeroThreeMarkedSeamPair J i j) :=
     t2Space_of_closedTruncations _ barZeroThreeMarkedSeamPair_hasClosedTruncations J hJ i j
-  have hr : IsClosed R := BarAttachment.isClosed_graph_of_t2Space _ J i j
-  have hm := CableHandleAttachment.isClosed_core_image_prod
-    H roundedProductBarPiece a b c d R hr h12 h45
-  apply OpenGlue.t2Space
-  rw [graph_eq_core_image]
-  change IsClosed ((Prod.map (OpenGlue.inl E) (id : J.Bar → J.Bar) ∘
-    Prod.map ι₂ (id : J.Bar → J.Bar)) '' R)
-  rw [image_comp, OpenGlue.isClosed_image_inl_prod_iff]
-  exact ⟨hm, CableHandleAttachment.barZeroThreeCable_isClosed
-    H roundedProductBarPiece a b c d J hJ i j⟩
+  exact t2Space_of_closed_final_graph H J a b c d i j _ R hH
+    (BarAttachment.isClosed_graph_of_t2Space _ J i j) (graph_eq_core_image H J a b c d i j) h12 h45
+    (KnotBar.barZeroThreeCable_isClosed J hJ i j)
 
 end
 

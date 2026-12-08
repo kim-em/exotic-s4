@@ -56,18 +56,25 @@ theorem barZeroThreeCable_projection_closure :
       rw [attachment_graph]; exact Or.inr ⟨u, rfl⟩
     exact (show (E) (taperedEndCollars.right u) = y from hg.2) ▸ (E).map_source hg.1
 
-/-- The cable-side marked bar-03 graph is closed for every certified bar with closed rays. -/
-theorem barZeroThreeCable_isClosed (K : KnotBarPiece) (hK : K.space.IsClosedRays) (i j : Fin 2 → ℤ) :
-    IsClosed (OpenGlue.relationOnRight E (OpenGlue.graph (BarAttachment.attachment barZeroThreeMarkedSeamPair K i j))) := by
-  have : T2Space (BarAttachment.Space barZeroThreeMarkedSeamPair K i j) :=
-    t2Space_of_closedTruncations _ barZeroThreeMarkedSeamPair_hasClosedTruncations K hK i j
-  exact (OpenGlue.isClosed_relationOnRight_iff E (BarAttachment.isClosed_graph_of_t2Space _ K i j)).mpr
+/-- The cable-side support estimate applies to every final graph with the same core footprint. -/
+theorem barZeroThreeCable_isClosed_of_target (S : BarAttachment.SeamPair OSpace) (K : KnotBarPiece) (i j : Fin 2 → ℤ)
+    (ht : S.chart.target = barZeroThreeMarkedSeamPair.chart.target)
+    (hc : IsClosed (OpenGlue.graph (BarAttachment.attachment S K i j))) :
+    IsClosed (OpenGlue.relationOnRight E (OpenGlue.graph (BarAttachment.attachment S K i j))) := by
+  exact (OpenGlue.isClosed_relationOnRight_iff E hc).mpr
     (by
       intro p hp
       apply barZeroThreeCable_projection_closure
       refine closure_mono ?_ (mem_closure_image continuous_fst.continuousAt hp)
       rintro _ ⟨v, ⟨x,hx,hg,he⟩, rfl⟩
-      exact ⟨x, ⟨BarAttachment.attachment_source barZeroThreeMarkedSeamPair K i j ▸ hg.1, hx⟩, he⟩)
+      exact ⟨x, ⟨ht ▸ (BarAttachment.attachment_source S K i j ▸ hg.1), hx⟩, he⟩)
+
+/-- The cable-side marked bar-03 graph is closed for every certified bar with closed rays. -/
+theorem barZeroThreeCable_isClosed (K : KnotBarPiece) (hK : K.space.IsClosedRays) (i j : Fin 2 → ℤ) :
+    IsClosed (OpenGlue.relationOnRight E (OpenGlue.graph (BarAttachment.attachment barZeroThreeMarkedSeamPair K i j))) := by
+  have : T2Space (BarAttachment.Space barZeroThreeMarkedSeamPair K i j) :=
+    t2Space_of_closedTruncations _ barZeroThreeMarkedSeamPair_hasClosedTruncations K hK i j
+  exact barZeroThreeCable_isClosed_of_target _ K i j rfl (BarAttachment.isClosed_graph_of_t2Space _ K i j)
 
 namespace CableHandleAttachment
 
