@@ -1676,6 +1676,7 @@ import ExoticS4.Paper.Manifold.HandleBarsVanKampen
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.MarkedAnnulusAttachment
 import ExoticS4.Paper.Manifold.MarkedBarCompletion
+import ExoticS4.Paper.Manifold.MarkedBarCompletionGroup
 import ExoticS4.Paper.Manifold.MarkedPantsWord
 import ExoticS4.Paper.Manifold.MarkedSatelliteGluing
 import ExoticS4.Paper.Manifold.Monomial
