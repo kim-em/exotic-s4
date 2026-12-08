@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.Heart.PerverseSorting
 public import ExoticS4.Lib.Homological.DGCat.BarBishift
+public import ExoticS4.Lib.Homological.DGCat.BishiftCone
 public import ExoticS4.Paper.PlanarHom.GradedTransfer
 
 /-!
@@ -30,6 +31,11 @@ This file proves that the test of a shift is the shift of the test.
 * `ShiftOfSeries`, `ShiftOfSeries.cohGE`, `Series.transfer_shiftedSimple`: the placement of a
   shifted simple `L⟨a, b⟩` is tested in `δ ≥ a + b` once the module (11.3) of the placement
   of `L` is built from base modules tested in `δ ≥ 0`.
+* `ShiftedBase T base`: the modules that are, on tested cohomology, shifts of base modules.
+  `Series.bishift`: the modules built from them are closed under the shift, which is exact
+  (`Lib/Homological/DGCat/BishiftCone.lean`), and `Series.transfer_bishift_yoneda`: the
+  placement of `L⟨a, b⟩` is built with shifts at least `a + b` once the module (11.3) of the
+  placement of `L` is built with shifts at least zero.
 -/
 
 @[expose] public noncomputable section
@@ -194,5 +200,76 @@ theorem Series.transfer_shiftedSimple {ι : Type} (L : ι → P.Obj)
     Series (ShiftOfSeries T base) x.deg (vacuum.transfer place (shiftedSimple L x)) :=
   .base ⟨_, x.2.1, x.2.2, le_rfl, h,
     TestedShift.transfer_shiftedYoneda T vacuum place (L x.1) x.2.1 x.2.2⟩
+
+/-- A module that is, on tested cohomology, a shift `M₀⟨a, b⟩` of a base module `M₀` of shift
+`m`, with `n ≤ m + a + b`. -/
+def ShiftedBase (base : ℤ → R.LeftModule → Prop) (n : ℤ) (M : R.LeftModule) : Prop :=
+  ∃ (M₀ : R.LeftModule) (m a b : ℤ), base m M₀ ∧ n ≤ m + a + b ∧ TestedShift T M M₀ (-a) (-b)
+
+variable {T} in
+theorem ShiftedBase.of_base {base : ℤ → R.LeftModule → Prop} {n : ℤ} {M : R.LeftModule}
+    (h : base n M) : ShiftedBase T base n M :=
+  ⟨M, n, 0, 0, h, by omega, fun _ _ hne => by simpa using hne⟩
+
+variable {T} in
+/-- A shift by `(a, b)` of a module tested in `δ ≥ m` is tested in `δ ≥ m + a + b`. -/
+theorem ShiftedBase.cohGE {base : ℤ → R.LeftModule → Prop}
+    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (n : ℤ) (M : R.LeftModule)
+    (hM : ShiftedBase T base n M) : (barTensor T M).CohGE n := by
+  obtain ⟨M₀, m, a, b, hm, hn, ht⟩ := hM
+  intro j hj
+  refine iSup_eq_bot.mpr fun h => ?_
+  by_contra hne
+  exact ht h (j - h) hne ((hb m M₀ hm).Hdeg_eq_bot (by omega))
+
+variable {T} in
+/-- **The shift is exact** (X 6966–6968): a module built from shifts of base modules with
+shifts at least `n` has its shift `M⟨a, b⟩` built with shifts at least `n + a + b`. -/
+theorem Series.bishift {base : ℤ → R.LeftModule → Prop} {n : ℤ} {M : R.LeftModule} (a b : ℤ)
+    (h : Series (ShiftedBase T base) n M) :
+    Series (ShiftedBase T base) (n + (a + b)) (M.bishift a b) := by
+  induction h with
+  | @base n M h =>
+    obtain ⟨M₀, m, a₀, b₀, hm, hn, ht⟩ := h
+    exact .base ⟨M₀, m, a₀ + a, b₀ + b, hm, by omega,
+      ((TestedShift.unbishift T M a b).trans ht).congr (by ring) (by ring)⟩
+  | zero h => exact .zero h
+  | mono hm _ ih => exact .mono (by omega) ih
+  | @cone n L L' φ _ _ ihL ihL' =>
+    refine .quasiIso (LeftModule.coneBishift φ a b) (LeftModule.coneBishift_quasiIso φ a b)
+      (.cone (φ.bishift a b) ?_ ihL')
+    rwa [add_right_comm] at ihL
+  | ext φ _ _ ihL ihc =>
+    exact .ext (φ.bishift a b) ihL (.quasiIso (LeftModule.coneBishiftInv φ a b)
+      (LeftModule.coneBishiftInv_quasiIso φ a b) ihc)
+  | @suspend n M _ ih =>
+    refine .quasiIso' (M.suspendBishift a b) (M.suspendBishift_quasiIso a b) ?_
+    rw [sub_add_eq_add_sub]
+    exact .suspend ih
+  | @fiber n L L' φ _ _ ihL' ihc =>
+    refine .fiber (φ.bishift a b) ihL' (.quasiIso (LeftModule.coneBishiftInv φ a b)
+      (LeftModule.coneBishiftInv_quasiIso φ a b) ?_)
+    rwa [sub_add_eq_add_sub] at ihc
+  | quasiIso φ hφ _ ih =>
+    exact .quasiIso (φ.bishift a b) (fun c => φ.bishift_quasiIso a b (hφ c)) ih
+  | quasiIso' φ hφ _ ih =>
+    exact .quasiIso' (φ.bishift a b) (fun c => φ.bishift_quasiIso a b (hφ c)) ih
+
+variable {T} in
+/-- **The placement of a shifted representable** (X 7574–7575, 7128–7131). If the module
+(11.3) of the placement of `X` is built from shifts of base modules with shifts at least
+zero, the placement of `Hom(X, -)⟨a, b⟩` is built from them with shifts at least `a + b`:
+the placement commutes with the shift (`DGFunctor.transferBishift`) and the shift is exact
+(`Series.bishift`). -/
+theorem Series.transfer_bishift_yoneda {base : ℤ → R.LeftModule → Prop} (X : P.Obj) (a b : ℤ)
+    (h : Series (ShiftedBase T base) 0 (vacuumHom vacuum (place.obj X))) :
+    Series (ShiftedBase T base) (a + b) (vacuum.transfer place ((P.yoneda X).bishift a b)) := by
+  have h' := Series.bishift a b h
+  rw [zero_add] at h'
+  exact .quasiIso (vacuum.transferBishift place (P.yoneda X) a b)
+    (vacuum.transferBishift_quasiIso place (P.yoneda X) a b)
+    (.quasiIso' ((vacuum.restrictLeftMap (place.induceRepresentable X)).bishift a b)
+      (fun c => LeftModule.Hom.bishift_quasiIso _ a b
+        (Bimodule.leftUnitHom_quasiIso (Bimodule.ofFunctor place) X (vacuum.obj c))) h')
 
 end ExoticS4.PageCalculation
