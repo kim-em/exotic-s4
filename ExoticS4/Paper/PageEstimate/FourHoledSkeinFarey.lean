@@ -19,6 +19,8 @@ Consequences for positivity in the basis of irreducibly labelled multicurves
 * `distTwo_mem_cone`, `distTwo_mem_cone'`: the products of `γ_v` with `γ_{2u+v}` and of
   `γ_u` with `γ_{u+2v}`, curves that meet four times, are positive in both orders: `γ_v γ_{2u+v} = a² S₂(γ_u) + a⁻² S₂(γ_{u+v}) + a P_u γ_u +
   a⁻¹ P_{u+v} γ_{u+v} + Σ S₂(aᵢ) + z y p q + 2`.
+* `x₁_mul_pass`, `pass_mul_x₁`: the node class `c_B` moves the passes `γ_{(n,1)}` of
+  Section 11.5 (X 7153–7189) by `n ↦ n ± 1`.
 * `mul_band_two_mem_cone`: the product `γ_u S₂(γ_{u+v})` of a curve with the label of
   weight two on an adjacent curve is positive.
 -/
@@ -459,6 +461,49 @@ theorem mul_band_two_mem_cone (neg : Bool) (w : List Bool) :
   · exact periph_term_mem_cone hpu hc 1 0 (by simp)
   · exact periph_term_mem_cone hpu hc (-1) 0 (by simp [SkeinData.b])
   · exact periph_term_mem_cone hpv (isCurve_cw neg w) 0 1 (by simp)
+
+/-! ### The passes and the node class -/
+
+variable (D)
+
+/-- The peripheral term of the class of `(n, 1)`. -/
+def passPeriph : ℕ → R
+  | 0 => D.P₂
+  | 1 => D.P₃
+  | n + 2 => passPeriph n
+
+/-- The passes of Section 11.5 of paper X: the curves `γ_{(n,1)}`, which cross the node
+`c_B` twice. `pass 0 = c_C`. -/
+noncomputable def pass : ℕ → Skein D
+  | 0 => x₂ D
+  | 1 => x₃ D
+  | n + 2 => next D (x₁ D) (pass (n + 1)) (pass n) (passPeriph D n)
+
+theorem pass_fareyRel (n : ℕ) :
+    FareyRel D (x₁ D) (pass D n) (pass D (n + 1)) D.P₁ (passPeriph D n)
+      (passPeriph D (n + 1)) := by
+  induction n with
+  | zero => exact fareyRel_x D
+  | succ n ih => exact ih.stepL
+
+/-- **The node class moves the passes**:
+`c_B γ_{(n+1,1)} = a γ_{(n+2,1)} + a⁻¹ γ_{(n,1)} + P`. -/
+theorem x₁_mul_pass (n : ℕ) : x₁ D * pass D (n + 1) =
+    (D.a : R) • pass D (n + 2) + D.b • pass D n + passPeriph D n • (1 : Skein D) :=
+  mul_eq_next _ _ _ _
+
+/-- The same with the node class below:
+`γ_{(n+1,1)} c_B = a⁻¹ γ_{(n+2,1)} + a γ_{(n,1)} + P`. -/
+theorem pass_mul_x₁ (n : ℕ) : pass D (n + 1) * x₁ D =
+    D.b • pass D (n + 2) + (D.a : R) • pass D n + passPeriph D n • (1 : Skein D) :=
+  (pass_fareyRel D n).mul_next_left'
+
+/-- The product of the node of `C` with the pass `γ_{(2,1)} = σ γ_{(1,1)}`: the five layers
+of the stack that carries the weight-one pass at `μ = γ_{(1,1)}`. -/
+theorem x₂_mul_pass_two : x₂ D * pass D 2 =
+    ((D.a : R) ^ 2) • (x₁ D * x₁ D) + (D.b ^ 2) • (x₃ D * x₃ D) + ((D.a : R) * D.P₁) • x₁ D +
+      (D.b * D.P₃) • x₃ D + D.K • (1 : Skein D) :=
+  (fareyRel_x D).mul_distTwo_left
 
 end Skein
 
