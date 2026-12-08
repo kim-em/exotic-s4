@@ -27,8 +27,10 @@ Homological lemmas, for a fixed right test module `T`:
   bound `b` means that the elementary terms […] occur with shifts `δ ≥ b`", X 7334–7335),
   which have the tested bound of their shifts.
 * `DGCat.Sweep`, `DGCat.Sweep.Hdeg_eq_bot`: the end of the proof of Lemma X:11.3(2)
-  (X 6957–6959). A locally nilpotent operator of bidegree `(a, b)`, `a > 0`, whose tested cone
-  is bounded above in `h`, forces the tested cohomology to be bounded above in `h`.
+  (X 6955–6957). A map `s : L⟨a, b⟩ → L`, `a > 0`, that is locally nilpotent on tested
+  cohomology and whose tested cone is bounded above in `h`, forces the tested cohomology to
+  be bounded above in `h`. The test of `L⟨a, b⟩` is the shift of the test of `L`
+  (`Lib/Homological/DGCat/BarBishift.lean`, `PageEstimate/TestedShift.lean`).
 
 The three sections of the paper:
 
@@ -55,26 +57,35 @@ The three sections of the paper:
   closure on `Q`, the upper bound of Lemma X:11.3(2) for the elementary outputs with a pass,
   and Lemma X:11.3(1) for the elementary terms.
 * `CrossingStep`, `CrossingStep.transfer`: **Section X:11.6**, field `large`. The two maps
-  to and from the through states are maps in the page category between a stack and a simple,
-  and between two stacks. The page category is a separate dg category `P` with a placement
-  functor to the reflected model of the exterior: Propositions X:7.2 and X:7.3 are statements
-  about `P`, and the tests are those of the placements. The perverse bounds on the fibers
-  of the two maps are proved from `DGCat.ExactStacking` (`Heart/ThroughState.lean`). The
-  remaining hypotheses are the placement, the maps themselves (Lemma X:11.4 for the positive
-  stack), the isotopy between the two stacks, the three regradings, and two finite
-  filtrations by shifted simples, in any order: one of the positive stack, in which the
-  simple `g⟨d, -d⟩` occurs once and every other factor is a shift of another simple of
-  smaller intersection (X 6984, 7064–7066), and one of the fiber of the projection of the
-  negative stack, with factors of smaller intersection ("The switched cube filters this
-  fiber by shifts of smaller-intersection states", X 7563–7564). The composition series
-  `PlacedFiltration` of the two fibers, in nondecreasing perverse degree, are theorems:
-  `CrossingStep.proj_series` and `CrossingStep.incl_series`, by
-  `PlacedFiltration.of_stackFiltration` and `PlacedFiltration.of_simpleFiltration`. They use
-  the existence of the perverse truncations, proved in `Heart/PerverseSorting.lean` from
-  Proposition X:7.2(2) (`DGCat.SimpleFiltration.sort`). That the factors have shifts at least
-  `n` when the fiber has maps from the simples in `δ ≥ n` ("By finite perverse truncations
-  and composition series", X 7574–7575) is `PlacedFiltration.series`, from
+  to and from the through states are maps in the page category. The page category is a
+  separate dg category `P` with a placement functor to the reflected model of the exterior:
+  Propositions X:7.2 and X:7.3 are statements about `P`, its simples being the unshifted
+  products of irreducible labels, and the tests are those of the placements. The source
+  `g = L(r) ⊠ P` of Lemma X:11.4 need not be simple: it is filtered by simples of perverse
+  degree zero, and the map `g⟨d, -d⟩ → S` is a monomorphism of the heart
+  (`Heart/FilteredSource.lean`). The perverse bounds on the fibers of the two maps are proved
+  from `DGCat.ExactStacking` (`CrossingStep.proj_cohGE`, `Heart/ThroughState.lean`), and the
+  shifts of the tests of `g⟨d, -d⟩` and `g'⟨-d', d'⟩` from `TestedShift.of_shift`. The
+  remaining hypotheses are the placement, the objects `g`, `g'` with their shifts, the maps
+  themselves with the injectivity of the first, the isotopy between the two stacks, the two
+  unshifted comparisons of tests, and two finite filtrations by shifted simples, in any
+  order: one of the positive stack by the factors of `g⟨d, -d⟩` and shifts of other simples
+  of smaller intersection (`StackFactors`, X 6983–6984, 7061–7063; for the stack of `γ_(1,2)`
+  on `γ_(-1,2)` it follows from the cube of resolutions, `Heart/CubeFiltration.lean`), and
+  one of the fiber of the projection of the negative stack, with factors of smaller
+  intersection ("The switched cube filters this fiber by shifts of smaller-intersection
+  states", X 7565–7566). The composition series `PlacedFiltration` of the two fibers, in
+  nondecreasing perverse degree, are theorems: `CrossingStep.proj_series` and
+  `CrossingStep.incl_series`, by `PlacedFiltration.of_filteredSource` and
+  `PlacedFiltration.of_simpleFiltration`. They use the existence of the perverse
+  truncations, proved in `Heart/PerverseSorting.lean` from Proposition X:7.2(2)
+  (`DGCat.SimpleFiltration.sort`). That the factors have shifts at least `n` when the fiber
+  has maps from the simples in `δ ≥ n` ("By finite perverse truncations and composition
+  series", X 7574–7575) is `PlacedFiltration.series`, from
   `DGCat.SortedFiltration.series_cone_vacuumHom`.
+* Lemma X:11.3(1) is derived in `PageEstimate/ElementaryBound.lean` from its last step: the
+  elementary terms of the passes are retracts of modules built from shifted free modules
+  (`FreeRetract`, X 6918–6922).
 
 `SupportInputs.intersectionSupport` assembles the three, and `PageTestModel.ofSupportInputs`
 is the resulting `PageTestModel`.
