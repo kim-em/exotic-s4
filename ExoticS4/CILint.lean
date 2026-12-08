@@ -2050,6 +2050,7 @@ import ExoticS4.Paper.PageDenominatorImage
 import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
+import ExoticS4.Paper.PageEstimate.FirstPage
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
 import ExoticS4.Paper.PageEstimate.FourHoledSkeinFarey
 import ExoticS4.Paper.PageEstimate.Framing

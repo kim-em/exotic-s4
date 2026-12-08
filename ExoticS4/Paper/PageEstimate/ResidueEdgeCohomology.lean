@@ -28,12 +28,14 @@ cohomology (`blueprint/spikes/X-page-trace-support.md`, Section 5 and target 5).
 * `residueTorOneAt_of_cohGE_one`: if the cohomology of the Hom complexes is in `δ ≥ 0` and
   the left module has no cohomology in `δ ≤ 0`, the first Tor group vanishes in every
   bidegree of `δ = -1`, because the layer of length one has no cohomology there.
-* `residueTorOneAt_of_slot_class`: the consequence of the annihilation theorem
-  (`PageTrace.TraceClasses.act_sq_eq_zero`). If the left module has no cohomology in
-  `δ < 0` and some endomorphism of its cohomology (the slot class `t` of the node) is
-  injective on `H⁰_δ` (after the ordinary localization at a pin with `t(pin) ≠ 0`) and zero
-  on `H⁰_δ` (the node class annihilates), then `H⁰_δ = 0` and the first Tor group vanishes
-  on the line `δ = -1`.
+* `residueTorOneAt_of_slot_class`: if the left module has no cohomology in `δ < 0` and some
+  endomorphism of its cohomology (the slot class `t` of the node) is injective on `H⁰_δ`
+  (after the ordinary localization at a pin with `t(pin) ≠ 0`) and zero on `H⁰_δ`, then
+  `H⁰_δ = 0` and the first Tor group vanishes on the line `δ = -1`. The annihilation theorem
+  `PageTrace.TraceClasses.act_sq_eq_zero` supplies "zero on `H⁰_δ`" only on the summand of
+  bar length zero of the first page of the trace (`PageTrace.FirstPage.cocycles_zero_eq_sup`).
+  The cocycles of positive bar length are not covered, so for the cells of Lemma X:11.2 the
+  hypothesis `hzero` is open.
 
 No good truncation of the left module is needed: the bounds on the layers are derived on
 cohomology by the Künneth retraction over a field (`GComplex.tensor_hdeg_eq_bot`).
@@ -281,9 +283,14 @@ theorem _root_.ExoticS4.GComplex.cohGE_one_of_slot {A : GComplex k} (hA : A.CohG
 /-- **The first Tor group at a label crossing a node.** Let `L` be a left module without
 cohomology in `δ < 0`, and for each object let `τ` be an endomorphism of the cohomology of
 `L` (the action of the slot class `t = c_B²` of the node) which on `H⁰_δ` is injective (`L`
-is localized at a pin with `t(pin) ≠ 0`) and zero (the node class annihilates the part of
-`δ = 0`, `PageTrace.TraceClasses.act_sq_eq_zero`). Then `H⁰_δ(L) = 0` and the first Tor
-group against the residue module vanishes in the bidegrees `(n - 1, -n)`. -/
+is localized at a pin with `t(pin) ≠ 0`) and zero. Then `H⁰_δ(L) = 0` and the first Tor
+group against the residue module vanishes in the bidegrees `(n - 1, -n)`.
+
+Scope: for `L` the trace of a mapping torus, `PageTrace.TraceClasses.act_sq_eq_zero` proves
+`hzero` on the summand of bar length zero of `H⁰_δ` of the first page only
+(`PageTrace.FirstPage.cocycles_zero_eq_sup`, `PageTrace.LengthComplex.lengthZero_eq_bot_of_slot`).
+On the cocycles of positive bar length `hzero` is an additional hypothesis, which holds when
+there are none (`PageTrace.LengthComplex.cocycles_eq_bot_of_slot`). -/
 theorem residueTorOneAt_of_slot_class (ε : DGFunctor C (ofAlgebra κ)) (L : C.LeftModule)
     (hC : ∀ c d, (C.Hom c d).CohGE 0) (hL : L.CohGE 0)
     (τ : ∀ c, (L.obj c).H →ₗ[k] (L.obj c).H)

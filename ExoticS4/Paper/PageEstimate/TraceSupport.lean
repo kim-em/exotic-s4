@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# The support of the `δ = 0` part of a mapping torus trace
+# The support of the `δ = 0` part of a mapping torus trace, in bar length zero
 
 This file formalizes Lemma A and Theorem B of `blueprint/spikes/X-page-trace-support.md`
 (Section 3) over an abstract heart. The four-holed sphere is the pillowcase, its essential
@@ -20,6 +20,14 @@ The input from the paper is packaged as `TraceHeart`:
 * the intersection bound (Lemma A): a factor `S_k(γ)` of `S_m(α) ⊗ S_n(β)` satisfies
   `k · i(γ, c) ≤ m · i(α, c) + n · i(β, c)` for every slope `c`.
 
+**Scope.** Computed on the simples, the trace `∫^w hom(w, T w ⊗ g)` has in total degree
+`δ = 0` the chains `(f₁, …, f_n; m)` with every `f_i` of `δ = 1` and `m` of `δ = 0`, for all
+bar lengths `n` (`FirstPage.lean`, `blueprint/spikes/X-page-first-extensions.md`, Section 1).
+The groups `Hom^{δ=0}(L_μ, T L_μ ⊗ g)` treated here are the summand `n = 0`. It is a direct
+summand of `H⁰_δ` of the first page (`FirstPage.cocycles_zero_eq_sup`) and in general not all
+of it (`jetPage_positive_cocycle`). Nothing in this file controls the cocycles of positive
+bar length.
+
 Results, for a linear map `T` of slopes of determinant one (the monodromy of the mapping
 torus):
 
@@ -30,20 +38,21 @@ torus):
   about `c_B` and `g` crossing `c_B`, `n ≥ 1`, `b ≠ 0`, `u + σ u ∝ v` and
   `w · |det(v, u)| = n · b²`.
 * `TraceHeart.four_dvd_of_node`: for the node `c_C = γ_{(0,1)}`, `4 ∣ w`. So the trace has
-  no class of `δ = 0` at the labels of weight one, two and three on `c_C`, in particular at
-  the labels of the two-intersection test of Section 11.5 (X 7153–7189) and at the adjoint
-  label.
+  no class of `δ = 0` and bar length zero at the labels of weight one, two and three on
+  `c_C`, in particular at the labels of the two-intersection test of Section 11.5
+  (X 7153–7189) and at the adjoint label.
 * `TraceHeart.support_fullTwist`: the same for the full twist `τ(a, b) = (a, b + 2a)` about
   `c_C` (Section 6 of the note): `u + τ u ∝ v` and `w · |det(v, u)| = 2 n a²`.
 * `TraceHeart.support_unique`: the conditions of Theorem B determine the primitive slope
   and the weight.
 * `TraceClasses.act_eq_zero` (Theorem C of the note, Section 4): if the classes of `δ = 0`
-  sit at simples with one nonperipheral part, and the trace class of the stack with the node
+  and bar length zero sit at simples with one nonperipheral part, and the trace class of the stack with the node
   is supported on simples with a different nonperipheral part, the node class acts by zero.
   `TraceClasses.act_sq_eq_zero` is the same for the slot class `t = c_B²`.
 * `localizedModule_atPrime_subsingleton`: a module killed by `t` vanishes after localization
-  at a prime not containing `t`. The consequence for the first Tor group is
-  `DGCat.residueTorOneAt_of_slot_class` in `ResidueEdgeCohomology.lean`.
+  at a prime not containing `t`. `DGCat.residueTorOneAt_of_slot_class` in
+  `ResidueEdgeCohomology.lean` draws the consequence for the first Tor group under the
+  stronger hypothesis that the slot class kills all of `H⁰_δ`, not only bar length zero.
 
 Nothing here proves the hypotheses packaged in `TraceHeart` and `TraceClasses` for the page
 category of the paper: they are Proposition X:7.2, Proposition X:7.3, Theorem F:1.1 and the
@@ -290,11 +299,15 @@ end TraceHeart
 
 /-! ### The node class annihilates the trace -/
 
-/-- The classes of `δ = 0` of a trace, sorted by the simple object that carries them, with
-the action of one class of the endomorphism ring
-(`blueprint/spikes/X-page-trace-support.md`, Sections 1(c), 1(d) and 4).
+/-- The classes of `δ = 0` and bar length zero of a trace, sorted by the simple object that
+carries them, with the action of one class of the endomorphism ring
+(`blueprint/spikes/X-page-trace-support.md`, Sections 1(c), 1(d) and 4, as corrected in
+`blueprint/spikes/X-page-first-extensions.md`, Section 1).
 
-* `M` is `H⁰_δ hom(e, i g)` and `at μ` is the summand `Hom^{δ=0}(L_μ, σ L_μ ⊗ g)`.
+* `M` is the summand of bar length zero of `H⁰_δ hom(e, i g)` on the first page of the trace
+  over the simples, and `at μ` is its summand `Hom^{δ=0}(L_μ, σ L_μ ⊗ g)`
+  (`FirstPageData.lengthZeroClasses`). The field `iSup_at` fails for all of `H⁰_δ` when
+  there are cocycles of positive bar length (`jetPage_positive_cocycle`).
 * `act` is the action of a class `[L_ν]`, for instance the node class `[c_B]`.
 * `states μ` is a set of simples over which the stack `L_ν ⊗ L_μ` is a twisted complex
   (the simple constituents of the states of its cube). The trace class of an endomorphism
