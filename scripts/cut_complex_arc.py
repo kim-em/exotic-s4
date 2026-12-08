@@ -43,7 +43,9 @@ is the lowest one for X, and the coefficient `hom(w, g o sigma w)` of the trace 
 Composition. `sites` are saddle bands on one level; `site_map` is the chain map of a saddle
 (precomposition on the lower level, postcomposition on the upper one), `TopState` the
 inclusion of the last state of a cube, and `induced_rank` the rank of an induced map on
-cohomology.
+cohomology. `Primitives` solves `d k = v` on chains, and `massey_square` computes the
+secondary product of a commuting square of two saddles against the classes of the top
+layer (blueprint/spikes/X-page-node-relation.md).
 
 Needs numpy: `uv run --no-project --with numpy python3 scripts/...`.
 """
@@ -919,3 +921,115 @@ def find_site(top, bottom, i, j, others=()):
                 continue
             return (i, ti, j, tj)
     raise ValueError("no admissible band between the curves %d and %d" % (i, j))
+
+
+# ------------------------------------------------------------------ chains and primitives
+
+
+def add_to(a, b, c, p):
+    """a += c b for sparse vectors modulo p."""
+    for k, v in b.items():
+        w = (a.get(k, 0) + c * v) % p
+        if w:
+            a[k] = w
+        else:
+            a.pop(k, None)
+
+
+def apply_map(f, vec, p):
+    """The image of a sparse vector of chains under a function from chains to sparse
+    vectors (a differential `S.d` or a `site_map`)."""
+    out = {}
+    for ch, co in vec.items():
+        add_to(out, f(ch), co, p)
+    return out
+
+
+class Primitives:
+    """An echelon form of the differential `S(h, q) -> S(h + 1, q)` that remembers the
+    combinations: `solve(v)` returns a chain `k` of degree `(h, q)` with `d k = v`, or
+    `None` if `v` is not a coboundary."""
+
+    def __init__(self, S, h, q):
+        self.p = S.p
+        self.piv = {}
+        for b in S.basis(h, q):
+            row, comb = self._reduce({k: v % S.p for k, v in S.d(b).items() if v % S.p},
+                                     {b: 1})
+            if row:
+                c = next(iter(row))
+                iv = pow(row[c], S.p - 2, S.p)
+                self.piv[c] = ({k: v * iv % S.p for k, v in row.items()},
+                               {k: v * iv % S.p for k, v in comb.items()})
+
+    def _reduce(self, row, comb):
+        # a pivot row contains no earlier pivot column, so this terminates
+        while True:
+            c = next((c for c in row if c in self.piv), None)
+            if c is None:
+                return row, comb
+            f = row[c]
+            add_to(row, self.piv[c][0], -f, self.p)
+            add_to(comb, self.piv[c][1], -f, self.p)
+
+    def residue(self, v):
+        """The normal form of `v` modulo the coboundaries: it vanishes exactly when `v` is
+        a coboundary, and it is linear in `v`."""
+        return self._reduce({k: x % self.p for k, x in v.items() if x % self.p}, {})[0]
+
+    def solve(self, v):
+        row, comb = self._reduce({k: x % self.p for k, x in v.items() if x % self.p}, {})
+        if row:
+            return None
+        return {k: (-x) % self.p for k, x in comb.items()}
+
+
+def massey_square(top, bottom, sites, start, p=32003):
+    """The secondary products of a commuting square of two saddle sites on the lower level.
+
+    The four states of the two sites are labels `w_2` (the state `start`), `w_1`, `w_1'`
+    (one site changed) and `w_0` (both changed), with saddles `f_2 : w_1 -> w_2`,
+    `f_1 : w_0 -> w_1` and `f_2'`, `f_1'` on the other side, and `f_2 f_1 = f_2' f_1'` on
+    chains. Let `m` be a class in `H^{(j,-j)} hom(w_2, L)` for the stack `L = top` with `j`
+    half its number of crossings (an inclusion of the top layer), and suppose
+    `H^{(j,1-j)} hom(w_1, L) = H^{(j,1-j)} hom(w_1', L) = 0`. Then `m f_2 = d k`,
+    `m f_2' = d k'`, and
+
+        rho(m) = k f_1 - k' f_1'   in   hom(w_0, L)^{(j-1, 2-j)}
+
+    is a cocycle, well defined in cohomology when `H^{(j-1,1-j)} hom(w_1, L)` and
+    `H^{(j-1,1-j)} hom(w_1', L)` vanish (asserted). In the Hochschild complex of the trace
+    it is the component at `w_0` of the differential of
+    `(f_1 | f_2 | m) - (f_1' | f_2' | m)` corrected by `(f_1 | k) - (f_1' | k')`.
+    Returns `(dim H^{(j,-j)} hom(w_2, L), dim H^{(j-1,2-j)} hom(w_0, L), rank of rho)`."""
+    opp = tuple(1 - x for x in start)
+    sa, sb = (opp[0], start[1]), (start[0], opp[1])
+    S2, Sa, Sb, S0 = (ArcStack(top, bottom, p, sites=sites, site_state=st)
+                      for st in (start, sa, sb, opp))
+    j = S2.n // 2
+    for S in (Sa, Sb):
+        assert S.homology(j, 1 - j) == 0 and S.homology(j - 1, 1 - j) == 0
+    Fa, Fb = site_map(S2, Sa), site_map(S2, Sb)
+    Ga, Gb = site_map(Sa, S0), site_map(Sb, S0)
+    bound = Primitives(S2, j - 1, -j)
+    pa, pb = Primitives(Sa, j - 1, 1 - j), Primitives(Sb, j - 1, 1 - j)
+    p0 = Primitives(S0, j - 2, 2 - j)
+    classes, rhos = [], []
+    for b in S2.basis(j, -j):
+        assert not S2.d(b)              # the top degree of the cube
+        res = bound.residue({b: 1})
+        if not res or sparse_rank(classes + [res], p) == len(classes):
+            continue
+        classes.append(res)
+        m = {b: 1}
+        v, v2 = apply_map(Fa, m, p), apply_map(Fb, m, p)
+        k, k2 = pa.solve(v), pb.solve(v2)
+        assert k is not None and k2 is not None
+        assert apply_map(Sa.d, k, p) == v and apply_map(Sb.d, k2, p) == v2
+        assert apply_map(Ga, v, p) == apply_map(Gb, v2, p), "the saddles do not commute"
+        rho = apply_map(Ga, k, p)
+        add_to(rho, apply_map(Gb, k2, p), -1, p)
+        assert not apply_map(S0.d, rho, p)
+        rhos.append(p0.residue(rho))
+    assert len(classes) == S2.homology(j, -j)
+    return len(classes), S0.homology(j - 1, 2 - j), sparse_rank(rhos, p)
