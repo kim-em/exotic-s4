@@ -35,9 +35,10 @@ variable {B : BarGroups} {R K k L : Type} [CommRing R] [Field K] [IsAlgClosed K]
 /-- Once the final single-centre valuation test applies, all elements of the
 external algebra have integral series under this point (X 2208–2219).
 There is no need for the selected cuff to occur on the finite test list.
-The hypothesis is rigidity on the affine line (X 2206–2207). -/
+The hypotheses are rigidity on the affine line (X 2206–2207) and the realization property
+(X 2130–2138). -/
 theorem external_integral_series (pin : MatchedPinData k B) (rigid : pin.AffineRigid)
-    (P : ∀ i : Fin 2, KnotBarPresentation B i) {ι : Type} [Finite ι]
+    (hreal : pin.Realizable) {ι : Type} [Finite ι]
     (w : ι → Σ i, ExternalWord B i)
     (hgen : Algebra.adjoin R (Set.range fun j =>
       squareSymbol (universal B R) R (w j).1 (w j).2) = ⊤)
@@ -51,7 +52,7 @@ theorem external_integral_series (pin : MatchedPinData k B) (rigid : pin.AffineR
       algebraMap k L (tr (pin.ρ (w j).1 (w j).2.eval) ^ 2)) (z : ExternalAlgebra B R) :
     φ z ∈ (integralSeries O).range :=
   let f := integralSeries O
-  have low := external_low_coeff_zero pin rigid P w hgen O base incl d A φ hC hX hres htop
+  have low := external_low_coeff_zero pin rigid hreal w hgen O base incl d A φ hC hX hres htop
   have den : f (PowerSeries.X ^ d) ≠ 0 := fun h =>
     (pow_ne_zero d PowerSeries.X_ne_zero) (integralSeries_injective O (h.trans f.map_zero.symm))
   have generators j : φ (squareSymbol (universal B R) R (w j).1 (w j).2) ∈ f.range :=
@@ -92,8 +93,10 @@ structure PinSeriesReading (pin : MatchedPinData k B) {A : Type} [CommRing A] (c
   [isPinField : Field pinField]
   [pinClosed : IsAlgClosed pinField]
   [pinAlgebra : Algebra k pinField]
-  /-- The marked presentations of the two knot bars. -/
-  presentation : ∀ i : Fin 2, KnotBarPresentation B i
+  /-- The realization property of X 2130–2138: from the marked presentations of the two
+  knot bars (`MatchedPinData.realizable_of_presentation`), or for free when every bar has
+  one vertex group (`MatchedPinData.realizable_of_surjective`). -/
+  realizable : pin.Realizable
   /-- Index of the finitely many external generators (X 2128–2129). -/
   index : Type
   [finite : Finite index]
@@ -139,7 +142,7 @@ the coefficients of the principal part of a family read at the pin lie in the pr
 theorem PinSeriesReading.mem_of_neg {pin : MatchedPinData k B} (rigid : pin.AffineRigid)
     {A : Type} [CommRing A] {c : ℤ → A} {q : Ideal A} (D : PinSeriesReading pin c q)
     {n : ℤ} (hn : n < 0) : c n ∈ q := by
-  obtain ⟨v, hv⟩ := external_integral_series pin rigid D.presentation D.word D.generates
+  obtain ⟨v, hv⟩ := external_integral_series pin rigid D.realizable D.word D.generates
     D.integers D.scalars D.residue D.bound D.numerator D.point D.point_scalar
     D.point_generator D.low D.top D.element
   apply D.ker_le

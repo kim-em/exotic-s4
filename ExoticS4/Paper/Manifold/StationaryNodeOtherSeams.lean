@@ -52,10 +52,8 @@ theorem disjoint_slotFiveSevenChart_barTwelve : Disjoint slotFiveSevenChart.sour
     norm_num at h
     linarith [seamTwoImage_norm_gt hm]
 
-/-- The B base collar of seam four misses the C node. -/
-theorem seamFourCollar_notMem_slotFiveSevenChart (d : Domain) : seamFourCollar d ∉ slotFiveSevenChart.source := by
-  intro hx
-  apply node_base_not_small hx
+/-- The B seam-four collar has small physical base. -/
+theorem seamFourCollar_base_bound (d : Domain) : ‖filledBase (seamFourCollar d)‖ < 1 / 4 := by
   change ‖filledBase (seamFourChart.symm (seamFourParam d))‖ < _
   rw [seamFourParam_apply]
   have hm := seamFourImage_subset_target (seamFourCoord_mem d)
@@ -64,11 +62,12 @@ theorem seamFourCollar_notMem_slotFiveSevenChart (d : Domain) : seamFourCollar d
   rw [seamFourChart_target] at hm
   simpa only [sub_zero] using hm.2.2
 
-/-- The B end of the actual tapered cable misses the C node. -/
-theorem taperedLeftCollar_notMem_slotFiveSevenChart (p : Section × Band) :
-    taperedEndCollars.left p ∉ slotFiveSevenChart.source := by
-  intro hx
-  apply node_base_not_small hx
+/-- The B base collar of seam four misses the C node. -/
+theorem seamFourCollar_notMem_slotFiveSevenChart (d : Domain) : seamFourCollar d ∉ slotFiveSevenChart.source :=
+  fun hx ↦ node_base_not_small hx (seamFourCollar_base_bound d)
+
+/-- All points of the B-end tapered cable collar have small physical base. -/
+theorem taperedLeftCollar_base_bound (p : Section × Band) : ‖filledBase (taperedEndCollars.left p)‖ < 1 / 4 := by
   obtain ⟨v, hv⟩ := matchedEndCollars_left_subset (mem_range_self p)
   let q := seamSixProduct.symm v
   change ‖filledBase (matchedEndCollars.left p)‖ < _
@@ -76,6 +75,10 @@ theorem taperedLeftCollar_notMem_slotFiveSevenChart (p : Section × Band) :
   change ‖filledBase (bundleInclusion (seamSixBundleChart.symm q.val))‖ < _
   rw [filledBase_bundle, seamSixBundleChart_symm_proj q.property]
   simpa only [sub_zero] using q.property.1.2
+
+/-- The B end of the actual tapered cable misses the C node. -/
+theorem taperedLeftCollar_notMem_slotFiveSevenChart (p : Section × Band) :
+    taperedEndCollars.left p ∉ slotFiveSevenChart.source := fun hx ↦ node_base_not_small hx (taperedLeftCollar_base_bound p)
 
 private theorem native_seamZero_not_node {q : ℂ × ℂ} (hn : q.1 ∈ nodeAnnulus 2) (hf : q.1 ∉ punctures) (p : Domain)
     (he : (q.2 ∈ baseA ∧ seamZeroBarCollar p = bundleInclusion (ptA q)) ∨
