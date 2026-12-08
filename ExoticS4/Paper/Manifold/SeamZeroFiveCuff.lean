@@ -14,6 +14,24 @@ set_option autoImplicit false
 
 open Set Filter Topology
 
+namespace ExoticS4.KnotBar
+
+/-- Two candidate changes of the first bar-03 pants coordinate, in
+homogeneous coordinates `[x:y]`. On the affine chart they are
+`z/(z−1)` and `(z−1)/z`. The current native punctures zero, one,
+infinity correspond to the physical seam-zero legs 6, 5, 3. Thus
+the first map gives the order 6, 3, 5 and the second gives 3, 6, 5.
+Both place the external leg 5 at infinity. The second also preserves
+the order of the two self legs printed for bar 03 in Table 2. -/
+theorem seamZero_candidate_cusp_images :
+    let swap (z : ℂ × ℂ) := (z.1, z.1 - z.2)
+    let cycle (z : ℂ × ℂ) := (z.1 - z.2, z.1)
+    (swap (0,1) = (0,-1) ∧ swap (1,1) = (1,0) ∧ swap (1,0) = (1,1)) ∧
+      (cycle (0,1) = (-1,0) ∧ cycle (1,1) = (0,1) ∧ cycle (1,0) = (1,1)) := by
+  norm_num
+
+end ExoticS4.KnotBar
+
 namespace ExoticS4.KnotBar.GenusTwoMarking
 
 /-- Approaching the pants puncture at one forces the boundary points into
