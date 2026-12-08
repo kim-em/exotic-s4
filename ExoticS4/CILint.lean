@@ -318,6 +318,7 @@ import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
 import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
+import ExoticS4.Lib.Gl2.Tangle.ClosedCup
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.CommonBraidHom
 import ExoticS4.Lib.Gl2.Tangle.Crossing
@@ -461,6 +462,7 @@ import ExoticS4.Lib.Gl2.Tangle.Parameter
 import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
 import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
+import ExoticS4.Lib.Gl2.Tangle.ReducedBend
 import ExoticS4.Lib.Gl2.Tangle.Reflection
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
@@ -672,6 +674,7 @@ import ExoticS4.Lib.Homological.DGCat.BarStringCohomology
 import ExoticS4.Lib.Homological.DGCat.BarStringSupport
 import ExoticS4.Lib.Homological.DGCat.BarSupport
 import ExoticS4.Lib.Homological.DGCat.Basic
+import ExoticS4.Lib.Homological.DGCat.Bishift
 import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.ChangeOfSewing
 import ExoticS4.Lib.Homological.DGCat.CofiberMap
@@ -683,6 +686,7 @@ import ExoticS4.Lib.Homological.DGCat.CommonDiagonal
 import ExoticS4.Lib.Homological.DGCat.CommonResidual
 import ExoticS4.Lib.Homological.DGCat.ConeComparison
 import ExoticS4.Lib.Homological.DGCat.ConeComposition
+import ExoticS4.Lib.Homological.DGCat.ConeExchange
 import ExoticS4.Lib.Homological.DGCat.CutColorReduction
 import ExoticS4.Lib.Homological.DGCat.DerivedCapTensor
 import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
@@ -1591,6 +1595,7 @@ import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.PageInputs
+import ExoticS4.Paper.Heart.PerverseSorting
 import ExoticS4.Paper.Heart.Placement
 import ExoticS4.Paper.Heart.Statement
 import ExoticS4.Paper.Heart.ThroughState

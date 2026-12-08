@@ -37,10 +37,11 @@ The three sections of the paper:
 * `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
   removes a regular fiber (X 7113–7135), used for the closures of Section X:11.5. The
   perverse bound on the cone of the map of Lemma X:11.4 is proved from
-  `DGCat.SimpleLabels`, and the bound on its composition factors from `PlacedFiltration`.
-  The remaining hypotheses are the lower bound of `X(V^{⊗n})` (X 7113–7121, which contains
-  the estimate for the auxiliary slope `Z`), the map of Lemma X:11.4, the start of the
-  induction and the two filtrations.
+  `DGCat.SimpleLabels`, and its composition series (`TubeReduction.factor_series`) from a
+  finite filtration of the power by shifted simples, in any order. The remaining hypotheses
+  are the lower bound of `X(V^{⊗n})` (X 7113–7121, which contains the estimate for the
+  auxiliary slope `Z`), the map of Lemma X:11.4, the start of the induction and the two
+  filtrations.
 * `PassStep`, `PassTable`, `PassFamily`: **Section X:11.5**, field `small`.
   `PassStep.raise` is the kernel argument (X 7262–7279). `Closures` is the table of
   X 7449–7453 with its columns, and `PassTable.passStep` derives the step from the cone
@@ -58,12 +59,19 @@ The three sections of the paper:
   about `P`, and the tests are those of the placements. The perverse bounds on the fibers
   of the two maps are proved from `DGCat.ExactStacking` (`Heart/ThroughState.lean`). The
   remaining hypotheses are the placement, the maps themselves (Lemma X:11.4 for the positive
-  stack), the isotopy between the two stacks, the three regradings, and `PlacedFiltration`:
-  the fiber has a finite filtration by shifted simples in nondecreasing perverse degree (the
-  finite length of the heart, X 4202–4203), whose factors have smaller intersection
-  (X 6984, 7564–7565). That the factors have shifts at least `n` when the fiber has maps
-  from the simples in `δ ≥ n` ("By finite perverse truncations and composition series",
-  X 7574–7575) is proved: `PlacedFiltration.series`, from
+  stack), the isotopy between the two stacks, the three regradings, and two finite
+  filtrations by shifted simples, in any order: one of the positive stack, in which the
+  simple `g⟨d, -d⟩` occurs once and every other factor is a shift of another simple of
+  smaller intersection (X 6984, 7064–7066), and one of the fiber of the projection of the
+  negative stack, with factors of smaller intersection ("The switched cube filters this
+  fiber by shifts of smaller-intersection states", X 7563–7564). The composition series
+  `PlacedFiltration` of the two fibers, in nondecreasing perverse degree, are theorems:
+  `CrossingStep.proj_series` and `CrossingStep.incl_series`, by
+  `PlacedFiltration.of_stackFiltration` and `PlacedFiltration.of_simpleFiltration`. They use
+  the existence of the perverse truncations, proved in `Heart/PerverseSorting.lean` from
+  Proposition X:7.2(2) (`DGCat.SimpleFiltration.sort`). That the factors have shifts at least
+  `n` when the fiber has maps from the simples in `δ ≥ n` ("By finite perverse truncations
+  and composition series", X 7574–7575) is `PlacedFiltration.series`, from
   `DGCat.SortedFiltration.series_cone_vacuumHom`.
 
 `SupportInputs.intersectionSupport` assembles the three, and `PageTestModel.ofSupportInputs`
@@ -217,7 +225,9 @@ bidegree `(0, 0)` of the page category `P`: the fiber of `u` has a finite filtra
 shifted simples in nondecreasing perverse degree, and each factor, placed, is built from the
 base modules with the shift of its degree. This is the finite length of the heart of
 Proposition X:7.3 and the statement of Lemma X:11.4 and Section X:11.6 that the factors have
-smaller intersection. It contains no bound on the degrees. -/
+smaller intersection. It contains no bound on the degrees. It is derived from a filtration in
+any order by `PlacedFiltration.of_simpleFiltration` and
+`PlacedFiltration.of_stackFiltration`. -/
 def PlacedFiltration {P : DGCat k} (place : P.DGFunctor G.C) {ι : Type} (L : ι → P.Obj)
     (base : ℤ → R.LeftModule → Prop) {X Y : P.Obj} (u : (P.Hom X Y).V)
     (hu : (P.Hom X Y).d u = 0) (hdeg : u ∈ (P.Hom X Y).deg 0 0) : Prop :=

@@ -1,6 +1,6 @@
 /-
 Cones of maps out of shifted representables: homotopic maps, exchange of two cones, and the
-cancellation of an isomorphism (the octahedral axiom in the three cases used for X l.7574-7575).
+cancellation of an isomorphism (the three octahedra used for X l.7574-7575).
 -/
 module
 

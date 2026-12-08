@@ -27,7 +27,8 @@ file separates the three statements involved.
   has a filtration of degrees at least `e`. For `fac` the shifts of the simples
   (`DGCat.ShiftedSimple`), existence of such a filtration *for some* `e` is the statement
   that `M` has finitely many nonzero perverse cohomology objects, each of finite length. It
-  carries no bound.
+  carries no bound. `Heart/PerverseSorting.lean` proves its existence, from Proposition
+  X:7.2(2), for every module with a finite filtration by shifted simples in any order.
 * **The bound** (`DGCat.SortedFiltration.of_cohGE`). If the values of `M` on the simples are
   in `δ ≥ n`, a sorted filtration of `M` has all its degrees at least `n`. The proof is the
   usual one: the factor of lowest degree `e` maps to `M`, the cone has values on the simples
