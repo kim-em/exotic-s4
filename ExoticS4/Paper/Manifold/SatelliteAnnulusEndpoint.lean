@@ -772,6 +772,23 @@ private theorem toBar_mem_patch_of_signedProduct {x : Block} (hx : signedProduct
   change normal x ∈ Ioo (-(1/4)) (1/4) ∧ height x ∈ Ioo 0 1 at hx
   exact (toBar_mem_patch_iff p hp x).mpr ⟨hx.1, ⟨by linarith [hx.2.1], by linarith [hx.2.2]⟩⟩
 
+/-- All native points strictly inside the two endpoint coordinate bounds lie in the actual chart. -/
+theorem mem_chart_of_bounds (upper : Bool) (x : Block) (hs : |normal x| < 1 / 4)
+    (ht : |if upper then 1 - height x else height x| < 1 / 4) :
+    toBar p hp x ∈ (chart p hp upper).source := by
+  have hn := abs_lt.mp hs
+  have hv := abs_lt.mp ht
+  have hb : x ∈ (nativeChart p hp).source := (toBar_mem_patch_iff p hp x).mpr ⟨hn, by
+    cases upper <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hv <;>
+      exact ⟨by linarith [hv.1,hv.2], by linarith [hv.1,hv.2]⟩⟩
+  refine ⟨(nativeChart p hp).map_source hb, ?_⟩
+  change (nativeChart p hp).symm ((nativeChart p hp) x) ∈ (modelChart upper).source
+  rw [(nativeChart p hp).left_inv hb]
+  change |(signed upper (modelMap upper x)).1| < _ ∧ |reflect upper (signed upper (modelMap upper x)).2| < _
+  have he : signed upper (modelMap upper x) = (normal x,height x) := (plane upper).symm_apply_apply _
+  rw [he]
+  exact ⟨hs,ht⟩
+
 theorem interiorRegion_subset_range : interiorRegion ⊆ range signedProduct :=
   fun q hq ↦ ⟨interiorBlock q hq,rfl⟩
 
