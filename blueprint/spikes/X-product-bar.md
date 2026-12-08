@@ -19,8 +19,8 @@ matters. Summary:
    and everything below it now assume `MatchedPinData.AffineRigid` only.
 3. Rigidity on the affine line holds at a very general matched point of `X_prod`. Proved
    in Lean (`ProductBar.externalAffineRigid`) under the hypothesis `AffineGeneric`, which
-   consists of countably many closed conditions; that they can be satisfied is argued
-   below, not in Lean.
+   consists of countably many closed conditions, and with no hypotheses at an explicit
+   matched rational point where the first form fails (`ProductBar.rigidity_forms_differ`).
 4. Hence `X_prod` does not test the use of rigidity in Theorem 5.A, and no step of
    X 2044–2252 was found to fail on it. Unless a later section uses the knots in a way not
    found here, the one-colour argument of the paper applies to `X_prod`. Whether `X_prod`
@@ -216,10 +216,30 @@ follow from `tr_mem_of_free_pair`. `ProductBar.affineRigid` is the statement for
 
 `AffineGeneric ρ` says: `tr ρ₀(a) ≠ 0`; every point of the bar `03` surface over the
 squared traces of `ρ₀` is very general; and the squared traces of `ρ₁` are a very general
-point of each `Σ_c` containing them with `c = ± tr ρ₀(b)`. Not in Lean: that such
-representations exist. Each condition is the vanishing of a nonconstant function on an
-irreducible surface (a coordinate composed with an automorphism), so the conditions hold
-at a very general point over an uncountable field.
+point of each `Σ_c` containing them with `c = ± tr ρ₀(b)`. Each condition is the vanishing
+of a nonconstant function on an irreducible surface (a coordinate composed with an
+automorphism), so the conditions hold at a very general point over an uncountable field.
+
+They also hold on an explicit region over any ordered field
+(`ExoticS4/Spikes/FrickeFuchsian.lean`). If `x, y, z > 2` and `c = κ(x, y, z) < −2`, the
+Vieta partner `z′ = xy − z` satisfies `(z − 2)(z′ − 2) = (x − y)² + 2 − c > 0`, so all
+coordinates stay above `2`, squared traces stay above `4`, and `2 + c < 0`
+(`Fuchsian.veryGeneral`). On the bar `03` surface the region is `x < −2`, `|y|, |z| > 2`:
+`(x + 2)(x′ + 2) = (y + z)² + 4` and `(y ∓ 2)(y′ ∓ 2) = (x ∓ z)² + 2 − x`
+(`SelfPoint.Fuchsian.veryGeneral`). These are the holonomies of hyperbolic one-holed
+tori. `affineGeneric_of_fuchsian` turns the inequalities into `AffineGeneric`.
+
+`ProductBar.rigidity_forms_differ` (`ExoticS4/Spikes/ProductBarFuchsian.lean`) is the
+resulting statement with no hypotheses. At the polygon-matched rational representations
+
+```
+bar 03:  a ↦ [−9/4, 13/5; 1, −8/5],   b ↦ diag(−2, −1/2)
+bar 12:  a ↦ diag(2, 1/2),            b ↦ [5, 2; 1, 3/5]
+bar 45:  a ↦ diag(2, 1/2),            b ↦ [3/20, −8/5; 1, −4]
+```
+
+with polygon traces `(x, y, X, Y) = (−77/20, −5/2, 5/2, 28/5)`, rigidity on open subsets
+of the line fails and rigidity on the whole affine line holds.
 
 The pole-exclusion chain itself (`external_integral_series`) still takes marked knot bar
 presentations `KnotBarPresentation` as an argument, through the realization of points of
@@ -302,9 +322,9 @@ argument, the knots are unnecessary. Neither is established here.
 ## 8. Formalization targets made ready
 
 1. Done: `AffineRigid` for the product bars under `AffineGeneric`
-   (`ProductBar.externalAffineRigid`). Remaining: representations satisfying
-   `AffineGeneric` exist; the realization step of the pole-exclusion chain for bars with
-   one vertex.
+   (`ProductBar.externalAffineRigid`), and at an explicit matched rational point
+   (`ProductBar.rigidity_forms_differ`). Remaining: the realization step of the
+   pole-exclusion chain for bars with one vertex.
 2. A `MatchedPinData` instance on `ProductBar.barGroups`, giving a concrete model on
    which `external_integral_series` applies with no knot input.
 3. Done: `SignedStringAt.regular` is derived from `external_integral_series` (Section 3).
