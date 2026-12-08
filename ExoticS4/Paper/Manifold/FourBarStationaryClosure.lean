@@ -81,25 +81,42 @@ theorem disjoint_barFortyFive_barZeroThree :
   · rw [barZeroThreeMarkedSeamPair_inr] at hp
     exact disjoint_left.mp disjoint_seamThree_barFortyFive ⟨_,hp⟩ h45
 
+/-- Changing the parametrization of the last seam pair preserves the
+four-bar Hausdorff conclusion as soon as the core footprint and closed
+height truncations are retained. The final attaching map is its lift
+through the open inclusion of the core in the three-bar space. -/
+theorem t2Space_of_final_region (H J : KnotBarPiece) (a b c d i j : Fin 2 → ℤ)
+    (S : SeamPair OSpace) (T : SeamPair (CableHandleAttachment.Space H roundedProductBarPiece a b c d
+      CableBar.taperedEndCollars)) (hS : S.HasClosedTruncations)
+    (hregion : S.chart.target = barZeroThreeMarkedSeamPair.chart.target)
+    (hlift : OpenGlue.graph (BarAttachment.attachment T J i j) =
+      Prod.map (CableHandleAttachment.coreMap H roundedProductBarPiece a b c d CableBar.taperedEndCollars)
+        (id : J.Bar → J.Bar) '' OpenGlue.graph (BarAttachment.attachment S J i j))
+    (hH : H.space.IsClosedRays) (hJ : J.space.IsClosedRays) :
+    T2Space (BarAttachment.Space T J i j) := by
+  let _ : T2Space (BarAttachment.Space S J i j) :=
+    t2Space_of_closedTruncations _ hS J hJ i j
+  let _ := barTwelveSpace_t2Space H hH a b
+  let _ := barFortyFiveSpace_t2Space roundedProductBarPiece
+    (fun r _ ↦ roundedEnd_isClosed_ray r) c d
+  have hj := BarAttachment.isClosed_graph_of_t2Space S J i j
+  obtain ⟨K,hs,hcover⟩ := exists_isCompact_barTwelve_barZeroThree
+  apply t2Space_of_closed_final_graph H J a b c d i j T _ hH hj hlift
+  · apply isClosed_mixed_of_compact _ _ (BarAttachment.isClosed_graph_of_t2Space _ H a b) hj hs
+    simpa only [BarAttachment.attachment_source,hregion] using hcover
+  · apply isClosed_mixed_of_compact _ _
+      (BarAttachment.isClosed_graph_of_t2Space _ roundedProductBarPiece c d) hj isCompact_empty
+    rw [BarAttachment.attachment_source, BarAttachment.attachment_source,hregion]
+    exact Eq.subset (Set.disjoint_iff_inter_eq_empty.mp disjoint_barFortyFive_barZeroThree)
+  · exact KnotBar.barZeroThreeCable_isClosed_of_target S J i j hregion hj
+
 /-- The actual four-bar space is Hausdorff whenever the two knot bars'
 outward rays are closed. -/
 theorem t2Space_of_closedRays (H J : KnotBarPiece) (a b c d i j : Fin 2 → ℤ)
     (hH : H.space.IsClosedRays) (hJ : J.space.IsClosedRays) :
-    T2Space (Space H J a b c d i j) := by
-  let _ : T2Space (BarAttachment.Space barZeroThreeMarkedSeamPair J i j) :=
-    t2Space_of_closedTruncations _ barZeroThreeMarkedSeamPair_hasClosedTruncations J hJ i j
-  let _ := barTwelveSpace_t2Space H hH a b
-  let _ := barFortyFiveSpace_t2Space roundedProductBarPiece
-    (fun r _ ↦ roundedEnd_isClosed_ray r) c d
-  have hj := BarAttachment.isClosed_graph_of_t2Space barZeroThreeMarkedSeamPair J i j
-  obtain ⟨S,hs,hcover⟩ := exists_isCompact_barTwelve_barZeroThree
-  apply t2Space_of_closed_handle_relations H J a b c d i j hH hJ
-  · apply isClosed_mixed_of_compact _ _ (BarAttachment.isClosed_graph_of_t2Space _ H a b) hj hs
-    simpa only [BarAttachment.attachment_source] using hcover
-  · apply isClosed_mixed_of_compact _ _
-      (BarAttachment.isClosed_graph_of_t2Space _ roundedProductBarPiece c d) hj isCompact_empty
-    rw [BarAttachment.attachment_source, BarAttachment.attachment_source]
-    exact Eq.subset (Set.disjoint_iff_inter_eq_empty.mp disjoint_barFortyFive_barZeroThree)
+    T2Space (Space H J a b c d i j) :=
+  t2Space_of_final_region H J a b c d i j barZeroThreeMarkedSeamPair _ barZeroThreeMarkedSeamPair_hasClosedTruncations
+    rfl (graph_eq_core_image H J a b c d i j) hH hJ
 
 end
 
