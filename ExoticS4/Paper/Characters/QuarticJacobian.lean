@@ -184,6 +184,7 @@ theorem finrank_jacobianFunctionField (f : BinaryQuartic K) :
 
 variable {f : BinaryQuartic K} [Fact (Irreducible (equation f))]
 
+/-- Polynomials in the base coordinate as functions on the quartic cover. -/
 noncomputable def polynomialToCover (f : BinaryQuartic K) :
     K[X] →ₐ[K] FunctionField f :=
   (IsScalarTower.toAlgHom K (RatFunc K) (FunctionField f)).comp
@@ -216,10 +217,14 @@ theorem jacobianY_sq (hf : f.disc ≠ 0) :
   simpa only [jacobianY, jacobianCubic, map_sub, map_pow, map_mul, aeval_X, aeval_C,
     map_ofNat] using covariant_point (polynomialToCover f) f hw hroot
 
+/-- The rational function field on the first Weierstrass coordinate, which is transcendental
+(X 1257–1259). -/
 noncomputable def jacobianXEquiv (hf : f.disc ≠ 0) :
     RatFunc K ≃ₐ[K] K⟮jacobianX f⟯ :=
   RatFunc.algEquivOfTranscendental (jacobianX f) (jacobianX_transcendental hf)
 
+/-- Rational functions of the first Weierstrass coordinate as functions on the quartic cover
+(X 1257–1259). -/
 noncomputable def jacobianXHom (hf : f.disc ≠ 0) :
     RatFunc K →ₐ[K] FunctionField f :=
   ((IsScalarTower.toAlgHom K (RatFunc K) (FunctionField f)).comp

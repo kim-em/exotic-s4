@@ -23,15 +23,20 @@ open ExoticS4.Certificate hiding X
 
 variable {k : Type*} [Field k]
 
+/-- The numerator of the conic coordinate `i` after clearing the pole at `T = 0`
+(X 1229–1233). -/
 noncomputable def conicNumerator (q h : k) (i : Fin 2) : k[X] :=
   C (![x₀ q h, y₀ q h] i) * X + C ((M q)⁻¹ i 0) * X ^ 2 + C ((M q)⁻¹ i 1 * b q h)
 
+/-- The cleared numerator of `x² - 4` on the first conic (X 1229–1233). -/
 noncomputable def conicANumerator (q h : k) : k[X] :=
   conicNumerator q h 0 ^ 2 - 4 * X ^ 2
 
+/-- The cleared numerator of the second conic factor (X 1229–1233). -/
 noncomputable def conicBNumerator (q Q h H' : k) : k[X] :=
   C H'⁻¹ * (conicNumerator q h 1 - 2 * X) - C (tr Q ^ 2 - 4) * X
 
+/-- The cleared numerator of the middle coefficient of the quartic (X 1229–1233). -/
 noncomputable def middleNumerator (q Q h H' : k) : k[X] :=
   C (2 * α Q * β Q) * conicANumerator q h * conicBNumerator q Q h H' -
     4 * X * conicANumerator q h - 8 * X ^ 3

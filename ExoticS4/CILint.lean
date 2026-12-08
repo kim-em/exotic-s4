@@ -1381,6 +1381,7 @@ import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 import ExoticS4.Paper.Characters.DoubleTwistSpecialization
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.ExternalIntegrality
 import ExoticS4.Paper.Characters.ExternalPoles
 import ExoticS4.Paper.Characters.FilledKnotFamily
 import ExoticS4.Paper.Characters.FiniteExternal

@@ -144,7 +144,7 @@ theorem PinSeriesReading.mem_of_neg {pin : MatchedPinData k B} (rigid : pin.Affi
     D.point_generator D.low D.top D.element
   apply D.ker_le
   rw [RingHom.mem_ker, D.reads, ← hv]
-  exact (PowerSeries.coeff_coe _ n).trans (if_pos hn)
+  exact (PowerSeries.coeff_coe _ n).trans (ite_eq_left hn)
 
 
 end ExoticS4.Characters.MatchedCoordinateRing

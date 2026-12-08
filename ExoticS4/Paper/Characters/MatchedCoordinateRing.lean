@@ -27,9 +27,11 @@ variable (B : BarGroups) (R : Type) [CommRing R]
 /-- Polynomial coordinates for the four entries of each word on each bar. -/
 abbrev PolynomialRing := MvPolynomial ((Σ i, B.H i) × Fin 2 × Fin 2) R
 
+/-- The matrix of coordinate functions of a word on a bar. -/
 noncomputable def genericMatrix (i) (g : B.H i) : Mat (PolynomialRing B R) :=
   Matrix.of (fun a b => MvPolynomial.X (⟨i, g⟩, a, b))
 
+/-- The squared trace of the coordinate matrix of a word. -/
 noncomputable def traceSquare (i) (g : B.H i) : PolynomialRing B R :=
   (genericMatrix B R i g).trace ^ 2
 
@@ -59,6 +61,7 @@ local notation "q" => Ideal.Quotient.mk (equations B R)
 theorem equation_eq {x y} (h : Equation B R x y) : q x = q y :=
   (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mpr (Ideal.subset_span ⟨x, y, h, rfl⟩)
 
+/-- The coordinate matrix of a word in the coordinate ring. -/
 noncomputable def wordMatrix (i) (g : B.H i) : Mat (CoordinateRing B R) :=
   (q).mapMatrix (genericMatrix B R i g)
 
