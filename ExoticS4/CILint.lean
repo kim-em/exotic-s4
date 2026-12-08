@@ -1818,6 +1818,7 @@ import ExoticS4.Paper.Manifold.SatelliteCanonicalSelfLegs
 import ExoticS4.Paper.Manifold.SatelliteCompactBarPresentation
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionCoverMarking
+import ExoticS4.Paper.Manifold.SatelliteCompanionCoverWords
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteCompanionSeam
 import ExoticS4.Paper.Manifold.SatelliteContourPieces
