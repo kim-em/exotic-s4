@@ -14,7 +14,7 @@ straight families in leg collars and at most one bare exceptional core per cable
 `H(D(l))` lies in `δ ≥ 0` for regular and straight framings. If some such cable region
 contains one exceptional core, `D(l)` vanishes regardless of its framing."
 
-Its proof ends (X 6918–6922): "In every contributing block the projection of the elementary
+Its proof ends (X 6919–6922): "In every contributing block the projection of the elementary
 link is a retract of a finite sum of vacua with combined shift zero. Its Hom from the vacuum
 is therefore a retract of a sum of shifted free modules. Tensoring with `N` gives the claimed
 support and vanishing." This file proves the last sentence.
@@ -50,7 +50,7 @@ theorem barTensor_shiftedYoneda_cohGE {T : R.RightModule} (hT : T.CohGE 0) (c : 
 def ShiftedFree (pt : R.Obj) (n : ℤ) (M : R.LeftModule) : Prop :=
   ∃ a b : ℤ, n ≤ a + b ∧ M = (R.yoneda pt).bishift a b
 
-/-- **The elementary terms of Lemma X:11.3(1)** (X 6918–6921): "Its Hom from the vacuum is
+/-- **The elementary terms of Lemma X:11.3(1)** (X 6919–6921): "Its Hom from the vacuum is
 therefore a retract of a sum of shifted free modules." The module `M` is a retract, up to
 objectwise quasi-isomorphism, of a module `F` built by finitely many cones and extensions
 from acyclic modules and the shifted free modules `Hom(pt, -)⟨a, b⟩` with `a + b ≥ n`. -/

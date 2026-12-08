@@ -85,7 +85,7 @@ The three sections of the paper:
   `DGCat.SortedFiltration.series_cone_vacuumHom`.
 * Lemma X:11.3(1) is derived in `PageEstimate/ElementaryBound.lean` from its last step: the
   elementary terms of the passes are retracts of modules built from shifted free modules
-  (`FreeRetract`, X 6918–6922).
+  (`FreeRetract`, X 6919–6922).
 
 `SupportInputs.intersectionSupport` assembles the three, and `PageTestModel.ofSupportInputs`
 is the resulting `PageTestModel`.
@@ -779,7 +779,7 @@ structure SupportInputs where
   elementary terms of Lemma X:11.3(1) with their shifts (X 7334–7338) and, when the other
   page carries a pass too, the elementary outputs with that pass (X 7456–7468). An
   elementary term of shift `δ ≥ n` is a retract of a module built from the shifted free
-  modules `Hom(pt, -)⟨a, b⟩`, `a + b ≥ n` (`FreeRetract`, X 6918–6921); one that contains an
+  modules `Hom(pt, -)⟨a, b⟩`, `a + b ≥ n` (`FreeRetract`, X 6919–6921); one that contains an
   exceptional core is acyclic. -/
   pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → ∀ a : l.Relift,
     ∃ a' : l.Relift, PassTable G (twoPassBase G T (FreeRetract pt)) 0 (G.test a.val)
