@@ -1576,6 +1576,14 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.ThreeCuffComplex
 import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
+import ExoticS4.Paper.Heart.FinalInputs
+import ExoticS4.Paper.Heart.FirstPage
+import ExoticS4.Paper.Heart.PageInputs
+import ExoticS4.Paper.Heart.Placement
+import ExoticS4.Paper.Heart.Statement
+import ExoticS4.Paper.Heart.ThroughState
+import ExoticS4.Paper.Heart.ThroughStateCube
+import ExoticS4.Paper.Heart.UnitClassZigzag
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
 import ExoticS4.Paper.Manifold.AEndDiskTransport
@@ -2092,6 +2100,7 @@ import ExoticS4.Paper.PageEstimate.ResidueModule
 import ExoticS4.Paper.PageEstimate.ResidueTest
 import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
+import ExoticS4.Paper.PageEstimate.SupportDerivation
 import ExoticS4.Paper.PageEstimate.SurfaceFrobenius
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport

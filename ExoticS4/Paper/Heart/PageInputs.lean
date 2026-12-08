@@ -32,8 +32,8 @@ the end of the proof of Theorem X:1.2, the fields of `FinalSewingTests`).
 
 `testBound_of_supportInputs` replaces `pageTests.geometry` by the statements of Sections
 11.2–11.6 named in `PageEstimate/SupportDerivation.lean` (`PageCalculation.SupportInputs`),
-among them `DGCat.ExactStacking` for the reflected page model: this is where the page
-estimate uses `Heart/Statement.lean`. It is stated for a source `R3o` that is nonpositive
+among them `DGCat.ExactStacking` for the category of the four-holed page: this is where the
+page estimate uses `Heart/Statement.lean`. It is stated for a source `R3o` that is nonpositive
 on chains. For a source with cohomology in `h ≤ 0` the same inputs are needed over the
 nonpositive model (`PageTestModel.relative_bound_of_hom_upper`).
 -/

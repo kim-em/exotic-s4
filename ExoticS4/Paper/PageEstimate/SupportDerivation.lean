@@ -39,12 +39,21 @@ The three sections of the paper:
   is the map `f : l⟨2, -2⟩ → l` of the four half twists (X 7305–7310) with the reduction of
   its cone to elementary terms of total shift at least one (X 7334–7476), and Lemma
   X:11.3(1) for the elementary terms.
+* `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
+  removes a regular fiber (X 7121–7135), used for the closures of Section X:11.5. The
+  perverse bound on the cone of the map of Lemma X:11.4 is proved from
+  `DGCat.SimpleLabels`. The remaining hypotheses are the lower bound of `X(V^{⊗n})`
+  (X 7111–7121, which contains the estimate for the auxiliary slope `Z`), the map of Lemma
+  X:11.4, the start of the induction and the two filtrations.
 * `CrossingStep`, `CrossingStep.transfer`: **Section X:11.6**, field `large`. The two maps
   to and from the through states are maps in the page category between a stack and a simple,
-  and between two stacks. The perverse bounds on their fibers are proved from
-  `DGCat.ExactStacking` (`Heart/ThroughState.lean`). The remaining hypotheses are the maps
-  themselves (Lemma X:11.4 for the positive stack), the isotopy between the two stacks, the
-  three regradings, and `HasCompositionSeries`: a fiber with maps to the simples in `δ ≥ n`
+  and between two stacks. The page category is a separate dg category `P` with a placement
+  functor to the reflected model of the exterior: Propositions X:7.2 and X:7.3 are statements
+  about `P`, and the tests are those of the placements. The perverse bounds on the fibers
+  of the two maps are proved from `DGCat.ExactStacking` (`Heart/ThroughState.lean`). The
+  remaining hypotheses are the placement, the maps themselves (Lemma X:11.4 for the positive
+  stack), the isotopy between the two stacks, the three regradings, and
+  `HasCompositionSeries`: a fiber with maps to the simples in `δ ≥ n`
   is built from the tests of labels of smaller intersection with shifts at least `n`
   ("By finite perverse truncations and composition series", X 7574–7575; the finite length
   of the heart, X 4202–4203, and the widths of the factors, X 6984, 7564–7565).
@@ -89,6 +98,8 @@ inductive Series (base : ℤ → C.LeftModule → Prop) : ℤ → C.LeftModule �
   | cone {n : ℤ} {L L' : C.LeftModule} (φ : L.Hom L') (hL : Series base (n + 1) L)
       (hL' : Series base n L') : Series base n (LeftModule.cone φ)
   | suspend {n : ℤ} {M : C.LeftModule} (h : Series base n M) : Series base (n - 1) M.suspend
+  | fiber {n : ℤ} {L L' : C.LeftModule} (φ : L.Hom L') (hL' : Series base n L')
+      (hc : Series base (n - 1) (LeftModule.cone φ)) : Series base n L
   | quasiIso {n : ℤ} {M M' : C.LeftModule} (φ : M.Hom M') (hφ : ∀ c, (φ.app c).QuasiIso)
       (h : Series base n M) : Series base n M'
   | quasiIso' {n : ℤ} {M M' : C.LeftModule} (φ : M.Hom M') (hφ : ∀ c, (φ.app c).QuasiIso)
@@ -109,6 +120,15 @@ theorem Series.cohGE {base : ℤ → C.LeftModule → Prop} (T : C.RightModule)
     refine GComplex.CohGE.of_surjective _ ((barTensorSuspend T M).quasiIso_of_bijective
       (barTensorSuspend_bijective T M)).2 ((GComplex.shift_cohGE_iff _ (n - 1)).2 ?_)
     rwa [sub_add_cancel]
+  | fiber φ _ _ ihL' ihc =>
+    intro m hm
+    refine iSup_eq_bot.mpr fun h => ?_
+    rw [eq_bot_iff]
+    intro ξ hξ
+    have hz := (barMap T φ).mapH_mem_Hdeg hξ
+    rw [ihL'.Hdeg_eq_bot (by omega), Submodule.mem_bot] at hz
+    exact (Submodule.mem_bot k).2
+      (barMap_mapH_eq_zero_of_cone_Hdeg T φ (ihc.Hdeg_eq_bot (by omega)) hξ hz)
   | quasiIso φ hφ _ ih => exact GComplex.CohGE.of_surjective _ (barMap_quasiIso T φ hφ).2 ih
   | quasiIso' φ hφ _ ih => exact GComplex.CohGE.of_injective _ (barMap_quasiIso T φ hφ).1 ih
 
@@ -262,25 +282,95 @@ theorem SmallerFactor.cohGE {l : G.Label}
 
 variable (G)
 
-/-- **Composition series** (X 4202–4203, 6984, 7564–7565, 7574–7575). For a closed map
-`u : X → Y` of bidegree `(0, 0)` of the reflected page model: if the fiber of `u` has maps to
-the simples in `δ ≥ n`, the cone of the induced map of tests is built from the base modules
-with shifts at least `n`. This is the finite length of the heart of Proposition X:7.3
-together with the statement of Lemma X:11.4 and Section X:11.6 that the factors have smaller
-intersection. -/
-def HasCompositionSeries {ι : Type} (L : ι → G.C.Obj) (base : ℤ → R.LeftModule → Prop)
-    {X Y : G.C.Obj} (u : (G.C.Hom X Y).V) (hu : (G.C.Hom X Y).d u = 0)
-    (hdeg : u ∈ (G.C.Hom X Y).deg 0 0) (n : ℤ) : Prop :=
-  (∀ μ, ((LeftModule.cone ((G.C.yoneda X).ofElement Y u hu hdeg)).obj (L μ)).CohGE n) →
-    Series base n (LeftModule.cone (vacuumHomMap G.vacuum u hu hdeg))
+/-- The map of tests induced by a closed map `u : X → Y` of bidegree `(0, 0)` of a category
+`P` placed in the reflected model by `place` (the page category, placed with the fixed
+generator on the other page and a lift, X 7568–7572; or the category of a tube, placed in
+the lifted exterior, X 7093–7094). -/
+def placedMap {P : DGCat k} (place : P.DGFunctor G.C) {X Y : P.Obj} (u : (P.Hom X Y).V)
+    (hu : (P.Hom X Y).d u = 0) (hdeg : u ∈ (P.Hom X Y).deg 0 0) :
+    (vacuumHom G.vacuum (place.obj Y)).Hom (vacuumHom G.vacuum (place.obj X)) :=
+  vacuumHomMap G.vacuum ((place.map X Y).f u) ((place.map X Y).map_closed hu)
+    ((place.map X Y).map_mem_deg hdeg)
 
-variable (T)
+/-- **Composition series** (X 4202–4203, 6984, 7564–7565, 7574–7575). For a closed map
+`u : X → Y` of bidegree `(0, 0)` of the page category `P`: if the fiber of `u` has maps to the
+simples of `P` in `δ ≥ n`, the cone of the induced map of tests of the placements is built
+from the base modules with shifts at least `n`. This is the finite length of the heart of
+Proposition X:7.3, the statement of Lemma X:11.4 and Section X:11.6 that the factors have
+smaller intersection, and exactness of the placement followed by the test. -/
+def HasCompositionSeries {P : DGCat k} (place : P.DGFunctor G.C) {ι : Type} (L : ι → P.Obj)
+    (base : ℤ → R.LeftModule → Prop) {X Y : P.Obj} (u : (P.Hom X Y).V)
+    (hu : (P.Hom X Y).d u = 0) (hdeg : u ∈ (P.Hom X Y).deg 0 0) (n : ℤ) : Prop :=
+  (∀ μ, ((LeftModule.cone ((P.yoneda X).ofElement Y u hu hdeg)).obj (L μ)).CohGE n) →
+    Series base n (LeftModule.cone (placedMap G place u hu hdeg))
+
+/-- **Removing a regular fiber** (Lemma X:11.5, X 7121–7135). `A` is the category of the
+tube, reflected, with its simples `L`, and `place` its placement in the lifted exterior with
+everything else fixed. `simple n` is the simple `L(n)` on the longitude parallels and
+`power n` is `X(V^{⊗n})⟨-b⟩`, the full power surrounded by a regular fiber, with
+`δ(b) = -1`. -/
+structure TubeReduction {A : DGCat k} (place : A.DGFunctor G.C) {ι : Type} (L : ι → A.Obj)
+    (base : ℤ → R.LeftModule → Prop) where
+  /-- The simple of highest weight `n`. -/
+  simple : ℕ → ι
+  /-- The full power of width `n` surrounded by a regular fiber, shifted by `-b`. -/
+  power : ℕ → A.Obj
+  /-- "In particular `X(V^{⊗n})` has lower bound `-1`" (X 7120–7121), after the shift. -/
+  power_bound : ∀ n μ, (A.Hom (power n) (L μ)).CohGE 0
+  /-- The map `L(n + 2)⟨b⟩ → X(V^{⊗n})` of Lemma X:11.4 (X 7126–7128), reflected. -/
+  proj : ∀ n, (A.Hom (power n) (L (simple (n + 2)))).V
+  proj_closed : ∀ n, (A.Hom (power n) (L (simple (n + 2)))).d (proj n) = 0
+  proj_deg : ∀ n, proj n ∈ (A.Hom (power n) (L (simple (n + 2)))).deg 0 0
+  proj_ne : ∀ n, (A.Hom (power n) (L (simple (n + 2)))).cls (proj n) (proj_closed n) ≠ 0
+  /-- "The empty input and one strand start this induction." (X 7135.) -/
+  start_zero : Series base 0 (vacuumHom G.vacuum (place.obj (L (simple 0))))
+  start_one : Series base 0 (vacuumHom G.vacuum (place.obj (L (simple 1))))
+  /-- "The other term, `X(V^{⊗n})⟨-b⟩`, has an outer regular fiber and shift `+1` in `δ`"
+  (X 7131–7132): it is built with shifts at least one once the simples of width at most `n`
+  are built. -/
+  power_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
+    Series base 1 (vacuumHom G.vacuum (place.obj (power n)))
+  /-- The factors of the cone have "widths at most `n`" (X 7129): once the simples of width at
+  most `n` are built, the composition series of the cone is built from them. -/
+  factor_series : ∀ n, (∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (simple m))))) →
+    HasCompositionSeries G place L base (proj n) (proj_closed n) (proj_deg n) 0
+
+variable {G}
+
+/-- **Lemma X:11.5, the induction on width** (X 7129–7135): "We can therefore induct on width,
+applying the construction to the smaller simples on the first side and to the inner power of
+width `n` on the second." Every simple of the tube is built from the base modules with
+shifts at least zero. Proposition X:7.2(2) gives the perverse bound on the cone
+(`DGCat.SimpleLabels.cone_to_simple_cohGE`). -/
+theorem TubeReduction.series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type} {L : ι → A.Obj}
+    {base : ℤ → R.LeftModule → Prop} (S : A.SimpleLabels L) (D : TubeReduction G place L base)
+    (n : ℕ) : Series base 0 (vacuumHom G.vacuum (place.obj (L (D.simple n)))) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => exact D.start_zero
+    | 1, _ => exact D.start_one
+    | n + 2, ih =>
+      have hm : ∀ m ≤ n, Series base 0 (vacuumHom G.vacuum (place.obj (L (D.simple m)))) :=
+        fun m hm => ih m (by omega)
+      exact Series.fiber (placedMap G place (D.proj n) (D.proj_closed n) (D.proj_deg n))
+        (Series.mono (show (0 : ℤ) ≤ 1 by omega) (D.power_series n hm))
+        (Series.mono (show (0 : ℤ) - 1 ≤ 0 by omega) (D.factor_series n hm
+          (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
+            (D.proj_ne n))))
+
+variable (G T)
 
 /-- **One comparison of Section X:11.6** (X 7556–7586), for a lift `a` of the label and a
-threshold `N`. All objects are in the reflected page model, so a map of links `x → y` is an
-element of `Hom(y, x)`. -/
-structure CrossingStep {ι γ : Type} (L : ι → G.C.Obj) (stack : γ → ι → G.C.Obj)
+threshold `N`. `P` is the category of the page, reflected, so a map of page links `x → y` is
+an element of `Hom(y, x)`, with its simples `L` and its stacks. -/
+structure CrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj) (stack : γ → ι → P.Obj)
     (l target : G.Label) (a : l.Relift) (N : ℤ) where
+  /-- The placement of the page in the mapping torus, paired with the fixed generator on the
+  other page, at the lift transported from `a` (X 7568–7572): "Pair the two maps with the
+  fixed other page and apply `D`. For any lift of the original placement, translate the first
+  presentation to give that lift and transport it along the isotopy." -/
+  place : P.DGFunctor G.C
   /-- Half the number of crossings of the positive stack (X 7517–7520). -/
   d : ℤ
   /-- Half the number of crossings of the negative stack (X 7537–7538). -/
@@ -294,45 +384,48 @@ structure CrossingStep {ι γ : Type} (L : ι → G.C.Obj) (stack : γ → ι �
   /-- The positive stack `S` is `stack gPos μPos`. -/
   μPos : ι
   /-- The map `g⟨d, -d⟩ → S` of Lemma X:11.4 (X 7556–7558), reflected. -/
-  proj : (G.C.Hom (stack gPos μPos) (L ν)).V
-  proj_closed : (G.C.Hom (stack gPos μPos) (L ν)).d proj = 0
-  proj_deg : proj ∈ (G.C.Hom (stack gPos μPos) (L ν)).deg 0 0
-  proj_ne : (G.C.Hom (stack gPos μPos) (L ν)).cls proj proj_closed ≠ 0
-  /-- The test of `g⟨d, -d⟩` is the test of the lift `a`, shifted. -/
-  source : TestedShift T (G.test a.val) (vacuumHom G.vacuum (L ν)) d (-d)
+  proj : (P.Hom (stack gPos μPos) (L ν)).V
+  proj_closed : (P.Hom (stack gPos μPos) (L ν)).d proj = 0
+  proj_deg : proj ∈ (P.Hom (stack gPos μPos) (L ν)).deg 0 0
+  proj_ne : (P.Hom (stack gPos μPos) (L ν)).cls proj proj_closed ≠ 0
+  /-- The test of the placement of `g⟨d, -d⟩` is the test of the lift `a`, shifted. -/
+  source : TestedShift T (G.test a.val) (vacuumHom G.vacuum (place.obj (L ν))) d (-d)
   /-- "The cone has nonnegative perverse degrees and only factors of smaller width"
   (X 7558–7559). -/
-  proj_series : HasCompositionSeries G L (SmallerFactor G T l) proj proj_closed proj_deg 0
+  proj_series : HasCompositionSeries G place L (SmallerFactor G T l) proj proj_closed proj_deg 0
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
   gNeg : γ
   /-- The negative stack `S'` is `stack gNeg μNeg`. -/
   μNeg : ι
   /-- "Their placements in the mapping torus are isotopic with page framing" (X 7543–7544). -/
-  isotopy : TestedShift T (vacuumHom G.vacuum (stack gPos μPos))
-    (vacuumHom G.vacuum (stack gNeg μNeg)) 0 0
+  isotopy : TestedShift T (vacuumHom G.vacuum (place.obj (stack gPos μPos)))
+    (vacuumHom G.vacuum (place.obj (stack gNeg μNeg))) 0 0
   /-- The full through object `g'⟨-d', d'⟩` is `stack gThr μThr`. -/
   gThr : γ
   /-- The full through object `g'⟨-d', d'⟩` is `stack gThr μThr`. -/
   μThr : ι
   /-- "Project the negative stack to its full through object" (X 7560–7561), reflected. -/
-  incl : (G.C.Hom (stack gThr μThr) (stack gNeg μNeg)).V
-  incl_closed : (G.C.Hom (stack gThr μThr) (stack gNeg μNeg)).d incl = 0
-  incl_deg : incl ∈ (G.C.Hom (stack gThr μThr) (stack gNeg μNeg)).deg 0 0
+  incl : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).V
+  incl_closed : (P.Hom (stack gThr μThr) (stack gNeg μNeg)).d incl = 0
+  incl_deg : incl ∈ (P.Hom (stack gThr μThr) (stack gNeg μNeg)).deg 0 0
   /-- "The switched cube filters this fiber by shifts of smaller-intersection states, so both
   cohomologies have only smaller-intersection factors." (X 7563–7565.) -/
-  incl_series : HasCompositionSeries G L (SmallerFactor G T l) incl incl_closed incl_deg (-1)
+  incl_series :
+    HasCompositionSeries G place L (SmallerFactor G T l) incl incl_closed incl_deg (-1)
   /-- The lift of the fixed target (X 7570–7572). -/
   tgt : target.Relift
   /-- The test of the target is the test of `g'⟨-d', d'⟩`, shifted back. -/
-  through : TestedShift T (vacuumHom G.vacuum (stack gThr μThr)) (G.test tgt.val) d' (-d')
+  through :
+    TestedShift T (vacuumHom G.vacuum (place.obj (stack gThr μThr))) (G.test tgt.val) d' (-d')
 
 variable {G T}
 
 /-- **The two long exact sequences and the isotopy** (X 7576–7583): for `h + q < 0`,
 `H^{h,q} D(g) ↪ H^{h+d,q-d} D(S) ≃ H^{h+d,q-d} D(S') ↪ H^{h+d+d',q-d-d'} D(g')`. The bounds on
 the two tested cones come from `DGCat.ExactStacking` and the induction hypothesis. -/
-theorem CrossingStep.transfer {ι γ : Type} {L : ι → G.C.Obj} {stack : γ → ι → G.C.Obj}
-    (E : G.C.ExactStacking L stack) {l target : G.Label} {a : l.Relift} {N : ℤ}
+theorem CrossingStep.transfer {P : DGCat k} {ι γ : Type} {L : ι → P.Obj}
+    {stack : γ → ι → P.Obj} (E : P.ExactStacking L stack) {l target : G.Label} {a : l.Relift}
+    {N : ℤ}
     (c : CrossingStep G T L stack l target a N)
     (ih : ∀ n M, SmallerFactor G T l n M → (barTensor T M).CohGE n) {h q : ℤ}
     (hn : h + q < 0) (hne : (barTensor T (G.test a.val)).Hdeg h q ≠ ⊥) :
@@ -364,16 +457,18 @@ structure SupportInputs where
   elementary_bound : ∀ n M, elementary n M → (barTensor T M).CohGE n
   /-- Section X:11.5: the shifted cone of a pass. -/
   pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → PassCone G T elementary l
-  /-- The index of the simples of the reflected page model. -/
+  /-- The category of the four-holed page, reflected. -/
+  page : DGCat k
+  /-- The index of the simples of the page. -/
   ι : Type
   /-- The index of the planar generators. -/
   γ : Type
   /-- The simples. -/
-  simple : ι → G.C.Obj
+  simple : ι → page.Obj
   /-- The stacks of a simple by a planar generator. -/
-  stack : γ → ι → G.C.Obj
-  /-- **Propositions X:7.2(2) and X:7.3.** -/
-  heart : G.C.ExactStacking simple stack
+  stack : γ → ι → page.Obj
+  /-- **Propositions X:7.2(2) and X:7.3** for the page. -/
+  heart : page.ExactStacking simple stack
   /-- The fixed target of Section X:11.6 (X 7584–7585): "The unshifted placement of `g'`,
   including its framing and all peripheral labels, is fixed up to lift." -/
   target : ∀ l : G.Label, (2 < (G.nodeInt l).1 ∨ 2 < (G.nodeInt l).2) → G.Label
