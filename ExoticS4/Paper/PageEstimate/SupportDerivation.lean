@@ -34,16 +34,23 @@ The three sections of the paper:
   hypotheses are the bound at width zero (X 6920–6929) and, at positive width, the product
   `s` of the leading sweep coefficients with its local nilpotence (X 6934–6951) and the bound
   of its cone (X 6952–6956).
-* `PassCone`, `PassCone.raise`: **Section X:11.5**, field `small`. The remaining hypothesis
-  is the map `f : l⟨2, -2⟩ → l` of the four half twists (X 7305–7310) with the reduction of
-  its cone to elementary terms of total shift at least one (X 7334–7476), and Lemma
-  X:11.3(1) for the elementary terms.
 * `TubeReduction`, `TubeReduction.series`: **Lemma X:11.5**, the induction on width that
-  removes a regular fiber (X 7121–7135), used for the closures of Section X:11.5. The
+  removes a regular fiber (X 7113–7135), used for the closures of Section X:11.5. The
   perverse bound on the cone of the map of Lemma X:11.4 is proved from
-  `DGCat.SimpleLabels`. The remaining hypotheses are the lower bound of `X(V^{⊗n})`
-  (X 7111–7121, which contains the estimate for the auxiliary slope `Z`), the map of Lemma
-  X:11.4, the start of the induction and the two filtrations.
+  `DGCat.SimpleLabels`, and the bound on its composition factors from `PlacedFiltration`.
+  The remaining hypotheses are the lower bound of `X(V^{⊗n})` (X 7113–7121, which contains
+  the estimate for the auxiliary slope `Z`), the map of Lemma X:11.4, the start of the
+  induction and the two filtrations.
+* `PassStep`, `PassTable`, `PassFamily`: **Section X:11.5**, field `small`.
+  `PassStep.raise` is the kernel argument (X 7262–7279). `Closures` is the table of
+  X 7449–7453 with its columns, and `PassTable.passStep` derives the step from the cone
+  filtered by the last switch, the closures on `Q` being reduced by `TubeReduction.series`
+  (`TubeClosure.series`). `PassFamily.cohGE` is the argument for a pass on each page
+  (X 7456–7468). The remaining hypotheses are the map `f : l⟨2, -2⟩ → l` of the four half
+  twists (X 7236–7239), the filtration of its cone by the last switch with the shifts of the
+  columns "curl", `P` and "hoop" (X 7279–7447), the fields of `TubeReduction` at each
+  closure on `Q`, the upper bound of Lemma X:11.3(2) for the elementary outputs with a pass,
+  and Lemma X:11.3(1) for the elementary terms.
 * `CrossingStep`, `CrossingStep.transfer`: **Section X:11.6**, field `large`. The two maps
   to and from the through states are maps in the page category between a stack and a simple,
   and between two stacks. The page category is a separate dg category `P` with a placement
@@ -170,31 +177,6 @@ theorem UpperBound.le {l : G.Label} (U : UpperBound G T l) {h q : ℤ}
 
 variable (G T)
 
-/-- **The shifted cone of Section X:11.5** (X 7305–7335). For every lift of the label there is
-a lift of the same label and a map `f : l⟨2, -2⟩ → l` between them, "It suffices to prove
-nonnegative support for this shifted cone, for all lifts. Its shift adds one to the combined
-degree of every resolution." The cone of `f` is built from the base modules with shifts at
-least one (the table of X 7443–7447 and the two-pass argument of X 7462–7476). -/
-structure PassCone (base : ℤ → R.LeftModule → Prop) (l : G.Label) : Prop where
-  step : ∀ a : l.Relift, ∃ (a' : l.Relift) (shifted : R.LeftModule)
-    (f : shifted.Hom (G.test a'.val)), TestedShift T (G.test a.val) shifted 2 (-2) ∧
-      Series base 1 (LeftModule.cone f)
-
-variable {G T}
-
-/-- **The kernel argument of Section X:11.5** (X 7311–7330), the field `small` of the
-intersection induction: a tested class of negative `δ` is not in the kernel of `f`. -/
-theorem PassCone.raise {base : ℤ → R.LeftModule → Prop} {l : G.Label}
-    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (P : PassCone G T base l) {h q : ℤ}
-    (hs : G.testedSupport T l h q) (hn : h + q < 0) : G.testedSupport T l (h + 2) (q - 2) := by
-  obtain ⟨a, ha⟩ := hs
-  obtain ⟨a', shifted, f, hshift, hser⟩ := P.step a
-  refine ⟨a', ?_⟩
-  rw [sub_eq_add_neg]
-  exact barMap_Hdeg_ne_bot T f ((hser.cohGE T hb).Hdeg_eq_bot (by omega)) (hshift h q ha)
-
-variable (G T)
-
 /-- A module that is, on tested cohomology, the test of a label of smaller intersection with
 the nodes shifted by at least `n` in `δ`: a composition factor `L⟨a, b⟩` with `a + b ≥ n`,
 with any lift. These are the base modules of Section X:11.6. -/
@@ -315,6 +297,200 @@ theorem TubeReduction.series {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
           (S.cone_to_simple_cohGE (D.power_bound n) (D.proj n) (D.proj_closed n) (D.proj_deg n)
             (D.proj_ne n))))
 
+variable (T)
+
+/-- **One step of the kernel argument of Section X:11.5** (X 7236–7279), at level `s`. There
+is a map `f : M⟨2, -2⟩ → M'` ("Including the all-through term gives `f : l⟨2, -2⟩ → l`",
+X 7238) whose cone is built from the base modules with shifts at least `s - 1`: "It suffices
+to prove nonnegative support for this shifted cone […]. Its shift adds one to the combined
+degree of every resolution" (X 7277–7278). -/
+def PassStep (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M M' : R.LeftModule) : Prop :=
+  ∃ (shifted : R.LeftModule) (f : shifted.Hom M'), TestedShift T M shifted 2 (-2) ∧
+    Series base (s - 1) (LeftModule.cone f)
+
+variable {T}
+
+/-- **The exact segment** (X 7268–7274): a tested class of `M` of `δ < s` is not in the kernel
+of `f`. -/
+theorem PassStep.raise {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M M' : R.LeftModule}
+    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (P : PassStep T base s M M') {h q : ℤ}
+    (hne : (barTensor T M).Hdeg h q ≠ ⊥) (hn : h + q < s) :
+    (barTensor T M').Hdeg (h + 2) (q - 2) ≠ ⊥ := by
+  obtain ⟨shifted, f, hshift, hser⟩ := P
+  rw [sub_eq_add_neg]
+  exact barMap_Hdeg_ne_bot T f ((hser.cohGE T hb).Hdeg_eq_bot (by omega)) (hshift h q hne)
+
+/-- The rows of the table of X 7449–7453: the closures left by a last switch at `H` or `I`
+(X 7302–7305). -/
+inductive Closures
+  /-- `(L_I, U_I)`. -/
+  | lowerI_upperI
+  /-- `(L_H, U_H)`. -/
+  | lowerH_upperH
+  /-- `(L_I, middle hoop, U_H)`. -/
+  | lowerI_hoop_upperH
+
+namespace Closures
+
+/-- The column "curl": "the cap acquires a positive curl of shift `δ = -1`" (X 7300–7301). -/
+def curl : Closures → ℤ := fun _ => -1
+
+/-- The column `P`: "`L_H` has bound zero and `L_I` has bound `-1`" (X 7359–7360). -/
+def lower : Closures → ℤ
+  | lowerI_upperI => -1
+  | lowerH_upperH => 0
+  | lowerI_hoop_upperH => -1
+
+/-- The column "hoop": "one negative twist relative to the torus framing, contributing `+1` to
+`δ`" (X 7329–7330). -/
+def hoop : Closures → ℤ
+  | lowerI_hoop_upperH => 1
+  | _ => 0
+
+/-- The column `Q` is `+∞`: every term of the closure `U_I` contains an exceptional core
+(X 7401–7402, 7431–7432); `U_H` has bound zero (X 7419–7420, 7445). -/
+def cored : Closures → Bool
+  | lowerI_upperI => true
+  | _ => false
+
+/-- The shift of a row outside the tube of `Q`: curl, `P` and hoop. -/
+def outside (r : Closures) : ℤ := r.curl + r.lower + r.hoop
+
+/-- The column "total" (X 7449–7453): with the `+1` of the cone and the bound zero of `U_H`,
+every row is cored or has total zero. -/
+theorem total (r : Closures) : r.cored = true ∨ 1 + r.outside + 0 = 0 := by
+  cases r <;> decide
+
+end Closures
+
+variable (G)
+
+/-- **The closure on `Q` in one row of the table**, reduced by Lemma X:11.5 (X 7075–7082,
+used at X 7401–7402 and 7419–7420). `A` is the category of the filling tube, reflected, with
+its simples, and `place` its placement in the lifted exterior with the closures on `P`, the
+hoop and every other label fixed. The elementary systems that generate the closure are base
+modules with the shift `s` of the row outside the tube; when every term contains an
+exceptional core they are base modules of every shift. -/
+structure TubeClosure (base : ℤ → R.LeftModule → Prop) (s : ℤ) (cored : Bool) where
+  /-- The category of the tube. -/
+  A : DGCat k
+  /-- The index of its simples. -/
+  ι : Type
+  /-- The simples. -/
+  L : ι → A.Obj
+  /-- Proposition X:7.2(2) for the tube. -/
+  simples : A.SimpleLabels L
+  /-- The placement of the tube. -/
+  place : A.DGFunctor G.C
+  /-- Lemma X:11.5 at this placement. -/
+  reduction : TubeReduction G place L
+    (fun n M => (cored = true → ∀ m, base m M) ∧ (cored = false → base (n + s) M))
+  /-- The width of the closure. -/
+  width : ℕ
+
+variable {G}
+
+/-- The test of the closure. -/
+def TubeClosure.term {base : ℤ → R.LeftModule → Prop} {s : ℤ} {cored : Bool}
+    (c : TubeClosure G base s cored) : R.LeftModule :=
+  vacuumHom G.vacuum (c.place.obj (c.L (c.reduction.simple c.width)))
+
+/-- **Lemma X:11.5 in a row of the table**: the closure is built from the base modules with
+the shift of the row, and with every shift when the row is cored. -/
+theorem TubeClosure.series {base : ℤ → R.LeftModule → Prop} {s : ℤ} {cored : Bool}
+    (c : TubeClosure G base s cored) {n : ℤ} (hn : cored = true ∨ n ≤ s) :
+    Series base n c.term := by
+  have h := c.reduction.series c.simples c.width
+  rcases hn with hc | hn
+  · have h' := h.translate n fun m M hM => Series.base (hM.1 hc (m + n))
+    rwa [zero_add] at h'
+  · cases cored with
+    | true =>
+      have h' := h.translate n fun m M hM => Series.base (hM.1 rfl (m + n))
+      rwa [zero_add] at h'
+    | false =>
+      have h' := h.translate s fun m M hM => Series.base (hM.2 rfl)
+      rw [zero_add] at h'
+      exact h'.mono hn
+
+variable (G T)
+
+/-- The terms of the cone filtered by the last switch (X 7279–7281, 7286–7289, 7449–7455):
+a base module with its shift (the switches at `A` and `B₀`, "The width-zero reductions
+apply"), or the closure on `Q` of a row of the table, at a level at most the shift of the
+row outside the tube unless the row is cored. -/
+def tableBase (base : ℤ → R.LeftModule → Prop) (s n : ℤ) (M : R.LeftModule) : Prop :=
+  base n M ∨ ∃ (r : Closures) (c : TubeClosure G base (s + r.outside) r.cored),
+    c.term = M ∧ (r.cored = true ∨ n ≤ s + r.outside)
+
+/-- **The test for the pair of generators** (X 7448–7455), at level `s`: the map
+`f : M⟨2, -2⟩ → M'` of the four half twists, with its cone filtered by the last switch into
+the terms of `tableBase`. -/
+def PassTable (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M M' : R.LeftModule) : Prop :=
+  ∃ (shifted : R.LeftModule) (f : shifted.Hom M'), TestedShift T M shifted 2 (-2) ∧
+    Series (tableBase G base s) (s - 1) (LeftModule.cone f)
+
+variable {G T}
+
+/-- **"every elementary term of the shifted cone now either has nonnegative shift or contains
+an exceptional core"** (X 7454–7455): the table gives the step of the kernel argument. The
+closures on `Q` are reduced by Lemma X:11.5 (`TubeReduction.series`), which uses Proposition
+X:7.2(2) for the tube. -/
+theorem PassTable.passStep {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M M' : R.LeftModule}
+    (P : PassTable G T base s M M') : PassStep T base s M M' := by
+  obtain ⟨shifted, f, hshift, hser⟩ := P
+  refine ⟨shifted, f, hshift, hser.bind fun n M hM => ?_⟩
+  rcases hM with hM | ⟨r, c, rfl, hn⟩
+  · exact .base hM
+  · exact c.series hn
+
+variable (G T)
+
+/-- **A pass on the other page** (X 7456–7468). A family of modules `test x`, closed under
+the changes of lift, bounded above in `h` uniformly (Lemma X:11.3), each with the table of
+its pass at level `s`: "Fix an elementary output `E` of the first shifted cone, with its
+shift. Resolve the second pass while keeping `E` in place." -/
+def PassFamily (base : ℤ → R.LeftModule → Prop) (s : ℤ) (M : R.LeftModule) : Prop :=
+  ∃ (X : Type) (test : X → R.LeftModule) (x₀ : X) (upper : ℤ), test x₀ = M ∧
+    (∀ x, (barTensor T (test x)).CohHLE upper) ∧
+    ∀ x, ∃ x', PassTable G T base s (test x) (test x')
+
+variable {G T}
+
+/-- **The kernel argument for the second pass** (X 7262–7267, 7463–7467): "every nonzero
+class eventually has a last nonzero iterate". A module with a pass at level `s` is tested in
+`δ ≥ s`. -/
+theorem PassFamily.cohGE {base : ℤ → R.LeftModule → Prop} {s : ℤ} {M : R.LeftModule}
+    (hb : ∀ n M, base n M → (barTensor T M).CohGE n) (F : PassFamily G T base s M) :
+    (barTensor T M).CohGE s := by
+  obtain ⟨X, test, x₀, upper, rfl, bounded, step⟩ := F
+  have key : ∀ N : ℕ, ∀ (x : X) (h q : ℤ), h + q < s → upper - h < 2 * N →
+      (barTensor T (test x)).Hdeg h q = ⊥ := by
+    intro N
+    induction N with
+    | zero => intro x h q _ hN; exact bounded x h q (by omega)
+    | succ N ih =>
+      intro x h q hn hN
+      by_contra hne
+      obtain ⟨x', hx'⟩ := step x
+      exact hx'.passStep.raise hb hne hn (ih x' (h + 2) (q - 2) (by omega) (by omega))
+  exact fun m hm => iSup_eq_bot.mpr fun h =>
+    key ((upper - h).toNat + 1) x₀ h (m - h) (by omega) (by omega)
+
+variable (G T)
+
+/-- The base modules of the first pass: an elementary term with its shift, or an elementary
+output of the first cone together with the pass on the other page (X 7456–7468). -/
+def twoPassBase (elementary : ℤ → R.LeftModule → Prop) (n : ℤ) (M : R.LeftModule) : Prop :=
+  elementary n M ∨ PassFamily G T elementary n M
+
+variable {G T}
+
+theorem twoPassBase.cohGE {elementary : ℤ → R.LeftModule → Prop}
+    (hb : ∀ n M, elementary n M → (barTensor T M).CohGE n) (n : ℤ) (M : R.LeftModule)
+    (hM : twoPassBase G T elementary n M) : (barTensor T M).CohGE n :=
+  hM.elim (hb n M) fun F => F.cohGE hb
+
 variable (G T)
 
 /-- **One comparison of Section X:11.6** (X 7556–7586), for a lift `a` of the label and a
@@ -410,8 +586,11 @@ structure SupportInputs where
   elementary : ℤ → R.LeftModule → Prop
   /-- **Lemma X:11.3(1)** (X 6906–6911). -/
   elementary_bound : ∀ n M, elementary n M → (barTensor T M).CohGE n
-  /-- Section X:11.5: the shifted cone of a pass. -/
-  pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → PassCone G T elementary l
+  /-- **Section X:11.5**: for every lift, the table of the pass (X 7448–7455), over the
+  elementary terms and, when the other page carries a pass too, the elementary outputs with
+  that pass (X 7456–7468). -/
+  pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → ∀ a : l.Relift,
+    ∃ a' : l.Relift, PassTable G T (twoPassBase G T elementary) 0 (G.test a.val) (G.test a'.val)
   /-- The category of the four-holed page, reflected. -/
   page : DGCat k
   /-- The index of the simples of the page. -/
@@ -438,7 +617,10 @@ def SupportInputs.intersectionSupport (I : SupportInputs G T) :
     IntersectionSupport G.nodeInt (G.testedSupport T) where
   upper l := (I.upperBound l).upper
   bounded l _ _ hs := (I.upperBound l).le hs
-  small l h1 h2 _ _ hs hn := (I.pass l h1 h2).raise I.elementary_bound hs hn
+  small l h1 h2 _ _ hs hn := by
+    obtain ⟨a, ha⟩ := hs
+    obtain ⟨a', ht⟩ := I.pass l h1 h2 a
+    exact ⟨a', ht.passStep.raise (twoPassBase.cohGE I.elementary_bound) ha (by omega)⟩
   large l hl ih := ⟨I.target l hl, fun h q hs hn n => by
     obtain ⟨a, ha⟩ := hs
     have c := I.crossing l hl a (n - h)

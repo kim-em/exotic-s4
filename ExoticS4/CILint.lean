@@ -1577,6 +1577,7 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.ThreeCuffComplex
 import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
+import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.PageInputs

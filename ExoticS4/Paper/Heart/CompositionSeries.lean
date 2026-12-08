@@ -189,6 +189,32 @@ theorem Series.cohGE {base : ℤ → C.LeftModule → Prop} (T : C.RightModule)
   | quasiIso φ hφ _ ih => exact GComplex.CohGE.of_surjective _ (barMap_quasiIso T φ hφ).2 ih
   | quasiIso' φ hφ _ ih => exact GComplex.CohGE.of_injective _ (barMap_quasiIso T φ hφ).1 ih
 
+/-- Substituting series for the base modules, with all shifts translated by `c`. -/
+theorem Series.translate {b b' : ℤ → C.LeftModule → Prop} (c : ℤ)
+    (hb : ∀ n M, b n M → Series b' (n + c) M) {n : ℤ} {M : C.LeftModule} (h : Series b n M) :
+    Series b' (n + c) M := by
+  induction h with
+  | base h => exact hb _ _ h
+  | mono hm _ ih => exact ih.mono (by omega)
+  | @cone n L L' φ _ _ ihL ihL' =>
+    rw [add_right_comm] at ihL
+    exact .cone φ ihL ihL'
+  | ext φ _ _ ihL ihc => exact .ext φ ihL ihc
+  | @suspend n M _ ih =>
+    rw [show n - 1 + c = n + c - 1 by ring]
+    exact .suspend ih
+  | @fiber n L L' φ _ _ ihL' ihc =>
+    rw [show n - 1 + c = n + c - 1 by ring] at ihc
+    exact .fiber φ ihL' ihc
+  | quasiIso φ hφ _ ih => exact .quasiIso φ hφ ih
+  | quasiIso' φ hφ _ ih => exact .quasiIso' φ hφ ih
+
+/-- Substituting series for the base modules. -/
+theorem Series.bind {b b' : ℤ → C.LeftModule → Prop} (hb : ∀ n M, b n M → Series b' n M)
+    {n : ℤ} {M : C.LeftModule} (h : Series b n M) : Series b' n M := by
+  have := h.translate 0 fun n M hM => by rw [add_zero]; exact hb n M hM
+  rwa [add_zero] at this
+
 /-! ### Shifted simples and sorted filtrations -/
 
 /-- `N'` is `N` shifted by `(a, b)`, on the cohomology of every value: the internal shift
