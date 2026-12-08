@@ -4,7 +4,9 @@ Current endpoint update (#1382, 2026-12-08): `exists_detectionSetup` is proved
 conditional assembly with separately named C6–C11 hypotheses on a supplied C3
 theory. Both theorems in `Main.lean` carry those hypotheses explicitly. The
 former joint existence admission is removed; the required geometric inputs
-remain unconstructed. The inventory below otherwise records the historical
+remain unconstructed. A fresh kernel audit of the conditional endpoint and
+the new assembly adapters reports only `propext`, `Classical.choice` and
+`Quot.sound`, with no `sorryAx`. The inventory below otherwise records the historical
 snapshot, not a new construction certificate.
 
 Audit of [`bfe08507907f`](https://github.com/kim-em/exotic-s4/commit/bfe08507907f49cd00d41aaa5708e359c61a5beb) and open PRs on 2026-12-06 UTC. Section 3 entries include the S3-13d update.
