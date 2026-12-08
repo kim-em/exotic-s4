@@ -1825,6 +1825,7 @@ import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffBankImages
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffCollars
+import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegSweep
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffLegs
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffTransitions
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
