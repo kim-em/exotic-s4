@@ -290,6 +290,9 @@ number zero is diffeomorphic to the all-split sphere, so either one of the two t
 surgeries from `X_*` is trivial, and the hypotheses of the detection argument fail in
 exactly those cases. The case of three nonzero twists remains undecided.
 
+Update (spike `fable-x111`): Sections 7 to 13 have been read with product bars and nothing
+needs the knots. See [X-product-bar-sections-7-12](X-product-bar-sections-7-12.md).
+
 `productBarExternal_ne_one` records that the argument of M Lemma 6.1 does not transfer.
 What was established:
 

@@ -121,6 +121,17 @@ changed to the printed order. The circle and height parameters are fixed. -/
 def seamZeroPrintedDomain : Domain ≃ₜ Domain :=
   (Homeomorph.refl Circle).prodCongr (seamZeroPantsCycle.prodCongr (Homeomorph.refl ℝ))
 
+/-- Both directions of the parameter change are smooth, including the fixed normal circle and height. -/
+theorem seamZeroPrintedDomain_smooth :
+    ContMDiff model model ∞ seamZeroPrintedDomain ∧ ContMDiff model model ∞ seamZeroPrintedDomain.symm := by
+  have hf : ContMDiff model model ∞ seamZeroPrintedDomain :=
+    contMDiff_fst.prodMk ((seamZeroPantsCycle_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
+      (contMDiff_snd.comp contMDiff_snd))
+  have hi : ContMDiff model model ∞ seamZeroPrintedDomain.symm :=
+    contMDiff_fst.prodMk ((seamZeroPantsCycle_symm_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
+      (contMDiff_snd.comp contMDiff_snd))
+  exact ⟨hf,hi⟩
+
 /-- The receiving collar in the new coordinates. -/
 def seamZeroPrintedCollar : OpenPartialHomeomorph Domain OSpace :=
   seamZeroPrintedDomain.toOpenPartialHomeomorph.trans seamZeroBarCollar
@@ -134,12 +145,7 @@ original core atlas. -/
 theorem seamZeroPrintedCollar_smooth :
     ContMDiff model 𝓘(ℝ,ℂ × ℂ) ∞ seamZeroPrintedCollar ∧
       ContMDiffOn 𝓘(ℝ,ℂ × ℂ) model ∞ seamZeroPrintedCollar.symm seamZeroPrintedCollar.target := by
-  have hf : ContMDiff model model ∞ seamZeroPrintedDomain :=
-    contMDiff_fst.prodMk ((seamZeroPantsCycle_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
-      (contMDiff_snd.comp contMDiff_snd))
-  have hi : ContMDiff model model ∞ seamZeroPrintedDomain.symm :=
-    contMDiff_fst.prodMk ((seamZeroPantsCycle_symm_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
-      (contMDiff_snd.comp contMDiff_snd))
+  obtain ⟨hf,hi⟩ := seamZeroPrintedDomain_smooth
   have hsub : seamZeroPrintedCollar.target ⊆ seamZeroBarCollar.target := by
     intro x hx
     rw [seamZeroPrintedCollar,OpenPartialHomeomorph.trans_target] at hx
