@@ -4,18 +4,19 @@ public import ExoticS4.Lib.Annular.RadialVacuumCharts
 public import ExoticS4.Lib.Annular.EvenShift
 
 /-!
-# Bigraded shift equivalences and faithful character readings
+# Bigraded shift equivalences and Hom-space identifications
 
 Translating a bigraded dg right module by `(a, b)` in `(h, q)` is a strict
 autoequivalence preserving objectwise quasi-isomorphisms. On derived right
-modules this identifies arrows from a bigraded shift of a representable with
+modules this identifies morphisms from a bigraded shift of a representable with
 the corresponding bidegree of cohomology (`DGCat.derivedBidegShiftHomEquiv`).
 
-For any compact rotation-character test `X`, an isomorphism between `D.L.obj X`
-and the appropriate bigraded shift of the empty core representable is equivalent
-to a pair of mutually inverse homogeneous shift arrows on the realized object
-`(D.realization X).1`, and directly supplies the faithful character reading
-required for `ReadsCharacters` (X 4342–4353, 4923–4926).
+For any compact object `X`, an isomorphism between `D.L.obj X` and the
+appropriate bigraded shift of the annular unit representable is equivalent to a
+pair of mutually inverse homogeneous shift morphisms on `(D.realization X).1`,
+and yields an injection from `Hom(D.L.obj X, 1)` into the corresponding
+bidegree of `End(1)`, implying `CharacterLiftsVanish` in nonzero perverse
+degrees (X 4342–4353, 4923–4929).
 -/
 
 @[expose] public noncomputable section
