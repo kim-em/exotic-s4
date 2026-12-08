@@ -1676,6 +1676,7 @@ import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
 import ExoticS4.Paper.Manifold.FourPlatComponents
 import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
+import ExoticS4.Paper.Manifold.FourPlatCrossingAnnularTurnWord
 import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingBandStraighten
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
@@ -1692,6 +1693,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingSideGroups
 import ExoticS4.Paper.Manifold.FourPlatCrossingSideRetract
 import ExoticS4.Paper.Manifold.FourPlatCrossingSliceLabels
 import ExoticS4.Paper.Manifold.FourPlatCrossingSliceOrder
+import ExoticS4.Paper.Manifold.FourPlatCrossingSliceTransport
 import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
 import ExoticS4.Paper.Manifold.FourPlatCrossingTransversePassages
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
@@ -1850,6 +1852,7 @@ import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledBoundaryIdentification
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
+import ExoticS4.Paper.Manifold.SatelliteExchangedLegs
 import ExoticS4.Paper.Manifold.SatelliteExteriorAtlas
 import ExoticS4.Paper.Manifold.SatelliteExteriorConnected
 import ExoticS4.Paper.Manifold.SatelliteExteriorOrientation
@@ -1878,6 +1881,8 @@ import ExoticS4.Paper.Manifold.SatellitePantsRounding
 import ExoticS4.Paper.Manifold.SatellitePhysicalPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePhysicalPolarLimit
 import ExoticS4.Paper.Manifold.SatellitePolarCollarMarking
+import ExoticS4.Paper.Manifold.SatellitePreferredPolarCollar
+import ExoticS4.Paper.Manifold.SatellitePreferredSixLegs
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
@@ -1903,6 +1908,7 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
+import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
 import ExoticS4.Paper.Manifold.SatelliteStrictSelfLegs
 import ExoticS4.Paper.Manifold.SatelliteThreeCollarTargets
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
