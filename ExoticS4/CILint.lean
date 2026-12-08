@@ -1785,10 +1785,13 @@ import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionExterior
 import ExoticS4.Paper.Manifold.SatelliteCompanionSeam
 import ExoticS4.Paper.Manifold.SatelliteContourPieces
+import ExoticS4.Paper.Manifold.SatelliteCornerRounding
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
 import ExoticS4.Paper.Manifold.SatelliteCuffClass
 import ExoticS4.Paper.Manifold.SatelliteCutRegions
 import ExoticS4.Paper.Manifold.SatelliteDrilledTube
+import ExoticS4.Paper.Manifold.SatelliteExteriorAtlas
+import ExoticS4.Paper.Manifold.SatelliteExteriorConnected
 import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteInnerCorner
@@ -1831,6 +1834,8 @@ import ExoticS4.Paper.Manifold.SlotCompatibility
 import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryCableC
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+import ExoticS4.Paper.Manifold.StationaryNodeConnectorEscape
+import ExoticS4.Paper.Manifold.StationaryNodeCorePath
 import ExoticS4.Paper.Manifold.StationaryNodeEscape
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
