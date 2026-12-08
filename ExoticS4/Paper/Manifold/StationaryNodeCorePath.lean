@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Manifold.PantsCollarHeightEscape
 import ExoticS4.Paper.Manifold.OuterCableNodePlacement
 import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
 
@@ -136,26 +137,8 @@ theorem seamFiveNativeBar_escape_of_height {ι : Type*} {l : Filter ι} [NeBot l
     (p : ι → Domain) (a b : ℤ) (ht : Tendsto (fun i ↦ (p i).2.2) l atTop) :
     let q := fun i ↦ BarPantsCollar.collar ProductBar.roundedProductBarPiece 1 a b (p i)
     (∀ᶠ i in l, (q i).2 ∉ ProductBar.roundedProductBarPiece.space.core) ∧
-      ∀ y, ¬ Tendsto q l (𝓝 y) := by
-  let H := ProductBar.roundedProductBarPiece
-  let q := fun i ↦ BarPantsCollar.collar H 1 a b (p i)
-  constructor
-  · filter_upwards [(tendsto_atTop.mp ht) 2] with i hi
-    intro hm
-    exact Set.disjoint_left.mp H.space.core_disjoint_tail hm
-      ⟨((H.space.boundary.pantsChart 1).symm (p i).2.1, (p i).2.2), by change 1 < (p i).2.2; linarith, rfl⟩
-  · intro y hy
-    have hπ : Tendsto (fun i ↦ (q i).2) l (𝓝 y.2) := continuous_snd.continuousAt.tendsto.comp hy
-    have hr (R : ℝ) : y.2 ∈ H.space.collar '' {z | R ≤ z.2} := by
-      apply (ProductBar.roundedEnd_isClosed_ray R).mem_of_tendsto hπ
-      filter_upwards [tendsto_atTop.mp ht R] with i hi
-      exact ⟨((H.space.boundary.pantsChart 1).symm (p i).2.1, (p i).2.2), hi, rfl⟩
-    obtain ⟨z, _, hzy⟩ := hr 0
-    obtain ⟨w, hw, hwy⟩ := hr (z.2 + 1)
-    have he := H.space.collar.injOn (H.space.collar_source.symm ▸ mem_univ z)
-      (H.space.collar_source.symm ▸ mem_univ w) (hzy.trans hwy.symm)
-    change z.2 + 1 ≤ w.2 at hw
-    linarith [congrArg Prod.snd he]
+      ∀ y, ¬ Tendsto q l (𝓝 y) :=
+  escape_of_height _ (fun R _ ↦ ProductBar.roundedEnd_isClosed_ray R) 1 p a b ht
 
 /-- At the inner cap radius the physical endpoint eventually leaves the
 compact rounded bar core and has no limit anywhere in that native bar. -/

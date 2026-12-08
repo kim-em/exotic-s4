@@ -66,6 +66,18 @@ def roundCutSide (s : I) (b : Bool) : cutSide p hp n b ≃ₜ roundedSide p hp n
 def roundedChart (s : I) (b : Bool) : OpenPartialHomeomorph (boundaryFaces p hp) ℂ :=
   (physicalAmbient p hp n s).symm.toOpenPartialHomeomorph.trans (planarChart p hp n b)
 
+/-- Every stage of the physical rounding keeps the exact logarithmic direction of each
+exterior parallel in the selected planar chart. -/
+theorem roundedChart_sectorParallel (s : I) (b : Bool) (v : Metric.sphere (0 : ℝ × ℝ) 1)
+    (r : Ioc (1 : ℝ) (6/5)) :
+    sectorRead (1-(roundedChart p hp n s b
+      (physicalAmbient p hp n s (sectorParallelPoint p hp n b v r).val))⁻¹) =
+      (r.val * SectorCollapse.weight (r.val • v.val)) • v.val := by
+  change sectorRead (1-(planarChart p hp n b ((physicalAmbient p hp n s).symm
+    ((physicalAmbient p hp n s) _)))⁻¹) = _
+  rw [Homeomorph.symm_apply_apply, planarChart_apply]
+  exact planarEquiv_sectorParallel p hp n b v r
+
 /-- The selected rounded side is the exact source of its planar chart. -/
 theorem roundedChart_source (s : I) (b : Bool) : (roundedChart p hp n s b).source = roundedSide p hp n s b := by
   rw [roundedChart, OpenPartialHomeomorph.trans_source, planarChart_source]

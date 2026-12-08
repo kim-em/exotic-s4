@@ -76,11 +76,10 @@ private theorem strip_selfCollar (b upper : Bool) (w : Circle) (t : InnerHeight)
   obtain ⟨hz, hy⟩ := selfCollar_coordinates p hp n b w t
   exact Prod.ext (Subtype.ext ((halfAnnulus_inner b w).trans hz.symm)) (Subtype.ext (hh.trans hy.symm))
 
-/-- The nonzero normalization of the chosen physical planar chart. -/
-def bankScale (b : Bool) : ℂ := (exists_markedPlanarPants p hp n b).choose
+/-- The explicit planar sector collapses to the unit point for every winding and bank. -/
+def bankScale (_p : ℕ) (_hp : Odd _p) (_n : ℤ) (_b : Bool) : ℂ := 1
 
-theorem bankScale_ne_zero (b : Bool) : bankScale p hp n b ≠ 0 :=
-  (exists_markedPlanarPants p hp n b).choose_spec.choose
+theorem bankScale_ne_zero (b : Bool) : bankScale p hp n b ≠ 0 := one_ne_zero
 
 /-- The planar marking is rational in the native collar height and meridian phase on both banks. -/
 def bankCoordinate (b upper : Bool) (c : ℂ) (q : ℂ × ℝ) : ℂ :=
@@ -93,21 +92,21 @@ theorem roundedChart_selfCollar (s : I) (b upper : Bool) (w : Circle) (t : Inner
   let e := planarEquiv p hp n b
   let x := bankStrip b upper w t ht
   let y := stripHomeomorph p hp n b x
-  have hc : (planarChart p hp n b) y.val = (e y).val := by
-    have htarget : (e y).val ∈ (planarChart p hp n b).target := by rw [planarChart_target]; exact (e y).property
-    have h := (planarChart p hp n b).right_inv htarget
-    rwa [planarChart_symm_apply, show (planarEquiv p hp n b).symm (e y) = y from e.symm_apply_apply _] at h
+  have hc : (planarChart p hp n b) y.val = (e y).val := planarChart_apply p hp n b y
   have he : (physicalAmbient p hp n s).symm (selfCollar p hp n b (w,t)) = selfCollar p hp n b (w,t) :=
     (physicalAmbient p hp n s).symm_apply_eq.mpr (ambient_selfCollar p hp n s b w t).symm
   change (planarChart p hp n b) ((physicalAmbient p hp n s).symm _) = _
   rw [he, ← strip_selfCollar p hp n b upper w t ht]
   rw [show (planarChart p hp n b) (stripHomeomorph p hp n b x).val = (e y).val from hc]
-  obtain ⟨m, _, hm, hends⟩ := (exists_markedPlanarPants p hp n b).choose_spec.choose_spec.choose_spec
   have hrad : endRadius x.val.2 = bankRadius upper t := bankLevel_radius upper t ht
   have hr := (bankRadius_range upper t ht).2
   rw [← hrad] at hr
-  have h := (inv_inv (e y).val).symm.trans (congrArg (·⁻¹) ((hm x).trans (hends x.val hr)))
-  rw [hrad] at h
+  have hr' : ‖(endRadius x.val.2 : ℂ)*(markedAngle b x.val.1 : ℂ)‖ = endRadius x.val.2 := by
+    rw [norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_of_nonneg]
+    exact le_of_lt (div_pos (by linarith [x.val.2.property.1]) (by linarith [x.val.2.property.2]))
+  have hf := sectorCollapse_fixed_ends _ (hr' ▸ hr)
+  have h := (inv_inv (e y).val).symm.trans (congrArg (·⁻¹) (planarEquiv_reciprocal p hp n b x))
+  rw [hf, hrad] at h
   cases b <;> simpa [e, y, x, bankStrip, bankCoordinate, markedAngle, bankScale] using h
 
 /-- The selected bank of the native collar lies in the source of the corresponding rounded pants chart. -/

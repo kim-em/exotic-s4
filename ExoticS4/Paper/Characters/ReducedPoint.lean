@@ -55,8 +55,7 @@ set of external symbols cannot be attained by a unit quotient below degree `d`.
 All other external coordinates specialize through polynomial expressions in the generators.
 Only rigidity on the affine line is used. -/
 theorem no_unit_low_coefficient [IsAlgClosed L] (pin : MatchedPinData k B)
-    (rigid : pin.AffineRigid)
-    (P : ∀ i : Fin 2, KnotBarPresentation B i)
+    (rigid : pin.AffineRigid) (hreal : pin.Realizable)
     {ι : Type} (w : ι → Σ i, ExternalWord B i)
     (hgen : Algebra.adjoin R
       (Set.range fun j => squareSymbol (universal B R) R (w j).1 (w j).2) = ⊤)
@@ -102,7 +101,7 @@ theorem no_unit_low_coefficient [IsAlgClosed L] (pin : MatchedPinData k B)
     rw [RatFunc.eval_algebraMap]
     change (χ (squareSymbol (universal B R) R j w)).eval 0 = _
     exact (DFunLike.congr_fun heq _).trans (hπ j w)
-  obtain ⟨a, ha⟩ := external_family_constant_of_affineRigid pin rigid (universal B R) R P χrat
+  obtain ⟨a, ha⟩ := external_family_constant_of_affineRigid pin rigid hreal (universal B R) R χrat
     (universal_matched B R) 0 poles atZero (w j).1 (w j).2
   have hpoly : χ (t j) = Polynomial.C a := RatFunc.algebraMap_injective L ha
   rw [hχ] at hpoly

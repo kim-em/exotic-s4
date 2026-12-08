@@ -329,8 +329,19 @@ argument, the knots are unnecessary. Neither is established here.
 
 1. Done: `AffineRigid` for the product bars under `AffineGeneric`
    (`ProductBar.externalAffineRigid`), and at an explicit matched rational point
-   (`ProductBar.rigidity_forms_differ`). Remaining: the realization step of the
-   pole-exclusion chain for bars with one vertex.
+   (`ProductBar.rigidity_forms_differ`). Done: the realization step of the
+   pole-exclusion chain for bars with one vertex. The chain
+   (`external_family_constant_of_affineRigid`, `no_unit_low_coefficient`,
+   `external_low_coeff_zero`, `external_integral_series`, `PinSeriesReading`) now assumes
+   the realization property `MatchedPinData.Realizable` of X 2130–2138 in place of the
+   marked presentations of the knot bars. It follows from the presentations
+   (`realizable_of_presentation`) and holds with no hypothesis when each bar has one
+   vertex group (`realizable_of_surjective`,
+   `exists_polygonMatched_at_squarePoint_of_surjective`). So the exclusion of poles runs
+   on the product bars with no knot input: `ProductBar.realizable`,
+   `ProductBar.external_integral_series_productBar`,
+   `ProductBar.pinSeriesReading_mem_of_neg`
+   (`ExoticS4/Spikes/ProductBarPoles.lean`).
 2. A `MatchedPinData` instance on `ProductBar.barGroups`, giving a concrete model on
    which `external_integral_series` applies with no knot input.
 3. Done: `SignedStringAt.regular` is derived from `external_integral_series` (Section 3).

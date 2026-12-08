@@ -58,6 +58,43 @@ theorem exists_family_at_pin (pin : MatchedPinData k B)
       simpa only [ExternalWord.eval, (P i).crossing_meridian, tr] using pin.regular_gluing i))
     (fun i => generic _ _ (by simpa only [ExternalWord.eval, (P i).meridian_word] using knot i)) hm
 
+/-- **The realization property** of X 2130–2138 at a pin: the generic point of a matched
+family of external squared traces over a rational function field which specializes to the
+pin comes from a polygon-matched triple of representations of the three bar groups.
+
+For knot bars this is the gluing of constituent representations along regular semisimple
+meridians (`MatchedPinData.realizable_of_presentation`). For bars with one vertex group
+there is nothing to glue (`MatchedPinData.realizable_of_surjective`). The exclusion of
+poles (X 2166–2219) uses the marked presentations of the knot bars only through this
+property. -/
+def _root_.ExoticS4.MatchedPinData.Realizable (pin : MatchedPinData k B) : Prop :=
+  ∀ (L : Type) [Field L] [Algebra k L] (A : Type) [CommRing A]
+    (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
+    (R : Type) [CommRing R] [Algebra R A]
+    (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
+    (t : Fin 4 → A) (_ : PolygonMatched B (fun i g => tr (u i g) ^ 2) t) (s₀ : L)
+    (_ : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
+      algebraMap k L (tr (pin.ρ i e.eval) ^ 2)),
+    ∃ (ρ : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) (AlgebraicClosure (RatFunc L)))
+      (t' : Fin 4 → AlgebraicClosure (RatFunc L)),
+      PolygonMatched B (fun i g ↦ tr (ρ i g) ^ 2) t' ∧
+      ∀ i e, tr (ρ i e.eval) ^ 2 =
+        algebraMap (RatFunc L) (AlgebraicClosure (RatFunc L)) (χ (squareSymbol u R i e))
+
+/-- The marked presentations of the two knot bars give the realization property
+(X 2130–2138). -/
+theorem _root_.ExoticS4.MatchedPinData.realizable_of_presentation (pin : MatchedPinData k B)
+    (P : ∀ i : Fin 2, KnotBarPresentation B i) : pin.Realizable :=
+  fun _ _ _ _ _ u R _ _ χ _ hm s₀ hpin => exists_family_at_pin pin u R P χ hm s₀ hpin
+
+/-- Bars with one vertex group have the realization property, with no hypothesis on the
+pin (X 2130–2138; for bar `45` this is X 1150). -/
+theorem _root_.ExoticS4.MatchedPinData.realizable_of_surjective (pin : MatchedPinData k B)
+    (hsurj : ∀ i, Function.Surjective (B.incl i 0)) : pin.Realizable := by
+  intro L _ _ A _ u R _ _ χ t hm s₀ _
+  let _ : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
+  exact exists_polygonMatched_at_squarePoint_of_surjective u R hsurj χ hm
+
 /-- Every regular rational external trace in a matched family through the pin
 is constant (X l.2157–2160). The common exceptional set and the specialization
 at the chosen parameter are precisely those in `MatchedPin.rigid`. -/
@@ -79,16 +116,16 @@ theorem external_family_constant (pin : MatchedPin k B)
 affine line alone. This is the only case used by the exclusion of poles in one colour
 (X l.2205–2207). -/
 theorem external_family_constant_of_affineRigid (pin : MatchedPinData k B)
-    (rigid : pin.AffineRigid)
+    (rigid : pin.AffineRigid) (hreal : pin.Realizable)
     (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
-    (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
+    (R : Type) [CommRing R] [Algebra R A]
     (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
     {t : Fin 4 → A} (hm : PolygonMatched B (fun i g => tr (u i g) ^ 2) t) (s₀ : L)
     (hpoles : ∀ i e, ∀ a, (χ (squareSymbol u R i e)).denom.eval a ≠ 0)
     (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
       algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
     ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
-  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s₀ hpin
+  obtain ⟨ρ, t', hmatch, hρ⟩ := hreal L A u R χ t hm s₀ hpin
   exact rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' s₀
     (fun i e => (hρ i e).symm) hpoles hpin hmatch
 
