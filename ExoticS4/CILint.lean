@@ -1839,6 +1839,7 @@ import ExoticS4.Paper.Manifold.SatelliteCornerCompatibility
 import ExoticS4.Paper.Manifold.SatelliteCornerRounding
 import ExoticS4.Paper.Manifold.SatelliteCornerScale
 import ExoticS4.Paper.Manifold.SatelliteCuffClass
+import ExoticS4.Paper.Manifold.SatelliteCuffRegularArcs
 import ExoticS4.Paper.Manifold.SatelliteCutPantsModels
 import ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 import ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
