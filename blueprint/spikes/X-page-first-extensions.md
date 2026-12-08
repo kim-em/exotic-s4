@@ -243,6 +243,11 @@ of `1` by `S₂(c_B)⟨2, −2⟩ = Ad`.
 
 ## 4. The first page at `μ = γ_(a,1)`
 
+*Corrected in [X-cut-complex-weight-one](X-cut-complex-weight-one.md), Section 3: the
+groups below are upper bounds from the page of internal degree zero. In the cut complex
+the diagonal class of bidegree `(0, 1)` exists for `z` stacked over `σL_μ` and not for
+`σL_μ` stacked over `z`.*
+
 Engine: `Cube(families, spectators)` is the cube of a stack of straight curves with extra
 peripheral circles, `analyse` gives the groups of Section 3, `first_face` the face
 `(f, m) ↦ m ∘ f`. The second face is computed in the bent form: by (H3) and reflection,

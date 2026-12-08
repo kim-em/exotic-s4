@@ -245,6 +245,9 @@ In priority order.
 
 ## 7. Next hardest step
 
+*Done in [X-cut-complex-weight-one](X-cut-complex-weight-one.md) for `a ≤ 3`. The step as
+posed:*
+
 Extend the engine to arbitrary numbers of feet: the arc algebras `H^n` at the four edges
 with the normalized bar resolution relative to the matching idempotents, the two-level
 form with a cube on the top level. This gives the exact groups `Hom^{δ ≤ 1}(L_ν, σL_μ ⊗ z)`

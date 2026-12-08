@@ -131,8 +131,9 @@ class Peripheral:
     meets the vertical and the horizontal edge at that corner once each and is assumed to
     be disjoint from the other curves."""
 
-    def __init__(self, corner):
+    def __init__(self, corner, rank=1):
         self.corner = corner
+        self.rank = rank          # nested copies: rank 1 is nearest to the puncture
         self.v = None
 
     def point(self, t):
