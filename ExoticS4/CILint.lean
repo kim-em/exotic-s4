@@ -1631,6 +1631,7 @@ import ExoticS4.Paper.Manifold.CompanionLongitude
 import ExoticS4.Paper.Manifold.CompanionLongitudeAlgebra
 import ExoticS4.Paper.Manifold.CompanionLongitudeComparison
 import ExoticS4.Paper.Manifold.CompanionMeridianComparison
+import ExoticS4.Paper.Manifold.CompanionOrientedPeripheralWords
 import ExoticS4.Paper.Manifold.CompanionPeripheralBasis
 import ExoticS4.Paper.Manifold.CompanionPeripheralSolidTorus
 import ExoticS4.Paper.Manifold.CompanionPhaseLoops
@@ -1757,6 +1758,7 @@ import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
 import ExoticS4.Paper.Manifold.PolygonWords
+import ExoticS4.Paper.Manifold.PrintedBarZeroThree
 import ExoticS4.Paper.Manifold.ProductBarBasedCuffs
 import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
 import ExoticS4.Paper.Manifold.ProductBarCore
@@ -1811,6 +1813,7 @@ import ExoticS4.Paper.Manifold.SatelliteBarMeridian
 import ExoticS4.Paper.Manifold.SatelliteBarVanKampen
 import ExoticS4.Paper.Manifold.SatelliteBoundaryReturn
 import ExoticS4.Paper.Manifold.SatelliteBoundarySurface
+import ExoticS4.Paper.Manifold.SatelliteCanonicalSelfLegs
 import ExoticS4.Paper.Manifold.SatelliteCompactBarPresentation
 import ExoticS4.Paper.Manifold.SatelliteCompanion
 import ExoticS4.Paper.Manifold.SatelliteCompanionCoverMarking
@@ -1920,6 +1923,7 @@ import ExoticS4.Paper.Manifold.StripSevenTwoFourBarEscape
 import ExoticS4.Paper.Manifold.StripSevenTwoReceivingHeight
 import ExoticS4.Paper.Manifold.StripSevenTwoSeamFiveHeight
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
+import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
@@ -2112,6 +2116,7 @@ import ExoticS4.Spikes.ProductBar
 import ExoticS4.Spikes.ProductBarAffine
 import ExoticS4.Spikes.ProductBarFuchsian
 import ExoticS4.Spikes.ProductBarJacobian
+import ExoticS4.Spikes.ProductBarPages
 import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.ProductBarPoles
 import ExoticS4.Spikes.QuotientPersistence
