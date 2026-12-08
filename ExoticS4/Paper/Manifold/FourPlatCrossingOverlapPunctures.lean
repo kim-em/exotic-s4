@@ -78,6 +78,26 @@ theorem inner_outer_bounds (h : Height) : 0 < inner h ∧ inner h < outer h ∧ 
     rw [outer_sq, one_pow]
     linarith
 
+/-- Uniform radial windows separating the four strand tracks throughout the crossing band. -/
+theorem strand_windows (h : Height) :
+    2 / 5 < inner h ∧ inner h < 7 / 10 ∧ 3 / 4 < outer h ∧ outer h < 9 / 10 := by
+  obtain ⟨hi,hio,_⟩ := inner_outer_bounds h
+  have hn := (hi.trans hio).le
+  obtain ⟨hu₀,hu₁⟩ := upperRoot_bounds h
+  obtain ⟨hl₀,hl₁⟩ := lowerRoot_bounds h
+  have hs₀ := (sq_lt_sq₀ (by norm_num : 0 ≤ (3 / 4 : ℝ)) (by linarith : 0 ≤ upperRoot h)).2 hu₀
+  have hs₁ := (sq_lt_sq₀ (by linarith : 0 ≤ upperRoot h) (by norm_num)).2 hu₁
+  have ht₀ := (sq_lt_sq₀ (by norm_num : 0 ≤ (1 / 2 : ℝ)) (by linarith : 0 ≤ -lowerRoot h)).2
+    (by linarith : (1 / 2 : ℝ) < -lowerRoot h)
+  have ht₁ := (sq_lt_sq₀ (by linarith : 0 ≤ -lowerRoot h) (by norm_num)).2
+    (by linarith : -lowerRoot h < 5 / 8)
+  rw [neg_sq] at ht₀ ht₁
+  refine ⟨?_,?_,?_,?_⟩
+  · exact (sq_lt_sq₀ (by norm_num) hi.le).1 (by rw [inner_sq]; linarith)
+  · exact (sq_lt_sq₀ hi.le (by norm_num)).1 (by rw [inner_sq]; linarith)
+  · exact (sq_lt_sq₀ (by norm_num) hn).1 (by rw [outer_sq]; linarith)
+  · exact (sq_lt_sq₀ hn (by norm_num)).1 (by rw [outer_sq]; linarith)
+
 private theorem heightEq (h : Height) {y : ℝ}
     (hy : y = upperRoot h ∨ y = lowerRoot h) :
     2 * (1 - y ^ 2) - 1 + y / 2 = h.val := by

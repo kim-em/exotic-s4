@@ -97,8 +97,9 @@ theorem _root_.ExoticS4.MatchedPinData.realizable_of_surjective (pin : MatchedPi
 
 /-- Every regular rational external trace in a matched family through the pin
 is constant (X l.2157–2160). The common exceptional set and the specialization
-at the chosen parameter are precisely those in `MatchedPin.rigid`. -/
-theorem external_family_constant (pin : MatchedPin k B)
+at the chosen parameter are precisely those in `MatchedPinData.Rigid`, the `P¹` form of
+Proposition 3.2(2). It is a hypothesis here: a `MatchedPin` carries only the affine form. -/
+theorem external_family_constant (pin : MatchedPinData k B) (rigid : pin.Rigid)
     (u : ∀ i, B.H i →* Matrix.SpecialLinearGroup (Fin 2) A)
     (R : Type) [CommRing R] [Algebra R A] (P : ∀ i : Fin 2, KnotBarPresentation B i)
     (χ : squareAlgebra (R := R) (externalTraces u) →+* RatFunc L)
@@ -108,8 +109,8 @@ theorem external_family_constant (pin : MatchedPin k B)
     (hpin : ∀ i e, (χ (squareSymbol u R i e)).eval (RingHom.id L) s₀ =
       algebraMap k L (tr (pin.ρ i e.eval) ^ 2)) :
     ∀ i e, ∃ a : L, χ (squareSymbol u R i e) = RatFunc.C a := by
-  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin.toMatchedPinData u R P χ hm s₀ hpin
-  exact pin.rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' bad s₀ hs
+  obtain ⟨ρ, t', hmatch, hρ⟩ := exists_family_at_pin pin u R P χ hm s₀ hpin
+  exact rigid L ρ (fun i e => χ (squareSymbol u R i e)) t' bad s₀ hs
     (fun i e => (hρ i e).symm) hpoles hpin hmatch
 
 /-- The same conclusion for a family regular on the whole affine line, from rigidity on the
