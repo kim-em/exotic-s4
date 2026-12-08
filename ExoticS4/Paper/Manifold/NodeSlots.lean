@@ -4,7 +4,7 @@ The two node slots across the original slit-block bundle.
 module
 
 public import ExoticS4.Paper.Manifold.NodeSlotCoordinates
-public import ExoticS4.Paper.Manifold.SlotCompatibility
+public import ExoticS4.Paper.Manifold.SeamSeven
 
 /-!
 # The node slots `4|6` and `5|7`
@@ -179,34 +179,35 @@ private theorem nodeBundleChart_apply_B (x : blockB)
     (nodeBlock_apply blockB c (nodeSlotBaseB b) θB hB x)
 
 include hA hB hFrame in
-private theorem nodeBundleChart_outer (U : TopologicalSpace.Opens (ℂ × ℂ))
+private theorem nodeBundleChart_symm_coordinates (U : TopologicalSpace.Opens (ℂ × ℂ))
     (hfix : ∀ w f, (f, w) ∈ U → pw (-1) w f = f) (q : ℂ × ℂ)
     (hw : q.2 ∈ baseEndAnnulus b) (hbase : q.2 ≠ 0 ∧ q.2 ≠ 1)
-    (ha : q.1 ∈ nodeAnnulus c) (hf : q.1 ∉ punctures) (hU : q ∈ U) (hr : 2 ≤ ‖q.1 - c‖) :
-    (nodeBundleChart c b θA θB hA hB hFrame).symm q = (stationaryRegionChart U hfix).symm q := by
+    (ha : q.1 ∈ nodeAnnulus c) (hf : q.1 ∉ punctures) (hU : q ∈ U) (z : ℂ × ℂ)
+    (hzA : nodeFrame c θA q = z) (hzB : nodeFrame c θB q = z) :
+    (nodeBundleChart c b θA θB hA hB hFrame).symm z = (stationaryRegionChart U hfix).symm q := by
   rcases (Set.ext_iff.mp baseA_union_baseB q.2).2 hbase with ha' | hb'
   · let x : blockA := ⟨q, hf, ha'⟩
     have hx : x ∈ (frameA c b θA hA).source :=
       (nodeBlock_source blockA c (nodeSlotBaseA b) θA hA x).2 ⟨ha, ha', hw⟩
-    have he : frameA c b θA hA x = q := by
+    have he : frameA c b θA hA x = z := by
       rw [frameA, nodeBlock_apply]
-      exact nodeFrame_outer θA hr
-    have ht : q ∈ (frameA c b θA hA).target := he ▸ (frameA c b θA hA).map_source hx
-    have hi : (frameA c b θA hA).symm q = x := he ▸ (frameA c b θA hA).left_inv hx
+      exact hzA
+    have ht : z ∈ (frameA c b θA hA).target := he ▸ (frameA c b θA hA).map_source hx
+    have hi : (frameA c b θA hA).symm z = x := he ▸ (frameA c b θA hA).left_inv hx
     calc
-      _ = OpenGlue.inl bundleGlue ((frameA c b θA hA).symm q) :=
+      _ = OpenGlue.inl bundleGlue ((frameA c b θA hA).symm z) :=
         OpenGlue.partialHomeomorph_symm_left _ _ _ _ ht
       _ = _ := by rw [hi, stationaryRegionChart_symm_of_mem_baseA U hfix q hf ha' hU]
   · let x : blockB := ⟨q, hf, hb'⟩
     have hx : x ∈ (frameB c b θB hB).source :=
       (nodeBlock_source blockB c (nodeSlotBaseB b) θB hB x).2 ⟨ha, hb', hw⟩
-    have he : frameB c b θB hB x = q := by
+    have he : frameB c b θB hB x = z := by
       rw [frameB, nodeBlock_apply]
-      exact nodeFrame_outer θB hr
-    have ht : q ∈ (frameB c b θB hB).target := he ▸ (frameB c b θB hB).map_source hx
-    have hi : (frameB c b θB hB).symm q = x := he ▸ (frameB c b θB hB).left_inv hx
+      exact hzB
+    have ht : z ∈ (frameB c b θB hB).target := he ▸ (frameB c b θB hB).map_source hx
+    have hi : (frameB c b θB hB).symm z = x := he ▸ (frameB c b θB hB).left_inv hx
     calc
-      _ = OpenGlue.inr bundleGlue ((frameB c b θB hB).symm q) :=
+      _ = OpenGlue.inr bundleGlue ((frameB c b θB hB).symm z) :=
         OpenGlue.partialHomeomorph_symm_right _ _ _ _ ht
       _ = _ := by rw [hi, stationaryRegionChart_symm_of_mem_baseB U hfix q hf hb' hU]
 
@@ -309,18 +310,31 @@ theorem slotFiveSevenChart_target : slotFiveSevenChart.target =
 theorem slotFourSixChart_symm_outer {q : ℂ × ℂ} (ha : q.1 ∈ nodeAnnulus 0)
     (hq : q ∈ seamFourRegion) : slotFourSixChart.symm q = seamFourChart.symm q := by
   apply congrArg bundleOpenInclusion
-  exact nodeBundleChart_outer 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth
+  exact nodeBundleChart_symm_coordinates 0 0 _ _ nodeAngleBA_smooth nodeAngleBB_smooth
     (fun h hn ↦ nodeFrameB_agree h hn) seamFourRegion seamFourRegion_fixed q hq.2
     (baseEndAnnulus_zero_avoids hq.2) ha (nodeAnnulus_avoids (.inl rfl) ha) hq
-    (by simpa only [sub_zero] using hq.1.le)
+    q (nodeFrame_outer _ (by simpa only [sub_zero] using hq.1.le))
+    (nodeFrame_outer _ (by simpa only [sub_zero] using hq.1.le))
 
 /-- On the stationary side the C node is exactly the seam 5 chart. -/
 theorem slotFiveSevenChart_symm_outer {q : ℂ × ℂ} (ha : q.1 ∈ nodeAnnulus 2)
     (hq : q ∈ seamFiveRegion) : slotFiveSevenChart.symm q = seamFiveChart.symm q := by
   apply congrArg bundleOpenInclusion
-  exact nodeBundleChart_outer 2 1 _ _ nodeAngleCA_smooth nodeAngleCB_smooth
+  exact nodeBundleChart_symm_coordinates 2 1 _ _ nodeAngleCA_smooth nodeAngleCB_smooth
     (fun h hn ↦ nodeFrameC_agree h hn) seamFiveRegion seamFiveRegion_fixed q hq.2
-    (baseEndAnnulus_one_avoids hq.2) ha (nodeAnnulus_avoids (.inr rfl) ha) hq hq.1.le
+    (baseEndAnnulus_one_avoids hq.2) ha (nodeAnnulus_avoids (.inr rfl) ha) hq q (nodeFrame_outer _ hq.1.le) (nodeFrame_outer _ hq.1.le)
+
+/-- On the rotating side the actual C node and seam-seven product charts
+identify the same point after rotation by the base phase, on either slit. -/
+theorem slotFiveSevenChart_symm_inner {p : ℂ × ℂ} (ha : p.1 ∈ nodeAnnulus 2)
+    (hp : p ∈ seamSevenRegion) :
+    slotFiveSevenChart.symm (2 + (p.1 - 2) * ((p.2 - 1) / (‖p.2 - 1‖ : ℂ)), p.2) =
+      seamSevenProductChart.symm p := by
+  apply congrArg bundleOpenInclusion
+  have he := nodeFrameC_inner_coordinates (baseEndAnnulus_one_avoids hp.2).2 hp.1.le
+  exact nodeBundleChart_symm_coordinates 2 1 _ _ nodeAngleCA_smooth nodeAngleCB_smooth
+    (fun h hn ↦ nodeFrameC_agree h hn) seamSevenRegion seamSevenRegion_fixed p hp.2
+    (baseEndAnnulus_one_avoids hp.2) ha (nodeAnnulus_avoids (.inr rfl) ha) hp _ he.2 he.1
 
 /-- In the first slit the inner B-node coordinates agree with the rotating
 seam after multiplying the fiber coordinate by `√|w|`. -/

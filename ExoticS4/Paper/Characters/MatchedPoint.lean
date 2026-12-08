@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.SatellitePoint
-import ExoticS4.Paper.MatchedPin
+module
+
+public import ExoticS4.Paper.Characters.SatellitePoint
+public import ExoticS4.Paper.MatchedPin
 
 /-!
 # Simultaneous realization of the three external characters
@@ -9,6 +11,8 @@ of all three bars. The two knot bars require identifications with the satellite
 presentations preserving their marked words; on the handlebody the first
 constituent is already surjective.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

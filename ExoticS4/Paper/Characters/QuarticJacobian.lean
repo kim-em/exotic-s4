@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Characters.QuarticFiber
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.RingTheory.Derivation.Basic
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.LinearCombination
+module
+
+public import ExoticS4.Paper.Characters.QuarticFiber
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.Tactic.ComputeDegree
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The explicit map from a binary quartic to its Weierstrass curve
@@ -10,6 +12,8 @@ import Mathlib.Tactic.LinearCombination
 The Hessian and sextic covariant provide coordinates over the original coefficient field
 for the map used in X 1248–1250 and 1257–1260.
 -/
+
+@[expose] public section
 
 open Polynomial TauCeti
 open scoped IntermediateField
@@ -52,13 +56,13 @@ theorem covariant_identity (f : BinaryQuartic R) :
   simp only [C_mul, C_sub, C_pow, C_ofNat, C_add, Nat.reduceSub, Nat.cast_ofNat, pow_one]
   ring
 
-private theorem natDegree_hessian_le (f : BinaryQuartic R) : (hessian f).natDegree ≤ 4 := by
+theorem natDegree_hessian_le (f : BinaryQuartic R) : (hessian f).natDegree ≤ 4 := by
   unfold hessian
   compute_degree
 
 variable {K : Type*} [Field K] [CharZero K]
 
-private theorem isCoprime_hessian {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
+theorem isCoprime_hessian {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
     IsCoprime (hessian f) f.dehomogenize := by
   have hp := (BinaryQuartic.disc_ne_zero_iff.mp hf).2
   change IsCoprime f.dehomogenize f.dehomogenize.derivative at hp
@@ -140,7 +144,7 @@ theorem covariant_differential {F : Type*} [Field F] [Algebra K F]
   field_simp [hw]
   ring
 
-private theorem jacobianX_transcendental {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
+theorem jacobianX_transcendental {f : BinaryQuartic K} (hf : f.disc ≠ 0) :
     Transcendental K (jacobianX f) := by
   apply RatFunc.transcendental_of_ne_C
   rintro ⟨c, hc⟩
@@ -150,7 +154,7 @@ private theorem jacobianX_transcendental {f : BinaryQuartic K} (hf : f.disc ≠ 
 noncomputable def jacobianCubic (f : BinaryQuartic K) : K[X] :=
   X ^ 3 - C (27 * f.invI) * X - C (27 * f.invJ)
 
-private theorem natDegree_jacobianCubic (f : BinaryQuartic K) :
+theorem natDegree_jacobianCubic (f : BinaryQuartic K) :
     (jacobianCubic f).natDegree = 3 := by
   unfold jacobianCubic
   compute_degree <;> norm_num
@@ -159,7 +163,7 @@ private theorem natDegree_jacobianCubic (f : BinaryQuartic K) :
 noncomputable def jacobianEquation (f : BinaryQuartic K) : (RatFunc K)[X] :=
   X ^ 2 - C (algebraMap K[X] (RatFunc K) (jacobianCubic f))
 
-private theorem irreducible_jacobianEquation (f : BinaryQuartic K) :
+theorem irreducible_jacobianEquation (f : BinaryQuartic K) :
     Irreducible (jacobianEquation f) := by
   unfold jacobianEquation
   refine irreducible_X_pow_sub_C_of_prime Nat.prime_two fun b hb ↦ ?_
@@ -174,13 +178,14 @@ abbrev JacobianFunctionField (f : BinaryQuartic K) := AdjoinRoot (jacobianEquati
 instance (f : BinaryQuartic K) : Fact (Irreducible (jacobianEquation f)) :=
   ⟨irreducible_jacobianEquation f⟩
 
-private theorem finrank_jacobianFunctionField (f : BinaryQuartic K) :
+theorem finrank_jacobianFunctionField (f : BinaryQuartic K) :
     Module.finrank (RatFunc K) (JacobianFunctionField f) = 2 := by
   exact finrank_quotient_span_eq_natDegree.trans (natDegree_X_pow_sub_C _)
 
 variable {f : BinaryQuartic K} [Fact (Irreducible (equation f))]
 
-private noncomputable def polynomialToCover (f : BinaryQuartic K) :
+/-- Polynomials in the base coordinate as functions on the quartic cover. -/
+noncomputable def polynomialToCover (f : BinaryQuartic K) :
     K[X] →ₐ[K] FunctionField f :=
   (IsScalarTower.toAlgHom K (RatFunc K) (FunctionField f)).comp
     (IsScalarTower.toAlgHom K K[X] (RatFunc K))
@@ -212,16 +217,20 @@ theorem jacobianY_sq (hf : f.disc ≠ 0) :
   simpa only [jacobianY, jacobianCubic, map_sub, map_pow, map_mul, aeval_X, aeval_C,
     map_ofNat] using covariant_point (polynomialToCover f) f hw hroot
 
-private noncomputable def jacobianXEquiv (hf : f.disc ≠ 0) :
+/-- The rational function field on the first Weierstrass coordinate, which is transcendental
+(X 1257–1259). -/
+noncomputable def jacobianXEquiv (hf : f.disc ≠ 0) :
     RatFunc K ≃ₐ[K] K⟮jacobianX f⟯ :=
   RatFunc.algEquivOfTranscendental (jacobianX f) (jacobianX_transcendental hf)
 
-private noncomputable def jacobianXHom (hf : f.disc ≠ 0) :
+/-- Rational functions of the first Weierstrass coordinate as functions on the quartic cover
+(X 1257–1259). -/
+noncomputable def jacobianXHom (hf : f.disc ≠ 0) :
     RatFunc K →ₐ[K] FunctionField f :=
   ((IsScalarTower.toAlgHom K (RatFunc K) (FunctionField f)).comp
     K⟮jacobianX f⟯.val).comp (jacobianXEquiv hf).toAlgHom
 
-private theorem jacobianXHom_eval (hf : f.disc ≠ 0) (p : K[X]) :
+theorem jacobianXHom_eval (hf : f.disc ≠ 0) (p : K[X]) :
     jacobianXHom hf (algebraMap K[X] (RatFunc K) p) =
       aeval (algebraMap (RatFunc K) (FunctionField f) (jacobianX f)) p := by
   simp only [jacobianXHom, AlgHom.comp_apply, jacobianXEquiv, AlgEquiv.coe_toAlgHom,
@@ -236,7 +245,7 @@ noncomputable def jacobianEmbedding (hf : f.disc ≠ 0) :
     simp only [jacobianEquation, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C,
       AlgHom.coe_toRingHom, jacobianXHom_eval hf, jacobianY_sq hf, sub_self])
 
-private theorem jacobianEmbedding_apply_base (hf : f.disc ≠ 0) (z : RatFunc K) :
+theorem jacobianEmbedding_apply_base (hf : f.disc ≠ 0) (z : RatFunc K) :
     jacobianEmbedding hf (algebraMap (RatFunc K) (JacobianFunctionField f) z) =
       jacobianXHom hf z :=
   AdjoinRoot.liftAlgHom_of ..

@@ -1,5 +1,7 @@
-import ExoticS4.Lib.Algebra.IntegralMeridian
-import ExoticS4.Paper.Manifold.SatelliteGroup
+module
+
+public import ExoticS4.Lib.Algebra.IntegralMeridian
+public import ExoticS4.Paper.Manifold.SatelliteGroup
 
 /-!
 # Gluing vertex representations on a knot bar
@@ -9,6 +11,8 @@ X l.956-961, and then attaches the free pair along the meridian (X l.857-888).
 Both constructions below act on the groups presented by the indicated
 relations. The input consists of actual determinant-one representations.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.SatelliteRealization
 

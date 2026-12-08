@@ -246,6 +246,15 @@ private theorem opposite_angle_exp {w : ℂ} (hw : w ≠ 0) :
     principal_angle_exp (neg_ne_zero.mpr hw)]
   simp [neg_div]
 
+/-- In the inner C annulus both slit frames rotate the fibre by the unit
+direction of the base displacement (X l.505–509, 537–539). -/
+theorem nodeFrameC_inner_coordinates {p : ℂ × ℂ} (hw : p.2 ≠ 1) (hf : ‖p.1 - 2‖ ≤ 3 / 2) :
+    let q := (2 + (p.1 - 2) * ((p.2 - 1) / (‖p.2 - 1‖ : ℂ)), p.2)
+    nodeFrame 2 (fun w ↦ Complex.arg (w - 1)) p = q ∧
+      nodeFrame 2 (fun w ↦ oppositeNodeArg (w - 1)) p = q := by
+  simp only [nodeFrame_inner _ hf, principal_angle_exp (sub_ne_zero.mpr hw),
+    opposite_angle_exp (sub_ne_zero.mpr hw), and_self]
+
 /-- On the inner C annulus the rotating-disk outer coordinate is the node
 projection divided by the positive base radius (X l.509, 537–539). -/
 theorem nodeFrameC_inner {p : ℂ × ℂ} (hw : p.2 ≠ 1) (hf : ‖p.1 - 2‖ ≤ 3 / 2) :

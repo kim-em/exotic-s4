@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.MatchingLaurent
-import ExoticS4.Paper.Characters.WeierstrassChart
+module
+
+public import ExoticS4.Paper.Characters.MatchingLaurent
+public import ExoticS4.Paper.Characters.WeierstrassChart
 
 /-!
 # Regular mixed coefficients of the matching surface
@@ -7,6 +9,8 @@ import ExoticS4.Paper.Characters.WeierstrassChart
 The two normalizations of the short equation give all the place tests required by the
 rational-family argument in X 1253–1265 and 1308–1309.
 -/
+
+@[expose] public section
 
 open TauCeti Polynomial
 open ExoticS4.Certificate hiding X

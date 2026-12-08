@@ -1,10 +1,12 @@
-import Mathlib
-import ExoticS4.Certificate.Quartic
-import ExoticS4.Paper.Characters.Trace
-import ExoticS4.Paper.Characters.TranscendentalDensity
-import ExoticS4.Paper.Characters.DoubleTwistCurve
-import ExoticS4.Paper.Characters.Longitude
-import ExoticS4.Paper.Characters.MatchingRigidity
+module
+
+public import Mathlib
+public import ExoticS4.Certificate.Quartic
+public import ExoticS4.Paper.Characters.Trace
+public import ExoticS4.Paper.Characters.TranscendentalDensity
+public import ExoticS4.Paper.Characters.DoubleTwistCurve
+public import ExoticS4.Paper.Characters.Longitude
+public import ExoticS4.Paper.Characters.MatchingRigidity
 
 /-!
 # Algebraic rigidity for Section 3
@@ -27,6 +29,8 @@ The rational-family consequence of Macasieb–Petersen–van Luijk [36, Theorem 
 lines 1068–1078 and 1282 is proved in `DoubleTwistCurve.lean` from the hyperelliptic model
 of (3.4) and Lüroth's theorem.
 -/
+
+@[expose] public section
 
 open Polynomial
 

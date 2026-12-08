@@ -1,5 +1,7 @@
-import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
-import ExoticS4.Paper.Characters.SatelliteRealization
+module
+
+public import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
+public import ExoticS4.Paper.Characters.SatelliteRealization
 
 /-!
 # Realization of a knot-bar point on the regular meridian locus
@@ -8,6 +10,8 @@ For the representation over the coordinate ring of X l.2130–2138, a point is
 given on the smaller subring of ordinary traces. Its values on the three vertex
 groups can be realized together on the presented satellite knot-bar group.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.SatelliteRealization
 

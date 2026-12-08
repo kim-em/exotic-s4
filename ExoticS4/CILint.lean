@@ -1381,6 +1381,7 @@ import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 import ExoticS4.Paper.Characters.DoubleTwistRationalPoint
 import ExoticS4.Paper.Characters.DoubleTwistSpecialization
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.ExternalIntegrality
 import ExoticS4.Paper.Characters.ExternalPoles
 import ExoticS4.Paper.Characters.FilledKnotFamily
 import ExoticS4.Paper.Characters.FiniteExternal
@@ -1698,6 +1699,8 @@ import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 import ExoticS4.Paper.Manifold.OpensGlue
 import ExoticS4.Paper.Manifold.OuterCableCapCoordinates
 import ExoticS4.Paper.Manifold.OuterCableCapSector
+import ExoticS4.Paper.Manifold.OuterCableNodeOverlap
+import ExoticS4.Paper.Manifold.OuterCableNodePlacement
 import ExoticS4.Paper.Manifold.OuterMeridian
 import ExoticS4.Paper.Manifold.OuterSlots
 import ExoticS4.Paper.Manifold.PantsCuffAperture
@@ -1791,6 +1794,7 @@ import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteInnerCorner
 import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
+import ExoticS4.Paper.Manifold.SatelliteOrientedTube
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteSelfCuffs
 import ExoticS4.Paper.Manifold.SatelliteSeparatingSlit
@@ -2017,6 +2021,7 @@ import ExoticS4.Spikes.PlacedRoundingBirth
 import ExoticS4.Spikes.PointedSector
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.ProductBar
+import ExoticS4.Spikes.ProductBarPoint
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.R10CrossingSign
 import ExoticS4.Spikes.RelativeBar

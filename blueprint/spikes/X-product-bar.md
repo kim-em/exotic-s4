@@ -88,10 +88,22 @@ closure of `RatFunc L`, takes a square root of `D` to normalise determinants, an
 contradicts the constancy asserted by rigidity for the external word `a` of bar `12`.
 No `sorry`, no new axioms.
 
-Not in Lean: that matched representations satisfying `Nondegenerate` exist. Block 3 of
-the script exhibits the character point `(x, y, X, Y) = (3, 5, 7, 11)` with
-`n₁(0) = −(Y − x² + 2) = −4` and `n₁(m₀) ≈ −9.64`; every character triple is the
-character of an `SL₂` representation of `F₂` over an algebraically closed field.
+Matched representations satisfying `Nondegenerate` exist over `ℚ`
+(`ExoticS4/Spikes/ProductBarPoint.lean`): with polygon traces
+`(x, y, X, Y) = (257/16, 17/4, 5/2, 17/4)`,
+
+```
+bar 03:  a ↦ [0, −1; 1, 257/16],   b ↦ diag(4, 1/4)
+bar 12:  a ↦ diag(2, 1/2),         b ↦ [17/4, −1; 1, 0]
+bar 45:  a ↦ diag(2, 1/2),         b ↦ [0, −1; 1, 257/16]
+```
+
+For `B = diag(u, u⁻¹)` and `A = [a, b; c, d]` the commutator has trace
+`2 − bc(u − u⁻¹)²`, linear in `bc`, which makes the matching equations solvable over `ℚ`.
+No commutator has trace two, so the three representations are irreducible.
+`ProductBar.not_externalRigid_point` is the resulting statement with no hypotheses, over
+every field of characteristic zero. Block 3 of the script exhibits a second point,
+`(x, y, X, Y) = (3, 5, 7, 11)`, in a tower of quadratic extensions.
 
 ## 3. What the proof of Theorem 5.A consumes
 
@@ -113,9 +125,29 @@ a `MatchedPin`:
 - `external_family_constant_of_affineRigid` (`Characters/PinPoint.lean`),
 - `no_unit_low_coefficient` (`Characters/ReducedPoint.lean`),
 - `external_low_coeff_zero` (`Characters/ExternalPoles.lean`),
-- `external_integral_series` (`SewingWidthValuation.lean`).
+- `external_integral_series` (`Characters/ExternalIntegrality.lean`).
 
 The former statements follow by `MatchedPin.affineRigid`.
+
+The chain is connected to Theorem 5.A. `SignedStringAt` (`SewingWidthSupport.lean`) no
+longer has regularity of the selected collar as a field. Its field `pinned` supplies, at
+each common point on the support of the string, a `PinSeriesReading`
+(`Characters/ExternalIntegrality.lean`): a Laurent-series point of the external algebra
+over a valued field, integral numerators over `Xᵈ` reducing to the pin values, and a point
+of the string ring with kernel in the prime which reads the collar coefficients as the
+coefficients of one external series (X 2143–2182, 2221–2222). `PinSeriesReading.mem_of_neg`
+puts the principal part in the prime from `AffineRigid` alone, and
+`SignedStringAt.regular` applies it with `MatchedPin.affineRigid`. So
+`VacuumSewing.thm_5A` consumes rigidity of the pin, in the affine-line form only. What
+`signedWidthTests` still assumes is the output of the geometric test X 2044–2204 (the
+reading) and of the categorical test X 2221–2243 (quotient, inverse, cap equations).
+
+For the knot bars `affineRigid_of_marked_satellites` gives the hypothesis. The proof of
+`rigid_of_marked_satellites` uses regularity of the family at the pin parameter only, so
+on the knot bars every rational curve through the pin has constant external coordinates.
+On the product bars rational curves through a matched point exist (Section 2) while
+affine lines through a very general point do not (Section 4). The pole exclusion sees
+only affine lines.
 
 ## 4. Rigidity on the affine line holds on the product bars (argued, not Lean)
 
@@ -221,9 +253,9 @@ argument, the knots are unnecessary. Neither is established here.
 1. `AffineRigid` for the product bars at a very general pin (Vieta descent, Section 4).
 2. A `MatchedPinData` instance on `ProductBar.barGroups`, giving a concrete model on
    which `external_integral_series` applies with no knot input.
-3. Connect `SignedStringAt.regular` (the assumed field in `SewingWidthSupport.lean`) to
-   `external_integral_series`, so that `signedWidthTests` depends on `AffineRigid` rather
-   than on an assumption.
+3. Done: `SignedStringAt.regular` is derived from `external_integral_series` (Section 3).
+   Remaining: construct the `PinSeriesReading` at a common point from the sweep
+   coefficients (X 2044–2204).
 4. Existence of matched representations with `Nondegenerate` (the point of Block 3), to
    make `not_externalRigid` unconditional.
 5. State Proposition 3.2(2) in the two forms and record which downstream theorem uses
