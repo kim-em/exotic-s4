@@ -340,6 +340,13 @@ Decide (T-res) at bidegree `(−1, 0)` by a finite computation, in two parts.
    quantum layers of products in the skein algebra of the four-holed sphere in the basis of
    irreducibly labelled multicurves (Lemma X:11.4 describes one such layer).
 
+Update (run fable-f1h-tres, [X-page-trace-support](X-page-trace-support.md)): part 1 has a
+negative answer (classes of `δ = 0` sit in bidegree `(j, −j)` for the cube height `j` of the
+state that carries them, with `j = ± 4` at the first label where one exists), the module to
+compute is `⊕_j H^{j,−j} V` and it is given by socles of stacks, and at every label crossing
+the node of `B` it vanishes after the ordinary localization. So the first Tor group gives no
+obstruction there. The question moves to `Tor_2` of `H¹_δ V_o`.
+
 With part 1, a nonzero `Tor_1` contradicts Theorem X:11.1 for every choice of bars. Vanishing
 for the first few labels is evidence for the estimate that does not pass through Sections 11.2
 to 11.6.
