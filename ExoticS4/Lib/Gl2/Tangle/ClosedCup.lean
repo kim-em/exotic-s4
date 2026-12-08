@@ -106,7 +106,8 @@ theorem closed_row_mem (W : Web Empty E) {d : ℤ}
   have he : stateAction (k := k) M (P.lam (1 : Perm Empty)) = M (fun x => nomatch x) := by
     ext τ
     change (∑ σ : Empty → Bool, P.lam (1 : Perm Empty) σ * M σ τ) = _
-    simp [Pigments.lam]
+    have hlam (σ : Empty → Bool) : P.lam (1 : Perm Empty) σ = 1 := by simp [Pigments.lam]
+    simp only [Finset.univ_unique, Finset.sum_singleton, hlam, one_mul]
     exact congrArg (fun σ => M σ τ) (Subsingleton.elim _ _)
   simpa only [he, zero_add] using hs
 
