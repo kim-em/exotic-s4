@@ -15,8 +15,6 @@ public import ExoticS4.Lib.Strict.BarEndpoint
 "The functor `D` takes exact triangles of links to exact triangles" (X 6874–6876). The functor
 `D = N ⊗ᴸ -` also commutes with the bigraded shift of the left module.
 
-* `GComplex.Hom.QuasiIso.Hdeg_eq_bot_iff`: a quasi-isomorphism preserves the bidegrees of
-  nonzero cohomology.
 * `DGCat.barTensorBishift`: the isomorphism `(M ⊗ᴸ L)⟨a, b⟩ → M ⊗ᴸ (L⟨a, b⟩)`. It is the
   identity on bar chains: the bar differential does not involve the parity of the last
   coefficient.
@@ -36,8 +34,9 @@ namespace GComplex
 
 variable {k : Type} [CommRing k] {A B : GComplex k}
 
-/-- A quasi-isomorphism preserves the bidegrees in which cohomology vanishes. -/
-theorem Hom.QuasiIso.Hdeg_eq_bot_iff {f : Hom A B} (hf : f.QuasiIso) (h q : ℤ) :
+/-- A quasi-isomorphism preserves the bidegrees in which cohomology vanishes, over any
+commutative ring (over a field this is `GComplex.Hom.QuasiIso.Hdeg_eq_bot_iff`). -/
+private theorem Hom.QuasiIso.Hdeg_eq_bot_iff_aux {f : Hom A B} (hf : f.QuasiIso) (h q : ℤ) :
     A.Hdeg h q = ⊥ ↔ B.Hdeg h q = ⊥ := by
   constructor
   · intro hA
@@ -65,7 +64,7 @@ theorem Hom.QuasiIso.Hdeg_eq_bot_iff {f : Hom A B} (hf : f.QuasiIso) (h q : ℤ)
 `A⟨a, b⟩` with `A` is not unfolded. -/
 theorem Hom.QuasiIso.bishift_Hdeg_eq_bot_iff {a b : ℤ} {f : Hom (A.bishift a b) B}
     (hf : f.QuasiIso) (h q : ℤ) : B.Hdeg h q = ⊥ ↔ A.Hdeg (h - a) (q - b) = ⊥ :=
-  (hf.Hdeg_eq_bot_iff h q).symm
+  (hf.Hdeg_eq_bot_iff_aux h q).symm
 
 /-- The identity `H(A) → H(A⟨a, b⟩)`. -/
 def bishiftH (A : GComplex k) (a b : ℤ) : A.H →ₗ[k] (A.bishift a b).H := LinearMap.id

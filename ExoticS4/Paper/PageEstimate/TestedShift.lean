@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Paper.Heart.PerverseSorting
 public import ExoticS4.Lib.Homological.DGCat.BarBishift
+public import ExoticS4.Paper.PlanarHom.GradedTransfer
 
 /-!
 # The test of a shift

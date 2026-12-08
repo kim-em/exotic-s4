@@ -6,6 +6,7 @@ module
 
 public import ExoticS4.Paper.Heart.FilteredSource
 public import ExoticS4.Paper.PageEstimate.TestedShift
+public import ExoticS4.Paper.PageEstimate.ElementaryBound
 public import ExoticS4.Paper.PageEstimate.TestModel
 public import ExoticS4.Lib.Homological.DGCat.LeftModuleSuspension
 
@@ -763,17 +764,15 @@ bounded-above truncation, X 6877–6885). -/
 structure SupportInputs where
   /-- Lemma X:11.3(2). -/
   upperBound : ∀ l : G.Label, UpperBound G T l
-  /-- The elementary terms of Lemma X:11.3(1) with their shifts (X 7334–7338): `elementary n M`
-  for an elementary term of shift `δ ≥ n`, and for every `n` when the term contains an
-  exceptional core. -/
-  elementary : ℤ → R.LeftModule → Prop
-  /-- **Lemma X:11.3(1)** (X 6906–6911). -/
-  elementary_bound : ∀ n M, elementary n M → (barTensor T M).CohGE n
   /-- **Section X:11.5**: for every lift, the table of the pass (X 7448–7455), over the
-  elementary terms and, when the other page carries a pass too, the elementary outputs with
-  that pass (X 7456–7468). -/
+  elementary terms of Lemma X:11.3(1) with their shifts (X 7334–7338) and, when the other
+  page carries a pass too, the elementary outputs with that pass (X 7456–7468). An
+  elementary term of shift `δ ≥ n` is a retract of a module built from the shifted free
+  modules `Hom(pt, -)⟨a, b⟩`, `a + b ≥ n` (`FreeRetract`, X 6918–6921); one that contains an
+  exceptional core is acyclic. -/
   pass : ∀ l : G.Label, (G.nodeInt l).1 ≤ 2 → (G.nodeInt l).2 ≤ 2 → ∀ a : l.Relift,
-    ∃ a' : l.Relift, PassTable G (twoPassBase G T elementary) 0 (G.test a.val) (G.test a'.val)
+    ∃ a' : l.Relift, PassTable G (twoPassBase G T (FreeRetract pt)) 0 (G.test a.val)
+      (G.test a'.val)
   /-- The category of the four-holed page, reflected. -/
   page : DGCat k
   /-- The index of the simples of the page. -/
@@ -796,14 +795,15 @@ structure SupportInputs where
 variable {G T}
 
 /-- **The intersection induction of Sections X:11.2–11.6**, from the named inputs. -/
-def SupportInputs.intersectionSupport (I : SupportInputs G T) :
+def SupportInputs.intersectionSupport (I : SupportInputs G T) (hT : T.CohGE 0) :
     IntersectionSupport G.nodeInt (G.testedSupport T) where
   upper l := (I.upperBound l).upper
   bounded l _ _ hs := (I.upperBound l).le hs
   small l h1 h2 _ _ hs hn := by
     obtain ⟨a, ha⟩ := hs
     obtain ⟨a', ht⟩ := I.pass l h1 h2 a
-    exact ⟨a', ht.passStep.raise (twoPassBase.cohGE I.elementary_bound) ha (by omega)⟩
+    exact ⟨a', ht.passStep.raise (twoPassBase.cohGE fun n M => FreeRetract.cohGE hT n M) ha
+      (by omega)⟩
   large l hl ih := ⟨I.target l hl, fun h q hs hn n => by
     obtain ⟨a, ha⟩ := hs
     have c := I.crossing l hl a (n - h)
@@ -815,6 +815,7 @@ truncations. -/
 def PageTestModel.ofSupportInputs (hR : R.NonpositiveHomological)
     (inputs : ∀ T : R.RightModule, T.CohGE 0 → ∀ n : ℕ, SupportInputs G (T.upperTruncation hR n)) :
     PageTestModel G :=
-  PageTestModel.ofNonpositive hR fun T hT n => (inputs T hT n).intersectionSupport
+  PageTestModel.ofNonpositive hR fun T hT n =>
+    (inputs T hT n).intersectionSupport (T.upperTruncation_cohGE hR n 0 hT)
 
 end ExoticS4.PageCalculation
