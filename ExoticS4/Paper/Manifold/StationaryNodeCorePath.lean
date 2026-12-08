@@ -130,19 +130,15 @@ theorem outerCableSeamFiveParameter_marked (t : I) (v : Circle) (h : Band) :
   rw [seamFiveFiberMap_inv (by rw [farFiber_radius]; linarith [(cuffDepth_bounds s).1]), farFiber_radius]
   norm_num [s, cuffDepth, cNodeMarkedSection_orbit, cNodeOrbitLoop_radius]
 
-/-- At the inner cap radius the physical endpoint eventually leaves the
-compact rounded bar core and has no limit anywhere in that native bar. -/
-theorem outerCableSeamFiveParameter_bar_escape {ι : Type*} {l : Filter ι} [NeBot l]
-    (s : ι → cuffRegion fixedCuffBase) (h : ι → Band) (a b : ℤ)
-    (hd : Tendsto (fun i ↦ cuffDepth (s i)) l (𝓝 0)) :
-    let q := fun i ↦ BarPantsCollar.collar ProductBar.roundedProductBarPiece 1 a b
-      (outerCableSeamFiveParameter (s i) (h i))
+/-- A native seam-five family with height tending to positive infinity
+leaves the actual compact bar core and has no limit in the rounded bar. -/
+theorem seamFiveNativeBar_escape_of_height {ι : Type*} {l : Filter ι} [NeBot l]
+    (p : ι → Domain) (a b : ℤ) (ht : Tendsto (fun i ↦ (p i).2.2) l atTop) :
+    let q := fun i ↦ BarPantsCollar.collar ProductBar.roundedProductBarPiece 1 a b (p i)
     (∀ᶠ i in l, (q i).2 ∉ ProductBar.roundedProductBarPiece.space.core) ∧
       ∀ y, ¬ Tendsto q l (𝓝 y) := by
   let H := ProductBar.roundedProductBarPiece
-  let p := fun i ↦ outerCableSeamFiveParameter (s i) (h i)
   let q := fun i ↦ BarPantsCollar.collar H 1 a b (p i)
-  have ht : Tendsto (fun i ↦ (p i).2.2) l atTop := outerCableStationaryHeight_tendsto_atTop s hd
   constructor
   · filter_upwards [(tendsto_atTop.mp ht) 2] with i hi
     intro hm
@@ -160,6 +156,17 @@ theorem outerCableSeamFiveParameter_bar_escape {ι : Type*} {l : Filter ι} [NeB
       (H.space.collar_source.symm ▸ mem_univ w) (hzy.trans hwy.symm)
     change z.2 + 1 ≤ w.2 at hw
     linarith [congrArg Prod.snd he]
+
+/-- At the inner cap radius the physical endpoint eventually leaves the
+compact rounded bar core and has no limit anywhere in that native bar. -/
+theorem outerCableSeamFiveParameter_bar_escape {ι : Type*} {l : Filter ι} [NeBot l]
+    (s : ι → cuffRegion fixedCuffBase) (h : ι → Band) (a b : ℤ)
+    (hd : Tendsto (fun i ↦ cuffDepth (s i)) l (𝓝 0)) :
+    let q := fun i ↦ BarPantsCollar.collar ProductBar.roundedProductBarPiece 1 a b
+      (outerCableSeamFiveParameter (s i) (h i))
+    (∀ᶠ i in l, (q i).2 ∉ ProductBar.roundedProductBarPiece.space.core) ∧
+      ∀ y, ¬ Tendsto q l (𝓝 y) :=
+  seamFiveNativeBar_escape_of_height _ a b (outerCableStationaryHeight_tendsto_atTop s hd)
 
 private def farBaseRadius (q : NodePoint) (s : cuffRegion fixedCuffBase) (level : ℝ) : BaseRadius :=
   SeamFiveStationary.collarRadius (baseDirection q, farPants q s, level)
@@ -261,6 +268,18 @@ theorem outerCableCoreConnector_baseRadius (s : cuffRegion fixedCuffBase) (h : B
   change ‖(slotFiveSevenChart (slotFiveSevenChart.symm (radialPoint q s level t))).2 - 1‖ = _
   rw [slotFiveSevenChart.right_inv (radialPoint_mem q s level t)]
   exact polar_norm 1 (interpolate (baseRadius q) (farBaseRadius q s level) t).property.1.le _
+
+/-- The centred fibre radius of the node path interpolates between the
+actual cable fibre and the stationary radius two plus cuff depth. -/
+theorem outerCableCoreConnector_fiberRadius (s : cuffRegion fixedCuffBase) (h : Band) (t : I) :
+    ‖(slotFiveSevenChart (outerCableCoreConnector s h t)).1 - 2‖ =
+      AffineMap.lineMap ‖(outerCableNodeParam s h).1 - 2‖ (2 + cuffDepth s) (t : ℝ) := by
+  let q : NodePoint := ⟨outerCableNodeParam s h, (outerCableNode_overlap s h).1⟩
+  let level := outerCableStationaryHeight s
+  change ‖(slotFiveSevenChart (slotFiveSevenChart.symm (radialPoint q s level t))).1 - 2‖ = _
+  rw [slotFiveSevenChart.right_inv (radialPoint_mem q s level t)]
+  let r := interpolate (fiberRadius q) (farRadius s) t
+  exact polar_norm 2 (by linarith [r.property.1] : 0 ≤ r.val) _
 
 end ExoticS4.KnotBar.CableBar
 
