@@ -1954,6 +1954,7 @@ import ExoticS4.Paper.Manifold.StripTwoExitCusp
 import ExoticS4.Paper.Manifold.StripTwoExternalEntry
 import ExoticS4.Paper.Manifold.StripTwoPositiveWord
 import ExoticS4.Paper.Manifold.StripTwoPrintedAttachment
+import ExoticS4.Paper.Manifold.StripZeroAEndClosure
 import ExoticS4.Paper.Manifold.StripZeroNineJunction
 import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
