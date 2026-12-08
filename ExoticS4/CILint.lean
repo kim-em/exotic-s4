@@ -1983,6 +1983,7 @@ import ExoticS4.Spikes.DetectionSigns
 import ExoticS4.Spikes.DetectorTwistWords
 import ExoticS4.Spikes.DiagonalCofiber
 import ExoticS4.Spikes.DiagonalCofiberBimodule
+import ExoticS4.Spikes.FrickeDescent
 import ExoticS4.Spikes.FullBoundaryPants
 import ExoticS4.Spikes.GlobalAnnularHeart
 import ExoticS4.Spikes.HandleMatch
