@@ -59,8 +59,8 @@ using the circle pigment at the circle vertex when an edge meets it.
 This extends the mixed calculation in [#619](https://github.com/kim-em/exotic-s4/pull/619).
 `exists_coefficients` identifies the
 matching entries of filtered chain maps with solutions of the finite
-equations. The comparison still has to be carried back to the entries
-before delooping. `R3HalfStatePhase.lean` gives the RII phase product if
+equations, and `sweepEqualGradeEntry_eq_phase_smul` carries the
+comparison back to the entries before delooping. `R3HalfStatePhase.lean` gives the RII phase product if
 the two placed half-states read these active bits and a common spectator
 state. The geometric placement and independent signed completions still
 have to establish that description. The Python check remains a regression
