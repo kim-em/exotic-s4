@@ -52,7 +52,7 @@ def weight {C : Type} : (D : Diagram P k C) → (i j : D.complex.X.ι) → (D.sm
   | .close _ D, i, j, σ => D.weight i j σ
 
 omit [Invertible (2 : R)] in
-private theorem saddle_entry {C E : Type} [Fintype E] [DecidableEq E] (W : Web C E) (a b : E)
+private theorem saddle_entry {C E : Type} [Fintype E] (W : Web C E) (a b : E)
     (σ τ : E → Bool) (h : W.Adm σ) :
     W.saddleMat P a b σ τ = Web.chi (σ = τ) * saddleWeight P a b σ := by
   rw [Web.saddleMat, Matrix.diagonal_apply]
