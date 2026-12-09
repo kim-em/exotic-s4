@@ -627,6 +627,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.BigonRemoval
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomBigon
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomLevel
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomStep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomWords
