@@ -590,6 +590,7 @@ import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
 import ExoticS4.Lib.Gl2.Tangle.Subdivision
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.AlgebraicSweep
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.AlternatingState
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading

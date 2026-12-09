@@ -73,6 +73,19 @@ comparison of the actual collar reading to the signed sweep loop explicit, inclu
 framing normalization.
 
 
+## Consecutive RIII moves
+
+The first `n` external crossings are away from every RIII move (MWW lines 723–736), so the first
+half of the state contains neither active crossing. `AlternatingState.lean` uses the crossings at
+the positions `1, 3, ..., 2n - 1` instead, counted from `0` at the right. An RIII move acts on two
+neighbouring positions and exactly one of them is counted. In equal external degree the sign of
+this count changes by the local phase (`IsR3Move.sign_eq`). At a palindromic state the count is the
+number of turnbacks in the first half (`alternatingCount_of_palindromic`). After the back matrices
+are multiplied by these signs at both ends, the signs at the intermediate diagrams cancel
+(`alternatingSign_comp`), and the signs at the palindromic ends are those of Lemma 3.11
+(`signed_alternatingSign`). The states are functions on the matrix indices here. The placed sweep
+diagrams that supply them are not constructed.
+
 ## Matching presentations of the actual cube
 
 `R3CoefficientMatching.lean` constructs the six subdivision cylinders
