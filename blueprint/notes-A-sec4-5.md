@@ -260,13 +260,13 @@ C3. **Abstract recognition lemma** (M 1789-1795): if two k-linear rigid symmetri
 C4. **Hochschild homology of a nonnegatively graded algebra with semisimple degree-zero part**: q = 0 part of HH is HH of the degree-zero part, concentrated in h = 0 (M 1761-1768). Prereqs: Mathlib Hochschild homology is thin; can be stated for the bar complex directly. M.
 
 C5. **2x2 matrix identities.**
- - tr(M) tr(M^{-1}) = tr(M)^2/det(M), invariant under scaling (4.2). S.
- - Cayley-Hamilton: M + d M^{-1} = tr(M); squared: M^2/d + d M^{-2} = (t - 2) (M 1939-1941). S. Mathlib has `Matrix.aeval_self_charpoly`.
- - Fricke: for A, B in SL_2 with traces A, B, C = tr(AB): tr[A,B] = A^2 + B^2 + C^2 - ABC - 2; a common eigenline forces tr[A,B] = 2 (M 1870-1872). S to M.
- - (t1+t2+t3-4)^2 - t1 t2 t3 = (S - 4 - ABC)(S - 4 + ABC) with t_i the squares, S = t1+t2+t3 (M 1873-1876). S. At t3 = 4 it equals (t1 - t2)^2 (M 1897). S.
- - Adjoint trace: tr Ad(M) = tr(M)tr(M^{-1}) - 1 (M 2086-2087). S.
- - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S.
- - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S.
+ - tr(M) tr(M^{-1}) = tr(M)^2/det(M), invariant under scaling (4.2). S. Done: `ExoticS4/Lib/Algebra/Fricke.lean:tr_adjugate_eq_tr_sq`, `tr_mul_inv_trace_eq_tr_sq_div_det` (#1622).
+ - Cayley-Hamilton: M + d M^{-1} = tr(M); squared: M^2/d + d M^{-2} = t^2/d - 2 (as matrices; the paper's `= t - 2` reads this with `d = t`-normalized conventions). (M 1939-1941). S. Done: `ExoticS4/Lib/Algebra/Trace.lean:inv_eq_det_inv_smul_trace_smul_sub`, `inv_mul_inv`, `det_smul_sq_add_det_smul_inv_sq` (verified numerically).
+ - Fricke: for A, B in SL_2 with traces A, B, C = tr(AB): tr[A,B] = A^2 + B^2 + C^2 - ABC - 2; a common eigenline forces tr[A,B] = 2 (M 1870-1872). S to M. Done: `Paper/Characters/Trace.lean:trace_commutator`; common-eigenline form is `Paper/Characters/Recovery.lean:trace_commutator_eq_two_of_reducible`.
+ - (t1+t2+t3-4)^2 - t1 t2 t3 = (S - 4 - ABC)(S - 4 + ABC) with t_i the squares, S = t1+t2+t3 (M 1873-1876). S. Done: `Lib/Algebra/Fricke.lean:discriminant_identity` (#1622). At t3 = 4 it equals (t1 - t2)^2 (M 1897). Done: `discriminant_identity_four`.
+ - Adjoint trace: tr Ad(M) = tr(M)tr(M^{-1}) - 1 (M 2086-2087). S. Done: `Lib/Algebra/Fricke.lean:trace_adjoint_fin_two` proves the gl_2 adjoint trace `tr M * tr (adjugate M)`; the sl_2 version is this minus the scalar summand (#1622).
+ - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S. Done: `Lib/Algebra/Fricke.lean:eigenvalue_quadratic`, `discriminant_of_normalized` (#1622).
+ - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S. Done: `Lib/Algebra/Fricke.lean:unipotent_test` (#1622).
 
 C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S (`ring`/`field_simp`).
 
