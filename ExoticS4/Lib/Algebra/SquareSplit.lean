@@ -5,17 +5,17 @@ public import Mathlib
 /-!
 # The square-root split of `R[x]/(x² - c²)`
 
-This is the quadratic form of the sector splitting of paper X, Section 13.1 (X l.8081–8094):
-there `p_χ = ∏_j (1 + χ_j u_j)/2` with `u_j² = 1`, and the factors `1 ± u` are what this file
-splits when `u = x`. For one involution `u` the idempotents `(1 ± u)/2` are orthogonal and sum
-to `1`; the corresponding idempotents of `R[x]/(x² - c²)` are the images of `(1, 0)` and
-`(0, 1)` under `evalProdEquiv` below.
+This is the algebraic core of the sector splitting of paper X, Section 13.1 (X l.8081–8094):
+there `p_χ = ∏_j (1 + χ_j u_j)/2` with `u_j² = 1`. The one-involution case of that formula is the
+two idempotents `(1 ± u)/2`; here the involution playing the role of `u` is multiplication by
+`c⁻¹x` (which squares to `1` because `x² = c²`), not the negation `x ↦ -x`. Under `evalProd`,
+`(1, 0)` and `(0, 1)` are the images of the idempotents `(1 + c⁻¹x)/2` and `(1 − c⁻¹x)/2` in
+`R[x]/(x² - c²)`; these are the `+1` and `−1` eigenspaces of `c⁻¹x`.
 
 The paper's `p_χ` is stated for a family of commuting involutions in the sewn algebra; here we
-prove the one-factor algebraic splitting for `R[x]/(x² - c²)` in a commutative ring with `2`
-invertible and `c` a unit, with no hypothesis on the ambient ring beyond those two. The
-identification of the two factors with the `±1` eigenspaces of `x ↦ -x` is the content of
-`evalPlus` and `evalMinus`.
+prove only the one-factor algebraic splitting for `R[x]/(x² - c²)`, in a commutative ring with
+`2` invertible and `c` a unit. The identification of that splitting with the eigenspaces of
+`c⁻¹x` is the content of `evalPlus` and `evalMinus`.
 -/
 
 open Polynomial
