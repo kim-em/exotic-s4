@@ -8,6 +8,13 @@ public import Mathlib
 /-!
 # Sector idempotents
 
+This is the algebra of the sector splitting of paper X, Section 13.1 (X l.8081–8094):
+with `u_j^2 = 1` for each colour `j`, the elements `p_χ = ∏_j (1 + χ_j u_j)/2` split the
+algebras `F1`, `F2` and `R` and the module `N_f` into the sign sectors. The orthogonality and
+completeness proved here are the algebraic core of that splitting; the identification of
+`u_j` with the seam classes and the statement that `u_j` is central on cohomology are separate
+and are not proved here.
+
 For a commutative ring `R` in which `2` is invertible and a finite family of pairwise commuting
 involutions `u₁, …, uₙ ∈ R` (in fact commutativity of `R` already forces this), the elements
 
