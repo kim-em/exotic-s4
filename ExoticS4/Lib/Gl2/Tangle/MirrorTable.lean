@@ -2,7 +2,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.MirrorStates
-public import ExoticS4.Lib.Gl2.Tangle.DiagramTable
+public import ExoticS4.Lib.Gl2.Tangle.TableStates
 
 /-!
 # Tables of mirror images
@@ -250,4 +250,58 @@ def mirror (T : D.Table d) : D.mirror.Table d.mirror where
     rfl
 
 end Diagram.Table
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+namespace Diagram
+
+/-- The resolution of the mirror image with the same web has the other smoothings. -/
+theorem bits_mirror {C : Type} : (D : Diagram P k C) → (i : D.complex.X.ι) → (c : D.Crossing) →
+    D.mirror.bits (D.mirrorVertex i) (D.mirrorCrossing c) = !D.bits i c
+  | .positive _ _ _ _, _, _ => rfl
+  | .negative _ _ _ _, _, _ => rfl
+  | .tensor D E, i, c => by
+    rcases c with c | c
+    · exact D.bits_mirror i.1 c
+    · exact E.bits_mirror i.2 c
+  | .reglue _ D, i, c => D.bits_mirror i c
+  | .close _ D, i, c => D.bits_mirror i c
+
+namespace Table
+
+variable {D E : Diagram P k C} {E' : Diagram P k C'} {d d' e : TableData}
+
+omit [CommRing k] [Algebra k R] [Invertible (2 : R)] in
+theorem mirror_colour (T : D.Table d) (M : ℕ) :
+    T.mirror.colour M = T.colour M ∘ D.mirrorArc.symm := rfl
+
+theorem mirror_resolution (T : D.Table d) {A B : ℕ}
+    (h : ∀ c < d.fst.length, B.testBit c = !A.testBit c) :
+    T.mirror.resolution B = D.mirrorVertex (T.resolution A) := by
+  refine (Equiv.symm_apply_eq _).mpr (funext fun c => ?_)
+  obtain ⟨c, rfl⟩ := D.mirrorCrossing.surjective c
+  rw [D.bits_mirror, resolution, Equiv.apply_symm_apply]
+  exact (congrArg (fun c => B.testBit (T.crossing.code c))
+    (D.mirrorCrossing.symm_apply_apply c)).trans (h _ (T.crossing.lt c))
+
+/-- Follow a state through a map beside spectators, after gluing. -/
+theorem carries_placed (T : D.Table d) (U : E.Table d') (V : E'.Table e) (θ : Perm (C ⊕ C'))
+    {C'' : Type} (f : C'' ↪ C ⊕ C') {φ : D.complex ⟶ E.complex} {A M B N : ℕ} {a : R}
+    (h : Carries φ (T.resolution A) (T.colour M) (U.resolution B) (U.colour N) a)
+    (hA : A >>> d.fst.length = B >>> d'.fst.length)
+    (hM : M >>> d.next.length = N >>> d'.next.length)
+    (hs : (Diagram.close f (.reglue θ (D.tensor E'))).IsState ((T.tensor V).resolution A)
+      ((T.tensor V).colour M)) :
+    Carries (D := .close f (.reglue θ (D.tensor E'))) (E := .close f (.reglue θ (E.tensor E')))
+      ((Cx.map (FoamCat.reindex f)).map ((Cx.map (FoamCat.reglue θ)).map
+        (FoamCat.tensor.tensorMap φ (CategoryTheory.CategoryStruct.id E'.complex))))
+      ((T.tensor V).resolution A) ((T.tensor V).colour M)
+      ((U.tensor V).resolution B) ((U.tensor V).colour N) a := by
+  rw [T.resolution_tensor V, T.colour_tensor V] at hs ⊢
+  rw [U.resolution_tensor V, U.colour_tensor V, ← hA, ← hM]
+  refine Carries.close _ (Carries.reglue _ (h.tensor E' ?_)) hs
+  exact (Web.tensor_adm.mp ((Web.reglue_adm _).mp ((Web.reindex_adm _).mp hs).1)).2
+
+end Table
+end Diagram
 end ExoticS4.Gl2.Tangle
