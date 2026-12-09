@@ -30,6 +30,7 @@ structure SweepLetter (C : Type) where
   /-- The second strand. -/
   snd : C
   ne : fst ≠ snd
+  /-- Whether the crossing is external or internal. -/
   kind : CrossingKind
 
 namespace CrossingKind
