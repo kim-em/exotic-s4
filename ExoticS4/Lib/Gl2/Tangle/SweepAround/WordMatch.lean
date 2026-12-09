@@ -61,10 +61,10 @@ theorem targetMatch_index (r : Bool) : (targetMatch (P := P) (k := k) r).index =
     ((sweepResolutionEquiv true r true true).symm_apply_apply x)).symm
 
 /-- The match keeps the labels of the arcs. -/
-private def KeepsArcs {C : Type} {X Y : Diagram P k C} (m : X.Match Y) : Prop :=
+def KeepsArcs {C : Type} {X Y : Diagram P k C} (m : X.Match Y) : Prop :=
   ∀ i, ∃ h : (X.complex.X.X i).E = (Y.complex.X.X (m.index i)).E, (m.web i).arc = Equiv.cast h
 
-private theorem sumCongr_cast {A A' B B' : Type} (h : A = A') (h' : B = B') :
+theorem sumCongr_cast {A A' B B' : Type} (h : A = A') (h' : B = B') :
     sumCongr (Equiv.cast h) (Equiv.cast h') = Equiv.cast (congrArg₂ Sum h h') := by
   subst h h'
   exact Equiv.ext fun x => by rcases x with x | x <;> rfl
