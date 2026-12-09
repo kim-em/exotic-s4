@@ -623,6 +623,8 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomBigon
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomLevel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomStep
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSweep
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomWords
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BraidSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedR2
