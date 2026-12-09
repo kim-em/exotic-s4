@@ -66,4 +66,70 @@ theorem edgeD_gamma_val : (edgeD (P := P) (k := k)).val ⬝ gamma.val =
         hl - (Web.chi ((Web.bigonResolution true false).Adm τ) *
       (((P.r (τ (.inl false)))⁻¹ : Rˣ) : R) * P.r (σ (.inr false))) * hr
 
+namespace Parallel
+set_option backward.isDefEq.respectTransparency false
+
+private theorem survivorIso_val : (survivorIso (P := P) (k := k)).hom.val =
+    (survivorIso (P := P) (k := k)).inv.val.transpose := by
+  change (isoC (P := P) (k := k)).hom.val ⬝ (normV (P := P) (k := k)).inv.val =
+    ((normV (P := P) (k := k)).hom.val ⬝ (isoC (P := P) (k := k)).inv.val).transpose
+  rw [Matrix.transpose_mul, isoC_inv_val, Matrix.transpose_transpose]
+  refine congrArg ((isoC (P := P) (k := k)).hom.val ⬝ ·) ?_
+  have h₁ := webIso_inv_val (P := P) (k := k) 0 (par_webV (P := P) (k := k))
+  have h₂ := webIso_hom_val (P := P) (k := k) 0 (par_webV (P := P) (k := k))
+  refine h₁.trans (Eq.trans ?_ (congrArg Matrix.transpose h₂).symm)
+  rw [Web.proj, Web.proj, Matrix.diagonal_transpose, par_webV]
+
+omit [Invertible (2 : R)] in
+private theorem transpose_component {A B : Type*} [Fintype A] [Fintype B] (T : Matrix B A R)
+    (d g b e : Matrix B B R) (h : d ⬝ g = -(b ⬝ e).transpose) :
+    T.transpose ⬝ -(-e.transpose ⬝ b.transpose) =
+      -((-(-g.transpose ⬝ d.transpose)) ⬝ T).transpose := by
+  have h' : d ⬝ g = -(e.transpose ⬝ b.transpose) := by rw [h, Matrix.transpose_mul]
+  simp only [Matrix.neg_mul, neg_neg, Matrix.transpose_mul, Matrix.transpose_transpose, h',
+    Matrix.mul_neg]
+
+/-- The sign of a resolution of the bigon: minus one at the two turnbacks. -/
+def turnbackSign (p : Bool × Bool) : R := if p = (false, true) then -1 else 1
+
+/-- The components of the RII insertion are the transposed components of the removal, with the sign
+minus one at the two turnbacks (MWW Lemma 3.11, lines 586–601). -/
+theorem inclusion_val (p : Bool × Bool) : ((inclusion (P := P) (k := k)).f () p).val =
+    (turnbackSign p : R) • ((projection (P := P) (k := k)).f p ()).val.transpose := by
+  rcases p with ⟨_ | _, _ | _⟩
+  · rw [turnbackSign, ite_eq_right (by decide), one_smul]
+    exact Matrix.transpose_zero.symm
+  · rw [turnbackSign, ite_eq_left rfl, neg_one_smul]
+    have e₁ : (inclusion (P := P) (k := k)).f () (false, true) =
+        survivorIso.hom ≫ (-(edgePD ≫ gammaActual)) := rfl
+    have e₂ : (projection (P := P) (k := k)).f (false, true) () =
+        -(betaActual ≫ edgePB) ≫ survivorIso.inv := rfl
+    refine (congrArg Subtype.val e₁).trans (Eq.trans ?_
+      (congrArg (fun f => -(Subtype.val f).transpose) e₂).symm)
+    have h := transpose_component (survivorIso (P := P) (k := k)).inv.val _ _ _ _
+      (edgeD_gamma_val (P := P) (k := k))
+    have h₁ := edgePD_val (P := P) (k := k)
+    have h₂ := gammaActual_val (P := P) (k := k)
+    have h₃ := betaActual_val (P := P) (k := k)
+    have h₄ := edgePB_val (P := P) (k := k)
+    have h₅ := survivorIso_val (P := P) (k := k)
+    refine Eq.trans ?_ (h.trans ?_)
+    · exact congrArg₂ (· ⬝ ·) h₅ (congrArg Neg.neg (congrArg₂ (· ⬝ ·) h₁ h₂))
+    · refine (congrArg (fun M => -(-M ⬝ (survivorIso (P := P) (k := k)).inv.val).transpose)
+        (congrArg₂ (· ⬝ ·) h₃ h₄).symm).trans ?_
+      rw [Matrix.neg_mul]
+      rfl
+  · rw [turnbackSign, ite_eq_right (by decide), one_smul]
+    exact survivorIso_val
+  · rw [turnbackSign, ite_eq_right (by decide), one_smul]
+    exact Matrix.transpose_zero.symm
+
+/-- Only the two palindromic resolutions occur in the RII insertion and removal (MWW Lemma 3.10,
+lines 579–585). -/
+theorem eq_zero_of_not_palindromic {p : Bool × Bool} (h : p.1 = p.2) :
+    (inclusion (P := P) (k := k)).f () p = 0 ∧ (projection (P := P) (k := k)).f p () = 0 := by
+  rcases p with ⟨_ | _, _ | _⟩ <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
+
+end Parallel
+
 end ExoticS4.Gl2.Tangle.FoamCat.RII

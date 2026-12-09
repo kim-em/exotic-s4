@@ -380,6 +380,7 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingSingle
 import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
 import ExoticS4.Lib.Gl2.Tangle.MatchingSplit
 import ExoticS4.Lib.Gl2.Tangle.MatchingTransfer
+import ExoticS4.Lib.Gl2.Tangle.MirrorMatch
 import ExoticS4.Lib.Gl2.Tangle.MirrorStates
 import ExoticS4.Lib.Gl2.Tangle.MirrorTable
 import ExoticS4.Lib.Gl2.Tangle.Morse
@@ -605,6 +606,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedComparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Sign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3ChainEquations
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientCertificate
