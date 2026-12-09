@@ -152,4 +152,49 @@ structure MatchingEquations (c h C H' x y X Y Z : K) : Prop where
 
 end Field
 
+section CayleyHamilton
+
+variable {K : Type} [Field K]
+
+/-- `A⁻¹ = A.det⁻¹ • (tr A • 1 − A)` for a `2 × 2` matrix; this is the `2 × 2` adjugate formula,
+and the way paper X (l.1939–1941) eliminates `A⁻¹`. -/
+theorem inv_eq_det_inv_smul_trace_smul_sub (A : Matrix (Fin 2) (Fin 2) K) :
+    A⁻¹ = A.det⁻¹ • (A.trace • (1 : Matrix (Fin 2) (Fin 2) K) - A) := by
+  have hAdj : A.adjugate = A.trace • (1 : Matrix (Fin 2) (Fin 2) K) - A := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.adjugate_fin_two, Matrix.trace_fin_two]
+  rw [Matrix.inv_def, Ring.inverse_eq_inv', hAdj]
+
+/-- The squared inverse of a `2 × 2` matrix as a scalar matrix minus a determinant-scaled `A²`,
+which is the `A⁻²` term of paper X, Lemma 4.1 (l.1939–1941): with `s = tr A` and `d = det A`,
+`A⁻¹ * A⁻¹ = ((s² - 2d) / d²) • 1 − d⁻² • (A * A)`. Holds for singular `A` too, since both sides
+vanish when `A.det = 0` (nonsingular inverse is zero, and ring inverse of zero is zero). -/
+theorem inv_mul_inv (A : Matrix (Fin 2) (Fin 2) K) :
+    A⁻¹ * A⁻¹ =
+      ((A.trace ^ 2 - 2 * A.det) / (A.det ^ 2)) • (1 : Matrix (Fin 2) (Fin 2) K)
+        - (A.det ^ 2)⁻¹ • (A * A) := by
+  rw [inv_eq_det_inv_smul_trace_smul_sub A]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, Matrix.sub_apply,
+      Matrix.one_apply, Matrix.trace_fin_two, Matrix.det_fin_two] <;>
+    field_simp <;> ring
+
+/-- Paper X, Lemma 4.1 (l.1939–1941; blueprint `notes-A-sec4-5.md`, C5): with `d = det A` and
+`s = tr A`, `d⁻¹ • (A * A) + d • (A⁻¹ * A⁻¹) = (s² / d − 2) • 1`. This is the algebraic core used to
+compare a matrix with its inverse at the conductor. -/
+theorem det_smul_sq_add_det_smul_inv_sq (A : Matrix (Fin 2) (Fin 2) K) (hA : A.det ≠ 0) :
+    A.det⁻¹ • (A * A) + A.det • (A⁻¹ * A⁻¹)
+      = (A.trace ^ 2 / A.det - 2) • (1 : Matrix (Fin 2) (Fin 2) K) := by
+  rw [inv_mul_inv A]
+  have h1 : A.det * ((A.trace ^ 2 - 2 * A.det) / A.det ^ 2) = A.trace ^ 2 / A.det - 2 := by
+    field_simp
+  have h2 : A.det * (A.det ^ 2)⁻¹ = A.det⁻¹ := by
+    field_simp
+  simp only [smul_sub, smul_smul, h2, h1]
+  abel
+
+end CayleyHamilton
+
 end ExoticS4
