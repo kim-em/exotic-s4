@@ -86,4 +86,73 @@ theorem agreement_inv (h : TransposeSign e.hom.f e.inv.f (fun i => ((g i).sign :
 
 end TransposeSign
 
+/-- Only the signs of the nonzero entries matter. -/
+theorem TransposeSign.congr_support {M N : Mat_ (FoamCat P k C)} {f : M ⟶ N} {g : N ⟶ M}
+    {s t : M.ι → R} (h : TransposeSign f g s) (e : ∀ i j, f i j ≠ 0 → s i = t i) :
+    TransposeSign f g t := by
+  intro i j σ τ
+  rw [h i j σ τ]
+  by_cases hz : f i j = 0
+  · have h₀ : (f i j).val σ τ = 0 := congrArg (fun a => a.val σ τ) hz
+    rw [h₀, mul_zero, mul_zero]
+  · rw [e i j hz]
+
+/-- The weight of the resolutions of a positive crossing and the negative crossing which cancels it.
+Exactly one of them is counted in the sign. -/
+def cancellingWeight (c : Bool) (p : Bool × Bool) : SweepWeight :=
+  (CrossingKind.external c).weight (!p.1) +
+    if p.2 then (-1, 1, .ofMul (if c then 1 else -1)) else 0
+
+/-- If both crossings are turnbacks or neither is, the external degrees are zero and the sign is
+that of the RII maps (MWW Lemmas 3.10 and 3.11, lines 579–601). -/
+theorem cancellingWeight_palindromic (c : Bool) {p : Bool × Bool} (h : p.1 ≠ p.2) :
+    (cancellingWeight c p).1 = 0 ∧ (cancellingWeight c p).2.1 = 0 ∧
+      (cancellingWeight c p).sign = if p = (false, true) then -1 else 1 := by
+  revert h
+  revert p c
+  decide
+
+section Site
+variable [Fintype C] [DecidableEq C] {s : C → Bool} (a : Site s) (c : Bool)
+
+/-- The weight of the resolutions of two cancelling crossings at a site. -/
+def Site.weight (i : (stack s (a.crossing (P := P) (k := k) true) (a.crossing false)).complex.X.ι) :
+    SweepWeight := cancellingWeight c (a.state i.1 i.2)
+
+private theorem Site.weight_sign :
+    TransposeSign (a.cancel (P := P) (k := k)).hom.f a.cancel.inv.f
+      (fun i => ((a.weight c i).sign : R)) :=
+  a.cancel_sign.congr_support fun i j hn => by
+    have h := (cancellingWeight_palindromic c (of_eq_true (a.cancel_support i j hn))).2.2
+    have e (p : Bool × Bool) : (FoamCat.RII.Parallel.turnbackSign p : R) =
+        ((if p = (false, true) then -1 else 1 : ℤ) : R) := by
+      unfold FoamCat.RII.Parallel.turnbackSign
+      split_ifs <;> simp
+    exact (e _).trans (congrArg (Int.cast : ℤ → R) h).symm
+
+private theorem Site.weight_preserves :
+    Preserves (fun i => ((a.weight (P := P) (k := k) c i).1, (a.weight (P := P) (k := k) c i).2.1))
+      (fun _ => ((0 : SweepWeight).1, (0 : SweepWeight).2.1)) (a.cancel (P := P) (k := k)).hom.f :=
+  fun i j hn => by
+    have h := cancellingWeight_palindromic c (of_eq_true (a.cancel_support i j hn))
+    exact Prod.ext h.1 h.2.1
+
+/-- The RII removal of two external crossings and its mirror image agree in equal external
+degree. -/
+theorem Site.removal_agreement :
+    SweepAgreement (stack s (a.crossing (P := P) (k := k) true) (a.crossing false)).mirrorMatch
+      strandsDiagram.mirrorMatch a.cancel.hom (mirrorEquiv a.cancel).hom (a.weight c)
+      (fun _ => 0) :=
+  (a.weight_sign c).agreement (a.weight_preserves c) fun _ => rfl
+
+/-- The RII insertion of two external crossings and its mirror image agree in equal external
+degree. -/
+theorem Site.insertion_agreement :
+    SweepAgreement strandsDiagram.mirrorMatch
+      (stack s (a.crossing (P := P) (k := k) true) (a.crossing false)).mirrorMatch
+      a.cancel.inv (mirrorEquiv a.cancel).inv (fun _ => 0) (a.weight c) :=
+  (a.weight_sign c).agreement_inv (a.weight_preserves c) fun _ => rfl
+
+end Site
+
 end ExoticS4.Gl2.Tangle.SweepAround
