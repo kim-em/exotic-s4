@@ -608,6 +608,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Nested
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Recut
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Sign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3ChainEquations
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientCertificate
