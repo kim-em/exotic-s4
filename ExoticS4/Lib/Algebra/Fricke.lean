@@ -27,6 +27,11 @@ and friends).
   summand `sl₂` it is `tr M * tr M⁻¹ - 1` (X l.2086–2087).
 * `trace_adjugate_fin_two`: the adjugate of a `2 × 2` matrix has trace equal to the trace of
   the matrix.
+* `tr_adjugate_eq_tr_sq`: equation (4.2) in adjugate form, `tr M * tr (adjugate M) = tr M ^ 2`
+  (X l.1927–1929). When `det M` is invertible, `tr M * tr M⁻¹ = tr M² / det M`, the
+  scale-invariant form used in Section 4.
+* `unipotent_test`: if `(tr b + b₂₁)² = (tr b)²` and `(tr b − b₂₁)² = (tr b)²` then
+  `2 b₂₁² = 0` (X l.2107–2110).
 -/
 
 @[expose] public section
@@ -94,4 +99,31 @@ theorem trace_adjugate_fin_two (M : Matrix (Fin 2) (Fin 2) R) :
   simp
   ring
 
+/-- Equation (4.2) (X l.1927–1929) in adjugate form: over a commutative ring, `tr M * tr Mᵀᵃ =
+`tr M ^ 2` where `Mᵀᵃ` is the adjugate. When `det M` is invertible this says
+`tr M * tr M⁻¹ = tr M ^ 2 / det M`, the scale-invariant form of (4.2): scaling `M` by `c`
+multiplies numerator and denominator by `c ^ 2`. -/
+theorem tr_adjugate_eq_tr_sq (M : Matrix (Fin 2) (Fin 2) R) :
+    M.trace * M.adjugate.trace = M.trace ^ 2 := by
+  rw [trace_adjugate_fin_two]
+  ring
+
+/-- Equation (4.2) with inverse, when `det M` is invertible:
+`tr M * tr M⁻¹ = tr M ^ 2 / det M` (X l.1927–1929). Holds also for singular `M`,
+since `Matrix.inv` is the nonsingular inverse (`0` when `det M = 0`). -/
+theorem tr_mul_inv_trace_eq_tr_sq_div_det {K : Type*} [Field K] (M : Matrix (Fin 2) (Fin 2) K) :
+    M.trace * (M⁻¹).trace = M.trace ^ 2 / M.det := by
+  have hinv : (M⁻¹ : Matrix (Fin 2) (Fin 2) K) = (M.det)⁻¹ • M.adjugate := by
+    rw [Matrix.inv_def, Ring.inverse_eq_inv']
+  rw [hinv, Matrix.trace_smul, trace_adjugate_fin_two, smul_eq_mul, div_eq_inv_mul]
+  ring
+
+/-- The unipotent test (X l.2107–2110): if `(tr b + b₂₁)² = (tr b)²` and
+`(tr b − b₂₁)² = (tr b)²` both hold, then `2 b₂₁² = 0`. -/
+theorem unipotent_test {b : Matrix (Fin 2) (Fin 2) R}
+    (h₁ : (b.trace + b 1 0) ^ 2 = b.trace ^ 2) (h₂ : (b.trace - b 1 0) ^ 2 = b.trace ^ 2) :
+    2 * b 1 0 ^ 2 = 0 := by
+  linear_combination h₁ + h₂
+
 end Fricke
+
