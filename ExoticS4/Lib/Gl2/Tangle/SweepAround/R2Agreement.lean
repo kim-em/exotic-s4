@@ -54,6 +54,14 @@ theorem SweepAgreement.ofSign {X X' Y Y' : Diagram P k C} {m : X.Match X'} {l : 
         rw [mul_mul_mul_comm, SweepWeight.sign_sq, SweepWeight.sign_sq, one_mul]
       simp only [gradePart, e₁, e₂, ite_true, smul_smul, e₃, one_smul]
 
+/-- Replace the weights by equal ones. -/
+theorem SweepAgreement.congr_weight {X X' Y Y' : Diagram P k C} {m : X.Match X'} {l : Y.Match Y'}
+    {φ : X.complex ⟶ Y.complex} {ψ : X'.complex ⟶ Y'.complex} {g a : X.complex.X.ι → SweepWeight}
+    {g' b : Y.complex.X.ι → SweepWeight} (h : SweepAgreement m l φ ψ g g') (e : ∀ i, g i = a i)
+    (e' : ∀ j, g' j = b j) : SweepAgreement m l φ ψ a b := by
+  rw [← funext e, ← funext e']
+  exact h
+
 namespace TransposeSign
 variable {X Y : Diagram P k C} {e : Cx.HEquiv X.complex Y.complex}
   {g : X.complex.X.ι → SweepWeight} {g' : Y.complex.X.ι → SweepWeight}

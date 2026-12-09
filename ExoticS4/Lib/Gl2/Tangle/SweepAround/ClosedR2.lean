@@ -31,24 +31,26 @@ def pairedWord : List (Fin n) → List (SweepLetter (Fin (n + 2))) →
   | [], w => w
   | i :: l, w => pairedWord l (pairLetter i :: w)
 
-/-- The given closing crossings above a diagram, negative in the front diagram for `true`. -/
-def closedStack (p : Bool) : List (Fin n) → Diagram P k (Fin (n + 2)) → Diagram P k (Fin (n + 2))
-  | [], X => X
-  | i :: l, X => stack (alternatingSides o) (strandCrossing (closingPosition_ne i) !p)
-      (closedStack p l X)
+theorem pairedWord_eq : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) →
+    pairedWord l w = l.reverse.map pairLetter ++ w
+  | [], _ => rfl
+  | i :: l, w => by rw [pairedWord, pairedWord_eq l, List.reverse_cons, List.map_append,
+      List.append_assoc]; rfl
 
-/-- The matched resolutions of the front and back stacks. -/
-def closedStackMatch {X X' : Diagram P k (Fin (n + 2))} (m : X.Match X') : (l : List (Fin n)) →
-    (closedStack (P := P) (k := k) o true l X).Match (closedStack o false l X')
-  | [] => m
-  | i :: l => stackMatch _ (strandChangeBack (closingPosition_ne i)) (closedStackMatch m l)
+/-- The crossings of the moving strand with the braid after the RII moves at the top: the last
+external crossing and the braid. -/
+def topWord (β : List (Fin n × Bool)) : List (SweepLetter (Fin (n + 2))) :=
+  externalCrossing n.bodd (Fin.last n) :: braidBefore β
 
-/-- The weights of the resolutions of the stack, as in `closingWeight`. -/
-def closedStackWeight {X : Diagram P k (Fin (n + 2))} (g : X.complex.X.ι → SweepWeight) :
-    (l : List (Fin n)) → (closedStack (P := P) (k := k) o true l X).complex.X.ι → SweepWeight
-  | [], i => g i
-  | i :: l, v => (if turnback (closingPosition_ne i) false v.1 then
-      (-1, 1, .ofMul (if i.val.bodd then -1 else 1)) else 0) + closedStackWeight g l v.2
+/-- After the RII moves at the top, the word is that of the RIII moves. -/
+theorem pairedWord_top (β : List (Fin n × Bool)) :
+    pairedWord (List.finRange n) (topWord β) = wordAbove β := by
+  rw [pairedWord_eq, wordAbove, externalRow, topWord, List.finRange_succ_last, List.map_append,
+    List.append_assoc, List.map_singleton, List.singleton_append, List.map_map,
+    List.finRange_reverse, List.map_map]
+  congr 1
+  refine List.map_congr_left fun i _ => ?_
+  simp [pairLetter, closingPosition]
 
 theorem pairLetter_counted (i : Fin n) :
     (n.bodd ^^ (closingPosition i).val.bodd) = !i.val.bodd := by
@@ -126,7 +128,7 @@ theorem pairInsert_agreement : SweepAgreement (wordMatch (alternatingSides o) w)
 first. -/
 def insertFront : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) →
     ((frontWord (P := P) (k := k) (alternatingSides o) w).complex ⟶
-      (closedStack o true l (frontWord (alternatingSides o) (pairedWord l w))).complex)
+      ((closingRow o true l).plug (frontWord (alternatingSides o) (pairedWord l w))).complex)
   | [], _ => 𝟙 _
   | i :: l, w => pairInsertFront o i w ≫
       (Vertical.below (alternatingSides o) (strandCrossing (closingPosition_ne i) false)).map
@@ -135,7 +137,7 @@ def insertFront : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) 
 /-- The back RII insertions. -/
 def insertBack : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) →
     ((backWord (P := P) (k := k) (alternatingSides o) w).complex ⟶
-      (closedStack o false l (backWord (alternatingSides o) (pairedWord l w))).complex)
+      ((closingRow o false l).plug (backWord (alternatingSides o) (pairedWord l w))).complex)
   | [], _ => 𝟙 _
   | i :: l, w => pairInsertBack o i w ≫
       (Vertical.below (alternatingSides o) (strandCrossing (closingPosition_ne i) true)).map
@@ -145,15 +147,46 @@ def insertBack : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) �
 the front and back insertions agree in equal external degree. -/
 theorem insert_agreement : (l : List (Fin n)) → (w : List (SweepLetter (Fin (n + 2)))) →
     SweepAgreement (wordMatch (alternatingSides o) w)
-      (closedStackMatch o (wordMatch _ (pairedWord l w)) l)
+      ((closingRowMatch o l).plug (wordMatch _ (pairedWord l w)))
       (insertFront (P := P) (k := k) o l w) (insertBack o l w) (wordWeight _ w)
-      (closedStackWeight o (wordWeight _ (pairedWord l w)) l)
-  | [], _ => .ofSameEntries (SameEntries.id _) (Preserves.id _)
-  | i :: l, w => (pairInsert_agreement o i w).comp
+      (SweepAgreement.placedWeight (closingRow o true l) _ (closingWeight o l)
+        (wordWeight _ (pairedWord l w)))
+  | [], _ => (SweepAgreement.ofSameEntries (SameEntries.id _) (Preserves.id _)).congr_weight
+      (fun _ => rfl) fun _ => (zero_add _).symm
+  | i :: l, w => ((pairInsert_agreement o i w).comp
       ((insert_agreement l (pairLetter i :: w)).place
         (K := Vertical.below (alternatingSides o) (strandCrossing (closingPosition_ne i) false))
         (.close (boundary _) (.reglue (sumComm _ _) (.right (strandChangeBack _) .hole)))
-        fun v => closingCrossingWeight (P := P) (k := k) i v.1)
+        fun v => closingCrossingWeight (P := P) (k := k) i v.1)).congr_weight (fun _ => rfl)
+        fun _ => (add_assoc _ _ _).symm
+
+/-- The closure of a word without the closing crossings. -/
+def bareClosure : DiagramContext P k (Fin (n + 2)) Empty := .close .ofIsEmpty .hole
+
+/-- The front RII insertions at the top of the sweep, into the diagram before the RIII moves. -/
+def topFront (β : List (Fin n × Bool)) :
+    ((bareClosure (P := P) (k := k)).plug (frontWord (alternatingSides o) (topWord β))).complex ⟶
+      (closedFront o (pairedWord (List.finRange n) (topWord β))).complex :=
+  (bareClosure (P := P) (k := k)).map (insertFront o (List.finRange n) (topWord β))
+
+/-- The back RII insertions at the top of the sweep. -/
+def topBack (β : List (Fin n × Bool)) :
+    ((bareClosure (P := P) (k := k)).plug (backWord (alternatingSides o) (topWord β))).complex ⟶
+      (closedBack o (pairedWord (List.finRange n) (topWord β))).complex :=
+  (bareClosure (P := P) (k := k)).map (insertBack o (List.finRange n) (topWord β))
+
+/-- **MWW Lemmas 3.10 and 3.11** (lines 579–601) for the RII moves at the top of the sweep around
+a braid closure. The front and back insertions agree in equal external degree. Their target is the
+diagram before the RIII moves (`pairedWord_top`). -/
+theorem top_agreement (β : List (Fin n × Bool)) :
+    SweepAgreement ((.close _ .hole : (bareClosure (P := P) (k := k)).Match bareClosure).plug
+        (wordMatch (alternatingSides o) (topWord β)))
+      (closedMatch o (pairedWord (List.finRange n) (topWord β)))
+      (topFront (P := P) (k := k) o β) (topBack o β)
+      (SweepAgreement.placedWeight bareClosure _ (fun _ => 0) (wordWeight _ (topWord β)))
+      (closedWeight o (pairedWord (List.finRange n) (topWord β))) :=
+  ((insert_agreement o (List.finRange n) (topWord β)).place (K := bareClosure) (.close _ .hole)
+    fun _ => 0).congr_weight (fun _ => rfl) fun _ => zero_add _
 
 end Maps
 
