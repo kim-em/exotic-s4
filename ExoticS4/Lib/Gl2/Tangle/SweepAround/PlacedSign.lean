@@ -40,7 +40,8 @@ private theorem comp_arc {E F : Type} (e : E ≃ F) (σ : E → Bool) : (σ ∘ 
 private theorem comp_arc_symm {E F : Type} (e : E ≃ F) (σ : F → Bool) : (σ ∘ e) ∘ e.symm = σ :=
   funext fun x => congrArg σ (e.apply_symm_apply x)
 
-private theorem back_eq_zero (m : X.Match X') (l : Y.Match Y') (h : H.Match H')
+/-- A placed back map vanishes at matched resolutions where the local one does. -/
+theorem back_eq_zero (m : X.Match X') (l : Y.Match Y') (h : H.Match H')
     {ψ : X'.complex ⟶ Y'.complex} {i : (H.plug X).complex.X.ι} {j : (H.plug Y).complex.X.ι}
     (hz : H.spectatorState X i = H.spectatorState Y j →
       m.pullback l ψ.f (H.localState X i) (H.localState Y j) = 0) :
