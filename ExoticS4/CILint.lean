@@ -2359,6 +2359,7 @@ import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
 import ExoticS4.Spikes.MM7CompletedCup
+import ExoticS4.Spikes.MM8Comparison
 import ExoticS4.Spikes.MM8Sides
 import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction

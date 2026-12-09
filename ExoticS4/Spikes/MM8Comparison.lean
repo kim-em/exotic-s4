@@ -9,7 +9,8 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Unit
 Bar-Natan Fig. 12, F lines 599–601, 1272–1283 and ETW Lemma 4.14 (lines 2039–2075). With both
 strands of one colour, every diagram of the two sides has one canonical state, at its oriented
 resolution. The last diagram is equivalent to two strands, so the two sides differ by a unit,
-which is read off from these states.
+which is computed from these states. It is −1. The signs of the events in the oriented reference
+movie are not included here.
 -/
 
 @[expose] public noncomputable section
@@ -261,5 +262,170 @@ theorem negativeSide_carries (s : Bool) :
   have hc : (↑(P.r (!s))⁻¹ * P.r s * (1 * P.r (!s)) : R) = P.r s := by
     rw [one_mul, mul_right_comm, Units.inv_mul, one_mul]
   exact hc ▸ h
+
+/-! ### The side of positive separation -/
+
+/-- The entry of the R3 move in its exterior is that of the mirror image. -/
+theorem triangle_entry (s : Bool) :
+    Diagram.entry (triangleExterior.mapHEquiv (mirrorAlternatingEquiv (P := P) (k := k))).hom.f
+      ((triangleTable 0 false).resolution 2)
+      ((triangleTable 0 false).colour (canonicalBits s 0 false))
+      ((triangleTable 4 true).resolution 4)
+      ((triangleTable 4 true).colour (canonicalBits s 4 true)) = -1 := by
+  have hs := ((triangleTable (P := P) (k := k) 0 false).isState_iff _ _).mpr
+    (states s).2.2.2.1.1
+  have h₀ : (triangleTable (P := P) (k := k) 0 false).resolution 2 = mirrorOrientedVertex 0 false :=
+    (endpointTable 0 false).mirror_resolution (by decide +kernel)
+  have h₁ : (triangleTable (P := P) (k := k) 4 true).resolution 4 = mirrorOrientedVertex 4 true :=
+    (endpointTable 4 true).mirror_resolution (by decide +kernel)
+  rw [h₀] at hs ⊢
+  rw [h₁]
+  refine Eq.trans ?_ (mirrorAlternating_entry (P := P) (k := k) s)
+  refine (Matrix.diagonal_mul _ _ _ _).trans ?_
+  exact (congrArg (· * _) (Web.chi_pos hs)).trans (one_mul _)
+
+/-- The steps before the R3 move. -/
+def beforeTriangle : Cx.HEquiv
+    (antiparallelExterior.plug (antiparallelBigon (P := P) (k := k))).complex
+    (triangleExterior.plug (endpoint 0 false).mirror).complex :=
+  (Cx.HEquiv.ofIso startStill.iso).trans <|
+    (firstCurl.mapHEquiv curlEquiv).trans (Cx.HEquiv.ofIso curlStill.iso)
+
+/-- The steps after the R3 move. -/
+def afterTriangle : Cx.HEquiv
+    (triangleExterior.plug (endpoint (P := P) (k := k) 4 true).mirror).complex
+    (lastCurl.plug negativeCurl).complex :=
+  (Cx.HEquiv.ofIso triangleStill.iso).trans <|
+    (parallelExterior.mapHEquiv parallelRemoval).trans (Cx.HEquiv.ofIso endStill.iso)
+
+theorem positiveSide_hom : (positiveSide (P := P) (k := k)).hom =
+    (beforeTriangle.hom ≫ (triangleExterior.mapHEquiv mirrorAlternatingEquiv).hom) ≫
+      afterTriangle.hom := by
+  simp only [positiveSide, beforeTriangle, afterTriangle, Cx.HEquiv.trans, Category.assoc]
+
+theorem beforeTriangle_carries (s : Bool) :
+    Diagram.Carries (beforeTriangle (P := P) (k := k)).hom
+      (startTable.resolution 1) (startTable.colour (pick s 5 250))
+      ((triangleTable 0 false).resolution 2)
+      ((triangleTable 0 false).colour (canonicalBits s 0 false)) (P.r s : R) := by
+  obtain ⟨h₀, h₁, h₂, h₃, -⟩ := states s
+  have a := startTable.carries_reordering (P := P) (k := k) beforeCurlTable (fun _ => rfl)
+    start_reorders h₀.2.2 h₁.2.2 (agree s).1 ((startTable.isState_iff _ _).mpr h₀.1)
+  have b := afterCurlTable.carries_reordering (P := P) (k := k) (triangleTable 0 false)
+    (fun _ => rfl) curl_reorders h₂.2.2 h₃.2.2 (agree s).2.1
+    ((afterCurlTable.isState_iff _ _).mpr h₂.1)
+  have h := a.comp ((startTable.canonical_iff _).mpr h₀.2.1)
+    ((beforeCurlTable.canonical_iff _).mpr h₁.2.1)
+    ((firstCurl_carries s).comp ((beforeCurlTable.canonical_iff _).mpr h₁.2.1)
+      ((afterCurlTable.canonical_iff _).mpr h₂.2.1) b)
+  rw [one_mul, mul_one] at h
+  exact h
+
+theorem afterTriangle_carries (s : Bool) :
+    Diagram.Carries (afterTriangle (P := P) (k := k)).hom
+      ((triangleTable 4 true).resolution 4)
+      ((triangleTable 4 true).colour (canonicalBits s 4 true))
+      (endTable.resolution 0) (endTable.colour (pick s 2 61)) (1 : R) := by
+  obtain ⟨-, -, -, -, h₄, h₅, h₆, -, -, h₉⟩ := states s
+  have a := (triangleTable 4 true).carries_reordering (P := P) (k := k) beforeParallelTable
+    (fun _ => rfl) triangle_reorders h₄.2.2 h₅.2.2 (agree s).2.2.1
+    (((triangleTable 4 true).isState_iff _ _).mpr h₄.1)
+  have b := afterParallelTable.carries_reordering (P := P) (k := k) endTable (fun _ => rfl)
+    end_reorders h₆.2.2 h₉.2.2 (agree s).2.2.2.1 ((afterParallelTable.isState_iff _ _).mpr h₆.1)
+  have h := a.comp (((triangleTable 4 true).canonical_iff _).mpr h₄.2.1)
+    ((beforeParallelTable.canonical_iff _).mpr h₅.2.1)
+    ((parallel_carries s).comp ((beforeParallelTable.canonical_iff _).mpr h₅.2.1)
+      ((afterParallelTable.canonical_iff _).mpr h₆.2.1) b)
+  rw [one_mul, one_mul] at h
+  exact h
+
+/-! ### The comparison -/
+
+/-- Two strands with the quantum shift of the curl. -/
+def strands : FoamCat P k Bool := ⟨Bool, MatchingModel.web 1, -1⟩
+
+/-- The numbers of two strands. -/
+def strandsFlatTable : (Diagram.flat (strands (P := P) (k := k))).Table
+    ⟨[0, 1], [0, 1], [], [], [], -1⟩ :=
+  Diagram.Table.flat (X := strands) (next := [0, 1]) (out := [0, 1]) .bool .bool
+    (by rintro (_ | _) <;> rfl) (by rintro (_ | _) <;> rfl)
+
+theorem strands_reorders : (lastCurlData curlStrandData).Reorders
+    ⟨[0, 1], [0, 1], [], [], [], -1⟩ [] [0, 0, 0, 1] [2, 3, 0, 1, 4, 5] [] := by
+  decide +kernel
+
+/-- Remove the curl of the last diagram. -/
+def endEquiv : Cx.HEquiv (lastCurl.plug (negativeCurl (P := P) (k := k))).complex
+    (Diagram.flat strands).complex :=
+  (lastCurl.mapHEquiv curlEquiv).symm.trans
+    (Cx.HEquiv.ofIso (beforeLastTable.reordering strandsFlatTable (fun _ => rfl)
+      strands_reorders).iso)
+
+/-- Two strands have only scalar endomorphisms (F l.1206–1211). -/
+theorem strands_scalar (f : strands (P := P) (k := k) ⟶ strands) :
+    ∃ c : k, f = c • 𝟙 (strands (P := P) (k := k)) := by
+  have hf : IsFoam P k (MatchingModel.web (1 : Perm Bool)) (MatchingModel.web 1) 0 f.val :=
+    f.property.of_eq (sub_self _)
+  obtain ⟨c, hc⟩ := MatchingModel.degree_zero_matching_span 1 hf
+  exact ⟨c, FoamCat.hom_ext hc⟩
+
+/-- The two sides of MM8 agree up to a unit of the coefficient ring. -/
+theorem exists_unit (hinj : Function.Injective (algebraMap k R)) :
+    ∃ u : kˣ, Cx.Homotopic (positiveSide (P := P) (k := k)).hom
+      (Cx.smulMap (u : k) negativeSide.hom) := by
+  obtain ⟨u, hu, -⟩ := (identitySimple (strands (P := P) (k := k)) strands_scalar hinj
+    0).existsUnique_unit (identitySimple_generator _ _ _ _) (negativeSide.trans endEquiv)
+    (positiveSide.trans endEquiv)
+  refine ⟨u, ?_⟩
+  have cancel (φ : (antiparallelExterior.plug (antiparallelBigon (P := P) (k := k))).complex ⟶
+      (lastCurl.plug negativeCurl).complex) :
+      Cx.Homotopic ((φ ≫ endEquiv.hom) ≫ endEquiv.inv) φ := by
+    have h := endEquiv.hom_inv.comp_right φ
+    rwa [Category.comp_id, ← Category.assoc] at h
+  have h := hu.comp_left endEquiv.inv
+  have h' := cancel (Cx.smulMap (u : k) negativeSide.hom)
+  rw [Cx.smulMap_comp] at h'
+  exact (cancel positiveSide.hom).symm.trans (h.trans h')
+
+/-- The two sides of MM8 differ by the sign −1 before the geometric signs of the events are
+included. The R1 and R2 maps of both sides are `negativeCurlInclusion`, `RII.Parallel.projection`
+and `RII.antiparallelProjection`. The R3 map is the mirror image of `alternatingEquiv`, which
+contains one negated antiparallel R2 map (`AlternatingR3.siteEquiv true`). -/
+theorem positiveSide_homotopic (hinj : Function.Injective (algebraMap k R)) :
+    Cx.Homotopic (positiveSide (P := P) (k := k)).hom
+      (Cx.smulMap (-1 : k) negativeSide.hom) := by
+  obtain ⟨u, hu⟩ := exists_unit (P := P) (k := k) hinj
+  obtain ⟨h₀, -, -, h₃, h₄, -, -, -, -, h₉⟩ := states false
+  have c₀ := ((startTable (P := P) (k := k)).canonical_iff _).mpr h₀.2.1
+  have c₃ := ((triangleTable (P := P) (k := k) 0 false).canonical_iff _).mpr h₃.2.1
+  have c₄ := ((triangleTable (P := P) (k := k) 4 true).canonical_iff _).mpr h₄.2.1
+  have c₉ := ((endTable (P := P) (k := k)).canonical_iff _).mpr h₉.2.1
+  have hl := (beforeTriangle_carries (P := P) (k := k) false).entry_comp c₀ c₃
+    (triangleExterior.mapHEquiv mirrorAlternatingEquiv).hom
+    ((triangleTable 4 true).resolution 4) c₄
+  rw [triangle_entry] at hl
+  have hi := carries_inv (afterTriangle (P := P) (k := k))
+    (((triangleTable 4 true).isState_iff _ _).mpr h₄.1) c₄ c₉ (afterTriangle_carries false)
+    (one_mul 1)
+  have hr := ((negativeSide_carries (P := P) (k := k) false).comp c₀ c₉ hi).entry_eq c₄
+  have h := hu.comp_left (afterTriangle (P := P) (k := k)).inv
+  have h' := afterTriangle.hom_inv.comp_right (beforeTriangle.hom ≫
+    (triangleExterior.mapHEquiv (mirrorAlternatingEquiv (P := P) (k := k))).hom)
+  rw [Category.comp_id, ← Category.assoc, ← positiveSide_hom] at h'
+  have key := Diagram.entry_eq_of_homotopic (h'.symm.trans h) c₀ c₄ (startTable.resolution 1)
+    ((triangleTable 4 true).resolution 4)
+  rw [hl, Cx.smulMap_comp] at key
+  have hsm := movieCoefficient_smul (startTable.resolution 1)
+    ((triangleTable (P := P) (k := k) 4 true).resolution 4)
+    (startTable.colour (pick false 5 250) ∘ Diagram.arcs _ _)
+    ((triangleTable 4 true).colour (canonicalBits false 4 true) ∘ Diagram.arcs _ _) (u : k)
+    (negativeSide.hom ≫ afterTriangle.inv)
+  have hk : (P.r false : R) * -1 = algebraMap k R u * (P.r false * 1) :=
+    key.trans (hsm.trans (congrArg _ hr))
+  have hu' : (u : k) = -1 := hinj (by
+    rw [map_neg, map_one]
+    refine (P.r false).isUnit.mul_left_cancel ?_
+    linear_combination -hk)
+  exact hu' ▸ hu
 
 end ExoticS4.Spikes.MM8
