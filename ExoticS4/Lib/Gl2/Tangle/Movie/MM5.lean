@@ -12,8 +12,8 @@ public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 Bar-Natan Figure 11 (`mmA-bn.txt` l.1695–1699, 1857–1860): MM5 performs R3 then
 its inverse. These definitions fix both uniform-sign endpoints and time directions.
 `MM5Uniform` supplies their concrete evaluator and both inverse homotopies from the actual
-Gaussian R3 equivalences. Mixed signs, bent/rotated templates, geometric realization and
-the rank-one coefficient certificate remain separate obligations.
+Gaussian R3 equivalences. `MM5Mixed` treats the mixed signs and `MM5Certificate` the local Hom
+certificate. Bent/rotated templates and geometric realization remain separate obligations.
 -/
 
 @[expose] public noncomputable section

@@ -339,6 +339,13 @@ relevant column (`Movie/UnitColumn.lean`, `Movie/PairColumn.lean`,
 `Movie/StackColumn.lean`). `Movie/MM6Value.lean` concludes that the unit is one: the
 two sides of MM6 are homotopic. The geometric comparison remains.
 
+## The local Hom certificate of MM5
+
+`Movie/MM5Certificate.lean` shows that both R3 words are invertible under stacking, so their
+endomorphisms are multiples of the identity up to homotopy. The uniform and mixed signed MM5
+clips have coefficient one in both time orders, when the coefficient ring embeds in the pigment
+ring. The geometric variants remain.
+
 ## Vertical composition and the distant exchanges of MM10
 
 `Movie/VerticalStack.lean` composes diagrams vertically on any set of cuts, given which
