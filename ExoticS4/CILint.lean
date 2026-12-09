@@ -351,6 +351,7 @@ import ExoticS4.Lib.Gl2.Tangle.Diagram
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
 import ExoticS4.Lib.Gl2.Tangle.DiagramDifferential
+import ExoticS4.Lib.Gl2.Tangle.DiagramMirror
 import ExoticS4.Lib.Gl2.Tangle.DiagramReorder
 import ExoticS4.Lib.Gl2.Tangle.DiagramReorderStates
 import ExoticS4.Lib.Gl2.Tangle.DiagramSmoothing
@@ -378,6 +379,7 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingSingle
 import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
 import ExoticS4.Lib.Gl2.Tangle.MatchingSplit
 import ExoticS4.Lib.Gl2.Tangle.MatchingTransfer
+import ExoticS4.Lib.Gl2.Tangle.MirrorStates
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.MorseGeneration
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
@@ -2310,6 +2312,7 @@ import ExoticS4.Spikes.AlternatingR3CutObjects
 import ExoticS4.Spikes.AlternatingR3CutWebs
 import ExoticS4.Spikes.AlternatingR3Cuts
 import ExoticS4.Spikes.AlternatingR3Grid
+import ExoticS4.Spikes.AlternatingR3Mirror
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
 import ExoticS4.Spikes.AlternatingR3Stills
