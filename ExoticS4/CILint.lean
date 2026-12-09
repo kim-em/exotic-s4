@@ -602,6 +602,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Beside
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BraidSweep
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedR2
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DistantMatch
@@ -610,6 +611,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.LabelScale
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.MatchParity
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.MirrorExchange
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedR2
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
@@ -621,6 +623,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Agreement
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2AntiparallelSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Nested
@@ -653,6 +656,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.SiteComparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SiteMove
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SiteState
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.StateConjugation
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.StrandCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.StrandCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepAgreement
