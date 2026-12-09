@@ -86,6 +86,14 @@ are multiplied by these signs at both ends, the signs at the intermediate diagra
 (`signed_alternatingSign`). The states are functions on the matrix indices here. The placed sweep
 diagrams that supply them are not constructed.
 
+## Placed RIII moves
+
+The front and back exteriors have the same resolutions and opposite signs at the external crossings.
+`Diagram.Match` in `CrossingChange.lean` is a bijection of resolutions with an identification of the
+webs, and `Diagram.Match.crossingChange` gives it for one crossing. `placed_entry_eq_phase_mul` in
+`PlacedR3.lean` compares the front and back entries of an RIII move in any two matched exteriors. The
+factor is the local phase of the two active crossings.
+
 ## Matching presentations of the actual cube
 
 `R3CoefficientMatching.lean` constructs the six subdivision cylinders

@@ -601,6 +601,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3ChainEquations

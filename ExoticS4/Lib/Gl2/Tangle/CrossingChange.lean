@@ -169,33 +169,31 @@ theorem localState_plug {X Y : Diagram P k C} (m : X.Match Y) : {D : Type} →
   | _, _, _, .reglue _ h, i => h.localState_plug m i
   | _, _, _, .close _ h, i => h.localState_plug m i
 
-/-- If the entries of two local maps at matched resolutions differ by a factor, then the entries of
-the two placed maps differ by the factor of their local resolutions (MWW Proposition 3.13,
-lines 686-694). -/
+/-- If the entries of two local maps differ by a factor at the local resolutions, then so do the
+entries of the two placed maps (MWW Proposition 3.13, lines 686–694). -/
 theorem map_entry {X X' Y Y' : Diagram P k C} (m : X.Match X') (l : Y.Match Y')
-    (φ : X.complex ⟶ Y.complex) (φ' : X'.complex ⟶ Y'.complex)
-    (c : X.complex.X.ι → Y.complex.X.ι → R)
-    (hc : ∀ i j σ τ, (φ.f i j).val (σ ∘ (m.web i).arc) (τ ∘ (l.web j).arc) =
-      c i j * (φ'.f (m.index i) (l.index j)).val σ τ) :
+    (φ : X.complex ⟶ Y.complex) (φ' : X'.complex ⟶ Y'.complex) (c : R) :
     {D : Type} → {H H' : DiagramContext P k C D} → (h : H.Match H') →
-    ∀ (i : (H.plug X).complex.X.ι) (j : (H.plug Y).complex.X.ι) σ τ,
-      ((H.map φ).f i j).val (σ ∘ ((h.plug m).web i).arc) (τ ∘ ((h.plug l).web j).arc) =
-        c (H.localState X i) (H.localState Y j) *
-          ((H'.map φ').f ((h.plug m).index i) ((h.plug l).index j)).val σ τ
-  | _, _, _, .hole => hc
-  | _, _, _, .left h e => fun i j σ τ =>
-    (congrArg₂ (· * ·) (h.map_entry m l φ φ' c hc i.1 j.1 (σ ∘ Sum.inl) (τ ∘ Sum.inl))
+    (i : (H.plug X).complex.X.ι) → (j : (H.plug Y).complex.X.ι) →
+    (∀ σ τ, (φ.f (H.localState X i) (H.localState Y j)).val
+        (σ ∘ (m.web _).arc) (τ ∘ (l.web _).arc) =
+      c * (φ'.f (m.index (H.localState X i)) (l.index (H.localState Y j))).val σ τ) →
+    ∀ σ τ, ((H.map φ).f i j).val (σ ∘ ((h.plug m).web i).arc) (τ ∘ ((h.plug l).web j).arc) =
+      c * ((H'.map φ').f ((h.plug m).index i) ((h.plug l).index j)).val σ τ
+  | _, _, _, .hole, _, _, hc => hc
+  | _, _, _, .left h e, i, j, hc => fun σ τ =>
+    (congrArg₂ (· * ·) (h.map_entry m l φ φ' c i.1 j.1 hc (σ ∘ Sum.inl) (τ ∘ Sum.inl))
       (e.id_entry i.2 j.2 (σ ∘ Sum.inr) (τ ∘ Sum.inr))).trans (mul_assoc _ _ _)
-  | _, _, _, .right e h => fun i j σ τ =>
+  | _, _, _, .right e h, i, j, hc => fun σ τ =>
     (congrArg₂ (· * ·) (e.id_entry i.1 j.1 (σ ∘ Sum.inl) (τ ∘ Sum.inl))
-      (h.map_entry m l φ φ' c hc i.2 j.2 (σ ∘ Sum.inr) (τ ∘ Sum.inr))).trans
+      (h.map_entry m l φ φ' c i.2 j.2 hc (σ ∘ Sum.inr) (τ ∘ Sum.inr))).trans
         (mul_left_comm _ _ _)
-  | _, _, _, .reglue θ h => fun i j σ τ => h.map_entry m l φ φ' c hc i j σ τ
-  | _, _, _, .close f h => fun i j σ τ => by
+  | _, _, _, .reglue _ h, i, j, hc => h.map_entry m l φ φ' c i j hc
+  | _, _, _, .close f h, i, j, hc => fun σ τ => by
     refine (Matrix.diagonal_mul _ _ _ _).trans (Eq.trans ?_
       (congrArg _ (Matrix.diagonal_mul _ _ _ _).symm))
     refine (congrArg₂ (· * ·) (congrArg Web.chi (propext (((h.plug m).web i).reindex f |>.adm σ)))
-      (h.map_entry m l φ φ' c hc i j σ τ)).trans (mul_left_comm _ _ _)
+      (h.map_entry m l φ φ' c i j hc σ τ)).trans (mul_left_comm _ _ _)
 
 end Match
 end DiagramContext
