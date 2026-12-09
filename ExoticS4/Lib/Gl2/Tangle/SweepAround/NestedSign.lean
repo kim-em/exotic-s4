@@ -126,6 +126,34 @@ theorem TransposeSign.cancel
   intro i j σ τ
   exact (h₄ i j σ τ).trans (congrArg (· * _) (one_mul _))
 
+/-- If the two cancellations are supported on the resolutions with `a` and `b`, then the nested
+cancellation is supported on the resolutions with both (MWW Lemma 3.10, lines 579–585). -/
+theorem preserves_cancel
+    {u : Cx.HEquiv (stack s D E).complex (strandsDiagram (P := P) (k := k)).complex}
+    {v : Cx.HEquiv (stack s D' E').complex (strandsDiagram (P := P) (k := k)).complex}
+    {a : D.complex.X.ι × E.complex.X.ι → Prop} {b : D'.complex.X.ι × E'.complex.X.ι → Prop}
+    (hu : Preserves a (fun _ => True) u.hom.f) (hv : Preserves b (fun _ => True) v.hom.f) :
+    Preserves (fun i : (D.complex.X.ι × D'.complex.X.ι) × E'.complex.X.ι × E.complex.X.ι =>
+      b (i.1.2, i.2.1) ∧ a (i.1.1, i.2.2)) (fun _ => True) (StackInverse.cancel s u v).hom.f := by
+  have h₁ : Preserves (fun i : (D.complex.X.ι × D'.complex.X.ι) × E'.complex.X.ι =>
+      b (i.1.2, i.2)) (fun _ => True) (inner s D v).hom.f :=
+    ((preserves_recut (assoc s D D' E')
+      (t := fun i : D.complex.X.ι × D'.complex.X.ι × E'.complex.X.ι => b i.2) fun _ => rfl).comp
+        (preserves_localState hv (below s D))).comp
+          (preserves_recut_inverse (unitBelow s D) (s := fun _ => True) fun _ => rfl)
+  have p₀ := preserves_localState h₁ (above s E)
+  have p₁ := preserves_localState (inner_preserves (D := D) s v) (above s E)
+  have p₂ := (above s E).map_preserves_spectator (inner s D v).hom
+  have p : Preserves (fun i : ((D.complex.X.ι × D'.complex.X.ι) × E'.complex.X.ι) ×
+      E.complex.X.ι => b (i.1.1.2, i.1.2) ∧ a (i.1.1.1, i.2)) a
+        ((above s E).map (inner s D v).hom).f := fun i j h => by
+    have e₀ : b (i.1.1.2, i.1.2) = True := p₀ i j h
+    have e₁ : i.1.1.1 = j.1 := p₁ i j h
+    have e₂ : ((), i.2) = ((), j.2) := p₂ i j h
+    have e₃ : i.2 = j.2 := (Prod.mk.inj e₂).2
+    exact (congrArg (· ∧ _) e₀).trans ((true_and _).trans (congrArg a (Prod.ext e₁ e₃)))
+  exact (preserves_recut_inverse (assoc s (stack s D D') E' E) fun _ => rfl).comp (p.comp hu)
+
 end Cancel
 
 end ExoticS4.Gl2.Tangle.SweepAround
