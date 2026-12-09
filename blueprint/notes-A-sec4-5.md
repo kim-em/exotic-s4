@@ -298,7 +298,7 @@ C18. **Charge lattice computations.**
  - M 2749-2754: kernel of the first offset functional on 2 Lambda_e is 2 Z x_l, its image under the second functional is 2|det_e| Z. S.
  - A14: kernel of B_YM -> B_Y is the sum of the match lattices (M 2786-2789). S.
  - Prop 5.2: torsion of Gamma is (Z/2)^5 (M 2795-2844). S to M; needs the incidence data of (2.3) and the lists k = (2,1,2,1), (1,1), (1,1,1), (0,0). Can be done by `decide`/Smith normal form on an explicit integer matrix.
- - Quantum-torus twist: a Lambda-graded family of invertible objects with l_k l_k' = l_{k+k'}[<k,k'>/2] is associative (cocycle check). S.
+ - Quantum-torus twist: a Lambda-graded family of invertible objects with l_k l_k' = l_{k+k'}[<k,k'>/2] is associative (cocycle check). S. In progress: `Lib/Algebra/RadialLambda.lean` formalizes the integral-valued cocycle on Lambda and its 2-cocycle identity (`detPair_cocycle_div_two`); the H^3(Z^2, k*) = 0 step that turns this into associativity is not formalized. Opened as #1632.
 
 C19. **Orthogonal decomposition splits derived tensor products** (M 3033-3038): if C = C_1 + C_2 with no Homs between the summands, then M (x)^L_C N = M (x)^L_{C_1} N + M (x)^L_{C_2} N at chain level (bar strings stay in one summand). M (needs a bar-construction API for dg or linear categories; not in Mathlib).
 
