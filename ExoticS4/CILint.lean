@@ -686,6 +686,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.TransposeSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.TurnThree
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.TurnedRow
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.UniformMatch
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.Unpad
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordBeside
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordMove
