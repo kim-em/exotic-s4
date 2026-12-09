@@ -20,6 +20,7 @@ import ExoticS4.Lib.Algebra.ChebyshevCharacter
 import ExoticS4.Lib.Algebra.Commutator
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.Elimination
+import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
