@@ -99,7 +99,8 @@ theorem filtered_of_forget {X Y : Diagram P k C} {p : X.complex.X.ι → ℤ}
 section Placed
 variable {D : Type} {X X' Y Y' : Diagram P k C} {H H' : DiagramContext P k C D} {n : ℕ}
 
-private theorem alternatingSign_ne_zero {A : Type*} [Category A] [Preadditive A] {M N : Mat_ A}
+/-- The signs of the states do not change which entries vanish. -/
+theorem alternatingSign_ne_zero {A : Type*} [Category A] [Preadditive A] {M N : Mat_ A}
     {s : M.ι → Fin (2 * n + 1) → Bool} {t : N.ι → Fin (2 * n + 1) → Bool} {f : M ⟶ N} {i j}
     (h : f i j ≠ 0) : alternatingSign s t f i j ≠ 0 := fun hz => h (by
   have e := congrArg (((riiSign (alternatingCount (s i)) : ℤ) *
