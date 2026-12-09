@@ -5,13 +5,17 @@ public import Mathlib
 /-!
 # The square-root split of `R[x]/(x² - c²)`
 
-If `R` is a commutative ring with `2` invertible and `c ∈ R` is a unit, then `x ↦ (c, -c)`
-defines an `R`-algebra isomorphism `R[x]/(x² - c*c) ≃ₐ[R] R × R`.
+This is the quadratic form of the sector splitting of paper X, Section 13.1 (X l.8081–8094):
+there `p_χ = ∏_j (1 + χ_j u_j)/2` with `u_j² = 1`, and the factors `1 ± u` are what this file
+splits when `u = x`. For one involution `u` the idempotents `(1 ± u)/2` are orthogonal and sum
+to `1`; the corresponding idempotents of `R[x]/(x² - c²)` are the images of `(1, 0)` and
+`(0, 1)` under `evalProdEquiv` below.
 
-This is the quadratic form of the sector-idempotent splitting used for commuting involutions.
-
-Splitting of `R[x]/(x² - τ)` when `τ` is a product `c * c` with `c` a unit, in a commutative
-ring with `2` invertible. The two factors are the eigenspaces of the involution induced by `x`.
+The paper's `p_χ` is stated for a family of commuting involutions in the sewn algebra; here we
+prove the one-factor algebraic splitting for `R[x]/(x² - c²)` in a commutative ring with `2`
+invertible and `c` a unit, with no hypothesis on the ambient ring beyond those two. The
+identification of the two factors with the `±1` eigenspaces of `x ↦ -x` is the content of
+`evalPlus` and `evalMinus`.
 -/
 
 open Polynomial
