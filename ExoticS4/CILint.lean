@@ -611,6 +611,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.BraidSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedR2
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.CurlBeside
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DistantMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
@@ -631,6 +632,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Shift
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Agreement
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2AntiparallelSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
