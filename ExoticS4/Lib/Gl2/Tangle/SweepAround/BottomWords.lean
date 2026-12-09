@@ -42,20 +42,24 @@ theorem externalRow_succ (m : ℕ) (c : Bool) : externalRow (m + 1) c =
   congr 1
   simp
 
-/-- The crossing of the moving strand with the `i`th closing strand, as a letter whose front
-crossing is the negative crossing of the front diagram. -/
-def closingLetter {m : ℕ} (i : Fin m) : SweepLetter (Fin (m + 2)) :=
-  ⟨(closingPosition i).castSucc, (closingPosition i).succ, closingPosition_ne i, .internal false⟩
+/-- A crossing of the same strands, of another kind. -/
+def SweepLetter.withKind {C : Type} (κ : CrossingKind) (x : SweepLetter C) : SweepLetter C :=
+  ⟨x.fst, x.snd, x.ne, κ⟩
+
+/-- The crossing of the moving strand with the `i`th closing strand, of sign `p` in both diagrams.
+It is negative in the front diagram and positive in the back diagram. -/
+def closingLetter (p : Bool) {m : ℕ} (i : Fin m) : SweepLetter (Fin (m + 2)) :=
+  ⟨(closingPosition i).castSucc, (closingPosition i).succ, closingPosition_ne i, .internal p⟩
 
 /-- The crossings with the closing strands, the outermost first. -/
-def closingLetters (m : ℕ) : List (SweepLetter (Fin (m + 2))) :=
-  (List.finRange m).map closingLetter
+def closingLetters (p : Bool) (m : ℕ) : List (SweepLetter (Fin (m + 2))) :=
+  (List.finRange m).map (closingLetter p)
 
 /-- The innermost crossing with a closing strand is that of the first two strands, below the
 others beside the first strand. -/
-theorem closingLetters_succ (m : ℕ) : closingLetters (m + 1) =
-    (closingLetters m).map (SweepLetter.lift (firstSplit (m + 2))) ++
-      [⟨0, Fin.succ 0, by simp, .internal false⟩] := by
+theorem closingLetters_succ (p : Bool) (m : ℕ) : closingLetters p (m + 1) =
+    (closingLetters p m).map (SweepLetter.lift (firstSplit (m + 2))) ++
+      [⟨0, Fin.succ 0, by simp, .internal p⟩] := by
   unfold closingLetters
   rw [List.finRange_succ_last, List.map_append, List.map_map, List.map_singleton]
   congr 1
