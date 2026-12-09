@@ -630,6 +630,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3TransportedDifferential
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAssembly
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.TransposeSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.TableStates
