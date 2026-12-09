@@ -40,8 +40,6 @@ def cutSwap : Perm (S ⊕ E) :=
         dsimp only
         rw [dite_eq_right h]
 
-theorem cutSwap_inl (c : S) : V.cutSwap S (.inl c) = .inr (V.out c) := rfl
-
 theorem cutSwap_out (c : S) : V.cutSwap S (.inr (V.out c)) = .inl c :=
   (V.cutSwap S).injective ((Function.Involutive.toPerm_involutive _ _).trans rfl)
 
@@ -61,9 +59,6 @@ def cutStrands : Web C (S ⊕ E) where
     · exact (Sum.inl_ne_inr h).elim
     · exact (Sum.inr_ne_inl h).elim
     · exact V.out.injective (Sum.inr_injective h)⟩
-
-theorem cutStrands_next_inl (c : S) :
-    (V.cutStrands S outer).next (.inl c) = .inr (V.next (V.out c)) := rfl
 
 theorem cutStrands_next_out (c : S) :
     (V.cutStrands S outer).next (.inr (V.out c)) = .inl c :=
