@@ -106,6 +106,11 @@ the signs of Lemma 3.11, and the raw RIII maps have the phases above. `back_inse
 `back_removal` in `R2Nested.lean` give the back maps as `signedEntrance` and `signedExit` of the
 front maps.
 
+For nested moves, `TransposeSign` records that an inverse is the transpose up to a sign at each
+resolution. Changes of cuts have the sign `1`, and signs multiply under nested cancellation
+(`TransposeSign.cancel`). `nested_removal` and `nested_insertion` in `NestedR2.lean` give the sign
+`(-1) ^ k` of Lemma 3.11 for any number of pairs, and `nested_palindromic` gives Lemma 3.10.
+
 ## Matching presentations of the actual cube
 
 `R3CoefficientMatching.lean` constructs the six subdivision cylinders
