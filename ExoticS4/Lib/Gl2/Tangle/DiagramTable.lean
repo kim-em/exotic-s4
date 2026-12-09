@@ -90,6 +90,20 @@ theorem code_equiv (a : Numbering A n) (b : Numbering B m) {p : List ℕ} (h : I
     (x : A) : b.code (a.equiv b h x) = p.getD (a.code x) 0 :=
   (a.exists_equiv b h).choose_spec x
 
+/-- The usual numbering of two elements. -/
+def bool : Numbering Bool 2 where
+  code := Bool.toNat
+  lt := Bool.toNat_lt
+  injective := by decide
+  surjective := by decide
+
+/-- The usual numbering of `Fin n`. -/
+def fin (n : ℕ) : Numbering (Fin n) n where
+  code := Fin.val
+  lt := Fin.isLt
+  injective := Fin.val_injective
+  surjective i hi := ⟨⟨i, hi⟩, rfl⟩
+
 /-- The same numbering, with another name for the number of elements. -/
 def cast (a : Numbering A n) (h : n = m) : Numbering A m where
   code := a.code
@@ -217,6 +231,66 @@ structure Diagram.Table (D : Diagram P k C) (d : TableData) where
   shift_eq : D.smoothing.shift = d.shift
 
 namespace Diagram.Table
+
+/-- The table of a web without crossings. -/
+def flat {X : FoamCat P k C} {next out : List ℕ} (arc : Numbering X.E next.length)
+    (port : Numbering C out.length)
+    (hn : ∀ x, arc.code (X.web.next x) = next.getD (arc.code x) 0)
+    (ho : ∀ c, arc.code (X.web.out c) = out.getD (port.code c) 0) :
+    (Diagram.flat X).Table ⟨next, out, [], [], [], X.shift⟩ where
+  arc := arc
+  port := port
+  crossing := ⟨Empty.elim, fun x => x.elim, fun x => x.elim, fun _ h => (Nat.not_lt_zero _ h).elim⟩
+  snd_length := rfl
+  base_length := rfl
+  next_eq := hn
+  out_eq := ho
+  fst_eq c := Empty.elim c
+  snd_eq c := Empty.elim c
+  base_eq c := Empty.elim c
+  shift_eq := rfl
+
+/-- The numbering of one element. -/
+def unit : Numbering Unit 1 :=
+  ⟨fun _ => 0, fun _ => Nat.one_pos, fun _ _ _ => rfl, fun _ h => ⟨(), (Nat.lt_one_iff.mp h).symm⟩⟩
+
+/-- The table of a positive crossing. -/
+def positive {X : FoamCat P k C} {a b : X.E} (h : a ≠ b) {next out : List ℕ}
+    (arc : Numbering X.E next.length) (port : Numbering C out.length)
+    (hn : ∀ x, arc.code (X.web.next x) = next.getD (arc.code x) 0)
+    (ho : ∀ c, arc.code (X.web.out c) = out.getD (port.code c) 0) :
+    (Diagram.positive X a b h).Table
+      ⟨next, out, [arc.code a], [arc.code b], [-1], X.shift + -1⟩ where
+  arc := arc
+  port := port
+  crossing := unit
+  snd_length := rfl
+  base_length := rfl
+  next_eq := hn
+  out_eq := ho
+  fst_eq _ := rfl
+  snd_eq _ := rfl
+  base_eq _ := rfl
+  shift_eq := rfl
+
+/-- The table of a negative crossing. -/
+def negative {X : FoamCat P k C} {a b : X.E} (h : a ≠ b) {next out : List ℕ}
+    (arc : Numbering X.E next.length) (port : Numbering C out.length)
+    (hn : ∀ x, arc.code (X.web.next x) = next.getD (arc.code x) 0)
+    (ho : ∀ c, arc.code (X.web.out c) = out.getD (port.code c) 0) :
+    (Diagram.negative X a b h).Table
+      ⟨next, out, [arc.code a], [arc.code b], [0], X.shift⟩ where
+  arc := arc
+  port := port
+  crossing := unit
+  snd_length := rfl
+  base_length := rfl
+  next_eq := hn
+  out_eq := ho
+  fst_eq _ := rfl
+  snd_eq _ := rfl
+  base_eq _ := rfl
+  shift_eq := rfl
 
 /-- The table of a disjoint union. -/
 def tensor {D : Diagram P k C} {E : Diagram P k C'} {d e : TableData} (T : D.Table d)
@@ -444,7 +518,8 @@ def reordering (T : D.Table d) (U : E.Table e) (hport : ∀ c, T.port.code c = U
       have harc := L.2.arc.code_equiv Q.2.arc h.2.2.1
       have hs := h.2.2.2.2.2.2.2.1 _ (T.crossing.lt c)
       rw [← T.crossing.code_equiv U.crossing h.2.2.2.1, ← U.fst_eq, ← U.snd_eq,
-        ← Q.2.tail_eq, ← Q.2.tail_eq, ← T.fst_eq, ← T.snd_eq, ← L.2.tail_eq, ← L.2.tail_eq, ← harc, ← harc] at hs
+        ← Q.2.tail_eq, ← Q.2.tail_eq, ← T.fst_eq, ← T.snd_eq, ← L.2.tail_eq,
+        ← L.2.tail_eq, ← harc, ← harc] at hs
       exact Sym2.map.injective Q.2.arc.injective hs
     base := fun c => by
       rw [U.base_eq, T.crossing.code_equiv U.crossing h.2.2.2.1, T.base_eq]
