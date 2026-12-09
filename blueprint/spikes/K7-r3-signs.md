@@ -93,6 +93,8 @@ The front and back exteriors have the same resolutions and opposite signs at the
 webs, and `Diagram.Match.crossingChange` gives it for one crossing. `placed_entry_eq_phase_mul` in
 `PlacedR3.lean` compares the front and back entries of an RIII move in any two matched exteriors. The
 factor is the local phase of the two active crossings.
+`placedComparison` writes the back matrix in the resolutions of the front diagram and gives the
+`FilteredComparison` of the move. The state and the degrees of the exterior crossings are parameters.
 
 ## Matching presentations of the actual cube
 

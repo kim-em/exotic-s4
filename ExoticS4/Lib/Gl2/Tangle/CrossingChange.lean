@@ -57,6 +57,16 @@ theorem proj (m : X.WebMatch Y) (σ τ : Y.E → Bool) :
   simp only [Web.proj, Matrix.diagonal_apply, m.arc.surjective.injective_comp_right.eq_iff,
     m.adm]
 
+/-- The colours of the outgoing ends correspond. -/
+theorem bdOut (m : X.WebMatch Y) (σ : X.E → Bool) :
+    Y.web.bdOut (σ ∘ m.arc.symm) = X.web.bdOut σ :=
+  funext fun c => congrArg σ ((m.arc.symm_apply_eq).mpr (m.out c).symm)
+
+/-- The colours of the incoming ends correspond. -/
+theorem bdIn (m : X.WebMatch Y) (σ : X.E → Bool) : Y.web.bdIn (σ ∘ m.arc.symm) = X.web.bdIn σ :=
+  funext fun c => congrArg σ ((m.arc.symm_apply_eq).mpr
+    (((m.next _).trans (congrArg Y.web.next (m.out c))).symm))
+
 /-- Disjoint unions of matched webs are matched. -/
 def tensor (m : X.WebMatch Y) (m' : X'.WebMatch Y') :
     (FoamCat.tensorObj X X').WebMatch (FoamCat.tensorObj Y Y') where
