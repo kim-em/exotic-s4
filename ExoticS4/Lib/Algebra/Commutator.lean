@@ -15,6 +15,12 @@ For `v, w` in a ring and `ad x = fun y => x * y - y * x`,
 * for `u * u = 1`, `ad u` acts as `2u` on elements with `u * y = -(y * u)` and as `0` on
   elements with `u * y = y * u`.
 
+These are the identities used in the centrality argument of paper X, Section 13.1 (X l.8060–8077):
+the adjoint of each seam factor is locally nilpotent on cohomology, hence so is the adjoint of
+their product, and `L_u - R_u` is diagonalizable with eigenvalues `0, ±2`; hence `ad u = 0`.
+They are the algebraic content of the "ad of each factor is locally nilpotent" step recorded in
+`blueprint/notes-D-sec11-15.md` (Section 13.1, Centrality).
+
 Paired with `central_of_sq_eq_one_of_ad_locallyNilpotent` in `ExoticS4/Lib/Algebra/Toolkit.lean`.
 -/
 

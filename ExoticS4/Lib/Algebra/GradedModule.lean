@@ -8,12 +8,16 @@ public import Mathlib
 /-!
 # Vanishing above a degree
 
-Let `M` be an `R`-module with a family of submodules `deg h` (`h : ℤ`) and a linear map
+The uniform-bound argument of paper X, Lemma 11.3 (X l.6955–6957; also l.7684–7685):
+let `M` be an `R`-module with a family of submodules `deg h` (`h : ℤ`) and a linear map
 `op : M →ₗ[R] M` that sends `deg h` into `deg (h + d)` for a fixed positive shift `d`. If
 `op` is locally nilpotent and has no kernel in any degree `h > h₀`, then `deg h = ⊥` for
 every `h > h₀`.
 
-Only one grading is used; a second grading is irrelevant to the argument.
+This is the algebra of the "uniform upper bound on `h` via an invertible torus insertion that is
+locally nilpotent" step cited in `blueprint/notes-D-sec11-15.md` (Section 11, item 3) and used via
+`PageTestModel.geometry` (PLAN.md, IV.3). Only one grading is used; a second grading is
+irrelevant to the argument.
 -/
 
 @[expose] public section
