@@ -188,5 +188,19 @@ theorem pullback_unitBelow {D D' : Diagram P k C} (m : D.Match D') :
     · exact unitSource_match _ (m.web i) (.inr x)
     · exact unitSource_match _ (m.web i) (.inl c)
 
+/-- Inserting strands above has the same entries at matched resolutions. -/
+theorem pullback_unitAbove {D D' : Diagram P k C} (m : D.Match D') :
+    m.pullback (stackMatch s (.refl (.flat strands)) m) (unitAbove s D').matrix =
+      FoamCat.forgetDegree.mapMat_.map (unitAbove s D).matrix := by
+  refine Diagram.Match.pullback_recut _ _ (unitAbove s D) (unitAbove s D') (fun _ => rfl)
+    (fun i => unitSource s (D.complex.X.X i).web ∘ (Equiv.refl _).symm)
+    (fun i => unitSource s (D'.complex.X.X (m.index i)).web ∘ (Equiv.refl _).symm)
+    (fun i => (exists_above s _).choose_spec.1) (fun i => ?_) ?_
+  · have e := (unitAbove s D').matrix_vertex (m.index i)
+    exact e ▸ (exists_above s _).choose_spec.1
+  · rintro i (c | x)
+    · exact unitSource_match _ (m.web i) (.inl c)
+    · exact unitSource_match _ (m.web i) (.inr x)
+
 end Vertical
 end ExoticS4.Gl2.Tangle
