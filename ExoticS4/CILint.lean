@@ -15,6 +15,7 @@ import ExoticS4.External.DiffTopSurfaceCircle
 import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
+import ExoticS4.Lib.Algebra.BrauerInvolution
 import ExoticS4.Lib.Algebra.ChargeSplitting
 import ExoticS4.Lib.Algebra.ChebyshevCharacter
 import ExoticS4.Lib.Algebra.Commutator
