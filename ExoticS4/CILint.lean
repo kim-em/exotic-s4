@@ -692,6 +692,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Unpad
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordBeside
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordMove
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordPeel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.TableStates
