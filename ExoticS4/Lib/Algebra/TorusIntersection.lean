@@ -1,6 +1,8 @@
 /-
 Intersection numbers of slope classes on a torus, for the curve-counting in the two-intersection
-test of paper X, Section 11.5 (X l.7501-7533; blueprint item 9 of `blueprint/notes-D-sec11-15.md`).
+test of paper X, Section 11.6 (X l.7501-7533; item 9 of `blueprint/notes-D-sec11-15.md`, and the
+`2d = 2|m b_1 - m_1 b|` crossing count used in the proof sketch of Section 11.6 at
+`blueprint/notes-D-sec11-15.md` l.113).
 -/
 module
 
