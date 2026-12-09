@@ -25,6 +25,7 @@ import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
 import ExoticS4.Lib.Algebra.HomogeneousCore
+import ExoticS4.Lib.Algebra.Gram
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
 import ExoticS4.Lib.Algebra.HorizontalPoles
 import ExoticS4.Lib.Algebra.InsertionInjective

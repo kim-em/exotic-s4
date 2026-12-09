@@ -274,7 +274,7 @@ C7. **Normal form for irreducible pairs** (M 1877-1887): over a ring where the r
 
 C8. **Torsor descent**: a G-equivariant finite projective module on a G-torsor over an affine base descends to a finite projective module on the base, hence is a summand of a free module (M 1887-1890). Mathlib lacks group-scheme torsors; with the explicit etale section from C7 one can do it by hand (faithfully flat descent of projectivity exists in Mathlib in part). L.
 
-C9. **Gram matrix lemma** (M 2087-2095, 2102-2105): if 9 elements X_a of M_3(K) have det(tr(X_a X_b)) != 0 then they form a basis, and Y with tr(Y X_a X_b) = tr(X_a X_b)... more precisely tr(Y Z) = tr(Z) for all Z in the span forces Y = 1. S. Mathlib: `Matrix.traceForm` nondegeneracy.
+C9. **Gram matrix lemma** (M 2087-2095, 2102-2105): if 9 elements X_a of M_3(K) have det(tr(X_a X_b)) != 0 then they form a basis, and Y with tr(Y X_a X_b) = tr(X_a X_b)... more precisely tr(Y Z) = tr(Z) for all Z in the span forces Y = 1. S. Done: `Lib/Algebra/Gram.lean` (nondegeneracy of the trace pairing; `linearIndependent_of_gramMatrix_det_ne_zero`, `gramMatrix_det_ne_zero_iff`, `eq_one_of_gramMatrix_det_ne_zero`) (#1626). Mathlib has `Algebra.traceForm`, not `Matrix.traceForm`; the pairing is built directly.
 
 C10. **Absolute irreducibility of the adjoint representation of SL_2 / PGL_2 in characteristic != 2** and "Zariski dense image implies the adjoint images span M_3" (M 2088-2090). M (Burnside's theorem is in Mathlib? There is `Module.End` simple-module density only partially; needs checking).
 
