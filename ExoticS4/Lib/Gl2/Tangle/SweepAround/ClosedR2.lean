@@ -74,7 +74,7 @@ theorem closing_sides (i : Fin n) : alternatingSides o (closingPosition i).succ 
     !alternatingSides o (closingPosition i).castSucc := alternatingSides_succ o _
 
 /-- The RII cancellation of the `i`th closing crossing and its paired crossing. -/
-def pairCancel' : StrandCancel P k (alternatingSides o) (closingPosition_ne i) :=
+def closingCancel : StrandCancel P k (alternatingSides o) (closingPosition_ne i) :=
   StrandCancel.ofNeighbours _ (closing_sides o i)
 
 /-- The weight of the closing crossing. -/
@@ -110,7 +110,7 @@ def pairInsertBack : (backWord (P := P) (k := k) (alternatingSides o) w).complex
       (backWord (alternatingSides o) (pairLetter i :: w))).complex :=
   (unitIso o (wordMatch _ w) (wordWeight _ w)).back.hom ≫
     (Vertical.above (alternatingSides o) (backWord (alternatingSides o) w)).map
-      (pairCancel' o i).equiv.inv ≫
+      (closingCancel o i).equiv.inv ≫
     (SweepIso.assoc (alternatingSides o) (strandChangeBack (closingPosition_ne i))
       (strandChange (closingPosition_ne i)) (wordMatch _ w) (closingCrossingWeight i)
       (pairLetter i).weight (wordWeight _ w)).back.hom
