@@ -56,11 +56,11 @@ variable {s e} {A A' : Diagram P k C}
   {W W' : Diagram P k B} (a : A.Match A') (w : W.Match W')
 
 /-- The matched closures of stacks beside the strand. -/
-def traceMatch : (traceStack s e A W).Match (traceStack s e A' W') :=
+def traceStackMatch : (traceStack s e A W).Match (traceStack s e A' W') :=
   (stackMatch s a (besideMatch e w)).close _
 
 /-- The matched closures of the closed stacks. -/
-def closedMatch : (closedStack s e A W).Match (closedStack s e A' W') :=
+def closedStackMatch : (closedStack s e A W).Match (closedStack s e A' W') :=
   (stackMatch _ (a.close (closedCuts e)) w).close _
 
 private theorem map_swap {X Y : Type} [DecidableEq X] [DecidableEq Y] (f : X ≃ Y) (u v x : X) :
@@ -72,12 +72,12 @@ variable {a w} {α : A.smoothing.E ≃ A'.smoothing.E} {β : W.smoothing.E ≃ W
 /-- Closing the strand has the same entries in matched front and back diagrams. -/
 theorem traceReordering_sameEntries (ha : a.Uniform α) (hw : w.Uniform β)
     (hp : α (traceArc e A) = traceArc e A') :
-    SameEntries (traceMatch (s := s) (e := e) a w) (closedMatch a w)
+    SameEntries (traceStackMatch (s := s) (e := e) a w) (closedStackMatch a w)
       (traceReordering s e A W).iso.hom.f (traceReordering s e A' W').iso.hom.f := by
-  have hD : (traceMatch (s := s) (e := e) a w).Uniform
+  have hD : (traceStackMatch (s := s) (e := e) a w).Uniform
       (sumCongr α (sumCongr β (Equiv.refl _))) :=
     (uniform_stackMatch s ha ((hw.tensor (Match.uniform_refl _)).close _)).close _
-  have hE : (closedMatch (s := s) (e := e) a w).Uniform (sumCongr α β) :=
+  have hE : (closedStackMatch (s := s) (e := e) a w).Uniform (sumCongr α β) :=
     (uniform_stackMatch _ (ha.close _) hw).close _
   have hν : ∀ y, traceArcs e A' W' (sumCongr α (sumCongr β (Equiv.refl _)) y) =
       optionCongr (sumCongr α β) (traceArcs e A W y) := by
