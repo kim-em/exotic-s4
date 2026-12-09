@@ -329,6 +329,8 @@ import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
 import ExoticS4.Lib.Gl2.Tangle.ArcBend
 import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
+import ExoticS4.Lib.Gl2.Tangle.CanonicalPaths
+import ExoticS4.Lib.Gl2.Tangle.CanonicalStates
 import ExoticS4.Lib.Gl2.Tangle.CircleFactor
 import ExoticS4.Lib.Gl2.Tangle.ClosedCup
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
@@ -350,6 +352,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
 import ExoticS4.Lib.Gl2.Tangle.DiagramDifferential
 import ExoticS4.Lib.Gl2.Tangle.DiagramReorder
+import ExoticS4.Lib.Gl2.Tangle.DiagramReorderStates
 import ExoticS4.Lib.Gl2.Tangle.DiagramSmoothing
 import ExoticS4.Lib.Gl2.Tangle.DiagramTable
 import ExoticS4.Lib.Gl2.Tangle.Dual
@@ -358,6 +361,7 @@ import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
+import ExoticS4.Lib.Gl2.Tangle.KoszulCube
 import ExoticS4.Lib.Gl2.Tangle.KoszulReorder
 import ExoticS4.Lib.Gl2.Tangle.LeeStates
 import ExoticS4.Lib.Gl2.Tangle.Local
@@ -614,6 +618,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
+import ExoticS4.Lib.Gl2.Tangle.TableStates
 import ExoticS4.Lib.Gl2.Tangle.Web
 import ExoticS4.Lib.Gl2.Tangle.WebRefinement
 import ExoticS4.Lib.Gluing.AnnularBendGraph
@@ -2298,6 +2303,7 @@ import ExoticS4.Spikes.AlternatingR3BoxRead
 import ExoticS4.Spikes.AlternatingR3BoxRecut
 import ExoticS4.Spikes.AlternatingR3BoxSegments
 import ExoticS4.Spikes.AlternatingR3Boxes
+import ExoticS4.Spikes.AlternatingR3Coefficient
 import ExoticS4.Spikes.AlternatingR3CutObjects
 import ExoticS4.Spikes.AlternatingR3CutWebs
 import ExoticS4.Spikes.AlternatingR3Cuts

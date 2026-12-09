@@ -385,4 +385,15 @@ theorem alternating_entry (s : Bool) {φ : (endpoint (P := P) (k := k) 0 false).
   ((alternatingEquiv_carries s).of_homotopic h (canonicalState_canonical s 0 false)).entry_eq
     (canonicalState_canonical s 4 true)
 
+/-- The inverse has the same coefficient. -/
+theorem alternating_inv_entry (s : Bool) :
+    Diagram.entry (alternatingEquiv (P := P) (k := k)).inv.f (orientedVertex 4 true)
+      (canonicalState s 4 true) (orientedVertex 0 false) (canonicalState s 0 false) = -1 := by
+  have c (e : Fin 5) (a : Bool) := canonicalState_canonical (P := P) (k := k) s e a
+  have h := (alternatingEquiv_carries (P := P) (k := k) s).entry_comp (c 0 false) (c 4 true)
+    alternatingEquiv.inv (orientedVertex 0 false) (c 0 false)
+  rw [Diagram.entry_eq_of_homotopic alternatingEquiv.hom_inv (c 0 false) (c 0 false), Cx.id_f,
+    Diagram.Carries.entry_id (canonicalState_isState s 0 false), Web.chi_pos ⟨rfl, rfl⟩] at h
+  linear_combination h
+
 end ExoticS4.Spikes.AlternatingCuts.Boxes

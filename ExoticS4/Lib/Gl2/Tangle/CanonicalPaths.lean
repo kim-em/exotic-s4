@@ -37,14 +37,14 @@ theorem of_homotopic {φ ψ : D.complex ⟶ E.complex} (hφ : Cx.Homotopic φ ψ
     (hσ : D.Canonical σ) (h : Carries φ i σ j τ a) : Carries ψ i σ j τ a :=
   fun j' τ' hτ' => (entry_eq_of_homotopic hφ hσ hτ' i j').symm.trans (h j' τ' hτ')
 
-theorem comp {φ : D.complex ⟶ E.complex} {ψ : E.complex ⟶ F.complex} {i σ j τ l υ} {a b : R}
-    (hσ : D.Canonical σ) (hτ : E.Canonical τ) (h : Carries φ i σ j τ a)
-    (h' : Carries ψ j τ l υ b) : Carries (φ ≫ ψ) i σ l υ (a * b) := by
+/-- Compose with any map after `φ`. -/
+theorem entry_comp {φ : D.complex ⟶ E.complex} {i σ j τ} {a : R} (hσ : D.Canonical σ)
+    (hτ : E.Canonical τ) (h : Carries φ i σ j τ a) (ψ : E.complex ⟶ F.complex)
+    (l : F.complex.X.ι) {υ : F.smoothing.E → Bool} (hυ : F.Canonical υ) :
+    entry (φ ≫ ψ).f i σ l υ = a * entry ψ.f j τ l υ := by
   classical
-  intro l' υ' hυ'
-  rw [entry_comp_canonical φ ψ hσ hυ', Finset.sum_eq_single τ, Finset.sum_eq_single j]
-  · rw [h.entry_eq hτ, h' l' υ' hυ']
-    exact mul_left_comm _ _ _
+  rw [entry_comp_canonical φ ψ hσ hυ, Finset.sum_eq_single τ, Finset.sum_eq_single j]
+  · rw [h.entry_eq hτ]
   · intro j' _ hj
     rw [h j' τ hτ, Web.chi_neg fun g => hj g.1, zero_mul, zero_mul]
   · simp
@@ -53,6 +53,11 @@ theorem comp {φ : D.complex ⟶ E.complex} {ψ : E.complex ⟶ F.complex} {i σ
     rw [h j' τ' (Finset.mem_filter.mp hτ').2, Web.chi_neg fun g => hne g.2, zero_mul, zero_mul]
   · intro hn
     exact (hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hτ⟩)).elim
+
+theorem comp {φ : D.complex ⟶ E.complex} {ψ : E.complex ⟶ F.complex} {i σ j τ l υ} {a b : R}
+    (hσ : D.Canonical σ) (hτ : E.Canonical τ) (h : Carries φ i σ j τ a)
+    (h' : Carries ψ j τ l υ b) : Carries (φ ≫ ψ) i σ l υ (a * b) := fun l' υ' hυ' => by
+  rw [h.entry_comp hσ hτ ψ l' hυ', h' l' υ' hυ', mul_left_comm]
 
 /-- The identity fixes each state. -/
 theorem entry_id {i : D.complex.X.ι} {σ : D.smoothing.E → Bool} (h : D.IsState i σ)
