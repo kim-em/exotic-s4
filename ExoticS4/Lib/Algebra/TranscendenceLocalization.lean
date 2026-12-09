@@ -4,8 +4,9 @@ Transcendence in a localization.
 The powers of a `k`-transcendental element stay linearly independent over `k` after localizing
 the ambient domain at a submonoid of non-zero-divisors. The existing
 `ExoticS4.linearIndependent_pow_of_transcendental` proves linear independence in the original
-ring; this file carries the same conclusion into a localization, which is what the
-transcendence input to Theorem 1.2 uses after localizing the chart ring.
+ring; this file carries the same conclusion into a localization. The transcendence input to the
+proof of Theorem 1.2 (X l.8177-8180, item 6 of the proof sketch; ledger row A.2 in PLAN.md) uses
+the conclusion in the localized chart ring.
 -/
 module
 
@@ -23,6 +24,11 @@ The hypothesis on `S` is needed for injectivity of `A → Localization S`. Mathl
 `IsLocalization.LinearIndependent.localization_localization` instead localizes the base ring;
 here the base field is fixed, so injectivity of `k → Localization S` follows from `A → S`
 being injective and `k` mapping into `A`.
+
+Paper citation: X l.8177-8180 (item 6 of the proof of Theorem 1.2), where `A_f` is the
+localization of the order-zero chart ring at the denominators and the linear independence of
+the powers of `t` in `A_f` over `k` is the algebraic input to the independence of the classes
+`c_j`.
 -/
 
 @[expose] public section
