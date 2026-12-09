@@ -602,6 +602,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Beside
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BraidSweep
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DistantMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
