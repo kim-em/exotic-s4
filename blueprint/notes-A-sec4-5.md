@@ -289,7 +289,7 @@ C14. **Total residue lemma F:4.3** (F 2418-2441) and M's use (M 2169-2173). Pure
 
 C15. **Lemma F:5.1 skeleton**: support of a derived tensor product over a category with commutative symbol rings at objects. Homological algebra, L. Independent of topology.
 
-C16. **Locally nilpotent difference lemma** (F:5.3 core; M 2414-2416, 2649): if L - R is locally nilpotent on a module and L acts by scalar lambda on one side, R by mu, and lambda - mu is a unit, the module is zero. Also: sums and products of commuting locally nilpotent/unipotent operators. S. Mathlib has `IsNilpotent`, local nilpotency partially.
+C16. **Locally nilpotent difference lemma** (F:5.3 core; M 2414-2416, 2649): if L - R is locally nilpotent on a module and L acts by scalar lambda on one side, R by mu, and lambda - mu is a unit, the module is zero. Also: sums and products of commuting locally nilpotent/unipotent operators. S. Done: `Lib/Algebra/Toolkit.lean` (`locallyNilpotent_add` pre-existing; added `subsingleton_of_locallyNilpotent_sub_of_commute_smul`, `locallyNilpotent_mul_of_commute_left`, `locallyNilpotent_mul_of_commute_right`) (#1628). Mathlib has `IsNilpotent`, local nilpotency partially.
 
 C17. **Remark F:5.5** (F 3398-3416): S = A[d_j]/(d_j^2 - D_j), 2 and D_j units. Extension detects zero; sign invariants recover the original; invariant sums of orthogonal idempotents descend; a factorization of an identity over S yields one over A through a finite direct sum (extract the coefficient of 1). S to M.
 
