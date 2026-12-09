@@ -600,6 +600,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedComparison
@@ -608,7 +609,6 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Nested
-import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Recut
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Sign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3ChainEquations
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3CoefficientCertificate
