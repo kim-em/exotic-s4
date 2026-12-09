@@ -684,6 +684,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3TransportedDifferential
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.RecutMatch
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.RemovalSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReorderMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseMove
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseSign
