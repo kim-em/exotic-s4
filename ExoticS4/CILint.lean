@@ -2368,6 +2368,7 @@ import ExoticS4.Paper.PlanarHom.MatchingFoamCutModel
 import ExoticS4.Paper.PlanarHom.MatchingForms
 import ExoticS4.Paper.PlanarHom.MatchingTensors
 import ExoticS4.Paper.PlanarHom.Model
+import ExoticS4.Paper.PlanarHom.Prop7_2Assembly
 import ExoticS4.Paper.PlanarHom.Propagation
 import ExoticS4.Paper.PlanarHom.PureLabelPadding
 import ExoticS4.Paper.PlanarHom.Recovery
