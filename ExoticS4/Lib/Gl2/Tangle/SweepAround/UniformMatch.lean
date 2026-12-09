@@ -23,6 +23,13 @@ smoothings. -/
 def Uniform {X Y : Diagram P k C} (m : X.Match Y) (α : X.smoothing.E ≃ Y.smoothing.E) : Prop :=
   ∀ i x, Y.arcs (m.index i) ((m.web i).arc x) = α (X.arcs i x)
 
+/-- The bijections of arcs of a uniform match, in the arcs of the smoothings. -/
+theorem Uniform.arc_symm {X Y : Diagram P k C} {m : X.Match Y} {α : X.smoothing.E ≃ Y.smoothing.E}
+    (h : m.Uniform α) (i : X.complex.X.ι) (y : X.smoothing.E) :
+    (m.web i).arc ((X.arcs i).symm y) = (Y.arcs (m.index i)).symm (α y) := by
+  apply (Y.arcs (m.index i)).injective
+  rw [h i, apply_symm_apply, apply_symm_apply]
+
 theorem uniform_refl (X : Diagram P k C) : (Match.refl X).Uniform (Equiv.refl _) :=
   fun _ _ => rfl
 
