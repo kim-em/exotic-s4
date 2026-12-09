@@ -364,8 +364,12 @@ four-strand crossings. A turned box reverses its layers (`Movie/VerticalTurn.lea
 `Movie/MM10Word.lean` composes the four R3 steps and the exchanges of each side, between
 the same two words, and compares the words with the placed stills. `Movie/MM10Unit.lean`
 cancels opposite crossings on four strands. By `Movie/VerticalScalar.lean` the two sides are
-homotopic up to a unique unit, when the coefficient ring embeds in the pigment ring. The value
-of the unit and the geometric comparison remain.
+homotopic up to a unique unit, when the coefficient ring embeds in the pigment ring.
+
+`Movie/RecutStates.lean` shows that a recut is a bijection of states, and `Movie/StateMap.lean`
+follows resolutions through recuts and changes of sign. With `Movie/MM10Matches.lean`, every
+step of MM10 has coefficient one at the oriented resolution, so the unit is one
+(`Movie/MM10Value.lean`). The geometric comparison remains.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
