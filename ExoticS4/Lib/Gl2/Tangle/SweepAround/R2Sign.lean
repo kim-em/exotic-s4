@@ -81,7 +81,7 @@ private theorem survivorIso_val : (survivorIso (P := P) (k := k)).hom.val =
   rw [Web.proj, Web.proj, Matrix.diagonal_transpose, par_webV]
 
 omit [Invertible (2 : R)] in
-private theorem transpose_component {A B : Type*} [Fintype A] [Fintype B] (T : Matrix B A R)
+private theorem transpose_component {A B : Type*} [Fintype B] (T : Matrix B A R)
     (d g b e : Matrix B B R) (h : d ⬝ g = -(b ⬝ e).transpose) :
     T.transpose ⬝ -(-e.transpose ⬝ b.transpose) =
       -((-(-g.transpose ⬝ d.transpose)) ⬝ T).transpose := by
