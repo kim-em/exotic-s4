@@ -48,6 +48,7 @@ import ExoticS4.Lib.Annular.BandMateHomotopy
 import ExoticS4.Lib.Annular.BlownUpShell
 import ExoticS4.Lib.Annular.BlowupTransition
 import ExoticS4.Lib.Annular.BoundedHeartRealization
+import ExoticS4.Lib.Annular.BoundedRealizationComparison
 import ExoticS4.Lib.Annular.CharacterShiftReading
 import ExoticS4.Lib.Annular.CocenterFlip
 import ExoticS4.Lib.Annular.CocenterPower
@@ -1613,6 +1614,7 @@ import ExoticS4.Paper.Characters.ConcretePinIntegralCycleFace
 import ExoticS4.Paper.Characters.ConcretePinIntegralDescent
 import ExoticS4.Paper.Characters.ConstituentDensity
 import ExoticS4.Paper.Characters.CycleFaceEigenbasis
+import ExoticS4.Paper.Characters.CycleFaceMultiplicativeIndependence
 import ExoticS4.Paper.Characters.CycleFaceOpen
 import ExoticS4.Paper.Characters.CyclotomicDisjoint
 import ExoticS4.Paper.Characters.CyclotomicReduction
@@ -1792,6 +1794,7 @@ import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
 import ExoticS4.Paper.Heart.Lemma11_4Assembly
 import ExoticS4.Paper.Heart.PageInputs
+import ExoticS4.Paper.Heart.PageSupportAssembly
 import ExoticS4.Paper.Heart.PerverseSorting
 import ExoticS4.Paper.Heart.Placement
 import ExoticS4.Paper.Heart.QuantumLayer
@@ -1808,6 +1811,7 @@ import ExoticS4.Paper.LoopSurgery.HopfPower
 import ExoticS4.Paper.LoopSurgery.LaurentFactor
 import ExoticS4.Paper.LoopSurgery.MeridianTor
 import ExoticS4.Paper.LoopSurgery.Passages
+import ExoticS4.Paper.LoopSurgery.PowerTensor
 import ExoticS4.Paper.LoopSurgery.SmithChanges
 import ExoticS4.Paper.LoopSurgery.SphereTubing
 import ExoticS4.Paper.LoopSurgery.SurfaceClasses
@@ -2342,6 +2346,7 @@ import ExoticS4.Paper.PageEstimate.TranslatedBar
 import ExoticS4.Paper.PageEstimate.UnitClassCube
 import ExoticS4.Paper.PageEstimate.UpperSeries
 import ExoticS4.Paper.PageEstimate.UpperTruncation
+import ExoticS4.Paper.PageLocalizationAssembly
 import ExoticS4.Paper.PagePlacedEndActions
 import ExoticS4.Paper.PageQuotientComparison
 import ExoticS4.Paper.PageQuotientFaithfulness
