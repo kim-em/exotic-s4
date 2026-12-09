@@ -331,6 +331,20 @@ endomorphisms, up to homotopy. `Movie/MM6Unit.lean` applies this to `2- 1-`: the
 sides of MM6 are homotopic up to a unique unit, when the coefficient ring embeds in
 the pigment ring. The value of the unit remains to be determined.
 
+## Vertical composition and the distant exchanges of MM10
+
+`Movie/VerticalStack.lean` composes diagrams vertically on any set of cuts, given which
+outgoing ends lie at the top, and proves associativity. `Movie/CutStrands.lean` inserts an
+arc at each cut of a finite set. `Movie/VerticalUnit.lean` uses this to show that parallel
+strands are a unit on both sides.
+
+`Movie/VerticalInterchange.lean` compares vertical and horizontal composition. The two middle
+diagrams change places, so the recut needs the Koszul sign, which `Movie/SignedRecut.lean`
+places on the resolutions. Diagrams on disjoint strands then commute
+(`Movie/VerticalDistant.lean`). `Movie/MM10Exchange.lean` applies this to the crossings on the
+first two and the last two of four strands. The recuts between the marked disk cuts and the
+stills, the composites, their coefficient and the Hom bound remain.
+
 ## MM6–MM10 dependency audit (worker mmB)
 
 These rows remain **incomplete**, not certified. The numbering is Bar-Natan's Section 8.3,

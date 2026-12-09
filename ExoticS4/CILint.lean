@@ -378,7 +378,9 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
+import ExoticS4.Lib.Gl2.Tangle.Movie.CrossingBeside
 import ExoticS4.Lib.Gl2.Tangle.Movie.CutStrand
+import ExoticS4.Lib.Gl2.Tangle.Movie.CutStrands
 import ExoticS4.Lib.Gl2.Tangle.Movie.DiskMotion
 import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
@@ -391,6 +393,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.LeeSplitSaddle
 import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Exchange
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10MixedCuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Through
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
@@ -467,6 +470,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reversal
 import ExoticS4.Lib.Gl2.Tangle.Movie.SignedEvaluator
 import ExoticS4.Lib.Gl2.Tangle.Movie.SignedR3Events
+import ExoticS4.Lib.Gl2.Tangle.Movie.SignedRecut
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.SplitKunneth
 import ExoticS4.Lib.Gl2.Tangle.Movie.StackAssoc
@@ -482,6 +486,11 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.TypeICertificates
 import ExoticS4.Lib.Gl2.Tangle.Movie.TypeISymmetry
 import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumComparison
 import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalDistant
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalInterchange
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalReindex
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalStack
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidWord

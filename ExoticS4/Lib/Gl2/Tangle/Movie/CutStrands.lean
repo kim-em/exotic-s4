@@ -90,16 +90,16 @@ variable [DecidableEq C] {S}
 def insertLabels {c : C} (hc : c ∉ S) : Option (S ⊕ E) ≃ (insert c S : Finset C) ⊕ E where
   toFun
     | none => .inl ⟨c, Finset.mem_insert_self c S⟩
-    | some (.inl d) => .inl ⟨d, Finset.mem_insert_of_mem d.2⟩
+    | some (.inl d) => .inl ⟨d, Finset.mem_insert_of_mem d.property⟩
     | some (.inr x) => .inr x
   invFun
-    | .inl d => if h : d.1 = c then none
-        else some (.inl ⟨d, (Finset.mem_insert.mp d.2).resolve_left h⟩)
+    | .inl d => if h : d.val = c then none
+        else some (.inl ⟨d, (Finset.mem_insert.mp d.property).resolve_left h⟩)
     | .inr x => some (.inr x)
   left_inv := by
     rintro (_ | d | x)
     · simp
-    · have h : d.1 ≠ c := fun h => hc (h ▸ d.2)
+    · have h : d.val ≠ c := fun h => hc (h ▸ d.property)
       simp [h]
     · rfl
   right_inv := by
@@ -113,7 +113,7 @@ def insertLabels {c : C} (hc : c ∉ S) : Option (S ⊕ E) ≃ (insert c S : Fin
 
 omit [DecidableEq C] in
 private theorem notMem_out {c : C} (hc : c ∉ S) : ¬ ∃ d : S, V.out d = V.out c :=
-  fun ⟨d, hd⟩ => hc (V.out.injective hd ▸ d.2)
+  fun ⟨d, hd⟩ => hc (V.out.injective hd ▸ d.property)
 
 variable [DecidableEq E]
 
@@ -142,7 +142,7 @@ theorem cutStrands_insert {c : C} (hc : c ∉ S) :
         · obtain ⟨d, rfl⟩ := h
           rw [cutStrands_next_out]
           exact (V.cutStrands_next_out (insert c S) outer
-            ⟨d, Finset.mem_insert_of_mem d.2⟩).symm
+            ⟨d, Finset.mem_insert_of_mem d.property⟩).symm
         · rw [cutStrands_next_of_notMem _ _ _ h]
           refine (V.cutStrands_next_of_notMem (insert c S) outer ?_).symm
           rintro ⟨⟨d, hd⟩, rfl⟩
@@ -189,10 +189,10 @@ omit [DecidableEq C] [DecidableEq E] in
 /-- Cutting no strand relabels the arcs. -/
 theorem cutStrands_empty : V.relabel (emptyLabels C E) = V.cutStrands ∅ outer := by
   have h (p : E) : ¬ ∃ c : (∅ : Finset C), V.out c = p :=
-    fun ⟨c, _⟩ => (Finset.notMem_empty _ c.2).elim
+    fun ⟨c, _⟩ => (Finset.notMem_empty _ c.property).elim
   refine Web.ext (Equiv.ext fun x => ?_) (Function.Embedding.ext fun c => ?_)
   · rcases x with c | p
-    · exact (Finset.notMem_empty _ c.2).elim
+    · exact (Finset.notMem_empty _ c.property).elim
     · exact (V.cutStrands_next_of_notMem ∅ outer (h p)).symm
   · exact (V.cutStrands_out_inr ∅ outer fun h => Finset.notMem_empty _ h.1).symm
 
@@ -239,7 +239,7 @@ theorem exists_cutStrands (X : FoamCat P k C) (S : Finset C) (outer : C → Bool
     have hm : X.web.cutStrandsSource ∅ outer = (Web.emptyLabels C X.E).symm := by
       funext x
       rcases x with c | x
-      · exact (Finset.notMem_empty _ c.2).elim
+      · exact (Finset.notMem_empty _ c.property).elim
       · rfl
     refine ⟨(WebRecut.relabel X (Web.emptyLabels C X.E)).then (.identify he), ?_, ?_⟩
     · have hi : IsPullback (𝟙 X) (X.web.cutStrandsSource ∅ outer ∘ Web.emptyLabels C X.E) := by
