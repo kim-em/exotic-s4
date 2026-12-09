@@ -2,15 +2,17 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
+public import ExoticS4.Lib.Gl2.Tangle.WebRefinement
 public import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalInterchange
 import all ExoticS4.Lib.Gl2.Tangle.Movie.VerticalInterchange
 
 /-!
 # Reordering the crossings of a diagram
 
-Two diagrams with the same first smoothing and the same crossings, in any two orders, have
-isomorphic complexes. Different crossings have disjoint arcs, so their surgeries commute. The
-isomorphism relabels the arcs, with the Koszul sign of the reordering on each resolution.
+Two diagrams whose first smoothings have a common subdivision, with the same crossings in any two
+orders, have isomorphic complexes. Different crossings have disjoint arcs, so their surgeries
+commute. The isomorphism subdivides and relabels the arcs, with the Koszul sign of the reordering
+on each resolution.
 -/
 
 @[expose] public noncomputable section
@@ -38,17 +40,6 @@ theorem relabel_eq_iff {C : Type} {X Y : FoamCat P k C} (e : X.E ≃ Y.E) :
       (Equiv.ext fun x => (h₁ (e.symm x)).symm.trans (congrArg W.next (e.apply_symm_apply x)))
       (Function.Embedding.ext fun c => (h₂ c).symm)
     exact congrArg₂ (fun w n => (⟨F, w, n⟩ : FoamCat P k C)) hw h₃
-
-private theorem relabel_chain {C : Type} {X Z S S' : FoamCat P k C} {a : X.E ≃ S.E}
-    (ha : X.relabel a = S) {e : S.E ≃ S'.E} (he : S.relabel e = S') {b : Z.E ≃ S'.E}
-    (hb : Z.relabel b = S') : X.relabel ((a.trans e).trans b.symm) = Z := by
-  rw [relabel_eq_iff] at ha he hb ⊢
-  refine ⟨fun x => b.injective ?_, fun c => b.injective ?_, ?_⟩
-  · rw [← hb.1]
-    simp only [Equiv.trans_apply, Equiv.apply_symm_apply, he.1, ha.1]
-  · rw [← hb.2.1]
-    simp only [Equiv.trans_apply, Equiv.apply_symm_apply, he.2.1, ha.2.1]
-  · rw [ha.2.2, he.2.2, hb.2.2]
 
 private theorem prod_map {E F : Type} [DecidableEq E] [DecidableEq F] (e : E ≃ F)
     (l : List (E × E)) (x : E) :
@@ -142,20 +133,39 @@ theorem swap_commute {C : Type} : (D : Diagram P k C) → (c c' : D.Crossing) �
   | .reglue _ D, c, c' => D.swap_commute c c'
   | .close _ D, c, c' => D.swap_commute c c'
 
-/-- Two diagrams with the same first smoothing and the same crossings, in any two orders. -/
+private theorem commute_map {E F : Type} [DecidableEq E] [DecidableEq F] {f : E → F}
+    (hf : Function.Injective f) {a b c d : E} (h : Commute (swap a b) (swap c d)) :
+    Commute (swap (f a) (f b)) (swap (f c) (f d)) := by
+  have key (a b : E) : swap (f a) (f b) = Perm.viaEmbeddingHom ⟨f, hf⟩ (swap a b) := by
+    ext x
+    by_cases hx : x ∈ Set.range f
+    · obtain ⟨x, rfl⟩ := hx
+      exact (hf.map_swap a b x).symm.trans (Perm.viaEmbedding_apply (swap a b) ⟨f, hf⟩ x).symm
+    · refine (swap_apply_of_ne_of_ne (fun h => hx ⟨a, h.symm⟩) fun h => hx ⟨b, h.symm⟩).trans
+        (Perm.viaEmbedding_apply_of_notMem (swap a b) ⟨f, hf⟩ x hx).symm
+  rw [key, key]
+  exact h.map _
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+/-- Two diagrams with the same crossings, in any two orders, whose first smoothings have a common
+subdivision. -/
 structure Reordering {C : Type} (D E : Diagram P k C) where
-  /-- The bijection of the arcs. -/
-  arc : D.smoothing.E ≃ E.smoothing.E
-  /-- The first smoothings agree. -/
-  smoothing : D.smoothing.relabel arc = E.smoothing
+  /-- The subdivision of the first smoothing of `D`. -/
+  left : D.smoothing.Refinement
+  /-- The subdivision of the first smoothing of `E`. -/
+  right : E.smoothing.Refinement
+  /-- The bijection of the subdivided arcs. -/
+  arc : left.obj.E ≃ right.obj.E
+  /-- The subdivided webs agree. -/
+  smoothing : left.obj.relabel arc = right.obj
   /-- The bijection of the crossings. -/
   crossing : D.Crossing ≃ E.Crossing
   /-- Corresponding crossings have the same arcs. -/
-  pair : ∀ c, E.pair (crossing c) = Prod.map arc arc (D.pair c)
+  pair : ∀ c, Prod.map right.tail right.tail (E.pair (crossing c)) =
+    Prod.map arc arc (Prod.map left.tail left.tail (D.pair c))
   /-- Corresponding crossings have the same degrees. -/
   base : ∀ c, E.base (crossing c) = D.base c
-
-variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
 
 /-- The sites of a resolution are the arcs of the crossings with the second smoothing. -/
 theorem sites_eq {C : Type} : (D : Diagram P k C) → (i : D.complex.X.ι) →
@@ -201,6 +211,131 @@ theorem relabel_arcs {C : Type} (D : Diagram P k C) (i : D.complex.X.ι) :
   rw [arcs_eq]
   exact relabel_cast (D.resolution_eq i)
 
+private theorem isPullback_cast {C : Type} {X Y : FoamCat P k C} (h : X = Y) :
+    FoamCat.IsPullback (eqToHom h) (Equiv.cast (congrArg FoamCat.E h)).symm ∧
+      ∀ σ, X.web.Adm σ → Y.web.Adm (σ ∘ (Equiv.cast (congrArg FoamCat.E h)).symm) := by
+  subst h
+  exact ⟨FoamCat.isPullback_id X, fun _ h => h⟩
+
+theorem isPullback_arcs {C : Type} (D : Diagram P k C) (i : D.complex.X.ι) :
+    FoamCat.IsPullback (Y := D.smoothing.surgeries (D.sites i)) (eqToHom (D.resolution_eq i))
+      (D.arcs i).symm ∧ ∀ σ, (D.complex.X.X i).web.Adm σ →
+        (D.smoothing.surgeries (D.sites i)).web.Adm (σ ∘ (D.arcs i).symm) := by
+  rw [arcs_eq]
+  exact isPullback_cast (D.resolution_eq i)
+
+/-- The inverse of a pullback isomorphism compares the two pullbacks. -/
+private theorem comp_inv_val {C : Type} {X Y Z : FoamCat P k C} {a : X ⟶ Z} {b : Y ≅ Z}
+    {m : Z.E → X.E} {n : Z.E → Y.E} (ha : FoamCat.IsPullback a m) (hb : FoamCat.IsPullback b.hom n)
+    (hn : Function.Surjective n) (σ : X.E → Bool) (τ : Y.E → Bool) (hτ : Y.web.Adm τ) :
+    (a ≫ b.inv).val σ τ = Web.chi (X.web.Adm σ ∧ σ ∘ m = τ ∘ n) := by
+  have h : ((a ≫ b.inv) ≫ b.hom).val σ (τ ∘ n) = (a ≫ b.inv).val σ τ := by
+    rw [FoamCat.comp_val, Matrix.mul_apply, Finset.sum_eq_single τ]
+    · rw [hb, Web.chi_pos ⟨hτ, rfl⟩, mul_one]
+    · intro υ _ hυ
+      rw [hb, Web.chi_neg fun h => hυ (hn.injective_comp_right h.2).symm, mul_zero]
+    · simp
+  rw [← h, Category.assoc, b.inv_hom_id, Category.comp_id, ha]
+  exact Web.chi_congr (and_congr_right fun _ => eq_comm)
+
+/-- Two foams which are diagonal in fixed coordinates commute with the comparison of states when
+their weights agree on corresponding states. -/
+private theorem diagonal_comm {C : Type} {X X' Y Y' : FoamCat P k C} {A B M : Type}
+    {f : X ⟶ X'} {g : Y ⟶ Y'} (t : X ≅ Y) {t' : X' ⟶ Y'} (α : X.E ≃ A) (α' : X'.E ≃ A)
+    (β : Y.E ≃ B) (β' : Y'.E ≃ B) (m : M → A) (n : M → B)
+    (hn : Function.Surjective n) (w : (A → Bool) → R) (v : (B → Bool) → R)
+    (hf : ∀ σ τ, X.web.Adm σ →
+      f.val σ τ = Web.chi (σ ∘ α.symm = τ ∘ α'.symm) * w (σ ∘ α.symm))
+    (hg : ∀ σ τ, Y.web.Adm σ →
+      g.val σ τ = Web.chi (σ ∘ β.symm = τ ∘ β'.symm) * v (σ ∘ β.symm))
+    (ht : ∀ σ τ, Y.web.Adm τ →
+      t.hom.val σ τ = Web.chi (X.web.Adm σ ∧ (σ ∘ α.symm) ∘ m = (τ ∘ β.symm) ∘ n))
+    (ht' : ∀ σ τ, Y'.web.Adm τ →
+      t'.val σ τ = Web.chi (X'.web.Adm σ ∧ (σ ∘ α'.symm) ∘ m = (τ ∘ β'.symm) ∘ n))
+    (hw : ∀ σ τ, σ ∘ m = τ ∘ n → w σ = v τ) :
+    f ≫ t' = t.hom ≫ g := by
+  apply FoamCat.hom_ext
+  ext σ υ
+  rcases subsingleton_or_nontrivial R with _ | _
+  · exact Subsingleton.elim _ _
+  by_cases hσ : X.web.Adm σ
+  swap
+  · have h₁ : (f ≫ t').val σ υ = 0 := by
+      by_contra h
+      exact hσ ((f ≫ t').property.supported _ _ h).1
+    have h₂ : (t.hom ≫ g).val σ υ = 0 := by
+      by_contra h
+      exact hσ ((t.hom ≫ g).property.supported _ _ h).1
+    exact h₁.trans h₂.symm
+  by_cases hυ : Y'.web.Adm υ
+  swap
+  · have h₁ : (f ≫ t').val σ υ = 0 := by
+      by_contra h
+      exact hυ ((f ≫ t').property.supported _ _ h).2.1
+    have h₂ : (t.hom ≫ g).val σ υ = 0 := by
+      by_contra h
+      exact hυ ((t.hom ≫ g).property.supported _ _ h).2.1
+    exact h₁.trans h₂.symm
+  -- the only contributing states
+  let τ : X'.E → Bool := (σ ∘ α.symm) ∘ α'
+  let ρ : Y.E → Bool := (υ ∘ β'.symm) ∘ β
+  have hτ : τ ∘ α'.symm = σ ∘ α.symm := by
+    rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+  have hρ : ρ ∘ β.symm = υ ∘ β'.symm := by
+    rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+  have hl : (f ≫ t').val σ υ = f.val σ τ * t'.val τ υ := by
+    rw [FoamCat.comp_val, Matrix.mul_apply, Finset.sum_eq_single τ]
+    · intro τ' _ h
+      rw [hf σ τ' hσ, Web.chi_neg fun h' => h
+        (α'.symm.surjective.injective_comp_right (h'.symm.trans hτ.symm)), zero_mul, zero_mul]
+    · simp
+  have hr : (t.hom ≫ g).val σ υ = t.hom.val σ ρ * g.val ρ υ := by
+    rw [FoamCat.comp_val, Matrix.mul_apply, Finset.sum_eq_single ρ]
+    · intro ρ' _ h
+      by_cases ha : Y.web.Adm ρ'
+      · rw [hg ρ' υ ha, Web.chi_neg fun h' => h
+          (β.symm.surjective.injective_comp_right (h'.trans hρ.symm)), zero_mul, mul_zero]
+      · have h0 : g.val ρ' υ = 0 := by
+          by_contra h
+          exact ha (g.property.supported _ _ h).1
+        rw [h0, mul_zero]
+    · simp
+  rw [hl, hr, ht' τ υ hυ, hτ, hf σ τ hσ, hτ, Web.chi_pos rfl, one_mul]
+  by_cases hq : (σ ∘ α.symm) ∘ m = (υ ∘ β'.symm) ∘ n
+  · have ha : Y.web.Adm ρ := by
+      have h1 : (t.hom ≫ t.inv).val σ σ = 1 := by
+        rw [t.hom_inv_id]
+        exact (X.web.proj_apply_self σ).trans (Web.chi_pos hσ)
+      rw [FoamCat.comp_val, Matrix.mul_apply] at h1
+      obtain ⟨ρ', -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1.trans_ne one_ne_zero)
+      have h' := left_ne_zero_of_mul h
+      have ha' := (t.hom.property.supported _ _ h').2.1
+      rw [ht σ ρ' ha'] at h'
+      have hq' : (σ ∘ α.symm) ∘ m = (ρ' ∘ β.symm) ∘ n := by
+        by_contra hne
+        exact h' (Web.chi_neg fun h => hne h.2)
+      have he : ρ' ∘ β.symm = ρ ∘ β.symm :=
+        (hn.injective_comp_right (hq'.symm.trans hq)).trans hρ.symm
+      rwa [β.symm.surjective.injective_comp_right he] at ha'
+    have hr' : t.hom.val σ ρ * g.val ρ υ = w (σ ∘ α.symm) := by
+      rw [ht σ ρ ha, hg ρ υ ha, hρ, Web.chi_pos ⟨hσ, hq⟩, Web.chi_pos rfl, one_mul, one_mul,
+        ← hw _ _ hq]
+    rw [hr']
+    by_cases h0 : w (σ ∘ α.symm) = 0
+    · rw [h0, zero_mul]
+    · have hf' : f.val σ τ ≠ 0 := by
+        rw [hf σ τ hσ, hτ, Web.chi_pos rfl, one_mul]
+        exact h0
+      rw [Web.chi_pos ⟨(f.property.supported _ _ hf').2.1, hq⟩, mul_one]
+  · have h₂ : t.hom.val σ ρ * g.val ρ υ = 0 := by
+      by_cases ha : Y.web.Adm ρ
+      · rw [ht σ ρ ha, hρ, Web.chi_neg fun h => hq h.2, zero_mul]
+      · have h0 : g.val ρ υ = 0 := by
+          by_contra h
+          exact ha (g.property.supported _ _ h).1
+        rw [h0, mul_zero]
+    rw [h₂, Web.chi_neg fun h => hq h.2, mul_zero]
+
 namespace Reordering
 
 variable {C : Type} {D E : Diagram P k C} (ρ : Reordering D E)
@@ -221,35 +356,45 @@ theorem deg_vertex (i : D.complex.X.ι) : E.complex.deg (ρ.vertex i) = D.comple
   rw [deg_eq_sum, deg_eq_sum, ← ρ.crossing.sum_comp]
   exact Finset.sum_congr rfl fun c _ => ρ.degrees_vertex i c
 
-private theorem sites_map (i : D.complex.X.ι) : (D.sites i).map (Prod.map ρ.arc ρ.arc) =
-    ((D.crossingList.filter (D.bits i)).map ρ.crossing).map E.pair := by
-  rw [sites_eq, List.map_map, List.map_map]
+/-- The sites of a resolution in the subdivision of `D`. -/
+abbrev leftSites (i : D.complex.X.ι) : List (ρ.left.obj.E × ρ.left.obj.E) :=
+  (D.sites i).map (Prod.map ρ.left.tail ρ.left.tail)
+
+/-- The sites of a resolution in the subdivision of `E`. -/
+abbrev rightSites (j : E.complex.X.ι) : List (ρ.right.obj.E × ρ.right.obj.E) :=
+  (E.sites j).map (Prod.map ρ.right.tail ρ.right.tail)
+
+private theorem sites_map (i : D.complex.X.ι) :
+    (ρ.leftSites i).map (Prod.map ρ.arc ρ.arc) =
+      ((D.crossingList.filter (D.bits i)).map ρ.crossing).map
+        fun c => Prod.map ρ.right.tail ρ.right.tail (E.pair c) := by
+  rw [leftSites, sites_eq, List.map_map, List.map_map, List.map_map]
   exact List.map_congr_left fun c _ => (ρ.pair c).symm
 
 theorem sites_perm (i : D.complex.X.ι) :
-    ((D.sites i).map (Prod.map ρ.arc ρ.arc)).Perm (E.sites (ρ.vertex i)) := by
-  rw [sites_map, sites_eq]
-  refine List.Perm.map _ ((List.perm_ext_iff_of_nodup
-    ((D.nodup_crossingList.filter _).map ρ.crossing.injective)
-    (E.nodup_crossingList.filter _)).mpr ?_)
+    ((ρ.leftSites i).map (Prod.map ρ.arc ρ.arc)).Perm (ρ.rightSites (ρ.vertex i)) := by
+  rw [sites_map, rightSites, sites_eq]
+  suffices h : ((D.crossingList.filter (D.bits i)).map ρ.crossing).Perm
+      (E.crossingList.filter (E.bits (ρ.vertex i))) by
+    rw [List.map_map (g := Prod.map ρ.right.tail ρ.right.tail)]
+    exact h.map _
+  refine (List.perm_ext_iff_of_nodup ((D.nodup_crossingList.filter _).map ρ.crossing.injective)
+    (E.nodup_crossingList.filter _)).mpr ?_
   intro c
   obtain ⟨c, rfl⟩ := ρ.crossing.surjective c
   rw [List.mem_map_of_injective ρ.crossing.injective, List.mem_filter, List.mem_filter,
     ρ.bits_vertex]
   exact and_congr_left fun _ => iff_of_true (D.mem_crossingList _) (E.mem_crossingList _)
 
-/-- The bijection between the arcs of corresponding resolutions. -/
-def arcAt (i : D.complex.X.ι) : (D.complex.X.X i).E ≃ (E.complex.X.X (ρ.vertex i)).E :=
-  ((D.arcs i).trans ρ.arc).trans (E.arcs (ρ.vertex i)).symm
-
-/-- Corresponding resolutions agree after relabelling the arcs. -/
+/-- Corresponding subdivided resolutions agree after relabelling the arcs. -/
 theorem relabel_resolution (i : D.complex.X.ι) :
-    (D.complex.X.X i).relabel (ρ.arcAt i) = E.complex.X.X (ρ.vertex i) := by
-  refine relabel_chain (S := D.smoothing.surgeries (D.sites i))
-    (S' := E.smoothing.surgeries (E.sites (ρ.vertex i))) (D.relabel_arcs i)
-    (surgeries_relabel ρ.smoothing (ρ.sites_perm i) ?_) (E.relabel_arcs _)
+    (ρ.left.obj.surgeries (ρ.leftSites i)).relabel
+      (E' := (ρ.right.obj.surgeries (ρ.rightSites (ρ.vertex i))).E) ρ.arc =
+      ρ.right.obj.surgeries (ρ.rightSites (ρ.vertex i)) := by
+  refine surgeries_relabel ρ.smoothing (ρ.sites_perm i) ?_
   rw [sites_map]
-  exact List.pairwise_map.mpr (List.pairwise_of_forall fun c c' => E.swap_commute c c')
+  exact List.pairwise_map.mpr (List.pairwise_of_forall fun c c' =>
+    commute_map ρ.right.tail_injective (E.swap_commute c c'))
 
 /-- The order of the crossings of `E`, on the crossings of `D`. -/
 def order (x y : D.Crossing) : Prop := E.Before (ρ.crossing x) (ρ.crossing y)
@@ -291,15 +436,21 @@ private theorem sign_edge {i j : D.complex.X.ι} {c : D.Crossing} (h : D.Raises 
     rw [degrees, degrees, h.2.2 x hx]
 
 /-- Reordering multiplies each entry of the differential by the signs of its two ends. -/
-theorem weight_vertex (i j : D.complex.X.ι) (σ : D.smoothing.E → Bool) :
+theorem weight_vertex (i j : D.complex.X.ι) {σ : D.smoothing.E → Bool} {τ : E.smoothing.E → Bool}
+    (h : (σ ∘ ρ.left.source) ∘ ρ.arc.symm = τ ∘ ρ.right.source) :
     D.weight i j σ = (((ρ.sign (ρ.vertex i) * ρ.sign (ρ.vertex j) : ℤˣ) : ℤ) : R) *
-      E.weight (ρ.vertex i) (ρ.vertex j) (σ ∘ ρ.arc.symm) := by
+      E.weight (ρ.vertex i) (ρ.vertex j) τ := by
   rw [weight_eq_sum, weight_eq_sum, ← ρ.crossing.sum_comp, Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
-  have hw : saddleWeight P (E.pair (ρ.crossing c)).1 (E.pair (ρ.crossing c)).2 (σ ∘ ρ.arc.symm) =
+  have hc {a : D.smoothing.E} {b : E.smoothing.E} (g : ρ.right.tail b = ρ.arc (ρ.left.tail a)) :
+      τ b = σ a := by
+    have h' := congrFun h (ρ.right.tail b)
+    simp only [Function.comp_apply, ρ.right.source_tail] at h'
+    rw [← h', g, Equiv.symm_apply_apply, ρ.left.source_tail]
+  have hw : saddleWeight P (E.pair (ρ.crossing c)).1 (E.pair (ρ.crossing c)).2 τ =
       saddleWeight P (D.pair c).1 (D.pair c).2 σ := by
-    rw [ρ.pair]
-    simp [saddleWeight]
+    rw [saddleWeight, saddleWeight, hc (congrArg Prod.fst (ρ.pair c)),
+      hc (congrArg Prod.snd (ρ.pair c))]
   unfold term
   rw [hw, Web.chi_congr (ρ.raises_vertex i j c), ρ.edgeSign_crossing]
   by_cases h : D.Raises i j c
@@ -308,38 +459,56 @@ theorem weight_vertex (i j : D.complex.X.ι) (σ : D.smoothing.E → Bool) :
     ring
   · simp [Web.chi_neg h]
 
-/-- The recut of one resolution relabels the arcs. -/
-def term (i : D.complex.X.ι) : FoamCat.WebRecut (D.complex.X.X i) (E.complex.X.X (ρ.vertex i)) :=
-  (FoamCat.WebRecut.relabel _ (ρ.arcAt i)).then (.identify (ρ.relabel_resolution i))
+/-- The recut from a resolution of `D` to the common subdivision. -/
+def leftRecut (i : D.complex.X.ι) : FoamCat.WebRecut (D.complex.X.X i)
+    (ρ.right.obj.surgeries (ρ.rightSites (ρ.vertex i))) :=
+  (FoamCat.WebRecut.identify (D.resolution_eq i)).then ((ρ.left.recut (D.sites i)).then
+    ((FoamCat.WebRecut.relabel (ρ.left.obj.surgeries (ρ.leftSites i)) ρ.arc).then
+      (.identify (ρ.relabel_resolution i))))
 
-private theorem adm_arcAt {i : D.complex.X.ι} {σ : (D.complex.X.X i).E → Bool}
-    (h : (D.complex.X.X i).web.Adm σ) :
-    (E.complex.X.X (ρ.vertex i)).web.Adm (σ ∘ (ρ.arcAt i).symm) := by
-  have key {X Y : FoamCat P k C} {e : X.E ≃ Y.E} (he : X.relabel e = Y) {σ : X.E → Bool}
-      (h : X.web.Adm σ) : Y.web.Adm (σ ∘ e.symm) := by
-    obtain ⟨F, W, n⟩ := Y
-    obtain ⟨hw, -⟩ : X.web.relabel e = W ∧ X.shift = n := by simpa [FoamCat.relabel] using he
-    have h' : (X.web.relabel e).Adm (σ ∘ e.symm) := by
-      rw [Web.relabel_adm, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
-      exact h
-    exact hw ▸ h'
-  exact key (ρ.relabel_resolution i) h
+/-- The recut from a resolution of `E` to the common subdivision. -/
+def rightRecut (j : E.complex.X.ι) : FoamCat.WebRecut (E.complex.X.X j)
+    (ρ.right.obj.surgeries (ρ.rightSites j)) :=
+  (FoamCat.WebRecut.identify (E.resolution_eq j)).then (ρ.right.recut (E.sites j))
+
+theorem isPullback_left (i : D.complex.X.ι) : FoamCat.IsPullback (ρ.leftRecut i).iso.hom
+    ((D.arcs i).symm ∘ ρ.left.source ∘ ρ.arc.symm) := by
+  obtain ⟨h₁, a₁⟩ := D.isPullback_arcs i
+  have h₂ := h₁.comp (ρ.left.isPullback (D.sites i)) a₁
+  have h₃ := (h₂.comp (FoamCat.isPullback_relabel (ρ.left.obj.surgeries (ρ.leftSites i)) ρ.arc)
+    fun σ h => ρ.left.adm _ _ (a₁ σ h)).identify (ρ.relabel_resolution i)
+  rw [Category.assoc, Category.assoc] at h₃
+  exact h₃
+
+theorem isPullback_right (j : E.complex.X.ι) : FoamCat.IsPullback (ρ.rightRecut j).iso.hom
+    ((E.arcs j).symm ∘ ρ.right.source) :=
+  (E.isPullback_arcs j).1.comp (ρ.right.isPullback (E.sites j)) (E.isPullback_arcs j).2
+
+/-- The recut between corresponding resolutions. -/
+def term (i : D.complex.X.ι) : FoamCat.WebRecut (D.complex.X.X i) (E.complex.X.X (ρ.vertex i)) :=
+  (ρ.leftRecut i).then (.reverse (ρ.rightRecut (ρ.vertex i)))
+
+/-- The recut compares the colours of the subdivided arcs. -/
+theorem term_val (i : D.complex.X.ι) (σ : (D.complex.X.X i).E → Bool)
+    (τ : (E.complex.X.X (ρ.vertex i)).E → Bool) (h : (E.complex.X.X (ρ.vertex i)).web.Adm τ) :
+    (ρ.term i).iso.hom.val σ τ = Web.chi ((D.complex.X.X i).web.Adm σ ∧
+      (σ ∘ (D.arcs i).symm) ∘ (ρ.left.source ∘ ρ.arc.symm) =
+        (τ ∘ (E.arcs (ρ.vertex i)).symm) ∘ ρ.right.source) :=
+  comp_inv_val (ρ.isPullback_left i) (ρ.isPullback_right (ρ.vertex i))
+    ((E.arcs _).symm.surjective.comp ρ.right.source_surjective) σ τ h
 
 /-- Reordering the crossings commutes with the differentials, up to the Koszul signs. -/
 theorem edge (i j : D.complex.X.ι) : D.complex.d i j ≫ (ρ.term j).iso.hom =
     (ρ.term i).iso.hom ≫ (E.complex.changeSigns ρ.sign).d (ρ.vertex i) (ρ.vertex j) := by
-  refine Vertical.relabel_comm (ρ.arcAt i) (ρ.arcAt j) _ _ _ _
-    (Vertical.relabel_val _ (ρ.relabel_resolution i))
-    (Vertical.relabel_val _ (ρ.relabel_resolution j)) fun σ τ h => ?_
-  have hc (i : D.complex.X.ι) (σ : (D.complex.X.X i).E → Bool) :
-      (σ ∘ (ρ.arcAt i).symm) ∘ (E.arcs (ρ.vertex i)).symm =
-        (σ ∘ (D.arcs i).symm) ∘ ρ.arc.symm :=
-    funext fun x => congrArg (fun y => σ ((D.arcs i).symm (ρ.arc.symm y)))
-      ((E.arcs (ρ.vertex i)).apply_symm_apply x)
+  refine diagonal_comm (ρ.term i).iso (D.arcs i) (D.arcs j) (E.arcs (ρ.vertex i))
+    (E.arcs (ρ.vertex j))
+    (ρ.left.source ∘ ρ.arc.symm) ρ.right.source ρ.right.source_surjective (D.weight i j)
+    (fun τ => (((ρ.sign (ρ.vertex i) * ρ.sign (ρ.vertex j) : ℤˣ) : ℤ) : R) *
+      E.weight (ρ.vertex i) (ρ.vertex j) τ) (D.d_entry i j) (fun σ τ h => ?_) (ρ.term_val i)
+    (ρ.term_val j) fun σ τ h => ρ.weight_vertex i j h
   rw [Cx.changeSigns_d]
-  refine Eq.trans ?_ (Vertical.units_smul_val _ _ _ _).symm
-  rw [D.d_entry i j σ τ h, E.d_entry _ _ _ _ (ρ.adm_arcAt h), hc, hc, ρ.weight_vertex,
-    Web.chi_congr ρ.arc.symm.surjective.injective_comp_right.eq_iff]
+  refine (Vertical.units_smul_val _ _ _ _).trans ?_
+  rw [E.d_entry _ _ _ _ h]
   ring
 
 /-- Reordering the crossings, as a recut of the cubes. -/
@@ -349,7 +518,8 @@ def recut : MovieTool.CubeRecut D.complex (E.complex.changeSigns ρ.sign) where
   degree := ρ.deg_vertex
   edge := ρ.edge
 
-/-- Diagrams which differ by the order of their crossings have isomorphic complexes. -/
+/-- Diagrams which differ by subdivision and the order of their crossings have isomorphic
+complexes. -/
 def iso : D.complex ≅ E.complex := ρ.recut.iso ≪≫ Cx.changeSignsIso _ _
 
 end Reordering
