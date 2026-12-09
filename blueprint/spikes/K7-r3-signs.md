@@ -96,6 +96,16 @@ factor is the local phase of the two active crossings.
 `placedComparison` writes the back matrix in the resolutions of the front diagram and gives the
 `FilteredComparison` of the move. The state and the degrees of the exterior crossings are parameters.
 
+## The RII maps
+
+The front bigon has a positive crossing followed by a negative one, and the back bigon is its mirror
+image. The sign of Lemma 3.11 (lines 586–601) is computed from `RII.Parallel.equiv` and its dual. The
+insertion is the transposed removal, with the sign `-1` at the two turnbacks (`inclusion_val`), because
+`edgeB` carries the Koszul sign and `edgeD` does not (`edgeD_gamma_val`). So the raw RII maps have
+the signs of Lemma 3.11, and the raw RIII maps have the phases above. `back_insertion` and
+`back_removal` in `R2Nested.lean` give the back maps as `signedEntrance` and `signedExit` of the
+front maps.
+
 ## Matching presentations of the actual cube
 
 `R3CoefficientMatching.lean` constructs the six subdivision cylinders
