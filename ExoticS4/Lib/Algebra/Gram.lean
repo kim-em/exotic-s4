@@ -23,8 +23,8 @@ This is the algebraic content of the two places paper X uses the Gram matrix:
 
 The notes cite `Matrix.traceForm` for this; Mathlib has `Algebra.traceForm` (the trace form of a
 commutative algebra) but no `Matrix.traceForm`, so the pairing is built directly here. Mathlib
-does supply the pieces: `Matrix.trace_mul_comm`, `Submodule.span_eq_top_of_card_eq_finrank`,
-`Matrix.linearIndependent_cols_of_det_ne_zero`, `Matrix.exists_mulVec_eq_zero_iff`.
+does supply the pieces: `Matrix.trace_mul_comm`, `LinearIndependent.span_eq_top_of_card_eq_finrank'`,
+`Matrix.linearIndependent_rows_of_det_ne_zero`, `Matrix.exists_mulVec_eq_zero_iff`.
 
 ## Statements
 
@@ -66,8 +66,6 @@ theorem gramMatrix_comm {m : ℕ} (X : Fin m → Matrix (Fin n) (Fin n) K) (a b 
   rw [Matrix.of_apply, Matrix.of_apply, trace_mul_comm]
 
 section Nondegenerate
-
-variable {R : Type*} [CommRing R]
 
 /-- Nondegeneracy of the trace pairing on `M_n(R)`, left side: if `tr (A * B) = 0` for every
 `B`, then `A = 0`. Proved by testing against the matrix units. -/
@@ -118,15 +116,12 @@ theorem linearIndependent_of_gramMatrix_det_ne_zero
     funext b
     simp only [Pi.zero_apply, Matrix.vecMul, dotProduct, gramMatrix, Matrix.of_apply]
     exact hsum b
-  have hdetG : (gramMatrix X).det ≠ 0 := hdet
   have hvv : v = 0 := by
     have h0 : v ᵥ* gramMatrix X = (0 : Fin m → K) ᵥ* gramMatrix X := by
       rw [hv0]; simp
-    have hinj : Function.Injective (fun w : Fin m → K => w ᵥ* gramMatrix X) := by
-      have hdd : (gramMatrix X).det ≠ 0 := hdet
-      have hrows : LinearIndependent K (gramMatrix X).row :=
-        Matrix.linearIndependent_rows_of_det_ne_zero (R := K) hdd
-      exact Matrix.vecMul_injective_iff.mpr hrows
+    have hinj : Function.Injective (fun w : Fin m → K => w ᵥ* gramMatrix X) :=
+      Matrix.vecMul_injective_iff.mpr
+        (Matrix.linearIndependent_rows_of_det_ne_zero (R := K) hdet)
     exact hinj h0
   exact congrFun hvv b
 
