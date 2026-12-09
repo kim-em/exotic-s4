@@ -14,7 +14,7 @@ alternating sides of the first strands.
 
 @[expose] public noncomputable section
 namespace ExoticS4.Gl2.Tangle.SweepAround
-open Equiv
+open Equiv Vertical
 variable {n : ℕ}
 
 /-- Split off the last strand. -/
@@ -59,5 +59,37 @@ theorem alternatingSides_eq (o : Bool) :
   refine Fin.lastCases ?_ (fun j => ?_) i
   · rw [Function.comp_apply, lastStrand_last]; rfl
   · rw [Function.comp_apply, lastStrand_castSucc]; rfl
+
+section Place
+variable {R : Type} [CommRing R] {P : Pigments R} {k : Type} [CommRing k] [Algebra k R]
+  [Invertible (2 : R)] {C B S : Type} [Fintype C] [DecidableEq C] [Fintype B] [DecidableEq B]
+  [Fintype S] [DecidableEq S]
+
+/-- A word which is the lift of a word beside parallel strands, with sides which split. -/
+def wordBesideOf (e : C ≃ B ⊕ S) (q : B → Bool) (t : S → Bool) {s : C → Bool}
+    {w : List (SweepLetter C)} (w' : List (SweepLetter B)) (hs : s = Sum.elim q t ∘ e)
+    (hw : w = w'.map (SweepLetter.lift e)) :
+    SweepIso (wordMatch (P := P) (k := k) s w) (besideMatch e (wordMatch q w')) (wordWeight s w)
+      (fun i => wordWeight q w' i.1) := by
+  subst hs hw
+  exact wordBeside e q t w'
+
+/-- The context of the rest of a closed word below its first letter. -/
+abbrev restContext (s : C → Bool) (x : SweepLetter C) : DiagramContext P k C Empty :=
+  .close .ofIsEmpty (.close (boundary s) (.reglue (sumComm C C) (.right x.front .hole)))
+
+/-- The front and back contexts of the rest of a closed word are matched. -/
+abbrev restMatch (s : C → Bool) (x : SweepLetter C) :
+    (restContext (P := P) (k := k) s x).Match (.close .ofIsEmpty (.close (boundary s)
+      (.reglue (sumComm C C) (.right x.back .hole)))) :=
+  .close _ (.close _ (.reglue _ (.right x.change .hole)))
+
+/-- Below the first letter of the closed sweep, the braid lies beside the last strand. -/
+def braidBeside (o : Bool) (x : SweepLetter (Fin (n + 2))) (β : List (Fin n × Bool)) :=
+  (wordBesideOf (P := P) (k := k) (lastStrand n) (fun i => o ^^ i.val.bodd)
+    (fun _ => o ^^ (n + 1).bodd) (braidLetters β) (alternatingSides_eq o)
+    (braidBefore_eq_lift β)).place (restMatch (alternatingSides o) x) fun i => x.weight i.1
+
+end Place
 
 end ExoticS4.Gl2.Tangle.SweepAround
