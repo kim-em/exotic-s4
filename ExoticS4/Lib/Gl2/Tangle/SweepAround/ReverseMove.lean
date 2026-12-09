@@ -132,7 +132,8 @@ theorem wordTranspose_entry {s r : Bool} (F : (signedWord (P := P) (k := k) true
   funext fun σ => funext fun τ => transpose_val _ _ F (mirror_index false s s r x)
     (mirror_index true r s s y) _ _ _ _ σ τ
 
-private theorem degree_index (w p q r : Bool) (x : SweepResolution) :
+/-- The external degree of a resolution in the common labels. -/
+theorem degree_index (w p q r : Bool) (x : SweepResolution) :
     (sweepExternalDegree w p q r ∘ (signedIndex (P := P) (k := k) w p q r).symm)
       (sweepResolutionIndex w p q r x) = sweepResolutionExternalGrade w p q r x :=
   congrArg (sweepExternalDegree w p q r) ((signedIndex w p q r).symm_apply_apply _)

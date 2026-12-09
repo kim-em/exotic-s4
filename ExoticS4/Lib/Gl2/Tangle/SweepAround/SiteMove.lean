@@ -27,7 +27,8 @@ def stacksIso {f g : Fin 3 ↪ Fin 3 ⊕ Fin 3} (h : f = g) (A₁ A₂ A₃ : Di
       (Diagram.compose (sumComm _ _) g (.compose (sumComm _ _) g A₁ A₂) A₃).complex :=
   eqToIso (by rw [h])
 
-private theorem stacksIso_sameEntries {f g : Fin 3 ↪ Fin 3 ⊕ Fin 3} (h : f = g)
+/-- Changing the outgoing ends to equal ones has the same entries at matched resolutions. -/
+theorem stacksIso_sameEntries {f g : Fin 3 ↪ Fin 3 ⊕ Fin 3} (h : f = g)
     {A₁ A₂ A₃ A₁' A₂' A₃' : Diagram P k (Fin 3)} (a₁ : A₁.Match A₁') (a₂ : A₂.Match A₂')
     (a₃ : A₃.Match A₃') :
     SameEntries (((((((a₁.tensor a₂).reglue (sumComm _ _)).close f).tensor a₃).reglue

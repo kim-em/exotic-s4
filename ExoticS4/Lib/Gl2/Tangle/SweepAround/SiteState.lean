@@ -87,7 +87,8 @@ theorem besideStackThree_preserves (e : C ≃ B ⊕ S) (q : B → Bool) (t : S �
     exact congrArg g (Prod.ext a (congrArg (fun x => x.2.1) b))
   exact h₁.comp (besideStack_preserves e q t (stack q A₁ A₂) A₃ g)
 
-private theorem stacksIso_preserves {f g : Fin 3 ↪ Fin 3 ⊕ Fin 3} (h : f = g)
+/-- Changing the outgoing ends to equal ones keeps the resolutions. -/
+theorem stacksIso_preserves {f g : Fin 3 ↪ Fin 3 ⊕ Fin 3} (h : f = g)
     (A₁ A₂ A₃ : Diagram P k (Fin 3)) {T : Type*}
     (l : (A₁.complex.X.ι × A₂.complex.X.ι) × A₃.complex.X.ι → T) :
     Preserves l l (stacksIso h A₁ A₂ A₃).hom.f := by
