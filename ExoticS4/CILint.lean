@@ -393,9 +393,12 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.LeeSplitSaddle
 import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Disk
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Exchange
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10MixedCuts
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Through
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Unit
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM10Word
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11MM12Symmetry
@@ -494,7 +497,9 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalDistant
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalInterchange
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalReindex
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalScalar
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalStack
+import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalTurn
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom

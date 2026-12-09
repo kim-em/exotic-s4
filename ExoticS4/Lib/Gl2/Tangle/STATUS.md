@@ -350,8 +350,15 @@ strands are a unit on both sides.
 diagrams change places, so the recut needs the Koszul sign, which `Movie/SignedRecut.lean`
 places on the resolutions. Diagrams on disjoint strands then commute
 (`Movie/VerticalDistant.lean`). `Movie/MM10Exchange.lean` applies this to the crossings on the
-first two and the last two of four strands. The recuts between the marked disk cuts and the
-stills, the composites, their coefficient and the Hom bound remain.
+first two and the last two of four strands.
+
+`Movie/MM10Disk.lean` places a three-strand box beside the fourth strand and splits it into
+four-strand crossings. A turned box reverses its layers (`Movie/VerticalTurn.lean`).
+`Movie/MM10Word.lean` composes the four R3 steps and the exchanges of each side, between
+the same two words, and compares the words with the placed stills. `Movie/MM10Unit.lean`
+cancels opposite crossings on four strands. By `Movie/VerticalScalar.lean` the two sides are
+homotopic up to a unique unit, when the coefficient ring embeds in the pigment ring. The value
+of the unit and the geometric comparison remain.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
