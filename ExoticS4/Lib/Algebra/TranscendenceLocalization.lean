@@ -38,16 +38,20 @@ namespace ExoticS4
 variable {k A : Type*} [Field k] [CommRing A] [Algebra k A]
 
 /-- With `hS : S ≤ nonZeroDivisors A`, the composite `k → A → Localization S` is injective,
-hence so is `k → Localization S` (they agree by the scalar tower). -/
-theorem injective_comp_algebraMap_localization {S : Submonoid A} [IsDomain A]
+hence so is `k → Localization S` (they agree by the scalar tower). Requires `A` to be
+nontrivial; no `IsDomain` hypothesis is needed.
+
+Paper: X l.8177-8180 (A.2 in PLAN.md). -/
+theorem injective_comp_algebraMap_localization {S : Submonoid A} [Nontrivial A]
     (hS : S ≤ nonZeroDivisors A) :
     Function.Injective ((algebraMap A (Localization S)) ∘ (algebraMap k A)) :=
   (IsLocalization.injective (M := S) (R := A) (S := Localization S) hS).comp
     (algebraMap k A).injective
 
 /-- A `k`-linearly independent family in `A` remains `k`-linearly independent in
-`Localization S` for `S` a submonoid of non-zero-divisors. -/
-theorem linearIndependent_map_localization {ι : Type*} {S : Submonoid A} [IsDomain A]
+`Localization S` for `S` a submonoid of non-zero-divisors. Requires `A` nontrivial; no
+`IsDomain` hypothesis is needed, only `S ≤ nonZeroDivisors A`, via `IsLocalization.injective`. -/
+theorem linearIndependent_map_localization {ι : Type*} {S : Submonoid A} [Nontrivial A]
     (hS : S ≤ nonZeroDivisors A) {v : ι → A}
     (hv : LinearIndependent k v) :
     LinearIndependent k (fun i => algebraMap A (Localization S) (v i)) := by
@@ -63,8 +67,10 @@ theorem linearIndependent_map_localization {ι : Type*} {S : Submonoid A} [IsDom
   exact hv.map' f (LinearMap.ker_eq_bot.mpr hinjf)
 
 /-- The powers of a `k`-transcendental element stay `k`-linearly independent in `Localization S`
-when `S` consists of non-zero-divisors. -/
-theorem linearIndependent_pow_of_transcendental_localization {S : Submonoid A} [IsDomain A]
+when `S` consists of non-zero-divisors. Paper: X l.8177-8180 (A.2 in PLAN.md); used for the
+localized chart ring in the proof of Theorem 1.2.
+Requires `A` nontrivial; no `IsDomain` hypothesis is needed. -/
+theorem linearIndependent_pow_of_transcendental_localization {S : Submonoid A} [Nontrivial A]
     (hS : S ≤ nonZeroDivisors A)
     (t : A) (ht : Transcendental k t) :
     LinearIndependent k (fun j : ℕ => (algebraMap A (Localization S) t) ^ j) := by
