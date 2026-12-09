@@ -601,6 +601,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.DotTransport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Filtration
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.LabelScale
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.MatchParity
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedR2
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedSign
@@ -609,6 +610,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.PairCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedComparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Clips
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R1Dots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R2Comparison
@@ -632,6 +634,10 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3SignedSupport
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.R3TransportedDifferential
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.RecutMatch
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseMove
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseSign
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.RowComparison
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAgreement
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAssembly
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Signs
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SiteComparison
@@ -641,6 +647,8 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.StateConjugation
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ThreeCrossings
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.TransposeSign
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.TurnThree
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.TurnedRow
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.WordMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
