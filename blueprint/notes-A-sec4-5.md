@@ -260,13 +260,13 @@ C3. **Abstract recognition lemma** (M 1789-1795): if two k-linear rigid symmetri
 C4. **Hochschild homology of a nonnegatively graded algebra with semisimple degree-zero part**: q = 0 part of HH is HH of the degree-zero part, concentrated in h = 0 (M 1761-1768). Prereqs: Mathlib Hochschild homology is thin; can be stated for the bar complex directly. M.
 
 C5. **2x2 matrix identities.**
- - tr(M) tr(M^{-1}) = tr(M)^2/det(M), invariant under scaling (4.2). S.
- - Cayley-Hamilton: M + d M^{-1} = tr(M); squared: M^2/d + d M^{-2} = (t - 2) (M 1939-1941). S. Mathlib has `Matrix.aeval_self_charpoly`.
- - Fricke: for A, B in SL_2 with traces A, B, C = tr(AB): tr[A,B] = A^2 + B^2 + C^2 - ABC - 2; a common eigenline forces tr[A,B] = 2 (M 1870-1872). S to M.
- - (t1+t2+t3-4)^2 - t1 t2 t3 = (S - 4 - ABC)(S - 4 + ABC) with t_i the squares, S = t1+t2+t3 (M 1873-1876). S. At t3 = 4 it equals (t1 - t2)^2 (M 1897). S.
- - Adjoint trace: tr Ad(M) = tr(M)tr(M^{-1}) - 1 (M 2086-2087). S.
- - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S.
- - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S.
+ - tr(M) tr(M^{-1}) = tr(M)^2/det(M), invariant under scaling (4.2). S. Done: `ExoticS4/Lib/Algebra/Fricke.lean:tr_adjugate_eq_tr_sq`, `tr_mul_inv_trace_eq_tr_sq_div_det` (#1622).
+ - Cayley-Hamilton: M + d M^{-1} = tr(M); squared: M^2/d + d M^{-2} = t^2/d - 2 (as matrices; the paper's `= t - 2` reads this with `d = t`-normalized conventions). (M 1939-1941). S. Done: `ExoticS4/Lib/Algebra/Trace.lean:inv_eq_det_inv_smul_trace_smul_sub`, `inv_mul_inv`, `det_smul_sq_add_det_smul_inv_sq` (verified numerically).
+ - Fricke: for A, B in SL_2 with traces A, B, C = tr(AB): tr[A,B] = A^2 + B^2 + C^2 - ABC - 2; a common eigenline forces tr[A,B] = 2 (M 1870-1872). S to M. Done: `Paper/Characters/Trace.lean:trace_commutator`; common-eigenline form is `Paper/Characters/Recovery.lean:trace_commutator_eq_two_of_reducible`.
+ - (t1+t2+t3-4)^2 - t1 t2 t3 = (S - 4 - ABC)(S - 4 + ABC) with t_i the squares, S = t1+t2+t3 (M 1873-1876). S. Done: `Lib/Algebra/Fricke.lean:discriminant_identity` (#1622). At t3 = 4 it equals (t1 - t2)^2 (M 1897). Done: `discriminant_identity_four`.
+ - Adjoint trace: tr Ad(M) = tr(M)tr(M^{-1}) - 1 (M 2086-2087). S. Done: `Lib/Algebra/Fricke.lean:trace_adjoint_fin_two` proves the gl_2 adjoint trace `tr M * tr (adjugate M)`; the sl_2 version is this minus the scalar summand (#1622).
+ - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S. Done: `Lib/Algebra/Fricke.lean:eigenvalue_quadratic`, `discriminant_of_normalized` (#1622).
+ - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S. Done: `Lib/Algebra/Fricke.lean:unipotent_test` (#1622).
 
 C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S (`ring`/`field_simp`).
 
@@ -280,7 +280,7 @@ C10. **Absolute irreducibility of the adjoint representation of SL_2 / PGL_2 in 
 
 C11. **Integrality**: the determinant-one trace ring is integral over its squared-trace subalgebra (each t_g is a root of X^2 - t_g^2), and the lying-over step (M 2099-2100, 2122-2126). S with Mathlib (`Algebra.IsIntegral`, lying over).
 
-C12. **Largest homogeneous ideal inside a prime is prime** (M 2145-2146). Mathlib: `Ideal.homogeneousCore`, `Ideal.IsPrime.homogeneousCore`. S. Note the grading here is by bidegree (Z^2) or a line in it; Mathlib's version needs a linearly ordered cancellative grading monoid, fine.
+C12. **Largest homogeneous ideal inside a prime is prime** (M 2145-2146). Mathlib: `Ideal.homogeneousCore`, `Ideal.IsPrime.homogeneousCore`. S. Done: `Lib/Algebra/HomogeneousCore.lean` (#1627): `Ideal.IsPrime.homogeneousCore` instantiated for the `ℤ` line grading and for the lexicographic `ℤ ×ₗ ℤ` bidegree grading; both satisfy Mathlib's `[LinearOrder] [IsOrderedCancelAddMonoid]` hypothesis.
 
 C13. **Pole-exclusion lemma (one center)** (M 2187-2209), stated purely: K an algebraically closed valued field with valuation ring O and residue field kbar; finitely many series A_j(s) = sum a_{j,l} s^l in O[[s]] with a_{j,d} reducing to p_j and a_{j,l} of positive valuation for l != d; let e = min v(a_{j,l})/(d - l) over l < d, a_{j,l} != 0. If the set is nonempty, then with v(b) = e the series A_j(bT)/b^d reduce to polynomials of degree <= d with leading coefficient p_j and some j has a nonzero lower coefficient. Hence if every reduced tuple (A_j(T)/T^d)_j is forced to be constant, then a_{j,l} = 0 for all l < d. M. Prereqs: Mathlib valuations, value group divisible for algebraically closed fields.
  The multi-center induction (M 2187-2219) is a longer version; OFF for one color.
@@ -289,7 +289,7 @@ C14. **Total residue lemma F:4.3** (F 2418-2441) and M's use (M 2169-2173). Pure
 
 C15. **Lemma F:5.1 skeleton**: support of a derived tensor product over a category with commutative symbol rings at objects. Homological algebra, L. Independent of topology.
 
-C16. **Locally nilpotent difference lemma** (F:5.3 core; M 2414-2416, 2649): if L - R is locally nilpotent on a module and L acts by scalar lambda on one side, R by mu, and lambda - mu is a unit, the module is zero. Also: sums and products of commuting locally nilpotent/unipotent operators. S. Mathlib has `IsNilpotent`, local nilpotency partially.
+C16. **Locally nilpotent difference lemma** (F:5.3 core; M 2414-2416, 2649): if L - R is locally nilpotent on a module and L acts by scalar lambda on one side, R by mu, and lambda - mu is a unit, the module is zero. Also: sums and products of commuting locally nilpotent/unipotent operators. S. Done: `Lib/Algebra/Toolkit.lean` (`locallyNilpotent_add` pre-existing; added `subsingleton_of_locallyNilpotent_sub_of_commute_smul`, `locallyNilpotent_mul_of_commute_left`, `locallyNilpotent_mul_of_commute_right`) (#1628). Mathlib has `IsNilpotent`, local nilpotency partially.
 
 C17. **Remark F:5.5** (F 3398-3416): S = A[d_j]/(d_j^2 - D_j), 2 and D_j units. Extension detects zero; sign invariants recover the original; invariant sums of orthogonal idempotents descend; a factorization of an identity over S yields one over A through a finite direct sum (extract the coefficient of 1). S to M.
 

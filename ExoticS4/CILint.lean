@@ -20,8 +20,10 @@ import ExoticS4.Lib.Algebra.ChebyshevCharacter
 import ExoticS4.Lib.Algebra.Commutator
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.Elimination
+import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
+import ExoticS4.Lib.Algebra.HomogeneousCore
 import ExoticS4.Lib.Algebra.Gram
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
 import ExoticS4.Lib.Algebra.HorizontalPoles
@@ -616,6 +618,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoParallel
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoReflect
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoStrictness
 import ExoticS4.Lib.Gl2.Tangle.Relations
@@ -630,6 +633,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.BigonRemoval
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomBigon
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomLevel
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomStep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSweep
