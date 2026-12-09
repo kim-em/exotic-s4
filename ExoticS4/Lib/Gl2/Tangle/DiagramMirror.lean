@@ -180,6 +180,11 @@ def Diagram.mirrorIso {C : Type} : (D : Diagram P k C) → (dualCx D.complex ≅
   | .reglue θ D => (Cx.map (FoamCat.reglue θ)).mapIso D.mirrorIso
   | .close f D => (dualClose f D.complex).iso ≪≫ (Cx.map (FoamCat.reindex f)).mapIso D.mirrorIso
 
+/-- The mirror image of a chain map, in the opposite direction. -/
+def Diagram.mirrorMap {D E : Diagram P k C} (φ : D.complex ⟶ E.complex) :
+    E.mirror.complex ⟶ D.mirror.complex :=
+  E.mirrorIso.inv ≫ Cx.dualHom dualFunctor φ ≫ D.mirrorIso.hom
+
 /-- The mirror image of a homotopy equivalence, in the same direction. -/
 def Diagram.mirrorEquiv {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.complex) :
     Cx.HEquiv D.mirror.complex E.mirror.complex :=

@@ -191,24 +191,24 @@ private theorem comp_column {E : Diagram P k C} {M N : Mat_ (FoamCat P k C)}
           by_contra fun h => hs ((f i j).property.supported _ _ h).2.1
         exact (congrArg (· * _) hz).trans ((zero_mul _).trans hz.symm)
 
-/-- The entries of the mirror image of an equivalence are those of its inverse, transposed. -/
-theorem mirrorEquiv_entry {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.complex)
+/-- The entries of the mirror image of a chain map are its entries, transposed. -/
+theorem mirrorMap_entry {D E : Diagram P k C} (φ : E.complex ⟶ D.complex)
     {i : D.complex.X.ι} {σ : D.smoothing.E → Bool} (hσ : D.IsState i σ) (j : E.complex.X.ι)
     (τ : E.smoothing.E → Bool) :
-    entry (mirrorEquiv e).hom.f (D.mirrorVertex i) (σ ∘ D.mirrorArc.symm) (E.mirrorVertex j)
-      (τ ∘ E.mirrorArc.symm) = entry e.inv.f j τ i σ := by
-  have hc : D.mirrorIso.hom ≫ (mirrorEquiv e).hom = dualChain e.inv ≫ E.mirrorIso.hom :=
+    entry (mirrorMap φ).f (D.mirrorVertex i) (σ ∘ D.mirrorArc.symm) (E.mirrorVertex j)
+      (τ ∘ E.mirrorArc.symm) = entry φ.f j τ i σ := by
+  have hc : D.mirrorIso.hom ≫ mirrorMap φ = dualChain φ ≫ E.mirrorIso.hom :=
     D.mirrorIso.hom_inv_id_assoc _
   have h := congrFun₂ (congrArg Subtype.val (congrFun₂ (congrArg Cx.Hom.f hc) i
     (E.mirrorVertex j))) (σ ∘ D.arcs i) ((τ ∘ E.mirrorArc.symm) ∘ E.mirror.arcs _)
-  have hl := comp_row D.mirrorIso.hom.f (mirrorEquiv e).hom.f i (σ ∘ D.arcs i) (D.mirrorVertex i)
+  have hl := comp_row D.mirrorIso.hom.f (mirrorMap φ).f i (σ ∘ D.arcs i) (D.mirrorVertex i)
     (σ ∘ D.mirrorArc.symm) (fun j' τ' => by
       rw [D.mirrorIso_val]
       refine Web.chi_congr ⟨fun g => ⟨g.2.1, ?_⟩, fun g => ⟨hσ, g.1, ?_⟩⟩
       · rw [← g.2.2, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
       · rw [g.2, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id])
     (E.mirrorVertex j) ((τ ∘ E.mirrorArc.symm) ∘ E.mirror.arcs _)
-  have hr := comp_column (dualChain e.inv).f E.mirrorIso.hom.f (E.mirrorVertex j)
+  have hr := comp_column (dualChain φ).f E.mirrorIso.hom.f (E.mirrorVertex j)
     ((τ ∘ E.mirrorArc.symm) ∘ E.mirror.arcs _) j τ (fun j' τ' => by
       rw [E.mirrorIso_val, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
       refine Web.chi_congr (and_congr_right fun _ => ⟨fun g => ⟨?_, g.2.symm⟩,
@@ -216,6 +216,14 @@ theorem mirrorEquiv_entry {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.compl
       exact (E.mirrorVertex.injective g.1).symm)
     i (σ ∘ D.arcs i)
   exact hl.symm.trans (h.trans hr)
+
+/-- The entries of the mirror image of an equivalence are those of its inverse, transposed. -/
+theorem mirrorEquiv_entry {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.complex)
+    {i : D.complex.X.ι} {σ : D.smoothing.E → Bool} (hσ : D.IsState i σ) (j : E.complex.X.ι)
+    (τ : E.smoothing.E → Bool) :
+    entry (mirrorEquiv e).hom.f (D.mirrorVertex i) (σ ∘ D.mirrorArc.symm) (E.mirrorVertex j)
+      (τ ∘ E.mirrorArc.symm) = entry e.inv.f j τ i σ :=
+  mirrorMap_entry e.inv hσ j τ
 
 end Diagram
 end ExoticS4.Gl2.Tangle

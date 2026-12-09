@@ -49,12 +49,12 @@ theorem mirrorWeb_arc {C : Type} : (D : Diagram P k C) → (i : D.complex.X.ι) 
   | .reglue _ D, i, x => D.mirrorWeb_arc i x
   | .close _ D, i, x => D.mirrorWeb_arc i x
 
-/-- The entries of the mirror image of an equivalence at matched resolutions are those of its
-inverse, transposed. -/
-theorem mirrorEquiv_match {C : Type} {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.complex)
+/-- The entries of the mirror image of a chain map at matched resolutions are its entries,
+transposed. -/
+theorem mirrorMap_match {C : Type} {D E : Diagram P k C} (φ : E.complex ⟶ D.complex)
     (i : D.complex.X.ι) (j : E.complex.X.ι) (σ τ) :
-    ((mirrorEquiv e).hom.f (D.mirrorMatch.index i) (E.mirrorMatch.index j)).val σ τ =
-      (e.inv.f j i).val (τ ∘ (E.mirrorMatch.web j).arc) (σ ∘ (D.mirrorMatch.web i).arc) := by
+    ((mirrorMap φ).f (D.mirrorMatch.index i) (E.mirrorMatch.index j)).val σ τ =
+      (φ.f j i).val (τ ∘ (E.mirrorMatch.web j).arc) (σ ∘ (D.mirrorMatch.web i).arc) := by
   have key {F : Diagram P k C} (l : F.complex.X.ι)
       (ρ : (F.mirror.complex.X.X (F.mirrorVertex l)).E → Bool) : ∃ υ : F.smoothing.E → Bool,
       υ ∘ F.arcs l = ρ ∘ (F.mirrorWeb l).arc ∧
@@ -66,20 +66,28 @@ theorem mirrorEquiv_match {C : Type} {D E : Diagram P k C} (e : Cx.HEquiv D.comp
   obtain ⟨σ', h₁, h₂⟩ := key i σ
   obtain ⟨τ', h₃, h₄⟩ := key j τ
   by_cases hσ : D.IsState i σ'
-  · have h := mirrorEquiv_entry e hσ j τ'
+  · have h := mirrorMap_entry φ hσ j τ'
     unfold entry at h
     rw [h₁, h₂, h₃, h₄] at h
     exact h
-  · have hz₁ : (e.inv.f j i).val (τ ∘ (E.mirrorWeb j).arc) (σ ∘ (D.mirrorWeb i).arc) = 0 :=
+  · have hz₁ : (φ.f j i).val (τ ∘ (E.mirrorWeb j).arc) (σ ∘ (D.mirrorWeb i).arc) = 0 :=
       by_contra fun h => hσ (by
         unfold IsState
         rw [h₁]
-        exact ((e.inv.f j i).property.supported _ _ h).2.1)
-    have hz₂ : ((mirrorEquiv e).hom.f (D.mirrorVertex i) (E.mirrorVertex j)).val σ τ = 0 :=
+        exact ((φ.f j i).property.supported _ _ h).2.1)
+    have hz₂ : ((mirrorMap φ).f (D.mirrorVertex i) (E.mirrorVertex j)).val σ τ = 0 :=
       by_contra fun h => hσ (by
         unfold IsState
         rw [h₁]
-        exact ((D.mirrorWeb i).adm σ).mpr (((mirrorEquiv e).hom.f _ _).property.supported _ _ h).1)
+        exact ((D.mirrorWeb i).adm σ).mpr (((mirrorMap φ).f _ _).property.supported _ _ h).1)
     exact hz₂.trans hz₁.symm
+
+/-- The entries of the mirror image of an equivalence at matched resolutions are those of its
+inverse, transposed. -/
+theorem mirrorEquiv_match {C : Type} {D E : Diagram P k C} (e : Cx.HEquiv D.complex E.complex)
+    (i : D.complex.X.ι) (j : E.complex.X.ι) (σ τ) :
+    ((mirrorEquiv e).hom.f (D.mirrorMatch.index i) (E.mirrorMatch.index j)).val σ τ =
+      (e.inv.f j i).val (τ ∘ (E.mirrorMatch.web j).arc) (σ ∘ (D.mirrorMatch.web i).arc) :=
+  mirrorMap_match e.inv i j σ τ
 
 end ExoticS4.Gl2.Tangle.Diagram
