@@ -177,7 +177,30 @@ No Lean file from that effort was committed; the merged upstream proof subsumes 
   turned out not to be needed for the final proof, which uses
   `maxSynthPendingDepth 1` + `TauCeti.RoundCircle`-style reasoning from `Riemannian/Sphere/Circle.lean`.
 
-## 2026-12-08 (later) — capping admission: hard blocker is the 1-manifold classification
+## 2026-12-09 — upstream discharged capping and neat collars; fork delta collapsing
+
+Upstream merged, while this log still claimed the capping admission was blocked:
+
+- PR #1358 (sqrt-of-2) proves `exists_cappedSurface_withPunctureBijection` via new
+  `ExoticS4/Lib/Topology/SurfaceCap.lean` (`exists_circle_connectedComponent`, `CapData.*`).
+  The blocker identified below (missing smooth classification of compact 1-manifolds) was
+  resolved upstream, including the 1-manifold parametrization. Our capping lemmas are obsolete.
+- `ExoticS4.exists_smoothCollar_comp_eq` (`ExoticS4/Lib/Topology/NeatCollar.lean`) discharges
+  the neat-collar input used by `exists_neatSurfaceCollars`, removing the private
+  `exists_ambientCollar_of_neat` admission that had been fork-only.
+- Upstream also supplies `ExoticS4.Lib.Topology.CriticalValueCrossings` and
+  `ExoticS4.NeatTube.exists_neatSurfaceTube_aux`, which the external file now uses directly.
+
+Consequences:
+- `ExoticS4/External/DiffTopSurfaceCapping.lean` now contains no `sorry`; it delegates to
+  `SurfaceCap.exists_capped`.
+- `ExoticS4/External/DiffTop.lean` delegates `exists_neatSurfaceCollars` to
+  `exists_smoothCollar_comp_eq`; the fork-only private admission is deleted.
+- This log's earlier "hard blocker" conclusions are stale and retained only for history.
+- Process lesson: check open PRs and merged-to-main before concluding an admission is blocked;
+  this session lost ~1 day of analysis to a stale assessment.
+
+[OBSOLETE — see 2026-12-09 correction above] ## 2026-12-08 (later) — capping admission: hard blocker is the 1-manifold classification
 
 Read `DiffTopSurfaceCapping.lean` end-to-end and the dependencies it would need.
 Findings, verified against the pinned checkout:
@@ -215,7 +238,7 @@ What was landed instead (builds clean, only the pre-existing `sorry` warning):
 Consequences for planning: `exists_cappedSurface` / `exists_cappedSurface_withPunctureBijection`
 stay admitted. `LeeSurfaceParity`'s `exists_cappedSurface` hypothesis remains an external input.
 
-## 2026-12-08 (later) — admission triage; nothing else is a bounded discharge
+[OBSOLETE — see 2026-12-09 correction above] ## 2026-12-08 (later) — admission triage; nothing else is a bounded discharge
 
 Re-checked every remaining `sorry` in `ExoticS4/External` plus the paper-side admissions:
 

@@ -283,10 +283,10 @@ def render(inventory, open_prs, revision, date):
         f"Audit of [`{revision[:12]}`](https://github.com/kim-em/exotic-s4/commit/{revision}) and open PRs on {date} UTC.", "",
         "| Standard differential topology input | Source and use | Status |",
         "| --- | --- | --- |",
-        "| [Relative rounding of a four-corner curve](../ExoticS4/External/DiffTopCurveRounding.lean) "
+        "| [Relative rounding of a four-corner curve](../ExoticS4/External/DiffTopCurveRounding.lean#L85) "
         "| [Wall, §2.6, construction after Proposition 2.6.4](https://www.math.auckland.ac.nz/~hekmati/Books/Wall.pdf#page=70). "
         "Smooth regular arcs, local coordinate crosses, and four disjoint neighborhoods are caller data for X 1619–1624. "
-        "| standard, to be discharged |",
+        "| proved |",
         "",
         "**UNOWNED proof statements.** " + (", ".join(sorted(unowned)) or "None in this snapshot") + ".", "",
         f"{file_link(locations[HEADLINE], short(HEADLINE))} has the kernel leaves {kernel}. Its direct `sorryAx` sites are {direct}.",
@@ -311,9 +311,9 @@ def render(inventory, open_prs, revision, date):
         "",
         "| Lean declaration | Paper lines | Numbered reference | Status |",
         "| --- | --- | --- | --- |",
-        "| [`exists_movingBlowupAtlas`](../ExoticS4/External/DiffTopBlowup.lean) | F 386–393, 397–398 | Melrose, [18.156 Lecture Notes, Proposition 11, pp. 22–23](https://math.mit.edu/~rbm/18.156Sp20/L156Sp20.pdf#page=22), on the disjoint graphs of the centres | standard, to be discharged |",
-        "| [`isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty`](../ExoticS4/External/DiffTopCurveCollar.lean) | F 319–324, 391–393 | Cerf, II §5, p. 331 Cor. 3 and p. 337 Prop. 9, applied to nonempty closed endpoint collars in [Kosanović–Teichner, Proposition 2.10 and §3](https://people.mpim-bonn.mpg.de/teichner/Math/ewExternalFiles/High-D.pdf#page=9) | standard, to be discharged |",
-        "| [`continuous_ambientTangentProlongation`](../ExoticS4/External/DiffTopTangent.lean) | F 391–398 | Schmeding, Definition 2.1 and Remark 2.2, and [Glöckner, Lemmas 7.2–7.3](https://doi.org/10.4153/CJM-2017-048-5) for the restriction to diffeomorphisms in boundary charts | standard, to be discharged |",
+        "| [`exists_movingBlowupAtlas`](../ExoticS4/External/DiffTopBlowup.lean) | F 386–393, 397–398 | Melrose, [18.156 Lecture Notes, Proposition 11, pp. 22–23](https://math.mit.edu/~rbm/18.156Sp20/L156Sp20.pdf#page=22), on the disjoint graphs of the centres | proved |",
+        "| [`isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty`](../ExoticS4/External/DiffTopCurveCollar.lean) | F 319–324, 391–393 | Cerf, II §5, p. 331 Cor. 3 and p. 337 Prop. 9, applied to nonempty closed endpoint collars in [Kosanović–Teichner, Proposition 2.10 and §3](https://people.mpim-bonn.mpg.de/teichner/Math/ewExternalFiles/High-D.pdf#page=9) | proved |",
+        "| [`continuous_ambientTangentProlongation`](../ExoticS4/External/DiffTopTangent.lean) | F 391–398 | Schmeding, Definition 2.1 and Remark 2.2, and [Glöckner, Lemmas 7.2–7.3](https://doi.org/10.4153/CJM-2017-048-5) for the restriction to diffeomorphisms in boundary charts | proved |",
         "",
         "## Section 3 external inputs",
         "",
@@ -346,21 +346,24 @@ def render(inventory, open_prs, revision, date):
         "| Lean declaration | Paper lines | Numbered reference | Consumer | Status |",
         "| --- | --- | --- | --- | --- |",
     ])
-    for decl, paper, reference, consumer in (
-        ("`hasSupportedBallSections_interior`", "F 315–324, 385–398",
-         "Cerf (1961), II §2.2.1, Théorème 5", "S3-04e/f positive exterior"),
-        ("`hasSupportedLinearSections_interior`", "F 387–398",
-         "Cerf (1961), II §3.4.3, Théorème 6′", "S3-04e/f direction-sphere model"),
-        ("`isWeakHomotopyEquivalence_positiveInputJet`", "F 385–398",
-         "Cerf (1961), II §5.1.5, Proposition 8 and corollary, and Lucas, Lemma 2.4", "S3-04d/f base comparison"),
-        ("`exists_neatSurfaceCollars`", "F 589–598, 1294–1306",
-         "Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2)", "GM.2 slab collars and S3-09 sheet boundary"),
-        ("`exists_neatSurfaceTube`", "F 589–598",
-         "Hirsch, Ch. 4 Theorem 6.3", "GM.2 and S3-01 continued surface charts"),
-        ("`exists_morseCriticalValueCrossings`", "F 587–601",
-         "Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1", "Scalar heights in S3-01d"),
+    for decl, paper, reference, consumer, status in (
+        ("[`hasSupportedBallSections_interior`](../ExoticS4/External/DiffTop.lean)", "F 315–324, 385–398",
+         "Cerf (1961), II §2.2.1, Théorème 5", "S3-04e/f positive exterior",
+         "proved"),
+        ("[`hasSupportedLinearSections_interior`](../ExoticS4/External/DiffTop.lean)", "F 387–398",
+         "Cerf (1961), II §3.4.3, Théorème 6′", "S3-04e/f direction-sphere model",
+         "proved"),
+        ("[`isWeakHomotopyEquivalence_positiveInputJet`](../ExoticS4/External/DiffTop.lean)", "F 385–398",
+         "Cerf (1961), II §5.1.5, Proposition 8 and corollary, and Lucas, Lemma 2.4", "S3-04d/f base comparison", "proved"),
+        ("[`exists_neatSurfaceCollars`](../ExoticS4/External/DiffTop.lean)", "F 589–598, 1294–1306",
+         "Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2)", "GM.2 slab collars and S3-09 sheet boundary",
+         "proved"),
+        ("[`exists_neatSurfaceTube`](../ExoticS4/External/DiffTop.lean)", "F 589–598",
+         "Hirsch, Ch. 4 Theorem 6.3", "GM.2 and S3-01 continued surface charts", "proved"),
+        ("[`exists_morseCriticalValueCrossings`](../ExoticS4/External/DiffTop.lean)", "F 587–601",
+         "Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1", "Scalar heights in S3-01d", "proved"),
     ):
-        lines.append(f"| {decl} | {paper} | {reference} | {consumer} | standard, to be discharged |")
+        lines.append(f"| {decl} | {paper} | {reference} | {consumer} | {status} |")
     lines.extend([
         "",
         "Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).",
@@ -369,9 +372,9 @@ def render(inventory, open_prs, revision, date):
         "",
         "| Declaration | Textbook statement | Paper caller | Status |",
         "| --- | --- | --- | --- |",
-        "| [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L27) "
+        "| [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L28) "
         "| J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle "
-        "| F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | standard, to be discharged |",
+        "| F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | proved |",
         "",
     ])
     return "\n".join(lines)

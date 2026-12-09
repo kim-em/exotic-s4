@@ -8,7 +8,7 @@ public import TauCeti.CategoryTheory.DG.Twisted.QuasiEquivalence
 /-!
 # Perverse dg Homs with internal translates
 
-The finite envelope in X 4316–4329 uses perverse cochain degree and retains the
+The finite twisted-complex hull in X 4316–4329 uses perverse cochain degree and retains the
 internal shifts as objects. The original differential has the sign of the
 homological degree in its Leibniz rule (F 205–217). On the Hom from internal
 translate i to translate j, take original quantum degree i−j and perverse

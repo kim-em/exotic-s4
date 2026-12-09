@@ -184,4 +184,15 @@ theorem mem_orientCircles_empty (a b : Matching m) (i : Fin (2 * m)) :
   rw [mem_orientCircles, Down]
   simp
 
+theorem circle_eq_pairOrbit (a b : Matching m) (i : Fin (2 * m)) :
+    circle a b i = pairOrbit a.σ b.σ i := by
+  unfold circle
+  rfl
+
+theorem down_iff (a b : Matching m) (d : Finset (Circle a b)) (i : Fin (2 * m)) :
+    Down a b d i ↔
+      (Even i.val ↔ (Even (leftmost a b (circle a b i)).val ↔ circle a b i ∉ d)) := by
+  unfold Down
+  rfl
+
 end ExoticS4.Gl2.BrundanStroppel

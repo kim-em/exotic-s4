@@ -51,7 +51,11 @@ colimits, from sums of representable presheaves ... shifted up in `δ` by nonneg
 
 * `filtration`: the filtration by bar length of the counit resolution, and inside each layer
   the filtration by cells, after tensoring with a test module (X l.6845-6847: "Evaluation at
-  `b` respects its endomorphism action, so this gives a filtration by modules").
+  `b` respects its endomorphism action, so this gives a filtration by modules"). The filtration
+  is one of modules, so it is asked for every right module `T`, with no bound on `T`: the
+  regular right module then gives the untested filtration
+  (`CellResolution.cohGE_obj` in `PageEstimate/RegularModule.lean`), and a residue field
+  gives the fibre (`CellResolution.cohGE_tensor`).
 * `retract`: each cell is a summand of a test module shifted up in `δ` by `shift p n ≥ 0`
   (X l.6847-6851). Recorded on cohomology after tensoring: an injection that lowers the degree
   `δ` by the shift.
@@ -65,7 +69,7 @@ structure CellResolution {C : DGCat k} {ι : Type} (test : ι → C.LeftModule)
   label : ℕ → ℕ → ι
   /-- The shift of a cell, up in `δ`. -/
   shift : ℕ → ℕ → ℕ
-  filtration : ∀ T : C.RightModule, T.CohGE 0 →
+  filtration : ∀ T : C.RightModule,
     GComplex.DoubleFiltered (DGCat.barTensor T V) (fun p n => DGCat.barTensor T (cell p n))
   retract : ∀ (p n : ℕ) (T : C.RightModule),
     ∃ r : (DGCat.barTensor T (cell p n)).H →ₗ[k] (DGCat.barTensor T (test (label p n))).H,
@@ -73,21 +77,31 @@ structure CellResolution {C : DGCat k} {ι : Type} (test : ι → C.LeftModule)
         r x ∈ (DGCat.barTensor T (test (label p n))).Hδ (d - shift p n)
 
 omit [CharZero k] in
+/-- **Lemma 11.2 on one test module** (node IV.2; X l.6866-6868). If the Homs (11.3) tensored
+with a right module `T` have no cohomology in negative `δ`, neither has the resolved module
+tensored with `T`: "the layers of both filtrations therefore have nonnegative cohomology. The
+bound passes to each finite skeleton and then to their filtered colimit." Only the one module
+`T` is tested, and nothing is asked of it. -/
+theorem CellResolution.cohGE_tensor {C : DGCat k} {ι : Type} {test : ι → C.LeftModule}
+    {V : C.LeftModule} (R : CellResolution test V) (T : C.RightModule)
+    (h : ∀ l, (DGCat.barTensor T (test l)).CohGE 0) : (DGCat.barTensor T V).CohGE 0 := by
+  refine (R.filtration T).cohGE fun p n m hm => ?_
+  rw [eq_bot_iff]
+  intro ξ hξ
+  obtain ⟨r, hr, hdeg⟩ := R.retract p n T
+  have h1 := hdeg m ξ hξ
+  rw [h (R.label p n) (m - R.shift p n) (by omega), Submodule.mem_bot] at h1
+  rw [Submodule.mem_bot]
+  exact hr (h1.trans (map_zero r).symm)
+
+omit [CharZero k] in
 /-- **Lemma 11.2, the estimate** (node IV.2; X l.6866-6868): "After tensoring with any
 nonnegative right test module, the layers of both filtrations therefore have nonnegative
 cohomology. The bound passes to each finite skeleton and then to their filtered colimit." -/
 theorem CellResolution.hasRelativeBound {C : DGCat k} {ι : Type} {test : ι → C.LeftModule}
     {V : C.LeftModule} (R : CellResolution test V) (h : ∀ l, (test l).HasRelativeBound 0) :
-    V.HasRelativeBound 0 := by
-  intro T hT
-  refine (R.filtration T hT).cohGE fun p n m hm => ?_
-  rw [eq_bot_iff]
-  intro ξ hξ
-  obtain ⟨r, hr, hdeg⟩ := R.retract p n T
-  have h1 := hdeg m ξ hξ
-  rw [h (R.label p n) T hT (m - R.shift p n) (by omega), Submodule.mem_bot] at h1
-  rw [Submodule.mem_bot]
-  exact hr (h1.trans (map_zero r).symm)
+    V.HasRelativeBound 0 :=
+  fun T hT => R.cohGE_tensor T fun l => h l T hT
 
 /-- The two b-slots on polygon 2 incident to seam 1 (X l.583–591, l.2820–2827). -/
 def incidentSlots : Fin 2 → Fin 11 := ![slotOneFour, 5]

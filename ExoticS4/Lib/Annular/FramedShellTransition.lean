@@ -94,7 +94,7 @@ theorem zoom_comp [CompleteSpace F] [CompleteSpace G] {f : E → F} {g : F → G
     simp [smul_zoom (hg.comp hf), smul_zoom hg, smul_zoom hf]
 
 /-- A nonlinear child chart in a nonlinear parent. The staged and one-step
-readings agree when the parent collapses, the child collapses, or both do
+evaluations agree when the parent collapses, the child collapses, or both do
 (F l.321–324, 386–398). -/
 theorem zoom_graft [CompleteSpace F] [CompleteSpace G] {f : F → G} {g : E → F}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : F) (y v : E) (s t : ℝ) :

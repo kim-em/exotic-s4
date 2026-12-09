@@ -75,7 +75,7 @@ theorem evenShiftEnvelope_negative (a b : C.Obj) (bound : (C.Hom a b).CohGE 0)
   (C.evenShiftEnvelope_Hom a b i j n).trans ((GComplex.cohGE_iff.mp bound) _ _ (by omega))
 
 /-- The unshifted boundary concentration of Proposition 7.2 separates
-distinct grading characters on the actual objects of the shift envelope. -/
+distinct grading characters on the objects of the shift closure. -/
 theorem evenShiftEnvelope_orthogonal (a b : C.Obj)
     (boundary : ∀ h q : ℤ, h + q = 0 → q ≠ 0 → (C.Hom a b).Hdeg h q = ⊥)
     {i j : ℤ} (hne : i ≠ j) : (C.evenShiftEnvelope.Hom (a, i) (b, j)).Hdeg 0 0 = ⊥ :=

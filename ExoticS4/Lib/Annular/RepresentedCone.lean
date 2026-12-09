@@ -83,7 +83,7 @@ theorem projY_inclX : C.compL S K Y B.projY B.inclX = 0 := by
   simpa [← C.compL_assoc, B.projY_inclY, C.compL_assoc S S K Y,
     C.compL_assoc S K S K, B.projX_inclX, C.id_compL, C.compL_id] using eqn
 
-/-- The underlying inverse reads the two projections of the geometric cone. -/
+/-- The underlying inverse recovers the two projections of the geometric cone. -/
 theorem assemble_bijective (a : C.Obj) : Function.Bijective (B.assemble.app a).f :=
   let inv := fun z => (C.compL a K S B.projX z, C.compL a K Y B.projY z)
   have left : Function.LeftInverse inv (B.assemble.app a).f := fun ⟨x, y⟩ => by

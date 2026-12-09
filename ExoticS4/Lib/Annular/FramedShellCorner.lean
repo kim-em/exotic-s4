@@ -46,7 +46,7 @@ theorem two_firstNormalZ (A : Shell) {s : ℝ} (hs : s ≠ 0) (k w : ℝ) :
       Real.sin (k * A.angle w) := by
   simp [two, productParent, shrink, graft, framedPoint, hs]
 
-/-- A continuous world-frame reading on the collapsed region would have to
+/-- A continuous world-frame lift on the collapsed region would have to
 take every ray's value at its common tip. Two different vertical components
 therefore obstruct extension even with one fixed remaining shrink
 (F l.386–398, 427–430). -/
@@ -116,7 +116,7 @@ theorem interiorTwist_angle_zero {w : ℝ} (hw : 1 / 16 ≤ dist w (3 / 4)) :
   simp [interiorTwist, profileBump.zero_of_le_dist hw]
 
 /-- The diagonal collapse with unchanged graft has no continuous world
-reading even of the vertical component of the first normal on the swept
+lift even of the vertical component of the first normal on the swept
 closed shell interval (F l.386–398, 427–430). -/
 theorem interiorTwist_no_extension :
     ¬ ∃ F : ℝ × ℝ → ℝ, ContinuousOn F (sweptInterval (Icc (1 / 2) 1)) ∧

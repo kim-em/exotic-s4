@@ -8,7 +8,7 @@ public import ExoticS4.Lib.Gl2.Tangle.Subdivision
 # Two-piece annular closure
 
 For the cyclic seam in X l.1752–1759 and 3982–3993, two planar pieces meet in two
-banks. The pairing joins both banks using the same arc convention as `PlanarStack`.
+boundary sides. The pairing joins both sides using the same arc convention as `PlanarStack`.
 The resulting permutation records which arcs continue through the seam. The signed
 crossing counts additionally remember the annular direction before applying any
 closed planar foam evaluation.
@@ -23,7 +23,7 @@ open scoped Web
 
 variable {A B E F : Type}
 
-/-- Match the two copies of each bank in `(A ⊕ B) ⊕ (B ⊕ A)`. -/
+/-- Match the two copies of each boundary side in `(A ⊕ B) ⊕ (B ⊕ A)`. -/
 def banks : Equiv.Perm ((A ⊕ B) ⊕ (B ⊕ A)) where
   toFun
     | .inl (.inl a) => .inr (.inr a)
@@ -40,7 +40,7 @@ def banks : Equiv.Perm ((A ⊕ B) ⊕ (B ⊕ A)) where
   right_inv := fun x => match x with
     | .inl (.inl _) | .inl (.inr _) | .inr (.inl _) | .inr (.inr _) => rfl
 
-/-- Sew the two pieces crosswise at both banks. -/
+/-- Sew the two pieces crosswise at both boundary sides. -/
 def web (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) : Web Empty (E ⊕ F) :=
   ((X.tensor Y).reglue banks).reindex (SeamedWeb.closeEmbedding _)
 
@@ -78,7 +78,7 @@ def web (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) : Web Empty (E ⊕ F) :=
     | .inr b => hy ⟨b, Sum.inr.inj hc⟩
   exact (X.tensor Y).reglue_next_of_notMem banks h
 
-/-- Moving the marked cut to the opposite bank exchanges the two planar pieces. -/
+/-- Moving the marked cut to the opposite boundary side exchanges the two planar pieces. -/
 theorem web_rotate (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) :
     (web X Y).relabel (Equiv.sumComm E F) = web Y X := by
   apply Web.ext
@@ -105,7 +105,7 @@ theorem next_rotate (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) (p : E ⊕ F) :
 def closeWeb (W : Web (A ⊕ A) E) : Web Empty E :=
   (W.reglue (sumComm A A)).reindex (SeamedWeb.closeEmbedding _)
 
-/-- Closing the remaining seam after stacking gives the simultaneous two-bank closure. -/
+/-- Closing the remaining seam after stacking gives the simultaneous two-sided closure. -/
 theorem closeWeb_stack (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) :
     closeWeb (PlanarStack.web X Y) = web X Y := by
   apply Web.ext
@@ -151,21 +151,21 @@ theorem closeWeb_stack (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) :
 
 section Crossing
 
-/-- The crossing at the first bank, oriented in the order `X` then `Y`. -/
+/-- The crossing at the first boundary side, oriented in the order `X` then `Y`. -/
 def crossingA (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) : E ⊕ F → ℤ := by
   classical
   exact fun
     | .inl x => if ∃ a, X.out (.inl a) = x then -1 else 0
     | .inr y => if ∃ a, Y.out (.inr a) = y then 1 else 0
 
-/-- The crossing at the opposite bank, with the same orientation of the annulus. -/
+/-- The crossing at the opposite boundary side, with the same orientation of the annulus. -/
 def crossingB (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) : E ⊕ F → ℤ := by
   classical
   exact fun
     | .inl x => if ∃ b, X.out (.inr b) = x then 1 else 0
     | .inr y => if ∃ b, Y.out (.inl b) = y then -1 else 0
 
-/-- The crossing at the second bank becomes the first crossing after recutting. -/
+/-- The crossing at the second boundary side becomes the first crossing after recutting. -/
 theorem crossing_rotate (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) (p : E ⊕ F) :
     crossingA Y X (sumComm E F p) = crossingB X Y p :=
   match p with
@@ -209,7 +209,7 @@ theorem crossingSum_sub (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) (n : ℕ) (p
     simp only [crossingSum, Function.iterate_succ_apply]
     linarith [crossing_sub X Y p, ih ((web X Y).next p)]
 
-/-- The signed crossings at the opposite bank agree with those in the rotated presentation. -/
+/-- The signed crossings at the opposite side agree with those in the rotated presentation. -/
 theorem crossingSum_rotate (X : Web (A ⊕ B) E) (Y : Web (B ⊕ A) F) (n : ℕ) (p : E ⊕ F) :
     crossingSum (web Y X).next (crossingA Y X) n (sumComm E F p) =
       crossingSum (web X Y).next (crossingB X Y) n p := by
@@ -247,7 +247,7 @@ variable {R k : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible (2 : R
 abbrev closeSeam : FoamCat P k (A ⊕ A) ⥤ FoamCat P k Empty :=
   FoamCat.reglue (sumComm A A) ⋙ FoamCat.reindex (SeamedWeb.closeEmbedding _)
 
-/-- Close both banks by the actual planar foam functors. -/
+/-- Close both boundary sides by the planar foam functors. -/
 abbrev glue : FoamCat P k ((A ⊕ B) ⊕ (B ⊕ A)) ⥤ FoamCat P k Empty :=
   FoamCat.reglue banks ⋙ FoamCat.reindex (SeamedWeb.closeEmbedding _)
 
@@ -255,7 +255,7 @@ abbrev glue : FoamCat P k ((A ⊕ B) ⊕ (B ⊕ A)) ⥤ FoamCat P k Empty :=
 abbrev obj (X : FoamCat P k (A ⊕ B)) (Y : FoamCat P k (B ⊕ A)) : FoamCat P k Empty :=
   ⟨X.E ⊕ Y.E, web X.web Y.web, X.shift + Y.shift⟩
 
-/-- Close two planar foam morphisms along both banks. -/
+/-- Close two planar foam morphisms along both boundary sides. -/
 def map {X X' : FoamCat P k (A ⊕ B)} {Y Y' : FoamCat P k (B ⊕ A)}
     (f : X ⟶ X') (g : Y ⟶ Y') : obj X Y ⟶ obj X' Y' :=
   glue.map (FoamCat.tensorHom f g)
@@ -296,7 +296,7 @@ theorem map_val_apply {X X' : FoamCat P k (A ⊕ B)} {Y Y' : FoamCat P k (B ⊕ 
   change ((web X.web Y.web).proj ⬝ Web.tmul f.val g.val) σ τ = _
   rw [Web.proj, Matrix.diagonal_mul, Web.tmul_apply]
 
-/-- Closing a planar stack gives the same matrix as closing both banks simultaneously. -/
+/-- Closing a planar stack gives the same matrix as closing both sides simultaneously. -/
 theorem closeSeam_map_stack {X X' : FoamCat P k (A ⊕ B)} {Y Y' : FoamCat P k (B ⊕ A)}
     (f : X ⟶ X') (g : Y ⟶ Y') (σ : X.E ⊕ Y.E → Bool) (τ : X'.E ⊕ Y'.E → Bool) :
     (closeSeam.map (PlanarStack.map f g)).val σ τ = (map f g).val σ τ := by
@@ -357,7 +357,7 @@ theorem rotate_natural {X X' : FoamCat P k (A ⊕ B)} {Y Y' : FoamCat P k (B ⊕
   · have hs := (map f g).property.supported σ (τ ∘ sumComm X'.E Y'.E) hz
     rw [Web.chi_pos hs.1, Web.chi_pos hs.2.1, one_mul, mul_one]
 
-/-- Moving across the two banks in succession gives the inverse cylinder. -/
+/-- Moving across the two boundary sides in succession gives the inverse cylinder. -/
 theorem rotate_hom_reverse (X : FoamCat P k (A ⊕ B)) (Y : FoamCat P k (B ⊕ A)) :
     (rotate Y X).hom = (rotate X Y).inv := by
   apply FoamCat.hom_ext

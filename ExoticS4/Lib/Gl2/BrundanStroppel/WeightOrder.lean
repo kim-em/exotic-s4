@@ -23,6 +23,10 @@ namespace Weight
 /-- The sum of the down positions is strictly monotone for a directed Bruhat swap. -/
 def rank (w : Weight m) : ℕ := ∑ i ∈ w.val, i.val
 
+theorem rank_eq (w : Weight m) : w.rank = ∑ i ∈ w.val, i.val := by
+  unfold rank
+  rfl
+
 end Weight
 
 namespace CupDiagram

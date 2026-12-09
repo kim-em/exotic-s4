@@ -8,7 +8,7 @@ import TauCeti.Analysis.Calculus.InverseFunctionTheorem.Parametric
 import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# Local simultaneous affine input germs with fixed physical banks
+# Local simultaneous affine input germs with fixed boundary faces
 
 At F 387–398 nearby framed centres must be moved inside their chambers.
 A spatial bump at every labelled centre realizes both its displacement and
@@ -149,7 +149,7 @@ variable {U : Set E} {coordinates : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 
 
 local notation "Centers" => LinearInputConfiguration n U coordinates ambient
 
-/-- Read the displacement and the relative linear frame directly from two
+/-- Extract the displacement and the relative linear frame directly from two
 framed configurations, using the original input label (F 387–390). -/
 def change (b z : Centers) : Changes n := fun i ↦
   ((z.val i).proj - (b.val i).proj, (inputFrame i z : E →L[ℝ] E).comp

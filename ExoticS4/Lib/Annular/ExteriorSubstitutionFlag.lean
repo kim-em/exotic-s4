@@ -7,7 +7,7 @@ public import Mathlib.Algebra.Homology.HomotopyCofiber
 
 F 354–368. The smaller disks can be inserted into a common aperture. For
 this part of the exterior diagram the two coefficient complexes need not
-be equivalent. In the one-arrow simplicial replacement the two readings
+be equivalent. In the one-arrow simplicial replacement the two evaluations
 and their specified homotopy determine a map to an independent complex.
 -/
 
@@ -29,14 +29,14 @@ abbrev flag := homotopyCofiber (boundary fold)
 
 variable (a : A ⟶ F) (b : B ⟶ F) (H : Homotopy a (fold ≫ b))
 
-/-- Read the two charts in the supplied target and read their edge by the
+/-- Evaluate the two models in the supplied target and their edge by the
 specified homotopy on every parameter chain (F 354–368, 498–505). -/
 def realize : flag fold ⟶ F :=
   homotopyCofiber.desc _ (biprod.desc a b)
     ((Homotopy.ofEq (by simp only [boundary, biprod.lift_desc, Category.id_comp,
       Preadditive.neg_comp, sub_eq_add_neg])).trans (Homotopy.equivSubZero H))
 
-/-- The two chart inclusions retain the two independent vertex readings
+/-- The two inclusions retain the two independent vertex evaluations
 (F 354–368). -/
 theorem vertices :
     (biprod.inl ≫ homotopyCofiber.inr (boundary fold)) ≫ realize fold a b H = a ∧
@@ -53,7 +53,7 @@ theorem edge (i : ℕ) :
     Pi.zero_apply, zero_add]
   rfl
 
-/-- If the folded collision vanishes, its original split reading has the
+/-- If the folded collision vanishes, its original split evaluation has the
 edge as primitive after evaluation. The singular differential of the input
 is part of this homotopy (F 354–368, 498–505). -/
 def collision {Z : ChainComplex V ℕ} (z : Z ⟶ A) (hz : z ≫ fold = 0) :

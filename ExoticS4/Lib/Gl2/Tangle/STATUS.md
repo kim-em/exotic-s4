@@ -10,8 +10,78 @@ The shared movie infrastructure is implemented without `sorry` in `Movie/Basic.l
 local Hom spanning/coefficient contracts, and the implication from two coefficient-one checks
 to honest homotopy. `Movie/Reidemeister.lean` supplies concrete R1 events and both strand-side
 round trips. Both R2 alignments have explicit events. The parallel case has an exact
-matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
-events and complete Carter–Saito certificates remain open.
+matching-side round trip and a bigon-side homotopy, both extended through exteriors.
+All six compatible signed braid R3s now have shared events.
+Complete Carter–Saito certificates remain open.
+
+## Both time directions of the displayed signed MM7 comparison (c3h)
+
+`Movie/MM7Certificate.lean` assembles the existing elementary maps and finite
+recut cylinders into `MM7.rawEquiv`. Its expanded inverse retains the last
+cylinder, the actual antiparallel R2 inclusion, the nested-curl cylinder,
+the inner R1 projection, the returning-arc cylinder and the outer R1
+projection, in that order. The two unnormalized maps both equal minus the
+identity on the actual shifted strand complex.
+
+The computed red completion of `Spikes/MM7CompletedCup.lean` gives the
+opposite inner cup. `MM7.signedEquiv` agrees with that full forward map;
+both its forward and reverse maps equal positive identity. The existing
+integral strand Hom line gives coordinates −1 in both unnormalized directions
+and +1 in both completed directions. Every presented exterior and common
+quantum shift preserves the completed comparisons.
+
+This is the specified red completion and its reversed elementary maps.
+Identifying other oriented templates, the general signed evaluator, the
+MM6/MM8/MM10 cut comparisons, sweep-around, and the remaining ClosedDiskMovies
+constructions are still open. No new admission or paper discrepancy is
+introduced (F l.1272–1283; Bar-Natan Figure 12, l.1698–1725, 1860–1871).
+
+## Undeformed integral matching bend (c3g)
+
+`ClosedCup.lean` constructs the simultaneous cup on every finite set of arcs,
+with row `P.lam 1` and degree minus the number of arcs. Closing any generated
+matching foam and composing with this cup gives its normalized diagonal.
+Closed-state preservation proves the inverse belongs to the original integral
+homogeneous lattice. `bendFoamEquiv` therefore supplies both directions before
+specialization, without a field or transcendence assumption.
+
+`ReducedBend.lean` proves exact preservation and reflection of the homogeneous
+T relation, including its degree-four source. `reducedBendHomEquiv` identifies
+the actual reduced matching Hom with the actual reduced vacuum-to-rounded Hom,
+with quantum shift `−|E|`. `MatchingBendHomology.lean` assembles all quantum degrees, proves the exact
+inclusion labels, and constructs a bijective bigraded chain map. Its inverse
+identifies every homogeneous homology part. Composing with `homInv` gives the
+existing arc Hom, rather than introducing another disk model.
+
+`ArcBend.lean` supplies `Gl2DiskTheory.arcBendToDiagram` and its exact grading
+formula on the constructed `Gl2DiskTheory.arc`. `FunctorialGl2Theory.ofArcBend`
+and `ofArcBend_grade` apply them to the signed movie extension; the constructed
+rounding shift is `−m` on `Matching m`. Their remaining premise identifies the
+chosen rounded-link diagram with the flat relative matching. No geometric
+realization or signed movie comparison is asserted by this adapter.
+No new admission or paper discrepancy is introduced; the reference is F
+lines 1198–1200, 1201–1211 and 1229–1231.
+
+## Normalized nullary and one-input disk movies (c3g)
+
+`Lib/Gluing/SmallDiskMovies.lean` converts the actual ordered substitution of
+`NullaryShell.exists_nullary_shell` into the `ClosedDiskMovies.presents` relation.
+For a nullary filling already in the unit ball, `nullaryExterior` and
+`nullaryExterior_presents` construct the exterior and recover the original
+input-tagged filling by a compactly supported ambient isotopy. The inverse
+motion retains the ball charts and the full ordered normal germ.
+
+`nullaryInputs`, `nullaryInner`, `nullaryOrder`, `nullaryStates`,
+`nullary_empty_states` and `nullaryStates_grade` supply the nullary split data
+and vacuum normalization. `oneInputInner`, its unit-ball, label and link laws,
+`oneInputOrder`, `oneInputStates` and `oneInputStates_grade` supply the one-input
+split data, preserving the sole label with coefficient +1.
+
+The nullary exterior requires unit-ball normalization; the vacuum state
+requires the chosen empty diagram to be the foam vacuum. General filling
+normalization and the one-input exterior/collar insertion remain unconstructed.
+No complete `ClosedDiskMovies` instance or C3 witness is asserted. No new
+admission or discrepancy is introduced (MWW l.1045–1076; F l.1294–1302).
 
 ## Matching category and dg comparison completed (k1d, #357)
 
@@ -212,6 +282,94 @@ the proposed API, not a contradiction in F l.1272–1283, which invokes the
 signed functor on mirrored movies without asserting that naive equality.
 No discrepancy with those paper lines was found. The integral strand/matching
 Hom bounds, geometric realization, and ETW event normalization remain open.
+
+## Finite recuts of the common MM6 source (c3h)
+
+`Movie/MM6SourceRecut.lean` compares the two parenthesizations of the actual
+four-crossing source `1+ 2- 1- 2-`. Kernel-checked finite calculations identify
+all sixteen successor tables and all three boundary cuts under the
+order-preserving arc relabelling. The proof first identifies the finite
+permutation transport with the existing noncomputable cut permutation;
+no native decision procedure is used.
+
+`mixed_source_obj` and `uniform_source_obj` identify the actual cube objects,
+including their stored quantum shifts. `sourceTerm` constructs each finite
+recut from these equalities and the arc relabelling. `sourceIndex` preserves
+the four crossing bits and the homological degree. `sourceBlocksIso` assembles
+explicit inverse sparse foam matrices, and both matrices preserve homological
+degree. `source_shift` retains the actual quantum labels.
+
+`Movie/MM6SourceDifferential.lean` proves that these matrices commute with the
+signed differentials (`source_edge`). On an admissible state, the differential of
+a stack is `d ⊗ 1 + sgn ⊗ d`, and its identity and sign operator are tensor
+products, so both parenthesizations have the same four signed terms. `sourceIso`
+is the resulting chain isomorphism. No paper discrepancy was found
+(F l.599–601, 1272–1283; ETW Lemma 4.12, l.1900–1924).
+
+## The R3 and R2 cuts of MM6
+
+`Movie/StackAssoc.lean` proves that stacking arbitrary three-strand diagrams is
+associative up to an arc relabelling that commutes with the signed differentials.
+`Movie/MM6PairRecut.lean` compares the parallel bigon beside a spare strand with
+the stack of its two crossings, at either site. The spare strand is subdivided
+once, and one relabelling serves all four resolutions. `Movie/MM6Cuts.lean`
+combines them in `mixedCut` and `uniformCut`, and composes each R3 step with the
+following R2 removal in `mixedSide` and `uniformSide`.
+
+`Movie/StackUnit.lean` proves that parallel strands are a unit for stacking above
+and below any three-strand diagram. Each boundary strand is cut once
+(`Movie/CutStrand.lean`). `Movie/MM6Target.lean` uses this to remove the strands
+left by the R2 moves. Both sides of MM6 are then homotopy equivalences
+`mixedEquivalence` and `uniformEquivalence` from the complex of `1+ 2- 1- 2-` to
+the complex of `2- 1-`.
+
+`Movie/StackInverse.lean` cancels opposite braid crossings in both orders. The
+order `+ -` is the parallel R2 move, and `- +` is its dual. `Movie/StackScalar.lean`
+proves that stacking is natural in the upper diagram, and that a diagram with an
+inverse under stacking has only multiples of the identity as degree-zero
+endomorphisms, up to homotopy. `Movie/MM6Unit.lean` applies this to `2- 1-`: the two
+sides of MM6 are homotopic up to a unique unit, when the coefficient ring embeds in
+the pigment ring.
+
+`Movie/MM6Coefficient.lean` determines the unit by the matrix entry between the
+parallel resolutions, with the third strand coloured differently from the other two.
+All saddles vanish there, so the entry is a homotopy invariant. Both R3 maps have
+entry one, and the later maps have a single nonzero entry, equal to one, in the
+relevant column (`Movie/UnitColumn.lean`, `Movie/PairColumn.lean`,
+`Movie/StackColumn.lean`). `Movie/MM6Value.lean` concludes that the unit is one: the
+two sides of MM6 are homotopic. The geometric comparison remains.
+
+## The local Hom certificate of MM5
+
+`Movie/MM5Certificate.lean` shows that both R3 words are invertible under stacking, so their
+endomorphisms are multiples of the identity up to homotopy. The uniform and mixed signed MM5
+clips have coefficient one in both time orders, when the coefficient ring embeds in the pigment
+ring. The geometric variants remain.
+
+## Vertical composition and the distant exchanges of MM10
+
+`Movie/VerticalStack.lean` composes diagrams vertically on any set of cuts, given which
+outgoing ends lie at the top, and proves associativity. `Movie/CutStrands.lean` inserts an
+arc at each cut of a finite set. `Movie/VerticalUnit.lean` uses this to show that parallel
+strands are a unit on both sides.
+
+`Movie/VerticalInterchange.lean` compares vertical and horizontal composition. The two middle
+diagrams change places, so the recut needs the Koszul sign, which `Movie/SignedRecut.lean`
+places on the resolutions. Diagrams on disjoint strands then commute
+(`Movie/VerticalDistant.lean`). `Movie/MM10Exchange.lean` applies this to the crossings on the
+first two and the last two of four strands.
+
+`Movie/MM10Disk.lean` places a three-strand box beside the fourth strand and splits it into
+four-strand crossings. A turned box reverses its layers (`Movie/VerticalTurn.lean`).
+`Movie/MM10Word.lean` composes the four R3 steps and the exchanges of each side, between
+the same two words, and compares the words with the placed stills. `Movie/MM10Unit.lean`
+cancels opposite crossings on four strands. By `Movie/VerticalScalar.lean` the two sides are
+homotopic up to a unique unit, when the coefficient ring embeds in the pigment ring.
+
+`Movie/RecutStates.lean` shows that a recut is a bijection of states, and `Movie/StateMap.lean`
+follows resolutions through recuts and changes of sign. With `Movie/MM10Matches.lean`, every
+step of MM10 has coefficient one at the oriented resolution, so the unit is one
+(`Movie/MM10Value.lean`). The geometric comparison remains.
 
 ## MM6–MM10 dependency audit (worker mmB)
 
@@ -1268,3 +1426,22 @@ it does not assume arbitrary matrix-entry homotopy invariance or ETW agreement.
 The other five signed primitive normalization inputs, mixed-sign maps, geometric
 blackboard/bent/rotated/reflected identifications, and complete MM6/MM8/MM10 clips remain
 separate obligations. No discrepancy was found in F lines 1272–1283.
+
+
+## Shared normalized signed R3 events (c3g)
+
+`Movie/Reidemeister.lean` exposes the four mixed-sign Gaussian pairs in the
+common event language. Reversal and its computed inverse maps include these
+events. The recut syntax obstruction still holds for the extended language.
+`Movie/SignedR3Events.lean` selects the actual forward/backward events for all
+six compatible sign triples at the exact `R3Input` endpoints. Both primitive
+coefficients are +1, using the existing mixed and uniform normalization proofs.
+The left and right braid MM5 retracings are homotopic to positive identity,
+including every presented exterior. The redundant dependency of `R3Inputs`
+on the movie evaluator was removed so the matrices can underlie shared events.
+
+This supersedes the pending mixed-event notices above. It does not supply the
+bent/rotated event dictionaries, recut cylinders for the complete MM6/MM8/MM10
+clips, the remaining full signed Carter–Saito certificates, sweep-around or
+geometric Carter–Saito completeness. No new sorry or hypothesis is introduced,
+and no discrepancy was found in F lines 1272–1283.

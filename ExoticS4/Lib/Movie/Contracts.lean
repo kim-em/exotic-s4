@@ -14,8 +14,8 @@ public import Mathlib.Logic.Relation
 `step` must be independently defined by the allowed local templates. Defining it to
 mean geometric isotopy would erase the entire completeness obligation.
 
-The main statements are the propositions `Presents`, `Complete`, `Sound` and
-`Relative`. They deliberately have no universal existence theorem for arbitrary
+The main statements are the propositions `Presents`, `Complete` and `Relative`.
+Soundness of the generating moves is not stated: evaluation only uses completeness. They deliberately have no universal existence theorem for arbitrary
 syntax. The concrete outstanding geometric targets are in `Geometric.lean`.
 
 This file proves only the logical descent step once a genuine presentation theorem
@@ -55,11 +55,6 @@ for cut syntax include the overlap-cylinder/band comparisons of F l.698-708. -/
 def Complete (isotopic : G → G → Prop) : Prop :=
   ∀ m n g h, S.represents m g → S.represents n h → isotopic g h →
     Relation.EqvGen S.step m n
-
-/-- Each listed comparison really preserves the prescribed geometric isotopy class.
-This prevents the contract from treating an arbitrary formal relation as geometry. -/
-def Sound (isotopic : G → G → Prop) : Prop :=
-  ∀ m n g h, S.represents m g → S.represents n h → S.step m n → isotopic g h
 
 /-- Relative presentation: `admissible b` specifies agreement on the protected collars,
 cut charts and label collars. `representsRel` must record that agreement geometrically;

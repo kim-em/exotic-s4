@@ -43,7 +43,7 @@ theorem positiveExterior_ray_zero (a : PositiveFramedExterior source ports) (i :
   obtain ⟨_, hm⟩ := a.property.2.2.2
   simpa only [source.ray_zero] using ((hm i).self_of_nhds).choose
 
-/-- The endpoint read in the total exterior space is continuous even for an
+/-- Endpoint evaluation in the total exterior space is continuous even for an
 arbitrary choice of target collars (F l.319–324). -/
 theorem continuous_positiveExterior_ray_zero (i : ι) :
     Continuous (fun a : PositiveFramedExterior source ports => (ports a.val.1).ray i 0) := by

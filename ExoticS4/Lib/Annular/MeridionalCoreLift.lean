@@ -85,7 +85,7 @@ private def movie : C(I × B, OnePoint E2) where
     (fun w hd hv => (width_pos_of_sweep_zero (hp w.2) (hq w.2) (hne w.2)
       (Movie.normalComplex.symm.map_eq_zero_iff.mp hv)).ne' hd)
 
-/-- The surface and ordered normal equation read in a family of transverse
+/-- The surface and ordered normal equation evaluated in a family of transverse
 coordinates (F 220–228, X 1748–1756). -/
 @[expose] def surface : SurfaceData B where
   carrier := {b | z b = p b ∨ z b = q b}
@@ -131,7 +131,7 @@ theorem lift_path_off (T : ThomModel) (t : I) (b : B) (h : R ≤ ‖z b‖) :
   show T.sphere (TorusPairDisk.radialValue _ (width R t (p b) (q b) (z b))) = _ from by
     simp [width, max_eq_left (sub_nonpos.mpr h), TorusPairDisk.radialValue, T.sphere_infty]
 
-/-- Pulling the feet and evaluation point through a geometric placement reads
+/-- Pulling the feet and evaluation point through a geometric placement evaluates
 the same collapse and the same whole path at every parameter (F 223–236). -/
 theorem reads {A : Type} [TopologicalSpace A] (e : C(A, B)) (T : ThomModel) :
     Cut.Seam.ProductCollar.Reads e (lift R p q z hp hq hne T)
@@ -197,7 +197,7 @@ theorem coreCylinderLift_off (T : ThomModel) (s t : I) (u : Circle) (z : Disk)
     (fun _ => Subtype.coe_ne_coe.mpr hne) T s z hz
 
 /-- Independently pulling the same signed transverse germ through either
-product slab gives a marked reading of the global cylinder. This compares
+product slab gives a marked evaluation of the global cylinder. This compares
 the ordered equation, collapse and complete nullhomotopy (F 223–228, 574–576). -/
 theorem coreCylinderLift_slab (T : ThomModel) (b : Bool) :
     let π : C(I × (I × Disk), Disk) := ⟨fun w => w.2.2, continuous_snd.comp continuous_snd⟩

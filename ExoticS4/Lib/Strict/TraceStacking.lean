@@ -10,6 +10,7 @@ public import ExoticS4.Lib.Strict.BandStackingCoherence
 public import ExoticS4.Lib.Strict.RelativeUnit
 public import ExoticS4.Lib.Strict.TracePushforward
 public import ExoticS4.Lib.Strict.TraceShuffleNormalized
+public import ExoticS4.Lib.Homological.DGCat.Bishift
 
 /-!
 # Strict seam twists and their stacking coefficients
@@ -183,12 +184,6 @@ def RightModule.Hom.comp {M N P : C.RightModule} (ψ : N.Hom P) (φ : M.Hom N) :
   app a := (ψ.app a).comp (φ.app a)
   natural a b f x := (congrArg (ψ.app a).f (φ.natural a b f x)).trans
     (ψ.natural a b f ((φ.app b).f x))
-
-/-- Compose two strict left module maps over one seam category. -/
-def LeftModule.Hom.comp {M N P : C.LeftModule} (ψ : N.Hom P) (φ : M.Hom N) : M.Hom P where
-  app a := (ψ.app a).comp (φ.app a)
-  natural a b f x := (congrArg (ψ.app b).f (φ.natural a b f x)).trans
-    (ψ.natural a b f ((φ.app a).f x))
 
 /-- Restrict both sides of a right module map along a seam functor. -/
 def DGFunctor.restrictRightHom (F : DGFunctor C D) {M N : D.RightModule} (φ : M.Hom N) :

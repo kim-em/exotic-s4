@@ -7,9 +7,9 @@ public import ExoticS4.Lib.Annular.SimultaneousPolarExterior
 
 F 385–398. A parameter controls one spatial motion for all the labelled
 inputs. The moving fibre is defined by its incidence, embedding, framing,
-bank and germ equations in a fixed weak Whitney ambient space. Applying
-the inverse spatial motion to all its readings gives the inverse
-trivialization. Cut banks and the retained physical region stay fixed.
+boundary and germ equations in a fixed weak Whitney ambient space. Applying
+the inverse spatial motion to all its lifts gives the inverse
+trivialization. Cut boundary faces and the retained physical region stay fixed.
 -/
 
 @[expose] public noncomputable section
@@ -33,7 +33,7 @@ variable {H : Type*} {M B : Type u} [TopologicalSpace H] [TopologicalSpace M]
 local notation "Fibre" => {f : Readings I M n // Prescribed a source v R K f}
 local notation "motion" => fun b ↦ e (k b)
 
-/-- The moving tangent readings satisfy the same intrinsic geometric conditions
+/-- The moving tangent lifts satisfy the same intrinsic geometric conditions
 at their own labelled centres (F 386–398). -/
 def Total := {z : B × Readings I M n //
   Prescribed (motion z.1 ∘ a) source (w z.1) R K z.2}
@@ -43,7 +43,7 @@ local notation "Ext" => Total a source R K e k w
 instance : TopologicalSpace Ext := inferInstanceAs (TopologicalSpace (Subtype _))
 
 /-- F 391–398. The physical motion and its inverse are smooth parameter families.
-It preserves the retained set, the fixed banks and the prescribed collar markings. -/
+It preserves the retained set, the fixed boundary faces and the prescribed collar markings. -/
 structure Preserves : Prop where
   forward : ContDiff ℝ ∞ (fun z : P × E ↦ e z.1 z.2)
   backward : ContDiff ℝ ∞ (fun z : P × E ↦ (e z.1).symm z.2)
@@ -95,7 +95,7 @@ def projection : C(Ext,B) :=
 
 include h in
 /-- F 392–398. Homotopies of the parameter lift for the entire prescribed
-strand over a simultaneous smooth ambient-motion chart, with fixed physical banks. -/
+strand over a simultaneous smooth ambient-motion chart, with fixed boundary faces. -/
 theorem serreFibration_projection :
     TopCat.serreFibrations (_root_.TopCat.ofHom (projection a source R K e k w)) :=
   IsHurewiczFibration.mem_serreFibrations.{0,u} (p := _root_.TopCat.ofHom
@@ -112,8 +112,8 @@ variable {D L N : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [TopologicalSpace L] [TopologicalSpace N] [ChartedSpace L N]
   {A : ModelWithCorners ℝ D L} [IsManifold A ∞ N]
 
-/-- Compare the normal classes in one reading using a specified change of source.
-The same change of source must work in every reading (F 319–324). -/
+/-- Compare the normal classes in one lift using a specified change of source.
+The same change of source must work in every lift (F 319–324). -/
 def AgreesAlong (d : M ≃ₘ⟮I, I⟯ M) (f g : FramedCurveMaps I A M N) : Prop :=
   ∀ x, ∃ he : g.1 (d x) = f.1 x, ∀ j,
     ∃ (hf : (f.2 j x).proj = f.1 x) (hg : (g.2 j (d x)).proj = g.1 (d x)),
@@ -133,8 +133,8 @@ theorem AgreesAlong.push {d : M ≃ₘ⟮I, I⟯ M} {f g : FramedCurveMaps I A M
   rw [curveNormalEquiv_normalClass, curveNormalEquiv_normalClass] at eqn
   exact ⟨congrArg φ hf,congrArg φ hg,eqn⟩
 
-/-- Geometric equivalence of simultaneous readings uses one reparametrization
-on the whole strand and compares the normal classes in all its readings. -/
+/-- Geometric equivalence of simultaneous lifts uses one reparametrization
+on the whole strand and compares the normal classes in all its lifts. -/
 def Same (f g : Readings I M n) : Prop :=
   ∃ d : M ≃ₘ⟮I, I⟯ M, AgreesAlong d f.1 g.1 ∧ ∀ i, AgreesAlong d (f.2 i) (g.2 i)
 
@@ -180,7 +180,7 @@ def geometricProjection : C(Geo,B) :=
 
 include h in
 /-- F 392–398. The geometric several-chart projection over this motion
-parameter is Serre, including tangles meeting physical cut banks. -/
+parameter is Serre, including tangles meeting cut boundary faces. -/
 theorem serreFibration_geometricProjection [LocallyCompactSpace B] :
     TopCat.serreFibrations (_root_.TopCat.ofHom (geometricProjection a source R K e k w)) := by
   have eqn : (geometricProjection a source R K e k w : Geo → B) =
@@ -194,7 +194,7 @@ theorem serreFibration_geometricProjection [LocallyCompactSpace B] :
 end Quotient
 
 /-- F 381–398. When the spatial motion is supported in a chamber inside
-the retained region and disjoint from the cut banks, both physical set tests
+the retained region and disjoint from the cut boundary faces, both set conditions
 and the collar compatibility for the transported markings follow. -/
 theorem preserves_of_supported (U : Set E) (inside : U ⊆ R) (clear : Disjoint U K)
     (fixed : ∀ b, EqOn (motion b) id Uᶜ)

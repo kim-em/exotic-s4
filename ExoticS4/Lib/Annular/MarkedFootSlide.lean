@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Gl2.Tangle.MorseGeneration
 # Moving the subdivision through a marked product foot
 
 In the routed web model of F 817–825 and 1539–1545, mark the two pieces
-adjacent to the foot. The open reading removes the subdivision on the incoming
+adjacent to the foot. The open evaluation removes the subdivision on the incoming
 piece and inserts it on the outgoing piece. After closing, the same product
 ribbon interchanges the names of the two adjacent pieces. This gives two
 independently specified matrices to compare with the marked counit.
@@ -28,7 +28,7 @@ variable {R k B : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible (2 :
 
 local notation "a₀" => Y.web.out (Sum.inr ())
 
-/-- The two finite readings on the open side. Both cylinders have the
+/-- The two finite morphisms on the open side. Both cylinders have the
 birth-saddle normalization (F 817–825, 1248–1255). -/
 def openFootSlide : Y.subdivide (Y.web.next a₀) ≅ Y.subdivide a₀ :=
   (Y.subdivisionIso _).symm ≪≫ Y.subdivisionIso _
@@ -46,7 +46,7 @@ local notation "Zin" => Y.subdivide (Y.web.next a₀)
 local notation "Zout" => Y.subdivide a₀
 local notation "s₀" => swap (some a₀) none
 
-/-- The straight reading preserves every remaining marked output (F 822–825). -/
+/-- The straight morphism preserves every remaining marked output (F 822–825). -/
 theorem footSlide_web :
     ((close.obj Zin).web.relabel s₀) = (close.obj Zout).web :=
   Web.ext (Equiv.ext (slide_next Y)) (Function.Embedding.ext fun b =>
@@ -54,7 +54,7 @@ theorem footSlide_web :
       swap_apply_of_ne_of_ne (fun h => Sum.inl_ne_inr (Y.web.out.injective (Option.some.inj h)))
         (Option.some_ne_none _))
 
-/-- The independent straight product reading. Closing the marked foot leaves
+/-- The independent straight product morphism. Closing the marked foot leaves
 just the relabelling of the two adjacent arcs. Its degree-zero cylinder has
 the prescribed positive indicator entries (F 817–825, 1539–1543). -/
 def closedFootSlide : close.obj Zin ⟶ close.obj Zout :=
@@ -89,15 +89,15 @@ private theorem insert_slide :
     exact congrArg (fun f : Option Y.E → Bool => (Web.chi (τ = f) : R)) hs
   · simp [Web.chi, h]
 
-/-- Closing the open birth-saddle reading gives precisely the independently
-read product cylinder (F 817–825). -/
+/-- Closing the open birth-saddle morphism gives precisely the independently
+evaluated product cylinder (F 817–825). -/
 theorem close_openFootSlide : close.map (openFootSlide Y).hom = closedFootSlide Y := by
   apply (cancel_epi (close.map (Y.subdivisionIso (Y.web.next a₀)).hom)).mp
   simpa only [← Functor.map_comp, openFootSlide, Iso.trans_hom, Iso.symm_hom,
     Iso.hom_inv_id_assoc] using (insert_slide Y).symm
 
-/-- At the old representer the open reading carries its actual counit to a
-foam whose new mate is the straight closed reading (F 819–825, 1539–1543). -/
+/-- At the old representer the open morphism carries its counit to a
+foam whose new mate is the straight closed morphism (F 819–825, 1539–1543). -/
 theorem footSlide_counit :
     homEquiv (close.obj Zin) Zout (cap Zin ≫ (openFootSlide Y).hom) = closedFootSlide Y := by
   change cup _ ≫ close.map (cap Zin ≫ _) = _
@@ -140,7 +140,7 @@ private theorem tensor_relabelMat {C E E' D D' : Type} (W : Web B E) (V : Web C 
       ⟨⟨hw, funext fun j => congrFun h (.inl j)⟩, hv, funext fun j => congrFun h (.inr j)⟩⟩
 
 /-- In a two-slot stack, evaluating the two local slides and sewing the
-result has precisely the single relabelling matrix read on the sewn web.
+result has precisely the single relabelling matrix evaluated on the sewn web.
 The pairing may join the slots and the projection retains the designated
 exterior ends (F 827–839, 843–852). -/
 theorem stack_footSlide {C D : Type} (Z : FoamCat P k (C ⊕ Unit))

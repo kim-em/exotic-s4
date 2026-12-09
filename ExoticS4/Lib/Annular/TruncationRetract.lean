@@ -32,7 +32,7 @@ private theorem cancel_truncation {L W H : C} {i : L ⟶ W} {p : W ⟶ H} {e : H
 
 /-- Every retract of a sorted triangle admits a truncation triangle whose
 endpoints are retracts of the corresponding original endpoints. It suffices
-that idempotents split in the ambient perfect envelope (X 4219). -/
+that idempotents split in the ambient perfect hull (X 4219). -/
 theorem retract_truncation [IsIdempotentComplete C] {L W H X : C}
     {i : L ⟶ W} {p : W ⟶ H} {e : H ⟶ L⟦1⟧} (ht : Triangle.mk i p e ∈ distTriang C)
     (r : Retract X W) (orth : ∀ f : L ⟶ H, f = 0)

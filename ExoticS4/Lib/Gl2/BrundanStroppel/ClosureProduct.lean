@@ -27,6 +27,16 @@ def closureIndex {a b : Weight m} (d : ExtendedHomDiagram a b) :
     ExtendedHomDiagram (cupWeight a.closure) (cupWeight b.closure) :=
   matchingDiagramEquiv _ _ (closeDiagram d)
 
+@[simp] theorem closureIndex_weight {a b : Weight m} (d : ExtendedHomDiagram a b) :
+    (closureIndex d).val = d.val.pad := by
+  unfold closureIndex
+  rw [matchingDiagramEquiv_weight, closeDiagram_weight]
+
+@[simp] theorem closureIndex_degree {a b : Weight m} (d : ExtendedHomDiagram a b) :
+    (closureIndex d).degree = d.degree := by
+  unfold closureIndex
+  rw [matchingDiagramEquiv_degree, closeDiagram_degree]
+
 theorem closureIndex_injective (a b : Weight m) :
     Function.Injective (closureIndex (a := a) (b := b)) := by
   intro d e h
@@ -73,6 +83,21 @@ def readClosedHom (a b : Weight m) :
 def projectedClosureComp {a b c : Weight m} (x : ExtendedHom k a b) (y : ExtendedHom k b c) :
     ExtendedHom k a c :=
   readClosedHom hT r a c (liftClosedHom hT r a b x ≫ liftClosedHom hT r b c y)
+
+theorem readClosedHom_apply {a b : Weight m}
+    (f : (closureObj r a : Arc₀ P k _) ⟶ closureObj r b) (d : ExtendedHomDiagram a b) :
+    readClosedHom hT r a b f d =
+      (cornerBasis r a.closure b.closure hT).repr f (closureIndex d) := by
+  unfold readClosedHom
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    Finsupp.lcomapDomain_apply, Finsupp.comapDomain_apply]
+
+theorem projectedClosureComp_def {a b c : Weight m}
+    (x : ExtendedHom k a b) (y : ExtendedHom k b c) :
+    projectedClosureComp hT r x y =
+      readClosedHom hT r a c (liftClosedHom hT r a b x ≫ liftClosedHom hT r b c y) := by
+  unfold projectedClosureComp
+  rfl
 
 theorem projectedClosureComp_single {a b c : Weight m}
     (x : ExtendedHomDiagram a b) (y : ExtendedHomDiagram b c) (z : ExtendedHomDiagram a c) :

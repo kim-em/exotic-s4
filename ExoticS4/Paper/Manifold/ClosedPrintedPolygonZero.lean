@@ -76,4 +76,23 @@ theorem exists_closedStripZeroThroughTwo_data (r : ℝ) (hr : 0 < r) (hr₁ : r 
   obtain ⟨γ,hγ⟩ := hclose
   exact ⟨hin,v,hv,γ,hγ⟩
 
+/-- A single incoming puncture disk supplies the local continuous
+closing families for every phase and both heights along the four actual
+bar strips. Each such family permits independent endpoint perturbations
+in the physical core while staying in the prescribed node box. -/
+theorem exists_stripZeroThroughTwo_local_closing_family (r : ℝ) (hr : 0 < r) (hr₁ : r ≤ 1) :
+    ∃ ε > 0, ∀ e : SelfCuffTraversal.Entry, ‖(e.val.2.1 : ℂ)‖ < ε → ∀ level : ℝ,
+      ‖StripSevenTwoConnector.normal (outgoing (s e) (u e).2)‖ < 5 ∧
+        ∃ v : ExternalCuffTraversal.Entry J,
+          v.val = StripSevenTwoConnector.normalizedTarget (outgoing (s e) (u e).2) level ∧
+          HasLocalAEndClosingFamily r (barZeroThreeMarkedSeamPair.chart (.inr (exit v))) (seamZeroPrintedCollar e.val) := by
+  obtain ⟨ε,hε,h⟩ := exists_closedStripZeroThroughTwo_data J c d i j r hr hr₁
+  refine ⟨ε,hε,fun e hm level ↦ ?_⟩
+  obtain ⟨hin,v,hv,γ,hγ⟩ := h e hm level
+  have hx := hγ 0
+  have hy := hγ 1
+  rw [γ.source] at hx
+  rw [γ.target] at hy
+  exact ⟨hin,v,hv,exists_aEnd_closing_family_at hr hr₁ hx.1 hy.1 hx.2 hy.2⟩
+
 end ExoticS4.KnotBar.PrintedFourBar

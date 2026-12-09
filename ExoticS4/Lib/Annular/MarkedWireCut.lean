@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Strict.TraceConeIdentity
 /-!
 # Homs and residue on a marked annular cut
 
-For X 4406–4408 and 4430–4435, the two endpoint readings determine
+For X 4406–4408 and 4430–4435, the two endpoint evaluations determine
 which geometric Hom receives the cyclic disk bar. The coefficient
 placement and reduction use the two-sided bar for the residue map.
 -/
@@ -23,7 +23,7 @@ variable {k : Type} [Field k] {X : ClosedSmooth4} {cut : Cut X} {o : X.Orientati
 
 set_option backward.isDefEq.respectTransparency false
 
-/-- The whole two-bank Hom reads in the independent face Hom between the
+/-- The two-sided cut Hom maps into the independent face Hom between the
 two placed endpoints, including when their lifted profiles differ
 (F 561–576, X 4406–4408). -/
 def readHom (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.Conf}
@@ -58,7 +58,7 @@ theorem readHom_quasiIso (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.
   comp_quasiIso (cast_quasiIso _ _) (E.compare_ff _ _)
 
 /-- The Hom comparison carries the exact marked product band, with its
-specified bank coefficients, to their insertion in the exterior
+specified boundary coefficients, to their insertion in the exterior
 (F 578–586, X 4430–4433). -/
 theorem readHom_insert (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.Conf}
     {a : S.PieceTangle .neg (E.profile p)} {b : S.PieceTangle .pos (E.profile p)}
@@ -69,9 +69,9 @@ theorem readHom_insert (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.Co
         (E.readingObj p a b) (E.readingObj q a' b') (E.bandObj p q band)) =
       E.insertAtEnds hs ht band := rfl
 
-/-- A disk model of the two-bank Hom at two placed ends reads in the geometric
+/-- A disk model of the two-sided cut Hom at two placed ends maps into the geometric
 face. This can use the normalized curved Hochschild model after identifying
-it with the bank Hom (F 574–576, X 4406–4418). -/
+it with the boundary Hom (F 574–576, X 4406–4418). -/
 theorem diskHom_quasiIso (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.Conf}
     {a : S.PieceTangle .neg (E.profile p)} {b : S.PieceTangle .pos (E.profile p)}
     {a' : S.PieceTangle .neg (E.profile q)} {b' : S.PieceTangle .pos (E.profile q)}
@@ -81,7 +81,7 @@ theorem diskHom_quasiIso (E : MarkedExcision F C) {s t : F.Link} {p q : E.bands.
     (hdisk : disk.QuasiIso) : ((E.readHom hs ht).comp disk).QuasiIso :=
   comp_quasiIso (E.readHom_quasiIso hs ht) hdisk
 
-/-- The vacuum comparison uses the two empty banks and reads in the face
+/-- The vacuum comparison uses the two empty boundaries and maps into the face
 vacuum by the canonical identification from the empty collar
 (F 607–609, X 4342–4343). -/
 def vacuumHom (E : MarkedExcision F C) :
@@ -105,7 +105,7 @@ open Trace
 
 variable {D : DGCat k} {straight bead : D.Obj}
 
-/-- In the common residue disk, the bead primitive reads as the difference of
+/-- In the common residue disk, the bead primitive evaluates to the difference of
 the bead cycle and the geometric straight-core identity. The disk comparison
 is tested at the straight insertion before sewing (X 4430–4433). -/
 theorem readHom_residueBead (E : MarkedExcision F C) {t : F.Link} {p : E.bands.Conf}

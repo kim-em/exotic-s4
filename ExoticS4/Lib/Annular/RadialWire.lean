@@ -6,7 +6,7 @@ public import ExoticS4.Lib.Annular.Heart
 # The radial flag on the moving wire
 
 The two radial placements compare projective matrices in winding zero. On the
-wire the pole-cleared intertwiner reads the affine Weyl matrix. Conjugation by
+wire the pole-cleared intertwiner equals the affine Weyl matrix. Conjugation by
 this matrix gives its determinant-preserving lift on flag matrices (X lines
 4641–4662, 4746–4794).
 -/
@@ -76,7 +76,7 @@ on the determinant-preserving lift of each flag point. -/
 structure RadialWireComparison (W : HeartReconstruction H) where
   /-- The nonzero scalar of the crossing comparison. -/
   weylConst : kˣ
-  /-- The lifted comparison of the two flag readings. -/
+  /-- The lifted comparison of the two flag representations. -/
   reflection : ∀ A, W.Flag A ≃ W.Flag A
   /-- Equation of the two actions on the balanced wire, after clearing the pole. -/
   intertwines : ∀ (A : CommAlgCat k) (x : W.Flag A),
@@ -93,7 +93,7 @@ variable {W : HeartReconstruction H} (R : RadialWireComparison W)
 def upperFlagJet (W : HeartReconstruction H) : W.Flag (wireDual k) :=
   ⟨W.upperJet, by rw [W.upperJet_read]; simp [upperWireJet, wireRoot_upper]⟩
 
-/-- The same dual-number point reads as the lower order-two root jet in the
+/-- The same dual-number point evaluates to the lower order-two root jet in the
 reflected placement (X lines 4755–4794). -/
 theorem reflectedUpperJet_read :
     W.nu.hom.app (wireDual k) (R.reflection (wireDual k) (upperFlagJet W)).val =

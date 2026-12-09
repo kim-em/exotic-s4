@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Annular.OuterMarkCount
 # Outer-mark bound for the weight-two matching cocenter
 
 X 4447–4464 takes cyclic classes of the actual reduced arc algebra. The
-argument works for any linear reading which identifies the two orders
+argument works for any linear map which identifies the two orders
 of the degree-one saddles. In particular, extra cyclic relations can
 only decrease the bound.
 -/
@@ -45,7 +45,7 @@ variable (read : (a : Matching m) →
     ((Arc₀.reduce P k (Matching.Evens m)).obj (Matching.toArc P k r a) ⟶
      (Arc₀.reduce P k (Matching.Evens m)).obj (Matching.toArc P k r a)) →ₗ[k] M)
 
-/-- The weight-two part read from unbarred matching endomorphisms. -/
+/-- The weight-two part obtained from unbarred matching endomorphisms. -/
 def markedImage : Submodule k M :=
   ⨆ a : Matching m, (Arc₀.homDeg hT (Matching.toArc P k r a) (Matching.toArc P k r a) 2).map
     (read a)
@@ -63,7 +63,7 @@ def RestorativeBalance : Prop :=
 def sheetClass (a : Matching m) (i : Fin (2 * m)) : M :=
   read a (Arc₀.dot₀ (Matching.toArc P k r a) (a.evenFoot i))
 
-/-- Read the class with the alternating left-endpoint convention (X 4455–4457). -/
+/-- Evaluate the class with the alternating left-endpoint convention (X 4455–4457). -/
 def orientedClass (a : Matching m) (i : Fin (2 * m)) : M :=
   if Even i.val then sheetClass r read a i else -sheetClass r read a i
 
