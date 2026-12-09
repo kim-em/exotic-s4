@@ -615,6 +615,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoParallel
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoReflect
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoStrictness
 import ExoticS4.Lib.Gl2.Tangle.Relations
@@ -629,6 +630,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.BigonRemoval
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomBigon
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomCancel
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomLevel
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomStep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomSweep
