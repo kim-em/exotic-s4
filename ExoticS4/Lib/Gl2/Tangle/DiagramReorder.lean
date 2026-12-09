@@ -54,13 +54,11 @@ private theorem prod_map {E F : Type} [DecidableEq E] [DecidableEq F] (e : E ≃
 /-- Surgeries at corresponding commuting pairs, in any order, agree after relabelling. -/
 theorem surgeries_relabel {C : Type} {X Y : FoamCat P k C} {e : X.E ≃ Y.E}
     (h : X.relabel e = Y) {l : List (X.E × X.E)} {m : List (Y.E × Y.E)}
-    (hm : (l.map (Prod.map e e)).Perm m)
-    (hc : (l.map (Prod.map e e)).Pairwise
-      fun p q => Commute (swap p.1 p.2) (swap q.1 q.2)) :
+    (hm : ((l.map (Prod.map e e)).map fun p => swap p.1 p.2).Perm (m.map fun p => swap p.1 p.2))
+    (hc : (m.map fun p => swap p.1 p.2).Pairwise Commute) :
     (X.surgeries l).relabel (E' := (Y.surgeries m).E) e = Y.surgeries m := by
   have hp : ((l.map (Prod.map e e)).map fun p => swap p.1 p.2).prod =
-      (m.map fun p => swap p.1 p.2).prod :=
-    (hm.map _).prod_eq' (List.pairwise_map.mpr hc)
+      (m.map fun p => swap p.1 p.2).prod := (hm.symm.prod_eq' hc).symm
   have hl : l.length = m.length := by simpa using hm.length_eq
   rw [relabel_eq_iff] at h
   refine (relabel_eq_iff (X := X.surgeries l) (Y := Y.surgeries m) e).mpr ⟨fun x => ?_, h.2.1, ?_⟩
@@ -161,9 +159,9 @@ structure Reordering {C : Type} (D E : Diagram P k C) where
   smoothing : left.obj.relabel arc = right.obj
   /-- The bijection of the crossings. -/
   crossing : D.Crossing ≃ E.Crossing
-  /-- Corresponding crossings have the same arcs. -/
-  pair : ∀ c, Prod.map right.tail right.tail (E.pair (crossing c)) =
-    Prod.map arc arc (Prod.map left.tail left.tail (D.pair c))
+  /-- Corresponding crossings have the same two arcs, in either order. -/
+  pair : ∀ c, s(right.tail (E.pair (crossing c)).1, right.tail (E.pair (crossing c)).2) =
+    s(arc (left.tail (D.pair c).1), arc (left.tail (D.pair c).2))
   /-- Corresponding crossings have the same degrees. -/
   base : ∀ c, E.base (crossing c) = D.base c
 
@@ -364,23 +362,33 @@ abbrev leftSites (i : D.complex.X.ι) : List (ρ.left.obj.E × ρ.left.obj.E) :=
 abbrev rightSites (j : E.complex.X.ι) : List (ρ.right.obj.E × ρ.right.obj.E) :=
   (E.sites j).map (Prod.map ρ.right.tail ρ.right.tail)
 
-private theorem sites_map (i : D.complex.X.ι) :
-    (ρ.leftSites i).map (Prod.map ρ.arc ρ.arc) =
-      ((D.crossingList.filter (D.bits i)).map ρ.crossing).map
-        fun c => Prod.map ρ.right.tail ρ.right.tail (E.pair c) := by
-  rw [leftSites, sites_eq, List.map_map, List.map_map, List.map_map]
-  exact List.map_congr_left fun c _ => (ρ.pair c).symm
+/-- The surgery at a crossing of `E`, in the common subdivision. -/
+def siteSwap (c : E.Crossing) : Perm ρ.right.obj.E :=
+  swap (ρ.right.tail (E.pair c).1) (ρ.right.tail (E.pair c).2)
 
-theorem sites_perm (i : D.complex.X.ι) :
-    ((ρ.leftSites i).map (Prod.map ρ.arc ρ.arc)).Perm (ρ.rightSites (ρ.vertex i)) := by
-  rw [sites_map, rightSites, sites_eq]
-  suffices h : ((D.crossingList.filter (D.bits i)).map ρ.crossing).Perm
-      (E.crossingList.filter (E.bits (ρ.vertex i))) by
-    rw [List.map_map (g := Prod.map ρ.right.tail ρ.right.tail)]
-    exact h.map _
-  refine (List.perm_ext_iff_of_nodup ((D.nodup_crossingList.filter _).map ρ.crossing.injective)
-    (E.nodup_crossingList.filter _)).mpr ?_
-  intro c
+private theorem right_swaps (j : E.complex.X.ι) : ((ρ.rightSites j).map fun p => swap p.1 p.2) =
+    (E.crossingList.filter (E.bits j)).map ρ.siteSwap := by
+  rw [rightSites, sites_eq, List.map_map, List.map_map]
+  rfl
+
+private theorem left_swaps (i : D.complex.X.ι) :
+    (((ρ.leftSites i).map (Prod.map ρ.arc ρ.arc)).map fun p => swap p.1 p.2) =
+      ((D.crossingList.filter (D.bits i)).map ρ.crossing).map ρ.siteSwap := by
+  rw [leftSites, sites_eq, List.map_map, List.map_map, List.map_map, List.map_map]
+  refine List.map_congr_left fun c _ => ?_
+  change swap (ρ.arc (ρ.left.tail (D.pair c).1)) (ρ.arc (ρ.left.tail (D.pair c).2)) =
+    swap (ρ.right.tail (E.pair (ρ.crossing c)).1) (ρ.right.tail (E.pair (ρ.crossing c)).2)
+  rcases Sym2.eq_iff.mp (ρ.pair c) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact (congrArg₂ swap h₁ h₂).symm
+  · exact (swap_comm _ _).trans (congrArg₂ swap h₁ h₂).symm
+
+theorem swaps_perm (i : D.complex.X.ι) :
+    (((ρ.leftSites i).map (Prod.map ρ.arc ρ.arc)).map fun p => swap p.1 p.2).Perm
+      ((ρ.rightSites (ρ.vertex i)).map fun p => swap p.1 p.2) := by
+  rw [left_swaps, right_swaps]
+  refine List.Perm.map _ ((List.perm_ext_iff_of_nodup
+    ((D.nodup_crossingList.filter _).map ρ.crossing.injective)
+    (E.nodup_crossingList.filter _)).mpr fun c => ?_)
   obtain ⟨c, rfl⟩ := ρ.crossing.surjective c
   rw [List.mem_map_of_injective ρ.crossing.injective, List.mem_filter, List.mem_filter,
     ρ.bits_vertex]
@@ -391,8 +399,8 @@ theorem relabel_resolution (i : D.complex.X.ι) :
     (ρ.left.obj.surgeries (ρ.leftSites i)).relabel
       (E' := (ρ.right.obj.surgeries (ρ.rightSites (ρ.vertex i))).E) ρ.arc =
       ρ.right.obj.surgeries (ρ.rightSites (ρ.vertex i)) := by
-  refine surgeries_relabel ρ.smoothing (ρ.sites_perm i) ?_
-  rw [sites_map]
+  refine surgeries_relabel ρ.smoothing (ρ.swaps_perm i) ?_
+  rw [right_swaps]
   exact List.pairwise_map.mpr (List.pairwise_of_forall fun c c' =>
     commute_map ρ.right.tail_injective (E.swap_commute c c'))
 
@@ -449,8 +457,12 @@ theorem weight_vertex (i j : D.complex.X.ι) {σ : D.smoothing.E → Bool} {τ :
     rw [← h', g, Equiv.symm_apply_apply, ρ.left.source_tail]
   have hw : saddleWeight P (E.pair (ρ.crossing c)).1 (E.pair (ρ.crossing c)).2 τ =
       saddleWeight P (D.pair c).1 (D.pair c).2 σ := by
-    rw [saddleWeight, saddleWeight, hc (congrArg Prod.fst (ρ.pair c)),
-      hc (congrArg Prod.snd (ρ.pair c))]
+    rcases Sym2.eq_iff.mp (ρ.pair c) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · rw [saddleWeight, saddleWeight, hc h₁, hc h₂]
+    · rw [saddleWeight, saddleWeight, hc h₁, hc h₂]
+      by_cases hs : σ (D.pair c).1 = σ (D.pair c).2
+      · rw [hs]
+      · rw [Web.chi_neg hs, Web.chi_neg (Ne.symm hs), zero_mul, zero_mul]
   unfold term
   rw [hw, Web.chi_congr (ρ.raises_vertex i j c), ρ.edgeSign_crossing]
   by_cases h : D.Raises i j c
