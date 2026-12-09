@@ -82,7 +82,7 @@ private theorem keepsArcs_crossingChange (w p : Bool) :
     KeepsArcs (crossingChange (P := P) (k := k) w p) := by
   cases w <;> cases p <;> intro i <;> cases i <;> exact ⟨rfl, rfl⟩
 
-private theorem keepsArcs_signedWordMatch (w p q r p' q' r' : Bool) :
+theorem keepsArcs_signedWordMatch (w p q r p' q' r' : Bool) :
     KeepsArcs (signedWordMatch (P := P) (k := k) w p q r p' q' r') := fun i =>
   ⟨(congrArg FoamCat.E (sweepResolutionEquiv_obj w p q r i)).trans
     (congrArg FoamCat.E (sweepResolutionIndex_obj w p' q' r' _)).symm,
