@@ -64,6 +64,29 @@ theorem map {φ : X.complex ⟶ Y.complex} {φ' : X'.complex ⟶ Y'.complex}
   exact (key.trans (one_mul _)).symm.trans (congrArg₂ ((H.map φ).f i j).val
     (hd (a.plug m) i σ) (hd (a.plug l) j τ))
 
+/-- The identity has the same entries at matched resolutions. -/
+theorem id (m : X.Match X') : SameEntries m m (𝟙 X.complex.X) (𝟙 X'.complex.X) := by
+  refine funext fun i => funext fun j => Subtype.ext (funext fun σ => funext fun τ => ?_)
+  have h := m.id_entry i j (σ ∘ (m.web i).arc.symm) (τ ∘ (m.web j).arc.symm)
+  have hd (u) (ρ : (X.complex.X.X u).E → Bool) : (ρ ∘ (m.web u).arc.symm) ∘ (m.web u).arc = ρ :=
+    funext fun x => congrArg ρ ((m.web u).arc.symm_apply_apply x)
+  exact h.symm.trans (congrArg₂ ((𝟙 X.complex.X : X.complex.X ⟶ X.complex.X) i j).val
+    (hd i σ) (hd j τ))
+
+/-- The inverses of isomorphisms with the same entries have the same entries. -/
+theorem inv {φ : X.complex ≅ Y.complex} {φ' : X'.complex ≅ Y'.complex}
+    (h : SameEntries m l φ.hom.f φ'.hom.f) : SameEntries l m φ.inv.f φ'.inv.f := by
+  have e₁ : φ.inv.f ≫ φ.hom.f = 𝟙 _ := congrArg Cx.Hom.f φ.inv_hom_id
+  have e₂ : φ'.hom.f ≫ φ'.inv.f = 𝟙 _ := congrArg Cx.Hom.f φ'.hom_inv_id
+  let F := FoamCat.forgetDegree (P := P) (k := k) (C := C) |>.mapMat_
+  have a : F.map φ.inv.f ≫ F.map φ.hom.f = 𝟙 _ :=
+    (F.map_comp _ _).symm.trans ((congrArg F.map e₁).trans (F.map_id _))
+  have b : F.map φ.hom.f ≫ l.pullback m φ'.inv.f = 𝟙 _ :=
+    (congrArg (· ≫ l.pullback m φ'.inv.f) h.symm).trans ((m.pullback_comp l m _ _).trans
+      ((congrArg (m.pullback m) e₂).trans ((SameEntries.id m).trans (F.map_id _))))
+  exact (Category.id_comp _).symm.trans ((congrArg (· ≫ l.pullback m φ'.inv.f) a.symm).trans
+    ((Category.assoc _ _ _).trans ((congrArg (F.map φ.inv.f ≫ ·) b).trans (Category.comp_id _))))
+
 end SameEntries
 
 /-- A diagram beside parallel strands. -/
