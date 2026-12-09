@@ -19,15 +19,6 @@ open CategoryTheory Equiv MovieTool Vertical ReidemeisterThree
 variable {R : Type} [CommRing R] {P : Pigments R} {k : Type} [CommRing k] [Algebra k R]
   [Invertible (2 : R)] {C S : Type} [Fintype S] [DecidableEq S]
 
-omit [CommRing k] [Algebra k R] [Invertible (2 : R)] in
-/-- A signed RIII word as a stack of three crossings. -/
-theorem signedWord_eq (w p q r : Bool) : signedWord (P := P) (k := k) w p q r =
-    Vertical.stack Movie.MM10.localTop (Vertical.stack Movie.MM10.localTop
-      (Movie.MM6.braidCrossing w p) (Movie.MM6.braidCrossing (!w) q))
-        (Movie.MM6.braidCrossing w r) := by
-  rw [← Movie.MM10.local_stack, ← Movie.MM10.local_stack]
-  cases w <;> rfl
-
 /-- The two signs of a crossing have the same resolutions, in the opposite order. -/
 def crossingChange (w p : Bool) : (Movie.MM6.braidCrossing (P := P) (k := k) w p).Match
     (Movie.MM6.braidCrossing w !p) :=

@@ -112,21 +112,25 @@ variable (e : C ≃ Fin 3 ⊕ S) (t : S → Bool) {r : Bool}
 def siteComparison : FilteredComparison
     (M := webs (siteWord (P := P) (k := k) e t false true true r))
     (N := webs (siteWord (P := P) (k := k) e t true r true true))
-    (fun i => 0 + sweepResolutionExternalGrade false true true r (sourceLabels e t r i))
-    (fun i => 0 + sweepResolutionExternalGrade false false false r (sourceLabels e t r i))
-    (fun i => 0 + sweepResolutionExternalGrade true r true true (targetLabels e t r i))
-    (fun i => 0 + sweepResolutionExternalGrade true r false false (targetLabels e t r i)) :=
+    (fun i => sweepResolutionExternalGrade false true true r (sourceLabels e t r i))
+    (fun i => sweepResolutionExternalGrade false false false r (sourceLabels e t r i))
+    (fun i => sweepResolutionExternalGrade true r true true (targetLabels e t r i))
+    (fun i => sweepResolutionExternalGrade true r false false (targetLabels e t r i)) :=
   FilteredComparison.conj (sourceIso e t true true r) (targetIso e t r true true)
     (placedComparison (n := 1) F G hF hG hpar (siteContextMatch e) (j := 0) (by decide)
       (fun _ _ => false) (fun _ => 0) (fun _ => 0))
-    ((sourceIso_preserves e t true true r).label fun x => 0 + sweepResolutionExternalGrade false
-      true true r ((sweepResolutionEquiv false true true r).symm x))
-    ((sourceIso_preserves e t true true r).label fun x => 0 + sweepResolutionExternalGrade false
-      false false r ((sweepResolutionEquiv false true true r).symm x))
-    ((targetIso_inv_preserves e t r true true).label fun x => 0 + sweepResolutionExternalGrade true
+    (fun i j h => (congrArg (fun x => sweepResolutionExternalGrade false true true r
+      ((sweepResolutionEquiv false true true r).symm x))
+        (sourceIso_preserves e t true true r i j h)).trans (zero_add _).symm)
+    (fun i j h => (congrArg (fun x => sweepResolutionExternalGrade false false false r
+      ((sweepResolutionEquiv false true true r).symm x))
+        (sourceIso_preserves e t true true r i j h)).trans (zero_add _).symm)
+    (fun i j h => (zero_add _).trans (congrArg (fun x => sweepResolutionExternalGrade true
       r true true ((sweepResolutionEquiv true r true true).symm x))
-    ((targetIso_inv_preserves e t r true true).label fun x => 0 + sweepResolutionExternalGrade true
+        (targetIso_inv_preserves e t r true true i j h)))
+    (fun i j h => (zero_add _).trans (congrArg (fun x => sweepResolutionExternalGrade true
       r false false ((sweepResolutionEquiv true r true true).symm x))
+        (targetIso_inv_preserves e t r true true i j h)))
 
 /-- The front map of the comparison is the front RIII map. -/
 theorem siteComparison_front : (siteComparison e t F G hF hG hpar).front =

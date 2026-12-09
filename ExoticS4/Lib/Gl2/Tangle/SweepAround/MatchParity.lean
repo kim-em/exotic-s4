@@ -52,21 +52,4 @@ theorem mirror {C : Type} : (D : Diagram P k C) → D.mirrorMatch.SameParity
 
 end Diagram.Match.SameParity
 
-/-- Words with the same crossings and any signs have degrees of the same parity. -/
-theorem ReidemeisterThree.signedWordMatch_sameParity (w p q r p' q' r' : Bool) :
-    (signedWordMatch (P := P) (k := k) w p q r p' q' r').SameParity := by
-  intro i
-  obtain ⟨x, rfl⟩ := (sweepResolutionEquiv w p q r).surjective i
-  have e : (signedWordMatch (P := P) (k := k) w p q r p' q' r').index
-      (sweepResolutionEquiv w p q r x) = sweepResolutionIndex w p' q' r' x :=
-    congrArg (sweepResolutionEquiv w p' q' r') ((sweepResolutionEquiv w p q r).symm_apply_apply x)
-  have key (p q r : Bool) : ((signedWord (P := P) (k := k) w p q r).complex.deg
-      (sweepResolutionIndex w p q r x)).negOnePow =
-        ((signedWord (P := P) (k := k) w true true true).complex.deg
-          (sweepResolutionIndex w true true true x)).negOnePow := by
-    obtain ⟨⟨a, b⟩, c⟩ := x
-    cases w <;> cases p <;> cases q <;> cases r <;> cases a <;> cases b <;> cases c <;> rfl
-  rw [e]
-  exact (key p' q' r').trans (key p q r).symm
-
 end ExoticS4.Gl2.Tangle
