@@ -103,7 +103,8 @@ private theorem unitSource_match (outer : C → Bool) {X Y : FoamCat P k C} (m :
 section Interchange
 variable (t : C' → Bool)
 
-private theorem negOnePow_mul_congr {a b a' b' : ℤ} (h : a.negOnePow = a'.negOnePow)
+/-- The sign of a product depends only on the parities of the factors. -/
+theorem negOnePow_mul_congr {a b a' b' : ℤ} (h : a.negOnePow = a'.negOnePow)
     (h' : b.negOnePow = b'.negOnePow) : (a * b).negOnePow = (a' * b').negOnePow := by
   rw [Int.negOnePow_eq_iff] at h h' ⊢
   have e : a * b - a' * b' = (a - a') * b + a' * (b - b') := by ring
