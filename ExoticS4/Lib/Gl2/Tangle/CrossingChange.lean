@@ -8,8 +8,9 @@ public import ExoticS4.Lib.Gl2.Tangle.SweepAround.ContextGrading
 
 The front and back diagrams of the sweep have the same resolutions, but opposite signs at the
 external crossings. A match of two diagrams is a bijection of their resolutions with an
-identification of the webs. The quantum shifts and the homological degrees may differ. A local map
-placed in two matched exteriors has the same entries as the local map at matched resolutions.
+identification of the webs. The quantum shifts and the homological degrees may differ. If the
+entries of two local maps differ by a factor at matched resolutions, then so do the entries of the
+maps placed in matched exteriors.
 -/
 
 @[expose] public noncomputable section
