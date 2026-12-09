@@ -21,6 +21,7 @@ structure Table {C E : Type} [DecidableEq E] (W : Web C E) where
   /-- The arcs. -/
   arcs : List E
   mem_arcs : ∀ x, x ∈ arcs
+  nodup_arcs : arcs.Nodup
   /-- The outgoing ends. -/
   ends : List C
   mem_ends : ∀ c, c ∈ ends
@@ -41,6 +42,8 @@ def tensor {W : Web C E} {V : Web C' E'} (T : W.Table) (U : V.Table) : (W.tensor
   mem_arcs
     | .inl x => List.mem_append_left _ (List.mem_map_of_mem (T.mem_arcs x))
     | .inr x => List.mem_append_right _ (List.mem_map_of_mem (U.mem_arcs x))
+  nodup_arcs := (T.nodup_arcs.map Sum.inl_injective).append (U.nodup_arcs.map Sum.inr_injective)
+    (by simp [List.Disjoint])
   ends := T.ends.map Sum.inl ++ U.ends.map Sum.inr
   mem_ends
     | .inl x => List.mem_append_left _ (List.mem_map_of_mem (T.mem_ends x))
@@ -59,6 +62,7 @@ def reindex {W : Web C E} (T : W.Table) (f : C' ↪ C) (l : List C') (hl : ∀ c
     (W.reindex f).Table where
   arcs := T.arcs
   mem_arcs := T.mem_arcs
+  nodup_arcs := T.nodup_arcs
   ends := l
   mem_ends := hl
   next := T.next
@@ -70,6 +74,7 @@ def reindex {W : Web C E} (T : W.Table) (f : C' ↪ C) (l : List C') (hl : ∀ c
 def reglue {W : Web C E} (T : W.Table) (θ : Perm C) : (W.reglue θ).Table where
   arcs := T.arcs
   mem_arcs := T.mem_arcs
+  nodup_arcs := T.nodup_arcs
   ends := T.ends
   mem_ends := T.mem_ends
   next x := T.next (((T.ends.find? fun c => T.out c = x).map fun c => T.out (θ c)).getD x)
@@ -96,6 +101,7 @@ def subdivide {W : Web C E} (T : W.Table) (a : E) : (W.subdivide a).Table where
   mem_arcs
     | none => List.mem_cons_self
     | some x => List.mem_cons_of_mem _ (List.mem_map_of_mem (T.mem_arcs x))
+  nodup_arcs := List.nodup_cons.mpr ⟨by simp, T.nodup_arcs.map (Option.some_injective _)⟩
   ends := T.ends
   mem_ends := T.mem_ends
   next x := x.elim (some a) fun x => if T.next x = a then none else some (T.next x)
