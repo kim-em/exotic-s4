@@ -176,3 +176,67 @@ No Lean file from that effort was committed; the merged upstream proof subsumes 
   `RiemannianBundle` instance-synthesis failure we hit (and our `local instance` bridge)
   turned out not to be needed for the final proof, which uses
   `maxSynthPendingDepth 1` + `TauCeti.RoundCircle`-style reasoning from `Riemannian/Sphere/Circle.lean`.
+
+## 2026-12-08 (later) — capping admission: hard blocker is the 1-manifold classification
+
+Read `DiffTopSurfaceCapping.lean` end-to-end and the dependencies it would need.
+Findings, verified against the pinned checkout:
+
+- `BoundaryPushout` (`TauCeti/Geometry/Manifold/Boundary/Pushout.lean`) and its smooth
+  version (`Gluing/Boundary.lean`) construct `M ∪_e N` with collars, and give
+  `contMDiff_inl`, `contMDiff_inr`, `maximalAtlas_chartedSpace_eq`. So the *gluing* step is
+  available for one disk across one boundary component.
+- `PunctureFilling` (`TauCeti/Topology/PunctureFilling.lean` and
+  `Instances/PunctureFilling.lean`) fills punctures created by removing disk centres; it needs
+  `IsOpenEmbedding` of each punctured disk, which holds for the interior of an attached disk.
+- `BoundaryPushout` is **binary**. Capping several boundary components means iterating it over a
+  `Fin n` family, which needs an induction with an "attaching one disk preserves the
+  hypotheses" lemma — none of which exists yet.
+- The missing mathematical input is a **classification of compact `C^k` 1-manifolds**: every
+  connected component of `(𝓡∂ 2).boundary N` is diffeomorphic to `Circle`. Searched Mathlib
+  and TauCeti: no such theorem exists (`Boundary/OneDimensional.lean` counts boundary points;
+  `Topology/JordanCurve` has `IsJordanCurve`; Mathlib knows `Circle` but never classifies).
+  Without it there is no way to produce the attaching diffeomorphisms `∂disk ≃ component`.
+- Therefore `exists_cappedSurface_withPunctureBijection` cannot be discharged now. Any proof
+  would have to develop the classification (or at least the "orientable closed 1-manifold ⇒
+  circle" half) from scratch. Estimated: a multi-session project, comparable in size to the
+  Cerf-theory admissions. Not started, and should not be started by half-measures.
+
+What was landed instead (builds clean, only the pre-existing `sorry` warning):
+
+- `isCompact_boundary`, `compactSpace_boundary`, `locallyConnectedSpace_boundary`,
+  `finite_connectedComponents_boundary` in `ExoticS4/External/DiffTopSurfaceCapping.lean`.
+  The boundary of a compact manifold with boundary is compact and has finitely many
+  connected components. The wrapper `exists_cappedSurface` now uses
+  `finite_connectedComponents_boundary` directly instead of re-deriving it inline.
+- These are the two facts that were previously buried inside the unproved wrapper and are
+  genuinely needed for `P.Finite`.
+
+Consequences for planning: `exists_cappedSurface` / `exists_cappedSurface_withPunctureBijection`
+stay admitted. `LeeSurfaceParity`'s `exists_cappedSurface` hypothesis remains an external input.
+
+## 2026-12-08 (later) — admission triage; nothing else is a bounded discharge
+
+Re-checked every remaining `sorry` in `ExoticS4/External` plus the paper-side admissions:
+
+- `hasSupportedBallSections_interior`, `hasSupportedLinearSections_interior`,
+  `isWeakHomotopyEquivalence_positiveInputJet`, `exists_morseCriticalValueCrossings` —
+  Cerf theory; no Lean formalisation exists anywhere; still blocked as before.
+- `exists_neatSurfaceCollars` / `exists_ambientCollar_of_neat` — neat tubular neighbourhood;
+  upstream still has no such theorem. Unchanged.
+- `exists_neatSurfaceTube` — same class.
+- `continuous_ambientTangentProlongation` — still needs Faà di Bruno for jets of the tangent
+  bundle; unchanged.
+- `isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty` — needs Cerf/Koszul-style isotopy
+  extension for circles in a 2-dimensional source; unchanged.
+- `exists_movingBlowupAtlas` — Melrose b-corner blow-up atlas; unchanged.
+- `exists_round_fourCornerCircle` — Wall §2.6; `cornerModel` landed upstream via PR #1318;
+  the remaining work is a genuine 1-manifold isotopy argument; unchanged.
+- Paper-side: `exists_derivedGluingTheory` (C3), `exists_detectionSetup`, `exists_annularComparison`
+  — these are "construct the whole gluing theory" statements, not lemmas. Not attackable.
+- `DiffTopTangent.lean`, `DiffTopBlowup.lean`, `DiffTopCurveCollar.lean` — unchanged.
+
+Conclusion: the fork's remaining admissions are all blocked on infrastructure that does not
+exist in either dependency. The productive lane is (a) small upstreamable lemmas that are
+genuinely true and useful (landed: boundary component finiteness), and (b) reducing each
+admission to explicit, checkable subgoals so a later session can attack them one at a time.
