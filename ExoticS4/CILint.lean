@@ -607,6 +607,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.AlgebraicSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.AlternatingState
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Basic
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Beside
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomBigon
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BoundaryDots
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.BraidSweep
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ClosedR2
