@@ -347,12 +347,18 @@ import ExoticS4.Lib.Gl2.Tangle.CxNatural
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Diagram
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
+import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
+import ExoticS4.Lib.Gl2.Tangle.DiagramDifferential
+import ExoticS4.Lib.Gl2.Tangle.DiagramReorder
+import ExoticS4.Lib.Gl2.Tangle.DiagramSmoothing
+import ExoticS4.Lib.Gl2.Tangle.DiagramTable
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.HomRetraction
+import ExoticS4.Lib.Gl2.Tangle.KoszulReorder
 import ExoticS4.Lib.Gl2.Tangle.LeeStates
 import ExoticS4.Lib.Gl2.Tangle.Local
 import ExoticS4.Lib.Gl2.Tangle.MarkedSlidePrefix
@@ -609,6 +615,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ZeroSupport
 import ExoticS4.Lib.Gl2.Tangle.Web
+import ExoticS4.Lib.Gl2.Tangle.WebRefinement
 import ExoticS4.Lib.Gluing.AnnularBendGraph
 import ExoticS4.Lib.Gluing.BandLocalization
 import ExoticS4.Lib.Gluing.BandSlideFilling
@@ -2297,6 +2304,7 @@ import ExoticS4.Spikes.AlternatingR3Cuts
 import ExoticS4.Spikes.AlternatingR3Grid
 import ExoticS4.Spikes.AlternatingR3Printed
 import ExoticS4.Spikes.AlternatingR3Simple
+import ExoticS4.Spikes.AlternatingR3Stills
 import ExoticS4.Spikes.AnnularBendRotation
 import ExoticS4.Spikes.AnnularExchangeCut
 import ExoticS4.Spikes.AnnularExtensionFullness
