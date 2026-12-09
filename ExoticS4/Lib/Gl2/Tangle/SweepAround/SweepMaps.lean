@@ -140,4 +140,11 @@ def turnedMaps (r : Bool) : TurnedMaps P k r where
   back_filtered := turnedMap_filtered false r
   parallel := (turnedMap_parallel true r).trans (turnedMap_parallel false r).symm
 
+/-- **MWW Corollary 3.14** (lines 695–701) for the RIII maps: a braid word is carried through the
+row of external crossings. -/
+def braidSweep {n : ℕ} (o c : Bool) (β : List (Fin n × Bool)) :
+    SweepMap (alternatingSides o) P k (externalRow n c ++ braidBefore β)
+      (braidAfter β ++ externalRow n c) :=
+  .throughBraid uprightMaps turnedMaps o c β
+
 end ExoticS4.Gl2.Tangle.SweepAround

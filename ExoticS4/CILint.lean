@@ -611,6 +611,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedR2
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedSign
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.OrientationDictionary
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PairCancel
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.ParallelEntry
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PivotFiltration
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedComparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.PlacedR3
@@ -652,6 +653,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.StrandCrossing
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.Support
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepAgreement
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepIso
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepMaps
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepMove
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepSlide
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SweepWord
