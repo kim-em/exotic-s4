@@ -664,6 +664,7 @@ import ExoticS4.Lib.Gl2.Tangle.SweepAround.RecutMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReorderMatch
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseMove
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.ReverseSign
+import ExoticS4.Lib.Gl2.Tangle.SweepAround.Rotation
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.RowComparison
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAgreement
 import ExoticS4.Lib.Gl2.Tangle.SweepAround.SignedAssembly
