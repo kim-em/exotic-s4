@@ -3,6 +3,9 @@ module
 
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.BottomStep
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.PartialTrace
+public import ExoticS4.Lib.Gl2.Tangle.SweepAround.Rotation
+public import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalScalar
+public import ExoticS4.Lib.Gl2.Tangle.SweepAround.NestedSign
 
 /-!
 # One level at the bottom of the sweep
@@ -54,5 +57,63 @@ theorem bottomLevel_sign : TransposeSign (bottomLevel s e e' o p X R hc hb).hom.
   have h := h₁.comp h₂ (preserves_reordering _ fun _ => rfl)
   intro i j σ τ
   exact (h i j σ τ).trans (congrArg (· * _) (one_mul _))
+
+section Entry
+
+variable (t : C → Bool) (x x' : Diagram P k C) (Y R' : Diagram P k B)
+
+/-- The closure above `R`, with `R` the crossing `x'`, a diagram beside the closed strand and the
+crossing `x`, is the closure of the pair `x`, `x'` around `Y` above that diagram: the crossing at
+the bottom is carried around the closure to the top. -/
+def levelEntry : (Diagram.close (Function.Embedding.ofIsEmpty (α := Empty))
+    (Vertical.stack t (beside e Y)
+      (Vertical.stack t x' (Vertical.stack t (beside e R') x)))).complex ≅
+    (traceStack t e (Vertical.stack t (Vertical.stack t x (beside e Y)) x') R').complex :=
+  let c : DiagramContext P k C C → DiagramContext P k C Empty :=
+    .close (Function.Embedding.ofIsEmpty (α := Empty))
+  (c (Vertical.below t (beside e Y))).mapIso (Vertical.assoc t x' (beside e R') x).iso.symm ≪≫
+    (c .hole).mapIso
+      (Vertical.assoc t (beside e Y) (Vertical.stack t x' (beside e R')) x).iso.symm ≪≫
+    (rotateReordering t t _ _ _ fun b => b.elim).iso ≪≫
+    (c (Vertical.below t x)).mapIso (Vertical.assoc t (beside e Y) x' (beside e R')).iso.symm ≪≫
+    (c .hole).mapIso
+      (Vertical.assoc t x (Vertical.stack t (beside e Y) x') (beside e R')).iso.symm ≪≫
+    (c (Vertical.above t (beside e R'))).mapIso (Vertical.assoc t x (beside e Y) x').iso.symm
+
+omit [Fintype C] [DecidableEq C] in
+private theorem recut_symm {D E : Diagram P k C} (r : CubeRecut D.complex E.complex) :
+    TransposeSign r.iso.inv.f r.iso.hom.f fun _ => 1 :=
+  TransposeSign.recut_inverse r
+
+private theorem sign_one {M N K : Mat_ (FoamCat P k Empty)} {f : M ⟶ N} {f' : N ⟶ M}
+    {g : N ⟶ K} {g' : K ⟶ N} (hf : TransposeSign f f' fun _ => 1)
+    (hg : TransposeSign g g' fun _ => 1) : TransposeSign (f ≫ g) (g' ≫ f') fun _ => 1 := by
+  have h := hf.comp hg (t := fun _ => 1) fun _ _ _ => rfl
+  intro i j σ τ
+  exact (h i j σ τ).trans (congrArg (· * _) (mul_one _))
+
+omit [DecidableEq C] [Fintype B] [DecidableEq B] in
+/-- The entry has the transpose of its inverse, with sign one. -/
+theorem levelEntry_sign : TransposeSign (levelEntry e t x x' Y R').hom.f
+    (levelEntry e t x x' Y R').inv.f fun _ => 1 := by
+  let c : DiagramContext P k C C → DiagramContext P k C Empty :=
+    .close (Function.Embedding.ofIsEmpty (α := Empty))
+  have h₁ := (recut_symm (Vertical.assoc t x' (beside e R') x)).map
+    (c (Vertical.below t (beside e Y)))
+  have h₂ := (recut_symm
+    (Vertical.assoc t (beside e Y) (Vertical.stack t x' (beside e R')) x)).map (c .hole)
+  have h₃ := TransposeSign.reordering (rotateReordering t t
+    (Function.Embedding.ofIsEmpty (α := Empty))
+    (Vertical.stack t (beside e Y) (Vertical.stack t x' (beside e R'))) x
+    fun b : Empty => b.elim)
+  have h₄ := (recut_symm (Vertical.assoc t (beside e Y) x' (beside e R'))).map
+    (c (Vertical.below t x))
+  have h₅ := (recut_symm
+    (Vertical.assoc t x (Vertical.stack t (beside e Y) x') (beside e R'))).map (c .hole)
+  have h₆ := (recut_symm (Vertical.assoc t x (beside e Y) x')).map
+    (c (Vertical.above t (beside e R')))
+  exact sign_one h₁ (sign_one h₂ (sign_one h₃ (sign_one h₄ (sign_one h₅ h₆))))
+
+end Entry
 
 end ExoticS4.Gl2.Tangle.SweepAround
