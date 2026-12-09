@@ -888,8 +888,9 @@ theorem euler_sum_bottomStatesWithPairs (r : ℕ) (m : Fin (r - 1) → ℕ) (hm 
 theorem aeval_throughChar {R : Type*} [CommRing R] (r : ℕ) (v : R) :
     Polynomial.aeval v (ThroughState.throughChar r) =
       ∑ i ∈ Finset.range (r + 1), (-1 : R) ^ i * ((r - i).choose i : R) * v ^ (r - 2 * i) := by
-  simp only [ThroughState.throughChar, ThroughState.throughTerm, map_sum, map_mul, map_pow,
-    map_neg, map_one, map_natCast, aeval_X]
+  rw [ThroughState.throughChar, ExoticS4.ChebyshevCharacter.binomS]
+  simp only [ExoticS4.ChebyshevCharacter.binomTerm, map_sum, map_mul, map_pow, map_neg, map_one,
+    map_natCast, aeval_X]
 
 /-- **General bottom-layer character theorem** (X 7049–7053): for any commutative ring `R`,
 any `v : R`, any `r : ℕ`, and any positive spanning-chord multiplicities `m`, the signed
@@ -1143,21 +1144,23 @@ end ThroughSurgeryCube
 /-- Whenever `2 * i > r`, `ThroughState.throughTerm r i` vanishes. -/
 theorem throughTerm_eq_zero_of_lt {r i : ℕ} (hi : r < 2 * i) :
     ThroughState.throughTerm r i = 0 := by
-  unfold ThroughState.throughTerm
-  rw [Nat.choose_eq_zero_of_lt (by omega)]
-  simp
+  change ExoticS4.ChebyshevCharacter.binomTerm (R := ℤ) r i = 0
+  unfold ExoticS4.ChebyshevCharacter.binomTerm
+  rw [Nat.choose_eq_zero_of_lt (show r - i < i by omega), Nat.cast_zero, mul_zero, map_zero,
+    zero_mul]
 
 /-- The `(r - 2 * i)`-th coefficient of `throughChar r` is `(-1)^i (r - i choose i)` for
 every `2 * i ≤ r`. -/
 theorem coeff_throughChar_sub_two_mul (r i : ℕ) (hi : 2 * i ≤ r) :
     (ThroughState.throughChar r).coeff (r - 2 * i) = (-1 : ℤ) ^ i * ((r - i).choose i : ℤ) := by
-  unfold ThroughState.throughChar
+  unfold ThroughState.throughChar ExoticS4.ChebyshevCharacter.binomS
   rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
-  · simp only [ThroughState.throughTerm, Polynomial.coeff_C_mul_X_pow, ↓reduceIte]
+  · simp only [ExoticS4.ChebyshevCharacter.binomTerm, Polynomial.coeff_C_mul_X_pow, ↓reduceIte]
   · intro j _ hji
     by_cases hj : r < 2 * j
-    · rw [throughTerm_eq_zero_of_lt hj, Polynomial.coeff_zero]
-    · simp only [ThroughState.throughTerm, Polynomial.coeff_C_mul_X_pow]
+    · rw [show ExoticS4.ChebyshevCharacter.binomTerm (R := ℤ) r j = 0 from
+    throughTerm_eq_zero_of_lt hj, Polynomial.coeff_zero]
+    · simp only [ExoticS4.ChebyshevCharacter.binomTerm, Polynomial.coeff_C_mul_X_pow]
       rw [ite_eq_right (by omega)]
   · intro hiMem
     exact absurd (Finset.mem_range.2 (by omega)) hiMem
@@ -1171,22 +1174,23 @@ theorem coeff_throughChar_self (r : ℕ) : (ThroughState.throughChar r).coeff r 
 /-- All coefficients of `throughChar r` above degree `r` vanish (X 7058–7063). -/
 theorem coeff_throughChar_of_gt {r k : ℕ} (hk : r < k) :
     (ThroughState.throughChar r).coeff k = 0 := by
-  unfold ThroughState.throughChar
+  unfold ThroughState.throughChar ExoticS4.ChebyshevCharacter.binomS
   rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun i _ => ?_
-  simp only [ThroughState.throughTerm, Polynomial.coeff_C_mul_X_pow]
+  simp only [ExoticS4.ChebyshevCharacter.binomTerm, Polynomial.coeff_C_mul_X_pow]
   rw [ite_eq_right (by omega)]
 
 /-- **Parity support** of `throughChar r`: the `k`-th coefficient vanishes whenever
 `k % 2 ≠ r % 2`. -/
 theorem coeff_throughChar_of_parity {r k : ℕ} (hpar : k % 2 ≠ r % 2) :
     (ThroughState.throughChar r).coeff k = 0 := by
-  unfold ThroughState.throughChar
+  unfold ThroughState.throughChar ExoticS4.ChebyshevCharacter.binomS
   rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun i _ => ?_
   by_cases hi : r < 2 * i
-  · rw [throughTerm_eq_zero_of_lt hi, Polynomial.coeff_zero]
-  · simp only [ThroughState.throughTerm, Polynomial.coeff_C_mul_X_pow]
+  · rw [show ExoticS4.ChebyshevCharacter.binomTerm (R := ℤ) r i = 0 from
+      throughTerm_eq_zero_of_lt hi, Polynomial.coeff_zero]
+  · simp only [ExoticS4.ChebyshevCharacter.binomTerm, Polynomial.coeff_C_mul_X_pow]
     rw [ite_eq_right (by omega)]
 
 /-- `throughChar r` has exact degree `r`. -/
