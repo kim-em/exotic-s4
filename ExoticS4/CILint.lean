@@ -16,6 +16,7 @@ import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.ChargeSplitting
+import ExoticS4.Lib.Algebra.ChebyshevCharacter
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
@@ -736,6 +737,7 @@ import ExoticS4.Lib.Gluing.MarkedDiskTurn
 import ExoticS4.Lib.Gluing.MarkedExcision
 import ExoticS4.Lib.Gluing.MarkedExcisionReading
 import ExoticS4.Lib.Gluing.MixedWidth
+import ExoticS4.Lib.Gluing.MultiInputDiskMovies
 import ExoticS4.Lib.Gluing.MultiInputSplitBall
 import ExoticS4.Lib.Gluing.OmittedBandLongitude
 import ExoticS4.Lib.Gluing.OmittedDisk
@@ -1592,6 +1594,7 @@ import ExoticS4.Paper.AnnularCocenterComparison
 import ExoticS4.Paper.AnnularCocenterTraceWiring
 import ExoticS4.Paper.AnnularComparisonAssembly
 import ExoticS4.Paper.AnnularComparisonData
+import ExoticS4.Paper.AnnularHeartAssembly
 import ExoticS4.Paper.AnnularShadow
 import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
@@ -2418,6 +2421,7 @@ import ExoticS4.Paper.SewingWidthTuple
 import ExoticS4.Paper.SewingWidthValuation
 import ExoticS4.Paper.SignedCocenterSaddles
 import ExoticS4.Paper.SkeinWidth.DimensionCount
+import ExoticS4.Paper.SkeinWidth.IteratedCopies
 import ExoticS4.Paper.SkeinWidth.MatchingCount
 import ExoticS4.Paper.SkeinWidth.PackingAsymptotics
 import ExoticS4.Paper.SkeinWidth.PackingCount

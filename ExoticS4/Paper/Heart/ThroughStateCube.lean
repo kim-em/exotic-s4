@@ -1,5 +1,6 @@
 /- Lemma X:11.4 on the stack of γ_(1,2) on γ_(-1,2) (X 6969–7053). -/
 import Mathlib
+import ExoticS4.Lib.Algebra.ChebyshevCharacter
 
 /-!
 # The through state lemma on the stack of `γ_(1,2)` on `γ_(-1,2)`
@@ -201,76 +202,40 @@ open Polynomial
 /-- The contribution of the choices of `i` disjoint adjacent pairs among `r` parallels to the
 character of the lowest layer: `(-1)^i (r - i choose i) v^{r - 2i}` (X 7046–7049). -/
 noncomputable def throughTerm (r i : ℕ) : ℤ[X] :=
-  C ((-1 : ℤ) ^ i * ((r - i).choose i : ℤ)) * X ^ (r - 2 * i)
+  ExoticS4.ChebyshevCharacter.binomTerm (R := ℤ) r i
 
 /-- The character of the lowest layer on the first factor, divided by `dim P` (X 7049):
 `Σ_i (-1)^i (r - i choose i) v^{r - 2i}`. -/
-noncomputable def throughChar (r : ℕ) : ℤ[X] := ∑ i ∈ Finset.range (r + 1), throughTerm r i
+noncomputable def throughChar (r : ℕ) : ℤ[X] := ExoticS4.ChebyshevCharacter.binomS ℤ r
 
 theorem throughTerm_succ (r i : ℕ) :
-    throughTerm (r + 2) (i + 1) = X * throughTerm (r + 1) (i + 1) - throughTerm r i := by
-  unfold throughTerm
-  by_cases hi : i ≤ r
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hi
-    have e1 : i + j + 2 - (i + 1) = j + 1 := by omega
-    have e2 : i + j + 1 - (i + 1) = j := by omega
-    have e3 : i + j - i = j := by omega
-    rw [e1, e2, e3, Nat.choose_succ_succ]
-    by_cases hj : j ≤ i
-    · have e4 : i + j + 2 - 2 * (i + 1) = i + j - 2 * i := by omega
-      rw [e4, Nat.choose_eq_zero_of_lt (show j < i + 1 by omega)]
-      simp only [add_zero, Nat.cast_zero, mul_zero, map_zero, zero_mul, zero_sub, pow_succ,
-        mul_neg, mul_one, neg_mul, map_neg]
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (show i + 1 ≤ j by omega)
-      have e4 : i + (i + 1 + m) + 2 - 2 * (i + 1) = m + 1 := by omega
-      have e5 : i + (i + 1 + m) + 1 - 2 * (i + 1) = m := by omega
-      have e6 : i + (i + 1 + m) - 2 * i = m + 1 := by omega
-      rw [e4, e5, e6]
-      simp only [Nat.cast_add, map_mul, map_add, map_pow, map_neg, map_one, pow_succ]
-      ring
-  · have e1 : r + 2 - (i + 1) = 0 := by omega
-    have e2 : r + 1 - (i + 1) = 0 := by omega
-    have e3 : r - i = 0 := by omega
-    rw [e1, e2, e3, Nat.choose_zero_succ, Nat.choose_eq_zero_of_lt (show 0 < i by omega)]
-    simp
+    throughTerm (r + 2) (i + 1) = X * throughTerm (r + 1) (i + 1) - throughTerm r i :=
+  ExoticS4.ChebyshevCharacter.binomTerm_succ (R := ℤ) r i
 
 /-- "The sum satisfies […] `C_r = v C_{r-1} - C_{r-2}`" (X 7053). -/
 theorem throughChar_add_two (r : ℕ) :
-    throughChar (r + 2) = X * throughChar (r + 1) - throughChar r := by
-  have h0 : throughTerm (r + 2) 0 = X * throughTerm (r + 1) 0 := by
-    simp [throughTerm, pow_succ, mul_comm]
-  have h1 : throughTerm (r + 1) (r + 2) = 0 := by
-    simp [throughTerm, show r + 1 - (r + 2) = 0 by omega]
-  have h2 : throughTerm r (r + 1) = 0 := by
-    simp [throughTerm, show r - (r + 1) = 0 by omega]
-  have e1 : ∑ i ∈ Finset.range (r + 1 + 1), throughTerm (r + 1) i =
-      ∑ i ∈ Finset.range (r + 2), throughTerm (r + 1) (i + 1) + throughTerm (r + 1) 0 := by
-    rw [← Finset.sum_range_succ' (fun i => throughTerm (r + 1) i) (r + 2),
-      Finset.sum_range_succ _ (r + 2), h1, add_zero]
-  have e2 : ∑ i ∈ Finset.range (r + 1), throughTerm r i =
-      ∑ i ∈ Finset.range (r + 2), throughTerm r i := by
-    rw [Finset.sum_range_succ _ (r + 1), h2, add_zero]
-  unfold throughChar
-  rw [e1, e2, Finset.sum_range_succ' _ (r + 2), h0]
-  simp only [throughTerm_succ, Finset.sum_sub_distrib, ← Finset.mul_sum]
-  ring
+    throughChar (r + 2) = X * throughChar (r + 1) - throughChar r :=
+  ExoticS4.ChebyshevCharacter.binomS_add_two (R := ℤ) r
 
 /-- **The character of the lowest layer is the character of `∇(r)`** (X 7049–7053): "The sum
 satisfies `C_0 = 1`, `C_1 = v`, `C_r = v C_{r-1} - C_{r-2}`, so is the character of `∇(r)`."
 `Polynomial.Chebyshev.S` is the Chebyshev polynomial of the second kind in `v / 2`, the
 character of the symmetric power in `v = ch V`. -/
 theorem throughChar_eq_S (r : ℕ) : throughChar r = Chebyshev.S ℤ r := by
-  induction r using Nat.twoStepInduction with
-  | zero => simp [throughChar, throughTerm]
-  | one => simp [throughChar, throughTerm, Finset.sum_range_succ]
-  | more r ih0 ih1 =>
-    rw [throughChar_add_two, ih1, ih0]
-    push_cast
-    exact (Chebyshev.S_add_two ℤ r).symm
+  rw [throughChar]
+  exact (ExoticS4.ChebyshevCharacter.S_nat_eq_binomS (R := ℤ) r).symm
 
 /-- For `r = 4` the character is `v⁴ - 3 v² + 1`, with the coefficients of `euler`. -/
 theorem throughChar_four : throughChar 4 = X ^ 4 - 3 * X ^ 2 + 1 := by
-  simp [throughChar, throughTerm, Finset.sum_range_succ, Nat.choose]
+  rw [throughChar, ← ExoticS4.ChebyshevCharacter.S_nat_eq_binomS (R := ℤ)]
+  have h2 : Chebyshev.S ℤ ((2:ℤ) + 2) = X * Chebyshev.S ℤ ((2:ℤ) + 1) - Chebyshev.S ℤ 2 :=
+    Chebyshev.S_add_two ℤ 2
+  have h1 : Chebyshev.S ℤ ((1:ℤ) + 2) = X * Chebyshev.S ℤ ((1:ℤ) + 1) - Chebyshev.S ℤ 1 :=
+    Chebyshev.S_add_two ℤ 1
+  have h0 : Chebyshev.S ℤ ((0:ℤ) + 2) = X * Chebyshev.S ℤ ((0:ℤ) + 1) - Chebyshev.S ℤ 0 :=
+    Chebyshev.S_add_two ℤ 0
+  norm_num at h2 h1 h0
+  norm_num [h2, h1, h0, Chebyshev.S_zero, Chebyshev.S_one]
   ring
 
 end ExoticS4.PageTrace.ThroughState
