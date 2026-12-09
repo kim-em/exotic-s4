@@ -251,7 +251,7 @@ Overall F-strength flag. Everything in Sections 4 and 5 uses F:1.1 at full deriv
 
 ## (C) Purely algebraic or computational pieces formalizable early
 
-C1. **(1 - SM)^2 = 1 given MS = 2** (M 1772-1774). One line in any ring. Trivial.
+C1. **(1 - SM)^2 = 1 given MS = 2** (M 1772-1774). Done: `Lib/Algebra/BrauerInvolution.lean` (`one_sub_mul_sq`) (#1629).
 
 C2. **Temperley-Lieb / oriented Brauer at loop value 2 versus GL_2.** (M 1786-1806.) Statement: for a free rank-2 module V over a commutative ring k, the noncrossing-matching tensors in Hom(1, (V (x) V^*)^{(x) n}) (equivalently TL_n(2) -> End(V^{(x) n})) are linearly independent over every field (leading-word argument M 1798-1801), and span the invariants (FFT). Prereqs: Mathlib has tensor powers, Catalan numbers, `Matrix`, but no TL algebra, no Schur-Weyl, no FFT. Size M for injectivity (combinatorial), L for spanning in char 0 (needs complete reducibility of GL_2 or SL_2 polynomial representations, or a direct sl_2 weight argument).
 
