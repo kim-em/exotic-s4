@@ -357,7 +357,8 @@ theorem carries_reordering (hport : ∀ c, T.port.code c = U.port.code c) {l r p
     refine E.bits.injective (funext fun c => ?_)
     obtain ⟨c, rfl⟩ := (T.reordering U hport h).crossing.surjective c
     have h₁ := ((T.reordering U hport h).degrees_vertex (T.resolution A) c).trans
-      ((T.degrees_resolution hA c).trans (U.degrees_resolution hB ((T.reordering U hport h).crossing c)).symm)
+      ((T.degrees_resolution hA c).trans
+        (U.degrees_resolution hB ((T.reordering U hport h).crossing c)).symm)
     have h₂ := add_left_cancel h₁
     revert h₂
     cases E.bits ((T.reordering U hport h).vertex (T.resolution A)) _ <;>
