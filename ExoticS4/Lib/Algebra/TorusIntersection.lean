@@ -12,9 +12,11 @@ public import Mathlib
 # Torus intersection numbers
 
 On `H₁(T²; ℤ) ≅ ℤ²` with intersection pairing `(a, b) ↦ a₁ b₂ − a₂ b₁`, the classes
-`(2m₁, b₁)` and `(2m₂, b − b₁)` pair to `2(m₂ b₁ − m₁(b − b₁)) = 2(m b₁ − m₁ b)` where
-`m = m₁ + m₂`. Shifting `b₁ ↦ b₁ + c` changes this by `2 m₂ c`, which is the sign/count input
-used in the two-intersection analysis.
+`(2m₁, b₁)` and `(2m₂, b − b₁)` satisfy
+`pairing = 2(m₁ b − (m₁ + m₂) b₁)`, so `|pairing| = 2 |(m₁ + m₂) b₁ − m₁ b|` with
+`m = m₁ + m₂`. Shifting the first family's second coordinate `b₁ ↦ b₁ + c` (leaving the second
+class unchanged) changes the pairing to `2 (m₁ b − (m₁ + m₂) b₁ − m₂ c)`; this is the shift used
+in the two-intersection analysis.
 -/
 
 @[expose] public section
@@ -46,17 +48,16 @@ theorem abs_pairing_two_intersection (m₁ m₂ b b₁ : ℤ) :
   have h : 2 * m₁ * (b - b₁) - b₁ * (2 * m₂) = 2 * (m₁ * b - (m₁ + m₂) * b₁) := by ring
   rw [h, abs_mul, abs_two, ← neg_sub (m₁ * b) ((m₁ + m₂) * b₁), abs_neg]
 
-/-- The signed pairing after shifting `b₁` by `c`. -/
+/-- The signed pairing after shifting only the first family's second coordinate by `c`
+(X l.7501-7533: the shift is `b₁ ↦ b₁ + c`, the second class is unchanged). -/
 theorem pairing_two_intersection_shift (m₁ m₂ b b₁ c : ℤ) :
-    pairing (2 * m₁, b₁ + c) (2 * m₂, b - (b₁ + c)) =
-      2 * (m₁ * b - (m₁ + m₂) * (b₁ + c)) := by
+    pairing (2 * m₁, b₁ + c) (2 * m₂, b - b₁) =
+      2 * (m₁ * b - (m₁ + m₂) * b₁ - m₂ * c) := by
   simp only [pairing]; ring
 
 theorem abs_pairing_two_intersection_shift (m₁ m₂ b b₁ c : ℤ) :
-    |pairing (2 * m₁, b₁ + c) (2 * m₂, b - (b₁ + c))| =
-      2 * |((m₁ + m₂) * (b₁ + c)) - m₁ * b| := by
+    |pairing (2 * m₁, b₁ + c) (2 * m₂, b - b₁)| =
+      2 * |m₁ * b - (m₁ + m₂) * b₁ - m₂ * c| := by
   rw [pairing_two_intersection_shift, abs_mul, abs_two]
-  congr 1
-  rw [abs_sub_comm]
 
 end ExoticS4.TorusIntersection
