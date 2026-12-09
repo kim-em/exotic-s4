@@ -5,6 +5,7 @@ public import ExoticS4.Lib.Gl2.Tangle.DiagramReorder
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.PartialTrace
 public import ExoticS4.Lib.Gl2.Tangle.SweepAround.StrandCrossing
+public import ExoticS4.Lib.Gl2.Tangle.SweepAround.TraceMatch
 
 /-!
 # A closed crossing of two strands is a curl
@@ -122,5 +123,23 @@ def curlReordering : (p : Bool) →
       crossing := (sumEmpty Unit Empty).symm
       pair := fun _ => curlArcs_pair ha hb
       base := fun _ => rfl }
+
+/-- The positive and negative curls are matched by the crossing change. -/
+def curlChange : (curl (P := P) (k := k) true).Match (curl false) :=
+  (strandChange (P := P) (k := k) Bool.false_ne_true).close FoamCat.curlEmb
+
+/-- The curl of the first crossing has the same entries in the front and back diagrams. -/
+theorem curlReordering_sameEntries :
+    SameEntries ((strandChange (P := P) (k := k) h).close (closedCuts e))
+      (besideMatch f curlChange) (curlReordering h ha hb true).iso.hom.f
+      (curlReordering h ha hb false).iso.hom.f := by
+  refine Reordering.sameEntries _ _ _ _ (fun i => ?_) (fun j => ?_) (Equiv.refl _)
+    (fun i x => ?_) (fun j x => ?_)
+  · cases i <;> rfl
+  · rw [Reordering.sign_eq_one_of_order _ (fun _ _ h => (h : False).elim),
+      Reordering.sign_eq_one_of_order _ (fun _ _ h => (h : False).elim)]
+  · cases i <;> rfl
+  · obtain ⟨j₁, j₂⟩ := j
+    cases j₁ <;> rcases x with x | x <;> rfl
 
 end ExoticS4.Gl2.Tangle.SweepAround
