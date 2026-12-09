@@ -126,5 +126,46 @@ def ofNeighbours {a b : C} (h : a ≠ b) (hs : s b = !s a) : StrandCancel P k s 
     recut h (crossingOrder h true) (crossingOrder h false) c.equiv (p := id) (fun _ _ => rfl)
       c.sign c.support
 
+variable {a b : C} (h : a ≠ b) (hs : s b = !s a) (c : Bool)
+
+/-- The weight of the resolutions of a negative external crossing above the positive one which
+cancels it, in the front diagram. Exactly one of them is counted. -/
+def frontWeight (i : (stack s (strandCrossing (P := P) (k := k) h false)
+    (strandCrossing h true)).complex.X.ι) : SweepWeight :=
+  (if turnback h false i.1 then (-1, 1, .ofMul (if c then -1 else 1)) else 0) +
+    (CrossingKind.external (!c)).weight (turnback h true i.2)
+
+/-- The front RII equivalence: the mirror image of the back one. -/
+def front : Cx.HEquiv (stack s (strandCrossing (P := P) (k := k) h false)
+    (strandCrossing h true)).complex (strandsDiagram (C := C)).complex :=
+  ((IsMirror.changeBack h).stack s (IsMirror.change h)).equiv IsMirror.strands
+    (ofNeighbours (P := P) (k := k) h hs).equiv
+
+/-- **MWW Lemmas 3.10 and 3.11** (lines 579–601) for two cancelling external crossings: the front
+and back RII removals agree in equal external degree, and so do the insertions. -/
+theorem agreement :
+    SweepAgreement (stackMatch s (strandChangeBack h) (strandChange h)) (.refl strandsDiagram)
+        (front (P := P) (k := k) h hs).hom (ofNeighbours h hs).equiv.hom (frontWeight h c)
+        (fun _ => 0) ∧
+      SweepAgreement (.refl strandsDiagram) (stackMatch s (strandChangeBack h) (strandChange h))
+        (front (P := P) (k := k) h hs).inv (ofNeighbours h hs).equiv.inv (fun _ => 0)
+        (frontWeight h c) := by
+  refine ((IsMirror.changeBack h).stack s (IsMirror.change h)).exchange IsMirror.strands _
+    (ofNeighbours h hs).sign fun i j hn => ?_
+  have hp : (!i.1) ≠ (!i.2) := of_eq_true ((ofNeighbours (P := P) (k := k) h hs).support _ j hn)
+  have key (x y c : Bool) (hp : (!x) ≠ (!y)) :
+      ((if x then ((-1, 1, .ofMul (if c then -1 else 1)) : SweepWeight) else 0) +
+        (CrossingKind.external (!c)).weight (!y)).1 = 0 ∧
+      ((if x then ((-1, 1, .ofMul (if c then -1 else 1)) : SweepWeight) else 0) +
+        (CrossingKind.external (!c)).weight (!y)).2.1 = 0 ∧
+      FoamCat.RII.Parallel.turnbackSign ((!x, !y) : Bool × Bool) =
+        ((SweepWeight.sign ((if x then ((-1, 1, .ofMul (if c then -1 else 1)) : SweepWeight)
+          else 0) + (CrossingKind.external (!c)).weight (!y)) : ℤ) : R) := by
+    cases x <;> cases y <;> cases c <;> first
+      | exact absurd rfl hp
+      | exact ⟨rfl, rfl, by simp [FoamCat.RII.Parallel.turnbackSign, CrossingKind.weight,
+          SweepWeight.sign]⟩
+  exact key i.1 i.2 c hp
+
 end StrandCancel
 end ExoticS4.Gl2.Tangle.SweepAround
