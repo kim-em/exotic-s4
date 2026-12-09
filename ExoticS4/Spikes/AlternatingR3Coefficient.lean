@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Spikes.AlternatingR3Stills
 public import ExoticS4.Spikes.AlternatingR3Printed
+public import ExoticS4.Spikes.AlternatingR3BoxRead
 public import ExoticS4.Lib.Gl2.Tangle.TableStates
 
 /-!
@@ -209,9 +210,6 @@ private theorem val_identify {C : Type} {X Y X' Y' : FoamCat P k C} (f : X ⟶ Y
   rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
   rfl
 
-/-- The numbers of the arcs of a bigon. -/
-def bigonCode (x : Bool ⊕ Bool) : ℕ := Sum.elim Bool.toNat (fun y => 2 + Bool.toNat y) x
-
 theorem bits_zero (s : Bool) : (∀ x : Bool, (canonicalBits s 0 false).testBit x.toNat = s) ∧
     (∀ x, (canonicalBits s 0 true).testBit (bigonCode x) =
       MovieTool.MM7Recut.nestedState s (!s) x) ∧
@@ -312,11 +310,7 @@ theorem localEntry_four (s : Bool) : localEntry (P := P) (k := k) s 4 =
 /-- The colours of the three strands in the middle move. -/
 def middleColours (s : Bool) (i : Fin 3) : Bool := (i != 2) ^^ s
 
-/-- The numbers of the arcs of three stacked diagrams. -/
-def stackCode (x : (Fin 3 ⊕ Fin 3) ⊕ Fin 3) : ℕ :=
-  Sum.elim (Sum.elim Fin.val fun y => 3 + y.val) (fun y => 6 + y.val) x
-
-theorem bits_two (s after : Bool) : (∀ x, (canonicalBits s 2 after).testBit (stackCode x) =
+theorem bits_two (s after : Bool) : (∀ x, (canonicalBits s 2 after).testBit (braidCode x) =
       orientedState (middleColours s) x) ∧
     (orientedBits 2 after).testBit 0 = !after ∧ (orientedBits 2 after).testBit 1 = true ∧
       (orientedBits 2 after).testBit 2 = after := by
