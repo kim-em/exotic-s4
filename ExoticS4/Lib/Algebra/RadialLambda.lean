@@ -86,18 +86,13 @@ theorem detPair_even {u v : ℤ × ℤ} (hu : u ∈ radialLattice) (hv : v ∈ r
 
 /-- The 2-cocycle identity for the determinant pairing, stated on all of `ℤ²`:
 `detPair u v + detPair (u + v) w = detPair v w + detPair u (v + w)`, i.e. the factor set
-`ω u v = detPair u v` satisfies `ω u v * ω (u+v) w = ω v w * ω u (v+w)` in the additive group.
+`ω u v = detPair u v` is additive: `ω u v + ω (u+v) w = ω v w + ω u (v+w)`.
 No hypothesis on `u v w` is needed; it is an identity in `ℤ`. -/
 theorem detPair_cocycle (u v w : ℤ × ℤ) :
     detPair u v + detPair (u.1 + v.1, u.2 + v.2) w =
       detPair v w + detPair u (v.1 + w.1, v.2 + w.2) := by
   simp only [detPair]
   ring
-
-/-- Alias of `detPair_even` under a name that notes the intended use (an integer-valued
-normalized pairing on `Λ`). Kept for call-site readability. -/
-theorem detPair_even_of_mem {u v : ℤ × ℤ} (hu : u ∈ radialLattice) (hv : v ∈ radialLattice) :
-    Even (detPair u v) := detPair_even hu hv
 
 /-- The 2-cocycle identity for the normalized pairing `detPair / 2` on `Λ`:
 `ω(u, v) + ω(u + v, w) = ω(v, w) + ω(u, v + w)` with `ω x y := detPair x y / 2`, each term an
