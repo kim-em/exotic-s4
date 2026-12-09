@@ -38,8 +38,8 @@ The contents of this file, all proved directly from Mathlib:
 * `homogeneousCore_isPrime_lex` (for lexicographic `ℤ ×ₗ ℤ` gradings): same statement.
 * `homogeneous_mem_of_mem`: the homogeneous witnesses in `p` already lie in the core
   (Mathlib: `Ideal.mem_homogeneousCore_of_homogeneous_of_mem`).
-* `homogeneousCore_le` (namespace-generic over the ordered cancellative monoid): the core is
-  contained in `p` (Mathlib: `Ideal.toIdeal_homogeneousCore_le`).
+* `homogeneousCore_le` (generic over the grading monoid): the core is contained in `p`
+  (Mathlib: `Ideal.toIdeal_homogeneousCore_le`).
 * `homogeneousCore_mono`: `p ↦ homogeneousCore 𝒜 p` is monotone.
 
 The role of the core in the pole argument: given a prime `q` and a homogeneous polynomial
@@ -77,21 +77,21 @@ theorem homogeneousCore_isPrime_lex (𝒜 : (ℤ ×ₗ ℤ) → σ) [GradedRing 
   Ideal.IsPrime.homogeneousCore hp
 
 /-- The homogeneous core is contained in the original prime. -/
-theorem homogeneousCore_le (𝒜 : Type*) [AddCommMonoid 𝒜] [LinearOrder 𝒜]
-    [IsOrderedCancelAddMonoid 𝒜] {𝔄 : 𝒜 → σ} [GradedRing 𝔄] (p : Ideal A) :
+theorem homogeneousCore_le {ι : Type*} [AddMonoid ι] [DecidableEq ι] {𝔄 : ι → σ}
+    [GradedRing 𝔄] (p : Ideal A) :
     (p.homogeneousCore 𝔄).toIdeal ≤ p :=
   Ideal.toIdeal_homogeneousCore_le 𝔄 p
 
 /-- A homogeneous element of a prime ideal lies in its homogeneous core. -/
-theorem homogeneous_mem_of_mem {ι : Type*} [AddCommMonoid ι] [LinearOrder ι]
-    [IsOrderedCancelAddMonoid ι] {𝒜 : ι → σ} [GradedRing 𝒜] {p : Ideal A} {x : A}
+theorem homogeneous_mem_of_mem {ι : Type*} [AddMonoid ι] [DecidableEq ι] {𝒜 : ι → σ}
+    [GradedRing 𝒜] {p : Ideal A} {x : A}
     (hx : SetLike.IsHomogeneousElem 𝒜 x) (hp : x ∈ p) :
     x ∈ (p.homogeneousCore 𝒜).toIdeal :=
   Ideal.mem_homogeneousCore_of_homogeneous_of_mem hx hp
 
 /-- The core construction is monotone: `p ≤ q` implies `p_h ≤ q_h`. -/
-theorem homogeneousCore_mono {ι : Type*} [AddCommMonoid ι] [LinearOrder ι]
-    [IsOrderedCancelAddMonoid ι] {𝒜 : ι → σ} [GradedRing 𝒜] {p q : Ideal A} (h : p ≤ q) :
+theorem homogeneousCore_mono {ι : Type*} [AddMonoid ι] [DecidableEq ι] {𝒜 : ι → σ}
+    [GradedRing 𝒜] {p q : Ideal A} (h : p ≤ q) :
     p.homogeneousCore 𝒜 ≤ q.homogeneousCore 𝒜 :=
   Ideal.homogeneousCore_mono 𝒜 h
 
