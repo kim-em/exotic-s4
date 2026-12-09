@@ -165,6 +165,63 @@ theorem wordTranspose_filtered {s r : Bool}
           sweepResolutionExternalGrade true (!r) (!s) (!s) y := by decide
   exact key s r x y h
 
+omit [CommRing k] [Algebra k R] [Invertible (2 : R)] in
+/-- The mirror image of the word with the opposite signs. -/
+theorem mirror_word (w p q r : Bool) :
+    (signedWord (P := P) (k := k) w (!p) (!q) (!r)).mirror = signedWord w p q r := by
+  simpa only [Bool.not_not] using mirror_signedWord (P := P) (k := k) w (!p) (!q) (!r)
+
+private theorem mirror_word_index (w p q r : Bool) (x : SweepResolution) :
+    HEq ((signedWord (P := P) (k := k) w (!p) (!q) (!r)).mirrorMatch.index
+      (sweepResolutionIndex w (!p) (!q) (!r) x))
+      (sweepResolutionIndex (P := P) (k := k) w p q r x) := by
+  have h := mirror_index (P := P) (k := k) w (!p) (!q) (!r) x
+  cases p <;> cases q <;> cases r <;> exact h
+
+/-- The transpose of a map from `212` to `121` with the opposite signs. -/
+def reverseTranspose {s r : Bool} (F : (signedWord (P := P) (k := k) false (!s) (!s) (!r)).complex ⟶
+      (signedWord true (!r) (!s) (!s)).complex) :
+    (signedWord (P := P) (k := k) true r s s).complex ⟶ (signedWord false s s r).complex :=
+  transpose (mirror_word true r s s) (mirror_word false s s r) F
+
+theorem reverseTranspose_entry {s r : Bool}
+    (F : (signedWord (P := P) (k := k) false (!s) (!s) (!r)).complex ⟶
+      (signedWord true (!r) (!s) (!s)).complex) (x y : SweepResolution) :
+    reverseEntry s r (reverseTranspose F) x y =
+      (sweepResolutionEntry (!s) (!r) F x y).transpose :=
+  funext fun σ => funext fun τ => transpose_val _ _ F (mirror_word_index true r s s y)
+    (mirror_word_index false s s r x) _ _ _ _ σ τ
+
+/-- The transpose of a filtered map from `212` to `121` is filtered. -/
+theorem reverseTranspose_filtered {s r : Bool}
+    {F : (signedWord (P := P) (k := k) false (!s) (!s) (!r)).complex ⟶
+      (signedWord true (!r) (!s) (!s)).complex}
+    (hF : Filtered
+      (sweepExternalDegree false (!s) (!s) (!r) ∘ (signedIndex false (!s) (!s) (!r)).symm)
+      (sweepExternalDegree true (!r) (!s) (!s) ∘ (signedIndex true (!r) (!s) (!s)).symm) F.f) :
+    Filtered (sweepExternalDegree true r s s ∘ (signedIndex true r s s).symm)
+      (sweepExternalDegree false s s r ∘ (signedIndex false s s r).symm)
+      (reverseTranspose F).f := by
+  intro j i hn
+  obtain ⟨x, rfl⟩ := (sweepResolutionIndex_bijective false s s r).surjective i
+  obtain ⟨y, rfl⟩ := (sweepResolutionIndex_bijective true r s s).surjective j
+  have h := hF (sweepResolutionIndex false (!s) (!s) (!r) x)
+    (sweepResolutionIndex true (!r) (!s) (!s) y) fun hz =>
+    hn (FoamCat.hom_ext (funext fun σ => funext fun τ => by
+      have e := congrFun₂ (reverseTranspose_entry F x y)
+        (σ ∘ (Equiv.cast (congrArg FoamCat.E (sweepResolutionIndex_obj _ _ _ _ _))).symm)
+        (τ ∘ (Equiv.cast (congrArg FoamCat.E (sweepResolutionIndex_obj _ _ _ _ _))).symm)
+      simp only [reverseEntry, Function.comp_assoc, Equiv.symm_comp_self,
+        Function.comp_id] at e
+      refine e.trans ((Matrix.transpose_apply _ _ _).trans ?_)
+      simp only [sweepResolutionEntry, hz, FoamCat.zero_val, Matrix.zero_apply]))
+  rw [degree_index, degree_index] at h ⊢
+  have key : ∀ s r x y, sweepResolutionExternalGrade false (!s) (!s) (!r) x ≤
+      sweepResolutionExternalGrade true (!r) (!s) (!s) y →
+        sweepResolutionExternalGrade true r s s y ≤
+          sweepResolutionExternalGrade false s s r x := by decide
+  exact key s r x y h
+
 /-- **MWW Proposition 3.13** (lines 686–694) for the moves from `121` to `212`. Let `F` and `G` be
 filtered chain maps for the front and back passages that agree on the parallel resolution. In equal
 external degree their entries agree up to the sign of the first external turnbacks. -/
