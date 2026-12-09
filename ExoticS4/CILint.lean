@@ -336,6 +336,7 @@ import ExoticS4.Lib.Gl2.Tangle.ClosedCup
 import ExoticS4.Lib.Gl2.Tangle.ClosedStates
 import ExoticS4.Lib.Gl2.Tangle.CommonBraidHom
 import ExoticS4.Lib.Gl2.Tangle.Crossing
+import ExoticS4.Lib.Gl2.Tangle.CrossingChange
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxAdjunction
 import ExoticS4.Lib.Gl2.Tangle.CxCancel
