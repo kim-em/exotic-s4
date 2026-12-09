@@ -50,25 +50,27 @@ def siteWord (e : C ≃ Fin 3 ⊕ S) (t : S → Bool) (w p q r : Bool) : Diagram
 def siteContext (e : C ≃ Fin 3 ⊕ S) : DiagramContext P k (Fin 3) C :=
   .close e.toEmbedding (.left .hole strandsDiagram)
 
+/-- Three diagrams beside parallel strands form a placed stack. -/
+def placedStack (e : C ≃ Fin 3 ⊕ S) (t : S → Bool) (A₁ A₂ A₃ : Diagram P k (Fin 3)) :
+    (Vertical.stack (Sum.elim localTop t ∘ e) (Vertical.stack (Sum.elim localTop t ∘ e)
+      (beside e A₁) (beside e A₂)) (beside e A₃)).complex ≅
+      ((siteContext e).plug (ReidemeisterThree.stack (ReidemeisterThree.stack A₁ A₂) A₃)).complex :=
+  besideStackThree e localTop t A₁ A₂ A₃ ≪≫ (siteContext e).mapIso
+    (X := Vertical.stack localTop (Vertical.stack localTop A₁ A₂) A₃)
+    (Y := ReidemeisterThree.stack (ReidemeisterThree.stack A₁ A₂) A₃)
+    (stacksIso boundary_localTop A₁ A₂ A₃)
+
 /-- Before the move, three neighbouring crossings form a placed signed word. -/
 def sourceIso (e : C ≃ Fin 3 ⊕ S) (t : S → Bool) (p q r : Bool) :
     (siteWord (P := P) (k := k) e t false p q r).complex ≅
       ((siteContext e).plug (signedWord false p q r)).complex :=
-  besideStackThree e localTop t _ _ _ ≪≫ (siteContext e).mapIso
-    (X := Vertical.stack localTop (Vertical.stack localTop (braidCrossing false p)
-      (braidCrossing true q)) (braidCrossing false r)) (Y := signedWord false p q r)
-    (stacksIso boundary_localTop (braidCrossing false p) (braidCrossing true q)
-      (braidCrossing false r))
+  placedStack e t (braidCrossing false p) (braidCrossing true q) (braidCrossing false r)
 
 /-- After the move, three neighbouring crossings form a placed signed word. -/
 def targetIso (e : C ≃ Fin 3 ⊕ S) (t : S → Bool) (p q r : Bool) :
     (siteWord (P := P) (k := k) e t true p q r).complex ≅
       ((siteContext e).plug (signedWord true p q r)).complex :=
-  besideStackThree e localTop t _ _ _ ≪≫ (siteContext e).mapIso
-    (X := Vertical.stack localTop (Vertical.stack localTop (braidCrossing true p)
-      (braidCrossing false q)) (braidCrossing true r)) (Y := signedWord true p q r)
-    (stacksIso boundary_localTop (braidCrossing true p) (braidCrossing false q)
-      (braidCrossing true r))
+  placedStack e t (braidCrossing true p) (braidCrossing false q) (braidCrossing true r)
 
 /-- The exterior of the front and back words is the same. -/
 def siteContextMatch (e : C ≃ Fin 3 ⊕ S) :
