@@ -67,11 +67,11 @@ theorem gramMatrix_comm {m : ℕ} (X : Fin m → Matrix (Fin n) (Fin n) K) (a b 
 
 section Nondegenerate
 
-variable {R : Type*} [CommRing R] [Nontrivial R]
+variable {R : Type*} [CommRing R]
 
 /-- Nondegeneracy of the trace pairing on `M_n(R)`, left side: if `tr (A * B) = 0` for every
 `B`, then `A = 0`. Proved by testing against the matrix units. -/
-theorem eq_zero_of_forall_trace_mul_eq_zero {R : Type*} [CommRing R] [Nontrivial R] {n : ℕ}
+theorem eq_zero_of_forall_trace_mul_eq_zero {R : Type*} [CommRing R] {n : ℕ}
     {A : Matrix (Fin n) (Fin n) R}
     (h : ∀ B : Matrix (Fin n) (Fin n) R, (A * B).trace = 0) : A = 0 := by
   ext i j
@@ -80,7 +80,7 @@ theorem eq_zero_of_forall_trace_mul_eq_zero {R : Type*} [CommRing R] [Nontrivial
   simpa using h1
 
 /-- Nondegeneracy on the other side: if `tr (B * A) = 0` for every `B`, then `A = 0`. -/
-theorem eq_zero_of_forall_trace_mul_eq_zero' {R : Type*} [CommRing R] [Nontrivial R] {n : ℕ}
+theorem eq_zero_of_forall_trace_mul_eq_zero' {R : Type*} [CommRing R] {n : ℕ}
     {A : Matrix (Fin n) (Fin n) R}
     (h : ∀ B : Matrix (Fin n) (Fin n) R, (B * A).trace = 0) : A = 0 :=
   eq_zero_of_forall_trace_mul_eq_zero (fun B => by rw [← trace_mul_comm]; exact h B)
