@@ -380,6 +380,7 @@ import ExoticS4.Lib.Gl2.Tangle.MatchingSpanning
 import ExoticS4.Lib.Gl2.Tangle.MatchingSplit
 import ExoticS4.Lib.Gl2.Tangle.MatchingTransfer
 import ExoticS4.Lib.Gl2.Tangle.MirrorStates
+import ExoticS4.Lib.Gl2.Tangle.MirrorTable
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.MorseGeneration
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
@@ -2358,6 +2359,7 @@ import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
 import ExoticS4.Spikes.MM7CompletedCup
+import ExoticS4.Spikes.MM8Sides
 import ExoticS4.Spikes.MarkedBendSign
 import ExoticS4.Spikes.MarkedWidthObstruction
 import ExoticS4.Spikes.MeridionalCoherence
