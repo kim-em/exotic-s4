@@ -24,8 +24,8 @@ import ExoticS4.Lib.Algebra.Elimination
 import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
-import ExoticS4.Lib.Algebra.HomogeneousCore
 import ExoticS4.Lib.Algebra.Gram
+import ExoticS4.Lib.Algebra.HomogeneousCore
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
 import ExoticS4.Lib.Algebra.HorizontalPoles
 import ExoticS4.Lib.Algebra.InsertionInjective
@@ -33,6 +33,7 @@ import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.JetDerivationKernel
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
+import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.ProfileBaseChange
