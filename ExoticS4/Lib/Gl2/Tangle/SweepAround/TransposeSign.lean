@@ -78,7 +78,8 @@ theorem recut {K L : Cx (FoamCat P k C)} (r : CubeRecut K L) :
     rw [h₁, h₂]
     rfl
 
-private theorem id_val (X : Mat_ (FoamCat P k C)) (i j : X.ι) (σ τ) :
+/-- The identity is its own transpose. -/
+theorem id_val (X : Mat_ (FoamCat P k C)) (i j : X.ι) (σ τ) :
     ((𝟙 X : X ⟶ X) j i).val τ σ = ((𝟙 X : X ⟶ X) i j).val σ τ := by
   by_cases h : i = j
   · subst h

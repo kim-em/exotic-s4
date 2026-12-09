@@ -19,22 +19,6 @@ open CategoryTheory MovieTool Equiv Diagram ReidemeisterDiagram
 variable {R : Type} [CommRing R] {P : Pigments R} {k : Type} [CommRing k] [Algebra k R]
   [Invertible (2 : R)] {C : Type}
 
-private theorem TransposeSign.id (X : Mat_ (FoamCat P k C)) :
-    TransposeSign (𝟙 X) (𝟙 X) (fun _ => 1) := by
-  intro i j σ τ
-  rw [one_mul]
-  by_cases h : i = j
-  · subst h
-    rw [Mat_.id_apply_self]
-    have h : ((X.X i).web.proj : Matrix _ _ R).transpose = (X.X i).web.proj := by
-      rw [Web.proj, Matrix.diagonal_transpose]
-    exact congrFun₂ h σ τ
-  · have h₁ : ((𝟙 X : X ⟶ X) j i).val τ σ = 0 :=
-      congrArg (fun a : X.X j ⟶ X.X i => a.val τ σ) (Mat_.id_apply_of_ne X j i (Ne.symm h))
-    have h₂ : ((𝟙 X : X ⟶ X) i j).val σ τ = 0 :=
-      congrArg (fun a : X.X i ⟶ X.X j => a.val σ τ) (Mat_.id_apply_of_ne X i j h)
-    exact h₁.trans h₂.symm
-
 /-- Replace the sign by an equal one. -/
 theorem TransposeSign.congr {M N : Mat_ (FoamCat P k C)} {f : M ⟶ N} {g : N ⟶ M} {s t : M.ι → R}
     (h : TransposeSign f g s) (e : ∀ i, s i = t i) : TransposeSign f g t :=
@@ -59,12 +43,12 @@ theorem TransposeSign.signs (X : Mat_ (FoamCat P k C)) (ε : X.ι → ℤˣ) :
     rwa [Category.comp_id] at e
   by_cases h : i = j
   · subst h
-    have hi := TransposeSign.id X i i σ τ
+    have hi := TransposeSign.id_val X i i σ τ
     rcases Int.units_eq_one_or (ε i) with hε | hε
-    · rw [e, hε, one_smul]
+    · rw [e, hε, one_smul, one_mul]
       exact hi
     · rw [e, hε, Units.neg_smul, one_smul, one_mul]
-      exact congrArg Neg.neg (hi.trans (one_mul _))
+      exact congrArg Neg.neg hi
   · have z {i j : X.ι} (h : i ≠ j) : Cx.signs X ε i j = 0 := by
       rw [e, Mat_.id_apply_of_ne _ _ _ h, smul_zero]
     rw [z h, z (Ne.symm h)]
