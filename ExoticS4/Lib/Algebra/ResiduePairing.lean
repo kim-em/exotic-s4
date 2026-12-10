@@ -8,7 +8,7 @@ public import TauCeti.Algebra.Algebra.Frobenius.AdjoinRoot.PerfectPairing
 public import ExoticS4.Lib.Algebra.Toolkit
 
 /-!
-# The total-residue pairing on `R[X]/(D^a)` (Lemma F:4.3, node F.19)
+# The total-residue pairing on `R[X]/(D^a)` (Lemma F:4.3, F l.2418-2441, node F.19)
 
 For a monic `D : R[X]` over a commutative ring `R` and `a : ℕ`, the total residue
 `Res_D(F/D^a du) = [u^{n-1}] (F mod D^a)` with `n = a·deg D` of `Lib/Algebra/Toolkit.lean`
@@ -22,9 +22,9 @@ conclusion holds integrally (over `Z`, including zero divisors).
 * `totalResidue_eq_lastCoeff`: `totalResidue D a F` is `AdjoinRoot.lastCoeff` of the class of `F`.
 * `residuePairing`: the pairing `(A, B) ↦ lastCoeff (A * B)` on `AdjoinRoot (D ^ a)`.
 * `residuePairing_mk`: on classes of polynomials it is `totalResidue D a (F * G)`.
-* `residuePairing_isSymm`: the pairing is symmetric.
-* `residuePairing_isPerfPair`: the pairing is perfect (TauCeti `AdjoinRoot.isPerfPair_lastCoeff`).
-* `residuePairing_nondegenerate`: in particular it is nondegenerate.
+* `residuePairing_isSymm`: the pairing is symmetric (F l.2418-2441).
+* `residuePairing_isPerfPair`: the pairing is perfect (F l.2418-2426, 2436-2441).
+* `residuePairing_nondegenerate`: in particular it is nondegenerate (F l.2418-2441).
 -/
 
 @[expose] public section
@@ -35,8 +35,8 @@ open Polynomial
 
 variable {R : Type*} [CommRing R]
 
-/-- The total residue against `D^a` is the last-coefficient functional on `R[X]/(D^a)`
-(F l.2418–2421). -/
+/-- **Lemma F:4.3** (F l.2418-2421): the total residue against `D^a` is the last-coefficient
+functional on `R[X]/(D^a)`. -/
 theorem totalResidue_eq_lastCoeff (D : R[X]) (hD : D.Monic) (a : ℕ) (F : R[X]) :
     totalResidue D a F = AdjoinRoot.lastCoeff (hD.pow a) (AdjoinRoot.mk (D ^ a) F) := by
   rw [totalResidue, AdjoinRoot.lastCoeff_mk, hD.natDegree_pow a]
@@ -48,27 +48,31 @@ noncomputable def residuePairing (D : R[X]) (hD : D.Monic) (a : ℕ) :
     LinearMap.BilinForm R (AdjoinRoot (D ^ a)) :=
   (LinearMap.mul R (AdjoinRoot (D ^ a))).compr₂ (AdjoinRoot.lastCoeff (hD.pow a))
 
-/-- The residue pairing on classes of polynomials is the total residue of the product. -/
+/-- **Lemma F:4.3** (F l.2418-2421, 2419-2422: "Res_D(f du) = [u^{a|I|-1}] rem(F, D^a)"):
+the residue pairing on classes of polynomials is the total residue of the product. -/
 theorem residuePairing_mk (D : R[X]) (hD : D.Monic) (a : ℕ) (F G : R[X]) :
     residuePairing D hD a (AdjoinRoot.mk (D ^ a) F) (AdjoinRoot.mk (D ^ a) G) =
       totalResidue D a (F * G) := by
   rw [residuePairing, LinearMap.compr₂_apply, LinearMap.mul_apply', ← map_mul,
     AdjoinRoot.lastCoeff_mk, totalResidue, hD.natDegree_pow a]
 
-/-- The residue pairing is symmetric (the underlying ring is commutative). -/
+/-- **Lemma F:4.3** (F l.2418-2441), symmetry of the pairing: on `R[X]/(D^a)`,
+`Res_D(AB du) = Res_D(BA du)` because the underlying multiplication is commutative. -/
 theorem residuePairing_isSymm (D : R[X]) (hD : D.Monic) (a : ℕ) :
     (residuePairing D hD a).IsSymm :=
   ⟨fun x y => by
     simp only [residuePairing, LinearMap.compr₂_apply, LinearMap.mul_apply', mul_comm x y]⟩
 
-/-- **Lemma F:4.3**, perfectness (F l.2418–2441): the residue pairing on `R[X]/(D^a)` is a
-perfect pairing over any commutative ring — no field or separability hypothesis. This is the
-statement that the moments `Res_D(u^j f du)`, `0 ≤ j < a·deg D`, determine `f` modulo `D^a`. -/
+/-- **Lemma F:4.3**, perfectness (F l.2418-2426, 2436-2441): the residue pairing on
+`R[X]/(D^a)` is a perfect pairing over any commutative ring — no field or separability
+hypothesis. This is the statement that the moments `Res_D(u^j f du)`, `0 ≤ j < a·deg D`,
+determine `f` modulo `D^a`. -/
 theorem residuePairing_isPerfPair (D : R[X]) (hD : D.Monic) (a : ℕ) :
     (residuePairing D hD a).IsPerfPair :=
   AdjoinRoot.isPerfPair_lastCoeff (hD.pow a)
 
-/-- The residue pairing is nondegenerate. -/
+/-- **Lemma F:4.3**, nondegeneracy (F l.2418-2441): the residue pairing on `R[X]/(D^a)` is
+nondegenerate, as a consequence of perfectness. -/
 theorem residuePairing_nondegenerate (D : R[X]) (hD : D.Monic) (a : ℕ) :
     (residuePairing D hD a).Nondegenerate :=
   (residuePairing_isPerfPair D hD a).nondegenerate
