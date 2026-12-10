@@ -77,6 +77,13 @@ theorem two_nsmul_torsion_gamma (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂
   rw [map_nsmul, map_zero]
   ext <;> simp [show (2 : ZMod 2) = 0 from rfl]
 
+/-- Negation fixes every torsion element of the formal charge group of X l.2790,
+by the exponent clause of Proposition 5.2 (X l.2795-2796). -/
+theorem neg_torsion {G₁ : Page ι₁ P₁ E₁} {G₂ : Page ι₂ P₂ E₂} {G₃ : Page ι₃ P₃ E₃}
+    (x : AddCommGroup.torsion (Gamma G₁ G₂ G₃)) : -x = x := by
+  apply Eq.symm
+  exact eq_neg_iff_add_eq_zero.mpr (by simpa [two_nsmul] using two_nsmul_torsion_gamma G₁ G₂ G₃ x)
+
 /-- The torsion of the one-color charge group `Γ`, as a function of `Fin 5 → ZMod 2`. This is
 `gammaTorsionEquiv` followed by the equivalence between the five-fold product and `Fin 5 → ZMod 2`,
 the indexing used in `Paper/ChargeRecipients` for the `m`-recipient statement. -/

@@ -2332,6 +2332,7 @@ import ExoticS4.Paper.NeutralSewing.NeutralSector
 import ExoticS4.Paper.NeutralSewing.Projection
 import ExoticS4.Paper.NeutralSewing.RootDescent
 import ExoticS4.Paper.NeutralSewing.RootProjectors
+import ExoticS4.Paper.NeutralSewing.SignCharge
 import ExoticS4.Paper.NeutralSewing.SlotBarRegression
 import ExoticS4.Paper.NeutralSewing.SlotCharge
 import ExoticS4.Paper.NeutralSewing.SweepPlacement
