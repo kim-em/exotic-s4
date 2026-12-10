@@ -228,6 +228,16 @@ theorem range_matchInclusion :
     apply QuotientAddGroup.eq_iff_sub_mem.mpr
     exact ⟨-v, by simp [jointRelation, Prod.sub_def, sub_sub_cancel_left]⟩
 
+/-- The match lattice embeds in the kernel of `forgetMatches`, i.e. the pure match
+classes exhaust ker(B_YM → B_Y) (X l.2786–2790). The two axes must be independent. -/
+noncomputable def matchLatticeEquivKer
+    (detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0) :
+    (Match → EvenCharge) ≃+ (I.forgetMatches M).ker := by
+  refine AddEquiv.trans
+    (AddMonoidHom.ofInjective (f := I.matchInclusion M)
+      (I.matchInclusion_injective M detect)) ?_
+  exact AddEquiv.addSubgroupCongr (I.range_matchInclusion M)
+
 end Interface
 
 /-- The one-color charge group of X l.2790. Take the disjoint union of

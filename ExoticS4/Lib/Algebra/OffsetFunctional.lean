@@ -183,4 +183,29 @@ theorem det_range (x y : ℤ × ℤ) :
   · rintro ⟨k, rfl⟩
     exact ⟨k, by simpa using det_smul_eq x y k⟩
 
+/-- The image of the second offset functional on `2ℤ • x` is the principal ideal
+`2 * |det x y| • ℤ` in `ℤ`. Together with `even_smul_of_even`, this is the paper's
+`2 |det_e| ℤ` claim (X l.2749–2754). -/
+theorem det_image_eq (x y : ℤ × ℤ) :
+    Set.range (fun k : ℤ => det y (2 * k * x.1, 2 * k * x.2)) =
+      Set.range (fun k : ℤ => (2 * |det x y|) * k) := by
+  rw [det_range]
+  by_cases h : det y x < 0
+  · have habs : |det y x| = -det y x := abs_of_neg h
+    have hsymm : |det x y| = -det y x := by rw [abs_det_comm, habs]
+    ext z
+    constructor
+    · rintro ⟨k, rfl⟩
+      exact ⟨-k, by rw [hsymm]; ring⟩
+    · rintro ⟨k, rfl⟩
+      exact ⟨-k, by rw [hsymm]; ring⟩
+  · have habs : |det y x| = det y x := abs_of_nonneg (not_lt.mp h)
+    have hsymm : |det x y| = det y x := by rw [abs_det_comm, habs]
+    ext z
+    constructor
+    · rintro ⟨k, rfl⟩
+      exact ⟨k, by rw [hsymm]; ring⟩
+    · rintro ⟨k, rfl⟩
+      exact ⟨k, by rw [hsymm]; ring⟩
+
 end ExoticS4.OffsetFunctional

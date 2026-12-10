@@ -165,7 +165,7 @@ Extra content in the proof (M 2738-2742): on Y, with E_e = End_{G_e}(e) and R_i 
 ### A14. Section 5.5 definitions (M 2763-2794).
 
 - B_YM = (C_0(Y) + sum_m 2 Lambda_m) modulo (o_{l-}(v) e_{l-}, v e_{m-}) = (o_{l+}(v) e_{l+}, v e_{m+}), v in 2 Lambda_s, for each slot s with neighbouring matches m-, m+ and incident legs l-, l+.
-- Surjection B_YM -> B_Y with kernel the direct sum of the match lattices. **Gamma = B_Sigma + B_YM**; the sign group acts.
+- Surjection B_YM -> B_Y with kernel the direct sum of the match lattices (formalized in the interface model, see C18; `matchLatticeEquivKer`). **Gamma = B_Sigma + B_YM**; the sign group acts.
 - "For detecting the torus powers we use only charge zero" (M 2793).
 - CP: the definition of Gamma is needed only to state the char-0 clause of Prop 5.4 and the injectivity "match charges inject into B_YM" (M 3049). The existence of pi0 does not need it. Mark as CP-light.
 - Size: S.
@@ -295,8 +295,18 @@ C17. **Remark F:5.5** (F 3398-3416): S = A[d_j]/(d_j^2 - D_j), 2 and D_j units. 
 
 C18. **Charge lattice computations.**
  - A12: C_0, C_1, B_Y, B_Sigma as explicit finitely generated abelian groups. S.
- - M 2749-2754: kernel of the first offset functional on 2 Lambda_e is 2 Z x_l, its image under the second functional is 2|det_e| Z. S.
- - A14: kernel of B_YM -> B_Y is the sum of the match lattices (M 2786-2789). S.
+ - M 2749-2754: kernel of the first offset functional on 2 Lambda_e is 2 Z x_l, its image under the second
+   functional is 2|det_e| Z. S. `Lib/Algebra/OffsetFunctional.lean` proves the kernel (`even_smul_of_even`),
+   the image (`det_range`) and now the absolute-value packaging `det_image_eq` (image is `2|det x y| * ℤ`).
+   Not yet wired into a VacuumSewing proof; the consumer (Prop 5.1, II.10) is still open.
+ - A14: kernel of B_YM -> B_Y is the sum of the match lattices (M 2786-2789). S. DONE in the
+   interface model: `Paper/NeutralSewing/InterfaceCharge.lean` proves `forgetMatches_surjective`,
+   `range_matchInclusion` (ker = range of match inclusion, no hypothesis) and
+   `matchLatticeEquivKer` (ker(B_YM -> B_Y) ≃+ (Match → EvenCharge) under `detect`).
+   The abstract (finsupp slot-relation) version of the same statement is `Paper/MatchLattice.lean`
+   (`match_part_eq_zero_of_offset_eq_zero`, `eq_zero_of_fst_eq_zero`, II.11m). Neither model is the
+   paper's literal `B_YM` from C_0(Y); the identification with the concrete interface charge group
+   is A12/II.10 and remains open.
  - Prop 5.2: torsion of Gamma is (Z/2)^5 (M 2795-2844). In progress: `Paper/ChargeTorsion.lean` proves the match part (`matchChargeTorsionEquiv`, `slotChargeTorsionEquiv`), `Paper/PageChargeTorsion.lean` proves the torsion of one connected page quotient is `ZMod 2` (`torsionEquiv`), and `Paper/PageTorsionSum.lean` assembles the three page quotients into `torsion (G₁.B × G₂.B × G₃.B) ≃+ ZMod 2 × ZMod 2 × ZMod 2` (`pageTorsionEquiv`, `card_pageTorsion`) directly by the product rule for torsion subgroups (`torsion_prod`). `Paper/GammaTorsion.lean` then forms `Γ = (B₁ × B₂ × B₃) × SlotChargeGroup` (the formal model of X l.2790) and proves `torsion Γ ≃+ (ZMod 2)^5` (`gammaTorsionEquiv`, `card_torsion_gamma`). `Paper/ChargeRecipients.lean` proves the abstract product/pi-sum and `torsionPowEquiv` steps (the `(Z/2)^5` and `(Z/2)^{5m}` cardinalities are hypotheses there, not derived from the two pieces). `Lib/Algebra/MatchTorsion.lean` has the polygon/match-matrix identities. Not formalized: the three page quotients as the quotients of one page-relation system; the split `Γ = B_Σ ⊕ B_YM`; and the identification of `Γ` with the product of the match and page presentations; the single-recipient `(Z/2)^5` conclusion is therefore still not a theorem in the repo.
  - Quantum-torus twist: a Lambda-graded family of invertible objects with l_k l_k' = l_{k+k'}[<k,k'>/2] is associative (cocycle check). S. In progress: `Lib/Algebra/RadialLambda.lean` formalizes the integral-valued cocycle on Lambda and its 2-cocycle identity (`detPair_cocycle_div_two`); the H^3(Z^2, k*) = 0 step that turns this into associativity is not formalized. Opened as #1632.
 
