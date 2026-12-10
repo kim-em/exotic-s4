@@ -2,6 +2,13 @@ module
 
 public import ExoticS4.Paper.NeutralSewing.SlotCharge
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.Algebra.Module.Submodule.Lattice
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.Tactic.Abel
 
 /-!
@@ -237,6 +244,73 @@ noncomputable def matchLatticeEquivKer
     (AddMonoidHom.ofInjective (f := I.matchInclusion M)
       (I.matchInclusion_injective M detect)) ?_
   exact AddEquiv.addSubgroupCongr (I.range_matchInclusion M)
+
+/-! ## Finite generation (X l.2692–2794)
+
+For a finite interface the lattices involved here are finitely generated abelian groups:
+the ambient lattice `Slot × Bool → ℤ` is a finite product of `ℤ` (a Noetherian ring), so
+every `ℤ`-submodule — hence every additive subgroup — is finitely generated; quotients of
+finitely generated groups are finitely generated. This is the finiteness input behind the
+structure theorems applied to `B_Y`, `B_YM` and `Γ` (X l.2790–2796). -/
+
+variable {Slot Piece Match : Type} [Finite Slot] [Finite Match]
+
+/-- `ι → ℤ` is a Noetherian `ℤ`-module for finite `ι` (ℤ is a PID, hence Noetherian). -/
+theorem isNoetherian_intPi {ι : Type*} [Finite ι] : IsNoetherian ℤ (ι → ℤ) := by
+  classical
+  exact isNoetherian_pi
+
+/-- Any additive subgroup of `ι → ℤ` with finite index set is finitely generated: it is a
+`ℤ`-submodule of a finite product of `ℤ`, and `ℤ` is Noetherian. -/
+theorem addSubgroup_intPi_fg {ι : Type*} [Finite ι] (T : AddSubgroup (ι → ℤ)) : T.FG := by
+  have h : IsNoetherian ℤ (ι → ℤ) := isNoetherian_intPi
+  exact (Submodule.fg_iff_addSubgroup_fg T.toIntSubmodule).mp (h.noetherian _)
+
+/-- `EvenCharge` is finitely generated as an additive group. -/
+theorem evenCharge_fg : IsAddFG EvenCharge := by
+  unfold EvenCharge
+  infer_instance
+
+/-- For a finite match set, `Match → EvenCharge` is finitely generated. -/
+theorem matchIndex_fg : IsAddFG (Match → EvenCharge) := by
+  have : IsAddFG EvenCharge := evenCharge_fg
+  infer_instance
+
+/-- The incidence lattice `C_0` is a finitely generated additive group (X l.2692–2699). -/
+theorem offsets_fg (I : Interface Slot Piece) : IsAddFG I.offsets := by
+  classical
+  have h : IsNoetherian ℤ (Slot × Bool → ℤ) := isNoetherian_intPi
+  have hT : I.offsets.FG :=
+    (Submodule.fg_iff_addSubgroup_fg I.offsets.toIntSubmodule).mp (h.noetherian _)
+  exact hT
+
+/-- The image of the incidence relation is a finitely generated subgroup of the offset lattice. -/
+theorem incidenceRelation_range_fg (I : Interface Slot Piece) :
+    I.incidenceRelation.range.FG := by
+  classical
+  have hsub : IsNoetherian ℤ ↥I.offsets := isNoetherian_submodule' I.offsets.toIntSubmodule
+  exact (Submodule.fg_iff_addSubgroup_fg I.incidenceRelation.range.toIntSubmodule).mp
+    (hsub.noetherian _)
+
+/-- The quotient of a finitely generated additive group by any subgroup is finitely generated. -/
+theorem quotient_fg {A : Type*} [AddCommGroup A] [IsAddFG A] (T : AddSubgroup A) :
+    IsAddFG (A ⧸ T) :=
+  IsAddFG.of_surjective (QuotientAddGroup.mk' T) (QuotientAddGroup.mk'_surjective T)
+
+/-- The incidence charge group `B_Y` (or `B_Σ` for page cuffs) of a finite interface is finitely
+generated (X l.2703–2710). -/
+theorem incidenceCharge_fg (I : Interface Slot Piece) :
+    IsAddFG I.IncidenceCharge := by
+  have := offsets_fg I
+  exact quotient_fg I.incidenceRelation.range
+
+/-- The match charge group `B_YM` of a finite interface is finitely generated (X l.2763–2789). -/
+theorem matchCharge_fg (I : Interface Slot Piece) (M : MatchMarks Slot Match) [Fintype Slot] :
+    IsAddFG (I.MatchCharge M) := by
+  have h1 : IsAddFG I.offsets := offsets_fg I
+  have h2 : IsAddFG (Match → EvenCharge) := matchIndex_fg (Match := Match)
+  have h3 : IsAddFG (I.offsets × (Match → EvenCharge)) := inferInstance
+  exact quotient_fg (I.jointRelation M).range
 
 end Interface
 
