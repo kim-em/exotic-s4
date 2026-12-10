@@ -27,9 +27,9 @@ This file collects the identities used for the trace identities of `SL_2`:
 * `natDegree_two_sub_chebyshev_C` — `2 - C_a` has degree `a` in `z + z⁻¹` for `a ≥ 1`;
 * `sum_neg_one_pow_choose` — the alternating binomial sum vanishes for `m ≥ 1`.
 
-Ledger: `blueprint/notes-C-sec8-10.md`, section C, items 1-2 (SL_2 trace identities; the norm
-of `alpha^a - 1`). The blueprint notes are the source for those items; no claim is made here
-about the paper itself.
+Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
+l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
+there).
 -/
 
 @[expose] public section
@@ -52,9 +52,9 @@ private theorem pow_add_two {R : Type*} [Field R] {w : R} (hw : w ≠ 0) (m : �
 
 /-- **The Chebyshev `C` polynomial evaluated at `z + z⁻¹` is the power sum `z ^ n + z⁻¹ ^ n`.**
 
-Ledger: `blueprint/notes-C-sec8-10.md`, section C, items 1-2 (SL_2 trace identities; the norm
-of `alpha^a - 1`). The blueprint notes are the source for those items; no claim is made here
-about the paper itself.
+Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
+l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
+there).
 
 The hypothesis `hz : z ≠ 0` is necessary: for `z = 0` the left-hand side is the constant
 term of `C R n` while the right-hand side vanishes, and the two differ already at `n = 2`. -/
@@ -81,9 +81,9 @@ theorem aeval_chebyshev_C {R : Type*} [Field R] (z : R) (hz : z ≠ 0) (n : ℤ)
 
 /-- **Norm of `z ^ a - 1`**: `(z ^ a - 1) * (z⁻¹ ^ a - 1) = 2 - C_a(z + z⁻¹)`.
 
-Ledger: `blueprint/notes-C-sec8-10.md`, section C, items 1-2 (SL_2 trace identities; the norm
-of `alpha^a - 1`). The blueprint notes are the source for those items; no claim is made here
-about the paper itself. -/
+Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
+l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
+there). -/
 theorem norm_sub_one {R : Type*} [Field R] (z : R) (hz : z ≠ 0) (a : ℤ) :
     (z ^ a - 1) * ((z⁻¹) ^ a - 1) = 2 - (Polynomial.Chebyshev.C R a).eval (z + z⁻¹) := by
   have key := aeval_chebyshev_C z hz a
@@ -133,9 +133,9 @@ private theorem chebyshev_C_natDegree_leadingCoeff {R : Type*} [Field R] (n : �
 /-- `2 - C_a` has degree `a` for `a ≥ 1`: this is the polynomial whose vanishing detects
 `α ^ a = 1`, and its degree in `z + z⁻¹` is `a`.
 
-Ledger: `blueprint/notes-C-sec8-10.md`, section C, items 1-2 (SL_2 trace identities; the norm
-of `alpha^a - 1`). The blueprint notes are the source for those items; no claim is made here
-about the paper itself. -/
+Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
+l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
+there). -/
 theorem natDegree_two_sub_chebyshev_C {R : Type*} [Field R] {a : ℕ} (ha : 1 ≤ a) :
     (2 - Polynomial.Chebyshev.C R (a : ℤ)).natDegree = a := by
   have hnd : (Polynomial.Chebyshev.C R (a : ℤ)).natDegree = a :=
@@ -150,9 +150,9 @@ theorem natDegree_two_sub_chebyshev_C {R : Type*} [Field R] {a : ℕ} (ha : 1 �
 equivalently `∑_{a=1}^m (-1)^a * choose m a = -1`. This is `(1 + (-1))^m = 0` expanded by
 the binomial theorem.
 
-Ledger: `blueprint/notes-C-sec8-10.md`, section C, items 1-2 (SL_2 trace identities; the norm
-of `alpha^a - 1`). The blueprint notes are the source for those items; no claim is made here
-about the paper itself. -/
+Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
+l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
+there). -/
 theorem sum_neg_one_pow_choose {R : Type*} [CommRing R] (m : ℕ) (hm : 1 ≤ m) :
     ∑ a ∈ Finset.range (m + 1), (-1 : R) ^ a * (m.choose a : R) = 0 := by
   have h := add_pow (-1 : R) 1 m
