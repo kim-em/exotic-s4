@@ -80,7 +80,7 @@ open DualNumber TrivSqZeroExt
 variable {R : Type*} [CommRing R]
 
 /-- A matrix on a free module of rank 1|1, with the even basis vector first. -/
-abbrev BeadMat (R : Type*) [CommRing R] := Matrix (Fin 2) (Fin 2) (DualNumber R)
+abbrev BeadMat (R : Type*) := Matrix (Fin 2) (Fin 2) (DualNumber R)
 
 /-- The two parity-homogeneous shapes: `odd = true` is the off-diagonal (odd) shape
 `!![0, a; b, 0]`, `odd = false` is the diagonal (even) shape `!![a, 0; 0, b]`. -/
