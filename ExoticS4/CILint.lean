@@ -14,6 +14,7 @@ import ExoticS4.External.DiffTopSurfaceCapping
 import ExoticS4.External.DiffTopSurfaceCircle
 import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
+import ExoticS4.Lib.Algebra.AdjointBurnside
 import ExoticS4.Lib.Algebra.BeadSupertrace
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
