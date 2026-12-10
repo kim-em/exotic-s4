@@ -268,7 +268,7 @@ C5. **2x2 matrix identities.**
  - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S. Done: `Lib/Algebra/Fricke.lean:eigenvalue_quadratic`, `discriminant_of_normalized` (#1622).
  - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S. Done: `Lib/Algebra/Fricke.lean:unipotent_test` (#1622).
 
-C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S (`ring`/`field_simp`).
+C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S. Done: `Lib/Algebra/Elimination.lean` — `elimination_identity` (field, via `field_simp` + `ring`) and `elimination_identity_of_isUnit` (commutative ring, `L`, `c` units, via `linear_combination` with the two inverse laws).
 
 C7. **Normal form for irreducible pairs** (M 1877-1887): over a ring where the relevant quantities are units, a pair (M_1, M_2) in SL_2 with M_1 having distinct eigenvalues and the pair irreducible is conjugate (after ordering eigenvalues) to a unique pair with M_1 diagonal and one off-diagonal entry of M_2 equal to 1; the PGL_2-stabilizer is trivial when traces are nonzero. M. Prereqs: Mathlib `Matrix.SpecialLinearGroup`; projective general linear group is thin in Mathlib.
 
@@ -278,7 +278,7 @@ C9. **Gram matrix lemma** (M 2087-2095, 2102-2105): if 9 elements X_a of M_3(K) 
 
 C10. **Absolute irreducibility of the adjoint representation of SL_2 / PGL_2 in characteristic != 2** and "Zariski dense image implies the adjoint images span M_3" (M 2088-2090). M (Burnside's theorem is in Mathlib? There is `Module.End` simple-module density only partially; needs checking).
 
-C11. **Integrality**: the determinant-one trace ring is integral over its squared-trace subalgebra (each t_g is a root of X^2 - t_g^2), and the lying-over step (M 2099-2100, 2122-2126). S with Mathlib (`Algebra.IsIntegral`, lying over).
+C11. **Integrality**: the determinant-one trace ring is integral over its squared-trace subalgebra (each t_g is a root of X^2 - t_g^2), and the lying-over step (M 2099-2100, 2122-2126). S with Mathlib (`Algebra.IsIntegral`, lying over). Partial: `Lib/Algebra/SquareRootIntegral.lean` (`isIntegral_of_pow_mem_algebraMap`, `isIntegral_of_sq_mem_algebraMap`, `isIntegral_adjoin`, `isIntegral_adjoin_range` — the generic "adjoin integral elements" step used at M 2526-2530) and `exists_prime_liesOver` (the lying-over step, via `Ideal.nonempty_primesOver`). Not done: the determinant-one trace-ring statement itself and the lifting of a point of the squared-trace quotient.
 
 C12. **Largest homogeneous ideal inside a prime is prime** (M 2145-2146). Mathlib: `Ideal.homogeneousCore`, `Ideal.IsPrime.homogeneousCore`. S. Done: `Lib/Algebra/HomogeneousCore.lean` (#1627): `Ideal.IsPrime.homogeneousCore` instantiated for the `ℤ` line grading and for the lexicographic `ℤ ×ₗ ℤ` bidegree grading; both satisfy Mathlib's `[LinearOrder] [IsOrderedCancelAddMonoid]` hypothesis.
 
