@@ -43,6 +43,7 @@ import ExoticS4.Lib.Algebra.ProfileKernel
 import ExoticS4.Lib.Algebra.QuadraticSeparability
 import ExoticS4.Lib.Algebra.RadialAssociator
 import ExoticS4.Lib.Algebra.RadialLambda
+import ExoticS4.Lib.Algebra.RadialQuantumTorus
 import ExoticS4.Lib.Algebra.ReciprocalPoint
 import ExoticS4.Lib.Algebra.ReducibleMetabelian
 import ExoticS4.Lib.Algebra.RescaledRelations
