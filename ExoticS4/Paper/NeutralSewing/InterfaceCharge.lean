@@ -17,6 +17,14 @@ public import Mathlib.Tactic.Abel
 The two incidence coordinates of a torus slot remain distinct even when both
 are assigned to the same piece. We use physical offset units and even charges
 represented in coordinates on half the charge lattice. X l.2692–2710, 2763–2792.
+
+In the slot presentation, `forgetMatches` is surjective and its kernel equals the range of
+`matchInclusion`. Under `detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0`,
+`matchLatticeEquivKer` identifies `Match → EvenCharge` additively with this kernel. This models
+the statement in X l.2786–2790 that the kernel of `B_YM → B_Y` is the sum of the match lattices.
+The identification with the paper's `B_YM` built from `C₀(Y)` remains open (PI-058).
+The factor `2|det x y|` occurs in the offset image computed by `OffsetFunctional.det_image_eq`
+(X l.2749–2754). The group equivalence uses no such normalization.
 -/
 
 @[expose] public section
