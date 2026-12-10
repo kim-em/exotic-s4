@@ -278,7 +278,7 @@ C9. **Gram matrix lemma** (M 2087-2095, 2102-2105): if 9 elements X_a of M_3(K) 
 
 C10. **Absolute irreducibility of the adjoint representation of SL_2 / PGL_2 in characteristic != 2** and "Zariski dense image implies the adjoint images span M_3" (M 2088-2090). M (Burnside's theorem is in Mathlib? There is `Module.End` simple-module density only partially; needs checking).
 
-C11. **Integrality**: the determinant-one trace ring is integral over its squared-trace subalgebra (each t_g is a root of X^2 - t_g^2), and the lying-over step (M 2099-2100, 2122-2126). S with Mathlib (`Algebra.IsIntegral`, lying over).
+C11. **Integrality**: the determinant-one trace ring is integral over its squared-trace subalgebra (each t_g is a root of X^2 - t_g^2), and the lying-over step (M 2099-2100, 2122-2126). S with Mathlib (`Algebra.IsIntegral`, lying over). Partial: `Lib/Algebra/SquareRootIntegral.lean` (`isIntegral_of_pow_mem_algebraMap`, `isIntegral_of_sq_mem_algebraMap`, `isIntegral_adjoin`, `isIntegral_adjoin_range` — the generic "adjoin integral elements" step used at M 2526-2530) and `exists_prime_liesOver` (the lying-over step, via `Ideal.nonempty_primesOver`). Not done: the determinant-one trace-ring statement itself and the lifting of a point of the squared-trace quotient.
 
 C12. **Largest homogeneous ideal inside a prime is prime** (M 2145-2146). Mathlib: `Ideal.homogeneousCore`, `Ideal.IsPrime.homogeneousCore`. S. Done: `Lib/Algebra/HomogeneousCore.lean` (#1627): `Ideal.IsPrime.homogeneousCore` instantiated for the `ℤ` line grading and for the lexicographic `ℤ ×ₗ ℤ` bidegree grading; both satisfy Mathlib's `[LinearOrder] [IsOrderedCancelAddMonoid]` hypothesis.
 
