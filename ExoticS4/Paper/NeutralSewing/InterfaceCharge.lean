@@ -315,4 +315,18 @@ noncomputable abbrev SewingCharge {Cuff Pants Slot Seam Match : Type} [Fintype S
     (marks : Interface.MatchMarks Slot Match) :=
   pages.IncidenceCharge × exterior.MatchCharge marks
 
+/-- For finite pages, a finite cuff set and a finite exterior slot set, the one-color charge
+group `Γ` (X l.2790) is finitely generated: it is a finite product of the finitely generated
+`B_Σ` and `B_YM` above. -/
+theorem sewingCharge_fg {Cuff Pants Slot Seam Match : Type} [Finite Cuff] [Finite Pants]
+    [Finite Slot] [Finite Match] [Fintype Slot]
+    (pages : Interface Cuff Pants) (exterior : Interface Slot Seam)
+    (marks : Interface.MatchMarks Slot Match) :
+    IsAddFG (SewingCharge pages exterior marks) := by
+  classical
+  classical
+  have := Interface.incidenceCharge_fg (Piece := Pants) pages
+  have := Interface.matchCharge_fg (Slot := Slot) (Piece := Seam) (Match := Match) exterior marks
+  exact inferInstance
+
 end ExoticS4.NeutralSewing
