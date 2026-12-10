@@ -306,7 +306,7 @@ C.6 The arc group PGL2[[u]] and its cohomology (4796-4826, 4830-4926), independe
 
 C.7 Tannakian reconstruction (Deligne-Milne 2.11) and the split-extension corollary. Not in Mathlib. XL but independent and reusable; alternatively state as a hypothesis.
 
-C.8 Bead supertrace computation (4406-4429): over A = k[eta]/eta^2, 2×2 graded matrices over A[X]/X^2 with differential [B, -], B = [[0, eta],[X, 0]]; the functional H_0(f) = str(B' f), H_1(f ⊗ g) = -str(f g') satisfies H ∘ d_tot = eta · str|_{X=0} on the cyclic bar complex in lengths 0, 1, 2. Finite, explicit, S-M. (I verified the length-0 identity by hand: str(B'[B, f]) = str((B^2)' f) = eta str(f)|_{X=0}; lengths 1 and 2 not checked.)
+C.8 Bead supertrace computation (4406-4429): over A = k[eta]/eta^2, 2×2 graded matrices over A[X]/X^2 with differential [B, -], B = [[0, eta],[X, 0]]; the functional H_0(f) = str(B' f), H_1(f ⊗ g) = -str(f g') satisfies H ∘ d_tot = eta · str|_{X=0} on the cyclic bar complex in lengths 0, 1, 2. Finite, explicit, S-M. Done: `Lib/Algebra/BeadSupertrace.lean` (`length_zero`, `length_one`, `length_two` face identities; `hDtot_length_zero`, `hDtot_length_one`, `hDtot_length_two` assemble them as H∘d_tot = eta·str|0 (length 0) and = 0 (lengths 1, 2) by explicit parity case analysis; `straight_pairings` and `no_splitting_residue_pairing` record the residue-disk consequence). Still open: length ≥ 3 statement; the full cyclic-bar-complex assembly; and the geometric reading (no splitting of the moving-wire extension) used in the paper's proof.
 
 C.9 Geometry of Q_d (4841-4865): nilpotent cone of gl_d is a normal complete intersection; RGamma(Q_d, O) = k. Algebraic geometry far beyond current Mathlib; XL. Avoidable in char 0 by C.6(e).
 
