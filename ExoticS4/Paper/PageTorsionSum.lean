@@ -47,7 +47,7 @@ theorem torsion_prod {G H : Type*} [AddCommGroup G] [AddCommGroup H] :
 /-- The product of the torsion subgroups, as an equivalence with the torsion of the product.
 Input to Proposition 5.2 (X l.2797-2803). The forward map is the inclusion induced on subtypes
 by the equality of subgroups `torsion (G × H) = (torsion G).prod (torsion H)`. -/
-private noncomputable def torsionProdEquiv {G H : Type*} [AddCommGroup G] [AddCommGroup H] :
+noncomputable def torsionProdEquiv {G H : Type*} [AddCommGroup G] [AddCommGroup H] :
     AddCommGroup.torsion (G × H) ≃+ (AddCommGroup.torsion G × AddCommGroup.torsion H) where
   toFun x :=
     (⟨x.1.1, by
