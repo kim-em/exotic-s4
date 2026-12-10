@@ -266,6 +266,16 @@ theorem addSubgroup_intPi_fg {ι : Type*} [Finite ι] (T : AddSubgroup (ι → �
   (Submodule.fg_iff_addSubgroup_fg T.toIntSubmodule).mp
     ((isNoetherian_intPi).noetherian _)
 
+/-- The image `C₁` of the incidence relation is a finitely generated subgroup of the incidence
+lattice: it is a subgroup of `C₀`, which is a Noetherian `ℤ`-module. -/
+theorem incidenceRelation_range_fg (I : Interface Slot Piece) :
+    I.incidenceRelation.range.FG := by
+  classical
+  have hNoeth : IsNoetherian ℤ ↥I.offsets :=
+    isNoetherian_submodule' I.offsets.toIntSubmodule
+  exact (Submodule.fg_iff_addSubgroup_fg I.incidenceRelation.range.toIntSubmodule).mp
+    (IsNoetherian.noetherian _)
+
 /-- `EvenCharge` is finitely generated as an additive group. -/
 theorem evenCharge_fg : IsAddFG EvenCharge := by
   unfold EvenCharge
