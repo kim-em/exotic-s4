@@ -268,7 +268,7 @@ C5. **2x2 matrix identities.**
  - Eigenvalues of M/tr(M) are a/(1+a), 1/(1+a); a + 1/a = t - 2; discriminant t(t-4) (M 2376-2378, 2493-2494). S. Done: `Lib/Algebra/Fricke.lean:eigenvalue_quadratic`, `discriminant_of_normalized` (#1622).
  - Unipotent test: for b in M_2 and r = +-1, (tr b + r b_21)^2 = (tr b)^2 for both r implies 2 b_21^2 = 0 (M 2107-2110). S. Done: `Lib/Algebra/Fricke.lean:unipotent_test` (#1622).
 
-C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S (`ring`/`field_simp`).
+C6. **Elimination identity** (M 1944-1949): in a commutative algebra, L invertible, c a unit, L + L^{-1} = u, c L^{-1} + L/c = v imply u^2 + v^2 - (c + 1/c)uv + (c - 1/c)^2 = 0. S. Done: `Lib/Algebra/Elimination.lean` — `elimination_identity` (field, via `field_simp` + `ring`) and `elimination_identity_of_isUnit` (commutative ring, `L`, `c` units, via `linear_combination` with the two inverse laws).
 
 C7. **Normal form for irreducible pairs** (M 1877-1887): over a ring where the relevant quantities are units, a pair (M_1, M_2) in SL_2 with M_1 having distinct eigenvalues and the pair irreducible is conjugate (after ordering eigenvalues) to a unique pair with M_1 diagonal and one off-diagonal entry of M_2 equal to 1; the PGL_2-stabilizer is trivial when traces are nonzero. M. Prereqs: Mathlib `Matrix.SpecialLinearGroup`; projective general linear group is thin in Mathlib.
 
