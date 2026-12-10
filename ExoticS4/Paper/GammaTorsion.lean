@@ -69,4 +69,28 @@ theorem card_torsion_gamma (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂
   rw [Nat.card_congr (gammaTorsionEquiv G₁ G₂ G₃).toEquiv]
   simp [ZMod.card]
 
+/-- **Proposition 5.2, exponent clause** (X l.2795-2796): every element of the torsion subgroup
+of `Γ` is killed by `2` — the group is elementary abelian. -/
+theorem two_nsmul_torsion_gamma (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃)
+    (x : AddCommGroup.torsion (Gamma G₁ G₂ G₃)) : 2 • x = 0 := by
+  apply (gammaTorsionEquiv G₁ G₂ G₃).injective
+  rw [map_nsmul, map_zero]
+  ext <;> simp [show (2 : ZMod 2) = 0 from rfl]
+
+/-- The torsion of the one-color charge group `Γ`, as a function of `Fin 5 → ZMod 2`. This is
+`gammaTorsionEquiv` followed by the equivalence between the five-fold product and `Fin 5 → ZMod 2`,
+the indexing used in `Paper/ChargeRecipients` for the `m`-recipient statement. -/
+noncomputable def gammaTorsionEquivPi {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
+    [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
+    [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
+    (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃) :
+    AddCommGroup.torsion (Gamma G₁ G₂ G₃) ≃+ (Fin 5 → ZMod 2) :=
+  (gammaTorsionEquiv G₁ G₂ G₃).trans
+    { toFun := fun x => ![x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2]
+      invFun := fun f => (f 0, (f 1, (f 2, (f 3, f 4))))
+      left_inv := fun x => by simp
+      right_inv := fun f => by funext i; fin_cases i <;> rfl
+      map_add' := fun x y => by
+        ext i; fin_cases i <;> rfl }
+
 end ExoticS4.GammaTorsion

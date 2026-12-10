@@ -3,6 +3,7 @@ Paper X, Section 5: the charge grading and its torsion for several recipients.
 -/
 module
 
+public import ExoticS4.Paper.GammaTorsion
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import Mathlib.LinearAlgebra.PiTensorProduct.DirectSum
@@ -188,5 +189,54 @@ def torsionPowEquiv {Γ : Type*} [AddCommGroup Γ] (m : ℕ)
   torsionPiEquiv.trans (AddEquiv.piCongrRight fun _ => e)
 
 end Torsion
+
+section GammaPow
+
+open ExoticS4.GammaTorsion ExoticS4.PageCharge
+
+variable {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
+variable [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
+variable [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
+
+/-- The `m` copies of the one-color charge group `Γ` used for several recipients (X l.3085-3097),
+for a fixed triple of connected pages. -/
+abbrev GammaPow (m : ℕ) (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
+    (G₃ : Page ι₃ P₃ E₃) : Type _ := Fin m → Gamma G₁ G₂ G₃
+
+/-- Proposition 5.2 for `m` recipients (X l.3085-3097): the torsion of the `m`-fold grading
+group is `(ℤ/2)^(5m)`. -/
+noncomputable def gammaPowTorsionEquiv {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
+    [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
+    [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
+    (m : ℕ) (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
+    (G₃ : Page ι₃ P₃ E₃) :
+    AddCommGroup.torsion (GammaPow m G₁ G₂ G₃) ≃+ (Fin m → Fin 5 → ZMod 2) :=
+  torsionPowEquiv m (gammaTorsionEquivPi G₁ G₂ G₃)
+
+/-- Proposition 5.2 for `m` recipients, as a cardinality (X l.3096-3097):
+the torsion subgroup of the `m`-fold grading group has order `2 ^ (5 * m)`. -/
+theorem card_torsion_gamma_pow {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
+    [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
+    [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
+    (m : ℕ) (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
+    (G₃ : Page ι₃ P₃ E₃) :
+    Nat.card (AddCommGroup.torsion (GammaPow m G₁ G₂ G₃)) = 2 ^ (5 * m) := by
+  have h := card_torsion_pow (Γ := Gamma G₁ G₂ G₃) m (card_torsion_gamma G₁ G₂ G₃)
+  rw [h, show (32 : ℕ) = 2 ^ 5 by norm_num, ← pow_mul]
+
+/-- Every element of the torsion subgroup of the `m`-fold grading group is killed by `2`
+(X l.3096-3097). -/
+theorem two_nsmul_torsion_gamma_pow {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
+    [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
+    [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
+    (m : ℕ) (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
+    (G₃ : Page ι₃ P₃ E₃)
+    (x : AddCommGroup.torsion (GammaPow m G₁ G₂ G₃)) : 2 • x = 0 := by
+  ext : 1
+  funext j
+  have h := two_nsmul_torsion_gamma G₁ G₂ G₃ ⟨x.val j, (mem_torsion_pi_iff.1 x.property j)⟩
+  exact congrArg Subtype.val h
+
+end GammaPow
 
 end ExoticS4.ChargeRecipients

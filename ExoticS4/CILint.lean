@@ -1766,6 +1766,7 @@ import ExoticS4.Paper.Characters.WeierstrassDegree
 import ExoticS4.Paper.Characters.WeierstrassPlace
 import ExoticS4.Paper.ChargeRecipients
 import ExoticS4.Paper.ChargeTorsion
+import ExoticS4.Paper.GammaTorsion
 import ExoticS4.Paper.CollisionRootLift
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Detection
@@ -2319,6 +2320,7 @@ import ExoticS4.Paper.MarkedDiskWeightOne
 import ExoticS4.Paper.MarkedDotCoefficient
 import ExoticS4.Paper.MarkedMeridionalCut
 import ExoticS4.Paper.MarkedSeamVolume
+import ExoticS4.Paper.MatchLattice
 import ExoticS4.Paper.MatchedPin
 import ExoticS4.Paper.MatchingFunctorGenerators
 import ExoticS4.Paper.MeridionalBendCalibration
