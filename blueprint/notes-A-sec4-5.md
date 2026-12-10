@@ -299,9 +299,11 @@ C18. **Charge lattice computations.**
    `offsets_fg` (C_0), `incidenceRelation_range_fg` (C_1), `incidenceCharge_fg` (B_Y / B_Σ),
    `matchCharge_fg` (B_YM), `quotient_fg` (quotients of finitely generated additive groups),
    `sewingCharge_fg` (the one-color `Γ`). `incidenceRelation_range_fg` records that C_1 itself is
-   finitely generated.
-   Still open: the "explicit" structure theorem (Smith normal form / presentation) and the
-   orthogonality claim of M 2711-2718; neither is formalized. The page-side presentation is in
+   finitely generated. `Paper/ChargeStructure.lean` proves the existential structure theorem
+   for these models: the quotient by torsion is free of finite rank, giving
+   `G ≃ ℤ^r ⊕ torsion(G)`, and the torsion subgroup is a finite direct sum of cyclic groups
+   `ZMod dᵢ`. The invariant factors of the general interface presentations are uncomputed.
+   The orthogonality claim of M 2711-2718 remains open. The page-side presentation is in
    `Paper/PageChargeTorsion.lean`; the Y-side concrete slot data is not yet connected to this model.
  - M 2749-2754: kernel of the first offset functional on 2 Lambda_e is 2 Z x_l, its image under the second
    functional is 2|det_e| Z. S. `Lib/Algebra/OffsetFunctional.lean` proves the kernel (`even_smul_of_even`),

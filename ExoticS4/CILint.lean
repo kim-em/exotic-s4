@@ -1766,6 +1766,7 @@ import ExoticS4.Paper.Characters.WeierstrassDegree
 import ExoticS4.Paper.Characters.WeierstrassPlace
 import ExoticS4.Paper.ChargeRecipients
 import ExoticS4.Paper.ChargeTorsion
+import ExoticS4.Paper.ChargeStructure
 import ExoticS4.Paper.GammaTorsion
 import ExoticS4.Paper.CollisionRootLift
 import ExoticS4.Paper.Construction
