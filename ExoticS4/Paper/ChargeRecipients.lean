@@ -237,6 +237,23 @@ theorem two_nsmul_torsion_gamma_pow {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ 
   have h := two_nsmul_torsion_gamma G₁ G₂ G₃ ⟨x.val j, (mem_torsion_pi_iff.1 x.property j)⟩
   exact congrArg Subtype.val h
 
+variable (m : ℕ) (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃)
+
+/-- The direct sum of the charge groups of `m` recipients is additively equivalent to the
+group of functions from `Fin m` to the single-recipient charge group (X l.3085-3097). -/
+noncomputable def gammaPowDirectSumEquiv :
+    (⨁ _ : Fin m, Gamma G₁ G₂ G₃) ≃+ GammaPow m G₁ G₂ G₃ :=
+  DirectSum.addEquivProd _
+
+/-- The torsion subgroup of the direct sum of the `m` recipient charge groups has order
+`2 ^ (5 * m)` (X l.3085-3097). -/
+theorem card_torsion_directSum_gammaPow :
+    Nat.card (AddCommGroup.torsion (⨁ _ : Fin m, Gamma G₁ G₂ G₃)) = 2 ^ (5 * m) := by
+  let e := gammaPowDirectSumEquiv m G₁ G₂ G₃
+  exact (Nat.card_congr (e.toEquiv.subtypeEquiv fun x =>
+    (e.injective.isOfFinAddOrder_iff (f := e.toAddMonoidHom) (x := x)).symm)).trans
+    (card_torsion_gamma_pow m G₁ G₂ G₃)
+
 end GammaPow
 
 end ExoticS4.ChargeRecipients
