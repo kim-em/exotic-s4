@@ -294,7 +294,13 @@ C16. **Locally nilpotent difference lemma** (F:5.3 core; M 2414-2416, 2649): if 
 C17. **Remark F:5.5** (F 3398-3416): S = A[d_j]/(d_j^2 - D_j), 2 and D_j units. Extension detects zero; sign invariants recover the original; invariant sums of orthogonal idempotents descend; a factorization of an identity over S yields one over A through a finite direct sum (extract the coefficient of 1). S to M. Done for one root: `Lib/Algebra/SquareRootExtension.lean` (`subsingleton_tensor_iff`, `sign_eq_self_iff`, `exists_descent_of_orthogonal_sum`, `exists_factorization_two`) and for arbitrary finite families: `Lib/Algebra/MultiSquareRootExtension.lean` (`MultiRootExt`; `subsingleton_tensor_iff`, `exists_descent_of_orthogonal_sum`, `exists_factorization`, `exists_of_finite`; coevaluation `reindex`/`tensor`/`ofSquareRootExt`), with the bigraded Hom version in `Lib/Homological/RootExtension.lean`. Not done: the use of these in the rooted model of the vacuum sewing (that is Theorem 5.B territory, not this item).
 
 C18. **Charge lattice computations.**
- - A12: C_0, C_1, B_Y, B_Sigma as explicit finitely generated abelian groups. S.
+ - A12: C_0, C_1, B_Y, B_Sigma as explicit finitely generated abelian groups. S. Finite generation is
+   done for the interface model in `Paper/NeutralSewing/InterfaceCharge.lean`: `isNoetherian_intPi`,
+   `offsets_fg` (C_0), `incidenceRelation_range_fg` (C_1), `incidenceCharge_fg` (B_Y / B_Σ),
+   `matchCharge_fg` (B_YM), `quotient_fg` (quotients of finitely generated additive groups).
+   Still open: the "explicit" structure theorem (Smith normal form / presentation) and the
+   orthogonality claim of M 2711-2718; neither is formalized. The page-side presentation is in
+   `Paper/PageChargeTorsion.lean`; the Y-side concrete slot data is not yet connected to this model.
  - M 2749-2754: kernel of the first offset functional on 2 Lambda_e is 2 Z x_l, its image under the second
    functional is 2|det_e| Z. S. `Lib/Algebra/OffsetFunctional.lean` proves the kernel (`even_smul_of_even`),
    the image (`det_range`) and now the absolute-value packaging `det_image_eq` (image is `2|det x y| * ℤ`).
