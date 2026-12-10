@@ -62,6 +62,7 @@ import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.TorusIntersection
 import ExoticS4.Lib.Algebra.Trace
+import ExoticS4.Lib.Algebra.TraceRing
 import ExoticS4.Lib.Algebra.TraceFormRadical
 import ExoticS4.Lib.Algebra.TranscendenceLocalization
 import ExoticS4.Lib.Algebra.ValuationScale
