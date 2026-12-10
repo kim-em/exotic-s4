@@ -36,6 +36,7 @@ import ExoticS4.Lib.Algebra.JetDerivationKernel
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
+import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
