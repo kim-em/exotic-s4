@@ -31,21 +31,22 @@ variable {ι₁ P₁ E₁ ι₂ P₂ E₂ ι₃ P₃ E₃ : Type*}
 variable [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃]
 variable [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq ι₃]
 
-/-- The product of the three page quotients (X l.2703-2705). -/
+/-- **Proposition 5.2, page part** (X l.2797-2803; the three pages are l.2703-2705): the product
+of the three connected page quotients `B_Σ = B₁ × B₂ × B₃`. -/
 abbrev PageSum (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃) : Type _ :=
   G₁.B × G₂.B × G₃.B
 
 /-- The torsion subgroup of a product of additive abelian groups is the product of the torsion
 subgroups. Mathlib states `CommGroup.torsion_prod` multiplicatively; this is the additive
-instance, proved directly. -/
+instance, proved directly. (Algebraic input to Proposition 5.2, X l.2797-2803.) -/
 theorem torsion_prod {G H : Type*} [AddCommGroup G] [AddCommGroup H] :
     AddCommGroup.torsion (G × H) = (AddCommGroup.torsion G).prod (AddCommGroup.torsion H) := by
   ext x
   simp only [AddCommGroup.mem_torsion, IsOfFinAddOrder.prod_iff, AddSubgroup.mem_prod]
 
 /-- The product of the torsion subgroups, as an equivalence with the torsion of the product.
-The forward map is the inclusion induced on subtypes by the equality of subgroups
-`torsion (G × H) = (torsion G).prod (torsion H)`. -/
+Input to Proposition 5.2 (X l.2797-2803). The forward map is the inclusion induced on subtypes
+by the equality of subgroups `torsion (G × H) = (torsion G).prod (torsion H)`. -/
 private noncomputable def torsionProdEquiv {G H : Type*} [AddCommGroup G] [AddCommGroup H] :
     AddCommGroup.torsion (G × H) ≃+ (AddCommGroup.torsion G × AddCommGroup.torsion H) where
   toFun x :=
@@ -69,15 +70,15 @@ private noncomputable def torsionProdEquiv {G H : Type*} [AddCommGroup G] [AddCo
     ext <;> rfl
 
 omit [Finite E₁] [Nonempty E₁] [Finite E₂] [Nonempty E₂] [Finite E₃] [Nonempty E₃] in
-/-- The torsion subgroup of the product of the three page quotients is the product of the
-three torsion subgroups, as a subtype equality. -/
+/-- **Proposition 5.2, page part** (X l.2797-2803): the torsion subgroup of the product of the
+three page quotients is the product of the three torsion subgroups, as a subtype equality. -/
 theorem torsion_pageSum (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃) :
     AddCommGroup.torsion (PageSum G₁ G₂ G₃) =
       ((AddCommGroup.torsion G₁.B).prod ((AddCommGroup.torsion G₂.B).prod (AddCommGroup.torsion G₃.B))) := by
   rw [torsion_prod (G := G₁.B) (H := G₂.B × G₃.B), torsion_prod (G := G₂.B) (H := G₃.B)]
 
-/-- The three-page torsion subgroup, packaged as an equivalence to the product of the three
-single-page torsion subgroups. -/
+/-- **Proposition 5.2, page part** (X l.2797-2803): the three-page torsion subgroup, packaged
+as an equivalence to the product of the three single-page torsion subgroups. -/
 noncomputable def pageTorsionProdEquiv (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
     (G₃ : Page ι₃ P₃ E₃) :
     AddCommGroup.torsion (PageSum G₁ G₂ G₃) ≃+
@@ -109,7 +110,8 @@ noncomputable def pageTorsionProdEquiv (G₁ : Page ι₁ P₁ E₁) (G₂ : Pag
   map_add' x y := by
     ext <;> rfl
 
-/-- The three-page torsion, packaged as an equivalence to `ZMod 2 × ZMod 2 × ZMod 2`. -/
+/-- **Proposition 5.2, page part** (X l.2797-2803, l.2703-2705): the three-page torsion,
+packaged as an equivalence to `ZMod 2 × ZMod 2 × ZMod 2`. -/
 noncomputable def pageTorsionEquiv (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂)
     (G₃ : Page ι₃ P₃ E₃) :
     AddCommGroup.torsion (PageSum G₁ G₂ G₃) ≃+ (ZMod 2 × ZMod 2 × ZMod 2) :=
@@ -117,7 +119,8 @@ noncomputable def pageTorsionEquiv (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι
     (AddEquiv.prodCongr G₁.torsionEquiv
       (AddEquiv.prodCongr G₂.torsionEquiv G₃.torsionEquiv))
 
-/-- The three-page torsion has order eight. -/
+/-- **Proposition 5.2, page part** (X l.2797-2803): the three-page torsion has order eight,
+the factor `2 ^ 3 = 8` of the `2 ^ 5 = 32` in Proposition 5.2 (X l.2795-2796). -/
 theorem card_pageTorsion (G₁ : Page ι₁ P₁ E₁) (G₂ : Page ι₂ P₂ E₂) (G₃ : Page ι₃ P₃ E₃) :
     Nat.card (AddCommGroup.torsion (PageSum G₁ G₂ G₃)) = 8 := by
   rw [Nat.card_congr (pageTorsionEquiv G₁ G₂ G₃).toEquiv]
