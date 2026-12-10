@@ -33,7 +33,9 @@ namespace ExoticS4.TraceFormRadical
 
 open Matrix
 
-variable {R : Type*} [CommRing R] {n : Type*} [Fintype n] [DecidableEq n]
+attribute [local instance] Classical.propDecidable
+
+variable {R : Type*} [CommRing R] {n : Type*} [Fintype n]
 
 /-- The trace pairing against a matrix unit picks out a single entry:
 `tr (A * E_{j i}) = A i j`, where `E_{j i} = Matrix.single j i 1` is the matrix unit with `1`
