@@ -297,7 +297,8 @@ C18. **Charge lattice computations.**
  - A12: C_0, C_1, B_Y, B_Sigma as explicit finitely generated abelian groups. S. Finite generation is
    done for the interface model in `Paper/NeutralSewing/InterfaceCharge.lean`: `isNoetherian_intPi`,
    `offsets_fg` (C_0), `incidenceRelation_range_fg` (C_1), `incidenceCharge_fg` (B_Y / B_Σ),
-   `matchCharge_fg` (B_YM), `quotient_fg` (quotients of finitely generated additive groups).
+   `matchCharge_fg` (B_YM), `quotient_fg` (quotients of finitely generated additive groups);
+   `sewingCharge_fg` for the one-color `Γ` (stacked branch) is in the same file.
    Still open: the "explicit" structure theorem (Smith normal form / presentation) and the
    orthogonality claim of M 2711-2718; neither is formalized. The page-side presentation is in
    `Paper/PageChargeTorsion.lean`; the Y-side concrete slot data is not yet connected to this model.
