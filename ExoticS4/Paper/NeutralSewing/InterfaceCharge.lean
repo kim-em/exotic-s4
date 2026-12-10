@@ -260,11 +260,11 @@ theorem isNoetherian_intPi {ι : Type*} [Finite ι] : IsNoetherian ℤ (ι → �
   classical
   exact isNoetherian_pi
 
-/-- Any additive subgroup of `ι → ℤ` with finite index set is finitely generated: it is a
-`ℤ`-submodule of a finite product of `ℤ`, and `ℤ` is Noetherian. -/
-theorem addSubgroup_intPi_fg {ι : Type*} [Finite ι] (T : AddSubgroup (ι → ℤ)) : T.FG := by
-  have h : IsNoetherian ℤ (ι → ℤ) := isNoetherian_intPi
-  exact (Submodule.fg_iff_addSubgroup_fg T.toIntSubmodule).mp (h.noetherian _)
+/-- Any subgroup of a finite `ℤ`-module `ι → ℤ` is a Noetherian module and hence
+finitely generated as an additive group. -/
+theorem addSubgroup_intPi_fg {ι : Type*} [Finite ι] (T : AddSubgroup (ι → ℤ)) : T.FG :=
+  (Submodule.fg_iff_addSubgroup_fg T.toIntSubmodule).mp
+    ((isNoetherian_intPi).noetherian _)
 
 /-- `EvenCharge` is finitely generated as an additive group. -/
 theorem evenCharge_fg : IsAddFG EvenCharge := by
@@ -284,13 +284,6 @@ theorem offsets_fg (I : Interface Slot Piece) : IsAddFG I.offsets := by
     (Submodule.fg_iff_addSubgroup_fg I.offsets.toIntSubmodule).mp (h.noetherian _)
   exact hT
 
-/-- The image of the incidence relation is a finitely generated subgroup of the offset lattice. -/
-theorem incidenceRelation_range_fg (I : Interface Slot Piece) :
-    I.incidenceRelation.range.FG := by
-  classical
-  have hsub : IsNoetherian ℤ ↥I.offsets := isNoetherian_submodule' I.offsets.toIntSubmodule
-  exact (Submodule.fg_iff_addSubgroup_fg I.incidenceRelation.range.toIntSubmodule).mp
-    (hsub.noetherian _)
 
 /-- The quotient of a finitely generated additive group by any subgroup is finitely generated. -/
 theorem quotient_fg {A : Type*} [AddCommGroup A] [IsAddFG A] (T : AddSubgroup A) :
