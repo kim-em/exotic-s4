@@ -18,6 +18,7 @@ import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.BrauerInvolution
 import ExoticS4.Lib.Algebra.ChargeSplitting
 import ExoticS4.Lib.Algebra.ChebyshevCharacter
+import ExoticS4.Lib.Algebra.ChebyshevPowerSums
 import ExoticS4.Lib.Algebra.Commutator
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.Elimination
@@ -56,6 +57,7 @@ import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.TorusIntersection
 import ExoticS4.Lib.Algebra.Trace
+import ExoticS4.Lib.Algebra.TraceFormRadical
 import ExoticS4.Lib.Algebra.TranscendenceLocalization
 import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
@@ -762,6 +764,7 @@ import ExoticS4.Lib.Gluing.MarkedExcision
 import ExoticS4.Lib.Gluing.MarkedExcisionReading
 import ExoticS4.Lib.Gluing.MixedWidth
 import ExoticS4.Lib.Gluing.MultiInputDiskMovies
+import ExoticS4.Lib.Gluing.MultiInputKhovanovBridge
 import ExoticS4.Lib.Gluing.MultiInputSplitBall
 import ExoticS4.Lib.Gluing.OmittedBandLongitude
 import ExoticS4.Lib.Gluing.OmittedDisk
