@@ -83,7 +83,8 @@ def adEnd (x : R) : R →ₗ[ℤ] R := adL x - adR x
 theorem adEnd_eq_ad (x y : R) : adEnd (R := R) x y = ad x y := rfl
 
 /-- The adjoint of a product splits over the adjoints of the factors:
-`adEnd (v * w) = adL v * adEnd w + adR w * adEnd v` (operator multiplication is composition). -/
+`adEnd (v * w) = adL v * adEnd w + adR w * adEnd v` (operator multiplication is composition).
+Paper X, §13.1, X l.8060–8077. -/
 theorem adEnd_mul (v w : R) :
     adEnd (R := R) (v * w) = adL v * adEnd w + adR w * adEnd v := by
   ext y
@@ -152,7 +153,7 @@ theorem adFactor_commute {u v : R} (h : u * v = v * u) :
   exact hFirst.mul_left hSecond
 
 /-- If `u * v = v * u` and `adEnd u`, `adEnd v` kill every element after some power, so does
-`adEnd (u * v)`. This is the algebraic core of the 13.1 seam-factor step. -/
+`adEnd (u * v)`. This is the algebraic core of the Paper X, §13.1, l.8060–8077 seam-factor step. -/
 theorem adEnd_mul_locallyNilpotent {u v : R} (h : u * v = v * u)
     (hu : ∀ y : R, ∃ n : ℕ, (adEnd (R := R) u ^ n) y = 0)
     (hv : ∀ y : R, ∃ n : ℕ, (adEnd (R := R) v ^ n) y = 0)
@@ -192,7 +193,8 @@ theorem mul_list_prod_eq_list_prod_mul_of_forall_mem {c : R} {l : List R}
         _ = (b * s.prod) * c := by rw [mul_assoc]
 
 /-- The adjoint of the product of a pairwise-commuting list is pointwise locally nilpotent if
-each factor's adjoint is. This is the finite-product form of the 13.1 seam-factor step. -/
+each factor's adjoint is. This is the finite-product form of the Paper X,
+§13.1, l.8060–8077 seam-factor step (`u_j = ∏ b_{i,j} / ∏ t_{e,j}`). -/
 theorem adEnd_list_prod_locallyNilpotent {l : List R}
     (h : l.Pairwise (fun a b => a * b = b * a))
     (hloc : ∀ a ∈ l, ∀ y : R, ∃ n : ℕ, (adEnd (R := R) a ^ n) y = 0)
