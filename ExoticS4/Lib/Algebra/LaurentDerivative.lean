@@ -77,6 +77,15 @@ noncomputable def innerDeriv (f : LaurentSeries (LaurentSeries K)) :
     (innerDeriv f).coeff n = derivative K (f.coeff n) := by
   simp [innerDeriv, HahnSeries.map]
 
+/-- CharZero passes to a second level of Laurent series over a char-zero field. -/
+instance instCharZeroLaurentSeriesLaurentSeries [CharZero K] :
+    CharZero (LaurentSeries (LaurentSeries K)) := by
+  refine ⟨fun m n h => ?_⟩
+  have h1 : (HahnSeries.C (m : LaurentSeries K) : LaurentSeries (LaurentSeries K)) =
+      HahnSeries.C (n : LaurentSeries K) := by simpa using h
+  have h2 : (m : LaurentSeries K) = (n : LaurentSeries K) := HahnSeries.C_injective h1
+  exact (inferInstance : CharZero (LaurentSeries K)).cast_injective h2
+
 /-- Two-variable form: if both partial derivatives vanish, the nested Laurent series is a
 constant. This is Paper F, Lemma 3.7 for two Laurent variables. -/
 theorem eq_C_of_iterate_derivative_eq_zero [CharZero K] {f : LaurentSeries (LaurentSeries K)}
