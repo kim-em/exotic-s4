@@ -11,10 +11,12 @@ Paper statement (X l.7266–7277): `f : M → M'` of bidegree `(2, -2)` (same `�
 by lifts, `H` bounded above in `h` uniformly; if the shifted cone has cohomology in `δ ≥ 0`
 then `M` has cohomology in `δ ≥ 0`.
 
-Homological core: for `r : Hom (bidegShift C (-2) 2) C` — so the source is `C` shifted by
-`⟨-2, 2⟩`, not an arbitrary bounded complex — if `(cone r).CohGE N` and `C` is bounded above in
-homological degree, then `C.CohGE (N + 1)`; a long exact sequence chase, proved in
-`RayReduction.lean` as `CohGE_of_cone_CohGE_of_CohHLE_injective`.
+Homological core: for `r : Hom (bidegShift C (-2) 2) C`, if `(cone r).CohGE N` and `C` is
+bounded above in homological degree, then `C.CohGE (N + 1)`; a long exact sequence chase,
+proved in `RayReduction.lean` as `CohGE_of_cone_CohGE_of_CohHLE_injective`.
+`bidegShift C (-2) 2` is the paper's `C⟨2, -2⟩` (`(C⟨2, -2⟩)^{h,q} = C^{h+2, q-2}`); in the
+`bishift` convention (`A⟨a, b⟩^{h,q} = A^{h-a, q-b}`) it is `C⟨-2, 2⟩`. The Lean statement
+is phrased with `bidegShift` and the source is not an arbitrary bounded complex.
 This file records the §11.5 conclusion `C.CohGE 0` explicitly, plus the `bishift` transport of
 the `CohHLE` bound, and nothing else. No new homological algebra.
 -/
