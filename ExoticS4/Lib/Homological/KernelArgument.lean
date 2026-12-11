@@ -4,19 +4,24 @@ public import ExoticS4.Lib.Homological.RayReduction
 public import ExoticS4.Lib.Homological.DGCat.Bishift
 
 /-!
-The "kernel argument" of Paper X, Section 11.5 (X l.7266–7277; shifted-cone setup X l.7236–7279;
-notes-D §C.4 item 4), packaged.
+The "kernel argument" of Paper X, Section 11.5 (X l.7236-7277; shifted-cone setup and kernel
+lift X l.7273-7280; notes-D §C.4 item 4), packaged.
 
-Paper statement (X l.7266–7277): `f : M → M'` of bidegree `(2, -2)` (same `δ`), a family indexed
+Paper statement (X l.7266-7277): `f : M → M'` of bidegree `(2, -2)` (same `δ`), a family indexed
 by lifts, `H` bounded above in `h` uniformly; if the shifted cone has cohomology in `δ ≥ 0`
 then `M` has cohomology in `δ ≥ 0`.
 
 Homological core: for `r : Hom (bidegShift C (-2) 2) C`, if `(cone r).CohGE N` and `C` is
 bounded above in homological degree, then `C.CohGE (N + 1)`; a long exact sequence chase,
 proved in `RayReduction.lean` as `CohGE_of_cone_CohGE_of_CohHLE_injective`.
-`bidegShift C (-2) 2` is the paper's `C⟨2, -2⟩` (`(C⟨2, -2⟩)^{h,q} = C^{h+2, q-2}`); in the
-`bishift` convention (`A⟨a, b⟩^{h,q} = A^{h-a, q-b}`) it is `C⟨-2, 2⟩`. The Lean statement
-is phrased with `bidegShift` and the source is not an arbitrary bounded complex.
+
+Shift conventions: `bidegShift C (-2) 2` has `(bidegShift C (-2) 2).deg h q = C.deg (h - 2) (q + 2)`,
+so a map `r : Hom (bidegShift C (-2) 2) C` takes `C.deg (h - 2) (q + 2)` to `C.deg h q`, i.e. it has
+bidegree `(2, -2)` in the sense of Paper X (X l.7238 `f : l⟨2, -2⟩ → l`; X l.7266 `f : M → M′` of
+bidegree `(2, -2)`; see also X l.6966-6968 for the shift convention). This is `bishift C (2, -2)`
+in the sense of `Bishift.lean` (`(A⟨a, b⟩).deg h q = A.deg (h - a) (q - b)`); the argument order
+of `bidegShift` is negated relative to the paper's `⟨a, b⟩`.
+
 This file records the §11.5 conclusion `C.CohGE 0` explicitly, plus the `bishift` transport of
 the `CohHLE` bound, and nothing else. No new homological algebra.
 -/
