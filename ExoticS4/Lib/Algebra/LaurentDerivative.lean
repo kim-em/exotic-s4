@@ -41,7 +41,7 @@ theorem coeff_derivative (f : LaurentSeries K) (n : ℤ) :
   norm_num
 
 /-- Over a field of characteristic zero, a Laurent series whose derivative vanishes is
-constant. Paper F, Lemma 3.7 (algebraic core). -/
+constant. Paper F, Lemma 3.7 (algebraic core), F l.2183–2203. -/
 theorem eq_C_of_derivative_eq_zero [CharZero K] {f : LaurentSeries K}
     (hf : derivative K f = 0) :
     f = HahnSeries.C (f.coeff 0) := by
@@ -87,7 +87,7 @@ instance instCharZeroLaurentSeriesLaurentSeries [CharZero K] :
   exact (inferInstance : CharZero (LaurentSeries K)).cast_injective h2
 
 /-- Two-variable form: if both partial derivatives vanish, the nested Laurent series is a
-constant. This is Paper F, Lemma 3.7 for two Laurent variables. -/
+constant. This is Paper F, Lemma 3.7 for two Laurent variables, F l.2183–2203. -/
 theorem eq_C_of_iterate_derivative_eq_zero [CharZero K] {f : LaurentSeries (LaurentSeries K)}
     (hf : derivative (LaurentSeries K) f = 0)
     (hg : innerDeriv f = 0) :
