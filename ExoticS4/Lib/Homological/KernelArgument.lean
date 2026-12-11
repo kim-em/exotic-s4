@@ -12,7 +12,7 @@ then `M` has cohomology in `δ ≥ 0`.
 
 Homological core: if `(cone f).CohGE N` and `M` is bounded above in homological degree, then
 `M'.CohGE (N + 1)` — a long exact sequence chase, proved in `RayReduction.lean` as
-`CohGE_of_cone_CohGE_of_CohHLE_injective` (via `CohGE_of_cone_two_negTwo_of_CohHLE`).
+`CohGE_of_cone_CohGE_of_CohHLE_injective`.
 This file records the §11.5 conclusion `C.CohGE 0` explicitly, plus the `bishift` transport of
 the `CohHLE` bound, and nothing else. No new homological algebra.
 -/
