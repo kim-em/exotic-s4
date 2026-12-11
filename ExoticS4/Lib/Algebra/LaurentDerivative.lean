@@ -19,8 +19,10 @@ derivative, an `K`-linear map `K⸨X⸩ → K⸨X⸩`; constant series are `Hahn
 
 * `LaurentSeries.coeff_derivative`: `(derivative K f).coeff n = (n + 1) • f.coeff (n + 1)`.
 * `LaurentSeries.eq_C_of_derivative_eq_zero`: over a field `K` of characteristic zero, if
-  `derivative K f = 0` then `f = HahnSeries.C (f.coeff 0)`. This is the algebraic core of
-  Paper F, Lemma 3.7 (the Laurent-series input).
+  `derivative K f = 0` then `f = HahnSeries.C (f.coeff 0)`.
+
+This is the single-variable algebraic core of Paper F, Lemma 3.7. The multi-variable form with
+`∇^ν/ν!` additivity of shifts is not claimed here.
 -/
 
 @[expose] public section
@@ -30,9 +32,7 @@ namespace ExoticS4.LaurentDerivative
 open LaurentSeries
 
 variable {K : Type*} [Field K]
-variable [CharZero K]
 
-omit [CharZero K] in
 /-- Coefficient of the derivative: `(d/dX f).coeff n = (n + 1) • f.coeff (n + 1)`. -/
 theorem coeff_derivative (f : LaurentSeries K) (n : ℤ) :
     (derivative K f).coeff n = (n + 1) • f.coeff (n + 1) := by
@@ -41,7 +41,7 @@ theorem coeff_derivative (f : LaurentSeries K) (n : ℤ) :
 
 /-- Over a field of characteristic zero, a Laurent series whose derivative vanishes is
 constant. Paper F, Lemma 3.7 (algebraic core). -/
-theorem eq_C_of_derivative_eq_zero {f : LaurentSeries K}
+theorem eq_C_of_derivative_eq_zero [CharZero K] {f : LaurentSeries K}
     (hf : derivative K f = 0) :
     f = HahnSeries.C (f.coeff 0) := by
   have hcoeff : ∀ m : ℤ, m ≠ 0 → f.coeff m = 0 := by
