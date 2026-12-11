@@ -963,6 +963,7 @@ import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
 import ExoticS4.Lib.Homological.Hochschild.Complex
 import ExoticS4.Lib.Homological.Hochschild.CyclicContraction
+import ExoticS4.Lib.Homological.Hochschild.DegreeZero
 import ExoticS4.Lib.Homological.Hochschild.DeletionBound
 import ExoticS4.Lib.Homological.Hochschild.Descent
 import ExoticS4.Lib.Homological.Hochschild.Differential
