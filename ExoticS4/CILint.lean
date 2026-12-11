@@ -15,6 +15,8 @@ import ExoticS4.External.DiffTopSurfaceCircle
 import ExoticS4.External.DiffTopTangent
 import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
 import ExoticS4.Lib.Algebra.AdjointBurnside
+import ExoticS4.Lib.Algebra.AdjointPSL2
+import ExoticS4.Lib.Algebra.AdjointSL2
 import ExoticS4.Lib.Algebra.BeadSupertrace
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
