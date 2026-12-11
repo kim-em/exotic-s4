@@ -26,6 +26,8 @@ to arbitrary noncommutative rings.
 * `adEnd_commute`: `u * v = v * u` implies `Commute (adEnd u) (adEnd v)`.
 * `adEnd_mul_locallyNilpotent`: if `u * v = v * u` and `adEnd u` and `adEnd v` kill every
   element of `R` after some power (depending on the element), then so does `adEnd (u * v)`.
+* `adEnd_list_prod_locallyNilpotent`: the same for the product of a pairwise-commuting list.
+  This is the form used for the finite product of seam factors `u_j` in Paper X l.8060–8077.
 -/
 
 @[expose] public section
@@ -81,7 +83,7 @@ def adEnd (x : R) : R →ₗ[ℤ] R := adL x - adR x
 theorem adEnd_eq_ad (x y : R) : adEnd (R := R) x y = ad x y := rfl
 
 /-- The adjoint of a product splits over the adjoints of the factors:
-`adEnd (v * w) = adL v * adEnd w + adR w * adEnd v` (as operators, multiplication is composition). -/
+`adEnd (v * w) = adL v * adEnd w + adR w * adEnd v` (operator multiplication is composition). -/
 theorem adEnd_mul (v w : R) :
     adEnd (R := R) (v * w) = adL v * adEnd w + adR w * adEnd v := by
   ext y
@@ -169,6 +171,50 @@ theorem adEnd_mul_locallyNilpotent {u v : R} (h : u * v = v * u)
   rw [heq] at key
   exact key y
 
+
+/-- `adEnd 1 = 0`. -/
+theorem adEnd_one : adEnd (R := R) 1 = 0 := by
+  ext y
+  simp [adEnd_apply]
+
+/-- If `c` commutes with every member of a list, it commutes with the product of the list. -/
+theorem mul_list_prod_eq_list_prod_mul_of_forall_mem {c : R} {l : List R}
+    (h : ∀ b ∈ l, c * b = b * c) : c * l.prod = l.prod * c := by
+  induction l with
+  | nil => simp
+  | cons b s ih =>
+      have hb : c * b = b * c := h b (by simp)
+      have hs : ∀ d ∈ s, c * d = d * c := fun d hd => h d (by simp [hd])
+      calc c * (b * s.prod) = (c * b) * s.prod := by rw [mul_assoc]
+        _ = (b * c) * s.prod := by rw [hb]
+        _ = b * (c * s.prod) := by rw [mul_assoc]
+        _ = b * (s.prod * c) := by rw [ih hs]
+        _ = (b * s.prod) * c := by rw [mul_assoc]
+
+/-- The adjoint of the product of a pairwise-commuting list is pointwise locally nilpotent if
+each factor's adjoint is. This is the finite-product form of the 13.1 seam-factor step. -/
+theorem adEnd_list_prod_locallyNilpotent {l : List R}
+    (h : l.Pairwise (fun a b => a * b = b * a))
+    (hloc : ∀ a ∈ l, ∀ y : R, ∃ n : ℕ, (adEnd (R := R) a ^ n) y = 0)
+    (y : R) : ∃ n : ℕ, (adEnd (R := R) l.prod ^ n) y = 0 := by
+  induction l generalizing y with
+  | nil =>
+      refine ⟨1, ?_⟩
+      simp [List.prod_nil, adEnd_one]
+  | cons a t ih =>
+      rw [List.pairwise_cons] at h
+      have ht : ∀ b ∈ t, a * b = b * a := h.1
+      have htail : t.Pairwise (fun a b => a * b = b * a) := h.2
+      have hloc_head : ∀ z : R, ∃ n : ℕ, (adEnd (R := R) a ^ n) z = 0 :=
+        fun z => hloc a (by simp) z
+      have hloc_tail : ∀ b ∈ t, ∀ z : R, ∃ n : ℕ, (adEnd (R := R) b ^ n) z = 0 :=
+        fun b hb => hloc b (by simp [hb])
+      have hcomm : a * t.prod = t.prod * a := mul_list_prod_eq_list_prod_mul_of_forall_mem ht
+      have htail_ln : ∀ z : R, ∃ n : ℕ, (adEnd (R := R) t.prod ^ n) z = 0 :=
+        fun z => ih htail hloc_tail z
+      exact adEnd_mul_locallyNilpotent hcomm hloc_head htail_ln y
+
 end AdLocallyNilpotent
 
 end ExoticS4
+
