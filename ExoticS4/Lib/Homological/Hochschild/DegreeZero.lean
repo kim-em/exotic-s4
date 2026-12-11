@@ -37,7 +37,7 @@ namespace ExoticS4.Hochschild.DirectedGraded
 variable {k : Type u} [CommRing k] {ι : Type v}
 
 /-- The degree-zero part `A₀` of `A`: weight-`q` morphisms are `A`'s weight-0 morphisms when
-`q = 0`, and the singleton `PUnit` when `q > 0`. -/
+`q = 0`, and the singleton `PUnit` when `q > 0`. Paper X l.1761–1768. -/
 def degHom (A : IdempotentSplitAlg k ι) (i j : ι) (q : ℕ) : Type _ :=
   match q with
   | 0 => A.hom i j 0
@@ -170,24 +170,24 @@ theorem tensor_degreeZero_eq_zero_of_pos {p q : ℕ} (hq : 1 ≤ q)
     exact subsingleton_degHom_succ A (w.obj r) (w.obj (next r)) m
   exact tensor_eq_zero_of_arrow_zero (degreeZero A) w r (Subsingleton.elim _ _)
 
-/-- Positive-weight chains over `degreeZero A` vanish. -/
+/-- Positive-weight chains over `degreeZero A` vanish. Paper X l.1761–1768. -/
 theorem chainsDegreeZeroPos_subsingleton (A : IdempotentSplitAlg k ι) {p q : ℕ} (hq : 1 ≤ q) :
     Subsingleton (Chains (degreeZero A) p q) :=
   chains_subsingleton_of_forall_tensor_zero _ (tensor_degreeZero_eq_zero_of_pos hq)
 
-/-- `HH_p` of `degreeZero A` vanishes in positive internal weight. -/
+/-- `HH_p` of `degreeZero A` vanishes in positive internal weight. Paper X l.1761–1768. -/
 theorem hhDegreeZero_subsingleton_of_pos_weight (A : IdempotentSplitAlg k ι)
     {p q : ℕ} (hq : 1 ≤ q) : Subsingleton (HH (degreeZero A) p q) :=
   @hh_subsingleton_of_chains_subsingleton k _ ι (degreeZero A) p q
     (chainsDegreeZeroPos_subsingleton A hq)
 
-/-- `HH_p` of `degreeZero A` vanishes in bidegree `(p, 0)` with `p > 0`. -/
+/-- `HH_p` of `degreeZero A` vanishes in bidegree `(p, 0)` with `p > 0`. Paper X l.1761–1768. -/
 theorem hhDegreeZero_subsingleton_of_pos_left (A : IdempotentSplitAlg k ι)
     {p : ℕ} (hp : 1 ≤ p) : Subsingleton (HH (degreeZero A) p 0) :=
   @hh_subsingleton_of_chains_subsingleton k _ ι (degreeZero A) p 0
     (chains_subsingleton_of_weight_lt_length (degreeZero A) hp)
 
-/-- Every bidegree `(p, q) ≠ (0, 0)` is subsingleton for `degreeZero A`. -/
+/-- Every bidegree `(p, q) ≠ (0, 0)` is subsingleton for `degreeZero A`. Paper X l.1761–1768. -/
 theorem hhDegreeZero_subsingleton_of_ne (A : IdempotentSplitAlg k ι)
     {p q : ℕ} (h : p ≠ 0 ∨ q ≠ 0) : Subsingleton (HH (degreeZero A) p q) := by
   rcases h with hp | hq
@@ -196,14 +196,16 @@ theorem hhDegreeZero_subsingleton_of_ne (A : IdempotentSplitAlg k ι)
     | succ q => exact hhDegreeZero_subsingleton_of_pos_weight A (Nat.succ_pos q)
   · exact hhDegreeZero_subsingleton_of_pos_weight A (Nat.pos_of_ne_zero hq)
 
-/-- `HH_0(A)_0` as a finitely supported function on `ι`, for any idempotent-split `A`. -/
+/-- `HH_0(A)_0` as a finitely supported function on `ι`, for any idempotent-split `A`.
+Paper X l.1761–1768. -/
 def hhZeroZeroEquivFinsupp (A : IdempotentSplitAlg k ι) : HH A 0 0 ≃ₗ[k] (ι →₀ k) :=
   have : Subsingleton (Chains A 1 0) :=
     chains_subsingleton_of_weight_lt_length A (le_refl 1)
   (hhEquivCyclesOfSubsingleton A 0 0).trans
     ((Submodule.topEquiv (R := k) (M := Chains A 0 0)).trans (chainsZeroZeroEquivFinsupp A))
 
-/-- `HH_0` of the degree-zero algebra, as a finitely supported function on `ι`. -/
+/-- `HH_0` of the degree-zero algebra, as a finitely supported function on `ι`.
+Paper X l.1761–1768. -/
 def hhDegreeZeroZeroEquiv (A : IdempotentSplitAlg k ι) :
     HH (degreeZero A) 0 0 ≃ₗ[k] (ι →₀ k) :=
   hhZeroZeroEquivFinsupp (degreeZero A)
