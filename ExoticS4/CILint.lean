@@ -984,6 +984,7 @@ import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
 import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.HomologicalGrading
+import ExoticS4.Lib.Homological.KernelArgument
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
