@@ -932,7 +932,10 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    identities. S-M.
 10. **Lemma 3.7 algebra** (l.2183-2203): in char 0, an element of an iterated Laurent series module
     with all partial derivatives zero is constant; coefficients nabla^nu/nu! from additivity of
-    shifts. S-M.
+    shifts. S-M. Done (single-variable core): `Lib/Algebra/LaurentDerivative.lean`
+    (`LaurentSeries.derivative`, `eq_C_of_derivative_eq_zero`) — over a char-0 field a Laurent series
+    with `derivative = 0` is constant. The iterated (several independent Laurent variables) form and
+    the `nabla^nu/nu!` additivity of shifts remain open.
 11. **Hopf algebra part of Lemma 6.5** (l.3981-4008): commutative cocommutative Hopf algebra H over
     a char 0 field, bigraded with H^{h,q} = 0 for h > 0 or (h = 0, q > 0) and H^{0,0} = k. Then H is
     conilpotent and Psi_s = sum_j binom(s,j) J^{*j} satisfies Psi_s Psi_v = Psi_{sv}; in particular
