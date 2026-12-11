@@ -10,6 +10,8 @@ snapshot() { for n in $(cut -f1 roadmap-prs.tsv); do echo "$n $(count $n)"; done
 while true; do
   sleep 180
   snapshot > "$STATE.new"
+  # A failed API call leaves a PR line with no counts; skip that round.
+  grep -qE '^[0-9]+ *$' "$STATE.new" && continue
   if ! diff -q "$STATE" "$STATE.new" >/dev/null; then
     diff "$STATE" "$STATE.new" | grep '^>' ; mv "$STATE.new" "$STATE"; exit 0
   fi
