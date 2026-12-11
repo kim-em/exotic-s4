@@ -4,15 +4,17 @@ public import ExoticS4.Lib.Homological.RayReduction
 public import ExoticS4.Lib.Homological.DGCat.Bishift
 
 /-!
-The "kernel argument" of Paper X, Section 11.5 (notes-D §C.4 item 4, l.7266–7277), packaged.
+The "kernel argument" of Paper X, Section 11.5 (X l.7266–7277; shifted-cone setup X l.7236–7279;
+notes-D §C.4 item 4), packaged.
 
-Paper statement (notes-D): `f : M → M'` of bidegree `(2, -2)` (same `δ`), a family indexed by
-lifts, `H` bounded above in `h` uniformly; if the shifted cone has cohomology in `δ ≥ 0`
+Paper statement (X l.7266–7277): `f : M → M'` of bidegree `(2, -2)` (same `δ`), a family indexed
+by lifts, `H` bounded above in `h` uniformly; if the shifted cone has cohomology in `δ ≥ 0`
 then `M` has cohomology in `δ ≥ 0`.
 
-Homological core: if `(cone f).CohGE N` and `M` is bounded above in homological degree, then
-`M'.CohGE (N + 1)` — a long exact sequence chase, proved in `RayReduction.lean` as
-`CohGE_of_cone_CohGE_of_CohHLE_injective`.
+Homological core: for `r : Hom (bidegShift C (-2) 2) C` — so the source is `C` shifted by
+`⟨-2, 2⟩`, not an arbitrary bounded complex — if `(cone r).CohGE N` and `C` is bounded above in
+homological degree, then `C.CohGE (N + 1)`; a long exact sequence chase, proved in
+`RayReduction.lean` as `CohGE_of_cone_CohGE_of_CohHLE_injective`.
 This file records the §11.5 conclusion `C.CohGE 0` explicitly, plus the `bishift` transport of
 the `CohHLE` bound, and nothing else. No new homological algebra.
 -/
@@ -23,7 +25,11 @@ namespace ExoticS4.GComplex.RayReduction
 
 variable {k : Type} [CommRing k]
 
-/-- `CohHLE` is preserved by a bishift, with the bound shifted by the homological degree. -/
+/-- `CohHLE` is preserved by a bishift, with the bound shifted by the homological degree.
+
+Uses the shift convention `A⟨a, b⟩^{h,q} = A^{h-a, q-b}` (X l.211-217, X l.6966-6968): a class of
+bidegree `(h, q)` in `A` has bidegree `(h + a, q + b)` in `A⟨a, b⟩`, so a homological bound `M`
+for `A` becomes the bound `M + a` for `A⟨a, b⟩`. -/
 theorem CohHLE_bishift {A : GComplex k} {a b M : ℤ} (h : A.CohHLE M) :
     (A.bishift a b).CohHLE (M + a) := by
   intro h' q hqh
@@ -32,8 +38,9 @@ theorem CohHLE_bishift {A : GComplex k} {a b M : ℤ} (h : A.CohHLE M) :
   exact h (h' - a) (q - b) hh
 
 /-- **The kernel argument (single map), §11.5.** Let `r : Hom (bidegShift C (-2) 2) C` be a
-map of bidegree `(2, -2)`, i.e. same `δ`. If `(cone r).CohGE (-1)` and `C` is bounded above in
-homological degree, then `C.CohGE 0`.
+map of bidegree `(2, -2)`, i.e. same `δ` (X l.7266-7277; shifted-cone setup X l.7236-7279;
+shifted cone `⟨-1, 2⟩` raises `δ` by `1`, X l.7276-7278). If `(cone r).CohGE (-1)` and `C` is
+bounded above in homological degree, then `C.CohGE 0`.
 
 This is the conclusion used in the paper's second-pass argument: the shifted cone has
 `δ ≥ 0` cohomology, the uniform upper bound on `h` turns it into vanishing below `δ = 0`. -/
@@ -44,7 +51,8 @@ theorem CohGE_zero_of_cone_of_CohHLE {C : GComplex k}
     r hcone hM
   rwa [show (-1 : ℤ) + 1 + (2 - 2 : ℤ) = 0 by norm_num] at h
 
-/-- The same statement with the bound `(cone r).CohGE N` general. -/
+/-- The same statement with the bound `(cone r).CohGE N` general (X l.7266-7277; shifted-cone
+setup X l.7236-7279, `⟨-1, 2⟩` raises `δ` by `1`, X l.7276-7278). -/
 theorem CohGE_of_cone_of_CohHLE {C : GComplex k}
     (r : Hom (bidegShift C (-2 : ℤ) 2) C) {M N : ℤ}
     (hcone : (cone r).CohGE N) (hM : C.CohHLE M) : C.CohGE (N + 1) := by
