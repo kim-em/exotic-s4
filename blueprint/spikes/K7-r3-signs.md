@@ -57,9 +57,10 @@ edges are diagonal saddles with the sign from the preceding turnbacks.
 `signedCubeMatrix_colour` evaluates each edge in the finite colourings,
 using the circle pigment at the circle vertex when an edge meets it.
 This extends the mixed calculation in [#619](https://github.com/kim-em/exotic-s4/pull/619).
-The full identification of arbitrary
-normalized foam chain maps with the finite matching coefficient vectors
-is still needed. `R3HalfStatePhase.lean` gives the RII phase product if
+`exists_coefficients` identifies the
+matching entries of filtered chain maps with solutions of the finite
+equations, and `sweepEqualGradeEntry_eq_phase_smul` carries the
+comparison back to the entries before delooping. `R3HalfStatePhase.lean` gives the RII phase product if
 the two placed half-states read these active bits and a common spectator
 state. The geometric placement and independent signed completions still
 have to establish that description. The Python check remains a regression
@@ -71,6 +72,44 @@ Lemma 4.11 uses the fixed spherical framing. The GM.4 handoff keeps the geometri
 comparison of the actual collar reading to the signed sweep loop explicit, including the
 framing normalization.
 
+
+## Consecutive RIII moves
+
+The first `n` external crossings are away from every RIII move (MWW lines 723–736), so the first
+half of the state contains neither active crossing. `AlternatingState.lean` uses the crossings at
+the positions `1, 3, ..., 2n - 1` instead, counted from `0` at the right. An RIII move acts on two
+neighbouring positions and exactly one of them is counted. In equal external degree the sign of
+this count changes by the local phase (`IsR3Move.sign_eq`). At a palindromic state the count is the
+number of turnbacks in the first half (`alternatingCount_of_palindromic`). After the back matrices
+are multiplied by these signs at both ends, the signs at the intermediate diagrams cancel
+(`alternatingSign_comp`), and the signs at the palindromic ends are those of Lemma 3.11
+(`signed_alternatingSign`). The states are functions on the matrix indices here. The placed sweep
+diagrams that supply them are not constructed.
+
+## Placed RIII moves
+
+The front and back exteriors have the same resolutions and opposite signs at the external crossings.
+`Diagram.Match` in `CrossingChange.lean` is a bijection of resolutions with an identification of the
+webs, and `Diagram.Match.crossingChange` gives it for one crossing. `placed_entry_eq_phase_mul` in
+`PlacedR3.lean` compares the front and back entries of an RIII move in any two matched exteriors. The
+factor is the local phase of the two active crossings.
+`placedComparison` writes the back matrix in the resolutions of the front diagram and gives the
+`FilteredComparison` of the move. The state and the degrees of the exterior crossings are parameters.
+
+## The RII maps
+
+The front bigon has a positive crossing followed by a negative one, and the back bigon is its mirror
+image. The sign of Lemma 3.11 (lines 586–601) is computed from `RII.Parallel.equiv` and its dual. The
+insertion is the transposed removal, with the sign `-1` at the two turnbacks (`inclusion_val`), because
+`edgeB` carries the Koszul sign and `edgeD` does not (`edgeD_gamma_val`). So the raw RII maps have
+the signs of Lemma 3.11, and the raw RIII maps have the phases above. `back_insertion` and
+`back_removal` in `R2Nested.lean` give the back maps as `signedEntrance` and `signedExit` of the
+front maps.
+
+For nested moves, `TransposeSign` records that an inverse is the transpose up to a sign at each
+resolution. Changes of cuts have the sign `1`, and signs multiply under nested cancellation
+(`TransposeSign.cancel`). `nested_removal` and `nested_insertion` in `NestedR2.lean` give the sign
+`(-1) ^ k` of Lemma 3.11 for any number of pairs, and `nested_palindromic` gives Lemma 3.10.
 
 ## Matching presentations of the actual cube
 
@@ -94,9 +133,13 @@ coordinates. In a local edge formula, the ordinary saddle has degree
 one, the saddle with an undotted circle factor has degree zero, and
 the saddle with a dotted circle factor has degree two. The sum of the
 local formulas is the finite differential times the common unit in
-its quantum degree. To obtain the normalized chain equations, the raw
-entries still need to be composed with the actual subdivision cylinders
-and the split-circle cups and caps in the matching presentation.
+its quantum degree. `R3TransportedDifferential.lean` composes the cube
+entries with the subdivision cylinders and the split-circle cups and
+caps, and shows that every entry of the differential in the matching
+presentation is this sum. `R3ChainEquations.lean` cancels the common
+unit in the equation for a filtered chain map and obtains the normalized
+chain equations. The finite check then compares the entries of the two
+passages in the matching presentation.
 
 ## Exposition notes
 

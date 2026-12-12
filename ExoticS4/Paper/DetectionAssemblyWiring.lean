@@ -1,0 +1,1349 @@
+/-
+Paper X, Theorems 1.1 and 1.2 & Paper F, Theorem 1.1: end-to-end assembly wiring of C3
+(`KhovanovLasagnaAssembly`), C8 (`PageLocalizationAssembly`), C9 (`Prop7_2Assembly` +
+`BoundedRealizationComparison`), and C11 (`PageSupportAssembly`) into `DetectionSetup`.
+-/
+import ExoticS4.Lib.Annular.BoundedRealizationComparison
+import ExoticS4.Lib.Gluing.KhovanovLasagnaAssembly
+import ExoticS4.Paper.Detection
+import ExoticS4.Paper.Heart.PageSupportAssembly
+import ExoticS4.Paper.PageLocalizationAssembly
+import ExoticS4.Paper.PlanarHom.Prop7_2Assembly
+
+/-!
+# End-to-end detection assembly wiring (C3, C6–C11 → Theorems 1.1 & 1.2)
+
+This module wires the merged assembly packages across all pillars directly into
+`ExoticS4/Paper/Detection.lean` (`DetectionManifold`, `DetectionPin`, `DetectionVacuum`,
+`DetectionGeometry`, `DetectionInputs`, `DetectionConstruction`, `DetectionSetup`,
+`DetectionSetup.torus_detection`, `DetectionSetup.torusPairs_linearIndependent`,
+`DetectionSetup.isEmpty_diffeo`):
+
+1. **C11 surgery-cube page estimates (`CubePageEstimateData`, `CubeDetectionConstruction`,
+   `CubeDetectionInputs`)**: replaces the opaque `PageEstimateData.pageTests : PageTestModel`
+   field with `PageCalculation.CubeSupportInputs` (`Heart/PageSupportAssembly.lean`, powered by
+   `QuantumSorting`, `ThroughStateCharacter`, and `Lemma11_4Assembly`), builds
+   `CubeDetectionInputs.toDetectionInputs : DetectionInputs G` and `.toSetup : DetectionSetup G`,
+   and deduces Theorem X:11.1, Theorem X:13.1 (`scalFin_injective`), Theorem X:1.2 (torus
+   detection), Theorem X:1.1(1), and the headline exotic `S⁴` theorem directly from
+   `CubeDetectionInputs`.
+2. **C3 split-presentation gluing assembly (`SplitPresentationGluingInputs`)**: packages
+   `DiskBallEvaluator`, `ClosedDiskMovies.SplitPresentations`, `SphericalFunctoriality`, and
+   `SplitPresentationCoherence` (`Lib/Gluing/KhovanovLasagnaAssembly.lean`) to supply
+   `G : DerivedGluingTheory ℂ` via `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations`
+   directly into `DetectionInputs G`, `CubeDetectionInputs G`, and `DetectionSetup G`.
+3. **C9 Proposition 7.2 + bounded heart realization assembly (`Prop72AnnularCoreInputs`,
+   `AnnularAssemblyInputs`)**: constructs `AnnularCoreGeometry` from
+   `PlanarHom.Prop72AnnularPackage.toAnnularCoreGeometry` (`PlanarHom/Prop7_2Assembly.lean`),
+   extracts explicit `AnnularTheory` and `AnnularComparison G.gl2` directly on `p.disk = G` from
+   `AnnularComparisonPlacement` and `Annular.BoundedHeartRealizationCompat` (or
+   `Annular.BoundedHeartDGInductionCompat`) (`Lib/Annular/BoundedRealizationComparison.lean`),
+   and wires `(c9, c9Comparison)` directly into `DetectionInputs G` and `CubeDetectionInputs G`.
+4. **C8 page localization package on `DetectionGeometry` and `DetectionSetup`**: attaches
+   `DetectionPageSewing.PageLocalizationPackage` (`Paper/PageLocalizationAssembly.lean`),
+   including `PageFractionMap`, thick-envelope full faithfulness and isomorphism reflection, and
+   universal noncommutative endomorphism ring localization, directly to `D.pageSewing`.
+5. **End-to-end conditional headline (`AssembledDetectionInputs`,
+   `exists_exotic_s4_detection_of_assembledInputs`,
+   `smooth_poincare_dimension_four_false_of_assembledInputs`)**: packages all pillars C3 and
+   C6–C11 into one unified input structure and derives `G : DerivedGluingTheory ℂ`,
+   `D : DetectionSetup G`, `PageLocalizationPackage D.pageSewing`, `scalFin_injective`,
+   Theorems 1.2 & 1.1, and the failure of the smooth 4D Poincaré conjecture with zero `sorry`s
+   and strictly standard Lean axioms.
+-/
+
+noncomputable section
+
+set_option backward.isDefEq.respectTransparency false
+
+namespace ExoticS4
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open scoped TensorProduct Manifold ContDiff
+
+/-! ### Section 1: C11 cube-driven page estimates into `DetectionInputs` & `DetectionSetup` -/
+
+section CubePageEstimates
+
+variable {k : Type} [Field k] [CharZero k]
+
+/-- C11 page estimate data with the opaque `PageEstimateData.pageTests : PageTestModel` field
+replaced by `PageCalculation.CubeSupportInputs` (`Heart/PageSupportAssembly.lean`, Sections
+X:11.2–11.6 & X:13.1). Every remaining field matches `PageEstimateData M` verbatim. -/
+structure CubePageEstimateData {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+    {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (M : PolygonModule S) where
+  /-- `R'_o`: the boundary algebra with seam 3 omitted, at the ordinary localization
+  (node IV.1; X l.6764-6839). -/
+  R3o : DGCat k
+  /-- Its base object. -/
+  pt3o : R3o.Obj
+  /-- The restriction functor `R'_o → R` through which `K_O(e)` is restricted (X l.6736-6737). -/
+  omit3o : DGCat.DGFunctor R3o S.R
+  /-- The empty filling, as an element of the restricted module. -/
+  kO3 : ((omit3o.restrictLeft S.Kmod).obj pt3o).V
+  /-- `kO3` is a cycle. -/
+  kO3_closed : ((omit3o.restrictLeft S.Kmod).obj pt3o).d kO3 = 0
+  /-- `kO3` has bidegree `(0, 0)`. -/
+  kO3_deg : kO3 ∈ ((omit3o.restrictLeft S.Kmod).obj pt3o).deg 0 0
+  /-- `omit3o` maps `pt3o` to `S.pt`. -/
+  omit3o_pt : omit3o.obj pt3o = S.pt
+  /-- `kO3` agrees with `S.kO`. -/
+  kO3_eq : HEq kO3 S.kO
+  /-- The placed page geometry and its reflected source-localized vacuum action (X l.6764-6839). -/
+  pageGeometry : PageCalculation.PageTestGeometry R3o pt3o
+  /-- Nonpositive homological grading on chains of `R'_o` (needed for upper truncations). -/
+  nonpositiveR3o : R3o.NonpositiveHomological
+  /-- Surgery-cube / quantum-layer support inputs on every bounded-above truncation of every
+  nonnegative right test module (Sections X:11.2–11.6, replacing `PageTestModel`). -/
+  cubeInputs : ∀ T : R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
+    PageCalculation.CubeSupportInputs pageGeometry (T.upperTruncation nonpositiveR3o n)
+  /-- Proposition 9.2 cell resolution for the cap of the filling (X l.6842-6851). -/
+  resK : CellResolution pageGeometry.test (omit3o.restrictLeft S.Kmod)
+  /-- Proposition 9.2 cell resolution for the cofiber of the free module (X l.6852-6868). -/
+  resCone : CellResolution pageGeometry.test
+    (DGCat.LeftModule.cone ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed kO3_deg))
+  /-- `R'_f = R̂₃`: the boundary algebra with seam 3 omitted, at the final localization. -/
+  R3f : DGCat k
+  /-- The map `R'_f → R_f` inserting the unit of `R_A` (X l.7979, 7999-8000). -/
+  omit3f : DGCat.DGFunctor R3f M.Rf
+  /-- `omit3f` is surjective on objects. -/
+  omit3f_surj : Function.Surjective omit3f.obj
+  /-- The algebra `F' = B ⊗_{C_b} S_H` at the source of diagram (13.1). -/
+  Fp : DGCat k
+  /-- The base object of `F'`. -/
+  ptF : Fp.Obj
+  /-- The lower path `F' → R̂₃` (X l.7985-7987). -/
+  lower : DGCat.DGFunctor Fp R3f
+  /-- `lower` is surjective on objects. -/
+  lower_surj : Function.Surjective lower.obj
+  /-- The arrow `F' → R̂₃` is strict (X l.8013-8016). -/
+  lower_strict : lower.IsStrict
+  /-- The base objects correspond under the lower path. -/
+  lower_pt : omit3f.obj (lower.obj ptF) = M.ptf
+  /-- Further inversion of first jets `R'_o → R'_f` (X l.7605-7606). -/
+  loc3 : DGCat.DGFunctor R3o R3f
+  /-- Ordinary and final empty fillings share the same localized object (X l.7624-7632). -/
+  loc3_pt : loc3.obj pt3o = lower.obj ptF
+  /-- The eleven ordinary collar placements (X l.7624-7632, 7975-7981). -/
+  ordinarySlot : ∀ e, DGCat.DGFunctor (S.slotAlg e) R3o
+  /-- Compatibility of `ordinarySlot` with `omit3o`. -/
+  ordinarySlot_vacuum : ∀ e, (ordinarySlot e).comp omit3o = S.slotToR e
+  /-- Each `ordinarySlot` sends the slot vacuum to `pt3o`. -/
+  ordinarySlot_pt : ∀ e, (ordinarySlot e).obj (M.slotVacuum e) = pt3o
+  /-- Compatibility of the localized slot placements with `vacuumToFinal`. -/
+  localizedSlot_vacuum : ∀ e, ((ordinarySlot e).comp loc3).comp omit3f =
+    (S.slotToR e).comp M.vacuumToFinal
+  /-- The placed first jets act invertibly on localized Hom complexes (X l.6042-6063). -/
+  invertedSlotJets : ∀ e a,
+    ((M.slotFirstJet e).placedNext ((ordinarySlot e).comp loc3)
+      (M.slotVacuum e) a 0).QuasiIso
+  /-- Marked induction square comparing ordinary and localized vacuum arrows (X l.7624-7632). -/
+  markedLocalization : DGCat.DGFunctor.MarkedInduction loc3
+    ((omit3o.restrictLeft S.Kmod).ofElement pt3o kO3 kO3_closed kO3_deg)
+    (loc3_pt.symm ▸ (omit3f.restrictLeft M.Kf).ofElement (lower.obj ptF)
+      (M.Kf.elemAt lower_pt M.kOf) (M.Kf.elemAt_closed lower_pt M.kOf_closed)
+      (M.Kf.elemAt_deg lower_pt M.kOf_deg))
+  /-- Sector factors `F₁^χ` of `F₁ = S_A ⊗_{J_a} F'` (X l.7982, 8068-8072). -/
+  F1 : Bool → DGCat k
+  /-- Sector factors `F₂^χ` of `F₂ = R_A ⊗_{C_a} F'` (X l.7982, 8068-8072). -/
+  F2 : Bool → DGCat k
+  /-- Sector map `F' → F₁^χ`. -/
+  toF1 : ∀ χ, DGCat.DGFunctor Fp (F1 χ)
+  /-- `toF1 χ` is surjective on objects. -/
+  toF1_surj : ∀ χ, Function.Surjective (toF1 χ).obj
+  /-- Each `toF1 χ` is a quasi-equivalence (X l.8080-8087). -/
+  toF1_equiv : ∀ χ, (toF1 χ).IsQuasiFullyFaithful
+  /-- Change (1) at `A`: `F₁^χ → F₂^χ` (X l.8019-8023). -/
+  f12 : ∀ χ, DGCat.DGFunctor (F1 χ) (F2 χ)
+  /-- `f12 χ` is surjective on objects. -/
+  f12_surj : ∀ χ, Function.Surjective (f12 χ).obj
+  /-- Change (2) at the three pants of `H`: `F₂^χ → R_f^χ` (X l.8024-8028). -/
+  f2R : ∀ χ, DGCat.DGFunctor (F2 χ) (M.sectors.alg χ)
+  /-- Intermediate algebra for full collars at `A` (X l.8019-8023). -/
+  F1sharp : Bool → DGCat k
+  /-- Replace transverse collars at seam 3 by full collars. -/
+  f1Axis : ∀ χ, DGCat.DGFunctor (F1 χ) (F1sharp χ)
+  /-- Replace full collar extension at seam 3 by the pants algebra. -/
+  f1Cuff : ∀ χ, DGCat.DGFunctor (F1sharp χ) (F2 χ)
+  /-- Full-cofiber comparisons for the axis change at seam 3. -/
+  f1AxisSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).axisFirstJet (f1Axis χ)
+  /-- Full-cofiber comparisons for the cuff change at seam 3. -/
+  f1CuffSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 3).fullFirstJet (f1Cuff χ)
+  /-- Axis and cuff sewing share the same intermediate seam. -/
+  f1_same_seam : ∀ χ, (f1AxisSewing χ).target = (f1CuffSewing χ).source
+  /-- Factorization `f12 = f1Axis ∘ f1Cuff`. -/
+  f12_eq : ∀ χ, f12 χ = (f1Axis χ).comp (f1Cuff χ)
+  /-- `f1Axis χ` is surjective on objects. -/
+  f1Axis_surj : ∀ χ, Function.Surjective (f1Axis χ).obj
+  /-- Intermediate algebra after replacing pants 0 (X l.8024-8028). -/
+  F2afterZero : Bool → DGCat k
+  /-- Intermediate algebra after replacing pants 0 and 1. -/
+  F2afterOne : Bool → DGCat k
+  /-- Replace pants 0. -/
+  f2Zero : ∀ χ, DGCat.DGFunctor (F2 χ) (F2afterZero χ)
+  /-- Replace pants 1. -/
+  f2One : ∀ χ, DGCat.DGFunctor (F2afterZero χ) (F2afterOne χ)
+  /-- Replace pants 2 to reach `R_f^χ`. -/
+  f2Two : ∀ χ, DGCat.DGFunctor (F2afterOne χ) (M.sectors.alg χ)
+  /-- Full-cofiber comparisons for replacement at seam 0. -/
+  f2ZeroSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 0).fullFirstJet (f2Zero χ)
+  /-- Full-cofiber comparisons for replacement at seam 1. -/
+  f2OneSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 1).fullFirstJet (f2One χ)
+  /-- Full-cofiber comparisons for replacement at seam 2. -/
+  f2TwoSewing : ∀ χ, Handles.SewnCofibers (M.boundaryFirstJet 2).fullFirstJet (f2Two χ)
+  /-- Factorization `f2R = (f2Zero ∘ f2One) ∘ f2Two`. -/
+  f2R_eq : ∀ χ, f2R χ = ((f2Zero χ).comp (f2One χ)).comp (f2Two χ)
+  /-- `f2Zero χ` is surjective on objects. -/
+  f2Zero_surj : ∀ χ, Function.Surjective (f2Zero χ).obj
+  /-- `f2One χ` is surjective on objects. -/
+  f2One_surj : ∀ χ, Function.Surjective (f2One χ).obj
+  /-- Two incident exterior slots entering through the fork `F'` (X l.7972-7979). -/
+  forkSlot : ∀ j, DGCat.DGFunctor (S.slotAlg (incidentSlots j)) Fp
+  /-- Compatibility of `forkSlot` with `lower`. -/
+  fork_slot_lower : ∀ j, (forkSlot j).comp lower =
+    (ordinarySlot (incidentSlots j)).comp loc3
+  /-- Axis sewing retains exterior slot actions. -/
+  exterior_axis : ∀ χ j, (f1AxisSewing χ).Retains ((forkSlot j).comp (toF1 χ))
+  /-- Cuff sewing retains exterior slot actions. -/
+  exterior_cuff : ∀ χ j, (f1CuffSewing χ).Retains
+    (((forkSlot j).comp (toF1 χ)).comp (f1Axis χ))
+  /-- Seam-0 sewing retains exterior slot actions. -/
+  exterior_zero : ∀ χ j, (f2ZeroSewing χ).Retains
+    (((forkSlot j).comp (toF1 χ)).comp (f12 χ))
+  /-- Seam-1 sewing retains exterior slot actions. -/
+  exterior_one : ∀ χ j, (f2OneSewing χ).Retains
+    ((((forkSlot j).comp (toF1 χ)).comp (f12 χ)).comp (f2Zero χ))
+  /-- Seam-2 sewing retains exterior slot actions. -/
+  exterior_two : ∀ χ j, (f2TwoSewing χ).Retains
+    (((((forkSlot j).comp (toF1 χ)).comp (f12 χ)).comp (f2Zero χ)).comp (f2One χ))
+  /-- Common relative diagonal in each sector of diagram (13.1) (X l.7989-8001). -/
+  diagram : ∀ χ, DGCat.DGFunctor.CommonSewing (((toF1 χ).comp (f12 χ)).comp (f2R χ))
+    ((lower.comp omit3f).comp (M.sectors.proj χ))
+
+namespace CubePageEstimateData
+
+variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
+  {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} {M : PolygonModule S}
+  (D : CubePageEstimateData M)
+
+/-- Assemble `PageEstimateData M` by synthesizing `pageTests` unconditionally from
+`D.cubeInputs` via `PageCalculation.PageTestModel.ofCubeSupportInputs`. -/
+def toPageEstimateData : PageEstimateData M where
+  R3o := D.R3o
+  pt3o := D.pt3o
+  omit3o := D.omit3o
+  kO3 := D.kO3
+  kO3_closed := D.kO3_closed
+  kO3_deg := D.kO3_deg
+  omit3o_pt := D.omit3o_pt
+  kO3_eq := D.kO3_eq
+  pageGeometry := D.pageGeometry
+  pageTests := PageCalculation.PageTestModel.ofCubeSupportInputs D.nonpositiveR3o D.cubeInputs
+  resK := D.resK
+  resCone := D.resCone
+  R3f := D.R3f
+  omit3f := D.omit3f
+  omit3f_surj := D.omit3f_surj
+  Fp := D.Fp
+  ptF := D.ptF
+  lower := D.lower
+  lower_surj := D.lower_surj
+  lower_strict := D.lower_strict
+  lower_pt := D.lower_pt
+  loc3 := D.loc3
+  loc3_pt := D.loc3_pt
+  ordinarySlot := D.ordinarySlot
+  ordinarySlot_vacuum := D.ordinarySlot_vacuum
+  ordinarySlot_pt := D.ordinarySlot_pt
+  localizedSlot_vacuum := D.localizedSlot_vacuum
+  invertedSlotJets := D.invertedSlotJets
+  markedLocalization := D.markedLocalization
+  F1 := D.F1
+  F2 := D.F2
+  toF1 := D.toF1
+  toF1_surj := D.toF1_surj
+  toF1_equiv := D.toF1_equiv
+  f12 := D.f12
+  f12_surj := D.f12_surj
+  f2R := D.f2R
+  F1sharp := D.F1sharp
+  f1Axis := D.f1Axis
+  f1Cuff := D.f1Cuff
+  f1AxisSewing := D.f1AxisSewing
+  f1CuffSewing := D.f1CuffSewing
+  f1_same_seam := D.f1_same_seam
+  f12_eq := D.f12_eq
+  f1Axis_surj := D.f1Axis_surj
+  F2afterZero := D.F2afterZero
+  F2afterOne := D.F2afterOne
+  f2Zero := D.f2Zero
+  f2One := D.f2One
+  f2Two := D.f2Two
+  f2ZeroSewing := D.f2ZeroSewing
+  f2OneSewing := D.f2OneSewing
+  f2TwoSewing := D.f2TwoSewing
+  f2R_eq := D.f2R_eq
+  f2Zero_surj := D.f2Zero_surj
+  f2One_surj := D.f2One_surj
+  forkSlot := D.forkSlot
+  fork_slot_lower := D.fork_slot_lower
+  exterior_axis := D.exterior_axis
+  exterior_cuff := D.exterior_cuff
+  exterior_zero := D.exterior_zero
+  exterior_one := D.exterior_one
+  exterior_two := D.exterior_two
+  diagram := D.diagram
+
+/-- Sections X:11.2–11.6 (`TestBound`) directly from `CubePageEstimateData`. -/
+theorem testBound : D.toPageEstimateData.TestBound :=
+  D.toPageEstimateData.testBound_of_cubeSupportInputs D.nonpositiveR3o D.cubeInputs
+
+/-- **Theorem X:11.1 (`BoundZero`)** directly from `CubePageEstimateData`. -/
+theorem boundZero : D.toPageEstimateData.BoundZero :=
+  D.toPageEstimateData.boundZero_of_cubeSupportInputs D.nonpositiveR3o D.cubeInputs
+
+/-- **Theorem X:11.1_f (`LocalizedBoundZero`)** directly from `CubePageEstimateData`. -/
+theorem localizedBoundZero : D.toPageEstimateData.LocalizedBoundZero :=
+  D.toPageEstimateData.localizedBoundZero_of_cubeSupportInputs D.nonpositiveR3o D.cubeInputs
+
+end CubePageEstimateData
+
+/-- Geometric construction inputs analogous to `DetectionConstruction G`, replacing the opaque
+`PageEstimateData.pageTests` field with `CubeSupportInputs` via `CubePageEstimateData`
+(X 6498–6523, 6741–7632, 8096–8127, 8162–8173). -/
+structure CubeDetectionConstruction (G : DerivedGluingTheory k) extends DetectionGeometry G where
+  /-- The polygon model and the splitting at the algebra level. -/
+  sector : PolygonSectorData sewing
+  /-- Horizontal cuts, page and polygon markings, and pointed cap comparisons. -/
+  modules : SeamVolume.GeometricModules sector
+  /-- The independent ordinary and first-jet trace comparison. -/
+  traceLocalization : PolygonTraceLocalization modules.polygon
+  /-- Surgery-cube C11 page estimates prior to the vacuum-sign boundary. -/
+  cubeEstimates : CubePageEstimateData modules.polygon
+
+namespace CubeDetectionConstruction
+
+variable {G : DerivedGluingTheory k} (d : CubeDetectionConstruction G)
+
+/-- Assemble `DetectionConstruction G` from `CubeDetectionConstruction G`. -/
+def toDetectionConstruction : DetectionConstruction G where
+  toDetectionGeometry := d.toDetectionGeometry
+  sector := d.sector
+  modules := d.modules
+  traceLocalization := d.traceLocalization
+  estimates := d.cubeEstimates.toPageEstimateData
+
+/-- Assemble `DetectionSetup G` directly from `CubeDetectionConstruction G`. -/
+def toSetup : DetectionSetup G :=
+  d.toDetectionConstruction.toSetup
+
+/-- **Theorem X:11.1** on `CubeDetectionConstruction`. -/
+theorem thm_11_1 : d.cubeEstimates.toPageEstimateData.BoundZero :=
+  d.cubeEstimates.boundZero
+
+/-- **Theorem X:11.1_f** on `CubeDetectionConstruction`. -/
+theorem localizedBoundZero : d.cubeEstimates.toPageEstimateData.LocalizedBoundZero :=
+  d.cubeEstimates.localizedBoundZero
+
+/-- **Theorem X:13.1** on `CubeDetectionConstruction` via `CubeSupportInputs`. -/
+theorem thm_13_1 :
+    d.modules.polygon.Wfin.CohGE 0 ∧
+      ∀ ξ ∈ (d.modules.polygon.Nf.obj d.modules.polygon.ptf).Hδ 0,
+        ((d.modules.polygon.sectors.toRight false).app d.modules.polygon.ptf).mapH ξ = 0 →
+        d.modules.polygon.sewKO ξ = 0 → ξ = 0 :=
+  d.toSetup.page.thm_13_1_of_cubeSupportInputs d.cubeEstimates.nonpositiveR3o
+    d.cubeEstimates.cubeInputs
+
+/-- **Theorem X:13.1 (`scalFin_injective`)** on `CubeDetectionConstruction`. -/
+theorem scalFin_injective : Function.Injective d.modules.polygon.scalFin :=
+  d.toSetup.page.scalFin_injective_of_cubeSupportInputs d.cubeEstimates.nonpositiveR3o
+    d.cubeEstimates.cubeInputs
+
+/-- **Theorem X:1.2 (Torus detection)** directly from `CubeDetectionConstruction`. -/
+theorem torus_detection [IsAlgClosed k] : LinearIndependent k d.toSetup.torusClass :=
+  d.toSetup.torus_detection
+
+/-- **Theorem X:1.1(1)** directly from `CubeDetectionConstruction`. -/
+theorem torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent k
+      (G.lasagna.torusPairs d.sphere.X d.sphere.o (d.sphere.cap 0)) :=
+  d.toSetup.torusPairs_linearIndependent
+
+/-- Rational descent of Theorem X:1.1(1) directly from `CubeDetectionConstruction`. -/
+theorem rational_torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent ℚ
+      (d.ordinary.rational.torusPairs d.sphere.X d.sphere.o (d.sphere.cap 0)) :=
+  d.toSetup.rational_torusPairs_linearIndependent
+
+/-- **Theorem X:1.1(2)** ("not diffeomorphic to `S⁴`") from `CubeDetectionConstruction`. -/
+theorem isEmpty_diffeo [IsAlgClosed k] : IsEmpty (d.sphere.X.Diffeo standardS4) :=
+  d.toSetup.isEmpty_diffeo
+
+end CubeDetectionConstruction
+
+/-- Dependent C6–C11 construction inputs on `G : DerivedGluingTheory ℂ` replacing the opaque
+`PageEstimateData.pageTests` field of `DetectionInputs G` with `CubeSupportInputs`
+(`Heart/PageSupportAssembly.lean`, powered by `QuantumSorting`, `ThroughStateCharacter`, and
+`Lemma11_4Assembly`). -/
+structure CubeDetectionInputs (G : DerivedGluingTheory ℂ) where
+  /-- C6: the sphere and its based exterior marking (X 815–963). -/
+  c6 : DetectionManifold
+  /-- C7: the pin and based page loops on these bars (X 1330–1468, 1998–2004). -/
+  c7 : DetectionPin (k := ℂ) c6
+  /-- C8: ordinary comparison, vacuum sewing and page refinement (X 1991–2028, 8164–8169). -/
+  c8 : DetectionVacuum G c6 c7
+  /-- C9: the meridional annular theory (X 1752–1760). -/
+  c9 : AnnularTheory ℂ
+  /-- C9's comparison with this disk theory (X 1752–1760). -/
+  c9Comparison : AnnularComparison G.gl2 c9
+  /-- C10: the polygon sector data (X 6498–6523). -/
+  c10Sector : PolygonSectorData c8.sewing
+  /-- C10 uses the chosen C9 theory (X 6498–6523). -/
+  c10Annular : c10Sector.annular = c9
+  /-- C10 uses the same C9 comparison (X 6498–6523). -/
+  c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
+  /-- C10: horizontal cuts and geometric module markings (X 8096–8127). -/
+  c10Markings : SeamVolume.GeometricModules c10Sector
+  /-- C10: ordinary and first-jet trace localization (X 6090–6177). -/
+  c10Trace : PolygonTraceLocalization c10Markings.polygon
+  /-- C11: surgery-cube page estimates before the vacuum-sign boundary (X 6741–7632). -/
+  c11CubeEstimates : CubePageEstimateData c10Markings.polygon
+
+namespace CubeDetectionInputs
+
+variable {G : DerivedGluingTheory ℂ} (inputs : CubeDetectionInputs G)
+
+/-- Assemble `DetectionInputs G` from `CubeDetectionInputs G`. -/
+def toDetectionInputs : DetectionInputs G where
+  c6 := inputs.c6
+  c7 := inputs.c7
+  c8 := inputs.c8
+  c9 := inputs.c9
+  c9Comparison := inputs.c9Comparison
+  c10Sector := inputs.c10Sector
+  c10Annular := inputs.c10Annular
+  c10Comparison := inputs.c10Comparison
+  c10Markings := inputs.c10Markings
+  c10Trace := inputs.c10Trace
+  c11Estimates := inputs.c11CubeEstimates.toPageEstimateData
+
+/-- Assemble `DetectionSetup G` directly from `CubeDetectionInputs G`. -/
+def toSetup : DetectionSetup G :=
+  inputs.toDetectionInputs.toSetup
+
+/-- **Theorem X:11.1 (`BoundZero`)** from `CubeDetectionInputs`. -/
+theorem thm_11_1 : inputs.c11CubeEstimates.toPageEstimateData.BoundZero :=
+  inputs.c11CubeEstimates.boundZero
+
+/-- **Theorem X:11.1_f (`LocalizedBoundZero`)** from `CubeDetectionInputs`. -/
+theorem localizedBoundZero : inputs.c11CubeEstimates.toPageEstimateData.LocalizedBoundZero :=
+  inputs.c11CubeEstimates.localizedBoundZero
+
+/-- **Theorem X:13.1 (`scalFin_injective`)** directly from `CubeDetectionInputs`. -/
+theorem scalFin_injective : Function.Injective inputs.c10Markings.polygon.scalFin :=
+  inputs.toSetup.page.scalFin_injective_of_cubeSupportInputs
+    inputs.c11CubeEstimates.nonpositiveR3o inputs.c11CubeEstimates.cubeInputs
+
+/-- **Theorem X:1.2 (Torus detection)** directly from `CubeDetectionInputs`. -/
+theorem torus_detection : LinearIndependent ℂ inputs.toSetup.torusClass :=
+  inputs.toSetup.torus_detection
+
+/-- **Theorem X:1.1(1)** directly from `CubeDetectionInputs`. -/
+theorem torusPairs_linearIndependent :
+    LinearIndependent ℂ
+      (G.lasagna.torusPairs inputs.c6.sphere.X inputs.c6.sphere.o (inputs.c6.sphere.cap 0)) :=
+  inputs.toSetup.torusPairs_linearIndependent
+
+/-- Rational descent of Theorem X:1.1(1) directly from `CubeDetectionInputs`. -/
+theorem rational_torusPairs_linearIndependent :
+    LinearIndependent ℚ
+      (inputs.c8.ordinary.rational.torusPairs inputs.c6.sphere.X inputs.c6.sphere.o
+        (inputs.c6.sphere.cap 0)) :=
+  inputs.toSetup.rational_torusPairs_linearIndependent
+
+/-- **Theorem X:1.1(2)** ("not diffeomorphic to `S⁴`") directly from `CubeDetectionInputs`. -/
+theorem isEmpty_diffeo : IsEmpty (inputs.c6.sphere.X.Diffeo standardS4) :=
+  inputs.toSetup.isEmpty_diffeo
+
+end CubeDetectionInputs
+
+/-- Conditional assembly of `DetectionSetup G` from `CubeDetectionInputs G` (zero `sorry`s). -/
+theorem exists_detectionSetup_of_cubeInputs (G : DerivedGluingTheory ℂ)
+    (inputs : CubeDetectionInputs G) : Nonempty (DetectionSetup G) :=
+  ⟨inputs.toSetup⟩
+
+/-- **Headline exotic `S⁴` theorem** directly from `CubeDetectionInputs` (Theorems X:1.1 & X:1.2,
+zero `sorry`s). -/
+theorem exists_exotic_sphere_of_cubeInputs (G : DerivedGluingTheory ℂ)
+    (inputs : CubeDetectionInputs G) :
+    ∃ X : ClosedSmooth4, Nonempty (ContinuousMap.HomotopyEquiv X S4) ∧
+      IsEmpty (X.Diffeo standardS4) :=
+  ⟨inputs.c6.sphere.X, inputs.c6.sphere.homotopyEquiv_sphere, inputs.isEmpty_diffeo⟩
+
+/-- **Failure of the smooth 4D Poincaré conjecture** directly from `CubeDetectionInputs`
+(zero `sorry`s). -/
+theorem smooth_poincare_dimension_four_false_of_cubeInputs (G : DerivedGluingTheory ℂ)
+    (inputs : CubeDetectionInputs G) :
+    ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
+      ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
+  intro H
+  obtain ⟨X, ⟨e⟩, hne⟩ := exists_exotic_sphere_of_cubeInputs G inputs
+  exact hne.false (H X.carrier X.charted X.smooth e).some
+
+end CubePageEstimates
+
+/-! ### Section 2: C3 split-presentation gluing assembly into `DetectionInputs` -/
+
+section C3GluingWiring
+
+variable {k : Type} [Field k]
+
+/-- Bundled C3 inputs (`Lib/Gluing/KhovanovLasagnaAssembly.lean`): a `DiskBallEvaluator` backed by
+`SplitLinkPresentation`s, `SphericalFunctoriality`, and `SplitPresentationCoherence`, assembling a
+complete `DerivedGluingTheory k` (F Theorem 1.1; nodes C3 and C5a). -/
+structure SplitPresentationGluingInputs (k : Type) [Field k] where
+  /-- Underlying `gl₂` disk theory. -/
+  gl2 : Gl2DiskTheory k
+  /-- Coherent disk algebra on `gl2`. -/
+  disks : CoherentDiskAlgebra k gl2
+  /-- Disk ball evaluator realizing closed disk movies. -/
+  evaluator : DiskBallEvaluator disks
+  /-- Split-link presentations backing `evaluator.states`. -/
+  splitPresentations : evaluator.toClosedDiskMovies.SplitPresentations
+  /-- Spherical cobordism functoriality for `n ≤ 1` sectors. -/
+  spherical : SphericalFunctoriality evaluator.signed
+  /-- Geometric coherence discharging all five `KhovanovLasagnaLaws`. -/
+  coherence : SplitPresentationCoherence spherical splitPresentations.toFamily
+
+namespace SplitPresentationGluingInputs
+
+variable (I : SplitPresentationGluingInputs k)
+
+/-- The `DerivedGluingTheory k` assembled from `I` via
+`DerivedGluingTheory.ofDiskEvaluatorSplitPresentations`. -/
+def toDerivedGluingTheory : DerivedGluingTheory k :=
+  DerivedGluingTheory.ofDiskEvaluatorSplitPresentations I.evaluator I.splitPresentations
+    I.spherical I.coherence
+
+/-- Definitional identification of the underlying disk theory. -/
+@[simp] theorem toDerivedGluingTheory_gl2 : I.toDerivedGluingTheory.gl2 = I.gl2 :=
+  rfl
+
+/-- Definitional identification of the underlying coherent disk algebra. -/
+@[simp] theorem toDerivedGluingTheory_disks : I.toDerivedGluingTheory.disks = I.disks :=
+  rfl
+
+/-- Definitional identification of the assembled signed lasagna theory. -/
+@[simp] theorem toDerivedGluingTheory_lasagna :
+    I.toDerivedGluingTheory.lasagna =
+      khovanovLasagnaTheoryOfSplitPresentations I.spherical I.coherence :=
+  rfl
+
+/-- Empty ball evaluation in the C3-assembled gluing theory equals the reduced vacuum class. -/
+theorem eval_emptyBall :
+    I.toDerivedGluingTheory.lasagna.algebra.ev (Filling.emptyBall I.evaluator.signed.linkHomology) =
+      (I.evaluator.signed.emptyLinkEquivVacuum I.spherical.emptyDiagram).symm
+        I.evaluator.signed.vacuumClass :=
+  DerivedGluingTheory.ofDiskEvaluatorSplitPresentations_eval_emptyBall I.evaluator
+    I.splitPresentations I.spherical I.coherence
+
+/-- One-input shell evaluation in the C3-assembled gluing theory equals `cobordismMap`. -/
+theorem shell_eval {ℓ ℓ' : FramedLink} (c : Movie.SphericalCobordism ℓ ℓ') :
+    c.eval I.toDerivedGluingTheory.lasagna.algebra = I.evaluator.signed.cobordismMap c :=
+  DerivedGluingTheory.ofDiskEvaluatorSplitPresentations_shell I.evaluator
+    I.splitPresentations I.spherical I.coherence c
+
+/-- Assemble `DetectionSetup` on the C3-assembled gluing theory from `DetectionInputs`. -/
+def detectionSetupOfInputs (I : SplitPresentationGluingInputs ℂ)
+    (inputs : DetectionInputs I.toDerivedGluingTheory) :
+    DetectionSetup I.toDerivedGluingTheory :=
+  inputs.toSetup
+
+/-- Assemble `DetectionSetup` on the C3-assembled gluing theory from `CubeDetectionInputs`. -/
+def detectionSetupOfCubeInputs (I : SplitPresentationGluingInputs ℂ)
+    (inputs : CubeDetectionInputs I.toDerivedGluingTheory) :
+    DetectionSetup I.toDerivedGluingTheory :=
+  inputs.toSetup
+
+/-- **Theorem X:1.2 (Torus detection)** on the C3-assembled gluing theory from
+`CubeDetectionInputs`. -/
+theorem torus_detection_of_cubeInputs (I : SplitPresentationGluingInputs ℂ)
+    (inputs : CubeDetectionInputs I.toDerivedGluingTheory) :
+    LinearIndependent ℂ (I.detectionSetupOfCubeInputs inputs).torusClass :=
+  inputs.torus_detection
+
+/-- **Theorem X:1.1(1)** on the C3-assembled gluing theory from `CubeDetectionInputs`. -/
+theorem torusPairs_linearIndependent_of_cubeInputs (I : SplitPresentationGluingInputs ℂ)
+    (inputs : CubeDetectionInputs I.toDerivedGluingTheory) :
+    LinearIndependent ℂ
+      (I.toDerivedGluingTheory.lasagna.torusPairs inputs.c6.sphere.X inputs.c6.sphere.o
+        (inputs.c6.sphere.cap 0)) :=
+  inputs.torusPairs_linearIndependent
+
+/-- **Headline exotic `S⁴` theorem** on the C3-assembled gluing theory from
+`CubeDetectionInputs`. -/
+theorem exists_exotic_sphere_of_cubeInputs (I : SplitPresentationGluingInputs ℂ)
+    (inputs : CubeDetectionInputs I.toDerivedGluingTheory) :
+    ∃ X : ClosedSmooth4, Nonempty (ContinuousMap.HomotopyEquiv X S4) ∧
+      IsEmpty (X.Diffeo standardS4) :=
+  ExoticS4.exists_exotic_sphere_of_cubeInputs I.toDerivedGluingTheory inputs
+
+end SplitPresentationGluingInputs
+
+end C3GluingWiring
+
+/-! ### Section 3: C9 `Prop7_2Assembly` + `BoundedRealizationComparison` into `DetectionInputs` -/
+
+section C9AnnularWiring
+
+variable {k : Type} [Field k]
+
+/-- Proposition 7.2 annular package together with the non-Hom geometric fields (`cores_generate`,
+`seam`, `seamVac`, `fibrePow`, `lemma_4_1`), assembling `AnnularCoreGeometry k` with `hom_h`,
+`hom_delta`, `end_rank`, `formula_4_1`, and `prop_7_3` discharged unconditionally via
+`PlanarHom.Prop72AnnularPackage.toAnnularCoreGeometry` (`PlanarHom/Prop7_2Assembly.lean`). -/
+structure Prop72AnnularCoreInputs (k : Type) [Field k]
+    extends PlanarHom.Prop72AnnularPackage k where
+  /-- Claim 4.0: parallel cores generate `Ann`. -/
+  cores_generate : Ann.Generates (Set.range core)
+  /-- Localized category of a product seam. -/
+  seam : DGCat k
+  /-- Vacuum of the seam. -/
+  seamVac : seam.Obj
+  /-- The `n`-th power of the fibre in the seam. -/
+  fibrePow : ℕ → seam.Obj
+  /-- Lemma 4.1: every even fibre power lies in the localizing subcategory of `seamVac`. -/
+  lemma_4_1 : ∀ n, (seam.coyoneda (fibrePow (2 * n))).InLocalizing {seamVac}
+
+namespace Prop72AnnularCoreInputs
+
+/-- Construct `AnnularCoreGeometry k` from `Prop72AnnularCoreInputs k`. -/
+def toAnnularCoreGeometry (C : Prop72AnnularCoreInputs k) : AnnularCoreGeometry k :=
+  C.toProp72AnnularPackage.toAnnularCoreGeometry C.cores_generate C.seam C.seamVac C.fibrePow
+    C.lemma_4_1
+
+end Prop72AnnularCoreInputs
+
+namespace AnnularComparisonPlacement
+
+/-- Construct an explicit `AnnularTheory k` directly from an `AnnularComparisonPlacement k` and
+degree-two character-lift vanishing, keeping `p.disk` and `p.base` fixed (X 4342–4353,
+4923–4929). -/
+def annularTheoryOfVanish [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    (vanish : p.CharacterLiftsVanish 2) : AnnularTheory k where
+  toAnnularCoreGeometry := p.base
+  heart := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).heart
+  heartLabels := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).labels
+  reconstruction := p.reconstruction
+  radialWire := Annular.radialWireOfScalar p.reconstruction 1
+  realization := p.defect
+  projection := p.projection
+  radialBoundary := p.boundary
+  thm_7_1_invariants :=
+    p.boundary.invariants_of_vacuum_two
+      (Annular.VacuumLiftTests.ofCharacters p.defect 2
+        (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish).vanishes
+
+/-- Construct the explicit `AnnularComparison p.disk.gl2 (p.annularTheoryOfVanish vanish)`
+directly on `p.disk.gl2` via `SignedPowerExcision.comparisonOn` (X 1752–1765, 4342–4353). -/
+def annularComparisonOfVanish [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    (vanish : p.CharacterLiftsVanish 2) :
+    AnnularComparison p.disk.gl2 (p.annularTheoryOfVanish vanish) :=
+  SignedPowerExcision.comparisonOn (p.annularTheoryOfVanish vanish) p.excision
+
+/-- Explicit `AnnularTheory k` assembled from an `AnnularComparisonPlacement k` and a
+`BoundedHeartRealizationCompat` (`Lib/Annular/BoundedRealizationComparison.lean`). -/
+def annularTheoryOfBoundedHeart [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (B : Annular.BoundedHeartRealizationCompat p.defect H) : AnnularTheory k :=
+  p.annularTheoryOfVanish (p.characterLiftsVanish_of_boundedHeartRealization B (by decide))
+
+/-- Explicit `AnnularComparison p.disk.gl2` assembled from an `AnnularComparisonPlacement k` and a
+`BoundedHeartRealizationCompat`, supplying `(c9, c9Comparison)` on `p.disk` directly. -/
+def annularComparisonOfBoundedHeart [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (B : Annular.BoundedHeartRealizationCompat p.defect H) :
+    AnnularComparison p.disk.gl2 (p.annularTheoryOfBoundedHeart B) :=
+  p.annularComparisonOfVanish (p.characterLiftsVanish_of_boundedHeartRealization B (by decide))
+
+/-- The one-core scalar-line multiplication theorem (`SignedPowerExcision.comparisonOn_scalar`)
+on the `AnnularComparison` assembled from `BoundedHeartRealizationCompat`. -/
+theorem scalar_comparison_of_boundedHeart [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (B : Annular.BoundedHeartRealizationCompat p.defect H) :
+    let A := p.annularTheoryOfBoundedHeart B
+    let S := p.placement.stationaryCore
+    let a := Matching.oneArc
+    let close := MarkedMeridionalCut.closeBall p.disk (p.annularComparisonOfBoundedHeart B)
+      (P := [true]) (Q := [true]) rfl rfl a
+    let H₀ := ((p.disk.gl2.disk 1).Hom (p.disk.gl2.web a) (p.disk.gl2.web a)).Hdeg 0 0
+    close (Skein.mk S.ball) = A.Ann.cohomologyCategory.id (A.core [true]) ∧
+      ∀ x y, MarkedMeridionalCut.unbend p.disk a a x ∈ H₀ →
+        MarkedMeridionalCut.unbend p.disk a a y ∈ H₀ →
+        close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) :=
+  SignedPowerExcision.comparisonOn_scalar (p.annularTheoryOfBoundedHeart B) p.excision
+
+/-- Explicit `AnnularTheory k` assembled from an `AnnularComparisonPlacement k` and a
+`BoundedHeartDGInductionCompat` (`Lib/Annular/BoundedRealizationComparison.lean`). -/
+def annularTheoryOfBoundedHeartDGInduction [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
+    {C₀ : DGCat k} (F : DGCat.DGFunctor C₀ p.base.Ann) {u₀ : C₀.Obj}
+    (hu : F.obj u₀ = p.base.core [])
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C₀.DerivedRightModules]
+    [Preadditive C₀.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+    [Pretriangulated C₀.DerivedRightModules]
+    (B : Annular.BoundedHeartDGInductionCompat p.defect F u₀ H) : AnnularTheory k :=
+  p.annularTheoryOfVanish
+    (p.characterLiftsVanish_of_dgAdjunction F hu (by decide)
+      (fun q => ⟨B.vacuumLiftDGInductionIso hu 2 q⟩))
+
+/-- Explicit `AnnularComparison p.disk.gl2` assembled from an `AnnularComparisonPlacement k` and a
+`BoundedHeartDGInductionCompat`, supplying `(c9, c9Comparison)` on `p.disk` directly. -/
+def annularComparisonOfBoundedHeartDGInduction [CharZero k]
+    (p : AnnularComparisonPlacement.{u, v} k)
+    {C₀ : DGCat k} (F : DGCat.DGFunctor C₀ p.base.Ann) {u₀ : C₀.Obj}
+    (hu : F.obj u₀ = p.base.core [])
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C₀.DerivedRightModules]
+    [Preadditive C₀.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+    [Pretriangulated C₀.DerivedRightModules]
+    (B : Annular.BoundedHeartDGInductionCompat p.defect F u₀ H) :
+    AnnularComparison p.disk.gl2 (p.annularTheoryOfBoundedHeartDGInduction F hu B) :=
+  p.annularComparisonOfVanish
+    (p.characterLiftsVanish_of_dgAdjunction F hu (by decide)
+      (fun q => ⟨B.vacuumLiftDGInductionIso hu 2 q⟩))
+
+end AnnularComparisonPlacement
+
+/-- Construct `DetectionInputs p.disk` by supplying `(c9, c9Comparison)` directly from an
+`AnnularComparisonPlacement ℂ` and a `BoundedHeartRealizationCompat`. -/
+def DetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement.{u, v} ℂ)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (B : Annular.BoundedHeartRealizationCompat p.defect H)
+    (c6 : DetectionManifold) (c7 : DetectionPin (k := ℂ) c6)
+    (c8 : DetectionVacuum p.disk c6 c7)
+    (c10Sector : PolygonSectorData c8.sewing)
+    (c10Annular : c10Sector.annular = p.annularTheoryOfBoundedHeart B)
+    (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = p.annularComparisonOfBoundedHeart B)
+    (c10Markings : SeamVolume.GeometricModules c10Sector)
+    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
+    (c11Estimates : PageEstimateData c10Markings.polygon) :
+    DetectionInputs p.disk where
+  c6 := c6
+  c7 := c7
+  c8 := c8
+  c9 := p.annularTheoryOfBoundedHeart B
+  c9Comparison := p.annularComparisonOfBoundedHeart B
+  c10Sector := c10Sector
+  c10Annular := c10Annular
+  c10Comparison := c10Comparison
+  c10Markings := c10Markings
+  c10Trace := c10Trace
+  c11Estimates := c11Estimates
+
+/-- Construct `CubeDetectionInputs p.disk` by supplying `(c9, c9Comparison)` directly from an
+`AnnularComparisonPlacement ℂ` and a `BoundedHeartRealizationCompat`. -/
+def CubeDetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement.{u, v} ℂ)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (B : Annular.BoundedHeartRealizationCompat p.defect H)
+    (c6 : DetectionManifold) (c7 : DetectionPin (k := ℂ) c6)
+    (c8 : DetectionVacuum p.disk c6 c7)
+    (c10Sector : PolygonSectorData c8.sewing)
+    (c10Annular : c10Sector.annular = p.annularTheoryOfBoundedHeart B)
+    (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = p.annularComparisonOfBoundedHeart B)
+    (c10Markings : SeamVolume.GeometricModules c10Sector)
+    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
+    (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
+    CubeDetectionInputs p.disk where
+  c6 := c6
+  c7 := c7
+  c8 := c8
+  c9 := p.annularTheoryOfBoundedHeart B
+  c9Comparison := p.annularComparisonOfBoundedHeart B
+  c10Sector := c10Sector
+  c10Annular := c10Annular
+  c10Comparison := c10Comparison
+  c10Markings := c10Markings
+  c10Trace := c10Trace
+  c11CubeEstimates := c11CubeEstimates
+
+/-- Complete C9 assembly package on a fixed `DerivedGluingTheory k`, combining
+`Prop72AnnularPackage` (`PlanarHom/Prop7_2Assembly.lean`), `AnnularComparisonPlacement`
+(`Paper/AnnularComparisonAssembly.lean`), and `Annular.BoundedHeartRealizationCompat`
+(`Lib/Annular/BoundedRealizationComparison.lean`). -/
+structure AnnularAssemblyInputs.{u, v, w, w', w''} {k : Type} [Field k]
+    (G : DerivedGluingTheory k) where
+  /-- Proposition 7.2 annular core package discharging `hom_h`, `hom_delta`, `end_rank`,
+  `formula_4_1`, and `prop_7_3`. -/
+  core : Prop72AnnularCoreInputs k
+  /-- Signed power and label model with binary-form coefficient. -/
+  cut : Annular.GeometricLabelCut core.toAnnularCoreGeometry.core core.toAnnularCoreGeometry.pure
+    (ordinaryLabelSpace k)
+  /-- Independently specified identity and two-hole exteriors on `G`. -/
+  placement : SignedCutPlacement G
+  /-- Ordered collar operations on the full signed disk traces of `G.gl2`. -/
+  operations : SignedCutOperations G.gl2
+  /-- Excision of `G` with its unit and physical sewing calibrations. -/
+  excision : SignedPowerExcision.MarkedExcision G placement operations cut
+  /-- Placement and local tests constructing the represented symmetric heart. -/
+  heartPlacement : Annular.PlacedHeartData.{u, v} cut
+  /-- Tensor automorphisms of the constructed heart acting on its moving core. -/
+  reconstruction :
+    Annular.HeartReconstruction
+      (PlacedHeartData.ordinaryHeart (B := core.toAnnularCoreGeometry) heartPlacement).heart
+  /-- Realization defect at the annular vacuum. -/
+  defect : Annular.DefectRealization core.Ann (core.core [])
+  /-- Projection formula for the realization defect. -/
+  projection : Annular.DefectProjection defect
+  /-- Radial connecting line in the defect cofiber. -/
+  boundary : Annular.RadialBoundary defect
+  /-- Abelian heart category for bounded Verdier descent. -/
+  H : Type w
+  [catH : Category.{w'} H]
+  [abH : Abelian H]
+  [hasDerH : HasDerivedCategory.{w''} H]
+  [hasZeroMod : HasZeroObject core.Ann.DerivedRightModules]
+  [preaddMod : Preadditive core.Ann.DerivedRightModules]
+  [shiftAddMod : ∀ n : ℤ, (shiftFunctor core.Ann.DerivedRightModules n).Additive]
+  [pretriMod : Pretriangulated core.Ann.DerivedRightModules]
+  /-- Bounded heart realization comparison discharging `CharacterLiftsVanish 2` and
+  `VacuumSectionComparison`. -/
+  boundedHeart : Annular.BoundedHeartRealizationCompat defect H
+
+attribute [instance] AnnularAssemblyInputs.catH AnnularAssemblyInputs.abH
+  AnnularAssemblyInputs.hasDerH AnnularAssemblyInputs.hasZeroMod AnnularAssemblyInputs.preaddMod
+  AnnularAssemblyInputs.shiftAddMod AnnularAssemblyInputs.pretriMod
+
+namespace AnnularAssemblyInputs
+
+variable {G : DerivedGluingTheory k} (A : AnnularAssemblyInputs.{u, v, w, w', w''} G)
+
+/-- Package `A` as an `AnnularComparisonPlacement.{u, v} k` on `G` whose `base` is
+`A.core.toAnnularCoreGeometry`. -/
+def toPlacement : AnnularComparisonPlacement.{u, v} k where
+  disk := G
+  base := A.core.toAnnularCoreGeometry
+  cut := A.cut
+  placement := A.placement
+  operations := A.operations
+  excision := A.excision
+  heartPlacement := A.heartPlacement
+  reconstruction := A.reconstruction
+  defect := A.defect
+  projection := A.projection
+  boundary := A.boundary
+
+/-- Definitional identification of the disk theory of `A.toPlacement`. -/
+@[simp] theorem toPlacement_disk : A.toPlacement.disk = G :=
+  rfl
+
+/-- Definitional identification of the annular core geometry of `A.toPlacement`. -/
+@[simp] theorem toPlacement_base : A.toPlacement.base = A.core.toAnnularCoreGeometry :=
+  rfl
+
+/-- The assembled `AnnularTheory k` from `A` (nodes C9, II.1–II.4, III.2–III.11). -/
+def toAnnularTheory [CharZero k] : AnnularTheory k :=
+  letI : HasZeroObject A.toPlacement.base.Ann.DerivedRightModules := A.hasZeroMod
+  letI : Preadditive A.toPlacement.base.Ann.DerivedRightModules := A.preaddMod
+  letI : ∀ n : ℤ, (shiftFunctor A.toPlacement.base.Ann.DerivedRightModules n).Additive :=
+    A.shiftAddMod
+  letI : Pretriangulated A.toPlacement.base.Ann.DerivedRightModules := A.pretriMod
+  A.toPlacement.annularTheoryOfBoundedHeart A.boundedHeart
+
+/-- The assembled `AnnularComparison G.gl2 A.toAnnularTheory` directly over `G.gl2`. -/
+def toAnnularComparison [CharZero k] : AnnularComparison G.gl2 A.toAnnularTheory :=
+  letI : HasZeroObject A.toPlacement.base.Ann.DerivedRightModules := A.hasZeroMod
+  letI : Preadditive A.toPlacement.base.Ann.DerivedRightModules := A.preaddMod
+  letI : ∀ n : ℤ, (shiftFunctor A.toPlacement.base.Ann.DerivedRightModules n).Additive :=
+    A.shiftAddMod
+  letI : Pretriangulated A.toPlacement.base.Ann.DerivedRightModules := A.pretriMod
+  A.toPlacement.annularComparisonOfBoundedHeart A.boundedHeart
+
+/-- The all-degree derived-sections comparison `RΓ(J, D) = End(1) = k` from `A`. -/
+def toVacuumSectionComparison [CharZero k] : Annular.VacuumSectionComparison A.defect :=
+  letI : HasZeroObject A.toPlacement.base.Ann.DerivedRightModules := A.hasZeroMod
+  letI : Preadditive A.toPlacement.base.Ann.DerivedRightModules := A.preaddMod
+  letI : ∀ n : ℤ, (shiftFunctor A.toPlacement.base.Ann.DerivedRightModules n).Additive :=
+    A.shiftAddMod
+  letI : Pretriangulated A.toPlacement.base.Ann.DerivedRightModules := A.pretriMod
+  A.toPlacement.vacuumSectionComparisonOfBoundedHeartRealization A.boundedHeart
+
+/-- Vanishing of realized rotation-character lifts in every nonzero perverse degree `n`. -/
+theorem characterLiftsVanish {n : ℤ} (hn : n ≠ 0) : A.toPlacement.CharacterLiftsVanish n :=
+  letI : HasZeroObject A.toPlacement.base.Ann.DerivedRightModules := A.hasZeroMod
+  letI : Preadditive A.toPlacement.base.Ann.DerivedRightModules := A.preaddMod
+  letI : ∀ n : ℤ, (shiftFunctor A.toPlacement.base.Ann.DerivedRightModules n).Additive :=
+    A.shiftAddMod
+  letI : Pretriangulated A.toPlacement.base.Ann.DerivedRightModules := A.pretriMod
+  A.toPlacement.characterLiftsVanish_of_boundedHeartRealization A.boundedHeart hn
+
+end AnnularAssemblyInputs
+
+end C9AnnularWiring
+
+/-! ### Section 4: C8 `PageLocalizationAssembly` on `DetectionGeometry` & `DetectionSetup` -/
+
+section C8PageLocalizationWiring
+
+variable {k : Type} [Field k] [CharZero k]
+
+namespace DetectionGeometry
+
+variable {G : DerivedGluingTheory k} (D : DetectionGeometry G)
+
+/-- Complete `PageLocalizationPackage` on `D.pageSewing` from `PageEndComparison` on all
+translated tuples (F 3148–3179, X 1998–2028). -/
+def pageLocalizationPackageOfPageEndComparison
+    (hEnd : ∀ (b : D.sewing.Tuple) (r : ℤ), D.pageSewing.PageEndComparison b r) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  DetectionPageSewing.PageLocalizationPackage.ofPageEndComparison D.pageSewing hEnd
+
+/-- Complete `PageLocalizationPackage` on `D.pageSewing` from single-variable local nilpotence on
+non-contractible loops (F 3155–3179, X 1998–2028). -/
+def pageLocalizationPackageOfNonIdentityVariables
+    (h : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ x, ∃ m : ℕ, (D.pageSewing.ordinaryEndDifference a b (MvPolynomial.X (w, n)) ^ m) x = 0) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  DetectionPageSewing.PageLocalizationPackage.ofNonIdentityVariables D.pageSewing h
+
+/-- Complete `PageLocalizationPackage` on `D.pageSewing` from tensor presentations and single-face
+local nilpotence on non-contractible loops (F 3155–3179, X 1998–2028). -/
+def pageLocalizationPackageOfFace
+    (presentation : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∃ (V : Type) (_ : AddCommGroup V) (_ : Module k V)
+        (placeHom : ((D.sewing.pageMarking.face w.1).C.Hom
+            (DetectionPageSewing.pageEntry a w.1) (DetectionPageSewing.pageEntry b w.1)).H ⊗[k] V
+          →ₗ[k] (D.pageSewing.ordinary.Hom (D.pageSewing.tuple a) (D.pageSewing.tuple b)).H),
+        Function.Surjective placeHom ∧
+        (∀ y z, placeHom (((D.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          ((D.pageSewing.reading b w).coeff n) y ⊗ₜ[k] z) =
+            (D.pageSewing.ordinary.comp _ _ _).mapH₂
+              (D.pageSewing.ordinaryCoeff b (w, n)) (placeHom (y ⊗ₜ[k] z))) ∧
+        (∀ y z, placeHom (((D.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          y ((D.pageSewing.reading a w).coeff n) ⊗ₜ[k] z) =
+            (D.pageSewing.ordinary.comp _ _ _).mapH₂
+              (placeHom (y ⊗ₜ[k] z)) (D.pageSewing.ordinaryCoeff a (w, n))))
+    (faceSlide : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ y, ∃ m : ℕ, ((D.pageSewing.faceEndDifference a b w n) ^ m) y = 0) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  DetectionPageSewing.PageLocalizationPackage.ofFace D.pageSewing presentation faceSlide
+
+/-- Target-side `PageFractionMap` on the completed page quotient functor `pageQuotientFunctor`
+directly on `D.pageSewing` (F 3151–3177). -/
+def pageQuotientTargetFractionMap
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    (A : D.pageSewing.tupleHull) (b : D.sewing.Tuple) (r : ℤ) :
+    have := D.pageSewing.pageQuotientHomSmall A b r (P.endComparison b r)
+    let := D.pageSewing.pageQuotientHomKModule A b r (P.endComparison b r)
+    PageFractionMap (DetectionPageSewing.weightZeroTests D.loops)
+      (D.pageSewing.pageQuotientMapLinearSmall A b r (P.endComparison b r)) :=
+  D.pageSewing.pageQuotientTargetFractionMap A b r (P.endComparison b r)
+
+/-- Universal property of noncommutative ring localization for the completed page quotient
+endomorphism ring directly on `D.pageSewing` (F 3151–3179). -/
+theorem pageEnd_universal_ring_localization
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    (b : D.sewing.Tuple) (r : ℤ) {T : Type*} [Ring T]
+    (ψ : End (D.pageSewing.hullTuple b r) →+* T)
+    (hUnit : ∀ d : SweepAlgebra.oneColorDenominators D.loops.atPin,
+      IsUnit (ψ (D.pageSewing.denominatorArrow b r d))) :
+    ∃! Ψ : End (D.pageSewing.pageQuotientFunctor.obj (D.pageSewing.hullTuple b r)) →+* T,
+      ∀ x : End (D.pageSewing.hullTuple b r),
+        Ψ (End.of (D.pageSewing.pageQuotientFunctor.map x.asHom)) = ψ x :=
+  D.pageSewing.pageEnd_universal_ring_localization b r (P.endComparison b r) ψ hUnit
+
+/-- Universal property of noncommutative ring localization for the geometric endomorphism ring
+directly on `D.pageSewing` (F 3151–3179). -/
+theorem pageGeometricEnd_universal_ring_localization
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    (b : D.sewing.Tuple) (r : ℤ) {T : Type*} [Ring T]
+    (ψ : End (D.pageSewing.hullTuple b r) →+* T)
+    (hUnit : ∀ d : SweepAlgebra.oneColorDenominators D.loops.atPin,
+      IsUnit (ψ (D.pageSewing.denominatorArrow b r d))) :
+    ∃! Ψ : End (D.pageSewing.loc.perverseFiniteFunctor.obj (D.pageSewing.hullTuple b r)) →+* T,
+      ∀ x : End (D.pageSewing.hullTuple b r),
+        Ψ (End.of (D.pageSewing.loc.perverseFiniteFunctor.map x.asHom)) = ψ x :=
+  D.pageSewing.pageGeometricEnd_universal_ring_localization b r (P.endComparison b r) ψ hUnit
+
+end DetectionGeometry
+
+namespace DetectionSetup
+
+variable {G : DerivedGluingTheory k} (D : DetectionSetup G)
+
+/-- Complete `PageLocalizationPackage` directly on `D.pageSewing` from `PageEndComparison`
+(F 3148–3179, X 1998–2028). -/
+def pageLocalizationPackageOfPageEndComparison
+    (hEnd : ∀ (b : D.sewing.Tuple) (r : ℤ), D.pageSewing.PageEndComparison b r) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  D.toDetectionGeometry.pageLocalizationPackageOfPageEndComparison hEnd
+
+/-- Complete `PageLocalizationPackage` directly on `D.pageSewing` from single-variable local
+nilpotence on non-contractible loops (F 3155–3179, X 1998–2028). -/
+def pageLocalizationPackageOfNonIdentityVariables
+    (h : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ x, ∃ m : ℕ, (D.pageSewing.ordinaryEndDifference a b (MvPolynomial.X (w, n)) ^ m) x = 0) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  D.toDetectionGeometry.pageLocalizationPackageOfNonIdentityVariables h
+
+/-- Complete `PageLocalizationPackage` directly on `D.pageSewing` from tensor presentations and
+single-face local nilpotence (F 3155–3179, X 1998–2028). -/
+def pageLocalizationPackageOfFace
+    (presentation : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∃ (V : Type) (_ : AddCommGroup V) (_ : Module k V)
+        (placeHom : ((D.sewing.pageMarking.face w.1).C.Hom
+            (DetectionPageSewing.pageEntry a w.1) (DetectionPageSewing.pageEntry b w.1)).H ⊗[k] V
+          →ₗ[k] (D.pageSewing.ordinary.Hom (D.pageSewing.tuple a) (D.pageSewing.tuple b)).H),
+        Function.Surjective placeHom ∧
+        (∀ y z, placeHom (((D.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          ((D.pageSewing.reading b w).coeff n) y ⊗ₜ[k] z) =
+            (D.pageSewing.ordinary.comp _ _ _).mapH₂
+              (D.pageSewing.ordinaryCoeff b (w, n)) (placeHom (y ⊗ₜ[k] z))) ∧
+        (∀ y z, placeHom (((D.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          y ((D.pageSewing.reading a w).coeff n) ⊗ₜ[k] z) =
+            (D.pageSewing.ordinary.comp _ _ _).mapH₂
+              (placeHom (y ⊗ₜ[k] z)) (D.pageSewing.ordinaryCoeff a (w, n))))
+    (faceSlide : ∀ (a b : D.sewing.Tuple) (w : D.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ y, ∃ m : ℕ, ((D.pageSewing.faceEndDifference a b w n) ^ m) y = 0) :
+    DetectionPageSewing.PageLocalizationPackage D.pageSewing :=
+  D.toDetectionGeometry.pageLocalizationPackageOfFace presentation faceSlide
+
+/-- Thick-envelope full faithfulness of `D.pageSewing.geometricQuotientComparison` directly on
+`DetectionSetup`. -/
+theorem comparisonBijective_triangEnvelope
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    {X Y : Strict.LowerWidth.completedQuotient D.pageSewing.denominatorCones}
+    (hX : D.pageSewing.hullTupleQuotientObjects.triangEnvelope X)
+    (hY : D.pageSewing.hullTupleQuotientObjects.triangEnvelope Y) :
+    Function.Bijective (D.pageSewing.geometricQuotientComparison.map : (X ⟶ Y) →
+      (D.pageSewing.geometricQuotientComparison.obj X ⟶
+        D.pageSewing.geometricQuotientComparison.obj Y)) :=
+  P.comparisonBijective hX hY
+
+/-- Thick-envelope reflection of isomorphisms for `D.pageSewing.geometricQuotientComparison`
+directly on `DetectionSetup`. -/
+theorem comparisonReflectsIso_triangEnvelope
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    {X Y : Strict.LowerWidth.completedQuotient D.pageSewing.denominatorCones}
+    (hX : D.pageSewing.hullTupleQuotientObjects.triangEnvelope X)
+    (hY : D.pageSewing.hullTupleQuotientObjects.triangEnvelope Y) (f : X ⟶ Y) :
+    IsIso (D.pageSewing.geometricQuotientComparison.map f) ↔ IsIso f :=
+  P.comparisonReflectsIso hX hY f
+
+/-- Universal noncommutative ring localization for the completed quotient endomorphism ring
+directly on `DetectionSetup`. -/
+theorem pageEnd_universal_ring_localization
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    (b : D.sewing.Tuple) (r : ℤ) {T : Type*} [Ring T]
+    (ψ : End (D.pageSewing.hullTuple b r) →+* T)
+    (hUnit : ∀ d : SweepAlgebra.oneColorDenominators D.loops.atPin,
+      IsUnit (ψ (D.pageSewing.denominatorArrow b r d))) :
+    ∃! Ψ : End (D.pageSewing.pageQuotientFunctor.obj (D.pageSewing.hullTuple b r)) →+* T,
+      ∀ x : End (D.pageSewing.hullTuple b r),
+        Ψ (End.of (D.pageSewing.pageQuotientFunctor.map x.asHom)) = ψ x :=
+  D.toDetectionGeometry.pageEnd_universal_ring_localization P b r ψ hUnit
+
+/-- Universal noncommutative ring localization for the geometric endomorphism ring directly on
+`DetectionSetup`. -/
+theorem pageGeometricEnd_universal_ring_localization
+    (P : DetectionPageSewing.PageLocalizationPackage D.pageSewing)
+    (b : D.sewing.Tuple) (r : ℤ) {T : Type*} [Ring T]
+    (ψ : End (D.pageSewing.hullTuple b r) →+* T)
+    (hUnit : ∀ d : SweepAlgebra.oneColorDenominators D.loops.atPin,
+      IsUnit (ψ (D.pageSewing.denominatorArrow b r d))) :
+    ∃! Ψ : End (D.pageSewing.loc.perverseFiniteFunctor.obj (D.pageSewing.hullTuple b r)) →+* T,
+      ∀ x : End (D.pageSewing.hullTuple b r),
+        Ψ (End.of (D.pageSewing.loc.perverseFiniteFunctor.map x.asHom)) = ψ x :=
+  D.toDetectionGeometry.pageGeometricEnd_universal_ring_localization P b r ψ hUnit
+
+end DetectionSetup
+
+end C8PageLocalizationWiring
+
+/-! ### Section 5: End-to-end `AssembledDetectionInputs` & conditional headline theorem -/
+
+section EndToEndHeadline
+
+/-- Top-level end-to-end assembled detection inputs combining all pillars across C3 and C6–C11:
+
+* **C3** (`KhovanovLasagnaAssembly`): `SplitPresentationGluingInputs ℂ`
+  (`DiskBallEvaluator` + `SplitPresentations` + `SphericalFunctoriality` +
+  `SplitPresentationCoherence`) producing `G : DerivedGluingTheory ℂ`;
+* **C6–C8** (`Detection`, `PageLocalizationAssembly`): `DetectionManifold`, `DetectionPin`,
+  `DetectionVacuum`, and `PageEndComparison` producing `PageLocalizationPackage` on `pageSewing`;
+* **C9** (`Prop7_2Assembly`, `BoundedRealizationComparison`): `AnnularAssemblyInputs`
+  (`Prop72AnnularPackage` + `AnnularComparisonPlacement` + `BoundedHeartRealizationCompat`)
+  producing `(AnnularTheory ℂ, AnnularComparison G.gl2)`;
+* **C10** (`Polygon`, `GeometricDetectionModules`): `PolygonSectorData`,
+  `SeamVolume.GeometricModules`, `PolygonTraceLocalization`;
+* **C11** (`PageSupportAssembly`): `CubePageEstimateData` (`CubeSupportInputs` + cell
+  resolutions + marked localization, with no opaque `PageTestModel`). -/
+structure AssembledDetectionInputs.{u, v, w, w', w''} where
+  /-- C3: split-presentation disk evaluator and coherence assembling `DerivedGluingTheory ℂ`. -/
+  c3 : SplitPresentationGluingInputs ℂ
+  /-- C6: the marked knot-bar sphere and based exterior group marking. -/
+  c6 : DetectionManifold
+  /-- C7: the matched pin and based page loops on the bars of C6. -/
+  c7 : DetectionPin (k := ℂ) c6
+  /-- C8: ordinary comparison, vacuum sewing, and three-page refinement on `c3`. -/
+  c8 : DetectionVacuum c3.toDerivedGluingTheory c6 c7
+  /-- C8: local nilpotence comparison supplying `PageLocalizationPackage` on `c8.pageSewing`. -/
+  c8PageEnd : ∀ (b : c8.sewing.Tuple) (r : ℤ), c8.pageSewing.PageEndComparison b r
+  /-- C9: Proposition 7.2 annular core package + placement + bounded heart realization on `c3`. -/
+  c9 : AnnularAssemblyInputs.{u, v, w, w', w''} c3.toDerivedGluingTheory
+  /-- C10: polygon sector data on `c8.sewing`. -/
+  c10Sector : PolygonSectorData c8.sewing
+  /-- C10 uses the C9-assembled annular theory. -/
+  c10Annular : c10Sector.annular = c9.toAnnularTheory
+  /-- C10 uses the C9-assembled annular comparison. -/
+  c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison
+  /-- C10: horizontal cylinder cuts and geometric module markings. -/
+  c10Markings : SeamVolume.GeometricModules c10Sector
+  /-- C10: ordinary and first-jet trace localization. -/
+  c10Trace : PolygonTraceLocalization c10Markings.polygon
+  /-- C11: surgery-cube page estimates, cell resolutions, and marked localization. -/
+  c11CubeEstimates : CubePageEstimateData c10Markings.polygon
+
+namespace AssembledDetectionInputs
+
+/-- Construct `AssembledDetectionInputs` from single-variable local nilpotence on non-contractible
+loops (discharging `c8PageEnd` via `pageEndComparison_of_nonIdentity_variables`). -/
+def ofNonIdentityVariables.{u, v, w, w', w''}
+    (c3 : SplitPresentationGluingInputs ℂ)
+    (c6 : DetectionManifold)
+    (c7 : DetectionPin (k := ℂ) c6)
+    (c8 : DetectionVacuum c3.toDerivedGluingTheory c6 c7)
+    (hNonId : ∀ (a b : c8.sewing.Tuple) (w : c7.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ x, ∃ m : ℕ,
+        (c8.pageSewing.ordinaryEndDifference a b (MvPolynomial.X (w, n)) ^ m) x = 0)
+    (c9 : AnnularAssemblyInputs.{u, v, w, w', w''} c3.toDerivedGluingTheory)
+    (c10Sector : PolygonSectorData c8.sewing)
+    (c10Annular : c10Sector.annular = c9.toAnnularTheory)
+    (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
+    (c10Markings : SeamVolume.GeometricModules c10Sector)
+    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
+    (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
+    AssembledDetectionInputs.{u, v, w, w', w''} where
+  c3 := c3
+  c6 := c6
+  c7 := c7
+  c8 := c8
+  c8PageEnd := fun b r =>
+    c8.pageSewing.pageEndComparison_of_nonIdentity_variables b r (fun a => hNonId a b)
+  c9 := c9
+  c10Sector := c10Sector
+  c10Annular := c10Annular
+  c10Comparison := c10Comparison
+  c10Markings := c10Markings
+  c10Trace := c10Trace
+  c11CubeEstimates := c11CubeEstimates
+
+/-- Construct `AssembledDetectionInputs` from tensor presentations of ordinary tuple Homs and
+single-face local nilpotence (discharging `c8PageEnd` via `pageEndComparison_of_face`). -/
+def ofFace.{u, v, w, w', w''}
+    (c3 : SplitPresentationGluingInputs ℂ)
+    (c6 : DetectionManifold)
+    (c7 : DetectionPin (k := ℂ) c6)
+    (c8 : DetectionVacuum c3.toDerivedGluingTheory c6 c7)
+    (presentation : ∀ (a b : c8.sewing.Tuple) (w : c7.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V)
+        (placeHom : ((c8.sewing.pageMarking.face w.1).C.Hom
+            (DetectionPageSewing.pageEntry a w.1) (DetectionPageSewing.pageEntry b w.1)).H ⊗[ℂ] V
+          →ₗ[ℂ] (c8.pageSewing.ordinary.Hom (c8.pageSewing.tuple a) (c8.pageSewing.tuple b)).H),
+        Function.Surjective placeHom ∧
+        (∀ y z, placeHom (((c8.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          ((c8.pageSewing.reading b w).coeff n) y ⊗ₜ[ℂ] z) =
+            (c8.pageSewing.ordinary.comp _ _ _).mapH₂
+              (c8.pageSewing.ordinaryCoeff b (w, n)) (placeHom (y ⊗ₜ[ℂ] z))) ∧
+        (∀ y z, placeHom (((c8.sewing.pageMarking.face w.1).C.comp _ _ _).mapH₂
+          y ((c8.pageSewing.reading a w).coeff n) ⊗ₜ[ℂ] z) =
+            (c8.pageSewing.ordinary.comp _ _ _).mapH₂
+              (placeHom (y ⊗ₜ[ℂ] z)) (c8.pageSewing.ordinaryCoeff a (w, n))))
+    (faceSlide : ∀ (a b : c8.sewing.Tuple) (w : c7.loops.Words) (n : ℤ),
+      KnotBar.pathClass w.2.val ≠ 1 →
+      ∀ y, ∃ m : ℕ, ((c8.pageSewing.faceEndDifference a b w n) ^ m) y = 0)
+    (c9 : AnnularAssemblyInputs.{u, v, w, w', w''} c3.toDerivedGluingTheory)
+    (c10Sector : PolygonSectorData c8.sewing)
+    (c10Annular : c10Sector.annular = c9.toAnnularTheory)
+    (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
+    (c10Markings : SeamVolume.GeometricModules c10Sector)
+    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
+    (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
+    AssembledDetectionInputs.{u, v, w, w', w''} where
+  c3 := c3
+  c6 := c6
+  c7 := c7
+  c8 := c8
+  c8PageEnd := fun b r =>
+    c8.pageSewing.pageEndComparison_of_face b r (fun a => presentation a b) (fun a => faceSlide a b)
+  c9 := c9
+  c10Sector := c10Sector
+  c10Annular := c10Annular
+  c10Comparison := c10Comparison
+  c10Markings := c10Markings
+  c10Trace := c10Trace
+  c11CubeEstimates := c11CubeEstimates
+
+variable (A : AssembledDetectionInputs.{u, v, w, w', w''})
+
+/-- The C3-assembled `DerivedGluingTheory ℂ`. -/
+abbrev toDerivedGluingTheory : DerivedGluingTheory ℂ :=
+  A.c3.toDerivedGluingTheory
+
+/-- The C9-assembled `AnnularTheory ℂ`. -/
+abbrev toAnnularTheory : AnnularTheory ℂ :=
+  A.c9.toAnnularTheory
+
+/-- The C9-assembled `AnnularComparison`. -/
+abbrev toAnnularComparison :
+    AnnularComparison A.toDerivedGluingTheory.gl2 A.toAnnularTheory :=
+  A.c9.toAnnularComparison
+
+/-- Assemble `CubeDetectionInputs` from `A`. -/
+def toCubeDetectionInputs : CubeDetectionInputs A.toDerivedGluingTheory where
+  c6 := A.c6
+  c7 := A.c7
+  c8 := A.c8
+  c9 := A.toAnnularTheory
+  c9Comparison := A.toAnnularComparison
+  c10Sector := A.c10Sector
+  c10Annular := A.c10Annular
+  c10Comparison := A.c10Comparison
+  c10Markings := A.c10Markings
+  c10Trace := A.c10Trace
+  c11CubeEstimates := A.c11CubeEstimates
+
+/-- Assemble `DetectionInputs` from `A`. -/
+def toDetectionInputs : DetectionInputs A.toDerivedGluingTheory :=
+  A.toCubeDetectionInputs.toDetectionInputs
+
+/-- Assemble `DetectionSetup` from `A`. -/
+def toSetup : DetectionSetup A.toDerivedGluingTheory :=
+  A.toCubeDetectionInputs.toSetup
+
+/-- Assemble `DetectionPageSewing.PageLocalizationPackage` directly on `A.toSetup.pageSewing`. -/
+def toPageLocalizationPackage :
+    DetectionPageSewing.PageLocalizationPackage A.toSetup.pageSewing :=
+  A.toSetup.pageLocalizationPackageOfPageEndComparison A.c8PageEnd
+
+/-- Sections X:11.2–11.6 (`TestBound`) from `A`. -/
+theorem testBound : A.c11CubeEstimates.toPageEstimateData.TestBound :=
+  A.c11CubeEstimates.testBound
+
+/-- **Theorem X:11.1 (`BoundZero`)** from `A`. -/
+theorem thm_11_1 : A.c11CubeEstimates.toPageEstimateData.BoundZero :=
+  A.c11CubeEstimates.boundZero
+
+/-- **Theorem X:11.1_f (`LocalizedBoundZero`)** from `A`. -/
+theorem localizedBoundZero : A.c11CubeEstimates.toPageEstimateData.LocalizedBoundZero :=
+  A.c11CubeEstimates.localizedBoundZero
+
+/-- **Theorem X:13.1** from `A`. -/
+theorem thm_13_1 :
+    A.c10Markings.polygon.Wfin.CohGE 0 ∧
+      ∀ ξ ∈ (A.c10Markings.polygon.Nf.obj A.c10Markings.polygon.ptf).Hδ 0,
+        ((A.c10Markings.polygon.sectors.toRight false).app A.c10Markings.polygon.ptf).mapH ξ = 0 →
+        A.c10Markings.polygon.sewKO ξ = 0 → ξ = 0 :=
+  A.toSetup.page.thm_13_1_of_cubeSupportInputs A.c11CubeEstimates.nonpositiveR3o
+    A.c11CubeEstimates.cubeInputs
+
+/-- **Theorem X:13.1 (`scalFin_injective`)** from `A`. -/
+theorem scalFin_injective : Function.Injective A.toSetup.polygon.scalFin :=
+  A.toCubeDetectionInputs.scalFin_injective
+
+/-- **Theorem X:1.2 (Torus detection)** from `A`. -/
+theorem torus_detection : LinearIndependent ℂ A.toSetup.torusClass :=
+  A.toCubeDetectionInputs.torus_detection
+
+/-- **Theorem X:1.1(1)** from `A`. -/
+theorem torusPairs_linearIndependent :
+    LinearIndependent ℂ
+      (A.toDerivedGluingTheory.lasagna.torusPairs A.toSetup.sphere.X A.toSetup.sphere.o
+        (A.toSetup.sphere.cap 0)) :=
+  A.toCubeDetectionInputs.torusPairs_linearIndependent
+
+/-- Rational descent of Theorem X:1.1(1) from `A`. -/
+theorem rational_torusPairs_linearIndependent :
+    LinearIndependent ℚ
+      (A.toSetup.ordinary.rational.torusPairs A.toSetup.sphere.X A.toSetup.sphere.o
+        (A.toSetup.sphere.cap 0)) :=
+  A.toCubeDetectionInputs.rational_torusPairs_linearIndependent
+
+/-- **Theorem X:1.1(2)** ("not diffeomorphic to `S⁴`") from `A`. -/
+theorem isEmpty_diffeo : IsEmpty (A.toSetup.sphere.X.Diffeo standardS4) :=
+  A.toCubeDetectionInputs.isEmpty_diffeo
+
+include A in
+/-- **Headline exotic `S⁴` theorem** from `A`. -/
+theorem exists_exotic_sphere :
+    ∃ X : ClosedSmooth4, Nonempty (ContinuousMap.HomotopyEquiv X S4) ∧
+      IsEmpty (X.Diffeo standardS4) :=
+  ⟨A.toSetup.sphere.X, A.toSetup.sphere.homotopyEquiv_sphere, A.isEmpty_diffeo⟩
+
+end AssembledDetectionInputs
+
+/-- **End-to-end conditional headline theorem (C3, C6–C11 → Theorems X:1.1 & X:1.2)**:
+from `AssembledDetectionInputs` (combining `KhovanovLasagnaAssembly`, `PageLocalizationAssembly`,
+`Prop7_2Assembly`, `BoundedRealizationComparison`, and `PageSupportAssembly`), produces
+`G : DerivedGluingTheory ℂ`, `D : DetectionSetup G`, `PageLocalizationPackage D.pageSewing`,
+`scalFin_injective` (Theorem X:13.1), torus detection (Theorem X:1.2), linear independence of
+parallel torus pairs over `ℂ` and `ℚ` (Theorem X:1.1(1)), and an exotic smooth 4-sphere homotopy
+equivalent but not diffeomorphic to `S⁴` (Theorem X:1.1(2)), with zero `sorry`s and strictly
+standard axioms. -/
+theorem exists_exotic_s4_detection_of_assembledInputs
+    (A : AssembledDetectionInputs.{u, v, w, w', w''}) :
+    ∃ (G : DerivedGluingTheory ℂ) (D : DetectionSetup G),
+      Nonempty (DetectionPageSewing.PageLocalizationPackage D.pageSewing) ∧
+      Function.Injective D.polygon.scalFin ∧
+      LinearIndependent ℂ D.torusClass ∧
+      LinearIndependent ℂ (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) ∧
+      LinearIndependent ℚ
+        (D.ordinary.rational.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) ∧
+      Nonempty (ContinuousMap.HomotopyEquiv D.sphere.X S4) ∧
+      IsEmpty (D.sphere.X.Diffeo standardS4) :=
+  ⟨A.toDerivedGluingTheory, A.toSetup, ⟨A.toPageLocalizationPackage⟩,
+    A.scalFin_injective, A.torus_detection, A.torusPairs_linearIndependent,
+    A.rational_torusPairs_linearIndependent, A.toSetup.sphere.homotopyEquiv_sphere,
+    A.isEmpty_diffeo⟩
+
+/-- **Failure of the smooth 4D Poincaré conjecture from `AssembledDetectionInputs`** (Mathlib's
+`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`, zero `sorry`s and standard axioms). -/
+theorem smooth_poincare_dimension_four_false_of_assembledInputs
+    (A : AssembledDetectionInputs.{u, v, w, w', w''}) :
+    ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
+      ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
+  intro H
+  obtain ⟨_, D, _, _, _, _, _, ⟨e⟩, hne⟩ := exists_exotic_s4_detection_of_assembledInputs A
+  exact hne.false (H D.sphere.X.carrier D.sphere.X.charted D.sphere.X.smooth e).some
+
+end EndToEndHeadline
+
+end ExoticS4

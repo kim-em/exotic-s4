@@ -4,11 +4,11 @@ public import ExoticS4.Lib.Annular.SignedFillingAction
 public import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom
 
 /-!
-# Higher homotopies for changes of disk coefficient chart
+# Higher homotopies for changes of disk coefficient presentation
 
 F 354–368, 1346–1354. On a string of signed chain maps, one can either
 compose two maps in their common foam chart or project to its reduced
-model and re-embed between them. The two readings are opposite faces of
+model and re-embed between them. The two evaluations are opposite faces of
 an interval. For several intermediate charts the product of the specified
 contracting homotopies fills the entire cube. The formulas apply before
 passing to cycles and permit different source and target complexes.
@@ -35,7 +35,7 @@ structure Cell (A B : GComplex k) (n : ℕ) where
 
 namespace Cell
 
-/-- A single disk matrix is a zero-dimensional chart reading (F 354–355). -/
+/-- A single disk matrix is a zero-dimensional coefficient evaluation (F 354–355). -/
 def point (f : Hom A B) : Cell A B 0 where
   op := f.f
   boundary := 0
@@ -50,7 +50,7 @@ def post (t : Cell A B n) (f : Hom B C) : Cell A C n where
   degree hx := f.map_mem_deg (t.degree hx)
   stokes x := by simp only [LinearMap.comp_apply, ← f.comm_apply, t.stokes, map_add, map_zsmul]
 
-/-- Re-express the source before reading all faces (F 354–368). -/
+/-- Re-express the source before evaluating all faces (F 354–368). -/
 def pre (t : Cell A B n) (f : Hom C A) : Cell C B n where
   op := t.op ∘ₗ f.f
   boundary := t.boundary ∘ₗ f.f

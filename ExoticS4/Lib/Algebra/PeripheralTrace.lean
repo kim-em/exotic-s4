@@ -154,6 +154,27 @@ theorem external_trace_of_isUnit (a b l : SL₂R) (hc : Commute l (a * b))
   apply hreg.mul_left_cancel
   simpa only [pow_two, mul_assoc] using external_trace_cleared a b l hc
 
+/-- A change of basis matching the meridians also matches a commuting pair
+once the traces of the pair and of its products with the meridians agree. -/
+theorem intertwines_of_trace_pairings_of_unit (m n : SL₂R) (L N C : MatR)
+    (hm : (m : MatR).trace = (n : MatR).trace) (hreg : IsUnit ((m : MatR).trace ^ 2 - 4))
+    (hc : (m : MatR) * C = C * n) (hL : Commute L (m : MatR)) (hN : Commute N (n : MatR))
+    (ht : L.trace = N.trace) (hs : ((m : MatR) * L).trace = ((n : MatR) * N).trace) :
+    L * C = C * N := by
+  have hr := centralizer_trace_formula (m : MatR) L hL
+  have hn := centralizer_trace_formula (n : MatR) N hN
+  rw [m.det_coe, mul_one, mul_one] at hr
+  rw [n.det_coe, mul_one, mul_one] at hn
+  have h : ((m : MatR).trace ^ 2 - 4) • (L * C - C * N) = 0 := by
+    rw [smul_sub, ← Matrix.smul_mul, ← Matrix.mul_smul, hr, hm, hn, ht, hs]
+    simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, hc, sub_self]
+  apply Matrix.ext
+  intro i j
+  apply hreg.mul_left_cancel
+  have hij := congrArg (fun M : MatR => M i j) h
+  simpa only [Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, mul_sub, Matrix.zero_apply,
+    sub_eq_zero] using hij
+
 end Ring
 
 /-- A change of basis matching the meridians also matches a commuting pair
@@ -162,15 +183,9 @@ theorem intertwines_of_trace_pairings (m n : SL₂) (L N C : Mat)
     (hm : (m : Mat).trace = (n : Mat).trace) (hreg : (m : Mat).trace ^ 2 ≠ 4)
     (hc : (m : Mat) * C = C * n) (hL : Commute L (m : Mat)) (hN : Commute N (n : Mat))
     (ht : L.trace = N.trace) (hs : ((m : Mat) * L).trace = ((n : Mat) * N).trace) :
-    L * C = C * N := by
-  have hr := centralizer_trace_formula (m : Mat) L hL
-  have hn := centralizer_trace_formula (n : Mat) N hN
-  rw [m.det_coe, mul_one, mul_one] at hr
-  rw [n.det_coe, mul_one, mul_one] at hn
-  have h : ((m : Mat).trace ^ 2 - 4) • (L * C - C * N) = 0 := by
-    rw [smul_sub, ← Matrix.smul_mul, ← Matrix.mul_smul, hr, hm, hn, ht, hs]
-    simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, hc, sub_self]
-  exact sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hreg))
+    L * C = C * N :=
+  intertwines_of_trace_pairings_of_unit m n L N C hm
+    (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hreg)) hc hL hN ht hs
 
 /-- Two peripheral representations with the same trace function and a meridian
 of squared trace different from four are conjugate by a single change of basis.

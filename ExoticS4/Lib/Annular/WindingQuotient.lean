@@ -90,9 +90,9 @@ pushed radial coefficient with the coefficient of the closed radial object
 def flagPushIso : flag ⋙ push ≅ close ⋙ coeff :=
   ((p.comp r).ofNatIsoLeft square).rightAdjointUniq (a.comp j)
 
-/-- Transport of an actual placed arrow under the flag comparison. The identity
-reads as the geometric birth and a quotient reads as its mate (X 4692–4708).
-Both readings use the same isomorphism of right adjoints. -/
+/-- Transport of a placed morphism under the flag comparison. The identity
+transports to the birth unit and a quotient transports to its mate
+(X 4692–4708). Both identities use the same isomorphism of right adjoints. -/
 theorem flagPushIso_mate {X : P} {Y : R} (f : place.obj X ⟶ Y) :
     p.homEquiv _ _ (r.homEquiv _ _ (square.hom.app (coeff.obj X) ≫
       place.map (a.counit.app X) ≫ f)) ≫ (flagPushIso p a r j square).hom.app Y =
@@ -110,30 +110,27 @@ theorem flagPushIso_mate {X : P} {Y : R} (f : place.obj X ⟶ Y) :
     a.homEquiv_naturality_right, Functor.id_obj, ← a.homEquiv_symm_id, Equiv.apply_symm_apply,
     Category.id_comp] using transport
 
-/-- Charts for the source and target of one flag test. The equation is checked
-on the radial side *before* computing the pushforward of the comparison
-(X 4703–4708). -/
-structure FlagArrowChart {X : P} {Y : R} {U V : F} (f : place.obj X ⟶ Y) (g : U ⟶ V) where
-  /-- The projection-formula chart at the parallel input of this test (X 4703–4708). -/
+/-- Comparison data for the source and target of a morphism in the flag
+category, checked on the radial side before pushing forward (X 4703–4708). -/
+structure FlagMorphismComparison {X : P} {Y : R} {U V : F} (f : place.obj X ⟶ Y) (g : U ⟶ V) where
+  /-- Projection-formula isomorphism on the pushforward of the source (X 4703–4708). -/
   source : push.obj U ≅ coeff.obj X
-  /-- Read the target as the coefficient of the specified open radial object (X 4703–4708). -/
+  /-- Identification of the target with the radial right adjoint at `Y` (X 4703–4708). -/
   target : V ≅ flag.obj Y
-  read : radial.map (pull.map source.inv ≫ p.counit.app U ≫ g ≫ target.hom) ≫ r.counit.app Y =
+  comm : radial.map (pull.map source.inv ≫ p.counit.app U ≫ g ≫ target.hom) ≫ r.counit.app Y =
     square.hom.app (coeff.obj X) ≫ place.map (a.counit.app X) ≫ f
 
-/-- Identify a *pushed arrow* by checking its underlying comparison on the left
-realization. The source chart includes the flag unit, as in the projection
-formula. Its target is the counit of the coefficient adjunction. This applies
-both to the birth (take the identity) and to the universal quotient
-(X 4703–4708). -/
+/-- Identify the pushforward `push.map g` with `coeff.map (j.homEquiv f)` by
+checking the adjoint comparison on the left realization. This applies both to
+the untwisted birth (`f = 𝟙`) and to the universal quotient (X 4703–4708). -/
 def flagPushArrowIso {X : P} {Y : R} {U V : F} (f : place.obj X ⟶ Y)
-    (g : U ⟶ V) (chart : FlagArrowChart p a r square f g) :
+    (g : U ⟶ V) (comp : FlagMorphismComparison p a r square f g) :
     Arrow.mk (push.map g) ≅ Arrow.mk (coeff.map (j.homEquiv _ _ f)) := by
-  obtain ⟨source, target, read⟩ := chart
+  obtain ⟨source, target, comm⟩ := comp
   let right := push.mapIso target ≪≫ (flagPushIso p a r j square).app Y
   refine Arrow.isoMk source right ?_
   have e := flagPushIso_mate p a r j square f
-  rw [← read] at e
+  rw [← comm] at e
   have undo (z : pull.obj (coeff.obj X) ⟶ flag.obj Y) :
       r.homEquiv (pull.obj (coeff.obj X)) Y (radial.map z ≫ r.counit.app Y) = z := by
     simpa only [Adjunction.homEquiv_counit] using (r.homEquiv _ _).apply_symm_apply z
@@ -155,14 +152,14 @@ variable [Preadditive B] [HasZeroObject B] [HasShift B ℤ]
   [∀ n : ℤ, (shiftFunctor F n).Additive] [Pretriangulated F]
   [push.CommShift ℤ] [push.IsTriangulated]
 
-/-- Both direct images of the *same* flag comparison cone, from the two unpushed
-counit readings. The first arrow is the split birth and the second is the
-mate of the actual universal quotient (X 4692–4708, equation (7.3)). -/
+/-- Compute both direct images of the flag comparison cone from the untwisted
+and twisted morphism comparisons. The first morphism is the split birth and the
+second is the mate of the universal quotient (X 4692–4708, equation (7.3)). -/
 theorem flagConeImages (T : Triangle F) (hT : T ∈ distTriang F)
     (twist : F ⥤ F) [twist.CommShift ℤ] [twist.IsTriangulated]
     (one wire : P) {L : R} (q : place.obj wire ⟶ L) [IsIso (j.homEquiv _ _ q)]
-    (birth : FlagArrowChart p a r square (𝟙 (place.obj one)) T.mor₁)
-    (quotient : FlagArrowChart p a r square q (twist.map T.mor₁))
+    (birth : FlagMorphismComparison p a r square (𝟙 (place.obj one)) T.mor₁)
+    (quotient : FlagMorphismComparison p a r square q (twist.map T.mor₁))
     (plain shifted : B) [HasBinaryBiproduct plain shifted]
     (deloop : Arrow.mk (coeff.map (j.unit.app one)) ≅
       Arrow.mk (biprod.inl : plain ⟶ plain ⊞ shifted)) :

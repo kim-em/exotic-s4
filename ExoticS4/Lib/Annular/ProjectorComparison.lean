@@ -4,7 +4,7 @@ public import ExoticS4.Lib.Annular.OrdinaryProjectors
 public import ExoticS4.Lib.Annular.SummandHom
 
 /-!
-# Reading the degree-zero Hom of a geometric summand
+# Computing the degree-zero Hom of a geometric summand
 
 A faithful linear action of the power arrows suffices. It must send actual
 two-sided stacking by the marked geometric projectors to the ordinary

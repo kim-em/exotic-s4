@@ -6,10 +6,10 @@ public import ExoticS4.Lib.Annular.TwoWireCorner
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
-# Reading the transported two-wire bigon from its projection
+# Projecting the transported two-wire bigon
 
-In the parallel bigon chart, keep the first wire at the origin and both
-normal markings horizontal. Read the second wire in horizontal position
+In the parallel bigon coordinates, keep the first wire at the origin and both
+normal markings horizontal. Record the second wire in horizontal position
 and depth. A quadratic excursion gives a relative RII movie. A circuit
 with the same framed endpoints has the opposite sign at the second crossing.
 We use the two actual signs to select the signed cube in this chart
@@ -107,7 +107,7 @@ theorem disjoint (z : I × I) : (0 : ℂ) ≠ wire z := by
 critical projection (F 820–825, 1541–1543). -/
 def movie : C(I × I, Chart) := TwoWireCorner.read 0 wire disjoint 1 1
 
-/-- The strands read by the chart really are zero and the quadratic wire
+/-- The strands encoded by the coordinates really are zero and the quadratic wire
 (F 822–825). -/
 theorem movie_points (s t : I) : points (movie (s,t)) = (0, wire (s,t)) :=
   points_read 0 wire disjoint 1 1 (s,t)
@@ -128,7 +128,7 @@ theorem movie_boundary (s t : I) (h : s = 1 ∨ t = 0 ∨ t = 1) : movie (s,t) =
   rcases h with rfl | rfl | rfl <;> apply Complex.ext <;> simp [wire, horizontal, depth]
 
 /-- Use the horizontal band for tangle time and the vertical band for the
-RII deformation. Both cut orders read one physical square of framed wires
+RII deformation. Both cut orders parametrize one square of framed wires
 (F 817–825). -/
 def corner : C(I × I, Chart) := movie.comp ⟨Prod.swap, continuous_swap⟩
 
@@ -146,8 +146,8 @@ theorem route_angles (p q : Path ((0, 0) : I × I) (1, 1)) (i : Fin 3) :
   (homotopic_iff _ _).mp ⟨(LiftedBandCorner.slide p q).map corner⟩ i
 
 /-- The first horizontal edge gives precisely the excursion; the other three
-edges are stationary. Thus horizontal-first reads a bigon, and vertical-first
-reads the crossingless product (F 817–825, 1272–1283). -/
+edges are stationary. Thus horizontal-first gives a bigon, and vertical-first
+gives the crossingless product (F 817–825, 1272–1283). -/
 theorem corner_edges (t : I) : corner (t,0) = movie (0,t) ∧
     corner (1,t) = base ∧ corner (0,t) = base ∧ corner (t,1) = base :=
   ⟨rfl, movie_boundary _ _ (Or.inr (Or.inr rfl)),
@@ -283,7 +283,7 @@ theorem collared_signs :
 variable {R k : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible (2 : R)]
   {P : Pigments R}
 
-/-- Both readings have a positive first crossing. At the second crossing the
+/-- Both projections have a positive first crossing. At the second crossing the
 measured determinant selects the corresponding oriented smoothing in the
 parallel bigon chart (F 1272–1283, 1541–1543). -/
 def readBigon (second : {d : ℝ // d ≠ 0}) : Diagram P k Bool :=

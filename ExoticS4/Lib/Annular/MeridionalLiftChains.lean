@@ -152,7 +152,7 @@ variable {A X : Type} [TopologicalSpace A] [TopologicalSpace X] [CompactSpace A]
   [CompactSpace X] [T2Space X] (T : ThomModel) (S : SurfaceData (A × (Circle × X)))
 
 /-- Independent lifts of the two restrictions of one fixed normal equation.
-Only the two meridional readings are matched (F 223–228, 427–438). -/
+Only the two meridional evaluations are matched (F 223–228, 427–438). -/
 abbrev MatchedLifts := {L : ∀ b, FramedLift T (S.pullback (familySlab b)) //
   MatchMeridians (fun b => LiftedGerm.mk _ (L b))}
 

@@ -7,7 +7,7 @@ public import Mathlib.Topology.Homotopy.Basic
 # Sewing an arbitrary subdivision of the meridional cylinder
 
 Use the actual longitude of the solid torus. Any strictly ordered list of
-interior marks gives product slabs with independent profiles on their banks.
+interior marks gives product slabs with independent profiles on their boundary faces.
 Only the initial and final profiles are identified in the returning collar
 (F 263–266, 574–576, X 1752–1760).
 -/
@@ -22,7 +22,7 @@ open scoped unitInterval
 /-- A cut at the returning meridian and any finite number of interior
 marks in longitudinal order (F 263–266, 574–576). -/
 structure Subdivision (n : ℕ) where
-  /-- Longitude of each marked bank, including both ends of the returning cut (F 263–266). -/
+  /-- Longitude of each marked cut face, including both ends of the returning cut (F 263–266). -/
   mark : Fin (n + 2) → I
   ordered : StrictMono mark
   first : mark 0 = 0
@@ -88,8 +88,8 @@ private theorem overlap {i j : Fin (n + 1)} (hij : i < j) {s : S.interval i}
   exact ⟨le_antisymm s.property.2 (he ▸ h ▸ t.property.1), S.ordered.injective he,
     le_antisymm ((h ▸ s.property.2).trans_eq he) t.property.1⟩
 
-/-- Independent data on the two banks of every slab have a unique global
-reading when the common bank profiles agree, including at the returning
+/-- Independent data on the two boundary faces of every slab assemble to a unique global
+field when the common boundary profiles agree, including at the returning
 meridian. The result is for continuous fields on the actual solid torus
 (F 263–266, 574–576). -/
 theorem existsUnique_sew [CompactSpace X] [T2Space X]
@@ -138,7 +138,7 @@ theorem ext_on_charts {f g : Circle × X → Y}
     (test : ∀ i p, f (S.chart i p) = g (S.chart i p)) : f = g :=
   funext (S.projection_surjective.forall.mpr fun ⟨i, p⟩ => test i p)
 
-/-- A continuous reading on a finer subdivision determines its reading
+/-- A continuous field on a finer subdivision determines its restriction
 after removing any of the interior cuts. The transverse coordinate is
 unchanged under the physical inclusion of each fine slab (F 263–266). -/
 theorem sew_refinement {m : ℕ} (T : Subdivision m) (part : Fin (m + 1) → Fin (n + 1))
@@ -150,7 +150,7 @@ theorem sew_refinement {m : ℕ} (T : Subdivision m) (part : Fin (m + 1) → Fin
 variable {f₀ f₁ f₂ : C(Circle × X, Y)}
 
 /-- Entire time-dependent fields on the slabs sew if their boundary paths
-agree, including on the returning bank (F 263–266, X 1752–1760). -/
+agree, including on the returning boundary face (F 263–266, X 1752–1760). -/
 theorem existsUnique_sew_movies [CompactSpace X] [T2Space X]
     (F : ∀ i, (f₀.comp (S.chart i)).Homotopy (f₁.comp (S.chart i)))
     (bank : Fin (n + 2) → X → C(I, Y))
@@ -179,7 +179,7 @@ theorem existsUnique_sew_movies [CompactSpace X] [T2Space X]
 
 /-- Physically concatenate two continuous movies in time. On every slab,
 its restriction is exactly the ordered concatenation of their independent
-local readings (F 263–266, X 1752–1760). -/
+local restrictions (F 263–266, X 1752–1760). -/
 theorem stack_movies (F : f₀.Homotopy f₁) (G : f₁.Homotopy f₂)
     (i : Fin (n + 1)) :
     (F.trans G).compContinuousMap (S.chart i) =
@@ -204,7 +204,7 @@ theorem positiveNormal_zero (p : Disk) (w : SolidTorus) :
   rw [← Movie.normalComplex.symm.map_zero, Movie.normalComplex.symm.injective.eq_iff, sub_eq_zero,
     true_and, Subtype.ext_iff]
 
-/-- A movie with the stationary positive normal reading on the placed words'
+/-- A movie with the stationary positive normal framing on the placed words'
 slabs is the positive identity cylinder at every point (X 1752–1760). -/
 theorem positiveNormal_unique (p : Disk) (N : I × SolidTorus → E2)
     (read : ∀ i t (s : S.interval i) z, N (t, S.chart i (s, z)) =

@@ -28,7 +28,7 @@ def rotationProjection (k : Type) [Field k] : gradedArcPoints k ⟶ gradingTorus
     (HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))
     (gradingTorus k) (gradingAction k) (fun {_ _} f a x => gradingAction_natural k f a x)
 
-/-- Read a rotation as the corresponding Laurent evaluation. -/
+/-- Map loop-rotation points to the corresponding Laurent characters. -/
 def torusPoints (k : Type) [Field k] :
     gradingTorus k ⟶ HopfAlgebra.pointsFunctor (R := k) (H := LaurentPolynomial k) where
   app A := GrpCat.ofHom (MultiplicativeGroup.pointsMulEquiv (R := k) (A := A)).symm.toMonoidHom
@@ -112,17 +112,18 @@ def GradedArcCoordinates.vacuumLiftMark (n q : ℤ) :
   (((B.forgetGrading.mapDerivedCategorySingleFunctor n).app (B.characterLine q)) ≪≫
     (singleFunctor _ n).mapIso (B.restrictCharacter q)).symm
 
-/-- For the canonical characters, the remaining rational input is generation
-by the restricted homogeneous maps. The second input places their geometric
-realizations at the prescribed bidegrees (X 4342–4353, 4923–4926). -/
+/-- For the canonical rotation-character lifts of the trivial arc comodule,
+combining additive generation of degree-`n` derived invariants with vanishing
+of the Hom spaces from the realized character lifts to the annular unit gives
+`VacuumLiftTests D n` (X 4342–4353, 4923–4929). -/
 theorem VacuumLiftTests.ofCharacters {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
     (n : ℤ)
     (generate : ∀ x : D.vacuumSections n, ∃ (weights : Finset ℤ)
       (f : ∀ q, (D.coordinates.vacuumLift n q).obj ⟶ D.defect),
       x = ∑ q ∈ weights, D.restrictLift n _ (D.coordinates.vacuumLiftMark n q) (f q))
-    (detect : ∀ q, Nonempty ((D.L.obj (D.coordinates.vacuumLift n q) ⟶
-      C.derivedRepresentable one) ↪ ↥((C.Hom one one).Hdeg (n - 2 * q) (2 * q)))) :
+    (vanish : ∀ q, Subsingleton (D.L.obj (D.coordinates.vacuumLift n q) ⟶
+      C.derivedRepresentable one)) :
     VacuumLiftTests D n :=
-  ⟨D.coordinates.vacuumLift n, D.coordinates.vacuumLiftMark n, detect, generate⟩
+  ⟨D.coordinates.vacuumLift n, D.coordinates.vacuumLiftMark n, vanish, generate⟩
 
 end ExoticS4.Annular

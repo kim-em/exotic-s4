@@ -134,8 +134,6 @@ structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoun
   complete : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'} {m n : Presentation ℓ ℓ' q},
     represents m S → represents n S' → S.Isotopic S' →
       Relation.EqvGen (fun m n => ∃ kind, move kind m n) m n
-  sound : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'} {m n : Presentation ℓ ℓ' q} {kind},
-    represents m S → represents n S' → move kind m n → S.Isotopic S'
 
 namespace SphericalMovieGeometry
 
@@ -152,10 +150,6 @@ def toSyntax (ℓ ℓ' : FramedLink) (q : ℤ) : Syntax (SphericalCobordism ℓ 
 /-- Relative completeness holds between readings at the same degree. -/
 theorem syntax_complete (q : ℤ) : (G.toSyntax ℓ ℓ' q).Complete SphericalCobordism.Isotopic :=
   fun _ _ _ _ => G.complete
-
-/-- Generating movie changes are sound in their actual geometric interpretation. -/
-theorem syntax_sound (q : ℤ) : (G.toSyntax ℓ ℓ' q).Sound SphericalCobordism.Isotopic :=
-  fun _ _ _ _ hm hn ⟨_, h⟩ => G.sound hm hn h
 
 end SphericalMovieGeometry
 

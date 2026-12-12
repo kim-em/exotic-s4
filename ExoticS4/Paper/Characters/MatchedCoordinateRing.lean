@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Characters.MatchedPoint
+module
+
+public import ExoticS4.Paper.Characters.MatchedPoint
 
 /-!
 # Coordinate ring of polygon-matched bar representations
@@ -10,6 +12,8 @@ relations impose multiplication, identity, determinant one and the five
 equalities obtained by eliminating the four polygon values from X l.1128–1133.
 The construction works over any commutative base, in particular `ℤ[1/2]`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedCoordinateRing
 
@@ -23,15 +27,17 @@ variable (B : BarGroups) (R : Type) [CommRing R]
 /-- Polynomial coordinates for the four entries of each word on each bar. -/
 abbrev PolynomialRing := MvPolynomial ((Σ i, B.H i) × Fin 2 × Fin 2) R
 
-private noncomputable def genericMatrix (i) (g : B.H i) : Mat (PolynomialRing B R) :=
+/-- The matrix of coordinate functions of a word on a bar. -/
+noncomputable def genericMatrix (i) (g : B.H i) : Mat (PolynomialRing B R) :=
   Matrix.of (fun a b => MvPolynomial.X (⟨i, g⟩, a, b))
 
-private noncomputable def traceSquare (i) (g : B.H i) : PolynomialRing B R :=
+/-- The squared trace of the coordinate matrix of a word. -/
+noncomputable def traceSquare (i) (g : B.H i) : PolynomialRing B R :=
   (genericMatrix B R i g).trace ^ 2
 
 /-- The defining equations, with one representative word for each polygon.
 The remaining five marked words give the five matching equations. -/
-private inductive Equation : PolynomialRing B R → PolynomialRing B R → Prop
+inductive Equation : PolynomialRing B R → PolynomialRing B R → Prop
   | one (i) (a b : Fin 2) :
     Equation (genericMatrix B R i 1 a b) ((1 : Mat (PolynomialRing B R)) a b)
   | mul (i) (g h : B.H i) (a b : Fin 2) :
@@ -52,10 +58,11 @@ abbrev CoordinateRing := PolynomialRing B R ⧸ equations B R
 
 local notation "q" => Ideal.Quotient.mk (equations B R)
 
-private theorem equation_eq {x y} (h : Equation B R x y) : q x = q y :=
+theorem equation_eq {x y} (h : Equation B R x y) : q x = q y :=
   (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mpr (Ideal.subset_span ⟨x, y, h, rfl⟩)
 
-private noncomputable def wordMatrix (i) (g : B.H i) : Mat (CoordinateRing B R) :=
+/-- The coordinate matrix of a word in the coordinate ring. -/
+noncomputable def wordMatrix (i) (g : B.H i) : Mat (CoordinateRing B R) :=
   (q).mapMatrix (genericMatrix B R i g)
 
 /-- The tautological representation of each of the three bar groups. -/
@@ -74,7 +81,7 @@ noncomputable def universal (i) : B.H i →* SL (CoordinateRing B R) where
     have he := (q).mapMatrix.map_mul (genericMatrix B R i g) (genericMatrix B R i h)
     exact (equation_eq B R (.mul i g h a b)).trans (congrFun (congrFun he a) b)
 
-private theorem map_traceSquare {S : Type} [CommRing S] (f : PolynomialRing B R →+* S)
+theorem map_traceSquare {S : Type} [CommRing S] (f : PolynomialRing B R →+* S)
     (i) (g : B.H i) :
     f (traceSquare B R i g) = (f.mapMatrix (genericMatrix B R i g)).trace ^ 2 := by
   rw [traceSquare, map_pow, AddMonoidHom.map_trace]

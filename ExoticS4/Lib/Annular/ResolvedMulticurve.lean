@@ -11,7 +11,7 @@ import Mathlib.Order.Preorder.Finite
 Take the open annulus to be the plane punctured at zero. Disjoint embedded
 circles have an innermost disk-removal order. The remaining circles surround
 the puncture and are pairwise parallel by annuli (X 1748–1751, 3931–3933;
-F 3944–3948). The charts are topological and retain the position of the puncture.
+F 3944–3948). The coordinate homeomorphisms are topological and retain the position of the puncture.
 -/
 
 public section
@@ -41,7 +41,7 @@ theorem nested_of_enclose {A B : Set ℂ} (hA : IsJordanCurve A) (hB : IsJordanC
     exact Or.inl (hull_inside_of_meets hA hB disj
       (hA.nonempty.imp fun _ hx => ⟨hx, sub (subset_filledHull hx)⟩))
 
-/-- An annular chart between two specified levels. Every chosen parametrization
+/-- An annular homeomorphism between two specified levels. Every chosen parametrization
 of its outer boundary extends across the region to the inner circle. -/
 def HasCoreCollar (outer inner : Set ℂ) : Prop :=
   inner ⊆ filledHull outer \ outer ∧
@@ -58,7 +58,7 @@ variable {ι : Type*} (C : ι → Set ℂ)
 
 /-- A finite removal certificate on the embedded components. A disk misses
 every component still present. At termination every component is a core in
-a puncture-preserving chart and every pair cobounds an annulus. -/
+a puncture-preserving homeomorphism and every pair cobounds an annulus. -/
 inductive MulticurveReduction : Finset ι → Prop where
   | cores (s : Finset ι)
       (charts : ∀ i ∈ s, ∃ e : ℂ ≃ₜ ℂ, e 0 = 0 ∧ e '' sphere 0 1 = C i)

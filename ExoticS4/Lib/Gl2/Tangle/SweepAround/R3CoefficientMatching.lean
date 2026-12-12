@@ -622,6 +622,14 @@ the inverse of the successor on fully cut arcs. -/
 noncomputable def matchingArc (w : Bool) (x : State) : Arc P k (Fin 3) :=
   ⟨(matchingWeb w x.resolution).next⁻¹⟩
 
+omit [CommRing k] [Algebra k R] [Invertible (2 : R)] in
+/-- The web of a matching as an object of the arc model. -/
+theorem matchingWeb_obj (w : Bool) (x : SweepResolution) (n : ℤ) :
+    MatchingModel.obj P (⟨(matchingWeb w x).next⁻¹⟩ : Arc P k (Fin 3)) n =
+      ⟨Fin 3, matchingWeb w x, n⟩ := by
+  simp only [MatchingModel.obj, MatchingModel.web, inv_inv]
+  rfl
+
 /-- The quantum shift on the matching summand, including the split circle. -/
 def matchingShift (p q r : Bool) (x : State) : ℤ :=
   degree ((p, q), r) x.resolution + x.shift.degree

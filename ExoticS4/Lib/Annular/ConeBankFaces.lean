@@ -6,9 +6,9 @@ public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 public import ExoticS4.Lib.Annular.PlanarStack
 
 /-!
-# A nonclosed bank letter with two spectators
+# A nonclosed boundary-face letter with two spectators
 
-In the disk chart of F 554–576 and 2587–2601 the inclusion of the shifted
+In the disk model of F 554–576 and 2587–2601 the inclusion of the shifted
 source into its cone is a graded foam matrix. Its bar boundary retains the
 off-diagonal block of the cone. Planar stacking tensors that block with parity on the left spectator
 and the identity on the right, even when both spectators have differentials.
@@ -79,7 +79,7 @@ def matrixPair {a b c : J} (l : (F a).X ⟶ (F b).X) (r : (F b).X ⟶ (F c).X) :
     (barTensor ((𝒟).coyoneda c) ((𝒟).yoneda a)).V :=
   (barPair ((𝒟).coyoneda c) ((𝒟).yoneda a) b).f (matrixIncl _ _ r ⊗ₜ[k] matrixIncl _ _ l)
 
-/-- The suspended matrix between closed open-bank ends has both matrix
+/-- The suspended matrix between closed boundary ends has both matrix
 stacks as its faces and the actual matrix commutator as its remaining
 letter (F 554–576, 2587–2601). -/
 theorem matrix_crossing_d {a b c d : J} (l : (F a).X ⟶ (F b).X)
@@ -155,7 +155,7 @@ local notation "P₂" => pairing (P := P) (k := k) (A := A) (B := B₁) (D := E)
 local notation "src" => (Sum.inr ConeExtension.shiftedSource : J ⊕ ConeExtension)
 local notation "cone" => (Sum.inr ConeExtension.cone : J ⊕ ConeExtension)
 
-/-- The concrete disk complex after stacking the cone chart with both
+/-- The concrete disk complex after stacking the cone presentation with both
 spectators, in the indicated order (F 554–576, 1283). -/
 def spectatorFamily (i : J ⊕ ConeExtension) : Cx (FoamCat P k (A ⊕ E)) :=
   (P₂).tensor ((P₁).tensor L (coneFamily K f i)) S

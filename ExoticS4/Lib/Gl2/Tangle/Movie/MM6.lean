@@ -14,8 +14,8 @@ three factors and the parallel R2 removes its first two. In the other
 reading the mixed R3 replaces its first three and the R2 removes its
 last two. In both readings the remaining factors are `2- 1-`.
 
-Each map below uses the displayed one-hole presentation. To compose maps
-across two cuts requires a chain cylinder comparing their two presentations.
+Each map below uses the displayed one-hole presentation. The chain isomorphisms
+comparing the presentations after R3 and before R2 are in `MM6Cuts`.
 -/
 
 @[expose] public noncomputable section

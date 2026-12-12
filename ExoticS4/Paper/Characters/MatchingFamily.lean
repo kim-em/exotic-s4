@@ -1,6 +1,9 @@
-import ExoticS4.Paper.Characters.MatchingQuartic
-import ExoticS4.Paper.Characters.QuarticJacobian
-import ExoticS4.Paper.Characters.MatchingSpreading
+module
+
+public import ExoticS4.Paper.Characters.MatchingQuartic
+import all TauCeti.FieldTheory.RatFunc.Transcendental
+public import ExoticS4.Paper.Characters.QuarticJacobian
+public import ExoticS4.Paper.Characters.MatchingSpreading
 
 /-!
 # The generic point of the matching surface
@@ -8,6 +11,8 @@ import ExoticS4.Paper.Characters.MatchingSpreading
 The polynomial independence test produces an embedding of the quartic function field
 into the parameter field of a family, as used at X 1262–1265 and 1308–1309.
 -/
+
+@[expose] public section
 
 open Polynomial TauCeti
 open scoped IntermediateField Matrix
@@ -196,7 +201,7 @@ theorem matching_covariant_coordinates {q Q h H' : k} {t u w : F}
   let j := invJ (algebraMap k F q) (algebraMap k F Q) (algebraMap k F h) (algebraMap k F H') t
   have hIf : algebraMap (RatFunc k) F f.invI = i := by
     rw [← BinaryQuartic.invI_comp, hmap]
-    rfl
+    exact quarticAt_invI ..
   have hJf : algebraMap (RatFunc k) F f.invJ = j := by
     rw [← BinaryQuartic.invJ_comp, hmap]
     exact quarticAt_invJ ..

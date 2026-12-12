@@ -1,0 +1,142 @@
+import ExoticS4.Paper.Manifold.SatelliteExteriorTorusCover
+import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
+
+/-!
+# The original torus slopes in the satellite van Kampen cover
+
+The contractible collar coordinate can be kept identically zero when
+representing a based overlap loop. In the actual satellite cover, that
+slice agrees pointwise with the attaching torus of the compact companion.
+-/
+
+open TauCeti Set Topology FundamentalGroup Multiplicative
+open scoped unitInterval Real
+
+noncomputable section
+
+namespace ExoticS4.KnotBar.Satellite
+
+private abbrev Torus := Circle × Circle
+
+private abbrev classOf {X : Type*} [TopologicalSpace X] {x : X} (q : Path x x) :
+    FundamentalGroup X x := FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)
+
+private theorem torusCurve_basis (m n : ℤ) :
+    torusFundamentalGroupMulEquiv (1,1) (classOf (torusCurve m n)) = (ofAdd m, ofAdd n) := by
+  rw [torusFundamentalGroupMulEquiv_fromPath]
+  apply Prod.ext <;> apply ofAdd.injective
+  · change Circle.degree ((torusCurve m n).map continuous_fst) = m
+    apply Circle.degree_eq_of_sub_eq _ (θ := fun t ↦ 2 * π * (m * (t : ℝ)))
+    · fun_prop
+    · intro t
+      rfl
+    · simp
+      ring
+  · change Circle.degree ((torusCurve m n).map continuous_snd) = n
+    apply Circle.degree_eq_of_sub_eq _ (θ := fun t ↦ 2 * π * (n * (t : ℝ)))
+    · fun_prop
+    · intro t
+      rfl
+    · simp
+      ring
+
+namespace TorusCover
+
+variable {X : Type} [TopologicalSpace X] (S : TorusCover X)
+
+private abbrev insertZero : C(Torus, Torus × ℝ) :=
+  (ContinuousMap.id Torus).prodMk (ContinuousMap.const Torus 0)
+
+/-- Include the marked central torus in the overlap of a satellite cover. -/
+abbrev zeroSlice : C(Torus, ↥((S.linkRegion : Set X) ∩ (S.companionRegion : Set X))) :=
+  S.collar.toContinuousMap.comp insertZero
+
+@[simp] theorem zeroSlice_apply (q : Torus) : S.zeroSlice q = S.collar (q,0) := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The basis of the overlap reads the original torus degrees on the zero slice. -/
+theorem basis_zeroSlice (q : Path ((1 : Circle), (1 : Circle)) (1,1)) :
+    S.basis (classOf (q.map S.zeroSlice.continuous)) =
+      torusFundamentalGroupMulEquiv (1,1) (classOf q) := by
+  let base₀ : Torus × ℝ := ((1,1),0)
+  have he : (FundamentalGroup.homeomorphMulEquiv S.collar base₀).symm
+      (classOf (q.map S.zeroSlice.continuous)) = classOf (q.map insertZero.continuous) := by
+    apply (FundamentalGroup.homeomorphMulEquiv S.collar base₀).injective
+    rw [MulEquiv.apply_symm_apply, FundamentalGroup.homeomorphMulEquiv_apply,
+      FundamentalGroup.mapOfEq_rfl, FundamentalGroup.map_fromPath]
+    rfl
+  change torusFundamentalGroupMulEquiv (1,1)
+    ((FundamentalGroup.prodMulEquiv (1,1) (0 : ℝ)
+      ((FundamentalGroup.homeomorphMulEquiv S.collar base₀).symm _)).1) = _
+  rw [he, FundamentalGroup.prodMulEquiv_apply, FundamentalGroup.map_fromPath]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The prescribed integral overlap class is represented by its marked torus curve at depth zero. -/
+theorem basis_symm_torusCurve (m n : ℤ) :
+    S.basis.symm (ofAdd m, ofAdd n) = classOf ((torusCurve m n).map S.zeroSlice.continuous) := by
+  apply S.basis.injective
+  rw [MulEquiv.apply_symm_apply, basis_zeroSlice, torusCurve_basis]
+
+end TorusCover
+
+namespace MarkedSatellite
+
+variable (p : ℕ) (hp : Odd p)
+
+private abbrev S := exteriorTorusCover p hp
+private abbrev e := exteriorTorusCoverCompanionEquiv p hp
+
+/-- The original common attaching point in the compact companion exterior. -/
+abbrev companionBoundaryBase : Companion p hp := companionBoundary p hp (1,1)
+
+theorem companionBoundaryBase_in_cover :
+    e p hp (companionBoundaryBase p hp) = (S p hp).companionBase := by
+  apply Subtype.ext
+  exact (exteriorTorusCover_collar_zero_companion p hp (1,1)).symm
+
+private theorem mapOfEq_bijective {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (e : ContinuousMap.HomotopyEquiv X Y) {x : X} {y : Y} (h : e x = y) :
+    Function.Bijective (FundamentalGroup.mapOfEq e.toFun h) := by
+  subst y
+  rw [FundamentalGroup.mapOfEq_rfl]
+  exact e.fundamentalGroup_map_bijective x
+
+/-- The actual inclusion of the compact companion induces the based group equivalence into
+the corresponding thickened region of the marked van Kampen cover. -/
+def companionCoverEquiv :
+    FundamentalGroup (Companion p hp) (companionBoundaryBase p hp) ≃*
+      FundamentalGroup (S p hp).companionRegion (S p hp).companionBase :=
+  MulEquiv.ofBijective _ (mapOfEq_bijective (e p hp) (companionBoundaryBase_in_cover p hp))
+
+/-- The based slope on the compact companion torus read in the common link coordinates. -/
+def companionBoundarySlope (m n : ℤ) : Path (companionBoundaryBase p hp) (companionBoundaryBase p hp) :=
+  (torusCurve m n).map (companionBoundary p hp).continuous
+
+private theorem mapOfEq_classOf {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : C(X,Y)) {x : X} {y : Y} (h : f x = y) (q : Path x x) :
+    FundamentalGroup.mapOfEq f h (classOf q) =
+      classOf ((q.map f.continuous).cast h.symm h.symm) := by
+  subst y
+  rw [FundamentalGroup.mapOfEq_rfl, FundamentalGroup.map_fromPath, Path.cast_rfl_rfl]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Every overlap slope maps to its original native compact companion boundary loop. -/
+theorem intoCompanion_basis_symm (m n : ℤ) :
+    (S p hp).intoCompanion ((S p hp).basis.symm (ofAdd m, ofAdd n)) =
+      companionCoverEquiv p hp (classOf (companionBoundarySlope p hp m n)) := by
+  rw [TorusCover.basis_symm_torusCurve]
+  change FundamentalGroup.map (ContinuousMap.inclusion inter_subset_right) (S p hp).overlapBase
+      (classOf ((torusCurve m n).map (S p hp).zeroSlice.continuous)) =
+    FundamentalGroup.mapOfEq (e p hp).toFun (companionBoundaryBase_in_cover p hp)
+      (classOf (companionBoundarySlope p hp m n))
+  rw [FundamentalGroup.map_fromPath, mapOfEq_classOf]
+  apply congrArg classOf
+  apply Path.ext
+  funext t
+  apply Subtype.ext
+  exact exteriorTorusCover_collar_zero_companion p hp (torusCurve m n t)
+
+end MarkedSatellite
+
+end ExoticS4.KnotBar.Satellite

@@ -27,14 +27,20 @@ def matchingDiagramEquiv (a b : Matching m) :
 variable {R k : Type} [CommRing R] [Invertible (2 : R)] [Field k] [Algebra k R]
   {P : Pigments R} (r : Matching m) (a b : Matching m)
 
+/-- The cycle-to-circle equivalence transported across `Matching.toArc_perm`. -/
+def cornerCircleEquiv :
+    Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)) ≃ Circle a b :=
+  (Equiv.cast (congrArg (fun p => Quotient (Perm.SameCycle.setoid p))
+    (Matching.toArc_perm a b P k r))).trans (Matching.cyclesEvenPermEquiv a b)
+
 /-- The basis labels of the reduced matching Hom, interpreted in the extended diagram space
 (Brundan–Stroppel I, (6.7)–(6.8), X 3984–3996). -/
 def cornerDiagramEquiv :
     Finset (Quotient (Perm.SameCycle.setoid
       ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm))) ≃
       ExtendedHomDiagram (cupWeight a) (cupWeight b) :=
-  ((Equiv.cast (congrArg (fun p => Quotient (Perm.SameCycle.setoid p))
-      (Matching.toArc_perm a b P k r))).trans (Matching.cyclesEvenPermEquiv a b)).finsetCongr |>.trans
+  (cornerCircleEquiv (P := P) (k := k) r a b).finsetCongr.trans
     ((closedDiagramEquiv a b).trans (matchingDiagramEquiv a b))
 
 /-- Reindex the genuine reduced matching Hom basis by the extended block's oriented diagrams.
@@ -56,6 +62,15 @@ morphism, now indexed by its oriented diagram. -/
   simp only [cornerBasis, Module.Basis.reindex_apply, Equiv.symm_apply_apply,
     Arc₀.dotted₀Basis, Module.Basis.mk_apply]
 
+@[simp] theorem cornerBasis_repr_apply_diagramEquiv (hT : Transcendental k P.teeVal)
+    (f : (Arc₀.reduce P k (Matching.Evens m)).obj (Matching.toArc P k r a) ⟶
+      (Arc₀.reduce P k (Matching.Evens m)).obj (Matching.toArc P k r b))
+    (S : Finset (Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)))) :
+    (cornerBasis r a b hT).repr f (cornerDiagramEquiv (P := P) (k := k) r a b S) =
+      (Arc₀.dotted₀Basis hT (Matching.toArc P k r a) (Matching.toArc P k r b)).repr f S := by
+  simp only [cornerBasis, Module.Basis.repr_reindex_apply, Equiv.symm_apply_apply]
+
 private theorem cast_homDiagram_weight {a b a' b' : CupDiagram m}
     (ha : a = a') (hb : b = b') (d : HomDiagram a b) :
     (Equiv.cast (congrArg₂ HomDiagram ha hb) d).val = d.val := by
@@ -63,15 +78,68 @@ private theorem cast_homDiagram_weight {a b a' b' : CupDiagram m}
   subst b'
   rfl
 
+private theorem cast_homDiagram_degree {a b a' b' : CupDiagram m}
+    (ha : a = a') (hb : b = b') (d : HomDiagram a b) :
+    (Equiv.cast (congrArg₂ HomDiagram ha hb) d).degree = d.degree := by
+  subst a'
+  subst b'
+  rfl
+
+@[simp] theorem matchingDiagramEquiv_weight (a b : Matching m)
+    (d : HomDiagram (.ofMatching a) (.ofMatching b)) :
+    (matchingDiagramEquiv a b d).val = d.val := by
+  unfold matchingDiagramEquiv
+  exact cast_homDiagram_weight (cups_cupWeight a).symm (cups_cupWeight b).symm d
+
+@[simp] theorem matchingDiagramEquiv_degree (a b : Matching m)
+    (d : HomDiagram (.ofMatching a) (.ofMatching b)) :
+    (matchingDiagramEquiv a b d).degree = d.degree := by
+  unfold matchingDiagramEquiv
+  exact cast_homDiagram_degree (cups_cupWeight a).symm (cups_cupWeight b).symm d
+
+private theorem cast_quotient_mk {O : Type*} {ρ τ : Perm O} (h : ρ = τ) (x : O) :
+    Equiv.cast (congrArg (fun p => Quotient (Perm.SameCycle.setoid p)) h) (Quotient.mk _ x) =
+      Quotient.mk _ x := by
+  subst h
+  rfl
+
+@[simp] theorem cornerCircleEquiv_mk (x : Matching.Evens m) :
+    cornerCircleEquiv (P := P) (k := k) r a b (Quotient.mk _ x) = circle a b x.val := by
+  unfold cornerCircleEquiv
+  simp only [Equiv.trans_apply, cast_quotient_mk (Matching.toArc_perm a b P k r) x]
+  rw [circle_eq_pairOrbit]
+  rfl
+
+theorem cornerDiagramEquiv_apply
+    (S : Finset (Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)))) :
+    cornerDiagramEquiv (P := P) (k := k) r a b S =
+      matchingDiagramEquiv a b
+        (orientCircles a b (S.map (cornerCircleEquiv (P := P) (k := k) r a b).toEmbedding)) := by
+  unfold cornerDiagramEquiv
+  simp only [Equiv.trans_apply, Equiv.finsetCongr_apply, closedDiagramEquiv_apply]
+
+theorem cornerDiagramEquiv_weight
+    (S : Finset (Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)))) :
+    (cornerDiagramEquiv (P := P) (k := k) r a b S).val =
+      (orientCircles a b (S.map (cornerCircleEquiv (P := P) (k := k) r a b).toEmbedding)).val := by
+  rw [cornerDiagramEquiv_apply, matchingDiagramEquiv_weight]
+
+theorem cornerDiagramEquiv_degree_eq
+    (S : Finset (Quotient (Perm.SameCycle.setoid
+      ((Matching.toArc P k r b).perm⁻¹ * (Matching.toArc P k r a).perm)))) :
+    (cornerDiagramEquiv (P := P) (k := k) r a b S).degree =
+      (orientCircles a b
+        (S.map (cornerCircleEquiv (P := P) (k := k) r a b).toEmbedding)).degree := by
+  rw [cornerDiagramEquiv_apply, matchingDiagramEquiv_degree]
+
 /-- The undotted matching generator has the weight that orients every circle
 anticlockwise (X 3984–3996). -/
 theorem cornerDiagramEquiv_empty_weight :
     ((cornerDiagramEquiv (P := P) (k := k) r a b) ∅).val =
       (orientCircles a b ∅).val := by
-  unfold cornerDiagramEquiv
-  simp only [Equiv.trans_apply, Equiv.finsetCongr_apply, Finset.map_empty, closedDiagramEquiv_apply]
-  unfold matchingDiagramEquiv
-  exact cast_homDiagram_weight (cups_cupWeight a).symm (cups_cupWeight b).symm _
+  simp only [cornerDiagramEquiv_weight, Finset.map_empty]
 
 open Classical in
 /-- The diagonal corner product agrees with surgery on the marked small circles.

@@ -136,10 +136,11 @@ def ambientTangentLift (f : C^∞⟮J, N; J, N⟯) :
 
 /-- F l.391–398. The Serre lifting argument on the geometric exterior. The two
 inputs are the interior isotopy section and continuity of tangent prolongation
-in the weak Whitney topology. Both are statements solely about ambient maps. -/
+on ambient diffeomorphisms in the weak Whitney topology. -/
 theorem serreFibration_inputs
     (hsec : HasSupportedBallSections n U.chamber disc ambient)
-    (hT : Continuous (ambientTangentLift (J := J) (N := N))) :
+    (hT : Continuous (fun f : Set.range (fun e : N ≃ₘ⟮J, J⟯ N => e.toContMDiffMap) =>
+      ambientTangentLift f.val)) :
     TopCat.serreFibrations (_root_.TopCat.ofHom
       (q.inputs (disc := disc) (ambient := ambient) source)) := by
   let projection := q.inputs (disc := disc) (ambient := ambient) source
@@ -149,8 +150,10 @@ theorem serreFibration_inputs
     let atOne : C(W, W × unitInterval) := ⟨fun z => (z, 1), continuous_id.prodMk continuous_const⟩
     let e := q.sectionProduct source b W (fun z => s z 1) hc
       (fun z x hx => hf z 1 x (fun h => hx (hL h)))
-      (hs.comp atOne.continuous) (hT.comp (hs.comp atOne.continuous))
-      (hsi.comp atOne.continuous) (hT.comp (hsi.comp atOne.continuous))
+      (hs.comp atOne.continuous)
+      (hT.comp ((hs.comp atOne.continuous).subtype_mk fun z => ⟨s z 1, rfl⟩))
+      (hsi.comp atOne.continuous)
+      (hT.comp ((hsi.comp atOne.continuous).subtype_mk fun z => ⟨(s z 1).symm, rfl⟩))
     exact ⟨W, hb, (isHurewiczFibration_fst _).comp_homeomorph e⟩
   choose W hb hlocal using localLift
   refine TopCat.mem_serreFibrations_iff_cube.mpr fun k f H hH => ?_

@@ -1,6 +1,9 @@
-import ExoticS4.Paper.Characters.FiniteTrace
-import ExoticS4.Paper.Characters.MatchedPoint
-import ExoticS4.Paper.Characters.MatchingTrace
+module
+
+public import ExoticS4.Paper.Characters.FiniteTrace
+public import ExoticS4.Paper.Characters.MatchedPoint
+public import ExoticS4.Paper.Characters.MatchingTrace
+import all TauCeti.FieldTheory.RatFunc.Specialization
 
 /-!
 # Rigidity of the matched external characters with fixed knot data
@@ -9,6 +12,8 @@ The two knot constituents have constant squared traces at this stage of the proo
 (X 1279–1291). The free-pair and handlebody traces are recovered and proved constant
 using the generic matching pin (X 1292–1313).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

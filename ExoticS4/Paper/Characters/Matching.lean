@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.Trace
-import ExoticS4.Certificate.Main
-import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+module
+
+public import ExoticS4.Paper.Characters.Trace
+public import ExoticS4.Certificate.Main
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 
 /-!
 # Matching the three bars (Section 3.3 of the paper, Proposition 3.2)
@@ -28,6 +30,8 @@ Khovanov homology" (lines 1118–1313).
 The passage from "`j` has degree 36" to non-uniruledness is not elementary; its exact form is
 stated in `ExoticS4.Paper.Characters.External`.
 -/
+
+@[expose] public section
 
 open Polynomial
 

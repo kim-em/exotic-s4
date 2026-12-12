@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Annular.MeridionalBankFaces
 # Placement on cyclic strings of generating disk arrows
 
 A geometric chain placement must respect the differential, including the two
-bank faces, on words of every length (F 549–576, X 1752–1765). Over a fixed
+boundary faces, on words of every length (F 549–576, X 1752–1765). Over a fixed
 disk, generators for its individual chain modules suffice for all these tests.
 The unrestricted closing coefficient and every suspended arrow are retained.
 -/
@@ -20,10 +20,10 @@ open DGCat Strict
 variable {k : Type} [CommRing k] {C : DGCat k}
 local notation "Δ" => Bimodule.diagonal C
 
-/-- Available geometric readings on the chains of each open Hom, including
+/-- Available geometric generators on the chains of each open Hom, including
 nonclosed arrows. Coverage is required only for one slot (F 549–576). -/
 structure DiskLetters (C : DGCat k) where
-  /-- Chain readings available for the arrow from the first web to the second (F 549–576). -/
+  /-- Chain generators available for the morphism from the first web to the second (F 549–576). -/
   letter : ∀ a b, Set (C.Hom a b).V
   span : ∀ a b, Submodule.span k (letter a b) = ⊤
 
@@ -36,7 +36,7 @@ inductive DiskLetters.Word (S : DiskLetters C) (a : C.Obj) : ℕ → C.Obj → T
 
 variable {S} {a b : C.Obj} {n : ℕ}
 
-/-- Read the string before reducing any identity slots (X 1752–1760). -/
+/-- Evaluate the string before reducing any identity slots (X 1752–1760). -/
 def DiskLetters.Word.raw : ∀ {n b}, S.Word a n b → (barT ((Δ).left a) n b).V
   | _, _, .coeff x => x.val
   | _, _, .cons f t => barGen C _ _ _ f.val t.raw
@@ -75,7 +75,7 @@ theorem DiskLetters.trace_ext (S : DiskLetters C) {f g : (Trace.complex Δ).V �
   exact LinearMap.ext ((Trace.normalize_surjective Δ).forall.mpr fun x => LinearMap.congr_fun h x)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Read actual raw cyclic placements and descend them through scalar identity
+/-- Evaluate raw cyclic placements and descend them through scalar identity
 slots. The resulting linear placement on normalized chains is unique already
 from its values on the geometric words (F 549–576, X 1752–1760). -/
 theorem DiskLetters.existsUnique_placement (S : DiskLetters C)
@@ -132,7 +132,7 @@ variable {R k : Type} [CommRing R] [Invertible (2 : R)] [CommRing k] [Algebra k 
 local notation "D" => matchingDisk hT r
 local notation "arc" => Matching.toArc P k r
 
-/-- In the actual matching disk, the individual letters can all be read
+/-- In the matching disk, the individual letters can all be represented
 from homogeneous foam representatives before reduction. Hence the word and
 stacking tests cover the full normalized matching chains in every length
 (F 1198–1211, X 1758–1765). -/

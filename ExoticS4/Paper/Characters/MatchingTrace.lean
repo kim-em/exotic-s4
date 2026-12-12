@@ -1,7 +1,10 @@
-import ExoticS4.Paper.Characters.External
-import ExoticS4.Paper.Characters.Matching
-import ExoticS4.Paper.Characters.RationalSpecialization
-import TauCeti.FieldTheory.RatFunc.Specialization
+module
+
+public import ExoticS4.Paper.Characters.External
+public import ExoticS4.Paper.Characters.Matching
+public import ExoticS4.Paper.Characters.RationalSpecialization
+public import TauCeti.FieldTheory.RatFunc.Specialization
+import all TauCeti.FieldTheory.RatFunc.Specialization
 
 /-!
 # Signed traces of a squared-trace family
@@ -12,6 +15,8 @@ bars (X 1292–1308). The recovered conic coordinates can then be used in the
 characteristic-zero rigidity theorem (X 1308–1309).
 -/
 
+@[expose] public section
+
 namespace ExoticS4.Characters
 
 open Polynomial TauCeti.RationalSpecialization
@@ -20,7 +25,7 @@ namespace RatFunc
 
 variable {L : Type*} [Field L]
 
-private theorem eval_ne_zero_of_dvd {s : L} {p q : L[X]} (h : p ∣ q) (hq : q.eval s ≠ 0) :
+theorem eval_ne_zero_of_dvd {s : L} {p q : L[X]} (h : p ∣ q) (hq : q.eval s ≠ 0) :
     p.eval s ≠ 0 := fun hp ↦ hq (Polynomial.eval_eq_zero_of_dvd_of_eval_eq_zero h hp)
 
 /-- Constants as functions regular at the pin. -/
@@ -122,7 +127,7 @@ local notation "ev" => regularEval s
 local notation "κ" => RatFunc.constAt s
 
 omit [CharZero L] in
-private theorem recover_factor {m a b : A} (hb : ev b ≠ 0) (hm : m ^ 2 = a * b ^ 2) :
+theorem recover_factor {m a b : A} (hb : ev b ≠ 0) (hm : m ^ 2 = a * b ^ 2) :
     ∃ f : A, f * b = m ∧ f ^ 2 = a := by
   let u := RatFunc.unitAt b hb
   let f : A := m * ↑u⁻¹
@@ -133,7 +138,7 @@ private theorem recover_factor {m a b : A} (hb : ev b ≠ 0) (hm : m ^ 2 = a * b
   refine ⟨f, hf, mul_right_cancel₀ (pow_ne_zero 2 hb₀) ?_⟩
   rw [← mul_pow, hf, hm]
 
-private theorem eq_of_sq_eq_of_specialize {a b : A} (h : a ^ 2 = b ^ 2)
+theorem eq_of_sq_eq_of_specialize {a b : A} (h : a ^ 2 = b ^ 2)
     (he : ev a = ev b) (hb : ev b ≠ 0) : a = b := by
   have hf : (a - b) * (a + b) = 0 := by linear_combination h
   rcases mul_eq_zero.mp hf with h₁ | h₂
@@ -235,7 +240,7 @@ section ConicChart
 
 variable {K : Type*} [Field K]
 
-private theorem M_det_unit {q : K} (hq : q ≠ 0) (hq₁ : q ^ 2 ≠ 1) : IsUnit (M q).det := by
+theorem M_det_unit {q : K} (hq : q ≠ 0) (hq₁ : q ^ 2 ≠ 1) : IsUnit (M q).det := by
   apply isUnit_iff_ne_zero.mpr
   intro he
   apply hq₁
@@ -243,7 +248,7 @@ private theorem M_det_unit {q : K} (hq : q ≠ 0) (hq₁ : q ^ 2 ≠ 1) : IsUnit
   field_simp at hd
   linear_combination hd
 
-private theorem M_inv_mulVec_cancel {q : K} (hq : q ≠ 0) (hq₁ : q ^ 2 ≠ 1) (v : Fin 2 → K) :
+theorem M_inv_mulVec_cancel {q : K} (hq : q ≠ 0) (hq₁ : q ^ 2 ≠ 1) (v : Fin 2 → K) :
     (M q)⁻¹ *ᵥ (M q *ᵥ v) = v := by rw [Matrix.mulVec_mulVec,
       Matrix.nonsing_inv_mul _ (M_det_unit hq hq₁), Matrix.one_mulVec]
 

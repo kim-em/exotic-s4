@@ -13,7 +13,7 @@ different physical positions. The quotient of the two chart changes identifies
 these positions, including every value of the integral lift.
 
 This calculation concerns continuous chart motions. A smooth framed movie with
-independent diagram readings on its two boundaries is further data.
+independent diagram presentations on its two boundaries is further data.
 -/
 
 @[expose] public noncomputable section
@@ -110,7 +110,7 @@ theorem straighten_zero (z : I × W) : straighten A B 0 z = z :=
     ((movingFrame A B).comp (ContinuousMap.coev I I 0)) (s := z.1)
     (congrArg (frame A B) ((slide _ _).apply_zero _).symm) z.2
 
-/-- At the end the two transported physical readings agree on the original
+/-- At the end the two transported framings agree on the original
 marked exterior, including the wires (F 820–825, 1541–1543). -/
 theorem straighten_one_draw (L : LiftedGerm T (I × W)) :
     (draw ((frame A B).comp (boundaryRoute true).toContinuousMap) L).pullback

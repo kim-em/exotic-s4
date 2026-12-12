@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.MatchingQuartic
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import ExoticS4.Paper.Characters.WeierstrassDegree
+module
+
+public import ExoticS4.Paper.Characters.MatchingQuartic
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import ExoticS4.Paper.Characters.WeierstrassDegree
 
 /-!
 # Laurent bounds for the matching invariants
@@ -9,6 +11,8 @@ Clearing the powers of the base coordinate in the conic formulas gives the bound
 polynomial representatives in X 1221–1233. This calculation uses the matrix entries
 directly and applies to every parameter tuple in the degree hypothesis.
 -/
+
+@[expose] public section
 
 open Polynomial
 open scoped Matrix
@@ -19,16 +23,21 @@ open ExoticS4.Certificate hiding X
 
 variable {k : Type*} [Field k]
 
-private noncomputable def conicNumerator (q h : k) (i : Fin 2) : k[X] :=
+/-- The numerator of the conic coordinate `i` after clearing the pole at `T = 0`
+(X 1229–1233). -/
+noncomputable def conicNumerator (q h : k) (i : Fin 2) : k[X] :=
   C (![x₀ q h, y₀ q h] i) * X + C ((M q)⁻¹ i 0) * X ^ 2 + C ((M q)⁻¹ i 1 * b q h)
 
-private noncomputable def conicANumerator (q h : k) : k[X] :=
+/-- The cleared numerator of `x² - 4` on the first conic (X 1229–1233). -/
+noncomputable def conicANumerator (q h : k) : k[X] :=
   conicNumerator q h 0 ^ 2 - 4 * X ^ 2
 
-private noncomputable def conicBNumerator (q Q h H' : k) : k[X] :=
+/-- The cleared numerator of the second conic factor (X 1229–1233). -/
+noncomputable def conicBNumerator (q Q h H' : k) : k[X] :=
   C H'⁻¹ * (conicNumerator q h 1 - 2 * X) - C (tr Q ^ 2 - 4) * X
 
-private noncomputable def middleNumerator (q Q h H' : k) : k[X] :=
+/-- The cleared numerator of the middle coefficient of the quartic (X 1229–1233). -/
+noncomputable def middleNumerator (q Q h H' : k) : k[X] :=
   C (2 * α Q * β Q) * conicANumerator q h * conicBNumerator q Q h H' -
     4 * X * conicANumerator q h - 8 * X ^ 3
 
@@ -48,25 +57,25 @@ noncomputable def matchingJ (q Q h H' : k) : k[X] :=
     X ^ 5 * (C (144 * γ Q * ε Q) * c * b -
       C (432 * (α Q ^ 2 * ε Q ^ 2 + β Q ^ 2 * γ Q ^ 2)) * a * b ^ 2) - 2 * c ^ 3
 
-private theorem conicNumerator_degree (q h : k) (i : Fin 2) :
+theorem conicNumerator_degree (q h : k) (i : Fin 2) :
     (conicNumerator q h i).natDegree ≤ 2 := by
   unfold conicNumerator
   compute_degree
 
-private theorem conicANumerator_degree (q h : k) : (conicANumerator q h).natDegree ≤ 4 := by
+theorem conicANumerator_degree (q h : k) : (conicANumerator q h).natDegree ≤ 4 := by
   unfold conicANumerator
   compute_degree
   have := conicNumerator_degree q h 0
   omega
 
-private theorem conicBNumerator_degree (q Q h H' : k) :
+theorem conicBNumerator_degree (q Q h H' : k) :
     (conicBNumerator q Q h H').natDegree ≤ 2 := by
   unfold conicBNumerator
   compute_degree
   have := conicNumerator_degree q h 1
   omega
 
-private theorem middleNumerator_degree (q Q h H' : k) :
+theorem middleNumerator_degree (q Q h H' : k) :
     (middleNumerator q Q h H').natDegree ≤ 6 := by
   unfold middleNumerator
   compute_degree
@@ -96,7 +105,7 @@ theorem matchingJ_natDegree_le (q Q h H' : k) : (matchingJ q Q h H').natDegree �
 
 variable {F : Type*} [Field F] (φ : k →+* F)
 
-private theorem eval_conicNumerator (q h : k) {t : F} (ht : t ≠ 0) (i : Fin 2) :
+theorem eval_conicNumerator (q h : k) {t : F} (ht : t ≠ 0) (i : Fin 2) :
     (conicNumerator q h i).eval₂ φ t = t * xy (φ q) (φ h) t i := by
   simp only [conicNumerator, eval₂_add, eval₂_mul, eval₂_C, eval₂_X, eval₂_pow,
     xy, Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, map_mul, map_inv_matrix_entry]
@@ -110,13 +119,13 @@ private theorem eval_conicNumerator (q h : k) {t : F} (ht : t ≠ 0) (i : Fin 2)
   field_simp [ht]
   ring
 
-private theorem eval_conicANumerator (q h : k) {t : F} (ht : t ≠ 0) :
+theorem eval_conicANumerator (q h : k) {t : F} (ht : t ≠ 0) :
     (conicANumerator q h).eval₂ φ t = t ^ 2 * A (φ q) (φ h) t := by
   simp only [conicANumerator, eval₂_sub, eval₂_mul, eval₂_pow, eval₂_X, eval₂_ofNat,
     eval_conicNumerator φ q h ht, A, x]
   ring
 
-private theorem eval_conicBNumerator (q Q h H' : k) {t : F} (ht : t ≠ 0) :
+theorem eval_conicBNumerator (q Q h H' : k) {t : F} (ht : t ≠ 0) :
     (conicBNumerator q Q h H').eval₂ φ t = t * B (φ q) (φ Q) (φ h) (φ H') t := by
   simp only [conicBNumerator, eval₂_sub, eval₂_mul, eval₂_C, eval₂_X, eval₂_ofNat,
     eval_conicNumerator φ q h ht, B, y, map_sub, map_inv₀, map_ofNat]

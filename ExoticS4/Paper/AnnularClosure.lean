@@ -31,11 +31,11 @@ gluing theory and its annular comparison together (F 237–266). -/
 theorem exists_annularComparison (k : Type) [Field k] [CharZero k] [IsAlgClosed k]
     (_signed : AdmitsSignedDiskComparison k) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
-  suffices h : ∃ p : AnnularComparisonPlacement.{0, 1} k,
-      p.defect.HasRotationCycles 2 ∧ p.ReadsCharacters 2 by
-    obtain ⟨p, cycles, read⟩ := h
-    exact p.exists_comparison cycles read
-  -- Common marked placement, restricted cycle representatives and the two radial chart readings.
+  suffices h : ∃ p : AnnularComparisonPlacement.{0, 1} k, p.CharacterLiftsVanish 2 by
+    obtain ⟨p, vanish⟩ := h
+    exact p.exists_comparison vanish
+  -- Geometric annular comparison data and vanishing of Hom from realized
+  -- degree-two rotation-character lifts to the annular unit (X 4923–4929).
   sorry
 
 /-- The standalone annular existence assertion follows by forgetting the disk cut of

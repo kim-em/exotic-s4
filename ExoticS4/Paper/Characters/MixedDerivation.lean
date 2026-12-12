@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.MatchingSpreading
-import Mathlib.Algebra.Polynomial.Reverse
-import TauCeti.RingTheory.Valuation.ToAdditive
+module
+
+public import ExoticS4.Paper.Characters.MatchingSpreading
+public import Mathlib.Algebra.Polynomial.Reverse
+public import TauCeti.RingTheory.Valuation.ToAdditive
 
 /-!
 # Orders of mixed derivations
@@ -9,6 +11,8 @@ The alternating product of two derivations preserving a valuation ring loses at 
 one order from the product of the arguments. This provides the local ramification
 factor for the two-form in X 1257–1265.
 -/
+
+@[expose] public section
 
 open TauCeti Polynomial
 

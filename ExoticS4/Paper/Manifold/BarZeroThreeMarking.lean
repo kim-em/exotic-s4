@@ -50,7 +50,8 @@ def barZeroThreePantsSwap : pants ≃ₜ pants where
 @[simp] theorem barZeroThreePantsSwap_apply (z : pants) :
     (barZeroThreePantsSwap z : ℂ) = z.val / (z.val - 1) := rfl
 
-private theorem pantsSwap_smooth : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ barZeroThreePantsSwap := by
+/-- The holomorphic cusp involution is smooth on the pants. -/
+theorem barZeroThreePantsSwap_smooth : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ barZeroThreePantsSwap := by
   have hc : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z : pants ↦ (z : ℂ) / ((z : ℂ) - 1)) :=
     (show ContDiffOn ℝ ∞ (fun z : ℂ ↦ z / (z - 1)) PantsShear.pants from
       by
@@ -100,7 +101,7 @@ private def swapParameters : Parameters ≃ₜ Parameters :=
   (Homeomorph.refl Domain).sumCongr barZeroThreeDomainSwap
 
 private theorem swapDomain_smooth : ContMDiff model model ∞ barZeroThreeDomainSwap :=
-  contMDiff_fst.prodMk ((pantsSwap_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
+  contMDiff_fst.prodMk ((barZeroThreePantsSwap_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
     (contMDiff_snd.comp contMDiff_snd))
 
 private theorem swapParameters_smooth : ContMDiff model model ∞ swapParameters :=

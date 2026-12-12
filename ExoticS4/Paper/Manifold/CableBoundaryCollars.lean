@@ -306,7 +306,8 @@ private theorem norm_polarPoint (c : ℂ) {lo hi : ℝ} (hlo : 0 ≤ lo)
     ‖c + (p.2.val : ℂ) * (p.1 : ℂ) - c‖ = p.2.val := by
   simp [Real.norm_of_nonneg (hlo.trans p.2.property.1.le)]
 
-private def orbitAnnulusPolar (c : ℂ) {lo hi : ℝ} (hlo : 0 ≤ lo) :
+/-- Polar phase and radius on a complex annulus about a marked orbit centre. -/
+def orbitAnnulusPolar (c : ℂ) {lo hi : ℝ} (hlo : 0 ≤ lo) :
     {w : ℂ // lo < ‖w - c‖ ∧ ‖w - c‖ < hi} ≃ₜ Circle × Ioo lo hi where
   toFun w :=
     (PantsShear.circlePhase (w.val - c) (norm_pos_iff.mp (hlo.trans_lt w.property.1)),
