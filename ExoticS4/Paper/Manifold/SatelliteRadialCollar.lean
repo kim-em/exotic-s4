@@ -4,6 +4,7 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothRadialModel
 /-!
 # Scalar radial profile versus the actual end-pants radii
 
+For the satellite end-pants halves (X, lines 652–656 and 864–883),
 `EndPantsAnnuli.outerRadius b w = 1 / max (1/D) c` where `D = diskRadius b w` is the
 radius-two rim distance and `c = chordSlope b w` is the signed real-part slope.  Hence the
 scalar profile `radial χ (1/D) c` of `SmoothRadialModel` (slopes `A = 1/D`, `B = c`)
@@ -125,7 +126,7 @@ theorem norm_ray_le_two (b : Bool) (w : Circle) {r : ℝ} (hr : 0 ≤ r)
     nlinarith [norm_nonneg (ray true w r)]
 
 /-- Half-plane membership on the sector. -/
-theorem inHalf_ray (b : Bool) (w : Circle) {r : ℝ} (_hr : 0 ≤ r)
+theorem inHalf_ray (b : Bool) (w : Circle) {r : ℝ}
     (h : r * chord b w ≤ 1) : inHalf b (ray b w r) := by
   cases b <;> simp [chord, inHalf, ray, center] at h ⊢ <;> linarith
 
@@ -135,7 +136,7 @@ theorem sector_contained (b : Bool) (w : Circle) {r : ℝ} (hr : 0 ≤ r)
     (h : r ≤ outerRadius b w) : ‖ray b w r‖ ≤ 2 ∧ inHalf b (ray b w r) := by
   have hm := lt_of_lt_of_le (rimInv_pos b w) (le_max_left (1 / rimRadius b w) (chord b w))
   rw [outerRadius_eq, le_div_iff₀ hm, mul_max_of_nonneg _ _ hr, max_le_iff] at h
-  refine ⟨norm_ray_le_two b w hr ?_, inHalf_ray b w hr (by linarith [h.2])⟩
+  refine ⟨norm_ray_le_two b w hr ?_, inHalf_ray b w (by linarith [h.2])⟩
   have hd : 0 < rimRadius b w := by linarith [one_le_rimRadius b w]
   have := h.1
   rwa [← mul_div_assoc, mul_one, div_le_iff₀ hd, one_mul] at this

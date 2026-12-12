@@ -10,7 +10,8 @@ import Mathlib.Tactic.Ring
 /-!
 # A smoothed radial profile for the end-pants annulus
 
-Scalar model.  For real slopes `A, B` the smoothed maximum
+Scalar model for smoothing the radial coordinate of the satellite end-pants halves
+(X, lines 652–656 and 864–883).  For real slopes `A, B` the smoothed maximum
 `softmax δ A B = (A + B + √((A-B)² + δ²)) / 2` is smooth for `δ > 0`, lies between
 `max A B` and `max A B + δ/2`, and is nondecreasing in `δ`.  The radial profile
 `radial χ A B t = 1/4 + t/8 + χ t * (1 / softmax (1-t) A B - 3/8)`
@@ -24,7 +25,7 @@ strictly, so slopes equal to `2` are interior to the admissible range.
 Besides monotonicity, positivity and the endpoint values, the derivative in `t` is shown to be
 at least `1/8` on `(0,1)` for a `C¹` cutoff, and a concrete smooth cutoff built from
 `Real.smoothTransition` is given.  Smoothness
-in `(w, t)` holds for `t < 1` (where `δ = 1 - t > 0`); at `t = 1` and `A = B` the
+in `(A, B, t)` holds for `t < 1` (where `δ = 1 - t > 0`); at `t = 1` and `A = B` the
 profile is still conical, so no global smoothness is claimed.
 
 For a continuous cutoff the profile is a homeomorphism `[0,1] ≃ₜ [1/4, 1/max A B]`
