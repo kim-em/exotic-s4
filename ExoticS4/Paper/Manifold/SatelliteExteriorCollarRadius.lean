@@ -1,11 +1,14 @@
 import ExoticS4.Paper.Manifold.SatellitePhysicalPolarCollar
 
 /-!
-# Calibrating the signed exterior collar by its physical logarithmic depth
+# Parametrizing the signed exterior collar by its logarithmic radius
 
 The radius of the uncollapsed sector gives a signed depth affine in its
 distance from the slit. The logarithmic and ordinary reciprocal radii enter
-the two polar parametrizations separately (X l.652–656, 864–883).
+the two polar parametrizations separately. This computes coordinates for the
+three-annulus marking in X (2.2), lines 652–656, and the knot-bar exterior in
+X §2.4, (2.6), lines 864–883. Smooth compatibility with the compact-bar atlas
+remains a separate comparison.
 -/
 
 open Filter Metric Set Topology NormedSpace
@@ -17,12 +20,12 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open DrilledTube CornerRounding SectorCollapse
 
-open private magnitude_lo magnitude_strict
+open private magnitude magnitude_cont magnitude_lo magnitude_strict
   from ExoticS4.Paper.Manifold.SatelliteSectorRadialInverse
 
 /-- The collapsed logarithmic radius as a real function of the physical
 direction and radius (X l.652–656, 864–883). -/
-def collapsedLogRadius (v : SectorRim) (r : ℝ) : ℝ := r * weight (r • v.val)
+abbrev collapsedLogRadius (v : SectorRim) (r : ℝ) : ℝ := magnitude v r
 
 @[simp]
 theorem collapsedLogRadius_one (v : SectorRim) : collapsedLogRadius v 1 = 0 :=
@@ -36,8 +39,7 @@ theorem collapsedLogRadius_strictMonoOn (v : SectorRim) :
 
 private theorem collapsedLogRadius_continuous :
     Continuous (fun q : SectorRim × ℝ ↦ collapsedLogRadius q.1 q.2) :=
-  continuous_snd.mul (weight_smooth.continuous.comp
-    (continuous_snd.smul (continuous_subtypeVal.comp continuous_fst)))
+  magnitude_cont
 
 private theorem collapsedLogRadius_pos (v : SectorRim) (r : SectorDepth) (hr : 1 < r.val) :
     0 < collapsedLogRadius v r.val := by
@@ -157,8 +159,9 @@ theorem continuousOn_collapsedLogLevel (b : Bool) :
 theorem collapsedLogLevel_one (b : Bool) (v : SectorRim) : collapsedLogLevel b v 1 = 0 := by
   cases b <;> simp [collapsedLogLevel, signedLevel, inversePolarRadius]
 
-/-- The signed logarithmic input increases with the radius on the positive
-bank and decreases with the radius on the negative bank, including the cuff
+/-- Given `R ≤ 6/5` and collapsed radii below `2/3` on `[1, R]`, the signed
+logarithmic input increases with the radius on the positive side and decreases
+with the radius on the negative side, including the cuff
 (X l.652–656, 864–883). -/
 theorem collapsedLogLevel_strict_mono (v : SectorRim) {R : ℝ} (hR : R ≤ 6 / 5)
     (hsmall : ∀ r ∈ Icc 1 R, collapsedLogRadius v r < 2 / 3) :
@@ -175,8 +178,8 @@ polar-radius law is interpreted in logarithmic coordinates (X l.652–656, 864�
 def sectorLift (v : SectorRim) (t : ℝ) : SectorRim × SectorDepth :=
   sectorRadialHomeomorph.symm (v,⟨rad t,rad_nonneg t,(rad_lt t).le.trans (by norm_num)⟩)
 
-/-- The signed collapsed logarithmic level has exactly the original direction
-and radius under the sector radial inverse (X l.652–656, 864–883). -/
+/-- Given a collapsed logarithmic radius below `2/3`, the signed level has
+exactly the original direction and radius under the sector radial inverse (X l.652–656, 864–883). -/
 theorem sectorLift_collapsedLogLevel (b : Bool) (v : SectorRim) (r : SectorDepth)
     (hr : collapsedLogRadius v r.val < 2 / 3) :
     sectorLift v (collapsedLogLevel b v r.val) = (v,r) := by
@@ -187,28 +190,28 @@ theorem sectorLift_collapsedLogLevel (b : Bool) (v : SectorRim) (r : SectorDepth
   rw [sectorRadialHomeomorph_apply]
   exact rad_signed_inverse b (sectorRadialHomeomorph (v,r)).2.property.1 hr
 
-/-- The signed native depth corresponding to the radius before collapse is
+/-- The signed radial depth corresponding to the radius before collapse is
 affine in the radius, with zero at the physical slit (X l.652–656, 864–883). -/
-def nativeSectorDepth (b : Bool) (r : SectorDepth) : SignedSectorDepth :=
+def signedRadialDepth (b : Bool) (r : SectorDepth) : SignedSectorDepth :=
   ⟨signedLevel b (r.val - 1), by
     have h₀ := r.property.1
     have h₁ := r.property.2
     cases b <;> simp only [signedLevel, Bool.false_eq_true, ite_false, ite_true] <;>
       exact ⟨by linarith, by linarith⟩⟩
 
-/-- The signed native depth, expressed directly in the physical radius
+/-- The signed radial depth, expressed directly in the physical radius
 (X l.652–656, 864–883). -/
-theorem nativeSectorDepth_val (b : Bool) (r : SectorDepth) :
-    (nativeSectorDepth b r).val = if b then r.val - 1 else 1 - r.val := by
-  cases b <;> simp [nativeSectorDepth, signedLevel, neg_sub]
+theorem signedRadialDepth_val (b : Bool) (r : SectorDepth) :
+    (signedRadialDepth b r).val = if b then r.val - 1 else 1 - r.val := by
+  cases b <;> simp [signedRadialDepth, signedLevel, neg_sub]
 
-/-- Reading back the signed native depth gives exactly the affine function
-of the original radius (X l.652–656, 864–883). -/
-theorem nativeSectorDepth_sectorLift (b : Bool) (v : SectorRim) (r : SectorDepth)
+/-- Given a collapsed logarithmic radius below `2/3`, computing the signed
+radial depth gives exactly the affine function of the original radius (X l.652–656, 864–883). -/
+theorem signedRadialDepth_sectorLift (b : Bool) (v : SectorRim) (r : SectorDepth)
     (hr : collapsedLogRadius v r.val < 2 / 3) :
-    (nativeSectorDepth b (sectorLift v (collapsedLogLevel b v r.val)).2).val =
+    (signedRadialDepth b (sectorLift v (collapsedLogLevel b v r.val)).2).val =
       if b then r.val - 1 else 1 - r.val := by
-  rw [sectorLift_collapsedLogLevel b v r hr, nativeSectorDepth_val]
+  rw [sectorLift_collapsedLogLevel b v r hr, signedRadialDepth_val]
 
 
 private theorem norm_collapsedLogRay (v : SectorRim) (r : SectorDepth) :
@@ -248,7 +251,7 @@ private theorem abs_mul_sectorReciprocalPhase (v : SectorRim) (r : SectorDepth) 
 
 /-- The input of the ordinary physical polar collar. Its radius is the norm
 of the reciprocal planar coordinate obtained from the logarithmic ray; the
-positive bank uses the inverse phase (X l.652–656, 864–883). -/
+positive side uses the inverse phase (X l.652–656, 864–883). -/
 def sectorPolarInput (b : Bool) (v : SectorRim) (r : SectorDepth) : Circle × ℝ :=
   (if b then (sectorReciprocalPhase v r)⁻¹ else sectorReciprocalPhase v r,
     signedLevel b (inversePolarRadius ‖sectorReciprocal v r.val‖))
@@ -260,8 +263,9 @@ open private polarBand polarBand_zero zeroPolar
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
-/-- The ordinary physical collar at the converted input places the exact
-native logarithmic sector point, including the zero section
+/-- Given an ordinary reciprocal radius below `2/3`, the physical collar at
+the converted input places the exact logarithmic sector point, including
+the zero section
 (X l.652–656, 864–883). -/
 theorem polarCollar_sectorPolarInput (s : I) (b : Bool) (v : SectorRim) (r : SectorDepth)
     (hsmall : ‖sectorReciprocal v r.val‖ < 2 / 3) :
@@ -332,14 +336,16 @@ theorem polarCollar_sectorPolarInput (s : I) (b : Bool) (v : SectorRim) (r : Sec
     rw [hrad', hangle, hphase, ← heq, inv_inv]
     exact C.left_inv hread.1
 
-/-- On a uniformly small closed band, the ordinary polar inputs vary
-continuously jointly in physical direction and radius through the cuff
+/-- Given ordinary reciprocal radii below `2/3` on the closed band of radii
+at most `R`, the polar inputs vary continuously jointly in direction and
+radius through the cuff
 (X l.652–656, 864–883). -/
-theorem continuousOn_sectorPolarInput (s : I) (b : Bool) {R : ℝ}
+theorem continuousOn_sectorPolarInput (b : Bool) {R : ℝ}
     (hsmall : ∀ (v : SectorRim) (r : SectorDepth), r.val ≤ R →
       ‖sectorReciprocal v r.val‖ < 2 / 3) :
     ContinuousOn (fun a : SectorRim × SectorDepth ↦ sectorPolarInput b a.1 a.2)
       {a | a.2.val ≤ R} := by
+  let s : I := 0
   let p : ℕ := 1
   let hp : Odd p := by simp [p]
   let n : ℤ := 0
@@ -361,54 +367,55 @@ theorem continuousOn_sectorPolarInput (s : I) (b : Bool) {R : ℝ}
   change sectorPolarInput b x.1 x.2 = C.symm (f x)
   rw [← he x hx, C.left_inv (hc x)]
 
-/-- The native direction of each bank from the common signed sector direction
+/-- The direction of each side from the common signed sector direction
 (X l.652–656, 864–883). -/
-def bankDirection (b : Bool) (v : SectorRim) : SectorRim :=
+def signedSectorDirection (b : Bool) (v : SectorRim) : SectorRim :=
   if b then reflectSector v else v
 
 open private radius from ExoticS4.Paper.Manifold.SatelliteSectorSignedBand
 
-/-- The native signed band at the affine depth uses the original radius and
-the bank's reflected direction on the positive side (X l.652–656, 864–883). -/
-theorem signedSectorBand_nativeSectorDepth (b : Bool) (v : SectorRim) (r : SectorDepth) :
-    signedSectorBand p hp n (v,nativeSectorDepth b r) =
-      closedSectorBand p hp n b (bankDirection b v,r) := by
+/-- The signed band at the affine depth uses the original radius and
+the side's reflected direction on the positive side (X l.652–656, 864–883). -/
+theorem signedSectorBand_signedRadialDepth (b : Bool) (v : SectorRim) (r : SectorDepth) :
+    signedSectorBand p hp n (v,signedRadialDepth b r) =
+      closedSectorBand p hp n b (signedSectorDirection b v,r) := by
   have hn : (0 : ℝ) ≤ r.val - 1 := sub_nonneg.mpr r.property.1
-  have hr : radius (nativeSectorDepth b r) = r := by
+  have hr : radius (signedRadialDepth b r) = r := by
     apply Subtype.ext
     change 1 + |signedLevel b (r.val - 1)| = r.val
     rw [abs_signedLevel b hn]
     ring
-  change (if (nativeSectorDepth b r).val ≤ 0 then
-    closedSectorBand p hp n false (v,radius (nativeSectorDepth b r))
-    else closedSectorBand p hp n true (reflectSector v,radius (nativeSectorDepth b r))) = _
+  change (if (signedRadialDepth b r).val ≤ 0 then
+    closedSectorBand p hp n false (v,radius (signedRadialDepth b r))
+    else closedSectorBand p hp n true (reflectSector v,radius (signedRadialDepth b r))) = _
   rw [hr]
   cases b
-  · have h : (nativeSectorDepth false r).val ≤ 0 := by
+  · have h : (signedRadialDepth false r).val ≤ 0 := by
       change -(r.val - 1) ≤ 0
       linarith
     rw [ite_eq_left h]
     rfl
   · rcases r.property.1.eq_or_lt with he | hrgt
     · have h1 : r = ⟨1,by norm_num⟩ := Subtype.ext he.symm
-      have h : (nativeSectorDepth true r).val ≤ 0 := by
+      have h : (signedRadialDepth true r).val ≤ 0 := by
         change r.val - 1 ≤ 0
         linarith
       rw [ite_eq_left h, h1]
       exact (sectorSlit_reflect p hp n v).symm
-    · have h : ¬ (nativeSectorDepth true r).val ≤ 0 := by
+    · have h : ¬ (signedRadialDepth true r).val ≤ 0 := by
         change ¬ r.val - 1 ≤ 0
         linarith
       rw [ite_eq_right h]
       rfl
 
-/-- The ordinary polar collar at the calibrated input agrees with the actual
-signed logarithmic band at its affine native depth, with the original cuff
+/-- Given an ordinary reciprocal radius below `2/3`, the polar collar at the
+converted input agrees with the signed logarithmic band at its affine radial
+depth, with the original cuff
 at zero (X l.652–656, 864–883). -/
-theorem polarCollar_sectorPolarInput_nativeDepth (s : I) (b : Bool) (v : SectorRim)
-    (r : SectorDepth) (hsmall : ‖sectorReciprocal (bankDirection b v) r.val‖ < 2 / 3) :
-    polarCollar p hp n s (sectorPolarInput b (bankDirection b v) r) =
-      physicalAmbient p hp n s (signedSectorBand p hp n (v,nativeSectorDepth b r)) := by
-  rw [polarCollar_sectorPolarInput p hp n s b _ r hsmall, signedSectorBand_nativeSectorDepth]
+theorem polarCollar_sectorPolarInput_signedRadialDepth (s : I) (b : Bool) (v : SectorRim)
+    (r : SectorDepth) (hsmall : ‖sectorReciprocal (signedSectorDirection b v) r.val‖ < 2 / 3) :
+    polarCollar p hp n s (sectorPolarInput b (signedSectorDirection b v) r) =
+      physicalAmbient p hp n s (signedSectorBand p hp n (v,signedRadialDepth b r)) := by
+  rw [polarCollar_sectorPolarInput p hp n s b _ r hsmall, signedSectorBand_signedRadialDepth]
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
