@@ -13,7 +13,7 @@ with (10.1); see `SeamVolume.CylinderMarking.volume_eq` (X 6370–6379, 6498–6
 
 @[expose] public noncomputable section
 
-namespace ExoticS4.Handles.MatchedArcs.CleavedPolygonPackage
+namespace ExoticS4.CleavedPolygonPackage
 
 variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
@@ -26,4 +26,4 @@ def withSectors (P : CleavedPolygonPackage S)
   P.toPolygonSectorData sectors sectors.volume sectors.volume_closed sectors.volume_degree
     sectors.volume_proj
 
-end ExoticS4.Handles.MatchedArcs.CleavedPolygonPackage
+end ExoticS4.CleavedPolygonPackage
