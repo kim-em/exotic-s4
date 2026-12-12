@@ -14,8 +14,8 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 
 This file constructs an explicit `MatchedPinData K (satelliteBarGroups p₁ p₂ hp₁ hp₂)` over an
 algebraically closed characteristic-zero field `K` and proves `pin.Rigid`, discharging the
-symbolic Jacobian rank-three criterion, constituent density, and unconditional existence of a
-rigid matched pin (paper X, Proposition 3.2(1)–(2), lines 1117–1313; `PLAN.md` I.15, I.18–I.22).
+symbolic Jacobian rank-three criterion, constituent density, and existence of a rigid matched pin
+(paper X, Proposition 3.2(1)–(2), lines 1117–1313; `PLAN.md` I.15, I.18–I.22).
 -/
 
 namespace ExoticS4.Characters
@@ -1242,7 +1242,7 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
     · change tr (ρ₁ (QuotientGroup.mk (Monoid.Coprod.inr (satelliteCompanionHom p₂ _)))) ≠ 2
       rw [hρ₁_knot]; exact hσ₂_comp
 
-/-- **Unconditional existence of a concrete rigid matched pin** (Proposition 3.2(1)–(2),
+/-- **Existence of a concrete rigid matched pin** (Proposition 3.2(1)–(2),
 paper X lines 1117–1313; `PLAN.md` I.15, I.18–I.22). There exist distinct primes `5 ≤ p₁ < p₂`,
 an algebraically closed characteristic-zero field `K`, and a `MatchedPinData` on the concrete
 satellite bar groups `satelliteBarGroups p₁ p₂ hp₁ hp₂` satisfying `pin.Rigid`. -/
