@@ -1835,7 +1835,8 @@ theorem strictMatchingTrace_cohGE :
   (strictMatchingTraceCutModel hT r).cohGE
 
 /-- **Concentration on `δ = 0`** for `Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))`,
-given `Field k` and `hT : Transcendental k P.teeVal` (paper X, Proposition 7.2(1), lines 3980–4012). -/
+given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem strictMatchingTrace_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Trace.complex (Bimodule.diagonal (matchingDisk hT r))).Hdeg h q = ⊥ :=
   (strictMatchingTraceCutModel hT r).Hdeg_eq_bot
