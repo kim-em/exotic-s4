@@ -36,6 +36,7 @@ height band is compact and the end levels are regular (F l.582–598).
 The coordinate projection, source manifold and depth are retained. -/
 structure SmoothMovieSurface (M : Type*) [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] where
+  /-- The actual embedded continuation in the chosen ambient coordinates. -/
   embed : M → FlagAmbientSpace
   smooth : ContMDiff 𝓘(ℝ, FlagSourcePlane) 𝓘(ℝ, FlagAmbientSpace) ∞ embed
   embedding : Topology.IsEmbedding embed
@@ -153,6 +154,7 @@ incidences are tested on the whole compact band (CRS Definition 3.3.1).
 This is geometric data, before a finite word or a chain map is chosen. -/
 structure SmoothDiagramMovie (M : Type*) [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] where
+  /-- The continued embedding and its compact regular height band. -/
   surface : SmoothMovieSurface M
   generic : RegularFlagSlice surface.stationary 0
 
@@ -262,6 +264,7 @@ families, with no exceptional configuration, are included. This analytic
 relation still requires a local normal-form translation before it acts on
 finite decorated words. -/
 structure ElementaryComparison (n : SmoothDiagramMovie M) where
+  /-- The jointly smooth family with the original projection and depth. -/
   family : FlagFamily M
   /-- The same compact source piece is the full height band at every time. -/
   band : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p,

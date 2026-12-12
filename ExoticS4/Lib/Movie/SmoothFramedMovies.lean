@@ -29,6 +29,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
 zero-set condition includes a neighborhood of both end levels, before
 cutting the compact height band (F l.596–598). -/
 structure SmoothNormalFraming (S : SmoothMovieSurface M) where
+  /-- The ordered normal coordinates as a regular defining equation. -/
   equation : FlagAmbientSpace → FlagSourcePlane
   smooth : ∀ᶠ x in 𝓝ˢ S.carrier, ContDiffAt ℝ ∞ equation x
   zeros : ∀ᶠ x in 𝓝ˢ S.carrier, equation x = 0 ↔ x ∈ range S.embed
@@ -48,7 +49,9 @@ theorem SmoothNormalFraming.at_carrier {S : SmoothMovieSurface M}
 germ, rather than just its unframed carrier (F l.596–601). -/
 structure FramedSmoothDiagramMovie (M : Type*) [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] where
+  /-- The actual generic projected surface movie. -/
   movie : SmoothDiagramMovie M
+  /-- The full normal equation near the continued surface. -/
   framing : SmoothNormalFraming movie.surface
 
 namespace FramedSmoothDiagramMovie
@@ -73,7 +76,9 @@ The family has at most one of the fifteen geometric exceptional types or a
 distant exchange. The normal equation at every intermediate time is the
 pullback of the initial one by `motion`; the endpoint germ is prescribed. -/
 structure ElementaryComparison (m n : FramedSmoothDiagramMovie M) where
+  /-- The underlying analytic geometric movie change. -/
   geometric : m.movie.ElementaryComparison n.movie
+  /-- The ambient motion realizing this same geometric family. -/
   motion : TauCeti.Diffeotopy 𝓘(ℝ, FlagAmbientSpace) ∞ FlagAmbientSpace
   relative : m.movie.surface.RealizesIsotopyRelEnds n.movie.surface motion
   trace : ∀ s : unitInterval, ∀ p ∈ geometric.family.core,

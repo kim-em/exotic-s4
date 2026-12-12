@@ -45,13 +45,17 @@ changes. These remain explicit geometric construction requirements.
 This structure supplies no chain maps or homotopies (F l.582–605). -/
 structure SphericalSmoothComparison (D : SphericalMovieData T B realizesLink)
     {ℓ ℓ' : FramedLink} {q : ℤ} (m n : D.Presentation ℓ ℓ' q) where
+  /-- A common smooth continued source for the two isotopic surfaces. -/
   Source : Type
   [top : TopologicalSpace Source]
   [charted : ChartedSpace FlagSourcePlane Source]
   [smooth : IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ Source]
+  /-- The first actual smooth framed movie. -/
   left : FramedSmoothDiagramMovie Source
+  /-- The second actual smooth framed movie. -/
   right : FramedSmoothDiagramMovie Source
   isotopy : left.IsotopicRelEnds right
+  /-- The finite decorated word with the prescribed spherical endpoints. -/
   translate : FramedSmoothDiagramMovie Source → D.Presentation ℓ ℓ' q
   initial : translate left = m
   final : translate right = n
