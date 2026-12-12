@@ -153,8 +153,9 @@ def openRimParam : Ioo (-(2:ℝ)) 2 ≃ₜ openRim where
       ((continuous_snd.comp (trace_cont.comp continuous_subtypeVal)).subtype_mk _)
   continuous_invFun := level_cont.subtype_mk _
 
-/-- The open lower end corresponds to the affine interval on the bottom edge
-of the radius-height square (X l.652–656, 864–883). -/
+/-- Given `x ∈ (-3/2, -1/2]`, `openRimParam x` lies on the bottom edge of the
+radius-height square with radial coordinate `x + 3/2` and height `0`
+(X l.652–656, 864–883). -/
 theorem openRimParam_lowerEnd (x : Ioo (-(2 : ℝ)) 2)
     (hl : -(3 / 2) < x.val) (hu : x.val ≤ -(1 / 2)) :
     (openRimParam x).val.1.val = x.val + 3 / 2 ∧ (openRimParam x).val.2 = 0 := by

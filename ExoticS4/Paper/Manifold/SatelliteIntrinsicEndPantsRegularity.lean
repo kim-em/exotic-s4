@@ -24,8 +24,8 @@ meridian phase for the zero strand (X l.652–656, 864–883). -/
 def affineEndRadius (x : ℝ) : ℝ :=
   1 / 4 + (1 / 4) * (1 / max (1 / 2) (2 * x) - 1 / 4)
 
-/-- The affine interpolation has left derivative zero and right derivative minus two at the
-angular switch, even at an interior radial parameter (X l.652–656, 864–883). -/
+/-- At `x = 1/4`, the affine interpolation has left derivative `0` and right derivative `-2`,
+even at the interior radial parameter `1/4` (X l.652–656, 864–883). -/
 theorem affineEndRadius_oneSided :
     HasDerivWithinAt affineEndRadius 0 (Iic (1 / 4)) (1 / 4) ∧
       HasDerivWithinAt affineEndRadius (-2) (Ici (1 / 4)) (1 / 4) := by
@@ -256,9 +256,11 @@ local instance (p : ℕ) (hp : Odd p) : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p 
 local instance (p : ℕ) (hp : Odd p) : IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- Any topological comparison with the prescribed normalized pants formula fails smoothness
-at a point whose image is in the native open lower end. This holds for every rounding time
-and every smooth planar normalization fixing the two punctures (X l.652–656, 864–883). -/
+/-- Given odd `p`, winding `n`, rounding time `s`, a smooth planar diffeomorphism `e` fixing
+`0` and `1`, and a homeomorphism `H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp)` agreeing
+with `normalizedChart p hp n s false e` on the zero-strand planar pants, there is a point of
+those planar pants mapped into the native open lower end at which `H` is not smooth
+(X l.652–656, 864–883). -/
 theorem exists_intrinsicEndPants_not_smooth (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (e : SmoothPlaneEquiv) (h₀ : e 0 = 0) (h₁ : e 1 = 1)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
