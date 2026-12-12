@@ -97,8 +97,8 @@ theorem gradedArcPoints_isCorepresentable :
   ⟨CommAlgCat.of k (LaurentPolynomial k ⊗[k] ArcGroup.PGL2Arc k),
     ⟨gradedArcPointsCorepresentableBy k⟩⟩
 
-/-- **Unconditional canonical `GradedArcCoordinates k`** over any field `k`, constructed from
-corepresentability of `gradedArcPoints k` via `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`
+/-- **Canonical `GradedArcCoordinates k`** over any field `k`, constructed from corepresentability
+of `gradedArcPoints k` via `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`
 (paper X, lines 3868–3888). -/
 def GradedArcCoordinates.canonical : GradedArcCoordinates k :=
   have hmem : (TauCeti.CommHopfAlgCat.pointsFunctor (R := k)).essImage (gradedArcPoints k) := by
@@ -375,8 +375,8 @@ theorem DefectRealization.invariantsVanish_iff_of_hopfIso {C : DGCat k} {one : C
   refine forall_congr' fun v => ?_
   rw [mem_fixedSubcomodule_corestrict_iff_of_hopfIso e]
 
-/-- Construct a `DefectRealization C one` using the unconditional canonical
-`GradedArcCoordinates.canonical k`, eliminating `GradedArcCoordinates` as a manual input. -/
+/-- Construct a `DefectRealization C one` using `GradedArcCoordinates.canonical k` (eliminating
+`GradedArcCoordinates` as a manual input). -/
 def DefectRealization.ofCanonicalCoordinates {C : DGCat k} {one : C.Obj}
     (L : (GradedArcCoordinates.canonical k).Compact ⥤ C.DerivedRightModules)
     (shiftOne : (GradedArcCoordinates.canonical k).shiftCompact 1 ⋙ L ≅

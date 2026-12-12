@@ -49,8 +49,8 @@ This pure-library assembly unifies the thirteen core cyclic Hochschild leaf modu
    unit-insertion open-bar contraction (`Arrow.unit`, `unitInsertion_contraction`), strict
    acyclicity (`ker = range`) of the open unreduced bar complex, and the exact cyclic
    chain-map identity `rawBoundary ∘ closeMap ∘ unitInsertion = closeMap ∘ unitInsertion ∘ tailMap`.
-5. **`ReducedUnreducedHochschildMasterPackage`** and top-level unifying master theorems
-   connecting all four packages over commutative rings and fields.
+5. **`ReducedUnreducedHochschildMasterPackage`** and combined theorems connecting all four
+   packages over commutative rings and fields.
 -/
 
 @[expose] public noncomputable section
@@ -1775,14 +1775,15 @@ def NormalizedSubcomplexUnitContractionPackage.canonical (C : DGCat k) :
 
 end NormalizedSubcomplexAndUnitContraction
 
-/-! ## Section 6: Unifying Master Package & Top-Level Master Theorems -/
+/-! ## Section 6: Combined Summary Structure & Theorems -/
 
 section MasterAssembly
 
 variable {k : Type} [CommRing k]
 
-/-- Top-level master package unifying all four reduced/unreduced cyclic Hochschild packages
-across the thirteen pure-library leaf modules (Paper X l.3980–3984, l.4001–4007). -/
+/-- Summary structure combining the four reduced/unreduced cyclic Hochschild packages across
+thirteen library modules for any `DGCat k` over a commutative ring `k`
+(Paper X l.3980–3984, l.4001–4007). -/
 structure ReducedUnreducedHochschildMasterPackage (C : DGCat k) where
   /-- Package 1: Positive cyclic bar complex (`Words`, `Chains`, `Boundary`, `Differential`,
   `Complex`). -/
@@ -1811,8 +1812,8 @@ structure ReducedUnreducedHochschildMasterPackage (C : DGCat k) where
   emb_parity_intertwine :
     Unreduced.parity (C := C) ∘ₗ incUnit.emb.f = incUnit.emb.f ∘ₗ coords.parityOp
 
-/-- Canonical end-to-end assembly of `ReducedUnreducedHochschildMasterPackage` for any
-`DGCat k` over any commutative ring `k`. -/
+/-- Canonical constructor of `ReducedUnreducedHochschildMasterPackage` for any `DGCat k` over a
+commutative ring `k`. -/
 def ReducedUnreducedHochschildMasterPackage.canonical (C : DGCat k) :
     ReducedUnreducedHochschildMasterPackage C where
   pos := PositiveCyclicBarComplexPackage.canonical C
@@ -1824,8 +1825,8 @@ def ReducedUnreducedHochschildMasterPackage.canonical (C : DGCat k) :
   norm_proj_intertwine := unreduced_project_bidegProject_comm
   emb_parity_intertwine := insert_parity_comm C
 
-/-- **Master Theorem 1 (Reduced/Unreduced Structure, Support, Splitting & Contraction)**:
-For any bigraded dg category `C` over any commutative ring `k`:
+/-- **Reduced/Unreduced Structure, Support, Splitting & Contraction**:
+Given any bigraded dg category `C` over a commutative ring `k`:
 1. The positive cyclic complex satisfies `CohHLE 0`, `CohGE 0`, and `H^{h, q} = 0` for `q < 0`.
 2. The unreduced cyclic complex satisfies `CohHLE 0` and `H^{h, q} = 0` for `q < 0`.
 3. `Unreduced.insertHom C` is an injective degree-preserving chain embedding with retraction
@@ -1864,8 +1865,8 @@ section FieldMasterTheorems
 
 variable {k : Type} [Field k] {C : DGCat k}
 
-/-- **Master Theorem 2 (Field Coordinate Detection & Simultaneous Linear Independence)**:
-Over a field `k`, for any indexed family `w : ι → Word C` of positive cyclic words in a fixed
+/-- **Field Coordinate Detection & Simultaneous Linear Independence**:
+Given a field `k` and an indexed family `w : ι → Word C` of positive cyclic words in a fixed
 bidegree `(h, q)` having pairwise distinct ordered slots, nonzero coefficients, and nonzero
 bar letters:
 1. The family is linearly independent in `Hochschild.degree C h q` (and `Hochschild.Chains C`).
@@ -1930,8 +1931,8 @@ theorem master_field_coordinate_and_embedding_theorem {ι : Type*} {h q : ℤ} (
     intro h0
     exact hne (insert_injective C (h0.trans (map_zero _).symm))
 
-/-- **Master Theorem 3 (Unreduced First Internal Face Coordinate Detection)**:
-Combining `UnreducedInclusion`, `SlotProjection`, and `TensorCoordinates`, for a weight-0
+/-- **Unreduced First Internal Face Coordinate Detection**:
+Combining `UnreducedInclusion`, `SlotProjection`, and `TensorCoordinates`, given a weight-0
 coefficient `g` and weight-1 arrows `f, f'` with `g.val ≠ 0`, `(f.comp f').val ≠ 0`, and
 `s.Nonzero`, the unreduced boundary of the embedded cyclic tensor is nonzero and survives
 projection back to positive chains and onto the `[0, 2]` leading-weight slot component
