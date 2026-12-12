@@ -6,7 +6,11 @@ import ExoticS4.Paper.Manifold.SatelliteAngularLiftSmoothing
 Evaluate each old lift at a smoothly compressed signed depth k(t) and add
 c(t-k(t)) to its second coordinate. The Jacobian is c times the old horizontal
 angular derivative plus k'(t) times the excess of the old determinant over
-that quantity (X l.652–656, 864–883).
+that quantity (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+
+Given the smooth functions and positivity hypotheses below, these are
+local coordinate results. Identification of the supplied functions with
+a particular physical collar comparison remains separate.
 -/
 
 open TauCeti Set Filter Topology
@@ -21,7 +25,9 @@ private abbrev J := 𝓘(ℝ,ℝ × ℝ)
 private abbrev X : P := (1,0)
 private abbrev Y : P := (0,1)
 
-/-- The oriented real Jacobian determinant in angle-depth order. -/
+/-- Given a continuous linear map of the real plane, define its oriented
+Jacobian determinant in angle-depth coordinate order.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def jacobian (A : P →L[ℝ] P) : ℝ := (A X).1*(A Y).2 - (A X).2*(A Y).1
 
 private theorem inj_of_jac {A : P →L[ℝ] P} (h : 0 < jacobian A) : Function.Injective A := by
@@ -43,8 +49,10 @@ private theorem inj_of_jac {A : P →L[ℝ] P} (h : 0 < jacobian A) : Function.I
     unfold jacobian
     linear_combination (A X).1*h₂ - (A X).2*h₁
 
-/-- Smooth compression of signed depth: zero on the central band and exactly
-the old depth beyond twice its radius. -/
+/-- Given an inner radius, define a smooth compression of signed depth.
+For a positive radius it is zero on the central band and equals the input
+depth beyond twice the radius.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def compressedDepth (a t : ℝ) := t * Real.smoothTransition ((t/a)^2-1)
 
 private theorem kc (a : ℝ) : ContDiff ℝ ∞ (compressedDepth a) := by
@@ -81,27 +89,29 @@ private theorem kmono (a : ℝ) : Monotone (compressedDepth a) := by
   exact (mul_nonpos_of_nonpos_of_nonneg hx.le (Real.smoothTransition.nonneg _)).trans
     (mul_nonneg hy.le (Real.smoothTransition.nonneg _))
 
-private def readAt (k : ℝ → ℝ) (p : P) : P := (p.1,k p.2)
+private def depthMap (k : ℝ → ℝ) (p : P) : P := (p.1,k p.2)
 
-/-- The corrected single branch, retaining the uncompressed part of the depth
-with the positive affine slope c. -/
+/-- Given a planar function, a depth compression and a scalar slope,
+compose with the depth map and add the omitted affine depth.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def compressLift (c : ℝ) (k : ℝ → ℝ) (T : P → P) (p : P) : P :=
-  T (readAt k p) + (0,c*(p.2-k p.2))
+  T (depthMap k p) + (0,c*(p.2-k p.2))
 
-/-- The determinant of the compressed branch separates into the positive affine
-contribution and the old determinant excess multiplied by the depth derivative. -/
+/-- Given differentiability of the scalar compression and planar function
+at the stated points, the compressed function has the displayed Jacobian formula.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem compressLift_jacobian {c : ℝ} {k : ℝ → ℝ} {T : P → P} {p : P}
-    (hk : DifferentiableAt ℝ k p.2) (hT : DifferentiableAt ℝ T (readAt k p)) :
+    (hk : DifferentiableAt ℝ k p.2) (hT : DifferentiableAt ℝ T (depthMap k p)) :
     jacobian (fderiv ℝ (compressLift c k T) p) =
-      let A := fderiv ℝ T (readAt k p)
+      let A := fderiv ℝ T (depthMap k p)
       c*(A X).1 + deriv k p.2*(jacobian A-c*(A X).1) := by
-  let A := fderiv ℝ T (readAt k p)
+  let A := fderiv ℝ T (depthMap k p)
   let π₁ := ContinuousLinearMap.fst ℝ ℝ ℝ
   let π₂ := ContinuousLinearMap.snd ℝ ℝ ℝ
   let B := π₁.prod ((fderiv ℝ k p.2).comp π₂)
   have hs := hasFDerivAt_snd (𝕜 := ℝ) (p := p)
   have hk' := hk.hasFDerivAt.comp p hs
-  have hB : HasFDerivAt (readAt k) B p := hasFDerivAt_fst.prodMk hk'
+  have hB : HasFDerivAt (depthMap k) B p := hasFDerivAt_fst.prodMk hk'
   have hC := (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) p).prodMk ((hs.sub hk').const_mul c)
   have h := (hT.hasFDerivAt.comp p hB).add hC
   change HasFDerivAt (compressLift c k T) _ p at h
@@ -119,8 +129,10 @@ theorem compressLift_jacobian {c : ℝ} {k : ℝ → ℝ} {T : P → P} {p : P}
   simp only [Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
   ring
 
-/-- A smooth lifted collar branch fixing the central line, with positive
-central normal derivative. The deck equation is required only on the strip. -/
+/-- Conditions on a supplied lifted collar function: smoothness on the strip,
+unit deck translation, pointwise identity on the zero section and positive
+central normal derivative. These are hypotheses for the smoothing construction.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 structure RegularLift (S : Set ℝ) (T : P → P) : Prop where
   /-- Joint smoothness on the open angle-depth strip. -/
   smooth : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S)
@@ -153,13 +165,13 @@ private theorem fder_deck {S : Set ℝ} {T : P → P} (h : RegularLift S T)
   rw [fderiv_comp_add_right,fderiv_add_const] at H
   simpa [X] using H
 
-private def good (c : ℝ) (A : P →L[ℝ] P) :=
+private def jacobianBound (c : ℝ) (A : P →L[ℝ] P) :=
   0 < (A X).1 ∧ c*(A X).1 < jacobian A
 
-private theorem uniform_good {S : Set ℝ} {T : P → P} (h : RegularLift S T)
+private theorem exists_uniform_jacobianBound {S : Set ℝ} {T : P → P} (h : RegularLift S T)
     (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S) :
     ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ Ioo (-d) d ⊆ S ∧
-      ∀ x t : ℝ, |t| < d → good c (fderiv ℝ T (x,t)) := by
+      ∀ x t : ℝ, |t| < d → jacobianBound c (fderiv ℝ T (x,t)) := by
   let V : Set P := Prod.snd ⁻¹' S
   have hV : IsOpen V := hS.preimage continuous_snd
   have hD := h.smooth.continuousOn_fderiv_of_isOpen hV (by simp)
@@ -176,7 +188,7 @@ private theorem uniform_good {S : Set ℝ} {T : P → P} (h : RegularLift S T)
     (nonempty_Icc.mpr (zero_le_one : (0:ℝ) ≤ 1)) hline.continuousOn
   let c := ((fderiv ℝ T (z,0)) Y).2 / 2
   have hc : 0 < c := half_pos (h.normal_pos z)
-  let W := {p : P | p ∈ V ∧ good c (fderiv ℝ T p)}
+  let W := {p : P | p ∈ V ∧ jacobianBound c (fderiv ℝ T p)}
   have hW : IsOpen W := by
     apply isOpen_iff_mem_nhds.mpr
     intro p hp
@@ -200,29 +212,30 @@ private theorem uniform_good {S : Set ℝ} {T : P → P} (h : RegularLift S T)
     generalized_tube_lemma isCompact_Icc (isCompact_singleton (X := ℝ) (x := 0)) hW lineMem
   obtain ⟨d, hd, hball⟩ :=
     Metric.mem_nhds_iff.mp (hv.mem_nhds (hv₀ (show (0 : ℝ) ∈ ({0} : Set ℝ) from rfl)))
-  have readFund (x t : ℝ) (hx : x ∈ Icc (0:ℝ) 1) (ht : |t| < d) : (x,t) ∈ W :=
+  have mem_fundamentalStrip (x t : ℝ) (hx : x ∈ Icc (0:ℝ) 1) (ht : |t| < d) : (x,t) ∈ W :=
     huv ⟨hu₁ hx,hball (by simpa [Metric.mem_ball,Real.dist_eq] using ht)⟩
   have hsub : Ioo (-d) d ⊆ S := fun t ht ↦
-    (readFund 0 t (by constructor <;> norm_num) (abs_lt.mpr ht)).1
+    (mem_fundamentalStrip 0 t (by constructor <;> norm_num) (abs_lt.mpr ht)).1
   refine ⟨c,d,hc,hd,hsub,fun x t ht ↦ ?_⟩
-  have hf := (readFund (Int.fract x) t ⟨Int.fract_nonneg _,(Int.fract_lt_one _).le⟩ ht).2
+  have hf := (mem_fundamentalStrip (Int.fract x) t ⟨Int.fract_nonneg _,(Int.fract_lt_one _).le⟩ ht).2
   have hp := ((fder_deck h hS (hsub (abs_lt.mp ht))).int_mul ⌊x⌋) (Int.fract x)
   simp only [mul_one,Int.fract_add_floor] at hp
   exact hp.symm ▸ hf
 
-/-- The nontriangular splice uses one branch per bank and the same affine
-central model on their overlap. -/
+/-- Given two planar functions and a radius and slope, use one function
+on each side of zero after depth compression, with the same affine central model.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def spliceLift (a c : ℝ) (L U : P → P) (p : P) : P :=
   compressLift c (compressedDepth a) (if p.2 < 0 then L else U) p
 
 private theorem central_branch {T : P → P} (hT : ∀ x, T (x, 0) = (x, 0))
     {a : ℝ} (ha : 0 < a) (c : ℝ) (p : P) (hp : |p.2| ≤ a) :
     compressLift c (compressedDepth a) T p = (p.1,c*p.2) := by
-  simp [compressLift,readAt,ksmall ha hp,hT,Prod.mk_add_mk]
+  simp [compressLift,depthMap,ksmall ha hp,hT,Prod.mk_add_mk]
 
 private theorem far_branch (T : P → P) {a : ℝ} (ha : 0 < a) (c : ℝ) (p : P)
     (hp : 2 * a ≤ |p.2|) : compressLift c (compressedDepth a) T p = T p := by
-  simp [compressLift,readAt,klarge ha hp]
+  simp [compressLift,depthMap,klarge ha hp]
 
 private theorem local_branch {S : Set ℝ} {L U : P → P} (hl : RegularLift S L)
     (hu : RegularLift S U) {a : ℝ} (ha : 0 < a) (c : ℝ) (p : P) :
@@ -245,15 +258,18 @@ private theorem branch_smoothAt {S : Set ℝ} {T : P → P} (h : RegularLift S T
     (hS : IsOpen S) (a c : ℝ) (p : P) (ht : compressedDepth a p.2 ∈ S) :
     ContDiffAt ℝ ∞ (compressLift c (compressedDepth a) T) p := by
   have H := h.smooth.contDiffAt ((hS.preimage continuous_snd).mem_nhds
-    (show readAt (compressedDepth a) p ∈ Prod.snd ⁻¹' S from ht))
-  have hr : ContDiff ℝ ∞ (readAt (compressedDepth a)) :=
+    (show depthMap (compressedDepth a) p ∈ Prod.snd ⁻¹' S from ht))
+  have hr : ContDiff ℝ ∞ (depthMap (compressedDepth a)) :=
     contDiff_fst.prodMk ((kc a).comp contDiff_snd)
   exact (H.comp p hr.contDiffAt).add (contDiffAt_const.prodMk
     (contDiffAt_const.mul (contDiffAt_snd.sub (((kc a).comp contDiff_snd).contDiffAt))))
 
-/-- For any prescribed support radius the splice is smooth on the original
-open strip and has positive Jacobian and a smooth local inverse on a uniform
-substrip containing the whole transition, at every real angle. -/
+/-- Given two `RegularLift` functions on a common open neighborhood of
+zero and a positive support radius, construct a smooth interpolation equal
+to the supplied functions outside its transition and affine centrally.
+The Jacobian is positive and smooth local inverses exist on a uniform
+smaller strip containing the transition; no global injectivity is asserted.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
     {L U : P → P} (hl : RegularLift S L) (hu : RegularLift S U)
     {R : ℝ} (hR : 0 < R) :
@@ -263,8 +279,8 @@ theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 
       (∀ x t, t ≤ -(2*a) → F (x,t) = L (x,t)) ∧ (∀ x t, 2*a ≤ t → F (x,t) = U (x,t)) ∧
       (∀ x t, t ∈ S → F (x+1,t) = F (x,t)+X) ∧
       ∀ x t, |t| < d → 0 < jacobian (fderiv ℝ F (x,t)) ∧ IsLocalDiffeomorphAt J J ∞ F (x,t) := by
-  obtain ⟨cl,dl,hcl,hdl,hsl,gl⟩ := uniform_good hl hS h₀
-  obtain ⟨cu,du,hcu,hdu,_,gu⟩ := uniform_good hu hS h₀
+  obtain ⟨cl,dl,hcl,hdl,hsl,gl⟩ := exists_uniform_jacobianBound hl hS h₀
+  obtain ⟨cu,du,hcu,hdu,_,gu⟩ := exists_uniform_jacobianBound hu hS h₀
   let c := min cl cu
   let d := min (min dl du) R / 2
   let a := d/4
@@ -304,21 +320,21 @@ theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 
   · intro x t ht
     let T := if t < 0 then L else U
     let p : P := (x,t)
-    let A := fderiv ℝ T (readAt k p)
+    let A := fderiv ℝ T (depthMap k p)
     have hkt := (kbound a t).trans_lt ht
-    have hgood : good c A := by
+    have hgood : jacobianBound c A := by
       by_cases hn : t < 0
       · have h := gl x (k t) (hkt.trans hdl')
-        simpa only [A,readAt,p,T,ite_eq_left hn] using
-          (show good c (fderiv ℝ L (x,k t)) from ⟨h.1,
+        simpa only [A,depthMap,p,T,ite_eq_left hn] using
+          (show jacobianBound c (fderiv ℝ L (x,k t)) from ⟨h.1,
             (mul_le_mul_of_nonneg_right (min_le_left cl cu) h.1.le).trans_lt h.2⟩)
       · have h := gu x (k t) (hkt.trans hdu')
-        simpa only [A,readAt,p,T,ite_eq_right hn] using
-          (show good c (fderiv ℝ U (x,k t)) from ⟨h.1,
+        simpa only [A,depthMap,p,T,ite_eq_right hn] using
+          (show jacobianBound c (fderiv ℝ U (x,k t)) from ⟨h.1,
             (mul_le_mul_of_nonneg_right (min_le_right cl cu) h.1.le).trans_lt h.2⟩)
     have he := (local_branch hl hu ha c p).fderiv_eq (𝕜 := ℝ)
     have hT := (reg t).smooth.contDiffAt ((hS.preimage continuous_snd).mem_nhds
-      (show readAt k p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp hkt)))
+      (show depthMap k p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp hkt)))
     have hJ : 0 < jacobian (fderiv ℝ F p) := by
       rw [show fderiv ℝ F p = fderiv ℝ (compressLift c k T) p from he,
         compressLift_jacobian ((kc a).differentiable (by simp) t) (hT.differentiableAt (by simp))]

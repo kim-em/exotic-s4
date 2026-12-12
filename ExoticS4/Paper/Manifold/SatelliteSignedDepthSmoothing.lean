@@ -7,7 +7,11 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 Choose a common positive affine slope strictly smaller than both slopes at
 the seam. The outward-increasing cutoff and the displacement from that line
-have matching signs in the derivative error term (X l.652–656, 864–883).
+have matching signs in the derivative error term (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+
+Given the smooth functions and positivity hypotheses below, these are
+local coordinate results. Identification of the supplied functions with
+a particular physical collar comparison remains separate.
 -/
 
 open Set Filter Topology TauCeti
@@ -32,30 +36,39 @@ private theorem weight_zero {a t : ℝ} (ha : 0 < a) (ht : t ≤ a) : weight a t
 private theorem weight_one {a t : ℝ} (ha : 0 < a) (ht : 2 * a ≤ t) : weight a t = 1 :=
   Real.smoothTransition.one_of_one_le (by have := (le_div_iff₀ ha).mpr ht; linarith)
 
-/-- Replace two extensions through zero by their common affine part on
-the inner band. The two outward cutoffs have disjoint transition intervals. -/
+/-- Given two scalar depth functions and a radius and slope, combine them
+with cutoffs that equal the affine function on the inner band.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def splice (a c : ℝ) (left right : ℝ → ℝ) (t : ℝ) :=
   c*t + weight a t * (right t-c*t) + weight a (-t) * (left t-c*t)
 
-/-- Exact affine formula on the closed inner interval. -/
+/-- Given a positive radius and a point in its closed inner interval,
+the scalar splice equals the affine function there.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem splice_affine {a : ℝ} (ha : 0 < a) (c : ℝ) (left right : ℝ → ℝ)
     {t : ℝ} (ht : |t| ≤ a) : splice a c left right t = c*t := by
   rw [splice,weight_zero ha (abs_le.mp ht).2,weight_zero ha (by linarith [(abs_le.mp ht).1])]
   ring
 
-/-- Exact original positive-depth map beyond the transition. -/
+/-- Given a positive radius and a point beyond twice that radius,
+the scalar splice equals the supplied positive-depth function.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem splice_right {a : ℝ} (ha : 0 < a) (c : ℝ) (left right : ℝ → ℝ)
     {t : ℝ} (ht : 2 * a ≤ t) : splice a c left right t = right t := by
   rw [splice,weight_one ha ht,weight_zero ha (by linarith : -t ≤ a)]
   ring
 
-/-- Exact original negative-depth map beyond the transition. -/
+/-- Given a positive radius and a point below minus twice that radius,
+the scalar splice equals the supplied negative-depth function.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem splice_left {a : ℝ} (ha : 0 < a) (c : ℝ) (left right : ℝ → ℝ)
     {t : ℝ} (ht : t ≤ -(2 * a)) : splice a c left right t = left t := by
   rw [splice,weight_zero ha (by linarith : t ≤ a),weight_one ha (by linarith : 2*a ≤ -t)]
   ring
 
-/-- Smoothness on every common domain of the two extensions. -/
+/-- Given two scalar functions smooth on a common domain, their splice
+is smooth on that domain.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem splice_smooth {S : Set ℝ} {left right : ℝ → ℝ}
     (hl : ContDiffOn ℝ ∞ left S) (hr : ContDiffOn ℝ ∞ right S) (a c : ℝ) :
     ContDiffOn ℝ ∞ (splice a c left right) S := by
@@ -110,10 +123,12 @@ private theorem derivative_pos {a c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hd : 0 <
     rw [hzero t (by linarith),weight_zero ha (by linarith : t ≤ a)]
     nlinarith [mul_nonneg (hw' (-t)) (neg_nonneg.mpr hs),mul_nonneg (hw₀ (-t)) hm'.le]
 
-/-- For any common slope strictly below the two derivatives at zero, and any
-prescribed support radius, the splice is affine on an inner interval, equals
-the old depths outside twice that interval, and has a smooth local inverse
-throughout an open neighborhood containing the entire transition. -/
+/-- Given two smooth scalar functions on an open neighborhood of zero,
+both vanishing at zero, a positive slope below both derivatives at zero,
+and a positive support radius, construct a splice equal to that affine function
+near zero and to the supplied functions beyond the transition. Its derivative
+is positive and it has local smooth inverses throughout a smaller open interval.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_splice_of_slope {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
     {left right : ℝ → ℝ} (hl : ContDiffOn ℝ ∞ left S) (hr : ContDiffOn ℝ ∞ right S)
     (hl₀ : left 0 = 0) (hr₀ : right 0 = 0) {c R : ℝ} (hc : 0 < c)
@@ -162,9 +177,11 @@ theorem exists_splice_of_slope {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) �
   rw [fderiv_eq_smul_deriv,fderiv_eq_smul_deriv] at h
   exact mul_right_cancel₀ (hpos t ht).ne' h
 
-/-- Two positive one-sided slopes suffice, including unequal slopes. The
-resulting smooth depth has an arbitrarily short transition and a smooth
-local inverse on both banks and through zero. -/
+/-- Given two scalar functions smooth on a common open neighborhood of zero,
+both vanishing at zero with positive derivatives, and a positive support radius,
+construct an affine central interpolation with positive derivative and local
+smooth inverses on a smaller interval containing the transition.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_relative_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
     {left right : ℝ → ℝ} (hl : ContDiffOn ℝ ∞ left S) (hr : ContDiffOn ℝ ∞ right S)
     (hl₀ : left 0 = 0) (hr₀ : right 0 = 0) (hl' : 0 < deriv left 0)

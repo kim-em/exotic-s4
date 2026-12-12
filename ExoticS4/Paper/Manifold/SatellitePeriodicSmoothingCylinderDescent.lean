@@ -9,7 +9,11 @@ Equivariance for one turn makes the real-angle formula descend at every
 signed depth in the prescribed strip. The covering coordinates transport
 the local smooth inverse. In particular the relative nontriangular splice
 retains the two given cylinder formulas away from its transition, and fixes
-the central circle (X, lines 652–656 and 864–883).
+the central circle (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+
+Given the smooth functions and positivity hypotheses below, these are
+local coordinate results. Identification of the supplied functions with
+a particular physical collar comparison remains separate.
 -/
 
 open TauCeti Function Set Filter Topology
@@ -24,8 +28,8 @@ private abbrev Cylinder := Circle × ℝ
 private abbrev LiftModel := 𝓘(ℝ, ℝ × ℝ)
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 
-/-- The cylinder projection from the real angle in turns and the original
-signed depth (X, lines 652–656 and 864–883). -/
+/-- Given a real angle in turns and a signed depth, project to the cylinder.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def cylinderProjection (q : LiftPlane) : Cylinder :=
   (Circle.exp (2 * Real.pi * q.1), q.2)
 
@@ -41,13 +45,13 @@ private theorem cylinderProjection_chooseAngle (q : Cylinder) :
     field_simp
   rw [he, Circle.exp_arg]
 
-/-- Every cylinder point has a real-angle lift with the same signed depth
-(X, lines 652–656 and 864–883). -/
+/-- Every cylinder point has a real-angle lift with the same signed depth.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderProjection_surjective : Surjective cylinderProjection :=
   fun q ↦ ⟨chooseAngle q, cylinderProjection_chooseAngle q⟩
 
-/-- The real-angle projection is a smooth local diffeomorphism everywhere
-(X, lines 652–656 and 864–883). -/
+/-- The real-angle cylinder projection is a smooth local diffeomorphism.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderProjection_local :
     IsLocalDiffeomorph LiftModel CylinderModel ∞ cylinderProjection := by
   intro q
@@ -102,13 +106,15 @@ private theorem lift_add_int {S : Set ℝ} {F : LiftPlane → LiftPlane}
       Prod.ext rfl (zero_add _).symm]
   abel
 
-/-- The descended cylinder formula. The deck law makes it independent of the
-angle representative on the relevant strip (X, lines 652–656 and 864–883). -/
+/-- Given a planar function, define its cylinder formula using a chosen
+angle representative. The deck law is needed for independence from that choice.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def cylinderDescent (F : LiftPlane → LiftPlane) (q : Cylinder) : Cylinder :=
   cylinderProjection (F (chooseAngle q))
 
-/-- The exact descended formula at any real lift in the strip
-(X, lines 652–656 and 864–883). -/
+/-- Given the unit deck law on a strip and a point in that strip,
+the descended formula agrees with projection of its real-angle lift.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderDescent_projection {S : Set ℝ} {F : LiftPlane → LiftPlane}
     (hF : ∀ x t, t ∈ S → F (x + 1, t) = F (x, t) + (1, 0))
     (p : LiftPlane) (hp : p.2 ∈ S) :
@@ -118,8 +124,9 @@ theorem cylinderDescent_projection {S : Set ℝ} {F : LiftPlane → LiftPlane}
   unfold cylinderDescent
   rw [hn, lift_add_int hF p hp n, cylinderProjection_translate]
 
-/-- A specified cylinder map with the same lift agrees with the descended
-map at every height of the strip (X, lines 652–656 and 864–883). -/
+/-- Given a cylinder map agreeing with the projected lift on the strip,
+it equals the formula defined using a chosen angle representative there.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderDescent_eqOn {S : Set ℝ} {F : LiftPlane → LiftPlane} {G : Cylinder → Cylinder}
     (hG : ∀ p : LiftPlane, p.2 ∈ S → G (cylinderProjection p) = cylinderProjection (F p)) :
     EqOn (cylinderDescent F) G (Prod.snd ⁻¹' S) := by
@@ -136,8 +143,9 @@ private theorem cylinderDescent_eventuallyEq {S : Set ℝ} (hS : IsOpen S) {F : 
     (show p ∈ Prod.snd ⁻¹' S from hp)] with q hq
   exact cylinderDescent_projection hF q hq
 
-/-- Smoothness of the lift on the open strip gives smoothness of the
-descended map there (X, lines 652–656 and 864–883). -/
+/-- Given a smooth lift on an open strip satisfying the unit deck law,
+the descended cylinder map is smooth on that strip.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderDescent_smoothOn {S : Set ℝ} (hS : IsOpen S) {F : LiftPlane → LiftPlane}
     (hF : ∀ x t, t ∈ S → F (x + 1, t) = F (x, t) + (1, 0))
     (hs : ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S)) :
@@ -150,9 +158,10 @@ theorem cylinderDescent_smoothOn {S : Set ℝ} (hS : IsOpen S) {F : LiftPlane �
   have hcomp := h.congr_of_eventuallyEq (cylinderDescent_eventuallyEq hS hF p hp)
   exact (((cylinderProjection_local p).contMDiffAt_comp_iff le_rfl).mp hcomp).contMDiffWithinAt
 
-/-- A smooth local diffeomorphism of the real-angle strip descends to a
-smooth local diffeomorphism at the corresponding cylinder point
-(X, lines 652–656 and 864–883). -/
+/-- Given a lift satisfying the unit deck law on an open strip and
+a smooth local diffeomorphism at the chosen point in that strip,
+the descended map is a smooth local diffeomorphism at the projected point.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem cylinderDescent_local {S : Set ℝ} (hS : IsOpen S) {F : LiftPlane → LiftPlane}
     (hF : ∀ x t, t ∈ S → F (x + 1, t) = F (x, t) + (1, 0))
     (p : LiftPlane) (hp : p.2 ∈ S) (hloc : IsLocalDiffeomorphAt LiftModel LiftModel ∞ F p) :
@@ -162,10 +171,12 @@ theorem cylinderDescent_local {S : Set ℝ} (hS : IsOpen S) {F : LiftPlane → L
     (cylinderDescent_eventuallyEq hS hF p hp)
   exact IsLocalDiffeomorphAt.of_comp_right (f := cylinderDescent F) h (cylinderProjection_local p)
 
-/-- The nontriangular splice descends to the actual cylinder with the same
-two old formulas beyond the transition, the affine depth at the center,
-and smooth local inverses on the uniform substrip
-(X, lines 652–656 and 864–883). -/
+/-- Given two `RegularLift` functions on a common open neighborhood of
+zero and a positive support radius, descend their smooth interpolation
+to the cylinder. It has the supplied formulas beyond the transition and
+affine central depth, and is a local diffeomorphism on a uniform smaller
+strip. No global cylinder diffeomorphism or physical collar comparison is constructed.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_nontriangular_cylinder_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
     {L U : LiftPlane → LiftPlane} (hl : RegularLift S L) (hu : RegularLift S U)
     {R : ℝ} (hR : 0 < R) :
@@ -175,8 +186,8 @@ theorem exists_nontriangular_cylinder_smoothing {S : Set ℝ} (hS : IsOpen S) (h
       (∀ p : LiftPlane, p.2 ∈ S →
         cylinderDescent F (cylinderProjection p) = cylinderProjection (F p)) ∧
       (∀ q : Cylinder, |q.2| ≤ a → cylinderDescent F q = (q.1, c * q.2)) ∧
-      (∀ q : Cylinder, q.2 ∈ S → q.2 ≤ -(2 * a) → cylinderDescent F q = cylinderDescent L q) ∧
-      (∀ q : Cylinder, q.2 ∈ S → 2 * a ≤ q.2 → cylinderDescent F q = cylinderDescent U q) ∧
+      (∀ q : Cylinder, q.2 ≤ -(2 * a) → cylinderDescent F q = cylinderDescent L q) ∧
+      (∀ q : Cylinder, 2 * a ≤ q.2 → cylinderDescent F q = cylinderDescent U q) ∧
       (∀ q : Cylinder, |q.2| < d →
         IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ (cylinderDescent F) q) := by
   obtain ⟨F, c, a, d, hc, ha, had, hdR, hsub, hs, hm, hL, hU, hF, hf⟩ :=
@@ -190,9 +201,9 @@ theorem exists_nontriangular_cylinder_smoothing {S : Set ℝ} (hS : IsOpen S) (h
     have hts : t ∈ S := hsub (abs_lt.mp (ht.trans_lt (by linarith)))
     rw [← h, cylinderDescent_projection hF (x, t) hts, hm x t ht]
     rfl
-  · intro q _ ht
+  · intro q ht
     exact congrArg cylinderProjection (hL (chooseAngle q).1 q.2 ht)
-  · intro q _ ht
+  · intro q ht
     exact congrArg cylinderProjection (hU (chooseAngle q).1 q.2 ht)
   · intro q hq
     obtain ⟨p, rfl⟩ := cylinderProjection_surjective q

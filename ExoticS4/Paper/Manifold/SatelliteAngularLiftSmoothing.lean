@@ -7,7 +7,11 @@ import ExoticS4.Paper.Manifold.SatelliteSignedDepthSmoothing
 The cutoff depends only on signed depth, so each angular derivative is a
 convex combination of the old angular derivative and one. Pairing this lift
 with a scalar depth of positive derivative gives an invertible triangular
-differential (X l.652–656, 864–883).
+differential (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+
+Given the smooth functions and positivity hypotheses below, these are
+local coordinate results. Identification of the supplied functions with
+a particular physical collar comparison remains separate.
 -/
 
 open TauCeti Set Topology
@@ -20,34 +24,46 @@ namespace ExoticS4.KnotBar.SignedDepth
 open private weight weight_smooth weight_zero weight_one from
   ExoticS4.Paper.Manifold.SatelliteSignedDepthSmoothing
 
-/-- Smooth angular interpolation on the two banks of the lifted collar. -/
+/-- Given two angular functions and an inner radius, interpolate them
+with the identity angular coordinate using cutoffs in the depth coordinate.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def angularSplice (a : ℝ) (L U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :=
   p.1 + weight a p.2 * (U p-p.1) + weight a (-p.2) * (L p-p.1)
 
-/-- The central band has the identity angular coordinate. -/
+/-- Given a positive radius and a point in the central band,
+the interpolated angular coordinate equals the original angle.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_center {a : ℝ} (ha : 0 < a) (L U : ℝ × ℝ → ℝ)
     (x t : ℝ) (ht : |t| ≤ a) : angularSplice a L U (x,t) = x := by
   simp [angularSplice, weight_zero ha (abs_le.mp ht).2,
     weight_zero ha (by linarith [(abs_le.mp ht).1] : -t ≤ a)]
 
-/-- Exact old angular lift on the positive bank. -/
+/-- Given a positive radius and depth at least twice that radius,
+the interpolated angular coordinate equals the supplied positive-side function.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_right {a : ℝ} (ha : 0 < a) (L U : ℝ × ℝ → ℝ)
     (x t : ℝ) (ht : 2 * a ≤ t) : angularSplice a L U (x, t) = U (x, t) := by
   simp [angularSplice,weight_one ha ht,weight_zero ha (by linarith : -t ≤ a)]
 
-/-- Exact old angular lift on the negative bank. -/
+/-- Given a positive radius and depth at most minus twice that radius,
+the interpolated angular coordinate equals the supplied negative-side function.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_left {a : ℝ} (ha : 0 < a) (L U : ℝ × ℝ → ℝ)
     (x t : ℝ) (ht : t ≤ -(2 * a)) : angularSplice a L U (x, t) = L (x, t) := by
   simp [angularSplice,weight_zero ha (by linarith : t ≤ a),weight_one ha (by linarith : 2*a ≤ -t)]
 
-/-- Unit deck translation is preserved on each horizontal line. -/
+/-- Given the unit deck-translation equations for both angular functions
+at the specified angle and depth, the interpolation satisfies the same equation.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_deck (a : ℝ) (L U : ℝ × ℝ → ℝ) (x t : ℝ)
     (hL : L (x + 1, t) = L (x, t) + 1) (hU : U (x + 1, t) = U (x, t) + 1) :
     angularSplice a L U (x+1,t) = angularSplice a L U (x,t)+1 := by
   simp only [angularSplice,hL,hU]
   ring
 
-/-- The angular splice is jointly smooth on the common extension domain. -/
+/-- Given angular functions smooth on a common domain,
+their interpolation is jointly smooth on that domain.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_smooth {S : Set (ℝ × ℝ)} {L U : ℝ × ℝ → ℝ} (a : ℝ)
     (hL : ContDiffOn ℝ ∞ L S) (hU : ContDiffOn ℝ ∞ U S) :
     ContDiffOn ℝ ∞ (angularSplice a L U) S :=
@@ -55,8 +71,10 @@ theorem angularSplice_smooth {S : Set (ℝ × ℝ)} {L U : ℝ × ℝ → ℝ} (
     (hU.sub contDiff_fst.contDiffOn))).add (((weight_smooth a).comp contDiff_snd.neg).contDiffOn.mul
       (hL.sub contDiff_fst.contDiffOn))
 
-/-- The angular partial derivative stays strictly positive on each horizontal
-line where the two original angular derivatives are positive. -/
+/-- Given a positive radius and positive angular derivatives of both
+supplied functions at the specified point, the interpolated angular derivative
+is positive there.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem angularSplice_deriv_pos {a : ℝ} (ha : 0 < a) (L U : ℝ × ℝ → ℝ) (x t : ℝ)
     (hL : 0 < deriv (fun z ↦ L (z, t)) x) (hU : 0 < deriv (fun z ↦ U (z, t)) x) :
     0 < deriv (fun z ↦ angularSplice a L U (z,t)) x := by
@@ -79,8 +97,10 @@ theorem angularSplice_deriv_pos {a : ℝ} (ha : 0 < a) (L U : ℝ × ℝ → ℝ
 
 private abbrev plane := 𝓘(ℝ,ℝ × ℝ)
 
-/-- A jointly smooth angular coordinate with positive angular derivative,
-paired with a positive-derivative scalar depth, is a smooth local chart. -/
+/-- Given smooth angular and scalar depth coordinates on the stated open strip,
+and positive angular and depth derivatives at the point, their triangular map
+is a smooth local diffeomorphism there.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem triangular_local {S : Set ℝ} (hS : IsOpen S) {F : ℝ × ℝ → ℝ} {g : ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S)) (hg : ContDiffOn ℝ ∞ g S)
     (x t : ℝ) (ht : t ∈ S) (hθ : 0 < deriv (fun z ↦ F (z, t)) x) (hd : 0 < deriv g t) :
@@ -112,10 +132,12 @@ theorem triangular_local {S : Set ℝ} (hS : IsOpen S) {F : ℝ × ℝ → ℝ} 
   have hfirst : deriv (fun z ↦ F (z,t)) x = (fderiv ℝ F (x,t)) (1,0) := hangle.deriv
   exact Prod.ext (sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right (hfirst ▸ hθ.ne'))) h₂
 
-/-- Simultaneous relative angular and signed-depth smoothing. The two
-coordinates have the same transition band. The central chart keeps the
-angle and scales the depth by a positive constant; all points beyond the
-transition retain the literal old triangular chart. -/
+/-- Given smooth angular functions with unit deck translation and positive
+angular derivatives, scalar depth functions vanishing at zero with positive
+derivatives there, and a positive support radius, construct a triangular
+interpolation. It is affine centrally, equals the supplied functions beyond
+the transition and has local smooth inverses on a smaller strip.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_triangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
     {L U : ℝ × ℝ → ℝ} (hL : ContDiffOn ℝ ∞ L (Prod.snd ⁻¹' S))
     (hU : ContDiffOn ℝ ∞ U (Prod.snd ⁻¹' S))
