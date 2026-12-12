@@ -22,8 +22,8 @@ public import ExoticS4.Lib.Algebra.Toolkit
 /-!
 # Square-Root, Sector, Separability, and Chebyshev-Support Assembly
 
-This module unifies thirteen pure algebraic leaf modules in `ExoticS4.Lib.Algebra` into four
-cohesive, deeply bridged algebraic packages and top-level master theorems:
+This module unifies thirteen algebraic modules in `ExoticS4.Lib.Algebra` into four
+algebraic summary structures and combined theorems:
 
 1. **`MultiSquareRootIntegralitySplitPackage`** (`SquareRootExtension`,
    `MultiSquareRootExtension`, `SquareRootIntegral`, `SquareSplit`):
@@ -69,9 +69,9 @@ cohesive, deeply bridged algebraic packages and top-level master theorems:
      `LinearEquiv` and support equality from `Support.quasiIso_of_stages`, and linear
      independence of Chebyshev powers of a transcendental element via detection.
 
-5. **Top-Level Unifying Master Theorems**:
+5. **Combined Algebraic Theorems**:
    * Connects all four packages: support and local-nilpotence transfer across `MultiRootExt`
-     scalar extension and balancing summands; full isomorphism of split multi-square-root
+     scalar extension and balancing summands; isomorphism of split multi-square-root
      extensions with `ProfileAlgebra` matching separability idempotents, balancing summands,
      and sector supports; and sector-filtered quasi-isomorphism decomposition for central
      involutions together with Chebyshev-residue detection.
@@ -872,8 +872,8 @@ end BalancingBridges
 
 /-! ### 2.3 `QuadraticSeparabilityBalancingPackage` -/
 
-/-- End-to-end separability, formal unramifiedness, translation invariance, and direct-summand
-balancing package for a commutative `T`-algebra `S`. -/
+/-- Combined separability, formal unramifiedness, translation invariance, and direct-summand
+balancing data for a commutative `T`-algebra `S`. -/
 structure QuadraticSeparabilityBalancingPackage (T S : Type*) [CommRing T] [CommRing S]
     [Algebra T S] where
   /-- The unique separability idempotent `e ∈ S ⊗[T] S`. -/
@@ -2088,12 +2088,12 @@ end ChebyshevSupportToolkitPackage
 end ChebyshevSupportToolkit
 
 /-!
-## Section 5: Top-Level Unifying Master Theorems
+## Section 5: Combined Algebraic Theorems
 
 Cross-package theorems linking all four packages:
 1. Support & local-nilpotence transfer across `MultiRootExt` scalar extension and balancing
    summands.
-2. Full split-extension bridge: `MultiRootExt A S (c · ^ 2) ≃ₐ[A] ProfileAlgebra A ι`
+2. Split-extension comparison: `MultiRootExt A S (c · ^ 2) ≃ₐ[A] ProfileAlgebra A ι`
    matching separability idempotents, balancing summands, and sector supports.
 3. Sector-filtered quasi-isomorphism decomposition for central involutions combined with
    Chebyshev-residue detection and the unified `SquareRootSectorSeparabilityMasterPackage`.
@@ -2101,7 +2101,7 @@ Cross-package theorems linking all four packages:
 
 section MasterTheorems
 
-/-! ### 5.1 Master Theorem 1: Local-nilpotence & support transfer across `MultiRootExt` -/
+/-! ### 5.1 Local-nilpotence & support transfer across `MultiRootExt` -/
 
 section MasterTransfer
 
@@ -2170,9 +2170,8 @@ theorem locallyNilpotent_balancing_of_base {T S : Type*} [CommRing T] [CommRing 
   rw [ExoticS4.locallyNilpotent_iff_forall_mem_support] at h ⊢
   exact fun p hp => h p (support_balancing_subset P X Y hp)
 
-/-- **Master Theorem 1 (`MultiRootExt` Integrality + Separability + Balancing + Support):**
-Every finite `MultiRootExt A S D` with `2` and all `D i` invertible simultaneously enjoys
-integrality, formal unramifiedness, prime lying-over, exact equivalence of local nilpotence
+/-- Given a finite `MultiRootExt A S D` with `2` and all `D i` invertible, combines
+integrality, formal unramifiedness, prime lying-over, equivalence of local nilpotence
 across `S ⊗[A] M`, and split balancing summands with support inclusion. -/
 theorem master_multiRootExt_integrality_separability_support [Fintype ι]
     (R : MultiRootExt A S D) [Invertible (2 : A)] [∀ i, Invertible (D i)] :
@@ -2197,7 +2196,7 @@ theorem master_multiRootExt_integrality_separability_support [Fintype ι]
 
 end MasterTransfer
 
-/-! ### 5.2 Master Theorem 2: Split `MultiRootExt` ↔ `ProfileAlgebra` ↔ Sector Support -/
+/-! ### 5.2 Split `MultiRootExt` ↔ `ProfileAlgebra` ↔ Sector Support -/
 
 section MasterSplitProfile
 
@@ -2277,8 +2276,7 @@ theorem locallyNilpotent_iff_forall_sectorSubmodule [Finite ι] {R : Type*} [Com
   simp only [Set.mem_iUnion, forall_exists_index]
   exact ⟨fun h χ p hp => h p χ hp, fun h p χ hp => h χ p hp⟩
 
-/-- **Master Theorem 2 (Split Multi-Square-Root ↔ ProfileAlgebra ↔ Sector Support):**
-For `R : MultiRootExt A S (fun i => c i ^ 2)` with `2` and all `c i` invertible,
+/-- Given `R : MultiRootExt A S (fun i => c i ^ 2)` with `2` and all `c i` invertible,
 `ofProfileAlgebra R ⊗ ofProfileAlgebra R` transports `profileSepIdem A ι` to `R.sepIdem`
 and intertwines diagonal sections, while every `S`-module splits internally into sector
 eigenspaces whose union of supports equals `Module.support S M`. -/
@@ -2314,12 +2312,11 @@ theorem master_split_profile_sector_separability {c : ι → A}
 
 end MasterSplitProfile
 
-/-! ### 5.3 Master Theorem 3: Sector-Filtered Quasi-Isomorphism & Master Bundle -/
+/-! ### 5.3 Sector-Filtered Quasi-Isomorphism & Summary Bundle -/
 
 section MasterFilteredSectors
 
-/-- **Master Theorem 3 (Sector-Filtered Cohomology & Support Decomposition):**
-Given commuting involutions `u : ι → R` with `2` invertible and a filtered complex
+/-- Given commuting involutions `u : ι → R` with `2` invertible and a filtered complex
 `P : ChebyshevSupportToolkitPackage R V`, `H(V)` splits internally into sector eigenspaces,
 `Module.support R H(F 0)` equals the union of the sector supports of `H(V)`, and scalar
 local nilpotence on `H(F 0)` is equivalent to local nilpotence on every sector of `H(V)`. -/

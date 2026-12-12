@@ -1,8 +1,8 @@
 /-
-Flagship pure-library assembly of the strict relative gluing dg category, relative composition,
-coefficient associativity and units, relative & exterior Fubini coherence, bank sewing,
-strict monoidal seam tensors, seam symmetry, annular three- and four-face gluing, two-cut hierarchy
-coherence, mixed-trace Fubini & coherence, and glued/twisted cyclic Hom complexes
+Library assembly of the strict relative gluing dg category, relative composition, coefficient
+associativity and units, relative & exterior Fubini coherence, collar-side sewing, strict monoidal
+seam tensors, seam symmetry, annular three- and four-face gluing, two-cut hierarchy coherence,
+mixed-trace Fubini & coherence, and glued/twisted cyclic Hom complexes
 (Route S K.9, K.9c, K.10a, K.10b, K.11; Paper F §2.2–§2.5, §5.3, §5.9; Paper X §11–§12).
 -/
 module
@@ -26,9 +26,9 @@ public import ExoticS4.Lib.Strict.GluedHom
 /-!
 # Relative-Fubini Gluing, Seam-Symmetry, and Mixed-Trace Coherence Assembly
 
-This pure-library flagship assembly unifies all fifteen strict relative-gluing, Fubini,
-monoidal seam-tensor, annular-gluing, two-cut hierarchy, and mixed-trace leaves of
-`ExoticS4/Lib/Strict/` into one cohesive strict relative gluing dg-category interface:
+This library assembly combines fifteen strict relative-gluing, Fubini, monoidal seam-tensor,
+annular-gluing, two-cut hierarchy, and mixed-trace modules of `ExoticS4/Lib/Strict/` into a
+strict relative gluing dg-category interface:
 
 1. **Section 1 — Relative DG-Category, Composition, Coefficient Associativity & Units**
    (`RelativeCategory`, `RelativeComposition`, `RelativeCoefficientAssoc`, `RelativeUnit`,
@@ -63,12 +63,11 @@ monoidal seam-tensor, annular-gluing, two-cut hierarchy, and mixed-trace leaves 
    and `shuffle_stack_natural` coherence, inverse `swapSeams` mixed prism, three-cuff
    `contractOrbit_reassociate` cohomology commutation; and the bundled `MixedTraceGluingPackage`
    and `TwistedOrbitTracePackage`.
-5. **Section 5 — Master Relative-Fubini Gluing Unifying Assembly**: top-level bundled
-   interfaces `StrictRelativeGluingMaster` and `AnnularTwoCutCoherenceMaster` together with
-   seven master synthesis theorems delivering end-to-end strict relative gluing, Fubini
-   coherence, annular seam-interchange symmetry, mixed-trace pentagon/prism coherence,
-   three-cuff orbit contraction, and field-level quasi-isomorphism descent across all fifteen
-   leaves.
+5. **Section 5 — Combined Relative-Fubini Gluing Assembly**: bundled interfaces
+   `StrictRelativeGluingMaster` and `AnnularTwoCutCoherenceMaster` together with seven combined
+   theorems for strict relative gluing, Fubini coherence, annular seam-interchange symmetry,
+   mixed-trace pentagon/prism coherence, three-cuff orbit contraction, and field-level
+   quasi-isomorphism descent across fifteen modules.
 -/
 
 @[expose] public noncomputable section
@@ -2311,12 +2310,13 @@ open Strict.StrictMonoidalDGCat Strict.AnnularFaceGluing Strict.Trace Strict.Two
 
 variable {k : Type} [CommRing k]
 
-/-! ### Flagship Master Package #1: `StrictRelativeGluingMaster` -/
+/-! ### Combined Structure #1: `StrictRelativeGluingMaster` -/
 
-/-- **Master Strict Relative-Gluing & Twisted-Trace Assembly**: packages a strict dg bicategory
-of seam bands `A`, right and left seam families `R, L`, a bimodule family `M`, and a strict
-bicategory endomorphism `twistMap : StrictBicatMap A A` inducing a `SeamTwist A`, unifying all
-relative-gluing, bank-sewing, Fubini, collar-module, and cyclic/twisted-trace interfaces. -/
+/-- **Strict Relative-Gluing & Twisted-Trace Summary**: packages a strict dg bicategory of seam
+bands `A`, right and left seam families `R, L`, a bimodule family `M`, and a strict bicategory
+endomorphism `twistMap : StrictBicatMap A A` inducing a `SeamTwist A`, collecting the
+relative-gluing, collar-side sewing, Fubini, collar-module, and cyclic/twisted-trace
+interfaces. -/
 structure StrictRelativeGluingMaster (A : DGBicat k) where
   /-- Negative-side strict right module family. -/
   right : A.RightFamily
@@ -2372,11 +2372,12 @@ def twistPushFunctor (G : StrictRelativeGluingMaster A) :
       G.relCat :=
   pushRelTensor G.twistMap G.right G.left
 
-/-- **Master Theorem #1 (Relative DG-Category, Units, Coefficient Associativity & Bank Sewing)**:
-simultaneously delivers full dg-category associativity, left/right unit laws, stacking
-associativity, bank-sewing unit identity, and strict commutation of bank sewing with
-`twistPushFunctor` across `RelativeCategory`, `RelativeComposition`, `RelativeCoefficientAssoc`,
-`RelativeUnit`, `RelativeBankSewing`, `GluedHom`, and `TwoCutHierarchyCoherence`. -/
+/-- **Relative DG-Category, Units, Coefficient Associativity & Collar-Side Sewing**: given
+`G : StrictRelativeGluingMaster A`, collects dg-category associativity, left/right unit laws,
+stacking associativity, collar-side sewing unit identity, and strict commutation of collar-side
+sewing with `twistPushFunctor` across `RelativeCategory`, `RelativeComposition`,
+`RelativeCoefficientAssoc`, `RelativeUnit`, `RelativeBankSewing`, `GluedHom`, and
+`TwoCutHierarchyCoherence`. -/
 theorem master_relative_dgcat_and_bank_sewing (G : StrictRelativeGluingMaster A)
     (x y z w : G.relCat.Obj)
     (u : (G.relCat.Hom x y).V) (v : (G.relCat.Hom y z).V) (t : (G.relCat.Hom z w).V)
@@ -2403,12 +2404,12 @@ theorem master_relative_dgcat_and_bank_sewing (G : StrictRelativeGluingMaster A)
     bankSewingHom_id_tmul G.right G.left p b,
     pushRelTensor_comp_bankSewing G.twistMap G.right G.left p⟩
 
-/-- **Master Theorem #2 (Relative & Exterior Fubini Coherence, Naturality & 3-Cut Pentagon)**:
-unifies `RelativeFubini`, `RelativeFubiniExterior`, `RelativeFubiniNaturality`, and
-`TwoCutHierarchyCoherence` for two consecutive connecting bimodules `P` and `Q`, giving
-strict forward/inverse exterior Fubini isomorphisms, componentwise quasi-isomorphisms,
-3-coefficient naturality, and the full 3-seam pentagon at both exterior-bimodule and
-relative-Hom levels. -/
+/-- **Relative & Exterior Fubini Coherence, Naturality & 3-Cut Pentagon**: given
+`G : StrictRelativeGluingMaster A` and two consecutive connecting bimodules `P` and `Q`, combines
+`RelativeFubini`, `RelativeFubiniExterior`, `RelativeFubiniNaturality`, and
+`TwoCutHierarchyCoherence`, giving strict forward/inverse exterior Fubini isomorphisms,
+componentwise quasi-isomorphisms, 3-coefficient naturality, and the 3-seam pentagon at both
+exterior-bimodule and relative-Hom levels. -/
 theorem master_relative_and_exterior_fubini_coherence (G : StrictRelativeGluingMaster A)
     {p₁ q₁ p₂ q₂ p₃ q₃ : A.Conf}
     (y : (G.left.Cat q₁).Obj) (x : (G.right.Cat p₃).Obj)
@@ -2451,9 +2452,10 @@ theorem master_relative_and_exterior_fubini_coherence (G : StrictRelativeGluingM
     relativeFubini_natural (leftModuleHomId (G.left.homModule y' y))
       (ψ.tensor (Bimodule.Hom.id Q)) (rightModuleHomId (G.right.homModule x x'))⟩
 
-/-- **Master Theorem #3 (Mixed-Trace Fubini, Pentagon, Prism & Twisted-Trace Gluing)**:
-unifies `MixedTraceCoherence`, `MixedTraceFubini`, `SeamSymmetry`, `GluedHom`, and
-`TwoCutHierarchyCoherence` under `G.twist`, delivering twisted-trace identity comparison,
+/-- **Mixed-Trace Fubini, Pentagon, Prism & Twisted-Trace Gluing**: given
+`G : StrictRelativeGluingMaster A` and bimodules `P, Q, R, S, W`, combines
+`MixedTraceCoherence`, `MixedTraceFubini`, `SeamSymmetry`, `GluedHom`, and
+`TwoCutHierarchyCoherence` under `G.twist`, giving twisted-trace identity comparison,
 mixed-trace reassociation quasi-isomorphism, 4-bimodule pentagon, and parallel `swapSeams`
 prism. -/
 theorem master_mixed_trace_fubini_and_twisted_gluing (G : StrictRelativeGluingMaster A)
@@ -2498,11 +2500,11 @@ theorem master_mixed_trace_fubini_and_twisted_gluing (G : StrictRelativeGluingMa
 
 end StrictRelativeGluingMaster
 
-/-! ### Flagship Master Package #2: `AnnularTwoCutCoherenceMaster` -/
+/-! ### Combined Structure #2: `AnnularTwoCutCoherenceMaster` -/
 
-/-- **Master Annular Two-Cut Coherence Assembly**: packages an independent pair of strict
-monoidal seam categories `(concentric, overlay)` with an `AnnularFaceGluingPackage` and
-two independent cyclic bimodules `(W₁, W₂)` for simultaneous seam-symmetry comparison. -/
+/-- **Annular Two-Cut Coherence Summary**: packages a pair of strict monoidal seam categories
+`(concentric, overlay)` with an `AnnularFaceGluingPackage` and two cyclic bimodules `(W₁, W₂)`
+for seam-symmetry comparison. -/
 structure AnnularTwoCutCoherenceMaster (concentric overlay : StrictMonoidalDGCat k) where
   /-- Bundled three-face (pants) and four-face (four-holed) annular gluing data. -/
   annular : AnnularFaceGluingPackage concentric overlay
@@ -2515,12 +2517,13 @@ namespace AnnularTwoCutCoherenceMaster
 
 variable {concentric overlay : StrictMonoidalDGCat k}
 
-/-- **Master Theorem #4 (Monoidal Tensor, Seam Symmetry & Annular Interchange Coherence)**:
-unifies `MonoidalTensor`, `SeamSymmetry`, `AnnularFaceGluing`, `RelativeBankSewing`, and
-`TwoCutHierarchyCoherence`, delivering Mac Lane pentagon/hexagon, `middleFourFunctor`
-involutivity, `swapSeams` quasi-isomorphism & length-zero Koszul sign, half-turn conjugation
-of inner-front and outer-back swaps, and quasi-isomorphism + bank-sewing compatibility for
-both `pantsReverseInterchange` and `fourHoledHalfTurnInterchange`. -/
+/-- **Monoidal Tensor, Seam Symmetry & Annular Interchange Coherence**: given
+`M : AnnularTwoCutCoherenceMaster concentric overlay`, combines `MonoidalTensor`, `SeamSymmetry`,
+`AnnularFaceGluing`, `RelativeBankSewing`, and `TwoCutHierarchyCoherence`, giving Mac Lane
+pentagon/hexagon, `middleFourFunctor` involutivity, `swapSeams` quasi-isomorphism & length-zero
+Koszul sign, half-turn conjugation of inner-front and outer-back swaps, and quasi-isomorphism +
+collar-side sewing compatibility for both `pantsReverseInterchange` and
+`fourHoledHalfTurnInterchange`. -/
 theorem master_monoidal_symmetry_and_annular_interchange
     (M : AnnularTwoCutCoherenceMaster concentric overlay)
     (px py : RelTensorObj
@@ -2584,11 +2587,11 @@ theorem master_monoidal_symmetry_and_annular_interchange
 
 end AnnularTwoCutCoherenceMaster
 
-/-! ### Top-Level Cross-Cutting Master Theorems (#5, #6, #7) -/
+/-! ### Combined Cross-Module Theorems (#5, #6, #7) -/
 
-/-- **Master Theorem #5 (Three-Cuff Orbit Contraction Coherence over Rings and Fields)**:
-combines `TwistedOrbitTracePackage.ring_coherence`, `contractOrbit_reassociate_mapH`, and
-`TwistedOrbitTracePackage.field_quasiIso` over a field `K` into a single end-to-end statement. -/
+/-- **Three-Cuff Orbit Contraction Coherence over Rings and Fields**: given a field `K` and
+`O : TwistedOrbitTracePackage A B C`, combines `TwistedOrbitTracePackage.ring_coherence`,
+`contractOrbit_reassociate_mapH`, and `TwistedOrbitTracePackage.field_quasiIso`. -/
 theorem master_three_cuff_orbit_coherence {K : Type} [Field K] {A B C : DGCat K}
     (O : TwistedOrbitTracePackage A B C)
     (a : A.Obj) (b : B.Obj) (c : C.Obj)
@@ -2628,10 +2631,11 @@ theorem master_three_cuff_orbit_coherence {K : Type} [Field K] {A B C : DGCat K}
   rcases O.field_quasiIso with ⟨q1, q2, q3, q4, q5⟩
   exact ⟨h1, h2, q1, q2, q3, q4, q5⟩
 
-/-- **Master Theorem #6 (Field-Level Quasi-Isomorphism Descent Across All Gluing Operations)**:
-over a field `K`, objectwise quasi-isomorphisms propagate through `relativeFubiniMapLeft`,
-`relativeFubiniMapRight`, both sides of `exteriorFubini`, `reassociateRelative`,
-`Trace.swapSeams`, and `pantsReverseInterchange`/`fourHoledHalfTurnInterchange`. -/
+/-- **Field-Level Quasi-Isomorphism Descent Across Gluing Operations**: given a field `K` and an
+objectwise quasi-isomorphism `ψ : Bimodule.Hom P P'` (`hψ`), quasi-isomorphisms propagate through
+`relativeFubiniMapLeft`, `relativeFubiniMapRight`, both sides of `exteriorFubini`,
+`reassociateRelative`, `Trace.swapSeams`, and
+`pantsReverseInterchange`/`fourHoledHalfTurnInterchange`. -/
 theorem master_field_quasiIso_descent {K : Type} [Field K]
     {A : DGBicat K} (L : A.LeftFamily) (R : A.RightFamily)
     {p₁ q₁ p₂ q₂ : A.Conf} (y : (L.Cat q₁).Obj) (x : (R.Cat p₂).Obj)
@@ -2677,11 +2681,11 @@ theorem master_field_quasiIso_descent {K : Type} [Field K]
     fourHoledHalfTurnInterchange_quasiIso concentric overlay
       M.annular.fourHoledRight M.annular.fourHoledLeft fx fy⟩
 
-/-- **Master Theorem #7 (End-to-End 15-Leaf Relative-Fubini Gluing Synthesis)**:
-simultaneously instantiates the strict relative gluing dg-category laws, bank-sewing
+/-- **Combined Fifteen-Module Relative-Fubini Gluing Synthesis**: given
+`G : StrictRelativeGluingMaster A` and `M : AnnularTwoCutCoherenceMaster concentric overlay` over
+a commutative ring `k`, combines the strict relative gluing dg-category laws, collar-side sewing
 pushforward commutation, exterior Fubini 3-cut pentagon, mixed-trace pentagon & prism,
-twisted-trace identity comparison, and annular pants/four-holed interchange coherence over
-any commutative ring `k`. -/
+twisted-trace identity comparison, and annular pants/four-holed interchange coherence. -/
 theorem master_end_to_end_relative_fubini_gluing
     {A : DGBicat k} (G : StrictRelativeGluingMaster A)
     {concentric overlay : StrictMonoidalDGCat k}

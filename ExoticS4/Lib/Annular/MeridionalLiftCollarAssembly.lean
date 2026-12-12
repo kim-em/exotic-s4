@@ -15,9 +15,9 @@ public import ExoticS4.Lib.Annular.MeridionalLevels
 public import ExoticS4.Lib.Annular.MeridionalRefinement
 
 /-!
-# Flagship assembly: meridional lift, foam-family, collar-reduction & refinement coherence
+# Assembly: meridional lift, foam-family, collar-reduction, and refinement coherence
 
-Pure-library unifying assembly bridging all 13 `Meridional*` leaf modules of Paper F
+Pure-library assembly collecting the 13 `Meridional*` modules of Paper F
 (l.203–266, 313–324, 354–438, 554–605, 1198–1231, 1272–1302, 1519–1528) and Paper X
 (l.1742–1765, 3863–3866, 3982–3996, 4406–4408) across five cohesive sections:
 
@@ -34,10 +34,10 @@ Pure-library unifying assembly bridging all 13 `Meridional*` leaf modules of Pap
    `movieGridRecutHomeomorph`, strict bifunctoriality and vertical homotopy calculus of
    `placeFoamChains`, and `sewMovieGridFoamIso` transporting 6-patch foam families through
    the marked right/left graded mates.
-3. **Bank Faces, Collar Reduction & Exterior-Family Reduction Package**
+3. **Collar Faces, Collar Reduction & Exterior-Family Reduction Package**
    (`MeridionalBankFaces`, `MeridionalCollarReduction`, `MeridionalExteriorFamilies`):
-   matching-disk bank-face contraction, crossing annihilation, pentagon associativity, and
-   direct bridge to `readCollar`/`sewCollar_faces`; full chain-homotopy equivalence and
+   matching-disk collar-face contraction, crossing annihilation, pentagon associativity, and
+   comparison with `readCollar`/`sewCollar_faces`; full chain-homotopy equivalence and
    cohomology quasi-isomorphism of `readCollar`/`reopenCollar`; strict chain-map section
    `reopenSewCollar`, bend naturality, and Koszul `switchSlots` involution; varying-exterior
    `refineFamily` transitivity, chain-level coherence, `movingCore` reparametrization and
@@ -50,8 +50,8 @@ Pure-library unifying assembly bridging all 13 `Meridional*` leaf modules of Pap
    center-clearance dichotomy, and Čech–singular homeomorphism base-change along
    `sewMovieGrid` and `liftHomeomorph`.
 5. **Master Meridional Lift & Collar Reduction Unifying Assembly**:
-   top-level `MeridionalLiftCollarSystem` and end-to-end master coherence theorems unifying
-   all 13 leaf modules.
+   top-level `MeridionalLiftCollarSystem` and summary coherence theorems collecting
+   all 13 modules.
 -/
 
 @[expose] public noncomputable section
@@ -2143,16 +2143,16 @@ section MasterAssembly
 open ExoticS4.Gl2 ExoticS4.Gl2.Tangle ExoticS4.Gl2.Tangle.MatchingModel ExoticS4.DGCat
   ExoticS4.Strict ExoticS4.Gl2.Annular
 
-/-- Master bundled system unifying all 13 `Meridional*` leaf modules into a single
-end-to-end meridional lift, movie-grid, foam-family, bank-face, collar-reduction,
-varying-exterior, and level-refinement package. -/
+/-- Bundled system collecting the 13 `Meridional*` modules into a single
+conditional meridional lift, movie-grid, foam-family, collar-face, collar-reduction,
+varying-exterior, and level-refinement record. -/
 structure MeridionalLiftCollarSystem (R₀ k : Type)
     [CommRing R₀] [Invertible (2 : R₀)] [CommRing k] [Algebra k R₀] where
   /-- Section 1–2 geometric core-lift & aperture-grid package (`MeridionalCut`,
   `MeridionalSlabs`, `MeridionalCoreLift`, `MeridionalLiftSewing`, `MeridionalLiftChains`,
   `MeridionalExteriorPlacement`, `MeridionalMovieGrid`). -/
   grid : ExteriorFoamGridPackage
-  /-- Section 3 matching-disk bank parameters (`MeridionalBankFaces`). -/
+  /-- Section 3 matching-disk collar parameters (`MeridionalBankFaces`). -/
   pigments : Pigments R₀
   /-- Transcendence of the pigment variable `T` over `k`. -/
   transcendental : Transcendental k pigments.teeVal
@@ -2163,10 +2163,6 @@ structure MeridionalLiftCollarSystem (R₀ k : Type)
   /-- Section 3 DG-category collar-reduction package (`MeridionalFoamFamilies`,
   `MeridionalCollarReduction`, `MeridionalExteriorFamilies`). -/
   collar : CollarExteriorReductionPackage k
-  /-- Compatibility of the Thom model between the geometric grid and collar package. -/
-  thom_eq : collar.thom = grid.core.thom
-  /-- Compatibility of the aperture radius between the geometric grid and collar package. -/
-  radius_eq : collar.radius = grid.radius
   /-- Section 4 multi-stage smooth strand level-refinement hierarchy (`MeridionalLevels`,
   `MeridionalRefinement`). -/
   levels : LevelRefinementPackage
@@ -2207,8 +2203,8 @@ theorem master_geometry_and_lift_coherence (t : I) :
     ?_⟩
   simp [coreInterval_degree]
 
-/-- Master Theorem 2 (Bank Faces, Collar Reduction & Varying-Exterior Coherence):
-simultaneously certifies matching-disk bank-face quasi-isomorphism and crossing
+/-- Summary Theorem 2 (Collar Faces, Collar Reduction & Varying-Exterior Coherence):
+simultaneously records matching-disk collar-face quasi-isomorphism and crossing
 annihilation, `readCollar` quasi-isomorphism and cone acyclicity, strict chain-map right
 inverses for both fixed-presentation `sewCollar` and varying-exterior `placeFamilyCollar`,
 and radius-recut invariance of `sewCollar`. -/
@@ -2288,8 +2284,8 @@ theorem master_level_refinement_and_clearance_coherence :
     center_clearance_can_fail_under_insertion,
     fun hr hclear hu => (radius_clearance_preserved_under_insertion hr hclear hu).2.2⟩
 
-/-- End-to-end flagship summary theorem uniting all 13 `Meridional*` leaf modules from a
-single `MeridionalLiftCollarSystem` together with any open covering level relation `G` on
+/-- Conditional summary theorem collecting the 13 `Meridional*` modules given a
+`MeridionalLiftCollarSystem` together with any open covering level relation `G` on
 the global lift space `FramedLift S.collar.thom S.collar.surface`. -/
 theorem master_end_to_end_assembly (t : I) (r' : I) (q : ℤ)
     {G : Set (FramedLift S.collar.thom S.collar.surface × ℝ)} (hG : IsOpen G)
