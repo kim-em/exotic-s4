@@ -28,12 +28,12 @@ Specializing to `matchingDisk hT r` and transporting along the mutually inverse 
    `strictFoamTraceComparison` into `Gl2.Annular.normalizedComplex hT r` (over any commutative
    ring `k`), intertwining `Strict.Trace.insertZero` on matching identities with the matching
    identity basis of `normalizedComplex hT r`.
-2. Unconditional Proposition 7.2(1) support (`CohHLE 0`, `CohGE 0`), concentration on `δ = 0`
+2. Proposition 7.2(1) support (`CohHLE 0`, `CohGE 0`), concentration on `δ = 0`
    (`Hdeg h q = ⊥` for `h + q = 0`, `h ≠ 0`), Catalan rank (`catalan m`) in bidegree `(0, 0)`,
    and `AnnularCutModel` instances for both
    `Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))` and
    `Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))` over any field `k`
-   (paper X, lines 3980–4012).
+   with `hT : Transcendental k P.teeVal` (paper X, lines 3980–4012).
 3. Binary external-product transport via `Strict.Trace.ezDeformationRetract` (paper X,
    lines 4115–4130), giving `CohHLE 0`, `CohGE 0`, `δ = 0` concentration, Catalan-product rank
    `catalan m₁ * catalan m₂`, and length-zero identity spanning for the external product of two
@@ -1797,7 +1797,7 @@ theorem strictFoamTrace_deg_zero_eq_span_insertZero :
 
 end MatchingComparisons
 
-/-! ### Section 3: Unconditional Proposition 7.2(1) package (`Field k`) -/
+/-! ### Section 3: Proposition 7.2(1) bounds and ranks (`Field k`, `Transcendental k P.teeVal`) -/
 
 section MatchingFieldResults
 
@@ -1813,8 +1813,8 @@ def strictMatchingTraceCutModel :
   deg_h _ _ := normalizedComplex_degree_h hT r
   deg_delta _ _ := normalizedComplex_degree_delta hT r
 
-/-- Unconditional Brundan–Stroppel bound on
-`Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))` (paper X, lines 3980–4012). -/
+/-- Brundan–Stroppel bound on `Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))`,
+given `Field k` and `hT : Transcendental k P.teeVal` (paper X, lines 3980–4012). -/
 theorem strictMatchingTrace_brundanStroppelBound :
     (Trace.complex (Bimodule.diagonal (matchingDisk hT r))).BrundanStroppelBound :=
   GComplex.BrundanStroppelBound.of_injective (f := strictMatchingTraceComparison hT r)
@@ -1834,17 +1834,16 @@ theorem strictMatchingTrace_cohGE :
     (Trace.complex (Bimodule.diagonal (matchingDisk hT r))).CohGE 0 :=
   (strictMatchingTraceCutModel hT r).cohGE
 
-/-- **Unconditional concentration on `δ = 0`** for
-`Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))` (paper X, Proposition 7.2(1),
-lines 3980–4012). -/
+/-- **Concentration on `δ = 0`** for `Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))`,
+given `Field k` and `hT : Transcendental k P.teeVal` (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem strictMatchingTrace_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Trace.complex (Bimodule.diagonal (matchingDisk hT r))).Hdeg h q = ⊥ :=
   (strictMatchingTraceCutModel hT r).Hdeg_eq_bot
     (BrundanStroppel.normalizedComplex_brundanStroppelBound hT r) hq hh
 
-/-- **Unconditional Catalan rank** in bidegree `(0, 0)` for
-`Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))` (paper X, Proposition 7.2(1),
-lines 3980–3993). -/
+/-- **Catalan rank** in bidegree `(0, 0)` for
+`Strict.Trace.complex (Bimodule.diagonal (matchingDisk hT r))`, given `Field k` and
+`hT : Transcendental k P.teeVal` (paper X, Proposition 7.2(1), lines 3980–3993). -/
 theorem strictMatchingTrace_finrank_Hdeg_zero :
     Module.finrank k ((Trace.complex (Bimodule.diagonal (matchingDisk hT r))).Hdeg 0 0) =
       catalan m :=
@@ -1924,8 +1923,8 @@ def strictFoamTraceCutModel :
   deg_delta _ _ := normalizedComplex_degree_delta hT r
 
 include hT in
-/-- Unconditional Brundan–Stroppel bound on
-`Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))` (paper X, lines 3980–4012). -/
+/-- Brundan–Stroppel bound on `Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))`,
+given `Field k` and `hT : Transcendental k P.teeVal` (paper X, lines 3980–4012). -/
 theorem strictFoamTrace_brundanStroppelBound :
     (Trace.complex (Bimodule.diagonal (foamMatchingDisk (k := k) P r))).BrundanStroppelBound :=
   GComplex.BrundanStroppelBound.of_injective (f := strictFoamTraceComparison hT r)
@@ -1948,18 +1947,18 @@ theorem strictFoamTrace_cohGE :
   (strictFoamTraceCutModel hT r).cohGE
 
 include hT in
-/-- **Unconditional concentration on `δ = 0`** for
-`Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))` (paper X, Proposition 7.2(1),
-lines 3980–4012). -/
+/-- **Concentration on `δ = 0`** for
+`Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))`, given `Field k` and
+`hT : Transcendental k P.teeVal` (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem strictFoamTrace_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Trace.complex (Bimodule.diagonal (foamMatchingDisk (k := k) P r))).Hdeg h q = ⊥ :=
   (strictFoamTraceCutModel hT r).Hdeg_eq_bot
     (BrundanStroppel.normalizedComplex_brundanStroppelBound hT r) hq hh
 
 include hT in
-/-- **Unconditional Catalan rank** in bidegree `(0, 0)` for
-`Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))` (paper X, Proposition 7.2(1),
-lines 3980–3993). -/
+/-- **Catalan rank** in bidegree `(0, 0)` for
+`Strict.Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))`, given `Field k` and
+`hT : Transcendental k P.teeVal` (paper X, Proposition 7.2(1), lines 3980–3993). -/
 theorem strictFoamTrace_finrank_Hdeg_zero :
     Module.finrank k
         ((Trace.complex (Bimodule.diagonal (foamMatchingDisk (k := k) P r))).Hdeg 0 0) =
@@ -2299,8 +2298,9 @@ theorem strictFoamTracePair_cohGE {m₁ m₂ : ℕ} (r₁ : Matching m₁) (r₂
   (strictFoamTracePairCutModel hT r₁ r₂).cohGE
 
 include hT in
-/-- **Unconditional concentration on `δ = 0`** for the strict diagonal trace of the external
-product of two matching foam disk categories (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Concentration on `δ = 0`** for the strict diagonal trace of the external product of two
+matching foam disk categories, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem strictFoamTracePair_Hdeg_eq_bot {m₁ m₂ : ℕ} (r₁ : Matching m₁) (r₂ : Matching m₂)
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Trace.complex ((Bimodule.diagonal (foamMatchingDisk (k := k) P r₁)).boxtimes
@@ -2309,8 +2309,9 @@ theorem strictFoamTracePair_Hdeg_eq_bot {m₁ m₂ : ℕ} (r₁ : Matching m₁)
     (normalizedPair_brundanStroppelBound hT r₁ r₂) hq hh
 
 include hT in
-/-- **Unconditional Catalan-product rank** in bidegree `(0, 0)` for the strict diagonal trace of
-the external product of two matching foam disk categories (paper X, lines 4115–4130). -/
+/-- **Catalan-product rank** in bidegree `(0, 0)` for the strict diagonal trace of the external
+product of two matching foam disk categories, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, lines 4115–4130). -/
 theorem strictFoamTracePair_finrank_Hdeg_zero {m₁ m₂ : ℕ} (r₁ : Matching m₁) (r₂ : Matching m₂) :
     Module.finrank k
         ((Trace.complex ((Bimodule.diagonal (foamMatchingDisk (k := k) P r₁)).boxtimes
@@ -2561,8 +2562,9 @@ theorem strictMatchingTracePair_cohGE {m₁ m₂ : ℕ} (r₁ : Matching m₁) (
       (Bimodule.diagonal (matchingDisk hT r₂)))).CohGE 0 :=
   (strictMatchingTracePairCutModel hT r₁ r₂).cohGE
 
-/-- **Unconditional concentration on `δ = 0`** for the strict diagonal trace of the external
-product of two matching disk categories (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Concentration on `δ = 0`** for the strict diagonal trace of the external product of two
+matching disk categories, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem strictMatchingTracePair_Hdeg_eq_bot {m₁ m₂ : ℕ} (r₁ : Matching m₁) (r₂ : Matching m₂)
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Trace.complex ((Bimodule.diagonal (matchingDisk hT r₁)).boxtimes
@@ -2570,8 +2572,9 @@ theorem strictMatchingTracePair_Hdeg_eq_bot {m₁ m₂ : ℕ} (r₁ : Matching m
   (strictMatchingTracePairCutModel hT r₁ r₂).Hdeg_eq_bot
     (normalizedPair_brundanStroppelBound hT r₁ r₂) hq hh
 
-/-- **Unconditional Catalan-product rank** in bidegree `(0, 0)` for the strict diagonal trace of
-the external product of two matching disk categories (paper X, lines 4115–4130). -/
+/-- **Catalan-product rank** in bidegree `(0, 0)` for the strict diagonal trace of the external
+product of two matching disk categories, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, lines 4115–4130). -/
 theorem strictMatchingTracePair_finrank_Hdeg_zero {m₁ m₂ : ℕ}
     (r₁ : Matching m₁) (r₂ : Matching m₂) :
     Module.finrank k
@@ -2600,8 +2603,9 @@ theorem strictFoamTraceTrackList_cohGE (tracks : List (Σ m : ℕ, Matching m)) 
     (quasiIsomorphic_of_quasiIso (strictFoamTraceTrackTensorComparison_quasiIso hT tracks))
 
 include hT in
-/-- **Unconditional multi-track Brundan–Stroppel bound** for `PlanarHom.trackTensor` of strict
-diagonal foam matching traces (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Multi-track Brundan–Stroppel bound** for `PlanarHom.trackTensor` of strict diagonal foam
+matching traces, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem strictFoamTraceTrackList_brundanStroppelBound (tracks : List (Σ m : ℕ, Matching m)) :
     (PlanarHom.trackTensor k
       (strictFoamTraceTrackList (k := k) P tracks)).BrundanStroppelBound := by
@@ -2612,8 +2616,9 @@ theorem strictFoamTraceTrackList_brundanStroppelBound (tracks : List (Σ m : ℕ
     exact strictFoamTrace_brundanStroppelBound hT t.2
 
 include hT in
-/-- **Unconditional multi-track concentration on `δ = 0`** for `PlanarHom.trackTensor` of strict
-diagonal foam matching traces (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Multi-track concentration on `δ = 0`** for `PlanarHom.trackTensor` of strict diagonal foam
+matching traces, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem strictFoamTraceTrackList_Hdeg_eq_bot (tracks : List (Σ m : ℕ, Matching m))
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (PlanarHom.trackTensor k (strictFoamTraceTrackList (k := k) P tracks)).Hdeg h q = ⊥ :=
@@ -2621,8 +2626,9 @@ theorem strictFoamTraceTrackList_Hdeg_eq_bot (tracks : List (Σ m : ℕ, Matchin
     (quasiIsomorphic_of_quasiIso (strictFoamTraceTrackTensorComparison_quasiIso hT tracks)) hq hh
 
 include hT in
-/-- **Unconditional multi-track Catalan-product rank** in bidegree `(0, 0)` for
-`PlanarHom.trackTensor` of strict diagonal foam matching traces (paper X, lines 4115–4130). -/
+/-- **Multi-track Catalan-product rank** in bidegree `(0, 0)` for `PlanarHom.trackTensor` of
+strict diagonal foam matching traces, given `Field k` and `hT : Transcendental k P.teeVal`
+(paper X, lines 4115–4130). -/
 theorem strictFoamTraceTrackList_finrank_Hdeg_zero (tracks : List (Σ m : ℕ, Matching m)) :
     Module.finrank k
         ((PlanarHom.trackTensor k (strictFoamTraceTrackList (k := k) P tracks)).Hdeg 0 0) =
