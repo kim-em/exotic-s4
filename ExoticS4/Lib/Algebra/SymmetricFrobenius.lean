@@ -812,8 +812,8 @@ def toCoalgebra : Coalgebra R A where
   rTensor_counit_comp_comul := F.rTensor_counit_comp_frobComul
   lTensor_counit_comp_comul := F.lTensor_counit_comp_frobComul
 
-/-- Compatibility with Mathlib's `Coalgebra.IsFrobenius`: the induced coalgebra satisfies the Frobenius
-equations. -/
+/-- Compatibility with Mathlib's `Coalgebra.IsFrobenius`: the induced coalgebra satisfies the
+Frobenius equations. -/
 theorem isFrobenius_toCoalgebra :
     @Coalgebra.IsFrobenius R A _ _ _ _ _ F.toCoalgebra.toCoalgebraStruct := by
   let _ : Coalgebra R A := F.toCoalgebra
