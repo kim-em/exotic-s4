@@ -2238,6 +2238,7 @@ import ExoticS4.Paper.Manifold.FourPlatPeripheral
 import ExoticS4.Paper.Manifold.FourPlatPresentationWords
 import ExoticS4.Paper.Manifold.FourPlatSurvivingParallel
 import ExoticS4.Paper.Manifold.FourPlatSurvivingPreferredParallel
+import ExoticS4.Paper.Manifold.FourPlatTubeOrientation
 import ExoticS4.Paper.Manifold.FourPlatTwistBox
 import ExoticS4.Paper.Manifold.GenusTwoCuffOrientation
 import ExoticS4.Paper.Manifold.GenusTwoEuler
@@ -2245,6 +2246,7 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
 import ExoticS4.Paper.Manifold.GenusTwoSurface
+import ExoticS4.Paper.Manifold.GenusTwoSwapSelfCuffs
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarEuler
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
@@ -2414,6 +2416,7 @@ import ExoticS4.Paper.Manifold.SatelliteInnerEdgeStrips
 import ExoticS4.Paper.Manifold.SatelliteInnerTransition
 import ExoticS4.Paper.Manifold.SatelliteInteriorComparison
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicEndPantsRegularity
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
