@@ -61,6 +61,7 @@ import ExoticS4.Lib.Algebra.KhovanovFrobenius
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
 import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
+import ExoticS4.Lib.Algebra.LocallyNilpotent
 import ExoticS4.Lib.Algebra.LyndonFoxAlexander
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion

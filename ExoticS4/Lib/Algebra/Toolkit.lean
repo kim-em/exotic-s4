@@ -4,6 +4,7 @@ involutions, total residues, transcendence, and the linear-algebra form of detec
 -/
 module
 
+public import ExoticS4.Lib.Algebra.LocallyNilpotent
 public import Mathlib
 
 /-!
@@ -12,6 +13,9 @@ public import Mathlib
 Blueprint nodes: F.19 (Lemma F:4.3), the local nilpotence toolkit (blueprint 4.1 item 11),
 the sector algebra of Section 13.1 (item 10, part of IV.11), transcendence (item 12, part of
 G.2) and the detection lemma that assembles Theorem 1.2 (G.2).
+
+The locally nilpotent `1 - N` inversion lemma used throughout item 6 lives in
+`ExoticS4.Lib.Algebra.LocallyNilpotent`.
 -/
 
 @[expose] public section

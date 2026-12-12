@@ -924,8 +924,13 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    `locallyNilpotent_mul_of_commute_right`; (b) `ker_smul_add_locallyNilpotent_eq_bot` and
    `injective_smul_add_locallyNilpotent` (kernel/injectivity form; the commuting-unit case also uses
    `RingTheory.Nilpotent.isUnit_add_left_of_commute`); (e) `subsingleton_of_bijective_of_locallyNilpotent`
-   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Not done: (c) the telescope complex and
-   its acyclicity, and (d), which need the bar-complex infrastructure.
+   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Also in
+   `ExoticS4/Lib/Algebra/LocallyNilpotent.lean`: `one_sub_isUnit_of_locallyNilpotent` and
+   `isUnit_sub_of_commute_of_locallyNilpotent`, the full "L invertible, L − R locally nilpotent and
+   commuting implies R invertible" form of (b) for endomorphisms of a module (the geometric-series
+   argument of F l.3161–3176), with the unit exhibited by the finite geometric series
+   `∑_{i < k} N ^ i`. Not done: (c) the telescope complex and its acyclicity, and (d), which need the
+   bar-complex infrastructure.
 7. **Lemma 5.1 commutative-algebra core** (l.3027-3035): supports of derived tensor products over
    S_a (x) S_a with diagonal bimodules; lying over a localized vertex ring. M.
 8. **Lemma 5.4 algebra** (l.3263-3269, 3318-3348): A_0 = R[t_j]/(t_j^2 - D_j) is finite free
