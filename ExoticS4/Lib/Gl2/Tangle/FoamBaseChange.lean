@@ -4,6 +4,7 @@ Scalar base change for the shaded foam category and its T = 0 fibre.
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
+public import ExoticS4.Lib.Gl2.Tangle.MatchingLee
 public import ExoticS4.Lib.Homological.MultilinearBaseChange
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.RingTheory.TensorProduct.Basic
@@ -25,15 +26,6 @@ set_option backward.isDefEq.respectTransparency.types false
 namespace ExoticS4.Gl2
 
 open TensorProduct
-
-/-- Push forward pigments along a ring homomorphism. -/
-def Pigments.map {R R' : Type*} [CommRing R] [CommRing R'] (f : R →+* R') (P : Pigments R) :
-    Pigments R' where
-  r b := Units.map f.toMonoidHom (P.r b)
-  sq_add_sq := by
-    have h := congrArg f P.sq_add_sq
-    rw [map_add, map_pow, map_pow, map_zero] at h
-    exact h
 
 /-- Invertibility of `2` in `L ⊗[K] R` inherited from `R`, with `⅟2 = 1 ⊗ₜ ⅟2`. -/
 @[instance_reducible]
