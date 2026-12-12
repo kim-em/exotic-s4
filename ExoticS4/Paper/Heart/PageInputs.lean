@@ -81,6 +81,16 @@ theorem testBound_of_supportInputs (hR : D.R3o.NonpositiveHomological)
       PageCalculation.SupportInputs D.pageGeometry (T.upperTruncation hR n)) : D.TestBound :=
   (PageCalculation.PageTestModel.ofSupportInputs hR inputs).relative_bound
 
+/-- Sections 11.2–11.6 of X from their named inputs over a cohomologically nonpositive
+source `R3o` (`∀ a b, (R3o.Hom a b).CohHLE 0`, X l.6877–6885), passing automatically to
+`R3o.nonpositiveModel`. -/
+theorem testBound_of_homUpperSupportInputs (hR : ∀ a b, (D.R3o.Hom a b).CohHLE 0)
+    (inputs : ∀ T : D.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      PageCalculation.SupportInputs D.pageGeometry.restrictNonpositive
+        ((D.R3o.nonpositiveModelIncl.restrictRight T).upperTruncation
+          D.R3o.nonpositiveModel_nonpositive n)) : D.TestBound :=
+  (PageCalculation.PageTestModel.ofHomUpperSupportInputs hR inputs).relative_bound
+
 /-- **Lemma X:11.2** (X 6840–6870): "If every module in (11.3) has bound zero, then Theorem
 11.1 holds." Uses the two cell resolutions only. -/
 theorem boundZero_of_testBound (h : D.TestBound) : D.BoundZero :=
@@ -94,6 +104,15 @@ theorem boundZero_of_supportInputs (hR : D.R3o.NonpositiveHomological)
     (inputs : ∀ T : D.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
       PageCalculation.SupportInputs D.pageGeometry (T.upperTruncation hR n)) : D.BoundZero :=
   D.boundZero_of_testBound (D.testBound_of_supportInputs hR inputs)
+
+/-- **Theorem X:11.1** from cohomological nonpositivity of `R3o`, the named inputs of
+Sections 11.2–11.6 over `R3o.nonpositiveModel`, and the two cell resolutions. -/
+theorem boundZero_of_homUpperSupportInputs (hR : ∀ a b, (D.R3o.Hom a b).CohHLE 0)
+    (inputs : ∀ T : D.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      PageCalculation.SupportInputs D.pageGeometry.restrictNonpositive
+        ((D.R3o.nonpositiveModelIncl.restrictRight T).upperTruncation
+          D.R3o.nonpositiveModel_nonpositive n)) : D.BoundZero :=
+  D.boundZero_of_testBound (D.testBound_of_homUpperSupportInputs hR inputs)
 
 /-- The estimate passes across first-jet inversion (X 7687–7689): "Its estimate extends across
 first-jet inversion by restricting the localized test module to the ordinary algebra before
