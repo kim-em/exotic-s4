@@ -29,8 +29,8 @@ commutative ring `R` (Paper X, Theorem 8.5(3), l. 5606–5614; Lemma 10.8; bluep
 * `kerFullCuffMapEquivInvariants`: explicit `R`-linear equivalence
   `ker (fullCuffMap g h) ≃ₗ[R] Invariants g h` with inverse `v ↦ (-v, -v, v)`
   (`ker(H₁(∂U; N) → H₁(U; N)) ≅ N^{π₁ U}`, Paper X l. 5606–5614).
-* `properCuffMap_injective`: unconditional injectivity of the restricted cuff map for every
-  proper 2-cuff subset `{1, 2}`, `{1, 3}`, `{2, 3}`.
+* `properCuffMap_injective`: injectivity of the restricted cuff map for every proper 2-cuff
+  subset `{1, 2}`, `{1, 3}`, `{2, 3}` (for any `R`-linear automorphisms `g, h : N ≃ₗ[R] N`).
 * `fullCuffMap_injective_iff`: `fullCuffMap g h` is injective if and only if
   `ker (g - 1) ⊓ ker (h - 1) = ⊥`.
 * Long exact sequence of `(U, ∂U)` via the explicit mapping cone `H1RelPants g h`: exactness of
@@ -289,7 +289,7 @@ def cuffMap23 (g h : N ≃ₗ[R] N) :
        map_smul' := fun _ _ => by ext <;> simp } :
       ↥(LinearMap.ker (subId h)) × ↥(LinearMap.ker (subId (h.trans g))) →ₗ[R] H1Boundary g h)
 
-/-- The 2-cuff map on `{1, 2}` is unconditionally injective. -/
+/-- The 2-cuff map on `{1, 2}` is injective for any `g, h : N ≃ₗ[R] N`. -/
 theorem cuffMap12_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap12 g h) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro p hp
@@ -300,7 +300,7 @@ theorem cuffMap12_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap1
   · exact Subtype.ext (by simpa using hx₁)
   · exact Subtype.ext (by simpa using hx₂)
 
-/-- The 2-cuff map on `{1, 3}` is unconditionally injective. -/
+/-- The 2-cuff map on `{1, 3}` is injective for any `g, h : N ≃ₗ[R] N`. -/
 theorem cuffMap13_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap13 g h) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro p hp
@@ -312,7 +312,7 @@ theorem cuffMap13_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap1
   · exact Subtype.ext (by simpa [hp₂] using hx₁)
   · exact Subtype.ext hp₂
 
-/-- The 2-cuff map on `{2, 3}` is unconditionally injective. -/
+/-- The 2-cuff map on `{2, 3}` is injective for any `g, h : N ≃ₗ[R] N`. -/
 theorem cuffMap23_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap23 g h) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro p hp
@@ -324,8 +324,8 @@ theorem cuffMap23_injective (g h : N ≃ₗ[R] N) : Function.Injective (cuffMap2
   · exact Subtype.ext (by simpa [hp₂] using hx₂)
   · exact Subtype.ext hp₂
 
-/-- For every proper 2-cuff subset `{1, 2}`, `{1, 3}`, `{2, 3}`, the restricted cuff map
-`H₁(∂_I U; N) →ₗ[R] H₁(U; N)` is unconditionally injective (Paper X, Theorem 8.5(3)). -/
+/-- For every proper 2-cuff subset `{1, 2}`, `{1, 3}`, `{2, 3}` and any `g, h : N ≃ₗ[R] N`,
+the restricted cuff map `H₁(∂_I U; N) →ₗ[R] H₁(U; N)` is injective (Paper X, Theorem 8.5(3)). -/
 theorem properCuffMap_injective (g h : N ≃ₗ[R] N) :
     Function.Injective (cuffMap12 g h) ∧
     Function.Injective (cuffMap13 g h) ∧
@@ -627,7 +627,7 @@ def cuffRestriction23 (g h : M ≃ₗ[R] M) :
       (M ⧸ LinearMap.range (subId h)) × (M ⧸ LinearMap.range (subId (h.trans g))) :=
   LinearMap.prod (cuffRestriction2 g h) (cuffRestriction3 g h)
 
-/-- Cuff restriction onto `{1, 2}` is unconditionally surjective. -/
+/-- Cuff restriction onto `{1, 2}` is surjective for any `g, h : M ≃ₗ[R] M`. -/
 theorem cuffRestriction12_surjective (g h : M ≃ₗ[R] M) :
     Function.Surjective (cuffRestriction12 g h) := by
   rintro ⟨u, v⟩
@@ -637,7 +637,7 @@ theorem cuffRestriction12_surjective (g h : M ≃ₗ[R] M) :
     | H b =>
       exact ⟨(LinearMap.range (coboundary g h)).mkQ (a, b), rfl⟩
 
-/-- Cuff restriction onto `{1, 3}` is unconditionally surjective. -/
+/-- Cuff restriction onto `{1, 3}` is surjective for any `g, h : M ≃ₗ[R] M`. -/
 theorem cuffRestriction13_surjective (g h : M ≃ₗ[R] M) :
     Function.Surjective (cuffRestriction13 g h) := by
   rintro ⟨u, w⟩
@@ -651,7 +651,7 @@ theorem cuffRestriction13_surjective (g h : M ≃ₗ[R] M) :
       · change (LinearMap.range (subId (h.trans g))).mkQ (a + g (g.symm (c - a))) = _
         simp
 
-/-- Cuff restriction onto `{2, 3}` is unconditionally surjective. -/
+/-- Cuff restriction onto `{2, 3}` is surjective for any `g, h : M ≃ₗ[R] M`. -/
 theorem cuffRestriction23_surjective (g h : M ≃ₗ[R] M) :
     Function.Surjective (cuffRestriction23 g h) := by
   rintro ⟨v, w⟩
@@ -665,8 +665,8 @@ theorem cuffRestriction23_surjective (g h : M ≃ₗ[R] M) :
       · change (LinearMap.range (subId (h.trans g))).mkQ ((c - g b) + g b) = _
         simp
 
-/-- Cohomology cuff restriction is unconditionally surjective for every proper 2-cuff subset
-`{1, 2}`, `{1, 3}`, `{2, 3}`. -/
+/-- Cohomology cuff restriction is surjective for every proper 2-cuff subset
+`{1, 2}`, `{1, 3}`, `{2, 3}` and any `g, h : M ≃ₗ[R] M`. -/
 theorem cohomology_cuffRestriction_surjective_of_proper (g h : M ≃ₗ[R] M) :
     Function.Surjective (cuffRestriction12 g h) ∧
     Function.Surjective (cuffRestriction13 g h) ∧
