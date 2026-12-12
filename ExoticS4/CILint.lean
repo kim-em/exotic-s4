@@ -266,6 +266,7 @@ import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.KernelTriviality
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.LocalRingIwahori
 import ExoticS4.Lib.ArcGroup.ProjectiveQuotientJets
 import ExoticS4.Lib.ArcGroup.RationalFixedVectors
 import ExoticS4.Lib.ArcGroup.RationalJetAction
