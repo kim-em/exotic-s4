@@ -39,6 +39,8 @@ import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.CurrentModuleRigidity
 import ExoticS4.Lib.Algebra.Elimination
 import ExoticS4.Lib.Algebra.FormalTaylorShift
+import ExoticS4.Lib.Algebra.FoxCalculus
+import ExoticS4.Lib.Algebra.FoxMagnusCalculus
 import ExoticS4.Lib.Algebra.FreeGroupCyclicallyReduced
 import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.FrobeniusExamples
@@ -59,6 +61,7 @@ import ExoticS4.Lib.Algebra.KhovanovFrobenius
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
 import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
+import ExoticS4.Lib.Algebra.LyndonFoxAlexander
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.ModularGroupFreeProduct
@@ -108,6 +111,7 @@ import ExoticS4.Lib.Algebra.TraceBasisRecovery
 import ExoticS4.Lib.Algebra.TraceFormRadical
 import ExoticS4.Lib.Algebra.TraceRing
 import ExoticS4.Lib.Algebra.TranscendenceLocalization
+import ExoticS4.Lib.Algebra.TruncatedFreeAlgebra
 import ExoticS4.Lib.Algebra.TwistedCocenterCount
 import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
@@ -2668,6 +2672,7 @@ import ExoticS4.Paper.SkeinWidth.PackingCount
 import ExoticS4.Paper.SkeinWidth.PackingTensors
 import ExoticS4.Paper.SkeinWidth.Rematching
 import ExoticS4.Paper.SkeinWidth.RematchingCount
+import ExoticS4.Paper.SkeinWidth.ReorderingBraid
 import ExoticS4.Paper.SkeinWidth.SkeinWidthAssembly
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
