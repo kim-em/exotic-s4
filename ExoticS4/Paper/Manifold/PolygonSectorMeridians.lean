@@ -2,9 +2,9 @@ import ExoticS4.Paper.Manifold.PolygonCap
 import Mathlib.Topology.Subpath
 
 /-!
-# Reading a normal-circle segment in a polygon sector
+# Normal-circle subpaths in a polygon sector
 
-A segment of the positive disk meridian that stays in a sector chart lifts
+Given a sector chart containing a segment of the positive disk meridian, the segment lifts
 to the exterior through the inverse sector coordinates. If that chart is
 one of the compatible charts of the marked cap collar, the lifted segment
 is exactly the subpath of the exterior meridian (X l.692–711, 844–855).
@@ -20,29 +20,32 @@ namespace ExoticS4.KnotBar.PolygonCap
 
 variable {W : Type} [TopologicalSpace W]
 
-/-- Pull a segment of the positive normal circle back through its sector chart. -/
+/-- Given a sector chart containing a positive normal-circle segment, pull the segment
+back through its inverse coordinates (X l.692–711). -/
 def sectorMeridianArc (e : OpenPartialHomeomorph W Cap) (p : Cap) (s t : I)
     (h : ∀ u, (meridian p).subpath s t u ∈ e.target) :
     Path (e.symm (meridian p s)) (e.symm (meridian p t)) :=
   pathOn ((meridian p).subpath s t) e.continuousOn_symm h
 
-/-- The lifted segment stays in the exterior sector. -/
+/-- Given containment of the normal-circle segment in the chart target, its lift stays
+in the exterior sector (X l.692–711). -/
 theorem sectorMeridianArc_mem_source (e : OpenPartialHomeomorph W Cap) (p : Cap) (s t : I)
     (h : ∀ u, (meridian p).subpath s t u ∈ e.target) (u : I) :
     sectorMeridianArc e p s t h u ∈ e.source := by
   rw [sectorMeridianArc, pathOn_apply]
   exact e.map_target (h u)
 
-/-- Reading the lifted segment in its sector chart recovers the normal circle
-segment pointwise. -/
+/-- Given containment in the chart target, applying the sector coordinates to the
+lift recovers the normal-circle segment pointwise (X l.692–711). -/
 theorem sectorMeridianArc_apply_chart (e : OpenPartialHomeomorph W Cap) (p : Cap) (s t : I)
     (h : ∀ u, (meridian p).subpath s t u ∈ e.target) (u : I) :
     e (sectorMeridianArc e p s t h u) = (meridian p).subpath s t u := by
   rw [sectorMeridianArc, pathOn_apply]
   exact e.right_inv (h u)
 
-/-- An exterior meridian segment contained in a compatible cap sector is the
-inverse image of the corresponding normal arc under that sector chart. -/
+/-- Given agreement of the inverse collar and sector coordinates and containment of
+the normal arc in the sector, the exterior meridian subpath is its inverse image
+(X l.692–711, 844–855). -/
 theorem exteriorMeridian_subpath_eq_sector (C : Collar W) (e : OpenPartialHomeomorph W Cap)
     (hagree : ∀ z ∈ e.target, C.chart.symm z = e.symm z)
     (p : Cap) (hp : p ∈ annulus) (s t : I)
