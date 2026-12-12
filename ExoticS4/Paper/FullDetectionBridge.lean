@@ -1,9 +1,9 @@
 /-
-End-to-end integration bridge unifying all merged assembly packages across C3
-(`MultiInputKhovanovBridge`, `ArcMovieFunctoriality`), C4/C8 (`VacuumSewingWiring`),
-C6 (`EulerCharacteristic`), C7 (`DetectionPinAssembly`), C9 (`AnnularHeartAssembly`),
-C10 (`CleavedPolygonAssembly`, `GeometricDetectionModules`), and C11 (`DetectionAssemblyWiring`)
-into `DetectionInputs`, `DetectionSetup`, and `smooth_poincare_dimension_four_false`.
+Conditional assembly combining the input structures across C3 (`MultiInputKhovanovBridge`,
+`ArcMovieFunctoriality`), C4/C8 (`VacuumSewingWiring`), C6 (`EulerCharacteristic`),
+C7 (`DetectionPinAssembly`), C9 (`AnnularHeartAssembly`), C10 (`CleavedPolygonAssembly`,
+`GeometricDetectionModules`), and C11 (`DetectionAssemblyWiring`) into `DetectionInputs`
+and `DetectionSetup`.
 -/
 import ExoticS4.Lib.Gluing.ArcMovieFunctoriality
 import ExoticS4.Lib.Gluing.MultiInputKhovanovBridge
@@ -15,44 +15,46 @@ import ExoticS4.Paper.Manifold.EulerCharacteristic
 import ExoticS4.Paper.VacuumSewingWiring
 
 /-!
-# Full C3 + C4/C8 + C6 + C7 + C9 + C10 + C11 Detection Integration Bridge
+# Conditional C3 + C4/C8 + C6 + C7 + C9 + C10 + C11 Detection Assembly
 
-This module provides a single unified end-to-end bridge (`FullDetectionPackage`) combining the
-concrete assembly packages across every pillar of Papers F and X directly into
-`ExoticS4/Paper/Detection.lean` (`DetectionInputs`, `DetectionSetup`) and the headline smooth 4D
-Poincaré counterexample (`Main.lean`):
+This module defines a combined input structure (`FullDetectionPackage`) collecting the
+conditional input structures across C3 and C4–C11 and mapping them into
+`ExoticS4/Paper/Detection.lean` (`DetectionInputs`, `DetectionSetup`). Every detection theorem
+in this file is **conditional** on an inhabitant of `FullDetectionPackage` (which assumes the
+open geometric constructions of Papers F and X); it does not discharge `ExoticS4/Main.lean`:
 
-1. **C3 local gluing theory (`GeometricSplitGluingData`, `C3GluingSource`)**: supports both
+1. **C3 local gluing theory (`GeometricSplitGluingData`, `C3GluingSource`)**: accepts either
    `GeometricSplitMovieData.toDerivedGluingTheory` (`Lib/Gluing/MultiInputKhovanovBridge.lean`)
-   and `ArcDiskGluingInputs.toDerivedGluingTheory` (`Lib/Gluing/ArcMovieFunctoriality.lean`,
-   with `equatorialUnknot` and automatic `MatchingDiskTraceComparison.arc` into C9).
+   or `ArcDiskGluingInputs.toDerivedGluingTheory` (`Lib/Gluing/ArcMovieFunctoriality.lean`,
+   with `equatorialUnknot` and `MatchingDiskTraceComparison.arc` into C9).
 2. **C6 knot-bar four-manifold (`EulerCoveredKnotBarSphere`, `EulerCoveredDetectionManifold`)**:
-   discharges `KnotBarSphere.euler` (`eulerChar4 X = 2`) and `homotopyEquiv_sphere` directly from
+   deduces `KnotBarSphere.euler` (`eulerChar4 X = 2`) and `homotopyEquiv_sphere` given
    `EulerCharacteristic.KnotBarEulerCover` (`Paper/Manifold/EulerCharacteristic.lean`).
 3. **C7 satellite matched pin (`SatellitePinData`)**: transports an affine-rigid satellite
    `MatchedPinData` across `BarGroups.MarkedEquiv` onto the placed handle bars via
    `DetectionPin.ofSatellitePinDataPlaced` and `PlacedBarNarrowMarking`
    (`Paper/Characters/DetectionPinAssembly.lean`), with `pin_bar` satisfied definitionally and
-   unconditional `Realizable` and finite-word pole exclusion.
+   `Realizable` and finite-word pole exclusion deduced from the supplied pin data.
 4. **C4/C8 vacuum sewing and width regularization (`WidthRegularizationWitness`)**: attaches a
-   `VacuumSewingWiring` width-regularization witness to `DetectionVacuum`, independently
-   discharging Theorem 5.A (`zeroIncl.QuasiIso`) and the `toClv` torus-class transport alongside
+   `VacuumSewingWiring` width-regularization hypothesis to `DetectionVacuum`, deriving
+   Theorem 5.A (`zeroIncl.QuasiIso`) and the `toClv` torus-class transport alongside
    `VacuumSewing.sweepPackage`.
-5. **C9 annular heart, cocenter traces, and wire-jet obstructions**: wires
-   `AnnularHeartPackage` + `VanishingWitness` (`Paper/AnnularHeartAssembly.lean`) directly into
-   `DetectionSetup.annular` and `DetectionSetup.annularComparison`, certifying Catalan ranks,
+5. **C9 annular heart, cocenter traces, and wire-jet obstructions**: passes
+   `AnnularHeartPackage` + `VanishingWitness` (`Paper/AnnularHeartAssembly.lean`) into
+   `DetectionSetup.annular` and `DetectionSetup.annularComparison`, recording Catalan ranks,
    `δ = 0` concentration, and first-order plus all-order Artin moving-wire non-lifting
    obstructions.
 6. **C10 cleaved polygon Koszul model and geometric modules (`CleavedSectorData`,
-   `MatchedArcTraceData`)**: wires `CleavedPolygonPackage`, `SeamVolume.GeometricModules`, and
+   `MatchedArcTraceData`)**: passes `CleavedPolygonPackage`, `SeamVolume.GeometricModules`, and
    `PolygonTraceLocalization.ofMatchedArcs` (`Paper/Handles/CleavedPolygonAssembly.lean`,
    `Paper/GeometricDetectionModules.lean`) into `DetectionSetup.polygon` and
-   `DetectionSetup.traceLocalization`, certifying Corollary 8.4, Proposition 9.3, Theorem 10.6,
+   `DetectionSetup.traceLocalization`, recording Corollary 8.4, Proposition 9.3, Theorem 10.6,
    and `koszulScal_injective`.
-7. **C11 surgery-cube page estimates and headline theorems**: wires `CubePageEstimateData`
-   (`Paper/DetectionAssemblyWiring.lean`) into `FullDetectionPackage.toDetectionInputs` and
-   `FullDetectionPackage.toSetup`, proving `exists_full_exotic_s4_of_fullPackage` and
-   `smooth_poincare_dimension_four_false_of_fullPackage` with zero `sorry`s and standard axioms.
+7. **C11 surgery-cube page estimates and conditional detection conclusions**: passes
+   `CubePageEstimateData` (`Paper/DetectionAssemblyWiring.lean`) into
+   `FullDetectionPackage.toDetectionInputs` and `FullDetectionPackage.toSetup`, yielding the
+   conditional statements `exists_full_exotic_s4_of_fullPackage` and
+   `smooth_poincare_dimension_four_false_of_fullPackage` given `FullDetectionPackage`.
 -/
 
 noncomputable section
@@ -168,7 +170,7 @@ theorem toDerivedGluingTheory_lasagna :
   rfl
 
 /-- Canonical strict matching-disk trace comparison required by C9
-(`AnnularHeartPackage.traceComparison`), supplied unconditionally by
+(`AnnularHeartPackage.traceComparison`), given by
 `MatchingDiskTraceComparison.arc`. -/
 def toMatchingDiskTraceComparison :
     MatchingDiskTraceComparison
@@ -216,7 +218,7 @@ theorem toDerivedGluingTheory_arcDisk_gl2 (a : ArcDiskGluingData k) :
   rfl
 
 /-- On an `arcDisk` C3 source, the strict matching-disk trace comparison required by C9
-(`AnnularHeartPackage.traceComparison`) is supplied unconditionally by
+(`AnnularHeartPackage.traceComparison`) is given by
 `MatchingDiskTraceComparison.arc`. -/
 def arcDiskTraceComparison (a : ArcDiskGluingData k) :
     MatchingDiskTraceComparison
@@ -232,8 +234,8 @@ end C3FullGluing
 
 section C6EulerCoverManifold
 
-/-- Geometric knot-bar sphere data with `KnotBarSphere.euler` (`eulerChar4 X = 2`) discharged
-unconditionally from an explicit `EulerCharacteristic.KnotBarEulerCover`
+/-- Geometric knot-bar sphere data with `KnotBarSphere.euler` (`eulerChar4 X = 2`) deduced
+from an explicit `EulerCharacteristic.KnotBarEulerCover`
 (`Paper/Manifold/EulerCharacteristic.lean`, C6 / I.4 / Proposition 2.3). -/
 structure EulerCoveredKnotBarSphere (p1 p2 : ℕ) where
   /-- The closed smooth four-manifold `X(K(p₁), K(p₂))`. -/
@@ -381,7 +383,7 @@ section C7SatellitePin
 
 /-- Bundled C7 satellite matched-pin inputs on a `DetectionManifold m`, assembling `DetectionPin`
 via `DetectionPin.ofSatellitePinDataPlaced` with `pin_bar` satisfied definitionally and
-unconditional realizability and finite-word pole exclusion
+realizability and finite-word pole exclusion deduced from the supplied pin data
 (`Paper/Characters/DetectionPinAssembly.lean`, X 1330–1468, 1998–2024). -/
 structure SatellitePinData (k : Type) [Field k] [CharZero k] (m : DetectionManifold) where
   /-- Matched pin data on the satellite bar groups of `m`. -/
@@ -433,14 +435,16 @@ theorem toDetectionPin_pinBar (i : Fin 3) :
     (d.toDetectionPin.pin.marking i).bar = (m.sphere.placedBar i).marked :=
   rfl
 
-/-- Unconditional realizability of the transported satellite pin (`DetectionPin.realizable`). -/
+/-- Realizability of the transported satellite pin (`DetectionPin.realizable`), given
+`SatellitePinData`. -/
 theorem realizable : d.toDetectionPin.pin.toMatchedPinData.Realizable :=
   d.toDetectionPin.realizable
 
 open Characters.SL2 Characters.MatchedPoint Characters.MatchedCoordinateRing in
 open scoped PowerSeries LaurentSeries in
-/-- Unconditional finite-word pole exclusion for any finite set of `BasedPageLoops.Words` on
-`d.toDetectionPin` (`DetectionPin.basedPageLoops_finite_pole_exclusion`). -/
+/-- Finite-word pole exclusion for any finite set of `BasedPageLoops.Words` on
+`d.toDetectionPin` (`DetectionPin.basedPageLoops_finite_pole_exclusion`), given
+`SatellitePinData`. -/
 theorem basedPageLoops_finite_pole_exclusion (R : Type) [CommRing R] [IsNoetherianRing R]
     (W : Finset d.toDetectionPin.loops.Words) :
     ∃ s : Finset (Σ i, ExternalWord m.sphere.bars i),
@@ -485,7 +489,7 @@ structure WidthRegularizationWitness {G : DerivedGluingTheory k} {p1 p2 : ℕ}
   /-- Sweep theories on the three placed Heegaard pages of `S.pageMarking`. -/
   pageSweeps : ∀ j, SweepTheory k (S.pageMarking.face j) (S.pageMarking.geometry j)
   /-- Width-regularized leading-unit witnesses with locally nilpotent lower-width ideals and
-  pin series readings at every occupied positive width stage. -/
+  formal power series evaluations at the pin at every occupied positive width level. -/
   tests : ∀ n (a : S.initialSewing.localized.Obj), S.initialSewing.widthIndex a = n + 1 →
     ∃ (site : S.initialSewing.WidthSite)
       (V : S.initialSewing.GeometricWidthQuotient n)
@@ -680,23 +684,23 @@ end C10CleavedData
 
 section FullBridge
 
-/-- **Full end-to-end integration package across all pillars C3, C4/C8, C6, C7, C9, C10, and C11**:
+/-- Combined conditional input structure across C3, C4/C8, C6, C7, C9, C10, and C11:
 
 * **C3**: `C3GluingSource ℂ` (`GeometricSplitMovieData` + matching bends or `ArcDiskGluingInputs`)
   producing `DerivedGluingTheory ℂ`;
-* **C6**: `EulerCoveredDetectionManifold` (`KnotBarEulerCover` discharging `eulerChar4 X = 2`
+* **C6**: `EulerCoveredDetectionManifold` (`KnotBarEulerCover` giving `eulerChar4 X = 2`
   and `homotopyEquiv_sphere`);
 * **C7**: `SatellitePinData ℂ` (`DetectionPin.ofSatellitePinDataPlaced` + `PlacedBarNarrowMarking`,
-  discharging `pin_bar`, `Realizable`, and finite-word pole exclusion);
-* **C4/C8**: `DetectionVacuum` + `WidthRegularizationWitness` (`VacuumSewingWiring`, discharging
+  giving `pin_bar`, `Realizable`, and finite-word pole exclusion);
+* **C4/C8**: `DetectionVacuum` + `WidthRegularizationWitness` (`VacuumSewingWiring`, giving
   Theorem 5.A `zeroIncl.QuasiIso` and `VacuumSewingSweepPackage`);
-* **C9**: `AnnularHeartPackage ℂ` + `VanishingWitness` (`AnnularHeartAssembly`, discharging
+* **C9**: `AnnularHeartPackage ℂ` + `VanishingWitness` (`AnnularHeartAssembly`, giving
   Catalan ranks, `δ = 0` concentration, and first-order / Artin `MixedDefectWireJet` obstructions);
 * **C10**: `CleavedPolygonPackage` + `CleavedSectorData` + `SeamVolume.GeometricModules` +
-  `MatchedArcTraceData` (`CleavedPolygonAssembly`, `GeometricDetectionModules`, discharging
+  `MatchedArcTraceData` (`CleavedPolygonAssembly`, `GeometricDetectionModules`, giving
   Corollary 8.4, Proposition 9.3, Theorem 10.6, `koszulScal_injective`, positive sector signs, and
   `PolygonTraceLocalization.ofMatchedArcs`);
-* **C11**: `CubePageEstimateData` (`DetectionAssemblyWiring`, discharging Theorem 11.1,
+* **C11**: `CubePageEstimateData` (`DetectionAssemblyWiring`, giving Theorem 11.1,
   Theorem 13.1 `scalFin_injective`, Theorem 1.2, Theorem 1.1(1) over `ℂ` and `ℚ`, and
   Theorem 1.1(2)). -/
 structure FullDetectionPackage.{u, v} where
@@ -771,8 +775,8 @@ def ofGeometricSplit (g : GeometricSplitGluingData ℂ)
   c10TraceData := c10TraceData
   c11CubeEstimates := c11CubeEstimates
 
-/-- Construct `FullDetectionPackage` from a C3 `ArcDiskGluingInputs` (with `equatorialUnknot` and
-`ofArcBend` automatically wired into `Gl2DiskTheory.arc`). -/
+/-- Construct `FullDetectionPackage` from a C3 `ArcDiskGluingInputs` (using `equatorialUnknot`
+and `ofArcBend` on `Gl2DiskTheory.arc`). -/
 def ofArcDisk {R : Type} [CommRing R] [Algebra ℂ R] [Invertible (2 : R)]
     {pig : Gl2.Pigments R} {hT : Transcendental ℂ pig.teeVal}
     (I : ArcDiskGluingInputs pig hT)
@@ -961,7 +965,7 @@ theorem homotopyEquiv_sphere :
     Nonempty (ContinuousMap.HomotopyEquiv P.toSetup.sphere.X S4) :=
   P.c6.sphere.homotopyEquiv_sphere
 
-/-- C7: unconditional realizability of the transported satellite pin. -/
+/-- C7: realizability of the transported satellite pin, given `FullDetectionPackage`. -/
 theorem pin_realizable : P.toSetup.pin.toMatchedPinData.Realizable :=
   P.c7.realizable
 
@@ -1150,7 +1154,7 @@ theorem isEmpty_diffeo : IsEmpty (P.toSetup.sphere.X.Diffeo standardS4) :=
   P.toCubeDetectionInputs.isEmpty_diffeo
 
 include P in
-/-- **Headline exotic `S⁴` existence** from `FullDetectionPackage`. -/
+/-- Conditional existence of an exotic `S⁴` given `P : FullDetectionPackage`. -/
 theorem exists_exotic_sphere :
     ∃ X : ClosedSmooth4, Nonempty (ContinuousMap.HomotopyEquiv X S4) ∧
       IsEmpty (X.Diffeo standardS4) :=
@@ -1158,15 +1162,15 @@ theorem exists_exotic_sphere :
 
 end FullDetectionPackage
 
-/-! ### Section 7: End-to-end 0-sorry, standard-axioms headline theorems -/
+/-! ### Section 7: Conditional detection theorems given `FullDetectionPackage` -/
 
-/-- **Full end-to-end exotic `S⁴` detection theorem across all pillars C3 and C4–C11**:
-from a `FullDetectionPackage`, produces `G : DerivedGluingTheory ℂ` and `D : DetectionSetup G`
-simultaneously certifying:
+/-- Conditional exotic `S⁴` detection theorem: given an inhabitant `P : FullDetectionPackage`
+(assuming all bundled inputs across C3 and C4–C11), produces `G : DerivedGluingTheory ℂ` and
+`D : DetectionSetup G` recording:
 
 * **C6**: `eulerChar4 D.sphere.X = 2` (from `KnotBarEulerCover`) and `D.sphere.X ≃ₕ S⁴`;
-* **C7**: unconditional `Realizable` of the transported satellite matched pin;
-* **C4/C8**: **Theorem 5.A** (`D.sewing.zeroIncl.QuasiIso`, discharged via `WidthRegularization`)
+* **C7**: `Realizable` of the transported satellite matched pin;
+* **C4/C8**: **Theorem 5.A** (`D.sewing.zeroIncl.QuasiIso`, from `WidthRegularizationWitness`)
   and `VacuumSewingSweepPackage D.sewing`;
 * **C9**: Catalan `(0, 0)` ranks, `δ = 0` concentration, and first-order plus all-order Artin
   `MixedDefectWireJet` curved one-port non-lifting obstructions;
@@ -1178,7 +1182,8 @@ simultaneously certifying:
 * **Theorem 1.1(1)**: linear independence of parallel torus pairs over `ℂ` and `ℚ`;
 * **Theorem 1.1(2)**: `IsEmpty (D.sphere.X.Diffeo standardS4)`.
 
-Proved with zero `sorry`s and strictly standard Lean axioms. -/
+This theorem is conditional on `P : FullDetectionPackage` and does not construct an inhabitant
+of `FullDetectionPackage`. -/
 theorem exists_full_exotic_s4_of_fullPackage (P : FullDetectionPackage.{u, v}) :
     ∃ (G : DerivedGluingTheory ℂ) (D : DetectionSetup G),
       eulerChar4 D.sphere.X = 2 ∧
@@ -1224,10 +1229,28 @@ theorem exists_full_exotic_s4_of_fullPackage (P : FullDetectionPackage.{u, v}) :
     P.torusPairs_linearIndependent, P.rational_torusPairs_linearIndependent,
     P.homotopyEquiv_sphere, P.isEmpty_diffeo⟩
 
-/-- **Failure of the smooth 4D Poincaré conjecture from `FullDetectionPackage`**, matching
-`ExoticS4/Main.lean`'s exact Mathlib target statement
-(`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere` at dimension `4`), with zero `sorry`s
-and strictly standard Lean axioms. -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement
+(`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`), given `P : FullDetectionPackage`.
+
+The proof discards 14 of the 16 conjuncts of `exists_full_exotic_s4_of_fullPackage P` and uses
+only `DetectionSetup.isEmpty_diffeo` (applied to `D := P.toSetup`, which yields
+`IsEmpty (D.sphere.X.Diffeo standardS4)`) together with the homotopy equivalence
+`D.sphere.X ≃ₕ S⁴` (from `P.c6.sphere.homotopyEquiv_sphere`, i.e., `KnotBarEulerCover`).
+
+It does not construct an inhabitant of `FullDetectionPackage` or discharge `ExoticS4/Main.lean`.
+Specifically, `P : FullDetectionPackage` takes the following assumed inputs:
+* `c3 : C3GluingSource ℂ` (assembling `DerivedGluingTheory ℂ`);
+* `c6 : EulerCoveredDetectionManifold` (closed smooth 4-manifold, cut, torus caps, bar groups,
+  free exterior `π₁`, `SimplyConnectedSpace`, `KnotBarEulerCover`, and `SphereGroupMarking`);
+* `c7 : SatellitePinData ℂ` (affine-rigid satellite `MatchedPinData ℂ` and placed narrow Heegaard
+  markings);
+* `c8 : DetectionVacuum` (ordinary comparison, vacuum sewing, and three-page refinement) and
+  `c8WidthReg : WidthRegularizationWitness` (not used by `P.toSetup` or `isEmpty_diffeo`);
+* `c9 : AnnularHeartPackage ℂ` with `c9Disk` and `c9Vanish : c9.VanishingWitness`;
+* `c10 : CleavedPolygonPackage` with `c10Annular`, `c10Comparison`,
+  `c10SectorData : CleavedSectorData`, `c10Markings : SeamVolume.GeometricModules`, and
+  `c10TraceData : MatchedArcTraceData`;
+* `c11CubeEstimates : CubePageEstimateData`. -/
 theorem smooth_poincare_dimension_four_false_of_fullPackage (P : FullDetectionPackage.{u, v}) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
       ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
