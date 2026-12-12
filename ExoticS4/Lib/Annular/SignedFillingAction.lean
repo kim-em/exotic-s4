@@ -3,7 +3,7 @@ module
 public import ExoticS4.Lib.Gluing.Theory
 
 /-!
-# Chain action of a signed ordinary filling in a disk chart
+# Chain action of a signed ordinary filling in a marked disk
 
 Use the normalized movie matrix for a presentation of a spherical cobordism.
 Composition with this matrix acts on every reduced foam chain, including

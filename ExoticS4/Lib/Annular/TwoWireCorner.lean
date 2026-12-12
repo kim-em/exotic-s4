@@ -35,7 +35,7 @@ theorem points_ne (x : Chart) : (points x).1 ≠ (points x).2 := by
 
 variable {P : Type} [TopologicalSpace P]
 
-/-- Read actual disjoint endpoint paths and their independently transported
+/-- Extract disjoint endpoint paths and their independently transported
 unit vectors in the normal plane (F 720–723, 820–824). -/
 def read (a b : C(P, ℂ)) (separated : ∀ t, a t ≠ b t) (u v : C(P, Circle)) : C(P, Chart) :=
   let d := (b - a).normalizeToCircle (fun t => sub_ne_zero.mpr (separated t).symm)
@@ -55,7 +55,7 @@ theorem points_read (a b : C(P, ℂ)) (h : ∀ t, a t ≠ b t)
 
 variable {x y : Chart}
 
-/-- Read one of the three geometric phases on a path of framed ends
+/-- Extract one of the three geometric phases on a path of framed ends
 (F 720–723, 1539–1543). -/
 def phase (p : Path x y) (i : Fin 3) : Path (x.2.2 i) (y.2.2 i) :=
   p.map ((continuous_apply i).comp continuous_snd.snd)
@@ -165,7 +165,7 @@ def liftedFlag (p : J → Path x y) (s : StdSimplex ℝ J) :
       Finsupp.sum_fintype _ (fun _ r => r • _) (fun _ => zero_smul _ _)]
     fun_prop⟩
 
-/-- Each interpolated framed reading is itself a route with the original
+/-- Each interpolated framed path is itself a path with the original
 ends, so it can be used as an input to a longer flag (F 827–852). -/
 def flagPath (p : J → Path x y) (j : J)
     (h : ∀ k i, Circle.angleChange (phase (p k) i) = Circle.angleChange (phase (p j) i))
@@ -193,7 +193,7 @@ private theorem lift_flagPath (p : J → Path x y) (j : J)
   exact (congrArg (fun w : C(I, ℝ) => w t) hv).symm
 
 /-- Substituting barycentric comparisons into a longer flag agrees with the
-single flattened comparison as a physical framed reading at every time.
+single flattened comparison as a framed path at every time.
 The inner flags can have different weights and share arbitrary vertices
 (F 833–839, 849–855). -/
 theorem flag_substitute (p : J → Path x y) (j : J)

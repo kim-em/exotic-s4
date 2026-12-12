@@ -71,10 +71,10 @@ def InputAngularChart.product (a : InputAngularChart) :
         (a.angle.contMDiff.comp contMDiff_fst)
 
 /-- F l.319–324. A product chart at an output or fixed cut port, protected
-from the input motions. Its bottom face is on the bank and its positive
+from the input motions. Its bottom face lies on the boundary and its positive
 coordinate points into the complement. -/
 structure FixedBankChart (U : InteriorInputRegion J N) where
-  /-- The bank coordinates and the inward collar coordinate. -/
+  /-- The boundary coordinates and the inward collar coordinate. -/
   chart : C^∞⟮IP, P × unitInterval; J, N⟯
   embedded : IsSmoothEmbedding IP J ∞ chart
   bank : ∀ x t, J.IsBoundaryPoint (chart (x, t)) ↔ t = 0
@@ -89,7 +89,7 @@ def productAxis (j : Fin 2) :
       (Bundle.contMDiff_zeroSection ℝ (TangentSpace (𝓡∂ 1) : unitInterval → Type _)))
 
 /-- F l.317–324. Restrict each product chart to its marked ray and push the
-two constant bank axes forward by its differential. -/
+two constant boundary axes forward by its differential. -/
 def productChartMarkings {ι : Type*} (charts : ι → C^∞⟮IP, P × unitInterval; J, N⟯) :
     TargetCollars J N ι where
   ray i := (charts i).comp ⟨fun t => (0, t), contMDiff_const.prodMk contMDiff_id⟩
@@ -101,8 +101,8 @@ variable {n : ℕ} {U : InteriorInputRegion J N} {ι : Type*}
   {disc : TauCeti.Manifold.Orientation (𝓡∂ 3) D₃ (Fin 3)}
   {ambient : TauCeti.Manifold.Orientation J N (Fin 3)}
 
-/-- F l.315–324. Each end is labelled by a framed input point or a fixed bank
-chart. The marked points are distinct on each sphere and on the fixed banks. -/
+/-- F l.315–324. Each end is labelled by a framed input point or a fixed boundary
+chart. The marked points are distinct on each sphere and on the fixed boundary faces. -/
 structure ExteriorProductProfile (n : ℕ) (U : InteriorInputRegion J N) (ι : Type*) where
   /-- Input chart and angular mark, or the protected output/cut chart. -/
   port : ι → (Fin n × InputAngularChart) ⊕ FixedBankChart U
@@ -142,7 +142,7 @@ theorem continuous_ray (i : ι) (t : unitInterval) :
   | inr b => exact continuous_const (y := b.chart (0, t))
 
 /-- F l.391–398. A supported motion of the enlarged balls carries the entire
-product chart, including its outward half, or fixes it on a protected bank. -/
+product chart, including its outward half, or fixes it on a protected boundary face. -/
 theorem chart_motion {e e' : Balls} (φ : N ≃ₘ⟮J, J⟯ N)
     (carries : ∀ k x, φ (e.val k x) = e'.val k x)
     (fixes : ∀ x ∉ U.chamber, φ x = x) (i : ι) :
@@ -170,7 +170,7 @@ variable {H M : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ ℝ H}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
 /-- F l.317–324. Weak Whitney exteriors for the geometric profile. Removing the
-open half-ball retains its labelled sphere. Outer and cut banks are exactly the
+open half-ball retains its labelled sphere. Outer and cut boundary faces are exactly the
 boundary of the cut-open ambient manifold. -/
 abbrev Exterior (source : SourceCollars I M ι) :=
   {x : Balls × FramedCurveMaps I J M N //

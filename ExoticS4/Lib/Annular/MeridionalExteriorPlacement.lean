@@ -283,7 +283,7 @@ theorem diskAt_exterior (r : I) (j : Bool) (z : Disk) :
     (isCompact_range (coreInputs r).continuous).isClosed.isOpen_compl miss
 
 /-- Replacing both input movies inside the apertures preserves the given
-global exterior reading on each marked disk, including the full lift
+global exterior evaluation on each marked disk, including the full lift
 (F 223–236, 427–435). -/
 theorem same_on_meridian {T : ThomModel} (r : I) (j : Bool)
     {G H : LiftedGerm T (I × SolidTorus)}

@@ -48,8 +48,8 @@ theorem readCollar_pair (y : J.Obj) (b : (J.Hom y z).V) (a : (J.Hom x y).V) :
   congrArg e.hom.f ((congrArg (yonedaAug M x).f (barPair_tmul _ _ _ _ _)).trans
     ((yonedaAugV_incl M x 0 _).trans (yonedaAug0_gen M x y b a)))
 
-/-- The two signed bank faces have the same routed output before
-subtraction. Each face is read at its own middle object, with all three
+/-- The two signed boundary faces have the same output before
+subtraction. Each face is evaluated at its own middle object, with all three
 arrows free and in the original order (F 561–575). -/
 theorem readCollar_faces {a b : J.Obj} (l : (J.Hom x a).V) (f : (J.Hom a b).V)
     (m : (J.Hom b z).V) :
@@ -113,7 +113,7 @@ def sewCollar (q : ℤ) :
   placeFoamChains (movieGridIso T S r).hom (readCollar e) q
 
 /-- On a single marked family the output simplex is the physical sewing
-and its coefficient is the contraction in the chosen disk chart (F 354–368). -/
+and its coefficient is the contraction in the chosen disk presentation (F 354–368). -/
 theorem sewCollar_simplex (q : ℤ) {n : ℕ}
     (s : (TopCat.toSSet.obj (TopCat.of (CoverLifts T S (moviePatch r)))) _⦋n⦌) :
     SSet.ιChainComplex _ s ≫ (sewCollar e T S r q).f n =
@@ -123,7 +123,7 @@ theorem sewCollar_simplex (q : ℤ) {n : ℕ}
 
 /-- Both time faces of the open word over the same six physical patches.
 After sewing, their signed difference vanishes on the specified simplex in
-each bidegree, including for nonclosed bank chains (F 354–368, 561–576). -/
+each bidegree, including for nonclosed boundary-face chains (F 354–368, 561–576). -/
 theorem sewCollar_faces {n : ℕ} (h q : ℤ)
     (s : (TopCat.toSSet.obj (TopCat.of (CoverLifts T S (moviePatch r)))) _⦋n⦌)
     {a b : J.Obj} (l : (J.Hom x a).V) (f : (J.Hom a b).V) (m : (J.Hom b z).V) :

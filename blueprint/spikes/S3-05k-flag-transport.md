@@ -1,12 +1,12 @@
 # S3-05k. The flag, the rotation weights and the empty cut
 
 C9 still has one existence step. On a common signed annular placement the
-zero-foot calibration follows from excision. The remaining vacuum tests need
-restricted rational cycle representatives in degree two and the two chart
-readings of the corresponding rotation characters. No choice of scalar or
-basis for the annular identity enters the constructor. The weaker public
-hypothesis `ReadsCharacters 2` also accepts a direct shifted-unit comparison
-or projected chart readings.
+zero-foot calibration follows from excision. The remaining vacuum input is the
+vanishing of Hom from the realized degree-two rotation-character lifts to the
+annular unit (`CharacterLiftsVanish 2`, X 4923–4929). No choice of scalar or
+basis for the annular identity enters the constructor. `CharacterLiftsVanish 2`
+can be supplied directly, from bigraded shift isomorphisms, or from radial
+foam comparison maps.
 [Assembly](../../ExoticS4/Paper/AnnularComparisonAssembly.lean) ·
 [C9](../../ExoticS4/Paper/AnnularClosure.lean)
 
@@ -36,9 +36,9 @@ The unknown-shift hypothesis has geometric content. A bare closed curve in
 the open solid torus given by $(\alpha(s),z(s))$, with $\alpha$ a circle
 homeomorphism in either orientation, admits an ambient isotopy which
 takes it pointwise to $(\alpha(s),0)$. The isotopy fixes each meridional plane
-outside radius $3|z(s)|$. For a ribbon in the interior product chart, a
+outside radius $3|z(s)|$. For a ribbon in the interior product neighborhood, a
 second isotopy translates each entire transverse plane. Once the meridional
-banks match, it transports every pushoff at its given offset and preserves
+boundary faces match, it transports every pushoff at its given offset and preserves
 the product framing pointwise. Sector containment of the closing arc alone does
 not give this presentation. In a ball inside the sector one may insert a
 local trefoil into the closing subarc, preserving its ends, its longitudinal
@@ -58,7 +58,7 @@ $p^*;\mathrm{radial}\simeq\mathrm{parallel};i$. Its four adjunctions give
 $Rp_*\,\mathrm{radial}^{R}\simeq\mathrm{parallel}^{R}j$, naturally in
 the radial target. The arrow formula tests an actual comparison by applying
 the two counits. With the identity as the placed arrow it yields the unit,
-and with the quotient it yields the quotient mate. The two counit readings
+and with the quotient it yields the quotient mate. The two counit comparisons
 for one triangle give both direct images of its cone. On a trivializing affine
 rank-two atlas, the scalar and quotient lines have sections $R$ and $V$ and
 no higher cohomology. The quotient comparison takes $v$ to the homogeneous
@@ -73,7 +73,7 @@ supply this equality.
 [Arrow transport](../../ExoticS4/Lib/Annular/WindingQuotient.lean) ·
 [Cone tests](../../ExoticS4/Lib/Annular/RadialPushforwardTests.lean)
 
-## Rotation descent and the two annular charts
+## Rotation descent and radial Hom comparisons
 
 At X 4345–4353 and 4923–4926 the required finiteness is **per section**.
 Given a restricted section represented on a cycle object inflated from a
@@ -97,15 +97,15 @@ compatibility with the actual Hopf presentation and the derived restriction.
 Finite-dimensionality of individual subrepresentations does not by itself
 establish the resolution comparison.
 
-For a compact test $k_q[-2]$, the first chart takes the $(0,0)$ Hom from
+For a compact lift $k_q[-2]$, the first injection maps the $(0,0)$ Hom from
 its **realized representer** to the empty core into the placed disk Hom
-in $(h,q_{\rm foam})=(2-2q,2q)$. The opposite bank, after the reduced
-disk mate, must embed in the same bidegree of the actual empty-core End.
+in $(h,q_{\rm foam})=(2-2q,2q)$. The closed foam Hom complex, after the reduced
+disk mate, must embed in the same bidegree of `End(1)`.
 These are independent comparisons. The disk bend and the contracted time
 collar give the middle equivalence. Neither gives an identification with
 the independently defined realization functor. For projected complexes the
 corresponding disk mate retains both summand projectors.
-[Vacuum charts and projected mate](../../ExoticS4/Lib/Annular/RadialVacuumCharts.lean)
+[Radial Hom comparisons and projected mate](../../ExoticS4/Lib/Annular/RadialVacuumCharts.lean)
 
 ## The marked scalar and the weight-one coefficient
 
@@ -124,7 +124,7 @@ collar cycle to $(0,0)$ gives a scalar map in its original cohomology
 class and closes to the literal core identity. Applying this proof
 to a different perfect presentation would require its own support or
 Morita comparison. For example, the endomorphisms of a direct sum of two
-empty matchings have rank four. Such a full perfect envelope cannot map
+empty matchings have rank four. Such a full perfect hull cannot map
 quasi-fully-faithfully to the single empty-foam object of rank one.
 [Quantum support](../../ExoticS4/Lib/Strict/TraceQuantumSupport.lean) ·
 [Signed vacuum](../../ExoticS4/Paper/EmptyCutSupport.lean) ·

@@ -11,7 +11,7 @@ representer gives the object part of a transformation of the two right
 adjoints. Its one-arrow boundary vanishes by the *two* bimodule laws.
 On a linear matching chart with a contraction of the coefficient Homs, the
 completed normalized end compares all lengths simultaneously. The end test
-below allows independently chosen higher components in both readings.
+below allows independently chosen higher components in both chain maps.
 -/
 
 @[expose] public noncomputable section
@@ -96,7 +96,7 @@ def kernelBar (z : C.Obj) (a : D.Obj) :
     (fun n => ((kernelCycle P linear).property.1 n).1)
     (LinearMap.mem_ker.mp (kernelCycle P linear).property.2) a
 
-/-- At length zero the bar reads the independently specified cylinder on
+/-- At length zero the bar evaluates to the independently specified cylinder on
 the actual exterior coefficient (F 820–826, 843–852). -/
 theorem kernelBar_zero (z : C.Obj) (a : D.Obj) (x : (C.Hom z (U.obj a)).V) :
     operations U V linear z (kernelCycle P linear).val 0 a x = (P.app z a).f x := by
@@ -107,7 +107,7 @@ theorem kernelBar_zero (z : C.Obj) (a : D.Obj) (x : (C.Hom z (U.obj a)).V) :
 variable (A : NormalizedAdjunction F U) (B : NormalizedAdjunction F V)
 
 include R in
-/-- For independently extended readings of the geometric cylinder and the
+/-- For independently extended chain maps of the geometric cylinder and the
 mate, equality of the completed classes is equivalent to the signed identity
 test at each object. A positive result gives one primitive, in the product
 over *all* string lengths (F 819–826, 849–855, 1539–1545). -/

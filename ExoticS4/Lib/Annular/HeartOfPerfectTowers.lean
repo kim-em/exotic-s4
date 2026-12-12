@@ -5,7 +5,7 @@ public import ExoticS4.Lib.Annular.LabelGeneration
 public import ExoticS4.Lib.Annular.SortLabelTowers
 
 /-!
-# Finite length on the perfect envelope
+# Finite length on the perfect hull
 
 Take perverse cohomology of a tower sorted at the two cuts around zero.
 The degree-zero cells give a filtration, and a heart retract of the whole

@@ -2,7 +2,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Interior
-import ExoticS4.Lib.Topology.SurfaceCap
+public import ExoticS4.Lib.Topology.SurfaceCap
 
 /-!
 # Capping the boundary circles of an oriented surface
@@ -56,5 +56,4 @@ theorem exists_cappedSurface (N : Type) [TopologicalSpace N] [T2Space N]
     ChartedSpace.locallyConnectedSpace (EuclideanSpace ℝ (Fin 1)) _
   let := Finite.of_injective e e.injective
   exact ⟨M, top, t2, compact, connected, charted, smooth, P, Set.toFinite P, ho, h, ⟨e⟩⟩
-
 end ExoticS4.External.DiffTop

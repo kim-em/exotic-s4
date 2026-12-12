@@ -206,7 +206,7 @@ end FiniteWireActions
 open ArcGroup.Unipotent
 
 /-- The matrix handoff from the marked cut: the order-(s+1) action on two
-compatible generators of the free moving core. The reduction at s=0 reads
+compatible generators of the free moving core. The reduction at s=0 gives
 the marked straight core (X lines 4355–4367, 4406–4435). -/
 structure MovingCoreMatrices where
   /-- The moving-core matrix action at truncation order `s` over the coefficient algebra `A`. -/
@@ -309,7 +309,7 @@ theorem forward_jet (h₁ : Subsingleton (ArcGroup.rationalCohomology k H 1))
   change readMatrix s A (BialgHom.mapDomain (M.coordinate s) x) = _
   rw [M.coordinate_eval, MulEquiv.apply_symm_apply]
 
-/-- The coefficient basis of the finite colour algebra reads precisely the
+/-- The coefficient basis of the finite colour algebra recovers precisely the
 power-series coefficients below its order (X lines 4355–4367). -/
 theorem jet_coefficients (A : Type) [CommRing A] (s : ℕ) (v : A⟦X⟧) :
     truncatedJetCoeffs A s (jet A (s + 1) v) = fun m => coeff m.val v := by
@@ -327,7 +327,7 @@ theorem jet_coefficients (A : Type) [CommRing A] (s : ℕ) (v : A⟦X⟧) :
 
 /-- On the translated generator uⁿeⱼ, the coefficient of uᵐeᵢ is the
 (m−n)-th coefficient of the forward wire when n≤m, and zero otherwise.
-This is the matrix read used in the C9 heart interface (X lines 4363–4367). -/
+This is the matrix action used in the C9 heart interface (X lines 4363–4367). -/
 theorem forward_basis_entry (h₁ : Subsingleton (ArcGroup.rationalCohomology k H 1))
     (s : ℕ) (A : CommAlgCat k) (x : WithConv (H →ₐ[k] A)) (i j : Fin 2)
     (m n : Fin (s + 1)) :

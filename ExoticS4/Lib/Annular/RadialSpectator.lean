@@ -24,7 +24,7 @@ variable {A B C R k : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible 
   {P : Pigments R}
 
 /-- The actual inclusion for a spectator cut. The extra marked foot stays on
-the same branch in both readings (F l.1444–1453, 1536–1538). -/
+the same branch in both presentations (F l.1444–1453, 1536–1538). -/
 abbrev keepFoot (e : A ↪ B) : A ⊕ Unit ↪ B ⊕ Unit := e.sumMap (Function.Embedding.refl Unit)
 
 variable (e : A ↪ B)
@@ -99,7 +99,7 @@ private theorem unmate_identity (Y : FoamCat P k (B ⊕ Unit)) :
   (congrArg (· ≫ cap Y) (place.map_id (close.obj Y))).trans (Category.id_comp _)
 
 /-- Closing spectators carries the marked saddle and its subdivision cylinder
-to the actual counit of the new reading (F l.1448–1453, 1522–1528). -/
+to the counit of the new presentation (F l.1448–1453, 1522–1528). -/
 theorem sew_cap (Y : FoamCat P k (B ⊕ Unit)) :
     sewPlaced e (cap Y) = cap ((FoamCat.reindex (keepFoot e)).obj Y) :=
   let Z := (FoamCat.reindex (keepFoot e)).obj Y
@@ -119,7 +119,7 @@ theorem sew_refinement (d : C ↪ A) {X Y : FoamCat P k B} (f : X ⟶ Y) :
 
 variable (K : Cx (FoamCat P k B)) (L : Cx (FoamCat P k (B ⊕ Unit)))
 
-/-- Each matrix entry of the routed Hom comparison reads the marked foam
+/-- Each matrix entry of the Hom comparison evaluates to the marked foam
 mate, without a cocycle condition on the input (F l.812–826, 1539–1545). -/
 theorem matrixMate_entry (f : ((Cx.map place).obj K).X ⟶ L.X) (i : K.X.ι) (j : L.X.ι) :
     ((matrixMate K L).hom.f f) i j = homEquiv _ _ (f i j) :=

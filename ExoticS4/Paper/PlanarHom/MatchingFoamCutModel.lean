@@ -1,4 +1,5 @@
 import ExoticS4.Lib.Annular.MatchingFoamCut
+import ExoticS4.Lib.Homological.Hochschild.DeletionBound
 import ExoticS4.Paper.PlanarHom.AnnularBound
 
 /-!
@@ -42,5 +43,15 @@ theorem normalizedComplex_brundanStroppelBound_of_embedding {K : DGCat k}
   have hleft : Function.LeftInverse (normalizedInsert hT r).f (normalizedProject hT r).f :=
     fun x => LinearMap.congr_fun (Hochschild.Unreduced.relativeInsert_project (matchingDisk hT r)) x
   exact hF.comp hleft.injective
+
+/-- Any embedding of the matching disk category into a dg category admitting a
+maximal-idempotent deletion sequence yields the Brundan–Stroppel bound on the actual relative
+normalized matching chains (X l.3997–4007). -/
+theorem normalizedComplex_brundanStroppelBound_of_deletionSequence {K : DGCat k}
+    (F : DGCat.DGFunctor (matchingDisk hT r) K)
+    (hF : Function.Injective (Hochschild.mapChains F))
+    (hK : Hochschild.HasDeletionSequence K) :
+    (normalizedComplex hT r).BrundanStroppelBound :=
+  normalizedComplex_brundanStroppelBound_of_embedding hT r F hF hK.brundanStroppelBound
 
 end ExoticS4.Gl2.Annular

@@ -23,7 +23,7 @@ namespace ExoticS4.Annular.FramedShellTree
 
 open scoped ContDiff
 
-/-- Coordinates of the terminal input and the zero-extended graph readings.
+/-- Coordinates of the terminal input and the zero-extended graph maps.
 In the chart the two functions are smooth and supported away from the ports
 (F l.313–324, 382–389). -/
 @[ext] structure Shell where
@@ -119,7 +119,7 @@ theorem three_radius (E A B : Shell) (q u v : ℝ) (hu : u ≠ 0) (hv : v ≠ 0)
   simp [three, two, shrink, graft, field, mul_comm, mul_left_comm, mul_assoc]
 
 /-- Joint smoothness of the moving center, derivative scale and both graph
-readings on the positive-scale neighborhood of the triangle. Smooth zero
+evaluations on the positive-scale neighborhood of the triangle. Smooth zero
 extensions in world coordinates also handle a disappearing product interval
 (F l.382–398). -/
 theorem three_contDiffAt (E A B : Shell) (q : ℝ) (p : (ℝ × ℝ) × ℝ)
@@ -170,7 +170,7 @@ structure ProductAbove (A : Shell) (wall : ℝ) : Prop where
   pole_le : A.center + A.radius ≤ wall
   readings : ∀ x, wall < x → A.height x = 0 ∧ A.angle x = 0
 
-/-- Shrinking extends the product collar and fixes each bank above its bound
+/-- Shrinking extends the product collar and fixes each boundary face above its bound
 (F l.382–398). -/
 theorem ProductAbove.shrink {A : Shell} {wall t : ℝ} (h : A.ProductAbove wall)
     (ht : t ∈ Set.Ioc 0 1) : (A.shrink t).ProductAbove wall where
@@ -179,7 +179,7 @@ theorem ProductAbove.shrink {A : Shell} {wall t : ℝ} (h : A.ProductAbove wall)
   readings x hx := by simp [Shell.shrink, (h.readings x hx).1, (h.readings x hx).2]
 
 /-- Affine insertion of a port collared at the unit wall respects the same
-product banks, for both graph and angle (F l.427–430). -/
+product boundary faces, for both graph and angle (F l.427–430). -/
 theorem ProductAbove.graft {A B : Shell} {wall : ℝ} (h : A.ProductAbove wall)
     (k : B.ProductAbove 1) : (A.graft B).ProductAbove wall where
   radius_pos := mul_pos h.radius_pos k.radius_pos

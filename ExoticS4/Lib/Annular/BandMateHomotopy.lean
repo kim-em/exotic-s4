@@ -6,7 +6,7 @@ public import ExoticS4.Lib.Annular.BandMateComparison
 # The signed representer test in the homotopy category
 
 F 1272–1283 specifies a marking by movie maps up to homotopy. In a strict
-bimodule chart, a primitive of the discrepancy at a representer acts by
+bimodule presentation, a primitive of the discrepancy at a representer acts by
 postcomposition on its whole free input, including nonclosed chains.
 This calculation is pointwise in the other disk input (F 819–826, 1539–1545).
 -/

@@ -2,6 +2,13 @@ module
 
 public import ExoticS4.Paper.NeutralSewing.SlotCharge
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.Algebra.Module.Submodule.Lattice
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.Tactic.Abel
 
 /-!
@@ -10,6 +17,14 @@ public import Mathlib.Tactic.Abel
 The two incidence coordinates of a torus slot remain distinct even when both
 are assigned to the same piece. We use physical offset units and even charges
 represented in coordinates on half the charge lattice. X l.2692–2710, 2763–2792.
+
+In the slot presentation, `forgetMatches` is surjective and its kernel equals the range of
+`matchInclusion`. Under `detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0`,
+`matchLatticeEquivKer` identifies `Match → EvenCharge` additively with this kernel. This models
+the statement in X l.2786–2790 that the kernel of `B_YM → B_Y` is the sum of the match lattices.
+The identification with the paper's `B_YM` built from `C₀(Y)` remains open (PI-058).
+The factor `2|det x y|` occurs in the offset image computed by `OffsetFunctional.det_image_eq`
+(X l.2749–2754). The group equivalence uses no such normalization.
 -/
 
 @[expose] public section
@@ -228,6 +243,86 @@ theorem range_matchInclusion :
     apply QuotientAddGroup.eq_iff_sub_mem.mpr
     exact ⟨-v, by simp [jointRelation, Prod.sub_def, sub_sub_cancel_left]⟩
 
+/-- The match lattice embeds in the kernel of `forgetMatches`, i.e. the pure match
+classes exhaust ker(B_YM → B_Y) (X l.2786–2790). The two axes must be independent. -/
+noncomputable def matchLatticeEquivKer
+    (detect : ∀ s v, I.offset s false v = 0 → I.offset s true v = 0 → v = 0) :
+    (Match → EvenCharge) ≃+ (I.forgetMatches M).ker := by
+  refine AddEquiv.trans
+    (AddMonoidHom.ofInjective (f := I.matchInclusion M)
+      (I.matchInclusion_injective M detect)) ?_
+  exact AddEquiv.addSubgroupCongr (I.range_matchInclusion M)
+
+/-! ## Finite generation (X l.2692–2794)
+
+For a finite interface the lattices involved here are finitely generated abelian groups:
+the ambient lattice `Slot × Bool → ℤ` is a finite product of `ℤ` (a Noetherian ring), so
+every `ℤ`-submodule — hence every additive subgroup — is finitely generated; quotients of
+finitely generated groups are finitely generated. This is the finiteness input behind the
+structure theorems applied to `B_Y`, `B_YM` and `Γ` (X l.2790–2796). -/
+
+variable {Slot Piece Match : Type} [Finite Slot] [Finite Match]
+
+/-- `ι → ℤ` is a Noetherian `ℤ`-module for finite `ι` (ℤ is a PID, hence Noetherian). -/
+theorem isNoetherian_intPi {ι : Type*} [Finite ι] : IsNoetherian ℤ (ι → ℤ) := by
+  classical
+  exact isNoetherian_pi
+
+/-- Any subgroup of a finite `ℤ`-module `ι → ℤ` is a Noetherian module and hence
+finitely generated as an additive group. -/
+theorem addSubgroup_intPi_fg {ι : Type*} [Finite ι] (T : AddSubgroup (ι → ℤ)) : T.FG :=
+  (Submodule.fg_iff_addSubgroup_fg T.toIntSubmodule).mp
+    ((isNoetherian_intPi).noetherian _)
+
+/-- The image `C₁` of the incidence relation is a finitely generated subgroup of the incidence
+lattice: it is a subgroup of `C₀`, which is a Noetherian `ℤ`-module. -/
+theorem incidenceRelation_range_fg (I : Interface Slot Piece) :
+    I.incidenceRelation.range.FG := by
+  classical
+  have hNoeth : IsNoetherian ℤ ↥I.offsets :=
+    isNoetherian_submodule' I.offsets.toIntSubmodule
+  exact (Submodule.fg_iff_addSubgroup_fg I.incidenceRelation.range.toIntSubmodule).mp
+    (IsNoetherian.noetherian _)
+
+/-- `EvenCharge` is finitely generated as an additive group. -/
+theorem evenCharge_fg : IsAddFG EvenCharge := by
+  unfold EvenCharge
+  infer_instance
+
+/-- For a finite match set, `Match → EvenCharge` is finitely generated. -/
+theorem matchIndex_fg : IsAddFG (Match → EvenCharge) := by
+  have : IsAddFG EvenCharge := evenCharge_fg
+  infer_instance
+
+/-- The incidence lattice `C_0` is a finitely generated additive group (X l.2692–2699). -/
+theorem offsets_fg (I : Interface Slot Piece) : IsAddFG I.offsets := by
+  classical
+  have h : IsNoetherian ℤ (Slot × Bool → ℤ) := isNoetherian_intPi
+  have hT : I.offsets.FG :=
+    (Submodule.fg_iff_addSubgroup_fg I.offsets.toIntSubmodule).mp (h.noetherian _)
+  exact hT
+
+
+/-- The quotient of a finitely generated additive group by any subgroup is finitely generated. -/
+theorem quotient_fg {A : Type*} [AddCommGroup A] [IsAddFG A] (T : AddSubgroup A) :
+    IsAddFG (A ⧸ T) :=
+  IsAddFG.of_surjective (QuotientAddGroup.mk' T) (QuotientAddGroup.mk'_surjective T)
+
+/-- The incidence charge group `B_Y` (or `B_Σ` for page cuffs) of a finite interface is finitely
+generated (X l.2703–2710). -/
+theorem incidenceCharge_fg (I : Interface Slot Piece) :
+    IsAddFG I.IncidenceCharge := by
+  have := offsets_fg I
+  exact quotient_fg I.incidenceRelation.range
+
+/-- The match charge group `B_YM` of a finite interface is finitely generated (X l.2763–2789). -/
+theorem matchCharge_fg (I : Interface Slot Piece) (M : MatchMarks Slot Match) [Fintype Slot] :
+    IsAddFG (I.MatchCharge M) := by
+  have h1 : IsAddFG I.offsets := offsets_fg I
+  have h2 : IsAddFG (Match → EvenCharge) := matchIndex_fg (Match := Match)
+  have h3 : IsAddFG (I.offsets × (Match → EvenCharge)) := inferInstance
+  exact quotient_fg (I.jointRelation M).range
+
 end Interface
 
 /-- The one-color charge group of X l.2790. Take the disjoint union of
@@ -237,5 +332,20 @@ noncomputable abbrev SewingCharge {Cuff Pants Slot Seam Match : Type} [Fintype S
     (pages : Interface Cuff Pants) (exterior : Interface Slot Seam)
     (marks : Interface.MatchMarks Slot Match) :=
   pages.IncidenceCharge × exterior.MatchCharge marks
+
+/-- For finite pages, a finite cuff set and a finite exterior slot set, the one-color charge
+group `Γ` (X l.2790) is finitely generated: it is a finite product of the finitely generated
+`B_Σ` and `B_YM` above. -/
+theorem sewingCharge_fg {Cuff Pants Slot Seam Match : Type} [Finite Cuff]
+    [Finite Slot] [Finite Match] [Fintype Slot]
+    (pages : Interface Cuff Pants) (exterior : Interface Slot Seam)
+    (marks : Interface.MatchMarks Slot Match) :
+    IsAddFG (SewingCharge pages exterior marks) := by
+  classical
+  have h1 : IsAddFG pages.IncidenceCharge :=
+    Interface.incidenceCharge_fg (Piece := Pants) pages
+  have h2 : IsAddFG (exterior.MatchCharge marks) :=
+    Interface.matchCharge_fg (Slot := Slot) (Piece := Seam) (Match := Match) exterior marks
+  exact inferInstance
 
 end ExoticS4.NeutralSewing

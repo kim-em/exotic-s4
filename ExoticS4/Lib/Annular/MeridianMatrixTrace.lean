@@ -162,7 +162,7 @@ theorem contract_quantum (weight : I → ℤ) (s : I) (x : Chains I k) {q : ℤ}
 of quantum shifts -1 and +1) is the off-diagonal matrix unit (F 1211–1223). -/
 abbrev dot : Entry Bool := (true, false)
 
-/-- The two occupied longitude slots read as X[X]. At the next degree
+/-- The two occupied longitude slots represent X[X]. At the next degree
 both products with the identity survive and the internal dot square vanishes.
 These are the actual two normalized longitude generators (F 427–438, 1211–1223). -/
 theorem longitude_faces :

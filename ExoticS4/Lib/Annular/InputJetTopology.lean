@@ -8,7 +8,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 # The topology of the centre jet
 
 For F l.386–393 the target of the centre-and-derivative map is the actual tangent frame
-bundle. Reading the derivative in one fixed target chart compares that topology with
+bundle. Evaluating the derivative in one fixed target chart compares that topology with
 the defining chart derivatives of the weak Whitney topology on positive inputs.
 -/
 

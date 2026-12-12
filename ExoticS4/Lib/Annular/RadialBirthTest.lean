@@ -49,7 +49,7 @@ def realizedCircle (Y : FoamCat P k B) :
       simp [Category.assoc, ← Functor.map_comp, FoamCat.circleCup_dotCap, FoamCat.circleCup_cap,
         FoamCat.circleDotCup_dotCap, FoamCat.circleDotCup_cap]
 
-/-- The reduced birth, read by any additive realization, is the inclusion
+/-- The reduced birth, under any additive realization, is the inclusion
 of the first summand with the shift-cancelling cylinder on the source. -/
 def realizedBirth :
     Arrow.mk (F.map (adjunction.unit.app ((Q).obj X))) ≅
