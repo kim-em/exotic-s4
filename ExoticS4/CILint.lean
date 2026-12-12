@@ -31,7 +31,10 @@ import ExoticS4.Lib.Algebra.ChebyshevPowerSums
 import ExoticS4.Lib.Algebra.ChevalleyEilenbergInfRes
 import ExoticS4.Lib.Algebra.ClebschGordanSL2
 import ExoticS4.Lib.Algebra.Commutator
+import ExoticS4.Lib.Algebra.ConilpotentAdams
+import ExoticS4.Lib.Algebra.ConilpotentAdamsTor
 import ExoticS4.Lib.Algebra.ConilpotentCoalgebra
+import ExoticS4.Lib.Algebra.ConilpotentPowerSeries
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.CurrentModuleRigidity
 import ExoticS4.Lib.Algebra.Elimination
