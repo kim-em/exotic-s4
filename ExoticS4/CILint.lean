@@ -17,6 +17,7 @@ import ExoticS4.Lib.Algebra.AdLocallyNilpotent
 import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
 import ExoticS4.Lib.Algebra.AdjointBurnside
 import ExoticS4.Lib.Algebra.AdjointSL2
+import ExoticS4.Lib.Algebra.AlgebraicJetRings
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.BeadSupertrace
@@ -37,6 +38,9 @@ import ExoticS4.Lib.Algebra.Elimination
 import ExoticS4.Lib.Algebra.FormalTaylorShift
 import ExoticS4.Lib.Algebra.FreeGroupCyclicallyReduced
 import ExoticS4.Lib.Algebra.Fricke
+import ExoticS4.Lib.Algebra.FrobeniusExamples
+import ExoticS4.Lib.Algebra.FrobeniusKhovanovAlgebra
+import ExoticS4.Lib.Algebra.FrobeniusReciprocity
 import ExoticS4.Lib.Algebra.GradedCompletionLimit
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
@@ -49,17 +53,21 @@ import ExoticS4.Lib.Algebra.InsertionInjective
 import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.IrreduciblePairNormalForm
 import ExoticS4.Lib.Algebra.JetDerivationKernel
+import ExoticS4.Lib.Algebra.KhovanovFrobenius
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
 import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
+import ExoticS4.Lib.Algebra.MultivariateHensel
+import ExoticS4.Lib.Algebra.MultivariateTaylor
 import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PantsCharacterAlgebra
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
+import ExoticS4.Lib.Algebra.PowerSeriesHensel
 import ExoticS4.Lib.Algebra.ProfileBaseChange
 import ExoticS4.Lib.Algebra.ProfileKernel
 import ExoticS4.Lib.Algebra.QuadraticSeparability
@@ -75,6 +83,9 @@ import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.ShearModule
 import ExoticS4.Lib.Algebra.SignIdempotents
+import ExoticS4.Lib.Algebra.SmoothJetBundleHensel
+import ExoticS4.Lib.Algebra.SmoothJetBundleIso
+import ExoticS4.Lib.Algebra.SmoothJetBundles
 import ExoticS4.Lib.Algebra.SquareRootExtension
 import ExoticS4.Lib.Algebra.SquareRootIntegral
 import ExoticS4.Lib.Algebra.SquareRootSectorSeparabilityAssembly
@@ -82,6 +93,7 @@ import ExoticS4.Lib.Algebra.SquareSplit
 import ExoticS4.Lib.Algebra.SquareZeroPullback
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.SurfaceTraceIdentities
+import ExoticS4.Lib.Algebra.SymmetricFrobenius
 import ExoticS4.Lib.Algebra.TemperleyLiebAction
 import ExoticS4.Lib.Algebra.TemperleyLiebThree
 import ExoticS4.Lib.Algebra.Toolkit
@@ -113,6 +125,7 @@ import ExoticS4.Lib.Annular.CurvedBeadArcTraceAssembly
 import ExoticS4.Lib.Annular.CurvedBeadMatrix
 import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.CutFiber
+import ExoticS4.Lib.Annular.CutPentagon
 import ExoticS4.Lib.Annular.CutRadii
 import ExoticS4.Lib.Annular.CutTriangles
 import ExoticS4.Lib.Annular.CyclicRecut
@@ -1745,6 +1758,7 @@ import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.ActiveLinkCharacter
 import ExoticS4.Paper.Characters.ActiveLinkFamily
+import ExoticS4.Paper.Characters.AdjointDensity
 import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.BombieriAuxiliary
 import ExoticS4.Paper.Characters.BombieriDescent
