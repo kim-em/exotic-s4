@@ -919,6 +919,13 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    operator vanishing on E_1 or E_2 is locally nilpotent on cohomology; (e) an operator both
    invertible and locally nilpotent on a module forces the module to be zero. Mathlib: filtered
    colimits, HomologicalComplex, spectral sequences (limited). S each, (d) M.
+   Formalized in `ExoticS4/Lib/Algebra/Toolkit.lean`: (a) `locallyNilpotent_add`, its
+   iterated form `locallyNilpotent_sum`, and the product rules `locallyNilpotent_mul_of_commute_left` /
+   `locallyNilpotent_mul_of_commute_right`; (b) `ker_smul_add_locallyNilpotent_eq_bot` and
+   `injective_smul_add_locallyNilpotent` (kernel/injectivity form; the commuting-unit case also uses
+   `RingTheory.Nilpotent.isUnit_add_left_of_commute`); (e) `subsingleton_of_bijective_of_locallyNilpotent`
+   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Not done: (c) the telescope complex and
+   its acyclicity, and (d), which need the bar-complex infrastructure.
 7. **Lemma 5.1 commutative-algebra core** (l.3027-3035): supports of derived tensor products over
    S_a (x) S_a with diagonal bimodules; lying over a localized vertex ring. M.
 8. **Lemma 5.4 algebra** (l.3263-3269, 3318-3348): A_0 = R[t_j]/(t_j^2 - D_j) is finite free
