@@ -106,6 +106,45 @@ theorem IsotopicRelEnds.refl : S.IsotopicRelEnds S := by
     ⟨∅, isCompact_empty, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩, ?_⟩
   simp [TauCeti.Diffeotopy.final_refl]
 
+/-- Inverting the actual ambient motion preserves compact support and both
+fixed end collars. -/
+theorem IsotopicRelEnds.symm {S S' : SmoothMovieSurface M}
+    (h : S.IsotopicRelEnds S') : S'.IsotopicRelEnds S := by
+  obtain ⟨Φ, ⟨ε, hε, hfix⟩, ⟨K, hK, hout⟩, hcarrier⟩ := h
+  have hinv (u : unitInterval) (x : FlagAmbientSpace) (hx : Φ (u, x) = x) :
+      Φ.symm (u, x) = x := by
+    rw [← Φ.symm_timeSlice_apply]
+    exact (congrArg (Φ.timeSlice u).symm ((Φ.timeSlice_apply u x).trans hx)).symm.trans
+      ((Φ.timeSlice u).symm_apply_apply x)
+  refine ⟨Φ.symm, ⟨ε, hε, fun u x hx => hinv u x (hfix u x hx)⟩,
+    ⟨K, hK, fun u x hx => hinv u x (hout u x hx)⟩, ?_⟩
+  rw [hcarrier, TauCeti.Diffeotopy.final_symm, Set.image_image]
+  simp only [Diffeomorph.symm_apply_apply, Set.image_id']
+
+/-- Composition of actual ambient motions preserves the relative isotopy
+relation. The smaller end collars and the union of the two compact supports
+work for the entire composite motion. -/
+theorem IsotopicRelEnds.trans {S₀ S₁ S₂ : SmoothMovieSurface M}
+    (h₀₁ : S₀.IsotopicRelEnds S₁) (h₁₂ : S₁.IsotopicRelEnds S₂) :
+    S₀.IsotopicRelEnds S₂ := by
+  obtain ⟨Φ, ⟨ε, hε, hΦ⟩, ⟨K, hK, houtΦ⟩, hcΦ⟩ := h₀₁
+  obtain ⟨Ψ, ⟨δ, hδ, hΨ⟩, ⟨L, hL, houtΨ⟩, hcΨ⟩ := h₁₂
+  refine ⟨Φ.trans Ψ, ⟨min ε δ, lt_min hε hδ, ?_⟩,
+    ⟨K ∪ L, hK.union hL, ?_⟩, ?_⟩
+  · intro u x hx
+    have hxe : x.1.2.2 ≤ ε ∨ 1 - ε ≤ x.1.2.2 :=
+      hx.imp (fun h => h.trans (min_le_left ε δ))
+        (fun h => (sub_le_sub_left (min_le_left ε δ) 1).trans h)
+    have hxd : x.1.2.2 ≤ δ ∨ 1 - δ ≤ x.1.2.2 :=
+      hx.imp (fun h => h.trans (min_le_right ε δ))
+        (fun h => (sub_le_sub_left (min_le_right ε δ) 1).trans h)
+    rw [TauCeti.Diffeotopy.trans_apply, hΦ u x hxe, hΨ u x hxd]
+  · intro u x hx
+    rw [mem_union, not_or] at hx
+    rw [TauCeti.Diffeotopy.trans_apply, houtΦ u x hx.1, houtΨ u x hx.2]
+  · rw [hcΨ, hcΦ, TauCeti.Diffeotopy.final_trans, Set.image_image]
+    rfl
+
 end SmoothMovieSurface
 
 /-- A generic smooth diagram movie is the actual embedding with its fixed
@@ -246,23 +285,20 @@ the analytic incidences with local decorated words is a separate input. -/
 def Complete : Prop := ∀ m n : SmoothDiagramMovie M,
   m.surface.IsotopicRelEnds n.surface → Relation.EqvGen Step m n
 
-/-- Forget only the surface parameterization when comparing a movie with
-its smooth geometric realization. -/
+/-- Realization up to ambient isotopy relative to the end collars. This
+allows an interior generic perturbation to represent the original surface,
+while retaining its actual boundary data (F l.587–598). -/
 def toSyntax : Syntax (SmoothMovieSurface M) where
   Presentation := SmoothDiagramMovie M
-  represents m S := m.surface.carrier = S.carrier
+  represents m S := m.surface.IsotopicRelEnds S
   step := Step
 
-/-- Completeness of smooth projections supplies the existing geometric
-presentation interface, including presentations with different source
-parameterizations but the same embedded surface. -/
+/-- Completeness for generic projections supplies the existing interface
+for movies representing the original surfaces up to relative isotopy. -/
 theorem toSyntax_complete (hG : Complete (M := M)) :
     (toSyntax (M := M)).Complete SmoothMovieSurface.IsotopicRelEnds := by
   intro m n S S' hm hn hSS'
-  apply hG m n
-  rcases hSS' with ⟨Φ, hend, hcompact, hcarrier⟩
-  exact ⟨Φ, hend, hcompact, by simpa only [toSyntax] using hn.trans (hcarrier.trans
-    (congrArg (fun C => Φ.final '' C) hm.symm))⟩
+  exact hG m n (hm.trans (hSS'.trans hn.symm))
 
 /-- Layer A applied after a faithful translation of each elementary smooth
 comparison gives isotopy invariance. G is used only for the geometric
