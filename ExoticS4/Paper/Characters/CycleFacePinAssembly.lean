@@ -4,10 +4,10 @@ import ExoticS4.Paper.Characters.CycleFaceMultiplicativeIndependence
 /-!
 # Cycle-face multiplicative independence, integral descent, and C7 pin assembly
 
-Unite C7 cycle-face multiquadratic Galois multiplicative independence
+Combine C7 cycle-face multiquadratic Galois multiplicative independence
 (`CycleFaceMultiplicativeIndependence`), integral-domain descent (`ConcretePinIntegralDescent`),
-external rigidity and pole exclusion (`ConcretePinExternalRigidity`), and unconditional `ℂ`-valued
-two-prime rigid matched pins (`ComplexRigidPin`, `DetectionPinAssembly`) into `NarrowMarking` and
+external rigidity and pole exclusion (`ConcretePinExternalRigidity`), and `ℂ`-valued two-prime
+rigid matched pins (`ComplexRigidPin`, `DetectionPinAssembly`) into `NarrowMarking` and
 `DetectionPin` (paper X, Propositions 3.2 and 3.4(2), lines 1153–1313, 1397–1405, 1589–1611,
 1998–2024, 2130–2219; blueprint I.19–I.24; advancing `DetectionInputs.c7` → `Detection.lean:212`):
 
@@ -24,16 +24,16 @@ two-prime rigid matched pins (`ComplexRigidPin`, `DetectionPinAssembly`) into `N
    commuting with `IntegralMatchedPin.map` and preserving descent of `MatchedPinData` across both
    `MarkedEquiv` and `MatchedPinData.baseChange`. Combining `exists_normalized_pin_slice`,
    geometric constant composita inside `AlgebraicClosure`, and
-   `IntegralMatchedPin.exists_cycleFace_multiplicative_independence` eliminates all slice, chart,
-   and function-field hypotheses: any finite-type `ZMod 41`-domain reduction (in particular any
-   prime ideal containing `41`) of an integral matched pin yields unconditional char-0
+   `IntegralMatchedPin.exists_cycleFace_multiplicative_independence` reduces the slice, chart,
+   and function-field hypotheses: given a finite-type `ZMod 41`-domain reduction of an integral
+   matched pin with transcendental zone/meridian traces and nonzero defects, yields char-0
    `EigenvalueRatiosIndependent` on every marked three-test cycle face.
-3. **Simultaneous rigid + integral-descent + pole-excluding + cycle-face-independent `ℂ`-pin
+3. **Rigid + integral-descent + pole-excluding + cycle-face-independent `ℂ`-pin
    (`RigidIndependentSatellitePin`):**
    combines `exists_two_prime_rigid_matchedPin_complex`, `exists_common_domain_of_satellitePin`,
-   `ConcretePinExternalRigidity`, and `CycleFaceMultiplicativeIndependence` into a single `ℂ`-valued
-   satellite pin package with unconditional existence in arbitrarily large two-prime families
-   avoiding any prescribed nonzero peripheral polynomial.
+   `ConcretePinExternalRigidity`, and `CycleFaceMultiplicativeIndependence` into a `ℂ`-valued
+   satellite pin structure existing in arbitrarily large two-prime families avoiding any
+   prescribed nonzero peripheral polynomial.
 4. **Eliminating `NarrowMarking.independent` from C7:**
    `GeometricNarrowMarking` and `PlacedBarGeometricMarking` factor out the purely topological
    Heegaard splitting and narrow pants decomposition data (independent of `ℂ` and `ρ`), while
@@ -862,7 +862,7 @@ Bundles a `ℂ`-valued `MatchedPinData` on `satelliteBarGroups p₁ p₂ hp₁ h
 - `P¹`-open rigidity (`rigid`), affine-line rigidity (`affineRigid`), and generic-point
   realizability (`realizable`);
 - whole-bar Zariski density (`dense`), rank-3 Jacobian tangent differentials (`exists_tangent`),
-  and unconditional finite-word pole exclusion (`exists_finite_pole_test`);
+  and finite-word pole exclusion (`exists_finite_pole_test`);
 - a common finitely generated `ℤ`-subalgebra `domain : Subalgebra ℤ ℂ` and whole-bar
   `IntegralMatchedPin domain` descending `pin` on all three bars and all peripheral parameters,
   ready for mod-`p` / mod-41 char-0 cycle-face multiplicative independence. -/
@@ -901,9 +901,9 @@ namespace RigidIndependentSatellitePin
 
 variable {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
 
-/-- Construct a `RigidIndependentSatellitePin` unconditionally from any rigid `ℂ`-valued
-`MatchedPinData` on `satelliteBarGroups p₁ p₂ hp₁ hp₂` via `exists_common_domain_of_satellitePin`
-and `ConcretePinExternalRigidity`. -/
+/-- Construct a `RigidIndependentSatellitePin` given any rigid `ℂ`-valued `MatchedPinData` on
+`satelliteBarGroups p₁ p₂ hp₁ hp₂` via `exists_common_domain_of_satellitePin` and
+`ConcretePinExternalRigidity`. -/
 noncomputable def ofRigidPin (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (hrigid : pin.Rigid) : RigidIndependentSatellitePin p₁ p₂ hp₁ hp₂ :=
   let h := exists_common_domain_of_satellitePin pin
@@ -943,8 +943,8 @@ theorem exists_tangent (P : RigidIndependentSatellitePin p₁ p₂ hp₁ hp₂) 
         P.pin.Z).mulVec ξ = 0 ∧ ξ v.castSucc ≠ 0 :=
   P.pin.exists_tangent v
 
-/-- Unconditional finite-word pole exclusion over every Noetherian ring `R` for a
-`RigidIndependentSatellitePin`. -/
+/-- Finite-word pole exclusion over every Noetherian ring `R`, given
+`P : RigidIndependentSatellitePin p₁ p₂ hp₁ hp₂`. -/
 theorem exists_finite_pole_test (P : RigidIndependentSatellitePin p₁ p₂ hp₁ hp₂)
     (R : Type) [CommRing R] [IsNoetherianRing R] :
     ∃ s : Finset (Σ i, ExternalWord (satelliteBarGroups p₁ p₂ hp₁ hp₂) i),
@@ -1086,9 +1086,10 @@ theorem exists_cycleFace_independence_mod_prime
 
 end RigidIndependentSatellitePin
 
-/-- **Unconditional existence of a `RigidIndependentSatellitePin` over `ℂ` in any prescribed
-peripheral open** (paper X, lines 1103–1116, Propositions 3.2 and 3.4, lines 1153–1313,
-1397–1405, 2130–2219; blueprint I.19–I.24). -/
+/-- **Existence of a `RigidIndependentSatellitePin` over `ℂ` in any prescribed peripheral open**
+(paper X, lines 1103–1116, Propositions 3.2 and 3.4, lines 1153–1313, 1397–1405, 2130–2219;
+blueprint I.19–I.24), given `ι : AlgebraicClosure ℚ →+* ℂ`, `N : ℕ`, and a nonzero peripheral
+polynomial `Q`. -/
 theorem exists_rigidIndependentSatellitePin (ι : AlgebraicClosure ℚ →+* ℂ) (N : ℕ)
     (Q : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hQ : Q ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
@@ -1114,9 +1115,10 @@ theorem exists_rigidIndependentSatellitePin_rat (N : ℕ)
     hp₁_p, hp₂_p, hN, hp₁5, hp12, hQ_pin⟩
 
 /-- **Simultaneous transport of `RigidIndependentSatellitePin` onto any `KnotBarSphere p₁ p₂` with
-`SphereGroupMarking`**: transports `MatchedPinData ℂ`, `Rigid`, `AffineRigid`, `Realizable`,
-whole-bar `IntegralMatchedPin` descent, whole-bar density, tangent differentials, and
-unconditional finite-word pole exclusion simultaneously. -/
+`SphereGroupMarking`**: given `S : KnotBarSphere p₁ p₂` and `G : SphereGroupMarking S`,
+transports `MatchedPinData ℂ`, `Rigid`, `AffineRigid`, `Realizable`, whole-bar
+`IntegralMatchedPin` descent, whole-bar density, tangent differentials, and finite-word pole
+exclusion simultaneously. -/
 theorem exists_rigidIndependentSatellitePin_for_sphere_marking (N : ℕ)
     (Q : MvPolynomial (Fin 4) ℚ) (hQ : Q ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
@@ -1515,17 +1517,16 @@ namespace Characters
 
 open KnotBar.Satellite
 
-/-- **End-to-end C7 cycle-face complex reduction theorem** (paper X, Propositions 3.2 and 3.4(2),
+/-- **C7 cycle-face complex reduction theorem** (paper X, Propositions 3.2 and 3.4(2),
 lines 1103–1116, 1589–1611, 1998–2024; blueprint I.19–I.24; advancing `DetectionInputs.c7`).
 
-For every `N : ℕ` and nonzero rational peripheral polynomial `Q ∈ ℚ[c, C, h, H']`, there exist
+Given `N : ℕ` and a nonzero rational peripheral polynomial `Q ∈ ℚ[c, C, h, H']`, there exist
 distinct odd primes `N ≤ p₁ < p₂` (`5 ≤ p₁`) and a `RigidIndependentSatellitePin p₁ p₂ hp₁ hp₂`
-avoiding `Q` such that for EVERY `KnotBarSphere p₁ p₂` with `SphereGroupMarking S` (forming a
+avoiding `Q` such that given any `KnotBarSphere p₁ p₂` with `SphereGroupMarking S` (forming a
 `DetectionManifold m`), assembling `DetectionPin (k := ℂ) m` (carrying `Rigid`, `AffineRigid`,
-`Realizable`, `IntegralMatchedPin` descent, and unconditional finite-word pole exclusion) reduces
-purely to supplying the topological `PlacedBarGeometricMarking m i`, mod-`p` cycle-face
-certification on `P.integralPin`, and `BasedPageLoops` (`base`, `tail`) — with
-`NarrowMarking.independent` eliminated completely from the geometric input. -/
+`Realizable`, `IntegralMatchedPin` descent, and finite-word pole exclusion) reduces to supplying
+the topological `PlacedBarGeometricMarking m i`, mod-`p` cycle-face certification on
+`P.integralPin`, and `BasedPageLoops` (`base`, `tail`). -/
 theorem exists_complex_detectionPin_of_cycleFace_reduction (N : ℕ)
     (Q : MvPolynomial (Fin 4) ℚ) (hQ : Q ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)

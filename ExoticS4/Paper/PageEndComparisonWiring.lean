@@ -773,7 +773,7 @@ theorem pageEndComparison_of_nonIdentity_variables (b : S.Tuple) (r : ℤ)
       simp [C.ordinaryEndDifference_identityWord a b i.1 hw i.2]
     · exact h a i.1 i.2 hw x
 
-/-! ### End-to-end Verdier fraction theorems from variables and face slides -/
+/-! ### Conditional Verdier fraction theorems given variable and face-slide local nilpotence -/
 
 /-- Target fractions in the completed page quotient from single-variable
 local nilpotence (F 3155–3177, X 1998–2024). -/
