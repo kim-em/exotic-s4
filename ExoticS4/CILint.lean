@@ -473,6 +473,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoField
 import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoMovieAssembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -1954,6 +1955,7 @@ import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.CubeFiltration
+import ExoticS4.Paper.Heart.ExactStacking
 import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
@@ -1990,6 +1992,7 @@ import ExoticS4.Paper.LoopSurgery.PowerTensor
 import ExoticS4.Paper.LoopSurgery.SmithChanges
 import ExoticS4.Paper.LoopSurgery.SphereTubing
 import ExoticS4.Paper.LoopSurgery.SurfaceClasses
+import ExoticS4.Paper.LoopSurgery.SurgeryPresentation
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
 import ExoticS4.Paper.Manifold.AEndDiskTransport
