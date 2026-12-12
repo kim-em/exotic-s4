@@ -46,8 +46,8 @@ from negative-quantum-degree vanishing alone, and wires the resulting triangle d
   shifted simples of quantum shift `≤ a` through the bottom layer up to homotopy.
 * `DGCat.SimpleFiltration.exists_bottomQuantumLayer`, `DGCat.SimpleFiltration.quantumLayer`,
   `DGCat.BottomLayer.ofQuantumTriangle`, `DGCat.BottomLayer.ofFiltration`,
-  `DGCat.SimpleFiltration.exists_bottomLayer_of_simple`: unconditional bottom-layer packages
-  wired directly into `QuantumLayer.lean` (X 6997–7001, 7058–7060).
+  `DGCat.SimpleFiltration.exists_bottomLayer_of_simple`: bottom-layer constructors feeding into
+  `QuantumLayer.lean` (X 6997–7001, 7058–7060).
 -/
 
 @[expose] public noncomputable section
@@ -830,10 +830,10 @@ theorem SimpleFiltration.lift_shiftedSimple_of_le (Q : P.QuantumSemiorthogonal L
   rw [hu', hφ, ← hw, map_add]
   abel
 
-/-! ### Unconditional bottom quantum layer and `BottomLayer` wiring (X 6997–7001, 7058–7060) -/
+/-! ### Bottom quantum layer and `BottomLayer` constructors (X 6997–7001, 7058–7060) -/
 
-/-- **Unconditional bottom quantum layer** (Lemma X:11.4, X 6988–7001). Given any finite
-`SimpleFiltration L false l e W`, `SimpleLabels L`, negative-quantum-degree vanishing, and
+/-- **Bottom quantum layer** (Lemma X:11.4, X 6988–7001). Given a finite
+`SimpleFiltration L false l e W`, `SimpleLabels L`, `QuantumSemiorthogonal L`, and
 `(W.obj (L ν)).CohGE 0` for all `ν`, at any cutoff `a : ℤ` there exist a bottom quantum layer
 `B` and a morphism `u : B.Hom W` such that:
 1. `B` is filtered by `l.filter (·.2.2 ≤ a)`;
@@ -954,10 +954,10 @@ def BottomLayer.ofFiltration (Q : P.QuantumSemiorthogonal L) {Y X : P.Obj}
   BottomLayer.ofQuantumTriangle (F.quantumLayer Q q) (F.quantumLayerIncl Q q)
     (F.quantumLayer_filtration Q q) (F.quantumLayer_upperFiltration Q q) hmin socle hsocle
 
-/-- For a simple source `Y = L μ` at minimum quantum shift `0`, any closed map `p : X → L μ`
-of bidegree `(0, 0)` with nonzero cohomology class lifts unconditionally to the bottom quantum
-layer, producing a `BottomLayer L (L μ) X 0` whose composite projection agrees with `p` on
-cohomology. -/
+/-- Given `SimpleLabels`, `QuantumSemiorthogonal`, a `SimpleFiltration` of `X` with nonnegative
+quantum shifts (`hmin`), and a closed map `p : X → L μ` of bidegree `(0, 0)` with nonzero
+cohomology class, lifts `p` to the bottom quantum layer, producing a `BottomLayer L (L μ) X 0`
+whose composite projection agrees with `p` on cohomology. -/
 theorem SimpleFiltration.exists_bottomLayer_of_simple (S : P.SimpleLabels L)
     (Q : P.QuantumSemiorthogonal L) {X : P.Obj} {μ : ι} {l : Multiset (ShiftLabel ι)} {e : ℤ}
     (F : SimpleFiltration L false l e (P.yoneda X)) (hmin : ∀ t ∈ l, 0 ≤ t.2.2)

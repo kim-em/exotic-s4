@@ -999,7 +999,7 @@ theorem exists_specialLinearRep_of_squarePoint {R K : Type*} [CommRing R] [Algeb
 
 end CyclicSkeinTrace
 
-/-! ## Section 4: End-to-end assembly from a commuting regularized sweep family -/
+/-! ## Section 4: Assembly from a commuting regularized sweep family -/
 
 /-- A family of regularized sweep operators `T_g(u)` in an `R`-algebra `E` (such as
 `Module.End R M`) satisfying separated-weight commutation, vacuum regularity (`b g = 0`
