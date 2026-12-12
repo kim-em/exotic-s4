@@ -53,7 +53,17 @@ foam gluing, invariance under red-facet relations and general comparison
 foams remain open. #1927 proves the fixed-boundary pigment obstruction to
 using the existing shaded model as a dot-reversing open comparison. Those
 constructions are owned by the movie-foam work and are not duplicated here.
-A supplied closed ball marking alone does not provide the missing open data.
+The continuation [#1965](https://github.com/kim-em/exotic-s4/pull/1965)
+constructs external regular circle states and connected-facet sewing, and
+[#1971](https://github.com/kim-em/exotic-s4/pull/1971) proves the local red-tube
+detachment contractions. Neither supplies arbitrary open-prefoam composition
+or general comparison foams. The draft
+[#1977](https://github.com/kim-em/exotic-s4/pull/1977) claims binding intervals,
+web boundaries with vertices and open-prefoam composition. All three remain
+open in the fresh pass after publication of #1961; main is still at
+`11738fc42`. These are prerequisites to the next spatial-action step, so their
+claimed construction is not duplicated. A supplied closed ball marking alone
+does not provide the missing open data.
 
 After that comparison is available on main, the remaining steps are the
 marked slide (F 1314–1354), its pasting equation (1355–1383), the assignment on
