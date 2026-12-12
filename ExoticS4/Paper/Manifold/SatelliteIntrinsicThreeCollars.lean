@@ -6,7 +6,7 @@ import ExoticS4.Paper.Manifold.SatelliteCanonicalSelfLegs
 
 The two self annuli retain the native meridian argument and real height. The
 external annulus lies in the rounded physical sector, so the three smooth
-charts have disjoint images.
+charts have disjoint images (Paper X, lines 652–656 and 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold Function

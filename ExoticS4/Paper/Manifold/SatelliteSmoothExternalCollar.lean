@@ -11,7 +11,7 @@ import TauCeti.Topology.Homotopy.HomotopyEquiv.Basic
 
 The two sides of the physical chord slab distinguish the components of the
 punctured normal line bundle. A nowhere-zero smooth section trivializes this
-line bundle over the marked circle.
+line bundle over the marked circle (Paper X, lines 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold Function Bundle Filter
@@ -85,19 +85,25 @@ private theorem smooth_line_collar {N : Type} [TopologicalSpace N] [T2Space N]
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓡 2) (n := ⊤) (F := V)
     (E := fun y : N ↦ TangentSpace (𝓡 2) y)
   let : RiemannianBundle (fun y : N ↦ TangentSpace (𝓡 2) y) := ⟨g.toRiemannianMetric⟩
-  let : IsContMDiffRiemannianBundle (𝓡 2) ∞ V (fun y : N ↦ TangentSpace (𝓡 2) y) :=
+  have : IsContMDiffRiemannianBundle (𝓡 2) ∞ V (fun y : N ↦ TangentSpace (𝓡 2) y) :=
     Bundle.instIsContMDiffRiemannianBundle g
   let hn : (∞ : ℕ∞ω) ≠ 0 := by simp
-  have hd : Module.finrank ℝ ℝ = Module.finrank ℝ V - Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) := by simp [V]
-  let ν (x : Circle) := f.isImmersion.NormalSpace x hn
-  let := f.normalSpaceFiberBundle hn hd
-  let := f.normalSpaceVectorBundle hn hd
-  let := f.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hd
-  let : RiemannianBundle ν := ⟨f.normalRiemannianMetric hn⟩
-  let : ∀ x, NormedAddCommGroup (ν x) := fun x ↦ inferInstance
-  let : ∀ x, InnerProductSpace ℝ (ν x) := fun x ↦ inferInstance
-  let := f.isContMDiffRiemannianBundle_normalRiemannianMetric (m := ∞) hn (by simp) hd
-  let : IsContinuousRiemannianBundle ℝ ν :=
+  have hd : Module.finrank ℝ ℝ =
+      Module.finrank ℝ V - Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) := by simp [V]
+  let ν : Circle → Type := fun x ↦ f.isImmersion.NormalSpace x hn
+  let : FiberBundle ℝ ν := f.normalSpaceFiberBundle hn hd
+  let : VectorBundle ℝ ℝ ν := f.normalSpaceVectorBundle hn hd
+  have : ContMDiffVectorBundle ∞ ℝ ν (𝓡 1) :=
+    f.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hd
+  let gν := f.normalRiemannianMetric hn
+  let : RiemannianBundle ν := ⟨gν⟩
+  let : ∀ x, NormedAddCommGroup (ν x) := fun x ↦
+    (gν.toCore x).toNormedAddCommGroupOfTopology (gν.continuousAt x) (gν.isVonNBounded x)
+  let : ∀ x, InnerProductSpace ℝ (ν x) := fun x ↦
+    InnerProductSpace.ofCoreOfTopology (gν.toCore x) (gν.continuousAt x) (gν.isVonNBounded x)
+  have : IsContMDiffRiemannianBundle (𝓡 1) ∞ ℝ ν :=
+    f.isContMDiffRiemannianBundle_normalRiemannianMetric (m := ∞) hn (by simp) hd
+  have : IsContinuousRiemannianBundle ℝ ν :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 1) (n := ∞)
   have hfU : range f ⊆ U := hcore ▸ fun _ ⟨x,hx⟩ ↦ hx ▸ (b (x,0)).property
   obtain ⟨W,hW,Φ,hΦ⟩ := f.exists_diffeomorph_normalBundle_riemannian_subset hd (U.isOpen.inter hO)
