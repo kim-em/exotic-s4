@@ -61,10 +61,10 @@ used throughout the smooth four-dimensional Poincaré conjecture formalization:
    isomorphism and disjoint-union splitting, and bundles them in
    `ExactSequenceExcisionMayerVietorisPackage`.
 5. **Master Unifying Assembly & Cross-Package Theorems**:
-   combines all four packages into `SingularHomologyExcisionMasterAssembly`, establishes
+   combines all four packages into `SingularHomologyExcisionMasterAssembly`, establishing
    subdivision–excision coherence, homotopy transport, contractible-cover suspension and
-   acyclicity synthesis, disjoint-cover splitting, and an end-to-end Eilenberg–Steenrod axiom
-   verification package.
+   acyclicity synthesis, disjoint-cover splitting, and an Eilenberg–Steenrod axiom verification
+   summary structure.
 -/
 
 @[expose] public noncomputable section
@@ -1804,8 +1804,9 @@ def build (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = univ) :
 
 variable {R X}
 
-/-- **Master Theorem 1 (Subdivision–Excision–Homology Coherence)**:
-For every degree `n` and iteration count `k`:
+/-- **Subdivision–Excision–Homology Coherence**:
+Given `M : SingularHomologyExcisionMasterAssembly R X U V`, for every degree `n` and iteration
+count `k`:
 1. Iterated barycentric subdivision induces the identity on `H_n(X; R)`, `H_n(X, U; R)`, and
    `H_n(X, V; R)`.
 2. Every singular `n`-chain `x` becomes subordinate to the open cover `{U, V}` after finitely
@@ -1829,10 +1830,11 @@ theorem subdivision_excision_coherence (M : SingularHomologyExcisionMasterAssemb
         exact mem_supportedIn_univ x),
     M.exactExcisionMV.cover_inclusion_quasiIso⟩
 
-/-- **Master Theorem 2 (Homeomorphism & Homotopy Transport of Excision and Homology)**:
-A homeomorphism `e : Y ≃ₜ X` induces isomorphisms on absolute homology across all degrees,
-relative excision isomorphisms for both open cover pieces `U` and `V`, and transports the full
-`SingularHomologyExcisionMasterAssembly` back to the pulled-back open cover `(e ⁻¹' U, e ⁻¹' V)`. -/
+/-- **Homeomorphism & Homotopy Transport of Excision and Homology**:
+Given `M : SingularHomologyExcisionMasterAssembly R X U V`, a homeomorphism `e : Y ≃ₜ X` induces
+isomorphisms on absolute homology across all degrees, relative excision isomorphisms for both
+open cover pieces `U` and `V`, and transports `M` back to the pulled-back open cover
+`(e ⁻¹' U, e ⁻¹' V)`. -/
 def transportAlongHomeomorph (M : SingularHomologyExcisionMasterAssembly R X U V)
     {Y : Type*} [TopologicalSpace Y] (e : Y ≃ₜ X) :
     SingularHomologyExcisionMasterAssembly R Y (e ⁻¹' U) (e ⁻¹' V) :=
@@ -1850,8 +1852,9 @@ theorem homeomorph_excision_equivalences (M : SingularHomologyExcisionMasterAsse
     ⟨homeoRelativeEquiv R e M.exactExcisionMV.open_U n⟩,
     ⟨homeoRelativeEquiv R e M.exactExcisionMV.open_V n⟩⟩
 
-/-- **Master Theorem 3 (Contractible Open Cover Suspension & Excision Synthesis)**:
-When `U` and `V` are contractible open sets covering `X`, every positive degree satisfies:
+/-- **Contractible Open Cover Suspension & Excision Synthesis**:
+Given `M : SingularHomologyExcisionMasterAssembly R X U V` with contractible open sets `U, V`,
+every positive degree satisfies:
 - `H_{n+2}(X; R) ≃ₗ[R] H_{n+1}(U ∩ V; R)` via Mayer–Vietoris suspension;
 - `H_{n+1}(X; R) ≃ₗ[R] H_{n+1}(V, incl V ⁻¹' U; R)` via pair LES + excision;
 - `H_{n+1}(X; R) ≃ₗ[R] H_{n+1}(U, incl U ⁻¹' V; R)` symmetrically. -/
@@ -1866,9 +1869,10 @@ theorem contractible_cover_synthesis (M : SingularHomologyExcisionMasterAssembly
     ⟨(quotientHomologyEquivOfContractible R V n).trans
       (M.exactExcisionMV.excisionUV (n + 1)).symm⟩⟩
 
-/-- **Master Theorem 4 (Contractible Cover with Contractible Overlap ⇒ Acyclic Space)**:
-If `U`, `V`, and `U ∩ V` are all contractible (with `U, V` open covering `X`), then `X` is
-acyclic in all positive degrees (`H_{n+1}(X; R) = 0`) and `H_0(X; R) ≃ₗ[R] R`. -/
+/-- **Contractible Cover with Contractible Overlap ⇒ Acyclic Space**:
+Given `M : SingularHomologyExcisionMasterAssembly R X U V` with `U`, `V`, and `U ∩ V` all
+contractible, `X` is acyclic in all positive degrees (`H_{n+1}(X; R) = 0`) and
+`H_0(X; R) ≃ₗ[R] R`. -/
 theorem acyclic_of_contractible_cover_and_overlap
     (M : SingularHomologyExcisionMasterAssembly R X U V)
     [ContractibleSpace ↥U] [ContractibleSpace ↥V] [ContractibleSpace ↥(U ∩ V)] :
@@ -1910,9 +1914,9 @@ theorem acyclic_of_contractible_cover_and_overlap
     exact (mvSuspensionEquiv R M.exactExcisionMV.open_U M.exactExcisionMV.open_V
       M.exactExcisionMV.cover_eq_univ n).injective.subsingleton
 
-/-- **Master Theorem 5 (Disjoint Contractible Open Cover Splitting)**:
-If `U` and `V` are disjoint contractible open sets covering `X`, then `H_0(X; R) ≃ₗ[R] R × R`
-and `H_{n+1}(X; R) = 0` for all `n`. -/
+/-- **Disjoint Contractible Open Cover Splitting**:
+Given `M : SingularHomologyExcisionMasterAssembly R X U V` with disjoint contractible open sets
+`U, V`, `H_0(X; R) ≃ₗ[R] R × R` and `H_{n+1}(X; R) = 0` for all `n`. -/
 theorem disjoint_contractible_cover_homology (M : SingularHomologyExcisionMasterAssembly R X U V)
     (hdisj : Disjoint U V) [ContractibleSpace ↥U] [ContractibleSpace ↥V] :
     Nonempty (Homology R X 0 ≃ₗ[R] R × R) ∧ ∀ n, Subsingleton (Homology R X (n + 1)) := by
