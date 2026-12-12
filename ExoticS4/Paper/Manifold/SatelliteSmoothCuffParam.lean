@@ -11,6 +11,8 @@ import TauCeti.Topology.Circle.Lift
 The smooth circle parametrization fixes the marked corner and has the based
 homotopy class of the original perimeter. The choice of orientation is detected
 by the degree of the resulting self-homeomorphism of the parameter circle.
+This concerns the external circle of Paper X, §2.4, lines 864–883, with
+the inverse-longitude convention of lines 876–883.
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold Function
@@ -89,7 +91,9 @@ local instance paramBarManifold (p : ℕ) (hp : Odd p) : IsManifold (𝓡∂ (2+
 local instance paramBoundaryManifold (p : ℕ) (hp : Odd p) : IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- The smooth based parametrization and its homotopy in the embedded external cuff. -/
+/-- Given an odd `p` and a winding `n`, the external cuff of Paper X, §2.4,
+lines 864–883 has a smooth based parametrization homotopic inside the cuff
+to its original parametrization. -/
 theorem exists_smoothParam_roundedCuffRel (p : ℕ) (hp : Odd p) (n : ℤ) :
     ∃ d : Circle ≃ₜ smoothCuffSet p hp n,
       IsSmoothEmbedding (𝓡 1) (𝓡 2) ∞
@@ -127,16 +131,20 @@ theorem exists_smoothParam_roundedCuff (p : ℕ) (hp : Odd p) (n : ℤ) :
 open SeparatingSlit OneHoleContour
 open scoped commutatorElement
 
-/-- A preferred parametrization with its based homotopy retained in the actual cuff. -/
+/-- A smooth parametrization of the external circle of Paper X, §2.4,
+lines 864–883, together with its basepoint, homotopy class inside the cuff,
+and the inverse-longitude commutator of lines 876–883. -/
 structure PreferredSmoothCuff (p : ℕ) (hp : Odd p) where
-  /-- Homeomorphism onto the embedded cuff with the positive perimeter orientation. -/
+  /-- Homeomorphism onto the embedded cuff; `homotopic` fixes its orientation
+  relative to the chosen perimeter in Paper X, §2.4, lines 876–883. -/
   param : Circle ≃ₜ smoothCuffSet p hp longitudeWinding
   smooth : IsSmoothEmbedding (𝓡 1) (𝓡 2) ∞
     ((ContinuousMap.subtypeVal _).comp param.toContinuousMap)
   base : param 1 = roundedCuffHomeomorph p hp longitudeWinding 1
   homotopic : param.toContinuousMap.HomotopicRel
     (roundedCuffHomeomorph p hp longitudeWinding).toContinuousMap {1}
-  /-- The physical loop induced by the marked circle parametrization. -/
+  /-- The boundary loop induced by the marked circle parametrization,
+  as in Paper X, §2.4, lines 873–883. -/
   loop : Path (endPantsOnBoundary p hp 0 (Or.inl rfl) (loop upperCut))
     (endPantsOnBoundary p hp 0 (Or.inl rfl) (loop upperCut))
   loop_apply : ∀ t, (loop t).val = physicalBar p hp (param (unitToCircle t)).val.val
@@ -145,17 +153,31 @@ structure PreferredSmoothCuff (p : ℕ) (hp : Odd p) where
       ⁅endWord p hp 0 innerMeridianOne,
         (pathClass (peripheralLoop p hp (closingLoop longitudeWinding)))⁻¹⁆
 
-/-- The smooth physical parametrization obtained by including the preferred embedded cuff. -/
+/-- Given a preferred smooth cuff, include its parametrization into the
+intrinsic boundary of the bar (Paper X, §2.4, lines 864–883). -/
 def PreferredSmoothCuff.toContinuousMap {p : ℕ} {hp : Odd p} (D : PreferredSmoothCuff p hp) :
     C(Circle, (𝓡∂ 3).boundary (Bar p hp)) :=
   (ContinuousMap.subtypeVal _).comp D.param.toContinuousMap
 
-/-- The preferred parametrization has the whole intrinsic rounded cuff as its image. -/
+/-- Given a preferred smooth cuff, its parametrization covers the intrinsic
+rounded cuff (Paper X, §2.4, lines 873–883). -/
 theorem PreferredSmoothCuff.range_toContinuousMap {p : ℕ} {hp : Odd p}
     (D : PreferredSmoothCuff p hp) :
     range D.toContinuousMap = smoothCuffSet p hp longitudeWinding := by
   change range (Subtype.val ∘ (D.param : Circle → smoothCuffSet p hp longitudeWinding)) = _
   rw [D.param.surjective.range_comp, Subtype.range_coe]
+
+/-- Given a preferred smooth cuff, its parametrization in the ambient boundary
+has the original basepoint and is homotopic relative to that point to the
+rounded perimeter (Paper X, §2.4, lines 873–883). -/
+theorem PreferredSmoothCuff.based_homotopicRel {p : ℕ} {hp : Odd p}
+    (D : PreferredSmoothCuff p hp) :
+    D.toContinuousMap 1 = (roundedCuffHomeomorph p hp longitudeWinding 1).val ∧
+      D.toContinuousMap.HomotopicRel
+        ((ContinuousMap.subtypeVal _).comp
+          (roundedCuffHomeomorph p hp longitudeWinding).toContinuousMap) {1} := by
+  exact ⟨congrArg Subtype.val D.base,
+    D.homotopic.comp_continuousMap (ContinuousMap.subtypeVal _)⟩
 
 private theorem nonempty_preferredSmoothCuff (p : ℕ) (hp : Odd p) :
     Nonempty (PreferredSmoothCuff p hp) := by
@@ -191,7 +213,8 @@ private theorem nonempty_preferredSmoothCuff (p : ℕ) (hp : Odd p) :
     rw [pathClass_eq hqc]
     exact roundedPerimeter_preferred_commutator p hp⟩⟩
 
-/-- The selected smooth cuff together with its actual based homotopy and peripheral word. -/
+/-- Given an odd `p`, select a smooth cuff with its based homotopy class and
+peripheral commutator (Paper X, §2.4, lines 864–883). -/
 def preferredSmoothCuff (p : ℕ) (hp : Odd p) : PreferredSmoothCuff p hp :=
   Classical.choice (nonempty_preferredSmoothCuff p hp)
 
