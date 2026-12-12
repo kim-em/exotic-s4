@@ -3,9 +3,13 @@ import ExoticS4.Spikes.LinkGramIntegralCoordinates
 /-!
 # Specialization of the integral trace lattice
 
-A compatible residue matrix basis realizes reduction of the integral
-coordinate lattice as a unital ring homomorphism
-(R09, X lines 2086–2105 and 3500–3501).
+Given a matrix basis with coefficient-ring pair, triple and single traces and
+a unit Gram determinant, its integral span is a unital subalgebra. Given an
+injective ambient scalar map and a residue matrix basis with the reduced pair,
+triple and single traces, coordinate reduction is a unital ring homomorphism.
+This supplies conditional linear algebra for Theorem 5.A and Lemma 6.6
+(R09, X lines 2086–2105 and 3495–3501). Construction of such compatible
+residue representations and their geometric identifications remains separate.
 -/
 
 open Matrix
@@ -67,8 +71,9 @@ private theorem expansion_mul (u v : Fin m → R) :
     (traceCoordinates_mul_one (algebraMap R K) b D.gram D.gram_isUnit D.gram_map
       D.triple D.single D.triple_map D.single_map).1 u v
 
-/-- The integral coordinate span, as a unital subalgebra of the ambient
-matrix algebra (R09, X lines 2086–2105). -/
+/-- Given coefficient-ring pair, triple and single traces for a matrix basis
+with unit Gram determinant, its integral coordinate span is a unital subalgebra (R09, X lines
+2086–2105). -/
 noncomputable def lattice (D : IntegralTraceData (R := R) b) :
     Subalgebra R (Matrix (Fin n) (Fin n) K) where
   carrier := Set.range (expansion (R := R) b)
@@ -110,14 +115,15 @@ noncomputable def coordinates (D : IntegralTraceData (R := R) b) (X : D.lattice)
 theorem ofCoordinates_coordinates (X : D.lattice) : D.ofCoordinates (D.coordinates X) = X :=
   Subtype.ext X.property.choose_spec
 
-/-- The integral coordinate vector is unique under an injective scalar map
+/-- Given an injective ambient scalar map, the integral coordinate vector is unique
 (R09, X lines 2086–2105). -/
 theorem coordinates_ofCoordinates (hinj : Function.Injective (algebraMap R K)) (c : Fin m → R) :
     D.coordinates (D.ofCoordinates c) = c :=
   expansion_injective b hinj (D.ofCoordinates c).property.choose_spec
 
-/-- The coordinate vector is computed by the inverse Gram formula when the
-trace pairings are supplied over the coefficient ring (R09, X lines 2086–2105). -/
+/-- Given an injective ambient scalar map and coefficient-ring lifts of a lattice
+element's trace pairings, the inverse Gram formula computes its coordinate vector (R09, X lines
+2086–2105). -/
 theorem coordinates_eq_traceCoordinates (hinj : Function.Injective (algebraMap R K))
     (X : D.lattice) (y : Fin m → R) (hy : ∀ i, algebraMap R K (y i) = (X.val * b i).trace) :
     (D.coordinates X) = traceCoordinates D.gram y :=
@@ -125,7 +131,7 @@ theorem coordinates_eq_traceCoordinates (hinj : Function.Injective (algebraMap R
     D.gram D.gram_isUnit D.gram_map X.val y hy _).mp X.property.choose_spec
 
 /-- Compatibility of a residue basis with the reduced pair, triple and
-unit traces (R09, X lines 2086–2105 and 3500–3501). -/
+unit traces (R09, X lines 2086–2105 and 3495–3501). -/
 structure IsResidueBasis (D : IntegralTraceData (R := R) b) (f : R →+* k)
     (c : Basis (Fin m) k (Matrix (Fin n) (Fin n) k)) : Prop where
   gram_map : D.gram.map f = gramMatrix c
@@ -152,9 +158,9 @@ private theorem ofCoordinates_mul (u v : Fin m → R) :
       D.ofCoordinates (fun h ↦ ∑ i, ∑ j, u i * v j * traceCoordinates D.gram (D.triple i j) h) :=
   Subtype.ext (D.expansion_mul u v)
 
-/-- Reduce the coordinates in the supplied residue basis. The reductions
-of the multiplication and unit coefficients make this a unital ring map
-(R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given an injective ambient scalar map and a residue matrix basis with the
+reduced pair, triple and single traces, reducing coordinates defines a unital ring map
+(R09, X lines 2086–2105 and 3495–3501). -/
 noncomputable def specialize (H : D.IsResidueBasis f c)
     (hinj : Function.Injective (algebraMap R K)) : D.lattice →+* Matrix (Fin n) (Fin n) k where
   toFun X := ∑ i, f (D.coordinates X i) • c i
@@ -180,29 +186,32 @@ noncomputable def specialize (H : D.IsResidueBasis f c)
       (traceCoordinates_mul_one f c D.gram D.gram_isUnit H.gram_map
         D.triple D.single H.triple_map H.single_map).1 _ _
 
-/-- The specialization of a lattice element given by its integral vector
-is the residue linear combination with the reduced coefficients
-(R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given an injective ambient scalar map and a compatible residue matrix basis,
+specialization sends an integral coordinate vector to its reduced linear combination
+(R09, X lines 2086–2105 and 3495–3501). -/
 theorem specialize_ofCoordinates (hinj : Function.Injective (algebraMap R K))
     (v : Fin m → R) :
     specialize H hinj (D.ofCoordinates v) = ∑ i, f (v i) • c i := by
   simp [specialize, coordinates_ofCoordinates hinj]
 
-/-- The reduction map has exactly the reduced coordinates in the residue basis
-(R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given an injective ambient scalar map and a compatible residue matrix basis,
+the specialization has exactly the reduced coordinates in that basis
+(R09, X lines 2086–2105 and 3495–3501). -/
 theorem repr_specialize (hinj : Function.Injective (algebraMap R K)) (X : D.lattice) (i : Fin m) :
     c.repr (specialize H hinj X) i = f (D.coordinates X i) := by
   simp [specialize, Basis.repr_self, Finsupp.single_apply, Finset.sum_ite_eq']
 
-/-- A representation in the units of the lattice specializes to a representation
-in the units of the residue matrix algebra (R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given an injective ambient scalar map, a compatible residue matrix basis and
+a representation in the lattice units, specialization gives a representation
+in the units of the residue matrix algebra (R09, X lines 2086–2105 and 3495–3501). -/
 noncomputable def specializeRep (H : D.IsResidueBasis f c) {Γ : Type*} [Group Γ]
     (hinj : Function.Injective (algebraMap R K)) (ρ : Γ →* D.latticeˣ) :
     Γ →* (Matrix (Fin n) (Fin n) k)ˣ :=
   (Units.map (specialize H hinj).toMonoidHom).comp ρ
 
-/-- The underlying specialized matrices have the reduced coordinates of the
-original representation (R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given an injective ambient scalar map, a compatible residue matrix basis and
+a representation in the lattice units, the specialized matrices have the reduced
+coordinates of that representation (R09, X lines 2086–2105 and 3495–3501). -/
 theorem repr_specializeRep {Γ : Type*} [Group Γ]
     (hinj : Function.Injective (algebraMap R K)) (ρ : Γ →* D.latticeˣ) (x : Γ) (i : Fin m) :
     c.repr ((specializeRep H hinj ρ x).val) i = f (D.coordinates (ρ x).val i) :=

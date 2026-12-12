@@ -3,10 +3,13 @@ import ExoticS4.Lib.Algebra.Gram
 /-!
 # Integral coordinates from a unit trace Gram determinant
 
-A unit trace Gram determinant recovers basis coordinates over a coefficient ring.
-Triple traces and traces against the identity give the multiplication and unit
-coefficients. The same inverse Gram solution specializes along any ring map
-(R09, X lines 2086–2105 and 3500–3501).
+Given a matrix basis, coefficient-ring lifts of its pair, triple and single
+traces, and a unit pair-trace Gram determinant, the inverse Gram formula
+recovers the multiplication and unit coefficients over that ring. Given an
+injective scalar map, these are the unique integral coordinates. The formula
+commutes with any coefficient-ring homomorphism. This is the conditional
+linear algebra used in Theorem 5.A and Lemma 6.6
+(R09, X lines 2086–2105 and 3495–3501).
 -/
 
 open Matrix
@@ -24,7 +27,7 @@ local notation "Gram" => Matrix (Fin m) (Fin m) R
 noncomputable def traceCoordinates (G : Gram) (y : Fin m → R) : Fin m → R :=
   y ᵥ* G⁻¹
 
-/-- A unit Gram determinant makes the trace-pairing equations characterize
+/-- Given a unit Gram determinant, the trace-pairing equations characterize
 the inverse Gram solution over the coefficient ring (R09, X lines 2086–2105). -/
 theorem eq_traceCoordinates_iff (G : Gram) (hG : IsUnit G.det) (y c : Fin m → R) :
     c = traceCoordinates G y ↔ c ᵥ* G = y := by
@@ -35,8 +38,9 @@ theorem eq_traceCoordinates_iff (G : Gram) (hG : IsUnit G.det) (y c : Fin m → 
     rw [traceCoordinates, ← hc, Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hG,
       Matrix.vecMul_one]
 
-/-- The inverse Gram solution commutes with arbitrary scalar reduction, where
-the reduced Gram determinant is still a unit (R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given a unit Gram determinant and a coefficient-ring homomorphism, the inverse
+Gram solution commutes with that homomorphism; the image determinant remains a unit (R09, X
+lines 2086–2105 and 3495–3501). -/
 theorem map_traceCoordinates (f : R →+* S) (G : Gram) (hG : IsUnit G.det) (y : Fin m → R) :
     f ∘ traceCoordinates G y = traceCoordinates (G.map f) (f ∘ y) := by
   have hmap : IsUnit (G.map f).det := by
@@ -48,8 +52,9 @@ theorem map_traceCoordinates (f : R →+* S) (G : Gram) (hG : IsUnit G.det) (y :
   rw [← RingHom.map_vecMul, (eq_traceCoordinates_iff G hG _ _).mp rfl]
   rfl
 
-/-- The images of the integral coefficients are the unique solution of the
-reduced trace equations (R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given a unit Gram determinant and a coefficient-ring homomorphism, the images
+of the integral coefficients uniquely solve the reduced trace equations (R09, X lines 2086–2105
+and 3495–3501). -/
 theorem eq_map_traceCoordinates_iff (f : R →+* S) (G : Gram) (hG : IsUnit G.det)
     (y : Fin m → R) (c : Fin m → S) :
     c = f ∘ traceCoordinates G y ↔ c ᵥ* G.map f = f ∘ y := by
@@ -59,8 +64,9 @@ theorem eq_map_traceCoordinates_iff (f : R →+* S) (G : Gram) (hG : IsUnit G.de
   rw [← f.map_det]
   exact hG.map f
 
-/-- The solution of the integral trace equations gives the exact ambient basis
-coordinates (R09, X lines 2086–2105). -/
+/-- Given a matrix basis, a unit Gram determinant lifting its trace pairing, and
+coefficient-ring lifts of the pairings with a matrix, the inverse Gram solution
+maps to that matrix's ambient basis coordinates (R09, X lines 2086–2105). -/
 theorem map_traceCoordinates_eq_repr (f : R →+* K) (b : Basis (Fin m) K Mat)
     (G : Gram) (hG : IsUnit G.det) (hgram : G.map f = gramMatrix b) (X : Mat)
     (y : Fin m → R) (hy : ∀ i, f (y i) = (X * b i).trace) :
@@ -77,8 +83,9 @@ theorem map_traceCoordinates_eq_repr (f : R →+* K) (b : Basis (Fin m) K Mat)
   change (∑ j, b.repr X j * gramMatrix b j i) = f (y i)
   rw [hy, sum_mul_gramMatrix_eq_trace_sum_smul, ← Finset.sum_mul, b.sum_repr]
 
-/-- The inverse Gram formula supplies the unique integral coefficient vector
-of the ambient matrix when the scalar inclusion is injective
+/-- Given an injective scalar map, a matrix basis, a unit Gram determinant lifting
+its trace pairing, and coefficient-ring lifts of a matrix's trace pairings, the
+inverse Gram formula supplies the matrix's unique integral coefficient vector
 (R09, X lines 2086–2105). -/
 theorem sum_smul_eq_iff_eq_traceCoordinates (f : R →+* K) (hf : Function.Injective f)
     (b : Basis (Fin m) K Mat) (G : Gram) (hG : IsUnit G.det)
@@ -101,10 +108,10 @@ theorem sum_smul_eq_iff_eq_traceCoordinates (f : R →+* K) (hf : Function.Injec
         Finset.sum_congr rfl fun i _ ↦ congrArg (· • b i) (congrFun hcoords i)
       _ = X := b.sum_repr X
 
-/-- The inverse Gram matrix computes all multiplication coefficients
-from triple traces and the unit coefficients from single traces.
-Each vector specializes by \`map_traceCoordinates\`
-(R09, X lines 2086–2105 and 3500–3501). -/
+/-- Given a matrix basis, coefficient-ring lifts of its pair, triple and single
+traces, and a unit Gram determinant, the inverse Gram matrix computes all
+multiplication and unit coefficients. Each vector specializes by `map_traceCoordinates`
+(R09, X lines 2086–2105 and 3495–3501). -/
 theorem traceCoordinates_mul_one (f : R →+* K) (b : Basis (Fin m) K Mat)
     (G : Gram) (hG : IsUnit G.det) (hgram : G.map f = gramMatrix b)
     (T : Fin m → Fin m → Fin m → R) (U : Fin m → R)
@@ -118,8 +125,8 @@ theorem traceCoordinates_mul_one (f : R →+* K) (b : Basis (Fin m) K Mat)
       (map_traceCoordinates_eq_repr f b G hG hgram X y hy)).trans (b.sum_repr X)
   exact ⟨fun i j ↦ hexp _ _ (hT i j), hexp 1 U (by simpa only [one_mul] using hU)⟩
 
-/-- The coordinate lattice is closed under multiplication when the basis
-products have integral coordinates. The product vector is the contraction
+/-- Given integral multiplication coefficients for a matrix basis, its coordinate
+lattice is closed under multiplication. The product vector is the contraction
 with those multiplication coefficients (R09, X lines 2086–2105). -/
 theorem sum_smul_mul_sum_smul (f : R →+* K) (b : Basis (Fin m) K Mat)
     (C : Fin m → Fin m → Fin m → R)
