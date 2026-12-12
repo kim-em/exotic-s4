@@ -17,6 +17,7 @@ import ExoticS4.Lib.Algebra.AdLocallyNilpotent
 import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
 import ExoticS4.Lib.Algebra.AdjointBurnside
 import ExoticS4.Lib.Algebra.AdjointSL2
+import ExoticS4.Lib.Algebra.AlgebraicJetRings
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.BeadSupertrace
@@ -54,11 +55,14 @@ import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
+import ExoticS4.Lib.Algebra.MultivariateHensel
+import ExoticS4.Lib.Algebra.MultivariateTaylor
 import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PantsCharacterAlgebra
 import ExoticS4.Lib.Algebra.PeripheralTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
+import ExoticS4.Lib.Algebra.PowerSeriesHensel
 import ExoticS4.Lib.Algebra.ProfileBaseChange
 import ExoticS4.Lib.Algebra.ProfileKernel
 import ExoticS4.Lib.Algebra.QuadraticSeparability
@@ -74,6 +78,9 @@ import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.ShearModule
 import ExoticS4.Lib.Algebra.SignIdempotents
+import ExoticS4.Lib.Algebra.SmoothJetBundleHensel
+import ExoticS4.Lib.Algebra.SmoothJetBundleIso
+import ExoticS4.Lib.Algebra.SmoothJetBundles
 import ExoticS4.Lib.Algebra.SquareRootExtension
 import ExoticS4.Lib.Algebra.SquareRootIntegral
 import ExoticS4.Lib.Algebra.SquareRootSectorSeparabilityAssembly
