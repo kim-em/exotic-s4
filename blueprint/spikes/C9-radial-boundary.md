@@ -29,7 +29,7 @@ upper unipotent equivariance, and nonvanishing.
 
 `RadialBoundaryData.ofKernelClass` combines the two constructions. It retains
 the geometric triangles and the full equivariant adjoint identification;
-it replaces the image-line equality by a nonzero class killed by the radial
+it replaces the equality of the connecting image with the upper root line by a nonzero class killed by the radial
 comparison and the weight and unipotent equivariance tests. The resulting
 geometry combines with `RadialBoundaryGeometry.ofFiniteTests` to give the
 `RadialBoundary` required by a placement. Those finite Hom tests express the

@@ -139,7 +139,7 @@ theorem connecting_ne_zero_of_kernel
   rw [R.underlyingDegreeTwoIso_hom, map_zero]
   exact he.symm.trans (LinearMap.congr_fun h v)
 
-/-- Construct the radial image-line comparison from a nonzero boundary and its
+/-- Construct the radial connecting image from a nonzero boundary and its
 upper unipotent equivariance, retaining both specified triangles (X 4721–4745).
 The full adjoint coefficient identification is retained as an explicit input. -/
 def ofUnipotentInvariant [CharZero k] (nonzero : R.connecting ≠ 0)
