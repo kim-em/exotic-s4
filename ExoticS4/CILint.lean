@@ -1752,6 +1752,7 @@ import ExoticS4.Paper.BasedPageLoops
 import ExoticS4.Paper.Characters
 import ExoticS4.Paper.Characters.ActiveLinkCharacter
 import ExoticS4.Paper.Characters.ActiveLinkFamily
+import ExoticS4.Paper.Characters.AdjointDensity
 import ExoticS4.Paper.Characters.AffineRigidity
 import ExoticS4.Paper.Characters.BombieriAuxiliary
 import ExoticS4.Paper.Characters.BombieriDescent
