@@ -938,6 +938,8 @@ import ExoticS4.Lib.Gluing.WidthCofiberSupport
 import ExoticS4.Lib.Gluing.WidthLayerSupport
 import ExoticS4.Lib.Gluing.WidthRelativePrime
 import ExoticS4.Lib.Homological.Acyclic
+import ExoticS4.Lib.Homological.AdditiveCobarComplex
+import ExoticS4.Lib.Homological.AdditiveCobarShuffle
 import ExoticS4.Lib.Homological.AdjacentPairResolution
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
@@ -1089,6 +1091,10 @@ import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
 import ExoticS4.Lib.Homological.PantsLocalHomology
+import ExoticS4.Lib.Homological.PolynomialKoszulExtAlgebra
+import ExoticS4.Lib.Homological.PolynomialKoszulExterior
+import ExoticS4.Lib.Homological.PolynomialKoszulResolution
+import ExoticS4.Lib.Homological.PolynomialKoszulTorExt
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RayReduction
 import ExoticS4.Lib.Homological.RelativeBound
