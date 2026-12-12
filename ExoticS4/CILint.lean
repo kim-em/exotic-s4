@@ -1859,6 +1859,7 @@ import ExoticS4.Paper.LoopSurgery.PowerTensor
 import ExoticS4.Paper.LoopSurgery.SmithChanges
 import ExoticS4.Paper.LoopSurgery.SphereTubing
 import ExoticS4.Paper.LoopSurgery.SurfaceClasses
+import ExoticS4.Paper.LoopSurgery.SurgeryPresentation
 import ExoticS4.Paper.Manifold.AEndBlockCharts
 import ExoticS4.Paper.Manifold.AEndChart
 import ExoticS4.Paper.Manifold.AEndDiskTransport
