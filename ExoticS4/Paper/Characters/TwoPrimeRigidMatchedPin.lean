@@ -703,6 +703,12 @@ private abbrev TwoPrimeBaseField := AlgebraicClosure ℚ
 private abbrev TwoPrimeKnotField :=
   DoubleTwist.SpecializationField (DoubleTwist.SpecializationField TwoPrimeBaseField)
 
+/-- The concrete algebraically closed characteristic-zero field tower in which the two-prime
+rigid matched pins of `exists_two_prime_rigid_matchedPin` are constructed. -/
+abbrev TwoPrimePinField : Type :=
+  AlgebraicClosure (RatFunc (RatFunc
+    (DoubleTwist.SpecializationField (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)))))
+
 private local instance twoPrimeBaseTower₁ :
     IsScalarTower TwoPrimeBaseField TwoPrimeKnotField (RatFunc TwoPrimeKnotField) :=
   isScalarTower_ratFunc
@@ -942,12 +948,12 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
     · change tr (ρ₁ (QuotientGroup.mk (Monoid.Coprod.inr (satelliteCompanionHom p₂ _)))) ≠ 2
       rw [hρ₁_knot]; exact hσ₂_comp
 
-private theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
+/-- Core two-prime rigid matched pin construction in the explicit tower `TwoPrimePinField`. -/
+theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
-      (K : Type) (_ : Field K) (_ : CharZero K) (_ : IsAlgClosed K)
-      (_ : Algebra (AlgebraicClosure ℚ) K)
-      (pin : MatchedPinData K (satelliteBarGroups p₁ p₂ hp₁ hp₂)),
+      (_ : CharZero TwoPrimePinField) (_ : Algebra (AlgebraicClosure ℚ) TwoPrimePinField)
+      (pin : MatchedPinData TwoPrimePinField (satelliteBarGroups p₁ p₂ hp₁ hp₂)),
       p₁.Prime ∧ p₂.Prime ∧ N ≤ p₁ ∧ 5 ≤ p₁ ∧ p₁ < p₂ ∧
       pin.Rigid ∧ MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] P ≠ 0 := by
   let k₀ := AlgebraicClosure ℚ
@@ -1028,7 +1034,7 @@ private theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
       · simpa [φ] using hpH
     rw [DFunLike.congr_fun hcomp P]
     exact (map_ne_zero φ).mpr hP₀
-  exact ⟨p₁, p₂, hp₁, hp₂, K, inferInstance, inferInstance, inferInstance, inferInstance, pin,
+  exact ⟨p₁, p₂, hp₁, hp₂, inferInstance, inferInstance, pin,
     hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin⟩
 
 /-- **Arbitrarily large two-prime rigid matched pin in any prescribed peripheral open**
@@ -1069,9 +1075,10 @@ theorem exists_two_prime_rigid_matchedPin (N : ℕ)
             (∀ j n, n < d → (A j).coeff n = 0) ∧
             (∀ z : ExternalAlgebra (satelliteBarGroups p₁ p₂ hp₁ hp₂) R,
               φ z ∈ (integralSeries O).range)) := by
-  obtain ⟨p₁, p₂, hp₁, hp₂, K, _, _, _, _, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin⟩ :=
+  obtain ⟨p₁, p₂, hp₁, hp₂, _, _, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin⟩ :=
     exists_two_prime_rigid_matchedPin_core N P hP
-  exact ⟨p₁, p₂, hp₁, hp₂, K, inferInstance, inferInstance, inferInstance, inferInstance, pin,
+  exact ⟨p₁, p₂, hp₁, hp₂, TwoPrimePinField, inferInstance, inferInstance, inferInstance,
+    inferInstance, pin,
     hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, satellitePin_affineRigid pin hrigid,
     satellitePin_realizable pin, hP_pin, fun i Q hQ => pin.dense i Q hQ,
     pin.exists_tangent, fun R _ _ => satellitePin_exists_finite_pole_test pin hrigid R⟩
