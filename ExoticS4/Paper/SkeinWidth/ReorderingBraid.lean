@@ -72,8 +72,8 @@ theorem exists_endpointPermutation_apply_eq (k : ℕ) (hk : k ≤ n) (p : Fin (n
         simp [a] at this
         omega
 
-/-- Given a permutation of `n + 1` ends fixing every slot from `k` on, it is the endpoint permutation
-of a braid word with at most `k (k - 1) / 2` positive crossings (proof of Theorem F:7.1,
+/-- Given a permutation of `n + 1` ends fixing every slot from `k` on, it is the
+endpoint permutation of a braid word with at most `k (k - 1) / 2` positive crossings (proof of Theorem F:7.1,
 F l.4321–4323). -/
 theorem exists_endpointPermutation_eq_of_fixed (k : ℕ) (hk : k ≤ n + 1)
     (σ : Perm (Fin (n + 1))) (hσ : ∀ i : Fin (n + 1), k ≤ i.val → σ i = i) :
