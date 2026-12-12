@@ -6,18 +6,20 @@ import all ExoticS4.Lib.Homological.DirectedComplex
 /-!
 # Telescopes along shifted transitions compute ordinary fractions
 
-The first jets of X l.6042–6063 multiply by a class of nonzero bidegree, so the
+Given a graded complex and an even shifted chain endomorphism, this file computes
+the cohomology of its telescope as an ordinary localization. The first jets of
+X l.6042–6063 multiply by a class of nonzero bidegree, so the
 telescope of F l.3155–3166 inverting such a jet places its stages in shifted
 bidegrees: stage `n` is `A` shifted by `n` times the bidegree of the jet, and
 every transition is of bidegree zero (compare `Handles.jetStage`). This file
 extends `isLocalizedModule_telescope` to that situation.
 
-* **Even shifts.** `A.evenShift c b` has `(h, q)` part `A^{h + 2c, q + b}` and
+* **Even shifts.** `A.evenBidegreeShift c b` has `(h, q)` part `A^{h + 2c, q + b}` and
   the differential and parity of `A`. Its cohomology is that of `A`. A map
-  `f : Hom A (A.evenShift c b)` is a chain endomorphism of `A` of bidegree
+  `f : Hom A (A.evenBidegreeShift c b)` is a chain endomorphism of `A` of bidegree
   `(2c, b)`.
 * **The shifted telescope.** `shiftTelescope f` has stages
-  `A.evenShift (n c) (n b)` and transitions the powers of `f`. Every class
+  `A.evenBidegreeShift (n c) (n b)` and transitions the powers of `f`. Every class
   comes from a finite stage and an inserted class vanishes exactly when a power
   of `f` kills it (`exists_shiftIncl_mapH`, `shiftIncl_mapH_eq_zero_iff`).
 * **Stagewise actions.** A shifted chain endomorphism `ψ` commuting with `f`
@@ -45,7 +47,7 @@ variable {k : Type} [CommRing k]
 /-- The even bidegree shift `A[2c]{-b}`: the `(h, q)` part is `A^{h + 2c, q + b}`.
 The differential and the parity are those of `A`, so the cohomology is that
 of `A`. -/
-@[expose, reducible] def evenShift (A : GComplex k) (c b : ℤ) : GComplex k where
+@[expose, reducible] def evenBidegreeShift (A : GComplex k) (c b : ℤ) : GComplex k where
   V := A.V
   deg h q := A.deg (h + 2 * c) (q + b)
   d := A.d
@@ -68,12 +70,12 @@ theorem mem_deg_congr {A : GComplex k} {h q h' q' : ℤ} {x : A.V}
 variable {A : GComplex k} {c b : ℤ}
 
 /-- A shifted chain endomorphism commutes with the differential of `A`. -/
-theorem commute_d (f : Hom A (A.evenShift c b)) : Commute f.f A.d :=
+theorem commute_d (f : Hom A (A.evenBidegreeShift c b)) : Commute f.f A.d :=
   f.comm
 
 /-- The `n`-th power of a shifted chain endomorphism of bidegree `(2c, b)` has
 bidegree `(2nc, nb)`. -/
-theorem evenShift_pow_mem (f : Hom A (A.evenShift c b)) (n : ℕ) {h q : ℤ} {x : A.V}
+theorem evenBidegreeShift_pow_mem (f : Hom A (A.evenBidegreeShift c b)) (n : ℕ) {h q : ℤ} {x : A.V}
     (hx : x ∈ A.deg h q) :
     (f.f ^ n) x ∈ A.deg (h + 2 * ((n : ℤ) * c)) (q + (n : ℤ) * b) := by
   induction n with
@@ -85,22 +87,23 @@ theorem evenShift_pow_mem (f : Hom A (A.evenShift c b)) (n : ℕ) {h q : ℤ} {x
     exact mem_deg_congr h1 (by push_cast; ring) (by push_cast; ring)
 
 /-- Powers of a shifted chain endomorphism preserve cocycles. -/
-theorem pow_closed (f : Hom A (A.evenShift c b)) (n : ℕ) {x : A.V} (hx : A.d x = 0) :
+theorem pow_closed (f : Hom A (A.evenBidegreeShift c b)) (n : ℕ) {x : A.V} (hx : A.d x = 0) :
     A.d ((f.f ^ n) x) = 0 := by
   rw [← mul_apply_eq_comp, ← ((commute_d f).pow_left n).eq, mul_apply_eq_comp, hx,
     map_zero]
 
 /-! ### The shifted telescope -/
 
-variable (f : Hom A (A.evenShift c b))
+variable (f : Hom A (A.evenBidegreeShift c b))
 
 /-- The power `f^(j - i)` as a bidegree-zero map from stage `i` to stage `j`. -/
 @[expose] def shiftStep {i j : ℕ} (hij : i ≤ j) :
-    Hom (A.evenShift ((i : ℤ) * c) ((i : ℤ) * b)) (A.evenShift ((j : ℤ) * c) ((j : ℤ) * b)) where
+    Hom (A.evenBidegreeShift ((i : ℤ) * c) ((i : ℤ) * b))
+      (A.evenBidegreeShift ((j : ℤ) * c) ((j : ℤ) * b)) where
   f := f.f ^ (j - i)
   comm := ((commute_d f).pow_left (j - i)).eq
   deg_le h q x hx := by
-    have h1 := evenShift_pow_mem f (j - i)
+    have h1 := evenBidegreeShift_pow_mem f (j - i)
       (h := h + 2 * ((i : ℤ) * c)) (q := q + (i : ℤ) * b) hx
     change (f.f ^ (j - i)) x ∈ A.deg (h + 2 * ((j : ℤ) * c)) (q + (j : ℤ) * b)
     exact mem_deg_congr h1 (by rw [Nat.cast_sub hij]; ring) (by rw [Nat.cast_sub hij]; ring)
@@ -109,7 +112,7 @@ variable (f : Hom A (A.evenShift c b))
 Stage `n` is `A` shifted by `n` times the bidegree of `f`, so the transitions
 have bidegree zero (F l.3155–3166, X l.6042–6063). -/
 @[expose] def shiftTelescope : DirectedComplex k ℕ where
-  stage n := A.evenShift ((n : ℤ) * c) ((n : ℤ) * b)
+  stage n := A.evenBidegreeShift ((n : ℤ) * c) ((n : ℤ) * b)
   transition _ _ h := shiftStep f h
   directedSystem :=
     { map_self := fun {i} x => by
@@ -125,7 +128,7 @@ theorem shiftTelescope_transition_f {i j : ℕ} (h : i ≤ j) :
 
 /-- Insertion of the numerators at stage `i` of the shifted telescope. -/
 @[expose] noncomputable def shiftIncl (i : ℕ) :
-    Hom (A.evenShift ((i : ℤ) * c) ((i : ℤ) * b)) (shiftTelescope f).colimit :=
+    Hom (A.evenBidegreeShift ((i : ℤ) * c) ((i : ℤ) * b)) (shiftTelescope f).colimit :=
   (shiftTelescope f).intoColimit i
 
 /-- Numerators at a later stage represent the same point of the telescope. -/
@@ -145,11 +148,12 @@ private theorem exists_shiftIncl_f (z : (shiftTelescope f).colimit.V) :
 /-! ### Cohomology of the stages -/
 
 /-- A shifted chain endomorphism on cohomology, as an endomorphism of `H(A)`. -/
-@[expose] noncomputable def shiftMapH {c' b' : ℤ} (ψ : Hom A (A.evenShift c' b')) :
+@[expose] noncomputable def shiftMapH {c' b' : ℤ} (ψ : Hom A (A.evenBidegreeShift c' b')) :
     Module.End k A.H :=
   ψ.mapH
 
-theorem shiftMapH_cls {c' b' : ℤ} (ψ : Hom A (A.evenShift c' b')) (x : A.V) (hx : A.d x = 0) :
+theorem shiftMapH_cls {c' b' : ℤ} (ψ : Hom A (A.evenBidegreeShift c' b'))
+    (x : A.V) (hx : A.d x = 0) :
     shiftMapH ψ (A.cls x hx) = A.cls (ψ.f x) (ψ.map_closed hx) :=
   rfl
 
@@ -188,7 +192,7 @@ theorem shiftIncl_mapH_eq_zero_iff (i : ℕ) (ξ : A.H) :
 
 /-! ### Stagewise actions on the shifted telescope -/
 
-variable {c' b' : ℤ} (ψ : Hom A (A.evenShift c' b')) (hψ : Commute ψ.f f.f)
+variable {c' b' : ℤ} (ψ : Hom A (A.evenBidegreeShift c' b')) (hψ : Commute ψ.f f.f)
 
 private noncomputable def shiftTelescopeMapLin :
     (shiftTelescope f).colimit.V →ₗ[k] (shiftTelescope f).colimit.V :=
@@ -209,7 +213,7 @@ private theorem shiftTelescopeMapLin_incl (i : ℕ) (x : A.V) :
 /-- A shifted chain endomorphism `ψ` of bidegree `(2c', b')` commuting with `f`
 acts on the telescope of `f` by `ψ` at every stage, with bidegree `(2c', b')`. -/
 noncomputable def shiftTelescopeMap :
-    Hom (shiftTelescope f).colimit ((shiftTelescope f).colimit.evenShift c' b') where
+    Hom (shiftTelescope f).colimit ((shiftTelescope f).colimit.evenBidegreeShift c' b') where
   f := shiftTelescopeMapLin f ψ hψ
   comm := LinearMap.ext fun z => by
     obtain ⟨i, x, rfl⟩ := exists_shiftIncl_f f z
@@ -245,7 +249,7 @@ theorem shiftTelescopeMapH_incl (i : ℕ) (ξ : A.H) :
 
 /-- The stagewise action of `f` on its own telescope, of bidegree `(2c, b)`. -/
 noncomputable def shiftTelescopeEnd :
-    Hom (shiftTelescope f).colimit ((shiftTelescope f).colimit.evenShift c b) :=
+    Hom (shiftTelescope f).colimit ((shiftTelescope f).colimit.evenBidegreeShift c b) :=
   shiftTelescopeMap f f (Commute.refl f.f)
 
 /-- The stagewise action of `f` on telescope cohomology. -/
@@ -318,13 +322,7 @@ theorem shiftFractionMap_of (ξ : A.H) :
       AEval'.of (shiftTelescopeEndH f) (shiftInclH f ξ) :=
   rfl
 
-private theorem X_pow_smul_aeval {M : Type} [AddCommGroup M] [Module k M]
-    (φ : Module.End k M) (n : ℕ) (m : AEval' φ) :
-    (X ^ n : k[X]) • m = AEval'.of φ ((φ ^ n) ((AEval'.of φ).symm m)) := by
-  obtain ⟨m, rfl⟩ := (AEval'.of φ).surjective m
-  rw [AEval'.X_pow_smul_of, LinearEquiv.symm_apply_apply, Module.End.smul_def]
-
-/-- The cohomology of the telescope along a shifted chain endomorphism `f` is
+/-- Given an even shifted chain endomorphism `f`, the cohomology of its telescope is
 the localization of `H(A)` at the powers of `f`: ordinary fractions `ξ / fⁿ`
 (F l.3155–3179, X l.6042–6063). -/
 theorem isLocalizedModule_shiftTelescope :
