@@ -1036,6 +1036,7 @@ import ExoticS4.Lib.Homological.GComplex
 import ExoticS4.Lib.Homological.GComplexInverse
 import ExoticS4.Lib.Homological.GComplexRetractKoszulAssembly
 import ExoticS4.Lib.Homological.GComplexTransport
+import ExoticS4.Lib.Homological.Hochschild.AlgebraHochschild
 import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
@@ -1058,6 +1059,10 @@ import ExoticS4.Lib.Homological.Hochschild.ReducedUnreducedHochschildAssembly
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.SlotProjection
 import ExoticS4.Lib.Homological.Hochschild.TensorCoordinates
+import ExoticS4.Lib.Homological.Hochschild.TriangularAlgebra
+import ExoticS4.Lib.Homological.Hochschild.TriangularHomotopy
+import ExoticS4.Lib.Homological.Hochschild.TriangularSectors
+import ExoticS4.Lib.Homological.Hochschild.TriangularSplitting
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.UnreducedBoundary
 import ExoticS4.Lib.Homological.Hochschild.UnreducedDescent
