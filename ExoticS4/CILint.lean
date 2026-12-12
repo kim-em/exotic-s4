@@ -119,6 +119,7 @@ import ExoticS4.Lib.Annular.CurvedBeadArcTraceAssembly
 import ExoticS4.Lib.Annular.CurvedBeadMatrix
 import ExoticS4.Lib.Annular.CutCoherence
 import ExoticS4.Lib.Annular.CutFiber
+import ExoticS4.Lib.Annular.CutPentagon
 import ExoticS4.Lib.Annular.CutRadii
 import ExoticS4.Lib.Annular.CutTriangles
 import ExoticS4.Lib.Annular.CyclicRecut
