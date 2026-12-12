@@ -145,3 +145,47 @@ After refactoring `exists_detectionSetup` onto the genuine reduction above, the 
 2. **Propositions 7.2 and 7.3 (`PlanarHom/` and `Heart/`):**
    - Replace the defective `PureLabelCutTensorModel` path for Proposition 7.2(2) with a faithful formalization of the paper's actual argument (X 4178–4201): quotient of the power-level cut complex by the padding subcomplexes for `CohHLE 0` and `CohGE 0`, combined with the embedding/surjection into/from sums of powers (`H^0_δ` injection) for `δ = 0` concentration, rank `δ_{ab}`, and Proposition 7.2(3) placement cofiber bounds on pure labels.
    - Advance Proposition 7.3 (`Heart/Statement.lean`, `Heart/ExactStacking` / collar-block retract arguments, X 4202–4315) from the heart sorting and simple-label machinery already on `main`.
+
+## 6. Current status of `ReducedDetectionInputs` and remaining geometric inputs
+
+Following the audit above, `exists_detectionSetup` in [`ExoticS4/Paper/Detection.lean`](../../ExoticS4/Paper/Detection.lean) has been refactored onto a single `sorry` for `Nonempty (ReducedDetectionInputs G₀ ...)` (PRs #1920, #1932, #1936, #1951, #1972, #1973, #1978, #1979), while Propositions 7.2(2)–(3) from powers (#1914) and Proposition 7.3 exact stacking from crossing resolutions (#1924) are proved independently. All downstream detection theorems in `Detection.lean` and `Main.lean` remain completely unchanged and unconditional given `DetectionSetup`.
+
+### 6.1. What is now unconditionally discharged from `ReducedDetectionInputs`
+
+| Node | Discharged fields / statements | Proved via (PRs) |
+| --- | --- | --- |
+| **C6** | Closed smooth 4-manifold `X`, four framed `TorusCap` embeddings `cap` and `cap_disjoint`, `bars := satelliteBarGroups p₁ p₂`, torus-knot companions `companion₁`/`companion₂`, free rank-4 fundamental group of the cap exterior at every basepoint (`exterior_free`, Theorem 2.2 transport), simple connectivity (`simplyConnected`, Proposition 2.3 via van Kampen), Euler characteristic `eulerChar4 X = 2` (eliminating `KnotBarEulerCover`), and **all twelve fields of `SphereGroupMarking`** (`odd₁`, `odd₂`, `bars`, `base`, `foot`, `tail`, `loop`, `torusPoint`, `radius`, `outside`, `normal_circle`, `basis`, `basis_eq`). | Cycle-free polygon-cap closure modules (`PolygonCapHelpers`, `PolygonCapRescale`, `PolygonCapSphereAssembly`) extracted from `KnotBarSphereAssembly.lean` + `normalClosure_freeGroupBasis` (#1978, #1979). |
+| **C7** | Choice of distinct odd primes `5 ≤ p₁ < p₂`, the matched `SL₂(ℂ)` pin representation `pin₀ : MatchedPinData ℂ (satelliteBarGroups p₁ p₂)`, its affine rigidity `pin₀.AffineRigid`, and `pin_bar` matching the placed bar spaces. | Cycle-free `SL2BaseChange`, `MatchedPinTransport`, `ComplexPinData` extracted from `DetectionPinAssembly`/`ComplexRigidPin` (#1932, #1936). |
+| **C8** | **All six fields of `ordinary : RationalFillingComparison`** (`rational`, `label`, `label_grade`, `ball_eq`, `fillings`, `filling_eq`) relating the rational and complex skein lasagna modules (X 273–280). | Scalar extension `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` (`Lib/Homological/BaseChange`, `MultilinearBaseChange`, `Lib/Lasagna/BaseChange`, `Lib/Gl2/Tangle/{Foam,ReducedHom,Diagram,Movie}BaseChange`, `Lib/Gluing/BaseChange`) + `RationalFillingComparison.ofBaseChange` (#1951, #1972, #1973). |
+| **C9/C10** | Duplicate `c9`/`c9Comparison` fields; 8 algebraic fields of `PolygonData` (`afDomain`, `thm_10_6_N`, `word`, `word_cohGE`, `skel`, `skel_zero`, `skel_layer`, `v0_lowest`); 9 of 15 algebraic fields of `PolygonTraceLocalization` (`chart`, `arcs`, `polygonTrace`, `arc`, `universal`, `arcToFinal`, `tower`, `localization`, `trace_eq`); both `+`-sector signs and the cap intertwining square (via `SeamVolume.GeometricModules`). | `CleavedPolygonPackage`, `PolygonTraceLocalization.ofMatchedArcs`, `SeamVolume.GeometricModules` (#1920). |
+| **C11** | `PageEstimateData.pageTests : PageTestModel` on all bounded-above truncations. | `PageTestModel.ofSupportInputs` (#1920; plus `PageTestModel.ofHomUpper` in #1911). |
+
+### 6.2. Remaining inputs in `ReducedDetectionInputs` (in plain mathematical terms)
+
+Given the unconditionally obtained rational local gluing theory `G₀ : DerivedGluingTheory ℚ` (extended to `G₀.baseChange ℂ`), distinct odd primes `5 ≤ p₁ < p₂`, and affine-rigid complex pin `pin₀` on `satelliteBarGroups p₁ p₂`, the single remaining `sorry` asks for a compatible joint witness consisting of five geometric/homological components:
+
+1. **C6 — Open knot-bar 4-manifold exterior and four-cap attaching collars (`ReducedDetectionManifold`, X 692–715, 815–963):**
+   - An open, Hausdorff, path-connected smooth 4-manifold exterior `W` with rational singular Euler characteristic `χ(W) = 2` and one basepoint `base ∈ W`.
+   - A rank-4 free basis `freeBasis` of `π₁(W, base)` (Theorem 2.2 at a single basepoint).
+   - Four pairwise disjoint smooth annular polygon-cap collars `caps : PolygonCapClosureData W base freeBasis` with closed attaching graphs, a compact exterior core covering `W` together with the truncated caps, and based readings of the four positive cap meridians onto `freeBasis` up to conjugacy.
+   - An orientation `o` and smooth separating cut `cutY` along `Y = ∂O` on the glued closed manifold `caps.closedManifold` placing all four caps strictly on the positive side of `cutY`.
+   - Three smoothly embedded open handle bars `S¹ × H_i ↪ caps.closedManifold` on the bar side of `cutY` whose 3-manifold factors carry marked fundamental-group identifications with `satelliteBarGroups p₁ p₂`. (Note: `KnotBarSphereAssembly.lean` already builds the 4-bar exterior `W`, proves `χ(W) = 2`, proves `π₁(W)` is free on the polygon words, and constructs the product bar `45` marking; what remains in C6 is constructing the two satellite knot-bar pieces `H₁₂, H₀₃`, their meridian-subdivision collars on `W`, and the separating cut `cutY`, and making that four-bar stack `module`-compatible.)
+
+2. **C7 — Narrow Heegaard/pants geometry and page-loop basing on the placed bars (`ReducedDetectionPin`, X 1330–1468, 1998–2004):**
+   - For each of the three placed bars `i : Fin 3`, a `PlacedBarNarrowMarking` for the transported complex representation `pin₀.ρ i`: an embedded genus-2 Heegaard surface, a pants decomposition of its cuffs, and verification that the cuff holonomy eigenvalue ratios are multiplicatively independent modulo algebraic constants (Proposition 3.4).
+   - A basepoint on each Heegaard surface and a basing path from the placed bar's basepoint to that surface (`base`, `tail`, yielding `BasedPageLoops`).
+
+3. **C8 — Vacuum sewing and three-page refinement (`ReducedDetectionVacuum`, X 1984–2028, 8164–8169):**
+   - `sewing : VacuumSewing (G₀.baseChange ℂ) sphere pin`: the chosen closed evaluation on `(X, o, cutY)`, the width-zero localization `R` and modules `N, K` with vacuum cycle `kO`, slot algebras and functors, signed width tests, and the map `toClv` intertwining parallel torus-pair insertions.
+   - `pageSewing : DetectionPageSewing`: the actual three-page refinement carrying cap-supported integral lifts (`CapLift.ofPolygonPairs sewing.eval`).
+
+4. **C9 & C10 — Annular theory, cleaved polygon Koszul package, volume eigensectors, seam-volume geometric modules, and matched-arc trace specialization (`c10Cleaved`, `c10Sectors`, `c10Volume*`, `c10Markings`, `c10Trace`, X 1752–1760, 5155–6523, 8096–8127):**
+   - `c10Cleaved : CleavedPolygonPackage`: the annular theory `AnnularTheory ℂ` and its meridional comparison `AnnularComparison` with `(G₀.baseChange ℂ).gl2`, strict handle/slot/cable/jet functors, integrality of the order-zero matched-arc coordinate ring `OrderZeroRing`, the cleaved polygon Koszul model, and `CohGE 0` of the `v₀`-cone.
+   - `c10Sectors` and `c10Volume*`: the `±1` eigensector splitting `DGCat.SectorSplitting` of `Rf` and the closed `(0, 0)` seam-volume cycle acting as `±1` on the two sectors.
+   - `c10Markings : SeamVolume.GeometricModules`: horizontal disk cuts for the 8 seam cores and 11 slots, ordinary handle/cable/slot evaluations, horizontal page attachment, framed cap-0-to-slot collar slide, and pointed final cap maps.
+   - `c10Trace : ReducedTraceLocalization`: the 6 geometric/holonomy comparison maps tying `OrderZeroRing` squared traces to `GL₂`-holonomy representations, specializing to `pin.ρ`, and identifying the 11 first-jet slot classes and their action on matched scalars.
+
+5. **C11 — Three-page dg model, Section 11 support inputs, counit cell resolutions, marked localization, and sectorwise diagram (13.1) (`ReducedPageEstimateData`, X 6741–7632, 7979–8094):**
+   - The nonpositive three-page omitted-seam dg category `R3o` with vacuum lift `kO3`, forgetful functor to `S.R`, `pageGeometry : PageTestGeometry`, and `supportInputs` on bounded-above truncations (Sections 11.2–11.6).
+   - Counit cell resolutions `resK` and `resCone` by `pageGeometry.test` (Lemma 11.2).
+   - The localized three-page category `R3f`, strict lower-page category `Fp`, localization `loc3` inverting slot first jets with `markedLocalization`, and the axis/cuff/boundary-seam sewing chain `Fp → F₁ → F₁♯ → F₂ → … → sectors.alg χ` satisfying common sewing diagram (13.1).
