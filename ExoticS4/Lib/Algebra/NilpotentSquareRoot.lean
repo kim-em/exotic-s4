@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Algebra.NilpotentSquareRoot.SquareRoot
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # Perturbed roots and roots of unipotent elements
