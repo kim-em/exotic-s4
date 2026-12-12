@@ -1060,6 +1060,8 @@ import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
 import ExoticS4.Lib.Homological.DoubleComplexEdge
 import ExoticS4.Lib.Homological.EndTelescopeFractions
+import ExoticS4.Lib.Homological.EndTelescopeFractionsMulti
+import ExoticS4.Lib.Homological.EndTelescopeFractionsShift
 import ExoticS4.Lib.Homological.EndTelescopeMaps
 import ExoticS4.Lib.Homological.EvenEndNilpotence
 import ExoticS4.Lib.Homological.FieldFormality
@@ -1087,6 +1089,13 @@ import ExoticS4.Lib.Homological.Hochschild.Functoriality
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.LengthZero
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.ChainHomotopy
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Complex
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.HomotopyIdentities
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.HomotopyTerms
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Products
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Trace
 import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.ReducedUnreducedHochschildAssembly
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
@@ -2198,6 +2207,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingAnnularTurnWord
 import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingAssembly
 import ExoticS4.Paper.Manifold.FourPlatCrossingBandStraighten
+import ExoticS4.Paper.Manifold.FourPlatCrossingCompactMeridian
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
 import ExoticS4.Paper.Manifold.FourPlatCrossingCoverMarking
 import ExoticS4.Paper.Manifold.FourPlatCrossingCutoffInclusions
@@ -2225,6 +2235,7 @@ import ExoticS4.Paper.Manifold.FourPlatLowerCaps
 import ExoticS4.Paper.Manifold.FourPlatLowerSideSweep
 import ExoticS4.Paper.Manifold.FourPlatPeripheral
 import ExoticS4.Paper.Manifold.FourPlatPresentationWords
+import ExoticS4.Paper.Manifold.FourPlatTubeOrientation
 import ExoticS4.Paper.Manifold.FourPlatTwistBox
 import ExoticS4.Paper.Manifold.GenusTwoCuffOrientation
 import ExoticS4.Paper.Manifold.GenusTwoEuler
@@ -2232,6 +2243,7 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
 import ExoticS4.Paper.Manifold.GenusTwoSurface
+import ExoticS4.Paper.Manifold.GenusTwoSwapSelfCuffs
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarEuler
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
@@ -2398,6 +2410,7 @@ import ExoticS4.Paper.Manifold.SatelliteInnerEdgeStrips
 import ExoticS4.Paper.Manifold.SatelliteInnerTransition
 import ExoticS4.Paper.Manifold.SatelliteInteriorComparison
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicEndPantsRegularity
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
@@ -2746,6 +2759,7 @@ import ExoticS4.Spikes.KnotCapPlacement
 import ExoticS4.Spikes.KnotCapStrip
 import ExoticS4.Spikes.LiftedRoundingBirth
 import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.LinkGramFactorization
 import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
@@ -2827,6 +2841,7 @@ import ExoticS4.Spikes.U15CentralLift
 import ExoticS4.Spikes.U17
 import ExoticS4.Topology.Pi1
 import ExoticS4.Topology.Pi1.FreeBasis
+import ExoticS4.Topology.Pi1.KnotBarMeridianInversion
 import ExoticS4.Topology.Pi1.KnotBarPushout
 import ExoticS4.Topology.Pi1.Lemma21
 import ExoticS4.Topology.Pi1.Presentation
