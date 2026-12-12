@@ -112,8 +112,9 @@ end LinkGroup
 
 namespace PeripheralMarking
 
-/-- Construct the satellite marking from a link presentation equivalence that gives the inverse
-of each crossing-circle slope at the common basepoint (X, lines 953–961 and 1034–1039). -/
+/-- Given link and companion presentation equivalences, inverse link slopes at the common
+basepoint, and the stated companion slope identifications, construct the satellite marking
+(X, lines 953–961 and 1034–1039). -/
 noncomputable def ofInverseLinkSlopes {X : Type} [TopologicalSpace X] {S : TorusCover X}
     {p : ℕ} (linkEquiv : FundamentalGroup _ S.linkBase ≃* LinkGroup)
     (companionEquiv : FundamentalGroup _ S.companionBase ≃* TorusKnotGroup p)
