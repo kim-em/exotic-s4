@@ -2594,6 +2594,7 @@ import ExoticS4.Paper.SeamVolumeFoam
 import ExoticS4.Paper.SeamVolumeGeometry
 import ExoticS4.Paper.SelectedTail
 import ExoticS4.Paper.Sewing
+import ExoticS4.Paper.Sewing.C8SupportAssembly
 import ExoticS4.Paper.Sewing.CuffFractions
 import ExoticS4.Paper.Sewing.ExternalLaurentPoint
 import ExoticS4.Paper.Sewing.FactorInsertions
@@ -2611,6 +2612,7 @@ import ExoticS4.Paper.Sewing.StringPageSupport
 import ExoticS4.Paper.Sewing.TotalStringSupport
 import ExoticS4.Paper.Sewing.TransverseCircle
 import ExoticS4.Paper.Sewing.TransverseFeet
+import ExoticS4.Paper.Sewing.WidthMiddleLocalization
 import ExoticS4.Paper.SewingWidth
 import ExoticS4.Paper.SewingWidthClasses
 import ExoticS4.Paper.SewingWidthParity
