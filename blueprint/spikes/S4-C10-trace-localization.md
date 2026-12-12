@@ -1,6 +1,6 @@
 # C9/C10 geometric trace-localization inputs
 
-Worker: `k-c10-trace-localization`. Base: PR #1920; volume-cycle construction: [#1949](https://github.com/kim-em/exotic-s4/pull/1949); removal of unused trace inputs: [#1956](https://github.com/kim-em/exotic-s4/pull/1956). Scope: the C9/C10 fields of
+Worker: `k-c10-trace-localization`. Base: PR #1920; volume-cycle construction: [#1949](https://github.com/kim-em/exotic-s4/pull/1949); removal of unused trace inputs: [#1956](https://github.com/kim-em/exotic-s4/pull/1956); volume identities: [#1960](https://github.com/kim-em/exotic-s4/pull/1960). Scope: the C9/C10 fields of
 `ReducedDetectionInputs`, excluding C6/C7/C8 and Section 11.
 
 ## Constructed inputs
@@ -9,6 +9,10 @@ Worker: `k-c10-trace-localization`. Base: PR #1920; volume-cycle construction: [
 from the supplied splitting. Its two projections are `+id` and `-id` on cohomology;
 `volume_proj` supplies the boundary equations used by `PolygonSectorData`.
 `volume_class_unique` proves that any class with those projections equals this class.
+[`volumeClass_central`, `volumeClass_square` and `volume_square_boundary`](../../ExoticS4/Lib/Homological/DGCat/SectorVolumeIdentities.lean)
+prove centrality, square one on cohomology, and a primitive for the difference of
+the square of the chosen cycle and the identity. These statements still presuppose
+the compatible dg sector decomposition.
 [`CleavedPolygonPackage.withSectors`](../../ExoticS4/Paper/Handles/CleavedSectorVolume.lean) consumes the construction, removing the four separate
 volume-cycle fields from `ReducedDetectionInputs`. This does not construct the splitting
 or identify its signs with the geometric sheets: that comparison is still
