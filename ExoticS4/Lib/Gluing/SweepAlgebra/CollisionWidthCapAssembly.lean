@@ -52,10 +52,10 @@ Paper F §§3.5–3.6, 4.1–4.2, 4.4, and 5.2–5.3 (l.2122–2171, 2288–2386
    width-ideal invertibility (`bijective_smul_of_unit_mod`, `widthIdeal_mono`), and paired
    balanced-sweep width regularization (`isUnit_pairedBalancedSweep_sub_filtrationLowering`,
    `width_regularization_paired_unit`).
-5. **Unifying master theorems:**
+5. **Combined assembly theorems:**
    Connects all four packages across bar-cohomology localization with paired-sweep regularization,
    collision-completion pole-series transport, linear-passage clearing at collision orders, and the
-   combined Paper F §§3.5, 4.4, 5.3 assembly.
+   combined Paper F §§3.5, 4.4, 5.3 statements.
 -/
 
 @[expose] public noncomputable section
@@ -1555,8 +1555,8 @@ theorem map_pairedSweep_regularization {S : Type*} [CommRing S] (f : R →+* S) 
       W.paired_leading_isUnit_mod⟩
   rw [PoleSeries.leading_map, W.leading_paired_eq, map_mul, map_prod, map_prod]
 
-/-- End-to-end paired-unit summary instantiated from `width_regularization_paired_unit`
-(Paper F §4.4, F l.2805–2933). -/
+/-- Combined paired-unit summary given `W : PoleBoundWidthRegularizationPackage`, instantiated
+from `width_regularization_paired_unit` (Paper F §4.4, F l.2805–2933). -/
 theorem paired_unit_summary.{w} :
     (∀ j : ℤ, j < -(W.m : ℤ) → W.pairedSweep.coeff j = 0) ∧
     W.pairedSweep.leading =
@@ -1579,13 +1579,13 @@ end PoleBoundWidthRegularizationPackage
 
 end PoleBoundWidthRegularization
 
-/-! ## Section 5: Top-level unifying master theorems across all four packages -/
+/-! ## Section 5: Combined theorems across all four packages -/
 
 section MasterAssembly
 
 universe u v
 
-/-- **Master Theorem 1 (Bar-cohomology cap compression + width regularization + localization):**
+/-- **Bar-cohomology cap compression + width regularization + localization:**
 Given a `FilteredBarCapCompressionPackage` `B` on `DGCat.barTensor M L` and a
 `PoleBoundWidthRegularizationPackage` `W` over `B.Alg` whose lower-width ideal acts locally
 nilpotently on `H*(barTensor M L)`:
@@ -1655,7 +1655,7 @@ theorem barCohomology_pairedSweep_regularization_and_localization
       isUnit_unit_sub hunitK.unit (evalBarEndLeft B.hcomm p - evalBarEndRight B.hcomm p)
         (hunitK.unit_spec.symm ▸ hcomm_p) (B.poly_diff_locallyNilpotent p)
 
-/-- **Master Theorem 2 (Collision completion + coprime Laurent splitting + pole regularization):**
+/-- **Collision completion + coprime Laurent splitting + pole regularization:**
 Given a `CollisionFiltrationCompletionPackage` `K` for a monic divisor `K.p : S[X]`, a coprime
 factor `q : S[X]`, and a `PoleBoundWidthRegularizationPackage` `W` over `S[X]`:
 1. `K.η` is an isomorphism at every finite order `K.p ^ n`, commuting with all truncation
@@ -1719,7 +1719,7 @@ private theorem collision_linearPassage_isIso
       (ih fun q hq => hcenters q (List.mem_cons_of_mem _ hq))
       (hcenters p List.mem_cons_self)
 
-/-- **Master Theorem 3 (Linear passage clearing at collision order + bar cap compression):**
+/-- **Linear passage clearing at collision order + bar cap compression:**
 Given a `FilteredBarCapCompressionPackage` `B` on `barTensor M L` with insertion algebra `B.Alg`,
 an `B.Alg[X]`-algebra structure on `Module.End k (barTensor M L).H`, and a finite list of
 `LinearPassage B.Alg (Module.End k (barTensor M L).H)` operators:
@@ -1762,8 +1762,10 @@ theorem linearPassage_collision_clearing_and_bar_localization
    fun p => B.isUnit_left_iff_right p,
    fun ξ => B.localizedEquiv_mkLinearMap ξ⟩
 
-/-- **Master Theorem 4 (Grand assembly across all four packages and all twelve leaf modules):**
-Simultaneously unifies:
+/-- **Combined summary across all four packages (`K`, `MW`, `E`, `B`, `W`):**
+Given `K : CollisionFiltrationCompletionPackage`, `MW : MixedWeightCorrectionData`,
+`E : CommutingEndLocalizationPackage`, `B : FilteredBarCapCompressionPackage`, and
+`W : PoleBoundWidthRegularizationPackage`, combines:
 1. `CollisionFiltrationCompletionPackage` (`K`) + `MixedWeightCorrectionData` (`MW`):
    short-exact monic filtration, finite-order isomorphisms and inverse recovery, thick-subcategory
    closure for monic lists, unique red homology corrections, and bijective coprime Laurent
