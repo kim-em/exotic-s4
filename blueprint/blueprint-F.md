@@ -115,7 +115,7 @@ Five options, from most to least faithful to F.
 
 **Option A: formalize F as written.** Needs enriched infinity-categories, infinity-operads with units (F l.326-352), dendroidal Segal spaces (F l.1503), homotopy types of embedding spaces, the microfibration lemma (F l.405-426). None exists in Lean or Mathlib. Not a route to a finished proof on any realistic schedule.
 
-**Option B: keep Theorem F:1.1 as a structure parameter.** This is what the `skeleton` branch does (`DerivedGluingTheory`, `CoherentDiskAlgebra` in `ExoticS4/Lib/Gluing/Theory.lean` there; not yet on `main`). It is the right intermediate state and it already has the right shape: it is stated in dg language, not infinity language. It cannot be the final state because the target is an axiom-free proof, and its `sorry` (`exists_derivedGluingTheory`) is exactly Option C or D.
+**Option B: keep Theorem F:1.1 as a structure parameter.** This is what the `skeleton` branch does (`DerivedGluingTheory`, `CoherentDiskAlgebra` in `ExoticS4/Lib/Gluing/Theory.lean`; on `main` since #1596). It is the right intermediate state and it already has the right shape: it is stated in dg language, not infinity language. It cannot be the final state because the target is an axiom-free proof, and its `sorry` (`exists_derivedGluingTheory`) is exactly Option C or D.
 
 **Option C: strict dg model, excision as a definition, fixed decompositions (Route S, section 5).** Recommended.
 

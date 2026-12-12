@@ -9,7 +9,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomologyZero
 
 Use the two collar parameters as the coordinates of a square. Restrict a
 single Thom lift to each slice, including its collapse and entire path.
-Routes with the same ends give homotopic readings relative to those ends.
+Routes with the same ends give homotopic parametrizations relative to those ends.
 This is the product-ribbon case of F 817–836. The signed maps of the disk
 coefficients in the two directions are separate data (F 354–355, 1539–1545).
 -/
@@ -23,7 +23,7 @@ open scoped unitInterval ExoticS4.FramedLift Simplicial
 
 variable {W : Type} [TopologicalSpace W] {T : ThomModel} {S : SurfaceData W}
 
-/-- Read a product surface in both band parameters, retaining the given lift even
+/-- Evaluate a product surface in both band parameters, retaining the given lift even
 when its collapse or trivialization varies across the square (F 817–824). -/
 def slices (L : FramedLift T (S.pullback (Prod.snd : (I × I) × W → W))) :
     C(I × I, FramedLift T S) where
@@ -34,7 +34,7 @@ def slices (L : FramedLift T (S.pullback (Prod.snd : (I × I) × W → W))) :
         (⟨fun z : (I × I) × (I × W) => (z.2.1, z.1, z.2.2),
           continuous_snd.fst.prodMk (continuous_fst.prodMk continuous_snd.snd)⟩)).curry.continuous
 
-/-- Every value of the interpolating cylinder reads the original Thom path
+/-- Every value of the interpolating cylinder realizes the original Thom path
 with its original parameter (F 820–824). -/
 theorem slices_path (L : FramedLift T (S.pullback (Prod.snd : (I × I) × W → W)))
     (u : I × I) (s : I) (w : W) : (slices L u).path (s, w) = L.path (s, u, w) := rfl
@@ -90,7 +90,7 @@ open CategoryTheory.Limits
 variable {C : Type*} [Category C] [Preadditive C] [HasCoproducts.{0} C]
   {A B : C} {X Y : TopCat.{0}}
 
-/-- Apply the spatial reading and the signed coefficient arrow in an exterior term
+/-- Apply the spatial parametrization and the signed coefficient arrow in an exterior term
 (F 354–355, 817–826). At a fixed quantum degree this is the map used by the
 meridional foam-family action, with cochain complexes as coefficients. -/
 abbrev placed (u : X ⟶ Y) (f : A ⟶ B) :=
@@ -136,7 +136,7 @@ theorem coefficient_eq {u v : X ⟶ Y} {f g : A ⟶ B} (x : X)
     simp only [atZero, Preadditive.add_comp, Category.assoc, augmented_boundary,
       Limits.comp_zero, zero_add, placed_vertex])
 
-/-- For homotopic spatial readings of a nonempty chart, equality of the signed
+/-- For homotopic spatial parametrizations of a nonempty model, equality of the signed
 coefficient maps is necessary and sufficient for a homotopy in singular degree
 with values in the coefficient category (F 354–355, 817–826). -/
 theorem placed_homotopy_iff {u v : X ⟶ Y} (h : TopCat.Homotopy u v)
@@ -152,7 +152,7 @@ theorem placed_comp {Z : TopCat.{0}} {D : C} (u : X ⟶ Y) (v : Y ⟶ Z) (f : A 
   simp only [placed, Functor.map_comp, NatTrans.comp_app, Category.assoc, NatTrans.naturality_assoc]
 
 /-- Deleting a level in a strict foam family has precisely one coefficient
-test once the stacked and direct spatial readings are homotopic (F 827–852). -/
+test once the stacked and direct spatial parametrizations are homotopic (F 827–852). -/
 theorem mergedCut_iff {Z : TopCat.{0}} {D : C} (u : X ⟶ Y) (v : Y ⟶ Z)
     (w : X ⟶ Z) (h : TopCat.Homotopy (u ≫ v) w) (x : X) (f : A ⟶ B) (g : B ⟶ D) (j : A ⟶ D) :
     Nonempty (Homotopy (placed u f ≫ placed v g) (placed w j)) ↔ f ≫ g = j := by

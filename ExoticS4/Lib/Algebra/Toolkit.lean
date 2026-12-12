@@ -77,6 +77,54 @@ theorem subsingleton_of_bijective_of_locallyNilpotent {R M : Type*} [Ring R] [Ad
     rw [FunLike.coe_pow_eq_iterate]; exact hf.iterate n
   exact this (by simpa using hn)
 
+/-- **Difference with a scalar operator** (paper F, Lemma F:5.3 core; F l.3161-3176;
+M l.2414-2416, 2649). If `L` is an endomorphism of an `R`-module acting as the scalar `lam`
+on `M`, and `N := L - mu • id` is locally nilpotent with `lam - mu` a unit, then `M = 0`.
+
+This is the form used in F:5.3 for comparing the scalar action of one end with the other when
+`lam - mu` is inverted: the difference is locally nilpotent, so the module must vanish. -/
+theorem subsingleton_of_locallyNilpotent_sub_of_commute_smul {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {lam mu : R} (L : M →ₗ[R] M) (hL : ∀ m, L m = lam • m)
+    (hN : ∀ m, ∃ n : ℕ, ((L - mu • (LinearMap.id : M →ₗ[R] M)) ^ n) m = 0)
+    (hunit : IsUnit (lam - mu)) : Subsingleton M := by
+  have hEq : (L - mu • (LinearMap.id : M →ₗ[R] M)) = (lam - mu) • (LinearMap.id : M →ₗ[R] M) := by
+    ext m
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hL m]
+    rw [sub_smul]
+  have hunitN : IsUnit ((lam - mu) • (LinearMap.id : M →ₗ[R] M)) := by
+    have h1 : algebraMap R (Module.End R M) (lam - mu) =
+        (lam - mu) • (LinearMap.id : M →ₗ[R] M) :=
+      Module.algebraMap_end_eq_smul_id (R := R) (S := R) (M := M) (lam - mu)
+    rw [← h1]
+    exact IsUnit.map _ hunit
+  rw [← hEq] at hunitN
+  exact subsingleton_of_bijective_of_locallyNilpotent _
+    ((Module.End.isUnit_iff _).mp hunitN).1 hN
+
+/-- The right factor of a commuting pair with a locally nilpotent left factor: the product
+is locally nilpotent. Paper F, Lemma F:5.3, F l.3155-3158 ("their product acts locally
+unipotently as well"). -/
+theorem locallyNilpotent_mul_of_commute_left {R M : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] {N₁ N₂ : M →ₗ[R] M} (hcomm : Commute N₁ N₂)
+    (h₁ : ∀ x, ∃ n : ℕ, (N₁ ^ n) x = 0) :
+    ∀ x, ∃ n : ℕ, ((N₁ * N₂) ^ n) x = 0 := by
+  intro x
+  obtain ⟨n, hn⟩ := h₁ x
+  refine ⟨n, ?_⟩
+  have hrep : (N₁ * N₂) ^ n = N₂ ^ n * N₁ ^ n := by
+    rw [hcomm.mul_pow n, (hcomm.pow_pow n n).eq]
+  rw [hrep, mul_apply_eq_comp, hn, map_zero]
+
+/-- The mirrored form: a nilpotent right factor suffices. -/
+theorem locallyNilpotent_mul_of_commute_right {R M : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] {N₁ N₂ : M →ₗ[R] M} (hcomm : Commute N₁ N₂)
+    (h₂ : ∀ x, ∃ n : ℕ, (N₂ ^ n) x = 0) :
+    ∀ x, ∃ n : ℕ, ((N₁ * N₂) ^ n) x = 0 := by
+  intro x
+  obtain ⟨n, hn⟩ := h₂ x
+  refine ⟨n, ?_⟩
+  rw [hcomm.mul_pow n, mul_apply_eq_comp, hn, map_zero]
+
 /-- The sum of two commuting locally nilpotent endomorphisms is locally nilpotent. -/
 theorem locallyNilpotent_add {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (f g : M →ₗ[R] M) (hfg : Commute f g) (hf : ∀ x, ∃ n : ℕ, (f ^ n) x = 0)

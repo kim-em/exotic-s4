@@ -61,7 +61,7 @@ def footAdjunction (incoming : Bool) : place ⊣ (subdivideFoot incoming ⋙ clo
   adjunction.ofNatIsoRight (insertClosedFoot incoming)
 
 /-- The literal mixed-counit equation for the two right adjoints. Its left
-side reads the single closed product relabelling, independently of either
+side evaluates to the single closed product relabelling, independently of either
 adjunction (F 819–825, 1539–1544). -/
 theorem closedFootSlide_eq_mate_counit (Y : OpenWeb) :
     closedFootSlide Y = (footAdjunction false).homEquiv _ Y
@@ -82,7 +82,7 @@ def closedSlideNat : (subdivideFoot true ⋙ close) ⟶ (subdivideFoot false ⋙
     simp only [Functor.comp_map, ← close_openFootSlide, ← Functor.map_comp]
     exact congrArg close.map (by simp [subdivideFoot, openFootSlide, Category.assoc])
 
-/-- The open reading removes and inserts the subdivision on each signed
+/-- The open evaluation removes and inserts the subdivision on each signed
 resolution (F 817–825, 1539–1543). -/
 def openSlideNat : subdivideFoot true ⟶ (subdivideFoot false : OpenWeb ⥤ OpenWeb) where
   app Y := (openFootSlide Y).hom
@@ -95,8 +95,8 @@ private theorem comp_slide_entry {A D : Type*} [Category A] [Preadditive A]
   classical
   simp [Cx.mapNatTrans, Cx.natTransMatrix, Mat_.comp_apply, comp_dite]
 
-/-- On the entire Hom matrix, the marked open reading followed by the mate is
-the original mate followed by the independently read closed cylinder. Taking
+/-- On the entire Hom matrix, the marked open evaluation followed by the mate is
+the original mate followed by the independently evaluated closed cylinder. Taking
 a quantum-shifted target permits every quantum degree (F 817–826, 843–852). -/
 theorem footSlide_matrix (K : Cx (FoamCat P k B)) (L : Cx OpenWeb)
     (f : ((Cx.map place).obj K).X ⟶ ((Cx.map (subdivideFoot true)).obj L).X) :
@@ -133,7 +133,7 @@ theorem footSlide_cancelDouble {I : Type} (reading : BraidWordReading P k I (B �
       (Cx.mapNatTrans closedSlideNat).app _ ≫ (Cx.map (subdivideFoot false ⋙ close)).map e.hom :=
   (Cx.mapNatTrans closedSlideNat).naturality _
 
-/-- Read the product foot after transporting its framed ends to any presented
+/-- Evaluate the product foot after transporting its framed ends to any presented
 homotopy-equivalent complex, and transport the answer back. Contractible cube
 summands may survive at the chain level (F 1272–1283, 1539–1545). -/
 theorem footSlide_transport_ends {L M : Cx OpenWeb} (e : Cx.HEquiv L M) :
@@ -171,7 +171,7 @@ local notation "F₀" => (subdivideFoot (P := P) (k := k) (B := Bool) true ⋙ c
 local notation "slide₂" => (Cx.mapNatTrans closedSlideNat).app L₂
 
 /-- Append the actual RII removal and reinsertion on the spectator bigon
-before taking the product foot around the cut. This reading uses precisely
+before taking the product foot around the cut. This evaluation uses precisely
 the positive homotopy class of the foot cylinder (F 1272–1283, 1539–1545). -/
 theorem bigon_slide_homotopic :
     Cx.Homotopic ((Cx.map F₀).map loop₂ ≫ slide₂) slide₂ := by
@@ -216,7 +216,7 @@ theorem bigon_slide_coefficients :
 
 /-- The signed RII detour has a positive foam homotopy, but the two placed
 maps admit no homotopy in singular degree alone. This holds even for the
-same spatial reading at both ends (F 354–368, 827–839, 1539–1545). -/
+same spatial parametrization at both ends (F 354–368, 827–839, 1539–1545). -/
 theorem bigon_slide_no_singular_homotopy [Nontrivial R] {X Y : TopCat.{0}}
     (x : X) (u v : X ⟶ Y) :
     ¬ Nonempty (Homotopy

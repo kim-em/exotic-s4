@@ -51,7 +51,7 @@ def freeFiberResidue :
   (TensorProduct.lid k (H.fiber.obj H.core)).toLinearMap ∘ₗ
     TensorProduct.map (TrivSqZeroExt.fstHom k k k).toLinearMap LinearMap.id
 
-/-- A marked placement that reads the free dual-number fiber computes the
+/-- A marked placement that computes the free dual-number fiber evaluates the
 heart's residue map. The scalar calculation checks both columns
 (X l.4358–4366, 4433–4436). -/
 theorem eq_toCore_of_freeFiber (r : W.wire 1 ⟶ H.core)
@@ -95,14 +95,14 @@ theorem specialize_of_residueUnit
   rw [Iso.app_inv, ← constant.inv.naturality]
   simp only [Functor.id_map, ← Iso.app_inv, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- Read the restricted geometric target map in the heart by full faithfulness
+/-- Lift the restricted geometric target map into the heart by full faithfulness
 (X l.4325–4327, 4392–4398). -/
 def readTarget {U : A} (moving : H.inclusion.obj (W.wire 1) ≅ forget.obj U)
     (r : forget.obj U ⟶ C.derivedRepresentable positive) : W.wire 1 ⟶ H.core :=
   H.inclusionFullyFaithful.preimage (moving.hom ≫ r ≫ H.coreIso.inv)
 
 /-- The geometric scalar adjunction gives the named heart reduction on degree-zero
-arrows as soon as the restricted target unit has the marked fiber readings
+morphisms as soon as the restricted target unit has the specified fiber evaluations
 (X l.4392–4398, 4433–4436). -/
 theorem specialize_eq_postcompose
     (free : extend ⊣ forget) (residue : reduce ⊣ inflate)

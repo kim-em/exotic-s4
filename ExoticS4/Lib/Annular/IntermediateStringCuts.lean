@@ -33,7 +33,7 @@ variable {L : Type} (X : SimplicialObject TopCat.{0}) (U : L → Opens (X _⦋1�
 and all composites. This indexes an open of the space of strings (F 458–464). -/
 abbrev Cuts (n : SimplexCategoryᵒᵖ) := (⦋1⦌ ⟶ n.unop) → L
 
-/-- Simultaneous validity of the individual readings in a family.
+/-- Simultaneous validity of the individual evaluations in a family.
 Only finitely many arrows occur (F 399–404, 498–505). -/
 def chart (n : SimplexCategoryᵒᵖ) (t : Cuts (L := L) n) : Set (X.obj n) :=
   ⋂ e : ⦋1⦌ ⟶ n.unop, X.map e.op ⁻¹' (U (t e) : Set _)
@@ -50,7 +50,7 @@ theorem covers (cover : ∀ y : X _⦋1⦌, ∃ l, y ∈ U l) (n : SimplexCatego
     ⟨fun e => (cover (X.map e.op x)).choose, mem_iInter.mpr
       (fun e => (cover (X.map e.op x)).choose_spec)⟩
 
-/-- Restricting a cut assignment reads the original composite arrow for
+/-- Restricting a cut assignment recovers the original composite morphism for
 each surviving edge. This also covers repeated vertices (F 498–522). -/
 theorem restrict_chart {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) (t : Cuts (L := L) n) :
     MapsTo (X.map f) (chart X U n t) (chart X U m (fun e => t (e ≫ f.unop))) :=

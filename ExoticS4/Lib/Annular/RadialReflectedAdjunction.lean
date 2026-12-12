@@ -132,7 +132,7 @@ theorem leftAdjunction_unit (Y : FoamCat P k (B ⊕ Unit)) :
   (leftHomEquiv_apply (𝟙 (leftClose.obj Y))).trans (by simp)
 
 /-- The left counit is the reflected birth of the product strand in that
-same chart (F l.1522–1528). -/
+same disk presentation (F l.1522–1528). -/
 theorem leftAdjunction_counit (X : FoamCat P k B) :
     leftAdjunction.counit.app X = leftCounit X :=
   (leftHomEquiv_symm_apply (𝟙 (place.obj X))).trans (by simp)
@@ -148,7 +148,7 @@ def normalizedLeftAdjunction₀ : Strict.NormalizedAdjunction
     (Cx.AdjunctionOn.rightFunctor L K leftClose place) :=
   Cx.AdjunctionOn.normalizedAdjunction₀ L K leftAdjunction
 
-/-- On each summand of a free finite complex the diagonal unit reads the
+/-- On each summand of a free finite complex the diagonal unit equals the
 reflected saddle at the marked foot (F l.1522–1528). -/
 theorem normalizedLeftAdjunction₀_unit_entry (x : Cx.AdjunctionOn.LeftInput I J)
     (i : (Cx.AdjunctionOn.realizeLeft L K leftClose place x).X.ι) :
@@ -157,7 +157,7 @@ theorem normalizedLeftAdjunction₀_unit_entry (x : Cx.AdjunctionOn.LeftInput I 
   (Cx.AdjunctionOn.normalizedAdjunction₀_unit_entry L K leftAdjunction x i).trans
     (leftAdjunction_unit _)
 
-/-- The diagonal counit reads the reflected undotted disk (F l.1522–1528). -/
+/-- The diagonal counit equals the reflected undotted disk (F l.1522–1528). -/
 theorem normalizedLeftAdjunction₀_counit_entry (y : Cx.AdjunctionOn.RightInput I J)
     (i : (Cx.AdjunctionOn.realizeRight L K leftClose place y).X.ι) :
     (normalizedLeftAdjunction₀ L K).counit y i i =

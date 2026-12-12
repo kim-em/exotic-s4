@@ -26,7 +26,7 @@ section Radius
 variable {a c b d : ℝ} (hd : d ≤ a) (hac : a < c) (hcb : c < b)
 
 /-- A radial shell translation which fixes the far negative end of a doubled
-collar as well as the positive outer bank. -/
+collar as well as the positive outer boundary. -/
 def radius := (productRadius hd hcb).trans
   (productRadius (a := a) (d := d) hd (c := d - 2) (b := d - 1) (by linarith)).symm
 
@@ -204,7 +204,7 @@ theorem attachment_off_support {x : Z}
       rw [attachment_collar, radius_fixed (hd i) (hac i) (hcb i) _ hr])
   · exact glue_off U _ z (not_exists.mp h)
 
-/-- A protected physical bank has stationary germs in the whole complement. -/
+/-- A protected boundary face has stationary germs in the whole complement. -/
 theorem attachment_off {x : Z} (hx : ∀ i, x ∉ U i) : ⇑φ =ᶠ[𝓝 x] id := by
   apply attachment_off_support
   intro h
@@ -267,7 +267,7 @@ wall; points outside all collar charts are included without an input test. -/
 def retained (R : Set Z) (r : Fin n → ℝ) : Set Z :=
   R \ ⋃ i, (fun y : Y ↦ (collar i y).val) '' {y | y.1 < r i}
 
-/-- Along with the fixed physical banks, include exactly the chosen radial
+/-- Along with the fixed boundary faces, include exactly the chosen radial
 wall of each input collar. -/
 def banks (K : Set Z) (r : Fin n → ℝ) : Set Z :=
   K ∪ ⋃ i, (fun y : Y ↦ (collar i y).val) '' {y | y.1 = r i}
@@ -375,8 +375,8 @@ theorem retained_iff (R : Set Z) (inside : ∀ i, (U i : Set Z) ⊆ R) (x : Z) :
     (fun r ↦ lt_iff_not_ge.trans
       ((not_congr (radius_tests hd hac hcb i r).1).trans lt_iff_not_ge.symm)) x
 
-/-- Fixed physical banks and all the input boundary spheres satisfy the exact
-bank test before and after shell attachment. -/
+/-- Fixed boundary faces and all the input boundary spheres satisfy the
+boundary condition before and after shell attachment. -/
 theorem banks_iff (K : Set Z) (clear : ∀ i, Disjoint (U i : Set Z) K) (x : Z) :
     φ x ∈ banks U collar K d ↔ x ∈ banks U collar K a := by
   refine or_congr (fixed_set U sep collar hd hac hcb K clear x) ?_
@@ -390,7 +390,7 @@ variable [FiniteDimensional ℝ V] [IsManifold J ∞ Z]
 def inclusion (i : Fin n) : C^∞⟮JY, Y; J, Z⟯ :=
   ⟨fun y ↦ (collar i y).val, contMDiff_subtypeVal.comp (collar i).contMDiff⟩
 
-/-- The physical marking of an input is read by its own collar inclusion. -/
+/-- The marking of an input is determined by its own collar inclusion. -/
 def inputMark (i : Fin n) (u : S) (v : Fin 2 → TangentSpace (𝓡 2) u) (r : ℝ) :
     TargetCollars J Z Unit :=
   let k := inclusion U collar i
@@ -433,7 +433,7 @@ private theorem carries_input (i : Fin n) (u : S) (v : Fin 2 → TangentSpace (�
 /-- A port on the physical complement or on one of its labelled input spheres. -/
 inductive Port (U : Fin n → TopologicalSpace.Opens Z) (J : ModelWithCorners ℝ V H)
     [IsManifold J ∞ Z]
-  /-- A physical bank marking outside every input chart. -/
+  /-- A boundary marking outside every input chart. -/
   | fixed (m : TargetCollars J Z Unit) (out : ∀ᶠ t in 𝓝 0, ∀ i, m.ray () t ∉ U i)
   /-- One labelled direction and its two angular vectors. -/
   | input (i : Fin n) (u : S) (v : Fin 2 → TangentSpace (𝓡 2) u)
@@ -466,7 +466,7 @@ theorem Port.carries (q : Port U J) : CarriesCollars φ (q.mark U collar a) (q.m
 
 variable {ι : Type*} (ports : ι → Port U J)
 
-/-- Read every prescribed collar in the same whole complement. -/
+/-- Evaluate every prescribed collar in the same whole complement. -/
 def markings (r : Fin n → ℝ) : TargetCollars J Z ι where
   ray j := ((ports j).mark U collar r).ray ()
   frame j := ((ports j).mark U collar r).frame ()
@@ -477,7 +477,7 @@ variable {L M : Type*} [TopologicalSpace L] {I : ModelWithCorners ℝ ℝ L}
   (R K : Set Z) (inside : ∀ i, (U i : Set Z) ⊆ R) (clear : ∀ i, Disjoint (U i : Set Z) K)
 
 /-- F 388–398. Attach all labelled shells, including through radius zero,
-to the entire parametrized framed tangle, with its physical banks fixed. -/
+to the entire parametrized framed tangle, with its boundary faces fixed. -/
 def parametrized :
     FramedExterior source (markings U collar ports a)
       (retained U collar R a) (banks U collar K a) ≃ₜ

@@ -6,10 +6,10 @@ import TauCeti.Analysis.Calculus.Hadamard.Basic
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 
 /-!
-# Simultaneous transport of signed polar readings
+# Simultaneous transport of signed polar lifts
 
-F 386–398. Keep the physical point and a signed polar reading for every labelled
-input. One ambient diffeomorphism acts on all readings. The divided displacement
+F 386–398. Keep the physical point and a signed polar lift for every labelled
+input. One ambient diffeomorphism acts on all lifts. The divided displacement
 at zero gives the derivative on each exceptional sphere. Away from that sphere
 the same formula records the direction from the transported centre, even on a
 strand that meets another chart.
@@ -68,7 +68,7 @@ theorem polar_nonneg (e : Diff) (c : E) (y : Y) :
     0 ≤ (polar e c y).1 ↔ 0 ≤ y.1 :=
   mul_nonneg_iff_of_pos_right (norm_pos_iff.mpr (secant_ne e c y))
 
-/-- F 388–390. The transported reading blows down to the same physical point
+/-- F 388–390. The transported lift blows down to the same physical point
 for *every* label, including when the strand leaves that input chart. -/
 theorem polar_world (e : Diff) (c : E) (y : Y) :
     e c + (polar e c y).1 • (polar e c y).2.val = e (c + y.1 • y.2.val) :=
@@ -118,7 +118,7 @@ universe u
 variable {H : Type*} {M : Type u} [TopologicalSpace H] [TopologicalSpace M]
   [ChartedSpace H M] {I : ModelWithCorners ℝ ℝ H} [IsManifold I ∞ M]
 
-/-- F 319–324 and 387–398. Every reading is a smooth map on the *same* source,
+/-- F 319–324 and 387–398. Every lift is a smooth map on the *same* source,
 and records both of its tangent representatives. The product topology measures
 all of these maps in weak Whitney topology. -/
 abbrev Readings (I : ModelWithCorners ℝ ℝ H) (M : Type u)
@@ -142,11 +142,11 @@ theorem push_inverse (φ : Diff) (f : Readings I M n) :
       (polarDiffeomorph φ (a i)).toContMDiffMap
       (polarDiffeomorph φ.symm (φ (a i))).toContMDiffMap (polar_inverse φ (a i)) _)
 
-/-- Weak Whitney topology for the core and its two signed-polar tangent readings. -/
+/-- Weak Whitney topology for the core and its two signed-polar tangent lifts. -/
 local instance : TopologicalSpace (FramedCurveMaps I J M Y) :=
   inferInstanceAs (TopologicalSpace (_ × (Fin 2 → _)))
 
-/-- The product of the weak Whitney topologies in all readings. -/
+/-- The product of the weak Whitney topologies on all lifts. -/
 instance : TopologicalSpace (Readings I M n) :=
   inferInstanceAs (TopologicalSpace (FramedCurveMaps I 𝓘(ℝ,E) M E ×
     (Fin n → FramedCurveMaps I J M Y)))

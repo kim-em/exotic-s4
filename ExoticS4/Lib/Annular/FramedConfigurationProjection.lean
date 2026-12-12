@@ -7,9 +7,9 @@ public import ExoticS4.Lib.Annular.FibrewiseQuotient
 /-!
 # Marked exteriors over the Euclidean framed configuration space
 
-F 315–324, 381–398. A port on a fixed physical bank is marked in world
+F 315–324, 381–398. A port on a fixed boundary face is marked in world
 coordinates. A port at a genuine input is marked in its own framed polar
-coordinates. Moving the other centre readings of a bank ray is automatic
+coordinates. Moving the other centre evaluations of a boundary ray is automatic
 from incidence. Local affine motions compare the prescribed input rays
 as germs, including the tangent maps of their normal representatives.
 -/
@@ -144,12 +144,12 @@ variable {n : ℕ} {U : Set E}
 open MovingPolarExterior (inputFrame)
 local notation "Centers" => LinearInputConfiguration n U coordinates ambient
 
-/-- Read an input-frame marking in world polar coordinates. -/
+/-- Evaluate an input-frame marking in world polar coordinates. -/
 def framedMark (A : E ≃L[ℝ] E) (m : TargetCollars J Y Unit) : TargetCollars J Y Unit :=
   moveRays (polarDiffeomorph A.toDiffeomorph 0) m
 
 /-- Only the smooth three-dimensional chart around this marked port is needed
-to prescribe its normal classes. All other readings satisfy incidence. -/
+to prescribe its normal classes. All other evaluations satisfy incidence. -/
 def Port.matches (q : Port n U) (b : Centers) (s : C^∞⟮𝓡∂ 1, unitInterval; I, M⟯)
     (f : Readings I M n) : Prop :=
   match q with
@@ -241,7 +241,7 @@ theorem Crosses.push {f : C^∞⟮I, M; 𝓘(ℝ, E), E⟯} (hf : Crosses height
 
 /-- F 315–324, 381–398. A framed strand in the simultaneous incidence
 complement, prescribed on input and physical ports and transverse at all held
-levels. Empty `levels` gives the uncut space. Cut-open banks can be included in `K`. -/
+levels. Empty `levels` gives the uncut space. Cut-open boundary faces can be included in `K`. -/
 structure Marked (b : Centers) (f : Readings I M n) : Prop extends Framed (pos b) f where
   retained : ∀ x, f.1.1 x ∈ R
   proper : ∀ x, f.1.1 x ∈ K ∪ range (pos b) ↔ I.IsBoundaryPoint x
@@ -307,7 +307,7 @@ private theorem local_motion (b : Centers) :
             (fun hc ↦ avoid.notMem_of_mem_left (sub hc) hx)) fixed }
 
 /-- Total space over the actual framed configuration space, with the subspace
-topology from the configuration and all Whitney readings (F 385–398). -/
+topology from the configuration and all Whitney coordinate maps (F 385–398). -/
 def ConfigExterior := {z : Centers × Readings I M n // Accept z.1 z.2}
 
 local notation "X" => ConfigExterior (coordinates := coordinates) (ambient := ambient)

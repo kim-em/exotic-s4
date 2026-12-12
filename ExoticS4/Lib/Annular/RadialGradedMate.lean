@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Homological.GComplexInverse
 /-!
 # The marked radial bend on the full foam Hom
 
-In the routed product-strand chart the birth and the closing saddle of X l.4685–4695
+In the product-strand disk presentation the birth and the closing saddle of X l.4685–4695
 normalize the bend of F l.1248–1255. To leave a disk input free as in F l.1539–1545,
 a quantum-`q` arrow is bent at its shifted target. Closing this target retains the
 same marked foot and commutes with its quantum shift.

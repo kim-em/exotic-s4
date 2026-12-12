@@ -7,8 +7,8 @@ public import TauCeti.Topology.Circle.Loop
 # The meridional cut of the solid torus
 
 Closing the longitudinal interval in a disk times an interval identifies its two
-meridional banks pointwise (F l.263–266; X l.1752–1756, 4406–4408). The cut
-and closure below are inverse on closed supports with matched banks. The formulas
+meridional boundary sides pointwise (F l.263–266; X l.1752–1756, 4406–4408). The cut
+and closure below are inverse on closed supports with matched boundary sides. The formulas
 also apply to the supports of collared tangles and commute with changing the
 transverse placement. A separate longitudinal degree computation uses oriented
 parametrizations to retain the sign of each traversal.
@@ -29,10 +29,10 @@ abbrev SolidTorus := Circle × Disk
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- The two banks of a meridional cut, ordered along the positive longitude. -/
+/-- The two boundary sides of a meridional cut, ordered along the positive longitude. -/
 def bank (b : Bool) : I := if b then 1 else 0
 
-/-- Both banks map to the same meridional mark. -/
+/-- Both boundary sides map to the same meridional mark. -/
 @[simp] theorem unitToCircle_bank (b : Bool) : unitToCircle (bank b) = 1 := by
   cases b <;> simp [bank]
 
@@ -53,7 +53,7 @@ theorem close_isQuotientMap [CompactSpace X] [T2Space X] :
     Topology.IsQuotientMap (close (X := X)) :=
   close.continuous.isClosedMap.isQuotientMap close.continuous close_surjective
 
-/-- The two points above a marked transverse point are precisely its two banks
+/-- The two points above a marked transverse point are precisely its two boundary sides
 (F l.263–266; X l.1752–1756). -/
 theorem close_eq_iff {p q : I × X} :
     close p = close q ↔ p.2 = q.2 ∧
@@ -68,17 +68,17 @@ theorem close_eq_iff {p q : I × X} :
     · exact Prod.ext (by simp only [close, ContinuousMap.coe_mk, hp, hq,
         unitToCircle_zero, unitToCircle_one]) hx
 
-/-- Compatibility of a support with pointwise sewing at the two banks. -/
+/-- Compatibility of a support with pointwise sewing at the two boundary sides. -/
 def MatchedBanks (S : Set (I × X)) : Prop :=
   ∀ x : X, ((0 : I), x) ∈ S ↔ ((1 : I), x) ∈ S
 
-/-- A cut taken by pullback has matching banks. -/
+/-- A cut taken by pullback has matching boundary sides. -/
 theorem matchedBanks_preimage (L : Set (Circle × X)) : MatchedBanks (close ⁻¹' L) := by
   intro x
   simp [close]
 
 /-- Resealing and then cutting recovers precisely the original support when the
-banks match (F l.263–266). -/
+boundary sides match (F l.263–266). -/
 theorem preimage_image_close {S : Set (I × X)} (hS : MatchedBanks S) :
     close ⁻¹' (close '' S) = S := by
   refine Subset.antisymm ?_ (subset_preimage_image _ _)
@@ -100,7 +100,7 @@ theorem preimage_image_close {S : Set (I × X)} (hS : MatchedBanks S) :
 theorem image_preimage_close (L : Set (Circle × X)) : close '' (close ⁻¹' L) = L :=
   close_surjective.image_preimage L
 
-/-- Cutting and resealing are inverse for closed supports with matched banks.
+/-- Cutting and resealing are inverse for closed supports with matched boundary sides.
 For the disk this applies inside the compact meridional slab (F l.263–266). -/
 def closedSupportEquiv [CompactSpace X] [T2Space X] :
     {L : Set (Circle × X) // IsClosed L} ≃
@@ -134,7 +134,7 @@ theorem preimage_close_placement (e : X → Y) (L : Set (Circle × X)) :
     have hy : e x = y := congrArg (Prod.snd : I × Y → Y) he
     exact ⟨(unitToCircle t, x), hx, Prod.ext rfl hy⟩
 
-/-- Sew an arc at its two banks, keeping its transverse endpoint coordinates
+/-- Sew an arc at its two boundary sides, keeping its transverse endpoint coordinates
 (X l.1752–1756). -/
 def sewArc {b b' : Bool} {x x' : X}
     (a : Path (bank b, x) (bank b', x')) : Path ((1 : Circle), x) (1, x') :=
@@ -147,7 +147,7 @@ def longitude {b b' : Bool} {x x' : X}
   (sewArc a).map continuous_fst
 
 /-- A front-to-back arc contributes `+1`, a back-to-front arc `-1`,
-and a same-bank arc contributes zero. This is the degree of the actual
+and a same-side arc contributes zero. This is the degree of the actual
 longitudinal loop, including when the arc backtracks inside the slab
 (X l.1744–1748, 1765, 3863–3866). -/
 theorem longitude_degree {b b' : Bool} {x x' : X}
@@ -189,7 +189,7 @@ def sew {x y : X} (w : ArcWalk X x y) : Path ((1 : Circle), x) (1, y) :=
   | .nil x => Path.refl (1, x)
   | .cons a rest => (sewArc a).trans rest.sew
 
-/-- Sum of the signed bank traversals of an oriented component
+/-- Sum of the signed boundary-side traversals of an oriented component
 (X l.1744–1748, 3863–3866). -/
 def signedCrossing {x y : X} (w : ArcWalk X x y) : ℤ :=
   match w with
@@ -227,7 +227,7 @@ theorem signedCrossing_place (e : C(X, Y)) {x y : X} (w : ArcWalk X x y) :
   | cons a rest ih => simp only [place, signedCrossing, ih]
 
 /-- Transverse placement before cutting has the same sewn path as placing each
-read arc (F l.235–236, 263–266). -/
+parametrized arc (F l.235–236, 263–266). -/
 theorem sew_place (e : C(X, Y)) {x y : X} (w : ArcWalk X x y) :
     (w.place e).sew = w.sew.map (f := Prod.map id e)
       (continuous_fst.prodMk (e.continuous.comp continuous_snd)) := by
@@ -235,7 +235,7 @@ theorem sew_place (e : C(X, Y)) {x y : X} (w : ArcWalk X x y) :
   | nil _ => rfl
   | cons a rest ih => rw [place, sew, sewArc_placement, ih, sew, Path.map_trans]
 
-/-- Two readings of a closed component along the meridional cut carry the same
+/-- Two parametrizations of a closed component along the meridional cut carry the same
 signed count whenever their sewn components are freely homotopic
 (X l.1765, 3863–3866). -/
 theorem signedCrossing_eq_of_homotopy {x y : X} (w : ArcWalk X x x) (v : ArcWalk X y y)
@@ -250,7 +250,7 @@ theorem signedCrossing_eq_of_homotopy {x y : X} (w : ArcWalk X x x) (v : ArcWalk
 
 end ArcWalk
 
-/-- The product interval joining a placed core's two banks, with the orientation
+/-- The product interval joining a placed core's two boundary sides, with the orientation
 prescribed by its sign (X l.1748, 1752–1756). -/
 def coreInterval (x : X) (positive : Bool) :
     Path (bank (!positive), x) (bank positive, x) :=

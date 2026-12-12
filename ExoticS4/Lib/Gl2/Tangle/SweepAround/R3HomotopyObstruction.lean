@@ -26,7 +26,8 @@ set_option backward.isDefEq.respectTransparency false
 variable {R : Type} [CommRing R] {P : Pigments R} {k : Type} [CommRing k]
   [Algebra k R] [Invertible (2 : R)]
 
-private theorem negative_matching_hom_zero (a b : Arc P k (Fin 3)) (n m : ℤ)
+/-- There is no nonzero foam of negative degree between webs without circles. -/
+theorem negative_matching_hom_zero (a b : Arc P k (Fin 3)) (n m : ℤ)
     (h : m < n) (f : MatchingModel.obj P a n ⟶ MatchingModel.obj P b m) : f = 0 :=
   have hc : TauCeti.orbitCount (b.perm⁻¹ * a.perm) ≤ Fintype.card (Fin 3) :=
     (Equiv.Perm.orbitCount_le_card (b.perm⁻¹ * a.perm)).trans_eq Nat.card_eq_fintype_card

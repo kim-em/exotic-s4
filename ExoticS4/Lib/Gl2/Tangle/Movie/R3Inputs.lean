@@ -1,7 +1,6 @@
 /- Exact signed R3 input targets for Type II clips (F l.1272–1283). -/
 module
 
-public import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 
 /-!
@@ -10,9 +9,10 @@ public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 The existing R3 development fixes left-associated three-crossing words on three
 strands. This module fixes the six height-compatible signed versions in the same
 presentation, including the order of the signs on the other word. It records the
-exact map/coefficient target for future explicit matrices. It constructs neither
-maps nor a Carter–Saito certificate, and never selects an equivalence from the
-admitted `reidemeisterThree` theorem.
+exact map/coefficient target, independently of the movie event language. The
+explicit matrices and shared events satisfying this target are supplied by
+`ThreeMixedNormalization` and `SignedR3Events`. This module constructs no
+Carter–Saito certificate and selects no equivalence from an existence theorem.
 
 Both uniform signs and four mixed-sign versions are needed before bent/rotated
 placements of MM6/MM8/MM10 can be instantiated. An all-oriented entry equal to
@@ -157,16 +157,17 @@ def backwardCoefficient {p q r : Bool}
       (leftSigned p q r).complex) (σ : Fin 3 → Bool) : R :=
   (backwardEntry φ).val (orientedState σ) (orientedState σ)
 
-/-- Desired local normalization audit, to be checked on the future explicit maps.
-This is a target proposition, not a proof or an assumed global certificate. -/
+/-- Local normalization audit for the explicit primitive maps.
+This proposition does not assume a global movie certificate. -/
 def OrientedNormalization {p q r : Bool}
     (e : Cx.HEquiv (leftSigned (P := P) (k := k) p q r).complex
       (rightSigned p q r).complex) : Prop :=
   (∀ σ, forwardCoefficient e.hom σ = 1) ∧
     (∀ σ, backwardCoefficient e.inv σ = 1)
 
-/-- Precise remaining primitive R3 input: explicit equivalences with both tested
-event directions, for all six compatible triples. No inhabitant is asserted. -/
+/-- Primitive R3 input: explicit equivalences with both tested event directions
+for all six compatible triples. `ThreeMixedNormalization.signedR3Input_target`
+proves this proposition; the shared events are in `SignedR3Events`. -/
 def Target : Prop :=
   ∀ p q r, Compatible p q r →
     ∃ e : Cx.HEquiv (leftSigned (P := P) (k := k) p q r).complex

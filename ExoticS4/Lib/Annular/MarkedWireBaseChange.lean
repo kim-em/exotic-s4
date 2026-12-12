@@ -8,7 +8,7 @@ public import ExoticS4.Lib.Homological.DGCat.DualNumbers
 # Derived residue of the mixed annular Hom
 
 The parameter in X 4406 has degree (δ,q) = (0,−2), hence degree
-(h,q) = (2,−2) in the bank complexes. Its residue is taken by the bar,
+(h,q) = (2,−2) in the boundary Hom complexes. Its residue is taken by the bar,
 with the actual specialized Hom as the codomain of the augmentation.
 -/
 
@@ -30,7 +30,7 @@ def residueAug (σ : DGFunctor R S) {M : R.RightModule} {N : S.RightModule}
     (v : M ⟶ σ.restrictRight N) : σ.induceRightFunctor.obj M ⟶ N :=
   σ.induceRightFunctor.map v ≫ σ.induceRightCounitNatTrans.app N
 
-/-- With unit scalar tail the augmentation reads precisely the
+/-- With unit scalar tail the augmentation evaluates to precisely the
 specified residue of the original coefficient (X 4430–4435). -/
 theorem residueAug_unit_pair (σ : DGFunctor R S) {M : R.RightModule} {N : S.RightModule}
     (v : M ⟶ σ.restrictRight N) (a : R.Obj) (x : (M.obj a).V) :

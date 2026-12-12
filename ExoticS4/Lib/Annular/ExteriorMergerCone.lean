@@ -64,7 +64,7 @@ def retract : DeformationRetract (flag fold) B where
       sub_add_cancel_right]
     exact congrArg (fun u => (u, a, -fold.f a)) (show -A.d a + (x + A.d a) = x by abel)
 
-/-- Read the entire flag in an independent bigraded Hom. The target can
+/-- Evaluate the entire flag in an independent bigraded Hom. The target can
 be the Hom of the chosen face. Its two local disk maps and the homotopy
 placing this particular substitution edge are sufficient (F 354–368).
 All three summands, including the suspended input, are evaluated. -/

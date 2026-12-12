@@ -205,16 +205,14 @@ theorem barTensor_yoneda_quasiIso (M : C.RightModule) (a : C.Obj) :
       φ.QuasiIso ∧ ∀ m, φ.f m = (barPair M (C.yoneda a) a).f (m ⊗ₜ C.id a) :=
   ⟨yonedaUnit M a, yonedaUnit_quasiIso M a, fun _ => rfl⟩
 
-/-- **Injection from a cofibre bound** (X l.6753-6757). "For `N` with `H_δ^{<0}(N) = 0`, the
-cofiber estimate gives an injection `H_δ^0(N) → H_δ^0(N ⊗ K)` by vanishing of `H_δ^{-1}` of the
-tested cofiber. This is the map induced by the empty filling."
-
-Here `x` is a closed element of `L a` of bidegree `(0, 0)` and the hypothesis is that the cofibre
-of `Hom(a, -) → L`, `f ↦ f • x`, has relative bound zero. -/
-theorem LeftModule.pair_injective_of_cofiber_bound (L : C.LeftModule) (a : C.Obj)
+/-- **Injection from the cofibre tested on one module.** If the cofibre of `Hom(a, -) → L`,
+`f ↦ f • x`, tensored with a right module `N`, has no cohomology in negative `δ`, then
+`H_δ^0(N a) → H(N ⊗^L L)`, `m ↦ m ⊗ x`, is injective. Nothing is asked of `N` or of other
+test modules. -/
+theorem LeftModule.pair_injective_of_cofiber_cohGE (L : C.LeftModule) (a : C.Obj)
     (x : (L.obj a).V) (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0)
-    (hcof : (LeftModule.cone (L.ofElement a x hx hdeg)).HasRelativeBound 0)
-    (N : C.RightModule) (hN : N.CohGE 0)
+    (N : C.RightModule)
+    (hcof : (barTensor N (LeftModule.cone (L.ofElement a x hx hdeg))).CohGE 0)
     (ξ : (N.obj a).H) (hξ : ξ ∈ (N.obj a).Hδ 0)
     (h0 : (barPairWith N L a x hx hdeg).mapH ξ = 0) : ξ = 0 := by
   refine GComplex.eq_zero_of_HProj_eq_zero _ hξ fun p hp => ?_
@@ -230,13 +228,27 @@ theorem LeftModule.pair_injective_of_cofiber_bound (L : C.LeftModule) (a : C.Obj
     rfl
   have hcone : (barTensor N (LeftModule.cone (L.ofElement a x hx hdeg))).Hdeg (p.1 - 1) p.2 =
       ⊥ := by
-    rw [eq_bot_iff, ← hcof N hN (-1) (by norm_num)]
+    rw [eq_bot_iff, ← hcof (-1) (by norm_num)]
     exact GComplex.Hdeg_le_Hδ _ (by omega)
   obtain ⟨v, hv⟩ := barCone_exact N (L.ofElement a x hx hdeg) hcone ((yonedaUnit N a).f m)
     ((yonedaUnit N a).map_closed hm) ((yonedaUnit N a).deg_le _ _ hmdeg) w (hw.trans key.symm)
   rw [GComplex.cls_eq_zero_iff_exists]
   refine ⟨(yonedaAug N a).f v, ?_⟩
   rw [← (yonedaAug N a).comm_apply, hv, yonedaAug_unit]
+
+/-- **Injection from a cofibre bound** (X l.6753-6757). "For `N` with `H_δ^{<0}(N) = 0`, the
+cofiber estimate gives an injection `H_δ^0(N) → H_δ^0(N ⊗ K)` by vanishing of `H_δ^{-1}` of the
+tested cofiber. This is the map induced by the empty filling."
+
+Here `x` is a closed element of `L a` of bidegree `(0, 0)` and the hypothesis is that the cofibre
+of `Hom(a, -) → L`, `f ↦ f • x`, has relative bound zero. -/
+theorem LeftModule.pair_injective_of_cofiber_bound (L : C.LeftModule) (a : C.Obj)
+    (x : (L.obj a).V) (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0)
+    (hcof : (LeftModule.cone (L.ofElement a x hx hdeg)).HasRelativeBound 0)
+    (N : C.RightModule) (hN : N.CohGE 0)
+    (ξ : (N.obj a).H) (hξ : ξ ∈ (N.obj a).Hδ 0)
+    (h0 : (barPairWith N L a x hx hdeg).mapH ξ = 0) : ξ = 0 :=
+  L.pair_injective_of_cofiber_cohGE a x hx hdeg N (hcof N hN) ξ hξ h0
 
 /-- A module with relative bound zero, tested against a module in `δ ≥ 0`, gives a complex in
 `δ ≥ 0`. (Restatement of the definition, for use in Theorem 13.1.) -/

@@ -48,6 +48,8 @@ def eventWeight {C : Type} {X Y : Diagram P k C} : ReidemeisterEvent X Y → ℤ
   | .r3NegativeBackward => 0
   | .r3PositiveForward => 0
   | .r3PositiveBackward => 0
+  | .r3MixedForward _ _ => 0
+  | .r3MixedBackward _ _ => 0
 
 /-- Net R2 weight of the entire formal movie, including events in any exterior. -/
 def weight {C : Type} {X Y : Diagram P k C} : Movie ReidemeisterEvent X Y → ℤ
@@ -67,7 +69,10 @@ theorem plug_reglues {C D : Type} (H : DiagramContext P k C D)
 /-- Each actual primitive event has precisely the declared change of syntax. -/
 theorem event_reglues {C : Type} {X Y : Diagram P k C} (e : ReidemeisterEvent X Y) :
     reglues Y = reglues X + eventWeight e := by
-  cases e <;> rfl
+  cases e with
+  | r3MixedForward p q => cases p <;> cases q <;> rfl
+  | r3MixedBackward p q => cases p <;> cases q <;> rfl
+  | _ => rfl
 
 /-- The syntax count changes by the net R2 weight in every formal movie. -/
 theorem movie_reglues {C : Type} {X Y : Diagram P k C}

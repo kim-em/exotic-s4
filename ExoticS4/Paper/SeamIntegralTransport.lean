@@ -101,6 +101,32 @@ structure IntegralPageData where
   /-- Integral numerator and denominator before inverting the slot classes. -/
   raw : Bool → (face.Hom pt pt).H
 
+/-- The eight core and eleven slot identities on an integral face, retaining
+both cable ends separately. The two integral stacks are defined by composing
+these letters, rather than supplied as unrelated classes (X 8097–8113, 8121–8123). -/
+structure IntegralSheetData where
+  /-- The integral dg face of the horizontal cut (X 8121–8123). -/
+  face : DGCat ℤ
+  /-- The object occupied by the integral vacuum. -/
+  pt : face.Obj
+  /-- The original integral page module before slot localization. -/
+  page : face.LeftModule
+  /-- The integral empty-filling class. -/
+  empty : (page.obj pt).H
+  /-- The eight integral core identities, with separate cable ends. -/
+  core : Fin 8 → (face.Hom pt pt).H
+  /-- The eleven integral paired slot identities. -/
+  slot : Fin 11 → (face.Hom pt pt).H
+
+/-- The integral numerator and denominator are the same ordered sheet words
+used on the characteristic-zero face (X 8121–8123). -/
+def IntegralSheetData.pageData (z : IntegralSheetData) : IntegralPageData where
+  face := z.face
+  pt := z.pt
+  page := z.page
+  empty := z.empty
+  raw := sheetWord z.face z.pt z.core z.slot
+
 /-- The two integral classes whose difference is to be cleared. -/
 def IntegralPageData.value (z : IntegralPageData) (b : Bool) : (z.page.obj z.pt).H :=
   (z.page.act z.pt z.pt).mapH₂ (z.raw b) z.empty
@@ -141,6 +167,28 @@ def IntegralPage.ofScalarExtension (c : PageCylinderCut s) (z : IntegralPageData
       rw [TensorProduct.tmul_sub, sub_eq_zero]
       exact e.injective h
   marked := mark
+
+/-- Construct the integral marking from individual sheet comparisons and
+one change-of-coefficients comparison for the page action. The cable composite
+and both full words are derived. The supplied module comparison must concern
+the original page, before slot localization (X 8121–8125). -/
+def IntegralPage.ofSheetScalarExtension {c : SheetCuts M} (p : HorizontalPage c)
+    (z : IntegralSheetData)
+    (read : (z.face.Hom z.pt z.pt).H → FaceEnd S)
+    (read_id : read (z.face.cohomologyCategory.id z.pt) =
+      S.eval.face.C.cohomologyCategory.id S.eval.face.vacObj)
+    (read_comp : ∀ x y, read (z.face.cohomologyCategory.compL z.pt z.pt z.pt x y) =
+      S.eval.face.C.cohomologyCategory.compL _ _ _ (read x) (read y))
+    (core_read : ∀ i, read (z.core i) = c.faceCore i)
+    (slot_read : ∀ e, read (z.slot e) = c.faceSlot e)
+    (e : (k ⊗[ℚ] RationalPageGroup (z.page.obj z.pt).H) ≃ₗ[k]
+      (S.eval.capNeg.obj S.eval.face.vacObj).H)
+    (action : ∀ a, e (1 ⊗ₜ[ℚ] toRationalPage
+      ((z.page.act z.pt z.pt).mapH₂ a z.empty)) = onEmpty (read a)) : IntegralPage p.cut :=
+  .ofScalarExtension p.cut z.pageData e fun b =>
+    (action _).trans (congrArg (onEmpty (S := S))
+      (map_sheetWord read read_id read_comp z.core z.slot c.faceCore c.faceSlot
+        core_read slot_read b))
 
 /-- The *same* two integral actions agree after excluding finitely many
 primes. The witnesses also give the integral localization and all

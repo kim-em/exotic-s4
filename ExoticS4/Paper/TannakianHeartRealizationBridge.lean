@@ -1,0 +1,1537 @@
+/-
+Tannakian heart realization bridge (C9): connects perfect-tower t-structures
+(`PerfectLabelTStructure`, `HeartOfPerfectTowers`), equivariant flag-bundle duality
+(`EquivariantFlagSquare`), braided/monoidal bounded descent (`BoundedHeartRealization`,
+`BoundedRealizationComparison`), and derived induction (`DerivedInductionUnit`) into
+`BoundedHeartRealizationCompat`, `BoundedHeartDGInductionCompat`, `CharacterLiftsVanish 2`,
+and `AnnularComparison` (paper X, Section 7, lines 4202–4353, 4673–4929; targeting
+`AnnularClosure.lean:39`).
+-/
+
+import ExoticS4.Lib.Annular.BoundedHeartRealization
+import ExoticS4.Lib.Annular.BoundedRealizationComparison
+import ExoticS4.Lib.Annular.DerivedInductionUnit
+import ExoticS4.Lib.Annular.EquivariantFlagSquare
+import ExoticS4.Lib.Annular.HeartOfPerfectTowers
+import ExoticS4.Lib.Annular.PerfectLabelTStructure
+import ExoticS4.Paper.AnnularComparisonAssembly
+import ExoticS4.Paper.AnnularHeartWiring
+
+/-!
+# Tannakian Heart Realization Bridge (Paper X §7, C9)
+
+This module bridges the independent C9 Tannakian, triangulated, flag-bundle, and dg-induction
+building blocks into `BoundedHeartRealizationCompat`, `BoundedHeartDGInductionCompat`,
+`AnnularHeartPackage` (`AnnularHeartWiring`), `CharacterLiftsVanish 2`, and `AnnularComparison`
+(paper X, Section 7, lines 4202–4353, 4673–4929; targeting `AnnularClosure.lean:39`):
+
+1. **Perfect-tower t-structure → finite-length heart assembly (`PerfectHeartPackage`)**:
+   - Wires `perfectLabelTStructure`, `perfectLabelTStructure_bounded`,
+     `perfectLabelTStructure_heart`, `perfectLabelTStructure_label`,
+     `perfectGeneration_of_classical`, `filteredCovers_of_perfectTowers`, and
+     `filteredCovers_of_shiftedLabels` to prove that every heart object of a perfectly generated
+     label category admits a finite simple-label filtration (`LabelFiltration`), every proposed
+     label is simple, every simple is a label, and every bounded derived stalk lies in the
+     triangulated envelope of the label stalks.
+   - Connects directly to `GeometricAugmentedHeart` (`shortExact_of_label_cut`,
+     `faithful_of_label_fibers`, `finite_of_label_fibers`) and `HeartLabelPresentation`.
+2. **Equivariant flag-bundle duality → braided/monoidal bounded descent
+   (`FlagAtlasCohomologyPackage`, `EquivariantFlagDualityPackage`, `FlagDualityDescentPackage`,
+   `BraidedFlagDualityDescentPackage`)**:
+   - Packages `flagAtlasNegOne_acyclic`, `flagAtlasSymTwo`, `flagAtlasSymTwo_frame`,
+     `flagAtlasSymTwo_higher`, `untwistedComparisonOfUnitIso`,
+     `EquivariantQuotientMovie.twistedComparison`, `flagConeEquations`,
+     `isIso_relativeDualMate`, and `coneIsoRelativeDual` alongside `boundedDescend`,
+     `boundedDescendIso`, `boundedDescendSingleIso`, `boundedDescendBraided`, and
+     `boundedDescendIso_monoidal`.
+   - Proves cohomological shift intertwining and rotation-twist intertwining
+     `twistD ⋙ descend ≅ descend ⋙ derivedBidegShift 2 (-2)`, coherence between braided stalk
+     descent and localization descent, and identification of the flag-bundle comparison cone
+     with the relative dual of the rotation-twisted descended realization.
+3. **Derived induction unit roof (`DerivedInductionUnit`) & constructing
+   `BoundedHeartRealizationCompat` / `BoundedHeartDGInductionCompat`**:
+   - Constructs the localized bar-resolution unit roof `derivedInduceUnitFromRoof` from
+     `RightModule.barResolution`, `barResolutionAug_quasiIso`, and `induceRightUnitRoof`, and
+     verifies the localized right triangle identity directly from
+     `induceRight_triangle_restrict` and `induceRightCounitHom`.
+   - Builds `BoundedHeartRealizationCompat` and `BoundedHeartDGInductionCompat` from
+     `FlagDualityDescentPackage` (and `BraidedFlagDualityDescentPackage`) with direct wiring
+     into `AnnularHeartPackage.characterLiftsVanish_of_boundedHeart`,
+     `toVacuumSectionComparisonOfBoundedHeart`, and
+     `exists_comparison_assembled_of_boundedHeart` (plus their DG-induction counterparts).
+4. **End-to-end C9 `CharacterLiftsVanish 2` & `AnnularComparison` assembly
+   (`TannakianHeartBridge`, `TannakianDGInductionBridge`)**:
+   - Proves `pkg.toPlacement.CharacterLiftsVanish n` (for all `n ≠ 0`, in particular `n = 2`),
+     `Annular.VacuumSectionComparison pkg.defect`,
+     `∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A)`,
+     and the master assembled C9 theorem (Catalan ranks, `δ = 0` concentration, wire-jet and
+     Artin wire-jet detection, and curved one-port non-lifting obstructions) directly from
+     `PerfectHeartPackage` + `FlagDualityDescentPackage` over any `AnnularHeartPackage k`.
+-/
+
+noncomputable section
+
+set_option backward.isDefEq.respectTransparency false
+
+namespace ExoticS4
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open CategoryTheory.ObjectProperty CategoryTheory.Triangulated
+open CategoryTheory.MonoidalCategory CategoryTheory.BraidedCategory
+open DGCat Strict TensorProduct
+open scoped ZeroObject
+
+/-! ### Section 1: Perfect-Tower t-Structure → Finite-Length Heart Assembly -/
+
+namespace Annular
+
+section PerfectHeart
+
+universe u₁ v₁ u₂ v₂ u₃
+
+/-- Bundled perfect-tower t-structure and heart data on a triangulated idempotent-complete
+category `C` with simple-label family `S : ι → C` and abelian heart `H` (paper X, lines
+4202–4222). -/
+structure PerfectHeartPackage {C : Type u₁} [Category.{v₁} C] [Preadditive C] [HasZeroObject C]
+    [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    [IsTriangulated C] [IsIdempotentComplete C] {ι : Type u₃} (S : ι → C)
+    (H : Type u₂) [Category.{v₂} H] [Abelian H] where
+  /-- Negative Hom vanishing between proposed simple labels. -/
+  neg : ∀ a b (n : ℤ), n < 0 → ∀ f : S a ⟶ (S b)⟦n⟧, f = 0
+  /-- Degree-zero Schur orthogonality between proposed simple labels. -/
+  schur : ∀ a b (f : S a ⟶ S b), f ≠ 0 → IsIso f
+  /-- Every object of `C` is a retract of a finite tower of shifted labels. -/
+  gen : PerfectLabelGeneration S
+  /-- Perverse degree-zero cohomology functor landing in the abelian heart `H`. -/
+  perverseCoh : C ⥤ H
+  [perverseCohHomological : perverseCoh.IsHomological]
+  /-- Fully faithful additive inclusion of the heart `H` into `C`. -/
+  incl : H ⥤ C
+  [inclAdditive : incl.Additive]
+  [inclFull : incl.Full]
+  [inclFaithful : incl.Faithful]
+  /-- Label objects inside the abelian heart `H`. -/
+  label : ι → H
+  /-- Identification of the embedded heart labels with `S`. -/
+  labelIso : ∀ a, incl.obj (label a) ≅ S a
+  /-- Every label object in the heart is nonzero. -/
+  labelNonzero : ∀ a, ¬IsZero (label a)
+  /-- Perverse cohomology of each label is concentrated in degree zero. -/
+  concentrated : ∀ a (n : ℤ), n ≠ 0 → IsZero (perverseCoh.obj ((S a)⟦n⟧))
+  /-- Perverse degree-zero cohomology recovers every heart object up to isomorphism. -/
+  heartCounit : ∀ X : H, perverseCoh.obj (incl.obj X) ≅ X
+
+attribute [instance] PerfectHeartPackage.perverseCohHomological
+  PerfectHeartPackage.inclAdditive PerfectHeartPackage.inclFull
+  PerfectHeartPackage.inclFaithful
+
+namespace PerfectHeartPackage
+
+variable {C : Type u₁} [Category.{v₁} C] [Preadditive C] [HasZeroObject C]
+  [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+  [IsTriangulated C] [IsIdempotentComplete C] {ι : Type u₃} {S : ι → C}
+  {H : Type u₂} [Category.{v₂} H] [Abelian H]
+
+/-- Construct a `PerfectHeartPackage` from a classical triangulated generator `G` contained in
+the triangulated envelope of the labels `S`, discharging `PerfectLabelGeneration S` via
+`perfectGeneration_of_classical` (paper X, lines 3931–3933, 4214–4222). -/
+def ofClassicalGenerator (G : ObjectProperty C)
+    (hgen : G.IsClassicalTriangulatedGenerator)
+    (hsub : G ≤ (ObjectProperty.ofObj S).triangEnvelope)
+    (neg : ∀ a b (n : ℤ), n < 0 → ∀ f : S a ⟶ (S b)⟦n⟧, f = 0)
+    (schur : ∀ a b (f : S a ⟶ S b), f ≠ 0 → IsIso f)
+    (perverseCoh : C ⥤ H) [perverseCoh.IsHomological]
+    (incl : H ⥤ C) [incl.Additive] [incl.Full] [incl.Faithful]
+    (label : ι → H) (labelIso : ∀ a, incl.obj (label a) ≅ S a)
+    (labelNonzero : ∀ a, ¬IsZero (label a))
+    (concentrated : ∀ a (n : ℤ), n ≠ 0 → IsZero (perverseCoh.obj ((S a)⟦n⟧)))
+    (heartCounit : ∀ X : H, perverseCoh.obj (incl.obj X) ≅ X) :
+    PerfectHeartPackage S H where
+  neg := neg
+  schur := schur
+  gen := perfectGeneration_of_classical G hgen hsub
+  perverseCoh := perverseCoh
+  incl := incl
+  label := label
+  labelIso := labelIso
+  labelNonzero := labelNonzero
+  concentrated := concentrated
+  heartCounit := heartCounit
+
+variable (P : PerfectHeartPackage S H)
+
+/-- The bounded perverse t-structure on `C` constructed from the perfect label tower data
+(paper X, lines 4214–4220). -/
+def tStructure : TStructure C :=
+  perfectLabelTStructure S P.neg P.schur P.gen
+
+/-- Every object of `C` is bounded with respect to `P.tStructure` (paper X, lines 4219–4220). -/
+theorem bounded (X : C) : P.tStructure.bounded X :=
+  perfectLabelTStructure_bounded S P.neg P.schur P.gen X
+
+/-- The heart of `P.tStructure` is precisely the retract closure of finite degree-zero label
+extension towers (paper X, lines 4219–4220). -/
+theorem heart_eq :
+    P.tStructure.heart = ObjectProperty.retractClosure (LabelExtensions S (· = 0)) :=
+  perfectLabelTStructure_heart S P.neg P.schur P.gen
+
+/-- Every proposed label `S a` belongs to the heart of `P.tStructure`
+(paper X, lines 4202–4204). -/
+theorem label_mem_heart (a : ι) : P.tStructure.heart (S a) :=
+  perfectLabelTStructure_label S P.neg P.schur P.gen a
+
+/-- Every embedded heart label `P.incl.obj (P.label a)` belongs to `P.tStructure.heart`. -/
+theorem incl_label_mem_heart (a : ι) : P.tStructure.heart (P.incl.obj (P.label a)) :=
+  P.tStructure.heart.prop_of_iso (P.labelIso a).symm (P.label_mem_heart a)
+
+/-- Every object in the heart of `P.tStructure` is a retract of a finite degree-zero label
+extension tower (paper X, lines 4219–4220). -/
+theorem heart_retract_of_zeroExtensions {X : C} (hX : P.tStructure.heart X) :
+    ∃ Y, LabelExtensions S (· = 0) Y ∧ Nonempty (Retract X Y) := by
+  rw [P.heart_eq] at hX
+  obtain ⟨Y, hY, r⟩ := hX
+  exact ⟨Y, hY, r⟩
+
+/-- Schur orthogonality transfers from `S` in `C` to `P.label` in `H` via full faithfulness of
+`P.incl` (paper X, lines 4214–4220). -/
+theorem label_schur (a b : ι) (f : P.label a ⟶ P.label b) (hf : f ≠ 0) : IsIso f := by
+  let g : S a ⟶ S b := (P.labelIso a).inv ≫ P.incl.map f ≫ (P.labelIso b).hom
+  have hg : g ≠ 0 := by
+    intro h0
+    apply hf
+    have hmap : P.incl.map f = 0 := by
+      have h1 : (P.labelIso a).hom ≫ g ≫ (P.labelIso b).inv = 0 := by
+        rw [h0, zero_comp, comp_zero]
+      simpa [g, Category.assoc] using h1
+    exact P.incl.map_injective (hmap.trans (P.incl.map_zero _ _).symm)
+  have : IsIso g := P.schur a b g hg
+  have hfac : P.incl.map f = (P.labelIso a).hom ≫ g ≫ (P.labelIso b).inv := by
+    simp [g, Category.assoc]
+  have : IsIso (P.incl.map f) := hfac ▸ inferInstance
+  exact isIso_of_fully_faithful P.incl f
+
+/-- Perverse cohomology identifies each proposed label `S a` with the heart label `P.label a`
+(paper X, lines 4214–4220). -/
+def labelRealizes (a : ι) : P.label a ≅ P.perverseCoh.obj (S a) :=
+  (P.heartCounit (P.label a)).symm ≪≫ P.perverseCoh.mapIso (P.labelIso a)
+
+/-- Every heart object `X : H` is a retract of the perverse cohomology of a finite tower of
+shifted labels in `C` (paper X, lines 4214–4222). -/
+theorem heart_perfect_retract (X : H) :
+    ∃ (Y : C) (n : ℕ), (ShiftCell S (fun _ => True)).extensionProductIter n Y ∧
+      Nonempty (Retract X (P.perverseCoh.obj Y)) := by
+  obtain ⟨Y, n, hY, ⟨r⟩⟩ := P.gen (P.incl.obj X)
+  let e := P.heartCounit X
+  let rF := r.map P.perverseCoh
+  exact ⟨Y, n, hY, ⟨{
+    i := e.inv ≫ rF.i
+    r := rF.r ≫ e.hom
+    retract := by
+      rw [Category.assoc, ← Category.assoc rF.i rF.r e.hom, rF.retract, Category.id_comp,
+        e.inv_hom_id]
+  }⟩⟩
+
+/-- Every heart object admits an epimorphism from a finitely label-filtered object via
+`filteredCovers_of_shiftedLabels` / `filteredCovers_of_perfectTowers` (paper X, lines
+4214–4222). -/
+theorem hasFilteredCovers : HasFilteredCovers P.label :=
+  filteredCovers_of_shiftedLabels P.perverseCoh S P.concentrated P.labelRealizes P.neg P.schur
+    P.heart_perfect_retract
+
+/-- Direct three-cut tower verification using `filteredCovers_of_perfectTowers` explicitly on the
+negative, zero, and positive shift cells of `S` (paper X, lines 4214–4222). -/
+theorem hasFilteredCovers_of_perfectTowers_cut :
+    HasFilteredCovers P.label := by
+  let Pneg := ShiftCell S (· < 0)
+  let Zzero := ShiftCell S (· = 0)
+  let Rpos := ShiftCell S (0 < ·)
+  have atZero {p : ℤ → Prop} (hn : ∀ t, p t → t ≠ 0) {A} (h : ShiftCell S p A) :
+      IsZero (P.perverseCoh.obj A) :=
+    h.elim (P.perverseCoh.map_isZero ·) fun ⟨a, t, ht, e⟩ => e ▸ P.concentrated a t (hn t ht)
+  refine filteredCovers_of_perfectTowers (P := Pneg) (Z := Zzero) (R := Rpos) P.perverseCoh
+    (fun {_} hx => atZero (fun _ h => ne_of_lt h) hx)
+    (fun {_} hx => atZero (fun _ h => ne_of_gt h) hx) ?_ ?_ ?_ ?_ ?_ ?_
+  · rintro A (hz | ⟨a, t, ht, rfl⟩)
+    · exact P.perverseCoh.map_isZero ((shiftFunctor C (1 : ℤ)).map_isZero hz)
+    · exact (P.concentrated a (t + 1) (by change 0 < t at ht; omega)).of_iso
+        (P.perverseCoh.mapIso ((shiftFunctorAdd C t 1).app (S a)).symm)
+  · rintro A (hz | ⟨a, t, ht, rfl⟩) n hn
+    · exact P.perverseCoh.map_isZero ((shiftFunctor C n).map_isZero hz)
+    · subst t
+      exact (P.concentrated a n hn).of_iso
+        (P.perverseCoh.mapIso ((shiftFunctor C n).mapIso ((shiftFunctorZero C ℤ).app (S a))))
+  · rintro A (hz | ⟨a, t, ht, rfl⟩)
+    · exact Or.inl (P.perverseCoh.map_isZero hz)
+    · subst t
+      exact Or.inr ⟨a, ⟨P.labelRealizes a ≪≫
+        (P.perverseCoh.mapIso ((shiftFunctorZero C ℤ).app (S a))).symm⟩⟩
+  · rintro A B (h | h) hb e
+    · exact shiftCell_crossing P.neg P.schur (p := (· < 0)) (q := (0 < ·))
+        (fun _ _ => lt_trans) h hb e
+    · exact shiftCell_crossing P.neg P.schur (p := (· = 0)) (q := (0 < ·))
+        (fun _ _ eq ht => eq ▸ ht) h hb e
+  · intro A B ha hb e
+    exact shiftCell_crossing P.neg P.schur (p := (· < 0)) (q := (· = 0))
+      (fun _ _ ht eq => eq ▸ ht) ha hb e
+  · intro X
+    obtain ⟨Y, n, hY, r⟩ := P.heart_perfect_retract X
+    have incl : ShiftCell S (fun _ => True) ≤ (Pneg ⊔ Zzero) ⊔ Rpos := by
+      rintro _ (hz | ⟨a, t, _, rfl⟩)
+      · exact Or.inl (Or.inl (Or.inl hz))
+      · rcases lt_trichotomy t 0 with h | h | h
+        · exact Or.inl (Or.inl (Or.inr ⟨a, t, h, rfl⟩))
+        · exact Or.inl (Or.inr (Or.inr ⟨a, t, h, rfl⟩))
+        · exact Or.inr (Or.inr ⟨a, t, h, rfl⟩)
+    exact ⟨Y, n, monotone_extensionProductIter incl n Y hY, r⟩
+
+/-- Every proposed heart label `P.label a` is simple in `H` (paper X, lines 4214–4220). -/
+theorem simple_label (a : ι) : Simple (P.label a) :=
+  simple_label_of_covers P.hasFilteredCovers P.labelNonzero P.label_schur a
+
+/-- Every simple object of `H` is isomorphic to one of the labels `P.label a`
+(paper X, lines 4202–4204). -/
+theorem simple_iso_label (X : H) [Simple X] : ∃ a, Nonempty (X ≅ P.label a) :=
+  simple_covered_of_covers P.hasFilteredCovers P.labelNonzero P.label_schur X
+
+/-- Every object of the abelian heart `H` admits a finite simple-label filtration
+(paper X, lines 4214–4222). -/
+theorem labelFiltration (X : H) : LabelFiltration P.label X :=
+  labelFiltration_of_covers P.hasFilteredCovers P.labelNonzero P.label_schur X
+
+/-- Transporting a finite simple-label filtration along an isomorphism in `H`
+(`LabelFiltration.of_iso`). -/
+theorem labelFiltration_of_iso {X Y : H} (e : X ≅ Y) : LabelFiltration P.label Y :=
+  (P.labelFiltration X).of_iso e
+
+/-- Any epimorphic quotient of a heart object carries a finite simple-label filtration
+(`LabelFiltration.of_epi`). -/
+theorem labelFiltration_of_epi {Y X : H} (f : Y ⟶ X) [Epi f] : LabelFiltration P.label X :=
+  (P.labelFiltration Y).of_epi P.simple_label f
+
+/-- Induction principle on `H` along finite simple-label filtrations: any property holding on
+zero objects and all labels `P.label a` and closed under short exact sequences holds on every
+object of `H`. -/
+theorem prop_of_labelFiltration (Q : ObjectProperty H)
+    (hZero : ∀ {X}, IsZero X → Q X)
+    (hLabel : ∀ a, Q (P.label a))
+    (hExt : ∀ (s : ShortComplex H), s.ShortExact → Q s.X₁ → Q s.X₃ → Q s.X₂) (X : H) :
+    Q X := by
+  have h := P.labelFiltration X
+  induction h with
+  | zero hz => exact hZero hz
+  | step a i p w he _ ih => exact hExt (ShortComplex.mk i p w) he (hLabel a) ih
+
+/-- In the bounded derived category `D^b(H)`, every degree-zero stalk lies in the triangulated
+envelope generated by the label stalks (paper X, lines 4214–4222, 4320–4327). -/
+theorem singleZero_mem_triangEnvelope [HasDerivedCategory H] [Nonempty ι] (X : H) :
+    (ObjectProperty.ofObj (fun a => (TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj
+      (P.label a))).triangEnvelope
+        ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj X) := by
+  let L₀ : ObjectProperty (DerivedCategory.Bounded H) :=
+    ObjectProperty.ofObj (fun a => (TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj
+      (P.label a))
+  have : L₀.Nonempty := ⟨_, ObjectProperty.ofObj_apply _ (Classical.arbitrary ι)⟩
+  have h := P.labelFiltration X
+  induction h with
+  | zero hz =>
+    exact L₀.triangEnvelope.prop_of_isZero
+      ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).map_isZero hz)
+  | step a i p w he _ ih =>
+    have htri : he.boundedSingleTriangle ∈ distTriang (DerivedCategory.Bounded H) :=
+      he.boundedSingleTriangle_distinguished
+    have h₁ : L₀.triangEnvelope he.boundedSingleTriangle.obj₁ :=
+      L₀.le_triangEnvelope _ (ObjectProperty.ofObj_apply _ a)
+    exact L₀.triangEnvelope.ext_of_isTriangulatedClosed₂
+      he.boundedSingleTriangle htri h₁ ih
+
+/-- In `D^b(H)`, every stalk `(singleFunctor H n).obj X` in any integer degree `n` lies in the
+triangulated envelope of the degree-zero label stalks (paper X, lines 4320–4327). -/
+theorem single_mem_triangEnvelope [HasDerivedCategory H] [Nonempty ι] (n : ℤ) (X : H) :
+    (ObjectProperty.ofObj (fun a => (TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj
+      (P.label a))).triangEnvelope
+        ((TauCeti.DerivedCategory.Bounded.singleFunctor H n).obj X) := by
+  let L₀ : ObjectProperty (DerivedCategory.Bounded H) :=
+    ObjectProperty.ofObj (fun a => (TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj
+      (P.label a))
+  have : L₀.Nonempty := ⟨_, ObjectProperty.ofObj_apply _ (Classical.arbitrary ι)⟩
+  have h0 : L₀.triangEnvelope ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj X) :=
+    P.singleZero_mem_triangEnvelope X
+  have hshift : L₀.triangEnvelope
+      (((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj X)⟦(-n)⟧) :=
+    (ObjectProperty.IsStableUnderShift.isStableUnderShiftBy (P := L₀.triangEnvelope) (-n)).le_shift
+      _ h0
+  let e : ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj X)⟦(-n)⟧ ≅
+      (TauCeti.DerivedCategory.Bounded.singleFunctor H n).obj X :=
+    ((TauCeti.DerivedCategory.Bounded.singleFunctors H).shiftIso (-n) n 0 (by omega)).app X
+  exact L₀.triangEnvelope.prop_of_iso e hshift
+
+/-- Any homological fiber functor `Fcut : C ⥤ ModuleCat k` concentrated in degree zero on the
+labels `S` with nonzero finite-dimensional label fibers restricts along `P.incl` to an exact,
+faithful, finite-dimensional fiber functor on the entire abelian heart `H`
+(paper X, lines 4294–4302). -/
+theorem exact_faithful_finite_fiber {k : Type} [Field k]
+    (Fcut : C ⥤ ModuleCat k) [Fcut.IsHomological]
+    (triangles : HeartExactTriangles P.incl)
+    (cells : ∀ a, FiberInDegreeZero Fcut (S a))
+    (nz : ∀ a, ¬IsZero (Fcut.obj (S a)))
+    (fin : ∀ a, Module.Finite k (Fcut.obj (S a))) :
+    (∀ (s : ShortComplex H), s.ShortExact → (s.map (P.incl ⋙ Fcut)).ShortExact) ∧
+      (P.incl ⋙ Fcut).Faithful ∧
+      ∀ X : H, Module.Finite k ((P.incl ⋙ Fcut).obj X) := by
+  have cellsH : ∀ a, FiberInDegreeZero Fcut (P.incl.obj (P.label a)) := fun a n hn =>
+    (cells a n hn).of_iso (Fcut.mapIso ((shiftFunctor C n).mapIso (P.labelIso a)))
+  have exactF : ∀ (s : ShortComplex H), s.ShortExact → (s.map (P.incl ⋙ Fcut)).ShortExact :=
+    shortExact_of_label_cut P.incl Fcut triangles cellsH P.labelFiltration
+  have nzH : ∀ a, ¬IsZero ((P.incl ⋙ Fcut).obj (P.label a)) := fun a h =>
+    nz a (h.of_iso (Fcut.mapIso (P.labelIso a)).symm)
+  have finH : ∀ a, Module.Finite k ((P.incl ⋙ Fcut).obj (P.label a)) := fun a =>
+    have := fin a
+    Module.Finite.equiv (Fcut.mapIso (P.labelIso a)).symm.toLinearEquiv
+  exact ⟨exactF,
+    faithful_of_label_fibers (P.incl ⋙ Fcut) exactF P.hasFilteredCovers P.simple_label nzH,
+    fun X => finite_of_label_fibers (P.incl ⋙ Fcut) exactF finH (P.labelFiltration X)⟩
+
+/-- When the label index is `ShiftedPureLabel` and `I : H ⥤ D.DerivedRightModules` realizes
+each heart label `P.label s` as `s.module pure`, `P` directly supplies
+`HeartLabelPresentation I pure` (paper X, lines 4202–4222). -/
+theorem heartLabelPresentation {k : Type} [Field k] {D : DGCat k}
+    {S : ShiftedPureLabel → C} (P : PerfectHeartPackage S H)
+    (I : H ⥤ D.DerivedRightModules) (pure : ℕ × ℤ → D.Obj)
+    (hI : ∀ s : ShiftedPureLabel, I.obj (P.label s) ≅ s.module pure)
+    (hIsoLabel : ∀ s : ShiftedPureLabel,
+      chosenHeartLabel I pure (fun t => ⟨P.label t, ⟨hI t⟩⟩) s ≅ P.label s) :
+    HeartLabelPresentation I pure where
+  membership := fun s => ⟨P.label s, ⟨hI s⟩⟩
+  covers := fun X => by
+    obtain ⟨Y, hY, f, hf⟩ := P.hasFilteredCovers X
+    let L' := chosenHeartLabel I pure (fun t => ⟨P.label t, ⟨hI t⟩⟩)
+    have htrans : ∀ {Z : H}, LabelFiltration P.label Z → LabelFiltration L' Z := by
+      intro Z hZ
+      induction hZ with
+      | zero hz => exact .zero hz
+      | step a i p w he _ ih =>
+        refine .step a ((hIsoLabel a).hom ≫ i) p (by simp [w]) ?_ ih
+        exact ShortComplex.shortExact_of_iso
+          (ShortComplex.isoMk (S₁ := ShortComplex.mk i p w) (hIsoLabel a).symm
+            (Iso.refl _) (Iso.refl _) (by simp) (by simp)) he
+    exact ⟨Y, htrans hY, f, hf⟩
+  nonzero := fun a h => P.labelNonzero a (h.of_iso (hIsoLabel a).symm)
+  schur := fun a b f hf => by
+    let g : P.label a ⟶ P.label b := (hIsoLabel a).inv ≫ f ≫ (hIsoLabel b).hom
+    have hg : g ≠ 0 := by
+      intro h0
+      apply hf
+      have h1 : (hIsoLabel a).hom ≫ g ≫ (hIsoLabel b).inv = 0 := by
+        rw [h0, zero_comp, comp_zero]
+      simpa [g, Category.assoc] using h1
+    have : IsIso g := P.label_schur a b g hg
+    have hfac : f = (hIsoLabel a).hom ≫ g ≫ (hIsoLabel b).inv := by
+      simp [g, Category.assoc]
+    exact hfac ▸ inferInstance
+
+end PerfectHeartPackage
+
+end PerfectHeart
+
+/-! ### Section 2: Equivariant Flag-Bundle Duality → Braided/Monoidal Bounded Descent -/
+
+section FlagDualityAndDescent
+
+open AlgebraicGeometry Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules
+open TauCeti.SymmetricAlgebra
+
+universe u
+
+/-- Cohomology package on the rank-two projective flag atlas `ℙ(V)` over a commutative ring `R`,
+bundling `flagAtlasNegOne_acyclic`, `flagAtlasSymTwo`, `flagAtlasSymTwo_frame`,
+`flagAtlasSymTwo_higher`, `flagAtlasScalars`, `flagAtlasQuotient`, and `flagAtlasQuotient_frame`
+(paper X, lines 4673–4725). -/
+structure FlagAtlasCohomologyPackage (R V : Type u) [CommRing R] [AddCommGroup V] [Module R V]
+    where
+  /-- `O(-1)` is acyclic in every cohomological degree on the rank-two flag atlas. -/
+  negOneAcyclic : ∀ i : ℕ,
+    Subsingleton (Cohomology (Proj.twistingSheaf (homogeneousSubmodule R V) (-1)) i)
+  /-- Scalar pushforward `H⁰(O) ≃ R`. -/
+  scalars : Cohomology (Proj.twistingSheaf (homogeneousSubmodule R V) 0) 0 ≃ₗ[R] R
+  /-- Universal quotient sections `H⁰(O(1)) ≃ V`. -/
+  quotient : Cohomology (Proj.twistingSheaf (homogeneousSubmodule R V) 1) 0 ≃ₗ[R] V
+  /-- Degree-two global sections `H⁰(O(2)) ≃ Sym² V`. -/
+  symTwo : Cohomology (Proj.twistingSheaf (homogeneousSubmodule R V) 2) 0 ≃ₗ[R]
+    homogeneousSubmodule R V 2
+  /-- Higher direct images of `O(2)` vanish in all positive degrees. -/
+  symTwoHigher : ∀ i : ℕ,
+    Subsingleton (Cohomology (Proj.twistingSheaf (homogeneousSubmodule R V) 2) (i + 1))
+
+/-- Construct `FlagAtlasCohomologyPackage R V` from any rank-two frame `b : Module.Basis (Fin 2)
+R V`, verifying frame-independence of `quotient` and `symTwo` (paper X, lines 4681–4725). -/
+def FlagAtlasCohomologyPackage.ofBasis {R V : Type u} [CommRing R] [AddCommGroup V] [Module R V]
+    (b : Module.Basis (Fin 2) R V) : FlagAtlasCohomologyPackage R V where
+  negOneAcyclic := flagAtlasNegOne_acyclic b
+  scalars := flagAtlasScalars b
+  quotient := flagAtlasQuotient b
+  symTwo := flagAtlasSymTwo b
+  symTwoHigher := flagAtlasSymTwo_higher b
+
+/-- The `H⁰(O(2)) ≃ Sym² V` identification of `FlagAtlasCohomologyPackage.ofBasis` is independent
+of the choice of rank-two frame (paper X, lines 4723–4725). -/
+theorem FlagAtlasCohomologyPackage.symTwo_frame_independent {R V : Type u} [CommRing R]
+    [AddCommGroup V] [Module R V] (b b' : Module.Basis (Fin 2) R V) :
+    (FlagAtlasCohomologyPackage.ofBasis b).symTwo =
+      (FlagAtlasCohomologyPackage.ofBasis b').symTwo :=
+  flagAtlasSymTwo_frame b b'
+
+/-- The `H⁰(O(1)) ≃ V` identification of `FlagAtlasCohomologyPackage.ofBasis` is independent of
+the choice of rank-two frame (paper X, lines 4681–4685, 4705–4708). -/
+theorem FlagAtlasCohomologyPackage.quotient_frame_independent {R V : Type u} [CommRing R]
+    [AddCommGroup V] [Module R V] (b b' : Module.Basis (Fin 2) R V) :
+    (FlagAtlasCohomologyPackage.ofBasis b).quotient =
+      (FlagAtlasCohomologyPackage.ofBasis b').quotient :=
+  flagAtlasQuotient_frame b b'
+
+section EquivariantFlagDuality
+
+/-- Bundled equivariant left realization square and projective-line relative duality data
+computing the comparison cone `T.obj₃ ≅ pShriek.obj shifted` (paper X, lines 4673–4717). -/
+structure EquivariantFlagDualityPackage {B F P R : Type*} [Category* B] [Category* F]
+    [Category* P] [Category* R]
+    [Preadditive B] [HasZeroObject B] [HasShift B ℤ]
+    [∀ n : ℤ, (shiftFunctor B n).Additive] [Pretriangulated B]
+    [Preadditive F] [HasZeroObject F] [HasShift F ℤ]
+    [∀ n : ℤ, (shiftFunctor F n).Additive] [Pretriangulated F] where
+  /-- Pullback along the rank-two flag bundle `p : BI^g → BΠ`. -/
+  pull : B ⥤ F
+  /-- Pushforward along the rank-two flag bundle. -/
+  push : F ⥤ B
+  [pushCommShift : push.CommShift ℤ]
+  [pushTriangulated : push.IsTriangulated]
+  /-- Pullback–pushforward adjunction `p^* ⊣ Rp_*`. -/
+  p : pull ⊣ push
+  /-- Parallel realization functor. -/
+  parallel : B ⥤ P
+  /-- Parallel right adjoint (coefficient functor). -/
+  coeff : P ⥤ B
+  /-- Parallel realization adjunction. -/
+  a : parallel ⊣ coeff
+  /-- Radial realization functor on the flag bundle. -/
+  radial : F ⥤ R
+  /-- Radial right adjoint landing on the flag bundle. -/
+  flag : R ⥤ F
+  /-- Radial realization adjunction. -/
+  r : radial ⊣ flag
+  /-- Placement functor from parallel to radial categories. -/
+  place : P ⥤ R
+  /-- Closing functor from radial to parallel categories. -/
+  close : R ⥤ P
+  /-- Placement–closing adjunction. -/
+  j : place ⊣ close
+  /-- Equivariant left realization square `p^* ⋙ radial ≅ parallel ⋙ place`. -/
+  square : pull ⋙ radial ≅ parallel ⋙ place
+  /-- Relative dualizing right adjoint `p^!` on the flag bundle. -/
+  pShriek : B ⥤ F
+  /-- Relative duality adjunction `Rp_* ⊣ p^!`. -/
+  duality : push ⊣ pShriek
+  /-- Line-bundle twist endofunctor on the flag bundle. -/
+  twist : F ⥤ F
+  [twistCommShift : twist.CommShift ℤ]
+  [twistTriangulated : twist.IsTriangulated]
+  /-- Vacuum object in `P`. -/
+  one : P
+  /-- Wire object in `P`. -/
+  wire : P
+  /-- Crossing quotient target in `R`. -/
+  L : R
+  /-- Geometric crossing quotient morphism `place(wire) → L`. -/
+  q : place.obj wire ⟶ L
+  [qMateIso : IsIso (j.homEquiv _ _ q)]
+  /-- Distinguished cone triangle for `restrictionComparison : p^* D → D_T`. -/
+  T : Triangle F
+  /-- Proof that `T` is distinguished in `F`. -/
+  hT : T ∈ distTriang F
+  /-- Source identification `T.obj₁ = p^* (coeff one)`. -/
+  hsrc : T.obj₁ = pull.obj (coeff.obj one)
+  /-- Target identification `T.obj₂ = flag (place one)`. -/
+  htgt : T.obj₂ = flag.obj (place.obj one)
+  /-- First morphism identification with `restrictionComparison`. -/
+  hmor : T.mor₁ = eqToHom hsrc ≫ restrictionComparison a r square one ≫ eqToHom htgt.symm
+  /-- Unit projection formula `D ≅ Rp_* p^* D`. -/
+  [unitIso : IsIso (p.unit.app (coeff.obj one))]
+  /-- Equivariant universal-quotient = crossing-quotient movie square. -/
+  movie : EquivariantQuotientMovie p a r square twist one wire q
+  /-- Plain summand of the split birth delooping. -/
+  plain : B
+  /-- Shifted summand of the split birth delooping (`D⟨2, 2⟩`). -/
+  shifted : B
+  [hasBiprod : HasBinaryBiproduct plain shifted]
+  /-- Split birth delooping isomorphism `coeff(j.unit one) ≅ biprod.inl`. -/
+  deloop : Arrow.mk (coeff.map (j.unit.app one)) ≅
+    Arrow.mk (biprod.inl : plain ⟶ plain ⊞ shifted)
+  /-- Relative duality trace isomorphism on `shifted`. -/
+  [counitIso : IsIso (duality.counit.app shifted)]
+  /-- Vanishing of `Rp_*(twist(p^! shifted))`, reflecting `RΓ(ℙ¹, O(-1)) = 0`. -/
+  hS : IsZero (push.obj (twist.obj (pShriek.obj shifted)))
+  /-- Flag-bundle generation by `O` and `L`. -/
+  generates : ∀ Z : F, IsZero (push.obj Z) → IsZero (push.obj (twist.obj Z)) → IsZero Z
+
+attribute [instance] EquivariantFlagDualityPackage.pushCommShift
+  EquivariantFlagDualityPackage.pushTriangulated
+  EquivariantFlagDualityPackage.twistCommShift
+  EquivariantFlagDualityPackage.twistTriangulated
+  EquivariantFlagDualityPackage.qMateIso
+  EquivariantFlagDualityPackage.unitIso
+  EquivariantFlagDualityPackage.hasBiprod
+  EquivariantFlagDualityPackage.counitIso
+
+namespace EquivariantFlagDualityPackage
+
+variable {B F P R : Type*} [Category* B] [Category* F] [Category* P] [Category* R]
+  [Preadditive B] [HasZeroObject B] [HasShift B ℤ]
+  [∀ n : ℤ, (shiftFunctor B n).Additive] [Pretriangulated B]
+  [Preadditive F] [HasZeroObject F] [HasShift F ℤ]
+  [∀ n : ℤ, (shiftFunctor F n).Additive] [Pretriangulated F]
+  (E : EquivariantFlagDualityPackage (B := B) (F := F) (P := P) (R := R))
+
+/-- The untwisted `FlagMorphismComparison` supplied by `untwistedComparisonOfUnitIso`
+(paper X, lines 4703–4705). -/
+def untwistedComparison :
+    FlagMorphismComparison E.p E.a E.r E.square (𝟙 (E.place.obj E.one))
+      (restrictionComparison E.a E.r E.square E.one) :=
+  untwistedComparisonOfUnitIso E.p E.a E.r E.square E.one
+
+/-- The twisted `FlagMorphismComparison` supplied by `EquivariantQuotientMovie.twistedComparison`
+(paper X, lines 4705–4708). -/
+def twistedComparison :
+    FlagMorphismComparison E.p E.a E.r E.square E.q
+      (E.twist.map (restrictionComparison E.a E.r E.square E.one)) :=
+  E.movie.twistedComparison
+
+/-- Both direct-image equations of (7.3) (`Rp_* C ≅ shifted` and `Rp_*(C ⊗ L) = 0`) obtained from
+`flagConeEquations` (paper X, lines 4675–4708). -/
+theorem coneEquations :
+    Nonempty (E.push.obj E.T.obj₃ ≅ E.shifted) ∧ IsZero (E.push.obj (E.twist.obj E.T.obj₃)) :=
+  flagConeEquations E.p E.a E.r E.j E.square E.T E.hT E.twist E.one E.wire E.q
+    E.hsrc E.htgt E.hmor E.movie E.plain E.shifted E.deloop
+
+/-- Chosen pushforward isomorphism `Rp_* T.obj₃ ≅ shifted` extracted from (7.3). -/
+def conePushIso : E.push.obj E.T.obj₃ ≅ E.shifted :=
+  Classical.choice E.coneEquations.1
+
+/-- Vanishing of the twisted pushforward `Rp_*(twist(T.obj₃)) = 0` from (7.3). -/
+theorem coneTwistPush_isZero : IsZero (E.push.obj (E.twist.obj E.T.obj₃)) :=
+  E.coneEquations.2
+
+/-- The relative duality mate `T.obj₃ ⟶ pShriek.obj shifted` of `conePushIso` is an isomorphism
+via `isIso_relativeDualMate` (paper X, lines 4709–4717). -/
+theorem relativeDualMate_isIso :
+    IsIso (E.duality.homEquiv E.T.obj₃ E.shifted E.conePushIso.hom) :=
+  isIso_relativeDualMate E.duality E.twist E.conePushIso E.coneTwistPush_isZero E.hS E.generates
+
+/-- Existence of the flag-bundle relative duality isomorphism `T.obj₃ ≅ pShriek.obj shifted` via
+`coneIsoRelativeDual` (paper X, lines 4675–4717). -/
+theorem coneIsoRelativeDual : Nonempty (E.T.obj₃ ≅ E.pShriek.obj E.shifted) :=
+  ExoticS4.Annular.coneIsoRelativeDual E.p E.a E.r E.j E.square E.T E.hT E.twist E.duality
+    E.one E.wire E.q E.hsrc E.htgt E.hmor E.movie E.plain E.shifted E.deloop E.hS E.generates
+
+/-- Explicit isomorphism `T.obj₃ ≅ pShriek.obj shifted` given by the relative duality mate. -/
+def coneRelativeDualIso : E.T.obj₃ ≅ E.pShriek.obj E.shifted :=
+  haveI : IsIso (E.duality.homEquiv E.T.obj₃ E.shifted E.conePushIso.hom) :=
+    E.relativeDualMate_isIso
+  asIso (E.duality.homEquiv E.T.obj₃ E.shifted E.conePushIso.hom)
+
+end EquivariantFlagDualityPackage
+
+end EquivariantFlagDuality
+
+section BoundedDescentPackage
+
+variable {k : Type} [Field k]
+
+/-- Bounded heart realization descent package into `C.DerivedRightModules`, combining a finite
+triangulated realization `G : K^b(H) ⥤ C.DerivedRightModules` killing bounded acyclics with a
+descended rotation-twist endofunctor intertwining with `C.derivedBidegShift 2 (-2)`
+(paper X, lines 4316–4329, 4673–4717). -/
+structure FlagDualityDescentPackage (C : DGCat k) (H : Type*) [Category* H] [Abelian H]
+    [HasDerivedCategory H]
+    [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+    [Pretriangulated C.DerivedRightModules] where
+  /-- Finite triangulated realization on the bounded homotopy category `K^b(H)`. -/
+  G : TauCeti.HomotopyCategory.Bounded H ⥤ C.DerivedRightModules
+  [commShiftG : G.CommShift ℤ]
+  [triangulatedG : G.IsTriangulated]
+  /-- Vanishing of `G` on bounded acyclic complexes. -/
+  kill : ∀ K, TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H K → IsZero (G.obj K)
+  /-- Homotopy-level rotation-twist endofunctor on `K^b(H)`. -/
+  twistK : TauCeti.HomotopyCategory.Bounded H ⥤ TauCeti.HomotopyCategory.Bounded H
+  /-- Derived rotation-twist endofunctor on `D^b(H)`. -/
+  twistD : DerivedCategory.Bounded H ⥤ DerivedCategory.Bounded H
+  /-- Descent compatibility of `twistD` from `twistK` along `Qh H`. -/
+  twistDescend : TauCeti.DerivedCategory.Bounded.Qh H ⋙ twistD ≅
+    twistK ⋙ TauCeti.DerivedCategory.Bounded.Qh H
+  /-- Homotopy-level intertwining of `twistK` with `C.derivedBidegShift 2 (-2)`. -/
+  twistHomotopy : twistK ⋙ G ≅ G ⋙ C.derivedBidegShift 2 (-2)
+
+attribute [instance] FlagDualityDescentPackage.commShiftG
+  FlagDualityDescentPackage.triangulatedG
+
+namespace FlagDualityDescentPackage
+
+variable {C : DGCat k} {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+  [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+  [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+  [Pretriangulated C.DerivedRightModules]
+
+/-- Construct `FlagDualityDescentPackage` when vanishing on all bounded acyclics is discharged
+from a generating family `tests` via `HeartRealization.killAcyclic_of_triangEnvelope`
+(paper X, lines 4320–4324). -/
+def ofTriangEnvelopeTests
+    (G : TauCeti.HomotopyCategory.Bounded H ⥤ C.DerivedRightModules)
+    [G.CommShift ℤ] [G.IsTriangulated]
+    (tests : ObjectProperty (TauCeti.HomotopyCategory.Bounded H))
+    (hgen : ∀ K, TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H K →
+      tests.triangEnvelope K)
+    (killTests : ∀ K, tests K → IsZero (G.obj K))
+    (twistK : TauCeti.HomotopyCategory.Bounded H ⥤ TauCeti.HomotopyCategory.Bounded H)
+    (twistD : DerivedCategory.Bounded H ⥤ DerivedCategory.Bounded H)
+    (twistDescend : TauCeti.DerivedCategory.Bounded.Qh H ⋙ twistD ≅
+      twistK ⋙ TauCeti.DerivedCategory.Bounded.Qh H)
+    (twistHomotopy : twistK ⋙ G ≅ G ⋙ C.derivedBidegShift 2 (-2)) :
+    FlagDualityDescentPackage C H where
+  G := G
+  kill := HeartRealization.killAcyclic_of_triangEnvelope G tests hgen killTests
+  twistK := twistK
+  twistD := twistD
+  twistDescend := twistDescend
+  twistHomotopy := twistHomotopy
+
+variable (FD : FlagDualityDescentPackage C H)
+
+/-- The descended bounded derived realization `D^b(H) ⥤ C.DerivedRightModules`
+(`HeartRealization.boundedDescend`, paper X, lines 4320–4327). -/
+def descend : DerivedCategory.Bounded H ⥤ C.DerivedRightModules :=
+  HeartRealization.boundedDescend FD.G FD.kill
+
+/-- Comparison isomorphism `Qh H ⋙ FD.descend ≅ FD.G` (`HeartRealization.boundedDescendIso`). -/
+def descendIso : TauCeti.DerivedCategory.Bounded.Qh H ⋙ FD.descend ≅ FD.G :=
+  HeartRealization.boundedDescendIso FD.G FD.kill
+
+/-- Identification of `FD.descend` on degree-`n` stalks with `FD.G` on homotopy stalks
+(`HeartRealization.boundedDescendSingleIso`, paper X, lines 4323–4327). -/
+def descendSingleIso (n : ℤ) :
+    TauCeti.DerivedCategory.Bounded.singleFunctor H n ⋙ FD.descend ≅
+      TauCeti.HomotopyCategory.Bounded.singleFunctor H n ⋙ FD.G :=
+  HeartRealization.boundedDescendSingleIso FD.G FD.kill n
+
+/-- Cohomological shift intertwining: `shiftFunctor (D^b H) n ⋙ FD.descend ≅ FD.descend ⋙
+C.derivedBidegShift n 0` (paper X, lines 4325–4329). -/
+def descendShiftIso (n : ℤ) :
+    shiftFunctor (DerivedCategory.Bounded H) n ⋙ FD.descend ≅
+      FD.descend ⋙ C.derivedBidegShift n 0 :=
+  HeartRealization.boundedDescendShiftIso FD.G FD.kill n
+
+/-- Rotation-twist intertwining on `D^b(H)`: `FD.twistD ⋙ FD.descend ≅ FD.descend ⋙
+C.derivedBidegShift 2 (-2)` (paper X, lines 4320–4329). -/
+def descendTwistIso :
+    FD.twistD ⋙ FD.descend ≅ FD.descend ⋙ C.derivedBidegShift 2 (-2) :=
+  HeartRealization.boundedDescendBidegShiftIso FD.G FD.kill FD.twistK FD.twistD
+    FD.twistDescend 2 (-2) FD.twistHomotopy
+
+/-- Explicit formula for `FD.descendTwistIso` on objects in the image of `Qh H`. -/
+theorem descendTwistIso_hom_app (X : TauCeti.HomotopyCategory.Bounded H) :
+    FD.descendTwistIso.hom.app ((TauCeti.DerivedCategory.Bounded.Qh H).obj X) =
+      FD.descend.map (FD.twistDescend.hom.app X) ≫
+        FD.descendIso.hom.app (FD.twistK.obj X) ≫
+        FD.twistHomotopy.hom.app X ≫
+        (C.derivedBidegShift 2 (-2)).map (FD.descendIso.inv.app X) :=
+  HeartRealization.boundedDescendIntertwineIso_hom_app FD.G FD.kill FD.twistK FD.twistD
+    FD.twistDescend (C.derivedBidegShift 2 (-2)) FD.twistHomotopy X
+
+/-- Uniqueness of the descended rotation-twist intertwining isomorphism. -/
+theorem descendTwistIso_unique
+    (β : FD.twistD ⋙ FD.descend ≅ FD.descend ⋙ C.derivedBidegShift 2 (-2))
+    (hβ : ∀ X : TauCeti.HomotopyCategory.Bounded H,
+      β.hom.app ((TauCeti.DerivedCategory.Bounded.Qh H).obj X) =
+        FD.descend.map (FD.twistDescend.hom.app X) ≫
+          FD.descendIso.hom.app (FD.twistK.obj X) ≫
+          FD.twistHomotopy.hom.app X ≫
+          (C.derivedBidegShift 2 (-2)).map (FD.descendIso.inv.app X)) :
+    β = FD.descendTwistIso :=
+  HeartRealization.boundedDescendIntertwineIso_unique FD.G FD.kill FD.twistK FD.twistD
+    FD.twistDescend (C.derivedBidegShift 2 (-2)) FD.twistHomotopy β hβ
+
+/-- Coupling equivariant flag-bundle duality with bounded descent: when the shifted summand of
+the flag comparison cone is `(C.derivedBidegShift 2 (-2)).obj (FD.descend.obj X)`, the cone
+pushforward is canonically isomorphic to `FD.descend.obj (FD.twistD.obj X)`
+(paper X, lines 4325–4329, 4675–4717). -/
+def conePushIsoDescendTwist {F P R : Type*} [Category* F] [Category* P] [Category* R]
+    [Preadditive F] [HasZeroObject F] [HasShift F ℤ]
+    [∀ n : ℤ, (shiftFunctor F n).Additive] [Pretriangulated F]
+    (E : EquivariantFlagDualityPackage (B := C.DerivedRightModules) (F := F) (P := P) (R := R))
+    (X : DerivedCategory.Bounded H)
+    (hShifted : E.shifted ≅ (C.derivedBidegShift 2 (-2)).obj (FD.descend.obj X)) :
+    E.push.obj E.T.obj₃ ≅ FD.descend.obj (FD.twistD.obj X) :=
+  E.conePushIso ≪≫ hShifted ≪≫ (FD.descendTwistIso.app X).symm
+
+/-- Coupling equivariant flag-bundle relative duality with bounded descent: the comparison cone
+`E.T.obj₃` is isomorphic to `E.pShriek.obj (FD.descend.obj (FD.twistD.obj X))`
+(paper X, lines 4675–4717). -/
+def coneRelativeDualIsoDescendTwist {F P R : Type*} [Category* F] [Category* P] [Category* R]
+    [Preadditive F] [HasZeroObject F] [HasShift F ℤ]
+    [∀ n : ℤ, (shiftFunctor F n).Additive] [Pretriangulated F]
+    (E : EquivariantFlagDualityPackage (B := C.DerivedRightModules) (F := F) (P := P) (R := R))
+    (X : DerivedCategory.Bounded H)
+    (hShifted : E.shifted ≅ (C.derivedBidegShift 2 (-2)).obj (FD.descend.obj X)) :
+    E.T.obj₃ ≅ E.pShriek.obj (FD.descend.obj (FD.twistD.obj X)) :=
+  E.coneRelativeDualIso ≪≫ E.pShriek.mapIso (hShifted ≪≫ (FD.descendTwistIso.app X).symm)
+
+end FlagDualityDescentPackage
+
+/-- Braided/monoidal stalk specialization of `FlagDualityDescentPackage`: a braided finite
+realization `G : K^b(H) ⥤ C.DerivedRightModules` whose degree-zero stalk image at `L_H : H`
+acts by `C.derivedBidegShift 2 (-2)` under left tensoring descends to a braided monoidal
+functor on `D^b(H)` with coherent stalk-twist intertwining (paper X, lines 4323–4329). -/
+structure BraidedFlagDualityDescentPackage (C : DGCat k) (H : Type*) [Category* H] [Abelian H]
+    [HasDerivedCategory H]
+    [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+    [Pretriangulated C.DerivedRightModules]
+    [MonoidalCategory (TauCeti.HomotopyCategory.Bounded H)]
+    [BraidedCategory (TauCeti.HomotopyCategory.Bounded H)]
+    [MonoidalCategory (DerivedCategory.Bounded H)]
+    [BraidedCategory (DerivedCategory.Bounded H)]
+    [MonoidalCategory C.DerivedRightModules]
+    [BraidedCategory C.DerivedRightModules]
+    [Functor.Braided (TauCeti.DerivedCategory.Bounded.Qh H)] where
+  /-- Braided finite triangulated realization on `K^b(H)`. -/
+  G : TauCeti.HomotopyCategory.Bounded H ⥤ C.DerivedRightModules
+  [commShiftG : G.CommShift ℤ]
+  [triangulatedG : G.IsTriangulated]
+  [braidedG : G.Braided]
+  /-- Vanishing of `G` on bounded acyclic complexes. -/
+  kill : ∀ K, TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H K → IsZero (G.obj K)
+  /-- Heart object generating the weight-`1` rotation twist under left tensoring. -/
+  twistLine : H
+  /-- Left tensoring with the realized degree-zero stalk of `twistLine` acts as
+  `C.derivedBidegShift 2 (-2)`. -/
+  stalkShift :
+    tensorLeft (G.obj ((TauCeti.HomotopyCategory.Bounded.singleFunctor H 0).obj twistLine)) ≅
+      C.derivedBidegShift 2 (-2)
+
+attribute [instance] BraidedFlagDualityDescentPackage.commShiftG
+  BraidedFlagDualityDescentPackage.triangulatedG
+  BraidedFlagDualityDescentPackage.braidedG
+
+namespace BraidedFlagDualityDescentPackage
+
+variable {C : DGCat k} {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+  [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+  [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+  [Pretriangulated C.DerivedRightModules]
+  [MonoidalCategory (TauCeti.HomotopyCategory.Bounded H)]
+  [BraidedCategory (TauCeti.HomotopyCategory.Bounded H)]
+  [MonoidalCategory (DerivedCategory.Bounded H)]
+  [BraidedCategory (DerivedCategory.Bounded H)]
+  [MonoidalCategory C.DerivedRightModules]
+  [BraidedCategory C.DerivedRightModules]
+  [Functor.Braided (TauCeti.DerivedCategory.Bounded.Qh H)]
+
+/-- Construct `BraidedFlagDualityDescentPackage` when the realized stalk is isomorphic to
+`C.bidegShiftedRepresentable one 2 (-2)` and left tensoring with that shifted representable
+acts as `C.derivedBidegShift 2 (-2)` (paper X, lines 3868–3871, 4325–4329). -/
+def ofUnitShift {one : C.Obj}
+    (G : TauCeti.HomotopyCategory.Bounded H ⥤ C.DerivedRightModules)
+    [G.CommShift ℤ] [G.IsTriangulated] [G.Braided]
+    (kill : ∀ K, TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H K → IsZero (G.obj K))
+    (twistLine : H)
+    (hObj : G.obj ((TauCeti.HomotopyCategory.Bounded.singleFunctor H 0).obj twistLine) ≅
+      C.bidegShiftedRepresentable one 2 (-2))
+    (hTensor : tensorLeft (C.bidegShiftedRepresentable one 2 (-2)) ≅
+      C.derivedBidegShift 2 (-2)) :
+    BraidedFlagDualityDescentPackage C H where
+  G := G
+  kill := kill
+  twistLine := twistLine
+  stalkShift := HeartRealization.monoidalTensorLeftIso hObj ≪≫ hTensor
+
+variable (BF : BraidedFlagDualityDescentPackage C H)
+
+/-- Underlying `FlagDualityDescentPackage C H` with left tensoring by the degree-zero stalk of
+`BF.twistLine` as the rotation-twist endofunctor (paper X, lines 4323–4329). -/
+def toFlagDualityDescentPackage : FlagDualityDescentPackage C H where
+  G := BF.G
+  kill := BF.kill
+  twistK := tensorLeft ((TauCeti.HomotopyCategory.Bounded.singleFunctor H 0).obj BF.twistLine)
+  twistD := tensorLeft ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj BF.twistLine)
+  twistDescend := HeartRealization.qhTensorLeftSingleIso 0 BF.twistLine
+  twistHomotopy :=
+    HeartRealization.monoidalTensorLeftIntertwine BF.G
+      ((TauCeti.HomotopyCategory.Bounded.singleFunctor H 0).obj BF.twistLine) ≪≫
+      Functor.isoWhiskerLeft BF.G BF.stalkShift
+
+/-- Braided structure on `BF.toFlagDualityDescentPackage.descend` via
+`HeartRealization.boundedDescendBraided` (paper X, lines 4328–4329). -/
+@[instance_reducible]
+def descendBraided :
+    letI : (HeartRealization.boundedDescend BF.G BF.kill).Monoidal :=
+      Localization.Monoidal.functorMonoidalOfComp (TauCeti.DerivedCategory.Bounded.Qh H)
+        (TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H).trW
+        (HeartRealization.descend (TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H) BF.G
+          (TauCeti.DerivedCategory.Bounded.Qh H) BF.kill) BF.G
+    (HeartRealization.boundedDescend BF.G BF.kill).Braided :=
+  HeartRealization.boundedDescendBraided BF.G BF.kill
+
+/-- Monoidality of the comparison isomorphism `boundedDescendIso` via
+`HeartRealization.boundedDescendIso_monoidal` (paper X, lines 4328–4329). -/
+theorem descendIso_monoidal :
+    letI : (HeartRealization.boundedDescend BF.G BF.kill).Monoidal :=
+      Localization.Monoidal.functorMonoidalOfComp (TauCeti.DerivedCategory.Bounded.Qh H)
+        (TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H).trW
+        (HeartRealization.descend (TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic H) BF.G
+          (TauCeti.DerivedCategory.Bounded.Qh H) BF.kill) BF.G
+    (HeartRealization.boundedDescendIso BF.G BF.kill).hom.IsMonoidal :=
+  HeartRealization.boundedDescendIso_monoidal BF.G BF.kill
+
+/-- Coherence theorem: the braided monoidal stalk-twist intertwining isomorphism coincides with
+the localization-descended twist isomorphism `BF.toFlagDualityDescentPackage.descendTwistIso`
+(paper X, lines 4323–4329). -/
+theorem braidedStalkTwistIso_eq_descendTwistIso :
+    HeartRealization.boundedDescendBraidedStalkTwistIso BF.G BF.kill 0 2 (-2) BF.twistLine
+      BF.stalkShift =
+    BF.toFlagDualityDescentPackage.descendTwistIso :=
+  HeartRealization.boundedDescendBraidedStalkTwistIso_eq_descend BF.G BF.kill 0 2 (-2)
+    BF.twistLine BF.stalkShift
+
+end BraidedFlagDualityDescentPackage
+
+end BoundedDescentPackage
+
+end FlagDualityAndDescent
+
+end Annular
+
+/-! ### Section 3: Derived Induction Unit Roof, `BoundedHeartRealizationCompat`, &
+`BoundedHeartDGInductionCompat` -/
+
+namespace DGCat
+
+section DerivedInductionRoof
+
+variable {k : Type} [Field k] {C₀ C : DGCat k}
+
+/-- The localized unit roof morphism `Q(M) ⟶ Q(F^* F_! M)` constructed directly from the
+diagonal bar resolution `M.barResolution`, its quasi-isomorphism augmentation
+`M.barResolutionAug_quasiIso`, and `F.induceRightUnitRoof M` (paper X, lines 4330–4332). -/
+def DGFunctor.derivedInduceUnitFromRoof (F : DGFunctor C₀ C) (M : C₀.RightModule) :
+    C₀.rightModuleQuasiIso.Q.obj M ⟶
+      C₀.rightModuleQuasiIso.Q.obj (F.restrictRight (F.induceRight M)) :=
+  haveI : IsIso (C₀.rightModuleQuasiIso.Q.map M.barResolutionAug) :=
+    C₀.rightModuleQuasiIso.Q_inverts M.barResolutionAug M.barResolutionAug_quasiIso
+  inv (C₀.rightModuleQuasiIso.Q.map M.barResolutionAug) ≫
+    C₀.rightModuleQuasiIso.Q.map (F.induceRightUnitRoof M)
+
+/-- Direct localized right triangle identity for the bar-resolution unit roof and counit
+`F.induceRightCounitHom N`, discharged from `F.induceRight_triangle_restrict N`
+(paper X, lines 4330–4332). -/
+theorem DGFunctor.derivedInduceUnitFromRoof_triangle_restrict (F : DGFunctor C₀ C)
+    (N : C.RightModule) :
+    F.derivedInduceUnitFromRoof (F.restrictRight N) ≫
+        C₀.rightModuleQuasiIso.Q.map (F.restrictRightMap (F.induceRightCounitHom N)) =
+      𝟙 (C₀.rightModuleQuasiIso.Q.obj (F.restrictRight N)) := by
+  have : IsIso (C₀.rightModuleQuasiIso.Q.map (F.restrictRight N).barResolutionAug) :=
+    C₀.rightModuleQuasiIso.Q_inverts _ (F.restrictRight N).barResolutionAug_quasiIso
+  rw [DGFunctor.derivedInduceUnitFromRoof, Category.assoc, ← Functor.map_comp,
+    F.induceRight_triangle_restrict N, IsIso.inv_hom_id]
+
+/-- The localized bar-resolution unit roof on `F.restrictRight N` is a split monomorphism with
+retraction `Q.map (F.restrictRightMap (F.induceRightCounitHom N))` (paper X, lines 4330–4332). -/
+def DGFunctor.derivedInduceUnitFromRoofSplitMono (F : DGFunctor C₀ C) (N : C.RightModule) :
+    SplitMono (F.derivedInduceUnitFromRoof (F.restrictRight N)) where
+  retraction := C₀.rightModuleQuasiIso.Q.map (F.restrictRightMap (F.induceRightCounitHom N))
+  id := F.derivedInduceUnitFromRoof_triangle_restrict N
+
+end DerivedInductionRoof
+
+end DGCat
+
+namespace Annular
+
+section CompatConstruction
+
+variable {k : Type} [Field k] {C : DGCat k} {one : C.Obj}
+
+/-- Construct `BoundedHeartRealizationCompat D H` directly from a
+`FlagDualityDescentPackage C H` and a shift/twist-compatible comparison functor
+`E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H` (paper X, lines 4316–4353). -/
+def FlagDualityDescentPackage.toBoundedHeartRealizationCompat
+    {D : DefectRealization C one}
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+    [Pretriangulated C.DerivedRightModules]
+    (FD : FlagDualityDescentPackage C H)
+    (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : D.L ≅ E ⋙ FD.descend)
+    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : D.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
+    BoundedHeartRealizationCompat D H where
+  G := FD.G
+  kill := FD.kill
+  twistK := FD.twistK
+  twistD := FD.twistD
+  twistDescend := FD.twistDescend
+  twistHomotopy := FD.twistHomotopy
+  E := E
+  factor := factor
+  shiftE := shiftE
+  twistE := twistE
+
+/-- Construct `BoundedHeartRealizationCompat D H` from a `BraidedFlagDualityDescentPackage C H`
+via `BoundedHeartRealizationCompat.ofBraidedStalk` (paper X, lines 4323–4329). -/
+def BraidedFlagDualityDescentPackage.toBoundedHeartRealizationCompat
+    {D : DefectRealization C one}
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+    [Pretriangulated C.DerivedRightModules]
+    [MonoidalCategory (TauCeti.HomotopyCategory.Bounded H)]
+    [BraidedCategory (TauCeti.HomotopyCategory.Bounded H)]
+    [MonoidalCategory (DerivedCategory.Bounded H)]
+    [BraidedCategory (DerivedCategory.Bounded H)]
+    [MonoidalCategory C.DerivedRightModules]
+    [BraidedCategory C.DerivedRightModules]
+    [Functor.Braided (TauCeti.DerivedCategory.Bounded.Qh H)]
+    (BF : BraidedFlagDualityDescentPackage C H)
+    (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : D.L ≅ E ⋙ BF.toFlagDualityDescentPackage.descend)
+    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : D.coordinates.twistCompact 1 ⋙ E ≅
+      E ⋙ tensorLeft ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj BF.twistLine)) :
+    BoundedHeartRealizationCompat D H :=
+  BoundedHeartRealizationCompat.ofBraidedStalk BF.G BF.kill BF.twistLine BF.stalkShift
+    E factor shiftE twistE
+
+/-- Rational-representation specialization: when `H = D.coordinates.Rep`, construct
+`FlagDualityDescentPackage C D.coordinates.Rep` and `BoundedHeartRealizationCompat D
+D.coordinates.Rep` using `compactToBounded` and `characterTwistRep 1` (paper X, lines
+3868–3888, 4320–4329). -/
+def FlagDualityDescentPackage.ofRationalRep (D : DefectRealization C one)
+    [HasZeroObject C.DerivedRightModules] [Preadditive C.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C.DerivedRightModules n).Additive]
+    [Pretriangulated C.DerivedRightModules]
+    (G : TauCeti.HomotopyCategory.Bounded D.coordinates.Rep ⥤ C.DerivedRightModules)
+    [G.CommShift ℤ] [G.IsTriangulated]
+    (kill : ∀ K, TauCeti.HomotopyCategory.Bounded.subcategoryAcyclic D.coordinates.Rep K →
+      IsZero (G.obj K))
+    (twistHomotopy : (D.coordinates.characterTwistRep 1).mapHomotopyCategoryBounded ⋙ G ≅
+      G ⋙ C.derivedBidegShift 2 (-2)) :
+    FlagDualityDescentPackage C D.coordinates.Rep where
+  G := G
+  kill := kill
+  twistK := (D.coordinates.characterTwistRep 1).mapHomotopyCategoryBounded
+  twistD := (D.coordinates.characterTwistRep 1).mapBoundedDerivedCategory
+  twistDescend := mapBoundedDerivedCategoryFactorsh (D.coordinates.characterTwistRep 1)
+  twistHomotopy := twistHomotopy
+
+/-- Construct `BoundedHeartDGInductionCompat D F u₀ H` directly from a
+`FlagDualityDescentPackage C₀ H` landing in an auxiliary dg category `C₀` followed by derived
+induction `F.derivedInduceRight` along `F : DGFunctor C₀ C` (paper X, lines 4320–4343). -/
+def FlagDualityDescentPackage.toBoundedHeartDGInductionCompat
+    {D : DefectRealization C one} {C₀ : DGCat k}
+    (F : DGFunctor C₀ C) (u₀ : C₀.Obj)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C₀.DerivedRightModules] [Preadditive C₀.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+    [Pretriangulated C₀.DerivedRightModules]
+    (FD₀ : FlagDualityDescentPackage C₀ H)
+    (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : D.L ≅ (E ⋙ FD₀.descend) ⋙ F.derivedInduceRight)
+    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : D.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD₀.twistD)
+    (unitIsoC₀ : (E ⋙ FD₀.descend).obj ⟨D.coordinates.unit, D.unit_compact⟩ ≅
+      C₀.derivedRepresentable u₀) :
+    BoundedHeartDGInductionCompat D F u₀ H where
+  G := FD₀.G
+  kill := FD₀.kill
+  twistK := FD₀.twistK
+  twistD := FD₀.twistD
+  twistDescend := FD₀.twistDescend
+  twistHomotopy := FD₀.twistHomotopy
+  E := E
+  factor := factor
+  shiftE := shiftE
+  twistE := twistE
+  unitIsoC₀ := unitIsoC₀
+
+end CompatConstruction
+
+end Annular
+
+/-! ### Section 4: End-to-End C9 `CharacterLiftsVanish 2` & `AnnularComparison` Assembly -/
+
+section EndToEndC9
+
+variable {k : Type} [Field k]
+
+/-- Complete Tannakian heart realization bridge over `pkg : AnnularHeartPackage k`: bundles a
+`PerfectHeartPackage` (perfect-tower t-structure with finite simple-label filtrations on `H`),
+a `FlagDualityDescentPackage` into `pkg.prop72.Ann.DerivedRightModules`, and the comparison
+factorization of `pkg.defect.L` through `D^b(H)` (paper X, lines 4202–4353, 4673–4929). -/
+structure TannakianHeartBridge (pkg : AnnularHeartPackage.{u, v} k)
+    [HasZeroObject pkg.prop72.Ann.DerivedRightModules]
+    [Preadditive pkg.prop72.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor pkg.prop72.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated pkg.prop72.Ann.DerivedRightModules] where
+  /-- Ambient triangulated idempotent-complete category carrying the perfect label towers. -/
+  CTri : Type u₁
+  [catTri : Category.{v₁} CTri]
+  [preaddTri : Preadditive CTri]
+  [zeroTri : HasZeroObject CTri]
+  [shiftTri : HasShift CTri ℤ]
+  [addShiftTri : ∀ n : ℤ, (shiftFunctor CTri n).Additive]
+  [pretriTri : Pretriangulated CTri]
+  [triangTri : IsTriangulated CTri]
+  [idemTri : IsIdempotentComplete CTri]
+  /-- Index type of simple labels. -/
+  LabelIdx : Type u₃
+  /-- Simple-label family in `CTri`. -/
+  labels : LabelIdx → CTri
+  /-- Abelian heart category. -/
+  Heart : Type u₂
+  [catHeart : Category.{v₂} Heart]
+  [abelianHeart : Abelian Heart]
+  [hasDerivedHeart : HasDerivedCategory.{w} Heart]
+  /-- Perfect-tower t-structure and finite-length heart package. -/
+  perfectHeart : Annular.PerfectHeartPackage labels Heart
+  /-- Flag-duality bounded descent package into `pkg.prop72.Ann.DerivedRightModules`. -/
+  flagDescent : Annular.FlagDualityDescentPackage pkg.prop72.Ann Heart
+  /-- Comparison functor from compact representations to `D^b(Heart)`. -/
+  E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded Heart
+  /-- Factorization of `pkg.defect.L` through `E ⋙ flagDescent.descend`. -/
+  factor : pkg.defect.L ≅ E ⋙ flagDescent.descend
+  /-- Compatibility of `E` with the cohomological shift `[1]`. -/
+  shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
+    E ⋙ shiftFunctor (DerivedCategory.Bounded Heart) 1
+  /-- Compatibility of `E` with the weight-`1` rotation twist. -/
+  twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ flagDescent.twistD
+
+attribute [instance] TannakianHeartBridge.catTri TannakianHeartBridge.preaddTri
+  TannakianHeartBridge.zeroTri TannakianHeartBridge.shiftTri TannakianHeartBridge.addShiftTri
+  TannakianHeartBridge.pretriTri TannakianHeartBridge.triangTri TannakianHeartBridge.idemTri
+  TannakianHeartBridge.catHeart TannakianHeartBridge.abelianHeart
+  TannakianHeartBridge.hasDerivedHeart
+
+namespace TannakianHeartBridge
+
+variable {pkg : AnnularHeartPackage.{u, v} k}
+  [HasZeroObject pkg.prop72.Ann.DerivedRightModules]
+  [Preadditive pkg.prop72.Ann.DerivedRightModules]
+  [∀ n : ℤ, (shiftFunctor pkg.prop72.Ann.DerivedRightModules n).Additive]
+  [Pretriangulated pkg.prop72.Ann.DerivedRightModules]
+
+/-- Every object of the abelian heart `B.Heart` admits a finite simple-label filtration. -/
+theorem heart_labelFiltration (B : TannakianHeartBridge pkg) (X : B.Heart) :
+    Annular.LabelFiltration B.perfectHeart.label X :=
+  B.perfectHeart.labelFiltration X
+
+/-- Every proposed label in `B.Heart` is simple. -/
+theorem heart_simple_label (B : TannakianHeartBridge pkg) (a : B.LabelIdx) :
+    Simple (B.perfectHeart.label a) :=
+  B.perfectHeart.simple_label a
+
+/-- Build `BoundedHeartRealizationCompat pkg.defect B.Heart` from `B`. -/
+def toBoundedHeartRealizationCompat (B : TannakianHeartBridge pkg) :
+    Annular.BoundedHeartRealizationCompat pkg.defect B.Heart :=
+  B.flagDescent.toBoundedHeartRealizationCompat B.E B.factor B.shiftE B.twistE
+
+/-- Discharge `pkg.toPlacement.CharacterLiftsVanish n` for every nonzero perverse degree `n`
+(paper X, lines 4320–4353, 4923–4929). -/
+theorem characterLiftsVanish (B : TannakianHeartBridge pkg) {n : ℤ} (hn : n ≠ 0) :
+    pkg.toPlacement.CharacterLiftsVanish n :=
+  pkg.characterLiftsVanish_of_boundedHeart B.toBoundedHeartRealizationCompat hn
+
+/-- Degree-two `CharacterLiftsVanish 2` discharged from `B` (paper X, lines 4342–4353,
+4923–4929). -/
+theorem characterLiftsVanish_two (B : TannakianHeartBridge pkg) :
+    pkg.toPlacement.CharacterLiftsVanish 2 :=
+  B.characterLiftsVanish (by decide)
+
+/-- Construct `AnnularAssemblyInputs pkg.disk` (`DetectionAssemblyWiring`) directly from `B`. -/
+def toAnnularAssemblyInputs (B : TannakianHeartBridge pkg) : AnnularAssemblyInputs pkg.disk :=
+  pkg.toAnnularAssemblyInputs B.toBoundedHeartRealizationCompat
+
+variable [CharZero k]
+
+/-- All-degree derived-sections comparison `RΓ(J, D) = End(1) = k` on `pkg.defect` from `B`
+(paper X, lines 4342–4353, 4923–4929). -/
+def toVacuumSectionComparison (B : TannakianHeartBridge pkg) :
+    Annular.VacuumSectionComparison pkg.defect :=
+  pkg.toVacuumSectionComparisonOfBoundedHeart B.toBoundedHeartRealizationCompat
+
+/-- Concrete `AnnularTheory k` assembled from `B`. -/
+def toAnnularTheory (B : TannakianHeartBridge pkg) : AnnularTheory k :=
+  pkg.toAnnularTheoryOfBoundedHeart B.toBoundedHeartRealizationCompat
+
+/-- Concrete `AnnularComparison pkg.disk.gl2 B.toAnnularTheory` assembled from `B`. -/
+def toAnnularComparison (B : TannakianHeartBridge pkg) :
+    AnnularComparison pkg.disk.gl2 B.toAnnularTheory :=
+  pkg.toAnnularComparisonOfBoundedHeart B.toBoundedHeartRealizationCompat
+
+/-- One-core scalar-line multiplication theorem (`SignedPowerExcision.comparisonOn_scalar`)
+on `B.toAnnularComparison`. -/
+theorem scalar_comparison (B : TannakianHeartBridge pkg) :
+    let A := B.toAnnularTheory
+    let S := pkg.placement.stationaryCore
+    let a := Matching.oneArc
+    let close := MarkedMeridionalCut.closeBall pkg.disk B.toAnnularComparison
+      (P := [true]) (Q := [true]) rfl rfl a
+    let H₀ := ((pkg.disk.gl2.disk 1).Hom (pkg.disk.gl2.web a) (pkg.disk.gl2.web a)).Hdeg 0 0
+    close (Skein.mk S.ball) = A.Ann.cohomologyCategory.id (A.core [true]) ∧
+      ∀ x y, MarkedMeridionalCut.unbend pkg.disk a a x ∈ H₀ →
+        MarkedMeridionalCut.unbend pkg.disk a a y ∈ H₀ →
+        close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) :=
+  pkg.scalar_comparison_of_boundedHeart B.toBoundedHeartRealizationCompat
+
+/-- End-to-end C9 existence theorem `∃ G A, Nonempty (AnnularComparison G.gl2 A)` from
+`TannakianHeartBridge pkg` (targeting `AnnularClosure.lean:39`, paper X, Theorem 7.1, lines
+4316–4353, 4923–4929). -/
+theorem exists_comparison (B : TannakianHeartBridge pkg) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  pkg.exists_comparison_of_boundedHeart B.toBoundedHeartRealizationCompat
+
+/-- Master assembled C9 theorem from `TannakianHeartBridge pkg`: combines core geometry
+equality, strict diagonal trace Catalan ranks and `δ = 0` concentration, first-order and
+all-order Artin moving-wire detection, and curved one-port non-lifting obstructions. -/
+theorem exists_comparison_assembled (B : TannakianHeartBridge pkg) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k) (_C : AnnularComparison G.gl2 A),
+      A.toAnnularCoreGeometry = pkg.toAnnularCoreGeometry ∧
+      (∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m →
+        coreWinding P = coreWinding Q →
+        Module.finrank k ((A.Ann.Hom (A.core P) (A.core Q)).Hdeg 0 0) = catalan m ∧
+        ∀ {h q : ℤ}, h + q = 0 → h ≠ 0 → (A.Ann.Hom (A.core P) (A.core Q)).Hdeg h q = ⊥) ∧
+      Annular.DetectsWireJet A.reconstruction.nu.hom ∧
+      (∀ {N s : ℕ} (hN : 1 ≤ N), 1 ≤ s →
+        Gl2.Annular.DetectsArtinWireJet A.reconstruction.nu.hom N s hN) ∧
+      (letI : Invertible (2 : k) := invertibleOfNonzero two_ne_zero
+       Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+          (Annular.wireResidue k).hom (Gl2.Annular.upperJetDisplacement A.reconstruction) ∧
+       Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+          (Annular.wireResidue k).hom (Gl2.Annular.reflectedJetDisplacement A.radialWire) ∧
+       (∀ {N s : ℕ} (hN : 2 ≤ N), s < N →
+         Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+           (Gl2.Annular.wireArtinResidue k N (by omega)).hom
+           (Gl2.Annular.artinUpperJetDisplacement A.reconstruction N s) ∧
+         Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+           (Gl2.Annular.wireArtinResidue k N (by omega)).hom
+           (Gl2.Annular.reflectedArtinJetDisplacement A.radialWire N s))) :=
+  pkg.exists_comparison_assembled_of_boundedHeart B.toBoundedHeartRealizationCompat
+
+end TannakianHeartBridge
+
+/-- Derived-induction Tannakian heart realization bridge over `pkg : AnnularHeartPackage k`:
+factors `pkg.defect.L` through bounded heart descent into an auxiliary dg category `C₀`
+followed by derived induction `F.derivedInduceRight` along `F : DGFunctor C₀ pkg.prop72.Ann`
+(paper X, lines 4202–4353, 4673–4929). -/
+structure TannakianDGInductionBridge (pkg : AnnularHeartPackage.{u, v} k) where
+  /-- Auxiliary dg category receiving the bounded heart realization before induction. -/
+  C₀ : DGCat k
+  [hasZeroC₀ : HasZeroObject C₀.DerivedRightModules]
+  [preaddC₀ : Preadditive C₀.DerivedRightModules]
+  [shiftAddC₀ : ∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+  [pretriC₀ : Pretriangulated C₀.DerivedRightModules]
+  /-- DG realization functor from `C₀` to the annular dg category. -/
+  F : DGFunctor C₀ pkg.prop72.Ann
+  /-- Unit object in `C₀`. -/
+  u₀ : C₀.Obj
+  /-- `F` sends `u₀` to the empty core `pkg.prop72.core []`. -/
+  hu : F.obj u₀ = pkg.prop72.core []
+  /-- Ambient triangulated idempotent-complete category carrying the perfect label towers. -/
+  CTri : Type u₁
+  [catTri : Category.{v₁} CTri]
+  [preaddTri : Preadditive CTri]
+  [zeroTri : HasZeroObject CTri]
+  [shiftTri : HasShift CTri ℤ]
+  [addShiftTri : ∀ n : ℤ, (shiftFunctor CTri n).Additive]
+  [pretriTri : Pretriangulated CTri]
+  [triangTri : IsTriangulated CTri]
+  [idemTri : IsIdempotentComplete CTri]
+  /-- Index type of simple labels. -/
+  LabelIdx : Type u₃
+  /-- Simple-label family in `CTri`. -/
+  labels : LabelIdx → CTri
+  /-- Abelian heart category. -/
+  Heart : Type u₂
+  [catHeart : Category.{v₂} Heart]
+  [abelianHeart : Abelian Heart]
+  [hasDerivedHeart : HasDerivedCategory.{w} Heart]
+  /-- Perfect-tower t-structure and finite-length heart package. -/
+  perfectHeart : Annular.PerfectHeartPackage labels Heart
+  /-- Flag-duality bounded descent package into `C₀.DerivedRightModules`. -/
+  flagDescent : Annular.FlagDualityDescentPackage C₀ Heart
+  /-- Comparison functor from compact representations to `D^b(Heart)`. -/
+  E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded Heart
+  /-- Factorization of `pkg.defect.L` through `(E ⋙ flagDescent.descend) ⋙ F.derivedInduceRight`. -/
+  factor : pkg.defect.L ≅ (E ⋙ flagDescent.descend) ⋙ F.derivedInduceRight
+  /-- Compatibility of `E` with the cohomological shift `[1]`. -/
+  shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
+    E ⋙ shiftFunctor (DerivedCategory.Bounded Heart) 1
+  /-- Compatibility of `E` with the weight-`1` rotation twist. -/
+  twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ flagDescent.twistD
+  /-- Identification of the unit image in `C₀.DerivedRightModules` with `u₀`. -/
+  unitIsoC₀ : (E ⋙ flagDescent.descend).obj ⟨pkg.defect.coordinates.unit, pkg.defect.unit_compact⟩ ≅
+    C₀.derivedRepresentable u₀
+
+attribute [instance] TannakianDGInductionBridge.hasZeroC₀ TannakianDGInductionBridge.preaddC₀
+  TannakianDGInductionBridge.shiftAddC₀ TannakianDGInductionBridge.pretriC₀
+  TannakianDGInductionBridge.catTri TannakianDGInductionBridge.preaddTri
+  TannakianDGInductionBridge.zeroTri TannakianDGInductionBridge.shiftTri
+  TannakianDGInductionBridge.addShiftTri TannakianDGInductionBridge.pretriTri
+  TannakianDGInductionBridge.triangTri TannakianDGInductionBridge.idemTri
+  TannakianDGInductionBridge.catHeart TannakianDGInductionBridge.abelianHeart
+  TannakianDGInductionBridge.hasDerivedHeart
+
+namespace TannakianDGInductionBridge
+
+variable {pkg : AnnularHeartPackage.{u, v} k}
+
+/-- Every object of the abelian heart `B.Heart` admits a finite simple-label filtration. -/
+theorem heart_labelFiltration (B : TannakianDGInductionBridge pkg) (X : B.Heart) :
+    Annular.LabelFiltration B.perfectHeart.label X :=
+  B.perfectHeart.labelFiltration X
+
+/-- The bar-resolution unit roof and counit for `B.F` satisfy the localized right triangle
+identity on every right dg module over `pkg.prop72.Ann` (paper X, lines 4330–4332). -/
+theorem barResolution_rightTriangle (B : TannakianDGInductionBridge pkg)
+    (N : pkg.prop72.Ann.RightModule) :
+    B.F.derivedInduceUnitFromRoof (B.F.restrictRight N) ≫
+        B.C₀.rightModuleQuasiIso.Q.map (B.F.restrictRightMap (B.F.induceRightCounitHom N)) =
+      𝟙 (B.C₀.rightModuleQuasiIso.Q.obj (B.F.restrictRight N)) :=
+  B.F.derivedInduceUnitFromRoof_triangle_restrict N
+
+/-- Build `BoundedHeartDGInductionCompat pkg.defect B.F B.u₀ B.Heart` from `B`. -/
+def toBoundedHeartDGInductionCompat (B : TannakianDGInductionBridge pkg) :
+    Annular.BoundedHeartDGInductionCompat pkg.defect B.F B.u₀ B.Heart :=
+  B.flagDescent.toBoundedHeartDGInductionCompat B.F B.u₀ B.E B.factor B.shiftE B.twistE B.unitIsoC₀
+
+/-- Discharge `pkg.toPlacement.CharacterLiftsVanish n` for every nonzero perverse degree `n`
+via derived induction along `B.F` (paper X, lines 4320–4343, 4923–4929). -/
+theorem characterLiftsVanish (B : TannakianDGInductionBridge pkg) {n : ℤ} (hn : n ≠ 0) :
+    pkg.toPlacement.CharacterLiftsVanish n :=
+  pkg.characterLiftsVanish_of_boundedHeartDGInduction B.F B.hu
+    B.toBoundedHeartDGInductionCompat hn
+
+/-- Degree-two `CharacterLiftsVanish 2` discharged via derived induction along `B.F`. -/
+theorem characterLiftsVanish_two (B : TannakianDGInductionBridge pkg) :
+    pkg.toPlacement.CharacterLiftsVanish 2 :=
+  B.characterLiftsVanish (by decide)
+
+variable [CharZero k]
+
+/-- All-degree derived-sections comparison `RΓ(J, D) = End(1) = k` on `pkg.defect` from `B`. -/
+def toVacuumSectionComparison (B : TannakianDGInductionBridge pkg) :
+    Annular.VacuumSectionComparison pkg.defect :=
+  pkg.toVacuumSectionComparisonOfBoundedHeartDGInduction B.F B.toBoundedHeartDGInductionCompat
+
+/-- Concrete `AnnularTheory k` assembled from `B`. -/
+def toAnnularTheory (B : TannakianDGInductionBridge pkg) : AnnularTheory k :=
+  pkg.toAnnularTheoryOfBoundedHeartDGInduction B.F B.hu B.toBoundedHeartDGInductionCompat
+
+/-- Concrete `AnnularComparison pkg.disk.gl2 B.toAnnularTheory` assembled from `B`. -/
+def toAnnularComparison (B : TannakianDGInductionBridge pkg) :
+    AnnularComparison pkg.disk.gl2 B.toAnnularTheory :=
+  pkg.toAnnularComparisonOfBoundedHeartDGInduction B.F B.hu B.toBoundedHeartDGInductionCompat
+
+/-- End-to-end C9 existence theorem `∃ G A, Nonempty (AnnularComparison G.gl2 A)` from
+`TannakianDGInductionBridge pkg` (targeting `AnnularClosure.lean:39`, paper X, Theorem 7.1,
+lines 4320–4353, 4923–4929). -/
+theorem exists_comparison (B : TannakianDGInductionBridge pkg) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  pkg.exists_comparison_of_boundedHeartDGInduction B.F B.hu B.toBoundedHeartDGInductionCompat
+
+/-- Master assembled C9 theorem from `TannakianDGInductionBridge pkg`. -/
+theorem exists_comparison_assembled (B : TannakianDGInductionBridge pkg) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k) (_C : AnnularComparison G.gl2 A),
+      A.toAnnularCoreGeometry = pkg.toAnnularCoreGeometry ∧
+      (∀ (P Q : List Bool) (m : ℕ), P.length + Q.length = 2 * m →
+        coreWinding P = coreWinding Q →
+        Module.finrank k ((A.Ann.Hom (A.core P) (A.core Q)).Hdeg 0 0) = catalan m ∧
+        ∀ {h q : ℤ}, h + q = 0 → h ≠ 0 → (A.Ann.Hom (A.core P) (A.core Q)).Hdeg h q = ⊥) ∧
+      Annular.DetectsWireJet A.reconstruction.nu.hom ∧
+      (∀ {N s : ℕ} (hN : 1 ≤ N), 1 ≤ s →
+        Gl2.Annular.DetectsArtinWireJet A.reconstruction.nu.hom N s hN) ∧
+      (letI : Invertible (2 : k) := invertibleOfNonzero two_ne_zero
+       Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+          (Annular.wireResidue k).hom (Gl2.Annular.upperJetDisplacement A.reconstruction) ∧
+       Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+          (Annular.wireResidue k).hom (Gl2.Annular.reflectedJetDisplacement A.radialWire) ∧
+       (∀ {N s : ℕ} (hN : 2 ≤ N), s < N →
+         Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+           (Gl2.Annular.wireArtinResidue k N (by omega)).hom
+           (Gl2.Annular.artinUpperJetDisplacement A.reconstruction N s) ∧
+         Gl2.Annular.ObstructsOnePortLift G.marking.evaluator.signed.tee_transcendental
+           (Gl2.Annular.wireArtinResidue k N (by omega)).hom
+           (Gl2.Annular.reflectedArtinJetDisplacement A.radialWire N s))) :=
+  pkg.exists_comparison_assembled_of_boundedHeartDGInduction B.F B.toBoundedHeartDGInductionCompat
+
+end TannakianDGInductionBridge
+
+section DirectUnbundledTheorems
+
+/-- Direct unbundled end-to-end C9 theorem from `PerfectHeartPackage` +
+`FlagDualityDescentPackage` over any `AnnularHeartPackage k`: proves finite simple-label
+filtrations on every heart object, simplicity of labels, `CharacterLiftsVanish n` for all
+`n ≠ 0` (including `n = 2`), and `∃ G A, Nonempty (AnnularComparison G.gl2 A)`
+(paper X, lines 4202–4353, 4673–4929; targeting `AnnularClosure.lean:39`). -/
+theorem AnnularHeartPackage.exists_comparison_of_perfectFlagDescent [CharZero k]
+    (pkg : AnnularHeartPackage.{u, v} k)
+    {CTri : Type*} [Category* CTri] [Preadditive CTri] [HasZeroObject CTri] [HasShift CTri ℤ]
+    [∀ n : ℤ, (shiftFunctor CTri n).Additive] [Pretriangulated CTri]
+    [IsTriangulated CTri] [IsIdempotentComplete CTri]
+    {ι : Type*} {S : ι → CTri}
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject pkg.prop72.Ann.DerivedRightModules]
+    [Preadditive pkg.prop72.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor pkg.prop72.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated pkg.prop72.Ann.DerivedRightModules]
+    (P : Annular.PerfectHeartPackage S H)
+    (FD : Annular.FlagDualityDescentPackage pkg.prop72.Ann H)
+    (E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : pkg.defect.L ≅ E ⋙ FD.descend)
+    (shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
+      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
+    (∀ X : H, Annular.LabelFiltration P.label X) ∧
+      (∀ a : ι, Simple (P.label a)) ∧
+      (∀ {n : ℤ}, n ≠ 0 → pkg.toPlacement.CharacterLiftsVanish n) ∧
+      pkg.toPlacement.CharacterLiftsVanish 2 ∧
+      ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k),
+        Nonempty (AnnularComparison G.gl2 A) := by
+  let B : TannakianHeartBridge pkg :=
+    { CTri := CTri
+      LabelIdx := ι
+      labels := S
+      Heart := H
+      perfectHeart := P
+      flagDescent := FD
+      E := E
+      factor := factor
+      shiftE := shiftE
+      twistE := twistE }
+  exact ⟨B.heart_labelFiltration, B.heart_simple_label,
+    fun hn => B.characterLiftsVanish hn, B.characterLiftsVanish_two, B.exists_comparison⟩
+
+/-- Direct unbundled end-to-end C9 theorem via derived induction from `PerfectHeartPackage` +
+`FlagDualityDescentPackage C₀ H` + `F : DGFunctor C₀ pkg.prop72.Ann` over any
+`AnnularHeartPackage k` (paper X, lines 4202–4353, 4673–4929). -/
+theorem AnnularHeartPackage.exists_comparison_of_perfectFlagDGInduction [CharZero k]
+    (pkg : AnnularHeartPackage.{u, v} k)
+    {C₀ : DGCat k}
+    [HasZeroObject C₀.DerivedRightModules] [Preadditive C₀.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+    [Pretriangulated C₀.DerivedRightModules]
+    (F : DGFunctor C₀ pkg.prop72.Ann) {u₀ : C₀.Obj} (hu : F.obj u₀ = pkg.prop72.core [])
+    {CTri : Type*} [Category* CTri] [Preadditive CTri] [HasZeroObject CTri] [HasShift CTri ℤ]
+    [∀ n : ℤ, (shiftFunctor CTri n).Additive] [Pretriangulated CTri]
+    [IsTriangulated CTri] [IsIdempotentComplete CTri]
+    {ι : Type*} {S : ι → CTri}
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    (P : Annular.PerfectHeartPackage S H)
+    (FD₀ : Annular.FlagDualityDescentPackage C₀ H)
+    (E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : pkg.defect.L ≅ (E ⋙ FD₀.descend) ⋙ F.derivedInduceRight)
+    (shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
+      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD₀.twistD)
+    (unitIsoC₀ : (E ⋙ FD₀.descend).obj
+      ⟨pkg.defect.coordinates.unit, pkg.defect.unit_compact⟩ ≅ C₀.derivedRepresentable u₀) :
+    (∀ X : H, Annular.LabelFiltration P.label X) ∧
+      (∀ N : pkg.prop72.Ann.RightModule,
+        F.derivedInduceUnitFromRoof (F.restrictRight N) ≫
+          C₀.rightModuleQuasiIso.Q.map (F.restrictRightMap (F.induceRightCounitHom N)) =
+        𝟙 (C₀.rightModuleQuasiIso.Q.obj (F.restrictRight N))) ∧
+      pkg.toPlacement.CharacterLiftsVanish 2 ∧
+      ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k),
+        Nonempty (AnnularComparison G.gl2 A) := by
+  let B : TannakianDGInductionBridge pkg :=
+    { C₀ := C₀
+      F := F
+      u₀ := u₀
+      hu := hu
+      CTri := CTri
+      LabelIdx := ι
+      labels := S
+      Heart := H
+      perfectHeart := P
+      flagDescent := FD₀
+      E := E
+      factor := factor
+      shiftE := shiftE
+      twistE := twistE
+      unitIsoC₀ := unitIsoC₀ }
+  exact ⟨B.heart_labelFiltration, B.barResolution_rightTriangle,
+    B.characterLiftsVanish_two, B.exists_comparison⟩
+
+/-- Discharge `AnnularComparisonPlacement.CharacterLiftsVanish n` directly from
+`FlagDualityDescentPackage` (paper X, lines 4320–4353, 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish_of_flagDualityDescent
+    (p : AnnularComparisonPlacement k)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (FD : Annular.FlagDualityDescentPackage p.base.Ann H)
+    (E : p.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : p.defect.L ≅ E ⋙ FD.descend)
+    (shiftE : p.defect.coordinates.shiftCompact 1 ⋙ E ≅
+      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : p.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD)
+    {n : ℤ} (hn : n ≠ 0) :
+    p.CharacterLiftsVanish n :=
+  p.characterLiftsVanish_of_boundedHeartRealization
+    (FD.toBoundedHeartRealizationCompat E factor shiftE twistE) hn
+
+/-- Construct C9 (`AnnularComparison`) on any `AnnularComparisonPlacement` directly from
+`FlagDualityDescentPackage` (paper X, lines 4316–4353, 4923–4929). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_flagDualityDescent [CharZero k]
+    (p : AnnularComparisonPlacement k)
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject p.base.Ann.DerivedRightModules]
+    [Preadditive p.base.Ann.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor p.base.Ann.DerivedRightModules n).Additive]
+    [Pretriangulated p.base.Ann.DerivedRightModules]
+    (FD : Annular.FlagDualityDescentPackage p.base.Ann H)
+    (E : p.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : p.defect.L ≅ E ⋙ FD.descend)
+    (shiftE : p.defect.coordinates.shiftCompact 1 ⋙ E ≅
+      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : p.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison_of_boundedHeartRealization
+    (FD.toBoundedHeartRealizationCompat E factor shiftE twistE)
+
+/-- Construct C9 (`AnnularComparison`) on any `AnnularComparisonPlacement` directly from
+`FlagDualityDescentPackage` in an auxiliary dg category `C₀` followed by derived induction along
+`F : DGFunctor C₀ p.base.Ann` (paper X, lines 4320–4343, 4923–4929). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_flagDualityDGInduction [CharZero k]
+    (p : AnnularComparisonPlacement k) {C₀ : DGCat k}
+    (F : DGFunctor C₀ p.base.Ann) {u₀ : C₀.Obj} (hu : F.obj u₀ = p.base.core [])
+    {H : Type*} [Category* H] [Abelian H] [HasDerivedCategory H]
+    [HasZeroObject C₀.DerivedRightModules] [Preadditive C₀.DerivedRightModules]
+    [∀ n : ℤ, (shiftFunctor C₀.DerivedRightModules n).Additive]
+    [Pretriangulated C₀.DerivedRightModules]
+    (FD₀ : Annular.FlagDualityDescentPackage C₀ H)
+    (E : p.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    (factor : p.defect.L ≅ (E ⋙ FD₀.descend) ⋙ F.derivedInduceRight)
+    (shiftE : p.defect.coordinates.shiftCompact 1 ⋙ E ≅
+      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
+    (twistE : p.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD₀.twistD)
+    (unitIsoC₀ : (E ⋙ FD₀.descend).obj
+      ⟨p.defect.coordinates.unit, p.defect.unit_compact⟩ ≅ C₀.derivedRepresentable u₀) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison_of_boundedHeartDGInduction F hu
+    (FD₀.toBoundedHeartDGInductionCompat F u₀ E factor shiftE twistE unitIsoC₀)
+
+end DirectUnbundledTheorems
+
+end EndToEndC9
+
+end ExoticS4

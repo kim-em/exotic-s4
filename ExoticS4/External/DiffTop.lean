@@ -4,10 +4,19 @@ Standard differential topology inputs. See blueprint/admissions.md.
 module
 
 public import ExoticS4.Lib.Annular.FramedExterior
+public import ExoticS4.Lib.Topology.CriticalValueCrossings
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
+public import TauCeti.Geometry.Manifold.Boundary.Collar.Existence
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+
+import ExoticS4.Lib.Topology.BallInputSections
+import ExoticS4.Lib.Topology.LinearInputSections
+import ExoticS4.Lib.Topology.NeatCollar
+import ExoticS4.Lib.Topology.NeatTube
+import ExoticS4.Lib.Topology.PositiveInputJet
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Standard differential topology admissions
@@ -36,6 +45,7 @@ variable {K N : Type*} [TopologicalSpace K] [TopologicalSpace N] [ChartedSpace K
   {ambient : TauCeti.Manifold.Orientation I N (Fin 3)}
   {coordinates : _root_.Orientation ℝ (Fin 3 → ℝ) (Fin 3)}
 
+omit [SecondCountableTopology N] in
 /-- Supported local isotopy sections for labelled closed 3-balls lying in an open
 interior region. Cerf, *Topologie de certains espaces de plongements* (1961),
 II §2.2.1, Théorème 5, applied on relatively compact interior neighbourhoods of
@@ -47,9 +57,10 @@ The inverse varies continuously in the same weak Whitney topology on fixed suppo
 Consumers are `Annular.HasSupportedBallSections` and the positive exterior projection
 in S3-04e/f (F 315–324, 385–398). -/
 theorem hasSupportedBallSections_interior (hU : (U : Set N) ⊆ I.interior N) :
-    HasSupportedBallSections (n + 1) U disc ambient := by
-  sorry
+    HasSupportedBallSections (n + 1) U disc ambient :=
+  hasSupportedBallSections_of_subset_interior hU
 
+omit [SecondCountableTopology N] in
 /-- Supported local isotopy sections for the full oriented first jets at distinct
 interior points. Cerf, *Topologie de certains espaces de plongements* (1961),
 II §3.4.3, Théorème 6′, on the finite set of centres. Equivalently, move the
@@ -60,9 +71,10 @@ interior neighbourhoods for the common support.
 Consumers are `Annular.HasSupportedLinearSections` and the moving direction-sphere
 model in S3-04e/f (F 387–398). -/
 theorem hasSupportedLinearSections_interior (hU : (U : Set N) ⊆ I.interior N) :
-    HasSupportedLinearSections (n + 1) U coordinates ambient := by
-  sorry
+    HasSupportedLinearSections (n + 1) U coordinates ambient :=
+  hasSupportedLinearSections_of_subset_interior hU
 
+omit [SecondCountableTopology N] in
 /-- The centre and first derivative of disjoint oriented closed 3-balls give a
 weak homotopy equivalence with the ordered oriented frame configurations in
 the same open interior region. Cerf, *Topologie de certains espaces de
@@ -84,8 +96,8 @@ theorem isWeakHomotopyEquivalence_positiveInputJet
       (positiveInputJet (n := n + 1) (U := (U : Set N)) (ambient := ambient) frame hframe)) :
     (⟨positiveInputJet frame hframe, hcont⟩ :
       C(PositiveInputConfiguration (n + 1) U disc ambient,
-        LinearInputConfiguration (n + 1) U coordinates ambient)).IsWeakHomotopyEquivalence := by
-  sorry
+        LinearInputConfiguration (n + 1) U coordinates ambient)).IsWeakHomotopyEquivalence :=
+  isWeakHomotopyEquivalence_positiveInputJet_of_subset_interior hU hcont
 
 end Inputs
 
@@ -127,7 +139,25 @@ theorem exists_neatSurfaceCollars (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) �
       (∀ y : B, c (y, normalIioOpensZero one_pos) = y.val.val) ∧
       ∀ x : ↥((𝓡∂ 2).boundary S), ∀ t,
         e (cs (x, t)) = c (⟨⟨e x, (he.1 x).2 x.property⟩, hB x⟩, t) := by
-  sorry
+  -- Upstream supplies compatible collars for a neat embedding
+  -- (`ExoticS4.exists_smoothCollar_comp_eq`, Hirsch Ch. 4 Thm 6.2) via the same
+  -- inward-flow argument recorded here previously. Take the ambient collar of `W`
+  -- and restrict it to the whole of `∂W`; the source collar is chosen to match.
+  let := isManifold_boundary (n := 3) (k := ∞) W
+  have : LocallyCompactSpace (EuclideanHalfSpace 4) := (𝓡∂ 4).locallyCompactSpace
+  have : LocallyCompactSpace W := ChartedSpace.locallyCompactSpace (EuclideanHalfSpace 4) W
+  obtain ⟨cs, cw, hcomp⟩ := exists_smoothCollar_comp_eq (k := 1) (m := 3)
+    e.isSmoothEmbedding_toFun he.1
+  refine ⟨cs, ⊤, fun _ ↦ trivial, fun p ↦ cw (p.1.val, p.2), ?_,
+    fun p q h ↦ ?_, fun y ↦ cw.apply_zero y.val, fun x t ↦ hcomp x t⟩
+  · intro p
+    exact IsLocalDiffeomorphAt.comp
+      (hf := (isLocalDiffeomorph_subtype_val p.1).prodMap
+        ((Diffeomorph.refl (𝓡∂ 1) (normalIioOpens 1) ∞).isLocalDiffeomorph p.2))
+      (hg := cw.isLocalDiffeomorph _)
+  · next p q h =>
+    have hinj := cw.injective h
+    exact Prod.ext_iff.2 ⟨Subtype.ext (Prod.mk.inj hinj).1, (Prod.mk.inj hinj).2⟩
 
 /-- The tubular neighbourhood of a compact neat surface with a supplied smooth
 normal trivialization. Hirsch, *Differential Topology* (1976), Ch. 4, Theorem
@@ -144,8 +174,8 @@ theorem exists_neatSurfaceTube (e : SmoothEmbedding (𝓡∂ 2) (𝓡∂ 4) ∞ 
         (x, 0)) →
       ∃ (O : TopologicalSpace.Opens W)
         (Φ : (S × E₂) ≃ₘ⟮(𝓡∂ 2).prod 𝓘(ℝ, E₂), (𝓡∂ 4)⟯ O),
-        ∀ x, (Φ (x, 0) : W) = e x := by
-  sorry
+        ∀ x, (Φ (x, 0) : W) = e x :=
+  ExoticS4.NeatTube.exists_neatSurfaceTube_aux e he.1
 
 end NeatSurface
 
@@ -185,8 +215,8 @@ theorem exists_morseCriticalValueCrossings
       ∀ t x y, IsCriticalValueTie (fun z => g (t, z)) x y →
         (mfderiv (𝓡∂ 1) 𝓘(ℝ) (fun s => g (s, x) - g (s, y)) t ≠ 0) ∧
         (∀ x' y', IsCriticalValueTie (fun z => g (t, z)) x' y' →
-          (x' = x ∧ y' = y) ∨ (x' = y ∧ y' = x)) := by
-  sorry
+          (x' = x ∧ y' = y) ∨ (x' = y ∧ y' = x)) :=
+  ValueCrossing.exists_crossings f hf hends hA
 
 end CriticalValues
 

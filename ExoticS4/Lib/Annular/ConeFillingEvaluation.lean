@@ -189,7 +189,7 @@ include hT in
 /-- In the undeformed reduced disk of any matching, the undotted coordinate
 of the ordinary identity is one. Consequently even in this specialization
 no closed cone filling projects to that shifted identity class. This
-includes the two nested four-foot bank identities (F 569–586, 1196–1201,
+includes the two nested four-foot boundary identities (F 569–586, 1196–1201,
 X 1752–1760). -/
 theorem reduced_matching_no_cycle_over_identity :
     let G := FoamCat.reduceFamily D

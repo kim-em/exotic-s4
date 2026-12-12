@@ -6,7 +6,7 @@ public import ExoticS4.Lib.Annular.PortPotential
 /-!
 # Reduced sewing at an annular cut
 
-The actual planar operations for exchanging the two banks of a cut descend
+The planar operations for exchanging the two boundary sides of a cut descend
 through the homogeneous foam specialization of F l.1196–1200. Their signed
 port potential is transported by the same sewing functor (F l.1599–1613
 and 1628–1637, X l.4406–4418).
@@ -67,11 +67,11 @@ theorem reducedSew_portPotential [Fintype C] [Fintype C'] (θ : Equiv.Perm C) (k
   congrArg (FoamCat₀.reduce P k C').map
     (PlanarStack.sew_portPotential θ keep X outWeight inWeight matched)
 
-/-- Close the remaining marked bank of a reduced stack. -/
+/-- Close the remaining marked boundary side of a reduced stack. -/
 abbrev reducedCloseSeam : FoamCat₀ P k (A ⊕ A) ⥤ FoamCat₀ P k Empty :=
   reducedSew (Equiv.sumComm A A) (SeamedWeb.closeEmbedding _)
 
-/-- The two-step placement, first stack along one bank, then close the other. -/
+/-- The two-step placement: first stack along one side, then close the other. -/
 abbrev reducedPlacement (X : FoamCat₀ P k (A ⊕ B)) (Y : FoamCat₀ P k (B ⊕ A)) :
     FoamCat₀ P k Empty :=
   reducedCloseSeam.obj (PlanarStack.reducedObj X Y)
@@ -81,7 +81,7 @@ def reducedPlacementMap {X X' : FoamCat₀ P k (A ⊕ B)} {Y Y' : FoamCat₀ P k
     (f : X ⟶ X') (g : Y ⟶ Y') : reducedPlacement X Y ⟶ reducedPlacement X' Y' :=
   reducedCloseSeam.map (PlanarStack.reducedMap f g)
 
-/-- Stacking and then closing has the same object as simultaneous two-bank sewing. -/
+/-- Stacking and then closing has the same object as simultaneous two-sided sewing. -/
 theorem closeStack_eq (X : FoamCat P k (A ⊕ B)) (Y : FoamCat P k (B ⊕ A)) :
     closeSeam.obj (PlanarStack.obj X Y) = obj X Y :=
   congrArg (fun W : Web Empty (X.E ⊕ Y.E) =>
@@ -106,7 +106,7 @@ private theorem closeStack_natural {X X' : FoamCat P k (A ⊕ B)} {Y Y' : FoamCa
   simp only [closeWeb_stack]
   exact (map f g).property.supported.mul_proj.trans (map f g).property.supported.proj_mul.symm
 
-/-- Closing both marked banks at once gives the comparison object for the
+/-- Closing both marked boundary sides at once gives the comparison object for the
 reduced two-step placement. -/
 def reducedPlacementIso (X : FoamCat₀ P k (A ⊕ B)) (Y : FoamCat₀ P k (B ⊕ A)) :
     reducedPlacement X Y ≅ (FoamCat₀.reduce P k Empty).obj (obj X.as Y.as) :=
@@ -125,13 +125,13 @@ theorem reducedPlacementIso_map {X X' : FoamCat P k (A ⊕ B)}
     reducedPlacementIso, Functor.mapIso_hom, eqToIso.hom, ← Functor.map_comp] using
     congrArg (FoamCat₀.reduce P k Empty).map (closeStack_natural f g)
 
-/-- Moving the cut to the opposite bank is a reduced placement isomorphism. -/
+/-- Moving the cut to the opposite boundary side is a reduced placement isomorphism. -/
 def reducedRotate (X : FoamCat₀ P k (A ⊕ B)) (Y : FoamCat₀ P k (B ⊕ A)) :
     reducedPlacement X Y ≅ reducedPlacement Y X :=
   reducedPlacementIso X Y ≪≫ (FoamCat₀.reduce P k Empty).mapIso (rotate X.as Y.as) ≪≫
     (reducedPlacementIso Y X).symm
 
-/-- The opposite-bank recut intertwines actual placement on both reduced foam Homs
+/-- The opposite-side recut intertwines placement on both reduced foam Homs
 (X l.1757–1760, F l.1196–1200 and 262–266). -/
 theorem reducedRotate_natural {X X' : FoamCat₀ P k (A ⊕ B)} {Y Y' : FoamCat₀ P k (B ⊕ A)}
     (f : X ⟶ X') (g : Y ⟶ Y') :

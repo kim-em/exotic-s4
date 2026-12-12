@@ -32,7 +32,7 @@ variable {H M K N K' N' V V' : Type*} [TopologicalSpace H]
   [NormedAddCommGroup V'] [NormedSpace ℝ V'] [TopologicalSpace K']
   [TopologicalSpace N'] [ChartedSpace K' N'] {J' : ModelWithCorners ℝ V' K'} [IsManifold J' ∞ N']
 
-/-- Read a curve and its two tangent representatives in smooth ambient coordinates. -/
+/-- Evaluate a curve and its two tangent representatives in smooth ambient coordinates. -/
 def mapCurve (g : C^∞⟮J, N; J', N'⟯) (f : FramedCurveMaps I J M N) :
     FramedCurveMaps I J' M N' :=
   (g.comp f.1, fun j ↦ ContMDiffMap.comp
@@ -53,7 +53,7 @@ theorem mapCurve_leftInverse (g : C^∞⟮J, N; J', N'⟯) (h : C^∞⟮J', N'; 
 variable {P L D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D] [TopologicalSpace L]
   [TopologicalSpace P] [ChartedSpace L P] {IP : ModelWithCorners ℝ D L} [IsManifold IP ∞ P]
 
-/-- A jointly smooth ambient reading acts continuously on all weak Whitney curve data
+/-- A jointly smooth ambient coordinate map acts continuously on all weak Whitney curve data
 over arbitrary continuous parameter families. -/
 theorem continuous_mapCurve [FiniteDimensional ℝ V] (g : P → C^∞⟮J, N; J', N'⟯)
     (hg : ContMDiff (IP.prod J) J' ∞ (fun z : P × N ↦ g z.1 z.2)) :
@@ -87,7 +87,7 @@ Restricting to nonnegative radii gives the one-centre incidence blowup. -/
 def incidence (d : D) (y : Y) : X := (d.1 + d.2 (y.1 • (y.2 : E)), y.2)
 
 /-- Signed radius in a moving frame. Supply the inverse linear frame in the second entry.
-This reading extends smoothly off the incidence locus in the ambient product. -/
+This map extends smoothly off the incidence locus in the ambient product. -/
 def readRadius (d : D) (x : X) : Y := (inner ℝ (d.2 (x.1 - d.1)) (x.2 : E), x.2)
 
 theorem smooth_incidence : ContMDiff ((JD).prod JY) JX ∞ (uncurry incidence) := by
@@ -105,7 +105,7 @@ theorem smooth_readRadius : ContMDiff ((JD).prod JX) JY ∞ (uncurry readRadius)
         (contMDiff_coe_sphere.comp (contMDiff_snd.comp contMDiff_snd)))).prodMk
           (contMDiff_snd.comp contMDiff_snd)
 
-/-- Reading in the inverse frame recovers the signed radius and direction, including
+/-- Evaluating in the inverse frame recovers the signed radius and direction, including
 at the entire exceptional sphere. -/
 theorem read_incidence (c : E) (A : E ≃L[ℝ] E) :
     LeftInverse (readRadius (c, A.symm)) (incidence (c, A)) := by
@@ -116,7 +116,7 @@ theorem read_incidence (c : E) (A : E ≃L[ℝ] E) :
 def writeMap (d : D) : C^∞⟮JY, Y; JX, X⟯ :=
   ⟨incidence d, smooth_incidence.comp (contMDiff_const.prodMk contMDiff_id)⟩
 
-/-- Bundled signed-radius reading on position and direction. -/
+/-- Bundled signed-radius coordinate map on position and direction. -/
 def readMap (d : D) : C^∞⟮JX, X; JY, Y⟯ :=
   ⟨readRadius d, smooth_readRadius.comp (contMDiff_const.prodMk contMDiff_id)⟩
 
@@ -139,7 +139,7 @@ local notation "Ext" => Exterior center frame source target region bank
 
 instance : TopologicalSpace Ext := inferInstanceAs (TopologicalSpace (Subtype _))
 
-/-- A marked moving frame and its inverse each give a continuous reading
+/-- A marked moving frame and its inverse each give a continuous coordinate map
 of the spatial variable. The parameter itself only has to be topological. -/
 structure ContinuousFrame : Prop where
   center_cont : Continuous center
@@ -206,7 +206,7 @@ theorem serreFibration_projection (h : ContinuousFrame center frame) :
 
 /-- The whole Euclidean framed-centre base, with the operator topology on
 the general linear group. Restriction to a chamber and to positive determinant
-is obtained by precomposing the centre and frame readings with subtype inclusion. -/
+is obtained by precomposing the centre and frame maps with subtype inclusion. -/
 theorem continuous_allFrames :
     ContinuousFrame (Prod.fst : E × Lˣ → E)
       (fun d ↦ ContinuousLinearEquiv.unitsEquiv ℝ E d.2) :=
@@ -234,7 +234,7 @@ variable {n : ℕ} {U : Set E} {coordinates : _root_.Orientation ℝ (Fin 3 → 
 
 local notation "Centers" => LinearInputConfiguration n U coordinates ambient
 
-/-- Read the labelled jet directly from the tangent frame bundle in a Euclidean
+/-- Extract the labelled jet directly from the tangent frame bundle in a Euclidean
 chamber. The domain identification takes the Euclidean norm on the input coordinates. -/
 def inputFrame (i : Fin n) (b : Centers) : E ≃L[ℝ] E :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).trans (b.val i).frameEquiv

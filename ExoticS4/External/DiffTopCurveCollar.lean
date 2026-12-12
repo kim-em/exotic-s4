@@ -5,6 +5,8 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 
+import ExoticS4.Lib.Topology.CurveCollar
+
 /-!
 # Fixing a collar of the endpoints of a neat curve
 
@@ -23,7 +25,7 @@ open scoped ContDiff Manifold Topology TauCeti.ManifoldWeakWhitney
 variable {M N : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace 1) M]
   [IsManifold (𝓡∂ 1) ∞ M] [CompactSpace M] [T2Space M]
   [TopologicalSpace N] [ChartedSpace (EuclideanHalfSpace 3) N]
-  [IsManifold (𝓡∂ 3) ∞ N] [T2Space N] [SecondCountableTopology N]
+  [IsManifold (𝓡∂ 3) ∞ N] [T2Space N]
 
 /-- F l.319–324, 391–393. Neat curves are embedded, meet the bank precisely
 at their endpoints, and are transverse there. -/
@@ -50,10 +52,11 @@ theorem isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty [CompactSpace N]
     [Nonempty ↥((𝓡∂ 1).boundary M)] (ref : NeatCurve M N) (c : SmoothCollar 0 ∞ M) :
     (ContinuousMap.subtypeVal
       {f : ref.FixedEnds | ∀ x (t : normalIioOpens 1), (t.val.val 0 : ℝ) ≤ 1 / 2 →
-        f.val.val (c (x, t)) = ref.val (c (x, t))}).IsWeakHomotopyEquivalence := by
-  sorry
+        f.val.val (c (x, t)) = ref.val (c (x, t))}).IsWeakHomotopyEquivalence :=
+  Nonempty.elim ‹Nonempty ↥((𝓡∂ 1).boundary M)› fun _ =>
+    ExoticS4.CurveCollar.isWeakHomotopyEquivalence_fixCurveCollar_of_nonempty ref c
 
-omit [CompactSpace M] [T2Space M] [T2Space N] [SecondCountableTopology N] in
+omit [CompactSpace M] [T2Space M] [T2Space N] in
 /-- With no endpoints the collar condition is vacuous, so the inclusion is a
 homeomorphism. -/
 theorem isWeakHomotopyEquivalence_fixCurveCollar_of_isEmpty

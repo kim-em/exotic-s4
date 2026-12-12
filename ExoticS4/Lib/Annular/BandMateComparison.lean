@@ -8,10 +8,10 @@ public import Mathlib.CategoryTheory.Idempotents.FunctorExtension
 /-!
 # Comparing two normalized bends of a common disk placement
 
-After transporting the straight product ends to one chart, the two closing
+After transporting the straight product ends to one presentation, the two closing
 functors may still differ. F 817–825 needs the comparison on the entire Hom
 kernel, with the sign of the marked cylinder. The counit of the first closure
-determines that comparison. This calculation is in the strict dg chart.
+determines that comparison. This calculation is in the strict dg model.
 -/
 
 @[expose] public noncomputable section
@@ -106,7 +106,7 @@ theorem changeBand_apply (x : C.Obj) (y : D.Obj) (v : (C.Hom x (G₀.obj y)).V) 
   rw [mateKernel_app, unmateKernel_app]
   rfl
 
-/-- In two successive cuts the two maps of the middle chart cancel on every
+/-- In two successive cuts the two maps of the middle presentation cancel on every
 chain before passing to the coend (F 827–839). -/
 theorem changeBand_trans (x : C.Obj) (y : D.Obj) (v : (C.Hom x (G₀.obj y)).V) :
     ((B.changeBand E).app x y).f (((A.changeBand B).app x y).f v) =
@@ -198,9 +198,9 @@ theorem changeBandSummands_trans (X : ClosedProjector C) (Y : ClosedProjector D)
       (A.changeBandSummands E X Y).hom.f v :=
   Subtype.ext (A.changeBand_trans B E X.obj Y.obj v.val)
 
-/-- Negating both bends in one chart preserves both dg naturality equations
+/-- Negating both bends in one presentation preserves both dg naturality equations
 and both triangles (F 817–820, 1519–1528). It supplies a test of the
-*relative* normalization when the other chart is independently evaluated. -/
+*relative* normalization when the other presentation is independently evaluated. -/
 def oppositeSign : NormalizedAdjunction F G₀ where
   unit x := -A.unit x
   unit_deg x := neg_mem (A.unit_deg x)
@@ -213,8 +213,8 @@ def oppositeSign : NormalizedAdjunction F G₀ where
   left_triangle x := by simp only [map_neg, LinearMap.neg_apply, neg_neg, A.left_triangle]
   right_triangle y := by simp only [map_neg, LinearMap.neg_apply, neg_neg, A.right_triangle]
 
-/-- Crossing once into the oppositely normalized chart changes the sign of
-*every* coefficient, even though either chart separately straightens to the
+/-- Crossing once into the oppositely normalized presentation changes the sign of
+*every* coefficient, even though either presentation separately straightens to the
 identity (F 817–825). -/
 theorem changeBand_oppositeSign (x : C.Obj) (y : D.Obj) (v : (C.Hom x (G₀.obj y)).V) :
     ((A.changeBand A.oppositeSign).app x y).f v = -v := by
@@ -226,7 +226,7 @@ namespace ExoticS4.Annular.RadialClosure
 
 open CategoryTheory CategoryTheory.Idempotents DGCat Gl2 Gl2.Tangle
 
-/-- Include a chain projector on one labelled finite complex into the dg chart
+/-- Include a chain projector on one labelled finite complex into the dg model
 (F 1191–1195). Its matrix gives the projector in bidegree zero. -/
 def projectorAt {k : Type} [CommRing k] {A : Type*} [Category.{0} A]
     [Preadditive A] [Linear k A] {J : Type} (K : J → Cx A) (j : J)
@@ -286,7 +286,7 @@ theorem neg_cup_not_homotopic [Nontrivial R] (X : FoamCat P k B) :
     ¬ Cx.Homotopic (Cx.singleMap (-(cup X)) 0) (Cx.singleMap (cup X) 0) :=
   fun h => neg_cup_ne_cup X (congrArg (fun f => f.f () ()) (Cx.single_homotopic_eq h))
 
-/-- In the routed chart the independently sign-flipped adjunction passes both
+/-- In the disk presentation the independently sign-flipped adjunction passes both
 triangles, while the mixed cut changes the marked birth. The witness lies on
 the single-term foam complex, hence already occurs among perfect objects
 (F 817–825, 1191–1195, 1539–1545). -/

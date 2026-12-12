@@ -9,7 +9,7 @@ In a chart for F l.313–324, 382–398, give each vertex its own copy of the
 ball (a *screen*). A site on a shell is measured in that copy, even when its
 world radius is zero. Relative similarities act on positions and on the two
 unit normals differently. Paths in a finite branching tree record which
-similarities to apply to read a site in any one of its ancestor screens.
+similarities to apply to evaluate a site in any one of its ancestor screens.
 See S3-04c for the collar, disjointness and chamber conditions.
 -/
 
@@ -42,7 +42,7 @@ theorem graft_assoc (T : Tree I V L) (U : L → Tree I V M) (W : M → Tree I V 
   induction T <;> simp_all [graft]
 
 /-- A path ending at a retained chart of type `V` or an open slot of type `L`
-(F l.321–324). Reading from a subtree gives paths relative to its screen. -/
+(F l.321–324). Evaluating from a subtree gives paths relative to its screen. -/
 inductive Route : Tree I V L → List I → V ⊕ L → Prop where
   | slot (a : L) : Route (.slot a) [] (.inr a)
   | here (v : V) (n : ℕ) (e : Fin n → I) (c : Fin n → Tree I V L) :
@@ -58,7 +58,7 @@ theorem Route.retain {T : Tree I V L} {p x} (h : Route T p x) (U : L → Tree I 
   | here => intro v hv; cases hv; exact .here ..
   | down i _ ih => exact fun hv ↦ .down i (ih hv)
 
-/-- Reading an inserted site traverses exactly the two concatenated paths
+/-- Evaluating an inserted site traverses exactly the two concatenated paths
 (F l.321–324, 427–430). -/
 theorem Route.insert {T : Tree I V L} {p x} (h : Route T p x) (U : L → Tree I V M)
     {a q y} (ha : x = .inr a) (k : Route (U a) q y) :
@@ -104,9 +104,9 @@ theorem Tree.Fits.graft {V L M : Type*} {port : I → Port E} (T : Tree I V L)
   | node v n e c ih => exact ⟨h.1, h.2.1, fun i ↦ ih i (h.2.2 i)⟩
 
 /-- One tree chart of the blown-up boundary. Each vertex carries its entire
-parametrized reading, including distinct sites with the same world image.
+parametrized coordinate, including distinct sites with the same world image.
 The admissible geometric locus uses collared framed exteriors for these
-readings (F l.315–324, 386–398). -/
+coordinates (F l.315–324, 386–398). -/
 structure Corner {V L : Type*} (T : Tree I V L) (Site : V → Type*)
     (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   /-- Relative placements indexed by edge occurrence (F l.315–324). -/
@@ -115,7 +115,7 @@ structure Corner {V L : Type*} (T : Tree I V L) (Site : V → Type*)
   fits : T.Fits port
   /-- Relative shrink factors including all simultaneous zero faces (F l.386–398). -/
   scale : I → Set.Icc (0 : ℝ) 1
-  /-- The framed reading of every marked site in its own vertex (F l.382–389). -/
+  /-- The framed coordinates of every marked site in its own vertex (F l.382–389). -/
   localReading : (v : V) → Site v → E × E × E
 
 /-- Insert a forest in the common labelled chart. The edge and vertex index
@@ -127,7 +127,7 @@ def Corner.graft {V L M : Type*} {T : Tree I V L} {Site : V → Type*}
   { d with fits := d.fits.graft T U hu }
 
 /-- The two associations agree as decorated trees, including every retained
-reading and relative scale, with no nonvanishing hypothesis (F l.321–324). -/
+coordinates and relative scale, with no nonvanishing hypothesis (F l.321–324). -/
 theorem Corner.graft_assoc {V L M N : Type*} {T : Tree I V L} {Site : V → Type*}
     (d : Corner T Site E) (U : L → Tree I V M) (W : M → Tree I V N)
     (hu : ∀ a, (U a).Fits d.port) (hw : ∀ a, (W a).Fits d.port) :
@@ -160,7 +160,7 @@ theorem collar_intervals {s t : ℝ} (hs : s ∈ Set.Icc 0 1) (ht : t ∈ Set.Ic
     Set.Icc (s * t) s ∪ Set.Icc s 1 = Set.Icc (s * t) 1 := by
   exact Set.Icc_union_Icc_eq_Icc (mul_le_of_le_one_right hs.1 ht.2) hs.2
 
-/-- Read a marked framed site along a path from an ancestor screen, or from
+/-- Evaluate a marked framed site along a path from an ancestor screen, or from
 world coordinates at the root (F l.382–390, 427–430). -/
 def read (e : I → Port E) (t : I → ℝ) : List I → E × E × E → E × E × E
   | [], z => z
@@ -179,7 +179,7 @@ theorem read_append (e : I → Port E) (t : I → ℝ) (p q : List I) (z : E × 
   induction p <;> simp_all [read]
 
 /-- A marked vertex inserted at a genuine slot has the same projected framed
-reading whether it is evaluated in its subtree or after grafting (F l.321–324,
+coordinates whether it is evaluated in its subtree or after grafting (F l.321–324,
 427–430). -/
 theorem Corner.project_graft {V L M : Type*} {T : Tree I V L} {Site : V → Type*}
     (d : Corner T Site E) (U : L → Tree I V M) (hu : ∀ a, (U a).Fits d.port)
@@ -198,7 +198,7 @@ coordinates. All other scales and all vertex coordinates survive (F l.386–398)
 theorem face_union (J H : Set I) (t : I → ℝ) : face J (face H t) = face (J ∪ H) t := by
   funext i; by_cases hj : i ∈ J <;> by_cases hh : i ∈ H <;> simp [face, hj, hh]
 
-/-- The compact-family corner identity on the whole marked framed reading.
+/-- The compact-family corner identity on the marked framed evaluation.
 Here `p` can start at any retained vertex, including one already collapsed in
 the world. Both the data and the local site can vary with the parameter (F l.386–398). -/
 theorem read_face_overlap {K : Type*} (J H : Set I) (e : K → I → Port E)
@@ -239,7 +239,7 @@ theorem continuous_read {K : Type*} [TopologicalSpace K] (e : K → I → Port E
       (((hf i).comp (continuous_id.prodMk ih.snd.fst)).prodMk
         ((hf i).comp (continuous_id.prodMk ih.snd.snd)))
 
-/-- Joint smoothness for smooth singular families of screen readings. In
+/-- Joint smoothness for smooth singular families of screen evaluations. In
 particular this applies on every closed face by smooth ambient extension
 of the relative scale coordinates (F l.319–324, 382–398). -/
 theorem contDiff_read {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
@@ -313,7 +313,7 @@ def stratum (J : Set I) : Set (I → ℝ) :=
 
 /-- On a common chart, two continuous extensions from the relative positive
 part agree at every deeper corner. The target may itself be a Hausdorff
-space of family readings (F l.319–324, 386–398). -/
+space of family evaluations (F l.319–324, 386–398). -/
 theorem eqOn_stratum_of_positive {Y : Type*} [TopologicalSpace Y] [T2Space Y]
     (J : Set I) {F G : (I → ℝ) → Y} (hF : ContinuousOn F (stratum J))
     (hG : ContinuousOn G (stratum J))
@@ -348,7 +348,7 @@ variable {K : Type*} [TopologicalSpace K] (J : Set I)
 local notation "familyFace" => (Set.prod (Set.univ : Set K) (stratum J))
 
 /-- For a family of framed sites and moving ports over a closed face, its path
-reading is the unique continuous extension of its relatively positive reading.
+evaluation is the unique continuous extension of its relatively positive evaluation.
 The family parameter may include a marked strand coordinate; no compactness
 restriction is needed on an individual chart (F l.319–324, 386–398). -/
 theorem unique_read_extension (p : List I)
@@ -374,7 +374,7 @@ end
 
 open FramedShellTree
 
-/-- Read the #841 graft in the retained input screen of its first shell.
+/-- Evaluate the #841 graft in the retained input screen of its first shell.
 Only the nominal port radius occurs in a denominator. The moving placement
 is `w ↦ A.center + s * A.radius * w` (F l.386–398). -/
 def enter (A B : Shell) (s : ℝ) : Shell where
@@ -383,7 +383,7 @@ def enter (A B : Shell) (s : ℝ) : Shell where
   height w := A.height (A.center + s * A.radius * w) / A.radius + B.height w
   angle w := s * A.angle (A.center + s * A.radius * w) + B.angle w
 
-/-- The inner screen of a three-level reading extends smoothly through both
+/-- The inner screen of a three-level evaluation extends smoothly through both
 zero factors for varying profiles, ports and observation sites. In particular
 both ordered normals extend (F l.382–398). -/
 theorem enter_framed_smooth {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -488,14 +488,14 @@ theorem enter_middle_normals (A B C : Shell) (r t w : ℝ) (hb : B.radius ≠ 0)
   simpa only [Shell.two, Shell.shrink_one, one_mul, enter] using
     enter_normals (enter A B r) C one_ne_zero hb t w hd hC
 
-/-- Strict matching of two chamber readings at a fixed cut configuration
+/-- Strict matching of two chamber evaluations at a fixed cut configuration
 (F l.321–322, 427–430). -/
 abbrev Match {A B C : Type*} (l : A → C) (r : B → C) :=
   {p : A × B // l p.1 = r p.2}
 
 /-- Local chamber gluing with arbitrary fibers of screen decorations. Decorating
 a matching pair in its two chambers is homeomorphic to matching the decorated
-chambers over the original bank. A path in the bank may be included in the
+chambers over the original boundary face. A path in the face may be included in the
 left factor to use the path-space homotopy pullback (F l.427–438). -/
 def chamberHomeomorph {A B C U V : Type*} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace U] [TopologicalSpace V] (l : A → C) (r : B → C)

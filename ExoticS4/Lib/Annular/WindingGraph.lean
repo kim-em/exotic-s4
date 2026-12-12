@@ -9,7 +9,7 @@ public import TauCeti.Topology.Homotopy.Isotopy.StraightenGraph
 In the interior product chart of X 4696–4698, a closing sector which completes
 the angular coordinate to a homeomorphism makes the bare curve a graph.
 This ambient isotopy retains its oriented longitude, including for the inverse
-traversal. The red web and the product framings require separate readings.
+traversal. The red web and the product framings require separate verifications.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +34,7 @@ theorem straightenClosedWinding (angle : Circle ≃ₜ Circle) (bank : C(Circle,
     fun t s z hz => AmbientIsotopy.straightenGraph_apply_of_mul_norm_le graph (κ := 3)
       (by norm_num) (y := (angle s, z)) (by simpa [graph] using hz) t⟩
 
-/-- In the product chart, match the two meridional banks before closure. A
+/-- In the product coordinates, match the two meridional boundary sides before closure. A
 translation of the whole transverse plane transports every point of the marked
 ribbon by the same amount. Its offset, hence its product framing, is retained
 pointwise for either longitudinal parametrization (X 4685–4698). -/
