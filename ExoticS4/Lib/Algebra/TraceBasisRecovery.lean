@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Basis.Bilinear
 /-!
 # Recovering matrix algebra multiplication from traces
 
-Given two indexed bases of the same matrix algebra over a field and equality
+Given two indexed bases of the same matrix algebra over a commutative ring and equality
 of their pair and triple traces, the basis comparison is an algebra equivalence.
 Given a further pair of matrices with matching traces against these bases,
 the equivalence sends one matrix to the other.
@@ -21,7 +21,7 @@ open Module (Basis)
 
 namespace ExoticS4.GramMatrix
 
-variable {K : Type*} [Field K] {n : ℕ} {ι : Type*}
+variable {K : Type*} [CommRing K] {n : ℕ} {ι : Type*}
 
 local notation "Mat" => Matrix (Fin n) (Fin n) K
 
