@@ -1,7 +1,7 @@
 /-
-Arc-theory `SphericalFunctoriality`, concrete equatorial unknot `FramedLink`, and end-to-end
-`ofArcBend` → `DiskBallEvaluator` → `DerivedGluingTheory` assembly (C3 / C1.movie / C5a;
-F Theorem 1.1, l.237–287, 1181–1302).
+Arc-theory `SphericalFunctoriality`, concrete equatorial unknot `FramedLink`, and conditional
+`ofArcBend` → `DiskBallEvaluator` → `DerivedGluingTheory` assembly given `ArcDiskGluingInputs`
+(C3 / C1.movie / C5a; F Theorem 1.1, l.237–287, 1181–1302).
 -/
 module
 
@@ -20,7 +20,7 @@ This module connects the constructed arc disk theory `Gl2DiskTheory.arc` /
 
 1. **Concrete equatorial unknot (`equatorialUnknot`)**: an explicit `FramedLink` in `S³ ⊂ E4`
    with `cone = {x | x ≠ 0 ∧ x 2 = 0 ∧ x 3 = 0}` and unit-normalized transverse framing
-   `x ↦ ‖x‖⁻¹ • (x 2, x 3)`, discharging `unknot_cone` and `unknot_frame` unconditionally.
+   `x ↦ ‖x‖⁻¹ • (x 2, x 3)`, proving `unknot_cone` and `unknot_frame`.
 2. **Shifted chain-map composition and `SphericalFunctoriality` on `ofArc`**:
    `FoamCat.shiftAddIso` and `FoamCat.Reduced.mapFromShift_comp` compose quantum-shifted
    reduced foam maps; `SphericalCobordism.isotopic_of_collarFixed` lifts collar-fixed filling
@@ -576,8 +576,9 @@ def toSplitPresentations {G : Gl2DiskTheory k} (hG : T.toGl2DiskTheory = G) :
   pres := M.pres
   states_eq _ := rfl
 
-/-- Discharge `SplitPresentationCoherence` from `MultiSplitMovieData` and multi-input (`n ≥ 2`)
-isotopy/grafting compatibility; all `n ≤ 1` obligations hold unconditionally. -/
+/-- Deduce `SplitPresentationCoherence` given `MultiSplitMovieData`, `F : SphericalFunctoriality T`,
+and the multi-input (`n ≥ 2`) isotopy and grafting compatibility hypotheses (`isotopy_compat`,
+`graft_compat`); the `n ≤ 1` cases follow from `SmallDiskMovieLaws`. -/
 theorem toCoherence {G : Gl2DiskTheory k} (hG : T.toGl2DiskTheory = G)
     (F : SphericalFunctoriality T)
     (isotopy_compat : ∀ {ℓ : FramedLink} (B B' : BallFilling (fun _ => Unit) ℓ), 2 ≤ B.n →
@@ -745,9 +746,10 @@ def toDiskBallEvaluator :
     DiskBallEvaluator (CoherentDiskAlgebra.stationary (Gl2DiskTheory.arc P hT)) :=
   ⟨I.toDiskTurnBallReadings⟩
 
-/-- **End-to-end `DerivedGluingTheory k` assembly** from `ArcDiskGluingInputs` via
-`DerivedGluingTheory.ofDiskEvaluatorSplitPresentations` (nodes C3, C1.movie, C5a;
-F Theorem 1.1, l.237–287, 1181–1302). -/
+/-- Conditional `DerivedGluingTheory k` assembly given `I : ArcDiskGluingInputs P hT`
+(which supplies the spherical presentation laws, multi-split movie data, and `n ≥ 2`
+isotopy/grafting compatibility) via `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations`
+(nodes C3, C1.movie, C5a; F Theorem 1.1, l.237–287, 1181–1302). -/
 def toDerivedGluingTheory : DerivedGluingTheory k :=
   DerivedGluingTheory.ofDiskEvaluatorSplitPresentations I.toDiskBallEvaluator
     I.toSplitPresentations I.toSphericalFunctoriality I.toSplitPresentationCoherence

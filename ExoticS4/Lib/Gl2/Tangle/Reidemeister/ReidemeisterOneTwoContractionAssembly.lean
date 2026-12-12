@@ -61,10 +61,10 @@ assembly:
    `negativeInsertion`, `negativeRemoval`), derives antisymmetry and unit-trace identities for
    ETW's singleton factor `Pigments.singletonFactor`, and exhibits the monochromatic/bichromatic
    state-support dichotomy between curl saddles and decorated survivor maps.
-5. **Section 5 — Master Reidemeister I & II Contraction Unifying Assembly**:
-   Unifies all four packages into `ReidemeisterOneTwoContractionMaster`, proves cross-package
-   coherence theorems, and establishes the top-level master theorem and functorial invariance
-   under arbitrary additive functors.
+5. **Section 5 — Combined Reidemeister I & II Contraction Assembly**:
+   Combines all four packages into `ReidemeisterOneTwoContractionMaster`, proves cross-package
+   coherence theorems, and states the combined theorem and functorial invariance under arbitrary
+   additive functors.
 -/
 
 @[expose] public noncomputable section
@@ -1401,8 +1401,8 @@ theorem diamond_active_edge_iff (p q : Bool × Bool) :
         (p = (false, true) ∧ q = (true, true)) := by
   rcases p with ⟨(_ | _), (_ | _)⟩ <;> rcases q with ⟨(_ | _), (_ | _)⟩ <;> decide
 
-/-- All 12 non-edge differential entries of any two-crossing complex with diamond degrees
-vanish unconditionally. -/
+/-- Given `hd : IsHomog n n 1 δ` and `hdeg : ∀ p, n p = Cx.RIIDiamond.degree p`, all 12
+non-edge differential entries of the two-crossing complex vanish. -/
 theorem fourCube_d_zero_of_not_edge {W : Bool × Bool → A} {n : Bool × Bool → ℤ}
     {δ : Cx.FourCube.obj W ⟶ Cx.FourCube.obj W} (hd : IsHomog n n 1 δ)
     (hdeg : ∀ p, n p = Cx.RIIDiamond.degree p) (p q : Bool × Bool)
@@ -2320,8 +2320,8 @@ def reidemeisterOneTwoContractionMaster : ReidemeisterOneTwoContractionMaster P 
      antiToParallelEquiv_coherence.right.right.left,
      antiToParallelEquiv_coherence.right.right.right.left⟩
 
-/-- **Reidemeister I & II Contraction Master Theorem (Paper F l.1272–1283; ETW Lemma 3.18):**
-over any equivariant pigment ring `(R, P)` with `2` invertible and any base ring `k → R`:
+/-- **Combined Reidemeister I & II Contraction Theorem (Paper F l.1272–1283; ETW Lemma 3.18):**
+given an equivariant pigment ring `(R, P)` with `2` invertible and any base ring `k → R`:
 1. The bigon regluing permutation has order 3 and its four resolutions have exact admissible
    state counts `(4, 8, 4, 4)`, while the curl strand and curl circle have state counts `(2, 4)`;
 2. Both antiparallel and parallel R2 complexes strictly deformation-retract onto

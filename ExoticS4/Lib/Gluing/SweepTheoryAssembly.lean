@@ -1061,9 +1061,10 @@ def _root_.ExoticS4.SweepTheory.ofExchangeReadings
       rw [vacValueOfReading_class, vacPairedClass g, map_mul,
         cls_vacMul F (vacTClosed g) (vacTClosed g⁻¹), vacTClass, vacTClass] }
 
-/-- Specialized end-to-end assembly of `SweepTheory k F G` from a `CyclicSweepFamily`
-of commuting regularized vacuum sweep operators (bridging `CyclicSweepTrace.lean`
-with `Sweep.lean`, F l.2500–2619). -/
+/-- Conditional assembly of `SweepTheory k F G`, given a `CyclicSweepFamily` of commuting
+regularized vacuum sweep operators together with sweep evaluation, pole-bound, exchange, and
+vacuum compatibility hypotheses (connecting `CyclicSweepTrace.lean` with `Sweep.lean`,
+F l.2500–2619). -/
 def sweepTheoryOfCyclicSweepFamily
     {F : FaceTheory k o cut T} {G : SweepFaceGeometry F}
     (reading : ∀ (_ : G.Word) (p : G.geometry.AdaptedPresentation)
