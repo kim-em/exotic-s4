@@ -438,6 +438,7 @@ import ExoticS4.Lib.Gl2.Tangle.CxExpand
 import ExoticS4.Lib.Gl2.Tangle.CxNatural
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Diagram
+import ExoticS4.Lib.Gl2.Tangle.DiagramBaseChange
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
 import ExoticS4.Lib.Gl2.Tangle.DiagramDifferential
@@ -449,6 +450,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramTable
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
+import ExoticS4.Lib.Gl2.Tangle.FoamBaseChange
 import ExoticS4.Lib.Gl2.Tangle.FoamComplexCategoryAssembly
 import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
@@ -481,6 +483,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoField
 import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoMovieAssembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -632,6 +635,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalStack
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalTurn
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
+import ExoticS4.Lib.Gl2.Tangle.MovieBaseChange
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidWord
 import ExoticS4.Lib.Gl2.Tangle.Parameter
@@ -639,6 +643,7 @@ import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
 import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
 import ExoticS4.Lib.Gl2.Tangle.ReducedBend
+import ExoticS4.Lib.Gl2.Tangle.ReducedHomBaseChange
 import ExoticS4.Lib.Gl2.Tangle.Reflection
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
@@ -821,6 +826,7 @@ import ExoticS4.Lib.Gluing.BandSlideLocalizationAssembly
 import ExoticS4.Lib.Gluing.BandSlidePrimitive
 import ExoticS4.Lib.Gluing.BandSlideTuple
 import ExoticS4.Lib.Gluing.BankOrder
+import ExoticS4.Lib.Gluing.BaseChange
 import ExoticS4.Lib.Gluing.CollarPathCategory
 import ExoticS4.Lib.Gluing.CollarTransport
 import ExoticS4.Lib.Gluing.CollaredCut
@@ -930,6 +936,7 @@ import ExoticS4.Lib.Gluing.WidthLayerSupport
 import ExoticS4.Lib.Gluing.WidthRelativePrime
 import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.AdjacentPairResolution
+import ExoticS4.Lib.Homological.BaseChange
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BankCrossingExtension
@@ -1079,6 +1086,7 @@ import ExoticS4.Lib.Homological.KernelArgument
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
+import ExoticS4.Lib.Homological.MultilinearBaseChange
 import ExoticS4.Lib.Homological.PantsLocalHomology
 import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RayReduction
@@ -1214,6 +1222,7 @@ import ExoticS4.Lib.Interfaces.Gl2Disk
 import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
+import ExoticS4.Lib.Lasagna.BaseChange
 import ExoticS4.Lib.Lasagna.CapExteriorConnected
 import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
@@ -1565,6 +1574,9 @@ import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SlabStacking
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
+import ExoticS4.Lib.Movie.SmoothDiagramMovies
+import ExoticS4.Lib.Movie.SmoothFramedMovies
+import ExoticS4.Lib.Movie.SmoothSphericalDescent
 import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalCobordismAssembly
@@ -1761,6 +1773,7 @@ import ExoticS4.Paper.Characters.CompanionCharacter
 import ExoticS4.Paper.Characters.CompanionMatching
 import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.CompanionSignGluing
+import ExoticS4.Paper.Characters.ComplexPinData
 import ExoticS4.Paper.Characters.ComplexRigidPin
 import ExoticS4.Paper.Characters.ConcreteBarPresentations
 import ExoticS4.Paper.Characters.ConcreteMatchedPin
@@ -1818,6 +1831,7 @@ import ExoticS4.Paper.Characters.MatchedCoordinateRing
 import ExoticS4.Paper.Characters.MatchedExternalCharacterRigidityAssembly
 import ExoticS4.Paper.Characters.MatchedFreeDensity
 import ExoticS4.Paper.Characters.MatchedPinRigidity
+import ExoticS4.Paper.Characters.MatchedPinTransport
 import ExoticS4.Paper.Characters.MatchedPoint
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.MatchingFamily
@@ -1871,6 +1885,7 @@ import ExoticS4.Paper.Characters.ReducedPoint
 import ExoticS4.Paper.Characters.RetainedIntegralRealization
 import ExoticS4.Paper.Characters.RetainedThetaTraces
 import ExoticS4.Paper.Characters.RuledDifferential
+import ExoticS4.Paper.Characters.SL2BaseChange
 import ExoticS4.Paper.Characters.SL2TraceFiniteness
 import ExoticS4.Paper.Characters.SatellitePinActivity
 import ExoticS4.Paper.Characters.SatellitePinMatchingAssembly
@@ -1962,6 +1977,7 @@ import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.CubeFiltration
+import ExoticS4.Paper.Heart.ExactStacking
 import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
@@ -2248,6 +2264,9 @@ import ExoticS4.Paper.Manifold.PolygonAttachedExterior
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCapClosure
 import ExoticS4.Paper.Manifold.PolygonCapFilling
+import ExoticS4.Paper.Manifold.PolygonCapHelpers
+import ExoticS4.Paper.Manifold.PolygonCapRescale
+import ExoticS4.Paper.Manifold.PolygonCapSphereAssembly
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
@@ -2528,6 +2547,7 @@ import ExoticS4.Paper.PageEstimate.PageEstimateSupportTruncationAssembly
 import ExoticS4.Paper.PageEstimate.PantsQuiver
 import ExoticS4.Paper.PageEstimate.PlacedSheets
 import ExoticS4.Paper.PageEstimate.PlacedTranslation
+import ExoticS4.Paper.PageEstimate.PointedCellResolution
 import ExoticS4.Paper.PageEstimate.PointedCounit
 import ExoticS4.Paper.PageEstimate.RegularModule
 import ExoticS4.Paper.PageEstimate.ResidueEdge
