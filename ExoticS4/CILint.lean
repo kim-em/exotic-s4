@@ -473,6 +473,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoField
 import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoMovieAssembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -1954,6 +1955,7 @@ import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.CubeFiltration
+import ExoticS4.Paper.Heart.ExactStacking
 import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
@@ -2364,6 +2366,9 @@ import ExoticS4.Paper.Manifold.SatellitePhysicalPolarLimit
 import ExoticS4.Paper.Manifold.SatellitePolarCollarMarking
 import ExoticS4.Paper.Manifold.SatellitePreferredPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePreferredSixLegs
+import ExoticS4.Paper.Manifold.SatelliteRadialAngle
+import ExoticS4.Paper.Manifold.SatelliteRadialAngleSlopes
+import ExoticS4.Paper.Manifold.SatelliteRadialCollar
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
@@ -2388,6 +2393,7 @@ import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
+import ExoticS4.Paper.Manifold.SatelliteSmoothRadialModel
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteStandardBoundary
 import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
