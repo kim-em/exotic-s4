@@ -33,7 +33,7 @@ Paper F Section 5.3 (F l.2770–2786, 3151–3179) connects four ingredients:
    `prodTelescopeMap_quasiIso_iff_prodPow`).
 4. **Tensor-product stability of `NilpotentEndDifference` and `shiftedTargetTorsion`.**
    `NilpotentEndDifference` is closed under sums, differences, products, and powers of commuting
-   endomorphisms, transferring directly to `shiftedTargetTorsion`. Wiring `TensorEndNilpotence`
+   endomorphisms, transferring directly to `shiftedTargetTorsion`. Combining `TensorEndNilpotence`
    and `EvenEndNilpotence` into `VerdierEndComparison`, locally nilpotent end-action differences
    on tensor factors descend to `NilpotentEndDifference` on tensor-product cohomology `H(A ⊗ B)`,
    both over a field and over any commutative ring via null-homotopic powers.
@@ -1776,7 +1776,7 @@ theorem shiftedTargetTorsion_of_exactFunctor {C' : Type*} [Category* C'] [HasZer
 
 end TriangulatedStability
 
-/-! ### Wiring `TensorEndNilpotence` and `EvenEndNilpotence` into `ModuleCat` -/
+/-! ### Applying `TensorEndNilpotence` and `EvenEndNilpotence` in `ModuleCat` -/
 
 section ModuleCatBridge
 
@@ -2001,7 +2001,7 @@ private theorem evenMapH_lTensor_sub {A B : GComplex k}
     ((evenEnds (A.tensor B)).sub_mem (lTensor_mem_evenEnds A hvB) (lTensor_mem_evenEnds A huB))
     hsub).trans (evenMapH_sub (lTensor_mem_evenEnds A hvB) (lTensor_mem_evenEnds A huB))).symm
 
-/-- **Tensor-product `NilpotentEndDifference` over any commutative ring** (wiring
+/-- Tensor-product `NilpotentEndDifference` over any commutative ring (applying
 `EvenEndNilpotence` into `VerdierEndComparison`, F l.2773–2786):
 if `f ∈ evenEnds A` and `g ∈ evenEnds B` have null-homotopic powers `f^m` and `g^n`, then their
 slot sum on `H(A ⊗ B)` gives `NilpotentEndDifference` against `0` for every source module `M`. -/
@@ -2054,7 +2054,7 @@ section FieldTensorBridge
 variable {k : Type} [Field k]
 
 /-- **Tensor-product `NilpotentEndDifference` for bidegree-`(0,0)` chain maps over a field**
-(wiring `TensorEndNilpotence` into `VerdierEndComparison`, F l.2773–2779). -/
+(applying `TensorEndNilpotence` to `VerdierEndComparison`, F l.2773–2779). -/
 theorem nilpotentEndDifference_tensorMap_mapH {A B : GComplex k}
     {M : Type} [AddCommGroup M] [Module k M] [Module.Finite k M]
     (f : GComplex.Hom A A) (g : GComplex.Hom B B)
@@ -2066,7 +2066,7 @@ theorem nilpotentEndDifference_tensorMap_mapH {A B : GComplex k}
     (GComplex.Hom.tensorMap_mapH_locallyNilpotent f g h)
 
 /-- **Tensor slot-sum `NilpotentEndDifference` for bidegree-`(0,0)` chain maps over a field**
-(wiring `TensorEndNilpotence.tensorSlotSum_mapH_locallyNilpotent` into `VerdierEndComparison`). -/
+(applying `TensorEndNilpotence.tensorSlotSum_mapH_locallyNilpotent` to `VerdierEndComparison`). -/
 theorem nilpotentEndDifference_tensorSlotSum_mapH {A B : GComplex k}
     {M : Type} [AddCommGroup M] [Module k M] [Module.Finite k M]
     (f : GComplex.Hom A A) (g : GComplex.Hom B B)
@@ -2078,7 +2078,7 @@ theorem nilpotentEndDifference_tensorSlotSum_mapH {A B : GComplex k}
     (fun _ => ⟨1, by simp⟩) (tensorSlotSum_mapH_locallyNilpotent f g hf hg)
 
 /-- **Tensor slot-sum `NilpotentEndDifference` for shifted even operators over a field**
-(wiring `EvenEndNilpotence.evenTensorSlotSum_locallyNilpotent` into `VerdierEndComparison`,
+(applying `EvenEndNilpotence.evenTensorSlotSum_locallyNilpotent` to `VerdierEndComparison`,
 F l.2779–2782). -/
 theorem nilpotentEndDifference_evenTensorSlotSum_field {A B : GComplex k}
     {M : Type} [AddCommGroup M] [Module k M] [Module.Finite k M]

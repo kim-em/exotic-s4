@@ -2,11 +2,11 @@ import ExoticS4.Paper.Characters.ConcretePinIntegralDescent
 import ExoticS4.Paper.Characters.UnconditionalCycleFace
 
 /-!
-# Integral matched pins, principal-open localization, and unconditional cycle-face tests
+# Integral matched pins, principal-open localization, and cycle-face tests
 
-Wire the principal-open localization and integral matched-pin packaging of
-`ConcretePinIntegralDescent` directly into the unconditional cycle-face trace prescriptions and
-two-test non-square discriminant theorems of `UnconditionalCycleFace` (blueprint I.24; paper X,
+Connect the principal-open localization and integral matched-pin packaging of
+`ConcretePinIntegralDescent` with the cycle-face trace prescriptions and two-test non-square
+discriminant theorems of `UnconditionalCycleFace` (blueprint I.24; paper X,
 lines 1397–1405, 1523–1603):
 
 1. **Localization-away preservation of normality, fraction fields, and trace charts:**
@@ -253,10 +253,11 @@ private theorem transcendental_of_injective_algHom {R A B : Type*} [CommRing R] 
   refine ⟨p, hp, hf ?_⟩
   rw [← Polynomial.aeval_algHom_apply, hpe, map_zero]
 
-/-- I.24, paper X lines 1523–1577 and 1591–1594. Function-field unconditional cycle-face trace
-prescriptions weakening `IsUnit (squareWordDefect ...)` in
-`exists_unconditional_cycleFace_trace_prescriptions_of_functionField` to mere nonvanishing
-`squareWordDefect ... ≠ 0` (together with any nonzero `openFactor : A`) by passing to
+/-- I.24, paper X lines 1523–1577 and 1591–1594. Function-field cycle-face trace prescriptions
+(given `hF`, `hex`, `chart`, `meridianChart`, `hEigen`, `hWord`, nonzero `squareWordDefect`, and
+nonzero `openFactor`), weakening `IsUnit (squareWordDefect ...)` in
+`exists_unconditional_cycleFace_trace_prescriptions_of_functionField` to nonvanishing
+`squareWordDefect ... ≠ 0` by passing to
 `U = Localization.Away (openFactor * sixZoneDefectProduct ρ u v)`. -/
 theorem exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects_functionField
     {B A F : Type} [Field B] [Finite B] [CharP B 41]
@@ -344,10 +345,11 @@ theorem exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects_fu
       ext g a b; rfl
     simpa only [hcomp] using hw j
 
-/-- I.24, paper X lines 1523–1577 and 1591–1594. Finite-type `ZMod 41`-domain unconditional
-cycle-face trace prescriptions weakening `IsUnit (squareWordDefect ...)` in
-`exists_unconditional_cycleFace_trace_prescriptions_of_finiteType` to mere nonvanishing
-`squareWordDefect ... ≠ 0` while preserving nonvanishing of any nonzero `openFactor : A`. -/
+/-- I.24, paper X lines 1523–1577 and 1591–1594. Finite-type `ZMod 41`-domain cycle-face trace
+prescriptions (given transcendental traces `htrace`, `hmeridian`, `hEigen`, `hWord`, nonzero
+`squareWordDefect`, and nonzero `openFactor`), weakening `IsUnit (squareWordDefect ...)` in
+`exists_unconditional_cycleFace_trace_prescriptions_of_finiteType` to nonvanishing
+`squareWordDefect ... ≠ 0`. -/
 theorem exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects
     {A : Type} [CommRing A] [IsDomain A] [Algebra (ZMod 41) A] [Algebra.FiniteType (ZMod 41) A]
     {Γ : Fin 6 → Type} [∀ i, Group (Γ i)]
@@ -424,11 +426,12 @@ theorem exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects
       ext g a b; rfl
     simpa only [hcomp] using hw j
 
-/-- I.24, paper X lines 1552–1603. Unconditional two-test non-square cycle-face discriminant
-theorem weakening `IsUnit (squareWordDefect ...)` in
-`exists_unconditional_cycleFace_nonsquare_discriminants` to mere nonvanishing
-`squareWordDefect ... ≠ 0` in the integrally closed integral domain `A` (with any nonzero
-`openFactor : A`), via `U = Localization.Away (openFactor * sixZoneDefectProduct ρ u v)`. -/
+/-- I.24, paper X lines 1552–1603. Two-test non-square cycle-face discriminant theorem (given
+`hF`, `hex`, `hgeom`, charts, `hEigen`, `hWord`, nonzero `squareWordDefect`, and nonzero
+`openFactor`), weakening `IsUnit (squareWordDefect ...)` in
+`exists_unconditional_cycleFace_nonsquare_discriminants` to nonvanishing
+`squareWordDefect ... ≠ 0` in the integrally closed integral domain `A` via
+`U = Localization.Away (openFactor * sixZoneDefectProduct ρ u v)`. -/
 theorem exists_unconditional_cycleFace_nonsquare_discriminants_of_nonzero_defects
     {B A G : Type} [Field B] [Finite B] [CharP B 41]
     [CommRing A] [Algebra B A] [Algebra.FiniteType B A] [IsIntegrallyClosed A]
