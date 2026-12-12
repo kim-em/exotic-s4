@@ -5,10 +5,12 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 /-!
 # The symbolic nine-word link Gram determinant
 
-In the split eigenbasis of the first strand meridian, the adjoint columns of
-`u^i v u^j` form a diagonally weighted Kronecker square of a Vandermonde
-matrix. The trace pairing on the matrix units gives the sign of the Gram
-determinant (R09, X lines 1034–1066, 2086–2095 and 3500–3501).
+Given a diagonal determinant-one first strand matrix and a determinant-one
+second strand matrix with the same trace, the adjoint columns of `u^i v u^j`
+form a diagonally weighted Kronecker square of a Vandermonde matrix. The
+trace pairing on the matrix units gives the sign of the Gram determinant
+(R09; X §3.2, lines 1034–1066, and the minors at lines 2086–2095 and 3500–3501).
+This is a matrix identity; it does not construct a matched pin or prove density.
 -/
 
 open Matrix Finset
@@ -172,8 +174,11 @@ private theorem minor_eq_neg_det_columns_sq (u v : Matrix.SpecialLinearGroup (Fi
       simp only [Matrix.det_mul, Matrix.det_transpose, pairing_det]
       ring
 
-/-- The R09 minor in the split eigenbasis of the first strand meridian.
-The traces are `c = tr(u) = tr(v)` and `t = tr(u v⁻¹)`. -/
+/-- Given `q * r = 1`, `a * f - b * d = 1`, and equal strand traces
+`a + f = q + r`, the R09 minor has the displayed factorization. The first
+strand matrix is already diagonal. The trace coordinates are
+`c = tr(u) = tr(v)` and `t = tr(u v⁻¹)` from X §3.2, lines 1040–1049;
+the Gram minor is the one used at X 2086–2095 and 3500–3501. -/
 theorem minor_diagonal_factorization (q r a b d f : R) (hq : q * r = 1)
     (hv : a * f - b * d = 1) (hc : a + f = q + r) :
     let c := q + r
@@ -196,7 +201,8 @@ theorem minor_diagonal_factorization (q r a b d f : R) (hq : q * r = 1)
   have he : (-e) ^ 8 = e ^ 8 := by rw [neg_pow, show (-1 : R) ^ 8 = 1 by norm_num, one_mul]
   simp only [hd, ha, hb, he, neg_mul]
 
-/-- The symbolic formula reads the prime-13 minor of the characteristic-41 specialization. -/
+/-- The symbolic formula evaluates the prime-13 minor of the characteristic-41
+specialization in R09, using the link-constituent words of X 3500–3501. -/
 theorem gram_det_prime13 : minor u.val (v 1).val = 23 := by
   change minor !![2, 0; 0, 21] !![22, 1; 21, 1] = (23 : ZMod 41)
   rw [minor_diagonal_factorization (2 : ZMod 41) 21 22 1 21 1
