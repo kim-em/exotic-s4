@@ -7,6 +7,7 @@ module
 
 public import ExoticS4.Lib.Homological.Quotient
 public import ExoticS4.Lib.Homological.Filtration
+public import ExoticS4.Lib.Homological.UpperBound
 public import ExoticS4.Paper.Heart.Placement
 public import ExoticS4.Paper.Heart.QuantumLayer
 
@@ -79,34 +80,6 @@ cohomology (in particular, any retract). -/
 theorem CohGE.of_retract {n : ℤ} (i : Hom A B) (r : Hom B A)
     (hri : ∀ ξ : A.H, r.mapH (i.mapH ξ) = ξ) (hB : B.CohGE n) : A.CohGE n :=
   CohGE.of_injective i (Function.LeftInverse.injective hri) hB
-
-/-- Upper bound `CohHLE n` passes along any chain map injective on cohomology. -/
-theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH) {n : ℤ}
-    (hB : B.CohHLE n) : A.CohHLE n := by
-  intro h q hh
-  rw [eq_bot_iff]
-  intro ξ hξ
-  have hm := φ.mapH_mem_Hdeg hξ
-  rw [hB h q hh, Submodule.mem_bot] at hm
-  rw [Submodule.mem_bot]
-  exact hφ (hm.trans (map_zero φ.mapH).symm)
-
-/-- Upper bound `CohHLE n` passes along any chain map surjective on cohomology. -/
-theorem CohHLE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH) {n : ℤ}
-    (hA : A.CohHLE n) : B.CohHLE n := by
-  intro h q hh
-  rw [eq_bot_iff]
-  intro η hη
-  obtain ⟨ξ, rfl⟩ := hφ η
-  have hproj : A.HProj (h, q) ξ = 0 := by
-    have hm := A.HProj_mem (h, q) ξ
-    rw [hA h q hh, Submodule.mem_bot] at hm
-    exact hm
-  obtain ⟨y, hy, hydeg, hyeq⟩ := B.exists_cls_of_mem_Hdeg hη
-  have hBproj : B.HProj (h, q) (φ.mapH ξ) = φ.mapH ξ := by
-    rw [← hyeq, B.HProj_cls]
-    exact B.cls_congr _ hy (B.proj_of_mem (h, q) hydeg)
-  rw [Submodule.mem_bot, ← hBproj, ← φ.mapH_HProj (h, q) ξ, hproj, map_zero]
 
 /-- Upper bound `CohHLE n` transfers along `QuasiIsomorphic`. -/
 theorem CohHLE.of_quasiIsomorphic (h : QuasiIsomorphic A B) {n : ℤ} (hA : A.CohHLE n) :
