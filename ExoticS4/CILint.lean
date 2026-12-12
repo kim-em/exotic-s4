@@ -408,6 +408,8 @@ import ExoticS4.Lib.ArcGroup.WeightInverse
 import ExoticS4.Lib.Gl2.Arc
 import ExoticS4.Lib.Gl2.ArcDiskSaddleAssembly
 import ExoticS4.Lib.Gl2.Basis
+import ExoticS4.Lib.Gl2.Blanchet.CircleMembrane
+import ExoticS4.Lib.Gl2.Blanchet.SeamEvaluation
 import ExoticS4.Lib.Gl2.BrundanStroppel.AllArityBound
 import ExoticS4.Lib.Gl2.BrundanStroppel.CanonicalCups
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosedDiagrams
@@ -953,6 +955,7 @@ import ExoticS4.Lib.Homological.Acyclic
 import ExoticS4.Lib.Homological.AdditiveCobarComplex
 import ExoticS4.Lib.Homological.AdditiveCobarShuffle
 import ExoticS4.Lib.Homological.AdjacentPairResolution
+import ExoticS4.Lib.Homological.BaseChange
 import ExoticS4.Lib.Homological.Cohomology
 import ExoticS4.Lib.Homological.DGCat
 import ExoticS4.Lib.Homological.DGCat.BankCrossingExtension
@@ -1116,6 +1119,7 @@ import ExoticS4.Lib.Homological.KernelArgument
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
+import ExoticS4.Lib.Homological.MultilinearBaseChange
 import ExoticS4.Lib.Homological.PantsLocalHomology
 import ExoticS4.Lib.Homological.PolynomialKoszulExtAlgebra
 import ExoticS4.Lib.Homological.PolynomialKoszulExterior
@@ -1255,6 +1259,7 @@ import ExoticS4.Lib.Interfaces.Gl2Disk
 import ExoticS4.Lib.Interfaces.Gl2Movie
 import ExoticS4.Lib.Interfaces.HomotopySphere
 import ExoticS4.Lib.Lasagna.Ball
+import ExoticS4.Lib.Lasagna.BaseChange
 import ExoticS4.Lib.Lasagna.CapExteriorConnected
 import ExoticS4.Lib.Lasagna.CapNormalMeridian
 import ExoticS4.Lib.Lasagna.Compress
@@ -1606,6 +1611,9 @@ import ExoticS4.Lib.Movie.SlabRealization
 import ExoticS4.Lib.Movie.SlabStacking
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SmoothCutFamilies
+import ExoticS4.Lib.Movie.SmoothDiagramMovies
+import ExoticS4.Lib.Movie.SmoothFramedMovies
+import ExoticS4.Lib.Movie.SmoothSphericalDescent
 import ExoticS4.Lib.Movie.SpatialSlabs
 import ExoticS4.Lib.Movie.SphericalCobordism
 import ExoticS4.Lib.Movie.SphericalCobordismAssembly
@@ -2292,6 +2300,9 @@ import ExoticS4.Paper.Manifold.PolygonAttachedExterior
 import ExoticS4.Paper.Manifold.PolygonCap
 import ExoticS4.Paper.Manifold.PolygonCapClosure
 import ExoticS4.Paper.Manifold.PolygonCapFilling
+import ExoticS4.Paper.Manifold.PolygonCapHelpers
+import ExoticS4.Paper.Manifold.PolygonCapRescale
+import ExoticS4.Paper.Manifold.PolygonCapSphereAssembly
 import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
@@ -2554,11 +2565,13 @@ import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
 import ExoticS4.Paper.PageEstimate.ElementaryBound
+import ExoticS4.Paper.PageEstimate.ExceptionalTube
 import ExoticS4.Paper.PageEstimate.FirstPage
 import ExoticS4.Paper.PageEstimate.FourHoledPageTraceAssembly
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
 import ExoticS4.Paper.PageEstimate.FourHoledSkeinFarey
 import ExoticS4.Paper.PageEstimate.Framing
+import ExoticS4.Paper.PageEstimate.GeometricSupportInputs
 import ExoticS4.Paper.PageEstimate.Geometry
 import ExoticS4.Paper.PageEstimate.HoopCap
 import ExoticS4.Paper.PageEstimate.HoopDisk
@@ -2570,11 +2583,13 @@ import ExoticS4.Paper.PageEstimate.MarkedCollarSupportBridge
 import ExoticS4.Paper.PageEstimate.MarkedCollarTest
 import ExoticS4.Paper.PageEstimate.MarkedHom
 import ExoticS4.Paper.PageEstimate.MarkedTranslation
+import ExoticS4.Paper.PageEstimate.ModuleSeries
 import ExoticS4.Paper.PageEstimate.PageCounitResidueAssembly
 import ExoticS4.Paper.PageEstimate.PageEstimateSupportTruncationAssembly
 import ExoticS4.Paper.PageEstimate.PantsQuiver
 import ExoticS4.Paper.PageEstimate.PlacedSheets
 import ExoticS4.Paper.PageEstimate.PlacedTranslation
+import ExoticS4.Paper.PageEstimate.PointedCellResolution
 import ExoticS4.Paper.PageEstimate.PointedCounit
 import ExoticS4.Paper.PageEstimate.RegularModule
 import ExoticS4.Paper.PageEstimate.ResidueEdge
@@ -2586,11 +2601,14 @@ import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PageEstimate.SupportDerivation
 import ExoticS4.Paper.PageEstimate.SurfaceFrobenius
+import ExoticS4.Paper.PageEstimate.SweepUpperReduction
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TestedShift
 import ExoticS4.Paper.PageEstimate.TraceSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
+import ExoticS4.Paper.PageEstimate.TwistCrossingStacks
+import ExoticS4.Paper.PageEstimate.TwistSpanningSwitch
 import ExoticS4.Paper.PageEstimate.UnitClassCube
 import ExoticS4.Paper.PageEstimate.UpperSeries
 import ExoticS4.Paper.PageEstimate.UpperTruncation
@@ -2744,6 +2762,8 @@ import ExoticS4.Spikes.KnotCapPlacement
 import ExoticS4.Spikes.KnotCapStrip
 import ExoticS4.Spikes.LiftedRoundingBirth
 import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.LinkGramIntegralCoordinates
+import ExoticS4.Spikes.LinkGramIntegralSpecialization
 import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
