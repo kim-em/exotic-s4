@@ -124,6 +124,7 @@ abbrev NoncrossingMatching (m : ℕ) := ExoticS4.Matching m
 
 namespace NoncrossingMatching
 
+/-- The endpoint paired by the disk matching involution (F l.1201–1206). -/
 abbrev partner {m : ℕ} (M : NoncrossingMatching m) : Fin (2 * m) → Fin (2 * m) := M.σ
 
 theorem involutive {m : ℕ} (M : NoncrossingMatching m) : Function.Involutive M.partner := M.invol
@@ -138,6 +139,8 @@ theorem no_fixed {m : ℕ} (M : NoncrossingMatching m) (i : Fin (2 * m)) :
   congr 1
   exact Equiv.ext (congrFun h)
 
+/-- Given a fixed-point-free involution satisfying the noncrossing condition,
+construct the disk matching (F l.1201–1206). -/
 abbrev ofPartner {m : ℕ} (p : Fin (2 * m) → Fin (2 * m))
     (hi : ∀ i, p (p i) = i) (hn : ∀ i, p i ≠ i)
     (hc : ∀ a b, a < b → b < p a → a < p b ∧ p b < p a) : NoncrossingMatching m :=
