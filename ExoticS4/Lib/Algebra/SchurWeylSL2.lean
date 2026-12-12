@@ -345,8 +345,8 @@ theorem matchingPairing_eq_two_pow_loops {m : ℕ} (M₁ M₂ : NoncrossingMatch
           | symm _ _ _ ih => exact ih.symm
           | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2)
       invFun := fun g =>
-        ⟨fun j => if h : j.val % 2 = 0 then g ⟦⟨j.val / 2, by omega⟩⟧
-          else !(g ⟦⟨(M₁.partner j).val / 2, by omega⟩⟧), by
+        ⟨fun j => if h : j.val % 2 = 0 then g (⟦⟨j.val / 2, by omega⟩⟧)
+          else !(g (⟦⟨(M₁.partner j).val / 2, by omega⟩⟧)), by
           intro j
           constructor
           · by_cases hj : j.val % 2 = 0
@@ -400,8 +400,8 @@ theorem matchingPairing_eq_two_pow_loops {m : ℕ} (M₁ M₂ : NoncrossingMatch
         funext q
         refine Quotient.inductionOn q fun i => ?_
         have he : (evenIdx i).val % 2 = 0 := by simp only [evenIdx_val]; omega
-        change (if h : (evenIdx i).val % 2 = 0 then g ⟦⟨(evenIdx i).val / 2, by omega⟩⟧
-          else !(g ⟦⟨(M₁.partner (evenIdx i)).val / 2, by omega⟩⟧)) = g ⟦i⟧
+        change (if h : (evenIdx i).val % 2 = 0 then g (⟦⟨(evenIdx i).val / 2, by omega⟩⟧)
+          else !(g (⟦⟨(M₁.partner (evenIdx i)).val / 2, by omega⟩⟧))) = g (⟦i⟧)
         simp only [he, ↓reduceDIte]
         have hi : (⟨(evenIdx i).val / 2, by omega⟩ : Fin m) = i :=
           Fin.ext (by simp only [evenIdx_val]; omega)
