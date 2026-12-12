@@ -114,8 +114,9 @@ theorem linkExterior_subset_coreComplement : linkExterior Φ ⊆ coreComplement 
   exact mem_linkExterior.mp hx i ((h.neighborhood i).range_subset_image hi)
 
 include h in
-/-- A family in a punctured tube expands radially to its boundary without changing
-the projection to the core circle (X, lines 947–961). -/
+/-- Given disjoint solid-torus neighborhoods of a link and a continuous family
+with nonzero normal coordinate in one tube, radial expansion gives a family on
+its boundary without changing the core-circle projection (X §3.1, lines 947–961). -/
 theorem tubeFamily_homotopic_boundary {Y : Type*} [TopologicalSpace Y] (i : ι)
     (q : C(Y, SolidTorus)) (hn : ∀ y, (q y).1.val ≠ 0) :
     ∃ (g : C(Y, Circle × Circle)) (F : C(I × Y, coreComplement f)),

@@ -7,10 +7,11 @@ import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 /-!
 # The preferred parallel of the surviving four-plat component
 
-The positive shifted parallel lies in the actual half-radius tube. Its projection
-has positive core degree. Its contraction after forgetting the crossing circle
-determines the preferred slope in the original compact boundary coordinates
-(X, lines 926–961 and 1009–1027).
+For a sufficiently small positive displacement, the shifted parallel lies in the
+actual half-radius tube. Its projection has core degree one. Its contraction after
+forgetting the crossing circle determines the preferred slope in the original
+compact boundary coordinates
+(X §3.1, lines 947–961 and 1013–1014).
 -/
 
 open TauCeti Set Topology Metric Complex
@@ -89,11 +90,11 @@ private theorem parallelTubeParameters_zero (ε : ℝ) (hε : 0 ≤ ε) (ht : Pa
   change parallelSphere (0 * ε, z) = link 0 z
   rw [zero_mul, parallelSphere_zero]
 
-/-- The surviving component complement in the original sphere (X, lines 926–961). -/
+/-- The surviving component complement in the original sphere (X §3.1, lines 947–961). -/
 abbrev SurvivingComplement : Set SphereThree := (range fun z : Circle ↦ link 0 z)ᶜ
 
 /-- Forgetting the crossing circle includes the full link complement in the
-complement of the surviving component (X, lines 926–961). -/
+complement of the surviving component (X §3.1, lines 947–961). -/
 def forgetCrossingComponent : C(LinkComplement, SurvivingComplement) :=
   ContinuousMap.inclusion fun _ h h0 ↦ h (mem_iUnion_of_mem 0 h0)
 
@@ -108,9 +109,10 @@ private def shiftedPlane (ε : ℝ) (hε : ε ≠ 0) : C(ℝ × ℝ, SurvivingCo
     ((chart_embedding.isEmbedding.continuous.comp straightenCoordinates.continuous).comp
       (by fun_prop)).subtype_mk _⟩
 
-/-- After forgetting the crossing circle, the displaced loop contracts in the plane
-at complex imaginary coordinate ε, disjoint from the round strand
-(X, lines 926–961). -/
+/-- Given a nonzero displacement whose parallel avoids both link components,
+forgetting the crossing circle makes the loop contract in the plane at complex
+imaginary coordinate ε, disjoint from the round strand
+(X §3.1, lines 947–961). -/
 theorem survivingParallel_forgetCrossing_null (ε : ℝ) (hε : ε ≠ 0)
     (h : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
     Path.Homotopic
@@ -175,7 +177,7 @@ private theorem exists_survivingParallel_to_tube_lt {R : ℝ} (hR : 0 < R) :
 /-- A positive small parallel expands radially to the actual surviving boundary torus.
 The connector is the radial homotopy evaluated at the positive starting point, and the
 boundary projection onto the core circle is homotopic to the identity
-(X, lines 926–961). -/
+(X §3.1, lines 947–961). -/
 theorem exists_survivingParallel_to_tube :
     ∃ (ε : ℝ) (_ : 0 < ε)
       (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement)
@@ -195,9 +197,9 @@ private abbrev sphereHOne :=
 private abbrev sphereHTwo :=
   isZero_reducedSingularHomologyFunctor_two_sphere_euclideanSpace_fin_four (ModuleCat.of ℤ ℤ)
 
-/-- A positive shift below any prescribed positive bound represents the preferred longitude
-of the surviving strand at the raw compact boundary point `(1,1)`, with a connector in
-the original spherical link complement (X, lines 926–961 and 1009–1027). -/
+/-- Given a positive upper bound, a smaller positive shift represents the preferred
+longitude of the surviving strand at compact boundary coordinates `(1,1)`, with a connector in
+the original spherical link complement (X §3.1, lines 947–961 and 1013–1014). -/
 theorem exists_survivingParallel_preferredLongitude_lt {R : ℝ} (hR : 0 < R) :
     ∃ (ε : ℝ) (_ : 0 < ε) (_ : ε < R)
       (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement)
@@ -246,8 +248,8 @@ theorem exists_survivingParallel_preferredLongitude_lt {R : ℝ} (hR : 0 < R) :
   exact ⟨ε, hε, hsmall, hm, p, hc⟩
 
 /-- The positively oriented shifted parallel of the surviving strand represents the
-preferred longitude at the raw compact boundary point `(1,1)`, with a connector in
-the original spherical link complement (X, lines 926–961 and 1009–1027). -/
+preferred longitude at compact boundary coordinates `(1,1)`, with a connector in
+the original spherical link complement (X §3.1, lines 947–961 and 1013–1014). -/
 theorem exists_survivingParallel_preferredLongitude :
     ∃ (ε : ℝ) (_ : 0 < ε)
       (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement)

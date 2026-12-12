@@ -2567,6 +2567,7 @@ import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
 import ExoticS4.Paper.PageEstimate.ElementaryBound
+import ExoticS4.Paper.PageEstimate.ExceptionalTube
 import ExoticS4.Paper.PageEstimate.FirstPage
 import ExoticS4.Paper.PageEstimate.FourHoledPageTraceAssembly
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
@@ -2608,6 +2609,7 @@ import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TestedShift
 import ExoticS4.Paper.PageEstimate.TraceSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
+import ExoticS4.Paper.PageEstimate.TwistCrossingStacks
 import ExoticS4.Paper.PageEstimate.TwistSpanningSwitch
 import ExoticS4.Paper.PageEstimate.UnitClassCube
 import ExoticS4.Paper.PageEstimate.UpperSeries

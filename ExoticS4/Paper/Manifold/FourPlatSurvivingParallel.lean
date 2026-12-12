@@ -6,7 +6,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingDisk
 In the straightened coordinates of the original four-plat, a small positive
 imaginary displacement gives a parallel to the surviving component. The
 displacement can be chosen uniformly around the entire component
-(X, lines 926–961).
+(X §3.1, lines 947–961).
 -/
 
 open TauCeti Set Topology Metric Complex
@@ -16,13 +16,13 @@ noncomputable section
 namespace ExoticS4.KnotBar.Satellite.FourPlat
 
 /-- Shift the round strand in the positive complex-imaginary direction, then
-restore the original four-plat coordinates (X, lines 926–961). -/
+restore the original four-plat coordinates (X §3.1, lines 947–961). -/
 def survivingParallelChart : C(ℝ × Circle, ℂ × ℝ) :=
   straightenCoordinates.toContinuousMap.comp
     ⟨fun p ↦ ((p.2.val.re : ℂ) + (p.1 : ℂ) * Complex.I, p.2.val.im), by fun_prop⟩
 
 /-- At displacement zero the family is the original parametrized strand
-(X, lines 926–961). -/
+(X §3.1, lines 947–961). -/
 @[simp] theorem survivingParallelChart_zero (z : Circle) :
     survivingParallelChart (0, z) = strand z := by
   change straightenCoordinates ((z.val.re : ℂ) + (0 : ℂ) * Complex.I, z.val.im) = strand z
@@ -40,7 +40,7 @@ private theorem survivingParallelChart_not_mem_strand {ε : ℝ} (hε : ε ≠ 0
   straightenedShift_not_mem_strand hε z.val.re z.val.im
 
 /-- Every sufficiently small positive displacement avoids both plotted components,
-with the same upper bound for every strand parameter (X, lines 926–961). -/
+with the same upper bound for every strand parameter (X §3.1, lines 947–961). -/
 theorem exists_survivingParallelChart_mem :
     ∃ δ > 0, ∀ ε ∈ Ioo (0 : ℝ) δ, ∀ z : Circle,
       survivingParallelChart (ε, z) ∈ ChartLinkComplement := by
@@ -66,7 +66,7 @@ theorem exists_survivingParallelChart_mem :
   exact fun hz ↦ hz.elim (survivingParallelChart_not_mem_strand hε.1.ne' z) hc
 
 /-- The shifted parallel in the spherical complement of the two components
-(X, lines 926–961). -/
+(X §3.1, lines 947–961). -/
 def survivingParallel (ε : ℝ)
     (h : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
     C(Circle, LinkComplement) :=
@@ -75,8 +75,9 @@ def survivingParallel (ε : ℝ)
       (survivingParallelChart.continuous.comp
         (continuous_const.prodMk continuous_id)).subtype_mk h⟩
 
-/-- The parametrization of the displaced parallel is the original positive strand
-parametrization shifted in the straightened chart (X, lines 926–961). -/
+/-- Given a displacement whose whole parallel avoids both link components, its
+spherical parametrization is the positive strand parametrization shifted in
+straightened coordinates (X §3.1, lines 947–961). -/
 theorem survivingParallel_apply (ε : ℝ) (h) (z : Circle) :
     (survivingParallel ε h z).val = chart (survivingParallelChart (ε, z)) := rfl
 
