@@ -5,9 +5,9 @@ import ExoticS4.Paper.PlanarHom.MatchingFoamCutModel
 /-!
 # All-arity Brundan–Stroppel bound via maximal-idempotent deletion
 
-This file closes node `III.2f` (`GComplex.BrundanStroppelBound`) unconditionally for every arity
-`m : ℕ` and every reference matching `r : Matching m` (paper X, lines 3984–4012; Brundan–Stroppel I,
-(6.7)–(6.8), Theorem 4.4, Corollary 4.5):
+This file proves `GComplex.BrundanStroppelBound` (node `III.2f`) for every arity `m : ℕ` and
+every reference matching `r : Matching m` given a field `k` and `hT : Transcendental k P.teeVal`
+(paper X, lines 3984–4012; Brundan–Stroppel I, (6.7)–(6.8), Theorem 4.4, Corollary 4.5):
 
 1. For every prefix-order lower set `L : Set (Weight m)`, the surviving basis diagrams with middle
    weight in `L` form a quotient dg category `extendedBlockQuotient hT r L hL` of
@@ -677,12 +677,13 @@ theorem extendedBlockDGCat_hasDeletionSequence :
 
 end DeletionSequence
 
-/-! ### Unconditional all-arity Brundan–Stroppel bound -/
+/-! ### All-arity Brundan–Stroppel bound -/
 
-/-- **Unconditional all-arity Brundan–Stroppel bound** (paper X, lines 3984–4012;
-Brundan–Stroppel I, (6.7)–(6.8), Theorem 4.4, Corollary 4.5): for every arity `m : ℕ` and every
-reference matching `r : Matching m`, the positive cyclic differential on the normalized matching
-complex `Gl2.Annular.normalizedComplex hT r` is injective on `δ = h + q = 0, h < 0`. -/
+/-- **All-arity Brundan–Stroppel bound** (paper X, lines 3984–4012; Brundan–Stroppel I,
+(6.7)–(6.8), Theorem 4.4, Corollary 4.5): given a field `k`, `Invertible (2 : R)`, and
+`hT : Transcendental k P.teeVal`, for every arity `m : ℕ` and every reference matching
+`r : Matching m`, the positive cyclic differential on the normalized matching complex
+`Gl2.Annular.normalizedComplex hT r` is injective on `δ = h + q = 0, h < 0`. -/
 theorem normalizedComplex_brundanStroppelBound {m : ℕ} {R k : Type} [CommRing R]
     [Invertible (2 : R)] [Field k] [Algebra k R] {P : Pigments R}
     (hT : Transcendental k P.teeVal) (r : Matching m) :

@@ -14,7 +14,7 @@ public import ExoticS4.Lib.Lasagna.Relabel
 /-!
 # Khovanov lasagna laws and `DerivedGluingTheory` assembly from split presentations
 
-This module bridges `ExoticS4.Lib.Lasagna.KhovanovSplitStates` (`SplitLinkPresentation`,
+This module connects `ExoticS4.Lib.Lasagna.KhovanovSplitStates` (`SplitLinkPresentation`,
 `nullaryPresentation`, `unaryPresentation`, `permIsoMap`, `substHomologyMap`) and
 `ExoticS4.Lib.Gluing.SmallDiskMovieLaws` (`SphericalFunctoriality`, `nullaryEval`, `oneInputEval`)
 into `ExoticS4.Lib.Lasagna.Khovanov`, `ExoticS4.Lib.Gluing.Khovanov`, and `DerivedGluingTheory`:
@@ -29,8 +29,8 @@ into `ExoticS4.Lib.Lasagna.Khovanov`, `ExoticS4.Lib.Gluing.Khovanov`, and `Deriv
    sectors of `isotopic` and `graft`) with multi-input exterior isotopy and grafting
    compatibility (`n ≥ 2`), discharging all five `KhovanovLasagnaLaws` with exact
    `Lasagna.SignedInputs.sign` and `Filling.graftPosition` Koszul signs.
-3. **End-to-end `DerivedGluingTheory` assembly**:
-   `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations` wires
+3. **Conditional `DerivedGluingTheory` assembly**:
+   `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations` combines
    `DiskBallEvaluator.markingOfKhovanov`, `KhovanovLasagnaLaws.ofSplitPresentations`, and
    `DerivedGluingTheory.ofKhovanov` into a single constructor of `DerivedGluingTheory k`
    (nodes C3 and C5a), together with its evaluation, shell, vacuum, isotopy, graft, and
@@ -432,7 +432,7 @@ end KhovanovBallReading
 
 * For `n = 0` and `n = 1`, agreement with `nullaryPresentation` / `unaryPresentation` and
   `presentsBall` lets `SmallDiskMovieLaws` prove `empty_eval`, `radial`, `shell`, and the
-  `n ≤ 1` cases of `isotopic` and `graft` unconditionally.
+  `n ≤ 1` cases of `isotopic` and `graft` from the supplied inputs.
 * For `n ≥ 2`, exterior cobordism compatibility with `permIsoMap` and `substHomologyMap`
   discharges the multi-input `isotopic` and `graft` laws with exact Koszul signs
   (MWW Theorem 5.2; F l.199–210, 1287–1302). -/
@@ -508,7 +508,7 @@ variable {T : FunctorialGl2Theory k} {F : SphericalFunctoriality T}
 
 include C in
 /-- On every nullary ball filling, split-presentation evaluation equals `SmallDiskMovieLaws`'s
-unconditional `nullaryEval` (MWW l.1070–1087; F l.1294–1302). -/
+`nullaryEval` (MWW l.1070–1087; F l.1294–1302). -/
 theorem eval_eq_nullaryEval {ℓ : FramedLink} (G : BallFilling T.linkHomology ℓ) (hn : G.n = 0) :
     P.toBallReadings.eval G = KhovanovBallReading.nullaryEval T F.emptyDiagram G hn := by
   rw [P.toBallReadings_eval G]
@@ -528,7 +528,7 @@ theorem eval_eq_nullaryEval {ℓ : FramedLink} (G : BallFilling T.linkHomology �
 
 include C in
 /-- On every one-input ball filling, split-presentation evaluation equals `SmallDiskMovieLaws`'s
-unconditional `oneInputEval` (MWW l.1045–1087; F l.1294–1302). -/
+`oneInputEval` (MWW l.1045–1087; F l.1294–1302). -/
 theorem eval_eq_oneInputEval {ℓ : FramedLink} (G : BallFilling T.linkHomology ℓ) (hn : G.n = 1) :
     P.toBallReadings.eval G = KhovanovBallReading.oneInputEval T G hn := by
   rw [P.toBallReadings_eval G]
@@ -787,7 +787,7 @@ end TheoryLemmas
 
 end LasagnaLawsAssembly
 
-/-! ### Part 3: End-to-end `DerivedGluingTheory k` assembly (nodes C3 and C5a) -/
+/-! ### Part 3: Conditional `DerivedGluingTheory k` assembly (nodes C3 and C5a) -/
 
 section DerivedGluingAssembly
 
@@ -841,8 +841,10 @@ def ofKhovanovSplitPresentations {T : FunctorialGl2Theory.{0, 0, 0} k}
   DerivedGluingTheory.ofKhovanov disks P.toBallReadings
     (KhovanovLasagnaLaws.ofSplitPresentations F C) marking
 
-/-- **End-to-end `DerivedGluingTheory k` assembly** (nodes C3 and C5a; F Theorem 1.1,
-l.237–287, 1272–1302): wires `DiskBallEvaluator.markingOfKhovanov`,
+/-- Conditional `DerivedGluingTheory k` assembly (nodes C3 and C5a; F Theorem 1.1,
+l.237–287, 1272–1302): given `DiskBallEvaluator`, `SplitPresentations`,
+`SphericalFunctoriality`, and `SplitPresentationCoherence`, combines
+`DiskBallEvaluator.markingOfKhovanov`,
 `KhovanovLasagnaLaws.ofSplitPresentations`, and `DerivedGluingTheory.ofKhovanov` into a single
 constructor from a `DiskBallEvaluator` backed by `SplitLinkPresentation`s. -/
 def ofDiskEvaluatorSplitPresentations {T : Gl2DiskTheory k}
