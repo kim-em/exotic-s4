@@ -7,13 +7,13 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 /-!
 # Small-input Khovanov ball evaluations and lasagna laws
 
-This module wires the unconditional nullary and one-input disk movies of
-`OneInputDiskMovies` and `SmallDiskMovies` into `KhovanovBallReading` and proves the
-complete `n ≤ 1` sector of the Khovanov lasagna laws (MWW Theorem 5.2, l.1035–1125;
+This module connects the nullary and one-input disk movies of `OneInputDiskMovies` and
+`SmallDiskMovies` (without assuming `IsInUnitBall`) to `KhovanovBallReading` and proves the
+`n ≤ 1` cases of the Khovanov lasagna laws (MWW Theorem 5.2, l.1035–1125;
 F l.199–210, 582–601, 1287–1302):
 
-1. Unconditional `KhovanovBallReading` constructors and evaluations for `n = 0` and `n = 1`
-   without assuming `IsInUnitBall`.
+1. `KhovanovBallReading` constructors and evaluations for `n = 0` and `n = 1` without assuming
+   `IsInUnitBall`.
 2. Capping of nullary spherical cobordisms (`capEmpty`), codimension-two complement
    connectedness for framed surfaces in `ℝ⁴`, exact characterization of `presentsBall` for
    `n ≤ 1` via ambient filling isotopy, and equivalence between `capEmpty.Isotopic` and
@@ -119,7 +119,7 @@ theorem Isotopic.symm {source target : FramedLink} {S T : SphericalCobordism sou
 
 end Movie.SphericalCobordism
 
-/-! ### Section 2: Unconditional `n = 0` and `n = 1` Khovanov ball evaluations -/
+/-! ### Section 2: `n = 0` and `n = 1` Khovanov ball evaluations (without `IsInUnitBall`) -/
 
 namespace KhovanovBallReading
 
@@ -156,8 +156,9 @@ theorem ofOneInputShell_evaluate_tprod {ℓ : FramedLink} {B : BallFilling (fun 
     (PiTensorProduct.tprod k x)) = T.cobordismMap S (x ⟨0, by omega⟩)
   rw [PiTensorProduct.subsingletonEquiv_apply_tprod]
 
-/-- Unconditional Khovanov ball evaluation data for any nullary ball filling, without
-assuming `B.IsInUnitBall` (MWW Theorem 5.2, l.1070–1076; F l.1294–1302). -/
+/-- Khovanov ball evaluation data for any nullary ball filling `B` (`hn : B.n = 0`), given a
+`FunctorialGl2Theory k` and `normalization`, without assuming `B.IsInUnitBall`
+(MWW Theorem 5.2, l.1070–1076; F l.1294–1302). -/
 def nullaryReading
     (normalization : (T.spherical.diagram FramedLink.empty).diagram.complex = Diagram.vacuum)
     {ℓ : FramedLink} (B : BallFilling (fun _ => Unit) ℓ) (hn : B.n = 0) :
@@ -175,8 +176,9 @@ theorem nullaryReading_evaluate_tprod
         ((T.emptyLinkEquivVacuum normalization).symm T.vacuumClass) :=
   ofNullaryShell_evaluate_tprod T hn _ normalization x
 
-/-- Unconditional Khovanov ball evaluation data for any one-input ball filling, without
-assuming `B.IsInUnitBall` (MWW Theorem 5.2, l.1045–1076; F l.203–207, 1294–1302). -/
+/-- Khovanov ball evaluation data for any one-input ball filling `B` (`hn : B.n = 1`), given a
+`FunctorialGl2Theory k`, without assuming `B.IsInUnitBall`
+(MWW Theorem 5.2, l.1045–1076; F l.203–207, 1294–1302). -/
 def oneInputReading {ℓ : FramedLink} (B : BallFilling (fun _ => Unit) ℓ) (hn : B.n = 1) :
     KhovanovBallReading T B :=
   ofOneInputShell T hn (ClosedDiskMovies.oneInputExterior B hn)
