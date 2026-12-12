@@ -2,7 +2,7 @@
 Paper X, Sections 8–10 (Geometric Foundation #4):
 Pointed handle filtrations, stage-zero cable resolution, collar return rotation &
 vacuum trace equivalence, zeroth-to-positive handle comparison with matched cable scalars,
-and full-boundary transverse gauge & cleaved sewing strictness bridge.
+and full-boundary transverse gauge & cleaved sewing strictness comparison.
 -/
 module
 
@@ -28,13 +28,13 @@ l.5155–5721, 5796–6089, 6380–6523, 8003–8038) toward `PolygonData` and `
 
 1. **Stage-Zero Cable Unit & Counit Resolution Assembly (`StageZeroCablePackage`)**:
    - Constructs right-module `CounitResolution`s from exhaustive `RightModule.Filtration`s
-     (with or without a quasi-isomorphic reading model) and deduces Proposition 9.2
+     (with or without a quasi-isomorphic comparison model) and deduces Proposition 9.2
      (`M.HasRelativeBound 0`).
    - Packages the stage-zero even-block factorization of the empty-return trace point
      (`StageZeroEvenBlockData`), constructing `CableResolution` for `cableUnitOfTrace`
      and identifying it with `PolygonData.cabUnitMap` (Foundation #4 First Lemma:
      `R.HasRelativeBound 0` and `(LeftModule.cone unit).HasRelativeBound 0`).
-   - Bridges `StageZeroCablePackage` with `CleavedCable`, deriving bidegree `(-2, 2)`
+   - Connects `StageZeroCablePackage` with `CleavedCable`, deriving bidegree `(-2, 2)`
      first-leg actions, length-zero pairing injectivity on every connective right test,
      and `CohGE 0` of the cleaved cable cofiber `cleavedCableCofiber`.
 2. **Collar Return Rotation, Exchanged-Cuff & Vacuum Trace Equivalence
@@ -58,7 +58,7 @@ l.5155–5721, 5796–6089, 6380–6523, 8003–8038) toward `PolygonData` and `
      cable-leg quasi-isomorphisms, preserving the ordered leg actions, arc-derivative
      connection rule, and injectivity of matched scalar pairing through the positive handle
      inclusion and into `PolygonData`.
-4. **Full-Boundary Transverse Gauge & Cleaved Sewing Strictness Bridge
+4. **Full-Boundary Transverse Gauge & Cleaved Sewing Strictness Comparison
    (`BoundaryComparisonGaugePackage`)**:
    - Proves that the surviving transverse gauge class in `BoundaryComparison` obstructs
      quasi-full-faithfulness of `toSharp Finset.univ` whenever `toSharp` is surjective on
@@ -67,7 +67,7 @@ l.5155–5721, 5796–6089, 6380–6523, 8003–8038) toward `PolygonData` and `
      first jets through the full square, integrates `TestedCuffCone` and tensor base-change
      splittings (`cuff_split_after_tensor`), and propagates strictness and exterior slot
      retention through `SewnCofibers` and `CommonCut` into `PolygonData`.
-5. **Grand Unified Foundation #4 Assembly (`PointedHandleFiltrationPackage`)**:
+5. **Combined Section 8–10 Handle-Filtration Assembly (`PointedHandleFiltrationPackage`)**:
    - Combines all four packages on a `PolygonData S` into one theorem delivering
      Proposition 9.3, Corollary 8.4, Theorem 8.5(1)–(3), Theorem 10.6, and the cleaved
      cable & vacuum-trace comparisons.
@@ -177,7 +177,7 @@ structure StageZeroEvenBlockData (D J : DGCat k) (cable : J.LeftModule) (legVac 
   emptyReturnClosed : (D.Hom baseObj (returnEndo.obj baseObj)).d emptyReturn = 0
   /-- The empty return arrow has bidegree `(0, 0)`. -/
   emptyReturnDeg : emptyReturn ∈ (D.Hom baseObj (returnEndo.obj baseObj)).deg 0 0
-  /-- Chain comparison reading the twisted trace into the cable vacuum. -/
+  /-- Chain comparison mapping the twisted trace into the cable vacuum. -/
   read : Hom (Trace.twistedComplex (Bimodule.diagonal D) returnEndo) (cable.obj legVac)
   /-- Nonnegative tested target layers of the cable filtration. -/
   targetLayer : ℕ → J.LeftModule
@@ -292,7 +292,7 @@ namespace StageZeroCablePackage
 variable {tests : Set (MvPolynomial (Fin 2) k)} {Rext E sewCat : DGCat k}
 
 /-- Construct a `StageZeroCablePackage` from a `CableCounit` tower and a right-module
-counit filtration with quasi-isomorphic reading. -/
+counit filtration with quasi-isomorphic comparison. -/
 def ofCableCounit {A sewMod : sewCat.RightModule}
     (cable : (CableLegs.category tests).LeftModule)
     (cabUnit : (cable.obj ()).V)
@@ -480,13 +480,13 @@ structure CableReturnEquivariancePackage where
   exchBwd : DGFunctor pants.cat exchangedCat
   /-- Identification of the composite exchanged return with `returnEndo`. -/
   exchEquiv : (exchFwd.compFunctor exchBwd).NatQuasiIso returnEndo
-  /-- Joint target category `E` receiving the two-bank collar placement. -/
+  /-- Joint target category `E` receiving the two-sided collar placement. -/
   jointCat : DGCat k
   /-- Joint return endofunctor `U : E → E`. -/
   jointReturn : DGFunctor jointCat jointCat
-  /-- Two-bank placement `L ⊗ D → E`. -/
+  /-- Two-sided placement `L ⊗ D → E`. -/
   twoBankPlace : DGFunctor (collar.tensor pants.cat) jointCat
-  /-- Equivariant return comparison for the two-bank placement. -/
+  /-- Equivariant return comparison for the two-sided placement. -/
   twoBankEquiv :
     (twoBankPlace.compFunctor (collarReturn.tensor returnEndo)).NatQuasiIso
       (jointReturn.compFunctor twoBankPlace)
@@ -573,7 +573,7 @@ theorem collarToVacuumViaAllEven_cut_arrow (b : P.collar.Obj)
   rw [P.collarToVacuumViaAllEven_point, hx]
   exact cableVacuum_compare_insert P.pants P.returnEndo P.glue (P.place.obj b) x
 
-/-- On the two-bank placement `L ⊗ D → E`, rotating a closed even-degree crossing letter
+/-- On the two-sided placement `L ⊗ D → E`, rotating a closed even-degree crossing letter
 `u` across a closed return `v` beside any closed pants trace cycle `z` produces an
 explicit length-one boundary (X l.5888–5901). -/
 theorem placed_scalar_rotation_boundary (b c : P.collar.Obj)
@@ -1073,7 +1073,7 @@ end PositiveHandleComparisonPackage
 
 end PositiveHandleComparison
 
-/-! ### Section 4: Full-Boundary Transverse Gauge & Cleaved Sewing Strictness Bridge -/
+/-! ### Section 4: Full-Boundary Transverse Gauge & Cleaved Sewing Strictness Comparison -/
 
 section BoundaryComparisonGauge
 
@@ -1156,7 +1156,7 @@ theorem sewnCofibers_fullBoundary_strict_and_retains {ι : Type} {S R : DGCat k}
   rfl
 
 /-- Summary of the common-cut cofiber and extension-of-scalars quasi-isomorphisms in both
-forward and reflected readings (X l.8031–8038). -/
+forward and reflected evaluations (X l.8031–8038). -/
 theorem commonCut_cofibers_and_extensions {J E U V : DGCat k}
     (jE : J.DGFunctor E) (jU : J.DGFunctor U) (f : U.DGFunctor V) :
     (∀ e u, ∃ q : Hom
@@ -1170,7 +1170,7 @@ theorem commonCut_cofibers_and_extensions {J E U V : DGCat k}
   ⟨replaceCutLast_cofiber jE jU f, replaceCutFirst_cofiber jE jU f,
     extendCutLast_quasiIso jE jU f, extendCutFirst_quasiIso jE jU f⟩
 
-/-- Base-change bridge from a fiberwise simultaneous holonomy splitting to a `TestedCuffCone`
+/-- Base-change comparison from a fiberwise simultaneous holonomy splitting to a `TestedCuffCone`
 connectivity bound `CohGE 1` (Paper X, l.5606–5644). -/
 theorem cuff_split_base_change_and_cone {R W : Type} [CommRing R] [AddCommGroup W] [Module R W]
     (A B : W →ₗ[R] W) (r : W × W →ₗ[R] W)
@@ -1297,8 +1297,6 @@ structure PointedHandleFiltrationPackage {G : DerivedGluingTheory k} {p₁ p₂ 
   polygonData : PolygonData S
   /-- Stage-zero cable and cleaved sewing package built on `polygonData`. -/
   stageZero : StageZeroCablePackage polygonData.cableOrdinaryTests Rext E sewCat
-  /-- Agreement of the stage-zero cable module with `polygonData.Rcab`. -/
-  stageZeroCableEq : stageZero.cable = polygonData.Rcab
   /-- Collar return rotation, exchanged-cuff, and vacuum trace equivalence package. -/
   returnEquiv : CableReturnEquivariancePackage (k := k)
   /-- Full handle right module receiving `polygonData.afMod` as its zeroth piece. -/
@@ -1324,7 +1322,8 @@ def positiveComparison :
 def boundaryGauge : BoundaryComparisonGaugePackage S :=
   ⟨P.polygonData⟩
 
-/-- **Foundation #4 Master Theorem**: delivers Proposition 9.2–9.3, the vacuum and
+/-- Combined conditional summary theorem: given `P : PointedHandleFiltrationPackage`, deduces
+Proposition 9.2–9.3, the vacuum and
 exchanged-cuff trace quasi-isomorphisms, Corollary 8.4 (with positive and non-exceptional
 graph layer bounds), Theorem 8.5(1)–(3) (with full-boundary transverse gauge classes),
 and Theorem 10.6 (connective `N_f`, matched scalar survival in both `fullHandle ⊗^L Rcab`
