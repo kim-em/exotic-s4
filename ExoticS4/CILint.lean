@@ -35,6 +35,8 @@ import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.CurrentModuleRigidity
 import ExoticS4.Lib.Algebra.Elimination
 import ExoticS4.Lib.Algebra.FormalTaylorShift
+import ExoticS4.Lib.Algebra.FoxCalculus
+import ExoticS4.Lib.Algebra.FoxMagnusCalculus
 import ExoticS4.Lib.Algebra.FreeGroupCyclicallyReduced
 import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.GradedCompletionLimit
@@ -51,6 +53,7 @@ import ExoticS4.Lib.Algebra.JetDerivationKernel
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
 import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
+import ExoticS4.Lib.Algebra.LyndonFoxAlexander
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
@@ -90,6 +93,7 @@ import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Algebra.TraceFormRadical
 import ExoticS4.Lib.Algebra.TraceRing
 import ExoticS4.Lib.Algebra.TranscendenceLocalization
+import ExoticS4.Lib.Algebra.TruncatedFreeAlgebra
 import ExoticS4.Lib.Algebra.TwistedCocenterCount
 import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
