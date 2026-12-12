@@ -366,8 +366,8 @@ structure FramedShellOperadPackage
   preservesBanks : ∀ x : Z,
     shellDiffeomorph x ∈ banks U collar K d' ↔ x ∈ banks U collar K a
 
-/-- Construct the unified `FramedShellOperadPackage` unconditionally from any
-valid screen corner and disjoint doubled collar system (F l.313–324, 382–398). -/
+/-- Construct `FramedShellOperadPackage` given a screen corner `d` and a disjoint doubled collar
+system (F l.313–324, 382–398). -/
 def mkFramedShellOperadPackage
     {I V L : Type*} (T : Tree I V L) (Site : V → Type*)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -440,9 +440,9 @@ theorem isWeakHomotopyEquivalence_centerJetMap_zero
   (positiveInputJetZero (U := U.chamber) (disc := disc) (ambient := ambient)
     (coordinates := coordinates) frame hframe).isWeakHomotopyEquivalence
 
-/-- In arity zero, the profile projection `q₀.inputs` is unconditionally a
-Serre fibration: every cube homotopy lifts by keeping the framed exterior fixed
-(F l.391–398). -/
+/-- In arity zero, given `q₀ : ExteriorProductProfile 0 U ι` and `source : SourceCollars I M ι`,
+the profile projection `q₀.inputs` is a Serre fibration: every cube homotopy lifts by keeping
+the framed exterior fixed (F l.391–398). -/
 theorem serreFibration_inputs_zero
     (q₀ : ExteriorProductProfile 0 U ι)
     {H M : Type} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
@@ -616,9 +616,8 @@ structure FramedExteriorFibrationPackage
       ∀ u, P (RelativeShellPresentation.boundaryPoint u) =
         RelativeShellPresentation.boundaryPorts u
 
-/-- Construct the unified `FramedExteriorFibrationPackage` unconditionally from
-an open input chamber contained in `R` and avoiding the bank `K` and held
-physical levels (F l.315–324, 380–398). -/
+/-- Construct `FramedExteriorFibrationPackage` given an open input chamber `U ⊆ R` avoiding `K`
+and the held physical levels (F l.315–324, 380–398). -/
 theorem mkFramedExteriorFibrationPackage
     {H : Type*} {M : Type} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
     {I : ModelWithCorners ℝ ℝ H} [IsManifold I ∞ M]
@@ -978,9 +977,8 @@ structure ApertureChainResolution
     onChains (A := A) (B := B) T E E' u ≫ onChains (A := B) (B := C) T E' E'' v =
       onChains (A := A) (B := C) T E E'' (v.comp u)
 
-/-- Construct the unified `ApertureChainResolution` unconditionally from any
-shared-cut covered simplicial string space and pair of moving covers
-(F l.339–368, 399–430). -/
+/-- Construct `ApertureChainResolution` given a shared-cut covered simplicial string space `(X, U)`
+(`hc`) and a pair of moving covers (F l.339–368, 399–430). -/
 def mkApertureChainResolution
     (k : Type) [CommRing k]
     (X : SimplicialObject TopCat.{0}) (U : ℝ → Opens (X _⦋0⦌))
@@ -1173,8 +1171,8 @@ structure ConeFillingBridge
       ¬ ∃ (z : (E₀.Hom s₀ (.inr .cone)).V) (hz : (E₀.Hom _ _).d z = 0),
         (E₀.Hom _ _).cls _ (B₀.closed_project hz) = (E₀.Hom _ _).cls _ (E₀.id_closed s₀)
 
-/-- Construct the unified `ConeFillingBridge` unconditionally for any merger
-fold and any DG cone block system (F l.354–368, 561–586). -/
+/-- Construct `ConeFillingBridge` given a merger fold `fold` and a DG cone block system `blk`
+(F l.354–368, 561–586). -/
 def mkConeFillingBridge
     {k : Type} [CommRing k] {A B : GComplex k} (fold : GComplex.Hom A B)
     {C : DGCat k} {S Y K : C.Obj} (blk : Strict.Trace.ConeBlocks S Y K) :
@@ -1255,9 +1253,8 @@ structure FramedCollarOperadPaperFAssembly
   /-- Pillar 4: Exterior merger cone & cone-filling evaluation bridge. -/
   coneFilling : ConeFillingBridge fold blk
 
-/-- Unconditional existence of the master Paper F §1–2 framed-collar operad
-assembly under the geometric separation, chamber, and shared-cut cover
-hypotheses (F l.313–398, 561–576). -/
+/-- Construct the Paper F §1–2 framed-collar operad summary given the geometric separation,
+chamber, and shared-cut cover hypotheses (F l.313–398, 561–576). -/
 def mkFramedCollarOperadPaperFAssembly
     {I V L : Type*} (T : Tree I V L) (Site : V → Type*)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
