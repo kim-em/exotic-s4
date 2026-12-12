@@ -2436,7 +2436,7 @@ theorem weightZeroArrow_test (b : S.Tuple) (r : ℤ) (d : weightZeroTests loops)
     ((C.weightZeroCycle_class b d.val).trans
       (C.denominatorCycle_class b (weightZeroTestsEquiv loops d)).symm))
 
-/-! ### Unconditional fraction clearing and torsion for `C.loc.perverseFiniteFunctor` -/
+/-! ### Fraction clearing and torsion for `C.loc.perverseFiniteFunctor` -/
 
 private theorem imageDenominatorCycle_class' (b : S.Tuple) (d : Tests) :
     let t := C.loc.obj (C.tuple b)
@@ -2455,8 +2455,8 @@ private theorem imageDenominatorCycle_class' (b : S.Tuple) (d : Tests) :
   exact (congrArg (C.loc.map t t).mapH (C.denominatorCycle_class b d)).trans
     (h.symm.trans (congrArg (C.coefficients b (algebraMap _ _ d.val)) h₁))
 
-/-- Unconditional target-side kernel torsion on shifted translated tuples,
-discharged directly from `C.targetFractions` (F 3151–3179). -/
+/-- Target-side kernel torsion on shifted translated tuples, given `C : PageLocalization` (from
+`C.targetFractions`; F 3151–3179). -/
 theorem perverseFiniteFunctor_target_ker_torsion_shifted (a b : S.Tuple) (q r s j : ℤ)
     (x : (C.hullTuple a q)⟦s⟧ ⟶ (C.hullTuple b r)⟦j⟧) :
     C.loc.perverseFiniteFunctor.map x = 0 ↔
@@ -2490,9 +2490,8 @@ theorem perverseFiniteFunctor_target_ker_torsion_shifted (a b : S.Tuple) (q r s 
       C.targetAction_eq_postComp' a b d.val] at h0
     exact h0
 
-/-- Unconditional target-side fraction clearing on shifted translated tuples,
-discharged directly from `C.targetFractions` via bidegree projection
-(F 3151–3179). -/
+/-- Target-side fraction clearing on shifted translated tuples, given `C : PageLocalization` (from
+`C.targetFractions` via bidegree projection; F 3151–3179). -/
 theorem perverseFiniteFunctor_target_clear_shifted (a b : S.Tuple) (q r s j : ℤ)
     (g : C.loc.perverseFiniteFunctor.obj ((C.hullTuple a q)⟦s⟧) ⟶
       C.loc.perverseFiniteFunctor.obj ((C.hullTuple b r)⟦j⟧)) :
@@ -2545,8 +2544,8 @@ theorem perverseFiniteFunctor_target_clear_shifted (a b : S.Tuple) (q r s j : �
     geoShiftedHullHomToCohomology_natural C.loc (C.tuple a) (C.tuple b) q r s j x,
     hx, hmapξ', hact_eq]
 
-/-- Unconditional target-side kernel torsion for unshifted target `C.hullTuple b r`
-(F 3151–3179). -/
+/-- Target-side kernel torsion for unshifted target `C.hullTuple b r`, given
+`C : PageLocalization` (F 3151–3179). -/
 theorem perverseFiniteFunctor_target_ker_torsion (a b : S.Tuple) (q r s : ℤ)
     (x : (C.hullTuple a q)⟦s⟧ ⟶ C.hullTuple b r) :
     C.loc.perverseFiniteFunctor.map x = 0 ↔
@@ -2573,8 +2572,8 @@ theorem perverseFiniteFunctor_target_ker_torsion (a b : S.Tuple) (q r s : ℤ)
       simpa only [Category.assoc, hnat, Iso.inv_hom_id_assoc, zero_comp] using hd
   exact hL.symm.trans (h0.trans (exists_congr hR))
 
-/-- Unconditional target-side fraction clearing for unshifted target `C.hullTuple b r`
-(F 3151–3179). -/
+/-- Target-side fraction clearing for unshifted target `C.hullTuple b r`, given
+`C : PageLocalization` (F 3151–3179). -/
 theorem perverseFiniteFunctor_target_clear (a b : S.Tuple) (q r s : ℤ)
     (g : C.loc.perverseFiniteFunctor.obj ((C.hullTuple a q)⟦s⟧) ⟶
       C.loc.perverseFiniteFunctor.obj (C.hullTuple b r)) :
@@ -2592,8 +2591,8 @@ theorem perverseFiniteFunctor_target_clear (a b : S.Tuple) (q r s : ℤ)
   simp only [Category.assoc, ← C.loc.perverseFiniteFunctor.map_comp, hnat] at h1
   simpa only [Category.assoc, Iso.inv_hom_id_assoc] using h1
 
-/-- Unconditional source-side kernel torsion on shifted translated tuples,
-discharged directly from `C.sourceFractions` (F 3163–3179). -/
+/-- Source-side kernel torsion on shifted translated tuples, given `C : PageLocalization` (from
+`C.sourceFractions`; F 3163–3179). -/
 theorem perverseFiniteFunctor_source_ker_torsion_shifted (a b : S.Tuple) (q r s j : ℤ)
     (x : (C.hullTuple a q)⟦s⟧ ⟶ (C.hullTuple b r)⟦j⟧) :
     C.loc.perverseFiniteFunctor.map x = 0 ↔
@@ -2707,8 +2706,8 @@ theorem perverseFiniteFunctor_source_ker_torsion_shifted (a b : S.Tuple) (q r s 
       (C.tuple b) q r s j (C.denominatorCycle a d) x, hsrc d (Φ x)] at h0
     exact h0
 
-/-- Unconditional source-side fraction clearing on shifted translated tuples,
-discharged directly from `C.sourceFractions` (F 3163–3179). -/
+/-- Source-side fraction clearing on shifted translated tuples, given `C : PageLocalization` (from
+`C.sourceFractions`; F 3163–3179). -/
 theorem perverseFiniteFunctor_source_clear_shifted (a b : S.Tuple) (q r s j : ℤ)
     (g : C.loc.perverseFiniteFunctor.obj ((C.hullTuple a q)⟦s⟧) ⟶
       C.loc.perverseFiniteFunctor.obj ((C.hullTuple b r)⟦j⟧)) :
@@ -2761,7 +2760,7 @@ theorem perverseFiniteFunctor_source_clear_shifted (a b : S.Tuple) (q r s j : �
     geoShiftedHullHomToCohomology_natural C.loc (C.tuple a) (C.tuple b) q r s j x,
     hx, hmapξ', hact_eq]
 
-/-! ### Unconditional `PageFractionMap` propagation to the thick envelope in `C.tupleHull` -/
+/-! ### `PageFractionMap` propagation to the thick triangulated subcategory in `C.tupleHull` -/
 
 /-- The generating family of internally translated ordinary tuples in
 `C.tupleHull` (F 3151–3153). -/
@@ -2779,9 +2778,9 @@ private theorem finiteFunctor_weightZero_isIso (b : S.Tuple) (r : ℤ)
   rw [C.weightZeroArrow_test b r d]
   exact C.finiteFunctor_denominator_isIso b r (weightZeroTestsEquiv loops d)
 
-/-- Unconditional target `PageFractionMap` on `C.loc.perverseFiniteFunctor` for
-every object `A` in the thick triangulated envelope `C.hullTupleObjects.triangEnvelope`
-and every shifted translated tuple `(C.hullTuple b r)⟦j⟧` (F 3148–3179). -/
+/-- Target `PageFractionMap` on `C.loc.perverseFiniteFunctor`, given `C : PageLocalization`, for
+every object `A` in `C.hullTupleObjects.triangEnvelope` and every shifted translated tuple
+`(C.hullTuple b r)⟦j⟧` (F 3148–3179). -/
 def perverseFiniteFunctorTargetFractionMap (b : S.Tuple) (r : ℤ)
     {A : C.tupleHull} (hA : C.hullTupleObjects.triangEnvelope A) (j : ℤ) :
     PageFractionMap (weightZeroTests loops)
@@ -2814,8 +2813,8 @@ def perverseFiniteFunctorTargetFractionMap (b : S.Tuple) (r : ℤ)
         simp only [Category.assoc, Iso.inv_hom_id_assoc]
       _ = 0 := by rw [hd, comp_zero]
 
-/-- Unconditional target-side kernel torsion for every object `A` in the thick
-triangulated envelope `C.hullTupleObjects.triangEnvelope` (F 3151–3179). -/
+/-- Target-side kernel torsion, given `C : PageLocalization`, for every object `A` in
+`C.hullTupleObjects.triangEnvelope` (F 3151–3179). -/
 theorem perverseFiniteFunctor_target_ker_torsion_triangEnvelope (b : S.Tuple) (r : ℤ)
     {A : C.tupleHull} (hA : C.hullTupleObjects.triangEnvelope A) (x : A ⟶ C.hullTuple b r) :
     C.loc.perverseFiniteFunctor.map x = 0 ↔
@@ -2846,8 +2845,8 @@ theorem perverseFiniteFunctor_target_ker_torsion_triangEnvelope (b : S.Tuple) (r
     apply (cancel_mono eB.hom).mp
     simpa only [Category.assoc, hnat, Iso.inv_hom_id_assoc, zero_comp] using hd
 
-/-- Unconditional target-side fraction clearing for every object `A` in the
-thick triangulated envelope `C.hullTupleObjects.triangEnvelope` (F 3151–3179). -/
+/-- Target-side fraction clearing, given `C : PageLocalization`, for every object `A` in
+`C.hullTupleObjects.triangEnvelope` (F 3151–3179). -/
 theorem perverseFiniteFunctor_target_clear_triangEnvelope (b : S.Tuple) (r : ℤ)
     {A : C.tupleHull} (hA : C.hullTupleObjects.triangEnvelope A)
     (g : C.loc.perverseFiniteFunctor.obj A ⟶
@@ -3393,8 +3392,8 @@ theorem geometricQuotientComparison_reflectsIso_triangEnvelope
     (fun a b q r j => C.geometricQuotientComparison_bijective_shifted a b q r j (hEnd b r))
     hX hY f
 
-/-- End-to-end thick-envelope full faithfulness from single-variable local
-nilpotence of `ordinaryEndDifference` (F 3155–3179, X 1998–2024). -/
+/-- Full faithfulness on the thick triangulated subcategory, given `C : PageLocalization` and
+single-variable local nilpotence `h` of `ordinaryEndDifference` (F 3155–3179, X 1998–2024). -/
 theorem geometricQuotientComparison_bijective_triangEnvelope_of_variables
     (h : ∀ (a b : S.Tuple) (i : loops.Words × ℤ) x,
       ∃ n : ℕ, (C.ordinaryEndDifference a b (X i) ^ n) x = 0)
@@ -3406,8 +3405,8 @@ theorem geometricQuotientComparison_bijective_triangEnvelope_of_variables
   C.geometricQuotientComparison_bijective_triangEnvelope
     (fun b r => C.pageEndComparison_of_variables b r (fun a => h a b)) hX hY
 
-/-- End-to-end thick-envelope full faithfulness from single-variable local
-nilpotence on non-contractible loops (F 3155–3179, X 1998–2024). -/
+/-- Full faithfulness on the thick triangulated subcategory, given `C : PageLocalization` and
+single-variable local nilpotence `h` on non-contractible loops (F 3155–3179, X 1998–2024). -/
 theorem geometricQuotientComparison_bijective_triangEnvelope_of_nonIdentity_variables
     (h : ∀ (a b : S.Tuple) (w : loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
       ∀ x, ∃ m : ℕ, (C.ordinaryEndDifference a b (X (w, n)) ^ m) x = 0)
@@ -3419,8 +3418,8 @@ theorem geometricQuotientComparison_bijective_triangEnvelope_of_nonIdentity_vari
   C.geometricQuotientComparison_bijective_triangEnvelope
     (fun b r => C.pageEndComparison_of_nonIdentity_variables b r (fun a => h a b)) hX hY
 
-/-- End-to-end thick-envelope reflection of isomorphisms from single-variable
-local nilpotence on non-contractible loops (F 3155–3179, X 1998–2024). -/
+/-- Reflection of isomorphisms on the thick triangulated subcategory, given `C : PageLocalization`
+and single-variable local nilpotence `h` on non-contractible loops (F 3155–3179, X 1998–2024). -/
 theorem geometricQuotientComparison_reflectsIso_triangEnvelope_of_nonIdentity_variables
     (h : ∀ (a b : S.Tuple) (w : loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
       ∀ x, ∃ m : ℕ, (C.ordinaryEndDifference a b (X (w, n)) ^ m) x = 0)
@@ -3431,8 +3430,9 @@ theorem geometricQuotientComparison_reflectsIso_triangEnvelope_of_nonIdentity_va
   C.geometricQuotientComparison_reflectsIso_triangEnvelope
     (fun b r => C.pageEndComparison_of_nonIdentity_variables b r (fun a => h a b)) hX hY f
 
-/-- End-to-end thick-envelope full faithfulness from tensor presentations and
-single-face local nilpotence on non-contractible loops (F 3155–3179, X 1998–2024). -/
+/-- Full faithfulness on the thick triangulated subcategory, given `C : PageLocalization`, tensor
+presentations (`presentation`), and single-face local nilpotence on non-contractible loops
+(F 3155–3179, X 1998–2024). -/
 theorem geometricQuotientComparison_bijective_triangEnvelope_of_face
     (presentation : ∀ (a b : S.Tuple) (w : loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
       ∃ (V : Type) (_ : AddCommGroup V) (_ : Module k V)
@@ -3457,8 +3457,9 @@ theorem geometricQuotientComparison_bijective_triangEnvelope_of_face
       C.pageEndComparison_of_face b r (fun a => presentation a b) (fun a => faceSlide a b))
     hX hY
 
-/-- End-to-end thick-envelope reflection of isomorphisms from tensor
-presentations and single-face local nilpotence (F 3155–3179, X 1998–2024). -/
+/-- Reflection of isomorphisms on the thick triangulated subcategory, given `C : PageLocalization`,
+tensor presentations (`presentation`), and single-face local nilpotence
+(F 3155–3179, X 1998–2024). -/
 theorem geometricQuotientComparison_reflectsIso_triangEnvelope_of_face
     (presentation : ∀ (a b : S.Tuple) (w : loops.Words) (n : ℤ), KnotBar.pathClass w.2.val ≠ 1 →
       ∃ (V : Type) (_ : AddCommGroup V) (_ : Module k V)
