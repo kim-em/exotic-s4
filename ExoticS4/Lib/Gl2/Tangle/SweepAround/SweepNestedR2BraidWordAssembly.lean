@@ -75,8 +75,8 @@ Morrison–Walker–Wedrich §3.4–3.6, (3.1), Lemmas 3.10–3.12, Proposition 
 
 5. **Master Nested R2 & Braid-Word Sweep Coherence Assembly**:
    - `nestedR2_to_wordPeel_bridge`, `sweepWord_iso_slide_braid_bridge`,
-     `SweepNestedR2BraidWordCertificate`, and `sweepNestedR2BraidWord_full_assembly` unifying all
-     fifteen leaf modules into a single end-to-end coherence interface.
+     `SweepNestedR2BraidWordCertificate`, and `sweepNestedR2BraidWord_full_assembly` combining
+     fifteen modules into a single coherence interface.
 -/
 
 @[expose] public noncomputable section
@@ -2702,9 +2702,9 @@ theorem sweepWord_iso_slide_braid_bridge {C : Type} [Fintype C] [DecidableEq C] 
     throughBraidWithSuffix_append_eq U V o c β₁ β₂ l,
     P₄.internal_zero_weight.1⟩
 
-/-- **Top-Level Master Certificate (`SweepNestedR2BraidWordCertificate`)**:
-Assembles all four section packages spanning all fifteen `SweepAround` RII, word-peeling,
-sweep-agreement, sweep-isomorphism, and braid-word RIII leaf modules into a single typed record. -/
+/-- **Combined Summary (`SweepNestedR2BraidWordCertificate`)**:
+Collects the four section packages spanning fifteen `SweepAround` RII, word-peeling,
+sweep-agreement, sweep-isomorphism, and braid-word RIII modules into a single typed record. -/
 structure SweepNestedR2BraidWordCertificate
     {D B C : Type} [Fintype C] [DecidableEq C] (s : C → Bool)
     (H₁ H₁' : DiagramContext P k Bool D) (h₁ : H₁.Match H₁')
@@ -2742,8 +2742,8 @@ def sweepNestedR2BraidWordCertificate
   wordIsoSlide := sweepWordIsoSlidePackage s p f u hxy
   wordMoveBraidSweep := wordMoveBraidSweepPackage U V o c β lBraid
 
-/-- **Top-Level Master Theorem (`sweepNestedR2BraidWord_full_assembly`)**:
-Every `SweepNestedR2BraidWordCertificate` simultaneously delivers:
+/-- **Combined Summary Theorem (`sweepNestedR2BraidWord_full_assembly`)**:
+Given a `SweepNestedR2BraidWordCertificate`, extracts:
 1. Single-bigon `edgeD_gamma_val` and round-trip front/back pullback agreement,
 2. Nested RII `TransposeSign`, palindromic support, and `turnbackPairs ≤ wSite.length`,
 3. Front/back peeling `TransposeSign` and `SweepAgreement`,
