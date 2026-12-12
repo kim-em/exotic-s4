@@ -2392,6 +2392,7 @@ import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
+import ExoticS4.Paper.Manifold.SatelliteSmoothHalfAnnulus
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothRadialModel
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
