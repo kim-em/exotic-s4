@@ -397,8 +397,8 @@ theorem thetaCut_component_cover_of_disjoint {d : C(Circle, RoundedBoundary)}
     Y = connectedComponentIn Y (c (1, 1)) ∪ connectedComponentIn Y (c (1, -1)) :=
   thetaCut_component_cover c hc hc0 (outerCollar_subset_selfCut hδ c hcDisj)
 
-/-- Unconditional self-collar and Heegaard-splitting package on the rounded genus-two bar 45 end
-at any negative collar height `h < 0` (X l.1455–1461, 1477–1480, 1619–1629). -/
+/-- Self-collar and Heegaard-splitting package on the rounded genus-two bar 45 end at any
+negative collar height `h < 0` (X l.1455–1461, 1477–1480, 1619–1629). -/
 structure ProductBarSelfThetaData (h : ℝ) (hh : h < 0) where
   /-- The bar 45 boundary-parallel genus-two Heegaard splitting at height `h`. -/
   splitting : BarHeegaardSplitting roundedCollaredGenusTwoEnd 2
@@ -434,7 +434,7 @@ structure ProductBarSelfThetaData (h : ℝ) (hh : h < 0) where
         legs 0 * legs 1 * legs 2 = 1 →
         Function.Bijective e ∧ ∃ flip : Bool, ∀ i, rev i = xor flip (decide (e i ≠ 0))
 
-/-- Canonical unconditional `ProductBarSelfThetaData` at every negative collar height `h < 0`. -/
+/-- Canonical `ProductBarSelfThetaData` at any negative collar height `h < 0`. -/
 def canonicalProductBarSelfThetaData {h : ℝ} (hh : h < 0) : ProductBarSelfThetaData h hh :=
   let hEx := exists_thinSelfCollars_avoiding_outer
   { splitting := roundedBarHeegaardSplitting hh

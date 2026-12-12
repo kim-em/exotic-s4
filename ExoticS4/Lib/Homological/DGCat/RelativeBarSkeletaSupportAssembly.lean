@@ -46,7 +46,7 @@ l.253–258, 3803–3811, 6424–6451, 8148–8153):
    `RelativeStringClasses` to prove that any prime in `Module.support R (barTensor M L).H`
    descends to the support of a fixed-string relative term indexed by a finite symbol tuple
    `σ : Fin (i + 1) → C.Obj` with nontrivial final coefficient `L.obj (F.obj (σ (Fin.last i)))`.
-5. **Top-level unifying master theorems** connecting all four packages.
+5. **Combined theorems** connecting all four packages.
 -/
 
 @[expose] public noncomputable section
@@ -2011,14 +2011,14 @@ end StringSupport
 
 end RelativeStringSupportDescent
 
-/-! ## Section 6: Top-level unifying master package and theorems -/
+/-! ## Section 6: Combined summary structure and theorems -/
 
 section MasterAssembly
 
 variable {k : Type} [Field k] {C D : DGCat k}
 
-/-- Master assembly combining the augmentation-remainder tower, relative skeleta convergence,
-and bar-length spectral pages for `(F, M, L)`. -/
+/-- Combined summary structure collecting the augmentation-remainder tower, relative skeleta
+convergence, and bar-length spectral pages for `(F, M, L)`. -/
 structure RelativeBarSkeletaSupportMasterPackage
     (F : DGFunctor C D) (M : D.RightModule) (L : D.LeftModule) (d : ℤ) where
   /-- The inductive augmentation-remainder tower package. -/
@@ -2038,11 +2038,12 @@ def mkRelativeBarSkeletaSupportMasterPackage (F : DGFunctor C D)
   skeleta := mkRelativeSkeletaConvergencePackage F hsurj M L
   spectral := mkBarLengthSpectralPagePackage M L
 
-/-- **Master Theorem 1 (Strict Tower, Skeleta Bounds, Layer Equivalences & Edge Injectivity).**
-Unites `RelativeBarAugmentationTowerPackage` and `RelativeSkeletaConvergencePackage`:
-establishes simultaneous diagonal lower bounds `d + m` across all remainders, shifted layers,
-relative skeleta, transition cones, and the target derived tensor, together with stage-zero
-skeleton injectivity, arbitrary-stage relative edge injectivity, and quantum-shift transport. -/
+/-- **Strict Tower, Skeleta Bounds, Layer Equivalences & Edge Injectivity.**
+Given `P : RelativeBarSkeletaSupportMasterPackage F M L d` and `hM : M.CohGE m`, combines
+`RelativeBarAugmentationTowerPackage` and `RelativeSkeletaConvergencePackage`: establishes
+diagonal lower bounds `d + m` across all remainders, shifted layers, relative skeleta,
+transition cones, and the target derived tensor, together with stage-zero skeleton injectivity,
+arbitrary-stage relative edge injectivity, and quantum-shift transport. -/
 theorem master_strict_tower_skeleta_bounds_and_edge (F : DGFunctor C D)
     (M : D.RightModule) (L : D.LeftModule) {d m : ℤ}
     (P : RelativeBarSkeletaSupportMasterPackage F M L d) (hM : M.CohGE m) :
@@ -2069,12 +2070,12 @@ theorem master_strict_tower_skeleta_bounds_and_edge (F : DGFunctor C D)
   exact (P.skeleta.qshift_cohGE_iff j (d + m + j)).2
     (by simpa only [add_sub_cancel_right] using hs.2.2.1)
 
-/-- **Master Theorem 2 (Skeletal Stabilization & Spectral Page Collapse).**
-Unites `RelativeSkeletaConvergencePackage` and `BarLengthSpectralPagePackage`:
-above the homological stabilization threshold `c + 1 - h < n + 1`, the `n`-th relative skeleton
-is canonically isomorphic to `(barTensor M L).Hdeg h q`; consequently, global `E₂`-vanishing kills
-the stabilized skeleton in bidegree `(h, q)`, and conversely any nonzero class in the stabilized
-skeleton detects a nontrivial `E₂` page `barPageTwo M L r`. -/
+/-- **Skeletal Stabilization & Spectral Page Collapse.**
+Given `P : RelativeBarSkeletaSupportMasterPackage F M L d` and a uniform upper homological
+vanishing bound `hc`, above the homological stabilization threshold `c + 1 - h < n + 1` the
+`n`-th relative skeleton is canonically isomorphic to `(barTensor M L).Hdeg h q`; consequently,
+global `E₂`-vanishing kills the stabilized skeleton in bidegree `(h, q)`, and conversely any
+nonzero class in the stabilized skeleton detects a nontrivial `E₂` page `barPageTwo M L r`. -/
 theorem master_skeleta_stabilization_and_spectral_collapse (F : DGFunctor C D)
     (M : D.RightModule) (L : D.LeftModule) {d c h q : ℤ}
     (P : RelativeBarSkeletaSupportMasterPackage F M L d)
@@ -2103,12 +2104,10 @@ theorem master_skeleta_stabilization_and_spectral_collapse (F : DGFunctor C D)
       exact hne (congrArg Subtype.val h1)
     exact P.spectral.exists_nontrivial_pageTwo_of_nonzero himg
 
-/-- **Master Theorem 3 (Four-Package Support Descent: Bar Complex to Symbol Tuples & `E₂`).**
-Unites all four packages (`RelativeBarAugmentationTowerPackage`,
-`RelativeSkeletaConvergencePackage`, `BarLengthSpectralPagePackage`, and
-`RelativeStringSupportDescentPackage`):
-any prime `p ∈ Module.support R (barTensor M (F.relativeRemainder L 0)).H` simultaneously
-descends to:
+/-- **Four-Package Support Descent: Bar Complex to Symbol Tuples & `E₂`.**
+Given `P : RelativeBarSkeletaSupportMasterPackage F M L d` together with the `R`-module
+compatibility hypotheses on the remainder and induced terms, any prime
+`p ∈ Module.support R (barTensor M (F.relativeRemainder L 0)).H` descends to:
 1. a tested induced term `F.relativeTestedInduction M L i` (quasi-isomorphic to the stage-`0`
    skeleton when `i = 0` or the `(i - 1)`-th skeleton layer cone when `i ≥ 1`),
 2. the `i`-th relative left term `barTensor (F.restrictRight M) (F.relativeLeftTerm L i)`,
@@ -2147,11 +2146,12 @@ theorem master_support_descent_bar_to_tuple_and_pageTwo (F : DGFunctor C D)
     lift hLength hComm hTotal hPage hp
   exact ⟨⟨i, σ, hi_ind, hi_term, hσ, hz, fun h q => ⟨P.skeleta.shiftedHdegEquiv i h q⟩⟩, ⟨r, hr⟩⟩
 
-/-- **Master Theorem 4 (End-to-End Vanishing of Bar Cohomology & Stabilized Relative Skeleta
-from Disjoint-Vertex String Support Emptiness).**
-If no prime lies in the support of any fixed-string tuple submodule with nontrivial final
-coefficient, then `(barTensor M L).H` is trivial and every stabilized relative skeleton vanishes
-in bidegree `(h, q)`. -/
+/-- **Vanishing of Bar Cohomology & Stabilized Relative Skeleta from Disjoint-Vertex String
+Support Emptiness.**
+Given `P : RelativeBarSkeletaSupportMasterPackage F M L d`, the `R`-module compatibility
+hypotheses, a stabilization threshold `hc`, and the hypothesis that no prime lies in the support
+of any fixed-string tuple submodule with nontrivial final coefficient, `(barTensor M L).H` is
+trivial and every stabilized relative skeleton vanishes in bidegree `(h, q)`. -/
 theorem master_vanishing_from_string_supports (F : DGFunctor C D)
     (M : D.RightModule) (L : D.LeftModule) {d c h q : ℤ}
     (P : RelativeBarSkeletaSupportMasterPackage F M L d)
