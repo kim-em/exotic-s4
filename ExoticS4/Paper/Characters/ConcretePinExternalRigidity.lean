@@ -22,9 +22,8 @@ results (paper X, Proposition 3.2(1)–(3), lines 1156–1163, 2130–2219; `PLA
    affine-rigid `MatchedPinData` with marked knot-bar presentations and finitely generated
    constituent and handlebody groups, removing the `NarrowMarking` hypothesis and obtaining a
    uniform finite test set for all valued fields and residue embeddings.
-4. The `satellitePin_*` theorems and the headline theorem
-   `exists_concrete_rigid_pin_with_finite_pole_test` specialize the entire chain unconditionally to
-   the concrete rigid matched pin of `exists_concrete_rigid_matchedPin`.
+4. The `satellitePin_*` theorems and `exists_concrete_rigid_pin_with_finite_pole_test` specialize
+   this chain to the concrete rigid matched pin of `exists_concrete_rigid_matchedPin`.
 -/
 
 namespace ExoticS4
@@ -148,7 +147,7 @@ theorem exists_finite_pole_test_of_rigid {B : BarGroups} {k : Type} [Field k] [C
     external_integral_series pin rigid hreal (fun j : s => j.val) hs O base incl d A φ
       hC hX hres htop⟩
 
-/-! ### 3. Unconditional downstream consequences for concrete satellite pins -/
+/-! ### 3. Downstream consequences for concrete satellite pins -/
 
 section ConcreteSatellitePin
 
@@ -222,8 +221,8 @@ theorem satellitePin_external_integral_series
   external_integral_series pin (satellitePin_affineRigid pin hrigid)
     (satellitePin_realizable pin) w hgen O base incl d A φ hC hX hres htop z
 
-/-- **Unconditional finite-word pole exclusion** on `satelliteBarGroups p₁ p₂ hp₁ hp₂`
-(paper X, lines 2166–2219): for any rigid matched pin and any Noetherian ring `R`, there is a
+/-- **Finite-word pole exclusion** on `satelliteBarGroups p₁ p₂ hp₁ hp₂`
+(paper X, lines 2166–2219): given a rigid matched pin `pin` and a Noetherian ring `R`, there is a
 fixed finite set `s` of external words generating `ExternalAlgebra` over `R` such that for every
 algebraically closed valued field `K'`, algebraically closed `K`-extension `L`, valuation subring
 `O ⊆ K'`, and Laurent-series point `φ` whose numerators over `X^d` reduce to the pin in degree `d`
@@ -256,11 +255,10 @@ theorem satellitePin_exists_finite_pole_test
 
 end ConcreteSatellitePin
 
-/-! ### 4. Unconditional existence of a concrete rigid pin with finite-word pole exclusion -/
+/-! ### 4. Existence of a concrete rigid pin with finite-word pole exclusion -/
 
-/-- **Unconditional concrete rigid matched pin with full external-rigidity and finite-word pole
-exclusion** (paper X, Proposition 3.2(1)–(3), lines 1117–1313, 2130–2219; `PLAN.md` I.15,
-I.18–I.22).
+/-- **Concrete rigid matched pin with external rigidity and finite-word pole exclusion**
+(paper X, Proposition 3.2(1)–(3), lines 1117–1313, 2130–2219; `PLAN.md` I.15, I.18–I.22).
 
 There exist distinct primes `5 ≤ p₁ < p₂`, an algebraically closed characteristic-zero field `K`,
 and a matched pin `pin : MatchedPinData K (satelliteBarGroups p₁ p₂ hp₁ hp₂)` simultaneously
@@ -269,9 +267,8 @@ satisfying:
 - the generic-point realization property (`pin.Realizable`);
 - nonzero differential of each of the four polygon traces `(x, y, X, Y)` on the tangent space of
   the matching surface;
-- unconditional finite-word pole exclusion and integrality of `ExternalAlgebra` over every
-  Noetherian base ring `R`, algebraically closed valued field `K'`, and algebraically closed
-  extension `L` of `K`. -/
+- finite-word pole exclusion and integrality of `ExternalAlgebra` over every Noetherian base ring
+  `R`, algebraically closed valued field `K'`, and algebraically closed extension `L` of `K`. -/
 theorem exists_concrete_rigid_pin_with_finite_pole_test :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
       (K : Type) (_ : Field K) (_ : CharZero K) (_ : IsAlgClosed K)

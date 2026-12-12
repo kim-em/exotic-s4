@@ -20,8 +20,8 @@ This module bridges the merged C9 building blocks directly into
 1. **Strict matching-disk trace comparisons (`MatchingDiskTraceComparison`) and cocenter wiring**:
    - Canonical adjacent noncrossing matching `Matching.adjacent` and quasi-full-faithfulness of
      `Gl2.Annular.matchingDiskChangeRef`, yielding an all-arity strict matching-disk comparison
-     package (`MatchingDiskTraceComparison`) with unconditional instantiation for
-     `Gl2DiskTheory.arc`.
+     package (`MatchingDiskTraceComparison`) with canonical instantiation for
+     `Gl2DiskTheory.arc` (given `hT : Transcendental k pig.teeVal`).
    - Direct wiring of `AnnularCocenterTraceWiring` (`weightTwoEquiv`, `weightTwo_bound`,
      `adjoint_of_balanced_tests`, `AnnularCutModel`, `δ = 0` concentration, single-track and
      multi-track Catalan-product ranks) onto any `p : AnnularComparisonPlacement k` and onto any
@@ -40,13 +40,13 @@ This module bridges the merged C9 building blocks directly into
      (discharging `hom_h`, `hom_delta`, `end_rank`, `formula_4_1`, and `prop_7_3` from
      `CutComplexTensorModel` and `PureLabelPadding`) directly into
      `AnnularComparisonPlacement.base`.
-4. **End-to-end C9 assembly constructor (`AnnularHeartPackage`)**:
-   - Unifies `Prop72AnnularPackage`, `MatchingDiskTraceComparison` (`AnnularCocenterTraceWiring`),
+4. **Conditional C9 assembly constructor (`AnnularHeartPackage`)**:
+   - Combines `Prop72AnnularPackage`, `MatchingDiskTraceComparison` (`AnnularCocenterTraceWiring`),
      `HeartReconstruction` + `MixedDefectWireJet` obstructions, and degree-two vanishing witnesses
      (`GradedRealizationCompat`, `AnnularRadialComparison`, `AnnularProjectedRadialComparison`,
      `CharacterLiftsVanish`) to construct `AnnularComparisonPlacement`, `AnnularTheory`,
      `AnnularComparison`, and `∃ G A, Nonempty (AnnularComparison G.gl2 A)` via
-     `AnnularComparisonPlacement.exists_comparison`.
+     `AnnularComparisonPlacement.exists_comparison` (given `pkg` and `VanishingWitness`).
 -/
 
 noncomputable section
@@ -157,16 +157,17 @@ theorem functorAt_quasiFullyFaithful {m : ℕ} (r : Matching m) :
     (Gl2.Annular.matchingDiskChangeRef_quasiFullyFaithful hT r (C.ref m) a b)
 
 include C in
-/-- Unconditional quasi-isomorphism from `Hochschild.Unreduced.complex (foamMatchingDisk pig r)`
-to `Trace.complex (Bimodule.diagonal (T.disk m))` for every `m` and `r : Matching m`. -/
+/-- Quasi-isomorphism from `Hochschild.Unreduced.complex (foamMatchingDisk pig r)` to
+`Trace.complex (Bimodule.diagonal (T.disk m))`, given `C : MatchingDiskTraceComparison hT T`
+and `hT : Transcendental k pig.teeVal`. -/
 theorem unreducedFoam_quasiIsomorphic {m : ℕ} (r : Matching m) :
     (Hochschild.Unreduced.complex (Gl2.Annular.foamMatchingDisk (k := k) pig r)).QuasiIsomorphic
       (Trace.complex (Bimodule.diagonal (T.disk m))) :=
   Gl2.Annular.unreducedFoam_quasiIsomorphic_of_matchingFunctor hT r (C.functorAt hT r)
     (C.functorAt_obj_bijective hT r) (C.functorAt_quasiFullyFaithful hT r)
 
-/-- Unconditional `MatchingDiskTraceComparison` for the concrete arc disk theory
-`Gl2DiskTheory.arc pig hT`. -/
+/-- Canonical `MatchingDiskTraceComparison` for the concrete arc disk theory
+`Gl2DiskTheory.arc pig hT`, given `hT : Transcendental k pig.teeVal`. -/
 def arc : MatchingDiskTraceComparison hT (Gl2DiskTheory.arc pig hT) where
   ref m := Matching.adjacent m
   functor m := Gl2.Annular.matchingToArcDiskDG hT (Matching.adjacent m)
@@ -967,7 +968,7 @@ def AnnularComparisonPlacement.ofProp72.{u, v} {k : Type} [Field k]
   projection := projection
   boundary := boundary
 
-/-! ### Section 4: End-to-end C9 assembly constructor (`AnnularHeartPackage`) -/
+/-! ### Section 4: Conditional C9 assembly constructor (`AnnularHeartPackage`) -/
 
 /-- **Unified C9 assembly package (`AnnularHeartPackage`)**: combines
 1. `Prop72AnnularPackage` (discharging `AnnularCoreGeometry`'s `hom_h`, `hom_delta`, `end_rank`,
@@ -1168,9 +1169,10 @@ def toAnnularComparison (w : pkg.VanishingWitness) :
     AnnularComparison pkg.disk.gl2 (pkg.toAnnularTheory w) :=
   pkg.toPlacement.toAnnularComparison w.characterLiftsVanish
 
-/-- **End-to-end C9 existence constructor**: produces
+/-- **Conditional C9 existence constructor**: given `pkg : AnnularHeartPackage k` and
+`w : pkg.VanishingWitness`, produces
 `∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A)`
-from `pkg` and any `VanishingWitness` via `AnnularComparisonPlacement.exists_comparison`. -/
+via `AnnularComparisonPlacement.exists_comparison`. -/
 theorem exists_comparison (w : pkg.VanishingWitness) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   AnnularComparisonPlacement.exists_comparison pkg.toPlacement w.characterLiftsVanish

@@ -29,8 +29,8 @@ middle-diagonal localization components of Paper X §§5–6 (Theorem 5.A and Le
    `MarkedInitialSewing.SignedFourFaces.subsingleton_of_integral_support` to build
    `SignedStringAt`, `SignedWidthStrings`, and `HasSignedWidthTests`, discharging
    `VacuumSewing.thm_5A` (`S.initialSewing.zeroIncl.QuasiIso`).
-2. **End-to-end Lemma 6.6 middle-localization assembly (`MiddleLocalizationPackage`)**:
-   Wires `Sewing.middleLocalization_quasiIso_of_strings` with `Sewing.rename_middle_test` and
+2. **Conditional Lemma 6.6 middle-localization assembly (`MiddleLocalizationPackage`)**:
+   Combines `Sewing.middleLocalization_quasiIso_of_strings` with `Sewing.rename_middle_test` and
    `DGCat.DGFunctor.pairedRightMap`, discharging `VacuumSewing.lemma_6_6` (`locMid.QuasiIso`)
    from exterior-representative renaming and diagonal-cofiber string detection.
 3. **Retained exterior crossing-word & cuff-fraction naturality (`ExteriorSpanModel`)**:
@@ -58,7 +58,7 @@ variable {k : Type} [Field k] [CharZero k] {p₁ p₂ : ℕ} {K : KnotBarSphere 
   {F : FaceTheory k K.o K.cutY T} {pin : MatchedPin k K.bars}
   {Y : SweepFaceGeometry F} {P : InitialPageMarking K pin T}
 
-/-- Common-prime factor-support realization data for the four signed face readings at a marked
+/-- Common-prime factor-support realization data for the four signed face evaluations at a marked
 vertex `x` and width site `site` (Paper F l.3001–3008, X l.2205–2243). Each face equation is
 realized as a locally nilpotent scalar on one incident factor whose support captures every
 supporting prime of the string coefficient module `H`. -/
@@ -66,7 +66,7 @@ structure CommonPrimeFactorReading {S : MarkedInitialSewing Y P}
     (x : S.localized.Obj) (site : S.WidthSite)
     (A : Type) [CommRing A] (H : ModuleCat.{0} A)
     (E : SweepTheory k F Y) (B : ∀ j, SweepTheory k (P.face j) (P.geometry j)) where
-  /-- The four signed face readings valued in the string ring `A`. -/
+  /-- The four signed face evaluations valued in the string ring `A`. -/
   faces : SignedFourFaces E B x A
   /-- Indexing type of incident cap and Hom string factors. -/
   factorIdx : Type
@@ -91,7 +91,7 @@ structure CommonPrimeFactorReading {S : MarkedInitialSewing Y P}
   inverse : A
   /-- The leading collar symbol and `inverse` multiply to `1` on `H`. -/
   inverseAction : ∀ z : H, (faces.collar site (-(S.widthTuple x site : ℤ)) * inverse - 1) • z = 0
-  /-- Pin series reading of the selected collar at each common point on the support of `H`. -/
+  /-- Pin series evaluation of the selected collar at each common point on the support of `H`. -/
   pinned : ∀ q ∈ Module.support A H, faces.exterior.ideal ≤ q.asIdeal →
     (∀ c, (faces.page c).ideal ≤ q.asIdeal) →
     Nonempty (Characters.MatchedCoordinateRing.PinSeriesReading pin.toMatchedPinData
@@ -157,7 +157,7 @@ theorem CommonPrimeFactorReading.subsingleton_of_pos {S : MarkedInitialSewing Y 
 /-- Product-open valuation variant: combine `SignedFaceSymbols.locallyNilpotent_of_factors` with
 `SignedFourFaces.subsingleton_of_integral_support` (`SewingWidthValuation`) when the four face
 equations are realized on incident factors and every surviving product-open prime yields an
-integral external series reading (X l.2216–2243). -/
+integral external series evaluation (X l.2216–2243). -/
 theorem subsingleton_productOpen_of_factor_equations {S : MarkedInitialSewing Y P}
     {x : S.localized.Obj} {E : SweepTheory k F Y}
     {B : ∀ j, SweepTheory k (P.face j) (P.geometry j)}
@@ -196,7 +196,7 @@ theorem subsingleton_productOpen_of_factor_equations {S : MarkedInitialSewing Y 
 (F l.3001–3021, X l.2023–2028, 2205–2243): if every supporting exterior prime of `S.Wini.H`
 lifted to a common string prime `q` via `exists_commonPrime_of_Wini` carries a positive-width
 vertex with factor-realized face equations, an inverse to the leading collar symbol mod `q`, and
-a pin series reading at `q`, then `S.Wini` is acyclic. -/
+a pin series evaluation at `q`, then `S.Wini` is acyclic. -/
 theorem wini_acyclic_of_commonPrime_tests (S : MarkedInitialSewing Y P)
     (E : SweepTheory k F Y) (B : ∀ j, SweepTheory k (P.face j) (P.geometry j))
     {A : Type} [CommRing A] [Module A S.Wini.H]
@@ -402,7 +402,7 @@ theorem vacuumSewing_thm_5A_of_package {G : DerivedGluingTheory k}
 
 end PositiveWidthAssembly
 
-/-! ## Section 2: End-to-end Lemma 6.6 middle-localization assembly (`MiddleLocalizationPackage`) -/
+/-! ## Section 2: Lemma 6.6 middle-localization assembly (`MiddleLocalizationPackage`) -/
 
 section MiddleLocalizationAssembly
 
@@ -497,7 +497,7 @@ theorem middleLocalization_quasiIso_of_rename {A Aa D : DGCat k} (j : DGFunctor 
     DFunLike.congr_fun houtEval (MvPolynomial.rename (representative i) f)
   rwa [h1, h2]
 
-/-- **End-to-end Lemma 6.6 middle-localization package (`MiddleLocalizationPackage`)**
+/-- Conditional Lemma 6.6 middle-localization package (`MiddleLocalizationPackage`)
 (Paper X l.3431–3530): bundles the middle localization functor `j : A → Aa`, the paired modules
 `(M, P, L)`, polynomial pin tests, exterior-representative renaming, and diagonal-cofiber string
 detection. -/
@@ -659,7 +659,7 @@ theorem quasiIso_of_cohomology_square {X₁ Y₁ X₂ Y₂ : GComplex k}
     exact ⟨α.mapH u, (LinearMap.congr_fun hsq u).symm.trans hv⟩
 
 /-- **Paired exterior middle-localization package (`PairedMiddleLocalizationPackage`)**:
-wires `DGFunctor.pairedRightMap i δ T` directly to a family of `MiddleLocalizationPackage`
+applies `DGFunctor.pairedRightMap i δ T` directly to a family of `MiddleLocalizationPackage`
 witnesses at every exterior object `c : C.Obj` (X l.3447–3530). -/
 structure PairedMiddleLocalizationPackage {C D : DGCat k} (i : DGFunctor C D)
     {M M' : C.RightModule} (δ : M.Hom M') (T : C.LeftModule) where
@@ -1067,7 +1067,7 @@ theorem vertFromMid_crossingWord {a b : E.catVertA.Obj}
         ((E.mapClvR.app b).f m) ((E.funClv.map a b).f f) ((E.mapClvL.app a).f x) :=
   E.funClv.pushBarTensor_crossingWord E.mapClvR E.mapClvL m f x
 
-/-- **End-to-end crossing-word agreement across the middle span `Wvert → WvertA ← Wmid → Wclv`**:
+/-- Crossing-word agreement across the middle span `Wvert → WvertA ← Wmid → Wclv`:
 when a full-middle right coefficient `mMid` maps via `mapMidR` to the extended right coefficient
 `(mapExtR.app b).f mVert`, the length-one crossing words on `Wvert` and `Wmid` map to the exact
 same crossing word in `WvertA`, and `vertFromMid` transports it to the composite exterior arrow
@@ -1094,7 +1094,7 @@ theorem span_crossingWord_transport {a b : E.catVert.Obj}
 
 /-- **Cohomology transport of retained-arrow pairings across the inverted middle span**
 (X l.3464–3472, 3751–3774): assuming `hLoc : E.locMid.QuasiIso`, inverting `E.locMid` transports
-both `barPair_balance` readings of a closed exterior arrow `f` from `Wvert.H` through `WvertA.H`
+both `barPair_balance` evaluations of a closed exterior arrow `f` from `Wvert.H` through `WvertA.H`
 and `Wmid.H` into `Wclv.H`. -/
 theorem span_barPair_transport_mapH (hLoc : E.locMid.QuasiIso) {a b : E.catVert.Obj}
     (mVert : (E.rightVert.obj b).H) (mMid : (E.rightMid.obj (E.funExt.obj b)).H)

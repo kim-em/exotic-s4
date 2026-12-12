@@ -99,7 +99,7 @@ end SphericalLocalMove
 
 /-- Geometry of presentations on fixed source and target diagrams (GM.1–GM.4,
 F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
-structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
+structure SphericalMovieData (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
     (realizesLink : SphericalLinkRealization P k B) where
   /-- An admissible pole for the reference projection of each link. -/
   pole : ∀ ℓ : FramedLink, LinkPole ℓ
@@ -129,6 +129,13 @@ structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoun
   /-- The local clips are specified by geometric realization before evaluating their maps. -/
   localMove : ∀ {ℓ ℓ' q kind} {m n : Presentation ℓ ℓ' q}, kind ≠ .sweepAround → move kind m n →
     SphericalLocalMove (film m) (film n)
+
+/-- Geometric presentation data together with existence and completeness
+(F l.582–605). Keeping the data separate allows G and T to supply these
+last two properties without assuming them during translation. -/
+structure SphericalMovieGeometry (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
+    (realizesLink : SphericalLinkRealization P k B)
+    extends SphericalMovieData T B realizesLink where
   presents : ∀ (ℓ ℓ') (S : SphericalCobordism ℓ ℓ'), ∃ m : Presentation ℓ ℓ' (quantumDegree S),
     represents m S
   complete : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'} {m n : Presentation ℓ ℓ' q},
