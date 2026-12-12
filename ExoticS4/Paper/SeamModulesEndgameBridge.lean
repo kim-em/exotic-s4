@@ -1,8 +1,8 @@
 /-
-End-to-end seam-module and arbitrary-ball endgame bridge connecting `BankSheetReading`,
+Conditional seam-module and arbitrary-ball compression assembly connecting `BankSheetReading`,
 `SeamIntegralTransport`, `SeamVolumeFoam`, `DetectionRationalFillings`, and
-`TorusBallCompression` into `SeamVolume.GeometricModules`, `DetectionInputs`, and an independent
-arbitrary-ball non-diffeomorphism theorem.
+`TorusBallCompression` into `SeamVolume.GeometricModules`, `DetectionInputs`, and a
+conditional non-diffeomorphism theorem via ball compression.
 -/
 import ExoticS4.Lib.Topology.TorusBallCompression
 import ExoticS4.Paper.Detection
@@ -12,15 +12,16 @@ import ExoticS4.Paper.SeamIntegralTransport
 import ExoticS4.Paper.SeamVolumeFoam
 
 /-!
-# Seam-module and arbitrary-ball endgame bridge
+# Conditional seam-module and arbitrary-ball compression assembly
 
-This module bridges five existing paper and topology components directly into the detection
+This module connects five existing paper and topology components into the detection
 constructors (`SeamVolume.GeometricModules`, `DetectionVacuum`, `DetectionInputs`,
-`DetectionSetup`) and the alternative arbitrary-ball non-diffeomorphism endpoint
-(`TorusBallCompression`):
+`DetectionSetup`) and the arbitrary-ball non-diffeomorphism criterion
+(`TorusBallCompression`). Every detection conclusion here is **conditional** on an inhabitant
+of `DetectionSetup G` or `SeamEndgameInputs G`:
 
-1. **`BankSheetReading` → `SeamVolume.CylinderMarking` & `GeometricModules`**: packages bank
-   readings (`DetectionSheetReading.lean`), framed sheet-exchange chain homotopies
+1. **`BankSheetReading` → `SeamVolume.CylinderMarking` & `GeometricModules`**: packages
+   collar-side evaluations (`DetectionSheetReading.lean`), framed sheet-exchange chain homotopies
    (`SeamVolumeFoam.lean`), and integral scalar-extension clearing
    (`SeamIntegralTransport.lean`) into `SeamVolume.GeometricModules.ofBankReading`, deriving
    both positive-sector signs (`CylinderMarking.sign`, `CylinderMarking.negative`), the page
@@ -29,18 +30,18 @@ constructors (`SeamVolume.GeometricModules`, `DetectionVacuum`, `DetectionInputs
 2. **Ball-comparison → `DetectionVacuum.ordinary` (`RationalFillingComparison`)**: connects
    `RationalFillingComparison.ofBallComparison` (`DetectionRationalFillings.lean`) with
    `DetectionVacuum`, proves base-change functoriality of `fillings_torusPairs` across `ℚ → k`
-   and arbitrary field extensions `k → k'` for all `j : ℕ`, and links directly to
+   and arbitrary field extensions `k → k'` for all `j : ℕ`, and links to
    `DetectionSetup.rational_torusPairs_linearIndependent`.
-3. **Actual `TorusBallCompression` instance from any `DetectionSetup G`**: constructs
+3. **Constructing `TorusBallCompression` from `DetectionSetup G`**: constructs
    `DetectionSetup.toTorusBallCompression` (over `k` in `H V(X)`) and
    `DetectionSetup.toRationalTorusBallCompression` (over `ℚ` in the rational skein module) using
    compact radius shrinking inside any oriented smooth ball chart `β` and
    `Skein.exists_mk_eq_smul_mk_empty`.
-4. **Independent arbitrary-ball non-diffeomorphism theorem & `DetectionInputs` wiring**: derives
+4. **Arbitrary-ball non-diffeomorphism and `DetectionInputs` assembly**: derives
    `DetectionSetup.isEmpty_diffeo_of_ballCompression : IsEmpty (D.sphere.X.Diffeo standardS4)`
-   via `TorusBallCompression.isEmpty_diffeo` and wires `GeometricModules.ofBankReading` plus
-   `DetectionVacuum.ofBallComparison` directly into `DetectionInputs` and the headline exotic
-   `S⁴` theorems.
+   via `TorusBallCompression.isEmpty_diffeo` and passes `GeometricModules.ofBankReading` plus
+   `DetectionVacuum.ofBallComparison` into `DetectionInputs` and the conditional exotic `S⁴`
+   existence statement given `SeamEndgameInputs G`.
 -/
 
 noncomputable section
@@ -70,24 +71,24 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
   {S : VacuumSewing G K pin} {M : PolygonData S}
 
-/-- Bundled bank-presentation page data for horizontal sheet cuts `c : SheetCuts M`, supplying
-all inputs to `BankSheetReading.horizontalPage` (X 8096–8125, F 561–574). -/
+/-- Bundled collar-side presentation page data for horizontal sheet cuts `c : SheetCuts M`,
+supplying all inputs to `BankSheetReading.horizontalPage` (X 8096–8125, F 561–574). -/
 structure BankPageData (c : SheetCuts M) where
   /-- Seam splitting the face along the collared band. -/
   seam : K.cutY.Seam
   /-- Product collar around the chosen seam. -/
   collar : seam.ProductCollar
-  /-- Marked negative and positive banks on the collar. -/
+  /-- Marked negative and positive sides on the collar. -/
   markedBanks : MarkedBanks k S.eval.thom collar
-  /-- Relative bank reading of the eight core and eleven slot sheets. -/
+  /-- Relative collar-side evaluation of the eight core and eleven slot sheets. -/
   reading : BankSheetReading c markedBanks
   /-- Page attachment map for framed lifted cylinder stacks before localization. -/
   attach : (Fin 11 → ℤ × ℤ) → ZerothHomotopy (Circle × Displacement K.cutY) →
     (S.eval.capNeg.obj S.eval.face.vacObj).H
-  /-- Attachment identity for the core stack read from the bank presentation. -/
+  /-- Attachment identity for the core stack evaluated from the collar presentation. -/
   coreAttachment :
     reading.onPage true = attach (banks cores) (.mk (1, liftReading K.cutY cores))
-  /-- Attachment identity for the slot stack read from the bank presentation. -/
+  /-- Attachment identity for the slot stack evaluated from the collar presentation. -/
   slotAttachment :
     reading.onPage false = attach (banks negCollars) (.mk (-1, liftReading K.cutY negCollars))
   /-- Pointed dg base-change functor from the original face to the final localized face. -/
@@ -99,10 +100,10 @@ structure BankPageData (c : SheetCuts M) where
   /-- Transport of the original empty filling to the localized page vacuum. -/
   empty : atPoint (fun b => (M.Kf.obj b).H) point ((pageMap.app _).mapH
     ((S.eval.capNeg.obj _).cls S.eval.emptyNeg S.eval.emptyNeg_closed)) = vacuum M
-  /-- Ordinary core readings under the pointed dg base change. -/
+  /-- Ordinary core endomorphisms under the pointed dg base change. -/
   core : ∀ i, endMap base point (((c.cores i).map DiskCut.ordinary).sum.2) =
     (c.sheets false).core i
-  /-- Ordinary slot readings under the pointed dg base change. -/
+  /-- Ordinary slot endomorphisms under the pointed dg base change. -/
   slot : ∀ e, endMap base point (((c.slots e).map DiskCut.ordinary).sum.2) =
     (c.sheets false).slot e
 
@@ -115,13 +116,14 @@ def toHorizontalPage : HorizontalPage c :=
   d.reading.horizontalPage d.attach d.coreAttachment d.slotAttachment d.base d.point
     d.pageMap d.empty d.core d.slot
 
-/-- Reading the bank word recovers the signed face stack `c.faceStack b` (X 8097–8123). -/
+/-- Evaluating the collar-side word recovers the signed face stack `c.faceStack b`
+(X 8097–8123). -/
 theorem read_word (b : Bool) :
     endMap d.reading.reading.functor (d.reading.reading.atEnds _ _ _ _ d.reading.ends)
       (d.reading.word b) = c.faceStack b :=
   d.reading.read_word b
 
-/-- The two bank-presented page attachments agree already before localization (X 8121–8125). -/
+/-- The two collar-presented page attachments agree already before localization (X 8121–8125). -/
 theorem onPage_eq : d.reading.onPage true = d.reading.onPage false := by
   have h1 : d.reading.onPage true = onEmpty (c.faceStack true) :=
     congrArg (onEmpty (S := S)) (d.read_word true)
@@ -129,8 +131,8 @@ theorem onPage_eq : d.reading.onPage true = d.reading.onPage false := by
     congrArg (onEmpty (S := S)) (d.read_word false)
   exact h1.trans (d.toHorizontalPage.cut.raw_eq.trans h2.symm)
 
-/-- Signed framed sheet exchange along `K.cutY` specialized to the negative and positive bank
-categories of `d.markedBanks` at the vacuum profile `d.reading.profile`
+/-- Signed framed sheet exchange along `K.cutY` specialized to the negative and positive collar
+side categories of `d.markedBanks` at the vacuum profile `d.reading.profile`
 (X 8106–8120, F 354–355). -/
 theorem signed_page_exchange {Z : GComplex k}
     (bend : ChainIso
@@ -248,7 +250,7 @@ end IntegralSheetExtension
 
 variable {D : PolygonSectorData S}
 
-/-- Construct `CylinderMarking D` directly from a `BankPageData` bank sheet reading
+/-- Construct `CylinderMarking D` from a `BankPageData` collar-side evaluation
 (X 6498–6523, 8096–8127). -/
 def CylinderMarking.ofBankReading (cuts : SheetCuts D.toPolygonData)
     (ordinary : PolygonPlacement (cuts.sheets false))
@@ -261,15 +263,15 @@ def CylinderMarking.ofBankReading (cuts : SheetCuts D.toPolygonData)
   page := bankPage.toHorizontalPage
   volume_eq := volumeEq
 
-/-- Bundled bank-reading, cap-slide, and integral-clearing data for constructing
+/-- Bundled collar-side evaluation, cap-slide, and integral-clearing data for constructing
 `SeamVolume.GeometricModules D` via `GeometricModules.ofBankReading`
 (X 6498–6523, 8096–8127, 8162–8173). -/
 structure BankReadingModulesData (D : PolygonSectorData S) where
   /-- Horizontal disk cuts of the eight cores and eleven slots. -/
   cuts : SheetCuts D.toPolygonData
-  /-- Ordinary squared-trace readings on the handle faces, cable ends, and slots. -/
+  /-- Ordinary squared-trace values on the handle faces, cable ends, and slots. -/
   ordinary : PolygonPlacement (cuts.sheets false)
-  /-- Bank-presentation reading and unlocalized page attachment of the same cuts. -/
+  /-- Collar-side presentation and unlocalized page attachment of the same cuts. -/
   bankPage : BankPageData cuts
   /-- Volume identification on the assembled sector algebra. -/
   volumeEq : D.volumeClass D.ptf =
@@ -524,8 +526,8 @@ theorem BallComparisonData.fillings_torusPairs_baseChange
   congr 1
   exact funext fun i => Fin.elim0 i
 
-/-- Construct `DetectionVacuum G m p` by wiring `RationalFillingComparison.ofBallComparison`
-directly into `DetectionVacuum.ordinary` (X l.273–280, 1991–2028, 8164–8169). -/
+/-- Construct `DetectionVacuum G m p` using `RationalFillingComparison.ofBallComparison`
+for `DetectionVacuum.ordinary` (X l.273–280, 1991–2028, 8164–8169). -/
 def DetectionVacuum.ofBallComparison (G : DerivedGluingTheory k) (m : DetectionManifold)
     (p : DetectionPin (k := k) m) (c : BallComparisonData G.lasagna)
     (sewing : VacuumSewing G m.sphere p.pin)
@@ -713,14 +715,14 @@ end DetectionSetup
 
 end BallCompressionEndgame
 
-/-! ### Section 4: Direct wiring of `ofBankReading` + `ofBallComparison` into `DetectionInputs` -/
+/-! ### Section 4: Connecting `ofBankReading` and `ofBallComparison` to `DetectionInputs` -/
 
 section DetectionInputsWiring
 
-/-- Construct `DetectionInputs G` directly from `BallComparisonData G.lasagna` (for C8
+/-- Construct `DetectionInputs G` from `BallComparisonData G.lasagna` (for C8
 `DetectionVacuum.ordinary`) and `SeamVolume.BankReadingModulesData` (for C10
-`SeamVolume.GeometricModules`), discharging both positive-sector signs, the page vacuum
-boundary, and good-reduction clearing alongside the full detection pipeline
+`SeamVolume.GeometricModules`), deriving both positive-sector signs, the page vacuum
+boundary, and good-reduction clearing alongside the conditional detection assembly
 (X 273–280, 6498–6523, 8096–8127, 8156–8180). -/
 def DetectionInputs.ofBankReadingAndBallComparison (G : DerivedGluingTheory ℂ)
     (c6 : DetectionManifold) (c7 : DetectionPin (k := ℂ) c6)
@@ -770,7 +772,7 @@ structure SeamEndgameInputs (G : DerivedGluingTheory ℂ) where
   c10Annular : c10Sector.annular = c9
   /-- C10 uses the same C9 comparison. -/
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
-  /-- C10: bank-presentation readings, cap slide, and integral scalar extension. -/
+  /-- C10: collar-side evaluations, cap slide, and integral scalar extension. -/
   bankReading : SeamVolume.BankReadingModulesData c10Sector
   /-- C11: page estimates before the vacuum-sign boundary. -/
   c11Estimates : PageEstimateData
@@ -850,16 +852,18 @@ theorem isEmpty_diffeo_of_ballCompression : IsEmpty (I.c6.sphere.X.Diffeo standa
 
 end SeamEndgameInputs
 
-/-- **Headline exotic `S⁴` theorem** via `SeamEndgameInputs` and arbitrary-ball compression
-(zero `sorry`s). -/
+/-- Conditional existence of an exotic `S⁴` given a derived gluing theory `G` and
+`I : SeamEndgameInputs G`, via arbitrary-ball compression. Does not construct an inhabitant
+of `SeamEndgameInputs G`. -/
 theorem exists_exotic_sphere_of_seamEndgameInputs (G : DerivedGluingTheory ℂ)
     (I : SeamEndgameInputs G) :
     ∃ X : ClosedSmooth4, Nonempty (ContinuousMap.HomotopyEquiv X S4) ∧
       IsEmpty (X.Diffeo standardS4) :=
   ⟨I.c6.sphere.X, I.c6.sphere.homotopyEquiv_sphere, I.isEmpty_diffeo_of_ballCompression⟩
 
-/-- **Failure of the smooth 4D Poincaré conjecture** via `SeamEndgameInputs` and arbitrary-ball
-compression (zero `sorry`s). -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement given a derived
+gluing theory `G` and `I : SeamEndgameInputs G`, via arbitrary-ball compression. Does not
+construct an inhabitant of `SeamEndgameInputs G`. -/
 theorem smooth_poincare_dimension_four_false_of_seamEndgameInputs (G : DerivedGluingTheory ℂ)
     (I : SeamEndgameInputs G) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],

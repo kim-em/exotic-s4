@@ -2,43 +2,45 @@
 Paper X, Sections 11.1–11.6 & Section 13 (nodes IV.1–IV.8, IV.9, IV.12):
 Reflected three-annulus marked collar (`MarkedPageCollar`), cap-coend normalized adjunction
 (`CapCoend`, `HoopCap`), good homological upper truncations (`UpperTruncation`), and
-surgery-cube support inputs (`CubeSupportInputs`) bridged into `PageTestModel`,
-`CellResolution`, `CubePageEstimateData`, `PageEstimate`, and Theorems X:11.1 / X:11.1_f /
-X:13.1 (`scalFin_injective`).
+surgery-cube support inputs (`CubeSupportInputs`) connected to `PageTestModel`,
+`CellResolution`, `CubePageEstimateData`, `PageEstimate`, and conditional Theorems
+X:11.1 / X:11.1_f / X:13.1 (`scalFin_injective`).
 -/
 import ExoticS4.Paper.DetectionAssemblyWiring
 import ExoticS4.Paper.PageEstimate.HoopCap
 import ExoticS4.Paper.PageEstimate.Results
 
 /-!
-# Marked-Collar, Cap-Coend, Hoop-Cap, and Upper-Truncation Bridge into C11 Page Estimates
+# Marked-Collar, Cap-Coend, Collar-Cap, and Upper-Truncation Assembly for C11 Page Estimates
 
-This module bridges the reflected collar and cap-coend machinery of
+This module connects the reflected collar and cap-coend constructions of
 `ExoticS4/Paper/PageEstimate/{CapCoend,HoopCap,MarkedCollar,MarkedCollarTest,UpperTruncation,
-TestModel,SupportDerivation}.lean` directly into `PageSupportAssembly` (`CubeSupportInputs`,
+TestModel,SupportDerivation}.lean` to `PageSupportAssembly` (`CubeSupportInputs`,
 `PageTestModel.ofCubeSupportInputs`) and `DetectionAssemblyWiring` (`CubePageEstimateData`,
-`CubeDetectionInputs`, `DetectionSetup`):
+`CubeDetectionInputs`, `DetectionSetup`). All detection conclusions are **conditional** on the
+supplied collar and page-estimate input structures:
 
-1. **Reflected cap-coend & hoop-saddle transport (`CollarCapAdjunction`)**:
+1. **Reflected cap-coend and collar-saddle transport (`CollarCapAdjunction`)**:
    packages `MarkedPageCollar`, `Strict.NormalizedAdjunction`, `capCoendComparison`
    (`capCoendComparison_quasiIso`, `capCoendComparison_pair`), `hoopCapMap_mate`, and
    `vacuumHomComparison_barPair_movie` to transport reflected cap actions, length-zero bar
-   pairings, hoop-saddle actions, and simple-retract lower bounds (`MarkedPageCollar.simple_cohGE`)
-   directly onto arbitrary right test modules `N : R.RightModule` and their homological upper
+   pairings, collar-saddle actions, and simple-retract lower bounds
+   (`MarkedPageCollar.simple_cohGE`)
+   onto arbitrary right test modules `N : R.RightModule` and their homological upper
    truncations `N.upperTruncation hR n`.
 2. **Truncation-compatible `PageTestModel`, `CellResolution`, & `CubePageEstimateData` assembly
    (`CollarCubePageData`, `CollarCubePagePackage`)**:
    connects `MarkedPageCollar` + `CollarCapAdjunction` + `UpperTruncation` + `CubeSupportInputs`
-   directly into `PageTestModel.ofCubeSupportInputs` and `CubePageEstimateData`, builds direct
+   to `PageTestModel.ofCubeSupportInputs` and `CubePageEstimateData`, builds direct
    `PageTestModel` constructors from parallel-collar and cap-coend `IntersectionSupport` on
    nonpositive homological truncations, upgrades `CellResolution` across reflected collar and
-   cap-coend retracts, and discharges `PageTestModel.relative_bound` and `CellResolution` bounds.
-3. **End-to-end C11 theorems from `CollarCubePagePackage`**:
+   cap-coend retracts, and derives `PageTestModel.relative_bound` and `CellResolution` bounds.
+3. **Conditional C11 theorems given `CollarCubePagePackage` or `CollarDetectionInputs`**:
    proves `PageEstimate.thm_11_1` (**Theorem X:11.1**), `localized_page_estimate`
    (**Theorem X:11.1_f**), `PageEstimate.thm_13_1` (**Theorem X:13.1**), and `scalFin_injective`
-   both from `CollarCubePagePackage` via `CubeSupportInputs` and directly from
+   given `CollarCubePagePackage` via `CubeSupportInputs` and directly from
    `MarkedPageCollar.simple_cohGE` (and `CollarCapAdjunction.simple_cohGE`) on homological
-   truncations, and wires `CollarDetectionInputs` into `CubeDetectionInputs` and `DetectionSetup`.
+   truncations, and passes `CollarDetectionInputs` into `CubeDetectionInputs` and `DetectionSetup`.
 -/
 
 noncomputable section
@@ -47,7 +49,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace ExoticS4
 
-/-! ## Section 1: Reflected cap-coend & hoop-saddle transport (`CollarCapAdjunction`) -/
+/-! ## Section 1: Reflected cap-coend and collar-saddle transport (`CollarCapAdjunction`) -/
 
 namespace PageCalculation
 
@@ -67,7 +69,7 @@ theorem map_mem_Hδ_of_map_Hdeg {A B : GComplex k} (f : A.H →ₗ[k] B.H)
     (fun h x hx => Submodule.mem_iSup_of_mem h (hf h (d - h) x hx))
     (by simp) (fun _ _ hx hy => by rw [map_add]; exact add_mem hx hy)
 
-/-- The target-restricted cap bank `((capBank i).restrictTarget r).left x` agrees strictly
+/-- The target-restricted cap bimodule `((capBank i).restrictTarget r).left x` agrees strictly
 as a left `Q`-module with `vacuumHom (r.comp i) x`. -/
 def capBankRestrictLeftEquiv (i : D.DGFunctor P) (r : Q.DGFunctor D) (x : P.Obj) :
     (((capBank i).restrictTarget r).left x).Hom (vacuumHom (r.comp i) x) where
@@ -109,7 +111,7 @@ theorem capCoendToVacuumHom_barMap_truncation_quasiIso (i : D.DGFunctor P) {j : 
     (DGCat.barMap (N.upperTruncation hQ n) (capCoendToVacuumHom i adj x)).QuasiIso :=
   capCoendToVacuumHom_barMap_quasiIso i adj x (N.upperTruncation hQ n)
 
-/-- Length-zero bar-pair reading of `capCoendToVacuumHom` via `capCoendComparison_pair`
+/-- Length-zero bar-pair formula for `capCoendToVacuumHom` via `capCoendComparison_pair`
 (X l.6822–6831, l.6860–6866). -/
 theorem capCoendToVacuumHom_pair (i : D.DGFunctor P) {j : D.DGFunctor Q} {r : Q.DGFunctor D}
     (adj : NormalizedAdjunction j r) (x : P.Obj) (y : Q.Obj) (a : D.Obj)
@@ -120,7 +122,7 @@ theorem capCoendToVacuumHom_pair (i : D.DGFunctor P) {j : D.DGFunctor Q} {r : Q.
         ((i.map a (r.obj y)).f ((adj.mateKernel.app a y).f g)) f :=
   capCoendComparison_pair i adj x y a g f
 
-/-- Hoop-saddle action transport via `hoopCapMap_mate`: under `capCoendToVacuumHom`, the cap
+/-- Collar-saddle action transport via `hoopCapMap_mate`: under `capCoendToVacuumHom`, the cap
 action of a closed degree-`(0, 0)` saddle `s : y' → y` becomes the reflected left `Q`-module
 action of `s` on `vacuumHom (r.comp i) x` (X l.6822–6831, F l.251–274). -/
 theorem capCoendToVacuumHom_hoopCapMap (i : D.DGFunctor P) {j : D.DGFunctor Q}
@@ -347,19 +349,19 @@ theorem MarkedPageCollar.simple_hasRelativeBound_of_truncations
   fun N hN => H.simple_cohGE_of_truncations s lift empty incl proj hi hp di dp split hR N d
     (bound N hN)
 
-/-- **Reflected cap-coend & hoop-saddle adjunction package** on a `MarkedPageCollar`
+/-- Reflected cap-coend and collar-saddle adjunction data on a `MarkedPageCollar`
 (X l.5811–5817, l.6813–6839; F l.251–274). Packages the intermediate page/disk category
-`pageCat`, the left- and right-bank functors `leftBank` and `rightBank`, the normalized right
-adjoint `rightAdjoint` with `Strict.NormalizedAdjunction`, and the factorization of the
+`pageCat`, the left- and right-side placement functors `leftBank` and `rightBank`, the normalized
+right adjoint `rightAdjoint` with `Strict.NormalizedAdjunction`, and the factorization of the
 localized collar vacuum `collar.vacuum`. -/
 structure CollarCapAdjunction (collar : MarkedPageCollar pt vacuum read) where
   /-- The intermediate page/disk dg category of the thickened cap. -/
   pageCat : DGCat k
-  /-- Left-bank placement from the cap category into the localized collar model. -/
+  /-- Left-side placement from the cap category into the localized collar model. -/
   leftBank : pageCat.DGFunctor collar.Local
-  /-- Right-bank placement from the cap category into the ordinary boundary algebra `R`. -/
+  /-- Right-side placement from the cap category into the ordinary boundary algebra `R`. -/
   rightBank : pageCat.DGFunctor R
-  /-- Normalized right adjoint of the right-bank placement. -/
+  /-- Normalized right adjoint of the right-side placement. -/
   rightAdjoint : R.DGFunctor pageCat
   /-- Strict normalized adjunction between `rightBank` and `rightAdjoint`. -/
   adjunction : Strict.NormalizedAdjunction rightBank rightAdjoint
@@ -374,7 +376,8 @@ variable {H : MarkedPageCollar pt vacuum read} (A : CollarCapAdjunction H)
 abbrev capLeft (x : H.Local.Obj) : R.LeftModule :=
   (capCoend A.leftBank A.rightBank).left x
 
-/-- The reflected cap-coend left `R`-module for the localized parallel bank pair of `(s, lift)`. -/
+/-- The reflected cap-coend left `R`-module for the localized parallel collar pair of
+`(s, lift)`. -/
 abbrev parallelCapLeft (s : SurfaceData Exterior) (lift : FramedLift T s) : R.LeftModule :=
   A.capLeft (H.localize.obj (H.bankPair s lift))
 
@@ -450,7 +453,7 @@ theorem toExterior_barMap_truncation_quasiIso (s : SurfaceData Exterior) (lift :
     (DGCat.barMap (N.upperTruncation hR m) (A.toExterior s lift empty)).QuasiIso :=
   A.toExterior_barMap_quasiIso s lift empty (N.upperTruncation hR m)
 
-/-- Length-zero bar-pair reading of `A.toLocalVacuum x` via `capCoendComparison_pair`,
+/-- Length-zero bar-pair formula for `A.toLocalVacuum x` via `capCoendComparison_pair`,
 explicitly transporting along `A.vacuumFactor`. -/
 theorem toLocalVacuum_pair (x : H.Local.Obj) (y : R.Obj) (a : A.pageCat.Obj)
     (g : (R.Hom (A.rightBank.obj a) y).V) (f : (H.Local.Hom x (A.leftBank.obj a)).V) :
@@ -461,7 +464,7 @@ theorem toLocalVacuum_pair (x : H.Local.Obj) (y : R.Obj) (a : A.pageCat.Obj)
         ((A.leftBank.map a (A.rightAdjoint.obj y)).f ((A.adjunction.mateKernel.app a y).f g)) f :=
   capCoendComparison_pair A.leftBank A.adjunction x y a g f
 
-/-- Hoop-saddle action transport on `A.toLocalVacuum x` via `hoopCapMap_mate`: the cap action
+/-- Collar-saddle action transport on `A.toLocalVacuum x` via `hoopCapMap_mate`: the cap action
 of a closed degree-`(0, 0)` saddle `s : y' → y` intertwines with the localized collar vacuum
 action `(H.vacuum.map y' y).f s` (X l.6822–6831, F l.251–274). -/
 theorem hoopCapMap_vacuumAction (x : H.Local.Obj) {y' y : R.Obj}
@@ -474,7 +477,7 @@ theorem hoopCapMap_vacuumAction (x : H.Local.Obj) {y' y : R.Obj}
   have h := A.toLocalVacuum x |>.natural y' y s z
   exact h
 
-/-- Hoop-saddle action transport all the way to the exterior model `E` via `H.sew` and
+/-- Collar-saddle action transport to the exterior model `E` via `H.sew` and
 `H.sew_vacuum`: the sewn cap action of a closed degree-`(0, 0)` saddle `s : y' → y` becomes
 postcomposition with `(vacuum.map y' y).f s` in `E`. -/
 theorem hoopCapMap_exteriorAction (s_surf : SurfaceData Exterior) (lift : FramedLift T s_surf)
@@ -1053,7 +1056,7 @@ theorem localizedBoundZero : D.toPageEstimateData.LocalizedBoundZero :=
   D.cubeData.localizedBoundZero
 
 /-- Sections X:11.2–11.6 (`TestBound`) directly from parallel-collar truncation bounds via
-`MarkedPageCollar.simple_cohGE` (without reading `cubeInputs`). -/
+`MarkedPageCollar.simple_cohGE` (without using `cubeInputs`). -/
 theorem testBound_of_parallelCollarBounds
     (bounds : ∀ (T : D.cubeData.R3o.RightModule), T.CohGE 0 →
       ∀ (n : ℕ) (l : D.cubeData.pageGeometry.Label),
@@ -1150,7 +1153,7 @@ structure CollarCubePagePackage (M : PolygonModule S) extends CollarCubePageData
   volumeFixesKO : ∃ v, (M.Kf.obj M.ptf).d v =
     M.Kf.actL M.ptf M.ptf (M.volume M.ptf) M.kOf - M.kOf
 
-/-! ## Section 3: End-to-end C11 theorems from `CollarCubePagePackage` -/
+/-! ## Section 3: Conditional C11 theorems given `CollarCubePagePackage` -/
 
 namespace CollarCubePagePackage
 
@@ -1323,7 +1326,7 @@ end CollarCubePagePackage
 
 end CollarCubeAssembly
 
-/-! ### Wiring `CollarCubePageData` into `CubeDetectionInputs` & `DetectionSetup` -/
+/-! ### Connecting `CollarCubePageData` to `CubeDetectionInputs` and `DetectionSetup` -/
 
 section CollarDetectionWiring
 
@@ -1421,8 +1424,9 @@ theorem isEmpty_diffeo : IsEmpty (inputs.c6.sphere.X.Diffeo standardS4) :=
 
 end CollarDetectionInputs
 
-/-- **Failure of the smooth 4D Poincaré conjecture** directly from `CollarDetectionInputs`
-(zero `sorry`s). -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement given a derived
+gluing theory `G` and `inputs : CollarDetectionInputs G`. Does not construct an inhabitant of
+`CollarDetectionInputs G`. -/
 theorem smooth_poincare_dimension_four_false_of_collarInputs (G : DerivedGluingTheory ℂ)
     (inputs : CollarDetectionInputs G) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
