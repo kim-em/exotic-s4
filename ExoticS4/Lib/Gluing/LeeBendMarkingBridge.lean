@@ -1,5 +1,5 @@
 /-
-Lee-calibrated matching bends, Lee orientation-sum ball calibration bridge, and
+Lee-calibrated matching bends, Lee orientation-sum ball calibration comparison, and
 `CalibratedArcGluingPackage` C3→C9 handoff (nodes C3, C5a, K.5b.lee.ball;
 F Theorem 1.1, l.237–287, 1201–1231, 1294–1306, 1351–1354).
 -/
@@ -29,7 +29,7 @@ and meridional bend calibration (`MeridionalBendCalibration`):
    sign rigidity (`GeometricBendMarking.opposite_fails`) at every matching `a : Matching m`. It
    also couples `MatchingModel.matchingBend_injective` and `matchingBend_chainClass` with
    `Cx.rounded_class_eq_of_cup_cap` and `Cx.homotopic_of_rounded_class_eq`.
-2. **Lee orientation-sum calibration bridge (`LeeOrientationComparison`)**:
+2. **Lee orientation-sum calibration comparison (`LeeOrientationComparison`)**:
    proves tensor extensionality on canonical `orientationBasis` pure tensors
    (`piTensor_ext_orientationBasis`), connects `LeeFilling.operation`, `evaluate_of_isRadial`,
    `operation_graft_connected`, and `generatedLeeBall_eq_of_orientations` with
@@ -71,7 +71,7 @@ variable {R S k : Type} [CommRing R] [CommRing S] [CommRing k]
 local notation "Read[" φ "]" => FoamCat.readSpecialization P φ
 local notation "EmptyWeb" => (MovieTool.BentMorse.empty (P := P) (k := k) 0)
 
-/-- Two specialized open chain maps whose `matchingBend` readings match the same closed ball via
+/-- Two specialized open chain maps whose `matchingBend` images match the same closed ball via
 the cup/cap snake calibration of a movie adjunction are chain homotopic (F l.1295–1303, 1351–1354).
 Combines `Cx.rounded_class_eq_of_cup_cap`, `matchingBend_injective`, and
 `Cx.homotopic_of_rounded_class_eq`. -/
@@ -271,12 +271,12 @@ structure LeeCalibratedBendInputs (I : ArcDiskGluingInputs P hT) where
   closedCoord : ∀ {m : ℕ} (a b : Matching m),
     I.toFunctorialGl2Theory.linkHomology (I.round a b) ≃
       (@Quiver.Hom Closed closedCategory.toQuiver vac (cap.obj (web a b)))
-  /-- Cup reading identifying `ofArcBend` with the adjunction unit applied to `openCoord`. -/
+  /-- Cup comparison identifying `ofArcBend` with the adjunction unit applied to `openCoord`. -/
   cupReading : ∀ {m : ℕ} (a b : Matching m) (i : movie a b),
     closedCoord a b (I.bend a b (disk a b i)) =
       @CategoryStruct.comp Closed closedCategory.toCategoryStruct _ _ _
         (adj.unit.app vac) (cap.map (openCoord a b (disk a b i)))
-  /-- Cap reading identifying independent lasagna ball evaluation with the adjunction counit. -/
+  /-- Cap comparison identifying independent lasagna ball evaluation with the adjunction counit. -/
   capReading : ∀ {m : ℕ} (a b : Matching m) (i : movie a b),
     @CategoryStruct.comp Open openCategory.toCategoryStruct _ _ _
       (cup.map (closedCoord a b (I.toDerivedGluingTheory.lasagna.algebra.ev (ball a b i))))
@@ -310,8 +310,8 @@ def toGeometricBendMarking :
   movies a b := B.roundedMovies a b
   reads a b := B.reads a b
 
-/-- Both directions of the calibrated bend recover the independent open and rounded readings of
-every generator movie, including the bend around the turned bank (F l.1296–1302). -/
+/-- Both directions of the calibrated bend recover the independent open and rounded evaluations of
+every generator movie, including the bend around the turned side (F l.1296–1302). -/
 theorem snake_readings {m : ℕ} (a b : Matching m) (i : B.movie a b) :
     unbend I.toDerivedGluingTheory a b (Skein.mk (B.ball a b i)) = B.disk a b i ∧
     I.toDerivedGluingTheory.marking.evaluator.turnedBend a b
@@ -349,7 +349,7 @@ end LeeCalibratedBendInputs
 
 end ArcBendCalibration
 
-/-! ### Part 2: Lee orientation-sum calibration bridge -/
+/-! ### Part 2: Lee orientation-sum calibration comparison -/
 
 section LeeOrientationBridge
 
@@ -904,7 +904,7 @@ theorem bend_grade {m : ℕ} (a b : Matching m) (h q : ℤ) :
   pkg.arcInputs.toDerivedGluingTheory_bend_grade a b h q
 
 /-- Both directions of the marked bend on `pkg.toDerivedGluingTheory` recover the open and rounded
-readings of every generator movie. -/
+evaluations of every generator movie. -/
 theorem snake_readings {m : ℕ} (a b : Matching m) (i : (pkg.bendMarking.movies a b).Movie) :
     unbend pkg.toDerivedGluingTheory a b (Skein.mk ((pkg.bendMarking.movies a b).ball i)) =
       (pkg.bendMarking.movies a b).disk i ∧

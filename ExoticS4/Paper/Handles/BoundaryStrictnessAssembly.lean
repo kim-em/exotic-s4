@@ -34,8 +34,8 @@ and full-cofiber sewing machinery into `PolygonData`, `CleavedPolygonPackage`,
 3. **First-jet transfer & composable `SeamReplacementChain` (`SeamReplacementStep`,
    `SeamReplacementChain`, `FirstJet.placedNext_quasiIso_comp`)**:
    Proves that invertibility of `FirstJet.placedNext` at the marked object yields a closed
-   bidegree `(2, -2)` two-sided homotopy inverse and therefore transfers unconditionally across
-   any dg functor and any finite seam chain; defines inductively composable
+   bidegree `(2, -2)` two-sided homotopy inverse and therefore transfers across any dg functor
+   and any finite seam chain; defines inductively composable
    `SeamReplacementChain`s (`nil | single | cons`, `append`), propagating strictness, exterior
    slot retention (`Retains`), and first-jet localization transfer uniformly.
 4. **Section 13 five-seam tower & `CubePageEstimateData` / `CleavedPolygonPackage` wiring**:
@@ -2016,10 +2016,10 @@ def CleavedPolygonPackage.ofBoundaryStrictness {G : DerivedGluingTheory k} {p₁
   v0 := v0
   v0_cone_cohGE := v0ConeCohGE
 
-/-- **End-to-end Section 13 survival and scalar injection** from `CubePageEstimateData`
-assembled via `CubePageEstimateData.ofSeamChain` (or `.ofSeamChains`) together with the
-signed vacuum boundary `volume_fixes_kO`: recovers `f12_strict`, `f2R_strict`, `sector_strict`,
-Theorem 11.1, Theorem 11.1_f, Theorem 13.1, and `scalFin_injective`. -/
+/-- **Conditional Section 13 survival and scalar injection**: given `D : CubePageEstimateData M`
+and `volumeFixes` (that `M.volume M.ptf` fixes `M.kOf` up to a coboundary), deduces `f12_strict`,
+`f2R_strict`, `sector_strict`, Theorem 11.1, Theorem 11.1_f, Theorem 13.1, and
+`scalFin_injective`. -/
 theorem CubePageEstimateData.toPageEstimate_survival {G : DerivedGluingTheory k} {p₁ p₂ : ℕ}
     {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
     {M : PolygonModule S} (D : CubePageEstimateData M)
