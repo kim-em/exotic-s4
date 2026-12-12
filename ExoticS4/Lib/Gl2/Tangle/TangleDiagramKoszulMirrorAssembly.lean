@@ -1787,8 +1787,8 @@ def mirrorMapIso {C : Type} {D E : Diagram P k C} (e : D.complex ≅ E.complex) 
   hom_inv_id := by rw [← mirrorMap_comp, e.inv_hom_id, mirrorMap_id]
   inv_hom_id := by rw [← mirrorMap_comp, e.hom_inv_id, mirrorMap_id]
 
-/-- Unconditional entry transposition for `mirrorMap` (removing the admissibility hypothesis by
-`mirror_isState_iff`). -/
+/-- Entry transposition for `mirrorMap` for all state labelings `σ, τ` (without requiring
+`D.IsState i σ`, via `mirror_isState_iff`). -/
 theorem mirrorMap_entry_uncond {C : Type} {D E : Diagram P k C} (φ : E.complex ⟶ D.complex)
     (i : D.complex.X.ι) (σ : D.smoothing.E → Bool) (j : E.complex.X.ι)
     (τ : E.smoothing.E → Bool) :
@@ -1809,7 +1809,7 @@ theorem mirrorEquiv_inv_eq {C : Type} {D E : Diagram P k C} (e : Cx.HEquiv D.com
     (Diagram.mirrorEquiv e).inv = Diagram.mirrorMap e.hom :=
   Category.assoc _ _ _
 
-/-- Unconditional forward entry transposition for `Diagram.mirrorEquiv`. -/
+/-- Forward entry transposition for `Diagram.mirrorEquiv` for all state labelings `σ, τ`. -/
 theorem mirrorEquiv_entry_uncond {C : Type} {D E : Diagram P k C}
     (e : Cx.HEquiv D.complex E.complex) (i : D.complex.X.ι) (σ : D.smoothing.E → Bool)
     (j : E.complex.X.ι) (τ : E.smoothing.E → Bool) :
@@ -1817,7 +1817,7 @@ theorem mirrorEquiv_entry_uncond {C : Type} {D E : Diagram P k C}
       (E.mirrorVertex j) (τ ∘ E.mirrorArc.symm) = entry e.inv.f j τ i σ :=
   mirrorMap_entry_uncond e.inv i σ j τ
 
-/-- Unconditional inverse entry transposition for `Diagram.mirrorEquiv`. -/
+/-- Inverse entry transposition for `Diagram.mirrorEquiv` for all state labelings `σ, τ`. -/
 theorem mirrorEquiv_inv_entry_uncond {C : Type} {D E : Diagram P k C}
     (e : Cx.HEquiv D.complex E.complex) (j : E.complex.X.ι) (τ : E.smoothing.E → Bool)
     (i : D.complex.X.ι) (σ : D.smoothing.E → Bool) :
@@ -1862,8 +1862,8 @@ theorem mirrorMap_carries {C : Type} {D E : Diagram P k C} {φ : E.complex ⟶ D
 /-- Bundled interface unifying `DiagramMirror`, `MirrorMatch`, and `MirrorStates`:
 order-preserving crossing bijection, negated degrees and reversed edges, sign-free differential
 weight transposition, admissibility/canonicality/boundary preservation, contravariant functoriality
-and homotopy invariance of `mirrorMap`, and unconditional entry & matched-resolution transposition
-for both `mirrorMap` and `mirrorEquiv`. -/
+and homotopy invariance of `mirrorMap`, and entry & matched-resolution transposition (for all
+state labelings) for both `mirrorMap` and `mirrorEquiv`. -/
 structure MirrorDualityPackage (R : Type) [CommRing R] (P : Pigments R) (k : Type)
     [CommRing k] [Algebra k R] [Invertible (2 : R)] where
   /-- Explicit order-preserving crossing bijection `D.Crossing ≃ D.mirror.Crossing`. -/
@@ -1890,7 +1890,7 @@ structure MirrorDualityPackage (R : Type) [CommRing R] (P : Pigments R) (k : Typ
       Diagram.mirrorMap (φ ≫ ψ) = Diagram.mirrorMap ψ ≫ Diagram.mirrorMap φ) ∧
     (∀ {C : Type} {D E : Diagram P k C} {φ ψ : D.complex ⟶ E.complex},
       Cx.Homotopic φ ψ → Cx.Homotopic (Diagram.mirrorMap φ) (Diagram.mirrorMap ψ))
-  /-- Unconditional entry transposition for `mirrorMap`. -/
+  /-- Entry transposition for `mirrorMap` for all state labelings `σ, τ`. -/
   mirrorMap_entry : ∀ {C : Type} {D E : Diagram P k C} (φ : E.complex ⟶ D.complex)
     (i : D.complex.X.ι) (σ : D.smoothing.E → Bool) (j : E.complex.X.ι)
     (τ : E.smoothing.E → Bool),
@@ -2069,13 +2069,13 @@ theorem context_hequiv_mirror_coherence {C D : Type} (H : DiagramContext P k C D
    carries_context s hcar hc,
    fun p q α β => mirrorEquiv_inv_match (contextMapHEquiv H e) q p β α⟩
 
-/-! ### 5.2 Top-Level Master Package, Builder, and Existence Theorem -/
+/-! ### 5.2 Combined Summary Structure, Builder, and Existence Theorem -/
 
 open scoped Classical in
-/-- Top-level unifying master assembly package combining all four packages
-(`DiagramCubePackage`, `TableCanonicalPathsPackage`, `KoszulReorderPackage`, and
-`MirrorDualityPackage`) together with cross-package coherence theorems bridging all fifteen pure
-diagram, table, canonical-state, Koszul-cube, and mirror leaves of `ExoticS4.Lib.Gl2.Tangle`
+/-- Combined summary structure collecting all four packages (`DiagramCubePackage`,
+`TableCanonicalPathsPackage`, `KoszulReorderPackage`, and `MirrorDualityPackage`) together with
+cross-package coherence theorems over `(R, P, k)` with `Invertible (2 : R)` across fifteen
+diagram, table, canonical-state, Koszul-cube, and mirror modules of `ExoticS4.Lib.Gl2.Tangle`
 (Paper F, Sections 2.2–2.3, l.1190–1200, 1272–1283). -/
 structure TangleDiagramKoszulMirrorAssemblyPackage
     (R : Type) [CommRing R] (P : Pigments R) (k : Type)

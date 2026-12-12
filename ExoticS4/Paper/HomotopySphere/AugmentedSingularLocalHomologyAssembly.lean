@@ -62,12 +62,12 @@ local homology, excision, and compact-patch orientation-torsor framework:
    `EuclideanAtlas` finite union induction into manifold compact-set vanishing above dimension `m`,
    local-to-global primitive existence, and unique primitive patching, bundled in
    `CompactPatchOrientationTorsorPackage`.
-5. **Master Augmented Singular Local Homology & Orientation Assembly**:
+5. **Combined Augmented Singular Local Homology & Orientation Assembly**:
    combines all four section packages into `AugmentedSingularLocalHomologyMasterAssembly`,
-   establishing end-to-end subdivision–excision–local-homology coherence, complete Euclidean
-   model characterization, manifold compact-set vanishing and primitive torsor exactness,
-   closed-union Mayer–Vietoris patching, homeomorphism/chart transport, and a top-level
-   `AugmentedSingularAxiomVerification` certification bundle.
+   establishing subdivision–excision–local-homology coherence, Euclidean model characterization,
+   manifold compact-set vanishing and primitive torsor exactness, closed-union Mayer–Vietoris
+   patching, homeomorphism/chart transport, and the `AugmentedSingularAxiomVerification` summary
+   structure.
 -/
 
 @[expose] public noncomputable section
@@ -2023,10 +2023,10 @@ end PrimitiveTorsorCompactUnion
 
 section MasterAssembly
 
-/-- **Master Assembly (`AugmentedSingularLocalHomologyMasterAssembly`)**:
-Unifies all fifteen leaf modules under `ExoticS4/Lib/HomotopySphere/AugmentedSingular/` into a
-single end-to-end interface for a Hausdorff topological `m`-manifold `(X, EuclideanAtlas X m)`
-equipped with an interior cover `(A, B)` and a compact subset `K ⊆ X`. -/
+/-- **Combined Summary (`AugmentedSingularLocalHomologyMasterAssembly`)**:
+Combines fifteen modules under `ExoticS4/Lib/HomotopySphere/AugmentedSingular/` into a single
+interface for a Hausdorff topological `m`-manifold `(X, EuclideanAtlas X m)` equipped with an
+interior cover `(A, B)` and a compact subset `K ⊆ X`. -/
 structure AugmentedSingularLocalHomologyMasterAssembly (k : Type*) [CommRing k]
     (X : Type*) [TopologicalSpace X] [T2Space X] (m : ℕ) (A B K : Set X) where
   /-- Section 1 package on the pair `(X, Kᶜ)` (complex, affine realization, relative chains,
@@ -2065,10 +2065,11 @@ def build (k : Type*) [CommRing k] (X : Type*) [TopologicalSpace X] [T2Space X] 
         rw [restrictionMap_homologyMap_id]
         exact bijective_id⟩
 
-/-- **Master Theorem 1 (End-to-End Subdivision–Excision–Local-Homology Synthesis)**:
-Combines barycentric subdivision mesh decay (`meshRatio ^ t → 0`), small-chain approximation for
-`(A, B)`, open-embedding excision for any chart `f : C(ℝ^m, X)` containing `K`, and local
-orientation rank-one concentration on every point of `X`. -/
+/-- **Subdivision–Excision–Local-Homology Synthesis**:
+Given `M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K` and an open-embedding chart
+`f : C(ℝ^m, X)` containing `K`, combines barycentric subdivision mesh decay
+(`meshRatio ^ t → 0`), small-chain approximation for `(A, B)`, open-embedding excision for `f`,
+and local orientation rank-one concentration on every point of `X`. -/
 theorem subdivision_excision_local_synthesis
     (M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K)
     {f : C(Suspension.EuclideanSpaceModel m, X)} (hf : IsOpenEmbedding f)
@@ -2085,9 +2086,8 @@ theorem subdivision_excision_local_synthesis
     ⟨openEmbeddingExcisionEquiv hf M.compactTorsor.compact.isClosed hKf n⟩,
     M.compactTorsor.localOrientation⟩
 
-/-- **Master Theorem 2 (Complete Euclidean Model Local Homology & Radial Retract Theorem)**:
-For a nonempty compact convex set `K ⊆ EuclideanSpaceModel m` containing `p`, simultaneously
-delivers:
+/-- **Euclidean Model Local Homology & Radial Retract Theorem**:
+Given a nonempty compact convex set `K ⊆ EuclideanSpaceModel m` containing `p`, establishes:
 1. The radial deformation retract `Kᶜ ≃ₕ Punct p`;
 2. The `LocalHomologyOrientationPatchPackage` on `K` (concentrated in degree `m + 1` with rank 1);
 3. Canonical isomorphism `H_{m+1}(ℝ^m, ℝ^m \ K; k) ≃ₗ[k] H_m(Punct p; k) ≃ₗ[k] k`;
@@ -2111,9 +2111,8 @@ theorem euclidean_model_convex_synthesis {S : Set (Suspension.EuclideanSpaceMode
     hpatch.local_rank_one.vanishes_elsewhere,
     fun ha => orientationPatch_restrictClass_bijective hpatch hp ha⟩
 
-/-- **Master Theorem 3 (Manifold Compact-Set Vanishing, Stalk Detection & Primitive Torsor
-Exactness)**:
-For the compact set `K` in `M`, simultaneously delivers:
+/-- **Manifold Compact-Set Vanishing, Stalk Detection & Primitive Torsor Exactness**:
+Given `M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K`, establishes for `K`:
 1. `H_j(X, X \ K; k) = 0` for all `j > m + 1`;
 2. Top-degree injectivity `H_{m+1}(X, X \ K; k) ↪ ∏_{x ∈ K} H_{m+1}(X, X \ {x}; k)`;
 3. For every `n > m` and `z : ChainGroup k X n`, `PrimitiveTorsor K z` is a `Subsingleton` that is
@@ -2137,10 +2136,11 @@ theorem manifold_compact_torsor_synthesis
     fun hmn z => M.compactTorsor.primitive_above_dim hmn z,
     fun _ {_} hO => exists_compact_orientationPatch_nhds M.compactTorsor.atlas hO⟩
 
-/-- **Master Theorem 4 (Closed-Union Gluing & Compact Patching)**:
-For any second compact subset `L ⊆ X`, both `K ∪ L` and `K ∩ L` satisfy boundary detection and
-vanishing above `m + 1`, and compatible primitive classes on `K` and `L` glue to a class on
-`K ∪ L` which is unique in all degrees `n > m`. -/
+/-- **Closed-Union Gluing & Compact Patching**:
+Given `M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K` and a second compact subset
+`L ⊆ X`, both `K ∪ L` and `K ∩ L` satisfy boundary detection and vanishing above `m + 1`, and
+compatible primitive classes on `K` and `L` glue to a class on `K ∪ L` which is unique in all
+degrees `n > m`. -/
 theorem compact_union_gluing_synthesis
     (M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K)
     {L : Set X} (hL : IsCompact L) :
@@ -2164,9 +2164,9 @@ theorem compact_union_gluing_synthesis
     fun {_} hmn {_} p₁ p₂ =>
       glue_primitiveTorsor_unique M.compactTorsor.localOrientation hKL_det hmn p₁ p₂⟩
 
-/-- **Master Theorem 5 (Homeomorphism Transport of the Master Assembly)**:
-A homeomorphism `e : X ≃ₜ Y` transports the complete
-`AugmentedSingularLocalHomologyMasterAssembly` to `(Y, e '' A, e '' B, e '' K)`. -/
+/-- **Homeomorphism Transport**:
+Given `M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K` and a homeomorphism
+`e : X ≃ₜ Y`, transports `M` to `(Y, e '' A, e '' B, e '' K)`. -/
 def transportHomeomorph
     (M : AugmentedSingularLocalHomologyMasterAssembly k X m A B K) (e : X ≃ₜ Y) :
     AugmentedSingularLocalHomologyMasterAssembly k Y m (e '' A) (e '' B) (e '' K) :=

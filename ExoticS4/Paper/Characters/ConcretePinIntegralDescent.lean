@@ -5,10 +5,10 @@ import ExoticS4.Paper.Characters.UnconditionalPinTests
 /-!
 # Common integral domain descent and mod-41 specialization of the concrete matched pin
 
-This file wires together the concrete rigid matched pin (`ConcreteMatchedPin`), common
-finitely generated `ℤ`-subalgebra descent for whole-bar representations
-(`RetainedIntegralRealization`), and unconditional odd-degree projective test prescriptions
-(`UnconditionalPinTests`) (paper X, lines 1195–1207, 1397–1405, 1523–1603; `PLAN.md` I.15–I.24):
+This file connects the concrete rigid matched pin (`ConcreteMatchedPin`), common finitely
+generated `ℤ`-subalgebra descent for whole-bar representations (`RetainedIntegralRealization`),
+and odd-degree projective test prescriptions (`UnconditionalPinTests`)
+(paper X, lines 1195–1207, 1397–1405, 1523–1603; `PLAN.md` I.15–I.24):
 
 1. `satelliteBarGroups_wholeBar_fg` certifies finite generation of all three whole-bar groups of
    `satelliteBarGroups p₁ p₂ hp₁ hp₂`.
@@ -16,7 +16,7 @@ finitely generated `ℤ`-subalgebra descent for whole-bar representations
    with the polygon trace table (`PolygonMatched`) and matching equations (`IsMatched`) over a
    commutative ring `R`, functorial under arbitrary ring homomorphisms (`IntegralMatchedPin.map`).
    `exists_common_domain_of_satellitePin` and `exists_concrete_rigid_pin_common_domain` descend
-   any matched pin on `satelliteBarGroups p₁ p₂ hp₁ hp₂` (and unconditionally the concrete rigid
+   any matched pin on `satelliteBarGroups p₁ p₂ hp₁ hp₂` (and in particular the concrete rigid
    pin) to a single finitely generated `ℤ`-subalgebra `A : Subalgebra ℤ K`.
 3. Localizing an integral domain `A` at an open factor times the product of six nonzero
    squared-word defects (`sixZoneDefectProduct`) stays a finite-type integral domain and makes all
@@ -358,8 +358,8 @@ theorem exists_common_domain_of_satellitePin {K : Type} [Field K] [CharZero K]
       (M.H' : K) = pin.H' ∧ (M.Z : K) = pin.Z :=
   exists_common_domain_of_matchedPin (satelliteBarGroups_wholeBar_fg p₁ p₂ hp₁ hp₂) pin
 
-/-- Unconditional existence of a concrete rigid matched pin together with its common finitely
-generated `ℤ`-subalgebra integral model `IntegralMatchedPin A (satelliteBarGroups p₁ p₂ hp₁ hp₂)`
+/-- Existence of a concrete rigid matched pin together with its common finitely generated
+`ℤ`-subalgebra integral model `IntegralMatchedPin A (satelliteBarGroups p₁ p₂ hp₁ hp₂)`
 (paper X, Proposition 3.2(1)–(2), lines 1117–1313, 1397–1405). -/
 theorem exists_concrete_rigid_pin_common_domain :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
@@ -715,8 +715,8 @@ private theorem exists_zone_shared_words (B : BarGroups) :
   · exact congrArg (M.ρ 1) hlJ₁
   · exact congrArg (M.ρ 1) hμT₁
 
-/-- I.24, paper X lines 1523–1603. End-to-end specialization of an `IntegralMatchedPin A B` over
-a finite-type integral domain `A` over `ZMod 41`: given six transcendental zone traces, unit
+/-- I.24, paper X lines 1523–1603. Specialization of an `IntegralMatchedPin A B` over a
+finite-type integral domain `A` over `ZMod 41`: given six transcendental zone traces, unit
 eigenvalues with transcendental squared traces on the four shared meridians, six pairs of zone
 words with nonzero `squareWordDefect`, and a nonzero `openFactor : A`, there is a finite field
 `B₀` of characteristic `41` supplying simultaneous odd-degree evaluations `x j : A →ₐ[ZMod 41] E j`

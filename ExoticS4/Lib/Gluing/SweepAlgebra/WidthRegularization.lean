@@ -1677,7 +1677,7 @@ theorem isUnit_pairedBalancedSweep_sub_filtrationLowering {M : Type*} [AddCommGr
   isUnit_pairedBalancedSweep_sub_locallyNilpotent I hm pos neg hpos hneg hI N hcomm
     (F.locallyNilpotent N hzero hlower)
 
-/-- End-to-end algebraic width-`m` sweep regularization and paired leading-unit theorem
+/-- Algebraic width-`m` sweep regularization and paired leading-unit theorem
 (Paper F Section 4.4, F l.2805–2933).
 
 Given balanced width `m` (`2 * (m / 2) = m`), two sequences of `m / 2` single-pole passages
