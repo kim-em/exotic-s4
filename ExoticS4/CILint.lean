@@ -2355,6 +2355,7 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicStandardBoundary
 import ExoticS4.Paper.Manifold.SatelliteKnotBarAssembly
 import ExoticS4.Paper.Manifold.SatelliteKnotCollar
 import ExoticS4.Paper.Manifold.SatelliteLink
+import ExoticS4.Paper.Manifold.SatelliteLinkPeripheralInversion
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
 import ExoticS4.Paper.Manifold.SatelliteOrientedTube
 import ExoticS4.Paper.Manifold.SatelliteOuterTransition
