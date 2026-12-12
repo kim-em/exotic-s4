@@ -107,7 +107,7 @@ theorem eval_densityPoly (x : Fin 3 → K) (φ : (Fin 3 → K) →ₗ[K] K)
   refine Finset.sum_congr rfl fun k _ => ?_
   ring
 
-/-- **Density upgrades `G`-invariance to `SL₂(K)`-invariance.**
+/-- **Density upgrades `G`-invariance to `SL₂(K)`-invariance** (Paper X, l.2088–2090).
 
 Let `G ≤ SL₂(K)` be Zariski dense (in the sense that every polynomial in the four matrix
 entries vanishing on `G` vanishes on all of `SL₂(K)`). If `W ≤ K³` is invariant under
@@ -149,7 +149,7 @@ theorem invariant_adMat_of_dense {G : Subgroup (Matrix.SpecialLinearGroup (Fin 2
   exact (hmem _).mpr key
 
 /-- Zariski-dense subgroups: the adjoint action has no proper nonzero invariant subspace
-(in characteristic ≠ 2). -/
+(in characteristic ≠ 2). (Paper X, l.2088–2090; blueprint notes-A C10.) -/
 theorem invariant_eq_bot_or_top_of_dense (h2 : (2 : K) ≠ 0)
     {G : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)}
     (hdense : ∀ P : MvPolynomial (Fin 2 × Fin 2) K,
@@ -161,7 +161,8 @@ theorem invariant_eq_bot_or_top_of_dense (h2 : (2 : K) ≠ 0)
     W = ⊥ ∨ W = ⊤ :=
   adjointS_invariant_eq_bot_or_top h2 (invariant_adMat_of_dense hdense hG)
 
-/-- Burnside for a dense subgroup: the adjoint images span `M₃(K)`. -/
+/-- Burnside for a dense subgroup: the adjoint images span `M₃(K)`.
+(Paper X, l.2088–2090; blueprint notes-A C10.) -/
 theorem span_adMat_range_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
     {G : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)}
     (hdense : ∀ P : MvPolynomial (Fin 2 × Fin 2) K,
@@ -172,7 +173,8 @@ theorem span_adMat_range_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
   span_adMat_range_eq_top (K := K) (G := G) G.subtype fun _W hG =>
     invariant_eq_bot_or_top_of_dense h2 hdense (fun g hg x hx => hG ⟨g, hg⟩ x hx)
 
-/-- Burnside for a dense subgroup: the adjoint images generate `M₃(K)` as a `K`-algebra. -/
+/-- Burnside for a dense subgroup: the adjoint images generate `M₃(K)` as a `K`-algebra.
+(Paper X, l.2088–2090; blueprint notes-A C10.) -/
 theorem adjointAdjoin_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
     {G : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)}
     (hdense : ∀ P : MvPolynomial (Fin 2 × Fin 2) K,
@@ -183,7 +185,7 @@ theorem adjointAdjoin_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
   AdjointBurnside.adjointAdjoin_eq_top G.subtype fun _W hG =>
     invariant_eq_bot_or_top_of_dense h2 hdense (fun g hg x hx => hG ⟨g, hg⟩ x hx)
 
-/-- Nine words suffice for a dense subgroup. -/
+/-- Nine words suffice for a dense subgroup. (Paper X, l.2088–2090; blueprint notes-A C10.) -/
 theorem exists_nine_span_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
     {G : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)}
     (hdense : ∀ P : MvPolynomial (Fin 2 × Fin 2) K,
