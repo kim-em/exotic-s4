@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.ConcreteMatchedPin
-import ExoticS4.Paper.Characters.ExternalIntegrality
-import ExoticS4.Paper.Characters.FiniteExternal
+module
+
+public import ExoticS4.Paper.Characters.ConcreteMatchedPin
+public import ExoticS4.Paper.Characters.ExternalIntegrality
+public import ExoticS4.Paper.Characters.FiniteExternal
 
 /-!
 # External rigidity and finite-word pole exclusion for the concrete matched pin
@@ -26,6 +28,8 @@ results (paper X, Proposition 3.2(1)–(3), lines 1156–1163, 2130–2219; `PLA
    `exists_concrete_rigid_pin_with_finite_pole_test` specialize the entire chain unconditionally to
    the concrete rigid matched pin of `exists_concrete_rigid_matchedPin`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4
 
