@@ -22,18 +22,19 @@ and the concrete arc disk theory `Gl2DiskTheory.arc` of `ExoticS4.Lib.Gl2.Disk`:
    that is bijective on objects, quasi-fully-faithful, and preserves vanishing of object
    identities induces a quasi-isomorphism
    `Trace.complex (Bimodule.diagonal C) → Trace.complex (Bimodule.diagonal D)`.
-2. **Unconditional matching foam and arc disk trace comparisons**:
+2. **Matching foam and arc disk trace comparisons**:
    - Direct quasi-isomorphisms from `Hochschild.Unreduced.complex (foamMatchingDisk P r)` to
      `Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))`,
      `Trace.complex (Bimodule.diagonal (matchingDisk hT r))`, and
      `Trace.complex (Bimodule.diagonal ((Gl2DiskTheory.arc P hT).disk m))` (via strict
      change-of-reference dg isomorphism `matchingDiskChangeRef hT r₁ r₂`), as well as into
      `Trace.complex (Bimodule.diagonal D)` along any object-bijective quasi-fully-faithful dg
-     functor from `matchingDisk hT r` or `foamMatchingDisk P r`.
+     functor from `matchingDisk hT r` or `foamMatchingDisk P r`, given `Field k`,
+     `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`.
 3. **Discharging `weightTwoEquiv`, `weightTwo_bound`, and `adjoint_of_balanced_tests`**
    (paper X, lines 4442–4467, 4721–4745): both for any `Gl2DiskTheory k` equipped with an
    object-bijective quasi-fully-faithful dg functor from `foamMatchingDisk` or `matchingDisk`,
-   and unconditionally for `Gl2DiskTheory.arc`.
+   and directly for `Gl2DiskTheory.arc` (given `SignedPowerExcision`).
 4. **Direct Proposition 7.2(1) transfer to signed annular Homs** (paper X, lines 3980–4012):
    `AnnularCutModel`, `CohHLE 0`, `CohGE 0`, concentration on `δ = 0` (`Hdeg h q = ⊥` for
    `h + q = 0`, `h ≠ 0`), and exact Catalan rank `catalan m` in bidegree `(0, 0)` for
@@ -1084,7 +1085,7 @@ theorem matchingDiskTraceChangeRef_quasiIso (hT : Transcendental k P.teeVal) {m 
     ((matchingDiskChangeRef_comp hT r₂ r₁ r₂).trans (matchingDiskChangeRef_self hT r₂))
     ((matchingDiskChangeRef_comp hT r₁ r₂ r₁).trans (matchingDiskChangeRef_self hT r₁))
 
-/-! ### Unconditional unreduced foam to strict diagonal trace comparisons (`CommRing k`) -/
+/-! ### Unreduced foam to strict diagonal trace comparisons (`CommRing k`) -/
 
 private theorem quasiIsomorphic_of_hom_quasiIso {A B : GComplex k} {φ : GComplex.Hom A B}
     (hφ : φ.QuasiIso) : A.QuasiIsomorphic B :=
@@ -1103,8 +1104,9 @@ theorem unreducedFoamToStrictFoamTrace_quasiIso (hT : Transcendental k P.teeVal)
     (r : Matching m) : (unreducedFoamToStrictFoamTrace hT r).QuasiIso :=
   (strictFoamTraceComparisonInv_quasiIso hT r).comp (foamCutMap_quasiIso hT r)
 
-/-- Unconditional quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)`
-and `Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))` (paper X, lines 3980–3993). -/
+/-- Quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)` and
+`Trace.complex (Bimodule.diagonal (foamMatchingDisk P r))`, given `hT : Transcendental k P.teeVal`
+(paper X, lines 3980–3993). -/
 theorem foamMatchingDisk_unreduced_quasiIsomorphic_trace (hT : Transcendental k P.teeVal) {m : ℕ}
     (r : Matching m) :
     (Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)).QuasiIsomorphic
@@ -1123,8 +1125,9 @@ theorem unreducedFoamToStrictMatchingTrace_quasiIso (hT : Transcendental k P.tee
     (r : Matching m) : (unreducedFoamToStrictMatchingTrace hT r).QuasiIso :=
   (strictMatchingTraceComparisonInv_quasiIso hT r).comp (foamCutMap_quasiIso hT r)
 
-/-- Unconditional quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)`
-and `Trace.complex (Bimodule.diagonal (matchingDisk hT r))` (paper X, lines 3980–3993). -/
+/-- Quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)` and
+`Trace.complex (Bimodule.diagonal (matchingDisk hT r))`, given `hT : Transcendental k P.teeVal`
+(paper X, lines 3980–3993). -/
 theorem matchingDisk_unreduced_quasiIsomorphic_trace (hT : Transcendental k P.teeVal) {m : ℕ}
     (r : Matching m) :
     (Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)).QuasiIsomorphic
@@ -1249,7 +1252,7 @@ theorem unreducedFoam_quasiIsomorphic_of_traceQuasiIso {m : ℕ} (r : Matching m
   quasiIsomorphic_of_hom_quasiIso
     (hφ.comp (unreducedFoamToStrictMatchingTrace_quasiIso hT r))
 
-/-! ### Unconditional comparison for the concrete arc disk theory `Gl2DiskTheory.arc` -/
+/-! ### Comparison for the concrete arc disk theory `Gl2DiskTheory.arc` -/
 
 /-- The `m`-th disk category of `Gl2DiskTheory.arc P hT` is literally `matchingDisk hT` at the
 chosen reference matching `Classical.choice ⟨r⟩`. -/
@@ -1280,7 +1283,8 @@ def matchingToArcDiskTrace {m : ℕ} (r : Matching m) :
       (Trace.complex (Bimodule.diagonal ((Gl2DiskTheory.arc P hT).disk m))) :=
   matchingDiskTraceChangeRef hT r (Classical.choice ⟨r⟩)
 
-/-- `matchingToArcDiskTrace` is a quasi-isomorphism unconditionally. -/
+/-- `matchingToArcDiskTrace` is a quasi-isomorphism (given `Field k` and
+`hT : Transcendental k P.teeVal`). -/
 theorem matchingToArcDiskTrace_quasiIso {m : ℕ} (r : Matching m) :
     (matchingToArcDiskTrace hT r).QuasiIso :=
   matchingDiskTraceChangeRef_quasiIso hT r (Classical.choice ⟨r⟩)
@@ -1293,7 +1297,8 @@ def arcDiskTraceToNormalized {m : ℕ} (r : Matching m) :
   (strictMatchingTraceComparison hT r).comp
     (matchingDiskTraceChangeRef hT (Classical.choice ⟨r⟩) r)
 
-/-- `arcDiskTraceToNormalized` is a quasi-isomorphism unconditionally. -/
+/-- `arcDiskTraceToNormalized` is a quasi-isomorphism (given `Field k` and
+`hT : Transcendental k P.teeVal`). -/
 theorem arcDiskTraceToNormalized_quasiIso {m : ℕ} (r : Matching m) :
     (arcDiskTraceToNormalized hT r).QuasiIso :=
   (strictMatchingTraceComparison_quasiIso hT r).comp
@@ -1311,9 +1316,9 @@ theorem unreducedFoamToArcDiskTrace_quasiIso {m : ℕ} (r : Matching m) :
   (matchingToArcDiskTrace_quasiIso hT r).comp
     (unreducedFoamToStrictMatchingTrace_quasiIso hT r)
 
-/-- Unconditional quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)`
-and the diagonal trace of `(Gl2DiskTheory.arc P hT).disk m` (paper X, lines 3980–3993, 4442–4467).
--/
+/-- Quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk P r)` and the
+diagonal trace of `(Gl2DiskTheory.arc P hT).disk m`, given `Field k` and
+`hT : Transcendental k P.teeVal` (paper X, lines 3980–3993, 4442–4467). -/
 theorem unreducedFoam_quasiIsomorphic_arcDiskTrace {m : ℕ} (r : Matching m) :
     (Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)).QuasiIsomorphic
       (Trace.complex (Bimodule.diagonal ((Gl2DiskTheory.arc P hT).disk m))) :=
@@ -1427,8 +1432,8 @@ variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
   {cut : Annular.GeometricLabelCut B.core B.pure irrep}
   (E : SignedPowerExcision op cut)
 
-/-- Unconditional quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk pig r)`
-and `i.chains (Gl2DiskTheory.arc pig hT)` with no auxiliary comparison hypothesis
+/-- Quasi-isomorphism between `Hochschild.Unreduced.complex (foamMatchingDisk pig r)` and
+`i.chains (Gl2DiskTheory.arc pig hT)`, given `Field k` and `hT : Transcendental k pig.teeVal`
 (paper X, lines 3980–3993, 4442–4464). -/
 theorem arc_unreducedFoam_quasiIsomorphic {P Q : List Bool} (i : SignedCutIndex P Q)
     (r : Matching i.pairs) :
@@ -1438,21 +1443,22 @@ theorem arc_unreducedFoam_quasiIsomorphic {P Q : List Bool} (i : SignedCutIndex 
 
 include E
 
-/-- Unconditional weight-two cohomology equivalence for `Gl2DiskTheory.arc pig hT`
-(paper X, lines 4442–4464). -/
+/-- Weight-two cohomology equivalence for `Gl2DiskTheory.arc pig hT`, given
+`E : SignedPowerExcision op cut` (paper X, lines 4442–4464). -/
 def arcWeightTwoEquiv {P Q : List Bool} (i : SignedCutIndex P Q) (r : Matching i.pairs) :
     (complex hT r).Hdeg 0 2 ≃ₗ[k] (B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 2 :=
   E.weightTwoEquiv hT i r (arc_unreducedFoam_quasiIsomorphic hT i r)
 
-/-- Unconditional weight-two finiteness and outer-mark bound for `Gl2DiskTheory.arc pig hT`
-(paper X, lines 4454–4464). -/
+/-- Weight-two finiteness and outer-mark bound for `Gl2DiskTheory.arc pig hT`, given
+`E : SignedPowerExcision op cut` (paper X, lines 4454–4464). -/
 theorem arc_weightTwo_bound {P Q : List Bool} (i : SignedCutIndex P Q) (r : Matching i.pairs) :
     Module.Finite k ((B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 2) ∧
       Module.finrank k ((B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 2) ≤
         halfCount (2 * i.pairs) 2 :=
   E.weightTwo_bound hT i r (arc_unreducedFoam_quasiIsomorphic hT i r)
 
-/-- Unconditional adjoint multiplicity isomorphism test for `Gl2DiskTheory.arc pig hT`
+/-- Adjoint multiplicity isomorphism test for `Gl2DiskTheory.arc pig hT`, given
+`E : SignedPowerExcision op cut` and separating balanced tests
 (paper X, lines 4459–4467, 4721–4745). -/
 theorem arc_adjoint_of_balanced_tests
     {Adj M : ComoduleCat.{0, 0, 0} k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)}
@@ -1593,8 +1599,8 @@ variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
 
 include E
 
-/-- Unconditional `AnnularCutModel` for `B.Ann.Hom (B.core P) (B.core Q)` over
-`Gl2DiskTheory.arc pig hT` (paper X, Proposition 7.2(1), lines 3980–3993). -/
+/-- `AnnularCutModel` for `B.Ann.Hom (B.core P) (B.core Q)` over `Gl2DiskTheory.arc pig hT`,
+given `E : SignedPowerExcision op cut` (paper X, Proposition 7.2(1), lines 3980–3993). -/
 def arcAnnularCutModel {P Q : List Bool} (i : SignedCutIndex P Q) (r : Matching i.pairs) :
     AnnularCutModel (B.Ann.Hom (B.core P) (B.core Q)) where
   C := normalizedComplex hT r
@@ -1615,23 +1621,24 @@ theorem arc_hom_cohGE {P Q : List Bool} (i : SignedCutIndex P Q) (r : Matching i
     (B.Ann.Hom (B.core P) (B.core Q)).CohGE 0 :=
   (E.arcAnnularCutModel hT i r).cohGE
 
-/-- Unconditional concentration on `δ = 0` for `B.Ann.Hom (B.core P) (B.core Q)` over
-`Gl2DiskTheory.arc pig hT` (paper X, Proposition 7.2(1), lines 3980–4012). -/
+/-- Concentration on `δ = 0` for `B.Ann.Hom (B.core P) (B.core Q)` over `Gl2DiskTheory.arc pig hT`,
+given `E : SignedPowerExcision op cut` (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem arc_hom_Hdeg_eq_bot {P Q : List Bool} (i : SignedCutIndex P Q) (r : Matching i.pairs)
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (B.Ann.Hom (B.core P) (B.core Q)).Hdeg h q = ⊥ :=
   (E.arcAnnularCutModel hT i r).Hdeg_eq_bot
     (Gl2.BrundanStroppel.normalizedComplex_brundanStroppelBound hT r) hq hh
 
-/-- Unconditional Catalan rank in bidegree `(0, 0)` for `B.Ann.Hom (B.core P) (B.core Q)` over
-`Gl2DiskTheory.arc pig hT` (paper X, Proposition 7.2(1), lines 3980–3993). -/
+/-- Catalan rank in bidegree `(0, 0)` for `B.Ann.Hom (B.core P) (B.core Q)` over
+`Gl2DiskTheory.arc pig hT`, given `E : SignedPowerExcision op cut`
+(paper X, Proposition 7.2(1), lines 3980–3993). -/
 theorem arc_hom_finrank_Hdeg_zero {P Q : List Bool} (i : SignedCutIndex P Q)
     (r : Matching i.pairs) :
     Module.finrank k ((B.Ann.Hom (B.core P) (B.core Q)).Hdeg 0 0) = catalan i.pairs :=
   (E.arcAnnularCutModel hT i r).finrank_Hdeg_zero.trans (finrank_normalized_degree_zero hT r)
 
-/-- Unconditional `end_rank` Catalan identity for the `n`-th positive core power over
-`Gl2DiskTheory.arc pig hT` (paper X, Proposition 7.2(1), lines 3980–3993). -/
+/-- `end_rank` Catalan identity for the `n`-th positive core power over `Gl2DiskTheory.arc pig hT`,
+given `E : SignedPowerExcision op cut` (paper X, Proposition 7.2(1), lines 3980–3993). -/
 theorem arc_end_rank (n : ℕ) (r : Matching n) :
     Module.finrank k
         ((B.Ann.Hom (B.core (List.replicate n true))
@@ -1756,9 +1763,9 @@ variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
 
 include C
 
-/-- Unconditional `AnnularCutModel` for `A.Ann.Hom (A.core P) (A.core Q)` under
-`AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1), lines 3980–3993).
--/
+/-- `AnnularCutModel` for `A.Ann.Hom (A.core P) (A.core Q)` given
+`C : AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1),
+lines 3980–3993). -/
 def arcAnnularCutModel (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
     (hw : coreWinding P = coreWinding Q) (r : Matching m) :
     AnnularCutModel (A.Ann.Hom (A.core P) (A.core Q)) where
@@ -1782,9 +1789,9 @@ theorem arc_hom_cohGE (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 
     (A.Ann.Hom (A.core P) (A.core Q)).CohGE 0 :=
   (C.arcAnnularCutModel hT P Q m hm hw r).cohGE
 
-/-- Unconditional concentration on `δ = 0` for `A.Ann.Hom (A.core P) (A.core Q)` under
-`AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1), lines 3980–4012).
--/
+/-- Concentration on `δ = 0` for `A.Ann.Hom (A.core P) (A.core Q)` given
+`C : AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1),
+lines 3980–4012). -/
 theorem arc_hom_Hdeg_eq_bot (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
     (hw : coreWinding P = coreWinding Q) (r : Matching m) {h q : ℤ} (hq : h + q = 0)
     (hh : h ≠ 0) :
@@ -1792,18 +1799,18 @@ theorem arc_hom_Hdeg_eq_bot (P Q : List Bool) (m : ℕ) (hm : P.length + Q.lengt
   (C.arcAnnularCutModel hT P Q m hm hw r).Hdeg_eq_bot
     (Gl2.BrundanStroppel.normalizedComplex_brundanStroppelBound hT r) hq hh
 
-/-- Unconditional Catalan rank in bidegree `(0, 0)` for `A.Ann.Hom (A.core P) (A.core Q)` under
-`AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1), lines 3980–3993).
--/
+/-- Catalan rank in bidegree `(0, 0)` for `A.Ann.Hom (A.core P) (A.core Q)` given
+`C : AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1),
+lines 3980–3993). -/
 theorem arc_hom_finrank_Hdeg_zero (P Q : List Bool) (m : ℕ) (hm : P.length + Q.length = 2 * m)
     (hw : coreWinding P = coreWinding Q) (r : Matching m) :
     Module.finrank k ((A.Ann.Hom (A.core P) (A.core Q)).Hdeg 0 0) = catalan m :=
   (C.arcAnnularCutModel hT P Q m hm hw r).finrank_Hdeg_zero.trans
     (finrank_normalized_degree_zero hT r)
 
-/-- Unconditional `end_rank` Catalan identity for the `n`-th positive core power under
-`AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1), lines 3980–3993).
--/
+/-- `end_rank` Catalan identity for the `n`-th positive core power given
+`C : AnnularComparison (Gl2DiskTheory.arc pig hT) A` (paper X, Proposition 7.2(1),
+lines 3980–3993). -/
 theorem arc_end_rank (n : ℕ) (r : Matching n) :
     Module.finrank k
         ((A.Ann.Hom (A.core (List.replicate n true))
@@ -2011,8 +2018,9 @@ variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
 
 include E i₁ i₂ r₁ r₂
 
-/-- Unconditional binary `AnnularCutModel` for the tensor product of two signed annular Hom
-complexes over `Gl2DiskTheory.arc pig hT` (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- Binary `AnnularCutModel` for the tensor product of two signed annular Hom complexes over
+`Gl2DiskTheory.arc pig hT`, given `E : SignedPowerExcision op cut`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 def arcPairCutModel :
     AnnularCutModel
       ((B.Ann.Hom (B.core P₁) (B.core Q₁)).tensor (B.Ann.Hom (B.core P₂) (B.core Q₂))) where
@@ -2245,8 +2253,8 @@ variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
 
 include E
 
-/-- Unconditional multi-track `AnnularCutModel` for
-`PlanarHom.trackTensor k (signedHomTracks B tracks)` over `Gl2DiskTheory.arc pig hT`
+/-- Multi-track `AnnularCutModel` for `PlanarHom.trackTensor k (signedHomTracks B tracks)` over
+`Gl2DiskTheory.arc pig hT`, given `E : SignedPowerExcision op cut`
 (paper X, Proposition 7.2(1), lines 4115–4130). -/
 def arcTrackTensorCutModel (tracks : List SignedCutTrack) :
     AnnularCutModel (PlanarHom.trackTensor k (signedHomTracks B tracks)) :=
@@ -2286,8 +2294,8 @@ theorem arc_trackTensor_cohGE (tracks : List SignedCutTrack) :
     (PlanarHom.trackTensor k (signedHomTracks B tracks)).CohGE 0 :=
   (E.arcTrackTensorCutModel hT tracks).cohGE
 
-/-- Unconditional multi-track concentration on `δ = 0` for
-`PlanarHom.trackTensor k (signedHomTracks B tracks)` over `Gl2DiskTheory.arc pig hT`
+/-- Multi-track concentration on `δ = 0` for `PlanarHom.trackTensor k (signedHomTracks B tracks)`
+over `Gl2DiskTheory.arc pig hT`, given `E : SignedPowerExcision op cut`
 (paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem arc_trackTensor_Hdeg_eq_bot (tracks : List SignedCutTrack)
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
@@ -2295,9 +2303,9 @@ theorem arc_trackTensor_Hdeg_eq_bot (tracks : List SignedCutTrack)
   (E.arcTrackTensorCutModel hT tracks).Hdeg_eq_bot
     (PlanarHom.matchingTrackComplexes_brundanStroppelBound hT (signedMatchingTracks tracks)) hq hh
 
-/-- Unconditional multi-track Catalan-product rank in bidegree `(0, 0)` for
-`PlanarHom.trackTensor k (signedHomTracks B tracks)` over `Gl2DiskTheory.arc pig hT`
-(paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- Multi-track Catalan-product rank in bidegree `(0, 0)` for
+`PlanarHom.trackTensor k (signedHomTracks B tracks)` over `Gl2DiskTheory.arc pig hT`, given
+`E : SignedPowerExcision op cut` (paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem arc_trackTensor_finrank_Hdeg_zero (tracks : List SignedCutTrack) :
     Module.finrank k ((PlanarHom.trackTensor k (signedHomTracks B tracks)).Hdeg 0 0) =
       (tracks.map fun t => catalan t.index.pairs).prod := by
