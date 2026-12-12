@@ -1,16 +1,17 @@
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Maps.Proper.Basic
+import TauCeti.Topology.Covering.Proper
+import TauCeti.Topology.Covering.Degree
 import TauCeti.Geometry.Manifold.Instances.Cylinder
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Compactly supported local diffeomorphisms of the collar cylinder
 
-A local diffeomorphism of the whole cylinder that fixes the two ends is
-proper. The covering has one sheet, as witnessed by a fiber beyond the
-image of the compact support. This gives a relative cylinder diffeomorphism
-for the satellite boundary comparisons (X, lines 652–656 and 864–883).
+Given a smooth local diffeomorphism of the whole cylinder equal to the
+identity outside a bounded interval in the real coordinate, it is proper.
+The covering has one sheet, as witnessed by a fiber beyond the image of
+the compact support. This supplies a general fact for the collar geometry
+in Paper X, §2.2, lines 652–656 and §2.4, lines 864–883. It does not
+construct a local diffeomorphism from a specified collar correction.
 -/
 
 open TauCeti Filter Function Set Topology
@@ -20,8 +21,9 @@ noncomputable section
 
 namespace ExoticS4
 
-/-- A continuous self map of a Hausdorff space that is the identity off a
-compact set is proper. -/
+/-- Given a continuous self map of a Hausdorff space equal to the identity
+off a compact set, it is proper. This is the properness fact used for the
+collars in Paper X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
 theorem isProperMap_of_eqOn_compl_isCompact {X : Type*} [TopologicalSpace X] [T2Space X]
     {f : X → X} {K : Set X} (hf : Continuous f) (hK : IsCompact K) (hfix : EqOn f id Kᶜ) :
     IsProperMap f := by
@@ -52,31 +54,16 @@ theorem isProperMap_of_eqOn_compl_isCompact {X : Type*} [TopologicalSpace X] [T2
     · have he : f x = y := hx
       exact Or.inr ((hfix h).symm.trans he)
 
-private theorem covering_of_proper_localHomeomorph {X Y : Type*}
-    [TopologicalSpace X] [T2Space X] [TopologicalSpace Y] {f : X → Y}
-    (hf : IsLocalHomeomorph f) (hp : IsProperMap f) : IsCoveringMap f := by
-  refine isCoveringMap_iff_isCoveringMapOn_univ.mpr
-    (hp.isClosedMap.isCoveringMapOn_of_isLocalHomeomorphOn (fun y _ ↦ ?_) hf.isLocalHomeomorphOn)
-  have hc := (isProperMap_iff_isClosedMap_and_compact_fibers.mp hp).2.2 y
-  have hd : IsDiscrete (f ⁻¹' ({y} : Set Y)) :=
-    IsDiscrete.of_openPartialHomeomorph f subset_rfl fun x _ ↦ by
-      obtain ⟨e, hx, he⟩ := hf x
-      exact ⟨e, hx, he.symm⟩
-  exact hc.finite hd
-
-/-- For a proper local homeomorphism with preconnected target, a singleton
-fiber implies bijectivity. -/
+/-- Given a proper local homeomorphism with preconnected target and a
+singleton fiber, the map is bijective. This is the covering-space fact used
+for the collars in Paper X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
 theorem bijective_of_proper_localHomeomorph_of_singleton_fiber {X Y : Type*}
     [TopologicalSpace X] [T2Space X] [TopologicalSpace Y] [PreconnectedSpace Y] {f : X → Y}
     (hf : IsLocalHomeomorph f) (hp : IsProperMap f) (y : Y) (x : X)
     (hxy : f ⁻¹' ({y} : Set Y) = {x}) : Bijective f := by
   let c (z : Y) := Nat.card (f ⁻¹' ({z} : Set Y))
-  have hcov := covering_of_proper_localHomeomorph hf hp
-  have hc : IsLocallyConstant c := (IsLocallyConstant.iff_eventually_eq c).mpr fun z ↦ by
-    obtain ⟨inst, U, hz, hU, hpre, H, hH⟩ := hcov z
-    filter_upwards [hU.mem_nhds hz] with w hw
-    have he : IsEvenlyCovered f w (f ⁻¹' ({z} : Set Y)) := ⟨inst, U, hw, hU, hpre, H, hH⟩
-    exact Nat.card_congr he.fiberHomeomorph.toEquiv.symm
+  have hcov := hf.isCoveringMap_of_isProperMap hp
+  have hc : IsLocallyConstant c := hcov.isLocallyConstant_natCard_fiber
   have hy : c y = 1 := by
     change Nat.card (f ⁻¹' ({y} : Set Y)) = 1
     rw [hxy]
@@ -125,24 +112,27 @@ private theorem supportedCylinder_bijective {f : Circle × ℝ → Circle × ℝ
   · rintro rfl
     exact hfix y hy
 
-/-- A smooth local diffeomorphism of the full collar cylinder that fixes both
-ends is globally a diffeomorphism (X, lines 652–656 and 864–883). -/
+/-- Given a smooth local diffeomorphism of the full collar cylinder equal to
+the identity for `R ≤ |q.2|`, it is a global diffeomorphism
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def supportedCylinderDiffeomorph {f : Circle × ℝ → Circle × ℝ} {R : ℝ}
     (hf : IsLocalDiffeomorph CylinderModel CylinderModel ∞ f)
     (hfix : ∀ q : Circle × ℝ, R ≤ |q.2| → f q = q) :
     (Circle × ℝ) ≃ₘ⟮CylinderModel, CylinderModel⟯ (Circle × ℝ) :=
   hf.diffeomorphOfBijective (supportedCylinder_bijective hf hfix)
 
-/-- The global cylinder diffeomorphism acts by the specified local formula
-at every point (X, lines 652–656 and 864–883). -/
+/-- Given the local diffeomorphism and the specified support bound, the
+global diffeomorphism has the supplied forward map
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem supportedCylinderDiffeomorph_apply {f : Circle × ℝ → Circle × ℝ} {R : ℝ}
     (hf : IsLocalDiffeomorph CylinderModel CylinderModel ∞ f)
     (hfix : ∀ q : Circle × ℝ, R ≤ |q.2| → f q = q) (q : Circle × ℝ) :
     supportedCylinderDiffeomorph hf hfix q = f q :=
   congrFun (hf.coe_diffeomorphOfBijective (supportedCylinder_bijective hf hfix)) q
 
-/-- The inverse fixes the same two ends pointwise
-(X, lines 652–656 and 864–883). -/
+/-- Given the local diffeomorphism and support bound, its inverse fixes
+every point with `R ≤ |q.2|`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem supportedCylinderDiffeomorph_symm_apply_of_le_abs {f : Circle × ℝ → Circle × ℝ} {R : ℝ}
     (hf : IsLocalDiffeomorph CylinderModel CylinderModel ∞ f)
     (hfix : ∀ q : Circle × ℝ, R ≤ |q.2| → f q = q) (q : Circle × ℝ) (hq : R ≤ |q.2|) :

@@ -2521,6 +2521,7 @@ import ExoticS4.Paper.PageEstimate.FourHoledPageTraceAssembly
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
 import ExoticS4.Paper.PageEstimate.FourHoledSkeinFarey
 import ExoticS4.Paper.PageEstimate.Framing
+import ExoticS4.Paper.PageEstimate.GeometricSupportInputs
 import ExoticS4.Paper.PageEstimate.Geometry
 import ExoticS4.Paper.PageEstimate.HoopCap
 import ExoticS4.Paper.PageEstimate.HoopDisk
@@ -2532,6 +2533,7 @@ import ExoticS4.Paper.PageEstimate.MarkedCollarSupportBridge
 import ExoticS4.Paper.PageEstimate.MarkedCollarTest
 import ExoticS4.Paper.PageEstimate.MarkedHom
 import ExoticS4.Paper.PageEstimate.MarkedTranslation
+import ExoticS4.Paper.PageEstimate.ModuleSeries
 import ExoticS4.Paper.PageEstimate.PageCounitResidueAssembly
 import ExoticS4.Paper.PageEstimate.PageEstimateSupportTruncationAssembly
 import ExoticS4.Paper.PageEstimate.PantsQuiver
@@ -2549,11 +2551,13 @@ import ExoticS4.Paper.PageEstimate.Results
 import ExoticS4.Paper.PageEstimate.Support
 import ExoticS4.Paper.PageEstimate.SupportDerivation
 import ExoticS4.Paper.PageEstimate.SurfaceFrobenius
+import ExoticS4.Paper.PageEstimate.SweepUpperReduction
 import ExoticS4.Paper.PageEstimate.TestModel
 import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TestedShift
 import ExoticS4.Paper.PageEstimate.TraceSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
+import ExoticS4.Paper.PageEstimate.TwistSpanningSwitch
 import ExoticS4.Paper.PageEstimate.UnitClassCube
 import ExoticS4.Paper.PageEstimate.UpperSeries
 import ExoticS4.Paper.PageEstimate.UpperTruncation
