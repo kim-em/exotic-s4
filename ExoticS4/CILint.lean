@@ -473,6 +473,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoField
 import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoMovieAssembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -2174,6 +2175,7 @@ import ExoticS4.Paper.Manifold.FourPlatLink
 import ExoticS4.Paper.Manifold.FourPlatLowerCapSweep
 import ExoticS4.Paper.Manifold.FourPlatLowerCaps
 import ExoticS4.Paper.Manifold.FourPlatLowerSideSweep
+import ExoticS4.Paper.Manifold.FourPlatNormalDeterminants
 import ExoticS4.Paper.Manifold.FourPlatPeripheral
 import ExoticS4.Paper.Manifold.FourPlatPresentationWords
 import ExoticS4.Paper.Manifold.FourPlatStrandTangent
