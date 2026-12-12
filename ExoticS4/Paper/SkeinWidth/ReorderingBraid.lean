@@ -7,9 +7,9 @@ public import ExoticS4.Lib.Gl2.Tangle.BlueEndpointBraid
 public import Mathlib.Data.Nat.Choose.Basic
 
 /-!
-# Reordering ends by a braid of quadratic crossing number (F l.≈4321-4322)
+# Reordering ends by a braid of quadratic crossing number (F l.4321–4323)
 
-In the proof of Theorem F:7.1 (F l.≈4321-4322) the exterior tangle of a four-ball entry is
+In the proof of Theorem F:7.1 (F l.4321–4323) the exterior tangle of a four-ball entry is
 cabled, and "any reordering of the `O(n)` ends can also be achieved by a braid of at most
 quadratic crossing number".
 
@@ -43,8 +43,8 @@ theorem endpointPermutation_append_singleton (w : List (BraidLetter (Fin n)))
   rw [endpointPermutation_append]
   simp [endpointPermutation]
 
-/-- An end in slot `p` is carried to slot `k ≥ p` by `k - p` positive crossings, which fix
-every slot after `k` (proof of Theorem F:7.1, F l.≈4321-4322). -/
+/-- Given an end in slot `p ≤ k`, it is carried to slot `k` by `k - p` positive crossings, which fix
+every slot after `k` (proof of Theorem F:7.1, F l.4321–4323). -/
 theorem exists_endpointPermutation_apply_eq (k : ℕ) (hk : k ≤ n) (p : Fin (n + 1))
     (hp : p.val ≤ k) :
     ∃ w : List (BraidLetter (Fin n)), (∀ a ∈ w, a.2 = true) ∧ w.length ≤ k - p.val ∧
@@ -72,9 +72,9 @@ theorem exists_endpointPermutation_apply_eq (k : ℕ) (hk : k ≤ n) (p : Fin (n
         simp [a] at this
         omega
 
-/-- A permutation of `n + 1` ends that fixes every slot from `k` on is the endpoint permutation
+/-- Given a permutation of `n + 1` ends fixing every slot from `k` on, it is the endpoint permutation
 of a braid word with at most `k (k - 1) / 2` positive crossings (proof of Theorem F:7.1,
-F l.≈4321-4322). -/
+F l.4321–4323). -/
 theorem exists_endpointPermutation_eq_of_fixed (k : ℕ) (hk : k ≤ n + 1)
     (σ : Perm (Fin (n + 1))) (hσ : ∀ i : Fin (n + 1), k ≤ i.val → σ i = i) :
     ∃ w : List (BraidLetter (Fin n)), (∀ a ∈ w, a.2 = true) ∧ w.length ≤ k * (k - 1) / 2 ∧
@@ -116,7 +116,7 @@ theorem exists_endpointPermutation_eq_of_fixed (k : ℕ) (hk : k ≤ n + 1)
 
 /-- **Reordering ends.** Every permutation of `n + 1` ends is realized by a braid word with at
 most `n (n + 1) / 2` crossings, all of which may be positive (proof of Theorem F:7.1,
-F l.≈4321-4322: "any reordering of the `O(n)` ends can also be achieved by a braid of at most
+F l.4321–4323: "any reordering of the `O(n)` ends can also be achieved by a braid of at most
 quadratic crossing number"). -/
 theorem exists_endpointPermutation_eq_of_length_le (σ : Perm (Fin (n + 1))) :
     ∃ w : List (BraidLetter (Fin n)), (∀ a ∈ w, a.2 = true) ∧ w.length ≤ n * (n + 1) / 2 ∧
