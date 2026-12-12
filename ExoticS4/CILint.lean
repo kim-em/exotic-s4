@@ -38,6 +38,9 @@ import ExoticS4.Lib.Algebra.Elimination
 import ExoticS4.Lib.Algebra.FormalTaylorShift
 import ExoticS4.Lib.Algebra.FreeGroupCyclicallyReduced
 import ExoticS4.Lib.Algebra.Fricke
+import ExoticS4.Lib.Algebra.FrobeniusExamples
+import ExoticS4.Lib.Algebra.FrobeniusKhovanovAlgebra
+import ExoticS4.Lib.Algebra.FrobeniusReciprocity
 import ExoticS4.Lib.Algebra.GradedCompletionLimit
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
@@ -49,6 +52,7 @@ import ExoticS4.Lib.Algebra.InsertionInjective
 import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.IrreduciblePairNormalForm
 import ExoticS4.Lib.Algebra.JetDerivationKernel
+import ExoticS4.Lib.Algebra.KhovanovFrobenius
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
 import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
@@ -88,6 +92,7 @@ import ExoticS4.Lib.Algebra.SquareSplit
 import ExoticS4.Lib.Algebra.SquareZeroPullback
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.SurfaceTraceIdentities
+import ExoticS4.Lib.Algebra.SymmetricFrobenius
 import ExoticS4.Lib.Algebra.TemperleyLiebAction
 import ExoticS4.Lib.Algebra.TemperleyLiebThree
 import ExoticS4.Lib.Algebra.Toolkit
