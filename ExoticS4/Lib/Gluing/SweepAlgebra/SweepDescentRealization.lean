@@ -7,9 +7,9 @@ public import ExoticS4.Lib.Gluing.SweepAlgebra.SquareRootDescent
 public import ExoticS4.Lib.Gluing.SweepAlgebra.WidthRegularization
 
 /-!
-# End-to-end sweep descent realization, width-regularized cap compression, and completion transfer
+# Sweep descent realization, width-regularized cap compression, and completion transfer
 
-Wires the foundational `SweepAlgebra` modules into end-to-end pipelines for Paper F
+Combines the `SweepAlgebra` modules into conditional assemblies for Paper F
 Sections 3.5–3.6, 4.4, and 5.2–5.3:
 
 1. **Cyclic sweep square-root normalization (F l.2500–2619, 3095–3112):**
@@ -299,11 +299,11 @@ theorem exists_specialLinearRep_of_normalized_squarePoint
   rw [hsq]
   rfl
 
-/-- **End-to-end cyclic sweep → square-root normalization → deck-displacement-zero descent →
+/-- **Cyclic sweep → square-root normalization → deck-displacement-zero descent →
 semisimple `SL₂` realization** (F l.2500–2619, 3095–3145):
-starting from a commuting regularized sweep family `F`, a square-root normalization `α`, and a
-deck-displacement homomorphism `δ : Γ →* M`, every characteristic-zero field point `χ` of
-`deckZeroSubalgebra` lifts to `fullTraceAlgebra` over `AlgebraicClosure K` preserving all pin
+given a commuting regularized sweep family `F`, a square-root normalization `α`, a
+deck-displacement homomorphism `δ : Γ →* M`, and a characteristic-zero field point `χ` of
+`deckZeroSubalgebra`, lifts `χ` to `fullTraceAlgebra` over `AlgebraicClosure K` preserving all pin
 denominators, and produces a semisimple `SL₂(AlgebraicClosure K)` representation whose `PGL₂`
 character equals the descended paired sweep character `c₀(g) c₀(g⁻¹)`, whose `ker δ` character
 matches the normalized sweep traces, and whose commutator traces match `χ`. -/
@@ -749,9 +749,11 @@ theorem FilteredBarEnd.isUnit_mapH_of_pairedBalancedSweep (Φ : FilteredBarEnd M
     (pairedBalancedSweep_leading_isUnit_mod I hm pos neg hpos hneg) hI hgr
   exact ⟨h.1, h.2.1⟩
 
-/-- **End-to-end width regularization (`TensorInvertible` stacking traces) → cap-compression
-bijectivity on `H*(barTensor M L)`** (F l.2805–2933, 3061–3079):
-combines `width_regularization_paired_unit` directly with `FilteredBarEnd` cap compression. -/
+/-- **Width regularization (`TensorInvertible` stacking traces) → cap-compression bijectivity on
+`H*(barTensor M L)`** (F l.2805–2933, 3061–3079): given `UnitScalars`, a monoidal ideal `J`,
+balanced width `m`, `TensorInvertible` passages `posPass` and `negPass`, and `FilteredBarEnd` cap
+compression data, combines `width_regularization_paired_unit` with `FilteredBarEnd` cap
+compression. -/
 theorem FilteredBarEnd.isUnit_mapH_of_width_regularization
     {D : Type*} [Category* D] [Preadditive D] [MonoidalCategory D] [MonoidalPreadditive D]
     [Linear k D] [MonoidalLinear k D]
