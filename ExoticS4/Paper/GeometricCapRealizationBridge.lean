@@ -1,18 +1,20 @@
 /-
 C8 / C10 / C11 geometric cap-lift, framed-slide, horizontal cylinder-cut, and integral
-good-reduction bridge into `SeamVolume.GeometricModules`, `DetectionInputs`, and
-`FullDetectionBridge`.
+good-reduction assembly into `SeamVolume.GeometricModules`, `DetectionInputs`, and
+`FullDetectionPackage`.
 -/
 import ExoticS4.Paper.FullDetectionBridge
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.SeamIntegralTransport
 
 /-!
-# Geometric Cap-Lift, Framed-Slide, Cylinder-Cut & Integral Good-Reduction Bridge (C8/C10/C11)
+# Geometric Cap-Lift, Framed-Slide, Cylinder-Cut, and Integral Good-Reduction Assembly (C8/C10/C11)
 
-This module unifies the concrete geometric cap-lift, framed-slide, horizontal disk-cut, and
-integral good-reduction constructions across C8, C10, and C11 directly into
-`SeamVolume.GeometricModules`, `DetectionInputs`, `DetectionSetup`, and `FullDetectionPackage`:
+This module connects the geometric cap-lift, framed-slide, horizontal disk-cut, and integral
+good-reduction constructions across C8, C10, and C11 into `SeamVolume.GeometricModules`,
+`DetectionInputs`, `DetectionSetup`, and `FullDetectionPackage`. Every detection theorem here is
+**conditional** on the supplied input structure (`FramedCapDetectionInputs` or
+`FramedCapFullDetectionPackage`):
 
 1. **Geometric cap-lift and framed-slide realization (`FramedCapRealizationData` →
    `SeamVolume.GeometricModules`)**: packages `CapLift.ofPolygonPairs` (`DetectionCapLift`),
@@ -21,26 +23,26 @@ integral good-reduction constructions across C8, C10, and C11 directly into
    `DiskCut` horizontal-cut expansions (`signed_eq_ordinary`, `chart_coefficient`, `chart_simplex`,
    `chart_through`, `SheetCuts`, `HorizontalPage` in `SeamCylinderCuts`), `CapPasting`, and
    `FinalCapMaps` (`DetectionComparison`, `Heart/FinalInputs`) to assemble
-   `SeamVolume.CylinderMarking D` and `SeamVolume.GeometricModules D`, automatically certifying:
+   `SeamVolume.CylinderMarking D` and `SeamVolume.GeometricModules D`, deducing:
    - both positive volume signs (`SeamVolume.CylinderMarking.sign`, X l.6522–6523, 8126–8127);
    - negative-sector vanishing on both modules (`SeamVolume.CylinderMarking.negative`);
    - the page cycle primitive (`SeamVolume.CylinderMarking.page_boundary`);
    - the source cap-to-slot move (`SeamVolume.CapSlotMove`);
    - all cap powers (`SeamVolume.cap_powers`, `SeamVolume.sewn_cap_powers`,
      `SeamVolume.GeometricModules.cap_powers`, and `SeamVolume.final_cap_powers_of_capMaps`).
-2. **Integral cylinder good-reduction certificate (`IntegralCylinderReduction`)**: connects
+2. **Integral cylinder good-reduction lemma (`IntegralCylinderReduction`)**: connects
    `SeamVolume.IntegralSheetData` and `SeamVolume.ClearedPair` (`SeamIntegralTransport`) to
    `SeamVolume.CylinderMarking`, proving that rational equality of the two fixed integral
-   page-cylinder stacks produces an explicit clearing integer `d > 0` such that localization away
+   page-cylinder stacks produces a clearing integer `d > 0` such that localization away
    from `d`, specialization to any ring where `d` is a unit, and reduction modulo every prime
    `p ∉ d.primeFactors` (in particular every prime `p > d`) inherit the marked sheet-volume
    identity (X l.8121–8125).
-3. **Direct `DetectionInputs` and `FullDetectionBridge` wiring (`FramedCapDetectionInputs`,
-   `FramedCapFullDetectionPackage`)**: feeds `FramedCapRealizationData` directly into
-   `DetectionInputs.c10Markings` and `FullDetectionPackage`, proving
+3. **Conditional `DetectionInputs` and `FullDetectionPackage` assembly (`FramedCapDetectionInputs`,
+   `FramedCapFullDetectionPackage`)**: feeds `FramedCapRealizationData` into
+   `DetectionInputs.c10Markings` and `FullDetectionPackage`, deriving
    `DetectionSetup.localized_pair`, `DetectionSetup.toFin_torusClass`,
-   `DetectionSetup.torus_detection`, `DetectionPageSewing.marked_pair`, and
-   `smooth_poincare_dimension_four_false` with zero `sorry`s and strictly standard Lean axioms.
+   `DetectionSetup.torus_detection`, `DetectionPageSewing.marked_pair`, and the conditional
+   negation of Mathlib's 4-dimensional smooth Poincaré statement given those input structures.
 -/
 
 noncomputable section
@@ -85,7 +87,8 @@ theorem supportedCapLift_off_capExterior (S : VacuumSewing G K pin) (j : ℕ)
       ∀ t, (supportedCapLift S j).lift.path (t, x) = S.eval.thom.zero :=
   (supportedCapLift S j).off_on_capExterior x hx
 
-/-- The negative-bank restriction of `supportedCapLift S j` reads the exterior vacuum cycle. -/
+/-- The negative-side restriction of `supportedCapLift S j` agrees with the exterior vacuum
+cycle. -/
 theorem supportedCapLift_markNeg_eq_emptyNeg (S : VacuumSewing G K pin) (j : ℕ) :
     HEq (S.eval.caps.markNeg
           (CutTangle.ofFilling (supportedCapLift S j).transverse (supportedCapLift S j).lift)
@@ -97,7 +100,8 @@ theorem supportedCapLift_markNeg_eq_emptyNeg (S : VacuumSewing G K pin) (j : ℕ
       ((S.eval.capNeg.obj S.eval.face.vacObj).cls S.eval.emptyNeg S.eval.emptyNeg_closed) :=
   (supportedCapLift S j).markNeg_eq_emptyNeg
 
-/-- The positive-bank restriction of `supportedCapLift S j` reads the positive torus cycle. -/
+/-- The positive-side restriction of `supportedCapLift S j` agrees with the positive torus
+cycle. -/
 theorem supportedCapLift_markPos_eq_torusPos (S : VacuumSewing G K pin) (j : ℕ) :
     HEq (S.eval.caps.markPos
           (CutTangle.ofFilling (supportedCapLift S j).transverse (supportedCapLift S j).lift)
@@ -137,7 +141,7 @@ cap-slide intertwining square as inputs. -/
 structure FramedCapRealizationData (D : PolygonSectorData S) where
   /-- Horizontal disk cuts at the eight cores and eleven slots (X l.6498–6507, 8096–8106). -/
   cuts : SeamVolume.SheetCuts D.toPolygonData
-  /-- Ordinary squared-trace readings on the handle faces, cable ends, and slots. -/
+  /-- Ordinary squared-trace values on the handle faces, cable ends, and slots. -/
   ordinary : SeamVolume.PolygonPlacement (cuts.sheets false)
   /-- Attachment of the horizontal cuts to the original page and its marked vacuum. -/
   page : SeamVolume.HorizontalPage cuts
@@ -146,7 +150,7 @@ structure FramedCapRealizationData (D : PolygonSectorData S) where
     SeamVolume.mulAt (M := D.toPolygonData) ordinary.inverse (cuts.sheets false).num
   /-- Framed collar transition joining cap 0 to the pushed-in exchanged A-end slot 0|3. -/
   collar : SeamVolume.CapSlide.Collar03 K
-  /-- Exterior coefficient evaluation at both ends of the framed positive-bank slide. -/
+  /-- Exterior coefficient evaluation at both ends of the framed positive-side slide. -/
   pasting : SeamVolume.CapPasting (s := cuts.sheets true) collar
   /-- Pointed left and right cap module comparisons over the final localization. -/
   caps : FinalCapMaps D.toPolygonData
@@ -333,12 +337,12 @@ theorem capMouth_off_disks (p : SeamVolume.CapSlide.Tube) :
       ⋃ j, (K.cap j).closedDisk :=
   SeamVolume.CapSlide.mouth_off_disks K R.collar.capMouth R.collar.cap_radius p
 
-/-- The pushed-in slot tube lies strictly in the positive bank of `K.cutY` (X l.8164–8171). -/
+/-- The pushed-in slot tube lies strictly on the positive side of `K.cutY` (X l.8164–8171). -/
 theorem collar_slot_pos (p : SeamVolume.CapSlide.Tube) :
     0 < K.cutY.f ((SeamVolume.CapSlide.tube R.collar.slot).val p) :=
   R.collar.slot_pos p
 
-/-- The positive-bank slide places cap 0 and the pushed-in slot 0|3 in the same jointly smooth
+/-- The positive-side slide places cap 0 and the pushed-in slot 0|3 in the same jointly smooth
 component (X l.8169–8171). -/
 theorem collar_component_toSlot :
     Quot.mk SeamVolume.CapSlide.SmoothMotion
@@ -459,7 +463,7 @@ theorem page_boundary :
     ∃ v, (D.Kf.obj D.ptf).d v = D.Kf.actL D.ptf D.ptf (D.volume D.ptf) D.kOf - D.kOf :=
   R.toCylinderMarking.page_boundary
 
-/-- Automatic source operator slide identity `CapSlotMove` from the framed positive-bank collar
+/-- Source operator slide identity `CapSlotMove` from the framed positive-side collar
 (X l.486–490, 8169–8172). -/
 theorem capSlotMove : SeamVolume.CapSlotMove R.signedSheets :=
   R.pasting.move
@@ -588,7 +592,7 @@ prime `p ∉ d.primeFactors`. -/
 structure IntegralCylinderReduction (g : SeamVolume.CylinderMarking D) where
   /-- Integral eight-core and eleven-slot sheet data on the unlocalized horizontal face. -/
   sheets : SeamVolume.IntegralSheetData
-  /-- Comparison reading integral face endomorphisms into the characteristic-zero face. -/
+  /-- Comparison map sending integral face endomorphisms into the characteristic-zero face. -/
   read : (sheets.face.Hom sheets.pt sheets.pt).H → SeamVolume.FaceEnd S
   /-- Preservation of the marked vacuum identity endomorphism. -/
   readId : read (sheets.face.cohomologyCategory.id sheets.pt) =
@@ -630,7 +634,8 @@ def numValue : (r.sheets.page.obj r.sheets.pt).H :=
 def denValue : (r.sheets.page.obj r.sheets.pt).H :=
   r.sheets.pageData.value false
 
-/-- Reading the integral sheet words recovers both unlocalized characteristic-zero face stacks. -/
+/-- Evaluating the integral sheet words recovers both unlocalized characteristic-zero face
+stacks. -/
 theorem stack_read (b : Bool) :
     r.read (r.sheets.pageData.raw b) = g.cuts.faceStack b :=
   SeamVolume.map_sheetWord r.read r.readId r.readComp r.sheets.core r.sheets.slot
@@ -768,7 +773,7 @@ theorem FramedCapRealizationData.integral_good_reduction (R : FramedCapRealizati
 
 end IntegralCylinderGoodReduction
 
-/-! ### Section 3: Direct `DetectionInputs` and `FullDetectionBridge` wiring -/
+/-! ### Section 3: `FramedCapRealizationData` in `DetectionInputs` and `FullDetectionPackage` -/
 
 section DetectionAndFullBridgeWiring
 
@@ -880,8 +885,9 @@ theorem isEmpty_diffeo : IsEmpty (inp.toSetup.sphere.X.Diffeo standardS4) :=
   inp.toSetup.isEmpty_diffeo
 
 include inp in
-/-- **Failure of the smooth 4D Poincaré conjecture** directly from `FramedCapDetectionInputs`,
-with zero `sorry`s and strictly standard Lean axioms. -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement given
+`inp : FramedCapDetectionInputs G`. Does not construct an inhabitant of
+`FramedCapDetectionInputs G`. -/
 theorem smooth_poincare_dimension_four_false :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
       ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
@@ -929,9 +935,9 @@ def FullDetectionPackage.ofFramedCapRealization
   c10TraceData := c10TraceData
   c11CubeEstimates := c11CubeEstimates
 
-/-- Full end-to-end detection package replacing `FullDetectionPackage.c10Markings` with
-`FramedCapRealizationData` and attaching an `IntegralCylinderReduction` good-reduction
-certificate (C3, C4/C8, C6, C7, C9, C10, C11). -/
+/-- Combined conditional detection input structure replacing `FullDetectionPackage.c10Markings`
+with `FramedCapRealizationData` and attaching an `IntegralCylinderReduction` good-reduction
+witness (C3, C4/C8, C6, C7, C9, C10, C11). -/
 structure FramedCapFullDetectionPackage.{u, v} where
   /-- C3: geometric split-movie or arc-disk gluing source assembling `DerivedGluingTheory ℂ`. -/
   c3 : C3GluingSource ℂ
@@ -1099,18 +1105,20 @@ theorem exists_geometric_cap_exotic_s4 :
 
 end FramedCapFullDetectionPackage
 
-/-- **Failure of the smooth 4D Poincaré conjecture from `FramedCapFullDetectionPackage`**,
-matching `ExoticS4/Main.lean`'s Mathlib target statement with zero `sorry`s and strictly standard
-Lean axioms. -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement
+(`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`), given
+`P : FramedCapFullDetectionPackage`. Does not construct an inhabitant of
+`FramedCapFullDetectionPackage`. -/
 theorem smooth_poincare_dimension_four_false_of_framedCapFullPackage
     (P : FramedCapFullDetectionPackage.{u, v}) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
       ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 :=
   smooth_poincare_dimension_four_false_of_fullPackage P.toFullDetectionPackage
 
-/-- **Failure of the smooth 4D Poincaré conjecture from `FramedCapDetectionInputs`**, matching
-`ExoticS4/Main.lean`'s Mathlib target statement with zero `sorry`s and strictly standard Lean
-axioms. -/
+/-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement
+(`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`), given
+`inp : FramedCapDetectionInputs G`. Does not construct an inhabitant of
+`FramedCapDetectionInputs G`. -/
 theorem smooth_poincare_dimension_four_false_of_framedCapInputs
     {G : DerivedGluingTheory ℂ} (inp : FramedCapDetectionInputs G) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],

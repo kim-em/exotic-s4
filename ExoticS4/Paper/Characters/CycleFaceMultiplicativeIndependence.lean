@@ -925,13 +925,14 @@ private theorem cycleFace_independence_of_three_nonsquare
   rw [hcomp, ← Polynomial.aeval_def]
   exact hp
 
-/-- **Three-test unconditional cycle-face non-square discriminants and multiplicative independence**
+/-- **Three-test cycle-face non-square discriminants and multiplicative independence**
 (blueprint I.24; paper X, lines 1552–1606).
-Using three distinct odd-degree test fields `E 0, E 1, E 2` with splitting prescriptions
-`(split, split)`, `(split, nonsplit)`, `(nonsplit, split)`, every cycle face `(μ, w⁻¹, μ * w⁻¹)`
-simultaneously has `d₁`, `d₂`, and `d₁ * d₂` non-square in the geometric function field `G`, hence
-pairwise non-square discriminant products `d a * d b` (`a ≠ b`), and consequently its three edge
-eigenvalue ratios are multiplicatively independent over `B` (and over `ZMod 41`) in
+Given `hF`, `hex`, `hgeom`, trace charts, `hEigen`, `hWord`, nonzero `squareWordDefect`, and
+nonzero `openFactor`, using three distinct odd-degree test fields `E 0, E 1, E 2` with splitting
+prescriptions `(split, split)`, `(split, nonsplit)`, `(nonsplit, split)`, every cycle face
+`(μ, w⁻¹, μ * w⁻¹)` has `d₁`, `d₂`, and `d₁ * d₂` non-square in the geometric function field `G`,
+hence pairwise non-square discriminant products `d a * d b` (`a ≠ b`), and consequently its three
+edge eigenvalue ratios are multiplicatively independent over `B` (and over `ZMod 41`) in
 `AlgebraicClosure G`. -/
 theorem exists_unconditional_cycleFace_threeTest_independence_of_nonzero_defects
     {B A G : Type} [Field B] [Finite B] [CharP B 41]
@@ -1432,12 +1433,13 @@ theorem not_isAlgebraic_rat_prod_zpow_of_mod_prime_independent
   rw [hψ_prod] at halg_prod
   exact hind rF hrF_spec e he halg_prod
 
-/-- **End-to-end characteristic-zero multiplicative independence from mod-`p` discriminants
-(paper X, lines 1589–1611, `NarrowMarking.independent` bridge).**
-If `M : Fin 3 → SL(2, R)` over a characteristic-zero domain `R ↪ K` reduces via `φ : R →+* F` to
-a field `F` of odd prime characteristic `p` where the three reduced squared traces are
-transcendental over `ZMod p` and the three reduced discriminants have pairwise non-square products
-in `F`, then the characteristic-zero eigenvalue ratios `r : Fin 3 → AlgebraicClosure K` satisfy
+/-- **Characteristic-zero multiplicative independence from mod-`p` discriminants**
+(paper X, lines 1589–1611; comparison for `NarrowMarking.independent`).
+Given `M : Fin 3 → SL(2, R)` over a characteristic-zero domain `R ↪ K` and a reduction
+`φ : R →+* F` to a field `F` of odd prime characteristic `p` where the three reduced squared
+traces are transcendental over `ZMod p` and the three reduced discriminants have pairwise
+non-square products in `F`, the characteristic-zero eigenvalue ratios
+`r : Fin 3 → AlgebraicClosure K` satisfy
 `∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ i, r i ^ e i)`. -/
 theorem not_isAlgebraic_rat_prod_zpow_of_mod_prime_nonsquare
     {R K F : Type*} [CommRing R]

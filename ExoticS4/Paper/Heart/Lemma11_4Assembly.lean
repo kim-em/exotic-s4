@@ -1,8 +1,8 @@
 /-
-Paper X, Lemma 11.4 (lines 6970–7067): end-to-end assembly of signed Euler character accounting,
-general-`r` `ThroughSurgeryCube` bottom-layer extraction, cone perverse bounds, width-strictly-
-smaller sorted filtrations, `CrossingStep` / `PlacedFiltration` wiring, and the `r = 4`
-`gammaStackCube` instantiation.
+Paper X, Lemma 11.4 (lines 6970–7067): assembly of signed Euler character accounting, general-`r`
+`ThroughSurgeryCube` bottom-layer extraction, cone perverse bounds, width-strictly-smaller sorted
+filtrations, `CrossingStep` / `PlacedFiltration` constructors, and the `r = 4` `gammaStackCube`
+instantiation.
 -/
 import ExoticS4.Paper.Heart.QuantumSorting
 import ExoticS4.Paper.Heart.ThroughStateCharacter
@@ -10,9 +10,9 @@ import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.CubeFiltration
 
 /-!
-# End-to-end assembly of Lemma X:11.4
+# Assembly of Lemma X:11.4
 
-This module wires together the components of Paper X, Lemma 11.4 (X 6970–7067):
+This module combines the components of Paper X, Lemma 11.4 (X 6970–7067):
 
 1. **Signed Euler character and multiplicity accounting** (`ExoticS4.DGCat.eulerChar`):
    * `eulerChar χ l`: for any character map `χ : ι → A` into an abelian group `A`, assigns to a
@@ -40,14 +40,15 @@ This module wires together the components of Paper X, Lemma 11.4 (X 6970–7067)
      (up to the base sign and peripheral factor `pP`), giving top-weight coefficient `±1` by
      `ThroughStateCharacter.coeff_throughChar_self`.
    * `StagedFiltration.exists_bottomQuantumLayer_of_throughSurgeryCube`,
-     `StagedFiltration.bottomLayer_top_multiplicity_one`: extracts the bottom quantum layer
-     unconditionally via `QuantumSorting.exists_minQuantumLayer`, sorts it by perverse degree,
-     and extracts top-weight multiplicity one.
+     `StagedFiltration.bottomLayer_top_multiplicity_one`: extracts the bottom quantum layer via
+     `QuantumSorting.exists_minQuantumLayer` (given `SimpleLabels`, `QuantumSemiorthogonal`, and
+     a `ThroughSurgeryCube`-staged filtration), sorts it by perverse degree, and extracts
+     top-weight multiplicity one.
 
-3. **End-to-end Lemma X:11.4 cone and filtration assembly** (`SurgeryCubeFiltration`):
-   * From a `SimpleFiltration` or `SurgeryCubeFiltration` of a stack `X` with `CohGE 0`,
+3. **Conditional Lemma X:11.4 cone and filtration assembly** (`SurgeryCubeFiltration`):
+   * Given a `SimpleFiltration` or `SurgeryCubeFiltration` of a stack `X` with `CohGE 0`,
      `QuantumSemiorthogonal`, `SimpleLabels`, and a `δ = 0`-injective socle map from a
-     degree-zero filtered source `Y` into the unconditionally extracted bottom quantum layer:
+     degree-zero filtered source `Y` into the extracted bottom quantum layer:
      - `BottomLayer.ofFiltration` + `BottomLayer.proj_injective` give `δ = 0`-injectivity of
        `D.proj`;
      - `SimpleFiltration.cone_ofElement_cohGE_of_injective` gives `CohGE 0` on the fiber `U`;
@@ -447,8 +448,9 @@ theorem count_eq_one_of_coeff_eulerChar_top [DecidableEq ι] (χ : ι → ℤ[X]
   rw [hcoeff, negOnePow_mul_self] at h
   exact Int.ofNat.inj h.symm
 
-/-- Nonvanishing of the top coefficient unconditionally witnesses the presence of `μ₀` in `l`,
-without any single-degree assumption. -/
+/-- Given `hlow` (all labels `≠ μ₀` have polynomial degree `< r`) and `hne` (the `r`-th
+coefficient of `eulerChar χ l` is nonzero), `μ₀` appears in `l` (without any single-degree
+assumption). -/
 theorem exists_mem_of_coeff_eulerChar_top_ne_zero (χ : ι → R[X]) (r : ℕ) (μ₀ : ι)
     {l : Multiset (ShiftLabel ι)}
     (hlow : ∀ t ∈ l, t.1 ≠ μ₀ → (χ t.1).natDegree < r)
@@ -634,10 +636,11 @@ section CategoricalQuantumBridge
 
 variable {k : Type} [Field k] {P : DGCat k} {L : ι → P.Obj}
 
-/-- **Unconditional bottom quantum layer extraction from a `ThroughSurgeryCube`-staged
-filtration** (X 6988–7001, 7019–7035): combines `StagedFiltration.simpleFiltration`,
-`ThroughSurgeryCube.contractibles_le`, `ThroughSurgeryCube.bottom_iff`, and
-`SimpleFiltration.exists_minQuantumLayer`. -/
+/-- **Bottom quantum layer extraction from a `ThroughSurgeryCube`-staged filtration**
+(X 6988–7001, 7019–7035): given `SimpleLabels`, `QuantumSemiorthogonal`, a `ThroughSurgeryCube`
+with complete state list, and a staged filtration with `CohGE 0` at every simple, combines
+`StagedFiltration.simpleFiltration`, `ThroughSurgeryCube.contractibles_le`,
+`ThroughSurgeryCube.bottom_iff`, and `SimpleFiltration.exists_minQuantumLayer`. -/
 theorem StagedFiltration.exists_bottomQuantumLayer_of_throughSurgeryCube
     (S : P.SimpleLabels L) (Q : P.QuantumSemiorthogonal L)
     (cube : ThroughSurgeryCube r E) (states : List (Finset E))
@@ -718,15 +721,16 @@ end CategoricalQuantumBridge
 
 end SurgeryCubeQuantumBridge
 
-/-! ### 3. End-to-end Lemma X:11.4 cone and filtration assembly -/
+/-! ### 3. Conditional Lemma X:11.4 cone and filtration assembly -/
 
 section Lemma11_4Assembly
 
 variable {k : Type} [Field k] {P : DGCat k} {ι : Type} {L : ι → P.Obj}
 
-/-- **Perverse lower bound on the cone of Lemma X:11.4** from an unconditionally extracted
-bottom quantum layer (`BottomLayer.ofFiltration` + `BottomLayer.proj_injective` +
-`SimpleFiltration.cone_ofElement_cohGE_of_injective`). -/
+/-- **Perverse lower bound on the cone of Lemma X:11.4**, given `SimpleLabels`,
+`QuantumSemiorthogonal`, `SimpleFiltration`s `FX, FY`, `CohGE 0` on `X`, and a `δ = 0`-injective
+socle map into the bottom quantum layer (`BottomLayer.ofFiltration` + `BottomLayer.proj_injective`
++ `SimpleFiltration.cone_ofElement_cohGE_of_injective`). -/
 theorem SimpleFiltration.lemma11_4_cone_cohGE (S : P.SimpleLabels L)
     (Q : P.QuantumSemiorthogonal L) {X Y : P.Obj} {T l : Multiset (ShiftLabel ι)}
     {eY eX q : ℤ} (FX : SimpleFiltration L false l eX (P.yoneda X))
@@ -742,10 +746,12 @@ theorem SimpleFiltration.lemma11_4_cone_cohGE (S : P.SimpleLabels L)
   exact SimpleFiltration.cone_ofElement_cohGE_of_injective S D.proj D.proj_closed D.proj_deg
     FY (fun x hx => (hT x hx).ge) hX (D.proj_injective S hX) μ
 
-/-- **End-to-end Lemma X:11.4 assembly from a `SimpleFiltration`**: builds the unconditional
-`BottomLayer`, proves `δ = 0`-injectivity of `D.proj`, proves `CohGE 0` on the fiber `U`,
-constructs a perverse-sorted `SimpleFiltration` of `U` whose factors lie strictly in `rest`
-with degree `≥ 0`, and computes its signed Euler character. -/
+/-- **Lemma X:11.4 assembly given a `SimpleFiltration`**: given `SimpleLabels`,
+`QuantumSemiorthogonal`, `SimpleFiltration`s `FX, FY`, `CohGE 0` on `X`, and a `δ = 0`-injective
+socle map into the bottom quantum layer, constructs `BottomLayer`, proves `δ = 0`-injectivity of
+`D.proj`, proves `CohGE 0` on the fiber `U`, constructs a perverse-sorted `SimpleFiltration` of
+`U` whose factors lie strictly in `rest` with degree `≥ 0`, and computes its signed Euler
+character. -/
 theorem SimpleFiltration.lemma11_4_assembly (S : P.SimpleLabels L)
     (Q : P.QuantumSemiorthogonal L) {X Y : P.Obj} {T rest : Multiset (ShiftLabel ι)}
     {eY eX q : ℤ} (FX : SimpleFiltration L false (T + rest) eX (P.yoneda X))
@@ -922,8 +928,8 @@ theorem bottomFactors_eq :
 def quantumLayer (Q : P.QuantumSemiorthogonal L) : P.LeftModule :=
   C.simpleFiltration.quantumLayer Q b₀
 
-/-- Unconditional `BottomLayer L Y X b₀` constructed from `C` and a `δ = 0`-injective socle map
-into `C.quantumLayer Q`. -/
+/-- `BottomLayer L Y X b₀` constructed given `C : SurgeryCubeFiltration`,
+`Q : P.QuantumSemiorthogonal L`, and a `δ = 0`-injective socle map into `C.quantumLayer Q`. -/
 def bottomLayer (Q : P.QuantumSemiorthogonal L) {Y : P.Obj}
     (socle : (P.yoneda Y).Hom (C.quantumLayer Q))
     (hsocle : ∀ μ, ∀ ξ ∈ (P.Hom Y (L μ)).Hδ 0, (socle.app (L μ)).mapH ξ = 0 → ξ = 0) :
@@ -963,7 +969,9 @@ theorem bottomLayer_eulerChar_poly
   exact eulerChar_bottomFactors_poly_of_throughSurgeryCube cube hspan C.states C.states_nodup
     C.states_complete C.fac b₀ a₀ χ C.qshift_ge hchar
 
-/-- **End-to-end Lemma X:11.4 assembly for a `SurgeryCubeFiltration`**:
+/-- **Lemma X:11.4 assembly given a `SurgeryCubeFiltration`**, `SimpleLabels`,
+`QuantumSemiorthogonal`, a degree-zero `SimpleFiltration` of `Y`, `CohGE 0` on `X`, and a
+`δ = 0`-injective socle map into `C.quantumLayer Q`:
 1. `D := C.bottomLayer Q socle hsocle` has `D.proj` injective on `δ = 0`;
 2. its fiber `U` satisfies `CohGE 0` at every simple;
 3. `U` admits a perverse-sorted `SimpleFiltration` with all factors of width `< W_top` and
@@ -1221,9 +1229,9 @@ theorem gammaStackCube_bottomLayer_eulerChar (c : ThroughStateCube L X t) (b₀ 
   rw [throughChar_four] at h1
   exact ⟨h1, h2, h3⟩
 
-/-- **Unconditional `BottomLayer` for `ThroughStateCube`** (`r = 4`): builds the
-`CrossingStep.bottom` field directly from `ThroughStateCube`, `QuantumSemiorthogonal`, and a
-`δ = 0`-injective socle map into the extracted bottom quantum layer. -/
+/-- **`BottomLayer` for `ThroughStateCube`** (`r = 4`): builds the `CrossingStep.bottom` field
+given `c : ThroughStateCube L X t`, `Q : P.QuantumSemiorthogonal L`, lower quantum-shift bound
+`hq`, and a `δ = 0`-injective socle map into the extracted bottom quantum layer. -/
 def ThroughStateCube.bottomLayer (c : ThroughStateCube L X t) (Q : P.QuantumSemiorthogonal L)
     {Y : P.Obj} (b₀ : ℤ)
     (hq : ∀ v ∈ List.range 256, ∀ x ∈ c.fac v,
