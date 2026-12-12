@@ -18,6 +18,7 @@ are added here.
 | OBS.sign3 | Common marked seam volume on polygon scalars and the page vacuum, and cap insertion transport | computed relative sign +1 on the marked chart and proved both dg actions from local sheet placements. Cap powers follow from the framed source slide and marked comparisons, still open. The two mixed letters die over the common Laurent pigment base (obs-sign3). [Common volume and cap](blueprint/sign-conventions.md#where-a-sign-can-annihilate-the-detector) |
 | DET.assembly | C6–C11 marked inputs to detection after OBS.sign4 | partial (det3; #1382 supersedes #1123; named C6–C11 assembly proved, unconditional Main preserved; joint input existence and numeric good prime open) |
 | OBS.sign4 | Framed cap slide at 0∣3, geometric cylinder markings and integral transport | proved the smooth slide from a marked C6 collar, both positive actions from horizontal disk readings, good reduction of the two fixed page classes, and the sewn cap powers. The collar overlap, ordinary readings and pointed comparisons remain geometric inputs. [Assembly](ExoticS4/Paper/GeometricDetectionModules.lean) |
+| S4-referee-readings | Nine independent referee assessments of the detection argument and their qualifications | done (w-ledger-readings; documentation only); 45 existing issue rows supplemented, 10 qualifications added; [referee assessments](blueprint/spikes/S4-referee-readings.md) |
 
 ## 0. How the skeleton is organized
 
