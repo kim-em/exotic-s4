@@ -7,6 +7,9 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 Use coordinate order `(x,y,h)` and place the ordered normal pair before the
 oriented tangent in the ambient determinant (X, lines 947–961 and 1034–1039).
+Given the displayed tangent vectors, these are algebraic identities for arbitrary
+vectors. The functions give coordinates modulo the tangent line; they do not assert
+orthogonal projection or identify a geometric tubular neighborhood.
 -/
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat
@@ -20,16 +23,16 @@ coordinates `(x,y,h)` (X, lines 947–961 and 1034–1039). -/
 def survivingStrandNormal (dx dy : ℝ) (u : Fin 3 → ℝ) : Fin 2 → ℝ :=
   ![u 0 - dx * u 2, u 1 - dy * u 2]
 
-/-- Factoring out the crossing-circle tangent speed gives the determinant of the
-two ordered normal projections (X, lines 947–961). -/
+/-- Given two vectors and tangent coefficient `t`, the ambient determinant factors
+through the crossing-circle normal coordinates (X, lines 947–961). -/
 theorem crossingCircleNormal_det (u v : Fin 3 → ℝ) (t : ℝ) :
     (Matrix.of ![u, v, t • ![0, 1, 0]]).transpose.det =
       t * (Matrix.of ![crossingCircleNormal u, crossingCircleNormal v]).transpose.det := by
   simp [Matrix.det_fin_three, Matrix.det_fin_two, crossingCircleNormal, smul_eq_mul]
   ring
 
-/-- Factoring out the surviving-strand tangent speed gives the determinant of the
-two ordered normal projections (X, lines 947–961 and 1034–1039). -/
+/-- Given tangent slopes, two vectors and tangent coefficient `t`, the ambient determinant
+factors through the surviving-strand normal coordinates (X, lines 947–961 and 1034–1039). -/
 theorem survivingStrandNormal_det (dx dy : ℝ) (u v : Fin 3 → ℝ) (t : ℝ) :
     (Matrix.of ![u, v, t • ![dx, dy, 1]]).transpose.det =
       t * (Matrix.of ![survivingStrandNormal dx dy u,
@@ -37,7 +40,8 @@ theorem survivingStrandNormal_det (dx dy : ℝ) (u v : Fin 3 → ℝ) (t : ℝ) 
   simp [Matrix.det_fin_three, Matrix.det_fin_two, survivingStrandNormal, smul_eq_mul]
   ring
 
-/-- A positive crossing-circle tangent speed preserves the determinant sign
+/-- Given positive crossing-circle tangent coefficient `t`, the normal-coordinate
+determinant has the same sign as the ambient determinant
 (X, lines 947–961). -/
 theorem crossingCircleNormal_det_sign (u v : Fin 3 → ℝ) {t : ℝ} (ht : 0 < t) :
     SignType.sign (Matrix.of ![u, v, t • ![0, 1, 0]]).transpose.det =
@@ -45,7 +49,8 @@ theorem crossingCircleNormal_det_sign (u v : Fin 3 → ℝ) {t : ℝ} (ht : 0 < 
         (Matrix.of ![crossingCircleNormal u, crossingCircleNormal v]).transpose.det := by
   rw [crossingCircleNormal_det, sign_mul, sign_pos ht, one_mul]
 
-/-- A positive surviving-strand tangent speed preserves the determinant sign
+/-- Given positive surviving-strand tangent coefficient `t`, the normal-coordinate
+determinant has the same sign as the ambient determinant
 (X, lines 947–961 and 1034–1039). -/
 theorem survivingStrandNormal_det_sign (dx dy : ℝ) (u v : Fin 3 → ℝ) {t : ℝ} (ht : 0 < t) :
     SignType.sign (Matrix.of ![u, v, t • ![dx, dy, 1]]).transpose.det =
