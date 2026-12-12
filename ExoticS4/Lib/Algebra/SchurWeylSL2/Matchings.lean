@@ -5,6 +5,7 @@ bending isomorphism, Temperley–Lieb Schur–Weyl duality, and Kauffman loop-co
 -/
 module
 
+public import ExoticS4.Lib.Interfaces.Gl2Disk
 public import ExoticS4.Lib.Algebra.ClebschGordanSL2
 public import ExoticS4.Lib.Algebra.TemperleyLiebAction
 public import Mathlib.Data.Fintype.Quotient
@@ -117,22 +118,41 @@ end Compatibility
 
 section NoncrossingMatchings
 
-/-- A noncrossing perfect matching on `Fin (2 * m)`, represented as a fixed-point-free involution
-`partner` with no crossing arcs `a < b < partner a < partner b` or
-`partner b < a < b < partner a`. -/
-@[ext]
-structure NoncrossingMatching (m : ℕ) where
-  /-- The partner involution sending each vertex to its matched partner. -/
-  partner : Fin (2 * m) → Fin (2 * m)
-  /-- `partner` is an involution. -/
-  involutive : Function.Involutive partner
-  /-- `partner` has no fixed points. -/
-  no_fixed : ∀ i, partner i ≠ i
-  /-- Noncrossing condition: any vertex strictly inside an arc `(a, partner a)` has its partner
-  strictly inside `(a, partner a)`. -/
-  noncrossing : ∀ a b, a < b → b < partner a → a < partner b ∧ partner b < partner a
+/-- The disk's crossingless matchings, reused for the invariant tensors
+(F l.1201–1206, X l.1761–1768). -/
+abbrev NoncrossingMatching (m : ℕ) := ExoticS4.Matching m
 
 namespace NoncrossingMatching
+
+abbrev partner {m : ℕ} (M : NoncrossingMatching m) : Fin (2 * m) → Fin (2 * m) := M.σ
+
+theorem involutive {m : ℕ} (M : NoncrossingMatching m) : Function.Involutive M.partner := M.invol
+
+theorem no_fixed {m : ℕ} (M : NoncrossingMatching m) (i : Fin (2 * m)) :
+    M.partner i ≠ i := M.noFix i
+
+@[ext] theorem ext {m : ℕ} {M N : NoncrossingMatching m}
+    (h : M.partner = N.partner) : M = N := by
+  cases M
+  cases N
+  congr 1
+  exact Equiv.ext (congrFun h)
+
+abbrev ofPartner {m : ℕ} (p : Fin (2 * m) → Fin (2 * m))
+    (hi : ∀ i, p (p i) = i) (hn : ∀ i, p i ≠ i)
+    (hc : ∀ a b, a < b → b < p a → a < p b ∧ p b < p a) : NoncrossingMatching m :=
+  ⟨Function.Involutive.toPerm p hi, hi, hn, hc⟩
+
+@[simp] theorem partner_ofPartner {m : ℕ} (p : Fin (2 * m) → Fin (2 * m))
+    (hi : ∀ i, p (p i) = i) (hn : ∀ i, p i ≠ i)
+    (hc : ∀ a b, a < b → b < p a → a < p b ∧ p b < p a) :
+    (ofPartner p hi hn hc).partner = p := rfl
+
+/-- Given an arc and an endpoint inside it, the paired endpoint is also inside
+(F l.1201–1206). -/
+theorem partner_noncrossing {m : ℕ} (M : NoncrossingMatching m)
+    (a b : Fin (2 * m)) (hab : a < b) (hba : b < M.partner a) :
+    a < M.partner b ∧ M.partner b < M.partner a := M.noncrossing a b hab hba
 
 @[simp]
 theorem partner_partner {m : ℕ} (M : NoncrossingMatching m) (i : Fin (2 * m)) :
@@ -165,9 +185,9 @@ def toSubtype (m : ℕ) :
       {f : Fin (2 * m) → Fin (2 * m) //
         Function.Involutive f ∧ (∀ i, f i ≠ i) ∧
         (∀ a b, a < b → b < f a → a < f b ∧ f b < f a)} where
-  toFun M := ⟨M.partner, M.involutive, M.no_fixed, M.noncrossing⟩
-  invFun f := ⟨f.val, f.property.1, f.property.2.1, f.property.2.2⟩
-  left_inv _ := rfl
+  toFun M := ⟨M.partner, M.involutive, M.no_fixed, M.partner_noncrossing⟩
+  invFun f := ofPartner f.val f.property.1 f.property.2.1 f.property.2.2
+  left_inv _ := ext rfl
   right_inv _ := rfl
 
 instance instFintype (m : ℕ) : Fintype (NoncrossingMatching m) := by
@@ -175,14 +195,19 @@ instance instFintype (m : ℕ) : Fintype (NoncrossingMatching m) := by
   exact Fintype.ofEquiv _ (toSubtype m).symm
 
 /-- The canonical nested ("rainbow" / identity tangle) matching pairing `i` with `2 * m - 1 - i`. -/
-def idMatching (m : ℕ) : NoncrossingMatching m where
-  partner i := ⟨2 * m - 1 - i.val, by omega⟩
-  involutive i := by ext; dsimp; omega
-  no_fixed i h := by have := congrArg Fin.val h; dsimp at this; omega
-  noncrossing a b hab hba := by
-    have h1 : a.val < b.val := hab
-    have h2 : b.val < 2 * m - 1 - a.val := hba
-    exact ⟨Fin.mk_lt_mk.mpr (by omega), Fin.mk_lt_mk.mpr (by omega)⟩
+def idMatching (m : ℕ) : NoncrossingMatching m :=
+  ofPartner
+    (fun i => ⟨2 * m - 1 - i.val, by omega⟩
+    )
+    (fun i => by ext; dsimp; omega
+    )
+    (fun i h => by have := congrArg Fin.val h; dsimp at this; omega
+    )
+    (fun a b hab hba => by
+      have h1 : a.val < b.val := hab
+      have h2 : b.val < 2 * m - 1 - a.val := hba
+      exact ⟨Fin.mk_lt_mk.mpr (by omega), Fin.mk_lt_mk.mpr (by omega)⟩
+    )
 
 instance instNonempty (m : ℕ) : Nonempty (NoncrossingMatching m) := ⟨idMatching m⟩
 
@@ -242,7 +267,7 @@ theorem partner_parity {m : ℕ} (M : NoncrossingMatching m) (i : Fin (2 * m)) :
       (fun x _ => M.no_fixed x)
     intro x hx
     simp only [S, mem_filter, mem_univ, true_and] at hx ⊢
-    exact M.noncrossing a x hx.1 hx.2
+    exact M.partner_noncrossing a x hx.1 hx.2
   have hcard : S.card = (M.partner a).val - a.val - 1 := by
     have hbij : S.card = (Finset.Ioo a.val (M.partner a).val).card := by
       refine Finset.card_bij (fun x _ => x.val) ?_ ?_ ?_
@@ -333,61 +358,66 @@ theorem partner_zero_val {m : ℕ} (M : NoncrossingMatching (m + 1)) :
 
 /-- Left sub-matching inside `(0, M.partner 0)`. -/
 def leftSub {m : ℕ} (M : NoncrossingMatching (m + 1)) :
-    NoncrossingMatching (M.zeroPartnerHalf).val where
-  partner x :=
-    have hp := M.partner_zero_val
-    have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
-      Fin.lt_def.mpr (by simp)
-    have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hnc := M.noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2
-    ⟨(M.partner ⟨x.val + 1, by omega⟩).val - 1, by
-      have hlt : (M.partner ⟨x.val + 1, by omega⟩).val < (M.partner 0).val := hnc.2
-      omega⟩
-  involutive x := by
-    have hp := M.partner_zero_val
-    have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
-      Fin.lt_def.mpr (by simp)
-    have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hnc := M.noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2
-    have hpos : 0 < (M.partner ⟨x.val + 1, by omega⟩).val := hnc.1
-    have heq : (⟨(M.partner ⟨x.val + 1, by omega⟩).val - 1 + 1, by omega⟩ : Fin (2 * (m + 1))) =
-        M.partner ⟨x.val + 1, by omega⟩ := Fin.ext (by dsimp; omega)
-    ext
-    dsimp only
-    rw [heq, M.partner_partner]
-    rfl
-  no_fixed x h := by
-    have hp := M.partner_zero_val
-    have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
-      Fin.lt_def.mpr (by simp)
-    have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpos : 0 < (M.partner ⟨x.val + 1, by omega⟩).val :=
-      (M.noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2).1
-    have hv : (M.partner ⟨x.val + 1, by omega⟩).val - 1 = x.val := congrArg Fin.val h
-    exact M.no_fixed ⟨x.val + 1, by omega⟩ (Fin.ext (by dsimp; omega))
-  noncrossing a b hab hba := by
-    have hp := M.partner_zero_val
-    have ha1 : (0 : Fin (2 * (m + 1))) < ⟨a.val + 1, by omega⟩ :=
-      Fin.lt_def.mpr (by simp)
-    have ha2 : (⟨a.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpa_pos : 0 < (M.partner ⟨a.val + 1, by omega⟩).val :=
-      (M.noncrossing 0 ⟨a.val + 1, by omega⟩ ha1 ha2).1
-    have hb1 : (0 : Fin (2 * (m + 1))) < ⟨b.val + 1, by omega⟩ :=
-      Fin.lt_def.mpr (by simp)
-    have hb2 : (⟨b.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpb_pos : 0 < (M.partner ⟨b.val + 1, by omega⟩).val :=
-      (M.noncrossing 0 ⟨b.val + 1, by omega⟩ hb1 hb2).1
-    have hba' : b.val < (M.partner ⟨a.val + 1, by omega⟩).val - 1 := hba
-    have hnc := M.noncrossing ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
-      (Fin.lt_def.mpr (by dsimp; omega)) (Fin.lt_def.mpr (by dsimp; omega))
-    have h1 : a.val + 1 < (M.partner ⟨b.val + 1, by omega⟩).val := hnc.1
-    have h2 : (M.partner ⟨b.val + 1, by omega⟩).val < (M.partner ⟨a.val + 1, by omega⟩).val := hnc.2
-    exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+    NoncrossingMatching (M.zeroPartnerHalf).val :=
+  ofPartner
+    (fun x =>
+      have hp := M.partner_zero_val
+      have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
+        Fin.lt_def.mpr (by simp)
+      have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hnc := M.partner_noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2
+      ⟨(M.partner ⟨x.val + 1, by omega⟩).val - 1, by
+        have hlt : (M.partner ⟨x.val + 1, by omega⟩).val < (M.partner 0).val := hnc.2
+        omega⟩
+    )
+    (fun x => by
+      have hp := M.partner_zero_val
+      have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
+        Fin.lt_def.mpr (by simp)
+      have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hnc := M.partner_noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2
+      have hpos : 0 < (M.partner ⟨x.val + 1, by omega⟩).val := hnc.1
+      have heq : (⟨(M.partner ⟨x.val + 1, by omega⟩).val - 1 + 1, by omega⟩ : Fin (2 * (m + 1))) =
+          M.partner ⟨x.val + 1, by omega⟩ := Fin.ext (by dsimp; omega)
+      ext
+      dsimp only
+      rw [heq, M.partner_partner]
+      rfl
+    )
+    (fun x h => by
+      have hp := M.partner_zero_val
+      have hx1 : (0 : Fin (2 * (m + 1))) < ⟨x.val + 1, by omega⟩ :=
+        Fin.lt_def.mpr (by simp)
+      have hx2 : (⟨x.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpos : 0 < (M.partner ⟨x.val + 1, by omega⟩).val :=
+        (M.partner_noncrossing 0 ⟨x.val + 1, by omega⟩ hx1 hx2).1
+      have hv : (M.partner ⟨x.val + 1, by omega⟩).val - 1 = x.val := congrArg Fin.val h
+      exact M.no_fixed ⟨x.val + 1, by omega⟩ (Fin.ext (by dsimp; omega))
+    )
+    (fun a b hab hba => by
+      have hp := M.partner_zero_val
+      have ha1 : (0 : Fin (2 * (m + 1))) < ⟨a.val + 1, by omega⟩ :=
+        Fin.lt_def.mpr (by simp)
+      have ha2 : (⟨a.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpa_pos : 0 < (M.partner ⟨a.val + 1, by omega⟩).val :=
+        (M.partner_noncrossing 0 ⟨a.val + 1, by omega⟩ ha1 ha2).1
+      have hb1 : (0 : Fin (2 * (m + 1))) < ⟨b.val + 1, by omega⟩ :=
+        Fin.lt_def.mpr (by simp)
+      have hb2 : (⟨b.val + 1, by omega⟩ : Fin (2 * (m + 1))) < M.partner 0 :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpb_pos : 0 < (M.partner ⟨b.val + 1, by omega⟩).val :=
+        (M.partner_noncrossing 0 ⟨b.val + 1, by omega⟩ hb1 hb2).1
+      have hba' : b.val < (M.partner ⟨a.val + 1, by omega⟩).val - 1 := hba
+      have hnc := M.partner_noncrossing ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
+        (Fin.lt_def.mpr (by dsimp; omega)) (Fin.lt_def.mpr (by dsimp; omega))
+      have h1 : a.val + 1 < (M.partner ⟨b.val + 1, by omega⟩).val := hnc.1
+      have h2 : (M.partner ⟨b.val + 1, by omega⟩).val < (M.partner ⟨a.val + 1, by omega⟩).val := hnc.2
+      exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+    )
 
 /-- Helper: vertices strictly above `M.partner 0` have partners strictly above `M.partner 0`. -/
 theorem partner_gt_partner_zero {m : ℕ} (M : NoncrossingMatching (m + 1))
@@ -398,7 +428,7 @@ theorem partner_gt_partner_zero {m : ℕ} (M : NoncrossingMatching (m + 1))
       exact absurd this (ne_of_gt hy)
     · have h0lt : (0 : Fin (2 * (m + 1))) < M.partner y :=
         Fin.pos_of_ne_zero h0
-      have hnc := M.noncrossing 0 (M.partner y) h0lt hlt
+      have hnc := M.partner_noncrossing 0 (M.partner y) h0lt hlt
       rw [M.partner_partner] at hnc
       exact absurd hnc.2 (not_lt.mpr (le_of_lt hy))
   · have : y = 0 := by rw [← M.partner_partner y, heq, M.partner_partner]
@@ -409,175 +439,185 @@ theorem partner_gt_partner_zero {m : ℕ} (M : NoncrossingMatching (m + 1))
 
 /-- Right sub-matching above `M.partner 0`. -/
 def rightSub {m : ℕ} (M : NoncrossingMatching (m + 1)) :
-    NoncrossingMatching (m - (M.zeroPartnerHalf).val) where
-  partner y :=
-    have hp := M.partner_zero_val
-    have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpy : (M.partner 0).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
-      M.partner_gt_partner_zero hy
-    ⟨(M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
-      (2 * (M.zeroPartnerHalf).val + 2), by omega⟩
-  involutive y := by
-    have hp := M.partner_zero_val
-    have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpy : (M.partner 0).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
-      M.partner_gt_partner_zero hy
-    have heq : (⟨2 * (M.zeroPartnerHalf).val + 2 +
-        ((M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
-          (2 * (M.zeroPartnerHalf).val + 2)), by omega⟩ : Fin (2 * (m + 1))) =
-        M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
-      Fin.ext (by dsimp; omega)
-    ext
-    dsimp only
-    rw [heq, M.partner_partner]
-    dsimp
-    omega
-  no_fixed y h := by
-    have hp := M.partner_zero_val
-    have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpy : (M.partner 0).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
-      M.partner_gt_partner_zero hy
-    have hv : (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
-        (2 * (M.zeroPartnerHalf).val + 2) = y.val := congrArg Fin.val h
-    exact M.no_fixed ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩
-      (Fin.ext (by dsimp; omega))
-  noncrossing a b hab hba := by
-    have hp := M.partner_zero_val
-    have ha : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩ :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hb : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩ :=
-      Fin.lt_def.mpr (by dsimp; omega)
-    have hpa : (M.partner 0).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val :=
-      M.partner_gt_partner_zero ha
-    have hpb : (M.partner 0).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val :=
-      M.partner_gt_partner_zero hb
-    have hba' : b.val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val -
-          (2 * (M.zeroPartnerHalf).val + 2) := hba
-    have hnc := M.noncrossing
-      ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩
-      ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩
-      (Fin.lt_def.mpr (by dsimp; omega))
-      (Fin.lt_def.mpr (by dsimp; omega))
-    have h1 : 2 * (M.zeroPartnerHalf).val + 2 + a.val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val := hnc.1
-    have h2 : (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val <
-        (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val := hnc.2
-    exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+    NoncrossingMatching (m - (M.zeroPartnerHalf).val) :=
+  ofPartner
+    (fun y =>
+      have hp := M.partner_zero_val
+      have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpy : (M.partner 0).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
+        M.partner_gt_partner_zero hy
+      ⟨(M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
+        (2 * (M.zeroPartnerHalf).val + 2), by omega⟩
+    )
+    (fun y => by
+      have hp := M.partner_zero_val
+      have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpy : (M.partner 0).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
+        M.partner_gt_partner_zero hy
+      have heq : (⟨2 * (M.zeroPartnerHalf).val + 2 +
+          ((M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
+            (2 * (M.zeroPartnerHalf).val + 2)), by omega⟩ : Fin (2 * (m + 1))) =
+          M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
+        Fin.ext (by dsimp; omega)
+      ext
+      dsimp only
+      rw [heq, M.partner_partner]
+      dsimp
+      omega
+    )
+    (fun y h => by
+      have hp := M.partner_zero_val
+      have hy : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩ :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpy : (M.partner 0).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val :=
+        M.partner_gt_partner_zero hy
+      have hv : (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩).val -
+          (2 * (M.zeroPartnerHalf).val + 2) = y.val := congrArg Fin.val h
+      exact M.no_fixed ⟨2 * (M.zeroPartnerHalf).val + 2 + y.val, by omega⟩
+        (Fin.ext (by dsimp; omega))
+    )
+    (fun a b hab hba => by
+      have hp := M.partner_zero_val
+      have ha : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩ :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hb : M.partner 0 < ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩ :=
+        Fin.lt_def.mpr (by dsimp; omega)
+      have hpa : (M.partner 0).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val :=
+        M.partner_gt_partner_zero ha
+      have hpb : (M.partner 0).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val :=
+        M.partner_gt_partner_zero hb
+      have hba' : b.val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val -
+            (2 * (M.zeroPartnerHalf).val + 2) := hba
+      have hnc := M.partner_noncrossing
+        ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩
+        ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩
+        (Fin.lt_def.mpr (by dsimp; omega))
+        (Fin.lt_def.mpr (by dsimp; omega))
+      have h1 : 2 * (M.zeroPartnerHalf).val + 2 + a.val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val := hnc.1
+      have h2 : (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + b.val, by omega⟩).val <
+          (M.partner ⟨2 * (M.zeroPartnerHalf).val + 2 + a.val, by omega⟩).val := hnc.2
+      exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+    )
 
 /-- Assemble a `NoncrossingMatching (m + 1)` from `i : Fin (m + 1)`, a matching on `i` pairs
 nested under `(0, 2i + 1)`, and a matching on `m - i` pairs to the right of `2i + 1`. -/
 def glue {m : ℕ} (i : Fin (m + 1)) (M₁ : NoncrossingMatching i.val)
-    (M₂ : NoncrossingMatching (m - i.val)) : NoncrossingMatching (m + 1) where
-  partner x :=
-    if h0 : x.val = 0 then ⟨2 * i.val + 1, by omega⟩
-    else if h1 : x.val < 2 * i.val + 1 then
-      ⟨(M₁.partner ⟨x.val - 1, by omega⟩).val + 1, by omega⟩
-    else if h2 : x.val = 2 * i.val + 1 then 0
-    else
-      ⟨2 * i.val + 2 + (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val, by omega⟩
-  involutive x := by
-    by_cases h0 : x.val = 0
-    · simp only [h0, ↓reduceDIte]
-      have hne0 : 2 * i.val + 1 ≠ 0 := by omega
-      have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
-      simp only [hne0, hnlt, ↓reduceDIte]
-      exact Fin.ext h0.symm
-    · by_cases h1 : x.val < 2 * i.val + 1
-      · simp only [h0, h1, ↓reduceDIte]
-        have hp_lt := (M₁.partner ⟨x.val - 1, by omega⟩).isLt
-        have hne0 : (M₁.partner ⟨x.val - 1, by omega⟩).val + 1 ≠ 0 := by omega
-        have hlt1 : (M₁.partner ⟨x.val - 1, by omega⟩).val + 1 < 2 * i.val + 1 := by omega
-        simp only [hne0, hlt1, ↓reduceDIte]
-        have heq : (⟨(M₁.partner ⟨x.val - 1, by omega⟩).val + 1 - 1, by omega⟩ : Fin (2 * i.val)) =
-            M₁.partner ⟨x.val - 1, by omega⟩ := Fin.ext (by dsimp)
-        ext; dsimp only; rw [heq, M₁.partner_partner]; dsimp; omega
-      · by_cases h2 : x.val = 2 * i.val + 1
-        · simp only [h2, ↓reduceDIte]
-          have hne0 : 2 * i.val + 1 ≠ 0 := by omega
-          have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
-          simp only [hne0, hnlt, ↓reduceDIte]
-          ext; simp [h2]
-        · simp only [h0, h1, h2, ↓reduceDIte]
-          have hne0 : 2 * i.val + 2 +
-              (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val ≠ 0 := by omega
-          have hnlt : ¬ (2 * i.val + 2 +
-              (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val < 2 * i.val + 1) := by omega
-          have hne2 : 2 * i.val + 2 +
-              (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val ≠ 2 * i.val + 1 := by omega
-          simp only [hne0, hnlt, hne2, ↓reduceDIte]
-          have heq : (⟨2 * i.val + 2 +
-              (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val - (2 * i.val + 2), by omega⟩ :
-              Fin (2 * (m - i.val))) = M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩ :=
-            Fin.ext (by dsimp; omega)
-          ext; dsimp only; rw [heq, M₂.partner_partner]; dsimp; omega
-  no_fixed x h := by
-    have hv := congrArg Fin.val h
-    by_cases h0 : x.val = 0
-    · simp only [h0, ↓reduceDIte] at hv; omega
-    · by_cases h1 : x.val < 2 * i.val + 1
-      · simp only [h0, h1, ↓reduceDIte] at hv
-        exact M₁.no_fixed ⟨x.val - 1, by omega⟩ (Fin.ext (by dsimp; omega))
-      · by_cases h2 : x.val = 2 * i.val + 1
-        · simp only [h2, ↓reduceDIte] at hv
-          have hne0 : 2 * i.val + 1 ≠ 0 := by omega
-          have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
-          simp only [hne0, hnlt, ↓reduceDIte, Fin.val_zero] at hv
-          omega
-        · simp only [h0, h1, h2, ↓reduceDIte] at hv
-          exact M₂.no_fixed ⟨x.val - (2 * i.val + 2), by omega⟩ (Fin.ext (by dsimp; omega))
-  noncrossing a b hab hba := by
-    have hab' : a.val < b.val := hab
-    by_cases ha0 : a.val = 0
-    · simp only [ha0, ↓reduceDIte] at hba ⊢
-      have hba' : b.val < 2 * i.val + 1 := hba
-      have hb0 : b.val ≠ 0 := by omega
-      simp only [hb0, hba', ↓reduceDIte]
-      have hplt := (M₁.partner ⟨b.val - 1, by omega⟩).isLt
-      exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
-    · by_cases ha1 : a.val < 2 * i.val + 1
-      · simp only [ha0, ha1, ↓reduceDIte] at hba ⊢
-        have hpa_lt := (M₁.partner ⟨a.val - 1, by omega⟩).isLt
-        have hba' : b.val < (M₁.partner ⟨a.val - 1, by omega⟩).val + 1 := hba
+    (M₂ : NoncrossingMatching (m - i.val)) : NoncrossingMatching (m + 1) :=
+  ofPartner
+    (fun x =>
+      if h0 : x.val = 0 then ⟨2 * i.val + 1, by omega⟩
+      else if h1 : x.val < 2 * i.val + 1 then
+        ⟨(M₁.partner ⟨x.val - 1, by omega⟩).val + 1, by omega⟩
+      else if h2 : x.val = 2 * i.val + 1 then 0
+      else
+        ⟨2 * i.val + 2 + (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val, by omega⟩
+    )
+    (fun x => by
+      by_cases h0 : x.val = 0
+      · simp only [h0, ↓reduceDIte]
+        have hne0 : 2 * i.val + 1 ≠ 0 := by omega
+        have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
+        simp only [hne0, hnlt, ↓reduceDIte]
+        exact Fin.ext h0.symm
+      · by_cases h1 : x.val < 2 * i.val + 1
+        · simp only [h0, h1, ↓reduceDIte]
+          have hp_lt := (M₁.partner ⟨x.val - 1, by omega⟩).isLt
+          have hne0 : (M₁.partner ⟨x.val - 1, by omega⟩).val + 1 ≠ 0 := by omega
+          have hlt1 : (M₁.partner ⟨x.val - 1, by omega⟩).val + 1 < 2 * i.val + 1 := by omega
+          simp only [hne0, hlt1, ↓reduceDIte]
+          have heq : (⟨(M₁.partner ⟨x.val - 1, by omega⟩).val + 1 - 1, by omega⟩ : Fin (2 * i.val)) =
+              M₁.partner ⟨x.val - 1, by omega⟩ := Fin.ext (by dsimp)
+          ext; dsimp only; rw [heq, M₁.partner_partner]; dsimp; omega
+        · by_cases h2 : x.val = 2 * i.val + 1
+          · simp only [h2, ↓reduceDIte]
+            have hne0 : 2 * i.val + 1 ≠ 0 := by omega
+            have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
+            simp only [hne0, hnlt, ↓reduceDIte]
+            ext; simp [h2]
+          · simp only [h0, h1, h2, ↓reduceDIte]
+            have hne0 : 2 * i.val + 2 +
+                (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val ≠ 0 := by omega
+            have hnlt : ¬ (2 * i.val + 2 +
+                (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val < 2 * i.val + 1) := by omega
+            have hne2 : 2 * i.val + 2 +
+                (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val ≠ 2 * i.val + 1 := by omega
+            simp only [hne0, hnlt, hne2, ↓reduceDIte]
+            have heq : (⟨2 * i.val + 2 +
+                (M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩).val - (2 * i.val + 2), by omega⟩ :
+                Fin (2 * (m - i.val))) = M₂.partner ⟨x.val - (2 * i.val + 2), by omega⟩ :=
+              Fin.ext (by dsimp; omega)
+            ext; dsimp only; rw [heq, M₂.partner_partner]; dsimp; omega
+    )
+    (fun x h => by
+      have hv := congrArg Fin.val h
+      by_cases h0 : x.val = 0
+      · simp only [h0, ↓reduceDIte] at hv; omega
+      · by_cases h1 : x.val < 2 * i.val + 1
+        · simp only [h0, h1, ↓reduceDIte] at hv
+          exact M₁.no_fixed ⟨x.val - 1, by omega⟩ (Fin.ext (by dsimp; omega))
+        · by_cases h2 : x.val = 2 * i.val + 1
+          · simp only [h2, ↓reduceDIte] at hv
+            have hne0 : 2 * i.val + 1 ≠ 0 := by omega
+            have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
+            simp only [hne0, hnlt, ↓reduceDIte, Fin.val_zero] at hv
+            omega
+          · simp only [h0, h1, h2, ↓reduceDIte] at hv
+            exact M₂.no_fixed ⟨x.val - (2 * i.val + 2), by omega⟩ (Fin.ext (by dsimp; omega))
+    )
+    (fun a b hab hba => by
+      have hab' : a.val < b.val := hab
+      by_cases ha0 : a.val = 0
+      · simp only [ha0, ↓reduceDIte] at hba ⊢
+        have hba' : b.val < 2 * i.val + 1 := hba
         have hb0 : b.val ≠ 0 := by omega
-        have hb1 : b.val < 2 * i.val + 1 := by omega
-        simp only [hb0, hb1, ↓reduceDIte]
-        have hnc := M₁.noncrossing ⟨a.val - 1, by omega⟩ ⟨b.val - 1, by omega⟩
-          (Fin.lt_def.mpr (by dsimp; omega)) (Fin.lt_def.mpr (by dsimp; omega))
-        have h1 : a.val - 1 < (M₁.partner ⟨b.val - 1, by omega⟩).val := hnc.1
-        have h2 : (M₁.partner ⟨b.val - 1, by omega⟩).val <
-            (M₁.partner ⟨a.val - 1, by omega⟩).val := hnc.2
+        simp only [hb0, hba', ↓reduceDIte]
+        have hplt := (M₁.partner ⟨b.val - 1, by omega⟩).isLt
         exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
-      · by_cases ha2 : a.val = 2 * i.val + 1
-        · simp only [ha2, ↓reduceDIte] at hba
-          have hne0 : 2 * i.val + 1 ≠ 0 := by omega
-          have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
-          simp only [hne0, hnlt, ↓reduceDIte] at hba
-          simp at hba
-        · simp only [ha0, ha1, ha2, ↓reduceDIte] at hba ⊢
-          have hba' : b.val < 2 * i.val + 2 +
-              (M₂.partner ⟨a.val - (2 * i.val + 2), by omega⟩).val := hba
+      · by_cases ha1 : a.val < 2 * i.val + 1
+        · simp only [ha0, ha1, ↓reduceDIte] at hba ⊢
+          have hpa_lt := (M₁.partner ⟨a.val - 1, by omega⟩).isLt
+          have hba' : b.val < (M₁.partner ⟨a.val - 1, by omega⟩).val + 1 := hba
           have hb0 : b.val ≠ 0 := by omega
-          have hb1 : ¬ (b.val < 2 * i.val + 1) := by omega
-          have hb2 : b.val ≠ 2 * i.val + 1 := by omega
-          simp only [hb0, hb1, hb2, ↓reduceDIte]
-          have hnc := M₂.noncrossing
-            ⟨a.val - (2 * i.val + 2), by omega⟩
-            ⟨b.val - (2 * i.val + 2), by omega⟩
+          have hb1 : b.val < 2 * i.val + 1 := by omega
+          simp only [hb0, hb1, ↓reduceDIte]
+          have hnc := M₁.partner_noncrossing ⟨a.val - 1, by omega⟩ ⟨b.val - 1, by omega⟩
             (Fin.lt_def.mpr (by dsimp; omega)) (Fin.lt_def.mpr (by dsimp; omega))
-          have h1 : a.val - (2 * i.val + 2) <
-              (M₂.partner ⟨b.val - (2 * i.val + 2), by omega⟩).val := hnc.1
-          have h2 : (M₂.partner ⟨b.val - (2 * i.val + 2), by omega⟩).val <
-              (M₂.partner ⟨a.val - (2 * i.val + 2), by omega⟩).val := hnc.2
+          have h1 : a.val - 1 < (M₁.partner ⟨b.val - 1, by omega⟩).val := hnc.1
+          have h2 : (M₁.partner ⟨b.val - 1, by omega⟩).val <
+              (M₁.partner ⟨a.val - 1, by omega⟩).val := hnc.2
           exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+        · by_cases ha2 : a.val = 2 * i.val + 1
+          · simp only [ha2, ↓reduceDIte] at hba
+            have hne0 : 2 * i.val + 1 ≠ 0 := by omega
+            have hnlt : ¬ (2 * i.val + 1 < 2 * i.val + 1) := by omega
+            simp only [hne0, hnlt, ↓reduceDIte] at hba
+            simp at hba
+          · simp only [ha0, ha1, ha2, ↓reduceDIte] at hba ⊢
+            have hba' : b.val < 2 * i.val + 2 +
+                (M₂.partner ⟨a.val - (2 * i.val + 2), by omega⟩).val := hba
+            have hb0 : b.val ≠ 0 := by omega
+            have hb1 : ¬ (b.val < 2 * i.val + 1) := by omega
+            have hb2 : b.val ≠ 2 * i.val + 1 := by omega
+            simp only [hb0, hb1, hb2, ↓reduceDIte]
+            have hnc := M₂.partner_noncrossing
+              ⟨a.val - (2 * i.val + 2), by omega⟩
+              ⟨b.val - (2 * i.val + 2), by omega⟩
+              (Fin.lt_def.mpr (by dsimp; omega)) (Fin.lt_def.mpr (by dsimp; omega))
+            have h1 : a.val - (2 * i.val + 2) <
+                (M₂.partner ⟨b.val - (2 * i.val + 2), by omega⟩).val := hnc.1
+            have h2 : (M₂.partner ⟨b.val - (2 * i.val + 2), by omega⟩).val <
+                (M₂.partner ⟨a.val - (2 * i.val + 2), by omega⟩).val := hnc.2
+            exact ⟨Fin.lt_def.mpr (by dsimp; omega), Fin.lt_def.mpr (by dsimp; omega)⟩
+    )
 
 /-- Catalan recursion bijection:
 `NoncrossingMatching (m + 1) ≃
@@ -590,7 +630,7 @@ def succEquiv (m : ℕ) :
   left_inv M := by
     ext x
     have hp := M.partner_zero_val
-    dsimp only [glue, leftSub, rightSub]
+    simp only [glue, leftSub, rightSub, partner_ofPartner]
     by_cases h0 : x.val = 0
     · simp only [h0, ↓reduceDIte]
       have hx : x = 0 := Fin.ext h0
@@ -599,7 +639,7 @@ def succEquiv (m : ℕ) :
       · simp only [h0, h1, ↓reduceDIte]
         have hx1 : (0 : Fin (2 * (m + 1))) < x := Fin.lt_def.mpr (by rw [Fin.val_zero]; omega)
         have hx2 : x < M.partner 0 := Fin.lt_def.mpr (by omega)
-        have hpos : 0 < (M.partner x).val := (M.noncrossing 0 x hx1 hx2).1
+        have hpos : 0 < (M.partner x).val := (M.partner_noncrossing 0 x hx1 hx2).1
         have heq : (⟨x.val - 1 + 1, by omega⟩ : Fin (2 * (m + 1))) = x := Fin.ext (by dsimp; omega)
         rw [heq]; omega
       · by_cases h2 : x.val = 2 * (M.zeroPartnerHalf).val + 1
@@ -637,7 +677,7 @@ def succEquiv (m : ℕ) :
     refine hheq _ hi _ (fun x => ?_) (fun y => ?_)
     · have hi_val : (glue i M₁ M₂).zeroPartnerHalf.val = i.val := congrArg Fin.val hi
       have hx_lt : x.val < 2 * i.val := by have := x.isLt; omega
-      dsimp only [leftSub, glue]
+      simp only [leftSub, glue, partner_ofPartner]
       have hne0 : x.val + 1 ≠ 0 := by omega
       have hlt1 : x.val + 1 < 2 * i.val + 1 := by omega
       simp only [hne0, hlt1, ↓reduceDIte]
@@ -653,7 +693,7 @@ def succEquiv (m : ℕ) :
           Fin (2 * (m + 1))) = ⟨2 * i.val + 2 + y.val, by omega⟩ := Fin.ext (by dsimp; omega)
       have hp_val : ((glue i M₁ M₂).partner ⟨2 * i.val + 2 + y.val, by omega⟩).val =
           2 * i.val + 2 + (M₂.partner ⟨y.val, hy_lt⟩).val := by
-        dsimp only [glue]
+        simp only [glue, partner_ofPartner]
         have hne0 : 2 * i.val + 2 + y.val ≠ 0 := by omega
         have hnlt : ¬ (2 * i.val + 2 + y.val < 2 * i.val + 1) := by omega
         have hne2 : 2 * i.val + 2 + y.val ≠ 2 * i.val + 1 := by omega
@@ -730,7 +770,7 @@ theorem leadingWord_injective (m : ℕ) : Function.Injective (leadingWord (m := 
           · subst hxa; exact ⟨le_of_lt har, le_rfl⟩
           · by_cases hxr : x = r
             · subst hxr; rw [A.partner_partner]; exact ⟨le_rfl, le_of_lt har⟩
-            · have hnc := A.noncrossing a x (lt_of_le_of_ne hx.1.1 (Ne.symm hxa))
+            · have hnc := A.partner_noncrossing a x (lt_of_le_of_ne hx.1.1 (Ne.symm hxa))
                 (lt_of_le_of_ne hx.1.2 hxr)
               exact ⟨le_of_lt hnc.1, le_of_lt hnc.2⟩
         · intro x _ y _ hxy; exact A.partner_injective hxy
@@ -741,7 +781,7 @@ theorem leadingWord_injective (m : ℕ) : Function.Injective (leadingWord (m := 
           · subst hya; exact ⟨le_of_lt har, le_rfl⟩
           · by_cases hyr : y = r
             · subst hyr; rw [A.partner_partner]; exact ⟨le_rfl, le_of_lt har⟩
-            · have hnc := A.noncrossing a y (lt_of_le_of_ne hy.1.1 (Ne.symm hya))
+            · have hnc := A.partner_noncrossing a y (lt_of_le_of_ne hy.1.1 (Ne.symm hya))
                 (lt_of_le_of_ne hy.1.2 hyr)
               exact ⟨le_of_lt hnc.1, le_of_lt hnc.2⟩
       have hstrict : Itrue.card < Ifalse.card := by
@@ -760,7 +800,7 @@ theorem leadingWord_injective (m : ℕ) : Function.Injective (leadingWord (m := 
               · exact h1
               · rw [← h2, haA] at hy; exact absurd hy.2 Bool.false_ne_true
             have hyBa : y < B.partner a := lt_of_le_of_lt hy.1.2 hlt
-            have hnc := B.noncrossing a y hya hyBa
+            have hnc := B.partner_noncrossing a y hya hyBa
             refine ⟨ne_of_gt hnc.1, ⟨le_of_lt hnc.1, le_trans (le_of_lt hpy_lt_y) hy.1.2⟩, ?_⟩
             rw [hAB, leadingWord_partner, hyB]; rfl
           · intro x _ y _ hxy; exact B.partner_injective hxy
