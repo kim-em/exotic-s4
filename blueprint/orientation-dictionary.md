@@ -123,6 +123,24 @@ and their corners are still absent, and no embedded-relation quotient is
 asserted. The source is BHPW §2.5, **702–740**; its use in the foam category
 is F **1213–1219**, before the movie functor in F **1272–1283**.
 
+[`Blanchet/RedDetachment.lean`](../ExoticS4/Lib/Gl2/Blanchet/RedDetachment.lean)
+contracts a decorated inner blue disk and the outer blue annulus at their
+ordered circular binding, multiplied by the red annulus state `-1`. Its
+equality with contraction of the actual blue coproduct is proved. When the
+inner disk is positive this gives `conjugate(u) a`; when negative it gives
+`-conjugate(u) a`. At `u=1` these are the two signs of the local tube
+detachment in BHPW (2.9), **504–523**, including dot transport for (2.8).
+The identities remain true under every linear closure test on the remaining
+blue boundary, as needed for ETW's universal construction (2-7), **610–623**.
+Sewing two ordered binding contractions gives the ordinary blue pairing;
+reversing one binding order changes its sign. This does not identify a
+geometric recut. BHPW (2.10), **514–520**, has binding intervals and web
+vertices, absent from these data. Its embedded invariance and the resulting
+comparison foams are still open. F invokes the foam relations at
+**1189–1190, 1213–1219** and the movie functor at **1272–1283**; ETW
+Theorem 4.5, **1826–1835**, and Remark 4.21, **2399–2403**, supply the cited
+functoriality result, not a formalized identification with our boundary model.
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
