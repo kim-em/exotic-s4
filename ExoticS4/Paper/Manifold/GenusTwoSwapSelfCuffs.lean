@@ -3,10 +3,12 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 /-!
 # Exchanging the self cuffs of a genus-two marking
 
-Exchange the two complementary pants and their self cuffs on the same smooth
-oriented surface. The two sides of the external collar are exchanged, and its
-circle coordinate is inverted to preserve the positive pants leg conventions
-(X, lines 652–656 and 864–883).
+Given a genus-two marking, exchange its two complementary pants and their self
+cuffs on the same smooth oriented surface. Exchange the two sides of the
+external collar and invert its circle coordinate to preserve the prescribed
+pants leg equations (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+The construction relabels the supplied marking; realizing a knot exterior with
+that marking remains a separate geometric construction.
 -/
 
 open Set Topology
@@ -95,9 +97,9 @@ private theorem swappedPants_leg_collar (i : Fin 2) (r : Fin 3) (t : I) :
     rw [StandardMarking.expLoop_reverse, inv_inv]
     exact M.pants_leg_collar 0 2 t
 
-/-- Swap the two self cuffs and pants, reversing both coordinates of the
-external collar. The smooth oriented carrier is the original surface
-(X, lines 652–656 and 864–883). -/
+/-- Given a genus-two marking `M`, swap its two self cuffs and pants, reversing
+both coordinates of the external collar. The smooth oriented carrier is the
+original surface (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def swapSelfCuffs : GenusTwoMarking where
   carrier := M.carrier
   orientation := M.orientation
@@ -159,21 +161,24 @@ def swapSelfCuffs : GenusTwoMarking where
     change (range (M.cuff 2))ᶜ = (M.torusRegion 1 : Set M.carrier) ∪ M.torusRegion 0
     rw [union_comm, M.external_complement]
 
-/-- The exchanged first self cuff is the original second self cuff, with the
-same parameter (X, lines 652–656 and 872–879). -/
+/-- Given a genus-two marking `M`, its exchanged first self cuff is its original
+second self cuff with the same parameter (X, §2.2, lines 652–656, and §2.4,
+lines 872–879). -/
 theorem swapSelfCuffs_cuff_zero (u : Circle) : M.swapSelfCuffs.cuff 0 u = M.cuff 1 u := rfl
 
-/-- The exchanged second self cuff is the original first self cuff, with the
-same parameter (X, lines 652–656 and 872–879). -/
+/-- Given a genus-two marking `M`, its exchanged second self cuff is its original
+first self cuff with the same parameter (X, §2.2, lines 652–656, and §2.4,
+lines 872–879). -/
 theorem swapSelfCuffs_cuff_one (u : Circle) : M.swapSelfCuffs.cuff 1 u = M.cuff 0 u := rfl
 
-/-- The exchanged external cuff inverts the circle parameter
-(X, lines 652–656 and 872–883). -/
+/-- Given a genus-two marking `M`, its exchanged external cuff inverts the circle
+parameter (X, §2.2, lines 652–656, and §2.4, lines 872–883). -/
 theorem swapSelfCuffs_cuff_two (u : Circle) :
     M.swapSelfCuffs.cuff 2 u = M.cuff 2 u⁻¹ := rfl
 
-/-- The exchanged external collar inverts the circle parameter and reverses the
-normal coordinate (X, lines 652–656 and 872–883). -/
+/-- Given a genus-two marking `M`, its exchanged external collar inverts the
+circle parameter and reverses the normal coordinate (X, §2.2, lines 652–656,
+and §2.4, lines 872–883). -/
 theorem swapSelfCuffs_cuffCollar_two (u : Circle) (s : ℝ) :
     M.swapSelfCuffs.cuffCollar 2 (u, s) = M.cuffCollar 2 (u⁻¹, -s) := rfl
 
