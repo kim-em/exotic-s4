@@ -162,7 +162,7 @@ theorem exists_ringHom_twoPrimePinField_complex_extending
     cardinalMk_twoPrimePinField_le_continuum
   exact ⟨φ.toRingHom, RingHom.ext fun x => φ.commutes x⟩
 
-/-- Unconditional field embedding of `TwoPrimePinField` into `ℂ`. -/
+/-- Existence of a field embedding `TwoPrimePinField →+* ℂ`. -/
 theorem exists_ringHom_twoPrimePinField_complex : Nonempty (TwoPrimePinField →+* ℂ) := by
   let ι : AlgebraicClosure ℚ →+* ℂ :=
     (IsAlgClosed.lift (R := ℚ) (S := AlgebraicClosure ℚ) (M := ℂ)).toRingHom
@@ -172,20 +172,18 @@ theorem exists_ringHom_twoPrimePinField_complex : Nonempty (TwoPrimePinField →
 
 end FieldTowerCardinality
 
-/-! ### 3. Unconditional rigid two-prime matched pins directly over `ℂ` -/
+/-! ### 3. Rigid two-prime matched pins directly over `ℂ` -/
 
 section ComplexTwoPrimePin
 
-/-- **Unconditional rigid two-prime matched pin directly over `ℂ` in any prescribed peripheral
-open** (paper X, lines 1103–1116, Proposition 3.2(1)–(3), lines 1153–1313, 2130–2219;
-`PLAN.md` I.19, I.21–I.22, C7).
+/-- **Rigid two-prime matched pin over `ℂ` in any prescribed peripheral open** (paper X, lines
+1103–1116, Proposition 3.2(1)–(3), lines 1153–1313, 2130–2219; `PLAN.md` I.19, I.21–I.22, C7).
 
-For every `N : ℕ`, every nonzero `P ∈ (AlgebraicClosure ℚ)[c, C, h, H']`, and any field embedding
+Given `N : ℕ`, a nonzero `P ∈ (AlgebraicClosure ℚ)[c, C, h, H']`, and a field embedding
 `ι : AlgebraicClosure ℚ →+* ℂ`, there exist distinct odd primes `N ≤ p₁ < p₂` (`5 ≤ p₁`) and a
-literal `MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)` over `ℂ` avoiding `P` (evaluated
-via `ι`) and satisfying `Rigid`, `AffineRigid`, `Realizable`, whole-bar Zariski density, nonzero
-tangent differentials, and unconditional finite-word pole exclusion over every Noetherian ring
-`R`. -/
+`MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)` over `ℂ` avoiding `P` (evaluated via `ι`)
+and satisfying `Rigid`, `AffineRigid`, `Realizable`, whole-bar Zariski density, nonzero tangent
+differentials, and finite-word pole exclusion over every Noetherian ring `R`. -/
 theorem exists_two_prime_rigid_matchedPin_complex (ι : AlgebraicClosure ℚ →+* ℂ) (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
@@ -318,9 +316,9 @@ end ComplexTwoPrimePin
 (paper X, lines 1103–1116, Proposition 3.2(1)–(3), lines 1998–2024, 2130–2219; C7).
 
 This removes the field-embedding argument `f : K →+* ℂ` from
-`exists_two_prime_rigid_matchedPin_for_sphere_marking`: every `(S : KnotBarSphere p₁ p₂)` with a
-`SphereGroupMarking S` directly inherits a rigid, affine-rigid, realizable `MatchedPinData ℂ S.bars`
-with whole-bar density, nonzero tangent differentials, and unconditional pole exclusion. -/
+`exists_two_prime_rigid_matchedPin_for_sphere_marking`: given `S : KnotBarSphere p₁ p₂` and
+`G : SphereGroupMarking S`, transports a rigid, affine-rigid, realizable `MatchedPinData ℂ S.bars`
+with whole-bar density, nonzero tangent differentials, and finite-word pole exclusion. -/
 theorem exists_two_prime_rigid_matchedPin_for_sphere_marking_complex
     (ι : AlgebraicClosure ℚ →+* ℂ) (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :

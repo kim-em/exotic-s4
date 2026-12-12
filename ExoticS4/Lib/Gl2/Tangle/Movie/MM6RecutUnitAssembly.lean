@@ -20,10 +20,9 @@ public import ExoticS4.Lib.Gl2.Tangle.Movie.MM6Unit
 /-!
 # Unified MM6 Recut & Unit-Invariance Assembly
 
-Pure-library flagship assembly unifying all eleven `Movie.MM6*` modules of the
-shaded `gl(2)` tangle/movie layer into one complete Carter–Saito MM6 recut,
-clip-comparison, coefficient-extraction, and unit-one invariance interface
-(ETW Lemma 4.12, l.1900–1924; Paper F l.599–601, 1201–1232, 1272–1283):
+Library assembly combining eleven `Movie.MM6*` modules of the shaded `gl(2)` tangle/movie
+layer into a Carter–Saito MM6 recut, clip-comparison, coefficient-extraction, and unit-one
+invariance interface (ETW Lemma 4.12, l.1900–1924; Paper F l.599–601, 1201–1232, 1272–1283):
 
 1. **Section 1 — MM6 Core Model, Cuts, Source Recut & Source Differential Package
    (`CoreCutSourcePackage`)**:
@@ -73,9 +72,9 @@ clip-comparison, coefficient-extraction, and unit-one invariance interface
    `targetBridgeRecut` homotopy square.
 5. **Section 5 — Master MM6 Recut & Unit-Invariance Unifying Assembly
    (`MM6Side`, `MM6RecutUnitSystem`, `MM6CompleteUnitAssembly`)**:
-   Unifies all eleven `Movie.MM6*` leaves under a two-sided polymorphic
-   interface, unconditional and injective-scalar bundled assemblies, and
-   top-level master coherence theorems.
+   Combines all eleven `Movie.MM6*` modules under a two-sided polymorphic interface,
+   bundled assemblies (both without and with `Function.Injective (algebraMap k R)`), and
+   combined coherence theorems.
 -/
 
 @[expose] public noncomputable section
@@ -2923,8 +2922,9 @@ end MM6Side
 variable {R : Type} [CommRing R] {P : Pigments R} {k : Type}
   [CommRing k] [Algebra k R] [Invertible (2 : R)]
 
-/-- Unconditional master MM6 recut and comparison system (requiring no scalar injectivity)
-unifying Sections 1–3 and all unconditional coefficient/through-test bridges. -/
+/-- MM6 recut and comparison system over any `CommRing R` with `Invertible (2 : R)` and
+`Algebra k R` (without assuming `algebraMap k R` injective), combining Sections 1–3 and the
+coefficient/through-test comparisons. -/
 structure MM6RecutUnitSystem (R : Type) [CommRing R] (P : Pigments R) (k : Type)
     [CommRing k] [Algebra k R] [Invertible (2 : R)] where
   /-- Section 1 package (`MM6`, `MM6Cuts`, `MM6SourceRecut`, `MM6SourceDifferential`). -/
@@ -2952,7 +2952,7 @@ structure MM6RecutUnitSystem (R : Type) [CommRing R] (P : Pigments R) (k : Type)
     (s₁.clipPath (P := P) (k := k)).hom.f MovieMove.MM6.vSrc MovieMove.MM6.vTgt =
       (s₂.clipPath (P := P) (k := k)).hom.f MovieMove.MM6.vSrc MovieMove.MM6.vTgt
 
-/-- Canonical unconditional MM6 recut and comparison system. -/
+/-- Canonical MM6 recut and comparison system over `(R, P, k)` with `Invertible (2 : R)`. -/
 def mm6RecutUnitSystem : MM6RecutUnitSystem R P k where
   core := coreCutSourcePackage
   recuts := pairStackFullRecutPackage

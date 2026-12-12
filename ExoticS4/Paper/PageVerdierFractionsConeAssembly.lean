@@ -67,12 +67,12 @@ The assembly is organized into five cohesive sections:
    equivalence across variances, and ordinary-denominator isomorphism criteria), and
    delivers complete naturality, cone annihilation, roof preservation, and
    fullness/faithfulness characterizations for `geometricQuotientComparison`.
-5. **Master Page-Verdier Fractions & Cone Unifying Assembly
+5. **Combined Page-Verdier Fractions & Cone Assembly
    (`PageVerdierFractionsConeMasterPackage`):**
-   Unifies all fourteen leaf modules into unconditional
-   (`mkPageVerdierFractionsConeMasterPackage`), full localization-and-comparison
-   (`FullPageVerdierFractionsConePackage`), and width-regularized
-   (`master_widthRegularization_and_page_verdier_assembly`) end-to-end interfaces.
+   Combines fourteen modules into conditional summary interfaces given `DetectionPageSewing`
+   (`mkPageVerdierFractionsConeMasterPackage`), plus `JointVacuumCone` + `PageEndComparison`
+   (`FullPageVerdierFractionsConePackage`), and width-regularization witnesses
+   (`master_widthRegularization_and_page_verdier_assembly`).
 -/
 
 @[expose] public noncomputable section
@@ -178,7 +178,7 @@ def basedLoopReflWord (D : BasedPageLoops pin) (i : Fin 3) : D.Words :=
   ⟨i, ⟨Path.refl (D.base i), Or.inr ⟨1, Or.inl ⟨0, one_mem _⟩, by
     rw [basedLoop_read_refl]⟩⟩⟩
 
-/-- Every based loop on page 45 (`i = 2`) belongs unconditionally to `D.Words` (X l.1998–2003). -/
+/-- Every based loop on page 45 (`i = 2`) belongs to `D.Words` (X l.1998–2003). -/
 def basedLoopBar2Word (D : BasedPageLoops pin) (p : Path (D.base 2) (D.base 2)) : D.Words :=
   ⟨2, ⟨p, Or.inl rfl⟩⟩
 
@@ -1186,11 +1186,11 @@ theorem ordinaryEndDiff_target_isUnit_iff_source_isUnit (a b : S.Tuple)
     exact SweepAlgebra.isUnit_unit_sub u (-N)
       (hu.symm ▸ (ordinaryEndDiff_commute_ends P a b p p).2.neg_right) hneg
 
-/-- **End-to-end face-and-cut polynomial end comparison**: unifies `faceEndDifference_of_cut`,
+/-- **Face-and-cut polynomial end comparison**: combines `faceEndDifference_of_cut`,
 `ordinaryVariable_of_face`, `ordinaryEndDifference_identityWord`, and
-`ordinaryPolynomial_endComparison` into one criterion discharging local nilpotence of
-`P.ordinaryEndDifference a b p` from contractible loops or face tensor presentations
-(F l.2748–2786, 3163–3169). -/
+`ordinaryPolynomial_endComparison` into one criterion proving local nilpotence of
+`P.ordinaryEndDifference a b p` given `hvars` (every variable in `p` is contractible or admits a
+face tensor presentation; F l.2748–2786, 3163–3169). -/
 theorem ordinaryPolynomial_endComparison_of_faces (a b : S.Tuple)
     (p : MvPolynomial (loops.Words × ℤ) ℚ)
     (hvars : ∀ i ∈ p.vars,
@@ -2600,9 +2600,9 @@ def geometricComparisonHomEquivOfTargetFractions (a b : S.Tuple) (q r : ℤ)
     ⟨(geometricComparison_faithful_iff_reflects_targetTorsion P a b q r h).mpr hrefl,
      (geometricComparison_full_iff_clears_target P a b q r h).mpr hclear⟩
 
-/-- **Section 4 Unconditional Package (`PageVerdierQuotientComparisonPackage`)**:
-bundles `PageVerdierFractions`, `PageSourceFractions`, and `PageQuotientComparison`
-unconditionally for any `P : DetectionPageSewing S loops lifts`. -/
+/-- **Section 4 Summary Package (`PageVerdierQuotientComparisonPackage`)**:
+bundles `PageVerdierFractions`, `PageSourceFractions`, and `PageQuotientComparison`, given
+`P : DetectionPageSewing S loops lifts`. -/
 structure PageVerdierQuotientComparisonPackage (S : VacuumSewing G K pin)
     (loops : BasedPageLoops pin) (lifts : ∀ j, CapLift S.eval j)
     (P : DetectionPageSewing S loops lifts) where
@@ -2667,10 +2667,9 @@ def mkPageVerdierQuotientComparisonPackage :
   comparison_kills_cones := geometricComparison_kills_thick_cones P
   polynomial_fractions a b q r h := P.pageQuotient_polynomialFractions a b q r h
 
-/-- **Enhanced Section 4 Package under global `PageEndComparison`**:
-supplies unconditional two-sided polynomial fractions, pair clearing, roof composition,
-torsion equivalence, and sharp fullness/faithfulness characterizations across all
-translated tuples. -/
+/-- **Enhanced Section 4 Package given global `PageEndComparison`**:
+supplies two-sided polynomial fractions, pair clearing, roof composition, torsion equivalence,
+and fullness/faithfulness characterizations across all translated tuples. -/
 structure PageEndComparisonFractionPackage (S : VacuumSewing G K pin)
     (loops : BasedPageLoops pin) (lifts : ∀ j, CapLift S.eval j)
     (P : DetectionPageSewing S loops lifts) extends
@@ -2742,13 +2741,12 @@ variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k} {p₁ p�
   {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin}
   {loops : BasedPageLoops pin} {lifts : ∀ j, CapLift S.eval j}
 
-/-- **Master Unconditional Page-Verdier Fractions & Cone Assembly Package**:
-unifies all fourteen leaf modules (`BasedPageLoops`, `DetectionPageSewing`,
-`VacuumJointFractions`, `VacuumSweepCone`, `VacuumSewingWiring`, `PageVacuumCone`,
-`PagePlacedEndActions`, `PageVerdierCone`, `PageDenominatorArrow`, `PageVerdierFractions`,
-`PageDenominatorAction`, `PageDenominatorImage`, `PageSourceFractions`, and
-`PageQuotientComparison`) into a single end-to-end interface requiring no hypotheses
-beyond `P : DetectionPageSewing S loops lifts`. -/
+/-- **Combined Page-Verdier Fractions & Cone Summary Structure**:
+combines fourteen modules (`BasedPageLoops`, `DetectionPageSewing`, `VacuumJointFractions`,
+`VacuumSweepCone`, `VacuumSewingWiring`, `PageVacuumCone`, `PagePlacedEndActions`,
+`PageVerdierCone`, `PageDenominatorArrow`, `PageVerdierFractions`, `PageDenominatorAction`,
+`PageDenominatorImage`, `PageSourceFractions`, and `PageQuotientComparison`), given
+`P : DetectionPageSewing S loops lifts`. -/
 structure PageVerdierFractionsConeMasterPackage (S : VacuumSewing G K pin)
     (loops : BasedPageLoops pin) (lifts : ∀ j, CapLift S.eval j)
     (P : DetectionPageSewing S loops lifts) where
@@ -2787,12 +2785,11 @@ def mkPageVerdierFractionsConeMasterPackage (P : DetectionPageSewing S loops lif
      hullJointArrow_isIso_pageQuotient P a w v h,
      geometricComparison_finiteFunctor_isIso_jointArrow P a w v h⟩
 
-/-- **Full Page-Verdier Fractions & Cone Package** (upgrading the unconditional master
-package with a `JointVacuumCone` on `S.R` and global `PageEndComparison` on `P`):
-simultaneously delivers vacuum + two-cap `pin.jointTest` inversion, full two-sided
-polynomial fractions on all translated tuples, Kan base-change equivalences, cap-pair
-and cleaved-torus transport, and complete geometric quotient comparison
-characterizations. -/
+/-- **Full Page-Verdier Fractions & Cone Package** (extending
+`PageVerdierFractionsConeMasterPackage` with a `JointVacuumCone` on `S.R` and global
+`PageEndComparison` on `P`): combines vacuum + two-cap `pin.jointTest` inversion, two-sided
+polynomial fractions on all translated tuples, Kan base-change equivalences, cap-pair and
+cleaved-torus transport, and geometric quotient comparison characterizations. -/
 structure FullPageVerdierFractionsConePackage (S : VacuumSewing G K pin)
     (loops : BasedPageLoops pin) (lifts : ∀ j, CapLift S.eval j)
     (P : DetectionPageSewing S loops lifts) extends
@@ -2828,9 +2825,8 @@ def mkFullPackageOfUnitSubNil (P : DetectionPageSewing S loops lifts)
   mkFullPageVerdierFractionsConePackage P
     (S.jointVacuumConeOfUnitSubLocallyNilpotent u N hcomm hN heq) hEnd
 
-/-- **Master Theorem 1 (Unconditional 14-leaf unification)**:
-every `P : DetectionPageSewing S loops lifts` canonically yields the complete
-`PageVerdierFractionsConeMasterPackage`, simultaneously certifying:
+/-- **Combined 14-module summary given `P : DetectionPageSewing S loops lifts`**:
+constructs `PageVerdierFractionsConeMasterPackage` and extracts:
 1. Theorem 5.A (`S.zeroIncl.QuasiIso`) and cleaved torus transport (`toClv_torusClass`),
 2. exterior emptiness and marked-pair transport for every filling `j`,
 3. Kan base-change quasi-isomorphisms on every localized object,
@@ -2856,9 +2852,9 @@ theorem master_unconditional_page_verdier_cone_assembly
   exact ⟨⟨M⟩, M.section1.sweepPkg.widthZero_qi, fun j => (M.section1.cap_transport j).2.1,
     P.capKan_quasiIso, M.section3.global_cone_acyclic, M.section4.trW_inverted⟩
 
-/-- **Master Theorem 2 (Full localization, two-sided fractions & geometric comparison)**:
+/-- **Full localization, two-sided fractions & geometric comparison**:
 given `P : DetectionPageSewing S loops lifts`, an acyclic `S.jointRepresentableCone.obj S.pt`,
-and global `PageEndComparison`, we obtain `FullPageVerdierFractionsConePackage` together with:
+and global `PageEndComparison`, constructs `FullPageVerdierFractionsConePackage` together with:
 1. simultaneous invertibility of `pin.jointTest` on `S.R`, `S.Kmod`, and `S.N`,
 2. two-sided single-polynomial clearing and torsion detection on all translated tuples,
 3. target-vs-source torsion equivalence, and
@@ -2903,12 +2899,12 @@ theorem master_full_page_verdier_fractions_and_cone_bridge
     Fpkg.endComparisonPkg.faithful_iff,
     Fpkg.endComparisonPkg.full_iff⟩
 
-/-- **Master Theorem 3 (Width-regularized Theorem 5.A + Page-Verdier assembly)**:
-bridges `VacuumSewingWiring.thm_5A_and_toClv_of_widthRegularization` directly with
-`PageVerdierFractionsConeMasterPackage`: whenever `S.initialSewing` admits width-regularized
-leading-unit witnesses on occupied positive tuples using the page sweep theories `P.sweeps`,
-we obtain an independent `h5A : S.zeroIncl.QuasiIso`, cleaved torus-class transport, marked
-cap-pair transport, and the full 14-leaf `PageVerdierFractionsConeMasterPackage`. -/
+/-- **Width-regularized Theorem 5.A + Page-Verdier summary**:
+given `P : DetectionPageSewing S loops lifts` and width-regularized leading-unit witnesses on
+occupied positive tuples (`tests`), combines
+`VacuumSewingWiring.thm_5A_and_toClv_of_widthRegularization` with
+`PageVerdierFractionsConeMasterPackage`, yielding `S.zeroIncl.QuasiIso`, cleaved torus-class
+transport, marked cap-pair transport, and `PageVerdierFractionsConeMasterPackage`. -/
 theorem master_widthRegularization_and_page_verdier_assembly
     (P : DetectionPageSewing S loops lifts)
     (tests : ∀ n (a : S.initialSewing.localized.Obj), S.initialSewing.widthIndex a = n + 1 →

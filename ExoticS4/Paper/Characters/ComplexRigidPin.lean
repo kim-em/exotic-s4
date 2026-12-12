@@ -79,11 +79,11 @@ open scoped PowerSeries LaurentSeries
 
 /-- **C7 complex reduction theorem:** for every `N : ℕ` and nonzero rational peripheral polynomial
 `P`, there exist distinct odd primes `N ≤ p₁ < p₂` (`5 ≤ p₁`) and a rigid complex pin
-`pin₀ : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)` avoiding `P` such that for EVERY
+`pin₀ : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)` avoiding `P` such that given any
 `KnotBarSphere p₁ p₂` with `SphereGroupMarking S` (forming a `DetectionManifold m`), constructing
-`DetectionPin (k := ℂ) m` (together with unconditional rigidity, realizability, and page-loop
-finite pole exclusion) reduces purely to supplying `PlacedBarNarrowMarking` and `BasedPageLoops`
-(`base`, `tail`) on `m` with zero field-embedding parameter. -/
+`DetectionPin (k := ℂ) m` (together with rigidity, realizability, and page-loop finite pole
+exclusion) reduces to supplying `PlacedBarNarrowMarking` and `BasedPageLoops` (`base`, `tail`) on
+`m` without a field-embedding parameter. -/
 theorem exists_two_prime_complex_detectionPin_reduction (N : ℕ)
     (P : MvPolynomial (Fin 4) ℚ) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
