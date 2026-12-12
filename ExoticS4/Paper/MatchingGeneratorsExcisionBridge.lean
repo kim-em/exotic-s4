@@ -407,10 +407,9 @@ theorem pullbackOneArcTrace_d (G : DerivedGluingTheory k)
 (X l.4731–4734). -/
 theorem pullbackOneArcTrace_comm (G : DerivedGluingTheory k)
     (F : DGCat.DGFunctor (G.gl2.disk 1) (matchingDisk hT Matching.oneArc))
-    (a b : (G.gl2.disk 1).Obj) {h₁ q₁ h₂ q₂ : ℤ}
+    (a b : (G.gl2.disk 1).Obj) {h₁ q₁ h₂ : ℤ}
     {f : ((G.gl2.disk 1).Hom b a).V} {y : ((G.gl2.disk 1).Hom a b).V}
-    (hf : f ∈ ((G.gl2.disk 1).Hom b a).deg h₁ q₁)
-    (hy : y ∈ ((G.gl2.disk 1).Hom a b).deg h₂ q₂) :
+    (hf : f ∈ ((G.gl2.disk 1).Hom b a).deg h₁ q₁) :
     pullbackOneArcTrace hT G F a ((G.gl2.disk 1).compL a b a f y) =
       (Int.negOnePow (h₁ * h₂) : ℤ) •
         pullbackOneArcTrace hT G F b ((G.gl2.disk 1).compL b a b y f) := by
@@ -498,7 +497,7 @@ theorem mono_of_roundedDot_of_modelFunctor (p : AnnularComparisonPlacement k)
   mono_of_roundedDot_of_gradedTrace p triangle V finite split empty real classical_zero
     (pullbackOneArcTrace hT p.disk F)
     (pullbackOneArcTrace_d hT p.disk F)
-    (fun a b {_ _ _ _ _ _} hf hy => pullbackOneArcTrace_comm hT p.disk F a b hf hy)
+    (fun a b {_ _ _ _ _ _} hf _ => pullbackOneArcTrace_comm hT p.disk F a b hf)
     x hxDeg hxClosed hxModel
 
 /-- Packaged all-arity generator-driven matching realization on a `SignedPowerExcision`, combining
