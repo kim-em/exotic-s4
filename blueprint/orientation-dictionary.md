@@ -103,8 +103,25 @@ coproduct. Closed blue/red genus formulas, sphere values `0,1,-1`, the
 one-binding coefficient expansion, and boundary-index reordering are proved.
 The data allow abstract prefoams without asserting embeddability in a ball.
 The evaluation is not yet proved invariant under the embedded red-facet
-relations, and no open foam gluing is defined. Consequently it cannot yet be
-used to construct arbitrary `Iω` or to identify the geometric movie moves.
+relations. The circle sewing below is a partial extension, so this evaluation
+cannot yet construct arbitrary `Iω` or identify the geometric movie moves.
+
+[`Blanchet/FacetSewing.lean`](../ExoticS4/Lib/Gl2/Blanchet/FacetSewing.lean)
+proves separating and nonseparating sewing for both facet colors. Regular
+blue circle sewing uses `ε(ab)`; regular red circle sewing uses `-ab`.
+These pairings differ from the alternating ordered-binding pairing. Blue
+nonseparating sewing inserts `2x-e₁`; red nonseparating sewing raises the
+genus with the negative red pairing. The genus formulas hold with arbitrary
+remaining boundary factors, without specializing the equivariant parameters.
+[`Blanchet/OpenPrefoam.lean`](../ExoticS4/Lib/Gl2/Blanchet/OpenPrefoam.lean)
+defines the cut-surface state with external regular blue and red circles,
+and the corresponding circle contractions. Sewing connected blue facets adds
+the genera and dots and retains all remaining boundary circles. Connected
+red coefficients satisfy the analogous sewing law. These are calculations
+on regular facet circles, not gluing along web vertices: binding intervals
+and their corners are still absent, and no embedded-relation quotient is
+asserted. The source is BHPW §2.5, **702–740**; its use in the foam category
+is F **1213–1219**, before the movie functor in F **1272–1283**.
 
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
