@@ -79,6 +79,20 @@ construct cut surfaces, embedded foams, the local-relation quotient or the
 comparison foams `Iω`. Thus it does not determine the general event phases
 of F **1272–1283**.
 
+[`Blanchet/CircleMembrane.lean`](../ExoticS4/Lib/Gl2/Blanchet/CircleMembrane.lean)
+contracts the red disk with the blue coevaluation in TauCeti's trace-dual
+basis `(x-e₁,1)`. With the incoming blue state on the negative facet and the
+positive test first in the binding contraction, the resulting operator is
+exactly conjugation. It is involutive, fixes the cup, negates the cap,
+preserves multiplication and negates comultiplication when all circle states
+are conjugated. These are the local Morse phases `+1,-1,+1,-1`, including
+the equivariant correction in the coproduct. Gluing any positive test gives
+the original binding contraction. This computes the local circle membrane
+of BHPW Example 4.4, **1172–1192**, in the specified convention. It does not
+construct `Iω` for general completed webs or identify arbitrary oriented
+Morse or Reidemeister placements, recuts, or geometric framing transport
+with the reference comparisons of F **1272–1283**.
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
