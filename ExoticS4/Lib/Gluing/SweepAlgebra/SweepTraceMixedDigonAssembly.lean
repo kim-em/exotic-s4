@@ -538,7 +538,7 @@ theorem poleSeries_unified_recovery_and_baseChange {S : Type*} [CommRing S] {m n
     (totalResidue_X_pow_recover PF hr).trans hPF
   have hres_map : totalResidue (Polynomial.X : Polynomial S) M
       (Polynomial.X ^ (M - 1 - (j + N).toNat) * PF.map f) = f (F.coeff j) := by
-    have hmap := totalResidue_map f (Polynomial.X : Polynomial R) Polynomial.monic_X M
+    have hmap := ExoticS4.totalResidue_map f (Polynomial.X : Polynomial R) Polynomial.monic_X M
       (Polynomial.X ^ (M - 1 - (j + N).toNat) * PF)
     rw [Polynomial.map_X, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X] at hmap
     rw [hmap, hres]
