@@ -78,6 +78,10 @@ specialization. This is the local algebra of the binding. The finite cut
 surface contraction below uses it, but the embedded foam-relation quotient
 and the comparison foams `Iω` remain unconstructed. Thus the general event
 phases of F **1272–1283** remain open.
+specialization. This is the local algebra of the binding; it does not yet
+construct cut surfaces, embedded foams, the local-relation quotient or the
+comparison foams `Iω`. Thus it does not determine the general event phases
+of F **1272–1283**.
 
 [`Blanchet/CircleMembrane.lean`](../ExoticS4/Lib/Gl2/Blanchet/CircleMembrane.lean)
 contracts the red disk with the blue coevaluation in TauCeti's trace-dual

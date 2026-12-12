@@ -1386,8 +1386,8 @@ theorem hasEulerCharacteristic_iff_mathlibEulerChar4 (e : ℤ) :
       omega
     simpa [HasEulerCharacteristic, hsum] using hchar
 
-/-- On any closed smooth simply connected four-manifold, `HasEulerCharacteristic ℚ X
-(mathlibEulerChar4 X)` holds unconditionally via `Finiteness.finiteHomology_of_manifold`. -/
+/-- Given a closed smooth simply connected four-manifold `X`, `HasEulerCharacteristic ℚ X
+(mathlibEulerChar4 X)` holds via `Finiteness.finiteHomology_of_manifold`. -/
 theorem hasEulerCharacteristic_mathlibEulerChar4_of_smooth [IsManifold (𝓡 4) ∞ X] :
     HasEulerCharacteristic ℚ X (mathlibEulerChar4 X) := by
   refine (hasEulerCharacteristic_iff_mathlibEulerChar4 (mathlibEulerChar4 X)).mpr ⟨?_, rfl⟩
@@ -1650,9 +1650,9 @@ end MasterEquivalences
 
 section StandardSphereInstantiation
 
-/-- End-to-end instantiation of the full `RecognitionAssembly` on the standard unit four-sphere
-`S⁴`, verifying every package (local orientations, top-degree duality, Euler characteristic two,
-puncture acyclicity, ball-chart collapse, and Mathlib singular homology profile) on `S⁴`. -/
+/-- Instantiation of `RecognitionAssembly` on the standard unit four-sphere `S⁴`, verifying
+local orientations, top-degree duality, Euler characteristic two, puncture acyclicity,
+ball-chart collapse, and the Mathlib singular homology profile on `S⁴`. -/
 def standardS4RecognitionAssembly :
     letI : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 5)) = 4 + 1) := ⟨by simp⟩
     letI : SimplyConnectedSpace S4 := simplyConnectedSpace_S4

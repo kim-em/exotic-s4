@@ -55,8 +55,8 @@ interlocking packages (Paper X l.211–258, 3052–3070, 3800–3812, 6753–675
    - Unified ring-general (null-homotopic power, explicit exponent `m + n - 1`) and field-level
      (Künneth local nilpotence) slot-sum telescope vanishing, plus bar-tensor end-difference
      telescope acyclicity from `end_difference_locallyNilpotent_of_stringActions`.
-5. **Top-level unifying master theorems** connecting all four packages simultaneously in both
-   ring-general and field-level settings.
+5. **Combined assembly theorems** connecting all four packages in both commutative-ring and
+   field settings.
 -/
 
 @[expose] public noncomputable section
@@ -2418,13 +2418,13 @@ def buildTensorEndNilpotenceTelescopePackageOfField {K : Type} [Field K] {X Y : 
 
 end TensorEndTelescope
 
-/-! ## Section 5: Top-Level Unifying Master Theorems & Cross-Package Assembly -/
+/-! ## Section 5: Combined Theorems & Cross-Package Assembly -/
 
 section MasterAssembly
 
-/-! ### 5.1 Ring-general master package and master theorem -/
+/-! ### 5.1 Commutative-ring summary structure and combined theorems -/
 
-/-- Ring-general master assembly uniting all four packages over an arbitrary commutative ring `k`:
+/-- Summary structure over an arbitrary commutative ring `k` combining:
 1. Bigraded cohomology transport, internal decompositions, bijective inverse, and subcomplex
    long exact sequence;
 2. Ring-general Yoneda deformation retract and representable relative bound;
@@ -2457,11 +2457,11 @@ structure RingGeneralGComplexRetractKoszulMaster
     (homSub (Hom.id (barTensor M (C.yoneda a)))
       ((yonedaUnit M a).comp (yonedaAug M a))).NullHomotopy
 
-/-- **Master Theorem 1 (Ring-General Unified Assembly):** Over any commutative ring `k`, given
-null-homotopic powers `sf : (f.iter m).NullHomotopy` and `sg : (g.iter n).NullHomotopy`,
-all four homological packages assemble into `RingGeneralGComplexRetractKoszulMaster` with
-explicit cross-package bridges between transport, subcomplex LES, Yoneda deformation retracts,
-Koszul symmetry, root-extension sign descent, and endomorphism telescopes. -/
+/-- **Commutative-ring combined constructor:** given a commutative ring `k`, `MultiRootExt k S D`,
+a right module `M`, complexes `A, B`, and null-homotopic powers `sf : (f.iter m).NullHomotopy`
+and `sg : (g.iter n).NullHomotopy`, constructs `RingGeneralGComplexRetractKoszulMaster` with
+explicit comparisons between transport, subcomplex LES, Yoneda deformation retracts, Koszul
+symmetry, root-extension sign descent, and endomorphism telescopes. -/
 def buildRingGeneralMaster
     {k S : Type} [CommRing k] [CommRing S] [Algebra k S]
     {ι : Type} [DecidableEq ι] {D : ι → k} (R : MultiRootExt k S D)
@@ -2480,11 +2480,10 @@ def buildRingGeneralMaster
   rootYonedaRetract := rootDeformationRetract R (yonedaDeformationRetract M a)
   yonedaNullHomotopy := retractToNullHomotopy (yonedaDeformationRetract M a)
 
-/-- **Master Theorem 2 (Ring-General Relative-Bound, Cofiber Injectivity & Bar Telescope
-Conservation):** Over any commutative ring `k`, combining representable relative bounds,
-cofiber-bound injectivity, Yoneda deformation retracts, Koszul symmetry, and string-action
-end-difference nilpotence yields simultaneous cohomology conservation and bar-telescope
-acyclicity. -/
+/-- **Relative-Bound, Cofiber Injectivity & Bar Telescope Conservation over a commutative ring:**
+given `hM0 : M.CohGE 0`, a closed `(0, 0)`-element `x` with cofiber relative bound `hcof`, and
+string-action end-difference hypotheses, combines representable relative bounds, cofiber-bound
+injectivity, Yoneda deformation retracts, Koszul symmetry, and bar-telescope acyclicity. -/
 theorem master_ring_general_relativeBound_barTelescope
     {k : Type} [CommRing k] {C : DGCat k}
     (M : C.RightModule) (L : C.LeftModule) (a : C.Obj)
@@ -2511,9 +2510,9 @@ theorem master_ring_general_relativeBound_barTelescope
     fun ξ hξ h0 => L.pair_injective_of_cofiber_bound a x hx hdeg hcof M hM0 ξ hξ h0,
     htel.2.1, htel.2.2⟩
 
-/-! ### 5.2 Field-level master package and master theorem -/
+/-! ### 5.2 Field-level summary structure and combined theorems -/
 
-/-- Field-level master assembly uniting all four packages over a field `K`:
+/-- Field-level summary structure over a field `K` combining:
 1. Canonical field-formality splittings `X ↠ cohomologyModel X` and `Y ↠ cohomologyModel Y`
    together with their tensor deformation retract `X ⊗ Y ↠ cohomologyModel X ⊗ cohomologyModel Y`;
 2. Bigraded cohomology transport, internal gradings, and subcomplex/quotient long exact sequence;
@@ -2553,12 +2552,12 @@ structure FieldGComplexRetractKoszulMaster
   rootSlotSumTelescopeAcyclic :
     (endTelescope (rootMapHom R (tensorSlotSumHom f g))).colimit.Acyclic
 
-/-- **Master Theorem 3 (Field-Level Unified Formality, Koszul, Root-Descent & Telescope
-Assembly):** Over a field `K`, given any two bigraded complexes `X, Y` with locally nilpotent
-cohomology endomorphisms `f, g`, all four packages assemble into
-`FieldGComplexRetractKoszulMaster`, proving simultaneous formality retract splitting, Koszul
-invariance, root-extension sign-invariant cohomology descent, and telescope acyclicity on
-`X ⊗ Y`, `Y ⊗ X`, `cohomologyModel X ⊗ cohomologyModel Y`, and `R.complex (X ⊗ Y)`. -/
+/-- **Field-level combined formality, Koszul, root-descent, and telescope constructor:** given a
+field `K`, `MultiRootExt K S D`, bigraded complexes `X, Y`, and locally nilpotent cohomology
+endomorphisms `f, g`, constructs `FieldGComplexRetractKoszulMaster`, combining formality retract
+splittings, Koszul invariance, root-extension sign-invariant cohomology descent, and telescope
+acyclicity on `X ⊗ Y`, `Y ⊗ X`, `cohomologyModel X ⊗ cohomologyModel Y`, and
+`R.complex (X ⊗ Y)`. -/
 def buildFieldMaster
     {K S : Type} [Field K] [CommRing S] [Algebra K S]
     {ι : Type} [DecidableEq ι] {D : ι → K} (R : MultiRootExt K S D)
@@ -2596,9 +2595,10 @@ def buildFieldMaster
     (endTelescope_rootMapHom_acyclic_iff R (tensorSlotSumHom f g)).2
       (endTelescope_tensorSlotSum_of_field f g hf hg).2.2
 
-/-- **Master Theorem 4 (End-to-End Field Formality, Relative Bound, Sign Descent & Telescope
-Conjunction):** Directly exposes all core assertions of the unified field assembly in one
-self-contained theorem statement. -/
+/-- **Combined Field Formality, Relative Bound, Sign Descent & Telescope Conjunction:**
+given a field `K` with `h2 : IsUnit (2 : K)`, `R : MultiRootExt K S D`, a quasi-fully-faithful
+dg functor `F`, and locally nilpotent cohomology endomorphisms `f, g` on `X, Y`, combines the
+formality, relative-bound, sign-descent, and telescope acyclicity assertions in one statement. -/
 theorem master_field_formality_koszul_retract_telescope
     {K S : Type} [Field K] [CommRing S] [Algebra K S]
     {ι : Type} [DecidableEq ι] {D : ι → K} (R : MultiRootExt K S D)

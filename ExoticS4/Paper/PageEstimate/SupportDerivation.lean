@@ -966,4 +966,20 @@ def PageTestModel.ofSupportInputs (hR : R.NonpositiveHomological)
     (inputs T hT n).intersectionSupport (T.upperTruncation_cohGE hR n 0 hT)
       ((T.obj pt).upperTruncation_cohHLE n)
 
+/-- The page test model from the inputs of Sections X:11.2–11.6 over a cohomologically
+nonpositive source `R` (`∀ a b, (R.Hom a b).CohHLE 0`, X l.6877–6885), replacing `R`
+by its canonical nonpositive model `R.nonpositiveModel` rather than requiring chain-level
+`R.NonpositiveHomological`. -/
+def PageTestModel.ofHomUpperSupportInputs (hR : ∀ a b, (R.Hom a b).CohHLE 0)
+    (inputs : ∀ T : R.RightModule, T.CohGE 0 → ∀ n : ℕ,
+      SupportInputs G.restrictNonpositive
+        ((R.nonpositiveModelIncl.restrictRight T).upperTruncation
+          R.nonpositiveModel_nonpositive n)) :
+    PageTestModel G :=
+  PageTestModel.ofHomUpperRestrict hR fun T hT n =>
+    (inputs T hT n).intersectionSupport
+      ((R.nonpositiveModelIncl.restrictRight T).upperTruncation_cohGE
+        R.nonpositiveModel_nonpositive n 0 fun c => hT c)
+      (((R.nonpositiveModelIncl.restrictRight T).obj pt).upperTruncation_cohHLE n)
+
 end ExoticS4.PageCalculation
