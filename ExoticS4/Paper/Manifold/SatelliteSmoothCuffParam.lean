@@ -89,6 +89,28 @@ local instance paramBarManifold (p : ℕ) (hp : Odd p) : IsManifold (𝓡∂ (2+
 local instance paramBoundaryManifold (p : ℕ) (hp : Odd p) : IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
+/-- The smooth based parametrization and its homotopy in the embedded external cuff. -/
+theorem exists_smoothParam_roundedCuffRel (p : ℕ) (hp : Odd p) (n : ℤ) :
+    ∃ d : Circle ≃ₜ smoothCuffSet p hp n,
+      IsSmoothEmbedding (𝓡 1) (𝓡 2) ∞
+        ((ContinuousMap.subtypeVal _).comp d.toContinuousMap) ∧
+      d 1 = roundedCuffHomeomorph p hp n 1 ∧
+      d.toContinuousMap.HomotopicRel (roundedCuffHomeomorph p hp n).toContinuousMap {1} := by
+  obtain ⟨C, hX, hi⟩ := exists_isSmoothEmbedding_roundedCuff p hp n
+  let := C
+  let := hX
+  let m := roundedCuffHomeomorph p hp n
+  let : CompactSpace (smoothCuffSet p hp n) :=
+    Function.Surjective.compactSpace m.continuous m.surjective
+  let : ConnectedSpace (smoothCuffSet p hp n) := m.surjective.connectedSpace m.continuous
+  obtain ⟨d, hbase, ⟨H⟩⟩ := marked_circle_param m
+  refine ⟨d.toHomeomorph, ?_, hbase, ⟨H⟩⟩
+  have A : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ := ContinuousLinearEquiv.ofFinrankEq (by simp)
+  refine ⟨isImmersion_iff_forall_isImmersionAt.mpr (fun z ↦ ?_),
+    hi.isEmbedding.comp d.toHomeomorph.isEmbedding⟩
+  exact isImmersionAt_comp_diffeomorph_of_image_range_eq A (by simp [A.surjective.range_eq]) d le_rfl
+    (hi.isImmersion.isImmersionAt (d z))
+
 /-- The marked external perimeter has a smoothly embedded circle representative on the
 intrinsic boundary, with the same image and the same homotopy class relative to its basepoint. -/
 theorem exists_smoothParam_roundedCuff (p : ℕ) (hp : Odd p) (n : ℤ) :
@@ -96,29 +118,82 @@ theorem exists_smoothParam_roundedCuff (p : ℕ) (hp : Odd p) (n : ℤ) :
       IsSmoothEmbedding (𝓡 1) (𝓡 2) ∞ f ∧ range f = smoothCuffSet p hp n ∧
       f 1 = (roundedCuffHomeomorph p hp n 1).val ∧
       f.HomotopicRel ((ContinuousMap.subtypeVal _).comp (roundedCuffHomeomorph p hp n).toContinuousMap) {1} := by
-  obtain ⟨C,hX,hi⟩ := exists_isSmoothEmbedding_roundedCuff p hp n
-  let := C
-  let := hX
-  let m := roundedCuffHomeomorph p hp n
-  let : CompactSpace (smoothCuffSet p hp n) := Function.Surjective.compactSpace m.continuous m.surjective
-  let : ConnectedSpace (smoothCuffSet p hp n) := m.surjective.connectedSpace m.continuous
-  obtain ⟨d,hbase,⟨H⟩⟩ := marked_circle_param m
+  obtain ⟨d, hs, hb, ⟨H⟩⟩ := exists_smoothParam_roundedCuffRel p hp n
   let i := ContinuousMap.subtypeVal (smoothCuffSet p hp n)
-  refine ⟨i.comp d.toHomeomorph.toContinuousMap,?_,?_,congrArg Subtype.val hbase,⟨H.compContinuousMap i⟩⟩
-  · have A : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ := ContinuousLinearEquiv.ofFinrankEq (by simp)
-    refine ⟨isImmersion_iff_forall_isImmersionAt.mpr (fun z ↦ ?_),hi.isEmbedding.comp d.toHomeomorph.isEmbedding⟩
-    exact isImmersionAt_comp_diffeomorph_of_image_range_eq A (by simp [A.surjective.range_eq]) d le_rfl
-      (hi.isImmersion.isImmersionAt (d z))
-  · ext z
-    constructor
-    · rintro ⟨k,rfl⟩
-      exact (d k).property
-    · intro hz
-      obtain ⟨k,hk⟩ := d.surjective (⟨z,hz⟩ : smoothCuffSet p hp n)
-      exact ⟨k,congrArg Subtype.val hk⟩
+  refine ⟨i.comp d.toContinuousMap, hs, ?_, congrArg Subtype.val hb, ⟨H.compContinuousMap i⟩⟩
+  change range (Subtype.val ∘ (d : Circle → smoothCuffSet p hp n)) = _
+  rw [d.surjective.range_comp, Subtype.range_coe]
 
 open SeparatingSlit OneHoleContour
 open scoped commutatorElement
+
+/-- A preferred parametrization with its based homotopy retained in the actual cuff. -/
+structure PreferredSmoothCuff (p : ℕ) (hp : Odd p) where
+  /-- Homeomorphism onto the embedded cuff with the positive perimeter orientation. -/
+  param : Circle ≃ₜ smoothCuffSet p hp longitudeWinding
+  smooth : IsSmoothEmbedding (𝓡 1) (𝓡 2) ∞
+    ((ContinuousMap.subtypeVal _).comp param.toContinuousMap)
+  base : param 1 = roundedCuffHomeomorph p hp longitudeWinding 1
+  homotopic : param.toContinuousMap.HomotopicRel
+    (roundedCuffHomeomorph p hp longitudeWinding).toContinuousMap {1}
+  /-- The physical loop induced by the marked circle parametrization. -/
+  loop : Path (endPantsOnBoundary p hp 0 (Or.inl rfl) (loop upperCut))
+    (endPantsOnBoundary p hp 0 (Or.inl rfl) (loop upperCut))
+  loop_apply : ∀ t, (loop t).val = physicalBar p hp (param (unitToCircle t)).val.val
+  commutator : PathGroup.map (ContinuousMap.subtypeVal _) _
+    (PathGroup.conjPath (perimeterAccess p hp) (pathClass loop)) =
+      ⁅endWord p hp 0 innerMeridianOne,
+        (pathClass (peripheralLoop p hp (closingLoop longitudeWinding)))⁻¹⁆
+
+/-- The smooth physical parametrization obtained by including the preferred embedded cuff. -/
+def PreferredSmoothCuff.toContinuousMap {p : ℕ} {hp : Odd p} (D : PreferredSmoothCuff p hp) :
+    C(Circle, (𝓡∂ 3).boundary (Bar p hp)) :=
+  (ContinuousMap.subtypeVal _).comp D.param.toContinuousMap
+
+/-- The preferred parametrization has the whole intrinsic rounded cuff as its image. -/
+theorem PreferredSmoothCuff.range_toContinuousMap {p : ℕ} {hp : Odd p}
+    (D : PreferredSmoothCuff p hp) :
+    range D.toContinuousMap = smoothCuffSet p hp longitudeWinding := by
+  change range (Subtype.val ∘ (D.param : Circle → smoothCuffSet p hp longitudeWinding)) = _
+  rw [D.param.surjective.range_comp, Subtype.range_coe]
+
+private theorem nonempty_preferredSmoothCuff (p : ℕ) (hp : Odd p) :
+    Nonempty (PreferredSmoothCuff p hp) := by
+  obtain ⟨d, hs, hbase, ⟨H⟩⟩ := exists_smoothParam_roundedCuffRel p hp longitudeWinding
+  let i := ContinuousMap.subtypeVal (smoothCuffSet p hp longitudeWinding)
+  let f := i.comp d.toContinuousMap
+  have hfbase : f 1 = (roundedCuffHomeomorph p hp longitudeWinding 1).val :=
+    congrArg Subtype.val hbase
+  let H' := H.compContinuousMap i
+  let m := roundedCuffHomeomorph p hp longitudeWinding
+  let g := (physicalBoundary p hp).toContinuousMap
+  let c := roundedPerimeter p hp longitudeWinding 1
+  have he (t : I) : g (m (unitToCircle t)).val = c t := Subtype.ext <|
+    (roundedCuffHomeomorph_physical p hp longitudeWinding _).trans
+      (roundedCuff_unitToCircle p hp longitudeWinding 1 t)
+  have he₀ : g (f 1) = c 0 := by simpa only [unitToCircle_zero,hfbase] using he 0
+  let q : Path _ _ :=
+    { toFun := fun t ↦ g (f (unitToCircle t))
+      continuous_toFun := g.continuous.comp (f.continuous.comp unitToCircle.continuous)
+      source' := (congrArg (fun z ↦ g (f z)) unitToCircle_zero).trans (he₀.trans c.source)
+      target' := (congrArg (fun z ↦ g (f z)) unitToCircle_one).trans (he₀.trans c.source) }
+  have hqc : q.Homotopic c := by
+    refine ⟨{ toFun := fun y ↦ g (H' (y.1,unitToCircle y.2))
+              continuous_toFun := g.continuous.comp (H'.continuous.comp (continuous_fst.prodMk
+                (unitToCircle.continuous.comp continuous_snd)))
+              map_zero_left := fun t ↦ congrArg g (H'.apply_zero _)
+              map_one_left := fun t ↦ (congrArg g (H'.apply_one _)).trans (he t)
+              prop' := ?_ }⟩
+    rintro u t (rfl | rfl) <;> apply congrArg g
+    · exact H'.prop u _ (Set.mem_singleton_iff.mpr unitToCircle_zero)
+    · exact H'.prop u _ (Set.mem_singleton_iff.mpr unitToCircle_one)
+  exact ⟨⟨d, hs, hbase, ⟨H⟩, q, fun _ ↦ rfl, by
+    rw [pathClass_eq hqc]
+    exact roundedPerimeter_preferred_commutator p hp⟩⟩
+
+/-- The selected smooth cuff together with its actual based homotopy and peripheral word. -/
+def preferredSmoothCuff (p : ℕ) (hp : Odd p) : PreferredSmoothCuff p hp :=
+  Classical.choice (nonempty_preferredSmoothCuff p hp)
 
 /-- At the preferred longitude winding, the smooth representative traverses a physical
 boundary loop whose based image in the drilled satellite is the marked commutator. -/
@@ -132,27 +207,7 @@ theorem exists_smoothParam_preferred_commutator (p : ℕ) (hp : Odd p) :
         (PathGroup.conjPath (perimeterAccess p hp) (pathClass q)) =
         ⁅endWord p hp 0 innerMeridianOne,
           (pathClass (peripheralLoop p hp (closingLoop longitudeWinding)))⁻¹⁆ := by
-  obtain ⟨f,hs,hr,hbase,⟨H⟩⟩ := exists_smoothParam_roundedCuff p hp longitudeWinding
-  let m := roundedCuffHomeomorph p hp longitudeWinding
-  let g := (physicalBoundary p hp).toContinuousMap
-  let c := roundedPerimeter p hp longitudeWinding 1
-  have he (t : I) : g (m (unitToCircle t)).val = c t := Subtype.ext <|
-    (roundedCuffHomeomorph_physical p hp longitudeWinding _).trans (roundedCuff_unitToCircle p hp longitudeWinding 1 t)
-  have he₀ : g (f 1) = c 0 := by simpa only [unitToCircle_zero,hbase] using he 0
-  let q : Path _ _ := { toFun := fun t ↦ g (f (unitToCircle t))
-                        continuous_toFun := g.continuous.comp (f.continuous.comp unitToCircle.continuous)
-                        source' := (congrArg (fun z ↦ g (f z)) unitToCircle_zero).trans (he₀.trans c.source)
-                        target' := (congrArg (fun z ↦ g (f z)) unitToCircle_one).trans (he₀.trans c.source) }
-  have hqc : q.Homotopic c := by
-    refine ⟨{ toFun := fun y ↦ g (H (y.1,unitToCircle y.2))
-              continuous_toFun := g.continuous.comp (H.continuous.comp (continuous_fst.prodMk
-                (unitToCircle.continuous.comp continuous_snd)))
-              map_zero_left := fun t ↦ congrArg g (H.apply_zero _)
-              map_one_left := fun t ↦ (congrArg g (H.apply_one _)).trans (he t)
-              prop' := ?_ }⟩
-    rintro u t (rfl | rfl) <;> apply congrArg g
-    · exact H.prop u _ (Set.mem_singleton_iff.mpr unitToCircle_zero)
-    · exact H.prop u _ (Set.mem_singleton_iff.mpr unitToCircle_one)
-  exact ⟨f,q,hs,hr,fun _ ↦ rfl,by rw [pathClass_eq hqc]; exact roundedPerimeter_preferred_commutator p hp⟩
+  let D := preferredSmoothCuff p hp
+  exact ⟨D.toContinuousMap, D.loop, D.smooth, D.range_toContinuousMap, D.loop_apply, D.commutator⟩
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CornerRounding
