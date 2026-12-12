@@ -457,7 +457,7 @@ theorem coefficient_mem_jetRange (k H : Type) [Field k] [CommRing H] [HopfAlgebr
   kernelCoefficient_mem_jetRange k H N i hi h
 
 /-- Every regular function on the arc kernel is a finite sum of rotation eigenvectors. -/
-theorem rotationWeights_span (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgebra k H] :
+theorem rotationWeights_span (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] :
     ⨆ i, rotationWeight (kernelRescale k H 2).toLinearMap i = ⊤ :=
   kernelRotationWeights_span k H
 
