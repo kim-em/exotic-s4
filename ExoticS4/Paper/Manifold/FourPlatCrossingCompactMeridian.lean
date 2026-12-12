@@ -8,7 +8,7 @@ Shrinking the plotted torus into the actual crossing tube and expanding in the
 tube coordinates gives one basepoint path for both disk loops (X l.947–958).
 -/
 
-open TauCeti Metric Set Topology unitInterval
+open TauCeti Metric Set Topology unitInterval Filter
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat
 
@@ -266,6 +266,23 @@ private theorem exteriorCrossingRawMeridian_zpow (n : ℤ) :
   simpa only [exteriorCrossingRawMeridian, map_zpow, TauCeti.FundamentalGroup.map_fromPath]
     using hh'
 
+private theorem capExteriorRead_of_boundaryComparison {n : ℤ}
+    {q : Path crossingParallelBase (boundaryIncluded (1, 1))}
+    (hm : (crossingDiskMeridian.trans q).Homotopic
+      (q.trans ((torusCurve n 0).map boundaryIncluded.continuous)))
+    (hl : (crossingDiskParallel.trans q).Homotopic (q.trans crossingPreferredLoop)) :
+    capExteriorRead (twistToCrossingParallel.trans q) exteriorCrossingRawMeridian ^ n =
+      capCrossingMeridian⁻¹ ∧
+    capExteriorRead (twistToCrossingParallel.trans q)
+      (FundamentalGroup.fromPath (.mk exteriorCrossingLongitude)) =
+        (pathClass upperMeridian₁ * upperTwistWord⁻¹ *
+          (pathClass upperMeridian₁)⁻¹ * upperTwistWord)⁻¹ := by
+  constructor
+  · rw [← map_zpow, exteriorCrossingRawMeridian_zpow, capExteriorRead_path, Path.map_map,
+      PathGroup.conjPath_trans, conjPath_eq_of_homotopic hm, capCrossingMeridian]
+  · rw [capExteriorRead_path, exteriorCrossingLongitude_map, PathGroup.conjPath_trans,
+      conjPath_eq_of_homotopic hl, crossingParallel_word]
+
 /-- At the same exterior marking, the known longitude word and the actual
 normal-degree power of the raw meridian read as the inverses of the
 corresponding cap paths (X, lines 947–958 and 1034–1039). -/
@@ -278,11 +295,240 @@ theorem capExteriorRead_common_boundary :
           (pathClass upperMeridian₁ * upperTwistWord⁻¹ *
             (pathClass upperMeridian₁)⁻¹ * upperTwistWord)⁻¹ := by
   obtain ⟨n, q, hm, hl⟩ := crossingDiskLoops_common_boundary
-  refine ⟨n, q, ?_, ?_⟩
-  · rw [← map_zpow, exteriorCrossingRawMeridian_zpow, capExteriorRead_path, Path.map_map,
-      PathGroup.conjPath_trans, conjPath_eq_of_homotopic hm, capCrossingMeridian]
-  · rw [capExteriorRead_path, exteriorCrossingLongitude_map, PathGroup.conjPath_trans,
-      conjPath_eq_of_homotopic hl, crossingParallel_word]
+  exact ⟨n, q, capExteriorRead_of_boundaryComparison hm hl⟩
+
+private def compactification : OnePoint (ℂ × ℝ) ≃ₜ AmbientSphere :=
+  OnePoint.equivOfIsEmbeddingOfRangeEq north chart chart_embedding.isEmbedding range_chart
+
+private theorem compactification_coe (p : ℂ × ℝ) :
+    compactification (p : OnePoint (ℂ × ℝ)) = chart p :=
+  OnePoint.equivOfIsEmbeddingOfRangeEq_apply_coe _ _ _ _ p
+
+private def phaseCutoff (p : ℂ × ℝ) : ℝ :=
+  min 1 (max 0 (3 - (‖p.1 + 1‖ + |p.2|)))
+
+private def plottedPhaseValue : C(ℂ × ℝ, ℂ) :=
+  ⟨fun p ↦ -1 + (phaseCutoff p : ℂ) * ((2 - (‖p.1 + 1‖ : ℝ) : ℝ) + (p.2 : ℂ) * Complex.I),
+    by unfold phaseCutoff; fun_prop⟩
+
+private theorem phaseCutoff_eq_one (p : ℂ × ℝ) (hp : ‖p.1 + 1‖ + |p.2| ≤ 2) :
+    phaseCutoff p = 1 :=
+  min_eq_left ((by linarith : 1 ≤ 3 - (‖p.1 + 1‖ + |p.2|)).trans (le_max_right _ _))
+
+private theorem plottedPhaseValue_zero (p : ℂ × ℝ) (hp : plottedPhaseValue p = 0) :
+    p ∈ range crossing := by
+  have hn : phaseCutoff p ≠ 0 := by
+    intro he
+    simp [plottedPhaseValue, he] at hp
+  have hpos : 0 ≤ phaseCutoff p := le_min (by norm_num) (le_max_left _ _)
+  have hi := congrArg Complex.im hp
+  have him : phaseCutoff p * p.2 = 0 := by
+    simpa [plottedPhaseValue, Complex.mul_im] using hi
+  have hz : p.2 = 0 := (mul_eq_zero.mp him).resolve_left hn
+  have hr := congrArg Complex.re hp
+  have hre : -1 + phaseCutoff p * (2 - ‖p.1 + 1‖) = 0 := by
+    simpa [plottedPhaseValue, Complex.mul_re] using hr
+  have hb : ‖p.1 + 1‖ ≤ 2 := by
+    by_contra! h
+    linarith [mul_nonpos_of_nonneg_of_nonpos hpos (sub_nonpos.mpr h.le)]
+  rw [phaseCutoff_eq_one p (by simpa [hz] using hb)] at hre
+  have he : ‖p.1 + 1‖ = 1 := by linarith
+  refine ⟨⟨p.1 + 1, mem_sphere_zero_iff_norm.mpr he⟩, ?_⟩
+  apply Prod.ext
+  · exact add_sub_cancel_right _ _
+  · exact hz.symm
+
+private theorem plottedPhaseValue_cocompact :
+    Tendsto plottedPhaseValue (coclosedCompact (ℂ × ℝ)) (𝓝 (-1)) := by
+  apply tendsto_const_nhds.congr'
+  have hc : IsCompact (closedBall (0 : ℂ × ℝ) 4) := isCompact_closedBall _ _
+  filter_upwards [hc.compl_mem_coclosedCompact_of_isClosed isClosed_closedBall] with p hp
+  have h₀ : 4 < ‖p‖ := lt_of_not_ge (by
+    simpa only [mem_compl_iff, mem_closedBall, dist_zero_right] using hp)
+  have h₁ : ‖p.1‖ ≤ ‖p.1 + 1‖ + 1 := by
+    simpa [norm_one] using (norm_sub_le (p.1 + 1) (1 : ℂ))
+  have h₂ : ‖p‖ ≤ ‖p.1 + 1‖ + |p.2| + 1 := by
+    rw [Prod.norm_def, Real.norm_eq_abs]
+    exact max_le (by linarith [abs_nonneg p.2]) (by linarith [norm_nonneg (p.1 + 1)])
+  have he : phaseCutoff p = 0 := by
+    unfold phaseCutoff
+    rw [max_eq_left (by linarith), min_eq_right (by norm_num)]
+  simp [plottedPhaseValue, he]
+
+private def sphericalPhaseValue : C(AmbientSphere, ℂ) :=
+  (OnePoint.continuousMapMk plottedPhaseValue (-1) plottedPhaseValue_cocompact).comp
+    compactification.symm.toContinuousMap
+
+private theorem sphericalPhaseValue_compactification (p : OnePoint (ℂ × ℝ)) :
+    sphericalPhaseValue (compactification p) =
+      OnePoint.continuousMapMk plottedPhaseValue (-1) plottedPhaseValue_cocompact p := by
+  unfold sphericalPhaseValue
+  rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, compactification.symm_apply_apply]
+
+private theorem sphericalPhaseValue_chart (p : ℂ × ℝ) :
+    sphericalPhaseValue (chart p) = plottedPhaseValue p := by
+  rw [← compactification_coe, sphericalPhaseValue_compactification]
+  rfl
+
+private theorem sphericalPhaseValue_ne_zero (z : LinkComplement) :
+    sphericalPhaseValue z.val ≠ 0 := by
+  intro hz
+  have he : z.val = compactification (compactification.symm z.val) :=
+    (compactification.apply_symm_apply _).symm
+  revert hz
+  generalize hq : compactification.symm z.val = q at he
+  cases q with
+  | infty =>
+    rw [he, sphericalPhaseValue_compactification]
+    change (-1 : ℂ) ≠ 0
+    norm_num
+  | coe p =>
+    rw [he, compactification_coe, sphericalPhaseValue_chart]
+    intro hp
+    obtain ⟨u, hu⟩ := plottedPhaseValue_zero p hp
+    exact z.property (mem_iUnion_of_mem 1 ⟨u, (congrArg chart hu).trans
+      ((compactification_coe p).symm.trans he.symm)⟩)
+
+/-- The plotted normal phase on the complement of the four-plat link, with
+constant value near the stereographic pole (X, lines 947–955). -/
+def crossingPlottedPhase : C(LinkComplement, Circle) :=
+  ⟨fun z ↦ PantsShear.circlePhase (sphericalPhaseValue z.val) (sphericalPhaseValue_ne_zero z),
+    (PantsShear.contDiffOn_phase.continuousOn.comp_continuous
+      (sphericalPhaseValue.continuous.comp continuous_subtypeVal) sphericalPhaseValue_ne_zero
+      ).subtype_mk _⟩
+
+private theorem plottedPhaseValue_on_torus (q : Circle × Circle) :
+    plottedPhaseValue (crossingNormalCoord 1 q) = ((1 / 12 : ℝ) : ℂ) * (q.1 : ℂ) := by
+  let p := crossingNormalCoord 1 q
+  have hRe := abs_le.mp ((Complex.abs_re_le_norm (q.1 : ℂ)).trans_eq (Circle.norm_coe q.1))
+  have hIm := (Complex.abs_im_le_norm (q.1 : ℂ)).trans_eq (Circle.norm_coe q.1)
+  have hr : ‖p.1 + 1‖ = 1 - (q.1 : ℂ).re / 12 := by
+    change ‖(1 - 1 * ((q.1 : ℂ).re / 12)) • (Complex.I * (q.2 : ℂ)) - 1 + 1‖ = _
+    rw [one_mul, sub_add_cancel, norm_smul, norm_mul, Complex.norm_I, Circle.norm_coe, mul_one,
+      Real.norm_of_nonneg (by linarith [hRe.2]), mul_one]
+  have hi : p.2 = (q.1 : ℂ).im / 12 := one_mul _
+  have hb : ‖p.1 + 1‖ + |p.2| ≤ 2 := by
+    rw [hr, hi, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 12)]
+    linarith [hRe.1]
+  change -1 + (phaseCutoff p : ℂ) * ((2 - (‖p.1 + 1‖ : ℝ) : ℝ) + (p.2 : ℂ) * Complex.I)
+    = ((1 / 12 : ℝ) : ℂ) * (q.1 : ℂ)
+  rw [phaseCutoff_eq_one p hb, hr, hi]
+  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> ring
+
+private theorem crossingPlottedPhase_torus (q : Circle × Circle) :
+    crossingPlottedPhase (crossingPeripheralTorus q) = q.1 := by
+  apply Circle.ext
+  change PantsShear.phase (sphericalPhaseValue (chart (crossingNormalCoord 1 q))) = (q.1 : ℂ)
+  rw [sphericalPhaseValue_chart, plottedPhaseValue_on_torus]
+  exact PantsShear.phase_pos_mul (by norm_num) _
+
+/-- The positive disk meridian has degree one in the plotted normal phase
+(X, lines 947–955). -/
+theorem crossingPlottedPhase_diskMeridian_degree :
+    Circle.degree (crossingDiskMeridian.map crossingPlottedPhase.continuous) = 1 := by
+  rw [← Circle.degree_expLoop]
+  apply Circle.degree_congr
+  intro t
+  change crossingPlottedPhase (crossingPeripheralTorus (Circle.expLoop t, 1)) = Circle.expLoop t
+  exact crossingPlottedPhase_torus _
+
+
+/-- The compact meridian sign is the plotted normal winding of the positive
+raw meridian on the actual compact tube (X, lines 947–958). -/
+def crossingCompactMeridianSign : ℤ :=
+  Circle.degree (((torusCurve 1 0).map (boundaryMap 1).continuous).map
+    (crossingPlottedPhase.comp exteriorInComplement).continuous)
+
+private theorem crossingPlottedPhase_slope_degree (n : ℤ) :
+    Circle.degree (((torusCurve n 0).map boundaryIncluded.continuous).map
+      crossingPlottedPhase.continuous) = n * crossingCompactMeridianSign := by
+  let f := crossingPlottedPhase.comp exteriorInComplement
+  let e := Circle.fundamentalGroupMulEquiv (f (boundaryMap 1 (1, 1)))
+  have he := congrArg (fun x ↦ e (FundamentalGroup.map f (boundaryMap 1 (1, 1)) x))
+    (exteriorCrossingRawMeridian_zpow n)
+  change e (FundamentalGroup.map f (boundaryMap 1 (1, 1)) (exteriorCrossingRawMeridian ^ n)) =
+    e (FundamentalGroup.map f (boundaryMap 1 (1, 1)) _) at he
+  rw [map_zpow, map_zpow, exteriorCrossingRawMeridian,
+    TauCeti.FundamentalGroup.map_fromPath, TauCeti.FundamentalGroup.map_fromPath] at he
+  dsimp only [e] at he
+  rw [Circle.fundamentalGroupMulEquiv_fromPath, Circle.fundamentalGroupMulEquiv_fromPath] at he
+  have hd := congrArg Multiplicative.toAdd he
+  rw [toAdd_zpow, zsmul_eq_mul] at hd
+  calc
+    _ = Circle.degree (((torusCurve n 0).map (boundaryMap 1).continuous).map f.continuous) :=
+      Circle.degree_congr _ _ (fun _ ↦ rfl)
+    _ = _ := hd.symm
+
+private theorem degree_eq_of_basedComparison {x y : Circle} {γ : Path x x} {δ : Path y y}
+    {p : Path x y} (h : (γ.trans p).Homotopic (p.trans δ)) : Circle.degree γ = Circle.degree δ := by
+  have h' : (p.symm.trans (γ.trans p)).Homotopic δ := by
+    rw [← Path.Homotopic.Quotient.eq] at h ⊢
+    simp only [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm] at h ⊢
+    rw [h, ← Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.symm_trans,
+      Path.Homotopic.Quotient.refl_trans]
+  exact (Circle.degree_symm_trans_trans γ p).symm.trans (Circle.degree_eq_of_homotopic h')
+
+private theorem normalDegree_eq_sign {n : ℤ}
+    {q : Path crossingParallelBase (boundaryIncluded (1, 1))}
+    (hm : (crossingDiskMeridian.trans q).Homotopic
+      (q.trans ((torusCurve n 0).map boundaryIncluded.continuous))) :
+    n = crossingCompactMeridianSign ∧
+      (crossingCompactMeridianSign = 1 ∨ crossingCompactMeridianSign = -1) := by
+  have h := hm.map crossingPlottedPhase
+  rw [Path.map_trans, Path.map_trans] at h
+  have hp := degree_eq_of_basedComparison h
+  rw [crossingPlottedPhase_diskMeridian_degree, crossingPlottedPhase_slope_degree] at hp
+  have hs : crossingCompactMeridianSign = 1 ∨ crossingCompactMeridianSign = -1 := by
+    rcases le_total 0 crossingCompactMeridianSign with hpos | hneg
+    · exact Or.inl (Int.eq_one_of_mul_eq_one_left hpos hp.symm)
+    · have hprod : (-n) * (-crossingCompactMeridianSign) = 1 := by
+        rw [neg_mul_neg]
+        exact hp.symm
+      have he := Int.eq_one_of_mul_eq_one_left (neg_nonneg.mpr hneg) hprod
+      exact Or.inr (by omega)
+  refine ⟨?_, hs⟩
+  rcases hs with hs | hs
+  · rw [hs, mul_one] at hp
+    rw [hs]
+    exact hp.symm
+  · rw [hs] at hp ⊢
+    linarith
+
+/-- The plotted normal phase measures orientation by a unit sign on the actual
+raw meridian of the tube (X, lines 947–958). -/
+theorem crossingCompactMeridianSign_cases :
+    crossingCompactMeridianSign = 1 ∨ crossingCompactMeridianSign = -1 := by
+  obtain ⟨_, _, hm, _⟩ := crossingDiskLoops_common_boundary
+  exact (normalDegree_eq_sign hm).2
+
+/-- A common boundary marking for the signed compact meridian and the positive
+preferred longitude (X, lines 947–958). -/
+theorem crossingDiskLoops_common_signed_boundary :
+    ∃ q : Path crossingParallelBase (boundaryIncluded (1, 1)),
+      (crossingDiskMeridian.trans q).Homotopic (q.trans
+        ((torusCurve crossingCompactMeridianSign 0).map boundaryIncluded.continuous)) ∧
+      (crossingDiskParallel.trans q).Homotopic (q.trans crossingPreferredLoop) := by
+  obtain ⟨_, q, hm, hl⟩ := crossingDiskLoops_common_boundary
+  exact ⟨q, (normalDegree_eq_sign hm).1 ▸ hm, hl⟩
+
+/-- The positive raw meridian reads as the cap meridian to the negative of its
+plotted-normal sign. The longitude reads in the same marking, with the inversion
+from composition to traversal order (X, lines 947–958 and 1034–1039). -/
+theorem capExteriorRead_common_signed_boundary :
+    ∃ q : Path crossingParallelBase (boundaryIncluded (1, 1)),
+      capExteriorRead (twistToCrossingParallel.trans q) exteriorCrossingRawMeridian =
+        capCrossingMeridian ^ (-crossingCompactMeridianSign) ∧
+      capExteriorRead (twistToCrossingParallel.trans q)
+        (FundamentalGroup.fromPath (.mk exteriorCrossingLongitude)) =
+          (pathClass upperMeridian₁ * upperTwistWord⁻¹ *
+            (pathClass upperMeridian₁)⁻¹ * upperTwistWord)⁻¹ := by
+  obtain ⟨q, hm, hl⟩ := crossingDiskLoops_common_signed_boundary
+  obtain ⟨h, hLongitude⟩ := capExteriorRead_of_boundaryComparison hm hl
+  refine ⟨q, ?_, hLongitude⟩
+  rcases crossingCompactMeridianSign_cases with hs | hs
+  · simpa only [hs, zpow_one, zpow_neg] using h
+  · rw [hs, zpow_neg, zpow_one, inv_inj] at h
+    simpa only [hs, neg_neg, zpow_one] using h
 
 end
 
