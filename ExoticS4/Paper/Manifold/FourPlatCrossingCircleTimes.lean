@@ -22,20 +22,20 @@ noncomputable def f (t : ℝ) : ℝ := 313 / 144 + (13 / 6) * Real.sin (2 * π *
 /-- Descent time of `f` through level `c` in `(1 / 2, 3 / 4)`, as an offset from `1 / 2`. -/
 noncomputable def a (c : ℝ) : ℝ := Real.arcsin (6 / 13 * (313 / 144 - c)) / (2 * π)
 
-lemma a_pos {c : ℝ} (_h1 : 1 / 144 < c) (h2 : c < 313 / 144) : 0 < a c := by
+lemma a_pos {c : ℝ} (h2 : c < 313 / 144) : 0 < a c := by
   unfold a
   have : 0 < Real.arcsin (6 / 13 * (313 / 144 - c)) :=
     Real.arcsin_pos.mpr (by nlinarith)
   positivity
 
-lemma a_lt {c : ℝ} (h1 : 1 / 144 < c) (_h2 : c < 313 / 144) : a c < 1 / 4 := by
+lemma a_lt {c : ℝ} (h1 : 1 / 144 < c) : a c < 1 / 4 := by
   unfold a
   have h : Real.arcsin (6 / 13 * (313 / 144 - c)) < π / 2 := by
     apply Real.arcsin_lt_pi_div_two.mpr; linarith
   rw [div_lt_iff₀ (by positivity)]
   nlinarith [Real.pi_pos]
 
-lemma a_strictAnti {c d : ℝ} (hcd : c < d) (_hc : 1 / 144 < c) (hd : d < 313 / 144) :
+lemma a_strictAnti {c d : ℝ} (hcd : c < d) (hc : 1 / 144 < c) (hd : d < 313 / 144) :
     a d < a c := by
   unfold a
   apply div_lt_div_of_pos_right _ (by positivity)
@@ -67,10 +67,10 @@ theorem crossing_times (h : ℝ) (hl : -1 / 12 < h) (hu : h < 1 / 12) :
   have c2l : 1 / 144 < h / 2 + 7 / 16 := by linarith
   have c2u : h / 2 + 7 / 16 < 313 / 144 := by linarith
   have hlt := a_strictAnti (c := h / 2 + 3 / 8) (d := h / 2 + 7 / 16) (by linarith) c1l c2u
-  have p1 := a_pos c1l c1u
-  have p2 := a_pos c2l c2u
-  have q1 := a_lt c1l c1u
-  have q2 := a_lt c2l c2u
+  have p1 := a_pos c1u
+  have p2 := a_pos c2u
+  have q1 := a_lt c1l
+  have q2 := a_lt c2l
   refine ⟨1 / 2 + a (h / 2 + 7 / 16), 1 / 2 + a (h / 2 + 3 / 8), 1 - a (h / 2 + 3 / 8),
     1 - a (h / 2 + 7 / 16), ?_, ?_, ?_, ?_, ?_, ?_, f_down c2l c2u, f_down c1l c1u,
     f_up c1l c1u, f_up c2l c2u⟩ <;> linarith

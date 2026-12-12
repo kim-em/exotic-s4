@@ -58,12 +58,15 @@ private theorem comparison_homotopic_lower {h : Height} (hh : cutoff ≤ directe
     Path.subpath_zero_one] at hc
   exact hc
 
+/-- The basepoint of the native crossing circle agrees with its round-slice basepoint
+under `heightHalfRound` (X, lines 947–955). -/
 theorem nativeCrossingCircle_round_base (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
     heightHalfRound b (nativeSliceInclusion b h hh (crossingCircleMap h 1)) =
       roundSliceLevel b h hh (crossingCircleMap h 1) := by
   rw [heightHalfRound_nativeSliceInclusion, slicePlanarAuto_crossingCircle_base]
 
-/-- In the round coordinates, the inclusion of the native circle is angular untwisting. -/
+/-- In the round coordinates, the inclusion of the native crossing circle is angular untwisting
+(X, lines 947–955 and 1034–1039). -/
 theorem nativeCrossingCircle_round (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
     ((((crossingCircleSlice h).map (nativeSliceInclusion b h hh).continuous).map
       (heightHalfRound b).continuous).cast (nativeCrossingCircle_round_base b h hh).symm
@@ -84,6 +87,8 @@ def physicalLowerCrossingCircleLoop (h : Height) (hh : cutoff ≤ directed false
     ((crossingCircleUntwisted h).map (roundSliceLevel false h hh).continuous) ▷ access.symm)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Given a whisker `l` in the positive transverse open set, the physical crossing circle
+in the lower round half has stable-letter word `g₀ * g₁⁻¹` (X, lines 947–955 and 1034–1039). -/
 theorem physicalLowerCrossingCircleLoop_word (h : Height) (hh : cutoff ≤ directed false h.val)
     (l : Arrow (roundStar false).center (roundCrossingCircleBase false h hh)) :
     physicalLowerCrossingCircleLoop h hh l =
