@@ -297,7 +297,7 @@ theorem vertFromMid_crossingWord {a b : E.catVertA.Obj}
         ((E.mapClvR.app b).f m) ((E.funClv.map a b).f f) ((E.mapClvL.app a).f x) :=
   E.funClv.pushBarTensor_crossingWord E.mapClvR E.mapClvL m f x
 
-/-- **End-to-end crossing-word agreement across the middle span `Wvert → WvertA ← Wmid → Wclv`**:
+/-- Crossing-word agreement across the middle span `Wvert → WvertA ← Wmid → Wclv`:
 when a full-middle right coefficient `mMid` maps via `mapMidR` to the extended right coefficient
 `(mapExtR.app b).f mVert`, the length-one crossing words on `Wvert` and `Wmid` map to the exact
 same crossing word in `WvertA`, and `vertFromMid` transports it to the composite exterior arrow
@@ -324,7 +324,7 @@ theorem span_crossingWord_transport {a b : E.catVert.Obj}
 
 /-- **Cohomology transport of retained-arrow pairings across the inverted middle span**
 (X l.3464–3472, 3751–3774): assuming `hLoc : E.locMid.QuasiIso`, inverting `E.locMid` transports
-both `barPair_balance` readings of a closed exterior arrow `f` from `Wvert.H` through `WvertA.H`
+both `barPair_balance` evaluations of a closed exterior arrow `f` from `Wvert.H` through `WvertA.H`
 and `Wmid.H` into `Wclv.H`. -/
 theorem span_barPair_transport_mapH (hLoc : E.locMid.QuasiIso) {a b : E.catVert.Obj}
     (mVert : (E.rightVert.obj b).H) (mMid : (E.rightMid.obj (E.funExt.obj b)).H)

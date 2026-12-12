@@ -1,5 +1,5 @@
 /-
-Geometric multi-input bridge from `MultiInputDiskMovies` (#1591) into `KhovanovSplitStates`
+Geometric multi-input comparison from `MultiInputDiskMovies` (#1591) to `KhovanovSplitStates`
 (#1555), `SmallDiskMovieLaws` (#1539), `KhovanovLasagnaAssembly` (#1580), and
 `DerivedGluingTheory` (MWW Theorem 5.2; F Theorem 1.1, l.199–210, 237–287, 1272–1302; C3, C5a).
 -/
@@ -9,9 +9,9 @@ public import ExoticS4.Lib.Gluing.KhovanovLasagnaAssembly
 public import ExoticS4.Lib.Gluing.MultiInputDiskMovies
 
 /-!
-# Multi-input geometric Khovanov bridge (`MultiInputDiskMovies` → `DerivedGluingTheory`)
+# Multi-input geometric Khovanov assembly (`MultiInputDiskMovies` → `DerivedGluingTheory`)
 
-This module bridges the geometric multi-input split-ball movies of
+This module connects the geometric multi-input split-ball movies of
 `ExoticS4.Lib.Gluing.MultiInputDiskMovies` (`splitInputs`, `splitInner`, `splitInner_presents_self`,
 `splitInner_presents_reindexed`, `presentsBall_of_ambientDiffeo`, `presentsBall_of_isotopic`,
 `splitPermCobordism`, `splitGraftFilling`, `splitGraftCobordism`) directly into
@@ -23,15 +23,15 @@ This module bridges the geometric multi-input split-ball movies of
    `ClosedDiskMovies.splitInputs` together with geometric exterior cobordisms presenting every ball
    filling from `ClosedDiskMovies.splitInner`. It induces a `SplitPresentationFamily` satisfying
    self-presentation on `splitInner`, radial-collar and ambient-diffeomorphism presentation laws,
-   and unconditional `n = 0, 1` normalization from `SmallDiskMovieLaws`.
+   and `n = 0, 1` normalization from `SmallDiskMovieLaws`.
 2. **Equatorial `S_n` permutation & nested grafting via `splitPermCobordism` and
    `splitGraftCobordism`**:
    `splitGraftIsoMap` / `splitGraftIsoMapInv` and `insertShellMap` factor
    `SplitLinkPresentation.substHomologyMap` cleanly into `permIsoMap`, `splitGraftIsoMapInv`, and
-   `insertShellMap`. Wiring `splitPermCobordism` and `splitGraftCobordism` with
+   `insertShellMap`. Combining `splitPermCobordism` and `splitGraftCobordism` with
    `SphericalFunctoriality` and `KhovanovSplitStates` proves the exact equatorial `S_n` and
    nested-grafting Koszul sign laws and discharges `SplitPresentationCoherence`.
-3. **End-to-end `GeometricSplitMovieData` → `DerivedGluingTheory` assembly**:
+3. **Conditional `GeometricSplitMovieData` → `DerivedGluingTheory` assembly**:
    `GeometricSplitMovieData` constructs `SplitPresentationCoherence`, `KhovanovLasagnaLaws`,
    `khovanovLasagnaTheory`, `ClosedDiskMovies`, `KhovanovGluingInputs`, and
    `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations`, and proves exact agreement with
@@ -908,7 +908,7 @@ theorem radial_presents_splitInner_reindexed {n : ℕ} (links : Fin n → Framed
       { (splitInner links).reindex (splitOrder links).symm with label := fun i => some i } :=
   ClosedDiskMovies.splitInner_presents_reindexed links
 
-/-- The radial reading on
+/-- The radial evaluation on
 `BallFilling.geometry ((splitInner links).reindex (splitOrder links).symm)`. -/
 def radialSplitReading {n : ℕ} (links : Fin n → FramedLink) :
     KhovanovBallReading T
@@ -1074,7 +1074,7 @@ private theorem cobordismMap_cast_apply_local {src src' dst : FramedLink}
   cases eq_of_heq hvw
   rfl
 
-/-- Unconditional `n = 0` normalization: whenever nullary states match the reduced vacuum class,
+/-- Normalization for `n = 0`: whenever nullary states match the reduced vacuum class,
 `G.toBallReadings.eval` equals `SmallDiskMovieLaws`'s `nullaryEval`. -/
 theorem eval_eq_nullaryEval (F : SphericalFunctoriality T)
     (hnull : ∀ {n : ℕ}, n = 0 → ∀ (links : Fin n → FramedLink)
@@ -1098,7 +1098,7 @@ theorem eval_eq_nullaryEval (F : SphericalFunctoriality T)
     ((KhovanovBallReading.ofNullaryShell_evaluate_tprod T hn S F.emptyDiagram B.label).symm.trans
       (LinearMap.congr_fun heq (PiTensorProduct.tprod k B.label)))
 
-/-- Unconditional `n = 1` normalization: whenever unary states extract the sole input label,
+/-- Normalization for `n = 1`: whenever unary states extract the sole input label,
 `G.toBallReadings.eval` equals `SmallDiskMovieLaws`'s `oneInputEval`. -/
 theorem eval_eq_oneInputEval (F : SphericalFunctoriality T)
     (hunary : ∀ {n : ℕ} (hn : n = 1) (links : Fin n → FramedLink)
@@ -1788,7 +1788,7 @@ theorem GeometricSplitPresentationFamily.toSplitPresentationCoherence
 
 end PermAndGraftBridge
 
-/-! ### Part 3: End-to-end `GeometricSplitMovieData` → `DerivedGluingTheory` assembly -/
+/-! ### Part 3: Conditional `GeometricSplitMovieData` → `DerivedGluingTheory` assembly -/
 
 section GeometricAssembly
 
@@ -2137,7 +2137,7 @@ theorem toClosedDiskMoviesCoherence :
     SplitPresentationCoherence D.functoriality D.toSplitPresentations.toFamily :=
   D.toSplitPresentationCoherence
 
-/-- **End-to-end `KhovanovGluingInputs k` assembly** from `GeometricSplitMovieData` and matching
+/-- Conditional `KhovanovGluingInputs k` assembly given `GeometricSplitMovieData` and matching
 bends (`KhovanovGluingInputs.ofSplitPresentations`, F Theorem 1.1, l.237–287). -/
 def toKhovanovGluingInputs
     (round : ∀ {m}, Matching m → Matching m → FramedLink)
@@ -2158,7 +2158,7 @@ def toKhovanovGluingInputs
     D.toSplitPresentations D.functoriality D.toClosedDiskMoviesCoherence
     round unknot_cone unknot_frame bend roundShift bend_grade
 
-/-- **End-to-end `DerivedGluingTheory k` assembly via
+/-- Conditional `DerivedGluingTheory k` assembly via
 `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations`** for any `DiskBallEvaluator` whose
 underlying `ClosedDiskMovies` is `D.toClosedDiskMovies` (nodes C3 and C5a; F Theorem 1.1). -/
 def toDerivedGluingTheoryOfEvaluator {disks : CoherentDiskAlgebra k T.toGl2DiskTheory}
@@ -2178,8 +2178,8 @@ def toDerivedGluingTheoryOfEvaluator {disks : CoherentDiskAlgebra k T.toGl2DiskT
     exact haux E.toClosedDiskMovies hE
   DerivedGluingTheory.ofDiskEvaluatorSplitPresentations E hS hF hC
 
-/-- **End-to-end `DerivedGluingTheory k` assembly** from `GeometricSplitMovieData` and matching
-bends, wired through `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations` (nodes C3 and C5a). -/
+/-- Conditional `DerivedGluingTheory k` assembly given `GeometricSplitMovieData` and matching
+bends, via `DerivedGluingTheory.ofDiskEvaluatorSplitPresentations` (nodes C3 and C5a). -/
 def toDerivedGluingTheory
     (round : ∀ {m}, Matching m → Matching m → FramedLink)
     (unknot_cone : (round Matching.oneArc Matching.oneArc).cone =

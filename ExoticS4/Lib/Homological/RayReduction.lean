@@ -881,9 +881,9 @@ theorem Hdeg_eq_bot_of_cone_negTwo_two_of_ray {C : GComplex k}
   rw [show h + (n : ℤ) * 2 = h + 2 * n by ring, show q + (n : ℤ) * (-2) = q - 2 * n by ring]
   exact hK n hn
 
-/-- **Paper X Lemma 10.4 (headline ray-reduction lower bound).**
-Let `r : Hom (C.shift.shift.qshift 2) C` be a bidegree-`(-2, 2)` chain endomorphism of `C`.
-If `(cone r).CohGE N` and `C.CohHLE M`, then `C.CohGE N`. -/
+/-- **Paper X Lemma 10.4 (ray-reduction lower bound).**
+Given a bidegree-`(-2, 2)` chain endomorphism `r : Hom (C.shift.shift.qshift 2) C` of `C`,
+`(cone r).CohGE N`, and `C.CohHLE M`, deduces `C.CohGE N`. -/
 theorem CohGE_of_cone_negTwo_two_of_CohHLE {C : GComplex k}
     (r : Hom (C.shift.shift.qshift 2) C) {M N : ℤ}
     (hcone : (cone r).CohGE N) (hM : C.CohHLE M) : C.CohGE N := by
