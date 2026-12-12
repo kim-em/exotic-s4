@@ -919,6 +919,13 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    operator vanishing on E_1 or E_2 is locally nilpotent on cohomology; (e) an operator both
    invertible and locally nilpotent on a module forces the module to be zero. Mathlib: filtered
    colimits, HomologicalComplex, spectral sequences (limited). S each, (d) M.
+   Formalized in `ExoticS4/Lib/Algebra/Toolkit.lean`: (a) `locallyNilpotent_add`, its
+   iterated form `locallyNilpotent_sum`, and the product rules `locallyNilpotent_mul_of_commute_left` /
+   `locallyNilpotent_mul_of_commute_right`; (b) `ker_smul_add_locallyNilpotent_eq_bot` and
+   `injective_smul_add_locallyNilpotent` (kernel/injectivity form; the commuting-unit case also uses
+   `RingTheory.Nilpotent.isUnit_add_left_of_commute`); (e) `subsingleton_of_bijective_of_locallyNilpotent`
+   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Not done: (c) the telescope complex and
+   its acyclicity, and (d), which need the bar-complex infrastructure.
 7. **Lemma 5.1 commutative-algebra core** (l.3027-3035): supports of derived tensor products over
    S_a (x) S_a with diagonal bimodules; lying over a localized vertex ring. M.
 8. **Lemma 5.4 algebra** (l.3263-3269, 3318-3348): A_0 = R[t_j]/(t_j^2 - D_j) is finite free
@@ -932,7 +939,11 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    identities. S-M.
 10. **Lemma 3.7 algebra** (l.2183-2203): in char 0, an element of an iterated Laurent series module
     with all partial derivatives zero is constant; coefficients nabla^nu/nu! from additivity of
-    shifts. S-M.
+    shifts. S-M. Done (one and two variables): `Lib/Algebra/LaurentDerivative.lean`
+    (`eq_C_of_derivative_eq_zero`, `innerDeriv`, `eq_C_of_iterate_derivative_eq_zero`) — over a char-0
+    field, a Laurent series with vanishing derivative is constant, and a nested series in two
+    Laurent variables with both partial derivatives zero is constant. The general multi-variable form
+    with the `nabla^nu/nu!` additivity of shifts remains open.
 11. **Hopf algebra part of Lemma 6.5** (l.3981-4008): commutative cocommutative Hopf algebra H over
     a char 0 field, bigraded with H^{h,q} = 0 for h > 0 or (h = 0, q > 0) and H^{0,0} = k. Then H is
     conilpotent and Psi_s = sum_j binom(s,j) J^{*j} satisfies Psi_s Psi_v = Psi_{sv}; in particular
