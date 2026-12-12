@@ -86,6 +86,11 @@ import ExoticS4.Lib.Algebra.ReducibleMetabelian
 import ExoticS4.Lib.Algebra.RescaledRelations
 import ExoticS4.Lib.Algebra.ResidueFiberTorsionFree
 import ExoticS4.Lib.Algebra.ResiduePairing
+import ExoticS4.Lib.Algebra.SchurWeylSL2
+import ExoticS4.Lib.Algebra.SchurWeylSL2.Bending
+import ExoticS4.Lib.Algebra.SchurWeylSL2.Duality
+import ExoticS4.Lib.Algebra.SchurWeylSL2.InvariantTensors
+import ExoticS4.Lib.Algebra.SchurWeylSL2.Matchings
 import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.ShearModule
@@ -1064,6 +1069,7 @@ import ExoticS4.Lib.Homological.GComplex
 import ExoticS4.Lib.Homological.GComplexInverse
 import ExoticS4.Lib.Homological.GComplexRetractKoszulAssembly
 import ExoticS4.Lib.Homological.GComplexTransport
+import ExoticS4.Lib.Homological.Hochschild.AlgebraHochschild
 import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
@@ -1086,6 +1092,10 @@ import ExoticS4.Lib.Homological.Hochschild.ReducedUnreducedHochschildAssembly
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.SlotProjection
 import ExoticS4.Lib.Homological.Hochschild.TensorCoordinates
+import ExoticS4.Lib.Homological.Hochschild.TriangularAlgebra
+import ExoticS4.Lib.Homological.Hochschild.TriangularHomotopy
+import ExoticS4.Lib.Homological.Hochschild.TriangularSectors
+import ExoticS4.Lib.Homological.Hochschild.TriangularSplitting
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.UnreducedBoundary
 import ExoticS4.Lib.Homological.Hochschild.UnreducedDescent
@@ -2283,6 +2293,7 @@ import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
+import ExoticS4.Paper.Manifold.PolygonSectorMeridians
 import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.PrintedBarZeroThree
 import ExoticS4.Paper.Manifold.PrintedCableWord
@@ -2391,6 +2402,7 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicStandardBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicThreeCollars
 import ExoticS4.Paper.Manifold.SatelliteKnotBarAssembly
 import ExoticS4.Paper.Manifold.SatelliteKnotCollar
 import ExoticS4.Paper.Manifold.SatelliteLink
@@ -2426,6 +2438,7 @@ import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
+import ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteStandardBoundary
