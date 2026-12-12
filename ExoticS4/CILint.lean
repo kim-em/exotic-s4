@@ -2170,6 +2170,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingSlope
 import ExoticS4.Paper.Manifold.FourPlatCrossingTransversePassages
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
 import ExoticS4.Paper.Manifold.FourPlatExteriorRetract
+import ExoticS4.Paper.Manifold.FourPlatLinearMeridianOrientation
 import ExoticS4.Paper.Manifold.FourPlatLink
 import ExoticS4.Paper.Manifold.FourPlatLowerCapSweep
 import ExoticS4.Paper.Manifold.FourPlatLowerCaps
