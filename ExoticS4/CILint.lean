@@ -2767,6 +2767,7 @@ import ExoticS4.Spikes.KnotCapPlacement
 import ExoticS4.Spikes.KnotCapStrip
 import ExoticS4.Spikes.LiftedRoundingBirth
 import ExoticS4.Spikes.LinkGram
+import ExoticS4.Spikes.LinkGramFactorization
 import ExoticS4.Spikes.MM13Overpass
 import ExoticS4.Spikes.MM13RedSpecialization
 import ExoticS4.Spikes.MM13RedTransport
