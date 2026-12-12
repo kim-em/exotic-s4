@@ -4,9 +4,16 @@ import Mathlib.LinearAlgebra.Basis.Bilinear
 /-!
 # Recovering matrix algebra multiplication from traces
 
-Pair traces identify the bilinear trace pairing in the given ordered bases.
-Triple traces then determine the multiplication coefficients. The resulting
-linear comparison is an algebra equivalence (X, lines 2086-2105 and 3500-3501).
+Given two indexed bases of the same matrix algebra over a field and equality
+of their pair and triple traces, the basis comparison is an algebra equivalence.
+Given a further pair of matrices with matching traces against these bases,
+the equivalence sends one matrix to the other.
+
+This is a general algebraic lemma supporting the nondegenerate trace-pairing
+arguments in X, Theorem 5.A, lines 2086–2105, and Lemma 6.6, lines 3488–3507.
+The bases and trace equalities are inputs; choosing external words with a nonzero
+Gram minor and realizing matched projective characters remain separate problems
+(blueprint/paper-issues.md, PI-050 and PI-051).
 -/
 
 open Matrix
@@ -21,7 +28,8 @@ local notation "Mat" => Matrix (Fin n) (Fin n) K
 private def tracePair : Mat →ₗ[K] Mat →ₗ[K] K :=
   (LinearMap.mul K Mat).compr₂ (Matrix.traceLinearMap (n := Fin n) K K)
 
-/-- Pairing with a matrix basis determines the matrix (X, lines 2086–2105). -/
+/-- Given a matrix basis and equal traces against its elements, the two matrices
+are equal (X, Theorem 5.A, lines 2102–2105). -/
 theorem eq_of_trace_mul_basis (b : Basis ι K Mat) {A B : Mat}
     (h : ∀ i, (A * b i).trace = (B * b i).trace) : A = B := by
   apply sub_eq_zero.mp
@@ -34,13 +42,13 @@ theorem eq_of_trace_mul_basis (b : Basis ι K Mat) {A B : Mat}
   intro X
   exact LinearMap.congr_fun he X
 
-/-- The linear comparison between two ordered matrix bases
-(X, lines 2086–2105). -/
+/-- Given two indexed matrix bases, their linear comparison
+(X, Theorem 5.A, lines 2086–2105). -/
 noncomputable def traceBasisLinearEquiv (b c : Basis ι K Mat) : Mat ≃ₗ[K] Mat :=
   b.equiv c (Equiv.refl ι)
 
-/-- The ordered basis comparison sends each matrix to its counterpart
-(X, lines 2086–2105). -/
+/-- Given two indexed matrix bases, their comparison sends each basis element
+to the element with the same index (X, Theorem 5.A, lines 2086–2105). -/
 @[simp] theorem traceBasisLinearEquiv_apply_basis (b c : Basis ι K Mat) (i : ι) :
     traceBasisLinearEquiv b c (b i) = c i :=
   b.equiv_apply i c (Equiv.refl ι)
@@ -53,8 +61,8 @@ abbrev BasisPairTracesEq (b c : Basis ι K Mat) : Prop :=
 abbrev BasisTripleTracesEq (b c : Basis ι K Mat) : Prop :=
   ∀ i j k, (b i * b j * b k).trace = (c i * c j * c k).trace
 
-/-- Agreement of the basis pair traces gives agreement of the entire trace
-pairing (X, lines 2086–2105). -/
+/-- Given two matrix bases with equal pair traces, their comparison preserves
+the trace pairing (X, Theorem 5.A, lines 2086–2105). -/
 theorem traceBasisLinearEquiv_trace_mul (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (A B : Mat) :
     (traceBasisLinearEquiv b c A * traceBasisLinearEquiv b c B).trace = (A * B).trace := by
@@ -90,22 +98,22 @@ private theorem traceBasisLinearEquiv_map_mul (b c : Basis ι K Mat)
             (traceBasisLinearEquiv_apply_basis b c j).symm)
   exact LinearMap.congr_fun (LinearMap.congr_fun he A) B
 
-/-- Pair and triple traces determine an algebra equivalence between the two
-ordered matrix bases (X, lines 2086–2105). -/
+/-- Given two indexed matrix bases with equal pair and triple traces, their
+comparison is an algebra equivalence (X, Theorem 5.A, lines 2086–2105). -/
 noncomputable def traceBasisAlgEquiv (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (htriple : BasisTripleTracesEq b c) : Mat ≃ₐ[K] Mat :=
   AlgEquiv.ofLinearEquiv (traceBasisLinearEquiv b c)
     (traceBasisLinearEquiv_map_mul b c hpair htriple)
 
-/-- The algebra equivalence preserves the specified basis indexing
-(X, lines 2086–2105). -/
+/-- Given two indexed matrix bases with equal pair and triple traces, the algebra
+equivalence preserves their indexing (X, Theorem 5.A, lines 2086–2105). -/
 @[simp] theorem traceBasisAlgEquiv_apply_basis (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (htriple : BasisTripleTracesEq b c) (i : ι) :
     traceBasisAlgEquiv b c hpair htriple (b i) = c i :=
   traceBasisLinearEquiv_apply_basis b c i
 
-/-- The basis coordinates of each matrix agree with the coordinates of its
-algebra image (X, lines 2086–2105). -/
+/-- Given two indexed matrix bases with equal pair and triple traces, each matrix
+and its algebra image have equal coordinates (X, Theorem 5.A, lines 2086–2105). -/
 theorem traceBasisAlgEquiv_repr (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (htriple : BasisTripleTracesEq b c) (A : Mat) :
     c.repr (traceBasisAlgEquiv b c hpair htriple A) = b.repr A := by
@@ -117,16 +125,17 @@ theorem traceBasisAlgEquiv_repr (b c : Basis ι K Mat)
     simp only [traceBasisAlgEquiv_apply_basis, Basis.repr_self]
   exact LinearMap.congr_fun he A
 
-/-- The multiplication coefficients in the two ordered bases agree
-(X, lines 2086–2105). -/
+/-- Given two indexed matrix bases with equal pair and triple traces, their
+multiplication coefficients agree (X, Theorem 5.A, lines 2086–2105). -/
 theorem traceBasisAlgEquiv_repr_mul_basis (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (htriple : BasisTripleTracesEq b c) (i j : ι) :
     b.repr (b i * b j) = c.repr (c i * c j) := by
   have h := traceBasisAlgEquiv_repr b c hpair htriple (b i * b j)
   rwa [map_mul, traceBasisAlgEquiv_apply_basis, traceBasisAlgEquiv_apply_basis, eq_comm] at h
 
-/-- Any extra matrix with the same paired traces has exactly the prescribed
-image (X, lines 2086–2105). -/
+/-- Given two matrix bases with equal pair and triple traces, and two further
+matrices with matching traces against those bases, the algebra equivalence sends
+one further matrix to the other (X, Theorem 5.A, lines 2102–2105). -/
 theorem traceBasisAlgEquiv_apply_of_trace_mul (b c : Basis ι K Mat)
     (hpair : BasisPairTracesEq b c) (htriple : BasisTripleTracesEq b c) {A B : Mat}
     (h : ∀ i, (A * b i).trace = (B * c i).trace) :
