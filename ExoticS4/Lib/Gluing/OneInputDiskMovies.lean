@@ -994,10 +994,10 @@ theorem exists_oneInput_exterior_of_isInUnitBall {ℓ : FramedLink}
     exact ⟨Φ.symm, Equiv.refl _, hm.symm⟩
   exact ⟨S, G, hsubst, (hG.trans hS_iso).trans hB'B⟩
 
-/-- **Unconditional one-input exterior** (MWW l.1045–1076; F l.203–207, 1294–1302): every
-one-input ball filling, without requiring `B.IsInUnitBall`, admits a spherical cobordism from
-its input link whose radial collar substitution recovers the tagged filling up to ambient
-isotopy. -/
+/-- **One-input exterior without unit-ball hypothesis** (MWW l.1045–1076; F l.203–207,
+1294–1302): given any one-input ball filling `B` (`hn : B.n = 1`), without assuming
+`B.IsInUnitBall`, there exists a spherical cobordism from its input link whose radial collar
+substitution recovers the tagged filling up to ambient isotopy. -/
 theorem exists_oneInput_exterior {ℓ : FramedLink} (B : BallFilling (fun _ => Unit) ℓ)
     (hn : B.n = 1) :
     ∃ S : SphericalCobordism (B.link ⟨0, by omega⟩) ℓ,

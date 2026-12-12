@@ -2068,8 +2068,8 @@ theorem simultaneousGeometricProjection_mk (z : Total a source R K e k w) :
 
 end ProjectionCompatibility
 
-/-- **Flagship Cross-Leaf Wiring Theorem (`configuration_neighborhood_simultaneous_bundle`):**
-Wires `SupportedAffineMotion.exists_configuration_motion` directly into
+/-- **Configuration Motion Theorem (`configuration_neighborhood_simultaneous_bundle`):**
+Combines `SupportedAffineMotion.exists_configuration_motion` with
 `SimultaneousPolarMotion.preserves_of_supported`, `product`, and `serreFibration_projection`
 (F l.381–398).
 
@@ -2166,9 +2166,8 @@ structure SimultaneousPolarProjectionPackage
     (∀ f g : Readings I M n, Same f g → Same g f) ∧
     (∀ f g h : Readings I M n, Same f g → Same g h → Same f h)
 
-/-- Construct `SimultaneousPolarProjectionPackage` unconditionally from a chamber `U ⊆ R`
-disjoint from `K` and a jointly smooth ambient motion family supported inside `U`
-(F l.381–398). -/
+/-- Construct `SimultaneousPolarProjectionPackage` given a chamber `U ⊆ R` disjoint from `K` and
+a jointly smooth ambient motion family supported inside `U` (F l.381–398). -/
 def mkSimultaneousPolarProjectionPackage
     {H : Type*} {M B : Type} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
     {I : ModelWithCorners ℝ ℝ H} [IsManifold I ∞ M] [TopologicalSpace B] [LocallyCompactSpace B]
@@ -2270,9 +2269,9 @@ structure PolarBlowupShellMotionMasterAssembly
   /-- Pillar 4: Simultaneous polar motion, exterior & projection. -/
   simultaneous : SimultaneousPolarProjectionPackage a₄ source₄ v₄ R₄ K₄ e₄ k₄
 
-/-- Unconditional construction of `PolarBlowupShellMotionMasterAssembly` from the natural
-separation, wall-nesting, supported-section, and chamber-clearance hypotheses across all
-fifteen annular leaf modules (F l.313–324, 378–398). -/
+/-- Construct `PolarBlowupShellMotionMasterAssembly` given the separation, wall-nesting,
+supported-section, and chamber-clearance hypotheses across fifteen annular modules
+(F l.313–324, 378–398). -/
 def mkPolarBlowupShellMotionMasterAssembly
     {V₁ ι₁ : Type*} [NormedAddCommGroup V₁] [NormedSpace ℝ V₁]
     (c₁ : ι₁ → V₁) (hc₁ : Injective c₁) (i₁ : ι₁) {a₁ c₁' b₁ d₁ : ℝ}

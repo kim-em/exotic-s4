@@ -222,6 +222,7 @@ import ExoticS4.Lib.Annular.ProjectorComparison
 import ExoticS4.Lib.Annular.RadialAdjunctionDefectAssembly
 import ExoticS4.Lib.Annular.RadialBirthTest
 import ExoticS4.Lib.Annular.RadialBoundary
+import ExoticS4.Lib.Annular.RadialBoundaryConstruction
 import ExoticS4.Lib.Annular.RadialClosure
 import ExoticS4.Lib.Annular.RadialClosureDG
 import ExoticS4.Lib.Annular.RadialFibre
