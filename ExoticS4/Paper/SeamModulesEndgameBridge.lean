@@ -732,8 +732,6 @@ def DetectionInputs.ofBankReadingAndBallComparison (G : DerivedGluingTheory ℂ)
     (c10Annular : c10Sector.annular = c9)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison)
     (bankReading : SeamVolume.BankReadingModulesData c10Sector)
-    (c10Trace : PolygonTraceLocalization
-      (SeamVolume.GeometricModules.ofBankReading bankReading).polygon)
     (c11Estimates : PageEstimateData
       (SeamVolume.GeometricModules.ofBankReading bankReading).polygon) :
     DetectionInputs G where
@@ -746,7 +744,6 @@ def DetectionInputs.ofBankReadingAndBallComparison (G : DerivedGluingTheory ℂ)
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := SeamVolume.GeometricModules.ofBankReading bankReading
-  c10Trace := c10Trace
   c11Estimates := c11Estimates
 
 /-- Bundled detection inputs replacing opaque `DetectionVacuum.ordinary` and
@@ -775,9 +772,6 @@ structure SeamEndgameInputs (G : DerivedGluingTheory ℂ) where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
   /-- C10: bank-presentation readings, cap slide, and integral scalar extension. -/
   bankReading : SeamVolume.BankReadingModulesData c10Sector
-  /-- C10: ordinary and first-jet trace localization. -/
-  c10Trace : PolygonTraceLocalization
-    (SeamVolume.GeometricModules.ofBankReading bankReading).polygon
   /-- C11: page estimates before the vacuum-sign boundary. -/
   c11Estimates : PageEstimateData
     (SeamVolume.GeometricModules.ofBankReading bankReading).polygon
@@ -790,7 +784,7 @@ variable {G : DerivedGluingTheory ℂ} (I : SeamEndgameInputs G)
 def toDetectionInputs : DetectionInputs G :=
   DetectionInputs.ofBankReadingAndBallComparison G I.c6 I.c7 I.ballComparison I.sewing
     I.pageSewing I.c9 I.c9Comparison I.c10Sector I.c10Annular I.c10Comparison I.bankReading
-    I.c10Trace I.c11Estimates
+    I.c11Estimates
 
 /-- Assemble `DetectionSetup G` directly from `SeamEndgameInputs G`. -/
 def toSetup : DetectionSetup G :=
