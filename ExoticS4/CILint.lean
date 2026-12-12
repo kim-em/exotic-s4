@@ -13,6 +13,7 @@ import ExoticS4.External.DiffTopCurveRounding
 import ExoticS4.External.DiffTopSurfaceCapping
 import ExoticS4.External.DiffTopSurfaceCircle
 import ExoticS4.External.DiffTopTangent
+import ExoticS4.Lib.Algebra.AdLocallyNilpotent
 import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
 import ExoticS4.Lib.Algebra.AdjointBurnside
 import ExoticS4.Lib.Algebra.AdjointSL2
@@ -45,6 +46,7 @@ import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.IrreduciblePairNormalForm
 import ExoticS4.Lib.Algebra.JetDerivationKernel
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
+import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
@@ -292,6 +294,7 @@ import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.KernelTriviality
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.LocalRingIwahori
 import ExoticS4.Lib.ArcGroup.ProjectiveQuotientJets
 import ExoticS4.Lib.ArcGroup.RationalFixedVectors
 import ExoticS4.Lib.ArcGroup.RationalJetAction
@@ -1038,6 +1041,7 @@ import ExoticS4.Lib.Homological.Hochschild.Chains
 import ExoticS4.Lib.Homological.Hochschild.Complex
 import ExoticS4.Lib.Homological.Hochschild.CyclicContraction
 import ExoticS4.Lib.Homological.Hochschild.CyclicInsertionRankAssembly
+import ExoticS4.Lib.Homological.Hochschild.DegreeZero
 import ExoticS4.Lib.Homological.Hochschild.DeletionBound
 import ExoticS4.Lib.Homological.Hochschild.Descent
 import ExoticS4.Lib.Homological.Hochschild.Differential
