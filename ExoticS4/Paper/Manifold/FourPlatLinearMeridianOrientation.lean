@@ -123,8 +123,8 @@ private theorem degree_linearMeridianPhase_of_norm_gt (e : ℂ ≃L[ℝ] ℂ)
   rw [coe_linearMeridianPhase_apply, linear_meridian_decomposition e (Circle.expLoop t), add_comm]
   simp only [Path.inv_apply, Circle.coe_inv_eq_conj]
 
-/-- The normalized positive circle under an invertible real-linear map winds
-with the sign of its real determinant (X, lines 947–961 and 1034–1035). -/
+/-- Given an invertible real-linear map `e : ℂ ≃L[ℝ] ℂ`, the normalized positive unit circle under
+`e` winds with the sign of its real determinant (X, lines 947–961 and 1034–1035). -/
 theorem degree_linearMeridianPhase_eq_sign_det (e : ℂ ≃L[ℝ] ℂ) :
     Circle.degree (Circle.expLoop.map (linearMeridianPhase e).continuous) =
       (↑(SignType.sign e.toLinearEquiv.toLinearMap.det) : ℤ) := by
@@ -139,9 +139,9 @@ theorem degree_linearMeridianPhase_eq_sign_det (e : ℂ ≃L[ℝ] ℂ) :
     apply degree_linearMeridianPhase_of_norm_lt
     exact (sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by linarith)
 
-/-- Every sufficiently small positive meridian circle of a differentiable
-normal coordinate winds with the sign of the real derivative determinant
-(X, lines 947–961 and 1034–1035). -/
+/-- Given a continuous map `f : ℂ → ℂ` with `f 0 = 0` and invertible real Fréchet derivative
+`e : ℂ ≃L[ℝ] ℂ` at `0`, every sufficiently small positive meridian circle winds with the sign of
+the real determinant of `e` (X, lines 947–961 and 1034–1035). -/
 theorem exists_meridianPhase_degree_eq_sign_det (f : C(ℂ, ℂ)) (h0 : f 0 = 0)
     (e : ℂ ≃L[ℝ] ℂ) (he : HasFDerivAt f e.toContinuousLinearMap 0) :
     ∃ δ > 0, ∀ r : ℝ, 0 < r → r < δ →

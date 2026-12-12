@@ -19,8 +19,8 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat
 
-/-- The normalized image under a continuous normal coordinate of the circle of
-radius r (X, lines 947–961 and 1034–1035). -/
+/-- Given a continuous map `f : ℂ → ℂ` and radius `r` such that `f` does not vanish on the circle
+of radius `r`, the normalized image of that circle (X, lines 947–961 and 1034–1035). -/
 def meridianPhase (f : C(ℂ, ℂ)) (r : ℝ) (hne : ∀ z : Circle, f (r • (z : ℂ)) ≠ 0) :
     C(Circle, Circle) :=
   (f.comp ⟨fun z : Circle ↦ r • (z : ℂ), by fun_prop⟩).normalizeToCircle hne
@@ -85,10 +85,10 @@ private theorem exists_scaledMeridian_error_bound (f : C(ℂ, ℂ)) (h0 : f 0 = 
     _ < ‖e (z : ℂ)‖ := by
       exact (half_lt_self hμ).trans_le (linearMeridian_norm_lower e z)
 
-/-- At every sufficiently small positive radius, the normalized meridian image
-is homotopic to the normalized derivative. The homotopy is the normalization
-of the straight segment from the rescaled image to the derivative
-(X, lines 947–961 and 1034–1035). -/
+/-- Given a continuous map `f : ℂ → ℂ` with `f 0 = 0` and invertible real Fréchet derivative
+`e : ℂ ≃L[ℝ] ℂ` at `0`, at every sufficiently small positive radius the normalized meridian image
+is homotopic to the normalized derivative via the normalized straight segment from the rescaled
+image to the derivative (X, lines 947–961 and 1034–1035). -/
 theorem exists_meridianPhaseLinearization (f : C(ℂ, ℂ)) (h0 : f 0 = 0)
     (e : ℂ ≃L[ℝ] ℂ) (he : HasFDerivAt f e.toContinuousLinearMap 0) :
     ∃ δ > 0, ∀ r : ℝ, 0 < r → r < δ →
@@ -136,9 +136,9 @@ theorem exists_meridianPhaseLinearization (f : C(ℂ, ℂ)) (h0 : f 0 = 0)
   change (P.normalizeToCircle hP p : ℂ) = P p / ‖P p‖
   exact ContinuousMap.coe_normalizeToCircle_apply P hP p
 
-/-- The winding of every sufficiently small positive meridian circle is the
-degree of the normalized real-linear derivative
-(X, lines 947–961 and 1034–1035). -/
+/-- Given a continuous map `f : ℂ → ℂ` with `f 0 = 0` and invertible real Fréchet derivative
+`e : ℂ ≃L[ℝ] ℂ` at `0`, the winding of every sufficiently small positive meridian circle equals the
+degree of the normalized real-linear derivative (X, lines 947–961 and 1034–1035). -/
 theorem exists_meridianPhase_degree_eq (f : C(ℂ, ℂ)) (h0 : f 0 = 0)
     (e : ℂ ≃L[ℝ] ℂ) (he : HasFDerivAt f e.toContinuousLinearMap 0) :
     ∃ δ > 0, ∀ r : ℝ, 0 < r → r < δ →
