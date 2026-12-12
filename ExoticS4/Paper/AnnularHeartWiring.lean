@@ -37,14 +37,14 @@ lines 1742–1961, 3883–4929; blueprint nodes C9 and III.2–III.11):
 3. **`L⁺PGL₂` Hopf identification (`KernelTriviality`) → `GradedArcCoordinates` &
    `HeartReconstruction`**:
    - Proves corepresentability of `gradedArcPoints k` via `gradedProdPointsEquiv` and
-     `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`, giving an unconditional
-     `GradedArcCoordinates.canonical k` over every field `k` (eliminating `GradedArcCoordinates`
-     as a manual input to `DefectRealization`).
+     `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`, giving `GradedArcCoordinates.canonical k`
+     over any field `k` (eliminating `GradedArcCoordinates` as a manual input to
+     `DefectRealization`).
    - Transports `GradedArcCoordinates`, comodule categories (`ComoduleCat k (PGL2Arc k) ≌
      ComoduleCat k P`), and `DefectRealization.InvariantsVanish` across any Hopf isomorphism
-     `CommHopfAlgCat.of k (PGL2Arc k) ≅ P`, and wires `HeartReconstruction` directly into
-     `ArcGroup.pgl2ArcIsoOfConstDetTrunc` (`Lib/ArcGroup/KernelTriviality.lean`) by discharging
-     constant-determinant finite-jet surjectivity unconditionally from `W.nu : W.Pi ≅ Jg k`.
+     `CommHopfAlgCat.of k (PGL2Arc k) ≅ P`, and connects `HeartReconstruction` with
+     `ArcGroup.pgl2ArcIsoOfConstDetTrunc` (`Lib/ArcGroup/KernelTriviality.lean`) by proving
+     constant-determinant finite-jet surjectivity from `W.nu : W.Pi ≅ Jg k`.
 4. **`Gl2DiskTheory.arc` specialization (`MatchingDiskTraceComparison.ofArc` &
    `AnnularHeartPackage.ofArc`)**:
    - Specializes `MatchingDiskTraceComparison` to any `DerivedGluingTheory k` backed by
@@ -132,15 +132,17 @@ theorem scalar_comparison_of_boundedHeart
         close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) :=
   SignedPowerExcision.comparisonOn_scalar (pkg.toAnnularTheoryOfBoundedHeart B) pkg.excision
 
-/-- End-to-end C9 existence theorem from `pkg` and a `BoundedHeartRealizationCompat`
+/-- Conditional C9 existence theorem given `pkg : AnnularHeartPackage k` and
+`B : Annular.BoundedHeartRealizationCompat pkg.defect H`
 (targeting `AnnularClosure.lean:39`, paper X, Theorem 7.1, lines 4316–4353, 4923–4929). -/
 theorem exists_comparison_of_boundedHeart
     (B : Annular.BoundedHeartRealizationCompat pkg.defect H) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   pkg.exists_comparison (pkg.vanishingWitnessOfBoundedHeart B)
 
-/-- Master assembled C9 theorem from `pkg` and a `BoundedHeartRealizationCompat`: combines core
-geometry equality, strict diagonal trace Catalan ranks and `δ = 0` concentration, first-order and
+/-- Combined C9 theorem given `pkg : AnnularHeartPackage k` and
+`B : Annular.BoundedHeartRealizationCompat pkg.defect H`: combines core geometry equality, strict
+diagonal trace Catalan ranks and `δ = 0` concentration, first-order and
 all-order Artin moving-wire detection, and curved one-port non-lifting obstructions. -/
 theorem exists_comparison_assembled_of_boundedHeart
     (B : Annular.BoundedHeartRealizationCompat pkg.defect H) :
@@ -241,7 +243,9 @@ theorem scalar_comparison_of_boundedHeartDGInduction (F : DGFunctor C₀ pkg.pro
   SignedPowerExcision.comparisonOn_scalar
     (pkg.toAnnularTheoryOfBoundedHeartDGInduction F hu B) pkg.excision
 
-/-- End-to-end C9 existence theorem from `pkg` and a `BoundedHeartDGInductionCompat`
+/-- Conditional C9 existence theorem given `pkg : AnnularHeartPackage k`,
+`F : DGFunctor C₀ pkg.prop72.Ann`, `hu : F.obj u₀ = pkg.prop72.core []`, and
+`B : Annular.BoundedHeartDGInductionCompat pkg.defect F u₀ H`
 (paper X, lines 4320–4343, 4923–4929). -/
 theorem exists_comparison_of_boundedHeartDGInduction (F : DGFunctor C₀ pkg.prop72.Ann)
     (hu : F.obj u₀ = pkg.prop72.core [])
@@ -249,7 +253,8 @@ theorem exists_comparison_of_boundedHeartDGInduction (F : DGFunctor C₀ pkg.pro
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   pkg.toPlacement.exists_comparison_of_boundedHeartDGInduction F hu B
 
-/-- Master assembled C9 theorem from `pkg` and a `BoundedHeartDGInductionCompat`. -/
+/-- Combined C9 theorem given `pkg : AnnularHeartPackage k` and
+`B : Annular.BoundedHeartDGInductionCompat pkg.defect F u₀ H`. -/
 theorem exists_comparison_assembled_of_boundedHeartDGInduction (F : DGFunctor C₀ pkg.prop72.Ann)
     (B : Annular.BoundedHeartDGInductionCompat pkg.defect F u₀ H) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k) (_C : AnnularComparison G.gl2 A),
@@ -750,8 +755,8 @@ theorem gradedArcPoints_isCorepresentable :
   ⟨CommAlgCat.of k (LaurentPolynomial k ⊗[k] ArcGroup.PGL2Arc k),
     ⟨gradedArcPointsCorepresentableBy k⟩⟩
 
-/-- **Unconditional canonical `GradedArcCoordinates k`** over any field `k`, constructed from
-corepresentability of `gradedArcPoints k` via `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`
+/-- **Canonical `GradedArcCoordinates k`** over any field `k`, constructed from corepresentability
+of `gradedArcPoints k` via `TauCeti.CommHopfAlgCat.essImage_pointsFunctor`
 (paper X, lines 3868–3888). -/
 def GradedArcCoordinates.canonical : GradedArcCoordinates k :=
   have hmem : (TauCeti.CommHopfAlgCat.pointsFunctor (R := k)).essImage (gradedArcPoints k) := by
@@ -1028,8 +1033,8 @@ theorem DefectRealization.invariantsVanish_iff_of_hopfIso {C : DGCat k} {one : C
   refine forall_congr' fun v => ?_
   rw [mem_fixedSubcomodule_corestrict_iff_of_hopfIso e]
 
-/-- Construct a `DefectRealization C one` using the unconditional canonical
-`GradedArcCoordinates.canonical k`, eliminating `GradedArcCoordinates` as a manual input. -/
+/-- Construct a `DefectRealization C one` using `GradedArcCoordinates.canonical k` (eliminating
+`GradedArcCoordinates` as a manual input). -/
 def DefectRealization.ofCanonicalCoordinates {C : DGCat k} {one : C.Obj}
     (L : (GradedArcCoordinates.canonical k).Compact ⥤ C.DerivedRightModules)
     (realization : ∀ X : (GradedArcCoordinates.canonical k).Compact,
@@ -1266,8 +1271,8 @@ def ofEq {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R]
     MatchingDiskTraceComparison hT T₂ :=
   h ▸ C
 
-/-- Unconditional `MatchingDiskTraceComparison` for any `disk : DerivedGluingTheory k` whose
-underlying disk theory is `Gl2DiskTheory.arc` (paper X, Proposition 7.2(1), lines 3980–4012). -/
+/-- `MatchingDiskTraceComparison` given `disk : DerivedGluingTheory k` whose underlying disk
+theory equals `Gl2DiskTheory.arc` (`hdisk`; paper X, Proposition 7.2(1), lines 3980–4012). -/
 def ofArc (disk : DerivedGluingTheory k)
     (hdisk : disk.gl2 = Gl2DiskTheory.arc disk.marking.evaluator.signed.pigments
       disk.marking.evaluator.signed.tee_transcendental) :
@@ -1287,11 +1292,10 @@ end MatchingDiskTraceComparison
 
 namespace AnnularHeartPackage
 
-/-- **`Gl2DiskTheory.arc` specialization of `AnnularHeartPackage`**: eliminates
-`traceComparison` unconditionally via `MatchingDiskTraceComparison.ofArc`, requiring only
-`Prop72AnnularCoreInputs`, the arc-backed `DerivedGluingTheory`, and the geometric
-`SignedCutPlacement`, `MarkedExcision`, `PlacedHeartData`, `HeartReconstruction`, and
-`DefectRealization` data. -/
+/-- **`Gl2DiskTheory.arc` specialization of `AnnularHeartPackage`**: supplies `traceComparison`
+via `MatchingDiskTraceComparison.ofArc`, given `Prop72AnnularCoreInputs`, an arc-backed
+`DerivedGluingTheory`, and the geometric `SignedCutPlacement`, `MarkedExcision`,
+`PlacedHeartData`, `HeartReconstruction`, and `DefectRealization` inputs. -/
 def ofArc.{u, v} (core : Prop72AnnularCoreInputs k) (disk : DerivedGluingTheory k)
     (hdisk : disk.gl2 = Gl2DiskTheory.arc disk.marking.evaluator.signed.pigments
       disk.marking.evaluator.signed.tee_transcendental)
@@ -1326,8 +1330,9 @@ def ofArc.{u, v} (core : Prop72AnnularCoreInputs k) (disk : DerivedGluingTheory 
   boundary := boundary
 
 /-- Streamlined `Gl2DiskTheory.arc` + `GradedArcCoordinates.canonical` constructor for
-`AnnularHeartPackage`: discharges both `traceComparison` (via `MatchingDiskTraceComparison.ofArc`)
-and `GradedArcCoordinates` (via `GradedArcCoordinates.canonical k`) unconditionally. -/
+`AnnularHeartPackage`: supplies `traceComparison` (via `MatchingDiskTraceComparison.ofArc`) and
+`GradedArcCoordinates` (via `GradedArcCoordinates.canonical k`) from the remaining geometric
+inputs. -/
 def ofArcCanonical.{u, v} (core : Prop72AnnularCoreInputs k) (disk : DerivedGluingTheory k)
     (hdisk : disk.gl2 = Gl2DiskTheory.arc disk.marking.evaluator.signed.pigments
       disk.marking.evaluator.signed.tee_transcendental)
@@ -1459,11 +1464,11 @@ theorem scalar_comparison [CharZero k] :
 
 end AnnularAssemblyInputs
 
-/-- **End-to-end C9 assembly over `Gl2DiskTheory.arc` with bounded heart realization**:
-given `Prop72AnnularCoreInputs`, an arc-backed `DerivedGluingTheory`, geometric
+/-- **Conditional C9 assembly over `Gl2DiskTheory.arc` with bounded heart realization**:
+given `Prop72AnnularCoreInputs`, an arc-backed `DerivedGluingTheory` (`hdisk`), geometric
 `SignedCutPlacement`, `MarkedExcision`, `PlacedHeartData`, `HeartReconstruction`,
 `DefectRealization`, and `BoundedHeartRealizationCompat`, constructs `AnnularAssemblyInputs disk`
-and proves C9 existence (`∃ G A, Nonempty (AnnularComparison G.gl2 A)`) together with
+and deduces C9 existence (`∃ G A, Nonempty (AnnularComparison G.gl2 A)`) together with
 `AnnularCocenterTraceWiring` and `MixedDefectWireJet` invariants (targeting
 `AnnularClosure.lean:39`). -/
 theorem exists_comparison_of_arc_boundedHeart.{u, v, w, w', w''} [CharZero k]
