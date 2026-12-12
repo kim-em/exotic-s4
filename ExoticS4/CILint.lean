@@ -61,6 +61,8 @@ import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
+import ExoticS4.Lib.Algebra.ModularGroupFreeProduct
+import ExoticS4.Lib.Algebra.ModularGroupPresentation
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
 import ExoticS4.Lib.Algebra.MultivariateHensel
 import ExoticS4.Lib.Algebra.MultivariateTaylor
