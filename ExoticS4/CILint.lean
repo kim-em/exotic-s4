@@ -46,6 +46,7 @@ import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.IrreduciblePairNormalForm
 import ExoticS4.Lib.Algebra.JetDerivationKernel
 import ExoticS4.Lib.Algebra.LatticeThirdCohomology
+import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MappingTorusHomology
 import ExoticS4.Lib.Algebra.MatchTorsion
@@ -1063,6 +1064,7 @@ import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
 import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.HomologicalGrading
+import ExoticS4.Lib.Homological.KernelArgument
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
