@@ -136,7 +136,7 @@ def toClosedPrefoam (G : WebPrefoam emptyWeb) : ClosedPrefoam where
 /-- The unique circular-binding coordinate on a vertex-free closed cut
 boundary. There are no omitted corner boundary circles
 (BHPW (2.23), l.730–747). -/
-def closedBoundary (K : Type) [Finite K] (red : Bool) :
+def closedBoundary (K : Type) (red : Bool) :
     (FacetCorners.circles Empty Empty red).Boundary K → K × FacetSide red :=
   Sum.elim id isEmptyElim
 
