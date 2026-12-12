@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.DetectionPageGeometry
 public import ExoticS4.Paper.BasedPageLoops
 
 /-!
@@ -25,14 +25,10 @@ is empty and its integral homotopy is constant (X l.8164–8169). -/
 theorem CapLift.exterior_empty {L : LasagnaTheory k}
     {E : ClosedEvaluation k L K.X K.o K.cutY} {j : ℕ} (D : CapLift E j) :
     (CutTangle.ofFilling D.transverse D.lift).lift.tube = ∅ ∧
-      ∀ t x, (CutTangle.ofFilling D.transverse D.lift).lift.path (t, x) = E.thom.zero := by
-  have outside (x : K.cutY.Face) : x.val ∉ (K.cap 0).closedDisk := by
-    rintro ⟨p, _, hp⟩
-    have hz : K.cutY.f x.val = 0 := x.property
-    exact (K.cap_pos 0 p).ne' ((congrArg K.cutY.f hp).trans hz)
-  refine ⟨Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_, fun t x => ?_⟩
-  · exact outside x (D.tube_cap (D.transverse.includeExterior x) hx)
-  · exact D.path_cap t (D.transverse.includeExterior x) (outside x)
+      ∀ t x, (CutTangle.ofFilling D.transverse D.lift).lift.path (t, x) = E.thom.zero :=
+  D.empty_on_clear_cut K.cutY
+    (fun x ⟨p, _, hp⟩ =>
+      (K.cap_pos 0 p).ne' ((congrArg K.cutY.f hp).trans x.property)) D.transverse
 
 /-- The tuple before localization and after placing the adapted presentations. -/
 abbrev VacuumSewing.Tuple (S : VacuumSewing G K pin) :=
@@ -53,17 +49,14 @@ structure PageFractionMap {R : Type} [CommRing R] (D : Submonoid R) {V W : Type}
   torsion : ∀ v, f v = 0 ↔ ∃ d : D, ordinaryAction d.val v = 0
 
 /-- Refinement, signed page coefficients, and the localization of both caps on the
-fixed initial sewing (F l.3118–3158, X l.1991–2028, 8164–8169). -/
+fixed initial sewing (F l.3118–3158, X l.1991–2028, 8164–8169).
+
+The supported polygon filling enters through `refineMarked`. Transversality and
+empty lifted restrictions at the page cuts are not separate hypotheses of the
+detection argument; their geometric statements are proved in
+`DetectionPageGeometry.lean` under the actual cap-clearance condition. -/
 structure DetectionPageSewing (S : VacuumSewing G K pin) (loops : BasedPageLoops pin)
     (lifts : ∀ j, CapLift S.eval j) where
-  transverse : ∀ i j, (K.polygonPairs G.lasagna j).TransverseAt (S.pageMarking.cut i)
-  /-- The restriction has empty normal tube and the constant integral trivialization;
-  the defining germ of an empty surface may have arbitrary extension away from it. -/
-  page_tube : ∀ i j, (CutTangle.ofFilling (transverse i j) (lifts j).lift).lift.tube = ∅
-  page_path : ∀ i j t x,
-    (CutTangle.ofFilling (transverse i j) (lifts j).lift).lift.path (t, x) = S.eval.thom.zero
-  cap_vac : ∀ i j, (S.pageMarking.face i).obj
-    (CutTangle.ofFilling (transverse i j) (lifts j).lift) = (S.pageMarking.face i).vacObj
   /-- The signed sweep theory at each of these three page faces. -/
   sweeps : ∀ i, SweepTheory k (S.pageMarking.face i) (S.pageMarking.geometry i)
   /-- Read the based page group in the loop indexing of those sweeps. -/
@@ -161,7 +154,8 @@ the fraction comparison, and preservation of the vacuum identity by the
 localization functor (F 3151–3164). -/
 theorem generator (a : S.Tuple) (w : loops.Words × ℤ) (x) :
     C.coefficients a (algebraMap _ _ (MvPolynomial.X w : MvPolynomial _ ℚ)) x =
-      (S.initialSewing.localized.comp _ _ _).mapH₂ ((C.loc.map _ _).mapH (C.ordinaryCoeff a w)) x := by
+      (S.initialSewing.localized.comp _ _ _).mapH₂
+        ((C.loc.map _ _).mapH (C.ordinaryCoeff a w)) x := by
   let b := C.tuple a
   let := DGCat.cohEndRing C.ordinary b
   let := DGCat.cohEndRing S.initialSewing.localized (C.loc.obj b)
