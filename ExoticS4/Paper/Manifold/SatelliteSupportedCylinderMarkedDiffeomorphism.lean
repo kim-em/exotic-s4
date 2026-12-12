@@ -5,11 +5,11 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 /-!
 # Supported cylinder diffeomorphisms on the marked surface
 
-A cylinder diffeomorphism fixed past a bounded signed depth extends on
+Given a cylinder diffeomorphism fixed past a bounded signed depth, extend it on
 any of the standard cuff cylinders. The exact cuff chart gives smoothness
 on that cylinder. The complement of its compact closed band gives
 neighborhoods on which the extension is the identity
-(X, lines 652–656 and 864–883).
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Filter Topology
@@ -27,8 +27,10 @@ private def smoothCuffCylinder (j : Fin 3) :
   contMDiffOn_toFun := (cuffInclusion_smooth j).contMDiffOn
   contMDiffOn_invFun := markedCuffCollar_symm_smooth j
 
-/-- Each original marked cuff cylinder is a smooth local diffeomorphism
-into the marked surface (X, lines 652–656 and 864–883). -/
+/-- Given an index of a standard marked cuff, its cylinder inclusion is a
+smooth local diffeomorphism
+into the marked surface
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedCuffInclusion_local (j : Fin 3) :
     IsLocalDiffeomorph cuffModel 𝓘(ℝ, ℂ) ∞ (cuffInclusion j) := by
   intro q
@@ -37,11 +39,11 @@ theorem markedCuffInclusion_local (j : Fin 3) :
   rw [markedCuffCollar, IsOpenEmbedding.toOpenPartialHomeomorph_source]
   exact mem_univ _
 
-/-- A smooth diffeomorphism supported in a bounded band of any standard cuff
-cylinder extends to a diffeomorphism of the marked genus-two surface. It
+/-- Given a cylinder diffeomorphism equal to the identity for `R ≤ |q.2|`,
+extend it at any standard cuff of the marked genus-two surface. The extension
 has the prescribed cylinder formula, fixes the complement of the support
 band, and fixes the other two cuff cylinders pointwise
-(X, lines 652–656 and 864–883). -/
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_marked_cuff_diffeomorph_of_cylinder (j : Fin 3)
     (E : (Circle × ℝ) ≃ₘ⟮cuffModel, cuffModel⟯ (Circle × ℝ))
     {R : ℝ} (hfar : ∀ q, R ≤ |q.2| → E q = q) :

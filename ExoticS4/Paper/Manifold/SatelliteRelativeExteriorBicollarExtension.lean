@@ -6,10 +6,16 @@ import TauCeti.Topology.Homotopy.Isotopy.MappingClassGroup.Circle.Degree
 /-!
 # Relative extension of the exterior bicollar
 
-The positive gap is identified with a planar annulus by exponential polar
-coordinates. Its two endpoint parametrizations have the same angular degree,
-so the planar annulus can be parametrized with both of them prescribed
-(X l.652–656, 864–883).
+Given an open bicollar fixing the zero section, preserving both signs of
+the real coordinate, and with image in the prescribed open band, construct
+a relative extension. Exponential polar coordinates identify the positive
+complementary region with a planar annulus. The two boundary parametrizations
+have the same angular degree, so both can be prescribed.
+
+These are supporting extension results for Paper X, §2.2, lines 652–656
+and §2.4, lines 864–883. A particular collar comparison satisfying the
+hypotheses must be supplied separately. The bicollar extension is topological;
+the separate smooth extension theorem takes a supplied cylinder diffeomorphism.
 -/
 
 open TauCeti Metric Set Topology Function
@@ -84,9 +90,10 @@ private theorem rephaseAnnulus_one (f : Circle ≃ₜ Circle) (hf : f.toContinuo
     (1 : I)) = (f w,1)
   exact Prod.ext (congrArg (fun g : Circle ≃ₜ Circle ↦ g w) he) rfl
 
-/-- The gap annulus with both boundary parametrizations prescribed. The outer
-circle has exponential radius and its usual phase. The inner parametrization
-has angular degree one around the center (X l.652–656, 864–883). -/
+/-- Given a Jordan curve inside the exponential-radius circle, containing zero
+in its bounded complementary region, and a boundary parametrization of angular
+degree one, parametrize the annulus with both boundary values prescribed
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_planarAnnulus_both_boundary_phases {C : Set ℂ} (R : ℝ)
     (g : Circle ≃ₜ C)
     (hC : C ⊆ ball 0 (Real.exp R)) (h0 : (0 : ℂ) ∈ filledHull C \ C)
@@ -299,10 +306,10 @@ private theorem capEdge_degree (J : Circle × ℝ → Circle × ℝ) (hJ : IsOpe
   exact (ContinuousMap.Homotopic.circleDegree_eq ⟨H⟩).symm.trans
     ContinuousMap.circleDegree_id
 
-/-- Fill the positive gap of an actual open bicollar with an exact planar
-annulus. Its inner boundary is the actual truncated bicollar and its outer
-boundary is the prescribed standard circle, with both angles matched
-(X l.652–656, 864–883). -/
+/-- Given an open bicollar fixing the zero section and preserving the positive
+side, a positive truncation height and an outer radius above the truncated
+image, parametrize the complementary annulus with both boundary values matched
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_positive_bicollar_gap (J : Circle × ℝ → Circle × ℝ)
     (hJ : IsOpenEmbedding J) (h0 : ∀ w, J (w, 0) = (w, 0))
     (hpos : ∀ q, 0 < (J q).2 ↔ 0 < q.2) {a R : ℝ} (ha : 0 < a)
@@ -382,10 +389,10 @@ private theorem cylPolar_band_image (R : ℝ) :
     rw [← hq,norm_cylPolar,Real.exp_le_exp] at hu
     exact ⟨q,⟨mem_univ _,hl,hu⟩,hq⟩
 
-/-- The gap annulus and the given truncated bicollar together give a
-homeomorphism of the closed positive band. Its two original standard boundary
-circles are fixed and it agrees with the given bicollar through the chosen
-inner height (X l.652–656, 864–883). -/
+/-- Given an open bicollar fixing the zero section, preserving the positive
+side and with image below `R`, and heights `0 < a < R`, extend its truncation
+to a homeomorphism of the closed positive band, fixing the boundary circles
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_positive_bicollar_band (J : Circle × ℝ → Circle × ℝ)
     (hJ : IsOpenEmbedding J) (h0 : ∀ w, J (w, 0) = (w, 0))
     (hpos : ∀ q, 0 < (J q).2 ↔ 0 < q.2) {a R : ℝ} (ha : 0 < a) (haR : a < R)
@@ -607,10 +614,11 @@ private theorem reflectDepth_involutive : Involutive reflectDepth := by
   intro q
   exact Prod.ext rfl (neg_neg q.2)
 
-/-- A full open cylinder bicollar fixing the center and respecting both sides
-extends near that center to a homeomorphism of the whole cylinder. The
-extension agrees with the identity outside the desired open band
-(X l.652–656, 864–883). -/
+/-- Given an open cylinder bicollar fixing the zero section, preserving both
+signs, and with image in the band `|q.2| < R` for `0 < R`, extend it near
+the zero section by a cylinder homeomorphism equal to the identity outside
+that band
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_relative_open_bicollar_extension
     (J : Circle × ℝ → Circle × ℝ) (hJ : IsOpenEmbedding J)
     (h0 : ∀ w, J (w, 0) = (w, 0))
@@ -666,8 +674,10 @@ theorem exists_relative_open_bicollar_extension
     · rw [Homeomorph.trans_apply,negLeft q (by rwa [abs_of_neg hz] at hq)]
       exact posLeft q hz.le
 
-/-- Apply the relative extension to the full-source partial homeomorphism
-produced by the native exterior collar comparison (X l.652–656, 864–883). -/
+/-- Given a full-source partial homeomorphism fixing the zero section,
+preserving both signs and with image in the prescribed positive-width band,
+construct the relative cylinder extension
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_relative_partial_bicollar_extension
     (J : OpenPartialHomeomorph (Circle × ℝ) (Circle × ℝ)) (hsource : J.source = univ)
     (h0 : ∀ w, J (w, 0) = (w, 0))
@@ -683,9 +693,9 @@ theorem exists_relative_partial_bicollar_extension
   exact exists_relative_open_bicollar_extension J
     (IsOpenEmbedding.of_continuous_injective_isOpenMap hc hinj hop) h0 hpos hneg hR hthin
 
-/-- A relative cylinder homeomorphism extends over the marked surface, at a specified cuff,
-fixing the complement of the prescribed open collar band pointwise
-(X l.652–656, 864–883). -/
+/-- Given a cylinder homeomorphism equal to the identity for `R ≤ |q.2|`,
+extend it at the specified marked cuff, fixing the complement of the open band
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_marked_cuff_extension_at_of_cylinder (j : Fin 3) (E : (Circle × ℝ) ≃ₜ (Circle × ℝ))
     {R : ℝ} (hfar : ∀ q, R ≤ |q.2| → E q = q) :
     ∃ H : MarkedSurface ≃ₜ MarkedSurface,
@@ -750,9 +760,9 @@ theorem exists_marked_cuff_extension_at_of_cylinder (j : Fin 3) (E : (Circle × 
     rw [hH,hfar q (le_of_not_gt fun h ↦ hx ⟨q,h,rfl⟩)]
   · exact extendClosedFun_outside f hxA
 
-/-- A relative cylinder homeomorphism extends over the marked surface, fixing
-the complement of the prescribed open external collar band pointwise
-(X l.652–656, 864–883). -/
+/-- Given a cylinder homeomorphism equal to the identity for `R ≤ |q.2|`,
+extend it at the marked external cuff, fixing the complement of the open band
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_marked_cuff_extension_of_cylinder (E : (Circle × ℝ) ≃ₜ (Circle × ℝ))
     {R : ℝ} (hfar : ∀ q, R ≤ |q.2| → E q = q) :
     ∃ H : MarkedSurface ≃ₜ MarkedSurface,
@@ -760,9 +770,10 @@ theorem exists_marked_cuff_extension_of_cylinder (E : (Circle × ℝ) ≃ₜ (Ci
       ∀ x ∉ cuffInclusion 2 '' {q | |q.2| < R}, H x = x :=
   exists_marked_cuff_extension_at_of_cylinder 2 E hfar
 
-/-- At the standard marked external cuff the phase-normalized source bicollar
-extends to a relative homeomorphism of the marked surface, agreeing with the
-given source change on a closed inner band (X l.652–656, 864–883). -/
+/-- Given a full-source partial homeomorphism fixing the zero section,
+preserving both signs and with image in a positive-width band, extend it near
+the standard external cuff to a relative homeomorphism of the marked surface
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_relative_marked_cuff_bicollar_extension
     (J : OpenPartialHomeomorph (Circle × ℝ) (Circle × ℝ)) (hsource : J.source = univ)
     (h0 : ∀ w, J (w, 0) = (w, 0))
