@@ -2,7 +2,7 @@
 Paper X, Section 2.1 (Route B Seam, Slot & Corner-Filling Atlas Assembly):
 Unifying all 15 `Paper.Manifold` stationary-seam, base-end-seam, slot-compatibility,
 stationary-slot, Seam-6 half-turn & sections, Seam-7 product/sections/weighted-filling/cable,
-Seam-0 exchanged-hole/slots/filled-coordinates/filling, and B/C node-slot-coordinate leaf
+Seam-0 exchanged-hole/slots/filled-coordinates/filling, and B/C node-slot-coordinate
 modules into five coherent geometric pillars.
 -/
 module
@@ -26,8 +26,8 @@ public import ExoticS4.Paper.Manifold.NodeSlotCoordinates
 /-!
 # Route B Seam, Slot & Corner-Filling Assembly (Paper X, §2.1)
 
-This flagship Paper-layer assembly unifies all 15 `Paper.Manifold` Route B seam, slot,
-node-frame, and corner-filling leaf modules into four geometric-topological packages and a
+This Paper-layer assembly collects all 15 `Paper.Manifold` Route B seam, slot,
+node-frame, and corner-filling modules into four geometric-topological packages and a
 top-level master interface for Paper X, l.493–550 (and Table 1):
 
 1. **Section 1 — Stationary Fiber & Base-End Seams, Compatibility & Stationary Slots Package
@@ -44,20 +44,20 @@ top-level master interface for Paper X, l.493–550 (and Table 1):
 
 2. **Section 2 — Seam 6 Half-Turn Collar, Exceptional Core, Sections & Node Slot Coordinates
    Package (`SeamSixAndNodesPackage`)**:
-   Unifies `SeamSix`, `SeamSixSections`, and `NodeSlotCoordinates` (bridged to `BaseEndSeams`
+   Collects `SeamSix`, `SeamSixSections`, and `NodeSlotCoordinates` (compared with `BaseEndSeams`
    and `SeamSeven`).
    Establishes the full `ℤ × ℤ` additive `Circle`-action algebra of `seamSixSlope`, the general
    orbit-winding law `seamSixOrbit (seamSixSlope a b u q) = u ^ (2a - b) * seamSixOrbit q`,
    complete orbit-quotient classification and surjectivity on `seamSixSet` and `seamSixCoreBlock`,
    order-2 exceptional core stabilizer and meridian disk in `OSpace`, source disjointness of
    `seamSixChart` from `seamFourChart` and `seamFiveChart`, the groupoid algebra of `nodeFrame`,
-   puncture-avoidance of `nodeAnnulus 0` and `nodeAnnulus 2`, and the exact cross-leaf bridges
+   puncture-avoidance of `nodeAnnulus 0` and `nodeAnnulus 2`, and the exact comparisons
    connecting `nodeOuterCoordinate` to `seamSixOrbit`, `seamFourChart`, `seamFiveChart`, and
    `seamSevenRegion`.
 
 3. **Section 3 — Seam 7 Corner Filling, Sections, Weighted Chart & Global Cable Collar Package
    (`SeamSevenFillingCablePackage`)**:
-   Unifies `SeamSeven`, `SeamSevenSections`, `SeamSevenFilling`, and `SeamSevenCable` (bridged
+   Collects `SeamSeven`, `SeamSevenSections`, `SeamSevenFilling`, and `SeamSevenCable` (compared
    to `StationarySlots` and `StationarySeams`).
    Identifies `seamSevenOrbitValue = cornerOrbit` and `seamSevenRotate = cornerSlope 1 (-2)`,
    proves the general orbit-winding law `cornerOrbit (cornerSlope a b u q) = u ^ (2a + b) *
@@ -70,7 +70,7 @@ top-level master interface for Paper X, l.493–550 (and Table 1):
 4. **Section 4 — Seam 0 Exchanged-Hole Collar, B/C Slots, Filled Coordinates & Global Pants
    Filling Package (`SeamZeroFillingSlotsPackage`)**:
    Unifies `SeamZero`, `SeamZeroSlots`, `SeamZeroFilledCoordinates`, and `SeamZeroFilling`
-   (bridged to `SeamSix`, `BaseEndSeams`, `SeamSeven`, `SeamSevenFilling`, and `SeamSevenCable`).
+   (compared with `SeamSix`, `BaseEndSeams`, `SeamSeven`, `SeamSevenFilling`, and `SeamSevenCable`).
    Establishes `slotZeroSix` equivariance with `seamSixRotate`, `slotZeroFive` on the `p`-sheet,
    and `seamSevenProductChart` on the `q`-sheet; proves the fundamental factorization identity
    `seamZeroRadius s * seamZeroCornerScale s = (s ^ 2 - 1) ^ 2` and
@@ -82,7 +82,7 @@ top-level master interface for Paper X, l.493–550 (and Table 1):
 5. **Section 5 — Master Route B Seam, Slot & Filling Assembly
    (`RouteBSeamSlotFillingMasterAssembly`)**:
    Unifies all four section packages with `RouteBSeamSlotCompatibilityAtlas` and proves three
-   flagship end-to-end master theorems bridging all 15 `Paper.Manifold` leaf modules.
+   combined summary theorems collecting all 15 `Paper.Manifold` modules.
 -/
 
 set_option autoImplicit false
@@ -1069,7 +1069,7 @@ theorem seamSixMeridianDiskInO_center_and_boundary (q : seamSixCoreBlock) (u : C
   ⟨congrArg seamSixCoreInO (Subtype.ext (by simp [seamSixMeridianDisk, seamSixCorePoint])),
     congrArg seamSixCoreInO (seamSixMeridianDisk_boundary q u)⟩
 
-/-! ### Node Annuli, Frame Groupoid & Cross-Leaf Bridge (`NodeSlotCoordinates`) -/
+/-! ### Node Annuli, Frame Groupoid, and Compatibility (`NodeSlotCoordinates`) -/
 
 /-- The zero angular shift produces the identity node frame. -/
 @[simp]
@@ -1146,7 +1146,7 @@ theorem nodeAnnulus_two_outer_eq_seamFive {p : ℂ × ℂ} (angle : ℂ → ℝ)
   ⟨⟨lt_trans (by norm_num : (5 / 4 : ℝ) < 2) hf.1, hf.2⟩,
     ⟨hf.1, hw⟩, nodeFrame_outer angle hf.1.le⟩
 
-/-- **Cross-Leaf Bridge (`NodeSlotCoordinates` ↔ `SeamSix` & `SeamSixSections`)**:
+/-- Compatibility (`NodeSlotCoordinates` ↔ `SeamSix` & `SeamSixSections`):
 On the inner `B`-node annulus, `nodeOuterCoordinate 0 0 2` applied to the principal `B`-node
 frame equals `‖w‖ / seamSixOrbit (f * √w, w)`. -/
 theorem nodeOuterCoordinate_B_innerA_eq_seamSixOrbit {p : ℂ × ℂ}
@@ -1164,7 +1164,7 @@ theorem nodeOuterCoordinate_B_innerA_eq_seamSixOrbit {p : ℂ × ℂ}
   simp only [nodeOuterCoordinate, seamSixOrbit, sub_zero, nodeFrame_snd, h1]
   rw [div_div_eq_mul_div, div_div_eq_mul_div, mul_comm p.2 (‖p.2‖ : ℂ)]
 
-/-- **Cross-Leaf Bridge (`NodeSlotCoordinates` ↔ `SeamSix` & `SeamSixSections`, second slit)**:
+/-- Compatibility (`NodeSlotCoordinates` ↔ `SeamSix` & `SeamSixSections`, second slit):
 On the inner `B`-node annulus in the second slit, `nodeOuterCoordinate 0 0 2` applied to the
 opposite `B`-node frame equals `‖w‖ / seamSixOrbit (f * halfTurnRootB w, w)`. -/
 theorem nodeOuterCoordinate_B_innerB_eq_seamSixOrbit {p : ℂ × ℂ}
@@ -1255,7 +1255,7 @@ structure SeamSixAndNodesPackage where
     (∀ {f w : ℂ}, w ∈ baseEndAnnulus 1 → w.im ≠ 0 →
       nodeFrame 2 (fun z ↦ oppositeNodeArg (z - 1)) (f, w) =
         nodeFrame 2 (fun z ↦ Complex.arg (z - 1)) (pw (-1) w f, w))
-  /-- Cross-leaf bridge from `B`-node outer coordinate to `seamSixOrbit` and `C`-node inner
+  /-- Compatibility from `B`-node outer coordinate to `seamSixOrbit` and `C`-node inner
   outer coordinate. -/
   node_orbit_bridges :
     (∀ {p : ℂ × ℂ}, p.2 ≠ 0 → ‖p.1‖ ≤ 3 / 2 →
@@ -1491,7 +1491,7 @@ theorem fillMap_slotOneSeven_mem_weighted_target {p : ℂ × ℂ}
     exact mul_ne_zero (by simpa [show p.1 + 3 - 1 = p.1 + 2 by ring] using hp1_add_two_ne)
       (inv_ne_zero (pow_ne_zero 2 hp2))
 
-/-- **Four-Way Cross-Leaf Compatibility on Slot `1|7`**
+/-- Four-way compatibility on slot `1|7`
 (`StationarySeams` ↔ `StationarySlots` ↔ `SeamSeven` ↔ `SeamSevenFilling`):
 On `(baseEndAnnulus 0)²`, `slotOneSevenChart.symm`, `seamOneChart.symm`,
 `seamSevenProductChart.symm`, and `seamSevenWeightedChart.symm ∘ fillMap` all define the exact
@@ -2255,7 +2255,7 @@ def canonicalRouteBSeamSlotCompatibilityAtlas : RouteBSeamSlotCompatibilityAtlas
   node_kernels := nodeOuterCoordinate_BC_kernels
 
 /-- Top-level master assembly unifying all 15 `Paper.Manifold` Route B seam, slot, node-frame,
-and corner-filling leaf modules into a single coherent interface for Paper X §2.1. -/
+and corner-filling modules into a single interface for Paper X §2.1. -/
 structure RouteBSeamSlotFillingMasterAssembly where
   /-- Section 1: stationary fiber/base-end seams, compatibility, and stationary slots. -/
   stationarySeamsSlots : StationarySeamsAndSlotsPackage
@@ -2283,7 +2283,7 @@ structure RouteBSeamSlotFillingMasterAssembly where
     seamZeroFillingSlots.filledChart = compatibilityAtlas.seamZeroFilled
 
 /-- Canonical master assembly combining all 15 `Paper.Manifold` Route B seam, slot, and
-filling leaf modules. -/
+filling modules. -/
 def canonicalRouteBSeamSlotFillingMasterAssembly : RouteBSeamSlotFillingMasterAssembly where
   stationarySeamsSlots := canonicalStationarySeamsAndSlotsPackage
   seamSixAndNodes := canonicalSeamSixAndNodesPackage
@@ -2295,7 +2295,7 @@ def canonicalRouteBSeamSlotFillingMasterAssembly : RouteBSeamSlotFillingMasterAs
   seamSevenCable_coherent := rfl
   seamZeroFilled_coherent := rfl
 
-/-- **Flagship Master Theorem 1 (Complete Route B Smooth Seam Atlas, Range Topology &
+/-- Summary Theorem 1 (Route B Smooth Seam Atlas, Range Topology, and
 Global Source Disjointness)**:
 Unifies all smooth collar charts and slot charts in `OSpace` across `StationarySeams`,
 `BaseEndSeams`, `StationarySlots`, `SeamSix`, `SeamSeven`, `SeamSevenFilling`, `SeamSevenCable`,
@@ -2348,8 +2348,8 @@ theorem routeB_complete_seam_collar_atlas_and_disjointness_theorem :
       M.seamSixAndNodes.seamSix_disjoint.1,
       M.seamSixAndNodes.seamSix_disjoint.2⟩⟩
 
-/-- **Flagship Master Theorem 2 (Both Order-2 Exceptional Fibers, Geometric Sections,
-Orbit Quotients & B/C Node-Frame Bridges)**:
+/-- Summary Theorem 2 (Both Order-2 Exceptional Fibers, Geometric Sections,
+Orbit Quotients, and B/C Node-Frame Compatibility):
 Unifies `SeamSix`, `SeamSixSections`, `SeamSeven`, `SeamSevenSections`, `SeamSevenCable`, and
 `NodeSlotCoordinates`:
 1. Both seam 6 (over `B`) and seam 7 (over `C`) have exact order-2 exceptional fibers in
@@ -2396,9 +2396,9 @@ theorem routeB_two_exceptional_fibers_sections_and_orbits_theorem :
     M.seamSixAndNodes.node_orbit_bridges.1,
     M.seamSixAndNodes.node_orbit_bridges.2⟩
 
-/-- **Flagship Master Theorem 3 (Complete Six-Slot Compatibility & `q`-Corner Filling Coherence
-in `OSpace`)**:
-Unifies all 15 leaf modules through exact pointwise chart equalities in `OSpace`:
+/-- Summary Theorem 3 (Six-Slot Compatibility and `q`-Corner Filling Coherence
+in `OSpace`):
+Collects all 15 modules through exact pointwise chart equalities in `OSpace`:
 - Stationary slots `1|4`, `1|7`, `2|4`, and `2|5` match `seamOneChart`, `seamTwoChart`,
   `seamFourChart`, `seamFiveChart`, `seamSevenProductChart`, and `seamSevenWeightedChart`
   without inserting any transition isotopy;
