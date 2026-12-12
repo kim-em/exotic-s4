@@ -473,6 +473,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Bent
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentCoefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.BentMorse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoField
 import ExoticS4.Lib.Gl2.Tangle.Movie.CarterSaitoMovieAssembly
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.CircleHom
@@ -1954,6 +1955,7 @@ import ExoticS4.Paper.Handles.ThreeCuffTests
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Heart.CompositionSeries
 import ExoticS4.Paper.Heart.CubeFiltration
+import ExoticS4.Paper.Heart.ExactStacking
 import ExoticS4.Paper.Heart.FilteredSource
 import ExoticS4.Paper.Heart.FinalInputs
 import ExoticS4.Paper.Heart.FirstPage
@@ -2183,6 +2185,7 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
 import ExoticS4.Paper.Manifold.GenusTwoSurface
+import ExoticS4.Paper.Manifold.GenusTwoSwapSelfCuffs
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarEuler
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
