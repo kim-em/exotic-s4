@@ -1137,7 +1137,7 @@ theorem mem_sectorSubmodule_iff [Fintype σ] [Invertible (2 : R)] (u : σ → R)
 theorem sum_sectorIdempotent_smul [Fintype σ] [DecidableEq σ] [Invertible (2 : R)]
     (u : σ → R) (hu : ∀ s, u s * u s = 1) {M : Type*} [AddCommGroup M] [Module R M] (m : M) :
     ∑ χ : σ → ℤˣ, SectorIdempotents.sectorIdempotent u χ • m = m := by
-  rw [← Finset.sum_smul, SectorIdempotents.sum_sectorIdempotent u hu, one_smul]
+  rw [← Finset.sum_smul, SectorIdempotents.sum_sectorIdempotent u, one_smul]
 
 /-- The simultaneous eigenspaces `sectorSubmodule u M χ` form an internal direct sum
 decomposition of `M`. -/
@@ -1290,7 +1290,7 @@ theorem idem_mul_eq_ite (χ χ' : ι → ℤˣ) :
 theorem sum_idem : ∑ χ : ι → ℤˣ, P.idem χ = 1 := by
   let _ := invertibleTwoCenter R
   have h := congrArg Subtype.val
-    (SectorIdempotents.sum_sectorIdempotent P.uCenter P.uCenter_mul_self)
+    (SectorIdempotents.sum_sectorIdempotent P.uCenter)
   simpa [idem, centerIdem] using h
 
 theorem u_mul_idem (i : ι) (χ : ι → ℤˣ) :
