@@ -36,6 +36,7 @@ import ExoticS4.Lib.Algebra.HorizontalPoles
 import ExoticS4.Lib.Algebra.InsertionInjective
 import ExoticS4.Lib.Algebra.IntegralMeridian
 import ExoticS4.Lib.Algebra.JetDerivationKernel
+import ExoticS4.Lib.Algebra.LaurentDerivative
 import ExoticS4.Lib.Algebra.LocalizedSupport
 import ExoticS4.Lib.Algebra.MatchTorsion
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
