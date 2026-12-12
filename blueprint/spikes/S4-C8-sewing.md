@@ -64,3 +64,49 @@ preserve that bound. Derived tensor preserves the homotopy colimit, and
 exactness of filtered colimits of S-modules preserves the same vanishing.
 This establishes the passage to all nonnegative tests. It does not construct
 the geometric filtrations or their exterior actions.
+
+Continuation m-c8-marked-sewing (#1954). The ordinary empty tuple is sent by
+`loc` to the specified localized empty tuple: this follows by injectivity of
+`initialSewing.presentation` and `loc_obj`. The length-zero bar pushforward
+then evaluates the two specified endpoint chain maps. Combining this identity
+with `refineMarked` proves `DetectionPageSewing.marked_pair` from the ordinary
+refinement itself (F 275–280, X 8164–8169). This proof does not use
+`VacuumSewing.cap_initial` or `VacuumSewing.torus_width_zero`. It retains both
+endpoint maps on arbitrary cap chains, rather than identifying them only on
+vacuum classes. Construction of the refinement and its marking remains open.
+
+The unresolved inputs cannot be inferred from the types of the existing dg
+categories and modules. `DerivedGluingTheory` contains local disks, the lasagna
+theory and their signed ball marking, but no integration functor on the four
+cut faces. `MarkedInitialSewing.localized` is supplied as a dg category, with
+no construction identifying it with the completed Verdier quotient at the
+specified denominators. Accordingly the next required constructions are:
+
+* For the actual four-face decomposition, construct the ordinary tensor
+  category, its geometric tuple generators, both complementary cap modules
+  and the marked refinement of the original filling evaluation
+  (X 1991–1997, 2023–2028; F 267–286, 692–713).
+* On each positive-width quotient, realize the same signed collar coefficient
+  and its shifted inverse in the common coefficient ring of every surviving
+  derived string. Verify the four sets of exterior and page equations and
+  their pin reading. `SignedStringAt.regular` and the quotient-bar vanishing
+  then prove Theorem 5.A (X 2039–2042, 2205–2219, 2223–2245;
+  F 2954–2976, 3001–3041). An arbitrary choice of additive coefficient maps
+  is insufficient for these equations and the inverse action.
+* Identify the localized Hom complexes and both cap modules with the
+  specified geometric telescopes and Kan extensions. Ordinary fractions
+  alone do not construct this identification or its endpoint actions
+  (F 3151–3179).
+* Prove exterior locality through the common and middle comparisons on every
+  polygon-cap coefficient, and through the cleaved positive module. Inverses
+  of quasi-isomorphisms construct the auxiliary cohomology maps; they do not
+  prove their exterior locality (X 3388–3420, 3447–3472, 3751–3774,
+  8168–8171; PI-054).
+
+Sections 8–9 do not supply the missing geometric comparisons: the relative
+handle bounds require the central and boundary actions on the same marked
+models (X 5549–5573, 5587–5716); Proposition 9.2 constructs a presheaf before
+evaluation and retains the full endomorphism action (X 5810–5838). The cable
+unit-cofiber bound in Proposition 9.3 remains zero (X 5993–6010). These are
+requirements on the existing construction, not additional hypotheses asserted
+to exist here. No further error in the paper is claimed.

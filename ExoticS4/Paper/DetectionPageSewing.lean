@@ -15,6 +15,8 @@ loops inserted into a specified tuple (X l.1991–2038, 8160–8173).
 
 namespace ExoticS4
 
+open TensorProduct
+
 variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
   {S : VacuumSewing G K pin}
@@ -175,14 +177,68 @@ theorem pinned (a : S.Tuple) (d : SweepAlgebra.oneColorDenominators loops.atPin)
 
 end DetectionPageSewing
 
+omit [CharZero k] in
+private theorem barPair_heq {C : DGCat k} (M : C.RightModule) (L : C.LeftModule)
+    {a b : C.Obj} (e : a = b) (m : (M.obj a).V) (l : (L.obj a).V)
+    (m' : (M.obj b).V) (l' : (L.obj b).V) (hm : HEq m m') (hl : HEq l l') :
+    (DGCat.barPair M L a).f (m ⊗ₜ[k] l) =
+      (DGCat.barPair M L b).f (m' ⊗ₜ[k] l') := by
+  cases e
+  cases hm
+  cases hl
+  rfl
+
+/-- The ordinary empty tuple localizes to the specified geometric empty tuple
+(X l.2023–2028, 8164–8169). -/
+theorem DetectionPageSewing.loc_empty {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts) :
+    C.loc.obj (C.tuple (S.initialSewing.presentation S.initialSewing.empty)) =
+      S.initialSewing.empty := by
+  exact S.initialSewing.presentation.injective (C.loc_obj _)
+
+/-- Tuple localization carries every length-zero cap chain to its specified
+width-zero insertion (F l.275–280, X l.8164–8169). Both endpoint maps are retained. -/
+theorem DetectionPageSewing.localized_capPair {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts)
+    (x : (S.eval.capPos.obj S.eval.face.vacObj).V)
+    (y : (S.eval.capNeg.obj S.eval.face.vacObj).V) :
+    (C.loc.pushBarTensor C.posMap C.negMap).f
+      ((DGCat.barPair C.pos C.neg _).f (C.capPos.f x ⊗ₜ[k] C.capNeg.f y)) =
+    S.zeroIncl.f (S.initialSewing.emptyPair.f
+      (S.initialPos.f x ⊗ₜ[k] S.initialNeg.f y)) := by
+  rw [S.initialSewing.zeroIncl_emptyPair]
+  refine ((C.loc.pushBarTensor_incl C.posMap C.negMap 0 _).trans
+    (congrArg (DGCat.barLayerIncl S.initialSewing.pos S.initialSewing.neg 0)
+      (C.loc.pushBarLayer_gen C.posMap C.negMap 0 _ (C.capPos.f x) (C.capNeg.f y)))).trans ?_
+  exact barPair_heq S.initialSewing.pos S.initialSewing.neg C.loc_empty _ _ _ _
+    (C.initialPos_eq x).symm (C.initialNeg_eq y).symm
+
+/-- The signed endpoint maps identify the localized length-zero pairing on all
+cap cohomology classes (F l.275–280, X l.8164–8169). -/
+theorem DetectionPageSewing.localized_capPair_mapH {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts)
+    (x : (S.eval.capPos.obj S.eval.face.vacObj).H)
+    (y : (S.eval.capNeg.obj S.eval.face.vacObj).H) :
+    (C.loc.pushBarTensor C.posMap C.negMap).mapH
+      ((DGCat.barPair C.pos C.neg _).mapH₂ (C.capPos.mapH x) (C.capNeg.mapH y)) =
+    S.zeroIncl.mapH (S.initialSewing.emptyPair.mapH₂
+      (S.initialPos.mapH x) (S.initialNeg.mapH y)) := by
+  obtain ⟨x, hx, rfl⟩ := GComplex.exists_cls x
+  obtain ⟨y, hy, rfl⟩ := GComplex.exists_cls y
+  simp only [GComplex.Hom.mapH_cls, GComplex.Hom.mapH₂_cls]
+  exact GComplex.cls_congr _ _ _ (C.localized_capPair x y)
+
 /-- The actual localized page bar carries the supported filling to the inclusion of its
-marked width-zero cap class (X l.8164–8169). -/
+marked width-zero cap class, using the ordinary refinement and both endpoint maps
+rather than the separate `cap_initial` equation (F l.275–280, X l.8164–8169). -/
 theorem DetectionPageSewing.marked_pair {loops : BasedPageLoops pin}
     {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts) (j : ℕ) :
     ((C.loc.pushBarTensor C.posMap C.negMap).comp C.refineCut).mapH
       (S.eval.caps.pair _ (lifts j).transverse (lifts j).lift) =
         S.zeroIncl.mapH (S.torusZero j) := by
-  rw [← C.toIni_eq, (lifts j).pair_eq]
-  exact (S.torus_width_zero j).symm
+  rw [GComplex.Hom.mapH_comp, C.refineMarked, C.localized_capPair_mapH]
+  simp only [VacuumSewing.torusZero, VacuumSewing.capToZero, LinearMap.comp_apply,
+    S.capToPos_marked, MarkedInitialSewing.pasteEmpty, LinearMap.flip_apply]
+  rfl
 
 end ExoticS4
