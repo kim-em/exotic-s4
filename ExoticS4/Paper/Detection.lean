@@ -8,7 +8,7 @@ public import ExoticS4.Paper.DetectionCapLift
 public import ExoticS4.Paper.DetectionRationalFillings
 public import ExoticS4.Paper.GeometricDetectionModules
 public import ExoticS4.Paper.Manifold.EulerCharacteristic
-public import ExoticS4.Paper.Handles.CleavedPolygonAssembly
+public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 
 /-!
@@ -556,6 +556,7 @@ below `Detection.lean`:
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
   `v0_lowest`, projects `c9`/`c9Comparison` directly without duplication, and
   `PolygonTraceLocalization.ofMatchedArcs` discharges 9 of 15 trace-localization fields;
+  the sector decomposition determines the volume cycle and its projection equations;
 * C11: `PageTestModel.ofSupportInputs` discharges `pageTests` from `SupportInputs`. -/
 structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ) where
   /-- Reduced C6 manifold and Mayer–Vietoris Euler-cover data. -/
@@ -568,18 +569,9 @@ structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Cleaved : CleavedPolygonPackage c8.sewing
   /-- Sector splitting of `c10Cleaved.Rf` into `±1` volume eigensectors. -/
   c10Sectors : DGCat.SectorSplitting c10Cleaved.Rf c10Cleaved.Nf c10Cleaved.Kf
-  /-- Closed `(0, 0)`-cycle representing the seam volume operator. -/
-  c10Volume : ∀ a, (c10Cleaved.Rf.Hom a a).V
-  c10Volume_closed : ∀ a, (c10Cleaved.Rf.Hom a a).d (c10Volume a) = 0
-  c10Volume_degree : ∀ a, c10Volume a ∈ (c10Cleaved.Rf.Hom a a).deg 0 0
-  c10Volume_proj : ∀ χ a, let D := c10Sectors.alg χ
-    let b := (c10Sectors.proj χ).obj a
-    ∃ w, (D.Hom b b).d w = ((c10Sectors.proj χ).map a a).f (c10Volume a) -
-      (if χ then (1 : ℂ) else -1) • D.id b
   /-- Geometric seam-volume modules on the cleaved polygon sector data. -/
   c10Markings : SeamVolume.GeometricModules
-    (c10Cleaved.toPolygonSectorData c10Sectors c10Volume c10Volume_closed
-      c10Volume_degree c10Volume_proj)
+    (c10Cleaved.withSectors c10Sectors)
   /-- Reduced C10 matched-arc trace localization inputs. -/
   c10Trace : ReducedTraceLocalization c10Markings.polygon
   /-- Reduced C11 page-estimate inputs via `SupportInputs`. -/
@@ -593,8 +585,7 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G : DerivedGluingThe
   c8 := inputs.c8.toDetectionVacuum
   c9 := inputs.c10Cleaved.annular
   c9Comparison := inputs.c10Cleaved.annularTie
-  c10Sector := inputs.c10Cleaved.toPolygonSectorData inputs.c10Sectors inputs.c10Volume
-    inputs.c10Volume_closed inputs.c10Volume_degree inputs.c10Volume_proj
+  c10Sector := inputs.c10Cleaved.withSectors inputs.c10Sectors
   c10Annular := rfl
   c10Comparison := rfl
   c10Markings := inputs.c10Markings
