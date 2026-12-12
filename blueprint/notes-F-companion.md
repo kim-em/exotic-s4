@@ -902,7 +902,8 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    the total residue `totalResidue` and its invariance under the clearing exponent
    (`totalResidue_mul`), under ring maps (`totalResidue_map`), and the shifted-basis moment
    criterion (`dvd_of_totalResidue_sub_C_pow_eq_zero`, matching the `(u - z_{i0})^j` basis at
-   F l.2424-2426); `residuePairing` is perfect; over nodal polynomials the pairing splits
+   F l.2427–2428 and 2439–2441); the sweep-algebra `totalResidue_map` now reuses this
+   general coefficient-map theorem. `residuePairing` is perfect; over nodal polynomials the pairing splits
    orthogonally over the CRT idempotents and the residue is the sum of the weighted local
    residues (`residuePairing_crt_orthogonal`, `totalResidue_eq_sum_localResidue`). Not yet
    formalized: the `M^_D`-adic expansion for an arbitrary `M` and the coefficientwise statement
