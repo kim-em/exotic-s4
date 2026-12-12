@@ -55,7 +55,7 @@ private theorem plottedTube_near :
   rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hs.1]
   exact hs.2.trans_lt hrd
 
-private def plottedRead (r : ℝ) (h : EntersTube r) :
+private def plottedTubeCoord (r : ℝ) (h : EntersTube r) :
     C(Icc 0 r × (Circle × Circle), SolidTorus) :=
   let e := crossingTube_isNeighborhood.isEmbedding.toHomeomorph
   e.symm.toContinuousMap.comp ⟨fun p ↦ ⟨plottedTube (p.1.val, p.2),
@@ -63,9 +63,9 @@ private def plottedRead (r : ℝ) (h : EntersTube r) :
     (plottedTube.continuous.comp ((continuous_subtypeVal.comp continuous_fst).prodMk
       continuous_snd)).subtype_mk _⟩
 
-private theorem crossingTube_plottedRead (r : ℝ) (h : EntersTube r)
+private theorem crossingTube_plottedTubeCoord (r : ℝ) (h : EntersTube r)
     (p : Icc 0 r × (Circle × Circle)) :
-    crossingTube (plottedRead r h p) = plottedTube (p.1.val, p.2) :=
+    crossingTube (plottedTubeCoord r h p) = plottedTube (p.1.val, p.2) :=
   congrArg Subtype.val (crossingTube_isNeighborhood.isEmbedding.toHomeomorph
     |>.apply_symm_apply ⟨plottedTube (p.1.val, p.2),
       image_subset_range _ _ (h p.1.val p.1.property p.2)⟩)
@@ -97,42 +97,42 @@ private def plottedShrink (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) :
     change plottedTube (f 1, q) = plottedTube (r, q)
     rw [show f 1 = r by simp [f]]
 
-private def plottedTorusRead (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) (h : EntersTube r) :
+private def plottedTorusCoord (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) (h : EntersTube r) :
     C(Circle × Circle, SolidTorus) :=
-  (plottedRead r h).comp ⟨fun q ↦ (⟨r, hr.1.le, le_rfl⟩, q),
+  (plottedTubeCoord r h).comp ⟨fun q ↦ (⟨r, hr.1.le, le_rfl⟩, q),
     continuous_const.prodMk continuous_id⟩
 
-private theorem plottedTorusRead_ne_zero (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1)
-    (h : EntersTube r) (q : Circle × Circle) : (plottedTorusRead r hr h q).1.val ≠ 0 := by
+private theorem plottedTorusCoord_ne_zero (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1)
+    (h : EntersTube r) (q : Circle × Circle) : (plottedTorusCoord r hr h q).1.val ≠ 0 := by
   intro hn
-  have he : plottedTorusRead r hr h q = (0, (plottedTorusRead r hr h q).2) := by
+  have he : plottedTorusCoord r hr h q = (0, (plottedTorusCoord r hr h q).2) := by
     exact Prod.ext (Subtype.ext hn) rfl
-  have ht := crossingTube_plottedRead r h (⟨r, hr.1.le, le_rfl⟩, q)
-  change crossingTube (plottedTorusRead r hr h q) = (plottedTorusAt r hr q).val at ht
+  have ht := crossingTube_plottedTubeCoord r h (⟨r, hr.1.le, le_rfl⟩, q)
+  change crossingTube (plottedTorusCoord r hr h q) = (plottedTorusAt r hr q).val at ht
   rw [he, crossingTube_isNeighborhood.apply_zero] at ht
   exact (plottedTorusAt r hr q).property <|
     mem_iUnion.mpr ⟨1, _, ht⟩
 
-private theorem plottedTorusRead_axis (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) (h : EntersTube r) :
-    (ContinuousMap.snd.comp (plottedTorusRead r hr h)).Homotopic plottedAxis := by
+private theorem plottedTorusCoord_axis (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) (h : EntersTube r) :
+    (ContinuousMap.snd.comp (plottedTorusCoord r hr h)).Homotopic plottedAxis := by
   let f (t : I) : Icc 0 r := ⟨(1 - (t : ℝ)) * r,
     mul_nonneg (sub_nonneg.mpr t.property.2) hr.1.le,
     by
       simpa only [one_mul] using
         (mul_le_mul_of_nonneg_right (sub_le_self 1 t.property.1) hr.1.le)⟩
   let F : C(I × (Circle × Circle), Circle) :=
-    (ContinuousMap.snd.comp (plottedRead r h)).comp ⟨fun p ↦ (f p.1, p.2),
+    (ContinuousMap.snd.comp (plottedTubeCoord r h)).comp ⟨fun p ↦ (f p.1, p.2),
       ((show Continuous f from Continuous.subtype_mk (by fun_prop) _).comp
         continuous_fst).prodMk continuous_snd⟩
   refine ⟨⟨F, ?_, ?_⟩⟩
   · intro q
-    change (plottedRead r h (f 0, q)).2 = (plottedRead r h (⟨r, hr.1.le, le_rfl⟩, q)).2
+    change (plottedTubeCoord r h (f 0, q)).2 = (plottedTubeCoord r h (⟨r, hr.1.le, le_rfl⟩, q)).2
     rw [show f 0 = ⟨r, hr.1.le, le_rfl⟩ by apply Subtype.ext; simp [f]]
   · intro q
-    change (plottedRead r h (f 1, q)).2 = plottedAxis q
-    have he : plottedRead r h (f 1, q) = (0, plottedAxis q) := by
+    change (plottedTubeCoord r h (f 1, q)).2 = plottedAxis q
+    have he : plottedTubeCoord r h (f 1, q) = (0, plottedAxis q) := by
       apply crossingTube_isNeighborhood.isEmbedding.injective
-      rw [crossingTube_plottedRead, crossingTube_isNeighborhood.apply_zero]
+      rw [crossingTube_plottedTubeCoord, crossingTube_isNeighborhood.apply_zero]
       exact (congrArg (fun s : ℝ ↦ plottedTube (s, q)) (by simp [f])).trans (plottedTube_zero q)
     exact congrArg Prod.snd he
 
@@ -147,13 +147,13 @@ private theorem crossingPeripheralTorus_to_boundary :
       crossingPeripheralTorus.Homotopic (boundaryIncluded.comp g) ∧
         (ContinuousMap.snd.comp g).Homotopic plottedAxis := by
   obtain ⟨r, hr, h⟩ := plottedTube_near
-  let q := plottedTorusRead r hr h
-  let g := crossingTubeBoundaryCoordinates q (plottedTorusRead_ne_zero r hr h)
+  let q := plottedTorusCoord r hr h
+  let g := crossingTubeBoundaryCoordinates q (plottedTorusCoord_ne_zero r hr h)
   have hs : crossingPeripheralTorus.Homotopic (plottedTorusAt r hr) :=
     ⟨plottedShrink r hr⟩
-  refine ⟨g, hs.trans ?_, plottedTorusRead_axis r hr h⟩
+  refine ⟨g, hs.trans ?_, plottedTorusCoord_axis r hr h⟩
   exact crossingTube_expand_to_boundary (plottedTorusAt r hr) q
-    (fun z ↦ crossingTube_plottedRead r h (⟨r, hr.1.le, le_rfl⟩, z)) _
+    (fun z ↦ crossingTube_plottedTubeCoord r h (⟨r, hr.1.le, le_rfl⟩, z)) _
 
 private abbrev plottedMeridian : Path ((1 : Circle), (1 : Circle)) (1, 1) :=
   Circle.expLoop.prod (Path.refl 1)
@@ -284,8 +284,8 @@ private theorem capExteriorRead_of_boundaryComparison {n : ℤ}
       conjPath_eq_of_homotopic hl, crossingParallel_word]
 
 /-- At the same exterior marking, the known longitude word and the actual
-normal-degree power of the raw meridian read as the inverses of the
-corresponding cap paths (X, lines 947–958 and 1034–1039). -/
+normal-degree power of the raw meridian map under `capExteriorRead` to the inverses
+of the corresponding cap paths (X, lines 947–958 and 1034–1039). -/
 theorem capExteriorRead_common_boundary :
     ∃ n : ℤ, ∃ q : Path crossingParallelBase (boundaryIncluded (1, 1)),
       capExteriorRead (twistToCrossingParallel.trans q) exteriorCrossingRawMeridian ^ n =
@@ -432,7 +432,6 @@ theorem crossingPlottedPhase_diskMeridian_degree :
   change crossingPlottedPhase (crossingPeripheralTorus (Circle.expLoop t, 1)) = Circle.expLoop t
   exact crossingPlottedPhase_torus _
 
-
 /-- The compact meridian sign is the plotted normal winding of the positive
 raw meridian on the actual compact tube (X, lines 947–958). -/
 def crossingCompactMeridianSign : ℤ :=
@@ -511,9 +510,9 @@ theorem crossingDiskLoops_common_signed_boundary :
   obtain ⟨_, q, hm, hl⟩ := crossingDiskLoops_common_boundary
   exact ⟨q, (normalDegree_eq_sign hm).1 ▸ hm, hl⟩
 
-/-- The positive raw meridian reads as the cap meridian to the negative of its
-plotted-normal sign. The longitude reads in the same marking, with the inversion
-from composition to traversal order (X, lines 947–958 and 1034–1039). -/
+/-- Under `capExteriorRead`, the positive raw meridian maps to the cap meridian raised
+to the negative of its plotted-normal sign, and the longitude maps in the same marking
+with the inversion from composition to traversal order (X, lines 947–958 and 1034–1039). -/
 theorem capExteriorRead_common_signed_boundary :
     ∃ q : Path crossingParallelBase (boundaryIncluded (1, 1)),
       capExteriorRead (twistToCrossingParallel.trans q) exteriorCrossingRawMeridian =

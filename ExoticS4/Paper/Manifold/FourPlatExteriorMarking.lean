@@ -34,8 +34,8 @@ def capExteriorRead
   ((MulEquiv.ofBijective (FundamentalGroup.map exteriorInComplement (boundaryMap 1 (1, 1)))
     (exterior_inclusion_pi1_bijective _)).trans pathGroupEquiv.symm).trans (PathGroup.conjPath q)
 
-/-- Reading an included exterior path at the cap inverts the path class to account
-for the two multiplication conventions (X, lines 947–961). -/
+/-- Under `capExteriorRead`, an included exterior path maps to the inverse of its
+conjugated path class to account for the two multiplication conventions (X, lines 947–961). -/
 theorem capExteriorRead_path
     (q : Path capTwistBase (exteriorInComplement (boundaryMap 1 (1, 1))))
     (p : Path (boundaryMap 1 (1, 1)) (boundaryMap 1 (1, 1))) :
