@@ -39,7 +39,7 @@ private theorem coreCoordinates_local (r : ℝ) (hr : 0 < r) (t : ℝ) :
   exact ((Diffeomorph.prodComm 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ℂ ℝ ∞).isLocalDiffeomorph ((0,t) : ℂ × ℝ)).comp
     (hg := (isLocalDiffeomorphAt_circleExp (n := ∞) t).prodMap ((scaleDisc r hr).isLocalDiffeomorph 0))
 
-/-- The selected smooth tube has a smooth local diffeomorphism germ in a
+/-- Given a smooth parametrization of a solid torus, it has a smooth local diffeomorphism germ in a
 complex normal coordinate and a positive real core coordinate at any real lift of the longitude
 (X, lines 947–961). -/
 theorem exists_core_germ_at {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ) (t : ℝ) :
@@ -65,7 +65,7 @@ theorem exists_core_germ_at {Φ : SolidTorus → CompanionSphere} (h : SmoothPar
   rw [SolidTorus.coreReading_of_norm_le _ (le_of_lt hw),he]
   exact congrArg (fun x ↦ (j x : E)) (Subtype.ext hv.symm)
 
-/-- The selected smooth tube has a smooth local diffeomorphism germ in a
+/-- Given a smooth parametrization of a solid torus, it has a smooth local diffeomorphism germ in a
 complex normal coordinate and a positive real core coordinate at longitude one
 (X, lines 947–961). -/
 theorem exists_core_germ {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ) :

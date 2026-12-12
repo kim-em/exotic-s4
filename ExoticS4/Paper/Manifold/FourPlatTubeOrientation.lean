@@ -27,7 +27,7 @@ private theorem c_smooth : ContDiff ℝ ∞ c :=
   contMDiff_iff_contDiff.mp ((contMDiff_coe_sphere (n := 3) (m := ∞)).comp chart_embedding.contMDiff)
 
 /-- The ambient oriented volume of the three coordinate vectors of the plotted chart,
-with the outward radius as first vector. -/
+with the outward radius as first vector, for the link of X Figure 4, lines 947–961. -/
 def plottedVolume (v : ℂ × ℝ) : ℝ :=
   ambientOrientation.volumeForm ![c v, dc v (1,0), dc v (I,0), dc v (0,1)]
 
@@ -66,7 +66,8 @@ private theorem sphereGerm_volume_ne_zero (G : V → CompanionSphere) (x : V)
   exact Orientation.volumeForm_apply_ne_zero_iff.2 (hf.finCons_of_inner_eq_zero
     (ne_zero_of_mem_unit_sphere _) fun j ↦ by fin_cases j <;> exact ho _)
 
-/-- The three chart derivatives form a tangent frame at every plotted point. -/
+/-- The three chart derivatives form a tangent frame at every plotted point
+of the coordinates used for X Figure 4, lines 947–961. -/
 theorem plottedVolume_ne_zero (v : ℂ × ℝ) : plottedVolume v ≠ 0 :=
   sphereGerm_volume_ne_zero chart v (chart_isLocalDiffeomorph v)
 
@@ -81,7 +82,8 @@ private theorem same_sign {X : Type*} [TopologicalSpace X] [PreconnectedSpace X]
   · exact (H y x hy hx).elim
   · exact mul_pos hx hy
 
-/-- The oriented chart volume has one sign throughout the plotted space. -/
+/-- The oriented chart volume has one sign throughout the plotted space
+used for X Figure 4, lines 947–961. -/
 theorem plottedVolume_same_sign (x y : ℂ × ℝ) : 0 < plottedVolume x * plottedVolume y :=
   same_sign volume_cont plottedVolume_ne_zero x y
 
@@ -143,9 +145,10 @@ private theorem tubeVolume_pos (i : Fin 2) (t : ℝ) : 0 < tubeVolume i t := by
     exact hpos
   exact pos_of_mul_pos_right (same_sign (tubeVolume_cont i) (tubeVolume_ne i) 0 t) h0.le
 
-/-- In the order real normal, imaginary normal, positive core parameter, the
-plotted tube Jacobian multiplied by the chart volume is positive at every core
-longitude (X l.947–961 and 1034–1039). -/
+/-- Given a map differentiable at zero that agrees near zero with a selected
+four-plat tube in plotted coordinates, its Jacobian determinant multiplied by
+the chart volume is positive. The frame order is real normal, imaginary normal,
+positive core parameter (X Figure 4, lines 947–961, and §3.2, lines 1034–1039). -/
 theorem tubeGerm_det_mul_volume_pos (i : Fin 2) (z : Circle) (G : ℂ × ℝ → ℂ × ℝ)
     (hG : DifferentiableAt ℝ G 0)
     (he : ∀ᶠ v : V in 𝓝 0, ∃ hv : v.1 ∈ closedBall (0 : ℂ) 1,
@@ -176,9 +179,10 @@ theorem tubeGerm_det_mul_volume_pos (i : Fin 2) (z : Circle) (G : ℂ × ℝ →
   rw [hbase, hvec, hvec, hvec]
   exact tubeVolume_pos i t
 
-/-- All selected four-plat tube germs have the same nonzero determinant sign
-in the plotted coordinates, including germs at distinct longitudes and on
-different components. -/
+/-- Given two maps differentiable at zero that agree near zero with selected
+four-plat tubes in plotted coordinates, their Jacobian determinants have positive
+product. The components and core longitudes may differ
+(X Figure 4, lines 947–961, and §3.2, lines 1034–1039). -/
 theorem tubeGerm_det_same_sign (i j : Fin 2) (z w : Circle) (G H : ℂ × ℝ → ℂ × ℝ)
     (hG : DifferentiableAt ℝ G 0) (hH : DifferentiableAt ℝ H 0)
     (eG : ∀ᶠ v : V in 𝓝 0, ∃ hv : v.1 ∈ closedBall (0 : ℂ) 1,
