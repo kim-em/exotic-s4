@@ -141,6 +141,22 @@ comparison foams are still open. F invokes the foam relations at
 Theorem 4.5, **1826–1835**, and Remark 4.21, **2399–2403**, supply the cited
 functoriality result, not a formalized identification with our boundary model.
 
+The abstract boundary incidence now includes intervals and vertices:
+[`WebBoundary`](../ExoticS4/Lib/Gl2/Blanchet/WebBoundary.lean) restricts TauCeti's
+oriented trivalent graphs to blue/red labels and pairs every boundary vertex
+with an oriented binding endpoint.
+[`FacetCorners`](../ExoticS4/Lib/Gl2/Blanchet/FacetCorners.lean) records cyclic
+cut-boundary walks and proves that binding sides and regular web edges alternate.
+[`WebPrefoam`](../ExoticS4/Lib/Gl2/Blanchet/WebPrefoam.lean) attaches oriented
+facet surfaces to these cycles, retains genera and blue dots, and embeds the old
+closed-prefoam data with exactly the same closed evaluation.
+[`ThetaPrefoam`](../ExoticS4/Lib/Gl2/Blanchet/ThetaPrefoam.lean) supplies a concrete
+interval binding with disk facets bounded by the theta web. These are abstract
+incidence data; planar realizability, compatibility of the cyclic orders with
+an embedding, and gluing of facet components and genera are still needed before
+asserting embedded relation (2.10) or a category of embedded foams. The sources
+are BHPW **393–403, 458–487, 514–520, 730–747** and F **1213–1219**.
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
