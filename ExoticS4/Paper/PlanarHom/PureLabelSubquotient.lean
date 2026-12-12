@@ -10,6 +10,7 @@ public import ExoticS4.Lib.Homological.Filtration
 public import ExoticS4.Lib.Homological.UpperBound
 public import ExoticS4.Paper.Heart.Placement
 public import ExoticS4.Paper.Heart.QuantumLayer
+public import ExoticS4.Paper.Heart.ExactStacking
 
 /-!
 # From tensor powers to pure labels (Paper X, lines 4178–4201)
@@ -356,48 +357,22 @@ namespace DGCat
 
 variable {k : Type} [Field k]
 
-/-- Postcomposition by a closed degree-`(0, 0)` morphism `ι : Hom b b'` in a dg category. -/
-def postcompHom {C : DGCat k} (a : C.Obj) {b b' : C.Obj} (ι : (C.Hom b b').V)
-    (hι : (C.Hom b b').d ι = 0) (hι_deg : ι ∈ (C.Hom b b').deg 0 0) :
-    GComplex.Hom (C.Hom a b) (C.Hom a b') where
-  f := C.compL a b b' ι
-  comm := by
-    refine LinearMap.ext fun g => ?_
-    change C.compL a b b' ι ((C.Hom a b).d g) = (C.Hom a b').d (C.compL a b b' ι g)
-    rw [C.d_compL a b b' ι g, hι, map_zero, LinearMap.zero_apply, zero_add]
-    have hsgn : (C.Hom b b').sgn ι = ι := by
-      have h := (C.Hom b b').sgn_deg 0 0 ι hι_deg
-      simpa using h
-    rw [hsgn]
-  deg_le := fun h q g hg => C.compL_mem a b b' hι_deg hg (zero_add h) (zero_add q)
-
-/-- Precomposition by a closed degree-`(0, 0)` morphism `π : Hom a' a` in a dg category. -/
-def precompHom {C : DGCat k} {a' a : C.Obj} (b : C.Obj) (π : (C.Hom a' a).V)
-    (hπ : (C.Hom a' a).d π = 0) (hπ_deg : π ∈ (C.Hom a' a).deg 0 0) :
-    GComplex.Hom (C.Hom a b) (C.Hom a' b) where
-  f := (C.compL a' a b).flip π
-  comm := by
-    refine LinearMap.ext fun g => ?_
-    change C.compL a' a b ((C.Hom a b).d g) π = (C.Hom a' b).d (C.compL a' a b g π)
-    rw [C.d_compL a' a b g π, hπ, map_zero, add_zero]
-  deg_le := fun h q g hg => C.compL_mem a' a b hg hπ_deg (add_zero h) (add_zero q)
-
 /-- A dg functor intertwines `postcompHom` on Hom complexes. -/
 theorem DGFunctor.map_postcompHom {A C : DGCat k} (F : A.DGFunctor C) (a : A.Obj)
     {b b' : A.Obj} (ι : (A.Hom b b').V) (hι : (A.Hom b b').d ι = 0)
     (hι_deg : ι ∈ (A.Hom b b').deg 0 0) (x : (A.Hom a b).V) :
-    (postcompHom (F.obj a) ((F.map b b').f ι) ((F.map b b').map_closed hι)
+    (DGCat.postcompHom _ (F.obj a) ((F.map b b').f ι) ((F.map b b').map_closed hι)
         ((F.map b b').deg_le 0 0 hι_deg)).f ((F.map a b).f x) =
-      (F.map a b').f ((postcompHom a ι hι hι_deg).f x) :=
+      (F.map a b').f ((DGCat.postcompHom _ a ι hι hι_deg).f x) :=
   (F.map_comp a b b' x ι).symm
 
 /-- A dg functor intertwines `precompHom` on Hom complexes. -/
 theorem DGFunctor.map_precompHom {A C : DGCat k} (F : A.DGFunctor C) {a' a : A.Obj}
     (b : A.Obj) (π : (A.Hom a' a).V) (hπ : (A.Hom a' a).d π = 0)
     (hπ_deg : π ∈ (A.Hom a' a).deg 0 0) (x : (A.Hom a b).V) :
-    (precompHom (F.obj b) ((F.map a' a).f π) ((F.map a' a).map_closed hπ)
+    (DGCat.precompHom _ (F.obj b) ((F.map a' a).f π) ((F.map a' a).map_closed hπ)
         ((F.map a' a).deg_le 0 0 hπ_deg)).f ((F.map a b).f x) =
-      (F.map a' b).f ((precompHom b π hπ hπ_deg).f x) :=
+      (F.map a' b).f ((DGCat.precompHom _ b π hπ hπ_deg).f x) :=
   (F.map_comp a' a b π x).symm
 
 /-- **Two-argument Hom `H_δ^0`-injection from a covariant inclusion and contravariant
@@ -407,16 +382,16 @@ composite `Hom(a, b) → Hom(Pa, Pb)` is injective on `H_δ^0`. -/
 theorem hom_Hδ_zero_injective_of_power_embeddings {C : DGCat k} {a b Pa Pb : C.Obj}
     (ι : (C.Hom b Pb).V) (hι : (C.Hom b Pb).d ι = 0) (hι_deg : ι ∈ (C.Hom b Pb).deg 0 0)
     (π : (C.Hom Pa a).V) (hπ : (C.Hom Pa a).d π = 0) (hπ_deg : π ∈ (C.Hom Pa a).deg 0 0)
-    (hι_cone : (GComplex.cone (postcompHom a ι hι hι_deg)).CohGE 0)
-    (hπ_cone : (GComplex.cone (precompHom Pb π hπ hπ_deg)).CohGE 0) :
+    (hι_cone : (GComplex.cone (DGCat.postcompHom _ a ι hι hι_deg)).CohGE 0)
+    (hπ_cone : (GComplex.cone (DGCat.precompHom _ Pb π hπ hπ_deg)).CohGE 0) :
     ∀ ξ ∈ (C.Hom a b).Hδ 0,
-      ((precompHom Pb π hπ hπ_deg).comp (postcompHom a ι hι hι_deg)).mapH ξ = 0 → ξ = 0 := by
+      ((DGCat.precompHom _ Pb π hπ hπ_deg).comp (DGCat.postcompHom _ a ι hι hι_deg)).mapH ξ = 0 → ξ = 0 := by
   intro ξ hξ h0
   rw [GComplex.Hom.mapH_comp] at h0
-  have h1 : (postcompHom a ι hι hι_deg).mapH ξ = 0 :=
-    GComplex.injective_of_cone_cohGE (precompHom Pb π hπ hπ_deg) hπ_cone _
-      ((postcompHom a ι hι hι_deg).mapH_mem_Hδ hξ) h0
-  exact GComplex.injective_of_cone_cohGE (postcompHom a ι hι hι_deg) hι_cone ξ hξ h1
+  have h1 : (DGCat.postcompHom _ a ι hι hι_deg).mapH ξ = 0 :=
+    GComplex.injective_of_cone_cohGE (DGCat.precompHom _ Pb π hπ hπ_deg) hπ_cone _
+      ((DGCat.postcompHom _ a ι hι hι_deg).mapH_mem_Hδ hξ) h0
+  exact GComplex.injective_of_cone_cohGE (DGCat.postcompHom _ a ι hι hι_deg) hι_cone ξ hξ h1
 
 /-- **Faithful Proposition 7.2(2) (`SimpleLabels`) from padding quotients and power
 embeddings** (Paper X, lines 4178–4201): unlike `PureLabelCutTensorModel`, this requires no
@@ -510,13 +485,13 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
       ∃ (pb kb : A.Obj), power pb ∧ cls kb ∧
         ∃ (ι : (A.Hom b pb).V) (hι : (A.Hom b pb).d ι = 0)
           (hι_deg : ι ∈ (A.Hom b pb).deg 0 0),
-          (GComplex.cone (postcompHom a ι hι hι_deg)).CohGE 0 ∧
-          (GComplex.cone (postcompHom (F.obj a) ((F.map b pb).f ι)
+          (GComplex.cone (DGCat.postcompHom _ a ι hι hι_deg)).CohGE 0 ∧
+          (GComplex.cone (DGCat.postcompHom _ (F.obj a) ((F.map b pb).f ι)
             ((F.map b pb).map_closed hι) ((F.map b pb).deg_le 0 0 hι_deg))).CohGE 0 ∧
           ∀ j : ℤ, (GComplex.cone (F.map a kb)).CohGE j →
             (GComplex.cone (GComplex.squareConeMap
-              (postcompHom a ι hι hι_deg)
-              (postcompHom (F.obj a) ((F.map b pb).f ι)
+              (DGCat.postcompHom _ a ι hι hι_deg)
+              (DGCat.postcompHom _ (F.obj a) ((F.map b pb).f ι)
                 ((F.map b pb).map_closed hι) ((F.map b pb).deg_le 0 0 hι_deg))
               (F.map a b) (F.map a pb)
               fun x => (F.map_postcompHom a ι hι hι_deg x).symm)).CohGE j)
@@ -524,13 +499,13 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
       ∃ (pa ka : A.Obj), power pa ∧ cls ka ∧
         ∃ (π : (A.Hom pa a).V) (hπ : (A.Hom pa a).d π = 0)
           (hπ_deg : π ∈ (A.Hom pa a).deg 0 0),
-          (GComplex.cone (precompHom b π hπ hπ_deg)).CohGE 0 ∧
-          (GComplex.cone (precompHom (F.obj b) ((F.map pa a).f π)
+          (GComplex.cone (DGCat.precompHom _ b π hπ hπ_deg)).CohGE 0 ∧
+          (GComplex.cone (DGCat.precompHom _ (F.obj b) ((F.map pa a).f π)
             ((F.map pa a).map_closed hπ) ((F.map pa a).deg_le 0 0 hπ_deg))).CohGE 0 ∧
           ∀ j : ℤ, (GComplex.cone (F.map ka b)).CohGE j →
             (GComplex.cone (GComplex.squareConeMap
-              (precompHom b π hπ hπ_deg)
-              (precompHom (F.obj b) ((F.map pa a).f π)
+              (DGCat.precompHom _ b π hπ hπ_deg)
+              (DGCat.precompHom _ (F.obj b) ((F.map pa a).f π)
                 ((F.map pa a).map_closed hπ) ((F.map pa a).deg_le 0 0 hπ_deg))
               (F.map a b) (F.map pa b)
               fun x => (F.map_precompHom b π hπ hπ_deg x).symm)).CohGE j) :
@@ -541,8 +516,8 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
       intro a b ha hb
       obtain ⟨pb, kb, hpb, -, ι, hι, hι_deg, hu, hv, -⟩ := covEmbed a b (hPowCls a ha) hb
       exact GComplex.cone_cohGE_zero_of_square (F.map a b) (F.map a pb)
-        (postcompHom a ι hι hι_deg)
-        (postcompHom (F.obj a) ((F.map b pb).f ι)
+        (DGCat.postcompHom _ a ι hι hι_deg)
+        (DGCat.postcompHom _ (F.obj a) ((F.map b pb).f ι)
           ((F.map b pb).map_closed hι) ((F.map b pb).deg_le 0 0 hι_deg))
         (F.map_postcompHom a ι hι hι_deg)
         (hHomA a b (hPowCls a ha) hb) (hHomC a b (hPowCls a ha) hb)
@@ -552,8 +527,8 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
       intro a b ha hb
       obtain ⟨pa, ka, hpa, -, π, hπ, hπ_deg, hu, hv, -⟩ := contraSurj a b ha hb
       exact GComplex.cone_cohGE_zero_of_square (F.map a b) (F.map pa b)
-        (precompHom b π hπ hπ_deg)
-        (precompHom (F.obj b) ((F.map pa a).f π)
+        (DGCat.precompHom _ b π hπ hπ_deg)
+        (DGCat.precompHom _ (F.obj b) ((F.map pa a).f π)
           ((F.map pa a).map_closed hπ) ((F.map pa a).deg_le 0 0 hπ_deg))
         (F.map_precompHom b π hπ hπ_deg)
         (hHomA a b ha hb) (hHomC a b ha hb)
@@ -563,8 +538,8 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
       intro a b ha hb
       obtain ⟨pb, kb, hpb, hkb, ι, hι, hι_deg, -, -, hcomp⟩ := covEmbed a b (hPowCls a ha) hb
       exact GComplex.cone_cohGE_one_of_square (F.map a b) (F.map a pb)
-        (postcompHom a ι hι hι_deg)
-        (postcompHom (F.obj a) ((F.map b pb).f ι)
+        (DGCat.postcompHom _ a ι hι hι_deg)
+        (DGCat.postcompHom _ (F.obj a) ((F.map b pb).f ι)
           ((F.map b pb).map_closed hι) ((F.map b pb).deg_le 0 0 hι_deg))
         (F.map_postcompHom a ι hι hι_deg)
         (stage1 a b (hPowCls a ha) hb)
@@ -574,8 +549,8 @@ theorem PlacementCofiber.ofPowerResolutions {A C : DGCat k} (F : A.DGFunctor C)
     intro a b ha hb
     obtain ⟨pa, ka, hpa, hka, π, hπ, hπ_deg, -, -, hcomp⟩ := contraSurj a b ha hb
     exact GComplex.cone_cohGE_one_of_square (F.map a b) (F.map pa b)
-      (precompHom b π hπ hπ_deg)
-      (precompHom (F.obj b) ((F.map pa a).f π)
+      (DGCat.precompHom _ b π hπ hπ_deg)
+      (DGCat.precompHom _ (F.obj b) ((F.map pa a).f π)
         ((F.map pa a).map_closed hπ) ((F.map pa a).deg_le 0 0 hπ_deg))
       (F.map_precompHom b π hπ hπ_deg)
       (stage1 a b ha hb)
