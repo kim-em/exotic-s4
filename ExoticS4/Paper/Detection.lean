@@ -356,22 +356,18 @@ noncomputable def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
 
 /-- Reduced C7 pin inputs: given an unconditionally constructed affine-rigid complex pin `pin₀` on
 `satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
-Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
-1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
+Heegaard/pants markings (Proposition 3.4, X l.1456–1629). `MatchedPinData`, `AffineRigid`,
+`pin_bar`, and page-loop basing (X l.1998–2004) are discharged automatically. -/
 structure ReducedDetectionPin (m : DetectionManifold)
     (pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)) where
   /-- Narrow Heegaard and pants markings on the three placed bars (Proposition 3.4, X 1330–1468). -/
   marking : ∀ i, PlacedBarNarrowMarking (k := ℂ) m i
     ((pin₀.transport m.groups.bars.symm).ρ i)
-  /-- Basepoints on the three embedded Heegaard surfaces (X 1998–2004). -/
-  base : ∀ i, (marking i).splitting.surface.carrier
-  /-- Basing paths from each placed bar basepoint to the corresponding Heegaard surface. -/
-  tail : ∀ i, Path (m.sphere.placedBar i).marked.space.basepoint
-    ((marking i).splitting.surface.incl (base i))
 
 /-- Assemble `DetectionPin (k := ℂ) m` from `ReducedDetectionPin` and `pin₀.AffineRigid`,
-discharging `MatchedPinData`, `AffineRigid`, and `pin_bar` (satisfied definitionally). -/
+discharging `MatchedPinData`, `AffineRigid`, `pin_bar` (satisfied definitionally), and page-loop
+basing via `BasedPageLoops.ofMatchedPin` (X l.1998–2004). -/
 noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
@@ -382,7 +378,7 @@ noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
       affineRigid := hrigid.transport m.groups.bars.symm
       marking := fun i => (p.marking i).toNarrowMarking }
   pin_bar _ := rfl
-  loops := { base := p.base, tail := p.tail }
+  loops := BasedPageLoops.ofMatchedPin _
 
 /-- Reduced C8 vacuum inputs on the scalar extension `G₀.baseChange ℂ` of a rational
 `DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is discharged unconditionally
@@ -657,8 +653,8 @@ below `Detection.lean`:
   meridians onto that basis, an orientation and separating cut, and three placed handle bars;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
   unconditionally supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
-  `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
-  `BasedPageLoops` (`ReducedDetectionPin`);
+  `MatchedPinData`, `AffineRigid`, and `pin_bar`; `BasedPageLoops.ofMatchedPin` supplies page
+  basing, leaving only `PlacedBarNarrowMarking` (`ReducedDetectionPin`);
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
   `ordinary : RationalFillingComparison` completely via `RationalFillingComparison.ofBaseChange`;
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
