@@ -1,8 +1,6 @@
-module
-
-public import ExoticS4.Lib.Annular.GradedArcSemidirect
-public import ExoticS4.Lib.Annular.Heart
-public import ExoticS4.Lib.ArcGroup.KernelTriviality
+import ExoticS4.Lib.Annular.GradedArcSemidirect
+import ExoticS4.Lib.Annular.Heart
+import ExoticS4.Lib.ArcGroup.KernelTriviality
 
 /-!
 # Coordinates of the reconstructed annular heart
@@ -12,7 +10,7 @@ moving-core action of X 3868–3888, 4355–4470, 4796–4922. These constructio
 are separated from the bounded-heart and disk-comparison assembly.
 -/
 
-@[expose] public noncomputable section
+noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
