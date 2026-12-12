@@ -104,6 +104,7 @@ import ExoticS4.Lib.Annular.CharacterShiftReading
 import ExoticS4.Lib.Annular.CocenterFlip
 import ExoticS4.Lib.Annular.CocenterPower
 import ExoticS4.Lib.Annular.CollarLifting
+import ExoticS4.Lib.Annular.CompactRationalTests
 import ExoticS4.Lib.Annular.ConeBankFaces
 import ExoticS4.Lib.Annular.ConeFillingEvaluation
 import ExoticS4.Lib.Annular.CrossingCone
@@ -129,6 +130,7 @@ import ExoticS4.Lib.Annular.DiskWebReduction
 import ExoticS4.Lib.Annular.EmptyInput
 import ExoticS4.Lib.Annular.EquivariantFlagSquare
 import ExoticS4.Lib.Annular.EvenShift
+import ExoticS4.Lib.Annular.ExactRealization
 import ExoticS4.Lib.Annular.ExtensionConeTest
 import ExoticS4.Lib.Annular.ExtensionTower
 import ExoticS4.Lib.Annular.ExteriorArityComparison
