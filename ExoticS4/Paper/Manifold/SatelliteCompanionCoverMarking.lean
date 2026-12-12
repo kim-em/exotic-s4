@@ -181,8 +181,8 @@ theorem intoLink_basis_symm (m n : ℤ) :
   apply Subtype.ext
   exact exteriorTorusCover_collar_zero p hp (torusCurve m n t)
 
-/-- The positive preferred longitude coordinate follows the framing-corrected compact
-longitude used by the cap reading (X l.953–961, l.1034–1039). -/
+/-- The positive preferred longitude coordinate agrees with the framing-corrected
+compact longitude `FourPlat.exteriorCrossingLongitude` (X l.953–961, l.1034–1039). -/
 theorem linkBoundarySlope_longitude :
     linkBoundarySlope 0 1 =
       FourPlat.exteriorCrossingLongitude.cast linkBoundaryBase_eq linkBoundaryBase_eq := by
