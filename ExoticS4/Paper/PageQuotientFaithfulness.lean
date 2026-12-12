@@ -889,8 +889,9 @@ theorem geometricQuotientComparison_bijective_of_triangEnvelope
   rintro _ _ ⟨a, q, rfl⟩ ⟨b, r, rfl⟩ j
   exact h a b q r j
 
-/-- End-to-end thick-envelope full faithfulness from `PageEndComparison` and
-target-fraction localization on shifted translated tuples (F 3151–3179). -/
+/-- Full faithfulness on the thick triangulated subcategory, given `C : PageLocalization`,
+`hEnd : ∀ b r, C.PageEndComparison b r`, and target-fraction kernel torsion and clearing on
+shifted translated tuples (`hKer`, `hClear`; F 3151–3179). -/
 theorem geometricQuotientComparison_bijective_of_target_fractions
     (hEnd : ∀ (b : S.Tuple) (r : ℤ), C.PageEndComparison b r)
     (hKer : ∀ (a b : S.Tuple) (q r j : ℤ) (x : (C.hullTuple a q)⟦-j⟧ ⟶ C.hullTuple b r),

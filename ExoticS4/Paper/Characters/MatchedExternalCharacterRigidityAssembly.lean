@@ -26,11 +26,11 @@ public import ExoticS4.Paper.Characters.PinPoint
 /-!
 # Matched External Character Rigidity Assembly (Paper X §§3.1–3.3 & §5.1)
 
-This module unifies fifteen character-variety, realization, and rigidity leaves of Paper X
+This module collects fifteen character-variety, realization, and rigidity modules of Paper X
 into four cohesive mathematical packages and a top-level master assembly:
 
 1. **Character traces, companion/longitude curves, and transcendental torus density
-   (`TraceCompanionLongitudeDensityPackage`):** bridges `Trace` (`SL2.coe_mul_self`,
+   (`TraceCompanionLongitudeDensityPackage`):** connects `Trace` (`SL2.coe_mul_self`,
    `SL2.coe_inv_eq`, `SL2.sq_trace_identity`, `SL2.trace_commutator`, `SL2.trace_commutator_sq`,
    `SL2.trace_commutator_sub_two`, `SL2.trace_commutator_mul_self`,
    `SL2.trace_commutator_inv_right`, `SL2.trace_commutator_longitude`, `SL2.longitude_coeff_sq`,
@@ -44,21 +44,21 @@ into four cohesive mathematical packages and a top-level master assembly:
    and `TranscendentalDensity` (`zariski_dense_of_diagonal`,
    `zariski_dense_of_regular_infinite_order`, `zariski_dense_of_infinite`).
 2. **External characters, regular rational specialization, and signed matching trace recovery
-   (`ExternalSpecializationMatchingPackage`):** bridges `External` (`matchingSurface_not_uniruled`,
+   (`ExternalSpecializationMatchingPackage`):** connects `External` (`matchingSurface_not_uniruled`,
    `longitude_trace_ne`, `zariski_dense_SL2`), `RationalSpecialization`
    (`eval₂_ratFunc_specialize`, `eval₂_ratFunc_ne_zero_of_specialize`), and `MatchingTrace`
    (`RatFunc.constAt`, `RatFunc.unitAt`, `PairTraceSquares`, `recover_factor`,
    `eq_of_sq_eq_of_specialize`, `exists_signed_matching`, `IsMatched.eq_conic_chart`,
    `IsMatched.constant_of_generic_pin`).
 3. **Satellite gluing, vertex trace realization, and polygon-matched points
-   (`SatelliteMatchedPointPackage`):** bridges `SatelliteRealization` (`changeBasis`,
+   (`SatelliteMatchedPointPackage`):** connects `SatelliteRealization` (`changeBasis`,
    `trace_changeBasis`, `exists_integral_satellite_rep`, `exists_satellite_rep`,
    `exists_knotBar_rep`), `SatellitePoint` (`KnotBar.knot`, `KnotBar.free`, `KnotBar.free_pair`,
    `external_trace_at_point`, `exists_vertex_rep_at_point`, `exists_knotBar_rep_at_point`), and
    `MatchedPoint` (`KnotBarPresentation`, `externalTraces`, `squareSymbol`,
    `exists_polygonMatched_at_squarePoint`, `exists_polygonMatched_at_squarePoint_of_surjective`).
 4. **Universal matched coordinate ring, fixed-knot rigidity, affine rigidity, and pin point
-   (`CoordinateRingPinRigidityPackage`):** bridges `MatchedCoordinateRing` (`CoordinateRing`,
+   (`CoordinateRingPinRigidityPackage`):** connects `MatchedCoordinateRing` (`CoordinateRing`,
    `universal`, `polygonValues`, `universal_matched`, `specialization_matched`,
    `existsUnique_specialization`, `ExternalAlgebra`, `exists_matched_of_external_point`),
    `MatchingTracePoint` (`external_family_constant_of_fixed_knots`), `AffineRigidity`
@@ -69,7 +69,7 @@ into four cohesive mathematical packages and a top-level master assembly:
    `external_family_constant_of_affineRigid`,
    `external_family_constant_at_squarePoint_of_fixed_knots`).
 5. **Master matched external character rigidity assembly
-   (`MatchedExternalCharacterRigidityMaster`):** connects all four packages and all fifteen leaf
+   (`MatchedExternalCharacterRigidityMaster`):** connects all four packages and all fifteen
    modules into a single unified trace-density, satellite-realization, and pin-rigidity interface.
 -/
 
@@ -844,7 +844,7 @@ theorem recover_signed (F : SignedMatchingFamilyData k L) :
     F.spec.hpin₂ F.spec.hnonzero F.spec.hc F.spec.hC F.spec.hm F.spec.hx F.spec.hy F.spec.hY
     F.spec.hX
 
-/-- End-to-end signed matching constancy: the recovered signed coordinates `(x, y, X, Y, d)` are
+/-- Signed matching constancy: the recovered signed coordinates `(x, y, X, Y, d)` are
 constant rational functions equal to their exact pin values `(x₀, y₀, X₀, Y₀, d₀)`. -/
 theorem signed_coordinates_eq_pin_const (F : SignedMatchingFamilyData k L) :
     let P := F.params
@@ -1800,7 +1800,7 @@ open ExoticS4.Characters.SatelliteRealization ExoticS4.Characters.MatchedPoint
 open ExoticS4.Characters.MatchedCoordinateRing SweepAlgebra TauCeti.RationalSpecialization
 
 /-- **Master Unifying Structure (`MatchedExternalCharacterRigidityMaster`):** connects all four
-packages and all fifteen `Paper.Characters` leaf modules into a single coherent trace-density,
+packages and all fifteen `Paper.Characters` modules into a single trace-density,
 external-specialization, satellite-realization, and pin-rigidity interface. -/
 structure MatchedExternalCharacterRigidityMaster
     (B : BarGroups) (R k₀ : Type) (k : Type) (n : ℤ) (q Q h H' : k₀)
@@ -1978,7 +1978,7 @@ theorem master_satellite_coordinate_rigidity_pin {B : BarGroups} {R k : Type}
   · intro L _ _ _ χ s₀ hpoles hpin
     exact pkg.universal_affine_constancy χ s₀ hpoles hpin
 
-/-- **Capstone Theorem (Paper X §§3.1–3.3 & §5.1 — All 15 `Paper.Characters` Leaves):**
+/-- Combined conditional theorem (Paper X §§3.1–3.3 & §5.1 — 15 `Paper.Characters` modules):
 from a single coherent `MatchedExternalCharacterRigidityMaster B R k₀ k n q Q h H'`,
 simultaneously delivers:
 1. the irreducible double-twist longitude witness with infinite-order regular longitude, its
