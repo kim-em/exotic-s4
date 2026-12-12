@@ -26,11 +26,11 @@ variable {G I : Type*} [Group G] [Fintype G] [Fintype I]
 
 /-- Points with specified Frobenius substitution above the rational base locus
 (X l.1537–1545, Bombieri §III). -/
-noncomputable def twistCount (σ : I → G) (γ : G) : ℕ :=
+@[expose] noncomputable def twistCount (σ : I → G) (γ : G) : ℕ :=
   ∑ i, (Finset.univ.filter fun u : G ↦ u⁻¹ * σ i * u = γ).card
 
 /-- Rational points of the intermediate cover over the same locus (X l.1537–1545). -/
-noncomputable def fixedCosetCount (H : Subgroup G) (σ : I → G) : ℕ :=
+@[expose] noncomputable def fixedCosetCount (H : Subgroup G) (σ : I → G) : ℕ :=
   ∑ i, Nat.card {x : G ⧸ H // σ i • x = x}
 
 omit [Fintype G] in
