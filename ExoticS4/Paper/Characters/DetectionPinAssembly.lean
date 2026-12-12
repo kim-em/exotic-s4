@@ -26,10 +26,10 @@ external-rigidity and finite-word pole-exclusion theorems of `ConcretePinExterna
    constructors `DetectionPin.ofSatellitePinData`, `DetectionPin.ofSatellitePinDataPlaced` (with
    `pin_bar` satisfied definitionally), `DetectionPin.ofSatellitePinDataBaseChange`, and
    `DetectionPin.ofSatelliteMatchedPin`.
-4. **Page-loop conjugacy invariance and unconditional pole exclusion:** `BasedPageLoops.Words` maps
+4. **Page-loop conjugacy invariance and finite-word pole exclusion:** `BasedPageLoops.Words` maps
    into conjugacy classes of `ExternalPinWord` and `ExternalWord`, `BasedPageLoops.atPin` is
-   invariant under `IsConj`, every `DetectionPin m` is unconditionally `Realizable`, and every
-   finite collection of `BasedPageLoops.Words` satisfies unconditional pole exclusion.
+   invariant under `IsConj`, every `DetectionPin m` is `Realizable`, and every finite collection
+   of `BasedPageLoops.Words` satisfies finite-word pole exclusion over any Noetherian ring `R`.
 5. **Arbitrarily large two-prime rigid pins for `BarGroups.MarkedEquiv`-marked spheres:**
    `exists_two_prime_rigid_matchedPin_transport` and
    `exists_two_prime_rigid_matchedPin_for_sphere_marking` wire
@@ -1056,8 +1056,9 @@ namespace Characters
 open SL2 KnotBar.Satellite SweepAlgebra MatchedPoint MatchedCoordinateRing
 open scoped PowerSeries LaurentSeries
 
-/-- Unconditional finite-word pole exclusion for any affine-rigid, realizable `MatchedPinData` on
-finitely generated constituent and handlebody groups (paper X, lines 2130–2219). -/
+/-- Finite-word pole exclusion given an affine-rigid, realizable `MatchedPinData` on finitely
+generated constituent and handlebody groups (`rigid`, `hreal`, `hfg`, `handle`) over a Noetherian
+ring `R` (paper X, lines 2130–2219). -/
 theorem exists_finite_pole_test_of_realizable {B : BarGroups} {k : Type} [Field k] [CharZero k]
     (pin : MatchedPinData k B) (rigid : pin.AffineRigid) (hreal : pin.Realizable)
     (R : Type) [CommRing R] [IsNoetherianRing R]
@@ -1265,7 +1266,7 @@ theorem DetectionManifold.handle_fg (m : DetectionManifold) :
   have := Characters.satelliteBarGroups_handle_fg m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂
   exact m.groups.bars.group_fg 2
 
-/-- Every `MatchedPinData` on the bars of a `DetectionManifold` is unconditionally realizable
+/-- Every `MatchedPinData` on the bars of a `DetectionManifold m` is realizable
 (paper X, lines 2130–2138), by transporting `satellitePin_realizable` across `m.groups.bars`. -/
 theorem DetectionManifold.pin_realizable (m : DetectionManifold)
     (pin : MatchedPinData k m.sphere.bars) : pin.Realizable := by
@@ -1273,7 +1274,7 @@ theorem DetectionManifold.pin_realizable (m : DetectionManifold)
     Characters.satellitePin_realizable (pin.transport m.groups.bars)
   simpa only [MatchedPinData.transport_symm_transport] using hsat.transport m.groups.bars.symm
 
-/-- Every `DetectionPin` on a `DetectionManifold` has the realization property unconditionally. -/
+/-- Given `D : DetectionPin (k := k) m`, its underlying `MatchedPinData` is realizable. -/
 theorem DetectionPin.realizable {m : DetectionManifold} (D : DetectionPin (k := k) m) :
     D.pin.toMatchedPinData.Realizable :=
   m.pin_realizable D.pin.toMatchedPinData
@@ -1281,7 +1282,7 @@ theorem DetectionPin.realizable {m : DetectionManifold} (D : DetectionPin (k := 
 open Characters.SL2 Characters.MatchedPoint Characters.MatchedCoordinateRing
 open scoped PowerSeries LaurentSeries
 
-/-- Unconditional finite-word pole exclusion on any `DetectionPin m` over any Noetherian ring `R`
+/-- Finite-word pole exclusion given `D : DetectionPin (k := k) m` over any Noetherian ring `R`
 (paper X, lines 2166–2219). -/
 theorem DetectionPin.exists_finite_pole_test {m : DetectionManifold} (D : DetectionPin (k := k) m)
     (R : Type) [CommRing R] [IsNoetherianRing R] :
@@ -1303,8 +1304,8 @@ theorem DetectionPin.exists_finite_pole_test {m : DetectionManifold} (D : Detect
   Characters.exists_finite_pole_test_of_realizable D.pin.toMatchedPinData D.pin.affineRigid
     D.realizable R m.piece_fg m.handle_fg
 
-/-- **Unconditional pole exclusion for any finite collection of `BasedPageLoops.Words` on a
-`DetectionPin`** (paper X, lines 1998–2024, 2166–2219).
+/-- **Pole exclusion for any finite collection of `BasedPageLoops.Words`, given
+`D : DetectionPin (k := k) m`** (paper X, lines 1998–2024, 2166–2219).
 
 Given any finite set `W : Finset D.loops.Words` and any Noetherian ring `R`, there is a finite
 generating set `s` of external words of `m.sphere.bars` containing the external-word representative
@@ -1379,8 +1380,7 @@ avoiding `P` such that for EVERY `B : BarGroups`, EVERY marked equivalence
 - the generic-point realization property (`pin.Realizable`);
 - whole-bar Zariski density on all three bars of `B` over `L`;
 - nonzero tangent differentials for all four polygon traces `(x, y, X, Y)` over `L`;
-- unconditional finite-word pole exclusion and `ExternalAlgebra` integrality over every Noetherian
-  ring `R`. -/
+- finite-word pole exclusion and `ExternalAlgebra` integrality over every Noetherian ring `R`. -/
 theorem exists_two_prime_rigid_matchedPin_transport (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
