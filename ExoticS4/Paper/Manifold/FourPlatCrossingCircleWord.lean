@@ -241,6 +241,12 @@ private def circleLeftRegion (b : Bool) (h : Height) (hh : cutoff ≤ directed b
     roundOverlapRegion b (if b then 2 else 0) :=
   ⟨_, circleLeft_inter b h hh, circleLeft_label b h hh⟩
 
+/-- The first real intersection of the upper round crossing circle lies in the
+preferred overlap component (X, lines 947–955 and 1034–1039). -/
+theorem roundCrossingCircle_left_preferred (h : Height) (hh : cutoff ≤ directed true h.val) :
+    roundCrossingCircle true h hh cLeft ∈ roundOverlapRegion true 2 :=
+  (circleLeftRegion true h hh).property
+
 private def circleRightRegion (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
     roundOverlapRegion b (if b then 2 else 1) :=
   ⟨_, circleRight_inter b h hh, circleRight_label b h hh⟩

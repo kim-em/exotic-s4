@@ -1,11 +1,14 @@
 import ExoticS4.Paper.Manifold.FourPlatCrossingCircleUntwist
 
 /-!
-# Inner boundary circuits below the crossing
+# Inner boundary circuits in the crossing halves
 
 Below the crossing (paper X, lines 947–955 and 1034–1039), the positive circuit of the inner
 boundary circle `normSq w = h/2 + 3/8` of the untwisting annulus is null-homotopic in the lower
 round crossing half.
+
+Above the crossing, the positive circuit at the right real point with a whisker in the
+negative transverse piece represents the inverse right stable letter times the left stable letter.
 -/
 
 open TauCeti Set Topology Complex
@@ -113,5 +116,26 @@ theorem innerCircuitAt_false_homotopic (h : Height) (hh : cutoff ≤ directed fa
   convert hc' using 1
   apply Path.ext
   rw [Path.cast_coe, hq1]
+
+/-- The positive inner boundary circuit at the right real point, with any whisker in the negative
+transverse piece of the upper round half, represents `g₁⁻¹ * g₀`
+(paper X, lines 947–955 and 1034–1039). -/
+theorem innerCircuitAt_true_right_word (h : Height) (hh : cutoff ≤ directed true h.val)
+    (l : Arrow ((roundStar true).sideBasepoint ()) (roundAnnularRightBase h hh)) :
+    toLoop (l.map (into (roundCover true false)) ▷
+      Path.Homotopic.Quotient.mk
+        ((innerCircuitAt h (annularRightSlice h) (annularRightSlice_normSq h)).map
+          (roundSliceLevel true h hh).continuous) ▷
+      (l.map (into (roundCover true false))).symm) =
+      ((roundStar true).stableLetter () 1)⁻¹ * (roundStar true).stableLetter () 0 := by
+  have he : ((innerCircuitAt h (annularRightSlice h) (annularRightSlice_normSq h)).map
+      (roundSliceLevel true h hh).continuous) =
+      roundAnnularRightCircle h hh := by
+    apply Path.ext
+    funext t
+    apply Subtype.ext
+    exact (roundAnnularRightCircle_coordinates h hh t).symm
+  rw [he]
+  exact roundAnnularRightCircle_word h hh l
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
