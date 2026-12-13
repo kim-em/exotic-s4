@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Gl2.Blanchet.MarkedCircleCuts
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedCircleCutShift
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedRemarkingFacets
 public import ExoticS4.Lib.Gl2.Blanchet.PartialSewingRelabeling
 

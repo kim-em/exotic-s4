@@ -22,7 +22,7 @@ prescribed sewings. This does not yet identify both iterated sewn outputs.
 
 ## Actual first-side circle cut changes
 
-`MarkedCircleCuts` rotates the initial piece on each unselected original
+`MarkedCircleCutShift` rotates the initial piece on each unselected original
 regular circle by an independently specified number of oriented steps.
 It fixes all original corner and edge positions, commutes with the actual
 boundary successor, preserves regularity and every full original endpoint

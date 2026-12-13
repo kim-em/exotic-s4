@@ -1,142 +1,139 @@
 module
 
-public import ExoticS4.Lib.Gl2.Blanchet.MarkedSubdivisionPositions
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedRegularCircles
 
 /-!
-# Changing the initial marked piece of a regular circle
+# Cuts outside the complementary support on original circles
 
-Independent oriented circle cuts differ by cyclic shifts. The following
-permutation rotates each unselected regular circle separately, retaining
-all original corner segments, regular edge positions and endpoint labels
-(BHPW (2.19), l.616–620; F l.1213–1219, 1272–1283).
+Every original circle outside the whole complementary-circle selection
+contains an actual unselected marked piece. Rotating that piece to zero
+provides the cut needed for interval contraction without a new cut
+hypothesis (BHPW l.430–432, 616–627, 774).
 -/
 
 @[expose] public noncomputable section
 
-namespace ExoticS4.Gl2.Blanchet
+namespace ExoticS4.Gl2.Blanchet.RegularContinuation
 
-namespace RegularSubdivision
+variable {X : Type} [Finite X] (p : Equiv.Perm X) (R : X → Prop)
 
-variable {A : Type} [Fintype A] (p : Equiv.Perm A) (n : A → ℕ)
+omit [Finite X] in
+/-- A path of selected pieces lies on one original boundary circle
+(BHPW l.616–620, 774). -/
+theorem path_sameCycle {x y : Piece R} (h : Path p R x y) : p.SameCycle x.val y.val := by
+  induction h with
+  | refl => exact Equiv.Perm.SameCycle.rfl
+  | tail h hstep ih => exact hstep ▸ ih.apply_right
 
-/-- Subdivision of a fixed original circle is the cyclic rotation of
-its marked positions (BHPW l.616–620). -/
-theorem next_fixed (a : A) (ha : p a = a) (i : Fin (n a + 1)) :
-    next p n ⟨a, i⟩ = ⟨a, finRotate (n a + 1) i⟩ := by
-  by_cases hi : i.val < n a
-  · simpa only [finRotate_of_lt hi] using next_of_lt p n a i hi
-  · have he : i = Fin.last (n a) := Fin.ext (by simp only [Fin.val_last]; omega)
-    simp only [he, next_last, finRotate_last, ha, first_apply]
+/-- If every piece of an original boundary circle is selected, it is
+an actual whole selected component (BHPW l.430–432, 616–620). -/
+def loopOfSameCycle (x : X) (h : ∀ y, p.SameCycle x y → R y) :
+    (suppressionNext p R).traceLoop :=
+  (loopEquivOutside p R).symm ⟨⟨x, h x Equiv.Perm.SameCycle.rfl⟩, by
+    rintro ⟨a, ha⟩
+    exact a.property (h _ (path_sameCycle p R ha).symm.symm_apply_right)⟩
 
-end RegularSubdivision
+end ExoticS4.Gl2.Blanchet.RegularContinuation
 
-namespace WebPrefoam.MarkedBoundary
+namespace ExoticS4.Gl2.Blanchet.WebPrefoam.MarkedBoundary
+
+open RegularContinuation
 
 variable {W : BicoloredWeb} (F : WebPrefoam W) (red : Bool)
   {C : Type} (circle : C ↪ W.CircleOf red) (n : Regular red circle → ℕ)
-  (k : UnselectedCircle red circle → ℕ)
-
-/-- Rotate the initial marked piece of each original regular circle,
-fixing every original corner and regular edge position (BHPW l.616–620). -/
-def circleCutShift : Equiv.Perm (Segment F red circle n) :=
-  Equiv.sigmaCongrRight (fun a => match a with
-    | .inl _ => Equiv.refl _
-    | .inr c => (finRotate (n (.inr c) + 1)) ^ k c)
-
-/-- Every shifted piece stays on its original boundary segment
-(BHPW l.616–620). -/
-@[simp] theorem circleCutShift_component (x : Segment F red circle n) :
-    (circleCutShift F red circle n k x).1 = x.1 := rfl
-
-/-- Original corner and edge positions are fixed by changing circle cuts
-(BHPW Figure 1, l.478–487, l.616–620). -/
-@[simp] theorem circleCutShift_corner (a : F.intervals.Segment red)
-    (i : Fin (count F red circle n (.inl a) + 1)) :
-    circleCutShift F red circle n k ⟨.inl a, i⟩ = ⟨.inl a, i⟩ := rfl
-
-/-- A cut shift is the specified cyclic rotation on every regular circle
-(BHPW l.616–620). -/
-@[simp] theorem circleCutShift_circle (c : UnselectedCircle red circle)
-    (i : Fin (n (.inr c) + 1)) :
-    circleCutShift F red circle n k ⟨.inr c, i⟩ =
-      ⟨.inr c, (finRotate (n (.inr c) + 1) ^ k c) i⟩ := rfl
+  (R : Segment F red circle n → Prop)
+  (hR : ∀ x, R x → IsRegular F red circle n x)
 
 /-- Finite ordered binding sides (BHPW Figure 1, l.478–487). -/
-local instance circleCutFintype1 : Fintype (FacetSide red) := Fintype.ofFinite _
+local instance circleCutSideFintype : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- Finite original corner segments (BHPW l.616–627). -/
+local instance circleCutCornerFintype : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
+/-- Finite remaining original circles (BHPW l.430–432, 616–627). -/
+local instance circleCutRemainingFintype : Fintype (UnselectedCircle red circle) :=
+  Fintype.ofFinite _
 
-/-- Finite original corner segments (BHPW l.458–487). -/
-local instance circleCutFintype2 : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
+/-- An original vertex-free circle contains only its own marked
+positions in the actual cut-boundary permutation (BHPW l.430–432, 616–620). -/
+theorem sameCycle_circle_position (c : UnselectedCircle red circle)
+    (i : Fin (n (.inr c) + 1)) (y : Segment F red circle n)
+    (h : (next F red circle n).SameCycle ⟨.inr c, i⟩ y) :
+    ∃ j : Fin (n (.inr c) + 1), y = ⟨.inr c, j⟩ := by
+  have he := congrArg (originalCircleIndex F red circle n) (Quotient.sound h)
+  rcases y with ⟨((s | e) | d), j⟩
+  · simp [originalCircleIndex, baseCircleEquiv] at he
+  · simp [originalCircleIndex, baseCircleEquiv] at he
+  · have hcd : c = d := by simpa [originalCircleIndex, baseCircleEquiv] using he
+    subst d
+    exact ⟨j, rfl⟩
 
-/-- Finite original regular circles (BHPW l.430–432). -/
-local instance circleCutFintype3 : Fintype (UnselectedCircle red circle) := Fintype.ofFinite _
+/-- An entirely selected original circle belongs to the constructed
+whole-circle selection (BHPW l.430–432, 616–620, 774). -/
+theorem mem_regularCircleEmbedding_of_support (c : UnselectedCircle red circle)
+    (hc : ∀ i : Fin (n (.inr c) + 1), R ⟨.inr c, i⟩) :
+    c ∈ Set.range (regularCircleEmbedding F red circle n R hR) := by
+  let u := loopOfSameCycle (next F red circle n) R (Sigma.mk (.inr c) 0)
+    (fun y hy => (sameCycle_circle_position F red circle n c 0 y hy).elim
+      (fun j hj => hj.symm ▸ hc j))
+  refine ⟨⟦u⟧, Sum.inl.inj
+    ((regularCircleEmbedding_boundary F red circle n R hR ⟦u⟧).symm.trans ?_)⟩
+  simp [originalCircleIndex, baseCircleEquiv, u, loopOfSameCycle, loopEquivOutside]
 
-/-- The circle successor uses its cyclic positions (BHPW l.616–620). -/
-theorem next_circle_rotate (c : UnselectedCircle red circle)
+/-- Reflection keeps the original circle and reverses every finite
+position (BHPW (2.20), l.621–627). -/
+theorem reverseSegment_circle (c : UnselectedCircle red circle)
     (i : Fin (n (.inr c) + 1)) :
-    next F red circle n ⟨.inr c, i⟩ = ⟨.inr c, finRotate (n (.inr c) + 1) i⟩ :=
-  RegularSubdivision.next_fixed (baseNext F red circle) (count F red circle n) (.inr c) rfl i
+    reverseSegment F red circle n ⟨.inr c, i⟩ = ⟨.inr c, i.rev⟩ := rfl
 
-/-- Changing a regular circle cut commutes with the actual oriented
-boundary successor (BHPW l.616–620). -/
-theorem circleCutShift_next (x : Segment F red circle n) :
-    circleCutShift F red circle n k (next F red circle n x) =
-      next F red circle n (circleCutShift F red circle n k x) := by
-  rcases x with ⟨a | c, i⟩
-  · by_cases hi : i.val < count F red circle n (.inl a)
-    · simp only [circleCutShift_corner,
-        RegularSubdivision.next_of_lt (baseNext F red circle) (count F red circle n) _ i hi]
-    · have he : i = Fin.last (count F red circle n (.inl a)) :=
-        Fin.ext (by simp only [Fin.val_last]; omega)
-      simp only [circleCutShift_corner, he, next, RegularSubdivision.next_last,
-        baseNext, Equiv.sumCongr_apply, Sum.map_inl, RegularSubdivision.first_apply]
-  · change Fin (n (.inr c) + 1) at i
-    change circleCutShift F red circle n k (next F red circle n ⟨.inr c, i⟩) =
-      next F red circle n ⟨.inr c, (finRotate (n (.inr c) + 1) ^ k c) i⟩
-    simp only [next_circle_rotate, circleCutShift_circle]
-    exact congrArg (fun r : Equiv.Perm (Fin (n (.inr c) + 1)) =>
-      (⟨.inr c, r i⟩ : Segment F red circle n))
-        ((pow_succ (finRotate (n (.inr c) + 1)) (k c)).symm.trans
-          (pow_succ' (finRotate (n (.inr c) + 1)) (k c)))
+/-- The inverse reflection also keeps the original circle and reverses
+every finite position (BHPW (2.20), l.621–627). -/
+theorem reverseSegment_symm_circle (c : UnselectedCircle red circle)
+    (i : Fin (n (.inr c) + 1)) :
+    (reverseSegment F red circle n).symm ⟨.inr c, i⟩ = ⟨.inr c, i.rev⟩ := by
+  apply (Equiv.symm_apply_eq _).mpr
+  simp only [reverseSegment_circle, Fin.rev_rev]
 
-/-- Cut shifts preserve regularity, excluding every binding side
-(BHPW Figure 1, l.478–487, l.616–620). -/
-theorem circleCutShift_regular (x : Segment F red circle n) :
-    IsRegular F red circle n (circleCutShift F red circle n k x) ↔
-      IsRegular F red circle n x := by
-  rcases x with ⟨a | c, i⟩ <;> rfl
+/-- Whole-component membership is equivalent to complete original
+circle support (BHPW l.430–432, 616–627, 774). -/
+theorem mem_regularCircleEmbedding_iff (c : UnselectedCircle red circle) :
+    c ∈ Set.range (regularCircleEmbedding F red circle n R hR) ↔
+      ∀ i : Fin (n (.inr c) + 1), R ⟨.inr c, i⟩ :=
+  ⟨fun ⟨u, hu⟩ i => by
+    subst c
+    exact regularCircleEmbedding_support F red circle n R hR u i,
+    mem_regularCircleEmbedding_of_support F red circle n R hR c⟩
 
-/-- The actual regular pieces after changing circle cuts
-(BHPW l.616–620). -/
-def circleCutShiftPiece : Equiv.Perm (RegularPiece F red circle n) :=
-  (circleCutShift F red circle n k).subtypeEquiv (circleCutShift_regular F red circle n k)
+/-- The actual whole complementary-circle selection on the original
+web (BHPW l.430–432, 616–627, 774). -/
+def wholeCircleSelection : Circle (next F red circle n) R ↪ W.CircleOf red :=
+  (regularCircleEmbedding F red circle n R hR).trans (Function.Embedding.subtype _)
 
-/-- Every selected interval retains its original regular component
-when the cut on a containing circle changes (BHPW l.616–620). -/
-theorem circleCutShiftPiece_component (x : RegularPiece F red circle n) :
-    (regularPieceEquiv F red circle n (circleCutShiftPiece F red circle n k x)).1 =
-      (regularPieceEquiv F red circle n x).1 := by
-  rcases x with ⟨⟨((s | e) | c), i⟩, h⟩ <;> first | exact False.elim h | rfl
+/-- Membership of an original unselected circle in the whole-circle
+selection retains its actual original subtype (BHPW l.430–432, 616–627). -/
+theorem mem_wholeCircleSelection_iff (c : UnselectedCircle red circle) :
+    c.val ∈ Set.range (wholeCircleSelection F red circle n R hR) ↔
+      c ∈ Set.range (regularCircleEmbedding F red circle n R hR) :=
+  ⟨fun ⟨u, hu⟩ => ⟨u, Subtype.ext hu⟩,
+    fun ⟨u, hu⟩ => ⟨u, congrArg Subtype.val hu⟩⟩
 
-/-- A circle has no original trivalent endpoint. All original edge
-endpoints stay fixed by a cut shift (BHPW Figure 1, l.478–487, l.616–620). -/
-theorem circleCutShiftPiece_endpoint (x : RegularPiece F red circle n) (b : Bool) :
-    endpoint F red circle n (circleCutShiftPiece F red circle n k x) b =
-      endpoint F red circle n x b := by
-  rcases x with ⟨⟨((s | e) | c), i⟩, h⟩ <;> first | exact False.elim h | rfl
+/-- Every circle outside the actual whole-component selection has an
+unselected position. No cut hypothesis is supplied (BHPW l.616–627, 774). -/
+theorem exists_circleCut (c : UnselectedCircle red circle)
+    (hc : c ∉ Set.range (regularCircleEmbedding F red circle n R hR)) :
+    ∃ i : Fin (n (.inr c) + 1), ¬ R ⟨.inr c, i⟩ :=
+  Classical.not_forall.mp (fun hs => hc
+    (mem_regularCircleEmbedding_of_support F red circle n R hR c hs))
 
-variable [Fintype C]
+/-- Choose an actual unselected original piece for the circle cut
+(BHPW l.616–627, 774). -/
+def circleCut (c : UnselectedCircle red circle)
+    (hc : c ∉ Set.range (regularCircleEmbedding F red circle n R hR)) :
+    Fin (n (.inr c) + 1) := (exists_circleCut F red circle n R hR c hc).choose
 
-/-- The actual original facet attachment is independent of the initial
-piece chosen on a marked circle (BHPW l.478–487, l.616–620). -/
-theorem surface_circleCutShift (x : Segment F red circle n) :
-    (surface F red circle n).boundary (.inr (.inr ⟦circleCutShift F red circle n k x⟧)) =
-      (surface F red circle n).boundary (.inr (.inr ⟦x⟧)) := by
-  rcases x with ⟨a | c, i⟩
-  · rfl
-  · exact (surface_boundary_circle_piece F red circle n c
-      ((finRotate (n (.inr c) + 1) ^ k c) i)).trans
-        (surface_boundary_circle_piece F red circle n c i).symm
+/-- The constructed cut lies outside the complementary support
+(BHPW l.616–627, 774). -/
+theorem circleCut_not_selected (c : UnselectedCircle red circle)
+    (hc : c ∉ Set.range (regularCircleEmbedding F red circle n R hR)) :
+    ¬ R ⟨.inr c, circleCut F red circle n R hR c hc⟩ :=
+  (exists_circleCut F red circle n R hR c hc).choose_spec
 
-end WebPrefoam.MarkedBoundary
-
-end ExoticS4.Gl2.Blanchet
+end ExoticS4.Gl2.Blanchet.WebPrefoam.MarkedBoundary
