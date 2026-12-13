@@ -202,7 +202,8 @@ private theorem leftTime_le_rightTime : leftTime ≤ rightTime := by
 private theorem firstArc_mem (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val)
     (t : I) : (roundAnnularCircle b h hh).subpath 0 leftTime t ∈ roundCover b true := by
   have hm : ((roundAnnularCircle b h hh).subpath 0 leftTime) t ∈
-      range (((roundAnnularCircle b h hh).subpath 0 leftTime) : I → roundHalf b) := mem_range_self t
+      range (((roundAnnularCircle b h hh).subpath 0 leftTime) : I → roundHalf b) :=
+    mem_range_self t
   rw [Path.range_subpath_of_le _ _ _ (zero_le : 0 ≤ leftTime)] at hm
   obtain ⟨s,hs,he⟩ := hm
   rw [← he]
@@ -211,7 +212,8 @@ private theorem firstArc_mem (b : Bool) (h : Height) (hh : cutoff ≤ directed b
 private theorem middleArc_mem (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val)
     (t : I) : (roundAnnularCircle b h hh).subpath leftTime rightTime t ∈ roundCover b false := by
   have hm : ((roundAnnularCircle b h hh).subpath leftTime rightTime) t ∈
-      range (((roundAnnularCircle b h hh).subpath leftTime rightTime) : I → roundHalf b) := mem_range_self t
+      range (((roundAnnularCircle b h hh).subpath leftTime rightTime) : I → roundHalf b) :=
+    mem_range_self t
   rw [Path.range_subpath_of_le _ _ _ leftTime_le_rightTime] at hm
   obtain ⟨s,hs,he⟩ := hm
   rw [← he]
@@ -220,7 +222,8 @@ private theorem middleArc_mem (b : Bool) (h : Height) (hh : cutoff ≤ directed 
 private theorem lastArc_mem (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val)
     (t : I) : (roundAnnularCircle b h hh).subpath rightTime 1 t ∈ roundCover b true := by
   have hm : ((roundAnnularCircle b h hh).subpath rightTime 1) t ∈
-      range (((roundAnnularCircle b h hh).subpath rightTime 1) : I → roundHalf b) := mem_range_self t
+      range (((roundAnnularCircle b h hh).subpath rightTime 1) : I → roundHalf b) :=
+    mem_range_self t
   rw [Path.range_subpath_of_le _ _ _ (unitInterval.le_one rightTime)] at hm
   obtain ⟨s,hs,he⟩ := hm
   rw [← he]
@@ -262,6 +265,33 @@ private def lastArc (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
   (restrictPath ((roundAnnularCircle b h hh).subpath rightTime 1) (roundCover b true)
     (lastArc_mem b h hh)).cast rfl (Subtype.ext (roundAnnularCircle b h hh).target.symm)
 
+private theorem lastArc_map (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
+    (Path.Homotopic.Quotient.mk (lastArc b h hh)).map (into (roundCover b true)) =
+      Path.Homotopic.Quotient.mk (((roundAnnularCircle b h hh).subpath rightTime 1).cast
+        rfl (roundAnnularCircle b h hh).target.symm) := by
+  rw [← Path.Homotopic.Quotient.mk_map]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem annularCircle_split (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val) :
+    (Path.Homotopic.Quotient.mk (firstArc b h hh)).map (into (roundCover b true)) ▷
+      (Path.Homotopic.Quotient.mk (middleArc b h hh)).map (into (roundCover b false)) ▷
+      (Path.Homotopic.Quotient.mk (lastArc b h hh)).map (into (roundCover b true)) =
+        Path.Homotopic.Quotient.mk (roundAnnularCircle b h hh) := by
+  let γ := roundAnnularCircle b h hh
+  have hfirst : (Path.Homotopic.Quotient.mk (firstArc b h hh)).map
+      (into (roundCover b true)) =
+      Path.Homotopic.Quotient.mk ((γ.subpath 0 leftTime).cast γ.source.symm rfl) := by
+    rw [← Path.Homotopic.Quotient.mk_map]
+    rfl
+  have hmiddle : (Path.Homotopic.Quotient.mk (middleArc b h hh)).map
+      (into (roundCover b false)) = Path.Homotopic.Quotient.mk (γ.subpath leftTime rightTime) := by
+    rw [← Path.Homotopic.Quotient.mk_map]
+    rfl
+  rw [hfirst, hmiddle, lastArc_map, ← Path.Homotopic.Quotient.mk_trans,
+    ← Path.Homotopic.Quotient.mk_trans]
+  exact Path.Homotopic.Quotient.eq.mpr (path_three γ leftTime rightTime)
+
 /-- The positive annular loop with an arbitrary basing in the positive transverse piece. -/
 def roundAnnularTurn (b : Bool) (h : Height) (hh : cutoff ≤ directed b h.val)
     (l : Arrow (roundStar b).center (roundAnnularBase b h hh)) :
@@ -284,23 +314,9 @@ theorem roundAnnularTurn_word (b : Bool) (h : Height) (hh : cutoff ≤ directed 
     (l ▷ f) d (l ▷ k.symm)
   refine Eq.trans ?_ hword
   apply toPathClass_injective
-  let γ := roundAnnularCircle b h hh
-  have hfirst : f.map (into (roundCover b true)) =
-      Path.Homotopic.Quotient.mk ((γ.subpath 0 leftTime).cast γ.source.symm rfl) := by
-    rw [← Path.Homotopic.Quotient.mk_map]
-    rfl
-  have hmiddle : d.map (into (roundCover b false)) =
-      Path.Homotopic.Quotient.mk (γ.subpath leftTime rightTime) := by
-    rw [← Path.Homotopic.Quotient.mk_map]
-    rfl
-  have hlast : k.map (into (roundCover b true)) =
-      Path.Homotopic.Quotient.mk ((γ.subpath rightTime 1).cast rfl γ.target.symm) := by
-    rw [← Path.Homotopic.Quotient.mk_map]
-    rfl
   have hsplit : f.map (into (roundCover b true)) ▷ d.map (into (roundCover b false)) ▷
-      k.map (into (roundCover b true)) = Path.Homotopic.Quotient.mk γ := by
-    rw [hfirst,hmiddle,hlast,← Path.Homotopic.Quotient.mk_trans,← Path.Homotopic.Quotient.mk_trans]
-    exact Path.Homotopic.Quotient.eq.mpr (path_three γ leftTime rightTime)
+      k.map (into (roundCover b true)) = Path.Homotopic.Quotient.mk (roundAnnularCircle b h hh) :=
+    annularCircle_split b h hh
   change toPathClass (roundAnnularTurn b h hh l) =
     (l ▷ f).map (into (roundCover b true)) ▷ d.map (into (roundCover b false)) ▷
       ((l ▷ k.symm).map (into (roundCover b true))).symm
@@ -318,5 +334,126 @@ theorem roundAnnularTurn_words (b : Bool) (h : Height) (hh : cutoff ≤ directed
   rw [roundAnnularTurn_word]
   have hp : (roundStar false).stableLetter () 2 = 1 := (roundStar false).stableLetter_preferred ()
   cases b <;> simp [hp] <;> rfl
+
+/-- The point on the positive real axis of the inner boundary (paper X, lines 947–955). -/
+def annularRightSlice (h : Height) : Slice h :=
+  sliceAnnularPoint h (1, Circle.expLoop rightTime)
+
+theorem annularRightSlice_re (h : Height) :
+    (annularRightSlice h).val = (Real.sqrt (h.val / 2 + 3 / 8) : ℂ) := by
+  have he : 2 * Real.pi * rightTime.val = Real.pi / 2 + Real.pi := by
+    change 2 * Real.pi * (3 / 4) = _
+    ring
+  have hr : sliceAnnulusRadiusSq h 1 = h.val / 2 + 3 / 8 := by
+    change h.val / 2 + 7 / 16 - 1 / 16 = _
+    ring
+  change ((Real.sqrt (sliceAnnulusRadiusSq h 1) : ℝ) : ℂ) * Complex.I *
+    (Circle.expLoop rightTime : ℂ) = _
+  rw [hr, Circle.expLoop_apply, Circle.coe_exp, Complex.exp_mul_I, he,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_add_pi, Real.sin_add_pi,
+    Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp [mul_assoc, Complex.I_mul_I]
+
+theorem annularRightSlice_normSq (h : Height) :
+    Complex.normSq (annularRightSlice h).val = h.val / 2 + 3 / 8 := by
+  have hp : 0 ≤ h.val / 2 + 3 / 8 := by linarith [inner_sq_lt_fixedDisk h, sq_nonneg (inner h)]
+  rw [annularRightSlice_re, Complex.normSq_ofReal, ← pow_two, Real.sq_sqrt hp]
+
+/-- The right endpoint in the negative transverse open piece (paper X, lines 947–955). -/
+def roundAnnularRightBase (h : Height) (hh : cutoff ≤ directed true h.val) :
+    roundCover true false :=
+  turnRightPoint true h hh false
+
+private def annularParam (h : Height) (hh : cutoff ≤ directed true h.val) :
+    C(Circle, roundHalf true) :=
+  (roundSliceLevel true h hh).comp ((sliceAnnularPoint h).comp
+    ⟨fun z ↦ (1, z), continuous_const.prodMk continuous_id⟩)
+
+private def annularRightParam (h : Height) (hh : cutoff ≤ directed true h.val) :
+    C(Circle, roundHalf true) :=
+  (annularParam h hh).comp
+    ⟨fun z ↦ Circle.expLoop rightTime * z, continuous_const.mul continuous_id⟩
+
+private theorem annularRightParam_one (h : Height) (hh : cutoff ≤ directed true h.val) :
+    (roundAnnularRightBase h hh).val = annularRightParam h hh 1 := by
+  change annularParam h hh (Circle.expLoop rightTime) =
+    annularParam h hh (Circle.expLoop rightTime * 1)
+  rw [mul_one]
+
+/-- The positive inner circle starting at the right real point (paper X, lines 947–955). -/
+def roundAnnularRightCircle (h : Height) (hh : cutoff ≤ directed true h.val) :
+    Path (roundAnnularRightBase h hh).val (roundAnnularRightBase h hh).val :=
+  (Circle.expLoop.map (annularRightParam h hh).continuous).cast
+    (annularRightParam_one h hh) (annularRightParam_one h hh)
+
+/-- The round coordinates of the circuit starting at the right real point. -/
+theorem roundAnnularRightCircle_coordinates (h : Height) (hh : cutoff ≤ directed true h.val)
+    (t : I) :
+    (roundAnnularRightCircle h hh t).val =
+      let w := (annularRightSlice h).val * (Circle.expLoop t : ℂ)
+      (w.im, realRoundPoint h w.re) := by
+  have he : (sliceAnnularPoint h (1, Circle.expLoop rightTime * Circle.expLoop t)).val =
+      (annularRightSlice h).val * (Circle.expLoop t : ℂ) := by
+    change (turnR h : ℂ) * Complex.I * ((Circle.expLoop rightTime * Circle.expLoop t : Circle) : ℂ)
+      = (turnR h : ℂ) * Complex.I * (Circle.expLoop rightTime : ℂ) * (Circle.expLoop t : ℂ)
+    rw [Circle.coe_mul, mul_assoc ((turnR h : ℂ) * Complex.I)]
+  exact congrArg (fun w : ℂ ↦ (w.im, realRoundPoint h w.re)) he
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem roundAnnularRightCircle_class (h : Height) (hh : cutoff ≤ directed true h.val) :
+    Path.Homotopic.Quotient.mk (roundAnnularRightCircle h hh) =
+      (Path.Homotopic.Quotient.mk (lastArc true h hh)).map (into (roundCover true true)) ▷
+      Path.Homotopic.Quotient.mk (roundAnnularCircle true h hh) ▷
+      ((Path.Homotopic.Quotient.mk (lastArc true h hh)).map
+        (into (roundCover true true))).symm := by
+  let p := (Circle.expLoop.subpath rightTime 1).cast rfl Circle.expLoop.target.symm
+  let F : (annularRightParam h hh).Homotopy (annularParam h hh) :=
+    { toFun := fun tz ↦ annularParam h hh (p tz.1 * tz.2)
+      continuous_toFun := (annularParam h hh).continuous.comp
+        ((p.continuous.comp continuous_fst).mul continuous_snd)
+      map_zero_left := fun z ↦ by
+        change annularParam h hh (p 0 * z) = annularParam h hh (Circle.expLoop rightTime * z)
+        rw [p.source]
+      map_one_left := fun z ↦ by
+        change annularParam h hh (p 1 * z) = annularParam h hh z
+        rw [p.target, one_mul] }
+  have hs := (Path.Homotopic.map_trans_evalAt F Circle.expLoop).pathCast
+    (annularRightParam_one h hh) rfl
+  let k : Path (roundAnnularRightBase h hh).val (roundAnnularBase true h hh).val :=
+    ((roundAnnularCircle true h hh).subpath rightTime 1).cast rfl
+      (roundAnnularCircle true h hh).target.symm
+  have he : (F.evalAt 1).cast (annularRightParam_one h hh) rfl = k := by
+    apply Path.ext
+    funext t
+    change annularParam h hh (p t * 1) = annularParam h hh (p t)
+    rw [mul_one]
+  rw [Path.cast_trans _ _ _ (annularRightParam_one h hh), Path.cast_trans _ _ _ rfl, he] at hs
+  change ((roundAnnularRightCircle h hh).trans k).Homotopic
+    (k.trans (roundAnnularCircle true h hh)) at hs
+  have eq := Path.Homotopic.Quotient.eq.mpr hs
+  rw [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_trans] at eq
+  rw [lastArc_map]
+  have eq' := congrArg (fun c ↦ c ▷ (Path.Homotopic.Quotient.mk k).symm) eq
+  simpa [k, Path.Homotopic.Quotient.trans_assoc] using eq'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The positive inner annular circle, starting at its right endpoint with any whisker in the
+negative transverse piece, represents the inverse right letter followed by the left letter
+(paper X, lines 947–955 and 1034–1039). -/
+theorem roundAnnularRightCircle_word (h : Height) (hh : cutoff ≤ directed true h.val)
+    (l : Arrow ((roundStar true).sideBasepoint ()) (roundAnnularRightBase h hh)) :
+    toLoop (l.map (into (roundCover true false)) ▷
+      Path.Homotopic.Quotient.mk (roundAnnularRightCircle h hh) ▷
+      (l.map (into (roundCover true false))).symm) =
+      ((roundStar true).stableLetter () 1)⁻¹ * (roundStar true).stableLetter () 0 := by
+  let f := Path.Homotopic.Quotient.mk (firstArc true h hh)
+  let d := Path.Homotopic.Quotient.mk (middleArc true h hh)
+  let k := Path.Homotopic.Quotient.mk (lastArc true h hh)
+  have hw := roundPositivePassage_eq true (turnRightRegion true h hh) (turnLeftRegion true h hh)
+    l (k ▷ f) (l ▷ d.symm)
+  refine Eq.trans ?_ hw
+  apply toPathClass_injective
+  simp only [toPathClass_toLoop, roundAnnularRightCircle_class, ← annularCircle_split true h hh]
+  simp [f, d, k, map_trans, map_rev, Path.Homotopic.Quotient.trans_assoc]
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
