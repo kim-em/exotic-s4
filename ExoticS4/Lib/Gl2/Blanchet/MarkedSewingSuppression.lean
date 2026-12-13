@@ -17,13 +17,15 @@ bijection retains each actual connected facet, genus and attachment
 namespace ExoticS4.Gl2.Blanchet.MarkedSewing
 
 open WebPrefoam.MarkedBoundary
-open Classical
 
 variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
   (D : MarkedSewing F G red)
 
+/-- The ordered binding sides are finite (BHPW Figure 1, l.478–487). -/
 local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- First-side regular subdivision is finite (BHPW (2.19), l.616–620). -/
 local instance : Fintype (Segment F red D.circleLeft D.marksLeft) := Fintype.ofFinite _
+/-- Second-side regular subdivision is finite (BHPW (2.19), l.616–620). -/
 local instance : Fintype (Segment G red D.circleRight D.marksRight) := Fintype.ofFinite _
 
 /-- The marked segment occurrences before suppression
@@ -39,6 +41,7 @@ abbrev selection : D.Interval ⊕ D.Interval ↪ D.AllSegment := D.leftPiece.sum
 all unselected regular pieces (BHPW (2.19), l.616–620). -/
 abbrev RemainingSegment := {x : D.AllSegment // x ∉ Set.range D.selection}
 
+open Classical in
 /-- Partition the actual segment occurrences into those remaining and
 those that only mark the sewn intervals (BHPW (2.19), l.616–620). -/
 def partition : D.RemainingSegment ⊕ (D.Interval ⊕ D.Interval) ≃ D.AllSegment :=

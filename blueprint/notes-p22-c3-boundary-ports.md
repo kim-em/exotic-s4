@@ -131,5 +131,12 @@ Main.lean and PLAN.md are unchanged. No GitHub comments were posted.
 
 ## Validation
 
-All five Lean modules were checked during development. Full local build,
-full lint, and kernel dependency audits are recorded in the final PR body.
+After merging current main including #2058 and #2061, the full local
+`nice -n 10 lake build` passed (35,053 jobs) without warnings, and the full
+local `nice -n 10 lake lint` passed for `ExoticS4.CILint`. The import list
+was regenerated with `python3 scripts/generate-lint-imports.py` immediately
+before each command. Kernel audits of the cycle equivalences, marked
+surfaces, actual sewing, Euler formula, dot sum, suppression and attachment
+theorems report only `propext`, `Classical.choice` and `Quot.sound`, without
+`sorryAx`. All five Lean files are under 300 lines. `git diff --check` passed.
+Active paper-issue IDs were checked after the merge: no duplicates.

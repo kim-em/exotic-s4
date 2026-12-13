@@ -18,7 +18,6 @@ F l.1213–1219, 1272–1283).
 
 namespace ExoticS4.Gl2.Blanchet.RegularSubdivision
 
-open Classical
 
 variable {A : Type} [Fintype A] (p : Equiv.Perm A) (n : A → ℕ)
 
@@ -44,13 +43,16 @@ def next : Equiv.Perm (Segment n) :=
   (Equiv.sigmaCongrRight (fun a => finRotate (n a + 1))).trans
     (Equiv.Perm.viaFintypeEmbedding p (first n))
 
+open Classical in
 /-- The final piece of an original segment is followed by the first
 piece of its original successor (BHPW (2.19), l.616–620). -/
 @[simp] theorem next_last (a : A) :
     next p n ⟨a, Fin.last (n a)⟩ = first n (p a) := by
-  simpa only [next, Equiv.trans_apply, Equiv.sigmaCongrRight_apply, finRotate_last, first_apply] using
+  simpa only [next, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+    finRotate_last, first_apply] using
     Equiv.Perm.viaFintypeEmbedding_apply_image p (first n) a
 
+open Classical in
 /-- At a marked regular point, boundary continuation stays on the
 same original segment (BHPW (2.19), l.616–620). -/
 theorem next_of_lt (a : A) (i : Fin (n a + 1)) (hi : i.val < n a) :

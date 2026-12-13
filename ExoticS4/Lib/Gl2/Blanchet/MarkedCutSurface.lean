@@ -41,12 +41,13 @@ end BoundaryCycles
 
 namespace WebPrefoam.MarkedBoundary
 
-open Classical
 
 variable {W : BicoloredWeb} (F : WebPrefoam W) (red : Bool)
   {C : Type} [Fintype C] (circle : C ↪ W.CircleOf red)
 
+/-- The ordered binding sides are finite (BHPW Figure 1, l.478–487). -/
 local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- The original corner segments are finite (BHPW l.458–487). -/
 local instance : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
 
 /-- Original regular circles not selected for whole-circle sewing.
@@ -54,6 +55,10 @@ Marked points may be retained on these circles
 (BHPW (2.18)–(2.19), l.597–620). -/
 abbrev UnselectedCircle := {c : W.CircleOf red // c ∉ Set.range circle}
 
+/-- The remaining original regular circles are finite (BHPW l.597–620). -/
+local instance : Fintype (UnselectedCircle red circle) := Fintype.ofFinite _
+
+open Classical in
 /-- Keep whole-circle sewing separate from marked regular intervals
 (BHPW (2.18)–(2.19), l.597–620). -/
 def circlePartition : C ⊕ UnselectedCircle red circle ≃ W.CircleOf red :=

@@ -59,11 +59,15 @@ namespace MarkedSewing
 variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
   (D : MarkedSewing F G red)
 
+/-- The ordered binding sides are finite (BHPW Figure 1, l.478–487). -/
 local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- The original corner segments are finite (BHPW l.458–487). -/
 local instance (P : BicoloredWeb) (H : WebPrefoam P) :
     Fintype (H.intervals.Segment red) := Fintype.ofFinite _
 
+/-- First-side regular subdivision is finite (BHPW (2.19), l.616–620). -/
 local instance : Fintype (Segment F red D.circleLeft D.marksLeft) := Fintype.ofFinite _
+/-- Second-side regular subdivision is finite (BHPW (2.19), l.616–620). -/
 local instance : Fintype (Segment G red D.circleRight D.marksRight) := Fintype.ofFinite _
 
 /-- The marked first-side cut surface, with all old genera and
@@ -179,13 +183,15 @@ variable (Dblue : MarkedSewing F G false)
 /-- Dots add on each actual sewn blue facet
 (BHPW l.458–464, (2.18)–(2.19), l.597–620). -/
 def dots : Dblue.Facet → ℕ :=
-  PartialSewing.facetSum Dblue.leftPiece Dblue.rightPiece Dblue.leftSurface Dblue.rightSurface F.dots G.dots
+  PartialSewing.facetSum Dblue.leftPiece Dblue.rightPiece Dblue.leftSurface Dblue.rightSurface
+    F.dots G.dots
 
 /-- Sewing retains the total number of blue dots, including dots on
 facets disjoint from the selected common boundary
 (BHPW l.458–464, (2.18)–(2.19), l.597–620). -/
 theorem sum_dots : ∑ K, Dblue.dots K = ∑ a, F.dots a + ∑ b, G.dots b :=
-  PartialSewing.sum_facetSum Dblue.leftPiece Dblue.rightPiece Dblue.leftSurface Dblue.rightSurface F.dots G.dots
+  PartialSewing.sum_facetSum Dblue.leftPiece Dblue.rightPiece Dblue.leftSurface Dblue.rightSurface
+    F.dots G.dots
 
 end MarkedSewing
 
