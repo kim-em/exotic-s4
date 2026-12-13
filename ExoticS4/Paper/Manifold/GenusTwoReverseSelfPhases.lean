@@ -16,7 +16,8 @@ noncomputable section
 namespace ExoticS4.KnotBar.GenusTwoMarking
 
 open Satellite.MarkedSatellite.CutPants
-open private exchange_finite finitePoint expLoop_onto from ExoticS4.Paper.Manifold.SatelliteExchangedLegs
+open private exchange_finite finitePoint expLoop_onto from
+  ExoticS4.Paper.Manifold.SatelliteExchangedLegs
 
 private abbrev CM := (𝓡 1).prod 𝓘(ℝ,ℝ)
 
@@ -30,7 +31,7 @@ private def turn : (Circle × ℝ) ≃ₘ⟮CM,CM⟯ (Circle × ℝ) where
   contMDiff_invFun := ((contMDiff_circleExp.comp (contMDiff_const.mul contMDiff_snd.neg)).mul
     contMDiff_fst.inv).prodMk contMDiff_snd.neg
 
-private theorem turn_unit (w : Circle) {t : ℝ} (ht : t=1 ∨ t= -1) :
+private theorem turn_unit (w : Circle) {t : ℝ} (ht : t = 1 ∨ t = -1) :
     turn (w,t) = (-w⁻¹,-t) := by
   refine Prod.ext ?_ rfl
   apply Circle.ext
@@ -72,9 +73,10 @@ private theorem chart_mem (z : ℂ) : exchangeLegs z ∈ PantsShear.pants ↔ z 
   exact (and_congr ha hb).trans and_comm
 
 private theorem chart_target (i : Fin 2) : (pantsChart' M i).target = PantsShear.pants := by
+  rw [pantsChart', OpenPartialHomeomorph.transHomeomorph_target, M.pants_target]
   ext z
-  simp [pantsChart',OpenPartialHomeomorph.transHomeomorph,M.pants_target]
-  exact (chart_mem (exchangeLegs.symm z)).symm.trans (by rw [exchangeLegs.apply_symm_apply])
+  change exchangeLegs.symm z ∈ PantsShear.pants ↔ z ∈ PantsShear.pants
+  simpa only [exchangeLegs.apply_symm_apply] using (chart_mem (exchangeLegs.symm z)).symm
 
 private theorem inverse_chart_post (c : OpenPartialHomeomorph M.carrier ℂ) (e : ℂ ≃ₜ ℂ) (z : ℂ) :
     (c.transHomeomorph e).symm (e z) = c.symm z :=
@@ -97,7 +99,8 @@ private theorem exchange_one_leg (t v : I) (hv : Circle.expLoop v = -Circle.expL
   rfl
 
 private theorem finite_zero (i : Fin 2) (t : I) :
-    (pantsChart' M i).symm (PantsShear.legLoop 0 t) = collar M i.castSucc (Circle.expLoop t,-1) := by
+    (pantsChart' M i).symm (PantsShear.legLoop 0 t) =
+      collar M i.castSucc (Circle.expLoop t,-1) := by
   obtain ⟨v,hv⟩ := expLoop_onto (-(Circle.expLoop t))
   refine (congrArg (pantsChart' M i).symm (exchange_zero_leg t v hv).symm).trans
     ((inverse_chart_exchange M i _).trans ((M.pants_leg_collar i 1 v).trans ?_))
@@ -107,7 +110,8 @@ private theorem finite_zero (i : Fin 2) (t : I) :
   rw [turn_unit _ (Or.inr rfl),StandardMarking.expLoop_reverse,hv,inv_neg,neg_neg]
 
 private theorem finite_one (i : Fin 2) (t : I) :
-    (pantsChart' M i).symm (PantsShear.legLoop 1 t) = collar M i.castSucc (Circle.expLoop.symm t,1) := by
+    (pantsChart' M i).symm (PantsShear.legLoop 1 t) =
+      collar M i.castSucc (Circle.expLoop.symm t,1) := by
   obtain ⟨v,hv⟩ := expLoop_onto (-(Circle.expLoop t))
   refine (congrArg (pantsChart' M i).symm (exchange_one_leg t v hv).symm).trans
     ((inverse_chart_exchange M i _).trans ((M.pants_leg_collar i 0 v).trans ?_))
@@ -125,7 +129,8 @@ private theorem exchange_outer_leg (t : I) :
 private theorem legs (i : Fin 2) (r : Fin 3) (t : I) :
     (pantsChart' M i).symm (PantsShear.legLoop r t) =
       collar M (pantsLegCuff i r)
-        ((if pantsLegReversed i r then Circle.expLoop.symm t else Circle.expLoop t),pantsLegHeight i r) := by
+        ((if pantsLegReversed i r then Circle.expLoop.symm t else Circle.expLoop t),
+          pantsLegHeight i r) := by
   fin_cases r
   · exact finite_zero M i t
   · exact finite_one M i t
@@ -133,7 +138,8 @@ private theorem legs (i : Fin 2) (r : Fin 3) (t : I) :
       ((inverse_chart_exchange M i _).trans (M.pants_leg_collar i 2 t))
 
 /-- Reverse the central phase and the signed height of both self collars and
-exchange the finite pants legs on the same smooth oriented carrier. -/
+exchange the finite pants legs on the same smooth oriented carrier
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def reverseSelfCuffPhases : GenusTwoMarking where
   carrier := M.carrier
   orientation := M.orientation
@@ -188,26 +194,31 @@ def reverseSelfCuffPhases : GenusTwoMarking where
   connected_torusRegion := M.connected_torusRegion
   external_complement := by rw [cuff_range]; exact M.external_complement
 
-/-- Each self cuff now uses the inverse of its original circle parameter. -/
+/-- Each self cuff now uses the inverse of its original circle parameter
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_self (i : Fin 2) (w : Circle) :
     M.reverseSelfCuffPhases.cuff i.castSucc w = M.cuff i.castSucc w⁻¹ := by
   fin_cases i <;> rfl
 
-/-- Exact change throughout each self collar. -/
+/-- The self collar reverses the normal coordinate and composes circle inversion with a
+height-dependent rotation (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_selfCollar (i : Fin 2) (w : Circle) (t : ℝ) :
     M.reverseSelfCuffPhases.cuffCollar i.castSucc (w,t) =
       M.cuffCollar i.castSucc (Circle.exp (Real.pi*t)*w⁻¹,-t) := by
   fin_cases i <;> rfl
 
-/-- The exterior collar retains both its coordinates. -/
+/-- The exterior collar retains both its coordinates
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_externalCollar (q : Circle × ℝ) :
     M.reverseSelfCuffPhases.cuffCollar 2 q = M.cuffCollar 2 q := rfl
 
-/-- The exterior marked circle retains its original parameter. -/
+/-- The exterior marked circle retains its original parameter
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_external (w : Circle) :
     M.reverseSelfCuffPhases.cuff 2 w = M.cuff 2 w := rfl
 
-/-- Each new pants chart covers the same original component. -/
+/-- Each new pants chart covers the same original component
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_pants_source (i : Fin 2) :
     (M.reverseSelfCuffPhases.pantsChart i).source = (M.pantsChart i).source :=
   chart_source M i
