@@ -21,7 +21,7 @@ public import ExoticS4.Lib.Lasagna.BaseChange
 sphere, the pin, the vacuum sewing, the polygon module and the page estimate.
 `DetectionInputs G` names the dependent C6–C11 construction inputs on the local C3 theory.
 `DetectionInputs.toSetup` and `exists_detectionSetup_of_inputs` assemble them without
-admissions. The unconditional `exists_detectionSetup` obtains C3 and then admits only
+admissions. `exists_detectionSetup` obtains C3 and then admits (by `sorry`) only the
 existence of these named inputs; constructing that joint witness remains open.
 
 From a `DetectionSetup` the theorems below are proved, not assumed: equality of images
@@ -329,8 +329,9 @@ structure ReducedDetectionManifold (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ :
   placedBar : ∀ i,
     PlacedHandleBar cutY (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂) i
 
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the unconditionally chosen
-prime witnesses, discharging `X`, `cap`, `cap_disjoint`, `bars`, `companion₁`, `companion₂`,
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime witnesses
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`,
+discharging `X`, `cap`, `cap_disjoint`, `bars`, `companion₁`, `companion₂`,
 `exterior_free`, `simplyConnected`, `euler`, and all of `SphereGroupMarking`. -/
 noncomputable def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     {hp₁ : Odd p₁} {hp₂ : Odd p₂}
@@ -354,7 +355,8 @@ noncomputable def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     groups := SphereGroupMarking.ofPolygonCapClosure hp₁ hp₂ m.freeBasis m.hasEuler m.caps m.o
       m.cutY m.capPos m.placedBar }
 
-/-- Reduced C7 pin inputs: given an unconditionally constructed affine-rigid complex pin `pin₀` on
+/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` constructed by
+`Characters.exists_two_prime_rigid_matchedPin_complex_rat` on
 `satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
 Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
 1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
@@ -385,8 +387,8 @@ noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
   loops := { base := p.base, tail := p.tail }
 
 /-- Reduced C8 vacuum inputs on the scalar extension `G₀.baseChange ℂ` of a rational
-`DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is discharged unconditionally
-via `RationalFillingComparison.ofBaseChange` (X 273–280; F 199–210), leaving only the vacuum
+`DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is constructed by
+`RationalFillingComparison.ofBaseChange` (X 273–280; F 199–210), leaving only the vacuum
 sewing and three-page refinement. -/
 structure ReducedDetectionVacuum (G₀ : DerivedGluingTheory ℚ) (m : DetectionManifold)
     (p : DetectionPin (k := ℂ) m) where
@@ -395,8 +397,8 @@ structure ReducedDetectionVacuum (G₀ : DerivedGluingTheory ℚ) (m : Detection
   /-- The three-page refinement with cap-supported lifts (X 8164–8169). -/
   pageSewing : DetectionPageSewing sewing p.loops (CapLift.ofPolygonPairs sewing.eval)
 
-/-- Assemble `DetectionVacuum` from `ReducedDetectionVacuum`, discharging `ordinary`
-unconditionally via `RationalFillingComparison.ofBaseChange`. -/
+/-- Assemble `DetectionVacuum` from `ReducedDetectionVacuum`, constructing `ordinary`
+via `RationalFillingComparison.ofBaseChange`. -/
 noncomputable def ReducedDetectionVacuum.toDetectionVacuum {G₀ : DerivedGluingTheory ℚ}
     {m : DetectionManifold} {p : DetectionPin (k := ℂ) m}
     (v : ReducedDetectionVacuum G₀ m p) : DetectionVacuum (G₀.baseChange ℂ) m p where
@@ -656,7 +658,7 @@ below `Detection.lean`:
   `2`, a single-basepoint rank-four `FreeGroupBasis`, four polygon cap collars reading their
   meridians onto that basis, an orientation and separating cut, and three placed handle bars;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  unconditionally supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
   `BasedPageLoops` (`ReducedDetectionPin`);
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
@@ -729,7 +731,8 @@ The conditional assembly, the rational-to-complex base change discharging `c8.or
 existence of distinct odd primes `5 ≤ p₁ < p₂` with an affine-rigid complex matched pin `pin₀` on
 `satelliteBarGroups p₁ p₂` are proved above; the remaining admission is joint existence of
 `ReducedDetectionInputs` on the scalar-extended rational theory `G₀.baseChange ℂ` obtained from C3
-and the unconditionally chosen primes and complex pin. Local C3 data alone do not construct the
+and the primes and complex pin constructed by
+`Characters.exists_two_prime_rigid_matchedPin_complex_rat`. Local C3 data alone do not construct the
 chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
 item 4). This scaffolding does not establish their geometric existence or certify a numerical good
 prime. The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent modulo
