@@ -2,7 +2,7 @@
 module
 
 public import ExoticS4.Lib.Movie.PolygonLink
-public import TauCeti.KnotTheory.InscribedPolygon
+public import ExoticS4.Lib.Movie.SmoothLinkPolygonIsotopy
 public import TauCeti.KnotTheory.SmoothLink.Basic
 public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -10,9 +10,9 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Disjoint inscribed polygons for a finite smooth link
 
-All components use the same mesh. Disjointness is proved simultaneously, including
-between different components. Polygonal approximation alone supplies neither a
-smooth framed isotopy nor an algebraic `FramedDiagram` (F l.1189–1195, 1272–1283).
+All components use the same mesh. Disjointness and one ambient topological isotopy
+are proved simultaneously, including between different components. A smooth framed
+isotopy and an algebraic `FramedDiagram` remain separate constructions (F l.1189–1195, 1272–1283).
 -/
 
 @[expose] public noncomputable section
@@ -109,17 +109,23 @@ theorem eventually_subset (U : Fin n → Set V) (hU : ∀ i, IsOpen (U i))
 
 /-- Arbitrarily fine simultaneous inscribed simple polygons have disjoint whole
 boundaries and remain in independently prescribed component neighbourhoods.
-The empty link is included (F l.582–586, 1189–1195). -/
+One ambient isotopy carries all original components to these polygons simultaneously,
+fixing the complement of the prescribed neighbourhoods. The empty link is included
+(F l.582–586, 1189–1195). -/
 theorem exists_inscribed (N : ℕ) (U : Fin n → Set V) (hU : ∀ i, IsOpen (U i))
     (hKU : ∀ i, Set.range (K i) ⊆ U i) :
     ∃ m : ℕ, N ≤ m ∧ 0 < m ∧
       (∀ i, ((family K m).component i).IsSimple ℝ) ∧
       Pairwise (fun i j => Disjoint (((family K m).component i).boundary ℝ)
         (((family K m).component j).boundary ℝ)) ∧
-      ∀ i, ((family K m).component i).boundary ℝ ⊆ U i := by
+      (∀ i, ((family K m).component i).boundary ℝ ⊆ U i) ∧
+      ∃ Φ : AmbientIsotopy V,
+        (∀ i, Φ.final '' Set.range (K i) = ((family K m).component i).boundary ℝ) ∧
+        ∀ t x, (∀ i, x ∉ U i) → Φ.toContinuousMap (t, x) = x := by
   exact ((eventually_ge_atTop N).and ((eventually_gt_atTop (0 : ℕ)).and
     ((eventually_simple K).and ((eventually_disjoint K).and
-      (eventually_subset K U hU hKU))))).exists
+      ((eventually_subset K U hU hKU).and
+        (eventually_exists_simultaneous K U hU hKU)))))).exists
 
 /-- A common inscribed mesh, chosen with at least three vertices per component
 (F l.582–586). -/
@@ -149,7 +155,8 @@ theorem disjoint_mesh : Pairwise (fun i j =>
     (fun _ => subset_univ _)).choose_spec.2.2.2.1
 
 /-- A constructed polygonal link sampled from the actual smooth component maps.
-This construction does not assert an ambient framed isotopy (F l.1189–1195). -/
+The simultaneous topological comparison is proved below; smooth framing transport
+is a separate construction (F l.1189–1195). -/
 def polygonal : PolygonLink V where
   count := n
   component i := ⟨mesh K, (family K (mesh K)).component i, simple_mesh K i⟩
@@ -180,6 +187,25 @@ theorem exists_regular_projection (hV : Module.finrank ℝ V = 3) (p₀ : V) :
       (polygonal K).toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
       ((polygonal K).toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite :=
   (polygonal K).exists_ne_zero_isRegularProjection hV p₀
+
+/-- The same chosen polygons used for vertices and physical crossings are ambient
+isotopic to the entire original link, with each original component label retained.
+This is one topological ambient isotopy, not independent componentwise comparisons.
+F l.582–586, 1189–1195. -/
+theorem exists_ambientIsotopy_polygonal : ∃ Φ : AmbientIsotopy V,
+    ∀ i, Φ.final '' Set.range (K i) = ((polygonal K).component i).toPolygon.boundary ℝ := by
+  exact (exists_inscribed K 3 (fun _ => univ) (fun _ => isOpen_univ)
+    (fun _ => subset_univ _)).choose_spec.2.2.2.2.2.elim fun Φ hΦ => ⟨Φ, hΦ.1⟩
+
+/-- The simultaneous ambient comparison carries the full smooth link range onto
+exactly the chosen polygonal support. F l.582–586, 1189–1195. -/
+theorem exists_ambientIsotopy_support : ∃ Φ : AmbientIsotopy V,
+    Φ.final '' K.range = (polygonal K).support := by
+  obtain ⟨Φ, hΦ⟩ := exists_ambientIsotopy_polygonal K
+  have hKrange : K.range = ⋃ i, Set.range (K i) := Set.ext fun x => by
+    simp only [SmoothLinkEmbedding.mem_range_iff, mem_iUnion, mem_range]
+  exact ⟨Φ, by simpa only [hKrange, PolygonLink.support, polygonal, image_iUnion]
+    using congrArg (fun S : Fin n → Set V => ⋃ i, S i) (funext hΦ)⟩
 
 end SmoothLinkPolygons
 
