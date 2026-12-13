@@ -115,3 +115,19 @@ signed marking, remain open. This PR has found **no new false paper
 assertion** and adds no new paper admission. Missing Lean diagram and
 movie constructions are not counterexamples to F. PI-013 is updated with
 the precise proved geometric prerequisite and its limits.
+
+## Validation
+
+Full local `nice -n 10 lake build` passed on the merged main base
+`c9fe06c96` (35,617 jobs, no warnings), and full local
+`nice -n 10 lake lint` passed. `scripts/generate-lint-imports.py` ran
+immediately before each final command and includes the new module. All
+51 new named public definitions and theorems have only `propext`,
+`Classical.choice` and `Quot.sound` in their kernel axiom sets; none
+depends on `sorryAx`. The new Lean file has 419 lines.
+
+`git diff --check` passes, relative documentation links resolve, active
+paper-issue IDs are unique after consolidating PI-013's union-merge
+duplicate, and the final diff leaves Main.lean, PLAN.md and dependencies
+unchanged. Prepared shared packages only, one Lake process at a time,
+within the prescribed disk, memory and load limits.
