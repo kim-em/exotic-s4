@@ -108,8 +108,9 @@ private theorem odd_extension {a : ℝ} (ha : 0 < a) {g : ℝ → ℝ}
     change -ψ (-ψ x) = g x
     rw [fixed _ (neg_nonpos.mpr hp.le), neg_neg, he]
 
-/-- On a neighborhood of a regular cut, a constant rescaling of the planar
-radius gives the exponential of an odd coordinate (X l.649–656). -/
+/-- Given a positive upper bound for the cut level, choose a regular cut
+below it and a constant rescaling of the planar radius that agrees locally
+with the exponential of an odd smooth coordinate (X l.649–656). -/
 theorem exists_radius {ε : ℝ} (he : 0 < ε) :
     ∃ a ∈ Ioo 0 ε, ∃ k > 0, ∃ φ : ℝ ≃ₘ⟮𝓘(ℝ), 𝓘(ℝ)⟯ ℝ, StrictMono φ ∧
       (∀ x, φ (-x) = -φ x) ∧ φ a = a ∧ 2 * R a < 1 ∧

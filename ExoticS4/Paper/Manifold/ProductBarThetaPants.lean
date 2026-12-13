@@ -75,8 +75,8 @@ private def complement {m : MarkedPlane} (w : m.Width) (o : Bool) {s : ℝ} (hs 
       exact ⟨fun he => he.elim (fun ht => h ⟨0, ht⟩) (fun hf => h ⟨1, hf⟩),
         fun he => h ⟨2, he⟩⟩
 
-/-- At every negative collar level of the native product bar, the two
-marked pairs of pants realize A, B and AB⁻¹ on the boundary-parallel
+/-- Given a negative collar level of the native product bar, construct two
+marked pairs of pants realizing A, B and AB⁻¹ on the boundary-parallel
 genus-two splitting (X l.1619–1629). -/
 theorem exists_rounded_theta_pants {s : ℝ} (hs : s < 0) :
     ∃ D : BarPantsDecomposition (roundedCollaredGenusTwoEnd.boundaryParallelSurface hs)

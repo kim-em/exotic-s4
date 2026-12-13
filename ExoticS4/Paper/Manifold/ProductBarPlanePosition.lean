@@ -96,8 +96,9 @@ private theorem shifted_unbounded (R : ℝ) :
   exact ⟨d.shifted x, ⟨x, hx, rfl⟩,
     (lt_sub_iff_add_lt.mpr he).trans_le (norm_sub_norm_le _ _)⟩
 
-/-- A diffeomorphism with compact support that fixes the translated
-third circle and normalizes the other two finite punctures (X l.1619–1624). -/
+/-- Given compatible planar coordinates, construct a diffeomorphism with
+compact support fixing the translated third circle and normalizing the
+other two finite punctures (X l.1619–1624). -/
 theorem position :
     ∃ r : ℝ, 0 < r ∧ r < Real.exp (-2) ∧
       ∃ ψ : ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ, ψ 0 = 0 ∧

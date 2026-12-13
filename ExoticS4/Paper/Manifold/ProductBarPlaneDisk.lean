@@ -108,8 +108,9 @@ theorem point_injective (i) : Function.Injective (point m.r i) := by
   cases i <;> cases b <;> cases c <;>
     simp_all [point, m.pos.ne', (Complex.ofReal_ne_zero.mpr m.pos.ne').symm]
 
-/-- A diffeomorphism of the open disk to the whole plane with the two
-finite labels and the parametrized outer leg fixed (X l.649–656). -/
+/-- Given a marked planar parametrization and a choice of complementary
+disk, construct a diffeomorphism to the plane with the two finite labels
+and the parametrized outer leg fixed (X l.649–656, 1619–1624). -/
 theorem exists_disk (i : Bool) :
     ∃ e : PartialDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ℂ ℂ ∞,
       e.source = ball 0 1 ∧ e.target = univ ∧ (∀ b, e (point m.r i b) = label b) ∧

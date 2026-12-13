@@ -109,8 +109,8 @@ theorem waist_mem (b : Bool) (u : Circle) {s : ℝ} (hs : 0 < s) :
     ⟨(actualExternalPoint b u hs).val.property,
       (mem_roundedPants b _).mp (actualExternalPoint b u hs).property⟩
 
-/-- One smooth planar parametrization of each sheet retains the original
-finite ends and is radial on an entire neighborhood of the external end
+/-- Given either sheet, construct a smooth planar parametrization retaining
+the original finite ends and radial on a neighborhood of the external end
 (X l.624–632, 649–656). -/
 theorem exists_sheet_chart (b : Bool) :
     ∃ p : PartialDiffeomorph (𝓡 2) 𝓘(ℝ, ℂ) RoundedBoundary ℂ ∞,

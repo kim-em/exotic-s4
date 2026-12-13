@@ -82,8 +82,8 @@ private theorem strip_mem (o) (p) : strip o p ∈ m.p.target := by
     simpa only [Real.exp_neg, inv_inv] using hi.mpr m.small
   exact ⟨m.small.trans (strip_norm o p).1, (strip_norm o p).2.trans h⟩
 
-/-- The third annulus in the coordinates of the marked plane, with
-angular direction `o` (X l.1619–1624). -/
+/-- Given a marked planar parametrization and angular direction `o`,
+construct the third annulus (X l.1619–1624). -/
 def annulus (o : Bool) : Collar := (strip o).trans m.p.symm
 
 theorem annulus_source (o) : (m.annulus o).source = univ := by

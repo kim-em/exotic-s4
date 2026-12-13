@@ -57,7 +57,7 @@ theorem side_local (b : Bool) {z : ℂ} (hz : z ≠ 0) :
       contMDiffOn_invFun := sm }
   exact e.isLocalDiffeomorphAt _ _ _ hz
 
-/-- Rescaling the planar coordinates by a nonzero factor (X l.649–656). -/
+/-- Given a nonzero factor, rescale the planar coordinates (X l.649–656). -/
 def scale (k : ℂ) (hk : k ≠ 0) : ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ where
   toFun z := k * z
   invFun z := k⁻¹ * z
@@ -86,8 +86,8 @@ private def flipAxis : (Circle × ℝ) ≃ₘ⟮cuffM, cuffM⟯ (Circle × ℝ) 
 private def cylinder : (Circle × ℝ) ≃ₘ⟮cuffM, 𝓘(ℝ, ℂ)⟯ puncturedSpace ℂ :=
   d.flipAxis.trans (sphereProdRealDiffeomorph (V := ℂ) (n := 1))
 
-/-- Polar coordinates, with the radius decreasing towards the positive
-sheet (X l.649–656). -/
+/-- Given compatible annulus coordinates, construct polar coordinates with
+radius decreasing towards the positive sheet (X l.649–656). -/
 def polar (p : Circle × ℝ) := (d.cylinder p).val
 
 theorem polar_apply (u : Circle) (s : ℝ) :

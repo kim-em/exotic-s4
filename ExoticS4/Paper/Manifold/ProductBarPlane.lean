@@ -3,11 +3,12 @@ module
 public import ExoticS4.Paper.Manifold.ProductBarPlaneSmooth
 import all ExoticS4.Paper.Manifold.ProductBarPlaneBand
 
-/-! # The plane with three punctures from the cut along the two self cuffs
+/-! # The plane with three finite punctures from the cut along the two self cuffs
 
 On bar 45 the open surface cut along the two self circles admits a single
-smooth planar parametrization. The punctures are zero, the scale factor,
-its reciprocal and the end at infinity (X l.649–656, 1619–1624).
+smooth planar parametrization. The three finite punctures are zero, the
+scale factor and its reciprocal; infinity is the fourth end of the
+corresponding punctured sphere (X l.649–656, 1619–1624).
 -/
 
 public noncomputable section
@@ -141,8 +142,9 @@ theorem coord_image : d.coord '' cut = region d.k := by
   exact ⟨externalCuffCollar p, external_subset_cut (externalCuffCollar.map_source (by simp)),
     d.coord_band p ((d.polar_range p).mpr h)⟩
 
-/-- The smooth planar parametrization of the twice-cut surface, with
-the two punctures on each sheet recorded (X l.649–656, 1619–1624). -/
+/-- Given compatible sheet and annulus coordinates, construct a smooth
+planar parametrization of the twice-cut surface, with the two punctures
+on each sheet recorded (X l.649–656, 1619–1624). -/
 def plane : PartialDiffeomorph (𝓡 2) 𝓘(ℝ, ℂ) RoundedBoundary ℂ ∞ :=
   d.local_coord.partialDiffeomorphOfInjOn cut_open d.coord_inj
 

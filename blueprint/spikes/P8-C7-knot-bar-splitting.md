@@ -18,8 +18,8 @@ circles and this band-sum circle. All three are smooth, embedded and pairwise
 disjoint. `thetaPlacement` puts them on each negative collar level, with
 explicit common-tail basing. Its actual loop classes are the two marked
 self classes and their difference. For the final pants decomposition
-we will use another representative of the same free homotopy class
-and apply the common basing argument to that representative.
+the construction uses another representative of the same free homotopy
+class and applies the common basing argument to that representative.
 
 The three theta circles have disjoint smooth annuli on that same surface.
 The tubular neighborhood of the smooth band sum avoids both protected

@@ -75,7 +75,8 @@ theorem mem_annulus {z : ℂ} (h : ‖z‖ ∈ Ioo m.r m.r⁻¹) : z ∈ m.p.tar
 theorem unit_mem (u : Circle) : (u : ℂ) ∈ m.p.target :=
   m.mem_annulus (by rw [Circle.norm_coe]; exact m.one_mem)
 
-/-- Unit circle in the new planar coordinates (X l.1619–1624). -/
+/-- Given a marked planar parametrization, transport the unit circle
+to the rounded surface (X l.1619–1624). -/
 def unitCuff : C(Circle, RoundedBoundary) :=
   ⟨fun u => m.p.symm (u : ℂ),
     m.p.symm.toOpenPartialHomeomorph.continuousOn.comp_continuous
@@ -126,8 +127,8 @@ private theorem project : smoothThetaCuff.Homotopic (m.unitCuff.comp m.direction
     rw [h]
     rfl
 
-/-- The orientation of the round circle can be chosen so that its free
-homotopy class on the surface is that of the original band sum
+/-- Given a marked planar parametrization, choose the orientation of the
+round circle so that its free homotopy class is that of the original band sum
 (X l.1619–1624). -/
 theorem unit_homotopic :
     ∃ b, smoothThetaCuff.Homotopic (m.unitCuff.comp (angle b)) := by

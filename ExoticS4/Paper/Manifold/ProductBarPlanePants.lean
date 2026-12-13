@@ -129,7 +129,8 @@ private theorem image_pants :
 
 local instance : Nonempty RoundedBoundary := ⟨selfCuff true 1⟩
 
-/-- The normalized parametrization of one open pair of pants
+/-- Given a disk parametrization matching the three legs, construct the
+normalized parametrization of its open pair of pants
 (X l.649–656, 1619–1624). -/
 def pants : PartialDiffeomorph (𝓡 2) 𝓘(ℝ, ℂ) RoundedBoundary ℂ ∞ :=
   l.local_pants.partialDiffeomorphOfInjOn (m.piece_open i) l.inj_pants

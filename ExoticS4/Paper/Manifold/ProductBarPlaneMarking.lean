@@ -80,7 +80,8 @@ namespace MarkedPlane.Width
 
 variable {m : MarkedPlane} (w : Width m)
 
-/-- The two narrowed self annuli and the oriented round annulus
+/-- Given a common positive collar width and the normalized disk
+parametrizations, construct the two self annuli and the oriented round annulus
 (X l.1619–1624). -/
 def collar (o : Bool) : Fin 3 → Collar :=
   ![thinSelfCollar true w.δ w.pos, thinSelfCollar false w.δ w.pos, m.annulus o]
@@ -143,8 +144,10 @@ private theorem self_level (o b s) (u : Circle) :
   · exact (thinSelfCollar_levels b w.pos u).2.symm
   · exact (thinSelfCollar_levels b w.pos u⁻¹).1.symm
 
-/-- The prescribed planar leg is precisely the signed unit level in the
-indicated annulus, up to angular reversal (X l.649–656, 1619–1624). -/
+/-- Given a common positive collar width and the normalized disk
+parametrizations, identify each prescribed planar leg with its signed
+unit level in the indicated annulus, up to angular reversal
+(X l.649–656, 1619–1624). -/
 theorem leg_collar (o i : Bool) (r : Fin 3) :
     ∃ rev : Bool, ∀ t : I, (w.disks i).pants.symm (PantsShear.legLoop r t) =
       w.collar o r ((if rev then Circle.expLoop.symm t else Circle.expLoop t),

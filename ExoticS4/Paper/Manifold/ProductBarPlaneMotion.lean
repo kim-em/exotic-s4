@@ -59,9 +59,9 @@ private theorem exterior_component {K T : Set ℂ} {A : ℂ}
   exact (TauCeti.isPreconnected_compl_closedBall hd 0 r).subset_connectedComponentIn
     (fun h => hz'.not_ge (mem_closedBall_zero_iff.mp h)) (compl_subset_compl.mpr hr)
 
-/-- If two punctures can be approached in the component of zero and
-the other finite puncture in the unbounded component, their positions
-can be normalized while fixing zero and the marked circle (X l.1619–1624). -/
+/-- Given two punctures approachable in the component of zero and another
+finite puncture approachable in the unbounded component, normalize their
+positions while fixing zero and the marked circle (X l.1619–1624). -/
 theorem move_punctures {K S T : Set ℂ} {A B : ℂ} (hk : IsCompact K)
     (hs : IsPreconnected S) (hs' : S ⊆ Kᶜ) (ht : IsPreconnected T) (ht' : T ⊆ Kᶜ)
     (h0 : (0 : ℂ) ∈ closure S) (h0' : (0 : ℂ) ∉ K)

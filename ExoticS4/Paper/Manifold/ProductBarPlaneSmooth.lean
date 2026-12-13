@@ -23,8 +23,9 @@ variable (d : Coordinates)
 
 local notation "E" => externalCuffCollar
 
-/-- The planar coordinate on the surface cut along just the two self
-circles (X l.649–656, 1619–1624). -/
+/-- Given compatible sheet and annulus coordinates, define the planar
+coordinate on the surface cut along the two self circles (X l.649–656,
+1619–1624). -/
 def coord (x : RoundedBoundary) : ℂ := by
   classical
   exact if x ∈ d.band then d.polar (externalCuffCollar.symm x)
