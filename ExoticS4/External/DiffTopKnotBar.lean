@@ -1,11 +1,12 @@
 module
 
-public import ExoticS4.Paper.Manifold.BarHeegaard
+public import ExoticS4.Paper.Manifold.RelativeHeegaard
 
-/-! # Standard relative Heegaard existence for a genus-two collared end
+/-! # Standard relative Heegaard existence for a compact three-manifold
 
 This module contains only standard three-manifold topology used at
-X l.1445–1461 and 1477–1480. It does not prescribe a genus, any pants,
+X l.1445–1451 and 3421–3425, applied to the knot exterior before the
+boundary handle is attached. It does not prescribe a genus, any pants,
 any based group words or any framed surgery curves.
 -/
 
@@ -13,10 +14,12 @@ any based group words or any framed surgery curves.
 
 namespace ExoticS4.External.DiffTop
 
-open KnotBar
+open KnotBar TauCeti
+open scoped Manifold ContDiff unitInterval
 
-/-- Relative Heegaard existence for the compact side of a marked genus-two
-collared end, including complete co-core disk systems.
+/-- Relative Heegaard existence for a compact connected oriented smooth
+three-manifold with nonempty connected boundary of genus `b`, including
+complete co-core disk systems. All boundary lies on the negative side.
 
 Source: T. Kobayashi, *Structures of full Haken manifolds*, Osaka J. Math.
 24 (1987), 173–215, Theorem 2.1, p.175:
@@ -29,19 +32,25 @@ B. Martelli, *An Introduction to Geometric Topology*, Theorem 1.7.14, p.42
 (smooth triangulation of a compact manifold with boundary):
 <https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=50>.
 
-Here the collar and compact-core hypotheses make `H.closedPiece` a compact
-smooth oriented three-manifold with connected genus-two boundary. Co-cores
-of a handle decomposition from a ball, respectively from the connected
-negative boundary times an interval, give the complete systems recorded in
-`BarHeegaardSplitting`. Their simultaneous compressions are connected, so
-each individual disk boundary is nonseparating. Their cardinalities are
-`g` and `g - 2`; in particular `2 ≤ g`.
+The negative complete compression is the entire intrinsic boundary times
+an interval; the positive complete compression is a ball. The complete disk
+systems have `g` and `g - b` disks, with individually nonseparating boundaries.
+The source is specialized to nonempty connected boundary, as required for
+`E(K)` (where `b = 1`), and gives no upper bound on `g`.
 
-This is the standard existence input at X l.1445–1461 and 1477–1480.
-There is no upper genus bound and no prescribed pants or surgery placement.
+This replaces the genus-two whole-bar statement: X l.1445–1451 first applies
+existence to `E(K)`. The subsequent boundary-handle attachment and disjointness
+in X l.3421–3425, 3532–3541 are not part of this standard existence statement.
 Status: standard, to be discharged. -/
-theorem exists_barHeegaardSplitting (H : CollaredGenusTwoEnd) :
-    ∃ g : ℕ, 2 ≤ g ∧ Nonempty (BarHeegaardSplitting H g) := by
+theorem exists_relativeHeegaardSplitting
+    (M : Type) [TopologicalSpace M] [T2Space M] [CompactSpace M] [ConnectedSpace M]
+    [ChartedSpace (EuclideanHalfSpace 3) M] [IsManifold (𝓡∂ 3) ∞ M]
+    [ConnectedSpace ↥((𝓡∂ 3).boundary M)]
+    (orientation : TauCeti.Manifold.Orientation (𝓡∂ 3) M (Fin 3))
+    (b : ℕ)
+    (boundaryEuler : OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic
+      ℚ ↥((𝓡∂ 3).boundary M) (2 - 2 * (b : ℤ))) :
+    ∃ g : ℕ, b ≤ g ∧ Nonempty (RelativeHeegaardSplitting M b g) := by
   sorry
 
 end ExoticS4.External.DiffTop
