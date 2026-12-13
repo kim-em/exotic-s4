@@ -1,5 +1,10 @@
 # C7 oriented cuffs and explicit handle attachments
 
+Current continuation: [P42](P42-C7-thickening-pants.md) selects the smooth
+thickening as the sole C7 model and removes the unused quotient construction
+and its C7 basis wrapper. References below to that quotient describe the
+historical branch, not a remaining comparison required by P42.
+
 Worker: p36-c7-explicit-handlebody. Base: draft
 [#2074](https://github.com/kim-em/exotic-s4/pull/2074), commit `25a7bd64c`.
 Continuation: [#2077](https://github.com/kim-em/exotic-s4/pull/2077).

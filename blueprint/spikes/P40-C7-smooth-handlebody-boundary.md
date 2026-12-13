@@ -1,5 +1,10 @@
 # C7 smooth planar thickening and the remaining marked comparison
 
+Current continuation: [P42](P42-C7-thickening-pants.md) selects the smooth
+thickening as the sole C7 model and removes the unused quotient construction
+and its C7 basis wrapper. References below to that quotient describe the
+historical branch, not a remaining comparison required by P42.
+
 Worker: p40-c7-smooth-handlebody-boundary. Base: draft
 [#2077](https://github.com/kim-em/exotic-s4/pull/2077), commit `ea98ffbf5`.
 Continuation: [#2080](https://github.com/kim-em/exotic-s4/pull/2080).
