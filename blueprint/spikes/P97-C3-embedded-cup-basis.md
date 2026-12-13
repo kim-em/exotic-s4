@@ -1,5 +1,13 @@
 # C3 surface relations and the embedded cup basis
 
+Historical note for #2143. The successor work in
+[P101-C3-detachment-relations.md](P101-C3-detachment-relations.md) replaces
+the unused concrete theta example with the literal tube-detachment relation
+as the regression proving strict enlargement of the old relation submodule.
+The theta declarations and the assertions about them below describe #2143
+before that replacement. The generic binding-count obstruction is retained
+and used by the successor.
+
 Worker `p97-c3-embedded-cup-basis`, based on main `dd3cd8e82` after
 [#2139](https://github.com/kim-em/exotic-s4/pull/2139).
 [PR #2143](https://github.com/kim-em/exotic-s4/pull/2143).
