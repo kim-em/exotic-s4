@@ -351,9 +351,9 @@ noncomputable def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     groups := SphereGroupMarking.ofPolygonCapClosure hp₁ hp₂ m.freeBasis m.hasEuler m.caps m.o
       m.cutY m.capPos m.placedBar }
 
-/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` constructed by
-`Characters.exists_two_prime_rigid_matchedPin_complex_rat` on
-`satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
+/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` on `satelliteBarGroups`
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`, assembling
+`DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
 Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
 1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
 structure ReducedDetectionPin (m : DetectionManifold)
@@ -609,7 +609,7 @@ below `Detection.lean`:
   `2`, a single-basepoint rank-four `FreeGroupBasis`, four polygon cap collars reading their
   meridians onto that basis, an orientation and separating cut, and three placed handle bars;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
   `BasedPageLoops` (`ReducedDetectionPin`);
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
