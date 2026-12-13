@@ -3,7 +3,7 @@
 Kim decision 09, as supplied in the task, authorizes precisely two cited
 standard admissions: relative Heegaard existence (#2043) and smooth relative
 stabilization (the prose in #2045). This branch contains #2045 and current
-main, including #2048. It adds just the second admission. It stays draft,
+main, including #2048 and the product-bar pants completion in #2061. It adds just the second admission. It stays draft,
 stacked on #2045, without auto-merge, for the coordinator to review and land
 all three PRs by hand. No GitHub comments are posted.
 
