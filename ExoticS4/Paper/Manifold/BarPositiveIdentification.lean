@@ -58,4 +58,21 @@ def PlanarPositiveDiffeomorph.basedMap {H : CollaredGenusTwoEnd} {g : ℕ}
   (PathGroup.conjPath η).toMonoidHom.comp
     (PathGroup.map ⟨F.toHomeomorph, F.toHomeomorph.continuous⟩ v)
 
+/-- The point map into the actual bar, used for transported cuff paths
+(X 1512–1522). -/
+def PlanarPositiveDiffeomorph.placedMap {H : CollaredGenusTwoEnd} {g : ℕ}
+    {S : BarHeegaardSplitting H g} (F : PlanarPositiveDiffeomorph S) :
+    C(PlanarHandlebody.Solid g, H.carrier) :=
+  (ContinuousMap.subtypeVal S.positive).comp F.toHomeomorph.toContinuousMap
+
+/-- The based ambient inclusion after the smooth identification
+(X 1512–1522). -/
+def PlanarPositiveDiffeomorph.basedAmbientMap {H : CollaredGenusTwoEnd} {g : ℕ}
+    {S : BarHeegaardSplitting H g} (F : PlanarPositiveDiffeomorph S)
+    {v : PlanarHandlebody.Solid g} {w : S.positive}
+    (δ : Path H.basepoint w.val) (η : Path w (F.toHomeomorph v)) :
+    PathGroup (PlanarHandlebody.Solid g) v →* PathGroup H.carrier H.basepoint :=
+  (PathGroup.conjPath δ).toMonoidHom.comp
+    ((S.positiveInclusion w.property).comp (F.basedMap η))
+
 end ExoticS4.KnotBar

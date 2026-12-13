@@ -1,6 +1,5 @@
-module
-
-public import ExoticS4.Paper.Manifold.BarRelativeStabilization
+import ExoticS4.Paper.Manifold.BarRelativeStabilization
+import ExoticS4.Paper.Manifold.BarPositiveIdentification
 
 /-! # Standard relative Heegaard existence for a genus-two collared end
 
@@ -8,8 +7,6 @@ This module contains standard relative Heegaard existence and smooth relative
 stabilization used at X l.1445–1461, 1477–1480 and 1502–1522. It prescribes
 no pants or satellite words and only preserves already supplied ribbons.
 -/
-
-@[expose] public section
 
 namespace ExoticS4.External.DiffTop
 
@@ -70,6 +67,40 @@ theorem exists_barRelativeStabilization {H : CollaredGenusTwoEnd} {g r : ℕ}
     (basis : FreeGroup (Fin g) ≃* PathGroup S.positive ⟨v, hv⟩)
     (R : BarSurfaceRibbons S.surface r) (n : ℕ) :
     Nonempty (BarRelativeStabilization S v hv basis R n) := by
+  sorry
+
+/-- A based group isomorphism between compact oriented smooth handlebodies
+of the same genus is induced by an orientation-preserving diffeomorphism,
+up to a path from the target basepoint to the image of the source basepoint.
+Here the source is the existing smooth planar genus-`g` handlebody and the
+target is the positive handlebody of the supplied relative splitting.
+
+Equal-genus handlebodies are diffeomorphic by their ball-and-one-handle
+decompositions. S. Hensel, *A primer on handlebody groups*, Theorem 6.3,
+p.21, proves surjectivity of the handlebody group onto `Out(F_g)`:
+<https://www.math.lmu.de/~hensel/papers/hno4.pdf#page=21>.
+See H. B. Griffiths, *Automorphisms of a 3-dimensional handlebody*,
+Abh. Math. Sem. Univ. Hamburg 26 (1963/64), 191–210; H. Zieschang,
+*Über einfache Kurven auf Vollbrezeln*, ibid. 25 (1961/62), 231–250;
+E. Luft, *Actions of the homeotopy group of an orientable 3-dimensional
+handlebody*, Math. Ann. 234 (1978), 279–292; and S. Suzuki,
+*On homeomorphisms of a 3-dimensional handlebody*, Canad. J. Math. 29
+(1977), 111–124, for explicit handle slides. The smooth version follows
+from agreement of the topological and smooth categories in dimension 3.
+An initial equal-genus diffeomorphism and outer-automorphism realization
+give the required outer class; changing the basepoint path accounts for
+the remaining inner automorphism. The boundary map is the restriction of
+the same diffeomorphism, with local smooth extensions in both directions.
+
+Used at X 1512–1522, audit item 5. This is the one combined classical
+input approved by Kim in decision 12 (14 December). It supplies no pants,
+cuff homotopies, smooth rounding of the face-prism exterior, or surgery
+ribbons. Status: standard, to be discharged. -/
+theorem exists_planarPositiveDiffeomorph {H : CollaredGenusTwoEnd} {g : ℕ}
+    (S : BarHeegaardSplitting H g) (v : PlanarHandlebody.Solid g) (w : S.positive)
+    (a : PathGroup (PlanarHandlebody.Solid g) v ≃* PathGroup S.positive w) :
+    ∃ F : PlanarPositiveDiffeomorph S, ∃ η : Path w (F.toHomeomorph v),
+      F.basedMap η = a.toMonoidHom := by
   sorry
 
 end ExoticS4.External.DiffTop
