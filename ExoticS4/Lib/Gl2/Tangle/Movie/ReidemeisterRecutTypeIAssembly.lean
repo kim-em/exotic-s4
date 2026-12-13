@@ -41,9 +41,10 @@ C3 / K.4 / K.7):
    Combines `Diagram.exchange` involution, `Diagram.mirror` shift/base/table/resolution duality,
    `Diagram.mirrorMap_entry` / `Diagram.mirrorEquiv_entry` transposition, `emptyFoam` scalar
    normalization (`CrossinglessCertificateTarget` holds over `R`, with arbitrary-coordinate
-   homotopy comparison), and the unconditional bare-circle obstruction (two orthogonal nontrivial
-   delooping idempotents summing to `𝟙`, ruling out `CrossinglessCertificateTarget X.circleObject`
-   for every exterior `X` over any nontrivial ring, including `(emptyFoam P).circleObject`).
+   homotopy comparison), and the bare-circle obstruction over any nontrivial ring `R` (two
+   orthogonal nontrivial delooping idempotents summing to `𝟙`, ruling out
+   `CrossinglessCertificateTarget X.circleObject` for every exterior `X`, including
+   `(emptyFoam P).circleObject`).
 3. **Complete Type I bent & symmetry-orbit movie catalog (`TypeIClipCatalog`)**:
    Unifies all 8 standard `TypeI.Case` clips (`MM1–MM4`) and all 4 bent `TypeIBent` clips into a
    single 12-case inductive catalog `TypeIClipCase`, extending `ComparisonData`, `SymmetryOrbit`
@@ -520,8 +521,9 @@ theorem upperCircleProjector_ne_smul [Nontrivial R] (X : FoamCat P k C)
   rw [sub_smul, one_smul]
   exact eq_sub_of_add_eq' hsum
 
-/-- Sharp scope contrast at the empty web: `emptyFoam P` satisfies `CrossinglessCertificateTarget`,
-whereas adjoining a single bare circle `(emptyFoam P).circleObject` unconditionally violates it. -/
+/-- Scope contrast at the empty web over a nontrivial ring `R`: `emptyFoam P` satisfies
+`CrossinglessCertificateTarget`, whereas adjoining a single bare circle
+`(emptyFoam P).circleObject` violates it. -/
 theorem emptyFoam_vs_circle_scope [Nontrivial R] :
     FoamCat.CrossinglessCertificateTarget (emptyFoam P) ∧
       ¬ FoamCat.CrossinglessCertificateTarget (emptyFoam P).circleObject :=
