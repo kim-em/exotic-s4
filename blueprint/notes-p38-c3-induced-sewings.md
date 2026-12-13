@@ -15,8 +15,19 @@ derived from the two original sewings. `leftAssociated` and `rightAssociated`
 construct the two actual iterated output prefoams. No intermediate
 compatibility, candidate output or associator is assumed.
 
-The isomorphism between these two closed-web composites remains to be
-constructed. The open-web case additionally needs an oriented reindexing of
+`ClosedCompositionBoundary` constructs the canonical external-web
+isomorphism, preserving all original flags, orientations and colors.
+`InducedClosedFacets` identifies the actual intermediate facet incidence
+maps with the original selected facets and constructs the equivalence of
+the two actual iterated connected-facet quotients. Its three original-facet
+formulas are proved. `FacetSumAssociativity` then proves componentwise
+preservation of blue dots on those actual outputs, by summing over the
+successive fibers. None of these comparisons assumes a prefoam associator.
+
+The complete isomorphism between these two closed-web composites remains
+to be constructed: open and circular binding components, their ordered
+sides and cut-boundary attachments, Euler characteristics and genera must
+still be compared under the constructed boundary and facet maps. The open-web case additionally needs an oriented reindexing of
 all residual original regular pieces through the first maximal regular
 paths and cycles. One must then construct the intermediate marked sewings,
 retain common trivalent flags and regular ports, and prove the full
