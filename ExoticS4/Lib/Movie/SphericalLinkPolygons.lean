@@ -10,9 +10,10 @@ public import ExoticS4.Lib.Movie.PolygonLinkCrossings
 
 The vertices are original points in pole coordinates, and lift to the original
 four-dimensional carrier with its ordered normal coframe. The entire polygonal
-components are simple and disjoint and admit one regular projection. An isotopy
-of the whole framed link, edge framings, and a realized `FramedDiagram` still
-require construction (F l.1189–1195, 1272–1283).
+components are simple and disjoint and admit one regular projection. The whole
+link has a simultaneous topological ambient comparison. Smooth
+framing transport, edge framings, and a realized `FramedDiagram` still require
+construction (F l.1189–1195, 1272–1283).
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +35,8 @@ theorem three_le_mesh : 3 ≤ mesh L p :=
   SmoothLinkPolygons.three_le_mesh (SphericalLinkCircles.poleSmoothLink L p)
 
 /-- A finite disjoint polygonal link inscribed in the actual projected circles.
-No simultaneous framed-isotopy conclusion is asserted (F l.1189–1195). -/
+The simultaneous topological ambient comparison is proved below; smooth
+framing transport remains separate (F l.1189–1195). -/
 def polygonal : PolygonLink E3 :=
   SmoothLinkPolygons.polygonal (SphericalLinkCircles.poleSmoothLink L p)
 
@@ -154,5 +156,14 @@ instance crossing_empty (p : LinkPole FramedLink.empty) :
 count, preceding the empty-diagram presentation law (F l.582–586, 1272–1283). -/
 theorem card_crossing_empty (p : LinkPole FramedLink.empty) :
     Nat.card (Crossing FramedLink.empty p) = 0 := by simp
+
+/-- The same selected polygonal link carrying the physical crossing labels is
+ambient isotopic to the entire original pole-chart carrier. This is a single
+topological isotopy on three-space; no smooth framing transport is asserted.
+F l.582–586, 1189–1195. -/
+theorem exists_ambientIsotopy_support : ∃ Φ : AmbientIsotopy E3,
+    Φ.final '' p.support = (polygonal L p).support := by
+  simpa only [polygonal, SphericalLinkCircles.range_poleSmoothLink] using
+    SmoothLinkPolygons.exists_ambientIsotopy_support (SphericalLinkCircles.poleSmoothLink L p)
 
 end ExoticS4.Movie.SphericalLinkPolygons
