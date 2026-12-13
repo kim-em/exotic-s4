@@ -99,7 +99,7 @@ the papers. No paper-issues row is added.
 
 ## Validation
 
-The final full local `nice -n 10 lake build` (34,963 jobs) and
+The final full local `nice -n 10 lake build` (34,987 jobs, after merging main including #2052 and #2053) and
 `nice -n 10 lake lint` passed, regenerating `ExoticS4/CILint.lean` immediately
 before each. Kernel dependency checks of the closed-side separation,
 classification, external-edge characterization and both attachment theorems
