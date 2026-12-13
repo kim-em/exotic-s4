@@ -112,3 +112,18 @@ pre-existing active rows were consolidated, preserving the complementary
 closure evidence from #2090, selection transport from #2091, and the
 complementary cut-surface construction from #2093,
 and recording this PR's precise scope. No GitHub comments were posted.
+
+## Validation
+
+After integrating main at `e9ba5b6ad`, regenerated `ExoticS4/CILint.lean`
+immediately before the full local `nice -n 10 lake build` (35,293 jobs),
+which passed without new warnings, and again immediately before the full
+local `nice -n 10 lake lint`, which passed for `ExoticS4.CILint`. All twelve
+new modules are included and have 42–201 lines. Eighteen kernel audits of
+the common selections, actual separation, ordered flags, ordered blue sides,
+both induced sewings, inherited compatibility and both iterated prefoams
+report only `propext`, `Classical.choice` and `Quot.sound`, without `sorryAx`.
+`git diff --check` passed; active paper-issue IDs are unique. One lake
+process at a time, prepared shared packages and cached artifacts only,
+with the prescribed disk, memory and load checks. Worktree build output is
+removed after pushing.
