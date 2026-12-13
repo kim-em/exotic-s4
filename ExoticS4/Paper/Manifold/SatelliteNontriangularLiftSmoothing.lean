@@ -264,27 +264,31 @@ private theorem branch_smoothAt {S : Set ℝ} {T : P → P} (h : RegularLift S T
   exact (H.comp p hr.contDiffAt).add (contDiffAt_const.prodMk
     (contDiffAt_const.mul (contDiffAt_snd.sub (((kc a).comp contDiff_snd).contDiffAt))))
 
-/-- Given two `RegularLift` functions on a common open neighborhood of
-zero and a positive support radius, construct a smooth interpolation equal
-to the supplied functions outside its transition and affine centrally.
-The Jacobian is positive and smooth local inverses exist on a uniform
-smaller strip containing the transition; no global injectivity is asserted.
+/-- Given two `RegularLift` functions on a common open neighborhood of zero,
+construct a smooth interpolation with prescribed positive upper bounds on the support
+radius and central slope. On a uniform strip containing the transition, the angular
+partial derivative and Jacobian are positive and smooth local inverses exist.
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
+theorem exists_bounded_nontriangular_splice_with_angular {S : Set ℝ} (hS : IsOpen S)
+    (h₀ : (0 : ℝ) ∈ S)
     {L U : P → P} (hl : RegularLift S L) (hu : RegularLift S U)
-    {R : ℝ} (hR : 0 < R) :
-    ∃ (F : P → P) (c a d : ℝ), 0 < c ∧ 0 < a ∧ 2*a < d ∧ d < R ∧ Ioo (-d) d ⊆ S ∧
+    {R C : ℝ} (hR : 0 < R) (hC : 0 < C) :
+    ∃ c a d : ℝ, 0 < c ∧ c ≤ C ∧ 0 < a ∧ 2*a < d ∧ d < R ∧ Ioo (-d) d ⊆ S ∧
+      let F := spliceLift a c L U
       ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S) ∧
       (∀ x t, |t| ≤ a → F (x,t) = (x,c*t)) ∧
       (∀ x t, t ≤ -(2*a) → F (x,t) = L (x,t)) ∧ (∀ x t, 2*a ≤ t → F (x,t) = U (x,t)) ∧
       (∀ x t, t ∈ S → F (x+1,t) = F (x,t)+X) ∧
-      ∀ x t, |t| < d → 0 < jacobian (fderiv ℝ F (x,t)) ∧ IsLocalDiffeomorphAt J J ∞ F (x,t) := by
+      ∀ x t, |t| < d → 0 < ((fderiv ℝ F (x,t)) X).1 ∧
+        0 < jacobian (fderiv ℝ F (x,t)) ∧ IsLocalDiffeomorphAt J J ∞ F (x,t) := by
   obtain ⟨cl,dl,hcl,hdl,hsl,gl⟩ := exists_uniform_jacobianBound hl hS h₀
   obtain ⟨cu,du,hcu,hdu,_,gu⟩ := exists_uniform_jacobianBound hu hS h₀
-  let c := min cl cu
+  let c := min C (min cl cu)
   let d := min (min dl du) R / 2
   let a := d/4
-  have hc : 0 < c := lt_min hcl hcu
+  have hc : 0 < c := lt_min hC (lt_min hcl hcu)
+  have hcL : c ≤ cl := (min_le_right C _).trans (min_le_left cl cu)
+  have hcU : c ≤ cu := (min_le_right C _).trans (min_le_right cl cu)
   have hd : 0 < d := half_pos (lt_min (lt_min hdl hdu) hR)
   have hdm : d < min (min dl du) R := half_lt_self (lt_min (lt_min hdl hdu) hR)
   have hdl' := (hdm.trans_le (min_le_left _ _)).trans_le (min_le_left _ _)
@@ -302,7 +306,7 @@ theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 
   have sm : ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S) := fun p hp ↦
     ((branch_smoothAt (reg p.2) hS a c p (maps p.2 hp)).congr_of_eventuallyEq
       (local_branch hl hu ha c p)).contDiffWithinAt
-  refine ⟨F,c,a,d,hc,ha,had,hdm.trans_le (min_le_right _ _),hsub,sm,
+  refine ⟨c,a,d,hc,min_le_left C _,ha,had,hdm.trans_le (min_le_right _ _),hsub,sm,
     fun x t ht ↦ central_branch (reg t).center ha c (x,t) ht,?_,?_,?_,?_⟩
   · intro x t ht
     have hn : t < 0 := by linarith
@@ -327,11 +331,11 @@ theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 
       · have h := gl x (k t) (hkt.trans hdl')
         simpa only [A,depthMap,p,T,ite_eq_left hn] using
           (show jacobianBound c (fderiv ℝ L (x,k t)) from ⟨h.1,
-            (mul_le_mul_of_nonneg_right (min_le_left cl cu) h.1.le).trans_lt h.2⟩)
+            (mul_le_mul_of_nonneg_right hcL h.1.le).trans_lt h.2⟩)
       · have h := gu x (k t) (hkt.trans hdu')
         simpa only [A,depthMap,p,T,ite_eq_right hn] using
           (show jacobianBound c (fderiv ℝ U (x,k t)) from ⟨h.1,
-            (mul_le_mul_of_nonneg_right (min_le_right cl cu) h.1.le).trans_lt h.2⟩)
+            (mul_le_mul_of_nonneg_right hcU h.1.le).trans_lt h.2⟩)
     have he := (local_branch hl hu ha c p).fderiv_eq (𝕜 := ℝ)
     have hT := (reg t).smooth.contDiffAt ((hS.preimage continuous_snd).mem_nhds
       (show depthMap k p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp hkt)))
@@ -340,11 +344,46 @@ theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 
         compressLift_jacobian ((kc a).differentiable (by simp) t) (hT.differentiableAt (by simp))]
       exact add_pos_of_pos_of_nonneg (mul_pos hc hgood.1)
         (mul_nonneg (kmono a).deriv_nonneg (sub_nonneg.mpr hgood.2.le))
-    refine ⟨hJ,?_⟩
+    have hline (z : ℝ) : HasDerivAt (fun y : ℝ ↦ (y, z)) X x :=
+      (hasDerivAt_id x).prodMk (hasDerivAt_const x z)
+    have hder₁ : HasDerivAt (fun y ↦ T (y, k t)) (A X) x :=
+      (hT.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt x (hline (k t))
+    have hder₂ : HasDerivAt (fun y ↦ compressLift c k T (y, t)) (A X) x := by
+      have h := hder₁.add (hasDerivAt_const x ((0, c * (t - k t)) : P))
+      rw [add_zero] at h
+      exact h
+    have hder : HasFDerivAt (compressLift c k T) (fderiv ℝ (compressLift c k T) p) p :=
+      ((branch_smoothAt (reg t) hS a c p (hsub (abs_lt.mp hkt))).differentiableAt
+        (by simp)).hasFDerivAt
+    have hder₃ := hder.comp_hasDerivAt x (hline t)
+    have hX : 0 < ((fderiv ℝ F p) X).1 := by
+      rw [show fderiv ℝ F p = fderiv ℝ (compressLift c k T) p from he, hder₃.unique hder₂]
+      exact hgood.1
+    refine ⟨hX,hJ,?_⟩
     apply isLocalDiffeomorphAt_of_injective_mfderiv sm.contMDiffOn (hS.preimage continuous_snd)
       (show p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp ht))
       BoundarylessManifold.isInteriorPoint (by simp) _ rfl
     rw [mfderiv_eq_fderiv]
     exact inj_of_jac hJ
+
+/-- Given two `RegularLift` functions on a common open neighborhood of
+zero and a positive support radius, construct a smooth interpolation equal
+to the supplied functions outside its transition and affine centrally.
+The Jacobian is positive and smooth local inverses exist on a uniform
+smaller strip containing the transition; no global injectivity is asserted.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_nontriangular_smoothing {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
+    {L U : P → P} (hl : RegularLift S L) (hu : RegularLift S U)
+    {R : ℝ} (hR : 0 < R) :
+    ∃ (F : P → P) (c a d : ℝ), 0 < c ∧ 0 < a ∧ 2*a < d ∧ d < R ∧ Ioo (-d) d ⊆ S ∧
+      ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S) ∧
+      (∀ x t, |t| ≤ a → F (x,t) = (x,c*t)) ∧
+      (∀ x t, t ≤ -(2*a) → F (x,t) = L (x,t)) ∧ (∀ x t, 2*a ≤ t → F (x,t) = U (x,t)) ∧
+      (∀ x t, t ∈ S → F (x+1,t) = F (x,t)+X) ∧
+      ∀ x t, |t| < d → 0 < jacobian (fderiv ℝ F (x,t)) ∧ IsLocalDiffeomorphAt J J ∞ F (x,t) := by
+  obtain ⟨c, a, d, hc, _, ha, had, hdR, hsub, hs, hcenter, hleft, hright, hdeck, hlocal⟩ :=
+    exists_bounded_nontriangular_splice_with_angular hS h₀ hl hu hR zero_lt_one
+  exact ⟨spliceLift a c L U, c, a, d, hc, ha, had, hdR, hsub, hs, hcenter, hleft, hright,
+    hdeck, fun x t ht ↦ (hlocal x t ht).2⟩
 
 end ExoticS4.KnotBar.SignedDepth
