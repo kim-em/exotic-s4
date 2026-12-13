@@ -125,7 +125,8 @@ under the component comparison (BHPW l.597–627). -/
 /-- The Euler characteristic of the elementary sewn facet counts its
 original disks and subtracts its regular sewing intervals
 (BHPW (2.18), l.597–613). -/
-theorem diskSewing_eulerChar (k : (diskSewing (p := p) (q := q) (B := B) (D := D) (C := C) i j).Component) :
+theorem diskSewing_eulerChar
+    (k : (diskSewing (p := p) (q := q) (B := B) (D := D) (C := C) i j).Component) :
     (diskSewing (p := p) (q := q) (B := B) (D := D) (C := C) i j).toNilPreFoam.eulerChar k =
       (Nat.card {x // component i j (leftDisks (p := p)) (rightDisks (q := q)) x = k} : ℤ) -
         intervalCount i j (leftDisks (p := p)) (rightDisks (q := q)) k := by
@@ -157,8 +158,10 @@ theorem circularCollar_eulerChar
     FiberCounting.card_sum (fun z => (circularCollar (B := B) (D := D) (C := C) i j).boundary z = k)
   have hd := diskSewing_eulerChar i j k
   rw [FacetSurface.toNilPreFoam_eulerChar] at hd
-  have hc := (circularCollar (p := p) (q := q) (B := B) (D := D) (C := C) i j).toNilPreFoam_eulerChar k
-  change _ = 2 - 2 * ((diskSewing (p := p) (q := q) (B := B) (D := D) (C := C) i j).genus k : ℤ) - _ at hc
+  have hc := FacetSurface.toNilPreFoam_eulerChar
+    (circularCollar (p := p) (q := q) (B := B) (D := D) (C := C) i j) k
+  change _ = 2 - 2 *
+    ((diskSewing (p := p) (q := q) (B := B) (D := D) (C := C) i j).genus k : ℤ) - _ at hc
   omega
 
 /-- Each original facet keeps its original boundary-circle count in
@@ -214,7 +217,8 @@ def circularCollarFacetEquiv (K : (sewCircularCollar i j S T).Component) :
     {v // (originalSurfaces S T).sewnComponent (circularCollar i j) v = K} ≃
       ({v // component i j S T v = circularCollarComponentEquiv i j S T K} ⊕
         {k // diskComponent i j S T k = circularCollarComponentEquiv i j S T K}) :=
-  (Equiv.subtypeEquivRight (fun _ => (circularCollarComponentEquiv i j S T).injective.eq_iff.symm)).trans
+  (Equiv.subtypeEquivRight
+    (fun _ => (circularCollarComponentEquiv i j S T).injective.eq_iff.symm)).trans
     Equiv.subtypeSum
 
 open Classical in
@@ -248,7 +252,8 @@ theorem sewCircularCollar_eulerChar (K : (sewCircularCollar i j S T).Component) 
       (originalSurfaces S T).toNilPreFoam.eulerChar v.val) +
     (∑ k : {k // diskComponent i j S T k = circularCollarComponentEquiv i j S T K},
       (circularCollar (B := B) (D := D) (C := C) i j).toNilPreFoam.eulerChar k.val) = _
-  simp only [originalSurfaces_eulerChar, sum_circularCollar_eulerChar, eulerChar, facetSum, sub_eq_add_neg]
+  simp only [originalSurfaces_eulerChar, sum_circularCollar_eulerChar, eulerChar, facetSum,
+    sub_eq_add_neg]
   rfl
 
 /-- The circularly sewn collar has exactly the computed remaining

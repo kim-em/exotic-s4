@@ -59,7 +59,8 @@ theorem prod_comp {X Y Z : Type} {M : Type*} [Fintype X] [Fintype Y]
     (p : X → Y) (q : Y → Z) (w : X → M) (K : Z) :
     (∏ y : {y // q y = K}, ∏ x : {x // p x = y.val}, w x.val) =
       ∏ x : {x // q (p x) = K}, w x.val := by
-  simpa only [Fintype.prod_sigma, compEquiv, Equiv.coe_fn_mk] using (compEquiv p q K).prod_comp (fun x => w x.val)
+  simpa only [Fintype.prod_sigma, compEquiv, Equiv.coe_fn_mk] using
+    (compEquiv p q K).prod_comp (fun x => w x.val)
 
 open Classical in
 /-- A multiplicative decoration on a boundary fiber separates over the
