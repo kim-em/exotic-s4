@@ -404,61 +404,6 @@ section DetectionPinAssembly
 
 variable {k : Type} [Field k] [CharZero k]
 
-/-- Narrow Heegaard marking data directly on the placed bar `(m.sphere.placedBar i).marked` of a
-`DetectionManifold m`. Converting via `toNarrowMarking` satisfies `pin_bar` definitionally. -/
-structure PlacedBarNarrowMarking (m : DetectionManifold) (i : Fin 3)
-    (ρ : m.sphere.bars.H i →* SL₂ k) where
-  /-- The genus of the Heegaard surface. -/
-  genus : ℕ
-  two_le_genus : 2 ≤ genus
-  /-- The images of `x₀ = 1, x₁, …, x_g` in `π₁ H`. -/
-  word : Fin (genus + 1) → m.sphere.bars.H i
-  word_zero : word 0 = 1
-  generates : Subgroup.closure (Set.range word) = ⊤
-  /-- The two vertices of each edge of the triangulation. -/
-  edge : Fin (3 * genus - 3) → Fin (genus + 1) × Fin (genus + 1)
-  /-- The three edges of each triangle. -/
-  pants : Fin (2 * genus - 2) → Fin 3 → Fin (3 * genus - 3)
-  triangle : ∀ P, ∃ a b c : Fin (genus + 1), a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
-    s((edge (pants P 0)).1, (edge (pants P 0)).2) = s(a, b) ∧
-    s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(b, c) ∧
-    s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(a, c)
-  two_faces : ∀ e, (Finset.univ.filter fun P => ∃ t, pants P t = e).card = 2
-  /-- A relative splitting of the placed bar factor and both complete disk systems. -/
-  splitting : KnotBar.BarHeegaardSplitting (m.sphere.placedBar i).marked.space genus
-  /-- Embedded cuffs and complementary pants on that splitting surface. -/
-  embeddedPants : KnotBar.BarPantsDecomposition splitting.surface pants
-  /-- The cuff words match the based, oriented embedded cuffs. -/
-  cuffClass_eq : ∀ e, (m.sphere.placedBar i).marked.groupEquiv (embeddedPants.cuffClass e) =
-    word (edge e).1 * (word (edge e).2)⁻¹
-  narrow : ∀ e, ∃ (j : Fin 3) (g : m.sphere.bars.H i),
-    g * (word (edge e).1 * (word (edge e).2)⁻¹) * g⁻¹ ∈ (m.sphere.bars.incl i j).range
-  independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → AlgebraicClosure k),
-    (∀ t, r t ≠ 0 ∧ r t + (r t)⁻¹ = algebraMap k (AlgebraicClosure k)
-      ((ρ (word (edge (pants P t)).1 * (word (edge (pants P t)).2)⁻¹)).val.trace ^ 2 - 2)) →
-    ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
-
-/-- Convert placed-bar narrow marking data to a `NarrowMarking` whose `bar` field is definitionally
-`(m.sphere.placedBar i).marked`. -/
-def PlacedBarNarrowMarking.toNarrowMarking {m : DetectionManifold} {i : Fin 3}
-    {ρ : m.sphere.bars.H i →* SL₂ k} (M : PlacedBarNarrowMarking m i ρ) :
-    NarrowMarking m.sphere.bars i ρ where
-  genus := M.genus
-  two_le_genus := M.two_le_genus
-  word := M.word
-  word_zero := M.word_zero
-  generates := M.generates
-  edge := M.edge
-  pants := M.pants
-  triangle := M.triangle
-  two_faces := M.two_faces
-  bar := (m.sphere.placedBar i).marked
-  splitting := M.splitting
-  embeddedPants := M.embeddedPants
-  cuffClass_eq := M.cuffClass_eq
-  narrow := M.narrow
-  independent := M.independent
-
 /-- Assemble a `DetectionPin` on a `DetectionManifold m` from an affine-rigid satellite
 `MatchedPinData`, narrow markings on the placed bars of `m.sphere`, and page basepoints/tails. -/
 def DetectionPin.ofSatellitePinData (m : DetectionManifold)

@@ -23,12 +23,7 @@ local notation "SL₂" => Matrix.SpecialLinearGroup (Fin 2)
 
 section ComplexDetectionPinWiring
 
-/-- Assemble a `DetectionPin (k := ℂ) m` directly on a `DetectionManifold m` from a rigid
-two-prime complex pin `pinData : MatchedPinData ℂ (satelliteBarGroups ...)` with zero
-field-embedding parameter and `pin_bar` satisfied definitionally (`rfl`).
-
-This reduces constructing the `c7 : DetectionPin (k := ℂ) c6` field of `DetectionInputs` purely
-to providing `PlacedBarNarrowMarking` and page basepoints/tails (`BasedPageLoops`). -/
+/-- `DetectionPin.ofComplexTwoPrimePin` satisfies `pin_bar` definitionally. -/
 noncomputable def DetectionPin.ofComplexTwoPrimePin (m : DetectionManifold)
     (pinData : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂))
@@ -41,8 +36,7 @@ noncomputable def DetectionPin.ofComplexTwoPrimePin (m : DetectionManifold)
     DetectionPin (k := ℂ) m :=
   DetectionPin.ofSatellitePinDataPlaced m pinData hrigid.affineRigid marking base tail
 
-/-- Variant of `DetectionPin.ofComplexTwoPrimePin` accepting a bundled `BasedPageLoops` on the
-transported complex `MatchedPin` directly. -/
+/-- `DetectionPin.ofComplexTwoPrimePin` satisfies `pin_bar` definitionally. -/
 noncomputable def DetectionPin.ofComplexTwoPrimePinOfLoops (m : DetectionManifold)
     (pinData : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂))
