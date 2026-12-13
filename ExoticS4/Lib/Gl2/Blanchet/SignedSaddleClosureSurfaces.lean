@@ -17,15 +17,28 @@ replaced by a red disk before contracting the ordered bindings
 namespace ExoticS4.Gl2.Blanchet.SignedSaddle
 
 /-- Use the finite cut boundary of each local prefoam (BHPW l.458–487). -/
-local instance (s c red : Bool) :
+local instance saddleClosureBoundaryFintype (s c red : Bool) :
     Fintype (((foam s c).corners red).Boundary (foam s c).BindingCircle) :=
   ((foam s c).corners red).instFintypeBoundaryOfFinite _
 
-local instance (s c red : Bool) : Fintype ((foam s c).intervals.Segment red) :=
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleClosureSegmentFintype (s c red : Bool) : Fintype ((foam s c).intervals.Segment
+  red) :=
   Fintype.ofFinite _
-local instance (s c red : Bool) : Fintype ((foam s c).UnsewnCircle (.refl web) red) :=
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleClosureUnsewnFintype (s c red : Bool) : Fintype ((foam s c).UnsewnCircle (.refl
+  web) red) :=
   Fintype.ofFinite _
-local instance (red : Bool) : Fintype (web.CircleOf red) := Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleClosureCircleFintype (red : Bool) : Fintype (web.CircleOf red) :=
+  Fintype.ofFinite _
+
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleClosureReverseUnsewnFintype (s c red : Bool) :
+    Fintype ((foam s c).reverse.UnsewnCircle (.refl web.reverse) red) := Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleClosureReverseCircleFintype (red : Bool) : Fintype (web.reverse.CircleOf red)
+  := Fintype.ofFinite _
 
 /-- An elementary canonical closing prefoam with an independent circle
 basis decoration on each of its three blue disks
@@ -58,13 +71,14 @@ theorem sewnDotCount_eq (s t : Bool) (d : Fin 3 → Fin 2) (k : SewnIndex s t fa
 computed sums on the corresponding original disks. Nothing is
 inferred from the saddle relation (BHPW l.458–464, 514–523, 597–613). -/
 theorem closed_decorated_dots (s t c : Bool) (d : Fin 3 → Fin 2)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) false) :
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+      false) :
     ((foam s c).closedWebComposite (decoratedFoam t c d)
       (decorated_compatible s t c d)).dots K =
       sewnDotCount s t d (sewnFacetEquiv s t c false K) := by
   classical
-  change (∑ v : {v // PartialComposition.facetClass (foam s c) (foam t c)
-    (.refl web) (.refl web) false v = K},
+  change (∑ v : {v // PartialComposition.facetClass (foam s c) (foam t c).reverse
+    (.refl web) (.refl web.reverse) false v = K},
       Sum.elim (fun _ => 0) (fun a => (d (diskFacetEquiv t c false a)).val) v.val) = _
   refine Fintype.sum_equiv (originalDiskFiberEquiv s t c false K) _ _ ?_
   rintro ⟨v | v, _⟩ <;> rfl
@@ -72,7 +86,8 @@ theorem closed_decorated_dots (s t c : Bool) (d : Fin 3 → Fin 2)
 /-- The actual closed blue facets have genus zero even with arbitrary
 elementary closing decorations (BHPW (2.10), l.514–523). -/
 theorem closed_decorated_blue_genus (s t c : Bool) (d : Fin 3 → Fin 2)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) false) :
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+      false) :
     ((foam s c).closedWebComposite (decoratedFoam t c d)
       (decorated_compatible s t c d)).blue.genus K = 0 :=
   sewnGenus_zero s t c false K
@@ -80,7 +95,8 @@ theorem closed_decorated_blue_genus (s t c : Bool) (d : Fin 3 → Fin 2)
 /-- The actual closed red facets have genus zero, including the red
 annulus in the saddle–saddle closure (BHPW (2.10), l.514–523). -/
 theorem closed_decorated_red_genus (s t c : Bool) (d : Fin 3 → Fin 2)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) true) :
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+      true) :
     ((foam s c).closedWebComposite (decoratedFoam t c d)
       (decorated_compatible s t c d)).red.genus K = 0 :=
   sewnGenus_zero s t c true K
@@ -95,26 +111,26 @@ theorem closed_decorated_redState (s t c : Bool) (d : Fin 3 → Fin 2) :
       (decorated_compatible s t c d)).red.redState R =
       if s && t then -1 else 1 := by
   rw [WebPrefoam.closedWebComposite_red_eq, FacetSurface.redState_reindexBoundary]
-  change (PartialComposition.surface (foam s c) (foam t c)
-    (.refl web) (.refl web) true).redState R = _
+  change (PartialComposition.surface (foam s c) (foam t c).reverse
+    (.refl web) (.refl web.reverse) true).redState R = _
   unfold FacetSurface.redState
-  have hb (K : PartialComposition.Facet (foam s c) (foam t c)
-      (.refl web) (.refl web) true) :
-      (PartialComposition.surface (foam s c) (foam t c)
-        (.refl web) (.refl web) true).boundaryCount K =
+  have hb (K : PartialComposition.Facet (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) true) :
+      (PartialComposition.surface (foam s c) (foam t c).reverse
+        (.refl web) (.refl web.reverse) true).boundaryCount K =
         if s && t then 2 else 1 := by
     have he := sewnBoundaryCount_eq s t c true K
     rw [originalDiskCount_eq, sewingIntervalCount_eq] at he
-    change (PartialComposition.boundaryCount (foam s c) (foam t c)
-      (.refl web) (.refl web) true K) = _
+    change (PartialComposition.boundaryCount (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) true K) = _
     cases s <;> cases t <;> simp_all; omega
-  have hf (K : PartialComposition.Facet (foam s c) (foam t c)
-      (.refl web) (.refl web) true) :
+  have hf (K : PartialComposition.Facet (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) true) :
       redStateCoefficient R
-        ((PartialComposition.surface (foam s c) (foam t c)
-          (.refl web) (.refl web) true).genus K)
-        ((PartialComposition.surface (foam s c) (foam t c)
-          (.refl web) (.refl web) true).boundaryCount K) =
+        ((PartialComposition.surface (foam s c) (foam t c).reverse
+          (.refl web) (.refl web.reverse) true).genus K)
+        ((PartialComposition.surface (foam s c) (foam t c).reverse
+          (.refl web) (.refl web.reverse) true).boundaryCount K) =
         if s && t then -1 else 1 := by
     rw [sewnGenus_zero, hb, redStateCoefficient]
     cases s <;> cases t <;> norm_num
@@ -123,11 +139,12 @@ theorem closed_decorated_redState (s t c : Bool) (d : Fin 3 → Fin 2) :
   · simp only [ite_eq_left hst, Finset.prod_const, Finset.card_univ]
     have hs : s = true ∧ t = true := by cases s <;> cases t <;> simp_all
     obtain ⟨rfl, rfl⟩ := hs
-    have hc : Fintype.card (PartialComposition.Facet (foam true c) (foam true c)
-        (.refl web) (.refl web) true) = 1 := by
+    have hc : Fintype.card (PartialComposition.Facet (foam true c) (foam true c).reverse
+        (.refl web) (.refl web.reverse) true) = 1 := by
       simpa [Nat.card_eq_fintype_card] using Nat.card_congr (sewnFacetEquiv true true c true)
-    change (-1 : Coeff R) ^ Fintype.card (PartialComposition.Facet (foam true c) (foam true c)
-      (.refl web) (.refl web) true) = -1
+    change (-1 : Coeff R) ^ Fintype.card (PartialComposition.Facet (foam true c) (foam true
+      c).reverse
+      (.refl web) (.refl web.reverse) true) = -1
     rw [hc, pow_one]
   · simp only [ite_eq_right hst, Finset.prod_const_one]
 

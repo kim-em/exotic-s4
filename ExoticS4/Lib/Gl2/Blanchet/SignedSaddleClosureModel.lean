@@ -85,15 +85,19 @@ theorem closing_intervalAt (G : WebPrefoam web) (v : web.Vertex) :
 /-- Whole-boundary closing leaves no external endpoint on any continued
 binding (BHPW l.458–487, 597–627). -/
 theorem wholeBinding_closed (F G : WebPrefoam web)
-    (k : PartialComposition.ContinuedBinding F G (.refl web) (.refl web)) :
-    PartialComposition.externalEndpointCount F G (.refl web) (.refl web) k = 0 := by
-  let : IsEmpty (PartialComposition.ExternalVertex (.refl web) (.refl web)) :=
+    (k : PartialComposition.ContinuedBinding F G.reverse (.refl web) (.refl web.reverse)) :
+    PartialComposition.externalEndpointCount F G.reverse (.refl web) (.refl web.reverse) k = 0 := by
+  let : IsEmpty (PartialComposition.ExternalVertex (.refl web) (.refl web.reverse)) :=
     ⟨Sum.elim (fun v => v.property ⟨v.val, rfl⟩) (fun v => v.property ⟨v.val, rfl⟩)⟩
   unfold PartialComposition.externalEndpointCount
   exact Nat.card_of_isEmpty
 
-local instance (s c : Bool) : IsEmpty (foam s c).BindingCircle := inferInstanceAs (IsEmpty Empty)
-local instance (G : WebPrefoam web) (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) :
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleModelBindingIsEmpty (s c : Bool) : IsEmpty (foam s c).BindingCircle :=
+  inferInstanceAs (IsEmpty Empty)
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleModelExternalBindingIsEmpty (G : WebPrefoam web) (b : (WebCutBoundary.ofPrefoam
+  G).external.BlueIndex) :
     IsEmpty (externalElementary G b).BindingCircle := inferInstanceAs (IsEmpty Empty)
 
 /-- The actual circular bindings of an arbitrary elementary closure,
@@ -150,17 +154,19 @@ theorem elementary_closed_blue_attachment (s c : Bool) (G : WebPrefoam web)
         (elementary_compatible s c G h b)).blue.boundary
           ((elementaryBindingEquiv s c G b (elementary_compatible s c G h b)).symm k, j)) =
       modelAttachment s (closingSaddle G) c false k j := by
-  let k' : PartialComposition.ClosedContinuedBinding (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) :=
-    ⟨PartialComposition.bindingClass (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) (.inl (decide (k.val = 1))), wholeBinding_closed _ _ _⟩
+  let k' : PartialComposition.ClosedContinuedBinding (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) :=
+    ⟨PartialComposition.bindingClass (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) (.inl (decide (k.val = 1))), wholeBinding_closed _ _ _⟩
   change elementarySewnFacetEquiv s c G h b false
-    (((PartialComposition.webPrefoam (foam s c) (externalElementary G b) (.refl web) (.refl web)
+    (((PartialComposition.webPrefoam (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse)
       ((PartialComposition.compatible_whole_iff _ _).mpr (elementary_compatible s c G h b))).surface
         false).boundary (.inl (.inr (.inr k'), j))) = _
   rw [PartialComposition.webPrefoam_boundary_closed]
   change elementarySewnFacetEquiv s c G h b false
-    (PartialComposition.facetClass (foam s c) (externalElementary G b) (.refl web) (.refl web)
+    (PartialComposition.facetClass (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse)
       false (.inl ((foam s c).segmentFacet false (.inl (decide (k.val = 1), j))))) = _
   rw [elementarySewnFacetEquiv_class]
   rfl
@@ -176,17 +182,19 @@ theorem elementary_closed_red_attachment (s c : Bool) (G : WebPrefoam web)
         (elementary_compatible s c G h b)).red.boundary
           ((elementaryBindingEquiv s c G b (elementary_compatible s c G h b)).symm k)) =
       modelAttachment s (closingSaddle G) c true k () := by
-  let k' : PartialComposition.ClosedContinuedBinding (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) :=
-    ⟨PartialComposition.bindingClass (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) (.inl (decide (k.val = 1))), wholeBinding_closed _ _ _⟩
+  let k' : PartialComposition.ClosedContinuedBinding (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) :=
+    ⟨PartialComposition.bindingClass (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) (.inl (decide (k.val = 1))), wholeBinding_closed _ _ _⟩
   change elementarySewnFacetEquiv s c G h b true
-    (((PartialComposition.webPrefoam (foam s c) (externalElementary G b) (.refl web) (.refl web)
+    (((PartialComposition.webPrefoam (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse)
       ((PartialComposition.compatible_whole_iff _ _).mpr (elementary_compatible s c G h b))).surface
         true).boundary (.inl (.inr (.inr k'), ()))) = _
   rw [PartialComposition.webPrefoam_boundary_closed]
   change elementarySewnFacetEquiv s c G h b true
-    (PartialComposition.facetClass (foam s c) (externalElementary G b) (.refl web) (.refl web)
+    (PartialComposition.facetClass (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse)
       true (.inl ((foam s c).segmentFacet true (.inl (decide (k.val = 1), ()))))) = _
   rw [elementarySewnFacetEquiv_class]
   rfl
@@ -226,5 +234,29 @@ theorem elementary_closed_eval_model (R : Type*) [CommRing R] (s c : Bool) (G : 
   · exact elementarySewnGenus_zero s c G h b false
   · exact elementarySewnGenus_zero s c G h b true
   · exact elementarySewnDots_eq s c G h b
+
+/-- There are finitely many elementary closing basis assignments
+(BHPW l.728–747). -/
+local instance saddleModelBlueIndexFintype (G : WebPrefoam web) :
+    Fintype (WebCutBoundary.ofPrefoam G).external.BlueIndex :=
+  WebCutBoundary.instFintypeBlueIndex _
+
+/-- Every arbitrary closing prefoam evaluates as a finite sum of the
+explicit closed models. Its original genera, dots and internal binding
+signs remain in the independently computed coefficients. The only
+remaining local saddle comparison is the finite model evaluation
+identity (BHPW (2.10), l.514–523, 728–747, 774). -/
+theorem foam_eval_sum_model (R : Type*) [CommRing R] (s c : Bool) (G : WebPrefoam web)
+    (h : (foam false c).BlueCornersCompatible G) :
+    ((foam s c).closedWebComposite G
+      (fun v j => (foam_blueCornersCompatible s false c v j).trans (h v j))).eval R =
+      ∑ b : (WebCutBoundary.ofPrefoam G).external.BlueIndex,
+        WebPrefoam.boundaryState R G b *
+          (closureModel s (closingSaddle G) c (closingDecoration c G h b)).eval R := by
+  refine (foam_eval_sum_elementary R s c G
+    (fun v j => (foam_blueCornersCompatible s false c v j).trans (h v j))).trans ?_
+  refine Finset.sum_congr rfl (fun b _ => ?_)
+  exact congrArg (WebPrefoam.boundaryState R G b * ·)
+    (elementary_closed_eval_model R s c G h b)
 
 end ExoticS4.Gl2.Blanchet.SignedSaddle

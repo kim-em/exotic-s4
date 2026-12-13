@@ -16,22 +16,40 @@ by their proved boundary cycles, rather than by assumed components.
 namespace ExoticS4.Gl2.Blanchet.SignedSaddle
 
 /-- Use the finite cut boundary of the constructed prefoam (BHPW l.458–487). -/
-local instance (s c red : Bool) :
+local instance saddleFacetBoundaryFintype (s c red : Bool) :
     Fintype (((foam s c).corners red).Boundary (foam s c).BindingCircle) :=
   ((foam s c).corners red).instFintypeBoundaryOfFinite _
 
 /-- Finite segment and unsewn-circle sets for actual sewing
 (BHPW l.458–487, 597–613). -/
-local instance (s c red : Bool) : Fintype ((foam s c).intervals.Segment red) :=
+local instance saddleFacetSegmentFintype (s c red : Bool) : Fintype ((foam s c).intervals.Segment
+  red) :=
   Fintype.ofFinite _
-local instance (s c red : Bool) : Fintype ((foam s c).UnsewnCircle (.refl web) red) :=
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetUnsewnFintype (s c red : Bool) : Fintype ((foam s c).UnsewnCircle (.refl
+  web) red) :=
   Fintype.ofFinite _
-local instance (red : Bool) : Fintype (web.CircleOf red) := Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetCircleFintype (red : Bool) : Fintype (web.CircleOf red) :=
+  Fintype.ofFinite _
 
-local instance (red : Bool) : Fintype (FacetSide red) :=
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetSideFintype (red : Bool) : Fintype (FacetSide red) :=
   match red with
   | false => inferInstanceAs (Fintype (Fin 2))
   | true => inferInstanceAs (Fintype Unit)
+
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetReverseUnsewnFintype (s c red : Bool) :
+    Fintype ((foam s c).reverse.UnsewnCircle (.refl web.reverse) red) := Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetReverseCircleFintype (red : Bool) : Fintype (web.reverse.CircleOf red) :=
+  Fintype.ofFinite _
+
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance saddleFacetReverseBoundaryFintype (s c red : Bool) :
+    Fintype (((foam s c).reverse.corners red).Boundary (foam s c).reverse.BindingCircle) :=
+  ((foam s c).reverse.corners red).instFintypeBoundaryOfFinite _
 
 /-- The disk indices of each color, with the red saddle joining two
 disks into one (BHPW (2.10), l.514–523). -/
@@ -46,6 +64,11 @@ def diskFacetEquiv (saddle centralPositive red : Bool) :
   | false => (boundaryEquiv saddle centralPositive false).trans
       (blueCircleEquiv saddle centralPositive)
   | true => (boundaryEquiv saddle centralPositive true).trans (redCircleEquiv saddle)
+
+/-- Reflection preserves the actual disk components, while reversing
+their boundary traversal (BHPW l.514–523, 621–627). -/
+def reversedDiskFacetEquiv (s c red : Bool) :
+    ((foam s c).reverse.surface red).Component ≃ DiskIndex s red := diskFacetEquiv s c red
 
 /-- The disk incident to a specified regular edge (BHPW l.514–523). -/
 def edgeDisk (saddle red : Bool) (e : {e : web.Edge // web.redEdge e = red}) :
@@ -72,10 +95,10 @@ abbrev DiskComponent (s t red : Bool) :=
 original disks gives a bijection of the actual sewn facets
 (BHPW l.458–487, 514–523, 597–613). -/
 def sewnDiskEquiv (s t centralPositive red : Bool) :
-    PartialComposition.Facet (foam s centralPositive) (foam t centralPositive)
-      (.refl web) (.refl web) red ≃ DiskComponent s t red :=
+    PartialComposition.Facet (foam s centralPositive) (foam t centralPositive).reverse
+      (.refl web) (.refl web.reverse) red ≃ DiskComponent s t red :=
   FacetGraph.relabel (diskFacetEquiv s centralPositive red)
-    (diskFacetEquiv t centralPositive red) (Equiv.sumEmpty _ _)
+    (reversedDiskFacetEquiv t centralPositive red) (Equiv.sumEmpty _ _)
     (by
       rintro (e | c)
       · exact diskFacetEquiv_regular s centralPositive red e
@@ -175,27 +198,32 @@ def diskComponentEquiv (s t red : Bool) : DiskComponent s t red ≃ SewnIndex s 
 /-- All actual sewn facets of the elementary saddle closures, with no
 assumed component count (BHPW (2.10), l.514–523). -/
 def sewnFacetEquiv (s t centralPositive red : Bool) :
-    PartialComposition.Facet (foam s centralPositive) (foam t centralPositive)
-      (.refl web) (.refl web) red ≃ SewnIndex s t red :=
+    PartialComposition.Facet (foam s centralPositive) (foam t centralPositive).reverse
+      (.refl web) (.refl web.reverse) red ≃ SewnIndex s t red :=
   (sewnDiskEquiv s t centralPositive red).trans (diskComponentEquiv s t red)
 
 /-- Enumerating the sewn facets retains every original disk class
 (BHPW l.458–487, 514–523). -/
 @[simp] theorem sewnFacetEquiv_class (s t c red : Bool)
-    (v : ((foam s c).surface red).Component ⊕ ((foam t c).surface red).Component) :
+    (v : ((foam s c).surface red).Component ⊕ ((foam t c).reverse.surface red).Component) :
     sewnFacetEquiv s t c red
-      (PartialComposition.facetClass (foam s c) (foam t c) (.refl web) (.refl web) red v) =
+      (PartialComposition.facetClass (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+        red v) =
       sewnLabel s t red
-        ((Equiv.sumCongr (diskFacetEquiv s c red) (diskFacetEquiv t c red)) v) := rfl
+        ((Equiv.sumCongr (diskFacetEquiv s c red) (reversedDiskFacetEquiv t c red)) v) := rfl
 
 /-- The original disks on each actual sewn facet are exactly the fiber
 of its computed component label (BHPW l.458–487, 597–613). -/
 def originalDiskFiberEquiv (s t c red : Bool)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) red) :
-    {v // PartialComposition.facetClass (foam s c) (foam t c) (.refl web) (.refl web) red v = K} ≃
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red)
+      :
+    {v // PartialComposition.facetClass (foam s c) (foam t c).reverse (.refl web) (.refl
+      web.reverse) red v = K} ≃
       {v // sewnLabel s t red v = sewnFacetEquiv s t c red K} :=
-  Equiv.subtypeEquiv (Equiv.sumCongr (diskFacetEquiv s c red) (diskFacetEquiv t c red))
-    (fun v => by rw [← sewnFacetEquiv_class, (sewnFacetEquiv s t c red).injective.eq_iff])
+  Equiv.subtypeEquiv (Equiv.sumCongr (diskFacetEquiv s c red) (reversedDiskFacetEquiv t c red))
+    (fun v => ((sewnFacetEquiv s t c red).injective.eq_iff).symm.trans
+      (Iff.of_eq (congrArg (fun z => z = sewnFacetEquiv s t c red K)
+        (sewnFacetEquiv_class s t c red v))))
 
 /-- The disk count on a sewn facet uses the explicit finite incidence
 model, rather than the noncomputable component quotient
@@ -205,7 +233,8 @@ def originalDiskCount (s t red : Bool) (k : SewnIndex s t red) : ℕ :=
 
 /-- Sewing intervals of either color have the finite enumerations of
 the saddle web (BHPW l.514–523). -/
-local instance (red : Bool) : Fintype {e : web.Edge // web.redEdge e = red} :=
+local instance saddleFacetEdgeFintype (red : Bool) : Fintype {e : web.Edge // web.redEdge e = red}
+  :=
   match red with
   | false => inferInstanceAs (Fintype web.BlueEdge)
   | true => inferInstanceAs (Fintype web.RedEdge)
@@ -220,7 +249,8 @@ def sewingIntervalCount (s t red : Bool) (k : SewnIndex s t red) : ℕ :=
 bijection (BHPW l.458–487, 514–523, 597–613). -/
 theorem sewnFacetEquiv_edge (s t c red : Bool) (e : {e : web.Edge // web.redEdge e = red}) :
     sewnFacetEquiv s t c red
-      (PartialComposition.facetClass (foam s c) (foam t c) (.refl web) (.refl web) red
+      (PartialComposition.facetClass (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+        red
         (.inl ((foam s c).regularFacet red (.inl e)))) =
       sewnLabel s t red (.inl (edgeDisk s red e)) := by
   rw [sewnFacetEquiv_class]
@@ -254,8 +284,10 @@ theorem sewingIntervalCount_le_originalDiskCount (s t red : Bool) (k : SewnIndex
 minus its actual regular sewing intervals. No genus is assigned by
 hand (BHPW (2.18), l.597–613). -/
 theorem sewnEulerChar_eq (s t c red : Bool)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) red) :
-    PartialComposition.eulerChar (foam s c) (foam t c) (.refl web) (.refl web) red K =
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red)
+      :
+    PartialComposition.eulerChar (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red K
+      =
       (originalDiskCount s t red (sewnFacetEquiv s t c red K) : ℤ) -
         sewingIntervalCount s t red (sewnFacetEquiv s t c red K) := by
   classical
@@ -268,10 +300,14 @@ theorem sewnEulerChar_eq (s t c red : Bool)
     ((sewnFacetEquiv s t c red).injective.eq_iff).symm.trans
       (Iff.of_eq (congrArg (fun v => v = sewnFacetEquiv s t c red K)
         (sewnFacetEquiv_edge s t c red e)))))
+  have heR (a : ((foam t c).surface red).Component) :
+      ((foam t c).reverse.partialCutSurface (.refl web.reverse) red).toNilPreFoam.eulerChar a = 1 :=
+    (((foam t c).reverse.surface red).reindexBoundary_eulerChar _ a).trans
+      (((foam t c).reverse_surface_eulerChar red a).trans (ThetaPrefoam.diskFacets_eulerChar a))
   have he' : Sum.elim
       ((foam s c).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar
-      ((foam t c).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar =
-        fun _ => (1 : ℤ) := funext (Sum.rec (he s) (he t))
+      ((foam t c).reverse.partialCutSurface (.refl web.reverse) red).toNilPreFoam.eulerChar =
+        fun _ => (1 : ℤ) := funext (Sum.rec (he s) heR)
   change PartialSewing.facetSum _ _ _ _ _ _ K -
     (PartialSewing.intervalCount _ _ _ _ K : ℤ) = _
   unfold PartialSewing.facetSum PartialSewing.intervalCount
@@ -300,15 +336,17 @@ theorem exists_sideDisk (s t c red : Bool) (k : SewnIndex s t red) :
 circle is constructed from an original binding side, without assuming
 a genus (BHPW l.458–487, 514–523, 597–613). -/
 theorem sewnBoundaryCount_pos (s t c red : Bool)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) red) :
-    0 < PartialComposition.boundaryCount (foam s c) (foam t c)
-      (.refl web) (.refl web) red K := by
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red)
+      :
+    0 < PartialComposition.boundaryCount (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) red K := by
   obtain ⟨z, hz⟩ := exists_sideDisk s t c red (sewnFacetEquiv s t c red K)
-  have ha : PartialComposition.boundary (foam s c) (foam t c)
-      (.refl web) (.refl web) red (.inr ⟦Sum.inl (Sum.inl z)⟧) = K := by
+  have ha : PartialComposition.boundary (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) red (.inr ⟦Sum.inl (Sum.inl z)⟧) = K := by
     apply (sewnFacetEquiv s t c red).injective
     change sewnFacetEquiv s t c red
-      (PartialComposition.facetClass (foam s c) (foam t c) (.refl web) (.refl web) red
+      (PartialComposition.facetClass (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+        red
         (.inl ((foam s c).segmentFacet red (.inl z)))) = _
     rw [sewnFacetEquiv_class]
     cases red <;> exact hz
@@ -319,34 +357,39 @@ This follows from its computed Euler characteristic and an actual
 remaining binding side, including the annular facets
 (BHPW (2.10), l.514–523, (2.18), l.597–613). -/
 theorem sewnGenus_zero (s t c red : Bool)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) red) :
-    (PartialComposition.surface (foam s c) (foam t c) (.refl web) (.refl web) red).genus K = 0 := by
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red)
+      :
+    (PartialComposition.surface (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+      red).genus K = 0 := by
   have hχ := sewnEulerChar_eq s t c red K
   have hl := sewingIntervalCount_le_originalDiskCount s t red (sewnFacetEquiv s t c red K)
   have hb := sewnBoundaryCount_pos s t c red K
-  have he := (PartialComposition.compose (foam s c) (foam t c)
-    (.refl web) (.refl web)).genus_euler red K
-  change PartialComposition.eulerChar (foam s c) (foam t c) (.refl web) (.refl web) red K =
-    2 - 2 * ((PartialComposition.surface (foam s c) (foam t c)
-      (.refl web) (.refl web) red).genus K : ℤ) -
-      PartialComposition.boundaryCount (foam s c) (foam t c) (.refl web) (.refl web) red K at he
+  have he := (PartialComposition.compose (foam s c) (foam t c).reverse
+    (.refl web) (.refl web.reverse)).genus_euler red K
+  change PartialComposition.eulerChar (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+    red K =
+    2 - 2 * ((PartialComposition.surface (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) red).genus K : ℤ) -
+      PartialComposition.boundaryCount (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse)
+        red K at he
   omega
 
 /-- The computed number of remaining circles on each sewn facet is
 exactly two minus its Euler characteristic; all genera have been
 proved zero (BHPW (2.10), l.514–523, 597–613). -/
 theorem sewnBoundaryCount_eq (s t c red : Bool)
-    (K : PartialComposition.Facet (foam s c) (foam t c) (.refl web) (.refl web) red) :
-    (PartialComposition.boundaryCount (foam s c) (foam t c)
-      (.refl web) (.refl web) red K : ℤ) =
+    (K : PartialComposition.Facet (foam s c) (foam t c).reverse (.refl web) (.refl web.reverse) red)
+      :
+    (PartialComposition.boundaryCount (foam s c) (foam t c).reverse
+      (.refl web) (.refl web.reverse) red K : ℤ) =
       2 - ((originalDiskCount s t red (sewnFacetEquiv s t c red K) : ℤ) -
         sewingIntervalCount s t red (sewnFacetEquiv s t c red K)) := by
-  have he := (PartialComposition.compose (foam s c) (foam t c)
-    (.refl web) (.refl web)).genus_euler red K
+  have he := (PartialComposition.compose (foam s c) (foam t c).reverse
+    (.refl web) (.refl web.reverse)).genus_euler red K
   have hg := sewnGenus_zero s t c red K
   have hχ := sewnEulerChar_eq s t c red K
-  change (PartialComposition.compose (foam s c) (foam t c)
-    (.refl web) (.refl web)).genus red K = 0 at hg
+  change (PartialComposition.compose (foam s c) (foam t c).reverse
+    (.refl web) (.refl web.reverse)).genus red K = 0 at hg
   rw [hg] at he
   omega
 

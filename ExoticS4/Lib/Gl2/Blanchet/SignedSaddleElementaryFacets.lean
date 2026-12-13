@@ -24,35 +24,60 @@ abbrev externalElementary (G : WebPrefoam web)
 
 /-- The original segments and unsewn circles of an elementary closure
 are finite (BHPW l.458–487). -/
-local instance (F : WebPrefoam web) (red : Bool) : Fintype (F.intervals.Segment red) :=
+local instance elementaryFacetSegmentFintype (F : WebPrefoam web) (red : Bool) : Fintype
+  (F.intervals.Segment red) :=
   Fintype.ofFinite _
-local instance (F : WebPrefoam web) (red : Bool) :
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetUnsewnFintype (F : WebPrefoam web) (red : Bool) :
     Fintype (F.UnsewnCircle (.refl web) red) := Fintype.ofFinite _
-local instance (red : Bool) : Fintype (web.CircleOf red) := Fintype.ofFinite _
-local instance (F : WebPrefoam web) (red : Bool) :
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetCircleFintype (red : Bool) : Fintype (web.CircleOf red) :=
+  Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetBoundaryFintype (F : WebPrefoam web) (red : Bool) :
     Fintype ((F.corners red).Boundary Empty) := (F.corners red).instFintypeBoundaryOfFinite _
 
-local instance (s c red : Bool) :
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetLocalBoundaryFintype (s c red : Bool) :
     Fintype (((foam s c).corners red).Boundary (foam s c).BindingCircle) :=
   ((foam s c).corners red).instFintypeBoundaryOfFinite _
-local instance (G : WebPrefoam web)
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetExternalSegmentFintype (G : WebPrefoam web)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
     Fintype ((externalElementary G b).intervals.Segment red) := Fintype.ofFinite _
-local instance (G : WebPrefoam web)
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetExternalUnsewnFintype (G : WebPrefoam web)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
     Fintype ((externalElementary G b).UnsewnCircle (.refl web) red) := Fintype.ofFinite _
 
-local instance (red : Bool) : Fintype {e : web.Edge // web.redEdge e = red} :=
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetEdgeFintype (red : Bool) : Fintype {e : web.Edge // web.redEdge e =
+  red} :=
   match red with
   | false => inferInstanceAs (Fintype web.BlueEdge)
   | true => inferInstanceAs (Fintype web.RedEdge)
+
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetReverseUnsewnFintype (G : WebPrefoam web)
+    (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
+    Fintype ((externalElementary G b).reverse.UnsewnCircle (.refl web.reverse) red) :=
+  Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetReverseCircleFintype (red : Bool) : Fintype (web.reverse.CircleOf red)
+  := Fintype.ofFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance elementaryFacetReverseBoundaryFintype (G : WebPrefoam web)
+    (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
+    Fintype (((externalElementary G b).reverse.corners red).Boundary
+      (externalElementary G b).reverse.BindingCircle) :=
+  ((externalElementary G b).reverse.corners red).instFintypeBoundaryOfFinite _
 
 /-- The disk enumeration with the actual elementary surface component
 as its domain (BHPW l.458–487, 514–523, 728–747). -/
 def externalDiskFacetEquiv (c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
-    ((externalElementary G b).surface red).Component ≃ DiskIndex (closingSaddle G) red :=
+    ((externalElementary G b).reverse.surface red).Component ≃ DiskIndex (closingSaddle G) red :=
   closingDiskFacetEquiv c G h red
 
 /-- The arbitrary closing disk enumeration retains every regular-edge
@@ -62,7 +87,8 @@ theorem closingDiskFacetEquiv_regular (c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
     (e : {e : web.Edge // web.redEdge e = red}) :
-    externalDiskFacetEquiv c G h b red ((externalElementary G b).regularFacet red (.inl e)) =
+    externalDiskFacetEquiv c G h b red ((externalElementary G b).reverse.regularFacet red (.inl e))
+      =
       edgeDisk (closingSaddle G) red e := by
   cases red <;> rfl
 
@@ -72,7 +98,8 @@ the interval type of the original prefoam (BHPW l.514–523, 728–747). -/
 def elementarySewnFacetEquiv (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool) :
-    PartialComposition.Facet (foam s c) (externalElementary G b) (.refl web) (.refl web) red ≃
+    PartialComposition.Facet (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse) red ≃
       SewnIndex s (closingSaddle G) red :=
   (FacetGraph.relabel (diskFacetEquiv s c red) (externalDiskFacetEquiv c G h b red)
     (Equiv.sumEmpty _ _)
@@ -90,10 +117,11 @@ finite facet comparison (BHPW l.458–487, 514–523). -/
 theorem elementarySewnFacetEquiv_class (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
-    (v : ((foam s c).surface red).Component ⊕ ((externalElementary G b).surface red).Component) :
+    (v : ((foam s c).surface red).Component ⊕ ((externalElementary G b).reverse.surface
+      red).Component) :
     elementarySewnFacetEquiv s c G h b red
-      (PartialComposition.facetClass (foam s c) (externalElementary G b)
-        (.refl web) (.refl web) red v) =
+      (PartialComposition.facetClass (foam s c) (externalElementary G b).reverse
+        (.refl web) (.refl web.reverse) red v) =
       sewnLabel s (closingSaddle G) red
         ((Equiv.sumCongr (diskFacetEquiv s c red) (externalDiskFacetEquiv c G h b red)) v) := rfl
 
@@ -102,10 +130,10 @@ are precisely the corresponding finite fiber (BHPW l.514–523, 597–613). -/
 def elementaryOriginalDiskFiberEquiv (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
-    (K : PartialComposition.Facet (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red) :
-    {v // PartialComposition.facetClass (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red v = K} ≃
+    (K : PartialComposition.Facet (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red) :
+    {v // PartialComposition.facetClass (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red v = K} ≃
       {v // sewnLabel s (closingSaddle G) red v = elementarySewnFacetEquiv s c G h b red K} :=
   Equiv.subtypeEquiv (Equiv.sumCongr (diskFacetEquiv s c red) (externalDiskFacetEquiv c G h b red))
     (fun v => ((elementarySewnFacetEquiv s c G h b red).injective.eq_iff).symm.trans
@@ -119,8 +147,8 @@ theorem elementarySewnFacetEquiv_edge (s c : Bool) (G : WebPrefoam web)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
     (e : {e : web.Edge // web.redEdge e = red}) :
     elementarySewnFacetEquiv s c G h b red
-      (PartialComposition.facetClass (foam s c) (externalElementary G b)
-        (.refl web) (.refl web) red (.inl ((foam s c).regularFacet red (.inl e)))) =
+      (PartialComposition.facetClass (foam s c) (externalElementary G b).reverse
+        (.refl web) (.refl web.reverse) red (.inl ((foam s c).regularFacet red (.inl e)))) =
       sewnLabel s (closingSaddle G) red (.inl (edgeDisk s red e)) := by
   rw [elementarySewnFacetEquiv_class]
   change sewnLabel s (closingSaddle G) red (.inl (diskFacetEquiv s c red _)) = _
@@ -133,10 +161,10 @@ and the sewing intervals are counted on their actual components
 theorem elementarySewnEulerChar_eq (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
-    (K : PartialComposition.Facet (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red) :
-    PartialComposition.eulerChar (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red K =
+    (K : PartialComposition.Facet (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red) :
+    PartialComposition.eulerChar (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red K =
       (originalDiskCount s (closingSaddle G) red (elementarySewnFacetEquiv s c G h b red K) : ℤ) -
         sewingIntervalCount s (closingSaddle G) red (elementarySewnFacetEquiv s c G h b red K) := by
   classical
@@ -144,10 +172,12 @@ theorem elementarySewnEulerChar_eq (s c : Bool) (G : WebPrefoam web)
       ((foam s c).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar a = 1 :=
     (((foam s c).surface red).reindexBoundary_eulerChar _ a).trans
       (ThetaPrefoam.diskFacets_eulerChar a)
-  have heG (a : ((externalElementary G b).surface red).Component) :
-      ((externalElementary G b).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar a = 1 :=
-    (((externalElementary G b).surface red).reindexBoundary_eulerChar _ a).trans
-      (ThetaPrefoam.diskFacets_eulerChar a)
+  have heG (a : ((externalElementary G b).reverse.surface red).Component) :
+      ((externalElementary G b).reverse.partialCutSurface (.refl web.reverse)
+        red).toNilPreFoam.eulerChar a = 1 :=
+    (((externalElementary G b).reverse.surface red).reindexBoundary_eulerChar _ a).trans
+      (((externalElementary G b).reverse_surface_eulerChar red a).trans
+        (ThetaPrefoam.diskFacets_eulerChar a))
   have hv := Nat.card_congr (elementaryOriginalDiskFiberEquiv s c G h b red K)
   have hi := Nat.card_congr (Equiv.subtypeEquivRight (fun e =>
     ((elementarySewnFacetEquiv s c G h b red).injective.eq_iff).symm.trans
@@ -155,7 +185,8 @@ theorem elementarySewnEulerChar_eq (s c : Bool) (G : WebPrefoam web)
         (elementarySewnFacetEquiv_edge s c G h b red e)))))
   have he' : Sum.elim
       ((foam s c).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar
-      ((externalElementary G b).partialCutSurface (.refl web) red).toNilPreFoam.eulerChar =
+      ((externalElementary G b).reverse.partialCutSurface (.refl web.reverse)
+        red).toNilPreFoam.eulerChar =
         fun _ => (1 : ℤ) := funext (Sum.rec heF heG)
   change PartialSewing.facetSum _ _ _ _ _ _ K -
     (PartialSewing.intervalCount _ _ _ _ K : ℤ) = _
@@ -172,18 +203,18 @@ remaining binding side (BHPW l.458–487, 514–523, 597–613). -/
 theorem elementarySewnBoundaryCount_pos (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
-    (K : PartialComposition.Facet (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red) :
-    0 < PartialComposition.boundaryCount (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red K := by
+    (K : PartialComposition.Facet (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red) :
+    0 < PartialComposition.boundaryCount (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red K := by
   obtain ⟨z, hz⟩ := exists_sideDisk s (closingSaddle G) c red
     (elementarySewnFacetEquiv s c G h b red K)
-  have ha : PartialComposition.boundary (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red (.inr ⟦Sum.inl (Sum.inl z)⟧) = K := by
+  have ha : PartialComposition.boundary (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red (.inr ⟦Sum.inl (Sum.inl z)⟧) = K := by
     apply (elementarySewnFacetEquiv s c G h b red).injective
     change elementarySewnFacetEquiv s c G h b red
-      (PartialComposition.facetClass (foam s c) (externalElementary G b)
-        (.refl web) (.refl web) red (.inl ((foam s c).segmentFacet red (.inl z)))) = _
+      (PartialComposition.facetClass (foam s c) (externalElementary G b).reverse
+        (.refl web) (.refl web.reverse) red (.inl ((foam s c).segmentFacet red (.inl z)))) = _
     rw [elementarySewnFacetEquiv_class]
     cases red <;> exact hz
   exact Nat.card_pos_iff.mpr ⟨⟨⟨_, ha⟩⟩, inferInstance⟩
@@ -195,22 +226,22 @@ remain in its separately computed boundary-state coefficients
 theorem elementarySewnGenus_zero (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex) (red : Bool)
-    (K : PartialComposition.Facet (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red) :
-    (PartialComposition.surface (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red).genus K = 0 := by
+    (K : PartialComposition.Facet (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red) :
+    (PartialComposition.surface (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red).genus K = 0 := by
   have hχ := elementarySewnEulerChar_eq s c G h b red K
   have hl := sewingIntervalCount_le_originalDiskCount s (closingSaddle G) red
     (elementarySewnFacetEquiv s c G h b red K)
   have hb := elementarySewnBoundaryCount_pos s c G h b red K
-  have he := (PartialComposition.compose (foam s c) (externalElementary G b)
-    (.refl web) (.refl web)).genus_euler red K
-  change PartialComposition.eulerChar (foam s c) (externalElementary G b)
-    (.refl web) (.refl web) red K =
-    2 - 2 * ((PartialComposition.surface (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) red).genus K : ℤ) -
-      PartialComposition.boundaryCount (foam s c) (externalElementary G b)
-        (.refl web) (.refl web) red K at he
+  have he := (PartialComposition.compose (foam s c) (externalElementary G b).reverse
+    (.refl web) (.refl web.reverse)).genus_euler red K
+  change PartialComposition.eulerChar (foam s c) (externalElementary G b).reverse
+    (.refl web) (.refl web.reverse) red K =
+    2 - 2 * ((PartialComposition.surface (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) red).genus K : ℤ) -
+      PartialComposition.boundaryCount (foam s c) (externalElementary G b).reverse
+        (.refl web) (.refl web.reverse) red K at he
   omega
 
 /-- Transport the independently assigned closing disk basis labels;
@@ -225,14 +256,15 @@ on the actual sewn components (BHPW l.458–464, 514–523, 728–747). -/
 theorem elementarySewnDots_eq (s c : Bool) (G : WebPrefoam web)
     (h : (foam false c).BlueCornersCompatible G)
     (b : (WebCutBoundary.ofPrefoam G).external.BlueIndex)
-    (K : PartialComposition.Facet (foam s c) (externalElementary G b)
-      (.refl web) (.refl web) false) :
-    PartialComposition.dots (foam s c) (externalElementary G b) (.refl web) (.refl web) K =
+    (K : PartialComposition.Facet (foam s c) (externalElementary G b).reverse
+      (.refl web) (.refl web.reverse) false) :
+    PartialComposition.dots (foam s c) (externalElementary G b).reverse (.refl web) (.refl
+      web.reverse) K =
       sewnDotCount s (closingSaddle G) (closingDecoration c G h b)
         (elementarySewnFacetEquiv s c G h b false K) := by
   classical
-  change (∑ v : {v // PartialComposition.facetClass (foam s c) (externalElementary G b)
-    (.refl web) (.refl web) false v = K},
+  change (∑ v : {v // PartialComposition.facetClass (foam s c) (externalElementary G b).reverse
+    (.refl web) (.refl web.reverse) false v = K},
       Sum.elim (fun _ => 0) (fun a => (b a).val) v.val) = _
   refine Fintype.sum_equiv (elementaryOriginalDiskFiberEquiv s c G h b false K) _ _ ?_
   rintro ⟨v | v, _⟩

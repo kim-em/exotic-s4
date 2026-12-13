@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Blanchet.FacetGraph
+public import ExoticS4.Lib.Gl2.Blanchet.WebPrefoamReverse
 
 /-!
 # Relabeling the facets in a sewing graph
@@ -85,3 +86,23 @@ theorem sum_relabelVertex [Fintype A] [Fintype B] [Fintype A'] [Fintype B']
   rintro ⟨x | x, _⟩ <;> rfl
 
 end ExoticS4.Gl2.Blanchet.FacetGraph
+
+namespace ExoticS4.Gl2.Blanchet.WebPrefoam
+
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance relabelingBoundaryFintype {W : BicoloredWeb} (F : WebPrefoam W) (red : Bool) :
+    Fintype ((F.corners red).Boundary F.BindingCircle) :=
+  (F.corners red).instFintypeBoundaryOfFinite _
+/-- Use the actual finite boundary indices (BHPW l.458–487, 728–747). -/
+local instance relabelingReverseBoundaryFintype {W : BicoloredWeb} (F : WebPrefoam W) (red : Bool) :
+    Fintype ((F.reverse.corners red).Boundary F.reverse.BindingCircle) :=
+  (F.reverse.corners red).instFintypeBoundaryOfFinite _
+
+/-- Reflection retains the Euler characteristic of each original cut
+facet (BHPW l.621–627, 728–747). -/
+theorem reverse_surface_eulerChar {W : BicoloredWeb} (F : WebPrefoam W) (red : Bool)
+    (K : (F.surface red).Component) :
+    (F.reverse.surface red).toNilPreFoam.eulerChar K = (F.surface red).toNilPreFoam.eulerChar K :=
+  (F.surface red).reindexBoundary_eulerChar _ K
+
+end ExoticS4.Gl2.Blanchet.WebPrefoam
