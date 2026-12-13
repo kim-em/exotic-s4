@@ -26,7 +26,9 @@ namespace WebPrefoam
 
 variable {W V : BicoloredWeb} (F : WebPrefoam V) (ι : W.Embedding V)
 
+/-- The ordered binding sides form a finite type (BHPW Figure 1, l.478–487). -/
 local instance partialFacetSideFintype (red : Bool) : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- The original cut-boundary segments form a finite type (BHPW l.458–487). -/
 local instance partialOriginalSegmentFintype (red : Bool)
     : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
 
@@ -37,6 +39,7 @@ abbrev UnsewnCircle (red : Bool) :=
   (F.BindingCircle × FacetSide red) ⊕
     {c : V.CircleOf red // c ∉ Set.range (ι.circleOf red)}
 
+/-- The retained original circles form a finite type (BHPW l.458–487). -/
 local instance partialUnsewnCircleFintype (red : Bool)
     : Fintype (F.UnsewnCircle ι red) := Fintype.ofFinite _
 
@@ -88,14 +91,18 @@ namespace PartialComposition
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
   (ι : W.Embedding V) (κ : W.Embedding U)
 
+/-- The first prefoam has finitely many boundary segments (BHPW l.458–487). -/
 local instance leftPartialSegmentFintype (F : WebPrefoam V) (red : Bool)
     : Fintype (F.intervals.Segment red) :=
   Fintype.ofFinite _
+/-- The second prefoam has finitely many boundary segments (BHPW l.458–487). -/
 local instance rightPartialSegmentFintype (G : WebPrefoam U) (red : Bool)
     : Fintype (G.intervals.Segment red) :=
   Fintype.ofFinite _
+/-- The first prefoam has finitely many unsewn circles (BHPW l.458–487). -/
 local instance leftPartialCircleFintype (red : Bool)
     : Fintype (F.UnsewnCircle ι red) := Fintype.ofFinite _
+/-- The second prefoam has finitely many unsewn circles (BHPW l.458–487). -/
 local instance rightPartialCircleFintype (red : Bool)
     : Fintype (G.UnsewnCircle κ red) := Fintype.ofFinite _
 

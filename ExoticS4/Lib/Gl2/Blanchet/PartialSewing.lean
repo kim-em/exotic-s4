@@ -75,6 +75,7 @@ theorem exchange_preserves {M : Type*} (l : X ⊕ Y → M)
 
 variable {p q}
 
+/-- A finite boundary permutation has finitely many circles (BHPW l.458–487). -/
 instance boundaryCyclesFintype {A : Type} [Finite A] (r : Equiv.Perm A)
     : Fintype (BoundaryCycles r) :=
   Fintype.ofFinite _
@@ -100,6 +101,7 @@ Unsewn boundary components do not identify facets
 (BHPW l.458–487, 597–627). -/
 abbrev Component := FacetGraph.Component (leftFacet i S) (rightFacet j T)
 
+/-- Partial sewing retains finitely many connected facets (BHPW l.458–487). -/
 instance componentFintype : Fintype (Component i j S T) := Fintype.ofFinite _
 
 /-- The image of each original facet, including facets disjoint from

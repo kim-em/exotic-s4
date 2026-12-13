@@ -19,8 +19,10 @@ namespace ExoticS4.Gl2.Blanchet.PartialComposition
 variable {W V U : BicoloredWeb.{0}} (F : WebPrefoam V) (G : WebPrefoam U)
   (ι : W.Embedding V) (κ : W.Embedding U)
 
+/-- Continued binding components form a finite type (BHPW l.458–487). -/
 local instance partialContinuedBindingFintype
     : Fintype (ContinuedBinding F G ι κ) := Fintype.ofFinite _
+/-- The two sets of original intervals are finite (BHPW l.458–487). -/
 local instance partialOriginalIntervalFintype
     : Fintype (F.intervals.Interval ⊕ G.intervals.Interval) := Fintype.ofFinite _
 

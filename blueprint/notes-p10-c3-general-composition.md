@@ -143,3 +143,17 @@ No new discrepancy is established in BHPW l.458–487, 597–627,
 BHPW l.774 remains unverified. The remaining genus and representation
 constructions above are formalization obligations, not new paper errors,
 so no new paper-issues row is added.
+
+## Validation
+
+After incorporating #2036 and #2040 from main, the full local
+`nice -n 10 lake build` passed (34,905 jobs).
+`python3 scripts/generate-lint-imports.py` was run immediately before
+that build and again before full local `nice -n 10 lake lint`, which
+passed for `ExoticS4.CILint`. `git diff --check` passed.
+The kernel dependency audit of the boundary-cycle and binding attachments,
+endpoint classification, binding partition, genus constructor and existence
+criterion, dot and Euler formulas, and whole-boundary definition comparisons
+reports only `propext`, `Classical.choice` and `Quot.sound`, with no `sorryAx`.
+Only shared prepared packages and cached dependency artifacts were used.
+No duplicate active paper-issue IDs were found after merging main.
