@@ -1,8 +1,7 @@
 /-
-Flagship pure-library assembly of dg transformation towers, dg bimodules, twisted and nilpotent
-cones, dg shifts, finite and infinite perfect hulls, split-generator Morita invariance, and
-end-to-end Route S Morita descent (Paper F §2.4 & §3 l.299–311, 1328–1340; nodes K.0, K.3,
-K.3d, K.3m).
+Library assembly of dg transformation towers, dg bimodules, twisted and nilpotent cones, dg
+shifts, finite and infinite perfect hulls, split-generator Morita invariance, and Route S Morita
+descent (Paper F §2.4 & §3 l.299–311, 1328–1340; nodes K.0, K.3, K.3d, K.3m).
 -/
 module
 
@@ -56,11 +55,11 @@ and twisted-cone interface:
    degree-`0` compatibility with `DGCoeff.cohomologyEquiv` and `DGLinCat.InHull`, rigidity-level
    unique `H^0` lifting and detection on split generators, and the bundled
    `SplitGeneratorsMoritaPackage` and `RigidSplitGeneratorsPackage`.
-5. **Section 5 — Master DG-Hull & Morita-Tower Unifying Assembly**: top-level bundled interfaces
+5. **Section 5 — Combined DG-Hull & Morita-Tower Assembly**: bundled interfaces
    `DGHullMoritaMaster` (over any commutative ring `k`) and `DGHullMoritaQuasiIsoMaster` (over a
-   field `K` or linear projective generators) delivering end-to-end Morita reduction, strict
-   natural transformation detection, bilinear tensor extension, cone/shift invariance, and
-   generator-checked bimodule quasi-isomorphism descent across all fifteen leaves.
+   field `K` or linear projective generators) giving Morita reduction, strict natural
+   transformation detection, bilinear tensor extension, cone/shift invariance, and
+   generator-checked bimodule quasi-isomorphism descent across fifteen modules.
 -/
 
 @[expose] public noncomputable section
@@ -2081,10 +2080,10 @@ theorem isLinear_full_tensor {C D : DGCat k} {I J : Type} {ι₁ : I → C.Obj} 
   d_eq_zero ij kl f := (isLinear_tensor h₁ h₂).d_eq_zero ij kl f
   mem_hPart ij kl f := (isLinear_tensor h₁ h₂).mem_hPart ij kl f
 
-/-! ### Flagship Master Package #1: `DGHullMoritaMaster` (general commutative ring `k`) -/
+/-! ### Combined Structure #1: `DGHullMoritaMaster` (general commutative ring `k`) -/
 
-/-- **Master Route S DG-Hull & Morita-Tower Assembly** (over any commutative ring `k`): unifies
-all fifteen strict dg-tower, cone, shift, hull, and split-generator leaves for a pair of dg
+/-- **Route S DG-Hull & Morita-Tower Summary** (over any commutative ring `k`): combines
+fifteen strict dg-tower, cone, shift, hull, and split-generator modules for a pair of dg
 functors `U V : C → C'` out of the perfect hull of linear generators `gen : I → C.Obj`. -/
 structure DGHullMoritaMaster (C C' : DGCat k) (I : Type) where
   /-- Perfect-hull Morita package for `C` (`DGHull`, `DGHullCone`, `DGHullShift`, `DGHullInf`,
@@ -2107,26 +2106,28 @@ theorem linearCmp (M : DGHullMoritaMaster C C' I) :
     LinearSourceComparisonPackage (M.U.restrict M.hullPkg.gen) (M.V.restrict M.hullPkg.gen) :=
   LinearSourceComparisonPackage.ofIsLinear M.generatorsLinear _ _
 
-/-- **End-to-end master Morita equivalence** in every degree `n : ℤ`: identifies the full
-perfect-hull dg transformation cohomology `(natDGCoeff U V).tower.Cohomology n` with the
-linear-source generator tower cohomology `(natCoeff hι (U.restrict gen) (V.restrict gen)).tower`. -/
+/-- **Morita equivalence** in every degree `n : ℤ`, given `M : DGHullMoritaMaster C C' I`:
+identifies the perfect-hull dg transformation cohomology `(natDGCoeff U V).tower.Cohomology n`
+with the linear-source generator tower cohomology
+`(natCoeff hι (U.restrict gen) (V.restrict gen)).tower`. -/
 def masterEquiv (M : DGHullMoritaMaster C C' I) (n : ℤ) :
     (natDGCoeff M.U M.V).tower.Cohomology n ≃ₗ[k]
       (natCoeff M.generatorsLinear (M.U.restrict M.hullPkg.gen)
         (M.V.restrict M.hullPkg.gen)).tower.Cohomology n :=
   (M.hullPkg.natEquiv M.U M.V n).trans (M.linearCmp.cohomologyEquiv n)
 
-/-- **End-to-end master `H^0` derived natural transformation equivalence**. -/
+/-- **`H^0` derived natural transformation equivalence**, given `M : DGHullMoritaMaster C C' I`. -/
 def masterH0Equiv (M : DGHullMoritaMaster C C' I) :
     (natDGCoeff M.U M.V).tower.H0 ≃ₗ[k]
       (natCoeff M.generatorsLinear (M.U.restrict M.hullPkg.gen)
         (M.V.restrict M.hullPkg.gen)).tower.H0 :=
   M.masterEquiv 0
 
-/-- **Master Theorem #1 (Strict natural transformation detection on linear generators)**:
-two strict degree-`0` natural transformations `η θ : StrictNatTrans U V` represent the same
-derived class in `(natDGCoeff U V).tower.H0` if and only if their restrictions to the linear
-generators represent the same class in `(natCoeff hι (U|_gen) (V|_gen)).tower.H0`. -/
+/-- **Strict natural transformation detection on linear generators**: given
+`M : DGHullMoritaMaster C C' I`, two strict degree-`0` natural transformations
+`η θ : StrictNatTrans U V` represent the same derived class in `(natDGCoeff U V).tower.H0` if and
+only if their restrictions to the linear generators represent the same class in
+`(natCoeff hι (U|_gen) (V|_gen)).tower.H0`. -/
 theorem master_strictNatTrans_detection (M : DGHullMoritaMaster C C' I)
     (η θ : StrictNatTrans M.U M.V) :
     StrictNatTrans.toTowerH0 η = StrictNatTrans.toTowerH0 θ ↔
@@ -2135,11 +2136,10 @@ theorem master_strictNatTrans_detection (M : DGHullMoritaMaster C C' I)
   (M.hullPkg.strictNatTrans_eq_iff_restrict η θ).trans
     (M.linearCmp.strictNatTrans_eq_iff (η.restrict M.hullPkg.gen) (θ.restrict M.hullPkg.gen))
 
-/-- **Master Theorem #2 (Subgenerator split-refinement coherence)**: if the linear generator
-subcategory `C.full gen` is further split-generated by a subfamily `κ : J → I` (Section 4), then
-the two-step reduction `C → C.full gen → C.full (gen ∘ κ)` via `masterEquiv` and
-`SplitGeneratorsMoritaPackage` commutes strictly with direct infinite-hull reduction `C → gen ∘ κ`
-followed by `natCohomologyEquiv`. -/
+/-- **Subgenerator split-refinement coherence**: given `M : DGHullMoritaMaster C C' I` and a
+subfamily `κ : J → I` split-generating `C.full gen` (`S`), the two-step reduction
+`C → C.full gen → C.full (gen ∘ κ)` via `masterEquiv` and `SplitGeneratorsMoritaPackage` commutes
+strictly with direct infinite-hull reduction `C → gen ∘ κ` followed by `natCohomologyEquiv`. -/
 theorem master_subgenerator_refinement {J : Type} (M : DGHullMoritaMaster C C' I)
     (κ : J → I) (S : ∀ i, Split (C.full M.hullPkg.gen).units κ i) (n : ℤ)
     (c : (natDGCoeff M.U M.V).tower.Cohomology n) :
@@ -2173,10 +2173,11 @@ theorem master_subgenerator_refinement {J : Type} (M : DGHullMoritaMaster C C' I
   exact congrArg (natCohomologyEquiv hκ (M.U.restrict (M.hullPkg.gen ∘ κ))
     (M.V.restrict (M.hullPkg.gen ∘ κ)) n) hcomp
 
-/-- **Master Theorem #3 (Twisted-cone and odd-shift coherence)**: for any cone `c` between
-generators (Section 2 `DGConeNilPackage`) and any odd retract `x` of a generator (Section 2
-`DGOddRetractPackage`), restricting from `C` to `Cone.obj c gen` followed by the cone Morita
-equivalence agrees strictly with `hullPkg.natEquiv`, and similarly for `Cone.obj x gen`. -/
+/-- **Twisted-cone and odd-shift coherence**: given `M : DGHullMoritaMaster C C' I`, a cone `H`
+between generators (Section 2 `DGConeNilPackage`), and an odd retract `R` of a generator
+(Section 2 `DGOddRetractPackage`), restricting from `C` to `Cone.obj c gen` followed by the cone
+Morita equivalence agrees strictly with `hullPkg.natEquiv`, and similarly for
+`Cone.obj x gen`. -/
 theorem master_cone_and_shift_coherence (M : DGHullMoritaMaster C C' I)
     {i₁ i₂ : I} {cObj xObj : C.Obj}
     (H : C.toDGLin.Cone C.units (M.hullPkg.gen i₁) (M.hullPkg.gen i₂) cObj)
@@ -2196,9 +2197,9 @@ theorem master_cone_and_shift_coherence (M : DGHullMoritaMaster C C' I)
   · exact congrFun ((natDGCoeff M.U M.V).restrictMap_comp_cohomology
       (Cone.obj xObj M.hullPkg.gen) some n) z
 
-/-- **Master Theorem #4 (Rigidity-level negative vanishing and unique `H^0` classification)**:
-when the linear generator coefficient `natCoeff hι (U|_gen) (V|_gen)` satisfies `NegExact` and
-generator Homs are projective over `k`:
+/-- **Rigidity-level negative vanishing and unique `H^0` classification**: given
+`M : DGHullMoritaMaster C C' I`, `hneg` (`NegExact` on the linear generator coefficient), and
+projectivity of generator Homs over `k`:
 1. `(natDGCoeff U V).tower.Cohomology n` vanishes for all `n < 0`;
 2. every generator-natural degree-`0` family on `gen` lifts to a UNIQUE class in
    `(natDGCoeff U V).tower.H0`;
@@ -2237,10 +2238,9 @@ theorem master_rigid_H0_classification (M : DGHullMoritaMaster C C' I)
     change N.tower.classOf φ = 0 ↔ _
     exact R.classOf_eq_zero_iff_generators φ
 
-/-- **Master Theorem #5 (Bilinear perfect-hull master constructor)**: given two perfect-hull
-packages with linear generators on `C₁` and `C₂`, any bilinear dg functors
-`U₂ V₂ : C₁.tensor C₂ → C'` inherit a complete `DGHullMoritaMaster` on `C₁.tensor C₂` indexed by
-`I₁ × I₂`. -/
+/-- **Bilinear perfect-hull constructor**: given two perfect-hull packages `H₁, H₂` with linear
+generators on `C₁` and `C₂`, any bilinear dg functors `U₂ V₂ : C₁.tensor C₂ → C'` inherit a
+`DGHullMoritaMaster` on `C₁.tensor C₂` indexed by `I₁ × I₂`. -/
 def masterBilinear {C₁ C₂ : DGCat k} {I₁ I₂ : Type}
     (H₁ : DGHullMoritaPackage C₁ I₁) (H₂ : DGHullMoritaPackage C₂ I₂)
     (h₁ : (C₁.full H₁.gen).IsLinear) (h₂ : (C₂.full H₂.gen).IsLinear)
@@ -2253,11 +2253,11 @@ def masterBilinear {C₁ C₂ : DGCat k} {I₁ I₂ : Type}
 
 end DGHullMoritaMaster
 
-/-! ### Flagship Master Package #2: `DGHullMoritaQuasiIsoMaster` -/
+/-! ### Combined Structure #2: `DGHullMoritaQuasiIsoMaster` -/
 
-/-- **Master Generator-Checked Bimodule Quasi-Isomorphism & Morita-Descent Assembly**:
-packages a perfect hull `hullPkg : DGHullMoritaPackage C I` together with a strict dg bimodule
-morphism `Φ : Bimodule.Hom P Q` whose components on generator pairs are quasi-isomorphisms. -/
+/-- **Generator-Checked Bimodule Quasi-Isomorphism & Morita-Descent Summary**: packages a
+perfect hull `hullPkg : DGHullMoritaPackage C I` together with a strict dg bimodule morphism
+`Φ : Bimodule.Hom P Q` whose components on generator pairs are quasi-isomorphisms. -/
 structure DGHullMoritaQuasiIsoMaster {C : DGCat k} {I : Type}
     (P Q : Bimodule C C) where
   /-- Perfect-hull Morita package for `C`. -/
@@ -2271,9 +2271,9 @@ namespace DGHullMoritaQuasiIsoMaster
 
 variable {C : DGCat k} {I : Type} {P Q : Bimodule C C}
 
-/-- **Master Theorem #6 (End-to-end field Morita descent, regrading, diagonal, and twisted-cone
-coherence)**: over a field `K`, a generator-checked strict bimodule quasi-isomorphism
-`Ω : DGHullMoritaQuasiIsoMaster P Q` simultaneously yields:
+/-- **Field Morita descent, regrading, diagonal, and twisted-cone coherence**: over a field `K`,
+given a generator-checked strict bimodule quasi-isomorphism `Ω : DGHullMoritaQuasiIsoMaster P Q`,
+yields:
 1. a full-hull `DGBimoduleQuasiIsoPackage P Q` (isomorphism on `Tower.Cohomology n` for all `n`);
 2. strict commutation with perfect-hull restriction `hullPkg.bimoduleEquiv`;
 3. strict compatibility with `Bimodule.Hom.diagonalToTowerH0`;
@@ -2313,10 +2313,10 @@ theorem master_field_morita_descent {K : Type} [Field K] {C : DGCat K} {I : Type
   · exact Pcone.natural_of_hom Qcone Ω.hom.toDGCoeffHom n x
   · exact Pcone.nilpotencyBound s le_rfl
 
-/-- **Master Theorem #7 (Ring-level linear-projective Morita descent)**: over any commutative ring
-`k`, if `(C.full gen).IsLinear` with projective generator Homs, then a generator-checked
-`DGHullMoritaQuasiIsoMaster P Q` upgrades to a full-hull `DGBimoduleQuasiIsoPackage P Q`
-commuting with restriction to `gen`, `diagonalToTowerH0`, and objectwise regrading. -/
+/-- **Ring-level linear-projective Morita descent**: over a commutative ring `k`, given
+`Ω : DGHullMoritaQuasiIsoMaster P Q`, `hι : (C.full gen).IsLinear`, and projective generator
+Homs, upgrades `Ω` to a full-hull `DGBimoduleQuasiIsoPackage P Q` commuting with restriction to
+`gen`, `diagonalToTowerH0`, and objectwise regrading. -/
 theorem master_linear_morita_descent (Ω : DGHullMoritaQuasiIsoMaster (C := C) (I := I) P Q)
     (hι : (C.full Ω.hullPkg.gen).IsLinear)
     [∀ i j : I, Module.Projective k (C.Hom (Ω.hullPkg.gen i) (Ω.hullPkg.gen j)).V]

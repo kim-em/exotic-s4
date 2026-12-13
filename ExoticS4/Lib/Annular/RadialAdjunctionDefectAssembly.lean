@@ -49,10 +49,12 @@ Paper X (lines 4330–4470, 4641–4794, 4915–4926, 5026–5053) and Paper F (
    vanishing (including branch elimination and scalar uniqueness), proves left-injectivity,
    determinant, trace, even powers, and the converse lower-to-upper root law for `affineWeyl`,
    establishes the Iwahori subgroup structure on `W.Flag A`, proves that `R.reflection` is
-   unconditionally an involutive natural group automorphism of `W.Flag`, and derives explicit
-   order-two and order-three fiber evaluations separating the upper jet from its reflection.
-5. **Master Unifying Assembly Theorems**:
-   Combines all four packages into unified end-to-end coherence and detection certificates.
+   an involutive natural group automorphism of `W.Flag` given `R : RadialWireComparison W`, and
+   derives explicit order-two and order-three fiber evaluations separating the upper jet from its
+   reflection.
+5. **Combined Assembly Theorems**:
+   Combines all four packages given the corresponding input structures (`RadialBoundaryGeometry`,
+   `RadialWireComparison`, and flag-cone test data).
 -/
 
 @[expose] public noncomputable section
@@ -2048,9 +2050,9 @@ private theorem nu_app_injective (W : HeartReconstruction H) (A : CommAlgCat k) 
   change (W.nu.inv.app A) ((W.nu.hom.app A) y) = y at hy
   rw [← hx, ← hy, h]
 
-/-- Unconditional involutivity of `R.reflection A`: the pole-cleared intertwining equation
-forces `R.reflection A (R.reflection A x) = x` for every coefficient algebra `A` and flag point
-`x`. -/
+/-- Involutivity of `R.reflection A` given `R : RadialWireComparison W`: the pole-cleared
+intertwining equation forces `R.reflection A (R.reflection A x) = x` for every coefficient algebra
+`A` and flag point `x`. -/
 theorem reflection_involutive {W : HeartReconstruction H} (R : RadialWireComparison W)
     (A : CommAlgCat k) (x : W.Flag A) :
     R.reflection A (R.reflection A x) = x := by
@@ -2342,9 +2344,12 @@ theorem radialAdjunctionDefect_master_coherence
       M.movingWire.reflectedNontrivialAndDistinct.1,
       M.movingWire.reflectedNontrivialAndDistinct.2⟩⟩
 
-/-- End-to-End Flag-Cone & Defect Detection Bridge: combines a simultaneous untwisted/twisted
-reduced foam flag-cone test with the annular defect boundary package (from finite rational tests)
-and the moving-wire Iwahori reflection comparison. -/
+/-- Combined flag-cone, defect-boundary, and moving-wire comparison theorem: given a distinguished
+triangle `T`, triangulated functors `push` and `twist` with birth/quotient comparison isomorphisms
+(`birthChart`, `quotChart`), `G : RadialBoundaryGeometry D` with finite-module unit-comparison
+surjectivity/injectivity (`surj`, `inj`), and `RW : RadialWireComparison W`, deduces the cone
+identifications, `D.CofiberBound`, nontriviality of `H²(D.defect)`, and the wire-jet reflection
+evaluation. -/
 theorem radialAdjunctionDefect_end_to_end_detection
     {k R B : Type} [Field k] [CharZero k] [CommRing R] [Algebra k R] [Invertible (2 : R)]
     {P : Pigments R}

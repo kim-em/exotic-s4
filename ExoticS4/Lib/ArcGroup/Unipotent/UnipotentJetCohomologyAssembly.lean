@@ -1208,7 +1208,9 @@ theorem pgl2ArcIso_hom (B : KernelTrivialityNilpotenceBridge K)
   unfold pgl2ArcIso pgl2ArcIsoOfConstantTorus isoOfKernelUnipotentTrivialAction
   exact isoOfKernelAugmentationEqBot_hom _ _
 
-/-- End-to-end isomorphism `PGL2Arc K ≅ P` from projective matrix jet coverage. -/
+/-- Conditional isomorphism `PGL2Arc K ≅ P`, given `B : KernelTrivialityNilpotenceBridge K`,
+projective matrix jet surjectivity (`hpoints`, `hjets`), `H¹(P, K) = 0` (`hP1`), trivial
+constant-torus action on kernel primitives (`htorus`), and kernel unipotence (`hunip`). -/
 def pgl2ArcIsoOfProjectiveJets (B : KernelTrivialityNilpotenceBridge K)
     {P : _root_.CommHopfAlgCat.{0} K} {Γ : Type*}
     (f : _root_.CommHopfAlgCat.of K (PGL2Arc K) ⟶ P)
@@ -1227,8 +1229,9 @@ def pgl2ArcIsoOfProjectiveJets (B : KernelTrivialityNilpotenceBridge K)
   B.pgl2ArcIso f (faithfullyFlat_of_projective_matrix_jets f points matrices hpoints hjets)
     hP1 htorus hunip
 
-/-- End-to-end isomorphism `PGL2Arc K ≅ P` from entrywise constant-determinant jet surjectivity,
-plugging directly into `ν : Spec P → L⁺PGL₂`. -/
+/-- Conditional isomorphism `PGL2Arc K ≅ P`, given `B : KernelTrivialityNilpotenceBridge K`,
+entrywise constant-determinant jet surjectivity (`hquot`, `htrunc`), `H¹(P, K) = 0` (`hP1`),
+trivial constant-torus action on kernel primitives (`htorus`), and kernel unipotence (`hunip`). -/
 def pgl2ArcIsoOfConstDet (B : KernelTrivialityNilpotenceBridge K)
     {P : _root_.CommHopfAlgCat.{0} K} {Γ : Type*}
     (f : _root_.CommHopfAlgCat.of K (PGL2Arc K) ⟶ P)
