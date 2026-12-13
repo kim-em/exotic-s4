@@ -132,7 +132,7 @@ def PlacedBarPantsMarking.Independent {m : DetectionManifold} {i : Fin 3}
     ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
 
 /-- Narrow Heegaard marking on the placed bar; the two extra assertions are
-exactly those consumed by `NarrowMarking` (X l.1456–1468, 1510–1522). -/
+exactly those consumed by `NarrowMarking` (X l.1456–1468, 1505–1522). -/
 structure PlacedBarNarrowMarking (m : DetectionManifold) (i : Fin 3)
     (ρ : m.sphere.bars.H i →* Matrix.SpecialLinearGroup (Fin 2) k)
     extends PlacedBarPantsMarking m i where
@@ -140,7 +140,7 @@ structure PlacedBarNarrowMarking (m : DetectionManifold) (i : Fin 3)
   independent : toPlacedBarPantsMarking.Independent ρ
 
 /-- The knot-bar marking with the finite constituent generators at reserved vertices,
-as prescribed in X l.1510–1522. No generation assertion is supplied separately. -/
+as prescribed in X l.1505–1522. No generation assertion is supplied separately. -/
 structure PlacedKnotBarNarrowMarking (m : DetectionManifold) (i : Fin 2)
     (ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k)
     extends PlacedBarPantsMarking m i.castSucc where
@@ -150,7 +150,7 @@ structure PlacedKnotBarNarrowMarking (m : DetectionManifold) (i : Fin 2)
   independent : toPlacedBarPantsMarking.Independent ρ
 
 /-- The reserved constituent values prove generation in the placed group
-(X l.1510–1522). Every field is passed to the resulting narrow marking. -/
+(X l.1505–1522). Every field is passed to the resulting narrow marking. -/
 def PlacedKnotBarNarrowMarking.toPlacedBarNarrowMarking {m : DetectionManifold} {i : Fin 2}
     {ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k}
     (M : PlacedKnotBarNarrowMarking m i ρ) : PlacedBarNarrowMarking m i.castSucc ρ where

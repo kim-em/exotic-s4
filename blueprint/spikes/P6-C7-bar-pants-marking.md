@@ -28,7 +28,7 @@ For bars 03 and 12, `Satellite.barGenerator` gives the two free-pair, three
 link and two companion generators in the actual presented bar group, and
 proves that they generate. The group comparison transports these families
 to the placed groups. The reduced knot-bar input now prescribes their values
-at reserved vertices, as in X 1510–1522. It supplies no separate `generates`
+at reserved vertices, as in X 1505–1522. It supplies no separate `generates`
 assertion: `generates_of_generatorVertex` proves it and the assembly consumes
 it. This is a specialization of the old arbitrary generating word family to
 the prescription used in the paper. Choosing the vertex positions, the rest
