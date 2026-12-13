@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.KnotBarPantsIndexing
+import ExoticS4.Paper.Manifold.KnotBarPantsOrientedIncidence
 import ExoticS4.Paper.Manifold.ModelPantsSmooth
 import ExoticS4.Paper.Manifold.ModelPantsEuler
 
@@ -25,13 +25,10 @@ theorem pants_injective {n : ℕ} (P : Face n) : Function.Injective (pants P) :=
   all_goals simp_all only [Sym2.eq_iff]
   all_goals aesop
 
-/-- The second incident face uses the positive cuff half (X 1490–1496).
-This convention fixes the transverse coordinate, and with it the leg direction. -/
-def cuffSide {n : ℕ} (P : Face n) (r : Fin 3) : Bool :=
-  decide (P = (incident (pants P r)).2)
-
 private theorem face_eq_of_cuffSide {n : ℕ} (P : Face n) (r : Fin 3) :
-    P = if cuffSide P r then (incident (pants P r)).2 else (incident (pants P r)).1 := by
+    P = if xor (edgeReversed (pants P r)) (cuffSide P r) then
+      (incident (pants P r)).2 else (incident (pants P r)).1 := by
+  rw [cuffSide_eq_xor, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor]
   have h := (mem_incident P (pants P r)).mp ⟨r, rfl⟩
   by_cases hP : P = (incident (pants P r)).2
   · change P = if decide (P = (incident (pants P r)).2) then _ else _
@@ -56,14 +53,14 @@ noncomputable def cuffSideEquiv (n : ℕ) : (Face n × Fin 3) ≃ (Edge n × Boo
       apply Prod.ext hf
       exact pants_injective q.1 (by simpa only [hf] using he)
     · rintro ⟨e, b⟩
-      let P := if b then (incident e).2 else (incident e).1
+      let P := if xor (edgeReversed e) b then (incident e).2 else (incident e).1
       have hP : P = (incident e).1 ∨ P = (incident e).2 := by
-        cases b <;> simp [P]
+        cases hf : edgeReversed e <;> cases b <;> simp [P, hf]
       obtain ⟨r, hr⟩ := (mem_incident P e).mpr hP
       refine ⟨(P, r), Prod.ext hr ?_⟩
-      change decide (P = (incident (pants P r)).2) = b
-      rw [hr]
-      cases b <;> simp [P, incident_distinct])
+      change cuffSide P r = b
+      rw [cuffSide_eq_xor, hr]
+      cases hf : edgeReversed e <;> cases b <;> simp [P, hf, incident_distinct])
 
 /-- Conventional finite indices for the actual cuff-side bijection
 (X 1489–1496). -/
