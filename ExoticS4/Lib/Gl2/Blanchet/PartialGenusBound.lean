@@ -279,6 +279,101 @@ instance graphComponentSubsingleton (K : Component i j S T) :
   ⟨fun a b => (class_eq_original i j S T (Classical.choice inferInstance) a).trans
     (class_eq_original i j S T (Classical.choice inferInstance) b).symm⟩
 
+open Classical in
+/-- Connectedness of the incidence graph bounds its vertices by its
+edges plus one. Both occurrences of a selected circle count as edges
+(BHPW l.458–487, 597–627, 728–740). -/
+theorem card_bound (K : Component i j S T) :
+    Nat.card (Original i j S T K) + Nat.card (BoundaryComponent i j S T K) ≤
+      TauCeti.orbitCount (rotation i j S T K) + Nat.card (Circle i j S T K) + 1 := by
+  let z : GraphComponent i j S T K :=
+    originalClass i j S T (Classical.choice inferInstance)
+  have hb := FacetGraph.card_vertex_le_card_circle_add_one
+    (originalEnd i j S T K) (boundaryEnd i j S T K) z
+  have hv : Nat.card (FacetGraph.Vertex (originalEnd i j S T K) (boundaryEnd i j S T K) z) =
+      Nat.card (Original i j S T K ⊕ BoundaryVertex i j S T K) :=
+    Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => Subsingleton.elim _ _))
+  have he : Nat.card (FacetGraph.Circle (originalEnd i j S T K) (boundaryEnd i j S T K) z) =
+      Nat.card (Edge i j S T K) :=
+    Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => Subsingleton.elim _ _))
+  rw [hv, he] at hb
+  simp only [Nat.card_sum, ← TauCeti.orbitCount_def] at hb
+  omega
+
+omit [Fintype E] in
+/-- The original cycle count is the cycle count of the rotation on
+this facet (BHPW l.458–487, 728–740). -/
+theorem oldCycleCount_eq (K : Component i j S T) :
+    oldCycleCount i j S T K = TauCeti.orbitCount (rotation i j S T K) :=
+  BoundaryCycles.card_fiber (oldNext (p := p) (q := q)) (segmentFacet i j S T)
+    (segmentFacet_oldNext i j S T) K
+
+open Classical in
+/-- Restriction of the sewn boundary permutation is rotation after
+interval exchange on the specified facet (BHPW l.458–487, 597–627). -/
+theorem restricted_next (K : Component i j S T) :
+    BoundaryCycles.onFiber (next p q i j) (segmentFacet i j S T)
+      (segmentFacet_next i j S T) K = rotation i j S T K * crossing i j S T K :=
+  (BoundaryCycles.onFiber_congr (next p q i j) (segmentFacet i j S T)
+    (segmentFacet_next i j S T)
+    (oldNext (p := p) (q := q) * IntervalExchange.exchange (i.sumMap j))
+    (fun a => (segmentFacet_oldNext i j S T _).trans
+      (IntervalExchange.preserves (i.sumMap j) (segmentFacet i j S T)
+        (segmentFacet_pair i j S T) a)) (next_eq_mul i j) K).trans
+    ((BoundaryCycles.onFiber_mul (oldNext (p := p) (q := q)) (segmentFacet i j S T)
+      (segmentFacet_oldNext i j S T) (IntervalExchange.exchange (i.sumMap j))
+      (IntervalExchange.preserves (i.sumMap j) (segmentFacet i j S T)
+        (segmentFacet_pair i j S T)) K).trans
+      (congrArg (fun r => rotation i j S T K * r)
+        (IntervalExchange.onFiber_exchange (i.sumMap j) (segmentFacet i j S T)
+          (segmentFacet_pair i j S T) K)))
+
+/-- The computed new cycles are exactly the cycles of rotation after
+crossing the selected intervals (BHPW l.458–487, 597–627). -/
+theorem newCycleCount_eq (K : Component i j S T) :
+    newCycleCount i j S T K = TauCeti.orbitCount (rotation i j S T K * crossing i j S T K) :=
+  (BoundaryCycles.card_fiber (next p q i j) (segmentFacet i j S T)
+    (segmentFacet_next i j S T) K).trans (congrArg TauCeti.orbitCount (restricted_next i j S T K))
+
 end Incidence
+
+open Classical in
+/-- The Euler characteristic plus the computed remaining boundary
+count is at most two on every actual facet of arbitrary partial
+sewing. All original genera and boundary circles are retained
+(BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
+theorem eulerChar_add_boundaryCount_le_two (K : Component i j S T) :
+    eulerChar i j S T K + boundaryCount i j S T K ≤ 2 := by
+  have hb := IntervalExchange.cycle_bound (Incidence.rotation i j S T K)
+    (IntervalExchange.fiberEmbedding (i.sumMap j) (segmentFacet i j S T)
+      (segmentFacet_pair i j S T) K)
+  have hg := Incidence.card_bound i j S T K
+  change (TauCeti.orbitCount (Incidence.rotation i j S T K) : ℤ) +
+    TauCeti.orbitCount (Incidence.rotation i j S T K * Incidence.crossing i j S T K) -
+      intervalCount i j S T K ≤ 2 * Nat.card (Incidence.BoundaryComponent i j S T K) at hb
+  change originalComponentCount i j S T K + Nat.card (Incidence.BoundaryComponent i j S T K) ≤
+    TauCeti.orbitCount (Incidence.rotation i j S T K) + circleCount i j S T K + 1 at hg
+  rw [← Incidence.oldCycleCount_eq i j S T K] at hb hg
+  rw [← Incidence.newCycleCount_eq i j S T K] at hb
+  rw [eulerChar_add_boundaryCount_eq]
+  omega
+
+/-- Both genus conditions hold for arbitrary partial-boundary sewing
+(BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
+theorem genusConditions : GenusConditions i j S T := fun K =>
+  ⟨eulerChar_add_boundaryCount_le_two i j S T K,
+    even_eulerChar_add_boundaryCount i j S T K⟩
+
+/-- Unconditional partial sewing of the original cut surfaces, with
+all computed remaining boundary circles and original genera retained
+(BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
+def sew : FacetSurface (Boundary (p := p) (q := q) i j (B := B) (D := D)) :=
+  surface i j S T (genusConditions i j S T)
+
+/-- Unconditional partial sewing realizes the exact componentwise
+Euler formula (BHPW (2.18), l.597–613; F l.1213–1219). -/
+theorem sew_eulerChar (K : Component i j S T) :
+    (sew i j S T).toNilPreFoam.eulerChar K = eulerChar i j S T K :=
+  surface_eulerChar i j S T (genusConditions i j S T) K
 
 end ExoticS4.Gl2.Blanchet.PartialSewing
