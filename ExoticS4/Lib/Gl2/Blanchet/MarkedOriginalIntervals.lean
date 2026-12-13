@@ -74,4 +74,3 @@ theorem originalInitial_endpoints (e : {e : W.Edge // W.redEdge e = red}) :
   terminal_path_unique _ _ _ _ (originalEdge_path F red circle n e (Fin.last _))
 
 end ExoticS4.Gl2.Blanchet.WebPrefoam.MarkedBoundary
-
