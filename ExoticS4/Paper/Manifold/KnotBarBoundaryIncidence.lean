@@ -159,4 +159,35 @@ def edgeLinkSideEquiv (n : ℕ) : (Face n × Fin 3) ≃ (Edge n × Bool) :=
         (by simpa only [hr] using (edgeLinkSide_face P r).symm)
       exact ⟨(P, r), Prod.ext hr hb⟩)
 
+/-- Change between the actual transverse-triangle order and the
+original incident-face order at an edge (X 1493–1496). This is constant
+along the whole edge annulus. -/
+def edgeLinkIncidentReversed {n : ℕ} (e : Edge n) : Bool :=
+  decide (edgeLinkFace e false = (incident e).2)
+
+/-- The two possible transverse triangles differ by exactly one
+incident-face reversal (X 1493–1496). -/
+theorem edgeLinkFace_incident_side {n : ℕ} (e : Edge n) (b : Bool) :
+    decide (edgeLinkFace e b = (incident e).2) = xor (edgeLinkIncidentReversed e) b := by
+  have h₀ := edgeLinkFace_incident e false
+  have h₁ := edgeLinkFace_incident e true
+  have hn := edgeLinkFace_ne e
+  have hi := incident_distinct e
+  cases b <;> grind [edgeLinkIncidentReversed]
+
+/-- The constant angular reversal that compares the actual annulus
+coordinate with the oriented incidence convention (X 1493–1496). -/
+def edgeLinkMeridianReversed {n : ℕ} (e : Edge n) : Bool :=
+  xor (edgeReversed e) (edgeLinkIncidentReversed e)
+
+/-- The signed leg convention and the actual transverse side differ
+by one fixed angular reversal per cuff (X 1493–1496). This is a finite
+incidence comparison, not a smooth positive-boundary assertion. -/
+theorem cuffSide_eq_edgeLinkSide {n : ℕ} (P : Face n) (r : Fin 3) :
+    cuffSide P r = xor (edgeLinkMeridianReversed (pants P r)) (edgeLinkSide P r) := by
+  rw [cuffSide_eq_xor, edgeLinkMeridianReversed, Bool.xor_assoc]
+  exact congrArg (xor (edgeReversed (pants P r)))
+    (by simpa only [← edgeLinkSide_face P r] using
+      edgeLinkFace_incident_side (pants P r) (edgeLinkSide P r))
+
 end ExoticS4.KnotBar.Pants
