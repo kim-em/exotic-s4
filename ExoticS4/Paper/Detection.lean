@@ -8,7 +8,7 @@ public import ExoticS4.Paper.DetectionCapLift
 public import ExoticS4.Paper.DetectionRationalFillings
 public import ExoticS4.Paper.GeometricDetectionModules
 public import ExoticS4.Paper.Manifold.EulerCharacteristic
-public import ExoticS4.Paper.Handles.CleavedPolygonAssembly
+public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
 public import ExoticS4.Lib.Gluing.BaseChange
@@ -23,6 +23,10 @@ sphere, the pin, the vacuum sewing, the polygon module and the page estimate.
 `DetectionInputs.toSetup` and `exists_detectionSetup_of_inputs` assemble them without
 admissions. `exists_detectionSetup` obtains C3 and then admits (by `sorry`) only the
 existence of these named inputs; constructing that joint witness remains open.
+
+The independent ordinary/first-jet trace comparison is stated in `DetectionComparison.lean`.
+The detection theorem uses the explicit matched scalar ring and the cap-insertion
+normalization, so that comparison is not an input to this assembly.
 
 From a `DetectionSetup` the theorems below are proved, not assumed: equality of images
 (node G.1), Theorem 1.2 (node G.2), Theorem 1.1(1) (node G.3a) and the headline (node G.3b).
@@ -167,8 +171,6 @@ structure DetectionSetup (G : DerivedGluingTheory k) extends DetectionGeometry G
   polygon : PolygonModule sewing
   annular_eq : polygon.annular = annular
   annularComparison_eq : (annular_eq ▸ polygon.annularTie) = annularComparison
-  /-- Scalar comparison on the ordinary and first-jet charts (X l.6090–6177). -/
-  traceLocalization : PolygonTraceLocalization polygon
   /-- The page estimate (C11). -/
   page : PageEstimate polygon
   /-- Pointed cap comparisons (X l.8160–8173). -/
@@ -182,8 +184,6 @@ structure DetectionConstruction (G : DerivedGluingTheory k) extends DetectionGeo
   sector : PolygonSectorData sewing
   /-- Horizontal cuts, page and polygon markings, and pointed cap comparisons. -/
   modules : SeamVolume.GeometricModules sector
-  /-- The independent ordinary and first-jet trace comparison. -/
-  traceLocalization : PolygonTraceLocalization modules.polygon
   /-- Page estimates prior to the vacuum-sign boundary. -/
   estimates : PageEstimateData modules.polygon
 
@@ -201,7 +201,6 @@ noncomputable def DetectionConstruction.toSetup {G : DerivedGluingTheory k}
   polygon := d.modules.polygon
   annular_eq := rfl
   annularComparison_eq := rfl
-  traceLocalization := d.traceLocalization
   page := d.modules.page d.estimates
   finalComparison := d.modules.finalComparison d.estimates
 
@@ -231,8 +230,6 @@ structure DetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
   /-- C10: horizontal cuts and geometric module markings (X 8096–8127). -/
   c10Markings : SeamVolume.GeometricModules c10Sector
-  /-- C10: ordinary and first-jet trace localization (X 6090–6177). -/
-  c10Trace : PolygonTraceLocalization c10Markings.polygon
   /-- C11: page estimates before the vacuum-sign boundary (X 6741–7632). -/
   c11Estimates : PageEstimateData c10Markings.polygon
 
@@ -248,7 +245,6 @@ noncomputable def DetectionInputs.toSetup {G : DerivedGluingTheory ℂ}
   polygon := inputs.c10Markings.polygon
   annular_eq := inputs.c10Annular
   annularComparison_eq := inputs.c10Comparison
-  traceLocalization := inputs.c10Trace
   page := inputs.c10Markings.page inputs.c11Estimates
   finalComparison := inputs.c10Markings.finalComparison inputs.c11Estimates
 
@@ -309,7 +305,7 @@ def ReducedKnotBarSphere.toKnotBarSphere {p₁ p₂ : ℕ}
   euler := s.eulerCover.eulerChar4_eq_two
 
 /-- Reduced C6 manifold inputs on fixed knot primes `(p₁, p₂)`, replacing `KnotBarSphere.euler`
-by `KnotBarEulerCover`. The prime pair is constructed by
+by `KnotBarEulerCover`. The prime pair itself is constructed by
 `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (X 815–963, 1103–1116). -/
 structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- The marked knot-bar sphere with its Mayer–Vietoris cover. -/
@@ -317,8 +313,8 @@ structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- Based exterior and bar-group comparisons (X 816–963). -/
   groups : SphereGroupMarking sphere.toKnotBarSphere
 
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime witnesses
-constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`. -/
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime
+witnesses constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`. -/
 def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     (m : ReducedDetectionManifold p₁ p₂) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
     (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂) :
@@ -333,9 +329,9 @@ def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
   sphere := m.sphere.toKnotBarSphere
   groups := m.groups
 
-/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` constructed by
-`Characters.exists_two_prime_rigid_matchedPin_complex_rat` on
-`satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
+/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` on `satelliteBarGroups`
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`, assembling
+`DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
 Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
 1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
 structure ReducedDetectionPin (m : DetectionManifold)
@@ -383,51 +379,6 @@ noncomputable def ReducedDetectionVacuum.toDetectionVacuum {G₀ : DerivedGluing
   ordinary := RationalFillingComparison.ofBaseChange G₀.lasagna m.sphere
   sewing := v.sewing
   pageSewing := v.pageSewing
-
-/-- Reduced C10 trace-localization inputs: supplies the 8 geometric/pin comparison fields of
-`PolygonTraceLocalization.ofMatchedArcs`, discharging the 9 algebraic arc-ring, universal-arc,
-and localization fields (X 6090–6177). -/
-structure ReducedTraceLocalization {G : DerivedGluingTheory ℂ} {p₁ p₂ : ℕ}
-    {K : KnotBarSphere p₁ p₂} {pin : MatchedPin ℂ K.bars} {S : VacuumSewing G K pin}
-    (M : PolygonModule S) where
-  /-- Squared-trace functions on the bar groups landing in `OrderZeroRing`. -/
-  squaredTrace : ∀ i, K.bars.H i →
-    Handles.MatchedArcs.OrderZeroRing M.matchedActive
-      (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests)
-  /-- Matching of polygon traces with the order-zero coordinate ring. -/
-  matched : PolygonMatched K.bars squaredTrace
-    (Handles.MatchedArcs.orderZeroPolygon M.matchedActive
-      (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests))
-  /-- Projective holonomy realization over algebraically closed extensions. -/
-  holonomy : ∀ (B : Type) [Field B] [IsAlgClosed B] [Algebra ℂ B]
-    (p : Handles.MatchedArcs.OrderZeroRing M.matchedActive
-      (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) →ₐ[ℂ] B),
-    ∃ r : ∀ i, K.bars.H i → Matrix.GeneralLinearGroup (Fin 2) B,
-      (∀ i g h, ∃ u : Bˣ, (r i (g * h)).val = (u : B) • ((r i g).val * (r i h).val)) ∧
-      ∀ i g, p (squaredTrace i g) = sqTrace (r i g).val
-  /-- Specialization to the chosen pin. -/
-  atPin : Handles.MatchedArcs.OrderZeroRing M.matchedActive
-    (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) →ₐ[ℂ] ℂ
-  pin_eq : ∀ i g, atPin (squaredTrace i g) = (pin.ρ i g).val.trace ^ 2
-  /-- First-jet slot classes in the finally localized face algebra. -/
-  slotClass : ∀ (_ : Fin 11), (M.Rf.Hom M.ptf M.ptf).H
-  slotClass_eq : ∀ e, let a := M.slotVacuum e
-    HEq (slotClass e) ((((S.slotToR e).comp M.vacuumToFinal).map a a).mapH
-      (((S.slotAlg e).Hom a a).cls ((M.slotFirstJet e).cycle a) ((M.slotFirstJet e).closed a)))
-  /-- Action of the first-jet slot classes on matched scalars. -/
-  slot_action : ∀ e b, (M.Nf.act M.ptf M.ptf).mapH₂ (M.scal b) (slotClass e) =
-    M.scal (b * Handles.MatchedArcs.toFinal M.matchedActive
-      (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests)
-      (Handles.MatchedArcs.polygonCoeff M.matchedActive
-        (Handles.MatchedArcs.cableTests M.cableOrdinaryTests M.matchedTests) false
-        (slotPolygon e) 1))
-
-/-- Assemble `PolygonTraceLocalization` from `ReducedTraceLocalization`. -/
-noncomputable def ReducedTraceLocalization.toPolygonTraceLocalization {G : DerivedGluingTheory ℂ}
-    {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin ℂ K.bars} {S : VacuumSewing G K pin}
-    {M : PolygonModule S} (t : ReducedTraceLocalization M) : PolygonTraceLocalization M :=
-  PolygonTraceLocalization.ofMatchedArcs M t.squaredTrace t.matched t.holonomy
-    t.atPin t.pin_eq t.slotClass t.slotClass_eq t.slot_action
 
 /-- Reduced C11 page-estimate inputs: replaces `PageEstimateData.pageTests : PageTestModel`
 with a nonpositive dg model `R3o` and `PageCalculation.SupportInputs` on all bounded-above
@@ -631,14 +582,14 @@ Composes only the genuine, satisfiable, zero-unconsumed-obligation reductions av
 below `Detection.lean`:
 * C6: `KnotBarEulerCover` discharges `eulerChar4 X = 2` via Mayer–Vietoris;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
   `BasedPageLoops` (`ReducedDetectionPin`);
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
   `ordinary : RationalFillingComparison` completely via `RationalFillingComparison.ofBaseChange`;
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
-  `v0_lowest`, projects `c9`/`c9Comparison` directly without duplication, and
-  `PolygonTraceLocalization.ofMatchedArcs` discharges 9 of 15 trace-localization fields;
+  `v0_lowest`, and projects `c9`/`c9Comparison` directly without duplication;
+  the sector decomposition determines the volume cycle and its projection equations;
 * C11: `PageTestModel.ofSupportInputs` discharges `pageTests` from `SupportInputs`. -/
 structure ReducedDetectionInputs (G₀ : DerivedGluingTheory ℚ)
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
@@ -657,20 +608,9 @@ structure ReducedDetectionInputs (G₀ : DerivedGluingTheory ℚ)
   c10Cleaved : CleavedPolygonPackage c8.sewing
   /-- Sector splitting of `c10Cleaved.Rf` into `±1` volume eigensectors. -/
   c10Sectors : DGCat.SectorSplitting c10Cleaved.Rf c10Cleaved.Nf c10Cleaved.Kf
-  /-- Closed `(0, 0)`-cycle representing the seam volume operator. -/
-  c10Volume : ∀ a, (c10Cleaved.Rf.Hom a a).V
-  c10Volume_closed : ∀ a, (c10Cleaved.Rf.Hom a a).d (c10Volume a) = 0
-  c10Volume_degree : ∀ a, c10Volume a ∈ (c10Cleaved.Rf.Hom a a).deg 0 0
-  c10Volume_proj : ∀ χ a, let D := c10Sectors.alg χ
-    let b := (c10Sectors.proj χ).obj a
-    ∃ w, (D.Hom b b).d w = ((c10Sectors.proj χ).map a a).f (c10Volume a) -
-      (if χ then (1 : ℂ) else -1) • D.id b
   /-- Geometric seam-volume modules on the cleaved polygon sector data. -/
   c10Markings : SeamVolume.GeometricModules
-    (c10Cleaved.toPolygonSectorData c10Sectors c10Volume c10Volume_closed
-      c10Volume_degree c10Volume_proj)
-  /-- Reduced C10 matched-arc trace localization inputs. -/
-  c10Trace : ReducedTraceLocalization c10Markings.polygon
+    (c10Cleaved.withSectors c10Sectors)
   /-- Reduced C11 page-estimate inputs via `SupportInputs`. -/
   c11Estimates : ReducedPageEstimateData c10Markings.polygon
 
@@ -689,12 +629,10 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G₀ : DerivedGluing
   c8 := inputs.c8.toDetectionVacuum
   c9 := inputs.c10Cleaved.annular
   c9Comparison := inputs.c10Cleaved.annularTie
-  c10Sector := inputs.c10Cleaved.toPolygonSectorData inputs.c10Sectors inputs.c10Volume
-    inputs.c10Volume_closed inputs.c10Volume_degree inputs.c10Volume_proj
+  c10Sector := inputs.c10Cleaved.withSectors inputs.c10Sectors
   c10Annular := rfl
   c10Comparison := rfl
   c10Markings := inputs.c10Markings
-  c10Trace := inputs.c10Trace.toPolygonTraceLocalization
   c11Estimates := inputs.c11Estimates.toPageEstimateData
 
 /-- **Construct nodes C3, C6–C11** (F Sections 1–2; X Sections 2–13):
