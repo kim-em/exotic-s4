@@ -88,3 +88,16 @@ These remaining constructions are formalization obligations. PI-013 retains
 the existing convention issue and records only this precise new scope.
 No new sorry, axiom, native_decide, external admission, structure field or
 unused mathematical obligation is added. Main.lean and PLAN.md are unchanged.
+
+Validation after merging main at `0e3a7087d`: regenerated
+`ExoticS4/CILint.lean` immediately before the full local `nice -n 10 lake build`
+(35,227 jobs), then regenerated it again immediately before the full local
+`nice -n 10 lake lint`. Both passed. All 14 new modules are included; each
+has fewer than 200 lines. Twenty-two kernel dependency audits of the joint
+circle embedding, complete circle support, actual facet attachments,
+marking restriction, surviving-piece equivalence, both original selections,
+separation and regular-port incidence report only `propext`,
+`Classical.choice` and `Quot.sound`, without `sorryAx`. `git diff --check`
+passed; active paper-issue IDs are unique. One lake process at a time,
+prepared shared packages and cached artifacts only. Worktree build output
+is removed after the final push. No GitHub comments were posted.
