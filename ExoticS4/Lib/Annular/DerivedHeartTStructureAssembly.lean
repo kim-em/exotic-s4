@@ -19,7 +19,7 @@ public import ExoticS4.Lib.Annular.BoundedHeartRealization
 /-!
 # Derived right dg-modules, tower sorting, perfect-label t-structure & bounded heart assembly
 
-Pure-library assembly unifying 15 `ExoticS4.Lib.Annular.*` leaf modules across five bridged
+Pure-library assembly collecting 15 `ExoticS4.Lib.Annular.*` modules across five connected
 sections:
 
 1. **Derived Right DG-Modules, Derived Yoneda & Induction–Restriction Adjunction**
@@ -29,11 +29,11 @@ sections:
    of `derivedYonedaEquiv` and `degreeZeroYoneda`, quasi-isomorphism reflection on representables,
    localized bar-resolution and representable-induction isomorphisms, triangle quasi-isomorphisms
    for the bar unit roof and counit, zero-object preservation under derived induction and
-   restriction, and the Yoneda–adjunction bridge identifying derived morphisms out of an induced
+   restriction, and the Yoneda–adjunction comparison identifying derived morphisms out of an induced
    representable with degree-`(0, 0)` target cohomology classes.
 2. **Extension Towers, Resolution Towers, Sorted Label Towers & Truncation Retracts**
    (`ExtensionTower`, `ResolutionTowers`, `SortLabelTowers`, `TruncationRetract`):
-   Bridges the fully faithful `ExtensionTower.Model` with `derivedYonedaEquiv` and
+   Connects the fully faithful `ExtensionTower.Model` with `derivedYonedaEquiv` and
    `CutTriangles.geometricCut_isHomological`, establishes monotonicity, homological-shift
    invariance, and circle-removal closure for `Cx.FiniteWebCones`, proves general double-cut
    tower sorting for shifted labels at arbitrary integer cuts, and proves uniqueness and
@@ -54,8 +54,8 @@ sections:
    tests, proves uniqueness and post-composition compatibility of `descend` and `boundedDescend`,
    and connects `boundedDescendSingleIso` to `AugmentedHeart` unit and positive-core recovery.
 5. **Master Derived Heart & t-Structure Unifying Assembly**:
-   Bundles all four packages into `DerivedHeartTStructureMasterPackage` and proves end-to-end
-   master coherence and pipeline theorems uniting all 15 leaf modules.
+   Bundles all four packages into `DerivedHeartTStructureMasterPackage` and records combined
+   coherence theorems across the 15 modules.
 -/
 
 @[expose] public noncomputable section
@@ -380,7 +380,7 @@ def derivedInduceRightHomRepresentableEquiv (F : DGFunctor C D) (a : C.Obj)
         (D.rightModuleQuasiIso.Q.obj N)).trans
       (Iso.homCongr (Iso.refl _) (F.derivedRestrictRightFac.app N)))
 
-/-- Derived Yoneda + adjunction bridge: derived morphisms out of an induced representable
+/-- Derived Yoneda and adjunction comparison: derived morphisms out of an induced representable
 `F.derivedInduceRight.obj (C.derivedRepresentable a)` into any localized target module `Q.obj N`
 are canonically equivalent to bidegree-`(0, 0)` cohomology of `N` at `F.obj a`. -/
 def derivedInduceRightCohomologyEquiv (F : DGFunctor C D) (a : C.Obj) (N : D.RightModule) :
@@ -960,7 +960,7 @@ theorem shiftCell_tower_shift_orthogonal {ι : Type*} {S : ι → C}
     obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ hts f hAf
     simpa [ih hB g] using hg
 
-/-- Direct bridge combining `SortLabelTowers` and `TruncationRetract` at an arbitrary integer cut
+/-- Comparison combining `SortLabelTowers` and `TruncationRetract` at an arbitrary integer cut
 `m : ℤ`: any retract `X` of a finite shifted-label tower admits an orthogonal truncation triangle
 `L' ⟶ X ⟶ H' ⟶ L'⟦1⟧` where `L'` is a retract of a `(m ≤ ·)` tower and `H'` is a retract of a
 `(· < m)` tower. -/
@@ -1214,7 +1214,7 @@ theorem perfectLabelTStructure_heart_orthogonal_neg {X Y : C}
     show s.i⟦n⟧' ≫ s.r⟦n⟧' = 𝟙 (Y⟦n⟧) from sn.retract, Category.comp_id] using h1
 
 /-- Construct the bounded perverse t-structure directly from a classical triangulated generator
-`G` lying in the thick triangulated envelope `(ofObj S).triangEnvelope`. -/
+`G` lying in the thick triangulated subcategory `(ofObj S).triangEnvelope`. -/
 def perfectLabelTStructureOfClassical (G : ObjectProperty C)
     (hGen : G.IsClassicalTriangulatedGenerator) (hG : G ≤ (ofObj S).triangEnvelope) :
     TStructure C :=
@@ -1465,7 +1465,7 @@ section AugmentedHeartAndWireCalculus
 
 variable {k : Type} [Field k] {C : DGCat k} {one positive : C.Obj}
 
-/-- Derived Yoneda + `AugmentedHeart` bridge: morphisms between any two objects `X, Y` of an
+/-- Derived Yoneda and `AugmentedHeart` comparison: morphisms between any two objects `X, Y` of an
 `AugmentedHeart` correspond bijectively to bidegree-`(0, 0)` cohomology classes between their
 representing annular objects. -/
 def augmentedHeartHomEquiv (H : AugmentedHeart C one positive) (X Y : H.Obj) :
@@ -2009,7 +2009,7 @@ section MasterAssembly
 open ExoticS4.Gl2 ExoticS4.Gl2.Tangle ExoticS4.Annular.HeartRealization
 
 /-- Master Unifying Package combining all four assemblies across all 15 `Annular` derived-heart
-and t-structure leaf modules:
+and t-structure modules:
 1. `DerivedAdjunctionYonedaPackage F` (`DerivedModules`, `DerivedYoneda`, `DerivedInduction`,
    `DerivedInductionUnit`, `DerivedInductionTriangles`, `DerivedAdjunction`),
 2. `TowerSortingTruncationPackage S` (`ExtensionTower`, `ResolutionTowers`, `SortLabelTowers`,
@@ -2066,7 +2066,7 @@ def derivedHeartTStructureMasterPackage
     (perfectGeneration_of_classical genObj hGen hSub) W
   boundedDescent := boundedHeartDescentPackage G tests hAcyc killTests
 
-/-- Master Coherence Theorem unifying all 15 `Annular` derived-heart and t-structure leaves:
+/-- Combined coherence theorem collecting the 15 `Annular` derived-heart and t-structure modules:
 simultaneously certifies
 1. Derived induction–restriction adjunction with representable cohomology equivalence
    `(F.derivedInduceRight.obj (C.derivedRepresentable a) ⟶ D.derivedRepresentable d) ≃
@@ -2138,7 +2138,7 @@ theorem derivedHeartTStructure_master_coherence
       M.perfectHeart.detectsJet, M.perfectHeart.upperJetNeOne, M.perfectHeart.coreFinrank⟩,
     ⟨⟨boundedDescendUnitIso HA G hKill Φ e₀⟩, ⟨boundedDescendCoreIso HA G hKill Φ e₀⟩⟩⟩
 
-/-- End-to-End Heart Simplicity, Filtration & Fiber-Transfer Pipeline: starting from classical
+/-- Combined heart simplicity, filtration, and fiber-transfer theorem: starting from classical
 triangulated generation by `S`, negative-Hom and Schur tests, perverse cohomology `Pcoh : TCat ⥤ H`
 with a retract section, and a concentrated faithful finite-dimensional fiber `Fib : TCat ⥤
 ModuleCat k`, simultaneously establishes:
