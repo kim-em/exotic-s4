@@ -137,4 +137,3 @@ theorem isFree_iff_not_isFixedBool (v : Fin 28) :
   cases isFixedBool v <;> simp
 
 end ExoticS4.KnotBar.Pants.Seed
-
