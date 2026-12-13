@@ -166,34 +166,39 @@ explicit three-zone pants words. Genus, reference word, triangle incidence,
 two-face incidence, narrowness and reserved generator values are constructed
 (X l.1489–1522). This does not assert existence of the realization. -/
 noncomputable def KnotBar.KnotBarPantsRealization.toPlacedBarPantsMarking
-    {m : DetectionManifold} {i : Fin 2}
-    (R : KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked) :
+    {m : DetectionManifold} {i : Fin 2} {n : ℕ}
+    (R : KnotBar.KnotBarPantsRealization n m.groups.bars (m.sphere.placedBar i.castSucc).marked) :
     PlacedBarPantsMarking m i.castSucc where
-  genus := KnotBar.Pants.genus
-  two_le_genus := by decide
-  word := m.groups.bars.knotPantsWord R.words
-  word_zero := m.groups.bars.knotPantsWord_zero R.words
-  edge := KnotBar.Pants.edge
-  pants := KnotBar.Pants.pants
-  triangle := KnotBar.Pants.triangle
-  two_faces := KnotBar.Pants.two_faces
+  genus := KnotBar.Pants.genus n
+  two_le_genus := by dsimp [KnotBar.Pants.genus]; omega
+  word := fun v => m.groups.bars.knotPantsWord R.words ((KnotBar.Pants.vertexEquiv n).symm v)
+  word_zero := by simpa using m.groups.bars.knotPantsWord_zero R.words
+  edge := KnotBar.Pants.indexedEdge n
+  pants := KnotBar.Pants.indexedPants n
+  triangle := KnotBar.Pants.indexed_triangle n
+  two_faces := KnotBar.Pants.indexed_two_faces n
   splitting := R.splitting
   embeddedPants := R.embeddedPants
-  cuffClass_eq := R.cuffClass_eq
-  narrow := m.groups.bars.knotPantsWord_narrow R.words
+  cuffClass_eq := fun r => by
+    simpa only [KnotBar.Pants.indexedEdge, Equiv.symm_apply_apply] using R.cuffClass_eq r
+  narrow := fun r => by
+    simpa only [KnotBar.Pants.indexedEdge, Equiv.symm_apply_apply] using
+      m.groups.bars.knotPantsWord_narrow R.words ((KnotBar.Pants.edgeEquiv n).symm r)
 
 /-- The same independence condition on the actual cuff words completes the
 constructed knot-bar marking; no independence theorem is assumed or changed
 by the combinatorial construction (X l.1595–1618). -/
 noncomputable def KnotBar.KnotBarPantsRealization.toPlacedKnotBarNarrowMarking
-    {m : DetectionManifold} {i : Fin 2}
+    {m : DetectionManifold} {i : Fin 2} {n : ℕ}
     {ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k}
-    (R : KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
+    (R : KnotBar.KnotBarPantsRealization n m.groups.bars (m.sphere.placedBar i.castSucc).marked)
     (independent : R.toPlacedBarPantsMarking.Independent ρ) :
     PlacedKnotBarNarrowMarking m i ρ where
   toPlacedBarPantsMarking := R.toPlacedBarPantsMarking
-  generatorVertex := KnotBar.Pants.generatorVertex
-  word_generator := m.groups.bars.knotPantsWord_generator R.words
+  generatorVertex := fun j => KnotBar.Pants.vertexEquiv n (KnotBar.Pants.generatorVertex j)
+  word_generator := fun j => by
+    simpa only [KnotBar.KnotBarPantsRealization.toPlacedBarPantsMarking,
+      Equiv.symm_apply_apply] using m.groups.bars.knotPantsWord_generator R.words j
   independent := independent
 
 /-- Convert placed-bar narrow marking data to a `NarrowMarking` whose `bar` field is definitionally
@@ -477,8 +482,9 @@ noncomputable def ReducedDetectionPin.ofKnotPantsRealizations {m : DetectionMani
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
     {hmodel : (m.sphere.placedBar 2).marked.space =
       KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
+    {n : Fin 2 → ℕ}
     (R : ∀ i : Fin 2,
-      KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
+      KnotBar.KnotBarPantsRealization (n i) m.groups.bars (m.sphere.placedBar i.castSucc).marked)
     (independent : ∀ i : Fin 2, (R i).toPlacedBarPantsMarking.Independent
       ((pin₀.transport m.groups.bars.symm).ρ i.castSucc)) :=
   @ReducedDetectionPin.mk m pin₀ hmodel
