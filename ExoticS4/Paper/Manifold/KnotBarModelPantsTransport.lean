@@ -1,129 +1,73 @@
 import ExoticS4.Paper.Manifold.KnotBarModelPants
 import ExoticS4.Paper.Manifold.KnotBarPantsRealization
 
-/-! # Transfer of the C7 model surface coordinates
+/-! # Transfer from the actual C7 model boundary
 
-A supplied diffeomorphism from the smooth model surface to an actual splitting
-surface carries all annular coordinates and complementary pants, including
-all leg parametrizations, to that surface (X 1489–1496, 1512–1522). This
-module proves that transfer; it asserts no existence of the diffeomorphism.
+The source is the actual solid boundary (X 1489–1496, 1512–1522).
+The available vertex walls transfer along a supplied diffeomorphism.
+A complete pants transfer requires edge cuffs and complementary pants on
+the source; those have not yet been constructed. The realization interface
+in `KnotBarPantsRealization` is unchanged.
 -/
 
 open Set Topology
-open scoped Manifold ContDiff unitInterval
+open scoped Manifold ContDiff
+
+noncomputable section
 
 namespace ExoticS4.KnotBar.Pants
 
 variable {H : CollaredGenusTwoEnd} {n : ℕ}
   (S : BarHeegaardSurface H (genus n))
-  (f : ModelSurface n ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ S.carrier)
+  (f : ModelSurface n ≃ₘ⟮𝓡 2, 𝓘(ℝ, ℂ)⟯ S.carrier)
 
-/-- The parametrized model cuffs on the supplied actual surface
-(X 1490–1496). -/
-noncomputable def transportedCuff (r : Fin (3 * genus n - 3)) : C(Circle, S.carrier) :=
-  ⟨fun u => f (ModelPants.markedCuff (indexedCuffSideEquiv n) r u),
-    f.contMDiff.continuous.comp
-      (ModelPants.markedCuff (indexedCuffSideEquiv n) r).continuous⟩
+/-- The actual vertex-labelled closed walls on the supplied surface
+(X 1489–1496). These are not the edge cuffs. -/
+noncomputable def transportedClosedWall (v : Vertex n) :
+    Circle × PlanarHandlebody.WallInterval → S.carrier :=
+  f ∘ modelClosedWall v
 
-private noncomputable def transportedCollar (r : Fin (3 * genus n - 3)) :
-    OpenPartialHomeomorph (Circle × ℝ) S.carrier :=
-  (ModelPants.markedCuffCollar (indexedCuffSideEquiv n) r).trans
-    f.toHomeomorph.toOpenPartialHomeomorph
+/-- Transfer retains the full closed annulus, with both original parameters
+(X 1489–1496). -/
+theorem transportedClosedWall_isClosedEmbedding (v : Vertex n) :
+    IsClosedEmbedding (transportedClosedWall S f v) :=
+  f.toHomeomorph.isClosedEmbedding.comp (modelClosedWall_isClosedEmbedding v)
 
-private noncomputable def transportedChart (P : Fin (2 * genus n - 2)) :
-    OpenPartialHomeomorph S.carrier ℂ :=
-  f.symm.toHomeomorph.toOpenPartialHomeomorph.trans
-    (ModelPants.markedPantsChart (indexedCuffSideEquiv n) P)
+/-- Distinct actual vertex walls remain disjoint under transfer
+(X 1489–1496). -/
+theorem transportedClosedWalls_disjoint {v w : Vertex n} (hvw : v ≠ w) :
+    Disjoint (range (transportedClosedWall S f v))
+      (range (transportedClosedWall S f w)) := by
+  exact disjoint_left.mpr fun _ ⟨p, hp⟩ ⟨q, hq⟩ =>
+    disjoint_left.mp (modelClosedWalls_disjoint hvw) ⟨p, rfl⟩
+      ⟨q, f.injective (hq.trans hp.symm)⟩
 
-private theorem transportedCollar_source (r : Fin (3 * genus n - 3)) :
-    (transportedCollar S f r).source = univ := by
-  simp [transportedCollar, ModelPants.markedCuffCollar]
+/-- The actual vertex core circles on the supplied splitting surface
+(X 1489–1496), with their original angles. -/
+noncomputable def transportedVertexCircle (v : Vertex n) : C(Circle, S.carrier) :=
+  ⟨fun u => f (modelVertexCircle v u),
+    f.contMDiff.continuous.comp (modelVertexCircle v).continuous⟩
 
-private theorem transportedCollar_target (r : Fin (3 * genus n - 3)) :
-    (transportedCollar S f r).target =
-      f.symm ⁻¹' (ModelPants.markedCuffCollar (indexedCuffSideEquiv n) r).target := by
-  simp [transportedCollar]
+/-- Transfer of the actual upper cut piece (X 1489–1496). -/
+def transportedUpperPiece : Set S.carrier :=
+  f.symm ⁻¹' PlanarHandlebody.upperBoundaryPiece (genus n)
 
-private theorem transportedChart_source (P : Fin (2 * genus n - 2)) :
-    (transportedChart S f P).source =
-      f.symm ⁻¹' (ModelPants.markedPantsChart (indexedCuffSideEquiv n) P).source := by
-  simp [transportedChart]
+/-- Transfer of the actual lower cut piece (X 1489–1496). -/
+def transportedLowerPiece : Set S.carrier :=
+  f.symm ⁻¹' PlanarHandlebody.lowerBoundaryPiece (genus n)
 
-private theorem transportedChart_target (P : Fin (2 * genus n - 2)) :
-    (transportedChart S f P).target = PantsShear.pants := by
-  simp [transportedChart, ModelPants.markedPantsChart_target]
-
-/-- Disjoint smooth annuli and complementary pants on the supplied surface,
-with the exact C7 leg incidence and parameters (X 1490–1496, 1512–1522). -/
-noncomputable def transportedComplement :
-    BarPantsComplement S (indexedPants n) (transportedCuff S f) where
-  cuffCollar := transportedCollar S f
-  collar_source := transportedCollar_source S f
-  collar_zero _ _ := rfl
-  collar_smooth r := by
-    apply f.contMDiff.comp_contMDiffOn
-    exact (ModelPants.cuffInclusion_smooth (indexedCuffSideEquiv n) r).contMDiffOn
-  collar_symm_smooth r := by
-    apply (ModelPants.markedCuffCollar_symm_smooth (indexedCuffSideEquiv n) r).comp
-      f.symm.contMDiff.contMDiffOn
-    intro x hx
-    exact (Set.ext_iff.mp (transportedCollar_target S f r) x).mp hx
-  collars_disjoint := by
-    intro r s hrs
-    rw [transportedCollar_target, transportedCollar_target]
-    exact (ModelPants.disjoint_cuffCollars (indexedCuffSideEquiv n) hrs).preimage f.symm
-  chart := transportedChart S f
-  chart_target := transportedChart_target S f
-  chart_smooth P := by
-    apply (ModelPants.markedPantsChart_smooth (indexedCuffSideEquiv n) P).comp
-      f.symm.contMDiff.contMDiffOn
-    intro x hx
-    exact (Set.ext_iff.mp (transportedChart_source S f P) x).mp hx
-  chart_symm_smooth P := by
-    apply f.contMDiff.comp_contMDiffOn
-    apply (ModelPants.markedPantsChart_symm_smooth (indexedCuffSideEquiv n) P).mono
-    rw [transportedChart_target, ModelPants.markedPantsChart_target]
-  charts_disjoint := by
-    intro P Q hPQ
-    rw [transportedChart_source, transportedChart_source]
-    exact (ModelPants.disjoint_pantsCharts (indexedCuffSideEquiv n) hPQ).preimage f.symm
-  complement_eq := by
-    ext x
-    have h := Set.ext_iff.mp (ModelPants.pantsCharts_complement (indexedCuffSideEquiv n))
-      (f.symm x)
-    simp only [mem_iUnion, mem_compl_iff, mem_range] at h ⊢
-    have heq (r : Fin (3 * genus n - 3)) (u : Circle) :
-        ModelPants.markedCuff (indexedCuffSideEquiv n) r u = f.symm x ↔
-          transportedCuff S f r u = x := by
-      constructor
-      · intro hu
-        change f _ = x
-        rw [hu]
-        exact f.apply_symm_apply x
-      · intro hu
-        exact f.injective (hu.trans (f.apply_symm_apply x).symm)
-    simpa only [transportedChart_source, mem_preimage, heq] using h
-
-  side P r := (indexedCuffSideEquiv n (P, r)).2
-  reversed P r := (indexedCuffSideEquiv n (P, r)).2
-  leg_collar P r t := by
-    exact congrArg f (ModelPants.pantsChart_leg (indexedCuffSideEquiv n) P r t)
-  both_sides r b := by
-    obtain ⟨p, hp⟩ := (indexedCuffSideEquiv n).surjective (r, b)
-    refine ⟨p, ⟨congrArg Prod.fst hp, congrArg Prod.snd hp⟩, ?_⟩
-    intro q hq
-    apply (indexedCuffSideEquiv n).injective
-    exact (Prod.ext hq.1 hq.2).trans hp.symm
-
-/-- Choose ambient basing paths after transferring the model coordinates
-(X 1493–1496). These paths prescribe no cuff word. -/
-noncomputable def transportedDecomposition : BarPantsDecomposition S (indexedPants n) := by
-  let : LocallyPathConnectedSpace H.carrier :=
-    ChartedSpace.locallyPathConnectedSpace (ℂ × ℝ) H.carrier
-  let : PathConnectedSpace H.carrier := PathConnectedSpace.of_locallyPathConnectedSpace
-  exact (transportedComplement S f).complete
-    { cuff := transportedCuff S f
-      tail := fun r => PathConnectedSpace.somePath H.basepoint
-        (S.incl (transportedCuff S f r 1)) }
+/-- The two actual regions remain the precise complement of the vertex
+circles after transfer (X 1489–1496). No pants are asserted. -/
+theorem transportedPieces_complement :
+    transportedUpperPiece S f ∪ transportedLowerPiece S f =
+      (⋃ v : Vertex n, range (transportedVertexCircle S f v))ᶜ := by
+  ext x
+  have h := Set.ext_iff.mp (modelVertexCircles_complement n) (f.symm x)
+  simp only [mem_union, mem_compl_iff, mem_iUnion, mem_range] at h ⊢
+  have heq (v : Vertex n) (u : Circle) :
+      modelVertexCircle v u = f.symm x ↔ transportedVertexCircle S f v u = x :=
+    ⟨fun hu => (congrArg f hu).trans (f.apply_symm_apply x),
+      fun hu => f.injective (hu.trans (f.apply_symm_apply x).symm)⟩
+  simpa only [transportedUpperPiece, transportedLowerPiece, mem_preimage, heq] using h
 
 end ExoticS4.KnotBar.Pants

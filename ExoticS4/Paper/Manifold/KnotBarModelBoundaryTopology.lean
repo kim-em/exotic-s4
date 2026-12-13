@@ -3,12 +3,11 @@ import ExoticS4.Paper.Manifold.KnotBarModelWalls
 import ExoticS4.Paper.Manifold.KnotBarModelPantsConnected
 
 /-!
-# Topology of the boundary to be compared with the C7 pants
+# Topology of the actual C7 model boundary
 
-Both the actual intrinsic boundary and the model pants surface are compact
-connected oriented smooth surfaces with the same singular Euler
-characteristic (X 1489–1496). No surface diffeomorphism follows in Lean
-without a classification theorem or a direct geometric construction.
+The model surface is now this very intrinsic boundary (X 1489–1496).
+Compactness, connectedness and Euler characteristic are properties of that
+boundary, without a second surface or a classification step.
 -/
 
 open OAI.AlgebraicTopology.AugmentedSingular
@@ -16,7 +15,7 @@ open OAI.AlgebraicTopology.AugmentedSingular
 namespace ExoticS4.KnotBar.Pants
 
 /-- The chosen solid boundary has exactly the singular Euler characteristic
-already computed for the glued C7 pants (X 1489–1496). -/
+computed for its two planar faces and walls (X 1489–1496). -/
 theorem euler_modelBoundary (n : ℕ) :
     HasEulerCharacteristic ℚ (ModelBoundary n) (2 - 2 * (genus n : ℤ)) :=
   PlanarHandlebody.euler_boundary (genus n)

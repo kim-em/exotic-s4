@@ -1,92 +1,66 @@
-import ExoticS4.Paper.Manifold.KnotBarPantsOrientedIncidence
-import ExoticS4.Paper.Manifold.ModelPantsSmooth
-import ExoticS4.Paper.Manifold.ModelPantsEuler
+import ExoticS4.Paper.Manifold.KnotBarPantsCuffSides
+import ExoticS4.Paper.Manifold.KnotBarModelWalls
+import ExoticS4.Paper.Manifold.PlanarHandlebodyBoundaryEuler
+import ExoticS4.Paper.Manifold.PlanarHandlebodyWallCuts
 
-/-! # Smooth pants surface for the C7 incidence
+/-! # The actual C7 model surface
 
-X 1489–1496 attaches one pants to each dual graph vertex and one annulus
-to each dual edge. The two incident faces give a bijection of all pants
-legs with the two cuff sides for every genus `27 + n` (X 1500–1504).
-This constructs a smooth compact surface with the exact incidence. Its
-embedding as the boundary of the planar-graph exterior is a further step.
+For X 1489–1496 the model surface is the intrinsic smooth boundary of the
+chosen planar solid itself. It is no longer a separate glued quotient.
+The identity below needs no classification theorem. Constructing the full
+edge-indexed pants coordinates on this boundary remains a geometric task;
+the vertex-indexed wall annuli alone are not those pants.
 -/
 
-open Set Topology Function
-open scoped Manifold ContDiff unitInterval
+open Set Topology
+open scoped Manifold ContDiff
+
+noncomputable section
 
 namespace ExoticS4.KnotBar.Pants
 
-/-- Distinct sides of a triangle give distinct cuffs (X 1493–1496). -/
-theorem pants_injective {n : ℕ} (P : Face n) : Function.Injective (pants P) := by
-  obtain ⟨ha, hb, hc, h₀, h₁, h₂⟩ := face_incidence P
-  intro r s h
-  have he := congrArg (fun q => s((edge q).1, (edge q).2)) h
-  fin_cases r <;> fin_cases s <;> try rfl
-  all_goals simp_all only [Sym2.eq_iff]
-  all_goals aesop
+/-- The surface on which the C7 pants must be constructed (X 1489–1496).
+It is definitionally the boundary of the chosen solid. -/
+abbrev ModelSurface (n : ℕ) := ModelBoundary n
 
-private theorem face_eq_of_cuffSide {n : ℕ} (P : Face n) (r : Fin 3) :
-    P = if xor (edgeReversed (pants P r)) (cuffSide P r) then
-      (incident (pants P r)).2 else (incident (pants P r)).1 := by
-  rw [cuffSide_eq_xor, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor]
-  have h := (mem_incident P (pants P r)).mp ⟨r, rfl⟩
-  by_cases hP : P = (incident (pants P r)).2
-  · change P = if decide (P = (incident (pants P r)).2) then _ else _
-    rw [ite_eq_left (by simpa using hP)]
-    exact hP
-  · change P = if decide (P = (incident (pants P r)).2) then _ else _
-    rw [ite_eq_right (by simpa using hP)]
-    exact h.resolve_right hP
+/-- Identification with the actual boundary is the identity (X 1489–1496). -/
+def modelSurfaceBoundary (n : ℕ) :
+    ModelSurface n ≃ₘ⟮𝓡 2, 𝓡 2⟯ ModelBoundary n := Diffeomorph.refl _ _ _
 
-/-- All legs of the C7 triangulation, paired with the two sides of each edge
-(X 1490–1496). The first coordinate is exactly the given cuff incidence. -/
-noncomputable def cuffSideEquiv (n : ℕ) : (Face n × Fin 3) ≃ (Edge n × Bool) :=
-  Equiv.ofBijective (fun p => (pants p.1 p.2, cuffSide p.1 p.2)) (by
-    constructor
-    · intro p q h
-      have he : pants p.1 p.2 = pants q.1 q.2 := congrArg Prod.fst h
-      have hs : cuffSide p.1 p.2 = cuffSide q.1 q.2 := congrArg Prod.snd h
-      have hp := face_eq_of_cuffSide p.1 p.2
-      have hq := face_eq_of_cuffSide q.1 q.2
-      rw [he, hs] at hp
-      have hf : p.1 = q.1 := hp.trans hq.symm
-      apply Prod.ext hf
-      exact pants_injective q.1 (by simpa only [hf] using he)
-    · rintro ⟨e, b⟩
-      let P := if xor (edgeReversed e) b then (incident e).2 else (incident e).1
-      have hP : P = (incident e).1 ∨ P = (incident e).2 := by
-        cases hf : edgeReversed e <;> cases b <;> simp [P, hf]
-      obtain ⟨r, hr⟩ := (mem_incident P e).mpr hP
-      refine ⟨(P, r), Prod.ext hr ?_⟩
-      change cuffSide P r = b
-      rw [cuffSide_eq_xor, hr]
-      cases hf : edgeReversed e <;> cases b <;> simp [P, hf, incident_distinct])
-
-/-- Conventional finite indices for the actual cuff-side bijection
-(X 1489–1496). -/
-noncomputable def indexedCuffSideEquiv (n : ℕ) :
-    (Fin (2 * genus n - 2) × Fin 3) ≃ (Fin (3 * genus n - 3) × Bool) :=
-  ((Equiv.prodCongr (faceEquiv n).symm (Equiv.refl _)).trans (cuffSideEquiv n)).trans
-    (Equiv.prodCongr (edgeEquiv n) (Equiv.refl _))
-
-/-- The first coordinate is the existing conventional pants incidence
-(X 1493–1496). -/
-@[simp] theorem indexedCuffSideEquiv_fst (n : ℕ)
-    (P : Fin (2 * genus n - 2)) (r : Fin 3) :
-    (indexedCuffSideEquiv n (P, r)).1 = indexedPants n P r := rfl
-
-instance (n : ℕ) : NeZero (2 * genus n - 2) := ⟨by dsimp [genus]; omega⟩
-
-/-- The compact smooth pants surface with C7 incidence in every genus
-`27 + n` (X 1489–1504). No three-dimensional exterior is yet identified. -/
-abbrev ModelSurface (n : ℕ) := ModelPants.MarkedSurface (indexedCuffSideEquiv n)
-
-/-- The C7 model surface has the singular Euler characteristic of genus
-`27 + n`, computed from its pants cover (X 1489–1504). -/
+/-- Singular Euler characteristic of the actual model surface
+(X 1489–1496), computed from its planar faces and circular walls. -/
 theorem euler_modelSurface (n : ℕ) :
     OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic ℚ (ModelSurface n)
-      (2 - 2 * (genus n : ℤ)) := by
-  have h := ModelPants.euler_markedSurface (indexedCuffSideEquiv n)
-  convert h using 1; simp [genus, Nat.cast_sub (show 2 ≤ 2 * (27 + n) by omega)]
+      (2 - 2 * (genus n : ℤ)) :=
+  PlanarHandlebody.euler_boundary (genus n)
+
+/-- The actual vertex-labelled wall core circles, retaining their angular
+parameters (X 1489–1496). Their index is not the C7 edge index. -/
+def modelVertexCircle {n : ℕ} (v : Vertex n) : C(Circle, ModelSurface n) :=
+  PlanarHandlebody.wallCoreCircle (vertexWallEquiv n v)
+
+/-- Cutting the actual C7 model along these vertex circles leaves the two
+specified planar pieces (X 1489–1496). This is not yet a pants cut. -/
+theorem modelVertexCircles_complement (n : ℕ) :
+    PlanarHandlebody.upperBoundaryPiece (genus n) ∪
+      PlanarHandlebody.lowerBoundaryPiece (genus n) =
+        (⋃ v : Vertex n, range (modelVertexCircle v))ᶜ := by
+  unfold modelVertexCircle
+  rw [(vertexWallEquiv n).surjective.iUnion_comp
+    (fun i => range (PlanarHandlebody.wallCoreCircle i))]
+  exact PlanarHandlebody.boundaryPieces_complement (genus n)
+
+/-- A planar piece left by the vertex-wall cuts is not one pair of pants
+in any C7 genus (X 1489–1496). The edge-indexed cutting system is still required. -/
+theorem modelUpperPiece_not_pants (n : ℕ) :
+    ¬ Nonempty (PlanarHandlebody.upperBoundaryPiece (genus n) ≃ₜ
+      StandardMarking.planarPants) := by
+  rintro ⟨f⟩
+  have h := OAI.AlgebraicTopology.AugmentedComplex.HasEulerCharacteristic.unique
+    (PlanarHandlebody.euler_upperBoundaryPiece (genus n))
+    (OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic.homeomorph f.symm
+      StandardMarking.euler_planarPants)
+  simp only [genus, Nat.cast_add, Nat.cast_ofNat] at h
+  omega
 
 end ExoticS4.KnotBar.Pants
