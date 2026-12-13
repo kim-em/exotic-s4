@@ -1,6 +1,7 @@
 # Finite smooth circle presentations for literal C3
 
-Worker `p81-c3-signed-arc-movies`, based on main `63ca549ef`.
+Worker `p81-c3-signed-arc-movies`, branched from main `63ca549ef`,
+updated through main `c9fe06c96` (including #2121).
 Follow the ordered literal-C3 route in
 [the route audit, #2122](https://github.com/kim-em/exotic-s4/pull/2122).
 This PR proves a geometric prerequisite of step 1; it does **not** prove
