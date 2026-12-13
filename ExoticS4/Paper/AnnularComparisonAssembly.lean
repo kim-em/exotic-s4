@@ -1,5 +1,7 @@
 module
 
+public import ExoticS4.Lib.Gluing.SignedBandUnits
+
 public import ExoticS4.Lib.Annular.RotationResolution
 public import ExoticS4.Paper.EmptyCutSupport
 public import ExoticS4.Paper.MeridionalBendCalibration
@@ -871,6 +873,28 @@ theorem AnnularComparisonPlacement.exists_comparison_of_gradedRealization [CharZ
     (p : AnnularComparisonPlacement k) (G : Annular.GradedRealizationCompat p.defect) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   p.exists_comparison (p.characterLiftsVanish_of_gradedRealization G (by decide))
+
+/-- Winding-zero realization carries the grading comparisons of X 4325–4329.
+Together with signed empty-disk excision, these imply character-lift Hom
+vanishing in every nonzero perverse degree (X 4923–4929). -/
+theorem AnnularComparisonPlacement.characterLiftsVanish
+    (p : AnnularComparisonPlacement k) {n : ℤ} (hn : n ≠ 0) :
+    p.CharacterLiftsVanish n :=
+  p.characterLiftsVanish_of_gradedRealization p.defect.gradedCompat hn
+
+/-- Derived sections of the same realization defect are the scalar complex,
+with the unit sent to the identity (X 4342–4353, 4923–4929). All grading
+comparisons are supplied by `p.defect`. -/
+def AnnularComparisonPlacement.vacuumSectionComparison [CharZero k]
+    (p : AnnularComparisonPlacement k) : Annular.VacuumSectionComparison p.defect :=
+  p.vacuumSectionComparisonOfGradedRealization p.defect.gradedCompat
+
+/-- A geometric annular placement suffices for C9: the realization interface
+and signed empty-disk excision prove the remaining vanishing (X 4923–4929). -/
+theorem AnnularComparisonPlacement.exists_comparison_of_placement [CharZero k]
+    (p : AnnularComparisonPlacement k) :
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  p.exists_comparison (p.characterLiftsVanish (by decide))
 
 /-- If `p.defect.L` on the degree-`n` rotation-character lifts factors through
 derived induction `F.derivedInduceRight` along a dg realization functor
