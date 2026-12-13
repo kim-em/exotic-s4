@@ -85,7 +85,7 @@ missing step, not a new evaluation assumption.
 
 Consequently general partial-web sewing compatibility, the two actual
 signed saddle detachments BHPW (2.10), l.514–520, and the preservation
-exercise at l.774 remain unproved. The conditional derived gluing theory
+exercise at l.774 remain unproved. The derived gluing theory
 existence theorem in `ExoticS4/Lib/Gluing/Theory.lean` remains unchanged
 with its existing `sorry`. This PR does not complete C3.
 
@@ -96,3 +96,17 @@ No discrepancy was established in BHPW l.458–487, 514–520, 597–627,
 preservation of (2.10) as an exercise at l.774. PI-013 records the new
 independent cut states, elementary compatibility and remaining surface
 replacement comparison. The missing proof is a formalization gap.
+
+## Validation
+
+After merging main through #2060, the final full local
+`nice -n 10 lake build` passed (35,059 jobs), and the final full local
+`nice -n 10 lake lint` passed. `python3 scripts/generate-lint-imports.py`
+was run immediately before each. Kernel audits of whole-web closure,
+both Euler formulas, tensor basis reconstruction, finite state expansion,
+the independent matrix contraction, boundary basis reconstruction and
+elementary interval evaluation report only `propext`, `Classical.choice`
+and `Quot.sound`. The three new Lean files have 146, 255 and 139 lines.
+No new `sorry`, axiom or `native_decide` is added. Main.lean and PLAN.md
+are unchanged. Active PI IDs are unique after merging main, and
+`git diff --check` passed. No GitHub comments were posted.
