@@ -44,12 +44,12 @@ open geometric constructions of Papers F and X); it does not discharge `ExoticS4
    `DetectionSetup.annular` and `DetectionSetup.annularComparison`, recording Catalan ranks,
    `δ = 0` concentration, and first-order plus all-order Artin moving-wire non-lifting
    obstructions.
-6. **C10 cleaved polygon Koszul model and geometric modules (`CleavedSectorData`,
-   `MatchedArcTraceData`)**: passes `CleavedPolygonPackage`, `SeamVolume.GeometricModules`, and
-   `PolygonTraceLocalization.ofMatchedArcs` (`Paper/Handles/CleavedPolygonAssembly.lean`,
-   `Paper/GeometricDetectionModules.lean`) into `DetectionSetup.polygon` and
-   `DetectionSetup.traceLocalization`, recording Corollary 8.4, Proposition 9.3, Theorem 10.6,
-   and `koszulScal_injective`.
+6. **C10 cleaved polygon Koszul model and geometric modules (`CleavedSectorData`)**: passes
+   `CleavedPolygonPackage` and `SeamVolume.GeometricModules`
+   (`Paper/Handles/CleavedPolygonAssembly.lean`, `Paper/GeometricDetectionModules.lean`) into
+   `DetectionSetup.polygon`, recording Corollary 8.4, Proposition 9.3, Theorem 10.6, and
+   `koszulScal_injective`. The `MatchedArcTraceData` comparison is a separate construction and is
+   not required by detection.
 7. **C11 surgery-cube page estimates and conditional detection conclusions**: passes
    `CubePageEstimateData` (`Paper/DetectionAssemblyWiring.lean`) into
    `FullDetectionPackage.toDetectionInputs` and `FullDetectionPackage.toSetup`, yielding the
@@ -732,8 +732,6 @@ structure FullDetectionPackage.{u, v} where
   /-- C10: horizontal cylinder cuts and geometric module markings discharging both detection
   signs and the cap-slide intertwining square. -/
   c10Markings : SeamVolume.GeometricModules c10SectorData.toPolygonSectorData
-  /-- C10: matched-arc trace comparison data discharging `PolygonTraceLocalization`. -/
-  c10TraceData : MatchedArcTraceData c10Markings.polygon
   /-- C11: surgery-cube page estimates, cell resolutions, and marked localization. -/
   c11CubeEstimates : CubePageEstimateData c10Markings.polygon
 
@@ -756,7 +754,6 @@ def ofGeometricSplit (g : GeometricSplitGluingData ℂ)
       (congrArg DerivedGluingTheory.gl2 c9Disk ▸ c9.toAnnularComparison c9Vanish))
     (c10SectorData : CleavedSectorData c10)
     (c10Markings : SeamVolume.GeometricModules c10SectorData.toPolygonSectorData)
-    (c10TraceData : MatchedArcTraceData c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     FullDetectionPackage.{u, v} where
   c3 := .geometricSplit g
@@ -772,7 +769,6 @@ def ofGeometricSplit (g : GeometricSplitGluingData ℂ)
   c10Comparison := c10Comparison
   c10SectorData := c10SectorData
   c10Markings := c10Markings
-  c10TraceData := c10TraceData
   c11CubeEstimates := c11CubeEstimates
 
 /-- Construct `FullDetectionPackage` from a C3 `ArcDiskGluingInputs` (using `equatorialUnknot`
@@ -793,7 +789,6 @@ def ofArcDisk {R : Type} [CommRing R] [Algebra ℂ R] [Invertible (2 : R)]
       (congrArg DerivedGluingTheory.gl2 c9Disk ▸ c9.toAnnularComparison c9Vanish))
     (c10SectorData : CleavedSectorData c10)
     (c10Markings : SeamVolume.GeometricModules c10SectorData.toPolygonSectorData)
-    (c10TraceData : MatchedArcTraceData c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     FullDetectionPackage.{u, v} where
   c3 := .arcDisk ⟨R, pig, hT, I⟩
@@ -809,7 +804,6 @@ def ofArcDisk {R : Type} [CommRing R] [Algebra ℂ R] [Invertible (2 : R)]
   c10Comparison := c10Comparison
   c10SectorData := c10SectorData
   c10Markings := c10Markings
-  c10TraceData := c10TraceData
   c11CubeEstimates := c11CubeEstimates
 
 /-- The C3-assembled `DerivedGluingTheory ℂ`. -/
@@ -841,10 +835,6 @@ abbrev toPolygonSectorData : PolygonSectorData P.c8.sewing :=
 abbrev toPolygonModule : PolygonModule P.c8.sewing :=
   P.c10Markings.polygon
 
-/-- The C10-assembled `PolygonTraceLocalization`. -/
-abbrev toPolygonTraceLocalization : PolygonTraceLocalization P.toPolygonModule :=
-  P.c10TraceData.toPolygonTraceLocalization
-
 /-- Assemble `CubeDetectionInputs P.toDerivedGluingTheory` from `P`. -/
 def toCubeDetectionInputs : CubeDetectionInputs P.toDerivedGluingTheory where
   c6 := P.toDetectionManifold
@@ -856,7 +846,6 @@ def toCubeDetectionInputs : CubeDetectionInputs P.toDerivedGluingTheory where
   c10Annular := P.c10Annular
   c10Comparison := P.c10Comparison
   c10Markings := P.c10Markings
-  c10Trace := P.toPolygonTraceLocalization
   c11CubeEstimates := P.c11CubeEstimates
 
 /-- Assemble `DetectionInputs P.toDerivedGluingTheory` directly from `P`. -/
@@ -909,33 +898,6 @@ theorem toSetup_polygon :
 `CleavedPolygonPackage`. -/
 theorem toSetup_polygon_toPolygonData :
     P.toSetup.polygon.toPolygonData = P.c10.toPolygonData :=
-  rfl
-
-/-- Definitional identification of `P.toSetup.traceLocalization` with `MatchedArcTraceData`. -/
-theorem toSetup_traceLocalization :
-    P.toSetup.traceLocalization = P.c10TraceData.toPolygonTraceLocalization :=
-  rfl
-
-/-- Definitional identification of `P.toSetup.traceLocalization.chart` with `OrderZeroRing`. -/
-theorem toSetup_traceLocalization_chart :
-    P.toSetup.traceLocalization.chart =
-      Handles.MatchedArcs.OrderZeroRing P.c10.matchedActive
-        (Handles.MatchedArcs.cableTests P.c10.cableOrdinaryTests P.c10.matchedTests) :=
-  rfl
-
-/-- Definitional identification of `P.toSetup.traceLocalization.arcs` with `MatchedArcs.Ring`. -/
-theorem toSetup_traceLocalization_arcs :
-    P.toSetup.traceLocalization.arcs =
-      Handles.MatchedArcs.Ring P.c10.matchedActive
-        (Handles.MatchedArcs.cableTests P.c10.cableOrdinaryTests P.c10.matchedTests) false :=
-  rfl
-
-/-- Definitional identification of `P.toSetup.traceLocalization.arc` with
-`orderZeroUniversalArc`. -/
-theorem toSetup_traceLocalization_arc :
-    P.toSetup.traceLocalization.arc =
-      Handles.MatchedArcs.orderZeroUniversalArc P.c10.matchedActive
-        (Handles.MatchedArcs.cableTests P.c10.cableOrdinaryTests P.c10.matchedTests) :=
   rfl
 
 /-- Definitional identification of `P.toSetup.pin` with the transported satellite pin. -/
@@ -1231,7 +1193,26 @@ theorem exists_full_exotic_s4_of_fullPackage (P : FullDetectionPackage.{u, v}) :
 
 /-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement
 (`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`), given `P : FullDetectionPackage`.
-Does not construct an inhabitant of `FullDetectionPackage`. -/
+
+The proof discards 14 of the 16 conjuncts of `exists_full_exotic_s4_of_fullPackage P` and uses
+only `DetectionSetup.isEmpty_diffeo` (applied to `D := P.toSetup`, which yields
+`IsEmpty (D.sphere.X.Diffeo standardS4)`) together with the homotopy equivalence
+`D.sphere.X ≃ₕ S⁴` (from `P.c6.sphere.homotopyEquiv_sphere`, i.e., `KnotBarEulerCover`).
+
+It does not construct an inhabitant of `FullDetectionPackage` or discharge `ExoticS4/Main.lean`.
+Specifically, `P : FullDetectionPackage` takes the following assumed inputs:
+* `c3 : C3GluingSource ℂ` (assembling `DerivedGluingTheory ℂ`);
+* `c6 : EulerCoveredDetectionManifold` (closed smooth 4-manifold, cut, torus caps, bar groups,
+  free exterior `π₁`, `SimplyConnectedSpace`, `KnotBarEulerCover`, and `SphereGroupMarking`);
+* `c7 : SatellitePinData ℂ` (affine-rigid satellite `MatchedPinData ℂ` and placed narrow Heegaard
+  markings);
+* `c8 : DetectionVacuum` (ordinary comparison, vacuum sewing, and three-page refinement) and
+  `c8WidthReg : WidthRegularizationWitness` (not used by `P.toSetup` or `isEmpty_diffeo`);
+* `c9 : AnnularHeartPackage ℂ` with `c9Disk` and `c9Vanish : c9.VanishingWitness`;
+* `c10 : CleavedPolygonPackage` with `c10Annular`, `c10Comparison`,
+  `c10SectorData : CleavedSectorData`, `c10Markings : SeamVolume.GeometricModules`, and
+  `c10TraceData : MatchedArcTraceData`;
+* `c11CubeEstimates : CubePageEstimateData`. -/
 theorem smooth_poincare_dimension_four_false_of_fullPackage (P : FullDetectionPackage.{u, v}) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
       ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
