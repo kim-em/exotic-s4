@@ -49,7 +49,7 @@ take the following data, all of which are consumed.
 
 `exists_smooth_marked_positive_identification` already proves audit item 5
 for this source: choose the initial group isomorphism
-`β_M⁻¹ ∘ A ∘ β_T` in the appropriate composition order, then apply the
+`β_T ∘ A ∘ β_M⁻¹`, then apply the
 approved decision-12 theorem. The resulting `F` has its actual smooth
 boundary restriction and a path `η` from the target point to `F(v_M)`.
 The equation is `Cη ∘ F_* ∘ β_M = β_T ∘ A`, with
@@ -115,8 +115,9 @@ KnotBarHexagonRounding       KnotBarHexagonPeripheralRounding
 ```
 
 All names in this list are under `ExoticS4/Paper/Manifold/`. It is a list of
-modules whose exterior geometry is bypassed, not a claim that the current
-import graph has already stopped importing them. The finite sphere and
+modules whose exterior geometry is bypassed. A recursive inspection of the
+new `DetectionPlanarPants` import dependencies confirms that none of these
+24 modules is imported by that conditional assembly. The finite sphere and
 triangulation incidence remain useful for indexing. The existing optional
 group comparison `KnotBarSolidSphereComparison` is also unnecessary to
 transport direct source pants. No new `V_n → Solid g` comparison module
@@ -126,8 +127,37 @@ the paper's full construction.
 
 ## Status
 
+The new [KnotBarStabilizedModelPants.lean](../../ExoticS4/Paper/Manifold/KnotBarStabilizedModelPants.lean)
+proves `exists_knotPantsRealization_of_stabilization`: use the actual
+stabilized positive basis, the proved Nielsen prescription and the approved
+smooth identification to obtain the exact supplied words. Its private
+genus-transport proof retains all dependent geometric data.
+`exists_knotPantsRealization_of_initialSplitting` chooses the proved dual
+basis and target stabilization from a supplied initial splitting. The
+target genus is exactly `max 27 (g+7)`; no upper initial genus bound is used.
+
+The new [DetectionPlanarPants.lean](../../ExoticS4/Paper/DetectionPlanarPants.lean)
+proves `ReducedDetectionPin.nonempty_of_initialSplittings_and_planarPants`
+for the two supplied initial splittings, using the canonical independent
+words at the selected genera. It assumes no target bases, positive
+surjectivity or reserved-generator equations. The specialization
+`ReducedDetectionPin.nonempty_of_planarPants` chooses unmarked initial
+splittings using the inherited relative Heegaard existence theorem. This
+specialization does not establish the paper's exterior-first splitting or
+ribbon placement; the supplied-splitting version permits the independent
+p102 construction to be used later. No change to Detection's assembly or
+its joint-existence theorem is justified until the source pants exist.
+
 The source `SurfacePantsComplement` and its solid cuff-class equations are
-not yet instantiated. Consequently audit item 2, unconditional item 6 and
+not yet instantiated. The direct construction stops before the first
+nonreference smooth cuff annulus in a simultaneously disjoint full system.
+The existing smooth walls give individual generator circles; their based
+products give the right words but do not provide embedded band sums,
+compatible complementary smooth pants maps, or their exact leg parameters.
+No existing theorem constructs those data from the finite triangulation.
+An additional general geometric existence statement would be a new cited
+statement, which this task excludes. An explicit simultaneous construction
+is therefore still necessary. Consequently audit item 2, unconditional item 6 and
 unconditional item 7 remain open. Item 5 for the smooth planar source is
 already a proved consumer of decision 12. Its cited theorem and the whole
 plain `External/DiffTopKnotBar.lean` file remain unchanged.
@@ -137,3 +167,19 @@ simultaneous smooth source construction is an existing formalization
 obligation in PI-040, not a counterexample to the paper. The three inherited
 standard-topology admissions and Detection's joint-existence admission
 remain; no new cited statement or admission is proposed.
+
+Validation after the last Lean change: CILint was regenerated immediately
+before the full local `nice -n 10 lake build` (35,477 jobs), which passed,
+and again immediately before the full local `nice -n 10 lake lint`, which
+passed. Both new modules occur in CILint. All four new public theorems
+have kernel dependencies `propext`, `Classical.choice`, `Quot.sound` and
+inherited `sorryAx`: the supplied-stabilization theorem uses decision 12;
+the supplied-initial-splitting theorem and its two-bar adapter additionally
+use relative stabilization; the unmarked initial-existence specialization
+also uses relative Heegaard existence. No source proof or cited statement
+is added. The two new Lean modules have 77 and 60 lines. Protected-file
+comparisons, unique paper-issue IDs, local note links and `git diff --check`
+pass. The external file is identical to both #2144 and #2134. Resource
+exception: the final axiom audit was started before confirming that lint
+had exited; both completed successfully. All builds used the shared
+packages within the disk, memory and load limits.
