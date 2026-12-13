@@ -104,7 +104,7 @@ private theorem circleEdge_surjective (K : Component f g) :
 /-- On each sewn component, at least one fewer sewing circles than
 original facets are necessary. Parallel circles count separately
 (BHPW §2.5, l.702–740; F l.1213–1219). -/
-theorem card_vertex_le_card_circle_add_one [Finite A] [Finite B] [Finite E]
+theorem card_vertex_le_card_circle_add_one [Finite E]
     (K : Component f g) : Nat.card (Vertex f g K) ≤ Nat.card (Circle f g K) + 1 := by
   exact (connected f g K).card_vert_le_card_edgeSet_add_one.trans
     (Nat.add_le_add_right

@@ -20,6 +20,7 @@ namespace ExoticS4.Gl2.Blanchet.WebPrefoam
 
 variable {W : BicoloredWeb} [IsEmpty W.Vertex] (F G : WebPrefoam W)
 
+/-- The facet sides of either colour form a finite type. -/
 local instance (red : Bool) : Fintype (FacetSide red) :=
   match red with
   | false => inferInstanceAs (Fintype (Fin 2))
@@ -197,6 +198,7 @@ theorem existsUnique_gluedGenus_of_isEmptyVertex (red : Bool) (K : F.GluedFacet 
   (F.existsUnique_gluedGenus_iff G (F.blueCornersCompatible_of_isEmptyVertex G) red K).mpr
     (F.gluedGenus_conditions_of_isEmptyVertex G red K)
 
+/-- The bindings of the glued foam form a finite type. -/
 local instance : Fintype (F.GluedBinding G) := Fintype.ofFinite _
 
 /-- The complete glued cut surface in either color for a vertex-free
