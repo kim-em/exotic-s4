@@ -91,7 +91,12 @@ preserved.
 ## Remaining associativity and geometric adapter
 
 The binary output does not yet induce the common marked selections on
-each intermediate output in a triple sewing. The next construction must
+each intermediate output in a triple sewing. The subsequent
+[p37 orientation check](notes-p37-c3-associativity.md) proves that the
+second-input reflection must be accounted for first: unmodified iterates
+of this reflected pairing cannot have the canonical flag-preserving
+associator. The incoming/outgoing stacking operation needs an explicit
+reflection convention before constructing its induced selections. The next construction must
 start with compatible common-web selections on the three original
 prefoams, transport the still-unsewn intervals and circles through the
 first regular and binding contractions, and construct the two resulting
