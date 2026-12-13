@@ -219,7 +219,8 @@ theorem reserved_away_cycles (n : ℕ) : ∀ c t,
     cycle (n := n) c t ≠ .inl 0 ∧ ¬ Adjacent (n := n) (.inl 0) (cycle c t) ∧
     ∀ j, generatorVertex (n := n) j ≠ cycle c t ∧
       ¬ Adjacent (n := n) (generatorVertex j) (cycle c t) := by
-  simpa only [cycle, generatorVertex, adjacent_old, ne_eq, Sum.inl.injEq] using Seed.reserved_away_cycles
+  simpa only [cycle, generatorVertex, adjacent_old, ne_eq, Sum.inl.injEq] using
+    Seed.reserved_away_cycles
 
 /-- The separating cycles remain embedded, disjoint and without extra edges
 between their vertices (X 1497–1501). -/

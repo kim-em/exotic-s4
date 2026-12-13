@@ -19,6 +19,10 @@ set_option maxRecDepth 16384
 
 namespace ExoticS4.KnotBar.Pants.Seed
 
+/-- Genus prescribed by this finite incidence, not the minimal Heegaard genus
+of the satellite exterior (X l.1489–1505). -/
+abbrev genus : ℕ := 27
+
 /-- The unoriented edges, with the smaller endpoint first (X l.1493–1496). -/
 def edge : Fin 78 → Fin 28 × Fin 28 :=
   ![(0, 1),
@@ -273,6 +277,17 @@ theorem face_incidence : ∀ P,
     s((edge (pants P 0)).1, (edge (pants P 0)).2) = s(face P 0, face P 1) ∧
     s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(face P 1, face P 2) ∧
     s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(face P 0, face P 2) := by
+  decide
+
+/-- The triangle condition used by the common Heegaard interface (X l.1493–1496). -/
+theorem triangle : ∀ P, ∃ a b c : Fin 28, a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
+    s((edge (pants P 0)).1, (edge (pants P 0)).2) = s(a, b) ∧
+    s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(b, c) ∧
+    s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(a, c) :=
+  fun P => ⟨face P 0, face P 1, face P 2, face_incidence P⟩
+
+/-- Each edge belongs to exactly two distinct faces (X l.1490–1496). -/
+theorem two_faces : ∀ e, (Finset.univ.filter fun P => ∃ t, pants P t = e).card = 2 := by
   decide
 
 /-- Both endpoints of every edge belong to its chosen constituent

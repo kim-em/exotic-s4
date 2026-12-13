@@ -109,7 +109,11 @@ theorem paths_to_zero {n : ℕ} (v : Vertex n) :
     have h := Seed.paths_to_zero v
     simpa [pathToZero, List.isChain_map, adjacent_old] using h
   | inr j =>
-    simp? [pathToZero, Seed.pathToZero, List.isChain_cons, adjacent_old, adjacent_new]
+    simp only [pathToZero, Seed.pathToZero, Fin.isValue, Matrix.cons_val,
+      List.map_cons, List.map_nil, List.head?_cons, List.getLast?_cons_cons,
+      List.getLast?_singleton, List.isChain_cons, Option.mem_def, Option.some.injEq,
+      forall_eq', adjacent_new, adjacent_old, List.head?_nil, reduceCtorEq,
+      IsEmpty.forall_iff, implies_true, List.IsChain.nil, and_self, and_true, true_and]
     decide
 
 end ExoticS4.KnotBar.Pants

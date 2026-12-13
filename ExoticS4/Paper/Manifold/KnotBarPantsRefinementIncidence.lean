@@ -92,6 +92,7 @@ def Seed.incident : Fin 78 → Fin 52 × Fin 52 :=
     (48,50)]
 
 set_option maxHeartbeats 1600000 in
+-- This finite certificate checks every one of the 52 × 78 original incidences.
 /-- Complete incidence certificate for the initial triangulation (X 1489–1496). -/
 theorem Seed.mem_incident : ∀ P e,
     (∃ t, Seed.pants P t = e) ↔ P = (Seed.incident e).1 ∨ P = (Seed.incident e).2 := by
@@ -132,6 +133,7 @@ theorem side_eq_inr {n : ℕ} (j : Fin (n + 1)) (t : Fin 2)
   all_goals omega
 
 set_option maxHeartbeats 1600000 in
+-- This finite certificate checks every one of the 52 × 78 original incidences.
 /-- Removing the last original triangle removes just its three incidences
 (X 1500–1504). -/
 theorem Seed.mem_incident_without_last : ∀ P e,

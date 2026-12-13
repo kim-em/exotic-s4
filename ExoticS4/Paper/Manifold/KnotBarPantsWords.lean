@@ -84,7 +84,8 @@ theorem seedKnotPantsWord_generator {i : Fin 2} (w : SeedKnotPantsWords (B := B)
 theorem seedKnotPantsWord_cycle {i : Fin 2} (w : SeedKnotPantsWords (B := B) i) :
     (∀ t, e.seedKnotPantsWord w (KnotBar.Pants.Seed.cycle 0 t) =
       (B.selfA i.castSucc * B.selfB i.castSucc) ^ (t.val + 1)) ∧
-    (∀ t, e.seedKnotPantsWord w (KnotBar.Pants.Seed.cycle 1 t) = B.gluingMeridian i ^ (t.val + 1)) := by
+    (∀ t, e.seedKnotPantsWord w (KnotBar.Pants.Seed.cycle 1 t) =
+      B.gluingMeridian i ^ (t.val + 1)) := by
   constructor <;> intro t <;> fin_cases t <;> rfl
 
 /-- All assigned words are in every constituent incident to their vertex

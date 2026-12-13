@@ -15,7 +15,8 @@ factor has such a splitting. This module states exactly the remaining surface,
 disk-system and based-cuff realization using the existing bar interfaces.
 
 Every genus `27 + n` is now a possible target of a geometric construction
-(X 1500–1504). No upper bound on the initial four-plat splitting is imposed. No standard differential-topology
+(X 1500–1504). No upper bound on the initial four-plat splitting is imposed.
+No standard differential-topology
 admission supplies the paper-specific based placement.
 -/
 
@@ -42,7 +43,8 @@ structure KnotBarPantsRealization (n : ℕ)
   /-- The actual based oriented cuffs have the prescribed difference words
   (X l.1493–1496, 1513–1522). -/
   cuffClass_eq : ∀ r, bar.groupEquiv (embeddedPants.cuffClass r) =
-    e.knotPantsWord words (Pants.edge ((Pants.edgeEquiv n).symm r)).1 * (e.knotPantsWord words (Pants.edge ((Pants.edgeEquiv n).symm r)).2)⁻¹
+    e.knotPantsWord words (Pants.edge ((Pants.edgeEquiv n).symm r)).1 *
+      (e.knotPantsWord words (Pants.edge ((Pants.edgeEquiv n).symm r)).2)⁻¹
 
 /-- Once the actual oriented pants curves have the prescribed conjugacy
 classes, choose their basing paths to obtain the exact realization equations
@@ -55,7 +57,8 @@ noncomputable def KnotBarPantsRealization.ofConjugateCuffs
     (s : BarHeegaardSplitting bar.space (Pants.genus n))
     (D : BarPantsDecomposition s.surface (Pants.indexedPants n))
     (h : ∀ r, IsConj (bar.groupEquiv (D.cuffClass r))
-      (e.knotPantsWord w (Pants.edge ((Pants.edgeEquiv n).symm r)).1 * (e.knotPantsWord w (Pants.edge ((Pants.edgeEquiv n).symm r)).2)⁻¹)) :
+      (e.knotPantsWord w (Pants.edge ((Pants.edgeEquiv n).symm r)).1 *
+      (e.knotPantsWord w (Pants.edge ((Pants.edgeEquiv n).symm r)).2)⁻¹)) :
     KnotBarPantsRealization n e bar :=
   let ht := D.exists_tails_of_isConj bar.groupEquiv _ h
   { words := w
@@ -82,7 +85,8 @@ theorem KnotBarPantsRealization.nonempty_of_basisRealizations
     (reserved_trivial : ∀ b, φ (FreeGroup.of (.inr b)) = 1)
     (realize : ∀ A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n),
       ∃ D : BarPantsDecomposition s.surface (Pants.indexedPants n),
-        ∀ r, IsConj (bar.groupEquiv (D.cuffClass r)) (φ (A (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))) :
+        ∀ r, IsConj (bar.groupEquiv (D.cuffClass r))
+          (φ (A (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))) :
     Nonempty (KnotBarPantsRealization n e bar) := by
   obtain ⟨A, hA⟩ := e.exists_knotPants_cuff_images w φ old_surjective reserved_trivial
   obtain ⟨D, hD⟩ := realize A
