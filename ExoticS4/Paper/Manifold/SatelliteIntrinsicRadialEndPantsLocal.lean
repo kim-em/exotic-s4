@@ -51,16 +51,17 @@ open private stripPlane from ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 private def sourcePants (e b : Bool) (x : strictParameters) : planarPants :=
   ProductBar.pantsMobius (sectorPantsDiffeomorph (stripPlane b (endStrip e b x)))
 
-/-- The normalized point in the punctured-plane model for the strict end parameters of the
-marked pants decomposition (X, lines 648–655 and 856–874). -/
+/-- Given a planar diffeomorphism fixing zero and one, the normalized point in the
+punctured-plane model for the strict end parameters of the marked pants decomposition (X, lines
+648–655 and 856–874). -/
 def normalizedEndPoint (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (e b : Bool) (x : strictParameters) : planarPants :=
   ⟨E (sourcePants e b x).val,fun h ↦ (sourcePants e b x).property.1 (E.injective (h.trans h₀.symm)),
     fun h ↦ (sourcePants e b x).property.2 (E.injective (h.trans h₁.symm))⟩
 
-/-- The inverse normalized chart sends this point to the rounded physical end
-with the original polar parameters in the satellite boundary model
-(X, lines 648–655 and 856–874). -/
+/-- Given a planar diffeomorphism fixing zero and one, the inverse normalized chart sends this
+point to the rounded physical end with the original polar parameters in the satellite boundary
+model (X, lines 648–655 and 856–874). -/
 theorem normalizedChart_end_symm (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (e b : Bool) (x : strictParameters) :
     (normalizedChart p hp n s b E).symm (normalizedEndPoint E h₀ h₁ e b x).val =
@@ -137,8 +138,9 @@ private theorem radialPlane_local (e b : Bool) (x : strictParameters) :
   rw [he]
   exact hp.comp (hg := d.isLocalDiffeomorph _)
 
-/-- The normalized coordinate in the model of the marked pants decomposition is a local
-diffeomorphism on the entire strict end cylinder (X, lines 648–655 and 856–874). -/
+/-- Given a planar diffeomorphism fixing zero and one, the normalized coordinate in the model of
+the marked pants decomposition is a local diffeomorphism on the entire strict end cylinder (X,
+lines 648–655 and 856–874). -/
 theorem normalizedEndPoint_local (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (e b : Bool) :
     IsLocalDiffeomorph cylinderModel 𝓘(ℝ,ℂ) ∞ (normalizedEndPoint E h₀ h₁ e b) := by
   intro x

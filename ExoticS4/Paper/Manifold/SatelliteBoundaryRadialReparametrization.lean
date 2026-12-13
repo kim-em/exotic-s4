@@ -98,8 +98,8 @@ private theorem move_cancel (rev : Bool) (z : Pants) : move c (!rev) (move c rev
   · exact h false ⟨z,hz⟩
   · exact h true ⟨z,hz⟩
 
-/-- The radial reparametrizations glued along the common chord in the end-pants
-model for X l.648–655. -/
+/-- Given an endpoint-fixing radial homeomorphism, the radial reparametrizations glued along the
+common chord in the end-pants model for X l.648–655. -/
 def radialPantsWith : Pants ≃ₜ Pants where
   toFun := move c false
   invFun := move c true
@@ -108,8 +108,8 @@ def radialPantsWith : Pants ≃ₜ Pants where
   continuous_toFun := move_cont c false
   continuous_invFun := move_cont c true
 
-/-- The radial change takes each original half-annulus coordinate to the smoothed
-coordinate in the end-pants model for X l.648–655. -/
+/-- Given an endpoint-fixing radial homeomorphism, the radial change takes each original
+half-annulus coordinate to the smoothed coordinate in the end-pants model for X l.648–655. -/
 theorem radialPants_halfWith (b : Bool) (q : Circle × I) :
     (radialPantsWith c) (halfAnnulus b q).val =
       (smoothHalfAnnulus b (q.1, c.homeomorph q.2)).val := by
@@ -119,8 +119,8 @@ theorem radialPants_halfWith (b : Bool) (q : Circle × I) :
 
 open private coord_inner from ExoticS4.Paper.Manifold.SatelliteCutPantsModels
 
-/-- The radial change fixes the two hole boundaries, the outer rim and the chord
-pointwise in the end-pants model for X l.648–655. -/
+/-- Given an endpoint-fixing radial homeomorphism, the radial change fixes the two hole
+boundaries, the outer rim and the chord pointwise in the end-pants model for X l.648–655. -/
 theorem radialPants_fixedWith (z : Pants)
     (hz : ‖z.val‖ = 1 / 4 ∨ ‖z.val - 1‖ = 1 / 4 ∨ ‖z.val‖ = 2 ∨ z.val.re = 1 / 2) :
     (radialPantsWith c) z = z := by
@@ -155,8 +155,8 @@ private theorem move_boundary (rev : Bool) (x : pantsProductBoundary) :
   · simpa only [fix (Or.inr (Or.inl hi))] using x.property
   · simpa only [fix (Or.inr (Or.inr (Or.inl ((mem_outerWall _).mp ho))))] using x.property
 
-/-- The radial change on the two end pants extends over the compact product
-boundary in the model for X l.648–655 and 856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, the radial change on the two end pants
+extends over the compact product boundary in the model for X l.648–655 and 856–878. -/
 def radialProductBoundaryWith : pantsProductBoundary ≃ₜ pantsProductBoundary where
   toFun x := ⟨(move c false x.val.1,x.val.2),move_boundary c false x⟩
   invFun x := ⟨(move c true x.val.1,x.val.2),move_boundary c true x⟩
@@ -169,14 +169,14 @@ def radialProductBoundaryWith : pantsProductBoundary ≃ₜ pantsProductBoundary
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
-/-- The compact boundary reparametrization in the rounded model for the satellite
-bar of X l.856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, the compact boundary reparametrization in the
+rounded model for the satellite bar of X l.856–878. -/
 def radialPhysicalBoundaryWith (s : I) : boundaryFaces p hp ≃ₜ boundaryFaces p hp :=
   let P := (placementHomeomorph p hp n).trans (physicalAmbient p hp n s)
   P.symm.trans ((radialProductBoundaryWith c).trans P)
 
-/-- In the rounded placement, radial reparametrization preserves the original height
-(X, lines 652–656 and 864–883). -/
+/-- Given an endpoint-fixing radial homeomorphism, radial reparametrization preserves the
+original height in the rounded placement (X, lines 652–656 and 864–883). -/
 theorem radialPhysicalBoundary_placedWith (s : I) (z : pantsProductBoundary) :
     radialPhysicalBoundaryWith c p hp n s
       (physicalAmbient p hp n s (placementHomeomorph p hp n z)) =
@@ -217,8 +217,9 @@ private theorem radial_external (s : I) (w : Circle) :
     (radialPants_fixedWith c _ (Or.inr (Or.inr (Or.inr hc)))) rfl)
   simpa only [hf,z,Homeomorph.apply_symm_apply] using radialPhysicalBoundary_placedWith c p hp n s z
 
-/-- Change only the radial parameter on the cut-side perimeter. The radial endpoints are
-fixed, so all defining conditions of the original cut are retained (X l.652–656, 864–883). -/
+/-- Given an endpoint-fixing radial homeomorphism, change only the radial parameter on the
+cut-side perimeter. The radial endpoints are fixed, so all defining conditions of the original
+cut are retained (X l.652–656, 864–883). -/
 def polarSideWith (b : Bool) (x : polarSide b) : polarSide b := by
   have h₀ : c.homeomorph x.val.1.2 = 0 ↔ x.val.1.2 = 0 := by
     exact ⟨fun h ↦ c.homeomorph.injective (h.trans c.zero.symm), fun h ↦ h ▸ c.zero⟩
@@ -229,15 +230,15 @@ def polarSideWith (b : Bool) (x : polarSide b) : polarSide b := by
   rw [h₀, h₁]
   exact x.property
 
-/-- Changing the radial coordinate preserves the angle and height in the cut-side
-model for X l.648–655 and 856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, changing the radial coordinate preserves the
+angle and height in the cut-side model for X l.648–655 and 856–878. -/
 @[simp]
 theorem polarSideWith_val (b : Bool) (x : polarSide b) :
     (polarSideWith c b x).val = ((x.val.1.1, c.homeomorph x.val.1.2), x.val.2) := rfl
 
-/-- On either rounded cut side the boundary change replaces the original polar
-homeomorphism by the smoothed one at the prescribed radial parameter
-(X l.652–656, 864–883). -/
+/-- Given an endpoint-fixing radial homeomorphism, on either rounded cut side the boundary
+change replaces the original polar homeomorphism by the smoothed one at the prescribed radial
+parameter (X l.652–656, 864–883). -/
 theorem radialPhysicalBoundary_polarWith (s : I) (b : Bool) (x : polarSide b) :
     radialPhysicalBoundaryWith c p hp n s
       (physicalAmbient p hp n s (polarHomeomorph p hp n b x).val) =
@@ -259,8 +260,8 @@ theorem radialPhysicalBoundary_polarWith (s : I) (b : Bool) (x : polarSide b) :
 
 attribute [local irreducible] radialPhysicalBoundaryWith
 
-/-- The radial change fixes the two self meridians and the parametrized external
-cuff in the rounded model for X l.856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, the radial change fixes the two self
+meridians and the parametrized external cuff in the rounded model for X l.856–878. -/
 theorem radialPhysicalBoundary_threeCuffsWith (s : I) (r : Fin 3) (w : Circle) :
     radialPhysicalBoundaryWith c p hp n s (threeCuffs p hp n s r w) = threeCuffs p hp n s r w := by
   fin_cases r
@@ -268,8 +269,9 @@ theorem radialPhysicalBoundary_threeCuffsWith (s : I) (r : Fin 3) (w : Circle) :
   · exact radial_self c p hp n s true w
   · exact radial_external c p hp n s w
 
-/-- The standard marked homeomorphism on the radially reparametrized boundary,
-with its pants and collar formulas, in the model for X l.856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, the standard marked homeomorphism on the
+radially reparametrized boundary, with its pants and collar formulas, in the model for X
+l.856–878. -/
 theorem exists_radialStandardBoundaryWith :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ boundaryFaces p hp,
@@ -289,8 +291,8 @@ theorem exists_radialStandardBoundaryWith :
       (radialPhysicalBoundary_threeCuffsWith c p hp n s r _),
     fun x ↦ congrArg (radialPhysicalBoundaryWith c p hp n s) (he x)⟩
 
-/-- The standard marked homeomorphism after the radial change on the intrinsic
-boundary of the compact bar model for X l.856–878. -/
+/-- Given an endpoint-fixing radial homeomorphism, the standard marked homeomorphism after the
+radial change on the intrinsic boundary of the compact bar model for X l.856–878. -/
 theorem exists_intrinsicRadialStandardBoundaryWith :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp),
