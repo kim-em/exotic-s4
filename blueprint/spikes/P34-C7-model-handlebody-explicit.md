@@ -1,5 +1,10 @@
 # C7 explicit model: the oriented cuff obstruction
 
+Follow-up: [P36](P36-C7-explicit-handlebody.md),
+[#2077](https://github.com/kim-em/exotic-s4/pull/2077), edits the model convention
+globally. The obstruction below concerns the preceding angular choices.
+The algebraic obstruction for three unmodified positive words remains valid.
+
 Worker: p34-c7-model-handlebody-explicit. Base: draft
 [#2073](https://github.com/kim-em/exotic-s4/pull/2073), commit
 `1b9580ab5`. Continuation:
