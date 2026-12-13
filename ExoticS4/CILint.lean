@@ -106,6 +106,10 @@ import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.ShearModule
 import ExoticS4.Lib.Algebra.SignIdempotents
+import ExoticS4.Lib.Algebra.Sl2CasimirSplitting
+import ExoticS4.Lib.Algebra.Sl2Module
+import ExoticS4.Lib.Algebra.Sl2WhiteheadLevi
+import ExoticS4.Lib.Algebra.Sl2WhiteheadWeyl
 import ExoticS4.Lib.Algebra.SmoothJetBundleHensel
 import ExoticS4.Lib.Algebra.SmoothJetBundleIso
 import ExoticS4.Lib.Algebra.SmoothJetBundles
@@ -2462,6 +2466,7 @@ import ExoticS4.Paper.Manifold.SatellitePreferredPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePreferredSixLegs
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
+import ExoticS4.Paper.Manifold.SatelliteRelativeCylinderLocalToGlobal
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedTorusRegions
