@@ -66,7 +66,8 @@ theorem complementaryClosingSelection_initial_endpoint (a : D.ComplementaryInter
           D.complementaryTest_regular h H red _
             (D.complementaryTestIntervalEquiv h H red a).val.property⟩ false :=
   coarsenedIntervalSelection_initial_endpoint H red (D.subdivisionCircle red)
-    (D.subdivisionMarks red) (D.ComplementaryTestRegular h H red) (D.complementaryTest_regular h H red)
+    (D.subdivisionMarks red) (D.ComplementaryTestRegular h H red)
+    (D.complementaryTest_regular h H red)
     (D.complementaryClosingCircle h H red) (D.complementaryClosingCircle_range h H red) _
 
 /-- The actual coarsened arbitrary closing selection retains the
@@ -83,7 +84,8 @@ theorem complementaryClosingSelection_terminal_endpoint (a : D.ComplementaryInte
             (endpoints (D.complementaryTestNext H red) (D.ComplementaryTestRegular h H red)
               (D.complementaryTestIntervalEquiv h H red a)).val.property⟩ true :=
   coarsenedIntervalSelection_terminal_endpoint H red (D.subdivisionCircle red)
-    (D.subdivisionMarks red) (D.ComplementaryTestRegular h H red) (D.complementaryTest_regular h H red)
+    (D.subdivisionMarks red) (D.ComplementaryTestRegular h H red)
+    (D.complementaryTest_regular h H red)
     (D.complementaryClosingCircle h H red) (D.complementaryClosingCircle_range h H red) _
 
 end ExoticS4.Gl2.Blanchet.MarkedWebSewing

@@ -38,7 +38,7 @@ theorem edgeMarkedSelectionOn_initial_endpoint (a : EdgeInterval F red circle n 
     ((edgeContractedMarks_card F red circle n R hR e).trans (congrArg (· + 2) hm.symm))
     (edgeContractedSelection F red circle n R hR e a)).val = 0 then some (e.val, false) else none) =
       (if (edgeIntervalStart F red circle n R e a).val = 0 then some (e.val, false) else none)
-  simp only [pieceIndex_zero_iff _ _ _
+  simp only [pieceIndex_val_zero_iff _ _ _
     (zero_mem_edgeContractedEndpoints F red circle n R hR e)]
   rfl
 
@@ -55,7 +55,7 @@ theorem edgeMarkedSelectionOn_terminal_endpoint (a : EdgeInterval F red circle n
       then some (e.val, true) else none) =
     (if (edgeIntervalEnd F red circle n R hR e a).val = n (.inl e)
       then some (e.val, true) else none)
-  simp only [pieceIndex_last_iff _ _ _ (n (.inl e) + 1)
+  simp only [pieceIndex_val_last_iff _ _ _ (n (.inl e) + 1)
     (last_mem_edgeContractedEndpoints F red circle n R hR e)
     (fun x hx => Nat.le_of_lt_succ (Finset.mem_range.mp ((mem_suppress _ _ _).mp hx).1))]
   change (if (edgeIntervalEnd F red circle n R hR e a).val + 1 = n (.inl e) + 1

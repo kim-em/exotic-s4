@@ -56,13 +56,13 @@ theorem position_max_iff (N : ℕ) (hN : N ∈ s) (hbound : ∀ x ∈ s, x ≤ N
 
 /-- An actual coarsened piece starts at the original initial endpoint
 exactly when its marked-piece index is zero (BHPW l.478–487, 616–620, 774). -/
-theorem pieceIndex_zero_iff (m : ℕ) (hm : s.card = m + 2) (hzero : 0 ∈ s) (x : Piece s) :
+theorem pieceIndex_val_zero_iff (m : ℕ) (hm : s.card = m + 2) (hzero : 0 ∈ s) (x : Piece s) :
     (pieceIndex s m hm x).val = 0 ↔ x.val.1 = 0 :=
   position_zero_iff s hzero ⟨x.val.1, x.property.1⟩
 
 /-- An actual coarsened piece ends at the original terminal endpoint
 exactly when its marked-piece index is last (BHPW l.478–487, 616–620, 774). -/
-theorem pieceIndex_last_iff (m : ℕ) (hm : s.card = m + 2) (N : ℕ) (hN : N ∈ s)
+theorem pieceIndex_val_last_iff (m : ℕ) (hm : s.card = m + 2) (N : ℕ) (hN : N ∈ s)
     (hbound : ∀ x ∈ s, x ≤ N) (x : Piece s) :
     (pieceIndex s m hm x).val = m ↔ x.val.2 = N := by
   have hp := position_succ x.property
