@@ -91,3 +91,12 @@ Duplicate PI-040, PI-040a, PI-041, PI-042 and PI-n15f rows produced by the
 union merge were consolidated, retaining main's latest statuses and the
 additional #2045 evidence. PI-040 and PI-042 record this precise boundary.
 `Main.lean` and `PLAN.md` are unchanged.
+
+Validation: the lint import list was regenerated immediately before the
+final full local `lake build` (35,045 jobs), which passed, and again
+immediately before the final full local `lake lint`, which passed. The
+positive-point construction and exact genus budget have only `propext`,
+`Classical.choice` and `Quot.sound` in their kernel dependencies. The two
+conditional stabilization consumers additionally inherit `sorryAx` from
+the authorized external admissions. There is one new source `sorry`
+relative to #2045 and two relative to main, both in `DiffTopKnotBar.lean`.
