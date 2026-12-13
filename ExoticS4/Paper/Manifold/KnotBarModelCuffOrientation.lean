@@ -1,11 +1,11 @@
-import ExoticS4.Paper.Manifold.KnotBarModelPants
+import ExoticS4.Paper.Manifold.KnotBarPantsCuffSides
 import ExoticS4.Paper.Manifold.KnotBarPantsBasis
 import TauCeti.AlgebraicTopology.ThricePuncturedSphere.FundamentalGroup
 
 /-! # Orientation of the C7 model cuffs
 
 At X 1493–1496 the edge words are specified up to conjugation and inversion.
-The model uses oriented triangle incidence to choose those inversions.
+The finite incidence uses oriented triangle incidence to choose those inversions.
 The first pants reverses its third cuff. The unmodified difference words
 still fail the positive peripheral relation; the corrected leg directions
 satisfy it. This is a convention repair, not a contradiction to X.
@@ -31,22 +31,6 @@ theorem totalExponent_vertexWord {n : ℕ} (v : Vertex n) :
 theorem firstPants_cuffSide (n : ℕ) (r : Fin 3) :
     cuffSide (n := n) (.inl 0) r = (![false, false, true] : Fin 3 → Bool) r := by
   fin_cases r <;> rfl
-
-open scoped unitInterval in
-/-- The actual three leg loops of the first model pants follow the positive
-cuff direction at height `-1` on the first two legs, and its reverse at
-height `1` on the third (X 1490–1496). -/
-theorem firstPants_leg_eq_cuff (n : ℕ) (r : Fin 3) (t : unitInterval) :
-    ModelPants.pantsInclusion (indexedCuffSideEquiv n) (faceEquiv n (.inl 0))
-        (ModelPants.pantsLegPoint r t) =
-      ModelPants.cuffInclusion (indexedCuffSideEquiv n)
-        (edgeEquiv n (pants (n := n) (.inl 0) r))
-        ((if r = 2 then Circle.expLoop.symm t else Circle.expLoop t),
-          (if r = 2 then 1 else -1 : ℝ)) := by
-  have h := ModelPants.pantsLegPoint_eq_cuff (indexedCuffSideEquiv n)
-    (faceEquiv n (.inl 0)) r t
-  fin_cases r <;> simpa [indexedCuffSideEquiv, cuffSideEquiv, Equiv.ofBijective,
-    firstPants_cuffSide] using h
 
 /-- The three ordered edge differences of the first pants have total
 exponents `0,-1,-1` (X 1493–1496). -/
@@ -145,7 +129,7 @@ These are algebraic words, not chosen paths in a filling. -/
 noncomputable def basedLegWord {n : ℕ} (P : Face n) (r : Fin 3) :
     FreeGroup (BasisLabel n) := legTail P r * legWord P r * (legTail P r)⁻¹
 
-/-- All model pants now satisfy their positive peripheral relation with the
+/-- All oriented triangle words satisfy their positive peripheral relation with the
 ordered edge endpoints unchanged (X 1493–1496). -/
 theorem basedLegWord_relation {n : ℕ} (P : Face n) :
     basedLegWord P 0 * basedLegWord P 1 * basedLegWord P 2 = 1 := by
