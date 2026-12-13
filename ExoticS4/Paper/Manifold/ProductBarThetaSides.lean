@@ -215,8 +215,8 @@ private theorem self_halves_separate (b : Bool) (i : Fin 2)
     have hn : cutSign i x ≠ 0 := abs_pos.mp (by rw [cutSign_abs]; norm_num)
     exact (zero x).mp ((mul_eq_zero.mp hx).resolve_left hn)
 
-/-- The two unit levels lie on different components at *each* cuff, including
-the two self cuffs (X l.1619–1624). -/
+/-- Given that both unit levels of any cuff lie in one component, derive a
+contradiction: the two levels belong to different components (X l.1619–1624). -/
 theorem thetaLevels_separate (e : Fin 3) (i : Fin 2)
     (hp : thetaCollar e (1, 1) ∈ thetaComponent i)
     (hm : thetaCollar e (1, -1) ∈ thetaComponent i) : False := by
@@ -247,14 +247,6 @@ theorem thetaSide_iff (i : Fin 2) (e : Fin 3) (s : Bool) :
     · exact hm.resolve_right (thetaLevels_separate e 1 (hp.resolve_left hn))
     · exact hm.resolve_left (thetaLevels_separate e 0 (hp.resolve_right hn))
   · simp [thetaSide]
-
-/-- The full signed half-annulus is in the same component as its unit
-level, so each of the two components meets all three cuffs (X l.1619–1624). -/
-theorem thetaSide_mem (i : Fin 2) (e : Fin 3) (u : Circle) {t : ℝ} (ht : 0 < t) :
-    thetaCollar e (u, if thetaSide i e then t else -t) ∈ thetaComponent i := by
-  cases h : thetaSide i e
-  · exact negative_mem ((thetaSide_iff i e false).mpr h) u (neg_lt_zero.mpr ht)
-  · exact positive_mem ((thetaSide_iff i e true).mpr h) u ht
 
 /-- Distinct component indices have disjoint interiors (X l.1619–1624). -/
 theorem thetaComponent_pairwise : Pairwise fun i j =>

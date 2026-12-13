@@ -197,10 +197,10 @@ private theorem normalize_coordinate (b : Bool) :
     rw [hρ, (A.trans B).apply_one]
     rfl
 
-/-- The outer normal coordinate cannot extend to the whole surface with
-zeros only on the band sum and one self cuff. With such an extension, the
-winding-one map would give a map to the open cylinder with just one point
-over a regular level, hence degree ±1 (X l.1619–1624). -/
+/-- Given a continuous extension of the outer normal coordinate with zeros
+only on the band sum and one self cuff, derive a contradiction. The winding-one
+map would give a map to the open cylinder with just one point over a regular
+level, hence degree ±1 (X l.1619–1624). -/
 theorem outerCollar_no_extension (b : Bool) (g : C(RoundedBoundary, ℝ))
     (hg : ∀ u t, |t| < 1 → g (outerCollar (u, t)) = t)
     (hz : ∀ x, g x = 0 → x ∈ range smoothThetaCuff ∪ range (selfCuff b)) : False := by

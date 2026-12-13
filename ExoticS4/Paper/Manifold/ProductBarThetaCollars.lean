@@ -49,8 +49,8 @@ theorem exists_outerCollar :
   · exact htarget hx (Or.inr hb)
   · exact htarget hx (Or.inl hb)
 
-/-- On the two protected strips the annuli can be taken disjoint from any
-outer tubular neighborhood avoiding the strips (X l.1619–1624). -/
+/-- Given positive protected widths and an outer annulus disjoint from both
+closed self strips, the three annuli are pairwise disjoint (X l.1619–1624). -/
 theorem threeCollars_disjoint {δ : Bool → ℝ} (hp : ∀ b, 0 < δ b) (a : Collar)
     (hd : ∀ b, Disjoint a.target (closedSelfCollar b (δ b))) :
     let c : Fin 3 → Collar :=

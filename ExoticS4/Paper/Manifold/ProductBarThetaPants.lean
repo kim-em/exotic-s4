@@ -32,8 +32,9 @@ angular direction (X l.1619–1624). -/
         ((if rev then Circle.expLoop.symm t else Circle.expLoop t),
           if thetaSide i r then 1 else -1)
 
-/-- The two parametrizations yield the full complementary pants on the
-placed product-bar splitting at every inward height (X l.1619–1624). -/
+/-- Given planar diffeomorphisms of the two fixed components carrying the
+prescribed legs to the assigned annulus levels, construct complementary pants
+on the placed product-bar splitting at any negative inward height (X l.1619–1624). -/
 def thetaPantsComplement (h : HasThetaPantsCharts) {s : ℝ} (hs : s < 0) :
     BarPantsComplement (roundedCollaredGenusTwoEnd.boundaryParallelSurface hs)
       Theta.pants (thetaPlacement hs).cuff := by
@@ -71,8 +72,9 @@ end ExoticS4.KnotBar.ProductBar.ThetaBand
 
 namespace ExoticS4.KnotBar.CollaredGenusTwoEnd
 
-/-- Transport the complement on the same surface as the fixed cuff
-placement in the native product model (X l.1619–1624). -/
+/-- Given the native product-model identification and the prescribed planar
+parametrizations, transport the complement to the surface carrying the fixed
+cuff placement (X l.1619–1624). -/
 def productThetaComplement (H : CollaredGenusTwoEnd)
     (hmodel : H = ProductBar.roundedCollaredGenusTwoEnd)
     (h : ProductBar.ThetaBand.HasThetaPantsCharts) :

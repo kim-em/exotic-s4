@@ -176,8 +176,9 @@ private theorem external_overlap (b : Bool) :
   have cc := externalCuffCollar.toOpenPartialHomeomorph.isOpenEmbedding externalCuffCollar_source
   exact (isConnected_univ.prod hj).image _ cc.continuous.continuousOn
 
-/-- Circle maps equal to one near the two self cuffs have a logarithm on
-the complement of those cuffs in the rounded boundary (X l.1619–1624). -/
+/-- Given a circle map equal to one on open neighborhoods of both self cuffs,
+construct its logarithm on their complement in the rounded boundary
+(X l.1619–1624). -/
 theorem selfCut_lift (f : C(RoundedBoundary, Circle))
     (h : ∀ b, ∃ U : Set RoundedBoundary, IsOpen U ∧ range (selfCuff b) ⊆ U ∧
       ∀ x ∈ U, f x = 1) :

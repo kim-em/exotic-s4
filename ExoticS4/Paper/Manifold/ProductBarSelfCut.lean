@@ -43,8 +43,8 @@ theorem selfCut_eq :
   simp only [mem_compl_iff, mem_union] at *
   tauto
 
-/-- Cutting along both self circles leaves a path-connected surface. The old
-external annulus bridges its two original planar charts, at levels +1 and −1.
+/-- Cutting along both self circles leaves a path-connected surface. The original
+external annulus meets its two original planar charts at levels +1 and −1.
 This uses the actual bar coordinates (X l.1619–1624). -/
 theorem selfCut_pathConnected :
     IsPathConnected ((range (selfCuff true) ∪ range (selfCuff false))ᶜ : Set RoundedBoundary) := by

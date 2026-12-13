@@ -210,18 +210,6 @@ respectively (X l.1619–1624). -/
 @[expose] def thetaComponent (i : Fin 2) : Set RoundedBoundary :=
   connectedComponentIn thetaCut (outerCollar (1, if i = 0 then 1 else -1))
 
-/-- Both of the indicated components occur (X l.1619–1624). -/
-theorem thetaComponent_connected (i : Fin 2) : IsConnected (thetaComponent i) := by
-  refine ⟨connectedComponentIn_nonempty_iff.mpr ?_, isPreconnected_connectedComponentIn⟩
-  rw [thetaCut_eq]
-  have src (q) : q ∈ outerCollar.source := outerCollar_spec.2.1 ▸ mem_univ _
-  rintro (h | ⟨z, hz⟩)
-  · exact outerCollar_subset (outerCollar.map_source (src _)) h
-  · have he := outerCollar.toOpenPartialHomeomorph.injOn (src (z, 0)) (src _)
-      ((outerCollar_spec.2.2.1 z).trans hz)
-    have hv := congrArg Prod.snd he
-    split at hv <;> norm_num at hv
-
 /-- The components exhaust the complement of the three circles (X l.1619–1624). -/
 theorem thetaComponent_cover : thetaComponent 0 ∪ thetaComponent 1 = thetaCut := by
   unfold thetaComponent
