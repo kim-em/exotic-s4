@@ -313,4 +313,46 @@ theorem meridianSecondWeight_one (r : I) : meridianSecondWeight 1 r = 3 / 4 := b
   simp only [meridianSecondWeight, show ((1 : I) : ℝ) = 1 from rfl, mul_one]
   ring
 
+/-- The endpoint on a selected transverse side of the annulus
+(X 1489–1496). -/
+def meridianAnnulusEnd (b : Bool) : I := if b then 1 else 0
+
+/-- Each annulus boundary circle lies in its own actual incident
+triangle (X 1493–1496). -/
+theorem meridianAnnulusPoint_end_support {n : ℕ} (e : Edge n) (s : I) (b : Bool) :
+    (meridianAnnulusPoint e s (meridianAnnulusEnd b)).val.support ⊆
+      faceVertices (edgeLinkFace e b) := by
+  cases b
+  · simpa only [meridianAnnulusPoint, meridianAnnulusEnd, Bool.false_eq_true,
+      ↓reduceIte, edgeLinkFace_vertices] using negative_support e s 0 (by norm_num)
+  · simpa only [meridianAnnulusPoint, meridianAnnulusEnd, ↓reduceIte,
+      edgeLinkFace_vertices] using positive_support e s 1 (by norm_num)
+
+/-- The transverse coordinate is exactly the collar width on each
+boundary circle (X 1489–1496). -/
+theorem meridianAnnulusPoint_end_transverse {n : ℕ} (e : Edge n) (s : I) (b : Bool) :
+    (meridianAnnulusPoint e s (meridianAnnulusEnd b)).val (edgeLinkVertex e b) = 1 / 16 := by
+  cases b
+  · norm_num [meridianAnnulusEnd, meridianAnnulusPoint_negative, meridianNegativeWeight]
+  · norm_num [meridianAnnulusEnd, meridianAnnulusPoint_positive, meridianPositiveWeight]
+
+/-- Every annulus boundary point lies in the central closed hexagon of
+the correctly labelled incident triangle (X 1493–1496). -/
+theorem meridianAnnulusPoint_end_lower {n : ℕ} (e : Edge n) (s : I) (b : Bool)
+    (v : Vertex n) (hv : v ∈ faceVertices (edgeLinkFace e b)) :
+    1 / 16 ≤ (meridianAnnulusPoint e s (meridianAnnulusEnd b)).val v := by
+  have hm : v = edgeLinkVertex e b ∨ v = (edge e).1 ∨ v = (edge e).2 := by
+    simpa only [edgeLinkFace_vertices, edgeVertices, Finset.mem_insert,
+      Finset.mem_singleton] using hv
+  exact hm.elim (fun h => by
+    simpa only [h] using (meridianAnnulusPoint_end_transverse e s b).ge)
+    (fun h => h.elim (fun h => by
+      simpa only [h, meridianAnnulusPoint_fst] using
+        (show 1 / 16 ≤ meridianFirstWeight s (meridianAnnulusEnd b) by
+          linarith [meridianFirstWeight_bounds s (meridianAnnulusEnd b)]))
+      (fun h => by
+        simpa only [h, meridianAnnulusPoint_snd] using
+          (show 1 / 16 ≤ meridianSecondWeight s (meridianAnnulusEnd b) by
+            linarith [meridianSecondWeight_bounds s (meridianAnnulusEnd b)])))
+
 end ExoticS4.KnotBar.Pants
