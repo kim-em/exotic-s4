@@ -83,19 +83,6 @@ theorem ClosedPrefoam.eval_congr {F G : ClosedPrefoam} (e : F.Binding ≃ G.Bind
 
 namespace WebPrefoam
 
-/-- Closed web prefoams with identified binding circles and connected
-facets have equal evaluation when the ordered attachments, genera and
-dots agree (BHPW l.458–487, 730–747; F l.1213–1219). -/
-theorem closedEval_congr {F G : WebPrefoam emptyWeb} (e : F.BindingCircle ≃ G.BindingCircle)
-    (f : ∀ red, (F.surface red).Component ≃ (G.surface red).Component)
-    (h : ∀ red s j, f red ((F.surface red).boundary (.inl (s, j))) =
-      (G.surface red).boundary (.inl (e s, j)))
-    (g : ∀ red K, (F.surface red).genus K = (G.surface red).genus (f red K))
-    (hd : ∀ K, F.dots K = G.dots (f false K)) :
-    F.closedEval R = G.closedEval R :=
-  ClosedPrefoam.eval_congr R (F := F.toClosedPrefoam) (G := G.toClosedPrefoam)
-    e (f false) (f true) (h false) (fun s => h true s ()) (g false) (g true) hd
-
 variable {W : BicoloredWeb} (F G : WebPrefoam W)
 
 /-- Exchanging the prefoams transports every additive decoration on each
