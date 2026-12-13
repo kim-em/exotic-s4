@@ -45,7 +45,8 @@ theorem complementaryReflectedSelected_iff
   · exact fun hx => Classical.byContradiction (fun hn => hx
       ((congrArg (D.ComplementaryRegular red)
         ((reverseSegment G red (D.sewing red).circleRight
-          (D.sewing red).marksRight).symm_apply_apply x.val)).mpr ⟨x.property, fun ⟨a, ha⟩ => hn ⟨a, Subtype.ext ha⟩⟩))
+          (D.sewing red).marksRight).symm_apply_apply x.val)).mpr
+            ⟨x.property, fun ⟨a, ha⟩ => hn ⟨a, Subtype.ext ha⟩⟩))
 
 /-- The unselected reflected regular pieces are precisely the original
 selected interval occurrences (BHPW l.616–627, 774). -/

@@ -51,7 +51,8 @@ theorem complementaryCommon_incident (v : D.Vertex) (k : Fin 3)
     (hc : (D.ends (v, k)).1 = red) :
     V.reverse.toClosedWeb.incident
         ((V.ends (D.vertexRight v, k)).1, (D.flagAt red v k hc).2) = D.vertexRight v :=
-  (congrArg V.reverse.toClosedWeb.incident (D.complementaryCommon_reflectedEnd red v k hc).symm).trans
+  (congrArg V.reverse.toClosedWeb.incident
+    (D.complementaryCommon_reflectedEnd red v k hc).symm).trans
     (V.reverse.toClosedWeb.incident_ends (D.vertexRight v) k)
 
 /-- The actual second-sewing external end associated to an original

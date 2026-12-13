@@ -107,7 +107,8 @@ color (BHPW l.478–487, 616–627, 774). -/
     W.redEdge ((D.complementaryOutputWebIso h H).edge e) =
       (D.complementaryMarkedWebSewing h H).outputWeb.redEdge e := by
   simpa only [complementaryOutputWebIso, TauCeti.ClosedWeb.Iso.symm_edge] using
-    (D.complementaryInputWebIso_redEdge h H ((D.complementaryInputWebIso h H).edge.symm e)).symm.trans
+    (D.complementaryInputWebIso_redEdge h H
+      ((D.complementaryInputWebIso h H).edge.symm e)).symm.trans
     (congrArg (D.complementaryMarkedWebSewing h H).outputWeb.redEdge
       ((D.complementaryInputWebIso h H).edge.apply_symm_apply e))
 
