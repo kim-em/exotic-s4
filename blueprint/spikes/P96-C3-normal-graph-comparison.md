@@ -5,8 +5,9 @@ Worker `p96-c3-arc-movies-smoothing`, continuing merged
 [This PR](https://github.com/kim-em/exotic-s4/pull/2142) proves part of the next
 smooth framed comparison in literal C3 step 1 of
 [the route audit](https://github.com/kim-em/exotic-s4/pull/2122).
-The separate rounded-Hom and foam-quotient work in
-[#2139](https://github.com/kim-em/exotic-s4/pull/2139) is excluded.
+Main through `dd3cd8e82`, including p93’s independent merged
+[#2139](https://github.com/kim-em/exotic-s4/pull/2139), is integrated unchanged.
+Its rounded-Hom and foam-quotient work is excluded from this construction.
 
 ## Proved constructions
 
@@ -126,9 +127,23 @@ to the paper.
 
 ## Validation
 
-Final full local build, lint and kernel audits are recorded below after the
-last source edit. CILint is regenerated immediately before each full check.
+Final full local `nice -n 10 lake build` passed (35,697 jobs), and final
+full local `nice -n 10 lake lint` passed for `ExoticS4.CILint`, after
+integrating main through `dd3cd8e82`. CILint was regenerated immediately
+before each command and imports all three new modules. Earlier full builds
+also passed. All 28 public declarations across the four changed Lean modules
+were individually audited with `#print axioms`: only `propext`,
+`Classical.choice` and `Quot.sound`; none depends on `sorryAx`.
+
+`git diff --check` passes; new note links resolve and paper-issue IDs are
+unique after the main merge. The four changed Lean files have 84, 183, 159
+and 151 lines. Main.lean, PLAN.md, ExoticS4.lean and dependency pins are
+unchanged. No new sorry, axiom, native_decide, cited statement or mathematical
+hypothesis. The inherited external standard-topology admissions elsewhere in
+the project remain. The explicit smooth-section and norm hypotheses in the
+comparison theorem are consumed, and no polygon-rounding conclusion is assumed.
+
 Shared packages only; one Lake process at a time within disk, available
-memory and load limits. No new sorry, axiom or native_decide. The Lean skill
-was read from `/home/kim/.claude/skills/lean/SKILL.md`. Worktree build output
-is removed after the final push.
+memory and load limits. The Lean skill was read from
+`/home/kim/.claude/skills/lean/SKILL.md`. Worktree build output is removed
+after the final push. No GitHub comments.
