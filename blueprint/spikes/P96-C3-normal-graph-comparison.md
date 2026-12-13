@@ -138,8 +138,8 @@ were individually audited with `#print axioms`: only `propext`,
 `git diff --check` passes; new note links resolve and paper-issue IDs are
 unique after the main merge. The four changed Lean files have 84, 183, 159
 and 151 lines. Main.lean, PLAN.md, ExoticS4.lean and dependency pins are
-unchanged. No new sorry, axiom, native_decide, cited statement or mathematical
-hypothesis. The inherited external standard-topology admissions elsewhere in
+unchanged. No new sorry, axiom, native_decide, cited statement or assumed geometric
+existence. The inherited external standard-topology admissions elsewhere in
 the project remain. The explicit smooth-section and norm hypotheses in the
 comparison theorem are consumed, and no polygon-rounding conclusion is assumed.
 
