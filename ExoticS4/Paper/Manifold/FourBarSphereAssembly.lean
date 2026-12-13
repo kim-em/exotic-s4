@@ -49,7 +49,8 @@ downstream detection interfaces `TorusCap`, `KnotBarSphere`,
    `FourBarAttachment.FourBarClosedManifold`, `FourBarAttachment.FourBarClosedSphere`,
    `KnotBarSphere.ofFourBarClosed` and `SphereGroupMarking.ofFourBarClosed` are defined
    below `Detection.lean`. The meridian comparison uses the polygon-word free basis
-   `FourBarPolygonWords.polygonWordValue_freeBasis`.
+   `FourBarPolygonWords.polygonWordValue_freeBasis`. These constructors require the supplied
+   `FourBarClosedSphere` compatibility data.
 -/
 
 set_option backward.privateInPublic true
@@ -547,7 +548,7 @@ structure ClosedCutAndBarData (p₁ p₂ : ℕ) (X : ClosedSmooth4)
 /-- Closed four-manifold assembly data equipped with orientation, cut along `Y`,
 cut-sign compatibility on the caps and handle bars, and satellite peripheral
 identifications on the two knot bars `03` and `12` (the product bar `45` is marked
-unconditionally via `roundedEndGroupEquiv`). -/
+via `roundedEndGroupEquiv`). -/
 abbrev FourBarClosedSphere (p₁ p₂ : ℕ)
     {H₁₂ H₀₃ : KnotBarPiece} {a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ : Fin 2 → ℤ}
     {p : CableBar.Section × CableBar.Band}
@@ -562,7 +563,7 @@ variable {p₁ p₂ : ℕ} {H₁₂ H₀₃ : KnotBarPiece} {a₁₂ b₁₂ a�
   (S : FourBarClosedSphere p₁ p₂ M)
 
 /-- The marked bar space for each of the three handle bars, using `barZeroThreeEquiv`,
-`barTwelveEquiv`, and the unconditional `roundedEndGroupEquiv` for product bar `45`. -/
+`barTwelveEquiv`, and `roundedEndGroupEquiv` for product bar `45`. -/
 def markedBarSpace :
     ∀ i : Fin 3, MarkedBarSpace (Satellite.satelliteBarGroups p₁ p₂ S.oddOne S.oddTwo) i
   | ⟨0, _⟩ =>
