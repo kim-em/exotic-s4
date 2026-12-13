@@ -113,7 +113,7 @@ immediately before each final command and includes all three new modules.
 All 36 new public named declarations were audited in the kernel: their
 dependencies contain only `propext`, `Classical.choice` and `Quot.sound`,
 without `sorryAx`. `git diff --check` passed, active paper-issue IDs are unique
-and the protected files are unchanged. The three Lean files have 120–177
+and the protected files are unchanged. The three Lean files have 119–177
 lines. Shared prepared packages only, one lake process at a time and the
 prescribed resource limits. No GitHub comments. The worktree's build output
 is removed after the final push.
