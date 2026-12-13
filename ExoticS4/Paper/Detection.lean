@@ -317,8 +317,8 @@ structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- Based exterior and bar-group comparisons (X 816–963). -/
   groups : SphereGroupMarking sphere.toKnotBarSphere
 
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the unconditionally chosen
-prime witnesses. -/
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime witnesses
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`. -/
 def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     (m : ReducedDetectionManifold p₁ p₂) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
     (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂) :
@@ -365,7 +365,8 @@ noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
   loops := { base := p.base, tail := p.tail }
 
 /-- Reduced C8 vacuum inputs on the scalar extension `G₀.baseChange ℂ` of a rational
-`DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is constructed by `RationalFillingComparison.ofBaseChange` (X 273–280; F 199–210), leaving only the vacuum
+`DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is constructed by
+`RationalFillingComparison.ofBaseChange` (X 273–280; F 199–210), leaving only the vacuum
 sewing and three-page refinement. -/
 structure ReducedDetectionVacuum (G₀ : DerivedGluingTheory ℚ) (m : DetectionManifold)
     (p : DetectionPin (k := ℂ) m) where
