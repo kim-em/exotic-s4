@@ -70,6 +70,37 @@ theorem coord_injective : Function.Injective coord :=
     (by linarith [show (a.val.2 + 1) / 2 = (b.val.2 + 1) / 2 from
       congrArg (fun p : I × I => p.2.val) h]))
 
+/-- Every point on any of the four sides occurs in the square-boundary
+coordinates, including the corners (X 1489–1496). -/
+theorem exists_coord (s t : I) (h : s = 0 ∨ s = 1 ∨ t = 0 ∨ t = 1) :
+    ∃ a : Rim, coord a = (s, t) := by
+  have hs : |2 * s.val - 1| ≤ 1 := abs_le.mpr
+    ⟨by linarith [s.property.1], by linarith [s.property.2]⟩
+  have ht : |2 * t.val - 1| ≤ 1 := abs_le.mpr
+    ⟨by linarith [t.property.1], by linarith [t.property.2]⟩
+  have hm : max |2 * s.val - 1| |2 * t.val - 1| = 1 := by
+    rcases h with h | h | h | h
+    · simp only [h, show ((0 : I) : ℝ) = 0 from rfl]
+      convert max_eq_left ht using 1; norm_num
+    · simp only [h, show ((1 : I) : ℝ) = 1 from rfl]
+      convert max_eq_left ht using 1; norm_num
+    · simp only [h, show ((0 : I) : ℝ) = 0 from rfl]
+      convert max_eq_right hs using 1; norm_num
+    · simp only [h, show ((1 : I) : ℝ) = 1 from rfl]
+      convert max_eq_right hs using 1; norm_num
+  refine ⟨⟨(2 * s.val - 1, 2 * t.val - 1),
+    mem_sphere_zero_iff_norm.mpr (by simpa only [Prod.norm_def, Real.norm_eq_abs] using hm)⟩, ?_⟩
+  exact Prod.ext (Subtype.ext (by dsimp [coord]; ring))
+    (Subtype.ext (by dsimp [coord]; ring))
+
+/-- The lower left corner is the reference point of the four-sided
+meridian loop (X 1493–1496). -/
+def base : Rim := ⟨(-1, -1), mem_sphere_zero_iff_norm.mpr (by norm_num [Prod.norm_def])⟩
+
+/-- The reference corner has coordinates `(0,0)` (X 1493–1496). -/
+@[simp] theorem coord_base : coord base = (0, 0) :=
+  Prod.ext (Subtype.ext (by norm_num [coord, base])) (Subtype.ext (by norm_num [coord, base]))
+
 /-- The square boundary and the usual circle are homeomorphic; no smooth
 assertion is made at the corners (X 1489–1496). -/
 def circleHomeomorph : Circle ≃ₜ Rim :=
