@@ -33,13 +33,13 @@ theorem flatten_externalEndSideEquiv (red b : Bool) :
 
 /-- At an initial end, the interval is the actual outgoing interface
 (BHPW l.478–487, 616–620). -/
-theorem regularEndEquiv_initial (red : Bool) (x : D.ExternalEnd red false) :
+theorem regularEndEquiv_initialInterface (red : Bool) (x : D.ExternalEnd red false) :
     D.regularEndEquiv red false x =
       D.regularInitialEquiv red ((D.externalEndSideEquiv red false).symm x) := rfl
 
 /-- At a terminal end, the interval is recovered by reversing the
 actual endpoint bijection (BHPW l.478–487, 616–620). -/
-theorem regularEndEquiv_terminal (red : Bool) (x : D.ExternalEnd red true) :
+theorem regularEndEquiv_terminalInterface (red : Bool) (x : D.ExternalEnd red true) :
     D.regularEndEquiv red true x = (D.sewing red).regularEndpoints.symm
       (D.regularTerminalEquiv red ((D.externalEndSideEquiv red true).symm x)) := rfl
 
@@ -48,7 +48,7 @@ its actual incoming interface (BHPW l.478–487, 616–620). -/
 theorem regularEndpoints_regularEndEquiv_terminal (red : Bool) (x : D.ExternalEnd red true) :
     (D.sewing red).regularEndpoints (D.regularEndEquiv red true x) =
       D.regularTerminalEquiv red ((D.externalEndSideEquiv red true).symm x) := by
-  rw [D.regularEndEquiv_terminal, Equiv.apply_symm_apply]
+  rw [D.regularEndEquiv_terminalInterface, Equiv.apply_symm_apply]
 
 /-- Every oriented external regular end retains its actual maximal
 regular interval (BHPW l.478–487, 616–620). -/
@@ -59,9 +59,9 @@ theorem flatten_regularEndEquiv (red b : Bool) (x : D.ExternalEnd red b) :
   cases b
   · exact (congrArg
       ((D.sewing red).flattenRegularInitialEquiv (m red) (n red) (hm red) (hn red))
-      (D.regularEndEquiv_initial red x)).trans
+      (D.regularEndEquiv_initialInterface red x)).trans
         ((D.flatten_regularInitialEquiv m n hm hn red _).trans
-          ((D.flatten m n hm hn).regularEndEquiv_initial red x).symm)
+          ((D.flatten m n hm hn).regularEndEquiv_initialInterface red x).symm)
   · have h := (D.sewing red).flatten_regularEndpoints (m red) (n red) (hm red) (hn red)
       (D.regularEndEquiv red true x)
     exact ((D.flatten m n hm hn).sewing red).regularEndpoints.injective
