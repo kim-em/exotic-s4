@@ -39,7 +39,9 @@ namespace PartialComposition
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
   (ι : W.Embedding V) (κ : W.Embedding U)
 
+/-- The reduced sewn cut boundary is finite (BHPW l.458–487, 728–740). -/
 local instance (red : Bool) : Fintype (BindingBoundary F G ι κ red) := Fintype.ofFinite _
+/-- The original sewn cut boundary is finite (BHPW l.458–487, 728–740). -/
 local instance (red : Bool) : Fintype (Boundary F G ι κ red) := Fintype.ofFinite _
 
 /-- External regular circles are precisely the two sets of unselected

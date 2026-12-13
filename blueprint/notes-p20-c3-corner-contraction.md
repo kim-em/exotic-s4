@@ -115,3 +115,14 @@ current formal representation, not an error in BHPW's rounded boundary.
 No paper-issues row is added. No new `sorry`, axiom, `native_decide`, genus
 assumption or candidate-output hypothesis is introduced. Main.lean and
 PLAN.md are unchanged. No GitHub comments were posted.
+
+## Validation
+
+After merging main including #2056, the full local `nice -n 10 lake build`
+(34,997 jobs) and `nice -n 10 lake lint` passed. The import list was regenerated
+with `python3 scripts/generate-lint-imports.py` immediately before each.
+Kernel dependency audits of the local bijections, corner constructor,
+cycle comparison, full boundary equivalence, output prefoam, Euler formula
+and all attachment theorems report only `propext`, `Classical.choice` and
+`Quot.sound`, with no `sorryAx`. `git diff --check` passed. The active
+paper-issue IDs were checked after merging main; no duplicates were found.

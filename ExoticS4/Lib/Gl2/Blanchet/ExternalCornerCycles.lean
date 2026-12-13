@@ -18,10 +18,14 @@ namespace ExoticS4.Gl2.Blanchet.PartialComposition
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
   (ι : W.Embedding V) (κ : W.Embedding U)
 
+/-- Classical equality on the original cut-boundary segments (BHPW l.458–487). -/
 local instance {A : BicoloredWeb} (P : WebPrefoam A) (red : Bool) :
     DecidableEq (P.intervals.Segment red) := Classical.decEq _
+/-- The first original cut boundary has finitely many segments (BHPW l.458–487). -/
 local instance (red : Bool) : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
+/-- The second original cut boundary has finitely many segments (BHPW l.458–487). -/
 local instance (red : Bool) : Fintype (G.intervals.Segment red) := Fintype.ofFinite _
+/-- The selected regular edges of each color are finite (BHPW l.458–487). -/
 local instance (red : Bool) : Fintype {e : W.Edge // W.redEdge e = red} := Fintype.ofFinite _
 
 /-- An unselected edge retains the first original corner step
