@@ -104,3 +104,17 @@ No false assertion or new unjustified step in these paper passages was
 found. The missing embedded constructions are limitations of the current
 formalization, not new paper issues. The existing PI-013 and PI-015 scope
 is unchanged; no new paper-issue row is warranted.
+
+## Validation
+
+Final full local `nice -n 10 lake build` passed (35,677 jobs), without
+warnings, after merging main `6a1f4e558` including #2129. Final full local
+`nice -n 10 lake lint` passed. CILint was regenerated immediately before
+each command and imports all three new modules. The kernel axiom audit
+of all 67 new named declarations reports only `propext`, `Classical.choice`
+and `Quot.sound`, with no `sorryAx`. The Lean files have 240, 262 and 246
+lines. `git diff --check`, relative documentation links and uniqueness of
+main-table paper-issue IDs pass. Baseline full build and lint also passed
+before the early draft claim. Prepared shared packages only; one Lake
+process at a time within the prescribed resource limits. The worktree's
+build output is removed after the final push.
