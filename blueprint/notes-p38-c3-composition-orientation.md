@@ -64,7 +64,7 @@ self-gluing remain the downstream requirements stated in #2033.
 `exists_derivedGluingTheory` remains unchanged and admitted.
 
 Validation of the orientation correction: regenerated `ExoticS4/CILint.lean`
-immediately before full local `nice -n 10 lake build` (35,121 jobs), and again
+immediately before full local `nice -n 10 lake build` (35,127 jobs), and again
 immediately before full local `nice -n 10 lake lint`; both passed. Kernel
 audits of reflection, blue-side reflection incidence, both output prefoams,
 their Euler formulas, marked dot addition, opposite common orientations,
