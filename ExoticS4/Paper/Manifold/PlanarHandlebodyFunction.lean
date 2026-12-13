@@ -65,6 +65,18 @@ private theorem outer_triangle {g : ℕ} (i : Fin g) (z : ℂ) :
     ‖z‖ ≤ ‖z - holeCenter i‖ + ‖holeCenter i‖ := by
   simpa using norm_add_le (z - holeCenter i) (holeCenter i)
 
+/-- An inner boundary circle stays strictly inside the outer circle
+(X 1489–1496). -/
+theorem holeCircle_inside {g : ℕ} (i : Fin g) (z : ℂ)
+    (hz : ‖z - holeCenter i‖ = 1) : ‖z‖ < outerRadius g := by
+  linarith [outer_triangle i z, holeCenter_bound i]
+
+/-- An inner boundary circle stays strictly outside every other hole
+(X 1489–1496). -/
+theorem holeCircle_other {g : ℕ} (i j : Fin g) (hij : i ≠ j) (z : ℂ)
+    (hz : ‖z - holeCenter i‖ = 1) : 1 < ‖z - holeCenter j‖ := by
+  linarith [centers_separated hij, center_triangle i j z]
+
 private theorem holeFactor_nonpos {g : ℕ} (i : Fin g) (z : ℂ) :
     holeFactor i z ≤ 0 ↔ ‖z - holeCenter i‖ ≤ 1 := by
   exact sub_nonpos.trans (sq_le_one_iff₀ (norm_nonneg _))
