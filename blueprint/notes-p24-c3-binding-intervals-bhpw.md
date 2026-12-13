@@ -2,8 +2,9 @@
 
 Worker `p24-c3-binding-intervals-bhpw` continues merged
 [#2058](https://github.com/kim-em/exotic-s4/pull/2058) in
-[#2063](https://github.com/kim-em/exotic-s4/pull/2063). Boundary ports and
-associativity belong to p22 in #2060 and are excluded.
+[#2063](https://github.com/kim-em/exotic-s4/pull/2063). The marked-subdivision prerequisite from p22 in merged #2060 is included
+through main. The remaining boundary-port adapter and associativity are
+excluded from this work.
 
 ## Constructed and proved
 
@@ -35,9 +36,20 @@ Their pairing is the explicit finite contraction of the two independent
 states with the elementary sewing matrix. For elementary pairs it equals
 the actual interval-gluing evaluation.
 
-These are separate state spaces for the different cut-boundary incidences.
-They are not a presentation of `Foam(W)`, and no cup-basis or planar
-realization theorem is assumed for the abstract type `BicoloredWeb`.
+`BindingIntervalBoundaryState.lean` then contracts every original
+internal circular binding by the ordered pairing. This is a linear map
+on cut states that uses no closing prefoam. Its output `boundaryState`
+retains only external blue circles and corner cycles as indices; neither
+its state space nor the elementary matrix in `boundaryStatePairing`
+retains the original circular bindings. Their signs are in the state
+coefficients. Elementary disk prefoams without internal circular bindings
+again have their exact tensor basis states, and the boundary pairing
+recovers their actual interval-gluing evaluation.
+
+These are separate state spaces for the different interval matchings and
+corner permutations. They are not a presentation of `Foam(W)`, and no
+cup-basis or planar realization theorem is assumed for the abstract type
+`BicoloredWeb`.
 
 ## First unproved comparison
 
@@ -47,11 +59,12 @@ The exact next statement, in namespace `WebPrefoam`, is
 (R : Type*) [CommRing R] {W : BicoloredWeb}
 (F G : WebPrefoam W) (h : F.BlueCornersCompatible G) :
   (F.closedWebComposite G h).eval R =
-    WebCutBoundary.pairing R ((cutBoundary_compatible_iff F G).mpr h)
-      (cutState R F) (cutState R G)
+    boundaryStatePairing R F G h (boundaryState R F) (boundaryState R G)
 ```
 
-It is neither declared with a placeholder nor supplied as a hypothesis.
+The corresponding statement for `cutState` and `WebCutBoundary.pairing`
+before contracting the internal circular bindings is also unproved.
+Neither is declared with a placeholder or supplied as a hypothesis.
 The finite expansion of the **state** does not prove replacement of the
 actual **surface** in an arbitrary interval closure. In particular, an
 annular facet may have several regular intervals on either boundary;
