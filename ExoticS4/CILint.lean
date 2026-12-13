@@ -51,6 +51,8 @@ import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.FrobeniusExamples
 import ExoticS4.Lib.Algebra.FrobeniusKhovanovAlgebra
 import ExoticS4.Lib.Algebra.FrobeniusReciprocity
+import ExoticS4.Lib.Algebra.GaloisRingExt
+import ExoticS4.Lib.Algebra.GaloisTorsorDescent
 import ExoticS4.Lib.Algebra.GradedCompletionLimit
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
@@ -78,6 +80,7 @@ import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PantsCharacterAlgebra
 import ExoticS4.Lib.Algebra.PeripheralTrace
+import ExoticS4.Lib.Algebra.PolarizedTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.PowerSeriesHensel
 import ExoticS4.Lib.Algebra.ProfileBaseChange
@@ -1051,6 +1054,8 @@ import ExoticS4.Lib.Homological.DGCat.RightBarCone
 import ExoticS4.Lib.Homological.DGCat.ScalarFunctor
 import ExoticS4.Lib.Homological.DGCat.ScalarLift
 import ExoticS4.Lib.Homological.DGCat.SectorInduction
+import ExoticS4.Lib.Homological.DGCat.SectorVolume
+import ExoticS4.Lib.Homological.DGCat.SectorVolumeIdentities
 import ExoticS4.Lib.Homological.DGCat.SheetProjector
 import ExoticS4.Lib.Homological.DGCat.StrictRelativeBound
 import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
@@ -1131,6 +1136,7 @@ import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
 import ExoticS4.Lib.Homological.MultilinearBaseChange
 import ExoticS4.Lib.Homological.PantsLocalHomology
+import ExoticS4.Lib.Homological.PerturbationLemma
 import ExoticS4.Lib.Homological.PolynomialKoszulExtAlgebra
 import ExoticS4.Lib.Homological.PolynomialKoszulExterior
 import ExoticS4.Lib.Homological.PolynomialKoszulResolution
@@ -1140,6 +1146,7 @@ import ExoticS4.Lib.Homological.RayReduction
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.RootExtension
 import ExoticS4.Lib.Homological.SkeletalConvergence
+import ExoticS4.Lib.Homological.SpecialDeformationRetract
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.Homological.TensorEndHomotopy
@@ -1992,6 +1999,7 @@ import ExoticS4.Paper.Handles.CableUnitLift
 import ExoticS4.Paper.Handles.CableVacuumTrace
 import ExoticS4.Paper.Handles.CleavedCable
 import ExoticS4.Paper.Handles.CleavedPolygonAssembly
+import ExoticS4.Paper.Handles.CleavedSectorVolume
 import ExoticS4.Paper.Handles.CleavedSkeleta
 import ExoticS4.Paper.Handles.ConstantCuffDensity
 import ExoticS4.Paper.Handles.CuffAdjointChart
