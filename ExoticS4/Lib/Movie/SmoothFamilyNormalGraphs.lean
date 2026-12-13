@@ -125,7 +125,8 @@ theorem fibreDiffeomorph_positive
       (x := z) (by simp))
     (p₀ := (⟨0, Metric.mem_ball_self hε⟩ : U))
     (funext fun w => congrArg Prod.snd (hzero w))
-    (⟨a, by simpa only [U, TopologicalSpace.Opens.mem_mk, Metric.mem_ball, dist_zero_right] using ha⟩ : U)
+    (⟨a, by simpa only [U, TopologicalSpace.Opens.mem_mk, Metric.mem_ball, dist_zero_right]
+      using ha⟩ : U)
 
 /-- Every sufficiently small member of a jointly smooth deformation of a
 zero-section circle has a small smooth normal section. Its tube projection is
