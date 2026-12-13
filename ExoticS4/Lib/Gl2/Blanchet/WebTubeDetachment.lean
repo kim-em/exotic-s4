@@ -81,16 +81,6 @@ def attached (positive : Bool) : WebPrefoam web where
 (BHPW l.504–513). -/
 def detached : WebPrefoam web := boundary.external.elementary (fun _ => 0)
 
-/-- There are no external vertices, so every closing prefoam has the
-same ordered blue boundary convention (BHPW l.478–487, 504–513). -/
-def compatibleAttached (positive : Bool) : detached.CompatiblePrefoam :=
-  ⟨attached positive, fun v => isEmptyElim v⟩
-
-/-- The original detached prefoam in its compatible family
-(BHPW l.504–513). -/
-def compatibleDetached : detached.CompatiblePrefoam :=
-  ⟨detached, fun v => isEmptyElim v⟩
-
 variable (R : Type*) [CommRing R]
 
 
@@ -365,4 +355,3 @@ closure on every generator (BHPW l.504–523, 728–747). -/
       P.webClosurePairing R (Finsupp.single F 1) (Finsupp.single G 1) := rfl
 
 end ExoticS4.Gl2.Blanchet.WebPrefoam
-

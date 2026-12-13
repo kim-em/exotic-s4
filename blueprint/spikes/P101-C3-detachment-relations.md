@@ -96,10 +96,17 @@ is added. Existing PI-013/PI-015 retain their scope.
 
 ## Validation
 
-The baseline full local `lake build` and `lake lint` passed after
-regenerating `ExoticS4/CILint.lean` immediately before each. Both new
-modules pass a targeted local build without warnings. Final full build,
-lint and kernel audit are recorded in the PR body after the last edit.
+Final full local `nice -n 10 lake build` passed (35,703 jobs), and final
+full local `nice -n 10 lake lint` passed for `ExoticS4.CILint`.
+`python3 scripts/generate-lint-imports.py` ran immediately before each,
+after the last Lean edit. Both new modules are in CILint. The kernel audit
+of all 36 new named declarations reports only `propext`, `Classical.choice`
+and `Quot.sound`, with no `sorryAx`. The Lean files have 357 and 63 lines.
+`git diff --check` passes; filenames were checked against main, and
+paper-issue IDs are unique after merging main. Shared packages only, one
+Lake process at a time within the disk, memory and load limits. Build output
+is removed after the final push.
+
 Main.lean, PLAN.md, dependency pins, C3/C9/Detection sorries and inherited
 standard topology admissions are unchanged. No new sorry, axiom,
 native_decide, admission or unused hypothesis is introduced.
