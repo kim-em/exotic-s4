@@ -7,6 +7,7 @@ public import ExoticS4.Paper.DetectionPageSewing
 public import ExoticS4.Paper.DetectionCapLift
 public import ExoticS4.Paper.DetectionRationalFillings
 public import ExoticS4.Paper.GeometricDetectionModules
+public import ExoticS4.Paper.Manifold.PolygonCapSphereAssembly
 public import ExoticS4.Paper.Manifold.FourBarSphereAssembly
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
