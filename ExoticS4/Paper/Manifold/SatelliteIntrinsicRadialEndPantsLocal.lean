@@ -6,7 +6,8 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Deriv
 
 On either horizontal end the unrolled height is affine in the annulus
 parameter. This identifies the standard normalized pants coordinate on the
-strict radial region (X, lines 652–656 and 864–883).
+strict radial region. The end coordinates model the two ends of the pants product
+and the attaching pairs of pants (X, lines 648–655 and 856–874).
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -26,7 +27,8 @@ private def endStrip (e b : Bool) (x : strictParameters) : stripSide b := by
   have ht := x.property
   change 0 < x.val.2 ∧ x.val.2 < 1 at ht
   refine ⟨(x.val.1, ⟨axial e x.val.2,?_⟩),?_⟩
-  · cases e <;> simp only [axial, Bool.false_eq_true,ite_true,ite_false,mem_Ioo] <;> constructor <;> linarith
+  · cases e <;> simp only [axial, Bool.false_eq_true,ite_true,ite_false,mem_Ioo] <;>
+      constructor <;> linarith
   · rintro ⟨_,h⟩
     change |axial e x.val.2| ≤ 1/2 at h
     obtain ⟨ha,hb⟩ := abs_le.mp h
@@ -40,21 +42,25 @@ private theorem stripEnd_polar (p : ℕ) (hp : Odd p) (n : ℤ) (e b : Bool) (x 
   apply congrArg (polarHomeomorph p hp n b)
   apply Subtype.ext
   have h := trace_on_end e x.val.2 ⟨x.property.1.le,x.property.2.le⟩
-  cases e <;> exact Prod.ext (Prod.ext rfl (Subtype.ext (congrArg Prod.fst h))) (Subtype.ext (congrArg Prod.snd h))
+  cases e <;>
+    exact Prod.ext (Prod.ext rfl (Subtype.ext (congrArg Prod.fst h)))
+      (Subtype.ext (congrArg Prod.snd h))
 
 open private stripPlane from ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 
 private def sourcePants (e b : Bool) (x : strictParameters) : planarPants :=
   ProductBar.pantsMobius (sectorPantsDiffeomorph (stripPlane b (endStrip e b x)))
 
-/-- The normalized source point of a strict end parameter in the standard punctured plane. -/
+/-- The normalized point in the punctured-plane model for the strict end parameters of the
+marked pants decomposition (X, lines 648–655 and 856–874). -/
 def normalizedEndPoint (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (e b : Bool) (x : strictParameters) : planarPants :=
   ⟨E (sourcePants e b x).val,fun h ↦ (sourcePants e b x).property.1 (E.injective (h.trans h₀.symm)),
     fun h ↦ (sourcePants e b x).property.2 (E.injective (h.trans h₁.symm))⟩
 
 /-- The inverse normalized chart sends this point to the rounded physical end
-with the original polar parameters (X, lines 652–656 and 864–883). -/
+with the original polar parameters in the satellite boundary model
+(X, lines 648–655 and 856–874). -/
 theorem normalizedChart_end_symm (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (e b : Bool) (x : strictParameters) :
     (normalizedChart p hp n s b E).symm (normalizedEndPoint E h₀ h₁ e b x).val =
@@ -69,7 +75,7 @@ theorem normalizedChart_end_symm (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : P
 
 private def logTime (t : ℝ) := 1 + Real.log ((2+t)/(2-t))
 
-private theorem logTime_local {t : ℝ} (ht : t ∈ Ioo (-(2:ℝ)) 2) :
+private theorem logTime_local {t : ℝ} (ht : t ∈ Ioo (-(2 : ℝ)) 2) :
     IsLocalDiffeomorphAt 𝓘(ℝ,ℝ) 𝓘(ℝ,ℝ) ∞ logTime t := by
   have hp : 0 < 2+t := by linarith [ht.1]
   have hm : 0 < 2-t := by linarith [ht.2]
@@ -79,7 +85,7 @@ private theorem logTime_local {t : ℝ} (ht : t ∈ Ioo (-(2:ℝ)) 2) :
     · simp [id]
       ring
   have hD := (hd.log (div_pos hp hm).ne').const_add 1
-  refine isLocalDiffeomorphAt_of_injective_mfderiv (s := Ioo (-(2:ℝ)) 2) (fun u hu ↦ ?_)
+  refine isLocalDiffeomorphAt_of_injective_mfderiv (s := Ioo (-(2 : ℝ)) 2) (fun u hu ↦ ?_)
     isOpen_Ioo ht BoundarylessManifold.isInteriorPoint (by simp) ?_ rfl
   · have hpos : 0 < (2+u)/(2-u) := div_pos (by linarith [hu.1]) (by linarith [hu.2])
     apply ContMDiffAt.contMDiffWithinAt
@@ -115,12 +121,15 @@ private theorem radialPlane_local (e b : Bool) (x : strictParameters) :
   have hc := (isLocalDiffeomorph_subtype_val («I» := cylinderModel) x).comp
     (hg := ((Diffeomorph.refl (𝓡 1) Circle ∞).isLocalDiffeomorph x.val.1).prodMap h)
   have hp := hc.comp (hg := isLocalDiffeomorph_polar (V := ℂ) _)
-  let d : ℂ ≃ₘ[ℝ] ℂ := if b then (ContinuousLinearEquiv.neg ℝ : ℂ ≃L[ℝ] ℂ).toDiffeomorph else Diffeomorph.refl _ _ _
+  let d : ℂ ≃ₘ[ℝ] ℂ :=
+    if b then (ContinuousLinearEquiv.neg ℝ : ℂ ≃L[ℝ] ℂ).toDiffeomorph
+    else Diffeomorph.refl _ _ _
   have he : (fun y : strictParameters ↦ (stripPlane b (endStrip e b y)).val) =
       d ∘ TauCeti.polar ∘ Prod.map (id : Circle → Circle) (logTime ∘ axial e) ∘ Subtype.val := by
     funext y
     let t := (endStrip e b y).val.2
-    have hr : 0 < (2+t.val)/(2-t.val) := div_pos (by linarith [t.property.1]) (by linarith [t.property.2])
+    have hr : 0 < (2+t.val)/(2-t.val) :=
+      div_pos (by linarith [t.property.1]) (by linarith [t.property.2])
     change ((endRadius t : ℝ) : ℂ) * (markedAngle b y.val.1 : ℂ) =
       d (Real.exp ((1+Real.log ((2+t.val)/(2-t.val)))-1) • (y.val.1 : ℂ))
     rw [add_sub_cancel_left,Real.exp_log hr,Complex.real_smul]
@@ -128,12 +137,14 @@ private theorem radialPlane_local (e b : Bool) (x : strictParameters) :
   rw [he]
   exact hp.comp (hg := d.isLocalDiffeomorph _)
 
-/-- The normalized source coordinate is a local diffeomorphism on the entire strict cylinder. -/
+/-- The normalized coordinate in the model of the marked pants decomposition is a local
+diffeomorphism on the entire strict end cylinder (X, lines 648–655 and 856–874). -/
 theorem normalizedEndPoint_local (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (e b : Bool) :
     IsLocalDiffeomorph cylinderModel 𝓘(ℝ,ℂ) ∞ (normalizedEndPoint E h₀ h₁ e b) := by
   intro x
   have h := radialPlane_local e b x
-  have hS : IsLocalDiffeomorphAt cylinderModel 𝓘(ℝ,ℂ) ∞ (fun y ↦ stripPlane b (endStrip e b y)) x :=
+  have hS : IsLocalDiffeomorphAt cylinderModel 𝓘(ℝ,ℂ) ∞
+      (fun y ↦ stripPlane b (endStrip e b y)) x :=
     IsLocalDiffeomorphAt.of_comp_left (f := Subtype.val) h (isLocalDiffeomorph_subtype_val _)
       (IsInducing.subtypeVal.continuousAt_iff.mpr h.contMDiffAt.continuousAt)
   have hP := (hS.comp (hg := sectorPantsDiffeomorph.isLocalDiffeomorph _)).comp
@@ -151,14 +162,17 @@ private theorem aspect_local (s : I) {r : ℝ} (hr : r < 2) : ContDiffAt ℝ ∞
   · apply (contDiffAt_const (c := (1:ℝ))).congr_of_eventuallyEq
     filter_upwards [gt_mem_nhds h] with t ht
     apply aspect_agrees
-    have hc : clip t ≤ -(1/16) := by unfold clip; exact min_le_of_right_le (max_le (by norm_num) (by linarith))
+    have hc : clip t ≤ -(1/16) := by
+      unfold clip
+      exact min_le_of_right_le (max_le (by norm_num) (by linarith))
     rw [(profile_far s (by rw [abs_of_nonpos (by linarith : clip t ≤ 0)]; linarith)).1,
       min_eq_left (by linarith)]
   · have hl : 15/8 < r := by linarith
     let N (t : ℝ) := (1-s.val)*(t-2) + s.val*((t-2)*Real.smoothTransition (-32*(t-2)-1))
     have hN : ContDiff ℝ ∞ N := by unfold N; fun_prop
     have hEq {t : ℝ} (ht : 15/8 < t) (ht' : t < 2) : negative s (clip t) = N t := by
-      simp only [clip,max_eq_right (by linarith : -(1/8) ≤ t-2), min_eq_right (by linarith : t-2 ≤ 0)]
+      simp only [clip,max_eq_right (by linarith : -(1/8) ≤ t-2),
+        min_eq_right (by linarith : t-2 ≤ 0)]
       simp [negative,N,min_eq_left (by linarith : t-2 ≤ 0)]
     have hn : -(1/4) < N r := by rw [← hEq hl hr]; exact negative_bound s (by
       unfold clip; apply lt_min (by norm_num); exact lt_of_lt_of_le (by norm_num) (le_max_left _ _))
@@ -188,8 +202,10 @@ private theorem angularEnd_smooth (s : I) (rev : Bool) (z : BarAtlas.endFace) :
   have hK : 0 < k z.val := by cases rev <;> simp [k,aspect_pos]
   have hst : ContDiffAt ℝ ∞ (fun v ↦ stretch (k v) v) z.val := by
     simp only [stretch,Complex.mk_eq_add_mul_I]
-    exact (Complex.ofRealCLM.contDiff.contDiffAt.comp _ (hk.mul Complex.reCLM.contDiff.contDiffAt)).add
-      ((Complex.ofRealCLM.contDiff.contDiffAt.comp _ Complex.imCLM.contDiff.contDiffAt).mul contDiffAt_const)
+    exact (Complex.ofRealCLM.contDiff.contDiffAt.comp _
+      (hk.mul Complex.reCLM.contDiff.contDiffAt)).add
+      ((Complex.ofRealCLM.contDiff.contDiffAt.comp _
+        Complex.imCLM.contDiff.contDiffAt).mul contDiffAt_const)
   have hne := stretch_ne hK.ne' hz
   change ContDiffAt ℝ ∞ (fun v : ℂ ↦ ((‖v‖ / ‖stretch (k v) v‖ : ℝ) : ℂ) * stretch (k v) v) _
   exact (Complex.ofRealCLM.contDiff.contDiffAt.comp _ ((contDiffAt_id.norm ℝ hz).div
@@ -202,14 +218,16 @@ private theorem angularEnd_mem (s : I) (rev : Bool) (z : BarAtlas.endFace) :
   have hn := angular_norm hk z.val
   by_cases hi : ‖z.val‖ ≤ 15/8
   · simp [angularEnd,aspect_inner s hi,angular_one]
-  · change 1/4 < ‖angularEnd s rev z.val‖ ∧ 1/4 < ‖angularEnd s rev z.val-1‖ ∧ ‖angularEnd s rev z.val‖ < 2
+  · change 1/4 < ‖angularEnd s rev z.val‖ ∧
+      1/4 < ‖angularEnd s rev z.val-1‖ ∧ ‖angularEnd s rev z.val‖ < 2
     change ‖angularEnd s rev z.val‖ = _ at hn
     rw [hn]
     have h := norm_sub_norm_le (angularEnd s rev z.val) (1:ℂ)
     rw [hn,norm_one] at h
     exact ⟨z.property.1,by linarith,z.property.2.2⟩
 
-/-- At fixed rounding time the native angular adjustment on either open planar end is a diffeomorphism. -/
+/-- At fixed rounding time the angular adjustment in the model of the satellite boundary
+is a diffeomorphism of each open planar end (X, lines 856–874). -/
 def roundedEndDiff (s : I) : BarAtlas.endFace ≃ₘ⟮𝓘(ℝ,ℂ),𝓘(ℝ,ℂ)⟯ BarAtlas.endFace where
   toFun z := ⟨angularEnd s false z.val,angularEnd_mem s false z⟩
   invFun z := ⟨angularEnd s true z.val,angularEnd_mem s true z⟩
@@ -217,43 +235,49 @@ def roundedEndDiff (s : I) : BarAtlas.endFace ≃ₘ⟮𝓘(ℝ,ℂ),𝓘(ℝ,�
     simp only [angularEnd,Bool.false_eq_true,ite_true,ite_false,angular_norm (aspect_pos s _)]
     exact angular_back (aspect_pos s _) _)
   right_inv z := Subtype.ext (by
-    simp only [angularEnd,Bool.false_eq_true,ite_true,ite_false,angular_norm (inv_pos.mpr (aspect_pos s _))]
+    simp only [angularEnd,Bool.false_eq_true,ite_true,ite_false,
+      angular_norm (inv_pos.mpr (aspect_pos s _))]
     simpa using angular_back (inv_pos.mpr (aspect_pos s ‖z.val‖)) z.val)
-  contMDiff_toFun z := (ContMDiffAt.subtypeVal_comp_iff _ _ _).mp ((angularEnd_smooth s false z).contMDiffAt.comp z
-    contMDiff_subtypeVal.contMDiffAt)
-  contMDiff_invFun z := (ContMDiffAt.subtypeVal_comp_iff _ _ _).mp ((angularEnd_smooth s true z).contMDiffAt.comp z
-    contMDiff_subtypeVal.contMDiffAt)
+  contMDiff_toFun z := (ContMDiffAt.subtypeVal_comp_iff _ _ _).mp
+    ((angularEnd_smooth s false z).contMDiffAt.comp z contMDiff_subtypeVal.contMDiffAt)
+  contMDiff_invFun z := (ContMDiffAt.subtypeVal_comp_iff _ _ _).mp
+    ((angularEnd_smooth s true z).contMDiffAt.comp z contMDiff_subtypeVal.contMDiffAt)
 
 open private planarEnd planarEnd_local from ExoticS4.Paper.Manifold.SatelliteSmoothPolarCutSide
 open private turn_end turn fade aspect_initial from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 
-/-- The compact bar atlas used by its intrinsic boundary. -/
+/-- The charted-space structure for the compact satellite bar model (X, lines 856–866). -/
 local instance radialStrictEndBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2+1)) (Bar p hp) :=
   BarAtlas.barChartedSpace p hp
 
-/-- The intrinsic compact bar smooth structure. -/
+/-- The smooth structure on the compact satellite bar model (X, lines 856–866). -/
 local instance radialStrictEndBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2+1)) ∞ (Bar p hp) :=
   BarAtlas.barIsManifold p hp
 
-/-- The induced intrinsic boundary smooth structure. -/
+/-- The induced smooth structure on the boundary of the compact satellite bar model
+(X, lines 856–866). -/
 local instance radialStrictEndBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- Native end-face coordinates after the actual physical rounding at time `s`. -/
+/-- The end-face parametrization in the satellite boundary model after rounding at time `s`
+(X, lines 856–874). -/
 def roundedPolarEnd (p : ℕ) (hp : Odd p) (s : I) (e b : Bool) (x : strictParameters) :=
   (BarAtlas.endFaceDiffeomorph p hp e (roundedEndDiff s (planarEnd b x))).val
 
-/-- The rounded end has the exact native complex coordinate after the angular adjustment. -/
+/-- In the satellite boundary model, the rounded end has the complex coordinate given by
+the angular adjustment (X, lines 856–874). -/
 theorem roundedPolarEnd_coe (p : ℕ) (hp : Odd p) (s : I) (e b : Bool) (x : strictParameters) :
     (roundedPolarEnd p hp s e b x).val = fromPants p hp
       (⟨(roundedEndDiff s (planarEnd b x)).val,(roundedEndDiff s (planarEnd b x)).property.1.le,
-        (roundedEndDiff s (planarEnd b x)).property.2.1.le,(roundedEndDiff s (planarEnd b x)).property.2.2.le⟩,
+        (roundedEndDiff s (planarEnd b x)).property.2.1.le,
+        (roundedEndDiff s (planarEnd b x)).property.2.2.le⟩,
         endpointHeight e) := rfl
 
-/-- At time zero the rounded coordinate is the original strict smooth end chart. -/
+/-- At time zero the rounded coordinate of the satellite boundary model agrees with
+the original strict smooth end parametrization (X, lines 856–874). -/
 theorem roundedPolarEnd_zero (p : ℕ) (hp : Odd p) (e b : Bool) (x : strictParameters) :
     roundedPolarEnd p hp 0 e b x = smoothPolarEnd p hp e b x := by
   apply congrArg Subtype.val
@@ -262,37 +286,47 @@ theorem roundedPolarEnd_zero (p : ℕ) (hp : Odd p) (e b : Bool) (x : strictPara
   change angular (aspect 0 _) _ = _
   rw [aspect_initial,angular_one]
 
-/-- Every strict radial parameter gives a local diffeomorphism into the actual rounded end. -/
+/-- At each strict radial parameter the rounded end parametrization of the satellite boundary
+model is a local diffeomorphism (X, lines 856–874). -/
 theorem roundedPolarEnd_local (p : ℕ) (hp : Odd p) (s : I) (e b : Bool) (x : strictParameters) :
     IsLocalDiffeomorphAt cylinderModel (𝓡 2) ∞ (roundedPolarEnd p hp s e b) x :=
   (((planarEnd_local b x).comp (hg := (roundedEndDiff s).isLocalDiffeomorph _)).comp
-    (hg := (BarAtlas.endFaceDiffeomorph p hp e).isLocalDiffeomorph _)).comp (hg := isLocalDiffeomorph_subtype_val _)
+    (hg := (BarAtlas.endFaceDiffeomorph p hp e).isLocalDiffeomorph _)).comp
+    (hg := isLocalDiffeomorph_subtype_val _)
 
-private theorem roundedPolarEnd_place (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (e b : Bool) (x : strictParameters) :
+private theorem roundedPolarEnd_place (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (e b : Bool)
+    (x : strictParameters) :
     (physicalAmbient p hp n s (smoothPolarHomeomorph p hp n b (polarEndParameter e b x)).val).val =
       physicalBar p hp (roundedPolarEnd p hp s e b x).val := by
-  let z := (placementHomeomorph p hp n).symm (smoothPolarHomeomorph p hp n b (polarEndParameter e b x)).val
+  let z := (placementHomeomorph p hp n).symm
+    (smoothPolarHomeomorph p hp n b (polarEndParameter e b x)).val
   have he : z.val = ((smoothHalfAnnulus b (polarEndParameter e b x).val.1).val,endpointHeight e) :=
     smoothPolarHomeomorph_placement p hp n b _
   let m := modelAmbient n s z
   have ht : endpointHeight e = 0 ∨ endpointHeight e = 1 := by cases e <;> simp [endpointHeight]
   have hm : m.val.2 = endpointHeight e := congrArg Prod.snd he
-  let r : retainedFaces := ⟨m.val, (ht.imp_left (hm.trans ·)).imp_right (fun h ↦ Or.inl (hm.trans h))⟩
+  let r : retainedFaces :=
+    ⟨m.val, (ht.imp_left (hm.trans ·)).imp_right (fun h ↦ Or.inl (hm.trans h))⟩
   change physicalBar p hp (boundarySurface p hp (boundaryTwist n ⟨r.val,Or.inl r.property⟩)) = _
   rw [boundaryTwist_retained,boundarySurface_retained]
   apply congrArg (physicalBar p hp)
   apply congrArg (fromPants p hp)
   refine Prod.ext (Subtype.ext ?_) hm
-  change (Circle.exp (fade ‖z.val.1.val‖ * turn n s z.val.2) : ℂ) * angular (aspect s ‖z.val.1.val‖) z.val.1.val =
+  change (Circle.exp (fade ‖z.val.1.val‖ * turn n s z.val.2) : ℂ) *
+      angular (aspect s ‖z.val.1.val‖) z.val.1.val =
     angular (aspect s ‖(planarEnd b x).val‖) (planarEnd b x).val
-  rw [turn_end n s z.val.2 (by rw [show z.val.2 = endpointHeight e from congrArg Prod.snd he]; exact ht)]
+  rw [turn_end n s z.val.2 (by
+    rw [show z.val.2 = endpointHeight e from congrArg Prod.snd he]
+    exact ht)]
   simp only [mul_zero,Circle.exp_zero,Circle.coe_one,one_mul,he]
   rfl
 
-attribute [local irreducible] radialPhysicalBoundary smoothPolarHomeomorph roundedPolarEnd normalizedEndPoint
+attribute [local irreducible] radialPhysicalBoundary smoothPolarHomeomorph roundedPolarEnd
+  normalizedEndPoint
 
-/-- The same marked comparison has smooth local pants restrictions on the images
-of both strict horizontal end cylinders at every rounding time. -/
+/-- The marked boundary comparison restricts to local diffeomorphisms on the images of both
+strict horizontal end cylinders at every rounding time in the model of the satellite marking
+(X, lines 648–655 and 856–874). -/
 theorem exists_intrinsicRadialStandardBoundary_end_local (p : ℕ) (hp : Odd p) (n : ℤ) :
     ∃ (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1), ∀ s : I,
       ∃ H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp),
@@ -317,7 +351,8 @@ theorem exists_intrinsicRadialStandardBoundary_end_local (p : ℕ) (hp : Odd p) 
     apply Subtype.ext
     apply (physicalBar p hp).injective
     rw [hp']
-    change (radialPhysicalBoundary p hp n s ((normalizedChart p hp n s b (E b)).symm (Z y).val)).val = _
+    change (radialPhysicalBoundary p hp n s
+      ((normalizedChart p hp n s b (E b)).symm (Z y).val)).val = _
     rw [normalizedChart_end_symm,radialPhysicalBoundary_polar]
     exact roundedPolarEnd_place p hp n s e b y
   refine ⟨hZ x,?_⟩

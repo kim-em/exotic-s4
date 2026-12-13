@@ -5,8 +5,8 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 # Smooth coordinates on the full open puncture walls
 
 The native height ranges over the entire interval between the two end faces.
-The angle and height are those of the original physical wall in the compact
-bar (X, lines 652–656 and 864–883).
+The angle and height are the product coordinates on each strand annulus in the
+model of X, lines 856–867.
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -24,7 +24,7 @@ open private ExoticS4.KnotBar.Satellite.MarkedSatellite.SeparatingSlit.placement
 
 local instance punctureWallCircleDimension : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by simp⟩
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (X, lines 856–866). -/
 local instance punctureWallBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
@@ -113,12 +113,12 @@ private def nativeWallHomeomorph (b : Bool) : Circle × outsideHeights ≃ₜ fu
     · apply Continuous.subtype_mk; fun_prop
 
 /-- The selected puncture wall in the native product boundary
-(X, lines 652–656 and 864–883). -/
+(X, lines 856–867). -/
 def punctureWallCoordinates (b : Bool) (q : Circle × outsideHeights) : pantsProductBoundary :=
   (nativeWallHomeomorph b q).val
 
-/-- The native puncture wall uses radius one quarter and the original height
-(X, lines 652–656 and 864–883). -/
+/-- The puncture wall uses radius one quarter in the planar model of the strand
+annulus and preserves its product height (X, lines 856–867). -/
 theorem punctureWallCoordinates_val (b : Bool) (q : Circle × outsideHeights) :
     (punctureWallCoordinates b q).val =
       ((halfAnnulus b (q.1, 0)).val, ⟨q.2.val, q.2.property.1.le, q.2.property.2.le⟩) := rfl
@@ -128,13 +128,13 @@ section Physical
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
 /-- The whole open puncture wall in the physical boundary, at all heights in `(0,1)`
-(X, lines 652–656 and 864–883). -/
+(X, lines 856–867). -/
 def physicalPunctureWall (b : Bool) : Opens (boundaryFaces p hp) :=
   ⟨(placementHomeomorph p hp n).symm ⁻¹' fullWallRegion b,
     (fullWallRegion b).isOpen.preimage (placementHomeomorph p hp n).symm.continuous⟩
 
 /-- Product coordinates on the entire open puncture wall, with its native height
-and meridian argument (X, lines 652–656 and 864–883). -/
+and meridian argument (X, lines 856–867). -/
 def physicalPunctureWallHomeomorph (b : Bool) :
     Circle × outsideHeights ≃ₜ physicalPunctureWall p hp n b :=
   (nativeWallHomeomorph b).trans (((placementHomeomorph p hp n).image (fullWallRegion b)).trans
@@ -143,7 +143,7 @@ def physicalPunctureWallHomeomorph (b : Bool) :
 end Physical
 
 /-- The full open puncture wall in the intrinsic boundary
-(X, lines 652–656 and 864–883). -/
+(X, lines 856–867). -/
 def intrinsicPunctureWall (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) :
     Opens ((𝓡∂ 3).boundary (Bar p hp)) :=
   ⟨physicalBoundary p hp ⁻¹' physicalPunctureWall p hp n b,
@@ -232,7 +232,7 @@ private theorem wallChart_symm_smooth (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool
     exact (contMDiff_snd.comp hp').congr (fun y ↦ (congrArg Prod.snd (hz y)).symm)
 
 /-- The full open puncture wall is smoothly parametrized by its original
-meridian angle and native height (X, lines 652–656 and 864–883). -/
+meridian angle and native height (X, lines 856–867). -/
 def punctureWallDiffeomorph (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) :
     (Circle × outsideHeights) ≃ₘ⟮(𝓡 1).prod 𝓘(ℝ),𝓡 2⟯ intrinsicPunctureWall p hp n b where
   toEquiv := (wallChart p hp n b).toEquiv
@@ -240,7 +240,7 @@ def punctureWallDiffeomorph (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool) :
   contMDiff_invFun := wallChart_symm_smooth p hp n b
 
 /-- The intrinsic wall chart in the original compact satellite placement
-(X, lines 652–656 and 864–883). -/
+(X, lines 856–867). -/
 theorem punctureWallDiffeomorph_physical (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
     (q : Circle × outsideHeights) :
     physicalBoundary p hp (punctureWallDiffeomorph p hp n b q).val =
@@ -248,7 +248,7 @@ theorem punctureWallDiffeomorph_physical (p : ℕ) (hp : Odd p) (n : ℤ) (b : B
   (physicalBoundary p hp).apply_symm_apply _
 
 /-- The open wall chart has the original planar and interval coordinates
-in the compact bar (X, lines 652–656 and 864–883). -/
+in the compact bar (X, lines 856–867). -/
 theorem punctureWallDiffeomorph_native (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
     (q : Circle × outsideHeights) :
     (punctureWallDiffeomorph p hp n b q).val.val =
@@ -257,7 +257,7 @@ theorem punctureWallDiffeomorph_native (p : ℕ) (hp : Odd p) (n : ℤ) (b : Boo
   wallChart_value p hp n b q
 
 /-- On the original middle band the two intrinsic wall charts have identical
-meridian-angle and height parameters (X, lines 652–656 and 864–883). -/
+meridian-angle and height parameters (X, lines 648–655 and 856–867). -/
 theorem punctureWallDiffeomorph_middle (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool)
     (w : Circle) (t : selfHeights) :
     (punctureWallDiffeomorph p hp n b

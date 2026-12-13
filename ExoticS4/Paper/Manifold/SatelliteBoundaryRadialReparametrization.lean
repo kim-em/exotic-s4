@@ -18,7 +18,7 @@ open EndPantsAnnuli SeparatingSlit DrilledTube CornerRounding StandardMarking
 /-- A change of radial parameter preserving the two boundary circles of a half-annulus
 (X l.652–656, 864–883). -/
 structure RadialParameterChange where
-  /-- Homeomorphism of the radial interval. -/
+  /-- Homeomorphism of the radial interval in the model for X l.648–655. -/
   homeomorph : I ≃ₜ I
   zero : homeomorph 0 = 0
   one : homeomorph 1 = 1
@@ -38,7 +38,7 @@ private theorem halfChange_wall (b : Bool) (w : Circle) {u : I} (hu : u = 0 ∨ 
   rcases hu with rfl | rfl <;>
     simp [halfChange, c.zero, c.one, smoothHalfAnnulus_inner, smoothHalfAnnulus_outer]
 
-private theorem halfChange_chord (b : Bool) (x : halfPants b) (hx : x.val.val.re = 1/2) :
+private theorem halfChange_chord (b : Bool) (x : halfPants b) (hx : x.val.val.re = 1 / 2) :
     halfChange c b x = x := by
   obtain ⟨⟨w,u⟩,rfl⟩ := (halfAnnulus b).surjective x
   exact halfChange_wall c b w (Or.inr (by by_contra h; exact (halfAnnulus_before_outer b w h).2 hx))
@@ -46,7 +46,7 @@ private theorem halfChange_chord (b : Bool) (x : halfPants b) (hx : x.val.val.re
 private def piece (rev b : Bool) : halfPants b ≃ₜ halfPants b :=
   if rev then (halfChange c b).symm else halfChange c b
 
-private theorem piece_chord (rev b : Bool) (x : halfPants b) (hx : x.val.val.re = 1/2) :
+private theorem piece_chord (rev b : Bool) (x : halfPants b) (hx : x.val.val.re = 1 / 2) :
     piece c rev b x = x := by
   cases rev
   · exact halfChange_chord c b x hx
@@ -56,7 +56,8 @@ private def move (rev : Bool) (z : Pants) : Pants :=
   if h : z.val.re ≤ 1/2 then (piece c rev false ⟨z,h⟩).val
   else (piece c rev true ⟨z,le_of_not_ge h⟩).val
 
-private theorem move_half (rev b : Bool) (x : halfPants b) : move c rev x.val = (piece c rev b x).val := by
+private theorem move_half (rev b : Bool) (x : halfPants b) :
+    move c rev x.val = (piece c rev b x).val := by
   cases b
   · rw [move, dite_eq_left (show x.val.val.re ≤ 1/2 from x.property)]
   · have hx : 1/2 ≤ x.val.val.re := x.property
@@ -97,7 +98,8 @@ private theorem move_cancel (rev : Bool) (z : Pants) : move c (!rev) (move c rev
   · exact h false ⟨z,hz⟩
   · exact h true ⟨z,hz⟩
 
-/-- The two radial reparametrizations glued along the common chord of the end pants. -/
+/-- The radial reparametrizations glued along the common chord in the end-pants
+model for X l.648–655. -/
 def radialPantsWith : Pants ≃ₜ Pants where
   toFun := move c false
   invFun := move c true
@@ -106,7 +108,8 @@ def radialPantsWith : Pants ≃ₜ Pants where
   continuous_toFun := move_cont c false
   continuous_invFun := move_cont c true
 
-/-- The radial change takes every original half-annulus coordinate to the smoothed coordinate. -/
+/-- The radial change takes each original half-annulus coordinate to the smoothed
+coordinate in the end-pants model for X l.648–655. -/
 theorem radialPants_halfWith (b : Bool) (q : Circle × I) :
     (radialPantsWith c) (halfAnnulus b q).val =
       (smoothHalfAnnulus b (q.1, c.homeomorph q.2)).val := by
@@ -116,12 +119,14 @@ theorem radialPants_halfWith (b : Bool) (q : Circle × I) :
 
 open private coord_inner from ExoticS4.Paper.Manifold.SatelliteCutPantsModels
 
-/-- The radial change fixes the two hole boundaries, the outer rim and the chord pointwise. -/
+/-- The radial change fixes the two hole boundaries, the outer rim and the chord
+pointwise in the end-pants model for X l.648–655. -/
 theorem radialPants_fixedWith (z : Pants)
-    (hz : ‖z.val‖ = 1/4 ∨ ‖z.val-1‖ = 1/4 ∨ ‖z.val‖ = 2 ∨ z.val.re = 1/2) :
+    (hz : ‖z.val‖ = 1 / 4 ∨ ‖z.val - 1‖ = 1 / 4 ∨ ‖z.val‖ = 2 ∨ z.val.re = 1 / 2) :
     (radialPantsWith c) z = z := by
   obtain ⟨q,hq⟩ := cover_quotient.surjective z
-  have h (b : Bool) (x : Circle × I) (he : (halfAnnulus b x).val = z) : (radialPantsWith c) z = z := by
+  have h (b : Bool) (x : Circle × I) (he : (halfAnnulus b x).val = z) :
+      (radialPantsWith c) z = z := by
     rw [← he] at hz ⊢
     have hu : x.2 = 0 ∨ x.2 = 1 := by
       rcases hz with h | h | h | h
@@ -150,7 +155,8 @@ private theorem move_boundary (rev : Bool) (x : pantsProductBoundary) :
   · simpa only [fix (Or.inr (Or.inl hi))] using x.property
   · simpa only [fix (Or.inr (Or.inr (Or.inl ((mem_outerWall _).mp ho))))] using x.property
 
-/-- The radial change on both horizontal ends, extended over the compact product boundary. -/
+/-- The radial change on the two end pants extends over the compact product
+boundary in the model for X l.648–655 and 856–878. -/
 def radialProductBoundaryWith : pantsProductBoundary ≃ₜ pantsProductBoundary where
   toFun x := ⟨(move c false x.val.1,x.val.2),move_boundary c false x⟩
   invFun x := ⟨(move c true x.val.1,x.val.2),move_boundary c true x⟩
@@ -163,7 +169,8 @@ def radialProductBoundaryWith : pantsProductBoundary ≃ₜ pantsProductBoundary
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
-/-- The compact physical boundary reparametrization in the rounded marking. -/
+/-- The compact boundary reparametrization in the rounded model for the satellite
+bar of X l.856–878. -/
 def radialPhysicalBoundaryWith (s : I) : boundaryFaces p hp ≃ₜ boundaryFaces p hp :=
   let P := (placementHomeomorph p hp n).trans (physicalAmbient p hp n s)
   P.symm.trans ((radialProductBoundaryWith c).trans P)
@@ -171,12 +178,14 @@ def radialPhysicalBoundaryWith (s : I) : boundaryFaces p hp ≃ₜ boundaryFaces
 /-- In the rounded placement, radial reparametrization preserves the original height
 (X, lines 652–656 and 864–883). -/
 theorem radialPhysicalBoundary_placedWith (s : I) (z : pantsProductBoundary) :
-    radialPhysicalBoundaryWith c p hp n s (physicalAmbient p hp n s (placementHomeomorph p hp n z)) =
+    radialPhysicalBoundaryWith c p hp n s
+      (physicalAmbient p hp n s (placementHomeomorph p hp n z)) =
       physicalAmbient p hp n s (placementHomeomorph p hp n ((radialProductBoundaryWith c) z)) := by
   simp [radialPhysicalBoundaryWith]
 
 private theorem radial_self (s : I) (b : Bool) (w : Circle) :
-    radialPhysicalBoundaryWith c p hp n s (strandMeridian p hp n b w) = strandMeridian p hp n b w := by
+    radialPhysicalBoundaryWith c p hp n s (strandMeridian p hp n b w) =
+      strandMeridian p hp n b w := by
   let z := (placementHomeomorph p hp n).symm (strandMeridian p hp n b w)
   have he : z.val.1 = (halfAnnulus b (w,0)).val := by
     change ((placementHomeomorph p hp n).symm (placementHomeomorph p hp n _)).val.1 = _
@@ -193,7 +202,8 @@ private theorem radial_self (s : I) (b : Bool) (w : Circle) :
 open private perimeter_range from ExoticS4.Paper.Manifold.SatelliteSectorMarkedCollar
 
 private theorem radial_external (s : I) (w : Circle) :
-    radialPhysicalBoundaryWith c p hp n s (physicalAmbient p hp n s ((perimeter p hp n).toCircle w)) =
+    radialPhysicalBoundaryWith c p hp n s
+      (physicalAmbient p hp n s ((perimeter p hp n).toCircle w)) =
       physicalAmbient p hp n s ((perimeter p hp n).toCircle w) := by
   let z := (placementHomeomorph p hp n).symm ((perimeter p hp n).toCircle w)
   have hm := mem_range_self (f := (perimeter p hp n).toCircle) w
@@ -219,6 +229,8 @@ def polarSideWith (b : Bool) (x : polarSide b) : polarSide b := by
   rw [h₀, h₁]
   exact x.property
 
+/-- Changing the radial coordinate preserves the angle and height in the cut-side
+model for X l.648–655 and 856–878. -/
 @[simp]
 theorem polarSideWith_val (b : Bool) (x : polarSide b) :
     (polarSideWith c b x).val = ((x.val.1.1, c.homeomorph x.val.1.2), x.val.2) := rfl
@@ -236,7 +248,8 @@ theorem radialPhysicalBoundary_polarWith (s : I) (b : Bool) (x : polarSide b) :
     change ((placementHomeomorph p hp n).symm (placementHomeomorph p hp n _)).val = _
     rw [Homeomorph.symm_apply_apply]
     rfl
-  have hm : (radialProductBoundaryWith c) z = P.symm (smoothPolarHomeomorph p hp n b (polarSideWith c b x)).val := by
+  have hm : (radialProductBoundaryWith c) z =
+      P.symm (smoothPolarHomeomorph p hp n b (polarSideWith c b x)).val := by
     apply Subtype.ext
     rw [smoothPolarHomeomorph_placement]
     change ((radialPantsWith c) z.val.1,z.val.2) = _
@@ -246,7 +259,8 @@ theorem radialPhysicalBoundary_polarWith (s : I) (b : Bool) (x : polarSide b) :
 
 attribute [local irreducible] radialPhysicalBoundaryWith
 
-/-- Both self meridians and the rounded external parameter are fixed pointwise. -/
+/-- The radial change fixes the two self meridians and the parametrized external
+cuff in the rounded model for X l.856–878. -/
 theorem radialPhysicalBoundary_threeCuffsWith (s : I) (r : Fin 3) (w : Circle) :
     radialPhysicalBoundaryWith c p hp n s (threeCuffs p hp n s r w) = threeCuffs p hp n s r w := by
   fin_cases r
@@ -254,24 +268,29 @@ theorem radialPhysicalBoundary_threeCuffsWith (s : I) (r : Fin 3) (w : Circle) :
   · exact radial_self c p hp n s true w
   · exact radial_external c p hp n s w
 
-/-- Transport the standard comparison, with its precise pants and collar placements,
-to the radial physical boundary. -/
+/-- The standard marked homeomorphism on the radially reparametrized boundary,
+with its pants and collar formulas, in the model for X l.856–878. -/
 theorem exists_radialStandardBoundaryWith :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ boundaryFaces p hp,
         (∀ (i : Fin 2) (z : planarPants), H (pantsInclusion i z) =
           radialPhysicalBoundaryWith c p hp n s
             ((normalizedChart p hp n s (decide (i=1)) (E (decide (i=1)))).symm z.val)) ∧
-        (∀ (r : Fin 3) (w : Circle), H (markedCuff r w) = threeCuffs p hp n s r (modelCuffPhase p hp n r w)) ∧
-        ∀ x : Circle × ℝ, H (cuffInclusion 2 x) = radialPhysicalBoundaryWith c p hp n s (polarCollar p hp n s x) := by
+        (∀ (r : Fin 3) (w : Circle),
+          H (markedCuff r w) = threeCuffs p hp n s r (modelCuffPhase p hp n r w)) ∧
+        ∀ x : Circle × ℝ, H (cuffInclusion 2 x) =
+          radialPhysicalBoundaryWith c p hp n s (polarCollar p hp n s x) := by
   obtain ⟨E,hE,h⟩ := exists_standardBoundaryHomeomorph p hp n
   refine ⟨E,hE,fun s ↦ ?_⟩
   obtain ⟨H,hp',hc,he⟩ := h s
-  exact ⟨H.trans (radialPhysicalBoundaryWith c p hp n s),fun i z ↦ congrArg (radialPhysicalBoundaryWith c p hp n s) (hp' i z),
-    fun r w ↦ (congrArg (radialPhysicalBoundaryWith c p hp n s) (hc r w)).trans (radialPhysicalBoundary_threeCuffsWith c p hp n s r _),
+  exact ⟨H.trans (radialPhysicalBoundaryWith c p hp n s),
+    fun i z ↦ congrArg (radialPhysicalBoundaryWith c p hp n s) (hp' i z),
+    fun r w ↦ (congrArg (radialPhysicalBoundaryWith c p hp n s) (hc r w)).trans
+      (radialPhysicalBoundary_threeCuffsWith c p hp n s r _),
     fun x ↦ congrArg (radialPhysicalBoundaryWith c p hp n s) (he x)⟩
 
-/-- The transported standard comparison on the intrinsic compact bar boundary. -/
+/-- The standard marked homeomorphism after the radial change on the intrinsic
+boundary of the compact bar model for X l.856–878. -/
 theorem exists_intrinsicRadialStandardBoundaryWith :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp),
@@ -294,26 +313,31 @@ theorem exists_intrinsicRadialStandardBoundaryWith :
 
 section Unrescaled
 
-/-- The two radial reparametrizations glued along the common chord of the end pants. -/
+/-- The radial reparametrizations glued along the common chord in the end-pants
+model for X l.648–655. -/
 def radialPants : Pants ≃ₜ Pants :=
   radialPantsWith RadialParameterChange.identity
 
-/-- The radial change takes every original half-annulus coordinate to the smoothed coordinate. -/
+/-- The radial change takes each original half-annulus coordinate to the smoothed
+coordinate in the end-pants model for X l.648–655. -/
 theorem radialPants_half (b : Bool) (q : Circle × I) :
     radialPants (halfAnnulus b q).val = (smoothHalfAnnulus b q).val :=
   radialPants_halfWith RadialParameterChange.identity b q
 
-/-- The radial change fixes the two hole boundaries, the outer rim and the chord pointwise. -/
+/-- The radial change fixes the two hole boundaries, the outer rim and the chord
+pointwise in the end-pants model for X l.648–655. -/
 theorem radialPants_fixed (z : Pants)
-    (hz : ‖z.val‖ = 1/4 ∨ ‖z.val-1‖ = 1/4 ∨ ‖z.val‖ = 2 ∨ z.val.re = 1/2) :
+    (hz : ‖z.val‖ = 1 / 4 ∨ ‖z.val - 1‖ = 1 / 4 ∨ ‖z.val‖ = 2 ∨ z.val.re = 1 / 2) :
     radialPants z = z :=
   radialPants_fixedWith RadialParameterChange.identity z hz
 
-/-- The radial change on both horizontal ends, extended over the compact product boundary. -/
+/-- The radial change on the two end pants extends over the compact product
+boundary in the model for X l.648–655 and 856–878. -/
 def radialProductBoundary : pantsProductBoundary ≃ₜ pantsProductBoundary :=
   radialProductBoundaryWith RadialParameterChange.identity
 
-/-- The compact physical boundary reparametrization in the rounded marking. -/
+/-- The compact boundary reparametrization in the rounded model for the satellite
+bar of X l.856–878. -/
 def radialPhysicalBoundary (s : I) : boundaryFaces p hp ≃ₜ boundaryFaces p hp :=
   radialPhysicalBoundaryWith RadialParameterChange.identity p hp n s
 
@@ -324,8 +348,8 @@ theorem radialPhysicalBoundary_placed (s : I) (z : pantsProductBoundary) :
       physicalAmbient p hp n s (placementHomeomorph p hp n (radialProductBoundary z)) :=
   radialPhysicalBoundary_placedWith RadialParameterChange.identity p hp n s z
 
-/-- On either rounded cut side the boundary change replaces the original polar
-homeomorphism by the smoothed one at exactly the same parameter. -/
+/-- The radial change carries the original polar homeomorphism to the smoothed
+one at the same parameter on each rounded cut side in the model for X l.856–878. -/
 theorem radialPhysicalBoundary_polar (s : I) (b : Bool) (x : polarSide b) :
     radialPhysicalBoundary p hp n s
       (physicalAmbient p hp n s (polarHomeomorph p hp n b x).val) =
@@ -334,24 +358,28 @@ theorem radialPhysicalBoundary_polar (s : I) (b : Bool) (x : polarSide b) :
   simpa only [he, radialPhysicalBoundary] using
     radialPhysicalBoundary_polarWith RadialParameterChange.identity p hp n s b x
 
-/-- Both self meridians and the rounded external parameter are fixed pointwise. -/
+/-- The radial change fixes the two self meridians and the parametrized external
+cuff in the rounded model for X l.856–878. -/
 theorem radialPhysicalBoundary_threeCuffs (s : I) (r : Fin 3) (w : Circle) :
     radialPhysicalBoundary p hp n s (threeCuffs p hp n s r w) = threeCuffs p hp n s r w :=
   radialPhysicalBoundary_threeCuffsWith RadialParameterChange.identity p hp n s r w
 
-/-- Transport the standard comparison, with its precise pants and collar placements,
-to the radial physical boundary. -/
+/-- The standard marked homeomorphism on the radially reparametrized boundary,
+with its pants and collar formulas, in the model for X l.856–878. -/
 theorem exists_radialStandardBoundary :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ boundaryFaces p hp,
         (∀ (i : Fin 2) (z : planarPants), H (pantsInclusion i z) =
           radialPhysicalBoundary p hp n s
             ((normalizedChart p hp n s (decide (i=1)) (E (decide (i=1)))).symm z.val)) ∧
-        (∀ (r : Fin 3) (w : Circle), H (markedCuff r w) = threeCuffs p hp n s r (modelCuffPhase p hp n r w)) ∧
-        ∀ x : Circle × ℝ, H (cuffInclusion 2 x) = radialPhysicalBoundary p hp n s (polarCollar p hp n s x) :=
+        (∀ (r : Fin 3) (w : Circle),
+          H (markedCuff r w) = threeCuffs p hp n s r (modelCuffPhase p hp n r w)) ∧
+        ∀ x : Circle × ℝ, H (cuffInclusion 2 x) =
+          radialPhysicalBoundary p hp n s (polarCollar p hp n s x) :=
   exists_radialStandardBoundaryWith RadialParameterChange.identity p hp n
 
-/-- The transported standard comparison on the intrinsic compact bar boundary. -/
+/-- The standard marked homeomorphism after the radial change on the intrinsic
+boundary of the compact bar model for X l.856–878. -/
 theorem exists_intrinsicRadialStandardBoundary :
     ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ,ℂ), 𝓘(ℝ,ℂ)⟯ ℂ)), (∀ b, E b 0=0 ∧ E b 1=1) ∧
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp),

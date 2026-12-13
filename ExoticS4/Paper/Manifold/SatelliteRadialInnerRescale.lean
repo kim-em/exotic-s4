@@ -9,7 +9,8 @@ import Mathlib.Topology.UnitInterval
 
 The inverse radial rescaling changes the depth `-t / 8` of the smoothed
 end-pants parametrization to the native signed depth `-t` near the inner edge.
-It is the identity near the outer edge.
+It is the identity near the outer edge. This rescaling is used in the model of
+the two inner cuffs of the pants product in the knot bar (X, lines 856–866).
 -/
 
 open Filter Set
@@ -32,19 +33,27 @@ private theorem factor_mono : Monotone factor := by
   unfold factor
   linarith [mul_le_mul_of_nonneg_left (Real.smoothTransition.monotone hxy) hscale]
 
-/-- Compress the radial parameter near zero and keep it fixed near one. -/
+/-- Compress the radial parameter near zero and keep it fixed near one in the collar model
+for the satellite pants decomposition (X, lines 648–655 and 856–866). -/
 noncomputable def rescale (t : ℝ) : ℝ := t * factor t
 
+/-- The radial rescaling used in the satellite collar model is smooth (X, lines 856–866). -/
 theorem rescale_contDiff : ContDiff ℝ ∞ rescale := contDiff_id.mul factor_smooth
 
+/-- In the inner part of the satellite collar model, the rescaling divides the radial parameter
+by eight (X, lines 856–866). -/
 theorem rescale_eq_div (t : ℝ) (ht : t ≤ 1 / 24) : rescale t = t / 8 := by
   rw [rescale, factor, Real.smoothTransition.zero_of_nonpos (by linarith)]
   ring
 
+/-- In the outer part of the satellite collar model, the rescaling fixes the radial parameter
+(X, lines 856–866). -/
 theorem rescale_eq_self (t : ℝ) (ht : 1 / 6 ≤ t) : rescale t = t := by
   rw [rescale, factor, Real.smoothTransition.one_of_one_le (by linarith)]
   ring
 
+/-- The derivative of the rescaling used in the satellite collar model is bounded below by
+one eighth (X, lines 856–866). -/
 theorem le_deriv_rescale (t : ℝ) : 1 / 8 ≤ deriv rescale t := by
   by_cases ht : 0 ≤ t
   · have hf := (factor_smooth.differentiable (by simp) t).hasDerivAt
@@ -63,6 +72,8 @@ theorem le_deriv_rescale (t : ℝ) : 1 / 8 ≤ deriv rescale t := by
       (hasDerivAt_id t).div_const 8
     rw [he.deriv_eq, hd.deriv]
 
+/-- The radial rescaling used in the satellite collar model is strictly increasing
+(X, lines 856–866). -/
 theorem rescale_strictMono : StrictMono rescale :=
   strictMono_of_deriv_pos fun t ↦ lt_of_lt_of_le (by norm_num) (le_deriv_rescale t)
 
@@ -80,14 +91,19 @@ private theorem rescale_surjective : Function.Surjective rescale := by
   obtain ⟨x, _, hxy⟩ := hr hmem
   exact ⟨x, hxy⟩
 
-/-- The real homeomorphism associated to the radial rescaling. -/
+/-- The real homeomorphism induced by the rescaling used in the satellite collar model
+(X, lines 856–866). -/
 noncomputable def realHomeomorph : ℝ ≃ₜ ℝ :=
   (OrderIso.ofSurjective (OrderEmbedding.ofStrictMono rescale rescale_strictMono)
     rescale_surjective).toHomeomorph
 
+/-- The real homeomorphism acts by the rescaling used in the satellite collar model
+(X, lines 856–866). -/
 @[simp]
 theorem realHomeomorph_apply (t : ℝ) : realHomeomorph t = rescale t := rfl
 
+/-- The inverse radial rescaling of the satellite collar model is smooth on the real line
+(X, lines 856–866). -/
 theorem realHomeomorph_symm_contDiff : ContDiff ℝ ∞ realHomeomorph.symm := by
   rw [contDiff_iff_contDiffAt]
   intro y
@@ -107,12 +123,16 @@ theorem realHomeomorph_symm_contDiff : ContDiff ℝ ∞ realHomeomorph.symm := b
   exact (hf.hasStrictFDerivAt hf' hn).localInverse_unique
     (Eventually.of_forall realHomeomorph.symm_apply_apply)
 
+/-- In the inner part of the satellite collar model, the inverse rescaling multiplies the radial
+parameter by eight (X, lines 856–866). -/
 theorem realHomeomorph_symm_eq_mul (t : ℝ) (ht : t ≤ 1 / 192) :
     realHomeomorph.symm t = 8 * t := by
   apply realHomeomorph.injective
   rw [realHomeomorph.apply_symm_apply, realHomeomorph_apply, rescale_eq_div _ (by linarith)]
   ring
 
+/-- In the outer part of the satellite collar model, the inverse rescaling fixes the radial
+parameter (X, lines 856–866). -/
 theorem realHomeomorph_symm_eq_self (t : ℝ) (ht : 1 / 6 ≤ t) :
     realHomeomorph.symm t = t := by
   apply realHomeomorph.injective
@@ -143,7 +163,8 @@ private theorem symm_mapsTo_interval : MapsTo realHomeomorph.symm (Icc 0 1) (Icc
       rescale_eq_self 1 (by norm_num)] at h'
     exact h'.not_ge hx.2
 
-/-- Restriction of the radial rescaling to the unit interval. -/
+/-- The unit-interval restriction of the radial rescaling used in the satellite collar model
+(X, lines 856–866). -/
 noncomputable def intervalHomeomorph : I ≃ₜ I where
   toFun x := ⟨realHomeomorph x, mapsTo_interval x.property⟩
   invFun x := ⟨realHomeomorph.symm x, symm_mapsTo_interval x.property⟩
@@ -152,14 +173,20 @@ noncomputable def intervalHomeomorph : I ≃ₜ I where
   continuous_toFun := (realHomeomorph.continuous.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun := (realHomeomorph.symm.continuous.comp continuous_subtypeVal).subtype_mk _
 
+/-- The inverse interval rescaling in the satellite collar model restricts the inverse real
+rescaling (X, lines 856–866). -/
 @[simp]
 theorem intervalHomeomorph_symm_coe (t : I) :
     (intervalHomeomorph.symm t : ℝ) = realHomeomorph.symm t := rfl
 
+/-- Near zero in the satellite collar model, the inverse interval rescaling multiplies the radial
+parameter by eight (X, lines 856–866). -/
 theorem intervalHomeomorph_symm_eq_mul (t : I) (ht : (t : ℝ) ≤ 1 / 192) :
     (intervalHomeomorph.symm t : ℝ) = 8 * (t : ℝ) :=
   realHomeomorph_symm_eq_mul t ht
 
+/-- Near one in the satellite collar model, the inverse interval rescaling fixes the radial
+parameter (X, lines 856–866). -/
 theorem intervalHomeomorph_symm_eq_self (t : I) (ht : 1 / 6 ≤ (t : ℝ)) :
     intervalHomeomorph.symm t = t := Subtype.ext (realHomeomorph_symm_eq_self t ht)
 
