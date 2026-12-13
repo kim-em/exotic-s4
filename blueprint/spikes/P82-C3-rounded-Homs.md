@@ -1,6 +1,7 @@
 # C3 rounded Hom comparison: disk-facet expansion
 
-Worker `p82-c3-round-hom-equiv`, branched from main `63ca549ef`;
+Worker `p82-c3-round-hom-equiv`, branched from main `63ca549ef` and
+updated to include main `c9fe06c96` (#2121);
 [PR #2125](https://github.com/kim-em/exotic-s4/pull/2125).
 This is partial progress on step 1 of the coefficient-comparison route in
 [#2122](https://github.com/kim-em/exotic-s4/pull/2122), for
@@ -90,3 +91,15 @@ The existing qualifications PI-013 and PI-015 are unchanged. No new
 sorry, axiom, native_decide, structure obligation or unused hypothesis
 is added. C3, C9 and Detection's existing admissions are unchanged;
 Main.lean and PLAN.md are unchanged.
+
+## Validation
+
+Final full local `nice -n 10 lake build` passed (35,617 jobs), without
+warnings. Final full local `nice -n 10 lake lint` passed for the complete
+`ExoticS4.CILint` environment. `scripts/generate-lint-imports.py` ran
+immediately before each command and includes the new module. Kernel
+checks of all 16 new named declarations report only `propext`,
+`Classical.choice` and `Quot.sound`, with no `sorryAx`. `git diff --check`,
+relative note links and uniqueness of active paper-issue IDs passed.
+The Lean module has 219 lines. Prepared shared packages only, one Lake
+process at a time, prescribed disk, memory and load limits.
