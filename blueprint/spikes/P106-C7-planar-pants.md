@@ -82,13 +82,18 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
+Updated by [P111](P111-C7-planar-pants-opposite-sides.md), draft
+[#2160](https://github.com/kim-em/exotic-s4/pull/2160), stacked on this
+#2152 tip. This update excludes #2156: P111 does not use its obstruction.
+
 This is the **file-selective dependency set for the current conditional
-assembly and this partial wall result**, relative to main at
-`7d3b8c402e998f73b7de3fb04857212bcb22f305`. It is not a proposed completed C7 landing. A recursive
-import audit from `DetectionPlanarPants` and `PlanarHandlebodyWallLevelWords`
-finds 38 files absent from main or changed since main; all other imported
-project files are already on that main revision. The table contains exactly
-these 38 files. Each PR gives the latest mathematical code provenance of its
+assembly, wall classes and the inner-wall complement result**, relative to main at
+`33fed60fbf51044525c0dc0d25fcc11f167a5fd9`. It is not a proposed completed C7 landing. A recursive
+import audit from `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`
+finds 39 required source versions beyond main. An inherited older
+`WebBoundary.lean` is an unrelated additional byte difference; retain main’s
+version, as explained below. The table contains exactly
+these 39 files. The added version is P111’s inner-wall complement module. Each PR gives the latest mathematical code provenance of its
 listed files; use the versions in this stacked tip. This is an import audit,
 not a separate build of a reduced cherry-pick branch.
 
@@ -109,6 +114,7 @@ not a separate build of a reduced cherry-pick branch.
 | [#2134](https://github.com/kim-em/exotic-s4/pull/2134) | [DiffTopKnotBar.lean](../../ExoticS4/External/DiffTopKnotBar.lean), [BarHeegaard.lean](../../ExoticS4/Paper/Manifold/BarHeegaard.lean), [BarPositiveIdentification.lean](../../ExoticS4/Paper/Manifold/BarPositiveIdentification.lean), [KnotBarPositiveIdentification.lean](../../ExoticS4/Paper/Manifold/KnotBarPositiveIdentification.lean), [KnotBarModelPantsRealization.lean](../../ExoticS4/Paper/Manifold/KnotBarModelPantsRealization.lean), [PlanarPositivePantsTransport.lean](../../ExoticS4/Paper/Manifold/PlanarPositivePantsTransport.lean), [SurfacePantsComplement.lean](../../ExoticS4/Paper/Manifold/SurfacePantsComplement.lean), [SurfacePantsTransport.lean](../../ExoticS4/Paper/Manifold/SurfacePantsTransport.lean) |
 | [#2149](https://github.com/kim-em/exotic-s4/pull/2149) | [DetectionPlanarPants.lean](../../ExoticS4/Paper/DetectionPlanarPants.lean), [KnotBarStabilizedModelPants.lean](../../ExoticS4/Paper/Manifold/KnotBarStabilizedModelPants.lean) |
 | [#2152](https://github.com/kim-em/exotic-s4/pull/2152) | [PlanarHandlebodyWallLevelWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallLevelWords.lean) |
+| [#2160](https://github.com/kim-em/exotic-s4/pull/2160) | [PlanarHandlebodyWallComplement.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallComplement.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -130,7 +136,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of both current roots. They remain in the repository. All filenames below
+of `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
@@ -165,7 +171,7 @@ boundary-handle route is a separate unfinished input. A future successful
 source construction may change the minimum, so this note makes no claim that
 these are all files required by a future unconditional proof.
 
-## Verification and paper check
+## Original P106 verification and paper check
 
 The 11 new public declarations have only `propext`, `Classical.choice` and
 `Quot.sound` as kernel axioms, with no `sorryAx`. The three inherited standard
@@ -186,3 +192,24 @@ module has 119 lines. Its filename was checked against main and 49 fetched C7
 branches before creation. Shared packages only, one Lake process at a time,
 within disk, available-memory and load limits. No dependency or upstream
 Lean/Lake changes. This worktree’s own build output is removed after pushing.
+
+
+P111’s recursive import audit visits 1,198 project modules. Relative to main
+`33fed60fbf51044525c0dc0d25fcc11f167a5fd9`, the 39 versions in the table
+are the exact selective set for the conditional assembly, wall classes and
+inner-wall complement results. An additional raw byte difference is the
+inherited older `ExoticS4/Lib/Gl2/Blanchet/WebBoundary.lean`, which lacks
+main’s `BicoloredWeb.reverse` abbreviation. Retain main’s version of that
+file. The audit excludes all 24 exterior modules above and the optional
+`KnotBarSolidSphereComparison`. It is not a separately built reduced
+cherry-pick. The new module and #2156’s obstruction are not needed by the
+existing conditional assembly itself; neither is a substitute for the
+missing simultaneous pants construction. Do not land #2156 on its own.
+No final unconditional C7 landing set is established.
+
+Worker p110’s [#2159](https://github.com/kim-em/exotic-s4/pull/2159) is a
+documentation-only audit, not a whole-bar splitting constructor. It follows
+the actual C7 surface into `InitialPageMarking` and the Section 6.4 sewing.
+It does not discharge the compatible splitting input, and P111 imports no
+files from that draft. The already-existing whole-bar conditional theorem
+in #2149 remains valid; it does not construct C8 for the selected marking.
