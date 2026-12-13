@@ -66,13 +66,15 @@ theorem endpoint_pieceEmbedding_eq (m : Regular red circle → ℕ)
 variable [Fintype C]
 
 /-- Actual finite marked positions (BHPW l.616–620). -/
-local instance : Fintype (Segment F red circle n) := Fintype.ofFinite _
+local instance endpointTransportSegmentFintype :
+    Fintype (Segment F red circle n) := Fintype.ofFinite _
 
 /-- Actual finite ordered binding sides (BHPW Figure 1, l.478–487). -/
-local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+local instance endpointTransportSideFintype : Fintype (FacetSide red) := Fintype.ofFinite _
 
 /-- Actual finite original corner segments (BHPW l.616–620). -/
-local instance : Fintype (F.intervals.Segment red) := Fintype.ofFinite _
+local instance endpointTransportCornerFintype :
+    Fintype (F.intervals.Segment red) := Fintype.ofFinite _
 
 /-- The original cut facet attached to each regular component, including
 unselected vertex-free circles (BHPW l.458–487, 616–620). -/

@@ -27,14 +27,15 @@ variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
     (regularPieceEquiv F red D.circleLeft D.marksLeft (D.intervalLeft i)).1)
 
 /-- The actual finite original ordered binding sides (BHPW l.478–487). -/
-local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+local instance remarkingSideFintype : Fintype (FacetSide red) := Fintype.ofFinite _
 
 /-- The actual finite first-side marked positions (BHPW l.616–620). -/
-local instance (m : Regular red D.circleLeft → ℕ) :
+local instance remarkingLeftSegmentFintype (m : Regular red D.circleLeft → ℕ) :
     Fintype (Segment F red D.circleLeft m) := Fintype.ofFinite _
 
 /-- The actual finite second-side marked positions (BHPW l.616–620). -/
-local instance : Fintype (Segment G red D.circleRight D.marksRight) := Fintype.ofFinite _
+local instance remarkingRightSegmentFintype :
+    Fintype (Segment G red D.circleRight D.marksRight) := Fintype.ofFinite _
 
 include hcomp
 

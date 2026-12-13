@@ -2,7 +2,8 @@
 
 Worker p55-c3-global-refinement-assoc continues merged
 [#2094](https://github.com/kim-em/exotic-s4/pull/2094), initially from
-`ed126f768`. This is partial progress on task (1). It constructs common
+`ed126f768`, integrating current main at `b39aee6e5` after #2096.
+This is partial progress on task (1). It constructs common
 marked selections on the entire regular boundary from two independent
 markings, with specified ordered endpoint locations and a fixed
 whole-circle selection. It also constructs the corresponding actual
@@ -103,3 +104,20 @@ Paper check: no new discrepancy is established in BHPW Figure 1,
 l.478–487, or (2.19), l.616–620, or F l.1213–1219 and 1272–1283.
 The missing comparisons above are formalization obligations. PI-013
 records the progress without claiming that the general C3 action exists.
+
+## Validation
+
+After integrating main at `b39aee6e5`, regenerated `ExoticS4/CILint.lean`
+immediately before the full local `nice -n 10 lake build` (35,335 jobs),
+which passed without new warnings, and again immediately before the full
+local `nice -n 10 lake lint`, which passed for `ExoticS4.CILint`.
+All ten new modules are imported and contain 66–183 lines each. All 28
+kernel audits of the endpoint equivalences, global and independent
+selections, exact endpoint and component transport, both actual re-marked
+sewings, full marked-web re-marking and compatibility, and the connected
+facet, additive contribution, interval-count and Euler comparisons report
+only `propext`, `Classical.choice` and `Quot.sound`, without `sorryAx`.
+`git diff --check` passed and active paper-issue IDs are unique. One lake
+process at a time, prepared shared packages and cached artifacts only,
+with the prescribed disk, memory and load checks. Worktree build output
+is removed after pushing.

@@ -22,14 +22,16 @@ variable {α : Type} [LinearOrder α] {W V : BicoloredWeb}
   {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
 
 /-- Actual finite ordered binding sides (BHPW Figure 1, l.478–487). -/
-local instance : Fintype (FacetSide red) := Fintype.ofFinite _
+local instance commonSewingSideFintype : Fintype (FacetSide red) := Fintype.ofFinite _
 
 /-- Actual finite first-side marked positions (BHPW l.616–620). -/
-local instance (D : MarkedSewing F G red) (n : Regular red D.circleLeft → ℕ) :
+local instance commonSewingLeftSegmentFintype
+    (D : MarkedSewing F G red) (n : Regular red D.circleLeft → ℕ) :
     Fintype (Segment F red D.circleLeft n) := Fintype.ofFinite _
 
 /-- Actual finite second-side marked positions (BHPW l.616–620). -/
-local instance (D : MarkedSewing F G red) (n : Regular red D.circleRight → ℕ) :
+local instance commonSewingRightSegmentFintype
+    (D : MarkedSewing F G red) (n : Regular red D.circleRight → ℕ) :
     Fintype (Segment G red D.circleRight n) := Fintype.ofFinite _
 
 section Left
