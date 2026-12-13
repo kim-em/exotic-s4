@@ -268,3 +268,9 @@ Regenerate with the [admission audit commands](../scripts/README.md#headline-adm
 | Declaration | Textbook statement | Paper caller | Status |
 | --- | --- | --- | --- |
 | [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L28) | J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle | F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | proved |
+
+## Standard knot-bar relative Heegaard existence
+
+| Lean declaration | Paper lines | Numbered reference | Status |
+| --- | --- | --- | --- |
+| [`ExoticS4.External.DiffTop.exists_barHeegaardSplitting`](../ExoticS4/External/DiffTopKnotBar.lean) | X 1445–1461, 1477–1480 | T. Kobayashi, *Structures of full Haken manifolds*, Osaka J. Math. 24 (1987), [Theorem 2.1, p.175](https://ir.library.osaka-u.ac.jp/repo/ouka/all/10175/ojm24_01_12.pdf#page=4); smooth triangulation: B. Martelli, *An Introduction to Geometric Topology*, [Theorem 1.7.14, p.42](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=50). Only existence at an unspecified genus and the complete co-core systems; no pants, group words, surgery framings, or upper genus bound. | standard, to be discharged |
