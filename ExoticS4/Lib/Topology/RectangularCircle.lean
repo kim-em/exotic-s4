@@ -57,7 +57,8 @@ theorem coord_boundary (a : Rim) :
 
 /-- Continuity through the square corners (X 1489–1496). -/
 theorem continuous_coord : Continuous coord :=
-  (((continuous_fst.comp continuous_subtypeVal).add continuous_const).div_const 2 |>.subtype_mk _).prodMk
+  (((continuous_fst.comp continuous_subtypeVal).add continuous_const).div_const 2
+    |>.subtype_mk _).prodMk
     (((continuous_snd.comp continuous_subtypeVal).add continuous_const).div_const 2 |>.subtype_mk _)
 
 /-- The square-boundary coordinates identify no distinct circle points

@@ -1,6 +1,7 @@
 import ExoticS4.Lib.Topology.RectangularCircle
 import ExoticS4.Paper.Manifold.KnotBarExteriorBoundary
 import ExoticS4.Paper.Manifold.KnotBarCuffNontrivial
+import ExoticS4.Paper.Manifold.KnotBarTriangulationEdges
 
 /-!
 # Embedded edge meridians on the compact C7 exterior boundary
@@ -169,5 +170,21 @@ theorem isClosedEmbedding_exteriorMeridianCircle {n : ℕ} (e : Edge n) :
     IsClosedEmbedding (exteriorMeridianCircle e) :=
   (isClosedEmbedding_exteriorMeridianCuff e).comp
     RectangularCircle.circleHomeomorph.isClosedEmbedding
+
+/-- Meridians of different actual triangulation edges are disjoint on
+the actual exterior boundary (X 1489–1496). -/
+theorem pairwise_disjoint_exteriorMeridianCuff (n : ℕ) :
+    Pairwise (fun e f : Edge n =>
+      Disjoint (range (exteriorMeridianCuff e)) (range (exteriorMeridianCuff f))) := by
+  intro e f hef
+  apply Set.disjoint_left.mpr
+  rintro _ ⟨a, ha⟩ ⟨b, hb⟩
+  exact let hc := (sphereBand_eq_iff _ _).mp (congrArg Subtype.val (ha.trans hb.symm))
+    let hp := (originalSphereHomeomorph n).injective
+      (hc.2 (facePrismTime_ne_zero (RectangularCircle.coord a).2)
+        (facePrismTime_ne_one (RectangularCircle.coord a).2))
+    hef (edgeVertices_injective n (by
+      simpa only [truncatedEdgeParam_support] using
+        congrArg (fun x : Realization (sphereAbstractComplex n) => x.val.support) hp))
 
 end ExoticS4.KnotBar.Pants

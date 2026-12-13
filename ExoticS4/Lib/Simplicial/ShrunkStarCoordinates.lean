@@ -21,9 +21,11 @@ private theorem expandCoordinates_apply (x : Realization K) (w : ι) :
     expandCoordinates K v x w = 4 * x.val w - if v = w then 3 else 0 := by
   simp [expandCoordinates, Finsupp.single_apply]
 
+omit [DecidableEq ι] in
 private theorem expandCoordinates_nonneg (x : Realization K) (hx : 3 / 4 ≤ x.val v)
-    (w : ι) : 0 ≤ expandCoordinates K v x w :=
-  if h : v = w then by
+    (w : ι) : 0 ≤ expandCoordinates K v x w := by
+  classical
+  exact if h : v = w then by
     simpa [expandCoordinates_apply, ← h] using
       (show 0 ≤ 4 * x.val v - 3 by linarith)
   else by
@@ -36,9 +38,11 @@ private theorem expandCoordinates_sum (x : Realization K) :
   norm_num [expandCoordinates, Finsupp.sum_sub_index, Finsupp.sum_smul_index,
     ← Finsupp.mul_sum]
 
+omit [DecidableEq ι] in
 private theorem expandCoordinates_support (x : Realization K) (hx : 3 / 4 ≤ x.val v) :
-    (expandCoordinates K v x).support ⊆ x.val.support :=
-  Finsupp.support_sub.trans (Finset.union_subset Finsupp.support_smul
+    (expandCoordinates K v x).support ⊆ x.val.support := by
+  classical
+  exact Finsupp.support_sub.trans (Finset.union_subset Finsupp.support_smul
     (Finsupp.support_single_subset.trans (Finset.singleton_subset_iff.mpr
       (Finsupp.mem_support_iff.mpr (ne_of_gt
         (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 3 / 4) hx))))))
