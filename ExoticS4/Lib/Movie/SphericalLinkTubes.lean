@@ -25,18 +25,16 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
 variable (L : FramedLink) (p : LinkPole L)
 
-/-- Construct a smooth normal tube around one actual component inside any
-prescribed open neighbourhood. The entire original equation, rather than only
-its derivative at sampled vertices, is the transverse coordinate.
+/-- Smooth coordinates on a component neighbourhood, with smooth inverse and
+the full original normal equation as the ordered transverse coordinate.
 F l.590–598, 1272–1283. -/
-theorem exists_componentTube (i : Fin (count L)) {U : Set E3} (hU : IsOpen U)
+theorem exists_componentCoordinates (i : Fin (count L)) {U : Set E3} (hU : IsOpen U)
     (hsub : Set.range (projected L p i) ⊆ U) :
-    ∃ O : TopologicalSpace.Opens (Circle × E2), ∃ τ : Circle × E2 → E3,
-      (∀ z, (z, (0 : E2)) ∈ O) ∧
-      ContMDiffOn ((𝓡 1).prod 𝓘(ℝ, E2)) (𝓡 3) ∞ τ O ∧
-      InjOn τ O ∧ IsOpen (τ '' O) ∧
-      (∀ z, τ (z, 0) = projected L p i z) ∧
-      ∀ w ∈ O, τ w ∈ U ∧ p.equation (τ w) = w.2 := by
+    ∃ Ψ : PartialDiffeomorph ((𝓡 1).prod 𝓘(ℝ, E2)) (𝓡 3)
+        (Circle × E2) E3 ∞,
+      (∀ z, (z, (0 : E2)) ∈ Ψ.source) ∧ Ψ.target ⊆ U ∧
+      (∀ z, Ψ (z, 0) = projected L p i z) ∧
+      ∀ w ∈ Ψ.source, p.equation (Ψ w) = w.2 := by
   obtain ⟨A, hA, hconeA, hsmooth⟩ := eventually_nhdsSet_iff_exists.mp L.smooth
   let W : TopologicalSpace.Opens E3 :=
     ⟨(p.lift ⁻¹' A) ∩ U, (hA.preimage p.contDiff_lift.continuous).inter hU⟩
@@ -54,18 +52,55 @@ theorem exists_componentTube (i : Fin (count L)) {U : Set E3} (hU : IsOpen U)
       (isRegularPoint_iff_surjective_fderiv.mpr (surjective_framingDerivative L p i z))
       (isRegularPoint_subtype_val _))
     (by simp)
-  refine ⟨⟨Φ.target, Φ.open_target⟩, fun w => (Φ.symm w).val.val,
-    htarget, ?_, ?_, ?_, ?_, ?_⟩
-  · exact contMDiff_subtypeVal.comp_contMDiffOn
-      (contMDiff_subtypeVal.comp_contMDiffOn Φ.symm.contMDiffOn)
-  · exact fun x hx y hy hxy => Φ.symm.injOn hx hy (Subtype.ext (Subtype.ext hxy))
-  · have hopen : IsOpen ((fun z : Z => z.val.val) '' Φ.source) :=
-      (W.isOpen.isOpenMap_subtypeVal.comp Z.isOpen.isOpenMap_subtypeVal) _ Φ.open_source
-    simpa only [← Φ.toPartialEquiv.symm_image_target_eq_source, image_image,
-      PartialDiffeomorph.coe_toPartialEquiv_symm, comp_def,
-      TopologicalSpace.Opens.coe_mk] using hopen
-  · exact fun z => congrArg Subtype.val (hcore z)
-  · exact fun w hw => ⟨(Φ.symm w).val.property.2, hnormal w hw⟩
+  let Ψ := Φ.symm.trans ((PartialDiffeomorph.subtypeVal (𝓡 3) ∞ Z
+    ⟨Φ.symm (1, 0)⟩).trans (PartialDiffeomorph.subtypeVal (𝓡 3) ∞ W
+      ⟨(Φ.symm (1, 0)).val⟩))
+  have hdom : Ψ.source = Φ.target := by
+    simp [Ψ]
+  have hfun (w : Circle × E2) : Ψ w = (Φ.symm w).val.val := by
+    simp [Ψ]
+  refine ⟨Ψ, fun z => hdom ▸ htarget z, ?_,
+    fun z => (hfun (z, 0)).trans (congrArg Subtype.val (hcore z)),
+    fun w hw => (congrArg p.equation (hfun w)).trans (hnormal w (hdom ▸ hw))⟩
+  intro x hx
+  have hxW : x ∈ (W : Set E3) := by
+    simpa only [PartialDiffeomorph.subtypeVal_target] using
+      (show x ∈ (PartialDiffeomorph.subtypeVal (𝓡 3) ∞ W
+        ⟨(Φ.symm (1, 0)).val⟩).target from hx.1.1)
+  exact hxW.2
+
+/-- Construct a smooth normal tube around one actual component inside any
+prescribed open neighbourhood. The entire original equation, rather than only
+its derivative at sampled vertices, is the transverse coordinate.
+F l.590–598, 1272–1283. -/
+theorem exists_componentTube (i : Fin (count L)) {U : Set E3} (hU : IsOpen U)
+    (hsub : Set.range (projected L p i) ⊆ U) :
+    ∃ O : TopologicalSpace.Opens (Circle × E2), ∃ τ : Circle × E2 → E3,
+      (∀ z, (z, (0 : E2)) ∈ O) ∧
+      ContMDiffOn ((𝓡 1).prod 𝓘(ℝ, E2)) (𝓡 3) ∞ τ O ∧
+      InjOn τ O ∧ IsOpen (τ '' O) ∧
+      (∀ z, τ (z, 0) = projected L p i z) ∧
+      ∀ w ∈ O, τ w ∈ U ∧ p.equation (τ w) = w.2 := by
+  obtain ⟨Ψ, hsource, htarget, hcore, hnormal⟩ := exists_componentCoordinates L p i hU hsub
+  exact ⟨⟨Ψ.source, Ψ.open_source⟩, Ψ, hsource, Ψ.contMDiffOn, Ψ.injOn,
+    Ψ.image_source_eq_target ▸ Ψ.open_target, hcore,
+    fun w hw => ⟨htarget (Ψ.map_source hw), hnormal w hw⟩⟩
+
+/-- All component coordinate maps can be chosen with disjoint ambient targets.
+The smooth inverse and full normal equation are retained (F l.1272–1283). -/
+theorem exists_disjoint_componentCoordinates :
+    ∃ Ψ : Fin (count L) → PartialDiffeomorph ((𝓡 1).prod 𝓘(ℝ, E2)) (𝓡 3)
+        (Circle × E2) E3 ∞,
+      (∀ i, (∀ z, (z, (0 : E2)) ∈ (Ψ i).source) ∧
+        (∀ z, Ψ i (z, 0) = projected L p i z) ∧
+        ∀ w ∈ (Ψ i).source, p.equation (Ψ i w) = w.2) ∧
+      Pairwise (fun i j => Disjoint (Ψ i).target (Ψ j).target) := by
+  obtain ⟨U, hU, hdisj⟩ := SmoothLinkPolygons.exists_disjoint_open (poleSmoothLink L p)
+  have hsub (i : Fin (count L)) : Set.range (projected L p i) ⊆ U i :=
+    fun x ⟨z, hz⟩ => (hU i).2 ⟨z, (poleSmoothLink_apply L p i z).trans hz⟩
+  choose Ψ hΨ using fun i => exists_componentCoordinates L p i (hU i).1 (hsub i)
+  exact ⟨Ψ, fun i => ⟨(hΨ i).1, (hΨ i).2.2.1, (hΨ i).2.2.2⟩,
+    fun i j hij => (hdisj hij).mono (hΨ i).2.1 (hΨ j).2.1⟩
 
 /-- Construct disjoint tubes retaining the original equation for all actual components.
 Empty links require no exceptional tube or nonemptiness assumption.
