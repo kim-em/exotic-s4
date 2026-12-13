@@ -4,7 +4,7 @@ import ExoticS4.Paper.Manifold.KnotBarPantsBasis
 
 /-! # Initial relative splittings of the two marked knot bars
 
-The standard existence statement proposed in draft #2043 supplies the initial
+The standard relative Heegaard existence statement supplies the initial
 splittings at X l.1445–1461 and 1477–1480. Their positive disk neighborhoods
 are compact and avoid the marked boundary. This does not construct the
 stabilizations, positive free bases, pants or surgery framings of X l.1489–1522.
@@ -89,7 +89,7 @@ theorem exists_initialKnotBarSplittings {B : BarGroups}
 its initial genus is at most twenty (X l.1500–1504, 1513–1519). This is the
 numerical constraint, not the existence of a stabilization. -/
 theorem Pants.stabilizationToModel_iff (g : ℕ) :
-    (∃ n : ℕ, g + n = Pants.genus ∧ Fintype.card Satellite.BarGenerator ≤ n) ↔ g ≤ 20 := by
+    (∃ n : ℕ, g + n = Pants.genus 0 ∧ Fintype.card Satellite.BarGenerator ≤ n) ↔ g ≤ 20 := by
   norm_num [Pants.genus, Satellite.BarGenerator, Fintype.card_sum, Fintype.card_fin]
   constructor
   · exact fun ⟨n, hn, hseven⟩ => by omega
