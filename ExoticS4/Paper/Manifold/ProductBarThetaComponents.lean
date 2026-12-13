@@ -41,9 +41,9 @@ private theorem component_cover {X : Type*} [TopologicalSpace X] [LocallyConnect
   exact Subset.antisymm (fun x hx => (sub (hcover ▸ Or.inl hx)).elim id (fun hu => hlocal ⟨hu,hx⟩))
     (union_subset (connectedComponentIn_subset Y a) (connectedComponentIn_subset Y b))
 
-/-- Every component of the actual three-circle cut contains at least one
-of the two signed outer levels. Thus there are at most two components, and
-their two possible representatives are explicit (X l.1619–1624). -/
+/-- Given a full annulus about the third circle disjoint from both self cuffs,
+every component of the three-circle cut contains a signed outer level. Thus
+there are at most two components, with explicit representatives (X l.1619–1624). -/
 theorem thetaCut_component_cover {d : C(Circle, RoundedBoundary)}
     (c : Collar) (hc : c.source = univ) (h0 : ∀ z : Circle, c (z,0) = d z)
     (hself : c.target ⊆ (range (selfCuff true) ∪ range (selfCuff false))ᶜ) :

@@ -500,10 +500,10 @@ noncomputable def ReducedDetectionPin.knotBarMarking {m : DetectionManifold}
     exact Characters.knotBarMarkingWord_independent pin₀ hmer i (p.knotMarking i).triangulation P
       r hr'
 
-/-- Construct all product-bar combinatorial marking fields and eigenvalue-ratio independence on
-the specified splitting from algebraic independence of the four ordinary polygon traces.
-The fixed annuli and the two complementary components supply all geometric data except the
-normalized parametrizations (X l.1619–1629). -/
+/-- Given a reduced detection pin, including the prescribed planar parametrizations,
+and algebraic independence of the four ordinary polygon traces, construct the product-bar
+narrow marking. The annuli, complementary components and cuff sides are constructed;
+the normalized parametrizations are supplied by `p.productPants` (X l.1619–1629). -/
 noncomputable def ReducedDetectionPin.productMarking {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
