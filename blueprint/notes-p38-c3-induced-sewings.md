@@ -48,11 +48,55 @@ The open-web case still needs an oriented reindexing of all residual
 original regular pieces through the first maximal regular paths and
 cycles. One must construct the intermediate marked sewings, retain common
 trivalent flags and regular ports, and prove the full prefoam isomorphism.
-The rounded-Hom adapter, units, coherence and planar interchange remain as
-recorded in the orientation note and #2033. In particular closed common
-webs do not cover the disk action's general open marked interfaces.
+Concretely, for the first marked sewing of either color, let `R` be its
+retained regular-piece type. Its output edges are `RegularInitial`, and
+its output circles are `RegularCircle`. The missing construction must
+produce finite subdivision counts and an oriented bijection
+
+```
+R ≃ (Σ a : RegularInitial, Fin (nEdge a + 1)) ⊕
+    (Σ c : RegularCircle, Fin (nCircle c + 1)).
+```
+
+It must commute with every internal regular successor, preserve the
+actual initial and terminal interfaces, and preserve all original facet
+labels. The two original selections in the middle boundary must first
+be expressed in a common subdivision, with both interval selections and
+whole-circle selections disjoint. Their retained occurrences then need
+to be transported through this bijection to the intermediate marked
+boundaries, with separation and common trivalent/port incidence proved.
+The current endpoint trace theorem does not construct this bijection or
+the induced marked sewings. This is the unresolved step in this worker's
+open-web associativity construction; no replacement hypothesis or assumed
+intermediate marking is introduced.
+
+For #2033 the exact remaining combinatorial requirements are the general
+open marked induced sewings and prefoam associator, the adapter from
+`TauCeti.WebWithBoundary` to BHPW’s rounded Hom (2.19), l.616–620, unit
+prefoams and their laws, associator coherence, and interchange with planar
+placement. In particular closed common webs do not cover the disk action's general open marked interfaces.
+
+After these, C3 still needs the comparison with embedded representatives
+and foam relations, compatibility with every complementary closing foam,
+and descent through evaluation radicals. The signed local saddle and
+closure comparisons are p35’s work, now advanced on main in #2079 and
+#2082 with radical descent continuing in #2085. The signed open disk
+coefficient comparison, coherent planar motion and pasting, spatial
+recovery and full-bar self-gluing remain the downstream #2033 requirements.
+`exists_derivedGluingTheory` is unchanged and still admitted.
 
 No discrepancy in BHPW l.601–603 or F l.1213–1219 is established. This is
 explicit formalization work. The held obstruction in #2076 is not used.
 No evaluation or BHPW (2.10) work is included. Main.lean and PLAN.md remain
 unchanged; no sorry, axiom, native_decide or unused obligation is added.
+
+Final validation after integrating main at `bf7db5601`: regenerated
+`ExoticS4/CILint.lean` immediately before full local `nice -n 10 lake build`
+(35,171 jobs) and again immediately before full local `nice -n 10 lake lint`;
+both passed. Kernel audits of the actual associator, binding equivalences,
+endpoints, corner permutations, all cut-boundary attachments, Euler
+characteristics, genera and induced TauCeti cut-surface isomorphisms report
+only `propext`, `Classical.choice` and `Quot.sound`, without `sorryAx`.
+Paper-issue IDs are unique after consolidation; `git diff --check` passed.
+All 14 new Lean modules are below 250 lines. Main.lean and PLAN.md match
+main. No GitHub comments were posted.
