@@ -22,10 +22,14 @@ import ExoticS4.Lib.Algebra.AdjointAbsoluteIrreducibility
 import ExoticS4.Lib.Algebra.AdjointBurnside
 import ExoticS4.Lib.Algebra.AdjointSL2
 import ExoticS4.Lib.Algebra.AlgebraicJetRings
+import ExoticS4.Lib.Algebra.ArtinBraidBurau
+import ExoticS4.Lib.Algebra.ArtinBraidGroup
 import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.BeadSupertrace
 import ExoticS4.Lib.Algebra.BrauerInvolution
+import ExoticS4.Lib.Algebra.BurauReduced
+import ExoticS4.Lib.Algebra.BurauUnreduced
 import ExoticS4.Lib.Algebra.ChargeSplitting
 import ExoticS4.Lib.Algebra.ChebyshevCharacter
 import ExoticS4.Lib.Algebra.ChebyshevPowerSums
