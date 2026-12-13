@@ -71,9 +71,23 @@ through the ordered contraction of all original internal circular
 bindings. In an elementary pair, the old binding-side disks are isolated
 from the regular interval sewing. Their closed theta factors must be
 separated from the elementary sewing on the external cut boundaries.
-The resulting matrix entry must be proved to be the product of the two
-`bindingWeight` factors and the elementary matrix entry for
-`WebCutBoundary.external`. The present raw comparison does not assume
+The exact first missing matrix identity, for compatible cut boundaries
+`B,C` and basis indices `a,b`, is
+
+```lean
+((B.elementary a).closedWebComposite (C.elementary b)
+  (compatible_elementary h a b)).eval R =
+    B.bindingWeight R a * C.bindingWeight R b *
+      ((B.external.elementary (B.externalIndex a)).closedWebComposite
+        (C.external.elementary (C.externalIndex b))
+        (compatible_elementary
+          ((compatible_external_iff B C).mpr h)
+          (B.externalIndex a) (C.externalIndex b))).eval R
+```
+
+Here `h : B.Compatible C`, and names are in namespace `WebCutBoundary`.
+Bilinear extension and `contractCircularBindings_single` would then give
+the boundary-state comparison. The present raw comparison does not assume
 or prove that additional matrix factorization.
 
 BHPW (2.10), l.514–520, and its preservation exercise at l.774 are not
@@ -88,3 +102,18 @@ No discrepancy was established in BHPW l.458–487, 514–520, 597–627,
 710–714, 728–774 or F l.1213–1220, 1272–1283. Preservation at BHPW l.774
 is explicitly an exercise. The remaining comparisons are formalization
 gaps, recorded in PI-013, rather than new errors in the paper.
+
+## Validation
+
+Main through [#2066](https://github.com/kim-em/exotic-s4/pull/2066) is
+merged. `python3 scripts/generate-lint-imports.py` was run immediately
+before the final full local `nice -n 10 lake build` (35,077 jobs), which
+passed, and again immediately before the final full local
+`nice -n 10 lake lint`, which passed. Kernel audits of the collar component
+equivalence, Euler and genus comparisons, blue circle-state sewing, both
+general interval replacement identities and the raw closed-evaluation
+comparison report only `propext`, `Classical.choice` and `Quot.sound`,
+without `sorryAx`. No new `sorry`, axiom, `native_decide` or admission is
+added. Every Lean file is below 1,000 lines. `Main.lean` and `PLAN.md` match
+main. Active paper-issue IDs are unique after merging main, and
+`git diff --check` passed. No GitHub comments were posted.
