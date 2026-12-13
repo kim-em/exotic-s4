@@ -1609,8 +1609,9 @@ theorem throughTest_entry_hequiv_isUnit {D E : Diagram P k (Fin 4)}
   let h := u.entry_equiv v e
   ⟨⟨u.entry v e.hom.f, v.entry u e.inv.f, h.1, h.2⟩, rfl⟩
 
-/-- If `f` is homotopic to `c • g`, both evaluate to `+1` on `ThroughTest`, and
-`algebraMap k R` is injective, then `c = 1` unconditionally (even over a subsingleton ring). -/
+/-- Given `hinj : Function.Injective (algebraMap k R)`, `hc : Cx.Homotopic f (Cx.smulMap c g)`,
+and `hf : u.entry v f.f = 1`, `hg : u.entry v g.f = 1`, deduces `c = 1` (without needing
+`Nontrivial R`). -/
 theorem throughTest_scalar_eq_one_of_homotopic {D E : Diagram P k (Fin 4)}
     (u : ThroughTest D) (v : ThroughTest E)
     {f g : D.complex ⟶ E.complex} {c : k}
@@ -2766,7 +2767,8 @@ structure MM10TetrahedronRecutPackage {R : Type} [CommRing R] (P : Pigments R) (
   fullRecutPath : MM10FullRecutPathPackage P k
   /-- Pillar 4: Through-strand pigment tests and `SimpleLocalHom` Hom unit rigidity. -/
   throughRigidity : MM10ThroughTestRigidityPackage P k hinj
-  /-- Master Theorem 1: Grand four-way MM10 homotopy equivalence (word ± ↔ recut ±, both times). -/
+  /-- Four-way MM10 homotopy equivalence between word ± and recut ± presentations in both
+  directions. -/
   fourWayHomotopy :
     (Cx.Homotopic (positiveSide (P := P) (k := k)).hom negativeSide.hom ∧
       Cx.Homotopic (positiveSide (P := P) (k := k)).inv negativeSide.inv) ∧
@@ -2782,14 +2784,14 @@ structure MM10TetrahedronRecutPackage {R : Type} [CommRing R] (P : Pigments R) (
         ((stillIso true 0).hom ≫ recutPositivePath.hom) ∧
       Cx.Homotopic ((negativeSide (P := P) (k := k)).hom ≫ (stillIso true 4).hom)
         ((stillIso true 0).hom ≫ recutNegativePath.hom))
-  /-- Master Theorem 2: All eight individual tetrahedron bands commute between word and recut
-  presentations up to `stillIso` conjugation and chain homotopy in both directions. -/
+  /-- All eight individual tetrahedron bands commute between word and recut presentations up to
+  `stillIso` conjugation and chain homotopy in both directions. -/
   stepwiseBridge : ∀ (side : Bool) (step : Fin 4),
     Cx.Homotopic (band (P := P) (k := k) side step).hom (recutStepOnWords side step).hom ∧
       Cx.Homotopic (band (P := P) (k := k) side step).inv (recutStepOnWords side step).inv ∧
       Cx.Homotopic ((band (P := P) (k := k) side step).hom ≫ (stillIso side step.succ).hom)
         ((stillIso side step.castSucc).hom ≫ (recutStep side step).hom)
-  /-- Master Theorem 3: Outer endpoint-exchange bridge between `MM10Word` and `MM10Recut`. -/
+  /-- Outer endpoint-exchange comparison between `MM10Word` and `MM10Recut`. -/
   endpointBridge :
     let initWord := exchangeStep (P := P) (k := k)
       [] [(1, false), (0, false), (2, true), (1, false)] true false (by decide) (by decide)
@@ -2799,7 +2801,7 @@ structure MM10TetrahedronRecutPackage {R : Type} [CommRing R] (P : Pigments R) (
         ((stillIso true 0).hom ≫ initialEndIso.inv) ∧
       Cx.Homotopic (termWord.hom ≫ (stillIso true 4).hom)
         ((stillIso false 4).hom ≫ terminalEndIso.hom)
-  /-- Master Theorem 4: Arbitrary four-strand `DiagramContext` placement invariance. -/
+  /-- Arbitrary four-strand `DiagramContext` placement invariance. -/
   contextInvariance : ∀ {D : Type} (H : DiagramContext P k (Fin 4) D),
     Cx.Homotopic (H.mapHEquiv (positiveSide (P := P) (k := k))).hom
         (H.mapHEquiv negativeSide).hom ∧

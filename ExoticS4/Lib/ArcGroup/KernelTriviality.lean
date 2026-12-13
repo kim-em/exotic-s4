@@ -1908,9 +1908,10 @@ def pgl2ArcIsoOfConstantTorusCharZero {K : Type} [Field K] [IsAlgClosed K] [Char
     (subsingleton_primitiveFunctions_of_isZero_cohomology_one hP1)
     htorus hunip
 
-/-- End-to-end isomorphism `L⁺PGL₂ ≅ Spec P` (in coordinates `PGL2Arc K ≅ P`) from projective
-matrix jet coverage (`faithfullyFlat_of_projective_matrix_jets`), trivial constant-torus action
-on kernel primitives, `H¹(P, K) = 0`, and unipotence of the kernel in characteristic zero. -/
+/-- Conditional isomorphism `L⁺PGL₂ ≅ Spec P` (in coordinates `PGL2Arc K ≅ P`), given projective
+matrix jet surjectivity (`hpoints`, `hjets`), `H¹(P, K) = 0` (`hP1`), trivial constant-torus
+action on kernel primitives (`htorus`), and kernel unipotence (`hunip`) over an algebraically
+closed field `K` of characteristic zero. -/
 def pgl2ArcIsoOfProjectiveMatrixJets {K : Type} [Field K] [IsAlgClosed K] [CharZero K]
     {P : _root_.CommHopfAlgCat.{0} K} {Γ : Type*}
     (f : _root_.CommHopfAlgCat.of K (PGL2Arc K) ⟶ P)
@@ -1930,8 +1931,10 @@ def pgl2ArcIsoOfProjectiveMatrixJets {K : Type} [Field K] [IsAlgClosed K] [CharZ
     (faithfullyFlat_of_projective_matrix_jets f points matrices hpoints hjets)
     hP1 htorus hunip
 
-/-- End-to-end isomorphism `PGL2Arc K ≅ P` from entrywise constant-determinant jet surjectivity
-(`faithfullyFlat_of_constDet_trunc`), plugging directly into `ν : P → L⁺PGL₂`. -/
+/-- Conditional isomorphism `PGL2Arc K ≅ P`, given entrywise constant-determinant jet surjectivity
+(`hquot`, `htrunc`), `H¹(P, K) = 0` (`hP1`), trivial constant-torus action on kernel primitives
+(`htorus`), and kernel unipotence (`hunip`) over an algebraically closed field `K` of
+characteristic zero. -/
 def pgl2ArcIsoOfConstDetTrunc {K : Type} [Field K] [IsAlgClosed K] [CharZero K]
     {P : _root_.CommHopfAlgCat.{0} K} {Γ : Type*}
     (f : _root_.CommHopfAlgCat.of K (PGL2Arc K) ⟶ P)
