@@ -36,8 +36,9 @@ Lemma 7.9 (lines 4830–4913):
 2. **Induced Comodules, Linearly Reductive Vanishing & Shapiro's Lemma
    (`InducedLinearlyReductiveShapiroPackage`)**: unifies `Induced`, `LinearlyReductive`, and
    `Shapiro`. Proves categorical splitting of monomorphisms and short exact sequences over
-   linearly reductive coalgebras, unconditional vanishing of positive Hochschild and cosimplicial
-   cohomology for arbitrary and induced comodules, exactness and preservation of monomorphisms by
+   linearly reductive coalgebras, vanishing of positive Hochschild and cosimplicial
+   cohomology for arbitrary and induced comodules over linearly reductive coalgebras, exactness
+   and preservation of monomorphisms by
    corestriction, degree-zero and higher Shapiro homology equivalences for both Hochschild models,
    exactness transfer across cotensor induction, and exactness of the fixed-point functor on
    linearly reductive comodules.
@@ -62,11 +63,11 @@ Lemma 7.9 (lines 4830–4913):
    Chevalley–Eilenberg cochains under loop rotation.
 5. **Master Comodule Shapiro & Shear Reduction Unifying Assembly
    (`ComoduleShapiroShearReductionMaster` & `ArcGroupComoduleShapiroShearRotationMaster`)**:
-   binds all 12 reduction leaves into unified split-kernel and arc-group master structures,
-   delivering end-to-end theorems reducing ambient rational cohomology to invariant kernel
-   Hochschild cohomology, deducing ambient positive acyclicity directly from kernel acyclicity
-   via exactness of linearly reductive fixed points, and instantiating the full 12-leaf pipeline
-   for `SL₂` and `PGL₂` over any characteristic-zero field.
+   combines all 12 reduction modules into split-kernel and arc-group summary structures,
+   reducing ambient rational cohomology to invariant kernel Hochschild cohomology, deducing
+   ambient positive acyclicity from kernel acyclicity via exactness of linearly reductive fixed
+   points, and instantiating these comparisons for `SL₂` and `PGL₂` over any characteristic-zero
+   field.
 -/
 
 @[expose] public noncomputable section
@@ -396,7 +397,8 @@ universe u
 variable {k : Type u} [Field k] {H : Type u} [Ring H] [Bialgebra k H]
 variable {M : Type u} [AddCommGroup M] [Module k M] [Comodule k H M]
 
-/-- Canonical unconditional constructor of `StandardFixedInjectiveHochschildPackage`. -/
+/-- Canonical constructor of `StandardFixedInjectiveHochschildPackage` for any `H`-comodule `M`
+over a field `k`. -/
 def canonical (k : Type u) [Field k] (H : Type u) [Ring H] [Bialgebra k H]
     (M : Type u) [AddCommGroup M] [Module k M] [Comodule k H M] :
     StandardFixedInjectiveHochschildPackage k H M where
@@ -649,8 +651,9 @@ theorem inducedFixedLift_comp_eval (M : Type u) [AddCommGroup M] [Module k M] [C
     inducedFixedLift f hf M ∘ₗ inducedFixedEval f hf M = LinearMap.id :=
   LinearMap.ext (inducedFixedEquiv f hf M).symm_apply_apply
 
-/-- Unconditional homology isomorphism between the fixed complex of an induced cochain complex
-and the fixed complex of the original cochain complex (requires no exactness of induction). -/
+/-- Homology isomorphism between the fixed complex of an induced cochain complex and the fixed
+complex of the original cochain complex (given `hf : f 1 = 1`, without requiring exactness of
+induction). -/
 def inducedFixedComplexHomologyIso (L : CochainComplex (ComoduleCat.{u, u, u} k D) ℕ) (n : ℕ) :
     (fixedComplex k C (((ComoduleCat.inducedFunctor f).mapHomologicalComplex
       (ComplexShape.up ℕ)).obj L)).homology n ≅ (fixedComplex k D L).homology n :=
@@ -700,7 +703,7 @@ end ExactInductionBridges
 section LinearlyReductiveShapiroBridges
 
 omit hf in
-/-- When `D` is linearly reductive, cotensor induction unconditionally transports any injective
+/-- Given `hD : Coalgebra.IsLinearlyReductive k D`, cotensor induction transports any injective
 resolution of `N` to an injective resolution of `Ind_f N`. -/
 def inducedInjectiveResolutionOfLinearlyReductive
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) (N : ComoduleCat.{u, u, u} k D)
@@ -716,8 +719,8 @@ theorem shapiroCochain_quasiIso_of_linearlyReductive
     QuasiIso (shapiroCochainHomotopyEquivOfLinearlyReductive f hf hD N).hom :=
   Standard.quasiIso_of_homotopyEquiv (shapiroCochainHomotopyEquivOfLinearlyReductive f hf hD N)
 
-/-- Unconditional Shapiro isomorphism on cosimplicial Hochschild homology when inducing from a
-linearly reductive bialgebra. -/
+/-- Shapiro isomorphism on cosimplicial Hochschild homology, given `hf : f 1 = 1` and a linearly
+reductive bialgebra `D`. -/
 def shapiroCosimplicialIsoOfLinearlyReductive
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) (N : ComoduleCat.{u, u, u} k D) (n : ℕ) :
     (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N)).homology n ≅
@@ -725,8 +728,8 @@ def shapiroCosimplicialIsoOfLinearlyReductive
   letI := inducedFunctor_preservesHomology_of_linearlyReductive f hD
   shapiroCosimplicialIso f hf N n
 
-/-- Unconditional Shapiro vanishing equivalence when inducing from a linearly reductive
-bialgebra. -/
+/-- Shapiro vanishing equivalence on Hochschild cohomology, given `hf : f 1 = 1` and a linearly
+reductive bialgebra `D`. -/
 theorem shapiro_isZero_cohomology_iff_of_linearlyReductive
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) (N : ComoduleCat.{u, u, u} k D)
     (n : ℕ) :
@@ -772,12 +775,12 @@ structure InducedLinearlyReductiveShapiroPackage {k : Type u} [Field k]
     IsZero (Comodule.Cohomology.cohomology k C ((ComoduleCat.inducedFunctor f).obj N) (n + 1))
   /-- Natural isomorphism `Ind_f ⋙ (-)^C ≅ (-)^D`. -/
   fixedNatIso : ComoduleCat.inducedFunctor f ⋙ fixedFunctor k C ≅ fixedFunctor k D
-  /-- Unconditional Shapiro homotopy equivalence on Hochschild cochain complexes. -/
+  /-- Shapiro homotopy equivalence on Hochschild cochain complexes (given `hf` and `hD`). -/
   cochainHomotopyEquiv : ∀ N : ComoduleCat.{u, u, u} k D,
     HomotopyEquiv
       (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
       (Comodule.Cohomology.cochainComplex k D N)
-  /-- Unconditional Shapiro isomorphism on Hochschild cohomology in every degree. -/
+  /-- Shapiro isomorphism on Hochschild cohomology in every degree (given `hf` and `hD`). -/
   cohomologyIso : ∀ (N : ComoduleCat.{u, u, u} k D) (n : ℕ),
     Comodule.Cohomology.cohomology k C ((ComoduleCat.inducedFunctor f).obj N) n ≅
       Comodule.Cohomology.cohomology k D N n
@@ -790,7 +793,8 @@ variable {k : Type u} [Field k] {C D : Type u}
   [Ring C] [Bialgebra k C] [Ring D] [Bialgebra k D]
   {f : C →ₗc[k] D} {hf : f 1 = 1} {hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D}
 
-/-- Canonical unconditional constructor of `InducedLinearlyReductiveShapiroPackage`. -/
+/-- Canonical constructor of `InducedLinearlyReductiveShapiroPackage`, given `hf : f 1 = 1` and
+`hD : Coalgebra.IsLinearlyReductive k D`. -/
 def canonical (f : C →ₗc[k] D) (hf : f 1 = 1)
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) :
     InducedLinearlyReductiveShapiroPackage f hf hD where
@@ -1243,7 +1247,8 @@ variable {k : Type u} [Field k]
 variable {D B : _root_.CommHopfAlgCat.{u} k} {f : D ⟶ B} {s : B ⟶ D} {hs : f ≫ s = 𝟙 D}
 variable {hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D}
 
-/-- Canonical unconditional constructor of `HomogeneousSplitInducedResolutionPackage`. -/
+/-- Canonical constructor of `HomogeneousSplitInducedResolutionPackage`, given a splitting
+`hs : f ≫ s = 𝟙 D` and `hD : Coalgebra.IsLinearlyReductive k D`. -/
 def canonical (f : D ⟶ B) (s : B ⟶ D) (hs : f ≫ s = 𝟙 D)
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) :
     HomogeneousSplitInducedResolutionPackage f s hs hD where
@@ -1935,7 +1940,8 @@ structure FiniteRotationComparisonPackage (k H : Type) [Field k] [CommRing H]
   /-- Naturality of `CoordinateShear.termShearEquiv` under `jetKernelRescale k H r N`. -/
   jetKernelShearRescale : HasJetKernelShearRescale k H
 
-/-- Canonical unconditional constructor of `FiniteRotationComparisonPackage`. -/
+/-- Canonical constructor of `FiniteRotationComparisonPackage` for a formally smooth commutative
+Hopf algebra `H` over a field `k`. -/
 def FiniteRotationComparisonPackage.canonical (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H]
     [Algebra.FormallySmooth k H] :
     FiniteRotationComparisonPackage k H where
@@ -1957,7 +1963,7 @@ section MasterAssembly
 `s : B ⟶ D` (`f ≫ s = 𝟙 D`) over a field `k` with `D` linearly reductive, combining:
 1. Standard cofree resolution, fixed-point functor, injective acyclicity, and cosimplicial
    Hochschild comparison for both `B` and `D` (`Standard`, `Fixed`, `Injective`, `Hochschild`);
-2. Cotensor induction, linearly reductive splitting, and unconditional Shapiro's lemma along `s`
+2. Cotensor induction, linearly reductive splitting, and Shapiro's lemma along `s` (given `hD`)
    (`Induced`, `LinearlyReductive`, `Shapiro`);
 3. Homogeneous and split-induced resolution with Step A reduction (`Homogeneous`, `SplitInduced`);
 4. Coordinate and regular shear identifications for `SplitKernel.kernel f`
@@ -1992,7 +1998,8 @@ variable {k : Type u} [Field k]
 variable {D B : _root_.CommHopfAlgCat.{u} k} {f : D ⟶ B} {s : B ⟶ D} {hs : f ≫ s = 𝟙 D}
 variable {hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D}
 
-/-- Canonical unconditional constructor of `ComoduleShapiroShearReductionMaster`. -/
+/-- Canonical constructor of `ComoduleShapiroShearReductionMaster`, given a splitting
+`hs : f ≫ s = 𝟙 D` and `hD : Coalgebra.IsLinearlyReductive k D`. -/
 def canonical (f : D ⟶ B) (s : B ⟶ D) (hs : f ≫ s = 𝟙 D)
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) :
     ComoduleShapiroShearReductionMaster f s hs hD where
@@ -2021,7 +2028,8 @@ def ambientCosimplicialToFixedKernelIso (M : ComoduleShapiroShearReductionMaster
   ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) n).mapIso
     M.ambientStandard.hochschildComparisonIso.symm).trans (M.splitResolution.stepACohomologyIso n)
 
-/-- Master theorem: for any split extension with linearly reductive quotient `D`,
+/-- Combined reduction summary: given a split extension `hs : f ≫ s = 𝟙 D` with linearly
+reductive quotient `D` (`hD`),
 1. Positive cohomology of `D` vanishes for every coefficient comodule;
 2. Every homogeneous resolution term `Homogeneous.term k B A n` is injective and Hochschild
    acyclic in positive degrees (via Shapiro and linearly reductive induction);
@@ -2054,9 +2062,10 @@ theorem master_reduction_summary (M : ComoduleShapiroShearReductionMaster f s hs
     M.splitResolution.ambient_cohomology_isZero_iff n,
     M.splitResolution.ambient_cohomology_isZero_of_kernel n⟩
 
-/-- End-to-end vanishing criterion: if the regular homogeneous complex of the split kernel
-`SplitKernel.kernel f` has vanishing fixed homology in degree `n`, then the ambient Hopf algebra
-`B` has vanishing trivial-coefficient cohomology in both Hochschild models in degree `n`. -/
+/-- Vanishing criterion: given `M : ComoduleShapiroShearReductionMaster f s hs hD` and `hReg`
+stating that the regular homogeneous complex of the split kernel `SplitKernel.kernel f` has
+vanishing fixed homology in degree `n`, the ambient Hopf algebra `B` has vanishing
+trivial-coefficient cohomology in both Hochschild models in degree `n`. -/
 theorem ambient_cohomology_isZero_of_regularFixed_isZero
     (M : ComoduleShapiroShearReductionMaster f s hs hD) (n : ℕ)
     (hReg : IsZero ((fixedComplex k (SplitKernel.kernel f)
@@ -2097,7 +2106,8 @@ structure ArcGroupComoduleShapiroShearRotationMaster (k H : Type) [Field k] [Com
 
 namespace ArcGroupComoduleShapiroShearRotationMaster
 
-/-- Canonical unconditional constructor of `ArcGroupComoduleShapiroShearRotationMaster`. -/
+/-- Canonical constructor of `ArcGroupComoduleShapiroShearRotationMaster`, given a formally smooth
+linearly reductive commutative Hopf algebra `H` over a field `k`. -/
 def canonical (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H]
     [Algebra.FormallySmooth k H] (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H) :
     ArcGroupComoduleShapiroShearRotationMaster k H hH where
@@ -2141,10 +2151,11 @@ theorem arcRationalCohomology_isZero_of_kernel_isZero
     IsZero (ArcGroup.rationalCohomology k (HopfAlgebra.positiveLoopHopfAlgebra k H) n) :=
   M.splitMaster.splitResolution.ambient_cohomology_isZero_of_kernel n hK
 
-/-- End-to-end 12-leaf master theorem for any formally smooth linearly reductive affine group
-`Spec H` in characteristic zero: combines Step A cohomology reduction, kernel-acyclicity
-descent, regular-shear identification on every finite jet kernel, tangent-CE rotation
-eigenvalues `2^w`, and automatic positive-weight degree-zero vanishing. -/
+/-- Combined comparison theorem for a formally smooth linearly reductive affine group `Spec H` in
+characteristic zero (given `M : ArcGroupComoduleShapiroShearRotationMaster k H hH`): combines
+Step A cohomology reduction, kernel-acyclicity descent, regular-shear identification on every
+finite jet kernel, tangent-CE rotation eigenvalues `2^w`, and positive-weight degree-zero
+vanishing. -/
 theorem master_twelve_leaf_theorem [CharZero k] [Algebra.FormallySmooth k H]
     (M : ArcGroupComoduleShapiroShearRotationMaster k H hH) (N w n : ℕ) :
     letI : Comodule k (arcKernelHopfAlgebra k H) k := Comodule.trivial
@@ -2171,9 +2182,9 @@ end Methods
 
 end ArcGroupComoduleShapiroShearRotationMaster
 
-/-- Top-level rank-two master theorem over any characteristic-zero field `k`: unconditionally
-assembles all 12 comodule, Shapiro, homogeneous/split-induced, coordinate/regular-shear, and
-finite rotation-comparison leaves for both `SL₂` and `PGL₂`. -/
+/-- Rank-two specialization over any characteristic-zero field `k`: combines the comodule,
+Shapiro, homogeneous/split-induced, coordinate/regular-shear, and finite rotation-comparison
+theorems for both `SL₂` and `PGL₂`. -/
 theorem rankTwo_comodule_shapiro_shear_rotation_master (k : Type) [Field k] [CharZero k]
     (N w n : ℕ) :
     (IsZero (ArcGroup.rationalCohomology k (ArcGroup.SL2Arc k) n) ↔
