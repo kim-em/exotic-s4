@@ -27,7 +27,10 @@ jobs:
       # `lake lint` reads .olean files from .lake/build, so restore cached artifacts there.
       LAKE_RESTORE_ARTIFACTS: "true"
     steps:
+      # History lets `lake cache get` fall back to the nearest published ancestor (main commits are published).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
 
       - name: Install elan
         run: |
