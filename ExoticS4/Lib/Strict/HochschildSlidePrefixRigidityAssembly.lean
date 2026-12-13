@@ -1,6 +1,6 @@
 /-
-Flagship pure-library assembly of cofree string cochains, product totalization towers, completed
-tower cohomology, Hochschild cochain towers, ungraded and quantum-graded derived natural
+Library assembly of cofree string cochains, product totalization towers, completed tower
+cohomology, Hochschild cochain towers, ungraded and quantum-graded derived natural
 transformation rigidity, Khovanov dot-algebra unipotent rigidity, shifted left-bar transfer signs,
 slide operations, normalized endpoint coherence, signed movie and marked prefixes, cyclic trace
 slide words, homological layer upper bounds, and cyclic quantum support bounds
@@ -28,9 +28,9 @@ public import ExoticS4.Lib.Strict.TraceQuantumSupport
 /-!
 # Hochschild, Slide-Prefix, Dot-Algebra, and Cyclic-Trace Rigidity Assembly
 
-This pure-library flagship assembly unifies all fifteen Hochschild-tower, derived natural
-transformation rigidity, Khovanov dot-algebra, shifted-bar slide-prefix coherence, and cyclic
-trace slide-word/support-bound leaves of `ExoticS4/Lib/Strict/` into five interoperable sections:
+This library assembly combines fifteen Hochschild-tower, derived natural transformation rigidity,
+Khovanov dot-algebra, shifted-bar slide-prefix coherence, and cyclic trace slide-word/support-bound
+modules of `ExoticS4/Lib/Strict/` into five sections:
 
 1. **Section 1 — Cofree String Cochains, Product Totalization Towers & Tower Cohomology**
    (`Cofree`, `Totalization`, `TowerCohomology`):
@@ -73,10 +73,10 @@ trace slide-word/support-bound leaves of `ExoticS4/Lib/Strict/` into five intero
    `diagonal_quantum_zero` to arbitrary bimodules and twisted diagonals; automatic `CohHLE 0` and
    quantum support bounds derived from `QTransferData`; and the bundled
    `CyclicTraceSlideWordPackage` and `TraceSupportBoundPackage`.
-5. **Section 5 — Master Hochschild, Slide-Prefix & Cyclic-Trace Rigidity Assembly**:
-   top-level bundled structures `HochschildSlidePrefixMaster`, `CyclicTraceSlideSupportMaster`,
-   and `HochschildSlidePrefixRigidityMaster`, together with flagship cross-leaf synthesis theorems
-   uniting all fifteen leaves.
+5. **Section 5 — Combined Hochschild, Slide-Prefix & Cyclic-Trace Rigidity Assembly**:
+   bundled structures `HochschildSlidePrefixMaster`, `CyclicTraceSlideSupportMaster`, and
+   `HochschildSlidePrefixRigidityMaster`, together with combined synthesis theorems across
+   fifteen modules.
 -/
 
 @[expose] public noncomputable section
@@ -1008,8 +1008,8 @@ theorem dotOp_eq_of_sameCycle {p q : O}
   rw [Arc₀.dotted₀Basis, Module.Basis.mk_apply, dotOp_apply, dotOp_apply,
     Arc₀.dotted₀_comp_dot₀, Arc₀.dotted₀_comp_dot₀, hmk]
 
-/-- The undotted basis generator `b_∅` is nonzero in any nontrivial ring, and in fact
-`c • b_∅ = 0 → c = 0` unconditionally. -/
+/-- Given `hT : Transcendental k P.teeVal`, the undotted basis generator `b_∅` is `k`-free
+(`c • b_∅ = 0 → c = 0`, even without assuming `Nontrivial k`). -/
 theorem scalar_eq_zero_of_smul_undotted {c : k}
     (hc : c • Arc₀.dotted₀ hT a b ∅ = 0) : c = 0 :=
   linearIndependent_iff'.mp (Arc₀.linearIndependent_dotted₀ hT a b) {∅} (fun _ => c)
@@ -1662,9 +1662,9 @@ theorem signedMoviePrefix_same_slide_cohomology_and_diff (hC : C.IsLinear)
     fun hf => p.primitive_oneArrow_difference R p' hobj hf⟩
   rw [hφ a, hφ' a, hobj a]
 
-/-- End-to-end realization pipeline from a `SignedObjectSlide` with projected naturality on
-homogeneous arrows to a `SignedMoviePrefix`, a normalized cocycle, and coherent shifted-bar
-operations on every exterior `z : D.Obj`. -/
+/-- Realization from a `SignedObjectSlide` with projected naturality on homogeneous arrows
+(`hC`, `R`, `s`, `hproject`) to a `SignedMoviePrefix`, a normalized cocycle, and coherent
+shifted-bar operations on every exterior `z : D.Obj`. -/
 theorem signedObjectSlide_exists_coherent_of_projected (hC : C.IsLinear)
     {U V : DGFunctor C D} (R : QTransferData U V) (s : SignedObjectSlide U V)
     (hproject : ∀ a b q (f : (C.Hom a b).V), f ∈ (C.Hom a b).deg 0 q →
@@ -2241,9 +2241,9 @@ end TraceLayerBoundsAndQuantumSupport
 
 section MasterAssembly
 
-/-- Master package unifying ungraded/quantum-graded Hochschild derived natural transformation
-rigidity with normalized shifted-bar endpoint coherence and signed movie/marked prefix calculus
-(leaves 1–6 and 8–12). -/
+/-- Combined summary structure collecting ungraded/quantum-graded Hochschild derived natural
+transformation rigidity with normalized shifted-bar endpoint coherence and signed movie/marked
+prefix calculus (modules 1–6 and 8–12). -/
 structure HochschildSlidePrefixMaster {k : Type} [CommRing k] {C D : DGCat k}
     (hC : C.IsLinear) (U V : DGFunctor C D)
     [∀ a b : C.Obj, Module.Projective k (C.Hom a b).V]
@@ -2339,11 +2339,11 @@ def HochschildSlidePrefixRigidityMaster.mkCanonical
   cyclicTrace :=
     CyclicTraceSlideSupportMaster.mkCanonical U V T R s hHom hTwisted hHomQ hModelQ
 
-/-! ### Flagship Cross-Leaf Synthesis Theorems -/
+/-! ### Combined Cross-Module Synthesis Theorems -/
 
-/-- **Flagship Theorem 1 (Unified Hochschild, Quantum-Graded & Normalized Endpoint Rigidity)**:
-from a single `QTransferData U V` over a linear dg category `C` with projective arrow modules,
-simultaneously derive:
+/-- **Combined Hochschild, Quantum-Graded & Normalized Endpoint Rigidity**:
+given `QTransferData U V` over a linear dg category `C` (`hC`) with projective arrow modules and
+a `SignedObjectSlide s` with projected naturality (`hproject`), derives:
 1. negative-degree cohomology vanishing on all three towers (`natCoeff`, `qCoeff`, and
    `normalizedTower`),
 2. exact `H^0` detection on `normalizedTower` via projected object maps (via `model_d_eq_zero`),
@@ -2390,9 +2390,10 @@ theorem flagship_hochschild_qGraded_normalized_rigidity
   refine ⟨φ, hφ, hD, h0, fun z a b c f g x => ?_⟩
   exact operations_endpoint_two_pair U V hC z hφ_tot hD f g x
 
-/-- **Flagship Theorem 2 (Marked Slide Prefix to Cyclic Trace Words, Fusion & Support Bounds)**:
-starting from a `SignedObjectSlide U V` with projected naturality relative to `QTransferData U V`
-over a field `k`, simultaneously obtain:
+/-- **Marked Slide Prefix to Cyclic Trace Words, Fusion & Support Bounds**:
+given a field `k`, a linear dg category `C` (`hC`), `QTransferData U V`, a `SignedObjectSlide U V`
+with projected naturality (`hproject`), and the homological/quantum vanishing hypotheses
+(`hHom`, `hHomQ`, `hModelQ`), obtains:
 1. a `SignedMoviePrefix` supplying `Trace.DiskSlide.Passage f` for every `DiskArrow f` on
    `P := functorPairBimodule U V`,
 2. agreement of its passage values with `DiskSlide.passageOfRetract`,
@@ -2445,8 +2446,8 @@ theorem flagship_marked_prefix_to_cyclic_trace_words
       (cohHLE_zero_of_qTransferData R) hHomQ (hdeg_q_ne_zero_of_qTransferData R hModelQ) h q hor,
       joint_bidegree_support_diagonal hHom hHomQ h q hor⟩
 
-/-- **Flagship Theorem 3 (Complete Fifteen-Leaf Rigidity Synthesis)**: given a grand
-`HochschildSlidePrefixRigidityMaster`, simultaneously witnesses:
+/-- **Combined Fifteen-Module Rigidity Synthesis**: given
+`M : HochschildSlidePrefixRigidityMaster hC U V T R s hT a b`, extracts:
 1. the canonical `H^0` isomorphism on `natCoeff`, `qCoeff`, and `normalizedTower`,
 2. Khovanov `T = 0` dot-algebra unipotent rigidity (`U = 1`),
 3. coherent shifted-bar realization of the marked slide prefix on every exterior `z`,

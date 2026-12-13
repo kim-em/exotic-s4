@@ -1072,8 +1072,8 @@ theorem edgeFromE2_eq_HTotMk {q₀ p : ℕ} (hv : K.VerticalVanishBelow q₀)
       K.HTotMk (q₀ + p) z hz :=
   K.edgeFromE2Fun_eq hv _ z hz hvan rfl
 
-/-- The unconditional top-edge projection `edgeToE2Zero n : K.HTot n →ₗ[R] K.E2 0 n`, sending a
-total cocycle `z` to the `E₂`-class of its `(0, n)` component. -/
+/-- The top-edge projection `edgeToE2Zero n : K.HTot n →ₗ[R] K.E2 0 n` for any first-quadrant
+double complex `K`, sending a total cocycle `z` to the `E₂`-class of its `(0, n)` component. -/
 def edgeToE2Zero (n : ℕ) : K.HTot n →ₗ[R] K.E2 0 n :=
   Submodule.liftQ (K.BTotSub n)
     { toFun := fun z =>
@@ -1224,7 +1224,7 @@ private theorem d2Fun_eq {q₀ : ℕ} (a : K.obj 0 (q₀ + 1)) (ha : K.dV 0 (q�
   exact hmem
 
 /-- The spectral-sequence transgression `d2Differential q₀ : K.E2 0 (q₀ + 1) →ₗ[R] K.E2 2 q₀`
-(defined unconditionally for every first-quadrant double complex and every `q₀ : ℕ`). -/
+for any first-quadrant double complex `K` and any `q₀ : ℕ`. -/
 def d2Differential (q₀ : ℕ) : K.E2 0 (q₀ + 1) →ₗ[R] K.E2 2 q₀ where
   toFun := K.d2Fun q₀
   map_add' ξ₁ ξ₂ := by

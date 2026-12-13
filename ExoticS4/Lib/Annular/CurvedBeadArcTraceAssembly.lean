@@ -28,9 +28,9 @@ bridged components:
    `arcTrace_euler`, `supertrace_eulerMat`, linear independence of the `m` dot cycles
    `{dotCycleClass hT r a e}` in `HH₁(matchingDisk hT r)`, the graded Leibniz rule and
    supertrace commutator vanishing for `HomogMat.dInt`, quotient descent of `homotopyH`
-   and `portCocycle` modulo `curvedRelations`, unconditional vanishing of
-   `∑ p, portCocycle F e p z = 0` (port-weight shift invariance), and a unified
-   one-port / multi-port non-lifting obstruction package over `ArtinTrunc k N`,
+   and `portCocycle` modulo `curvedRelations`, vanishing of
+   `∑ p, portCocycle F e p z = 0` (port-weight shift invariance) for every curved bead family `F`,
+   and a combined one-port / multi-port non-lifting obstruction summary over `ArtinTrunc k N`,
    `DualNumber k`, and `wireDual k`.
 2. **Marked wire cut, derived residue base-change & band-mate representer package**:
    Combines `MarkedWireCut`, `MarkedWireBaseChange`, `MarkedTurnEnd`, and
@@ -44,8 +44,9 @@ bridged components:
    period-multiple scaling of signed crossing sums, foam recut involution and conjugate
    naturality, and constructs the cyclic `HH₀` trace detector `cocenterTraceH` on
    `complex hT r` yielding linear independence of `[dot₀ a e]` in weight two and the
-   unconditional two-sided finrank sandwich
-   `m ≤ Module.finrank k ((complex hT r).Hdeg 0 2) ≤ TauCeti.halfCount (2 * m) 2`.
+   two-sided finrank bounds
+   `m ≤ Module.finrank k ((complex hT r).Hdeg 0 2) ≤ TauCeti.halfCount (2 * m) 2`
+   (given `hT : Transcendental k P.teeVal`).
 4. **Graded arc semidirect coordinates, first-jet points & signed cuff translation**:
    Unifies `GradedArc`, `GradedArcSemidirect`, `FirstJetPoint`, and `CuffTranslation`.
    Proves right-translation equivariance `(t, n) ↦ inr t * inl n`, injectivity of
@@ -400,9 +401,8 @@ theorem portCocycleQ_mkQ_dTot (F : CurvedBeadFamily hT r w ι) (e : Matching.Eve
     portCocycleQ F e p ((curvedRelations F).mkQ (dTot F z)) = 0 :=
   portCocycle_dTot F e p z
 
-/-- **Unconditional port-cocycle balance law**: for EVERY curved bead family `F`, every foot
-`e`, and EVERY chain `z : CurvedChains F`, the unweighted sum of all `2m` port cocycles
-`∑ p, T_{e,p}(z)` vanishes identically. -/
+/-- **Port-cocycle balance law**: given a curved bead family `F`, a foot `e`, and a chain
+`z : CurvedChains F`, the unweighted sum of all `2m` port cocycles `∑ p, T_{e,p}(z)` vanishes. -/
 theorem sum_portCocycle_eq_zero (F : CurvedBeadFamily hT r w ι) (e : Matching.Evens m)
     (z : CurvedChains F) :
     ∑ p : Fin (2 * m), portCocycle F e p z = 0 := by
@@ -1206,9 +1206,9 @@ theorem unbarredClass_dot₀_linearIndependent {m : ℕ} (r a : Matching m) :
   · simp
 
 /-- **Exact two-sided weight-two cocenter finrank sandwich** (bridging `ArcTrace` and
-`CocenterPower`, Paper X l.4447–4467): for every arity `m` and base matching `r`,
-the weight-two cocenter `(complex hT r).Hdeg 0 2` is finite-dimensional over `k` and its
-dimension is sandwiched unconditionally between `m` and `TauCeti.halfCount (2 * m) 2`. -/
+`CocenterPower`, Paper X l.4447–4467): given `hT : Transcendental k P.teeVal`, an arity `m`, and
+a base matching `r`, the weight-two cocenter `(complex hT r).Hdeg 0 2` is finite-dimensional over
+`k` and satisfies `m ≤ finrank ≤ TauCeti.halfCount (2 * m) 2`. -/
 theorem weightTwo_cocenter_sandwich {m : ℕ} (r : Matching m) :
     Module.Finite k ((complex hT r).Hdeg 0 2) ∧
       m ≤ Module.finrank k ((complex hT r).Hdeg 0 2) ∧
