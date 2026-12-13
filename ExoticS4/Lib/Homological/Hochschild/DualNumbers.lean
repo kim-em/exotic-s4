@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 Explicit construction of the normalized Hochschild chain complex `dualNormalizedComplex k` of
 `DualNumber k ≃ k[X]/(X²)` with `|X| = (0, 2)` (Paper X §§7.1–7.2, l. 3982–4007, 4442–4461;
-`blueprint/notes-B-sec6-7.md` Headline 2 & §C.3(a)).
+`blueprint/notes-B-sec6-7.md` §C.3(a), item 2).
 
 In bar length `n ≥ 0` (`h = -n`), the basis consists of `e0 k n` (`1 ⊗ X^{⊗ n}`) in bidegree
 `(-n, 2n)` and `e1 k n` (`X ⊗ X^{⊗ n}`) in bidegree `(-n, 2n + 2)`. The differential has bidegree

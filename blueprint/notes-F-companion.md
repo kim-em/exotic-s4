@@ -897,13 +897,35 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
 1. **Lemma 4.3** (l.2418-2442). R commutative, D monic of degree |I|, M an R-module. Unique
    D-adic expansion in M^_D; Res_D well defined; pairing (A,B) -> [u^{n-1}] rem(AB, D^a) on
    R[u]/(D^a) is perfect. Mathlib: Polynomial.modByMonic, divByMonic, AdjoinRoot, adic completion.
-   S-M.
+   S-M. Formalized in `ExoticS4/Lib/Algebra/Toolkit.lean` and
+   `ExoticS4/Lib/Algebra/ResiduePairing.lean` and `ExoticS4/Lib/Algebra/TotalResidueSplitting.lean`:
+   the total residue `totalResidue` and its invariance under the clearing exponent
+   (`totalResidue_mul`), under ring maps (`totalResidue_map`), and the shifted-basis moment
+   criterion (`dvd_of_totalResidue_sub_C_pow_eq_zero`, matching the `(u - z_{i0})^j` basis at
+   F l.2427–2428 and 2439–2441); the sweep-algebra `totalResidue_map` now reuses this
+   general coefficient-map theorem. `residuePairing` is perfect; over nodal polynomials the pairing splits
+   orthogonally over the CRT idempotents and the residue is the sum of the weighted local
+   residues (`residuePairing_crt_orthogonal`, `totalResidue_eq_sum_localResidue`). Not yet
+   formalized: the `M^_D`-adic expansion for an arbitrary `M` and the coefficientwise statement
+   for the residue class of `f in LD(M)`; the current statements are for the numerator `F`.
 2. **Crossing matrices of Lemma 3.2 / Prop 3.1** (l.1641-1661, 1741-1745). In any graded category
    with s : A -> B, t : B -> A, ts = st = W/(az): d_+^2 = d_-^2 = W and c d_+ = d_- c. S.
 3. **Trace algebra identities** (l.2609-2619, 3095-3104). From cyclic invariance, T_1 = 2 and the
    polarized identity derive T_{ab^2} = T_b T_{ab} - d_b T_a, multiplicativity of d, P_g = T_g^2/d_g;
    the 2x2 matrix trace identity; TL_3 with loop value 2: alternator in s_i = 1 - e_i vanishes;
-   integrality of B over B'. Mathlib: Matrix.trace, Cayley-Hamilton, FreeAlgebra. S-M.
+   integrality of B over B'. The 2x2 matrix part is formalized in `ExoticS4/Lib/Algebra/PolarizedTrace.lean`
+   (`trace_polarized`, `two_mul_det`, `trace_mul_mul`, `trace_mul_inv`,
+   `trace_sq_sub_sq`): given matrices over a commutative ring, the polarized identity,
+   Cayley–Hamilton recurrence and denominator-free determinant identities hold. Inverse
+   formulas require a unit determinant; formulas using division by 2 require 2 invertible,
+   in which case d_b = (T_b^2 - T_{b^2})/2 = det b. The adjugate identity
+   reuses `Characters.trace_mul_adjugate_fin_two`. TL_3 with loop value 2
+   is in `Lib/Algebra/TemperleyLiebThree.lean`. Given a family of trace values, integrality
+   of its ordinary trace ring over its squared-trace subalgebra is in
+   `Lib/Algebra/TraceRing.lean`; identification with the paper's skein algebras remains open.
+   The general skein algebras, the skein-module level statement of
+   Theorem 4.4, and the pseudocharacter specialization remain open. Mathlib: Matrix.trace,
+   Cayley-Hamilton. S-M.
 4. **Lemma 2.2 as arc-algebra combinatorics** (l.1201-1247). Given the Bar-Natan/Khovanov disk
    category (or its arc algebra model over A = k[T], Frobenius algebra A[X]/(X^2 - T)):
    Hom(z_a,z_b) = q^{m-c(a,b)}(A[X]/(X^2-T))^{(x) c(a,b)}; perfect cup-cap pairing; delooping
@@ -919,6 +941,13 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    operator vanishing on E_1 or E_2 is locally nilpotent on cohomology; (e) an operator both
    invertible and locally nilpotent on a module forces the module to be zero. Mathlib: filtered
    colimits, HomologicalComplex, spectral sequences (limited). S each, (d) M.
+   Formalized in `ExoticS4/Lib/Algebra/Toolkit.lean`: (a) `locallyNilpotent_add`, its
+   iterated form `locallyNilpotent_sum`, and the product rules `locallyNilpotent_mul_of_commute_left` /
+   `locallyNilpotent_mul_of_commute_right`; (b) `ker_smul_add_locallyNilpotent_eq_bot` and
+   `injective_smul_add_locallyNilpotent` (kernel/injectivity form; the commuting-unit case also uses
+   `RingTheory.Nilpotent.isUnit_add_left_of_commute`); (e) `subsingleton_of_bijective_of_locallyNilpotent`
+   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Not done: (c) the telescope complex and
+   its acyclicity, and (d), which need the bar-complex infrastructure.
 7. **Lemma 5.1 commutative-algebra core** (l.3027-3035): supports of derived tensor products over
    S_a (x) S_a with diagonal bimodules; lying over a localized vertex ring. M.
 8. **Lemma 5.4 algebra** (l.3263-3269, 3318-3348): A_0 = R[t_j]/(t_j^2 - D_j) is finite free
@@ -932,7 +961,11 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    identities. S-M.
 10. **Lemma 3.7 algebra** (l.2183-2203): in char 0, an element of an iterated Laurent series module
     with all partial derivatives zero is constant; coefficients nabla^nu/nu! from additivity of
-    shifts. S-M.
+    shifts. S-M. Done (one and two variables): `Lib/Algebra/LaurentDerivative.lean`
+    (`eq_C_of_derivative_eq_zero`, `innerDeriv`, `eq_C_of_iterate_derivative_eq_zero`) — over a char-0
+    field, a Laurent series with vanishing derivative is constant, and a nested series in two
+    Laurent variables with both partial derivatives zero is constant. The general multi-variable form
+    with the `nabla^nu/nu!` additivity of shifts remains open.
 11. **Hopf algebra part of Lemma 6.5** (l.3981-4008): commutative cocommutative Hopf algebra H over
     a char 0 field, bigraded with H^{h,q} = 0 for h > 0 or (h = 0, q > 0) and H^{0,0} = k. Then H is
     conilpotent and Psi_s = sum_j binom(s,j) J^{*j} satisfies Psi_s Psi_v = Psi_{sv}; in particular

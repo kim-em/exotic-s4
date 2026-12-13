@@ -113,10 +113,10 @@ def GradedArcCoordinates.forgetHomology (B : GradedArcCoordinates k) (n : ℤ) :
         Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors B.Rep n).symm F ≪≫
         Functor.associator _ _ F)
 
-/-- The radial comparison evaluated on vector spaces, with the connecting map of its
-distinguished triangle constrained to the upper root line of the annular defect.
-The two triangles use the same realization of the empty annular core. -/
-structure RadialBoundaryGeometry {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
+/-- The radial comparison triangles and their equivariant adjoint coefficient, before
+identifying the image of the connecting map (X 4673–4745). The two triangles use
+the same realization of the empty annular core. -/
+structure RadialBoundaryData {C : DGCat k} {one : C.Obj} (D : DefectRealization C one) where
   /-- The cofiber of the actual realization unit. -/
   Dplus : DerivedCategory D.coordinates.Rep
   /-- The canonical arrow from the defect in the specified unit triangle. -/
@@ -150,6 +150,11 @@ structure RadialBoundaryGeometry {C : DGCat k} {one : C.Obj} (D : DefectRealizat
         Comodule.coactComponent (D.coordinates.constantArcCoordinate g).toLinearMap m.val ∧
       (adjoint m').val = ProjectiveGeneralLinear.pointsMulEquiv 2 k (CommAlgCat.of k k) g
         (adjoint m).val
+
+/-- The radial comparison with its connecting image identified as the upper root line
+(X 4721–4745). -/
+structure RadialBoundaryGeometry {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
+    extends RadialBoundaryData D where
   /-- The connecting map followed by (H^2(D) → H^2(D_+)) has image (kE_{12}). -/
   boundary_range : LinearMap.range
       ((DerivedCategory.HomologySequence.δ (Triangle.mk compare fromRadial radialBoundary) 1 2 ≫
@@ -177,14 +182,19 @@ def RadialBoundaryGeometry.ofFiniteTests {C : DGCat k} {one : C.Obj} {D : Defect
   ⟨R, D.isGE_of_unitComparison R.unitTriangle surj inj⟩
 
 /-- The radial connecting map into the underlying degree-two unit cofiber. -/
-def RadialBoundary.connecting {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
-    (R : RadialBoundary D) : ((DerivedCategory.homologyFunctor (ModuleCat k) 1).obj
+def RadialBoundaryData.connecting {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+    (R : RadialBoundaryData D) : ((DerivedCategory.homologyFunctor (ModuleCat k) 1).obj
       R.comparisonCone) →ₗ[k] ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj
         R.Dplus) :=
   (DerivedCategory.HomologySequence.δ (Triangle.mk R.compare R.fromRadial R.radialBoundary) 1 2 ≫
     (DerivedCategory.homologyFunctor (ModuleCat k) 2).map
       (D.coordinates.forgetDerived.map R.toDplus) ≫
     (D.coordinates.forgetHomology 2).hom.app R.Dplus).hom
+
+/-- The same connecting map after identifying its upper root image
+(X 4721–4745). -/
+abbrev RadialBoundary.connecting {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+    (R : RadialBoundary D) := R.toRadialBoundaryData.connecting
 
 /-- The connecting map hits the distinguished nonzero upper root, in the specified
 adjoint coordinates (X lines 4721–4745). -/
@@ -207,8 +217,8 @@ theorem RadialBoundary.cofiber {C : DGCat k} {one : C.Obj} {D : DefectRealizatio
 /-- The map into the actual unit cofiber induces an isomorphism in degree two.
 This is the equivariant coefficient comparison used in the radial boundary argument
 (X lines 4738–4745 and 5048–5053). -/
-def RadialBoundary.degreeTwoIso {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
-    (R : RadialBoundary D) :
+def RadialBoundaryData.degreeTwoIso {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+    (R : RadialBoundaryData D) :
     (DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj D.defect ≅
       (DerivedCategory.homologyFunctor D.coordinates.Rep 2).obj R.Dplus := by
   let T := Triangle.mk D.defectUnit R.toDplus R.unitBoundary
@@ -225,5 +235,10 @@ def RadialBoundary.degreeTwoIso {C : DGCat k} {one : C.Obj} {D : DefectRealizati
       (h3.eq_of_tgt _ _)
   haveI := isIso_of_mono_of_epi ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).map T.mor₂)
   exact asIso ((DerivedCategory.homologyFunctor D.coordinates.Rep 2).map T.mor₂)
+
+/-- The degree-two unit comparison after identifying the radial boundary line
+(X 4738–4745). -/
+abbrev RadialBoundary.degreeTwoIso {C : DGCat k} {one : C.Obj} {D : DefectRealization C one}
+    (R : RadialBoundary D) := R.toRadialBoundaryData.degreeTwoIso
 
 end ExoticS4.Annular

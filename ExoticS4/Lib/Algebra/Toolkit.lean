@@ -193,6 +193,73 @@ theorem central_of_sq_eq_one_of_ad_locallyNilpotent {R : Type*} [Ring R] [Invert
     rw [Function.iterate_succ_apply] at hn
     exact sub_eq_zero.mp (key n _ (anti x) hn)
 
+/-- **Invertibility criterion** (paper F, Lemma F:5.3; `blueprint/notes-F-companion.md`
+item F.6(b)). If `u` is a unit of `R` and `N : M →ₗ[R] M` is locally nilpotent, then
+`u • 1 + N` has trivial kernel: on any element `x`, some power `N ^ n` kills `x`, and then
+iterating `y ↦ N y` reduces `y` to an element annihilated by `N`, on which `u • y = -N y = 0`,
+so `y = 0` since `u` is a unit. -/
+theorem ker_smul_add_locallyNilpotent_eq_bot {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {u : R} (hu : IsUnit u)
+    (N : M →ₗ[R] M) (hN : ∀ x, ∃ n : ℕ, (N ^ n) x = 0) :
+    LinearMap.ker (u • (LinearMap.id : M →ₗ[R] M) + N) = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  rw [LinearMap.mem_ker] at hx
+  have hx0 : u • x + N x = 0 := by
+    simpa [LinearMap.smul_apply, LinearMap.id_apply] using hx
+  have hx0' : u • x = -N x := by
+    rw [eq_neg_iff_add_eq_zero]; exact hx0
+  obtain ⟨n, hn⟩ := hN x
+  obtain ⟨u', hu'⟩ := hu
+  have hkey : ∀ (y : M) (m : ℕ), (N ^ m) y = 0 → u • y = -N y → y = 0 := by
+    intro y m
+    induction m generalizing y with
+    | zero => intro hym _; simpa using hym
+    | succ m ih =>
+        intro hym hy
+        have hy0 : N y = 0 := by
+          have h1 : (N ^ m) (N y) = 0 := by
+            have h2 : (N ^ (m + 1)) y = 0 := hym
+            rw [pow_succ, mul_apply_eq_comp] at h2
+            exact h2
+          have hy' : u • N y = -N (N y) := by
+            rw [← map_smul, hy, map_neg]
+          exact ih (N y) h1 hy'
+        have hu0 : u • y = 0 := by rw [hy, hy0, neg_zero]
+        have hmul : ((u'⁻¹ : Rˣ) : R) • (u • y) = 0 := by rw [hu0, smul_zero]
+        rw [← mul_smul] at hmul
+        have hu2 : ((u'⁻¹ : Rˣ) : R) * (u : R) = 1 := by
+          rw [← hu']
+          simp
+        rw [hu2, one_smul] at hmul
+        exact hmul
+  exact hkey x n hn hx0'
+
+/-- **Kernel formulation of injectivity**: with the same hypotheses, `u • 1 + N` is injective. -/
+theorem injective_smul_add_locallyNilpotent {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {u : R} (hu : IsUnit u)
+    (N : M →ₗ[R] M) (hN : ∀ x, ∃ n : ℕ, (N ^ n) x = 0) :
+    Function.Injective (u • (LinearMap.id : M →ₗ[R] M) + N) := by
+  intro x y hxy
+  have hsub : x - y ∈ LinearMap.ker (u • (LinearMap.id : M →ₗ[R] M) + N) := by
+    rw [LinearMap.mem_ker, map_sub, hxy, sub_self]
+  rw [ker_smul_add_locallyNilpotent_eq_bot hu N hN] at hsub
+  exact sub_eq_zero.mp (by simpa using hsub)
+
+/-- **Commuting locally nilpotent operators sum to a locally nilpotent operator**, iterated
+over a finset (the "telescope" closure used in the proof of F:5.3, F l.3161-3176). -/
+theorem locallyNilpotent_sum {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    (s : Finset ι) (f : ι → M →ₗ[R] M)
+    (hcomm : ∀ i j, Commute (f i) (f j)) (hf : ∀ i x, ∃ n : ℕ, ((f i) ^ n) x = 0) :
+    ∀ x, ∃ n : ℕ, ((∑ i ∈ s, f i) ^ n) x = 0 := by
+  classical
+  induction s using Finset.induction with
+  | empty => exact fun x => ⟨1, by simp⟩
+  | insert i s his ih =>
+      rw [Finset.sum_insert his]
+      exact locallyNilpotent_add (f i) (∑ j ∈ s, f j)
+        (Commute.sum_right s _ _ fun j _ => hcomm i j) (hf i) ih
+
 /-- The idempotent `(1 + u)/2` of a central involution: the projection to the `+1` sector
 (node IV.11; X l.8073-8094). -/
 theorem isIdempotentElem_half_one_add {R : Type*} [Ring R] [Invertible (2 : R)]
@@ -208,6 +275,23 @@ theorem isIdempotentElem_half_one_add {R : Type*} [Ring R] [Invertible (2 : R)]
 `u^{a·deg D - 1}` in the remainder of `F` modulo `D^a`. -/
 noncomputable def totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) (F : R[X]) : R :=
   (F %ₘ D ^ a).coeff (a * D.natDegree - 1)
+
+/-- **Lemma F:4.3**, additivity in the numerator, without degree hypotheses
+(F l.2418–2428). -/
+theorem map_add_totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) (F G : R[X]) :
+    totalResidue D a (F + G) = totalResidue D a F + totalResidue D a G := by
+  unfold totalResidue
+  rw [add_modByMonic, coeff_add]
+
+/-- **Lemma F:4.3**, additivity over a finite sum (F l.2418–2428). -/
+theorem sum_totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) {ι : Type*}
+    (s : Finset ι) (g : ι → R[X]) :
+    totalResidue D a (∑ i ∈ s, g i) = ∑ i ∈ s, totalResidue D a (g i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [totalResidue]
+  | @insert i s his ih =>
+      rw [Finset.sum_insert his, Finset.sum_insert his, map_add_totalResidue, ih]
 
 /-- **Lemma F:4.3**, independence of the clearing exponent (node F.19; F l.2422, 2428-2430):
 "If `A` represents `F` modulo `D^a` with `deg A < n`, then `D A` is the representative of
@@ -269,5 +353,72 @@ theorem dvd_of_totalResidue_eq_zero {R : Type*} [CommRing R] (D : R[X]) (hD : D.
   unfold totalResidue at this
   rw [hmod, ← hj, coeff_X_pow_mul] at this
   exact hA (leadingCoeff_eq_zero.mp this)
+
+/-!
+## Lemma F:4.3: specialization and the shifted moment basis
+
+Paper F, l.2425–2428 and 2432–2442: the finite free polynomial quotient is compatible
+with specialization, including to coincident roots. The `n` moments
+`Res_D((u - z_{i0})^j f du)`, `0 ≤ j < n`, determine the principal part.
+The statements below concern polynomial numerators; the completed-module version
+of Lemma F:4.3 remains separate.
+-/
+
+/-- **Lemma F:4.3**, specialization of weights (node F.19; F l.2425–2426, 2432–2433).
+Given a ring homomorphism `φ : R →+* S` and a monic `D : R[X]`, the total residue
+of the coefficientwise images is the image of the total residue:
+`Res_{φ(D)}(φ(F)/φ(D)^a) = φ(Res_D(F/D^a))`.
+
+No injectivity hypothesis on `φ` is needed: the remainder is computed inside the finite free
+quotient `R[X]/(D^a)`, and `map_modByMonic` identifies it with the remainder after mapping. -/
+theorem totalResidue_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+    (D : R[X]) (hD : D.Monic) (a : ℕ) (F : R[X]) :
+    totalResidue (D.map φ) a (F.map φ) = φ (totalResidue D a F) := by
+  nontriviality S
+  unfold totalResidue
+  rw [hD.natDegree_map φ]
+  have hmod : (F.map φ) %ₘ (D.map φ) ^ a = (F %ₘ D ^ a).map φ := by
+    have h := (map_modByMonic (f := φ) (p := F) (q := D ^ a) (hD.pow a)).symm
+    rwa [Polynomial.map_pow] at h
+  rw [hmod, coeff_map]
+
+/-- **Lemma F:4.3**, the shifted-moment criterion (node F.19; F l.2427–2428, 2436–2442).
+Given a monic `D`, a shift `z`, and vanishing of all `n = a·deg D` shifted moments
+`Res_D((u - z)^j f du)` for `0 ≤ j < n`, we have `D^a ∣ F`. The paper uses the basis
+`(u - z_{i0})^j` in place of the monomial basis; the change is unitriangular over `R`. -/
+theorem dvd_of_totalResidue_sub_C_pow_eq_zero {R : Type*} [CommRing R] (D : R[X]) (hD : D.Monic)
+    (a : ℕ) (z : R) (F : R[X])
+    (h : ∀ j < a * D.natDegree, totalResidue D a ((X - C z) ^ j * F) = 0) :
+    D ^ a ∣ F := by
+  apply dvd_of_totalResidue_eq_zero D hD a F
+  intro j hj
+  -- Expand `X ^ j` in the binomial basis `{(X - C z)^k : k ≤ j}`; the coefficients are
+  -- scalars in `R` (binomial coefficients times powers of `z`), so the vanishing of the shifted
+  -- moments gives the vanishing of the monomial moment.
+  have hexp : (X : R[X]) ^ j =
+      ∑ k ∈ Finset.range (j + 1),
+        ((Nat.choose j k : R[X]) * C z ^ (j - k) * (X - C z) ^ k) := by
+    have hXz : (X : R[X]) = C z + (X - C z) := by ring
+    rw [hXz, add_comm (C z) (X - C z), add_pow]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    ring
+  -- Rewrite the monomial basis in terms of the shifted basis and split the sum.
+  have hexpand : (X : R[X]) ^ j * F
+      = ∑ k ∈ Finset.range (j + 1),
+          ((Nat.choose j k : R) * z ^ (j - k)) • ((X - C z) ^ k * F) := by
+    rw [hexp, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [smul_eq_C_mul, map_mul, map_pow, map_natCast]
+    ring
+  rw [hexpand, sum_totalResidue]
+  refine Finset.sum_eq_zero fun k hk => ?_
+  rw [Finset.mem_range] at hk
+  have hkj : k < a * D.natDegree := lt_of_lt_of_le hk (Nat.succ_le_of_lt hj)
+  have htmp : ∀ s : R, ∀ G : R[X],
+      totalResidue D a (s • G) = s * totalResidue D a G := by
+    intro s0 G
+    unfold totalResidue
+    rw [smul_modByMonic, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+  rw [htmp ((Nat.choose j k : R) * z ^ (j - k)) ((X - C z) ^ k * F), h k hkj, mul_zero]
 
 end ExoticS4

@@ -1,5 +1,5 @@
 /-
-Paper F, Section 7 (Theorem F:7.1 & Corollary F:7.2): end-to-end skein-width upper bound over
+Paper F, Section 7 (Theorem F:7.1 & Corollary F:7.2): conditional skein-width upper bound over
 `Gl2DiskTheory`, growth-exponent asymptotics, packed-copy bound, and distinctness of
 connected-sum powers.
 -/
@@ -10,9 +10,9 @@ public import ExoticS4.Paper.SkeinWidth.IteratedCopies
 public import ExoticS4.Paper.SkeinWidth.RematchingCount
 
 /-!
-# End-to-end assembly for Paper F, Section 7 (Theorem F:7.1 & Corollary F:7.2)
+# Conditional assembly for Paper F, Section 7 (Theorem F:7.1 & Corollary F:7.2)
 
-This file assembles the components of `ExoticS4/Paper/SkeinWidth/` into four end-to-end results
+This file assembles the components of `ExoticS4/Paper/SkeinWidth/` into four conditional results
 for Paper F, Section 7 (`F l.≈4283–4438`):
 
 1. **Unified Theorem F:7.1 upper bound over `Gl2DiskTheory`** (`SkeinWidthUpperData`,
@@ -22,7 +22,7 @@ for Paper F, Section 7 (`F l.≈4283–4438`):
    packages the triangulation (`T` triangles, `B` gluing bars, `κ` interfaces of at most
    `2 e n` ends), the `exp (K₀ n²)` four-ball rank factor, the quadratic total arrow degree bound
    `N ≤ a n²`, and per-arrow `Gl2DiskTheory` Hom-rank counts (`Gl2DiskTheory.sum_finrank_hom_le`);
-   wires `natCard_generatorTuples_le_exp` into the prefactor `F ≤ exp (K n²)` of
+   combines `natCard_generatorTuples_le_exp` with the prefactor `F ≤ exp (K n²)` of
    `log_one_add_le_of_rematching` to obtain `log (1 + D n) ≤ C * n ^ 2 * log (2 + n)` with an
    explicit constant `C` for all `n ≥ 1`.
 
@@ -34,7 +34,7 @@ for Paper F, Section 7 (`F l.≈4283–4438`):
    has growth exponent `limsup (log (log (2 + D m)) / log m) ≤ 2` in `EReal`; sub-exponential
    or polynomial growth `D n ≤ A * (n + 1) ^ d` forces `limsup ≤ 0`, and `= 0` when `D n ≥ 1`.
 
-3. **End-to-end packed-copy bound from `Gl2DiskTheory` + `PackingTensors`**
+3. **Conditional packed-copy bound from `Gl2DiskTheory` + `PackingTensors`**
    (`card_filter_add_one_le_exp_of_gl2DiskTheory`,
    `card_filter_add_one_le_exp_of_gl2DiskTheory_family`):
    combines `SkeinWidthUpperData`, `card_filter_sum_le_finrank` (via
@@ -42,7 +42,7 @@ for Paper F, Section 7 (`F l.≈4283–4438`):
    `#{i | A i ≤ a} + 1 ≤ exp (C * ⌊C' * a⌋₊ ^ 2 * log (2 + ⌊C' * a⌋₊))` directly from excision
    injectivity and `Gl2DiskTheory`.
 
-4. **End-to-end Lipschitz self-embedding obstruction & Corollary F:7.2 connected-sum distinctness**
+4. **Conditional Lipschitz self-embedding obstruction & Corollary F:7.2 connected-sum distinctness**
    (`LipschitzSelfEmbeddingData`, `LipschitzSelfEmbeddingData.le_limsup_log_log_div_log`,
    `LipschitzSelfEmbeddingData.pos_lt_limsup_log_log_div_log`, `growth_exponent_sandwich`,
    `not_lipschitzSelfEmbedding_of_poly`, `HasLipschitzSelfEmbedding`,
@@ -152,7 +152,7 @@ theorem SkeinWidthUpperData.upperConst_nonneg (data : SkeinWidthUpperData theory
   have hK := data.prefactorExp_nonneg
   positivity
 
-/-- Wiring `IntersectionData.natCard_generatorTuples_le_exp` into the four-ball rank factor gives
+/-- Combining `IntersectionData.natCard_generatorTuples_le_exp` with the four-ball rank factor gives
 the combined prefactor bound `F n ≤ exp (prefactorExp * n ^ 2)` for all `n ≥ 1`. -/
 theorem SkeinWidthUpperData.prefactor_le_exp (data : SkeinWidthUpperData theory κ)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -186,7 +186,7 @@ theorem SkeinWidthUpperData.prefactor_le_exp (data : SkeinWidthUpperData theory 
     le_mul_of_one_le_right hcoeff2 h1le
   linarith
 
-/-- Wiring `Gl2DiskTheory.sum_finrank_hom_le` into the per-arrow bound gives
+/-- Combining `Gl2DiskTheory.sum_finrank_hom_le` with the per-arrow bound gives
 `arrowCount n d ≤ (2 * (endSlope * n) + 2) ^ (9 * d)` for all `n ≥ 1` and `d : ℕ`. -/
 theorem SkeinWidthUpperData.arrowCount_le_pow (data : SkeinWidthUpperData theory κ)
     {n : ℕ} (hn : 1 ≤ n) (d : ℕ) :
@@ -478,11 +478,11 @@ theorem limsup_log_log_div_log_eq_zero_of_poly {D : ℕ → ℝ} {A : ℝ} {d : 
 
 end GrowthExponent
 
-/-! ### Section 3: End-to-end packed-copy bound from `Gl2DiskTheory` + `PackingTensors` -/
+/-! ### Section 3: Conditional packed-copy bound from `Gl2DiskTheory` + `PackingTensors` -/
 
 section PackedCopyBound
 
-/-- **End-to-end packed-copy bound** (Paper F, Theorem 7.1 + Corollary 7.2, F l.≈4374–4387,
+/-- Conditional packed-copy bound (Paper F, Theorem 7.1 + Corollary 7.2, F l.≈4374–4387,
 4411–4420): combining `SkeinWidthUpperData` over a `Gl2DiskTheory` with `PackingTensors`
 (`card_filter_sum_le_finrank`, via `linearIndependent_subsetTensor`) and
 `card_filter_add_one_le_exp` yields the explicit exponential bound
@@ -620,7 +620,7 @@ theorem LipschitzSelfEmbeddingData.packing_iterEmb {k : Type} [Field k] {X : Typ
   have hcard := card_filter_sum_le_finrank hu hvw f hf (E.widthSubspace _) _ _ hS
   exact (Nat.cast_le.2 hcard).trans (E.finrankLeWidthDim _)
 
-/-- **End-to-end Lipschitz self-embedding lower bound** (Paper F, Corollary 7.2, F l.≈4388–4430):
+/-- Conditional Lipschitz self-embedding lower bound (Paper F, Corollary 7.2, F l.≈4388–4430):
 iterating the `b` disjoint `K`-Lipschitz self-embeddings and applying `PackingTensors` excision
 gives `log b / log (b * K ^ 2) ≤ limsup_{m → ∞} log (log (2 + D m)) / log m`. -/
 theorem LipschitzSelfEmbeddingData.le_limsup_log_log_div_log {k : Type} [Field k] {X : Type v}
