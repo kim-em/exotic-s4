@@ -52,7 +52,7 @@ admission, `sorry`, `axiom` or `native_decide` is added. `ExoticS4/Main.lean`
 and `PLAN.md` are unchanged.
 
 Validation: `python3 scripts/generate-lint-imports.py` was run immediately
-before the final full local `lake build` (34,951 jobs), which passed, and
+before the final full local `lake build` (34,955 jobs), which passed, and
 again immediately before the final full local `lake lint`, which passed.
 Kernel axiom audits of the subdivision certificate, exact stabilization
 threshold, indexed triangle/two-face incidence, arbitrary-genus zoned
