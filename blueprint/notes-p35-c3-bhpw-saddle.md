@@ -136,3 +136,20 @@ l.1213–1219, 1272–1302. BHPW explicitly leaves preservation of (2.10) as
 an exercise at l.774. The unresolved comparisons above are formalization
 obligations. The existing PI-013 is updated; no new paper-error claim
 is made.
+
+## Validation
+
+After merging main at `3fe503e0a` (including merged #2070 and #2071), the
+final full local `nice -n 10 lake build` passed (35,125 jobs), and the
+final full local `nice -n 10 lake lint` passed. `ExoticS4/CILint.lean` was
+regenerated immediately before each command and includes all three new
+modules. Kernel audits of the cycle equivalences, facet counts, ordered
+blue compatibility, general return permutation and circle count, full
+endpoint classification, independent local state and closure expansion
+report only `propext`, `Classical.choice` and `Quot.sound`, without
+`sorryAx`. The three Lean files have 328, 135 and 73 lines. There is no
+new sorry, axiom, `native_decide`, admission, obligation field or unused
+hypothesis. The duplicate PI-013 produced by the union merge was
+consolidated without losing evidence; paper-issue IDs are unique.
+`git diff --check` passed. `Main.lean` and `PLAN.md` match main. No GitHub
+comments were posted.
