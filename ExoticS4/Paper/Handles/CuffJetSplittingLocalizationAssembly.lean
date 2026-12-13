@@ -73,9 +73,9 @@ and a top-level master assembly (Paper X, Section 8, l.4721–4742, 5026–5044,
      `ThreeCuff.cohomology`: whenever a simultaneous difference admits a left inverse `s`,
      `(ThreeCuff.complex A B).H ≃ₗ[R] LinearMap.ker s` and `(complex A B).CohGE 1`, persisting
      under every module test `T`; also builds `TestedCuffCone` directly on `ThreeCuff.complex`.
-5. **Top-Level Unifying Master Theorems**:
-   - Packages all four pillars into `CuffJetSplittingLocalizationPackage` and proves the master
-     end-to-end localization and three-cuff vanishing theorems.
+5. **Combined Assembly Theorems**:
+   - Packages all four components into `CuffJetSplittingLocalizationPackage` and proves the
+     combined localization and three-cuff vanishing theorems given those inputs.
 -/
 
 set_option autoImplicit false
@@ -1622,12 +1622,12 @@ end ThreeCuffHomology
 
 end DefectAndThreeCuff
 
-/-! ### Section 5: Grand Unifying Master Theorems & Assembly Package -/
+/-! ### Section 5: Combined Theorems & Assembly Package -/
 
 section MasterAssembly
 
-/-- **Master Theorem 1 (`SL₂` First-Jet Extraction to Projective Arc Density & Defect Splitting)**:
-Over an algebraically closed field `k` with `2 ≠ 0`, suppose:
+/-- **`SL₂` First-Jet Extraction to Projective Arc Density & Defect Splitting**:
+Given an algebraically closed field `k` with `2 ≠ 0`:
 - `a, b ∈ PGL(2, k⟦X⟧)` have constant reductions lifting to polynomially dense `s, t ∈ SL(2, k)`;
 - a regular diagonalizable `SL(2, DualNumber k)` first jet `A` with constant eigenbasis
   `diag(u, v)` (`u * v = 1`, `u ≠ v`, `(A.trace ^ 2).snd ≠ 0`) supplies its normalized diagonal
@@ -1695,10 +1695,10 @@ theorem master_sl2_to_projective_jet_density {k : Type} [Field k] [IsAlgClosed k
   intro W ι hι T _ _
   exact defectStage_threeCuff_cohGE_of_criteria D hinv W ι hι a b crit T
 
-/-- **Master Theorem 2 (Maximal-Fiber Projective Criteria to Chart Descent & Tested Three-Cuff
-Vanishing)**: On a finite projective coefficient stage `W` over a commutative chart ring `R`,
-if every maximal geometric fiber `K = AlgebraicClosure I.ResidueField` admits a marked annular
-defect comparison satisfying `ProjectiveCuffDensityCriteria`, then:
+/-- **Maximal-Fiber Projective Criteria to Chart Descent & Tested Three-Cuff Vanishing**:
+Given a finite projective coefficient stage `W` over a commutative chart ring `R` such that every
+maximal geometric fiber `K = AlgebraicClosure I.ResidueField` admits a marked annular defect
+comparison satisfying `ProjectiveCuffDensityCriteria`:
 1. A single linear left inverse `r : W × W →ₗ[R] W` splits `(A - id, B - id)` over `R`;
 2. After every `R`-module test `T` (including non-flat tests), `(A_T - id, B_T - id)` admits a
    linear left inverse `s_T`, is injective, and has zero common fixed vectors;
@@ -1730,8 +1730,8 @@ theorem master_markedFibers_localization_cohGE {R W : Type} [CommRing R] [AddCom
   obtain ⟨hcoh, s, hs, hH⟩ := markedFibers_threeCuff_cohGE_and_cohomology P T
   exact ⟨P.tested_difference_injective T, hcoh, s, hs, hH⟩
 
-/-- **Master Theorem 3 (Localized Pants Chart Adjoint & Radial Weight-One Localization)**:
-Over a field `k` with `Invertible (2 : k)`, for a radial boundary `B : RadialBoundary D` and
+/-- **Localized Pants Chart Adjoint & Radial Weight-One Localization**:
+Given a field `k` with `Invertible (2 : k)`, a radial boundary `B : RadialBoundary D`, and
 constant cuff lifts `a, b ∈ SL(2, k)` with `PantsDivisorIsUnit a b`:
 1. `det(a * b - b * a)` is a unit and `AdjointCuffStage k` is finite projective of rank 3;
 2. The simultaneous adjoint and radial weight-one cuff differences both admit explicit left
@@ -1805,8 +1805,8 @@ structure CuffJetSplittingLocalizationPackage
   /-- Pillars 1 & 2 (jet congruence + projective density): constant density & first diagonal. -/
   densityCriteria : ProjectiveCuffDensityCriteria arcA arcB
 
-/-- **Grand Master Theorem (`master_cuffJetSplittingLocalization`)**:
-From a `CuffJetSplittingLocalizationPackage`, simultaneously derives:
+/-- **Combined Cuff-Jet Splitting & Localization Theorem (`master_cuffJetSplittingLocalization`)**:
+Given `CuffJetSplittingLocalizationPackage`, derives:
 1. **Finite-jet & full arc density** of `(arcA, arcB)` (every finite jet order, every projective
    matrix kernel in closure, and `CuffPairDense`);
 2. **Chart-level & arbitrary-test splitting and three-cuff vanishing** on `(R, W, A, B)` for every
