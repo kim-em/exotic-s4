@@ -605,7 +605,7 @@ below `Detection.lean`:
   `2`, a single-basepoint rank-four `FreeGroupBasis`, four polygon cap collars reading their
   meridians onto that basis, an orientation and separating cut, and three placed handle bars;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar`; `BasedPageLoops.ofMatchedPin` supplies page
   basing, leaving only `PlacedBarNarrowMarking` (`ReducedDetectionPin`);
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
