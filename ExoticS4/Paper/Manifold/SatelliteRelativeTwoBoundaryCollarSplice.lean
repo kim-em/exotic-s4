@@ -103,105 +103,6 @@ private theorem cylinderDescent_center {S : Set ℝ} {F : LiftPlane → LiftPlan
   exact (cylinderDescent_projection hdeck p (hs (abs_lt.mp (hq.trans_lt (by linarith))))).trans
     (congrArg cylinderProjection (hm p.1 p.2 hq))
 
-open private X J exists_uniform_jacobianBound depthMap jacobianBound kbound klarge kc
-  central_branch far_branch local_branch branch_smoothAt kmono inj_of_jac
-  from ExoticS4.Paper.Manifold.SatelliteNontriangularLiftSmoothing in
-/-- The nontriangular smoothing has positive angular partial on the smaller strip,
-as required for the periodic strip embedding (X, lines 652–656 and 864–883). -/
-private theorem exists_nontriangular_smoothing_with_angular {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S)
-    {L U : LiftPlane → LiftPlane} (hl : RegularLift S L) (hu : RegularLift S U)
-    {R : ℝ} (hR : 0 < R) :
-    ∃ (F : LiftPlane → LiftPlane) (c a d : ℝ), 0 < a ∧ 2*a < d ∧ d < R ∧ Ioo (-d) d ⊆ S ∧
-      ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S) ∧
-      (∀ x t, |t| ≤ a → F (x,t) = (x,c*t)) ∧
-      (∀ x t, t ≤ -(2*a) → F (x,t) = L (x,t)) ∧ (∀ x t, 2*a ≤ t → F (x,t) = U (x,t)) ∧
-      (∀ x t, t ∈ S → F (x+1,t) = F (x,t)+X) ∧
-      ∀ x t, |t| < d → 0 < angularPartial F (x,t) ∧
-        0 < jacobian (fderiv ℝ F (x,t)) ∧ IsLocalDiffeomorphAt J J ∞ F (x,t) := by
-  obtain ⟨cl,dl,hcl,hdl,hsl,gl⟩ := exists_uniform_jacobianBound hl hS h₀
-  obtain ⟨cu,du,hcu,hdu,_,gu⟩ := exists_uniform_jacobianBound hu hS h₀
-  let c := min cl cu
-  let d := min (min dl du) R / 2
-  let a := d/4
-  have hc : 0 < c := lt_min hcl hcu
-  have hd : 0 < d := half_pos (lt_min (lt_min hdl hdu) hR)
-  have hdm : d < min (min dl du) R := half_lt_self (lt_min (lt_min hdl hdu) hR)
-  have hdl' := (hdm.trans_le (min_le_left _ _)).trans_le (min_le_left _ _)
-  have hdu' := (hdm.trans_le (min_le_left _ _)).trans_le (min_le_right _ _)
-  have ha : 0 < a := by dsimp [a]; positivity
-  have had : 2*a < d := by dsimp [a]; linarith
-  have hsub : Ioo (-d) d ⊆ S := fun t ht ↦ hsl ⟨by linarith [ht.1],ht.2.trans hdl'⟩
-  let k := compressedDepth a
-  let F := spliceLift a c L U
-  have maps (t : ℝ) (ht : t ∈ S) : k t ∈ S := by
-    rcases lt_or_ge |t| d with hh|hh
-    · exact hsub (abs_lt.mp ((kbound a t).trans_lt hh))
-    · rwa [show k t = t from klarge ha (had.le.trans hh)]
-  have reg (t : ℝ) : RegularLift S (if t < 0 then L else U) := by split <;> assumption
-  have sm : ContDiffOn ℝ ∞ F (Prod.snd ⁻¹' S) := fun p hp ↦
-    ((branch_smoothAt (reg p.2) hS a c p (maps p.2 hp)).congr_of_eventuallyEq
-      (local_branch hl hu ha c p)).contDiffWithinAt
-  refine ⟨F,c,a,d,ha,had,hdm.trans_le (min_le_right _ _),hsub,sm,
-    fun x t ht ↦ central_branch (reg t).center ha c (x,t) ht,?_,?_,?_,?_⟩
-  · intro x t ht
-    have hn : t < 0 := by linarith
-    change compressLift c k (if t < 0 then L else U) (x,t) = _
-    rw [ite_eq_left hn]
-    exact far_branch L ha c _ (by simpa [abs_of_neg hn] using neg_le_neg ht)
-  · intro x t ht
-    have hn : 0 ≤ t := by linarith
-    change compressLift c k (if t < 0 then L else U) (x,t) = _
-    rw [ite_eq_right hn.not_gt]
-    exact far_branch U ha c _ (by simpa [abs_of_nonneg hn] using ht)
-  · intro x t ht
-    change (if t < 0 then L else U) (x+1,k t) + _ = ((if t < 0 then L else U) (x,k t) + _) + X
-    rw [(reg t).deck x (k t) (maps t ht),add_right_comm]
-  · intro x t ht
-    let T := if t < 0 then L else U
-    let p : LiftPlane := (x,t)
-    let A := fderiv ℝ T (depthMap k p)
-    have hkt := (kbound a t).trans_lt ht
-    have hgood : jacobianBound c A := by
-      by_cases hn : t < 0
-      · have h := gl x (k t) (hkt.trans hdl')
-        simpa only [A,depthMap,p,T,ite_eq_left hn] using
-          (show jacobianBound c (fderiv ℝ L (x,k t)) from ⟨h.1,
-            (mul_le_mul_of_nonneg_right (min_le_left cl cu) h.1.le).trans_lt h.2⟩)
-      · have h := gu x (k t) (hkt.trans hdu')
-        simpa only [A,depthMap,p,T,ite_eq_right hn] using
-          (show jacobianBound c (fderiv ℝ U (x,k t)) from ⟨h.1,
-            (mul_le_mul_of_nonneg_right (min_le_right cl cu) h.1.le).trans_lt h.2⟩)
-    have he := (local_branch hl hu ha c p).fderiv_eq (𝕜 := ℝ)
-    have hT := (reg t).smooth.contDiffAt ((hS.preimage continuous_snd).mem_nhds
-      (show depthMap k p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp hkt)))
-    have hJ : 0 < jacobian (fderiv ℝ F p) := by
-      rw [show fderiv ℝ F p = fderiv ℝ (compressLift c k T) p from he,
-        compressLift_jacobian ((kc a).differentiable (by simp) t) (hT.differentiableAt (by simp))]
-      exact add_pos_of_pos_of_nonneg (mul_pos hc hgood.1)
-        (mul_nonneg (kmono a).deriv_nonneg (sub_nonneg.mpr hgood.2.le))
-    have hline (z : ℝ) : HasDerivAt (fun x : ℝ ↦ (x, z)) X x :=
-      (hasDerivAt_id x).prodMk (hasDerivAt_const x z)
-    have hder₁ : HasDerivAt (fun y ↦ T (y, k t)) (A X) x :=
-      (hT.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt x (hline (k t))
-    have hder₂ : HasDerivAt (fun y ↦ compressLift c k T (y, t)) (A X) x := by
-      have h := hder₁.add (hasDerivAt_const x ((0, c * (t - k t)) : LiftPlane))
-      rw [add_zero] at h
-      exact h
-    have hder : HasFDerivAt (compressLift c k T) (fderiv ℝ (compressLift c k T) p) p :=
-      ((branch_smoothAt (reg t) hS a c p (hsub (abs_lt.mp hkt))).differentiableAt
-        (by simp)).hasFDerivAt
-    have hder₃ := hder.comp_hasDerivAt x (hline t)
-    have hX : 0 < angularPartial F p := by
-      unfold angularPartial
-      rw [show fderiv ℝ F p = fderiv ℝ (compressLift c k T) p from he, hder₃.unique hder₂]
-      exact hgood.1
-    refine ⟨hX,hJ,?_⟩
-    apply isLocalDiffeomorphAt_of_injective_mfderiv sm.contMDiffOn (hS.preimage continuous_snd)
-      (show p ∈ Prod.snd ⁻¹' S from hsub (abs_lt.mp ht))
-      BoundarylessManifold.isInteriorPoint (by simp) _ rfl
-    rw [mfderiv_eq_fderiv]
-    exact inj_of_jac hJ
-
 /-- Independently prescribed regular collars at heights zero and one extend
 to one relative cylinder splice. Both original exterior branches and both
 central meridian parametrizations are preserved, and the map is literally
@@ -228,12 +129,14 @@ theorem exists_two_boundary_cylinder_splice_embedded
         IsOpenEmbedding
           (fun q : (⟨(Prod.snd : Cylinder → ℝ) ⁻¹' Ioo (-r₀) (1 + r₁),
             isOpen_Ioo.preimage continuous_snd⟩ : Opens Cylinder) ↦ D q.val) := by
-  obtain ⟨F₀, _, a₀, d₀, ha₀, hd₀, hdR₀, hs₀, hF₀, hm₀, hl₀, hi₀, hdeck₀, hDer₀⟩ :=
-    exists_nontriangular_smoothing_with_angular hS₀ hz₀ hL (id_regularLift S₀)
-      (lt_min hR₀ (by norm_num : (0 : ℝ) < 1 / 4))
-  obtain ⟨F₁, _, a₁, d₁, ha₁, hd₁, hdR₁, hs₁, hF₁, hm₁, hi₁, hu₁, hdeck₁, hDer₁⟩ :=
-    exists_nontriangular_smoothing_with_angular hS₁ hz₁ (id_regularLift S₁) hU
-      (lt_min hR₁ (by norm_num : (0 : ℝ) < 1 / 4))
+  obtain ⟨c₀, a₀, d₀, _, _, ha₀, hd₀, hdR₀, hs₀, hF₀, hm₀, hl₀, hi₀, hdeck₀, hDer₀⟩ :=
+    exists_bounded_nontriangular_splice_with_angular hS₀ hz₀ hL (id_regularLift S₀)
+      (lt_min hR₀ (by norm_num : (0 : ℝ) < 1 / 4)) zero_lt_one
+  obtain ⟨c₁, a₁, d₁, _, _, ha₁, hd₁, hdR₁, hs₁, hF₁, hm₁, hi₁, hu₁, hdeck₁, hDer₁⟩ :=
+    exists_bounded_nontriangular_splice_with_angular hS₁ hz₁ (id_regularLift S₁) hU
+      (lt_min hR₁ (by norm_num : (0 : ℝ) < 1 / 4)) zero_lt_one
+  let F₀ := spliceLift a₀ c₀ L id
+  let F₁ := spliceLift a₁ c₁ id U
   have hloc₀ (q : Cylinder) (hq : |q.2| < d₀) :
       IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ (cylinderDescent F₀) q := by
     obtain ⟨p, rfl⟩ := cylinderProjection_surjective q
