@@ -2,7 +2,7 @@
 
 Worker p52-c3-common-refinement continues merged
 [#2091](https://github.com/kim-em/exotic-s4/pull/2091) from main at
-`74e3e7fca`. This is partial progress on task (1). It constructs compatible
+`74e3e7fca`, integrating #2093 at `e9ba5b6ad`. This is partial progress on task (1). It constructs compatible
 induced open sewings when the original selections are expressed in a common
 subdivision. It does not yet derive that presentation globally from arbitrary
 independent `MarkedWebSewing` counts, or prove open associativity.
@@ -109,5 +109,6 @@ Paper check: no new discrepancy is established in BHPW (2.19), l.616–620,
 or F l.1213–1219 and 1272–1283. The missing constructions above concern
 formalization, not a newly identified error in those passages. PI-013's two
 pre-existing active rows were consolidated, preserving the complementary
-closure evidence from #2090 and the selection transport evidence from #2091,
+closure evidence from #2090, selection transport from #2091, and the
+complementary cut-surface construction from #2093,
 and recording this PR's precise scope. No GitHub comments were posted.
