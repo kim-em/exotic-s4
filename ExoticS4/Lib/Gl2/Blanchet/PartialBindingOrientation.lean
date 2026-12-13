@@ -29,7 +29,8 @@ theorem terminalAt_common (v : W.Vertex) :
     ι.map_ends, κ.map_ends]
 
 open Classical in
-/-- Separate a selected finite boundary subset from its complement. -/
+/-- Separate a selected finite boundary subset from its complement.
+(BHPW l.458–487, 597–627). -/
 def complementPartition {A B : Type} (e : A ↪ B) :
     {b : B // b ∉ Set.range e} ⊕ A ≃ B :=
   (Equiv.sumComm _ _).trans
@@ -47,12 +48,14 @@ reflected orientation on the second boundary (BHPW l.458–487, 597–627). -/
 def endpointOrientation : V.Vertex ⊕ U.Vertex → Bool :=
   Sum.elim F.intervals.terminalAt (fun v => !G.intervals.terminalAt v)
 
-/-- The orientation of each retained external vertex. -/
+/-- The orientation of each retained external vertex.
+(BHPW l.458–487, 597–627). -/
 def externalOrientation : ExternalVertex ι κ → Bool :=
   Sum.elim (fun v => F.intervals.terminalAt v.val)
     (fun v => !G.intervals.terminalAt v.val)
 
-/-- Follow the original binding interval on either boundary. -/
+/-- Follow the original binding interval on either boundary.
+(BHPW l.458–487, 597–627). -/
 def originalPairing : Equiv.Perm (V.Vertex ⊕ U.Vertex) :=
   Equiv.sumCongr F.intervals.pairing G.intervals.pairing
 
@@ -70,20 +73,24 @@ theorem vertexBinding_originalPairing (a : V.Vertex ⊕ U.Vertex) :
     BindingIntervals.pairing]
 
 /-- An external vertex retains its original occurrence in the two
-boundary vertex sets. -/
+boundary vertex sets.
+(BHPW l.458–487, 597–627). -/
 theorem vertexPartition_external (a : ExternalVertex ι κ) :
     vertexPartition ι κ (.inl a) = Sum.map Subtype.val Subtype.val a := by
   cases a <;> rfl
 
-/-- The first occurrence of a common vertex lies on the first boundary. -/
+/-- The first occurrence of a common vertex lies on the first boundary.
+(BHPW l.458–487, 597–627). -/
 theorem vertexPartition_common_left (v : W.Vertex) :
     vertexPartition ι κ (.inr (.inl v)) = .inl (ι.vertex v) := rfl
 
-/-- The second occurrence lies on the second boundary. -/
+/-- The second occurrence lies on the second boundary.
+(BHPW l.458–487, 597–627). -/
 theorem vertexPartition_common_right (v : W.Vertex) :
     vertexPartition ι κ (.inr (.inr v)) = .inr (κ.vertex v) := rfl
 
-/-- Exchange the common vertex occurrences and fix external vertices. -/
+/-- Exchange the common vertex occurrences and fix external vertices.
+(BHPW l.458–487, 597–627). -/
 def vertexExchange : Equiv.Perm (ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Vertex)) :=
   Equiv.sumCongr (Equiv.refl _) (Equiv.sumComm _ _)
 
@@ -100,19 +107,22 @@ vertex set proves that every path from an external endpoint exits
 def externalPairing : Equiv.Perm (ExternalVertex ι κ) := (bindingStep F G ι κ).trace
 
 /-- The orientation induced at external vertices agrees with its
-original or reflected boundary orientation. -/
+original or reflected boundary orientation.
+(BHPW l.458–487, 597–627). -/
 theorem orientation_partition_external (a : ExternalVertex ι κ) :
     endpointOrientation F G (vertexPartition ι κ (.inl a)) = externalOrientation F G ι κ a := by
   cases a <;> rfl
 
 /-- The component of an external endpoint is its existing continued
-binding component. -/
+binding component.
+(BHPW l.458–487, 597–627). -/
 theorem binding_partition_external (a : ExternalVertex ι κ) :
     vertexBinding F G ι κ (vertexPartition ι κ (.inl a)) = externalBinding F G ι κ a := by
   cases a <;> rfl
 
 /-- After the common-vertex exchange, following an interval reverses
-the orientation only at an external starting endpoint. -/
+the orientation only at an external starting endpoint.
+(BHPW l.458–487, 597–627). -/
 theorem orientation_bindingStep (a : ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Vertex)) :
     endpointOrientation F G (vertexPartition ι κ (bindingStep F G ι κ a)) =
       Sum.elim (fun v => !externalOrientation F G ι κ v)
@@ -123,7 +133,8 @@ theorem orientation_bindingStep (a : ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Ve
   all_goals simp [endpointOrientation, terminalAt_common F G ι κ]
 
 /-- The common-vertex exchange preserves the continued binding
-component, including intervals meeting the external boundary. -/
+component, including intervals meeting the external boundary.
+(BHPW l.458–487, 597–627). -/
 theorem vertexBinding_exchange (a : ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Vertex)) :
     vertexBinding F G ι κ (vertexPartition ι κ (vertexExchange ι κ a)) =
       vertexBinding F G ι κ (vertexPartition ι κ a) := by
@@ -131,7 +142,8 @@ theorem vertexBinding_exchange (a : ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Ver
     simp [vertexExchange, vertexPartition_common_left, vertexPartition_common_right,
       vertexBinding, bindingClass_common]
 
-/-- Each continuation step stays on its actual continued binding. -/
+/-- Each continuation step stays on its actual continued binding.
+(BHPW l.458–487, 597–627). -/
 theorem vertexBinding_bindingStep (a : ExternalVertex ι κ ⊕ (W.Vertex ⊕ W.Vertex)) :
     vertexBinding F G ι κ (vertexPartition ι κ (bindingStep F G ι κ a)) =
       vertexBinding F G ι κ (vertexPartition ι κ a) := by
@@ -160,7 +172,8 @@ theorem externalBinding_externalPairing (a : ExternalVertex ι κ) :
     (vertexBinding_bindingStep F G ι κ) (fun _ => rfl) a
   simpa only [externalPairing, binding_partition_external] using h
 
-/-- External endpoints of one continued interval binding. -/
+/-- External endpoints of one continued interval binding.
+(BHPW l.458–487, 597–627). -/
 abbrev EndpointFiber (c : OpenContinuedBinding F G ι κ) :=
   {a : ExternalVertex ι κ // externalBinding F G ι κ a = c.val}
 
@@ -192,7 +205,8 @@ theorem externalOrientation_bijective (c : OpenContinuedBinding F G ι κ) :
     ⟨externalOrientation_surjective F G ι κ c, (card_endpointFiber F G ι κ c).trans (by simp)⟩
 
 /-- The initial and terminal endpoints of an actual continued interval
-are uniquely determined by the reflected boundary orientations. -/
+are uniquely determined by the reflected boundary orientations.
+(BHPW l.458–487, 597–627). -/
 def orientedEndpointEquiv (c : OpenContinuedBinding F G ι κ) :
     Bool ≃ EndpointFiber F G ι κ c :=
   (Equiv.ofBijective (fun a => externalOrientation F G ι κ a.val)
@@ -206,7 +220,8 @@ theorem orientation_orientedEndpointEquiv (c : OpenContinuedBinding F G ι κ) (
     (externalOrientation_bijective F G ι κ c)).apply_symm_apply b
 
 /-- Any external endpoint belongs to an interval component, since it
-cannot belong to a continued component with no external endpoints. -/
+cannot belong to a continued component with no external endpoints.
+(BHPW l.458–487, 597–627). -/
 def openBindingAt (a : ExternalVertex ι κ) : OpenContinuedBinding F G ι κ :=
   ⟨externalBinding F G ι κ a, by
     have hpos : 0 < externalEndpointCount F G ι κ (externalBinding F G ι κ a) :=
@@ -227,7 +242,8 @@ def intervalEndpoints : OpenContinuedBinding F G ι κ × Bool ≃ ExternalVerte
       externalOrientation F G ι κ v.val)
       (externalOrientation_bijective F G ι κ (openBindingAt F G ι κ a))).symm_apply_apply ⟨a, rfl⟩)
 
-/-- Each parametrized endpoint lies on the specified continued binding. -/
+/-- Each parametrized endpoint lies on the specified continued binding.
+(BHPW l.458–487, 597–627). -/
 theorem binding_intervalEndpoints (c : OpenContinuedBinding F G ι κ) (b : Bool) :
     externalBinding F G ι κ (intervalEndpoints F G ι κ (c, b)) = c.val :=
   (orientedEndpointEquiv F G ι κ c b).property
