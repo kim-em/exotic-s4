@@ -71,3 +71,20 @@ No discrepancy was established in BHPW 458–487, 514–520, 597–627,
 preservation of (2.10) as an exercise at line 774. PI-013 is updated
 with the connected formula and the remaining scope. Validation and
 kernel dependency results are recorded in the PR body.
+
+The alternative of defining coordinates using cup closures also needs an
+actual cup-foam construction on the boundary web and its nondegenerate
+closure pairing. `BicoloredWeb` retains cyclic incidence and orientations,
+but deliberately has no planar embedding. The planar cup-basis theorem
+cannot simply be invoked on every abstract web in that type. No planar
+realization, cup basis or interval sewing identity is introduced as an
+assumption in this PR.
+
+The final full local `nice -n 10 lake build` (35,003 jobs) and
+`nice -n 10 lake lint` passed after merging #2057. The import list was
+regenerated immediately before each. Kernel dependency checks of the
+edge-fusion theorem, connected formula, actual component formula,
+disconnected formula and surface-state corollary report only `propext`,
+`Classical.choice` and `Quot.sound`. No new `sorry`, axiom or `native_decide`
+is added. The new Lean files have 254, 143 and 187 lines. Main.lean and
+PLAN.md are unchanged. No GitHub comments were posted.
