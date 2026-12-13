@@ -1,18 +1,85 @@
-# Binding-interval states and sewing
+# Binding-interval cut states and sewing
 
-Worker `p24-c3-binding-intervals-bhpw` claims binding-interval states and
-sewing compatibility after merged #2058, followed by BHPW (2.10),
-l.514–520, and its preservation exercise at l.774. Boundary ports and
+Worker `p24-c3-binding-intervals-bhpw` continues merged
+[#2058](https://github.com/kim-em/exotic-s4/pull/2058) in
+[#2063](https://github.com/kim-em/exotic-s4/pull/2063). Boundary ports and
 associativity belong to p22 in #2060 and are excluded.
 
-A corner-boundary circle can contain several regular edges and binding
-sides. Its state cannot be sewn as a whole circle when only one of those
-edges is selected. The proposed independent state retains the interval
-matching and corner permutation and expands the cut surfaces in the
-blue circle basis. Its sewing pairing must be constructed on elementary
-cut surfaces and compared with the actual interval Euler characteristic.
-No evaluation identity is to be supplied as a hypothesis.
+## Constructed and proved
 
-Initial full local `lake build` and `lake lint` passed, with the lint
-imports regenerated immediately before each command. No new theorem is
-claimed at this stage. Main.lean and PLAN.md remain unchanged.
+`WholeWebGluing.lean` constructs `closedWebComposite` for distinct prefoams
+with the same whole boundary web and compatible ordered blue corners.
+It uses the unconditional general partial-boundary construction, retaining
+all newly closed bindings and their ordered sides. The blue and red
+componentwise interval Euler formulas and the actual sum of blue dots
+are proved. There is no vertex-free restriction and no assumed genus
+or evaluation identity.
+
+`BindingIntervalStates.lean` defines `WebCutBoundary`: the oriented
+interval matching, original circular bindings and actual corner cycles.
+The independent state is the product of the red Frobenius state and the
+blue tensor coefficient, indexed by **whole cut-boundary circles**. Its
+coefficients do not use a closing prefoam or a closed evaluation.
+
+The sewing matrix is defined independently on elementary disk prefoams:
+one disk for every cut-boundary circle, decorated by the circle basis
+`1,x` on blue disks, with no original facet component or genus retained.
+The entry is the actual closed evaluation of their interval sewing.
+The finite bilinear extension defines the sewing pairing. Ordered corner
+compatibility is a condition on the retained boundary incidence alone.
+
+The disk coefficient calculation proves that every elementary prefoam
+has exactly its tensor basis vector as state. Every original cut state
+is its explicit finite linear combination of these elementary states.
+Their pairing is the explicit finite contraction of the two independent
+states with the elementary sewing matrix. For elementary pairs it equals
+the actual interval-gluing evaluation.
+
+These are separate state spaces for the different cut-boundary incidences.
+They are not a presentation of `Foam(W)`, and no cup-basis or planar
+realization theorem is assumed for the abstract type `BicoloredWeb`.
+
+## First unproved comparison
+
+The exact next statement, in namespace `WebPrefoam`, is
+
+```lean
+(R : Type*) [CommRing R] {W : BicoloredWeb}
+(F G : WebPrefoam W) (h : F.BlueCornersCompatible G) :
+  (F.closedWebComposite G h).eval R =
+    WebCutBoundary.pairing R ((cutBoundary_compatible_iff F G).mpr h)
+      (cutState R F) (cutState R G)
+```
+
+It is neither declared with a placeholder nor supplied as a hypothesis.
+The finite expansion of the **state** does not prove replacement of the
+actual **surface** in an arbitrary interval closure. In particular, an
+annular facet may have several regular intervals on either boundary;
+replacing it by its two-boundary disk expansion changes the sewn facet
+quotient. A proof must identify the resulting component quotient and
+compare its genus, not apply circle sewing to each regular edge.
+
+One possible proof constructs a collar with one circular input for each
+original cut-boundary circle, by removing a disk from every elementary
+facet before sewing its regular intervals. After the interval sewing,
+sewing those circular inputs to the original surfaces should recover the
+actual cut surfaces. The required component equivalence and genus formula
+are not formalized here. Componentwise, if `v` original facets and `w`
+elementary sewn facets are joined along `e` cut-boundary circles, their
+connected graph would contribute `e + 1 - v - w` handles in addition to
+both sums of genera. Establishing this for the actual quotient is the
+missing step, not a new evaluation assumption.
+
+Consequently general partial-web sewing compatibility, the two actual
+signed saddle detachments BHPW (2.10), l.514–520, and the preservation
+exercise at l.774 remain unproved. The conditional derived gluing theory
+existence theorem in `ExoticS4/Lib/Gluing/Theory.lean` remains unchanged
+with its existing `sorry`. This PR does not complete C3.
+
+## Paper check
+
+No discrepancy was established in BHPW l.458–487, 514–520, 597–627,
+710–714, 728–774 or F l.1213–1220, 1272–1283. BHPW explicitly leaves
+preservation of (2.10) as an exercise at l.774. PI-013 records the new
+independent cut states, elementary compatibility and remaining surface
+replacement comparison. The missing proof is a formalization gap.
