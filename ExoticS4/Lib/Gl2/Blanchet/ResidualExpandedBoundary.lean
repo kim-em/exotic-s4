@@ -150,7 +150,7 @@ theorem secondExpansion_next (h : D.Compatible)
 
 /-- Each selected occurrence is its original interval occurrence after
 transport through the complete expansion (BHPW l.616–627). -/
-@[simp] theorem secondExpansion_selection (h : D.Compatible) (i : E.Interval ⊕ E.Interval) :
+theorem secondExpansion_selection (h : D.Compatible) (i : E.Interval ⊕ E.Interval) :
     E.secondExpansion h (((E.expandedSourceSelection h).sumMap E.targetSelection) i) =
       (E.sourceSelection.sumMap E.targetSelection) i := by
   cases i <;> simp [secondExpansion, expandedSourceSelection]
@@ -185,7 +185,7 @@ def secondRemainingCircleEquiv (h : D.Compatible) :
 
 /-- Each original surviving occurrence represents its actual
 transported second remaining cycle (BHPW l.616–627, 728–740). -/
-@[simp] theorem secondRemainingCircleEquiv_mk (h : D.Compatible)
+theorem secondRemainingCircleEquiv_mk (h : D.Compatible)
     (x : {x : {x : RegularSubdivision.Segment (D.expansionCount red h) //
         E.SourceRemaining (D.boundaryExpansion red h x)} ⊕
         Segment H red E.circleRight E.marksRight //
