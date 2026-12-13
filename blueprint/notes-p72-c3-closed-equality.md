@@ -118,7 +118,11 @@ and assembly of `exists_derivedGluingTheory` remain open. The inherited
 `sorry` in that existence theorem is unchanged. Associativity and
 coherence are outside this PR. The merged interval and mixed cut-surface
 associators in #2113 and #2116 do not supply the missing full closed
-binding and attachment comparison.
+binding and attachment comparison. The later merged #2119 constructs
+ordered binding chains and their full original boundary expansion;
+transporting the next actual sewing through that expansion and comparing
+its closed result remain necessary. This PR incorporates #2119 without
+claiming its new boundary expansion already proves the closed equality.
 
 ## Paper check
 
@@ -131,7 +135,7 @@ remaining comparison, without claiming a new discrepancy.
 
 ## Validation
 
-Full local `nice -n 10 lake build` passed (35,587 jobs), with no warnings.
+Full local `nice -n 10 lake build` passed (35,601 jobs), with no warnings.
 The generated CILint imports were regenerated immediately beforehand.
 Full local `nice -n 10 lake lint` also passed, regenerating CILint
 immediately beforehand. All 130 new public named declarations passed a
