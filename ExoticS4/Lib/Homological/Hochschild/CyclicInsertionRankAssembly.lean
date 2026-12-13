@@ -42,10 +42,10 @@ survival bounds of Paper F Theorem 7.1 (l.≈4352–4353, l.2591–2595) and Pap
    and `Kunneth`, giving cone-sum rank inequalities, skeletal stabilization, filtration
    upper-bound propagation, `JointlyQuasiIso` rank additivity, Künneth nonvanishing,
    and strict/sector survival lower rank bounds.
-4. **End-to-end cyclic-evaluation survival & rank theorem**: combines a balanced
-   insertion witnessing a nonvanishing `(0, q)` class with a first-page rank package
-   to yield simultaneous lower (`≥ 1`) and upper (`≤ D`) rank bounds, finite-dimensionality,
-   and exact rank-one spanning rigidity when `D = 1`.
+4. **Combined cyclic-evaluation survival & rank theorem**: given a balanced
+   insertion witnessing a nonvanishing `(0, q)` class and a first-page rank package,
+   yields simultaneous lower (`≥ 1`) and upper (`≤ D`) rank bounds, finite-dimensionality,
+   and rank-one spanning rigidity when `D = 1`.
 -/
 
 @[expose] public noncomputable section
@@ -1167,18 +1167,18 @@ theorem barTensor_sector_survival_rank {F' R : DGCat k} (G : DGFunctor F' R)
 
 end FirstPageRankAssembly
 
-/-! ## 4. End-to-end cyclic-evaluation survival & rank theorem -/
+/-! ## 4. Combined cyclic-evaluation survival & rank theorem -/
 
 section EndToEndAssembly
 
 variable {k : Type} [Field k]
 
-/-- **End-to-end cyclic-evaluation survival and rank bounds in bidegree `(0, q)`**:
-a `BalancedInsertion C V` detecting a homogeneous endomorphism `g : Arrow C a a` of weight
-`q := g.weight`, together with a `FirstPageRankPackage V` covering `(0, q)`, yields
-simultaneous lower rank (`≥ 1`) survival on both source and target, upper rank (`≤ P.bound`)
-and finite-dimensionality on the target, and vanishing on all nonzero homological degrees
-of the insertion. -/
+/-- **Cyclic-evaluation survival and rank bounds in bidegree `(0, q)`**:
+given `T : BalancedInsertion C V` detecting a homogeneous endomorphism `g : Arrow C a a` of
+weight `q := g.weight` (`hne : V.cls (T.trace a g.val) (T.closed a g) ≠ 0`) and
+`P : FirstPageRankPackage V` covering `(0, q)` (`hmem`), yields simultaneous lower rank (`≥ 1`)
+survival on both source and target, upper rank (`≤ P.bound`) and finite-dimensionality on the
+target, and vanishing on all nonzero homological degrees of the insertion. -/
 theorem cyclic_evaluation_survival_and_rank_bounds {C : DGCat k} {V : GComplex k}
     (T : BalancedInsertion C V) (P : FirstPageRankPackage V)
     {a : C.Obj} (g : Arrow C a a)
