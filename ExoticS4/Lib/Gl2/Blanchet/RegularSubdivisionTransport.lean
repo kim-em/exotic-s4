@@ -77,7 +77,7 @@ def subdivision :
 
 /-- The initial interface remains the actual first regular piece
 (BHPW Figure 1, l.458–487, (2.19), l.616–620). -/
-@[simp] theorem subdivision_initial (a : Initial p R) :
+theorem subdivision_initial (a : Initial p R) :
     subdivision p R (.inl ⟨a, 0⟩) = a.val := rfl
 
 /-- The terminal interface remains the actual terminal regular piece
