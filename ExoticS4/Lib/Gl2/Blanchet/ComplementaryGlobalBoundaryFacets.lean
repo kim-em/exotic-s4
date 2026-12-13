@@ -212,4 +212,32 @@ theorem complementarySewnPrefoam_contracted_genus
         (D.complementarySewnFacetEquiv h H hH red K) :=
   D.complementaryMarkedSewing_genus h H red K
 
+/-- The complete actual complementary sewn cut surface is isomorphic
+to the independently constructed contracted cut surface after the proved
+boundary reindexing (BHPW l.616–627, 728–740, 774). -/
+def complementaryCutSurfaceIso :
+    (D.complementaryMarkedSewing h H red).sewnSurface.toNilPreFoam.Iso
+      (((D.complementaryCutSurface h H red).reindexBoundary
+        (D.complementaryFullBoundaryEquiv h H red).symm).toNilPreFoam) where
+  component := D.complementaryMarkedFacetEquiv h H red
+  surface_component K := congrArg TauCeti.SurfaceType.orientable
+    (D.complementaryMarkedSewing_genus h H red K).symm
+  component_eq b := by
+    change (D.complementaryCutSurface h H red).boundary
+      ((D.complementaryFullBoundaryEquiv h H red).symm b) =
+        D.complementaryMarkedFacetEquiv h H red
+          ((D.complementaryMarkedSewing h H red).sewnSurface.boundary b)
+    simpa only [Equiv.apply_symm_apply] using
+      (D.complementaryFullBoundaryEquiv_attachment h H red
+        ((D.complementaryFullBoundaryEquiv h H red).symm b)).symm
+  twist_eq _ _ := rfl
+
+/-- The same sewn cut-surface isomorphism retains all blue dots
+(BHPW l.458–464, 728–740). -/
+theorem complementaryCutSurfaceIso_dots
+    (K : (D.complementaryMarkedSewing h H false).Facet) :
+    (D.complementaryMarkedSewing h H false).dots K =
+      D.complementaryCutDots h H ((D.complementaryCutSurfaceIso h H false).component K) :=
+  D.complementaryMarkedSewing_dots h H K
+
 end ExoticS4.Gl2.Blanchet.MarkedWebSewing
