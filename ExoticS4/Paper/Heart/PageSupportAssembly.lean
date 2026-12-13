@@ -1,18 +1,19 @@
 /-
-Paper X, Sections 11.2–11.6 & Theorems 11.1 / 13.1: end-to-end wiring of `Lemma11_4Assembly`,
+Paper X, Sections 11.2–11.6 & Theorems 11.1 / 13.1: conditional assembly of `Lemma11_4Assembly`,
 `QuantumSorting`, and `ThroughStateCharacter` into `CrossingStep`, `TubeReduction`,
-`SupportInputs`, `PageEstimateData`, and Theorem X:13.1 (`scalFin_injective`).
+`SupportInputs`, `PageEstimateData`, and Theorem X:13.1 (`scalFin_injective`) given
+`CubeSupportInputs`.
 -/
 import ExoticS4.Paper.Heart.Lemma11_4Assembly
 import ExoticS4.Paper.Heart.PageInputs
 
 /-!
-# End-to-end assembly of the page support induction and Theorems X:11.1 & X:13.1
+# Conditional assembly of the page support induction and Theorems X:11.1 & X:13.1
 
-This module wires the unconditional Lemma X:11.4 machinery (`Heart/Lemma11_4Assembly.lean`,
-`Heart/QuantumSorting.lean`, `Heart/ThroughStateCharacter.lean`) directly into the page-support
-induction (`PageEstimate/SupportDerivation.lean`), the relative page estimate
-(`Heart/PageInputs.lean`), and Theorem X:13.1 (`Paper/Page.lean`):
+This module connects the Lemma X:11.4 machinery (`Heart/Lemma11_4Assembly.lean`,
+`Heart/QuantumSorting.lean`, `Heart/ThroughStateCharacter.lean`) to the page-support induction
+(`PageEstimate/SupportDerivation.lean`), the relative page estimate (`Heart/PageInputs.lean`),
+and Theorem X:13.1 (`Paper/Page.lean`), conditional on `CubeSupportInputs`:
 
 1. **Simple-source bottom-layer nonvanishing (`ExoticS4.DGCat`)**:
    * `SimpleLabels.socle_injective_of_unit_ne_zero`: for a simple source `Y = L ν`, `δ = 0`-
@@ -21,32 +22,32 @@ induction (`PageEstimate/SupportDerivation.lean`), the relative page estimate
    * `BottomLayer.proj_cls_ne_zero`: for any `BottomLayer L (L ν) X q` with `CohGE 0` on `X`,
      the composite map `D.proj : Hom X (L ν)` has nonzero cohomology class.
    * `BottomLayer.ofSimpleSocle`, `SurgeryCubeFiltration.bottomLayerOfSimpleSocle`: build
-     `BottomLayer L (L ν) X q` unconditionally from a filtration or `SurgeryCubeFiltration` and
-     a socle map nonvanishing on `id (L ν)`.
+     `BottomLayer L (L ν) X q` given a filtration or `SurgeryCubeFiltration`, `SimpleLabels`,
+     `QuantumSemiorthogonal`, and a socle map nonvanishing on `id (L ν)`.
 
-2. **Unconditional `CrossingStep` constructors (Section X:11.6, field `large`)**:
+2. **Conditional `CrossingStep` constructors (Section X:11.6, field `large`)**:
    * `SwitchedSurgeryCube`, `SwitchedStateCube.toSwitchedSurgeryCube`: general-`r` switched-cube
      filtration for the fiber of the negative-stack projection, generalizing `SwitchedStateCube`.
-   * `CrossingStep.ofSurgeryCube`: builds `CrossingStep` directly from a general-`r`
-     `SurgeryCubeFiltration` + `SwitchedSurgeryCube` + `δ = 0`-injective socle map into the
-     extracted quantum layer, discharging `bottom`, `pos`, `negFactors`, `neg_filtration`, and
-     `neg_small` unconditionally.
-   * `CrossingStep.ofThroughStateAndSwitchedCube`: direct `r = 4`, `W_top = 8`, `gammaStackCube`
-     specialization from `ThroughStateCube` + `SwitchedStateCube`, with immediate transfer
+   * `CrossingStep.ofSurgeryCube`: builds `CrossingStep` given a general-`r`
+     `SurgeryCubeFiltration`, a `SwitchedSurgeryCube`, `QuantumSemiorthogonal`, and a
+     `δ = 0`-injective socle map into the extracted quantum layer.
+   * `CrossingStep.ofThroughStateAndSwitchedCube`: `r = 4`, `W_top = 8`, `gammaStackCube`
+     specialization given `ThroughStateCube`, `SwitchedStateCube`, and a socle map, with
      corollaries `CrossingStep.transfer_ofSurgeryCube` and
      `CrossingStep.transfer_ofThroughStateAndSwitchedCube`.
    * `CubeCrossingStep`: bundled general-`r` cube-driven crossing step with `.toCrossingStep`,
      `.ofThroughStateAndSwitchedCube`, and `.transfer`.
 
-3. **Unconditional `TubeReduction` and `TubeClosure` constructors (Lemma X:11.5, X 7113–7135)**:
-   * `TubeReduction.ofSimpleFiltration`, `TubeReduction.ofSurgeryCube`: discharge `proj`,
+3. **Conditional `TubeReduction` and `TubeClosure` constructors (Lemma X:11.5, X 7113–7135)**:
+   * `TubeReduction.ofSimpleFiltration`, `TubeReduction.ofSurgeryCube`: derive `proj`,
      `proj_closed`, `proj_deg`, `proj_ne` (and `powerFactors`, `power_filtration`, `factor_small`)
-     unconditionally from `QuantumSorting` + `Lemma11_4Assembly`, yielding
+     given `SimpleLabels`, `QuantumSemiorthogonal`, filtrations/surgery cubes, and socle maps
+     from `QuantumSorting` + `Lemma11_4Assembly`, yielding
      `TubeReduction.series_ofSimpleFiltration` and `TubeReduction.series_ofSurgeryCube`.
    * `CubeTubeReduction`, `CubeTubeClosure`: bundled surgery-cube / quantum-layer versions of
      `TubeReduction` and `TubeClosure`, with `.toTubeReduction`, `.toTubeClosure`, and `.series`.
 
-4. **End-to-end `CubeSupportInputs` → `SupportInputs` → `IntersectionSupport` → Theorems X:11.1 &
+4. **Conditional `CubeSupportInputs` → `SupportInputs` → `IntersectionSupport` → Theorems X:11.1 &
    X:13.1**:
    * `CubePassTable`, `CubePassFamily`, `CubeSupportInputs`: streamlined inputs replacing raw
      `CrossingStep` and `TubeReduction` with `CubeCrossingStep` and `CubeTubeReduction`.
@@ -107,8 +108,9 @@ theorem BottomLayer.proj_cls_ne_zero (S : P.SimpleLabels L) {ν : ι} {X : P.Obj
     exact (GComplex.cls_congr _ _ _ ((P.yoneda X).id_actL (L ν) D.proj)).trans h0
   exact S.id_ne_zero ν (D.proj_injective S hX ν _ hid_mem hmap)
 
-/-- Unconditional `BottomLayer L (L ν) X q` from an unsorted `SimpleFiltration` of `X` and a
-socle map `P.yoneda (L ν) → F.quantumLayer Q q` that is nonzero on the identity class of `L ν`. -/
+/-- `BottomLayer L (L ν) X q` constructed given `SimpleLabels`, `QuantumSemiorthogonal`, an
+unsorted `SimpleFiltration` of `X` with `q ≤ t.2.2`, and a socle map
+`P.yoneda (L ν) → F.quantumLayer Q q` nonzero on the identity class of `L ν`. -/
 def BottomLayer.ofSimpleSocle (S : P.SimpleLabels L) (Q : P.QuantumSemiorthogonal L)
     {ν : ι} {X : P.Obj} {l : Multiset (ShiftLabel ι)} {e q : ℤ}
     (F : SimpleFiltration L false l e (P.yoneda X)) (hmin : ∀ t ∈ l, q ≤ t.2.2)
@@ -118,8 +120,9 @@ def BottomLayer.ofSimpleSocle (S : P.SimpleLabels L) (Q : P.QuantumSemiorthogona
     BottomLayer L (L ν) X q :=
   BottomLayer.ofFiltration Q F hmin socle (S.socle_injective_of_unit_ne_zero socle hne)
 
-/-- Unconditional `BottomLayer L (L ν) X b₀` from a `SurgeryCubeFiltration` of `X` and a socle
-map `P.yoneda (L ν) → C.quantumLayer Q` that is nonzero on the identity class of `L ν`. -/
+/-- `BottomLayer L (L ν) X b₀` constructed given a `SurgeryCubeFiltration` of `X`, `SimpleLabels`,
+`QuantumSemiorthogonal`, and a socle map `P.yoneda (L ν) → C.quantumLayer Q` nonzero on the
+identity class of `L ν`. -/
 def SurgeryCubeFiltration.bottomLayerOfSimpleSocle {E : Type} [Fintype E] [DecidableEq E]
     {r : ℕ} {cube : ThroughStateCharacter.ThroughSurgeryCube r E} {X : P.Obj}
     {T : Multiset (ShiftLabel ι)} {b₀ : ℤ} {W_top : ℕ}
@@ -149,7 +152,7 @@ end SimpleBottomLayer
 
 end DGCat
 
-/-! ### 2. Unconditional `CrossingStep` constructors (Section X:11.6, field `large`) -/
+/-! ### 2. Conditional `CrossingStep` constructors (Section X:11.6, field `large`) -/
 
 namespace PageCalculation
 
@@ -189,8 +192,8 @@ theorem SwitchedSurgeryCube.factor_width_lt {P : DGCat k} {ι σ : Type} {L : ι
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hm
   exact (c.fac_width s hs x hxm).trans_lt (c.switched_width_lt s hs)
 
-/-- Unconditional negative-fiber filtration and smaller-intersection bound from a
-`SwitchedSurgeryCube`. -/
+/-- Negative-fiber filtration and smaller-intersection bound given a `SwitchedSurgeryCube` and
+smaller-width `Series` hypotheses `small`. -/
 theorem SwitchedSurgeryCube.negFactors {P : DGCat k} {ι σ : Type} {L : ι → P.Obj}
     {M : P.LeftModule} {W_top : ℕ} (c : SwitchedSurgeryCube σ L M W_top)
     {place : P.DGFunctor G.C} {l : G.Label}
@@ -225,13 +228,12 @@ section CrossingConstructors
 variable {k : Type} [Field k] {R : DGCat k} {pt : R.Obj}
   {G : PageTestGeometry R pt} {Tmod : R.RightModule}
 
-/-- **Unconditional general-`r` `CrossingStep` constructor** (Section X:11.6, field `large`):
-builds a `CrossingStep` directly from a `SurgeryCubeFiltration` for the positive stack, a
+/-- **General-`r` `CrossingStep` constructor** (Section X:11.6, field `large`): given
+`Q : P.QuantumSemiorthogonal L`, a `SurgeryCubeFiltration` for the positive stack, a
 `SwitchedSurgeryCube` for the fiber of the negative stack projection, and a `δ = 0`-injective
-socle map into the unconditionally extracted bottom quantum layer `posCube.quantumLayer Q`.
-Discharges `bottom` via `QuantumSorting` / `Lemma11_4Assembly`, `pos` via
-`SurgeryCubeFiltration.stackFactors`, and `negFactors`/`neg_filtration`/`neg_small` via
-`SwitchedSurgeryCube`. -/
+socle map into `posCube.quantumLayer Q`, constructs a `CrossingStep` (`bottom` via
+`QuantumSorting` / `Lemma11_4Assembly`, `pos` via `SurgeryCubeFiltration.stackFactors`, and
+`negFactors`/`neg_filtration`/`neg_small` via `SwitchedSurgeryCube`). -/
 def CrossingStep.ofSurgeryCube {P : DGCat k} {ι γ E σ : Type} [Fintype E] [DecidableEq E]
     {r W_top W_neg : ℕ} {cube : ThroughSurgeryCube r E}
     {L : ι → P.Obj} (Q : P.QuantumSemiorthogonal L) {stack : γ → ι → P.Obj}
@@ -300,10 +302,10 @@ def CrossingStep.ofSurgeryCube {P : DGCat k} {ι γ E σ : Type} [Fintype E] [De
   tgt := tgt
   through := through
 
-/-- **Unconditional `r = 4` `CrossingStep` constructor from `ThroughStateCube` and
-`SwitchedStateCube`** (`gammaStackCube`, `W_top = 8`): eliminates all manual `bottom`, `pos`,
-`negFactors`, `neg_filtration`, and `neg_small` fields by instantiating
-`ThroughStateCube.toSurgeryCubeFiltration` and `SwitchedStateCube.toSwitchedSurgeryCube`. -/
+/-- **`r = 4` `CrossingStep` constructor given `ThroughStateCube`, `SwitchedStateCube`,
+`QuantumSemiorthogonal`, and a socle map** (`gammaStackCube`, `W_top = 8`): instantiates
+`ThroughStateCube.toSurgeryCubeFiltration` and `SwitchedStateCube.toSwitchedSurgeryCube` to
+construct `bottom`, `pos`, `negFactors`, `neg_filtration`, and `neg_small`. -/
 def CrossingStep.ofThroughStateAndSwitchedCube {P : DGCat k} {ι γ : Type}
     {L : ι → P.Obj} (Q : P.QuantumSemiorthogonal L) {stack : γ → ι → P.Obj}
     {l target : G.Label} {a : l.Relift} {N : ℤ}
@@ -440,8 +442,8 @@ theorem CrossingStep.transfer_ofThroughStateAndSwitchedCube {P : DGCat k} {ι γ
 variable (G Tmod) in
 /-- **Bundled surgery-cube crossing step** (Section X:11.6, field `large`): replaces the manual
 `bottom`, `pos`, `negFactors`, `neg_filtration`, and `neg_small` fields of `CrossingStep` by a
-general-`r` `SurgeryCubeFiltration` for the positive stack, a socle map into its unconditionally
-extracted bottom quantum layer, and a `SwitchedSurgeryCube` for the negative-stack fiber. -/
+general-`r` `SurgeryCubeFiltration` for the positive stack, a socle map into its extracted bottom
+quantum layer, and a `SwitchedSurgeryCube` for the negative-stack fiber. -/
 structure CubeCrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj)
     (Q : P.QuantumSemiorthogonal L) (stack : γ → ι → P.Obj)
     (l target : G.Label) (a : l.Relift) (N : ℤ) where
@@ -485,7 +487,7 @@ structure CubeCrossingStep {P : DGCat k} {ι γ : Type} (L : ι → P.Obj)
   /-- Cube-of-resolutions filtration of the positive stack. -/
   posCube : @SurgeryCubeFiltration k _ P ι E instFintypeE instDecidableEqE r cube L
     (stack gPos μPos) (gFactors.map (internalShift d)) (-d) topWidth
-  /-- Inclusion of `g⟨d, -d⟩` into the unconditionally extracted bottom quantum layer. -/
+  /-- Inclusion of `g⟨d, -d⟩` into the extracted bottom quantum layer. -/
   socle : (P.yoneda gShift).Hom (@SurgeryCubeFiltration.quantumLayer k _ P ι L E instFintypeE
     instDecidableEqE r cube (stack gPos μPos) (gFactors.map (internalShift d)) (-d) topWidth
     posCube Q)
@@ -641,18 +643,17 @@ theorem CubeCrossingStep.transfer {P : DGCat k} {ι γ : Type} {L : ι → P.Obj
 
 end CrossingConstructors
 
-/-! ### 3. Unconditional `TubeReduction` and `TubeClosure` constructors (Lemma X:11.5) -/
+/-! ### 3. Conditional `TubeReduction` and `TubeClosure` constructors (Lemma X:11.5) -/
 
 section TubeConstructors
 
 variable {k : Type} [Field k] {R : DGCat k} {pt : R.Obj}
   {G : PageTestGeometry R pt} {Tmod : R.RightModule}
 
-/-- **Unconditional `TubeReduction` constructor from unsorted `SimpleFiltration`s**
-(Lemma X:11.5, X 7113–7135): discharges `proj`, `proj_closed`, `proj_deg`, and `proj_ne`
-unconditionally via `BottomLayer.ofSimpleSocle` and `BottomLayer.proj_cls_ne_zero` from a
-quantum-semiorthogonal tube category and bottom-layer socle maps nonvanishing on `id (L (n + 2))`.
--/
+/-- **`TubeReduction` constructor given unsorted `SimpleFiltration`s** (Lemma X:11.5,
+X 7113–7135): given `SimpleLabels`, `QuantumSemiorthogonal`, unsorted `SimpleFiltration`s, and
+bottom-layer socle maps nonvanishing on `id (L (n + 2))`, derives `proj`, `proj_closed`,
+`proj_deg`, and `proj_ne` via `BottomLayer.ofSimpleSocle` and `BottomLayer.proj_cls_ne_zero`. -/
 def TubeReduction.ofSimpleFiltration {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
     {L : ι → A.Obj} {base : ℤ → R.LeftModule → Prop}
     (S : A.SimpleLabels L) (Q : A.QuantumSemiorthogonal L)
@@ -724,10 +725,10 @@ theorem TubeReduction.series_ofSimpleFiltration {A : DGCat k} {place : A.DGFunct
   (TubeReduction.ofSimpleFiltration S Q simple power power_bound start_zero start_one power_series
     powerFactors e qmin F hmin socle hsocle factor_small).series S n
 
-/-- **Unconditional `TubeReduction` constructor from `SurgeryCubeFiltration`s**
-(Lemma X:11.5, X 7113–7135): discharges `proj`, `proj_closed`, `proj_deg`, `proj_ne`,
-`powerFactors`, `power_filtration`, and `factor_small` completely from the tube surgery cubes
-and bottom-layer socle maps. -/
+/-- **`TubeReduction` constructor given `SurgeryCubeFiltration`s** (Lemma X:11.5, X 7113–7135):
+given `SimpleLabels`, `QuantumSemiorthogonal`, tube surgery-cube filtrations, and bottom-layer
+socle maps, derives `proj`, `proj_closed`, `proj_deg`, `proj_ne`, `powerFactors`,
+`power_filtration`, and `factor_small`. -/
 def TubeReduction.ofSurgeryCube {A : DGCat k} {place : A.DGFunctor G.C} {ι : Type}
     {L : ι → A.Obj} {base : ℤ → R.LeftModule → Prop}
     (S : A.SimpleLabels L) (Q : A.QuantumSemiorthogonal L)
@@ -1046,7 +1047,7 @@ end CubeSupport
 
 end PageCalculation
 
-/-! ### 5. End-to-end wiring into `PageEstimateData`, Theorem X:11.1, and Theorem X:13.1 -/
+/-! ### 5. Conditional assembly into `PageEstimateData`, Theorem X:11.1, and Theorem X:13.1 -/
 
 section EndToEndPageEstimate
 
@@ -1119,7 +1120,9 @@ theorem thm_13_1_of_localizedBoundZero (P : PageEstimate M)
       P.omit3f M.Kf P.ptF _ _ _ hloc.2)
     P.kO_plus M.thm_10_6_Nf
 
-/-- **Theorem X:13.1** end-to-end from `CubeSupportInputs` (does not use `P.pageTests`). -/
+/-- Conditional **Theorem X:13.1**: given `P : PageEstimate M`, `hR : P.R3o.NonpositiveHomological`,
+and `CubeSupportInputs` for every upper truncation of every `CohGE 0` right module `T` (without
+using `P.pageTests`). -/
 theorem thm_13_1_of_cubeSupportInputs (P : PageEstimate M)
     (hR : P.R3o.NonpositiveHomological)
     (inputs : ∀ T : P.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
@@ -1130,8 +1133,9 @@ theorem thm_13_1_of_cubeSupportInputs (P : PageEstimate M)
   P.thm_13_1_of_localizedBoundZero
     (P.toPageEstimateData.localizedBoundZero_of_cubeSupportInputs hR inputs)
 
-/-- **Theorem X:13.1, injectivity of `M.scalFin`** end-to-end from `CubeSupportInputs`
-(does not use `P.pageTests`). -/
+/-- Conditional **Theorem X:13.1 (`scalFin_injective`)**: given `P : PageEstimate M`,
+`hR : P.R3o.NonpositiveHomological`, and `CubeSupportInputs` for every upper truncation of every
+`CohGE 0` right module `T` (without using `P.pageTests`). -/
 theorem scalFin_injective_of_cubeSupportInputs (P : PageEstimate M)
     (hR : P.R3o.NonpositiveHomological)
     (inputs : ∀ T : P.R3o.RightModule, T.CohGE 0 → ∀ n : ℕ,
