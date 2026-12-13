@@ -27,9 +27,11 @@ coordinates (X, lines 652–656 and 864–883). -/
 def angularPartial (T : Plane → Plane) (p : Plane) : ℝ :=
   ((fderiv ℝ T p) (1, 0)).1
 
-/-- Choose one smooth horizontal inverse on a neighborhood of the entire
-closed output rectangle, retaining the original signed depth exactly
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth planar map near a rectangle with positive angular partial
+and strict angular bounds on its vertical sides, choose a smooth horizontal
+inverse near the entire closed output rectangle. The original signed depth
+is retained exactly.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_horizontalInverse_on_rectangle {O : Plane → Plane} {S : Set Plane}
     (hS : IsOpen S) (hO : ContDiffOn ℝ ∞ O S) {a b c d A B : ℝ} (hab : a < b)
     (hcd : c ≤ d) (hR : Icc a b ×ˢ Icc c d ⊆ S)
@@ -131,8 +133,10 @@ theorem exists_horizontalInverse_on_rectangle {O : Plane → Plane} {S : Set Pla
       (((Diffeomorph.refl Flat Plane ∞).isLocalDiffeomorph q).congr_of_eventuallyEq heq)
       (hlocal (P q) (E.symm q).property) hcont
 
-/-- Exact change of angular partial and Jacobian under a horizontal inverse.
-The signed input depth is unchanged (X, lines 652–656 and 864–883). -/
+/-- Given differentiable planar maps, a local horizontal inverse and a positive
+angular partial, angular partials and Jacobians transform by the displayed
+division formulas. Signed input depth is unchanged.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem horizontalInverse_derivatives {O T P : Plane → Plane} {q : Plane}
     (hP : DifferentiableAt ℝ P q) (hO : DifferentiableAt ℝ O (P q))
     (hT : DifferentiableAt ℝ T (P q))
@@ -180,11 +184,12 @@ theorem horizontalInverse_derivatives {O T P : Plane → Plane} {q : Plane}
   simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   constructor <;> ring
 
-/-- The old and new angle-depth maps embed a straightened closed rectangle
-and its interior if the new angular component agrees with the old on the two
-chosen side fibers. The same horizontal inverse preserves signed input depth
-and transports the old and new derivative inequalities
-(X, lines 652–656 and 864–883). -/
+/-- Given two smooth angle-depth maps with positive angular partials and
+Jacobians near a rectangle, strict angular bounds for the old map and
+agreement of angular components on the two selected side fibers, both maps
+embed the horizontally straightened closed rectangle and openly embed its
+interior. The common horizontal inverse preserves signed input depth.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_straightened_rectangle_embeddings {O N : Plane → Plane} {S : Set Plane}
     (hS : IsOpen S) (hO : ContDiffOn ℝ ∞ O S) (hN : ContDiffOn ℝ ∞ N S)
     {a b c d A B : ℝ} (hab : a < b) (hcd : c < d) (hAB : A < B)

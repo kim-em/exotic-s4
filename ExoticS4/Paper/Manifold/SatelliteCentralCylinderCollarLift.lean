@@ -39,7 +39,7 @@ def centralCylinderCollarLift (K : Cylinder → Cylinder) (p : ℝ × ℝ) : ℝ
   let q := cylinderProjection p
   (p.1 + (relativePhase K q : ℂ).arg / (2 * Real.pi), (K q).2)
 
-/-- The explicit lift projects exactly to the given cylinder map
+/-- Given a cylinder map, its explicit lift projects exactly to that map
 (X, lines 652–656 and 864–883). -/
 theorem centralCylinderCollarLift_projection (K : Cylinder → Cylinder) (p : ℝ × ℝ) :
     cylinderProjection (centralCylinderCollarLift K p) = K (cylinderProjection p) := by
@@ -103,10 +103,10 @@ private theorem centralCylinderCollarLift_normal_pos {K : Cylinder → Cylinder}
   rw [← hdepth.deriv]
   exact hpos w
 
-/-- A smooth local cylinder collar fixing the central circle pointwise and
-increasing signed depth there has a regular real lift on a uniform strip.
-The strip can be arbitrarily thin and the descended lift agrees exactly
-with the original map there (X, lines 652–656 and 864–883). -/
+/-- Given a smooth local cylinder collar fixing the central circle pointwise and
+increasing signed depth there, construct a regular real lift on an arbitrarily
+thin uniform strip, with exact agreement after descent.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_regularLift_of_centralCylinderCollar {K : Cylinder → Cylinder}
     (hK : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ K (w, 0))
     (hcenter : ∀ w : Circle, K (w, 0) = (w, 0))

@@ -5,8 +5,8 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothGraphAnnulusMarkedReplacement
 # Exact exterior gluing of an expanded graph annulus
 
 A relative filling and the old comparison have the same closed image
-when their common anchor sections are ordered graphs. Placing the two
-anchors in the unchanged subbands makes the old comparison and filling
+when their common boundary sections are ordered graphs. Placing the two
+boundary sections in the unchanged subbands makes the old comparison and filling
 agree on neighborhoods of the seams (X, lines 652–656 and 864–883).
 -/
 
@@ -75,12 +75,14 @@ private theorem marked_replacement_germ {X M : Type*} [TopologicalSpace X]
       exact hb (hi he ▸ Ioo_subset_Icc_self hw)
     exact (hout ho).trans (hz hb)
 
-/-- Place the smooth filling's anchors strictly inside its two unchanged
-exterior subbands and replace the old marked comparison between them.
-Ordered shifted graph sections identify the common closed image. The
-given exterior formulas induce the two exact anchor germs and give local
-smooth inverses throughout the closed replacement band, including both
-anchors (X, lines 652–656 and 864–883). -/
+/-- Given a marked comparison represented in cylinder coordinates by an open
+embedding, regular normalized exterior lifts, smooth target coordinates, and
+ordered shifted graph sections, replace an expanded closed band. Its boundary
+circles lie strictly in the unchanged exterior subbands. The replacement
+preserves the common closed image, both central sections and the protected
+set, and has the filling germ and smooth local inverses throughout the
+closed band, including its boundary circles.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]
@@ -89,7 +91,7 @@ theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
     (N : CylinderDiff) {O : Cylinder → Cylinder} {j : Cylinder → M}
     {R₀ R₁ : ℝ} (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
     (hO : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O q.val))
-    (hread : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
+    (heq : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
     (hj : ∀ y ∈ O '' OpenBand (-R₀) (1 + R₁), IsLocalDiffeomorphAt CylinderModel J ∞ j y)
     {S₀ S₁ : Set ℝ} (hS₀ : IsOpen S₀) (hS₁ : IsOpen S₁)
     (hz₀ : (0 : ℝ) ∈ S₀) (hz₁ : (0 : ℝ) ∈ S₁)
@@ -157,7 +159,7 @@ theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
   have hFmaps : F '' R ⊆ O '' V := hsame ▸ image_mono hRV
   have hji : InjOn j (O '' V) := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ h
-    have he : H (i x) = H (i y) := (hread hx).trans (h.trans (hread hy).symm)
+    have he : H (i x) = H (i y) := (heq hx).trans (h.trans (heq hy).symm)
     exact congrArg O (hi.injective (H.injective he))
   have hNew (q : Cylinder) (hq : q ∈ R) :
       IsLocalDiffeomorphAt CylinderModel J ∞ (j ∘ F) q :=
@@ -173,13 +175,13 @@ theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
       (j ∘ F) '' R = j '' (F '' R) := (image_image j F R).symm
       _ = j '' (O '' R) := congrArg (j '' ·) hsame
       _ = (j ∘ O) '' R := image_image j O R
-      _ = ((H : X → M) ∘ i) '' R := (hread.mono hRV).image_eq.symm
+      _ = ((H : X → M) ∘ i) '' R := (heq.mono hRV).image_eq.symm
   have hLeft (w : Circle) : (j ∘ F) (w, -r₀) = H (i (w, -r₀)) := by
     have hq : (w, -r₀) ∈ R := ⟨le_rfl, hab.le⟩
-    exact (congrArg j ((hF₀ w).trans (hO₀ w).symm)).trans (hread (hRV hq)).symm
+    exact (congrArg j ((hF₀ w).trans (hO₀ w).symm)).trans (heq (hRV hq)).symm
   have hRight (w : Circle) : (j ∘ F) (w, 1 + r₁) = H (i (w, 1 + r₁)) := by
     have hq : (w, 1 + r₁) ∈ R := ⟨hab.le, le_rfl⟩
-    exact (congrArg j ((hF₁ w).trans (hO₁ w).symm)).trans (hread (hRV hq)).symm
+    exact (congrArg j ((hF₁ w).trans (hO₁ w).symm)).trans (heq (hRV hq)).symm
   obtain ⟨K, hband, hout⟩ := exists_marked_annulus_replacement H hi
     (fun q hq ↦ (hNew q hq).contMDiffAt.continuousAt.continuousWithinAt)
     hNewInj hNewImage hLeft hRight
@@ -192,7 +194,7 @@ theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
     have hu : q.2 < 0 := by linarith [hq.2]
     have hv : q ∈ V := ⟨hl, by linarith [hR₁]⟩
     have hf : F q = N (cylinderDescent L q) := congrArg N (hlow q hq.1 hq.2.le)
-    exact (hread hv).trans (congrArg j ((hOld₀ ⟨hl, hu⟩).trans hf.symm))
+    exact (heq hv).trans (congrArg j ((hOld₀ ⟨hl, hu⟩).trans hf.symm))
   have hmatch₁ (w : Circle) : ((H : X → M) ∘ i) =ᶠ[𝓝 (w, 1 + r₁)] j ∘ F := by
     have hn : ∀ᶠ q : Cylinder in 𝓝 (w, 1 + r₁), q ∈ OpenBand (1 + 2 * a₁) (1 + d₁) :=
       (isOpen_Ioo.preimage continuous_snd).mem_nhds
@@ -203,7 +205,7 @@ theorem exists_marked_expanded_graph_annulus_replacement {X M E Hm : Type*}
       hq.2.trans (add_lt_add_right (hdR₁.trans_le (min_le_left _ _)) 1)
     have hv : q ∈ V := ⟨by linarith [hR₀], hu⟩
     have hf : F q = N (upperBoundaryDescent U q) := congrArg N (hupp q hq.1.le hq.2)
-    exact (hread hv).trans (congrArg j ((hOld₁ ⟨hl, hu⟩).trans hf.symm))
+    exact (heq hv).trans (congrArg j ((hOld₁ ⟨hl, hu⟩).trans hf.symm))
   refine ⟨K, F, r₀, r₁, A, B, hr₀, hr₁, ?_, hFimage, hOimage, hband, hout, ?_,
     hmatch₀, hmatch₁, ?_⟩
   · intro w

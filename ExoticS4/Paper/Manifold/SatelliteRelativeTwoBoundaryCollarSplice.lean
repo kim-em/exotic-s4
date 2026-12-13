@@ -103,11 +103,12 @@ private theorem cylinderDescent_center {S : Set ℝ} {F : LiftPlane → LiftPlan
   exact (cylinderDescent_projection hdeck p (hs (abs_lt.mp (hq.trans_lt (by linarith))))).trans
     (congrArg cylinderProjection (hm p.1 p.2 hq))
 
-/-- Independently prescribed regular collars at heights zero and one extend
-to one relative cylinder splice. Both original exterior branches and both
-central meridian parametrizations are preserved, and the map is literally
-the identity throughout the middle band. The splice embeds a closed band
-whose endpoints lie strictly in the exterior agreement regions (X, lines 652–656 and 864–883). -/
+/-- Given regular normalized collar lifts on open neighborhoods of heights
+zero and one, construct one relative cylinder splice. Both exterior
+formulas and central circle parametrizations are preserved, the map equals
+the identity in the middle, and it embeds an expanded closed band whose
+endpoints lie strictly in the exterior agreement regions.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_two_boundary_cylinder_splice_embedded
     {S₀ S₁ : Set ℝ} (hS₀ : IsOpen S₀) (hS₁ : IsOpen S₁)
     (hz₀ : (0 : ℝ) ∈ S₀) (hz₁ : (0 : ℝ) ∈ S₁)
@@ -309,10 +310,11 @@ theorem exists_two_boundary_cylinder_splice_embedded
       exact funext fun q ↦ (hEq (hK (Ioo_subset_Icc_self q.property))).symm
 
 
-/-- Independently prescribed regular collars at heights zero and one extend
-to one relative cylinder splice. Both original exterior branches and both
-central meridian parametrizations are preserved, and the map is literally
-the identity throughout the middle band (X, lines 652–656 and 864–883). -/
+/-- Given regular normalized collar lifts on open neighborhoods of heights
+zero and one, construct one relative cylinder splice preserving both
+exterior formulas and central circle parametrizations and equal to the
+identity throughout the middle band.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_two_boundary_cylinder_splice
     {S₀ S₁ : Set ℝ} (hS₀ : IsOpen S₀) (hS₁ : IsOpen S₁)
     (hz₀ : (0 : ℝ) ∈ S₀) (hz₁ : (0 : ℝ) ∈ S₁)

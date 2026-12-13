@@ -18,11 +18,13 @@ namespace ExoticS4.KnotBar.SignedDepth
 private abbrev Plane := 𝓘(ℝ, ℝ × ℝ)
 private abbrev Cylinder := (𝓡 1).prod 𝓘(ℝ)
 
-/-- Interpolate the chosen real lifts of the two boundary phases. -/
+/-- Interpolate the chosen real lifts of the two boundary phases.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphAnnulusAngle (f₀ f₁ : ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
   (1 - q.2) * f₀ q.1 + q.2 * f₁ q.1
 
-/-- The real lift of the annulus interpolation with prescribed endpoint phases. -/
+/-- The real lift of the annulus interpolation with prescribed endpoint phases.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphAnnulusLift (A B f₀ f₁ : ℝ → ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   let x := graphAnnulusAngle f₀ f₁ q
   (x, A x + q.2 * (B x - A x))
@@ -47,8 +49,9 @@ private theorem graphAnnulusAngle_deriv_pos {f₀ f₁ : ℝ → ℝ}
   · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr ht.2) (hd₀ x).le)
       (mul_pos (lt_of_le_of_ne ht.1 (Ne.symm he)) (hd₁ x))
 
-/-- Convert fraction to physical depth. Its inverse is defined on the whole
-plane because the two depth graphs are strictly ordered. -/
+/-- Given two smooth strictly ordered depth graphs, convert depth fraction to
+physical depth by a diffeomorphism of the whole plane.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphAnnulusDepth (A B : ℝ → ℝ) (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B)
     (hAB : ∀ x, A x < B x) : (ℝ × ℝ) ≃ₘ⟮Plane, Plane⟯ (ℝ × ℝ) where
   toFun q := (q.1, A q.1 + q.2 * (B q.1 - A q.1))
@@ -66,8 +69,10 @@ def graphAnnulusDepth (A B : ℝ → ℝ) (hA : ContDiff ℝ ∞ A) (hB : ContDi
     ((contDiff_snd.sub (hA.comp contDiff_fst)).div ((hB.sub hA).comp contDiff_fst)
       (fun q ↦ sub_ne_zero.mpr (hAB q.1).ne'))).contMDiff
 
-/-- The lifted interpolation is locally invertible and smooth at every
-point of the closed band, including both boundary curves. -/
+/-- Given smooth ordered depth graphs and smooth angular lifts with positive
+derivatives, the interpolation is a smooth local diffeomorphism at every
+point of the closed band, including both boundary curves.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusLift_local {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
     (h₀ : ContDiff ℝ ∞ f₀) (h₁ : ContDiff ℝ ∞ f₁)
@@ -82,7 +87,9 @@ theorem graphAnnulusLift_local {A B f₀ f₁ : ℝ → ℝ}
       (graphAnnulusAngle_deriv_pos h₀ h₁ hd₀ hd₁ x ht) (by simp)
   exact ha.comp (hg := G.isLocalDiffeomorph (angle (x, t)))
 
-/-- The specified endpoint phases are realized exactly. -/
+/-- Given two depth graphs and two boundary phases, the lifted interpolation
+realizes the specified endpoint phases exactly.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusLift_endpoints (A B f₀ f₁ : ℝ → ℝ) (x : ℝ) :
     graphAnnulusLift A B f₀ f₁ (x, 0) = (f₀ x, A (f₀ x)) ∧
       graphAnnulusLift A B f₀ f₁ (x, 1) = (f₁ x, B (f₁ x)) := by
@@ -120,8 +127,10 @@ private theorem surjective_of_continuous_deck {f : ℝ → ℝ}
     (neg_le_self (Nat.cast_nonneg n : (0 : ℝ) ≤ n)) hc.continuousOn hy
   exact ⟨x, hxy⟩
 
-/-- Every depth fraction gives an increasing bijection of the real angle
-line, independently of the depth graphs. -/
+/-- Given smooth unit-equivariant angular lifts with positive derivatives,
+each depth fraction in the unit interval gives an increasing bijection
+of the real angle line.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusAngle_bijective {f₀ f₁ : ℝ → ℝ}
     (h₀ : ContDiff ℝ ∞ f₀) (h₁ : ContDiff ℝ ∞ f₁)
     (hd₀ : ∀ x, 0 < deriv f₀ x) (hd₁ : ∀ x, 0 < deriv f₁ x)
@@ -134,8 +143,10 @@ theorem graphAnnulusAngle_bijective {f₀ f₁ : ℝ → ℝ}
   · exact (graphAnnulusAngle_smooth h₀ h₁).continuous.comp
       (continuous_id.prodMk continuous_const)
 
-/-- On the lifted closed band the interpolation maps bijectively to the
-closed region between the two depth graphs. -/
+/-- Given smooth ordered depth graphs and positive smooth unit-equivariant
+angular lifts, the interpolation maps the lifted closed band bijectively
+onto the closed region between the graphs.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusLift_bijOn {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
     (h₀ : ContDiff ℝ ∞ f₀) (h₁ : ContDiff ℝ ∞ f₁)
@@ -176,8 +187,9 @@ theorem graphAnnulusLift_bijOn {A B f₀ f₁ : ℝ → ℝ}
     have ha : angle (x, t) = G.symm y := Prod.ext hx rfl
     rw [ha, Diffeomorph.apply_symm_apply]
 
-/-- With periodic graphs and unit-equivariant phases, the exact interpolation
-descends to the native collar cylinder. -/
+/-- Given periodic depth graphs and unit-equivariant angular lifts, the
+interpolation obeys the unit deck law for descent to the cylinder.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusLift_deck {A B f₀ f₁ : ℝ → ℝ}
     (hA : Periodic A 1) (hB : Periodic B 1)
     (hf₀ : ∀ x, f₀ (x + 1) = f₀ x + 1) (hf₁ : ∀ x, f₁ (x + 1) = f₁ x + 1) (x t : ℝ) :
@@ -187,8 +199,10 @@ theorem graphAnnulusLift_deck {A B f₀ f₁ : ℝ → ℝ}
 open private cylinderProjection_eq cylinderProjection_translate lift_add_int
   from ExoticS4.Paper.Manifold.SatellitePeriodicSmoothingCylinderDescent
 
-/-- The native interpolation maps the closed cylinder band one-to-one
-onto the annulus bounded by the two periodic depth graphs. -/
+/-- Given smooth strictly ordered periodic depth graphs and positive smooth
+unit-equivariant angular lifts, the descended interpolation maps the closed
+cylinder band bijectively onto the graph annulus.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusCylinder_bijOn {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
     (hAp : Periodic A 1) (hBp : Periodic B 1)
@@ -223,7 +237,9 @@ theorem graphAnnulusCylinder_bijOn {A B f₀ f₁ : ℝ → ℝ}
     obtain ⟨q, hq, hFq⟩ := hl.surjOn hp
     exact ⟨cylinderProjection q, hq, (he q).trans (congrArg cylinderProjection hFq)⟩
 
-/-- Both boundary phases survive descent with their prescribed graph heights. -/
+/-- Given periodic depth graphs and unit-equivariant angular lifts, both
+boundary phases survive descent with their prescribed graph heights.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusCylinder_endpoints {A B f₀ f₁ : ℝ → ℝ}
     (hA : Periodic A 1) (hB : Periodic B 1)
     (hf₀ : ∀ x, f₀ (x + 1) = f₀ x + 1) (hf₁ : ∀ x, f₁ (x + 1) = f₁ x + 1)
@@ -240,8 +256,10 @@ theorem graphAnnulusCylinder_endpoints {A B f₀ f₁ : ℝ → ℝ}
     (graphAnnulusLift_endpoints A B f₀ f₁ x).1, (graphAnnulusLift_endpoints A B f₀ f₁ x).2]
   exact ⟨rfl, rfl⟩
 
-/-- The native closed band parametrizes the entire graph annulus as a
-homeomorphism. Its underlying map is the prescribed smooth interpolation. -/
+/-- Given smooth strictly ordered periodic depth graphs and positive smooth
+unit-equivariant angular lifts, the closed cylinder band parametrizes the
+whole graph annulus as a homeomorphism, with the prescribed interpolation.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphAnnulusCylinderHomeomorph {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
     (hAp : Periodic A 1) (hBp : Periodic B 1)
@@ -270,8 +288,10 @@ def graphAnnulusCylinderHomeomorph {A B f₀ f₁ : ℝ → ℝ}
     exact (continuousOn_iff_continuous_domRestrict.mp hdom).subtype_mk _
   exact he.homeoOfEquivCompactToT2
 
-/-- At both boundary curves and in the intervening graph annulus, the
-descended cylinder interpolation is a smooth local diffeomorphism. -/
+/-- Given smooth strictly ordered periodic depth graphs and positive smooth
+unit-equivariant angular lifts, the descended interpolation is a smooth
+local diffeomorphism throughout the closed band, including both boundaries.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphAnnulusCylinder_local {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
     (hAp : Periodic A 1) (hBp : Periodic B 1)

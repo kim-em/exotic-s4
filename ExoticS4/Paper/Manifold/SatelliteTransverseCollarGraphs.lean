@@ -4,7 +4,7 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothGraphAnnulus
 # Smooth depth graphs of transverse collar curves
 
 A smooth positively parametrized angular lift is a global real
-diffeomorphism. Its inverse reads the periodic depth as a function of angle.
+diffeomorphism. Its inverse expresses the periodic depth as a function of angle.
 Two disjoint graphs have consistent depth order.
 -/
 
@@ -20,8 +20,9 @@ open private surjective_of_continuous_deck
 
 private abbrev Line := 𝓘(ℝ)
 
-/-- A positive angular lift of degree one has a smooth inverse on the whole
-real angle line (X l.652–656, 864–883). -/
+/-- Given a positive smooth unit-equivariant angular lift, construct its
+smooth inverse on the whole real angle line.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def transverseCollarPhaseDiffeomorph {F : ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
     (hd : ∀ x, 0 < deriv F x) (hdeck : ∀ x, F (x + 1) = F x + 1) :
     ℝ ≃ₘ⟮Line, Line⟯ ℝ := by
@@ -38,19 +39,23 @@ def transverseCollarPhaseDiffeomorph {F : ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
   exact hloc.diffeomorphOfBijective
     ⟨(strictMono_of_deriv_pos hd).injective, surjective_of_continuous_deck hF.continuous hdeck⟩
 
-/-- The selected smooth angular inverse has the given forward phase. -/
+/-- Given a positive smooth unit-equivariant angular lift, its associated
+diffeomorphism has exactly the specified forward phase.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem transverseCollarPhaseDiffeomorph_apply {F : ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
     (hd : ∀ x, 0 < deriv F x) (hdeck : ∀ x, F (x + 1) = F x + 1) (x : ℝ) :
     transverseCollarPhaseDiffeomorph hF hd hdeck x = F x := rfl
 
-/-- The depth graph of the original immersed curve, read in its angular
+/-- The depth graph of the original immersed curve, expressed in its angular
 coordinate (X l.652–656, 864–883). -/
 def transverseCollarGraph {F : ℝ → ℝ} (G : ℝ → ℝ) (hF : ContDiff ℝ ∞ F)
     (hd : ∀ x, 0 < deriv F x) (hdeck : ∀ x, F (x + 1) = F x + 1) : ℝ → ℝ :=
   G ∘ (transverseCollarPhaseDiffeomorph hF hd hdeck).symm
 
-/-- A transverse loop has the exact same point set in graph coordinates,
-with the original winding and depth parametrization retained. -/
+/-- Given a positive smooth unit-equivariant angular lift and smooth periodic
+depth data, the curve has the same point set in graph coordinates, with
+its original winding and depth parametrization retained.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem transverseCollarGraph_properties {F G : ℝ → ℝ}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (hd : ∀ x, 0 < deriv F x)
     (hdeck : ∀ x, F (x + 1) = F x + 1) (hp : Periodic G 1) :
@@ -83,8 +88,10 @@ theorem transverseCollarGraph_properties {F G : ℝ → ℝ}
       change cylinderProjection (F x, G x) = cylinderProjection (y, A y)
       rw [← hAF x, hx]
 
-/-- Disjoint transverse loops with one correctly ordered angular pair
-give smooth periodic depth graphs in that order at every angle. -/
+/-- Given smooth transverse loops with positive unit-equivariant angular lifts,
+periodic depths, disjoint images and one ordered equal-angle pair, construct
+smooth periodic depth graphs in that order at every angle.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_ordered_transverseCollarGraphs {F₀ F₁ G₀ G₁ : ℝ → ℝ}
     (hF₀ : ContDiff ℝ ∞ F₀) (hF₁ : ContDiff ℝ ∞ F₁)
     (hG₀ : ContDiff ℝ ∞ G₀) (hG₁ : ContDiff ℝ ∞ G₁)

@@ -82,9 +82,10 @@ private theorem range_eq_graph {f : Circle → Cylinder} {A : Circle → ℝ}
     obtain ⟨v, rfl⟩ := he w
     exact ⟨v, hf v⟩
 
-/-- All sufficiently short lower and upper exterior sections of regular
-normalized collars have continuous, strictly ordered graph images in the
-normalized cylinder (X, lines 652–656 and 864–883). -/
+/-- Given two regular normalized collar lifts on open neighborhoods of zero,
+all sufficiently short lower and upper exterior sections have continuous,
+strictly ordered graph images in the normalized cylinder.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_ordered_regularLift_shifted_graph_ranges {S₀ S₁ : Set ℝ}
     (hS₀ : IsOpen S₀) (hS₁ : IsOpen S₁) (hz₀ : (0 : ℝ) ∈ S₀) (hz₁ : (0 : ℝ) ∈ S₁)
     {L U : ℝ × ℝ → ℝ × ℝ} (hL : RegularLift S₀ L) (hU : RegularLift S₁ U) :
@@ -124,13 +125,13 @@ theorem exists_ordered_regularLift_shifted_graph_ranges {S₀ S₁ : Set ℝ}
     simp only [upperBoundaryDescent, ht, he₁, B]
     rfl
 
-/-- A marked comparison given on a physical cylinder with regular
-normalized exterior lifts admits an expanded smooth replacement. The
-shifted anchor graphs are supplied by the regular lifts after the
-exterior widths are made smaller. The original marking is retained off
-the open replacement band and at protected points, and the new map has
-the filling germ throughout the closed band
-(X, lines 652–656 and 864–883). -/
+/-- Given a marked comparison represented in cylinder coordinates by an open
+embedding, smooth target coordinates, and regular normalized exterior lifts
+with exact exterior agreement, construct an expanded smooth replacement.
+The regular lifts supply the shifted boundary graphs after shrinking the
+exterior widths. The replacement retains the marking off the open band
+and on the protected set, and has the filling germ throughout the closed band.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_expanded_annulus_of_regularLifts {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]
@@ -139,7 +140,7 @@ theorem exists_marked_expanded_annulus_of_regularLifts {X M E Hm : Type*}
     (N : CylinderDiff) {O : Cylinder → Cylinder} {j : Cylinder → M}
     {R₀ R₁ : ℝ} (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
     (hO : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O q.val))
-    (hread : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
+    (heq : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
     (hj : ∀ y ∈ O '' OpenBand (-R₀) (1 + R₁), IsLocalDiffeomorphAt CylinderModel J ∞ j y)
     {S₀ S₁ : Set ℝ} (hS₀ : IsOpen S₀) (hS₁ : IsOpen S₁)
     (hz₀ : (0 : ℝ) ∈ S₀) (hz₁ : (0 : ℝ) ∈ S₁)
@@ -178,11 +179,11 @@ theorem exists_marked_expanded_annulus_of_regularLifts {X M E Hm : Type*}
     N.symm.toHomeomorph.isOpenEmbedding.comp (hO.comp
       (IsOpenEmbedding.inclusion hVW ((isOpen_Ioo.preimage continuous_snd).preimage
         continuous_subtypeVal)))
-  have hread' : EqOn ((H : X → M) ∘ i) (j' ∘ O') V := by
+  have heq' : EqOn ((H : X → M) ∘ i) (j' ∘ O') V := by
     intro q hq
     change H (i q) = j (N (N.symm (O q)))
     rw [N.apply_symm_apply]
-    exact hread (hVW hq)
+    exact heq (hVW hq)
   have hj' : ∀ y ∈ O' '' V, IsLocalDiffeomorphAt CylinderModel J ∞ j' y := by
     rintro _ ⟨q, hq, rfl⟩
     have hmem : N (O' q) ∈ O '' W := by
@@ -205,7 +206,7 @@ theorem exists_marked_expanded_annulus_of_regularLifts {X M E Hm : Type*}
       r₁ ⟨hr₁.1, hr₁.2.trans_le (min_le_right _ _)⟩
   obtain ⟨K, D, r₀, r₁, A, B, hr₀, hr₁, hcenter, hDimage, hOimage, hband, hout, hfix,
       hnear₀, hnear₁, hlocal⟩ :=
-    exists_marked_expanded_graph_annulus_replacement H hi I hu₀ hu₁ hO' hread' hj'
+    exists_marked_expanded_graph_annulus_replacement H hi I hu₀ hu₁ hO' heq' hj'
       hS₀ hS₁ hz₀ hz₁ hL hU hOld₀' hOld₁' hgraphs'
       (hfixed.mono_right (image_mono hVW))
   let F : Cylinder → Cylinder := N ∘ D
@@ -225,10 +226,13 @@ theorem exists_marked_expanded_annulus_of_regularLifts {X M E Hm : Type*}
   intro w
   exact ⟨congrArg N (hcenter w).1, congrArg N (hcenter w).2⟩
 
-/-- Two supplied transverse physical collars with ordered central graphs
-give an expanded marked annulus replacement with their exact exterior
-germs. The normalization supplies the regular lifts, and the shifted graph
-hypotheses follow from those lifts (X, lines 652–656 and 864–883). -/
+/-- Given a marked comparison represented in cylinder coordinates by an open
+embedding and two smooth transverse collars with disjoint ordered degree-one
+central graphs and exact exterior agreement, construct an expanded marked
+annulus replacement. Smooth target coordinates and positive transverse
+derivatives are hypotheses. Normalization supplies regular lifts and their
+shifted graph sections.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_expanded_annulus_from_transverse_collars {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]
@@ -237,7 +241,7 @@ theorem exists_marked_expanded_annulus_from_transverse_collars {X M E Hm : Type*
     {O : Cylinder → Cylinder} {j : Cylinder → M}
     {R₀ R₁ : ℝ} (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
     (hO : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O q.val))
-    (hread : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
+    (heq : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
     (hj : ∀ y ∈ O '' OpenBand (-R₀) (1 + R₁), IsLocalDiffeomorphAt CylinderModel J ∞ j y)
     {C₀ C₁ : Cylinder → Cylinder} (e₀ e₁ : CircleDiff)
     (hC₀ : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ C₀ (w, 0))
@@ -266,7 +270,7 @@ theorem exists_marked_expanded_annulus_from_transverse_collars {X M E Hm : Type*
       ∀ q ∈ ClosedCylinderBand (-r₀) (1 + r₁),
         ((K : X → M) ∘ i) =ᶠ[𝓝 q] j ∘ F ∧
           IsLocalDiffeomorphAt CylinderModel J ∞ ((K : X → M) ∘ i) q := by
-  obtain ⟨N, s₀, s₁, L, U, hs₀, hs₀R, hs₁, hs₁R, hL, hU, hN, hLread, hUread, _⟩ :=
+  obtain ⟨N, s₀, s₁, L, U, hs₀, hs₀R, hs₁, hs₁R, hL, hU, hN, hLeq, hUeq, _⟩ :=
     exists_regularLift_transverseCollarNormalization e₀ e₁ hC₀ hC₁ he₀ he₁ hdeg₀ hdeg₁
       hdis horder hpos₀ hpos₁ hR₀ hR₁
   let V := OpenBand (-s₀) (1 + s₁)
@@ -279,15 +283,15 @@ theorem exists_marked_expanded_annulus_from_transverse_collars {X M E Hm : Type*
   have hOld₀' : EqOn O (N ∘ cylinderDescent L) (OpenBand (-s₀) 0) := by
     intro q hq
     exact (hOld₀ ⟨(neg_lt_neg hs₀R).trans hq.1, hq.2⟩).trans
-      (hLread ⟨hq.1, hq.2.trans hs₀⟩).symm
+      (hLeq ⟨hq.1, hq.2.trans hs₀⟩).symm
   have hOld₁' : EqOn O (N ∘ upperBoundaryDescent U) (OpenBand 1 (1 + s₁)) := by
     intro q hq
     have hu : q.2 - 1 ∈ Ioo (-s₁) s₁ :=
       ⟨by linarith [hq.1], by linarith [hq.2]⟩
-    exact (hOld₁ ⟨hq.1, hq.2.trans (add_lt_add_right hs₁R 1)⟩).trans (hUread q hu).symm
+    exact (hOld₁ ⟨hq.1, hq.2.trans (add_lt_add_right hs₁R 1)⟩).trans (hUeq q hu).symm
   obtain ⟨K, F, r₀, r₁, A, B, hr₀, hr₁, hcenter, hFimage, hOimage, hband, hout, hfix,
       hnear₀, hnear₁, hlocal⟩ :=
-    exists_marked_expanded_annulus_of_regularLifts H hi N hs₀ hs₁ hO' (hread.mono hVW)
+    exists_marked_expanded_annulus_of_regularLifts H hi N hs₀ hs₁ hO' (heq.mono hVW)
       (fun y hy ↦ hj y (image_mono hVW hy)) isOpen_Ioo isOpen_Ioo
       ⟨neg_lt_zero.mpr hs₀, hs₀⟩ ⟨neg_lt_zero.mpr hs₁, hs₁⟩ hL hU hOld₀' hOld₁'
       (hfixed.mono_right (image_mono hVW))

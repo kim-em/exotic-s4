@@ -47,8 +47,9 @@ private theorem graphCollarAngle_smooth {f₀ f₁ : ℝ → ℝ}
 private theorem transition_mem_unit (t : ℝ) : (Real.smoothTransition t : ℝ) ∈ Icc 0 1 :=
   ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
 
-/-- At every real depth fraction the modified angular lift is a bijection
-(X, lines 652–656 and 864–883). -/
+/-- Given smooth unit-equivariant angular lifts with strictly positive
+derivatives, the modified angular lift is a bijection at every depth fraction.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphCollarAngleEquiv {f₀ f₁ : ℝ → ℝ}
     (h₀ : ContDiff ℝ ∞ f₀) (h₁ : ContDiff ℝ ∞ f₁)
     (hd₀ : ∀ x, 0 < deriv f₀ x) (hd₁ : ∀ x, 0 < deriv f₁ x)
@@ -158,14 +159,18 @@ private theorem graphCollarCylinder_bijective :
     obtain ⟨p, hp⟩ := hb.surjective y
     exact ⟨cylinderProjection p, (he p).trans (congrArg cylinderProjection hp)⟩
 
-/-- The globally smooth normalization of the cylinder between two ordered
-periodic depth graphs (X, lines 652–656 and 864–883). -/
+/-- Given two smooth strictly ordered periodic depth graphs and two smooth
+unit-equivariant angular lifts with positive derivatives, define the global
+smooth cylinder normalization between the graphs.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 def graphCollarCylinderDiffeomorph : Cylinder ≃ₘ⟮CylinderModel, CylinderModel⟯ Cylinder :=
   (graphCollarCylinder_local hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp).diffeomorphOfBijective
     (graphCollarCylinder_bijective hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp)
 
-/-- The normalization has the exact prescribed angle lift and physical
-depth at every cylinder point (X, lines 652–656 and 864–883). -/
+/-- Given the smooth ordered periodic graphs and positive unit-equivariant
+angular lifts, the normalization has the exact prescribed angle lift and
+physical depth at every cylinder point.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphCollarCylinderDiffeomorph_projection (p : ℝ × ℝ) :
     graphCollarCylinderDiffeomorph hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp
       (cylinderProjection p) = cylinderProjection (graphCollarLift A B f₀ f₁ p) := by
@@ -174,9 +179,10 @@ theorem graphCollarCylinderDiffeomorph_projection (p : ℝ × ℝ) :
   exact (congrFun (hloc.coe_diffeomorphOfBijective hbij) (cylinderProjection p)).trans
     (graphCollarCylinder_projection hf₀ hf₁ hAp hBp p)
 
-/-- Recover the normalized depth by affine division and then invert the
-corresponding angular slice, at every physical height
-(X, lines 652–656 and 864–883). -/
+/-- Given the smooth ordered periodic graphs and positive unit-equivariant
+angular lifts, recover the normalized depth by affine division and invert
+the corresponding angular slice at every physical height.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphCollarCylinderDiffeomorph_symm_projection (y : ℝ × ℝ) :
     let t := (y.2 - A y.1) / (B y.1 - A y.1)
     (graphCollarCylinderDiffeomorph hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp).symm
@@ -193,9 +199,10 @@ theorem graphCollarCylinderDiffeomorph_symm_projection (y : ℝ × ℝ) :
       (congrArg cylinderProjection hF)
   exact (D.apply_symm_apply _).trans h.symm
 
-/-- At and beyond either boundary the corresponding angular phase is
-constant in normalized depth, with the original affine depth formula
-(X, lines 652–656 and 864–883). -/
+/-- Given the smooth ordered periodic graphs and positive unit-equivariant
+angular lifts, at and beyond either boundary the corresponding angular phase
+is constant in normalized depth, with the original affine depth formula.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphCollarCylinderDiffeomorph_exterior (x t : ℝ) :
     let D := graphCollarCylinderDiffeomorph hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp
     (t ≤ 0 → D (cylinderProjection (x, t)) =
@@ -212,8 +219,10 @@ theorem graphCollarCylinderDiffeomorph_exterior (x t : ℝ) :
     simp [graphCollarLift, graphCollarAngle, graphAnnulusAngle,
       Real.smoothTransition.one_of_one_le h]
 
-/-- The normalized closed cylinder band maps onto exactly the closed region
-between the prescribed graphs (X, lines 652–656 and 864–883). -/
+/-- Given the smooth ordered periodic graphs and positive unit-equivariant
+angular lifts, the normalized closed cylinder band maps onto exactly the
+closed region between the graphs.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem graphCollarCylinderDiffeomorph_image_band :
     graphCollarCylinderDiffeomorph hA hB hAB h₀ h₁ hd₀ hd₁ hf₀ hf₁ hAp hBp ''
       (Prod.snd ⁻¹' Icc (0 : ℝ) 1 : Set Cylinder) =

@@ -48,8 +48,10 @@ private theorem lift_fderiv_add_int {S : Set ℝ} (hS : IsOpen S) {T : Plane →
   exact (by simpa only [ContinuousLinearMap.comp_id] using
     hshift.unique ((hd.hasFDerivAt.add_const k).congr_of_eventuallyEq he))
 
-/-- The angular partial and Jacobian stay positive on a uniform open strip
-about the entire central circle (X, lines 652–656 and 864–883). -/
+/-- Given a smooth unit-equivariant collar lift with positive angular partial
+and Jacobian along the central circle, both remain positive on a uniform
+open strip about that circle.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_uniform_positive_collarLift_strip {S : Set ℝ} (hS : IsOpen S) (h0 : 0 ∈ S)
     {T : Plane → Plane} (hT : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S))
     (hdeck : ∀ x t, t ∈ S → T (x + 1, t) = T (x, t) + (1, 0))
@@ -105,9 +107,10 @@ private theorem lift_angle_hasDerivAt {T : Plane → Plane} {x t : ℝ}
   have h := hT.hasFDerivAt.comp_hasDerivAt x hline
   exact h.fst
 
-/-- Positive transverse derivative relative to the center graph, together
-with positive angular derivative, gives a positive central Jacobian
-(X, lines 652–656 and 864–883). -/
+/-- Given a differentiable collar lift whose center curve lies on a
+differentiable depth graph, positive angular and transverse derivatives
+give a positive central Jacobian.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem collarLift_centerJacobian_pos {T : Plane → Plane} {G : ℝ → ℝ}
     (hT : ∀ x, DifferentiableAt ℝ T (x, 0)) (hG : Differentiable ℝ G)
     (hcenter : ∀ x, (T (x, 0)).2 = G (T (x, 0)).1)
@@ -200,11 +203,11 @@ private theorem exists_lift_horizontalInverse {D : Set ℝ} (hD : IsOpen D)
     rw [hP (angleDepth T p) hp]
     exact congrArg Subtype.val (e.symm_apply_apply ⟨p, hp⟩)
 
-/-- One short open strip has a smooth periodic depth graph at each level.
-The real angular diffeomorphism gives the exact phase parametrization.
-At fixed output angle the depth derivative is the original Jacobian
-divided by the angular partial, and the graphs are strictly ordered by
-signed level (X, lines 652–656 and 864–883). -/
+/-- Given a smooth unit-equivariant collar lift with positive central angular
+partial and Jacobian, one short open strip has exact smooth periodic graphs
+at each signed level. At fixed output angle the depth derivative is the
+Jacobian divided by the angular partial, so the graphs are strictly ordered.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_nearby_transverseCollarLift_graphs {S : Set ℝ} (hS : IsOpen S) (h0 : 0 ∈ S)
     {T : Plane → Plane} (hT : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S))
     (hdeck : ∀ x t, t ∈ S → T (x + 1, t) = T (x, t) + (1, 0))
@@ -280,9 +283,10 @@ private theorem unitAngle_isSurjective : Surjective unitAngle := by
   obtain ⟨p, hp⟩ := cylinderProjection_surjective (w, 0)
   exact ⟨p.1, congrArg Prod.fst hp⟩
 
-/-- A smooth real angular diffeomorphism with unit deck translation descends
-to a degree-one smooth circle diffeomorphism with the exact forward phase
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth real angular diffeomorphism with unit deck translation,
+construct its degree-one smooth circle diffeomorphism with the exact
+forward phase.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_degreeOneCircleDiffeomorph_of_angularLift (E : ℝ ≃ₘ⟮Line, Line⟯ ℝ)
     (hstep : ∀ x, E (x + 1) = E x + 1) :
     ∃ e : CircleDiff, e.toHomeomorph.toContinuousMap.circleDegree = 1 ∧
@@ -340,11 +344,12 @@ theorem exists_degreeOneCircleDiffeomorph_of_angularLift (E : ℝ ≃ₘ⟮Line,
     linarith only [h, hFc]
   exact ⟨e, by exact_mod_cast mul_right_cancel₀ hc hmul, he⟩
 
-/-- For a smooth degree-one collar lift transverse to its central graph,
-one open interval of signed levels admits exact smooth depth graphs in the
-physical cylinder. The angular map at each level is a degree-one
-diffeomorphism, and the graphs are strictly ordered at every output angle
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth unit-equivariant collar lift with positive angular derivative
+and positive transverse derivative relative to a differentiable central
+graph, construct exact smooth depth graphs on one open interval of signed
+levels. Each angular map is a degree-one diffeomorphism, and the graphs are
+strictly ordered at every output angle.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_nearby_transverseCollarLevel_graphs {S : Set ℝ} (hS : IsOpen S) (h0 : 0 ∈ S)
     {T : Plane → Plane} (hT : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S))
     (hdeck : ∀ x t, t ∈ S → T (x + 1, t) = T (x, t) + (1, 0))

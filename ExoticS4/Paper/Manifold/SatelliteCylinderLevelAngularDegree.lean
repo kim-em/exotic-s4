@@ -28,9 +28,10 @@ def cylinderLevelAngularMap {S : Set ℝ} {C : Cylinder → Cylinder}
   ⟨fun w ↦ (C (w, t)).1, hC.fst.comp_continuous
     (continuous_id.prodMk continuous_const) (fun _ ↦ ht)⟩
 
-/-- Following the signed depth from zero to the chosen level gives a
-homotopy of its angular map with the identity
-(X, lines 652–656 and 864–883). -/
+/-- Given a continuous cylinder map fixing the central circle pointwise on a
+convex depth interval containing zero, its angular map at each level is
+homotopic to the identity.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem cylinderLevelAngularMap_homotopic_id {S : Set ℝ} (hS : Convex ℝ S) (h0 : 0 ∈ S)
     {C : Cylinder → Cylinder} (hC : ContinuousOn C (Prod.snd ⁻¹' S))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0)) {t : ℝ} (ht : t ∈ S) :
@@ -52,8 +53,9 @@ theorem cylinderLevelAngularMap_homotopic_id {S : Set ℝ} (hS : Convex ℝ S) (
     change (C (w, 1 * t)).1 = (C (w, t)).1
     rw [one_mul]
 
-/-- Every angular level of a central-fixing continuous cylinder comparison
-has degree one (X, lines 652–656 and 864–883). -/
+/-- Given a continuous cylinder map fixing the central circle pointwise on a
+convex depth interval containing zero, each angular level map has degree one.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem cylinderLevelAngularMap_degree_one {S : Set ℝ} (hS : Convex ℝ S) (h0 : 0 ∈ S)
     {C : Cylinder → Cylinder} (hC : ContinuousOn C (Prod.snd ⁻¹' S))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0)) {t : ℝ} (ht : t ∈ S) :
@@ -61,14 +63,14 @@ theorem cylinderLevelAngularMap_degree_one {S : Set ℝ} (hS : Convex ℝ S) (h0
   (cylinderLevelAngularMap_homotopic_id hS h0 hC hcenter ht).circleDegree_eq.trans
     ContinuousMap.circleDegree_id
 
-/-- A degree-one smooth local circle diffeomorphism has a smooth real
-lift with unit deck translation and strictly positive derivative
-(X, lines 652–656 and 864–883). -/
+/-- Given a degree-one smooth local circle diffeomorphism, construct a smooth
+real lift with unit deck translation and strictly positive derivative.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_positive_angularLift_of_degree_one_localDiffeomorph (f : C(Circle, Circle))
     (hdeg : f.circleDegree = 1) (hf : IsLocalDiffeomorph (𝓡 1) (𝓡 1) ∞ f) :
     ∃ F : ℝ → ℝ, ContDiff ℝ ∞ F ∧ (∀ x, F (x + 1) = F x + 1) ∧
       (∀ x, 0 < deriv F x) ∧ ∀ x, unitAngle (F x) = f (unitAngle x) := by
-  obtain ⟨L, hL, hread⟩ := Circle.exists_lift_continuousMap f
+  obtain ⟨L, hL, heq⟩ := Circle.exists_lift_continuousMap f
   let c : ℝ := 2 * Real.pi
   have hc : 0 < c := by dsimp [c]; positivity
   let F : ℝ → ℝ := fun x ↦ L (c * x) / c
@@ -76,14 +78,14 @@ theorem exists_positive_angularLift_of_degree_one_localDiffeomorph (f : C(Circle
   have hphase (x : ℝ) : unitAngle (F x) = f (unitAngle x) := by
     change Circle.exp (c * (L (c * x) / c)) = f (Circle.exp (c * x))
     rw [mul_comm c, div_mul_cancel₀ _ hc.ne']
-    exact hread (c * x)
+    exact heq (c * x)
   have hcomp : unitAngle ∘ F = f ∘ unitAngle := funext hphase
   have hloc : IsLocalDiffeomorph Line Line ∞ F := fun x ↦
     (hcomp.symm ▸ ((unitAngle_local x).comp (hg := hf (unitAngle x)))).of_comp_left
       (unitAngle_local (F x)) (hF.continuousAt)
   have hs : ContDiff ℝ ∞ F := hloc.contMDiff.contDiff
   have hdeck (x : ℝ) : F (x + 1) = F x + 1 := by
-    have h := Circle.lift_add_two_pi_of_circleDegree_eq_one hdeg hL hread (c * x)
+    have h := Circle.lift_add_two_pi_of_circleDegree_eq_one hdeg hL heq (c * x)
     change L (c * x + c) = L (c * x) + c at h
     change L (c * (x + 1)) / c = L (c * x) / c + 1
     rw [mul_add, mul_one, h, add_div, div_self hc.ne']
@@ -110,9 +112,9 @@ theorem exists_positive_angularLift_of_degree_one_localDiffeomorph (f : C(Circle
       (fun z _ ↦ hn z) ⟨y, mem_univ y, hy'⟩ (mem_univ x)
   exact ⟨F, hs, hdeck, hpos, hphase⟩
 
-/-- A degree-one smooth local circle diffeomorphism is the exact underlying
-map of a degree-one smooth circle diffeomorphism
-(X, lines 652–656 and 864–883). -/
+/-- Given a degree-one smooth local circle diffeomorphism, identify it with the
+exact underlying map of a degree-one smooth circle diffeomorphism.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_circleDiffeomorph_of_degree_one_localDiffeomorph (f : C(Circle, Circle))
     (hdeg : f.circleDegree = 1) (hf : IsLocalDiffeomorph (𝓡 1) (𝓡 1) ∞ f) :
     ∃ e : CircleDiff, e.toHomeomorph.toContinuousMap.circleDegree = 1 ∧ ∀ w, e w = f w := by
@@ -126,9 +128,10 @@ theorem exists_circleDiffeomorph_of_degree_one_localDiffeomorph (f : C(Circle, C
   rw [← hw]
   exact (hexact p.1).trans (hphase p.1)
 
-/-- A smooth local angular inverse at every point of a chosen cylinder
-level supplies the exact degree-one angular diffeomorphism at that level
-(X, lines 652–656 and 864–883). -/
+/-- Given a continuous cylinder map fixing the central circle on a convex depth
+interval containing zero, and smooth local angular inverses at a selected
+level, construct the exact degree-one angular diffeomorphism at that level.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_cylinderLevelAngularDiffeomorph {S : Set ℝ} (hS : Convex ℝ S) (h0 : 0 ∈ S)
     {C : Cylinder → Cylinder} (hC : ContinuousOn C (Prod.snd ⁻¹' S))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0)) {t : ℝ} (ht : t ∈ S)

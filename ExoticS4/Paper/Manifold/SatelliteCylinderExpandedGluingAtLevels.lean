@@ -56,12 +56,15 @@ private theorem affineDepth_image {a k : ℝ} (hk : 0 < k) {S T : Set Cylinder}
     obtain ⟨p, rfl⟩ := (affineCylinderDepth a k hk.ne').surjective q
     exact mem_image_of_mem _ ((h p).mp hq)
 
-/-- The marked expanded annulus replacement works at any two interior
-cylinder levels. The original comparison supplies the two exterior germs
-from its local smooth inverses at the chosen levels. The replacement agrees
-with the original map on both selected circles and off the enlarged open
-band, with smooth local inverses through the two enlarged edges
-(X, lines 652–656 and 864–883). -/
+/-- Given a marked homeomorphism represented in cylinder coordinates by an open
+embedding, smooth exterior target coordinates, and two interior levels with
+smooth local inverses and ordered degree-one angular graph parametrizations,
+construct an expanded annulus replacement. It agrees with the original map
+on both selected circles, off the enlarged open band, and on the protected
+set. The closed-band image is unchanged, and the replacement has smooth local
+inverses through both enlarged boundary circles. The collar embedding and
+angular regularity at the selected levels remain hypotheses.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_expanded_annulus_at_levels {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]
@@ -70,7 +73,7 @@ theorem exists_marked_expanded_annulus_at_levels {X M E Hm : Type*}
     {O : Cylinder → Cylinder} {j : Cylinder → M}
     {l a b u : ℝ} (hla : l < a) (hab : a < b) (hbu : b < u)
     (hO : IsOpenEmbedding (fun q : OpenBand l u ↦ O q.val))
-    (hread : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand l u))
+    (heq : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand l u))
     (hj : ∀ y ∈ O '' OpenBand l u, IsLocalDiffeomorphAt CylinderModel J ∞ j y)
     (e₀ e₁ : CircleDiff)
     (hO₀ : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ O (w, a))
@@ -117,8 +120,8 @@ theorem exists_marked_expanded_annulus_at_levels {X M E Hm : Type*}
   have hi' : IsOpenEmbedding i' := hi.comp D.toHomeomorph.isOpenEmbedding
   have hO' : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O' q.val) :=
     hO.comp S.isOpenEmbedding
-  have hread' : EqOn ((H : X → M) ∘ i') (j ∘ O') (OpenBand (-R₀) (1 + R₁)) :=
-    fun q hq ↦ hread ((hV q).mpr hq)
+  have heq' : EqOn ((H : X → M) ∘ i') (j ∘ O') (OpenBand (-R₀) (1 + R₁)) :=
+    fun q hq ↦ heq ((hV q).mpr hq)
   have hj' : ∀ y ∈ O' '' OpenBand (-R₀) (1 + R₁), IsLocalDiffeomorphAt CylinderModel J ∞ j y := by
     rw [show O' '' OpenBand (-R₀) (1 + R₁) = O '' OpenBand l u by rw [← hVimage, image_image]; rfl]
     exact hj
@@ -150,9 +153,9 @@ theorem exists_marked_expanded_annulus_at_levels {X M E Hm : Type*}
     have he : (⟨(v, a), ⟨hla, hab.trans hbu⟩⟩ : OpenBand l u) =
         ⟨(w, b), ⟨hla.trans hab, hbu⟩⟩ := hO.injective hh
     exact hab.ne (congrArg (fun q : OpenBand l u ↦ q.val.2) he)
-  obtain ⟨K, G, r₀, r₁, N, A, B, hr₀, hr₁, hanchors, hGimage, hOimage, hKG, houtside, hfix,
+  obtain ⟨K, G, r₀, r₁, N, A, B, hr₀, hr₁, hsections, hGimage, hOimage, hKG, houtside, hfix,
       hleft, hright, hlocal⟩ :=
-    exists_marked_expanded_annulus_from_old_exterior_collars H hi' hR₀ hR₁ hO' hread' hj'
+    exists_marked_expanded_annulus_from_old_exterior_collars H hi' hR₀ hR₁ hO' heq' hj'
       e₀ e₁ hC₀ hC₁
       (fun w ↦ by simpa only [O', comp_apply, hD₀] using he₀ w)
       (fun w ↦ by simpa only [C₁, comp_apply, hD₁₀] using he₁ w)
@@ -196,7 +199,7 @@ theorem exists_marked_expanded_annulus_at_levels {X M E Hm : Type*}
     simpa only [comp_assoc, F] using ht
   refine ⟨K, F, a', b', hleft', ha', hb', hright', ?_, ?_, ?_, ?_, hfix, ?_, ?_, ?_⟩
   · intro w
-    have hw := hanchors w
+    have hw := hsections w
     constructor
     · simpa only [hD₀, O', comp_apply] using (hF (w, 0)).trans hw.1
     · simpa only [hD₁, C₁, comp_apply, hD₁₀] using (hF (w, 1)).trans hw.2

@@ -22,13 +22,13 @@ private abbrev Cylinder := Circle × ℝ
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev LiftPlane := ℝ × ℝ
 
-/-- Two regular normalized collar lifts and two strictly ordered periodic
-depth graphs give one relative smooth local diffeomorphism of an extended
-cylinder band. It preserves the given physical formulas on both exterior
-subbands, the prescribed graph loops on both boundary circles, and the
-graph normalization in the middle. It embeds an expanded closed band whose
-endpoint depths lie strictly inside the two exterior agreement subbands
-(X, lines 652–656 and 864–883). -/
+/-- Given two regular normalized collar lifts, two smooth strictly ordered
+periodic depth graphs, and smooth unit-equivariant angular lifts with positive
+derivatives, construct a relative smooth local diffeomorphism of an extended
+cylinder band. It preserves both exterior formulas and marked boundary
+loops, equals the graph normalization in the middle, and embeds an expanded
+closed band whose endpoints lie strictly in the exterior agreement subbands.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_relative_smooth_graph_annulus_filling_embedded
     {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
@@ -102,11 +102,12 @@ theorem exists_relative_smooth_graph_annulus_filling_embedded
       filter_upwards [hl, hu] with q hql hqu
       exact congrArg N (hright q hql.le hqu)
 
-/-- Two regular normalized collar lifts and two strictly ordered periodic
-depth graphs give one relative smooth local diffeomorphism of an extended
-cylinder band. It preserves the given physical formulas on both exterior
-subbands, the prescribed graph loops on both boundary circles, and the
-graph normalization in the middle (X, lines 652–656 and 864–883). -/
+/-- Given two regular normalized collar lifts, two smooth strictly ordered
+periodic depth graphs, and smooth unit-equivariant angular lifts with positive
+derivatives, construct a relative smooth local diffeomorphism of an extended
+cylinder band preserving both exterior formulas, marked boundary loops
+and the middle graph normalization.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_relative_smooth_graph_annulus_filling
     {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)
@@ -137,9 +138,11 @@ theorem exists_relative_smooth_graph_annulus_filling
   exact ⟨F, a₀, a₁, d₀, d₁, ha₀, ha₁, hw₀, hw₁, hdR₀, hdR₁, hs₀, hs₁,
     hloc, hleft, hright, hmiddle, hcenter⟩
 
-/-- A relative filling with the prescribed graph loops maps the closed
-normalized band bijectively onto the physical graph annulus
-(X, lines 652–656 and 864–883). -/
+/-- Given smooth ordered periodic graphs, positive unit-equivariant angular
+lifts and a smooth local diffeomorphism on the closed normalized band with
+the prescribed boundary graph loops, that map is a bijection onto the
+physical graph annulus.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem relative_smooth_graph_annulus_filling_bijOn
     {A B f₀ f₁ : ℝ → ℝ}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hAB : ∀ x, A x < B x)

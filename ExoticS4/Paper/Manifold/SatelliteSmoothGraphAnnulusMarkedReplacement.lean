@@ -34,10 +34,10 @@ private theorem closedBand_compact (a b : ℝ) : IsCompact (ClosedBand a b) := b
   rw [he]
   exact isCompact_univ.prod isCompact_Icc
 
-/-- Replace a marked comparison on a compact cylinder band by a continuous
-injective parametrization of its same image, with the original endpoint
-values. The resulting comparison fixes the marking off the open band
-(X, lines 652–656 and 864–883). -/
+/-- Given a marked homeomorphism, an open cylinder parametrization and a
+continuous injective replacement of the same compact-band image with the
+same endpoint values, construct a new marked comparison fixed off the open band.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_annulus_replacement {X M : Type*} [TopologicalSpace X]
     [TopologicalSpace M] [T2Space M] (H : X ≃ₜ M) {i : Cylinder → X} (hi : IsOpenEmbedding i)
     {a b : ℝ} {g : Cylinder → M}
@@ -103,10 +103,10 @@ theorem exists_marked_annulus_replacement {X M : Type*} [TopologicalSpace X]
   have hqx : i q = x := H.injective hEq
   exact hx ⟨q, hq, hqx⟩
 
-/-- A relative annulus replacement inherits the local diffeomorphism of its
-filling throughout the open band, and at an endpoint whenever the retained
-exterior agrees with the filling as a one-sided germ
-(X, lines 652–656 and 864–883). -/
+/-- Given a relative annulus replacement, a smooth locally invertible filling
+and one-sided exterior agreement near the chosen point, the replacement
+inherits a smooth local inverse there.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem marked_annulus_replacement_local {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace Hm] {J : ModelWithCorners ℝ E Hm} [ChartedSpace Hm M]
@@ -126,13 +126,13 @@ theorem marked_annulus_replacement_local {X M E Hm : Type*}
       exact hb (hi he ▸ Ioo_subset_Icc_self hw)
     exact (hout ho).trans (hz hb)
 
-/-- Replace one closed band of a marked comparison by the smooth filling
-between the prescribed transverse graph collars. The original comparison
-and the filling use a common physical cylinder chart and the same closed
-image. The result retains both endpoint values and every protected point
-off the open source band. Local smoothness at the endpoints requires only
-agreement with the retained comparison on the corresponding exterior
-germ (X, lines 652–656 and 864–883). -/
+/-- Given a marked comparison and transverse graph collars with degree-one
+central angular parametrizations and positive transverse derivatives, a
+common smooth physical cylinder parametrization, the same closed image and
+matching boundary values, replace the closed band by a smooth graph-annulus
+filling. It preserves both endpoints and the protected set. Local smooth
+inverses through the endpoints additionally require exterior germ agreement.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_smooth_graph_annulus_replacement {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]

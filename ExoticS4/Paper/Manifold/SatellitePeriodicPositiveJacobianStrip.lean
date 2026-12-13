@@ -34,11 +34,11 @@ private theorem angular_integer_translate {S : Set ℝ} {T : Plane → Plane}
   have he := congrArg Prod.fst (lift_add_int hdeck (0, t) ht n)
   simpa only [Prod.mk_add_mk, zero_add, add_zero, Prod.fst_add] using he
 
-/-- A smooth lift with positive angular partial and positive Jacobian on a
-closed strip, and unit deck symmetry, is injective on the whole real strip.
-Each pair of points is contained in a finite rectangle on which the old
-output angle can be used as the horizontal coordinate
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth unit-equivariant lift with positive angular partial and
+Jacobian on a closed strip in its open domain, it is injective on the whole
+real strip. Each pair of points lies in a finite rectangle where the output
+angle can be used as horizontal coordinate.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem periodic_lift_injOn_closedStrip {S : Set ℝ} (hS : IsOpen S) {T : Plane → Plane}
     (hT : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S))
     (hdeck : ∀ x t, t ∈ S → T (x + 1, t) = T (x, t) + (1, 0))
@@ -100,10 +100,11 @@ theorem periodic_lift_injOn_closedStrip {S : Set ℝ} (hS : IsOpen S) {T : Plane
   have he' : p' = q' := hE.injective (hPp.symm ▸ hPq.symm ▸ he)
   exact hPp.symm.trans ((congrArg (fun z : R ↦ P z.val) he').trans hPq)
 
-/-- The cylinder descent of a smooth periodic lift with positive angular
-partial and positive Jacobian embeds the closed cylinder band, including
-both endpoint circles, and restricts to an open embedding of the interior
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth unit-equivariant lift with positive angular partial and
+Jacobian on a closed strip in its open domain, its cylinder descent embeds
+the closed band, including both boundary circles, and openly embeds
+the interior.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem periodic_cylinderDescent_embedding {S : Set ℝ} (hS : IsOpen S)
     {T : Plane → Plane} (hT : ContDiffOn ℝ ∞ T (Prod.snd ⁻¹' S))
     (hdeck : ∀ x t, t ∈ S → T (x + 1, t) = T (x, t) + (1, 0))

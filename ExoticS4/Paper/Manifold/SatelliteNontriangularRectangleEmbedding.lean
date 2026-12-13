@@ -93,10 +93,10 @@ private theorem inverse_height_deriv {T P : Plane → Plane} {y t : ℝ}
     linear_combination (A (1, 0)).1 * h2 - (A (1, 0)).2 * h1
   exact hm ▸ hd.snd
 
-/-- An angle-depth map with constant angular endpoints, positive angular
-partial derivative, and positive Jacobian embeds the closed rectangle and
-restricts to an open embedding of its interior
-(X, lines 652–656 and 864–883). -/
+/-- Given a smooth angle-depth map near a closed rectangle, constant angular
+endpoints, positive angular partial derivative and positive Jacobian, the
+map embeds the closed rectangle and openly embeds its interior.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem rectangle_embedding_of_pos_jacobian {T : Plane → Plane} {S : Set Plane} (hS : IsOpen S)
     (hT : ContDiffOn ℝ ∞ T S) {a b c d A B : ℝ} (hab : a < b) (hcd : c < d)
     (hR : Icc a b ×ˢ Icc c d ⊆ S)

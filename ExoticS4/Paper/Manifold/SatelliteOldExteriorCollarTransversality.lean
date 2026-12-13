@@ -102,8 +102,10 @@ private theorem centralFixingCylinder_depth_deriv_ne_zero {K : Cylinder → Cyli
   have hEq : ((0, 1) : Plane) = (v, 0) := hD (hy.trans hDv.symm)
   exact one_ne_zero (congrArg Prod.snd hEq)
 
-/-- The derivative normal to the central depth graph is nonzero for a
-locally invertible smooth collar (X, lines 652–656 and 864–883). -/
+/-- Given a smooth locally invertible cylinder collar whose central angular
+parametrization is a circle diffeomorphism, its derivative normal to the
+central depth graph is nonzero.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem collarRelativeDepth_deriv_ne_zero {C : Cylinder → Cylinder} (e : CircleDiff)
     (hC : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ C (w, 0))
     (he : ∀ w : Circle, (C (w, 0)).1 = e w) (w : Circle) :
@@ -163,9 +165,11 @@ private theorem ordered_centerDepths {C₀ C₁ : Cylinder → Cylinder} {e₀ e
     (fun z _ ↦ hn z) ⟨w, mem_univ w, sub_pos.mpr hw⟩ (mem_univ v)
   exact sub_pos.mp hv
 
-/-- Exact one-sided formulas of an old open cylinder embedding determine
-its center curves and force the positive normal derivatives of both
-smooth exterior collars (X, lines 652–656 and 864–883). -/
+/-- Given an open cylinder embedding with exact one-sided agreement with two
+smooth exterior collars, disjoint central graphs and an ordering at one
+angle, the embedding determines both central curves and forces positive
+normal derivatives for the collars.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem oldCylinder_exteriorCollars_transverse {O C₀ C₁ : Cylinder → Cylinder}
     {R₀ R₁ : ℝ} (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
     (hO : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O q.val))
@@ -309,10 +313,12 @@ theorem oldCylinder_exteriorCollars_transverse {O C₀ C₁ : Cylinder → Cylin
     exact lt_of_le_of_ne (nonneg_deriv_of_right_nonneg (hd₁ w) (hzero₁ w)
       ((hsign₁ w).mono fun _ ht ↦ ht.le)) (collarRelativeDepth_deriv_ne_zero e₁ hC₁ he₁ w).symm
 
-/-- The expanded annulus replacement needs only the supplied smooth
-exterior collars, their ordered central curves, and the old comparison's
-exact exterior formulas. The old embedding determines the positive
-directed normal derivatives (X, lines 652–656 and 864–883). -/
+/-- Given a marked comparison represented in cylinder coordinates by an open
+embedding, smooth target coordinates, smooth exterior collars with disjoint
+ordered degree-one central graphs, and exact exterior agreement, construct
+an expanded annulus replacement. The old embedding supplies the positive
+directed normal derivatives.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_marked_expanded_annulus_from_old_exterior_collars {X M E Hm : Type*}
     [TopologicalSpace X] [TopologicalSpace M] [T2Space M]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace Hm]
@@ -321,7 +327,7 @@ theorem exists_marked_expanded_annulus_from_old_exterior_collars {X M E Hm : Typ
     {O : Cylinder → Cylinder} {j : Cylinder → M}
     {R₀ R₁ : ℝ} (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
     (hO : IsOpenEmbedding (fun q : OpenBand (-R₀) (1 + R₁) ↦ O q.val))
-    (hread : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
+    (heq : EqOn ((H : X → M) ∘ i) (j ∘ O) (OpenBand (-R₀) (1 + R₁)))
     (hj : ∀ y ∈ O '' OpenBand (-R₀) (1 + R₁), IsLocalDiffeomorphAt CylinderModel J ∞ j y)
     {C₀ C₁ : Cylinder → Cylinder} (e₀ e₁ : CircleDiff)
     (hC₀ : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ C₀ (w, 0))
@@ -351,7 +357,7 @@ theorem exists_marked_expanded_annulus_from_old_exterior_collars {X M E Hm : Typ
   obtain ⟨_, _, _, _, _, hpos₀, hpos₁⟩ :=
     oldCylinder_exteriorCollars_transverse hR₀ hR₁ hO e₀ e₁ hC₀ hC₁ he₀ he₁
       hdis horder hOld₀ hOld₁
-  exact exists_marked_expanded_annulus_from_transverse_collars H hi hR₀ hR₁ hO hread hj
+  exact exists_marked_expanded_annulus_from_transverse_collars H hi hR₀ hR₁ hO heq hj
     e₀ e₁ hC₀ hC₁ he₀ he₁ hdeg₀ hdeg₁ hdis horder hpos₀ hpos₁ hOld₀ hOld₁ hfixed
 
 end ExoticS4.KnotBar.SignedDepth

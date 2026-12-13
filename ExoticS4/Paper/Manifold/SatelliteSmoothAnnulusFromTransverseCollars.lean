@@ -53,12 +53,12 @@ private theorem transverseCenterDepth_smooth {C : Cylinder → Cylinder} (e : Ci
 
 private theorem degreeOneLift_centerDepth {C : Cylinder → Cylinder} {e : CircleDiff}
     (he : ∀ w : Circle, (C (w, 0)).1 = e w) {f g : ℝ → ℝ}
-    (hread : ∀ x, cylinderProjection (f x, g x) = C (unitAngle x, 0))
+    (heq : ∀ x, cylinderProjection (f x, g x) = C (unitAngle x, 0))
     (x : ℝ) : transverseCenterDepth C e (unitAngle (f x)) = g x := by
-  have hx := congrArg Prod.fst (hread x)
+  have hx := congrArg Prod.fst (heq x)
   change unitAngle (f x) = (C (unitAngle x, 0)).1 at hx
   rw [hx, he, transverseCenterDepth, e.symm_apply_apply]
-  exact (congrArg Prod.snd (hread x)).symm
+  exact (congrArg Prod.snd (heq x)).symm
 
 private theorem unitAngle_surjective : Surjective unitAngle := by
   intro w
@@ -85,14 +85,14 @@ private theorem exists_ordered_center_graph_lifts {C₀ C₁ : Cylinder → Cyli
       (∀ x, B x = transverseCenterDepth C₁ e₁ (unitAngle x)) ∧
       (∀ x, cylinderProjection (f₀ x, A (f₀ x)) = C₀ (unitAngle x, 0)) ∧
       (∀ x, cylinderProjection (f₁ x, B (f₁ x)) = C₁ (unitAngle x, 0)) := by
-  obtain ⟨f₀, g₀, hf₀, hg₀, hdeck₀, hdf₀, hpg₀, hread₀⟩ :=
+  obtain ⟨f₀, g₀, hf₀, hg₀, hdeck₀, hdf₀, hpg₀, heq₀⟩ :=
     exists_smooth_transverse_collar_lift e₀ hdeg₀ (centerHeight_smooth hC₀)
-  obtain ⟨f₁, g₁, hf₁, hg₁, hdeck₁, hdf₁, hpg₁, hread₁⟩ :=
+  obtain ⟨f₁, g₁, hf₁, hg₁, hdeck₁, hdf₁, hpg₁, heq₁⟩ :=
     exists_smooth_transverse_collar_lift e₁ hdeg₁ (centerHeight_smooth hC₁)
   have hc₀ (x : ℝ) : cylinderProjection (f₀ x, g₀ x) = C₀ (unitAngle x, 0) :=
-    (hread₀ x).trans (Prod.ext (he₀ _).symm rfl)
+    (heq₀ x).trans (Prod.ext (he₀ _).symm rfl)
   have hc₁ (x : ℝ) : cylinderProjection (f₁ x, g₁ x) = C₁ (unitAngle x, 0) :=
-    (hread₁ x).trans (Prod.ext (he₁ _).symm rfl)
+    (heq₁ x).trans (Prod.ext (he₁ _).symm rfl)
   have hdis' : Disjoint (range (fun x ↦ cylinderProjection (f₀ x, g₀ x)))
       (range (fun x ↦ cylinderProjection (f₁ x, g₁ x))) := by
     refine hdis.mono ?_ ?_
@@ -157,9 +157,11 @@ private theorem quotient_transverse_deriv_pos
   rw [hd.deriv, hzero, zero_mul, sub_zero]
   exact div_pos (mul_pos hpos hg) (pow_pos hg _)
 
-/-- Normalize two ordered transverse collar centers to depths zero and one,
-and obtain exact regular lifts of both physical collars on short strips
-(X, lines 652–656 and 864–883). -/
+/-- Given two smooth local cylinder collars with disjoint ordered degree-one
+central angular graphs and positive transverse derivatives, normalize the
+centers to depths zero and one and construct exact regular lifts on
+short strips.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_regularLift_transverseCollarNormalization
     {C₀ C₁ : Cylinder → Cylinder} (e₀ e₁ : CircleDiff)
     (hC₀ : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ C₀ (w, 0))
@@ -251,20 +253,20 @@ theorem exists_regularLift_transverseCollarNormalization
     rw [funext he]
     apply quotient_transverse_deriv_pos w (hC₁ w) hP hQ hQ hPQ _ (hpos₁ w)
     simp [collarRelativeDepth, transverseCenterDepth, he₁ w]
-  obtain ⟨r₀, hr₀, hr₀R, hL, hLread⟩ :=
+  obtain ⟨r₀, hr₀, hr₀R, hL, hLeq⟩ :=
     exists_regularLift_of_centralCylinderCollar hK₀ hK₀center hKd₀ hR₀
-  obtain ⟨r₁, hr₁, hr₁R, hU, hUread⟩ :=
+  obtain ⟨r₁, hr₁, hr₁R, hU, hUeq⟩ :=
     exists_regularLift_of_centralCylinderCollar hK₁ hK₁center hKd₁ hR₁
   refine ⟨N, r₀, r₁, _, _, hr₀, hr₀R, hr₁, hr₁R, hL, hU, ?_, ?_, ?_, ?_⟩
   · intro w
     obtain ⟨x, rfl⟩ := unitAngle_surjective w
     exact ⟨heN₀ x, heN₁ x⟩
   · intro q hq
-    exact (congrArg N (hLread hq)).trans (N.apply_symm_apply _)
+    exact (congrArg N (hLeq hq)).trans (N.apply_symm_apply _)
   · intro q hq
     let p : Cylinder := (q.1, q.2 - 1)
     change N (translateDepthOne (cylinderDescent (centralCylinderCollarLift K₁) p)) = C₁ p
-    rw [hUread hq]
+    rw [hUeq hq]
     change N (translateDepthOne (translateDepthOne.symm (N.symm (C₁ p)))) = C₁ p
     rw [translateDepthOne.apply_symm_apply, N.apply_symm_apply]
   · have himage := graphCollarCylinderDiffeomorph_image_band hA hB hAB hf₀ hf₁ hdf₀ hdf₁
@@ -285,12 +287,12 @@ theorem exists_regularLift_transverseCollarNormalization
       rw [hAP, hBQ]
       exact hq
 
-/-- Two smooth local cylinder collars with degree-one central angular
-parametrizations, disjoint ordered center curves, and positive transverse
-derivatives admit a relative smooth filling. It agrees exactly with the
-original collars on both exterior subbands, fixes the prescribed center
-parametrizations, and maps the closed band bijectively onto the physical
-graph annulus (X, lines 652–656 and 864–883). -/
+/-- Given two smooth local cylinder collars with degree-one central angular
+parametrizations, disjoint ordered center curves and positive transverse
+derivatives, construct a relative smooth filling. It agrees exactly with
+both exterior formulas, fixes the prescribed center parametrizations and
+maps the closed band bijectively onto the physical graph annulus.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_smooth_annulus_from_transverse_collars
     {C₀ C₁ : Cylinder → Cylinder} (e₀ e₁ : CircleDiff)
     (hC₀ : ∀ w : Circle, IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ C₀ (w, 0))
@@ -315,7 +317,7 @@ theorem exists_smooth_annulus_from_transverse_collars
       (∀ w : Circle, F (w, 0) = C₀ (w, 0) ∧ F (w, 1) = C₁ (w, 0)) ∧
       BijOn F (Prod.snd ⁻¹' Icc (0 : ℝ) 1)
         {q | q.2 ∈ Icc (transverseCenterDepth C₀ e₀ q.1) (transverseCenterDepth C₁ e₁ q.1)} := by
-  obtain ⟨N, r₀, r₁, L, U, hr₀, _, hr₁, _, hL, hU, hN, hLread, hUread, hImage⟩ :=
+  obtain ⟨N, r₀, r₁, L, U, hr₀, _, hr₁, _, hL, hU, hN, hLeq, hUeq, hImage⟩ :=
     exists_regularLift_transverseCollarNormalization e₀ e₁ hC₀ hC₁ he₀ he₁ hdeg₀ hdeg₁
       hdis horder hpos₀ hpos₁ hR₀ hR₁
   obtain ⟨D, a₀, a₁, d₀, d₁, ha₀, ha₁, hd₀, hd₁, hdR₀, hdR₁, hs₀, hs₁, hloc,
@@ -327,10 +329,10 @@ theorem exists_smooth_annulus_from_transverse_collars
     fun q hq ↦ (hloc q hq).comp (hg := N.isLocalDiffeomorph (D q)), ?_, ?_, ?_, ?_, ?_⟩
   · intro q hlo hhi
     have hq : q.2 ∈ Ioo (-r₀) r₀ := hs₀ ⟨hlo, by linarith⟩
-    exact (congrArg N (hleft q hlo hhi)).trans (hLread hq)
+    exact (congrArg N (hleft q hlo hhi)).trans (hLeq hq)
   · intro q hlo hhi
     have hq : q.2 - 1 ∈ Ioo (-r₁) r₁ := hs₁ ⟨by linarith, by linarith⟩
-    exact (congrArg N (hright q hlo hhi)).trans (hUread q hq)
+    exact (congrArg N (hright q hlo hhi)).trans (hUeq q hq)
   · intro q hlo hhi
     exact congrArg N (hmid q hlo hhi)
   · intro w

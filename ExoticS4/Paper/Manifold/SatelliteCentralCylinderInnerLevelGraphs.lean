@@ -32,10 +32,10 @@ open private derivative_along_collar from
   ExoticS4.Paper.Manifold.SatelliteSmoothAnnulusFromTransverseCollars
 open private dx_center from ExoticS4.Paper.Manifold.SatelliteNontriangularLiftSmoothing
 
-/-- An open cylinder embedding that fixes its central circle maps the
-two open sides into opposite depth half-cylinders
-(X, lines 652–656 and 864–883). -/
-theorem centralCylinder_banks_have_opposite_depths {C : Cylinder → Cylinder} {R : ℝ}
+/-- Given an open cylinder embedding fixing its central circle pointwise, its
+two open sides map into opposite depth half-cylinders.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
+theorem centralCylinder_sides_have_opposite_depths {C : Cylinder → Cylinder} {R : ℝ}
     (hR : 0 < R) (hC : IsOpenEmbedding (fun q : OpenBand (-R) R ↦ C q.val))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0)) :
     ((∀ q ∈ OpenBand (-R) 0, (C q).2 < 0) ∧ (∀ q ∈ OpenBand 0 R, 0 < (C q).2)) ∨
@@ -108,9 +108,10 @@ private def depthOrientationDiffeomorph (σ : ℝ) (hσ : σ * σ = 1) : Cylinde
   contMDiff_toFun := contMDiff_fst.prodMk (contMDiff_const.mul contMDiff_snd)
   contMDiff_invFun := contMDiff_fst.prodMk (contMDiff_const.mul contMDiff_snd)
 
-/-- A single choice of target depth orientation makes the central depth
-derivative strictly positive at every angle of a central-fixing smooth germ
-(X, lines 652–656 and 864–883). -/
+/-- Given an open cylinder embedding fixing its central circle pointwise and
+having smooth local inverses there, one target depth orientation makes the
+central depth derivative strictly positive at every angle.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem centralCylinder_exists_positive_depth_orientation {C : Cylinder → Cylinder} {R : ℝ}
     (hR : 0 < R) (hC : IsOpenEmbedding (fun q : OpenBand (-R) R ↦ C q.val))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0))
@@ -119,7 +120,7 @@ theorem centralCylinder_exists_positive_depth_orientation {C : Cylinder → Cyli
       ∀ w : Circle, 0 < deriv (fun t : ℝ ↦ σ * (C (w, t)).2) 0 := by
   have horient : ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
       ∀ q ∈ OpenBand 0 R, 0 < σ * (C q).2 := by
-    rcases centralCylinder_banks_have_opposite_depths hR hC hcenter with h | h
+    rcases centralCylinder_sides_have_opposite_depths hR hC hcenter with h | h
     · exact ⟨1, Or.inl rfl, fun q hq ↦ by simpa only [one_mul] using h.2 q hq⟩
     · exact ⟨-1, Or.inr rfl, fun q hq ↦ by simpa only [neg_one_mul] using neg_pos.mpr (h.2 q hq)⟩
   obtain ⟨σ, hσ, hsign⟩ := horient
@@ -142,11 +143,12 @@ theorem centralCylinder_exists_positive_depth_orientation {C : Cylinder → Cyli
     nonneg_deriv_of_right_nonneg hd (congrArg Prod.snd (hKcenter w)) hn
   exact lt_of_le_of_ne hnonneg (centralFixingCylinder_depth_deriv_ne_zero hKsmooth hKcenter w).symm
 
-/-- After a single choice of target depth sign, the nearby levels of a
-central-fixing open cylinder embedding are exact jointly smooth depth
-graphs. Their angular parametrizations are degree-one diffeomorphisms
-and the oriented graphs are strictly ordered at fixed output angle
-(X, lines 652–656 and 864–883). -/
+/-- Given an open cylinder embedding fixing its central circle pointwise and
+having smooth local inverses there, choose a target depth sign and construct
+exact jointly smooth nearby depth graphs. Their angular parametrizations are
+degree-one diffeomorphisms, and the oriented graphs are strictly ordered at
+fixed output angle.
+(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_centralCylinder_innerLevel_graphs {C : Cylinder → Cylinder} {R : ℝ}
     (hR : 0 < R) (hC : IsOpenEmbedding (fun q : OpenBand (-R) R ↦ C q.val))
     (hcenter : ∀ w : Circle, C (w, 0) = (w, 0))
@@ -166,7 +168,7 @@ theorem exists_centralCylinder_innerLevel_graphs {C : Cylinder → Cylinder} {R 
     exact Prod.ext rfl (mul_zero σ)
   have hKsmooth (w : Circle) : IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ K (w, 0) :=
     (hsmooth w).comp (hg := N.isLocalDiffeomorph (C (w, 0)))
-  obtain ⟨s, hs, hsR, hL, hread⟩ :=
+  obtain ⟨s, hs, hsR, hL, heq⟩ :=
     exists_regularLift_of_centralCylinderCollar hKsmooth hKcenter hnormal hR
   let L := centralCylinderCollarLift K
   have hz : (0 : ℝ) ∈ Ioo (-s) s := ⟨neg_lt_zero.mpr hs, hs⟩
@@ -197,12 +199,12 @@ theorem exists_centralCylinder_innerLevel_graphs {C : Cylinder → Cylinder} {R 
   · intro w
     obtain ⟨e, _, he⟩ := hgraph 0 hzero
     obtain ⟨v, rfl⟩ := e.surjective w
-    exact congrArg Prod.snd ((he v).symm.trans ((hread hz).trans (hKcenter v)))
+    exact congrArg Prod.snd ((he v).symm.trans ((heq hz).trans (hKcenter v)))
   · intro t ht
     obtain ⟨e, hdeg, he⟩ := hgraph t (hru ht)
     refine ⟨e, hdeg, fun w ↦ ?_⟩
     have hEq : N (C (w, t)) = (e w, A (e w, t)) :=
-      (hread (hsub (hru ht))).symm.trans (he w)
+      (heq (hsub (hru ht))).symm.trans (he w)
     have h := (congrArg N.symm hEq)
     rw [N.symm_apply_apply] at h
     exact h
