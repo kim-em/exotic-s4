@@ -46,6 +46,14 @@ category. A mere homeomorphism of the whole bar or equality of genera does
 not identify the constituent cap modules or their boundary parametrizations.
 No new unconsumed structure fields are proposed here.
 
+The supplied-splitting assembly in
+[#2149](https://github.com/kim-em/exotic-s4/pull/2149),
+`ReducedDetectionPin.nonempty_of_initialSplittings_and_planarPants`,
+accepts complete bar splittings without an exterior-first condition.
+Its unmarked specialization `nonempty_of_planarPants` still calls #2045's
+constructor. This is a conditional C7 marking construction; it neither
+constructs nor consumes the geometric interchange in Section 6.4.
+
 ## What the two knot bars actually are
 
 Both `satelliteMarkedBarSpaceZero.space` and
@@ -82,6 +90,34 @@ is made. No file of the six drafts is made unused by this audit; all are
 retained. The exact inherited file list and construction outcome will be
 recorded in the PR body.
 
+## Construction outcome
+
+No complete bar-splitting constructor was obtained. The construction stops
+at the global comparison of the actual compact cut complement with the
+knot exterior. The existing `attachmentHomeomorph` does not perform that
+comparison, and the selected negative products do not identify the actual
+feet with their boundary disks. In particular, their topological product
+parametrizations do not by themselves construct the required smooth
+junction with the retained splitting surface.
+
+Consequently this PR proves no new Lean theorem. The full genus-`h+1`
+splitting with complete systems of `h+1` and `h-1` disks, the geometric
+Section 6.4 interchange and replacement of #2045's consumer remain open.
+Neither an abstract comparison nor generic whole-bar existence is added
+as a substitute hypothesis. The audit does not establish impossibility
+of either construction; it identifies the exact missing proofs.
+
+All Lean modules contributed or updated by the six drafts are retained:
+
+| PR | Lean files under `ExoticS4/` |
+| --- | --- |
+| #2130 | `External/DiffTopKnotBar.lean`, `Paper/Manifold/RelativeHeegaard.lean`, `Paper/Manifold/KnotExteriorInitialSplitting.lean`, `Paper/Manifold/BarBoundaryHandleDisjointFeet.lean` |
+| #2133 | `Paper/Manifold/KnotExteriorInitialSplitting.lean`, `Paper/Manifold/RelativeHeegaardCollar.lean`, `Paper/Manifold/SatelliteBoundaryHandleFeet.lean` |
+| #2138 | `Paper/Manifold/SatelliteBoundaryHandleCut.lean`, `Paper/Manifold/SatelliteBoundaryHandleAttachment.lean` |
+| #2140 | `Paper/Manifold/SatelliteBoundaryHandleSmooth.lean`, `Paper/Manifold/SatelliteBoundaryHandleCorners.lean`, `Paper/Manifold/SatelliteBoundaryHandleRounding.lean` |
+| #2145 | `Paper/Manifold/RelativeHeegaardProduct.lean`, `Paper/Manifold/SatelliteBoundaryHandleTube.lean` |
+| #2148 | `Paper/Manifold/RelativeHeegaardDisks.lean`, `Paper/Manifold/RelativeHeegaardAttachmentDisks.lean` |
+
 ## Constraints and validation
 
 Only the surface embedding and co-core neighborhoods require smoothness;
@@ -91,6 +127,11 @@ are outside the task, as is p106's planar pants construction.
 
 Baseline full local `lake build` (35,739 jobs) and `lake lint` passed after
 regenerating `ExoticS4/CILint.lean` immediately before each command.
+Final full local `nice -n 10 lake build` (35,739 jobs) and
+`nice -n 10 lake lint` also passed, regenerating the lint imports immediately
+before each. `git diff --check`, local note links, unique paper-issue IDs,
+and byte comparisons of the protected files passed. The audit filename
+was checked against main and the fetched open C7 references before creation.
 No new admission, cited statement or mathematical assumption is introduced.
 No false assertion of X is established at 1445–1451, 3421–3425 or
 3532–3541. The missing comparisons above are formalization obligations.
