@@ -1,12 +1,12 @@
 module
 
-public import ExoticS4.Paper.Manifold.BarHeegaard
+public import ExoticS4.Paper.Manifold.BarRelativeStabilization
 
 /-! # Standard relative Heegaard existence for a genus-two collared end
 
-This module contains only standard three-manifold topology used at
-X l.1445–1461 and 1477–1480. It does not prescribe a genus, any pants,
-any based group words or any framed surgery curves.
+This module contains standard relative Heegaard existence and smooth relative
+stabilization used at X l.1445–1461, 1477–1480 and 1502–1522. It prescribes
+no pants or satellite words and only preserves already supplied ribbons.
 -/
 
 @[expose] public section
@@ -42,6 +42,34 @@ There is no upper genus bound and no prescribed pants or surgery placement.
 Status: standard, to be discharged. -/
 theorem exists_barHeegaardSplitting (H : CollaredGenusTwoEnd) :
     ∃ g : ℕ, 2 ≤ g ∧ Nonempty (BarHeegaardSplitting H g) := by
+  sorry
+
+/-- Smooth relative stabilization preserving a given positive free basis in the
+ambient fundamental group and already placed framed ribbons.
+
+Source: M. Scharlemann, *Heegaard splittings of compact 3-manifolds*,
+arXiv:math/0007144 (2000), §3.1, p.8 and Lemma 3.1, pp.8–9:
+<https://arxiv.org/pdf/math/0007144#page=8>.
+The handle description is §2.3, pp.4–5; its smooth Morse description is
+§2.4, pp.6–7. This is their smooth relative specialization, not a numbered
+theorem containing all the clauses verbatim.
+
+Insert cancelling one/two-handle pairs in small interior balls away from
+the basepoint and the finite closed ribbons. The local cancellation disks
+meet transversely once. Co-cores extend complete systems on both sides.
+The old loops remain; each new core loop bounds in the ambient ball.
+Attaching only two/three-handles to the positive side makes its inclusion
+surjective on fundamental groups. Equality of the parametrized ribbons
+near their cores retains their surface framings. Iterate this local
+operation `n` times. No surgery ribbon is placed by this statement.
+
+Used at X l.976–978, 1445–1455, 1502–1504 and 1513–1522.
+Status: standard, to be discharged. -/
+theorem exists_barRelativeStabilization {H : CollaredGenusTwoEnd} {g r : ℕ}
+    (S : BarHeegaardSplitting H g) (v : H.carrier) (hv : v ∈ S.positive)
+    (basis : FreeGroup (Fin g) ≃* PathGroup S.positive ⟨v, hv⟩)
+    (R : BarSurfaceRibbons S.surface r) (n : ℕ) :
+    Nonempty (BarRelativeStabilization S v hv basis R n) := by
   sorry
 
 end ExoticS4.External.DiffTop
