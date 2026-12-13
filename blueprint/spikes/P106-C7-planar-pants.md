@@ -82,14 +82,20 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-This is the **file-selective dependency set for the current conditional
-assembly and this partial wall result**, relative to main at
+Updated by [P108](P108-C7-planar-cuffs.md), draft
+[#2156](https://github.com/kim-em/exotic-s4/pull/2156). This is the
+**file-selective dependency set for the current conditional assembly,
+partial wall result and two-wall peripheral obstruction**, relative to main at
 `7d3b8c402e998f73b7de3fb04857212bcb22f305`. It is not a proposed completed C7 landing. A recursive
-import audit from `DetectionPlanarPants` and `PlanarHandlebodyWallLevelWords`
-finds 38 files absent from main or changed since main; all other imported
-project files are already on that main revision. The table contains exactly
-these 38 files. Each PR gives the latest mathematical code provenance of its
-listed files; use the versions in this stacked tip. This is an import audit,
+import audit from `DetectionPlanarPants` and
+`PlanarHandlebodyWallPairOrientations` gives 39 required file versions
+beyond main. The table contains exactly these 39 files: the original P106
+38-file set plus P108's proved orientation obstruction. An inherited older
+`ExoticS4/Lib/Gl2/Blanchet/WebBoundary.lean` is an additional raw byte
+difference: it lacks main's added `BicoloredWeb.reverse` abbreviation. That
+older version is not needed and must not overwrite main; retain main's
+version. All other recursively imported project files are identical to main.
+Each PR gives the latest mathematical code provenance of its listed files; use the versions in this stacked tip. This is an import audit,
 not a separate build of a reduced cherry-pick branch.
 
 | Source draft PR | Files needed beyond that main revision |
@@ -109,6 +115,7 @@ not a separate build of a reduced cherry-pick branch.
 | [#2134](https://github.com/kim-em/exotic-s4/pull/2134) | [DiffTopKnotBar.lean](../../ExoticS4/External/DiffTopKnotBar.lean), [BarHeegaard.lean](../../ExoticS4/Paper/Manifold/BarHeegaard.lean), [BarPositiveIdentification.lean](../../ExoticS4/Paper/Manifold/BarPositiveIdentification.lean), [KnotBarPositiveIdentification.lean](../../ExoticS4/Paper/Manifold/KnotBarPositiveIdentification.lean), [KnotBarModelPantsRealization.lean](../../ExoticS4/Paper/Manifold/KnotBarModelPantsRealization.lean), [PlanarPositivePantsTransport.lean](../../ExoticS4/Paper/Manifold/PlanarPositivePantsTransport.lean), [SurfacePantsComplement.lean](../../ExoticS4/Paper/Manifold/SurfacePantsComplement.lean), [SurfacePantsTransport.lean](../../ExoticS4/Paper/Manifold/SurfacePantsTransport.lean) |
 | [#2149](https://github.com/kim-em/exotic-s4/pull/2149) | [DetectionPlanarPants.lean](../../ExoticS4/Paper/DetectionPlanarPants.lean), [KnotBarStabilizedModelPants.lean](../../ExoticS4/Paper/Manifold/KnotBarStabilizedModelPants.lean) |
 | [#2152](https://github.com/kim-em/exotic-s4/pull/2152) | [PlanarHandlebodyWallLevelWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallLevelWords.lean) |
+| [#2156](https://github.com/kim-em/exotic-s4/pull/2156) | [PlanarHandlebodyWallPairOrientations.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallPairOrientations.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -130,8 +137,8 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of both current roots. They remain in the repository. All filenames below
-are under `ExoticS4/Paper/Manifold/`:
+of the current roots, including P108's new module. They remain in the
+repository. All filenames below are under `ExoticS4/Paper/Manifold/`:
 
 ```text
 KnotBarClosedFaceDisks
@@ -180,9 +187,16 @@ immediately before the full local `nice -n 10 lake build` (35,479 jobs), which
 passed without warnings, and again immediately before the full local
 `nice -n 10 lake lint`, which passed for `ExoticS4.CILint`. The new module is
 included. Baseline full build and lint also passed. Protected-file comparisons,
-local note links, unique paper-issue IDs, the exact 38-file import audit,
+local note links, unique paper-issue IDs, the original 38-file import audit,
 absence of all 24 bypassed modules and `git diff --check` passed. The new Lean
 module has 119 lines. Its filename was checked against main and 49 fetched C7
 branches before creation. Shared packages only, one Lake process at a time,
 within disk, available-memory and load limits. No dependency or upstream
 Lean/Lake changes. This worktree’s own build output is removed after pushing.
+
+P108 additionally verified the updated 39-file table and the unrelated
+WebBoundary divergence described above. After its final Lean edit, CILint
+was regenerated immediately before each full local `nice -n 10 lake build`
+(35,481 jobs) and `nice -n 10 lake lint`; both passed. All four new
+orientation-obstruction declarations have no `sorryAx` dependency. See
+[P108](P108-C7-planar-cuffs.md) for the exact remaining construction.
