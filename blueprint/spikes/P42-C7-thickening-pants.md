@@ -95,7 +95,7 @@ planar-graph construction at X 1489–1496, its use at 1512–1522, and the actu
 ribbon placements at 976–978 and 1445–1455. The extra geometry has not been
 reclassified as an unavoidable standard fact. PI-042 is unchanged.
 
-There are no new admissions, hypotheses or structure fields. Main.lean,
+There are no new admissions, geometric obligations or structure fields. Main.lean,
 PLAN.md, the realization interface and dependency files are unchanged.
 The stack's inherited Heegaard/stabilization and Detection admissions remain.
 Final full local `nice -n 10 lake build` passed (35,115 jobs) without new
@@ -104,7 +104,7 @@ regenerated immediately before each command and includes both new modules.
 All 18 kernel audits of the wall embeddings, disjointness, openness,
 smoothness, exact ranges, inverse formulas, diffeomorphisms and C7 labeling
 report only `propext`, `Classical.choice` and `Quot.sound`. `git diff --check`
-passed. The two new Lean files have 294 and 73 lines; all changed Lean files
+passed. The two new Lean files have 295 and 73 lines; all changed Lean files
 are below 1,000 lines. Active paper-issue IDs have no duplicates. No GitHub
 comments were posted. Full worktree build output is deleted after pushing,
 as required by the shared brief.
