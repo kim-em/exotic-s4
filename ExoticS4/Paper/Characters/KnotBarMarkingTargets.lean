@@ -312,6 +312,7 @@ inductive KnotBarTestIdx (T : ZonedTriangulation) where
   | pairEdge (P : Fin (2 * T.genus - 2)) (t₁ t₂ : Fin 3) (wantSq₂ : Bool)
   deriving DecidableEq
 
+/-- Equivalence presenting `KnotBarTestIdx T` as a finite sum type. -/
 def knotBarTestIdxEquiv (T : ZonedTriangulation) :
     KnotBarTestIdx T ≃ (Fin (3 * T.genus - 3) × Bool) ⊕
       (Fin (2 * T.genus - 2) × Fin 3 × Fin 3 × Bool) where

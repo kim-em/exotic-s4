@@ -177,8 +177,9 @@ structure GoodPrimePinReduction {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Od
     letI : Algebra (ZMod p) (domain ⧸ Q) := ZMod.algebra (domain ⧸ Q) p
     ∀ j, Transcendental (ZMod p)
       (((M.map (Ideal.Quotient.mk Q)).sharedMeridian j).val.trace ^ 2)
-  /-- Pairs of zone words with nonzero `squareWordDefect` mod `Q` in all six constituent zones. -/
+  /-- First zone word of each nonzero-`squareWordDefect` test pair in the six zones. -/
   u : ∀ i : Fin 6, pinZoneGroup (satelliteBarGroups p₁ p₂ hp₁ hp₂) i
+  /-- Second zone word of each nonzero-`squareWordDefect` test pair in the six zones. -/
   v : ∀ i : Fin 6, pinZoneGroup (satelliteBarGroups p₁ p₂ hp₁ hp₂) i
   htest : ∀ i,
     Ideal.Quotient.mk Q (squareWordDefect (M.zoneRep i (u i)) (M.zoneRep i (v i))) ≠ 0

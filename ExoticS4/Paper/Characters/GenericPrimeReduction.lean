@@ -649,7 +649,7 @@ private theorem isDomain_localizationAway {R : Type} [CommRing R] [IsDomain R]
     IsLocalization.injective (Localization.Away x) hle⟩
 
 private theorem isIntegral_localization_over_mvPoly
-    {A : Type} [CommRing A] [IsDomain A] {r : ℕ} (t : Fin r → A)
+    {A : Type} [CommRing A] {r : ℕ} (t : Fin r → A)
     (S : Finset A) (hS : Algebra.adjoin ℤ (S : Set A) = ⊤)
     (Pa : S → (MvPolynomial (Fin r) ℤ)[X])
     (hPa_eval : ∀ a : S, ((Pa a).map (MvPolynomial.eval₂Hom (Int.castRingHom A) t)).eval a.val = 0)
@@ -735,7 +735,7 @@ private theorem isIntegral_localization_over_mvPoly
 
 private theorem transcendental_quotient_of_bezout
     {A Ω : Type} [CommRing A] [Field Ω] {p : ℕ} [Fact p.Prime] [CharP Ω p] [Algebra (ZMod p) Ω]
-    {Q : Ideal A} [Q.IsPrime] [CharP (A ⧸ Q) p] [Algebra (ZMod p) (A ⧸ Q)]
+    {Q : Ideal A} [Algebra (ZMod p) (A ⧸ Q)]
     (toΩ : A ⧸ Q →+* Ω) {r : ℕ} (t : Fin r → A)
     (htBar_ind : AlgebraicIndependent (ZMod p) (fun i => toΩ (Ideal.Quotient.mk Q (t i))))
     (P : (MvPolynomial (Fin r) ℤ)[X]) (a : A)

@@ -554,7 +554,7 @@ theorem exists_pin_projective_prescriptions_of_pinResidueAlgebra
 
 private theorem exists_pin_slice_prescriptions_of_model_of_prime
     {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p)
-    {A B C F : Type} [CommRing A] [Algebra (ZMod p) A]
+    {A B C F : Type} [CommRing A]
     [Field B] [Finite B] [CharP B p]
     [Field F] [Algebra B F]
     [CommRing C] [Algebra B C] [Algebra C F]
@@ -636,7 +636,7 @@ private theorem exists_pin_slice_prescriptions_of_model_of_prime
 
 private theorem exists_pin_slice_geometric_prescriptions_of_model_of_prime'
     {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p)
-    {A B C F : Type} [CommRing A] [Algebra (ZMod p) A]
+    {A B C F : Type} [CommRing A]
     [Field B] [Finite B] [CharP B p]
     [Field F] [Algebra B F]
     {instC : CommRing C} {instBC : @Algebra B C _ instC.toSemiring}
@@ -683,7 +683,7 @@ private theorem exists_pin_slice_geometric_prescriptions_of_model_of_prime'
   exact ⟨B, C, F, inferInstance, inferInstance, inferInstance, instC, inferInstance, instBC,
     hCnormal, inferInstance, inferInstance, instCF, .of_algebraMap_eq htower, hCfrac, hF, hex,
     σ, s, hs, htrans, fun m minDegree =>
-      @exists_pin_slice_prescriptions_of_model_of_prime p _ hp A B C F _ _ _ _ _ _ _
+      @exists_pin_slice_prescriptions_of_model_of_prime p _ hp A B C F _ _ _ _ _ _
         instC instBC instCF hCtype hCnormal hCfrac htower hF hex σ s hs Γ _
         trace meridian eigenvalue hEigen chart meridianChart ρ word shared hWord u v htest
         m minDegree⟩

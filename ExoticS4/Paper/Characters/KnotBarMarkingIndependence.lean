@@ -251,7 +251,7 @@ private theorem exists_knotBar_word_of_slice
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     {A Aloc B₀ Cring F : Type} {p : ℕ} [Fact p.Prime] (hp_ge : 41 ≤ p)
-    [CommRing A] [IsDomain A] [CommRing Aloc] [IsDomain Aloc]
+    [CommRing A] [CommRing Aloc]
     [Field B₀] [Finite B₀] [CharP B₀ p]
     [CommRing Cring] [IsDomain Cring] [Algebra B₀ Cring] [IsIntegrallyClosed Cring]
     [Field F] [Algebra B₀ F] [Algebra Cring F] [IsScalarTower B₀ Cring F] [IsFractionRing Cring F]
@@ -277,13 +277,10 @@ private theorem exists_knotBar_word_of_slice
         fun j : Fin m => projectiveQuotient (FiniteField.Extension B₀ p (2 * (d + j.val) + 1))
           (SLmap ((xU j).toRingHom.comp ((algebraMap Cring _).comp σ)) (Mloc.zoneRep i w))))
     (b : Fin 2) (T : ZonedTriangulation) :
-    ∃ word : Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc,
-      word 0 = 1 ∧
-      (∀ j : BarGenerator, word (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j) ∧
-      Subgroup.closure (Set.range word) = ⊤ ∧
-      (∀ e : Fin (3 * T.genus - 3), ∃ j : Fin 3,
-        word (T.edge e).1 * (word (T.edge e).2)⁻¹ ∈
-          ((satelliteBarGroups p₁ p₂ hp₁ hp₂).incl b.castSucc j).range) ∧
+    ∃ freeWord : ∀ (v : Fin (T.genus + 1)) (hv : T.IsFree v),
+        (satelliteBarGroups p₁ p₂ hp₁ hp₂).piece b.castSucc
+          (T.exists_interior_zone_of_isFree hv).choose,
+      let word := zonedFullWord (p₁ := p₁) (p₂ := p₂) (hp₁ := hp₁) (hp₂ := hp₂) T b freeWord
       ∀ P : Fin (2 * T.genus - 2),
         CuffEigenvalueRatiosIndependent (fun t : Fin 3 =>
           pin.ρ b.castSucc
@@ -410,8 +407,7 @@ private theorem exists_knotBar_word_of_slice
         exact h1.trans (map_zero algCG).symm
       exact htransB₀.restrictScalars (algebraMap (ZMod p) B₀).injective
     exact cycle_edge_transcendental_and_square (p := p) _ zG hzG htrans_M (sub_ne_zero.mpr hk_ne)
-  refine ⟨word, zonedFullWord_zero T b freeWord, zonedFullWord_generator T b freeWord,
-    zonedFullWord_generates T b freeWord, zonedFullWord_narrow T b freeWord, fun P r hr e he => ?_⟩
+  refine ⟨freeWord, fun P r hr e he => ?_⟩
   let cuff (t : Fin 3) : Bgrp.H b.castSucc :=
     word (T.edge (T.pants P t)).1 * (word (T.edge (T.pants P t)).2)⁻¹
   let : Algebra A ℂ := ιA.toAlgebra
@@ -441,8 +437,8 @@ private theorem exists_knotBar_word_of_quotient
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     {A Qring : Type} {p : ℕ} [Fact p.Prime] (hp_ge : 41 ≤ p)
-    [CommRing A] [IsDomain A] [CommRing Qring] [IsDomain Qring]
-    [CharP Qring p] [Algebra (ZMod p) Qring] [Algebra.FiniteType (ZMod p) Qring]
+    [CommRing A] [CommRing Qring] [IsDomain Qring]
+    [Algebra (ZMod p) Qring] [Algebra.FiniteType (ZMod p) Qring]
     (ιA : A →+* ℂ) (hιA : Function.Injective ιA)
     (M : IntegralMatchedPin A (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (hρ : ∀ b, (SLmap ιA).comp (M.ρ b) = pin.ρ b)
@@ -454,13 +450,10 @@ private theorem exists_knotBar_word_of_quotient
     (htest : ∀ i : Fin 6,
       squareWordDefect ((M.map q).zoneRep i (u i)) ((M.map q).zoneRep i (v i)) ≠ 0)
     (b : Fin 2) (T : ZonedTriangulation) :
-    ∃ word : Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc,
-      word 0 = 1 ∧
-      (∀ j : BarGenerator, word (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j) ∧
-      Subgroup.closure (Set.range word) = ⊤ ∧
-      (∀ e : Fin (3 * T.genus - 3), ∃ j : Fin 3,
-        word (T.edge e).1 * (word (T.edge e).2)⁻¹ ∈
-          ((satelliteBarGroups p₁ p₂ hp₁ hp₂).incl b.castSucc j).range) ∧
+    ∃ freeWord : ∀ (v : Fin (T.genus + 1)) (hv : T.IsFree v),
+        (satelliteBarGroups p₁ p₂ hp₁ hp₂).piece b.castSucc
+          (T.exists_interior_zone_of_isFree hv).choose,
+      let word := zonedFullWord (p₁ := p₁) (p₂ := p₂) (hp₁ := hp₁) (hp₂ := hp₂) T b freeWord
       ∀ P : Fin (2 * T.genus - 2),
         CuffEigenvalueRatiosIndependent (fun t : Fin 3 =>
           pin.ρ b.castSucc
@@ -518,28 +511,21 @@ private theorem exists_knotBar_word_of_quotient
   exact exists_knotBar_word_of_slice pin hp_ge hF hex ιA hιA M hρ
     (ιLoc.comp q) Mloc hMloc_eq eigLoc hEigenLoc σ s hs hmerC hpresc b T
 
-/-- **Main knot-bar narrow marking & eigenvalue-ratio independence theorem**
+/-- **Main knot-bar free-vertex word & eigenvalue-ratio independence theorem**
 (paper X, Proposition 3.4(2), lines 1481–1618):
 given any complex satellite pin `pin` with a `GoodPrimePinReduction`, any knot bar `b : Fin 2`,
-and any combinatorial `ZonedTriangulation` `T`, there exists a vertex word assignment
-`word : Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc` satisfying:
-1. `word 0 = 1`,
-2. `∀ j, word (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j` (hence generates the bar group),
-3. every edge cuff lies in a constituent piece range (narrowness), and
-4. for every triangle face `P`, the three cuff matrices under `pin.ρ b.castSucc` have
-   multiplicatively independent eigenvalue ratios modulo `ℚ`-algebraic constants. -/
-theorem exists_knotBar_word_independent
+and any combinatorial `ZonedTriangulation` `T`, there exist constituent piece words `freeWord` at
+all unreserved interior vertices whose assembled word `zonedFullWord T b freeWord` satisfies
+`CuffEigenvalueRatiosIndependent` on every triangle face `P`. -/
+theorem exists_knotBar_freeWord_independent
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (red : GoodPrimePinReduction pin)
     (b : Fin 2) (T : ZonedTriangulation) :
-    ∃ word : Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc,
-      word 0 = 1 ∧
-      (∀ j : BarGenerator, word (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j) ∧
-      Subgroup.closure (Set.range word) = ⊤ ∧
-      (∀ e : Fin (3 * T.genus - 3), ∃ j : Fin 3,
-        word (T.edge e).1 * (word (T.edge e).2)⁻¹ ∈
-          ((satelliteBarGroups p₁ p₂ hp₁ hp₂).incl b.castSucc j).range) ∧
+    ∃ freeWord : ∀ (v : Fin (T.genus + 1)) (hv : T.IsFree v),
+        (satelliteBarGroups p₁ p₂ hp₁ hp₂).piece b.castSucc
+          (T.exists_interior_zone_of_isFree hv).choose,
+      let word := zonedFullWord (p₁ := p₁) (p₂ := p₂) (hp₁ := hp₁) (hp₂ := hp₂) T b freeWord
       ∀ P : Fin (2 * T.genus - 2),
         CuffEigenvalueRatiosIndependent (fun t : Fin 3 =>
           pin.ρ b.castSucc
@@ -562,6 +548,29 @@ theorem exists_knotBar_word_independent
       rw [← ProjectiveLine.map_squareWordDefect]
       exact red.htest i) b T
 
+/-- Full vertex-word form of `exists_knotBar_freeWord_independent`, bundling `word 0 = 1`,
+generator values, generation, narrowness, and `CuffEigenvalueRatiosIndependent`. -/
+theorem exists_knotBar_word_independent
+    {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
+    (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
+    (red : GoodPrimePinReduction pin)
+    (b : Fin 2) (T : ZonedTriangulation) :
+    ∃ word : Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc,
+      word 0 = 1 ∧
+      (∀ j : BarGenerator, word (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j) ∧
+      Subgroup.closure (Set.range word) = ⊤ ∧
+      (∀ e : Fin (3 * T.genus - 3), ∃ j : Fin 3,
+        word (T.edge e).1 * (word (T.edge e).2)⁻¹ ∈
+          ((satelliteBarGroups p₁ p₂ hp₁ hp₂).incl b.castSucc j).range) ∧
+      ∀ P : Fin (2 * T.genus - 2),
+        CuffEigenvalueRatiosIndependent (fun t : Fin 3 =>
+          pin.ρ b.castSucc
+            (word (T.edge (T.pants P t)).1 * (word (T.edge (T.pants P t)).2)⁻¹)) := by
+  obtain ⟨freeWord, hind⟩ := exists_knotBar_freeWord_independent pin red b T
+  exact ⟨zonedFullWord T b freeWord, zonedFullWord_zero T b freeWord,
+    zonedFullWord_generator T b freeWord, zonedFullWord_generates T b freeWord,
+    zonedFullWord_narrow T b freeWord, hind⟩
+
 /-! ### 3. Canonical knot-bar marking word from meridian transcendence -/
 
 /-- The four shared meridian squared traces of a complex satellite pin are transcendental over `ℚ`
@@ -576,6 +585,20 @@ structure SatellitePinMeridianTranscendental
   gluing1_sq : Transcendental ℚ
     (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2)
 
+/-- Canonical free-vertex constituent words on knot bar `b : Fin 2` for any `ZonedTriangulation`
+`T` (paper X, Proposition 3.4(2), lines 1481–1618). -/
+noncomputable def knotBarFreeWord
+    {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
+    (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
+    (hmer : SatellitePinMeridianTranscendental pin)
+    (b : Fin 2) (T : ZonedTriangulation) :
+    ∀ (v : Fin (T.genus + 1)) (hv : T.IsFree v),
+      (satelliteBarGroups p₁ p₂ hp₁ hp₂).piece b.castSucc
+        (T.exists_interior_zone_of_isFree hv).choose :=
+  (exists_knotBar_freeWord_independent pin
+    (exists_good_prime_reduction_of_satellitePin pin
+      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose
+
 /-- Canonical narrow, generating, eigenvalue-ratio-independent vertex word assignment on knot bar
 `b : Fin 2` for any `ZonedTriangulation` `T` (paper X, Proposition 3.4(2), lines 1481–1618). -/
 noncomputable def knotBarMarkingWord
@@ -584,18 +607,14 @@ noncomputable def knotBarMarkingWord
     (hmer : SatellitePinMeridianTranscendental pin)
     (b : Fin 2) (T : ZonedTriangulation) :
     Fin (T.genus + 1) → (satelliteBarGroups p₁ p₂ hp₁ hp₂).H b.castSucc :=
-  (exists_knotBar_word_independent pin
-    (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose
+  zonedFullWord T b (knotBarFreeWord pin hmer b T)
 
 theorem knotBarMarkingWord_zero
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (hmer : SatellitePinMeridianTranscendental pin) (b : Fin 2) (T : ZonedTriangulation) :
     knotBarMarkingWord pin hmer b T 0 = 1 :=
-  (exists_knotBar_word_independent pin
-    (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec.1
+  zonedFullWord_zero T b (knotBarFreeWord pin hmer b T)
 
 theorem knotBarMarkingWord_generator
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
@@ -603,18 +622,14 @@ theorem knotBarMarkingWord_generator
     (hmer : SatellitePinMeridianTranscendental pin) (b : Fin 2) (T : ZonedTriangulation)
     (j : BarGenerator) :
     knotBarMarkingWord pin hmer b T (T.generatorVertex j) = knotBarGenerator p₁ p₂ b j :=
-  (exists_knotBar_word_independent pin
-    (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec.2.1 j
+  zonedFullWord_generator T b (knotBarFreeWord pin hmer b T) j
 
 theorem knotBarMarkingWord_generates
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (hmer : SatellitePinMeridianTranscendental pin) (b : Fin 2) (T : ZonedTriangulation) :
     Subgroup.closure (Set.range (knotBarMarkingWord pin hmer b T)) = ⊤ :=
-  (exists_knotBar_word_independent pin
-    (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec.2.2.1
+  zonedFullWord_generates T b (knotBarFreeWord pin hmer b T)
 
 theorem knotBarMarkingWord_narrow
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
@@ -625,9 +640,7 @@ theorem knotBarMarkingWord_narrow
       knotBarMarkingWord pin hmer b T (T.edge e).1 *
         (knotBarMarkingWord pin hmer b T (T.edge e).2)⁻¹ ∈
           ((satelliteBarGroups p₁ p₂ hp₁ hp₂).incl b.castSucc j).range :=
-  (exists_knotBar_word_independent pin
-    (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec.2.2.2.1 e
+  zonedFullWord_narrow T b (knotBarFreeWord pin hmer b T) e
 
 theorem knotBarMarkingWord_independent
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
@@ -638,9 +651,9 @@ theorem knotBarMarkingWord_independent
       pin.ρ b.castSucc
         (knotBarMarkingWord pin hmer b T (T.edge (T.pants P t)).1 *
           (knotBarMarkingWord pin hmer b T (T.edge (T.pants P t)).2)⁻¹)) :=
-  (exists_knotBar_word_independent pin
+  (exists_knotBar_freeWord_independent pin
     (exists_good_prime_reduction_of_satellitePin pin
-      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec.2.2.2.2 P
+      hmer.c_sq hmer.gluing0_sq hmer.C_sq hmer.gluing1_sq).some b T).choose_spec P
 
 end KnotBarMarkingConstruction
 

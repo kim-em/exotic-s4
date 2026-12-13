@@ -106,6 +106,7 @@ theorem isFractionRing_localizationAway {A C : Type*} [CommRing A]
   exact IsFractionRing.isFractionRing_of_isLocalization (Submonoid.powers d)
     (Localization.Away d) C (powers_le_nonZeroDivisors hd)
 
+/-- Lift a `B`-algebra homomorphism `f : A →ₐ[B] E` inverting `s` to `Localization.Away s`. -/
 noncomputable def liftAwayAlgHom {B A E : Type*} [CommRing B] [CommRing A] [Algebra B A]
     [CommRing E] [Algebra B E] (s : A) (f : A →ₐ[B] E) (hs : IsUnit (f s)) :
     Localization.Away s →ₐ[B] E where
