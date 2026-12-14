@@ -121,8 +121,24 @@ remarks are not asserted as new Lean results.
 
 ## Validation
 
-Baseline full local `lake build` and `lake lint` passed with generated lint
-imports refreshed immediately before each command. Main and all available
-open PR heads, including fetched fork heads, were checked before adding each
-candidate filename; no collisions were found. Final validation is recorded
-in the PR body after the complete build and lint commands finish.
+After integration of main through `5283ad070` and the final Lean edits,
+`python3 scripts/generate-lint-imports.py` ran immediately before full local
+`nice -n 10 lake build` (35,963 jobs), which passed without warnings, and
+again immediately before full local `nice -n 10 lake lint`, which passed.
+All six new modules occur in the generated lint imports. The full build and
+lint also passed before the final integration, and at baseline.
+
+All 113 named new definitions and theorems were checked individually with
+`#print axioms`: only `propext`, `Classical.choice` and `Quot.sound` occur;
+none depends on `sorryAx`. Every source module is under 1,000 lines (the
+largest has 325). Protected-file byte comparisons, local note links,
+generated-import inclusion, unique paper-issue identifiers and
+`git diff --check` passed. The union-merge duplicates of PI-013, PI-014 and
+PI-015 were consolidated, preserving main's most recent findings and the
+new construction evidence.
+
+Candidate filenames were checked against main and the available open PR
+heads, including fetched fork heads, before each module was added. Shared
+packages only; sequential Lake processes within disk, memory and load
+limits. No dependency was compiled from source. No GitHub comments. Only
+this worktree's build output is removed after the final push.
