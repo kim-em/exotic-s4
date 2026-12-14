@@ -4,9 +4,10 @@ import ExoticS4.Paper.Manifold.SatelliteOuterRimProtectedSlabCoordinates
 /-!
 # A uniform regular-rim margin for the actual preferred collar
 
-The strict smooth bicollar contains the entire actual external cuff. Its
-intersection with the two signed native rim charts contains common closed
-phase and depth bands about the cuff points. Thus any remaining rim
+Given a preferred exterior bicollar comparison, its strict smooth bicollar
+contains the entire actual external cuff. Its intersection with the two signed
+native rim charts contains common closed phase and depth bands about the cuff
+points. Thus any remaining rim
 points lie on two compact regular phase arcs (X, lines 652–656 and 864–883).
 -/
 
@@ -59,10 +60,12 @@ private theorem angular_band_subset_of_isOpen {V : Set Circle} (hV : IsOpen V)
   · exact ⟨ε₀ / 2, half_pos hε₀, half_lt_self hε₀, fun w _ ↦
       Classical.byContradiction fun hw ↦ h ⟨w, hw⟩⟩
 
-/-- At both outer rims, one uniform angular band and one uniform signed
-depth band lie inside the actual strict preferred bicollar. The widths
-can be taken arbitrarily small. Rim points outside that bicollar lie on
-one of the two compact regular phase arcs (X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T` and
+positive upper bounds `ε₀` and `r₀`, one uniform angular band and one uniform
+signed depth band lie inside its strict smooth bicollar at both outer rims.
+The widths lie below the given bounds. Rim points outside that bicollar lie
+on one of the two compact regular phase arcs
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.exists_uniform_rim_margin
     (K : ActualPreferredBicollarComparison p hp T R)
     {ε₀ r₀ : ℝ} (hε₀ : 0 < ε₀) (hr₀ : 0 < r₀) :
