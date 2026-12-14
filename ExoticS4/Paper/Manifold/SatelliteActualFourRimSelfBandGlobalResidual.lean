@@ -43,8 +43,6 @@ private abbrev Boundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (Bar 
 
 open private StandardPantsFormula
   from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialRescaledInnerLocal
-open private AnnulusEndpoint.distinct_endpoints
-  from ExoticS4.Paper.Manifold.SatelliteCornerCompatibility
 
 /-- Given the two closed angular cores used at each end, the points of the native outer
 rims at zero depth whose phases are outside both cores
@@ -54,7 +52,8 @@ def zeroDepthOuterRimsOutsideCores (p : ℕ) (hp : Odd p) {ε : ℝ}
   ⋃ e : Bool, fullOuterSeamRim p hp e ''
     {w | ∀ b, w ∉ Circle.exp '' Icc (P b).coreLower (P b).coreUpper}
 
-/-- The induced target homeomorphism fixes both entire native outer rims at zero depth
+/-- Given a four-rim comparison agreeing with the reference outside its open rectangles,
+the induced target homeomorphism fixes both entire native outer rims at zero depth
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.fixes_fullOuterSeamRim
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : MarkedSurface ≃ₜ Boundary p hp} {ε : ℝ}
@@ -75,13 +74,7 @@ theorem ActualFourRoundedRimComparison.fixes_fullOuterSeamRim
       (A.original_seam q).symm.trans ((congrArg M hq).trans (M.apply_symm_apply y))
     have hfe : f = e := by
       by_contra hne
-      have hdisj : Disjoint (typedChart p hp (some f)).source
-          (typedChart p hp (some e)).source := by
-        cases f <;> cases e
-        · exact (hne rfl).elim
-        · exact AnnulusEndpoint.distinct_endpoints p hp
-        · exact (AnnulusEndpoint.distinct_endpoints p hp).symm
-        · exact (hne rfl).elim
+      have hdisj := disjoint_typedChart_endpoint_sources p hp hne
       exact disjoint_left.mp hdisj
         ((mem_fullOuterSeamImage_iff p hp f y).mp ⟨A.native q, htarget⟩).1
         ((mem_fullOuterSeamImage_iff p hp e y).mp ⟨z, hz⟩).1
@@ -94,8 +87,9 @@ theorem ActualFourRoundedRimComparison.fixes_fullOuterSeamRim
     exact (A.corrected_seam q).trans htarget
   · exact (hW hpatch).trans (M.apply_symm_apply y)
 
-/-- Precomposing both comparisons with the same self-height correction preserves the
-induced target homeomorphism. It fixes both entire native zero-depth rims, and hence
+/-- Given a four-rim comparison agreeing with the reference outside its open rectangles
+and a self-height correction, precomposing both comparisons with that correction preserves
+the induced target homeomorphism. It fixes both entire native zero-depth rims, and hence
 the uncovered rim arcs, as well as the rounded exterior cuff
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_fixes_zeroDepth
