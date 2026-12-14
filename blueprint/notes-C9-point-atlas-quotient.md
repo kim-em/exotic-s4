@@ -17,9 +17,23 @@ projection traversed first. The identity degeneracy uses the counit. These are t
 Quasi-coherent modules on the quotient are strong transformations from the quotient
 to TauCeti’s quasi-coherent pseudofunctor on the slice. Restriction to the atlas is faithful,
 and its two pullbacks carry the transition induced by an isomorphism in the quotient. The
-transition preserves identities and composition. The remaining abelian step is a functor to
-`Descent k H`. It requires compatibility of the affine pullback comparison with the
-scalar-extension composition and unit identifications used in that category.
+transition preserves identities and composition. Its restriction along any map of test
+schemes is pullback conjugated by the canonical pullback composition isomorphisms for the
+two atlas projections, as expressed by `atlasTransition_pullback_modules`.
+
+`Descent.tilde_pullback_comp` compares the canonical composition of affine pullbacks with
+two successive scalar extensions. The hypothesis checks the resulting scalar-extension maps
+on the elements obtained from the original module. Its specialization
+`Descent.restrictAtlasIso_eq_pullbackComp` identifies `restrictAtlasIso` with the canonical
+pullback composition used in the point Čech nerve. Assembling the restriction functor to
+`Descent k H` remains open.
+
+Every object of the quotient has a small fpqc covering family of atlas lifts.
+`exists_trivializingCover_qcohDescent` gives the equivalence with quasi-coherent descent
+data along that family, using TauCeti’s effective fpqc descent theorem for schemes.
+Restriction to the full sub-pseudofunctor of trivial torsors is fully faithful.
+Comparing strong transformations on that sub-pseudofunctor with the affine Čech category,
+and descending every affine Čech object to the quotient, remain open.
 
 X 4683–4684 computes bounded-below flag pushforward on the projective line after passage to
 the point atlas, retaining the equivariant structures. X 4673–4717 computes the two direct

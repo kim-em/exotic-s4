@@ -2,6 +2,7 @@ import ExoticS4.Lib.Annular.PointAtlasDescent
 import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.CategoryTheory.Sites.SubcanonicalOver
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Prestack
+import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
 import TauCeti.CategoryTheory.Sites.Descent.Action.Quotient.TwoCartesian
 import TauCeti.CategoryTheory.Sites.Descent.Over
 import TauCeti.CategoryTheory.Sites.Descent.Stackification.IsStack
@@ -314,6 +315,73 @@ private abbrev qcohOver := qcohPseudofunctor.over (Spec (CommRingCat.of k))
 quasi-coherent modules to its objects (X 4683–4684). -/
 abbrev Quasicoherent := classifyingStack k H ⟶ qcohOver k
 
+/-- Every object of the classifying stack has an fpqc covering family on which it lifts to
+the atlas and along which quasi-coherent descent is effective (X 4683–4684). -/
+theorem exists_trivializingCover_qcohDescent {U : Base k}
+    (z : (classifyingStack k H).obj (.mk (op U))) :
+    ∃ (I : Type u) (X : I → Base k) (f : ∀ i, X i ⟶ U),
+      Sieve.ofArrows X f ∈ topology k U ∧
+      (∀ i, (atlas k H).localImageSieve z (f i)) ∧
+      ((qcohOver k).toDescentData f).IsEquivalence := by
+  have : (qcohOver k).IsStack (topology k) :=
+    Pseudofunctor.isStack_over qcohPseudofunctor (Spec (CommRingCat.of k)) Scheme.fpqcTopology
+  let R : Sieve U := (atlas k H).localImageSieve z
+  have hR : R ∈ topology k U :=
+    ((atlas k H).isLocallyEssSurj_iff_localImageSieve_mem).mp (atlas_locallyEssSurj k H) z
+  have : Precoverage.Small.{u} Scheme.fpqcPrecoverage.{u} :=
+    Scheme.instSmallPropQCPrecoverage (P := @Flat.{u})
+  dsimp only [topology] at hR
+  rw [over_toGrothendieck_eq_toGrothendieck_comap_forget] at hR
+  obtain ⟨I, X, f, hf, hle⟩ := Precoverage.exists_ofArrows_le_of_mem_toGrothendieck _ hR
+  have hf' : Sieve.ofArrows X f ∈ topology k U := by
+    dsimp only [topology]
+    rw [over_toGrothendieck_eq_toGrothendieck_comap_forget]
+    exact hf
+  exact ⟨I, X, f, hf', fun i ↦ hle _ (Sieve.ofArrows_mk X f i),
+    Pseudofunctor.isEquivalence_toDescentData _ _ hf'⟩
+
+/-- The point atlas defines the full subcategory of trivial torsors in each fibre
+(X 4683–4684). -/
+def trivialTorsorProperty : (classifyingStack k H).ObjectProperty where
+  prop T := ((atlas k H).app T).toFunctor.essImage
+
+instance : (trivialTorsorProperty k H).IsClosedUnderMapObj where
+  map_obj h f := (atlas k H).map_obj_mem_essImage f h
+
+/-- The full sub-pseudofunctor of trivial torsors (X 4683–4684). -/
+abbrev trivialTorsors := (trivialTorsorProperty k H).fullsubcategory
+
+private abbrev trivialTorsorInclusion := (trivialTorsorProperty k H).ι
+
+private theorem trivialTorsorInclusion_locallyEssSurj :
+    (trivialTorsorInclusion k H).IsLocallyEssSurj (topology k) where
+  exists_covering_lift z := by
+    have := atlas_locallyEssSurj k H
+    obtain ⟨R, hR, h⟩ := Pseudofunctor.StrongTrans.IsLocallyEssSurj.exists_covering_lift
+      («η» := atlas k H) (J := topology k) z
+    refine ⟨R, hR, fun _ f hf ↦ ?_⟩
+    obtain ⟨x, ⟨e⟩⟩ := h f hf
+    exact ⟨⟨_, ⟨x, ⟨e⟩⟩⟩, ⟨Iso.refl _⟩⟩
+
+/-- Restriction to trivial torsors (X 4683–4684). -/
+def restrictToTrivialTorsors : Quasicoherent k H ⥤ (trivialTorsors k H ⟶ qcohOver k) :=
+  Bicategory.precomp (qcohOver k) (trivialTorsorInclusion k H)
+
+/-- Morphisms of quasi-coherent modules descend from compatible morphisms on trivial torsors
+(X 4683–4684). -/
+def restrictToTrivialTorsorsFullyFaithful : (restrictToTrivialTorsors k H).FullyFaithful := by
+  letI : (qcohOver k).IsPrestack (topology k) :=
+    Pseudofunctor.isPrestack_over qcohPseudofunctor (Spec (CommRingCat.of k)) Scheme.fpqcTopology
+  letI := trivialTorsorInclusion_locallyEssSurj k H
+  letI (T : LocallyDiscrete (Base k)ᵒᵖ) :
+      ((trivialTorsorInclusion k H).app T).toFunctor.Full :=
+    ((trivialTorsorProperty k H).prop T).fullyFaithfulι.full
+  letI : (restrictToTrivialTorsors k H).Full :=
+    Pseudofunctor.StrongTrans.full_precomp _ _ (topology k)
+  letI : (restrictToTrivialTorsors k H).Faithful :=
+    Pseudofunctor.StrongTrans.faithful_precomp _ _ (topology k)
+  exact Functor.FullyFaithful.ofFullyFaithful _
+
 /-- Evaluation of quasi-coherent modules on the point atlas (X 4683–4684). -/
 def restrictToAtlas : Quasicoherent k H ⥤ (qcohOver k).obj (.mk (op (𝟙_ (Base k)))) :=
   Bicategory.precomp (qcohOver k) (atlas k H) ⋙
@@ -372,6 +440,117 @@ theorem atlasTransition_comp (E : Quasicoherent k H) (T : Base k) (x y z : Atlas
   apply Iso.ext
   simp only [atlasTransition, overlapTransition, Iso.trans_hom, Functor.mapIso_hom,
     Functor.map_comp, Category.assoc, Iso.symm_hom, Iso.inv_hom_id_assoc]
+
+section
+
+variable {C : Type (u + 1)} [Category.{u} C]
+  {F G K : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{u, u + 1}}
+
+private def modificationApp {L R : F ⟶ K} (j : L ≅ R) (T : LocallyDiscrete Cᵒᵖ) (x : F.obj T) :
+    (L.app T).toFunctor.obj x ≅ (R.app T).toFunctor.obj x where
+  hom := (j.hom.as.app T).toNatTrans.app x
+  inv := (j.inv.as.app T).toNatTrans.app x
+  hom_inv_id := congrArg (fun t ↦ (t.as.app T).toNatTrans.app x) j.hom_inv_id
+  inv_hom_id := congrArg (fun t ↦ (t.as.app T).toNatTrans.app x) j.inv_hom_id
+
+variable (A : F ⟶ G) (E : G ⟶ K)
+  {D : F ⟶ K} (i : A ≫ E ≅ D)
+
+private def transitionModification :
+    twoFiberProduct.fst.{u + 1, u} A A ≫ D ≅ twoFiberProduct.snd.{u + 1, u} A A ≫ D :=
+  whiskerLeftIso _ i.symm ≪≫ (Bicategory.associator _ _ _).symm ≪≫
+    whiskerRightIso (twoFiberProduct.iso.{u + 1, u} A A) E ≪≫
+    Bicategory.associator _ _ _ ≪≫ whiskerLeftIso _ i
+
+private abbrev transitionComponent {X : Cᵒᵖ} (a : twoFiberProduct.Fiber.{u + 1, u} A A X) :=
+  (i.inv.as.app (.mk X)).toNatTrans.app a.fst ≫
+  (E.app (.mk X)).toFunctor.map a.iso.hom ≫
+  (i.hom.as.app (.mk X)).toNatTrans.app a.snd
+
+private theorem transitionComponent_map {X Y : Cᵒᵖ} (f : X ⟶ Y)
+    (a : twoFiberProduct.Fiber.{u + 1, u} A A X) :
+    transitionComponent A E i ((twoFiberProduct.map.{u + 1, u} A A f).obj a) ≫
+      (D.naturality f.toLoc).hom.toNatTrans.app a.snd =
+    (D.naturality f.toLoc).hom.toNatTrans.app a.fst ≫
+      (K.map f.toLoc).toFunctor.map (transitionComponent A E i a) := by
+  have hh := congrArg (fun t ↦ t.toNatTrans.app a)
+    ((transitionModification A E i).hom.as.naturality f.toLoc)
+  change ((transitionModification A E i).hom.as.app (.mk Y)).toNatTrans.app
+      ((twoFiberProduct.map.{u + 1, u} A A f).obj a) ≫
+      ((twoFiberProduct.snd.{u + 1, u} A A ≫ D).naturality f.toLoc).hom.toNatTrans.app a =
+    ((twoFiberProduct.fst.{u + 1, u} A A ≫ D).naturality f.toLoc).hom.toNatTrans.app a ≫
+      (K.map f.toLoc).toFunctor.map
+        (((transitionModification A E i).hom.as.app (.mk X)).toNatTrans.app a) at hh
+  simp [transitionModification] at hh
+  have hs : (twoFiberProduct.snd.{u + 1, u} A A).naturality f.toLoc = Iso.refl _ := rfl
+  have ht : (twoFiberProduct.fst.{u + 1, u} A A).naturality f.toLoc = Iso.refl _ := rfl
+  simp only [hs, ht, Iso.refl_hom] at hh
+  erw [Bicategory.id_whiskerRight, Bicategory.id_whiskerRight, Category.id_comp,
+    Category.id_comp, Category.comp_id, Category.id_comp, Category.id_comp, Category.comp_id] at hh
+  exact hh
+
+end
+
+/-- The transition of a quasi-coherent module commutes with pullback in the point Čech nerve
+(X 4683–4684). -/
+theorem atlasTransition_pullback (E : Quasicoherent k H) {T U : Base k} (f : U ⟶ T)
+    (a : Overlap k H T) :
+    let D := Pseudofunctor.yonedaPullbackObj (qcohOver k) (𝟙_ (Base k))
+      ((restrictToAtlas k H).obj E)
+    let b := (twoFiberProduct.map.{u + 1, u} (atlas k H) (atlas k H) f.op).obj a
+    (atlasTransition k H E b).hom ≫
+      (D.naturality f.op.toLoc).hom.toNatTrans.app a.snd =
+    (D.naturality f.op.toLoc).hom.toNatTrans.app a.fst ≫
+      ((qcohOver k).map f.op.toLoc).toFunctor.map (atlasTransition k H E a).hom :=
+  transitionComponent_map (atlas k H) E
+    (Pseudofunctor.yonedaUnitIsoApp (qcohOver k) (𝟙_ (Base k)) (atlas k H ≫ E)) f.op a
+
+open ModObj.actionQuotient Pseudofunctor.LocallyDiscreteOpToCat in
+private theorem atlasTransition_pullHom (E : Quasicoherent k H) {T U : Base k} (f : U ⟶ T)
+    (a : Overlap k H T) :
+    let b : Overlap k H U := (twoFiberProduct.map.{u + 1, u} (atlas k H) (atlas k H) f.op).obj a
+    (atlasTransition k H E b).hom =
+      pullHom (F := qcohOver k) (atlasTransition k H E a).hom f
+        (discreteObjEquiv U b.fst) (discreteObjEquiv U b.snd)
+        (Subsingleton.elim _ _) (Subsingleton.elim _ _) := by
+  let D := Pseudofunctor.yonedaPullbackObj.{u + 1} (qcohOver k) (𝟙_ (Base k))
+    ((restrictToAtlas k H).obj E)
+  have he := atlasTransition_pullback k H E f a
+  have hh := (Iso.eq_comp_inv ((Cat.Hom.toNatIso (D.naturality f.op.toLoc)).app a.snd)).mpr he
+  erw [Category.assoc] at hh
+  exact hh
+
+section PullbackModules
+
+open ModObj.actionQuotient Pseudofunctor.LocallyDiscreteOpToCat
+
+set_option maxHeartbeats 800000 in
+-- The slice and scheme versions of pullback are compared on their underlying modules.
+/-- On underlying modules, restriction of a transition is pullback conjugated by the
+composition comparisons of the two projections (X 4683–4684). -/
+theorem atlasTransition_pullback_modules (E : Quasicoherent k H) {T U : Base k}
+    (f : U ⟶ T) (a : Overlap k H T) :
+    let b : Overlap k H U := (twoFiberProduct.map.{u + 1, u} (atlas k H) (atlas k H) f.op).obj a
+    let x := discreteObjEquiv T a.fst
+    let y := discreteObjEquiv T a.snd
+    let x' := discreteObjEquiv U b.fst
+    let y' := discreteObjEquiv U b.snd
+    let M := ((restrictToAtlas k H).obj E).obj
+    (atlasTransition k H E b).hom.hom =
+      (Scheme.Modules.pullbackCongr (show f.left ≫ x.left = x'.left from
+        congrArg (fun z : U ⟶ 𝟙_ (Base k) ↦ z.left) (Subsingleton.elim (f ≫ x) x'))).inv.app M ≫
+      (Scheme.Modules.pullbackComp f.left x.left).inv.app M ≫
+      (Scheme.Modules.pullback f.left).map (atlasTransition k H E a).hom.hom ≫
+      (Scheme.Modules.pullbackComp f.left y.left).hom.app M ≫
+      (Scheme.Modules.pullbackCongr (show f.left ≫ y.left = y'.left from
+        congrArg (fun z : U ⟶ 𝟙_ (Base k) ↦ z.left) (Subsingleton.elim (f ≫ y) y'))).hom.app M := by
+  have hh := atlasTransition_pullHom k H E f a
+  dsimp only at hh ⊢
+  erw [pullHom_toPseudofunctor_comp qcohPseudofunctor (Over.forget (Spec (CommRingCat.of k)))] at hh
+  erw [hh, qcohPseudofunctor_pullHom_hom, modulesPseudofunctor_pullHom]
+  rfl
+
+end PullbackModules
 
 end Quasicoherent
 
