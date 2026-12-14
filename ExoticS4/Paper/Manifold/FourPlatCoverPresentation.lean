@@ -28,7 +28,7 @@ def insideCapWord : Bool → FreeGroup (Fin 3)
 private def insideCoverRelator (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
   FreeGroup.map Sum.inl (insideCapWord b) * (FreeGroup.of (Sum.inr b))⁻¹
 
-private def outsideCoverRelator (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
+private abbrev outsideCoverRelator (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
   FreeGroup.of (Sum.inr b) * (FreeGroup.map Sum.inl (outsideCapWord b))⁻¹
 
 /-- The four word identifications of the inside and outside edges, with the
