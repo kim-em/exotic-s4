@@ -10,6 +10,7 @@ public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
+public import ExoticS4.Lib.Movie.PlacedPositiveCurl
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -608,6 +609,65 @@ theorem evalSplitSaddleBand_mem {h q : ℤ}
 end SplitSaddleBand
 
 end SplitMorseBands
+
+section PositiveCurlBand
+
+variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+  (hK : ∀ v, IsVertexSquare L p v (K v))
+
+local notation "I" => Icc (PositiveCurl.endpointHeight false) (PositiveCurl.endpointHeight true)
+
+local notation "b₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+
+variable (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+  {R k : Type} [CommRing R] (P : Gl2.Pigments R)
+
+local notation "D" => globalFramedDiagram hK hdisj P k
+
+/-- The traced band and its evaluated word use the same fixed pole,
+return arc, and exterior projection (F l.1272–1279). -/
+def positiveCurlBandExterior : PositiveCurl.Exterior (PositiveCurl.framedContext D) :=
+  .split hK hdisj b₀ (SplitBirth.exists_exterior_bound L p hK).choose_spec.1
+
+/-- Before cutting the critical band, the template and the geometric
+assembly have the same continuation and ordered defining map
+(F l.1272–1279). -/
+theorem positiveCurlBandTrace_eq :
+    positiveCurlBandTrace hK =
+      traceOn (positiveCurlBandExterior (k := k) hK hdisj P).continued I :=
+  rfl
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+/-- The first positive curl band acts by the degree-zero normalized
+inclusion after closing its physical return arc (F l.1272–1283). -/
+def evalPositiveCurlBand :=
+  FoamCat.Reduced.mapFrom Diagram.vacuum
+    (PositiveCurl.normalizedMap D (positiveCurlBandExterior hK hdisj P))
+
+/-- The reverse critical band acts by the normalized projection
+in the same stationary exterior (F l.1272–1283). -/
+def evalPositiveCurlReverseBand :=
+  FoamCat.Reduced.mapFrom Diagram.vacuum
+    (PositiveCurl.normalizedReverseMap D (positiveCurlBandExterior hK hdisj P))
+
+set_option maxHeartbeats 1000000 in
+-- Elaboration unfolds the closed spectator tensor and both shifted complexes.
+/-- The isolated Reidemeister band preserves both gradings after the
+compensating normal correction (F l.1276–1283). -/
+theorem evalPositiveCurlBand_mem {h q : ℤ}
+    {x : (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveStrand).complex)).H}
+    (hx : x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveStrand).complex)).Hdeg h q) :
+    evalPositiveCurlBand hK hdisj P x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveCurl).complex)).Hdeg h q :=
+  FoamCat.Reduced.mapFrom_mem_Hdeg _ _ hx
+
+end PositiveCurlBand
 
 end SphericalCobordism
 
