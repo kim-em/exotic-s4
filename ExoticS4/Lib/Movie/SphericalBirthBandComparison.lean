@@ -3,7 +3,6 @@ module
 
 public import ExoticS4.Lib.Movie.SphericalCobordismAssembly
 public import ExoticS4.Lib.Movie.TraceSubdivision
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
 
 /-!
 # Normal-fibre heights of a split birth
@@ -25,31 +24,11 @@ open scoped ContDiff Topology
 local notation "E3" => EuclideanSpace ℝ (Fin 3)
 local notation "Ambient" => SlabSpace E3
 
-private def heightBump : ContDiffBump (0 : ℝ) where
-  rIn := 1 / 4
-  rOut := 1 / 2
-  rIn_pos := by norm_num
-  rIn_lt_rOut := by norm_num
-
-private def spatialBump (b : ℝ) : ContDiffBump (b + 3) where
-  rIn := 1
-  rOut := 3 / 2
-  rIn_pos := by norm_num
-  rIn_lt_rOut := by norm_num
-
-private def birthNormalBump (b : ℝ) (x : Ambient) : ℝ :=
-  heightBump x.1 * spatialBump b (x.2 0)
-
-private theorem birthNormalBump_contDiff (b : ℝ) : ContDiff ℝ ∞ (birthNormalBump b) :=
-  (heightBump.contDiff.comp contDiff_fst).mul
-    ((spatialBump b).contDiff.comp
-      ((EuclideanSpace.proj 0 : E3 →L[ℝ] ℝ).contDiff.comp contDiff_snd))
-
 /-- Change the first defining coordinate by a supported quadratic term in the
 second defining coordinate (F l.583–598). -/
 @[no_expose] def perturbBirthNormal (b : ℝ) (T : SurfaceData Ambient) : SurfaceData Ambient :=
   ⟨T.carrier, fun x =>
-    T.f x - (birthNormalBump b x * (T.f x 1) ^ 2) • EuclideanSpace.single 0 1⟩
+    T.f x - (SplitBirth.criticalValueCutoff b x * (T.f x 1) ^ 2) • EuclideanSpace.single 0 1⟩
 
 @[simp] theorem perturbBirthNormal_carrier (b : ℝ) (T : SurfaceData Ambient) :
     (perturbBirthNormal b T).carrier = T.carrier := by
@@ -60,7 +39,7 @@ second defining coordinate (F l.583–598). -/
 smooth (F l.583–598). -/
 theorem perturbBirthNormal_contDiffAt (b : ℝ) (T : SurfaceData Ambient) (x : Ambient)
     (hx : ContDiffAt ℝ ∞ T.f x) : ContDiffAt ℝ ∞ (perturbBirthNormal b T).f x :=
-  hx.sub (((birthNormalBump_contDiff b).contDiffAt.mul
+  hx.sub (((SplitBirth.criticalValueCutoff_contDiff b).contDiffAt.mul
     (((EuclideanSpace.proj 1 : E2 →L[ℝ] ℝ).contDiff.contDiffAt.comp x hx).pow 2)).smul
       contDiffAt_const)
 
@@ -85,13 +64,15 @@ theorem perturbBirthNormal_hasFDerivAt (b : ℝ) (T : SurfaceData Ambient) (x : 
     π.hasFDerivAt.comp x hD
   have hsquare : HasFDerivAt (𝕜 := ℝ) (fun y => (T.f y 1) ^ 2) 0 x := by
     simpa [hx] using hsecond.pow 2
-  have hterm : HasFDerivAt (𝕜 := ℝ) (fun y => birthNormalBump b y * (T.f y 1) ^ 2) 0 x := by
-    change HasFDerivAt (birthNormalBump b * fun y => (T.f y 1) ^ 2) 0 x
-    have hB : DifferentiableAt ℝ (birthNormalBump b) x :=
-      (birthNormalBump_contDiff b).contDiffAt.differentiableAt (by simp)
+  have hterm : HasFDerivAt (𝕜 := ℝ)
+      (fun y => SplitBirth.criticalValueCutoff b y * (T.f y 1) ^ 2) 0 x := by
+    change HasFDerivAt (SplitBirth.criticalValueCutoff b * fun y => (T.f y 1) ^ 2) 0 x
+    have hB : DifferentiableAt ℝ (SplitBirth.criticalValueCutoff b) x :=
+      (SplitBirth.criticalValueCutoff_contDiff b).contDiffAt.differentiableAt (by simp)
     simpa [hx] using hB.hasFDerivAt.mul hsquare
   change HasFDerivAt
-    (T.f - fun y => (birthNormalBump b y * (T.f y 1) ^ 2) • EuclideanSpace.single 0 1) D x
+    (T.f - fun y =>
+      (SplitBirth.criticalValueCutoff b y * (T.f y 1) ^ 2) • EuclideanSpace.single 0 1) D x
   simpa using hD.sub (hterm.smul_const (EuclideanSpace.single 0 1 : E2))
 
 /-- The defining maps coincide throughout both regular end bands and on the
@@ -100,14 +81,7 @@ theorem perturbBirthNormal_agrees (b : ℝ) (T : SurfaceData Ambient) :
     AgreeOn (perturbBirthNormal b T) T
       {x | (1 / 2 : ℝ) < |x.1| ∨ x.2 0 < b + 1} := by
   intro x hx
-  have hzero : birthNormalBump b x = 0 := by
-    rcases hx with ht | hs
-    · simp [birthNormalBump, heightBump.zero_of_le_dist (by
-        simpa [heightBump, Real.dist_eq] using ht.le)]
-    · have hd : (3 / 2 : ℝ) ≤ dist (x.2 0) (b + 3) := by
-        rw [Real.dist_eq, abs_of_neg (by linarith)]
-        linarith
-      simp [birthNormalBump, (spatialBump b).zero_of_le_dist hd]
+  have hzero := SplitBirth.criticalValueCutoff_eq_zero (hx.imp le_of_lt le_of_lt)
   exact ⟨Iff.rfl, by simp [perturbBirthNormal, hzero]⟩
 
 /-- Cutting the modified trace into either adjoining regular band preserves
@@ -194,9 +168,8 @@ theorem splitBirthBandTrace_no_height_preserving_normal_comparison
   have ht₀ : w.1 = 0 := ht
   have hs : T.f (depthLine b z) = MorseModel.normal .birth (0, (0, 0), z) := by
     rw [hT _ (by rw [hline₁]; linarith), depthLine_coordinates]
-  have hβ : birthNormalBump b w = 1 := by
-    have htime := heightBump.one_of_mem_closedBall (mem_closedBall_self heightBump.rIn_pos.le)
-    rw [birthNormalBump, ht₀, htime, (spatialBump b).one_of_mem_closedBall (le_of_lt hb), one_mul]
+  have hβ : SplitBirth.criticalValueCutoff b w = 1 :=
+    SplitBirth.criticalValueCutoff_eq_one (by norm_num [ht₀]) (le_of_lt hb)
   have heq : (perturbBirthNormal b T).f w =
       MorseModel.curvedBirthNormal (SplitBirth.coordinates b w) := by
     apply PiLp.ext
@@ -237,5 +210,46 @@ theorem splitBirthBandTrace_not_sameGerm_of_height_preserving
       change T.f (φ.symm (φ x)) = (perturbBirthNormal b T).f (φ x) at h
       rw [φ.symm_apply_apply] at h
       exact h.symm)
+
+/-- The critical-value template exactly represents the perturbed band of the
+fixed-height obstruction. No ambient motion is needed after placing the
+cup with its correct ordered normal coordinates (F l.582–598, 1272–1279). -/
+theorem splitBirthBandTraceWithCriticalValues_quadratic
+    {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+    (hK : ∀ v, IsVertexSquare L p v (K v))
+    (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+    {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type) :
+    splitBirthBandTraceWithCriticalValues hK hdisj P k 1 =
+      perturbBirthNormal (Classical.choose (SplitBirth.exists_exterior_bound L p hK))
+        (splitBirthBandTrace hK hdisj P k) := by
+  refine congrArg₂ SurfaceData.mk rfl (funext fun x => ?_)
+  let b := Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+  change (SplitBirth.continuationWithCriticalValues L p b (fun z => 1 * z ^ 2)).f x =
+    (SplitBirth.continuation L p b).f x -
+      (SplitBirth.criticalValueCutoff b x * ((SplitBirth.continuation L p b).f x 1) ^ 2) •
+        EuclideanSpace.single 0 1
+  rw [SplitBirth.continuationWithCriticalValues_f, one_mul]
+
+/-- The corrected cup with its original regular tails realizes the
+quadratically perturbed band relative to any protected collar. The cuts can
+be chosen anywhere in the two specified regular end intervals
+(F l.582–598, 698–713). -/
+def realizePerturbedSplitBirthBand
+    {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+    (hK : ∀ v, IsVertexSquare L p v (K v))
+    (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+    {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+    (C : Set Ambient) {lo hi : ℝ} (hlo : lo ∈ Ioo (-1 : ℝ) (-(1 / 2)))
+    (hhi : hi ∈ Ioo (1 / 2 : ℝ) 1) :
+    let b := Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+    CollaredSlabRealization
+      (traceOn (joinTrace
+        (joinTrace (SplitBirth.continuation L p b)
+          (SplitBirth.continuationWithCriticalValues L p b (fun z => 1 * z ^ 2)) lo)
+        (SplitBirth.continuation L p b) hi) (Icc (-1) 1))
+      (perturbBirthNormal b (splitBirthBandTrace hK hdisj P k)) C (-1) 1 :=
+  CollaredSlabRealization.stationary inter_subset_right (by
+    rw [splitBirthBandTraceWithCriticalValues_join_regular hK hdisj P k 1 hlo.2 hhi.1,
+      splitBirthBandTraceWithCriticalValues_quadratic hK hdisj P k])
 
 end ExoticS4.Movie.SphericalCobordism
