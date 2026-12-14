@@ -6,8 +6,8 @@ import ExoticS4.Paper.Manifold.FourPlatOutsideMarkAnnularPath
 # The positive strand meridians based at the original outside marking
 
 The outside access from the original marking ends at the exact preimage of the outer
-annular endpoint. This identifies the physical positive-strand meridians with the
-based lower and upper words at their respective cutoffs (X, lines 947–955 and 1034–1039).
+annular endpoint. Given the meridian accesses and a common basing in each half,
+this gives the lower and upper words of the positive meridians (X, lines 947–955 and 1034–1039).
 -/
 
 open TauCeti Set Topology Metric Complex
@@ -75,7 +75,8 @@ def outsideMarkedZeroLoop (b : Bool) (γ : Path (outsideCutoffRay b) (outsideCut
   let p := outsideMarkAnnularZeroPath b
   p.trans ((outsideCutoffLoopZero b γ).trans p.symm)
 
-/-- The marked loop in the common zero plane stays in the exterior of the crossing disk
+/-- Given a cutoff loop in the exterior of the crossing disk, the corresponding marked loop
+in the common zero plane stays in that exterior
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedZeroLoop_outside (b : Bool)
     (γ : Path (outsideCutoffRay b) (outsideCutoffRay b))
@@ -144,7 +145,8 @@ def outsideMarkedCutoffLoop (b : Bool) (γ : Path (outsideCutoffRay b) (outsideC
     apply Subtype.ext
     exact Prod.ext ((congrArg Subtype.val p.target).trans outsideProjection_val) rfl
 
-/-- At every time the original outside loop projects to the prescribed marked zero-plane loop
+/-- Given a cutoff loop in the exterior of the crossing disk, its height-zero lift projects to
+the prescribed marked loop
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedCutoffLoop_projection (b : Bool)
     (γ : Path (outsideCutoffRay b) (outsideCutoffRay b))
@@ -178,7 +180,8 @@ theorem outsideMarkToAnnularBase_decomp (b : Bool) :
       ((outsideMarkAnnularRoundPath b).map (roundIntoSide b).continuous) :=
   Path.ext rfl
 
-/-- A common basing for the two outside meridians at the native preferred point
+/-- Given a path class to the outer annular endpoint, use it to base the two exterior
+meridians at the preferred point of the native half
 (X, lines 947–955 and 1034–1039). -/
 def outsideMarkAnnularWhisker (b : Bool)
     (l : Arrow (roundStar b).center (outsideCutoffAnnularBase b)) :
@@ -187,7 +190,9 @@ def outsideMarkAnnularWhisker (b : Bool)
     (Path.Homotopic.Quotient.mk (outsideMarkToAnnularBase b)).symm
 
 set_option maxHeartbeats 500000 in
--- Comparing the three concatenated paths reduces the native and round subtype casts.
+/-- Given a cutoff loop in the exterior of the crossing disk, inclusion of the marked
+loop into the native half is homotopic to the round cutoff loop conjugated by the
+access from the original outside marking (X, lines 947–955 and 1034–1039). -/
 private theorem outsideMarkedCutoffLoop_cutoff_comparison (b : Bool)
     (γ : Path (outsideCutoffRay b) (outsideCutoffRay b)) (hγ : ∀ t, 1 < ‖(γ t).val + 1‖) :
     ((outsideMarkedCutoffLoop b γ hγ).map
@@ -243,8 +248,9 @@ private theorem outsideMarkedCutoffLoop_cutoff_comparison (b : Bool)
     (congrArg (overlapIntoSide b) outsideIntoOverlap_mark)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The native marked loop maps to the actual cutoff loop with the given positive
-transverse basing (X, lines 947–955 and 1034–1039). -/
+/-- Given a cutoff loop in the exterior of the crossing disk and a path class to the
+outer annular endpoint in the positive transverse piece, the native marked loop maps
+to the based cutoff loop (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedCutoffLoop_intoSide (b : Bool)
     (l : Arrow (roundStar b).center (outsideCutoffAnnularBase b))
     (γ : Path (outsideCutoffRay b) (outsideCutoffRay b)) (hγ : ∀ t, 1 < ‖(γ t).val + 1‖) :
@@ -301,7 +307,8 @@ def outsideCutoffOuterMeridian (b : Bool) (B : OutsideCutoffOuterAccess b) :
     Path (outsideCutoffRay b) (outsideCutoffRay b) :=
   (B.whisker.trans B.meridianBall.meridianLoop).trans B.whisker.symm
 
-/-- The cutoff meridian of the positive inner strand lies outside the crossing disk
+/-- Given the small inner-strand meridian and its access, the based cutoff meridian
+lies outside the crossing disk
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideCutoffInnerMeridian_outside (b : Bool) (A : OutsideCutoffInnerAccess b)
     (t : I) :
@@ -313,7 +320,8 @@ theorem outsideCutoffInnerMeridian_outside (b : Bool) (A : OutsideCutoffInnerAcc
   · exact outsideAnnularSpoke_outside _ _
   · exact A.outside _
 
-/-- The cutoff meridian of the positive outer strand lies outside the crossing disk
+/-- Given the small outer-strand meridian and its access, the based cutoff meridian
+lies outside the crossing disk
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideCutoffOuterMeridian_outside (b : Bool) (B : OutsideCutoffOuterAccess b)
     (t : I) :
@@ -378,8 +386,8 @@ private theorem outerMeridian_round_eq (b : Bool) (B : OutsideCutoffOuterAccess 
     Path.Homotopic.Quotient.mk_symm, rev_trans, Path.Homotopic.Quotient.trans_assoc]
   rfl
 
-/-- The marked inner positive-strand meridian gives the annular conjugate of the inverse
-second letter in the upper native half (X, lines 947–955 and 1034–1039). -/
+/-- Given the inner-strand meridian access and a basing in the upper half, the marked
+meridian gives the annular conjugate of the inverse second letter (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedInnerMeridian_upper_word (A : OutsideCutoffInnerAccess true)
     (l : Arrow (roundStar true).center (outsideCutoffAnnularBase true)) :
     let u := nativeSideLetter true 0 * (nativeSideLetter true 1)⁻¹
@@ -403,7 +411,8 @@ theorem outsideMarkedInnerMeridian_upper_word (A : OutsideCutoffInnerAccess true
   have hi (x) : e x⁻¹ = (e x)⁻¹ := map_inv e x
   simp only [u, v, hm, hi]
 
-/-- The marked inner positive-strand meridian gives the second letter in the lower native half
+/-- Given the inner-strand meridian access and a basing in the lower half, the marked
+meridian gives the second letter
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedInnerMeridian_lower_word (A : OutsideCutoffInnerAccess false)
     (l : Arrow (roundStar false).center (outsideCutoffAnnularBase false)) :
@@ -417,7 +426,8 @@ theorem outsideMarkedInnerMeridian_lower_word (A : OutsideCutoffInnerAccess fals
     outsideInnerMeridian_twisted_lower A (cutoffHeight_le false) l]
   rfl
 
-/-- The marked outer positive-strand meridian gives the second letter in the upper native half
+/-- Given the outer-strand meridian access and a basing in the upper half, the marked
+meridian gives the second letter
 (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedOuterMeridian_upper_word (B : OutsideCutoffOuterAccess true)
     (l : Arrow (roundStar true).center (outsideCutoffAnnularBase true)) :
@@ -431,8 +441,8 @@ theorem outsideMarkedOuterMeridian_upper_word (B : OutsideCutoffOuterAccess true
   exact congrArg (nativeSideLoopTransport true)
     (outsideOuterMeridian_upper B (cutoffHeight_le true) l)
 
-/-- The marked outer positive-strand meridian gives the inverse first letter in the lower
-native half (X, lines 947–955 and 1034–1039). -/
+/-- Given the outer-strand meridian access and a basing in the lower half, the marked
+meridian gives the inverse first letter (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedOuterMeridian_lower_word (B : OutsideCutoffOuterAccess false)
     (l : Arrow (roundStar false).center (outsideCutoffAnnularBase false)) :
     mapBasedLoops ((overlapIntoSide false).comp outsideIntoOverlap)
