@@ -15,7 +15,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 The fixed vectors of each coefficient object include into its degree-zero Hochschild
 cocycles. This yields a comparison with the signed total complex for the rational
-cochain comparison of X lines 4345–4353 and 4923–4929.
+cochain comparison of X lines 4345–4353 and 4923–4926.
 -/
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex₂ TauCeti
@@ -64,7 +64,7 @@ theorem fixedι_injective (M : ComoduleCat.{u, u, u} k H) :
   rw [fixedι_apply, fixedι_apply] at h
   exact h
 
-/-- Every degree-zero Hochschild cocycle comes from a fixed vector
+/-- Given a degree-zero Hochschild cocycle, it comes from a fixed vector
 (X lines 4345–4353). -/
 theorem exists_fixedι_eq (M : ComoduleCat.{u, u, u} k H)
     (x : (Comodule.Cohomology.cochainComplex k H M).X 0)
@@ -91,7 +91,7 @@ private theorem fixedι_naturality {M N : ComoduleCat.{u, u, u} k H} (f : M ⟶ 
   exact Comodule.Hom.fixedMap_apply f x
 
 /-- In each coefficient degree, fixed vectors map into degree-zero Hochschild
-cocycles (X lines 4345–4353 and 4923–4929). -/
+cocycles (X lines 4345–4353 and 4923–4926). -/
 def fixedToBarRow :
     fixedRowFunctor k H ⟶ Comodule.Cohomology.cochainComplexFunctor k H where
   app M := (CochainComplex.fromSingle₀Equiv _ _).symm ⟨fixedι k H M, fixedι_d k H M⟩
@@ -115,7 +115,7 @@ theorem fixedToBarRow_f_zero (M : ComoduleCat.{u, u, u} k H) :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The row comparison induces the inverse of the identification of degree-zero
-Hochschild cohomology with fixed vectors (X lines 4345–4353 and 4923–4929). -/
+Hochschild cohomology with fixed vectors (X lines 4345–4353 and 4923–4926). -/
 theorem homologyMap_fixedToBarRow_zero (M : ComoduleCat.{u, u, u} k H) :
     homologyMap ((fixedToBarRow k H).app M) 0 ≫ (Comodule.Cohomology.cohomologyZeroIso k H M).hom =
       (singleObjHomologySelfIso (.up ℕ) 0 ((fixedFunctor k H).obj M)).hom := by
@@ -138,8 +138,8 @@ theorem homologyMap_fixedToBarRow_zero (M : ComoduleCat.{u, u, u} k H) :
   exact hx
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Fixed vectors in degree zero compute the Hochschild cohomology of an injective
-coefficient object (X lines 4345–4353 and 4923–4929). -/
+/-- Given an injective rational comodule `M`, fixed vectors in degree zero compute the
+Hochschild cohomology of `M` (X lines 4345–4353 and 4923–4926). -/
 theorem quasiIso_fixedToBarRow (M : ComoduleCat.{u, u, u} k H) [Injective M] :
     QuasiIso ((fixedToBarRow k H).app M) := by
   rw [quasiIso_iff]
@@ -160,8 +160,8 @@ theorem quasiIso_fixedToBarRow (M : ComoduleCat.{u, u, u} k H) [Injective M] :
     have hB := isZero_cohomology_of_injective k H M p
     exact hS.isIso hB _
 
-/-- Every positive-degree cocycle in an injective coefficient row is a
-coboundary (X lines 4345–4353 and 4923–4929). -/
+/-- Given a coefficient complex `K` with `K.X q` injective, every cocycle in positive bar
+degree `p + 1` in row `q` is a horizontal coboundary (X lines 4345–4353 and 4923–4926). -/
 theorem exists_barRow_d_eq_of_injective
     (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ) (q : ℤ)
     [Injective (K.X q)] (p : ℕ)
@@ -177,32 +177,32 @@ theorem exists_barRow_d_eq_of_injective
   exact ((C.sc' p (p + 1) (p + 2)).moduleCat_exact_iff.mp hS) x hx
 
 /-- The fixed-vector cochain complex, indexed by integer coefficient degree
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 @[expose] def fixedCochainFunctor :
     CochainComplex (ComoduleCat.{u, u, u} k H) ℤ ⥤ CochainComplex (ModuleCat.{u} k) ℤ :=
   (fixedFunctor k H).mapHomologicalComplex (.up ℤ)
 
 /-- The fixed-vector cochain complex as a bicomplex concentrated in bar degree zero
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 @[expose] def fixedBarBicomplex :
     CochainComplex (ComoduleCat.{u, u, u} k H) ℤ ⥤
       HomologicalComplex₂ (ModuleCat.{u} k) (.up ℕ) (.up ℤ) :=
   (fixedRowFunctor k H).mapHomologicalComplex (.up ℤ) ⋙ flipFunctor _ _ _
 
 /-- The row inclusions give a natural morphism of rational Hochschild bicomplexes
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 @[expose] def fixedToBarBicomplex : fixedBarBicomplex k H ⟶ barBicomplex k H :=
   Functor.whiskerRight ((fixedToBarRow k H).mapHomologicalComplex (.up ℤ)) (flipFunctor _ _ _)
 
 /-- Evaluating the bicomplex comparison in a coefficient degree gives the row
-comparison for that coefficient object (X lines 4345–4353 and 4923–4929). -/
+comparison for that coefficient object (X lines 4345–4353 and 4923–4926). -/
 theorem fixedToBarBicomplex_flip_f
     (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ) (q : ℤ) :
     ((flipFunctor (ModuleCat.{u} k) (.up ℕ) (.up ℤ)).map
       ((fixedToBarBicomplex k H).app K)).f q = (fixedToBarRow k H).app (K.X q) := rfl
 
-/-- The fixed-vector bicomplex vanishes in positive bar degree
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given `p ≠ 0`, the fixed-vector bicomplex vanishes in bar degree `p`
+(X lines 4345–4353 and 4923–4926). -/
 theorem isZero_fixedBarBicomplex_cell
     (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ) (p : ℕ) (q : ℤ) (hp : p ≠ 0) :
     IsZero ((((fixedBarBicomplex k H).obj K).X p).X q) :=
@@ -279,14 +279,14 @@ def fixedBarTotalizationIso :
       rw [CochainComplex.single₀_map_f_zero])
 
 /-- The natural inclusion of the fixed-vector cochain complex into the signed
-Hochschild totalization (X lines 4345–4353 and 4923–4929). -/
+Hochschild totalization (X lines 4345–4353 and 4923–4926). -/
 def fixedToBarTotalization : fixedCochainFunctor k H ⟶ barTotalization k H :=
   (fixedBarTotalizationIso k H).hom ≫
     Functor.whiskerRight (fixedToBarBicomplex k H) (totalFunctor _ _ _ (.up ℤ))
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The total comparison includes fixed vectors in the bar-degree-zero summand
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 theorem fixedToBarTotalization_f
     (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ) (n : ℤ)
     (h : ComplexShape.π (.up ℕ) (.up ℤ) (.up ℤ) (0, n) = n) :

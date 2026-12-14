@@ -1,6 +1,6 @@
 # Fixed vectors and the bounded-below rational bar totalization
 
-For the rational cochain comparison of X lines 4345–4353 and 4923–4929,
+For the rational cochain comparison of X lines 4345–4353 and 4923–4926,
 [`BarFixedVectors.lean`](../../ExoticS4/Lib/ArcGroup/Reduction/BarFixedVectors.lean)
 constructs the natural inclusion of the fixed-vector cochain complex into the
 signed Hochschild totalization. The map is supported in bar degree zero, where

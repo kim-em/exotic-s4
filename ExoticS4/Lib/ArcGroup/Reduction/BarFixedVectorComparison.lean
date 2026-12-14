@@ -12,7 +12,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 # The rational bar comparison for bounded-below complexes of injectives
 
 The fixed-vector complex maps quasi-isomorphically to the signed bar totalization
-(X lines 4345–4353 and 4923–4929). On a finite diagonal, a cochain whose differential
+(X lines 4345–4353 and 4923–4926). On a finite diagonal, a cochain whose differential
 lies in bar degree zero can be reduced to bar degree zero modulo a coboundary,
 using the exactness of the positive Hochschild degrees for injective coefficients.
 -/
@@ -202,7 +202,7 @@ variable (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison in diagonal coordinates is the inclusion of fixed vectors
-in the bar-degree-zero summand (X lines 4345–4353 and 4923–4929). -/
+in the bar-degree-zero summand (X lines 4345–4353 and 4923–4926). -/
 private theorem fixedToBarTotalization_f_diagonal (n : ℤ) :
     ((fixedToBarTotalization k H).app K).f n =
       fixedι k H (K.X n) ≫ (barZeroIso ((barBicomplex k H).obj K) n).inv ≫
@@ -214,7 +214,7 @@ private theorem fixedToBarTotalization_f_diagonal (n : ℤ) :
     Iso.inv_hom_id_assoc]
 
 /-- In positive bar degree, a horizontal cocycle with injective coefficients is a
-horizontal coboundary (X lines 4345–4353 and 4923–4929). -/
+horizontal coboundary (X lines 4345–4353 and 4923–4926). -/
 private theorem barHorizontal_exact_of_injective (n : ℤ) (p : ℕ) [Injective (K.X (n - p))] :
     Function.Exact (barHorizontal ((barBicomplex k H).obj K) n p)
       (barHorizontal ((barBicomplex k H).obj K) (n + 1) (p + 1)) := by
@@ -255,7 +255,7 @@ private theorem barHorizontal_exact_of_injective (n : ℤ) (p : ℕ) [Injective 
       _ = 0 := CategoryTheory.congr_fun (B.d_f_comp_d_f p (p + 1) (p + 1 + 1) q) y
 
 /-- A degree-zero diagonal cochain with vanishing horizontal differential is
-the image of a fixed vector (X lines 4345–4353 and 4923–4929). -/
+the image of a fixed vector (X lines 4345–4353 and 4923–4926). -/
 private theorem exists_fixedToBarTotalization_eq
     (n : ℤ) (x : barTerm ((barBicomplex k H).obj K) n 0)
     (hx : barHorizontal ((barBicomplex k H).obj K) n 0 x = 0) :
@@ -309,7 +309,7 @@ private theorem cocycle_class_eq_zero_iff (K : CochainComplex (ModuleCat k) ℤ)
 
 /-- A cochain map induces an isomorphism on cohomology if it represents every
 cocycle up to a coboundary and reflects coboundaries among cocycles
-(for the bar comparison, X lines 4345–4353 and 4923–4929). -/
+(for the bar comparison, X lines 4345–4353 and 4923–4926). -/
 private theorem quasiIsoAt_of_cocycles (f : K ⟶ L) (n : ℤ)
     (hs : ∀ z : L.X n, L.d n (n + 1) z = 0 →
       ∃ x : K.X n, K.d n (n + 1) x = 0 ∧
@@ -361,7 +361,7 @@ variable {T : CochainComplex (ModuleCat k) ℤ} {A : ℤ → ℕ → ModuleCat k
 
 /-- In a totalization with exact positive horizontal degrees, eliminate the
 positive components of a cochain with differential supported in degree zero
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 private theorem exists_barDegreeZero_add_boundary
     (ι : ∀ n p, A n p ⟶ T.X n) (π : ∀ n p, T.X n ⟶ A n p)
     (h : ∀ n p, A n p ⟶ A (n + 1) (p + 1))
@@ -500,8 +500,9 @@ private theorem exists_fixedToBarTotalization_eq_of_d (n : ℤ) (x : barTerm B n
 
 public section
 
-/-- For a bounded-below complex of injective rational comodules, fixed vectors compute
-the cohomology of the signed bar totalization (X lines 4345–4353 and 4923–4929). -/
+/-- Given a bounded-below cochain complex `K` of rational comodules (`K.IsStrictlyGE b`) whose
+terms are injective, the natural inclusion of the fixed-vector complex into the signed bar
+totalization is a quasi-isomorphism (X lines 4345–4353 and 4923–4926). -/
 theorem quasiIso_fixedToBarTotalization (b : ℤ) [K.IsStrictlyGE b]
     (hinj : ∀ q : ℤ, Injective (K.X q)) :
     QuasiIso ((fixedToBarTotalization k H).app K) := by
