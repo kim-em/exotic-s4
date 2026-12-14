@@ -19,6 +19,7 @@ namespace ExoticS4.KnotBar.Satellite.FourPlat
 
 open private circlePoint innerParameter_sq_lt outerParameter_sq_lt innerParameter_continuous
   twistBoxHeight_continuous twistBoxPlane_inner twistBoxPlane_outer circlePoint_strand
+  twistChart_embedding innerParameter_top
   from ExoticS4.Paper.Manifold.FourPlatTwistBox
 open private bottomLevelBase_eq from ExoticS4.Paper.Manifold.FourPlatPeripheral
 
@@ -527,5 +528,212 @@ theorem leftInnerParallelBox_word (ε : ℝ) (hε : 0 < ε)
       (leftInnerParallelBottomAccess ε hε hm).symm).trans peripheralBoxTrack.symm) =
       upperTwistWord :=
   strandParallelBox_word 1 ε hε hm
+
+private def upperRegion : Set (ℂ × ℝ) :=
+  {q | 0 < q.1.im ∧ 1 ≤ q.2}
+
+private theorem upperRegion_subset : upperRegion ⊆ ChartLinkComplement := by
+  rintro q ⟨him, hh⟩ (⟨z, hz⟩ | ⟨z, hz⟩)
+  · have hheight : (1 : ℝ) ≤ (strand z).2 := (congrArg Prod.snd hz).symm ▸ hh
+    have hs : (z : ℂ).im ≤ 1 / 4 := by
+      have hc : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
+        simpa [Complex.normSq_apply, sq] using Circle.normSq_coe z
+      change 1 ≤ 2 * (z : ℂ).re ^ 2 - 1 + (z : ℂ).im / 2 at hheight
+      by_contra! h
+      nlinarith [mul_pos (by linarith : 0 < (z : ℂ).im) (sub_pos.mpr h)]
+    have he := congrArg Complex.im (congrArg Prod.fst hz)
+    simp [strand, turn_low hs] at he
+    exact him.ne' he.symm
+  · have he : (0 : ℝ) = q.2 := congrArg Prod.snd hz
+    linarith
+
+private def upperRegionInSphere : C(upperRegion, LinkComplement) :=
+  chartIntoSphereComplement.comp
+    ⟨fun q ↦ ⟨q.val, upperRegion_subset q.property⟩, continuous_subtypeVal.subtype_mk _⟩
+
+private theorem upperRegionInSphere_embedding : IsEmbedding upperRegionInSphere := by
+  apply (IsEmbedding.of_comp_iff (g := Subtype.val) IsEmbedding.subtypeVal).mp
+  exact twistChart_embedding.isEmbedding.comp IsEmbedding.subtypeVal
+
+private theorem upperRegionInSphere_convex : Convex ℝ upperRegion := by
+  exact ((convex_Ioi (0 : ℝ)).linear_preimage
+    (Complex.imCLM.toLinearMap.comp (LinearMap.fst ℝ ℂ ℝ))).inter
+    ((convex_Ici (1 : ℝ)).linear_preimage (LinearMap.snd ℝ ℂ ℝ))
+
+private theorem upperRegion_loop_null {x : LinkComplement} (γ : Path x x)
+    (hγ : ∀ t, γ t ∈ Set.range upperRegionInSphere) :
+    γ.Homotopic (Path.refl x) := by
+  have : ContractibleSpace upperRegion :=
+    upperRegionInSphere_convex.contractibleSpace ⟨(Complex.I, 1), by simp [upperRegion]⟩
+  let e := upperRegionInSphere_embedding.toHomeomorph
+  have hx : x ∈ Set.range upperRegionInSphere := by simpa only [Path.source] using hγ 0
+  let p := restrictPath γ _ hγ
+  let δ := p.map e.symm.continuous
+  have hδ := (SimplyConnectedSpace.paths_homotopic δ (Path.refl _)).map upperRegionInSphere
+  have he : ∀ t, upperRegionInSphere (δ t) = γ t := fun t ↦
+    congrArg Subtype.val (e.apply_symm_apply (p t))
+  have hx' : upperRegionInSphere (e.symm ⟨x, hx⟩) = x :=
+    congrArg Subtype.val (e.apply_symm_apply ⟨x, hx⟩)
+  have hδ' := hδ.pathCast hx'.symm hx'.symm
+  have hp : (δ.map upperRegionInSphere.continuous).cast hx'.symm hx'.symm = γ :=
+    Path.ext (funext he)
+  have hq : ((Path.refl (e.symm ⟨x, hx⟩)).map upperRegionInSphere.continuous).cast
+      hx'.symm hx'.symm = Path.refl x := Path.ext (funext fun _ ↦ hx')
+  rwa [hp, hq] at hδ'
+
+private theorem incomingAccess_im_pos (i : Fin 4) (t : I) :
+    0 < (incomingAccess i t : ℂ).im := by
+  by_cases hi : twistBoxIsInner i = true
+  · simp only [incomingAccess, hi, ↓reduceIte, Path.trans_apply]
+    split_ifs
+    · rename_i ht
+      let s : I := ⟨2 * (t : ℝ), by constructor <;> linarith [t.property.1]⟩
+      change 0 < (twistBoxIncomingBasing s : ℂ).im
+      rw [twistBoxIncomingBasing_apply]
+      simp only [Complex.smul_im, I_im, smul_eq_mul, mul_one]
+      linarith [s.property.2]
+    · exact segment_im_pos (by rw [innerAnnularBase_val]; norm_num [Complex.smul_im])
+        (parallelPoint_im_pos i) _
+  · simp only [incomingAccess, ite_eq_right hi, outerAccess, Path.trans_apply]
+    split_ifs
+    · exact segment_im_pos (by rw [annularBase_val]; norm_num [Complex.smul_im])
+        (by simp [imaginaryPoint]) _
+    · exact segment_im_pos (by simp [imaginaryPoint]) (parallelPoint_im_pos i) _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem topAccess_in_upperRegion (i : Fin 4) (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) (t : I) :
+    strandParallelTopAccess i ε hε hm t ∈ Set.range upperRegionInSphere := by
+  unfold strandParallelTopAccess
+  rw [Path.trans_apply]
+  split_ifs
+  · rename_i ht
+    let s : I := ⟨2 * (t : ℝ), by constructor <;> linarith [t.property.1]⟩
+    let z := incomingAccess i s
+    have hq : (twistBoxPlane 0 (z : ℂ), (twistBoxHeight 0 : ℝ)) ∈ upperRegion := by
+      refine ⟨?_, by norm_num [twistBoxHeight]⟩
+      rw [twistBoxPlane_top]
+      obtain ⟨r, hr, hp⟩ := twistBoxRadial_pos_smul (twistBoxHeight 0) (z : ℂ)
+      rw [hp, Complex.smul_im, smul_eq_mul]
+      exact mul_pos hr (incomingAccess_im_pos i s)
+    exact ⟨⟨_, hq⟩, rfl⟩
+  · rename_i ht
+    let s : I := unitInterval.symm ⟨2 * (t : ℝ) - 1, by
+      constructor <;> linarith [le_of_not_ge ht, t.property.2]⟩
+    have hq : shiftedBoxChart i ε hε (s, 0) ∈ upperRegion := by
+      refine ⟨?_, ?_⟩
+      · change 0 < (shiftedCoordinate i ε (s, 0) *
+          (turn (parameter i (twistBoxHeight 0)) : ℂ)).im
+        have hp : parameter i (twistBoxHeight 0) ≤ 1 / 4 := by
+          unfold parameter
+          split
+          · exact innerParameter_top.le
+          · exact (outerParameter_bounds _).2.trans (by norm_num)
+        rw [turn_low hp, Circle.coe_one, mul_one]
+        exact shiftedCoordinate_im_pos i ε hε _
+      · rw [shiftedBoxChart_height]
+        norm_num [twistBoxHeight]
+        exact mul_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr s.property.2)) (sq_nonneg ε)
+    exact ⟨⟨_, hq⟩, rfl⟩
+
+/-- The outer strand at the chosen upper cap (X, lines 947–950). -/
+def upperOuterStrand (right : Bool) : Fin 4 := if right then 3 else 0
+
+/-- The inner strand at the chosen upper cap (X, lines 947–950). -/
+def upperInnerStrand (right : Bool) : Fin 4 := if right then 2 else 1
+
+private def upperCapOrdinate (t : I) : ℝ := (t : ℝ) / 4
+
+private theorem upperCapOrdinate_nonneg (t : I) : 0 ≤ upperCapOrdinate t :=
+  div_nonneg t.property.1 (by norm_num)
+
+private theorem upperCapOrdinate_le (t : I) : upperCapOrdinate t ≤ 1 / 4 := by
+  unfold upperCapOrdinate
+  linarith [t.property.2]
+
+private theorem upperCapOrdinate_sq_le (t : I) : upperCapOrdinate t ^ 2 ≤ 1 := by
+  simpa using (sq_le_sq₀ (upperCapOrdinate_nonneg t) zero_le_one).mpr
+    ((upperCapOrdinate_le t).trans (by norm_num))
+
+/-- The upper cap on either side of the box from the outer strand to the inner strand
+(X, lines 947–950 and 1034–1035). -/
+def upperCapParameter (right : Bool) : C(I, Circle) where
+  toFun t := circlePoint
+    (strandSide (upperOuterStrand right) * √(1 - upperCapOrdinate t ^ 2)) (upperCapOrdinate t) (by
+      rw [mul_pow, side_sq, one_mul, Real.sq_sqrt (sub_nonneg.mpr (upperCapOrdinate_sq_le t)),
+        sub_add_cancel])
+  continuous_toFun := by
+    unfold circlePoint
+    exact (Complex.equivRealProdCLM.symm.continuous.comp
+      (show Continuous (fun t : I ↦
+        (strandSide (upperOuterStrand right) * √(1 - upperCapOrdinate t ^ 2),
+          upperCapOrdinate t)) by
+        unfold upperCapOrdinate
+        fun_prop)).subtype_mk _
+
+/-- The source of the upper cap is on the outer strand (X, lines 947–950). -/
+theorem upperCapParameter_zero (right : Bool) :
+    upperCapParameter right 0 = twistBoxStrandParameter (upperOuterStrand right) 0 := by
+  have ho : outerParameter (twistBoxHeight 0) = 0 := by norm_num [outerParameter, twistBoxHeight]
+  apply Subtype.ext
+  change (⟨strandSide (upperOuterStrand right) * √(1 - upperCapOrdinate 0 ^ 2),
+      upperCapOrdinate 0⟩ : ℂ) =
+    ⟨strandSide (upperOuterStrand right) * radius (upperOuterStrand right) (twistBoxHeight 0),
+      parameter (upperOuterStrand right) (twistBoxHeight 0)⟩
+  cases right <;>
+    norm_num [upperCapOrdinate, parameter, radius, outerRadius, ho, upperOuterStrand,
+      twistBoxIsInner]
+
+/-- The target of the upper cap is on the inner strand (X, lines 947–950). -/
+theorem upperCapParameter_one (right : Bool) :
+    upperCapParameter right 1 = twistBoxStrandParameter (upperInnerStrand right) 0 := by
+  apply Subtype.ext
+  change (⟨strandSide (upperOuterStrand right) * √(1 - upperCapOrdinate 1 ^ 2),
+      upperCapOrdinate 1⟩ : ℂ) =
+    ⟨strandSide (upperInnerStrand right) * radius (upperInnerStrand right) (twistBoxHeight 0),
+      parameter (upperInnerStrand right) (twistBoxHeight 0)⟩
+  cases right <;>
+    norm_num [upperCapOrdinate, parameter, radius, innerRadius, innerParameter_top,
+      upperOuterStrand, upperInnerStrand, strandSide, twistBoxIsInner]
+
+private theorem upperCapParallel_in_upperRegion (right : Bool) (ε : ℝ) (hε : 0 < ε) (t : I) :
+    survivingParallelChart (ε, upperCapParameter right t) ∈ upperRegion := by
+  let s := upperCapOrdinate t
+  let x := strandSide (upperOuterStrand right) * √(1 - s ^ 2)
+  have hx : x ^ 2 = 1 - s ^ 2 := by
+    rw [show x = strandSide (upperOuterStrand right) * √(1 - s ^ 2) from rfl,
+      mul_pow, side_sq, one_mul, Real.sq_sqrt (sub_nonneg.mpr (upperCapOrdinate_sq_le t))]
+  have hs : s ≤ 1 / 4 := upperCapOrdinate_le t
+  have h₀ : 0 ≤ s := upperCapOrdinate_nonneg t
+  change straightenCoordinates ((x : ℂ) + (ε : ℂ) * Complex.I, s) ∈ upperRegion
+  constructor
+  · change 0 < (((x : ℂ) + (ε : ℂ) * Complex.I) * (turn s : ℂ)).im
+    simpa [turn_low hs] using hε
+  · change 1 ≤ 2 * normSq ((x : ℂ) + (ε : ℂ) * Complex.I) - 1 + s / 2
+    simp only [normSq_apply, add_re, add_im, ofReal_re, ofReal_im, mul_re, mul_im, I_re, I_im,
+      mul_zero, sub_zero, add_zero, zero_add, mul_one, ← sq]
+    nlinarith [hx, mul_nonneg h₀ (sub_nonneg.mpr hs), sq_nonneg ε]
+
+/-- The shifted upper cap, based at the upper annular point by the same strand accesses
+used in `strandParallelBox_word`, represents the identity on either side
+(X, lines 947–950 and 1034–1035). -/
+theorem upperCapParallel_word (right : Bool) (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
+    let F := survivingParallel ε hm
+    let P := (Path.id.map (F.comp (upperCapParameter right)).continuous).cast
+      (congrArg F (upperCapParameter_zero right)).symm
+      (congrArg F (upperCapParameter_one right)).symm
+    pathClass (((strandParallelTopAccess (upperOuterStrand right) ε hε hm).trans P).trans
+      (strandParallelTopAccess (upperInnerStrand right) ε hε hm).symm) = 1 := by
+  dsimp only
+  rw [← pathClass_refl]
+  apply pathClass_eq
+  apply upperRegion_loop_null
+  intro t
+  simp only [Path.trans_apply, Path.symm_apply]
+  split_ifs
+  · exact topAccess_in_upperRegion _ ε hε hm _
+  · exact ⟨⟨_, upperCapParallel_in_upperRegion right ε hε _⟩, rfl⟩
+  · exact topAccess_in_upperRegion _ ε hε hm _
 
 end ExoticS4.KnotBar.Satellite.FourPlat
