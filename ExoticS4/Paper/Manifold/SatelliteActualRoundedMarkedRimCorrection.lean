@@ -6,7 +6,8 @@ import ExoticS4.Paper.Manifold.SatelliteRimPatchMarkedTransfer
 
 Reparametrize one rectangle in a normalized pair of pants to obtain a marked
 boundary homeomorphism that is a local diffeomorphism near a closed rim arc.
-This applies to the marking of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883.
+Paper X, §2.2, lines 652–656 and §2.4, lines 864–883, describes the marking.
+The signed-depth coordinates and the supported correction are constructions of the formalization.
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -34,7 +35,8 @@ local instance actualRoundedMarkedRimBoundary (p : ℕ) (hp : Odd p) :
 
 /-- Given the rescaled boundary formula on the chosen pair of pants, a regular
 angular interval on which the exponential is injective, and a smooth angular
-cutoff equal to one on the core, reparametrize one closed rectangle of the marked
+cutoff vanishing near the interval endpoints and equal to one on the core,
+reparametrize one closed rectangle of the marked
 boundary comparison. The replacement preserves every cuff parametrization. The
 original rectangle has the prescribed outer seam parametrization. Over the central
 subrectangle the new parametrization rescales the signed depth by a positive
@@ -142,7 +144,7 @@ end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open SignedDepth StandardMarking BarAtlas DrilledTube
-open private cover cover_local from ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCalibration
+open private cover cover_local from ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCoordinates
 
 /-- Given a common parametrization of the central rectangle in which the source
 rescales signed depth by a positive constant in smooth wall coordinates, the

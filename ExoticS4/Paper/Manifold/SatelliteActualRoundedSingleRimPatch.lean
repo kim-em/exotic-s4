@@ -342,7 +342,7 @@ theorem exists_actual_rimPatch_straight_branches_chart (p : ℕ) (hp : Odd p) (e
           (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
           (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
   obtain ⟨B, F, S, r, m, hS, hCS, hr, hrR, hm, _, hdata⟩ :=
-    exists_uniform_roundedRim_calibration p hp e b n s E h₀ h₁ _ isCompact_Icc hreg hR
+    exists_uniform_roundedRim_coordinates p hp e b n s E h₀ h₁ _ isCompact_Icc hreg hR
   let c := min m 1 / 2
   have hc : 0 < c := half_pos (lt_min hm zero_lt_one)
   have hc' : c < min m 1 := half_lt_self (lt_min hm zero_lt_one)

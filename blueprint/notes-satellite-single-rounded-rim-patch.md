@@ -2,7 +2,8 @@
 
 Paper X, §2.2, lines 652–656, specifies the two self cuffs and the external
 cuff. Section 2.4, lines 864–883, describes the product with the pair of pants
-and the separating curve on its boundary.
+and the separating curve on its boundary. The signed-depth coordinates and
+the relative correction on a rim patch are constructions of the formalization.
 
 Given an odd parameter `p`, a choice `e` of bar end, a choice `i : Fin 2` of
 normalized pair of pants, a winding integer `n`, and a rounding time `s`,
