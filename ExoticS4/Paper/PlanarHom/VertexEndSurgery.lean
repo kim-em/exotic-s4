@@ -333,16 +333,21 @@ private theorem blueTrace_e_mul (R : Type) [CommRing R] (j : Fin 2) (y : Blue R)
     blueTrace R (e j * y) = MvPolynomial.X j * blueTrace R y := by
   simp [blueTrace, RankTwo.sphereTrace_apply, e_def]
 
-/-- In the ordinary specialization, the local vertex merge is the
-multiplication table of `R[X]/(X²)` on the two incoming cup bases and the
-four-interval output circle (X, lines 3992–3996, 4075–4077). -/
+/-- The coefficient of the `c`-labelled output circle of the marked vertex merge
+on the two input cup states, specialized at the two equivariant parameters
+zero (X, lines 3992–3996 and 4075–4077). -/
+def ordinaryMergeCoefficient (R : Type) [CommRing R] (a b c : Fin 2) : R :=
+  MvPolynomial.constantCoeff
+    (sewn.blueState R
+      (IntervalSewing.sum (Function.Embedding.refl Bool) saddleIntervals cups disk
+        (fun n : Bool => (if n then b else a).val) (fun _ => 0)) (fun _ => c))
+
+/-- The ordinary vertex merge is the multiplication table of `R[X]/(X²)`
+on the two incoming cup bases and the four-interval output circle
+(X, lines 3992–3996 and 4075–4077). -/
 theorem sewn_ordinary_coefficient (R : Type) [CommRing R] (a b c : Fin 2) :
-    MvPolynomial.constantCoeff
-      (sewn.blueState R
-        (IntervalSewing.sum (Function.Embedding.refl Bool) saddleIntervals cups disk
-          (fun n : Bool => (if n then b else a).val) (fun _ => 0)) (fun _ => c)) =
-      if a.val + b.val = c.val then 1 else 0 := by
-  rw [sewn_blueState]
+    ordinaryMergeCoefficient R a b c = if a.val + b.val = c.val then 1 else 0 := by
+  rw [ordinaryMergeCoefficient, sewn_blueState]
   simp only [Bool.false_eq_true, ↓reduceIte]
   by_cases h : a.val + b.val < 2
   · let d : Fin 2 := ⟨a.val + b.val, h⟩
