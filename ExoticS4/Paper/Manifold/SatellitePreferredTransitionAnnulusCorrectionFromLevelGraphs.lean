@@ -227,7 +227,10 @@ the central circle, the preferred collar formula through half-width `η`,
 agreement of the germs of `Q` and `T'` over the images of the outer levels
 `±R`, and local smooth inverses for `T'` and the angular maps there, the two
 signed annuli admit relative corrections with inner levels at depths `±r`,
-where `0 < r < R`, `r < η`, and `r < rMax`
+where `0 < r < R`, `r < η`, and `r < rMax`. The expanded annuli lie in the
+buffer, avoid the marked cuffs, and have the same closed images under `Q`
+and the corrections. Each correction agrees with `Q` on both selected
+levels and off its expanded open annulus
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualAnnulusCorrectionAtSignedLevels_of_centerWidth
     (T T' : SideComparison (p := p) (hp := hp))
@@ -252,8 +255,22 @@ theorem exists_preferredTransition_actualAnnulusCorrectionAtSignedLevels_of_cent
     (hang : ∀ (t : ℝ) (ht : |t| = R), IsLocalDiffeomorph (𝓡 1) (𝓡 1) ∞
       (fun w : Circle ↦ (E ⟨(w, t), ht.trans_lt hRL⟩).1))
     {rMax : ℝ} (hrMax : 0 < rMax) :
-    ∃ r ∈ Ioo (0 : ℝ) R, r < rMax ∧ r < η ∧ ∀ b : Bool, Nonempty
-      (PreferredPhysicalAnnulusCorrection Q (if b then r else -R) (if b then R else -r) b) := by
+    ∃ r ∈ Ioo (0 : ℝ) R, r < rMax ∧ r < η ∧ ∀ side : Bool,
+      let a := if side then r else -R
+      let b := if side then R else -r
+      ∃ J : PreferredPhysicalAnnulusCorrection Q a b side,
+        -L < J.lower ∧ J.upper < L ∧
+        EqOn J.comparison.homeomorph Q.homeomorph
+          (cuffInclusion 2 '' DepthBand J.lower J.upper)ᶜ ∧
+        preferredTransitionAnnularBand J.comparison.homeomorph J.lower J.upper =
+          preferredTransitionAnnularBand Q.homeomorph J.lower J.upper ∧
+        (∀ j w, Q.homeomorph (positiveSatelliteBoundaryMarking.cuff j w) ∉
+          preferredTransitionAnnularBand Q.homeomorph J.lower J.upper) ∧
+        ∀ w : Circle,
+          J.comparison.homeomorph (cuffInclusion 2 (w, a)) =
+            Q.homeomorph (cuffInclusion 2 (w, a)) ∧
+          J.comparison.homeomorph (cuffInclusion 2 (w, b)) =
+            Q.homeomorph (cuffInclusion 2 (w, b)) := by
   let O := preferredTransitionCuffCoordinates E
   have hL := hR.trans hRL
   obtain ⟨σ, r, A, hσ, hrAll, hrL, _, hrη, _, _, _, hsign, hinner⟩ :=
@@ -334,22 +351,20 @@ theorem exists_preferredTransition_actualAnnulusCorrectionAtSignedLevels_of_cent
   have hord₁ : σ * (O (eJ.symm 1, r)).2 < σ * (O (e₁.symm 1, R)).2 := by
     rw [heJ, he₁, eJ.apply_symm_apply, e₁.apply_symm_apply]
     exact (hOrder 1).2.2.2
-  refine ⟨r, hr, hrMax', hrη, fun b ↦ ?_⟩
-  cases b
-  · obtain ⟨J, _⟩ := exists_preferredPhysicalAnnulusCorrection_of_order (neg_lt_neg hRL)
-        (neg_lt_neg hr.2) ((neg_lt_zero.mpr hr.1).trans hL) false (neg_lt_zero.mpr hr.1)
-        c Q E hE hEeq e₀ eI
-        (hlOuter (-R) C₀ hshift₀ (fun w ↦ (hloc₀ (w, 0) (by simpa using hδ₀.1.le)).2.1))
-        (fun w ↦ hlInner w hrneg (by simpa only [abs_neg, abs_of_nonneg hr.1.le] using hrη))
-        (fun w ↦ congrArg Prod.fst (he₀ w)) (fun w ↦ congrArg Prod.fst (heI w))
-        hdeg₀ hdegI hσ ⟨1, hord₀⟩
-    exact ⟨J⟩
-  · obtain ⟨J, _⟩ := exists_preferredPhysicalAnnulusCorrection_of_order
-        ((neg_lt_zero.mpr hL).trans hr.1) hr.2 hRL true hr.1 c Q E hE hEeq eJ e₁
-        (fun w ↦ hlInner w hrpos (by simpa only [abs_of_nonneg hr.1.le] using hrη))
-        (hlOuter R C₁ hshift₁ (fun w ↦ (hloc₁ (w, 0) (by simpa using hδ₁.1.le)).2.1))
-        (fun w ↦ congrArg Prod.fst (heJ w)) (fun w ↦ congrArg Prod.fst (he₁ w))
-        hdegJ hdeg₁ hσ ⟨1, hord₁⟩
-    exact ⟨J⟩
+  refine ⟨r, hr, hrMax', hrη, fun side ↦ ?_⟩
+  cases side
+  · exact exists_preferredPhysicalAnnulusCorrection_of_order (neg_lt_neg hRL)
+      (neg_lt_neg hr.2) ((neg_lt_zero.mpr hr.1).trans hL) false (neg_lt_zero.mpr hr.1)
+      c Q E hE hEeq e₀ eI
+      (hlOuter (-R) C₀ hshift₀ (fun w ↦ (hloc₀ (w, 0) (by simpa using hδ₀.1.le)).2.1))
+      (fun w ↦ hlInner w hrneg (by simpa only [abs_neg, abs_of_nonneg hr.1.le] using hrη))
+      (fun w ↦ congrArg Prod.fst (he₀ w)) (fun w ↦ congrArg Prod.fst (heI w))
+      hdeg₀ hdegI hσ ⟨1, hord₀⟩
+  · exact exists_preferredPhysicalAnnulusCorrection_of_order
+      ((neg_lt_zero.mpr hL).trans hr.1) hr.2 hRL true hr.1 c Q E hE hEeq eJ e₁
+      (fun w ↦ hlInner w hrpos (by simpa only [abs_of_nonneg hr.1.le] using hrη))
+      (hlOuter R C₁ hshift₁ (fun w ↦ (hloc₁ (w, 0) (by simpa using hδ₁.1.le)).2.1))
+      (fun w ↦ congrArg Prod.fst (heJ w)) (fun w ↦ congrArg Prod.fst (he₁ w))
+      hdegJ hdeg₁ hσ ⟨1, hord₁⟩
 
 end ExoticS4.KnotBar.Satellite
