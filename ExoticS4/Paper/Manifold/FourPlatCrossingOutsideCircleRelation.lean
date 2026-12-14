@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
 import ExoticS4.Paper.Manifold.FourPlatCrossingOutsideMarkUpperWord
 
 /-!
@@ -94,10 +95,10 @@ theorem outsideCircle_eq_of_outsideStrandWords {G : Type*} [Group G]
     upper (((nativeSideLetter true 1)⁻¹ * nativeSideLetter true 0) ^ (-2 : ℤ) *
         (nativeSideLetter true 0 * (nativeSideLetter true 1)⁻¹) ^ 2) =
       lower (nativeSideLetter false 0 * (nativeSideLetter false 1)⁻¹) := by
-  have hl : lower (nativeSideLetter false 0) = (upper (nativeSideLetter true 1))⁻¹ := by
-    rw [outer, inv_inv]
-  dsimp only at inner
-  simp only [map_mul, map_inv, hl, inner, zpow_neg, zpow_ofNat, pow_two]
+  simp only [map_mul, map_inv, map_zpow, map_pow]
+  apply crossingDisk_eq_of_strandRelations outer
+  simp only [pow_two] at *
+  rw [inner]
   group
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

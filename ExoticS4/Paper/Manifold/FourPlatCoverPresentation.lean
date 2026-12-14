@@ -28,11 +28,13 @@ def insideCapWord : Bool → FreeGroup (Fin 3)
 private def insideCoverRelator (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
   FreeGroup.map Sum.inl (insideCapWord b) * (FreeGroup.of (Sum.inr b))⁻¹
 
+private def outsideCoverRelator (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
+  FreeGroup.of (Sum.inr b) * (FreeGroup.map Sum.inl (outsideCapWord b))⁻¹
+
 /-- The four word identifications of the inside and outside edges, with the
 lower cap generators still present (X l.947–955, l.1037–1039). -/
 def crossingCoverRelators : Set (FreeGroup (Fin 3 ⊕ Bool)) :=
-  Set.range (fun b ↦ FreeGroup.of (Sum.inr b) *
-    (FreeGroup.map Sum.inl (outsideCapWord b))⁻¹) ∪ Set.range insideCoverRelator
+  Set.range outsideCoverRelator ∪ Set.range insideCoverRelator
 
 private def substituteCaps : FreeGroup (Fin 3 ⊕ Bool) →* FreeGroup (Fin 3) :=
   FreeGroup.lift (Sum.elim FreeGroup.of outsideCapWord)
@@ -95,5 +97,163 @@ theorem ker_retainedCrossingWords :
   change retainedCrossingWords w = 1 ↔ w ∈ Subgroup.normalClosure straightLowerRelators
   rw [← crossingCoverWordsEquiv_symm_mk, ← map_one crossingCoverWordsEquiv.symm,
     MulEquiv.apply_eq_iff_eq, PresentedGroup.mk_eq_one_iff]
+
+/-! ## Native stable-letter coordinates -/
+
+private abbrev nativeRetained (i : Fin 3) : FreeGroup (Fin 3 ⊕ Bool) :=
+  FreeGroup.of (Sum.inl i)
+
+private abbrev nativeLower (b : Bool) : FreeGroup (Fin 3 ⊕ Bool) :=
+  FreeGroup.of (Sum.inr b)
+
+private abbrev nativeTwist : FreeGroup (Fin 3 ⊕ Bool) :=
+  (nativeRetained 0 * (nativeRetained 1)⁻¹) ^ 2
+
+private abbrev nativeMeridian : FreeGroup (Fin 3 ⊕ Bool) :=
+  (nativeRetained 2)⁻¹
+
+private def outsideNativeRelator : Bool → FreeGroup (Fin 3 ⊕ Bool)
+  | false => nativeLower false * nativeRetained 1
+  | true => (nativeLower true)⁻¹ * (nativeTwist⁻¹ * nativeRetained 1 * nativeTwist)⁻¹
+
+private def insideNativeRelator : Bool → FreeGroup (Fin 3 ⊕ Bool)
+  | false =>
+    nativeMeridian * (nativeRetained 0)⁻¹ * nativeMeridian⁻¹ * (nativeLower false)⁻¹
+  | true =>
+    nativeMeridian * (nativeTwist⁻¹ * nativeRetained 0 * nativeTwist) * nativeMeridian⁻¹ *
+      nativeLower true
+
+private def nativeStrandRelators : Set (FreeGroup (Fin 3 ⊕ Bool)) :=
+  Set.range outsideNativeRelator ∪ Set.range insideNativeRelator
+
+private def nativeDiskRelator : FreeGroup (Fin 3 ⊕ Bool) :=
+  ((nativeRetained 1)⁻¹ * nativeRetained 0) ^ (-2 : ℤ) * nativeTwist *
+    (nativeLower false * (nativeLower true)⁻¹)⁻¹
+
+/-- The five crossing edge relations in the native stable letters (X l.947–955 and
+l.1034–1039). The indices `0` and `1` give the two upper letters and `2` gives the
+nonpreferred crossing stable letter. The Boolean indices give the two lower letters.
+For these letters `a, b, t, c, e`, put `m = t⁻¹` and `d = (a*b⁻¹)^2`.
+The exterior strand relations are `b = c⁻¹` and `d⁻¹*b⁻¹*d = e`.
+The interior relations are `c = m*a⁻¹*m⁻¹` and `e⁻¹ = m*d⁻¹*a*d*m⁻¹`. -/
+def crossingGeometricRelators : Set (FreeGroup (Fin 3 ⊕ Bool)) :=
+  insert nativeDiskRelator nativeStrandRelators
+
+/-- The two exterior strand equations imply the disk equation, in the native
+stable-letter signs (X l.947–955 and l.1034–1039). -/
+theorem crossingDisk_eq_of_strandRelations {G : Type*} [Group G] {a b c e : G}
+    (outer : b = c⁻¹) (inner : e = ((a * b⁻¹) ^ 2)⁻¹ * b⁻¹ * (a * b⁻¹) ^ 2) :
+    (b⁻¹ * a) ^ (-2 : ℤ) * (a * b⁻¹) ^ 2 = c * e⁻¹ := by
+  have hc : c = b⁻¹ := by rw [outer, inv_inv]
+  simp only [hc, inner, zpow_neg, zpow_ofNat, pow_two]
+  group
+
+private theorem nativeDisk_eq_one {G : Type*} [Group G]
+    (f : FreeGroup (Fin 3 ⊕ Bool) →* G)
+    (outer : f (outsideNativeRelator false) = 1)
+    (inner : f (outsideNativeRelator true) = 1) :
+    f nativeDiskRelator = 1 := by
+  simp only [outsideNativeRelator, map_mul, map_inv, map_pow, mul_eq_one_iff_eq_inv,
+    inv_inv] at outer inner
+  simp only [nativeDiskRelator, map_mul, map_inv, map_zpow, map_pow, mul_inv_eq_one]
+  apply crossingDisk_eq_of_strandRelations (by rw [outer, inv_inv])
+  apply inv_injective
+  rw [inner]
+  group
+
+private theorem nativeNormalClosure :
+    Subgroup.normalClosure crossingGeometricRelators =
+      Subgroup.normalClosure nativeStrandRelators := by
+  apply le_antisymm
+  · apply Subgroup.normalClosure_le_normal
+    intro w hw
+    rcases Set.mem_insert_iff.mp hw with rfl | hw
+    · apply PresentedGroup.mk_eq_one_iff.mp
+      exact nativeDisk_eq_one (PresentedGroup.mk nativeStrandRelators)
+        (PresentedGroup.one_of_mem (Or.inl ⟨false, rfl⟩))
+        (PresentedGroup.one_of_mem (Or.inl ⟨true, rfl⟩))
+    · exact Subgroup.subset_normalClosure hw
+  · exact Subgroup.normalClosure_mono (Set.subset_insert _ _)
+
+private def crossingSignWords : Fin 3 ⊕ Bool → FreeGroup (Fin 3 ⊕ Bool)
+  | Sum.inl i => (nativeRetained i)⁻¹
+  | Sum.inr false => nativeLower false
+  | Sum.inr true => (nativeLower true)⁻¹
+
+private theorem crossingSignWords_twice (w : FreeGroup (Fin 3 ⊕ Bool)) :
+    FreeGroup.lift crossingSignWords (FreeGroup.lift crossingSignWords w) = w := by
+  have h : (FreeGroup.lift crossingSignWords).comp (FreeGroup.lift crossingSignWords) =
+      MonoidHom.id _ := by
+    ext x
+    rcases x with i | b
+    · simp [crossingSignWords]
+    · cases b <;> simp [crossingSignWords]
+  exact DFunLike.congr_fun h w
+
+private theorem crossingSignWords_outside (b : Bool) :
+    FreeGroup.lift crossingSignWords (outsideNativeRelator b) = outsideCoverRelator b := by
+  cases b <;>
+    simp [outsideNativeRelator, outsideCoverRelator, outsideCapWord, linkTwistWord,
+      crossingSignWords, MonoidHom.map_inv]
+
+private theorem crossingSignWords_inside (b : Bool) :
+    FreeGroup.lift crossingSignWords (insideNativeRelator b) = insideCoverRelator b := by
+  cases b <;>
+    simp [insideNativeRelator, insideCoverRelator, insideCapWord, linkTwistWord,
+      crossingSignWords, MonoidHom.map_inv]
+
+private def nativeStrandEquivCrossingCover :
+    PresentedGroup nativeStrandRelators ≃* PresentedGroup crossingCoverRelators := by
+  refine PresentedGroup.equivOfGeneratorWords crossingSignWords crossingSignWords ?_ ?_ ?_ ?_
+  · rintro _ (⟨b, rfl⟩ | ⟨b, rfl⟩)
+    · rw [crossingSignWords_outside]
+      exact PresentedGroup.one_of_mem (Or.inl ⟨b, rfl⟩)
+    · rw [crossingSignWords_inside]
+      exact PresentedGroup.one_of_mem (Or.inr ⟨b, rfl⟩)
+  · rintro _ (⟨b, rfl⟩ | ⟨b, rfl⟩)
+    · rw [← crossingSignWords_outside, crossingSignWords_twice]
+      exact PresentedGroup.one_of_mem (Or.inl ⟨b, rfl⟩)
+    · rw [← crossingSignWords_inside, crossingSignWords_twice]
+      exact PresentedGroup.one_of_mem (Or.inr ⟨b, rfl⟩)
+  all_goals
+    intro x
+    rw [← FreeGroup.lift_apply_of (f := crossingSignWords) (x := x), crossingSignWords_twice]
+    rfl
+
+/-- Delete the redundant exterior disk relation and change the orientations of the
+generators to obtain the crossing-cover presentation (X l.947–955 and l.1034–1039). -/
+def crossingGeometricEquivCover :
+    PresentedGroup crossingGeometricRelators ≃* PresentedGroup crossingCoverRelators :=
+  (PresentedGroup.equivOfNormalClosureEq nativeNormalClosure).trans nativeStrandEquivCrossingCover
+
+/-- Both upper letters and the nonpreferred crossing stable letter map to the
+inverses of their corresponding retained generators (X l.947–955 and l.1034–1039). -/
+@[simp] theorem crossingGeometricEquivCover_inl (i : Fin 3) :
+    crossingGeometricEquivCover (PresentedGroup.of (Sum.inl i)) =
+      (PresentedGroup.of (Sum.inl i))⁻¹ := by
+  unfold crossingGeometricEquivCover
+  rw [MulEquiv.trans_apply]
+  change nativeStrandEquivCrossingCover
+    (PresentedGroup.equivOfNormalClosureEq nativeNormalClosure (PresentedGroup.mk _ _)) = _
+  rw [PresentedGroup.equivOfNormalClosureEq_mk]
+  change nativeStrandEquivCrossingCover (PresentedGroup.of _) = _
+  unfold nativeStrandEquivCrossingCover
+  rw [PresentedGroup.equivOfGeneratorWords_of]
+  exact map_inv (PresentedGroup.mk _) _
+
+/-- The first lower letter is the first cap generator, and the second lower letter
+is the inverse of the second cap generator (X l.947–955 and l.1034–1039). -/
+@[simp] theorem crossingGeometricEquivCover_inr (b : Bool) :
+    crossingGeometricEquivCover (PresentedGroup.of (Sum.inr b)) =
+      if b then (PresentedGroup.of (Sum.inr b))⁻¹ else PresentedGroup.of (Sum.inr b) := by
+  unfold crossingGeometricEquivCover
+  rw [MulEquiv.trans_apply]
+  change nativeStrandEquivCrossingCover
+    (PresentedGroup.equivOfNormalClosureEq nativeNormalClosure (PresentedGroup.mk _ _)) = _
+  rw [PresentedGroup.equivOfNormalClosureEq_mk]
+  change nativeStrandEquivCrossingCover (PresentedGroup.of _) = _
+  unfold nativeStrandEquivCrossingCover
+  rw [PresentedGroup.equivOfGeneratorWords_of]
+  cases b <;> simp [crossingSignWords, PresentedGroup.of]
 
 end ExoticS4.KnotBar.Satellite.FourPlat
