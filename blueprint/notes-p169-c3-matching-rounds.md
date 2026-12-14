@@ -14,7 +14,9 @@ from arity two onwards, the vacuum from #2287 at arity zero, and the marked equa
 of #2304 at arity one. The resulting bend preserves the homological degree and subtracts the
 number of matching arcs from the quantum degree (F l.1229–1231, 1296–1299).
 
-Task 29 still has to calculate the actual signed cup and cap movies on the two unknot labels and
-then on the subset cups indexed by these components. The opposite bends require the signed
+`Gl2DiskTheory.roundedCupBasis` transports the algebraic matching cup basis to
+the selected round at higher arities, indexed by subsets of the planar components. The quantum
+degree of the cup with dots on `S` is `-c + 2 |S|` for `c` circles. Task 29 still has to
+calculate the actual signed cup and cap movies on the two unknot labels and then on these subsets. The opposite bends require the signed
 sweep-around comparison. The snake identities in F l.1297–1298 leave the simultaneous sign
 choice of the unit and counit undetermined (PI-015).
