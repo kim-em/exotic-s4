@@ -1,7 +1,7 @@
 # Smooth local inverses for the self-smoothed four-rim comparison
 
-Paper X, §2.2, lines 652–656, describes the two self annuli and the exterior
-annulus of the genus-two marking. Section 2.4, lines 864–883, describes the
+Paper X, §2.2, lines 649–656, describes the two self annuli and the exterior
+annulus of the genus-two marking. Section 2.4, lines 857–875, describes the
 strand-tube product and its attachment along the outer cuff.
 
 At full rounding, `exists_actual_four_rounded_rim_comparison_with_smooth_selfBands`

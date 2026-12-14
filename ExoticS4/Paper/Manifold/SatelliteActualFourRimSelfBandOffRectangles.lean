@@ -23,7 +23,7 @@ open private BoundaryComparisonGermEq.precompose from
 /-- Given pointwise agreement outside the four actual open marked rectangles, the
 self-band-corrected comparisons and their inverses agree as germs over every target
 outside the images of the four closed marked rectangles
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_germs_off_rectangles
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
     {P : ∀ b, RegularRimAngularIntervals b ε}
@@ -34,7 +34,7 @@ theorem ActualFourRoundedRimComparison.selfBandCorrection_germs_off_rectangles
     let S := intrinsicSmoothSelfBandCorrection hδ hR
     let J := S.trans W.homeomorph
     let T := S.trans M
-    BoundaryComparisonGermEq J T y ∧ J.symm =ᶠ[𝓝 y] T.symm := by
+    BoundaryComparisonGermEq J T y := by
   let A (i : Bool × Bool) := markedRimPatch (if i.2 then 1 else 0) (W.rectangle i.1 i.2).old
   have hx : M.symm y ∉ ⋃ i, closure (A i) := by
     intro h
@@ -54,7 +54,6 @@ theorem ActualFourRoundedRimComparison.selfBandCorrection_germs_off_rectangles
     exact hz (mem_iUnion.mpr ⟨i, subset_closure hi⟩)
   have hg : BoundaryComparisonGermEq W.homeomorph M y := by
     simpa only [M.apply_symm_apply] using (germEq_at_image he)
-  have hs := BoundaryComparisonGermEq.precompose hg (intrinsicSmoothSelfBandCorrection hδ hR)
-  exact ⟨hs, hs.symm_eventuallyEq⟩
+  exact BoundaryComparisonGermEq.precompose hg (intrinsicSmoothSelfBandCorrection hδ hR)
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants

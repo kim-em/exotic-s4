@@ -11,15 +11,15 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open BarAtlas CornerRounding DrilledTube StandardMarking
 
-/-- The compact bar atlas used by its intrinsic boundary (X, §2.4, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (X, §2.4, lines 857–860). -/
 local instance selfSmoothedRimBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- The smooth structure on the compact bar (Paper X, §2.4, lines 861–867). -/
+/-- The smooth structure on the compact bar (Paper X, §2.4, lines 857–860). -/
 local instance selfSmoothedRimBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
-/-- The induced smooth structure on the boundary (Paper X, §2.4, lines 861–867). -/
+/-- The induced smooth structure on the boundary (Paper X, §2.4, lines 857–860). -/
 local instance selfSmoothedRimBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -32,7 +32,7 @@ of smooth local invertibility is confined to the rounded exterior cuff and the
 zero-depth points of the native outer rims outside the closed angular cores. The same
 comparison satisfies the core-depth and support-width bounds, and its rectangles
 map into their respective supports
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 theorem exists_actual_four_rounded_rim_comparison_with_smooth_selfBands
     (p : ℕ) (hp : Odd p) (n : ℤ) {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {ε r : ℝ}

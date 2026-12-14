@@ -60,7 +60,7 @@ private theorem exists_larger_rim_core {b : Bool} {ε : ℝ} (P : RegularRimAngu
 
 /-- The corrected and reference comparisons agree outside the union of the four actual
 open marked rim rectangles
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 def ActualFourRoundedRimComparison.AgreesOffOpenRectangles
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
     {P : ∀ b, RegularRimAngularIntervals b ε} (W : ActualFourRoundedRimComparison p hp n s M P) :
@@ -72,7 +72,7 @@ def ActualFourRoundedRimComparison.AgreesOffOpenRectangles
 has the closed-rectangle local inverses and agrees with the reference outside the four
 actual open marked rim rectangles. The same comparison satisfies the depth and width
 bounds and the support inclusion for all four rectangles
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (E : Bool → ℂ ≃ₘ[ℝ] ℂ) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)

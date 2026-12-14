@@ -9,7 +9,7 @@ zero-depth rim point covered by either angular core has a local inverse from
 the corresponding rectangle at the same end. Elsewhere, away from the rounded
 exterior cuff and both native outer rims, transfer the local inverse of the
 self-band-corrected reference via equality of comparison germs
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875).
 -/
 
 open TauCeti Set Topology Manifold
@@ -21,15 +21,15 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open BarAtlas CornerRounding DrilledTube SignedDepth StandardMarking
 
-/-- The compact bar atlas used by its intrinsic boundary (Paper X, §2.4, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (Paper X, §2.4, lines 857–860). -/
 local instance globalRimBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- The smooth structure on the compact bar (Paper X, §2.4, lines 861–867). -/
+/-- The smooth structure on the compact bar (Paper X, §2.4, lines 857–860). -/
 local instance globalRimBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
-/-- The induced smooth structure on the boundary (Paper X, §2.4, lines 861–867). -/
+/-- The induced smooth structure on the boundary (Paper X, §2.4, lines 857–860). -/
 local instance globalRimBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -41,7 +41,7 @@ open private StandardPantsFormula
 
 /-- Given the two closed angular cores used at each end, the points of the native outer
 rims at zero depth whose phases are outside both cores
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 def zeroDepthOuterRimsOutsideCores (p : ℕ) (hp : Odd p) {ε : ℝ}
     (P : ∀ b, RegularRimAngularIntervals b ε) : Set (Boundary p hp) :=
   ⋃ e : Bool, fullOuterSeamRim p hp e ''
@@ -52,7 +52,7 @@ set_option maxRecDepth 4096 in
 agreeing with the reference outside the four open marked rectangles, the failure of smooth
 local invertibility after the self-band correction is confined to the rounded exterior cuff
 and the native zero-depth outer rims outside both closed angular cores at each end
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_failure_locus_subset
     {p : ℕ} {hp : Odd p} {n : ℤ} {M : MarkedSurface ≃ₜ Boundary p hp} {ε : ℝ}
     {P : ∀ b, RegularRimAngularIntervals b ε}
@@ -97,7 +97,7 @@ theorem ActualFourRoundedRimComparison.selfBandCorrection_failure_locus_subset
   by_cases hout : ∃ (e : Bool) (w : Circle), fullOuterSeamRim p hp e w = y
   · obtain ⟨e, w, he⟩ := hout
     exact hrim e w he
-  have hg := (W.selfBandCorrection_germs_off_rectangles hW (hR := hR) hδ y hrect).1
+  have hg := W.selfBandCorrection_germs_off_rectangles hW (hR := hR) hδ y hrect
   exact (hy (hg.isLocalDiffeomorphAt_iff.mpr
     (intrinsicRadialRescaledReference_local_of_off_cuff_and_outerRims p hp n hδ hR E hE M hM hband
       y hcuff (fun e w he ↦ hout ⟨e, w, he⟩)))).elim
