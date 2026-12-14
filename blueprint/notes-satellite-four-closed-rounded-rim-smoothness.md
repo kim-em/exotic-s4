@@ -11,11 +11,14 @@ angular sides of the separating line in the normalized coordinates.
 radially rescaled marked comparison, its exact physical cuff equations, and
 the selected angular intervals with their smooth cutoffs. It gives one
 corrected homeomorphism with one closed rectangle at each end and side. The
+theorem also proves that each closed rectangle maps into its regular rim
+support and that twice the common support width is less than `1 / 8`. The
 native seam parametrizations preserve signed depth. The corrected comparison
 is a local diffeomorphism at the inverse image of every target of nonzero
 depth, including points on the edges. On each selected closed angular core,
 it also has a smooth local inverse in a common open depth interval about
-zero. This includes the depth-zero points over both endpoints of the core.
+zero whose radius is less than the prescribed bound. This includes the
+depth-zero points over both endpoints of the core.
 [Simultaneous correction](../ExoticS4/Paper/Manifold/SatelliteActualFourRoundedRimClosedNonzero.lean) ·
 [Protected angular intervals](notes-satellite-rim-angular-cutoffs-and-protected-intervals.md)
 
@@ -32,4 +35,5 @@ core where the individual correction fails to be a local diffeomorphism.
 `exists_rescaled_four_rounded_rim_corrections_closed_nonzero` supplies the
 original comparison and the selected angular intervals at any rounding time
 when the angular margin satisfies `0 < ε < 1 / 8` and the requested depth
-bound is positive.
+bound is positive. Its conclusions give the support inclusion and the width
+bound for the same comparison and rectangles.

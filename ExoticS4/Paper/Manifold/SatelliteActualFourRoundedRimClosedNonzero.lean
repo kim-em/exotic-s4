@@ -60,8 +60,10 @@ private theorem exists_larger_rim_core {b : Bool} {ε : ℝ} (P : RegularRimAngu
 
 /-- One simultaneous correction of the actual rescaled comparison has a smooth local
 inverse throughout all four closed marked rim rectangles at every nonzero signed depth.
-The same comparison covers the closed zero-depth cores and preserves the three literal
-cuff maps, the puncture walls and the original germs off the supports
+The same comparison covers the closed zero-depth cores in a band of radius less than `R`
+and preserves the three literal cuff maps, the puncture walls and the original germs
+off the supports. Each closed rectangle maps into its regular rim support, and twice
+the common support width is less than `1 / 8`
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
@@ -74,7 +76,9 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
       (threeCuffs p hp n s j (modelCuffPhase p hp n j w)).val)
     {ε R : ℝ} (P : ∀ b : Bool, RegularRimAngularIntervals b ε)
     (hcutoff : ∀ b : Bool, ∃ η : ℝ → ℝ, IsRegularRimAngularCutoff (P b) η) (hR : 0 < R) :
-    Nonempty (ActualFourRoundedRimComparison p hp n s M P R) := by
+    ∃ W : ActualFourRoundedRimComparison p hp n s M P, W.coreDepth < R ∧ 2 * W.width < 1 / 8 ∧
+      ∀ e b q, (W.rectangle e b).target q ∈
+        regularOuterRimSupport p hp (e, b) W.margin W.width := by
   obtain ⟨m, r, hm, hr, hsmall, hdisj, hprotect, hcover⟩ :=
     exists_protectedRegularRimPatches_for_angular_intervals p hp n s P
   let K := fun i ↦ regularOuterRimSupport p hp i m r
@@ -190,14 +194,12 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
     coreDepth := δ
     margin_pos := hm
     coreDepth_pos := hδ
-    coreDepth_lt := hδr.trans_le (min_le_right ..)
     coreDepth_lt_width := hδr.trans_le (min_le_left ..)
-    width_small := hsmall
     cuff := ?_
     physical_cuff := hcuff
     outside := hoff
     patch_disjoint_punctureWall := fun i ↦ (hprotect i).2.2.2.2.1
-    rectangle := ?_ }⟩
+    rectangle := ?_ }, ?_, ?_, ?_⟩
   · intro k w
     exact hfar (by
       simpa only [mem_compl_iff, mem_preimage, mem_iUnion, not_exists] using fun i ↦ hno i k w)
@@ -213,7 +215,6 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
       correction := C i
       original_seam := hmark i
       native_depth := hdepth i
-      target_support := htarget i
       frontier_eq := hfrontier i
       germ := hrect i
       edge_germ := ?_
@@ -234,15 +235,22 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
         rw [← hq]
         exact hrect i q
       exact ⟨q, hq, hg.isLocalDiffeomorphAt_iff.mpr hl⟩
+  · exact hδr.trans_le (min_le_right ..)
+  · exact hsmall
+  · exact fun e b ↦ htarget (e, b)
 
 /-- At every rounding time the rescaled standard marking admits one comparison with smooth
 local inverses at all nonzero depths on the four closed rounded rim rectangles, and on
-the closed zero-depth cores (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+the closed zero-depth cores in a band of radius less than `R`. The rectangles map into
+their respective regular rim supports, and twice the common support width is less than `1 / 8`
+(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_rescaled_four_rounded_rim_corrections_closed_nonzero
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     {ε R : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 8) (hR : 0 < R) :
-    ∃ (M : Comparison p hp) (P : ∀ b, RegularRimAngularIntervals b ε),
-      Nonempty (ActualFourRoundedRimComparison p hp n s M P R) := by
+    ∃ (M : Comparison p hp) (P : ∀ b, RegularRimAngularIntervals b ε)
+      (W : ActualFourRoundedRimComparison p hp n s M P), W.coreDepth < R ∧ 2 * W.width < 1 / 8 ∧
+      ∀ e b q, (W.rectangle e b).target q ∈
+        regularOuterRimSupport p hp (e, b) W.margin W.width := by
   obtain ⟨E, hE, h⟩ := exists_intrinsicRadialRescaledStandardBoundary p hp n
   obtain ⟨M, hM, hC, _⟩ := h s
   choose P hcutoff using fun b : Bool ↦ exists_regularRimAngularCutoff b hε hε'

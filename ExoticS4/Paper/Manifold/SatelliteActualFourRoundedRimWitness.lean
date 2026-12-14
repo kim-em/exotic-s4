@@ -41,7 +41,7 @@ comparison is locally smoothly invertible on the nonzero-depth part of the recta
 and over the entire closed angular core at sufficiently small depth
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 structure ActualRoundedRimRectangle (p : ℕ) (hp : Odd p) (M J : Comparison p hp) (e b : Bool)
-    {ε : ℝ} (P : RegularRimAngularIntervals b ε) (m r δ : ℝ) where
+    {ε : ℝ} (P : RegularRimAngularIntervals b ε) (δ : ℝ) where
   /-- The lower angle of the straightened rectangle. -/
   left : ℝ
   /-- The upper angle of the straightened rectangle. -/
@@ -61,9 +61,6 @@ structure ActualRoundedRimRectangle (p : ℕ) (hp : Odd p) (M J : Comparison p h
     fullOuterSeamMap p hp e (native q)
   /-- The intrinsic outer seam parameter has the same signed depth as the rectangle parameter. -/
   native_depth : ∀ q, (native q).val.2 = q.val.2
-  /-- The entire closed rectangle maps into its regular rim support. -/
-  target_support : ∀ q, fullOuterSeamMap p hp e (native q) ∈
-    regularOuterRimSupport p hp (e, b) m r
   /-- The four edges parametrize the frontier of the original open marked rectangle. -/
   frontier_eq : frontier (markedRimPatch (if b then 1 else 0) old) =
     (pantsInclusion (if b then 1 else 0) ∘ old) '' (RimRectangleInterior left right (-depth) depth)ᶜ
@@ -92,7 +89,7 @@ It preserves the literal cuff maps and the original germs away from the four com
 supports, in particular on both closed puncture walls
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 structure ActualFourRoundedRimComparison (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
-    (M : Comparison p hp) {ε : ℝ} (P : ∀ b, RegularRimAngularIntervals b ε) (R : ℝ) where
+    (M : Comparison p hp) {ε : ℝ} (P : ∀ b, RegularRimAngularIntervals b ε) where
   /-- The simultaneous corrected comparison. -/
   homeomorph : Comparison p hp
   /-- The common angular separation used for the four regular supports. -/
@@ -105,12 +102,8 @@ structure ActualFourRoundedRimComparison (p : ℕ) (hp : Odd p) (n : ℤ) (s : I
   margin_pos : 0 < margin
   /-- The common core band has positive radius. -/
   coreDepth_pos : 0 < coreDepth
-  /-- The radius respects the prescribed bound. -/
-  coreDepth_lt : coreDepth < R
   /-- The core band fits within the regular support depth bound. -/
   coreDepth_lt_width : coreDepth < width
-  /-- Twice the support width fits in the native outer seam domain. -/
-  width_small : 2 * width < 1 / 8
   /-- The original and corrected comparisons agree on all three marked cuffs. -/
   cuff : ∀ j w, homeomorph (markedCuff j w) = M (markedCuff j w)
   /-- The corrected comparison induces the literal physical cuff maps. -/
@@ -124,7 +117,7 @@ structure ActualFourRoundedRimComparison (p : ℕ) (hp : Odd p) (n : ℤ) (s : I
     Disjoint (closure (regularOuterRimPatch p hp i margin width))
       (range (closedPunctureWall p hp n b))
   /-- The four actual closed rectangles of the same corrected comparison. -/
-  rectangle : ∀ e b, ActualRoundedRimRectangle p hp M homeomorph e b (P b) margin width coreDepth
+  rectangle : ∀ e b, ActualRoundedRimRectangle p hp M homeomorph e b (P b) coreDepth
 
 open private regularOuterRimSupport_subset_patch from
   ExoticS4.Paper.Manifold.SatelliteDisjointRegularOuterRimSupports
@@ -132,8 +125,8 @@ open private regularOuterRimSupport_subset_patch from
 /-- The simultaneous comparison preserves the original germ at every point
 of each closed puncture wall (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.punctureWall
-    {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε R : ℝ}
-    {P : ∀ b, RegularRimAngularIntervals b ε} (W : ActualFourRoundedRimComparison p hp n s M P R)
+    {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
+    {P : ∀ b, RegularRimAngularIntervals b ε} (W : ActualFourRoundedRimComparison p hp n s M P)
     (b) (z) : BoundaryComparisonGermEq W.homeomorph M (closedPunctureWall p hp n b z) := by
   apply W.outside
   intro hy
@@ -145,9 +138,9 @@ theorem ActualFourRoundedRimComparison.punctureWall
 namespace ActualRoundedRimRectangle
 
 variable {p : ℕ} {hp : Odd p} {M J : Comparison p hp} {e b : Bool}
-  {ε m r δ : ℝ} {P : RegularRimAngularIntervals b ε}
+  {ε δ : ℝ} {P : RegularRimAngularIntervals b ε}
 
-variable (W : ActualRoundedRimRectangle p hp M J e b P m r δ)
+variable (W : ActualRoundedRimRectangle p hp M J e b P δ)
 
 /-- The target of a marked rectangle parameter in the intrinsic boundary
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
