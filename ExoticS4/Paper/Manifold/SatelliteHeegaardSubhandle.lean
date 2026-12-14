@@ -1,7 +1,5 @@
-import ExoticS4.Paper.Manifold.SatelliteHeegaardInnerAnnuli
-import ExoticS4.Paper.Manifold.PlanarDiskAnnulusGluing
-import TauCeti.Topology.Homotopy.Isotopy.Alexander
-import TauCeti.Topology.Homotopy.AmbientIsotopyConj
+import ExoticS4.Paper.Manifold.SatelliteBoundaryDiskComparison
+import ExoticS4.Paper.Manifold.SatelliteBoundaryHandleTube
 
 /-! # The thinner connecting handle for the exterior splitting
 
@@ -9,8 +7,9 @@ Glue and interpolate the two complete disk-and-annulus decompositions
 of the actual boundary-handle cross-section relative to its outer boundary
 (X l.1445–1451). This constructs the thinner connecting handle and its
 entire annulus-product complement in the actual bar, with exact gluings
-to the selected negative products. Disk reparametrizations are explicit;
-only topological embeddings are claimed here.
+to the selected negative products. The middle half agrees with the round
+disk product in the original smooth band coordinates after a fixed disk
+reparametrization.
 -/
 
 open Set Topology TauCeti Metric
@@ -23,79 +22,56 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.BandDisk.CollarAbsorption
 variable (p : ℕ) (hp : Odd p) {g : ℕ}
   (S : RelativeHeegaardSplitting (Exterior p hp) 1 g)
 
-private theorem exists_subhandleEndAnnulus (i : Fin 2) :
-    ∃ Ψ : sphere (0 : ℂ) 1 × I ≃ₜ
-        ↥(range footCrossSection \ interior (range (innerFootPlane p hp S i))),
-      (∀ u, (Ψ (u, 1)).val = planarDiskBoundary (innerFootPlane p hp S i) u) ∧
-      range (fun u ↦ (Ψ (u, 0)).val) = frontier (range footCrossSection) :=
-  have hi : (interior (range footCrossSection)).Nonempty :=
-    ⟨innerFootPlane p hp S i ⟨0, by simp⟩,
-      innerFootPlane_mem_interior p hp S i ⟨0, by simp⟩⟩
-  exists_planarDiskAnnulus_boundaryParams (innerFootPlane p hp S i)
-    (innerFootPlane_closed p hp S i).isEmbedding
-    (isCompact_range footCrossSection.continuous) hi
-    (isJordanCurve_frontier_of_convex
-      (footCrossSection_range.symm ▸ Complex.convex_rectangle 0 ⟨1, 1⟩)
-      hi (isCompact_range footCrossSection.continuous).isBounded)
-    (fun _ ⟨z, hz⟩ ↦ hz ▸ innerFootPlane_mem_interior p hp S i z)
+private def selectedFootPair : SquareDiskPair where
+  disk := innerFoot p hp S
+  closed := innerFoot_closed p hp S
+  inside := innerFootPlane_mem_interior p hp S
 
 /-- The whole complementary annulus at each end, retaining both the
 prescribed inner parametrization and the entire outer frontier
 (X l.1445–1451). -/
 def subhandleEndPlaneAnnulus (i : Fin 2) : sphere (0 : ℂ) 1 × I ≃ₜ
     ↥(range footCrossSection \ interior (range (innerFootPlane p hp S i))) :=
-  (exists_subhandleEndAnnulus p hp S i).choose
+  (selectedFootPair p hp S).endPlaneAnnulus i
 
 /-- The inner boundary is the originally selected disk boundary
 (X l.1445–1451). -/
 @[simp] theorem subhandleEndPlaneAnnulus_one (i : Fin 2) (u : sphere (0 : ℂ) 1) :
     (subhandleEndPlaneAnnulus p hp S i (u, 1)).val =
       planarDiskBoundary (innerFootPlane p hp S i) u :=
-  (exists_subhandleEndAnnulus p hp S i).choose_spec.1 u
+  (selectedFootPair p hp S).endPlaneAnnulus_one i u
 
 /-- The outer end covers the whole original square frontier
 (X l.1445–1451). -/
 theorem subhandleEndPlaneAnnulus_zero_range (i : Fin 2) :
     range (fun u ↦ (subhandleEndPlaneAnnulus p hp S i (u, 0)).val) =
       frontier (range footCrossSection) :=
-  (exists_subhandleEndAnnulus p hp S i).choose_spec.2
+  (selectedFootPair p hp S).endPlaneAnnulus_zero_range i
 
 /-- The same complete annulus in original square coordinates
 (X l.1445–1451). -/
 def subhandleEndAnnulus (i : Fin 2) : C(sphere (0 : ℂ) 1 × I, I × I) :=
-  let e := (footCrossSection_closed.isEmbedding.homeomorphOfSubsetRange
-    (sdiff_subset : range footCrossSection \ interior (range (innerFootPlane p hp S i)) ⊆ _)).symm
-  ⟨fun q ↦ (e (subhandleEndPlaneAnnulus p hp S i q)).val,
-    continuous_subtypeVal.comp (e.continuous.comp
-      (subhandleEndPlaneAnnulus p hp S i).continuous)⟩
+  (selectedFootPair p hp S).endAnnulus i
 
 /-- Exact return to the original plane coordinates (X l.1445–1451). -/
 @[simp] theorem footCrossSection_subhandleEndAnnulus (i : Fin 2)
     (q : sphere (0 : ℂ) 1 × I) :
     footCrossSection (subhandleEndAnnulus p hp S i q) =
-      (subhandleEndPlaneAnnulus p hp S i q).val := by
-  exact congrArg Subtype.val
-    ((footCrossSection_closed.isEmbedding.homeomorphOfSubsetRange sdiff_subset).apply_symm_apply
-      (subhandleEndPlaneAnnulus p hp S i q))
+      (subhandleEndPlaneAnnulus p hp S i q).val :=
+  (selectedFootPair p hp S).footCrossSection_endAnnulus i q
 
 /-- The end annulus is a closed embedded part of the original square
 (X l.1445–1451). -/
 theorem subhandleEndAnnulus_closed (i : Fin 2) :
-    IsClosedEmbedding (subhandleEndAnnulus p hp S i) := by
-  exact (subhandleEndAnnulus p hp S i).continuous.isClosedEmbedding fun q r h ↦
-    (subhandleEndPlaneAnnulus p hp S i).injective (Subtype.ext
-      ((footCrossSection_subhandleEndAnnulus p hp S i q).symm.trans
-        ((congrArg footCrossSection h).trans
-          (footCrossSection_subhandleEndAnnulus p hp S i r))))
+    IsClosedEmbedding (subhandleEndAnnulus p hp S i) :=
+  (selectedFootPair p hp S).endAnnulus_closed i
 
 /-- The common boundary is exactly the selected inner disk boundary
 (X l.1445–1451). -/
 @[simp] theorem subhandleEndAnnulus_one (i : Fin 2) (u : sphere (0 : ℂ) 1) :
     subhandleEndAnnulus p hp S i (u, 1) =
-      innerFoot p hp S i ⟨u.val, sphere_subset_closedBall u.property⟩ := by
-  exact footCrossSection_closed.injective
-    ((footCrossSection_subhandleEndAnnulus p hp S i (u, 1)).trans
-      (subhandleEndPlaneAnnulus_one p hp S i u))
+      innerFoot p hp S i ⟨u.val, sphere_subset_closedBall u.property⟩ :=
+  (selectedFootPair p hp S).endAnnulus_one i u
 
 /-- The selected disk and whole annulus overlap only at their matching
 boundary circle (X l.1445–1451). -/
@@ -103,227 +79,161 @@ theorem subhandleEnd_overlap (i : Fin 2) (z : closedBall (0 : ℂ) 1)
     (q : sphere (0 : ℂ) 1 × I) :
     innerFoot p hp S i z = subhandleEndAnnulus p hp S i q ↔
       ∃ u : sphere (0 : ℂ) 1,
-        z = ⟨u.val, sphere_subset_closedBall u.property⟩ ∧ q = (u, 1) := by
-  rw [← footCrossSection_closed.injective.eq_iff, footCrossSection_subhandleEndAnnulus]
-  exact planarDiskAnnulus_overlap (innerFootPlane p hp S i)
-    (innerFootPlane_closed p hp S i).isEmbedding (subhandleEndPlaneAnnulus p hp S i)
-    (subhandleEndPlaneAnnulus_one p hp S i) z q
+        z = ⟨u.val, sphere_subset_closedBall u.property⟩ ∧ q = (u, 1) :=
+  (selectedFootPair p hp S).end_overlap i z q
 
 /-- The disk and the entire complementary annulus cover the original
 square, including its boundary (X l.1445–1451). -/
 theorem subhandleEnd_covers (i : Fin 2) :
-    range (innerFoot p hp S i) ∪ range (subhandleEndAnnulus p hp S i) = univ := by
-  exact eq_univ_of_forall fun x ↦ (Classical.em (x ∈ range (innerFoot p hp S i))).elim
-    Or.inl (fun hx ↦
-      have hn : footCrossSection x ∉ interior (range (innerFootPlane p hp S i)) :=
-        fun h ↦ let ⟨z, hz⟩ := interior_subset h
-          hx ⟨z, footCrossSection_closed.injective hz⟩
-      let y : ↥(range footCrossSection \ interior (range (innerFootPlane p hp S i))) :=
-        ⟨footCrossSection x, mem_range_self x, hn⟩
-      let q := (subhandleEndPlaneAnnulus p hp S i).symm y
-      Or.inr ⟨q, footCrossSection_closed.injective
-        ((footCrossSection_subhandleEndAnnulus p hp S i q).trans
-          (congrArg Subtype.val ((subhandleEndPlaneAnnulus p hp S i).apply_symm_apply y)))⟩)
-
-private def subhandleOuterCircle (i : Fin 2) : C(sphere (0 : ℂ) 1, ℂ) :=
-  ⟨fun u ↦ (subhandleEndPlaneAnnulus p hp S i (u, 0)).val,
-    continuous_subtypeVal.comp ((subhandleEndPlaneAnnulus p hp S i).continuous.comp
-      (continuous_id.prodMk continuous_const))⟩
-
-private theorem subhandleOuterCircle_closed (i : Fin 2) :
-    IsClosedEmbedding (subhandleOuterCircle p hp S i) :=
-  (subhandleOuterCircle p hp S i).continuous.isClosedEmbedding
-    fun _ _ h ↦ congrArg Prod.fst
-      ((subhandleEndPlaneAnnulus p hp S i).injective (Subtype.ext h))
-
-private def subhandleOuterCircleHomeomorph (i : Fin 2) :
-    sphere (0 : ℂ) 1 ≃ₜ frontier (range footCrossSection) :=
-  (subhandleOuterCircle_closed p hp S i).isEmbedding.toHomeomorph.trans
-    (Homeomorph.setCongr (subhandleEndPlaneAnnulus_zero_range p hp S i))
+    range (innerFoot p hp S i) ∪ range (subhandleEndAnnulus p hp S i) = univ :=
+  (selectedFootPair p hp S).end_covers i
 
 /-- The circle reparametrization matching the outer boundaries at the
 two ends of the original handle (X l.1445–1451). -/
 def subhandleBoundaryComparison : sphere (0 : ℂ) 1 ≃ₜ sphere (0 : ℂ) 1 :=
-  (subhandleOuterCircleHomeomorph p hp S 0).trans
-    (subhandleOuterCircleHomeomorph p hp S 1).symm
+  (selectedFootPair p hp S).boundaryComparison
 
 /-- The outer square boundary is matched pointwise (X l.1445–1451). -/
 theorem subhandleBoundaryComparison_outer (u : sphere (0 : ℂ) 1) :
     subhandleEndAnnulus p hp S 1 (subhandleBoundaryComparison p hp S u, 0) =
-      subhandleEndAnnulus p hp S 0 (u, 0) := by
-  exact footCrossSection_closed.injective
-    ((footCrossSection_subhandleEndAnnulus p hp S 1 _).trans
-      ((congrArg Subtype.val ((subhandleOuterCircleHomeomorph p hp S 1).apply_symm_apply
-        (subhandleOuterCircleHomeomorph p hp S 0 u))).trans
-        (footCrossSection_subhandleEndAnnulus p hp S 0 _).symm))
+      subhandleEndAnnulus p hp S 0 (u, 0) :=
+  (selectedFootPair p hp S).boundaryComparison_outer u
 
 /-- Radial extension of the boundary comparison over the parameter disk.
 This need only be a homeomorphism (X l.1445–1451). -/
 def subhandleDiskComparison : closedBall (0 : ℂ) 1 ≃ₜ closedBall (0 : ℂ) 1 :=
-  (subhandleBoundaryComparison p hp S).radialExtension.subtype fun z ↦ by simp
+  (selectedFootPair p hp S).diskComparison
 
 /-- The disk and annulus reparametrizations agree on their common circle
 (X l.1445–1451). -/
 @[simp] theorem subhandleDiskComparison_boundary (u : sphere (0 : ℂ) 1) :
     subhandleDiskComparison p hp S ⟨u.val, sphere_subset_closedBall u.property⟩ =
       ⟨(subhandleBoundaryComparison p hp S u).val,
-        sphere_subset_closedBall (subhandleBoundaryComparison p hp S u).property⟩ := by
-  exact Subtype.ext ((subhandleBoundaryComparison p hp S).radialExtension_coe_sphere u)
-
-private def subhandleTargetDisk : C(closedBall (0 : ℂ) 1, I × I) :=
-  (innerFoot p hp S 1).comp (subhandleDiskComparison p hp S).toContinuousMap
-
-private def subhandleTargetAnnulus : C(sphere (0 : ℂ) 1 × I, I × I) :=
-  (subhandleEndAnnulus p hp S 1).comp
-    ((subhandleBoundaryComparison p hp S).prodCongr (Homeomorph.refl I)).toContinuousMap
-
-private theorem subhandleTargetDisk_closed : IsClosedEmbedding (subhandleTargetDisk p hp S) :=
-  (innerFoot_closed p hp S 1).comp (subhandleDiskComparison p hp S).isClosedEmbedding
-
-private theorem subhandleTargetAnnulus_closed :
-    IsClosedEmbedding (subhandleTargetAnnulus p hp S) :=
-  (subhandleEndAnnulus_closed p hp S 1).comp
-    ((subhandleBoundaryComparison p hp S).prodCongr (Homeomorph.refl I)).isClosedEmbedding
-
-private theorem subhandleTarget_covers :
-    range (subhandleTargetDisk p hp S) ∪ range (subhandleTargetAnnulus p hp S) = univ := by
-  simpa only [subhandleTargetDisk, subhandleTargetAnnulus, ContinuousMap.coe_comp,
-    Homeomorph.coe_toContinuousMap, EquivLike.range_comp] using subhandleEnd_covers p hp S 1
-
-private theorem subhandleTarget_overlap (z : closedBall (0 : ℂ) 1)
-    (q : sphere (0 : ℂ) 1 × I) :
-    innerFoot p hp S 0 z = subhandleEndAnnulus p hp S 0 q ↔
-      subhandleTargetDisk p hp S z = subhandleTargetAnnulus p hp S q := by
-  exact ⟨fun h ↦
-    let ⟨u, hz, hq⟩ := (subhandleEnd_overlap p hp S 0 z q).mp h
-    hz ▸ hq ▸ (congrArg (innerFoot p hp S 1)
-      (subhandleDiskComparison_boundary p hp S u)).trans
-        (subhandleEndAnnulus_one p hp S 1 (subhandleBoundaryComparison p hp S u)).symm,
-    fun h ↦
-      let ⟨u, hz, hq⟩ := (subhandleEnd_overlap p hp S 1
-        (subhandleDiskComparison p hp S z) (subhandleBoundaryComparison p hp S q.1, q.2)).mp h
-      have hzu : subhandleDiskComparison p hp S z =
-          subhandleDiskComparison p hp S ⟨q.1.val, sphere_subset_closedBall q.1.property⟩ :=
-        hz.trans ((congrArg (fun v : sphere (0 : ℂ) 1 ↦
-          (⟨v.val, sphere_subset_closedBall v.property⟩ : closedBall (0 : ℂ) 1))
-            (congrArg Prod.fst hq).symm).trans
-              (subhandleDiskComparison_boundary p hp S q.1).symm)
-      (subhandleEnd_overlap p hp S 0 z q).mpr
-        ⟨q.1, (subhandleDiskComparison p hp S).injective hzu,
-          Prod.ext rfl (Prod.mk.inj hq).2⟩⟩
+        sphere_subset_closedBall (subhandleBoundaryComparison p hp S u).property⟩ :=
+  (selectedFootPair p hp S).diskComparison_boundary u
 
 /-- A homeomorphism of the whole square carrying the first selected
 inner disk to the second, with the exact radial reparametrization. Its
 annulus map simultaneously compares the entire complements
 (X l.1445–1451). -/
 def subhandleCrossSectionComparison : (I × I) ≃ₜ (I × I) :=
-  closedCoverHomeomorph (innerFoot p hp S 0) (subhandleEndAnnulus p hp S 0)
-    (subhandleTargetDisk p hp S) (subhandleTargetAnnulus p hp S)
-    (innerFoot_closed p hp S 0) (subhandleEndAnnulus_closed p hp S 0)
-    (subhandleTargetDisk_closed p hp S) (subhandleTargetAnnulus_closed p hp S)
-    (subhandleEnd_covers p hp S 0) (subhandleTarget_covers p hp S)
-    (subhandleTarget_overlap p hp S)
+  (selectedFootPair p hp S).crossSectionComparison
 
 /-- Exact disk formula for the whole-cross-section comparison
 (X l.1445–1451). -/
 @[simp] theorem subhandleCrossSectionComparison_disk (z : closedBall (0 : ℂ) 1) :
     subhandleCrossSectionComparison p hp S (innerFoot p hp S 0 z) =
       innerFoot p hp S 1 (subhandleDiskComparison p hp S z) :=
-  closedCoverHomeomorph_disk _ _ _ _ _ _ _ _ _ _ _ z
+  (selectedFootPair p hp S).crossSectionComparison_disk z
 
 /-- Exact formula on the entire complementary annulus (X l.1445–1451). -/
 @[simp] theorem subhandleCrossSectionComparison_annulus (q : sphere (0 : ℂ) 1 × I) :
     subhandleCrossSectionComparison p hp S (subhandleEndAnnulus p hp S 0 q) =
       subhandleEndAnnulus p hp S 1 (subhandleBoundaryComparison p hp S q.1, q.2) :=
-  closedCoverHomeomorph_annulus _ _ _ _ _ _ _ _ _ _ _ q
+  (selectedFootPair p hp S).crossSectionComparison_annulus q
 
 /-- The whole-cross-section comparison fixes the original square
 frontier pointwise (X l.1445–1451). -/
 theorem subhandleCrossSectionComparison_frontier (x : I × I)
     (hx : footCrossSection x ∈ frontier (range footCrossSection)) :
-    subhandleCrossSectionComparison p hp S x = x := by
-  exact
-    let ⟨u, hu⟩ := (subhandleEndPlaneAnnulus_zero_range p hp S 0).symm ▸ hx
-    have he : subhandleEndAnnulus p hp S 0 (u, 0) = x :=
-      footCrossSection_closed.injective
-        ((footCrossSection_subhandleEndAnnulus p hp S 0 (u, 0)).trans hu)
-    he ▸ (subhandleCrossSectionComparison_annulus p hp S (u, 0)).trans
-      (subhandleBoundaryComparison_outer p hp S u)
+    subhandleCrossSectionComparison p hp S x = x :=
+  (selectedFootPair p hp S).crossSectionComparison_frontier x hx
 
-private def subhandleSquareDiskCoordinates : closedBall (0 : ℂ) 1 ≃ₜ (I × I) :=
-  have hi : (interior (range footCrossSection)).Nonempty :=
-    ⟨innerFootPlane p hp S 0 ⟨0, by simp⟩,
-      innerFootPlane_mem_interior p hp S 0 ⟨0, by simp⟩⟩
-  have hj : IsJordanCurve (frontier (range footCrossSection)) :=
-    isJordanCurve_frontier_of_convex
-      (footCrossSection_range.symm ▸ Complex.convex_rectangle 0 ⟨1, 1⟩)
-      hi (isCompact_range footCrossSection.continuous).isBounded
-  let e := hj.exists_homeomorph_image_sphere.choose
-  have he : e '' closedBall (0 : ℂ) 1 = range footCrossSection :=
-    hj.exists_homeomorph_image_sphere.choose_spec.2.2.trans
-      (hj.filledHull_frontier_eq (isCompact_range footCrossSection.continuous) hi)
-  ((e.image (closedBall (0 : ℂ) 1)).trans (Homeomorph.setCongr he)).trans
-    footCrossSection_closed.isEmbedding.toHomeomorph.symm
+private theorem roundCrossSection_inside (z : closedBall (0 : ℂ) 1) :
+    footCrossSection (roundCrossSection z) ∈ interior (range footCrossSection) := by
+  simpa only [footCrossSection_range, Complex.interior_rectangle
+      (by norm_num : (0 : ℂ).re ≤ (⟨1, 1⟩ : ℂ).re)
+      (by norm_num : (0 : ℂ).im ≤ (⟨1, 1⟩ : ℂ).im),
+    Complex.mem_reProdIm, Complex.zero_re, Complex.zero_im,
+    show footCrossSection (roundCrossSection z) =
+      ⟨(roundCrossSection z).1.val, (roundCrossSection z).2.val⟩ from rfl]
+    using roundCrossSection_strict z
 
-private theorem subhandleSquareDiskCoordinates_frontier (z : closedBall (0 : ℂ) 1)
-    (hz : ‖z.val‖ = 1) :
-    footCrossSection (subhandleSquareDiskCoordinates p hp S z) ∈
-      frontier (range footCrossSection) := by
-  exact (Homeomorph.coe_apply_mem_frontier_iff
-    ((subhandleSquareDiskCoordinates p hp S).trans
-      footCrossSection_closed.isEmbedding.toHomeomorph)
-    (E := ℂ) (F := ℂ) rfl z).mpr
-      (by simpa only [frontier_closedBall (0 : ℂ) (by norm_num : (1 : ℝ) ≠ 0),
-        mem_sphere_zero_iff_norm] using hz)
+private def lowerRoundPair : SquareDiskPair where
+  disk := Fin.cases (innerFoot p hp S 0) fun _ ↦
+    ⟨roundCrossSection, roundCrossSection_closed.continuous⟩
+  closed := Fin.cases (innerFoot_closed p hp S 0) fun _ ↦ roundCrossSection_closed
+  inside := Fin.cases (innerFootPlane_mem_interior p hp S 0) fun _ ↦ roundCrossSection_inside
 
-private def subhandleComparisonOnDisk :
-    closedBall (0 : ℂ) 1 ≃ₜ closedBall (0 : ℂ) 1 :=
-  ((subhandleSquareDiskCoordinates p hp S).trans
-    (subhandleCrossSectionComparison p hp S)).trans
-      (subhandleSquareDiskCoordinates p hp S).symm
+private def reparametrizeSquareIsotopy (Φ : AmbientIsotopy (I × I)) (ρ : C(I, I))
+    (hρ : ρ 0 = 0) : AmbientIsotopy (I × I) where
+  toContinuousMap := ⟨fun q ↦ Φ.toContinuousMap (ρ q.1, q.2), by fun_prop⟩
+  isHomeomorph_total' :=
+    ((Homeomorph.prodComm I (I × I)).trans ((Φ.reparamHomeomorph ρ).trans
+      (Homeomorph.prodComm (I × I) I))).isHomeomorph
+  map_zero_left' x :=
+    (congrArg (fun t ↦ Φ.toContinuousMap (t, x)) hρ).trans (Φ.map_zero_left x)
 
-private theorem subhandleComparisonOnDisk_boundary (z : closedBall (0 : ℂ) 1)
-    (hz : ‖z.val‖ = 1) : subhandleComparisonOnDisk p hp S z = z := by
-  exact ((subhandleSquareDiskCoordinates p hp S).symm_apply_eq).mpr
-    (subhandleCrossSectionComparison_frontier p hp S _
-      (subhandleSquareDiskCoordinates_frontier p hp S z hz))
+private theorem reparametrizeSquareIsotopy_apply (Φ : AmbientIsotopy (I × I)) (ρ : C(I, I))
+    (hρ : ρ 0 = 0) (t : I) (x : I × I) :
+    (reparametrizeSquareIsotopy Φ ρ hρ).toContinuousMap (t, x) =
+      Φ.toContinuousMap (ρ t, x) := rfl
 
-/-- Interpolation of the complete cross-section comparison, using the
-proved Alexander isotopy relative to the original square frontier.
-No smoothness of this topological isotopy is asserted (X l.1445–1451). -/
+private def lowerPhase : C(I, I) :=
+  ⟨fun t ↦ projIcc 0 1 zero_le_one (4 * t.val), continuous_projIcc.comp (by fun_prop)⟩
+
+private def upperPhase : C(I, I) :=
+  ⟨fun t ↦ projIcc 0 1 zero_le_one (4 * t.val - 3), continuous_projIcc.comp (by fun_prop)⟩
+
+private theorem lowerPhase_zero : lowerPhase 0 = 0 := by
+  norm_num [lowerPhase, _root_.projIcc_eq_zero]
+
+private theorem upperPhase_zero : upperPhase 0 = 0 := by
+  norm_num [upperPhase, _root_.projIcc_eq_zero]
+
+private theorem lowerPhase_one : lowerPhase 1 = 1 := by
+  norm_num [lowerPhase, _root_.projIcc_eq_one]
+
+private theorem upperPhase_one : upperPhase 1 = 1 := by
+  norm_num [upperPhase, _root_.projIcc_eq_one]
+
+/-- Match the lower disk to the round cross-section during the first
+quarter, keep the round disk throughout the middle half, then compare
+to the upper disk. The final comparison is the same homeomorphism of
+the whole square used to match both original feet (X l.1445–1451). -/
 def subhandleCrossSectionIsotopy : AmbientIsotopy (I × I) :=
-  ((subhandleComparisonOnDisk p hp S).alexanderIsotopyClosedBall
-    (subhandleComparisonOnDisk_boundary p hp S)).transport
-      (subhandleSquareDiskCoordinates p hp S)
+  let Φ := (lowerRoundPair p hp S).crossSectionIsotopy
+  let Ψ := (selectedFootPair p hp S).crossSectionIsotopy
+  (reparametrizeSquareIsotopy Φ lowerPhase lowerPhase_zero).trans
+    (reparametrizeSquareIsotopy (Φ.symm.trans Ψ) upperPhase upperPhase_zero)
 
 /-- The interpolation ends at the constructed whole-square comparison
 (X l.1445–1451). -/
 @[simp 1100] theorem subhandleCrossSectionIsotopy_final (x : I × I) :
     (subhandleCrossSectionIsotopy p hp S).final x =
       subhandleCrossSectionComparison p hp S x := by
-  simp [subhandleCrossSectionIsotopy, subhandleComparisonOnDisk]
+  calc
+    _ = (selectedFootPair p hp S).crossSectionIsotopy.final x := by
+      simp only [subhandleCrossSectionIsotopy, AmbientIsotopy.final_apply,
+        AmbientIsotopy.trans_apply, reparametrizeSquareIsotopy_apply, upperPhase_one,
+        lowerPhase_one, AmbientIsotopy.symm_apply_apply_slice]
+    _ = _ := (selectedFootPair p hp S).crossSectionIsotopy_final x
 
 /-- The interpolation fixes the whole original lateral handle boundary
 at every time (X l.1445–1451). -/
 theorem subhandleCrossSectionIsotopy_frontier (t : I) (x : I × I)
     (hx : footCrossSection x ∈ frontier (range footCrossSection)) :
-    (subhandleCrossSectionIsotopy p hp S).toContinuousMap (t, x) = x :=
-  have hz : ‖((subhandleSquareDiskCoordinates p hp S).symm x).val‖ = 1 := by
-    simpa only [Homeomorph.trans_apply, Homeomorph.apply_symm_apply,
-      Topology.IsEmbedding.toHomeomorph_apply_coe,
-      frontier_closedBall (0 : ℂ) (by norm_num : (1 : ℝ) ≠ 0),
-      mem_sphere_zero_iff_norm] using
-      (Homeomorph.coe_apply_mem_frontier_iff
-        ((subhandleSquareDiskCoordinates p hp S).trans
-          footCrossSection_closed.isEmbedding.toHomeomorph)
-        (E := ℂ) (F := ℂ) rfl ((subhandleSquareDiskCoordinates p hp S).symm x)).mp
-          (by simpa only [Homeomorph.trans_apply, Homeomorph.apply_symm_apply,
-            Topology.IsEmbedding.toHomeomorph_apply_coe] using hx)
-  by simpa only [subhandleCrossSectionIsotopy, AmbientIsotopy.transport_apply,
-      Homeomorph.apply_symm_apply] using
-    congrArg (subhandleSquareDiskCoordinates p hp S)
-      ((subhandleComparisonOnDisk p hp S).alexanderIsotopyClosedBall_apply_of_norm_eq_one
-        (subhandleComparisonOnDisk_boundary p hp S) t _ hz)
+    (subhandleCrossSectionIsotopy p hp S).toContinuousMap (t, x) = x := by
+  simp only [subhandleCrossSectionIsotopy, AmbientIsotopy.trans_apply,
+    reparametrizeSquareIsotopy_apply, SquareDiskPair.crossSectionIsotopy_frontier _ _ _ hx,
+    ((AmbientIsotopy.symm_apply_eq_self_iff (Φ := (lowerRoundPair p hp S).crossSectionIsotopy)).mpr
+      ((lowerRoundPair p hp S).crossSectionIsotopy_frontier (upperPhase t) x hx))]
+
+/-- The lower comparison's disk parametrization in the round middle
+section of the handle (X l.1445–1451). -/
+def subhandleRoundDiskComparison : closedBall (0 : ℂ) 1 ≃ₜ closedBall (0 : ℂ) 1 :=
+  (lowerRoundPair p hp S).diskComparison
+
+private theorem subhandleCrossSectionIsotopy_middle (t : I)
+    (ht : t.val ∈ Icc (1 / 4 : ℝ) (3 / 4)) (x : I × I) :
+    (subhandleCrossSectionIsotopy p hp S).toContinuousMap (t, x) =
+      (lowerRoundPair p hp S).crossSectionComparison x := by
+  simp only [subhandleCrossSectionIsotopy, AmbientIsotopy.trans_apply,
+    reparametrizeSquareIsotopy_apply,
+    show lowerPhase t = 1 from _root_.projIcc_eq_one.mpr (by linarith [ht.1]),
+    show upperPhase t = 0 from _root_.projIcc_eq_zero.mpr (by linarith [ht.2]),
+    AmbientIsotopy.map_zero_left, ← AmbientIsotopy.final_apply,
+    SquareDiskPair.crossSectionIsotopy_final]
 
 /-- The thinner connecting disk times an interval in original square
 cross-section coordinates (X l.1445–1451). -/
@@ -331,6 +241,16 @@ def subhandleTube : C(closedBall (0 : ℂ) 1 × I, I × (I × I)) :=
   (subhandleCrossSectionIsotopy p hp S).totalHomeomorph.toContinuousMap.comp
     ⟨fun q ↦ (q.2, innerFoot p hp S 0 q.1),
       continuous_snd.prodMk ((innerFoot p hp S 0).continuous.comp continuous_fst)⟩
+
+/-- The thinner tube agrees with the round cross-section throughout
+the middle half, up to a fixed reparametrization of the disk
+(X l.1445–1451). -/
+theorem subhandleTube_middle (z : closedBall (0 : ℂ) 1) (t : I)
+    (ht : t.val ∈ Icc (1 / 4 : ℝ) (3 / 4)) :
+    subhandleTube p hp S (z, t) =
+      (t, roundCrossSection (subhandleRoundDiskComparison p hp S z)) :=
+  Prod.ext rfl ((subhandleCrossSectionIsotopy_middle p hp S t ht (innerFoot p hp S 0 z)).trans
+    ((lowerRoundPair p hp S).crossSectionComparison_disk z))
 
 /-- The entire annulus-product complement, using the same interpolation
 as the thinner tube (X l.1445–1451). -/
@@ -526,7 +446,8 @@ def subhandleBlockCoordinates : (I × (I × I)) ≃ₜ (I × I × Normal) where
 def subhandleBlockInBar : C(I × (I × I), Bar p hp) :=
   (thickening p hp).comp subhandleBlockCoordinates.toContinuousMap
 
-private theorem subhandleBlockInBar_closed : IsClosedEmbedding (subhandleBlockInBar p hp) :=
+/-- The full band block is closed embedded with its original coordinates (X l.1445–1451). -/
+theorem subhandleBlockInBar_closed : IsClosedEmbedding (subhandleBlockInBar p hp) :=
   (thickening_closed p hp).comp subhandleBlockCoordinates.isClosedEmbedding
 
 /-- The original block meets its cut complement precisely at the two
@@ -549,6 +470,19 @@ theorem subhandleBlockInBar_mem_cutComplement (q : I × (I × I)) :
 (X l.1445–1451). -/
 def subhandleInBar : C(closedBall (0 : ℂ) 1 × I, Bar p hp) :=
   (subhandleBlockInBar p hp).comp (subhandleTube p hp S)
+
+/-- In the fixed smooth bar atlas the middle half of the thinner handle is
+the round disk product, with the pointwise affine normal coordinate
+(X l.1445–1451). -/
+theorem subhandleInBar_middle (z : closedBall (0 : ℂ) 1) (t : I)
+    (ht : t.val ∈ Icc (1 / 4 : ℝ) (3 / 4)) :
+    subhandleInBar p hp S (z, t) =
+      roundTubeBlock p hp (subhandleRoundDiskComparison p hp S z,
+        ⟨2 * t.val - 1, by constructor <;> linarith [t.property.1, t.property.2]⟩) := by
+  rw [subhandleInBar, ContinuousMap.comp_apply, subhandleTube_middle p hp S z t ht,
+    roundTubeBlock_eq_thickening]
+  exact congrArg (thickening p hp) (Prod.ext rfl (Prod.ext rfl (Subtype.ext
+    (show (1 / 8 - -(1 / 8)) * t.val + -(1 / 8) = (2 * t.val - 1) / 8 from by ring))))
 
 /-- The whole annulus-product complement in the actual satellite bar
 (X l.1445–1451). -/

@@ -120,6 +120,30 @@ def roundCrossSection (z : RoundDisk) : I × I :=
   (⟨1 / 2 + z.val.re / 8, h.1.1.le, h.1.2.le⟩,
     ⟨1 / 2 + z.val.im / 8, h.2.1.1.le, h.2.1.2.le⟩)
 
+/-- The round cross-section is a closed embedded disk in the original
+square (X l.1445–1451). -/
+theorem roundCrossSection_closed : IsClosedEmbedding roundCrossSection :=
+  (((continuous_const.add
+        ((Complex.reCLM.continuous.comp
+          (continuous_subtypeVal : Continuous (Subtype.val : RoundDisk → ℂ))).div_const 8))
+        |>.subtype_mk (fun z ↦ (roundCrossSection z).1.property)).prodMk
+    ((continuous_const.add
+        ((Complex.imCLM.continuous.comp continuous_subtypeVal).div_const 8)).subtype_mk
+        (fun z ↦ (roundCrossSection z).2.property))).isClosedEmbedding
+      fun z w h ↦ Subtype.ext (Complex.ext
+        (by linarith [show 1 / 2 + z.val.re / 8 = 1 / 2 + w.val.re / 8 from
+          congrArg (fun q : I × I ↦ q.1.val) h])
+        (by linarith [show 1 / 2 + z.val.im / 8 = 1 / 2 + w.val.im / 8 from
+          congrArg (fun q : I × I ↦ q.2.val) h]))
+
+/-- Both square coordinates of every point of the round disk are
+strictly between zero and one (X l.1445–1451). -/
+theorem roundCrossSection_strict (z : RoundDisk) :
+    (roundCrossSection z).1.val ∈ Ioo (0 : ℝ) 1 ∧
+      (roundCrossSection z).2.val ∈ Ioo (0 : ℝ) 1 :=
+  ⟨(closedTube_coordinates_mem (z.val, 0) ⟨z.property, by norm_num⟩).1,
+    (closedTube_coordinates_mem (z.val, 0) ⟨z.property, by norm_num⟩).2.1⟩
+
 private def roundNormal (t : TubeInterval) : Normal :=
   ⟨t.val / 8, by linarith [t.property.1], by linarith [t.property.2]⟩
 

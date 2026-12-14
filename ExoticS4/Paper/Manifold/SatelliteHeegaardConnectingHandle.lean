@@ -380,6 +380,20 @@ theorem exteriorConnectingHandle_mem_surface_iff (q : closedBall (0 : ℂ) 1 × 
           (congrArg (exteriorConnectingHandle p hp S)
             (show (q.1, 1) = q from Prod.ext rfl ht.symm))⟩)
 
+/-- The interior of the thinner band handle sits at the corresponding
+affine time in the complete connecting handle (X l.1445–1451). -/
+theorem exteriorConnectingHandle_band (z : closedBall (0 : ℂ) 1) (t : I)
+    (ht : 0 < t.val) :
+    exteriorConnectingHandle p hp S
+      (z, ⟨(t.val + 1) / 4, by constructor <;> linarith [t.property.1, t.property.2]⟩) =
+      subhandleInBar p hp S (z, t) := by
+  rw [exteriorConnectingHandle, concatenateProducts_apply,
+    dite_eq_left (show (t.val + 1) / 4 ≤ 1 / 2 by linarith [t.property.2]),
+    lowerConnectingHandle, concatenateProducts_apply,
+    dite_eq_right (show ¬2 * ((t.val + 1) / 4) ≤ 1 / 2 by linarith)]
+  exact congrArg (subhandleInBar p hp S) (Prod.ext rfl (Subtype.ext
+    (show 2 * (2 * ((t.val + 1) / 4)) - 1 = t.val from by ring)))
+
 /-- The middle cross-section of the original thinner handle occurs
 at time `3/8` in the complete connecting handle (X l.1445–1451). -/
 theorem exteriorConnectingHandle_three_eighths (z : closedBall (0 : ℂ) 1) :
