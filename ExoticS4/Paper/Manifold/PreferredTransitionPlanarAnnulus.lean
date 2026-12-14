@@ -19,9 +19,10 @@ namespace ExoticS4.KnotBar.Satellite
 open private cylPolar norm_cylPolar capEdge capParam positiveCap cap_eq_filledHull
   from ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 
-/-- The open region between a Jordan curve and an interior round disk is connected.
-Its closure is the closed Jordan annulus and its frontier consists of the two curves.
-This describes the planar regions in X, §2.2, lines 652–656, and §2.4, lines 864–883. -/
+/-- Given a Jordan curve `C` and a closed disk of positive radius `r` contained in
+`filledHull C \ C`, the open region between them is bounded and connected, its closure is the
+closed Jordan annulus `filledHull C \ ball 0 r`, and its frontier is `C ∪ sphere 0 r` (for the
+planar regions associated with Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem jordanAnnulus_topology {C : Set ℂ} {r : ℝ} (hC : IsJordanCurve C) (hr : 0 < r)
     (hsub : closedBall (0 : ℂ) r ⊆ filledHull C \ C) :
     let Ω := (filledHull C \ C) \ closedBall (0 : ℂ) r
@@ -76,8 +77,11 @@ theorem jordanAnnulus_topology {C : Set ℂ} {r : ℝ} (hC : IsJordanCurve C) (h
   exact ⟨ho, isBounded_filledHull.mpr hC.isCompact.isBounded |>.subset
     (sdiff_subset.trans sdiff_subset), hconn, hcl, hfront⟩
 
-/-- The closed disk at the selected latitude lies strictly inside the planar image of
-the actual outer level (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an open embedding `J` of `Circle × ℝ` fixing the zero-depth circle and preserving positive
+depth, a positive level `a`, and a latitude `d` strictly below `(J (w, a)).2` for all `w`, the
+exponential polar image of `w ↦ J (w, a)` is a Jordan curve containing the closed disk of radius
+`exp d` in its bounded complementary component (Paper X, §2.2, lines 652–656, and §2.4,
+lines 864–883). -/
 theorem preferredTransition_planar_outerCurve {J : Circle × ℝ → Circle × ℝ}
     (hJ : IsOpenEmbedding J) (h0 : ∀ w, J (w, 0) = (w, 0))
     (hpos : ∀ q, 0 < (J q).2 ↔ 0 < q.2) {a d : ℝ} (ha : 0 < a)

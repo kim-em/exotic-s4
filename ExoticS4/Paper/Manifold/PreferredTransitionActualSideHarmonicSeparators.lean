@@ -74,11 +74,12 @@ private theorem exists_signed_buffer_openEmbedding {L R orientation s : ℝ}
     exact congrArg D (preferredTransitionCuffCoordinates_val E (S (w, a))).symm
   exact ⟨J, a, hJ, ha, hzero, hJpos, hJout⟩
 
-/-- Choose the same two horizontal latitudes as in the actual-side annulus construction.
-On each side, exponential polar coordinates in the positively oriented target depth give
-a harmonic function with value zero on the actual outer level, value one on the selected
-latitude, and values in `(0,1)` throughout the open annulus. It is continuous on the closed
-annulus (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given `0 < R < L` and an open embedding `E` of `preferredTransitionCuffBuffer L` fixing the
+zero-depth circle, there exist a sign `orientation ∈ {1, -1}` and `d > 0` such that on each side,
+in positively oriented exponential polar coordinates, there is a harmonic function on the open
+planar annulus extending continuously to its closure with value zero on the outer level image,
+value one on the latitude circle of radius `exp d`, and values in `(0, 1)` throughout the open
+annulus (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideHarmonicSeparators {L R : ℝ}
     (hR : 0 < R) (hRL : R < L) {E : preferredTransitionCuffBuffer L → Circle × ℝ}
     (hE : IsOpenEmbedding E)

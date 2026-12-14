@@ -41,6 +41,3 @@ For each side, `exists_preferredTransition_actualSideHarmonicSeparators` gives
 a real function harmonic on `Ωₛ` and continuous on its closure, with value zero
 on the image of the actual outer level and value one on the image of the
 selected latitude. [Two-side theorem](../ExoticS4/Paper/Manifold/PreferredTransitionActualSideHarmonicSeparators.lean)
-
-The four Lean modules linked above have identical source at `d0ea8c20` and
-`1d61a52c`.
