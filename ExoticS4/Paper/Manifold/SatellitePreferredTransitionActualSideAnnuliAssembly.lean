@@ -171,12 +171,13 @@ private theorem exists_signed_actualSideAnnulus {L R d orientation s : ℝ}
     rw [hF₁]
     rfl
 
-/-- The selected opposite latitudes and the two actual outer levels bound compact
-topological annuli in the corresponding images of the truncated source collar.
-The annular homeomorphisms have the actual outer parametrizations at time zero
-and the standard latitude parametrizations at time one. The uniform target
-depth bounds keep both annuli away from depth zero and on opposite sides of it
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given `0 < R < L` and an open embedding `E` of `preferredTransitionCuffBuffer L` into
+`Circle × ℝ` fixing the depth-zero circle pointwise, there exist an orientation sign and `d > 0`
+such that the opposite horizontal latitudes and the two actual outer levels bound compact
+topological annuli in the corresponding images of the truncated source collar. The annular
+homeomorphisms realize the actual outer parametrizations at time zero and the standard latitude
+parametrizations at time one, while uniform target depth bounds keep both annuli away from depth
+zero and on opposite sides of it (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideAnnuli {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)
     (hE₀ : ∀ (w : Circle) (h₀ : |(0 : ℝ)| < L), E ⟨(w, 0), h₀⟩ = (w, 0)) :

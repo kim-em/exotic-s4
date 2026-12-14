@@ -31,9 +31,10 @@ private theorem preferredTransitionCuffCoordinates_isOpenEmbedding_onBand {L a b
   rw [he]
   exact hE.comp hj
 
-/-- In the actual open buffer, the target depths on the two open source halves
-have opposite signs, with the upper source half positive after multiplying by
-a single sign (X, §2.2, lines 652–656; §2.4, lines 864–883). -/
+/-- Given `0 < L` and an open embedding `E` of `preferredTransitionCuffBuffer L` into
+`Circle × ℝ` fixing the depth-zero circle pointwise, the target depths on the two open source
+halves have opposite signs, with the upper source half positive after multiplying by a single
+sign (Paper X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem preferredTransitionCuffBuffer_sides_have_opposite_depths {L : ℝ} (hL : 0 < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)
     (hE₀ : ∀ (w : Circle) (h₀ : |(0 : ℝ)| < L), E ⟨(w, 0), h₀⟩ = (w, 0)) :
@@ -61,12 +62,12 @@ theorem preferredTransitionCuffBuffer_sides_have_opposite_depths {L : ℝ} (hL :
       simpa only [neg_one_mul, neg_pos, preferredTransitionCuffCoordinates_val] using
         h.2 q.val ⟨hq, (abs_lt.mp q.property).2⟩
 
-/-- Two horizontal latitudes have depths of equal magnitude and opposite sign.
-The latitude for each source side belongs to the image of the open band between
-the center and its actual outer level. In oriented target depth each latitude
-strictly separates the depth-zero circle from its entire actual outer level
-and the two source halves retain their respective oriented depth signs
-(X, §2.2, lines 652–656; §2.4, lines 864–883). -/
+/-- Given `0 < R < L` and an open embedding `E` of `preferredTransitionCuffBuffer L` into
+`Circle × ℝ` fixing the depth-zero circle pointwise, there exist an orientation sign `σ ∈ {1, -1}`
+and `δ > 0` such that the horizontal latitudes at `σ * (-δ)` and `σ * δ` lie in the images of the
+open bands `(-R, 0)` and `(0, R)`, strictly separate depth zero from the corresponding outer
+levels in oriented target depth, and keep opposite oriented depth signs on the two open source
+halves (Paper X, §2.2, lines 652–656; §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideLatitudes {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)
     (hE₀ : ∀ (w : Circle) (h₀ : |(0 : ℝ)| < L), E ⟨(w, 0), h₀⟩ = (w, 0)) :

@@ -21,11 +21,12 @@ open private cylPolar norm_cylPolar cylPolarEquiv capEdge capParam
   expPhase expPhase_cylPolar rephaseAnnulus rephaseAnnulus_zero rephaseAnnulus_one
   from ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 
-/-- A positive horizontal latitude below every point of the actual outer level
-cobounds a compact topological annulus with that level. The annulus lies in the
-image of the positive source collar truncated at the outer level, has depth at
-least that of the latitude, and realizes both prescribed boundary parametrizations
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an open embedding `J : Circle × ℝ → Circle × ℝ` fixing the depth-zero circle pointwise
+and preserving positive depth, positive constants `a` and `d`, and `d < (J (w, a)).2` for all
+`w`, the horizontal latitude at depth `d` cobounds a compact topological annulus with the outer
+level `w ↦ J (w, a)`. The annulus lies in the image of the positive source collar truncated at
+`a`, has depth at least `d`, and realizes both prescribed boundary parametrizations
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideAnnulus
     (J : Circle × ℝ → Circle × ℝ) (hJ : IsOpenEmbedding J)
     (h0 : ∀ w, J (w, 0) = (w, 0))

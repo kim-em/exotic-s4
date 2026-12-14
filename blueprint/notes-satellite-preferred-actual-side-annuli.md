@@ -1,7 +1,8 @@
 # Compact annuli between actual outer levels and horizontal latitudes
 
-Claim `I.10.satellite-actual-side-annuli-between-outer-levels-and-latitudes`,
-based on `81221410` (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+For the cuff marking and knot-bar boundary of Paper X, §2.2, lines 652–656,
+and §2.4, lines 864–883, the modules below construct compact topological
+annuli between the two actual outer levels and opposite horizontal latitudes.
 
 The [latitude selection](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionActualSideLatitudes.lean)
 uses the open buffer embedding that fixes the depth-zero circle pointwise.
