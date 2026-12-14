@@ -4,12 +4,19 @@ import TauCeti.Analysis.Complex.Conformal.Inverse.Function
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 import Mathlib.Analysis.Complex.Order
 
-/-! # Harmonic peak functions on bounded Jordan domains -/
+/-! # Harmonic peak functions for Jordan domains and round holes
+
+The peak functions provide barriers for the Dirichlet problem on the side annuli
+associated to the cuff marking in X, §2.2, lines 652–656, and §2.4, lines 864–883. -/
 
 open ComplexConjugate Function InnerProductSpace Metric Set Topology TauCeti
 
 namespace ExoticS4.KnotBar.Satellite
 
+/-- Given a bounded Jordan domain, the inverse Riemann map is holomorphic in the domain
+and extends continuously and injectively to its closure, taking the frontier to the
+unit circle. This uses Carathéodory's boundary correspondence
+(`TauCeti.Analysis.Complex.Conformal.Jordan.Approach`, lines 222–232). -/
 private theorem exists_inverseRiemannMap_continuousOn_closure {U : Set ℂ}
     (hU : IsJordanDomain U) :
     ∃ f : ℂ → ℂ, DifferentiableOn ℂ f U ∧ ContinuousOn f (closure U) ∧
@@ -50,6 +57,7 @@ private theorem exists_inverseRiemannMap_continuousOn_closure {U : Set ℂ}
     rw [← closedBall_sdiff_ball]
     exact ⟨hmaps hz', fun hin ↦ hz.2 (heq ▸ hgb.mapsTo hin)⟩
 
+/-- Given a point of the closed unit disk distinct from `1`, its real part is less than `1`. -/
 private theorem re_lt_one_of_norm_le_one {z : ℂ} (hz : ‖z‖ ≤ 1) (hne : z ≠ 1) :
     z.re < 1 := by
   refine ((Complex.re_le_norm z).trans hz).lt_of_ne (fun he ↦ hne ?_)
@@ -58,8 +66,10 @@ private theorem re_lt_one_of_norm_le_one {z : ℂ} (hz : ‖z‖ ≤ 1) (hne : z
   simp only [Complex.one_im]
   exact Complex.abs_re_eq_norm.mp (by rw [he, hn, abs_one])
 
-/-- A holomorphic map into the closed disk, injective on the closure and sending a boundary
-point to the circle, gives a harmonic function that vanishes only at that point on the closure. -/
+/-- Given a holomorphic map on an open set with a continuous injective extension from its
+closure into the closed unit disk, take a point of the closure that maps to the unit circle.
+Subtracting the real part of the rotated map from `1` gives a harmonic function continuous
+on the closure, zero at the prescribed point and positive everywhere else in the closure. -/
 theorem exists_harmonic_peak_function {U : Set ℂ} {f : ℂ → ℂ} {ξ : ℂ}
     (hU : IsOpen U) (hξ : ξ ∈ closure U) (hd : DifferentiableOn ℂ f U)
     (hc : ContinuousOn f (closure U)) (hi : InjOn f (closure U))
@@ -91,8 +101,9 @@ theorem exists_harmonic_peak_function {U : Set ℂ} {f : ℂ → ℂ} {ξ : ℂ}
         (he.trans hmul.symm)))
     exact sub_pos.mpr (re_lt_one_of_norm_le_one hn hprod)
 
-/-- Every boundary point of a bounded Jordan domain admits a harmonic function that vanishes
-there and is positive everywhere else on the closure. -/
+/-- Given a bounded Jordan domain and a point of its frontier, the inverse Riemann map
+gives a harmonic function continuous on the closure, zero at the prescribed point
+and positive everywhere else in the closure. -/
 theorem exists_harmonic_peak_function_of_isJordanDomain {U : Set ℂ} {ξ : ℂ}
     (hU : IsJordanDomain U) (hξ : ξ ∈ frontier U) :
     ∃ w : ℂ → ℝ, HarmonicOnNhd w U ∧ ContinuousOn w (closure U) ∧ w ξ = 0 ∧
@@ -100,8 +111,10 @@ theorem exists_harmonic_peak_function_of_isJordanDomain {U : Set ℂ} {ξ : ℂ}
   obtain ⟨f, hd, hc, hi, hm, hf⟩ := exists_inverseRiemannMap_continuousOn_closure hU
   exact exists_harmonic_peak_function hU.isOpen (frontier_subset_closure hξ) hd hc hi hm (hf hξ)
 
-/-- In the complement of an open round disk, inversion gives a harmonic function that
-vanishes at a prescribed point of the circle and is positive elsewhere on the closure. -/
+/-- Given an open set whose closure avoids the open disk of radius `r > 0` about zero
+and meets the circle of radius `r` at a prescribed point, the map `z ↦ r / z` gives a
+harmonic function continuous on the closure, zero at that point and positive everywhere
+else in the closure. -/
 theorem exists_harmonic_peak_function_of_round_hole {U : Set ℂ} {ξ : ℂ} {r : ℝ}
     (hU : IsOpen U) (hr : 0 < r) (hsub : closure U ⊆ (ball (0 : ℂ) r)ᶜ)
     (hξ : ξ ∈ closure U) (hξr : ξ ∈ sphere (0 : ℂ) r) :

@@ -15,9 +15,12 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {Ω C₀ C₁ : Set E}
 
-/-- On a bounded connected open set with a barrier at every boundary point, two disjoint
-nonempty compact boundary sets admit a harmonic function taking the prescribed values zero and
-one, with strict interior inequalities (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a bounded preconnected open set whose frontier is the union of two disjoint nonempty
+compact sets, and a barrier at each frontier point, Perron's method extends the boundary
+values zero and one to a harmonic function continuous on the closure. The maximum principles
+give strict interior inequalities. The Dirichlet theorem used is
+`TauCeti.exists_harmonicOnNhd_continuousOn_closure_eqOn_frontier`
+(`TauCeti.Analysis.PDE.Perron.Barrier`, lines 232–239). -/
 theorem exists_harmonic_separator_of_barriers
     (hΩ : IsOpen Ω) (hb : Bornology.IsBounded Ω) (hconn : IsPreconnected Ω)
     (hfrontier : frontier Ω = C₀ ∪ C₁) (hC₀ : IsCompact C₀) (hC₁ : IsCompact C₁)
@@ -73,11 +76,12 @@ theorem exists_harmonic_separator_of_barriers
 
 end
 
-/-- The boundary values zero and one on the outer Jordan curve and the inner circle,
-respectively, extend harmonically to the open region between them. The extension is
-continuous on the closed annulus and takes values strictly between zero and one in the
-open annulus. This is the planar Dirichlet problem for the regions in X, §2.2, lines
-652–656, and §2.4, lines 864–883. -/
+/-- Given a Jordan curve and a closed disk of positive radius contained in its bounded
+complementary component, the boundary values zero on the Jordan curve and one on the
+inner circle extend harmonically to the open annulus. The extension is continuous on the
+closed annulus and is strictly between zero and one in the open annulus. This supplies
+the planar Dirichlet solution for the side annuli associated to X, §2.2, lines 652–656,
+and §2.4, lines 864–883. -/
 theorem exists_harmonic_separator_jordanAnnulus {C : Set ℂ} {r : ℝ}
     (hC : IsJordanCurve C) (hr : 0 < r)
     (hsub : closedBall (0 : ℂ) r ⊆ filledHull C \ C) :
@@ -112,10 +116,12 @@ theorem exists_harmonic_separator_jordanAnnulus {C : Set ℂ} {r : ℝ}
     hdis hbarrier
   exact ⟨u, hu, hcl ▸ huc, hu₀, hu₁, huI⟩
 
-/-- In the positively oriented polar coordinates for either side of the preferred buffer,
-the actual outer level and the selected latitude have a harmonic separator with boundary
-values zero and one and strict interior values (X, §2.2, lines 652–656, and §2.4, lines
-864–883). -/
+/-- Given an open buffer embedding that fixes the depth-zero circle and preserves the
+positive depth half-cylinder in both directions, choose a positive source outer level
+and a target latitude below its entire image. In positively oriented polar coordinates,
+the harmonic separator on the open annulus extends continuously to the closed annulus,
+takes values zero on the outer level and one on the latitude, and is strictly between zero
+and one in the interior (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_harmonicSeparator {J : Circle × ℝ → Circle × ℝ}
     (hJ : IsOpenEmbedding J) (h0 : ∀ w, J (w, 0) = (w, 0))
     (hpos : ∀ q, 0 < (J q).2 ↔ 0 < q.2) {a d : ℝ} (ha : 0 < a)
