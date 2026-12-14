@@ -48,7 +48,9 @@ private theorem outsideMarkCircuit_map :
 def roundIntoSide (b : Bool) : C(roundHalf b, coverSide b) :=
   (heightHalfEquiv b).toFun.comp (heightHalfRound b).symm.toContinuousMap
 
-private theorem roundIntoSide_cutoffMark (b : Bool) :
+/-- The projected original outside marking maps to the native cutoff marking
+(X, lines 947–955 and 1034–1039). -/
+theorem roundIntoSide_cutoffMark (b : Bool) :
     roundIntoSide b (zeroToRoundHalf b (overlapProjectionZero outsideCrossingMark)) =
       (heightHalfEquiv b).toFun (cutoffOverlap b outsideCrossingMark) :=
   ContinuousMap.congr_fun (zeroOverlapIntoSide_eq b) outsideCrossingMark
@@ -73,6 +75,14 @@ def outsideMarkToCutoffCircle (b : Bool) : Path
       (crossingCircleMap (cutoffHeight b) 1))) :=
   (outsideOverlapToCutoffCircle b).cast
     (congrArg (overlapIntoSide b) outsideIntoOverlap_mark) rfl
+
+/-- The common cutoff trace stops at the round image of the original outside mark
+(X, lines 947–955 and 1034–1039). -/
+def outsideMarkToRoundMark (b : Bool) : Path
+    (overlapIntoSide b (outsideIntoOverlap outsideMark))
+    (roundIntoSide b (zeroToRoundHalf b (overlapProjectionZero outsideCrossingMark))) :=
+  (cutoffMarkTrace b outsideCrossingMark).cast
+    (congrArg (overlapIntoSide b) outsideIntoOverlap_mark) (roundIntoSide_cutoffMark b)
 
 /-- From the preferred point of the original crossing region, follow the image of a
 positive transverse access to the cutoff circle and then return along the marking traces. -/
@@ -153,7 +163,9 @@ private theorem outsideMarkCircuit_cutoff_homotopic (b : Bool) :
           (outsideMarkToCutoffCircle b).symm)) := Path.ext rfl
   rwa [hs, ht] at h
 
-private theorem nativeSideLoopTransport_toPathClass (b : Bool)
+/-- Native transport on based loops is induced by the inverse round coordinates
+(X, lines 947–955 and 1034–1039). -/
+theorem nativeSideLoopTransport_toPathClass (b : Bool)
     (g : Loops (roundHalf b) (roundHalfMark b 2)) :
     toPathClass (nativeSideLoopTransport b g) = (toPathClass g).map (roundIntoSide b) := by
   change (FundamentalGroup.map (heightHalfEquiv b).toFun _
