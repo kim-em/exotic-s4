@@ -306,11 +306,38 @@ def flipArrow {a b : ExoticS4.Matching n} {p q : ExoticS4.Matching.Evens n}
   ⟨undotted hT r a b, undotted_deg hT r hpq h, rfl⟩
 
 open Classical in
+/-- For the straight vertex shared by two distinct incident edges, use
+the diagonal matching bimodule. Applying an undotted flip at each port
+to the same digons gives the computed two-port state in either order
+(X, lines 4083–4098). -/
+theorem matchingDisk_twoPortActions {a b : ExoticS4.Matching n}
+    {p q : ExoticS4.Matching.Evens n} (hpq : p ≠ q) (hflip : b.evenPerm a = swap p q) :
+    let C := matchingDisk hT r
+    let V := Strict.Bimodule.diagonal C
+    let f := undotted hT r b a
+    let g := undotted hT r a b
+    let state := twoPortSewnUndottedState hT (ExoticS4.Matching.toArc P k r b) p q
+    (V.left b).actL a b g ((V.right a).actR b a (C.id a) f) = state ∧
+      (V.right b).actR b a ((V.left a).actL a b g (C.id a)) f = state := by
+  let C := matchingDisk hT r
+  let f := undotted hT r b a
+  let g := undotted hT r a b
+  let A := ExoticS4.Matching.toArc P k r
+  let state := twoPortSewnUndottedState hT (A b) p q
+  change C.compL b a b g (C.compL b a a (C.id a) f) = state ∧
+    C.compL b a b (C.compL a a b g (C.id a)) f = state
+  erw [C.id_compL b a f, C.compL_id a b g]
+  have h : C.compL b a b g f = state :=
+    opposite_flips_eq_twoPortSewn hT (A b) (A a) p q hpq
+      ((ExoticS4.Matching.toArc_perm b a P k r).trans hflip)
+  exact ⟨h, h⟩
+
+open Classical in
 /-- On straight two-port vertex closures, the endpoint comparisons with the
 marked blue saddle hold with an arbitrary intervening normalized word.
-At each end the flip merges the two undotted digons. The first endpoint
-has sign `(-1)^(n+1)` and the last has sign `-1`, in the suspension
-convention of the cyclic complex (X, lines 4073–4085). -/
+The first endpoint uses the ordinary marking with sign `(-1)^(n+1)`.
+The last uses the reflected marking with sign `-1`, in the suspension
+convention of the cyclic complex (X, lines 4030–4039 and 4073–4085). -/
 theorem matchingDisk_d_vertexWord {a b c d : ExoticS4.Matching n}
     {p q u v : ExoticS4.Matching.Evens n} (hpq : p ≠ q) (huv : u ≠ v)
     (h₁ : a.evenPerm b = swap p q) (h₂ : c.evenPerm d = swap u v)
@@ -326,7 +353,8 @@ theorem matchingDisk_d_vertexWord {a b c d : ExoticS4.Matching n}
         (word.internalFaces (B.left d) (C.id d ⊗ₜ[k] C.id a)) +
         (-1 : ℤ) ^ (length + 1) • (VertexBarWord.cons last w).normalized B
           (C.id d ⊗ₜ[k] mergedState hT (A a) (A b) p 0 0) -
-        (w.prepend first).normalized B (mergedState hT (A c) (A d) u 0 0 ⊗ₜ[k] C.id a) := by
+        (w.prepend first).normalized B
+          (reflectedMergedState hT (A c) (A d) u 0 0 ⊗ₜ[k] C.id a) := by
   let C := matchingDisk hT r
   let A := ExoticS4.Matching.toArc P k r
   let first := flipArrow hT r hpq h₁
@@ -336,7 +364,7 @@ theorem matchingDisk_d_vertexWord {a b c d : ExoticS4.Matching n}
   have hleft := digons_comp_flip hT (A a) (A b) p q hpq
     ((ExoticS4.Matching.toArc_perm a b P k r).trans h₁) 0 0
   rw [digonState_zero hT r a p q] at hleft
-  have hright := flip_comp_digons hT (A c) (A d) u v huv
+  have hright := flip_comp_reflected_digons hT (A c) (A d) u v huv
     ((ExoticS4.Matching.toArc_perm c d P k r).trans h₂) 0 0
   rw [digonState_zero hT r d u v] at hright
   rw [show (C.yoneda a).actL a b first.val (C.id a) = _ from hleft,
@@ -362,7 +390,7 @@ theorem matchingDisk_twoFlipBoundary {a b c : ExoticS4.Matching n}
         (VertexBarWord.cons last (VertexBarWord.nil (C := C) b)).normalized B
           (C.id c ⊗ₜ[k] mergedState hT (A a) (A b) p 0 0) -
         (VertexBarWord.cons first (VertexBarWord.nil (C := C) a)).normalized B
-          (mergedState hT (A b) (A c) u 0 0 ⊗ₜ[k] C.id a) := by
+          (reflectedMergedState hT (A b) (A c) u 0 0 ⊗ₜ[k] C.id a) := by
   let C := matchingDisk hT r
   let B := vertexBimodule (C.coyoneda c) (C.yoneda a)
   let first := flipArrow hT r hpq h₁
