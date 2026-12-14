@@ -95,6 +95,17 @@ def twistPuncture (h : TwistHeight) : Fin 4 → ℂ :=
   ![-(outerRadius h : ℂ), -(innerRadius h : ℂ) * (innerPhase h : ℂ),
     (innerRadius h : ℂ) * (innerPhase h : ℂ), (outerRadius h : ℂ)]
 
+/-- The physical position of the left inner strand as a function of height,
+extended by the same formula off the twist slab (X l.947–950, l.1034–1035). -/
+def leftInnerStrandProfile (h : ℝ) : ℂ :=
+  let s := (1 + Real.sqrt (33 - 32 * h)) / 8
+  (-(Real.sqrt (1 - s ^ 2) : ℂ)) * (turn s : ℂ)
+
+/-- On the twist slab the physical profile is the actual left-inner puncture
+(X l.947–950, l.1034–1035). -/
+theorem leftInnerStrandProfile_eq (h : TwistHeight) :
+    leftInnerStrandProfile h = twistPuncture h 1 := rfl
+
 private theorem circleCoordinates_sq (z : Circle) :
     (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
   simpa [Complex.normSq_apply, sq] using Circle.normSq_coe z
@@ -144,10 +155,12 @@ theorem mem_twistPunctures_iff (h : TwistHeight) (w : ℂ) :
   constructor
   · rintro ⟨i, rfl⟩
     fin_cases i
-    · refine ⟨circlePoint (-(outerRadius h)) (outerParameter h) (by unfold outerRadius; nlinarith), ?_⟩
+    · refine ⟨circlePoint (-(outerRadius h)) (outerParameter h)
+        (by unfold outerRadius; nlinarith), ?_⟩
       rw [circlePoint_strand h _ _ _ (Or.inr rfl)]
       simp [twistPuncture, hphase]
-    · refine ⟨circlePoint (-(innerRadius h)) (innerParameter h) (by unfold innerRadius; nlinarith), ?_⟩
+    · refine ⟨circlePoint (-(innerRadius h)) (innerParameter h)
+        (by unfold innerRadius; nlinarith), ?_⟩
       rw [circlePoint_strand h _ _ _ (Or.inl rfl)]
       simp [twistPuncture, innerPhase]
     · refine ⟨circlePoint (innerRadius h) (innerParameter h) (by unfold innerRadius; nlinarith), ?_⟩
@@ -365,7 +378,8 @@ private theorem boxRadial_of_small (h : TwistHeight) {z : ℂ} (hz : ‖z‖ ≤
   · simp
   · rw [mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hn)]
 
-private theorem continuous_boxRadial : Continuous (fun p : TwistHeight × ℂ ↦ twistBoxRadial p.1 p.2) := by
+private theorem continuous_boxRadial :
+    Continuous (fun p : TwistHeight × ℂ ↦ twistBoxRadial p.1 p.2) := by
   apply continuous_iff_continuousAt.mpr
   intro p
   by_cases hz : p.2 = 0
@@ -424,6 +438,111 @@ theorem continuous_twistBoxPlane :
   change Continuous ((fun q : TwistHeight × ℂ ↦ twistBoxRadial q.1 q.2) ∘ G)
   exact continuous_boxRadial.comp G.continuous
 
+private theorem norm_twistBoxRadial (h : TwistHeight) (z : ℂ) :
+    ‖twistBoxRadial h z‖ = boxRadius h ‖z‖ := by
+  rcases eq_or_ne z 0 with rfl | hz
+  · rw [boxRadial_of_small h (show ‖(0 : ℂ)‖ ≤ 1 / 2 by simp), smul_zero, norm_zero,
+      boxRadius_small h (show (0 : ℝ) ≤ 1 / 2 by norm_num), mul_zero]
+  · have hp := norm_pos_iff.mpr hz
+    have hpos : 0 < boxRadius h ‖z‖ := by
+      exact (boxRadialOrderIso_zero h) ▸ boxRadius_strictMono h hp
+    rw [boxRadial_apply, norm_smul, Real.norm_of_nonneg (div_nonneg hpos.le hp.le),
+      div_mul_cancel₀ _ hp.ne']
+
+private def interpolateTwistBoxRadial (s : I) (h : TwistHeight) (z : ℂ) : ℂ :=
+  (1 - (s : ℝ)) • z + (s : ℝ) • twistBoxRadial h z
+
+private theorem norm_interpolateTwistBoxRadial (s : I) (h : TwistHeight) (z : ℂ) :
+    ‖interpolateTwistBoxRadial s h z‖ =
+      (1 - (s : ℝ)) * ‖z‖ + (s : ℝ) * boxRadius h ‖z‖ := by
+  obtain ⟨k, hk, hr⟩ := twistBoxRadial_pos_smul h z
+  have hn := norm_twistBoxRadial h z
+  rw [hr, norm_smul, Real.norm_of_nonneg hk.le] at hn
+  rw [interpolateTwistBoxRadial, hr, smul_smul, ← add_smul, norm_smul,
+    Real.norm_of_nonneg (add_nonneg (sub_nonneg.mpr s.property.2)
+      (mul_nonneg s.property.1 hk.le)), add_mul, mul_assoc, hn]
+
+private theorem interpolateTwistBoxRadial_injective (s : I) (h : TwistHeight) :
+    Function.Injective (interpolateTwistBoxRadial s h) := by
+  intro u v huv
+  have hs : StrictMono (fun r : ℝ ↦ (1 - (s : ℝ)) * r + (s : ℝ) * boxRadius h r) := by
+    intro x y hxy
+    rcases eq_or_lt_of_le s.property.1 with h0 | hp
+    · simpa only [← h0, sub_zero, one_mul, zero_mul, add_zero] using hxy
+    · exact add_lt_add_of_le_of_lt
+        (mul_le_mul_of_nonneg_left hxy.le (sub_nonneg.mpr s.property.2))
+        (mul_lt_mul_of_pos_left (boxRadius_strictMono h hxy) hp)
+  have he := congrArg norm huv
+  rw [norm_interpolateTwistBoxRadial, norm_interpolateTwistBoxRadial] at he
+  have hn : ‖u‖ = ‖v‖ := hs.injective he
+  rcases eq_or_ne u 0 with rfl | hu
+  · rw [norm_zero, eq_comm, norm_eq_zero] at hn
+    exact hn.symm
+  have hp : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have hpos : 0 < boxRadius h ‖u‖ := by
+    exact (boxRadialOrderIso_zero h) ▸ boxRadius_strictMono h hp
+  have hc : 0 < 1 - (s : ℝ) + (s : ℝ) * (boxRadius h ‖u‖ / ‖u‖) := by
+    rcases eq_or_lt_of_le s.property.1 with h0 | hs'
+    · simp [← h0]
+    · exact add_pos_of_nonneg_of_pos (sub_nonneg.mpr s.property.2)
+        (mul_pos hs' (div_pos hpos hp))
+  rw [interpolateTwistBoxRadial, interpolateTwistBoxRadial, boxRadial_apply, boxRadial_apply,
+    ← hn, smul_smul, smul_smul, ← add_smul, ← add_smul] at huv
+  exact smul_right_injective _ hc.ne' huv
+
+/-- Deform the identity of each model plane to its actual motion by first
+turning its angular parameter by the indicated fraction and using the same
+fraction of the radial normalization (X l.947–950, l.1034–1035). -/
+def twistBoxPlaneIsotopy (s t : I) (z : ℂ) : ℂ :=
+  interpolateTwistBoxRadial s (twistBoxHeight t) (twistAtRadius ((s : ℝ) * twistBoxAngle t) z)
+
+set_option maxHeartbeats 600000 in
+-- Elaborating continuity of the composite must identify the subtype-valued height map.
+/-- The deformation of the normalized moving plane is continuous in the
+deformation parameter, time, and planar point (X l.947–950, l.1034–1035). -/
+theorem continuous_twistBoxPlaneIsotopy :
+    Continuous (fun p : I × I × ℂ ↦ twistBoxPlaneIsotopy p.1 p.2.1 p.2.2) := by
+  let W (p : I × I × ℂ) :=
+    twistAtRadius ((p.1 : ℝ) * twistBoxAngle p.2.1) p.2.2
+  have ht : Continuous (fun p : I × I × ℂ ↦ p.2.1) := continuous_fst.comp continuous_snd
+  have hA := twistBoxAngle_continuous.comp ht
+  have hC := twistBoxHeight_continuous.comp ht
+  have hs := continuous_subtypeVal.comp (continuous_fst : Continuous (Prod.fst : I × I × ℂ → I))
+  have hz : Continuous (fun p : I × I × ℂ ↦ p.2.2) := continuous_snd.comp continuous_snd
+  have hcut : Continuous (fun p : I × I × ℂ ↦ boxCutoff ‖p.2.2‖) := by
+    unfold boxCutoff
+    exact continuous_const.max
+      (continuous_const.min (continuous_const.mul (continuous_const.sub hz.norm)))
+  have he : Continuous Circle.exp := by fun_prop
+  have hw : Continuous W := hz.mul
+    (continuous_subtypeVal.comp (he.comp ((hs.mul hA).mul hcut)))
+  let Z : C(I × I × ℂ, TwistHeight × ℂ) :=
+    ⟨fun p ↦ (twistBoxHeight p.2.1, W p), hC.prodMk hw⟩
+  let R : C(TwistHeight × ℂ, ℂ) :=
+    ⟨fun q ↦ twistBoxRadial q.1 q.2, continuous_boxRadial⟩
+  let RZ := R.comp Z
+  change Continuous (fun p : I × I × ℂ ↦
+    (1 - (p.1 : ℝ)) • W p + (p.1 : ℝ) • RZ p)
+  exact ((continuous_const.sub hs).smul hw).add (hs.smul RZ.continuous)
+
+/-- Distinct points remain distinct in each intermediate horizontal plane
+(X l.947–950, l.1034–1035). -/
+theorem twistBoxPlaneIsotopy_injective (s t : I) : Function.Injective (twistBoxPlaneIsotopy s t) :=
+  (interpolateTwistBoxRadial_injective s (twistBoxHeight t)).comp
+    (boxRotation ((s : ℝ) * twistBoxAngle t)).injective
+
+/-- At parameter zero the plane isotopy is the identity (X l.947–950, l.1034–1035). -/
+@[simp] theorem twistBoxPlaneIsotopy_zero (t : I) (z : ℂ) : twistBoxPlaneIsotopy 0 t z = z := by
+  simp [twistBoxPlaneIsotopy, interpolateTwistBoxRadial, twistAtRadius]
+
+/-- At parameter one the plane isotopy is the normalized placement (X l.947–950, l.1034–1035). -/
+@[simp] theorem twistBoxPlaneIsotopy_one (t : I) (z : ℂ) :
+    twistBoxPlaneIsotopy 1 t z = twistBoxPlane t z := by
+  change interpolateTwistBoxRadial 1 (twistBoxHeight t)
+      (twistAtRadius (((1 : I) : ℝ) * twistBoxAngle t) z) =
+    twistBoxRadial (twistBoxHeight t) (twistAtRadius (twistBoxAngle t) z)
+  simp [interpolateTwistBoxRadial]
+
 private theorem twistBoxPlane_inner (t : I) {z : ℂ} (hz : ‖z‖ = 1 / 2) :
     twistBoxPlane t z = (2 * innerRadius (twistBoxHeight t)) •
       (z * (innerPhase (twistBoxHeight t) : ℂ)) := by
@@ -468,7 +587,8 @@ private theorem boxModelPuncture_injective : Function.Injective boxModelPuncture
   fin_cases i <;> fin_cases j <;> first | rfl | norm_num [boxModelPuncture] at he
 
 /-- The four labels identify four distinct punctures at every time. -/
-theorem twistPuncture_injective (t : I) : Function.Injective (twistPuncture (twistBoxHeight t)) := by
+theorem twistPuncture_injective (t : I) :
+    Function.Injective (twistPuncture (twistBoxHeight t)) := by
   intro i j he
   apply boxModelPuncture_injective
   apply (twistBoxPlane t).injective
@@ -567,7 +687,8 @@ def twistBoxModelEndpoint : ↥((range boxModelPuncture)ᶜ) ≃ₜ ↥((range b
   invFun z := ⟨twistBoxEndpoint.symm z, endpoint_inv_mem z⟩
   left_inv z := Subtype.ext (twistBoxEndpoint.symm_apply_apply z)
   right_inv z := Subtype.ext (twistBoxEndpoint.apply_symm_apply z)
-  continuous_toFun := (twistBoxEndpoint.continuous.comp continuous_subtypeVal).subtype_mk endpoint_mem
+  continuous_toFun :=
+    (twistBoxEndpoint.continuous.comp continuous_subtypeVal).subtype_mk endpoint_mem
   continuous_invFun :=
     (twistBoxEndpoint.symm.continuous.comp continuous_subtypeVal).subtype_mk endpoint_inv_mem
 
