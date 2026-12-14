@@ -4,6 +4,7 @@ module
 public import ExoticS4.Lib.Movie.RoundedMatchingComponents
 public import ExoticS4.Lib.Movie.RoundedMatchingLink
 public import ExoticS4.Lib.Movie.SmoothDiagramFraming
+public import ExoticS4.Lib.Movie.EquatorialMatchingPole
 public import ExoticS4.Lib.Gluing.ArcMovieFunctoriality
 
 /-!
@@ -193,13 +194,6 @@ theorem equatorial_plane_inj :
     · exact hx.1.2.1.trans hy.1.2.1.symm
     · exact hx.1.2.2.trans hy.1.2.2.symm)
 
-/-- A pole transverse to the equatorial circle (F l.1203–1206, 1296–1300). -/
-def equatorialPole : LinkPole equatorialUnknot where
-  point := ⟨EuclideanSpace.single 3 1, by simp⟩
-  avoids := fun h => by
-    have h₃ := h.1.2.2
-    simp [EuclideanSpace.single] at h₃
-
 section Reference
 
 variable {R k : Type} [CommRing R] (P : Pigments R)
@@ -245,6 +239,17 @@ theorem reference_empty [CommRing k] [Algebra k R] [Invertible (2 : R)] :
   rw [reference, dite_eq_left h]
   rfl
 
+/-- The one-arc round uses the equatorial pole and its single flat matching
+diagram (F l.1203–1208, 1291–1298). -/
+theorem reference_equatorial :
+    (reference (k := k) P equatorialUnknot).1 = equatorialPole ∧
+      (reference (k := k) P equatorialUnknot).2.val.diagram =
+        Gl2DiskTheory.arcRoundedDiagram P Matching.oneArc Matching.oneArc := by
+  classical
+  rw [reference, dite_eq_right equatorialPole_support_nonempty.ne_empty,
+    dite_eq_left (rfl : equatorialUnknot = equatorialUnknot)]
+  exact ⟨rfl, rfl⟩
+
 /-- Every positive-arity physical rounding uses the literal flat expression
 of the arc matching bend (F l.1203–1206, 1296–1300). -/
 theorem reference_roundPositive {m : ℕ} (a b : Matching (m + 1)) :
@@ -254,11 +259,7 @@ theorem reference_roundPositive {m : ℕ} (a b : Matching (m + 1)) :
   cases m with
   | zero =>
     rw [matching_one_eq a, matching_one_eq b]
-    change (reference (k := k) P equatorialUnknot).2.val.diagram = _
-    have h : (linkSupport equatorialUnknot).Nonempty := ⟨_, point_mem_equatorial⟩
-    rw [reference, dite_eq_right h.ne_empty,
-      dite_eq_left (rfl : equatorialUnknot = equatorialUnknot)]
-    rfl
+    exact (reference_equatorial (k := k) P).2
   | succ n =>
     let c : MatchingPair := ⟨n, a, b⟩
     change (reference (k := k) P (link c)).2.val.diagram = _
@@ -270,6 +271,33 @@ theorem reference_roundPositive {m : ℕ} (a b : Matching (m + 1)) :
     have he : h.choose = c := injective_link h.choose_spec.symm
     rw [he]
     rfl
+
+section EquatorialBend
+
+variable [Field k] [Algebra k R] [Invertible (2 : R)] (hT : Transcendental k P.teeVal)
+
+open Gl2DiskTheory in
+/-- The one-arc endomorphism homology bends to the vacuum Hom of the
+equatorial reference complex (F l.1203–1208, 1296–1299). -/
+def equatorialBend :
+    (((arc P hT).disk 1).Hom ((arc P hT).web Matching.oneArc)
+      ((arc P hT).web Matching.oneArc)).H ≃ₗ[k]
+        ((reference (k := k) P equatorialUnknot).2.val.diagram.linkComplex).H :=
+  arcBendToDiagram P hT Matching.oneArc Matching.oneArc _
+    (reference_equatorial (k := k) P).2
+
+open Gl2DiskTheory in
+/-- The equatorial bend preserves homological degree and lowers quantum
+degree by one (F l.1229–1231, 1296–1299). -/
+theorem equatorialBend_grade (h q : ℤ) :
+    ((((arc P hT).disk 1).Hom ((arc P hT).web Matching.oneArc)
+      ((arc P hT).web Matching.oneArc)).Hdeg h q).map (equatorialBend P hT).toLinearMap =
+        ((reference (k := k) P equatorialUnknot).2.val.diagram.linkComplex).Hdeg h (q - 1) := by
+  simpa only [equatorialBend, arcRoundShift, sub_eq_add_neg, Nat.cast_one] using
+    arcBendToDiagram_grade P hT Matching.oneArc Matching.oneArc _
+      (reference_equatorial (k := k) P).2 h q
+
+end EquatorialBend
 
 end Reference
 
