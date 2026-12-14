@@ -1,17 +1,20 @@
 module
 
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import TauCeti.Algebra.Coalgebra.Comodule.Preadditive
 public import TauCeti.Algebra.Coalgebra.Subcomodule.Induced
 public import TauCeti.Algebra.Coalgebra.Subcomodule.Lattice
+import ExoticS4.Lib.Annular.FiniteComoduleSubcomplex
+import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import TauCeti.Algebra.Category.ModuleCat.FilteredColimits
 
 /-!
 # Filtered colimits of finite rational subcomplexes
 
-The finite coefficient complexes in X 4345–4353 are modeled by finite-dimensional
-subcomodules in finitely many degrees, closed under the differential. Given termwise
-coverage, the inclusion cocone is a filtered colimit of cochain complexes.
+Given a cochain complex of rational comodules, its subcomplexes with finite-dimensional
+terms in finitely many degrees form a filtered diagram whose colimit is the given
+complex (Paper X 4345–4353).
 -/
 
 @[expose] public noncomputable section
@@ -162,6 +165,15 @@ def cocone (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) : Cocone (diagra
     { app := ι
       naturality := fun _ _ f => (Category.comp_id _).trans (inclusion_comp_ι (leOfHom f)) }
 
+/-- Given an ambient cochain complex whose terms vanish below degree `b`, the terms of
+every finite subcomplex vanish below `b` (Paper X 4345–4353). -/
+theorem isStrictlyGE (S : FiniteRationalSubcomplex K) (b : ℤ) [K.IsStrictlyGE b] :
+    S.complex.IsStrictlyGE b := by
+  refine (S.complex.isStrictlyGE_iff b).2 fun i hi => ?_
+  let f : S.complex.X i ⟶ K.X i := (S.ι).f i
+  let : Mono f := ConcreteCategory.mono_of_injective f (S.val i).subtype_injective
+  exact IsZero.of_mono f (K.isZero_of_isStrictlyGE b i hi)
+
 /-- The degreewise image under a cochain map is a finite subcomplex (X 4345–4353). -/
 def image (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) : FiniteRationalSubcomplex L :=
   ⟨fun i => (S.val i).map (φ.f i), by
@@ -274,16 +286,30 @@ private def isColimitOfUnderlying {J : Type*} [Category* J]
     change U.map (c.ι.app j) ≫ U.map m = U.map (s.ι.app j)
     rw [← U.map_comp, hm j]
 
-/-- In a degree covered by the finite subcomplexes, the evaluated inclusion cocone is
-colimiting in comodules (X 4345–4353). -/
+/-- Given a vector in one degree of a rational cochain complex, a finite-dimensional
+subcomplex with finite support contains that vector (Paper X 4345–4353). -/
+theorem exists_mem (n : ℤ) (x : K.X n) : ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n := by
+  classical
+  let degrees : Finset ℤ := {n}
+  let vectors (i : ℤ) (hi : i ∈ degrees) : Finset (K.X i) :=
+    {(Finset.mem_singleton.mp hi).symm ▸ x}
+  obtain ⟨S, hfinite, hzero, hd, hcontains⟩ :=
+    exists_finite_subcomodules_stable_under_d K degrees vectors
+  refine ⟨⟨S, hd, hfinite, ?_⟩, ?_⟩
+  · exact (degrees ∪ degrees.image (· + 1)).finite_toSet.subset fun i hi => by
+      by_contra h
+      exact hi (hzero i h)
+  · exact hcontains n (Finset.mem_singleton_self n) (by simp [vectors])
+
+/-- Given a degree, the evaluated inclusion cocone is colimiting in comodules
+(Paper X 4345–4353). -/
 @[no_expose]
-def isColimitEval (n : ℤ)
-    (hcover : ∀ x : K.X n, ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n) :
+def isColimitEval (n : ℤ) :
     IsColimit ((HomologicalComplex.eval _ _ n).mapCocone (cocone K)) := by
   let c := (HomologicalComplex.eval _ _ n).mapCocone (cocone K)
   have hsurj (x : K.X n) :
       ∃ (S : FiniteRationalSubcomplex K) (y : S.val n), (S.val n).subtype y = x := by
-    obtain ⟨S, hx⟩ := hcover x
+    obtain ⟨S, hx⟩ := exists_mem n x
     exact ⟨S, ⟨x, hx⟩, Subcomodule.subtype_apply _ _⟩
   refine isColimitOfUnderlying c ?_ hsurj
   refine TauCeti.ModuleCat.isColimitOfJointlySurjectiveOfMapEqZero _ hsurj ?_
@@ -295,22 +321,20 @@ def isColimitEval (n : ℤ)
   rw [hz]
   exact map_zero _
 
-/-- Termwise coverage makes the canonical cocone a filtered colimit of the finite
-subcomplexes (X 4345–4353). -/
+/-- Given a rational cochain complex, the canonical inclusion cocone presents it as the
+filtered colimit of its finite-dimensional subcomplexes with finite support
+(Paper X 4345–4353). -/
 @[no_expose]
-def isColimit
-    (hcover : ∀ (n : ℤ) (x : K.X n), ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n) :
-    IsColimit (cocone K) :=
-  HomologicalComplex.isColimitOfEval _ _ fun n => isColimitEval n (hcover n)
+def isColimit : IsColimit (cocone K) :=
+  HomologicalComplex.isColimitOfEval _ _ isColimitEval
 
-/-- The map induced on the colimit by the corestrictions to the images is the original
-cochain map (X 4345–4353). -/
-theorem isColimit_desc_mapDiagram (φ : K ⟶ L)
-    (hcover : ∀ (n : ℤ) (x : K.X n), ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n) :
-    (isColimit hcover).desc
+/-- Given a cochain map, the corestrictions to the termwise images induce that map
+on the colimit (Paper X 4345–4353). -/
+theorem isColimit_desc_mapDiagram (φ : K ⟶ L) :
+    (isColimit (K := K)).desc
       ((Cocone.precompose (mapDiagram φ)).obj ((cocone L).whisker (imageFunctor φ))) = φ := by
   let s := (Cocone.precompose (mapDiagram φ)).obj ((cocone L).whisker (imageFunctor φ))
-  exact ((isColimit hcover).uniq s φ (fun S => (mapToImage_comp_ι φ S).symm)).symm
+  exact (isColimit.uniq s φ (fun S => (mapToImage_comp_ι φ S).symm)).symm
 
 end FiniteRationalSubcomplex
 
