@@ -1,5 +1,7 @@
 import ExoticS4.Paper.Manifold.FourPlatCrossingOverlapProduct
+import ExoticS4.Paper.Manifold.FourPlatCrossingPeripheralWinding
 import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 import TauCeti.AlgebraicTopology.ThricePuncturedSphere.FundamentalGroup
 
 /-!
@@ -12,7 +14,7 @@ The overlap is the convex vertical strip inside that gap.
 -/
 
 open TauCeti Set Topology FundamentalGroup Multiplicative Metric
-open scoped Real Monoid.Coprod
+open scoped Real Monoid.Coprod unitInterval
 
 noncomputable section
 
@@ -334,6 +336,25 @@ private def splitGroup :
     (by rw [leftHalf_open.interior_eq,rightHalf_open.interior_eq,half_cover])
     leftHalf_pathConnected rightHalf_pathConnected half_inter_simplyConnected splitPoint_left splitPoint_right).symm
 
+private def splitRightFree
+    (a : Path (rightHalfChart ⟨splitPoint, splitPoint_right⟩) ThricePuncturedSphere.basePt) :
+    FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2) :=
+  (FundamentalGroup.homeomorphMulEquiv rightHalfChart ⟨splitPoint,splitPoint_right⟩).trans
+    ((fundamentalGroupMulEquivOfPath a).trans
+      ThricePuncturedSphere.fundamentalGroupMulEquivFreeGroup)
+
+private def splitGroupFree
+    (l : FundamentalGroup leftHalf ⟨splitPoint, splitPoint_left⟩ ≃* Multiplicative ℤ)
+    (r : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2)) :
+    FundamentalGroup ThreePointPlane splitPoint ≃* FreeGroup (Fin 3) := by
+  let e : (FundamentalGroup leftHalf ⟨splitPoint,splitPoint_left⟩ ∗
+      FundamentalGroup rightHalf ⟨splitPoint,splitPoint_right⟩) ≃*
+        (Multiplicative ℤ ∗ FreeGroup (Fin 2)) :=
+    MonoidHom.toMulEquiv (Monoid.Coprod.map l.toMonoidHom r.toMonoidHom)
+      (Monoid.Coprod.map l.symm.toMonoidHom r.symm.toMonoidHom)
+      (by ext <;> simp) (by ext <;> simp)
+  exact splitGroup.trans (e.trans rankThreeCoprod)
+
 private def outsidePlaneGroup (x : ThreePointPlane) :
     FundamentalGroup ThreePointPlane x ≃* FreeGroup (Fin 3) := by
   letI := threePointPlane_pathConnected
@@ -341,20 +362,18 @@ private def outsidePlaneGroup (x : ThreePointPlane) :
     (puncturedPlaneGroup _)
   let r := (FundamentalGroup.homeomorphMulEquiv rightHalfChart ⟨splitPoint,splitPoint_right⟩).trans
     (insidePlaneGroup _)
-  let e : (FundamentalGroup leftHalf ⟨splitPoint,splitPoint_left⟩ ∗
-      FundamentalGroup rightHalf ⟨splitPoint,splitPoint_right⟩) ≃*
-        (Multiplicative ℤ ∗ FreeGroup (Fin 2)) :=
-    MonoidHom.toMulEquiv (Monoid.Coprod.map l.toMonoidHom r.toMonoidHom)
-      (Monoid.Coprod.map l.symm.toMonoidHom r.symm.toMonoidHom)
-      (by ext <;> simp) (by ext <;> simp)
   exact (fundamentalGroupMulEquivOfPath (PathConnectedSpace.somePath x splitPoint)).trans
-    (splitGroup.trans (e.trans rankThreeCoprod))
+    (splitGroupFree l r)
 
 private def removeHeight {B : Type} [TopologicalSpace B] (q : Height × B) :
     FundamentalGroup (Height × B) q ≃* FundamentalGroup B q.2 := by
   letI := (convex_Ioo (-1 / 12 : ℝ) (1 / 12)).contractibleSpace ⟨q.1.val,q.1.property⟩
   letI : Unique (FundamentalGroup Height q.1) := uniqueOfSubsingleton 1
   exact (FundamentalGroup.prodMulEquiv q.1 q.2).trans MulEquiv.uniqueProd
+
+private theorem removeHeight_apply {B : Type} [TopologicalSpace B] (q : Height × B)
+    (γ : FundamentalGroup (Height × B) q) :
+    removeHeight q γ = FundamentalGroup.map ContinuousMap.snd q γ := rfl
 
 private theorem crossingMark_radius_true : ‖(crossingMark true).val.1 + 1‖ = 11 / 12 := by
   change ‖(11 / 12 : ℝ) • Complex.I - 1 + 1‖ = _
@@ -400,6 +419,529 @@ def outsideGroup (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
     FundamentalGroup _ x ≃* FreeGroup (Fin 3) :=
   (FundamentalGroup.homeomorphMulEquiv outsideProduct.symm x).trans
     ((removeHeight _).trans ((FundamentalGroup.homeomorphMulEquiv outsideModelChart _).trans (outsidePlaneGroup _)))
+
+/-- Forget height and express the outside overlap in the complex plane punctured at
+`0, 1, exp 1` (X, lines 947–955). -/
+private def outsidePlaneProjection :
+    C(Side ((closedBall (-1 : ℂ) 1)ᶜ), ThreePointPlane) :=
+  outsideModelChart.toContinuousMap.comp
+    (ContinuousMap.snd.comp outsideProduct.symm.toContinuousMap)
+
+/-- Complex coordinate on the normalized outside overlap (X, lines 947–955). -/
+def outsidePlaneCoordinate : C(Side ((closedBall (-1 : ℂ) 1)ᶜ), ℂ) :=
+  ⟨fun x ↦ (outsidePlaneProjection x).val,
+    continuous_subtypeVal.comp outsidePlaneProjection.continuous⟩
+
+/-- The normalized complex coordinate is the product of the exponentiated radial coordinate
+and the original angular direction (X, lines 947–955). -/
+theorem outsidePlaneCoordinate_apply (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
+    outsidePlaneCoordinate x =
+      Real.exp (outsideProduct.symm x).2.val.1 • ((outsideProduct.symm x).2.val.2 : ℂ) :=
+  expCylinder_apply (outsideProduct.symm x).2.val
+
+private abbrev puncturedLeftHalf : Set ℂ := {z : ℂ | z.re < 1} \ {0}
+
+private def leftHalfForget : leftHalf ≃ₜ puncturedLeftHalf where
+  toFun z := ⟨z.val.val, z.property, z.val.property.1⟩
+  invFun z := by
+    have hr : z.val.re < 1 := z.property.1
+    refine ⟨⟨z.val, z.property.2, fun he ↦ hr.ne (congrArg Complex.re he), ?_⟩, hr⟩
+    intro he
+    rw [he, Complex.ofReal_re] at hr
+    exact exp_one_gt_one.not_gt hr
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+  continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+
+private def leftHalfWinding (x : leftHalf) :
+    FundamentalGroup leftHalf x ≃* Multiplicative ℤ := by
+  let V : Set ℂ := {z : ℂ | z.re < 1}
+  have hs : StarConvex ℝ (0 : ℂ) V := (convex_halfSpace_re_lt 1).starConvex (by simp)
+  have hr : sphere (0 : ℂ) (1 / 2) ⊆ V := by
+    intro z hz
+    change z.re < 1
+    have hnorm := mem_sphere_zero_iff_norm.mp hz
+    linarith [Complex.re_le_norm z]
+  exact (FundamentalGroup.homeomorphMulEquiv leftHalfForget x).trans
+    ((MulEquiv.ofBijective (FundamentalGroup.map ((0 : ℂ).directionFrom V) (leftHalfForget x))
+      (hs.fundamentalGroup_map_directionFrom_bijective (by norm_num) hr _)).trans
+        (Circle.fundamentalGroupMulEquiv _))
+
+private theorem leftHalfWinding_circle {x : leftHalf} (q : Path x x) {R φ : ℝ}
+    (hq : ∀ t : unitInterval, (q t).val.val = circleMap 0 R (φ + 2 * Real.pi * t)) :
+    leftHalfWinding x (FundamentalGroup.fromPath (.mk q)) = ofAdd 1 := by
+  let V : Set ℂ := {z : ℂ | z.re < 1}
+  let l := q.map leftHalfForget.continuous
+  simp only [leftHalfWinding, MulEquiv.trans_apply, FundamentalGroup.homeomorphMulEquiv_apply,
+    FundamentalGroup.mapOfEq_rfl]
+  change Circle.fundamentalGroupMulEquiv _ (FundamentalGroup.fromPath
+    (.mk (l.map ((0 : ℂ).directionFrom V).continuous))) = _
+  rw [Circle.fundamentalGroupMulEquiv_fromPath]
+  exact congrArg ofAdd (Complex.degree_map_directionFrom_of_eq_circleMap l hq)
+
+private theorem splitGroup_map_left (g : FundamentalGroup leftHalf ⟨splitPoint, splitPoint_left⟩) :
+    splitGroup (FundamentalGroup.map (ContinuousMap.subtypeVal leftHalf) _ g) =
+      Monoid.Coprod.inl g := by
+  apply splitGroup.symm.injective
+  erw [MulEquiv.symm_apply_apply]
+  exact (vanKampenLift_apply_inl leftHalf rightHalf splitPoint
+    splitPoint_left splitPoint_right).symm
+
+private theorem splitGroupFree_map_left
+    (l : FundamentalGroup leftHalf ⟨splitPoint, splitPoint_left⟩ ≃* Multiplicative ℤ)
+    (r : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2))
+    (g : FundamentalGroup leftHalf ⟨splitPoint, splitPoint_left⟩) (hg : l g = ofAdd 1) :
+    splitGroupFree l r (FundamentalGroup.map (ContinuousMap.subtypeVal leftHalf) _ g) =
+      FreeGroup.of 0 := by
+  let k := Monoid.Coprod.map l.toMonoidHom r.toMonoidHom
+  change rankThreeCoprod (k (splitGroup (FundamentalGroup.map (ContinuousMap.subtypeVal leftHalf)
+    _ g))) = _
+  erw [splitGroup_map_left]
+  have hk : k (Monoid.Coprod.inl g) = Monoid.Coprod.inl (l g) := by
+    simp [k]
+  rw [hk, hg]
+  change (FreeGroup.of (0 : Fin 3)) ^ (1 : ℤ) = _
+  simp
+
+
+private def outsideLeftPath (x : leftHalf) (hi : 0 < x.val.val.im) :
+    Path x ⟨splitPoint, splitPoint_left⟩ := by
+  let w (t : I) : ℂ := ⟨(1 - t.val) * x.val.val.re + t.val / 2, (1 - t.val) * x.val.val.im⟩
+  have h₀ : w 0 = x.val.val := Complex.ext (by simp [w]) (by simp [w])
+  have h₁ : w 1 = splitPoint.val := Complex.ext (by simp [w, splitPoint]) (by simp [w, splitPoint])
+  have hr (t : I) : (w t).re < 1 := by
+    have h : x.val.val.re < 1 := x.property
+    change (1 - t.val) * x.val.val.re + t.val / 2 < 1
+    nlinarith [mul_nonneg (sub_nonneg.mpr t.property.2) (sub_nonneg.mpr h.le), t.property.1]
+  have hw (t : I) : w t ≠ 0 ∧ w t ≠ 1 ∧ w t ≠ (Real.exp 1 : ℝ) := by
+    by_cases ht : t = 1
+    · simpa only [ht, h₁] using splitPoint.property
+    · have hlt : t.val < 1 := lt_of_le_of_ne t.property.2 (fun he ↦ ht (Subtype.ext he))
+      have him : 0 < (w t).im := mul_pos (sub_pos.mpr hlt) hi
+      refine ⟨?_, ?_, ?_⟩ <;> intro he
+      all_goals
+        have h := congrArg Complex.im he
+        simp only [Complex.zero_im, Complex.one_im, Complex.ofReal_im] at h
+        linarith
+  have hc : Continuous w :=
+    Complex.equivRealProdCLM.symm.continuous.comp
+      (show Continuous (fun t : I ↦ ((1 - t.val) * x.val.val.re + t.val / 2,
+        (1 - t.val) * x.val.val.im)) from by fun_prop)
+  exact
+    { toFun := fun t ↦ ⟨⟨w t, hw t⟩, hr t⟩
+      continuous_toFun := (hc.subtype_mk _).subtype_mk _
+      source' := Subtype.ext (Subtype.ext h₀)
+      target' := Subtype.ext (Subtype.ext h₁) }
+
+private def outsideRightPath :
+    Path (rightHalfChart ⟨splitPoint, splitPoint_right⟩) ThricePuncturedSphere.basePt := by
+  let a := rightHalfChart ⟨splitPoint, splitPoint_right⟩
+  let b := ThricePuncturedSphere.basePt
+  let w (t : I) : ℂ := ⟨(1 - t.val) * a.val.re + t.val * b.val.re, t.val * (1 - t.val)⟩
+  have h₀ : w 0 = a.val := Complex.ext (by simp [w]) (by simp [w]; rfl)
+  have h₁ : w 1 = b.val := Complex.ext (by simp [w])
+    (by simp [w, b, ThricePuncturedSphere.coe_basePt])
+  have hw (t : I) : w t ≠ 0 ∧ w t ≠ 1 := by
+    by_cases ht₀ : t = 0
+    · simpa only [ht₀, h₀] using a.property
+    by_cases ht₁ : t = 1
+    · simpa only [ht₁, h₁] using b.property
+    have hp : 0 < t.val := lt_of_le_of_ne t.property.1 (fun he ↦ ht₀ (Subtype.ext he.symm))
+    have hlt : t.val < 1 := lt_of_le_of_ne t.property.2 (fun he ↦ ht₁ (Subtype.ext he))
+    have him : 0 < (w t).im := mul_pos hp (sub_pos.mpr hlt)
+    exact ⟨fun he ↦ by simp [he] at him, fun he ↦ by simp [he] at him⟩
+  exact
+    { toFun := fun t ↦ ⟨w t, hw t⟩
+      continuous_toFun := by
+        apply Continuous.subtype_mk
+        exact Complex.equivRealProdCLM.symm.continuous.comp
+          (show Continuous (fun t : I ↦ ((1 - t.val) * a.val.re + t.val * b.val.re,
+            t.val * (1 - t.val))) from by fun_prop)
+      source' := Subtype.ext h₀
+      target' := Subtype.ext h₁ }
+
+private theorem rightPeripheral_class (i : Fin 2) :
+    FundamentalGroup.fromPath (.mk (rightPeripheral i)) =
+      ThricePuncturedSphere.peripheralBasis i := by
+  fin_cases i <;> simp [rightPeripheral] <;> rfl
+
+private def outsideRightPeripheralAtSplit (i : Fin 2) :
+    Path (⟨splitPoint, splitPoint_right⟩ : rightHalf) ⟨splitPoint, splitPoint_right⟩ :=
+  ((outsideRightPath.trans ((rightPeripheral i).trans outsideRightPath.symm)).map
+    rightHalfChart.symm.continuous).cast (rightHalfChart.symm_apply_apply _).symm
+      (rightHalfChart.symm_apply_apply _).symm
+
+private theorem outsideRightFree_apply_peripheral (i : Fin 2) :
+    splitRightFree outsideRightPath
+      (FundamentalGroup.fromPath (.mk (outsideRightPeripheralAtSplit i))) = FreeGroup.of i := by
+  have hp : (outsideRightPeripheralAtSplit i).map rightHalfChart.continuous =
+      outsideRightPath.trans ((rightPeripheral i).trans outsideRightPath.symm) := by
+    apply Path.ext
+    funext t
+    change rightHalfChart (rightHalfChart.symm
+      ((outsideRightPath.trans ((rightPeripheral i).trans outsideRightPath.symm)) t)) = _
+    exact rightHalfChart.apply_symm_apply _
+  simp only [splitRightFree, MulEquiv.trans_apply, FundamentalGroup.homeomorphMulEquiv_apply,
+    FundamentalGroup.mapOfEq_rfl]
+  change ThricePuncturedSphere.fundamentalGroupMulEquivFreeGroup
+    (fundamentalGroupMulEquivOfPath outsideRightPath (FundamentalGroup.fromPath
+      (.mk ((outsideRightPeripheralAtSplit i).map rightHalfChart.continuous)))) = _
+  rw [hp]
+  have h := fundamentalGroupMulEquivOfPath_symm_apply outsideRightPath
+    (FundamentalGroup.fromPath (.mk (rightPeripheral i)))
+  rw [← show (fundamentalGroupMulEquivOfPath outsideRightPath).symm
+      (FundamentalGroup.fromPath (.mk (rightPeripheral i))) =
+      FundamentalGroup.fromPath (.mk (outsideRightPath.trans
+        ((rightPeripheral i).trans outsideRightPath.symm))) from h]
+  rw [MulEquiv.apply_symm_apply, rightPeripheral_class]
+  exact ThricePuncturedSphere.fundamentalGroupMulEquivFreeGroup_peripheralBasis i
+
+
+private def outsideCoords (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
+    FundamentalGroup _ x ≃* FundamentalGroup _ (outsidePlaneProjection x) :=
+  (FundamentalGroup.homeomorphMulEquiv outsideProduct.symm x).trans
+    ((removeHeight _).trans (FundamentalGroup.homeomorphMulEquiv outsideModelChart _))
+
+private theorem outsideCoords_apply {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (p : Path x x) :
+    outsideCoords x (FundamentalGroup.fromPath (.mk p)) =
+      FundamentalGroup.fromPath (.mk (p.map outsidePlaneProjection.continuous)) := by
+  let x' := outsideProduct.symm x
+  change FundamentalGroup.homeomorphMulEquiv outsideModelChart x'.2
+    (removeHeight x' (FundamentalGroup.homeomorphMulEquiv outsideProduct.symm x
+      (FundamentalGroup.fromPath (.mk p)))) = _
+  erw [FundamentalGroup.homeomorphMulEquiv_apply, FundamentalGroup.mapOfEq_rfl,
+    removeHeight_apply, FundamentalGroup.homeomorphMulEquiv_apply, FundamentalGroup.mapOfEq_rfl]
+  rfl
+
+private def basedSplitGroup {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    {hx : outsidePlaneProjection x ∈ leftHalf}
+    (a : Path (⟨outsidePlaneProjection x, hx⟩ : leftHalf) ⟨splitPoint, splitPoint_left⟩)
+    (r : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2)) :
+    FundamentalGroup _ x ≃* FreeGroup (Fin 3) :=
+  let l := (fundamentalGroupMulEquivOfPath a).symm.trans (leftHalfWinding _)
+  let c := fundamentalGroupMulEquivOfPath (a.map (ContinuousMap.subtypeVal leftHalf).continuous)
+  (outsideCoords x).trans (c.trans (splitGroupFree l r))
+
+
+private theorem splitGroup_map_right
+    (g : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩) :
+    splitGroup (FundamentalGroup.map (ContinuousMap.subtypeVal rightHalf) _ g) =
+      Monoid.Coprod.inr g := by
+  apply splitGroup.symm.injective
+  erw [MulEquiv.symm_apply_apply]
+  exact (vanKampenLift_apply_inr leftHalf rightHalf splitPoint
+    splitPoint_left splitPoint_right).symm
+
+private theorem splitGroupFree_map_right
+    (l : FundamentalGroup leftHalf ⟨splitPoint, splitPoint_left⟩ ≃* Multiplicative ℤ)
+    (r : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2))
+    (g : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩) (i : Fin 2)
+    (hg : r g = FreeGroup.of i) :
+    splitGroupFree l r (FundamentalGroup.map (ContinuousMap.subtypeVal rightHalf) _ g) =
+      FreeGroup.of i.succ := by
+  let k := Monoid.Coprod.map l.toMonoidHom r.toMonoidHom
+  change rankThreeCoprod (k (splitGroup (FundamentalGroup.map (ContinuousMap.subtypeVal rightHalf)
+    _ g))) = _
+  erw [splitGroup_map_right]
+  have hk : k (Monoid.Coprod.inr g) = Monoid.Coprod.inr (r g) := by simp [k]
+  rw [hk, hg]
+  change FreeGroup.map Fin.succ (FreeGroup.of i) = _
+  simp
+
+private def outsideSection (h : Height) :
+    C(ThreePointPlane, Side ((closedBall (-1 : ℂ) 1)ᶜ)) :=
+  outsideProduct.toContinuousMap.comp
+    ⟨fun z ↦ (h, outsideModelChart.symm z),
+      continuous_const.prodMk outsideModelChart.symm.continuous⟩
+
+private theorem outsideSection_at (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
+    outsideSection (outsideProduct.symm x).1 (outsidePlaneProjection x) = x := by
+  change outsideProduct ((outsideProduct.symm x).1,
+    outsideModelChart.symm (outsideModelChart (outsideProduct.symm x).2)) = x
+  rw [Homeomorph.symm_apply_apply]
+  exact outsideProduct.apply_symm_apply x
+
+private theorem outsidePlaneProjection_section (h : Height) (z : ThreePointPlane) :
+    outsidePlaneProjection (outsideSection h z) = z := by
+  change outsideModelChart ((outsideProduct.symm
+    (outsideProduct (h, outsideModelChart.symm z))).2) = z
+  rw [Homeomorph.symm_apply_apply]
+  exact outsideModelChart.apply_symm_apply z
+
+private def outsideLeftBasing
+    {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) :
+    Path (⟨outsidePlaneProjection x, hx⟩ : leftHalf) ⟨splitPoint, splitPoint_left⟩ :=
+  outsideLeftPath _ hi
+
+private def outsidePlanePeripheral {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2) :
+    Path (outsidePlaneProjection x) (outsidePlaneProjection x) :=
+  let a := (outsideLeftBasing hx hi).map (ContinuousMap.subtypeVal leftHalf).continuous
+  let m := (outsideRightPeripheralAtSplit i).map (ContinuousMap.subtypeVal rightHalf).continuous
+  a.trans (m.trans a.symm)
+
+/-- The positive peripheral loops of the right factor pulled back at the original height.
+The common path to the split point is a straight segment above the real axis. The path from
+the split point to the half-plane marking passes above the first puncture in the right
+coordinates (X, lines 947–955 and 1034–1039). -/
+def outsidePeripheralLoop (x : Side ((closedBall (-1 : ℂ) 1)ᶜ))
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2) :
+    Path x x :=
+  ((outsidePlanePeripheral hx hi i).map (outsideSection (outsideProduct.symm x).1).continuous).cast
+    (outsideSection_at x).symm (outsideSection_at x).symm
+
+/-- The free basis obtained from left-half winding and the two positive right-factor peripheral
+loops with the same basing (X, lines 947–955 and 1034–1039). -/
+def outsidePeripheralGroup (x : Side ((closedBall (-1 : ℂ) 1)ᶜ))
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) :
+    FundamentalGroup _ x ≃* FreeGroup (Fin 3) :=
+  basedSplitGroup (outsideLeftBasing hx hi) (splitRightFree outsideRightPath)
+
+/-- The chosen positive peripheral loops map to the last two free generators
+(X, lines 947–955 and 1034–1039). -/
+theorem outsidePeripheralGroup_apply_peripheral (x : Side ((closedBall (-1 : ℂ) 1)ᶜ))
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2) :
+    outsidePeripheralGroup x hx hi
+      (FundamentalGroup.fromPath (.mk (outsidePeripheralLoop x hx hi i))) =
+      FreeGroup.of i.succ := by
+  let a := outsideLeftBasing hx hi
+  let c := fundamentalGroupMulEquivOfPath (a.map (ContinuousMap.subtypeVal leftHalf).continuous)
+  let l := (fundamentalGroupMulEquivOfPath a).symm.trans (leftHalfWinding _)
+  let g := FundamentalGroup.fromPath (.mk (outsideRightPeripheralAtSplit i))
+  let m := FundamentalGroup.map (ContinuousMap.subtypeVal rightHalf) _ g
+  let P := outsidePlanePeripheral hx hi i
+  have hp : (outsidePeripheralLoop x hx hi i).map outsidePlaneProjection.continuous = P := by
+    apply Path.ext
+    funext t
+    change outsidePlaneProjection (outsideSection (outsideProduct.symm x).1 (P t)) = P t
+    exact outsidePlaneProjection_section _ _
+  have hb : c.symm m = FundamentalGroup.fromPath (.mk P) := by
+    dsimp only [c]
+    erw [fundamentalGroupMulEquivOfPath_symm_apply]
+    rfl
+  change splitGroupFree l (splitRightFree outsideRightPath)
+    (c (outsideCoords x (FundamentalGroup.fromPath (.mk (outsidePeripheralLoop x hx hi i))))) = _
+  erw [outsideCoords_apply, hp, ← hb, MulEquiv.apply_symm_apply]
+  exact splitGroupFree_map_right l _ g i (outsideRightFree_apply_peripheral i)
+
+
+private theorem path_trans_im_nonneg {P : Set ℂ} {x y z : P}
+    {a : Path x y} {b : Path y z}
+    (ha : ∀ t, 0 ≤ (a t).val.im) (hb : ∀ t, 0 ≤ (b t).val.im) (t : I) :
+    0 ≤ (a.trans b t).val.im := by
+  rw [Path.trans_apply]
+  split
+  · exact ha _
+  · exact hb _
+
+private theorem whiskered_homotopic_trans {X : Type*} [TopologicalSpace X] {x y z : X}
+    (p : Path x y) (q : Path y z) {m : Path y y} {n : Path z z}
+    (h : m.Homotopic (q.trans (n.trans q.symm))) :
+    (p.trans (m.trans p.symm)).Homotopic ((p.trans q).trans (n.trans (p.trans q).symm)) := by
+  apply Path.Homotopic.Quotient.eq.mp
+  rw [Path.trans_symm]
+  simp only [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.trans_assoc]
+  have he := Path.Homotopic.Quotient.eq.mpr h
+  simp only [Path.Homotopic.Quotient.mk_trans] at he
+  rw [he, Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.trans_assoc]
+
+private theorem chart_symm_map_cast {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (e : X ≃ₜ Y) {x y : X} (p : Path (e x) (e y)) :
+    (((p.map e.symm.continuous).cast (e.symm_apply_apply x).symm
+      (e.symm_apply_apply y).symm).map e.continuous) = p := by
+  apply Path.ext
+  funext t
+  exact e.apply_symm_apply (p t)
+
+private theorem homotopic_of_homeomorph_map {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] (e : X ≃ₜ Y) {x y : X} (p q : Path x y)
+    (h : (p.map e.continuous).Homotopic (q.map e.continuous)) : p.Homotopic q := by
+  have H := (h.map e.symm.toContinuousMap).pathCast
+    (e.symm_apply_apply x).symm (e.symm_apply_apply y).symm
+  have E (w : Path x y) :
+      (((w.map e.continuous).map e.symm.continuous).cast
+        (e.symm_apply_apply x).symm (e.symm_apply_apply y).symm) = w :=
+    Path.ext (funext fun t ↦ e.symm_apply_apply (w t))
+  erw [E p, E q] at H
+  exact H
+
+/-- The complex coordinate in the right factor of the outside overlap, with the two
+positive punctures at `0` and `1` (X, lines 947–955 and 1034–1039). -/
+def outsideRightPlaneCoordinate (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) : ℂ :=
+  ⟨Real.log (outsidePlaneCoordinate x).re, (outsidePlaneCoordinate x).im⟩
+
+private theorem outsideLeftBasing_im_nonneg {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im) (t : I) :
+    0 ≤ (outsideLeftBasing hx hi t).val.val.im := by
+  change 0 ≤ (1 - t.val) * (outsidePlaneCoordinate x).im
+  exact mul_nonneg (sub_nonneg.mpr t.property.2) hi.le
+
+private theorem outsideRightPath_im_nonneg (t : I) : 0 ≤ (outsideRightPath t).val.im :=
+  mul_nonneg t.property.1 (sub_nonneg.mpr t.property.2)
+
+private theorem outsidePlaneProjection_map_peripheral
+    (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) (hx : (outsidePlaneCoordinate x).re < 1)
+    (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2) :
+    (outsidePeripheralLoop x hx hi i).map outsidePlaneProjection.continuous =
+      outsidePlanePeripheral hx hi i := by
+  apply Path.ext
+  funext t
+  exact outsidePlaneProjection_section _ _
+
+private theorem threePointPlane_mem_of_im_pos (z : ℂ) (hz : 0 < z.im) :
+    z ∈ {z : ℂ | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ (Real.exp 1 : ℝ)} := by
+  refine ⟨?_, ?_, ?_⟩ <;> intro he
+  all_goals rw [he] at hz
+  all_goals simp only [Complex.zero_im, Complex.one_im, Complex.ofReal_im, lt_self_iff_false] at hz
+
+/-- Two points in one original exterior slice with nonnegative normalized imaginary coordinates
+can be joined through that same closed upper region (X, lines 947–955 and 1034–1039). -/
+theorem exists_outsidePath_im_nonneg
+    {x y : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (hh : x.val.val.2 = y.val.val.2)
+    (hx : 0 ≤ (outsidePlaneCoordinate x).im) (hy : 0 ≤ (outsidePlaneCoordinate y).im) :
+    ∃ a : Path x y, ∀ t, 0 ≤ (outsidePlaneCoordinate (a t)).im := by
+  obtain ⟨b, hb⟩ := exists_path_im_nonneg
+    (P := {z : ℂ | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ (Real.exp 1 : ℝ)})
+    threePointPlane_mem_of_im_pos (x := outsidePlaneProjection x) (y := outsidePlaneProjection y)
+    hx hy
+  let h := (outsideProduct.symm x).1
+  have he : h = (outsideProduct.symm y).1 := by
+    apply Subtype.ext
+    dsimp only [h]
+    rw [← outsideProduct_height (outsideProduct.symm x),
+      ← outsideProduct_height (outsideProduct.symm y),
+      Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply, hh]
+  have ey : outsideSection h (outsidePlaneProjection y) = y := by
+    rw [he, outsideSection_at]
+  let a := (b.map (outsideSection h).continuous).cast (outsideSection_at x).symm ey.symm
+  refine ⟨a, fun t ↦ ?_⟩
+  change 0 ≤ (outsidePlaneProjection (outsideSection h (b t))).val.im
+  rw [outsidePlaneProjection_section]
+  exact hb t
+
+
+/-- The local positive winding-one test for the right-factor generators. The physical access
+path and the chosen basing may be compared in the closed upper half-plane of the normalized
+exterior, where the punctures lie on the real axis (X, lines 947–955 and 1034–1039). -/
+theorem outsidePeripheralGroup_apply_of_winding
+    {x y : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (hx : (outsidePlaneCoordinate x).re < 1)
+    (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2)
+    (p : Path x y) (m : Path y y)
+    (hp : ∀ t, 0 ≤ (outsidePlaneCoordinate (p t)).im)
+    (hr : ∀ t, 0 < (outsidePlaneCoordinate (m t)).re)
+    (hm : ∀ t, dist (outsideRightPlaneCoordinate (m t)) (rightPuncture i) < 1)
+    {z : ↥((univ : Set ℂ) \ {rightPuncture i})} (q : Path z z)
+    (hq : ∀ t, (q t).val = outsideRightPlaneCoordinate (m t))
+    (hw : Circle.degree (q.map ((rightPuncture i).directionFrom univ).continuous) = 1) :
+    outsidePeripheralGroup x hx hi (FundamentalGroup.fromPath (.mk (p.trans (m.trans p.symm)))) =
+      FreeGroup.of i.succ := by
+  let Y : rightHalf := ⟨outsidePlaneProjection y, by
+    change 0 < (outsidePlaneCoordinate y).re
+    simpa only [m.source] using hr 0⟩
+  let μ : Path Y Y := (m.map outsidePlaneProjection.continuous).codRestrict
+    (x := Y) (y := Y) hr
+  let μ' := μ.map rightHalfChart.continuous
+  have hy : 0 ≤ (rightHalfChart Y).val.im := by
+    change 0 ≤ (outsidePlaneCoordinate y).im
+    simpa only [p.target] using hp 1
+  obtain ⟨b, hb, hloop⟩ := exists_upper_path_trans_rightPeripheral i μ' hy hm q hq hw
+  let a := outsideLeftBasing hx hi
+  let a' := a.map (ContinuousMap.subtypeVal leftHalf).continuous
+  let b' : Path (⟨splitPoint, splitPoint_right⟩ : rightHalf) Y :=
+    ((outsideRightPath.trans b).map rightHalfChart.symm.continuous).cast
+      (rightHalfChart.symm_apply_apply _).symm (rightHalfChart.symm_apply_apply _).symm
+  let B := b'.map (ContinuousMap.subtypeVal rightHalf).continuous
+  let α := a'.trans B
+  have hB (t : I) : 0 ≤ (B t).val.im := by
+    change 0 ≤ ((outsideRightPath.trans b) t).val.im
+    exact path_trans_im_nonneg (P := {z : ℂ | z ≠ 0 ∧ z ≠ 1})
+      (a := outsideRightPath) (b := b) outsideRightPath_im_nonneg hb _
+  have hα : (p.map outsidePlaneProjection.continuous).Homotopic α :=
+    homotopic_of_im_nonneg
+      (P := {z : ℂ | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ (Real.exp 1 : ℝ)})
+      threePointPlane_mem_of_im_pos _ α hp
+      (path_trans_im_nonneg (P := {z : ℂ | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ (Real.exp 1 : ℝ)})
+        (a := a') (b := B) (outsideLeftBasing_im_nonneg hx hi) hB)
+  have hmem : (outsideRightPeripheralAtSplit i).Homotopic (b'.trans (μ.trans b'.symm)) := by
+    apply homotopic_of_homeomorph_map rightHalfChart
+    rw [Path.map_trans, Path.map_trans, ← Path.map_symm]
+    have hb' : b'.map rightHalfChart.continuous = outsideRightPath.trans b :=
+      chart_symm_map_cast rightHalfChart _
+    have hstd : (outsideRightPeripheralAtSplit i).map rightHalfChart.continuous =
+        outsideRightPath.trans ((rightPeripheral i).trans outsideRightPath.symm) :=
+      chart_symm_map_cast rightHalfChart _
+    rw [hb', hstd]
+    exact whiskered_homotopic_trans outsideRightPath b hloop
+  have hh := hmem.map (ContinuousMap.subtypeVal rightHalf)
+  rw [Path.map_trans, Path.map_trans, ← Path.map_symm] at hh
+  have hstd : (outsidePlanePeripheral hx hi i).Homotopic
+      (α.trans ((m.map outsidePlaneProjection.continuous).trans α.symm)) :=
+    whiskered_homotopic_trans a' B hh
+  have hphys : (p.trans (m.trans p.symm)).map outsidePlaneProjection.continuous =
+      (p.map outsidePlaneProjection.continuous).trans
+        ((m.map outsidePlaneProjection.continuous).trans
+          (p.map outsidePlaneProjection.continuous).symm) := by
+    rw [Path.map_trans, Path.map_trans, ← Path.map_symm]
+  have he : FundamentalGroup.fromPath (.mk (p.trans (m.trans p.symm))) =
+      FundamentalGroup.fromPath (.mk (outsidePeripheralLoop x hx hi i)) := by
+    apply (outsideCoords x).injective
+    rw [outsideCoords_apply, outsideCoords_apply, outsidePlaneProjection_map_peripheral, hphys]
+    exact congrArg FundamentalGroup.fromPath (Path.Homotopic.Quotient.eq.mpr
+      ((hα.hcomp ((Path.Homotopic.refl _).hcomp hα.symm₂)).trans hstd.symm))
+  rw [he]
+  exact outsidePeripheralGroup_apply_peripheral x hx hi i
+
+
+private theorem basedSplitGroup_apply_circle {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    (hx : outsidePlaneProjection x ∈ leftHalf)
+    (a : Path (⟨outsidePlaneProjection x, hx⟩ : leftHalf) ⟨splitPoint, splitPoint_left⟩)
+    (r : FundamentalGroup rightHalf ⟨splitPoint, splitPoint_right⟩ ≃* FreeGroup (Fin 2))
+    (p : Path x x) {R φ : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    (hp : ∀ t : I, outsidePlaneCoordinate (p t) = circleMap 0 R (φ + 2 * Real.pi * t)) :
+    basedSplitGroup a r (FundamentalGroup.fromPath (.mk p)) = FreeGroup.of 0 := by
+  let q := p.map outsidePlaneProjection.continuous
+  have hq (t : unitInterval) : (q t).val = circleMap 0 R (φ + 2 * Real.pi * t) := hp t
+  have hm (t : unitInterval) : q t ∈ leftHalf := by
+    change (q t).val.re < 1
+    have hnorm : ‖(q t).val‖ = R := by
+      rw [hq]
+      rw [norm_circleMap_zero, abs_of_pos hR]
+    exact (Complex.re_le_norm _).trans_lt (hnorm ▸ hR₁)
+  let y : leftHalf := ⟨outsidePlaneProjection x, hx⟩
+  let Q : Path y y :=
+    { toFun := fun t ↦ ⟨q t, hm t⟩
+      continuous_toFun := q.continuous.subtype_mk _
+      source' := Subtype.ext q.source
+      target' := Subtype.ext q.target }
+  let incl := ContinuousMap.subtypeVal leftHalf
+  let l := (fundamentalGroupMulEquivOfPath a).symm.trans (leftHalfWinding y)
+  let g := FundamentalGroup.fromPath (.mk Q)
+  have hc : outsideCoords x (FundamentalGroup.fromPath (.mk p)) =
+      FundamentalGroup.map incl y g := by
+    rw [outsideCoords_apply]
+    rfl
+  have hl : l (fundamentalGroupMulEquivOfPath a g) = ofAdd 1 := by
+    change leftHalfWinding y ((fundamentalGroupMulEquivOfPath a).symm
+      (fundamentalGroupMulEquivOfPath a g)) = _
+    rw [MulEquiv.symm_apply_apply]
+    exact leftHalfWinding_circle Q hq
+  change splitGroupFree l r (fundamentalGroupMulEquivOfPath (a.map incl.continuous)
+    (outsideCoords x (FundamentalGroup.fromPath (.mk p)))) = _
+  erw [hc]
+  rw [← map_fundamentalGroupMulEquivOfPath incl a g]
+  exact splitGroupFree_map_left l r _ hl
+
+
+/-- The left-factor circle and the right peripheral loops use one free-group isomorphism
+(X, lines 947–955 and 1034–1039). -/
+theorem outsidePeripheralGroup_apply_circle {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
+    (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im)
+    (p : Path x x) {R φ : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    (hp : ∀ t : I, outsidePlaneCoordinate (p t) = circleMap 0 R (φ + 2 * Real.pi * t)) :
+    outsidePeripheralGroup x hx hi (FundamentalGroup.fromPath (.mk p)) = FreeGroup.of 0 :=
+  basedSplitGroup_apply_circle hx (outsideLeftBasing hx hi) _ p hR hR₁ hp
 
 /-- The interior component of the crossing overlap is path-connected (X l.947–955). -/
 theorem inside_overlap_pathConnected : PathConnectedSpace (Side (ball (-1 : ℂ) 1)) := by
