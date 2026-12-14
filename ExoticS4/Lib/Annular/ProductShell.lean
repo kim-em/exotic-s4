@@ -32,6 +32,41 @@ theorem productRadius_outer {a c b d r : ℝ} (hd : d ≤ a) (hcb : c < b) (hr :
     productRadius hd hcb r = r := by
   rw [productRadius, radiusDiffeomorph_apply, moveRadius_outer hcb hr]
 
+/-- The product-preserving radial deformation as a function of the moving wall.
+Its translation region ends at `c`, strictly above the positive wall in the
+collar application (F 388–393). -/
+def productMoveRadius (a c b d r : ℝ) : ℝ := moveRadius c b (c - (a - d)) r
+
+theorem productRadius_apply {a c b d : ℝ} (hd : d ≤ a) (hcb : c < b) (r : ℝ) :
+    productRadius hd hcb r = productMoveRadius a c b d r :=
+  radiusDiffeomorph_apply _ _ _
+
+theorem productMoveRadius_inner {a c b d r : ℝ} (hcb : c < b) (hr : r ≤ c) :
+    productMoveRadius a c b d r = r - (a - d) := by
+  unfold productMoveRadius moveRadius
+  rw [Real.smoothTransition.one_of_one_le ((one_le_div (sub_pos.mpr hcb)).mpr (by linarith)),
+    mul_one]
+  ring
+
+theorem productMoveRadius_outer {a c b d r : ℝ} (hcb : c < b) (hr : b ≤ r) :
+    productMoveRadius a c b d r = r := moveRadius_outer hcb hr _
+
+theorem strictMono_productMoveRadius {a c b d : ℝ} (hd : d ≤ a) (hcb : c < b) :
+    StrictMono (productMoveRadius a c b d) := strictMono_moveRadius (by linarith) hcb
+
+@[simp] theorem productMoveRadius_start (a c b r : ℝ) : productMoveRadius a c b a r = r := by
+  simp [productMoveRadius]
+
+/-- The inverse of the product-preserving shell transport varies continuously
+with the remaining radius all the way to zero (F 388–398). -/
+def productShellHomeomorph {a c b L : ℝ} (hac : a ≤ c) (hcb : c < b) (hbL : b ≤ L) :
+    Icc 0 a × Icc a L ≃ₜ {p : ℝ × ℝ // p.1 ∈ Icc 0 a ∧ p.2 ∈ Icc p.1 L} :=
+  shellHomeomorphOfProfile (productMoveRadius a c b)
+    (by unfold productMoveRadius moveRadius; fun_prop)
+    (fun _ hd => strictMono_productMoveRadius hd hcb)
+    (fun d => (productMoveRadius_inner hcb hac).trans (by ring))
+    (fun _ => productMoveRadius_outer hcb hbL)
+
 /-- F l.388–393. In angular coordinates the sphere stays fixed and the
 parametrized product ray becomes the ray with the new initial radius. -/
 theorem productRadius_ray {a c b d : ℝ} (hd : d ≤ a) (hac : a < c) (hcb : c < b) :
