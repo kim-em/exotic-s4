@@ -1,5 +1,6 @@
 module
 
+public import ExoticS4.Lib.Gluing.EquatorialCap
 public import ExoticS4.Lib.Gluing.LeeBendMarkingBridge
 public import ExoticS4.Lib.Homological.GComplexRetractKoszulAssembly
 public import ExoticS4.Lib.Lasagna.SkeinLasagnaSphereAssembly
@@ -91,6 +92,39 @@ def capEvaluation (C : BallFilling L.algebra.H FramedLink.empty)
           map_smul' := L.algebra.ev_update_smul C i }).comp
       (Skein.ballEquiv L.algebra ℓ).toLinearMap)
 
+/-- The cap of an ordinary ball representative evaluates with the signed
+label of that representative at the designated input (F l.1299–1302). -/
+theorem capEvaluation_mk (C : BallFilling L.algebra.H FramedLink.empty) (i : Fin C.n)
+    (B : BallFilling L.algebra.H (C.link i)) :
+    L.capEvaluation C i rfl (Skein.mk B) =
+      (Lasagna.SkeinLasagnaSphereAssembly.emptyLinkEquiv L).symm
+        (L.algebra.ev (C.updateLabel i (L.algebra.ev B))) := by
+  simp only [capEvaluation, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Skein.ballEquiv_mk]
+  rfl
+
+/-- The actual equatorial cap as a scalar-valued functional on ordinary
+rounded one-circle skeins (F l.1219–1227, 1299–1302). -/
+def equatorialCapEvaluation :
+    Skein L.algebra E4 stdOrientation equatorialUnknot.toSurfaceData →ₗ[k] k :=
+  L.capEvaluation (Filling.equatorialCap (0 : L.algebra.H equatorialUnknot)) (0 : Fin 1) rfl
+
+/-- The equatorial closing test inserts the signed cup evaluation in the
+unique hole of the explicit cap (F l.1219–1227, 1299–1302). -/
+theorem equatorialCapEvaluation_mk (B : BallFilling L.algebra.H equatorialUnknot) :
+    L.equatorialCapEvaluation (Skein.mk B) =
+      (Lasagna.SkeinLasagnaSphereAssembly.emptyLinkEquiv L).symm
+        (L.algebra.ev (Filling.equatorialCap (L.algebra.ev B))) := by
+  let C := Filling.equatorialCap (0 : L.algebra.H equatorialUnknot)
+  let i : Fin C.n := ⟨0, Nat.zero_lt_succ 0⟩
+  refine (L.capEvaluation_mk C i B).trans ?_
+  have hl : Function.update (fun _ : Fin 1 => (0 : L.algebra.H equatorialUnknot))
+      (0 : Fin 1) (L.algebra.ev B) = fun _ => L.algebra.ev B := by
+    funext j
+    rw [Subsingleton.elim j 0, Function.update_self]
+  have he : C.updateLabel i (L.algebra.ev B) = Filling.equatorialCap (L.algebra.ev B) := by
+    exact congrArg (fun label => { C with label := label }) hl
+  exact congrArg ((Lasagna.SkeinLasagnaSphereAssembly.emptyLinkEquiv L).symm ∘ L.algebra.ev) he
+
 end LasagnaTheory
 
 namespace MarkedMeridionalCut
@@ -155,6 +189,48 @@ theorem eq_of_cap_evaluations (B : Module.Basis ι k V) (e : V ≃ₗ[k] W)
     LinearEquiv.apply_symm_apply] at hx hy
   exact mul_left_cancel₀ (Units.ne_zero (sign i)) (hx.symm.trans ((h i).trans hy))
 
+section Sewing
+
+variable (G : DerivedGluingTheory k) {m : ℕ} (a b c : Matching m)
+
+local notation "w" => G.gl2.web
+
+
+/-- For an independently prescribed bilinear sewing of rounded matching
+skeins, complementary cap evaluations on pairs of basis cups suffice to
+prove ordered composition on all ordinary arrows (F l.1299–1302). -/
+theorem unbend_sew_of_cap_evaluations {ι₁ ι₂ ι₃ : Type} [DecidableEq ι₃]
+    (first : Module.Basis ι₁ k (((G.gl2.disk m).Hom (w b) (w c)).H))
+    (second : Module.Basis ι₂ k (((G.gl2.disk m).Hom (w a) (w b)).H))
+    (out : Module.Basis ι₃ k (((G.gl2.disk m).Hom (w a) (w c)).H))
+    (sew : Rounded G b c →ₗ[k] Rounded G a b →ₗ[k] Rounded G a c)
+    (cap : ι₃ → Rounded G a c →ₗ[k] k) (sign : ι₃ → kˣ)
+    (pairing : ∀ i j, cap i ((unbend G a c).symm (out j)) =
+      if i = j then (sign i : k) else 0)
+    (tests : ∀ i j t,
+      cap t (sew ((unbend G b c).symm (first i)) ((unbend G a b).symm (second j))) =
+        cap t ((unbend G a c).symm
+          ((G.gl2.disk m).cohomologyCategory.compL (w a) (w b) (w c) (first i) (second j))))
+    (x : Rounded G b c) (y : Rounded G a b) :
+    unbend G a c (sew x y) =
+      (G.gl2.disk m).cohomologyCategory.compL (w a) (w b) (w c)
+        (unbend G b c x) (unbend G a b y) := by
+  let comp := (G.gl2.disk m).cohomologyCategory.compL (w a) (w b) (w c)
+  let e := unbend G a c
+  have h : sew.compl₁₂ (unbend G b c).symm.toLinearMap (unbend G a b).symm.toLinearMap =
+      comp.compr₂ e.symm.toLinearMap := by
+    apply first.ext
+    intro i
+    apply second.ext
+    intro j
+    exact eq_of_cap_evaluations out e.symm cap sign pairing (tests i j)
+  have hxy := LinearMap.congr_fun (LinearMap.congr_fun h (unbend G b c x)) (unbend G a b y)
+  simp only [LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.symm_apply_apply] at hxy
+  exact (congrArg e hxy).trans (e.apply_symm_apply _)
+
+end Sewing
+
 end MarkedMeridionalCut
 
 namespace ArcDiskGluingInputs
@@ -165,6 +241,41 @@ local notation "G" => I.toDerivedGluingTheory
 
 open MarkedMeridionalCut Gl2DiskTheory
 
+local notation "arc" => Matching.oneArc
+
+/-- Ordinary ball fillings on the realized one-arc boundary. The optional
+state labels a separate ball at the mark; without a state the filling is
+the undotted cup (F l.1217–1219, 1294–1302). -/
+def oneArcCupFilling
+    (dot : Option (I.toFunctorialGl2Theory.linkHomology equatorialUnknot)) :
+    BallFilling I.toFunctorialGl2Theory.linkHomology (I.round arc arc) :=
+  let h : I.round arc arc = equatorialUnknot := I.round_oneArc
+  h.symm ▸ dot.elim (Filling.equatorialCup I.toFunctorialGl2Theory.linkHomology)
+    Filling.markedEquatorialCup
+
+/-- The geometric undotted cap test on the actual one-arc rounded disk of
+the arc input (F l.1219–1227, 1299–1302). -/
+def oneArcCapEvaluation : Rounded G arc arc →ₗ[k] k := by
+  change Skein I.toDerivedGluingTheory.lasagna.algebra E4 stdOrientation
+    (I.round arc arc).toSurfaceData →ₗ[k] k
+  have h : I.round arc arc = equatorialUnknot := I.round_oneArc
+  rw [h]
+  exact I.toDerivedGluingTheory.lasagna.equatorialCapEvaluation
+
+/-- After the coefficient bend, the dotted cup has closed quantum degree
+`-c + 2 |S|` in the realized rounded link (F l.1229–1231). -/
+theorem bend_matchingCupBasis_mem_Hdeg {m : ℕ} (a b : Matching m)
+    (S : MatchingCupDots k P a b) :
+    I.bend a b (matchingCupBasis hT a b S) ∈
+      (I.toFunctorialGl2Theory.linkComplex (I.round a b)).Hdeg 0
+        (-(a.circleCount b : ℤ) + 2 * S.card) := by
+  let q : ℤ := (m : ℤ) - a.circleCount b + 2 * S.card
+  have hq : -(a.circleCount b : ℤ) + 2 * S.card = q + -(m : ℤ) := by
+    dsimp [q]
+    ring
+  rw [hq, ← I.toDerivedGluingTheory_bend_grade a b 0 q]
+  exact ⟨_, matchingCupBasis_mem_Hdeg hT a b S, rfl⟩
+
 /-- At a realized matching boundary the ordinary rounded four-ball has
 the total matching rank (F Lemma 2.2, l.1203–1208, 1265–1269). The framed
 link is the one in the supplied arc movie geometry. -/
@@ -172,7 +283,9 @@ theorem rounded_finrank {m : ℕ} (a b : Matching m) :
     Module.finrank k (Rounded G a b) = 2 ^ a.circleCount b := by
   classical
   let : Fintype (MatchingCupDots k P a b) := Fintype.ofFinite _
-  rw [(unbend G a b).finrank_eq]
+  let evaluation : Rounded G a b ≃ₗ[k]
+      I.toFunctorialGl2Theory.linkHomology (I.round a b) := Skein.ballEquiv _ _
+  rw [evaluation.finrank_eq, (I.bend a b).symm.finrank_eq]
   change Module.finrank k (((Gl2DiskTheory.arc P hT).disk m).Hom a b).H = _
   rw [Module.finrank_eq_card_basis (matchingCupBasis hT a b), ← Nat.card_eq_fintype_card]
   exact card_matchingCupDots (P := P) (k := k) a b
