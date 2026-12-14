@@ -7,10 +7,12 @@ import ExoticS4.Paper.Manifold.SatelliteSelfCorrectionProtectsInnerSeams
 /-!
 # Local smoothness of the reference boundary
 
-Before the relative exterior collar change, the marked comparison is
-a smooth local diffeomorphism away from the rounded exterior cuff and
-the two outer rim circles. The rounded cuff is the central level of the
-unrounded real coordinate (X, lines 652–656 and 864–883).
+Given a marked boundary homeomorphism satisfying the rescaled pants and
+self-band formulas at full rounding, the self-band correction makes the
+comparison a smooth local diffeomorphism at the preimages of points
+outside the rounded exterior cuff and the two native outer rims. The
+cuff is the level `1 / 2` of the real coordinate after undoing rounding
+and placement (X, lines 652–656 and 864–883).
 -/
 
 open TauCeti Set Topology Manifold
@@ -80,23 +82,24 @@ private theorem protectedSlabCoordinate_endFace (n : ℤ) (e : Bool) (z : endFac
   rfl
 
 private theorem radialOuterWall_physical (n : ℤ) (x : Circle × outsideHeights) :
-    physicalBoundary p hp (radialOuterBank p hp n 1 x) =
+    physicalBoundary p hp (radialOuterWall p hp n 1 x) =
       physicalAmbient p hp n 1 (placementHomeomorph p hp n (wallQ x.1 (outsideHeight x.2))) := by
-  have h := radialOuterBank_place p hp n 1 x
+  have h := radialOuterWall_place p hp n 1 x
   rw [radialPhysicalBoundary_placed, radialProductBoundary_outer] at h
   exact Subtype.ext h.symm
 
-/-- On the wound and rounded exterior torus the slab coordinate is the real
-coordinate of the original wall point (X, lines 652–656 and 864–883). -/
+/-- Given an open complementary annulus point in the radial wall parametrization
+with meridian phase `w`, the slab coordinate is `(2 * (w : ℂ)).re`
+(X, lines 652–656 and 864–883). -/
 private theorem protectedSlabCoordinate_radialOuterWall (n : ℤ) (x : Circle × outsideHeights) :
-    protectedSlabCoordinate p hp n (radialOuterBank p hp n 1 x) = (2 * (x.1 : ℂ)).re := by
-  change realCoordinate (unroundedProduct p hp n (radialOuterBank p hp n 1 x)) = _
+    protectedSlabCoordinate p hp n (radialOuterWall p hp n 1 x) = (2 * (x.1 : ℂ)).re := by
+  change realCoordinate (unroundedProduct p hp n (radialOuterWall p hp n 1 x)) = _
   rw [unroundedProduct_apply p hp n _ _ (radialOuterWall_physical p hp n x)]
   rfl
 
 private theorem radialOuterWall_ne_punctureWall (n : ℤ) (x : Circle × outsideHeights)
     (b : Bool) (q : Circle × outsideHeights) :
-    radialOuterBank p hp n 1 x ≠ (punctureWallDiffeomorph p hp n b q).val := by
+    radialOuterWall p hp n 1 x ≠ (punctureWallDiffeomorph p hp n b q).val := by
   intro h
   let a := punctureWallCoordinates b q
   have ha : a.val.1.val = EndPantsAnnuli.center b + (q.1 : ℂ) / 4 :=
@@ -118,8 +121,10 @@ private theorem radialOuterWall_ne_punctureWall (n : ℤ) (x : Circle × outside
   linarith
 
 set_option maxRecDepth 4096 in
-/-- The self-height correction preserves the smooth comparison at the
-preimage of every native open exterior point off the rounded chord
+/-- Given a boundary homeomorphism with the normalized rescaled pants formula
+at full rounding and the rescaled self-band formula, its self-band correction
+is a smooth local diffeomorphism at the inverse image of an open complementary
+annulus point whose unrounded real coordinate differs from `1 / 2`
 (X, lines 652–656 and 864–883). -/
 private theorem intrinsicRadialRescaledSmoothOuterFace_preimage_local (n : ℤ)
     {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
@@ -129,9 +134,9 @@ private theorem intrinsicRadialRescaledSmoothOuterFace_preimage_local (n : ℤ)
     (hband : RadialRescaledSelfBandFormula p hp n R hR H)
     (q : Circle × outsideHeights) (hq : (2 * (q.1 : ℂ)).re ≠ 1 / 2) :
     let T := (intrinsicSmoothSelfBandCorrection hδ hR).trans H
-    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ T (T.symm (radialOuterBank p hp n 1 q)) := by
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ T (T.symm (radialOuterWall p hp n 1 q)) := by
   let T := (intrinsicSmoothSelfBandCorrection hδ hR).trans H
-  let y := radialOuterBank p hp n 1 q
+  let y := radialOuterWall p hp n 1 q
   let x := H.symm y
   obtain ⟨i, z, he, hloc⟩ :=
     intrinsicRadialRescaledStandardBoundary_openWall_cover p hp n 1 E hE H hH q hq
@@ -160,8 +165,10 @@ private theorem intrinsicRadialRescaledSmoothOuterFace_preimage_local (n : ℤ)
 
 end
 
-/-- The central level of the unrounded real coordinate is precisely the
-actual rounded exterior cuff (X, lines 652–656 and 864–883). -/
+/-- Given odd `p`, winding `n`, and an intrinsic boundary point, its physical
+image lies on the rounded exterior cuff if and only if its real coordinate
+after undoing rounding and placement is `1 / 2`
+(X, lines 652–656 and 864–883). -/
 theorem mem_smoothCuffSet_iff_protectedSlabCoordinate (p : ℕ) (hp : Odd p) (n : ℤ)
     (y : ReferenceBoundary p hp) :
     y ∈ smoothCuffSet p hp n ↔ protectedSlabCoordinate p hp n y = 1 / 2 := by
@@ -174,9 +181,14 @@ theorem mem_smoothCuffSet_iff_protectedSlabCoordinate (p : ℕ) (hp : Odd p) (n 
   rw [← he, mem_roundedCuff_iff p hp n 1, cuff_mem_iff p hp n]
 
 set_option maxRecDepth 4096 in
-/-- At every intrinsic target outside the exact exterior cuff and the
-native outer rims, the self-corrected rescaled comparison is already a
-smooth local diffeomorphism (X, lines 652–656 and 864–883). -/
+/-- Given odd `p`, winding `n`, widths `δ i ∈ (0, 1)`, and radii
+`R b ∈ (0, 1 / 15)`, let `E b` be planar diffeomorphisms fixing `0`
+and `1`. Suppose the marked boundary homeomorphism `H` satisfies the
+normalized rescaled pants formula at full rounding and the rescaled
+self-band formula. Its self-band correction `T` is a smooth local
+diffeomorphism at `T.symm y` whenever `y` is outside the actual rounded
+exterior cuff and the ranges of the two native outer rim parametrizations
+(X, lines 652–656 and 864–883). -/
 theorem intrinsicRadialRescaledReference_local_of_off_cuff_and_outerRims
     (p : ℕ) (hp : Odd p) (n : ℤ) {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
@@ -197,8 +209,8 @@ theorem intrinsicRadialRescaledReference_local_of_off_cuff_and_outerRims
     exact intrinsicRadialRescaledSmoothStrictEnd_preimage_local
       p hp n 1 hδ hR E hE H hH hband e z hn
   · let x := (outerShear n 1).symm q
-    have hex : radialOuterBank p hp n 1 x = (outsideFaceDiffeomorph p hp q).val := by
-      unfold radialOuterBank x
+    have hex : radialOuterWall p hp n 1 x = (outsideFaceDiffeomorph p hp q).val := by
+      unfold radialOuterWall x
       rw [(outerShear n 1).apply_symm_apply]
     rw [← hex, protectedSlabCoordinate_radialOuterWall] at hn
     rw [← hex]
