@@ -83,19 +83,22 @@ records both distinctions.
 ## Minimal files for the current proved route
 
 Updated by [P111](P111-C7-planar-pants-opposite-sides.md), draft
-[#2160](https://github.com/kim-em/exotic-s4/pull/2160), stacked on this
-#2152 tip. This update excludes #2156: P111 does not use its obstruction.
+[#2160](https://github.com/kim-em/exotic-s4/pull/2160), and
+[P115](P115-C7-planar-cuffs-embedded.md), draft
+[#2167](https://github.com/kim-em/exotic-s4/pull/2167), stacked in that order
+on this #2152 tip. This update excludes #2156; neither construction uses its obstruction.
 
 This is the **file-selective dependency set for the current conditional
-assembly, wall classes and the inner-wall complement result**, relative to main at
-`33fed60fbf51044525c0dc0d25fcc11f167a5fd9`. It is not a proposed completed C7 landing. A recursive
-import audit from `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`
-finds 39 required source versions beyond main. An inherited older
-`WebBoundary.lean` is an unrelated additional byte difference; retain main’s
-version, as explained below. The table contains exactly
-these 39 files. The added version is P111’s inner-wall complement module. Each PR gives the latest mathematical code provenance of its
-listed files; use the versions in this stacked tip. This is an import audit,
-not a separate build of a reduced cherry-pick branch.
+assembly, wall classes, inner-wall complement and embedded opposite-face arcs**,
+relative to main at `74b47fbdbc8dc056b8a189d83e9a72417ef03080`.
+It is not a proposed completed C7 landing. A recursive import audit from
+`DetectionPlanarPants` and `PlanarHandlebodyOppositeArcs` visits 1,197 project
+modules and finds 40 required source versions beyond that main revision.
+An inherited older `WebBoundary.lean` is an unrelated additional byte
+difference; retain main's version. The table contains exactly these 40 files.
+Each PR gives the latest mathematical code provenance of its listed files;
+use the versions in this stacked tip. This is an import audit, not a separate
+build of a reduced cherry-pick branch.
 
 | Source draft PR | Files needed beyond that main revision |
 |---|---|
@@ -115,6 +118,7 @@ not a separate build of a reduced cherry-pick branch.
 | [#2149](https://github.com/kim-em/exotic-s4/pull/2149) | [DetectionPlanarPants.lean](../../ExoticS4/Paper/DetectionPlanarPants.lean), [KnotBarStabilizedModelPants.lean](../../ExoticS4/Paper/Manifold/KnotBarStabilizedModelPants.lean) |
 | [#2152](https://github.com/kim-em/exotic-s4/pull/2152) | [PlanarHandlebodyWallLevelWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallLevelWords.lean) |
 | [#2160](https://github.com/kim-em/exotic-s4/pull/2160) | [PlanarHandlebodyWallComplement.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallComplement.lean) |
+| [#2167](https://github.com/kim-em/exotic-s4/pull/2167) | [PlanarHandlebodyOppositeArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyOppositeArcs.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -136,7 +140,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`. They remain in the repository. All filenames below
+of `DetectionPlanarPants` and `PlanarHandlebodyOppositeArcs`. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
@@ -213,3 +217,22 @@ the actual C7 surface into `InitialPageMarking` and the Section 6.4 sewing.
 It does not discharge the compatible splitting input, and P111 imports no
 files from that draft. The already-existing whole-bar conditional theorem
 in #2149 remains valid; it does not construct C8 for the selected marking.
+
+
+## P115: embedded arcs, with the source pants still unconstructed
+
+[#2167](https://github.com/kim-em/exotic-s4/pull/2167) proves a closed
+embedded arc from the upper wall junction of any inner hole to the lower
+wall junction of any inner hole, through the retained outer wall. The entire
+arc avoids all inner wall cores and lies in the original compact solid core;
+its relative homotopy class there is unique. These are topological arcs.
+They do not supply smooth bands, embedded third cuffs or simultaneous
+pants. In particular different pairs with the same first label use the same
+upper segment. P115 does not assert their pairwise disjointness.
+
+The updated 40-file selective set includes this result and all 39 versions
+from P111's earlier set. All 24 bypassed exterior modules and the optional
+`KnotBarSolidSphereComparison` remain outside the recursive imports. Neither
+#2156 nor #2159 nor p113's #2163 is imported. The compatible splitting remains
+p113's separate input; #2149's source-pants and cuff-class inputs and items
+6–7 remain conditional. There is still no unconditional C7 landing set.
