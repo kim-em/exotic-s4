@@ -5,7 +5,7 @@ public import ExoticS4.Lib.Movie.SmoothFramedMovies
 public import ExoticS4.Lib.Movie.SphericalEvaluation
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
-public import ExoticS4.Lib.Movie.PlacedPositiveCurl
+public import ExoticS4.Lib.Movie.PlacedNegativeCurl
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -249,6 +249,28 @@ theorem positiveCurl_moveRegularSubdivision
     PositiveCurl.RecutCommutes
       (moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)) :=
   PositiveCurl.recut_normalized _
+
+/-- Moving a subdivision through the same physical outgoing regular
+port of the stationary exterior commutes with both time directions of
+the normalized negative curl as chain maps (F l.1272–1283). -/
+theorem negativeCurl_moveRegularSubdivision
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)
+    NegativeCurl.recutSquare (U := NegativeCurl.diagram false) (V := NegativeCurl.diagram true)
+      r (NegativeCurl.evaluator NegativeCurl.insertion) ∧
+    NegativeCurl.recutSquare (U := NegativeCurl.diagram true) (V := NegativeCurl.diagram false)
+      r (NegativeCurl.evaluator NegativeCurl.removal) :=
+  NegativeCurl.recut_normalized _
 
 end SmoothSphericalCrossings
 
