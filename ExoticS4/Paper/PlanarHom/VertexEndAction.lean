@@ -98,6 +98,22 @@ def mergedState (hT : Transcendental k P.teeVal) (a b : Arc P k O) (p : O) (i j 
   ordinaryMergeCoefficient k i j 1 • Arc₀.dotted₀ hT a b {⟦p⟧}
 
 open Classical in
+/-- The output state of the interval sewing at the reflected end
+(X, lines 4030–4039 and 4075–4077). -/
+def reflectedMergedState (hT : Transcendental k P.teeVal) (a b : Arc P k O)
+    (p : O) (i j : Fin 2) :
+    (Arc₀.reduce P k O).obj a ⟶ (Arc₀.reduce P k O).obj b :=
+  reflectedMergeCoefficient k i j 0 • Arc₀.dotted₀ hT a b ∅ +
+  reflectedMergeCoefficient k i j 1 • Arc₀.dotted₀ hT a b {⟦p⟧}
+
+/-- The dot coefficients agree for the ordinary and reflected port
+markings (X, lines 4030–4039 and 4075–4077). -/
+theorem reflectedMergedState_eq (hT : Transcendental k P.teeVal)
+    (a b : Arc P k O) (p : O) (i j : Fin 2) :
+    reflectedMergedState hT a b p i j = mergedState hT a b p i j := by
+  simp only [reflectedMergedState, reflectedMergeCoefficient_eq, mergedState]
+
+open Classical in
 /-- The left action of the undotted flip on a straight two-port vertex
 closure is the marked interval sewing (X, lines 4033–4039 and 4073–4077). -/
 theorem digons_comp_flip [DecidableEq O] (hT : Transcendental k P.teeVal)
@@ -119,6 +135,17 @@ theorem flip_comp_digons [DecidableEq O] (hT : Transcendental k P.teeVal)
   rw [digonState, dotted_pair_eq hT b p q (digon_circles_ne b hpq),
     ← Category.assoc, undotted_comp_pair hT a b p q (flip_circle_eq a b hflip)]
   fin_cases i <;> fin_cases j <;> simp [mergedState, sewn_ordinary_coefficient]
+
+open Classical in
+/-- The right module action computes sewing to the two lower arcs
+of the chronologically reflected saddle (X, lines 4030–4039 and
+4073–4077). -/
+theorem flip_comp_reflected_digons [DecidableEq O] (hT : Transcendental k P.teeVal)
+    (a b : Arc P k O) (p q : O) (hpq : p ≠ q)
+    (hflip : b.perm⁻¹ * a.perm = swap p q) (i j : Fin 2) :
+    Arc₀.dotted₀ hT a b ∅ ≫ digonState hT b p q i j = reflectedMergedState hT a b p i j :=
+  (flip_comp_digons hT a b p q hpq hflip i j).trans
+    (reflectedMergedState_eq hT a b p i j).symm
 
 section Normalization
 
@@ -175,9 +202,9 @@ theorem matchingDisk_normalizedFlip_ne_zero {m : ℕ} (hT : Transcendental k P.t
 
 open Strict.Trace Gl2.Annular in
 /-- On the straight two-port vertex modules, the normalized one-letter
-bar differential has the marked merge at each end. The signs are positive
-at the retained target matching and negative at the retained source
-matching (X, lines 4033–4039 and 4073–4077). -/
+bar differential has the marked merge at the retained target matching
+and the reflected merge with a minus sign at the retained source
+matching (X, lines 4030–4039 and 4073–4077). -/
 theorem matchingDisk_normalizedFlipBoundary {m : ℕ} (hT : Transcendental k P.teeVal)
     (r a b : ExoticS4.Matching m) {p q : ExoticS4.Matching.Evens m} (hpq : p ≠ q)
     (hflip : a.evenPerm b = swap p q) (i j u v : Fin 2) :
@@ -191,7 +218,7 @@ theorem matchingDisk_normalizedFlipBoundary {m : ℕ} (hT : Transcendental k P.t
     let f : (C.Hom a b).V := Arc₀.dotted₀ hT A B ∅
     normalizedBarBoundaryOne M L y x (reduce C a b f) =
       (barPair M L b).f (y ⊗ₜ[k] mergedState hT A B p i j) -
-      (barPair M L a).f (mergedState hT A B p u v ⊗ₜ[k] x) := by
+      (barPair M L a).f (reflectedMergedState hT A B p u v ⊗ₜ[k] x) := by
   let C := matchingDisk hT r
   let L := C.yoneda a
   let M := C.coyoneda b
@@ -202,10 +229,10 @@ theorem matchingDisk_normalizedFlipBoundary {m : ℕ} (hT : Transcendental k P.t
   let f := Arc₀.dotted₀ hT A B ∅
   change (barPair M L b).f (y ⊗ₜ[k] (x ≫ f)) - (barPair M L a).f ((f ≫ y) ⊗ₜ[k] x) =
     (barPair M L b).f (y ⊗ₜ[k] mergedState hT A B p i j) -
-    (barPair M L a).f (mergedState hT A B p u v ⊗ₜ[k] x)
+    (barPair M L a).f (reflectedMergedState hT A B p u v ⊗ₜ[k] x)
   have hab : B.perm⁻¹ * A.perm = swap p q :=
     (ExoticS4.Matching.toArc_perm a b P k r).trans hflip
-  rw [digons_comp_flip hT A B p q hpq hab, flip_comp_digons hT A B p q hpq hab]
+  rw [digons_comp_flip hT A B p q hpq hab, flip_comp_reflected_digons hT A B p q hpq hab]
 
 end ExoticS4.PlanarHom.VertexEndSurgery
 

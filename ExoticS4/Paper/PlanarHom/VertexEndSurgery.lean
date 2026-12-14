@@ -1,6 +1,7 @@
 import ExoticS4.Lib.Gl2.Blanchet.BindingIntervalStates
 import ExoticS4.Lib.Gl2.Blanchet.IntervalSewingSurface
 import ExoticS4.Lib.Movie.FoamSaddleFacet
+import ExoticS4.Lib.Movie.FoamSaddleReflection
 import Mathlib.GroupTheory.Perm.Fin
 
 /-!
@@ -176,12 +177,67 @@ theorem saddleBoundaryInterval_incoming (b : Bool) (t : unitInterval) :
       (arcEmbedding false b (unitInterval.symm t), 0) := by
   cases b <;> rfl
 
+/-- Boundary intervals at the reflected port. Reverse the cyclic order and
+each interval parameter, keeping the positive first coordinate of the new
+lower face as the initial point (X, lines 4030–4039 and 4073–4076). -/
+def reflectedSaddleBoundaryInterval (i : Fin 8) (t : unitInterval) : DiskPlane × ℝ :=
+  DiskPlacement.reflect (saddleBoundaryInterval (6 - i) (unitInterval.symm t))
+
+private theorem reflected_succ (i : Fin 8) :
+    finRotate 8 (6 - finRotate 8 i) = 6 - i := by
+  decide +revert
+
+/-- The reflected cyclic list sews consecutive intervals at the same
+physical endpoint (X, lines 4030–4039 and 4073–4076). -/
+theorem reflectedSaddleBoundaryInterval_end (i : Fin 8) :
+    reflectedSaddleBoundaryInterval i 1 =
+      reflectedSaddleBoundaryInterval (finRotate 8 i) 0 := by
+  simpa only [reflectedSaddleBoundaryInterval, unitInterval.symm_one, unitInterval.symm_zero,
+    reflected_succ] using
+    (congrArg DiskPlacement.reflect (saddleBoundaryInterval_end (6 - finRotate 8 i))).symm
+
+/-- The reflected incoming arc is the original upper arc with its
+parameter reversed. The branch label is preserved (X, lines 4030–4039
+and 4073–4076). -/
+theorem reflectedSaddleBoundaryInterval_incoming (b : Bool) (t : unitInterval) :
+    reflectedSaddleBoundaryInterval (saddleIntervals b) t =
+      (arcEmbedding true b (unitInterval.symm t), 0) := by
+  cases b <;> norm_num [reflectedSaddleBoundaryInterval, saddleIntervals, saddleBoundaryInterval,
+    DiskPlacement.reflect, DiskPlacement.changeHeight]
+
+private theorem intervalRev_involutive : Function.Involutive
+    (fun i : Fin 8 => 6 - i) := by
+  exact (show ∀ i : Fin 8, 6 - (6 - i) = i by decide)
+
+/-- The reflected intervals cover the full marked boundary of the
+reflected carrier (X, lines 4030–4039 and 4073–4076). -/
+theorem reflectedSaddleBoundaryInterval_range :
+    Set.range (fun x : Fin 8 × unitInterval => reflectedSaddleBoundaryInterval x.1 x.2) =
+      DiskPlacement.reflect '' saddleBoundary := calc
+  _ = Set.range ((fun x : Fin 8 × unitInterval =>
+      DiskPlacement.reflect (saddleBoundaryInterval x.1 x.2)) ∘
+        Prod.map (fun i => 6 - i) unitInterval.symm) := rfl
+  _ = Set.range (DiskPlacement.reflect ∘
+      (fun x : Fin 8 × unitInterval => saddleBoundaryInterval x.1 x.2)) :=
+    (intervalRev_involutive.surjective.prodMap unitInterval.symm_involutive.surjective).range_comp _
+  _ = _ := by rw [Set.range_comp, saddleBoundaryInterval_range]
+
 /-- The blue saddle has one disk facet with one boundary, cyclically
 subdivided by its side and chronological intervals (X, lines 4073–4076). -/
 private def disk : FacetSurface (Empty ⊕ BoundaryCycles (finRotate 8)) where
   Component := (saddlePrefoam.forget.surface false).Component
   genus := (saddlePrefoam.forget.surface false).genus
   boundary _ := ()
+
+/-- Subdivide the boundary of the actual reflected disk using
+`reflectedSaddleBoundaryInterval`. Its incoming arcs have indices 0
+and 4 (X, lines 4030–4039 and 4073–4076). -/
+private def reflectedDisk : FacetSurface (Empty ⊕ BoundaryCycles (finRotate 8)) where
+  Component := (reflectedSaddlePrefoam.forget.surface false).Component
+  genus := (reflectedSaddlePrefoam.forget.surface false).genus
+  boundary _ := ()
+
+private theorem reflectedDisk_eq : reflectedDisk = disk := rfl
 
 /-- The actual interval sewing of the two digon cup facets to the
 incoming arcs of the saddle (X, lines 4073–4077). -/
@@ -333,21 +389,37 @@ private theorem blueTrace_e_mul (R : Type) [CommRing R] (j : Fin 2) (y : Blue R)
     blueTrace R (e j * y) = MvPolynomial.X j * blueTrace R y := by
   simp [blueTrace, RankTwo.sphereTrace_apply, e_def]
 
+private def sewnMergeCoefficient (R : Type) [CommRing R]
+    (D : FacetSurface (Empty ⊕ BoundaryCycles (finRotate 8))) (a b c : Fin 2) : R :=
+  MvPolynomial.constantCoeff
+    ((IntervalSewing.surface (Function.Embedding.refl Bool) saddleIntervals cups D).blueState R
+      (IntervalSewing.sum (Function.Embedding.refl Bool) saddleIntervals cups D
+        (fun n : Bool => (if n then b else a).val) (fun _ => 0)) (fun _ => c))
+
 /-- The coefficient of the `c`-labelled output circle of the marked vertex merge
 on the two input cup states, specialized at the two equivariant parameters
 zero (X, lines 3992–3996 and 4075–4077). -/
 def ordinaryMergeCoefficient (R : Type) [CommRing R] (a b c : Fin 2) : R :=
-  MvPolynomial.constantCoeff
-    (sewn.blueState R
-      (IntervalSewing.sum (Function.Embedding.refl Bool) saddleIntervals cups disk
-        (fun n : Bool => (if n then b else a).val) (fun _ => 0)) (fun _ => c))
+  sewnMergeCoefficient R disk a b c
+
+/-- Sew the two digon cups to the incoming intervals of the reflected
+disk and specialize both equivariant parameters to zero
+(X, lines 4030–4039 and 4075–4077). -/
+def reflectedMergeCoefficient (R : Type) [CommRing R] (a b c : Fin 2) : R :=
+  sewnMergeCoefficient R reflectedDisk a b c
+
+/-- The reflected port induces the ordinary blue merge in the
+same dot bases (X, lines 4030–4039 and 4075–4077). -/
+theorem reflectedMergeCoefficient_eq (R : Type) [CommRing R] (a b c : Fin 2) :
+    reflectedMergeCoefficient R a b c = ordinaryMergeCoefficient R a b c := by
+  rw [reflectedMergeCoefficient, reflectedDisk_eq, ordinaryMergeCoefficient]
 
 /-- The ordinary vertex merge is the multiplication table of `R[X]/(X²)`
 on the two incoming cup bases and the four-interval output circle
 (X, lines 3992–3996 and 4075–4077). -/
 theorem sewn_ordinary_coefficient (R : Type) [CommRing R] (a b c : Fin 2) :
     ordinaryMergeCoefficient R a b c = if a.val + b.val = c.val then 1 else 0 := by
-  rw [ordinaryMergeCoefficient, sewn_blueState]
+  rw [ordinaryMergeCoefficient, sewnMergeCoefficient, sewn_blueState]
   simp only [Bool.false_eq_true, ↓reduceIte]
   by_cases h : a.val + b.val < 2
   · let d : Fin 2 := ⟨a.val + b.val, h⟩
