@@ -190,6 +190,7 @@ def outsideMarkAnnularWhisker (b : Bool)
     (Path.Homotopic.Quotient.mk (outsideMarkToAnnularBase b)).symm
 
 set_option maxHeartbeats 500000 in
+-- Comparing the concatenated paths requires reducing the native and round subtype casts.
 /-- Given a cutoff loop in the exterior of the crossing disk, inclusion of the marked
 loop into the native half is homotopic to the round cutoff loop conjugated by the
 access from the original outside marking (X, lines 947–955 and 1034–1039). -/
@@ -279,6 +280,8 @@ abbrev OutsideCutoffOuterAccess (b : Bool) :=
   OutsideMeridianAccess (cutoffHeight b) 3 (Real.sqrt ((cutoffHeight b).val / 2 + 7 / 16))
     (Real.sqrt_pos.mpr (by linarith [(cutoffHeight b).property.1]))
 
+/-- Given a meridian ball about an exterior puncture and a path to its meridian in the
+exterior, the based meridian stays in the exterior (X, lines 947–955 and 1034–1039). -/
 private theorem basedExteriorMeridian_outside {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
     (B : StrandMeridianBall h i) {x : Slice h} (p : Path x (B.meridian 1))
     (hp : ∀ t, 1 < ‖(p t).val + 1‖) (t : I) :
@@ -343,6 +346,9 @@ def outsideMarkedOuterMeridian (b : Bool) (B : OutsideCutoffOuterAccess b) :
   outsideMarkedCutoffLoop b (outsideCutoffOuterMeridian b B)
     (outsideCutoffOuterMeridian_outside b B)
 
+/-- Given the inner meridian access and a basing in the positive transverse piece,
+the round loop class is the one based by the radial path
+(X, lines 947–955 and 1034–1039). -/
 private theorem innerMeridian_round_eq (b : Bool) (A : OutsideCutoffInnerAccess b)
     (l : Arrow (roundStar b).center (outsideCutoffAnnularBase b)) :
     toLoop (l.map (into (roundCover b true)) ▷
@@ -359,6 +365,9 @@ private def outsideOuterWhiskerAbove (b : Bool) (B : OutsideCutoffOuterAccess b)
       (outsideCutoffRay_eq b).symm)) rfl
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Given the outer meridian access and a basing in the positive transverse piece,
+the round loop class is the meridian based along the mapped access
+(X, lines 947–955 and 1034–1039). -/
 private theorem outerMeridian_round_eq (b : Bool) (B : OutsideCutoffOuterAccess b)
     (l : Arrow (roundStar b).center (outsideCutoffAnnularBase b)) :
     toLoop (l.map (into (roundCover b true)) ▷
@@ -387,7 +396,8 @@ private theorem outerMeridian_round_eq (b : Bool) (B : OutsideCutoffOuterAccess 
   rfl
 
 /-- Given the inner-strand meridian access and a basing in the upper half, the marked
-meridian gives the annular conjugate of the inverse second letter (X, lines 947–955 and 1034–1039). -/
+meridian gives the annular conjugate of the inverse second letter
+(X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedInnerMeridian_upper_word (A : OutsideCutoffInnerAccess true)
     (l : Arrow (roundStar true).center (outsideCutoffAnnularBase true)) :
     let u := nativeSideLetter true 0 * (nativeSideLetter true 1)⁻¹
