@@ -29,14 +29,12 @@ private abbrev BoundaryComparison (p : ℕ) (hp : Odd p) :=
 open private isOpen_regularOuterRimPatch from
   ExoticS4.Paper.Manifold.SatelliteDisjointRegularOuterRimSupports
 
-/-- Suppose each supplied comparison agrees with `B` away from the preimage
-under `B` of a compact set in its regular outer rim patch. If the four patches
-are pairwise disjoint and the compact sets avoid all three cuff images under
-`B`, the assembled comparison has the same pointwise cuff parametrizations
-as `B`. It agrees with the respective comparison on the preimage under `B`
-of each patch and has its germ over that patch. Off the union of the compact
-sets it agrees with `B` and has its germ there
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a boundary comparison `B` with the rescaled cuff parametrizations and four comparisons
+`Bᵢ` agreeing with `B` off the preimages under `B` of compact sets `K i` inside pairwise disjoint
+regular outer rim patches that avoid all three cuff images under `B`, there exists an assembled
+comparison `B'` having the same pointwise cuff parametrizations as `B`, agreeing with `Bᵢ i` and
+sharing its germ over each patch, and agreeing with `B` and sharing its germ off `⋃ i, K i`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_fourRegularRimCorrections (n : ℤ) (s : I) (ε r : ℝ)
     (B : BoundaryComparison p hp)
     (hB : ∀ (j : Fin 3) (w : Circle), physicalBar p hp (B (markedCuff j w)).val =

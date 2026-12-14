@@ -6,7 +6,6 @@ removal gives the two attaching pairs of pants. Section 2.4, lines
 the separating exterior cuff using the preferred longitude. These
 identifications follow the repository's [boundary marking notes](notes-satellite-closed-boundary-corrections.md)
 and [peripheral basing notes](notes-satellite-peripheral-basing-and-cap-slopes.md).
-The line-numbered manuscript was unavailable for this check.
 
 For `exists_fourRegularRimCorrections`, fix a winding `n`, a rounding
 parameter `s`, and an intrinsic boundary homeomorphism `B` with the
