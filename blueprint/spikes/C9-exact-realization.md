@@ -68,3 +68,24 @@ The same theorem supplies `hAcyc` in
 homotopy category, it suffices to show that it sends the complex of each short
 exact sequence in degrees 0, 1, and 2 to a zero object. The geometric realization
 and the bounded-below coefficient comparison in PI-072 remain open.
+
+## Mapping cone of the comparison for a short exact sequence
+
+[`ShortExactTestMappingCone.lean`](../../ExoticS4/Lib/Annular/ShortExactTestMappingCone.lean)
+identifies the shift by two of the test complex in degrees 0, 1, and 2 with the
+mapping cone of `Cone(f[0]) ⟶ C[0]`, induced by the zero composite `g ∘ f`.
+The two cone differentials in degrees −2, −1, and 0 are `−f` and `g`. The
+chain isomorphism uses the negative of the stalk identification in degree −2
+and the stalk identifications in degrees −1 and 0. Passing to the bounded
+homotopy category gives `shortExactTestBoundedMappingConeIso` (X 4323–4327).
+
+For a supplied triangulated `G`, `isZero_obj_of_shortExactComplexes` uses the
+first two arrows given by the image of the short exact sequence under
+`singleFunctor H 0 ⋙ G`. If those arrows extend to a distinguished triangle
+and the Hom group from the shift by one of the first image stalk to the third
+image stalk vanishes, `cofiberComparison_isIso` makes the image of the
+canonical comparison invertible. Applying `totalization_isZero` to its cone
+triangle after transport along that isomorphism proves vanishing of the test.
+`isZero_obj_of_boundedAcyclic` then applies the generation theorem. The image
+triangles for the geometric realization remain part of PI-072 (X 4323–4353
+and 4673–4717).
