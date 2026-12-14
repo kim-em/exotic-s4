@@ -38,6 +38,9 @@ local instance referenceCylinderBoundaryManifold (p : ℕ) (hp : Odd p) :
 private abbrev Boundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (Bar p hp))
 private abbrev Comparison (p : ℕ) (hp : Odd p) := MarkedSurface ≃ₜ Boundary p hp
 
+/-- Given an open set containing the image of the marked outer cuff, a sufficiently narrow
+open bicollar has image contained in that set (X, §2.2, lines 649–656, and §2.4,
+lines 868–875). -/
 private theorem exists_preferredBicollarSupport_image_subset {p : ℕ} {hp : Odd p}
     (T : Comparison p hp) {U : Set (Boundary p hp)} (hU : IsOpen U)
     (hzero : ∀ w : Circle, T (markedCuff 2 w) ∈ U) {r : ℝ} (hr : 0 < r) :
@@ -117,7 +120,7 @@ theorem exists_preferredTransitionReferenceCylinder {p : ℕ} {hp : Odd p}
   exact ⟨⟨W, L, hSW⟩, c, R, hR, half_lt_self hL, (half_lt_self ha).trans haε, hc,
     nonempty_actualPreferredBicollarComparison_of_rescaled p hp T hTc hTe R hR⟩
 
-/-- If rim corrections satisfying `P` have graphs in arbitrarily small open neighborhoods
+/-- Given rim corrections satisfying `P` with graphs in arbitrarily small open neighborhoods
 of the diagonal, one such correction takes the same compact closed reference band into
 the open cylinder (X, §2.2, lines 652–656, and §2.4, lines 864–883). The predicate `P`
 can retain the support condition of the correction. -/
