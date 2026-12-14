@@ -23,9 +23,10 @@ universe u v w
 
 variable {k : Type u} [Field k] {C : Type v} [AddCommGroup C] [Module k C] [Coalgebra k C]
 
-/-- In a cochain complex of rational comodules, finitely many vectors in finitely many degrees
-lie in a family of finite-dimensional subcomodules preserved by the differential. The family
-vanishes outside the specified degrees and their successors (X l.4346, 4351–4352). -/
+/-- Given a cochain complex of rational comodules and finitely many specified vectors in
+finitely many degrees, there is a family of finite-dimensional subcomodules containing these
+vectors and preserved by the differential. The subcomodules vanish outside the specified degrees
+and their successors (X l.4346, 4351–4352). -/
 theorem exists_finite_subcomodules_stable_under_d
     (K : CochainComplex (ComoduleCat.{u, v, w} k C) ℤ) (s : Finset ℤ)
     (vectors : ∀ i ∈ s, Finset (K.X i)) :
@@ -78,9 +79,11 @@ theorem exists_finite_subcomodules_stable_under_d
       exact zero_mem _
   · exact SetLike.coe_subset_coe.mpr (show W i ≤ S i from le_sup_left)
 
-/-- A cochain complex of rational comodules contains a finite-dimensional subcomplex
-containing the specified vectors. Its terms vanish outside the specified degrees and their
-successors. The inclusion is a monomorphism of cochain complexes (X l.4351–4352). -/
+/-- Given a cochain complex of rational comodules and finitely many specified vectors in
+finitely many degrees, there is a subcomplex with finite-dimensional terms and a monomorphic
+inclusion into the original complex. The terms vanish outside the specified degrees and their
+successors, and each specified vector lies in the image of the corresponding component of the
+inclusion (X l.4351–4352). -/
 theorem exists_finite_comodule_subcomplex
     (K : CochainComplex (ComoduleCat.{u, v, w} k C) ℤ) (s : Finset ℤ)
     (vectors : ∀ i ∈ s, Finset (K.X i)) :
