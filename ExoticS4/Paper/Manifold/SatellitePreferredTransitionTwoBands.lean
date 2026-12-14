@@ -1,4 +1,3 @@
-import ExoticS4.Paper.Manifold.SatellitePreferredCollarRimMargin
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionBand
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionGerms
 
