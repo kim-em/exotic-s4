@@ -32,12 +32,13 @@ private abbrev polygonTrace (a : ActiveData k) (i : Fin 5) :=
   signedReading a (pivotRow (polygonRow (comparisonPolygon i)))
 
 /-- The five sums whose invertibility selects the prescribed lifts (X l.6113–6129). -/
-def signSum (a : ActiveData k) (i : Fin 5) : MvPolynomial Coordinate k :=
-  branchTrace a i + polygonTrace a i
+@[expose] def signSum (a : ActiveData k) (i : Fin 5) : MvPolynomial Coordinate k :=
+  ![commutator45 + handle .b12, handle .a45 + handle .a12, handle .b45 + handle .a03,
+    longitude12 a + handle .b03, longitude03 a + handle .a03] i
 
 /-- Adjoin the five sign tests to the ordinary tests of the affine presentation
 (X l.6113–6129). -/
-def signedTests (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k)) :
+@[expose] def signedTests (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k)) :
     Set (MvPolynomial Coordinate k) :=
   tests ∪ Set.range (signSum a)
 
@@ -52,7 +53,7 @@ private theorem squaredEquation_sub (a : ActiveData k) (i : Fin 5) :
         equation a (pivotRow (polygonRow (comparisonPolygon i))) =
       signSum a i * (branchTrace a i - polygonTrace a i) := by
   fin_cases i <;> simp [equation, squaredReading, signSum, branchRow, polygonRow,
-    comparisonPolygon, pivotRow, matchPolygon, branchTrace, polygonTrace] <;> ring
+    comparisonPolygon, pivotRow, matchPolygon, branchTrace, polygonTrace, signedReading] <;> ring
 
 private theorem map_equation_iff {R : Type*} [CommRing R]
     (a : ActiveData k) (f : MvPolynomial Coordinate k →+* R)
@@ -119,5 +120,35 @@ def orderZeroSignedEquiv (a : ActiveData k) (tests : Set (MvPolynomial Coordinat
     OrderZeroRing a (signedTests a tests) ≃ₐ[k]
       AmbientZero (signedTests a tests) ⧸ signedIdeal a (signedTests a tests) :=
   Ideal.quotientEquivAlgOfEq k (orderZero_ideal_eq_signed a tests)
+
+/-- The four polygon equations retain their original squared form (X l.6111–6112). -/
+theorem signedEquation_polygon (a : ActiveData k) (j : Fin 4) :
+    signedEquation a (Fin.castAdd 5 j) = equation a (pivotRow (Fin.castAdd 5 j)) := by
+  simp only [signedEquation, Fin.addCases_left, polygonRow]
+
+/-- The five remaining trace matches on the signed branch (X l.6113–6129). -/
+theorem signedEquation_branch (a : ActiveData k) (i : Fin 5) :
+    signedEquation a (Fin.natAdd 4 i) =
+      ![commutator45 - handle .b12, handle .a45 - handle .a12, handle .b45 - handle .a03,
+        longitude12 a - handle .b03, longitude03 a - handle .a03] i := by
+  fin_cases i <;> rfl
+
+/-- After inverting the five sign sums, a coordinate map satisfies the squared
+equations exactly when it satisfies the signed equations (X l.6113–6129). -/
+theorem map_equation_iff_signed {R : Type} [CommRing R]
+    (a : ActiveData k) (f : MvPolynomial Coordinate k →+* R)
+    (hunit : ∀ i, IsUnit (f (signSum a i))) :
+    (∀ i, f (equation a i) = 0) ↔ (∀ i, f (signedEquation a i) = 0) := by
+  exact (pivotRowEquiv.forall_congr fun i => Iff.rfl).symm.trans (map_equation_iff a f hunit)
+
+/-- The signed equations vanish in the existing order-zero quotient on the chosen
+branch (X l.6113–6129). -/
+theorem ambientToOrderZero_signedEquation (a : ActiveData k)
+    (tests : Set (MvPolynomial Coordinate k)) (i : Fin 9) :
+    ambientToOrderZero a (signedTests a tests) (ambientZeroMap (signedTests a tests)
+      (signedEquation a i)) = 0 := by
+  apply Ideal.Quotient.eq_zero_iff_mem.mpr
+  rw [orderZero_ideal_eq_signed]
+  exact Ideal.subset_span (Set.mem_range_self i)
 
 end ExoticS4.Handles.MatchedArcs

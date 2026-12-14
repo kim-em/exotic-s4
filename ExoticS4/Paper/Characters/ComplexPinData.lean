@@ -218,7 +218,7 @@ theorem exists_two_prime_rigid_matchedPin_complex (ι : AlgebraicClosure ℚ →
             (∀ z : ExternalAlgebra (satelliteBarGroups p₁ p₂ hp₁ hp₂) R,
               φ z ∈ (integralSeries O).range)) := by
   obtain ⟨p₁, p₂, hp₁, hp₂, _, algK, pin₀, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid₀, hP₀,
-    -, -, -, -, -⟩ := exists_two_prime_rigid_matchedPin_core N P hP
+    -, -, -, -, -, -, -⟩ := exists_two_prime_rigid_matchedPin_core N P hP
   obtain ⟨φ, hφι⟩ := exists_ringHom_twoPrimePinField_complex_extending
     (@algebraMap (AlgebraicClosure ℚ) TwoPrimePinField _ _ algK) ι
   let pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂) := pin₀.baseChange φ
@@ -262,8 +262,9 @@ theorem exists_two_prime_rigid_matchedPin_complex_rat (N : ℕ)
 
 /-- **Rigid two-prime matched pin over `ℂ` with algebraically independent polygon traces and
 transcendental shared meridian squared traces** (paper X, Proposition 3.2(1)–(2), lines
-1153–1313, 1619–1629). -/
-theorem exists_two_prime_rigid_matchedPin_complex_indep (N : ℕ)
+1153–1313, 1619–1629). Retains the first conic exclusion and the factors of the
+specified matching pivot for X 6132–6146. -/
+theorem exists_two_prime_rigid_matchedPin_complex_indep_and_matching_tests (N : ℕ)
     (P : MvPolynomial (Fin 4) ℚ) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
       (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)),
@@ -276,14 +277,16 @@ theorem exists_two_prime_rigid_matchedPin_complex_indep (N : ℕ)
         (tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) ^ 2) ∧
       Transcendental ℚ (pin.C ^ 2) ∧
       Transcendental ℚ
-        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) := by
+        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) ∧
+      pin.h * (4 - pin.c ^ 2) ≠ 1 ∧
+      (2 * pin.y - pin.c * pin.x) * (2 * pin.Y - pin.C * pin.X) * pin.Z ≠ 0 := by
   let ι : AlgebraicClosure ℚ →+* ℂ :=
     (IsAlgClosed.lift (R := ℚ) (S := AlgebraicClosure ℚ) (M := ℂ)).toRingHom
   let P' : MvPolynomial (Fin 4) (AlgebraicClosure ℚ) := P.map (algebraMap ℚ (AlgebraicClosure ℚ))
   have hP' : P' ≠ 0 :=
     (map_ne_zero_iff _ (MvPolynomial.map_injective _ (algebraMap ℚ _).injective)).mpr hP
   obtain ⟨p₁, p₂, hp₁, hp₂, hchar, algK, pin₀, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid₀, hP₀,
-    hpoly₀, htr_c2, htr_gl0, htr_C2, htr_gl1⟩ :=
+    hpoly₀, htr_c2, htr_gl0, htr_C2, htr_gl1, hfirst, hpivot⟩ :=
     exists_two_prime_rigid_matchedPin_core N P' hP'
   obtain ⟨φ, hφι⟩ := exists_ringHom_twoPrimePinField_complex_extending
     (@algebraMap (AlgebraicClosure ℚ) TwoPrimePinField _ _ algK) ι
@@ -325,11 +328,38 @@ theorem exists_two_prime_rigid_matchedPin_complex_indep (N : ℕ)
     exact (AddMonoidHom.map_trace φ (pin₀.ρ i g).val).symm
   refine ⟨p₁, p₂, hp₁, hp₂, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid,
     satellitePin_affineRigid pin hrigid, satellitePin_realizable pin, hP_pin, hpoly,
-    ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [pin, MatchedPinData.baseChange, map_pow] using hmap_trans htr_c2
   · rw [htr_map]; exact hmap_trans htr_gl0
   · simpa only [pin, MatchedPinData.baseChange, map_pow] using hmap_trans htr_C2
   · rw [htr_map]; exact hmap_trans htr_gl1
+  · apply sub_ne_zero.mp
+    simpa only [pin, MatchedPinData.baseChange, map_mul, map_sub, map_pow, map_ofNat, map_one]
+      using (map_ne_zero φ).mpr (sub_ne_zero.mpr hfirst)
+  · simpa only [pin, MatchedPinData.baseChange, map_mul, map_sub, map_ofNat]
+      using (map_ne_zero φ).mpr hpivot
+
+/-- The complex pin with independent polygon and meridian data used in C7
+(X l.1153–1313, 1619–1629). -/
+theorem exists_two_prime_rigid_matchedPin_complex_indep (N : ℕ)
+    (P : MvPolynomial (Fin 4) ℚ) (hP : P ≠ 0) :
+    ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
+      (pin : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)),
+      p₁.Prime ∧ p₂.Prime ∧ N ≤ p₁ ∧ 5 ≤ p₁ ∧ p₁ < p₂ ∧
+      pin.Rigid ∧ pin.AffineRigid ∧ pin.Realizable ∧
+      MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] P ≠ 0 ∧
+      AlgebraicIndependent ℚ ![pin.x, pin.y, pin.X, pin.Y] ∧
+      Transcendental ℚ (pin.c ^ 2) ∧
+      Transcendental ℚ
+        (tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) ^ 2) ∧
+      Transcendental ℚ (pin.C ^ 2) ∧
+      Transcendental ℚ
+        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) := by
+  obtain ⟨p₁, p₂, hp₁, hp₂, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, haff, hreal,
+    hPpin, hpoly, hc, hgl₀, hC, hgl₁, -, -⟩ :=
+    exists_two_prime_rigid_matchedPin_complex_indep_and_matching_tests N P hP
+  exact ⟨p₁, p₂, hp₁, hp₂, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, haff, hreal,
+    hPpin, hpoly, hc, hgl₀, hC, hgl₁⟩
 
 /-- Arbitrarily large two-prime rigid matched pin directly over `ℂ` avoiding any finite family of
 nonzero polynomials in `(c, C, h, H')`. -/
