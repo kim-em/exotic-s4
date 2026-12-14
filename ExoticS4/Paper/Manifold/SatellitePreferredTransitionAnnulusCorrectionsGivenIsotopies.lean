@@ -40,7 +40,7 @@ avoids the marked cuffs. Each correction agrees with `Q` on the selected levels 
 off the expanded open annulus, preserves the closed image, and is locally diffeomorphic
 over that entire image
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_correctedAnchorAnnuli_of_centerWidth_givenIsotopies
+theorem exists_preferredTransition_signedAnnulusCorrections_givenIsotopies
     (T T' : MarkedSurface ≃ₜ Boundary (p := p) (hp := hp))
     {R L a b : ℝ} (hR : 0 < R) (hRL : R < L)
     {W Uo : Opens (Boundary (p := p) (hp := hp))}
