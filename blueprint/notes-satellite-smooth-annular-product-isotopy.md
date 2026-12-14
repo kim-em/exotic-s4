@@ -1,9 +1,10 @@
 # Smooth isotopy from an embedded annular product
 
-Claim `I.10.satellite-smooth-annular-product-gives-parametrized-isotopy`, based on
-`3b34df79`. The construction gives the parametrized isotopies used in relative isotopy
-extension for the preferred outer anchors (Paper X, §2.2, lines 652–656, and §2.4,
-lines 864–883).
+Paper X, §2.2, lines 652–656, specifies the cuff marking for the bar attachment.
+Section 2.4, lines 864–883, describes the satellite bar, the two pairs of pants on
+its boundary, and the separating exterior cuff. For the preferred exterior cuff
+comparison, a supplied smooth annular product gives a parametrized isotopy of its
+boundary circles.
 
 [`smoothIsotopyOfSmoothAnnularProduct`](../ExoticS4/Paper/Manifold/SatelliteSmoothAnnularProductIsotopy.lean)
 takes a smooth embedding `P : Circle × unitInterval → M` into a finite-dimensional
@@ -18,9 +19,12 @@ deck translation and strictly positive angular derivative on the closed time int
 Descent gives a jointly smooth family `eₜ` realizing both diffeomorphisms pointwise at the
 ends. The isotopy `(t,w) ↦ P(eₜ(w),t)` has the same compact track, since each `eₜ` is surjective.
 
-Verification used Lean `4.37.0-rc1` and the manifest-pinned dependencies. The repository
-import closure of the two modules consists of ten previously tracked Lean sources, checked
-against `3b34df79`. Scoped Batteries lint passed, and `#print axioms` found only `propext`,
-`Classical.choice`, and `Quot.sound` for the seven exported declarations.
-Cylinder examples checked that both constructions supply the isotopies and track containment
-required by `exists_preferredTransition_outerAnchorDiffeomorph`.
+For two supplied products in the cylinder, containment of their images in the
+respective open sets gives the full-track containment required by
+`exists_preferredTransition_outerLevelDiffeomorph`. The endpoint identities
+give the prescribed parametrizations for that theorem. See the
+[relative isotopy extension for the preferred outer level circles](notes-satellite-relative-outer-level-transport.md)
+from #2199.
+
+The Lean declarations in both modules depend only on `propext`,
+`Classical.choice`, and `Quot.sound`.

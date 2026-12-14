@@ -9,8 +9,8 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 
 Slicing a supplied smooth annular product gives a smooth isotopy of its boundary
 parametrizations with compact track equal to the annulus. This provides input to relative
-isotopy extension for the preferred outer anchors (X, §2.2, lines 652–656, and §2.4,
-lines 864–883).
+isotopy extension for the preferred outer level circles (X, §2.2, lines 652–656,
+and §2.4, lines 864–883).
 -/
 
 public noncomputable section
