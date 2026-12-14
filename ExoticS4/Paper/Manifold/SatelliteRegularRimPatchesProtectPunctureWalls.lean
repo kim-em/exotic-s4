@@ -6,8 +6,8 @@ import ExoticS4.Paper.Manifold.SatelliteThreeCollarTargets
 # Regular rim patches away from the closed puncture walls
 
 Paper X describes the three marking annuli and the attaching pairs of pants
-(§2.2, lines 648–656), and the pants product and its outer cuff gluing
-(§2.4, lines 857–874). In the formalization's unrounded pants coordinates,
+(§2.2, lines 649–656), and the pants product and its outer cuff gluing
+(§2.4, lines 857–875). In the formalization's unrounded pants coordinates,
 the outer rim has radius two and both closed puncture cylinders lie strictly
 inside that radius. Compactness gives a common signed-depth bound for the
 four regular outer rim patches.
@@ -123,7 +123,7 @@ phase margin, one signed-depth bound gives four compact supports inside open
 outer rim patches. The patch closures are pairwise disjoint, lie in their
 respective native seam images, and avoid both closed puncture cylinders and
 the three marked cuffs under the physical boundary comparison
-(X, lines 648–656 and 857–874). -/
+(Paper X, §2.2, lines 649–656, and §2.4, lines 857–875). -/
 theorem exists_disjoint_regularOuterRimPatches_protect_walls (n : ℤ) (s : I)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℝ, 0 < r ∧ 2 * r < 1 / 8 ∧

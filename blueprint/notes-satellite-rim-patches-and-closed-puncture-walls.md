@@ -1,8 +1,7 @@
 # Regular outer rim patches disjoint from the closed puncture walls
 
-Claim `I.10.satellite-regular-rim-full-puncture-wall-publication-prep`.
-Paper X, §2.2, lines 648–656, specifies the three marking annuli and the
-pairs of pants attached along them. Section 2.4, lines 857–874, describes
+Paper X, §2.2, lines 649–656, specifies the three marking annuli and the
+pairs of pants attached along them. Section 2.4, lines 857–875, describes
 the product of a pair of pants with an interval, the gluing along the outer
 cuff, and the separating curve on the satellite bar. The radii and phase
 margins below belong to the Lean model of this construction.
