@@ -3,6 +3,7 @@ import ExoticS4.Paper.Manifold.PrintedFourBarManifold
 import ExoticS4.Paper.Manifold.PrintedFourBarCore
 import ExoticS4.Paper.Manifold.FourBarGeometricPassages
 import ExoticS4.Paper.Manifold.FourBarNodeInteriorEscape
+import ExoticS4.Paper.Manifold.PolygonCapClosure
 
 /-!
 # The 2|4 interface in the printed exterior
@@ -92,6 +93,82 @@ private theorem seamFour_core_eq_bar (p : Domain) :
   refine (core_eq_bar_iff S₄₅ K c d _ _).mpr ⟨.inl (barFortyFiveReverse p), ?_, rfl⟩
   change BarAttachment.coreMap S₁₂ H a b (barFortyFiveFirstCollar (barFortyFiveReverse p)) = _
   rw [barFortyFiveFirstCollar_apply, barFortyFiveReverse_involutive p]
+
+/-- One compact subset of the printed bar-45 image contains the seam-4
+endpoints of all the fixed-fraction arcs, even as the slot radius tends to
+one half (X Figure 3 and l.692–711). -/
+theorem exists_compact_slotTwoFour_seamFour_endpoints :
+    ∃ C : Set Y, IsCompact C ∧ ∀ (u : Torus) (s : ℝ), 4 * Real.log 1024 < s →
+      k (slotTwoFourPoint u s (1 / 4)) ∈ C := by
+  let C := B₄₅ '' ((univ : Set Circle) ×ˢ (K).space.core)
+  refine ⟨C, (isCompact_univ.prod (K).space.compact_core).image (B₄₅).continuous, ?_⟩
+  intro u s hs
+  obtain ⟨p, hp, hcoords⟩ := slotTwoFourPoint_seamFour_coordinates u hs
+  let q := barFortyFiveReverse p
+  let x := ((K).space.boundary.pantsChart 0).symm (q.2.1 : ℂ)
+  have hn : q.2.2 < 0 := slotTwoFourPoint_seamFour_height_neg u hs (p := p) hcoords
+  rw [← hp, seamFour_core_eq_bar]
+  refine ⟨collar K 0 (c 0) (d 0) q, ⟨trivial, ?_⟩, rfl⟩
+  change (K).space.collar (x, q.2.2) ∈ (K).space.core
+  have hm : (K).space.collar (x, q.2.2) ∈
+      (K).space.core ∪ (K).space.collar '' {z | 0 ≤ z.2} :=
+    (K).space.core_cover ▸ mem_univ _
+  rcases hm with hm | ⟨z, hz, h⟩
+  · exact hm
+  · exact (hn.not_ge ((congrArg Prod.snd
+      ((K).space.isOpenEmbedding_collar.injective h)) ▸ hz)).elim
+
+/-- The seam-4 endpoints of the fixed-fraction arcs fail the inner-radius
+escape condition in the actual printed exterior (X l.692–711). -/
+theorem slotTwoFour_seamFour_not_tendsto_cocompact {ι : Type*} {l : Filter ι} [NeBot l]
+    (u : ι → Torus) (s : ι → ℝ) (hs : Tendsto s l atTop) :
+    ¬ Tendsto (fun n ↦ k (slotTwoFourPoint (u n) (s n) (1 / 4))) l (cocompact Y) := by
+  obtain ⟨C, hC, hm⟩ := exists_compact_slotTwoFour_seamFour_endpoints H J a b c d i j
+  intro h
+  obtain ⟨n, hn, hnot⟩ := ((tendsto_atTop.mp hs (4 * Real.log 1024 + 1)).and
+    (h (hC.compl_mem_cocompact))).exists
+  exact hnot (hm _ _ (by linarith))
+
+/-- Given a cap collar carrying the fixed-fraction seam-4 endpoints to their
+slot radii, its attaching graph accumulates over the inner circle, regardless
+of the cap angles assigned to the endpoints (X l.692–711). -/
+theorem slotTwoFour_fixed_endpoints_not_isClosed_graph (E : Collar Y)
+    (he : ∀ s : ℝ, 4 * Real.log 1024 < s →
+      let x := k (slotTwoFourPoint (1, 1) s (1 / 4))
+      x ∈ E.chart.source ∧ ‖((E.chart x).2 : ℂ)‖ =
+        slotCapRadius (slotPolar (1, 1) s (1 / 4))) :
+    ¬ IsClosed (OpenGlue.graph E.chart) := by
+  obtain ⟨C, hC, hCmem⟩ := exists_compact_slotTwoFour_seamFour_endpoints H J a b c d i j
+  let s (n : ℕ) := 4 * Real.log 1024 + 1 + (n : ℝ)
+  have hs (n : ℕ) : 4 * Real.log 1024 < s n := by
+    dsimp only [s]
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  let x (n : ℕ) := k (slotTwoFourPoint (1, 1) (s n) (1 / 4))
+  let f (n : ℕ) : Y × Cap := (x n, E.chart (x n))
+  have htop : Tendsto s atTop atTop :=
+    tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop
+  have hr : Tendsto (fun n ↦ ‖((f n).2.2 : ℂ)‖) atTop (𝓝 (1 / 2)) :=
+    (slotCapRadius_tendsto (fun _ ↦ (1, 1)) s (fun _ ↦ 1 / 4) htop).congr
+      (fun n ↦ (he (s n) (hs n)).2.symm)
+  have hm : ∀ᶠ n in atTop, f n ∈ C ×ˢ capTruncation (3 / 4) :=
+    (hr.eventually_lt_const (by norm_num : (1 / 2 : ℝ) < 3 / 4)).mono
+      (fun n hn ↦ ⟨hCmem _ _ (hs n), hn.le⟩)
+  have hcompact := hC.prod (isCompact_capTruncation (r := 3 / 4) (by norm_num))
+  obtain ⟨z, _, hz⟩ := hcompact.exists_mapClusterPt_of_frequently hm.frequently
+  let l := comap f (𝓝 z) ⊓ atTop
+  have : l.NeBot := neBot_inf_comap_iff_map'.mpr hz
+  have ht : Tendsto f l (𝓝 z) := tendsto_comap.mono_left inf_le_left
+  have hcont : Continuous (fun p : Y × Cap ↦ ‖(p.2.2 : ℂ)‖) :=
+    (continuous_subtypeVal.comp (continuous_snd.comp continuous_snd)).norm
+  have hnorm : ‖(z.2.2 : ℂ)‖ = 1 / 2 := tendsto_nhds_unique
+    (hcont.continuousAt.tendsto.comp ht) (hr.mono_left inf_le_right)
+  have hgraph : z ∈ closure (OpenGlue.graph E.chart) :=
+    isClosed_closure.mem_of_tendsto ht
+      (.of_forall fun n ↦ subset_closure ⟨(he (s n) (hs n)).1, rfl⟩)
+  intro hc
+  have hg := hc.closure_eq ▸ hgraph
+  have hz' : z.2 ∈ annulus := E.chart_target ▸ hg.2 ▸ E.chart.map_source hg.1
+  exact (ne_of_gt hz') hnorm
 
 /-- The untruncated seam-4 overlap at any fixed native height is carried by a
 compact subset of the printed exterior, including as its pants parameter

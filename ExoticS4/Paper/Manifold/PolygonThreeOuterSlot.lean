@@ -192,17 +192,66 @@ theorem slotTwoFourPoint_mem_source (u : Torus) {s t : ℝ} (hs : 4 * Real.log 1
     (ht : t ∈ Icc (1 / 4 : ℝ) (3 / 4)) : slotTwoFourPoint u s t ∈ slotTwoFourChart.source :=
   slotTwoFourChart.map_target (slotPolar_mem_target u hs ht)
 
-/-- On the seam-4 end the fixed-radius arc meets the actual attaching collar. -/
-theorem slotTwoFourPoint_seamFour (u : Torus) {s : ℝ} (hs : 4 * Real.log 1024 < s) :
-    slotTwoFourPoint u s (1 / 4) ∈ range seamFourCollar := by
+/-- The native seam-4 parameter of the endpoint of the fixed-radius arc
+and its coordinates before inversion of the outer fiber (X Figure 3). -/
+theorem slotTwoFourPoint_seamFour_coordinates (u : Torus) {s : ℝ}
+    (hs : 4 * Real.log 1024 < s) :
+    ∃ p : Domain, seamFourCollar p = slotTwoFourPoint u s (1 / 4) ∧
+      seamFourCoord p = (outerSlotCoordinates 0).symm (slotPolar u s (1 / 4)) := by
   let p := slotPolar u s (1 / 4)
   let q := (outerSlotCoordinates 0).symm p
   have hq : q ∈ seamFourParam.target := seamFourParam_target.symm ▸ seamFour_endpoint u hs
-  refine ⟨seamFourParam.symm q, ?_⟩
-  change seamFourChart.symm (seamFourParam (seamFourParam.symm q)) = slotTwoFourChart.symm p
-  rw [seamFourParam.right_inv hq]
-  exact (slotTwoFourChart_symm_eq_seamFour p (slotTwoFourChart_target ▸
-    slotPolar_mem_target u hs (by norm_num))).symm
+  have he := seamFourParam.right_inv hq
+  exact ⟨seamFourParam.symm q, (congrArg seamFourChart.symm he).trans
+    (slotTwoFourChart_symm_eq_seamFour p (slotTwoFourChart_target ▸
+      slotPolar_mem_target u hs (by norm_num))).symm,
+    (seamFourParam_apply _).symm.trans he⟩
+
+/-- On the seam-4 end the fixed-radius arc meets the actual attaching collar. -/
+theorem slotTwoFourPoint_seamFour (u : Torus) {s : ℝ} (hs : 4 * Real.log 1024 < s) :
+    slotTwoFourPoint u s (1 / 4) ∈ range seamFourCollar :=
+  Exists.imp (fun _ h ↦ h.1) (slotTwoFourPoint_seamFour_coordinates u hs)
+
+/-- The fixed transverse fraction `1/4` enters seam 4 at negative native
+height, even arbitrarily deep in the slot (X Figure 3). -/
+theorem slotTwoFourPoint_seamFour_height_neg (u : Torus) {s : ℝ}
+    (hs : 4 * Real.log 1024 < s) {p : Domain}
+    (hp : seamFourCoord p = (outerSlotCoordinates 0).symm (slotPolar u s (1 / 4))) :
+    p.2.2 < 0 := by
+  let r := Real.exp (-s / 4)
+  have hr : 0 < r := Real.exp_pos _
+  have hsmall : r < 1 / 1024 := exp_neg_lt_inv hs
+  have hx : ‖(slotPolar u s (1 / 4)).1‖ = r := by
+    rw [slotPolar_norm_fst, mul_one_div]
+  have hy : ‖(slotPolar u s (1 / 4)).2‖ = r ^ 3 := by
+    rw [slotPolar_norm_snd, ← exp_triple, show (1 - 1 / 4 : ℝ) = 3 / 4 by norm_num]
+  have hz : ‖(p.2.1 : ℂ)‖ + 2 = r⁻¹ := by
+    simpa only [seamFourCoord, outerSlotCoordinates_symm_apply, outerSlotMap,
+      norm_outerFiberMap p.2.1.property.1, norm_inv, hx] using
+      congrArg (fun q : ℂ × ℂ ↦ ‖q.1‖) hp
+  have hb : baseSeamRadius p.2.1 p.2.2 = r ^ 3 := by
+    simpa only [seamFourCoord, outerSlotCoordinates_symm_apply, outerSlotMap, sub_neg_eq_add,
+      add_zero, norm_mul, Complex.norm_real, Real.norm_of_nonneg
+        (baseSeamRadius_pos p.2.1.property p.2.2).le, Circle.norm_coe, mul_one, hy] using
+      congrArg (fun q : ℂ × ℂ ↦ ‖q.2‖) hp
+  have hinv : 1024 < r⁻¹ := (lt_inv_comm₀ (by norm_num) hr).mpr (by simpa using hsmall)
+  have hz0 : 0 < ‖(p.2.1 : ℂ)‖ := by linarith
+  have ht := pantsTaper_ge_near_infinity (p.2.1 : ℂ) (by linarith)
+  have hlow : r ^ 2 / 8 ≤ pantsTaper p.2.1 :=
+    le_trans (calc
+      r ^ 2 / 8 = 1 / (8 * (r⁻¹) ^ 2) := by field_simp [hr.ne']
+      _ ≤ 1 / (8 * ‖(p.2.1 : ℂ)‖ ^ 2) :=
+        one_div_le_one_div_of_le (by positivity)
+          (by gcongr; linarith)) ht
+  have hm := mul_le_mul_of_nonneg_left hlow
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 64) (unitSigmoid_pos p.2.2).le)
+  rw [← baseSeamRadius, hb] at hm
+  have hσ : unitSigmoid p.2.2 ≤ 512 * r := by
+    apply le_of_mul_le_mul_right _ (sq_pos_of_pos hr)
+    linear_combination 512 * hm
+  exact unitSigmoid_strictMono.lt_iff_lt.mp (calc
+    unitSigmoid p.2.2 ≤ 512 * r := hσ
+    _ < unitSigmoid 0 := by norm_num [unitSigmoid]; linarith)
 
 /-- On the seam-2 end the same arc meets the other actual attaching collar. -/
 theorem slotTwoFourPoint_seamTwo (u : Torus) {s : ℝ} (hs : 4 * Real.log 1024 < s) :
