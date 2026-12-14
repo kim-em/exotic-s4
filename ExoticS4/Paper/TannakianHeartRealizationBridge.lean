@@ -8,6 +8,7 @@ and `AnnularComparison` (paper X, Section 7, lines 4202–4353, 4673–4929; tar
 `AnnularClosure.lean:39`).
 -/
 
+import ExoticS4.Lib.Annular.BoundedAcyclicGeneration
 import ExoticS4.Lib.Annular.BoundedHeartRealization
 import ExoticS4.Lib.Annular.BoundedRealizationComparison
 import ExoticS4.Lib.Annular.DerivedInductionUnit
@@ -702,6 +703,23 @@ def ofTriangEnvelopeTests
   twistD := twistD
   twistDescend := twistDescend
   twistHomotopy := twistHomotopy
+
+/-- Given a triangulated realization on bounded homotopy complexes and vanishing on
+the three-term complexes of short exact sequences, obtain its flag-duality descent
+package with the supplied rotation-twist comparisons (X, lines 4320–4353 and 4673–4717). -/
+def ofShortExactSequences
+    (G : TauCeti.HomotopyCategory.Bounded H ⥤ C.DerivedRightModules)
+    [G.CommShift ℤ] [G.IsTriangulated]
+    (killTests : ∀ K, HeartRealization.shortExactComplexes H K → IsZero (G.obj K))
+    (twistK : TauCeti.HomotopyCategory.Bounded H ⥤ TauCeti.HomotopyCategory.Bounded H)
+    (twistD : DerivedCategory.Bounded H ⥤ DerivedCategory.Bounded H)
+    (twistDescend : TauCeti.DerivedCategory.Bounded.Qh H ⋙ twistD ≅
+      twistK ⋙ TauCeti.DerivedCategory.Bounded.Qh H)
+    (twistHomotopy : twistK ⋙ G ≅ G ⋙ C.derivedBidegShift 2 (-2)) :
+    FlagDualityDescentPackage C H :=
+  ofTriangEnvelopeTests G (HeartRealization.shortExactComplexes H)
+    (HeartRealization.subcategoryAcyclic_le_triangEnvelope_shortExactComplexes H) killTests
+    twistK twistD twistDescend twistHomotopy
 
 variable (FD : FlagDualityDescentPackage C H)
 
