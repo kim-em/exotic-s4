@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.FourPlatCrossingLocalMeridians
+import ExoticS4.Paper.Manifold.FourPlatCrossingMeridianFamily
 
 /-!
 # Original access paths to the negative strand meridians
@@ -14,11 +14,6 @@ open scoped unitInterval
 noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
-
-private theorem strandSlice_im_zero (h : Height) {w : ℂ} (hw : w ∈ strandSlice h.val) :
-    w.im = 0 := by
-  rw [strandSlice_eq h] at hw
-  rcases hw with he | he | he | he <;> rw [he] <;> simp
 
 /-- The horizontal coordinate of the original inside mark at height `h` (X, lines 947–955). -/
 def insideSliceMark (h : Height) : Slice h :=
@@ -129,7 +124,8 @@ private theorem meridian_one_coords {h : Height} {i : Fin 4} (B : StrandMeridian
   unfold StrandMeridianBall.meridianCoord slicePuncture
   simp
 
-/-- The straight upper-half-plane access to a positive meridian with real endpoint in `(-1, 0)`
+/-- Given a positive meridian with real endpoint in `(-1, 0)`, take its straight
+upper-half-plane whisker from the original inside mark
 (X, lines 947–955 and 1034–1039). -/
 def insideMeridianWhisker {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
     (hre₀ : -1 < (B.meridian 1).val.re)
@@ -143,8 +139,8 @@ def insideMeridianWhisker {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
   have ht' : t.val < 1 := lt_of_le_of_ne t.property.2 (fun he => ht (Subtype.ext he))
   exact mul_pos (sub_pos.mpr ht') (by norm_num)
 
-/-- For a sufficiently small meridian disk about a negative puncture, the straight whisker
-lies in the physical crossing disk and in the closed upper half-plane
+/-- Given a sufficiently small meridian disk about a negative puncture with real endpoint
+in `(-1, 0)`, its straight whisker lies in the physical crossing disk and closed upper half-plane
 (X, lines 947–955 and 1034–1039). -/
 theorem insideMeridianWhisker_isSmallAndInUpperDisk {h : Height} {i : Fin 4}
     (B : StrandMeridianBall h i) (hsmall : B.radius < min (inner h) (outer h - inner h))
@@ -163,7 +159,8 @@ theorem insideMeridianWhisker_isSmallAndInUpperDisk {h : Height} {i : Fin 4}
     rw [insideSegmentCoord_im h q him]
     exact mul_nonneg (sub_nonneg.mpr t.property.2) (by norm_num)
 
-/-- The original access is the straight segment from the inside mark to the meridian
+/-- Given a positive meridian with real endpoint in `(-1, 0)`, the whisker is the straight
+segment from the inside mark to that endpoint
 (X, lines 947–955 and 1034–1039). -/
 theorem insideMeridianWhisker_coord {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
     (hre₀ : -1 < (B.meridian 1).val.re)

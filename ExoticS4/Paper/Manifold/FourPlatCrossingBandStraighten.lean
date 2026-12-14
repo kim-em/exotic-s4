@@ -289,8 +289,8 @@ theorem bandStraighten_crossing_circle (h : Height) (w : ℂ) (hw : ‖w + 1‖ 
   change planeFiber h w = w
   rw [planeFiber_apply,hw,radiusOrder_fixed_one,div_self one_ne_zero,one_smul,add_sub_cancel_right]
 
-/-- The band transport between any two heights preserves the open upward radius of the
-crossing disk (X, lines 947–955 and 1034–1039). -/
+/-- Given a point on the open upward radius of the crossing disk, transport between
+any two heights preserves that radius (X, lines 947–955 and 1034–1039). -/
 theorem bandStraighten_transport_vertical (h k : Height) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     ∃ s ∈ Ioo (0 : ℝ) 1,
       (bandStraighten.symm (k, (bandStraighten (h, r • Complex.I - 1)).2)).2 =

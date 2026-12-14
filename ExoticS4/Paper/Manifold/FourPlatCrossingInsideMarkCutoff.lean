@@ -25,10 +25,25 @@ def insideMarkInOverlap : crossingOverlap := ⟨insideMark.val, insideMark.prope
 private theorem atCutoff (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
   cases b <;> norm_num [cutoffHeight, directed]
 
+/-- The original overlap marking transported to the moving punctured slice
+(X, lines 947–955 and 1034–1039). -/
+def insideTransportedMark (h : Height) : Slice h :=
+  (bandSliceToZero h).symm (overlapProjectionZero insideMarkInOverlap)
+
+/-- The transported marking stays on the open upward radius of the physical crossing disk
+(X, lines 947–955 and 1034–1039). -/
+theorem insideTransportedMark_vertical (h : Height) :
+    ∃ r ∈ Ioo (0 : ℝ) 1, (insideTransportedMark h).val = r • Complex.I - 1 := by
+  change ∃ r ∈ Ioo (0 : ℝ) 1,
+    (bandStraighten.symm (h, (bandStraighten
+      (overlapHeight insideMarkInOverlap, (11 / 12 : ℝ) • Complex.I - 1)).2)).2 =
+      r • Complex.I - 1
+  exact bandStraighten_transport_vertical _ _ (by norm_num : (11 / 12 : ℝ) ∈ Ioo 0 1)
+
 /-- The original inside marking transported by the band chart to the cutoff slice
 (X, lines 947–955 and 1034–1039). -/
 def insideCutoffMarkSlice (b : Bool) : Slice (cutoffHeight b) :=
-  (bandSliceToZero (cutoffHeight b)).symm (overlapProjectionZero insideMarkInOverlap)
+  insideTransportedMark (cutoffHeight b)
 
 /-- The horizontal transported marking is the marking of the actual cutoff inclusion
 (X, lines 947–955 and 1034–1039). -/
@@ -48,12 +63,8 @@ private theorem vertical_re (r : ℝ) : (r • Complex.I - 1).re = -1 := by
 /-- The cutoff image stays on the open upward radius of the physical crossing disk
 (X, lines 947–955 and 1034–1039). -/
 theorem insideCutoffMarkSlice_vertical (b : Bool) :
-    ∃ r ∈ Ioo (0 : ℝ) 1, (insideCutoffMarkSlice b).val = r • Complex.I - 1 := by
-  change ∃ r ∈ Ioo (0 : ℝ) 1,
-    (bandStraighten.symm (cutoffHeight b, (bandStraighten
-      (overlapHeight insideMarkInOverlap, (11 / 12 : ℝ) • Complex.I - 1)).2)).2 =
-      r • Complex.I - 1
-  exact bandStraighten_transport_vertical _ _ (by norm_num : (11 / 12 : ℝ) ∈ Ioo 0 1)
+    ∃ r ∈ Ioo (0 : ℝ) 1, (insideCutoffMarkSlice b).val = r • Complex.I - 1 :=
+  insideTransportedMark_vertical (cutoffHeight b)
 
 private def cutoffRadius (b : Bool) : ℝ := (insideCutoffMarkSlice b).val.im
 
@@ -75,10 +86,7 @@ private theorem comparisonRadius_mem (b : Bool) (t : I) :
 private theorem vertical_not_mem_strandSlice (h : Height) {r : ℝ} (hr : 0 < r) :
     r • Complex.I - 1 ∉ strandSlice h.val := by
   intro hm
-  rw [strandSlice_eq h] at hm
-  rcases hm with he | he | he | he <;>
-    have him := congrArg Complex.im he <;>
-    simp [hr.ne'] at him
+  exact hr.ne' ((vertical_im r).symm.trans (strandSlice_im_zero h hm))
 
 /-- The radial segment from the exact cutoff image of the original inside marking to
 the initial point of the inside meridian paths (X, lines 947–955 and 1034–1039). -/
