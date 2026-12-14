@@ -53,26 +53,6 @@ theorem Matching.IsFlip.moved_same {k : ℕ} {T : Type*} (τ : Fin k → T) {m m
     · rintro rfl; exact hne ((hm w).trans hw)
   rw [hall i hi, hall j hj]
 
-/-- For a chain of a symmetric relation, the entry at an end is related to the entry exposed by
-removing it. -/
-theorem rel_endAt?_dropEnd {α : Type*} {R : α → α → Prop} (hR : ∀ a b, R a b → R b a) {s : Bool}
-    {l : List α} (hc : l.IsChain R) {a b : α} (ha : endAt? s l = some a)
-    (hb : endAt? s (dropEnd s l) = some b) : R a b := by
-  have hc' : (view s l).IsChain R := by
-    cases s
-    · simpa [view] using hc
-    · simp only [view, ite_true]
-      rw [List.isChain_reverse]
-      exact hc.imp fun _ _ hab => hR _ _ hab
-  simp only [endAt?, view_dropEnd] at ha hb
-  generalize view s l = v at *
-  match v, ha, hb with
-  | x :: y :: t, ha, hb =>
-    rw [List.isChain_cons_cons] at hc'
-    simp only [List.head?_cons, Option.some.injEq, List.tail_cons] at ha hb
-    rw [← ha, ← hb]
-    exact hc'.1
-
 namespace Spine
 
 variable {E : Type*} (S : Spine E)
@@ -221,14 +201,10 @@ theorem endMap_endFace_of_ribbon_ne (w : S.Word) (hr : S.Respects w.bar) (P : E 
       have hmi : m i = m' i := by
         by_contra hne
         apply hx
-        have hf : m.IsFlip m' ∨ m'.IsFlip m :=
-          rel_endAt?_dropEnd (R := fun a b : Matching (S.k e') => a.IsFlip b ∨ b.IsFlip a)
-            (fun _ _ h => h.symm) ((w.chain e').imp fun _ _ h => Or.inl h) hm hm'
+        have hf := w.endFace_isFlip (e', s') hm (by rw [hface]; exact hm')
         have ht := (S.respects_iff_track w.bar).1 hr e'
-        refine ribbon_congr (Prod.ext rfl ?_)
-        rcases hf with hf | hf
-        · exact hf.moved_same (S.track e') (ht m hmem) (ht m' hmem') hne hi₀
-        · exact hf.moved_same (S.track e') (ht m' hmem') (ht m hmem) (Ne.symm hne) (Ne.symm hi₀)
+        exact ribbon_congr (Prod.ext rfl
+          (hf.moved_same (S.track e') (ht m hmem) (ht m' hmem') hne hi₀))
       rw [endMap_of_endAt? (x := ⟨(e', s'), i⟩) hm,
         endMap_of_endAt? (b := S.endFace w.bar (e', s')) (x := ⟨(e', s'), i⟩)
           (by rw [hface]; exact hm'), hmi]
