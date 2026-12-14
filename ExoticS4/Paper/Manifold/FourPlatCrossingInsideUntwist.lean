@@ -73,7 +73,8 @@ def untwisted : Path (insideSliceMark h) (W.meridianBall.meridian 1) :=
   (W.whisker.map (slicePlanarAuto h).continuous).cast (insideSliceMark_untwist h).symm
     W.end_untwist.symm
 
-/-- The whisker is fixed outside the untwisting annulus (X, lines 947–955 and 1034–1039). -/
+/-- Given an inside whisker lying at or beyond the outer boundary of the annulus, untwisting
+fixes it (X, lines 947–955 and 1034–1039). -/
 theorem untwisted_outer (hrad : ∀ t, h.val / 2 + 7 / 16 ≤ normSq (W.whisker t).val) :
     W.untwisted = W.whisker := by
   apply Path.ext
@@ -105,8 +106,9 @@ def basedNativeRoundMeridian (b : Bool) (hh : cutoff ≤ directed b h.val)
   let a := l.map (into (roundCover b true)) ▷ Path.Homotopic.Quotient.mk q
   toLoop (a ▷ Path.Homotopic.Quotient.mk (γ.cast γ.source γ.source) ▷ a.symm)
 
-/-- When the native whisker is homotopic to the unrotated whisker, the positive transverse
-basing gives the local meridian word (X, lines 947–955 and 1034–1039). -/
+/-- Given a homotopy rel endpoints in the round half from the untwisted whisker to the
+unrotated whisker, the native based meridian agrees with the local meridian based through the
+positive transverse piece (X, lines 947–955 and 1034–1039). -/
 theorem basedNativeRoundMeridian_eq_of_whisker (b : Bool) (hh : cutoff ≤ directed b h.val)
     (l : Arrow (roundStar b).center (insideRoundMark b h hh))
     (hom : (W.untwisted.map (roundSliceLevel b h hh).continuous).Homotopic
@@ -129,7 +131,8 @@ private theorem radius_subpath_bounds (s t : I) (hst : s ≤ t) (u : I) :
   rw [← he]
   exact ⟨W.radius_strictAnti.antitone hv.2, W.radius_strictAnti.antitone hv.1⟩
 
-/-- Untwisting the inward whisker inserts two negative circuits at the inner-edge crossing
+/-- Given the outer and inner annulus crossings of an inward whisker in that order,
+untwisting inserts two negative circuits at the inner crossing
 (X, lines 947–955 and 1034–1039). -/
 theorem untwisted_inward (s t : I) (hst : s ≤ t)
     (hs : normSq (W.whisker s).val = h.val / 2 + 7 / 16)
@@ -159,7 +162,8 @@ theorem untwisted_inward (s t : I) (hst : s ≤ t)
   rw [Path.subpath_zero_one] at H
   exact H
 
-/-- Strictly decreasing squared radius puts the outer crossing before the inner one
+/-- Given the outer and inner annulus crossings, strictly decreasing squared radius puts
+the outer crossing first
 (X, lines 947–955 and 1034–1039). -/
 theorem outer_time_lt_inner_time {s t : I}
     (hs : normSq (W.whisker s).val = h.val / 2 + 7 / 16)

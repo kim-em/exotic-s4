@@ -52,7 +52,7 @@ private theorem untwistRotation_eq_one (h : Height) (w : Slice h)
   change (turn (sliceTurnParam h.val w.val))⁻¹ = 1
   rw [ht, inv_one]
 
-/-- Angular untwisting fixes every point outside the open annulus (X, lines 947–955). -/
+/-- Given a point outside the open annulus, angular untwisting fixes it (X, lines 947–955). -/
 theorem untwist_fixed (h : Height) (w : Slice h)
     (hw : normSq w.val ≤ h.val / 2 + 3 / 8 ∨ h.val / 2 + 7 / 16 ≤ normSq w.val) :
     slicePlanarAuto h w = w := by
@@ -264,8 +264,8 @@ private theorem untwist_map_fixed (h : Height) {a b : Slice h} (γ : Path a b)
   ext t
   exact congrArg Subtype.val (untwist_fixed h (γ t) (hγ t))
 
-/-- Untwist a path consisting of an inward annular arc with fixed initial and terminal arcs.
-The two inverse inner circuits are inserted at the terminal point of the annular arc
+/-- Given an inward annular arc with initial and terminal arcs outside the open annulus,
+untwisting inserts two inverse inner circuits at the inner endpoint of the annular arc
 (X, lines 947–955 and 1034–1039). -/
 theorem untwist_inward_trans (h : Height) {a p q b : Slice h}
     (α : Path a p) (β : Path p q) (ε : Path q b)

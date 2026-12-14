@@ -24,8 +24,9 @@ private theorem map_cast_path {X Y : Type*} [TopologicalSpace X] [TopologicalSpa
   subst x' y'
   rfl
 
-/-- In the lower round half, the untwisted inward whisker represents the original path class
-because both inserted circuits contract (X, lines 947–955 and 1034–1039). -/
+/-- Given the outer and inner annulus crossings of an inward whisker at a lower cutoff height,
+the untwisted whisker represents the original path class in the lower round half because both
+inserted circuits contract (X, lines 947–955 and 1034–1039). -/
 theorem InsideMeridianWhisker.untwisted_inward_lower_homotopic {h : Height} {i : Fin 4}
     (W : InsideMeridianWhisker h i) (hh : cutoff ≤ directed false h.val) {s t : I}
     (hs : normSq (W.whisker s).val = h.val / 2 + 7 / 16)
@@ -57,9 +58,9 @@ theorem InsideMeridianWhisker.untwisted_inward_lower_homotopic {h : Height} {i :
     Path.subpath_zero_one] at hcomp
   exact ((W.untwisted_inward s t (W.outer_time_lt_inner_time hs ht).le hs ht).map f).trans hcomp
 
-/-- At every lower cutoff height, the small positively oriented physical meridians of the negative
-outer and inner punctures, based by whiskers in the upper half of the crossing disk from the
-common original inside mark, give respectively `g₀` and `g₁⁻¹`
+/-- Given a height at or beyond the lower cutoff, the small positive physical meridians of the
+negative outer and inner punctures give respectively `g₀` and `g₁⁻¹`, using whiskers from the
+common original inside mark in the upper half of the crossing disk
 (X, lines 947–955 and 1034–1039). -/
 theorem exists_insideLowerMeridianWords (h : Height) (hh : cutoff ≤ directed false h.val) :
     ∃ (W₀ : InsideMeridianWhisker h 0) (W₁ : InsideMeridianWhisker h 1),

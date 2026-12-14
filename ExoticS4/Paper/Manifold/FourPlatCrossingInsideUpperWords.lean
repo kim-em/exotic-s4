@@ -63,8 +63,9 @@ namespace InsideMeridianWhisker
 
 variable {h : Height} (hh : cutoff ≤ directed true h.val)
 
-/-- The positive meridian of the outer negative puncture has word `g₀⁻¹` above the crossing,
-with the native inside whisker (X, lines 947–955 and 1034–1039). -/
+/-- Given a small positive meridian of the outer negative puncture at or above the upper
+cutoff and an inside whisker lying at or beyond the outer annulus boundary, the native
+based meridian has word `g₀⁻¹` (X, lines 947–955 and 1034–1039). -/
 theorem basedNativeRoundMeridian_upper_outer_word (W : InsideMeridianWhisker h 0)
     (l : Arrow (roundStar true).center (insideRoundMark true h hh))
     (hsmall : W.meridianBall.radius < min (inner h) (outer h - inner h))
@@ -75,8 +76,9 @@ theorem basedNativeRoundMeridian_upper_outer_word (W : InsideMeridianWhisker h 0
     (by rw [he])]
   exact W.meridianBall.basedRoundMeridian_upper hh _ hsmall
 
-/-- Above the crossing the native inner whisker conjugates the positive meridian `g₀` by two
-negative turns of the word `g₀ * g₁⁻¹` (X, lines 947–955 and 1034–1039). -/
+/-- Given a small positive inner meridian at or above the upper cutoff and both annulus
+crossings of its inside whisker, the native whisker conjugates the positive meridian `g₀`
+by two negative turns of `g₀ * g₁⁻¹` (X, lines 947–955 and 1034–1039). -/
 theorem basedNativeRoundMeridian_upper_inner_word (W : InsideMeridianWhisker h 1)
     (l : Arrow (roundStar true).center (insideRoundMark true h hh))
     (hsmall : W.meridianBall.radius < min (inner h) (outer h - inner h))
@@ -144,8 +146,9 @@ theorem basedNativeRoundMeridian_upper_inner_word (W : InsideMeridianWhisker h 1
 
 end InsideMeridianWhisker
 
-/-- The two small physical upper meridians have the stated words with the same basing from the
-original inside cutoff mark and whiskers in the upper half of the crossing disk
+/-- Given a height at or above the upper cutoff, the two small positive physical meridians
+have the stated words with a common basing from the original inside mark and whiskers in
+the upper half of the crossing disk
 (X, lines 947–955 and 1034–1039). -/
 theorem exists_insideCutoffUpperMeridianWords (h : Height) (hh : cutoff ≤ directed true h.val) :
     ∃ (W₀ : InsideMeridianWhisker h 0) (W₁ : InsideMeridianWhisker h 1),
