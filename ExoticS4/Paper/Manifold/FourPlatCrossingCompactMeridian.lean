@@ -465,7 +465,7 @@ def crossingNormalDisc : C(ℂ, AmbientSphere) :=
     crossingTube_isNeighborhood.isEmbedding.continuous.comp
       (projectNormalDisc_continuous.prodMk continuous_const)⟩
 
-/-- On the unit disc the normal parametrization is precisely the selected
+/-- Given `‖z‖ ≤ 1`, the normal parametrization agrees with the selected
 half-radius tube at longitude one (X, lines 947–961). -/
 theorem crossingNormalDisc_apply {z : ℂ} (hz : ‖z‖ ≤ 1) :
     crossingNormalDisc z = crossingTube (⟨z, mem_closedBall_zero_iff.mpr hz⟩, 1) := by
@@ -499,8 +499,9 @@ normalization to the circle (X, lines 947–961). -/
 def crossingTubePhaseCoordinate : C(ℂ, ℂ) :=
   sphericalPhaseValue.comp crossingNormalDisc
 
-/-- In the plotted chart near the core the pulled-back phase value is the
-literal normal coordinate (X, lines 947–961). -/
+/-- Given `z` and `p` with `crossingNormalDisc z = chart p` and
+`‖p.1 + 1‖ + |p.2| ≤ 2`, the pulled-back phase value equals the literal normal
+coordinate `crossingPlottedNormal p` (X, lines 947–961). -/
 theorem crossingTubePhaseCoordinate_apply_chart {z : ℂ} {p : ℂ × ℝ}
     (h : crossingNormalDisc z = chart p) (hp : ‖p.1 + 1‖ + |p.2| ≤ 2) :
     crossingTubePhaseCoordinate z = crossingPlottedNormal p := by
@@ -511,8 +512,9 @@ private theorem crossingTubePhaseCoordinate_zero : crossingTubePhaseCoordinate 0
   rw [crossingTubePhaseCoordinate_apply_chart crossingNormalDisc_zero (by simp)]
   norm_num [crossingPlottedNormal]
 
-/-- Every local chart expression for the actual normal disc that is continuous at the
-core gives the literal normal coordinate there (X, lines 947–961). -/
+/-- Given a local chart expression `g` continuous at `0` with `g 0 = (0, 0)` that
+represents `crossingNormalDisc` near `0`, `crossingTubePhaseCoordinate` agrees near
+`0` with `crossingPlottedNormal ∘ g` (X, lines 947–961). -/
 theorem crossingTubePhaseCoordinate_eventually_eq {g : ℂ → ℂ × ℝ}
     (hg : ContinuousAt g 0) (hg₀ : g 0 = (0, 0))
     (hchart : ∀ᶠ z in 𝓝 0, crossingNormalDisc z = chart (g z)) :
@@ -567,8 +569,8 @@ private theorem crossingTubeMeridianPhase_one_degree :
   rw [crossingNormalDisc_apply hw]
   rfl
 
-/-- The compact meridian sign is the plotted phase degree on every positive
-normal circle up to the compact boundary in the actual crossing tube
+/-- Given `0 < r ≤ 1`, the compact meridian sign equals the plotted phase degree
+on the positive normal circle of radius `r` in the actual crossing tube
 (X, lines 947–961). -/
 theorem crossingCompactMeridianSign_eq_tubePhase_degree (r : ℝ) (hr : 0 < r) (hr₁ : r ≤ 1) :
     crossingCompactMeridianSign =
@@ -607,8 +609,8 @@ theorem crossingCompactMeridianSign_eq_tubePhase_degree (r : ℝ) (hr : 0 < r) (
   exact crossingTubeMeridianPhase_one_degree.symm.trans
     (degree_map_of_homotopic Circle.expLoop hh).symm
 
-/-- An invertible real derivative of the actual crossing tube phase coordinate
-computes its compact meridian sign by normalized linear winding
+/-- Given an invertible real derivative `L` of `crossingTubePhaseCoordinate` at `0`,
+the compact meridian sign equals the normalized linear winding degree of `L`
 (X, lines 947–961). -/
 theorem crossingCompactMeridianSign_eq_linearPhase_degree
     (L : ℂ ≃L[ℝ] ℂ)
@@ -625,8 +627,10 @@ theorem crossingCompactMeridianSign_eq_linearPhase_degree
   obtain ⟨hn, hd⟩ := h r hr (hlt.trans_le (min_le_left _ _))
   exact (crossingCompactMeridianSign_eq_tubePhase_degree r hr hr₁).trans hd
 
-/-- The normalized derivative can instead be supplied in the literal normal
-coordinate of the local plotted chart (X, lines 947–961). -/
+/-- Given a local chart map `g` continuous at `0` with `g 0 = (0, 0)` representing
+`crossingNormalDisc` near `0` and an invertible real derivative `L` of
+`crossingPlottedNormal ∘ g` at `0`, the compact meridian sign equals the normalized
+linear winding degree of `L` (X, lines 947–961). -/
 theorem crossingCompactMeridianSign_eq_linearPhase_degree_of_chart {g : ℂ → ℂ × ℝ}
     (hg : ContinuousAt g 0) (hg₀ : g 0 = (0, 0))
     (hchart : ∀ᶠ z in 𝓝 0, crossingNormalDisc z = chart (g z))

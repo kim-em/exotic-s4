@@ -56,9 +56,9 @@ private theorem exists_survivingTubeSphereGerm (z : Circle) :
     (show ‖((v.1, s + v.2) : ℂ × ℝ).1‖ ≤ 1 from hnv.le)] at hv
   simpa only [Function.comp_apply, hv', Circle.exp_add] using hv.symm
 
-/-- The selected tube, in the plotted local coordinates at a specified core
-point, is a smooth coordinate map in its actual normal and longitudinal
-parameters (X l.947–961 and 1034–1035). -/
+/-- Given a core longitude `z` of the selected surviving tube in `FourPlat`, in
+plotted local coordinates at `strand z` the tube is a smooth local diffeomorphism
+in its normal and longitudinal parameters (X, lines 947–961 and 1034–1035). -/
 theorem exists_survivingTubePlottedGerm (z : Circle) :
     ∃ G : ℂ × ℝ → ℂ × ℝ,
       IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) 𝓘(ℝ, ℂ × ℝ) ∞ G 0 ∧ G 0 = strand z ∧
@@ -203,8 +203,10 @@ the input horizontal vector minus the derivative of the height profile
 def leftInnerRelativeDifferential (D : ℝ →L[ℝ] ℂ) : (ℂ × ℝ) →L[ℝ] ℂ :=
   ContinuousLinearMap.fst ℝ ℂ ℝ - D.comp (ContinuousLinearMap.snd ℝ ℂ ℝ)
 
-/-- The differential of the physical normal coordinate at an interior height
-(X l.947–950, l.1034–1035). -/
+/-- Given an interior twist height `p.2 ∈ (3/4, 1)`, the differential of
+`leftInnerRelativeCoordinate` at `p` is `leftInnerRelativeDifferential` applied to
+the derivative of `leftInnerStrandProfile` at `p.2`
+(X, lines 947–950 and 1034–1035). -/
 theorem leftInnerRelativeCoordinate_hasFDerivAt {p : ℂ × ℝ}
     (h : p.2 ∈ Ioo (3 / 4 : ℝ) 1) :
     HasFDerivAt leftInnerRelativeCoordinate
@@ -213,8 +215,10 @@ theorem leftInnerRelativeCoordinate_hasFDerivAt {p : ℂ × ℝ}
     ((leftInnerStrandProfile_differentiableAt h).hasFDerivAt.comp p
       (ContinuousLinearMap.snd ℝ ℂ ℝ).hasFDerivAt)
 
-/-- In tube parameters the normal differential kills exactly the longitudinal
-line, provided it kills the positive axial tangent (X l.947–961 and 1034–1035). -/
+/-- Given a real linear automorphism `A` of `ℂ × ℝ` and `D : ℝ →L[ℝ] ℂ` whose
+relative differential kills `A (0, 1)`, the kernel of
+`leftInnerRelativeDifferential D ∘ A` is precisely the longitudinal line
+`v.1 = 0` (X, lines 947–961 and 1034–1035). -/
 theorem leftInnerRelativeDifferential_comp_kernel
     (A : (ℂ × ℝ) ≃L[ℝ] (ℂ × ℝ)) (D : ℝ →L[ℝ] ℂ)
     (ht : leftInnerRelativeDifferential D (A (0, 1)) = 0) (v : ℂ × ℝ) :
@@ -254,9 +258,9 @@ private theorem leftInnerCoreCoordinates (a : unitInterval)
   change strand z = (twistBoxPlane a (boxModelPuncture 1), (twistBoxHeight a : ℝ)) at he
   rwa [twistBoxPlane_apply_puncture] at he
 
-/-- At the left inner puncture the real part of the circle parameter is the negative
-inner radius, and its imaginary part is the inner root of the height equation
-(X, lines 926–930 and 947–950). -/
+/-- Given a twist height `h` and a circle parameter `z` mapping to the left inner
+puncture `(twistPuncture h 1, h)`, the real part of `z` is `-innerRadius h` and its
+imaginary part is `innerParameter h` (X, lines 926–930 and 947–950). -/
 theorem strand_parameter_eq_leftInner (h : TwistHeight) (z : Circle)
     (hz : strand z = (twistPuncture h 1, (h : ℝ))) :
     (z : ℂ).re = -innerRadius h ∧ (z : ℂ).im = innerParameter h := by
@@ -279,10 +283,11 @@ theorem strand_parameter_eq_leftInner (h : TwistHeight) (z : Circle)
   rw [strand_embedding.isEmbedding.injective (hz.trans hw.symm)]
   exact ⟨rfl, rfl⟩
 
-/-- The positive longitudinal axis of the actual surviving tube points toward
-increasing physical height at the left-inner puncture. Its horizontal component
-is the derivative of the left-inner position at that height
-(X l.926–930, l.947–950, l.1034–1035). -/
+/-- Given an interior height `a ∈ (0, 1)`, a longitude `z` at the left inner strand,
+and a plotted coordinate map `G` differentiable at `0` matching the selected
+surviving tube near `(0, z)`, its positive longitudinal derivative points toward
+increasing height with horizontal component given by the derivative of
+`leftInnerStrandProfile` (X, lines 926–930, 947–950, and 1034–1035). -/
 theorem leftInnerSurvivingTube_axialDerivative (a : unitInterval)
     (ha : (a : ℝ) ∈ Ioo (0 : ℝ) 1) (z : Circle)
     (hz : link 0 z = twistInteriorPlacement ⟨(boxModelPuncture 1, (a : ℝ)), ha⟩)
@@ -333,10 +338,11 @@ theorem leftInnerSurvivingTube_axialDerivative (a : unitInterval)
   · change w.2 = w.2 • (1 : ℝ)
     simp
 
-/-- At the selected left-inner core point the derivative of the physical normal
-coordinate, restricted to the actual normal disc, is a real linear isomorphism.
-The ambient coordinate germ records the original tube parameters
-(X l.947–961 and 1034–1035). -/
+/-- Given an interior height `a ∈ (0, 1)` and a longitude `z` at the left inner
+strand of the selected surviving tube, the derivative of
+`leftInnerRelativeCoordinate` restricted to the normal disc is a real linear
+isomorphism, witnessed by a plotted coordinate germ `G` matching the tube
+parameters (X, lines 947–961 and 1034–1035). -/
 theorem exists_survivingMeridianNormalDerivative (a : unitInterval)
     (ha : (a : ℝ) ∈ Ioo (0 : ℝ) 1) (z : Circle)
     (hz : link 0 z = twistInteriorPlacement ⟨(boxModelPuncture 1, (a : ℝ)), ha⟩) :
@@ -427,10 +433,10 @@ private theorem exists_continuous_extension_germ (f : ℂ → ℂ) {U : Set ℂ}
   rw [clipNormalDisc_eq _ _ (mem_ball_zero_iff.mp hz).le]
 
 open scoped unitInterval in
-/-- The measured meridian degree at a selected left-inner core point is the sign
-of the real derivative on its actual normal disc, at every sufficiently small
-positive radius. This compares the determinant to the original moving-plane
-winding (X l.947–961 and 1034–1035). -/
+/-- Given an interior height `a ∈ (0, 1)` and a longitude `z` at the left inner
+strand of the selected surviving tube, the measured meridian degree at every
+sufficiently small positive radius equals the determinant sign of the real
+normal-disc derivative (X, lines 947–961 and 1034–1035). -/
 theorem leftInnerKnotTubeMeridianDegree_eq_sign_det (a : I)
     (ha : (a : ℝ) ∈ Ioo (0 : ℝ) 1) (z : Circle)
     (hz : link 0 z = twistInteriorPlacement ⟨(boxModelPuncture 1, (a : ℝ)), ha⟩) :

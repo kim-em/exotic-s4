@@ -81,9 +81,10 @@ private theorem crossingCore_at_one : link 1 1 = chart (0, 0) := by
   change chart (crossing 1) = chart (0, 0)
   simp [crossing]
 
-/-- The selected tube at longitude one has an invertible full plotted derivative.
-Its domain coordinates are the real and imaginary normal coordinates, followed
-by the positive axial coordinate (X, lines 947–961). -/
+/-- Given the selected oriented crossing tube in `FourPlat`, at longitude one it has
+an invertible full plotted derivative whose domain coordinates are the real and
+imaginary normal coordinates followed by the positive axial coordinate
+(X, lines 947–961). -/
 theorem exists_crossingTube_chartDeriv :
     ∃ (F : ChartCoordinates → ChartCoordinates) (L : ChartCoordinates ≃L[ℝ] ChartCoordinates),
       HasFDerivAt F L.toContinuousLinearMap 0 ∧ F 0 = 0 ∧
@@ -200,9 +201,9 @@ private theorem normalDerivative_injective (L : ChartCoordinates ≃L[ℝ] Chart
   have hz' : (1 / 2 : ℝ) • z = 0 := (congrArg Prod.fst hpre).symm
   exact (smul_eq_zero.mp hz').resolve_left (by norm_num)
 
-/-- The literal plotted normal on the actual selected half-radius tube disc has
-an invertible real derivative. Its determinant gives the measured compact
-crossing meridian sign (X, lines 947–961). -/
+/-- Given the selected oriented crossing tube in `FourPlat`, the literal plotted
+normal on the half-radius tube disc has an invertible real derivative whose
+determinant sign equals `crossingCompactMeridianSign` (X, lines 947–961). -/
 theorem exists_crossingCompactMeridian_normalDerivative :
     ∃ (F : ChartCoordinates → ChartCoordinates) (L : ChartCoordinates ≃L[ℝ] ChartCoordinates)
       (D : ℂ ≃L[ℝ] ℂ),
