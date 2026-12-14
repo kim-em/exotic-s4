@@ -98,9 +98,22 @@ of its incidence with the old positive co-core neighborhoods. This gives
 a closed one-handle decomposition with the old positive side as core.
 A compact quotient presentation and the standard deformation of the outer
 handle thirds can therefore be constructed without extending the old
-positive disk system. This uses the existing `ClosedHandles` construction
-from #2064 verbatim, without importing that branch's obsolete whole-bar
-existence admission.
+positive disk system. `SatellitePositiveHandleAttachment.lean` implements this with fourteen
+public definitions and theorems: the compact attached side, its embedded
+handle, compact old core, core map and homeomorphism, closed one-handle
+decomposition and quotient presentation, homotopy equivalence from the
+complement of the closed middle third to the old positive side, and the
+actual co-core in the attachment. That co-core misses both this complement
+and the old core. The intersection of the attached positive side with the
+old negative co-core neighborhoods is exactly the image of their original
+intersection with the old positive side.
+
+This uses `ClosedHandles.lean` (491 lines) from #2064 verbatim; it is also
+identical to that file in #2149. It is a shared prerequisite, not another
+construction of that library. No module containing the obsolete whole-bar
+existence admission is imported. The new attachment module has 141 lines.
+Candidate own filenames were checked against main and 77 open PR heads
+before creation.
 
 The unresolved step is a smooth boundary of this attached positive side
 in the actual bar atlas. The connecting handle in #2242 is topological;
@@ -108,6 +121,9 @@ in particular its radial end comparison is not proved smooth. The
 homotopy equivalence obtained from its closed handle decomposition does
 not supply a smooth boundary, a smooth ambient co-core neighborhood, a
 complete relative splitting, or the compatible exterior stabilization.
+It also does not yet prove a free basis of the attached positive side;
+its old core need not be contractible, so `ClosedHandles`' theorem for a
+contractible core cannot be applied to claim rank `h+1`.
 There is consequently no adapter to #2149 and no replacement of #2045's
 constructor in this draft. Assuming a full splitting here would restate
 the task as a hypothesis. The source-pants work remains p145's.
