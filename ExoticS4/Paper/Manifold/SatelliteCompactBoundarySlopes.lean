@@ -115,8 +115,8 @@ private theorem lowTorusLongitude_degrees :
     (degree_map_cast lowTorusBase_eq L ⟨Prod.snd, continuous_snd⟩).trans
       (closingLoop_degrees longitudeWinding).2⟩
 
-/-- Given an odd `p`, the low compact-bar meridian is the image of the raw `(1,0)` slope, based by the
-common boundary path in the satellite exterior (X, lines 857–898 and 953–961). -/
+/-- Given an odd `p`, the low compact-bar meridian is the image of the raw `(1,0)` slope,
+based by the common boundary path in the satellite exterior (X, lines 857–898 and 953–961). -/
 theorem compactBarMeridian_eq_boundarySlope :
     compactBarMeridian p hp 0 =
       PathGroup.conjPath (compactBarBoundaryBasePath p hp)
