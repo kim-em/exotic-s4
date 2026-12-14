@@ -3,9 +3,11 @@ module
 
 public import ExoticS4.Lib.Movie.SmoothExteriorRecut
 public import ExoticS4.Lib.Movie.SmoothDiagramFraming
+public import ExoticS4.Lib.Movie.MorseCriticalValues
 public import ExoticS4.Lib.Movie.TraceAssembly
 public import ExoticS4.Lib.Gl2.Tangle.Movie.SplitKunnethCoherence
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
+import Mathlib.Analysis.Calculus.BumpFunction.Basic
 
 /-! # A split birth with stationary framed exterior -/
 
@@ -205,6 +207,239 @@ theorem continuation_endpoints (b : ℝ) (hb : ∀ a : Parameter L, point L p a 
           (z 0 - (b + 3)) ^ 2 + (z 1) ^ 2 = 1 ∧ z 2 = 0) := by
   simp only [continuation_mem_iff L p b hb, core_lower, or_false, core_upper, and_self]
 
+section CriticalValues
+
+open Filter Metric
+open scoped Topology
+
+local notation "Ambient" => SlabSpace E3
+
+private def heightBump : ContDiffBump (0 : ℝ) where
+  rIn := 1 / 4
+  rOut := 1 / 2
+  rIn_pos := by norm_num
+  rIn_lt_rOut := by norm_num
+
+private def spatialBump (b : ℝ) : ContDiffBump (b + 3) where
+  rIn := 1
+  rOut := 3 / 2
+  rIn_pos := by norm_num
+  rIn_lt_rOut := by norm_num
+
+/-- The critical-value contribution is retained near the minimum and
+vanishes near both regular cuts and the stationary exterior (F l.583–598). -/
+@[no_expose] def criticalValueCutoff (b : ℝ) (x : Ambient) : ℝ :=
+  heightBump x.1 * spatialBump b (x.2 0)
+
+/-- The normal equation interpolates smoothly across the cutoff
+(F l.583–598). -/
+theorem criticalValueCutoff_contDiff (b : ℝ) : ContDiff ℝ ∞ (criticalValueCutoff b) :=
+  (heightBump.contDiff.comp contDiff_fst).mul
+    ((spatialBump b).contDiff.comp
+      ((EuclideanSpace.proj 0 : E3 →L[ℝ] ℝ).contDiff.comp contDiff_snd))
+
+/-- In the core neighbourhood the normal chart retains the full
+critical-value function (F l.583–598). -/
+theorem criticalValueCutoff_eq_one {b : ℝ} {x : Ambient}
+    (ht : |x.1| ≤ 1 / 4) (hx : dist (x.2 0) (b + 3) ≤ 1) :
+    criticalValueCutoff b x = 1 := by
+  rw [criticalValueCutoff, heightBump.one_of_mem_closedBall (by
+    simpa [heightBump, Real.dist_eq] using ht),
+    (spatialBump b).one_of_mem_closedBall hx, one_mul]
+
+/-- Both regular height collars and the stationary side lie outside the
+support of the critical-value contribution (F l.583–598). -/
+theorem criticalValueCutoff_eq_zero {b : ℝ} {x : Ambient}
+    (hx : (1 / 2 : ℝ) ≤ |x.1| ∨ x.2 0 ≤ b + 1) :
+    criticalValueCutoff b x = 0 := by
+  rcases hx with ht | hs
+  · simp [criticalValueCutoff, heightBump.zero_of_le_dist (by
+        simpa [heightBump, Real.dist_eq] using ht)]
+  · have hd : (3 / 2 : ℝ) ≤ dist (x.2 0) (b + 3) := by
+      rw [Real.dist_eq, abs_of_neg (by linarith)]
+      linarith
+    simp [criticalValueCutoff, (spatialBump b).zero_of_le_dist hd]
+
+/-- The split quadratic core carries the graph equation with the
+specified critical heights, padded out to the old equations on its end
+collars (F l.583–598). -/
+def coreWithCriticalValues (b : ℝ) (δ : ℝ → ℝ) : SurfaceData Ambient :=
+  ⟨(core b).carrier, fun x =>
+    MorseModel.normalWithCriticalValues .birth (criticalValueCutoff b x) δ (coordinates b x)⟩
+
+/-- The padded equation cuts out exactly the continued cup in its height
+range (F l.583–598). -/
+theorem coreWithCriticalValues_mem_iff (b : ℝ) (δ : ℝ → ℝ) (hδ : δ 0 = 0)
+    {x : Ambient} :
+    x ∈ (coreWithCriticalValues b δ).carrier ↔
+      x.1 < 2 ∧ (coreWithCriticalValues b δ).f x = 0 :=
+  and_congr_right fun _ =>
+    (MorseModel.normalWithCriticalValues_eq_zero_iff .birth _ δ hδ (coordinates b x)).symm
+
+/-- Near the minimum, fixed ordered normal values cut out a translate of
+the quadratic height graph by their actual critical value (F l.583–598). -/
+theorem coreWithCriticalValues_fibre {b : ℝ} (δ : ℝ → ℝ) (hδ : Continuous δ)
+    {x : Ambient} (ht : |x.1| ≤ 1 / 4) (hx : dist (x.2 0) (b + 3) ≤ 1) (n : E2) :
+    (coreWithCriticalValues b δ).f x = n ↔
+      x.1 = (n 0 + δ (n 1)) + MorseModel.height .birth (coordinates b x).2.1 ∧
+      x.2 2 = n 1 := by
+  change MorseModel.normalWithCriticalValues .birth (criticalValueCutoff b x) δ
+    (coordinates b x) = n ↔ _
+  rw [criticalValueCutoff_eq_one ht hx, ←
+    MorseModel.graphDefiningMap_criticalValueCoordinates .birth δ hδ (coordinates b x)]
+  exact MorseModel.graphDefiningMap_criticalValue_eq_iff .birth δ hδ (coordinates b x) n
+
+/-- On each nearby ordered normal fibre the minimum is attained over the
+centre of the projected cup and equals the prescribed critical value
+(F l.583–598). -/
+theorem coreWithCriticalValues_isLeast (b : ℝ) (δ : ℝ → ℝ) (hδ : Continuous δ)
+    (n : E2) (hn : |n 0 + δ (n 1)| ≤ 1 / 4) :
+    IsLeast (Prod.fst '' {x : Ambient | |x.1| ≤ 1 / 4 ∧
+      dist (x.2 0) (b + 3) ≤ 1 ∧ (coreWithCriticalValues b δ).f x = n})
+      (n 0 + δ (n 1)) := by
+  constructor
+  · let x : Ambient :=
+      (n 0 + δ (n 1), EuclideanSpace.single 0 (b + 3) + EuclideanSpace.single 2 (n 1))
+    have hx₀ : x.2 0 = b + 3 := by simp [x, EuclideanSpace.single]
+    have hx : dist (x.2 0) (b + 3) ≤ 1 := by simp [hx₀]
+    refine ⟨x, ⟨hn, hx, (coreWithCriticalValues_fibre δ hδ hn hx n).mpr ?_⟩, rfl⟩
+    simp [coordinates, MorseModel.height, x, EuclideanSpace.single]
+  · rintro _ ⟨x, ⟨ht, hx, hnx⟩, rfl⟩
+    rw [((coreWithCriticalValues_fibre δ hδ ht hx n).mp hnx).1]
+    exact le_add_of_nonneg_right (add_nonneg (sq_nonneg _) (sq_nonneg _))
+
+/-- The original stationary exterior is attached to the new core in its
+original spatial coordinates and at the original height (F l.583–598). -/
+def continuationWithCriticalValues (b : ℝ) (δ : ℝ → ℝ) : SurfaceData Ambient :=
+  (exterior L p b).attach (coreWithCriticalValues b δ)
+
+@[simp] theorem continuationWithCriticalValues_carrier (b : ℝ) (δ : ℝ → ℝ) :
+    (continuationWithCriticalValues L p b δ).carrier = (continuation L p b).carrier := rfl
+
+/-- The full ordered equation of the inserted core is available on the
+original cup half-plane (F l.583–598). -/
+theorem continuationWithCriticalValues_core (b : ℝ) (δ : ℝ → ℝ) :
+    AgreeOn (continuationWithCriticalValues L p b δ) (coreWithCriticalValues b δ)
+      (exterior L p b).innerDomain := by
+  have hmap : (coreWithCriticalValues b δ).map (exterior L p b).placement.toHomeomorph.toEquiv =
+      coreWithCriticalValues b δ :=
+    congrArg₂ SurfaceData.mk (show id '' (core b).carrier = (core b).carrier from image_id _) rfl
+  rw [continuationWithCriticalValues, TraceExterior.attach, hmap]
+  exact pasteSurface_agree_left fun x hx =>
+    (lt_asymm (show b + 1 < x.2 0 from hx.1) (show x.2 0 < b + 1 from hx.2)).elim
+
+/-- Relative comparison of the attached template with the corresponding
+change of defining function on the entire continued band (F l.583–598). -/
+theorem continuationWithCriticalValues_f (b : ℝ) (δ : ℝ → ℝ) (x : Ambient) :
+    (continuationWithCriticalValues L p b δ).f x =
+      (continuation L p b).f x - (criticalValueCutoff b x * δ ((continuation L p b).f x 1)) •
+        EuclideanSpace.single 0 1 := by
+  classical
+  by_cases hx : b + 1 < x.2 0
+  · rw [(continuationWithCriticalValues_core L p b δ x hx).2, (continuation_core L p b x hx).2]
+    simp [coreWithCriticalValues, core, MorseModel.normalWithCriticalValues,
+      MorseModel.normal, coordinates]
+  · rw [criticalValueCutoff_eq_zero (Or.inr (le_of_not_gt hx)), zero_mul, zero_smul, sub_zero]
+    change ((exterior L p b).attach (coreWithCriticalValues b δ)).f x =
+      ((exterior L p b).attach (core b)).f x
+    simp only [TraceExterior.attach, pasteSurface,
+      Set.piecewise_eq_of_notMem _ _ _ (show x ∉ (exterior L p b).innerDomain from hx)]
+
+/-- The attached template recovers both original extended regular bands,
+including their off-sheet normal offsets and the stationary exterior
+(F l.583–598, 698–713). -/
+theorem continuationWithCriticalValues_agrees (b : ℝ) (δ : ℝ → ℝ) :
+    AgreeOn (continuationWithCriticalValues L p b δ) (continuation L p b)
+      {x | (1 / 2 : ℝ) < |x.1| ∨ x.2 0 < b + 1} := by
+  intro x hx
+  have hw := criticalValueCutoff_eq_zero (hx.imp le_of_lt le_of_lt)
+  exact ⟨Iff.rfl, by rw [continuationWithCriticalValues_f, hw, zero_mul, zero_smul, sub_zero]⟩
+
+/-- The round collar in the original split projection, parametrized by
+a unit planar direction and its two ordered normal offsets (F l.583–598). -/
+def roundCollarPoint (b s n z : ℝ) (u : MorseModel.Domain) : Ambient :=
+  let x := MorseModel.roundFrom true s n z u
+  (x.1, WithLp.toLp 2 ![b + 3 + x.2.1.1, x.2.1.2, x.2.2])
+
+/-- The outgoing regular band is the radial transport of the round
+circle. On its normal offsets the full defining equation is the
+unchanged pair `(n,z)` (F l.583–598, 1276–1279). -/
+theorem continuationWithCriticalValues_roundCollar (b : ℝ) (δ : ℝ → ℝ)
+    {s n : ℝ} (z : ℝ) (u : MorseModel.Domain) (hu : u.1 ^ 2 + u.2 ^ 2 = 1)
+    (hs : (1 / 2 : ℝ) < s) (hr : 0 ≤ s - n) (hr' : s - n < 4) :
+    (continuationWithCriticalValues L p b δ).f (roundCollarPoint b s n z u) =
+      WithLp.toLp 2 ![n, z] := by
+  let x := roundCollarPoint b s n z u
+  have ht : (1 / 2 : ℝ) < |x.1| := hs.trans_le (le_abs_self s)
+  have hu₁ : -1 ≤ u.1 := by nlinarith [sq_nonneg u.2]
+  have hsqrt : Real.sqrt (s - n) < 2 := by
+    nlinarith [Real.sq_sqrt hr, Real.sqrt_nonneg (s - n)]
+  have hx : b + 1 < x.2 0 := by
+    change b + 1 < b + 3 + u.1 * Real.sqrt (s - n)
+    linarith [mul_le_mul_of_nonneg_right hu₁ (Real.sqrt_nonneg (s - n))]
+  have hc : coordinates b x = MorseModel.roundFrom true s n z u := by
+    simp [coordinates, x, roundCollarPoint, MorseModel.roundFrom]
+  change (continuationWithCriticalValues L p b δ).f x = _
+  rw [(continuationWithCriticalValues_agrees L p b δ x (Or.inl ht)).2,
+    (continuation_core L p b x hx).2]
+  change MorseModel.normal .birth (coordinates b x) = _
+  rw [hc]
+  exact MorseModel.normal_roundFrom true s n z u hu hr
+
+/-- Any cut in either adjoining regular band has an open padding with the
+original continuation, so the two defining germs can be pasted there
+(F l.596–598, 698–713). -/
+def criticalValueSeam (b : ℝ) (δ : ℝ → ℝ) (m : ℝ) (hm : (1 / 2 : ℝ) < |m|) :
+    PaddedMovieSeam (continuationWithCriticalValues L p b δ) (continuation L p b) m where
+  padding := ⟨{x : Ambient | (1 / 2 : ℝ) < |x.1|},
+    isOpen_lt continuous_const continuous_fst.abs⟩
+  covers := fun x hx => show (1 / 2 : ℝ) < |x.1| from
+    (mem_singleton_iff.mp hx.2).symm ▸ hm
+  agrees := fun x hx => continuationWithCriticalValues_agrees L p b δ x (Or.inl hx)
+
+private theorem joinTrace_eq {S A B : SurfaceData Ambient} {m : ℝ}
+    (hA : A.carrier = S.carrier) (hB : B.carrier = S.carrier)
+    (hleft : EqOn A.f S.f (Prod.fst ⁻¹' Iic m))
+    (hright : EqOn B.f S.f (Prod.fst ⁻¹' Ioi m)) :
+    joinTrace A B m = S := by
+  refine congrArg₂ SurfaceData.mk ?_ (funext fun x => ?_)
+  · rw [hA, hB, ← inter_union_distrib_left, ← preimage_union, Iic_union_Ici, preimage_univ,
+      inter_univ]
+  · exact (le_or_gt x.1 m).elim
+      (fun h => (joinTrace_f_left A B h).trans (hleft h))
+      (fun h => (joinTrace_f_right A B h).trans (hright h))
+
+/-- Glue the two original regular continuations to the modified cup.
+All three pieces use the same physical height. The two open collars
+identify their complete ordered defining maps (F l.582–598, 698–713). -/
+theorem criticalValue_join_regular (b : ℝ) (δ : ℝ → ℝ) {lo hi : ℝ}
+    (hlo : lo < -(1 / 2 : ℝ)) (hhi : (1 / 2 : ℝ) < hi) :
+    joinTrace
+        (joinTrace (continuation L p b) (continuationWithCriticalValues L p b δ) lo)
+        (continuation L p b) hi =
+      continuationWithCriticalValues L p b δ := by
+  have hcarrier := continuationWithCriticalValues_carrier L p b δ
+  have hlo' : (1 / 2 : ℝ) < |lo| := by
+    rw [abs_of_neg (by linarith)]
+    linarith
+  have hhi' : (1 / 2 : ℝ) < |hi| := hhi.trans_le (le_abs_self hi)
+  have hleft : joinTrace (continuation L p b) (continuationWithCriticalValues L p b δ) lo =
+      continuationWithCriticalValues L p b δ :=
+    joinTrace_eq hcarrier.symm rfl
+      (fun x hx => by
+        have ht : x.1 ≤ lo := hx
+        have habs : (1 / 2 : ℝ) < |x.1| := by
+          rw [abs_of_neg (by linarith)]
+          linarith
+        exact ((criticalValueSeam L p b δ lo hlo').agrees x habs).2.symm)
+      (fun _ _ => rfl)
+  rw [hleft]
+  refine joinTrace_eq rfl hcarrier.symm (fun _ _ => rfl) fun x hx => ?_
+  exact ((criticalValueSeam L p b δ hi hhi').agrees x
+    (hhi.trans ((show hi < x.1 from hx).trans_le (le_abs_self x.1)))).2.symm
+
+end CriticalValues
+
 section Film
 
 variable {R k : Type} [CommRing R] {P : Gl2.Pigments R}
@@ -242,6 +477,12 @@ inductive BirthExterior : {C C' : Type} → {B : DiagramBoundary C} →
       (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
       (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b) :
       BirthExterior (framedContext (globalFramedDiagram hK hdisj P k))
+  | splitWithQuadraticCriticalValues
+      {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+      (hK : ∀ v, IsVertexSquare L p v (K v))
+      (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+      (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b) (coefficient : ℝ) :
+      BirthExterior (framedContext (globalFramedDiagram hK hdisj P k))
 
 /-- Local templates for Morse cores with a split exterior (F l.1272–1279). -/
 def templates (P : Gl2.Pigments R) (k : Type) : LocalTemplates P k Empty where
@@ -255,6 +496,8 @@ def BirthExterior.continuedCup {C C' : Type} {B : DiagramBoundary C}
     {B' : DiagramBoundary C'} {H : FramedContext P k B B'} :
     BirthExterior H → SurfaceData (SlabSpace E3)
   | .split (L := L) (p := p) _ _ b _ => continuation L p b
+  | .splitWithQuadraticCriticalValues (L := L) (p := p) _ _ b _ a =>
+      continuationWithCriticalValues L p b (fun z => a * z ^ 2)
 
 /-- In this vocabulary the Morse matrices give every nonidentity local map
 (F l.1272–1279). -/

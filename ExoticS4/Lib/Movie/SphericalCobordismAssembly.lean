@@ -377,6 +377,45 @@ namespace SphericalCobordism
 
 open Gl2.Tangle SmoothSphericalCrossings
 
+section MorseCriticalBands
+
+local notation "Ambient" => SlabSpace (EuclideanSpace ℝ (Fin 3))
+
+/-- A local birth or death chart yields an entire compact disk in the
+actual band, with its original height and ordered normal equations
+(F l.582–598, 1272–1279). -/
+theorem exists_roundCriticalBand (birth : Bool) (S : SurfaceData Ambient) {x : Ambient}
+    (K : MorseHeightChart Prod.fst S.f x 2
+      (if birth then .birth else .death : MorseModel.Kind).index)
+    (hx : S.f x = 0) (hzero : ∀ᶠ z in 𝓝 x, z ∈ S.carrier ↔ S.f z = 0) :
+    let kind := if birth then MorseModel.Kind.birth else MorseModel.Kind.death
+    ∃ (G : MorseModel.FramedGraphPlacement kind S x) (ε : ℝ), 0 < ε ∧
+      MapsTo (MorseModel.FramedGraphPlacement.graphAt kind x.1)
+        {u | u.1 ^ 2 + u.2 ^ 2 ≤ ε} G.chart.target ∧
+      (traceOn G.placed (Icc (x.1 - ε) (x.1 + ε))).carrier =
+        (G.chart.symm ∘ MorseModel.FramedGraphPlacement.graphAt kind x.1) ''
+          {u | u.1 ^ 2 + u.2 ^ 2 ≤ ε} := by
+  obtain ⟨G, _⟩ := MorseModel.exists_framedGraphPlacement _ S K hx hzero
+  obtain ⟨ε, hε, hmap, hcarrier⟩ := G.exists_compactRoundDisk birth
+  exact ⟨G, ε, hε, hmap, hcarrier⟩
+
+/-- A local saddle chart yields the four labelled physical side ports
+inside one placed critical band (F l.582–598, 698–713). -/
+theorem exists_saddleCriticalBand_ports (S : SurfaceData Ambient) {x : Ambient}
+    (K : MorseHeightChart Prod.fst S.f x 2 MorseModel.Kind.saddle.index)
+    (hx : S.f x = 0) (hzero : ∀ᶠ z in 𝓝 x, z ∈ S.carrier ↔ S.f z = 0) :
+    ∃ (G : MorseModel.FramedGraphPlacement .saddle S x) (r : ℝ), 0 < r ∧
+      ∀ s : ℝ, |s| < r ^ 2 → ∀ a ∈ ({-r, r} : Set ℝ),
+        ∀ u ∈ ({(a, s / a), (s / a, a)} : Set MorseModel.Domain),
+          MorseModel.FramedGraphPlacement.graphAt .saddle x.1 u ∈ G.chart.target ∧
+            MorseModel.height .saddle u = s ∧
+            G.chart.symm (MorseModel.FramedGraphPlacement.graphAt .saddle x.1 u) ∈ S.carrier := by
+  obtain ⟨G, _⟩ := MorseModel.exists_framedGraphPlacement .saddle S K hx hzero
+  obtain ⟨r, hr, hports⟩ := G.exists_saddleSidePorts
+  exact ⟨G, r, hr, hports⟩
+
+end MorseCriticalBands
+
 section SplitBirthBand
 
 variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
@@ -396,6 +435,32 @@ def splitBirthBandExterior :
 exterior, cut at its empty and round levels (F l.1272–1279). -/
 def splitBirthBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
   traceOn (splitBirthBandExterior hK hdisj P k).continuedCup (Icc (-1) 1)
+
+/-- The same split cup in the same exterior, with a quadratic critical-value
+contribution on the nearby normal fibres (F l.582–598, 1272–1279). -/
+def splitBirthBandExteriorWithCriticalValues (a : ℝ) :
+    SplitBirth.BirthExterior (SplitBirth.framedContext (globalFramedDiagram hK hdisj P k)) :=
+  .splitWithQuadraticCriticalValues hK hdisj c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1 a
+
+/-- Cut the placed cup with its full critical-value function at the
+original regular levels (F l.582–598, 1272–1279). -/
+def splitBirthBandTraceWithCriticalValues (a : ℝ) :
+    SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
+  traceOn (splitBirthBandExteriorWithCriticalValues hK hdisj P k a).continuedCup (Icc (-1) 1)
+
+/-- The critical piece can be placed between the two original regular
+continuations with equality of the entire closed-band trace
+(F l.582–598, 698–713). -/
+theorem splitBirthBandTraceWithCriticalValues_join_regular (a : ℝ) {lo hi : ℝ}
+    (hlo : lo < -(1 / 2 : ℝ)) (hhi : (1 / 2 : ℝ) < hi) :
+    traceOn (joinTrace
+      (joinTrace (SplitBirth.continuation L p c₀)
+        (SplitBirth.continuationWithCriticalValues L p c₀ (fun z => a * z ^ 2)) lo)
+      (SplitBirth.continuation L p c₀) hi) (Icc (-1) 1) =
+        splitBirthBandTraceWithCriticalValues hK hdisj P k a := by
+  rw [SplitBirth.criticalValue_join_regular L p c₀ _ hlo hhi]
+  rfl
 
 /-- The actual band is the stationary link times the height interval together with
 the graph over the closed unit disk in the disjoint half-plane (F l.1272–1279). -/
@@ -449,6 +514,16 @@ def evalSplitBirthBand :
         (MorseModel.roundDiagram 0 0).diagram).linkComplex.H :=
   FoamCat.Reduced.mapFromShift Diagram.vacuum (-1)
     (SplitBirth.normalizedMap _ (splitBirthBandExterior hK hdisj P k))
+
+/-- The extended geometric certificate supplies the very same signed cup
+and the same normalized target complex (F l.1272–1283). -/
+theorem evalSplitBirthBandWithCriticalValues (a : ℝ) :
+    FoamCat.Reduced.mapFromShift Diagram.vacuum (-1)
+        (SplitBirth.normalizedMap (globalFramedDiagram hK hdisj P k)
+          (splitBirthBandExteriorWithCriticalValues hK hdisj P k a)) =
+      evalSplitBirthBand hK hdisj P k := by
+  unfold evalSplitBirthBand SplitBirth.normalizedMap
+  rw [SplitBirth.film_rawMap, SplitBirth.film_rawMap]
 
 /-- The band adds quantum degree `-1` and preserves homological degree
 (F l.1276–1280). -/
