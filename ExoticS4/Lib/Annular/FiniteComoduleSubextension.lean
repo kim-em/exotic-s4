@@ -21,7 +21,7 @@ universe u v w
 
 variable {k : Type u} [Field k] {C : Type v} [AddCommGroup C] [Module k C] [Coalgebra k C]
 
-/-- In a short exact sequence `0 → U → M → V → 0` of comodules over a field with
+/-- Given a short exact sequence `0 → U → M → V → 0` of comodules over a field with
 finite-dimensional `V`, there is a finite-dimensional subcomodule `M₀` surjecting to `V`.
 Its inverse image `U₀` in `U` is finite-dimensional, and the restricted sequence is short
 exact. The two inclusions and the identity on `V` give a morphism of short complexes to
