@@ -588,13 +588,14 @@ theorem exists_projectedShell_with_transverse_branches {source target : FramedLi
             (z ∈ T.carrier ↔ y ∈ range (point target q)) ∧ T.f z = normalEquation target q y) ∧
           (∀ x ∈ F.core ∩ H ⁻¹' Icc a b,
             (x, x) ∈ closure {z : M × M | z.1 ≠ z.2 ∧ (g z.1).1 = (g z.2).1} ↔ x ∈ B) ∧
+          H ⁻¹' Icc (1 / 2 : ℝ) 1 ⊆ F.core ∧
           B.Finite ∧ ∀ x ∈ B,
             IsLocalDiffeomorphAt I I ∞ (fun y => ((g y).1.2.2, (g y).2)) x ∧
             projectionDepthDerivative g x = 0 ∧
             IsLocalDiffeomorphAt I I ∞ (projectionDepthDerivative g) x := by
   obtain ⟨c₀, c₁, A, C₀, C₁, M, tM, cM, iM, F, Φ₀, K₀, hlo, hmid, hhi, hK₀, hK₀U,
-    hFix₀, hImage, hMorse, hFinite, hDistinct, hLocal, hLeft, hRight, hIsolated⟩ :=
-    S.exists_projectedShell_with_distinct_morse_heights p q
+    hFix₀, hImage, hMorse, hFinite, hDistinct, hLocal, hLeft, hRight, hIsolated, hSat⟩ :=
+    S.exists_projectedShell_with_distinct_morse_heights_saturated p q
   let := tM
   let := cM
   let := iM
@@ -675,7 +676,7 @@ theorem exists_projectedShell_with_transverse_branches {source target : FramedLi
   dsimp only
   change g '' F.core = _ ∧ _
   rw [hSameHeight]
-  refine ⟨?_, hMorse, hFinite, hDistinct, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, hMorse, hFinite, hDistinct, ?_, ?_, ?_, ?_, ?_, hSat, ?_⟩
   · rw [hg, image_comp, hImage]
     change Ψ.final '' (Φ₀.final '' (S.projectedFlagShell A p.point).carrier) =
       Φ.final '' (S.projectedFlagShell A p.point).carrier
