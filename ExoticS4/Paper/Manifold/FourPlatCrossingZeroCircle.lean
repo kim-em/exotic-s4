@@ -17,7 +17,8 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
 
-private def zeroLevel : Height := ⟨0, by norm_num⟩
+/-- The height of the common horizontal plane (X, lines 947–955). -/
+def crossingZeroHeight : Height := ⟨0, by norm_num⟩
 
 private def overlapCircuitFamily : C(Height × Circle, crossingOverlap) where
   toFun q := ⟨⟨(crossingCirclePoint q.2, q.1.val), by
@@ -33,12 +34,12 @@ private def overlapCircuitFamily : C(Height × Circle, crossingOverlap) where
     exact ⟨⟨by linarith [q.1.property.1], q.1.property.2⟩, by norm_num⟩⟩
   continuous_toFun := by
     refine Continuous.subtype_mk (Continuous.subtype_mk ?_ _) _
-    exact ((crossingCircleMap zeroLevel).continuous.subtypeVal.comp continuous_snd).prodMk
+    exact ((crossingCircleMap crossingZeroHeight).continuous.subtypeVal.comp continuous_snd).prodMk
       (continuous_subtypeVal.comp continuous_fst)
 
 /-- The original outside marking, viewed as a point of the overlap
 (X l.947–955 and 1034–1039). -/
-def outsideCrossingMark : crossingOverlap := overlapCircuitFamily (zeroLevel, 1)
+def outsideCrossingMark : crossingOverlap := overlapCircuitFamily (crossingZeroHeight, 1)
 
 @[simp]
 theorem outsideCrossingMark_val : outsideCrossingMark.val = crossingMark false := by
@@ -53,7 +54,7 @@ original overlap, based at `crossingMark false` (X l.947–955 and 1034–1039).
 def outsideOverlapCircuit : Path outsideCrossingMark outsideCrossingMark :=
   Circle.expLoop.map (overlapCircuitFamily.continuous.comp
     (continuous_const.prodMk continuous_id) :
-    Continuous (fun z : Circle ↦ overlapCircuitFamily (zeroLevel, z)))
+    Continuous (fun z : Circle ↦ overlapCircuitFamily (crossingZeroHeight, z)))
 
 /-- The original positive circuit in the common zero plane
 (X l.947–955 and 1034–1039). -/
@@ -63,11 +64,11 @@ def outsideZeroCircuit : Path (overlapProjectionZero outsideCrossingMark)
 
 /-- In the height-zero plane, band straightening fixes every point (X, lines 947–955). -/
 theorem bandStraighten_zero_height (w : ℂ) :
-    (bandStraighten ((⟨0, by norm_num⟩ : Height), w)).2 = w := by
+    (bandStraighten (crossingZeroHeight, w)).2 = w := by
   let s (l r a x : ℝ) := x + (a - a) * max 0 (min ((x - l) / (a - l)) ((r - x) / (r - a)))
-  change ((s (7 / 4) 2 (1 + outer zeroLevel) (s 1 (7 / 4) (1 + inner zeroLevel)
-    (s (1 / 4) 1 (1 - inner zeroLevel) (s (1 / 10) (1 / 4)
-      (1 - outer zeroLevel) ‖w + 1‖)))) / ‖w + 1‖) • (w + 1) - 1 = w
+  change ((s (7 / 4) 2 (1 + outer crossingZeroHeight) (s 1 (7 / 4) (1 + inner crossingZeroHeight)
+    (s (1 / 4) 1 (1 - inner crossingZeroHeight) (s (1 / 10) (1 / 4)
+      (1 - outer crossingZeroHeight) ‖w + 1‖)))) / ‖w + 1‖) • (w + 1) - 1 = w
   simp only [s, sub_self, zero_mul, add_zero]
   by_cases hz : w + 1 = 0
   · simp only [hz, norm_zero, div_zero, zero_smul, zero_sub]
@@ -94,11 +95,11 @@ theorem outsideZeroCircuit_round_apply (b : Bool) (t : I) :
 private def circuitHeight (b : Bool) (t : I) : Height :=
   ⟨t.val * (cutoffHeight b).val,
     by
-      simpa [zeroLevel, smul_eq_mul] using convex_Ioo (-1 / 12 : ℝ) (1 / 12)
-        zeroLevel.property (cutoffHeight b).property
+      simpa [crossingZeroHeight, smul_eq_mul] using convex_Ioo (-1 / 12 : ℝ) (1 / 12)
+        crossingZeroHeight.property (cutoffHeight b).property
         (sub_nonneg.mpr t.property.2) t.property.1 (by ring)⟩
 
-private theorem circuitHeight_zero (b : Bool) : circuitHeight b 0 = zeroLevel :=
+private theorem circuitHeight_zero (b : Bool) : circuitHeight b 0 = crossingZeroHeight :=
   Subtype.ext (zero_mul _)
 
 private theorem circuitHeight_one (b : Bool) : circuitHeight b 1 = cutoffHeight b :=
@@ -221,7 +222,7 @@ theorem outsideZeroCircuit_round_homotopic (b : Bool) :
     rw [← hh, Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.trans_symm,
       Path.Homotopic.Quotient.trans_refl]
   · change zeroToRoundHalf b (overlapProjectionZero
-      (overlapCircuitFamily (zeroLevel, Circle.expLoop s))) = zeroToRoundHalf b
+      (overlapCircuitFamily (crossingZeroHeight, Circle.expLoop s))) = zeroToRoundHalf b
         (overlapProjectionZero (overlapCircuitFamily (circuitHeight b 0, Circle.expLoop s)))
     rw [circuitHeight_zero]
   · change zeroToRoundHalf b (overlapProjectionZero

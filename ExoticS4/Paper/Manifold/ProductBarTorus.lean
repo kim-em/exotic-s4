@@ -8,6 +8,7 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import TauCeti.Topology.Circle.Degree
 
+import ExoticS4.Lib.Algebra.TwoInfiniteCyclicFreeProduct
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.Product
 import TauCeti.AlgebraicTopology.FundamentalGroup.VanKampen.Basic
@@ -240,20 +241,12 @@ private theorem coverEquiv_lift (g :
   DFunLike.congr_fun (TauCeti.vanKampenEquiv_toMonoidHom cover horizontal_pathConnected
     vertical_pathConnected overlap_simplyConnected horizontalBase.property verticalBase.property) g
 
-private def twoCyclicEquiv :
-    (Multiplicative ℤ ∗ Multiplicative ℤ) ≃* FreeGroup (Fin 2) :=
-  MonoidHom.toMulEquiv
-    (Monoid.Coprod.lift (zpowersHom _ (FreeGroup.of 0)) (zpowersHom _ (FreeGroup.of 1)))
-    (FreeGroup.lift (fun i : Fin 2 ↦ if i = 0 then Monoid.Coprod.inl (Multiplicative.ofAdd 1)
-      else Monoid.Coprod.inr (Multiplicative.ofAdd 1)))
-    (Monoid.Coprod.hom_ext (MonoidHom.ext_mint (by simp)) (MonoidHom.ext_mint (by simp)))
-    (FreeGroup.ext_hom _ _ fun i ↦ by fin_cases i <;> simp)
-
 /-- The actual path-order group of the punctured torus is free on the two
 coordinate loops (X l.720–721). -/
 def torusGroupEquiv : PathGroup puncturedTorus torusBase ≃* FreeGroup (Fin 2) :=
   pathGroupEquiv.trans
-    (coverEquiv.symm.trans ((horizontalGroup.coprodCongr verticalGroup).trans twoCyclicEquiv))
+    (coverEquiv.symm.trans
+      ((horizontalGroup.coprodCongr verticalGroup).trans twoInfiniteCyclicFreeProductEquiv))
 
 @[simp] theorem torusGroupEquiv_horizontal :
     torusGroupEquiv (pathClass horizontalLoop) = FreeGroup.of 0 := by
@@ -268,7 +261,7 @@ def torusGroupEquiv : PathGroup puncturedTorus torusBase ≃* FreeGroup (Fin 2) 
     exact congrArg (FundamentalGroup.fromPath ∘ Path.Homotopic.Quotient.mk)
       (Path.map_symm _ _).symm
   rw [← hg, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-  change twoCyclicEquiv (Monoid.Coprod.inl (horizontalGroup g)) = _
+  change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inl (horizontalGroup g)) = _
   have hd : horizontalGroup g = Multiplicative.ofAdd 1 := cylinderHomeoGroup_expLoop horizontalHomeo
   rw [hd]
   rfl
@@ -286,7 +279,7 @@ def torusGroupEquiv : PathGroup puncturedTorus torusBase ≃* FreeGroup (Fin 2) 
     exact congrArg (FundamentalGroup.fromPath ∘ Path.Homotopic.Quotient.mk)
       (Path.map_symm _ _).symm
   rw [← hg, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-  change twoCyclicEquiv (Monoid.Coprod.inr (verticalGroup g)) = _
+  change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inr (verticalGroup g)) = _
   have hd : verticalGroup g = Multiplicative.ofAdd 1 := cylinderHomeoGroup_expLoop verticalHomeo
   rw [hd]
   rfl
