@@ -100,18 +100,25 @@ private theorem abs_plateau_coefficient {σ : ℝ} (hσ : |σ| = 1) :
   rw [abs_mul, hσ, one_mul, abs_of_pos (div_pos ha (by positivity)), div_le_iff₀ (by positivity)]
   linarith [A.shearAmplitude_le]
 
-private theorem cos_at_plateau_start : 1 / 4 < Real.cos (2 * π * (3 / 16)) := by
+/-- The cosine at the start of the constant part of the time cutoff
+exceeds the bound for contacts with the exterior (MWW (3.1)). -/
+theorem cos_at_plateau_start : 3 / 8 < Real.cos (2 * π * (3 / 16)) := by
   rw [show 2 * π * (3 / 16) = π / 2 - π / 8 by ring, Real.cos_pi_div_two_sub,
     Real.sin_pi_div_eight]
-  have h : √(2 : ℝ) ≤ 3 / 2 := Real.sqrt_le_iff.mpr (by norm_num)
-  have := Real.lt_sqrt_of_sq_lt (show (1 / 2 : ℝ) ^ 2 < 2 - √2 by linarith)
+  have := Real.lt_sqrt_of_sq_lt (show (3 / 4 : ℝ) ^ 2 < 2 - √2 by
+    have hstrict : √(2 : ℝ) < 23 / 16 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    linarith)
   linarith
 
-private theorem cos_at_plateau_end : Real.cos (2 * π * (5 / 16)) < -1 / 4 := by
+/-- The cosine at the end of the constant part of the time cutoff
+is the negative of its value at the start (MWW (3.1)). -/
+theorem cos_at_plateau_end : Real.cos (2 * π * (5 / 16)) < -3 / 8 := by
   rw [show 2 * π * (5 / 16) = π - 2 * π * (3 / 16) by ring, Real.cos_pi_sub]
   linarith [cos_at_plateau_start]
 
-private theorem strictAntiOn_cos_height : StrictAntiOn (fun t : ℝ => Real.cos (2 * π * t))
+/-- The cosine of the meridian angle decreases strictly through the
+front transfer (MWW (3.1)). -/
+theorem strictAntiOn_cos_height : StrictAntiOn (fun t : ℝ => Real.cos (2 * π * t))
     (Icc 0 (1 / 2)) := by
   intro s hs t ht hst
   have hp : 0 < 2 * π := by positivity
