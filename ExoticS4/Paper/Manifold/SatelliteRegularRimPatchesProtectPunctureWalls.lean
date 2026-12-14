@@ -5,10 +5,12 @@ import ExoticS4.Paper.Manifold.SatelliteThreeCollarTargets
 /-!
 # Regular rim patches away from the closed puncture walls
 
-In the unrounded pants product, the outer rim has radius two and both
-closed puncture cylinders lie strictly inside that radius. Compactness
-then leaves a uniform signed-depth margin for all four regular patches
-(X, lines 652–656 and 864–883).
+Paper X describes the three marking annuli and the attaching pairs of pants
+(§2.2, lines 648–656), and the pants product and its outer cuff gluing
+(§2.4, lines 857–874). In the formalization's unrounded pants coordinates,
+the outer rim has radius two and both closed puncture cylinders lie strictly
+inside that radius. Compactness gives a common signed-depth bound for the
+four regular outer rim patches.
 -/
 
 open TauCeti Set Topology Manifold
@@ -23,26 +25,29 @@ open SeparatingSlit StandardMarking
 
 variable (p : ℕ) (hp : Odd p)
 
-/-- The compact bar charts that determine the intrinsic boundary. -/
+/-- The compact bar atlas used for the intrinsic boundary (X, lines 857–867). -/
 local instance protectedRimWallBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
+/-- The smooth bar structure for the pants product (X, lines 857–867). -/
 local instance protectedRimWallBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
 private abbrev IntrinsicBoundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- The whole native puncture wall in the intrinsic boundary, with both end circles
-and the middle meridian retained. -/
+/-- The closed native puncture cylinder in the intrinsic boundary, including
+both end circles and the mid-height representative of the strand meridian
+(X, lines 857–869). -/
 def closedPunctureWall (n : ℤ) (b : Bool) (x : Circle × I) : IntrinsicBoundary p hp :=
   (physicalBoundary p hp).symm (placementHomeomorph p hp n
-    (closedPunctureWallCoordinates b x.1 x.2))
+    (CornerRounding.closedPunctureWallCoordinates b x.1 x.2))
 
-/-- The closed wall, including the endpoints, is the original inner circle times height. -/
+/-- In the bar, the closed wall is the product of the inner circle with the
+whole height interval (X, lines 857–867). -/
 theorem closedPunctureWall_val (n : ℤ) (b : Bool) (x : Circle × I) :
     (closedPunctureWall p hp n b x).val =
       fromPants p hp ((halfAnnulus b (x.1, 0)).val, x.2) := by
-  let a := closedPunctureWallCoordinates b x.1 x.2
+  let a := CornerRounding.closedPunctureWallCoordinates b x.1 x.2
   have hnorm : ‖a.val.1.val - center b‖ = 1 / 4 := by
     change ‖(halfAnnulus b (x.1, 0)).val.val - center b‖ = 1 / 4
     rw [halfAnnulus_inner, add_sub_cancel_left]
@@ -61,7 +66,8 @@ theorem closedPunctureWall_val (n : ℤ) (b : Bool) (x : Circle × I) :
     boundarySurface_retained]
   rfl
 
-/-- Continuity uses the retained product formula on the whole closed wall. -/
+/-- The parametrization of the closed puncture cylinder is continuous on
+the whole product (X, lines 857–867). -/
 theorem closedPunctureWall_continuous (n : ℤ) (b : Bool) :
     Continuous (closedPunctureWall p hp n b) := by
   apply IsInducing.subtypeVal.continuous_iff.mpr
@@ -71,12 +77,14 @@ theorem closedPunctureWall_continuous (n : ℤ) (b : Bool) :
         (continuous_fst.prodMk continuous_const))).prodMk continuous_snd :
         Continuous (fun x : Circle × I ↦ ((halfAnnulus b (x.1, 0)).val, x.2)))
 
-/-- The closed wall images are compact in the intrinsic boundary. -/
+/-- Each closed puncture cylinder has compact image in the intrinsic boundary
+(X, lines 857–867). -/
 theorem isCompact_range_closedPunctureWall (n : ℤ) (b : Bool) :
     IsCompact (range (closedPunctureWall p hp n b)) :=
   isCompact_range (closedPunctureWall_continuous p hp n b)
 
-/-- A zero-depth outer rim misses the entirety of either closed puncture wall. -/
+/-- The outer cuff at either end of the pants product is disjoint from both
+closed puncture cylinders (X, lines 857–866). -/
 theorem disjoint_fullOuterSeamRim_closedPunctureWall (n : ℤ) (e b : Bool) :
     Disjoint (range (fullOuterSeamRim p hp e)) (range (closedPunctureWall p hp n b)) := by
   refine disjoint_left.mpr ?_
@@ -93,11 +101,13 @@ theorem disjoint_fullOuterSeamRim_closedPunctureWall (n : ℤ) (e b : Bool) :
   rw [hpoint, norm_mul, Circle.norm_coe] at hnorm
   norm_num at hnorm
 
-/-- Each inner seam is part of the corresponding closed wall. -/
+/-- Each native inner seam lies on the corresponding closed puncture cylinder
+at the height of that end (X, lines 857–866). -/
 theorem innerEdgeStrip_zero_mem_closedPunctureWall (n : ℤ) (b e : Bool) (w : Circle) :
     innerEdgeStrip p hp b e (w, ⟨0, by constructor <;> norm_num⟩) ∈
       range (closedPunctureWall p hp n b) :=
-  ⟨(w, endpointHeight e), (innerEdgeStrip_zero_eq_closedPunctureWall p hp n b e w).symm⟩
+  ⟨(w, endpointHeight e),
+    (BarAtlas.innerEdgeStrip_zero_eq_closedPunctureWall p hp n b e w).symm⟩
 
 private theorem eq_closedPunctureWall_of_strandMeridian (n : ℤ) (b : Bool)
     {z : IntrinsicBoundary p hp} {w : Circle}
@@ -108,9 +118,12 @@ private theorem eq_closedPunctureWall_of_strandMeridian (n : ℤ) (b : Bool)
   rw [closedPunctureWall_val, ← strandMeridian_apply p hp n b w]
   exact h
 
-/-- The same four regular native patches and compact supports can be chosen with
-closures disjoint from both complete puncture walls and all three literal cuffs.
-This holds for every winding and rounding time. -/
+/-- Given an odd satellite parameter, a winding, a rounding time and a positive
+phase margin, one signed-depth bound gives four compact supports inside open
+outer rim patches. The patch closures are pairwise disjoint, lie in their
+respective native seam images, and avoid both closed puncture cylinders and
+the three marked cuffs under the physical boundary comparison
+(X, lines 648–656 and 857–874). -/
 theorem exists_disjoint_regularOuterRimPatches_protect_walls (n : ℤ) (s : I)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℝ, 0 < r ∧ 2 * r < 1 / 8 ∧
