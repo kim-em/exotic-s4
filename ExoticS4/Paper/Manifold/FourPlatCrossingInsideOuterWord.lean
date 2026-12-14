@@ -1,13 +1,13 @@
-import ExoticS4.Paper.Manifold.FourPlatCrossingInsideHeightTransport
+import ExoticS4.Paper.Manifold.FourPlatCrossingInsideMarkNativeWords
 import ExoticS4.Paper.Manifold.FourPlatCrossingInsideOverlapBasis
 import ExoticS4.Paper.Manifold.FourPlatCrossingExteriorWhiskers
 
 /-!
-# The outer strand meridian at the inside crossing marking
+# The inside strand meridians in the marked crossing cover
 
-The radial cutoff path and the access to the negative outer strand lie in the
-positive transverse piece after untwisting. This gives the two vertex words for
-the same meridian based at the original inside marking.
+The normal semicircles and the cutoff basing agree in the native halves.
+This identifies the two vertex words for each positive meridian of the
+negative strand with the same based loop in the marked crossing cover.
 See X, lines 947–955 and 1034–1039.
 -/
 
@@ -18,148 +18,6 @@ open scoped OAI.AlgebraicTopology.VanKampen unitInterval
 noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
-
-private abbrev cutoffToRound (b : Bool) : C(Slice (cutoffHeight b), roundHalf b) :=
-  (heightHalfRound b).toContinuousMap.comp
-    (nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_le b))
-
-private theorem cutoffToRound_fixed (b : Bool) (z : Slice (cutoffHeight b))
-    (hz : (cutoffHeight b).val / 2 + 7 / 16 ≤ normSq z.val) :
-    cutoffToRound b z = roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b) z := by
-  change heightHalfRound b (nativeSliceInclusion b _ _ z) = _
-  rw [heightHalfRound_nativeSliceInclusion]
-  congr 1
-  apply Subtype.ext
-  exact (slicePlanarHomeo_apply _ _).trans
-    (congrArg Prod.fst (planarize_slice_fixed z.val _ (Or.inr hz)))
-
-private theorem cutoffToRound_meridianBase (b : Bool) {i : Fin 4}
-    (B : StrandMeridianBall (cutoffHeight b) i) :
-    cutoffToRound b (B.meridian 1) = (B.roundMeridianBase b (cutoffHeight_le b)).val :=
-  (congrArg (cutoffToRound b) B.meridianLoop.source.symm).trans
-    (B.nativeMeridian_round b (cutoffHeight_le b) 0)
-
-private theorem outerWhisker_round_mem (b : Bool) (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val)
-    (t : I) : cutoffToRound b (W.whisker t) ∈ roundCover b true := by
-  by_cases ht : t = 1
-  · rw [ht, W.whisker.target]
-    rw [cutoffToRound_meridianBase]
-    exact (W.meridianBall.roundMeridianBase b (cutoffHeight_le b)).property
-  rw [cutoffToRound_fixed b _ (hW t).le]
-  change 0 < (W.whisker t).val.im +
-    roundGap (realRoundPoint (cutoffHeight b) (W.whisker t).val.re)
-  exact add_pos_of_pos_of_nonneg (W.im_pos t ht) (abs_nonneg _)
-
-private def outerRoundWhisker (b : Bool) (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val) :
-    Path (insideSliceRoundMark b) (W.meridianBall.roundMeridianBase b (cutoffHeight_le b)) :=
-  (restrictPath (W.whisker.map (cutoffToRound b).continuous) (roundCover b true)
-    (outerWhisker_round_mem b W hW)).cast
-      (Subtype.ext (cutoffToRound_fixed b _ (outer_annulus_lt_insideSliceMark _).le).symm)
-      (Subtype.ext (cutoffToRound_meridianBase b W.meridianBall).symm)
-
-private def insideCutoffRoundLoop (b : Bool) {i : Fin 4}
-    (W : InsideMeridianWhisker (cutoffHeight b) i) :
-    Path (insideCutoffRoundMark b).val (insideCutoffRoundMark b).val :=
-  ((MeridianFamily.basedPath ((insideCutoffPath b).trans W.whisker)
-    W.meridianBall.meridianLoop).map (cutoffToRound b).continuous).cast
-      (congrArg (heightHalfRound b) (insideCutoffMarkSlice_native b).symm)
-      (congrArg (heightHalfRound b) (insideCutoffMarkSlice_native b).symm)
-
-private theorem outerRoundWhisker_apply (b : Bool)
-    (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val) (t : I) :
-    (outerRoundWhisker b W hW t).val = cutoffToRound b (W.whisker t) :=
-  rfl
-
-private theorem radialOuterRoundWhisker_apply (b : Bool)
-    (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val) (t : I) :
-    (((insideCutoffRoundPath b).trans (outerRoundWhisker b W hW)) t).val =
-      cutoffToRound b (((insideCutoffPath b).trans W.whisker) t) := by
-  simp only [Path.trans_apply, apply_dite (f := Subtype.val),
-    apply_dite (f := ⇑(cutoffToRound b)), outerRoundWhisker_apply]
-  rfl
-
-private theorem basedPath_map_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {x y : X} {x' y' : Y} (f : X → Y) (a : Path x y) (c : Path y y)
-    (q : Path x' y') (m : Path y' y') (ha : ∀ s, f (a s) = q s) (hc : ∀ s, f (c s) = m s)
-    (t : I) : f (MeridianFamily.basedPath a c t) = MeridianFamily.basedPath q m t := by
-  simp only [MeridianFamily.basedPath, Path.trans_apply, Path.symm_apply, Function.comp_apply]
-  split_ifs <;> first | apply ha | apply hc
-
-private theorem insideCutoffRoundLoop_outer (b : Bool)
-    (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val) :
-    let q := ((insideCutoffRoundPath b).trans (outerRoundWhisker b W hW)).map
-      (into (roundCover b true)).continuous
-    let m := W.meridianBall.roundMeridian b (cutoffHeight_le b)
-    insideCutoffRoundLoop b W = MeridianFamily.basedPath q (m.cast m.source m.source) := by
-  apply Path.ext
-  funext t
-  let q := ((insideCutoffRoundPath b).trans (outerRoundWhisker b W hW)).map
-    (into (roundCover b true)).continuous
-  let m := W.meridianBall.roundMeridian b (cutoffHeight_le b)
-  exact basedPath_map_apply (cutoffToRound b) ((insideCutoffPath b).trans W.whisker)
-    W.meridianBall.meridianLoop q (m.cast m.source m.source)
-    (fun s ↦ (radialOuterRoundWhisker_apply b W hW s).symm)
-    (W.meridianBall.nativeMeridian_round b (cutoffHeight_le b)) t
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem insideCutoffRoundLoop_eq (b : Bool) (W : InsideMeridianWhisker (cutoffHeight b) 0)
-    (hW : ∀ t, (cutoffHeight b).val / 2 + 7 / 16 < normSq (W.whisker t).val)
-    (l : Arrow (roundStar b).center (insideCutoffRoundMark b)) :
-    toLoop (l.map (into (roundCover b true)) ▷
-      Path.Homotopic.Quotient.mk (insideCutoffRoundLoop b W) ▷
-      (l.map (into (roundCover b true))).symm) =
-        W.meridianBall.basedRoundMeridian b (cutoffHeight_le b)
-          (l ▷ Path.Homotopic.Quotient.mk ((insideCutoffRoundPath b).trans
-            (outerRoundWhisker b W hW))) := by
-  apply toPathClass_injective
-  rw [StrandMeridianBall.basedRoundMeridian]
-  dsimp only
-  simp only [toPathClass_toLoop, insideCutoffRoundLoop_outer b W hW]
-  simp only [MeridianFamily.basedPath,
-    Path.map_trans, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm, map_trans,
-    ← Path.Homotopic.Quotient.mk_map, rev_trans, Path.Homotopic.Quotient.trans_assoc]
-
-private theorem insideTransportedMark_zero :
-    insideTransportedMark crossingZeroHeight = insideSliceMark crossingZeroHeight := by
-  apply (bandSliceToZero crossingZeroHeight).injective
-  change (bandSliceToZero crossingZeroHeight)
-    ((bandSliceToZero crossingZeroHeight).symm (overlapProjectionZero insideMarkInOverlap)) = _
-  rw [Homeomorph.apply_symm_apply]
-  rfl
-
-private theorem zeroMeridian_projection {i : Fin 4}
-    (W : InsideMeridianWhisker crossingZeroHeight i) (hi : i.val < 2)
-    (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1) (b : Bool)
-    (V : InsideMeridianWhisker (cutoffHeight b) i) :
-    (toPathClass (MulOpposite.op (W.overlapMeridianClass hi hW))).map
-        (overlapProjectionZero.comp insideComponentIntoOverlap) =
-      Path.Homotopic.Quotient.mk (insideMeridianZeroLoop b V) := by
-  have h := congrArg FundamentalGroup.toPath (W.overlapMeridianClass_projection hi hW)
-  change _ = Path.Homotopic.Quotient.mk _ at h
-  refine h.trans ?_
-  let a := W.whisker.cast insideTransportedMark_zero rfl
-  have hv := insidePhysicalMeridianZeroLoop_homotopic_cutoff W.meridianBall a W.im_pos b V
-  refine Eq.trans ?_ (Path.Homotopic.Quotient.eq.mpr hv)
-  let e := insideDiskIntoZeroPlane_mark.symm
-  let q := MeridianFamily.basedPath W.whisker W.meridianBall.meridianLoop
-  have hq : Path.Homotopic.Quotient.mk
-      (((W.whisker.trans W.meridianBall.meridianLoop).trans W.whisker.symm).cast e e) =
-      Path.Homotopic.Quotient.mk (q.cast e e) := by
-    exact congrArg (fun p : Arrow (insideSliceMark crossingZeroHeight)
-      (insideSliceMark crossingZeroHeight) ↦ p.cast e e)
-      (Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk W.whisker)
-        (Path.Homotopic.Quotient.mk W.meridianBall.meridianLoop)
-        (Path.Homotopic.Quotient.mk W.whisker.symm))
-  refine hq.trans (congrArg Path.Homotopic.Quotient.mk ?_)
-  apply Path.ext
-  funext t
-  apply Subtype.ext
-  exact (bandStraighten_zero_height (q t).val).symm
 
 private def sideToRound (b : Bool) : C(coverSide b, roundHalf b) :=
   (heightHalfRound b).toContinuousMap.comp (heightHalfEquiv b).invFun
@@ -200,68 +58,12 @@ private theorem insideZeroToRoundMark (b : Bool) :
       (insideCutoffRoundMark b).val :=
   (ContinuousMap.congr_fun (cutoffOverlap_eq_zero b) insideMarkInOverlap).symm
 
-private theorem zeroToRound_meridian (b : Bool) {i : Fin 4}
-    (V : InsideMeridianWhisker (cutoffHeight b) i) :
-    (insideMeridianZeroLoop b V).map (zeroToRoundHalf b).continuous =
-      (insideCutoffRoundLoop b V).cast (insideZeroToRoundMark b) (insideZeroToRoundMark b) := by
-  apply Path.ext
-  funext t
-  let z := MeridianFamily.basedPath ((insideCutoffPath b).trans V.whisker)
-    V.meridianBall.meridianLoop t
-  change zeroToRoundHalf b (bandSliceToZero (cutoffHeight b) z) = cutoffToRound b z
-  change roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
-    (slicePlanarAuto (cutoffHeight b) ((bandSliceToZero (cutoffHeight b)).symm
-      (bandSliceToZero (cutoffHeight b) z))) = _
-  rw [Homeomorph.symm_apply_apply]
-  exact (heightHalfRound_nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_le b) z).symm
-
 private abbrev insideIntoSide (b : Bool) : C(Side (ball (-1 : ℂ) 1), coverSide b) :=
   (overlapIntoSide b).comp insideComponentIntoOverlap
 
 private theorem insideSideToRoundMark (b : Bool) :
     sideToRound b (insideIntoSide b insideMark) = (insideCutoffRoundMark b).val :=
   (sideToRound_zero b insideMarkInOverlap rfl).trans (insideZeroToRoundMark b)
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem sideToRound_meridian (b : Bool) {i : Fin 4}
-    (W : InsideMeridianWhisker crossingZeroHeight i) (hi : i.val < 2)
-    (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1)
-    (V : InsideMeridianWhisker (cutoffHeight b) i) :
-    (toPathClass (MulOpposite.op (W.overlapMeridianClass hi hW))).map
-      ((sideToRound b).comp (insideIntoSide b)) =
-      Path.Homotopic.Quotient.mk ((insideCutoffRoundLoop b V).cast
-        (insideSideToRoundMark b) (insideSideToRoundMark b)) := by
-  let f := (sideToRound b).comp (insideIntoSide b)
-  let g := (zeroToRoundHalf b).comp (overlapProjectionZero.comp insideComponentIntoOverlap)
-  let p := (W.diskMeridianLoop hi hW).map (insideDiskIntoOverlap crossingZeroHeight).continuous
-  have he : f.comp (insideDiskIntoOverlap crossingZeroHeight) =
-      g.comp (insideDiskIntoOverlap crossingZeroHeight) := by
-    apply ContinuousMap.ext
-    intro x
-    exact sideToRound_zero b (insideComponentIntoOverlap (insideDiskIntoOverlap _ x)) rfl
-  have hp : (p.map f.continuous).cast (insideSideToRoundMark b).symm
-      (insideSideToRoundMark b).symm = (p.map g.continuous).cast
-        (insideZeroToRoundMark b).symm (insideZeroToRoundMark b).symm := by
-    apply Path.ext
-    funext t
-    exact ContinuousMap.congr_fun he (W.diskMeridianLoop hi hW t)
-  have hg : (toPathClass (MulOpposite.op (W.overlapMeridianClass hi hW))).map g =
-      Path.Homotopic.Quotient.mk ((insideCutoffRoundLoop b V).cast
-        (insideZeroToRoundMark b) (insideZeroToRoundMark b)) := by
-    dsimp only [g]
-    rw [Path.Homotopic.Quotient.map_comp, zeroMeridian_projection W hi hW,
-      ← Path.Homotopic.Quotient.mk_map, zeroToRound_meridian]
-  have hcast := congrArg Path.Homotopic.Quotient.mk hp
-  change ((toPathClass (MulOpposite.op (W.overlapMeridianClass hi hW))).map f).cast
-      (insideSideToRoundMark b).symm (insideSideToRoundMark b).symm =
-    ((toPathClass (MulOpposite.op (W.overlapMeridianClass hi hW))).map g).cast
-      (insideZeroToRoundMark b).symm (insideZeroToRoundMark b).symm at hcast
-  rw [hg, ← Path.Homotopic.Quotient.mk_cast] at hcast
-  have H := congrArg (fun q : Arrow (insideCutoffRoundMark b).val
-    (insideCutoffRoundMark b).val ↦
-      q.cast (insideSideToRoundMark b) (insideSideToRoundMark b)) hcast
-  rw [Path.Homotopic.Quotient.cast_cast, Path.Homotopic.Quotient.cast_rfl_rfl] at H
-  exact H.trans (congrArg Path.Homotopic.Quotient.mk (Path.ext rfl))
 
 private theorem transport_vertical_pos (h k : Height) {r : ℝ} (hr : 0 < r) :
     ∃ s : ℝ, 0 < s ∧
@@ -437,64 +239,89 @@ private theorem sideToRound_map_injective (b : Bool) (x : coverSide b) :
     (congrArg FundamentalGroup.fromPath h)
   exact congrArg FundamentalGroup.toPath H
 
+private theorem cutoffTrace_retract (b : Bool) (x : crossingOverlap)
+    (hx : x.val.val.2 = 0) (t : I) :
+    (heightHalfEquiv b).invFun (cutoffMarkTrace b x t) = cutoffOverlap b x := by
+  let k := cutoffHeight b
+  let h : Height := ⟨(1 - t.val) * (overlapHeight x).val + t.val * k.val,
+    (convex_Ioo (-1 / 12 : ℝ) (1 / 12)) (overlapHeight x).property k.property
+      (sub_nonneg.mpr t.property.2) t.property.1 (by ring)⟩
+  let y := cutoffMarkTrace b x t
+  have hy : y.val.val = (shiftHorizontal x h, h.val) := rfl
+  have hh : h.val = t.val * k.val := by
+    change (1 - t.val) * x.val.val.2 + t.val * k.val = _
+    rw [hx, mul_zero, zero_add]
+  have hcut : directed b y.val.val.2 ≤ cutoff := by
+    rw [hy, hh]
+    cases b <;> simp [k, cutoffHeight, directed, cutoff] <;> linarith [t.property.2]
+  have hshift : (bandStraighten (h, shiftHorizontal x h)).2 =
+      (bandStraighten (overlapHeight x, x.val.val.1)).2 := by
+    have H := congrArg (fun q : Height × ℂ ↦ q.2) (bandStraighten.apply_symm_apply
+      (h, (bandStraighten (overlapHeight x, x.val.val.1)).2))
+    exact H
+  apply Subtype.ext
+  apply Subtype.ext
+  rw [cutoffOverlap_coordinates]
+  change (sideMotion b (1, y)).val.val = _
+  rw [sideMotion_one_coordinates b y hcut h k (congrArg Prod.snd hy).symm rfl]
+  rw [congrArg Prod.fst hy, hshift]
+
+private theorem insideCutoffTrace_round (b : Bool) (t : I) :
+    sideToRound b (cutoffMarkTrace b insideMarkInOverlap t) = (insideCutoffRoundMark b).val := by
+  change heightHalfRound b ((heightHalfEquiv b).invFun
+    (cutoffMarkTrace b insideMarkInOverlap t)) = _
+  rw [cutoffTrace_retract b insideMarkInOverlap rfl t]
+  exact (ContinuousMap.congr_fun (cutoffOverlap_eq_zero b) insideMarkInOverlap).trans
+    (insideZeroToRoundMark b)
+
+private theorem sideToRound_arrow_injective (b : Bool) (x y : coverSide b) :
+    Function.Injective (fun p : Arrow x y ↦ p.map (sideToRound b)) := by
+  intro p q hpq
+  change p.map (sideToRound b) = q.map (sideToRound b) at hpq
+  have h : p ▷ q.symm = q ▷ q.symm := by
+    apply sideToRound_map_injective b x
+    change (p ▷ q.symm).map (sideToRound b) = (q ▷ q.symm).map (sideToRound b)
+    rw [map_trans, map_trans, hpq]
+  have hs := congrArg (fun a : Arrow x x ↦ a ▷ q) h
+  simpa only [Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.symm_trans,
+    Path.Homotopic.Quotient.trans_refl] using hs
+
 set_option backward.isDefEq.respectTransparency false in
-private theorem roundSectionLoop (b : Bool) (g : Loops (roundHalf b) (roundHalfMark b 2)) :
-    ((toPathClass (nativeSideLoopTransport b g)).map (sideToRound b)).cast
-      (sideToRound_nativeMark b).symm (sideToRound_nativeMark b).symm =
-      toPathClass g := by
-  rw [nativeSideLoopTransport_toPathClass]
-  induction (toPathClass g) using Path.Homotopic.Quotient.ind with
-  | mk p =>
-    rw [← Path.Homotopic.Quotient.mk_map, ← Path.Homotopic.Quotient.mk_map,
-      ← Path.Homotopic.Quotient.mk_cast]
-    apply congrArg Path.Homotopic.Quotient.mk
-    apply Path.ext
-    funext t
-    exact sideToRound_section b (p t)
-
-private theorem cast_basedArrow {X : Type*} [TopologicalSpace X] {o x o' x' : X}
-    (a : Arrow o x) (g : Arrow x' x') (ho : o' = o) (hx : x = x') :
-    (a ▷ g.cast hx hx ▷ a.symm).cast ho ho =
-      a.cast ho hx.symm ▷ g ▷ (a.cast ho hx.symm).symm := by
-  subst o' x'
-  simp only [Path.Homotopic.Quotient.cast_rfl_rfl]
-
-private theorem castLoop_injective {X : Type*} [TopologicalSpace X] {x y : X} (e : y = x) :
-    Function.Injective (fun p : Arrow x x ↦ p.cast e e) := by
-  subst y
-  intro p q h
-  simpa only [Path.Homotopic.Quotient.cast_rfl_rfl] using h
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem insideOuterMeridian_native_word (b : Bool)
-    (v : Path (roundStar b).center (cutoffCrossingCircleBase b))
-    (W : InsideMeridianWhisker crossingZeroHeight 0)
-    (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1) :
-    mapBasedLoops (insideIntoSide b) (outsideMarkWhisker b (Path.Homotopic.Quotient.mk v) ▷
-      Path.Homotopic.Quotient.mk (normalAccess b)) (MulOpposite.op (W.overlapMeridianClass
-      (by decide) hW)) =
-      nativeSideLoopTransport b (if b then ((roundStar b).stableLetter () 0)⁻¹
-        else (roundStar b).stableLetter () 0) := by
-  obtain ⟨V, _, hV, _, hsmall, _⟩ := exists_insideCommonMeridianWhiskers (cutoffHeight b)
-  let l := Path.Homotopic.Quotient.mk (nativeInsideRoundAccess b v)
-  have hw := insideCutoffRoundLoop_eq b V hV l
-  have hw' : V.meridianBall.basedRoundMeridian b (cutoffHeight_le b)
-      (l ▷ Path.Homotopic.Quotient.mk ((insideCutoffRoundPath b).trans
-        (outerRoundWhisker b V hV))) =
-      if b then ((roundStar b).stableLetter () 0)⁻¹ else (roundStar b).stableLetter () 0 := by
-    cases b
-    · exact V.meridianBall.basedRoundMeridian_lower _ _ hsmall.1
-    · exact V.meridianBall.basedRoundMeridian_upper _ _ hsmall.1
-  apply toPathClass_injective
-  apply sideToRound_map_injective
-  apply castLoop_injective (sideToRound_nativeMark b).symm
-  dsimp only
-  rw [roundSectionLoop, ← hw', ← hw, toPathClass_toLoop, ← nativeInsideAccess_class,
-    toPathClass_mapBasedLoops, map_trans, map_trans, map_rev,
-    ← Path.Homotopic.Quotient.map_comp,
-    sideToRound_meridian b W (by decide) hW V, Path.Homotopic.Quotient.mk_cast,
-    cast_basedArrow]
-  rfl
+private theorem insideWhisker_eq (b : Bool)
+    (v : Path (roundStar b).center (cutoffCrossingCircleBase b)) :
+    let l := Path.Homotopic.Quotient.mk (nativeInsideRoundAccess b v)
+    insideNativeMarkWhisker b l = Path.Homotopic.Quotient.mk (nativeInsideAccess b v) := by
+  let R := nativeInsideRoundAccess b v
+  let S := ((R.map (into (roundCover b true)).continuous).map
+    (roundIntoSide b).continuous).cast rfl
+      (congrArg (heightHalfEquiv b).toFun
+        ((heightHalfRound b).symm_apply_apply (cutoffOverlap b insideMarkInOverlap))).symm
+  let P := S.trans (cutoffMarkTrace b insideMarkInOverlap).symm
+  have hP : Path.Homotopic.Quotient.mk P =
+      insideNativeMarkWhisker b (Path.Homotopic.Quotient.mk R) := by
+    rw [insideNativeMarkWhisker]
+    simp only [P, S, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_cast,
+      Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_map]
+  change _ = Path.Homotopic.Quotient.mk (nativeInsideAccess b v)
+  rw [← hP]
+  apply sideToRound_arrow_injective b
+  change (Path.Homotopic.Quotient.mk P).map (sideToRound b) =
+    (Path.Homotopic.Quotient.mk (nativeInsideAccess b v)).map (sideToRound b)
+  rw [← Path.Homotopic.Quotient.mk_map, ← Path.Homotopic.Quotient.mk_map]
+  have hm (t : I) : sideToRound b (P t) ∈ roundCover b true := by
+    simp only [P, Path.trans_apply, Path.symm_apply, S, Path.cast_coe, Path.map_coe,
+      Function.comp_apply]
+    split_ifs
+    · rw [sideToRound_section]
+      exact Subtype.property _
+    · rw [insideCutoffTrace_round]
+      exact (insideCutoffRoundMark b).property
+  let P' := restrictPath (P.map (sideToRound b).continuous) (roundCover b true) hm
+  let Q' := restrictPath ((nativeInsideAccess b v).map (sideToRound b).continuous)
+    (roundCover b true) (nativeInsideAccess_round_mem b v)
+  let : ContractibleSpace (roundCover b true) := roundCover_contractible b true
+  exact Path.Homotopic.Quotient.eq.mpr
+    ((SimplyConnectedSpace.paths_homotopic P' Q').map (into (roundCover b true)))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem nativeSideAtOutside_normal (b : Bool)
@@ -538,6 +365,58 @@ private theorem crossingChartStar_fromV_inside (g : crossingChartStar.OverlapGro
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem insideNativeOverlapMap_atOutside (b : Bool)
+    (v : Path (roundStar b).center (cutoffCrossingCircleBase b))
+    (g : crossingChartStar.OverlapGroup () true) :
+    nativeSideAtOutside b (Path.Homotopic.Quotient.mk v)
+      (insideNativeOverlapMap b (Path.Homotopic.Quotient.mk (nativeInsideRoundAccess b v)) g) =
+      mapBasedLoops ((into (coverSide b)).comp (insideIntoSide b))
+        ((Path.Homotopic.Quotient.mk (normalAccess b)).map (into (coverSide b))) g := by
+  rw [insideNativeOverlapMap, insideWhisker_eq, nativeInsideAccess_class]
+  exact nativeSideAtOutside_normal b v g
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For the positive meridian of the negative inner strand, the two native words from
+the cutoff projections are identified in the link complement along the normal semicircles
+(X, lines 947–955 and 1034–1039). -/
+theorem insideInnerMeridian_chart_relation
+    (u : Path (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Path (roundStar false).center (cutoffCrossingCircleBase false)) :
+    let U := nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)
+    let L := nativeSideAtOutside false (Path.Homotopic.Quotient.mk v)
+    let q : PathGroup ChartLinkComplement (crossingMark false) :=
+      crossingChartStar.stableLetter () true
+    let d := (U (nativeSideLetter true 0) * (U (nativeSideLetter true 1))⁻¹) ^ 2
+    q⁻¹ * (d⁻¹ * U (nativeSideLetter true 0) * d) * q = (L (nativeSideLetter false 1))⁻¹ := by
+  obtain ⟨W, _, hW, _, _⟩ := exists_insideOverlapMeridianBasis 1 zero_lt_one
+  let g : crossingChartStar.OverlapGroup () true :=
+    MulOpposite.op ((W 1).overlapMeridianClass (by decide) (hW 1).2.1)
+  obtain ⟨hlo, hup⟩ := insideMarkNativeMeridianWords (W 0) (W 1) (hW 0).2.1 (hW 1).2.1
+  have hu := (hup (Path.Homotopic.Quotient.mk (nativeInsideRoundAccess true u))).2
+  have hv := (hlo (Path.Homotopic.Quotient.mk (nativeInsideRoundAccess false v))).2
+  change insideNativeOverlapMap false _ g = _ at hv
+  change insideNativeOverlapMap true _ g = _ at hu
+  let U := nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)
+  let L := nativeSideAtOutside false (Path.Homotopic.Quotient.mk v)
+  let q : PathGroup ChartLinkComplement (crossingMark false) :=
+    crossingChartStar.stableLetter () true
+  let d := (U (nativeSideLetter true 0) * (U (nativeSideLetter true 1))⁻¹) ^ 2
+  have hU : crossingChartStar.fromU (crossingChartStar.left () true g) =
+      d⁻¹ * U (nativeSideLetter true 0) * d := by
+    rw [crossingChartStar_fromU_inside, ← insideNativeOverlapMap_atOutside true u, hu]
+    simp only [U, d, map_mul, map_inv, map_pow, map_zpow, zpow_neg]
+    rfl
+  have hL : crossingChartStar.fromV () (crossingChartStar.right () true g) =
+      (L (nativeSideLetter false 1))⁻¹ := by
+    rw [crossingChartStar_fromV_inside, ← insideNativeOverlapMap_atOutside false v, hv, map_inv]
+  have h := crossingChartStar.compat () true g
+  rw [hU, hL, MulAut.conj_apply] at h
+  change d⁻¹ * U (nativeSideLetter true 0) * d = q * (L (nativeSideLetter false 1))⁻¹ * q⁻¹ at h
+  change q⁻¹ * (d⁻¹ * U (nativeSideLetter true 0) * d) * q = (L (nativeSideLetter false 1))⁻¹
+  rw [h]
+  group
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The negative outer strand meridian in the marked crossing presentation is represented
 by the inverse first upper letter and the first lower letter, with the normal semicircles
 as the paths to the inside overlap (X, lines 947–955 and 1034–1039). -/
@@ -552,17 +431,13 @@ theorem insideOuterMeridian_nativeWords
       (nativeSideAtOutside true (Path.Homotopic.Quotient.mk u) (nativeSideLetter true 0))⁻¹ ∧
     crossingChartStar.fromV () (crossingChartStar.right () true g) =
       nativeSideAtOutside false (Path.Homotopic.Quotient.mk v) (nativeSideLetter false 0) := by
+  obtain ⟨V, _, hV, _, _⟩ := exists_insideOverlapMeridianBasis 1 zero_lt_one
+  obtain ⟨hlo, hup⟩ := insideMarkNativeMeridianWords W (V 1) hW (hV 1).2.1
   dsimp only
   constructor
-  · rw [crossingChartStar_fromU_inside, ← nativeSideAtOutside_normal true u,
-      insideOuterMeridian_native_word true u W hW]
-    rw [ite_eq_left (show true = true from rfl)]
-    exact map_inv ((nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)).comp
-      (nativeSideLoopTransport true).toMonoidHom)
-      ((roundStar true).stableLetter () (Fin.castSucc 0))
-  · rw [crossingChartStar_fromV_inside, ← nativeSideAtOutside_normal false v,
-      insideOuterMeridian_native_word false v W hW, ite_eq_right Bool.false_ne_true]
-    rfl
+  · rw [crossingChartStar_fromU_inside, ← insideNativeOverlapMap_atOutside true u,
+      (hup _).1, map_inv]
+  · rw [crossingChartStar_fromV_inside, ← insideNativeOverlapMap_atOutside false v, (hlo _).1]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual marked cover identifies the two outer inside words by conjugation
