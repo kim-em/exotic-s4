@@ -3,6 +3,7 @@ module
 
 public import ExoticS4.Lib.Movie.SmoothFramedMovies
 public import ExoticS4.Lib.Movie.SphericalEvaluation
+public import ExoticS4.Lib.Movie.SplitBirth
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -119,5 +120,50 @@ theorem ofSmooth_mapCobordism_eq_of_isotopic (D : SphericalMovieData T B realize
   A.mapCobordism_eq_of_isotopic h
 
 end SphericalMovieData
+
+namespace SmoothSphericalCrossings
+
+open CategoryTheory Set
+
+variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+  (hK : ∀ v, IsVertexSquare L p v (K v))
+  (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+
+local notation "v₀" => Equiv.symm (Finite.equivFin (projectionVertices L p))
+
+set_option maxHeartbeats 1000000 in
+-- The two dependent contexts expand the entire original vertex tensor.
+/-- Moving the subdivision through the outgoing port of the actual regular
+square commutes with the split cup and its outgoing normalization.
+The same recut is used on the stationary factor at both ends (F l.1272–1283). -/
+theorem splitBirth_moveRegularSubdivision (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let c := VertexPiece.regularLabel hw
+    let X := VertexPiece.regularFoam P k hw
+    let q := normalFramingShift L p
+    let D := (globalVertexContext hK hdisj P k i q).plug (.flat (X.cutStrand c true))
+    let E := (globalVertexContextWithExterior hK hdisj P k i
+      (subdividedExterior hK hdisj P k i c q)).plug ((vertexPiece hK (v₀ i)).diagram P k)
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw q
+    (SplitBirth.context D).map (MorseModel.birth 0).map ≫ (SplitBirth.targetNormalization D).hom ≫
+        (FoamCat.shiftCx (-1)).map
+          (SplitBirth.recut r (MorseModel.roundDiagram 0 0).diagram).iso.hom =
+      (SplitBirth.recut r (MorseModel.emptyDiagram 0).diagram).iso.hom ≫
+        (SplitBirth.context E).map (MorseModel.birth 0).map ≫
+          (SplitBirth.targetNormalization E).hom := by
+  intro c X q D E r
+  rw [← SplitBirth.recut_targetNormalization r, ← Category.assoc, SplitBirth.recut_naturality r,
+    Category.assoc]
+
+end SmoothSphericalCrossings
 
 end ExoticS4.Movie

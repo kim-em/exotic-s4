@@ -8,6 +8,7 @@ module
 public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
+public import ExoticS4.Lib.Movie.SplitBirth
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -371,6 +372,97 @@ theorem glue_radial_emptyBall :
   SphericalCobordism.glue_radial_emptyBall A
 
 end SphericalCobordismIso
+
+namespace SphericalCobordism
+
+open Gl2.Tangle SmoothSphericalCrossings
+
+section SplitBirthBand
+
+variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+  (hK : ∀ v, IsVertexSquare L p v (K v))
+  (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+  {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+
+local notation "c₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+
+/-- The first split birth band uses a cup to the right of the entire
+projected link and all of its vertex squares (F l.1272–1279). -/
+def splitBirthBandExterior :
+    SplitBirth.BirthExterior (SplitBirth.framedContext (globalFramedDiagram hK hdisj P k)) :=
+  .split hK hdisj c₀ (SplitBirth.exists_exterior_bound L p hK).choose_spec.1
+
+/-- The trace of the critical band is the placed cup with the stationary
+exterior, cut at its empty and round levels (F l.1272–1279). -/
+def splitBirthBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
+  traceOn (splitBirthBandExterior hK hdisj P k).continuedCup (Icc (-1) 1)
+
+/-- The actual band is the stationary link times the height interval together with
+the graph over the closed unit disk in the disjoint half-plane (F l.1272–1279). -/
+theorem splitBirthBandTrace_geometry :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain)
+        𝓘(ℝ, SlabSpace (EuclideanSpace ℝ (Fin 3))) ∞ (SplitBirth.diskGraph c₀) ∧
+      (splitBirthBandTrace hK hdisj P k).carrier =
+        (Icc (-1 : ℝ) 1 ×ˢ (SplitBirth.profile L p).carrier) ∪
+          SplitBirth.diskGraph c₀ '' {u | MorseModel.height .birth u ≤ 1} := by
+  refine ⟨SplitBirth.diskGraph_isSmoothEmbedding c₀, ?_⟩
+  rw [← SplitBirth.core_disk]
+  ext z
+  change (z ∈ (SplitBirth.continuation L p c₀).carrier ∧ z.1 ∈ Icc (-1) 1) ↔ _
+  rw [SplitBirth.continuation_mem_iff L p c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1]
+  change (_ ∨ _) ∧ _ ↔ (_ ∧ _) ∨ (_ ∧ _)
+  tauto
+
+/-- The lower cut has only the original projected link. The upper cut adds
+the actual unit circle in depth zero (F l.1272–1279). -/
+theorem splitBirthBandTrace_endpoints (z : EuclideanSpace ℝ (Fin 3)) :
+    ((-1, z) ∈ (splitBirthBandTrace hK hdisj P k).carrier ↔
+      z ∈ (SplitBirth.profile L p).carrier) ∧
+    ((1, z) ∈ (splitBirthBandTrace hK hdisj P k).carrier ↔
+      z ∈ (SplitBirth.profile L p).carrier ∨
+        (z 0 - (c₀ + 3)) ^ 2 + (z 1) ^ 2 = 1 ∧ z 2 = 0) := by
+  have h := SplitBirth.continuation_endpoints L p c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1 z
+  change ((-1, z) ∈ (SplitBirth.continuation L p c₀).carrier ∧
+    (-1 : ℝ) ∈ Icc (-1) 1 ↔ _) ∧ ((1, z) ∈ (SplitBirth.continuation L p c₀).carrier ∧
+      (1 : ℝ) ∈ Icc (-1) 1 ↔ _)
+  simpa only [left_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1),
+    right_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1), and_true] using h
+
+/-- On the stationary side the band has the ordered defining equation of the
+same spatial link, throughout the vertex squares and off the carrier
+(F l.1272–1279). -/
+theorem splitBirthBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
+    (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
+    (splitBirthBandTrace hK hdisj P k).f z = normalEquation L p z.2 :=
+  have h : z.2 0 < c₀ := (SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz
+  (SplitBirth.continuation_exterior L p c₀ z (h.trans (lt_add_one c₀))).2
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+/-- The split band is evaluated by the word of its placed cup and the
+normalized spherical movie map (F l.1272–1283). -/
+def evalSplitBirthBand :
+    (globalFramedDiagram hK hdisj P k).diagram.linkComplex.H →ₗ[k]
+      ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
+        (MorseModel.roundDiagram 0 0).diagram).linkComplex.H :=
+  FoamCat.Reduced.mapFromShift Diagram.vacuum (-1)
+    (SplitBirth.normalizedMap _ (splitBirthBandExterior hK hdisj P k))
+
+/-- The band adds quantum degree `-1` and preserves homological degree
+(F l.1276–1280). -/
+theorem evalSplitBirthBand_mem
+    {h q : ℤ} {x : (globalFramedDiagram hK hdisj P k).diagram.linkComplex.H}
+    (hx : x ∈ (globalFramedDiagram hK hdisj P k).diagram.linkComplex.Hdeg h q) :
+    evalSplitBirthBand hK hdisj P k x ∈
+      ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
+        (MorseModel.roundDiagram 0 0).diagram).linkComplex.Hdeg h (-1 + q) :=
+  SplitBirth.normalizedMap_mem _ _ hx
+
+end SplitBirthBand
+
+end SphericalCobordism
 
 /-! ### Section 5: Quotient descent for `SphericalMovieGeometry` and `SignedSphericalMovies` -/
 

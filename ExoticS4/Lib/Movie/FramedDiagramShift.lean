@@ -86,7 +86,7 @@ def composeFlatShiftIso (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
 
 /-- Planar composition of a chain map and a foam between flat exterior webs,
 using the same port permutation and closure (F l.1195–1196, 1274–1283). -/
-def composeFlatMap (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+@[expose] def composeFlatMap (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
     {D D' : Diagram P k C} {X Y : FoamCat P k E}
     (u : D.complex ⟶ D'.complex) (v : X ⟶ Y) :
     (compose θ f D (.flat X)).complex ⟶ (compose θ f D' (.flat Y)).complex :=
