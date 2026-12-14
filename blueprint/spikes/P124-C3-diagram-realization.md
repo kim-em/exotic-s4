@@ -100,8 +100,9 @@ introduced to replace these calculations.
 
 ## Validation
 
-After the final Lean edits, `python3 scripts/generate-lint-imports.py` ran
-immediately before full local `nice -n 10 lake build` (35,911 jobs), which
+After the final Lean edits and integration of main through `eb3fbc5c8`,
+`python3 scripts/generate-lint-imports.py` ran
+immediately before full local `nice -n 10 lake build` (35,925 jobs), which
 passed, and again immediately before full local `nice -n 10 lake lint`,
 which passed. All three new modules occur in the generated lint imports.
 Baseline full build and lint also passed. The individual kernel-axiom audit
