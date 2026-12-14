@@ -180,9 +180,11 @@ private theorem exists_regular_sublevel_graph {Ω : Set E} {z : E} {ρ : E → �
   rw [hroot' _ hxV, show H (l x, p x) = -ρ x by simp [H, hF]] at hmono'
   simpa [g, hχ, l, real_inner_comm ν x] using hx.trans (neg_pos.symm.trans hmono')
 
-/-- A set locally defined at each frontier point by a smooth regular strict sublevel
-has `C^{2,α}` boundary for every exponent `α ≤ 1`. This gives the graph hypothesis of
-Kellogg's theorem for the annuli of Paper X, §2.2, lines 652–656, and §2.4, lines 864–883. -/
+/-- Given a subset `Ω` of a finite-dimensional real inner product space and a Hölder
+exponent `0 ≤ α ≤ 1`, suppose that at each frontier point `z` there is a real-valued
+function `ρ` smooth at `z` with `ρ z = 0` and nonzero Fréchet derivative at `z`, and that
+`Ω` agrees with the strict negative sublevel of `ρ` near `z`. Then `Ω` has
+`C^{2,α}` boundary. -/
 theorem hasC2HolderBoundary_of_locally_regular_sublevel {Ω : Set E} {α : ℝ≥0} (hα : α ≤ 1)
     (h : ∀ z ∈ frontier Ω, ∃ ρ : E → ℝ, ContDiffAt ℝ ∞ ρ z ∧ ρ z = 0 ∧ fderiv ℝ ρ z ≠ 0 ∧
       ∀ᶠ x in 𝓝 z, x ∈ Ω ↔ ρ x < 0) : Ω.HasC2HolderBoundary α := by
