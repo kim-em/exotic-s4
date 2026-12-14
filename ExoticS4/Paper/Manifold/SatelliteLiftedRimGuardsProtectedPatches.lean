@@ -35,7 +35,7 @@ private theorem Continuous_rimAngleSide (b : Bool) : Continuous (rimAngleSide b)
   continuous_const.mul (Complex.continuous_re.comp continuous_subtypeVal |>.sub continuous_const)
 
 private theorem exists_uniform_margin_on_guard {b : Bool} {ε : ℝ}
-    (P : RegularRimAngularPatch b ε) :
+    (P : RegularRimAngularIntervals b ε) :
     ∃ m : ℝ, 0 < m ∧ ∀ θ ∈ Icc P.lower P.upper, m ≤ rimAngleSide b (Circle.exp θ) := by
   have hc : Continuous (fun θ ↦ rimAngleSide b (Circle.exp θ)) :=
     (Continuous_rimAngleSide b).comp Circle.exp.continuous
@@ -58,8 +58,8 @@ private theorem mem_separatedOuterRimPhases_of_margin (b : Bool) {ε : ℝ}
     simp only [rimAngleSide, rimAngleSign, ite_true, one_mul] at hw
     linarith
 
-/-- Given odd `p`, winding `n`, rounding time `s`, and an angular patch
-`P b` for each strict rim side at the same parameter `ε`, there are common
+/-- Given odd `p`, winding `n`, rounding time `s`, and nested angular intervals
+`P b` for each strict rim side at the same margin `ε`, there are common
 positive phase and signed-depth bounds `m` and `r`, with `2 * r < 1 / 8`.
 At each end the points with lifted phase in the closed guard interval and
 absolute signed depth at most `r` lie in the corresponding compact regular
@@ -70,7 +70,7 @@ the physical boundary comparison contains no values of the three marked cuffs
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_protectedRegularRimPatches_for_lifted_guards
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) {ε : ℝ}
-    (P : ∀ b : Bool, RegularRimAngularPatch b ε) :
+    (P : ∀ b : Bool, RegularRimAngularIntervals b ε) :
     ∃ m r : ℝ, 0 < m ∧ 0 < r ∧ 2 * r < 1 / 8 ∧
       Pairwise (fun i j ↦ Disjoint (closure (regularOuterRimPatch p hp i m r))
         (closure (regularOuterRimPatch p hp j m r))) ∧

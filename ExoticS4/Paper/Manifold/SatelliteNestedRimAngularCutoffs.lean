@@ -107,9 +107,9 @@ private theorem rimAngleInterval_level (b : Bool) {δ : ℝ}
     refine ⟨θ, (rimAngleInterval_iff b θ a).mpr ?_, hexp⟩
     simpa [θ] using hax
 
-/-- Each strict rim side admits nested compact intervals of lifted angles.
-The inner interval covers the phases at signed distance at least `ε`. The
-outer interval stays on the strict side, and its points outside the open
+/-- Given a strict rim side `b` and `0 < ε < 1 / 8`, there are nested compact
+intervals of lifted angles. The inner interval covers the phases at signed distance
+at least `ε`. The outer interval stays on the strict side, and its points outside the open
 inner interval have distance less than `ε`. The cutoff is locally constant
 at one on the closed inner interval and at zero at both outer endpoints
 (X, lines 652–656 and 864–883). -/

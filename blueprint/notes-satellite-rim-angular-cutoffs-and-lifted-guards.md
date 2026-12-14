@@ -1,6 +1,5 @@
 # Angular cutoffs, preferred collar coverage, and lifted rim guards
 
-Claim `I.10.satellite-nested-angular-guards-physical-cover-publication-prep`.
 Paper X, §2.2, lines 652–656, specifies the three marking annuli whose removal
 leaves the two attaching pairs of pants. Section 2.4, lines 864–883, describes
 gluing the pants product to the knot exterior along the outer cuff and
@@ -20,8 +19,10 @@ exponential image of the inner interval. On the outer interval outside
 the interior of the inner interval, `|Re(w) - 1 / 4| < ε`.
 The smooth cutoff takes values in `[0, 1]` and equals one on a neighborhood
 of each inner angle, and vanishes on a neighborhood of each outer
-endpoint. `nonempty_regularRimAngularPatch` packages these conclusions
-as `RegularRimAngularPatch b ε`.
+endpoint. `nonempty_regularRimAngularPatch` constructs a `RegularRimAngularPatch b ε`
+with the nested intervals, injectivity, and the smooth cutoff properties used by the
+rounded rim corrections. The standalone cutoff theorem also records the bound on
+the outer interval's length.
 
 **Given `p : ℕ`, `hp : Odd p`, a reference homeomorphism `T` from
 `MarkedSurface` to the intrinsic boundary of `Bar p hp`, `R : ℝ`,
@@ -35,9 +36,11 @@ angle in the outer interval outside the interior of its inner interval
 lies in this same bicollar image for every native signed depth of
 absolute value at most `r`. The theorem takes the bicollar comparison
 as supplied data and uses its [uniform rim margin](notes-satellite-preferred-collar-rim-margin.md).
+The cover proof uses the `RegularRimAngularIntervals` of each patch. The returned patches
+carry the smooth cutoffs on the same intervals for the rounded rim corrections.
 
 **Given `p : ℕ`, `hp : Odd p`, winding `n : ℤ`, rounding time
-`s : I`, `ε : ℝ`, and `P : (b : Bool) → RegularRimAngularPatch b ε`.**
+`s : I`, `ε : ℝ`, and `P : (b : Bool) → RegularRimAngularIntervals b ε`.**
 `exists_protectedRegularRimPatches_for_lifted_guards` finds a common
 phase margin `m > 0` and common depth bound `r > 0` with
 `2 * r < 1 / 8`. The guard interval on side `b` is the entire closed
@@ -51,6 +54,8 @@ their endpoint circles, and its physical image misses every value of
 marked middle meridians and the rounded exterior cuff. Compactness and
 strict positivity on both outer intervals supply the common margin for the
 [complete puncture-wall support theorem](notes-satellite-rim-patches-and-closed-puncture-walls.md).
-The guard theorem takes the angular patches as given and works at any
-rounding time and winding, including final rounding and preferred-longitude
-winding.
+The guard theorem works at any rounding time and winding, including final
+rounding and preferred-longitude winding. Apply it to the intervals of the
+patches selected by the cover via `toRegularRimAngularIntervals`. Taking the
+smaller of the two supplied signed-depth bounds gives both inclusions on a
+common band.
