@@ -172,6 +172,93 @@ local instance circleClosureSewnFintype :
     Fintype (((D.webPrefoam h).corners red).Boundary (D.webPrefoam h).BindingCircle) :=
   ((D.webPrefoam h).corners red).instFintypeBoundaryOfFinite _
 
+/-- The interval correction is the sum of one over the intervals on the
+given sewn facet (BHPW l.597–627). -/
+private theorem markedIntervalCount_eq_fiberSum {W V : BicoloredWeb}
+    {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
+    (S : MarkedSewing F G red)
+    [Fintype (Segment F red S.circleLeft S.marksLeft)]
+    [Fintype (Segment G red S.circleRight S.marksRight)]
+    (K : S.Facet) :
+    (PartialSewing.intervalCount S.leftPiece S.rightPiece S.leftSurface S.rightSurface K : ℤ) =
+      FiberSum.value (fun e : S.Interval => S.facetClass
+        (.inl (PartialSewing.leftFacet S.leftPiece S.leftSurface (.inl e))))
+        (fun _ => (1 : ℤ)) K := by
+  classical
+  simp only [PartialSewing.intervalCount, FiberSum.value, Finset.sum_const,
+    Finset.card_univ, nsmul_eq_mul, mul_one]
+  erw [Nat.card_eq_fintype_card]
+  rfl
+
+/-- The marked Euler calculation when the selected input intervals and
+the complementary exterior intervals each continue to distinct whole
+edges in the respective closures (BHPW l.597–627, l.728–740). -/
+theorem complementaryClosed_eulerChar_of_intervalEquivs
+    (i : (D.sewing red).Interval ≃ {e : W.Edge // W.redEdge e = red})
+    (j : D.ComplementaryInterval red ≃ {e : D.outputWeb.Edge // D.outputWeb.redEdge e = red})
+    (hi : ∀ a, F.regularFacet red (.inl (i a)) =
+      PartialSewing.leftFacet (D.sewing red).leftPiece (D.sewing red).leftSurface (.inl a))
+    (hj : ∀ a, (D.webPrefoam h).regularFacet red (.inl (j a)) =
+      (D.sewing red).facetClass (.inr (PartialSewing.leftFacet
+        (D.complementaryMarkedSewing h H red).leftPiece
+        (D.complementaryMarkedSewing h H red).leftSurface (.inl a))))
+    (K : (D.webPrefoam h).GluedFacet H red) :
+    ((D.webPrefoam h).closedCutSurface H hH red).toNilPreFoam.eulerChar K =
+      (F.closedCutSurface (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_blueCornersCompatible h H hH) red).toNilPreFoam.eulerChar
+          (D.complementaryClosedFacetEquiv h H red hH K) := by
+  let : Fintype {e : W.Edge // W.redEdge e = red} := Fintype.ofFinite _
+  let : Fintype {e : D.outputWeb.Edge // D.outputWeb.redEdge e = red} := Fintype.ofFinite _
+  let S := D.complementaryMarkedSewing h H red
+  let : Fintype (D.ComplementaryInterval red) := S.fintypeInterval
+  let E := D.complementaryMarkedWebSewing h H
+  let hE := D.complementaryMarkedWebSewing_compatible h H hH
+  let e := D.complementaryPrefoamIso h H hH
+  let f := (F.surface red).toNilPreFoam.eulerChar
+  let g := (G.surface red).toNilPreFoam.eulerChar
+  let t := (H.surface red).toNilPreFoam.eulerChar
+  let l (a : (D.sewing red).Interval) :=
+    PartialSewing.leftFacet (D.sewing red).leftPiece (D.sewing red).leftSurface (.inl a)
+  let r (a : S.Interval) := PartialSewing.leftFacet S.leftPiece S.leftSurface (.inl a)
+  have hl (L : (D.sewing red).Facet) :
+      ((D.webPrefoam h).surface red).toNilPreFoam.eulerChar L =
+        FiberSum.value (D.sewing red).facetClass (Sum.elim f g) L -
+        FiberSum.value (fun a => (D.sewing red).facetClass (.inl (l a))) (fun _ => (1 : ℤ)) L :=
+    (D.webPrefoam_eulerChar h red L).trans
+      (congrArg (_ - ·) (markedIntervalCount_eq_fiberSum (D.sewing red) L))
+  have hr (L : ((D.complementaryPrefoam h H hH).surface red).Component) :
+      ((D.complementaryPrefoam h H hH).surface red).toNilPreFoam.eulerChar L =
+        FiberSum.value (D.complementaryFacetClass h H hH red) (Sum.elim g t) L -
+        FiberSum.value (fun a => D.complementaryFacetClass h H hH red (.inl (r a)))
+          (fun _ => (1 : ℤ)) L := by
+    obtain ⟨L, rfl⟩ := (e.facet red).surjective L
+    have hb := FacetSurface.boundaryCount_congr (e.toIncidenceIso.boundary red)
+      (e.facet red) (e.attachment red) L
+    have hg := e.genus red L
+    have he : ((D.complementaryPrefoam h H hH).surface red).toNilPreFoam.eulerChar (e.facet red L) =
+        ((D.complementarySewnPrefoam h H hH).surface red).toNilPreFoam.eulerChar L := by
+      rw [FacetSurface.toNilPreFoam_eulerChar, FacetSurface.toNilPreFoam_eulerChar, hg, hb]
+    rw [he]
+    change ((E.webPrefoam hE).surface red).toNilPreFoam.eulerChar L = _
+    rw [E.webPrefoam_eulerChar hE red L, markedIntervalCount_eq_fiberSum]
+    erw [funext (WebPrefoam.reverse_surface_eulerChar G red)]
+    exact congrArg₂ (· - ·) (D.complementaryFacetSum h H hH red g t L)
+      (FiberSum.equiv _ (fun _ => (1 : ℤ)) (e.facet red) L)
+  rw [WebPrefoam.closedCutSurface_euler, WebPrefoam.closedCutSurface_euler, funext hl, funext hr]
+  rw [FiberSum.reindex j, FiberSum.reindex i]
+  simp only [Function.comp_def, hi, hj]
+  refine FiberSum.reassociate_euler (D.sewing red).facetClass ((D.webPrefoam h).facetClass H red)
+    (D.complementaryFacetClass h H hH red) (F.facetClass (D.complementaryPrefoam h H hH) red)
+    (D.complementaryClosedFacetEquiv h H red hH) ?_ ?_ ?_ f g t l r K
+  · intro a
+    exact D.complementaryClosedFacetEquiv_class h H red hH (.inl (.inl a))
+  · intro b
+    rw [D.complementaryFacetClass_eq h H hH red]
+    exact D.complementaryClosedFacetEquiv_class h H red hH (.inl (.inr b))
+  · intro c
+    rw [D.complementaryFacetClass_eq h H hH red]
+    exact D.complementaryClosedFacetEquiv_class h H red hH (.inr c)
+
 /-- For whole-circle complementary seams, Euler contributions add
 without correction on each complementary facet
 (BHPW l.597–627, l.728–740). -/
@@ -239,15 +326,17 @@ def complementaryClosedCutBoundaryEquiv :=
         (D.complementaryPrefoam_blueCornersCompatible h H hH) red).symm)
 
 open PartialComposition in
-/-- Corresponding facets in a whole-circle complementary closure have
-equal genera (BHPW l.597–627, l.728–740). -/
-theorem complementaryCircleClosed_genus [IsEmpty W.Vertex] [IsEmpty V.Vertex]
-    [IsEmpty (D.sewing red).Interval] (K : (D.webPrefoam h).GluedFacet H red) :
+/-- The ordered binding attachments determine the boundary count of
+each corresponding closed facet (BHPW l.478–487, l.728–740). -/
+theorem complementaryClosed_genus (K : (D.webPrefoam h).GluedFacet H red)
+    (he : ((D.webPrefoam h).closedCutSurface H hH red).toNilPreFoam.eulerChar K =
+      (F.closedCutSurface (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_blueCornersCompatible h H hH) red).toNilPreFoam.eulerChar
+          (D.complementaryClosedFacetEquiv h H red hH K)) :
     ((D.webPrefoam h).closedCutSurface H hH red).genus K =
       (F.closedCutSurface (D.complementaryPrefoam h H hH)
         (D.complementaryPrefoam_blueCornersCompatible h H hH) red).genus
           (D.complementaryClosedFacetEquiv h H red hH K) := by
-  have he := D.complementaryCircleClosed_eulerChar h H hH red K
   have hb := FacetSurface.boundaryCount_congr
     (S := (D.webPrefoam h).closedCutSurface H hH red)
     (T := F.closedCutSurface (D.complementaryPrefoam h H hH)
@@ -260,23 +349,44 @@ theorem complementaryCircleClosed_genus [IsEmpty W.Vertex] [IsEmpty V.Vertex]
   erw [FacetSurface.toNilPreFoam_eulerChar, FacetSurface.toNilPreFoam_eulerChar] at he
   omega
 
-/-- The actual complementary closures in a whole-circle marked context
-agree in evaluation against every compatible test. The evaluation uses
-the matching facets, genera, dots, and ordered binding attachments
-(BHPW l.597–627, l.728–747). -/
-theorem complementaryCircleClosed_eval (R : Type*) [CommRing R]
-    [IsEmpty W.Vertex] [IsEmpty V.Vertex] (hI : ∀ red, IsEmpty (D.sewing red).Interval) :
+/-- The corresponding closed facet data compute the same evaluation
+when the componentwise Euler corrections agree (BHPW l.728–747). -/
+theorem complementaryClosed_eval (R : Type*) [CommRing R]
+    (hχ : ∀ (c : Bool) (K : (D.webPrefoam h).GluedFacet H c),
+      ((D.webPrefoam h).closedCutSurface H hH c).toNilPreFoam.eulerChar K =
+        (F.closedCutSurface (D.complementaryPrefoam h H hH)
+          (D.complementaryPrefoam_blueCornersCompatible h H hH) c).toNilPreFoam.eulerChar
+            (D.complementaryClosedFacetEquiv h H c hH K)) :
     ((D.webPrefoam h).closedWebComposite H hH).eval R =
       (F.closedWebComposite (D.complementaryPrefoam h H hH)
         (D.complementaryPrefoam_blueCornersCompatible h H hH)).eval R := by
-  let : IsEmpty (D.sewing false).Interval := hI false
-  let : IsEmpty (D.sewing true).Interval := hI true
   exact ClosedPrefoam.eval_congr R (D.complementaryClosedBindingEquiv h H hH)
     (D.complementaryClosedFacetEquiv h H false hH) (D.complementaryClosedFacetEquiv h H true hH)
     (fun b s => D.complementaryClosedFacet_attachment h H false hH s b)
     (fun b => D.complementaryClosedFacet_attachment h H true hH () b)
-    (D.complementaryCircleClosed_genus h H hH false)
-    (D.complementaryCircleClosed_genus h H hH true)
+    (fun K => D.complementaryClosed_genus h H hH false K (hχ false K))
+    (fun K => D.complementaryClosed_genus h H hH true K (hχ true K))
     (D.complementaryClosed_dots h H hH)
+
+/-- Whole-circle closures have the same genera facet by facet
+(BHPW l.597–627, l.728–740). -/
+theorem complementaryCircleClosed_genus [IsEmpty W.Vertex] [IsEmpty V.Vertex]
+    [IsEmpty (D.sewing red).Interval] (K : (D.webPrefoam h).GluedFacet H red) :
+    ((D.webPrefoam h).closedCutSurface H hH red).genus K =
+      (F.closedCutSurface (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_blueCornersCompatible h H hH) red).genus
+          (D.complementaryClosedFacetEquiv h H red hH K) :=
+  D.complementaryClosed_genus h H hH red K (D.complementaryCircleClosed_eulerChar h H hH red K)
+
+/-- The actual complementary whole-circle closures agree in evaluation
+against every compatible test (BHPW l.597–627, l.728–747). -/
+theorem complementaryCircleClosed_eval (R : Type*) [CommRing R]
+    [IsEmpty W.Vertex] [IsEmpty V.Vertex] (hI : ∀ red, IsEmpty (D.sewing red).Interval) :
+    ((D.webPrefoam h).closedWebComposite H hH).eval R =
+      (F.closedWebComposite (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_blueCornersCompatible h H hH)).eval R :=
+  D.complementaryClosed_eval h H hH R (fun red K =>
+    letI := hI red
+    D.complementaryCircleClosed_eulerChar h H hH red K)
 
 end ExoticS4.Gl2.Blanchet.MarkedWebSewing

@@ -2,7 +2,8 @@ module
 
 public import ExoticS4.Lib.Movie.FoamPresentation
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedBindingDotMovement
-public import ExoticS4.Lib.Gl2.Blanchet.MarkedComplementaryClosedBindings
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedComplementaryCircleClosure
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedExternalFlagPieces
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedBoundaryReverse
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedSubdivisionPositions
 
@@ -195,5 +196,182 @@ def closedBindingEquiv (H : WebPrefoam sewing.outputWeb)
       (ThetaPrefoam.foam.closedWebComposite (sewing.complementaryPrefoam compatible H hH)
         (sewing.complementaryPrefoam_blueCornersCompatible compatible H hH)).Binding :=
   sewing.complementaryClosedBindingEquiv compatible H hH
+
+private theorem theta_incident (red : Bool) (e : Edge red) (b : Bool) :
+    W.toClosedWeb.incident (e.val, b) = (b == red) := by
+  rcases e with ⟨e, rfl⟩
+  change TauCeti.ClosedWeb.theta.incident (e, b) = (b == decide (e = 0))
+  rw [TauCeti.ClosedWeb.incident_theta]
+  split <;> simp_all
+
+private theorem theta_reverse_incident (red : Bool) (e : Edge red) (b : Bool) :
+    W.reverse.toClosedWeb.incident (e.val, b) = ((!b) == red) :=
+  (TauCeti.ClosedWeb.incident_reverse _ _).trans (by
+    change W.toClosedWeb.incident (e.val, !b) = ((!b) == red)
+    exact theta_incident red e (!b))
+
+private def exteriorEnd (red : Bool) (e : Edge red) :
+    sewing.ExternalEnd red (!red) :=
+  .inr ⟨e, fun ⟨⟨⟩, h⟩ => Bool.false_ne_true (h.trans (by
+      simpa using theta_reverse_incident red e (!red)))⟩
+
+private def exteriorEndEquiv (red : Bool) : Edge red ≃ sewing.ExternalEnd red (!red) :=
+  Equiv.ofBijective (exteriorEnd red) (by
+    constructor
+    · intro e f h
+      exact congrArg Subtype.val (Sum.inr.inj h)
+    · rintro (e | e)
+      · exact False.elim (e.property ⟨(), by
+          change false = W.toClosedWeb.incident (e.val.val, !red)
+          rw [theta_incident red e.val (!red)]
+          cases red <;> rfl⟩)
+      · exact ⟨e.val, rfl⟩)
+
+private def outputEdge (red : Bool) :
+    Edge red ≃ {e : sewing.outputWeb.Edge // sewing.outputWeb.redEdge e = red} :=
+  (exteriorEndEquiv red).trans
+    ((sewing.regularEndEquiv red (!red)).trans (sewing.outputEdgeEquiv red).symm)
+
+private theorem selectedRight_flag (red : Bool) (e : Edge red) :
+    (sewing.sewing red).intervalRight e = flagPiece F.reverse red (circles red) (marks red) e red :=
+  eq_flagPiece F.reverse red (circles red) (marks red) e red (by
+    have h := endpointRight red e (!red)
+    rw [ite_eq_left rfl, Bool.not_not] at h
+    cases red <;> exact h)
+
+private def retainedRight (red : Bool) (e : Edge red) : sewing.RightResidual red := by
+  refine ⟨flagPiece F.reverse red (circles red) (marks red) e (!red), ?_⟩
+  rintro ⟨a, ha⟩
+  rw [selectedRight_flag] at ha
+  have hp := congrArg
+    (fun x => (regularPieceEquiv F.reverse red (circles red) (marks red) x).2.val) ha
+  simp only [flagPiece] at hp
+  cases red <;> exact (by contradiction : False)
+
+private theorem retainedRight_bijective (red : Bool) :
+    Function.Bijective (retainedRight red) := by
+  constructor
+  · intro e f he
+    exact Sum.inl.inj (congrArg (fun x : sewing.RightResidual red =>
+      (regularPieceEquiv F.reverse red (circles red) (marks red) x.val).1) he)
+  · intro x
+    obtain ⟨⟨e | c, i⟩, he⟩ :=
+      (regularPieceEquiv F.reverse red (circles red) (marks red)).symm.surjective x.val
+    · have hi : i = (if !red then Fin.last 1 else 0) := by
+        by_contra hn
+        have hs : i = (if red then Fin.last 1 else 0) := by
+          cases red <;> fin_cases i <;> first | rfl | contradiction
+        apply x.property
+        exact ⟨e, (selectedRight_flag red e).trans (by rw [← he, flagPiece, hs])⟩
+      exact ⟨e, Subtype.ext (by simpa only [retainedRight, flagPiece, hi] using he)⟩
+    · exact isEmptyElim c.val
+
+private theorem retainedRight_initial (red : Bool) (e : Edge red) :
+    ¬ sewing.ComplementaryRegular red
+      ((sewing.complementaryInputNext red).symm (retainedRight red e).val.val) := by
+  intro hp
+  cases red
+  · apply hp.2
+    refine ⟨e, (Equiv.eq_symm_apply _).mpr ?_⟩
+    change next F.reverse false (circles false) (marks false)
+      ((sewing.sewing false).intervalRight e).val = (retainedRight false e).val.val
+    rw [selectedRight_flag]
+    exact next_position F.reverse false (circles false) (marks false) (.inl e) 0 Nat.zero_lt_one
+  · exact (Option.some_ne_none (e.val, false))
+      ((endpoint_flagPiece F.reverse true (circles true) (marks true) e false).symm.trans
+        ((prev_regular_iff F.reverse true (circles true) (marks true) _).mp hp.1))
+
+private def complementaryInterval (red : Bool) : Edge red ≃ sewing.ComplementaryInterval red :=
+  Equiv.ofBijective
+    (fun e => ⟨(sewing.complementaryInputEquiv red).symm (retainedRight red e),
+      retainedRight_initial red e⟩)
+    ⟨fun _ _ he => (retainedRight_bijective red).injective
+      ((sewing.complementaryInputEquiv red).symm.injective (congrArg Subtype.val he)),
+      fun x => ((retainedRight_bijective red).surjective
+        (sewing.complementaryInputEquiv red x.val)).elim (fun e he =>
+          ⟨e, Subtype.ext ((congrArg (sewing.complementaryInputEquiv red).symm he).trans
+            ((sewing.complementaryInputEquiv red).symm_apply_apply x.val))⟩)⟩
+
+private theorem residualRegular_outputEdge (red : Bool) (e : Edge red) :
+    sewing.residualRegular compatible red (.inr (retainedRight red e)) =
+      .inl (outputEdge red e) := by
+  have h := sewing.retainedSubdivision_externalEndPiece red compatible (!red) (exteriorEnd red e)
+  change sewing.retainedSubdivision compatible red
+    (flagPiece (sewing.webPrefoam compatible) red (sewing.subdivisionCircle red)
+      (sewing.subdivisionMarks red) (outputEdge red e) (!red)) =
+    (sewing.sewing red).residualRight (retainedRight red e) at h
+  change regularContainingPiece _ _ _ _ ((sewing.retainedSubdivision compatible red).symm
+      ((sewing.sewing red).residualRight (retainedRight red e))) = _
+  rw [← h, Equiv.symm_apply_apply]
+  simp [regularContainingPiece, flagPiece]
+
+local instance thetaSides (red : Bool) : Fintype (FacetSide red) := Fintype.ofFinite _
+local instance thetaSegments {V : BicoloredWeb} (P : WebPrefoam V) (red : Bool) :
+    Fintype (P.intervals.Segment red) := Fintype.ofFinite _
+
+local instance thetaInputMarkedSegments (red : Bool) :
+    Fintype (Segment ThetaPrefoam.foam red (sewing.sewing red).circleLeft
+      (sewing.sewing red).marksLeft) := Fintype.ofFinite _
+
+local instance thetaComplementaryMarkedSegments (H : WebPrefoam sewing.outputWeb) (red : Bool) :
+    Fintype (Segment ThetaPrefoam.foam.reverse.reverse red
+      (sewing.complementaryMarkedSewing compatible H red).circleLeft
+      (sewing.complementaryMarkedSewing compatible H red).marksLeft) := Fintype.ofFinite _
+
+private theorem selectedFacet (red : Bool) (a : (sewing.sewing red).Interval) :
+    F.regularFacet red (.inl a) =
+      PartialSewing.leftFacet (sewing.sewing red).leftPiece
+        (sewing.sewing red).leftSurface (.inl a) :=
+  (regularContainingPiece_facet F red (circles red) (marks red) (incidentPiece red a)).symm
+
+private theorem outputEdge_facet (H : WebPrefoam sewing.outputWeb) (red : Bool) (e : Edge red) :
+    (sewing.webPrefoam compatible).regularFacet red (.inl (outputEdge red e)) =
+      (sewing.sewing red).facetClass (.inr (PartialSewing.leftFacet
+        (sewing.complementaryMarkedSewing compatible H red).leftPiece
+        (sewing.complementaryMarkedSewing compatible H red).leftSurface
+        (.inl (complementaryInterval red e)))) := by
+  let x := retainedRight red e
+  let a := complementaryInterval red e
+  calc
+    _ = (sewing.webPrefoam compatible).regularFacet red
+        (sewing.residualRegular compatible red (.inr x)) :=
+      congrArg ((sewing.webPrefoam compatible).regularFacet red)
+        (residualRegular_outputEdge red e).symm
+    _ = (sewing.sewing red).facetClass (.inr (sewing.rightResidualFacet red x)) :=
+      sewing.residualRegular_facet compatible red (.inr x)
+    _ = _ := congrArg (fun b => (sewing.sewing red).facetClass (.inr b))
+      ((sewing.complementaryLeftSurface_interval red a).symm.trans
+        (sewing.complementaryMarkedSewing_leftFacet compatible H red (.inl a)).symm)
+
+/-- The proper marked theta join and its complementary closure have
+the same Euler characteristic on every corresponding cut facet.
+Each original theta edge contributes its selected half in the first
+sewing and its whole interval in the input closure. Each output edge
+contributes the interval indexed by its retained exterior half
+(BHPW l.597–627, l.728–740, l.1555–1563). -/
+theorem closedEulerChar (H : WebPrefoam sewing.outputWeb)
+    (hH : sewn.forget.BlueCornersCompatible H) (red : Bool)
+    (K : sewn.forget.GluedFacet H red) :
+    (sewn.forget.closedCutSurface H hH red).toNilPreFoam.eulerChar K =
+      TauCeti.NilPreFoam.eulerChar
+        (ThetaPrefoam.foam.closedCutSurface (sewing.complementaryPrefoam compatible H hH)
+          (sewing.complementaryPrefoam_blueCornersCompatible compatible H hH) red).toNilPreFoam
+        (sewing.complementaryClosedFacetEquiv compatible H red hH K) :=
+  sewing.complementaryClosed_eulerChar_of_intervalEquivs compatible H hH red
+    (Equiv.refl _) ((complementaryInterval red).symm.trans (outputEdge red))
+    (selectedFacet red)
+    (fun a => by
+      obtain ⟨e, rfl⟩ := (complementaryInterval red).surjective a
+      simpa only [Equiv.trans_apply, Equiv.symm_apply_apply] using outputEdge_facet H red e) K
+
+/-- Moving the exterior of the actual proper theta join to the closing
+test preserves the evaluation used in the red-piece comparison
+(BHPW l.616–627, l.728–747, l.960–977). -/
+theorem closedEval (R : Type*) [CommRing R] (H : WebPrefoam sewing.outputWeb)
+    (hH : sewn.forget.BlueCornersCompatible H) :
+    (sewn.forget.closedWebComposite H hH).eval R =
+      (ThetaPrefoam.foam.closedWebComposite (sewing.complementaryPrefoam compatible H hH)
+        (sewing.complementaryPrefoam_blueCornersCompatible compatible H hH)).eval R :=
+  sewing.complementaryClosed_eval compatible H hH R (closedEulerChar H hH)
 
 end ExoticS4.Movie.ThetaBindingJoin
