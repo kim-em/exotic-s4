@@ -460,4 +460,13 @@ theorem crossingChartCapEquiv_lowerExteriorLetters
     type_of% (lowerExteriorLettersAt crossingChartCapEquiv.toMonoidHom u v) :=
   lowerExteriorLettersAt crossingChartCapEquiv.toMonoidHom u v
 
+/-- The original outside overlap relation identifies the first lower letter with the
+inverse second upper letter in the chart complement (X, lines 947–955 and 1034–1039). -/
+theorem outsideOuterMeridian_lowerNativeLetter
+    (u : Arrow (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Arrow (roundStar false).center (cutoffCrossingCircleBase false)) :
+    nativeSideAtOutside false v (nativeSideLetter false 0) =
+      (nativeSideAtOutside true u (nativeSideLetter true 1))⁻¹ :=
+  (lowerExteriorLettersAt (MonoidHom.id _) u v).1
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

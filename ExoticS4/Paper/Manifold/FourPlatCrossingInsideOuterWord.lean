@@ -558,7 +558,8 @@ theorem insideOuterMeridian_nativeWords
       insideOuterMeridian_native_word true u W hW]
     rw [ite_eq_left (show true = true from rfl)]
     exact map_inv ((nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)).comp
-      (nativeSideLoopTransport true).toMonoidHom) ((roundStar true).stableLetter () (Fin.castSucc 0))
+      (nativeSideLoopTransport true).toMonoidHom)
+      ((roundStar true).stableLetter () (Fin.castSucc 0))
   · rw [crossingChartStar_fromV_inside, ← nativeSideAtOutside_normal false v,
       insideOuterMeridian_native_word false v W hW, ite_eq_right Bool.false_ne_true]
     rfl
@@ -582,5 +583,32 @@ theorem insideOuterMeridian_chart_relation
   obtain ⟨hu, hv⟩ := insideOuterMeridian_nativeWords u v W hW
   exact hu.symm.trans ((crossingChartStar.compat () true g).trans
     (congrArg (MulAut.conj (crossingChartStar.stableLetter () true)) hv))
+
+private theorem conjugateInverseWord {G : Type*} [Group G]
+    (q u l : G) (h : u⁻¹ = q * l * q⁻¹) : q⁻¹ * u⁻¹ * q = l := by
+  rw [h]
+  group
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The two physical outer meridians identify the inverse upper native letters
+by conjugation with the inverse of the nonpreferred stable letter
+(X, lines 1034–1039). -/
+theorem outerMeridians_chart_relation
+    (u : Path (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Path (roundStar false).center (cutoffCrossingCircleBase false)) :
+    let U := nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)
+    let q : PathGroup ChartLinkComplement (crossingMark false) :=
+      crossingChartStar.stableLetter () true
+    q⁻¹ * (U (nativeSideLetter true 0))⁻¹ * q = (U (nativeSideLetter true 1))⁻¹ := by
+  let U := nativeSideAtOutside true (Path.Homotopic.Quotient.mk u)
+  let L := nativeSideAtOutside false (Path.Homotopic.Quotient.mk v)
+  let q : PathGroup ChartLinkComplement (crossingMark false) :=
+    crossingChartStar.stableLetter () true
+  change q⁻¹ * (U (nativeSideLetter true 0))⁻¹ * q = (U (nativeSideLetter true 1))⁻¹
+  have h := insideOuterMeridian_chart_relation u v
+  have hL := outsideOuterMeridian_lowerNativeLetter (Path.Homotopic.Quotient.mk u)
+    (Path.Homotopic.Quotient.mk v)
+  exact (conjugateInverseWord q (U (nativeSideLetter true 0)) (L (nativeSideLetter false 0))
+    h).trans hL
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
