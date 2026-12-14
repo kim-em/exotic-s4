@@ -30,9 +30,10 @@ def angularCompressLift (c : ℝ) (k : Plane → ℝ) (T : Plane → Plane) (p :
     Plane :=
   T (p.1, k p) + (0, c * (p.2 - k p))
 
-/-- The angular partial and Jacobian determinant after depth compression.
-The partials and determinant of `T` are evaluated at `(p.1, k p)`
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given a depth function `k` differentiable at `p` and a planar map `T` differentiable at
+`(p.1, k p)`, the angular partial and Jacobian determinant of `angularCompressLift c k T` at `p`
+satisfy the displayed formulas in terms of `fderiv ℝ T (p.1, k p)` and `fderiv ℝ k p`
+(for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCompressLift_derivatives {c : ℝ} {k : Plane → ℝ}
     {T : Plane → Plane} {p : Plane} (hk : DifferentiableAt ℝ k p)
     (hT : DifferentiableAt ℝ T (p.1, k p)) :
@@ -85,24 +86,25 @@ theorem angularCompressLift_derivatives {c : ℝ} {k : Plane → ℝ}
 def angularCutoffDepth (a : ℝ) (η : ℝ → ℝ) (p : Plane) : ℝ :=
   p.2 + η p.1 * (compressedDepth a p.2 - p.2)
 
-/-- The compressed lift equals the original lift where the angular cutoff vanishes
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given `η p.1 = 0`, the angularly cut-off compressed lift equals the original lift at `p`
+(for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCompressLift_cutoff_zero (a c : ℝ) (η : ℝ → ℝ) (T : Plane → Plane)
     (p : Plane) (h : η p.1 = 0) :
     angularCompressLift c (angularCutoffDepth a η) T p = T p := by
   obtain ⟨x, t⟩ := p
   simp [angularCompressLift, angularCutoffDepth, h]
 
-/-- Where the angular cutoff is one, the lift is the depth-only compression
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given `η p.1 = 1`, the angularly cut-off compressed lift equals the depth-only compression
+at `p` (for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCompressLift_cutoff_one (a c : ℝ) (η : ℝ → ℝ) (T : Plane → Plane)
     (p : Plane) (h : η p.1 = 1) :
     angularCompressLift c (angularCutoffDepth a η) T p =
       compressLift c (compressedDepth a) T p := by
   simp [angularCompressLift, angularCutoffDepth, compressLift, depthMap, h]
 
-/-- The partial derivatives of the depth function with angular cutoff
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given an angular cutoff `η` differentiable at `p.1`, the partial derivatives of
+`angularCutoffDepth a η` at `p` satisfy the displayed formulas
+(for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCutoffDepth_partials (a : ℝ) {η : ℝ → ℝ} {p : Plane}
     (hη : DifferentiableAt ℝ η p.1) :
     let B := fderiv ℝ (angularCutoffDepth a η) p
@@ -118,18 +120,17 @@ theorem angularCutoffDepth_partials (a : ℝ) {η : ℝ → ℝ} {p : Plane}
   rw [h.fderiv]
   constructor <;> simp [X, Y, fderiv_eq_smul_deriv] <;> ring
 
-/-- The compressed lift equals the original lift at signed depths of absolute value
-at least `2 * a` (for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines
-864–874). -/
+/-- Given `0 < a` and `2 * a ≤ |p.2|`, the angularly cut-off compressed lift equals the original
+lift at `p` (for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCompressLift_cutoff_outer (a c : ℝ) (η : ℝ → ℝ) (T : Plane → Plane)
     (p : Plane) (ha : 0 < a) (hp : 2 * a ≤ |p.2|) :
     angularCompressLift c (angularCutoffDepth a η) T p = T p := by
   obtain ⟨x, t⟩ := p
   simp [angularCompressLift, angularCutoffDepth, klarge ha hp]
 
-/-- The angular partial of the depth function is bounded in absolute value by the
-product of the absolute cutoff derivative and the absolute signed depth
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given an angular cutoff `η` differentiable at `p.1`, the angular partial of
+`angularCutoffDepth a η` at `p` is bounded in absolute value by `|deriv η p.1| * |p.2|`
+(for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem abs_fderiv_angularCutoffDepth_X_le (a : ℝ) {η : ℝ → ℝ} {p : Plane}
     (hη : DifferentiableAt ℝ η p.1) :
     |(fderiv ℝ (angularCutoffDepth a η) p) X| ≤ |deriv η p.1| * |p.2| := by
@@ -141,9 +142,11 @@ theorem abs_fderiv_angularCutoffDepth_X_le (a : ℝ) {η : ℝ → ℝ} {p : Pla
   rw [abs_of_nonpos (sub_nonpos.mpr h)]
   exact mul_le_of_le_one_right (abs_nonneg _) (by linarith)
 
-/-- The compressed lift has positive angular partial and positive Jacobian determinant
-under the stated determinant bound and strict bound on the mixed derivative term
-(for the attachments of Paper X, §2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- Given `0 < c`, an angular cutoff `η` differentiable at `p.1` with `0 ≤ η p.1 ≤ 1`, and a
+planar map `T` differentiable at `(p.1, angularCutoffDepth a η p)` satisfying the stated
+determinant bound `c * (A X).1 ≤ jacobian A` and strict mixed-derivative bound, the angularly
+cut-off compressed lift has positive angular partial and positive Jacobian determinant at `p`
+(for the attachments of Paper X, §2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem angularCompressLift_cutoff_derivatives_pos {a c : ℝ} {η : ℝ → ℝ}
     {T : Plane → Plane} {p : Plane} (hc : 0 < c) (hη : DifferentiableAt ℝ η p.1)
     (hη₀ : 0 ≤ η p.1) (hη₁ : η p.1 ≤ 1)

@@ -134,12 +134,12 @@ private theorem extendLift_normal_pos {a b : ℝ} {φ : ℝ → ℝ} {T : P → 
     rw [hcomp.unique hsum]
     norm_num [normal]
 
-/-- A smooth lifted collar map on an angular interval within one period that
-fixes the central line and has positive central normal derivative extends
-from every compact subinterval to a regular lift. Near each integer angle
-the extension is the identity at every depth. The bar marking and outer-cuff
-gluing in Paper X (§2.2, lines 652–656 and §2.4, lines 864–874) motivate
-these lifted collar coordinates. -/
+/-- Given `0 < a < c ≤ d < b < 1`, an open depth set `S ⊆ ℝ` containing `0`, and a map `T`
+smooth on `(a, b) × S` that fixes `(x, 0)` and has positive normal derivative at `(x, 0)` for
+every `x ∈ (a, b)`, there exists a regular lift `F` on `S` agreeing with `T` on `[c, d] × S` and
+equal to the identity whenever `Int.fract x ∉ (a, b)` (in particular when
+`|x - n| < min a (1 - b)` for an integer `n`). This is a local coordinate construction for a
+supplied collar lift motivated by Paper X (§2.2, lines 652–656, and §2.4, lines 864–874). -/
 theorem exists_regularLift_extension {a b c d : ℝ} (ha : 0 < a) (hac : a < c)
     (hcd : c ≤ d) (hdb : d < b) (hb : b < 1)
     {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S) {T : P → P}
