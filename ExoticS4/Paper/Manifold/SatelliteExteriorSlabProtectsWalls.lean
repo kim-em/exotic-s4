@@ -143,23 +143,19 @@ theorem smoothCuffSet_subset_protectedExteriorSlab (p : ℕ) (hp : Odd p) (n : �
   rw [Homeomorph.symm_apply_apply, slitCollar_coordinate, slitDepth_zero]
   norm_num
 
-/-- Given a continuous map from the cylinder whose zero section lies on the
-rounded exterior cuff and a positive radius `R`, there is a uniform closed
-band of radius less than `R` mapped into the open exterior slab
-(X, lines 868–875). -/
-theorem exists_protectedExteriorSlab_band (p : ℕ) (hp : Odd p) (n : ℤ)
-    {f : Circle × ℝ → IntrinsicBoundary p hp} (hf : Continuous f)
-    (hzero : ∀ w, f (w, 0) ∈ smoothCuffSet p hp n) {R : ℝ} (hR : 0 < R) :
-    ∃ r : ℝ, 0 < r ∧ r < R ∧
-      ∀ q : Circle × ℝ, |q.2| ≤ r → f q ∈ protectedExteriorSlab p hp n := by
-  have hN : IsOpen (f ⁻¹' (protectedExteriorSlab p hp n : Set _)) :=
-    (protectedExteriorSlab p hp n).isOpen.preimage hf
-  have hzero' : (univ : Set Circle) ×ˢ ({0} : Set ℝ) ⊆
-      f ⁻¹' (protectedExteriorSlab p hp n : Set _) := by
+/-- Given a continuous map from the cylinder whose zero section maps into an open
+set and a positive radius `R`, some closed band of positive radius less than `R`
+also maps into the open set (X, lines 652–656 and 868–875). -/
+theorem exists_closedCylinderBand_mapsTo
+    {Y : Type*} [TopologicalSpace Y] {f : Circle × ℝ → Y} (hf : Continuous f)
+    {V : Set Y} (hV : IsOpen V) (hzero : ∀ w, f (w, 0) ∈ V) {R : ℝ} (hR : 0 < R) :
+    ∃ r : ℝ, 0 < r ∧ r < R ∧ ∀ q : Circle × ℝ, |q.2| ≤ r → f q ∈ V := by
+  have hN : IsOpen (f ⁻¹' V) := hV.preimage hf
+  have hzero' : (univ : Set Circle) ×ˢ ({0} : Set ℝ) ⊆ f ⁻¹' V := by
     rintro ⟨w,d⟩ ⟨_,hd⟩
-    have hd' : d = 0 := Set.mem_singleton_iff.mp hd
+    have hd' : d = 0 := mem_singleton_iff.mp hd
     subst d
-    exact smoothCuffSet_subset_protectedExteriorSlab p hp n (hzero w)
+    exact hzero w
   obtain ⟨U, J, _, hJ, hU, h0J, hNJ⟩ :=
     generalized_tube_lemma isCompact_univ isCompact_singleton hN hzero'
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hJ 0 (h0J (by simp))
@@ -170,6 +166,18 @@ theorem exists_protectedExteriorSlab_band (p : ℕ) (hp : Odd p) (n : ℤ)
   refine ⟨hU (mem_univ _), hball ?_⟩
   rw [Metric.mem_ball, Real.dist_eq, sub_zero]
   exact hq.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ))
+
+/-- Given a continuous map from the cylinder whose zero section lies on the
+rounded exterior cuff and a positive radius `R`, there is a uniform closed
+band of radius less than `R` mapped into the open exterior slab
+(X, lines 868–875). -/
+theorem exists_protectedExteriorSlab_band (p : ℕ) (hp : Odd p) (n : ℤ)
+    {f : Circle × ℝ → IntrinsicBoundary p hp} (hf : Continuous f)
+    (hzero : ∀ w, f (w, 0) ∈ smoothCuffSet p hp n) {R : ℝ} (hR : 0 < R) :
+    ∃ r : ℝ, 0 < r ∧ r < R ∧
+      ∀ q : Circle × ℝ, |q.2| ≤ r → f q ∈ protectedExteriorSlab p hp n :=
+  exists_closedCylinderBand_mapsTo hf (protectedExteriorSlab p hp n).isOpen
+    (fun w ↦ smoothCuffSet_subset_protectedExteriorSlab p hp n (hzero w)) hR
 
 /-- Given homeomorphisms `H` and `K` agreeing off the `H`-preimage of the closure
 of the exterior slab and a point of an open puncture wall at whose preimage

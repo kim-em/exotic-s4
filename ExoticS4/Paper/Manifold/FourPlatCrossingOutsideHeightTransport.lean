@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Manifold.FourPlatCrossingMeridianFamily
 import ExoticS4.Paper.Manifold.FourPlatCrossingOutsideAccess
 import ExoticS4.Paper.Manifold.FourPlatCrossingZeroCircle
 
@@ -16,6 +17,8 @@ open scoped OAI.AlgebraicTopology.VanKampen unitInterval
 noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
+
+open MeridianFamily
 
 /-- The strict exterior in the original punctured zero plane (X, lines 947–955). -/
 abbrev OutsideZeroSlice := {z : ZeroSlice // 1 < ‖z.val + 1‖}
@@ -109,15 +112,12 @@ private theorem continuous_upperArc {X : Type*} [TopologicalSpace X] {a b : X �
   unfold upperArc liftHeight
   fun_prop
 
-private theorem strand_real (h : Height) (w : ℂ) (hw : w ∈ strandSlice h.val) : w.im = 0 := by
-  rw [strandSlice_eq h] at hw
-  rcases hw with he | he | he | he <;> rw [he] <;> simp
-
 private def hZero : Height := ⟨0, by norm_num⟩
 
 private def upperPoint (a b : OutsideZeroSlice) (ha : 0 ≤ a.val.val.im)
     (hb : 0 ≤ b.val.val.im) (t : I) : OutsideZeroSlice :=
-  ⟨⟨_, upperArc_avoids (strand_real hZero) a.val.property b.val.property ha hb t⟩,
+  ⟨⟨_, upperArc_avoids (fun _ hw => strandSlice_im_zero hZero hw)
+      a.val.property b.val.property ha hb t⟩,
     upperArc_outside a.property b.property ha hb t⟩
 
 private theorem continuous_upperPoint {X : Type*} [TopologicalSpace X] {a b : X → OutsideZeroSlice}
@@ -145,73 +145,6 @@ theorem outsideUpperAccess_homotopic {x y : OutsideZeroSlice} (a b : Path x y)
   · change upperArc (a 1).val.val (b 1).val.val t = (a 1).val.val
     rw [a.target, b.target, upperArc_self]
 
-private abbrev Params := Height × Ioc (0 : ℝ) 1
-
-private def radius (p : Params) : ℝ := p.2.val * (outer p.1 - inner p.1) / 2
-
-private theorem radius_pos (p : Params) : 0 < radius p :=
-  half_pos (mul_pos p.2.property.1 (sub_pos.mpr (inner_outer_bounds p.1).2.1))
-
-private theorem radius_le (p : Params) : radius p ≤ (outer p.1 - inner p.1) / 2 := by
-  unfold radius
-  have := mul_le_mul_of_nonneg_right p.2.property.2
-    (sub_nonneg.mpr (inner_outer_bounds p.1).2.1.le)
-  linarith
-
-private theorem continuous_radius : Continuous radius := by
-  unfold radius
-  exact (((continuous_subtypeVal.comp continuous_snd).mul
-    ((continuous_outer.comp continuous_fst).sub
-      (continuous_inner.comp continuous_fst))).div_const _)
-
-private theorem continuous_puncture (i : Fin 4) : Continuous (fun h => slicePuncture h i) := by
-  fin_cases i
-  · exact Complex.continuous_ofReal.comp continuous_outer.neg
-  · exact Complex.continuous_ofReal.comp continuous_inner.neg
-  · exact Complex.continuous_ofReal.comp continuous_inner
-  · exact Complex.continuous_ofReal.comp continuous_outer
-
-private theorem real_dist (a b : ℝ) : dist (a : ℂ) (b : ℂ) = |a - b| := by
-  rw [dist_eq_norm, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-
-private theorem radius_lt_puncture_dist (p : Params) (i j : Fin 4) (hi : 2 ≤ i.val)
-    (hne : j ≠ i) : radius p < dist (slicePuncture p.1 j) (slicePuncture p.1 i) := by
-  have hr := radius_le p
-  obtain ⟨ha, hb, hc, hd⟩ := strand_windows p.1
-  unfold slicePuncture
-  rw [real_dist]
-  fin_cases i <;> fin_cases j <;> try contradiction
-  all_goals
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Fin.reduceFinMk, Matrix.cons_val, gt_iff_lt]
-    first | apply lt_abs.mpr; left; linarith | apply lt_abs.mpr; right; linarith
-
-private def circleCoord (p : Params) (i : Fin 4) (z : Circle) : ℂ :=
-  slicePuncture p.1 i + (radius p : ℂ) * (z : ℂ)
-
-private theorem circle_dist (p : Params) (i : Fin 4) (z : Circle) :
-    dist (circleCoord p i z) (slicePuncture p.1 i) = radius p := by
-  simp [circleCoord, dist_eq_norm, Real.norm_of_nonneg (radius_pos p).le]
-
-private theorem circle_mem (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) (z : Circle) :
-    circleCoord p i z ∉ strandSlice p.1.val := by
-  intro hm
-  have h : ∃ j, circleCoord p i z = slicePuncture p.1 j := by
-    rw [strandSlice_eq] at hm
-    rcases hm with he | he | he | he
-    · exact ⟨0, he⟩
-    · exact ⟨1, he⟩
-    · exact ⟨2, he⟩
-    · exact ⟨3, he⟩
-  obtain ⟨j, hj⟩ := h
-  have hd := circle_dist p i z
-  rw [hj] at hd
-  by_cases he : j = i
-  · subst j
-    rw [dist_self] at hd
-    exact (radius_pos p).ne hd
-  · exact (radius_lt_puncture_dist p i j hi he).ne hd.symm
-
 private theorem circle_outside (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) (z : Circle) :
     1 < ‖circleCoord p i z + 1‖ := by
   have ht := dist_triangle (slicePuncture p.1 i) (circleCoord p i z) (-1)
@@ -229,37 +162,8 @@ private theorem circle_outside (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) (z : 
   rw [dist_eq_norm (circleCoord p i z), sub_neg_eq_add] at ht
   linarith
 
-private theorem ball_radius_le {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
-    (B : StrandMeridianBall h i) : B.radius ≤ outer h - inner h := by
-  have hio := (inner_outer_bounds h).2.1
-  by_contra! hlt
-  fin_cases i <;> norm_num at hi
-  · have hm : slicePuncture h 3 ∈ ball (slicePuncture h 2) B.radius := by
-      change dist ((outer h : ℝ) : ℂ) ((inner h : ℝ) : ℂ) < _
-      rw [real_dist, abs_of_nonneg (by linarith)]
-      linarith
-    have := congrArg Complex.re (B.only_puncture _ hm (slicePuncture_mem h 3))
-    simp [slicePuncture] at this
-    linarith
-  · have hm : slicePuncture h 2 ∈ ball (slicePuncture h 3) B.radius := by
-      change dist ((inner h : ℝ) : ℂ) ((outer h : ℝ) : ℂ) < _
-      rw [real_dist, abs_of_nonpos (by linarith)]
-      linarith
-    have := congrArg Complex.re (B.only_puncture _ hm (slicePuncture_mem h 2))
-    simp [slicePuncture] at this
-    linarith
-
-private def ballParams {h : Height} {i : Fin 4} (hi : 2 ≤ i.val) (B : StrandMeridianBall h i) :
-    Params := (h, ⟨B.radius / (outer h - inner h),
-      div_pos B.radius_pos (sub_pos.mpr (inner_outer_bounds h).2.1),
-      (div_le_one (sub_pos.mpr (inner_outer_bounds h).2.1)).mpr (ball_radius_le hi B)⟩)
-
-private theorem radius_ballParams {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
-    (B : StrandMeridianBall h i) : radius (ballParams hi B) = B.radius / 2 := by
-  exact congrArg (· / 2) (div_mul_cancel₀ _ (sub_ne_zero.mpr (inner_outer_bounds h).2.1.ne'))
-
-private def circlePhysical (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) (z : Circle) :
-    Slice p.1 := ⟨_, circle_mem p i hi z⟩
+private def circlePhysical (p : Params) (i : Fin 4) (z : Circle) :
+    Slice p.1 := ⟨_, circleCoord_not_mem_strandSlice p i z⟩
 
 private def bandOutside (h : Height) (w : Slice h) (hw : 1 < ‖w.val + 1‖) : OutsideZeroSlice :=
   ⟨bandSliceToZero h w, by
@@ -267,7 +171,7 @@ private def bandOutside (h : Height) (w : Slice h) (hw : 1 < ‖w.val + 1‖) : 
     exact bandStraighten_outside h hw⟩
 
 private def circleZero (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) (z : Circle) : OutsideZeroSlice :=
-  bandOutside p.1 (circlePhysical p i hi z) (circle_outside p i hi z)
+  bandOutside p.1 (circlePhysical p i z) (circle_outside p i hi z)
 
 private theorem circleZero_one_im (p : Params) (i : Fin 4) (hi : 2 ≤ i.val) :
     0 ≤ (circleZero p i hi 1).val.val.im := by
@@ -297,43 +201,8 @@ private def upperAccessFamily {P : Type*} [TopologicalSpace P] (m : C(P, Outside
 private def accessFamily (i : Fin 4) (hi : 2 ≤ i.val) :=
   upperAccessFamily (circleFamily i hi 1) (fun p => circleZero_one_im p i hi)
 
-private def basedPath {X : Type*} [TopologicalSpace X] {x y : X} (a : Path x y)
-    (c : Path y y) : Path x x := a.trans (c.trans a.symm)
-
 private def basedFamily (i : Fin 4) (hi : 2 ≤ i.val) :=
   basedPath (accessFamily i hi) (Circle.expLoop.map (circleFamily i hi).continuous)
-
-private theorem eval_homotopic {P Y : Type*} [TopologicalSpace P] [LocallyCompactSpace P]
-    [TopologicalSpace Y] [PathConnectedSpace P] {y : Y}
-    (γ : Path (ContinuousMap.const P y) (ContinuousMap.const P y)) (p q : P) :
-    (γ.map (continuous_eval_const p)).Homotopic (γ.map (continuous_eval_const q)) := by
-  let d := PathConnectedSpace.somePath p q
-  refine ⟨{ toFun := fun x => γ x.2 (d x.1)
-            continuous_toFun := continuous_eval.comp
-              ((γ.continuous.comp continuous_snd).prodMk (d.continuous.comp continuous_fst))
-            map_zero_left := fun t => congrArg (γ t) d.source
-            map_one_left := fun t => congrArg (γ t) d.target
-            prop' := ?_ }⟩
-  intro t u hu
-  rcases hu with hu | hu <;> subst u
-  · change γ 0 (d t) = γ 0 p
-    rw [γ.source]
-    rfl
-  · change γ 1 (d t) = γ 1 p
-    rw [γ.target]
-    rfl
-
-private instance : PathConnectedSpace Params := by
-  let : PathConnectedSpace Height := isPathConnected_iff_pathConnectedSpace.mp
-    ((convex_Ioo (𝕜 := ℝ) _ _).isPathConnected ⟨0, by norm_num⟩)
-  let : PathConnectedSpace (Ioc (0 : ℝ) 1) := isPathConnected_iff_pathConnectedSpace.mp
-    ((convex_Ioc (𝕜 := ℝ) _ _).isPathConnected ⟨1, by norm_num⟩)
-  infer_instance
-
-private instance : LocallyCompactSpace Params := by
-  let : LocallyCompactSpace Height := isOpen_Ioo.locallyCompactSpace
-  let : LocallyCompactSpace (Ioc (0 : ℝ) 1) := isLocallyClosed_Ioc.locallyCompactSpace
-  infer_instance
 
 /-- The selected positive strand meridian in the fixed exterior after band straightening
 (X, lines 947–955 and 1034–1039). -/
@@ -354,11 +223,11 @@ def outsideMeridianZeroLoop {h : Height} {i : Fin 4} (hi : 2 ≤ i.val) (B : Str
 
 private theorem circleZero_ball {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
     (B : StrandMeridianBall h i) (z : Circle) :
-    circleZero (ballParams hi B) i hi z = outsideBandMeridian hi B z := by
+    circleZero (ballParams B) i hi z = outsideBandMeridian hi B z := by
   apply Subtype.ext
   apply congrArg (bandSliceToZero h)
   apply Subtype.ext
-  change circleCoord (ballParams hi B) i z = (B.meridian z).val
+  change circleCoord (ballParams B) i z = (B.meridian z).val
   unfold circleCoord
   rw [radius_ballParams]
   rfl
@@ -366,8 +235,8 @@ private theorem circleZero_ball {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
 private theorem eval_ball {h : Height} {i : Fin 4} (hi : 2 ≤ i.val) (B : StrandMeridianBall h i)
     (a : Path outsideZeroMark (outsideBandMeridian hi B 1)) (ha : ∀ t, 0 ≤ (a t).val.val.im) :
     (outsideMeridianZeroLoop hi B a).Homotopic
-      ((basedFamily i hi).map (continuous_eval_const (ballParams hi B))) := by
-  let p := ballParams hi B
+      ((basedFamily i hi).map (continuous_eval_const (ballParams B))) := by
+  let p := ballParams B
   let f := (accessFamily i hi).map (continuous_eval_const p)
   let d := f.cast rfl (circleZero_ball hi B 1).symm
   have H := outsideUpperAccess_homotopic a d ha
@@ -396,8 +265,8 @@ theorem outsideMeridianZeroLoop_homotopic {h k : Height} {i : Fin 4} (hi : 2 ≤
     (d : Path outsideZeroMark (outsideBandMeridian hi D 1))
     (ha : ∀ t, 0 ≤ (a t).val.val.im) (hd : ∀ t, 0 ≤ (d t).val.val.im) :
     (outsideMeridianZeroLoop hi B a).Homotopic (outsideMeridianZeroLoop hi D d) :=
-  (eval_ball hi B a ha).trans ((eval_homotopic (basedFamily i hi) (ballParams hi B)
-    (ballParams hi D)).trans (eval_ball hi D d hd).symm)
+  (eval_ball hi B a ha).trans ((eval_homotopic (basedFamily i hi) (ballParams B)
+    (ballParams D)).trans (eval_ball hi D d hd).symm)
 
 /-- The preimage of the original outside marking under band straightening to the common zero plane
 (X, lines 947–955). -/
@@ -455,15 +324,15 @@ theorem exists_outsideMeridianHeightFamily (i : Fin 4) (hi : 2 ≤ i.val)
       (continuous_fst.prodMk continuous_const)) continuous_snd⟩
   have hmim (h : Height) : (m (h,1)).im = 0 := by simp [m, slicePuncture]
   refine ⟨m, a, fun h z => ⟨rfl, hm h z ▸ circle_outside (p h) i hi z,
-    hm h z ▸ circle_mem (p h) i hi z⟩, ?_, ?_⟩
+    hm h z ▸ circleCoord_not_mem_strandSlice (p h) i z⟩, ?_, ?_⟩
   · intro h
     exact ⟨upperArc_zero _ _, upperArc_one _ _⟩
   · intro h t
     have hg := mark_geometry h
     have im : 0 ≤ (m (h,1)).im := (hmim h).ge
     refine ⟨upperArc_outside hg.2 (hm h 1 ▸ circle_outside (p h) i hi 1) hg.1.le im t,
-      upperArc_avoids (strand_real h) (outsideTransportedMark h).property
-        (hm h 1 ▸ circle_mem (p h) i hi 1) hg.1.le im t, ?_⟩
+      upperArc_avoids (fun _ hw => strandSlice_im_zero h hw) (outsideTransportedMark h).property
+        (hm h 1 ▸ circleCoord_not_mem_strandSlice (p h) i 1) hg.1.le im t, ?_⟩
     intro ht
     have ht' : t.val < 1 := lt_of_le_of_ne t.property.2 (fun e => ht (Subtype.ext e))
     exact add_pos_of_pos_of_nonneg (add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr ht') hg.1)
