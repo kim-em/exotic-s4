@@ -10,6 +10,7 @@ public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
+public import ExoticS4.Lib.Movie.PlacedPositiveCurl
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -608,6 +609,28 @@ theorem evalSplitSaddleBand_mem {h q : ℤ}
 end SplitSaddleBand
 
 end SplitMorseBands
+
+section PositiveCurlBand
+
+variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+  (hK : ∀ v, IsVertexSquare L p v (K v))
+
+local notation "b₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+
+/-- The first positive Reidemeister I band in the original pole
+coordinates, cut at the reference strand and curl (F l.1272–1283). -/
+def positiveCurlBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
+  traceOn (PositiveCurl.continuation L p b₀) (Icc (-1 / 16) (1 / 128))
+
+/-- The critical band has the same ordered normal equation throughout all
+the original vertex squares (F l.1272–1279). -/
+theorem positiveCurlBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
+    (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
+    (positiveCurlBandTrace hK).f z = normalEquation L p z.2 :=
+  PositiveCurl.continuation_exterior L p b₀ z
+    (((SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz).trans (lt_add_one b₀))
+
+end PositiveCurlBand
 
 end SphericalCobordism
 
