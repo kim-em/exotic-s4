@@ -7,10 +7,11 @@ import ExoticS4.Paper.Manifold.SatelliteCylinderExpandedGluingAtLevels
 /-!
 # Actual relative correction on a preferred transition annulus
 
-The inner and outer level graphs of the same boundary comparison prescribe
-a relative correction on either side of the preferred cuff. The enlarged
-closed annulus stays on its chosen side and the correction fixes all three
-marked cuff maps (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+Given the inner and outer level graphs of the same boundary comparison,
+there is a relative correction on either side of the preferred cuff.
+The enlarged closed annulus stays on its chosen side and the correction
+fixes all three marked cuff maps (X, §2.2, lines 652–656, and §2.4,
+lines 864–883).
 -/
 
 open TauCeti Set Filter Topology TopologicalSpace Manifold
@@ -43,10 +44,11 @@ open private positiveCuff_ne_cuffInclusion_of_nonzero_depth
   from ExoticS4.Paper.Manifold.SatelliteActualPreferredAnnuliAssembly
 
 set_option maxRecDepth 4096 in
-/-- Given ordered, degree-one level graphs of the same comparison, there is a
-relative correction with expanded endpoints in the common cylinder. The
-correction preserves the expanded closed image and agrees with the original
-comparison on both selected levels and off the expanded open annulus
+/-- Given a boundary comparison in a common cylinder with ordered, degree-one
+level graphs and smooth local inverses at both selected levels, there is a
+relative correction with expanded endpoints in the cylinder. The correction
+preserves the expanded closed image and agrees with the original comparison
+on both selected levels and off the expanded open annulus
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredPhysicalAnnulusCorrection_of_order
     {L a b σ : ℝ} (ha : -L < a) (hab : a < b) (hb : b < L) (side : Bool)
@@ -220,13 +222,14 @@ theorem exists_preferredPhysicalAnnulusCorrection_of_order
       (hKG hbS).trans ((congrArg j (hGlevel w).2).trans (hcomparison (hS hbS)).symm)⟩
 
 set_option maxRecDepth 4096 in
-/-- Given the preferred collar formula for `Q` through half-width `η`, the
+/-- Given an open embedding for `Q` in common cylinder coordinates that fixes
+the central circle, the preferred collar formula through half-width `η`,
 agreement of the germs of `Q` and `T'` over the images of the outer levels
 `±R`, and local smooth inverses for `T'` and the angular maps there, the two
 signed annuli admit relative corrections with inner levels at depths `±r`,
 where `0 < r < R`, `r < η`, and `r < rMax`
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_actualAnnulusCorrectionAtCorrectedAnchors_of_centerWidth
+theorem exists_preferredTransition_actualAnnulusCorrectionAtSignedLevels_of_centerWidth
     (T T' : SideComparison (p := p) (hp := hp))
     {R L : ℝ} (hR : 0 < R) (hRL : R < L)
     {W Uo : Opens (SideBoundary (p := p) (hp := hp))}
