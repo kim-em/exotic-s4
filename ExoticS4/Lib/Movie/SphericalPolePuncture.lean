@@ -467,6 +467,14 @@ front and reversed-back transfers (MWW Definition 4.10 and Lemma 4.11). -/
 def trace : SurfaceData (SlabSpace E3) :=
   A.cutoff.trace A.radius_pos A.translation_small C.sourceData
 
+/-- Every point of the punctured cylinder has its material point in the
+original tangle (MWW Definition 4.10). -/
+theorem trace_exists_source {t : ℝ} {y : E3} (hy : (t, y) ∈ A.trace.carrier) :
+    ∃ z ∈ C.sourceData.carrier, A.cutoff.read A.radius t z = y ∧
+      A.trace.f (t, y) = C.sourceData.f z :=
+  ⟨A.cutoff.unread A.radius_pos A.translation_small t y, hy.2,
+    A.cutoff.read_unread A.radius_pos A.translation_small t y, rfl⟩
+
 /-- Change from the cutoff inversion to the moving spherical coordinates
 (MWW Definition 4.10). -/
 def toSpherical (q : AllTimes × E3) : AllTimes × E3 :=

@@ -73,7 +73,8 @@ private theorem radiusBump_zero {a s : ℝ} (ha : 0 < a) (h : 2 * a ≤ s) :
   (radiusBump a ha).zero_of_le_dist
     (by simpa [radiusBump, Real.dist_eq, abs_of_nonneg (show 0 ≤ s by linarith)])
 
-private theorem outer_pos : 0 < A.outer := by linarith [A.radius_le, A.radius_pos]
+/-- The support radius is positive (MWW Lemma 4.11). -/
+theorem outer_pos : 0 < A.outer := by linarith [A.radius_le, A.radius_pos]
 
 private def innerRadialCutoff (s : ℝ) : ℝ :=
   Real.smoothTransition ((2 * A.outer ^ 2 / 3) * s - 1)
@@ -262,8 +263,35 @@ theorem shearedTrace_at_shear (q : SlabSpace E3) :
       A.shearedTrace.f (A.shear q) = A.trace.f q := by
   simp [shearedTrace, SurfaceData.map]
 
-private def shearCoefficient (t : ℝ) : ℝ :=
+/-- The height-dependent coefficient of the planar shear on the core
+(MWW (3.1), l.433–437). -/
+def shearCoefficient (t : ℝ) : ℝ :=
   A.shearAmplitude * quarterCutoff t * Real.sin (2 * Real.pi * t)
+
+/-- On the plateau the supported shear on the core is the sine shear
+(MWW (3.1), l.433–437). -/
+theorem shearCoefficient_eq_of_abs_le {t : ℝ} (ht : |t - 1 / 4| ≤ 1 / 16) :
+    A.shearCoefficient t = A.shearAmplitude * Real.sin (2 * Real.pi * t) := by
+  rw [shearCoefficient, quarterCutoff_eq_one t ht, mul_one]
+
+/-- On the front transfer the second sine factor, from the depth of the
+moving strand, makes this normalized coefficient nonnegative
+(MWW (3.1), l.433–437). -/
+theorem shearCoefficient_mul_sin_mem_Icc {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
+    A.shearCoefficient t * Real.sin (2 * Real.pi * t) ∈ Icc 0 A.shearAmplitude := by
+  have hb : quarterBump (1 - t) = 0 := by
+    apply quarterBump.zero_of_le_dist
+    change 1 / 8 ≤ dist (1 - t) (1 / 4)
+    rw [Real.dist_eq]
+    linarith [ht.2, le_abs_self (1 - t - 1 / 4)]
+  rw [shearCoefficient, quarterCutoff, hb, add_zero, mul_assoc
+    (A.shearAmplitude * quarterBump t), ← pow_two, mul_assoc]
+  have hs : Real.sin (2 * Real.pi * t) ^ 2 ≤ 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq (2 * Real.pi * t),
+      sq_nonneg (Real.cos (2 * Real.pi * t))]
+  exact ⟨mul_nonneg A.shearAmplitude_pos.le (mul_nonneg quarterBump.nonneg (sq_nonneg _)),
+    mul_le_of_le_one_right A.shearAmplitude_pos.le
+    ((mul_le_of_le_one_right quarterBump.nonneg hs).trans quarterBump.le_one)⟩
 
 /-- The shear preserves the original movie height (MWW (3.1)). -/
 theorem shear_fst (q : SlabSpace E3) : (A.shear q).1 = q.1 := by
@@ -281,7 +309,7 @@ private theorem shear_coordinates (t : ℝ) (z : E3) :
 
 /-- Spatial coordinates of material points after the supported ambient shear.
 They use the same movie height and the same depth (MWW (3.1)). -/
-def shearedRead (t : ℝ) (z : E3) : E3 :=
+@[expose] def shearedRead (t : ℝ) (z : E3) : E3 :=
   (A.shear (t, A.cutoff.read A.radius t z)).2
 
 /-- The core and both joins of the spherical link are carried by the ambient
@@ -326,7 +354,9 @@ private theorem core_radialCutoff (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2)
   · exact one_div_le_one_div_of_le (sq_pos_of_pos A.radius_pos)
       (le_add_of_nonneg_left (sq_nonneg u))
 
-private theorem shearedRead_core (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2) :
+/-- The spatial coordinates on the core have the full sine shear, since
+the radial cutoff is one there (MWW (3.1), l.433–437). -/
+theorem shearedRead_core (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2) :
     let q := meridianReadingShear (A.shearCoefficient t) (meridianArc A.radius u t)
     A.shearedRead t (WithLp.toLp 2 ![u, 0, 0]) = WithLp.toLp 2 ![q.1, q.2.1, q.2.2] := by
   dsimp only
@@ -336,11 +366,13 @@ private theorem shearedRead_core (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2) 
 
 /-- The first two spatial coordinates of the perturbed meridional strand
 (MWW (3.1)). -/
-def shearedProjection (t u : ℝ) : ℝ × ℝ :=
+@[expose] def shearedProjection (t u : ℝ) : ℝ × ℝ :=
   let z := A.shearedRead t (WithLp.toLp 2 ![u, 0, 0])
   (z 0, z 1)
 
-private theorem shearedProjection_core (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2) :
+/-- The core of the actual framed trace uses the rational planar
+parametrization (MWW (3.1), l.433–437). -/
+theorem shearedProjection_core (t : ℝ) {u : ℝ} (hu : |u| ≤ A.outer / 2) :
     A.shearedProjection t u = meridianProjection (A.shearCoefficient t) A.radius u t := by
   rw [shearedProjection, A.shearedRead_core t hu]
   rfl
@@ -482,7 +514,9 @@ private theorem sin_reflect (t : ℝ) :
   rw [show 2 * Real.pi * (1 - t) = -(2 * Real.pi * t - 2 * Real.pi) by ring]
   simp
 
-private theorem shearedRead_axis_reflect (t u : ℝ) :
+/-- Time reflection keeps the planar projection and negates the depth of
+the whole straightened strand (MWW (3.1), l.433–437). -/
+theorem shearedRead_axis_reflect (t u : ℝ) :
     let z : E3 := WithLp.toLp 2 ![u, 0, 0]
     A.shearedRead (1 - t) z = WithLp.toLp 2
       ![A.shearedRead t z 0, A.shearedRead t z 1, -A.shearedRead t z 2] := by
@@ -496,7 +530,9 @@ private theorem shearedRead_axis_reflect (t u : ℝ) :
   ext j
   fin_cases j <;> simp [hn, shearCoefficient, quarterCutoff_reflect, sin_reflect] <;> rfl
 
-private theorem meridianRead_exterior_bound {z : E3} (hz : A.outer ≤ ‖z‖) :
+/-- The fixed exterior lies in the closed ball of radius `1 / A.outer`
+(MWW Lemma 4.11). -/
+theorem meridianRead_exterior_bound {z : E3} (hz : A.outer ≤ ‖z‖) :
     ‖meridianRead 0 0 z‖ ≤ 1 / A.outer := by
   rw [norm_meridianRead, show meridianPole 0 0 = 0 by
     ext j
@@ -607,11 +643,22 @@ private theorem norm_axis_sub_axis (u v : ℝ) :
   rw [← sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _), sq_abs]
   simp [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
 
-private def axisRadius (u : ℝ) : ℝ :=
+/-- The normal pole displacement at a material point of the straight strand
+and its two joining arcs (MWW Lemma 4.11). -/
+@[expose] def axisRadius (u : ℝ) : ℝ :=
   A.cutoff.χ (WithLp.toLp 2 ![u, 0, 0]) * A.radius
 
-private theorem axisRadius_nonneg (u : ℝ) : 0 ≤ A.axisRadius u :=
+/-- The cutoff gives a nonnegative normal displacement (MWW Lemma 4.11). -/
+theorem axisRadius_nonneg (u : ℝ) : 0 ≤ A.axisRadius u :=
   mul_nonneg (A.cutoff.nonneg _) A.radius_pos.le
+
+/-- The horizontal shear leaves the second planar coordinate of the
+straight strand and both joining arcs unchanged (MWW (3.1), l.433–437). -/
+theorem shearedProjection_snd (t u : ℝ) :
+    (A.shearedProjection t u).2 = u / (u ^ 2 + A.axisRadius u ^ 2) := by
+  rw [shearedProjection, shearedRead, A.shear_coordinates, A.cutoff.read_axis,
+    meridianRead_straight]
+  rfl
 
 private theorem axisRadius_lipschitz (u v : ℝ) :
     |A.axisRadius u - A.axisRadius v| ≤ |u - v| := by
@@ -630,7 +677,9 @@ private theorem axisRadius_lipschitz (u v : ℝ) :
       rw [mul_right_comm]
       simpa only [one_mul] using mul_le_mul_of_nonneg_right hsmall.le (abs_nonneg _)
 
-private theorem norm_axis_eq_abs (u : ℝ) : ‖(WithLp.toLp 2 ![u, 0, 0] : E3)‖ = |u| := by
+/-- The norm on the straight strand measures absolute distance along its
+material parameter (MWW Lemma 4.11). -/
+theorem norm_axis_eq_abs (u : ℝ) : ‖(WithLp.toLp 2 ![u, 0, 0] : E3)‖ = |u| := by
   have hz : (WithLp.toLp 2 ![0, 0, 0] : E3) = 0 := by ext j; fin_cases j <;> simp
   simpa only [hz, sub_zero] using norm_axis_sub_axis u 0
 
@@ -653,7 +702,9 @@ private theorem join_cutoff_lower {v : ℝ} (hv : A.outer / 2 < |v|) :
   rw [hq, abs_sub_signed_radius v _, abs_of_pos (sub_pos.mpr hv)] at h
   linarith [neg_le_abs (A.axisRadius v - A.radius)]
 
-private theorem join_cutoff_upper {v : ℝ} (hv : |v| ≤ A.outer) :
+/-- The pole displacement on a join is at most its remaining material
+distance to the stationary exterior (MWW Lemma 4.11). -/
+theorem join_cutoff_upper {v : ℝ} (hv : |v| ≤ A.outer) :
     A.axisRadius v ≤ A.outer - |v| := by
   let a := if 0 ≤ v then A.outer else -A.outer
   have hρ := A.outer_pos
