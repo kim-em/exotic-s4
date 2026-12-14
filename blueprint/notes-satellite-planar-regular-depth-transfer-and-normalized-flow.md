@@ -1,6 +1,5 @@
 # Smooth annular products from a given planar regular depth
 
-Claim `I.10.satellite-planar-regular-depth-to-product-publication-prep`.
 Paper X describes the attaching pairs of pants and their identifications in
 §2.2, lines 652–656, and the separating exterior cuff for the knot-bar in
 §2.4, lines 864–883.

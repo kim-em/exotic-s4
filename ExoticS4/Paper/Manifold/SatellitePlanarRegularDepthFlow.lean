@@ -20,12 +20,13 @@ private abbrev Cylinder := Circle × ℝ
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev CylinderEmbedding := SmoothEmbedding (𝓡 1) CylinderModel ∞ Circle Cylinder
 
-/-- In the signed exponential polar coordinates for a preferred side annulus,
-a scalar taking values in `(0, 1)` on its interior, with nonzero differential there,
-extends after collar interpolation to a compact regular band. Its normalized
-depth flow gives a smooth embedded product of the exact annulus, with the
-original boundary parametrizations (X, §2.2, lines 652–656, and §2.4,
-lines 864–883). -/
+/-- Given a homeomorphism `F` from the standard annulus onto `K` restricting to the smooth
+embeddings `f` and `g`, a nonzero polar parameter `t`, a planar scalar `U` continuous on
+`closure Ω`, smooth and regular with values in `(0, 1)` on `Ω = p '' interior K`, equal to `0`
+on `p ∘ f` and `1` on `p ∘ g`, and a continuous extension `D` of `fderiv ℝ U` to `closure Ω`
+with positive inward derivatives along collars, there is a smooth embedding of `Circle × I`
+onto `K` restricting pointwise to `f` and `g`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_smoothProduct_of_planarDifferential
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w)

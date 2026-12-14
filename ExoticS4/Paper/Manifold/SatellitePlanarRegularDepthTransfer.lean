@@ -64,10 +64,13 @@ private theorem mapsTo_inwardCollar {K : Set Cylinder} (b : Bicollar) (hs : b.so
   rintro _ ⟨x, hx, rfl⟩
   exact hclosed ⟨hx.1, (show 0 < x.2 from hx.2).le⟩
 
-/-- A smooth regular planar scalar, continuous on the closed side annulus,
-with a continuously extended differential and positive inward derivatives,
-gives a compact regular depth band with the prescribed end circles
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from the standard annulus onto `K` restricting to the smooth
+embeddings `f` and `g`, a nonzero polar parameter `t`, a planar scalar `U` continuous on
+`closure Ω`, smooth and regular with values in `(0, 1)` on `Ω = p '' interior K`, equal to `0`
+on `p ∘ f` and `1` on `p ∘ g`, and a continuous extension `D` of `fderiv ℝ U` to `closure Ω`
+with positive inward derivatives along collars, there is a smooth regular depth on a
+neighborhood of `K` whose compact `[0, 1]` band projects onto `K` with endpoint levels
+`range f` and `range g` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_regularDepth_of_planarDifferential
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w)
