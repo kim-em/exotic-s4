@@ -1,17 +1,21 @@
 # Smooth products of the preferred side annuli given harmonic separators
 
-For Paper X, §2.2, lines 652–656, and §2.4, lines 864–883, fix an actual
-preferred transition `A` and its two selected side annuli `S`. The
-[two-product theorem](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionSideAnnulusProductsOfHarmonicSeparators.lean)
-uses the selector's orientation sign, signed depth bound and boundary
-parametrizations. For each side, the separator is harmonic in the signed polar
-domain and ambiently `C¹` on its closure, with boundary values zero and one
-and values in `(0, 1)` in the interior.
+For Paper X, §2.2, lines 652–656, and §2.4, lines 864–883,
+`exists_actualPreferredTransitionWitness_with_sideAnnulusProducts` constructs
+one preferred transition `A` using #2455. The cylinder and buffer coordinates
+fix the zero section pointwise. On a smaller closed strip, the preferred
+collar misses the rim support, the signed collar formula holds, and the
+buffer coordinates are local diffeomorphisms. The nonsmooth locus of the
+rim-corrected comparison `A.T'` lies between the two outer levels. The
+zero-section identity for the buffer coordinates gives the two selected
+side annuli `S`, with a common absolute latitude depth and the prescribed
+pointwise boundary parametrizations.
 
-The smooth outer level for `A` and the fixed-annulus product theorem give a
-smooth embedding onto each `S.annulus side`. The products satisfy
-`S.HasSmoothProducts` by agreeing pointwise with `S.parametrization side` at
-times zero and one. The same outer-level and latitude equalities can be passed
-to `HasSmoothProducts.hasSmoothIsotopies` to obtain isotopies from the outer
-levels of `A.E` to the prescribed latitudes, with each track equal to
-`S.annulus side`.
+Given a separator for each signed polar domain, harmonic in the interior and
+ambiently `C¹` on the closure, the smooth outer levels of `A` and the
+fixed-annulus product theorem give a smooth embedding onto each
+`S.annulus side`. The products agree pointwise with `S.parametrization side`
+at times zero and one. Their circle slices give smooth isotopies from the
+signed outer levels of `A.E` to the corresponding signed latitudes, with each
+track equal to `S.annulus side`.
+[Construction and product theorems](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionSideAnnulusProductsOfHarmonicSeparators.lean)

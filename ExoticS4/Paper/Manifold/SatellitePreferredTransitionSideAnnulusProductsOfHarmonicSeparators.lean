@@ -9,10 +9,12 @@ The products retain the two selected annuli and the boundary parametrizations
 of the same preferred transition (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
 
-open InnerProductSpace Metric Set TauCeti
-open scoped ContDiff
+open InnerProductSpace Manifold Metric Set TauCeti Topology
+open scoped ContDiff Manifold
 
 namespace ExoticS4.KnotBar.Satellite
+
+open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTube
 
 /-- In the signed polar plane of each selected annulus, the outer curve and
 the selected latitude have boundary values zero and one for a harmonic
@@ -59,5 +61,56 @@ theorem ActualPreferredTransitionWitness.hasSmoothProducts_of_c1HarmonicSeparato
       ha₀ (hdepth side) (fun w ↦ by rw [hainv]; exact hlatitude side w)
       u hu hC1 hzero hone hvalues
   exact ⟨P, hP₀, hP₁, hrange⟩
+
+/-- Given the self-band widths and positive bounds on correction depth and cylinder
+half-width, construct a preferred transition with its exact central collar, fixed zero
+section and the nonsmooth locus of the rim-corrected comparison between the outer levels.
+Select the two side annuli in that cylinder. Given ambient `C¹` harmonic separators for
+the selected annuli, they admit smooth products with the original pointwise boundary
+parametrizations and smooth isotopies with precisely those annuli as tracks
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem exists_actualPreferredTransitionWitness_with_sideAnnulusProducts
+    (p : ℕ) (hp : Odd p) {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1)
+    {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε) :
+    ∃ (A : ActualPreferredTransitionWitness p hp) (S : PreferredTransitionSideAnnuli),
+      A.reference.L < ε ∧
+      (∀ w, (A.reference.c (w, 0)).val = (preferredSmoothCuff p hp).toContinuousMap w) ∧
+      (∀ (w : Circle) (h₀ : |(0 : ℝ)| < A.reference.L), A.E ⟨(w, 0), h₀⟩ = (w, 0)) ∧
+      positiveBoundaryNonsmoothLocus p hp A.T' ⊆
+        preferredTransitionAnnularBand A.T' (-A.reference.R) A.reference.R ∧
+      (∃ η ∈ Ioo (0 : ℝ) A.reference.K.radius, η < A.reference.L ∧
+        (∀ (w : Circle) (t : ℝ), |t| ≤ η → (A.reference.K.collar (w, t)).val ∉ A.F) ∧
+        (∀ (w : Circle) (t : ℝ), |t| ≤ η →
+          A.Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
+            (A.reference.K.collar (w, -t)).val) ∧
+        ∀ q : preferredTransitionCuffBuffer A.reference.L, |q.val.2| ≤ η →
+          (A.reference.c (A.E q)).val = (A.reference.K.collar (q.val.1⁻¹, q.val.2)).val ∧
+          IsLocalDiffeomorphAt ((𝓡 1).prod 𝓘(ℝ)) ((𝓡 1).prod 𝓘(ℝ)) ∞ A.E q) ∧
+      (S.orientation = 1 ∨ S.orientation = -1) ∧ 0 < S.depth ∧
+      (∀ side, IsCompact (S.annulus side) ∧
+        S.annulus side ⊆ A.E '' {q | preferredTransitionSideSign side * q.val.2 ∈
+          Ioc 0 A.reference.R} ∧
+        (∀ q ∈ S.annulus side,
+          S.depth ≤ (preferredTransitionSideSign side * S.orientation) * q.2) ∧
+        (∀ w, (S.parametrization side (w, 0)).val =
+          preferredTransitionCuffCoordinates A.E
+            (w, preferredTransitionSideSign side * A.reference.R)) ∧
+        (∀ w, (S.parametrization side (w, 1)).val =
+          (w, (preferredTransitionSideSign side * S.orientation) * S.depth))) ∧
+      (S.HasC1HarmonicSeparators →
+        S.HasSmoothProducts ∧ S.HasSmoothIsotopies A.E A.reference.R) := by
+  obtain ⟨A, hL, hc, _, _, _, _, hE₀, hnonsmooth, hcenter⟩ :=
+    exists_actualPreferredTransitionWitness_with_buffer p hp hδ hr hε
+  obtain ⟨S, horientation, hdepth_pos, hside⟩ :=
+    exists_preferredTransitionSideAnnuli_withOrientation A.reference.radius_pos
+      A.reference.radius_lt A.hE hE₀
+  refine ⟨A, S, hL, hc, hE₀, hnonsmooth, hcenter, horientation, hdepth_pos, hside, ?_⟩
+  intro h
+  have houter := fun side ↦ (hside side).2.2.2.1
+  have hlatitude := fun side ↦ (hside side).2.2.2.2
+  have hproducts :=
+    A.hasSmoothProducts_of_c1HarmonicSeparators S horientation
+      (fun side ↦ (hside side).2.2.1) houter hlatitude h
+  exact ⟨hproducts, hproducts.hasSmoothIsotopies houter hlatitude⟩
 
 end ExoticS4.KnotBar.Satellite
