@@ -33,20 +33,7 @@ and numerical derivative below use the formalization's coordinates.
   radial parameter. It is below `2` exactly below parameter `1` and
   above `2` exactly above parameter `1`.
 
-The cover and support modules come from `449d5157`. The two radius
-modules come from `aa7657a8`. The local prerequisite `4d3e13e7` is the
-copy of draft #2189. Its six paths agree with the locally available
-`051de2aa` and are outside this follow-up.
-
-All four modules elaborate with pinned Lean 4.37.0-rc1 using the
-source-matched import closure of the local prerequisite. The statements
-and proofs agree with the two source commits. The six public declarations
-depend only on `propext`, `Classical.choice` and `Quot.sound`. Scoped
-Batteries lint passed for the four modules.
-
-After an equivalent prerequisite lands, apply only the four modules
-and this note. If declarations were renamed, check the full outer-seam
-map, domain, rim and zero-depth lemmas in `BarAtlas`; the full-seam
-source point and pants replacement in `CutPants`; and the regular-rim
-derivative and smoothed radius declarations in `EndPantsAnnuli.RadialAngle`.
-Check the native face and inner-edge imports if their module layout changes.
+The four modules build on the native outer-seam parametrizations and
+compatibility lemmas merged in maintainer PR #2191 at `eb3fbc5c`.
+The six public declarations depend only on `propext`, `Classical.choice`
+and `Quot.sound`.
