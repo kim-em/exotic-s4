@@ -25,7 +25,9 @@ noncomputable section
 
 open BarPantsCollar BarAttachment BarFourModel
 
-private theorem inverse_chart_smooth {M N : Type} [TopologicalSpace M] [TopologicalSpace N]
+/-- The inverse on the open image of an open embedding that is a local
+diffeomorphism is smooth. -/
+theorem inverse_chart_smooth {M N : Type} [TopologicalSpace M] [TopologicalSpace N]
     [ChartedSpace Four M] [ChartedSpace Four N] [Nonempty M] {f : M → N}
     (ho : IsOpenEmbedding f) (hf : IsLocalDiffeomorph (𝓡 4) (𝓡 4) ∞ f) :
     ContMDiffOn (𝓡 4) (𝓡 4) ∞ (ho.toOpenPartialHomeomorph f).symm

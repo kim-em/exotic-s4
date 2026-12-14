@@ -46,6 +46,21 @@ private def invertFreeGenerators (A : Type) : FreeGroup A ≃* FreeGroup A :=
     simp [v]
   MonoidHom.toMulEquiv v v hh hh
 
+/-- Relabel and reverse the cover's four stable letters to obtain the
+lower-to-higher directions of X l.844–855. -/
+theorem exists_mulEquiv_paperStableLetters_of_basis {G : Type*} [Group G]
+    (letter : Fin 4 → G) (E : G ≃* FreeGroup (Fin 4))
+    (hE : ∀ i, E (letter i) = FreeGroup.of i) :
+    ∃ R : G ≃* FreeGroup Pi1.Bar,
+      ∀ b, R ((letter (stableLetterBar.symm b))⁻¹) = FreeGroup.of b := by
+  let R := (E.trans (FreeGroup.freeGroupCongr stableLetterBar)).trans (invertFreeGenerators Pi1.Bar)
+  refine ⟨R, fun b ↦ ?_⟩
+  change invertFreeGenerators Pi1.Bar (FreeGroup.map stableLetterBar
+    (E ((letter (stableLetterBar.symm b))⁻¹))) = _
+  rw [map_inv, hE, map_inv, FreeGroup.map.of, Equiv.apply_symm_apply, map_inv]
+  change (FreeGroup.lift (fun b : Pi1.Bar ↦ (FreeGroup.of b)⁻¹) (FreeGroup.of b))⁻¹ = _
+  simp
+
 variable (H₁₂ H₀₃ : KnotBarPiece) (a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ : Fin 2 → ℤ)
   (p : CableBar.Section × CableBar.Band)
 
@@ -65,14 +80,7 @@ theorem exists_mulEquiv_paperStableLetters
     ∃ E : Loops Y (j oBase) ≃* FreeGroup Pi1.Bar, ∀ b, E (readBar b) = FreeGroup.of b := by
   obtain ⟨E, hE⟩ :=
     exists_mulEquiv_freeGroup H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p h₁₂ h₄₅ h₀₃
-  let R := (E.trans (FreeGroup.freeGroupCongr stableLetterBar)).trans (invertFreeGenerators Pi1.Bar)
-  refine ⟨R, fun b ↦ ?_⟩
-  change invertFreeGenerators Pi1.Bar
-    (FreeGroup.map stableLetterBar
-      (E ((basedStableLetters H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p (stableLetterBar.symm b))⁻¹))) = _
-  rw [map_inv, hE, map_inv, FreeGroup.map.of, Equiv.apply_symm_apply, map_inv]
-  change ((FreeGroup.lift (fun b : Pi1.Bar ↦ (FreeGroup.of b)⁻¹)) (FreeGroup.of b))⁻¹ = _
-  simp
+  exact exists_mulEquiv_paperStableLetters_of_basis _ E hE
 
 /-- The element prescribed by a directed polygon passage in the actual
 four-bar group. -/

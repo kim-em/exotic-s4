@@ -19,6 +19,8 @@ namespace ExoticS4.KnotBar
 
 open BarPantsCollar BarAttachment
 
+attribute [local instance] finrank_real_complex_fact'
+
 private def printedParameters : Parameters ≃ₜ Parameters :=
   seamZeroPrintedDomain.sumCongr (Homeomorph.refl Domain)
 
@@ -128,6 +130,39 @@ theorem barZeroThreePrintedSeamPair_smooth :
   have ht : barZeroThreePrintedSeamPair.chart.target ⊆ barZeroThreeMarkedSeamPair.chart.target := fun _ h ↦ h.1
   exact ⟨barZeroThreeMarkedSeamPair_smooth.comp printedParameters_smooth.1,
     printedParameters_smooth.2.comp_contMDiffOn (barZeroThreeMarkedSeamPair_symm_smooth.mono ht)⟩
+
+/-- The inverse of the printed attachment on seam zero, expressed in
+the unsheared bar collar coordinates (X l.633–648). -/
+theorem printedAttachment_symm_rawCollar (H : KnotBarPiece) (a b : Fin 2 → ℤ) (p : Domain) :
+    (attachment barZeroThreePrintedSeamPair H a b).symm (rawCollar H 0 p) =
+      seamZeroPrintedCollar (shear (-(a 0)) (-(b 0)) p) := by
+  let S := barZeroThreePrintedSeamPair
+  let e := attachment S H a b
+  let q := (shearDiffeomorph (a 0) (b 0)).symm p
+  have hx : S.chart (.inl q) ∈ e.source :=
+    (attachment_source S H a b).symm ▸ S.chart.map_source (S.source.symm ▸ mem_univ _)
+  have he : e (S.chart (.inl q)) = rawCollar H 0 p :=
+    (attachment_chart S H a b (.inl q)).trans
+      (congrArg (rawCollar H 0) ((shearDiffeomorph (a 0) (b 0)).apply_symm_apply p))
+  exact (congrArg e.symm he).symm.trans (e.left_inv hx)
+
+open TauCeti.Manifold.Orientation in
+/-- The orientation comparison for the actual printed seam-zero gluing
+in native bar coordinates (X l.633–648). -/
+theorem printedAttachment_symm_orientationSign (H : KnotBarPiece) (a b : Fin 2 → ℤ)
+    (o : TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ × ℂ) OSpace
+      (Fin (1 + (2 * Module.finrank ℂ ℂ + 1)))) (p : Domain) :
+    let q := Complex.orientation.sphereOrientation.prod
+      ((TauCeti.complexManifoldOrientation ℂ pants).prod real)
+    let h := shear (-(a 0)) (-(b 0))
+    orientationSign q o ((attachment barZeroThreePrintedSeamPair H a b).symm ∘ rawCollar H 0) p =
+      orientationSign q o seamZeroBarCollar (seamZeroPrintedDomain (h p)) *
+        orientationSign q q h p :=
+  let q := Complex.orientation.sphereOrientation.prod
+    ((TauCeti.complexManifoldOrientation ℂ pants).prod real)
+  (congrArg (fun f : Domain → OSpace ↦ orientationSign q o f p)
+    (funext (printedAttachment_symm_rawCollar H a b))).trans
+    (seamZeroInverseAttachment_orientationSign o (a 0) (b 0) p)
 
 theorem barZeroThreePrintedSeamPair_hasClosedTruncations : barZeroThreePrintedSeamPair.HasClosedTruncations :=
   barZeroThreeMarkedSeamPair.withPrintedSeamZero_hasClosedTruncations barZeroThreeMarkedSeamPair_hasClosedTruncations
