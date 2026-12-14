@@ -25,11 +25,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
-/-- A compact band of regular points of a smooth depth function admits a complete
-smooth flow with unit depth derivative on the band. If the starting depth and
-the prescribed final depth lie in the band, the entire intervening orbit segment
-lies in the band and the flow reaches the prescribed final depth. This gives
-the flow for the annular product construction in X l.652–656 and l.864–883. -/
+/-- Given a smooth depth function `depth : M → ℝ` on a boundaryless finite-dimensional
+smooth Riemannian manifold whose preimage of `Icc a b` is compact and consists of
+regular points (`mfderiv I 𝓘(ℝ) depth x ≠ 0`), there exists a complete jointly smooth
+flow `φ` that advances `depth` by `t` whenever both `depth x` and `depth x + t` lie in
+`Icc a b`. This provides a conditional flow lemma toward the annular product construction
+in Paper X, §2.2, lines 652–656, and §2.4, lines 864–883. -/
 theorem exists_normalizedDepthFlow {depth : M → ℝ} {a b : ℝ}
     (hdepth : ContMDiff I 𝓘(ℝ) ∞ depth)
     (hcompact : IsCompact (depth ⁻¹' Icc a b))
@@ -76,8 +77,11 @@ theorem exists_normalizedDepthFlow {depth : M → ℝ} {a b : ℝ}
       (neg_nonneg.mpr ht.le) (by linarith [hxt.1]) hx.2
     linarith
 
-/-- The orbit segment in the annular product construction (X l.652–656 and
-l.864–883) stays in the band for either sign of the prescribed time. -/
+/-- Given a flow `φ` advancing `depth` by elapsed time while the initial and final depths
+lie in `Icc a b`, and a point `x` with `depth x ∈ Icc a b` and `depth x + t ∈ Icc a b`,
+the orbit segment over `uIcc 0 t` stays in `depth ⁻¹' Icc a b` for either sign of `t`
+(toward the annular product construction in Paper X, §2.2, lines 652–656, and §2.4,
+lines 864–883). -/
 theorem mapsTo_depthFlow_uIcc {N : Type*} [TopologicalSpace N] {φ : Flow ℝ N}
     {depth : N → ℝ} {a b : ℝ}
     (hφ : ∀ x t, depth x ∈ Icc a b → depth x + t ∈ Icc a b → depth (φ t x) = depth x + t)
