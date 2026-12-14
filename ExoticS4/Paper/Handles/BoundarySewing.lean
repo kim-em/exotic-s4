@@ -3,6 +3,7 @@ Full-cofiber change of rings for diagram (13.1), X l.8017–8038.
 -/
 module
 
+public import ExoticS4.Lib.Algebra.ShearModule
 public import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
 public import ExoticS4.Lib.Homological.DGCat.RelativeBarLayers
 public import ExoticS4.Lib.Homological.DGCat.LeftBarCone
@@ -331,5 +332,53 @@ theorem SewnCofibers.strict {f : U.DGFunctor V} {g : F.DGFunctor G}
     (P.left_test a T) ((h a).1 (P.source.restrictRight T) (fun c => hT (P.source.obj c))),
     fun T hT => GComplex.CohGE.of_quasiIsomorphic
       (P.right_test a T) ((h a).2 (P.source.restrictLeft T) (fun c => hT (P.source.obj c)))⟩
+
+section TransverseGauge
+
+open GComplex ShearModule
+
+/-- For one selected cuff, a transverse gauge class cannot die in the cofiber of the
+fiber-axis inclusion. In the cuff application, `V` is the negative eigenspace of simultaneous
+reversal, and `D` represents the slope shears there. The degree-one image of the fiber-axis
+inclusion lies in the fixed submodule for the fiber slope (X l.5688–5704). -/
+theorem transverseGauge_ne_zero_in_cofiber {k : Type} [Field k] {A B : GComplex k}
+    (i : GComplex.Hom A B) {V : Submodule k B.H} (D : ShearPair k V) (h2 : IsUnit (2 : k))
+    (p q r s : ℤ) (hdet : IsUnit ((p * s - q * r : ℤ) : k))
+    (fiber : ∀ y ∈ A.Hδ 1, ∃ z : V,
+      z ∈ LinearMap.ker (D.slopeShear p q ^ 2 - 1) ∧ (z : B.H) = i.mapH y)
+    {x : V} (hx : (x : B.H) ∈ B.Hδ 1)
+    (htrans : x ∈ LinearMap.ker (D.slopeShear r s ^ 2 - 1)) (hne : x ≠ 0) :
+    (coneIncl i).mapH (x : B.H) ≠ 0 := by
+  intro killed
+  obtain ⟨y, hy⟩ := exists_mapH_eq_of_coneIncl i killed
+  obtain ⟨y', hy', hxy'⟩ := i.exists_mem_Hδ_of_mapH_mem (hy.symm ▸ hx)
+  obtain ⟨z, hz, hzx⟩ := fiber y' hy'
+  have hzx' : z = x := Subtype.ext (hzx.trans (hxy'.trans hy))
+  have hboth := Submodule.mem_inf.mpr ⟨hzx' ▸ hz, htrans⟩
+  exact hne (by rwa [fixedSpace_sq_inf_eq_bot_of_isUnit_det D h2 p q r s hdet,
+    Submodule.mem_bot] at hboth)
+
+/-- For the axis change at one cuff, the transverse class survives extension to the relative
+bar. Its length-zero stage is the cofiber of the fiber-axis inclusion. The bound on the
+positive-length layers rules out boundaries from higher stages (X l.5692–5713, 8019–8023). -/
+theorem transverseGauge_ne_zero_in_relativeBar {A B Q : GComplex k}
+    (i : GComplex.Hom A B) (K : Q.Filtration)
+    (zeroStage : GComplex.Hom (cone i) (K.stage 0)) (hzeroStage : zeroStage.QuasiIso)
+    (layers : ∀ n, (cone (K.next n)).CohGE 1)
+    {V : Submodule k B.H} (D : ShearPair k V) (h2 : IsUnit (2 : k))
+    (p q r s : ℤ) (hdet : IsUnit ((p * s - q * r : ℤ) : k))
+    (fiber : ∀ y ∈ A.Hδ 1, ∃ z : V,
+      z ∈ LinearMap.ker (D.slopeShear p q ^ 2 - 1) ∧ (z : B.H) = i.mapH y)
+    {x : V} (hx : (x : B.H) ∈ B.Hδ 1)
+    (htrans : x ∈ LinearMap.ker (D.slopeShear r s ^ 2 - 1)) (hne : x ≠ 0) :
+    ((K.incl 0).comp (zeroStage.comp (coneIncl i))).mapH (x : B.H) ≠ 0 := by
+  intro killed
+  apply transverseGauge_ne_zero_in_cofiber i D h2 p q r s hdet fiber hx htrans hne
+  apply hzeroStage.1
+  rw [map_zero]
+  apply K.incl_zero_injective layers _ (zeroStage.mapH_mem_Hδ ((coneIncl i).mapH_mem_Hδ hx))
+  simpa only [Hom.mapH_comp, LinearMap.comp_apply] using killed
+
+end TransverseGauge
 
 end ExoticS4.Handles
