@@ -549,6 +549,62 @@ theorem notMem_closure_projectionDouble_points {f : M → W} (hf : ContMDiff I Q
   obtain ⟨z, hn, hz⟩ := mem_closure_iff_nhds.mp h _ hNo
   exact hn hz
 
+omit [IsManifold I ∞ M] in
+/-- Local coordinates supplied by the two planar coordinates imply that the
+projection retaining movie height is immersive (F l.587–601). -/
+theorem injective_projection_mfderiv_of_planar_localDiffeomorph {e : M → V}
+    (he : ContMDiff I J ∞ e) {x : M}
+    (h : IsLocalDiffeomorphAt I I ∞ (fun y => ((e y).1.1, (e y).1.2.1)) x) :
+    Injective (mfderiv I Q (fun y => (e y).1) x) := by
+  let π := ContinuousLinearMap.fst ℝ W ℝ
+  have hi := h.isInvertible_mfderiv (by simp)
+  change (mfderiv I I (projectedPlane ∘ (π ∘ e)) x : E →L[ℝ] E).IsInvertible at hi
+  rw [mfderiv_comp x
+    (projectedPlane.contDiff.contMDiff.mdifferentiableAt (by simp : ∞ ≠ 0))
+    ((π.contDiff.contMDiff.comp he).mdifferentiableAt (by simp)),
+    ContinuousLinearMap.mfderiv_eq] at hi
+  exact (show Injective (projectedPlane ∘ (mfderiv I Q (π ∘ e) x : E →L[ℝ] W)) from
+    hi.bijective.injective).of_comp
+
+omit [IsManifold I ∞ M] in
+/-- A constant translation in movie height preserves the transverse branch
+equation and translates the height-depth coordinates (F l.587–601). -/
+theorem projectionBranch_translateHeight {e g : M → V} {x : M} {v : ℝ}
+    (h : g =ᶠ[𝓝 x] fun y => e y + (((0, (0, v)), 0) : V))
+    (hCoord : IsLocalDiffeomorphAt I I ∞ (fun y => ((e y).1.2.2, (e y).2)) x)
+    (hZero : projectionDepthDerivative e x = 0)
+    (hReg : IsLocalDiffeomorphAt I I ∞ (projectionDepthDerivative e) x) :
+    IsLocalDiffeomorphAt I I ∞ (fun y => ((g y).1.2.2, (g y).2)) x ∧
+      projectionDepthDerivative g x = 0 ∧
+      IsLocalDiffeomorphAt I I ∞ (projectionDepthDerivative g) x := by
+  let d : V := ((0, (0, v)), 0)
+  let tr : E ≃ₘ^∞⟮I, I⟯ E :=
+    { toEquiv := Equiv.addRight (heightDepth d)
+      contMDiff_toFun := (contDiff_id.add contDiff_const).contMDiff
+      contMDiff_invFun := (contDiff_id.sub contDiff_const).contMDiff }
+  have hC : IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ g) x :=
+    (IsLocalDiffeomorphAt.comp (hf := hCoord) (hg := tr.isLocalDiffeomorph _)).congr_of_eventuallyEq
+      (h.mono fun y hy => by
+        change heightDepth (g y) = heightDepth (e y) + heightDepth d
+        rw [hy, map_add])
+  have hDeriv (L : V →L[ℝ] E) :
+      ∀ᶠ y in 𝓝 x, mfderiv I I (L ∘ g) y = mfderiv I I (L ∘ e) y := by
+    filter_upwards [h.eventuallyEq_nhds] with y hy
+    have hL : L ∘ g =ᶠ[𝓝 y] fun z => (L ∘ e) z + L d :=
+      hy.mono fun z hz => by
+        change L (g z) = L (e z) + L d
+        rw [hz, map_add]
+    ext u
+    exact (mvfderiv_apply_eq_mfderiv_apply (L ∘ g) y u).symm.trans
+      ((DFunLike.congr_fun (hL.mvfderiv_eq.trans (mvfderiv_add_const (L ∘ e) (L d) y)) u).trans
+        (mvfderiv_apply_eq_mfderiv_apply (L ∘ e) y u))
+  have hSlope : projectionDepthDerivative g =ᶠ[𝓝 x] projectionDepthDerivative e := by
+    filter_upwards [hDeriv planar, hDeriv heightDepth] with y hp hh
+    unfold projectionDepthDerivative
+    rw [hp, hh]
+    rfl
+  exact ⟨hC, hSlope.eq_of_nhds.trans hZero, hReg.congr_of_eventuallyEq hSlope⟩
+
 namespace SphericalCobordism
 
 open SmoothSphericalCrossings
@@ -627,22 +683,8 @@ theorem exists_projectedShell_with_transverse_branches {source target : FramedLi
   let C := F.core ∩ H ⁻¹' Icc a b
   have hC : IsCompact C := F.compact_core.inter_right
     (isClosed_Icc.preimage he.isEmbedding.continuous.fst.snd.snd)
-  have hImm (x : M) (hx : x ∈ P) :
-      Injective (mfderiv I Q (π ∘ e) x) := by
-    have h := (hLocal x hx).isInvertible_mfderiv (by simp)
-    have heq : (mfderiv I I G x : E →L[ℝ] E) =
-        projectedPlane.comp (mfderiv I Q (π ∘ e) x) := by
-      change (mfderiv I I (projectedPlane ∘ (π ∘ e)) x : E →L[ℝ] E) = _
-      rw [mfderiv_comp x
-        (projectedPlane.contDiff.contMDiff.mdifferentiableAt (by simp : ∞ ≠ 0))
-        ((π.contDiff.contMDiff.comp he.contMDiff).mdifferentiableAt (by simp)),
-        ContinuousLinearMap.mfderiv_eq]
-      rfl
-    change (mfderiv I I G x : E →L[ℝ] E).IsInvertible at h
-    rw [heq] at h
-    have hInj : Injective (projectedPlane ∘ (mfderiv I Q (π ∘ e) x : E →L[ℝ] W)) :=
-      h.bijective.injective
-    exact hInj.of_comp
+  have hImm (x : M) (hx : x ∈ P) : Injective (mfderiv I Q (π ∘ e) x) :=
+    injective_projection_mfderiv_of_planar_localDiffeomorph he.contMDiff (hLocal x hx)
   obtain ⟨Ψ, K₁, hK₁, hK₁U, hFix₁, hHeightDepth, hBranchFinite, hBranches⟩ :=
     exists_relativeTransverseProjectionBranches he hC hU
       (fun x hx hSing => ⟨⟨ha.trans_le hx.2.1, hx.2.2.trans_lt hb⟩,

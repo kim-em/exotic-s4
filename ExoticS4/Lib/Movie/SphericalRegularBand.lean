@@ -4,6 +4,7 @@ module
 public import ExoticS4.Lib.Movie.SphericalCobordismMorse
 public import ExoticS4.Lib.Movie.MovingTraceRecut
 import ExoticS4.Lib.Movie.RegularSlabExistence
+import ExoticS4.Lib.Movie.SphericalBranchHeights
 
 /-! # Compact regular bands of the projected spherical cobordism -/
 
@@ -150,6 +151,89 @@ theorem exists_regularBandTransport {source target : FramedLink}
   rw [hT, ← hSection, ← hSlab]
   exact P.movingTrace_sameGerm hf hab (fun _ => rfl)
 
+/-- The spherical shell admits a compact band of positive length free of
+height critical points and projection branches. The supported transport agrees
+with the full ordered normal germ on every overlap and pastes along arbitrary
+finite subdivisions of the band (F l.582–605 and 692–700). -/
+theorem exists_branchFreeRegularBandSubdivision {source target : FramedLink}
+    (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
+    ∃ (A : PolePlacement AllRadii) (Φ : Diffeotopy FlagModel ∞ FlagAmbientSpace)
+      (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)
+      (_ : IsManifold Src ∞ M) (F : FlagFamily M) (a b : ℝ),
+      let T := sphericalSlab ((S.projectedFlagShell A p.point).map Φ.final.toEquiv)
+      let g := Φ.final ∘ F.embed 0
+      1 / 2 < a ∧ a < b ∧ b < 1 ∧
+      (∀ x, (g x).1.2.2 ∈ Icc a b →
+        Injective (mfderiv Src 𝓘(ℝ, FlagProjectionSpace) (fun y => (g y).1) x)) ∧
+      ∀ (C : Set E3), IsClosed C → (∀ z ∈ (traceOn T (Icc a b)).carrier, z.2 ∉ C) →
+        ∃ P : SpatialTransport E3 a C,
+          let profile := sectionAt T a
+          let U := P.movingTrace profile
+          (∀ l r, a ≤ l → r ≤ b →
+            Nonempty (RelativeSlabRealization (productTrace (sectionAt U l) (Icc l r))
+              (traceOn T (Icc l r)) (univ ×ˢ C))) ∧
+          (∀ l r l' r',
+            (traceOn (traceOn ((P.rebase l).movingTrace (sectionAt U l)) (Icc l r))
+              (Icc l' r')).SameGerm
+            (traceOn (traceOn ((P.rebase l').movingTrace (sectionAt U l')) (Icc l' r'))
+              (Icc l r))) ∧
+          ∀ cuts : FramedMovie.ProductCuts a b,
+            (traceOn T (Icc a b)).SameGerm (cuts.movingTrace P profile) := by
+  obtain ⟨c₀, c₁, A, _, _, M, top, charts, smooth, F, hlo, hmid, hhi, hShell⟩ :=
+    S.exists_projectedShell_with_distinct_branch_heights p q
+  let := top
+  let := charts
+  let := smooth
+  obtain ⟨u, hu, huv₀⟩ := exists_between hmid
+  obtain ⟨v, huv, hv⟩ := exists_between huv₀
+  obtain ⟨Φ, _, _, _, _, hcarrier, hSat, _, hP, hB, _⟩ := hShell u v hu huv.le hv
+  let H (x : M) := (Φ.final (F.embed 0 x)).1.2.2
+  let P := criticalPoints Src H ∩ F.core
+  let B := {x ∈ F.core ∩ H ⁻¹' Icc u v | ¬ Injective
+    (mfderiv Src 𝓘(ℝ, FlagProjectionSpace) (fun y => (Φ.final (F.embed 0 y)).1) x)}
+  let K := H '' (P ∪ B)
+  have hK : K.Finite := (hP.union hB).image H
+  obtain ⟨t, htK, ht⟩ := (hK.countable.dense_compl ℝ).exists_mem_open isOpen_Ioo
+    (nonempty_Ioo.mpr huv)
+  let W := Ioo u v ∩ Kᶜ
+  have hW : IsOpen W := isOpen_Ioo.inter hK.isClosed.isOpen_compl
+  obtain ⟨l, r, hlr, hsub⟩ := hW.exists_Ioo_subset ⟨t, ht, htK⟩
+  obtain ⟨a, ha₀, ha₁⟩ := exists_between hlr
+  obtain ⟨b, hab, hb₁⟩ := exists_between ha₁
+  have hBand : Icc a b ⊆ W := fun x hx => hsub ⟨ha₀.trans_le hx.1, hx.2.trans_lt hb₁⟩
+  have ha : 1 / 2 < a := (hlo.trans hu).trans (hBand ⟨le_rfl, hab.le⟩).1.1
+  have hb : b < 1 := (hBand ⟨hab.le, le_rfl⟩).1.2.trans (hv.trans hhi)
+  have hreg : Disjoint (Icc a b) (H '' P) := disjoint_left.mpr fun x hx hp =>
+    (hBand hx).2 (image_mono subset_union_left hp)
+  have hNoBranch (x : M) (hx : H x ∈ Icc a b) :
+      Injective (mfderiv Src 𝓘(ℝ, FlagProjectionSpace) (fun y => (Φ.final (F.embed 0 y)).1) x) := by
+    by_contra hrank
+    have hroom := (hBand hx).1
+    have hxB : x ∈ B := ⟨⟨hSat ⟨ha.le.trans hx.1, hx.2.trans hb.le⟩, hroom.1.le, hroom.2.le⟩,
+      hrank⟩
+    exact (hBand hx).2 (mem_image_of_mem H (Or.inr hxB))
+  refine ⟨A, Φ, M, top, charts, smooth, F, a, b, ha, hab, hb, hNoBranch, ?_⟩
+  intro C hC hclear
+  obtain ⟨P, hP⟩ := S.exists_regularBandTransport A p.point Φ.final F ha hab.le hb
+    hC hcarrier hSat hreg hclear
+  let T := sphericalSlab ((S.projectedFlagShell A p.point).map Φ.final.toEquiv)
+  let U := P.movingTrace (sectionAt T a)
+  refine ⟨P, ?_, ?_, ?_⟩
+  · intro u v hu hv
+    obtain ⟨g⟩ := P.exists_realization_recut (sectionAt T a) u v
+    have h := traceOn_sameGerm hP (Icc u v)
+    rw [traceOn_traceOn, traceOn_traceOn, inter_eq_right.mpr (Icc_subset_Icc hu hv)] at h
+    exact ⟨{ g with germ := h.trans g.germ }⟩
+  · intro u v u' v'
+    change (traceOn (traceOn ((P.rebase u).movingTrace (sectionAt U u)) (Icc u v))
+      (Icc u' v')).SameGerm
+      (traceOn (traceOn ((P.rebase u').movingTrace (sectionAt U u')) (Icc u' v')) (Icc u v))
+    rw [show U = P.movingTrace (sectionAt T a) from rfl, P.movingTrace_rebase,
+      P.movingTrace_rebase, traceOn_traceOn, traceOn_traceOn, inter_comm (Icc u v)]
+  · intro cuts
+    rw [cuts.movingTrace_eq]
+    exact hP
+
 /-- Choose a nondegenerate compact band inside the projected spherical shell's
 middle interval. At every overlapping pair of rebased pieces, the closed trace
 on the overlap and its full normal germ are shared. Pasting any finite
@@ -173,47 +257,9 @@ theorem exists_regularBandSubdivision {source target : FramedLink}
               (Icc l r))) ∧
           ∀ cuts : FramedMovie.ProductCuts a b,
             (traceOn T (Icc a b)).SameGerm (cuts.movingTrace P profile) := by
-  obtain ⟨c₀, c₁, A, _, _, M, top, charts, smooth, F, Φ, _, hlo, hmid, hhi, _, _, _,
-    hcarrier, _, hfinite, _, _, _, _, _, hSat⟩ :=
-    S.exists_projectedShell_with_distinct_morse_heights_saturated p q
-  let := top
-  let := charts
-  let := smooth
-  let H (x : M) := (Φ.final (F.embed 0 x)).1.2.2
-  let K := H '' (criticalPoints Src H ∩ F.core)
-  have hK : K.Finite := hfinite.image H
-  obtain ⟨t, htK, ht⟩ := (hK.countable.dense_compl ℝ).exists_mem_open isOpen_Ioo
-    (nonempty_Ioo.mpr hmid)
-  let W := Ioo c₀ c₁ ∩ Kᶜ
-  have hW : IsOpen W := isOpen_Ioo.inter hK.isClosed.isOpen_compl
-  obtain ⟨l, r, hlr, hsub⟩ := hW.exists_Ioo_subset ⟨t, ht, htK⟩
-  obtain ⟨a, ha₀, ha₁⟩ := exists_between hlr
-  obtain ⟨b, hab, hb₁⟩ := exists_between ha₁
-  have hBand : Icc a b ⊆ W := fun x hx => hsub ⟨ha₀.trans_le hx.1, hx.2.trans_lt hb₁⟩
-  have ha : 1 / 2 < a := hlo.trans (hBand ⟨le_rfl, hab.le⟩).1.1
-  have hb : b < 1 := (hBand ⟨hab.le, le_rfl⟩).1.2.trans hhi
-  have hreg : Disjoint (Icc a b) K := disjoint_left.mpr fun x hx => (hBand hx).2
-  refine ⟨A, Φ, a, b, ha, hab, hb, ?_⟩
-  intro C hC hclear
-  obtain ⟨P, hP⟩ := S.exists_regularBandTransport A p.point Φ.final F ha hab.le hb
-    hC hcarrier hSat hreg hclear
-  let T := sphericalSlab ((S.projectedFlagShell A p.point).map Φ.final.toEquiv)
-  let U := P.movingTrace (sectionAt T a)
-  refine ⟨P, ?_, ?_, ?_⟩
-  · intro u v hu hv
-    obtain ⟨g⟩ := P.exists_realization_recut (sectionAt T a) u v
-    have h := traceOn_sameGerm hP (Icc u v)
-    rw [traceOn_traceOn, traceOn_traceOn, inter_eq_right.mpr (Icc_subset_Icc hu hv)] at h
-    exact ⟨{ g with germ := h.trans g.germ }⟩
-  · intro u v u' v'
-    change (traceOn (traceOn ((P.rebase u).movingTrace (sectionAt U u)) (Icc u v))
-      (Icc u' v')).SameGerm
-      (traceOn (traceOn ((P.rebase u').movingTrace (sectionAt U u')) (Icc u' v')) (Icc u v))
-    rw [show U = P.movingTrace (sectionAt T a) from rfl, P.movingTrace_rebase,
-      P.movingTrace_rebase, traceOn_traceOn, traceOn_traceOn, inter_comm (Icc u v)]
-  · intro cuts
-    rw [cuts.movingTrace_eq]
-    exact hP
+  obtain ⟨A, Φ, _, _, _, _, _, a, b, ha, hab, hb, _, hsub⟩ :=
+    S.exists_branchFreeRegularBandSubdivision p q
+  exact ⟨A, Φ, a, b, ha, hab, hb, hsub⟩
 
 end SphericalCobordism
 
