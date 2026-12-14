@@ -7,8 +7,9 @@ public import ExoticS4.Lib.Movie.SmoothCrossingBranches
 # Smooth crossing coordinates
 
 Adding the two parametrized branches and subtracting their common crossing point
-maps the two coordinate axes through `crossingParameter` to the actual branches. Transversality makes this
-map a local diffeomorphism. This is a geometric local normal form, independently
+maps the two coordinate axes through `crossingParameter` to the actual branches.
+Transversality makes this map a local diffeomorphism. This is a geometric local
+normal form, independently
 of any chosen algebraic crossing leaf or movie map.
 -/
 
@@ -99,7 +100,8 @@ theorem isLocalDiffeomorphAt_crossingParametrization {L : FramedLink} {p : LinkP
     (e := (LinearMap.linearEquivOfInjective
       (crossingTangentMap (blueVelocity L p (overSheet c))
         (blueVelocity L p (underSheet c))).toLinearMap
-      (injective_crossingTangentMap _ _ (physicalCrossingDet_ne_zero c)) rfl).toContinuousLinearEquiv)
+      (injective_crossingTangentMap _ _ (physicalCrossingDet_ne_zero c))
+      rfl).toContinuousLinearEquiv)
   exact (hasFDerivAt_crossingParametrization c).fderiv.symm
 
 /-- The horizontal coordinate line is the actual over branch with its
@@ -178,8 +180,9 @@ theorem mem_projected_range_of_crossing_axis {L : FramedLink} {p : LinkPole L}
   rcases haxis with h | h
   · exact ⟨⟨(underSheet c).1, Circle.exp (crossingCoordinates c y).2⟩,
       (crossingParametrization_under c (crossingCoordinates c y).2).symm.trans
-        ((congrArg (crossingParametrization c) (show ((crossingParameter c).1, (crossingCoordinates c y).2) =
-          crossingCoordinates c y from Prod.ext h.symm rfl)).trans he)⟩
+        ((congrArg (crossingParametrization c)
+          (show ((crossingParameter c).1, (crossingCoordinates c y).2) =
+            crossingCoordinates c y from Prod.ext h.symm rfl)).trans he)⟩
   · exact ⟨⟨(overSheet c).1, Circle.exp (crossingCoordinates c y).1⟩,
       (crossingParametrization_over c (crossingCoordinates c y).1).symm.trans
         ((congrArg (crossingParametrization c)
@@ -187,7 +190,8 @@ theorem mem_projected_range_of_crossing_axis {L : FramedLink} {p : LinkPole L}
             crossingCoordinates c y from Prod.ext rfl h.symm)).trans he)⟩
 
 /-- A positive ball about the actual crossing lies in the smooth coordinate
-domain, and its entire projected link is exactly the two coordinate axes through `crossingParameter`.
+domain, and its entire projected link is exactly the two coordinate axes
+through `crossingParameter`.
 In particular no unselected strand enters the local crossing model
 (F l.582–586, 1272–1283). -/
 theorem exists_ball_crossing_axes {L : FramedLink} {p : LinkPole L}
