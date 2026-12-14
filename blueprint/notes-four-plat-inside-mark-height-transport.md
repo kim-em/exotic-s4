@@ -32,6 +32,7 @@ comparison followed by the chosen physical whisker.
 `insideMeridianZeroLoop_homotopic` compares the resulting based loops for
 either choice of cutoff and the same negative puncture.
 
-The three modules come from `f796d660868414aada836a9136882b4d74a943c6`.
-The additional band-straightening theorem preserves the open upward radius
-under height transport.
+`FourPlatCrossingMeridianFamily` supplies the common radius and
+parameterized homotopy arguments for both the inside and outside meridians.
+The full based vertex-word comparison with the bottom cap relation at
+X, lines 1034–1039, is recorded in PI-036.
