@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteOuterRimNativeRadiusDerivative
-import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialExteriorCollar
 import TauCeti.Geometry.Manifold.Instances.Cylinder
 
 /-!
@@ -12,7 +12,8 @@ a signed radial coordinate. The coordinate map is a smooth local diffeomorphism
 at each strict outer rim, with positive outgoing radial derivative.
 -/
 
-open TauCeti Set Topology Manifold
+open TauCeti Topology Manifold
+open Set hiding center
 open scoped ContDiff Manifold
 
 noncomputable section
@@ -25,9 +26,6 @@ attribute [local instance] finrank_real_complex_fact'
 
 private abbrev Cylinder := Circle × ℝ
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
-
-open private radius_eq_rimRadius
-  from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
 
 private abbrev polarInverse :=
   (radialPolarDiffeomorph (V := ℂ) (n := 1)).symm
@@ -55,17 +53,18 @@ private theorem signedPolar_local {z : ℂ} (hz : z ≠ 0) :
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) CylinderModel ∞ signedPolar z := by
   let v : puncturedSpace ℂ := ⟨z, mem_puncturedSpace.mpr hz⟩
   let swap := Diffeomorph.prodComm 𝓘(ℝ) (𝓡 1) radiusDomain Circle ∞
-  let read (q : Circle × radiusDomain) : Cylinder := (q.1, signedRadius q.2.val)
+  let coordinates (q : Circle × radiusDomain) : Cylinder := (q.1, signedRadius q.2.val)
   have hradius (r : radiusDomain) :
       IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (fun t : radiusDomain ↦ signedRadius t.val) r :=
     (isLocalDiffeomorph_subtype_val r).comp (hg := signedRadius.isLocalDiffeomorph r.val)
-  have hread (q : Circle × radiusDomain) :
-      IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ read q :=
+  have hcoordinates (q : Circle × radiusDomain) :
+      IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ coordinates q :=
     ((Diffeomorph.refl (𝓡 1) Circle ∞).isLocalDiffeomorph q.1).prodMap (hradius q.2)
   have h := ((polarInverse.isLocalDiffeomorph v).comp
     (hg := swap.isLocalDiffeomorph (polarInverse v))).comp
-    (hg := hread (swap (polarInverse v)))
-  have he : signedPolar ∘ (Subtype.val : puncturedSpace ℂ → ℂ) = read ∘ (swap ∘ polarInverse) := by
+    (hg := hcoordinates (swap (polarInverse v)))
+  have he : signedPolar ∘ (Subtype.val : puncturedSpace ℂ → ℂ) =
+      coordinates ∘ (swap ∘ polarInverse) := by
     funext u
     have hu := mem_puncturedSpace.mp u.property
     apply Prod.ext
@@ -93,9 +92,8 @@ theorem outerProfileNativeCylinder_depth (b : Bool) (q : Cylinder) :
     (outerProfileNativeCylinder b q).2 =
       ‖ray b q.1 (RadialCollar.profile cutoff b q.1 q.2)‖ - 2 := rfl
 
-/-- At each nonzero ray profile point, the meridian phase is the unit vector
-from the outer disk center. The cuff marking and knot-bar boundary are described
-in Paper X, lines 652–656 and 864–883. -/
+/-- Given a nonzero ray profile point, the native meridian phase is the unit vector
+from the outer disk center (Paper X, lines 652–656 and 864–883). -/
 theorem outerProfileNativeCylinder_phase (b : Bool) (q : Cylinder)
     (hq : ray b q.1 (RadialCollar.profile cutoff b q.1 q.2) ≠ 0) :
     ((outerProfileNativeCylinder b q).1 : ℂ) =
@@ -116,28 +114,28 @@ private theorem profileRay_ne_zero_at_one (b : Bool) (w : Circle) (hw : facing b
   rw [h, norm_zero] at hn
   norm_num at hn
 
-/-- At the strict outer rim, the meridian phase is the rim direction and the
-signed radial coordinate vanishes. The cuff marking and knot-bar boundary are
-described in Paper X, lines 652–656 and 864–883. -/
+/-- Given a strand direction satisfying `facing b w < 1 / 4`, the native phase at the
+outer rim is the image under the rim angle diffeomorphism and the signed radial
+coordinate vanishes (Paper X, lines 652–656 and 864–883). -/
 theorem outerProfileNativeCylinder_at_one (b : Bool) (w : Circle)
     (hw : facing b w < 1 / 4) :
-    outerProfileNativeCylinder b (w, 1) = (rimDirectionDiffeomorph b w, 0) := by
+    outerProfileNativeCylinder b (w, 1) = (rimAngleDiffeomorph b w, 0) := by
   have hn := profileRay_norm_at_one b w hw
   have hnon := profileRay_ne_zero_at_one b w hw
-  have hr : 0 ≤ RadialCollar.profile cutoff b w 1 := by
-    rw [profile_one cutoff_one, outerRadius_eq]
-    exact one_div_nonneg.mpr ((rimInv_pos b w).le.trans (le_max_left _ _))
-  have he : RadialCollar.profile cutoff b w 1 = rimRadius b w := radius_eq_rimRadius b w hr hn
+  have he : RadialCollar.profile cutoff b w 1 = rimRadius b w := by
+    rw [profile_one cutoff_one, outerRadius_eq,
+      max_eq_left ((chord_lt_rimSlope_iff b w).mpr hw).le, one_div_one_div]
   apply Prod.ext
   · apply Subtype.ext
     change ((signedPolar (profileRay b (w, 1))).1 : ℂ) =
-      (1 / 2 : ℝ) • ray b w (rimRadius b w)
-    rw [signedPolar_direction hnon, hn, inv_eq_one_div, ← he]
-    rfl
+      (rimAngleDiffeomorph b w : ℂ)
+    rw [signedPolar_direction hnon, hn, rimAngleDiffeomorph_coe]
+    simp [profileRay, he, Complex.real_smul, Complex.ofReal_inv, div_eq_mul_inv, mul_comm]
   · exact sub_eq_zero.mpr hn
 
-/-- The coordinate map for the knot-bar boundary of Paper X, lines 864–883,
-is a smooth local diffeomorphism at the strict outer rim of either strand. -/
+/-- Given a strand direction satisfying `facing b w < 1 / 4`, the native coordinate
+map is a smooth local diffeomorphism at profile parameter one
+(Paper X, lines 864–883). -/
 theorem outerProfileNativeCylinder_local_at_one (b : Bool) (w : Circle)
     (hw : facing b w < 1 / 4) :
     IsLocalDiffeomorphAt CylinderModel CylinderModel ∞ (outerProfileNativeCylinder b) (w, 1) := by
@@ -148,9 +146,9 @@ theorem outerProfileNativeCylinder_local_at_one (b : Bool) (w : Circle)
   rw [he] at h
   exact h.comp (hg := signedPolar_local (profileRay_ne_zero_at_one b w hw))
 
-/-- The transverse derivative of the signed radial coordinate at the strict
-outer rim, measured in the strand-centered profile parameter. The boundary
-geometry is described in Paper X, lines 864–883. -/
+/-- Given a strand direction satisfying `facing b w < 1 / 4`, the signed radial
+coordinate has the displayed derivative in the strand-centered profile
+parameter at one (Paper X, lines 864–883). -/
 theorem hasDerivAt_outerProfileNativeDepth (b : Bool) (w : Circle)
     (hw : facing b w < 1 / 4) :
     HasDerivAt (fun t ↦ (outerProfileNativeCylinder b (w, t)).2)
@@ -162,9 +160,9 @@ theorem hasDerivAt_outerProfileNativeDepth (b : Bool) (w : Circle)
   rw [← profile_exp, he] at h
   exact h
 
-/-- The signed radial coordinate has positive derivative in the outgoing
-direction on both strands at the strict outer rim. The boundary geometry is
-described in Paper X, lines 864–883. -/
+/-- Given a strand direction satisfying `facing b w < 1 / 4`, the signed radial
+coordinate has positive derivative in the strand-centered profile parameter
+at one (Paper X, lines 864–883). -/
 theorem deriv_outerProfileNativeDepth_pos (b : Bool) (w : Circle)
     (hw : facing b w < 1 / 4) :
     0 < deriv (fun t ↦ (outerProfileNativeCylinder b (w, t)).2) 1 := by
