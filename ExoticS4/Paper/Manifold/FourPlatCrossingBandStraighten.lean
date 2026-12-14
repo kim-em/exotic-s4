@@ -302,6 +302,33 @@ theorem bandStraighten_norm_one_iff (h : Height) (w : ℂ) :
     rw [bandStraighten_crossing_circle h w hn]
     exact hn
 
+/-- Given a positive height on the imaginary axis, the point lies outside the closed
+unit disk centered at `-1` (X, lines 947–955). -/
+theorem one_lt_norm_imaginary_add_one (r : ℝ) (hr : 0 < r) :
+    1 < ‖(r : ℂ) * Complex.I + 1‖ := by
+  apply (sq_lt_sq₀ zero_le_one (norm_nonneg _)).mp
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im, mul_zero,
+    mul_one, sub_zero, add_zero, zero_add]
+  nlinarith [sq_pos_of_pos hr]
+
+/-- Given a point in the open upper half-plane outside the closed crossing disk,
+band straightening keeps it there
+(X, lines 947–955). -/
+theorem bandStraighten_upper_outside (h : Height) {w : ℂ} (hw : 0 < w.im)
+    (hn : 1 < ‖w + 1‖) :
+    0 < (bandStraighten (h, w)).2.im ∧ 1 < ‖(bandStraighten (h, w)).2 + 1‖ := by
+  have hr : 0 < ‖w + 1‖ := zero_lt_one.trans hn
+  have ho : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hn
+  have hscale := div_pos (zero_lt_one.trans ho) hr
+  change 0 < (planeFiber h w).im ∧ 1 < ‖planeFiber h w + 1‖
+  rw [planeFiber_apply, sub_add_cancel]
+  constructor
+  · simpa using mul_pos hscale hw
+  · rwa [norm_smul, Real.norm_of_nonneg hscale.le, div_mul_cancel₀ _ hr.ne']
+
 private theorem planeFiber_real (h : Height) {w : ℝ} (hw : -1 < w) :
     planeFiber h (w : ℂ) = ((radiusOrder h (w + 1) - 1 : ℝ) : ℂ) := by
   have hn : ‖(w : ℂ) + 1‖ = w + 1 := by

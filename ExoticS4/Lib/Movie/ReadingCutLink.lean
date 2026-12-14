@@ -51,7 +51,8 @@ private theorem cutCone_inter_sphere (K : Set ReadingSphere) :
 /-- A closed, regularly framed zero set on the unit sphere gives an actual
 `FramedLink`, with the original ordered equation at every spherical point
 (F l.589–598, 698–701). -/
-private def framedLinkOfSphere (K : Set ReadingSphere) (f : ReadingSphere → E2)
+@[no_expose] def framedLinkOfSphere
+    (K : Set (sphere (0 : E4) 1)) (f : sphere (0 : E4) 1 → E2)
     (hK : IsClosed K) (hzero : ∀ p ∈ K, f p = 0)
     (hlocal : ∀ p ∈ K, ∀ᶠ q in 𝓝 p,
       ContMDiffAt (𝓡 3) (𝓡 2) ∞ f q ∧ (f q = 0 → q ∈ K))
@@ -112,6 +113,26 @@ private def framedLinkOfSphere (K : Set ReadingSphere) (f : ReadingSphere → E2
     have hs := isRegularPoint_iff.mp (hreg p (read hx))
     rw [← he, hdcomp, hLift, mfderiv_eq_fderiv] at hs
     exact Function.Surjective.of_comp hs
+
+/-- The prescribed spherical zero set is the carrier of its radial extension
+(F l.589–598, 698–701). -/
+theorem linkSupport_framedLinkOfSphere (K : Set (sphere (0 : E4) 1))
+    (f : sphere (0 : E4) 1 → E2) (hK : IsClosed K) (hzero : ∀ p ∈ K, f p = 0)
+    (hlocal : ∀ p ∈ K, ∀ᶠ q in 𝓝 p,
+      ContMDiffAt (𝓡 3) (𝓡 2) ∞ f q ∧ (f q = 0 → q ∈ K))
+    (hreg : ∀ p ∈ K, IsRegularPoint (𝓡 3) (𝓡 2) f p) :
+    linkSupport (framedLinkOfSphere K f hK hzero hlocal hreg) = Subtype.val '' K :=
+  cutCone_inter_sphere K
+
+/-- Restriction of the radial framing to the sphere recovers the original
+ordered normal equation (F l.589–598, 698–701). -/
+theorem framedLinkOfSphere_equation (K : Set (sphere (0 : E4) 1))
+    (f : sphere (0 : E4) 1 → E2) (hK : IsClosed K) (hzero : ∀ p ∈ K, f p = 0)
+    (hlocal : ∀ p ∈ K, ∀ᶠ q in 𝓝 p,
+      ContMDiffAt (𝓡 3) (𝓡 2) ∞ f q ∧ (f q = 0 → q ∈ K))
+    (hreg : ∀ p ∈ K, IsRegularPoint (𝓡 3) (𝓡 2) f p) (p : sphere (0 : E4) 1) :
+    (framedLinkOfSphere K f hK hzero hlocal hreg).f p = f p :=
+  sphereExtend_coe f p
 
 variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c : SurfaceData X}
 
