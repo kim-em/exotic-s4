@@ -107,9 +107,17 @@ recorded paper issues; this PR adds no new cited statement or admission.
 
 The inherited baseline passed full local lake build (36,093 jobs) and
 lake lint, with ExoticS4/CILint.lean regenerated immediately before each.
-The completed five-module construction receives the same final full
-validation before readiness. Only shared prepared packages are used;
-one Lake process at a time, within the prescribed disk, memory and load
-limits. New filenames were checked against main and all 83 other open
+After the final Lean edit and integration of main through 76dba0bbe9,
+ExoticS4/CILint.lean was regenerated immediately before the final full
+nice -n 10 lake build (36,121 jobs), which passed without warnings, and
+again immediately before the final full nice -n 10 lake lint, which passed.
+All five new modules occur in the generated imports. All 74 new named
+definitions and theorems were checked with #print axioms: only propext,
+Classical.choice and Quot.sound occur; none uses sorryAx. Protected-file
+comparisons, unique paper-issue identifiers and git diff --check pass.
+Only shared prepared packages are used, within the prescribed disk,
+available-memory and load limits. Builds ran sequentially. The final
+axiom audit briefly overlapped the end of lint because its monitor had
+not yet reported completion; both commands exited successfully. New filenames were checked against main and all 83 other open
 PR heads. No GitHub comments. Only this worktree's build output is removed
 after the final push.
