@@ -24,26 +24,29 @@ private abbrev HeightModel := 𝓘(ℝ, HeightPlane)
 
 open private inj_of_jac from ExoticS4.Paper.Manifold.SatelliteNontriangularLiftSmoothing
 
-/-- At fixed angle, the depth derivative of the interpolation is the weighted
-sum of the original and replacement depth derivatives
+/-- Given signed-depth derivatives of the original and replacement height functions at a fixed
+angle, the signed-depth derivative of `rimHeightInterpolation` is their weighted sum
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem hasDerivAt_rimHeightBlend_depth {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
+theorem hasDerivAt_rimHeightInterpolation_depth {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
     {x t ko kn : ℝ} (ho : HasDerivAt (fun s ↦ old (x, s)) ko t)
     (hn : HasDerivAt (fun s ↦ new (x, s)) kn t) :
     HasDerivAt (fun s ↦ rimHeightInterpolation χ old new (x, s))
       ((1 - χ x) * ko + χ x * kn) t := by
   exact (ho.const_mul (1 - χ x)).add (hn.const_mul (χ x))
 
-/-- The interpolation is smooth on any region where both height functions are smooth
-and the angular cutoff is smooth (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem contDiffOn_rimHeightBlend {χ : ℝ → ℝ} {old new : HeightPlane → ℝ} {S : Set HeightPlane}
+/-- Given a smooth angular cutoff and original and replacement height functions smooth on a region,
+`rimHeightInterpolation` is smooth on that region
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem contDiffOn_rimHeightInterpolation {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
+    {S : Set HeightPlane}
     (hχ : ContDiff ℝ ∞ χ) (ho : ContDiffOn ℝ ∞ old S) (hn : ContDiffOn ℝ ∞ new S) :
     ContDiffOn ℝ ∞ (rimHeightInterpolation χ old new) S :=
   let hc := (hχ.comp contDiff_fst).contDiffOn
   ((contDiffOn_const.sub hc).mul ho).add (hc.mul hn)
 
-/-- A map fixing the angular coordinate is locally a smooth diffeomorphism if its
-height is smooth with positive partial derivative in signed depth
+/-- Given a height function smooth on an open neighborhood of a point with positive partial
+derivative in signed depth there, the map fixing the angular coordinate and applying the height is
+a smooth local diffeomorphism at that point
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem rimHeightGraph_local {S : Set HeightPlane} (hS : IsOpen S) {q : HeightPlane} (hq : q ∈ S)
     {f : HeightPlane → ℝ} (hf : ContDiffOn ℝ ∞ f S) {k : ℝ}
@@ -65,27 +68,29 @@ theorem rimHeightGraph_local {S : Set HeightPlane} (hS : IsOpen S) {q : HeightPl
   rw [mfderiv_eq_fderiv]
   exact inj_of_jac hj
 
-/-- For smooth heights and a smooth angular cutoff with value in `[0, 1]` at the
-given angle, positivity of both depth partial derivatives gives a smooth local
-inverse for the map with fixed angular coordinate and interpolated height
+/-- Given original and replacement heights smooth on an open neighborhood of a point with positive
+signed-depth partial derivatives there, and a smooth angular cutoff taking a value in `[0, 1]` at
+that angle, the map fixing the angular coordinate and taking the interpolated height is a smooth
+local diffeomorphism at that point
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem rimHeightBlend_local {S : Set HeightPlane} (hS : IsOpen S) {q : HeightPlane} (hq : q ∈ S)
-    {χ : ℝ → ℝ} {old new : HeightPlane → ℝ} (hχ : ContDiff ℝ ∞ χ)
+theorem rimHeightInterpolation_local {S : Set HeightPlane} (hS : IsOpen S) {q : HeightPlane}
+    (hq : q ∈ S) {χ : ℝ → ℝ} {old new : HeightPlane → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hrange : χ q.1 ∈ Icc 0 1) (ho : ContDiffOn ℝ ∞ old S) (hn : ContDiffOn ℝ ∞ new S)
     {ko kn : ℝ} (hdo : HasDerivAt (fun s ↦ old (q.1, s)) ko q.2)
     (hdn : HasDerivAt (fun s ↦ new (q.1, s)) kn q.2) (hpo : 0 < ko) (hpn : 0 < kn) :
     IsLocalDiffeomorphAt HeightModel HeightModel ∞
       (fun z ↦ (z.1, rimHeightInterpolation χ old new z)) q := by
-  apply rimHeightGraph_local hS hq (contDiffOn_rimHeightBlend hχ ho hn)
-    (hasDerivAt_rimHeightBlend_depth hdo hdn)
+  apply rimHeightGraph_local hS hq (contDiffOn_rimHeightInterpolation hχ ho hn)
+    (hasDerivAt_rimHeightInterpolation_depth hdo hdn)
   rcases hrange.1.eq_or_lt with he | hp
   · simpa only [← he, sub_zero, one_mul, zero_mul, add_zero] using hpo
   · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr hrange.2) hpo.le) (mul_pos hp hpn)
 
-/-- Where the cutoff is identically zero near the angle, smoothness and a positive depth
-partial derivative of the original height give a smooth local inverse for the map
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem rimHeightBlend_local_of_zero_germ {S : Set HeightPlane} (hS : IsOpen S)
+/-- Given an angular cutoff identically zero near the angle and an original height smooth on an
+open neighborhood of the point with positive signed-depth partial derivative there, the map fixing
+the angular coordinate and taking the interpolated height is a smooth local diffeomorphism at that
+point (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem rimHeightInterpolation_local_of_zero_germ {S : Set HeightPlane} (hS : IsOpen S)
     {q : HeightPlane} (hq : q ∈ S) {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
     (hχ : ∀ᶠ x in 𝓝 q.1, χ x = 0) (ho : ContDiffOn ℝ ∞ old S) {k : ℝ}
     (hk : HasDerivAt (fun s ↦ old (q.1, s)) k q.2) (hpos : 0 < k) :
@@ -95,10 +100,11 @@ theorem rimHeightBlend_local_of_zero_germ {S : Set HeightPlane} (hS : IsOpen S)
   filter_upwards [continuous_fst.continuousAt.eventually hχ] with z hz
   exact Prod.ext rfl (rimHeightInterpolation_eq_old hz)
 
-/-- Where the cutoff is identically one near the angle, smoothness and a positive depth
-partial derivative of the replacement height give a smooth local inverse for the map
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem rimHeightBlend_local_of_one_germ {S : Set HeightPlane} (hS : IsOpen S)
+/-- Given an angular cutoff identically one near the angle and a replacement height smooth on an
+open neighborhood of the point with positive signed-depth partial derivative there, the map fixing
+the angular coordinate and taking the interpolated height is a smooth local diffeomorphism at that
+point (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem rimHeightInterpolation_local_of_one_germ {S : Set HeightPlane} (hS : IsOpen S)
     {q : HeightPlane} (hq : q ∈ S) {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
     (hχ : ∀ᶠ x in 𝓝 q.1, χ x = 1) (hn : ContDiffOn ℝ ∞ new S) {k : ℝ}
     (hk : HasDerivAt (fun s ↦ new (q.1, s)) k q.2) (hpos : 0 < k) :
