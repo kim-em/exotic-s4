@@ -35,3 +35,15 @@ with the three cuff formulas and a choice of $T$, $r$, and $R$ whose bands
 avoid the physical cuffs and cover $N(Q)$. It also requires constructing
 the two replacement homeomorphisms with the stated agreement and local
 diffeomorphism properties up to and including the edges of the bands.
+
+Given two `PreferredPhysicalAnnulusCorrection` records for the same
+preferred comparison $Q$, the enlarged closed bands lie at strictly
+negative and strictly positive depths, respectively. Their images under
+$Q$ avoid the three physical cuffs and are disjoint. The exact assembly
+theorem gives a positive comparison preserving the three literal cuff
+maps, with the replacement germs on the enlarged closed bands. It agrees
+pointwise with $Q$ off the preimage of their union and has the germ of $Q$
+at each target point outside the union. Its nonsmooth locus is $N(Q)$
+minus that union. Thus containment of $N(Q)$ in the original two bands
+suffices for a local diffeomorphism everywhere.
+[Lean theorem](../ExoticS4/Paper/Manifold/SatelliteActualPreferredAnnuliAssembly.lean)
