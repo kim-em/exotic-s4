@@ -151,17 +151,14 @@ def overlapProjectionZero : C(crossingOverlap,ZeroSlice) where
     exact (continuous_snd.comp (bandStraighten.continuous.comp
       (hh.prodMk (continuous_fst.comp hx)))).subtype_mk _
 
-private theorem cutoffHeight_property (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
-  cases b <;> norm_num [cutoffHeight,directed]
-
 /-- From the common zero plane, move to the actual cutoff and undo the turn at that height. -/
 def zeroToRoundHalf (b : Bool) : C(ZeroSlice,roundHalf b) :=
-  ((roundSliceLevel b (cutoffHeight b) (cutoffHeight_property b)).comp
+  ((roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)).comp
     (slicePlanarAuto (cutoffHeight b)).toContinuousMap).comp
       (bandSliceToZero (cutoffHeight b)).symm.toContinuousMap
 
 private theorem cutoffOverlap_eq (b : Bool) (x : crossingOverlap) :
-    cutoffOverlap b x = nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_property b)
+    cutoffOverlap b x = nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_le b)
       ((bandSliceToZero (cutoffHeight b)).symm (overlapProjectionZero x)) := by
   exact Subtype.ext (Subtype.ext (cutoffOverlap_coordinates b x))
 
@@ -172,7 +169,7 @@ theorem cutoffOverlap_eq_zero (b : Bool) :
   apply ContinuousMap.ext
   intro x
   change heightHalfRound b (cutoffOverlap b x) =
-    roundSliceLevel b (cutoffHeight b) (cutoffHeight_property b)
+    roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
       (slicePlanarAuto (cutoffHeight b)
         ((bandSliceToZero (cutoffHeight b)).symm (overlapProjectionZero x)))
   rw [cutoffOverlap_eq,heightHalfRound_nativeSliceInclusion]

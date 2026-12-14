@@ -617,8 +617,8 @@ functoriality laws (`ArcSphericalPresentationLaws`), the rounded matching links 
 canonical empty and equatorial cases and flat diagrams at positive arity, and the
 `n ≥ 2` multi-input split data and coherence.
 All algebraic disk theory, vacuum comparison, matching bends (`arcBendToComplex`, `arcRoundShift`,
-`arcBendToComplex_grade`), equatorial unknot framing (`unknot_cone`, `unknot_frame`), one-arc splitting
-(`Gl2DiskTheory.oneArcParts`), stationary disk turn (`CoherentDiskAlgebra.stationary`),
+`arcBendToComplex_grade`), equatorial unknot framing (`unknot_cone`, `unknot_frame`), one-arc
+splitting (`Gl2DiskTheory.oneArcParts`), stationary disk turn (`CoherentDiskAlgebra.stationary`),
 `n ≤ 1` ball readings, cylinder law (`ClosedDiskMovies.op_cylinder`), and Koszul reindexing
 (`ClosedDiskMovies.op_reindex`) are discharged automatically. -/
 structure ArcDiskGluingInputs {R k : Type} [CommRing R] [Field k] [Algebra k R]
