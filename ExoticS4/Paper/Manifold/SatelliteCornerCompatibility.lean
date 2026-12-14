@@ -125,6 +125,17 @@ private theorem distinct_endpoints (p : ℕ) (hp : Odd p) :
   change -(1/4) < 1-height b ∧ 1-height b < 1/4 at h1
   linarith
 
+/-- Given two distinct endpoints of the strand tube product, their boundary chart
+sources are disjoint (Paper X, §2.4, lines 857–863). -/
+theorem disjoint_typedChart_endpoint_sources (p : ℕ) (hp : Odd p) {u v : Bool}
+    (hne : u ≠ v) :
+    Disjoint (typedChart p hp (some u)).source (typedChart p hp (some v)).source := by
+  cases u <;> cases v
+  · exact (hne rfl).elim
+  · exact distinct_endpoints p hp
+  · exact (distinct_endpoints p hp).symm
+  · exact (hne rfl).elim
+
 /-- All signed annulus charts are smoothly compatible on their actual overlaps. -/
 theorem typedChart_compatible (p : ℕ) (hp : Odd p) (i j : Option Bool) :
     ContMDiffOn CornerModel CornerModel ∞ ((typedChart p hp i).symm.trans (typedChart p hp j))
@@ -140,12 +151,7 @@ theorem typedChart_compatible (p : ℕ) (hp : Odd p) (i j : Option Bool) :
     cases j with
     | none => exact middle_change_symm p hp u
     | some v =>
-      have hd : Disjoint (typedChart p hp (some u)).source (typedChart p hp (some v)).source := by
-        cases u <;> cases v
-        · exact (he rfl).elim
-        · exact distinct_endpoints p hp
-        · exact (distinct_endpoints p hp).symm
-        · exact (he rfl).elim
+      have hd := disjoint_typedChart_endpoint_sources p hp (fun h : u = v ↦ he (congrArg some h))
       exact fun _ hy ↦ (disjoint_left.mp hd ((typedChart p hp (some u)).map_target hy.1) hy.2).elim
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.AnnulusEndpoint

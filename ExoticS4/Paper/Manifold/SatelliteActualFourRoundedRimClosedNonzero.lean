@@ -102,6 +102,7 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
         0 < d ∧ d < min r R ∧
         (∀ q, M (pantsInclusion (j i.2) (old q)) = fullOuterSeamMap p hp i.1 (native q)) ∧
         (∀ q, (native q).val.2 = q.val.2) ∧
+        (∀ q, q.val.2 = 0 → old q = new q) ∧
         (∀ q, fullOuterSeamMap p hp i.1 (native q) ∈ K i) ∧
         frontier (markedRimPatch (j i.2) old) =
           (pantsInclusion (j i.2) ∘ old) '' (RimRectangleInterior A Z (-d) d)ᶜ ∧
@@ -118,14 +119,14 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
     let B := P (decide (j i.2 = 1))
     obtain ⟨η, hinj, hη, hηrange, hηcore, hηleft, hηright⟩ := hcutoff (decide (j i.2 = 1))
     obtain ⟨L, U, hlL, hL, hU, hUu, hcut⟩ := exists_larger_rim_core B hηcore
-    obtain ⟨A, Z, d, c, _, _, _, _, hd, hdR, hc, old, new, native, F, C, _, hmark,
+    obtain ⟨A, Z, d, c, _, _, _, _, hd, hdR, hc, old, new, native, F, C, _, hzero, hmark,
       hguard, hcore, hfrontier, hedge, hlocal⟩ :=
-      exists_actual_rounded_marked_rim_correction_with_edge_germs
+      exists_actual_rounded_marked_rim_correction_with_edge_germs_and_zero_trace
         p hp i.1 (j i.2) n s (E _) (hE _).1 (hE _).2 M (hM (j i.2))
         hlL (hL.trans (B.nested.2.1.le.trans_lt hU)).le hUu hinj
         (fun θ hθ ↦ hregular _ _ (B.regular θ hθ))
         (η := η) hη hηrange hηleft hηright hcut (lt_min hr hR)
-    refine ⟨A, Z, d, old, new, native, C, hd, hdR, hmark, ?_, ?_, hfrontier, hedge,
+    refine ⟨A, Z, d, old, new, native, C, hd, hdR, hmark, ?_, hzero, ?_, hfrontier, hedge,
       fun q hq ↦ (hlocal q hq).2, ?_⟩
     · intro q
       obtain ⟨x, _, he⟩ := hguard q
@@ -148,7 +149,8 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
       obtain ⟨q, hq, _, _⟩ := hcore x (Ioo_subset_Icc_self hx'') w.val.2 ht.le
       exact ⟨q, Subtype.ext (hq.trans hw.symm),
         C.local_of_affine_depth_scaling hc hcore hx'' ht w hw⟩
-  choose A Z d old new native C hd hdr hmark hdepth htarget hfrontier hedge hlocal hcore using hone
+  choose A Z d old new native C hd hdr hmark hdepth hzero htarget hfrontier hedge hlocal hcore
+    using hone
   let S (i : Bool × Bool) := markedRimPatch (j i.2) (old i)
   have hSK (i : Bool × Bool) : S i ⊆ M ⁻¹' K i := by
     rintro _ ⟨q, _, rfl⟩
@@ -224,6 +226,7 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
       correction := C i
       original_seam := hmark i
       native_depth := hdepth i
+      zero_trace := hzero i
       frontier_eq := hfrontier i
       germ := hrect i
       edge_germ := ?_
