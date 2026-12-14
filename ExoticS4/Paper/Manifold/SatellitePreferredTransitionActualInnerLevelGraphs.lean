@@ -2,7 +2,7 @@ import ExoticS4.Paper.Manifold.SatellitePreferredTransitionSmoothInnerLevels
 import ExoticS4.Paper.Manifold.SatelliteCentralCylinderInnerLevelGraphs
 
 /-!
-# Exact physical inner graphs in the common preferred cylinder
+# Exact inner level graphs in the common preferred cylinder
 
 On a sufficiently short strip the same preferred comparison has degree-one
 angular maps on its physical inner levels. Their signed graph depths strictly
@@ -39,13 +39,13 @@ boundary comparison `Q` satisfying the preferred collar formula in the positive 
 on `|t| ≤ η` for `η > 0`, and an open embedding `E` representing `Q` on the cuff buffer
 of positive half-width `L` and fixing the zero section, there is a positive half-width
 `r` smaller than `η`, `L`, `K.radius`, and any prescribed positive bound.
-Each level in `[-r, r]` is a physical graph with a degree-one angular diffeomorphism.
+Each inner level in `[-r, r]` is a graph with a degree-one angular diffeomorphism.
 A single sign `σ` makes the graph depth `A` strictly increasing through zero, and each graph
 parametrization agrees pointwise with `Q` and with `K.collar (w⁻¹, t)` in the original cuff
 coordinates. The bound `r < η` allows the same `E` to be used with
-`preferredTransition_commonCylinder_inner_local_of_centerWidth` at both inner anchors
+`preferredTransition_commonCylinder_inner_local_of_centerWidth` at both endpoint levels
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_actualInnerAnchorGraphs_of_centerWidth
+theorem exists_preferredTransition_actualInnerLevelGraphs_of_centerWidth
     {T : MarkedSurface ≃ₜ InnerGraphBoundary (p := p) (hp := hp)} {R L : ℝ}
     {W : Opens (InnerGraphBoundary (p := p) (hp := hp))}
     (c : (Circle × ℝ) ≃ₘ⟮cuffModel, 𝓡 2⟯ W)
