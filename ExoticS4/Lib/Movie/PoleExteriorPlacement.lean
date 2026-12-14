@@ -53,7 +53,8 @@ private theorem norm_sweepAxes (z : E3) : ‖sweepAxes z‖ = ‖z‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
   simp [sweepAxes, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, add_comm]
 
-private theorem norm_meridianPole {r : ℝ} (hr : 0 ≤ r) (t : ℝ) :
+/-- The pole path has constant radius in the transverse disk (MWW Lemma 4.11). -/
+theorem norm_meridianPole {r : ℝ} (hr : 0 ≤ r) (t : ℝ) :
     ‖meridianPole r t‖ = r := by
   rw [← sq_eq_sq₀ (norm_nonneg _) hr]
   simp [meridianPole, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, mul_pow,
@@ -214,7 +215,8 @@ theorem meridianTrace_at_read (source : SurfaceData E3) {r t : ℝ} {x : E3}
       (meridianTrace source r).f (t, meridianRead r t x) = source.f x := by
   simp [meridianTrace, meridianRead_ne_zero hx]
 
-private theorem norm_meridianRead (r t : ℝ) (x : E3) :
+/-- Oriented inversion in the translated source has reciprocal radius (MWW Lemma 4.11). -/
+theorem norm_meridianRead (r t : ℝ) (x : E3) :
     ‖meridianRead r t x‖ = 1 / ‖x - meridianPole r t‖ := by
   simpa only [meridianRead, norm_sweepAxes, dist_zero_right, one_pow] using
     dist_inversion_center (0 : E3) (x - meridianPole r t) 1
@@ -264,7 +266,9 @@ theorem lt_meridianRead_core_norm {r ρ u : ℝ} (hr : 0 < r) (hsmall : r < ρ /
   rw [norm_meridianRead, show 2 / ρ = 1 / (ρ / 2) by ring]
   exact one_div_lt_one_div_of_lt (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) hdist
 
-private theorem depth_sq_lt_of_norm_lt {x y : E3} (h : ‖x‖ < ‖y‖)
+/-- At the same planar point, the larger spatial radius has greater absolute depth
+(MWW (3.1)). -/
+theorem depth_sq_lt_of_norm_lt {x y : E3} (h : ‖x‖ < ‖y‖)
     (h₀ : x 0 = y 0) (h₁ : x 1 = y 1) : x 2 ^ 2 < y 2 ^ 2 := by
   have hs := (sq_lt_sq₀ (norm_nonneg x) (norm_nonneg y)).mpr h
   simpa [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, h₀, h₁] using hs
