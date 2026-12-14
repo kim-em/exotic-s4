@@ -92,6 +92,27 @@ def compressionHomotopy :
   map_one_left x := congrArg (pushout.inl bottom lengths)
     (MappingCylinder.mkCyl_one (f := compress) x)
 
+/-- A map on both collar presentations that agrees at positive lengths
+induces a continuous map out of the homotopy pushout (F 330–338). -/
+def desc {Q : Type} [TopologicalSpace Q] (onProper : C(P, Q))
+    (onCollars : C(ι → ℝ≥0, Q))
+    (h : ∀ l, onProper (compress l) = onCollars (simultaneousLengths ι l)) :
+    C(Adjoined compress, Q) :=
+  (pushout.desc (TopCat.ofHom (onProper.comp (MappingCylinder.proj compress)))
+    (TopCat.ofHom onCollars) (by
+      ext l : 1
+      change onProper (MappingCylinder.proj compress (MappingCylinder.incl compress l)) = _
+      rw [MappingCylinder.incl_apply, MappingCylinder.proj_mkCyl]
+      exact h l)).hom
+
+@[simp] theorem desc_collars {Q : Type} [TopologicalSpace Q] (onProper : C(P, Q))
+    (onCollars : C(ι → ℝ≥0, Q))
+    (h : ∀ l, onProper (compress l) = onCollars (simultaneousLengths ι l))
+    (l : ι → ℝ≥0) :
+    desc compress onProper onCollars h (collars compress l) = onCollars l := by
+  simp only [desc, collars, ← ConcreteCategory.comp_apply, pushout.inr_desc]
+  rfl
+
 /-- The inclusion of proper operations in the homotopy pushout is a homotopy
 equivalence, including when several collar lengths are adjoined at once
 (F 330–338). -/
