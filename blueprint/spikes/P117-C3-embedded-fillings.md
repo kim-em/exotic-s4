@@ -96,7 +96,13 @@ qualification remains unchanged; no new paper-issue row is warranted.
 
 ## Validation
 
-Final local build, lint and kernel dependency audit are recorded in the
-PR body after completion. Both files are below 1,000 lines. Candidate
-filenames were checked against main before creation. No GitHub comments
+After merging current main, regenerated `ExoticS4/CILint.lean` immediately
+before full local `nice -n 10 lake build` (35,823 jobs), which passed,
+and again immediately before full local `nice -n 10 lake lint`, which
+passed. Both new modules occur in the generated imports. All 54 new
+public declarations were checked with `#print axioms`; only `propext`,
+`Classical.choice` and `Quot.sound` occur, without `sorryAx`. The files
+have 323 and 226 lines. Candidate filenames were checked against main
+before creation. Protected-file comparisons, paper-issue ID uniqueness
+after merging main, and `git diff --check` passed. No GitHub comments
 were posted. Only this worktree's own build output is removed at the end.
