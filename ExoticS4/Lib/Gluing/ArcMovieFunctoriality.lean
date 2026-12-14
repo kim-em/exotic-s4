@@ -613,11 +613,12 @@ end MultiSplitMovieData
 (nodes C3, C1.movie, C5a; F Theorem 1.1, l.237–287, 1181–1302).
 
 Packages the movie geometry (`templates`, `spherical`, `signedMovies`), the presentation-level
-functoriality laws (`ArcSphericalPresentationLaws`), the rounded matching links matching
-`equatorialUnknot` and `arcRoundedDiagram`, and the `n ≥ 2` multi-input split data and coherence.
-All algebraic disk theory, vacuum comparison, matching bends (`ofArcBend`, `arcRoundShift`,
-`ofArcBend_grade`), equatorial unknot framing (`unknot_cone`, `unknot_frame`), one-arc splitting
-(`Gl2DiskTheory.oneArcParts`), stationary disk turn (`CoherentDiskAlgebra.stationary`),
+functoriality laws (`ArcSphericalPresentationLaws`), the rounded matching links with
+canonical empty and equatorial cases and flat diagrams at positive arity, and the
+`n ≥ 2` multi-input split data and coherence.
+All algebraic disk theory, vacuum comparison, matching bends (`arcBendToComplex`, `arcRoundShift`,
+`arcBendToComplex_grade`), equatorial unknot framing (`unknot_cone`, `unknot_frame`), one-arc
+splitting (`Gl2DiskTheory.oneArcParts`), stationary disk turn (`CoherentDiskAlgebra.stationary`),
 `n ≤ 1` ball readings, cylinder law (`ClosedDiskMovies.op_cylinder`), and Koszul reindexing
 (`ClosedDiskMovies.op_reindex`) are discharged automatically. -/
 structure ArcDiskGluingInputs {R k : Type} [CommRing R] [Field k] [Algebra k R]
@@ -636,13 +637,13 @@ structure ArcDiskGluingInputs {R k : Type} [CommRing R] [Field k] [Algebra k R]
   signedMovies : SignedSphericalMovies spherical
   /-- Presentation-level vacuum, radial-identity, composition, and filling-isotopy laws. -/
   presentationLaws : ArcSphericalPresentationLaws signedMovies
-  /-- Rounded boundary link assigned to every pair of matching generators. -/
-  round : ∀ {m : ℕ}, Matching m → Matching m → FramedLink
+  /-- Rounded boundary link assigned to each positive-arity pair of matching generators. -/
+  roundPositive : ∀ {m : ℕ}, Matching (m + 1) → Matching (m + 1) → FramedLink
   /-- The one-arc self-closure is the concrete equatorial unknot. -/
-  round_oneArc : round Matching.oneArc Matching.oneArc = equatorialUnknot
-  /-- The spherical diagram of every rounded matching pair is the flat rounded matching. -/
-  round_diagram : ∀ {m : ℕ} (a b : Matching m),
-    (spherical.diagram (round a b)).diagram = Gl2DiskTheory.arcRoundedDiagram P a b
+  round_oneArc : roundPositive Matching.oneArc Matching.oneArc = equatorialUnknot
+  /-- At positive arity the chosen spherical diagram is the flat rounded matching. -/
+  round_diagram : ∀ {m : ℕ} (a b : Matching (m + 1)),
+    (spherical.diagram (roundPositive a b)).diagram = Gl2DiskTheory.arcRoundedDiagram P a b
   /-- Multi-input (`n ≥ 2`) split-link presentations and exterior spherical cobordisms. -/
   multiSplit : MultiSplitMovieData
     (FunctorialGl2Theory.ofArc P hT templates closedBoundary realizesLink spherical signedMovies)
@@ -704,29 +705,52 @@ theorem toKhovanovLasagnaLaws : KhovanovLasagnaLaws I.toSplitPresentations.toBal
   KhovanovLasagnaLaws.ofSplitPresentations I.toSphericalFunctoriality
     I.toSplitPresentationCoherence
 
-/-- The matching bend isomorphism of the arc theory via `FunctorialGl2Theory.ofArcBend`. -/
+/-- The geometric rounding uses the canonical empty link at arity zero
+(F l.1203–1206, 1287–1298). -/
+def round {m : ℕ} (a b : Matching m) : FramedLink :=
+  match m with
+  | 0 => FramedLink.empty
+  | _ + 1 => I.roundPositive a b
+
+/-- The chain comparison for the matching bend (F l.1201–1211, 1287–1298).
+At zero arity use the actual relabelling cylinder to the canonical vacuum. -/
+def roundComplexEquiv {m : ℕ} (a b : Matching m) :
+    Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
+      (I.spherical.diagram (I.round a b)).diagram.complex :=
+  match m with
+  | 0 => Cx.HEquiv.ofIso (Gl2DiskTheory.arcRoundedVacuumIso P a b ≪≫
+      eqToIso I.presentationLaws.emptyDiagram.symm)
+  | _ + 1 => Cx.HEquiv.ofIso (eqToIso (congrArg Diagram.complex (I.round_diagram a b).symm))
+
+/-- The matching bend on the actual rounded-link homology (F l.1229–1231). -/
 def bend {m : ℕ} (a b : Matching m) :
     (((Gl2DiskTheory.arc P hT).disk m).Hom ((Gl2DiskTheory.arc P hT).web a)
         ((Gl2DiskTheory.arc P hT).web b)).H ≃ₗ[k]
       I.toFunctorialGl2Theory.linkHomology (I.round a b) :=
-  FunctorialGl2Theory.ofArcBend P hT I.templates I.closedBoundary I.realizesLink I.spherical
-    I.signedMovies a b (I.round a b) (I.round_diagram a b)
+  Gl2DiskTheory.arcBendToComplex P hT a b (I.roundComplexEquiv a b)
+
+/-- The matching bend identifies homogeneous summands with quantum shift minus m
+(F l.1229–1231). -/
+theorem bend_grade {m : ℕ} (a b : Matching m) (h q : ℤ) :
+    ((((Gl2DiskTheory.arc P hT).disk m).Hom ((Gl2DiskTheory.arc P hT).web a)
+        ((Gl2DiskTheory.arc P hT).web b)).Hdeg h q).map (I.bend a b).toLinearMap =
+      (I.toFunctorialGl2Theory.linkComplex (I.round a b)).Hdeg h
+        (q + Gl2DiskTheory.arcRoundShift a b) :=
+  Gl2DiskTheory.arcBendToComplex_grade P hT a b (I.roundComplexEquiv a b) h q
 
 /-- The `DiskTurnBallReadings` at the stationary disk turn of `Gl2DiskTheory.arc P hT`, wiring
-`ofArcBend`, `arcRoundShift`, `ofArcBend_grade`, `equatorialUnknot`, `Gl2DiskTheory.oneArcParts`,
+`arcBendToComplex`, `arcRoundShift`, `equatorialUnknot`, `Gl2DiskTheory.oneArcParts`,
 `ClosedDiskMovies.op_cylinder`, and `ClosedDiskMovies.op_reindex`
 (F l.1201–1212, 1272–1302, 1539–1545). -/
 def toDiskTurnBallReadings :
     DiskTurnBallReadings (CoherentDiskAlgebra.stationary (Gl2DiskTheory.arc P hT)).turn where
   toClosedDiskMovies := I.toClosedDiskMovies
   round := I.round
-  unknot_cone := by rw [I.round_oneArc]; exact equatorialUnknot_cone
-  unknot_frame := by rw [I.round_oneArc]; exact equatorialUnknot_frame
+  unknot_cone := by simpa only [round, I.round_oneArc] using equatorialUnknot_cone
+  unknot_frame := by simpa only [round, I.round_oneArc] using equatorialUnknot_frame
   bend a b := I.bend a b
   roundShift := Gl2DiskTheory.arcRoundShift
-  bend_grade a b h q :=
-    FunctorialGl2Theory.ofArcBend_grade P hT I.templates I.closedBoundary I.realizesLink
-      I.spherical I.signedMovies a b (I.round a b) (I.round_diagram a b) h q
+  bend_grade := I.bend_grade
   turnedBend a b := I.bend a b
   turn_eq a b x := congrArg (I.bend a b) (GComplex.Hom.mapH_id _ x)
   oneArcParts := (Gl2DiskTheory.arc P hT).oneArcParts

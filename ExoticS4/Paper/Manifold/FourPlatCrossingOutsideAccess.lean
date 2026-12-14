@@ -277,15 +277,6 @@ theorem roundWhisker_native (A : OutsideMeridianAccess h i r hr) (b : Bool)
 
 end OutsideMeridianAccess
 
-private theorem norm_add_one_imaginary (r : ℝ) (hr : 0 < r) :
-    1 < ‖(r : ℂ)*Complex.I+1‖ := by
-  apply (sq_lt_sq₀ zero_le_one (norm_nonneg _)).mp
-  rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
-  simp only [Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,
-    Complex.ofReal_im,Complex.I_re,Complex.I_im,Complex.one_re,Complex.one_im,mul_zero,
-    mul_one,sub_zero,add_zero,zero_add]
-  nlinarith [sq_pos_of_pos hr]
-
 private abbrev outerEdge (h : Height) := Real.sqrt (h.val/2+7/16)
 private abbrev innerEdge (h : Height) := Real.sqrt (h.val/2+3/8)
 
@@ -327,7 +318,7 @@ def outsideAnnularSpoke (h : Height) :
 
 theorem outsideAnnularSpoke_outside (h : Height) (t : I) :
     1 < ‖(outsideAnnularSpoke h t).val+1‖ :=
-  norm_add_one_imaginary _ (Real.sqrt_pos.mpr (sliceAnnulusRadiusSq_pos h t))
+  one_lt_norm_imaginary_add_one _ (Real.sqrt_pos.mpr (sliceAnnulusRadiusSq_pos h t))
 
 /-- The two positive punctures have physical meridian whiskers from the same
 original point on the outside of the crossing circle. -/

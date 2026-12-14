@@ -2,8 +2,8 @@ module
 
 public import ExoticS4.Lib.Movie.SmoothGlobalDiagram
 public import ExoticS4.Lib.Movie.SmoothLinkFraming
+public import ExoticS4.Lib.Movie.FramedDiagramShift
 public import ExoticS4.Lib.Movie.FramedWrithe
-public import ExoticS4.Lib.Movie.MorseModelEndpoints
 public import ExoticS4.Lib.Movie.SphericalEvaluation
 
 /-! # Crossing incidence and normal framing of the closed projected diagram -/
@@ -12,7 +12,7 @@ public import ExoticS4.Lib.Movie.SphericalEvaluation
 
 namespace ExoticS4.Movie.SmoothSphericalCrossings
 
-open Set TauCeti
+open CategoryTheory Set TauCeti
 
 variable {L : FramedLink} {p : LinkPole L}
     {K : projectionVertices L p → Set (ℝ × ℝ)}
@@ -78,6 +78,16 @@ theorem globalFramedDiagram_term_shift [CommRing k] [Algebra k R] [Invertible (2
     ((globalFramedDiagram hK hdisj P k).diagram.complex.X.X i).shift =
       ((globalDiagram hK hdisj P k 0).complex.X.X i).shift + normalFramingShift L p :=
   globalDiagram_term_shift hK hdisj P k (normalFramingShift L p) i
+
+/-- The sum of the normal framing corrections on the exterior gives exactly the
+common quantum shift of the closed complex (F l.1276–1283). -/
+def globalFramedDiagramShiftIso [CommRing k] [Algebra k R] [Invertible (2 : R)] :
+    (globalFramedDiagram hK hdisj P k).diagram.complex ≅
+      (Gl2.Tangle.FoamCat.shiftCx (normalFramingShift L p)).obj
+        (globalDiagram hK hdisj P k 0).complex :=
+  Gl2.Tangle.Diagram.composeFlatShiftIso (physicalGluing hK hdisj) Function.Embedding.ofIsEmpty
+    (indexedTensor (fun v => (vertexPiece hK v).diagram P k)) (exteriorObject P k)
+    (normalFramingShift L p)
 
 /-- A realization using the whole smooth projection with its physical seams
 and transported normal framing (F l.1189–1196, 1272–1283). -/
