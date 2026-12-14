@@ -36,8 +36,9 @@ private abbrev TransitionBoundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boun
 
 variable {p : ℕ} {hp : Odd p} {T : MarkedSurface ≃ₜ TransitionBoundary p hp} {R : ℝ}
 
-/-- Off the physical transition support, the preferred comparison retains
-the reference preimage and local germ (X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T` and a boundary
+point outside its physical transition support, both comparisons have the same inverse
+image and agree on a neighborhood of it (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.germ_of_not_mem_transitionSupport
     (K : ActualPreferredBicollarComparison p hp T R) {y : TransitionBoundary p hp}
     (hy : y ∉ K.transitionSupport) :
@@ -78,9 +79,9 @@ private theorem ActualPreferredBicollarComparison.local_at_smoothCollarImage
   rw [← hpre]
   exact K.external_local_at_cuff (w, -t) hq
 
-/-- Outside the strict smooth collar, the nonsmooth locus of the preferred
-comparison lies in the union of the reference nonsmooth locus and the physical
-transition support (X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, its nonsmooth locus
+is contained in the union of the reference nonsmooth locus and the physical transition support,
+with the strict smooth collar image removed (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.nonsmooth_subset_reference_union_transition
     (K : ActualPreferredBicollarComparison p hp T R) :
     positiveBoundaryNonsmoothLocus p hp K.comparison.homeomorph ⊆

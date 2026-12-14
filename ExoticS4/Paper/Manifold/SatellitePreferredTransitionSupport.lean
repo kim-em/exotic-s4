@@ -27,8 +27,9 @@ def ActualPreferredBicollarComparison.transitionSupport
     (K : ActualPreferredBicollarComparison p hp T R) : Set (TransitionBoundary p hp) :=
   T '' closure {x : MarkedSurface | K.comparison.homeomorph x ≠ T x}
 
-/-- The physical transition support is compact and lies in the image of
-the prescribed original open exterior band (X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, its physical
+transition support is compact and lies in the `T`-image of the prescribed original
+open exterior band (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.transitionSupport_properties
     (K : ActualPreferredBicollarComparison p hp T R) :
     IsCompact K.transitionSupport ∧ K.transitionSupport ⊆ T '' preferredBicollarSupport R := by
