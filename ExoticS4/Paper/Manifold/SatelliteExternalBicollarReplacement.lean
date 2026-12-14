@@ -8,7 +8,9 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
 The preferred smooth external annulus pulls back through the same rescaled
 marking on an arbitrarily small prescribed neighborhood of the original cuff.
 Its central parameter is the reversed preferred smooth phase, and the two
-signs agree with the old collar (X l.652–656, 864–883).
+signs agree with the old collar. This construction realizes the separating
+external circle of Paper X, §2.4, lines 867–878, in the boundary marking of
+§2.2, lines 648–655.
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -118,11 +120,12 @@ private theorem rescaledMarking_markedCuff (p : ℕ) (hp : Odd p)
     exact roundedSectorCollar_zero p hp longitudeWinding 1 _
   rw [h,radialRescaledPhysicalBoundary_threeCuffs]
 
-/-- Pull back the preferred smooth external bicollar through the actual rescaled
-marking. The replacement is defined on the whole cylinder and takes values in
-the original exterior collar inside any prescribed open neighborhood of its
-cuff. Both signed sides and the reversed preferred central phase are exact
-(X l.652–656, 864–883). -/
+/-- Given a boundary homeomorphism that agrees with the radially rescaled polar
+collar on the external cylinder, pull back the preferred smooth bicollar into
+any open neighborhood of the external cuff. The pullback preserves the two
+strict signed sides and realizes the reversed preferred phase at depth zero.
+This models the separating external circle of Paper X, §2.4, lines 867–878,
+with the boundary marking of §2.2, lines 648–655. -/
 theorem exists_rescaledMarkedExternalBicollar (p : ℕ) (hp : Odd p)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =

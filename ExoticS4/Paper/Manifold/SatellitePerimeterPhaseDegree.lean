@@ -3,10 +3,11 @@ import ExoticS4.Paper.Manifold.SatelliteExternalPreferredSmoothPhase
 /-!
 # Degree of the native satellite perimeter phase
 
-The first eighth of the oriented perimeter traverses the low chord. In the
-reciprocal phase this arc lies in the right half-plane and runs from negative
-to positive imaginary part. This determines the degree of the actual
-circle homeomorphism (X, lines 652–656 and 864–883).
+Paper X, §2.4, lines 867–874, describes the separating curve on the
+satellite bar. In the
+perimeter parametrization used here, the first eighth traverses the low
+chord. Its reciprocal phase lies in the right half-plane and runs from
+negative to positive imaginary part, which determines the degree.
 -/
 
 open TauCeti Set Topology
@@ -238,8 +239,8 @@ private theorem circleDegree_eq_one_of_rightArc (f : Circle ≃ₜ Circle) {a : 
   change -F 0 < -F a at hmono
   linarith
 
-/-- The native reciprocal angle increases by one turn along the positive
-physical perimeter, for every winding (X, lines 652–656 and 864–883). -/
+/-- The native reciprocal phase has degree one for every winding in the model
+of the separating curve (X, §2.4, lines 867–874). -/
 theorem perimeterPhase_degree (p : ℕ) (hp : Odd p) (n : ℤ) :
     (perimeterPhase p hp n).toContinuousMap.circleDegree = 1 := by
   have he (t : I) : perimeterPhase p hp n (Circle.exp ((2 * Real.pi / 8) * t.val)) =

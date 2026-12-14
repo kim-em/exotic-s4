@@ -6,7 +6,9 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialEndPantsLocal
 
 Both horizontal edges of the original logarithmic square lie in an open native
 end pants, away from the torus corners. The transverse coordinate comes from
-the signed real displacement from the separating chord (X l.652–656, 864–883).
+the signed real displacement from the separating chord. These are coordinates
+for the two end arcs in the construction of the external circle in Paper X,
+§2.4, lines 867–874.
 -/
 
 open TauCeti Set Metric Topology Manifold
@@ -384,8 +386,10 @@ theorem horizontalCuffReplacement_marks (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
   rw [hH,replaced_place p hp n s e hz,← horizontal_place p hp n s e z]
   rfl
 
-/-- The actual rescaled marking in the native end coordinates is a local
-diffeomorphism through either horizontal edge (X l.652–656, 864–883). -/
+/-- Given a boundary homeomorphism with the radially rescaled exterior collar
+formula, its composition with the transition from the end coordinates is a
+local diffeomorphism on the overlap. This applies along the two end arcs used in
+Paper X, §2.4, lines 867–874. -/
 theorem horizontalCuffReplacement_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (e : Bool) (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =
@@ -397,9 +401,10 @@ theorem horizontalCuffReplacement_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
   filter_upwards [(horizontalCuffReplacement p hp n s e).open_source.mem_nhds hz] with z' hz'
   exact horizontalCuffReplacement_marks p hp n s e H hH hz'
 
-/-- The original phase at every noncorner horizontal cuff point is carried by
-the actual marked comparison to the native rounded end chart
-(X l.652–656, 864–883). -/
+/-- Given a boundary homeomorphism with the radially rescaled exterior collar
+formula, the original phase at each point in the interior of a horizontal
+edge agrees with the rounded end coordinates. These edges model the end arcs
+used in Paper X, §2.4, lines 867–874. -/
 theorem horizontalCuffReplacement_marks_zero (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (e : Bool) (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =

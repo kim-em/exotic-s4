@@ -4,10 +4,12 @@ import TauCeti.Topology.Homotopy.Isotopy.MappingClassGroup.Circle.Degree
 /-!
 # Relative angular changes in the marked exterior cuff collar
 
-The degree-one circle isotopy obtained by interpolating its increasing real
-lift with the identity is evaluated at a cutoff in signed collar height.
-The resulting compactly supported map extends over the standard marked
-surface and fixes the two entire self-cuff cylinders (X l.652–656, 864–883).
+Paper X, §2.2, lines 648–655, specifies the three annuli of the marked
+boundary. Given a circle homeomorphism of degree one and a
+positive collar radius, interpolate the increasing real lift with the
+identity and apply a cutoff in signed collar height. The resulting
+homeomorphism fixes both self-cuff cylinders and is supported in the
+prescribed exterior collar.
 -/
 
 open TauCeti Set Topology Function
@@ -102,12 +104,12 @@ private theorem phase_final (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.c
 interpolation reaches identity at half the prescribed interval radius. -/
 def exteriorRephaseSlice (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.circleDegree = 1)
     (R : ℝ) (hR : 0 < R) (t : ℝ) : Circle ≃ₜ Circle :=
-  (exteriorPhaseIsotopy f hf).homeomorph (timeAt (R/2) (half_pos hR) t)
+  (exteriorPhaseIsotopy f hf).homeomorph (timeAt (R / 2) (half_pos hR) t)
 
 variable (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.circleDegree = 1)
   (R : ℝ) (hR : 0 < R)
 
-private theorem slice_far {t : ℝ} (ht : R/2 ≤ |t|) (w : Circle) :
+private theorem slice_far {t : ℝ} (ht : R / 2 ≤ |t|) (w : Circle) :
     exteriorRephaseSlice f hf R hR t w = w := by
   simp [exteriorRephaseSlice,timeAt_far _ _ ht]
 
@@ -116,9 +118,9 @@ the marked surface. Compactness supplies continuity of the global inverse. -/
 def exteriorCircleRephase : MarkedSurface ≃ₜ MarkedSurface := by
   let a := exteriorRephaseSlice f hf R hR
   let g := patch (fun t ↦ a t)
-  have hc : Continuous g := patch_cont _ (R/2)
+  have hc : Continuous g := patch_cont _ (R / 2)
     ((exteriorPhaseIsotopy f hf).toContinuousMap.continuous.comp
-      (((timeAt_cont (R/2) (half_pos hR)).comp continuous_snd).prodMk continuous_fst))
+      (((timeAt_cont (R / 2) (half_pos hR)).comp continuous_snd).prodMk continuous_fst))
     (fun _ ht ↦ slice_far f hf R hR ht)
   exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective g
     ⟨(patch_inverse a).injective,(patch_inverse (fun t ↦ (a t).symm)).surjective⟩) hc
@@ -134,7 +136,7 @@ theorem exteriorCircleRephase_center (w : Circle) :
     exteriorCircleRephase f hf R hR (markedCuff 2 w) = markedCuff 2 (f w) := by
   change exteriorCircleRephase f hf R hR (cuffInclusion 2 (w,0)) = _
   rw [exteriorCircleRephase_cylinder]
-  change cuffInclusion 2 ((exteriorPhaseIsotopy f hf).homeomorph (timeAt (R/2) _ 0) w,0) = _
+  change cuffInclusion 2 ((exteriorPhaseIsotopy f hf).homeomorph (timeAt (R / 2) _ 0) w,0) = _
   rw [timeAt_zero]
   change cuffInclusion 2 ((exteriorPhaseIsotopy f hf).finalHomeomorph w,0) = _
   rw [phase_final]
@@ -143,15 +145,15 @@ theorem exteriorCircleRephase_center (w : Circle) :
 /-- The support is contained in the compact half-radius band inside the
 prescribed open exterior collar. -/
 theorem exteriorCircleRephase_outside {x : MarkedSurface}
-    (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R/2)) (R/2))) :
+    (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R / 2)) (R / 2))) :
     exteriorCircleRephase f hf R hR x = x :=
-  patch_far _ (R/2) (fun _ ht ↦ slice_far f hf R hR ht) hx
+  patch_far _ (R / 2) (fun _ ht ↦ slice_far f hf R hR ht) hx
 
 /-- Even the closure of the moved set lies inside the requested open interval. -/
 theorem exteriorCircleRephase_support :
     closure {x | exteriorCircleRephase f hf R hR x ≠ x} ⊆
       cuffInclusion 2 '' (univ ×ˢ Ioo (-R) R) := by
-  have hs : {x | exteriorCircleRephase f hf R hR x ≠ x} ⊆ band (R/2) := by
+  have hs : {x | exteriorCircleRephase f hf R hR x ≠ x} ⊆ band (R / 2) := by
     intro x hx
     by_contra hb
     exact hx (exteriorCircleRephase_outside f hf R hR hb)

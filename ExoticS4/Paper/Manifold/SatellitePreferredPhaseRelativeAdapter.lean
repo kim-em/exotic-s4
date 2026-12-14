@@ -6,9 +6,12 @@ import ExoticS4.Paper.Manifold.SatelliteExternalRelativeCircleRephase
 /-!
 # The preferred exterior phase on the exchanged satellite marking
 
-The exchanged marking reverses both exterior collar coordinates. One more
-circle inversion therefore turns the reversed preferred phase into a degree-one
-relative reparametrization (X l.652–656 and 864–883).
+Paper X, §2.2, lines 648–655, and §2.4, lines 867–874, specify the annuli
+of the marked boundary and the corresponding circles on the satellite bar.
+The exchanged marking reverses both exterior collar coordinates.
+Composing the reversed preferred phase
+with circle inversion gives degree one, so it extends by the identity off
+the prescribed exterior collar.
 -/
 
 open TauCeti Set Topology Manifold
@@ -33,7 +36,8 @@ theorem swappedPreferredPhase_degree :
       1 := by
   change (D.reversedStandardPhase.toContinuousMap.comp
     (Homeomorph.inv Circle).toContinuousMap).circleDegree = _
-  rw [ContinuousMap.circleDegree_comp,ContinuousMap.circleDegree_inv,D.reversedStandardPhase_degree_neg_one]
+  rw [ContinuousMap.circleDegree_comp, ContinuousMap.circleDegree_inv,
+    D.reversedStandardPhase_degree_neg_one]
   ring
 
 variable (R : ℝ) (hR : 0 < R)
@@ -53,7 +57,8 @@ theorem swappedPreferredBoundary_cylinder (w : Circle) (t : ℝ) :
         D.swappedPreferredPhase_degree R hR (-t) w⁻¹,-t)) := by
   exact congrArg H (exteriorCircleRephase_cylinder _ _ _ _ (w⁻¹,-t))
 
-/-- The preferred smooth cuff is traversed with the required reversed parameter. -/
+/-- Given the exterior cuff formula for `H`, the corrected comparison
+traverses the preferred smooth cuff with the reversed parameter. -/
 theorem swappedPreferredBoundary_external
     (hH : ∀ w, physicalBar p hp (H (markedCuff 2 w)).val =
       (threeCuffs p hp longitudeWinding 1 2 (modelCuffPhase p hp longitudeWinding 2 w)).val)
@@ -76,7 +81,8 @@ theorem swappedPreferredBoundary_self (i : Fin 2) (q : Circle × ℝ) :
   · exact congrArg H (exteriorCircleRephase_self _ _ R hR 1 q)
   · exact congrArg H (exteriorCircleRephase_self _ _ R hR 0 q)
 
-/-- The literal original self phase at each exchanged label is circle inversion. -/
+/-- Given the cuff formula for `H`, the corrected comparison has inverse
+circle phase at each exchanged self cuff. -/
 theorem swappedPreferredBoundary_self_phase
     (hH : ∀ (j : Fin 3) w, physicalBar p hp (H (markedCuff j w)).val =
       (threeCuffs p hp longitudeWinding 1 j (modelCuffPhase p hp longitudeWinding j w)).val)
@@ -91,7 +97,7 @@ theorem swappedPreferredBoundary_self_phase
 
 /-- Away from the compact exterior support the corrected comparison equals H. -/
 theorem swappedPreferredBoundary_outside {x : MarkedSurface}
-    (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R/2)) (R/2))) :
+    (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R / 2)) (R / 2))) :
     D.swappedPreferredBoundary R hR H x = H x :=
   congrArg H (exteriorCircleRephase_outside _ _ _ _ hx)
 
@@ -102,11 +108,12 @@ theorem exists_swappedPreferredBoundary :
     ∃ (H₀ : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
       (K : orientedGenusTwoMarking.swapSelfCuffs.carrier ≃ₜ (𝓡∂ 3).boundary (Bar p hp)),
       (∀ w, K (orientedGenusTwoMarking.swapSelfCuffs.cuff 2 w) = D.toContinuousMap w⁻¹) ∧
-      (∀ (i : Fin 2) w, physicalBar p hp (K (orientedGenusTwoMarking.swapSelfCuffs.cuff i.castSucc w)).val =
-        (threeCuffs p hp longitudeWinding 1 (1-i).castSucc w⁻¹).val) ∧
+      (∀ (i : Fin 2) w,
+        physicalBar p hp (K (orientedGenusTwoMarking.swapSelfCuffs.cuff i.castSucc w)).val =
+          (threeCuffs p hp longitudeWinding 1 (1-i).castSucc w⁻¹).val) ∧
       (∀ (i : Fin 2) q, K (orientedGenusTwoMarking.swapSelfCuffs.cuffCollar i.castSucc q) =
         H₀ (cuffInclusion (1-i).castSucc q)) ∧
-      ∀ x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R/2)) (R/2)), K x = H₀ x := by
+      ∀ x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R / 2)) (R / 2)), K x = H₀ x := by
   obtain ⟨_,_,h⟩ := exists_intrinsicRadialRescaledStandardBoundary p hp longitudeWinding
   obtain ⟨H₀,_,hc,_⟩ := h 1
   exact ⟨H₀,D.swappedPreferredBoundary R hR H₀,D.swappedPreferredBoundary_external R hR H₀ (hc 2),

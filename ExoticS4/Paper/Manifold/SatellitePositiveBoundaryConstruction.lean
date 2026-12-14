@@ -6,7 +6,11 @@ import ExoticS4.Paper.Manifold.SatellitePreferredPhaseRelativeAdapter
 
 The exchanged genus-two marking with reversed self phases is compared to the
 intrinsic satellite boundary with its positive self parameters and reversed
-preferred exterior parameter (X, lines 652–656 and 864–883).
+preferred exterior parameter. Paper X, §2.2, lines 648–656, specifies the
+three marked annuli. Section 2.4, lines 864–883, specifies the two strand
+meridians and the exterior circle defined using the preferred longitude.
+The equations below give the parametrized comparison for a supplied
+preferred smooth exterior cuff.
 -/
 
 open TauCeti Set Topology Manifold
@@ -51,8 +55,9 @@ open MarkedSatellite CornerRounding
 
 variable (p : ℕ) (hp : Odd p)
 
-/-- A boundary homeomorphism with the prescribed parameters exists for every
-preferred smooth cuff (X, lines 652–656 and 864–883). -/
+/-- Given a preferred smooth cuff `D` and a positive support bound, a boundary
+homeomorphism realizes the two positive strand meridians and the reversed
+parameter of `D` (Paper X, §2.2, lines 648–656 and §2.4, lines 864–883). -/
 theorem nonempty_positiveSatelliteBoundaryComparison (D : PreferredSmoothCuff p hp)
     (r : ℝ) (hr : 0 < r) : Nonempty (PositiveSatelliteBoundaryComparison p hp D) := by
   obtain ⟨_, K, he, hs, _, _⟩ := D.exists_positiveSelfPreferredBoundary r hr

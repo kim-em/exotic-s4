@@ -7,7 +7,8 @@ import ExoticS4.Paper.Manifold.SatelliteBoundaryModelEquivalence
 The preferred smooth parametrization and the standard boundary homeomorphism
 use the same rounded external cuff. The former is based at the low upper
 corner. Its standard coordinate is the image of one under the perimeter phase
-(X, lines 652–656 and 864–883).
+in this realization of the external circle of Paper X, §2.4, lines 867–878.
+Lines 875–883 describe the commutator up to conjugation and reversal.
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -96,8 +97,8 @@ theorem standardToSmoothPhase_homotopicRel :
   exact ⟨F.cast rfl (ContinuousMap.id_comp _)⟩
 
 /-- Precompose the standard external cuff by this parameter to obtain the
-inverse smooth perimeter required by the low satellite boundary marking
-(Paper X, lines 876–883). -/
+inverse smooth perimeter chosen for the low satellite boundary marking.
+Paper X, §2.4, lines 875–883, allows reversal of the external circle. -/
 def reversedStandardPhase : Circle ≃ₜ Circle :=
   (Homeomorph.inv Circle).trans D.standardToSmoothPhase.symm
 
@@ -143,8 +144,10 @@ variable (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (threeCuffs p hp longitudeWinding 1 2 (modelCuffPhase p hp longitudeWinding 2 w)).val)
 
 include hH in
-/-- The standard external cuff is exactly the preferred smooth cuff composed
-with the change of circle parameter (Paper X, lines 864–883). -/
+/-- Given a boundary homeomorphism with the standard external cuff formula,
+its restriction to that cuff is the preferred smooth parametrization composed
+with the change of circle parameter. The external circle is the one in Paper X,
+§2.4, lines 867–878. -/
 theorem standardToSmoothPhase_apply (w : Circle) :
     H (markedCuff 2 w) = D.toContinuousMap (D.standardToSmoothPhase w) := by
   apply Subtype.ext
@@ -162,8 +165,9 @@ theorem standardToSmoothPhase_apply (w : Circle) :
 
 include hH in
 set_option maxRecDepth 4096 in
-/-- The corrected external circle has exactly the inverse smooth traversal
-used in the based low satellite boundary marking (Paper X, lines 876–883). -/
+/-- For a boundary homeomorphism with the standard external cuff formula, the
+corrected circle parameter gives the inverse smooth traversal chosen for the
+based low satellite boundary marking (Paper X, §2.4, lines 875–883). -/
 theorem reversedStandardPhase_apply (w : Circle) :
     H (markedCuff 2 (D.reversedStandardPhase w)) = D.toContinuousMap w⁻¹ :=
   (D.standardToSmoothPhase_apply H hH _).trans

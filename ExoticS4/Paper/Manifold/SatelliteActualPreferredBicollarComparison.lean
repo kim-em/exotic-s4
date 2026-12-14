@@ -9,7 +9,11 @@ import ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 The rescaled comparison is modified inside the original exterior cuff collar.
 On a smaller collar it is exactly the preferred smooth annulus, with the
 exchanged signed height. Both original self collars and the comparison off
-the prescribed exterior support are preserved (X l.652–656, 864–883).
+the prescribed exterior support are preserved. Paper X, §2.2, lines 648–656,
+specifies the annuli of the genus-two marking. Section 2.4, lines 864–883,
+specifies the strand meridians and the exterior circle defined using the
+preferred longitude. The construction below proves the parameter and support
+equations for the rescaled boundary comparison.
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -119,8 +123,9 @@ structure ActualPreferredBicollarComparison (p : ℕ) (hp : Odd p)
   support : closure {x : MarkedSurface | comparison.homeomorph x ≠ H x} ⊆
     preferredBicollarSupport R
 
-/-- Produce the preferred bicollar comparison from the original rescaled H's
-exact cuff and exterior equations (X l.652–656, 864–883). -/
+/-- Construct the comparison relative to a boundary homeomorphism `H` that
+satisfies the rescaled cuff and exterior collar equations. The cuff choices
+are those of Paper X, §2.2, lines 648–656 and §2.4, lines 864–883. -/
 theorem nonempty_actualPreferredBicollarComparison_of_rescaled
     (p : ℕ) (hp : Odd p) (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hHc : ∀ (r : Fin 3) (w : Circle), physicalBar p hp (H (markedCuff r w)).val =
@@ -266,9 +271,10 @@ theorem ActualPreferredBicollarComparison.external_local_at_cuff
   exact (K.external_local q hq).of_comp_right
     (PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ B hq')
 
-/-- Choose one original rescaled H, retaining its normalized pants formula
-and all of its cuff equations, together with the actual positive preferred
-bicollar comparison based on that same H (X l.652–656, 864–883). -/
+/-- The rescaled boundary existence theorem supplies `H` with its normalized
+pants formula, three cuff equations and exterior collar equation. The
+preferred bicollar comparison is relative to that same `H`
+(Paper X, §2.2, lines 648–656 and §2.4, lines 864–883). -/
 theorem exists_actualPreferredBicollarComparison (p : ℕ) (hp : Odd p)
     (R : ℝ) (hR : 0 < R) :
     ∃ (E : Bool → ℂ ≃ₘ[ℝ] ℂ), (∀ b, E b 0 = 0 ∧ E b 1 = 1) ∧
