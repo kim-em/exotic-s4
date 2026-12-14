@@ -18,7 +18,7 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite
 
-open MarkedSatellite StandardMarking BarAtlas CutPants
+open MarkedSatellite StandardMarking BarAtlas CutPants CornerRounding DrilledTube
 
 /-- The compact bar atlas used in the preferred exterior transition
 (X, lines 652–656 and 864–883). -/
@@ -65,6 +65,32 @@ phase and signed depth (X, lines 652–656 and 864–883). -/
 def ActualPreferredBicollarComparison.smoothCollarImage
     (K : ActualPreferredBicollarComparison p hp T R) : Set (TransitionBoundary p hp) :=
   {y | ∃ q : Circle × ℝ, |q.2| < K.radius ∧ (K.collar q).val = y}
+
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, its strict smooth
+collar image is open (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem ActualPreferredBicollarComparison.isOpen_smoothCollarImage
+    (K : ActualPreferredBicollarComparison p hp T R) : IsOpen K.smoothCollarImage := by
+  let V : Set (Circle × ℝ) := {q | |q.2| < K.radius}
+  have hV : IsOpen V := isOpen_Iio.preimage continuous_snd.abs
+  change IsOpen ((Subtype.val ∘ K.collar) '' V)
+  exact (K.image.isOpen.isOpenEmbedding_subtypeVal.isOpenMap.comp
+    K.collar.toHomeomorph.isOpenMap) _ hV
+
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, the rounded exterior
+cuff is contained in its strict smooth collar image
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem ActualPreferredBicollarComparison.smoothCuffSet_subset_smoothCollarImage
+    (K : ActualPreferredBicollarComparison p hp T R) :
+    smoothCuffSet p hp longitudeWinding ⊆ K.smoothCollarImage := by
+  intro y hy
+  rw [← (preferredSmoothCuff p hp).range_toContinuousMap] at hy
+  obtain ⟨w, rfl⟩ := hy
+  refine ⟨(w⁻¹, 0), by simpa using K.radius_pos, ?_⟩
+  have hc := K.external_collar w⁻¹ 0 (by simpa using K.radius_pos.le)
+  rw [neg_zero] at hc
+  have he := K.comparison.external w⁻¹
+  rw [inv_inv] at he
+  exact hc.symm.trans he
 
 private theorem ActualPreferredBicollarComparison.local_at_smoothCollarImage
     (K : ActualPreferredBicollarComparison p hp T R) {y : TransitionBoundary p hp}
