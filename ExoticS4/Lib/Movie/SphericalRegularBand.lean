@@ -180,7 +180,7 @@ theorem exists_branchFreeRegularBandSubdivision {source target : FramedLink}
           ∀ cuts : FramedMovie.ProductCuts a b,
             (traceOn T (Icc a b)).SameGerm (cuts.movingTrace P profile) := by
   obtain ⟨c₀, c₁, A, _, _, M, top, charts, smooth, F, hlo, hmid, hhi, hShell⟩ :=
-    S.exists_projectedShell_with_distinct_branch_heights p q
+    S.exists_projectedShell_with_reidemeister_one_heights p q
   let := top
   let := charts
   let := smooth
