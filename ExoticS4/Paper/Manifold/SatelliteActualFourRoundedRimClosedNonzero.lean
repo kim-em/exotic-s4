@@ -84,7 +84,7 @@ and an open neighborhood of the diagonal, choose the four actual rounded rim cor
 signed-depth radii below that bound. The resulting comparison has smooth local inverses
 at nonzero depth on each closed rectangle and over each closed angular core in a common
 band about zero.
-Both directions of its induced homeomorphism of the intrinsic boundary have graphs in any
+Both directions of its induced homeomorphism of the intrinsic boundary have graphs in the
 prescribed open neighborhood of the diagonal
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_actual_four_rounded_rim_corrections_small_displacement_in_target

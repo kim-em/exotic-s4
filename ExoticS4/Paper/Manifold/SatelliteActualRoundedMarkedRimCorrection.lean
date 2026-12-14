@@ -480,7 +480,8 @@ theorem exists_actual_rounded_marked_rim_correction_small_displacement
   · exact actualMarkedRim_local_at_nonzero_depth p hp e i n s E M hM C hphase hP
       hinv hJ ho hn hX hRX hbranches hY hRY hcal hnv hgerm
 
-/-- Reparametrize one rectangle on a regular rim arc while preserving the cuff maps. The
+/-- Given a rescaled marked boundary comparison and a cutoff on a regular rim arc,
+reparametrize one rectangle while preserving the cuff maps. The
 original rectangle has the prescribed outer seam parametrization, and the corrected one
 rescales signed depth by a positive constant in smooth wall coordinates on the central
 subrectangle. The edges parametrize the frontier and the two comparisons agree as germs

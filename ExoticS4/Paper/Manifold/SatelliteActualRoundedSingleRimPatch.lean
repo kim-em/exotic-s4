@@ -359,7 +359,7 @@ private theorem rimPatch_common_chart {l u r : ℝ} (hlu : l ≤ u) (hr : 0 < r)
 
 /-- Given a regular rim interval and an angular cutoff, the end face and wall admit
 straightened embeddings of a common rectangle at every rounding time.
-The branches, angular sides, depth rescaling coefficient and chart can be
+The branches, angular sides, depth rescaling coefficient, and open partial homeomorphism can be
 chosen once for all sufficiently small positive widths.
 The original and compressed maps have positive Jacobians on a neighborhood
 of the closed strip. The angular cutoff vanishes on the preimages of uniform
