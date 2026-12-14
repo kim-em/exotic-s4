@@ -1,13 +1,13 @@
 import ExoticS4.Paper.Manifold.SatelliteActualPreferredTransitionOuterLevels
 import ExoticS4.Paper.Manifold.SatelliteNestedSourceBandSmoothAssembly
-import ExoticS4.Paper.Manifold.SatellitePreferredTransitionCorrectedAnchorsGivenIsotopies
+import ExoticS4.Paper.Manifold.SatellitePreferredTransitionAnnulusCorrectionsGivenIsotopies
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionSideAnnulusIsotopies
 
 /-!
 # Marked boundary assembly on the actual side annuli
 
-Straightening isotopies on the two prescribed side annuli give signed annulus
-corrections of the same preferred boundary comparison. These corrections assemble
+Given straightening isotopies on the two prescribed side annuli, there are signed
+annulus corrections of the same preferred boundary comparison. These corrections assemble
 into a marked boundary diffeomorphism (X, §2.2, lines 652–656, and §2.4,
 lines 864–883).
 -/
@@ -29,7 +29,8 @@ attribute [local instance] preferredSideBarCharts preferredSideBarManifold
 private abbrev Boundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 private abbrev Cylinder := Circle × ℝ
 
-/-- A marked boundary diffeomorphism obtained from two physical annulus corrections
+/-- Given a preferred boundary comparison, this predicate records a marked
+boundary diffeomorphism obtained from two physical annulus corrections
 below the exact central half-width. The expanded annuli lie inside the cuff buffer,
 and the corrections preserve their closed images and both prescribed levels.
 The diffeomorphism has the prescribed cuff maps and agrees with the correction
@@ -81,14 +82,23 @@ def HasPreferredTransitionMarkedDiffeomorphism
         (∀ y ∉ U, BoundaryComparisonGermEq D.toHomeomorph Q.homeomorph y)
 
 set_option maxRecDepth 4096 in
-/-- Given straightening isotopies whose tracks are exactly the two prescribed
-side annuli of `A`, there are two signed corrections of `A.Q` below the exact
-central half-width and a marked boundary diffeomorphism. It preserves all three
+/-- Given the zero section, central collar, and nonsmooth locus bound for `A`, and
+straightening isotopies whose tracks are exactly the two prescribed side annuli,
+there are two signed corrections of `A.Q` below the exact central half-width and
+a marked boundary diffeomorphism. It preserves all three
 cuff maps and has the correction germs on the signed annuli and the original
 comparison germ on their complement (X, §2.2, lines 652–656, and §2.4,
 lines 864–883). -/
 theorem exists_actualPreferredAnnuli_diffeomorph_of_sideIsotopies
     (A : ActualPreferredTransitionWitness p hp)
+    (hE₀ : ∀ (w : Circle) (h₀ : |(0 : ℝ)| < A.reference.L), A.E ⟨(w, 0), h₀⟩ = (w, 0))
+    (hRes : positiveBoundaryNonsmoothLocus p hp A.T' ⊆
+      preferredTransitionAnnularBand A.T' (-A.reference.R) A.reference.R)
+    {η : ℝ} (hη : η ∈ Ioo (0 : ℝ) A.reference.K.radius)
+    (hmiss : ∀ (w : Circle) (t : ℝ), |t| ≤ η → (A.reference.K.collar (w, t)).val ∉ A.F)
+    (hext : ∀ (w : Circle) (t : ℝ), |t| ≤ η →
+      A.Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
+        (A.reference.K.collar (w, -t)).val)
     (S : PreferredTransitionSideAnnuli) (hdepth : 0 < S.depth)
     (hsubset : ∀ side,
       S.annulus side ⊆ A.E ''
@@ -96,7 +106,7 @@ theorem exists_actualPreferredAnnuli_diffeomorph_of_sideIsotopies
     (hdepth_le : ∀ side q, q ∈ S.annulus side →
       S.depth ≤ (preferredTransitionSideSign side * S.orientation) * q.2)
     (hIsotopies : S.HasSmoothIsotopies A.E A.reference.R) :
-    HasPreferredTransitionMarkedDiffeomorphism A.Q A.reference.L A.reference.R A.η := by
+    HasPreferredTransitionMarkedDiffeomorphism A.Q A.reference.L A.reference.R η := by
   let C := A.reference
   let U (side : Bool) : Set Cylinder :=
     range A.E ∩ {q | 0 < (preferredTransitionSideSign side * S.orientation) * q.2}
@@ -142,17 +152,17 @@ theorem exists_actualPreferredAnnuli_diffeomorph_of_sideIsotopies
   subst f₁
   obtain ⟨Uo, houter, hgerm⟩ := A.outerGerms
   obtain ⟨r, hr, hrη, hannuli⟩ :=
-    exists_preferredTransition_correctedAnchorAnnuli_of_centerWidth_givenIsotopies
-      A.T A.T' C.radius_pos C.radius_lt C.c C.K A.Q A.E A.hE A.hEeq A.hE₀
-      A.hη.1 A.hext houter hgerm A.hLocal I₀ I₁
+    exists_preferredTransition_signedAnnulusCorrections_givenIsotopies
+      A.T A.T' C.radius_pos C.radius_lt C.c C.K A.Q A.E A.hE A.hEeq hE₀
+      hη.1 hext houter hgerm A.hLocal I₀ I₁
       hF₀ hF₁ hg₀ hg₁
       (hU false) (hU true) hdisjoint himage hzero
-      (fun t w ↦ hsub false (hI₀.subset (mem_range_self (t, w))))
-      (fun t w ↦ hsub true (hI₁.subset (mem_range_self (t, w))))
+      (fun t w ↦ hsub false (by rw [← hI₀]; exact mem_range_self (t, w)))
+      (fun t w ↦ hsub true (by rw [← hI₁]; exact mem_range_self (t, w)))
   let J (side : Bool) := (hannuli side).choose
   exact ⟨r, hr, hrη, J, fun side ↦ (hannuli side).choose_spec,
     exists_actualPreferredAnnuli_diffeomorph_of_transportedSourceBands
-      hr.1 hr.2 C.K (hrη.trans A.hη.2) A.Q A.hF.isClosed A.hfix A.hQ
-      (fun w t ht ↦ A.hmiss w t (ht.le.trans hrη.le)) A.hRes (J false) (J true)⟩
+      hr.1 hr.2 C.K (hrη.trans hη.2) A.Q A.hF.isClosed A.hfix A.hQ
+      (fun w t ht ↦ hmiss w t (ht.le.trans hrη.le)) hRes (J false) (J true)⟩
 
 end ExoticS4.KnotBar.Satellite
