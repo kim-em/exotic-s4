@@ -289,6 +289,45 @@ theorem bandStraighten_crossing_circle (h : Height) (w : ℂ) (hw : ‖w + 1‖ 
   change planeFiber h w = w
   rw [planeFiber_apply,hw,radiusOrder_fixed_one,div_self one_ne_zero,one_smul,add_sub_cancel_right]
 
+/-- The band transport between any two heights preserves the open upward radius of the
+crossing disk (X, lines 947–955 and 1034–1039). -/
+theorem bandStraighten_transport_vertical (h k : Height) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+    ∃ s ∈ Ioo (0 : ℝ) 1,
+      (bandStraighten.symm (k, (bandStraighten (h, r • Complex.I - 1)).2)).2 =
+        s • Complex.I - 1 := by
+  let f := (radiusOrder h).trans (radiusOrder k).symm
+  have hf₀ : f 0 = 0 := by
+    change (radiusOrder k).symm (radiusOrder h 0) = 0
+    rw [radiusOrder_zero, OrderIso.symm_apply_eq, radiusOrder_zero]
+  have hf₁ : f 1 = 1 := by
+    change (radiusOrder k).symm (radiusOrder h 1) = 1
+    rw [radiusOrder_fixed_one, OrderIso.symm_apply_eq, radiusOrder_fixed_one]
+  refine ⟨f r, ⟨by simpa only [hf₀] using f.strictMono hr.1,
+    by simpa only [hf₁] using f.strictMono hr.2⟩, ?_⟩
+  have hpos : 0 < radiusOrder h r := by
+    simpa only [radiusOrder_zero] using (radiusOrder h).strictMono hr.1
+  change (planeFiber k).symm (planeFiber h (r • Complex.I - 1)) = f r • Complex.I - 1
+  rw [planeFiber_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg hr.1.le, smul_smul, div_mul_cancel₀ _ hr.1.ne',
+    planeFiber_symm_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg hpos.le, smul_smul, div_mul_cancel₀ _ hpos.ne']
+  rfl
+
+/-- At height zero the band straightening fixes each horizontal point
+(X, lines 947–955 and 1034–1039). -/
+theorem bandStraighten_zero_apply (h : Height) (hh : h.val = 0) (w : ℂ) :
+    (bandStraighten (h, w)).2 = w := by
+  obtain rfl : h = zeroHeight := Subtype.ext hh
+  have hr (r : ℝ) : radiusOrder zeroHeight r = r := by
+    rw [radiusOrder_apply]
+    simp [slide]
+  change planeFiber zeroHeight w = w
+  rw [planeFiber_apply, hr]
+  by_cases hw : w + 1 = 0
+  · simp only [hw, smul_zero, zero_sub]
+    exact (eq_neg_of_add_eq_zero_left hw).symm
+  · rw [div_self (norm_ne_zero_iff.mpr hw), one_smul, add_sub_cancel_right]
+
 /-- The straightening preserves the circle predicate in both directions. -/
 theorem bandStraighten_norm_one_iff (h : Height) (w : ℂ) :
     ‖(bandStraighten (h,w)).2 + 1‖ = 1 ↔ ‖w + 1‖ = 1 := by
