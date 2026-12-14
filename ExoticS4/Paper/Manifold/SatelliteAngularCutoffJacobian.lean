@@ -4,7 +4,7 @@ import ExoticS4.Paper.Manifold.SatelliteNontriangularLiftSmoothing
 # Jacobian of a compressed lift with an angular cutoff
 
 An angular cutoff localizes the signed-depth compression for collar comparisons
-of the marked bar attachments and satellite cuff gluing in Paper X, §2.2,
+of the marked bar attachments and outer-cuff gluing in Paper X, §2.2,
 lines 652–655 and §2.4, lines 864–874.
 The determinant formula accounts for the angular derivative of the compressed depth.
 -/

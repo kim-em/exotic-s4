@@ -4,8 +4,9 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 /-!
 # Periodic regular lifts extending an angular subinterval
 
-The lifted collar coordinates model the attaching annuli and marked circles
-of Paper X (§2.2, lines 652–655 and §2.4, lines 864–874).
+The bar marking by annuli and attaching pairs of pants and the outer-cuff
+gluing in Paper X (§2.2, lines 652–656 and §2.4, lines 864–874) motivate
+these lifted collar coordinates.
 A smooth angular cutoff multiplies the displacement from the identity.
 Periodizing the resulting displacement preserves the positive central
 normal derivative and leaves an identity neighborhood of each integer
@@ -133,11 +134,12 @@ private theorem extendLift_normal_pos {a b : ℝ} {φ : ℝ → ℝ} {T : P → 
     rw [hcomp.unique hsum]
     norm_num [normal]
 
-/-- A smooth lifted collar branch on an angular interval within one period
-extends from every compact subinterval to a regular lift. Near each integer
-angle it is exactly the identity at every depth. This applies to lifted collar
-coordinates for the attaching annuli and marked circles of Paper X
-(§2.2, lines 652–655 and §2.4, lines 864–874). -/
+/-- A smooth lifted collar map on an angular interval within one period that
+fixes the central line and has positive central normal derivative extends
+from every compact subinterval to a regular lift. Near each integer angle
+the extension is the identity at every depth. The bar marking and outer-cuff
+gluing in Paper X (§2.2, lines 652–656 and §2.4, lines 864–874) motivate
+these lifted collar coordinates. -/
 theorem exists_regularLift_extension {a b c d : ℝ} (ha : 0 < a) (hac : a < c)
     (hcd : c ≤ d) (hdb : d < b) (hb : b < 1)
     {S : Set ℝ} (hS : IsOpen S) (h₀ : (0 : ℝ) ∈ S) {T : P → P}
