@@ -20,6 +20,44 @@ namespace ExoticS4.Movie.FoamSaddleModel
 
 open ExoticS4.Gl2.Blanchet Set Function Topology
 
+/-- The incoming interval endpoint has its fixed signed coordinate
+on the boundary circle (BHPW l.597–620). -/
+theorem arcEmbedding_zero (upper negative : Bool) :
+    arcEmbedding upper negative 0 = !₂[0, branchSign negative * endSign upper] := by
+  rw [arcEmbedding_apply]
+  norm_num only [Icc.coe_zero, mul_zero, zero_sub]
+  have hs : arcSum (-1) = 1 := by
+    simpa using arcSum_outer (u := -1) (by norm_num)
+  ext i
+  fin_cases i <;> dsimp only [endArc]
+  all_goals rw [hs]
+  all_goals ring
+
+/-- The outgoing interval endpoint is fixed independently of the
+chronological end (BHPW l.597–620). -/
+theorem arcEmbedding_one (upper negative : Bool) :
+    arcEmbedding upper negative 1 = !₂[branchSign negative, 0] := by
+  rw [arcEmbedding_apply]
+  norm_num only [Icc.coe_one, mul_one, show (2 : ℝ) - 1 = 1 by norm_num]
+  have hs : arcSum 1 = 1 := by
+    simpa using arcSum_outer (u := 1) (by norm_num)
+  ext i
+  fin_cases i <;> dsimp only [endArc]
+  all_goals rw [hs]
+  all_goals ring
+
+/-- Both disk-web markings have exactly the same four endpoints;
+only their pairing changes across the saddle (BHPW l.597–620). -/
+theorem range_endpoints_eq :
+    range (endTangle false).endpoint = range (endTangle true).endpoint := by
+  apply Set.Subset.antisymm
+  all_goals
+    rintro _ ⟨⟨i, b⟩, rfl⟩
+    refine ⟨(if b then i else Fin.rev i, b), ?_⟩
+    cases b <;> fin_cases i <;>
+      norm_num [EmbeddedBlueTangle.endpoint, endTangle, arcEmbedding_zero,
+        arcEmbedding_one, branchSign, endSign]
+
 /-- The initial part of every marked end arc is an exact radial
 segment, including its boundary point (BHPW l.597–620). -/
 theorem arcEmbedding_lower_radial (upper negative : Bool) (s : unitInterval)
