@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
 For rational comodules, the bar totalization descends to the bounded-below
 derived category and computes the right derived functor of fixed vectors
-(X lines 4345–4353 and 4923–4929).
+(X lines 4345–4353 and 4923–4926).
 -/
 
 open CategoryTheory CategoryTheory.Limits TauCeti
@@ -30,7 +30,8 @@ local notation "D" => ModuleCat k
 
 attribute [local instance] barTotalShape
 
-/-- Bar totalization preserves the strict lower bound of the coefficient complex
+/-- Given a coefficient complex strictly bounded below by the integer degree
+`b`, its bar totalization is strictly bounded below by `b`
 (X lines 4345–4353). -/
 theorem isStrictlyGE_barTotalization (K : CochainComplex C ℤ) (b : ℤ)
     [K.IsStrictlyGE b] : ((barTotalization k H).obj K).IsStrictlyGE b := by
@@ -43,14 +44,14 @@ theorem isStrictlyGE_barTotalization (K : CochainComplex C ℤ) (b : ℤ)
   exact (isZero_barBicomplex_below k H K b p q (by omega)).eq_of_src _ _
 
 /-- The signed bar totalization on bounded-below cochain complexes of rational
-comodules (X lines 4345–4353 and 4923–4929). -/
+comodules (X lines 4345–4353 and 4923–4926). -/
 @[expose] def barTotalizationPlus : CochainComplex.Plus C ⥤ CochainComplex.Plus D :=
   ObjectProperty.lift _ (CochainComplex.Plus.ι C ⋙ barTotalization k H) (fun K => by
     obtain ⟨b, hb⟩ := K.property
     exact ⟨b, isStrictlyGE_barTotalization k H K.obj b⟩)
 
 /-- The bar inclusion of fixed vectors on bounded-below cochain complexes
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 @[expose] def fixedToBarTotalizationPlus :
     (fixedFunctor k H).mapCochainComplexPlus ⟶ barTotalizationPlus k H where
   app K := ObjectProperty.homMk ((fixedToBarTotalization k H).app K.obj)
@@ -77,27 +78,28 @@ private theorem barTotalizationPlus_inverts_quasiIso :
 variable [HasDerivedCategory (ComoduleCat.{u, u, u} k H)]
 
 /-- Bar totalization on the bounded-below derived category of rational comodules
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 def derivedBarTotalization : DerivedCategory.Plus C ⥤ DerivedCategory.Plus D :=
   Localization.lift _ (barTotalizationPlus_inverts_quasiIso k H) DerivedCategory.Plus.Q
 
 /-- On a representative cochain complex, derived bar totalization is represented
-by its signed bar totalization (X lines 4345–4353 and 4923–4929). -/
+by its signed bar totalization (X lines 4345–4353 and 4923–4926). -/
 def derivedBarTotalizationLocalizationIso :
     DerivedCategory.Plus.Q ⋙ derivedBarTotalization k H ≅
       barTotalizationPlus k H ⋙ DerivedCategory.Plus.Q :=
   Localization.fac _ (barTotalizationPlus_inverts_quasiIso k H) DerivedCategory.Plus.Q
 
 /-- The fixed-vector inclusion followed by localization is the unit for bar
-totalization as a right derived functor (X lines 4345–4353 and 4923–4929). -/
+totalization as a right derived functor (X lines 4345–4353 and 4923–4926). -/
 def derivedBarTotalizationUnit :
     (fixedFunctor k H).mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q ⟶
       DerivedCategory.Plus.Q ⋙ derivedBarTotalization k H :=
   Functor.whiskerRight (fixedToBarTotalizationPlus k H) DerivedCategory.Plus.Q ≫
     (derivedBarTotalizationLocalizationIso k H).inv
 
-/-- On a bounded-below complex of injectives the derived unit is an isomorphism
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a bounded-below coefficient complex with injective terms, the
+derived bar unit is an isomorphism
+(X lines 4345–4353 and 4923–4926). -/
 theorem isIso_derivedBarTotalizationUnit_app (K : CochainComplex.Plus C)
     (hinj : ∀ n : ℤ, Injective (K.obj.X n)) :
     IsIso ((derivedBarTotalizationUnit k H).app K) := by
@@ -120,7 +122,7 @@ instance : (derivedBarTotalization k H).IsRightDerivedFunctor
     (Injective ((InjectiveObject.ι C).obj (I.obj.X n))))
 
 /-- The bounded-below right derived functor of fixed vectors is naturally
-isomorphic to derived bar totalization (X lines 4345–4353 and 4923–4929). -/
+isomorphic to derived bar totalization (X lines 4345–4353 and 4923–4926). -/
 def derivedInvariantsIsoBar :
     (fixedFunctor k H).rightDerivedFunctorPlus ≅ derivedBarTotalization k H :=
   Functor.rightDerivedUnique _ _ (fixedFunctor k H).rightDerivedFunctorPlusUnit
@@ -128,7 +130,7 @@ def derivedInvariantsIsoBar :
 
 /-- On every bounded-below coefficient complex the natural isomorphism
 identifies the derived unit with the original bar-degree-zero inclusion
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 @[reassoc]
 theorem derivedInvariantsIsoBar_unit (K : CochainComplex.Plus C) :
     (fixedFunctor k H).rightDerivedFunctorPlusUnit.app K ≫

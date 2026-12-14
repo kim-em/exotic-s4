@@ -1,6 +1,6 @@
 # Bounded-below derived invariants of rational comodules
 
-For X lines 4345–4353 and 4923–4929,
+For X lines 4345–4353 and 4923–4926,
 [`BarDerivedInvariants.lean`](../../ExoticS4/Lib/ArcGroup/Reduction/BarDerivedInvariants.lean)
 proves that the signed rational bar totalization computes
 `(fixedFunctor k H).rightDerivedFunctorPlus`. The construction uses the
@@ -27,7 +27,7 @@ Evaluation at one is natural in the coefficient comodule, so
 `derivedVacuumHomIsoBar` compares the right derived linear Hom functor to
 the same bar totalization. The formula `derivedVacuumHomIsoBar_unit` sends a
 cochain of maps from the trivial comodule to its values on one in bar
-degree zero.
+degree zero via the natural isomorphism `vacuumHomIsoFixed`.
 
 PI-072 still requires the comparison between the Ind-derived coefficient
 category and the rational comodule model and the corresponding equivariant
