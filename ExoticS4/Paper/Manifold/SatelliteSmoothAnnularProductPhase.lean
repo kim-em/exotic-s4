@@ -5,7 +5,8 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 /-!
 # Interpolation of boundary parametrizations of a smooth annular product
 
-The convex interpolation of positive real angular lifts descends to a jointly smooth
+Given degree-one smooth circle diffeomorphisms, convex interpolation of their positive
+real angular lifts descends to a jointly smooth
 family of circle diffeomorphisms with the prescribed endpoint phases
 (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
@@ -22,8 +23,9 @@ open SignedDepth
 private abbrev CircleDiff := Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 
-/-- Two degree-one smooth circle diffeomorphisms are joined by a jointly smooth family of
-circle diffeomorphisms. The endpoint equalities are pointwise in the given parametrizations
+/-- Given two smooth circle diffeomorphisms of degree one, construct a jointly smooth family
+of circle diffeomorphisms joining them. The endpoint equalities are pointwise in the given
+parametrizations
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_smoothCircleDiffeomorphInterpolation (e₀ e₁ : CircleDiff)
     (h₀ : e₀.toHomeomorph.toContinuousMap.circleDegree = 1)
@@ -97,8 +99,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
   {J : ModelWithCorners ℝ E H} [J.Boundaryless] [IsManifold J ∞ M]
 
-/-- Reparametrize the boundary circles of a supplied smooth annular product by degree-one
-circle diffeomorphisms. The resulting smooth isotopy has the prescribed endpoints pointwise
+/-- Given a smooth annular product embedding, two degree-one circle diffeomorphisms and
+pointwise endpoint identities, construct a smooth isotopy with those endpoints pointwise
 and its compact track is the entire annular image (X, §2.2, lines 652–656, and §2.4,
 lines 864–883). -/
 theorem exists_smoothIsotopyOfSmoothAnnularProductWithBoundaryDiffeomorphisms

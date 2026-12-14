@@ -7,7 +7,7 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 /-!
 # Smooth isotopy from an embedded annular product
 
-Slicing a supplied smooth annular product gives a smooth isotopy of its boundary
+Given a smooth annular product embedding, slicing it gives a smooth isotopy of its boundary
 parametrizations with compact track equal to the annulus. This provides input to relative
 isotopy extension for the preferred outer level circles (X, §2.2, lines 652–656,
 and §2.4, lines 864–883).
@@ -26,8 +26,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 variable (P : SmoothEmbedding ((𝓡 1).prod (𝓡∂ 1)) J ∞ (Circle × unitInterval) M)
 
-/-- Restricting the annular product embedding to a circle at fixed time gives a smooth
-embedding (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a smooth annular product embedding and a time, restricting to that circle gives a
+smooth embedding (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem isSmoothEmbedding_smoothAnnularProductSlice (t : unitInterval) :
     IsSmoothEmbedding (𝓡 1) J ∞ (fun w : Circle ↦ P (w, t)) := by
   let i : Circle → Circle × unitInterval := fun w ↦ (w, t)
@@ -52,8 +52,9 @@ theorem isSmoothEmbedding_smoothAnnularProductSlice (t : unitInterval) :
     (hi.mdifferentiableAt (by simp))]
   exact (P.isImmersion.mfderiv_injective (by simp) (i w)).comp hinj
 
-/-- Slice a jointly smooth annular product embedding with the prescribed endpoint
-parametrizations (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a jointly smooth annular product embedding and its pointwise endpoint identities,
+construct a smooth isotopy with those endpoint parametrizations (X, §2.2, lines 652–656, and §2.4,
+lines 864–883). -/
 def smoothIsotopyOfSmoothAnnularProduct {f g : C^∞⟮𝓡 1, Circle; J, M⟯}
     (h₀ : ∀ w, P (w, 0) = f w) (h₁ : ∀ w, P (w, 1) = g w) : SmoothIsotopy f g where
   toContMDiffMap := ⟨fun p ↦ P (p.2, p.1),
@@ -62,14 +63,16 @@ def smoothIsotopyOfSmoothAnnularProduct {f g : C^∞⟮𝓡 1, Circle; J, M⟯}
   map_one_left := h₁
   isSmoothEmbedding := isSmoothEmbedding_smoothAnnularProductSlice P
 
-/-- The isotopy at a given time evaluates the product at the corresponding circle
+/-- Given a smooth annular product embedding and its endpoint identities, the sliced isotopy
+evaluates the product at the corresponding circle
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 @[simp]
 theorem smoothIsotopyOfSmoothAnnularProduct_apply {f g : C^∞⟮𝓡 1, Circle; J, M⟯}
     (h₀ : ∀ w, P (w, 0) = f w) (h₁ : ∀ w, P (w, 1) = g w) (p : unitInterval × Circle) :
     smoothIsotopyOfSmoothAnnularProduct P h₀ h₁ p = P (p.2, p.1) := (rfl)
 
-/-- The isotopy track is exactly the image of the supplied annular product
+/-- Given a smooth annular product embedding and its endpoint identities, the isotopy track
+is exactly the image of the supplied annular product
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem range_smoothIsotopyOfSmoothAnnularProduct {f g : C^∞⟮𝓡 1, Circle; J, M⟯}
     (h₀ : ∀ w, P (w, 0) = f w) (h₁ : ∀ w, P (w, 1) = g w) :
@@ -80,8 +83,9 @@ theorem range_smoothIsotopyOfSmoothAnnularProduct {f g : C^∞⟮𝓡 1, Circle;
   · rintro _ ⟨⟨w, t⟩, rfl⟩
     exact ⟨(t, w), rfl⟩
 
-/-- The full track of the sliced isotopy is compact and lies in any set containing the
-annular image (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a smooth annular product embedding, its endpoint identities and a set containing
+its image, the full track of the sliced isotopy is compact and lies in that set (X, §2.2, lines
+652–656, and §2.4, lines 864–883). -/
 theorem compact_track_smoothIsotopyOfSmoothAnnularProduct {f g : C^∞⟮𝓡 1, Circle; J, M⟯}
     (h₀ : ∀ w, P (w, 0) = f w) (h₁ : ∀ w, P (w, 1) = g w) {U : Set M}
     (hU : range P ⊆ U) :
