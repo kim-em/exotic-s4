@@ -302,7 +302,19 @@ theorem bandStraighten_norm_one_iff (h : Height) (w : ℂ) :
     rw [bandStraighten_crossing_circle h w hn]
     exact hn
 
-/-- Band straightening preserves the open upper half-plane outside the closed crossing disk
+/-- Given a positive height on the imaginary axis, the point lies outside the closed
+unit disk centered at `-1` (X, lines 947–955). -/
+theorem one_lt_norm_imaginary_add_one (r : ℝ) (hr : 0 < r) :
+    1 < ‖(r : ℂ) * Complex.I + 1‖ := by
+  apply (sq_lt_sq₀ zero_le_one (norm_nonneg _)).mp
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im, mul_zero,
+    mul_one, sub_zero, add_zero, zero_add]
+  nlinarith [sq_pos_of_pos hr]
+
+/-- Given a point in the open upper half-plane outside the closed crossing disk,
+band straightening keeps it there
 (X, lines 947–955). -/
 theorem bandStraighten_upper_outside (h : Height) {w : ℂ} (hw : 0 < w.im)
     (hn : 1 < ‖w + 1‖) :

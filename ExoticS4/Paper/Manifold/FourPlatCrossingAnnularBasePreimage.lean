@@ -18,10 +18,6 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
 
-/-- The cutoff height lies in the chosen height half (X, lines 947–955). -/
-theorem cutoffHeight_le (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
-  cases b <;> norm_num [cutoffHeight, directed, cutoff]
-
 /-- The outer endpoint of the radial access has plane coordinate `y * I`, where
 `y ^ 2 = sliceAnnulusRadiusSq h 0` (X, lines 947–955 and 1034–1039). -/
 theorem sliceAnnularPoint_outer_val (h : Height) :
@@ -61,13 +57,7 @@ theorem annularBaseZero_upper_outside (b : Bool) :
   rw [annularBaseZero_val]
   set y := Real.sqrt (sliceAnnulusRadiusSq (cutoffHeight b) 0)
   have hy : 0 < y := Real.sqrt_pos.mpr (sliceAnnulusRadiusSq_pos _ 0)
-  refine bandStraighten_upper_outside _ (by simpa using hy) ?_
-  have hn : ‖(y : ℂ) * Complex.I + 1‖ ^ 2 = 1 + y ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    simp
-    ring
-  by_contra! hle
-  nlinarith [norm_nonneg ((y : ℂ) * Complex.I + 1), pow_pos hy 2]
+  exact bandStraighten_upper_outside _ (by simpa using hy) (one_lt_norm_imaginary_add_one y hy)
 
 private theorem roundSliceLevel_injective (b : Bool) (h : Height)
     (hh : cutoff ≤ directed b h.val) : Function.Injective (roundSliceLevel b h hh) := by
