@@ -6,11 +6,11 @@ import TauCeti.AlgebraicTopology.UniversalCover.Torus.FundamentalGroup
 /-!
 # Based van Kampen for a marked satellite cover
 
-X l.926–963 glues a link exterior to a torus-knot exterior, interchanging meridian and
-longitude on the crossing-circle torus. From an actual open cover with this collared
-intersection and the two marked constituent identifications, we derive the based fundamental
-group comparison and show that it preserves each constituent map. In particular the
-identification of the entire glued group is a theorem, with the four slope images as inputs.
+Paper X, lines 947–961, glues a link exterior to a torus-knot exterior, interchanging
+meridian and longitude on the crossing-circle torus. Given an open cover with this
+collared intersection, based equivalences for the two constituents, and the four
+peripheral slope images, based van Kampen identifies the exterior fundamental group
+with the amalgamated product and preserves both constituent maps.
 -/
 
 open Set Topology TopologicalSpace Multiplicative
@@ -125,8 +125,159 @@ private theorem into_comm (x : FundamentalGroup _ S.overlapBase) :
 
 end TorusCover
 
-/-- The constituent identifications and four peripheral slopes on the same open cover
-(X l.956–961). The ordered link slopes `(m_J,l_J)` go to `(λ_T,μ_T)` on the companion side. -/
+/-- Based equivalences for the two constituent groups that send the first overlap
+generator to `m` and the companion longitude, and the second to `l` and the
+companion meridian (X, lines 955–961). -/
+structure PeripheralMarkingOf {X : Type} [TopologicalSpace X] (S : TorusCover X)
+    (p : ℕ) (m l : LinkGroup) where
+  /-- The marked based presentation of the link exterior. -/
+  linkEquiv : FundamentalGroup _ S.linkBase ≃* LinkGroup
+  /-- The marked based presentation of the torus-knot companion exterior. -/
+  companionEquiv : FundamentalGroup _ S.companionBase ≃* TorusKnotGroup p
+  link_meridian : linkEquiv (S.intoLink (S.basis.symm (ofAdd 1, 1))) = m
+  link_longitude : linkEquiv (S.intoLink (S.basis.symm (1, ofAdd 1))) = l
+  companion_longitude :
+    companionEquiv (S.intoCompanion (S.basis.symm (ofAdd 1, 1))) = companionLongitude p
+  companion_meridian :
+    companionEquiv (S.intoCompanion (S.basis.symm (1, ofAdd 1))) = companionMeridian p
+
+namespace PeripheralMarkingOf
+
+variable {X : Type} [TopologicalSpace X] {S : TorusCover X} {p : ℕ} {m l : LinkGroup}
+  (M : PeripheralMarkingOf S p m l)
+
+private abbrev linkHom (_ : PeripheralMarkingOf S p m l) :=
+  link m l (companionMeridian p) (companionLongitude p)
+
+private abbrev companionHom (_ : PeripheralMarkingOf S p m l) :=
+  companion m l (companionMeridian p) (companionLongitude p)
+
+private theorem torus_hom_ext {G : Type} [Group G]
+    {f g : Multiplicative ℤ × Multiplicative ℤ →* G}
+    (hm : f (ofAdd 1, 1) = g (ofAdd 1, 1)) (hl : f (1, ofAdd 1) = g (1, ofAdd 1)) : f = g := by
+  ext ⟨a, b⟩
+  have h : (a, b) = ((ofAdd 1, 1) : Multiplicative ℤ × Multiplicative ℤ) ^ a.toAdd *
+      ((1, ofAdd 1) : Multiplicative ℤ × Multiplicative ℤ) ^ b.toAdd := by
+    ext <;> simp
+  calc
+    _ = f _ := congrArg f h
+    _ = g _ := by simp only [map_mul, map_zpow, hm, hl]
+    _ = _ := (congrArg g h).symm
+
+private theorem agree :
+    (M.linkHom.comp M.linkEquiv.toMonoidHom).comp S.intoLink =
+      (M.companionHom.comp M.companionEquiv.toMonoidHom).comp S.intoCompanion := by
+  have h := torus_hom_ext
+    (f := ((M.linkHom.comp M.linkEquiv.toMonoidHom).comp S.intoLink).comp
+      S.basis.symm.toMonoidHom)
+    (g := ((M.companionHom.comp M.companionEquiv.toMonoidHom).comp S.intoCompanion).comp
+      S.basis.symm.toMonoidHom)
+    (by
+      change M.linkHom (M.linkEquiv (S.intoLink (S.basis.symm (ofAdd 1, 1)))) =
+        M.companionHom (M.companionEquiv (S.intoCompanion (S.basis.symm (ofAdd 1, 1))))
+      rw [M.link_meridian, M.companion_longitude]
+      exact meridian_eq _ _ _ _)
+    (by
+      change M.linkHom (M.linkEquiv (S.intoLink (S.basis.symm (1, ofAdd 1)))) =
+        M.companionHom (M.companionEquiv (S.intoCompanion (S.basis.symm (1, ofAdd 1))))
+      rw [M.link_longitude, M.companion_meridian]
+      exact longitude_eq _ _ _ _)
+  apply MonoidHom.ext
+  intro x
+  simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] using
+    DFunLike.congr_fun h (S.basis x)
+
+private noncomputable def toPresentation :
+    FundamentalGroup X S.base →* GroupOf m l (companionMeridian p) (companionLongitude p) :=
+  TauCeti.vanKampenDesc S.interiors_cover S.link_pathConnected S.companion_pathConnected
+    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2
+    (M.linkHom.comp M.linkEquiv.toMonoidHom)
+    (M.companionHom.comp M.companionEquiv.toMonoidHom) M.agree
+
+@[simp] private theorem toPresentation_link (g : FundamentalGroup _ S.linkBase) :
+    M.toPresentation (S.fromLink g) = M.linkHom (M.linkEquiv g) :=
+  TauCeti.vanKampenDesc_map_left S.interiors_cover S.link_pathConnected S.companion_pathConnected
+    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2 _ _ M.agree g
+
+@[simp] private theorem toPresentation_companion (g : FundamentalGroup _ S.companionBase) :
+    M.toPresentation (S.fromCompanion g) = M.companionHom (M.companionEquiv g) :=
+  TauCeti.vanKampenDesc_map_right S.interiors_cover S.link_pathConnected S.companion_pathConnected
+    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2 _ _ M.agree g
+
+private noncomputable def fromPresentation :
+    GroupOf m l (companionMeridian p) (companionLongitude p) →* FundamentalGroup X S.base :=
+  lift m l (companionMeridian p) (companionLongitude p)
+    (S.fromLink.comp M.linkEquiv.symm.toMonoidHom)
+    (S.fromCompanion.comp M.companionEquiv.symm.toMonoidHom)
+    (by
+      change S.fromLink (M.linkEquiv.symm m) =
+        S.fromCompanion (M.companionEquiv.symm (companionLongitude p))
+      have h := congrArg M.linkEquiv.symm M.link_meridian
+      rw [MulEquiv.symm_apply_apply] at h
+      rw [← h, ← M.companion_longitude, MulEquiv.symm_apply_apply]
+      exact S.into_comm _)
+    (by
+      change S.fromLink (M.linkEquiv.symm l) =
+        S.fromCompanion (M.companionEquiv.symm (companionMeridian p))
+      have h := congrArg M.linkEquiv.symm M.link_longitude
+      rw [MulEquiv.symm_apply_apply] at h
+      rw [← h, ← M.companion_meridian, MulEquiv.symm_apply_apply]
+      exact S.into_comm _)
+
+@[simp] private theorem fromPresentation_link (g : LinkGroup) :
+    M.fromPresentation (M.linkHom g) = S.fromLink (M.linkEquiv.symm g) :=
+  lift_link _ _ _ _ _ _ _ _ g
+
+@[simp] private theorem fromPresentation_companion (g : TorusKnotGroup p) :
+    M.fromPresentation (M.companionHom g) = S.fromCompanion (M.companionEquiv.symm g) :=
+  lift_companion _ _ _ _ _ _ _ _ g
+
+/-- Given based equivalences for the two constituents and their slope images on the
+overlap, based van Kampen gives the amalgamated product identifying `m` with the
+companion longitude and `l` with the companion meridian (X, lines 955–961). -/
+noncomputable def groupEquiv :
+    FundamentalGroup X S.base ≃* GroupOf m l (companionMeridian p) (companionLongitude p) :=
+  MonoidHom.toMulEquiv M.toPresentation M.fromPresentation
+    (by
+      apply TauCeti.vanKampen_hom_ext S.interiors_cover S.link_pathConnected
+        S.companion_pathConnected S.overlap_pathConnected
+        S.overlapBase.property.1 S.overlapBase.property.2
+      · exact MonoidHom.ext fun g => by
+          change M.fromPresentation (M.toPresentation (S.fromLink g)) = S.fromLink g
+          rw [toPresentation_link, fromPresentation_link, MulEquiv.symm_apply_apply]
+      · exact MonoidHom.ext fun g => by
+          change M.fromPresentation (M.toPresentation (S.fromCompanion g)) = S.fromCompanion g
+          rw [toPresentation_companion, fromPresentation_companion, MulEquiv.symm_apply_apply])
+    (by
+      apply hom_ext m l (companionMeridian p) (companionLongitude p)
+      · exact MonoidHom.ext fun g => by
+          change M.toPresentation (M.fromPresentation (M.linkHom g)) = M.linkHom g
+          rw [fromPresentation_link, toPresentation_link, MulEquiv.apply_symm_apply]
+      · exact MonoidHom.ext fun g => by
+          change M.toPresentation (M.fromPresentation (M.companionHom g)) =
+            M.companionHom g
+          rw [fromPresentation_companion, toPresentation_companion, MulEquiv.apply_symm_apply])
+
+/-- Given the constituent equivalences and slope images, the amalgamated product
+comparison restricts to the given link equivalence followed by the link inclusion
+(X, lines 952–961). -/
+@[simp] theorem groupEquiv_link (g : FundamentalGroup _ S.linkBase) :
+    M.groupEquiv (S.fromLink g) =
+      link m l (companionMeridian p) (companionLongitude p) (M.linkEquiv g) :=
+  M.toPresentation_link g
+
+/-- Given the constituent equivalences and slope images, the amalgamated product
+comparison restricts to the given companion equivalence followed by the companion
+inclusion (X, lines 955–961). -/
+@[simp] theorem groupEquiv_companion (g : FundamentalGroup _ S.companionBase) :
+    M.groupEquiv (S.fromCompanion g) =
+      companion m l (companionMeridian p) (companionLongitude p) (M.companionEquiv g) :=
+  M.toPresentation_companion g
+
+end PeripheralMarkingOf
+
+/-- Based equivalences for the two constituent groups that identify the ordered
+link slopes `(m_J, l_J)` with `(λ_T, μ_T)` on the companion side (X, lines 955–961). -/
 structure PeripheralMarking {X : Type} [TopologicalSpace X] (S : TorusCover X) (p : ℕ) where
   /-- The marked based presentation of the link exterior. -/
   linkEquiv : FundamentalGroup _ S.linkBase ≃* LinkGroup
@@ -143,117 +294,33 @@ namespace PeripheralMarking
 
 variable {X : Type} [TopologicalSpace X] {S : TorusCover X} {p : ℕ} (M : PeripheralMarking S p)
 
-private theorem torus_hom_ext {G : Type} [Group G]
-    {f g : Multiplicative ℤ × Multiplicative ℤ →* G}
-    (hm : f (ofAdd 1, 1) = g (ofAdd 1, 1)) (hl : f (1, ofAdd 1) = g (1, ofAdd 1)) : f = g := by
-  ext ⟨a, b⟩
-  have h : (a, b) = ((ofAdd 1, 1) : Multiplicative ℤ × Multiplicative ℤ) ^ a.toAdd *
-      ((1, ofAdd 1) : Multiplicative ℤ × Multiplicative ℤ) ^ b.toAdd := by
-    ext <;> simp
-  calc
-    _ = f _ := congrArg f h
-    _ = g _ := by simp only [map_mul, map_zpow, hm, hl]
-    _ = _ := (congrArg g h).symm
+private def asMarkedSlopes : PeripheralMarkingOf S p LinkGroup.mJ LinkGroup.lJ where
+  linkEquiv := M.linkEquiv
+  companionEquiv := M.companionEquiv
+  link_meridian := M.link_meridian
+  link_longitude := M.link_longitude
+  companion_longitude := M.companion_longitude
+  companion_meridian := M.companion_meridian
 
-private theorem agree :
-    ((satelliteLinkHom p).comp M.linkEquiv.toMonoidHom).comp S.intoLink =
-      ((satelliteCompanionHom p).comp M.companionEquiv.toMonoidHom).comp S.intoCompanion := by
-  have h := torus_hom_ext
-    (f := (((satelliteLinkHom p).comp M.linkEquiv.toMonoidHom).comp S.intoLink).comp
-      S.basis.symm.toMonoidHom)
-    (g := (((satelliteCompanionHom p).comp M.companionEquiv.toMonoidHom).comp S.intoCompanion).comp
-      S.basis.symm.toMonoidHom)
-    (by
-      change satelliteLinkHom p (M.linkEquiv (S.intoLink (S.basis.symm (ofAdd 1, 1)))) =
-        satelliteCompanionHom p (M.companionEquiv (S.intoCompanion (S.basis.symm (ofAdd 1, 1))))
-      rw [M.link_meridian, M.companion_longitude]
-      exact meridian_eq _ _ _ _)
-    (by
-      change satelliteLinkHom p (M.linkEquiv (S.intoLink (S.basis.symm (1, ofAdd 1)))) =
-        satelliteCompanionHom p (M.companionEquiv (S.intoCompanion (S.basis.symm (1, ofAdd 1))))
-      rw [M.link_longitude, M.companion_meridian]
-      exact satelliteGluingMeridian_eq_companion p)
-  apply MonoidHom.ext
-  intro x
-  simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] using
-    DFunLike.congr_fun h (S.basis x)
-
-private noncomputable def toPresentation : FundamentalGroup X S.base →* SatelliteKnotGroup p :=
-  TauCeti.vanKampenDesc S.interiors_cover S.link_pathConnected S.companion_pathConnected
-    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2
-    ((satelliteLinkHom p).comp M.linkEquiv.toMonoidHom)
-    ((satelliteCompanionHom p).comp M.companionEquiv.toMonoidHom) M.agree
-
-@[simp] private theorem toPresentation_link (g : FundamentalGroup _ S.linkBase) :
-    M.toPresentation (S.fromLink g) = satelliteLinkHom p (M.linkEquiv g) :=
-  TauCeti.vanKampenDesc_map_left S.interiors_cover S.link_pathConnected S.companion_pathConnected
-    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2 _ _ M.agree g
-
-@[simp] private theorem toPresentation_companion (g : FundamentalGroup _ S.companionBase) :
-    M.toPresentation (S.fromCompanion g) = satelliteCompanionHom p (M.companionEquiv g) :=
-  TauCeti.vanKampenDesc_map_right S.interiors_cover S.link_pathConnected S.companion_pathConnected
-    S.overlap_pathConnected S.overlapBase.property.1 S.overlapBase.property.2 _ _ M.agree g
-
-private noncomputable def fromPresentation : SatelliteKnotGroup p →* FundamentalGroup X S.base :=
-  lift LinkGroup.mJ LinkGroup.lJ (companionMeridian p) (companionLongitude p)
-    (S.fromLink.comp M.linkEquiv.symm.toMonoidHom)
-    (S.fromCompanion.comp M.companionEquiv.symm.toMonoidHom)
-    (by
-      change S.fromLink (M.linkEquiv.symm LinkGroup.mJ) =
-        S.fromCompanion (M.companionEquiv.symm (companionLongitude p))
-      rw [← M.link_meridian, ← M.companion_longitude,
-        MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
-      exact S.into_comm _)
-    (by
-      change S.fromLink (M.linkEquiv.symm LinkGroup.lJ) =
-        S.fromCompanion (M.companionEquiv.symm (companionMeridian p))
-      rw [← M.link_longitude, ← M.companion_meridian,
-        MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
-      exact S.into_comm _)
-
-@[simp] private theorem fromPresentation_link (g : LinkGroup) :
-    M.fromPresentation (satelliteLinkHom p g) = S.fromLink (M.linkEquiv.symm g) :=
-  lift_link _ _ _ _ _ _ _ _ g
-
-@[simp] private theorem fromPresentation_companion (g : TorusKnotGroup p) :
-    M.fromPresentation (satelliteCompanionHom p g) = S.fromCompanion (M.companionEquiv.symm g) :=
-  lift_companion _ _ _ _ _ _ _ _ g
-
-/-- The marked presentation of the glued satellite exterior, by based van Kampen
-(X l.956–961). -/
+/-- Given based equivalences for the two constituents and the positive peripheral slope
+images, based van Kampen gives the satellite knot group (X, lines 955–961). -/
 noncomputable def groupEquiv : FundamentalGroup X S.base ≃* SatelliteKnotGroup p :=
-  MonoidHom.toMulEquiv M.toPresentation M.fromPresentation
-    (by
-      apply TauCeti.vanKampen_hom_ext S.interiors_cover S.link_pathConnected
-        S.companion_pathConnected S.overlap_pathConnected
-        S.overlapBase.property.1 S.overlapBase.property.2
-      · exact MonoidHom.ext fun g => by
-          change M.fromPresentation (M.toPresentation (S.fromLink g)) = S.fromLink g
-          rw [toPresentation_link, fromPresentation_link, MulEquiv.symm_apply_apply]
-      · exact MonoidHom.ext fun g => by
-          change M.fromPresentation (M.toPresentation (S.fromCompanion g)) = S.fromCompanion g
-          rw [toPresentation_companion, fromPresentation_companion, MulEquiv.symm_apply_apply])
-    (by
-      apply hom_ext LinkGroup.mJ LinkGroup.lJ (companionMeridian p) (companionLongitude p)
-      · exact MonoidHom.ext fun g => by
-          change M.toPresentation (M.fromPresentation (satelliteLinkHom p g)) = satelliteLinkHom p g
-          rw [fromPresentation_link, toPresentation_link, MulEquiv.apply_symm_apply]
-      · exact MonoidHom.ext fun g => by
-          change M.toPresentation (M.fromPresentation (satelliteCompanionHom p g)) =
-            satelliteCompanionHom p g
-          rw [fromPresentation_companion, toPresentation_companion, MulEquiv.apply_symm_apply])
+  M.asMarkedSlopes.groupEquiv
 
-/-- The link-side map agrees with the constituent inclusion, including `m_D` and `l_D`. -/
+/-- Given the positive peripheral marking, the satellite group equivalence restricts
+to the link equivalence followed by the link inclusion (X, lines 952–961). -/
 @[simp] theorem groupEquiv_link (g : FundamentalGroup _ S.linkBase) :
-    M.groupEquiv (S.fromLink g) = satelliteLinkHom p (M.linkEquiv g) := M.toPresentation_link g
+    M.groupEquiv (S.fromLink g) = satelliteLinkHom p (M.linkEquiv g) :=
+  M.asMarkedSlopes.groupEquiv_link g
 
-/-- The companion-side map agrees with the constituent inclusion, including its two slopes. -/
+/-- Given the positive peripheral marking, the satellite group equivalence restricts
+to the companion equivalence followed by the companion inclusion (X, lines 955–961). -/
 @[simp] theorem groupEquiv_companion (g : FundamentalGroup _ S.companionBase) :
     M.groupEquiv (S.fromCompanion g) = satelliteCompanionHom p (M.companionEquiv g) :=
-  M.toPresentation_companion g
+  M.asMarkedSlopes.groupEquiv_companion g
 
-/-- The geometric crossing-circle longitude reads the shared gluing meridian `λ_J = μ_T`
-(X l.958, 1015–1027). -/
+/-- Given the positive peripheral marking, the crossing-circle longitude maps to the
+shared gluing meridian `λ_J = μ_T` (X, lines 955–958 and 1014–1026). -/
 theorem groupEquiv_gluingMeridian :
     M.groupEquiv (S.fromLink (S.intoLink (S.basis.symm (1, ofAdd 1)))) =
       satelliteGluingMeridian p := by
