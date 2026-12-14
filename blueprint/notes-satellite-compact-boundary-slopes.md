@@ -13,4 +13,4 @@ The two slope theorems identify the path-order classes along this same path
 with the images of the slopes of degree pairs `(1, 0)` and
 `(DrilledTube.longitudeWinding, 1)`, respectively. The second pair comes from
 the preferred closing loop used in the compact bar assembly (X, lines 870–879
-and 960–961). [Lean source](../ExoticS4/Paper/Manifold/SatelliteCompactBoundarySlopes.lean)
+and 960–961). [Lean source](../../ExoticS4/Paper/Manifold/SatelliteCompactBoundarySlopes.lean)
