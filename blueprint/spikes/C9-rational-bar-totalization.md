@@ -1,6 +1,6 @@
 # Bounded-below rational bar totalization
 
-For the rational cochain comparison of X 4345–4353 and 4923–4929,
+For the rational cochain comparison of X 4345–4353 and 4923–4926,
 [`BarTotalization.lean`](../../ExoticS4/Lib/ArcGroup/Reduction/BarTotalization.lean)
 applies the existing Hochschild functor to a cochain complex of rational
 comodules. In bidegree `(p,q)` the term is $K^q \otimes H^{\otimes p}$. The two differentials

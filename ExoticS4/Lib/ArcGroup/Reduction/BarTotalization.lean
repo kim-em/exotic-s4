@@ -16,11 +16,11 @@ import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 /-!
 # The rational Hochschild bicomplex
 
-For the rational cochain comparison of X lines 4345–4353 and 4923–4929, apply the
+For the rational cochain comparison of X lines 4345–4353 and 4923–4926, apply the
 Hochschild functor to a cochain complex of rational coefficients. Bar degree
 indexes the columns, each of which is exact as a functor of the coefficient complex.
-For complexes with a common lower bound, a coefficient quasi-isomorphism induces
-a quasi-isomorphism on the direct-sum totalizations.
+Given a quasi-isomorphism between complexes with a common lower bound, the induced
+map of direct-sum totalizations is a quasi-isomorphism.
 -/
 
 open CategoryTheory CategoryTheory.Limits TauCeti
@@ -34,7 +34,7 @@ variable (k : Type u) [Field k] (H : Type u) [Ring H] [Bialgebra k H]
 @[expose] public noncomputable section
 
 /-- The Hochschild bicomplex of a coefficient complex, with bar degree first
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 def barBicomplex :
     CochainComplex (ComoduleCat.{u, u, u} k H) ℤ ⥤
       HomologicalComplex₂ (ModuleCat.{u} k) (ComplexShape.up ℕ) (ComplexShape.up ℤ) :=
@@ -45,8 +45,8 @@ private abbrev barColumnFunctor (p : ℕ) : ComoduleCat.{u, u, u} k H ⥤ Module
   Comodule.Cohomology.cochainComplexFunctor k H ⋙
     HomologicalComplex.eval _ (ComplexShape.up ℕ) p
 
-/-- Each bar column sends coefficient quasi-isomorphisms to quasi-isomorphisms
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a quasi-isomorphism of coefficient complexes, the induced map in each bar
+column is a quasi-isomorphism (X lines 4345–4353 and 4923–4926). -/
 theorem quasiIso_barBicomplex_column
     {K L : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (f : K ⟶ L) [QuasiIso f] (p : ℕ) :
     QuasiIso (((barBicomplex k H).map f).f p) := by
@@ -83,12 +83,12 @@ def barTotalShape : TotalComplexShape (ComplexShape.up ℕ) (ComplexShape.up ℤ
 attribute [local instance] barTotalShape
 
 /-- The direct-sum totalization of the rational Hochschild bicomplex
-(X lines 4345–4353 and 4923–4929). -/
+(X lines 4345–4353 and 4923–4926). -/
 def barTotalization :
     CochainComplex (ComoduleCat.{u, u, u} k H) ℤ ⥤ CochainComplex (ModuleCat.{u} k) ℤ :=
   barBicomplex k H ⋙ HomologicalComplex₂.totalFunctor _ _ _ _
 
-/-- A coefficient lower bound is also a lower bound in every bar column
+/-- Given a lower bound on the terms of the coefficient complex, every bar column has that bound
 (X lines 4345–4353). -/
 theorem isZero_barBicomplex_below (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ)
     (b : ℤ) [K.IsStrictlyGE b] (p : ℕ) (q : ℤ) (hq : q < b) :
@@ -96,8 +96,8 @@ theorem isZero_barBicomplex_below (K : CochainComplex (ComoduleCat.{u, u, u} k H
   change IsZero ((barColumnFunctor k H p).obj (K.X q))
   exact Functor.map_isZero _ (K.isZero_of_isStrictlyGE b q hq)
 
-/-- In total degree `n` the bar totalization is the finite coproduct of the
-summands with bar degree `p` and coefficient degree `n - p ≥ b`
+/-- Given a coefficient lower bound `b`, the bar totalization in degree `n` is the finite
+coproduct of the summands of bar degree `p` and coefficient degree `n - p ≥ b`
 (X lines 4345–4353). -/
 def barTotalizationDiagonalIso (K : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ)
     (b : ℤ) [K.IsStrictlyGE b] (n : ℤ) :
@@ -564,9 +564,9 @@ end ColumnFiltration
 
 public section
 
-/-- A quasi-isomorphism of rational coefficient complexes with a common lower
-bound induces a quasi-isomorphism on their Hochschild totalizations
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a quasi-isomorphism of rational coefficient complexes with a common lower bound,
+the induced map on their Hochschild totalizations is a quasi-isomorphism
+(X lines 4345–4353 and 4923–4926). -/
 theorem quasiIso_barTotalization_map
     {K L : CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (f : K ⟶ L) [QuasiIso f]
     (b : ℤ) [K.IsStrictlyGE b] [L.IsStrictlyGE b] :
@@ -575,9 +575,9 @@ theorem quasiIso_barTotalization_map
     (fun p q => isZero_barBicomplex_below k H L b p q) ((barBicomplex k H).map f)
     (quasiIso_barBicomplex_column k H f)
 
-/-- The augmentation of the standard cofree resolution induces a quasi-isomorphism
-of bar totalizations after extension by zero to integer degrees
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a comodule `M`, the augmentation of its standard cofree resolution induces a
+quasi-isomorphism of bar totalizations after extension by zero to integer degrees
+(X lines 4345–4353 and 4923–4926). -/
 theorem quasiIso_barTotalization_augmentation
     (M : Type u) [AddCommGroup M] [Module k M] [Comodule k H M] :
     QuasiIso ((barTotalization k H).map
