@@ -49,8 +49,8 @@ def toStripSide (b : Bool) (x : openStripParameters b) : stripSide b :=
 private def rawPants (b : Bool) (x : openStripParameters b) : planarPants :=
   ProductBar.pantsMobius (sectorPantsDiffeomorph (stripPlane b (toStripSide b x)))
 
-/-- The standard pants point determined by open strip parameters and a plane
-diffeomorphism fixing `0` and `1`
+/-- Given a planar diffeomorphism fixing `0` and `1`, the standard pants point
+determined by open strip parameters
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def normalizedStripPoint (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (b : Bool) (x : openStripParameters b) : planarPants :=
@@ -112,115 +112,9 @@ theorem normalizedStripPoint_local (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 
     (IsInducing.subtypeVal.continuousAt_iff.mpr hE.contMDiffAt.continuousAt)
 
 open EndPantsAnnuli.RadialCollar
-open private diskRadius disk_edge disk_poly root_bounds radius_disk_eq chordSlope
-  from ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
-
-private theorem radius_eq_rimRadius (b : Bool) (w : Circle) {r : ℝ}
-    (hr : 0 ≤ r) (hn : ‖ray b w r‖ = 2) : r = rimRadius b w := by
-  cases b
-  · simpa [ray, center, rimRadius, norm_mul, Circle.norm_coe, Real.norm_of_nonneg hr] using hn
-  · have hh := disk_poly w r
-    rw [hn] at hh
-    have hpos : 0 < r + (w : ℂ).re + √((w : ℂ).re ^ 2 + 3) := by
-      linarith [(abs_lt.mp (root_bounds (w : ℂ).re)).1]
-    have hz : (r - diskRadius true w) *
-        (r + (w : ℂ).re + √((w : ℂ).re ^ 2 + 3)) = 0 := by
-      rw [← hh]
-      norm_num
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hpos.ne')
-
-private def rimDirection (b : Bool) (w : Circle) : Circle :=
-  ⟨(1 / 2 : ℝ) • ray b w (rimRadius b w), mem_sphere_zero_iff_norm.mpr (by
-    rw [norm_smul, show ‖ray b w (rimRadius b w)‖ = 2 from disk_edge b w]
-    norm_num)⟩
-
-private def fromCenter (b : Bool) (w : Circle) : ℂ := (2 : ℝ) • (w : ℂ) - center b
-
-private theorem fromCenter_ne_zero (b : Bool) (w : Circle) : fromCenter b w ≠ 0 := by
-  intro h
-  have he := congrArg norm (sub_eq_zero.mp h)
-  rw [norm_smul, Circle.norm_coe, mul_one] at he
-  cases b <;> norm_num [center] at he
-
-private def centerDirection (b : Bool) (w : Circle) : Circle :=
-  ⟨‖fromCenter b w‖⁻¹ • fromCenter b w, mem_sphere_zero_iff_norm.mpr (by
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
-      inv_mul_cancel₀ (norm_ne_zero_iff.mpr (fromCenter_ne_zero b w))])⟩
-
-private theorem centerDirection_rim (b : Bool) (w : Circle) :
-    centerDirection b (rimDirection b w) = w := by
-  have hv : fromCenter b (rimDirection b w) = rimRadius b w • (w : ℂ) := by
-    change (2 : ℝ) • ((1 / 2 : ℝ) • ray b w (rimRadius b w)) - center b = _
-    rw [smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul]
-    simp [ray, Complex.real_smul]
-  apply Subtype.ext
-  change ‖fromCenter b (rimDirection b w)‖⁻¹ • fromCenter b (rimDirection b w) = _
-  have hr : 0 < rimRadius b w := lt_of_lt_of_le zero_lt_one (one_le_rimRadius b w)
-  rw [hv, norm_smul, Circle.norm_coe, mul_one, Real.norm_of_nonneg hr.le, smul_smul,
-    inv_mul_cancel₀ hr.ne', one_smul]
-
-private theorem rimDirection_center (b : Bool) (w : Circle) :
-    rimDirection b (centerDirection b w) = w := by
-  let r := ‖fromCenter b w‖
-  have hr : 0 < r := norm_pos_iff.mpr (fromCenter_ne_zero b w)
-  have hv : ray b (centerDirection b w) r = (2 : ℝ) • (w : ℂ) := by
-    change center b + (r : ℂ) * (r⁻¹ • fromCenter b w) = _
-    rw [← Complex.real_smul, smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
-    simp [fromCenter]
-  have hnorm : ‖ray b (centerDirection b w) r‖ = 2 := by
-    rw [hv, norm_smul, Circle.norm_coe, mul_one]
-    norm_num
-  apply Subtype.ext
-  change (1 / 2 : ℝ) • ray b (centerDirection b w) (rimRadius b (centerDirection b w)) = _
-  rw [← radius_eq_rimRadius b _ hr.le hnorm, hv, smul_smul,
-    show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul]
-
-private theorem rimRadius_smooth (b : Bool) :
-    ContMDiff (𝓡 1) 𝓘(ℝ, ℝ) ∞ (rimRadius b) := by
-  have hre : ContMDiff (𝓡 1) 𝓘(ℝ, ℝ) ∞ (fun w : Circle ↦ (w : ℂ).re) :=
-    Complex.reCLM.contDiff.contMDiff.comp contMDiff_coe_sphere
-  cases b
-  · exact contMDiff_const
-  · intro w
-    change ContMDiffAt _ _ _ (fun x : Circle ↦ √((x : ℂ).re ^ 2 + 3) - (x : ℂ).re) w
-    have hinner := (hre.contMDiffAt (x := w)).pow 2 |>.add
-      (contMDiffAt_const (c := (3 : ℝ)))
-    exact (((Real.contDiffAt_sqrt (by positivity : (w : ℂ).re ^ 2 + 3 ≠ 0)).contMDiffAt).comp
-      w hinner).sub hre.contMDiffAt
-
-/-- The diffeomorphism from directions about a puncture center to angular
-coordinates on the physical radius-two rim
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-def rimDirectionDiffeomorph (b : Bool) : Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle where
-  toFun := rimDirection b
-  invFun := centerDirection b
-  left_inv := centerDirection_rim b
-  right_inv := rimDirection_center b
-  contMDiff_toFun := by
-    apply ContMDiff.codRestrict_sphere
-    change ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun w : Circle ↦ (1 / 2 : ℝ) •
-      (center b + rimRadius b w • (w : ℂ)))
-    have hc : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun w : Circle ↦ (w : ℂ)) := contMDiff_coe_sphere
-    have hs : ContDiff ℝ ∞ (fun z : ℂ ↦ (1 / 2 : ℝ) • z) := contDiff_id.const_smul _
-    exact hs.contMDiff.comp (contMDiff_const.add ((rimRadius_smooth b).smul hc))
-  contMDiff_invFun := by
-    apply ContMDiff.codRestrict_sphere
-    change ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun w : Circle ↦ ‖fromCenter b w‖⁻¹ • fromCenter b w)
-    have hc : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun w : Circle ↦ (w : ℂ)) := contMDiff_coe_sphere
-    have hs : ContDiff ℝ ∞ (fun z : ℂ ↦ (2 : ℝ) • z - center b) :=
-      (contDiff_id.const_smul _).sub contDiff_const
-    have hf : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fromCenter b) :=
-      hs.contMDiff.comp hc
-    intro w
-    have h : ContDiffAt ℝ ∞ (fun z : ℂ ↦ ‖z‖⁻¹) (fromCenter b w) :=
-      (contDiffAt_norm ℝ (fromCenter_ne_zero b w)).inv
-        (norm_ne_zero_iff.mpr (fromCenter_ne_zero b w))
-    have hinv : ContMDiffAt (𝓡 1) 𝓘(ℝ, ℝ) ∞ (fun y ↦ ‖fromCenter b y‖⁻¹) w :=
-      h.contMDiffAt.comp w hf.contMDiffAt
-    exact hinv.smul hf.contMDiffAt
-
+open private radius_disk_eq from ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
 open BarAtlas
-open private trace stripToPolar from ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
+open private trace from ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
 open private wallQ from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 open private outsideHeight from ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 
@@ -242,7 +136,7 @@ def outerWallToStrip (b : Bool) (x : openOuterWallParameters b) : openStripParam
 the rim angle and height translated by one half
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerWallTorusPoint (b : Bool) (x : openOuterWallParameters b) : Circle × outsideHeights :=
-  (rimDirectionDiffeomorph b x.val.1,
+  (rimAngleDiffeomorph b x.val.1,
     ⟨x.val.2 + 1 / 2, by constructor <;> linarith [x.property.2.1, x.property.2.2]⟩)
 
 private theorem outerWall_level (b : Bool) (x : openOuterWallParameters b) :
@@ -269,16 +163,12 @@ private theorem outerWall_place (p : ℕ) (hp : Odd p) (n : ℤ)
   refine Prod.ext ?_ rfl
   apply Subtype.ext
   change (halfAnnulus b (x.val.1, 1)).val.val =
-    2 * (rimDirection b x.val.1 : ℂ)
-  rw [halfAnnulus_outer]
+    2 * (rimAngleDiffeomorph b x.val.1 : ℂ)
+  rw [halfAnnulus_outer, rimAngleDiffeomorph_coe]
   have hr : outerRadius b x.val.1 = rimRadius b x.val.1 :=
     (radius_disk_eq b x.val.1).mpr
       ((chord_lt_rimSlope_iff b x.val.1).mpr x.property.1).le
   rw [hr]
-  change ray b x.val.1 (rimRadius b x.val.1) =
-    2 * ((1 / 2 : ℝ) • ray b x.val.1 (rimRadius b x.val.1))
-  rw [Complex.real_smul]
-  push_cast
   ring
 
 set_option maxRecDepth 1024 in
@@ -318,10 +208,10 @@ private theorem outerWallTorusPoint_local (b : Bool) (x : openOuterWallParameter
     ((Diffeomorph.refl (𝓡 1) Circle ∞).isLocalDiffeomorph y.1).prodMap
       (isLocalDiffeomorph_subtype_val y.2)
   have h := (isLocalDiffeomorph_subtype_val («I» := CylinderModel) x).comp (hg :=
-    ((rimDirectionDiffeomorph b).isLocalDiffeomorph x.val.1).prodMap
+    ((rimAngleDiffeomorph b).isLocalDiffeomorph x.val.1).prodMap
       (wallHeightTranslate.isLocalDiffeomorph x.val.2))
   have hc : Continuous (outerWallTorusPoint b) :=
-    ((rimDirectionDiffeomorph b).continuous.comp
+    ((rimAngleDiffeomorph b).continuous.comp
       (continuous_fst.comp continuous_subtypeVal)).prodMk
       ((continuous_snd.comp continuous_subtypeVal).add continuous_const |>.subtype_mk _)
   exact IsLocalDiffeomorphAt.of_comp_left (f := g) h (hg _) hc.continuousAt
@@ -357,12 +247,12 @@ theorem intrinsicRadialRescaledStandardBoundary_openWall_local
     (i : Fin 2) (x : openOuterWallParameters (decide (i = 1))) :
     let b := decide (i = 1)
     let z := normalizedStripPoint (E b) (hE b).1 (hE b).2 b (outerWallToStrip b x)
-    H (pantsInclusion i z) = radialOuterBank p hp n s (outerWallTorusPoint b x) ∧
+    H (pantsInclusion i z) = radialOuterWall p hp n s (outerWallTorusPoint b x) ∧
       IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ (fun v ↦ H (pantsInclusion i v)) z := by
   let b := decide (i = 1)
   let Z := normalizedStripPoint (E b) (hE b).1 (hE b).2 b ∘ outerWallToStrip b
   have hZ (y : openOuterWallParameters b) :
-      H (pantsInclusion i (Z y)) = radialOuterBank p hp n s (outerWallTorusPoint b y) := by
+      H (pantsInclusion i (Z y)) = radialOuterWall p hp n s (outerWallTorusPoint b y) := by
     apply Subtype.ext
     apply (physicalBar p hp).injective
     rw [hH]
@@ -370,11 +260,11 @@ theorem intrinsicRadialRescaledStandardBoundary_openWall_local
       ((normalizedChart p hp n s b (E b)).symm
         (normalizedStripPoint (E b) (hE b).1 (hE b).2 b (outerWallToStrip b y)).val)).val = _
     rw [normalizedChart_strip_symm, outerWall_rescaling, outerWall_place]
-    exact radialOuterBank_place p hp n s (outerWallTorusPoint b y)
+    exact radialOuterWall_place p hp n s (outerWallTorusPoint b y)
   refine ⟨hZ x, ?_⟩
   have hcomp : (fun v ↦ H (pantsInclusion i v)) ∘ Z =
-      radialOuterBank p hp n s ∘ outerWallTorusPoint b := funext hZ
-  have hf := (outerWallTorusPoint_local b x).comp (hg := radialOuterBank_local p hp n s _)
+      radialOuterWall p hp n s ∘ outerWallTorusPoint b := funext hZ
+  have hf := (outerWallTorusPoint_local b x).comp (hg := radialOuterWall_local p hp n s _)
   have hZlocal : IsLocalDiffeomorphAt CylinderModel 𝓘(ℝ, ℂ) ∞ Z x :=
     (outerWallToStrip_local b x).comp
       (hg := normalizedStripPoint_local (E b) (hE b).1 (hE b).2 b _)
@@ -421,11 +311,11 @@ private theorem outerWallTorusPoint_exists (x : Circle × outsideHeights)
   refine ⟨z, ?_⟩
   apply Prod.ext
   · apply Subtype.ext
-    change (1 / 2 : ℝ) • ray b w (rimRadius b w) = (x.1 : ℂ)
+    change (rimAngleDiffeomorph b w : ℂ) = (x.1 : ℂ)
+    rw [rimAngleDiffeomorph_coe]
     have hrim : outerRadius b w = rimRadius b w :=
       (radius_disk_eq b w).mpr ((chord_lt_rimSlope_iff b w).mpr hw).le
-    rw [← hrim, ← halfAnnulus_outer, hz, Complex.real_smul]
-    push_cast
+    rw [← hrim, ← halfAnnulus_outer, hz]
     ring
   · apply Subtype.ext
     change x.2.val - 1 / 2 + 1 / 2 = x.2.val
@@ -444,11 +334,11 @@ theorem intrinsicRadialRescaledStandardBoundary_openWall_cover
       (radialRescaledPhysicalBoundary p hp n s
         ((normalizedChart p hp n s (decide (i = 1)) (E (decide (i = 1)))).symm z.val)).val)
     (x : Circle × outsideHeights) (hx : (2 * (x.1 : ℂ)).re ≠ 1 / 2) :
-    ∃ i z, H (pantsInclusion i z) = radialOuterBank p hp n s x ∧
+    ∃ i z, H (pantsInclusion i z) = radialOuterWall p hp n s x ∧
       IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ (fun v ↦ H (pantsInclusion i v)) z := by
   obtain ⟨i, y, hy⟩ := outerWallTorusPoint_exists x hx
   obtain ⟨he, hloc⟩ :=
     intrinsicRadialRescaledStandardBoundary_openWall_local p hp n s E hE H hH i y
-  exact ⟨i, _, he.trans (congrArg (radialOuterBank p hp n s) hy), hloc⟩
+  exact ⟨i, _, he.trans (congrArg (radialOuterWall p hp n s) hy), hloc⟩
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants

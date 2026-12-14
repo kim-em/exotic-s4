@@ -57,7 +57,7 @@ theorem smoothEndAnnulus_apply_coe (p : ℕ) (hp : Odd p) (b u : Bool) (q : Circ
     (smoothEndAnnulus p hp b u q).val =
       fromPants p hp ((smoothHalfAnnulus b q).val, endpointHeight u) := rfl
 
-/-- For a half-annulus parameter `t` at most `1 / 3`, the intrinsic strip
+/-- Given a half-annulus parameter `t` at most `1 / 3`, the intrinsic strip
 coordinates preserve the meridian and give signed depth `-t / 8`
 (Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_eq_innerEdgeStrip (p : ℕ) (hp : Odd p) (b u : Bool)
@@ -88,7 +88,7 @@ theorem smoothEndAnnulus_eq_innerEdgeStrip (p : ℕ) (hp : Odd p) (b u : Bool)
     rw [hh, max_eq_right hd]
     cases u <;> simp [endpointHeight]
 
-/-- For a positive half-annulus parameter at most `1 / 3`, the point lies in
+/-- Given a positive half-annulus parameter `t` at most `1 / 3`, the point lies in
 the open end face with the original planar coordinate
 (Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_endFace (p : ℕ) (hp : Odd p) (b u : Bool)
@@ -141,7 +141,7 @@ def smoothInnerAnnulusDiffeomorph (p : ℕ) (hp : Odd p) (b u : Bool) :
   ((Diffeomorph.refl (𝓡 1) Circle ∞).prodCongr innerAnnulusDepth).trans
     (innerEdgeDiffeomorph p hp b u)
 
-/-- For a half-annulus parameter at most `1 / 3`, the signed annulus chart
+/-- Given a half-annulus parameter `t` at most `1 / 3`, the signed annulus chart
 agrees with the smoothed half-annulus parametrization on the end pants
 (Paper X, lines 652–656 and 864–883). -/
 theorem smoothInnerAnnulusDiffeomorph_endFace (p : ℕ) (hp : Odd p) (b u : Bool)
@@ -151,7 +151,7 @@ theorem smoothInnerAnnulusDiffeomorph_endFace (p : ℕ) (hp : Odd p) (b u : Bool
         smoothEndAnnulus p hp b u (w, t) :=
   (smoothEndAnnulus_eq_innerEdgeStrip p hp b u w t ht).symm
 
-/-- For a nonpositive annulus parameter `s`, the signed annulus chart
+/-- Given a nonpositive annulus parameter `s`, the signed annulus chart
 preserves the meridian on the puncture wall and moves inward from the chosen end
 by physical depth `-s / 8` (Paper X, lines 652–656 and 864–883). -/
 theorem smoothInnerAnnulusDiffeomorph_wall (p : ℕ) (hp : Odd p) (b u : Bool)

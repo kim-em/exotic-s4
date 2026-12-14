@@ -87,7 +87,8 @@ theorem polarSide_outer_mem_iff_chord_lt_rimSlope (b : Bool) (w : Circle) (t : I
   change (_ ∧ ((1 : I) = 1 → facing b w < 1 / 4) ∧ ¬((1 : I) = 0 ∧ t = mid)) ↔ _
   simp
 
-/-- At every retained outer point the angular rim and chord slopes are unequal
+/-- Given a retained outer point in the physical cut side and an angle representing its
+direction, the angular rim and chord slopes are unequal
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem polarSide_outer_slope_ne (b : Bool) (x : polarSide b) (hr : x.val.1.2 = 1)
     (θ : ℝ) (hw : Circle.exp θ = x.val.1.1) :
@@ -96,8 +97,9 @@ theorem polarSide_outer_slope_ne (b : Bool) (x : polarSide b) (hr : x.val.1.2 = 
   rw [slopeB_lt_slopeA_iff_facing, hw]
   exact x.property.2.1 hr
 
-/-- The simultaneous rim and chord endpoints are omitted from the physical cut
-side (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a direction where the reciprocal rim radius equals the chord slope, the
+corresponding outer point is omitted from the physical cut side
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem polarSide_omits_tied_outer (b : Bool) (w : Circle) (t : I)
     (h : 1 / rimRadius b w = chord b w) :
     ((w, 1), t) ∉ polarSide b := by

@@ -77,20 +77,20 @@ local instance radialExteriorBoundaryManifold (p : ℕ) (hp : Odd p) :
 
 /-- The original open exterior wall parameters mapped into the rounded and wound
 torus face of the intrinsic boundary (Paper X, lines 864–883). -/
-def radialOuterBank (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (x : Circle × outsideHeights) :=
+def radialOuterWall (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (x : Circle × outsideHeights) :=
   (outsideFaceDiffeomorph p hp (outerShear n s x)).val
 
 /-- The torus-face diffeomorphism expresses the exterior wall map by the wound meridian
 phase and the original complementary longitude (Paper X, lines 864–883). -/
-theorem radialOuterBank_torusFace (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
+theorem radialOuterWall_torusFace (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (x : Circle × outsideHeights) :
-    radialOuterBank p hp n s x =
+    radialOuterWall p hp n s x =
       (torusFaceDiffeomorph p hp (outsideTorus (outerPhase n s x.2 * x.1,x.2))).val := rfl
 
 /-- The rounded and wound wall parametrization is a local diffeomorphism into the
 intrinsic boundary (Paper X, lines 864–883). -/
-theorem radialOuterBank_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) :
-    IsLocalDiffeomorph cyl (𝓡 2) ∞ (radialOuterBank p hp n s) := fun x ↦
+theorem radialOuterWall_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) :
+    IsLocalDiffeomorph cyl (𝓡 2) ∞ (radialOuterWall p hp n s) := fun x ↦
   (((outerShear n s).isLocalDiffeomorph x).comp
     (hg := (outsideFaceDiffeomorph p hp).isLocalDiffeomorph _)).comp
       (hg := isLocalDiffeomorph_subtype_val _)
@@ -107,24 +107,24 @@ theorem radialProductBoundary_outer (w : Circle) (t : I) :
 
 /-- The radial physical boundary map on the original exterior wall agrees with the
 torus-face parametrization after placement in the compact bar (Paper X, lines 864–883). -/
-theorem radialOuterBank_place (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (x : Circle × outsideHeights) :
+theorem radialOuterWall_place (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (x : Circle × outsideHeights) :
     (radialPhysicalBoundary p hp n s
       (physicalAmbient p hp n s (placementHomeomorph p hp n (wallQ x.1 (outsideHeight x.2))))).val =
-        physicalBar p hp (radialOuterBank p hp n s x).val := by
+        physicalBar p hp (radialOuterWall p hp n s x).val := by
   rw [radialPhysicalBoundary_placed,radialProductBoundary_outer]
   change (placementHomeomorph p hp n (modelAmbient n s
     ((placementHomeomorph p hp n).symm (placementHomeomorph p hp n _)))).val = _
   rw [Homeomorph.symm_apply_apply,wall_moved,wall_placed]
   apply congrArg (physicalBar p hp)
-  rw [radialOuterBank,outsideFaceDiffeomorph_apply_coe]
+  rw [radialOuterWall,outsideFaceDiffeomorph_apply_coe]
   apply congrArg (outsideAnnulus p hp)
   exact Prod.ext (mul_assoc _ _ _).symm rfl
 
 open private derivative_apply from ExoticS4.Paper.Manifold.SatelliteSectorCollapse
 
-/-- The derivative of the logarithmic collapse vanishes at each point of the closed
-square. The collapse is used in the model of the separating cut on the exterior wall
-(Paper X, lines 868–883). -/
+/-- Given a point in the closed unit square (`‖v‖ ≤ 1`), the derivative of the logarithmic
+collapse vanishes there. The collapse is used in the model of the separating cut on the
+exterior wall (Paper X, lines 868–883). -/
 theorem fderiv_sectorCollapse_on_square {v : ℝ × ℝ} (hv : ‖v‖ ≤ 1) :
     fderiv ℝ SectorCollapse.collapse v = 0 := by
   have hw : SectorCollapse.weight v = 0 := le_antisymm
@@ -136,7 +136,7 @@ theorem fderiv_sectorCollapse_on_square {v : ℝ × ℝ} (hv : ‖v‖ ≤ 1) :
   intro w
   simp [derivative_apply,hw,hm.fderiv_eq_zero]
 
-/-- If a curve is differentiable at a parameter value where it meets the closed square,
+/-- Given a curve differentiable at a parameter value where it meets the closed unit square,
 its composite with the logarithmic collapse has zero derivative there. The square models
 the separating cut (Paper X, lines 868–883). -/
 theorem sectorCollapse_deriv_curve {q : ℝ → ℝ × ℝ} {a : ℝ}
@@ -183,17 +183,20 @@ private theorem rim_delta_ne (b : Bool) (z : Circle) : 2*(z:ℂ)-center b ≠ 0 
   have he := congrArg norm (sub_eq_zero.mp h)
   cases b <;> norm_num [EndPantsAnnuli.center] at he
 
-private def rimRead (b : Bool) (z : Circle) := PantsShear.circlePhase _ (rim_delta_ne b z)
+private def rimCenterDirection (b : Bool) (z : Circle) : Circle :=
+  PantsShear.circlePhase _ (rim_delta_ne b z)
 
-private theorem rimRead_rimPoint (b : Bool) (w : Circle) : rimRead b (rimPoint b w) = w := by
+private theorem rimCenterDirection_rimPoint (b : Bool) (w : Circle) :
+    rimCenterDirection b (rimPoint b w) = w := by
   apply Subtype.ext
   change PantsShear.phase (2*(ray b w (diskRadius b w)/2)-center b) = _
   rw [show 2*(ray b w (diskRadius b w)/2)-center b = (diskRadius b w:ℂ)*(w:ℂ) by unfold ray; ring]
   simp [PantsShear.phase,Real.norm_of_nonneg (diskRadius_pos b w).le, (diskRadius_pos b w).ne']
 
-private theorem rimPoint_rimRead (b : Bool) (z : Circle) : rimPoint b (rimRead b z) = z := by
+private theorem rimPoint_rimCenterDirection (b : Bool) (z : Circle) :
+    rimPoint b (rimCenterDirection b z) = z := by
   let v := 2*(z:ℂ)-center b
-  let w := rimRead b z
+  let w := rimCenterDirection b z
   have hv : v ≠ 0 := rim_delta_ne b z
   have he : ray b w ‖v‖ = 2*(z:ℂ) := by
     change center b + (‖v‖ : ℂ)*(v/(‖v‖:ℂ)) = _
@@ -219,7 +222,8 @@ private theorem rimPoint_smooth (b : Bool) : ContMDiff (𝓡 1) (𝓡 1) ∞ (ri
   exact (contMDiff_const.add
     ((Complex.ofRealCLM.contDiff.contMDiff.comp hr).mul contMDiff_coe_sphere)).div_const _
 
-private theorem rimRead_smooth (b : Bool) : ContMDiff (𝓡 1) (𝓡 1) ∞ (rimRead b) := by
+private theorem rimCenterDirection_smooth (b : Bool) :
+    ContMDiff (𝓡 1) (𝓡 1) ∞ (rimCenterDirection b) := by
   apply ContMDiff.codRestrict_sphere
   exact PantsShear.contDiffOn_phase.contMDiffOn.comp_contMDiff
     ((contMDiff_const.mul contMDiff_coe_sphere).sub contMDiff_const) (rim_delta_ne b)
@@ -228,11 +232,16 @@ private theorem rimRead_smooth (b : Bool) : ContMDiff (𝓡 1) (𝓡 1) ∞ (rim
 outer rim gives a diffeomorphism of the angular circle (Paper X, lines 864–878). -/
 def rimAngleDiffeomorph (b : Bool) : Circle ≃ₘ⟮𝓡 1,𝓡 1⟯ Circle where
   toFun := rimPoint b
-  invFun := rimRead b
-  left_inv := rimRead_rimPoint b
-  right_inv := rimPoint_rimRead b
+  invFun := rimCenterDirection b
+  left_inv := rimCenterDirection_rimPoint b
+  right_inv := rimPoint_rimCenterDirection b
   contMDiff_toFun := rimPoint_smooth b
-  contMDiff_invFun := rimRead_smooth b
+  contMDiff_invFun := rimCenterDirection_smooth b
+
+/-- The outer-rim angular diffeomorphism sends a direction about a puncture center to
+half of the corresponding radius-two rim point (Paper X, lines 864–878). -/
+theorem rimAngleDiffeomorph_coe (b : Bool) (w : Circle) :
+    (rimAngleDiffeomorph b w : ℂ) = ray b w (RadialCollar.rimRadius b w) / 2 := rfl
 
 /-- The open exterior wall parameters strictly on one side of the separating curve
 (Paper X, lines 868–883). -/
@@ -335,7 +344,7 @@ private theorem wallParam_local (b : Bool) (x : outerStripDomain b) :
     (hg := ((rimAngleDiffeomorph b).isLocalDiffeomorph x.val.1).prodMap
       ((Diffeomorph.refl 𝓘(ℝ,ℝ) outsideHeights ∞).isLocalDiffeomorph _))
 
-attribute [local irreducible] radialPhysicalBoundary radialOuterBank roundedChart
+attribute [local irreducible] radialPhysicalBoundary radialOuterWall roundedChart
 
 private def placedPants (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (b : Bool) (z : planarPants) :=
   (physicalBoundary p hp).symm
@@ -343,20 +352,20 @@ private def placedPants (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (b : Bool) (z :
 
 private theorem placedPants_wall (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (b : Bool)
     (x : outerStripDomain b) :
-    placedPants p hp n s b (outerStripPants b x) = radialOuterBank p hp n s (wallParam b x) := by
+    placedPants p hp n s b (outerStripPants b x) = radialOuterWall p hp n s (wallParam b x) := by
   apply Subtype.ext
   apply (physicalBar p hp).injective
   change ((physicalBoundary p hp) ((physicalBoundary p hp).symm _)).val = _
   rw [Homeomorph.apply_symm_apply,roundedChart_wall_symm]
-  exact radialOuterBank_place p hp n s (wallParam b x)
+  exact radialOuterWall_place p hp n s (wallParam b x)
 
 private theorem placedPants_wall_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (b : Bool)
     (x : outerStripDomain b) :
     IsLocalDiffeomorphAt 𝓘(ℝ,ℂ) (𝓡 2) ∞ (placedPants p hp n s b) (outerStripPants b x) := by
-  have he : placedPants p hp n s b ∘ outerStripPants b = radialOuterBank p hp n s ∘ wallParam b :=
+  have he : placedPants p hp n s b ∘ outerStripPants b = radialOuterWall p hp n s ∘ wallParam b :=
     funext (placedPants_wall p hp n s b)
   exact IsLocalDiffeomorphAt.of_comp_right (he.symm ▸ (wallParam_local b x).comp
-    (hg := radialOuterBank_local p hp n s _)) (outerStripPants_local b x)
+    (hg := radialOuterWall_local p hp n s _)) (outerStripPants_local b x)
 
 /-- Given a marked homeomorphism with the radial physical exterior collar formula, a
 point in either open half-collar whose pants coordinate belongs to the strict exterior
@@ -368,7 +377,7 @@ theorem radialMarkedCollar_outer_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
       (radialPhysicalBoundary p hp n s (polarCollar p hp n s x)).val)
     (i : Fin 2) (x : Circle × ℝ) (hx : x ∈ (cuffToPants i 2).source)
     (v : outerStripDomain (decide (i=1))) (hv : cuffToPants i 2 x = outerStripPants _ v) :
-    H (cuffInclusion 2 x) = radialOuterBank p hp n s (wallParam _ v) ∧
+    H (cuffInclusion 2 x) = radialOuterWall p hp n s (wallParam _ v) ∧
       IsLocalDiffeomorphAt cyl (𝓡 2) ∞ (fun y ↦ H (cuffInclusion 2 y)) x := by
   let b := decide (i=1)
   have he (y) (hy : y ∈ (cuffToPants i 2).source) :
@@ -433,12 +442,12 @@ private theorem reciprocalCurve_value (a : ℝ) :
 open private aperture_lt cos_aperture from ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 open private small_window map_slit read_map from ExoticS4.Paper.Manifold.SatelliteSectorPlane
 
-private theorem nativeRay_read (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (r : ℝ)
+private theorem nativeRay_place (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (r : ℝ)
     (hr : 1 < r) (hrπ : aperture * r < Real.pi) (hsmall : Real.sin (halfAngle r) < 1 / 3)
     (ha : 0 < Real.sin (halfAngle r)) :
     (radialPhysicalBoundary p hp n s
       (polarCollar p hp n s (reciprocalCurve (halfAngle r)))).val =
-      physicalBar p hp (radialOuterBank p hp n s (nativeRay r)).val := by
+      physicalBar p hp (radialOuterWall p hp n s (nativeRay r)).val := by
   let a := halfAngle r
   let v : outerStripDomain false := ⟨nativeRay r,by
     change (Circle.exp (aperture*r) : ℂ).re < 1/4
@@ -476,7 +485,7 @@ private theorem nativeRay_read (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (r : ℝ
   rw [polarCollar_apply_ne_zero _ _ _ _ _ ht.ne,decide_eq_false ht.not_gt,
     ite_eq_right ht.not_gt,hrad,reciprocalCurve_value,← hZ,roundedChart_wall_symm]
   rw [← hV]
-  exact radialOuterBank_place p hp n s (wallParam false v)
+  exact radialOuterWall_place p hp n s (wallParam false v)
 
 private theorem reciprocalCurve_smooth : ContMDiffAt 𝓘(ℝ,ℝ) cyl ∞ reciprocalCurve 0 := by
   apply ContMDiffAt.prodMk
@@ -499,7 +508,7 @@ private theorem nativeRay_germ (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =
       (radialPhysicalBoundary p hp n s (polarCollar p hp n s x)).val) :
     (fun r ↦ H (cuffInclusion 2 (reciprocalCurve (halfAngle r)))) =ᶠ[𝓝[>] 1]
-      fun r ↦ radialOuterBank p hp n s (nativeRay r) := by
+      fun r ↦ radialOuterWall p hp n s (nativeRay r) := by
   have hA := halfAngle_deriv.continuousAt
   have hπ : ∀ᶠ r : ℝ in 𝓝 1, aperture*r < Real.pi :=
     (continuous_const.mul continuous_id).continuousAt.eventually_lt_const
@@ -514,19 +523,19 @@ private theorem nativeRay_germ (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
   apply Subtype.ext
   apply (physicalBar p hp).injective
   rw [hH]
-  exact nativeRay_read p hp n s r hr hπ hs (Real.sin_pos_of_pos_of_lt_pi (halfAngle_pos hr) hl)
+  exact nativeRay_place p hp n s r hr hπ hs (Real.sin_pos_of_pos_of_lt_pi (halfAngle_pos hr) hl)
 
 private theorem central_value (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =
       (radialPhysicalBoundary p hp n s (polarCollar p hp n s x)).val) :
-    H (cuffInclusion 2 (reciprocalCurve 0)) = radialOuterBank p hp n s (nativeRay 1) := by
+    H (cuffInclusion 2 (reciprocalCurve 0)) = radialOuterWall p hp n s (nativeRay 1) := by
   have hA : Tendsto halfAngle (𝓝[>] 1) (𝓝 0) :=
     halfAngle_zero ▸ halfAngle_deriv.continuousAt.continuousWithinAt
   have hL := H.continuous.continuousAt.tendsto.comp
     ((isOpenEmbedding_cuffInclusion 2).continuous.continuousAt.tendsto.comp
       (reciprocalCurve_smooth.continuousAt.tendsto.comp hA))
-  have hR := ((radialOuterBank_local p hp n s (nativeRay 1)).contMDiffAt.continuousAt.comp
+  have hR := ((radialOuterWall_local p hp n s (nativeRay 1)).contMDiffAt.continuousAt.comp
     nativeRay_cont.continuousAt).continuousWithinAt (s := Ioi 1)
   exact tendsto_nhds_unique (hL.congr' (nativeRay_germ p hp n s H hH)) hR
 
@@ -539,23 +548,23 @@ theorem radialMarkedCollar_central_obstruction (p : ℕ) (hp : Odd p) (n : ℤ) 
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =
       (radialPhysicalBoundary p hp n s (polarCollar p hp n s x)).val) :
-    H (cuffInclusion 2 (centralPhase,0)) = radialOuterBank p hp n s (nativeRay 1) ∧
+    H (cuffInclusion 2 (centralPhase,0)) = radialOuterWall p hp n s (nativeRay 1) ∧
       ¬ MDifferentiableAt cyl (𝓡 2) (fun x ↦ H (cuffInclusion 2 x)) (centralPhase,0) := by
   have h0 : reciprocalCurve 0 = (centralPhase,0) := by simp [reciprocalCurve]
   have hval := central_value p hp n s H hH
   rw [← h0]
   refine ⟨hval,?_⟩
   intro hd
-  let L := radialOuterBank_local p hp n s (nativeRay 1)
+  let L := radialOuterWall_local p hp n s (nativeRay 1)
   let F (a : ℝ) : ℝ := ((L.localInverse (H (cuffInclusion 2 (reciprocalCurve a)))).1 : ℂ).re
   have hI := L.localInverse_isLocalDiffeomorphAt.contMDiffAt.mdifferentiableAt (by simp)
   have hg := hd.comp 0 (reciprocalCurve_smooth.mdifferentiableAt (by simp))
   rw [← hval] at hI
   have hG := hI.comp 0 hg
-  have hread : ContMDiff cyl 𝓘(ℝ,ℝ) ∞ (fun y : Circle × outsideHeights ↦ (y.1 : ℂ).re) :=
+  have hre : ContMDiff cyl 𝓘(ℝ,ℝ) ∞ (fun y : Circle × outsideHeights ↦ (y.1 : ℂ).re) :=
     Complex.reCLM.contDiff.contMDiff.comp (contMDiff_coe_sphere.comp contMDiff_fst)
   have hF : DifferentiableAt ℝ F 0 :=
-    ((hread.mdifferentiable (by simp) _).comp 0 hG).differentiableAt
+    ((hre.mdifferentiable (by simp) _).comp 0 hG).differentiableAt
   have hm : HasDerivAt (F ∘ halfAngle) 0 1 := by
     have hh := (halfAngle_zero.symm ▸ hF.hasDerivAt).comp 1 halfAngle_deriv
     simpa using hh
@@ -591,9 +600,9 @@ theorem exists_intrinsicRadialStandardBoundary_exterior (p : ℕ) (hp : Odd p) (
         (radialPhysicalBoundary p hp n s (polarCollar p hp n s x)).val) ∧
       (∀ (i : Fin 2) (x : Circle × ℝ), x ∈ (cuffToPants i 2).source →
         ∀ v : outerStripDomain (decide (i=1)), cuffToPants i 2 x = outerStripPants _ v →
-          H (cuffInclusion 2 x) = radialOuterBank p hp n s (wallParam _ v) ∧
+          H (cuffInclusion 2 x) = radialOuterWall p hp n s (wallParam _ v) ∧
             IsLocalDiffeomorphAt cyl (𝓡 2) ∞ (fun y ↦ H (cuffInclusion 2 y)) x) ∧
-      H (cuffInclusion 2 (centralPhase,0)) = radialOuterBank p hp n s (nativeRay 1) ∧
+      H (cuffInclusion 2 (centralPhase,0)) = radialOuterWall p hp n s (nativeRay 1) ∧
         ¬ MDifferentiableAt cyl (𝓡 2) (fun x ↦ H (cuffInclusion 2 x)) (centralPhase,0) := by
   obtain ⟨_,_,h⟩ := exists_intrinsicRadialStandardBoundary p hp n
   obtain ⟨H,_,hc,he⟩ := h s
