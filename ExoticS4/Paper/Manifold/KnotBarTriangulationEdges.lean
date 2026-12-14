@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.KnotBarCuffNontrivial
+import ExoticS4.Paper.Manifold.KnotBarPantsDualGraph
 
 /-!
 # Distinct geometric edges of the C7 triangulation

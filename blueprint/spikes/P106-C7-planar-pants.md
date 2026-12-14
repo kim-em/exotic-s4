@@ -82,28 +82,34 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-Updated by [P122](P122-C7-cap-arcs.md), draft
-[#2182](https://github.com/kim-em/exotic-s4/pull/2182), based on #2174 at
-`67c0267e3e`. #2167's opposite-face arcs are unused and excluded.
+Updated by [P125](P125-C7-labelled-drawing.md), draft
+[#2188](https://github.com/kim-em/exotic-s4/pull/2188), based on #2182 at
+`fa9959a8b`. #2167's opposite-face arcs are unused and excluded.
 
 This is the **file-selective dependency set for the current conditional
 assembly and partial wall and cap results**, relative to main at
-`c0540f1be9462e1d13a90e0892f43ad98a49f294`. It is not a completed C7 landing.
+`265700e18088a99c58341645b91d0b277cafe262`. It is not a completed C7 landing.
 A recursive import audit from `DetectionPlanarPants`,
 `PlanarHandlebodyWallComplement`, `PlanarHandlebodyWallHelices`,
-`PlanarHandlebodyCapHeights`, `PlanarHandlebodyCapArcs` and
-`PlanarHandlebodyCapJunctions` visits 1,202
-project modules. The table contains exactly 45 required source versions
-beyond that main revision: P119's 41 versions and the four new cap modules.
-An inherited older `WebBoundary.lean` is the sole additional raw byte
-difference; retain main's version, which includes the unrelated
-`BicoloredWeb.reverse` abbreviation. The new cap results supply both graph
-maps, their smooth open interiors, full endpoint-path comparisons, an
-explicit disjoint consecutive-hole arc family and smooth embedded vertical
-wall extensions through both cap junctions. They do not supply the full
-labelled planar triangulation, compatible smooth joins to helices, source
-pants or unconditional
-items 6–7. Each PR below gives the latest mathematical code provenance of its listed
+`PlanarHandlebodyCapHeights`, `PlanarHandlebodyCapArcs`,
+`PlanarHandlebodyCapJunctions`, `PlanarHandlebodyCapDrawing` and
+`KnotBarHamiltonianBasis` visits 1,211 project modules. The table contains
+exactly 54 required C7 source versions beyond that main revision: P122's
+45, four new P125 modules and five existing sphere/edge modules needed to
+retain the original edge labels. An inherited older `WebBoundary.lean`
+is the additional non-C7 byte difference; retain main's version, which
+includes `BicoloredWeb.reverse`.
+
+P125 constructs the all-genus Hamiltonian rank bijection and two
+noninterleaving edge families, explicit nonempty pairwise disjoint
+semicircle subsets in the fixed punctured region, their nonempty disjoint
+lifts to both actual caps, and exact right-wall angles and cap-junction equations. The relabelled
+disk-dual free basis is constructed and passed to the unchanged approved
+decision-12 theorem. The full interval parametrizations, both endpoint
+labels, planar complementary regions, simultaneous smooth helix joins,
+whole cuff classes and complementary pants remain open. These subsets do
+not yet discharge any source input of #2149 or make items 6–7
+unconditional. Each PR below gives the latest mathematical code provenance of its listed
 files; use the versions in this stacked tip. This is an import audit,
 not a separately built selective cherry-pick branch.
 
@@ -127,6 +133,8 @@ not a separately built selective cherry-pick branch.
 | [#2160](https://github.com/kim-em/exotic-s4/pull/2160) | [PlanarHandlebodyWallComplement.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallComplement.lean) |
 | [#2174](https://github.com/kim-em/exotic-s4/pull/2174) | [PlanarHandlebodyWallHelices.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallHelices.lean), [PlanarHandlebodyCapHeights.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapHeights.lean) |
 | [#2182](https://github.com/kim-em/exotic-s4/pull/2182) | [PlanarHandlebodyCapGraphs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapGraphs.lean), [PlanarHandlebodyCapSmooth.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapSmooth.lean), [PlanarHandlebodyCapArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapArcs.lean), [PlanarHandlebodyCapJunctions.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapJunctions.lean) |
+| [#2095](https://github.com/kim-em/exotic-s4/pull/2095), now used by P125 | [FiniteStellar.lean](../../ExoticS4/Lib/Simplicial/FiniteStellar.lean), [KnotBarPantsSeedSphere.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsSeedSphere.lean), [KnotBarPantsSphere.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsSphere.lean), [KnotBarPantsDualGraph.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsDualGraph.lean) |
+| [#2188](https://github.com/kim-em/exotic-s4/pull/2188) | [KnotBarPantsHamiltonian.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsHamiltonian.lean), [KnotBarPantsTwoPage.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsTwoPage.lean), [PlanarHandlebodyCapDrawing.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapDrawing.lean), [KnotBarHamiltonianBasis.lean](../../ExoticS4/Paper/Manifold/KnotBarHamiltonianBasis.lean), [KnotBarTriangulationEdges.lean](../../ExoticS4/Paper/Manifold/KnotBarTriangulationEdges.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -148,7 +156,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of all six audited root modules. They remain in the repository. All filenames below
+of all eight audited root modules. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
@@ -178,7 +186,14 @@ KnotBarHexagonRounding
 KnotBarHexagonPeripheralRounding
 ```
 
-The optional `KnotBarSolidSphereComparison` is also not imported. The
+The optional `KnotBarSolidSphereComparison` is also not imported.
+P125 reduces `KnotBarTriangulationEdges` to its actual combinatorial
+imports, so using edge-label injectivity no longer pulls that optional
+comparison into this route. `KnotBarEdgeLinks` now explicitly imports
+`KnotBarCuffNontrivial`, whose endpoint inequality it previously obtained
+transitively. This one-line repair is needed when building the entire
+stack, but is not imported by these eight roots and does not add a
+selective source version to the table. The
 boundary-handle route is a separate unfinished input. A future successful
 source construction may change the minimum, so this note makes no claim that
 these are all files required by a future unconditional proof.
