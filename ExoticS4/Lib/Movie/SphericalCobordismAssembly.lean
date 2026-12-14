@@ -8,7 +8,7 @@ module
 public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
-public import ExoticS4.Lib.Movie.SphericalCobordismPole
+public import ExoticS4.Lib.Movie.SphericalCobordismEndpoint
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -88,6 +88,64 @@ theorem exists_pole_placement {source target : FramedLink}
     change u ≠ A.pole p.point r
     rw [PolePlacement.ofSpherePath_pole]
     exact fun h => hmiss _ hr (by simpa only [h, γ', Function.comp_apply] using hu)
+
+open SmoothSphericalCrossings in
+/-- Fit both prescribed regular diagrams to the actual shell. The transition
+on each collar uses the entire spatial diffeomorphism, so its product stills
+have the original labelled components, depths and ordered normal equation.
+The radius remains the movie height through the compact middle and both
+collars (F l.582–605, 1272–1283). -/
+theorem exists_projectedShell_with_fixed_diagrams {source target : FramedLink}
+    (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
+    ∃ (c₀ a b c₁ : ℝ) (m : sphere (0 : E4) 1) (A : PolePlacement AllRadii)
+      (C₀ C₁ : EuclideanSpace ℝ (Fin 3) ≃ₘ^∞⟮𝓡 3, 𝓡 3⟯ EuclideanSpace ℝ (Fin 3)),
+      1 / 2 < c₀ ∧ c₀ < a ∧ a < b ∧ b < c₁ ∧ c₁ < 1 ∧
+      (∀ (r : AllRadii) u, (r : ℝ) ∈ Icc a b →
+        A.motion (r, u) = (r, (PolePlacement.quaternionRotation p.point m).unitSphereEquiv u)) ∧
+      (∀ (r : AllRadii) (u : sphere (0 : E4) 1), (r : ℝ) ∈ Icc (1 / 2 : ℝ) 1 →
+        (r : ℝ) • (u : E4) ∈ S.filling.surface.carrier → (r, u) ∈ A.poleComplement p.point) ∧
+      (∀ (r : AllRadii), (r : ℝ) ∈ Icc (1 / 2 : ℝ) c₀ → ∀ y,
+        ((r, C₀ y) ∈ (S.projectedShell A p.point).carrier ↔ y ∈ range (point source p)) ∧
+        (S.projectedShell A p.point).f (r, C₀ y) = normalEquation source p y) ∧
+      (∀ (r : AllRadii), (r : ℝ) ∈ Icc c₁ 1 → ∀ y,
+        ((r, C₁ y) ∈ (S.projectedShell A p.point).carrier ↔ y ∈ range (point target q)) ∧
+        (S.projectedShell A p.point).f (r, C₁ y) = normalEquation target q y) := by
+  obtain ⟨a₀, a, b, b₀, m, A, h₀, ha, hab, hb, h₁, hStart, hMiddle, hFinish, hAvoid⟩ :=
+    S.exists_pole_placement p q
+  obtain ⟨δ, hδ, _, _, hInner, _⟩ := S.exists_inner_collar_data
+  obtain ⟨ρ, hρ, hOuter⟩ := S.inUnitBall.2
+  let c₀ := min a₀ (1 / 2 + δ / 2)
+  let c₁ := max b₀ ρ
+  have hc₀ : 1 / 2 < c₀ := lt_min h₀ (by linarith)
+  have hc₁ : c₁ < 1 := max_lt h₁ hρ
+  let Q₀ := LinearIsometryEquiv.refl ℝ E4
+  let Q₁ := PolePlacement.quaternionRotation p.point q.point
+  have norm_radial (r : ℝ) (hr : 0 ≤ r) (u : sphere (0 : E4) 1) : ‖r • (u : E4)‖ = r := by
+    rw [norm_smul, norm_eq_of_mem_sphere u, mul_one, Real.norm_eq_abs, abs_of_nonneg hr]
+  refine ⟨c₀, a, b, c₁, m, A, PolePlacement.diagramToMoving p.point p Q₀,
+    PolePlacement.diagramToMoving p.point q Q₁, hc₀, (min_le_left _ _).trans_lt ha, hab,
+    hb.trans_le (le_max_left _ _), hc₁, hMiddle, hAvoid, ?_, ?_⟩
+  · intro r hr y
+    have hr₁ : (r : ℝ) ∈ Icc (1 / 2 : ℝ) 1 :=
+      ⟨hr.1, hr.2.trans ((min_le_left _ _).trans (ha.trans (hab.trans (hb.trans h₁))).le)⟩
+    have hQ₀ (u : sphere (0 : E4) 1) : Q₀.unitSphereEquiv u = u := by
+      rw [LinearIsometryEquiv.unitSphereEquiv_refl]
+      rfl
+    refine S.projectedShell_diagram A p.point p Q₀ (hQ₀ _) hr₁
+      (fun u => (hStart r u (hr.2.trans (min_le_left _ _))).trans (congrArg (r, ·) (hQ₀ u).symm))
+      (fun u => ?_) y
+    have hn := norm_radial r ((by norm_num : (0 : ℝ) ≤ 1 / 2).trans hr.1) u
+    have hup : (r : ℝ) ≤ 1 / 2 + δ / 2 := hr.2.trans (min_le_right _ _)
+    obtain ⟨hf, hm⟩ := hInner (z := (r : ℝ) • (u : E4)) (by rw [hn]; linarith [hr.1])
+      (by rw [hn]; linarith)
+    exact ⟨hf, hm (hn.symm ▸ hr.1)⟩
+  · intro r hr y
+    have hr₁ : (r : ℝ) ∈ Icc (1 / 2 : ℝ) 1 :=
+      ⟨(h₀.trans (ha.trans (hab.trans hb))).le.trans ((le_max_left _ _).trans hr.1), hr.2⟩
+    exact S.projectedShell_diagram A p.point q Q₁ (PolePlacement.quaternionRotation_pole _ _)
+      hr₁ (fun u => hFinish r u ((le_max_left _ _).trans hr.1)) (fun u => hOuter _
+        ((le_max_right _ _).trans (hr.1.trans
+          (norm_radial r ((by norm_num : (0 : ℝ) ≤ 1 / 2).trans hr₁.1) u).ge))) y
 
 /-- Ambient isotopy relative to both spherical end collars is an equivalence relation
 (F l.582–601, 1294–1306). -/
