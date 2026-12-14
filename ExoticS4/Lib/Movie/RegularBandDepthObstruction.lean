@@ -147,6 +147,60 @@ theorem verticalTranslation_midpoint (L : FramedLink) (p : LinkPole L)
       add_zero] using hm 0,
     by simpa only [hone] using hm (1 / 2)⟩
 
+private def rotation (t : ℝ) : ℂ :=
+  Complex.exp ((↑(BandTranslation.bump t * Real.pi) : ℂ) * Complex.I)
+
+/-- The vertical translation together with a rotation of the two ordered
+normal coordinates through angle π at the middle level
+(F l.596–605, 1276–1279). -/
+def verticalRotation : CollaredProjectionIsotopy :=
+  { verticalTranslation with
+    normal := fun t =>
+      let ha := Complex.exp_ne_zero ((↑(BandTranslation.bump t * Real.pi) : ℂ) * Complex.I)
+      (LinearEquiv.ofBijective (normalMul (rotation t)).toLinearMap
+        ⟨injective_normalMul ha, surjective_normalMul ha⟩).toContinuousLinearEquiv
+    normal_smooth := by
+      have h : ContDiff ℝ ∞ rotation := by
+        unfold rotation
+        exact ((Complex.ofRealCLM.contDiff.comp (BandTranslation.bump.contDiff.mul
+          contDiff_const)).mul contDiff_const).cexp
+      exact normalComplex.symm.contDiff.comp
+        ((h.comp contDiff_fst).mul (normalComplex.contDiff.comp contDiff_snd))
+    normal_fixed := fun t ht n => by
+      apply normalComplex.injective
+      change normalComplex (normalMul (rotation t) n) = normalComplex n
+      simp [rotation, BandTranslation.bump_zero ht] }
+
+/-- The actual nonzero vertical normal coordinate is reversed at the
+middle level of the rotated band. The degree theorem for the moving phase
+therefore applies even when the ordered frame changes
+(F l.596–605, 1276–1283). -/
+theorem verticalRotation_midpoint (L : FramedLink) (p : LinkPole L)
+    (i : Fin (SphericalLinkCircles.count L)) (z : Circle) :
+    verticalRotation.movingVerticalCoordinate L p i (1 / 2) z =
+      -verticalCoordinate L p i z := by
+  have hone : BandTranslation.bump (1 / 2) = 1 :=
+    BandTranslation.bump.one_of_mem_closedBall (by norm_num [BandTranslation.bump])
+  have hrot : rotation (1 / 2) = -1 := by
+    rw [rotation, hone, one_mul, Complex.exp_pi_mul_I]
+  have hn (x : E2) : verticalRotation.normal (1 / 2) x = -x := by
+    apply normalComplex.injective
+    change normalComplex (normalMul (rotation (1 / 2)) x) = _
+    rw [normalComplex_normalMul, hrot, neg_one_mul, map_neg]
+  have he :
+      (sectionAt (verticalRotation.trace (RegularPort.projectionProfile L p)) (1 / 2)).f =
+        -(sectionAt (verticalTranslation.trace (RegularPort.projectionProfile L p)) (1 / 2)).f := by
+    funext x
+    change verticalRotation.normal (1 / 2) _ = _
+    exact hn _
+  unfold movingVerticalCoordinate
+  rw [he]
+  change normalComplex (fderiv ℝ
+    (-(sectionAt (verticalTranslation.trace ⟨range (point L p), normalEquation L p⟩) (1 / 2)).f)
+    (point L p ⟨i, z⟩ + BandTranslation.displacement vertical (1 / 2)) vertical) = _
+  rw [verticalTranslation_trace, fderiv_neg, neg_apply, map_neg,
+    BandTranslation.normal_fderiv, verticalCoordinate]
+
 end CollaredProjectionIsotopy
 
 end ExoticS4.Movie.SmoothSphericalCrossings
