@@ -62,15 +62,16 @@ theorem core_separated (b : ℝ) {z : SlabSpace E3} (hz : z ∈ (core b).carrier
     pow_le_pow_left₀ (by norm_num) (by linarith) 2
   nlinarith [sq_nonneg (z.2 1)]
 
-/-- Parametrize the translated Morse graph by its two planar coordinates
+/-- Parametrize a translated Morse graph by its two planar coordinates
 (F l.1274–1279). -/
-def diskGraph (b : ℝ) (u : MorseModel.Domain) : SlabSpace E3 :=
-  (MorseModel.height .birth u, WithLp.toLp 2 ![b + 3 + u.1, u.2, 0])
+def translatedGraph (kind : MorseModel.Kind) (b : ℝ) (u : MorseModel.Domain) : SlabSpace E3 :=
+  (MorseModel.height kind u, WithLp.toLp 2 ![b + 3 + u.1, u.2, 0])
 
-/-- The planar coordinates give a smooth left inverse to the continued cup
-disk, including at its minimum (F l.1274–1279). -/
-theorem diskGraph_isSmoothEmbedding (b : ℝ) :
-    Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain) 𝓘(ℝ, SlabSpace E3) ∞ (diskGraph b) := by
+/-- The planar coordinates give a smooth left inverse, including at the
+critical point (F l.1274–1279). -/
+theorem translatedGraph_isSmoothEmbedding (kind : MorseModel.Kind) (b : ℝ) :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain) 𝓘(ℝ, SlabSpace E3) ∞
+      (translatedGraph kind b) := by
   let e := PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)
   have h₁ : ContDiff ℝ ∞ (fun u : MorseModel.Domain => ![b + 3 + u.1, u.2, 0]) := by
     refine contDiff_pi.mpr fun i => ?_
@@ -78,15 +79,23 @@ theorem diskGraph_isSmoothEmbedding (b : ℝ) :
     · exact contDiff_const.add contDiff_fst
     · exact contDiff_snd
     · exact contDiff_const
-  have h₂ : ContDiff ℝ ∞ (diskGraph b) :=
-    (MorseModel.smooth_height .birth).prodMk (e.symm.contDiff.comp h₁)
+  have h₂ : ContDiff ℝ ∞ (translatedGraph kind b) :=
+    (MorseModel.smooth_height kind).prodMk (e.symm.contDiff.comp h₁)
   have h₃ : ContDiff ℝ ∞ (fun z : SlabSpace E3 => (coordinates b z).2.1) := by
     change ContDiff ℝ ∞ (fun z : SlabSpace E3 =>
       (EuclideanSpace.proj 0 z.2 - (b + 3), EuclideanSpace.proj 1 z.2))
     exact ((((EuclideanSpace.proj 0 : E3 →L[ℝ] ℝ).contDiff.comp contDiff_snd).sub
       contDiff_const).prodMk ((EuclideanSpace.proj 1 : E3 →L[ℝ] ℝ).contDiff.comp contDiff_snd))
   exact h₂.contMDiff.isSmoothEmbedding_of_leftInverse (by simp) (h₃.of_le (by simp)).contMDiff
-    (fun u => by simp [diskGraph, coordinates])
+    (fun u => by simp [translatedGraph, coordinates])
+
+/-- The translated cup graph (F l.1274–1279). -/
+def diskGraph (b : ℝ) : MorseModel.Domain → SlabSpace E3 := translatedGraph .birth b
+
+/-- The continued cup, including its minimum, is smoothly embedded (F l.1274–1279). -/
+theorem diskGraph_isSmoothEmbedding (b : ℝ) :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain) 𝓘(ℝ, SlabSpace E3) ∞ (diskGraph b) :=
+  translatedGraph_isSmoothEmbedding .birth b
 
 /-- The core of the height band is exactly the graph over a closed unit disk
 (F l.1274–1279). -/
@@ -104,11 +113,11 @@ theorem core_disk (b : ℝ) :
     refine ⟨u, hu, Prod.ext hh.symm ?_⟩
     apply PiLp.ext
     intro i
-    fin_cases i <;> simp [diskGraph, u, coordinates, hd]
+    fin_cases i <;> simp [diskGraph, translatedGraph, u, coordinates, hd]
   · rintro ⟨u, hu, rfl⟩
     change MorseModel.height .birth u ≤ 1 at hu
     have hc : coordinates b (diskGraph b u) = MorseModel.graph .birth u := by
-      simp [coordinates, diskGraph, MorseModel.graph]
+      simp [coordinates, diskGraph, translatedGraph, MorseModel.graph]
     have hn : 0 ≤ MorseModel.height .birth u := add_nonneg (sq_nonneg _) (sq_nonneg _)
     have hlower : (-1 : ℝ) ≤ (diskGraph b u).1 := (by norm_num : (-1 : ℝ) ≤ 0).trans hn
     exact ⟨⟨hu.trans_lt (by norm_num), by rw [hc, MorseModel.normal_graph]⟩, hlower, hu⟩
@@ -178,23 +187,32 @@ theorem core_upper_vertical (b : ℝ) (z : E3) (hz : (1, z) ∈ (core b).carrier
   simp [core, coordinates, MorseModel.normal, MorseModel.height, EuclideanSpace.single, hr, hd]
 
 
-/-- At each height the placed carrier is exactly the union of the stationary
-spatial link and the corresponding cup slice (F l.1272–1279). -/
-theorem continuation_mem_iff (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b)
+/-- At each height the split placement is the union of the stationary
+spatial link and the corresponding local slice (F l.1272–1279). -/
+theorem attach_mem_iff (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b)
+    (S : SurfaceData (SlabSpace E3)) (hS : ∀ z ∈ S.carrier, b + 1 < z.2 0)
     (t : ℝ) (z : E3) :
-    (t, z) ∈ (continuation L p b).carrier ↔
-      z ∈ (profile L p).carrier ∨ (t, z) ∈ (core b).carrier := by
-  have hmap : (core b).map (exterior L p b).placement.toHomeomorph.toEquiv = core b :=
-    congrArg₂ SurfaceData.mk (show id '' (core b).carrier = (core b).carrier from image_id _) rfl
-  rw [continuation, TraceExterior.attach, hmap]
-  change (((t, z) ∈ (core b).carrier ∧ b + 1 < z 0) ∨
+    (t, z) ∈ ((exterior L p b).attach S).carrier ↔
+      z ∈ (profile L p).carrier ∨ (t, z) ∈ S.carrier := by
+  have hmap : S.map (exterior L p b).placement.toHomeomorph.toEquiv = S :=
+    congrArg₂ SurfaceData.mk (show id '' S.carrier = S.carrier from image_id _) rfl
+  rw [TraceExterior.attach, hmap]
+  change (((t, z) ∈ S.carrier ∧ b + 1 < z 0) ∨
     (t ∈ (univ : Set ℝ) ∧ z ∈ (profile L p).carrier) ∧ z 0 < b + 1) ↔ _
   exact ⟨fun h => h.elim (fun h' => Or.inr h'.1) (fun h' => Or.inl h'.1.2),
     fun h => h.elim
       (fun he => Or.inr ⟨⟨mem_univ _, he⟩, by
         obtain ⟨a, rfl⟩ := he
         exact (hb a).trans (lt_add_one b)⟩)
-      (fun hc => Or.inl ⟨hc, core_separated b hc⟩)⟩
+      (fun hc => Or.inl ⟨hc, hS _ hc⟩)⟩
+
+/-- At each height the cup uses the stationary spatial link and the
+corresponding cup slice (F l.1272–1279). -/
+theorem continuation_mem_iff (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b)
+    (t : ℝ) (z : E3) :
+    (t, z) ∈ (continuation L p b).carrier ↔
+      z ∈ (profile L p).carrier ∨ (t, z) ∈ (core b).carrier :=
+  attach_mem_iff L p b hb (core b) (fun _ => core_separated b) t z
 
 /-- The first and last slices used by the empty and round endpoints of the
 framed Morse word (F l.1272–1279). -/
@@ -353,22 +371,29 @@ def recut {D E : Diagram P k Empty} (r : MovieTool.Recut D E) (cup : Diagram P k
     MovieTool.Recut ((context D).plug cup) ((context E).plug cup) :=
   .inContext (.close emptyEmbed (.reglue (Equiv.refl _) (.left .hole cup))) r
 
+/-- A map in the split factor commutes with recutting the exterior as chain
+maps before specialization (F l.1272–1283). -/
+theorem recut_map {D E U V : Diagram P k Empty} (r : MovieTool.Recut D E)
+    (f : U.complex ⟶ V.complex) :
+    (context D).map f ≫ (recut r V).iso.hom =
+      (recut r U).iso.hom ≫ (context E).map f := by
+  let F := Cx.map (FoamCat.reglue (P := P) (k := k) (Equiv.refl (Empty ⊕ Empty))) ⋙
+    Cx.map (FoamCat.reindex emptyEmbed)
+  change F.map (FoamCat.tensor.tensorMap (𝟙 D.complex) f) ≫
+      F.map (FoamCat.tensor.tensorMap r.iso.hom (𝟙 _)) =
+    F.map (FoamCat.tensor.tensorMap r.iso.hom (𝟙 _)) ≫
+      F.map (FoamCat.tensor.tensorMap (𝟙 E.complex) f)
+  rw [← F.map_comp, ← F.map_comp]
+  exact congrArg F.map (DiagramContext.disjoint_naturality r.iso.hom f).symm
+
 /-- The cup and the exterior recut commute as chain maps before specialization
 (F l.1272–1283). -/
 theorem recut_naturality {D E : Diagram P k Empty} (r : MovieTool.Recut D E) :
     (context D).map (MorseModel.birth 0).map ≫
         (recut r (MorseModel.roundDiagram 0 (-1)).diagram).iso.hom =
       (recut r (MorseModel.emptyDiagram 0).diagram).iso.hom ≫
-        (context E).map (MorseModel.birth 0).map := by
-  let F := Cx.map (FoamCat.reglue (P := P) (k := k) (Equiv.refl (Empty ⊕ Empty))) ⋙
-    Cx.map (FoamCat.reindex emptyEmbed)
-  let cup := (MorseModel.birth (P := P) (k := k) 0).map
-  change F.map (FoamCat.tensor.tensorMap (𝟙 D.complex) cup) ≫
-      F.map (FoamCat.tensor.tensorMap r.iso.hom (𝟙 _)) =
-    F.map (FoamCat.tensor.tensorMap r.iso.hom (𝟙 _)) ≫
-      F.map (FoamCat.tensor.tensorMap (𝟙 E.complex) cup)
-  rw [← F.map_comp, ← F.map_comp]
-  exact congrArg F.map (DiagramContext.disjoint_naturality r.iso.hom cup).symm
+        (context E).map (MorseModel.birth 0).map :=
+  recut_map r (MorseModel.birth 0).map
 
 /-- The normalized map has the actual exterior as source and stores the
 outgoing degree once, on the target (F l.1272–1283). -/
@@ -391,28 +416,38 @@ theorem normalizedMap_mem (D : FramedDiagram P k B₀) (ext : BirthExterior (fra
 
 set_option maxHeartbeats 800000 in
 -- Compare the compositions by unfolding the dependent complexes in the split context.
-/-- The outgoing normalization commutes with the exterior recut on the
+/-- An exterior recut commutes with moving the shift of the flat split
+factor to the whole complex (F l.1276–1283). -/
+theorem recut_flatOffset {D E : Diagram P k Empty} (r : MovieTool.Recut D E)
+    (X : FoamCat P k Empty) (q : ℤ) :
+    (recut r (.flat (FoamCat.shiftObj X q))).iso.hom ≫
+        (Diagram.composeFlatOffsetIso (Equiv.refl _) emptyEmbed E X q).hom =
+      (Diagram.composeFlatOffsetIso (Equiv.refl _) emptyEmbed D X q).hom ≫
+        (FoamCat.shiftCx q).map (recut r (.flat X)).iso.hom := by
+  have hid (Y : FoamCat P k Empty) : Cx.singleMap (𝟙 Y) 0 = 𝟙 (Cx.single Y 0) :=
+    Cx.hom_ext (Mat_.hom_ext _ _ fun ⟨⟩ ⟨⟩ => (Mat_.id_apply_self (Cx.single Y 0).X ()).symm)
+  have h := Diagram.composeFlatOffsetIso_naturality (Equiv.refl _) emptyEmbed
+    r.iso.hom (𝟙 X) q
+  rw [show FoamCat.shiftMap q (𝟙 X) = 𝟙 (FoamCat.shiftObj X q) from
+    (FoamCat.shiftFunctor P k Empty q).map_id X] at h
+  let F := Cx.map (FoamCat.reglue (P := P) (k := k) (Equiv.refl (Empty ⊕ Empty))) ⋙
+    Cx.map (FoamCat.reindex emptyEmbed)
+  change F.map (FoamCat.tensor.tensorMap r.iso.hom
+      (Cx.singleMap (𝟙 (FoamCat.shiftObj X q)) 0)) ≫
+      (Diagram.composeFlatOffsetIso (Equiv.refl _) emptyEmbed E X q).hom =
+    (Diagram.composeFlatOffsetIso (Equiv.refl _) emptyEmbed D X q).hom ≫
+      (FoamCat.shiftCx q).map
+        (F.map (FoamCat.tensor.tensorMap r.iso.hom (Cx.singleMap (𝟙 X) 0))) at h
+  rw [hid, hid] at h
+  exact h
+
+/-- The outgoing cup normalization commutes with the exterior recut on the
 circle endpoint (F l.1276–1283). -/
 theorem recut_targetNormalization {D E : Diagram P k Empty} (r : MovieTool.Recut D E) :
     (recut r (MorseModel.roundDiagram 0 (-1)).diagram).iso.hom ≫ (targetNormalization E).hom =
       (targetNormalization D).hom ≫
-        (FoamCat.shiftCx (-1)).map (recut r (MorseModel.roundDiagram 0 0).diagram).iso.hom := by
-  let X := MovieTool.BentMorse.bareCircle (P := P) (k := k) 0
-  have hid (Y : FoamCat P k Empty) : Cx.singleMap (𝟙 Y) 0 = 𝟙 (Cx.single Y 0) :=
-    Cx.hom_ext (Mat_.hom_ext _ _ fun ⟨⟩ ⟨⟩ => (Mat_.id_apply_self (Cx.single Y 0).X ()).symm)
-  have h := Diagram.composeFlatOffsetIso_naturality (Equiv.refl _) emptyEmbed
-    r.iso.hom (𝟙 X) (-1)
-  rw [show FoamCat.shiftMap (-1) (𝟙 X) = 𝟙 (FoamCat.shiftObj X (-1)) from
-    (FoamCat.shiftFunctor P k Empty (-1)).map_id X] at h
-  let F := Cx.map (FoamCat.reglue (P := P) (k := k) (Equiv.refl (Empty ⊕ Empty))) ⋙
-    Cx.map (FoamCat.reindex emptyEmbed)
-  change F.map (FoamCat.tensor.tensorMap r.iso.hom
-      (Cx.singleMap (𝟙 (FoamCat.shiftObj X (-1))) 0)) ≫ (targetNormalization E).hom =
-    (targetNormalization D).hom ≫
-      (FoamCat.shiftCx (-1)).map
-        (F.map (FoamCat.tensor.tensorMap r.iso.hom (Cx.singleMap (𝟙 X) 0))) at h
-  rw [hid, hid] at h
-  exact h
+        (FoamCat.shiftCx (-1)).map (recut r (MorseModel.roundDiagram 0 0).diagram).iso.hom :=
+  recut_flatOffset r (MovieTool.BentMorse.bareCircle 0) (-1)
 
 end Film
 

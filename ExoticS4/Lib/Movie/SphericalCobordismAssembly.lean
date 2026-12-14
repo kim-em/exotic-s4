@@ -8,7 +8,7 @@ module
 public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
-public import ExoticS4.Lib.Movie.SplitBirth
+public import ExoticS4.Lib.Movie.SplitDeath
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -461,6 +461,86 @@ theorem evalSplitBirthBand_mem
   SplitBirth.normalizedMap_mem _ _ hx
 
 end SplitBirthBand
+
+section SplitDeathBand
+
+variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
+  (hK : ∀ v, IsVertexSquare L p v (K v))
+  (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+  {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
+
+local notation "c₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+
+/-- The standard split death in the same half-plane as the split birth
+(F l.1272–1279). -/
+def splitDeathBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
+  traceOn (SplitDeath.continuedCap (splitBirthBandExterior hK hdisj P k)) (Icc (-1) 1)
+
+/-- The split critical band consists of the actual stationary exterior and
+the embedded cap over the closed unit disk (F l.1272–1279). -/
+theorem splitDeathBandTrace_geometry :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain)
+        𝓘(ℝ, SlabSpace (EuclideanSpace ℝ (Fin 3))) ∞ (SplitBirth.translatedGraph .death c₀) ∧
+      (splitDeathBandTrace hK hdisj P k).carrier =
+        (Icc (-1 : ℝ) 1 ×ˢ (SplitBirth.profile L p).carrier) ∪
+          SplitBirth.translatedGraph .death c₀ '' {u | MorseModel.height .birth u ≤ 1} := by
+  refine ⟨SplitBirth.translatedGraph_isSmoothEmbedding .death c₀, ?_⟩
+  rw [← SplitDeath.core_disk]
+  ext z
+  change (z ∈ (SplitDeath.continuation L p c₀).carrier ∧ z.1 ∈ Icc (-1) 1) ↔ _
+  rw [SplitDeath.continuation_mem_iff L p c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1]
+  change (_ ∨ _) ∧ _ ↔ (_ ∧ _) ∨ (_ ∧ _)
+  tauto
+
+/-- The first cut adds the zero-depth circle to the original link.
+The last cut contains just the original link (F l.1272–1279). -/
+theorem splitDeathBandTrace_endpoints (z : EuclideanSpace ℝ (Fin 3)) :
+    ((-1, z) ∈ (splitDeathBandTrace hK hdisj P k).carrier ↔
+      z ∈ (SplitBirth.profile L p).carrier ∨
+        (z 0 - (c₀ + 3)) ^ 2 + (z 1) ^ 2 = 1 ∧ z 2 = 0) ∧
+    ((1, z) ∈ (splitDeathBandTrace hK hdisj P k).carrier ↔
+      z ∈ (SplitBirth.profile L p).carrier) := by
+  change ((-1, z) ∈ (SplitDeath.continuation L p c₀).carrier ∧
+    (-1 : ℝ) ∈ Icc (-1) 1 ↔ _) ∧ ((1, z) ∈ (SplitDeath.continuation L p c₀).carrier ∧
+      (1 : ℝ) ∈ Icc (-1) 1 ↔ _)
+  simp only [SplitDeath.continuation_mem_iff L p c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1, (SplitDeath.core_endpoints c₀ z).1,
+    (SplitDeath.core_endpoints c₀ z).2, or_false, left_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1),
+    right_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1), and_true]
+
+/-- The cap leaves the full stationary exterior framing in all the physical
+vertex squares (F l.1272–1279). -/
+theorem splitDeathBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
+    (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
+    (splitDeathBandTrace hK hdisj P k).f z = normalEquation L p z.2 :=
+  (SplitDeath.continuation_exterior L p c₀ z
+    (((SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz).trans (lt_add_one c₀))).2
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+/-- Evaluation of the split death band inserts the framed cap and removes
+the outgoing vacuum factor (F l.1272–1283). -/
+def evalSplitDeathBand :
+    ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
+      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.H →ₗ[k]
+      (globalFramedDiagram hK hdisj P k).diagram.linkComplex.H :=
+  FoamCat.Reduced.mapFromShift Diagram.vacuum (-1)
+    (SplitDeath.normalizedMap _ (splitBirthBandExterior hK hdisj P k))
+
+/-- The split death band induces the bidegree `(0,-1)` map in the exterior
+(F l.1276–1280). -/
+theorem evalSplitDeathBand_mem
+    {h q : ℤ} {x : ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
+      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.H}
+    (hx : x ∈ ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
+      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.Hdeg h q) :
+    evalSplitDeathBand hK hdisj P k x ∈
+      (globalFramedDiagram hK hdisj P k).diagram.linkComplex.Hdeg h (-1 + q) :=
+  SplitDeath.normalizedMap_mem _ _ hx
+
+end SplitDeathBand
+
 
 end SphericalCobordism
 
