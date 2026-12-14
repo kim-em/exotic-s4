@@ -1,4 +1,4 @@
-# Angular cutoffs, preferred collar coverage, and lifted rim guards
+# Angular cutoffs, preferred collar coverage, and protected rim angular intervals
 
 Paper X, §2.2, lines 652–656, specifies the three marking annuli whose removal
 leaves the two attaching pairs of pants. Section 2.4, lines 864–883, describes
@@ -42,11 +42,10 @@ on the same intervals `P b` for the rounded rim corrections.
 
 **Given `p : ℕ`, `hp : Odd p`, winding `n : ℤ`, rounding time
 `s : I`, `ε : ℝ`, and `P : (b : Bool) → RegularRimAngularIntervals b ε`.**
-`exists_protectedRegularRimPatches_for_lifted_guards` finds a common
+`exists_protectedRegularRimPatches_for_angular_intervals` finds a common
 phase margin `m > 0` and common depth bound `r > 0` with
-`2 * r < 1 / 8`. The guard interval on side `b` is the entire closed
-outer interval of `P b`. Its angular strip of signed depths `|depth| ≤ r`
-maps into the compact support for each end and side. Each support lies in
+`2 * r < 1 / 8`. The strip over the closed outer interval of `P b` with signed depth
+`|depth| ≤ r` maps into the compact support for each end and side. Each support lies in
 its open patch, whose closure lies in the corresponding outer seam
 image. The four patch closures are pairwise disjoint. Every closure
 misses both full ranges `range (closedPunctureWall p hp n b)`, including
@@ -55,36 +54,7 @@ their endpoint circles, and its physical image misses every value of
 marked middle meridians and the rounded exterior cuff. Compactness and
 strict positivity on both outer intervals supply the common margin for the
 [complete puncture-wall support theorem](notes-satellite-rim-patches-and-closed-puncture-walls.md).
-The guard theorem works at any rounding time and winding, including final
+The theorem works at any rounding time and winding, including final
 rounding and preferred-longitude winding. Pass the family `P` from the cover
-directly to the guard theorem. Taking the
-smaller of the two supplied signed-depth bounds gives both inclusions on a
-common band.
-
-## Migration for the actual rounded rim corrections
-
-Use the cover's `P` and `hcutoffs` together when the correction must use the
-same intervals as the physical cover. When choosing intervals independently
-of a preferred collar, replace `Classical.choice (nonempty_regularRimAngularPatch b hε hε')`
-by unpacking `exists_regularRimAngularCutoff b hε hε'` as above. For both sides,
-`choose P hcutoffs using fun b : Bool ↦ exists_regularRimAngularCutoff b hε hε'`
-gives the interval family and the cutoff existence for each side.
-
-In `exists_actual_four_rounded_rim_corrections` and
-`exists_actual_four_rounded_rim_corrections_closed_nonzero`, take
-`P : ∀ b : Bool, RegularRimAngularIntervals b ε` and the sidewise cutoff
-existence. With `B := P b`, unpack the conclusion at that same side:
-
-```lean
-obtain ⟨η, hη⟩ := hcutoffs b
-rcases hη with ⟨hinj, hsmooth, hrange, hcore, hleft, hright⟩
-```
-
-Use `η` in place of `B.cutoff`. The six proofs replace `B.angle_inj`,
-`B.cutoff_smooth`, `B.cutoff_range`, `B.cutoff_core`, `B.cutoff_left`, and
-`B.cutoff_right`, respectively. The four interval proofs still come from `B`.
-Pass `η` and `hcore` to `exists_larger_rim_core`, which uses the cutoff being
-locally one along the closed core. Where the correction uses the side
-`decide (j = 1)`, specialize `hcutoffs` at that side. The actual rim core
-cover can carry `P` alone if it only uses `core_cover`, or pass through
-`hcutoffs` with the same `P` when supplying intervals for a correction.
+directly to the protected patch theorem. The smaller of the two supplied
+signed-depth bounds gives both inclusions on a common band.

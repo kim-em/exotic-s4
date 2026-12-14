@@ -26,13 +26,6 @@ with the positive side selected by `b` (X, lines 652–656 and 864–883). -/
 def rimAngleSide (b : Bool) (w : Circle) : ℝ :=
   rimAngleSign b * ((w : ℂ).re - 1 / 4)
 
-/-- Positive signed distance characterizes the corresponding open half-plane
-(X, lines 652–656 and 864–883). -/
-theorem rimAngleSide_pos_iff (b : Bool) (w : Circle) :
-    0 < rimAngleSide b w ↔
-      if b then 1 / 4 < (w : ℂ).re else (w : ℂ).re < 1 / 4 := by
-  cases b <;> simp [rimAngleSide, rimAngleSign, sub_pos]
-
 private abbrev rimAngleInterval (b : Bool) (r : ℝ) : Set ℝ :=
   Icc (rimAngleCenter b - r) (rimAngleCenter b + r)
 

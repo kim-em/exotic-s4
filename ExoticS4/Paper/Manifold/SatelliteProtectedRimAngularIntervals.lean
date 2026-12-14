@@ -2,9 +2,9 @@ import ExoticS4.Paper.Manifold.SatellitePreferredCollarRimCoreCover
 import ExoticS4.Paper.Manifold.SatelliteRegularRimPatchesProtectPunctureWalls
 
 /-!
-# Protected physical patches for the compact lifted rim guards
+# Protected patches for compact rim angular intervals
 
-The two compact real angular guard intervals have a common strict
+The two compact intervals of lifted angles have a common strict
 separation from the native separating line. Their full thin strips
 therefore fit inside the four compact regular supports, away from all
 three marked cuffs and both closed puncture walls.
@@ -20,25 +20,25 @@ namespace ExoticS4.KnotBar.Satellite
 open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTube
 open private rimAngleSign from ExoticS4.Paper.Manifold.SatelliteNestedRimAngularCutoffs
 
-/-- The compact bar atlas used in the protected lifted rim patches. -/
-local instance liftedGuardBarChart (p : ℕ) (hp : Odd p) :
+/-- The compact bar atlas used in the protected rim patches (X, lines 861–867). -/
+local instance protectedRimBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-local instance liftedGuardBarManifold (p : ℕ) (hp : Odd p) :
+local instance protectedRimBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
-local instance liftedGuardBoundaryManifold (p : ℕ) (hp : Odd p) :
+local instance protectedRimBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-private theorem Continuous_rimAngleSide (b : Bool) : Continuous (rimAngleSide b) :=
+private theorem continuous_rimAngleSide (b : Bool) : Continuous (rimAngleSide b) :=
   continuous_const.mul (Complex.continuous_re.comp continuous_subtypeVal |>.sub continuous_const)
 
-private theorem exists_uniform_margin_on_guard {b : Bool} {ε : ℝ}
+private theorem exists_uniform_margin_on_angular_interval {b : Bool} {ε : ℝ}
     (P : RegularRimAngularIntervals b ε) :
     ∃ m : ℝ, 0 < m ∧ ∀ θ ∈ Icc P.lower P.upper, m ≤ rimAngleSide b (Circle.exp θ) := by
   have hc : Continuous (fun θ ↦ rimAngleSide b (Circle.exp θ)) :=
-    (Continuous_rimAngleSide b).comp Circle.exp.continuous
+    (continuous_rimAngleSide b).comp Circle.exp.continuous
   have hne : (Icc P.lower P.upper).Nonempty :=
     nonempty_Icc.mpr (P.nested.1.trans (P.nested.2.1.trans P.nested.2.2)).le
   obtain ⟨θ, hθ, hmin⟩ := isCompact_Icc.exists_isMinOn hne hc.continuousOn
@@ -61,14 +61,14 @@ private theorem mem_separatedOuterRimPhases_of_margin (b : Bool) {ε : ℝ}
 /-- Given odd `p`, winding `n`, rounding time `s`, and nested angular intervals
 `P b` for each strict rim side at the same margin `ε`, there are common
 positive phase and signed-depth bounds `m` and `r`, with `2 * r < 1 / 8`.
-At each end the points with lifted phase in the closed guard interval and
+At each end the points with lifted phase in the closed outer angular interval and
 absolute signed depth at most `r` lie in the corresponding compact regular
 support. The four open patch closures are pairwise disjoint and lie in the
 respective native outer seam images. Each closure is disjoint from both
 complete closed puncture walls in the intrinsic boundary. Its image under
 the physical boundary comparison contains no values of the three marked cuffs
 (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_protectedRegularRimPatches_for_lifted_guards
+theorem exists_protectedRegularRimPatches_for_angular_intervals
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) {ε : ℝ}
     (P : ∀ b : Bool, RegularRimAngularIntervals b ε) :
     ∃ m r : ℝ, 0 < m ∧ 0 < r ∧ 2 * r < 1 / 8 ∧
@@ -85,8 +85,8 @@ theorem exists_protectedRegularRimPatches_for_lifted_guards
       ∀ (e b : Bool) (θ : ℝ) (q : fullOuterSeamDomain),
         θ ∈ Icc (P b).lower (P b).upper → q.val.1 = Circle.exp θ → |q.val.2| ≤ r →
         fullOuterSeamMap p hp e q ∈ regularOuterRimSupport p hp (e, b) m r := by
-  obtain ⟨m₀, hm₀, hmargin₀⟩ := exists_uniform_margin_on_guard (P false)
-  obtain ⟨m₁, hm₁, hmargin₁⟩ := exists_uniform_margin_on_guard (P true)
+  obtain ⟨m₀, hm₀, hmargin₀⟩ := exists_uniform_margin_on_angular_interval (P false)
+  obtain ⟨m₁, hm₁, hmargin₁⟩ := exists_uniform_margin_on_angular_interval (P true)
   let m := min m₀ m₁
   have hm : 0 < m := lt_min hm₀ hm₁
   have hmargin (b : Bool) (θ : ℝ) (hθ : θ ∈ Icc (P b).lower (P b).upper) :
