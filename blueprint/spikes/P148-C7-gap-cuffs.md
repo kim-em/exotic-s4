@@ -24,14 +24,16 @@ There is an essential correction to the literal proposal. Two edges on
 the same page incident to vertex i give circles containing the identical
 point q_i on that cap. Noninterleaving endpoints do not make these circles
 disjoint. This is a defect of the proposed representatives, not of X.
-For an interval [q_i,q_j], replace its left endpoint by
-q_i + 1/(8(j-i)) and its right endpoint by q_j - 1/(8(j-i)).
+For an interval [q_i,q_j], put δ = 1/(8(g+1)) and replace its left
+endpoint by q_i + (g+1-j)δ and its right endpoint by q_j - (i+1)δ.
+(The initial reciprocal-length prescription works too; the affine choice
+above gives simpler uniform proofs and is the one implemented.)
 Distinct intervals with a shared left endpoint become strictly nested in
 the required order; the same holds at a shared right endpoint. Intervals
 whose right and left endpoints coincide become strictly separated.
 Strictly nested and separated original intervals retain those relations.
 Thus every noninterleaving page has disjoint complete circles after these
-explicit changes. The endpoint changes stay within 1/8 of the midpoints.
+explicit changes. The endpoint changes stay within 1/8 of the chosen points.
 The two caps are themselves disjoint. This is the version of the proposal
 that can be used for a pants decomposition.
 
@@ -82,3 +84,56 @@ Paper check: no false assertion or newly established omission in
 X 1489–1496 or 1512–1522. The endpoint separation is a correction to this
 implementation proposal. Existing PI-040 records the unfinished smooth
 source pants and their word equations.
+
+The three new Lean modules now prove the following, without a new admission:
+[Gap circles](../../ExoticS4/Paper/Manifold/PlanarHandlebodyGapCircles.lean)
+gives the full circle equation, clearance ≥ 5/4 from every hole centre,
+strict outer-circle containment, smooth closed cap embeddings and exactly
+two real crossing parameters. Its explicit homotopy compares the complete
+top and bottom circle traversals with their vertical endpoint path.
+[Gap drawing](../../ExoticS4/Paper/Manifold/PlanarHandlebodyGapDrawing.lean)
+separates the endpoints, retains every original Hamiltonian edge label,
+and proves pairwise disjointness of all full cuffs for every genus 27+n.
+[Cumulative basis](../../ExoticS4/Paper/Manifold/PlanarHandlebodyGapBasis.lean)
+constructs the cumulative free-group automorphism, its inverse by successive
+differences, the common free basis of the actual solid group and the original
+vertex relabelling. All abstract cuff differences and the cyclic triangle
+relation are proved in that basis. These are not yet equations for the
+homotopy classes of the new embedded cuffs.
+
+A separate cyclic-order check addresses the triangle-incidence part of (b).
+At each vertex order the incident edges as: upper edges to the right in
+increasing order of their other endpoints; upper edges to the left in
+increasing order; lower edges to the left in decreasing order; lower edges
+to the right in decreasing order. This is the boundary order of the gap
+disk, traversing its top from right to left and its bottom from left to
+right. A direct permutation calculation gives precisely the original 52
+seed triangles, with their displayed cyclic orientation. The same check
+for n=1,2,8,30 gives 54,56,68,112 regions and exactly the prescribed original
+and subdivided triangle labels. These Python checks are diagnostic evidence,
+not an all-genus Lean theorem. The general paper argument uses the local
+stellar subdivision in the Hamiltonian refinement triangle. The seed
+corner condition is also checked in Lean by kernel reduction.
+
+Still unproved in Lean: the geometric gap generators are the cumulative
+classes in the project's exact basing convention; the two half-solid ball
+parametrizations; the simultaneous smooth annuli and complementary pants;
+their coverage and exact peripheral parametrizations. In particular no
+SurfacePantsComplement and no source input of #2149 is constructed. The
+geometric word calculation must compare complete based paths and may not
+be replaced by abelianization. The paper proof of (b), including the
+three boundary components of every double hexagon, is distinct from its
+remaining smooth placement in the actual boundary atlas. No copy of the
+reflection module of #2245 is needed for the results implemented here.
+
+Validation after the last Lean edit: regenerated ExoticS4/CILint.lean
+immediately before full local nice -n 10 lake build (35,533 jobs), which
+passed without warnings, and again immediately before full local
+nice -n 10 lake lint, which passed for ExoticS4.CILint. All three new modules
+occur in the generated imports. All 91 new public named declarations were
+checked with #print axioms: only propext, Classical.choice and Quot.sound;
+no sorryAx or custom axiom. Protected-file byte comparisons against #2235,
+unique paper-issue identifiers and git diff --check passed. Own filenames
+were checked against main and 87 available open-PR heads before creation,
+and again against current main before the final push. Shared prepared
+packages only, with sequential Lake processes within resource limits.
