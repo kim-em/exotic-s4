@@ -1,6 +1,5 @@
 # Protected exterior slab and disjoint outer rim supports
 
-Claim `I.10.satellite-protected-slab-and-disjoint-rim-supports-full-gate`.
 Paper X, §2.2, lines 652–656, specifies the three marking annuli and the
 attaching pairs of pants. Section 2.4, lines 864–883, describes the pants
 product, the outer cuff gluing and the separating curve on the satellite bar.
@@ -41,8 +40,4 @@ The disjoint neighborhoods use Mathlib's
 neighborhood, and `closure_minimal` bounds the open patch closure by the
 compact strip of margin `ε / 2` and depth bound `2 * r`.
 
-The two modules come from `8dc50ce8`. The separated phase strip uses
-`SatelliteOuterSeamCompactSupport` from the local native boundary cover and
-rim radius prerequisite `92ebab87` (#2201/#2209). Extract the two modules and
-this note as the path-limited diff from `92ebab87`, then apply that diff over
-the landed prerequisite.
+The separated phase strip uses the native seam compact support from #2209.
