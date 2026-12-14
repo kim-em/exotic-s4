@@ -58,6 +58,29 @@ theorem restrict_chart {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) (t : Cuts (L 
     Eq.mp (congrArg (fun y => y ∈ U (t (e ≫ f.unop)))
       (ConcreteCategory.congr_hom (X.map_comp f e.op) x)) (mem_iInter.mp hx (e ≫ f.unop))
 
+/-- Strings on which a single level is admissible for every arrow, including
+each object's identity and each composite (F 399–426, 831–854). -/
+def sharedOpen (n : SimplexCategoryᵒᵖ) (t : L) : Opens (X.obj n) where
+  carrier := chart X U n (fun _ => t)
+  is_open' := isOpen_chart X U n _
+
+/-- Forgetting or repeating a vertex keeps a simultaneous choice of level.
+In particular the middle face of a two-arrow string keeps its level for the
+composite (F 831–854). -/
+theorem mapsTo_sharedOpen {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) (t : L) :
+    MapsTo (X.map f) (sharedOpen X U n t) (sharedOpen X U m t) :=
+  restrict_chart X U f (fun _ => t)
+
+/-- Two strictly increasing lists of levels on a parameter simplex admit
+the common refinement given by their sorted union. Each level in the union
+is valid everywhere on the same simplex (F 378–385, 399–426). -/
+theorem mapsTo_sharedOpen_union {n : SimplexCategoryᵒᵖ} {P : Type} (s : P → X.obj n)
+    [DecidableEq L] {a b : Finset L}
+    (ha : ∀ t ∈ a, MapsTo s univ (sharedOpen X U n t))
+    (hb : ∀ t ∈ b, MapsTo s univ (sharedOpen X U n t)) :
+    ∀ t ∈ a ∪ b, MapsTo s univ (sharedOpen X U n t) :=
+  fun t ht => (Finset.mem_union.mp ht).elim (ha t) (hb t)
+
 /-- Singular parameter simplices small for the individual arrow charts.
 The subobjects form a simplicial object in the string direction (F 498–522). -/
 def small : SimplicialObject SSet.{0} where
