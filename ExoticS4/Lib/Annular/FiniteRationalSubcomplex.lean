@@ -78,6 +78,8 @@ def differential (S : FiniteRationalSubcomplex K) (i j : ℤ) :
       rw [Subcomodule.subtype_apply]
       exact Subcomodule.mem_map_of_mem _ x.property)
 
+/-- Given a vector in a finite subcomplex, its restricted differential agrees with the
+ambient differential (X l.4352). -/
 theorem differential_apply (S : FiniteRationalSubcomplex K) (i j : ℤ) (x : S.val i) :
     ((S.differential i j : Comodule.Hom k H (S.val i) (S.val j)) x : K.X j) = K.d i j x := by
   unfold differential
@@ -130,6 +132,8 @@ def inclusion {S T : FiniteRationalSubcomplex K} (h : S ≤ T) : S.complex ⟶ T
         simp only [Subcomodule.inclusion_apply, Submodule.coe_inclusion])).trans
         (S.differential_apply i j x).symm)
 
+/-- Given an inclusion of finite subcomplexes, the two maps into the ambient complex agree
+after composition with that inclusion (X l.4352). -/
 @[simp]
 theorem inclusion_comp_ι {S T : FiniteRationalSubcomplex K} (h : S ≤ T) :
     inclusion h ≫ T.ι = S.ι := by
@@ -190,10 +194,13 @@ def image (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) : FiniteRationalSubcom
     refine S.property.2.2.subset fun i hi h => ?_
     exact hi (by simp [h])⟩
 
+/-- Given a finite subcomplex, its image under the identity is itself (X l.4352). -/
 @[simp]
 theorem image_id (S : FiniteRationalSubcomplex K) : S.image (𝟙 K) = S :=
   Subtype.ext (funext fun i => Subcomodule.map_id (S.val i))
 
+/-- Given composable cochain maps, the image of a finite subcomplex under their composite
+is its successive image under the two maps (X l.4352). -/
 theorem image_comp {M : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ} (φ : K ⟶ L)
     (ψ : L ⟶ M) (S : FiniteRationalSubcomplex K) : S.image (φ ≫ ψ) = (S.image φ).image ψ :=
   Subtype.ext (funext fun i => (Subcomodule.map_map (S.val i) (φ.f i) (ψ.f i)).symm)
@@ -225,6 +232,8 @@ def mapToImage (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) :
       congrArg (φ.f j) (S.differential_apply i j x).symm
     _ = _ := (hg j _).symm
 
+/-- Given a cochain map and a finite subcomplex, corestriction to its image followed by
+inclusion recovers the restriction of the cochain map (X l.4352). -/
 @[reassoc (attr := simp)]
 theorem mapToImage_comp_ι (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) :
     S.mapToImage φ ≫ (S.image φ).ι = S.ι ≫ φ := by
@@ -285,8 +294,8 @@ private def isColimitOfUnderlying {J : Type*} [Category* J]
     change U.map (c.ι.app j) ≫ U.map m = U.map (s.ι.app j)
     rw [← U.map_comp, hm j]
 
-/-- The finite subrepresentation property (X l.4347) places any vector in one degree
-of a rational cochain complex in a finite subcomplex. -/
+/-- Given a vector in one degree of a rational cochain complex, the finite subrepresentation
+property places it in a finite subcomplex (X l.4347, 4352). -/
 theorem exists_mem (n : ℤ) (x : K.X n) : ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n := by
   classical
   let degrees : Finset ℤ := {n}
