@@ -97,8 +97,9 @@ theorem outsideMarkGeometricGroup_apply_peripheral (i : Fin 2) :
   outsidePeripheralGroup_apply_peripheral outsideMark outsideMark_re_lt_one outsideMark_im_pos i
 
 
-/-- At the original mark, an upper access exists to any point of the same exterior slice with
-nonnegative imaginary coordinate in the normalized plane (X, lines 947–955 and 1034–1039). -/
+/-- Given a point `y` of the zero-height exterior slice with nonnegative imaginary coordinate
+in the normalized plane, there exists a path from `outsideMark` to `y` with nonnegative
+normalized imaginary coordinate (X, lines 947–955 and 1034–1039). -/
 theorem exists_outsideMarkAccess_im_nonneg
     {y : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (hy0 : y.val.val.2 = 0)
     (hy : 0 ≤ (outsidePlaneCoordinate y).im) :
@@ -106,8 +107,12 @@ theorem exists_outsideMarkAccess_im_nonneg
   exists_outsidePath_im_nonneg (show outsideMark.val.val.2 = y.val.val.2 from hy0.symm)
     outsideMark_im_pos.le hy
 
-/-- At the original mark, a local right-factor loop of positive winding one represents the
-selected peripheral generator with any upper access (X, lines 947–955 and 1034–1039). -/
+/-- Given an access path `p` from `outsideMark` to `y` with nonnegative normalized imaginary
+coordinate, a loop `m` at `y` in the right half `re > 0` staying within distance `1` of
+`rightPuncture i` in right-factor coordinates, and a loop `q` in `ℂ \ {rightPuncture i}` with
+the same right-factor coordinates and winding number `1` about `rightPuncture i`,
+`outsideMarkGeometricGroup` maps `[p * m * p⁻¹]` to `FreeGroup.of i.succ`
+(X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkGeometricGroup_apply_of_winding
     {y : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (i : Fin 2)
     (p : Path outsideMark y) (m : Path y y)

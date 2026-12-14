@@ -822,9 +822,13 @@ theorem exists_outsidePath_im_nonneg
   exact hb t
 
 
-/-- The local positive winding-one test for the right-factor generators. The physical access
-path and the chosen basing may be compared in the closed upper half-plane of the normalized
-exterior, where the punctures lie on the real axis (X, lines 947–955 and 1034–1039). -/
+/-- Given a basepoint `x` with `(outsidePlaneCoordinate x).re < 1` and
+`0 < (outsidePlaneCoordinate x).im`, an access path `p` from `x` to `y` with nonnegative
+normalized imaginary coordinate, a loop `m` at `y` in the right half `re > 0` staying within
+distance `1` of `rightPuncture i` in right-factor coordinates, and a loop `q` in
+`ℂ \ {rightPuncture i}` with the same right-factor coordinates and winding number `1` about
+`rightPuncture i`, `outsidePeripheralGroup x hx hi` maps `[p * m * p⁻¹]` to `FreeGroup.of i.succ`
+(X, lines 947–955 and 1034–1039). -/
 theorem outsidePeripheralGroup_apply_of_winding
     {x y : Side ((closedBall (-1 : ℂ) 1)ᶜ)} (hx : (outsidePlaneCoordinate x).re < 1)
     (hi : 0 < (outsidePlaneCoordinate x).im) (i : Fin 2)
@@ -934,8 +938,10 @@ private theorem basedSplitGroup_apply_circle {x : Side ((closedBall (-1 : ℂ) 1
   exact splitGroupFree_map_left l r _ hl
 
 
-/-- The left-factor circle and the right peripheral loops use one free-group isomorphism
-(X, lines 947–955 and 1034–1039). -/
+/-- Given a basepoint `x` with `(outsidePlaneCoordinate x).re < 1` and
+`0 < (outsidePlaneCoordinate x).im`, and a loop `p` at `x` whose normalized coordinate traces
+a positive circle of radius `0 < R < 1` about `0`, `outsidePeripheralGroup x hx hi` maps `[p]`
+to `FreeGroup.of 0` (X, lines 947–955 and 1034–1039). -/
 theorem outsidePeripheralGroup_apply_circle {x : Side ((closedBall (-1 : ℂ) 1)ᶜ)}
     (hx : (outsidePlaneCoordinate x).re < 1) (hi : 0 < (outsidePlaneCoordinate x).im)
     (p : Path x x) {R φ : ℝ} (hR : 0 < R) (hR₁ : R < 1)

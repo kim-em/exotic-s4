@@ -386,9 +386,10 @@ private theorem eval_ball {h : Height} {i : Fin 4} (hi : 2 ≤ i.val) (B : Stran
   rw [← he]
   exact hcmp
 
-/-- The same positive puncture gives homotopic based meridians at any two heights and
-any two ball radii. Arbitrary upper accesses are allowed, and the homotopy stays in the
-strict exterior of the crossing disk (X, lines 947–955 and 1034–1039). -/
+/-- Given two meridian balls `B`, `D` about the same exterior puncture `i` (`2 ≤ i.val`) at
+heights `h`, `k` and two access paths `a`, `d` in the closed upper half of the strict punctured
+zero-plane exterior (`0 ≤ im`), the resulting based meridian loops are homotopic in that strict
+exterior (X, lines 947–955 and 1034–1039). -/
 theorem outsideMeridianZeroLoop_homotopic {h k : Height} {i : Fin 4} (hi : 2 ≤ i.val)
     (B : StrandMeridianBall h i) (D : StrandMeridianBall k i)
     (a : Path outsideZeroMark (outsideBandMeridian hi B 1))
@@ -487,10 +488,11 @@ def outsidePhysicalMeridianZeroLoop {h : Height} {i : Fin 4} (hi : 2 ≤ i.val)
     Path outsideZeroMark outsideZeroMark :=
   outsideMeridianZeroLoop hi B (outsidePhysicalAccessZero hi B a he)
 
-/-- If the exterior accesses have nonnegative imaginary coordinate, the transported physical
-meridian is independent of the height and the meridian radius through based loops in the strict
-exterior
-(X, lines 947–955 and 1034–1039). -/
+/-- Given two meridian balls `B`, `D` about the same exterior puncture `i` (`2 ≤ i.val`) at
+heights `h`, `k` and two exterior access paths `a`, `d` (`1 < ‖· + 1‖`) with nonnegative
+imaginary coordinate from `outsideTransportedMark` to `B.meridian 1` and `D.meridian 1`, the
+transported physical meridian loops at height zero are homotopic through based loops in the
+strict exterior (X, lines 947–955 and 1034–1039). -/
 theorem outsidePhysicalMeridianZeroLoop_homotopic {h k : Height} {i : Fin 4} (hi : 2 ≤ i.val)
     (B : StrandMeridianBall h i) (D : StrandMeridianBall k i)
     (a : Path (outsideTransportedMark h) (B.meridian 1))
