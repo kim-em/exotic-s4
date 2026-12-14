@@ -39,19 +39,22 @@ private theorem lowerCapDisplacementBound_le (inner : Bool) :
 private def capOrdinate (inner : Bool) (x : ℝ) : ℝ :=
   if inner then √(1 - x ^ 2) else -√(1 - x ^ 2)
 
-private def capHeight (inner : Bool) (ε x : ℝ) : ℝ :=
+/-- The physical height of a shifted lower cap at real abscissa `x`
+(X, lines 947–955). -/
+def lowerCapParallelHeight (inner : Bool) (ε x : ℝ) : ℝ :=
   2 * (x ^ 2 + ε ^ 2) - 1 + capOrdinate inner x / 2
 
-private theorem capHeight_continuous (inner : Bool) (ε : ℝ) : Continuous (capHeight inner ε) := by
+private theorem lowerCapParallelHeight_continuous (inner : Bool) (ε : ℝ) :
+    Continuous (lowerCapParallelHeight inner ε) := by
   cases inner
   · change Continuous (fun x : ℝ ↦ 2 * (x ^ 2 + ε ^ 2) - 1 + -√(1 - x ^ 2) / 2)
     fun_prop
   · change Continuous (fun x : ℝ ↦ 2 * (x ^ 2 + ε ^ 2) - 1 + √(1 - x ^ 2) / 2)
     fun_prop
 
-private theorem capHeight_half_neg {inner : Bool} {ε : ℝ}
+private theorem lowerCapParallelHeight_half_neg {inner : Bool} {ε : ℝ}
     (hε : 0 < ε) (hε' : ε ≤ lowerCapDisplacementBound inner) :
-    capHeight inner ε (1 / 2) < 0 := by
+    lowerCapParallelHeight inner ε (1 / 2) < 0 := by
   have hq := (sq_le_sq₀ hε.le (show 0 ≤ lowerCapDisplacementBound inner by cases inner <;>
     norm_num [lowerCapDisplacementBound])).mpr hε'
   have hs : √(1 - (1 / 2 : ℝ) ^ 2) < 7 / 8 := by
@@ -66,8 +69,8 @@ private theorem capHeight_half_neg {inner : Bool} {ε : ℝ}
     change 2 * ((1 / 2 : ℝ) ^ 2 + ε ^ 2) - 1 + √(1 - (1 / 2 : ℝ) ^ 2) / 2 < 0
     linarith only [hq, hs]
 
-private theorem capHeight_bound_pos (inner : Bool) (ε : ℝ) :
-    0 < capHeight inner ε (lowerCapRadiusBound inner) := by
+private theorem lowerCapParallelHeight_bound_pos (inner : Bool) (ε : ℝ) :
+    0 < lowerCapParallelHeight inner ε (lowerCapRadiusBound inner) := by
   cases inner
   · change 0 < 2 * ((1 : ℝ) ^ 2 + ε ^ 2) - 1 + -√(1 - (1 : ℝ) ^ 2) / 2
     norm_num
@@ -75,18 +78,21 @@ private theorem capHeight_bound_pos (inner : Bool) (ε : ℝ) :
   · change 0 < 2 * ((3 / 4 : ℝ) ^ 2 + ε ^ 2) - 1 + √(1 - (3 / 4 : ℝ) ^ 2) / 2
     linarith only [sq_nonneg ε, Real.sqrt_nonneg (1 - (3 / 4 : ℝ) ^ 2)]
 
-private theorem exists_capRadius {inner : Bool} {ε : ℝ}
+/-- Each shifted lower cap crosses height zero at two opposite abscissas
+(X, lines 947–955). -/
+theorem exists_lowerCapParallelHeight_zero {inner : Bool} {ε : ℝ}
     (hε : 0 < ε) (hε' : ε ≤ lowerCapDisplacementBound inner) :
-    ∃ a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner), capHeight inner ε a = 0 := by
+    ∃ a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner), lowerCapParallelHeight inner ε a = 0 := by
   have hb : (1 / 2 : ℝ) ≤ lowerCapRadiusBound inner := by
     cases inner <;> norm_num [lowerCapRadiusBound]
   have h₀ : (0 : ℝ) ∈
-      Icc (capHeight inner ε (1 / 2)) (capHeight inner ε (lowerCapRadiusBound inner)) :=
-    ⟨(capHeight_half_neg hε hε').le, (capHeight_bound_pos inner ε).le⟩
+      Icc (lowerCapParallelHeight inner ε (1 / 2))
+        (lowerCapParallelHeight inner ε (lowerCapRadiusBound inner)) :=
+    ⟨(lowerCapParallelHeight_half_neg hε hε').le, (lowerCapParallelHeight_bound_pos inner ε).le⟩
   obtain ⟨a, ha, hz⟩ := intermediate_value_Icc hb
-    (capHeight_continuous inner ε).continuousOn h₀
-  exact ⟨a, ⟨lt_of_le_of_ne ha.1 (fun e ↦ (capHeight_half_neg hε hε').ne (e ▸ hz)),
-    lt_of_le_of_ne ha.2 (fun e ↦ (capHeight_bound_pos inner ε).ne' (e ▸ hz))⟩, hz⟩
+    (lowerCapParallelHeight_continuous inner ε).continuousOn h₀
+  exact ⟨a, ⟨lt_of_le_of_ne ha.1 (fun e ↦ (lowerCapParallelHeight_half_neg hε hε').ne (e ▸ hz)),
+    lt_of_le_of_ne ha.2 (fun e ↦ (lowerCapParallelHeight_bound_pos inner ε).ne' (e ▸ hz))⟩, hz⟩
 
 private def capAbscissa (a : ℝ) (t : I) : ℝ := (2 * (t : ℝ) - 1) * a
 
@@ -146,7 +152,7 @@ private theorem lowerCapOrdinate_inner_ge {a : ℝ} (ha : a ∈ Ioo (1 / 2 : ℝ
 private theorem lowerCapParallel_chart {inner : Bool} (ε a : ℝ)
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (t : I) :
     survivingParallelChart (ε, lowerCapParameter inner a ha t) =
-      (⟨capAbscissa a t, ε⟩, capHeight inner ε (capAbscissa a t)) := by
+      (⟨capAbscissa a t, ε⟩, lowerCapParallelHeight inner ε (capAbscissa a t)) := by
   apply Prod.ext
   · change (((capAbscissa a t : ℝ) : ℂ) + (ε : ℂ) * Complex.I) *
       (turn (capOrdinate inner (capAbscissa a t)) : ℂ) = _
@@ -160,17 +166,17 @@ private theorem lowerCapParallel_chart {inner : Bool} (ε a : ℝ)
     apply Complex.ext <;> simp
   · change 2 * normSq (((capAbscissa a t : ℝ) : ℂ) + (ε : ℂ) * Complex.I) - 1 +
       capOrdinate inner (capAbscissa a t) / 2 = _
-    simp [normSq_apply, capHeight, Complex.mul_re, Complex.mul_im, sq]
+    simp [normSq_apply, lowerCapParallelHeight, Complex.mul_re, Complex.mul_im, sq]
 
-private theorem capHeight_sub_bound {inner : Bool} {ε a : ℝ}
+private theorem lowerCapParallelHeight_sub_bound {inner : Bool} {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (t : I) :
-    capHeight inner ε (capAbscissa a t) ≤ capHeight inner ε a -
+    lowerCapParallelHeight inner ε (capAbscissa a t) ≤ lowerCapParallelHeight inner ε a -
       (a ^ 2 - capAbscissa a t ^ 2) := by
   have ha' : a ∈ Ioo (1 / 2 : ℝ) 1 := ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩
   have hx := capAbscissa_sq a ha' t
   have hroot := Real.sqrt_le_sqrt (show 1 - a ^ 2 ≤ 1 - capAbscissa a t ^ 2 by linarith)
   rcases inner with _ | _
-  · simp only [capHeight, capOrdinate, Bool.false_eq_true, ite_false]
+  · simp only [lowerCapParallelHeight, capOrdinate, Bool.false_eq_true, ite_false]
     linarith
   · have ha2 : a ^ 2 ≤ (3 / 4 : ℝ) ^ 2 :=
       (sq_le_sq₀ (by linarith [ha.1]) (by norm_num)).mpr ha.2.le
@@ -189,16 +195,17 @@ private theorem capHeight_sub_bound {inner : Bool} {ε a : ℝ}
 
 private theorem lowerCapHeight_le {inner : Bool} {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
-    (hz : capHeight inner ε a = 0) (t : I) : capHeight inner ε (capAbscissa a t) ≤ 0 := by
+    (hz : lowerCapParallelHeight inner ε a = 0) (t : I) :
+    lowerCapParallelHeight inner ε (capAbscissa a t) ≤ 0 := by
   have hx := capAbscissa_sq a ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩ t
-  linarith only [capHeight_sub_bound (ε := ε) ha t, hz, hx]
+  linarith only [lowerCapParallelHeight_sub_bound (ε := ε) ha t, hz, hx]
 
 private theorem lowerCapHeight_neg {inner : Bool} {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
-    (hz : capHeight inner ε a = 0) (t : I) (h0 : t ≠ 0) (h1 : t ≠ 1) :
-    capHeight inner ε (capAbscissa a t) < 0 := by
+    (hz : lowerCapParallelHeight inner ε a = 0) (t : I) (h0 : t ≠ 0) (h1 : t ≠ 1) :
+    lowerCapParallelHeight inner ε (capAbscissa a t) < 0 := by
   have hx := capAbscissa_sq_lt a ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩ t h0 h1
-  linarith only [capHeight_sub_bound (ε := ε) ha t, hz, hx]
+  linarith only [lowerCapParallelHeight_sub_bound (ε := ε) ha t, hz, hx]
 
 private def lowerPositiveRegion : Set (ℂ × ℝ) :=
   {q | 0 < q.1.im ∧ q.2 ≤ 0 ∧ (q.2 = 0 → ‖q.1 + 1‖ ≠ 1)}
@@ -230,7 +237,7 @@ private theorem outsideEnd_radius {a ε : ℝ} (ha : a ∈ Ioo (1 / 2 : ℝ) 1) 
 private theorem lowerCapParallel_in_region {inner : Bool} {ε a : ℝ} (hε : 0 < ε)
     (hε' : ε ≤ lowerCapDisplacementBound inner)
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
-    (hz : capHeight inner ε a = 0) (t : I) :
+    (hz : lowerCapParallelHeight inner ε a = 0) (t : I) :
     survivingParallelChart (ε, lowerCapParameter inner a ha t) ∈ lowerPositiveRegion := by
   have ha' : a ∈ Ioo (1 / 2 : ℝ) 1 := ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩
   have hε'' := hε'.trans (lowerCapDisplacementBound_le inner)
@@ -248,7 +255,8 @@ private theorem lowerCapParallel_in_region {inner : Bool} {ε a : ℝ} (hε : 0 
 
 private def capTrack (inner : Bool) (ε a : ℝ) (hε : 0 < ε)
     (hε' : ε ≤ lowerCapDisplacementBound inner)
-    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (hz : capHeight inner ε a = 0) :
+    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
+    (hz : lowerCapParallelHeight inner ε a = 0) :
     C(I, ChartLinkComplement) :=
   ⟨fun t ↦ ⟨survivingParallelChart (ε, lowerCapParameter inner a ha t),
     lowerPositiveRegion_subset (lowerCapParallel_in_region hε hε' ha hz t)⟩,
@@ -257,16 +265,20 @@ private def capTrack (inner : Bool) (ε a : ℝ) (hε : 0 < ε)
 
 private theorem capTrack_zero (inner : Bool) (ε a : ℝ) (hε : 0 < ε)
     (hε' : ε ≤ lowerCapDisplacementBound inner)
-    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (hz : capHeight inner ε a = 0) :
+    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
+    (hz : lowerCapParallelHeight inner ε a = 0) :
     (capTrack inner ε a hε hε' ha hz 0).val = (⟨-a, ε⟩, 0) := by
   change survivingParallelChart (ε, lowerCapParameter inner a ha 0) = _
   rw [lowerCapParallel_chart]
   have hx : capAbscissa a 0 = -a := by simp [capAbscissa]
-  rw [hx, show capHeight inner ε (-a) = capHeight inner ε a by simp [capHeight, capOrdinate], hz]
+  have he : lowerCapParallelHeight inner ε (-a) = lowerCapParallelHeight inner ε a := by
+    simp [lowerCapParallelHeight, capOrdinate]
+  rw [hx, he, hz]
 
 private theorem capTrack_one (inner : Bool) (ε a : ℝ) (hε : 0 < ε)
     (hε' : ε ≤ lowerCapDisplacementBound inner)
-    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (hz : capHeight inner ε a = 0) :
+    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
+    (hz : lowerCapParallelHeight inner ε a = 0) :
     (capTrack inner ε a hε hε' ha hz 1).val = (⟨a, ε⟩, 0) := by
   change survivingParallelChart (ε, lowerCapParameter inner a ha 1) = _
   rw [lowerCapParallel_chart]
@@ -404,7 +416,8 @@ private theorem lowerPositive_paths_homotopic {x y : ChartLinkComplement} (P Q :
 
 private theorem lowerParallelCap_plot {inner : Bool} {ε a : ℝ} (hε : 0 < ε)
     (hε' : ε ≤ lowerCapDisplacementBound inner)
-    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (hz : capHeight inner ε a = 0) :
+    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
+    (hz : lowerCapParallelHeight inner ε a = 0) :
     let C := capTrack inner ε a hε hε' ha hz
     ∃ (p : Path (crossingMark true) (C 0)) (q : Path (C 1) (crossingMark false)),
       (∀ t, (p t).val.2 = 0 ∧ 0 < (p t).val.1.im ∧ ‖(p t).val.1 + 1‖ < 1) ∧
@@ -482,7 +495,7 @@ theorem exists_lowerParallelCap_transport (inner : Bool) (ε : ℝ) (hε : 0 < �
         (pathClass ((C.trans (crossingUpperArc.symm.map chartIntoSphereComplement.continuous)).cast
           crossingInsideMark_sphere.symm crossingInsideMark_sphere.symm)) =
         capCrossingMeridian⁻¹ := by
-  obtain ⟨a, ha, hz⟩ := exists_capRadius hε hε'
+  obtain ⟨a, ha, hz⟩ := exists_lowerCapParallelHeight_zero hε hε'
   obtain ⟨p, q, hp, hq, h⟩ := lowerParallelCap_plot hε hε' ha hz
   let C := capTrack inner ε a hε hε' ha hz
   have hx : chartIntoSphereComplement (C 0) =
