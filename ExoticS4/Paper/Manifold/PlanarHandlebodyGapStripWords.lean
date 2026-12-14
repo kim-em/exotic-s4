@@ -108,4 +108,22 @@ theorem adjacentGapStripPath_based_class {g : ℕ} (i : Fin g) (a b : I)
     using cutStripPath_based_class i (left ▷ α⦃gapToStrip i a⦄)
       (right ▷ α⦃stripToGap i b⦄.symm)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The strip crossing and its real end segments stay in the closed upper
+half of the solid (X 1493–1496). -/
+theorem adjacentGapStripPath_runsIn_upper {g : ℕ} (i : Fin g) (a b : I) :
+    RunsIn {x : Solid g | 0 ≤ x.val.1.im} α⦃adjacentGapStripPath i a b⦄ := by
+  rw [adjacentGapStripPath, Path.Homotopic.Quotient.mk_trans,
+    Path.Homotopic.Quotient.mk_trans]
+  refine (RunsIn.mk (fun r => ?_)).comp
+    ((RunsIn.mk (fun r => ?_)).comp (RunsIn.mk (fun r => ?_)))
+  · change 0 ≤ ((realGapCentralSegment _ _).val.val.1).im
+    rw [realGapCentralSegment_val, Complex.ofReal_im]
+  · change 0 ≤ (closedCutHandle i ((0, ⟨1 / 2, by norm_num⟩), r)).val.1.im
+    rw [closedCutHandle_upperWall]
+    simp [wallCoreCircle, closedWall, wallPoint, wallCenter, wallRadius, holeCenter,
+      upperWallAngle, Circle.coe_upperSemicircle]
+  · change 0 ≤ ((realGapCentralSegment _ _).val.val.1).im
+    rw [realGapCentralSegment_val, Complex.ofReal_im]
+
 end ExoticS4.KnotBar.PlanarHandlebody
