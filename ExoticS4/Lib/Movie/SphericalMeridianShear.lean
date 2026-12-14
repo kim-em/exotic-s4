@@ -163,17 +163,26 @@ private theorem lipschitz_shearDisplacement :
 
 /-- A positive coefficient for the supported shear of the meridional cylinder
 (MWW (3.1), l.916–918). -/
-def shearAmplitude : ℝ := 1 / (2 * ((A.shearLipschitz : ℝ) + 1))
+def shearAmplitude : ℝ := min 1 A.radius / (2 * ((A.shearLipschitz : ℝ) + 1))
 
 theorem shearAmplitude_pos : 0 < A.shearAmplitude := by
   unfold shearAmplitude
-  positivity
+  exact div_pos (lt_min one_pos A.radius_pos) (by positivity)
+
+/-- The shear is small relative to the radius of the transverse disk
+(MWW (3.1), l.433–437). -/
+theorem shearAmplitude_le : A.shearAmplitude ≤ A.radius / 2 := by
+  unfold shearAmplitude
+  exact (div_le_div_of_nonneg_left (lt_min one_pos A.radius_pos).le (by norm_num)
+    (by linarith [A.shearLipschitz.coe_nonneg])).trans
+    (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
 
 private theorem shearLipschitz_small : ‖A.shearAmplitude‖₊ * A.shearLipschitz < 1 := by
   rw [← NNReal.coe_lt_coe, NNReal.coe_mul, NNReal.coe_one, coe_nnNorm,
     Real.norm_eq_abs, abs_of_pos A.shearAmplitude_pos, shearAmplitude, div_mul_eq_mul_div,
     div_lt_iff₀ (by positivity)]
-  linarith [A.shearLipschitz.coe_nonneg]
+  nlinarith [A.shearLipschitz.coe_nonneg,
+    mul_nonneg (sub_nonneg.mpr (min_le_left (1 : ℝ) A.radius)) A.shearLipschitz.coe_nonneg]
 
 /-- The shear extends to a jointly smooth diffeomorphism of the entire slab.
 The first coordinate remains the original movie height (MWW (3.1)). -/
