@@ -5,9 +5,11 @@ For the rational comodule comparison in X 4345–4353 (PI-072),
 inclusion `FGComoduleCat.incl`. `finiteComoduleBoundedDerivedInclusionFullyFaithful` gives
 full faithfulness.
 
-On degree-zero stalks, the map to a nonnegatively shifted stalk is identified with the
-map on Ext induced by the inclusion. For negative shifts the standard t-structure gives
-vanishing in both categories. The truncation triangle at the upper cohomological bound
+Given two finite-dimensional comodules, the map from a degree-zero stalk to a
+nonnegatively shifted stalk is identified with the map on Ext induced by the inclusion.
+The Ext comparison uses finite subextensions as in X 4347–4349. For negative shifts the
+standard t-structure gives vanishing in both categories. The truncation triangle at the
+upper cohomological bound
 reduces a bounded object to a complex with a smaller bound and a shift of a stalk.
 Tau Ceti's criterion applies this induction in both variables, using the long exact
 sequences of morphism groups.

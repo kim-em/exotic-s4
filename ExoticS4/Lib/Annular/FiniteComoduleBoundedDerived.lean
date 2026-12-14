@@ -41,7 +41,8 @@ private theorem single_hom_shift_eq_zero {A : Type*} [Category A] [Abelian A]
   exact t.zero f 0 (-n) (by omega)
 
 /-- The derived inclusion is bijective on morphisms from a degree-zero stalk to any
-integer shift of a degree-zero stalk (X l.4345–4353). -/
+integer shift of a degree-zero stalk. In nonnegative degrees this uses the Ext comparison
+by finite subextensions (X l.4347–4349). -/
 theorem finiteComodule_mapDerivedCategory_bijective_stalks
     (X Y : FGComoduleCat.{u, v, w} k C) (n : ℤ) :
     Function.Bijective (FGComoduleCat.incl.mapDerivedCategory.map :
