@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteActualCorrectedOuterLevelContainment
+import ExoticS4.Paper.Manifold.SatelliteActualOuterRimCoreCover
 import ExoticS4.Paper.Manifold.SatelliteActualRescaledStandardData
 
 /-! # Actual corrected outer levels from pointwise fixation of the zero-depth rims -/

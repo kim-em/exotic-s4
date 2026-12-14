@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.SatelliteActualOuterRimCoreCover
+import ExoticS4.Paper.Manifold.SatelliteActualFourRimSelfBandGlobalResidual
 
 /-! # The failure locus in the open exterior band of the corrected comparison -/
 

@@ -94,7 +94,7 @@ final rounding time and a positive exterior collar half-width `L`, one angular m
 and one pair of closed cores work at both ends. The image of the open exterior band
 of half-width `L` contains the rounded exterior cuff and every zero-depth outer rim
 point outside both cores (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_regularRimAngularPatch_zeroDepthOutsideCores_subset
+theorem exists_regularRimAngularIntervals_zeroDepthOutsideCores_subset
     {p : ℕ} {hp : Odd p} {n : ℤ} (T : MarkedSurface ≃ₜ Boundary p hp)
     (hT : ∀ w, physicalBar p hp (T (markedCuff 2 w)).val =
       (threeCuffs p hp n 1 2 (modelCuffPhase p hp n 2 w)).val)
