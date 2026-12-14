@@ -61,6 +61,9 @@ structure ActualRoundedRimRectangle (p : ℕ) (hp : Odd p) (M J : Comparison p h
     fullOuterSeamMap p hp e (native q)
   /-- The intrinsic outer seam parameter has the same signed depth as the rectangle parameter. -/
   native_depth : ∀ q, (native q).val.2 = q.val.2
+  /-- The original and corrected parametrizations agree at signed depth zero
+  (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+  zero_trace : ∀ q, q.val.2 = 0 → old q = new q
   /-- The four edges parametrize the frontier of the original open marked rectangle. -/
   frontier_eq : frontier (markedRimPatch (if b then 1 else 0) old) =
     (pantsInclusion (if b then 1 else 0) ∘ old) '' (RimRectangleInterior left right (-depth) depth)ᶜ
