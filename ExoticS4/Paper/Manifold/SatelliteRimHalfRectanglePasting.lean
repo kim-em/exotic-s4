@@ -3,11 +3,10 @@ import ExoticS4.Paper.Manifold.SatelliteNontriangularRimRectangleReplacement
 /-!
 # Pasting two signed rim rectangle embeddings
 
-Two embeddings of the closed half-rectangles fix the common edge at depth
-zero and send points of nonzero depth to the corresponding open half-plane.
-Relative openness in the closed half-planes gives an open interior image
-for the pasted embedding. This applies to rectangle parametrizations in
-the boundary marking of X, §2.2, lines 652–656 and §2.4, lines 864–883.
+Given two embeddings of the closed half-rectangles fixing the common edge at depth zero and
+preserving strict depth signs, paste them along that edge. Relative openness in the closed
+half-planes gives an open interior image for the pasted embedding. This applies to rectangle
+parametrizations in the boundary marking of X, §2.2, lines 652–656 and §2.4, lines 864–883.
 -/
 
 open Function Set Topology
@@ -16,13 +15,13 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.SignedDepth
 
-private abbrev BankPlane := ℝ × ℝ
+private abbrev Plane := ℝ × ℝ
 
 /-- The nonpositive target half-plane in the angular and signed-depth coordinates. -/
-abbrev NonpositiveRimPlane : Set BankPlane := {z | z.2 ≤ 0}
+abbrev NonpositiveRimPlane : Set Plane := {z | z.2 ≤ 0}
 
 /-- The nonnegative target half-plane in the angular and signed-depth coordinates. -/
-abbrev NonnegativeRimPlane : Set BankPlane := {z | 0 ≤ z.2}
+abbrev NonnegativeRimPlane : Set Plane := {z | 0 ≤ z.2}
 
 /-- The lower half with only the outer angular and depth edges removed. -/
 def lowerRimRelativeInterior (a b l : ℝ) : Set (ClosedRimRectangle a b l 0) :=
@@ -32,15 +31,15 @@ def lowerRimRelativeInterior (a b l : ℝ) : Set (ClosedRimRectangle a b l 0) :=
 def upperRimRelativeInterior (a b u : ℝ) : Set (ClosedRimRectangle a b 0 u) :=
   {z | z.val.1 ∈ Ioo a b ∧ z.val.2 < u}
 
-/-- Lower and upper half-rectangle embeddings that fix the common edge,
-preserve the sign of depth, and have relatively open images after removing
-the outer edges. These conditions suffice for pasting rectangle parametrizations
-in the boundary marking of X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
-structure RimRectangleBanks (a b l u : ℝ) where
+/-- Given lower and upper half-rectangle embeddings, store the conditions that they fix the
+common edge, preserve the sign of depth, and have relatively open images after removing the
+outer edges. These conditions suffice for pasting rectangle parametrizations in the boundary
+marking of X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
+structure RimHalfRectangleEmbeddings (a b l u : ℝ) where
   /-- The lower half-rectangle parametrization. -/
-  lower : ClosedRimRectangle a b l 0 → BankPlane
+  lower : ClosedRimRectangle a b l 0 → Plane
   /-- The upper half-rectangle parametrization. -/
-  upper : ClosedRimRectangle a b 0 u → BankPlane
+  upper : ClosedRimRectangle a b 0 u → Plane
   lower_embedding : IsEmbedding lower
   upper_embedding : IsEmbedding upper
   lower_negative : ∀ z, z.val.2 < 0 → (lower z).2 < 0
@@ -48,13 +47,13 @@ structure RimRectangleBanks (a b l u : ℝ) where
   lower_zero : ∀ z, z.val.2 = 0 → lower z = z.val
   upper_zero : ∀ z, z.val.2 = 0 → upper z = z.val
   lower_open : IsOpen
-    ((Subtype.val : NonpositiveRimPlane → BankPlane) ⁻¹' (lower '' lowerRimRelativeInterior a b l))
+    ((Subtype.val : NonpositiveRimPlane → Plane) ⁻¹' (lower '' lowerRimRelativeInterior a b l))
   upper_open : IsOpen
-    ((Subtype.val : NonnegativeRimPlane → BankPlane) ⁻¹' (upper '' upperRimRelativeInterior a b u))
+    ((Subtype.val : NonnegativeRimPlane → Plane) ⁻¹' (upper '' upperRimRelativeInterior a b u))
 
-namespace RimRectangleBanks
+namespace RimHalfRectangleEmbeddings
 
-variable {a b l u : ℝ} (B : RimRectangleBanks a b l u)
+variable {a b l u : ℝ} (B : RimHalfRectangleEmbeddings a b l u)
 
 private def restrictLower (q : ClosedRimRectangle a b l u) (h : q.val.2 ≤ 0) :
     ClosedRimRectangle a b l 0 :=
@@ -64,18 +63,20 @@ private def restrictUpper (q : ClosedRimRectangle a b l u) (h : 0 ≤ q.val.2) :
     ClosedRimRectangle a b 0 u :=
   ⟨q.val, q.property.1, h, q.property.2.2⟩
 
-/-- Paste the two half-rectangle parametrizations along their common edge at
-depth zero, where both are the identity. -/
-def paste (q : ClosedRimRectangle a b l u) : BankPlane :=
+/-- Paste the two half-rectangle parametrizations along their common edge at depth zero,
+where both are the identity. -/
+def paste (q : ClosedRimRectangle a b l u) : Plane :=
   if h : q.val.2 ≤ 0 then B.lower (restrictLower q h)
   else B.upper (restrictUpper q (le_of_not_ge h))
 
-/-- The paste agrees with the lower branch on the closed lower half. -/
+/-- Given the half-rectangle embeddings and a point of nonpositive depth, the pasted map
+agrees with the lower parametrization. -/
 theorem paste_lower (q : ClosedRimRectangle a b l u) (h : q.val.2 ≤ 0) :
     B.paste q = B.lower (restrictLower q h) :=
   dite_eq_left h
 
-/-- The paste agrees with the upper branch on the closed upper half. -/
+/-- Given the half-rectangle embeddings and a point of nonnegative depth, the pasted map
+agrees with the upper parametrization. -/
 theorem paste_upper (q : ClosedRimRectangle a b l u) (h : 0 ≤ q.val.2) :
     B.paste q = B.upper (restrictUpper q h) := by
   rcases h.eq_or_lt with he | hp
@@ -83,7 +84,8 @@ theorem paste_upper (q : ClosedRimRectangle a b l u) (h : 0 ≤ q.val.2) :
     rfl
   · exact dite_eq_right hp.not_ge
 
-/-- The pasted map fixes the edge at depth zero. -/
+/-- Given the half-rectangle embeddings and a point of zero depth, the pasted map fixes that
+point. -/
 theorem paste_zero (q : ClosedRimRectangle a b l u) (h : q.val.2 = 0) :
     B.paste q = q.val := by
   rw [B.paste_lower q h.le, B.lower_zero _ h]
@@ -149,17 +151,18 @@ private theorem paste_injective : Injective B.paste := by
     have h' := congrArg (fun z : ClosedRimRectangle a b 0 u ↦ z.val) h
     exact Subtype.ext h'
 
-/-- The pasted map is a closed embedding of the entire rectangle, as needed for
-the boundary marking of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
+/-- Given signed half-rectangle embeddings fixing the common zero-depth edge, the pasted map
+is a closed embedding of the entire rectangle, as needed for the boundary marking of Paper
+X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
 theorem paste_closedEmbedding : IsClosedEmbedding B.paste := by
   let : CompactSpace (ClosedRimRectangle a b l u) :=
     isCompact_iff_compactSpace.mp (isCompact_Icc.prod isCompact_Icc)
   exact B.paste_continuous.isClosedEmbedding B.paste_injective
 
 private theorem lower_preimage_pasteInterior (hu : 0 < u) :
-    (Subtype.val : NonpositiveRimPlane → BankPlane) ⁻¹'
+    (Subtype.val : NonpositiveRimPlane → Plane) ⁻¹'
         (B.paste '' RimRectangleInterior a b l u) =
-      (Subtype.val : NonpositiveRimPlane → BankPlane) ⁻¹'
+      (Subtype.val : NonpositiveRimPlane → Plane) ⁻¹'
         (B.lower '' lowerRimRelativeInterior a b l) := by
   ext y
   constructor
@@ -173,9 +176,9 @@ private theorem lower_preimage_pasteInterior (hu : 0 < u) :
     exact ⟨x, ⟨hq.1, hq.2, hp.trans_lt hu⟩, (B.paste_lower x hp).trans he⟩
 
 private theorem upper_preimage_pasteInterior (hl : l < 0) :
-    (Subtype.val : NonnegativeRimPlane → BankPlane) ⁻¹'
+    (Subtype.val : NonnegativeRimPlane → Plane) ⁻¹'
         (B.paste '' RimRectangleInterior a b l u) =
-      (Subtype.val : NonnegativeRimPlane → BankPlane) ⁻¹'
+      (Subtype.val : NonnegativeRimPlane → Plane) ⁻¹'
         (B.upper '' upperRimRelativeInterior a b u) := by
   ext y
   constructor
@@ -188,9 +191,9 @@ private theorem upper_preimage_pasteInterior (hl : l < 0) :
     have hp : 0 ≤ x.val.2 := q.property.2.1
     exact ⟨x, ⟨hq.1, hl.trans_le hp, hq.2⟩, (B.paste_upper x hp).trans he⟩
 
-private theorem isOpen_of_halfPlane_preimages {V : Set BankPlane}
-    (hL : IsOpen ((Subtype.val : NonpositiveRimPlane → BankPlane) ⁻¹' V))
-    (hU : IsOpen ((Subtype.val : NonnegativeRimPlane → BankPlane) ⁻¹' V)) : IsOpen V := by
+private theorem isOpen_of_halfPlane_preimages {V : Set Plane}
+    (hL : IsOpen ((Subtype.val : NonpositiveRimPlane → Plane) ⁻¹' V))
+    (hU : IsOpen ((Subtype.val : NonnegativeRimPlane → Plane) ⁻¹' V)) : IsOpen V := by
   have hcL : IsClosed NonpositiveRimPlane := isClosed_le continuous_snd continuous_const
   have hcU : IsClosed NonnegativeRimPlane := isClosed_le continuous_const continuous_snd
   have hL' := hcL.isClosedMap_subtypeVal _ hL.isClosed_compl
@@ -208,9 +211,9 @@ private theorem isOpen_of_halfPlane_preimages {V : Set BankPlane}
   rw [hu]
   exact hL'.union hU'
 
-/-- The pasted map has open interior image by relative openness in the
-two closed half-planes. This is the openness condition for the relative
-extension used in the boundary marking of Paper X, §2.2, lines 652–656 and
+/-- Given signed half-rectangle embeddings with relatively open images and a depth interval
+straddling zero, the pasted map has open interior image. This is the openness condition for
+the relative extension used in the boundary marking of Paper X, §2.2, lines 652–656 and
 §2.4, lines 864–883. -/
 theorem paste_openInterior (hl : l < 0) (hu : 0 < u) :
     IsOpen (B.paste '' RimRectangleInterior a b l u) := by
@@ -220,22 +223,24 @@ theorem paste_openInterior (hl : l < 0) (hu : 0 < u) :
   · rw [B.upper_preimage_pasteInterior hl]
     exact B.upper_open
 
-end RimRectangleBanks
+end RimHalfRectangleEmbeddings
 
-/-- Two pasted rectangle parametrizations agreeing on the outer edges are
-related by an ambient homeomorphism fixing the complement of their common
-interior image. The midpoint of the common edge belongs to both interior
-images. This supplies a relative extension for the boundary marking of X,
-§2.2, lines 652–656 and §2.4, lines 864–883. -/
-theorem exists_ambient_twoBankRimRectangle_replacement {a b l u : ℝ}
-    (hab : a < b) (hl : l < 0) (hu : 0 < u) (old new : RimRectangleBanks a b l u)
+/-- Given two pairs of signed half-rectangle embeddings with relatively open images, a
+positive-length angular interval and a depth interval straddling zero, and agreement on the
+outer edges, their pasted parametrizations are related by an ambient homeomorphism fixing
+the complement of their common interior image and any prescribed set disjoint from that
+image. The midpoint of the common edge belongs to both interior images. This supplies a
+relative extension for the boundary marking of X, §2.2, lines 652–656 and §2.4, lines
+864–883. -/
+theorem exists_ambient_pastedRimRectangle_replacement {a b l u : ℝ}
+    (hab : a < b) (hl : l < 0) (hu : 0 < u) (old new : RimHalfRectangleEmbeddings a b l u)
     (hlower : ∀ q : ClosedRimRectangle a b l 0, q.val ∉ OpenRimRectangle a b l u →
       old.lower q = new.lower q)
     (hupper : ∀ q : ClosedRimRectangle a b 0 u, q.val ∉ OpenRimRectangle a b l u →
       old.upper q = new.upper q)
-    {fixed : Set BankPlane}
+    {fixed : Set Plane}
     (hfixed : Disjoint fixed (old.paste '' RimRectangleInterior a b l u)) :
-    ∃ A : BankPlane ≃ₜ BankPlane, (A : BankPlane → BankPlane) ∘ old.paste = new.paste ∧
+    ∃ A : Plane ≃ₜ Plane, (A : Plane → Plane) ∘ old.paste = new.paste ∧
       EqOn A id fixed ∧ ∀ y ∉ old.paste '' RimRectangleInterior a b l u, A y = y := by
   have hboundary (q : ClosedRimRectangle a b l u) (hq : q.val ∉ OpenRimRectangle a b l u) :
       old.paste q = new.paste q := by

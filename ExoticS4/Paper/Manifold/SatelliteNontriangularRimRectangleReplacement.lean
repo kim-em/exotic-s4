@@ -3,12 +3,10 @@ import ExoticS4.Paper.Manifold.SatelliteRimRectangleAmbientCorrection
 /-!
 # Common image of two relative rim rectangle embeddings
 
-Two embeddings of the same compact rectangle with open interior images
-have the same image if their boundary parametrizations agree and the
-interior images meet. This gives an ambient homeomorphism for changing
-rectangle parametrizations in the boundary marking of X, §2.2, lines
-652–656 and §2.4, lines 864–883.
--/
+Given two embeddings of the same compact rectangle into a Hausdorff space with open interior
+images, matching boundary values and intersecting interior images, the two images agree.
+This gives an ambient homeomorphism for changing rectangle parametrizations in the boundary
+marking of X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
 
 open Function Set Topology
 
@@ -54,10 +52,10 @@ private theorem interiorImage_subset_of_relative_boundary {R M : Type*}
   exact (hS.image f hf.continuous.continuousOn).subset_left_of_subset_union
     hgo hc.isOpen_compl hdisj hsub hmeet
 
-/-- Two embeddings of the same closed rim rectangle with matching boundary
-values and intersecting open interior images have equal interior images
-and equal ranges. This applies to rectangle parametrizations in the boundary
-marking of X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
+/-- Given two embeddings of the same closed rim rectangle into a Hausdorff space with
+matching boundary values and intersecting open interior images, their interior images and
+ranges agree. This applies to rectangle parametrizations in the boundary marking of X, §2.2,
+lines 652–656 and §2.4, lines 864–883. -/
 theorem rimRectangle_embeddings_common_image {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b l u : ℝ} (f g : ClosedRimRectangle a b l u → M) (hf : IsEmbedding f) (hg : IsEmbedding g)
     (hfo : IsOpen (f '' RimRectangleInterior a b l u))
@@ -79,10 +77,11 @@ theorem rimRectangle_embeddings_common_image {M : Type*} [TopologicalSpace M] [T
     rw [← image_union, union_compl_self, image_univ]
   rw [hunion f, hunion g, hi, (show EqOn f g Sᶜ from hboundary).image_eq]
 
-/-- An ambient homeomorphism takes one rectangle parametrization to the other
-and fixes the complement of the common interior image. This supplies a relative
-extension for the boundary marking of X, §2.2, lines 652–656 and §2.4,
-lines 864–883. -/
+/-- Given two rectangle embeddings into a Hausdorff space with matching boundary values and
+intersecting open interior images, an ambient homeomorphism takes one parametrization to the
+other and fixes the complement of the common interior image, including any prescribed set
+disjoint from that image. This supplies a relative extension for the boundary marking of X,
+§2.2, lines 652–656 and §2.4, lines 864–883. -/
 theorem exists_ambient_rimRectangle_replacement {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b l u : ℝ} (old new : ClosedRimRectangle a b l u → M)
     (ho : IsEmbedding old) (hn : IsEmbedding new)

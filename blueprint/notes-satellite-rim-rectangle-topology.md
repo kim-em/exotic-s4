@@ -1,7 +1,7 @@
 # Relative topology of satellite rim rectangles
 
-Claim `I.10.satellite-relative-rim-rectangle-topology-full-gate` supplies local
-topological results for the boundary marking in Paper X, §2.2, lines 652–656,
+These results establish conditional local extension and pasting theorems for
+the boundary marking in Paper X, §2.2, lines 652–656,
 and §2.4, lines 864–883.
 
 - `SatelliteRimRectangleAmbientCorrection.lean` extends a boundary-fixing
@@ -16,7 +16,7 @@ and §2.4, lines 864–883.
   range if they agree on the boundary and their open interior images intersect.
   An ambient homeomorphism carries the first parametrization to the second and
   fixes the complement of the common interior image.
-- `SatelliteTwoBankRimRectangleGlue.lean` pastes two half-rectangle embeddings
+- `SatelliteRimHalfRectanglePasting.lean` pastes two half-rectangle embeddings
   that fix the common zero-depth edge and preserve strict depth signs. Relative
   openness of the images with the outer edges removed gives an open interior
   image for the pasted embedding when the depth interval straddles zero. For

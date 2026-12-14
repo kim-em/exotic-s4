@@ -3,12 +3,11 @@ import ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 /-!
 # Supported vertical changes on a compact rectangle
 
-Interpolate two strictly increasing height maps that agree at their depth
-endpoints. The two maps have the same image, and their comparison gives a
-homeomorphism of the rectangle that extends by the identity. These results
-support the collar constructions in Paper X, §2.2, lines 652–656 and §2.4,
-lines 864–883.
--/
+Given two continuous height maps strictly increasing in depth and agreeing at their depth
+endpoints, interpolate with an angular cutoff valued in [0, 1]. The two maps have the same
+image, and their comparison gives a homeomorphism of the rectangle that extends by the
+identity. These results support the collar constructions in Paper X, §2.2, lines 652–656 and
+§2.4, lines 864–883. -/
 
 open Function Set Topology
 open scoped ContDiff
@@ -17,41 +16,41 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.SignedDepth
 
-/-- A closed rectangle in the angular and signed depth coordinates
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- A closed rectangle in the angular and signed depth coordinates (Paper X, §2.2, lines
+652–656 and §2.4, lines 864–883). -/
 abbrev ClosedRimRectangle (a b l u : ℝ) : Set (ℝ × ℝ) := Icc a b ×ˢ Icc l u
 
-/-- An open rectangle in the angular and signed depth coordinates
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- An open rectangle in the angular and signed depth coordinates (Paper X, §2.2, lines
+652–656 and §2.4, lines 864–883). -/
 abbrev OpenRimRectangle (a b l u : ℝ) : Set (ℝ × ℝ) := Ioo a b ×ˢ Ioo l u
 
-/-- Interpolate the two height functions with a cutoff depending only on the angle
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-def rimHeightBlend (χ : ℝ → ℝ) (old new : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
+/-- Interpolate the two height functions with a cutoff depending only on the angle (Paper X,
+§2.2, lines 652–656 and §2.4, lines 864–883). -/
+def rimHeightInterpolation (χ : ℝ → ℝ) (old new : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
   (1 - χ q.1) * old q + χ q.1 * new q
 
-/-- When the angular cutoff is zero, the interpolation equals the original height
+/-- Given a zero value of the angular cutoff, the interpolation equals the original height
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem rimHeightBlend_eq_old {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
-    (h : χ q.1 = 0) : rimHeightBlend χ old new q = old q := by
-  simp [rimHeightBlend, h]
+theorem rimHeightInterpolation_eq_old {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (h : χ q.1 = 0) : rimHeightInterpolation χ old new q = old q := by
+  simp [rimHeightInterpolation, h]
 
-/-- When the angular cutoff is one, the interpolation equals the new height
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem rimHeightBlend_eq_new {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
-    (h : χ q.1 = 1) : rimHeightBlend χ old new q = new q := by
-  simp [rimHeightBlend, h]
+/-- Given a value one of the angular cutoff, the interpolation equals the new height (Paper
+X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem rimHeightInterpolation_eq_new {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (h : χ q.1 = 1) : rimHeightInterpolation χ old new q = new q := by
+  simp [rimHeightInterpolation, h]
 
-private theorem rimHeightBlend_of_eq {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
-    (h : old q = new q) : rimHeightBlend χ old new q = old q := by
-  unfold rimHeightBlend
+private theorem rimHeightInterpolation_of_eq {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (h : old q = new q) : rimHeightInterpolation χ old new q = old q := by
+  unfold rimHeightInterpolation
   rw [← h]
   ring
 
-private theorem rimHeightBlend_strictMono {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {x l u : ℝ}
+private theorem rimHeightInterpolation_strictMono {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} {x l u : ℝ}
     (hχ : χ x ∈ Icc 0 1) (hOld : StrictMonoOn (fun t ↦ old (x, t)) (Icc l u))
     (hNew : StrictMonoOn (fun t ↦ new (x, t)) (Icc l u)) :
-    StrictMonoOn (fun t ↦ rimHeightBlend χ old new (x, t)) (Icc l u) := by
+    StrictMonoOn (fun t ↦ rimHeightInterpolation χ old new (x, t)) (Icc l u) := by
   intro t ht v hv htv
   have ho := hOld ht hv htv
   have hn := hNew ht hv htv
@@ -103,11 +102,12 @@ private def heightGraphHomeomorph {a b l u : ℝ} {f : ℝ × ℝ → ℝ}
       (continuousOn_iff_continuous_domRestrict.mp hf)
   exact (hc.isClosedEmbedding (heightGraph_inj hmono)).isEmbedding.toHomeomorph
 
-/-- Following the interpolated height map by the inverse of the original height map
-gives a homeomorphism of the rectangle. It preserves angle and fixes both depth edges
-and every slice on which the cutoff is zero
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_rimRectangle_blend_homeomorph {a b l u : ℝ} (hlu : l ≤ u)
+/-- Given continuous height functions strictly increasing in depth and agreeing at the depth
+endpoints, and a continuous angular cutoff valued in [0, 1], following the interpolated map
+by the original inverse gives a rectangle homeomorphism. It preserves angle and fixes both
+depth edges and every slice on which the cutoff is zero (Paper X, §2.2, lines 652–656 and
+§2.4, lines 864–883). -/
+theorem exists_rimRectangle_interpolation_homeomorph {a b l u : ℝ} (hlu : l ≤ u)
     {χ : ℝ → ℝ} {old new : ℝ × ℝ → ℝ} (hχ : ContinuousOn χ (Icc a b))
     (hχrange : MapsTo χ (Icc a b) (Icc 0 1))
     (ho : ContinuousOn old (ClosedRimRectangle a b l u))
@@ -116,24 +116,26 @@ theorem exists_rimRectangle_blend_homeomorph {a b l u : ℝ} (hlu : l ≤ u)
     (hNew : ∀ x ∈ Icc a b, StrictMonoOn (fun t ↦ new (x, t)) (Icc l u))
     (hEnds : ∀ x ∈ Icc a b, old (x, l) = new (x, l) ∧ old (x, u) = new (x, u)) :
     ∃ H : ClosedRimRectangle a b l u ≃ₜ ClosedRimRectangle a b l u,
-      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightBlend χ old new q.val) ∧
+      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightInterpolation χ old new q.val) ∧
       ∀ q, χ q.val.1 = 0 ∨ q.val.2 = l ∨ q.val.2 = u → H q = q := by
   let R := ClosedRimRectangle a b l u
-  let g := rimHeightBlend χ old new
+  let g := rimHeightInterpolation χ old new
   have hχR : ContinuousOn (fun q : ℝ × ℝ ↦ χ q.1) R :=
     hχ.comp continuous_fst.continuousOn (fun _ h ↦ h.1)
   have hg : ContinuousOn g R :=
     ((continuousOn_const.sub hχR).mul ho).add (hχR.mul hn)
   have hgMono (x : ℝ) (hx : x ∈ Icc a b) : StrictMonoOn (fun t ↦ g (x, t)) (Icc l u) :=
-    rimHeightBlend_strictMono (hχrange hx) (hOld x hx) (hNew x hx)
+    rimHeightInterpolation_strictMono (hχrange hx) (hOld x hx) (hNew x hx)
   have hr : range (fun q : R ↦ heightGraph g q.val) =
       range (fun q : R ↦ heightGraph old q.val) := by
     rw [heightGraph_range hlu hg hgMono, heightGraph_range hlu ho hOld]
     ext ⟨x, t⟩
     constructor <;> rintro ⟨hx, ht⟩ <;> refine ⟨hx, ?_⟩
-    · simpa only [g, rimHeightBlend_of_eq (hEnds x hx).1, rimHeightBlend_of_eq (hEnds x hx).2]
+    · simpa only [g, rimHeightInterpolation_of_eq (hEnds x hx).1,
+        rimHeightInterpolation_of_eq (hEnds x hx).2]
         using ht
-    · simpa only [g, rimHeightBlend_of_eq (hEnds x hx).1, rimHeightBlend_of_eq (hEnds x hx).2]
+    · simpa only [g, rimHeightInterpolation_of_eq (hEnds x hx).1,
+        rimHeightInterpolation_of_eq (hEnds x hx).2]
         using ht
   let H := ((heightGraphHomeomorph hg hgMono).trans (Homeomorph.setCongr hr)).trans
     (heightGraphHomeomorph ho hOld).symm
@@ -153,18 +155,19 @@ theorem exists_rimRectangle_blend_homeomorph {a b l u : ℝ} (hlu : l ≤ u)
   refine Prod.ext rfl ?_
   change g q.val = old q.val
   rcases hq with hz | hl | hu
-  · exact rimHeightBlend_eq_old hz
-  · apply rimHeightBlend_of_eq
+  · exact rimHeightInterpolation_eq_old hz
+  · apply rimHeightInterpolation_of_eq
     exact (show q.val = (q.val.1, l) from Prod.ext rfl hl).symm ▸ (hEnds q.val.1 q.property.1).1
-  · apply rimHeightBlend_of_eq
+  · apply rimHeightInterpolation_of_eq
     exact (show q.val = (q.val.1, u) from Prod.ext rfl hu).symm ▸ (hEnds q.val.1 q.property.1).2
 
 open private extendClosed extendClosedFun extendClosedFun_inside extendClosedFun_outside
   from ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 
-/-- A homeomorphism of an embedded compact rectangle fixing its boundary
-extends to an ambient homeomorphism fixing the complement of the open rectangle
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given an embedding of a compact rectangle with open interior image into a Hausdorff
+space and a rectangle homeomorphism fixing the boundary, extend it to an ambient
+homeomorphism fixing the complement of the open interior image (Paper X, §2.2, lines 652–656
+and §2.4, lines 864–883). -/
 theorem exists_ambient_rimRectangle_extension {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b l u : ℝ} (e : ClosedRimRectangle a b l u → M) (he : IsEmbedding e)
     (hopen : IsOpen (e '' {q | q.val ∈ OpenRimRectangle a b l u}))
@@ -198,11 +201,12 @@ theorem exists_ambient_rimRectangle_extension {M : Type*} [TopologicalSpace M] [
     rw [hK, hfix q (fun hh ↦ hy ⟨q, hh, rfl⟩)]
   · exact extendClosedFun_outside V h
 
-/-- When the angular cutoff vanishes at both angular endpoints, the rectangle
-homeomorphism realizing the interpolated height extends to an ambient homeomorphism
-fixing the complement of the open rectangle
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_ambient_rimRectangle_blend {M : Type*} [TopologicalSpace M] [T2Space M]
+/-- Given a rectangle embedding with open interior image into a Hausdorff space, continuous
+strictly depth-increasing height maps agreeing at the depth endpoints, and a continuous [0,
+1]-valued cutoff vanishing at both angular endpoints, the interpolated height comparison
+extends by the identity to the ambient space (Paper X, §2.2, lines 652–656 and §2.4, lines
+864–883). -/
+theorem exists_ambient_rimRectangle_interpolation {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b l u : ℝ} (hlu : l ≤ u)
     (e : ClosedRimRectangle a b l u → M) (he : IsEmbedding e)
     (hopen : IsOpen (e '' {q | q.val ∈ OpenRimRectangle a b l u}))
@@ -214,10 +218,11 @@ theorem exists_ambient_rimRectangle_blend {M : Type*} [TopologicalSpace M] [T2Sp
     (hNew : ∀ x ∈ Icc a b, StrictMonoOn (fun t ↦ new (x, t)) (Icc l u))
     (hEnds : ∀ x ∈ Icc a b, old (x, l) = new (x, l) ∧ old (x, u) = new (x, u)) :
     ∃ (H : ClosedRimRectangle a b l u ≃ₜ ClosedRimRectangle a b l u) (K : M ≃ₜ M),
-      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightBlend χ old new q.val) ∧
+      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightInterpolation χ old new q.val) ∧
       (∀ q, K (e q) = e (H q)) ∧
       ∀ y ∉ e '' {q | q.val ∈ OpenRimRectangle a b l u}, K y = y := by
-  obtain ⟨H, hH, hfix⟩ := exists_rimRectangle_blend_homeomorph hlu hχ hχrange ho hn hOld hNew hEnds
+  obtain ⟨H, hH, hfix⟩ :=
+    exists_rimRectangle_interpolation_homeomorph hlu hχ hχrange ho hn hOld hNew hEnds
   have hf (q : ClosedRimRectangle a b l u) (hq : q.val ∉ OpenRimRectangle a b l u) : H q = q := by
     apply hfix
     obtain ⟨⟨x, t⟩, ⟨hxa, hxb⟩, htl, htu⟩ := q
@@ -233,11 +238,13 @@ theorem exists_ambient_rimRectangle_blend {M : Type*} [TopologicalSpace M] [T2Sp
   obtain ⟨K, hK, hout⟩ := exists_ambient_rimRectangle_extension e he hopen H hf
   exact ⟨H, K, hH, hK, hout⟩
 
-/-- A smooth angular cutoff can select the new height on any prescribed
-closed subinterval of the open angular interval. The resulting ambient
-homeomorphism fixes every point outside the open rectangle
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_ambient_rimRectangle_blend_with_cutoff {M : Type*} [TopologicalSpace M] [T2Space M]
+/-- Given an embedded rectangle with open interior image in a Hausdorff space and continuous
+strictly depth-increasing height maps agreeing at the depth endpoints, a smooth angular
+cutoff selects the new height on a closed interior angular subinterval. The ambient
+homeomorphism fixes the complement of the interior image and any prescribed set disjoint
+from that image (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_ambient_rimRectangle_interpolation_with_cutoff
+    {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b c d l u : ℝ} (hac : a < c) (hcd : c ≤ d) (hdb : d < b) (hlu : l ≤ u)
     (e : ClosedRimRectangle a b l u → M) (he : IsEmbedding e)
     (hopen : IsOpen (e '' {q | q.val ∈ OpenRimRectangle a b l u}))
@@ -252,7 +259,7 @@ theorem exists_ambient_rimRectangle_blend_with_cutoff {M : Type*} [TopologicalSp
       (K : M ≃ₜ M),
       ContDiff ℝ ∞ χ ∧ tsupport χ ⊆ Ioo a b ∧
       (∀ x, χ x ∈ Icc 0 1) ∧ EqOn χ (fun _ ↦ 1) (Icc c d) ∧
-      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightBlend χ old new q.val) ∧
+      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightInterpolation χ old new q.val) ∧
       (∀ q, q.val.1 ∈ Icc c d → old (H q).val = new q.val) ∧
       (∀ q, K (e q) = e (H q)) ∧ EqOn K id fixed ∧
       ∀ y ∉ e '' {q | q.val ∈ OpenRimRectangle a b l u}, K y = y := by
@@ -265,19 +272,22 @@ theorem exists_ambient_rimRectangle_blend_with_cutoff {M : Type*} [TopologicalSp
     image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hsupp h))
   have hone (x : ℝ) (hx : x ∈ Icc c d) : χ x = 1 :=
     le_antisymm (hχrange x).2 (by simpa only [indicator_of_mem hx, Pi.one_apply] using hl x)
-  obtain ⟨H, K, hH, hK, hf⟩ := exists_ambient_rimRectangle_blend hlu e he hopen
+  obtain ⟨H, K, hH, hK, hf⟩ := exists_ambient_rimRectangle_interpolation hlu e he hopen
     hχ.continuous.continuousOn (fun x _ ↦ hχrange x) (hzero a fun h ↦ lt_irrefl a h.1)
     (hzero b fun h ↦ lt_irrefl b h.2) ho hn hOld hNew hEnds
   refine ⟨χ, H, K, hχ, hsupp, hχrange, fun x hx ↦ hone x hx, hH, ?_, hK, ?_, hf⟩
   · intro q hq
-    exact (hH q).2.trans (rimHeightBlend_eq_new (hone _ hq))
+    exact (hH q).2.trans (rimHeightInterpolation_eq_new (hone _ hq))
   · intro y hy
     exact hf y (fun hm ↦ disjoint_left.mp hfixed hy hm)
 
-/-- The ambient extension realizes the new height over the prescribed closed subinterval
-and fixes the prescribed set disjoint from the open rectangle
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_ambient_rimRectangle_blend_on_core {M : Type*} [TopologicalSpace M] [T2Space M]
+/-- Given an embedded rectangle with open interior image in a Hausdorff space and continuous
+strictly depth-increasing height maps agreeing at the depth endpoints, the ambient extension
+realizes the new height on a closed interior angular subinterval and fixes any prescribed
+set disjoint from the interior image (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+-/
+theorem exists_ambient_rimRectangle_interpolation_on_core
+    {M : Type*} [TopologicalSpace M] [T2Space M]
     {a b c d l u : ℝ} (hac : a < c) (hcd : c ≤ d) (hdb : d < b) (hlu : l ≤ u)
     (e : ClosedRimRectangle a b l u → M) (he : IsEmbedding e)
     (hopen : IsOpen (e '' {q | q.val ∈ OpenRimRectangle a b l u}))
@@ -291,12 +301,12 @@ theorem exists_ambient_rimRectangle_blend_on_core {M : Type*} [TopologicalSpace 
     ∃ (χ : ℝ → ℝ) (H : ClosedRimRectangle a b l u ≃ₜ ClosedRimRectangle a b l u)
       (K : M ≃ₜ M),
       ContDiff ℝ ∞ χ ∧ tsupport χ ⊆ Ioo a b ∧
-      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightBlend χ old new q.val) ∧
+      (∀ q, (H q).val.1 = q.val.1 ∧ old (H q).val = rimHeightInterpolation χ old new q.val) ∧
       (∀ q, q.val.1 ∈ Icc c d → old (H q).val = new q.val) ∧
       (∀ q, K (e q) = e (H q)) ∧ EqOn K id fixed ∧
       ∀ y ∉ e '' {q | q.val ∈ OpenRimRectangle a b l u}, K y = y := by
   obtain ⟨χ, H, K, hχ, hsupp, _, _, hH, hcore, hK, hF, hfar⟩ :=
-    exists_ambient_rimRectangle_blend_with_cutoff hac hcd hdb hlu e he hopen hfixed
+    exists_ambient_rimRectangle_interpolation_with_cutoff hac hcd hdb hlu e he hopen hfixed
       ho hn hOld hNew hEnds
   exact ⟨χ, H, K, hχ, hsupp, hH, hcore, hK, hF, hfar⟩
 

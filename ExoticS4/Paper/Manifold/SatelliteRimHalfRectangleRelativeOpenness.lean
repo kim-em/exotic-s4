@@ -1,17 +1,15 @@
-import ExoticS4.Paper.Manifold.SatelliteTwoBankRimRectangleGlue
+import ExoticS4.Paper.Manifold.SatelliteRimHalfRectanglePasting
 import Mathlib.LinearAlgebra.AffineSpace.Ordered
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Relative openness at the zero face of a half rectangle
 
-A smooth local diffeomorphism that fixes the zero face and preserves the
-strict depth sign on one half-rectangle has positive normal derivative
-at each point in the interior of the zero face. Its local inverse then
-preserves the corresponding half-plane near those points. The resulting
-relative openness criterion supports the collar constructions for the
-boundary marking (X, §2.2, lines 652–656, and §2.4, lines 864–883).
--/
+Given a smooth local diffeomorphism fixing the zero face and preserving the strict depth
+sign on one half-rectangle, its normal derivative is positive at each point in the interior
+of the zero face. Its local inverse then preserves the corresponding half-plane near those
+points. The resulting relative openness criterion supports the collar constructions for the
+boundary marking (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 
 open TauCeti Set Filter Topology
 open scoped ContDiff Manifold
@@ -141,10 +139,10 @@ private theorem positive_normal_of_signed_half {T : Plane → Plane} {x : ℝ}
       exact (div_pos ht ht').le
   exact lt_of_le_of_ne hn hne.symm
 
-/-- The lower half-open rectangle has relatively open image up to its zero
-face under an ambient smooth local diffeomorphism fixing that face and
-having negative depth on the strict lower half
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a smooth local diffeomorphism at each point of the lower relative interior, fixing
+the zero face and strictly preserving negative depth, and a negative lower endpoint, the
+lower half-open rectangle has relatively open image in the nonpositive half-plane (X, §2.2,
+lines 652–656, and §2.4, lines 864–883). -/
 theorem lowerRimRelativeInterior_open {T : Plane → Plane} {a b l : ℝ} (hl : l < 0)
     (hT : ∀ q ∈ lowerRimRelativeInterior a b l, IsLocalDiffeomorphAt Flat Flat ∞ T q.val)
     (hzero : ∀ q : ClosedRimRectangle a b l 0, q.val.2 = 0 → T q.val = q.val)
@@ -184,10 +182,10 @@ theorem lowerRimRelativeInterior_open {T : Plane → Plane} {a b l : ℝ} (hl : 
       (hz.mono fun _ hy ↦ congrArg Prod.snd hy) (positive_normal_of_signed_half hloc hz (Or.inl hs))
     exact hh.mono fun _ h hK ↦ h.1.mp hK
 
-/-- The upper half-open rectangle has relatively open image up to its zero
-face under an ambient smooth local diffeomorphism fixing that face and
-having positive depth on the strict upper half
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a smooth local diffeomorphism at each point of the upper relative interior, fixing
+the zero face and strictly preserving positive depth, and a positive upper endpoint, the
+upper half-open rectangle has relatively open image in the nonnegative half-plane (X, §2.2,
+lines 652–656, and §2.4, lines 864–883). -/
 theorem upperRimRelativeInterior_open {T : Plane → Plane} {a b u : ℝ} (hu : 0 < u)
     (hT : ∀ q ∈ upperRimRelativeInterior a b u, IsLocalDiffeomorphAt Flat Flat ∞ T q.val)
     (hzero : ∀ q : ClosedRimRectangle a b 0 u, q.val.2 = 0 → T q.val = q.val)
@@ -227,10 +225,11 @@ theorem upperRimRelativeInterior_open {T : Plane → Plane} {a b u : ℝ} (hu : 
       continuous_snd.continuousAt.preimage_mem_nhds (Ioi_mem_nhds hp')
     exact hh.mono fun z hz _ ↦ (show 0 < z.2 from hz).le
 
-/-- Construct the pair of signed half-rectangle embeddings with relatively
-open images from their local diffeomorphism extensions through the zero face
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-def RimRectangleBanks.ofLocalDiffeomorphisms {a b l u : ℝ} (hl : l < 0) (hu : 0 < u)
+/-- Given embeddings on both closed half-rectangles, smooth local diffeomorphism extensions
+on their relative interiors, a fixed zero face, strict depth sign preservation and a depth
+interval straddling zero, construct the pair of half-rectangle embeddings with relatively
+open images (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+def RimHalfRectangleEmbeddings.ofLocalDiffeomorphisms {a b l u : ℝ} (hl : l < 0) (hu : 0 < u)
     (L U : Plane → Plane)
     (hL : IsEmbedding (fun q : ClosedRimRectangle a b l 0 ↦ L q.val))
     (hU : IsEmbedding (fun q : ClosedRimRectangle a b 0 u ↦ U q.val))
@@ -240,7 +239,7 @@ def RimRectangleBanks.ofLocalDiffeomorphisms {a b l u : ℝ} (hl : l < 0) (hu : 
     (hUpos : ∀ q : ClosedRimRectangle a b 0 u, 0 < q.val.2 → 0 < (U q.val).2)
     (hLzero : ∀ q : ClosedRimRectangle a b l 0, q.val.2 = 0 → L q.val = q.val)
     (hUzero : ∀ q : ClosedRimRectangle a b 0 u, q.val.2 = 0 → U q.val = q.val) :
-    RimRectangleBanks a b l u where
+    RimHalfRectangleEmbeddings a b l u where
   lower := fun q ↦ L q.val
   upper := fun q ↦ U q.val
   lower_embedding := hL
