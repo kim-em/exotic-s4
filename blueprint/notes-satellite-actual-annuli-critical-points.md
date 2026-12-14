@@ -1,7 +1,6 @@
 # Nonvanishing differential on the actual side annuli
 
-Claim `I.10.satellite-actual-annuli-critical-points-publication-prep`. X, §2.2,
-lines 652–656, identifies the two attaching pairs of pants left after removing
+Paper X, §2.2, lines 652–656, identifies the two attaching pairs of pants left after removing
 the three open marking annuli. X, §2.4, lines 864–883, constructs the satellite
 bar and the external circle bounding the two punctured tori that contain the
 self circles. The annuli used here lie between the actual outer levels of the
@@ -39,7 +38,7 @@ regularity remains a separate input to its application.
    smooth inward collars on intervals at both ends. In a planar bicollar `b`,
    the negative inverse depth `−(b⁻¹ z)₂` presents the annulus locally as a
    regular sublevel and has differential `−1` on the inward collar velocity.
-   The interior tangent ball and Hopf theorems of #2258 give a positive
+   The interior tangent ball and Hopf theorems of #2265 give a positive
    derivative at the zero boundary and a negative derivative at the unit
    boundary in the respective inward directions.
    [Product with prescribed collars](../ExoticS4/Paper/Manifold/SatelliteSideAnnulusCollarProduct.lean) ·
@@ -48,10 +47,10 @@ regularity remains a separate input to its application.
 2. The angular parametrization is smooth and injective on a half-open turn
    on each collar level. The annular product supplies a homotopy in the
    punctured plane to the counterclockwise round latitude. The orientation
-   theorem of #2258 gives Jordan sign `+1` for both interior contours.
+   theorem of #2265 gives Jordan sign `+1` for both interior contours.
    [Collar contours](../ExoticS4/Paper/Manifold/SatellitePlanarAnnulusContours.lean) ·
    [Round boundary orientation](../ExoticS4/Lib/Analysis/PlanarAnnulusContourOrientation.lean)
-3. The generic contour theorem of #2258 uses the two Hopf signs and the
+3. The generic contour theorem of #2265 uses the two Hopf signs and the
    continuity of the derivative to compare the windings of
    `∂ₓu − i∂ᵧu` on interior contours close to the two boundaries. The chord
    homotopy uses the product coordinate directed from the zero boundary to

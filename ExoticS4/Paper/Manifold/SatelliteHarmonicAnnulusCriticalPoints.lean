@@ -16,11 +16,13 @@ open scoped ContDiff unitInterval
 
 namespace ExoticS4.KnotBar.Satellite
 
-/-- A harmonic separator differentiable on the closed annulus with continuous
-derivative has no critical points there when the annular product agrees with
-smooth inward collars and its final circle is the positively parametrized
-round boundary
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto `closure U` identifying `U` with the
+annulus between its two boundary Jordan curves, with `F(·, 1)` the positively parametrized
+circle of radius `R > 0`, `0 ∉ closure U`, two smooth global planar bicollars `b₀`, `b₁`
+matching `F` near the boundary levels, and a harmonic function `u` on `U` that is continuous
+and differentiable on `closure U` with continuous Fréchet derivative, taking values `0` on
+`F(·, 0)`, `1` on `F(·, 1)`, and in `(0, 1)` on `U`, its Fréchet derivative is nonzero
+throughout `closure U` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem harmonicSeparator_fderiv_ne_zero_of_planarBicollars
     {U : Set ℂ} {u : ℂ → ℝ} (F : (Circle × I) ≃ₜ closure U) {R r : ℝ} (hR : 0 < R)
     (hU : U = (filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0) \

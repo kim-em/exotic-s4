@@ -63,9 +63,11 @@ private theorem planarBicollar_definingFunction (b : PlanarBicollar) (hs : b.sou
     rw [show ρ p = 0 by simpa only [p, neg_zero] using hρg 0] at hlt
     exact neg_neg_iff_pos.mp hlt
 
-/-- Along the inward collar of the zero boundary of the harmonic separator,
-the derivative in the collar coordinate is strictly positive
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b` describing `K` locally by `0 ≤ (b.symm z).2` and a
+harmonic function `u` on `interior K` continuous on `closure (interior K)`, differentiable
+at `b (w, 0)` with value `0`, and strictly positive on `interior K`, its derivative along the
+inward collar velocity at `b (w, 0)` is strictly positive
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarBicollar_harmonicSeparator_inwardDerivative_pos
     (b : PlanarBicollar) (hs : b.source = univ) {K : Set ℂ}
     (hside : ∀ z ∈ b.target, z ∈ K ↔ 0 ≤ (b.symm z).2) {u : ℂ → ℝ} (w : Circle)
@@ -77,9 +79,11 @@ theorem planarBicollar_harmonicSeparator_inwardDerivative_pos
   exact harmonicSeparator_inwardDerivative_pos hp hρ hlocal
     (hderiv.trans_lt (by norm_num)) hu hc hd h0 hpos
 
-/-- Along the inward collar of the one boundary of the harmonic separator,
-the derivative in the collar coordinate is strictly negative
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b` describing `K` locally by `0 ≤ (b.symm z).2` and a
+harmonic function `u` on `interior K` continuous on `closure (interior K)`, differentiable
+at `b (w, 0)` with value `1`, and strictly less than `1` on `interior K`, its derivative along
+the inward collar velocity at `b (w, 0)` is strictly negative
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarBicollar_harmonicSeparator_inwardDerivative_neg
     (b : PlanarBicollar) (hs : b.source = univ) {K : Set ℂ}
     (hside : ∀ z ∈ b.target, z ∈ K ↔ 0 ≤ (b.symm z).2) {u : ℂ → ℝ} (w : Circle)

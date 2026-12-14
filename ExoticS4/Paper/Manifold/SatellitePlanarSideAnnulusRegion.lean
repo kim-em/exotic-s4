@@ -99,11 +99,12 @@ private theorem filledHull_eq_union_roundDisk {A C : Set ℂ} {r : ℝ}
   rw [hf] at he
   rw [← hC.closure_filledHull_sdiff, ← he, hregB]
 
-/-- In the signed exponential polar plane, a compact side annulus whose inner
-endpoint is a latitude and whose signed depths are bounded below by the
-latitude depth fills exactly the closed region between the outer curve and the
-latitude. Its open annulus has these two curves as its frontier
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto a compact cylindrical annulus `K`, a
+nonzero polar scale `a`, a latitude bound `d ≤ a * q.2` on `K` with `F(w, 1) = (w, a⁻¹ * d)`,
+and an open-embedded inward collar `c` matching `F(·, 1)` at `0`, the polar image
+`A = sideAnnulusPolar a '' K` equals `filledHull C \ ball 0 (exp d)`, its interior is
+`(filledHull C \ C) \ closedBall 0 (exp d)`, and its frontier is `C ∪ sphere 0 (exp d)`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
     {a d : ℝ} (ha : a ≠ 0) (hdepth : ∀ q ∈ K, d ≤ a * q.2)
     (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d))

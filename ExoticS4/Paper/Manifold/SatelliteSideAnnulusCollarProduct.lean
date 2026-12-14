@@ -282,9 +282,11 @@ private def reverseAnnulus : (Circle × I) ≃ₜ (Circle × I) :=
 private theorem reverseAnnulus_apply (w : Circle) (t : I) :
     reverseAnnulus (w, t) = (w, unitInterval.symm t) := rfl
 
-/-- Replace the product parametrization of the compact annulus by one agreeing
-with the two given disjoint inward collars at short depths, keeping the exact
-boundary parametrizations (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto `K` and two disjoint open-embedded inward
+collars `b₀`, `b₁` matching `F` on its two boundary circles, there is a product
+homeomorphism `G : (Circle × I) ≃ₜ K` agreeing with `b₀` on `[0, 1/4]` and `b₁` on `[1/2, 1]`
+while preserving both boundary parametrizations
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_collarProduct {K : Set X} (F : (Circle × I) ≃ₜ K)
     {b₀ b₁ : Circle × ℝ → X} (hb₀ : IsOpenEmbedding b₀) (hb₁ : IsOpenEmbedding b₁)
     (hdis : Disjoint (range b₀) (range b₁))

@@ -102,11 +102,13 @@ private theorem harmonicSeparator_fderiv_ne_zero_of_roundInnerBoundary
     (fun w ↦ hzero (hG₀ ▸ mem_range_self w))
     (fun w ↦ hone (hG₁ ▸ mem_range_self w)) hvalues
 
-/-- On each actual side annulus in the signed polar plane, every harmonic
-separator with an ambient `C¹` representative at the closed annulus has
-nonzero differential throughout the closed annulus. Its boundary values are
-zero on the actual outer level and one on the selected horizontal latitude
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given `0 < R < L`, an open embedding `E` of the cuff buffer fixing the zero-depth circle
+pointwise, and smooth embeddings parametrizing both outer levels `P (·, ±R)`, there exist an
+orientation sign and `d > 0` such that on each signed polar side annulus `Ω`, every harmonic
+function `u` on `Ω` that is ambiently `C¹` at every point of `closure Ω`, equals `0` on the
+outer curve `C` and `1` on `sphere 0 (exp d)`, and maps `Ω` into `(0, 1)` has nonzero
+Fréchet derivative throughout `closure Ω`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideAnnuli_harmonicSeparator_noCriticalPoints
     {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Circle × ℝ} (hE : IsOpenEmbedding E)

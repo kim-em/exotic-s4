@@ -21,8 +21,8 @@ circle counterclockwise (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 def planarBicollarContourMap (b : PlanarBicollar) (p : ℝ × ℝ) : ℂ :=
   b (Circle.exp (2 * Real.pi * p.2), p.1)
 
-/-- The collar map in angular and transverse coordinates is smooth
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b` (`b.source = univ`), its angular-and-transverse
+parametrization is smooth (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem contDiff_planarBicollarContourMap
     (b : PlanarBicollar) (hs : b.source = univ) :
     ContDiff ℝ ∞ (planarBicollarContourMap b) := by
@@ -33,8 +33,9 @@ theorem contDiff_planarBicollarContourMap
   have hd : ContDiff ℝ ∞ (Prod.fst : ℝ × ℝ → ℝ) := contDiff_fst
   exact (hb.comp ((contMDiff_circleExp.comp hθ.contMDiff).prodMk hd.contMDiff)).contDiff
 
-/-- The transverse derivative is the derivative of the angular map in its
-first real coordinate (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b`, the derivative of `planarBicollarContourMap b` with
+respect to its first real coordinate is given by its Fréchet derivative along `(1, 0)`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem hasDerivAt_planarBicollarContourMap
     (b : PlanarBicollar) (hs : b.source = univ) (s t : ℝ) :
     HasDerivAt (fun x ↦ planarBicollarContourMap b (x, t))
@@ -44,8 +45,8 @@ theorem hasDerivAt_planarBicollarContourMap
     (hasDerivAt_id s).prodMk (hasDerivAt_const s t)
   exact h.hasFDerivAt.comp_hasDerivAt s hline
 
-/-- On a fixed angular ray the transverse derivative is the inward velocity
-of the planar bicollar (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b`, on a fixed angular ray the transverse derivative is
+the inward velocity of `b` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarBicollarContourMap_transverse
     (b : PlanarBicollar) (hs : b.source = univ) (s : ℝ) (t : I) :
     fderiv ℝ (planarBicollarContourMap b) (s, (t : ℝ)) (1, 0) =
@@ -53,8 +54,9 @@ theorem planarBicollarContourMap_transverse
   simpa only [planarBicollarContourMap, unitToCircle_apply] using
     (hasDerivAt_planarBicollarContourMap b hs s t).deriv.symm
 
-/-- The contour at any fixed real collar depth is piecewise `C¹` and
-injective over a half-open turn (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a global planar bicollar `b`, the contour at any fixed real collar depth `s` is
+piecewise `C¹` on `[0, 1]` and injective on `[0, 1)`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarBicollarContourMap_isPiecewiseC1On_injOn
     (b : PlanarBicollar) (hs : b.source = univ) (s : ℝ) :
     IsPiecewiseC1On (fun t ↦ planarBicollarContourMap b (s, t)) 0 1 ∧

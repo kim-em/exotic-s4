@@ -55,10 +55,11 @@ private theorem planarCollar_apply {a s : ℝ} (ha : a ≠ 0) (hs : s ≠ 0) (b 
     (w : Circle) (t : ℝ) : planarCollar ha hs b (w, t) = sideAnnulusPolar a (b (w, s * t)) :=
   coe_signedSideAnnulusPolar_apply a ha _
 
-/-- In the exponential polar plane, the compact side annulus has a product
-parametrization agreeing with the two smooth inward collars near its two
-ends. The endpoint parametrizations are exactly the given smooth circles
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto `K` restricting to smooth boundary
+embeddings `f` and `g`, and a nonzero polar scale `a`, the image `A = sideAnnulusPolar a '' K`
+admits a product homeomorphism `G` and two global smooth planar bicollars `c₀`, `c₁` matching
+`G` near the two boundary circles and realizing `sideAnnulusPolar a ∘ f` and
+`sideAnnulusPolar a ∘ g` at `0` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_planarSideAnnulus_collarProduct {K : Set Cylinder} (F : (Circle × I) ≃ₜ K)
     (f g : CylinderEmbedding) (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w)
     {a : ℝ} (ha : a ≠ 0) :
