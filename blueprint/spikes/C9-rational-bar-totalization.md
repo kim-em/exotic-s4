@@ -1,0 +1,28 @@
+# Bounded-below rational bar totalization
+
+For the rational cochain comparison of X 4345–4353 and 4923–4929,
+[`BarTotalization.lean`](../../ExoticS4/Lib/ArcGroup/Reduction/BarTotalization.lean)
+applies the existing Hochschild functor to a cochain complex of rational
+comodules. In bidegree `(p,q)` the term is $K^q \otimes H^{\otimes p}$. The two differentials
+commute in the bicomplex, and the coefficient differential in the total complex
+has sign `(-1)^p`. For a lower bound `b` on the terms of `K`, total degree `n`
+is the coproduct over `0 ≤ p ≤ n − b`, including the empty coproduct for
+`n < b`.
+
+`quasiIso_barTotalization_map` proves that a coefficient quasi-isomorphism
+`K ⟶ L` with common lower bound `b` induces a quasi-isomorphism on the
+totalizations. Exactness of tensor over the field gives a quasi-isomorphism in
+each bar column. The filtration by bar degree at least `p` has successive
+quotient the `p`th column shifted by `[-p]`. In total degree `n` the
+filtration vanishes for `p > n − b`. The long exact sequences give injectivity
+on cohomology by descending induction on the filtration. The surjectivity
+induction uses this injectivity in the adjacent degree.
+
+`quasiIso_barTotalization_augmentation` applies the result to the augmentation
+of `Reduction.Standard` extended by zero to integer degrees. For a general
+bounded-below injective replacement `K ⟶ I`, the next comparison is the
+inclusion of the fixed-vector complex of `I` into its bar totalization.
+Its proof uses `isZero_cohomology_of_injective` in positive bar degrees and
+the identification of degree-zero bar cohomology with fixed vectors. PI-072
+still requires the comparison with the Ind-derived coefficients and
+equivariant base change at the point atlas.
