@@ -29,7 +29,9 @@ and equals one near each point of the closed inner interval.
 
 `exists_actual_four_rounded_rim_corrections` gives one homeomorphism `M'`
 and common bounds $m>0$ and $0<\delta<\min(r,R)$ with $2r<1/8$.
-For each end and side, the native seam image of the entire closed outer
+The construction uses the support and patch properties proved in
+`exists_protectedRegularRimPatches_for_angular_intervals`. For each end and
+side, the native seam image of the entire closed outer
 angular interval at depths $|t|\le r$ lies in its compact regular support.
 The support lies in its open patch, whose closure lies in the native outer
 seam image. The four closures are pairwise disjoint, miss both full closed

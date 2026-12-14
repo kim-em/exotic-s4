@@ -142,8 +142,9 @@ open private regularOuterRimSupport_subset_patch from
   ExoticS4.Paper.Manifold.SatelliteDisjointRegularOuterRimSupports
 open private rimAngleSign from ExoticS4.Paper.Manifold.SatelliteNestedRimAngularCutoffs
 
-/-- For every rounding time, every angular margin `0 < ε < 1 / 8`, and every positive depth
-bound `R`, there is a rescaled marked comparison and a four-rim correction preserving all cuff
+/-- Given an odd bar parameter, a winding, a rounding time, an angular margin
+`0 < ε < 1 / 8`, and a positive depth bound `R`, there is a rescaled marked comparison and a
+correction on its four rounded rim patches preserving all cuff
 parametrizations and the original germs along both closed puncture walls and off the compact
 supports. In a common band of absolute signed depth less than `δ < R`, failure of the local
 diffeomorphism condition implies that the real part of the phase differs from `1 / 4` by less
