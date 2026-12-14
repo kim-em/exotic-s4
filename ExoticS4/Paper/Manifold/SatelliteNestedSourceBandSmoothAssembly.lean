@@ -47,7 +47,7 @@ It has the correction germs on the original and enlarged signed annuli,
 with pointwise and germ agreement with `Q` off the enlarged annuli
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_actualPreferredAnnuli_diffeomorph_of_transportedSourceBands
-    {T T' : Comparison (p := p) (hp := hp)} {r R L : ℝ} (hr : 0 < r) (hrR : r < R)
+    {T T' : Comparison (p := p) (hp := hp)} {r R : ℝ} (hr : 0 < r) (hrR : r < R)
     (K : ActualPreferredBicollarComparison p hp T R)
     (hrK : r < K.radius)
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
@@ -55,8 +55,8 @@ theorem exists_actualPreferredAnnuli_diffeomorph_of_transportedSourceBands
     (hQ : Q.homeomorph = K.comparison.homeomorph.trans (T.symm.trans T'))
     (hcentral : ∀ (w : Circle) (t : ℝ), |t| < r → (K.collar (w, t)).val ∉ F)
     (hresidual : positiveBoundaryNonsmoothLocus p hp T' ⊆ preferredTransitionAnnularBand T' (-R) R)
-    (J₀ : PreferredPhysicalAnnulusCorrection Q L (-R) (-r) false)
-    (J₁ : PreferredPhysicalAnnulusCorrection Q L r R true) :
+    (J₀ : PreferredPhysicalAnnulusCorrection Q (-R) (-r) false)
+    (J₁ : PreferredPhysicalAnnulusCorrection Q r R true) :
     let B₀ := preferredTransitionAnnularBand Q.homeomorph J₀.lower J₀.upper
     let B₁ := preferredTransitionAnnularBand Q.homeomorph J₁.lower J₁.upper
     let U := B₀ ∪ B₁

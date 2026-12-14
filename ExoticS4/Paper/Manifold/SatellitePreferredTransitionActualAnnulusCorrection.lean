@@ -38,11 +38,10 @@ local instance preferredSideBoundaryManifold :
 closed interval `[a, b]` on its prescribed side of the preferred cuff. The
 replacement has the same marked cuffs, agrees with `Q` off the enlarged closed
 annulus, and is locally diffeomorphic over its entire image under `Q`.
-The ambient cylinder radius `L` indexes the correction
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 structure PreferredPhysicalAnnulusCorrection
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
-    (L a b : ℝ) (positiveSide : Bool) where
+    (a b : ℝ) (positiveSide : Bool) where
   /-- The replacement with the same prescribed cuff maps. -/
   comparison : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp)
   /-- The lower endpoint of the enlarged interval. -/

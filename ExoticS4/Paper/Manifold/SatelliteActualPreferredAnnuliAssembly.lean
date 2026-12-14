@@ -36,7 +36,8 @@ local instance preferredAssemblyBoundaryManifold :
 
 private abbrev PreferredAssemblyBoundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- Each point on a physical cuff is the image of a marked cuff parameter
+/-- Given a preferred boundary comparison, each point on a physical cuff
+is the image of a marked cuff parameter
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 private theorem exists_marked_phase_of_physical_cuff
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
@@ -58,8 +59,8 @@ private theorem exists_marked_phase_of_physical_cuff
     rw [Q.external, inv_inv, hva]
     exact he
 
-/-- A point at nonzero depth in the exterior cuff cylinder avoids the three
-marked cuffs (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a point at nonzero depth in the exterior cuff cylinder, that point
+avoids the three marked cuffs (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 private theorem positiveCuff_ne_cuffInclusion_of_nonzero_depth
     (j : Fin 3) (w : Circle) (q : Circle × ℝ) (hq : q.2 ≠ 0) :
     positiveSatelliteBoundaryMarking.cuff j w ≠ cuffInclusion 2 q := by
@@ -84,9 +85,9 @@ signed annuli suffices for a local diffeomorphism everywhere
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_actualPreferredAnnuli_exactAssembly
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
-    {L r R : ℝ}
-    (J₀ : PreferredPhysicalAnnulusCorrection Q L (-R) (-r) false)
-    (J₁ : PreferredPhysicalAnnulusCorrection Q L r R true) :
+    {r R : ℝ}
+    (J₀ : PreferredPhysicalAnnulusCorrection Q (-R) (-r) false)
+    (J₁ : PreferredPhysicalAnnulusCorrection Q r R true) :
     let B₀ := preferredTransitionAnnularBand Q.homeomorph J₀.lower J₀.upper
     let B₁ := preferredTransitionAnnularBand Q.homeomorph J₁.lower J₁.upper
     let U := B₀ ∪ B₁
