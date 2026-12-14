@@ -2,11 +2,13 @@ import ExoticS4.Paper.Manifold.SatelliteRadialOuterCut
 import ExoticS4.Paper.Manifold.SatelliteRadialOuterRegular
 
 /-!
-# The physical transverse derivative at a regular outer rim
+# The derivative of the native radius at a regular outer rim
 
-The radial profile is measured from its strand center. On the right-hand
-pants this differs from the radius in the native outer-seam chart. The
-squared physical norm gives the exact positive change of these depths.
+The smoothed radial parametrization of the end pants uses distance from
+the strand center. The native outer seam uses distance from the center of
+the outer disk. The squared norm of the planar ray gives the derivative
+of the native radius in the radial parameter at the outer rim
+(Paper X, §2.2, lines 652–656 and §2.4, lines 857–898).
 -/
 
 open TauCeti Set
@@ -27,9 +29,11 @@ private theorem norm_sq_ray (b : Bool) (w : Circle) (r : ℝ) :
     sub_zero, Complex.add_im, Complex.mul_im, add_zero, zero_add]
   linear_combination r ^ 2 * hw
 
-/-- At each regular physical outer rim, read the transverse derivative of
-the actual smooth profile in the norm measured from the outer disk center
-(X l.652–656, 864–883). -/
+/-- Given a direction with facing coordinate strictly less than `1 / 4`,
+the derivative in the radial parameter at `1` of the distance from the
+outer disk center is one sixteenth of the sum of the strand-centered radius
+and the scalar projection of the strand center onto the ray direction
+(for the end pants of Paper X, §2.2, lines 652–656 and §2.4, lines 857–898). -/
 theorem hasDerivAt_nativeRimRadius (b : Bool) {θ : ℝ}
     (hθ : facing b (Circle.exp θ) < 1 / 4) :
     HasDerivAt (fun t ↦ ‖ray b (Circle.exp θ) (radius b θ t)‖)
@@ -64,8 +68,10 @@ theorem hasDerivAt_nativeRimRadius (b : Bool) {θ : ℝ}
   dsimp [r, k, c, w]
   ring
 
-/-- The native physical radius increases in the outgoing direction for
-either regular outer rim, including the off-center right strand. -/
+/-- Given a direction with facing coordinate strictly less than `1 / 4`,
+the derivative of the native radius in the radial parameter at `1` is
+strictly positive for either end-pants strand
+(Paper X, §2.2, lines 652–656 and §2.4, lines 857–898). -/
 theorem deriv_nativeRimRadius_pos (b : Bool) {θ : ℝ}
     (hθ : facing b (Circle.exp θ) < 1 / 4) :
     0 < deriv (fun t ↦ ‖ray b (Circle.exp θ) (radius b θ t)‖) 1 := by

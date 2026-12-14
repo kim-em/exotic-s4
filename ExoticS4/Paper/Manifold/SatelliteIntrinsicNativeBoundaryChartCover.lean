@@ -90,10 +90,11 @@ private theorem intrinsic_val_mem_boundarySurface (n : ℤ) (x : IntrinsicBounda
   have he := congrArg Subtype.val (P.apply_symm_apply (physicalBoundary p hp x))
   exact ⟨boundaryTwist n a, (physicalBar p hp).injective he⟩
 
-/-- Every point of the intrinsic compact satellite boundary has native
-coordinates on an open end, the open complementary annulus, an open
-puncture wall, an inner seam, or a full outer seam. At a joining circle the
-witness is its meridian phase at signed depth zero
+/-- Given odd `p`, meridional winding `n`, and a point of the intrinsic compact
+satellite boundary, the point lies in a native parametrization of an open
+horizontal end, the open complementary annulus, an open puncture wall, an
+inner edge, or a full outer seam. At an inner edge or outer rim the witness
+is its meridian phase at signed depth zero
 (X, lines 652–656 and 857–898). -/
 theorem nativeBoundary_chart_cover (n : ℤ) (x : IntrinsicBoundary p hp) :
     (∃ (e : Bool) (z : endFace), (endFaceDiffeomorph p hp e z).val = x) ∨

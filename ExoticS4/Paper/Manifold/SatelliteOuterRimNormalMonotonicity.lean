@@ -1,11 +1,12 @@
 import ExoticS4.Paper.Manifold.SatelliteOuterRimNativeRadiusDerivative
 
 /-!
-# Uniform transverse monotonicity on regular outer rim arcs
+# Uniform monotonicity of the native radius near the regular outer rim
 
-Away from the two tied angular directions, the physical radius is smooth
-on a neighborhood of the rim. Positivity of its transverse derivative
-there is uniform on every compact family of such directions.
+On the strict rim side, the native radius is smooth and increasing in
+the radial parameter near the outer rim. A common parameter interval
+works for every angle in a compact subset of this side
+(Paper X, §2.2, lines 652–656 and §2.4, lines 857–898).
 -/
 
 open TauCeti Set Function Topology
@@ -18,7 +19,10 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.EndPantsAnnuli.RadialAngle
 open private norm_sq_ray
   from ExoticS4.Paper.Manifold.SatelliteOuterRimNativeRadiusDerivative
 
-/-- The native radius of the actual strand-centered profile. -/
+/-- Given an end-pants strand and a pair consisting of a real angle and
+a radial parameter, the native radius is the distance from the outer
+disk center of the smoothed planar radial parametrization
+(Paper X, §2.2, lines 652–656 and §2.4, lines 857–898). -/
 def nativeProfileRadius (b : Bool) (x : ℝ × ℝ) : ℝ :=
   ‖ray b (Circle.exp x.1) (radius b x.1 x.2)‖
 
@@ -54,9 +58,12 @@ private theorem hasDerivAt_nativeProfileRadius_vertical {b : Bool} {θ t : ℝ}
       ((fderiv ℝ (nativeProfileRadius b) (θ, t)) (0, 1)) t :=
   h.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t θ).prodMk (hasDerivAt_id t))
 
-/-- For any compact family of strict rim directions, one two-sided strip
-has positive transverse derivative. Its physical radius is less than two
-exactly below the rim and greater than two exactly above the rim. -/
+/-- Given a compact set of real angles with facing coordinates strictly less
+than `1 / 4` and a positive bound `R`, there is a common half-width
+`0 < r < R`. On the strip `1 - r < t < 1 + r` the native radius is jointly
+smooth and its derivative in `t` is strictly positive. Its value is less
+than `2` exactly when `t < 1` and greater than `2` exactly when `1 < t`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 857–898). -/
 theorem exists_uniform_nativeProfileRadius_strip (b : Bool) {K : Set ℝ}
     (hK : IsCompact K) (hreg : ∀ θ ∈ K, facing b (Circle.exp θ) < 1 / 4)
     {R : ℝ} (hR : 0 < R) :

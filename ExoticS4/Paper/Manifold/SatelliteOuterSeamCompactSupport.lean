@@ -3,9 +3,11 @@ import ExoticS4.Paper.Manifold.SatelliteFullOuterSeamSourceCalibration
 /-!
 # Uniform outer seam charts on compact phase sets
 
-An outer rim subarc off the exterior cuff has one uniform native depth width
-in its standard pants. The whole source strip can be kept in any open
-neighborhood of the corresponding zero-depth slice.
+On a compact set of meridian phases strictly on one side of the exterior
+cuff, a single signed-depth interval lies in the corresponding standard
+pants replacement domain. The corresponding source points under the inverse
+rescaled radial boundary comparison lie in any prescribed open neighborhood
+of the zero-depth slice (X, lines 652–656 and 857–898).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -18,21 +20,23 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open BarAtlas CornerRounding DrilledTube SeparatingSlit StandardMarking
 open AnnulusEndpoint EndPantsAnnuli
 
-/-- The compact bar atlas used in the outer seam support estimate. -/
+/-- The charted space of the compact satellite bar (X, lines 857–867). -/
 local instance outerCompactBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- The smooth compact bar in the outer seam support estimate. -/
+/-- The smooth manifold structure of the compact satellite bar (X, lines 857–867). -/
 local instance outerCompactBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
-/-- The intrinsic smooth boundary in the outer seam support estimate. -/
+/-- The smooth structure of the intrinsic satellite boundary (X, lines 857–867). -/
 local instance outerCompactBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
 set_option maxRecDepth 1024 in
-/-- Both boundary homeomorphisms are continuous in their induced atlas instances. -/
+/-- Given the native outer seam parametrization at end `e` and the rescaled
+radial boundary comparison at parameters `n` and `s`, the source point
+depends continuously on the phase and signed depth (X, lines 857–883). -/
 private theorem fullOuterSeamSourcePoint_continuous (p : ℕ) (hp : Odd p) (e : Bool)
     (n : ℤ) (s : I) : Continuous (fullOuterSeamSourcePoint p hp e n s) := by
   have hn : Continuous (fullOuterSeamMap p hp e) := by
@@ -44,10 +48,13 @@ private theorem fullOuterSeamSourcePoint_continuous (p : ℕ) (hp : Odd p) (e : 
   change Continuous (R ∘ (P ∘ fullOuterSeamMap p hp e))
   exact R.continuous.comp hP
 
-/-- On a compact phase set strictly on the given side of the exterior cuff,
-one symmetric depth interval lies wholly in the actual standard pants.
-The original source strip can be confined to an arbitrary open neighborhood
-of its zero-depth slice (X l.652–656, 864–883). -/
+/-- Given odd `p`, an end `e`, a pants choice `b`, a meridional winding `n`,
+a rounding parameter `s`, and a planar diffeomorphism `E` fixing `0` and `1`,
+let `K` be a compact set of meridian phases strictly on the side of the
+exterior cuff specified by `b`. Given an open set `O` containing the
+zero-depth source points over `K`, a single positive radius below `1 / 8`
+keeps the closed symmetric strip in the pants replacement domain and its
+source points in `O` (X, lines 652–656 and 857–898). -/
 theorem exists_fullOuterSeam_compact_source_strip (p : ℕ) (hp : Odd p) (e b : Bool)
     (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {K : Set Circle} (hK : IsCompact K)
