@@ -2,8 +2,8 @@
 
 Worker `p142-c3-saddle-prefoam-zip`; [PR #2240](https://github.com/kim-em/exotic-s4/pull/2240).
 This builds on [#2230](https://github.com/kim-em/exotic-s4/pull/2230), at
-`5f1178b10ca2e85555a379109433ba36db2a6043`. The target is main; #2230 must
-merge first. The scope is the first requested step of the movie route
+`5f1178b10ca2e85555a379109433ba36db2a6043`. The target is main. #2230 has merged, and current main through
+`67d6e95f52` is merged into this branch. The completed scope is the first requested step of the movie route
 for [#2033](https://github.com/kim-em/exotic-s4/issues/2033).
 
 ## Entire saddle disk
@@ -80,10 +80,53 @@ unique height critical point remain unchanged. The global disk type and
 complete boundary identification justify the elementary cut-facet
 prefoam; smoothing a corner does not enter the proof of these identities.
 
+## Geometric zip and unzip carriers
+
+`FoamZipModel` makes partial progress on the next requested generator.
+The two blue subsets cut the same saddle by `x ≥ y` and `x ≤ y`.
+Their union is exactly the original saddle and their intersection is
+exactly `binding = saddle ∩ {x=y}`. The binding lies at heights at least
+one half. The whole red region is
+
+```
+R = {(p,t) in closedDisk × [1/2,1] :
+       p₀=p₁ and p₀*p₁ ≤ a(t)*b(||p||²)}.
+```
+
+It is compact. Its intersection with the entire blue saddle is exactly
+the same binding, with no additional intersection. Every red point has
+squared spatial radius strictly below one half. Thus the red region
+misses the entire prescribed radial side annulus.
+
+The red incoming collar is empty. Its entire outgoing section is the
+fixed diagonal interval `p₀=p₁`, `||p||² ≤ arcRadiusSq 0`. A smooth
+compact-interval embedding covers exactly that interval; its two
+endpoints are the upper blue-arc midpoint positions
+`endArc true true 0` and `endArc true false 0`. The whole carrier
+`saddle ∪ R` has exact incoming and outgoing product collars of width
+one quarter and a common positive radial side collar from both original
+blue end markings. Disjoint input disks give disjoint whole placed
+carriers. The reflected red region and whole carrier have the exchanged
+chronological collars.
+
+This is not yet a completed embedded zip/unzip generator. A smooth
+parametrization of the binding, the transverse ordered three-facet
+local model and the disk parametrizations of both cut blue pieces and
+the red region remain. Their boundary attachments must then be compared
+with `ThetaPrefoam.foam`, retaining the positive and negative blue
+sides. In particular the red region is not assigned disk genus by an
+assumption, and the outgoing carrier is not promoted to a fully marked
+bicolored disk-web object by supplying unproved incidence data. The
+blue underlying saddle and red region are actual subsets, not a new
+geometric existence hypothesis. The zip/unzip diagrams and the
+pocket/saddle decomposition were checked against BHPW l.1555–1581 and
+PDF pp.31–32; the depicted ordered prefoam identification is not yet
+proved in Lean.
+
 ## Remaining work
 
-Ordered embedded collared zip/unzip and their actual bicolored disk-web
-markings and prefoam identifications are not constructed here. The full
+Complete the smooth ordered zip/unzip binding and cut-facet
+identifications just described. The full
 movie quotient by local relations (2.6)–(2.10), the cylinder expansion,
 cup spanning, closed-pairing independence, equality of the local-relation
 kernel and evaluation radical, `roundHomEquiv` with the same `FoamCat0`
@@ -110,12 +153,14 @@ PI-015 remain.
 
 ## Validation
 
-The full local build passed (36,061 jobs) and full local lint passed,
-with the lint imports regenerated immediately before each. All 107 new
-public declarations were checked with `#print axioms`; only `propext`,
-`Classical.choice` and `Quot.sound` occur, without `sorryAx`. The final
-validation after merging current main is recorded in the PR body. `Main.lean`, `PLAN.md` and
-dependency pins are unchanged. There is no new sorry, axiom,
-`native_decide`, admission, cited statement, structure field or geometric
-existence hypothesis. Filenames were checked against main and all open
-PR heads before authoring. No GitHub comments were posted.
+After the last Lean edit and the merge of main through `67d6e95f52`,
+full local `nice -n 10 lake build` passed (36,107 jobs), and full local
+`nice -n 10 lake lint` passed. `python3 scripts/generate-lint-imports.py`
+was run immediately before each. All seven new modules occur in the
+generated imports. All 144 new public named declarations were checked
+with `#print axioms`; only `propext`, `Classical.choice` and `Quot.sound`
+occur, without `sorryAx`. `Main.lean`, `PLAN.md` and dependency pins are
+unchanged. There is no new sorry, axiom, `native_decide`, admission,
+cited statement, structure field or geometric existence hypothesis.
+Filenames were checked against main and all open PR heads before
+authoring. No GitHub comments were posted.
