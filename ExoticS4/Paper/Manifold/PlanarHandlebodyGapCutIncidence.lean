@@ -279,6 +279,85 @@ def drawingGapCutBoundaryComponents (n : ℕ) :
 def drawingGapCutSideCount {n : ℕ} (v : ConnectedComponents (drawingGapCut n)) : ℕ :=
   Nat.card {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}
 
+/-- The half-space charts make the cut surface locally connected. -/
+instance drawingGapCutLocallyConnectedSpace (n : ℕ) : LocallyConnectedSpace (drawingGapCut n) :=
+  ChartedSpace.locallyConnectedSpace (EuclideanHalfSpace (1 + 1)) (drawingGapCut n)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The two cut sides of each cuff label the actual parametrized boundary
+circles of every component (X 1489–1496). -/
+def drawingGapCutComponentBoundaryHomeomorph {n : ℕ}
+    (v : ConnectedComponents (drawingGapCut n)) :
+    (Σ _ : {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}, Circle) ≃ₜ
+      (𝓡∂ (1 + 1)).boundary (↥v.opens) := by
+  let f (s : {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}) (u : Circle) :
+      (𝓡∂ (1 + 1)).boundary (↥v.opens) :=
+    ⟨⟨drawingGapCutSide s.val.1 s.val.2 u,
+      (drawingGapCutSide_component s.val.1 s.val.2 u).trans s.property⟩,
+      by
+        rw [ModelWithCorners.boundary_open]
+        exact drawingGapCutSide_mem_boundary s.val.1 s.val.2 u⟩
+  have hcont (s : {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}) :
+      Continuous (f s) := by
+    apply IsInducing.subtypeVal.continuous_iff.mpr
+    apply IsInducing.subtypeVal.continuous_iff.mpr
+    apply IsInducing.subtypeVal.continuous_iff.mpr
+    exact (continuous_gapCollar s.val.1).comp (continuous_id.prodMk continuous_const)
+  let F : C((Σ _ : {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}, Circle),
+      (𝓡∂ (1 + 1)).boundary (↥v.opens)) :=
+    ⟨fun p ↦ f p.1 p.2, continuous_sigma hcont⟩
+  have hf : Function.Bijective F := by
+    constructor
+    · rintro ⟨s, u⟩ ⟨t, w⟩ h
+      have hst : s = t := Subtype.ext (boundaryCircle_labels_eq
+        (Subtype.ext (congrArg (fun x : (𝓡∂ (1 + 1)).boundary (↥v.opens) ↦ x.val.val) h)))
+      subst t
+      have hp := (drawingGapCollar s.val.1).toPartialEquiv.injOn
+        (drawingGapCollar_source s.val.1 ▸ trivial) (drawingGapCollar_source s.val.1 ▸ trivial)
+        (congrArg (fun x : (𝓡∂ (1 + 1)).boundary (↥v.opens) ↦ x.val.val.val) h)
+      exact congrArg (Sigma.mk s) (congrArg Prod.fst hp)
+    · intro x
+      have hx : x.val.val ∈ (𝓡∂ (1 + 1)).boundary (drawingGapCut n) :=
+        (Set.ext_iff.mp ModelWithCorners.boundary_open x.val).mp x.property
+      obtain ⟨s, u, hu⟩ := exists_boundaryCircle ⟨x.val.val, hx⟩
+      have hc : drawingGapCutSideComponent s.1 s.2 = v :=
+        (drawingGapCutSide_component s.1 s.2 u).symm.trans
+          ((congrArg (fun z : CutBoundary n ↦ ConnectedComponents.mk z.val) hu).trans
+            (ConnectedComponents.mem_opens.mp x.val.property))
+      exact ⟨⟨⟨s, hc⟩, u⟩, Subtype.ext (Subtype.ext (congrArg (fun z : CutBoundary n ↦ z.val) hu))⟩
+  exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective F hf) F.continuous
+
+/-- The side labels count the connected circles in the boundary of a cut
+component (X 1489–1496). -/
+def drawingGapCutComponentBoundaryLabels {n : ℕ} (v : ConnectedComponents (drawingGapCut n)) :
+    ConnectedComponents ((𝓡∂ (1 + 1)).boundary (↥v.opens)) ≃
+      {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v} := by
+  let S := {s : Pants.Edge n × Bool // drawingGapCutSideComponent s.1 s.2 = v}
+  let e := drawingGapCutComponentBoundaryHomeomorph v
+  letI : DiscreteTopology S := inferInstance
+  have hfst : Continuous (Sigma.fst : (Σ _ : S, Circle) → S) :=
+    continuous_sigma fun _ ↦ continuous_const
+  let f : ConnectedComponents (Σ _ : S, Circle) → S := hfst.connectedComponentsLift
+  let g (s : S) : ConnectedComponents (Σ _ : S, Circle) := .mk ⟨s, 1⟩
+  have hgf : LeftInverse g f := by
+    intro x
+    obtain ⟨⟨s, u⟩, rfl⟩ := ConnectedComponents.surjective_coe x
+    apply ConnectedComponents.coe_eq_coe'.2
+    have hm : Continuous (@Sigma.mk S (fun _ ↦ Circle) s) := continuous_sigmaMk
+    have h := isPreconnected_range hm
+    exact h.subset_connectedComponent (mem_range_self u) (mem_range_self (1 : Circle))
+  let labels : ConnectedComponents (Σ _ : S, Circle) ≃ S :=
+    ⟨f, g, hgf, fun _ ↦ rfl⟩
+  have hfibre (y : (𝓡∂ (1 + 1)).boundary (↥v.opens)) :
+      IsConnected (e ⁻¹' {y}) := by
+    have heq : e ⁻¹' {y} = {e.symm y} := by
+      ext x
+      exact e.toEquiv.eq_symm_apply.symm
+    rw [heq]
+    exact isConnected_singleton
+  let components := e.isQuotientMap.isCoinducing.connectedComponentsHomeomorph hfibre
+  exact components.symm.toEquiv.trans labels
+
 /-- Every cuff contributes two labelled cut circles to the total count (X 1489–1496). -/
 theorem drawingGapCutSideCount_sum (n : ℕ) :
     let _ := Fintype.ofFinite (ConnectedComponents (drawingGapCut n))

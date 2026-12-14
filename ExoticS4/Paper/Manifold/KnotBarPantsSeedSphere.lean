@@ -158,8 +158,8 @@ set_option maxHeartbeats 8000000 in
 /-- Every listed move has a fresh vertex, stars an existing face, and has
 exactly the asserted new nonempty faces (X 1489–1496). -/
 theorem sphereStages_certificate : ∀ k : Fin 24,
-    (sphereMoves k).2 ∈ faces (sphereStages k.castSucc) ∧
-      {(sphereMoves k).1} ∉ faces (sphereStages k.castSucc) ∧
+    (sphereMoves k).2 ∈ FiniteSimplicial.faces (sphereStages k.castSucc) ∧
+      {(sphereMoves k).1} ∉ FiniteSimplicial.faces (sphereStages k.castSucc) ∧
       starFacets (sphereStages k.castSucc) (sphereMoves k).2 (sphereMoves k).1 =
         sphereStages k.succ := by
   decide +kernel
@@ -179,9 +179,9 @@ theorem sphereStages_zero :
 theorem sphereStages_move (k : Fin 24) :
     IsStellarMove (complex (sphereStages k.castSucc)) (complex (sphereStages k.succ)) :=
   let h := sphereStages_certificate k
-  ⟨(sphereMoves k).2, (sphereMoves k).1, mem_faces.mp h.1,
-    fun hv => h.2.1 (mem_faces.mpr hv), h.2.2 ▸ complex_starFacets (fun hv => h.2.1 (mem_faces.mpr
-      hv))⟩
+  ⟨(sphereMoves k).2, (sphereMoves k).1, FiniteSimplicial.mem_faces.mp h.1,
+    fun hv => h.2.1 (FiniteSimplicial.mem_faces.mpr hv),
+    h.2.2 ▸ complex_starFacets (fun hv => h.2.1 (FiniteSimplicial.mem_faces.mpr hv))⟩
 
 /-- Every stage is stellar equivalent to the tetrahedral boundary
 (X 1489–1496). -/
