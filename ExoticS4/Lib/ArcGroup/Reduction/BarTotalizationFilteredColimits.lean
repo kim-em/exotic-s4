@@ -13,7 +13,7 @@ import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 /-!
 # Colimits of bounded-below rational bar totalizations
 
-For the rational cochains in X lines 4345–4353 and 4923–4929, a common
+For the rational cochains in X lines 4345–4353 and 4923–4926, a common
 lower bound gives the same finite coproduct index in each total degree
 throughout the diagram. Evaluation and right tensor preserve the
 colimits of the summands, and the finite coproduct preserves them.
@@ -159,18 +159,18 @@ private def isColimit_totalDegree_mapCocone {F : J ⥤ Coefficients k H} {c : Co
       e.hom.app j ≫ (totalDegree k H n).map (c.ι.app j) := ι.naturality (c.ι.app j)
   rw [Category.assoc, h, Iso.inv_hom_id_app_assoc]
 
-/-- The signed rational bar totalization preserves the colimit of a small diagram
-of coefficient complexes with a common lower bound (X lines 4345–4353 and 4923–4929).
-This applies in particular to small filtered diagrams. -/
+/-- Given a small diagram of coefficient complexes with a common lower bound `b`,
+the signed rational bar totalization preserves its colimit (X lines 4345–4353 and
+4923–4926). This applies in particular to small filtered diagrams. -/
 theorem preservesColimit_barTotalization
     {F : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (b : ℤ)
     (hF : ∀ j, (F.obj j).IsStrictlyGE b) : PreservesColimit F (barTotalization k H) :=
   ⟨fun hc => ⟨HomologicalComplex.isColimitOfEval _ _
     (isColimit_totalDegree_mapCocone k H hc b hF)⟩⟩
 
-/-- The canonical colimit comparison is an isomorphism of signed rational bar
-total cochain complexes for a small diagram with a common lower bound
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a small diagram of coefficient complexes with a common lower bound `b`,
+the canonical colimit comparison is an isomorphism of signed rational bar total
+cochain complexes (X lines 4345–4353 and 4923–4926). -/
 def barTotalizationColimitIso
     {F : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (b : ℤ)
     (hF : ∀ j, (F.obj j).IsStrictlyGE b) :
@@ -178,8 +178,9 @@ def barTotalizationColimitIso
   have := preservesColimit_barTotalization k H b hF
   exact (preservesColimitIso (barTotalization k H) F).symm
 
-/-- The forward map is induced by the bar totalizations of the coefficient colimit
-inclusions (X lines 4345–4353 and 4923–4929). -/
+/-- Given a small diagram of coefficient complexes with a common lower bound `b`,
+the forward map of `barTotalizationColimitIso` is induced by the bar totalizations
+of the coefficient colimit inclusions (X lines 4345–4353 and 4923–4926). -/
 @[reassoc (attr := simp)]
 theorem ι_barTotalizationColimitIso_hom
     {F : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (b : ℤ)
@@ -189,8 +190,9 @@ theorem ι_barTotalizationColimitIso_hom
   have := preservesColimit_barTotalization k H b hF
   exact ι_preservesColimitIso_inv _ _ j
 
-/-- Naturality of the signed bar colimit comparison in the coefficient diagram
-(X lines 4345–4353 and 4923–4929). -/
+/-- Given a morphism between two small diagrams of coefficient complexes with a
+common lower bound `b`, the signed bar colimit comparison is natural in the diagram
+(X lines 4345–4353 and 4923–4926). -/
 @[reassoc]
 theorem barTotalizationColimitIso_naturality
     {F G : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (α : F ⟶ G) (b : ℤ)

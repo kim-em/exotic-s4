@@ -27,7 +27,7 @@ the identification of degree-zero bar cohomology with fixed vectors. PI-072
 still requires the comparison with the Ind-derived coefficients and
 equivariant base change at the point atlas.
 
-For X 4345–4353 and 4923–4929,
+For X 4345–4353 and 4923–4926,
 [`barTotalizationColimitIso`](../../ExoticS4/Lib/ArcGroup/Reduction/BarTotalizationFilteredColimits.lean)
 identifies the colimit of the signed rational bar total cochain complexes with
 the signed bar totalization of the coefficient colimit. A common lower bound
