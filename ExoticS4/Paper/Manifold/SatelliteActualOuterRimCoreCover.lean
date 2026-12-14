@@ -89,10 +89,11 @@ private theorem exists_regularRimAngularIntervals_zeroDepthOutsideCores_subset_w
   · exact hfalse
   · exact htrue
 
-/-- Given the actual reference comparison with its exterior cuff phase and a fixed
-positive exterior collar half-width, a single angular margin and pair of closed cores
-at both ends confine the rounded cuff and every uncovered zero-depth outer rim point
-to the physical image of the open band (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a reference homeomorphism satisfying the literal exterior cuff formula at the
+final rounding time and a positive exterior collar half-width `L`, one angular margin
+and one pair of closed cores work at both ends. The image of the open exterior band
+of half-width `L` contains the rounded exterior cuff and every zero-depth outer rim
+point outside both cores (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_regularRimAngularPatch_zeroDepthOutsideCores_subset
     {p : ℕ} {hp : Odd p} {n : ℤ} (T : MarkedSurface ≃ₜ Boundary p hp)
     (hT : ∀ w, physicalBar p hp (T (markedCuff 2 w)).val =

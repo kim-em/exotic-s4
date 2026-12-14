@@ -30,11 +30,16 @@ open private StandardPantsFormula
   from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialRescaledInnerLocal
 
 set_option maxRecDepth 4096 in
-/-- If the rounded exterior cuff and uncovered zero-depth rim arcs lie in the image
-of the open exterior band under the self-smoothed reference comparison, pointwise
-fixation places that same set in the image of the band under the corrected comparison.
-Consequently the corrected comparison has smooth local inverses on both signed outer
-levels and at all greater absolute depths in the exterior cuff cylinder
+/-- Given a four-rim comparison at the final rounding time that agrees with the reference
+off the open rectangles and maps each closed rectangle into its regular rim support,
+assume the reference satisfies the rescaled pants formula with normalizations fixing `0`
+and `1` and the rescaled self-band formula. Use the same self-height correction for both
+comparisons, with rescaled half-widths in `(0, 1 / 15)` and source half-widths in `(0, 1)`.
+Given that the rounded exterior cuff and the uncovered zero-depth rim arcs lie in the
+reference image of the open exterior band of half-width `L`, pointwise fixation puts
+this union in the corrected image of that band. This image contains the failure locus
+of smooth local invertibility. At every exterior cuff point of absolute height at least
+`L`, the corrected comparison takes values outside this image and has a smooth local inverse
 (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_open_band_and_signed_levels
     {p : ℕ} {hp : Odd p} {n : ℤ} {M : MarkedSurface ≃ₜ Boundary p hp} {ε : ℝ}

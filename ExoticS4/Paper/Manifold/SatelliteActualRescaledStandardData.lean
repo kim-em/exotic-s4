@@ -27,10 +27,12 @@ local instance rescaledStandardBoundaryManifold (p : ℕ) (hp : Odd p) :
 private abbrev Boundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (Bar p hp))
 
 set_option maxRecDepth 4096 in
-/-- The self-smoothed rescaled reference retains the normalized pants formula off the
-self-height supports and the exact rescaled formula on the exterior collar. The
-comparison for the same four rounded rim rectangles retains the three literal cuff maps
-and the smooth self-band formula of that reference
+/-- Given a four-rim comparison and a reference satisfying the normalized pants, literal
+cuff, rescaled exterior collar, and rescaled self-band formulas, precompose both with the
+same self-height correction. Its rescaled half-widths lie in `(0, 1 / 15)` and its source
+half-widths lie in `(0, 1)`. The resulting reference retains the normalized pants formula
+off the self-height supports and the exact rescaled exterior collar formula. Both resulting
+comparisons have the three literal cuff maps and the same smooth self-band formula
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_standard_formulas
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : MarkedSurface ≃ₜ Boundary p hp}

@@ -24,9 +24,10 @@ open private exists_regularRimAngularIntervals_zeroDepthOutsideCores_subset_with
   from ExoticS4.Paper.Manifold.SatelliteActualOuterRimCoreCover
 
 set_option maxRecDepth 4096 in
-/-- For each prescribed exterior collar half-width `R > 0` and core-depth bound
-`r > 0`, choose the actual rescaled reference and one simultaneous four-rim
-correction at the final rounding time. The common core depth is less than `r`,
+/-- Given source self-band half-widths `δ i` in `(0, 1)`, a prescribed exterior collar
+half-width `R > 0`, and a core-depth bound `r > 0`, choose the actual rescaled reference
+and one simultaneous four-rim correction at the final rounding time. The common core
+depth is less than `r`,
 twice the common support width is less than `1 / 8`, and the four closed rim
 rectangles map into their respective regular rim supports. The reference `T`
 and the corrected comparison `T'` use the same self-height correction and
