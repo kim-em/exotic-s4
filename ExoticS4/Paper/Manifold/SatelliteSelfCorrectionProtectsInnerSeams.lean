@@ -7,7 +7,7 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialRescaledInnerLocal
 The inner seams are the two end circles of each closed native puncture
 cylinder. The physical heights in the self-band support are strictly
 between these ends, and the protected exterior slab misses the whole
-closed cylinders (X, lines 652–656 and 864–883).
+closed cylinders (X, lines 652–656 and 861–883).
 -/
 
 open TauCeti Set Topology Filter Manifold
@@ -94,8 +94,10 @@ variable {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1)
 variable {R : Bool → ℝ} (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
 
 include hδ in
-/-- The closed bound on self-band support misses the preimage of every native
-inner seam, whose height is zero or one (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a boundary
+homeomorphism `H` satisfying `RadialRescaledSelfBandFormula`, the preimage
+of each native inner seam avoids the closure of `selfBandHeightSupport δ`
+(X, lines 652–656 and 861–883). -/
 theorem innerSeam_preimage_not_mem_closure_selfBandHeightSupport
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hband : RadialRescaledSelfBandFormula p hp n R hR H)
@@ -129,8 +131,10 @@ private theorem preimage_germ_of_eq_off_closed
   filter_upwards [hS.isOpen_compl.mem_nhds hy] with z hz
   exact hK z hz
 
-/-- The actual self-height correction preserves the preimage and the germ of
-the rescaled comparison at each native inner seam (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a boundary
+homeomorphism `H` satisfying `RadialRescaledSelfBandFormula`, precomposition
+with the self-band height correction preserves the preimage of each inner seam
+point and the germ of `H` there (X, lines 652–656 and 861–883). -/
 theorem intrinsicRadialRescaledSmoothInnerSeam_preimage_germ
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hband : RadialRescaledSelfBandFormula p hp n R hR H)
@@ -145,9 +149,12 @@ theorem intrinsicRadialRescaledSmoothInnerSeam_preimage_germ
       (fun h ↦ hx (subset_closure h)))
   · exact innerSeam_preimage_not_mem_closure_selfBandHeightSupport p hp n hδ hR H hband b u w
 
-/-- For the same rescaled comparison with its actual self-height correction,
-the comparison is a smooth local diffeomorphism at the preimage of every
-native inner seam (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and planar
+diffeomorphisms `E b` fixing zero and one, suppose the same boundary
+homeomorphism `H` satisfies the normalized rescaled pants formula at `s = 1`
+and `RadialRescaledSelfBandFormula`. After self-band height correction it is a
+smooth local diffeomorphism at the preimage of every native inner seam point
+(X, lines 652–656 and 861–883). -/
 theorem intrinsicRadialRescaledSmoothInnerSeam_preimage_local
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n 1 E H)
@@ -175,8 +182,10 @@ theorem intrinsicRadialRescaledSmoothInnerSeam_preimage_local
   rw [hpre]
   exact hl.congr_of_eventuallyEq hnear
 
-/-- A later change supported in the protected exterior slab preserves the
-preimage and germ at each native inner seam (X, lines 652–656 and 864–883). -/
+/-- Given boundary homeomorphisms `H` and `K` agreeing at every point whose
+image under `H` lies outside the closure of the protected exterior slab,
+`K` has the same preimage and germ as `H` at each native inner seam point
+(X, lines 652–656 and 861–883). -/
 theorem protectedExteriorSlab_preserves_innerSeam_germ
     (H K : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hK : ∀ x, H x ∉ closure (protectedExteriorSlab p hp n : Set _) → K x = H x)
@@ -193,9 +202,11 @@ theorem protectedExteriorSlab_preserves_innerSeam_germ
   exact preimage_germ_of_eq_off_closed p hp H K
     (isClosed_closure.preimage H.continuous : IsClosed S) hK y hy
 
-/-- A later exterior correction preserves the local diffeomorphism at every
-native inner seam, including for the self-height corrected comparison
-(X, lines 652–656 and 864–883). -/
+/-- Given boundary homeomorphisms `H` and `K` agreeing at every point whose
+image under `H` lies outside the closure of the protected exterior slab,
+if `H` is a smooth local diffeomorphism at the preimage of a native inner seam
+point, then `K` has the same preimage and is a smooth local diffeomorphism there
+(X, lines 652–656 and 861–883). -/
 theorem protectedExteriorSlab_preserves_innerSeam_local
     (H K : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hK : ∀ x, H x ∉ closure (protectedExteriorSlab p hp n : Set _) → K x = H x)

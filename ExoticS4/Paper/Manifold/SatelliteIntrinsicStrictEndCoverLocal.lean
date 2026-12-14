@@ -2,12 +2,13 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicOpenPunctureWallLocal
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialRescaledEndPantsLocal
 
 /-!
-# Coverage of the strict intrinsic end charts
+# Strict open end regions of the intrinsic boundary
 
 Inverting the angular rounding locates each open end point away from the
-separating chord in one strict half-annulus. Rescaling its radius gives the
-exact normalized source coordinate for the corrected boundary comparison
-(X, lines 652–656 and 864–883).
+separating chord in one strict half-annulus. Given the normalized pants and
+self-band formulas for a marked boundary homeomorphism, the rescaled radius
+gives the exact source parameter for the local diffeomorphism after self-band
+height smoothing (X, lines 652–656 and 861–883).
 -/
 
 open TauCeti Set Topology Manifold
@@ -144,8 +145,10 @@ private theorem original_end_preimage_outside_selfBands {R : Bool → ℝ}
   change t.val = (endpointHeight u : ℝ) at hh
   cases u <;> simp [endpointHeight] at hh <;> linarith [t.property.1, t.property.2]
 
-/-- The correction leaves the preimage of every native open end point
-unchanged (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a boundary
+homeomorphism `H` satisfying `RadialRescaledSelfBandFormula`, precomposition
+with the self-band height correction preserves the preimage of every native
+open end point (X, lines 652–656 and 861–883). -/
 theorem intrinsicRadialRescaledSmoothEnd_preimage_eq {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
@@ -165,9 +168,13 @@ theorem intrinsicRadialRescaledSmoothEnd_preimage_eq {δ : Fin 2 → ℝ}
   exact T.symm_apply_eq.mpr ((congrArg H hs).trans (H.apply_symm_apply y)).symm
 
 set_option maxRecDepth 4096 in
-/-- At every open end point off the rounded separating chord, the corrected
-comparison is smoothly locally invertible at its preimage
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and planar
+diffeomorphisms `E b` fixing zero and one, suppose the same boundary
+homeomorphism `H` satisfies the normalized rescaled pants formula at `s`
+and `RadialRescaledSelfBandFormula`. After self-band height correction it is a
+smooth local diffeomorphism at the preimage of each native open end point whose
+inverse under the angular rounding lies off the separating chord
+(X, lines 652–656 and 861–883). -/
 theorem intrinsicRadialRescaledSmoothStrictEnd_preimage_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
