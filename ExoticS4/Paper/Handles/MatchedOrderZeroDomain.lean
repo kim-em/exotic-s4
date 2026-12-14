@@ -125,7 +125,8 @@ private theorem quotientTraces_isMatched (a : ActiveData k)
   dsimp only [ActiveData.map, quotientTraces]
   exact ⟨by linear_combination -hL, by linear_combination -hM, by linear_combination 4 * hW⟩
 
-private abbrev FramedSurface (a : ActiveData k) := MvPolynomial (Fin 2) (SignedSurface a)
+/-- The matching surface with the two frame variables adjoined (X l.6132–6139). -/
+abbrev FramedSurface (a : ActiveData k) := MvPolynomial (Fin 2) (SignedSurface a)
 
 private def surfacePolynomialMap (a : ActiveData k) :
     MvPolynomial Coordinate k →ₐ[k] FramedSurface a :=
@@ -134,21 +135,19 @@ private def surfacePolynomialMap (a : ActiveData k) :
   MvPolynomial.aeval (signedAffineCoordinates ⟨f t.x, f t.y, f t.X, f t.Y, f t.z⟩
     (MvPolynomial.X 0) (MvPolynomial.X 1))
 
-private def surfaceDenominators (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k)) :
+/-- The ordinary test polynomials restricted to the framed signed surface
+(X l.6138–6143). -/
+@[no_expose] def surfaceDenominators (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k)) :
     Submonoid (FramedSurface a) :=
   Submonoid.closure (surfacePolynomialMap a '' ordinary (signedTests a tests))
 
-set_option maxHeartbeats 800000 in
--- The quotient and localization maps have nested definitional reductions.
-/-- The order-zero matched scalar ring is an integral domain on the prescribed
-signed branch whenever the ordinary open contains a (k)-point. This gives the
-domain required for the all-order comparison of Lemma 10.1
-(X l.6113–6146, 6164–6170). -/
-theorem orderZeroDomain (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k))
-    (h : a.h03 ≠ 0) (H : a.h12 ≠ 0) (hc : a.c12 ^ 2 ≠ 4) (hC : a.c12 ≠ 0)
-    (hδ : a.h03 * (4 - a.c03 ^ 2) ≠ 1)
-    (point : OrderZeroRing a (signedTests a tests) →ₐ[k] k) :
-    IsDomain (OrderZeroRing a (signedTests a tests)) := by
+set_option maxHeartbeats 4000000 in
+-- Extensionality checks compare the nested monic quotients and localizations.
+/-- The signed order-zero quotient is the framed matching surface with its ordinary
+tests inverted (X l.6113–6146). -/
+@[no_expose] def orderZeroLocalizationEquiv (a : ActiveData k)
+    (tests : Set (MvPolynomial Coordinate k)) (h : a.h03 ≠ 0) (H : a.h12 ≠ 0) :
+    OrderZeroRing a (signedTests a tests) ≃ₐ[k] Localization (surfaceDenominators a tests) := by
   let S := OS a tests
   let σ := orderZeroMap a (signedTests a tests)
   let M := surfaceDenominators a tests
@@ -212,15 +211,6 @@ theorem orderZeroDomain (a : ActiveData k) (tests : Set (MvPolynomial Coordinate
       exact orderZeroMap_isUnit a (signedTests a tests) ⟨p, hp⟩
     | one => simpa only [map_one] using (isUnit_one (M := S))
     | mul p q _ _ hp hq => simpa only [map_mul] using hp.mul hq
-  let : IsDomain (SignedSurface a) := signedSurface_isDomain _ h H hc hC hδ
-  let : IsDomain L := IsLocalization.isDomain_localization (fun p hp => by
-    rw [mem_nonZeroDivisors_iff_ne_zero]
-    intro hzero
-    have hp' := hunit ⟨p, hp⟩
-    have hu := hp'.map point
-    change IsUnit (point (β p)) at hu
-    rw [hzero, map_zero, map_zero] at hu
-    exact not_isUnit_zero hu)
   let g : L →ₐ[k] S := IsLocalization.liftAlgHom (A := k) (R := FramedSurface a)
     (M := M) (S := L) (P := S) (f := β) hunit
   let loc : FramedSurface a →ₐ[k] L := IsScalarTower.toAlgHom _ _ _
@@ -254,18 +244,88 @@ theorem orderZeroDomain (a : ActiveData k) (tests : Set (MvPolynomial Coordinate
         congrArg C ht.second
     · simpa only [map_sub, map_add, map_mul, map_pow, map_ofNat] using congrArg C ht.third
   let F := orderZeroLift a (signedTests a tests) f hf hEq
+  have hF (c : Coordinate) :
+      F (σ (MvPolynomial.X c)) = loc (surfacePolynomialMap a (MvPolynomial.X c)) :=
+    orderZeroLift_map a (signedTests a tests) f hf hEq (MvPolynomial.X c)
+  have hg (p : FramedSurface a) : g (algebraMap (FramedSurface a) L p) = β p :=
+    IsLocalization.lift_eq (M := M) (S := L) (g := β.toRingHom) hunit p
   have hleft : g.comp F = AlgHom.id k S := by
     refine orderZeroHom_ext (R := S) a (signedTests a tests) (g.comp F) (AlgHom.id k S) ?_
     intro c
-    rw [AlgHom.comp_apply, orderZeroLift_map, AlgHom.id_apply]
+    change g (F (σ (MvPolynomial.X c))) = σ (MvPolynomial.X c)
+    rw [hF]
     change g (algebraMap (FramedSurface a) L (surfacePolynomialMap a (MvPolynomial.X c))) = _
-    rw [show g (algebraMap (FramedSurface a) L (surfacePolynomialMap a (MvPolynomial.X c))) =
-      β (surfacePolynomialMap a (MvPolynomial.X c)) from
-        IsLocalization.lift_eq (M := M) (g := β.toRingHom) hunit _]
+    rw [hg]
     exact AlgHom.congr_fun hcomp _
-  exact (show Function.Injective F from (fun x y he => by
-    have hx' := AlgHom.congr_fun hleft x
-    have hy' := AlgHom.congr_fun hleft y
-    exact hx'.symm.trans ((congrArg g he).trans hy'))).isDomain F
+  have hforward : F.comp β = loc := by
+    apply MvPolynomial.algHom_ext'
+    · have hsurface : F.comp α = loc.comp (IsScalarTower.toAlgHom k (SignedSurface a) _) := by
+        apply signedSurfaceHom_ext a
+        · change F (α (signedSurfaceTraces a).x) = loc (MvPolynomial.C (signedSurfaceTraces a).x)
+          rw [hx]
+          simpa only [surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates,
+            t, quotientTraces, σ, handle] using hF (.inl .a03)
+        · change F (α (signedSurfaceTraces a).y) = loc (MvPolynomial.C (signedSurfaceTraces a).y)
+          rw [hy]
+          simpa only [surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates,
+            t, quotientTraces, σ, handle] using hF (.inl .b03)
+        · change F (α (signedSurfaceTraces a).X) = loc (MvPolynomial.C (signedSurfaceTraces a).X)
+          rw [hX]
+          simpa only [surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates,
+            t, quotientTraces, σ, handle] using hF (.inl .a12)
+        · change F (α (signedSurfaceTraces a).Y) = loc (MvPolynomial.C (signedSurfaceTraces a).Y)
+          rw [hY]
+          simpa only [surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates,
+            t, quotientTraces, σ, handle] using hF (.inl .b12)
+        · change F (α (signedSurfaceTraces a).z) = loc (MvPolynomial.C (signedSurfaceTraces a).z)
+          rw [hz]
+          simpa only [surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates,
+            t, quotientTraces, σ, handle] using hF (.inl .ab45)
+      apply AlgHom.ext
+      intro p
+      change F (β (MvPolynomial.C p)) = loc (MvPolynomial.C p)
+      rw [show β (MvPolynomial.C p) = α p from MvPolynomial.aevalTower_C _ _ _]
+      exact AlgHom.congr_fun hsurface p
+    · intro i
+      change F (β (MvPolynomial.X i)) = loc (MvPolynomial.X i)
+      fin_cases i
+      · change F (β (MvPolynomial.X (0 : Fin 2))) = loc (MvPolynomial.X 0)
+        simpa only [β, MvPolynomial.aevalTower_X, Matrix.cons_val_zero, surfacePolynomialMap,
+          MvPolynomial.aeval_X, signedAffineCoordinates, handle] using hF (.inl .frame03)
+      · change F (β (MvPolynomial.X (1 : Fin 2))) = loc (MvPolynomial.X 1)
+        simpa only [β, MvPolynomial.aevalTower_X, Matrix.cons_val_one, Matrix.cons_val_zero,
+          surfacePolynomialMap, MvPolynomial.aeval_X, signedAffineCoordinates, handle] using
+            hF (.inl .frame12)
+  have hright : F.comp g = AlgHom.id k L := by
+    refine IsLocalization.algHom_ext (R := k) (A := FramedSurface a) (L := L) (B := L) M ?_
+    apply AlgHom.ext
+    intro p
+    change F (g (algebraMap (FramedSurface a) L p)) = loc p
+    rw [hg]
+    exact AlgHom.congr_fun hforward p
+  exact AlgEquiv.ofAlgHom F g hright hleft
+
+/-- The order-zero matched scalar ring is an integral domain on the prescribed
+signed branch whenever the ordinary open contains a `k`-point. This gives the
+domain required for the all-order comparison of Lemma 10.1
+(X l.6113–6146, 6164–6170). -/
+theorem orderZeroDomain (a : ActiveData k) (tests : Set (MvPolynomial Coordinate k))
+    (h : a.h03 ≠ 0) (H : a.h12 ≠ 0) (hc : a.c12 ^ 2 ≠ 4) (hC : a.c12 ≠ 0)
+    (hδ : a.h03 * (4 - a.c03 ^ 2) ≠ 1)
+    (point : OrderZeroRing a (signedTests a tests) →ₐ[k] k) :
+    IsDomain (OrderZeroRing a (signedTests a tests)) := by
+  let M := surfaceDenominators a tests
+  let L := Localization M
+  let e := orderZeroLocalizationEquiv a tests h H
+  let p : L →ₐ[k] k := point.comp e.symm.toAlgHom
+  let : IsDomain (SignedSurface a) := signedSurface_isDomain _ h H hc hC hδ
+  let : IsDomain L := IsLocalization.isDomain_localization (fun q hq => by
+    rw [mem_nonZeroDivisors_iff_ne_zero]
+    intro hzero
+    have hu := (IsLocalization.map_units (M := M) L ⟨q, hq⟩).map p
+    change IsUnit (p (algebraMap (FramedSurface a) L q)) at hu
+    rw [hzero, map_zero, map_zero] at hu
+    exact not_isUnit_zero hu)
+  exact e.injective.isDomain e
 
 end ExoticS4.Handles.MatchedArcs

@@ -14,7 +14,7 @@ Jacobian minor is nonzero (X 1153–1189, 6113–6146).
 
 namespace ExoticS4.Handles.MatchedArcs
 
-open MvPolynomial
+open MvPolynomial ExoticS4.Characters SL2
 
 variable {k : Type} [Field k] [CharZero k] {B : BarGroups}
 
@@ -110,6 +110,42 @@ theorem pin_matchingTests_ne_zero {p : MatchedPinData ℂ B}
       (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
         (mul_ne_zero (pow_ne_zero _ (by norm_num)) hX) hx) hY) hy) hx) p.generic.2.1)
       p.generic.2.2.2) hpivot)
+
+/-- Polarization and division recover the chosen signed coordinates from the
+actual free pairs of the generic pin (X l.6102–6129). -/
+theorem recoverPinExteriorTraces (p : MatchedPinData ℂ B)
+    (hgen : AlgebraicIndependent ℚ ![p.x, p.y, p.X, p.Y])
+    (hC : Transcendental ℚ (p.C ^ 2)) :
+    recoverExteriorTraces (2⁻¹ : ℂ) (pinActiveData p)
+      (fun i => PairTraceSquares.ofPair (p.ρ i (B.selfA i)) (p.ρ i (B.selfB i))) =
+      ⟨p.x, p.y, p.X, p.Y, (p.Z + p.X * p.x) / 2⟩ := by
+  let t : SignedHandleTraces ℂ := ⟨p.x, p.y, p.X, p.Y, (p.Z + p.X * p.x) / 2⟩
+  have hz : 2 * t.z - t.X * t.x = p.Z := by dsimp only [t]; ring
+  have hprod : tr (p.ρ 2 (B.selfA 2 * B.selfB 2)) = t.z := by
+    change (p.ρ 2 (B.selfA 2 * B.selfB 2)).val.trace = t.z
+    linear_combination -(1 / 2 : ℂ) * p.Z_def
+  have ofTraces_congr {a b c x y z : ℂ} (ha : a = x) (hb : b = y) (hc : c = z) :
+      PairTraceSquares.ofTraces a b c = PairTraceSquares.ofTraces x y z := by
+    rw [ha, hb, hc]
+  have hpairs :
+      (fun i => PairTraceSquares.ofPair (p.ρ i (B.selfA i)) (p.ρ i (B.selfB i))) =
+      exteriorTraceSquares (pinActiveData p) t := by
+    funext i
+    rw [PairTraceSquares.ofPair_eq_ofTraces, ← map_mul]
+    fin_cases i
+    · exact ofTraces_congr p.matched.p0.1 p.matched.p1.1 p.tr_c
+    · exact ofTraces_congr p.matched.p2.1 p.matched.p3.1 p.tr_C
+    · exact ofTraces_congr p.matched.p2.2 p.matched.p0.2.1 hprod
+  have hCn : p.C ≠ 0 := fun he => hC.ne_zero (by simp [he])
+  have hx : t.x ≠ 0 := (hgen.transcendental 0).ne_zero
+  have hX : t.X ≠ 0 := (hgen.transcendental 2).ne_zero
+  have hY : t.Y ≠ 0 := (hgen.transcendental 3).ne_zero
+  rw [hpairs]
+  apply recoverExteriorTraces_exteriorTraceSquares _ (by norm_num)
+  · rw [hz]
+    exact ⟨p.eqs.first, p.eqs.second, p.eqs.fricke⟩
+  · exact isUnit_iff_ne_zero.mpr (mul_ne_zero hY hCn)
+  · exact isUnit_iff_ne_zero.mpr (mul_ne_zero hX hx)
 
 /-- The five sign tests and the specified exterior minor may be adjoined to the
 ordinary tests at the generic complex pin (X l.6113–6146, 6174–6177). -/

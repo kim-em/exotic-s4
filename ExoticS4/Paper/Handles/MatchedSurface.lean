@@ -314,6 +314,42 @@ theorem signedSurfaceTraces_isMatched (hh : a.h03 ≠ 0) (hH : a.h12 ≠ 0) :
     rw [ha] at he
     linear_combination he
 
+/-- The five signed trace coordinates determine an algebra map out of the
+matching surface (X l.6127–6131). -/
+theorem signedSurfaceHom_ext (f g : SignedSurface a →ₐ[k] R)
+    (hx : f (signedSurfaceTraces a).x = g (signedSurfaceTraces a).x)
+    (hy : f (signedSurfaceTraces a).y = g (signedSurfaceTraces a).y)
+    (hX : f (signedSurfaceTraces a).X = g (signedSurfaceTraces a).X)
+    (hY : f (signedSurfaceTraces a).Y = g (signedSurfaceTraces a).Y)
+    (hz : f (signedSurfaceTraces a).z = g (signedSurfaceTraces a).z) : f = g := by
+  apply AlgHom.toRingHom_injective
+  apply AdjoinRoot.ringHom_ext
+  · apply AdjoinRoot.ringHom_ext
+    · apply Polynomial.ringHom_ext'
+      · apply AdjoinRoot.ringHom_ext
+        · apply Polynomial.ringHom_ext'
+          · apply RingHom.ext
+            intro c
+            change f (algebraMap k (SignedSurface a) c) = g (algebraMap k (SignedSurface a) c)
+            rw [f.commutes, g.commutes]
+          · exact hx
+        · exact hy
+      · exact hX
+    · exact hY
+  · let t := signedSurfaceTraces a
+    let Z := AdjoinRoot.root (coverPolynomial a)
+    have hhalf : (2 : SignedSurface a) * algebraMap k (SignedSurface a) 2⁻¹ = 1 := by
+      simpa only [map_ofNat] using inv_parameter (R := SignedSurface a) (2 : k) (by norm_num)
+    have he : 2 * t.z - t.X * t.x = Z := by
+      change 2 * ((Z + t.X * t.x) * algebraMap k (SignedSurface a) 2⁻¹) - t.X * t.x = Z
+      linear_combination (Z + t.X * t.x) * hhalf
+    change f Z = g Z
+    rw [← he, map_sub, map_sub, map_mul, map_mul, map_mul, map_mul, map_ofNat, map_ofNat]
+    change f t.x = g t.x at hx
+    change f t.X = g t.X at hX
+    change f t.z = g t.z at hz
+    rw [hx, hX, hz]
+
 end Coordinates
 
 end ExoticS4.Handles.MatchedArcs
