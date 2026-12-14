@@ -56,8 +56,9 @@ variable {J : Type u} [SmallCategory J] [IsFiltered J]
   {F : J ⥤ ComoduleCat.{u, u, u} k C} {c : Cocone F}
   {V : ComoduleCat.{u, u, u} k C} [Module.Finite k V]
 
-/-- A morphism from a finite-dimensional rational comodule to a filtered colimit
-factors through a stage as a comodule morphism (X 4345–4353). -/
+/-- Given a colimit cocone for a small filtered diagram of rational comodules
+and a morphism from a finite-dimensional rational comodule to its vertex,
+the morphism factors through a stage as a comodule morphism (X 4345–4353). -/
 theorem exists_hom_of_isColimit (hc : IsColimit c) (f : V ⟶ c.pt) :
     ∃ (j : J) (g : V ⟶ F.obj j), g ≫ c.ι.app j = f := by
   let U := forget₂ (ComoduleCat.{u, u, u} k C) (ModuleCat.{u} k)
@@ -105,8 +106,9 @@ theorem exists_hom_of_isColimit (hc : IsColimit c) (f : V ⟶ c.pt) :
   change (g ≫ U.map (F.map r)) ≫ U.map (c.ι.app _) = U.map f
   rw [Category.assoc, ← U.map_comp, c.w r, hg]
 
-/-- Two maps from a finite-dimensional rational comodule that agree in a
-filtered colimit agree at a common stage (X 4345–4353). -/
+/-- Given two morphisms from a finite-dimensional rational comodule to stages
+of a small filtered diagram that agree in a specified colimit cocone,
+their images agree at a common stage (X 4345–4353). -/
 theorem exists_eq_of_isColimit (hc : IsColimit c) {i j : J}
     (f : V ⟶ F.obj i) (g : V ⟶ F.obj j)
     (h : f ≫ c.ι.app i = g ≫ c.ι.app j) :
