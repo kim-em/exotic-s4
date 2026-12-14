@@ -8,7 +8,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 /-!
 # The mapping cone of the comparison for a short exact sequence
 
-The three-term complexes used in bounded realization (X, lines 4323–4353 and
+The three-term complexes used in bounded realization (X, lines 4321–4328 and
 4673–4717) are, after shifting, mapping cones of the canonical maps from the
 cones of the first arrows to the third objects.
 -/
@@ -25,7 +25,7 @@ universe v u
 variable {H : Type u} [Category.{v} H] [Abelian H]
 
 /-- The differentials of the three-term test, viewed as maps of complexes concentrated
-in degree zero (X, lines 4323–4327). -/
+in degree zero (X, lines 4321–4328). -/
 abbrev shortExactTestStalks (K : CochainComplex H ℤ) :=
   (ShortComplex.mk (K.d 0 1) (K.d 1 2) (K.d_comp_d 0 1 2)).map
     (HomologicalComplex.single H (.up ℤ) 0)
@@ -98,7 +98,7 @@ private def doubleConeXIso (K : CochainComplex H ℤ) [K.IsStrictlyGE 0]
 
 /-- The shifted three-term test is isomorphic as a cochain complex to the cone of
 `Cone(f[0]) ⟶ C[0]`. The component in degree −2 has sign −1 and the other two
-have sign +1 (X, lines 4323–4327). -/
+have sign +1 (X, lines 4321–4328). -/
 def shortExactTestMappingConeIso (K : CochainComplex H ℤ) [K.IsStrictlyGE 0] [K.IsStrictlyLE 2] :
     K⟦(2 : ℤ)⟧ ≅ CochainComplex.mappingCone (descShortComplex (shortExactTestStalks K)) := by
   refine Hom.isoOfComponents (doubleConeXIso K) ?_
@@ -145,7 +145,7 @@ def shortExactTestMappingConeIso (K : CochainComplex H ℤ) [K.IsStrictlyGE 0] [
 
 open TauCeti.HomotopyCategory.Bounded
 
-/-- The functor placing objects in degree zero as bounded complexes (X, lines 4323–4327). -/
+/-- The functor placing objects in degree zero as bounded complexes (X, lines 4321–4328). -/
 abbrev boundedStalkFunctor (H : Type u) [Category.{v} H] [Abelian H] :
     H ⥤ CochainComplex.Bounded H :=
   (CochainComplex.bounded H).lift (HomologicalComplex.single H (.up ℤ) 0)
@@ -163,14 +163,14 @@ private def boundedStalkQuotientIso : boundedStalkFunctor H ⋙ quotient H ≅ s
       (singleFunctorCompιIso H 0).symm)
 
 /-- The canonical comparison from the cone of the first stalk map to the third stalk,
-induced by the zero composite in `S` (X, lines 4323–4327). -/
+induced by the zero composite in `S` (X, lines 4321–4328). -/
 abbrev boundedStalkComparison (S : ShortComplex H) :
     CochainComplex.Bounded.mappingCone (S.map (boundedStalkFunctor H)).f ⟶
       (S.map (boundedStalkFunctor H)).X₃ :=
   ObjectProperty.homMk (descShortComplex (S.map (HomologicalComplex.single H (.up ℤ) 0)))
 
 /-- In the bounded homotopy category, the short exact test from the generation theorem,
-shifted by two, is the cone of the stalk comparison (X, lines 4323–4353 and 4673–4717). -/
+shifted by two, is the cone of the stalk comparison (X, lines 4321–4328 and 4673–4717). -/
 def shortExactTestBoundedMappingConeIso (K : CochainComplex H ℤ) (hK : CochainComplex.bounded H K)
     [K.IsStrictlyGE 0] [K.IsStrictlyLE 2] :
     (mk K hK)⟦(2 : ℤ)⟧ ≅ (quotient H).obj (CochainComplex.Bounded.mappingCone
@@ -229,9 +229,9 @@ private theorem isZero_obj_boundedStalkComparisonCone (S : ShortComplex H)
   exact totalization_isZero (𝟙 T) hT hT (by change IsIso (𝟙 T.obj₁); infer_instance)
     (by change IsIso (𝟙 T.obj₂); infer_instance) hV
 
-/-- A supplied triangulated realization kills the three-term test when its two stalk maps
+/-- Given a triangulated realization `G`, it kills the three-term test when its two stalk maps
 are the first two arrows of a distinguished triangle and the indicated negative Hom
-vanishes (X, lines 4323–4327). -/
+vanishes (X, lines 4321–4328). -/
 private theorem isZero_obj_shortExactTest (K : CochainComplex H ℤ) (hK : CochainComplex.bounded H K)
     [K.IsStrictlyGE 0] [K.IsStrictlyLE 2]
     (image : let S := ShortComplex.mk (K.d 0 1) (K.d 1 2) (K.d_comp_d 0 1 2)
@@ -244,9 +244,10 @@ private theorem isZero_obj_shortExactTest (K : CochainComplex H ℤ) (hK : Cocha
   exact IsZero.of_full_of_faithful_of_isZero (shiftFunctor E (2 : ℤ)) _
     (((G.commShiftIso (2 : ℤ)).app (mk K hK)).isZero_iff.1 hShift)
 
-/-- If the image of each short exact sequence under `singleFunctor H 0 ⋙ G` extends
-to a distinguished triangle and the indicated negative Hom vanishes, then `G` kills
-the tests in the generation theorem (X, lines 4323–4353 and 4673–4717). -/
+/-- Given a triangulated functor `G` whose image of each short exact sequence under
+`singleFunctor H 0 ⋙ G` extends to a distinguished triangle with vanishing negative Hom
+`Hom(R.X₁[1], R.X₃) = 0`, `G` kills the short exact test complexes from the generation
+theorem (X, lines 4321–4328 and 4673–4717). -/
 theorem isZero_obj_of_shortExactComplexes
     (image : ∀ S : ShortComplex H, S.ShortExact →
       let R := S.map (singleFunctor H 0 ⋙ G)
@@ -276,8 +277,10 @@ theorem isZero_obj_of_shortExactComplexes
     simpa using negative (e₁.inv⟦(1 : ℤ)⟧' ≫ a ≫ e₃.hom)
   exact (G.mapIso e).isZero_iff.1 (isZero_obj_shortExactTest G K hK ⟨⟨δ', heart'⟩, negative'⟩)
 
-/-- The same hypotheses on the image stalks imply vanishing on all bounded acyclic complexes
-(X, lines 4323–4353 and 4673–4717). -/
+/-- Given a triangulated functor `G` whose image of each short exact sequence under
+`singleFunctor H 0 ⋙ G` extends to a distinguished triangle with vanishing negative Hom
+`Hom(R.X₁[1], R.X₃) = 0`, `G` vanishes on all bounded acyclic complexes
+(X, lines 4321–4328 and 4673–4717). -/
 theorem isZero_obj_of_boundedAcyclic
     (image : ∀ S : ShortComplex H, S.ShortExact →
       let R := S.map (singleFunctor H 0 ⋙ G)
