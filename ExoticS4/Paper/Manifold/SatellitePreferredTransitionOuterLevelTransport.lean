@@ -1,17 +1,19 @@
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionCuffBuffer
-import ExoticS4.Paper.Manifold.SatellitePreferredTransitionOuterAnchorIsotopy
+import ExoticS4.Paper.Manifold.SatellitePreferredTransitionOuterLevelIsotopy
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionTargetCoordinates
 import Mathlib.Geometry.Manifold.Diffeomorph
 import Mathlib.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 
 /-!
-# Conditional target coordinate change at the preferred outer anchors
+# Conditional target coordinate change at the preferred outer levels
 
-The two supplied isotopies straighten the parametrized outer levels of the
-preferred exterior cuff comparison (X, §2.2, lines 652–656, and §2.4,
-lines 864–883). The physical comparison over the open buffer is preserved by
-precomposing the physical parametrization with the inverse diffeomorphism.
+Given two supplied smooth isotopies straightening the parametrized outer level
+circles of the preferred exterior cuff comparison, relative isotopy extension
+produces a target cylinder diffeomorphism realizing those parametrizations
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). The physical comparison over
+the open buffer is preserved by precomposing the physical parametrization with
+the inverse diffeomorphism.
 -/
 
 open Set Filter Topology Manifold
@@ -49,14 +51,14 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {W : Type*} [TopologicalSpace W] [ChartedSpace Y W]
 
 /-- Given the open buffer coordinates, a smooth diffeomorphism to the physical target, and
-smooth isotopies of the two parametrized outer anchors, suppose their full tracks lie in
+smooth isotopies of the two parametrized outer level circles, suppose their full tracks lie in
 disjoint open subsets of the buffer image away from the zero-depth circle. The transported
 coordinates have the same image and the prescribed parametrizations at the signed outer levels.
 Inverse precomposition of the physical target diffeomorphism preserves the physical comparison
 everywhere on the open buffer. The ambient diffeomorphism fixes a neighborhood of the
 zero-depth circle and is the identity off a compact subset of the two open sets
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_outerAnchorTargetCoordinates
+theorem exists_preferredTransition_outerLevelTargetCoordinates
     {L R a b : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)
     (hzero : ∀ w : Circle, preferredTransitionCuffCoordinates E (w, 0) = (w, 0))
@@ -80,7 +82,7 @@ theorem exists_preferredTransition_outerAnchorTargetCoordinates
       (∀ w : Circle, preferredTransitionCuffCoordinates E' (w, R) = (w, b)) ∧
       (∀ w : Circle, preferredTransitionCuffCoordinates E' (w, 0) = (w, 0)) := by
   obtain ⟨H, hlower, hupper, hnear, K, hK, hKU, hfix⟩ :=
-    exists_preferredTransition_outerAnchorDiffeomorph I₁ I₂ hg₁ hg₂ hU hV hUV hdisj hI₁ hI₂
+    exists_preferredTransition_outerLevelDiffeomorph I₁ I₂ hg₁ hg₂ hU hV hUV hdisj hI₁ hI₂
   have hrange := range_comp_eq_of_fixed_compl H (fun x hx ↦ hfix x fun h ↦ hx (himage (hKU h)))
   refine ⟨H, K, hK, hKU, hfix, hnear, ?_, hrange, ?_, ?_, ?_, ?_⟩
   · exact preferredTransition_targetCoordinates_isOpenEmbedding hE H

@@ -6,10 +6,11 @@ import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 import TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
 
 /-!
-# Relative isotopy extension for the preferred outer anchors
+# Relative isotopy extension for the preferred outer level circles
 
-The two smooth isotopies of parametrized circles are inputs. Relative isotopy extension
-preserves the parametrizations and fixes a neighborhood of the central circle
+Given two smooth isotopies of parametrized circles whose tracks lie in disjoint open
+subsets of the cylinder avoiding the zero-depth circle, relative isotopy extension
+preserves the parametrizations and fixes a neighborhood of the zero-depth circle
 (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
 
@@ -29,7 +30,7 @@ private abbrev CylinderCurve := C^∞⟮𝓡 1, Circle; CylinderModel, Cylinder�
 a cylinder diffeomorphism realizes the endpoint map and is the identity off a compact
 subset of that open set
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-private theorem exists_outerAnchorExtension {f g : CylinderCurve}
+private theorem exists_circleIsotopyExtension {f g : CylinderCurve}
     (F : SmoothIsotopy f g) {U : Set Cylinder} (hU : IsOpen U)
     (hF : ∀ t w, F (t, w) ∈ U) :
     ∃ H : CylinderDiff, (∀ w, H (f w) = g w) ∧
@@ -50,11 +51,12 @@ private theorem exists_outerAnchorExtension {f g : CylinderCurve}
   · rw [Diffeotopy.final_apply]
     exact hfix 1 x (fun h ↦ hx (interior_subset h))
 
-/-- Given smooth isotopies of the two outer anchors to parametrized latitudes with full
-tracks in disjoint open sets avoiding the central circle, a compactly supported cylinder
-diffeomorphism realizes both endpoint maps and fixes a neighborhood of the central circle
+/-- Given smooth isotopies of the two outer level circles to horizontal circles with
+standard parametrizations and full tracks in disjoint open sets avoiding the zero-depth
+circle, a compactly supported cylinder diffeomorphism realizes both endpoint maps and
+fixes a neighborhood of the zero-depth circle
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_outerAnchorDiffeomorph {f₁ g₁ f₂ g₂ : CylinderCurve}
+theorem exists_preferredTransition_outerLevelDiffeomorph {f₁ g₁ f₂ g₂ : CylinderCurve}
     (F : SmoothIsotopy f₁ g₁) (G : SmoothIsotopy f₂ g₂)
     {a b : ℝ} (ha : ∀ w, g₁ w = (w, a)) (hb : ∀ w, g₂ w = (w, b))
     {U V : Set Cylinder} (hU : IsOpen U) (hV : IsOpen V) (hd : Disjoint U V)
@@ -63,8 +65,8 @@ theorem exists_preferredTransition_outerAnchorDiffeomorph {f₁ g₁ f₂ g₂ :
     ∃ H : CylinderDiff, (∀ w, H (f₁ w) = (w, a)) ∧ (∀ w, H (f₂ w) = (w, b)) ∧
       (∀ w : Circle, H =ᶠ[𝓝 (w, 0)] id) ∧
       ∃ K : Set Cylinder, IsCompact K ∧ K ⊆ U ∪ V ∧ ∀ x ∉ K, H x = x := by
-  obtain ⟨A, hA, K, hK, hKU, hAK⟩ := exists_outerAnchorExtension F hU hF
-  obtain ⟨B, hB, L, hL, hLV, hBL⟩ := exists_outerAnchorExtension G hV hG
+  obtain ⟨A, hA, K, hK, hKU, hAK⟩ := exists_circleIsotopyExtension F hU hF
+  obtain ⟨B, hB, L, hL, hLV, hBL⟩ := exists_circleIsotopyExtension G hV hG
   have hsub : K ∪ L ⊆ U ∪ V := union_subset_union hKU hLV
   have hfix (x : Cylinder) (hx : x ∉ K ∪ L) : (A.trans B) x = x := by
     change B (A x) = x

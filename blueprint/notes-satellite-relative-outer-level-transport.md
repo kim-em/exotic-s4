@@ -6,16 +6,16 @@ pairs of pants on its boundary, and the separating exterior cuff. The Lean
 results give a conditional change of target coordinates for the exterior cuff
 comparison.
 
-`exists_preferredTransition_outerAnchorDiffeomorph` takes two supplied smooth
+`exists_preferredTransition_outerLevelDiffeomorph` takes two supplied smooth
 isotopies through parametrized embeddings of the circle. Their full tracks
 lie in disjoint open subsets of the cylinder that avoid its zero-depth circle.
 Each track is compact by continuity on $[0,1] \times S^1$. Relative isotopy
 extension yields a diffeomorphism supported in a compact subset of each open
-set. Their composite realizes both prescribed latitude parametrizations and
+set. Their composite realizes both prescribed horizontal circle parametrizations and
 fixes the open complement of the union of the two compact sets, which contains
 the zero-depth circle.
 
-`exists_preferredTransition_outerAnchorTargetCoordinates` assumes that both
+`exists_preferredTransition_outerLevelTargetCoordinates` assumes that both
 open sets lie in the image of the open cuff buffer under its coordinate
 embedding $E$. For the resulting cylinder diffeomorphism $H$, the coordinates
 $E' = H \circ E$ are an open embedding with the same image as $E$. They have the

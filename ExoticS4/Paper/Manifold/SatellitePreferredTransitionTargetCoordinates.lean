@@ -71,7 +71,7 @@ theorem preferredTransitionCuffCoordinates_fixedZero {L : ℝ} (hL : 0 < L)
 to a horizontal circle with its standard parametrization, the extended
 transported coordinates are that parametrization on the level
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem preferredTransitionCuffCoordinates_repairedLevel {L t d : ℝ} (ht : |t| < L)
+theorem preferredTransitionCuffCoordinates_level {L t d : ℝ} (ht : |t| < L)
     (E : preferredTransitionCuffBuffer L → Cylinder) (H : CylinderDiff)
     (hlevel : ∀ w : Circle, H (E ⟨(w, t), ht⟩) = (w, d)) (w : Circle) :
     preferredTransitionCuffCoordinates (H ∘ E) (w, t) = (w, d) :=
@@ -86,6 +86,6 @@ theorem preferredTransitionCuffCoordinates_angularDiffeomorph {L t d : ℝ} (ht 
     (hlevel : ∀ w : Circle, H (E ⟨(w, t), ht⟩) = (w, d)) (w : Circle) :
     (preferredTransitionCuffCoordinates (H ∘ E) (w, t)).1 =
       (Diffeomorph.refl (𝓡 1) Circle ∞) w :=
-  congrArg Prod.fst (preferredTransitionCuffCoordinates_repairedLevel ht E H hlevel w)
+  congrArg Prod.fst (preferredTransitionCuffCoordinates_level ht E H hlevel w)
 
 end ExoticS4.KnotBar.Satellite
