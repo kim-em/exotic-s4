@@ -1,12 +1,12 @@
 import ExoticS4.Paper.Manifold.SatelliteCollarReparametrization
 import ExoticS4.Paper.Manifold.SatelliteCollarAbsorptionPlane
-import ExoticS4.Paper.Manifold.SatelliteAnnulusCollar
+import ExoticS4.Paper.Manifold.SatelliteBoundaryCollarScale
 
 /-! # The longitude-normal rectangle in the original satellite exterior
 
 The explicit planar absorption uses the original meridian parameter and
 a longitude interval strictly inside the principal-argument interval.
-The normal coordinate is the actual exterior collar coordinate, including
+The normal coordinate is a positive rescaling of the exterior collar, including
 its zero slice (X l.1445–1451).
 -/
 
@@ -58,13 +58,13 @@ private theorem arg_exp_source (z : (originalRectangle ∪ attachedRectangle : S
   · linarith [(abs_le.mp (source_real_bound z)).1, Real.pi_gt_three]
   · linarith [(abs_le.mp (source_real_bound z)).2, Real.pi_gt_three]
 
-variable (p : ℕ) (hp : Odd p)
+variable (p : ℕ) (hp : Odd p) (δ : ℝ≥0ˣ)
 
 /-- The actual meridian-longitude-normal rectangle in the exterior.
 At imaginary coordinate `-1` the inward normal coordinate is zero
 (X l.1445–1451). -/
 def exteriorSection : C(Circle × originalRectangle, Exterior p hp) :=
-  (knotBoundaryCollar p hp).comp
+  (scaledKnotBoundaryCollar p hp δ).comp
     ⟨fun q ↦ ((q.1, Circle.exp q.2.val.re),
         ⟨q.2.val.im + 1, originalNormal_nonneg q.2⟩),
       (continuous_fst.prodMk (Circle.exp.continuous.comp
@@ -74,10 +74,10 @@ def exteriorSection : C(Circle × originalRectangle, Exterior p hp) :=
 
 /-- The complete closed rectangle, including both meridional side faces,
 embeds in the original exterior (X l.1445–1451). -/
-theorem exteriorSection_closed : IsClosedEmbedding (exteriorSection p hp) := by
-  apply (exteriorSection p hp).continuous.isClosedEmbedding
+theorem exteriorSection_closed : IsClosedEmbedding (exteriorSection p hp δ) := by
+  apply (exteriorSection p hp δ).continuous.isClosedEmbedding
   intro q r h
-  have he := (knotBoundaryCollar_isOpenEmbedding p hp).injective h
+  have he := (scaledKnotBoundaryCollar_isOpenEmbedding p hp δ).injective h
   exact Prod.ext (congrArg (fun t : (Circle × Circle) × ℝ≥0 ↦ t.1.1) he)
     (Subtype.ext (Complex.ext (by
       simpa only [arg_exp_original] using (show
@@ -88,7 +88,7 @@ theorem exteriorSection_closed : IsClosedEmbedding (exteriorSection p hp) := by
 
 private def sourceExterior : C(Circle × (originalRectangle ∪ attachedRectangle : Set ℂ),
     cutComplement p hp) :=
-  (exteriorInComplement p hp).comp ((knotBoundaryCollar p hp).comp
+  (exteriorInComplement p hp).comp ((scaledKnotBoundaryCollar p hp δ).comp
     ⟨fun q ↦ ((q.1, Circle.exp q.2.val.re), (q.2.val.im + 1).toNNReal),
       (continuous_fst.prodMk (Circle.exp.continuous.comp
         (Complex.continuous_re.comp (continuous_subtypeVal.comp continuous_snd)))).prodMk
@@ -103,7 +103,7 @@ private def sourceCollar : C(Circle × (originalRectangle ∪ attachedRectangle 
 
 private theorem sourceMaps_agree (q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ))
     (hy : q.2.val.im = -1) (hx : |q.2.val.re| ≤ 1 / 2) :
-    sourceExterior p hp q = sourceCollar p hp q := by
+    sourceExterior p hp δ q = sourceCollar p hp q := by
   have ht : q.2.val.re + 1 / 2 ∈ I :=
     ⟨by linarith [(abs_le.mp hx).1], by linarith [(abs_le.mp hx).2]⟩
   dsimp only [sourceCollar, sourceExterior, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
@@ -113,22 +113,22 @@ private theorem sourceMaps_agree (q : Circle × (originalRectangle ∪ attachedR
   rw [show (⟨(1 : ℝ), _⟩ : I) = 1 from rfl,
     ← show collarOuterFace (q.1, ⟨q.2.val.re + 1 / 2, ht⟩) =
       ((q.1, ⟨q.2.val.re + 1 / 2, ht⟩), (1 : I)) from rfl,
-    collarInComplement_outer, knotBoundaryCollar_zero]
+    collarInComplement_outer, scaledKnotBoundaryCollar_zero]
   simp only [meridionalAnnulus, longitudeArc, ContinuousMap.comp_apply,
     ContinuousMap.coe_mk, add_sub_cancel_right]
 
 private def sourceMap (q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ)) :
     cutComplement p hp :=
-  if -1 ≤ q.2.val.im then sourceExterior p hp q else sourceCollar p hp q
+  if -1 ≤ q.2.val.im then sourceExterior p hp δ q else sourceCollar p hp q
 
 private theorem sourceMap_on_attached
     (q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ))
-    (hz : q.2.val ∈ attachedRectangle) : sourceMap p hp q = sourceCollar p hp q := by
+    (hz : q.2.val ∈ attachedRectangle) : sourceMap p hp δ q = sourceCollar p hp q := by
   by_cases hy : -1 ≤ q.2.val.im
-  · exact (ite_eq_left hy).trans (sourceMaps_agree p hp q (by linarith [hz.2.2]) hz.1)
+  · exact (ite_eq_left hy).trans (sourceMaps_agree p hp δ q (by linarith [hz.2.2]) hz.1)
   · exact ite_eq_right hy
 
-private theorem sourceMap_continuous : Continuous (sourceMap p hp) := by
+private theorem sourceMap_continuous : Continuous (sourceMap p hp δ) := by
   let A := {q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ) | -1 ≤ q.2.val.im}
   let B := {q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ) |
     q.2.val ∈ attachedRectangle}
@@ -143,21 +143,21 @@ private theorem sourceMap_continuous : Continuous (sourceMap p hp) := by
   apply continuousOn_univ.mp
   rw [← hc]
   apply ContinuousOn.union_of_isClosed _ _ hA hB
-  · exact (sourceExterior p hp).continuous.continuousOn.congr fun q hq ↦ ite_eq_left hq
+  · exact (sourceExterior p hp δ).continuous.continuousOn.congr fun q hq ↦ ite_eq_left hq
   · exact (sourceCollar p hp).continuous.continuousOn.congr fun q hq ↦
-      sourceMap_on_attached p hp q hq
+      sourceMap_on_attached p hp δ q hq
 
 /-- The local source of the absorption, embedded by the original exterior
 collar on the upper rectangle and by the actual retained product on the
 added rectangle (X l.1445–1451). -/
 def sourceSection : C(Circle × (originalRectangle ∪ attachedRectangle : Set ℂ),
-    cutComplement p hp) := ⟨sourceMap p hp, sourceMap_continuous p hp⟩
+    cutComplement p hp) := ⟨sourceMap p hp δ, sourceMap_continuous p hp δ⟩
 
 private theorem sourceExterior_upper_injective
     (q r : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ))
     (hq : -1 ≤ q.2.val.im) (hr : -1 ≤ r.2.val.im)
-    (h : sourceExterior p hp q = sourceExterior p hp r) : q = r := by
-  have he := (knotBoundaryCollar_isOpenEmbedding p hp).injective
+    (h : sourceExterior p hp δ q = sourceExterior p hp δ r) : q = r := by
+  have he := (scaledKnotBoundaryCollar_isOpenEmbedding p hp δ).injective
     ((exteriorInComplement_closed p hp).injective h)
   exact Prod.ext (congrArg (fun t : (Circle × Circle) × ℝ≥0 ↦ t.1.1) he)
     (Subtype.ext (Complex.ext (by
@@ -196,7 +196,7 @@ private theorem source_attached_of_lower
 
 private theorem sourceExterior_ne_lowerCollar
     (q r : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ)) (hr : r.2.val.im < -1) :
-    sourceExterior p hp q ≠ sourceCollar p hp r := by
+    sourceExterior p hp δ q ≠ sourceCollar p hp r := by
   intro h
   have ha := source_attached_of_lower r.2 hr
   obtain ⟨s, hs, _⟩ := (collar_exterior_overlap p hp _ _).mp h.symm
@@ -209,19 +209,19 @@ private theorem sourceExterior_ne_lowerCollar
 /-- The complete local source embeds in the actual cut complement.
 The overlap of its two rectangles is the original attaching annulus,
 with no additional identifications (X l.1445–1451). -/
-theorem sourceSection_closed : IsClosedEmbedding (sourceSection p hp) := by
-  apply (sourceSection p hp).continuous.isClosedEmbedding
+theorem sourceSection_closed : IsClosedEmbedding (sourceSection p hp δ) := by
+  apply (sourceSection p hp δ).continuous.isClosedEmbedding
   intro q r h
   by_cases hq : -1 ≤ q.2.val.im
   · by_cases hr : -1 ≤ r.2.val.im
-    · exact sourceExterior_upper_injective p hp q r hq hr (by
+    · exact sourceExterior_upper_injective p hp δ q r hq hr (by
         simpa only [sourceSection, ContinuousMap.coe_mk, sourceMap, ite_eq_left hq,
           ite_eq_left hr] using h)
-    · exact False.elim (sourceExterior_ne_lowerCollar p hp q r (not_le.mp hr) (by
+    · exact False.elim (sourceExterior_ne_lowerCollar p hp δ q r (not_le.mp hr) (by
         simpa only [sourceSection, ContinuousMap.coe_mk, sourceMap, ite_eq_left hq,
           ite_eq_right hr] using h))
   · by_cases hr : -1 ≤ r.2.val.im
-    · exact False.elim (sourceExterior_ne_lowerCollar p hp r q (not_le.mp hq) (by
+    · exact False.elim (sourceExterior_ne_lowerCollar p hp δ r q (not_le.mp hq) (by
         simpa only [sourceSection, ContinuousMap.coe_mk, sourceMap, ite_eq_left hr,
           ite_eq_right hq] using h.symm))
     · exact sourceCollar_attached_injective p hp q r
@@ -240,12 +240,12 @@ def originalSectionCoordinates : C(Circle × originalRectangle,
 /-- On the original rectangle the source map is exactly the original
 exterior inclusion in its collar coordinates (X l.1445–1451). -/
 @[simp] theorem sourceSection_original (q : Circle × originalRectangle) :
-    sourceSection p hp (originalSectionCoordinates q) =
-      exteriorInComplement p hp (exteriorSection p hp q) := by
-  change sourceMap p hp (q.1, ⟨q.2.val, Or.inl q.2.property⟩) = _
+    sourceSection p hp δ (originalSectionCoordinates q) =
+      exteriorInComplement p hp (exteriorSection p hp δ q) := by
+  change sourceMap p hp δ (q.1, ⟨q.2.val, Or.inl q.2.property⟩) = _
   rw [sourceMap, ite_eq_left (show -1 ≤ q.2.val.im from (abs_le.mp q.2.property.2).1)]
   exact congrArg (fun n : ℝ≥0 ↦ exteriorInComplement p hp
-    (knotBoundaryCollar p hp ((q.1, Circle.exp q.2.val.re), n)))
+    (scaledKnotBoundaryCollar p hp δ ((q.1, Circle.exp q.2.val.re), n)))
       (Subtype.ext (Real.coe_toNNReal _ (originalNormal_nonneg q.2)))
 
 /-- The whole retained collar is the added rectangle in local
@@ -263,13 +263,13 @@ def collarSectionCoordinates : C((Circle × I) × I,
 /-- The local source includes the entire actual retained collar with
 its proved radial coordinates, including both feet (X l.1445–1451). -/
 @[simp] theorem sourceSection_collar (q : (Circle × I) × I) :
-    sourceSection p hp (collarSectionCoordinates q) = collarInComplement p hp q := by
-  change sourceMap p hp (collarSectionCoordinates q) = _
+    sourceSection p hp δ (collarSectionCoordinates q) = collarInComplement p hp q := by
+  change sourceMap p hp δ (collarSectionCoordinates q) = _
   have hz : (collarSectionCoordinates q).2.val ∈ attachedRectangle := by
     change |q.1.2.val - 1 / 2| ≤ 1 / 2 ∧ -2 ≤ q.2.val - 2 ∧ q.2.val - 2 ≤ -1
     exact ⟨abs_le.mpr ⟨by linarith [q.1.2.property.1], by linarith [q.1.2.property.2]⟩,
       by linarith [q.2.property.1], by linarith [q.2.property.2]⟩
-  rw [sourceMap_on_attached p hp _ hz]
+  rw [sourceMap_on_attached p hp δ _ hz]
   simp only [sourceCollar, collarSectionCoordinates, ContinuousMap.comp_apply,
     ContinuousMap.coe_mk, sub_add_cancel, projIcc_of_mem _ q.1.2.property,
     projIcc_of_mem _ q.2.property]
@@ -279,9 +279,9 @@ when it is in the original rectangle, with its original coordinates
 (X l.1445–1451). -/
 theorem sourceSection_eq_exterior_iff
     (q : Circle × (originalRectangle ∪ attachedRectangle : Set ℂ)) (y : Exterior p hp) :
-    sourceSection p hp q = exteriorInComplement p hp y ↔
+    sourceSection p hp δ q = exteriorInComplement p hp y ↔
       ∃ r : Circle × originalRectangle,
-        originalSectionCoordinates r = q ∧ exteriorSection p hp r = y := by
+        originalSectionCoordinates r = q ∧ exteriorSection p hp δ r = y := by
   constructor
   · intro h
     by_cases hq : -1 ≤ q.2.val.im
@@ -289,7 +289,7 @@ theorem sourceSection_eq_exterior_iff
         ⟨by linarith [ha.1], abs_le.mpr ⟨hq, by linarith [ha.2.2]⟩⟩)
       let r : Circle × originalRectangle := (q.1, ⟨q.2.val, hz⟩)
       exact ⟨r, rfl, (exteriorInComplement_closed p hp).injective
-        ((sourceSection_original p hp r).symm.trans h)⟩
+        ((sourceSection_original p hp δ r).symm.trans h)⟩
     · have ha := source_attached_of_lower q.2 (not_le.mp hq)
       have he : sourceCollar p hp q = exteriorInComplement p hp y := by
         simpa only [sourceSection, ContinuousMap.coe_mk, sourceMap, ite_eq_right hq] using h
@@ -300,6 +300,6 @@ theorem sourceSection_eq_exterior_iff
           congrArg (fun t : (Circle × I) × I ↦ t.2.val) hs
       exact False.elim (by linarith)
   · rintro ⟨r, rfl, rfl⟩
-    exact sourceSection_original p hp r
+    exact sourceSection_original p hp δ r
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.BandDisk.CollarAbsorption
