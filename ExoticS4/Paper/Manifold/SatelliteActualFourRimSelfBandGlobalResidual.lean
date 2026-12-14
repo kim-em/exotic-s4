@@ -87,6 +87,23 @@ theorem ActualFourRoundedRimComparison.fixes_fullOuterSeamRim
     exact (A.corrected_seam q).trans htarget
   · exact (hW hpatch).trans (M.apply_symm_apply y)
 
+/-- Given a four-rim comparison and a self-height correction, precomposing both boundary
+comparisons with the correction preserves the induced homeomorphism of the intrinsic boundary
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem ActualFourRoundedRimComparison.selfBandCorrection_target_eq
+    {p : ℕ} {hp : Odd p} {n : ℤ} {M : MarkedSurface ≃ₜ Boundary p hp} {ε : ℝ}
+    {P : ∀ b, RegularRimAngularIntervals b ε}
+    (W : ActualFourRoundedRimComparison p hp n 1 M P)
+    {R : Bool → ℝ} {hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15)}
+    {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) :
+    let S := intrinsicSmoothSelfBandCorrection hδ hR
+    (S.trans M).symm.trans (S.trans W.homeomorph) = M.symm.trans W.homeomorph := by
+  intro S
+  apply Homeomorph.ext
+  intro y
+  change W.homeomorph (S (S.symm (M.symm y))) = W.homeomorph (M.symm y)
+  rw [S.apply_symm_apply]
+
 /-- Given a four-rim comparison agreeing with the reference outside its open rectangles
 and a self-height correction, precomposing both comparisons with that correction preserves
 the induced target homeomorphism. It fixes both entire native zero-depth rims, and hence
@@ -104,11 +121,7 @@ theorem ActualFourRoundedRimComparison.selfBandCorrection_fixes_zeroDepth
     (∀ e w, (T.symm.trans J) (fullOuterSeamRim p hp e w) = fullOuterSeamRim p hp e w) ∧
     EqOn (T.symm.trans J) id (smoothCuffSet p hp n ∪ zeroDepthOuterRimsOutsideCores p hp P) := by
   intro S T J
-  have hcomparison : T.symm.trans J = M.symm.trans W.homeomorph :=
-    Homeomorph.ext fun y ↦ by
-      change W.homeomorph (S (S.symm (M.symm y))) = W.homeomorph (M.symm y)
-      rw [S.apply_symm_apply]
-  rw [hcomparison]
+  rw [W.selfBandCorrection_target_eq (hR := hR) hδ]
   refine ⟨W.fixes_fullOuterSeamRim hW, ?_⟩
   intro y hy
   change (M.symm.trans W.homeomorph) y = y
