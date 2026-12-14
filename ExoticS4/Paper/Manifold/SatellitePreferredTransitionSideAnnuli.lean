@@ -30,10 +30,11 @@ structure PreferredTransitionSideAnnuli where
   /-- Topological parametrizations of the annuli. -/
   parametrization : ∀ side, (Circle × I) ≃ₜ annulus side
 
-/-- An open embedding of the cuff buffer fixing depth zero gives two compact annuli in the
-images of the respective truncated source halves. They lie at depth at least `S.depth` in the
-corresponding oriented target half-cylinders. Their parametrizations realize the prescribed outer
-levels at time zero and the horizontal latitudes at time one
+/-- Given `0 < R < L` and an open embedding of the cuff buffer fixing depth zero,
+there are two compact annuli in the respective truncated source images. They lie at
+depth at least `S.depth` in the corresponding oriented target half-cylinders. Their
+parametrizations realize the prescribed outer levels at time zero and the horizontal
+latitudes at time one
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransitionSideAnnuli_withOrientation {L R : ℝ}
     (hR : 0 < R) (hRL : R < L)
