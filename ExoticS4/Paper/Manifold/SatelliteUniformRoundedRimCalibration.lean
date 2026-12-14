@@ -1,14 +1,14 @@
-import ExoticS4.Paper.Manifold.SatelliteRoundedRimCommonCalibration
-import ExoticS4.Paper.Manifold.SatelliteOuterSeamEndBanks
+import ExoticS4.Paper.Manifold.SatelliteRoundedRimLocalCoordinates
+import ExoticS4.Paper.Manifold.SatelliteOuterSeamEndSide
 import ExoticS4.Paper.Manifold.SatelliteOuterSeamWallBranch
 
 /-!
 # Compatible outer rim coordinates on compact regular sets
 
-The global outer profile is injective on its zero rim. Compactness gives one inverse
-on a neighborhood of a compact
-set of regular directions for the boundary marking and pants-leg identifications
-of Paper X §2.2, lines 652–656, and §2.4, lines 864–883.
+The outer profile is injective on the zero-depth rim. Compactness gives a single
+inverse near a compact set of regular phases and a uniform depth interval for the
+common coordinates of the end and wall continuations. The cuff marking and pair-of-pants
+product are those of Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -22,16 +22,17 @@ open EndPantsAnnuli StandardMarking BarAtlas
 
 private abbrev Model := (𝓡 1).prod 𝓘(ℝ,ℝ)
 
-open private inverseRimDirection_facing from ExoticS4.Paper.Manifold.SatelliteOuterSeamWallBranch
+open private inverseRimAngle_facing from ExoticS4.Paper.Manifold.SatelliteOuterSeamWallBranch
+open private facing_cont from ExoticS4.Paper.Manifold.SatelliteOuterSeamEndSide
 
-/-- Given a compact set of regular rim directions, one inverse of the native cylinder
-profile agrees with the smooth local inverse near each direction. At nonpositive
-depth the inverse has radial parameter at most one. This is a local coordinate
-result for the end faces of Paper X §2.2, lines 652–656, and §2.4, lines 864–883. -/
+/-- Given a compact set of strand phases satisfying `facing b w < 1 / 4`, a single
+inverse of the native cylinder profile agrees with the smooth local inverse near
+each phase at parameter one. At nearby nonpositive depths its radial parameter
+is at most one (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_compact_outerProfile_inverse (b : Bool) (C : Set Circle) (hc : IsCompact C)
     (hreg : ∀ w ∈ C, facing b w < 1 / 4) :
     ∃ invProfile : Circle × ℝ → Circle × ℝ, ∀ w ∈ C,
-      let q := (rimDirectionDiffeomorph b w,(0:ℝ))
+      let q := (rimAngleDiffeomorph b w,(0:ℝ))
       invProfile q = (w,1) ∧ IsLocalDiffeomorphAt Model Model ∞ invProfile q ∧
       (∀ᶠ y in 𝓝 q, RadialAngle.outerProfileNativeCylinder b (invProfile y) = y ∧
         facing b (invProfile y).1 < 1 / 4 ∧ 1 / 6 < (invProfile y).2 ∧
@@ -47,7 +48,7 @@ theorem exists_compact_outerProfile_inverse (b : Bool) (C : Set Circle) (hc : Is
       RadialAngle.outerProfileNativeCylinder b (w',1) at he
     rw [RadialAngle.outerProfileNativeCylinder_at_one b w (hreg _ hw),
       RadialAngle.outerProfileNativeCylinder_at_one b w' (hreg _ hw')] at he
-    exact Prod.ext ((rimDirectionDiffeomorph b).injective (congrArg Prod.fst he)) rfl
+    exact Prod.ext ((rimAngleDiffeomorph b).injective (congrArg Prod.fst he)) rfl
   have hloc : ∀ v ∈ A, IsLocalDiffeomorphAt Model Model ∞ R v := by
     rintro ⟨w,t⟩ ⟨hw,ht⟩
     obtain rfl : t = 1 := ht
@@ -79,8 +80,8 @@ theorem exists_compact_outerProfile_inverse (b : Bool) (C : Set Circle) (hc : Is
   have hag : invProfile =ᶠ[𝓝 q] L.localInverse := by
     filter_upwards [hn,hRightInverse] with y hy hr
     exact (congrArg invProfile hr.symm).trans (hIU.leftInvOn_invFunOn hy)
-  have hf : Continuous (fun v : Circle × ℝ ↦ facing b v.1) := by
-    cases b <;> simp only [facing,Bool.false_eq_true,ite_true,ite_false] <;> fun_prop
+  have hf : Continuous (fun v : Circle × ℝ ↦ facing b v.1) :=
+    (facing_cont b).comp continuous_fst
   have hside := (hf.continuousAt (x := (w,(1:ℝ)))).preimage_mem_nhds
     ((isOpen_Iio (a := (1/4:ℝ))).mem_nhds (hreg w hw))
   have hfar := (continuous_snd.continuousAt (x := (w,(1:ℝ)))).preimage_mem_nhds
@@ -90,16 +91,14 @@ theorem exists_compact_outerProfile_inverse (b : Bool) (C : Set Circle) (hc : Is
   have hIc := hDi.contMDiffAt.continuousAt
   filter_upwards [hag,hRightInverse,hIc.preimage_mem_nhds (hi.symm ▸ hside),
     hIc.preimage_mem_nhds (hi.symm ▸ hfar),
-    hIc.eventually (hi.symm ▸ outerProfileNativeCylinder_end_bank b w (hreg w hw))]
+    hIc.eventually (hi.symm ▸ outerProfileNativeCylinder_end_side b w (hreg w hw))]
     with y hy hr hb hf hneg
   have he' : R (invProfile y) = y := hy.symm ▸ hr
   exact ⟨he',hb,hf,fun hd ↦ hneg (by change (R (invProfile y)).2 ≤ 0; rw [he']; exact hd)⟩
 
 open private endLevelDiff endLevel endStripAt from
-  ExoticS4.Paper.Manifold.SatelliteOuterSeamEndBanks
-open private endStretch from ExoticS4.Paper.Manifold.SatelliteOuterSeamEndGerm
+  ExoticS4.Paper.Manifold.SatelliteOuterSeamEndSide
 open private angular angular_one length length_pos from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
-open private wallBranchStrip from ExoticS4.Paper.Manifold.SatelliteOuterSeamWallBranch
 open AnnulusEndpoint
 open Classical in
 private def totalStrip (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (b : Bool)
@@ -116,10 +115,10 @@ private theorem totalStrip_local (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h�
     funext fun y ↦ dite_eq_left y.property
   rw [he]; exact normalizedStripPoint_local E h₀ h₁ b x
 
-/-- Given a compact set of regular native phases, the end and wall extensions
-are `W ∘ K` and `W` in cylinder coordinates and agree with the seam replacement
-at nonpositive and nonnegative depths, respectively. This is a coordinate result
-for the seam attachment of Paper X §2.2, lines 652–656, and §2.4, lines 864–883. -/
+/-- Given a compact set of native phases strictly on the chosen side of the separating
+chord, the end and wall continuations in cylinder coordinates are `W ∘ K` and `W`.
+They agree with the seam replacement at nearby nonpositive and nonnegative depths,
+respectively (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_compact_outerRim_cylinder_branches (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set Circle) (hc : IsCompact C)
     (hreg : ∀ w ∈ C, if b then 1 / 4 < (w : ℂ).re else (w : ℂ).re < 1 / 4) :
@@ -133,9 +132,9 @@ theorem exists_compact_outerRim_cylinder_branches (p : ℕ) (hp : Odd p) (e b : 
   classical
   let D := fullOuterWallStripDiffeomorph e b n s
   let S := (Diffeomorph.refl (𝓡 1) Circle ∞).prodCongr (endLevelDiff e)
-  let A := (rimDirectionDiffeomorph b).symm
+  let A := (rimAngleDiffeomorph b).symm
   obtain ⟨J,hJ⟩ := exists_compact_outerProfile_inverse b (A '' C) (hc.image A.continuous)
-    (by rintro _ ⟨w,hw,rfl⟩; exact inverseRimDirection_facing b w (hreg _ hw))
+    (by rintro _ ⟨w,hw,rfl⟩; exact inverseRimAngle_facing b w (hreg _ hw))
   let d₀ : lowerEndAngularDepth := ⟨0,by constructor <;> norm_num⟩
   let B := isLocalDiffeomorph_subtype_val (n := ∞) («I» := 𝓘(ℝ,ℝ)) d₀
   let X (v : Circle × ℝ) := (v.1,B.localInverse v.2)
@@ -147,11 +146,11 @@ theorem exists_compact_outerRim_cylinder_branches (p : ℕ) (hp : Odd p) (e b : 
   let W := N ∘ D
   refine ⟨W,K,?_⟩
   intro w hw c
-  have ha := inverseRimDirection_facing b w (hreg _ hw)
+  have ha := inverseRimAngle_facing b w (hreg _ hw)
   have hA := hJ (A w) ⟨w,hw,rfl⟩
   dsimp only at hA
-  rw [show rimDirectionDiffeomorph b (A w) = w from
-    (rimDirectionDiffeomorph b).apply_symm_apply w] at hA
+  rw [show rimAngleDiffeomorph b (A w) = w from
+    (rimAngleDiffeomorph b).apply_symm_apply w] at hA
   obtain ⟨hj,hjD,hJInverse⟩ := hA
   have hxD : IsLocalDiffeomorphAt Model Model ∞ X c :=
     ((Diffeomorph.refl (𝓡 1) Circle ∞).isLocalDiffeomorph w).prodMap
@@ -345,19 +344,19 @@ private theorem lift_calibrated {W : Circle × ℝ → planarPants} {K : Circle 
   have hd : ContinuousAt (fun d : ℝ ↦ (θ,d)) 0 := continuousAt_const.prodMk continuousAt_id
   refine ⟨hB,hF,?_,hzero.and hargs⟩
   rw [normalRow_eq hF]
-  exact rim_normal_deriv_pos hF ((ht.eventually hzero).mono fun _ h ↦ h rfl) (hd.eventually hneg)
+  exact signedNormalDeriv_pos hF ((ht.eventually hzero).mono fun _ h ↦ h rfl) (hd.eventually hneg)
 
 private theorem cover_shift (x t : ℝ) : cover (x+2*Real.pi,t) = cover (x,t) := by
   refine Prod.ext ?_ rfl
   change Circle.exp (x+2*Real.pi) = _
   rw [Circle.exp_add,Circle.exp_two_pi,mul_one]; rfl
 
-/-- Given a compact set of regular angles, the lifted end and wall extensions
-agree with the seam replacement on their respective sides in one open product
-neighborhood. The transition lift commutes with the angular deck translation
-and its normal derivative has a uniform positive lower bound on the product
-neighborhood. This is a coordinate result for the seam attachment of Paper X
-§2.2, lines 652–656, and §2.4, lines 864–883. -/
+/-- Given a compact set of regular lifted angles and a positive bound `R`, the end and
+wall continuations agree with the seam replacement on their respective sides in one
+open product neighborhood with depth interval `(-r, r)` and `0 < r < R`. The transition
+lift fixes the zero-depth line there, commutes with translation by `2 * Real.pi`, and
+has a uniform positive lower bound for its signed normal derivative on the product
+neighborhood (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_uniform_roundedRim_calibration (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set ℝ) (hc : IsCompact C)
     (hreg : ∀ θ ∈ C, if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)

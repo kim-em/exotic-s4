@@ -2,12 +2,13 @@ import ExoticS4.Paper.Manifold.SatelliteAngularCutoffJacobian
 import ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCalibration
 
 /-!
-# Angularly supported compression of the actual rounded rim branches
+# Angularly supported compression of the rounded outer rim continuations
 
-On a compact regular set of angles, the end lift and the identity wall lift
-admit signed-depth compression with an angular cutoff. Their angular and
-normal partial derivatives and oriented Jacobian determinants stay positive
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+On a compact set of lifted native angles strictly on the chosen side of the
+separating chord, the end transition and the identity wall transition admit
+signed-depth compression with an angular cutoff in common wall coordinates.
+Their angular and normal partial derivatives and oriented Jacobian determinants
+stay positive (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -123,8 +124,8 @@ structure AngularCompressionOn (a c : ℝ) (η : ℝ → ℝ) (T : Pt → Pt) (v
   fixed : v.2 = 0 → angularCompressLift c (angularCutoffDepth a η) T v = v
   agrees : η v.1 = 0 ∨ 2*a ≤ |v.2| → angularCompressLift c (angularCutoffDepth a η) T v = T v
   affine : η v.1 = 1 → |v.2| ≤ a → angularCompressLift c (angularCutoffDepth a η) T v = (v.1,c*v.2)
-  bank_neg : (angularCompressLift c (angularCutoffDepth a η) T v).2 < 0 ↔ v.2 < 0
-  bank_pos : 0 < (angularCompressLift c (angularCutoffDepth a η) T v).2 ↔ 0 < v.2
+  depth_neg : (angularCompressLift c (angularCutoffDepth a η) T v).2 < 0 ↔ v.2 < 0
+  depth_pos : 0 < (angularCompressLift c (angularCutoffDepth a η) T v).2 ↔ 0 < v.2
 
 private theorem compression_on_compact {C S : Set ℝ} (hC : IsCompact C) (hS : IsOpen S)
     (hCS : C ⊆ S) {r c : ℝ} (hr : 0 < r) (hc : 0 < c) {T : Pt → Pt}
@@ -219,13 +220,15 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open SignedDepth StandardMarking BarAtlas
 
 
-/-- Given a compact regular set of angles and a smooth angular cutoff with
-values in `[0, 1]`, both branches of the rounded seam replacement admit
-compression in common oriented normal coordinates at any rounding time. The
-compressed branches agree with the original replacement on their respective
-signed-depth sides where the cutoff vanishes or the absolute depth is at least
-twice the compression radius (Paper X, §2.2, lines 652–656 and §2.4,
-lines 864–883). -/
+/-- Given a compact set of lifted native angles strictly on the chosen side of the
+separating chord and a smooth angular cutoff with values in `[0, 1]`, the rounded
+end and wall continuations admit compression in common wall coordinates at any
+rounding parameter. The compressed maps fix the zero-depth line and have positive
+angular and signed normal partial derivatives and positive Jacobian determinants
+on one open product neighborhood of the compact set at depth zero. On their
+respective signed-depth sides, they give the original seam replacement where
+the cutoff vanishes or the absolute depth is at least twice the compression
+radius (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_roundedRim_angular_compression (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set ℝ) (hC : IsCompact C)
     (hreg : ∀ θ ∈ C, if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
@@ -251,9 +254,14 @@ theorem exists_roundedRim_angular_compression (p : ℕ) (hp : Odd p) (e b : Bool
   have hc : 0 < c := half_pos (lt_min hm zero_lt_one)
   have hc' : c < min m 1 := half_lt_self (lt_min hm zero_lt_one)
   have hzero (x : ℝ) (hx : x ∈ S) : (x,(0:ℝ)) ∈ S ×ˢ Ioo (-r) r := ⟨hx,neg_lt_zero.mpr hr,hr⟩
+  have hF (v : ℝ × ℝ) (hv : v ∈ S ×ˢ Ioo (-r) r) :
+      IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) ∞ F v ∧
+      m < deriv (fun d ↦ (F (v.1, d)).2) v.2 ∧ (v.2 = 0 → F v = v) := by
+    obtain ⟨_, hlocal, hnormal, hfixed, _⟩ := hdata v hv
+    exact ⟨hlocal, hnormal, hfixed⟩
   obtain ⟨U,δ,hU,hCU,hUS,hδ,hδr,hL⟩ := compression_on_compact hC hS hCS hr hc
-    (T := F) (fun v hv ↦ (hdata v hv).2.1) (fun x hx ↦ (hdata _ (hzero x hx)).2.2.2.1 rfl)
-    (fun x hx ↦ (hc'.trans_le (min_le_left ..)).trans (hdata _ (hzero x (hCS hx))).2.2.1) hη hηv
+    (T := F) (fun v hv ↦ (hF v hv).1) (fun x hx ↦ (hF _ (hzero x hx)).2.2 rfl)
+    (fun x hx ↦ (hc'.trans_le (min_le_left ..)).trans (hF _ (hzero x (hCS hx))).2.1) hη hηv
   obtain ⟨V,l,hV,hCV,hVS,hl,hlr,hW⟩ := compression_on_compact hC hS hCS hr hc
     (T := id) (fun v _ ↦ (Diffeomorph.refl 𝓘(ℝ,ℝ × ℝ) (ℝ × ℝ) ∞).isLocalDiffeomorph v)
     (fun _ _ ↦ rfl) (fun x _ ↦ by
