@@ -43,8 +43,9 @@ private theorem exists_upper_path_of_isSimplyConnected {P : Set ℂ}
   let joined := h.isPathConnected.joinedIn x hx y hy
   exact ⟨joined.somePath, joined.somePath_mem⟩
 
-/-- Two paths of a complex-plane region that contains the open upper half-plane are homotopic
-with fixed endpoints if both stay in the closed upper half-plane. -/
+/-- Given a region `P ⊆ ℂ` containing the open upper half-plane and two paths `a`, `b` in `P`
+with the same endpoints staying in the closed upper half-plane, `a` and `b` are homotopic
+relative to their endpoints. -/
 theorem homotopic_of_im_nonneg {P : Set ℂ} (hu : ∀ z : ℂ, 0 < z.im → z ∈ P)
     {x y : P} (a b : Path x y)
     (ha : ∀ t, 0 ≤ (a t).val.im) (hb : ∀ t, 0 ≤ (b t).val.im) : a.Homotopic b :=
@@ -52,8 +53,9 @@ theorem homotopic_of_im_nonneg {P : Set ℂ} (hu : ∀ z : ℂ, 0 < z.im → z �
     (fun z _ ↦ hu z) ⟨Complex.I, hu _ (by simp)⟩ (by simp)).isPathHomotopyTrivial
       a b (range_subset_iff.mpr ha) (range_subset_iff.mpr hb)
 
-/-- If a region contains the open upper half-plane, any two of its points in the closed upper
-half-plane can be joined by a path in that part of the region. -/
+/-- Given a region `P ⊆ ℂ` containing the open upper half-plane and two points `x`, `y` of `P`
+in the closed upper half-plane, there exists a path from `x` to `y` in `P` staying in the closed
+upper half-plane. -/
 theorem exists_path_im_nonneg {P : Set ℂ} (hu : ∀ z : ℂ, 0 < z.im → z ∈ P)
     {x y : P} (hx : 0 ≤ x.val.im) (hy : 0 ≤ y.val.im) :
     ∃ a : Path x y, ∀ t, 0 ≤ (a t).val.im :=
@@ -106,9 +108,12 @@ private theorem rightPeripheral_mem (i : Fin 2) (t : I) :
     rw [he, sub_self, norm_zero] at hnorm
     norm_num at hnorm⟩
 
-/-- A local loop of winding one about the selected puncture is the standard positive peripheral
-loop after transport along a path in the closed upper half of the punctured disk
-(X, lines 947–955 and 1034–1039). -/
+/-- Given a puncture `rightPuncture i ∈ {0, 1}`, a loop `m` in `ℂ \ {0, 1}` based at `y` with
+`0 ≤ y.im` staying at distance `< 1` from `rightPuncture i`, and a loop `q` in
+`ℂ \ {rightPuncture i}` with the same complex coordinates whose radial projection to the unit
+circle has degree `1`, there exists a path `a` from `ThricePuncturedSphere.basePt` (`1 / 2`) to `y`
+in the closed upper half-plane such that `rightPeripheral i` is homotopic to
+`a.trans (m.trans a.symm)` (X, §3.1, lines 947–955, and §3.2, lines 1034–1039). -/
 theorem exists_upper_path_trans_rightPeripheral (i : Fin 2) {y : ThricePuncturedSphere}
     (m : Path y y) (hy : 0 ≤ y.val.im)
     (hm : ∀ t, dist (m t).val (rightPuncture i) < 1)
