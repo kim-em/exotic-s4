@@ -52,7 +52,8 @@ private theorem untwistRotation_eq_one (h : Height) (w : Slice h)
   change (turn (sliceTurnParam h.val w.val))⁻¹ = 1
   rw [ht, inv_one]
 
-private theorem untwist_fixed (h : Height) (w : Slice h)
+/-- Given a point outside the open annulus, angular untwisting fixes it (X, lines 947–955). -/
+theorem untwist_fixed (h : Height) (w : Slice h)
     (hw : normSq w.val ≤ h.val / 2 + 3 / 8 ∨ h.val / 2 + 7 / 16 ≤ normSq w.val) :
     slicePlanarAuto h w = w := by
   apply Subtype.ext
@@ -262,6 +263,26 @@ private theorem untwist_map_fixed (h : Height) {a b : Slice h} (γ : Path a b)
     (γ.map (slicePlanarAuto h).continuous).cast ha.symm hb.symm = γ := by
   ext t
   exact congrArg Subtype.val (untwist_fixed h (γ t) (hγ t))
+
+/-- Given an inward annular arc with initial and terminal arcs outside the open annulus,
+untwisting inserts two inverse inner circuits at the inner endpoint of the annular arc
+(X, lines 947–955 and 1034–1039). -/
+theorem untwist_inward_trans (h : Height) {a p q b : Slice h}
+    (α : Path a p) (β : Path p q) (ε : Path q b)
+    (hα : ∀ t, h.val / 2 + 7 / 16 ≤ normSq (α t).val)
+    (hβ : ∀ t, h.val / 2 + 3 / 8 ≤ normSq (β t).val ∧ normSq (β t).val ≤ h.val / 2 + 7 / 16)
+    (hε : ∀ t, normSq (ε t).val ≤ h.val / 2 + 3 / 8)
+    (hp : normSq p.val = h.val / 2 + 7 / 16) (hq : normSq q.val = h.val / 2 + 3 / 8)
+    (ha : slicePlanarAuto h a = a) (hb : slicePlanarAuto h b = b) :
+    (((α.trans (β.trans ε)).map (slicePlanarAuto h).continuous).cast ha.symm hb.symm).Homotopic
+      (α.trans ((β.trans ((innerCircuitAt h q hq).symm.trans
+        (innerCircuitAt h q hq).symm)).trans ε)) := by
+  have fp := untwist_fixed h p (Or.inr hp.ge)
+  have fq := untwist_fixed h q (Or.inl hq.le)
+  rw [untwist_map_trans h α _ ha fp hb, untwist_map_trans h β _ fp fq hb,
+    untwist_map_fixed h α (fun t => Or.inr (hα t)) ha fp,
+    untwist_map_fixed h ε (fun t => Or.inl (hε t)) fq hb]
+  exact (Path.Homotopic.refl α).hcomp ((untwist_inward h β hβ hp hq).hcomp (Path.Homotopic.refl ε))
 
 /-- A path that crosses the untwisting annulus once inward and once outward, and is otherwise
 outside the open annulus, is homotopic rel endpoints after untwisting to the original path with

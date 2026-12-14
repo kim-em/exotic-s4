@@ -58,16 +58,22 @@ private theorem exists_larger_rim_core {b : Bool} {ε : ℝ} (P : RegularRimAngu
   · exact (hcore x ⟨h, h'⟩).self_of_nhds
   · exact (hright ⟨h', hx.2⟩).1
 
-/-- Given an odd bar parameter `p`, winding `n`, rounding time `s`, planar normalizations
-`E` fixing `0` and `1`, a boundary comparison `M` matching the radially rescaled pants and
-three physical cuffs, nested regular angular intervals `P` with smooth cutoffs, and a depth
-bound `0 < R`, there exists a simultaneous four-rim comparison `W` with `W.coreDepth < R`,
-`2 * W.width < 1 / 8`, and each closed rectangle mapping into its regular rim support. The
-comparison has smooth local inverses at every nonzero signed depth on all four closed
-rectangles and across the closed zero-depth cores in `|t| < W.coreDepth`, while preserving
-the three literal cuff maps, the puncture walls, and the original germs off the supports
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
+/-- The corrected and reference comparisons agree outside the union of the four actual
+open marked rim rectangles
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
+def ActualFourRoundedRimComparison.AgreesOffOpenRectangles
+    {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
+    {P : ∀ b, RegularRimAngularIntervals b ε} (W : ActualFourRoundedRimComparison p hp n s M P) :
+    Prop :=
+  EqOn W.homeomorph M (⋃ i : Bool × Bool,
+    markedRimPatch (if i.2 then 1 else 0) (W.rectangle i.1 i.2).old)ᶜ
+
+/-- Given the literal rescaled formulas on the pants and cuffs, one simultaneous correction
+has the closed-rectangle local inverses and agrees with the reference outside the four
+actual open marked rim rectangles. The same comparison satisfies the depth and width
+bounds and the support inclusion for all four rectangles
+(Paper X, §2.2, lines 649–656 and §2.4, lines 857–875). -/
+theorem exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (E : Bool → ℂ ≃ₘ[ℝ] ℂ) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (M : Comparison p hp)
@@ -78,7 +84,8 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
       (threeCuffs p hp n s j (modelCuffPhase p hp n j w)).val)
     {ε R : ℝ} (P : ∀ b : Bool, RegularRimAngularIntervals b ε)
     (hcutoff : ∀ b : Bool, ∃ η : ℝ → ℝ, IsRegularRimAngularCutoff (P b) η) (hR : 0 < R) :
-    ∃ W : ActualFourRoundedRimComparison p hp n s M P, W.coreDepth < R ∧ 2 * W.width < 1 / 8 ∧
+    ∃ W : ActualFourRoundedRimComparison p hp n s M P, W.AgreesOffOpenRectangles ∧
+      W.coreDepth < R ∧ 2 * W.width < 1 / 8 ∧
       ∀ e b q, (W.rectangle e b).target q ∈
         regularOuterRimSupport p hp (e, b) W.margin W.width := by
   obtain ⟨m, r, hm, hr, hsmall, hdisj, hprotect, hcover⟩ :=
@@ -95,6 +102,7 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
         0 < d ∧ d < min r R ∧
         (∀ q, M (pantsInclusion (j i.2) (old q)) = fullOuterSeamMap p hp i.1 (native q)) ∧
         (∀ q, (native q).val.2 = q.val.2) ∧
+        (∀ q, q.val.2 = 0 → old q = new q) ∧
         (∀ q, fullOuterSeamMap p hp i.1 (native q) ∈ K i) ∧
         frontier (markedRimPatch (j i.2) old) =
           (pantsInclusion (j i.2) ∘ old) '' (RimRectangleInterior A Z (-d) d)ᶜ ∧
@@ -111,14 +119,14 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
     let B := P (decide (j i.2 = 1))
     obtain ⟨η, hinj, hη, hηrange, hηcore, hηleft, hηright⟩ := hcutoff (decide (j i.2 = 1))
     obtain ⟨L, U, hlL, hL, hU, hUu, hcut⟩ := exists_larger_rim_core B hηcore
-    obtain ⟨A, Z, d, c, _, _, _, _, hd, hdR, hc, old, new, native, F, C, _, hmark,
+    obtain ⟨A, Z, d, c, _, _, _, _, hd, hdR, hc, old, new, native, F, C, _, hzero, hmark,
       hguard, hcore, hfrontier, hedge, hlocal⟩ :=
-      exists_actual_rounded_marked_rim_correction_with_edge_germs
+      exists_actual_rounded_marked_rim_correction_with_edge_germs_and_zero_trace
         p hp i.1 (j i.2) n s (E _) (hE _).1 (hE _).2 M (hM (j i.2))
         hlL (hL.trans (B.nested.2.1.le.trans_lt hU)).le hUu hinj
         (fun θ hθ ↦ hregular _ _ (B.regular θ hθ))
         (η := η) hη hηrange hηleft hηright hcut (lt_min hr hR)
-    refine ⟨A, Z, d, old, new, native, C, hd, hdR, hmark, ?_, ?_, hfrontier, hedge,
+    refine ⟨A, Z, d, old, new, native, C, hd, hdR, hmark, ?_, hzero, ?_, hfrontier, hedge,
       fun q hq ↦ (hlocal q hq).2, ?_⟩
     · intro q
       obtain ⟨x, _, he⟩ := hguard q
@@ -141,7 +149,8 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
       obtain ⟨q, hq, _, _⟩ := hcore x (Ioo_subset_Icc_self hx'') w.val.2 ht.le
       exact ⟨q, Subtype.ext (hq.trans hw.symm),
         C.local_of_affine_depth_scaling hc hcore hx'' ht w hw⟩
-  choose A Z d old new native C hd hdr hmark hdepth htarget hfrontier hedge hlocal hcore using hone
+  choose A Z d old new native C hd hdr hmark hdepth hzero htarget hfrontier hedge hlocal hcore
+    using hone
   let S (i : Bool × Bool) := markedRimPatch (j i.2) (old i)
   have hSK (i : Bool × Bool) : S i ⊆ M ⁻¹' K i := by
     rintro _ ⟨q, _, rfl⟩
@@ -201,7 +210,7 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
     physical_cuff := hcuff
     outside := hoff
     patch_disjoint_punctureWall := fun i ↦ (hprotect i).2.2.2.2.1
-    rectangle := ?_ }, ?_, ?_, ?_⟩
+    rectangle := ?_ }, ?_, ?_, ?_, ?_⟩
   · intro k w
     exact hfar (by
       simpa only [mem_compl_iff, mem_preimage, mem_iUnion, not_exists] using fun i ↦ hno i k w)
@@ -217,6 +226,7 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
       correction := C i
       original_seam := hmark i
       native_depth := hdepth i
+      zero_trace := hzero i
       frontier_eq := hfrontier i
       germ := hrect i
       edge_germ := ?_
@@ -237,9 +247,38 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
         rw [← hq]
         exact hrect i q
       exact ⟨q, hq, hg.isLocalDiffeomorphAt_iff.mpr hl⟩
+  · exact hSfix
   · exact hδr.trans_le (min_le_right ..)
   · exact hsmall
   · exact fun e b ↦ htarget (e, b)
+
+/-- Given an odd bar parameter `p`, winding `n`, rounding time `s`, planar normalizations
+`E` fixing `0` and `1`, a boundary comparison `M` matching the radially rescaled pants and
+three physical cuffs, nested regular angular intervals `P` with smooth cutoffs, and a depth
+bound `0 < R`, there exists a simultaneous four-rim comparison `W` with `W.coreDepth < R`,
+`2 * W.width < 1 / 8`, and each closed rectangle mapping into its regular rim support. The
+comparison has smooth local inverses at every nonzero signed depth on all four closed
+rectangles and across the closed zero-depth cores in `|t| < W.coreDepth`, while preserving
+the three literal cuff maps, the puncture walls, and the original germs off the supports
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
+    (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
+    (E : Bool → ℂ ≃ₘ[ℝ] ℂ) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
+    (M : Comparison p hp)
+    (hM : ∀ (i : Fin 2) (z : planarPants), physicalBar p hp (M (pantsInclusion i z)).val =
+      (radialRescaledPhysicalBoundary p hp n s
+        ((normalizedChart p hp n s (decide (i = 1)) (E (decide (i = 1)))).symm z.val)).val)
+    (hC : ∀ (j : Fin 3) (w : Circle), physicalBar p hp (M (markedCuff j w)).val =
+      (threeCuffs p hp n s j (modelCuffPhase p hp n j w)).val)
+    {ε R : ℝ} (P : ∀ b : Bool, RegularRimAngularIntervals b ε)
+    (hcutoff : ∀ b : Bool, ∃ η : ℝ → ℝ, IsRegularRimAngularCutoff (P b) η) (hR : 0 < R) :
+    ∃ W : ActualFourRoundedRimComparison p hp n s M P, W.coreDepth < R ∧ 2 * W.width < 1 / 8 ∧
+      ∀ e b q, (W.rectangle e b).target q ∈
+        regularOuterRimSupport p hp (e, b) W.margin W.width := by
+  obtain ⟨W, _, hdepth, hwidth, htarget⟩ :=
+    exists_actual_four_rounded_rim_corrections_closed_nonzero_with_agreement
+      p hp n s E hE M hM hC P hcutoff hR
+  exact ⟨W, hdepth, hwidth, htarget⟩
 
 /-- Given an odd bar parameter `p`, winding `n`, rounding time `s`, angular margin
 `0 < ε < 1 / 8`, and depth bound `0 < R`, there exist a rescaled standard marking `M`,

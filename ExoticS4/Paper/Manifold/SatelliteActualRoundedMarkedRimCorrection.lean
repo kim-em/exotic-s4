@@ -150,15 +150,14 @@ private theorem exists_signedDepth_neighborhood {t : ℝ} (ht : t ≠ 0) :
     simp [h, not_le.mpr (show 0 < y from hy)]
 
 /-- Given a rescaled marked boundary comparison and a cutoff on a regular rim arc,
-reparametrize one rectangle while preserving every cuff parametrization. The original rectangle
-has the prescribed outer seam parametrization. Over the central subrectangle the
-new parametrization rescales the signed depth by a positive constant in smooth
-wall coordinates. The four edges parametrize the frontier of the open patch.
-The comparisons have equal germs at the preimages of the same intrinsic seam
-point on each angular and outer depth edge. They are local
-diffeomorphisms at those preimages throughout the closed rectangle at nonzero depth
-(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
-theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
+reparametrize one rectangle while preserving the cuff maps. The original rectangle has
+the prescribed outer seam parametrization, and the corrected one
+rescales signed depth by a positive constant in smooth wall coordinates on the central
+subrectangle. The edges parametrize the frontier and the two comparisons agree as germs
+over the edges. They are local diffeomorphisms at the preimages of the same intrinsic seam
+points throughout the closed rectangle at nonzero depth. The parametrizations agree at zero depth
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_rounded_marked_rim_correction_with_edge_germs_and_zero_trace
     (p : ℕ) (hp : Odd p) (e : Bool)
     (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
@@ -178,6 +177,7 @@ theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
         (B : ℝ × ℝ → planarPants),
         ∃ C : MarkedRimPatchComparison p hp i e M old new native,
         IsOpen (markedRimPatch i old) ∧
+        (∀ q, q.val.2 = 0 → old q = new q) ∧
         (∀ q, M (pantsInclusion i (old q)) = fullOuterSeamMap p hp e (native q)) ∧
         (∀ q, ∃ x ∈ Ioo l u, (native q).val = (Circle.exp x, q.val.2)) ∧
         (∀ x ∈ Icc L U, ∀ t : ℝ, |t| ≤ d / 4 → ∃ q,
@@ -281,7 +281,8 @@ theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
     rw [← hwv]
     exact originalMarkedComparison_local_of_param p hp e i n s E M hM v w hw hws f hf hformula
   refine ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, J ∘ O.paste, J ∘ K.paste, native, B,
-    C, hpatch, hmark, ?_, ?_, hfrontier, hgerm, ?_⟩
+    C, hpatch, fun q hq ↦ congrArg J ((O.paste_zero q hq).trans (K.paste_zero q hq).symm),
+    hmark, ?_, ?_, hfrontier, hgerm, ?_⟩
   · intro q
     exact ⟨_, (hP q).1.1, (hnv q).trans (congrArg (fun t ↦ (Circle.exp (P q).1, t)) (hP q).2.1)⟩
   · intro x hx t ht
@@ -338,9 +339,8 @@ theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
       have he : (if w.val.2 ≤ 0 then (F w.val).1 else w.val.1) = (T w.val).1 := by
         by_cases h : q.val.2 ≤ 0 <;> simp [T, h, hsign w.property.1.2.2]
       simpa only [he] using hinv w.val (hv w) (he.symm ▸ (ψ w).property.1)
-    have hψv : ψ v = q := by
-      apply Subtype.ext
-      exact Prod.ext ((congrArg Prod.fst (hOld q hqS)).symm.trans (hphase q)) (hP q).2.1
+    have hψv : ψ v = q :=
+      Subtype.ext (Prod.ext ((congrArg Prod.fst (hOld q hqS)).symm.trans (hphase q)) (hP q).2.1)
     have hs (w : V) : (ψ w).val.2 ∈ S := w.property.1.2.2
     have hnative : IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) ((𝓡 1).prod 𝓘(ℝ, ℝ)) ∞
         (native ∘ ψ) v :=
@@ -357,6 +357,55 @@ theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
         rw [(hJ _ (hn (ψ w))).1, hNew (ψ w) (hs w), hpψ w]
     have hNewLocal := C.local_of_param ψ v hnew hnative
     rwa [hψv] at hNewLocal
+
+/-- Given a rescaled marked boundary comparison and a cutoff on a regular rim arc,
+reparametrize one rectangle while preserving every cuff parametrization. The original rectangle
+has the prescribed outer seam parametrization. Over the central subrectangle the
+new parametrization rescales the signed depth by a positive constant in smooth
+wall coordinates. The four edges parametrize the frontier of the open patch.
+The comparisons have equal germs at the preimages of the same intrinsic seam
+point on each angular and outer depth edge. They are local
+diffeomorphisms at those preimages throughout the closed rectangle at nonzero depth
+(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
+theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
+    (p : ℕ) (hp : Odd p) (e : Bool)
+    (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
+    (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (hM : ∀ z : planarPants, physicalBar p hp (M (pantsInclusion i z)).val =
+      (radialRescaledPhysicalBoundary p hp n s
+        ((normalizedChart p hp n s (decide (i = 1)) E).symm z.val)).val)
+    {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
+    (hinj : InjOn Circle.exp (Icc l u))
+    (hreg : ∀ θ ∈ Icc l u,
+      if decide (i = 1) then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
+    {η : ℝ → ℝ} (hη : ContDiff ℝ ∞ η) (hηv : ∀ x, η x ∈ Icc 0 1)
+    (hzl : ∀ᶠ x in 𝓝 l, η x = 0) (hzu : ∀ᶠ x in 𝓝 u, η x = 0)
+    (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
+    ∃ (A Z d c : ℝ), l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
+      ∃ (old new : ClosedRimRectangle A Z (-d) d → planarPants)
+        (native : ClosedRimRectangle A Z (-d) d → fullOuterSeamDomain)
+        (B : ℝ × ℝ → planarPants),
+        ∃ C : MarkedRimPatchComparison p hp i e M old new native,
+        IsOpen (markedRimPatch i old) ∧
+        (∀ q, M (pantsInclusion i (old q)) = fullOuterSeamMap p hp e (native q)) ∧
+        (∀ q, ∃ x ∈ Ioo l u, (native q).val = (Circle.exp x, q.val.2)) ∧
+        (∀ x ∈ Icc L U, ∀ t : ℝ, |t| ≤ d / 4 → ∃ q,
+          (native q).val = (Circle.exp x, t) ∧ new q = B (x, c * t) ∧
+          IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B (x, c * t)) ∧
+        frontier (markedRimPatch i old) =
+          (pantsInclusion i ∘ old) '' (RimRectangleInterior A Z (-d) d)ᶜ ∧
+        (∀ q, q.val ∉ OpenRimRectangle A Z (-d) d →
+          BoundaryComparisonGermEq M C.homeomorph (fullOuterSeamMap p hp e (native q))) ∧
+        ∀ q, q.val.2 ≠ 0 →
+          IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ M
+            (M.symm (fullOuterSeamMap p hp e (native q))) ∧
+          IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ C.homeomorph
+            (C.homeomorph.symm (fullOuterSeamMap p hp e (native q))) := by
+  obtain ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, C,
+    hpatch, _, hrest⟩ :=
+    exists_actual_rounded_marked_rim_correction_with_edge_germs_and_zero_trace
+      p hp e i n s E h₀ h₁ M hM hl hLU hu hinj hreg hη hηv hzl hzu hcore hR
+  exact ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, C, hpatch, hrest⟩
 
 /-- Given the rescaled boundary formula on the chosen pair of pants, a regular
 angular interval on which the exponential is injective, and a smooth angular

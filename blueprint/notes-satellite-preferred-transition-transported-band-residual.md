@@ -22,3 +22,12 @@ preferred bicollar comparison, the combined comparison identity, the closed
 rim support `F`, and disjointness of the central collar image from `F` as
 hypotheses.
 [Lean theorem](../ExoticS4/Paper/Manifold/SatelliteNestedPreferredTransitionResidual.lean)
+
+Given that the nonsmooth locus of $T'$ lies in its transported closed band,
+the identity puts the nonsmooth locus of the same $Q$ in the two original
+signed annuli. Two supplied signed annulus corrections then give a marked
+boundary diffeomorphism. It preserves all three cuff parametrizations,
+has the replacement germs on both the original and the enlarged annuli,
+and retains pointwise agreement with $Q$ off the preimage of the enlarged
+union and germ agreement at each target point outside that union.
+[Lean theorem](../ExoticS4/Paper/Manifold/SatelliteNestedSourceBandSmoothAssembly.lean)

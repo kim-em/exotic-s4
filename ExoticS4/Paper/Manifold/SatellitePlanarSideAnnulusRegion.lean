@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.SatellitePlanarSideAnnulusCollars
+import TauCeti.Analysis.Complex.Annulus.Basic
 import TauCeti.Analysis.Complex.PlaneSeparation.Inside
 
 /-!
@@ -59,6 +60,49 @@ private theorem roundBoundary_disk_subset_interior {A : Set ℂ} {r : ℝ} (hr :
     obtain ⟨w, rfl⟩ := hphase.symm ▸ hs
     exact interior_maximal hcover hc.isOpen_range (mem_range_self (w, (0 : ℝ)))
 
+private theorem disk_subset_interior_union_of_frontier {A C : Set ℂ} {r : ℝ}
+    (hA : IsCompact A) (hreg : closure (interior A) = A)
+    (hfront : frontier A = C ∪ sphere (0 : ℂ) r) (hC : IsJordanCurve C)
+    (hr : 0 < r) (hdepth : A ⊆ (ball (0 : ℂ) r)ᶜ)
+    (hdis : Disjoint C (closedBall (0 : ℂ) r)) :
+    closedBall (0 : ℂ) r ⊆ interior (A ∪ closedBall 0 r) := by
+  obtain ⟨z, hz, hmin⟩ := hC.isCompact.exists_isMinOn hC.nonempty
+    (continuous_norm.continuousOn : ContinuousOn (fun z : ℂ ↦ ‖z‖) C)
+  let R := ‖z‖
+  have hrR : r < R :=
+    lt_of_not_ge fun h ↦ disjoint_left.mp hdis hz (mem_closedBall_zero_iff.mpr h)
+  let U := ball (0 : ℂ) R \ closedBall 0 r
+  have hcover : U ⊆ interior A ∪ Aᶜ := by
+    intro w hw
+    by_cases hwA : w ∈ A
+    · refine Or.inl (by_contra fun h ↦ ?_)
+      have hf : w ∈ frontier A := hA.isClosed.frontier_eq.symm ▸ ⟨hwA, h⟩
+      rw [hfront] at hf
+      rcases hf with hwC | hws
+      · exact (mem_ball_zero_iff.mp hw.1).not_ge (hmin hwC)
+      · exact hw.2 (sphere_subset_closedBall hws)
+    · exact Or.inr hwA
+  have hint : interior A ⊆ (closedBall (0 : ℂ) r)ᶜ := by
+    rw [← closure_ball _ hr.ne', ← interior_compl]
+    exact interior_mono hdepth
+  obtain ⟨w, hw⟩ := (isJordanCurve_sphere (0 : ℂ) hr).nonempty
+  have hwA : w ∈ closure (interior A) :=
+    hreg.symm ▸ hA.isClosed.frontier_subset (hfront.symm ▸ Or.inr hw)
+  have hwR : w ∈ ball (0 : ℂ) R := mem_ball_zero_iff.mpr
+    ((mem_sphere_zero_iff_norm.mp hw).trans_lt hrR)
+  obtain ⟨x, hxR, hxA⟩ := mem_closure_iff_nhds.mp hwA _ (isOpen_ball.mem_nhds hwR)
+  have hU : U ⊆ interior A :=
+    (TauCeti.Complex.isPreconnected_ball_diff_closedBall hr.le R).subset_left_of_subset_union
+      isOpen_interior hA.isClosed.isOpen_compl (disjoint_compl_right.mono_left interior_subset)
+      hcover ⟨x, ⟨hxR, hint hxA⟩, hxA⟩
+  have hball : ball (0 : ℂ) R ⊆ A ∪ closedBall 0 r := by
+    intro w hw
+    by_cases hw' : w ∈ closedBall (0 : ℂ) r
+    · exact Or.inr hw'
+    · exact Or.inl (interior_subset (hU ⟨hw, hw'⟩))
+  exact fun w hw ↦ interior_maximal hball isOpen_ball
+    (mem_ball_zero_iff.mpr ((mem_closedBall_zero_iff.mp hw).trans_lt hrR))
+
 private theorem filledHull_eq_union_roundDisk {A C : Set ℂ} {r : ℝ}
     (hA : IsCompact A) (hAreg : closure (interior A) = A)
     (hfront : frontier A = C ∪ sphere (0 : ℂ) r) (hC : IsJordanCurve C)
@@ -99,18 +143,30 @@ private theorem filledHull_eq_union_roundDisk {A C : Set ℂ} {r : ℝ}
   rw [hf] at he
   rw [← hC.closure_filledHull_sdiff, ← he, hregB]
 
-/-- Given a homeomorphism `F` from `Circle × I` onto a compact cylindrical annulus `K`, a
-nonzero polar scale `a`, a latitude bound `d ≤ a * q.2` on `K` with `F(w, 1) = (w, a⁻¹ * d)`,
-and an open-embedded inward collar `c` matching `F(·, 1)` at `0`, the polar image
-`A = sideAnnulusPolar a '' K` equals `filledHull C \ ball 0 (exp d)`, its interior is
-`(filledHull C \ C) \ closedBall 0 (exp d)`, and its frontier is `C ∪ sphere 0 (exp d)`
+/-- Given a homeomorphism `F` from `Circle × I` onto a cylindrical annulus `K`, a nonzero
+polar scale `a`, and a signed latitude `d` with `F(w, 1) = (w, a⁻¹ * d)` for every `w`,
+the signed polar image of that boundary is the circle of radius `exp d`
 (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
+theorem sideAnnulusPolar_latitude {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
+    {a d : ℝ} (ha : a ≠ 0) (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d)) :
+    range (fun w : Circle ↦ sideAnnulusPolar a (F (w, 1)).val) =
+      sphere (0 : ℂ) (Real.exp d) := by
+  have hpolar (w : Circle) : sideAnnulusPolar a (F (w, 1)).val = Real.exp d • (w : ℂ) := by
+    rw [hF₁]
+    change Real.exp (a * (a⁻¹ * d)) • (w : ℂ) = _
+    rw [← mul_assoc, mul_inv_cancel₀ ha, one_mul]
+  simpa only [hpolar] using range_exp_smul_circle d
+
+private theorem planarSideAnnulus_region_of_disk {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
     {a d : ℝ} (ha : a ≠ 0) (hdepth : ∀ q ∈ K, d ≤ a * q.2)
     (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d))
-    {c : Circle × ℝ → ℂ} (hc : IsOpenEmbedding c)
-    (hside : ∀ w t, c (w, t) ∈ sideAnnulusPolar a '' K ↔ 0 ≤ t)
-    (hc₁ : ∀ w, c (w, 0) = sideAnnulusPolar a ((F (w, 1)).val)) :
+    (hfill :
+      let A := sideAnnulusPolar a '' K
+      let C := range (fun w : Circle ↦ sideAnnulusPolar a (F (w, 0)).val)
+      let r := Real.exp d
+      IsCompact A → closure (interior A) = A → frontier A = C ∪ sphere (0 : ℂ) r →
+        IsJordanCurve C → A ⊆ (ball (0 : ℂ) r)ᶜ → Disjoint C (closedBall (0 : ℂ) r) →
+        closedBall (0 : ℂ) r ⊆ interior (A ∪ closedBall 0 r)) :
     let A := sideAnnulusPolar a '' K
     let C := range (fun w : Circle ↦ sideAnnulusPolar a ((F (w, 0)).val))
     let r := Real.exp d
@@ -131,19 +187,13 @@ theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) �
   have hint : interior A = p '' interior K := interior_sideAnnulusPolar_image polar K
   obtain ⟨hclosure, hfrontier⟩ := sideAnnulusPolar_closure_frontier polar hK F
   have hAreg : closure (interior A) = A := by rw [hint]; exact hclosure
-  have hr : 0 < r := Real.exp_pos _
   have hpn (q : Circle × ℝ) : ‖p q‖ = Real.exp (a * q.2) := by
     change ‖Real.exp (a * q.2) • (q.1 : ℂ)‖ = _
     rw [norm_smul, Circle.norm_coe, mul_one, Real.norm_of_nonneg (Real.exp_pos _).le]
   have hAd : A ⊆ (ball (0 : ℂ) r)ᶜ := by
     rintro _ ⟨q, hq, rfl⟩ hb
     exact (Real.exp_le_exp.mpr (hdepth q hq)).not_gt ((hpn q) ▸ mem_ball_zero_iff.mp hb)
-  have hk₁ (w : Circle) : p ((F (w, 1)).val) = r • (w : ℂ) := by
-    rw [hF₁]
-    change Real.exp (a * (a⁻¹ * d)) • (w : ℂ) = _
-    rw [← mul_assoc, mul_inv_cancel₀ ha, one_mul]
-  have hS : range (fun w : Circle ↦ p ((F (w, 1)).val)) = sphere (0 : ℂ) r := by
-    simpa only [hk₁] using range_exp_smul_circle d
+  have hS := sideAnnulusPolar_latitude F ha hF₁
   have hfrontA : frontier A = frontier (interior A) := by
     rw [hA.isClosed.frontier_eq, frontier, hAreg, interior_interior]
   have hfront : frontier A = C ∪ sphere (0 : ℂ) r := by
@@ -163,8 +213,7 @@ theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) �
       (not_lt.mp (fun h ↦ hAd hwA (mem_ball_zero_iff.mpr h)))
     obtain ⟨v, hv⟩ := hS.symm ▸ (mem_sphere_zero_iff_norm.mpr hn)
     exact zero_ne_one (congrArg Prod.snd (F.injective (Subtype.ext (hp.injective hv.symm))))
-  have hball : closedBall (0 : ℂ) r ⊆ interior (A ∪ closedBall 0 r) :=
-    roundBoundary_disk_subset_interior hr hAd hc hside ((congrArg range (funext hc₁)).trans hS)
+  have hball := hfill hA hAreg hfront hC hAd hd
   have hHull := filledHull_eq_union_roundDisk hA hAreg hfront hC hd hball
   have hAeq : A = filledHull C \ ball (0 : ℂ) r := by
     rw [hHull]
@@ -187,5 +236,48 @@ theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) �
         h.elim hf (fun hs ↦ hb (sphere_subset_closedBall hs))⟩
   exact ⟨hC, fun _ hz ↦ ⟨hHull.symm ▸ Or.inr hz, disjoint_left.mp hd.symm hz⟩,
     hAeq, hUeq, hAreg, hfrontA.symm.trans hfront⟩
+
+/-- Given a homeomorphism `F` from `Circle × I` onto a compact cylindrical annulus `K`, a
+nonzero polar scale `a`, a latitude bound `d ≤ a * q.2` on `K` with `F(w, 1) = (w, a⁻¹ * d)`,
+and an open-embedded inward collar `c` matching `F(·, 1)` at `0`, the polar image
+`A = sideAnnulusPolar a '' K` equals `filledHull C \ ball 0 (exp d)`, its interior is
+`(filledHull C \ C) \ closedBall 0 (exp d)`, and its frontier is `C ∪ sphere 0 (exp d)`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
+    {a d : ℝ} (ha : a ≠ 0) (hdepth : ∀ q ∈ K, d ≤ a * q.2)
+    (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d))
+    {c : Circle × ℝ → ℂ} (hc : IsOpenEmbedding c)
+    (hside : ∀ w t, c (w, t) ∈ sideAnnulusPolar a '' K ↔ 0 ≤ t)
+    (hc₁ : ∀ w, c (w, 0) = sideAnnulusPolar a ((F (w, 1)).val)) :
+    let A := sideAnnulusPolar a '' K
+    let C := range (fun w : Circle ↦ sideAnnulusPolar a ((F (w, 0)).val))
+    let r := Real.exp d
+    IsJordanCurve C ∧ closedBall (0 : ℂ) r ⊆ filledHull C \ C ∧
+      A = filledHull C \ ball (0 : ℂ) r ∧
+      interior A = (filledHull C \ C) \ closedBall (0 : ℂ) r ∧
+      closure (interior A) = A ∧ frontier (interior A) = C ∪ sphere (0 : ℂ) r :=
+  planarSideAnnulus_region_of_disk F ha hdepth hF₁ fun _ _ _ _ hAd _ ↦
+    roundBoundary_disk_subset_interior (Real.exp_pos d) hAd hc hside
+      ((congrArg range (funext hc₁)).trans (sideAnnulusPolar_latitude F ha hF₁))
+
+/-- Given a homeomorphism `F` from `Circle × I` onto a cylindrical annulus `K`, a nonzero
+polar scale `a`, and a signed latitude `d` with `d ≤ a * q.2` for every `q ∈ K` and
+`F(w, 1) = (w, a⁻¹ * d)` for every `w`, the signed polar image of `K` is the closed Jordan
+annulus between the image of the outer boundary and the circle of radius `exp d`. Its interior
+is the open Jordan annulus, has closure equal to the closed annulus, and has the two prescribed
+curves as its frontier
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem planarSideAnnulus_region_of_parametrization {K : Set (Circle × ℝ)}
+    (F : (Circle × I) ≃ₜ K) {a d : ℝ} (ha : a ≠ 0)
+    (hdepth : ∀ q ∈ K, d ≤ a * q.2) (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d)) :
+    let A := sideAnnulusPolar a '' K
+    let C := range (fun w : Circle ↦ sideAnnulusPolar a (F (w, 0)).val)
+    let r := Real.exp d
+    IsJordanCurve C ∧ closedBall (0 : ℂ) r ⊆ filledHull C \ C ∧
+      A = filledHull C \ ball (0 : ℂ) r ∧
+      interior A = (filledHull C \ C) \ closedBall (0 : ℂ) r ∧
+      closure (interior A) = A ∧ frontier (interior A) = C ∪ sphere (0 : ℂ) r :=
+  planarSideAnnulus_region_of_disk F ha hdepth hF₁ fun hA hreg hfront hC hAd hdis ↦
+    disk_subset_interior_union_of_frontier hA hreg hfront hC (Real.exp_pos d) hAd hdis
 
 end ExoticS4.KnotBar.Satellite
