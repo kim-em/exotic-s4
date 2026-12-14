@@ -5,11 +5,13 @@ import ExoticS4.Paper.Manifold.SatellitePreferredTransitionActualSideAnnuliAssem
 import TauCeti.Geometry.Manifold.RegularValue
 
 /-!
-# Smooth boundary of the actual preferred transition annuli
+# Smooth boundaries of the two side annuli
 
-Inward collars of the two boundary circles of each compact topological
-annulus give defining functions for the same subset of the target cylinder
-(X, §2.2, lines 652–656, and §2.4, lines 864–883).
+Inward collars of the two boundary circles of each compact topological annulus
+give a smooth defining function and a smooth depth function on the target
+cylinder. The construction is applied to the two side annuli associated with
+the external circle in the knot bar (Paper X, §2.2, lines 648–655, and §2.4,
+lines 856–874).
 -/
 
 open Function Manifold Set TauCeti Topology
@@ -48,8 +50,9 @@ private theorem exists_inward_sideAnnulus_bicollar
   exact ⟨c, hcs, hct ▸ ht, fun w ↦ (hc0 w).trans (hzero w), hcK⟩
 
 /-- The two prescribed smooth boundary circles of an embedded topological
-annulus have disjoint smooth bicollars, each with positive coordinate on
-the actual inward side (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+annulus have disjoint smooth bicollars, each with positive coordinate on the
+side lying in the interior of the annulus. This is used for the side annuli
+associated with the external circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_sideAnnulus_inwardBicollars
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w) :
@@ -86,12 +89,14 @@ private def latitudeEmbedding (a : ℝ) : CylinderEmbedding := by
     mfderiv_id] at hv
   exact congrArg Prod.fst hv
 
-/-- The given compact topological annulus has a smooth boundary depth,
-with values zero and one on the prescribed circles and values strictly between
-them throughout the interior, and a smooth defining
-function whose zero level is precisely its frontier. Both differentials are
-nonzero on open neighborhoods of the boundary circles
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- The given compact topological annulus has a smooth depth function with
+values zero and one on the prescribed circles and strictly intermediate values
+throughout the interior. The annulus is also the nonpositive sublevel of a
+smooth defining function with zero as a regular value and with the frontier
+as its zero level. Both differentials are nonzero on a common open neighborhood
+of the frontier.
+This is used for the side annuli associated with the external circle
+(Paper X, §2.4, lines 867–874). -/
 theorem exists_sideAnnulus_smoothBoundaryDepth
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w) :
@@ -146,12 +151,14 @@ theorem exists_sideAnnulus_smoothBoundaryDepth
     · exact ⟨(hV false).2.2.2.2.2 x hx, (hW false).2.2.2.2 x hx'⟩
     · exact ⟨(hV true).2.2.2.2.2 x hx, (hW true).2.2.2.2 x hx'⟩
 
-/-- For the actual outer levels of the preferred transition buffer, with their
-supplied smooth parametrizations, the compact annuli between these levels and
-the chosen latitudes are regular sublevels. A second smooth function assigns
-depth zero to each outer anchor and depth one to the corresponding latitude.
-Both functions have nonzero differential near the entire frontier of their
-annulus (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given smooth parametrizations of the images of the two outer circles under
+the preferred cuff embedding, the compact annulus between each image and the
+corresponding horizontal latitude is the nonpositive sublevel of a smooth
+defining function with regular zero level. On each annulus a smooth depth
+function takes value zero on the outer circle, value one on the latitude, and
+strictly intermediate values in the interior. Both functions have nonzero
+differential near the frontier of that annulus. The cuff marking and external
+circle are described in Paper X, §2.2, lines 648–655, and §2.4, lines 856–874. -/
 theorem exists_preferredTransition_actualSideAnnuli_smoothBoundary
     {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)

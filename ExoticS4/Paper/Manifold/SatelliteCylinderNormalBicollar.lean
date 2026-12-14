@@ -8,11 +8,13 @@ import TauCeti.Geometry.Manifold.Orientation.Prod
 import TauCeti.Geometry.Manifold.Orientation.Pullback
 
 /-!
-# Smooth bicollars of the outer circles in the preferred transition cylinder
+# Smooth bicollars of embedded circles in the cylinder
 
-The normal coordinates of a parametrized surface circle give a bicollar in
-any prescribed open neighborhood of the outer level, without a condition on
-the angular projection (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+The tubular neighborhood of a smoothly embedded circle in the cylinder gives
+a smooth bicollar in any prescribed open neighborhood of its image. The
+bicollar extends the given parametrization along the zero section. These
+constructions are used for the marked annuli associated to Paper X §2.2,
+lines 648–655, and the knot-bar marking in §2.4, lines 856–874.
 -/
 
 open Function Set TauCeti Topology
@@ -67,9 +69,10 @@ private def cylinderEuclideanModel : ModelProd (EuclideanSpace ℝ (Fin 1)) ℝ
   contMDiff_toFun := (EuclideanSpace.swapConsDiffeomorph 1 ∞).contMDiff.congr fun _ ↦ by simp
   contMDiff_invFun := (EuclideanSpace.swapConsDiffeomorph 1 ∞).symm.contMDiff.congr fun _ ↦ by simp
 
-/-- Every smooth outer circle in the preferred cylinder has a smooth bicollar
-inside its prescribed open neighborhood, with the original parametrization
-at depth zero (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- A smoothly embedded circle in the cylinder has a smooth bicollar in
+any open neighborhood of its image, with the given parametrization at
+normal coordinate zero (for the marking in X §2.2, lines 648–655, and §2.4,
+lines 856–874). -/
 theorem exists_preferredTransition_normalBicollar
     (f : CylinderEmbedding) {U : Set Cylinder} (hU : IsOpen U) (hf : range f ⊆ U) :
     ∃ b : Bicollar, b.source = univ ∧ b.target ⊆ U ∧ ∀ z, b (z, 0) = f z := by
@@ -78,9 +81,10 @@ theorem exists_preferredTransition_normalBicollar
   exact exists_bicollar_of_diffeomorph
     (cylinderEuclideanModel.chartedSpaceCompDiffeomorph Cylinder).symm f hU hf
 
-/-- Reversing the normal coordinate preserves the target and the parametrized
-central circle, and negates the inverse depth on the entire target
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Reversing the normal coordinate preserves the target and the
+parametrization at zero. The second component of the inverse changes sign
+throughout the target (for the marking in X §2.2, lines 648–655, and §2.4,
+lines 856–874). -/
 theorem exists_preferredTransition_reversedBicollar
     (b : Bicollar) (hs : b.source = univ) :
     ∃ c : Bicollar, c.source = univ ∧ c.target = b.target ∧
@@ -94,9 +98,10 @@ theorem exists_preferredTransition_reversedBicollar
   · change b (w, -(0 : ℝ)) = _
     rw [neg_zero]
 
-/-- Choose the normal coordinate to be nonnegative exactly on the given
-annulus within the bicollar, keeping the original parametrization at zero
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- If the inverse image of the annulus under the bicollar is one of the
+two closed half-cylinders, orient the normal coordinate so that this is
+the nonnegative half-cylinder. The parametrization at zero is preserved
+(for the marking in X §2.2, lines 648–655, and §2.4, lines 856–874). -/
 theorem exists_preferredTransition_inwardBicollar
     (b : Bicollar) (hs : b.source = univ) {K : Set Cylinder}
     (hside : (∀ w t, b (w, t) ∈ K ↔ 0 ≤ t) ∨ (∀ w t, b (w, t) ∈ K ↔ t ≤ 0)) :

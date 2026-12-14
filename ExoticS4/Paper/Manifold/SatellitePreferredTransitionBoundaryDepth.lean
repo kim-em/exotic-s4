@@ -4,12 +4,13 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
 /-!
-# Smooth depth near the boundary circles of a preferred transition annulus
+# Smooth depth and defining functions for side annuli
 
-Smooth cutoffs extend the two collar coordinates to a global smooth function.
-The same cutoffs give a signed defining function for a closed region when the
-collar coordinates are positive on the inside
-(X, §2.2, lines 652–656, and §2.4, lines 864–883).
+Smooth cutoffs extend local coordinates at the two boundary circles to a
+smooth depth function on the cylinder. They also extend local defining
+functions to a signed defining function on the cylinder. These constructions
+are used for the side annuli of the external circle in the knot bar
+(Paper X, §2.2, lines 648–655, and §2.4, lines 856–874).
 -/
 
 open Filter Function Manifold Set Topology
@@ -120,10 +121,11 @@ private theorem exists_smoothBoundaryDepth_in_Ioo
     rw [mfderiv_eq_of_eventuallyEq (hn.mono (he i))]
     exact hregular i x ((hV i).2.2 hx)
 
-/-- Two disjoint compact boundary circles with smooth transverse coordinates
-admit one smooth depth function with the prescribed values zero and one.
-The depth agrees with the prescribed coordinates and has nonzero differential
-on open neighbourhoods of the circles (X, lines 652–656 and 864–883). -/
+/-- Smooth local functions taking the values zero and one on two compact sets,
+respectively, extend to a single smooth function on the cylinder. The extension
+agrees with the given function near each compact set and preserves its nonzero
+differential there. This is used near the boundary circles of the side annuli
+associated with the external circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_preferredTransition_smoothBoundaryDepth
     {C U : Bool → Set Cylinder} (hC : ∀ i, IsCompact (C i))
     (hU : ∀ i, IsOpen (U i)) (hCU : ∀ i, C i ⊆ U i)
@@ -141,10 +143,12 @@ theorem exists_preferredTransition_smoothBoundaryDepth
       (S := ∅) (fun _ _ hx _ ↦ hx.elim)
   exact ⟨d, V, hV⟩
 
-/-- A compact annulus with outward normal coordinates at its two boundary
-circles is an exact smooth sublevel set. The zero level is exactly the union
-of those circles and the differential is nonzero on open neighbourhoods
-of both circles (X, lines 652–656 and 864–883). -/
+/-- Smooth local defining functions on disjoint neighborhoods of two compact
+sets covering the frontier of `K` extend to a smooth function whose nonpositive
+sublevel is `K` and whose zero level is the union of the compact sets. The
+extension preserves the given defining functions and their nonzero differentials
+near the compact sets. This applies to the side annuli associated with the
+external circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_preferredTransition_regularSublevel
     {K : Set Cylinder} {C U : Bool → Set Cylinder}
     (hC : ∀ i, IsCompact (C i)) (hU : ∀ i, IsOpen (U i))
@@ -370,10 +374,11 @@ private theorem exists_smoothBoundaryDepth_of_collars_in_Ioo
   exact ⟨hopen, fun w ↦ hCV (mem_range_self w), hVU.trans (hUtarget i), he,
     fun w ↦ hl (mem_range_self w), hr⟩
 
-/-- In the two actual smooth collar coordinates the depth is the inward
-coordinate at the outer anchor and one minus the inward coordinate at the
-latitude. Its differential is nonzero on open neighbourhoods of the two
-zero sections (X, lines 652–656 and 864–883). -/
+/-- A smooth depth function agrees near the first zero section with the second
+coordinate of the inverse collar map. Near the second zero section it agrees
+with one minus that collar's second coordinate. Its differential is nonzero
+on these neighborhoods. This is used for the side annuli associated with the
+external circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_preferredTransition_smoothBoundaryDepth_of_collars
     (c : Bool → CylinderCollar)
     (hsource : ∀ i (w : Circle), (w, (0 : ℝ)) ∈ (c i).source)
@@ -389,11 +394,11 @@ theorem exists_preferredTransition_smoothBoundaryDepth_of_collars
     (S := ∅) (fun _ _ hx _ ↦ hx.elim)
   exact ⟨d, V, hV⟩
 
-/-- Inward normal collar coordinates give one smooth annulus depth with
-values zero and one on the respective boundary circles and strictly
-intermediate values everywhere in the interior. The depth has nonzero
-differential on open neighbourhoods of both circles
-(X, lines 652–656 and 864–883). -/
+/-- Inward collar coordinates give a smooth depth function with values zero
+and one on the respective boundary circles and strictly intermediate values
+everywhere in the interior. Its differential is nonzero on open neighborhoods
+of both circles. This is used for the side annuli associated with the external
+circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_preferredTransition_smoothBoundaryDepth_onInterior
     {K : Set Cylinder} (c : Bool → CylinderCollar)
     (hsource : ∀ i (w : Circle), (w, (0 : ℝ)) ∈ (c i).source)
@@ -438,10 +443,11 @@ theorem exists_preferredTransition_smoothBoundaryDepth_onInterior
   change (if i then 1 - t i x else t i x) ∈ Ioo 0 1
   cases i <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> constructor <;> linarith
 
-/-- Inward normal collar coordinates on the two actual boundary circles give
-an exact smooth sublevel defining the annulus. Its defining function equals
-minus the inward coordinate and has nonzero differential near each circle
-(X, lines 652–656 and 864–883). -/
+/-- Inward collar coordinates give a smooth defining function whose nonpositive
+sublevel is `K` and whose zero level is the union of the two zero sections.
+Near each zero section the defining function equals minus the inward coordinate
+and has nonzero differential. This applies to the side annuli associated with
+the external circle (Paper X, §2.4, lines 867–874). -/
 theorem exists_preferredTransition_regularSublevel_of_collars
     {K : Set Cylinder} (c : Bool → CylinderCollar)
     (hsource : ∀ i (w : Circle), (w, (0 : ℝ)) ∈ (c i).source)
