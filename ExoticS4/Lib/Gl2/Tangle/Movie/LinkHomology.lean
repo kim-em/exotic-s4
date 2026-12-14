@@ -109,6 +109,30 @@ def mapFromEquiv (vacuum : Cx (FoamCat P k C)) {K L : Cx (FoamCat P k C)}
     ((mapFrom_comp vacuum e.hom e.inv).symm.trans
       ((mapFrom_homotopic vacuum e.hom_inv).trans (mapFrom_id vacuum K)))
 
+/-- A degree-zero chain map has bidegree `(0, 0)` in the reduced Hom cohomology. -/
+theorem chainClass_mem_Hdeg {K L : Cx (FoamCat P k C)} (f : K ⟶ L) :
+    chainClass f ∈ (homComplex K L).Hdeg 0 0 :=
+  (homComplex K L).cls_mem_Hdeg _
+    ((reduceHom K L).map_mem_deg (FoamCat.matrixIncl_homog K L 0 f.f f.deg))
+
+/-- Postcomposition by a degree-zero chain map preserves every bidegree `(h, q)`. -/
+theorem mapFrom_mem_Hdeg (vacuum : Cx (FoamCat P k C)) {K L : Cx (FoamCat P k C)}
+    (f : K ⟶ L) {h q : ℤ} {x : (homComplex vacuum K).H}
+    (hx : x ∈ (homComplex vacuum K).Hdeg h q) :
+    mapFrom vacuum f x ∈ (homComplex vacuum L).Hdeg h q := by
+  simpa only [mapFrom, zero_add] using
+    (homComp vacuum K L).mapH₂_mem_Hdeg (chainClass_mem_Hdeg f) hx
+
+/-- The two directions of a chain homotopy equivalence identify each homogeneous
+summand of the reduced vacuum Hom (F l.1287–1298). -/
+theorem mapFromEquiv_map_Hdeg (vacuum : Cx (FoamCat P k C)) {K L : Cx (FoamCat P k C)}
+    (e : Cx.HEquiv K L) (h q : ℤ) :
+    ((homComplex vacuum K).Hdeg h q).map (mapFromEquiv vacuum e).toLinearMap =
+      (homComplex vacuum L).Hdeg h q :=
+  le_antisymm
+    (Submodule.map_le_iff_le_comap.mpr fun _ hx => mapFrom_mem_Hdeg vacuum e.hom hx)
+    (fun _ hx => (Submodule.mem_map_equiv _).2 (mapFrom_mem_Hdeg vacuum e.inv hx))
+
 /-- Include a degree-shifted chain map in the reduced Hom at its actual
 quantum degree (F l.1272–1283). -/
 def shiftedChainClass {K L : Cx (FoamCat P k C)} (q : ℤ)
