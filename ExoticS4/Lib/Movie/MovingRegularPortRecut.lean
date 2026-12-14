@@ -96,7 +96,8 @@ def bump : ContDiffBump (1 / 2 : ℝ) :=
 (F l.587–598). -/
 def displacement (t : ℝ) : E3 := bump t • v
 
-private theorem bump_zero {t : ℝ} (h : t ≤ 1 / 4 ∨ 3 / 4 ≤ t) : bump t = 0 := by
+/-- The time cutoff vanishes on both end collars (F l.587–598). -/
+theorem bump_zero {t : ℝ} (h : t ≤ 1 / 4 ∨ 3 / 4 ≤ t) : bump t = 0 := by
   apply bump.zero_of_le_dist
   rw [Real.dist_eq]
   change (1 / 4 : ℝ) ≤ |t - 1 / 2|
@@ -188,7 +189,8 @@ private def addDiffeomorph (v : E3) : E3 ≃ₘ^∞⟮𝓘(ℝ, E3), 𝓘(ℝ, E
   contMDiff_toFun := (contDiff_id.add contDiff_const).contMDiff
   contMDiff_invFun := (contDiff_id.sub contDiff_const).contMDiff
 
-private theorem compact_range_point (L : FramedLink) (p : LinkPole L) :
+/-- The spatial carrier in the fixed pole coordinates is compact (F l.587–598). -/
+theorem compact_range_point (L : FramedLink) (p : LinkPole L) :
     IsCompact (range (point L p)) := by
   rw [show range (point L p) =
       ⋃ i : Fin (SphericalLinkCircles.count L), range (fun z => point L p ⟨i, z⟩) by
