@@ -39,12 +39,13 @@ private theorem dotted_pair_eq (hT : Transcendental k P.teeVal)
     (i j : Fin 2) :
     Arc₀.dotted₀ hT a a (circleDots ⟦p⟧ i ∪ circleDots ⟦q⟧ j) =
       diagonalDot a p i ≫ diagonalDot a q j := by
-  fin_cases i <;> fin_cases j <;> simp [circleDots, diagonalDot, Annular.dotted_empty_id]
-  · exact (Arc₀.dot₀_eq_dotted₀_singleton hT a q).symm
-  · exact (Arc₀.dot₀_eq_dotted₀_singleton hT a p).symm
-  · rw [Arc₀.dot₀_eq_dotted₀_singleton hT a p, Arc₀.dotted₀_comp_dot₀,
-      ite_eq_right (by simpa using hpq.symm)]
-    simp [Finset.pair_comm]
+  fin_cases i <;> fin_cases j
+  · simp [circleDots, diagonalDot, Annular.dotted_empty_id]
+  · simpa [circleDots, diagonalDot] using (Arc₀.dot₀_eq_dotted₀_singleton hT a q).symm
+  · simpa [circleDots, diagonalDot] using (Arc₀.dot₀_eq_dotted₀_singleton hT a p).symm
+  · have h := Arc₀.dotted₀_comp_dot₀ hT a a {⟦p⟧} q
+    rw [ite_eq_right (by simpa using hpq.symm), ← Arc₀.dot₀_eq_dotted₀_singleton hT a p] at h
+    simpa [circleDots, diagonalDot, Finset.pair_comm] using h.symm
 
 open Classical in
 private theorem undotted_comp_pair (hT : Transcendental k P.teeVal)
@@ -158,13 +159,15 @@ distinct matching objects (X, lines 4033–4035 and 4055–4058). -/
 theorem matchingDisk_normalizedFlip_ne_zero {m : ℕ} (hT : Transcendental k P.teeVal)
     (r a b : ExoticS4.Matching m) {p q : ExoticS4.Matching.Evens m} (hpq : p ≠ q)
     (hflip : a.evenPerm b = swap p q) :
-    reduce (matchingDisk hT r) a b
-      (Arc₀.dotted₀ hT (ExoticS4.Matching.toArc P k r a) (ExoticS4.Matching.toArc P k r b) ∅) ≠ 0 := by
+    let A := ExoticS4.Matching.toArc P k r a
+    let B := ExoticS4.Matching.toArc P k r b
+    reduce (matchingDisk hT r) a b (Arc₀.dotted₀ hT A B ∅) ≠ 0 := by
   have hab : a ≠ b := fun h => by
     subst b
     rw [← ExoticS4.Matching.toArc_perm a a P k r, inv_mul_cancel] at hflip
     apply hpq
     simpa using congrArg (fun g : Perm (ExoticS4.Matching.Evens m) => g p) hflip
+  dsimp only
   intro hzero
   have hmem := (Submodule.Quotient.mk_eq_zero _).1 hzero
   have hbot := identities_eq_bot (matchingDisk hT r) (a := a) (b := b) hab
@@ -248,7 +251,8 @@ theorem circ_endFace_iff_pairOrbit {n : ℕ} (w : S.Word) (P : E × Bool)
           · exact ⟨a.σ i, (pairOrbit_apply_of_mem _ _ (left_mem_closure a.σ b.σ) i).trans hi,
               Or.inr (hfar i)⟩
     obtain ⟨i, hi, hi' | hi'⟩ := component h
-    · have hyi : y = i := e.injective (by simpa only [foot, Sigma.mk.inj_iff, heq_eq_eq, true_and] using hi')
+    · have hyi : y = i := e.injective (by
+        simpa only [foot, Sigma.mk.inj_iff, heq_eq_eq, true_and] using hi')
       simpa only [hyi] using hi.symm
     · exact (S.ι_edge (foot i) ((congrArg (fun z : S.PFoot => z.1.1) hi').symm)).elim
   · intro h
