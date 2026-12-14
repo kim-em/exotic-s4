@@ -1,13 +1,11 @@
 # Planar domains and Perron barriers for the satellite side annuli
 
-Claim `I.10.satellite-planar-perron-barrier-publication-prep` uses the compact
-annuli and their smooth defining functions from #2246. Paper X, §2.2, lines
-648–655, describes the boundary marking by three annuli and two attaching
-pairs of pants. Section 2.4, lines 867–874, specifies the external circle
-that separates the two self circles into different punctured tori. These
-line numbers refer to the layout-preserving text extraction of Paper X.
-The Lean modules below supply the planar geometry and Perron barriers for
-the annuli on the two sides of the external circle.
+This note uses the compact side annuli and their smooth defining functions
+from #2254. Paper X, §2.2, lines 649–656, describes the boundary marking by
+three annuli and two attaching pairs of pants. Section 2.4, lines 868–875,
+specifies the external circle that separates the two self circles into
+different punctured tori. The Lean modules below supply the planar geometry
+and Perron barriers for the annuli on the two sides of the external circle.
 
 - A differentiable function with nonzero differential gives an exterior cone
   for a set that lies locally in its strict sublevel. The unit outward normal

@@ -15,9 +15,9 @@ open scoped RealInnerProductSpace
 
 namespace ExoticS4
 
-/-- A set lying locally on the strict sublevel side of a differentiable function
-with nonzero differential has an exterior cone (X, §2.2, lines 652–656, and
-§2.4, lines 864–883). -/
+/-- Given a differentiable function `f` at `ξ` with nonzero differential `f'` such that `Ω` lies
+locally in the strict sublevel `{x | f x < f ξ}`, `Ω` satisfies the exterior cone condition at `ξ`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_exteriorCone_of_hasFDerivAt {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {Ω : Set E} {ξ : E} {f : E → ℝ} {f' : E →L[ℝ] ℝ}
@@ -50,8 +50,10 @@ theorem exists_exteriorCone_of_hasFDerivAt {E : Type*}
   rw [real_inner_smul_left, toDual_symm_apply, ← div_eq_inv_mul]
   exact (div_lt_iff₀ hn).2 hlt
 
-/-- A differentiable defining function with nonzero outward differential gives a
-Perron barrier (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an open set `Ω` in a finite-dimensional real inner product space and a differentiable
+defining function `f` at `ξ` with nonzero outward differential `f'` such that `Ω` lies locally in
+`{x | f x < f ξ}`, there exists a Perron barrier for `Ω` at `ξ` (X, §2.2, lines 652–656, and
+§2.4, lines 864–883). -/
 theorem exists_isBarrier_of_hasFDerivAt {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {Ω : Set E} {ξ : E} {f : E → ℝ} {f' : E →L[ℝ] ℝ}

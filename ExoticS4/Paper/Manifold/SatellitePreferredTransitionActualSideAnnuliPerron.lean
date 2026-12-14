@@ -38,10 +38,11 @@ private theorem isConnected_image_interior_sideAnnulus {K : Set Cylinder}
   rw [← himage]
   exact (isConnected_univ.prod (isConnected_Ioo (by norm_num))).image g hg.continuousOn
 
-/-- Exponential polar coordinates send the interiors of the actual side annuli
-to bounded connected open sets with barriers at every boundary point. The closure is the
-image of the compact annulus, and the frontier is the disjoint union of the
-image of the actual outer level and the circle of radius `exp d`
+/-- Given radii `0 < R < L`, an open embedding `E` of the cuff buffer fixing the zero level, and
+smooth embeddings of the two outer circles `±R`, exponential polar coordinates send the interiors
+of the two actual side annuli to bounded connected open sets with Perron barriers at every frontier
+point, with closure equal to the image of the compact annulus and frontier equal to the disjoint
+union of the outer level image and the circle of radius `exp d`
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualSideAnnuli_perronBarriers
     {L R : ℝ} (hR : 0 < R) (hRL : R < L)

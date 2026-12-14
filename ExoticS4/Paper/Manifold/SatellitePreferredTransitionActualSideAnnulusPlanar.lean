@@ -72,9 +72,9 @@ theorem interior_sideAnnulusPolar_image (P : PlanarCoordinates) (K : Set Cylinde
     hp.injective.preimage_image] at hx
   exact mem_image_of_mem p hx
 
-/-- In the planar coordinates of the cylinder, the interior of an embedded
-compact annulus has closure the image of the annulus and frontier the image
-of its frontier (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given planar coordinates `P` of the cylinder and a compact annulus `K` parametrized by `F`,
+the planar image of `interior K` has closure `p '' K` and frontier `p '' frontier K`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem sideAnnulusPolar_closure_frontier (P : PlanarCoordinates)
     {K : Set Cylinder} (hK : IsCompact K) (F : (Circle × I) ≃ₜ K) :
     let p : Cylinder → ℂ := fun x ↦ (P x : ℂ)
@@ -92,9 +92,10 @@ theorem sideAnnulusPolar_closure_frontier (P : PlanarCoordinates)
   refine ⟨hclosure, ?_⟩
   rw [hopen.frontier_eq, hclosure, hK.isClosed.frontier_eq, image_sdiff hp.injective]
 
-/-- A compact regular sublevel of the cylinder has a smooth regular defining
-function near each frontier point of its planar interior
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given planar coordinates `P` of the cylinder and a compact set `K` cut out as the
+nonpositive sublevel of a smooth function `ρ` whose zero locus is `frontier K` with nonzero
+differential on `frontier K`, the planar image of `interior K` admits a smooth regular defining
+function near each frontier point (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_planar_regularDefiningFunction (P : PlanarCoordinates)
     {K : Set Cylinder} (hK : IsCompact K) {ρ : CylinderDepth}
     (hsub : K = ρ ⁻¹' Iic 0) (hzero : ρ ⁻¹' {0} = frontier K)
@@ -141,11 +142,11 @@ theorem exists_planar_regularDefiningFunction (P : PlanarCoordinates)
     rw [← hpx, hfρ, ← hint]
     exact ⟨fun ⟨x', hx', h⟩ ↦ hp.injective h ▸ hx', mem_image_of_mem p⟩
 
-/-- In the planar coordinates of the cylinder, the interior of a compact
-annulus with a regular defining function is bounded and open. Its closure
-is the compact annulus in those coordinates, and its frontier consists of
-the two disjoint prescribed boundary circles. Every frontier point has a
-Perron barrier (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given planar coordinates `P` of the cylinder, an annular parametrization `F : Circle × I ≃ₜ K`,
+and a smooth regular defining function `ρ` for `K`, the planar image of `interior K` is bounded and
+open, its closure is the image of `K`, its frontier is the disjoint union of the two prescribed
+boundary circles, and every frontier point admits a Perron barrier (X, §2.2, lines 652–656, and
+§2.4, lines 864–883). -/
 theorem sideAnnulusPolar_perronGeometry (P : PlanarCoordinates)
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) {ρ : CylinderDepth}
     (hsub : K = ρ ⁻¹' Iic 0) (hzero : ρ ⁻¹' {0} = frontier K)
