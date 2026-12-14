@@ -35,8 +35,9 @@ private theorem roundToNative_cutoff (b : Bool) :
 def insideOverlapIntoSide (b : Bool) : C(Side (ball (-1 : ℂ) 1), coverSide b) :=
   (overlapIntoSide b).comp insideComponentIntoOverlap
 
-/-- Basing from the preferred point by a positive transverse access and the exact native
-cutoff trace, reversed (X, lines 947–955 and 1034–1039). -/
+/-- Given an access path class `l` in the positive transverse piece from the preferred point to
+the cutoff mark, map it into the native side and follow the native cutoff trace in reverse to
+the original inside mark (X, lines 947–955 and 1034–1039). -/
 def insideNativeMarkWhisker (b : Bool)
     (l : Arrow (roundStar b).center (insideCutoffRoundMark b)) :
     Arrow (nativeSideMark b) (insideOverlapIntoSide b insideMark) :=
@@ -44,8 +45,9 @@ def insideNativeMarkWhisker (b : Bool)
     rfl (roundToNative_cutoff b).symm ▷
     (Path.Homotopic.Quotient.mk (cutoffMarkTrace b insideMarkInOverlap)).symm
 
-/-- The homomorphism in traversal order induced by the marked native inside inclusion
-(X, lines 947–955 and 1034–1039). -/
+/-- Given a positive transverse access path class `l` to the cutoff mark, the native inside
+inclusion induces this homomorphism in traversal order using `insideNativeMarkWhisker b l`
+as the basing path (X, lines 947–955 and 1034–1039). -/
 def insideNativeOverlapMap (b : Bool)
     (l : Arrow (roundStar b).center (insideCutoffRoundMark b)) :
     Loops (Side (ball (-1 : ℂ) 1)) insideMark →* Loops (coverSide b) (nativeSideMark b) :=
@@ -261,9 +263,11 @@ private theorem cutoffMeridian_toPathClass (b : Bool) {i : Fin 4}
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual native inclusion of any zero-plane positive inside meridian is represented by
-the physical cutoff meridian of the same puncture, with the positive radial comparison
-included in the round basing (X, lines 947–955 and 1034–1039). -/
+/-- Given an inside puncture `i`, a positive meridian `W` at height zero with whisker in the
+crossing disk, a positive meridian `V` of the same puncture at the selected cutoff height,
+and a positive transverse access path class `l` to the cutoff mark, the native inclusion
+sends the class of `W` to the native transport of the round class of `V`. The round basing
+appends the positive radial path to `l` (X, lines 947–955 and 1034–1039). -/
 theorem insideMeridian_nativeCutoff {i : Fin 4}
     (W : InsideMeridianWhisker crossingZeroHeight i) (hi : i.val < 2)
     (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1)
@@ -282,9 +286,11 @@ theorem insideMeridian_nativeCutoff {i : Fin 4}
   exact conjugate_cast _ _ (roundToNative_cutoff b).symm
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The two native inclusion maps on the same positive meridians at the inside marking.
-The letters in each formula are the native stable letters based at the preferred point
-(X, lines 947–955 and 1034–1039). -/
+/-- Given positive meridians of the two inside punctures at height zero whose whiskers lie
+in the crossing disk, the lower and upper native inclusions have these values on those same
+two classes at the original inside mark, for every positive transverse access path class
+to the corresponding cutoff mark. The letters are the native stable letters based at the
+preferred point (X, lines 947–955 and 1034–1039). -/
 theorem insideMarkNativeMeridianWords
     (W₀ : InsideMeridianWhisker crossingZeroHeight 0)
     (W₁ : InsideMeridianWhisker crossingZeroHeight 1)
@@ -329,8 +335,11 @@ theorem insideMarkNativeMeridianWords
       rw [pow_two]
       group
 
-/-- Arbitrarily small positive meridians at the original inside marking form a single free
-basis for the two native inclusion formulas (X, lines 947–955 and 1034–1039). -/
+/-- Given a positive radius bound `ε`, there are two positive meridians at the original
+inside mark with radii less than `ε` and whiskers contained in the upper half of the crossing
+disk. They form one free basis on which both native inclusion formulas hold for every
+positive transverse access path class to the corresponding cutoff mark
+(X, lines 947–955 and 1034–1039). -/
 theorem exists_insideMarkNativeMeridianWords (ε : ℝ) (hε : 0 < ε) :
     ∃ (W₀ : InsideMeridianWhisker crossingZeroHeight 0)
       (W₁ : InsideMeridianWhisker crossingZeroHeight 1)
