@@ -22,7 +22,7 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 
 variable {p : ℕ} {hp : Odd p}
 
-/-- The compact bar atlas of the two-strand exterior (X, §2.4, lines 856–859). -/
+/-- The compact bar atlas of the two-strand exterior (X, §2.4, lines 857–860). -/
 local instance commonInnerLevelBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
@@ -62,10 +62,10 @@ private theorem preferredTransition_commonCylinder_inner_apply_of_centerWidth
   rw [inv_inv, neg_neg] at he
   exact (hEeq q).trans he
 
-/-- Wherever the absolute depth is strictly below the half-width `η` of
-the preferred collar formula, the coordinate embedding into the common
-target cylinder is a smooth local diffeomorphism
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a target cylinder diffeomorphism `c`, preferred bicollar comparison `K`, boundary
+comparison `Q`, and open embedding `E` agreeing with `Q` on the open cuff buffer and with
+`K.collar` on `|t| ≤ η`, `E` is a smooth local diffeomorphism at every buffer point `q` with
+`|q.val.2| < η` (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem preferredTransition_commonCylinder_inner_local_of_centerWidth
     (hE : IsOpenEmbedding E) (q : preferredTransitionCuffBuffer L)
     (hq : |q.val.2| < η) :
@@ -91,9 +91,11 @@ theorem preferredTransition_commonCylinder_inner_local_of_centerWidth
   exact IsLocalDiffeomorphAt.of_comp_left (f := f)
     (hg.congr_of_eventuallyEq he) hf hE.continuous.continuousAt
 
-/-- A closed band below the preferred formula half-width `η`, the cylinder
-half-width `L`, `K.radius` and a prescribed positive bound has the literal
-preferred collar formula and smooth local inverses throughout
+/-- Given a target cylinder diffeomorphism `c`, preferred bicollar comparison `K`, boundary
+comparison `Q`, an open embedding `E` agreeing with `Q` on the open cuff buffer and with
+`K.collar` on `|t| ≤ η`, and positive bounds `L`, `η`, and `a`, there exists `δ > 0` strictly
+below `L`, `K.radius`, `a`, and `η` such that throughout `|q.val.2| ≤ δ`, `c (E q)` satisfies
+the preferred collar formula and `E` is a smooth local diffeomorphism
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_commonCylinder_smoothInnerBand_of_centerWidth
     (hE : IsOpenEmbedding E) (hL : 0 < L) (hη : 0 < η) {a : ℝ} (ha : 0 < a) :

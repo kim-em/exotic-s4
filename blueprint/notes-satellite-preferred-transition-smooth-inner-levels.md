@@ -13,7 +13,7 @@ cylinder coordinates `E` therefore satisfy
 
 `preferredTransition_commonCylinder_inner_local_of_centerWidth` proves
 that `E` has smooth local inverses at every point with `|t| < η`. On this
-open set the target chart composed with `E` agrees with the preferred
+open set the target diffeomorphism `c` composed with `E` agrees with the preferred
 bicollar composed with circle inversion at fixed depth.
 `exists_preferredTransition_commonCylinder_smoothInnerBand_of_centerWidth`
 gives one positive half-width `δ` below `η`, the source buffer half-width
