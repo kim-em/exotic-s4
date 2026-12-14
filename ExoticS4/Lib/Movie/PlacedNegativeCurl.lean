@@ -170,7 +170,8 @@ theorem verticalCoordinate_derivative (b t : ℝ) (z : Circle) :
   let w := PositiveCurl.circleCoordinates z
   let e : ℂ →L[ℝ] ℂ := -Complex.conjCLE.toContinuousLinearMap
   have h := (PositiveCurl.verticalCoordinate_derivative b t z).scomp_of_eq
-    (h := fun d : ℝ => -d) (y := w.2) (-w.2) (show HasDerivAt (fun d : ℝ => -d) (-1) (-w.2) from (hasDerivAt_id _).neg)
+    (h := fun d : ℝ => -d) (y := w.2) (-w.2)
+    (show HasDerivAt (fun d : ℝ => -d) (-1) (-w.2) from (hasDerivAt_id _).neg)
       (neg_neg w.2).symm
   have h' := e.hasFDerivAt.comp_hasDerivAt (-w.2) h
   simp only [neg_smul, one_smul, map_neg] at h'

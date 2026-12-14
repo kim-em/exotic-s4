@@ -7,6 +7,7 @@ public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
 public import ExoticS4.Lib.Movie.PlacedNegativeCurl
 public import ExoticS4.Lib.Movie.PlacedParallelBigon
+public import ExoticS4.Lib.Movie.PlacedBraidReidemeisterThree
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -320,6 +321,29 @@ theorem parallelBigon_moveRegularSubdivision
       (V := ParallelBigon.diagram false)
       r (ParallelBigon.evaluator ParallelBigon.removal) :=
   ParallelBigon.recut_insertion_removal _
+
+/-- Moving a subdivision through the same physical outgoing regular
+port of the stationary exterior commutes with both time directions of
+the upward braid Reidemeister III band as chain maps (F l.1272–1283). -/
+theorem braidReidemeisterThree_moveRegularSubdivision
+    (order : BraidReidemeisterThree.DepthOrder) (left : Bool)
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)
+    BraidReidemeisterThree.recutSquare
+      (U := (BraidReidemeisterThree.endpoint order left).diagram)
+      (V := (BraidReidemeisterThree.endpoint order (!left)).diagram)
+      r (BraidReidemeisterThree.evaluator (BraidReidemeisterThree.template order left)) :=
+  BraidReidemeisterThree.recut_map _ order left
 
 end SmoothSphericalCrossings
 
