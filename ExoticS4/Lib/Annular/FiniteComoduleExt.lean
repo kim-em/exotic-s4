@@ -9,7 +9,7 @@ import TauCeti.Algebra.Homology.Ext.Efface
 /-!
 # Ext of finite-dimensional rational comodules
 
-For the rational comodule comparison in X l.4345–4353, the inclusion of finite-dimensional
+For the finite-subextension comparison in X l.4347–4349, the inclusion of finite-dimensional
 comodules into all comodules over a field induces an isomorphism on Ext in every degree.
 -/
 
@@ -23,8 +23,9 @@ universe u v w a b
 
 variable {k : Type u} [Field k] {C : Type v} [AddCommGroup C] [Module k C] [Coalgebra k C]
 
-/-- Every positive ambient Ext class between finite-dimensional comodules is effaced by
-pullback along an epimorphism from a finite-dimensional comodule (X l.4345–4353). -/
+/-- Given a positive-degree Ext class in the category of all comodules between two
+finite-dimensional comodules, its pullback along some epimorphism from a finite-dimensional
+comodule is zero (X l.4347–4349). -/
 theorem exists_finite_epi_mk₀_comp_eq_zero
     [HasExt.{b} (ComoduleCat.{u, v, w} k C)]
     {X Y : FGComoduleCat.{u, v, w} k C} {n : ℕ} (e : Ext.{b} X.obj Y.obj (n + 1)) :
@@ -43,8 +44,9 @@ theorem exists_finite_epi_mk₀_comp_eq_zero
   change (Ext.mk₀ (j ≫ p)).comp e _ = 0
   rw [← Ext.mk₀_comp_mk₀_assoc, he, Ext.comp_zero]
 
-/-- The exact inclusion of finite-dimensional comodules induces a bijection on Ext in every
-degree, for any available Ext universes (X l.4345–4353). -/
+/-- Given Ext in the indicated universes for both categories, the exact inclusion of
+finite-dimensional comodules into all comodules induces a bijection on Ext in every degree
+(X l.4347–4349). -/
 theorem finite_comodule_mapExt_bijective_of_hasExt
     [HasExt.{a} (FGComoduleCat.{u, v, w} k C)] [HasExt.{b} (ComoduleCat.{u, v, w} k C)]
     (X Y : FGComoduleCat.{u, v, w} k C) (n : ℕ) :
@@ -89,8 +91,8 @@ theorem finite_comodule_mapExt_bijective_of_hasExt
         ← Functor.mapExtAddHom_apply, hc₀, hc]
 
 attribute [local instance] HasExt.standard in
-/-- The Ext comparison between finite-dimensional and arbitrary comodules over a field is
-bijective in every natural degree (X l.4345–4353). -/
+/-- Given two finite-dimensional comodules over a field, the exact inclusion into all
+comodules induces a bijection on Ext between them in every natural degree (X l.4347–4349). -/
 theorem finite_comodule_mapExt_bijective (X Y : FGComoduleCat.{u, v, w} k C) (n : ℕ) :
     Function.Bijective (FGComoduleCat.incl.mapExtAddHom X Y n) :=
   finite_comodule_mapExt_bijective_of_hasExt X Y n

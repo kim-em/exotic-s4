@@ -13,7 +13,8 @@ give a morphism of short exact sequences with identity on $V$.
 
 ## Ext comparison
 
-For finite-dimensional comodules $X$ and $Y$ over a field,
+For the finite-subextension step in X 4347–4349, given finite-dimensional comodules $X$ and $Y$
+over a field,
 [`finite_comodule_mapExt_bijective`](../../ExoticS4/Lib/Annular/FiniteComoduleExt.lean)
 proves that the exact inclusion induces a bijection on $\operatorname{Ext}^n(X,Y)$
 in every degree. The lemma `exists_finite_epi_mk₀_comp_eq_zero` applies the finite
