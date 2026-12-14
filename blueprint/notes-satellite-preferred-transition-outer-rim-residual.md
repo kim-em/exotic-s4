@@ -1,8 +1,8 @@
 # Local smoothness of the preferred satellite boundary comparison
 
 Paper X, §2.2, lines 649–656, specifies the cuff marking of the genus-two
-boundary and its two attaching pairs of pants. Section 2.4, lines 856–866,
-describes the satellite bar, and lines 867–883 specify its self circles and
+boundary and its two attaching pairs of pants. Section 2.4, lines 857–867,
+describes the satellite bar, and lines 868–883 specify its self circles and
 the separating exterior circle using the preferred longitude. The local
 smoothness statement uses the intrinsic boundary of the compact rounded bar.
 

@@ -37,9 +37,12 @@ open private StandardPantsFormula
 
 variable {p : ℕ} {hp : Odd p} {R : ℝ}
 
-/-- For the actual self-corrected reference, all residual points of the
-preferred comparison are on an outer rim or in the exact transition
-support, and outside its strict smooth collar (X, lines 652–656 and 864–883). -/
+/-- Given planar diffeomorphisms `E` fixing `0` and `1`, a boundary homeomorphism `H`
+satisfying `StandardPantsFormula` and `RadialRescaledSelfBandFormula`, and a preferred
+bicollar comparison `K` for the self-band correction of `H`, every point of the nonsmooth
+locus of `K.comparison.homeomorph` lies on one of the two native outer rims or in
+`K.transitionSupport`, and outside `K.smoothCollarImage` (Paper X, §2.2, lines 652–656,
+and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.nonsmooth_subset_outerRims_union_transition
     {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {r : Bool → ℝ}
     (hr : ∀ b, r b ∈ Ioo (0 : ℝ) (1 / 15))
