@@ -239,8 +239,8 @@ private theorem circleDegree_eq_one_of_rightArc (f : Circle ≃ₜ Circle) {a : 
   change -F 0 < -F a at hmono
   linarith
 
-/-- The native reciprocal phase has degree one for every winding in the model
-of the separating curve (X, §2.4, lines 867–874). -/
+/-- Given odd p and an integer winding, the native reciprocal perimeter phase has degree one in
+the model of the separating curve (X, §2.4, lines 867–874). -/
 theorem perimeterPhase_degree (p : ℕ) (hp : Odd p) (n : ℤ) :
     (perimeterPhase p hp n).toContinuousMap.circleDegree = 1 := by
   have he (t : I) : perimeterPhase p hp n (Circle.exp ((2 * Real.pi / 8) * t.val)) =
@@ -268,7 +268,8 @@ end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CornerRounding.PreferredSmoothCuff
 open DrilledTube CutPants
 
-/-- The exact correction for the reversed smooth traversal has degree minus one. -/
+/-- Given a preferred smooth cuff, the exact parameter change for its reversed traversal has
+degree minus one. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem reversedStandardPhase_degree_neg_one {p : ℕ} {hp : Odd p} (D : PreferredSmoothCuff p hp) :
     D.reversedStandardPhase.toContinuousMap.circleDegree = -1 := by
   rw [D.reversedStandardPhase_degree, perimeterPhase_degree]

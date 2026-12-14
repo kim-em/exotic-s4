@@ -333,9 +333,10 @@ private theorem unplace_rescaled (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     Homeomorph.trans_apply]
   exact ((placementHomeomorph p hp n).trans (physicalAmbient p hp n s)).symm_apply_apply _
 
-/-- The original signed collar level has the sign of the displacement of the
-native real coordinate from the chord, on both ends (X l.652–656, 864–883). -/
-theorem horizontalCuffReplacement_banks (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
+/-- Given a point in the overlap of the native end chart and the exterior collar, the original
+signed collar level has the sign of the displacement of the native real coordinate from the
+chord, on both ends. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem horizontalCuffReplacement_depthSigns (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (e : Bool) {z : endFace} (hz : z ∈ (horizontalCuffReplacement p hp n s e).source) :
     ((horizontalCuffReplacement p hp n s e z).2 < 0 ↔ z.val.re < 1/2) ∧
       (0 < (horizontalCuffReplacement p hp n s e z).2 ↔ 1/2 < z.val.re) := by
@@ -372,8 +373,9 @@ theorem horizontalCuffReplacement_banks (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
   · simp [h,hn h]
   · exact ⟨iff_of_false h.not_gt (hu h).not_gt,iff_of_true h (hu h)⟩
 
-/-- If the marking agrees with the radially rescaled exterior collar, composing
-the transition with the marking gives the rounded end chart (X, lines 652–656 and 864–883). -/
+/-- Given a boundary homeomorphism satisfying the rescaled exterior cylinder formula and a point
+in the transition source, composing the transition with the homeomorphism gives the rounded
+native end chart. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem horizontalCuffReplacement_marks (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (e : Bool) (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
     (hH : ∀ x : Circle × ℝ, physicalBar p hp (H (cuffInclusion 2 x)).val =

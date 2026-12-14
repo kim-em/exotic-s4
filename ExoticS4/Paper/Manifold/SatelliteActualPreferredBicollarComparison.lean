@@ -1,6 +1,6 @@
 import ExoticS4.Paper.Manifold.SatelliteExternalBicollarReplacement
 import ExoticS4.Paper.Manifold.SatellitePositiveBoundaryComparison
-import ExoticS4.Paper.Manifold.SatellitePreferredPhaseRelativeAdapter
+import ExoticS4.Paper.Manifold.SatellitePreferredPhaseRelativeExtension
 import ExoticS4.Paper.Manifold.SatelliteRelativeExteriorBicollarExtension
 
 /-!
@@ -89,9 +89,10 @@ private theorem phaseCylinder_zero (f : Circle ≃ₜ Circle) (hf : f.toContinuo
 private def invertAngle : (Circle × ℝ) ≃ₜ (Circle × ℝ) :=
   (Homeomorph.inv Circle).prodCongr (Homeomorph.refl ℝ)
 
-/-- The positive comparison with its actual smooth preferred exterior annulus.
-All cuff equations refer to this same comparison, relative to the given
-rescaled reference marking \(H\) (X l.652–656, 864–883). -/
+/-- Given a rescaled reference boundary homeomorphism H and a support radius R, the data of a
+positive comparison and its smooth preferred exterior bicollar, together with the relative
+support and collar equations. The existence theorem below proves all these properties (X
+l.652–656, 864–883). -/
 structure ActualPreferredBicollarComparison (p : ℕ) (hp : Odd p)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (R : ℝ) where
   /-- The single comparison, including the three literal marked cuff equations. -/
@@ -123,9 +124,12 @@ structure ActualPreferredBicollarComparison (p : ℕ) (hp : Odd p)
   support : closure {x : MarkedSurface | comparison.homeomorph x ≠ H x} ⊆
     preferredBicollarSupport R
 
-/-- Construct the comparison relative to a boundary homeomorphism `H` that
-satisfies the rescaled cuff and exterior collar equations. The cuff choices
-are those of Paper X, §2.2, lines 648–656 and §2.4, lines 864–883. -/
+/-- Given a boundary homeomorphism H satisfying the three literal rescaled cuff equations and
+the rescaled exterior cylinder formula at the preferred winding and final rounding time, and a
+positive support radius R, construct a comparison with positive self meridians and the reversed
+preferred exterior parameter. The comparison equals the smooth preferred bicollar on a thinner
+band and satisfies the stated relative support equations. (Paper X, §2.2, lines 652–656 and
+§2.4, lines 864–883). -/
 theorem nonempty_actualPreferredBicollarComparison_of_rescaled
     (p : ℕ) (hp : Odd p) (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hHc : ∀ (r : Fin 3) (w : Circle), physicalBar p hp (H (markedCuff r w)).val =
@@ -231,9 +235,9 @@ private def reverseDepth : (Circle × ℝ) ≃ₘ⟮cyl,cyl⟯ (Circle × ℝ) :
         contMDiff_toFun := contDiff_neg.contMDiff
         contMDiff_invFun := contDiff_neg.contMDiff })
 
-/-- In the interior of the thinner external collar the same comparison is
-locally smoothly invertible in the positive marked collar coordinates
-(X l.652–656, 864–883). -/
+/-- Given a comparison with its preferred bicollar and a point strictly inside its thinner band,
+the comparison in positive marked collar coordinates is a local diffeomorphism. (Paper X, §2.2,
+lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.external_local
     {p : ℕ} {hp : Odd p} {H : MarkedSurface ≃ₜ IntrinsicBoundary p hp} {R : ℝ}
     (K : ActualPreferredBicollarComparison p hp H R)
@@ -250,8 +254,9 @@ theorem ActualPreferredBicollarComparison.external_local
   filter_upwards [hn] with z hz
   exact K.external_collar z.1 z.2 (show |z.2| < K.radius from hz).le
 
-/-- On the thinner external collar the comparison is locally smoothly invertible
-as a map of the actual marked surfaces (X l.652–656, 864–883). -/
+/-- Given a comparison with its preferred bicollar and a point strictly inside its thinner band,
+the comparison is a local diffeomorphism of the actual marked surfaces, including at the
+exterior cuff. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.external_local_at_cuff
     {p : ℕ} {hp : Odd p} {H : MarkedSurface ≃ₜ IntrinsicBoundary p hp} {R : ℝ}
     (K : ActualPreferredBicollarComparison p hp H R)
@@ -271,10 +276,11 @@ theorem ActualPreferredBicollarComparison.external_local_at_cuff
   exact (K.external_local q hq).of_comp_right
     (PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ B hq')
 
-/-- The rescaled boundary existence theorem supplies `H` with its normalized
-pants formula, three cuff equations and exterior collar equation. The
-preferred bicollar comparison is relative to that same `H`
-(Paper X, §2.2, lines 648–656 and §2.4, lines 864–883). -/
+/-- Given odd p and a positive support radius, construct a rescaled reference boundary
+homeomorphism H with its normalized pants formula, three cuff equations and exterior collar
+equation, and a preferred bicollar comparison relative to that same H. Smoothness is proved on
+the thinner exterior band; a global smooth comparison requires further arguments. (Paper X,
+§2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_actualPreferredBicollarComparison (p : ℕ) (hp : Odd p)
     (R : ℝ) (hR : 0 < R) :
     ∃ (E : Bool → ℂ ≃ₘ[ℝ] ℂ), (∀ b, E b 0 = 0 ∧ E b 1 = 1) ∧

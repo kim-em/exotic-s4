@@ -43,28 +43,29 @@ variable {p : ℕ} {hp : Odd p} (D : PreferredSmoothCuff p hp)
 def perimeterToSmoothPhase : Circle ≃ₜ Circle :=
   (roundedCuffHomeomorph p hp longitudeWinding).trans D.param.symm
 
-/-- The change of parameter fixes the marked point (Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, its change from the perimeter parameter fixes the marked
+point (Paper X, lines 873–883). -/
 @[simp] theorem perimeterToSmoothPhase_one : D.perimeterToSmoothPhase 1 = 1 := by
   change D.param.symm (roundedCuffHomeomorph p hp longitudeWinding 1) = _
   rw [← D.base, D.param.symm_apply_apply]
 
-/-- The angular change inside the positively traversed cuff is homotopic to
-the identity relative to the marked point (Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, its angular change from the positive perimeter parameter is
+homotopic to the identity relative to the marked point (Paper X, lines 873–883). -/
 theorem perimeterToSmoothPhase_homotopicRel :
     D.perimeterToSmoothPhase.toContinuousMap.HomotopicRel (ContinuousMap.id Circle) {1} := by
   obtain ⟨F⟩ := D.homotopic
   refine ⟨(F.compContinuousMap D.param.symm.toContinuousMap).symm.cast rfl ?_⟩
   exact ContinuousMap.ext fun w ↦ D.param.symm_apply_apply w
 
-/-- Changing from the positive perimeter to the smooth parameter has degree one
-(Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, its change from the positive perimeter to the smooth
+parameter has degree one (Paper X, lines 873–883). -/
 theorem perimeterToSmoothPhase_degree :
     D.perimeterToSmoothPhase.toContinuousMap.circleDegree = 1 :=
   D.perimeterToSmoothPhase_homotopicRel.homotopic.circleDegree_eq.trans
     ContinuousMap.circleDegree_id
 
-/-- The inverse change is homotopic to the identity relative to the marked point
-(Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, the inverse parameter change is homotopic to the identity
+relative to the marked point (Paper X, lines 873–883). -/
 theorem perimeterToSmoothPhase_symm_homotopicRel :
     D.perimeterToSmoothPhase.symm.toContinuousMap.HomotopicRel (ContinuousMap.id Circle) {1} := by
   let m := roundedCuffHomeomorph p hp longitudeWinding
@@ -77,16 +78,17 @@ homeomorphism to the preferred smooth parameter (Paper X, lines 864–883). -/
 def standardToSmoothPhase : Circle ≃ₜ Circle :=
   (modelCuffPhase p hp longitudeWinding 2).trans D.perimeterToSmoothPhase
 
-/-- The standard angle of the marked corner corresponds to smooth parameter one
-(Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, the standard angle of the marked corner corresponds to smooth
+parameter one (Paper X, lines 873–883). -/
 theorem standardToSmoothPhase_marked :
     D.standardToSmoothPhase (perimeterPhase p hp longitudeWinding 1) = 1 := by
   change D.perimeterToSmoothPhase
     (modelCuffPhase p hp longitudeWinding 2 (perimeterPhase p hp longitudeWinding 1)) = 1
   simp [modelCuffPhase]
 
-/-- The phase agrees up to based homotopy with the native perimeter phase of
-the original standard homeomorphism (Paper X, lines 864–883). -/
+/-- Given a preferred smooth cuff, its phase change agrees up to based homotopy with the native
+perimeter phase of the original standard homeomorphism. (Paper X, §2.2, lines 652–656 and §2.4,
+lines 864–883). -/
 theorem standardToSmoothPhase_homotopicRel :
     D.standardToSmoothPhase.toContinuousMap.HomotopicRel
       (modelCuffPhase p hp longitudeWinding 2).toContinuousMap
@@ -102,8 +104,8 @@ Paper X, §2.4, lines 875–883, allows reversal of the external circle. -/
 def reversedStandardPhase : Circle ≃ₜ Circle :=
   (Homeomorph.inv Circle).trans D.standardToSmoothPhase.symm
 
-/-- Parameter one maps to the standard angle of the low upper corner
-(Paper X, lines 873–883). -/
+/-- Given a preferred smooth cuff, its reversed parameter change sends one to the standard angle
+of the low upper corner (Paper X, lines 873–883). -/
 theorem reversedStandardPhase_one :
     D.reversedStandardPhase 1 = perimeterPhase p hp longitudeWinding 1 := by
   change D.standardToSmoothPhase.symm ((1 : Circle)⁻¹) = _
@@ -111,9 +113,9 @@ theorem reversedStandardPhase_one :
   exact (congrArg D.standardToSmoothPhase.symm D.standardToSmoothPhase_marked.symm).trans
     (D.standardToSmoothPhase.symm_apply_apply _)
 
-/-- In the original standard coordinate the correction is homotopic,
-relative to the marked input point, to the native perimeter phase applied
-to the inverse circle coordinate (Paper X, lines 876–883). -/
+/-- Given a preferred smooth cuff, the reversed parameter change is homotopic relative to the
+marked input point to the native perimeter phase applied to the inverse circle coordinate (Paper
+X, lines 876–883). -/
 theorem reversedStandardPhase_homotopicRel :
     D.reversedStandardPhase.toContinuousMap.HomotopicRel
       ((Homeomorph.inv Circle).trans (perimeterPhase p hp longitudeWinding)).toContinuousMap
@@ -129,8 +131,8 @@ theorem reversedStandardPhase_homotopicRel :
     simp [reversedStandardPhase, standardToSmoothPhase, modelCuffPhase, m]
   · rfl
 
-/-- The corrected parameter has degree opposite to the degree of the perimeter phase
-(Paper X, lines 876–883). -/
+/-- Given a preferred smooth cuff, its reversed parameter change has degree opposite to the
+degree of the perimeter phase (Paper X, lines 876–883). -/
 theorem reversedStandardPhase_degree :
     D.reversedStandardPhase.toContinuousMap.circleDegree =
       -(perimeterPhase p hp longitudeWinding).toContinuousMap.circleDegree := by
@@ -165,9 +167,9 @@ theorem standardToSmoothPhase_apply (w : Circle) :
 
 include hH in
 set_option maxRecDepth 4096 in
-/-- For a boundary homeomorphism with the standard external cuff formula, the
-corrected circle parameter gives the inverse smooth traversal chosen for the
-based low satellite boundary marking (Paper X, §2.4, lines 875–883). -/
+/-- Given a preferred smooth cuff and a boundary homeomorphism with the standard external cuff
+formula, the reversed parameter change gives the inverse smooth traversal chosen for the based
+boundary marking (Paper X, §2.4, lines 875–883). -/
 theorem reversedStandardPhase_apply (w : Circle) :
     H (markedCuff 2 (D.reversedStandardPhase w)) = D.toContinuousMap w⁻¹ :=
   (D.standardToSmoothPhase_apply H hH _).trans

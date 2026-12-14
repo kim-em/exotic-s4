@@ -30,7 +30,9 @@ variable {p : ℕ} {hp : Odd p} (D : PreferredSmoothCuff p hp)
 def swappedPreferredPhase : Circle ≃ₜ Circle :=
   (Homeomorph.inv Circle).trans D.reversedStandardPhase
 
-/-- The extra inversion restores the degree required by the relative extension. -/
+/-- Given a preferred smooth cuff, the additional circle inversion makes its phase change on the
+exchanged marking have degree one, as required for relative extension. (Paper X, §2.2, lines
+652–656 and §2.4, lines 864–883). -/
 theorem swappedPreferredPhase_degree :
     D.swappedPreferredPhase.toContinuousMap.circleDegree =
       1 := by
@@ -49,16 +51,20 @@ def swappedPreferredBoundary :
     orientedGenusTwoMarking.swapSelfCuffs.carrier ≃ₜ (𝓡∂ 3).boundary (Bar p hp) :=
   (exteriorCircleRephase D.swappedPreferredPhase D.swappedPreferredPhase_degree R hR).trans H
 
-/-- On the full exchanged exterior cylinder the original phase is evaluated
-at the inverse parameter and the original signed height is negated. -/
+/-- Given a preferred smooth cuff, a reference homeomorphism and a positive support radius, the
+comparison on the full exchanged exterior cylinder evaluates the original phase at the inverse
+circle parameter and negates signed height. (Paper X, §2.2, lines 652–656 and §2.4, lines
+864–883). -/
 theorem swappedPreferredBoundary_cylinder (w : Circle) (t : ℝ) :
     D.swappedPreferredBoundary R hR H (orientedGenusTwoMarking.swapSelfCuffs.cuffCollar 2 (w,t)) =
       H (cuffInclusion 2 (exteriorRephaseSlice D.swappedPreferredPhase
         D.swappedPreferredPhase_degree R hR (-t) w⁻¹,-t)) := by
   exact congrArg H (exteriorCircleRephase_cylinder _ _ _ _ (w⁻¹,-t))
 
-/-- Given the exterior cuff formula for `H`, the corrected comparison
-traverses the preferred smooth cuff with the reversed parameter. -/
+/-- Given a preferred smooth cuff, a reference boundary homeomorphism satisfying its standard
+exterior cuff formula, and a positive support radius, the comparison traverses the preferred
+smooth cuff with the reversed parameter. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
+-/
 theorem swappedPreferredBoundary_external
     (hH : ∀ w, physicalBar p hp (H (markedCuff 2 w)).val =
       (threeCuffs p hp longitudeWinding 1 2 (modelCuffPhase p hp longitudeWinding 2 w)).val)
@@ -71,8 +77,9 @@ theorem swappedPreferredBoundary_external
   rw [inv_inv]
   exact D.reversedStandardPhase_apply H hH w
 
-/-- Both exchanged self cylinders keep the full original comparison at exactly
-the same circle and height parameters, with the original labels exchanged. -/
+/-- Given a preferred smooth cuff, a reference homeomorphism and a positive support radius, the
+comparison preserves both full self cylinders with their original parameters and exchanged
+labels. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem swappedPreferredBoundary_self (i : Fin 2) (q : Circle × ℝ) :
     D.swappedPreferredBoundary R hR H
       (orientedGenusTwoMarking.swapSelfCuffs.cuffCollar i.castSucc q) =
@@ -81,8 +88,9 @@ theorem swappedPreferredBoundary_self (i : Fin 2) (q : Circle × ℝ) :
   · exact congrArg H (exteriorCircleRephase_self _ _ R hR 1 q)
   · exact congrArg H (exteriorCircleRephase_self _ _ R hR 0 q)
 
-/-- Given the cuff formula for `H`, the corrected comparison has inverse
-circle phase at each exchanged self cuff. -/
+/-- Given a preferred smooth cuff, a positive support radius and a reference homeomorphism
+satisfying the three cuff formulas, the comparison has inverse circle phase at each exchanged
+self cuff. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem swappedPreferredBoundary_self_phase
     (hH : ∀ (j : Fin 3) w, physicalBar p hp (H (markedCuff j w)).val =
       (threeCuffs p hp longitudeWinding 1 j (modelCuffPhase p hp longitudeWinding j w)).val)
@@ -95,15 +103,18 @@ theorem swappedPreferredBoundary_self_phase
   have hi : (1-i).castSucc ≠ (2 : Fin 3) := Fin.castSucc_ne_last _
   simpa [modelCuffPhase,hi,markedCuff] using hH (1-i).castSucc w
 
-/-- Away from the compact exterior support the corrected comparison equals H. -/
+/-- Given a preferred smooth cuff, a reference homeomorphism and a positive support radius, the
+comparison equals the reference away from the compact exterior support. (Paper X, §2.2, lines
+652–656 and §2.4, lines 864–883). -/
 theorem swappedPreferredBoundary_outside {x : MarkedSurface}
     (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R / 2)) (R / 2))) :
     D.swappedPreferredBoundary R hR H x = H x :=
   congrArg H (exteriorCircleRephase_outside _ _ _ _ hx)
 
 include hR in
-/-- The actual rescaled boundary comparison and its relative correction realize
-the three requested cuff equations simultaneously on the exchanged marking. -/
+/-- Given a preferred smooth cuff and a positive support radius, construct a rescaled reference
+boundary homeomorphism and its relative modification realizing the three cuff equations on the
+exchanged marking. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_swappedPreferredBoundary :
     ∃ (H₀ : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
       (K : orientedGenusTwoMarking.swapSelfCuffs.carrier ≃ₜ (𝓡∂ 3).boundary (Bar p hp)),

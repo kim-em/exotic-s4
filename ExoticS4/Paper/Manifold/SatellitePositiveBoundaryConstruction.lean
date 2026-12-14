@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.SatellitePositiveBoundaryComparison
-import ExoticS4.Paper.Manifold.SatellitePreferredPhaseRelativeAdapter
+import ExoticS4.Paper.Manifold.SatellitePreferredPhaseRelativeExtension
 
 /-!
 # Construction of the positive satellite boundary comparison
@@ -22,10 +22,10 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CornerRounding.PreferredSmo
 
 open CutPants DrilledTube StandardMarking BarAtlas
 
-/-- With the self cuffs exchanged and their phases reversed, one boundary
-homeomorphism realizes the two positive native self parameters and the
-reversed preferred exterior parameter
-(X, lines 652–656 and 864–883). -/
+/-- Given a preferred smooth cuff and a positive support radius, exchange the self cuffs and
+reverse their phases. One boundary homeomorphism then realizes the two positive native self
+parameters and the reversed preferred exterior parameter, with the stated support and
+self-collar equations. (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_positiveSelfPreferredBoundary {p : ℕ} {hp : Odd p}
     (D : PreferredSmoothCuff p hp) (R : ℝ) (hR : 0 < R) :
     let M := orientedGenusTwoMarking.swapSelfCuffs.reverseSelfCuffPhases
@@ -55,12 +55,12 @@ open MarkedSatellite CornerRounding
 
 variable (p : ℕ) (hp : Odd p)
 
-/-- Given a preferred smooth cuff `D` and a positive support bound, a boundary
-homeomorphism realizes the two positive strand meridians and the reversed
-parameter of `D` (Paper X, §2.2, lines 648–656 and §2.4, lines 864–883). -/
-theorem nonempty_positiveSatelliteBoundaryComparison (D : PreferredSmoothCuff p hp)
-    (r : ℝ) (hr : 0 < r) : Nonempty (PositiveSatelliteBoundaryComparison p hp D) := by
-  obtain ⟨_, K, he, hs, _, _⟩ := D.exists_positiveSelfPreferredBoundary r hr
+/-- Given a preferred smooth cuff D, a boundary homeomorphism realizes the two positive strand
+meridians and the reversed parameter of D. (Paper X, §2.2, lines 652–656 and §2.4, lines
+864–883). -/
+theorem nonempty_positiveSatelliteBoundaryComparison (D : PreferredSmoothCuff p hp) :
+    Nonempty (PositiveSatelliteBoundaryComparison p hp D) := by
+  obtain ⟨_, K, he, hs, _, _⟩ := D.exists_positiveSelfPreferredBoundary 1 (by norm_num)
   refine ⟨⟨K, ?_, ?_, he⟩⟩
   · intro w
     exact hs 0 w

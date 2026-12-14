@@ -89,7 +89,8 @@ private theorem patch_inverse (a : ℝ → Circle ≃ₜ Circle) :
     simp
   · simp [patch,h]
 
-/-- The angular isotopy associated to the increasing degree-one real lift. -/
+/-- Given a degree-one circle homeomorphism, choose its angular isotopy from the identity.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def exteriorPhaseIsotopy (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.circleDegree = 1) :
     AmbientIsotopy Circle :=
   (mem_ambientIsotopicToIdSubgroup.mp
@@ -100,8 +101,9 @@ private theorem phase_final (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.c
   (mem_ambientIsotopicToIdSubgroup.mp
     (Circle.mem_ambientIsotopicToIdSubgroup_of_circleDegree_eq_one f hf)).choose_spec
 
-/-- At each signed height use the corresponding circle homeomorphism. The
-interpolation reaches identity at half the prescribed interval radius. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, use its isotopy at
+each signed height; the interpolation reaches the identity at half the prescribed radius. (Paper
+X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def exteriorRephaseSlice (f : Circle ≃ₜ Circle) (hf : f.toContinuousMap.circleDegree = 1)
     (R : ℝ) (hR : 0 < R) (t : ℝ) : Circle ≃ₜ Circle :=
   (exteriorPhaseIsotopy f hf).homeomorph (timeAt (R / 2) (half_pos hR) t)
@@ -113,8 +115,9 @@ private theorem slice_far {t : ℝ} (ht : R / 2 ≤ |t|) (w : Circle) :
     exteriorRephaseSlice f hf R hR t w = w := by
   simp [exteriorRephaseSlice,timeAt_far _ _ ht]
 
-/-- Relative angular reparametrization of the standard exterior collar of
-the marked surface. Compactness supplies continuity of the global inverse. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, extend its angular
+reparametrization to the marked surface. Compactness supplies continuity of the global inverse.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def exteriorCircleRephase : MarkedSurface ≃ₜ MarkedSurface := by
   let a := exteriorRephaseSlice f hf R hR
   let g := patch (fun t ↦ a t)
@@ -125,13 +128,17 @@ def exteriorCircleRephase : MarkedSurface ≃ₜ MarkedSurface := by
   exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective g
     ⟨(patch_inverse a).injective,(patch_inverse (fun t ↦ (a t).symm)).surjective⟩) hc
 
-/-- The signed collar height is preserved pointwise throughout the cylinder. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, the relative angular
+reparametrization preserves signed height throughout the exterior cylinder. (Paper X, §2.2,
+lines 652–656 and §2.4, lines 864–883). -/
 theorem exteriorCircleRephase_cylinder (q : Circle × ℝ) :
     exteriorCircleRephase f hf R hR (cuffInclusion 2 q) =
       cuffInclusion 2 (exteriorRephaseSlice f hf R hR q.2 q.1,q.2) :=
   patch_cuff (fun t ↦ exteriorRephaseSlice f hf R hR t) q
 
-/-- Exact prescribed phase on the original exterior marked circle. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, the relative angular
+reparametrization realizes exactly the prescribed phase on the exterior marked circle. (Paper X,
+§2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exteriorCircleRephase_center (w : Circle) :
     exteriorCircleRephase f hf R hR (markedCuff 2 w) = markedCuff 2 (f w) := by
   change exteriorCircleRephase f hf R hR (cuffInclusion 2 (w,0)) = _
@@ -142,14 +149,17 @@ theorem exteriorCircleRephase_center (w : Circle) :
   rw [phase_final]
   rfl
 
-/-- The support is contained in the compact half-radius band inside the
-prescribed open exterior collar. -/
+/-- Given a degree-one circle homeomorphism, a positive collar radius and a point outside the
+compact half-radius exterior band, the relative angular reparametrization fixes that point.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exteriorCircleRephase_outside {x : MarkedSurface}
     (hx : x ∉ cuffInclusion 2 '' (univ ×ˢ Icc (-(R / 2)) (R / 2))) :
     exteriorCircleRephase f hf R hR x = x :=
   patch_far _ (R / 2) (fun _ ht ↦ slice_far f hf R hR ht) hx
 
-/-- Even the closure of the moved set lies inside the requested open interval. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, the closure of the
+moved set lies in the requested open exterior band. (Paper X, §2.2, lines 652–656 and §2.4,
+lines 864–883). -/
 theorem exteriorCircleRephase_support :
     closure {x | exteriorCircleRephase f hf R hR x ≠ x} ⊆
       cuffInclusion 2 '' (univ ×ˢ Ioo (-R) R) := by
@@ -161,7 +171,9 @@ theorem exteriorCircleRephase_support :
   obtain ⟨q,hq,rfl⟩ := closure_minimal hs (band_closed _) hx
   exact ⟨q,⟨mem_univ _,by linarith [hq.2.1],by linarith [hq.2.2]⟩,rfl⟩
 
-/-- Both complete self-cuff cylinders keep their original parametrization. -/
+/-- Given a degree-one circle homeomorphism and a positive collar radius, the relative angular
+reparametrization preserves both complete self-cuff cylinders pointwise. (Paper X, §2.2, lines
+652–656 and §2.4, lines 864–883). -/
 theorem exteriorCircleRephase_self (i : Fin 2) (q : Circle × ℝ) :
     exteriorCircleRephase f hf R hR (cuffInclusion i.castSucc q) = cuffInclusion i.castSucc q := by
   apply exteriorCircleRephase_outside
