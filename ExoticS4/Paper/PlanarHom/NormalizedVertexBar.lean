@@ -306,6 +306,33 @@ def flipArrow {a b : ExoticS4.Matching n} {p q : ExoticS4.Matching.Evens n}
   ⟨undotted hT r a b, undotted_deg hT r hpq h, rfl⟩
 
 open Classical in
+/-- For the straight vertex shared by two distinct incident edges, use
+the diagonal matching bimodule. Applying an undotted flip at each port
+to the same digons gives the computed two-port state in either order
+(X, lines 4083–4098). -/
+theorem matchingDisk_twoPortActions {a b : ExoticS4.Matching n}
+    {p q : ExoticS4.Matching.Evens n} (hpq : p ≠ q) (hflip : b.evenPerm a = swap p q) :
+    let C := matchingDisk hT r
+    let V := Strict.Bimodule.diagonal C
+    let f := undotted hT r b a
+    let g := undotted hT r a b
+    let state := twoPortSewnUndottedState hT (ExoticS4.Matching.toArc P k r b) p q
+    (V.left b).actL a b g ((V.right a).actR b a (C.id a) f) = state ∧
+      (V.right b).actR b a ((V.left a).actL a b g (C.id a)) f = state := by
+  let C := matchingDisk hT r
+  let f := undotted hT r b a
+  let g := undotted hT r a b
+  let A := ExoticS4.Matching.toArc P k r
+  let state := twoPortSewnUndottedState hT (A b) p q
+  change C.compL b a b g (C.compL b a a (C.id a) f) = state ∧
+    C.compL b a b (C.compL a a b g (C.id a)) f = state
+  erw [C.id_compL b a f, C.compL_id a b g]
+  have h : C.compL b a b g f = state :=
+    opposite_flips_eq_twoPortSewn hT (A b) (A a) p q hpq
+      ((ExoticS4.Matching.toArc_perm b a P k r).trans hflip)
+  exact ⟨h, h⟩
+
+open Classical in
 /-- On straight two-port vertex closures, the endpoint comparisons with the
 marked blue saddle hold with an arbitrary intervening normalized word.
 The first endpoint uses the ordinary marking with sign `(-1)^(n+1)`.

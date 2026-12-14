@@ -147,6 +147,23 @@ theorem flip_comp_reflected_digons [DecidableEq O] (hT : Transcendental k P.teeV
   (flip_comp_digons hT a b p q hpq hflip i j).trans
     (reflectedMergedState_eq hT a b p i j).symm
 
+/-- The output of the simultaneous surgery on two undotted digons
+incident to both ports, in the dotted-circle basis (X, lines 4083–4098). -/
+def twoPortSewnUndottedState (hT : Transcendental k P.teeVal)
+    (a : Arc P k O) (p q : O) :
+    (Arc₀.reduce P k O).obj a ⟶ (Arc₀.reduce P k O).obj a :=
+  ∑ i : Fin 2, ∑ j : Fin 2, twoPortUndottedCoefficient k i j • digonState hT a p q i j
+
+open Classical in
+/-- The composite of the two opposite flips gives the same vector as
+the simultaneous sewing at the two ports (X, lines 4083–4098). -/
+theorem opposite_flips_eq_twoPortSewn [DecidableEq O] (hT : Transcendental k P.teeVal)
+    (a b : Arc P k O) (p q : O) (hpq : p ≠ q) (hflip : b.perm⁻¹ * a.perm = swap p q) :
+    Arc₀.dotted₀ hT a b ∅ ≫ Arc₀.dotted₀ hT b a ∅ = twoPortSewnUndottedState hT a p q := by
+  rw [Arc₀.opposite_saddles hT hpq hflip, twoPortSewnUndottedState]
+  simp [Fin.sum_univ_two, twoPortUndottedCoefficient_eq, digonState, circleDots,
+    ← Arc₀.dot₀_eq_dotted₀_singleton, add_comm]
+
 section Normalization
 
 open Strict.Trace
