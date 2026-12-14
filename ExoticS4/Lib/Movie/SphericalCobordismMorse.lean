@@ -282,7 +282,7 @@ neighborhood of its projection misses all sheets outside any prescribed open
 source neighborhood of the critical point. The carrier and the ordered normal
 equation of each prescribed diagram are fixed on its collar, including both cuts
 (F l.582–605, 1272–1283). -/
-theorem exists_projectedShell_with_distinct_morse_heights {source target : FramedLink}
+theorem exists_projectedShell_with_distinct_morse_heights_saturated {source target : FramedLink}
     (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
     ∃ (c₀ c₁ : ℝ) (A : PolePlacement AllRadii)
       (C₀ C₁ : E3 ≃ₘ^∞⟮𝓡 3, 𝓡 3⟯ E3)
@@ -307,12 +307,13 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
         (z ∈ T.carrier ↔ y ∈ range (point target q)) ∧ T.f z = normalEquation target q y) ∧
       (∀ x ∈ criticalPoints I H ∩ F.core, ∀ W : Set M, IsOpen W → x ∈ W →
         ∃ V : Set FlagProjectionSpace, IsOpen V ∧ (Φ.final (F.embed 0 x)).1 ∈ V ∧
-          F.core ∩ (fun y => (Φ.final (F.embed 0 y)).1) ⁻¹' V ⊆ W) := by
+          F.core ∩ (fun y => (Φ.final (F.embed 0 y)).1) ⁻¹' V ⊆ W) ∧
+      H ⁻¹' Icc (1 / 2 : ℝ) 1 ⊆ F.core := by
   obtain ⟨c₀, a, b, c₁, _, A, C₀, C₁, hlo, ha, hab, hb, hhi, _, hAvoid, h₀, h₁, _⟩ :=
     S.exists_projectedShell_with_fixed_diagrams p q
   have hmiddle : c₀ < c₁ := ha.trans (hab.trans hb)
-  obtain ⟨M, tM, cM, iM, F, _, himage⟩ :=
-    S.exists_stationary_projection A p.point (a := 1 / 2) (b := 1) le_rfl le_rfl hAvoid
+  obtain ⟨M, tM, cM, iM, F, _, himage, hSaturated⟩ :=
+    S.exists_stationary_projection_saturated A p.point (a := 1 / 2) (b := 1) le_rfl le_rfl hAvoid
   let := tM
   let := cM
   let := iM
@@ -420,7 +421,7 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
     simpa only [T, SurfaceData.mem_map_carrier, SurfaceData.map_f, hfixed] using
       S.projectedFlagShell_at A p.point z
   refine ⟨c₀, c₁, A, C₀, C₁, M, tM, cM, iM, F, Φ, K, hlo, hmiddle, hhi, hK, hKU, hFix,
-    ?_, hMorse, hCritical.symm ▸ hP, ?_, ?_, ?_, ?_, ?_⟩
+    ?_, hMorse, hCritical.symm ▸ hP, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [image_comp, hImage, ← S.projectedFlagShell_carrier]
     rfl
   · simpa only [hMoved] using hDistinct₂
@@ -445,6 +446,47 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
     · intro y hy
       by_contra hyW
       exact hy.2 (mem_image_of_mem π ⟨hy.1, hyW⟩)
+  · intro x hx
+    apply hSaturated
+    by_contra hOutside
+    have hFixed : Φ.final (F.embed 0 x) = F.embed 0 x :=
+      (Diffeotopy.final_apply Φ _).trans (hFix 1 _ (fun hk => hOutside
+        ⟨hlo.le.trans (hKU hk).1.le, (hKU hk).2.le.trans hhi.le⟩))
+    exact hOutside (by simpa only [mem_preimage, hFixed] using hx)
+
+/-- Relative Morse projection with the original ordered diagram germs at both
+collars (F l.582–605, 1272–1283). -/
+theorem exists_projectedShell_with_distinct_morse_heights {source target : FramedLink}
+    (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
+    ∃ (c₀ c₁ : ℝ) (A : PolePlacement AllRadii)
+      (C₀ C₁ : E3 ≃ₘ^∞⟮𝓡 3, 𝓡 3⟯ E3)
+      (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)
+      (_ : IsManifold I ∞ M) (F : FlagFamily M)
+      (Φ : Diffeotopy J ∞ Ambient) (K : Set Ambient),
+      let T := (S.projectedFlagShell A p.point).map Φ.final.toEquiv
+      let H := fun x => (Φ.final (F.embed 0 x)).1.2.2
+      let G := fun x => ((Φ.final (F.embed 0 x)).1.1, (Φ.final (F.embed 0 x)).1.2.1)
+      1 / 2 < c₀ ∧ c₀ < c₁ ∧ c₁ < 1 ∧
+      IsCompact K ∧ (∀ y ∈ K, y.1.2.2 ∈ Ioo c₀ c₁) ∧
+      (∀ t, ∀ y ∉ K, Φ (t, y) = y) ∧
+      (Φ.final ∘ F.embed 0) '' F.core = T.carrier ∧
+      IsMorseOn I H F.core ∧ (criticalPoints I H ∩ F.core).Finite ∧
+      InjOn H (criticalPoints I H ∩ F.core) ∧
+      (∀ x ∈ criticalPoints I H ∩ F.core, IsLocalDiffeomorphAt I I ∞ G x) ∧
+      (∀ (r : AllRadii), (r : ℝ) ∈ Icc (1 / 2 : ℝ) c₀ → ∀ y,
+        let z := sphericalFlagCoordinates (r, C₀ y)
+        (z ∈ T.carrier ↔ y ∈ range (point source p)) ∧ T.f z = normalEquation source p y) ∧
+      (∀ (r : AllRadii), (r : ℝ) ∈ Icc c₁ 1 → ∀ y,
+        let z := sphericalFlagCoordinates (r, C₁ y)
+        (z ∈ T.carrier ↔ y ∈ range (point target q)) ∧ T.f z = normalEquation target q y) ∧
+      (∀ x ∈ criticalPoints I H ∩ F.core, ∀ W : Set M, IsOpen W → x ∈ W →
+        ∃ V : Set FlagProjectionSpace, IsOpen V ∧ (Φ.final (F.embed 0 x)).1 ∈ V ∧
+          F.core ∩ (fun y => (Φ.final (F.embed 0 y)).1) ⁻¹' V ⊆ W) := by
+  obtain ⟨c₀, c₁, A, C₀, C₁, M, top, charts, smooth, F, Φ, K, ha, hab, hb, hK,
+    hsupp, hfix, hcarrier, hMorse, hfinite, hdistinct, hcoords, h₀, h₁, hisolate, _⟩ :=
+    S.exists_projectedShell_with_distinct_morse_heights_saturated p q
+  exact ⟨c₀, c₁, A, C₀, C₁, M, top, charts, smooth, F, Φ, K, ha, hab, hb, hK,
+    hsupp, hfix, hcarrier, hMorse, hfinite, hdistinct, hcoords, h₀, h₁, hisolate⟩
 
 end SphericalCobordism
 
