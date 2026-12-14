@@ -1,15 +1,16 @@
-import ExoticS4.Paper.Manifold.SatelliteTwoBankRimRectangleGlue
+import ExoticS4.Paper.Manifold.SatelliteRimHalfRectanglePasting
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOpenPunctureWallLocal
 import ExoticS4.Paper.Manifold.SatelliteFullOuterSeamSourceCalibration
 
 /-!
 # Transfer of a relative rim patch through the marked pants
 
-Two embedded rectangles in one normalized pair of pants have the same
-image if their boundary parametrizations agree and their open interior
-images meet. The resulting comparison agrees with the original comparison
-on the three cuff parametrizations and off the open patch. This applies to
-the boundary marking of X, §2.2, lines 652–656 and §2.4, lines 864–883.
+Given two rectangle embeddings into one normalized pair of pants that agree on
+the boundary and whose interior images are open and intersect, transfer the
+outer seam parametrization from the old rectangle to the new one. The resulting
+comparison preserves the three cuff parametrizations pointwise and agrees with
+the original comparison off the open patch. This applies to the boundary marking
+of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883.
 -/
 
 open TauCeti Function Set Topology TopologicalSpace Manifold
@@ -26,16 +27,16 @@ private abbrev PatchModel := 𝓘(ℝ, PatchPlane)
 private abbrev PatchCylinder := (𝓡 1).prod 𝓘(ℝ, ℝ)
 private abbrev IntrinsicBoundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 861–867). -/
-local instance markedRimPatchBarChart (p : ℕ) (hp : Odd p) :
+/-- The compact bar atlas used by its intrinsic boundary (Paper X, §2.4, lines 861–867). -/
+local instance markedRimPatchBarChartedSpace (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- Smoothness of the compact bar atlas (X, §2.4, lines 861–867). -/
+/-- Smoothness of the compact bar atlas (Paper X, §2.4, lines 861–867). -/
 local instance markedRimPatchBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
 /-- The induced smooth structure on the boundary of the compact bar
-(X, §2.4, lines 861–867). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance markedRimPatchBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -43,26 +44,26 @@ local instance markedRimPatchBoundaryManifold (p : ℕ) (hp : Odd p) :
 open private openWallPantsInclusion_local from
   ExoticS4.Paper.Manifold.SatelliteIntrinsicOpenPunctureWallLocal
 
-/-- The open patch in the marked surface corresponding to the interior
-of a rectangle parametrized in one normalized pair of pants
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a rectangle parametrization in one normalized pair of pants, take the
+image of its interior in the marked surface
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def markedRimPatch {a b l u : ℝ} (i : Fin 2)
     (f : ClosedRimRectangle a b l u → planarPants) : Set MarkedSurface :=
   (pantsInclusion i ∘ f) '' RimRectangleInterior a b l u
 
-/-- An open interior image in the normalized pants remains open in the
-marked surface (X, §2.2, lines 652–656). -/
+/-- Given an open interior image in the normalized pants, its image in the marked
+surface is open (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem isOpen_markedRimPatch {a b l u : ℝ} (i : Fin 2)
     (f : ClosedRimRectangle a b l u → planarPants)
     (hf : IsOpen (f '' RimRectangleInterior a b l u)) : IsOpen (markedRimPatch i f) := by
   rw [markedRimPatch, Function.comp_def, ← image_image (pantsInclusion i) f]
   exact (isOpenEmbedding_pantsInclusion i).isOpenMap _ hf
 
-/-- Replace the rectangle parametrization in one normalized pair of pants.
-The resulting comparison carries the new rectangle to the old image
-pointwise in the rectangle parameter, agrees with the original comparison
-off the open patch, and preserves each cuff parametrization
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a marked boundary homeomorphism and two rectangle embeddings in one normalized
+pair of pants that agree on the boundary and whose interior images are open and intersect,
+there is a homeomorphism sending the new rectangle to the original image with the same
+parameters. It agrees with the original homeomorphism off the old interior image and at
+every phase of each cuff (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_markedRimPatchReplacement (p : ℕ) (hp : Odd p) (i : Fin 2)
     (B : MarkedSurface ≃ₜ IntrinsicBoundary p hp) {a b l u : ℝ}
     (old new : ClosedRimRectangle a b l u → planarPants)
@@ -107,9 +108,11 @@ theorem exists_markedRimPatchReplacement (p : ℕ) (hp : Odd p) (i : Fin 2)
     have h := hfA (mem_iUnion_of_mem j (mem_range_self w))
     exact congrArg B (fixedInv (markedCuff j w) h)
 
-/-- A comparison is a local diffeomorphism at a point of the new rectangle
-where the source and seam parametrizations are local diffeomorphisms in
-common real coordinates (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a homeomorphism sending the new rectangle pointwise to the prescribed outer seam
+parametrization, and a common parametrization by an open subset of the plane in which the
+new rectangle and native seam domain maps are local diffeomorphisms at the chosen point,
+the homeomorphism is a local diffeomorphism at the corresponding point of the marked surface
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedRimPatch_local_of_param (p : ℕ) (hp : Odd p) (i : Fin 2) (e : Bool)
     {a b l u : ℝ} (B' : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (new : ClosedRimRectangle a b l u → planarPants)
@@ -129,9 +132,10 @@ theorem markedRimPatch_local_of_param (p : ℕ) (hp : Odd p) (i : Fin 2) (e : Bo
     hT.congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦ hEq (ψ q))
   exact IsLocalDiffeomorphAt.of_comp_right (f := B') (e := G) hBT hG
 
-/-- A marked comparison with a prescribed parametrization on the closed rim
-rectangle and prescribed values off its interior image and on the cuffs
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given an original marked boundary homeomorphism, old and new rectangle parametrizations,
+and a map into the native seam domain, store a homeomorphism with the prescribed seam values
+on the new rectangle and the original values off the old interior image and at every cuff phase
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 structure MarkedRimPatchComparison (p : ℕ) (hp : Odd p) (i : Fin 2) (e : Bool)
     {a b l u : ℝ} (B : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (old new : ClosedRimRectangle a b l u → planarPants)
@@ -150,9 +154,10 @@ variable {B : MarkedSurface ≃ₜ IntrinsicBoundary p hp}
 variable {old new : ClosedRimRectangle a b l u → planarPants}
 variable {native : ClosedRimRectangle a b l u → fullOuterSeamDomain}
 
-/-- The comparison is a local diffeomorphism at the preimage of a seam point
-where both parametrizations have smooth local inverses
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a marked comparison and a common parametrization by an open subset of the plane
+in which the new rectangle and native seam domain maps are local diffeomorphisms at the
+chosen point, the comparison is a local diffeomorphism at the preimage of the corresponding
+seam point (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem MarkedRimPatchComparison.local_of_param
     (C : MarkedRimPatchComparison p hp i e B old new native)
     {V : Opens PatchPlane} (ψ : V → ClosedRimRectangle a b l u) (v : V)
@@ -163,9 +168,11 @@ theorem MarkedRimPatchComparison.local_of_param
   rw [← C.seam (ψ v), C.homeomorph.symm_apply_apply]
   exact markedRimPatch_local_of_param p hp i e C.homeomorph new native C.seam ψ v hnew hnative
 
-/-- If the original comparison sends the old rectangle to the prescribed seam
-parametrization, a relative replacement sends the new rectangle to that same
-parametrization (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given two rectangle embeddings in one normalized pair of pants that agree on the
+boundary and whose interior images are open and intersect, and an original comparison
+sending the old rectangle to the prescribed outer seam parametrization, the replacement
+sends the new rectangle to that parametrization and retains the original values off the old
+interior image and at every cuff phase (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem nonempty_markedRimPatchComparison
     (ho : IsEmbedding old) (hn : IsEmbedding new)
     (hoo : IsOpen (old '' RimRectangleInterior a b l u))
@@ -178,10 +185,12 @@ theorem nonempty_markedRimPatchComparison
     exists_markedRimPatchReplacement p hp i B old new ho hn hoo hno hboundary hmeet
   exact ⟨⟨B', fun q ↦ (hpatch q).trans (hNative q), hfar, hcuff⟩⟩
 
-/-- The rescaled radial boundary formula gives the prescribed outer seam
-parametrization on the old rectangle, for either normalized pair of pants and
-either end and for every winding and rounding parameter
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a comparison satisfying the rescaled radial boundary formula on the chosen pair of
+pants, and a native seam parametrization taking values in the source of the normalized pants
+replacement and giving the old rectangle through that replacement, obtain the prescribed
+seam values on the new rectangle. The rectangle embeddings must agree on the boundary
+and have open, intersecting interior images. The comparison retains its values off the old
+interior image and at every cuff phase (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem nonempty_markedRimPatchComparison_of_rescaled
     (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ)
     (hB : ∀ z : planarPants, physicalBar p hp (B (pantsInclusion i z)).val =
@@ -202,7 +211,8 @@ theorem nonempty_markedRimPatchComparison_of_rescaled
   rw [hOld q]
   exact fullOuterSeamPantsReplacement_marks p hp e n s i E B hB (hnative q)
 
-private theorem rimPatch_through_normalizedChart (J : OpenPartialHomeomorph PatchPlane planarPants)
+private theorem rimPatch_comp_openPartialHomeomorph
+    (J : OpenPartialHomeomorph PatchPlane planarPants)
     (f : ClosedRimRectangle a b l u → PatchPlane) (hf : IsEmbedding f)
     (hfo : IsOpen (f '' RimRectangleInterior a b l u)) (hJ : ∀ q, f q ∈ J.source) :
     IsEmbedding (J ∘ f) ∧ IsOpen ((J ∘ f) '' RimRectangleInterior a b l u) := by
@@ -213,20 +223,25 @@ private theorem rimPatch_through_normalizedChart (J : OpenPartialHomeomorph Patc
   rintro _ ⟨q, _, rfl⟩
   exact hJ q
 
-/-- Transfer two pasted half-rectangle embeddings into a normalized pair of
-pants by an open partial homeomorphism. The midpoint of the common edge has
-the same image under both embeddings and lies in both interior images
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem nonempty_markedRimPatchComparison_of_twoBanks (hab : a < b) (hl : l < 0) (hu : 0 < u)
-    (O N : RimRectangleBanks a b l u) (J : OpenPartialHomeomorph PatchPlane planarPants)
+/-- Given two pairs of half-rectangle embeddings that fix the common zero-depth edge,
+preserve strict depth signs, and have relatively open images after removing the outer edges,
+assume positive angular length and a depth interval straddling zero. Suppose the pasted maps
+agree on the outer edges and take values in the source of an open partial homeomorphism into
+one normalized pair of pants. The midpoint of the common edge witnesses intersection of their
+interior images.
+Given the prescribed outer seam parametrization on the old rectangle after composition, the
+comparison transfers it to the new rectangle, preserving the values off the old interior image
+and at every cuff phase (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem nonempty_markedRimPatchComparison_of_halfRectangles (hab : a < b) (hl : l < 0) (hu : 0 < u)
+    (O N : RimHalfRectangleEmbeddings a b l u) (J : OpenPartialHomeomorph PatchPlane planarPants)
     (hJo : ∀ q, O.paste q ∈ J.source) (hJn : ∀ q, N.paste q ∈ J.source)
     (hboundary : ∀ q, q.val ∉ OpenRimRectangle a b l u → O.paste q = N.paste q)
     (hNative : ∀ q, B (pantsInclusion i (J (O.paste q))) =
       fullOuterSeamMap p hp e (native q)) :
     Nonempty (MarkedRimPatchComparison p hp i e B (J ∘ O.paste) (J ∘ N.paste) native) := by
-  obtain ⟨ho, hoo⟩ := rimPatch_through_normalizedChart J O.paste
+  obtain ⟨ho, hoo⟩ := rimPatch_comp_openPartialHomeomorph J O.paste
     O.paste_closedEmbedding.isEmbedding (O.paste_openInterior hl hu) hJo
-  obtain ⟨hn, hno⟩ := rimPatch_through_normalizedChart J N.paste
+  obtain ⟨hn, hno⟩ := rimPatch_comp_openPartialHomeomorph J N.paste
     N.paste_closedEmbedding.isEmbedding (N.paste_openInterior hl hu) hJn
   let q : ClosedRimRectangle a b l u :=
     ⟨((a + b) / 2, 0), ⟨⟨by linarith, by linarith⟩, hl.le, hu.le⟩⟩
