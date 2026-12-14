@@ -29,9 +29,9 @@ inverse image (X, lines 652–656 and 864–883). -/
 def positiveBoundaryNonsmoothLocus (K : Comparison p hp) : Set (IntrinsicBoundary p hp) :=
   {y | ¬ IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ K (K.symm y)}
 
-/-- Local smooth invertibility persists on the open domain of a partial
-diffeomorphism, so its failure defines a closed target set
-(X, lines 652–656 and 864–883). -/
+/-- Given a homeomorphism `K` from the marked genus-two surface to the intrinsic boundary of the
+satellite bar, local smooth invertibility persists on the open domain of a partial diffeomorphism,
+so its failure defines a closed target set (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem isClosed_positiveBoundaryNonsmoothLocus (K : Comparison p hp) :
     IsClosed (positiveBoundaryNonsmoothLocus p hp K) := by
   have hopen : IsOpen {x : MarkedSurface |
@@ -45,8 +45,9 @@ theorem isClosed_positiveBoundaryNonsmoothLocus (K : Comparison p hp) :
   simp only [not_not]
   exact hopen.preimage K.symm.continuous
 
-/-- The closed failure locus is compact in the intrinsic boundary
-(X, lines 652–656 and 864–883). -/
+/-- Given a homeomorphism `K` from the marked genus-two surface to the intrinsic boundary of the
+satellite bar, the closed nonsmooth locus is compact in the intrinsic boundary
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem isCompact_positiveBoundaryNonsmoothLocus (K : Comparison p hp) :
     IsCompact (positiveBoundaryNonsmoothLocus p hp K) := by
   have hu := isCompact_univ.image K.continuous

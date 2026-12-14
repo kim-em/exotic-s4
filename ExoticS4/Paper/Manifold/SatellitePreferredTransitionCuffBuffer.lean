@@ -26,8 +26,9 @@ def preferredTransitionCuffCoordinates {L : ℝ}
   classical
   exact if h : q ∈ preferredTransitionCuffBuffer L then E ⟨q, h⟩ else q
 
-/-- The extended coordinates agree with the given coordinates on the open buffer
-for the preferred exterior cuff comparison (X, lines 652–656 and 864–883). -/
+/-- Given coordinates `E` on the open buffer, the extended coordinates agree with `E` on the open
+buffer for the preferred exterior cuff comparison
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem preferredTransitionCuffCoordinates_val {L : ℝ}
     (E : preferredTransitionCuffBuffer L → Circle × ℝ) (q : preferredTransitionCuffBuffer L) :
     preferredTransitionCuffCoordinates E q.val = E q := dite_eq_left q.property

@@ -18,10 +18,11 @@ variable {p : ℕ} {hp : Odd p}
   {D : PreferredSmoothCuff p hp} {ι : Type*} [Finite ι]
   {U S : ι → Set positiveSatelliteBoundaryMarking.carrier}
 
-/-- Assemble finitely many source corrections in disjoint patches into one
-comparison with the same exact cuff parameters. It agrees with each separately
-corrected map on its patch and the original off the support union
-(X, lines 652–656 and 864–883). -/
+/-- Given a positive satellite boundary comparison `C` and finitely many cuff-fixing source
+homeomorphisms `e i` fixing the complements of subsets `S i ⊆ U i` of pairwise disjoint sets
+`U i`, there exists a positive boundary comparison `K` with the same cuff parameters that agrees
+with `(e i).trans C.homeomorph` on each `U i` and with `C.homeomorph` off `⋃ i, S i`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_disjointSupportedPositiveBoundaryComparison
     (C : PositiveSatelliteBoundaryComparison p hp D)
     (e : ι → positiveSatelliteBoundaryMarking.carrier ≃ₜ positiveSatelliteBoundaryMarking.carrier)

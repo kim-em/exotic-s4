@@ -56,11 +56,14 @@ private theorem literalCuff_avoids_of_physical
     exact hF _ hy 2 z hz.symm
 
 set_option maxRecDepth 4096 in
-/-- Smooth relative replacements on two disjoint closed physical supports
-combine into one comparison with the same three literal cuff maps. The
-assembled map has each replacement germ throughout its support and the
-original germ off the union. Its failure locus is exactly the old failure
-locus minus the two supports (X, lines 652–656 and 864–883). -/
+/-- Given a positive satellite boundary comparison `Q`, two disjoint closed subsets `B false` and
+`B true` of the intrinsic boundary avoiding all three physical cuff circles, and two replacement
+homeomorphisms `C b` agreeing with `Q.homeomorph` outside `Q.homeomorph ⁻¹' B b` and locally
+diffeomorphic at `(C b).symm y` for every `y ∈ B b`, there exists a positive satellite boundary
+comparison `J` with the same three cuff maps. The assembled map has each replacement germ
+throughout `B b` and the original germ off `B false ∪ B true`, and its nonsmooth locus is
+`positiveBoundaryNonsmoothLocus p hp Q.homeomorph \ (B false ∪ B true)`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_twoClosedSupportedCorrections
     {B : Bool → Set AnnularBoundary} (hB : ∀ b, IsClosed (B b))
     (hdisj : Disjoint (B false) (B true))

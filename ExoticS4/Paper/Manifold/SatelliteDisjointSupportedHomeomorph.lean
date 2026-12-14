@@ -12,10 +12,9 @@ open Set
 
 namespace ExoticS4.KnotBar.Satellite
 
-/-- Compose finitely many homeomorphisms that fix the complements of subsets of
-pairwise disjoint sets. The composition agrees with each homeomorphism on its
-corresponding disjoint set and fixes the complement of the union of the subsets.
-This applies to the boundary comparison in Paper X, lines 652–656 and 864–883. -/
+/-- Given finitely many homeomorphisms `e i` fixing the complements of subsets `S i ⊆ U i` of
+pairwise disjoint sets `U i`, there exists a homeomorphism agreeing with each `e i` on `U i` and
+fixing the complement of `⋃ i, S i` (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_disjointSupportedHomeomorph {M ι : Type*} [TopologicalSpace M]
     [Finite ι] {U S : ι → Set M} (e : ι → M ≃ₜ M)
     (hdisj : Pairwise fun i j ↦ Disjoint (U i) (U j))

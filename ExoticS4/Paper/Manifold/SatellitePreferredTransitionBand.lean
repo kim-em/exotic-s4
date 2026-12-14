@@ -29,14 +29,15 @@ def preferredTransitionAnnularBand (T : MarkedSurface ≃ₜ BandBoundary p hp)
     (a b : ℝ) : Set (BandBoundary p hp) :=
   (T ∘ cuffInclusion 2) '' ((univ : Set Circle) ×ˢ Icc a b)
 
-/-- Each signed reference band is compact (X, lines 652–656 and 864–883). -/
+/-- Given a boundary comparison `T`, each signed reference band is compact
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem isCompact_preferredTransitionAnnularBand (T : MarkedSurface ≃ₜ BandBoundary p hp)
     (a b : ℝ) : IsCompact (preferredTransitionAnnularBand T a b) :=
   (isCompact_univ.prod isCompact_Icc).image
     (T.continuous.comp (isOpenEmbedding_cuffInclusion 2).continuous)
 
-/-- Positive separation of the signed source heights separates the corresponding
-annular bands (X, lines 652–656 and 864–883). -/
+/-- Given a boundary comparison `T` and `0 < r`, the signed reference bands for `[-R, -r]` and
+`[r, R]` are disjoint (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem disjoint_preferredTransitionAnnularBand (T : MarkedSurface ≃ₜ BandBoundary p hp)
     {r R : ℝ} (hr : 0 < r) :
     Disjoint (preferredTransitionAnnularBand T (-R) (-r))

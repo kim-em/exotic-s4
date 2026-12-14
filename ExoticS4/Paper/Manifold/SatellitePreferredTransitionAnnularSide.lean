@@ -29,8 +29,9 @@ def preferredTransitionAnnularSide (T : AnnularComparison (p := p) (hp := hp))
     (r R : ℝ) (b : Bool) : Set (AnnularBoundary (p := p) (hp := hp)) :=
   if b then preferredTransitionAnnularBand T r R else preferredTransitionAnnularBand T (-R) (-r)
 
-/-- Agreement on an open set containing the preimage gives equality of the
-boundary comparison germs (X, lines 652–656 and 864–883). -/
+/-- Given two boundary comparisons `J` and `L` that agree on an open set `U` containing
+`L.symm y`, they have the same boundary comparison germ over `y`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem comparisonGermEq_of_agreement_on_open
     (J L : AnnularComparison (p := p) (hp := hp)) {U : Set MarkedSurface} (hU : IsOpen U)
     (hJL : EqOn J L U) {y : AnnularBoundary} (hy : L.symm y ∈ U) :

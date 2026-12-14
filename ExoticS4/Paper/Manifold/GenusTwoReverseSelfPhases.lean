@@ -137,9 +137,9 @@ private theorem legs (i : Fin 2) (r : Fin 3) (t : I) :
   · exact (congrArg (pantsChart' M i).symm (exchange_outer_leg t).symm).trans
       ((inverse_chart_exchange M i _).trans (M.pants_leg_collar i 2 t))
 
-/-- Reverse the central phase and the signed height of both self collars and
-exchange the finite pants legs on the same smooth oriented carrier
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a genus-two marking `M`, reverse the central phase and signed height of both self
+collars and exchange the finite pants legs on the same smooth oriented carrier. This relabels the
+supplied marking (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def reverseSelfCuffPhases : GenusTwoMarking where
   carrier := M.carrier
   orientation := M.orientation
@@ -194,30 +194,31 @@ def reverseSelfCuffPhases : GenusTwoMarking where
   connected_torusRegion := M.connected_torusRegion
   external_complement := by rw [cuff_range]; exact M.external_complement
 
-/-- Each self cuff now uses the inverse of its original circle parameter
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a genus-two marking `M`, each reversed self cuff uses the inverse of its original circle
+parameter (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_self (i : Fin 2) (w : Circle) :
     M.reverseSelfCuffPhases.cuff i.castSucc w = M.cuff i.castSucc w⁻¹ := by
   fin_cases i <;> rfl
 
-/-- The self collar reverses the normal coordinate and composes circle inversion with a
-height-dependent rotation (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a genus-two marking `M`, each reversed self collar reverses the normal coordinate and
+composes circle inversion with a height-dependent rotation
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_selfCollar (i : Fin 2) (w : Circle) (t : ℝ) :
     M.reverseSelfCuffPhases.cuffCollar i.castSucc (w,t) =
       M.cuffCollar i.castSucc (Circle.exp (Real.pi*t)*w⁻¹,-t) := by
   fin_cases i <;> rfl
 
-/-- The exterior collar retains both its coordinates
+/-- Given a genus-two marking `M`, the exterior collar retains both its coordinates
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_externalCollar (q : Circle × ℝ) :
     M.reverseSelfCuffPhases.cuffCollar 2 q = M.cuffCollar 2 q := rfl
 
-/-- The exterior marked circle retains its original parameter
+/-- Given a genus-two marking `M`, the exterior marked circle retains its original parameter
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_external (w : Circle) :
     M.reverseSelfCuffPhases.cuff 2 w = M.cuff 2 w := rfl
 
-/-- Each new pants chart covers the same original component
+/-- Given a genus-two marking `M`, each new pants chart covers the same original component
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem reverseSelfCuffPhases_pants_source (i : Fin 2) :
     (M.reverseSelfCuffPhases.pantsChart i).source = (M.pantsChart i).source :=
