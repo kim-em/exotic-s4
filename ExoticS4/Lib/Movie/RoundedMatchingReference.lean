@@ -5,6 +5,7 @@ public import ExoticS4.Lib.Movie.RoundedMatchingComponents
 public import ExoticS4.Lib.Movie.RoundedMatchingLink
 public import ExoticS4.Lib.Movie.SmoothDiagramFraming
 public import ExoticS4.Lib.Movie.EquatorialMatchingPole
+public import ExoticS4.Lib.Gluing.ArcMovieFunctoriality
 
 /-!
 # Choosing the flat reference diagrams for matching closures
