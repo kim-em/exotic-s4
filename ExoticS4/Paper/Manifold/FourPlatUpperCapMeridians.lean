@@ -209,7 +209,8 @@ private theorem topCutPoint_radius (x : ℝ) :
   dsimp
   ring
 
-/-- The point on the real axis of the top slice after straightening (X l.926–955). -/
+/-- Given a point `w` on the real axis of the punctured cap model plane, the corresponding point
+on the real axis of the top slice after straightening (X l.926–955). -/
 def capTopRealCut (w : ↥((range boxModelPuncture)ᶜ)) (hw : (w : ℂ).im = 0) : roundCut true :=
   let z := twistBoxPlane 0 w
   ⟨topCutPoint z.re, by
@@ -566,9 +567,10 @@ private theorem innerTrace_mem (t : I) :
   exact inner_mem
 
 set_option backward.isDefEq.respectTransparency false in
-/-- For any whisker in the positive transverse piece, the original left upper disk loop
-represents the first stable letter and the right upper disk loop represents the inverse
-of the second stable letter (X l.926–955, l.1034–1039). -/
+/-- Given a path class in the positive transverse piece from the upper van Kampen basepoint to
+`capUpperPositiveBase`, the original left upper disk loop represents the first stable letter and
+the right upper disk loop represents the inverse of the second stable letter
+(X l.926–955, l.1034–1039). -/
 theorem capUpperDiskLoop_word (left : Bool)
     (l : Arrow (roundStar true).center capUpperPositiveBase) :
     toLoop (l.map (into (roundCover true true)) ▷ Path.Homotopic.Quotient.mk

@@ -15,4 +15,4 @@ goes from 2 to 1. Component 2 gives the identity stable letter.
 In the spherical link complement, the first retained cap meridian is the
 inverse of the left disk loop class, and the third is the right disk loop
 class in path order.
-[Lean formalization](../ExoticS4/Paper/Manifold/FourPlatUpperCapCalibration.lean)
+[Lean formalization](../ExoticS4/Paper/Manifold/FourPlatUpperCapMeridians.lean)
