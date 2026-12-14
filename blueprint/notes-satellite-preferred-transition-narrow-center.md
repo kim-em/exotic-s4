@@ -5,12 +5,13 @@ attaching pairs of pants. Section 2.4, lines 864–883, identifies the
 separating exterior cuff of the satellite bar using the preferred longitude.
 
 The [narrow central collar theorem](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionNarrowCenterGerms.lean)
-adapts `72c99dd0` to the same physical support `F` supplied by the
-[four-rim comparison](../ExoticS4/Paper/Manifold/SatelliteActualSameRimWitnessWithPhysicalSupport.lean).
-After `F` is fixed, its disjointness from the rounded preferred cuff gives a
-uniform open depth interval on which the rim correction fixes the preferred
-collar pointwise. Choose a smaller closed strip within that interval and
-strictly below the preferred collar and reference cylinder half-widths.
+takes as hypotheses a compact set `F` in the physical exterior disjoint
+from the rounded preferred cuff and agreement of the rim-corrected reference
+`T'` with the reference `T` wherever the physical image under `T` lies outside
+`F`. These hypotheses give a uniform open depth interval on which the rim
+correction fixes the preferred collar pointwise. Choose a smaller closed
+strip within that interval with half-width strictly below the preferred
+collar and reference cylinder half-widths.
 The combined comparison `Q` then sends the positive marking coordinates
 $(w,t)$ to $K.\mathrm{collar}(w,-t)$, and the original cuff coordinates
 $(w,t)$ to $K.\mathrm{collar}(w^{-1},t)$. The same coordinate embedding
