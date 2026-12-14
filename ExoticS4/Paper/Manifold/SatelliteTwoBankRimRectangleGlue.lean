@@ -149,7 +149,8 @@ private theorem paste_injective : Injective B.paste := by
     have h' := congrArg (fun z : ClosedRimRectangle a b 0 u ↦ z.val) h
     exact Subtype.ext h'
 
-/-- The pasted map is a closed embedding of the entire rectangle. -/
+/-- The pasted map is a closed embedding of the entire rectangle, as needed for
+the boundary marking of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
 theorem paste_closedEmbedding : IsClosedEmbedding B.paste := by
   let : CompactSpace (ClosedRimRectangle a b l u) :=
     isCompact_iff_compactSpace.mp (isCompact_Icc.prod isCompact_Icc)
@@ -208,7 +209,9 @@ private theorem isOpen_of_halfPlane_preimages {V : Set BankPlane}
   exact hL'.union hU'
 
 /-- The pasted map has open interior image by relative openness in the
-two closed half-planes. -/
+two closed half-planes. This is the openness condition for the relative
+extension used in the boundary marking of Paper X, §2.2, lines 652–656 and
+§2.4, lines 864–883. -/
 theorem paste_openInterior (hl : l < 0) (hu : 0 < u) :
     IsOpen (B.paste '' RimRectangleInterior a b l u) := by
   apply isOpen_of_halfPlane_preimages
