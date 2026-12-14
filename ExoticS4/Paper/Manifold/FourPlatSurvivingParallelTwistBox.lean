@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.FourPlatSurvivingPreferredParallel
-import ExoticS4.Paper.Manifold.FourPlatTwistBox
+import ExoticS4.Paper.Manifold.FourPlatPeripheral
 
 /-!
 # The surviving parallel on strand 2 of the twist box
@@ -12,6 +12,7 @@ and 1034–1037).
 
 open Set Complex Topology
 open scoped unitInterval
+open OAI.AlgebraicTopology.VanKampen (restrictPath)
 
 noncomputable section
 
@@ -19,6 +20,7 @@ namespace ExoticS4.KnotBar.Satellite.FourPlat
 
 open private circlePoint innerParameter_sq_lt innerParameter_continuous twistBoxHeight_continuous
   twistBoxPlane_inner circlePoint_strand from ExoticS4.Paper.Manifold.FourPlatTwistBox
+open private bottomLevelBase_eq from ExoticS4.Paper.Manifold.FourPlatPeripheral
 
 private theorem innerRadius_sq (h : TwistHeight) :
     innerRadius h ^ 2 = 1 - innerParameter h ^ 2 :=
@@ -81,10 +83,9 @@ private theorem shiftedCoordinate_height_pos (ε : ℝ) (p : I × I) :
     (by norm_num)).mpr hparam.2
   have hradius := innerRadius_sq h
   rw [normSq_apply]
-  exact (by
-    nlinarith only [hsq, hparam.1, hparamSq, hradius, sq_nonneg (shiftedCoordinate ε p).im] :
-    0 < 2 * ((shiftedCoordinate ε p).re * (shiftedCoordinate ε p).re +
-      (shiftedCoordinate ε p).im * (shiftedCoordinate ε p).im) - 1 + innerParameter h / 2)
+  change 0 < 2 * ((shiftedCoordinate ε p).re * (shiftedCoordinate ε p).re +
+    (shiftedCoordinate ε p).im * (shiftedCoordinate ε p).im) - 1 + innerParameter h / 2
+  nlinarith only [hsq, hparam.1, hparamSq, hradius, sq_nonneg (shiftedCoordinate ε p).im]
 
 private theorem shiftedCoordinate_continuous (ε : ℝ) : Continuous (shiftedCoordinate ε) := by
   have hr : Continuous (fun p : I × I ↦ innerRadius (twistBoxHeight p.2)) :=
@@ -164,5 +165,182 @@ theorem leftInnerParallelBox_transport (ε : ℝ) (hε : 0 < ε)
       (H.evalAt 1)).Homotopic
       ((H.evalAt 0).trans (twistBoxLevelHomotopy.evalAt leftInnerParallelPoint)) :=
   Path.Homotopic.map_trans_evalAt (leftInnerParallelBoxHomotopy ε hε hm) Path.id
+
+private def modelAccessSegment : Path (twistBoxInnerAnnularBase : ℂ) (leftInnerParallelPoint : ℂ) :=
+  Path.segment _ _
+
+private theorem modelAccessSegment_apply (t : I) :
+    modelAccessSegment t = (1 - (t : ℝ)) • (twistBoxInnerAnnularBase : ℂ) +
+      (t : ℝ) • (leftInnerParallelPoint : ℂ) :=
+  AffineMap.lineMap_apply_module _ _ _
+
+private theorem innerAnnularBase_val :
+    (twistBoxInnerAnnularBase : ℂ) = (5 / 8 : ℝ) • Complex.I := by
+  change ((5 / 8 : ℝ) • Complex.I) * ((1 : Circle) : ℂ) = _
+  simp
+
+private theorem modelAccessSegment_mem (t : I) :
+    modelAccessSegment t ∈ (range boxModelPuncture)ᶜ := by
+  rintro ⟨i, hi⟩
+  have him := congrArg Complex.im hi
+  have hzero : (boxModelPuncture i).im = 0 := by fin_cases i <;> norm_num [boxModelPuncture]
+  rw [hzero, modelAccessSegment_apply, innerAnnularBase_val] at him
+  norm_num [Complex.real_smul, Complex.mul_im, leftInnerParallelPoint] at him
+  linarith [t.property.2]
+
+private def modelAccess : Path twistBoxInnerAnnularBase leftInnerParallelPoint :=
+  restrictPath modelAccessSegment _ modelAccessSegment_mem
+
+private theorem modelAccess_norm (t : I) : ‖(modelAccess t : ℂ)‖ ≤ 5 / 8 := by
+  change ‖modelAccessSegment t‖ ≤ (5 / 8 : ℝ)
+  rw [modelAccessSegment_apply]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg (sub_nonneg.mpr t.property.2),
+    Real.norm_of_nonneg t.property.1, leftInnerParallelPoint_norm, innerAnnularBase_val]
+  norm_num [norm_smul]
+  linarith [t.property.1]
+
+private def incomingAccess : Path twistBoxAnnularBase leftInnerParallelPoint :=
+  twistBoxIncomingBasing.trans modelAccess
+
+private def outgoingAccess : Path twistBoxAnnularBase leftInnerParallelPoint :=
+  twistBoxOutgoingBasing.trans modelAccess
+
+private theorem outgoingAccess_apply (t : I) :
+    (outgoingAccess t : ℂ) = twistBoxEndpoint (incomingAccess t : ℂ) := by
+  simp only [outgoingAccess, incomingAccess, Path.trans_apply]
+  split_ifs
+  · exact twistBoxOutgoingBasing_apply _
+  · exact (twistBoxEndpoint_fixes _ (Or.inl (modelAccess_norm _))).symm
+
+private def boxReturn : Path twistBoxAnnularBase twistBoxAnnularBase :=
+  outgoingAccess.trans incomingAccess.symm
+
+private theorem boxReturn_class :
+    pathClass boxReturn =
+      (PathGroup.conjPath twistBoxIncomingBasing (pathClass twistBoxInnerBoundaryLoop)) ^ 2 := by
+  rw [← map_pow, pow_two, ← pathClass_trans, PathGroup.conjPath_pathClass]
+  apply pathClass_eq
+  have H := twistBoxOutgoingBasing_homotopic.symm.hcomp (Path.Homotopic.refl modelAccess)
+  refine ((H.hcomp (Path.Homotopic.refl incomingAccess.symm)).trans ?_)
+  rw [← Path.Homotopic.Quotient.eq]
+  simp only [incomingAccess, Path.trans_symm, Path.Homotopic.Quotient.mk_trans,
+    Path.Homotopic.Quotient.mk_symm, Path.Homotopic.Quotient.trans_assoc]
+  rw [← Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk modelAccess),
+    Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.refl_trans]
+
+private theorem lowerTwistBoxRead_boxReturn :
+    lowerTwistBoxRead (pathClass boxReturn) = upperTwistWord := by
+  rw [boxReturn_class, map_pow, twistBoxInnerBoundaryLoop_product, map_mul, map_mul]
+  change ((lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxLeftDiskLoop)) *
+    (lowerTwistBoxRead (withTwistBoxIncomingBasing twistBoxRightDiskLoop))) ^ 2 = upperTwistWord
+  rw [lowerTwistBoxRead_middle.1, lowerTwistBoxRead_middle.2]
+  simp only [upperTwistWord, pow_two]
+  group
+
+private theorem incomingAtBottom_eq :
+    twistBoxStraightBottom leftInnerParallelPoint = twistBoxLevel 1 leftInnerParallelPoint := by
+  apply Subtype.ext
+  rw [twistBoxStraightBottom_apply]
+  change chart (twistBoxRadial (twistBoxHeight 1) leftInnerParallelPoint, 3 / 4) =
+    chart (twistBoxPlane 1 leftInnerParallelPoint, (twistBoxHeight 1 : ℝ))
+  rw [twistBoxPlane_bottom,
+    twistBoxEndpoint_fixes _ (Or.inl (by rw [leftInnerParallelPoint_norm]; norm_num))]
+  norm_num [twistBoxHeight]
+
+private theorem outgoingAtBottom :
+    (incomingAccess.map (twistBoxLevel 1).continuous).cast
+        bottomLevelBase_eq incomingAtBottom_eq =
+      outgoingAccess.map twistBoxStraightBottom.continuous := by
+  apply Path.ext
+  funext t
+  apply Subtype.ext
+  change chart (twistBoxPlane 1 (incomingAccess t), (twistBoxHeight 1 : ℝ)) =
+    (twistBoxStraightBottom (outgoingAccess t)).val
+  rw [twistBoxStraightBottom_apply]
+  rw [twistBoxPlane_bottom, outgoingAccess_apply]
+  norm_num [twistBoxHeight]
+
+private theorem movingAccess :
+    Path.Homotopic ((incomingAccess.map (twistBoxLevel 0).continuous).trans
+      ((twistBoxLevelHomotopy.evalAt leftInnerParallelPoint).cast rfl incomingAtBottom_eq))
+      (peripheralBoxTrack.trans (outgoingAccess.map twistBoxStraightBottom.continuous)) := by
+  have h := (Path.Homotopic.map_trans_evalAt twistBoxLevelHomotopy incomingAccess).pathCast
+    rfl incomingAtBottom_eq
+  rw [Path.cast_trans _ _ _ rfl, Path.cast_trans _ _ _ bottomLevelBase_eq,
+    Path.cast_rfl_rfl, outgoingAtBottom] at h
+  exact h
+
+/-- The upper annular access to the shifted parallel on strand 2, through the
+positive imaginary part of the punctured slice (X, lines 947–950 and 1034–1035). -/
+def leftInnerParallelTopAccess (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
+    Path capTwistBase (survivingParallel ε hm (leftInnerBoxParameter 0)) :=
+  (incomingAccess.map (twistBoxLevel 0).continuous).trans
+    ((leftInnerParallelBoxHomotopy ε hε hm).evalAt 0).symm
+
+/-- The straight lower annular access to the same parallel on strand 2,
+with the endpoint track of the shift retained (X, lines 947–950 and 1034–1035). -/
+def leftInnerParallelBottomAccess (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
+    Path (twistBoxStraightBottom twistBoxAnnularBase)
+      (survivingParallel ε hm (leftInnerBoxParameter 1)) :=
+  (incomingAccess.map twistBoxStraightBottom.continuous).trans
+    (((leftInnerParallelBoxHomotopy ε hε hm).evalAt 1).cast rfl incomingAtBottom_eq).symm
+
+private theorem basedParallelBox_transport (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
+    (((leftInnerParallelTopAccess ε hε hm).trans
+      (Path.id.map ((survivingParallel ε hm).comp leftInnerBoxParameter).continuous)).trans
+      (leftInnerParallelBottomAccess ε hε hm).symm).Homotopic
+      (peripheralBoxTrack.trans (boxReturn.map twistBoxStraightBottom.continuous)) := by
+  let H := leftInnerParallelBoxHomotopy ε hε hm
+  let P := Path.id.map ((survivingParallel ε hm).comp leftInnerBoxParameter).continuous
+  have ht := (leftInnerParallelBox_transport ε hε hm).pathCast rfl incomingAtBottom_eq
+  change (P.trans ((H.evalAt 1).cast rfl incomingAtBottom_eq)).Homotopic
+    ((H.evalAt 0).trans
+      ((twistBoxLevelHomotopy.evalAt leftInnerParallelPoint).cast rfl incomingAtBottom_eq)) at ht
+  have ha := movingAccess
+  rw [← Path.Homotopic.Quotient.eq] at ht ha ⊢
+  simp only [Path.Homotopic.Quotient.mk_trans] at ht ha
+  unfold leftInnerParallelTopAccess leftInnerParallelBottomAccess boxReturn
+  simp only [Path.map_trans, Path.map_symm, Path.trans_symm, Path.symm_symm,
+    Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.trans_assoc]
+  let top := Path.Homotopic.Quotient.mk (incomingAccess.map (twistBoxLevel 0).continuous)
+  let bottom := Path.Homotopic.Quotient.mk (incomingAccess.map twistBoxStraightBottom.continuous)
+  let shiftTop : Path.Homotopic.Quotient (survivingParallel ε hm (leftInnerBoxParameter 0))
+      (twistBoxLevel 0 leftInnerParallelPoint) :=
+    Path.Homotopic.Quotient.mk (H.evalAt 0)
+  let shiftBottom := Path.Homotopic.Quotient.mk ((H.evalAt 1).cast rfl incomingAtBottom_eq)
+  let box := Path.Homotopic.Quotient.mk
+    ((twistBoxLevelHomotopy.evalAt leftInnerParallelPoint).cast rfl incomingAtBottom_eq)
+  let outer := Path.Homotopic.Quotient.mk peripheralBoxTrack
+  let outgoing := Path.Homotopic.Quotient.mk (outgoingAccess.map twistBoxStraightBottom.continuous)
+  change (top.trans shiftTop.symm).trans
+    ((Path.Homotopic.Quotient.mk P).trans (shiftBottom.trans bottom.symm)) =
+      outer.trans (outgoing.trans bottom.symm)
+  change (Path.Homotopic.Quotient.mk P).trans shiftBottom = shiftTop.trans box at ht
+  change top.trans box = outer.trans outgoing at ha
+  rw [← Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk P), ht,
+    Path.Homotopic.Quotient.trans_assoc top,
+    ← Path.Homotopic.Quotient.trans_assoc shiftTop.symm,
+    ← Path.Homotopic.Quotient.trans_assoc shiftTop.symm,
+    Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans,
+    ← Path.Homotopic.Quotient.trans_assoc top, ha, Path.Homotopic.Quotient.trans_assoc]
+
+/-- Descending the physical shifted parallel on strand 2 with the straight annular
+accesses at the two faces contributes the positive twist word `d = (u⁻¹ v)²`.
+The return to the upper basepoint uses the reverse of `peripheralBoxTrack`
+(X, lines 947–955 and 1034–1037). -/
+theorem leftInnerParallelBox_word (ε : ℝ) (hε : 0 < ε)
+    (hm : ∀ z : Circle, survivingParallelChart (ε, z) ∈ ChartLinkComplement) :
+    pathClass ((((leftInnerParallelTopAccess ε hε hm).trans
+      (Path.id.map ((survivingParallel ε hm).comp leftInnerBoxParameter).continuous)).trans
+      (leftInnerParallelBottomAccess ε hε hm).symm).trans peripheralBoxTrack.symm) =
+      upperTwistWord := by
+  rw [pathClass_eq ((basedParallelBox_transport ε hε hm).hcomp
+    (Path.Homotopic.refl peripheralBoxTrack.symm)), ← PathGroup.conjPath_pathClass,
+    ← PathGroup.map_pathClass]
+  exact lowerTwistBoxRead_boxReturn
 
 end ExoticS4.KnotBar.Satellite.FourPlat
