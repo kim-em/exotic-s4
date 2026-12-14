@@ -50,14 +50,14 @@ structure ActualPreferredTransitionReferenceCylinder (p : ℕ) (hp : Odd p)
   /-- The replacement band lies strictly within the closed reference band. -/
   radius_lt : R < L
 
-/-- The replacement band has positive half-width
+/-- Given a reference cylinder with a preferred bicollar, the replacement band has
+positive half-width
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredTransitionReferenceCylinder.radius_pos {p : ℕ} {hp : Odd p}
     {T : Comparison p hp} (C : ActualPreferredTransitionReferenceCylinder p hp T) : 0 < C.R := by
   linarith [C.K.radius_pos, C.K.radius_lt]
 
-/-- The actual preferred transition, with the rim-corrected reference and
-the exact preferred collar in the common smooth cylinder
+/-- The preferred transition and rim-corrected reference in the common smooth cylinder
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 structure ActualPreferredTransitionWitness (p : ℕ) (hp : Odd p) where
   /-- The rescaled boundary comparison with the smooth self bands. -/
@@ -72,8 +72,6 @@ structure ActualPreferredTransitionWitness (p : ℕ) (hp : Odd p) where
   Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp)
   /-- Coordinates of the actual open buffer in the common smooth cylinder. -/
   E : preferredTransitionCuffBuffer reference.L → Circle × ℝ
-  /-- Half-width of the closed strip with the exact preferred collar formula. -/
-  η : ℝ
   /-- The induced boundary homeomorphism of the rim correction acts on the preferred comparison. -/
   hQ : Q.homeomorph = reference.K.comparison.homeomorph.trans (T.symm.trans T')
   /-- The rim support is compact. -/
@@ -85,24 +83,12 @@ structure ActualPreferredTransitionWitness (p : ℕ) (hp : Odd p) where
   /-- The buffer coordinates give the exact combined comparison in the common cylinder. -/
   hEeq : ∀ q : preferredTransitionCuffBuffer reference.L,
     (reference.c (E q)).val = Q.homeomorph (cuffInclusion 2 q.val)
-  /-- The buffer coordinates fix the preferred zero section pointwise. -/
-  hE₀ : ∀ (w : Circle) (h₀ : |(0 : ℝ)| < reference.L), E ⟨(w, 0), h₀⟩ = (w, 0)
-  /-- The exact closed strip has positive width below the preferred collar radius. -/
-  hη : η ∈ Ioo (0 : ℝ) reference.K.radius
-  /-- The closed strip in the preferred collar avoids the rim support. -/
-  hmiss : ∀ (w : Circle) (t : ℝ), |t| ≤ η → (reference.K.collar (w, t)).val ∉ F
-  /-- The combined comparison has the exact signed collar formula on the closed strip. -/
-  hext : ∀ (w : Circle) (t : ℝ), |t| ≤ η →
-    Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
-      (reference.K.collar (w, -t)).val
   /-- The rim-corrected comparison has smooth local inverses at both signed outer levels. -/
   hLocal : ∀ q : Circle × ℝ, |q.2| = reference.R →
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ T' (cuffInclusion 2 q)
-  /-- The rim-corrected failure locus lies in its closed exterior band. -/
-  hRes : positiveBoundaryNonsmoothLocus p hp T' ⊆
-    preferredTransitionAnnularBand T' (-reference.R) reference.R
 
-/-- Both signed outer levels have an open neighborhood on which the combined
+/-- Given a preferred transition in a common smooth cylinder, both signed outer
+levels have an open neighborhood on which the combined
 comparison has the rim-corrected germ (X, §2.2, lines 652–656, and §2.4,
 lines 864–883). -/
 theorem ActualPreferredTransitionWitness.outerGerms {p : ℕ} {hp : Odd p}
@@ -113,7 +99,8 @@ theorem ActualPreferredTransitionWitness.outerGerms {p : ℕ} {hp : Odd p}
   combinedPreferredTransition_exists_correctedOuterGerms
     A.reference.K A.Q A.hQ
 
-/-- The combined comparison retains the preferred germ off the rim support,
+/-- Given a preferred transition in a common smooth cylinder, the combined comparison
+retains the preferred germ off the rim support,
 the rim-corrected germ off the transported preferred support, and the original
 reference germ off both supports (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredTransitionWitness.germs {p : ℕ} {hp : Odd p}
@@ -159,10 +146,13 @@ theorem ActualPreferredTransitionWitness.germs {p : ℕ} {hp : Odd p}
     exact hBT.2
 
 set_option maxRecDepth 4096 in
-/-- Choose one smooth cylinder and one four-rim correction with the prescribed
-depth bound. The same witness gives the exact open and closed bands in the
-cylinder and smooth local inverses for its coordinates on the exact central
-strip (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the self-band widths and positive bounds on correction depth and cylinder
+half-width, choose one smooth cylinder and one four-rim correction. Their coordinates
+fix the zero section and identify the open and closed exterior bands in the cylinder.
+On a smaller closed strip the preferred collar avoids the rim support, the signed
+collar formula holds, and the cylinder coordinates have smooth local inverses. The
+nonsmooth locus of the rim-corrected comparison lies between the signed outer levels
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_actualPreferredTransitionWitness_with_buffer
     (p : ℕ) (hp : Odd p) {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1)
     {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε) :
@@ -174,10 +164,17 @@ theorem exists_actualPreferredTransitionWitness_with_buffer
       preferredTransitionAnnularBand A.Q.homeomorph (-A.reference.L) A.reference.L =
         preferredTransitionAnnularBand A.T' (-A.reference.L) A.reference.L ∧
       preferredTransitionAnnularBand A.T' (-A.reference.L) A.reference.L ⊆ A.reference.W ∧
-      A.η < A.reference.L ∧
-      ∀ q : preferredTransitionCuffBuffer A.reference.L, |q.val.2| ≤ A.η →
-        (A.reference.c (A.E q)).val = (A.reference.K.collar (q.val.1⁻¹, q.val.2)).val ∧
-        IsLocalDiffeomorphAt ((𝓡 1).prod 𝓘(ℝ)) ((𝓡 1).prod 𝓘(ℝ)) ∞ A.E q := by
+      (∀ (w : Circle) (h₀ : |(0 : ℝ)| < A.reference.L), A.E ⟨(w, 0), h₀⟩ = (w, 0)) ∧
+      positiveBoundaryNonsmoothLocus p hp A.T' ⊆
+        preferredTransitionAnnularBand A.T' (-A.reference.R) A.reference.R ∧
+      ∃ η ∈ Ioo (0 : ℝ) A.reference.K.radius, η < A.reference.L ∧
+        (∀ (w : Circle) (t : ℝ), |t| ≤ η → (A.reference.K.collar (w, t)).val ∉ A.F) ∧
+        (∀ (w : Circle) (t : ℝ), |t| ≤ η →
+          A.Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
+            (A.reference.K.collar (w, -t)).val) ∧
+        ∀ q : preferredTransitionCuffBuffer A.reference.L, |q.val.2| ≤ η →
+          (A.reference.c (A.E q)).val = (A.reference.K.collar (q.val.1⁻¹, q.val.2)).val ∧
+          IsLocalDiffeomorphAt ((𝓡 1).prod 𝓘(ℝ)) ((𝓡 1).prod 𝓘(ℝ)) ∞ A.E q := by
   obtain ⟨ρ, hρ, P, hP, hstandard⟩ :=
     exists_intrinsicRadialRescaledStandardBoundary_selfBands p hp longitudeWinding
   obtain ⟨M, hM, hM_cuff, hM_outer, hband⟩ := hstandard 1
@@ -240,14 +237,14 @@ theorem exists_actualPreferredTransitionWitness_with_buffer
     obtain ⟨_, ⟨q, hq, rfl⟩, rfl⟩ := hfailure hy
     exact ⟨q, ⟨mem_univ _, abs_le.mp (show |q.2| < R from hq).le⟩, rfl⟩
   let A : ActualPreferredTransitionWitness p hp :=
-    ⟨T, T', F, reference, Q, E, η, hQ, hF, hfix, hE, hEeq, hE₀, ⟨hη, hηK⟩,
-      hmiss, hext, hLocal, hRes⟩
-  exact ⟨A, hL, hc, hRange, hClosed, hClosed', hbuffer, hηL, hCenter⟩
+    ⟨T, T', F, reference, Q, E, hQ, hF, hfix, hE, hEeq, hLocal⟩
+  exact ⟨A, hL, hc, hRange, hClosed, hClosed', hbuffer, hE₀, hRes,
+    η, ⟨hη, hηK⟩, hηL, hmiss, hext, hCenter⟩
 
-/-- Choose the preferred collar and common cylinder from the self-smoothed
-reference, then choose the four rounded rim corrections within the prescribed
-depth bound so that the closed buffer stays inside that cylinder. The same
-correction yields the exact preferred strip and smooth actual outer levels
+/-- Given the self-band widths and positive bounds on correction depth and cylinder
+half-width, there exists a preferred transition with cylinder half-width below the
+prescribed bound. Its rim-corrected comparison is a local diffeomorphism at both
+signed outer levels
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_actualPreferredTransitionWitness
     (p : ℕ) (hp : Odd p) {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1)

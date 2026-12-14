@@ -1,7 +1,8 @@
 # Smooth outer levels of the actual preferred satellite transition
 
 Paper X, §2.2, lines 652–656, specifies the marked boundary. Section 2.4,
-lines 864–883, describes the satellite comparison and preferred exterior cuff.
+lines 864–883, specifies the satellite exterior and the preferred longitude
+used to construct the exterior cuff.
 
 [`ActualPreferredTransitionWitness.exists_smoothOuterLevel`](../ExoticS4/Paper/Manifold/SatelliteActualPreferredTransitionOuterLevels.lean)
 ports the theorem from `838f40c2` to the witness from the quantitative
@@ -15,6 +16,6 @@ levels. Its image under `physicalBar` is the physical outer level with
 the same signed depth and circle parameter.
 
 The local inverse of the rim-corrected comparison gives a local inverse of
-$C$ at each point of the signed latitude, using the coordinate lemma in the
-Lean module from #2388 (`d1d49dde`). Restricting $C$ to that latitude gives an
+$C$ at each point of the signed outer level, using the coordinate lemma in the
+Lean module from #2388 (`d1d49dde`). Restricting $C$ to that level gives an
 injective immersion. Compactness of the circle makes it a smooth embedding.

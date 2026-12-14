@@ -38,8 +38,9 @@ local instance outerLevelsBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p 
 local instance outerLevelsBoundaryManifold : IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- At either actual outer level the circle parametrization in the common
-smooth cylinder is a smooth embedding (X, §2.2, lines 652–656, and §2.4,
+/-- Given a preferred transition in a common smooth cylinder and either signed
+outer level, the circle parametrization is a smooth embedding
+(X, §2.2, lines 652–656, and §2.4,
 lines 864–883). -/
 theorem ActualPreferredTransitionWitness.exists_smoothOuterLevel
     (A : ActualPreferredTransitionWitness p hp) (t : ℝ) (ht : |t| = A.reference.R) :
