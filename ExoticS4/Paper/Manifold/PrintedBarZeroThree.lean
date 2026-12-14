@@ -45,6 +45,53 @@ def withPrintedSeamZero (S : SeamPair M) : SeamPair M where
 @[simp] theorem withPrintedSeamZero_inr (S : SeamPair M) (p : Domain) :
     S.withPrintedSeamZero.chart (.inr p) = S.chart (.inr p) := rfl
 
+/-- At the physical point with printed parameter `p`, the printed attachment
+uses exactly `p` on the bar side (X l.597–605, 633–648). -/
+theorem attachment_withPrintedSeamZero_inl (S : SeamPair M) (H : KnotBarPiece)
+    (a b : Fin 2 → ℤ) (p : Domain) :
+    attachment S.withPrintedSeamZero H a b (S.chart (.inl (seamZeroPrintedDomain p))) =
+      collar H 0 (a 0) (b 0) p :=
+  attachment_chart S.withPrintedSeamZero H a b (.inl p)
+
+/-- At the same physical point the previous attachment applies its shear
+after the pants cycle. Pulling the shear back retains a constant rotation
+as well as the two changed exponents (X l.597–605, 633–648). -/
+theorem attachment_at_printedSeamZero (S : SeamPair M) (H : KnotBarPiece)
+    (a b : Fin 2 → ℤ) (p : Domain) :
+    attachment S H a b (S.chart (.inl (seamZeroPrintedDomain p))) =
+      rawCollar H 0
+        (p.1 * ((-1 : Circle) ^ (b 0) * multiplier (-a 0 - b 0) (a 0) p.2.1),
+          (seamZeroPantsCycle p.2.1, p.2.2)) :=
+  (attachment_chart S H a b (.inl (seamZeroPrintedDomain p))).trans
+    (congrArg (rawCollar H 0)
+      (Prod.ext (congrArg (p.1 * ·) (seamZeroPantsCycle_multiplier (a 0) (b 0) p.2.1)) rfl))
+
+/-- Equality of the two gluing maps at a given seam-zero point, for the
+same shears, is equivalent to the pants cycle fixing its parameter
+(X l.597–605, 633–648). -/
+theorem attachment_at_printedSeamZero_eq_iff (S : SeamPair M) (H : KnotBarPiece)
+    (a b : Fin 2 → ℤ) (p : Domain) :
+    attachment S H a b (S.chart (.inl (seamZeroPrintedDomain p))) =
+      attachment S.withPrintedSeamZero H a b (S.chart (.inl (seamZeroPrintedDomain p))) ↔
+        seamZeroPrintedDomain p = p := by
+  simpa only [attachment_withPrintedSeamZero_inl, attachment_chart, paired, Sum.elim_inl]
+    using (isOpenEmbedding_collar H 0 (a 0) (b 0)).injective.eq_iff
+
+/-- The attachment maps with fixed circle shears differ on their common
+first seam. The printed pants parameter 2 maps to the native parameter
+1/2, so retaining the bar-side parametrization changes the gluing
+(X l.597–605, 633–648). -/
+theorem exists_attachment_ne_withPrintedSeamZero (S : SeamPair M) (H : KnotBarPiece)
+    (a b : Fin 2 → ℤ) :
+    ∃ p : Domain, attachment S H a b (S.chart (.inl (seamZeroPrintedDomain p))) ≠
+      attachment S.withPrintedSeamZero H a b (S.chart (.inl (seamZeroPrintedDomain p))) := by
+  let z : pants := ⟨2, by norm_num [pants, PantsShear.pants]⟩
+  refine ⟨(1, z, 0), fun h ↦ ?_⟩
+  have hz := congrArg (fun q : Domain ↦ (q.2.1 : ℂ))
+    ((attachment_at_printedSeamZero_eq_iff S H a b _).mp h)
+  change (seamZeroPantsCycle z : ℂ) = z.val at hz
+  norm_num [seamZeroPantsCycle_apply, z] at hz
+
 /-- The receiving region in the core is exactly the same open set. -/
 @[simp] theorem withPrintedSeamZero_target (S : SeamPair M) :
     S.withPrintedSeamZero.chart.target = S.chart.target := by
