@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Movie.PlanarIsotopyPortRecut
+public import ExoticS4.Lib.Movie.ProjectionIsotopyFraming
 import Mathlib.Topology.Order.Compact
 
 /-! # Depth variation on a collared regular band
@@ -89,6 +89,120 @@ theorem eq_bump_of_verticalTrace_sameGerm_planar (L : FramedLink) (p : LinkPole 
     depth_eq hu ▸ hmax u
   add_left_cancel (ht'.unique hu')
 
+open scoped ContDiff Manifold
+
+namespace CollaredProjectionIsotopy
+
+/-- The ambient spatial motion from the depth obstruction covers the identity
+on the plane and preserves the ordered normal equation under pullback
+(F l.596–605, 692–700). -/
+def verticalTranslation : CollaredProjectionIsotopy where
+  planar :=
+    { atHeight := fun _ => Diffeomorph.refl 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) ∞
+      smooth := contMDiff_snd
+      fixed := fun _ _ _ => rfl
+      orientation := fun _ _ => by
+        change 0 < crossingDet (fderiv ℝ id _ (1, 0)) (fderiv ℝ id _ (0, 1))
+        simp [crossingDet] }
+  spatial t :=
+    { toEquiv := Equiv.addRight (BandTranslation.displacement vertical t)
+      contMDiff_toFun := (contDiff_id.add contDiff_const).contMDiff
+      contMDiff_invFun := (contDiff_id.sub contDiff_const).contMDiff }
+  spatial_smooth := contMDiff_snd.add
+    ((BandTranslation.bump.contDiff.contMDiff.comp contMDiff_fst).smul contMDiff_const)
+  plane_spatial t z := by
+    change plane (z + BandTranslation.displacement vertical t) = plane z
+    simp [BandTranslation.displacement, plane, EuclideanSpace.proj, EuclideanSpace.single]
+  spatial_fixed t ht z := by
+    change z + BandTranslation.displacement vertical t = z
+    simp [BandTranslation.displacement, BandTranslation.bump_zero ht]
+  normal _ := ContinuousLinearEquiv.refl ℝ E2
+  normal_smooth := contDiff_snd
+  normal_fixed _ _ _ := rfl
+
+/-- The model recovers the exact trace used in the depth obstruction,
+including the full defining function, on every subband (F l.596–605, 692–700). -/
+theorem verticalTranslation_trace (L : FramedLink) (p : LinkPole L) :
+    verticalTranslation.trace ⟨range (point L p), normalEquation L p⟩ = verticalTrace L p := by
+  unfold CollaredProjectionIsotopy.trace BandTranslation.trace
+  rfl
+
+/-- The same model fixes every projected label and increases the maximum
+depth by one at the middle level whenever the carrier is nonempty
+(F l.596–605, 1272–1279). -/
+theorem verticalTranslation_midpoint (L : FramedLink) (p : LinkPole L)
+    (hL : (range (point L p)).Nonempty) :
+    (∀ t x, plane (verticalTranslation.spatial t (point L p x)) = projectedPoint L p x) ∧
+    ∃ m : ℝ,
+      IsGreatest (height '' (sectionAt (verticalTranslation.trace
+        ⟨range (point L p), normalEquation L p⟩) 0).carrier) m ∧
+      IsGreatest (height '' (sectionAt (verticalTranslation.trace
+        ⟨range (point L p), normalEquation L p⟩) (1 / 2)).carrier) (m + 1) := by
+  rw [verticalTranslation_trace]
+  obtain ⟨m, hm⟩ := exists_greatest_depth_vertical L p hL
+  have hone : BandTranslation.bump (1 / 2) = 1 :=
+    BandTranslation.bump.one_of_mem_closedBall (by norm_num [BandTranslation.bump])
+  exact ⟨projectedPoint_add_vertical_displacement L p, m,
+    by simpa only [BandTranslation.bump_zero (Or.inl (by norm_num : (0 : ℝ) ≤ 1 / 4)),
+      add_zero] using hm 0,
+    by simpa only [hone] using hm (1 / 2)⟩
+
+private def rotation (t : ℝ) : ℂ :=
+  Complex.exp ((↑(BandTranslation.bump t * Real.pi) : ℂ) * Complex.I)
+
+/-- The vertical translation together with a rotation of the two ordered
+normal coordinates through angle π at the middle level
+(F l.596–605, 1276–1279). -/
+def verticalRotation : CollaredProjectionIsotopy :=
+  { verticalTranslation with
+    normal := fun t =>
+      let ha := Complex.exp_ne_zero ((↑(BandTranslation.bump t * Real.pi) : ℂ) * Complex.I)
+      (LinearEquiv.ofBijective (normalMul (rotation t)).toLinearMap
+        ⟨injective_normalMul ha, surjective_normalMul ha⟩).toContinuousLinearEquiv
+    normal_smooth := by
+      have h : ContDiff ℝ ∞ rotation := by
+        unfold rotation
+        exact ((Complex.ofRealCLM.contDiff.comp (BandTranslation.bump.contDiff.mul
+          contDiff_const)).mul contDiff_const).cexp
+      exact normalComplex.symm.contDiff.comp
+        ((h.comp contDiff_fst).mul (normalComplex.contDiff.comp contDiff_snd))
+    normal_fixed := fun t ht n => by
+      apply normalComplex.injective
+      change normalComplex (normalMul (rotation t) n) = normalComplex n
+      simp [rotation, BandTranslation.bump_zero ht] }
+
+/-- The actual nonzero vertical normal coordinate is reversed at the
+middle level of the rotated band. The degree theorem for the moving phase
+therefore applies even when the ordered frame changes
+(F l.596–605, 1276–1283). -/
+theorem verticalRotation_midpoint (L : FramedLink) (p : LinkPole L)
+    (i : Fin (SphericalLinkCircles.count L)) (z : Circle) :
+    verticalRotation.movingVerticalCoordinate L p i (1 / 2) z =
+      -verticalCoordinate L p i z := by
+  have hone : BandTranslation.bump (1 / 2) = 1 :=
+    BandTranslation.bump.one_of_mem_closedBall (by norm_num [BandTranslation.bump])
+  have hrot : rotation (1 / 2) = -1 := by
+    rw [rotation, hone, one_mul, Complex.exp_pi_mul_I]
+  have hn (x : E2) : verticalRotation.normal (1 / 2) x = -x := by
+    apply normalComplex.injective
+    change normalComplex (normalMul (rotation (1 / 2)) x) = _
+    rw [normalComplex_normalMul, hrot, neg_one_mul, map_neg]
+  have he :
+      (sectionAt (verticalRotation.trace (RegularPort.projectionProfile L p)) (1 / 2)).f =
+        -(sectionAt (verticalTranslation.trace (RegularPort.projectionProfile L p)) (1 / 2)).f := by
+    funext x
+    change verticalRotation.normal (1 / 2) _ = _
+    exact hn _
+  unfold movingVerticalCoordinate
+  rw [he]
+  change normalComplex (fderiv ℝ
+    (-(sectionAt (verticalTranslation.trace ⟨range (point L p), normalEquation L p⟩) (1 / 2)).f)
+    (point L p ⟨i, z⟩ + BandTranslation.displacement vertical (1 / 2)) vertical) = _
+  rw [verticalTranslation_trace, fderiv_neg, neg_apply, map_neg,
+    BandTranslation.normal_fderiv, verticalCoordinate]
+
+end CollaredProjectionIsotopy
+
 end ExoticS4.Movie.SmoothSphericalCrossings
 
 namespace ExoticS4.Movie.SmoothSphericalCrossings.RegularPort
@@ -111,12 +225,12 @@ theorem translatedMovieTrace_no_sameGerm_planarIsotopy (A : CollaredPlanarIsotop
     (left right : FramedMovie.ProductCuts 0 1) (markLeft markRight : ℝ → Bool × Bool)
     (s t : Bool × Bool) :
     ¬ (g.translatedMovieTrace hdisj P k vertical markLeft left s t).SameGerm
-      (g.planarIsotopyMovieTrace hdisj P k A markRight right s t) :=
+      (g.planarIsotopyMovieTrace hdisj P k (.ofPlanar A) markRight right s t) :=
   fun h =>
     have hgerm : (traceOn (BandTranslation.trace vertical L p) (Icc 0 1)).SameGerm
         (traceOn (A.trace (projectionProfile L p)) (Icc 0 1)) := by
       simpa only [g.translatedMovieTrace_eq hdisj P k,
-        g.planarIsotopyMovieTrace_eq hdisj P k] using h
+        g.planarIsotopyMovieTrace_eq hdisj P k, CollaredProjectionIsotopy.ofPlanar_trace] using h
     have hL : (range (point L p)).Nonempty :=
       ⟨_, mem_range_self (g.cutParameter hdisj false)⟩
     have he := eq_bump_of_verticalTrace_sameGerm_planar L p hL A (projectionProfile L p)
@@ -125,5 +239,26 @@ theorem translatedMovieTrace_no_sameGerm_planarIsotopy (A : CollaredPlanarIsotop
     have hone : BandTranslation.bump (1 / 2) = 1 :=
       BandTranslation.bump.one_of_mem_closedBall (by norm_num [BandTranslation.bump])
     zero_ne_one (hzero.symm.trans (he.trans hone))
+
+open CategoryTheory Gl2.Tangle
+
+/-- The two readings of the depth obstruction by finite recuts give the same
+signed chain map. The moving normal framing computes the decorated diagram
+used by each word at every chosen cut (F l.596–605, 692–700, 1272–1283). -/
+theorem verticalTranslation_recut [CommRing k] [Algebra k R] [Invertible (2 : R)]
+    (left right : FramedMovie.ProductCuts 0 1) (markLeft markRight : ℝ → Bool × Bool)
+    (s t : Bool × Bool) :
+    let A := CollaredProjectionIsotopy.verticalTranslation
+    let T := g.planarIsotopyTemplates hdisj P k
+    let D := g.framed hdisj P k s.1 s.2
+    let E := g.framed hdisj P k t.1 t.2
+    let move := g.planarIsotopyLocalMove hdisj P k A A left right markLeft markRight s t
+      (FramedMovie.identity (T := T) D) (FramedMovie.identity (T := T) E)
+    let evaluate := @LocalTemplates.SignedEvaluator.eventMap _ _ _ _ _ _ _ _ _
+      (g.planarIsotopyEvaluator hdisj P k)
+    (∀ a m, g.movingFramed hdisj P k A a m = g.framed hdisj P k m.1 m.2) ∧
+      Cx.Homotopic (move.left.map evaluate) (move.right.map evaluate) :=
+  ⟨g.movingFramed_eq hdisj P k _,
+    g.planarIsotopyLocalMove_homotopic hdisj P k _ _ left right markLeft markRight s t _ _⟩
 
 end ExoticS4.Movie.SmoothSphericalCrossings.RegularPort

@@ -4,10 +4,10 @@ module
 public import ExoticS4.Lib.Movie.MovingRegularPortRecut
 
 /-!
-A smooth planar isotopy lifts to pole coordinates without changing depth.
-The inverse lift pulls back the full normal equation. We compare two finite
-cuttings of this band with the vertex disks and exterior transported by
-the same isotopy.
+A planar isotopy can be covered by a spatial isotopy that varies depth.
+The full ordered normal equation is pulled back along the inverse spatial
+isotopy and transported in the ordered normal coordinates. The decorated
+words retain the same labelled vertex pieces and exterior.
 -/
 
 public noncomputable section
@@ -303,6 +303,68 @@ theorem planarDilation_midpoint_dist (z w : E3) :
 
 end CollaredPlanarIsotopy
 
+/-- A collared spatial isotopy covering a collared planar isotopy. The depth
+coordinate can move within each projection fibre. The ordered normal
+coordinates can also undergo a time-dependent invertible linear change
+(F l.596–605, 692–700, 1272–1279). -/
+structure CollaredProjectionIsotopy where
+  /-- The planar isotopy of the labelled projection. -/
+  planar : CollaredPlanarIsotopy
+  /-- The spatial coordinate change at each level. -/
+  spatial : ℝ → E3 ≃ₘ^∞⟮𝓘(ℝ, E3), 𝓘(ℝ, E3)⟯ E3
+  /-- Smoothness jointly in time and space. -/
+  spatial_smooth : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E3)) 𝓘(ℝ, E3) ∞
+    (fun z : ℝ × E3 => spatial z.1 z.2)
+  /-- The spatial map covers the specified planar map. -/
+  plane_spatial : ∀ t z, plane (spatial t z) = planar.atHeight t (plane z)
+  /-- The spatial map fixes both end collars. -/
+  spatial_fixed : ∀ t : ℝ, t ≤ 1 / 4 ∨ 3 / 4 ≤ t → ∀ z, spatial t z = z
+  /-- The change of ordered normal coordinates at each level. -/
+  normal : ℝ → E2 ≃L[ℝ] E2
+  /-- The normal coordinate change is smooth jointly in time and normal coordinates. -/
+  normal_smooth : ContDiff ℝ ∞ (fun z : ℝ × E2 => normal z.1 z.2)
+  /-- The normal coordinate change fixes both end collars. -/
+  normal_fixed : ∀ t : ℝ, t ≤ 1 / 4 ∨ 3 / 4 ≤ t → ∀ n, normal t n = n
+
+namespace CollaredProjectionIsotopy
+
+/-- The depth-preserving lift with the original ordered normal coordinates
+is a special case (F l.596–605). -/
+def ofPlanar (A : CollaredPlanarIsotopy) : CollaredProjectionIsotopy where
+  planar := A
+  spatial := A.spatial
+  spatial_smooth := A.spatial_smooth
+  plane_spatial := A.plane_spatial
+  spatial_fixed _ := A.spatial_fixed
+  normal _ := ContinuousLinearEquiv.refl ℝ E2
+  normal_smooth := contDiff_snd
+  normal_fixed _ _ _ := rfl
+
+/-- The entire defining equation is pulled back to the moving point and
+changed in the ordered normal coordinates (F l.596–605, 692–700). -/
+@[expose] def trace (A : CollaredProjectionIsotopy) (S : SurfaceData E3) :
+    SurfaceData (SlabSpace E3) :=
+  ⟨{z | (A.spatial z.1).symm z.2 ∈ S.carrier},
+    fun z => A.normal z.1 (S.f ((A.spatial z.1).symm z.2))⟩
+
+/-- Restricting to an end collar recovers the entire original defining
+equation, as well as the spatial carrier (F l.587–601, 692–700). -/
+theorem sectionAt_eq_of_collar (A : CollaredProjectionIsotopy) (S : SurfaceData E3) {t : ℝ}
+    (h : t ≤ 1 / 4 ∨ 3 / 4 ≤ t) : sectionAt (A.trace S) t = S := by
+  have hi (z : E3) : (A.spatial t).symm z = z :=
+    (A.spatial t).symm_apply_eq.mpr (A.spatial_fixed t h z).symm
+  cases S
+  simp only [sectionAt, trace, hi, A.normal_fixed t h, preimage_ofPred_eq, ofPred_mem_eq]
+
+/-- The special lift retains the original geometric trace
+(F l.596–605, 692–700). -/
+theorem ofPlanar_trace (A : CollaredPlanarIsotopy) (S : SurfaceData E3) :
+    (ofPlanar A).trace S = A.trace S := by
+  unfold trace ofPlanar CollaredPlanarIsotopy.trace
+  rfl
+
+end CollaredProjectionIsotopy
+
 end ExoticS4.Movie.SmoothSphericalCrossings
 
 namespace ExoticS4.Movie.SmoothSphericalCrossings.RegularPort
@@ -323,7 +385,7 @@ local notation "B" => MorseModel.closedBoundary
 local notation "D" s => g.framed hdisj P k (Prod.fst s) (Prod.snd s)
 /-- The spatial carrier and its full ordered normal equation in the pole
 coordinates (F l.596–598, 1276–1279). -/
-def projectionProfile (L : FramedLink) (p : LinkPole L) : SurfaceData E3 :=
+@[expose] def projectionProfile (L : FramedLink) (p : LinkPole L) : SurfaceData E3 :=
   ⟨range (point L p), normalEquation L p⟩
 
 local notation "profile" => projectionProfile L p
@@ -334,11 +396,11 @@ by the chosen subdivisions on the two sides of the regular port (F l.596–605).
 inductive PlanarIsotopyClip :
     {C : Type} → (boundary : DiagramBoundary C) → AdditionalKind Empty →
     FramedDiagram P k boundary → FramedDiagram P k boundary → Type
-  | band (A : CollaredPlanarIsotopy) (l r : ℝ) (ordered : l ≤ r) (s t : Bool × Bool) :
+  | band (A : CollaredProjectionIsotopy) (l r : ℝ) (ordered : l ≤ r) (s t : Bool × Bool) :
       PlanarIsotopyClip B .planarIsotopy (D s) (D t)
 
-/-- Interpret the clip as the depth-preserving lift of its actual planar
-isotopy, restricted to the specified closed interval (F l.587–601, 692–700). -/
+/-- Interpret the clip as its spatial isotopy with the full ordered normal
+equation, restricted to the specified closed interval (F l.587–601, 692–700). -/
 def PlanarIsotopyClip.trace {C : Type} {B' : DiagramBoundary C} {kind : AdditionalKind Empty}
     {X Y : FramedDiagram P k B'} :
     PlanarIsotopyClip hdisj g P k B' kind X Y → SurfaceData (SlabSpace E3)
@@ -370,7 +432,7 @@ local notation "T" => g.planarIsotopyTemplates hdisj P k
 
 /-- Read any finite subdivision of the actual band, marking each shared
 still once for both adjacent clips (F l.596–605, 692–700). -/
-def planarIsotopyMovie (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × Bool) :
+def planarIsotopyMovie (A : CollaredProjectionIsotopy) (mark : ℝ → Bool × Bool) :
     {l r : ℝ} → FramedMovie.ProductCuts l r → (s t : Bool × Bool) → FramedMovie T (D s) (D t)
   | l, r, .single h, s, t => .additional .planarIsotopy
       ⟨g.transport hdisj P k s.1 s.2 t.1 t.2, .band A l r h s t⟩
@@ -379,7 +441,7 @@ def planarIsotopyMovie (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × Bool)
 
 /-- Paste the ambient traces of the same clips at their common height
 levels (F l.596–605, 692–700). -/
-def planarIsotopyMovieTrace (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × Bool) :
+def planarIsotopyMovieTrace (A : CollaredProjectionIsotopy) (mark : ℝ → Bool × Bool) :
     {l r : ℝ} → FramedMovie.ProductCuts l r → (s t : Bool × Bool) → SurfaceData (SlabSpace E3)
   | l, r, .single h, s, t => (PlanarIsotopyClip.band A l r h s t :
       PlanarIsotopyClip hdisj g P k B .planarIsotopy (D s) (D t)).trace
@@ -390,7 +452,7 @@ def planarIsotopyMovieTrace (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × 
 omit [CommRing k] [Algebra k R] [Invertible (2 : R)] in
 /-- All finite cuttings paste to the same carrier and full defining equation
 on the closed interval, including near every new seam (F l.596–605, 692–700). -/
-theorem planarIsotopyMovieTrace_eq (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × Bool)
+theorem planarIsotopyMovieTrace_eq (A : CollaredProjectionIsotopy) (mark : ℝ → Bool × Bool)
     {l r : ℝ} (cuts : FramedMovie.ProductCuts l r) (s t : Bool × Bool) :
     g.planarIsotopyMovieTrace hdisj P k A mark cuts s t = traceOn (A.trace profile) (Icc l r) := by
   induction cuts generalizing s t with
@@ -408,16 +470,17 @@ theorem planarIsotopyMovie_realized (A : CollaredPlanarIsotopy) :
       ∀ (mark : ℝ → Bool × Bool) {l r : ℝ} (cuts : FramedMovie.ProductCuts l r)
         (s t : Bool × Bool), Nonempty (RelativeSlabRealization
           (productTrace (sectionAt (motion.movingTrace profile) l) (Icc l r))
-          (g.planarIsotopyMovieTrace hdisj P k A mark cuts s t) (univ ×ˢ ∅)) := by
+          (g.planarIsotopyMovieTrace hdisj P k (.ofPlanar A) mark cuts s t) (univ ×ˢ ∅)) := by
   obtain ⟨motion, hm⟩ := A.exists_spatialTransport profile (BandTranslation.compact_range_point L p)
   refine ⟨motion, fun mark l r cuts s t => ?_⟩
   obtain ⟨realization⟩ := motion.exists_realization_recut profile l r
-  rw [g.planarIsotopyMovieTrace_eq hdisj P k A mark cuts s t]
+  rw [g.planarIsotopyMovieTrace_eq hdisj P k (.ofPlanar A) mark cuts s t]
+  rw [CollaredProjectionIsotopy.ofPlanar_trace]
   exact ⟨{ realization with germ := (traceOn_sameGerm hm (Icc l r)).trans realization.germ }⟩
 
 /-- The elementary cylinders cancel on the signed chain complexes at every
 shared still (F l.599–605, 1272–1283). -/
-theorem planarIsotopyMovie_rawMap (A : CollaredPlanarIsotopy) (mark : ℝ → Bool × Bool)
+theorem planarIsotopyMovie_rawMap (A : CollaredProjectionIsotopy) (mark : ℝ → Bool × Bool)
     {l r : ℝ} (cuts : FramedMovie.ProductCuts l r) (s t : Bool × Bool) :
     (g.planarIsotopyMovie hdisj P k A mark cuts s t).rawMap eval =
       (g.translatedSubdivision hdisj P k s).iso.inv ≫
@@ -431,7 +494,7 @@ theorem planarIsotopyMovie_rawMap (A : CollaredPlanarIsotopy) (mark : ℝ → Bo
 /-- The two actual decorated words have common endpoint diagrams and
 attaching words. Their factorizations are valid for every evaluator
 (F l.596–605). -/
-def planarIsotopyLocalMove (A A' : CollaredPlanarIsotopy) {l r : ℝ}
+def planarIsotopyLocalMove (A A' : CollaredProjectionIsotopy) {l r : ℝ}
     (left right : FramedMovie.ProductCuts l r) (markLeft markRight : ℝ → Bool × Bool)
     (s t : Bool × Bool) {X Z : FramedDiagram P k B} (before : FramedMovie T X (D s))
     (after : FramedMovie T (D t) Z) :
@@ -452,7 +515,7 @@ def planarIsotopyLocalMove (A A' : CollaredPlanarIsotopy) {l r : ℝ}
 /-- The signed local words are chain homotopic on the common endpoint
 complexes. This is the local comparison used by the spherical evaluator
 (F l.599–605, 1272–1283). -/
-theorem planarIsotopyLocalMove_homotopic (A A' : CollaredPlanarIsotopy) {l r : ℝ}
+theorem planarIsotopyLocalMove_homotopic (A A' : CollaredProjectionIsotopy) {l r : ℝ}
     (left right : FramedMovie.ProductCuts l r) (markLeft markRight : ℝ → Bool × Bool)
     (s t : Bool × Bool) {X Z : FramedDiagram P k B} (before : FramedMovie T X (D s))
     (after : FramedMovie T (D t) Z) :
@@ -464,17 +527,19 @@ theorem planarIsotopyLocalMove_homotopic (A A' : CollaredPlanarIsotopy) {l r : �
 
 /-- At any cut height the subdivision marks are transported as actual
 points on the same labelled spatial strands (F l.596–605, 1272–1279). -/
-def planarMarkedPoints (A : CollaredPlanarIsotopy) (a : ℝ) (s : Bool × Bool) : Set E3 :=
+def planarMarkedPoints (A : CollaredProjectionIsotopy) (a : ℝ)
+    (s : Bool × Bool) : Set E3 :=
   (fun x => A.spatial a (point L p x)) '' (g.markedBand hdisj a a s.1 s.2).2
 
 /-- Each marked subdivision point belongs to the actual moving section
 (F l.596–605, 1272–1279). -/
-theorem planarMarkedPoints_subset (A : CollaredPlanarIsotopy) (a : ℝ) (s : Bool × Bool) :
+theorem planarMarkedPoints_subset (A : CollaredProjectionIsotopy) (a : ℝ) (s : Bool × Bool) :
     g.planarMarkedPoints hdisj A a s ⊆ (sectionAt (A.trace profile) a).carrier := by
   rintro _ ⟨x, _, rfl⟩
   exact ⟨x, ((A.spatial a).symm_apply_apply (point L p x)).symm⟩
 
-private theorem planarMarkedPoints_union (A : CollaredPlanarIsotopy) (a : ℝ) (s t : Bool × Bool) :
+private theorem planarMarkedPoints_union (A : CollaredProjectionIsotopy) (a : ℝ)
+    (s t : Bool × Bool) :
     g.planarMarkedPoints hdisj A a (s.1 || t.1, s.2 || t.2) =
       g.planarMarkedPoints hdisj A a s ∪ g.planarMarkedPoints hdisj A a t := by
   obtain ⟨si, so⟩ := s
@@ -487,7 +552,7 @@ labelled subdivision points admit a decorated common refinement. At each
 shared level keep the union of the marked subdivisions. Both comparisons
 retain the full germ and supply the local word factorizations for task 21
 (F l.596–605, 692–700, 1272–1283). -/
-theorem planarIsotopyCommonRefinement (A A' : CollaredPlanarIsotopy) {l r : ℝ}
+theorem planarIsotopyCommonRefinement (A A' : CollaredProjectionIsotopy) {l r : ℝ}
     (hgerm : (traceOn (A'.trace profile) (Icc l r)).SameGerm
       (traceOn (A.trace profile) (Icc l r)))
     (hmark : ∀ a side, A'.spatial a (point L p (g.cutParameter hdisj side)) =
