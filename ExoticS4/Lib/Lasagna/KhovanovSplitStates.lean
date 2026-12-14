@@ -57,20 +57,6 @@ namespace FoamCat.Reduced
 variable {R k C : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible (2 : R)]
   {P : Pigments R}
 
-/-- A degree-zero chain map has bidegree `(0, 0)` in the reduced Hom cohomology. -/
-theorem chainClass_mem_Hdeg {K L : Cx (FoamCat P k C)} (f : K ⟶ L) :
-    chainClass f ∈ (homComplex K L).Hdeg 0 0 :=
-  (homComplex K L).cls_mem_Hdeg _
-    ((reduceHom K L).map_mem_deg (FoamCat.matrixIncl_homog K L 0 f.f f.deg))
-
-/-- Postcomposition by a degree-zero chain map preserves every bidegree `(h, q)`. -/
-theorem mapFrom_mem_Hdeg (vacuum : Cx (FoamCat P k C)) {K L : Cx (FoamCat P k C)}
-    (f : K ⟶ L) {h q : ℤ} {x : (homComplex vacuum K).H}
-    (hx : x ∈ (homComplex vacuum K).Hdeg h q) :
-    mapFrom vacuum f x ∈ (homComplex vacuum L).Hdeg h q := by
-  simpa only [mapFrom, zero_add] using
-    (homComp vacuum K L).mapH₂_mem_Hdeg (chainClass_mem_Hdeg f) hx
-
 /-- Postcomposition by a degree-zero chain map preserves each homological summand. -/
 theorem mapFrom_mem_homologicalPiece (vacuum : Cx (FoamCat P k C)) {K L : Cx (FoamCat P k C)}
     (f : K ⟶ L) {h : ℤ} {x : (homComplex vacuum K).H}
