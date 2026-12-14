@@ -44,9 +44,10 @@ theorem radialRescaledSelfBandFormula (hband : RadialRescaledSelfBandFormula p h
   rw [hz, M.symm_apply_apply] at hg
   exact (W.homeomorph.symm_apply_eq.mp hg).symm.trans (hband i w v)
 
-/-- Given the exact radial rescaled self-band formula for the reference, the
-self-height correction preserves the comparison germ at every target of the four
-closed rectangles. The supports avoid both closed puncture walls
+/-- Given the exact radial rescaled self-band formula for the reference and containment
+`htarget` of the four closed rectangle images in the corresponding regular outer rim supports,
+the self-height correction preserves the comparison germ at every target of the four closed
+rectangles, since the supports avoid both closed puncture walls
 (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem selfBandCorrection_germ_on_rectangle
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) (hband : RadialRescaledSelfBandFormula p hp n R hR M)
@@ -63,10 +64,11 @@ theorem selfBandCorrection_germ_on_rectangle
     (subset_closure (regularOuterRimSupport_subset_patch p hp (e, b) W.margin_pos
       (W.coreDepth_pos.trans W.coreDepth_lt_width) (htarget e b q))) ha
 
-/-- Given the exact radial rescaled self-band formula for the reference, the self-height
-correction of the actual four-rim comparison retains the literal cuffs, the individual
-correction germs on the closed rectangles, and the reference forward and inverse germs
-at the edges. It agrees with the corrected reference off the support union, and their
+/-- Given the exact radial rescaled self-band formula for the reference and containment
+`htarget` of the four closed rectangle images in the corresponding regular outer rim supports,
+the self-height correction of the actual four-rim comparison retains the literal cuffs, the
+individual correction germs on the closed rectangles, and the reference forward and inverse
+germs at the edges. It agrees with the corrected reference off the support union, and their
 germs agree there and on both closed puncture walls
 (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem selfBandCorrection_germs

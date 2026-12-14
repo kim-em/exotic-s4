@@ -1,8 +1,9 @@
 # Self-band smoothing relative to four rounded rim rectangles
 
 Paper X, §2.2, lines 652–656, describes the three marking annuli and the
-two attaching pairs of pants. Section 2.4, lines 864–883, describes the
-strand-tube product and its attachment along the outer cuff.
+two attaching pairs of pants. Section 2.4, lines 861–883, describes the
+strand-tube product, its attachment along the outer cuff, and the marked
+boundary circles.
 
 For a supplied four-rim comparison over the rescaled reference, the four
 supports avoid both closed puncture walls. Precomposing with the intrinsic

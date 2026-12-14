@@ -33,11 +33,13 @@ local instance selfBandLocalBoundaryManifold (p : ℕ) (hp : Odd p) :
 private abbrev Comparison (p : ℕ) (hp : Odd p) :=
   MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- On each closed rim rectangle the comparison after self-height correction has a smooth
-local inverse at nonzero signed depth and over the closed zero-depth angular core.
-Its failure locus is the image of the zero-depth points outside that core where the
-individual correction fails to be a local diffeomorphism
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given an actual four-rim comparison `W` over a reference `M` satisfying the radial rescaled
+self-band formula, self-band height parameters `δ`, and containment `htarget` of the four
+closed rectangle images in the corresponding regular outer rim supports, on each closed rim
+rectangle the comparison after self-height correction has a smooth local inverse at nonzero
+signed depth and over the closed zero-depth angular core. Its failure locus is the image of
+the zero-depth points outside that core where the individual correction fails to be a local
+diffeomorphism (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_rectangle_local
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
     {P : ∀ b, RegularRimAngularIntervals b ε}

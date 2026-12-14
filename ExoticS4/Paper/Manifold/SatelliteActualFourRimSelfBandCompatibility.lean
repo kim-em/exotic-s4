@@ -30,13 +30,15 @@ local instance selfBandCompatibilityBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- The self-height correction gives the prescribed smooth height on the two self bands
-and preserves the three cuff maps. On each closed rim rectangle the comparison has
-the germ of the individual correction and, on its edges, the germ of the original
-comparison. It has a smooth local inverse at nonzero signed depth and on the
-closed zero-depth angular core. Its failure locus on that rectangle equals the
-failure locus of the individual correction. Off the four supports its germs agree with
-those of the self-height-corrected reference comparison
+/-- Given an actual four-rim comparison `W` over a reference `M` satisfying the radial rescaled
+self-band formula, self-band height parameters `δ`, and containment `htarget` of the four
+closed rectangle images in the corresponding regular outer rim supports, the self-height
+correction gives the prescribed smooth height on the two self bands and preserves the three
+cuff maps. On each closed rim rectangle the comparison has the germ of the individual
+correction and, on its edges, the germ of the original comparison. It has a smooth local
+inverse at nonzero signed depth and on the closed zero-depth angular core. Its failure locus
+on that rectangle equals the failure locus of the individual correction. Off the four supports
+its germs agree with those of the self-height-corrected reference comparison
 (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.selfBandCorrection_preserves_closed_smoothness
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I}
