@@ -2,12 +2,12 @@
 
 Paper X, §2.4, lines 860–878, identifies the attaching slope in the knot
 exterior with the meridian and uses the preferred longitude for the
-external circle. Section 3.1, lines 952–960, specifies the two
+external circle. Section 3.1, lines 953–961, specifies the two
 crossing-circle slopes for the satellite gluing and identifies the
 surviving component's peripheral classes with those of D(0). Section 3.2,
-lines 1027–1039, fixes the top-cap presentation conventions.
+lines 1028–1039, fixes the top-cap presentation conventions.
 
-`SatelliteCompactMeridianCalibration` identifies the attaching-annulus
+`SatelliteCompactBoundaryMeridian` identifies the attaching-annulus
 loop with the image of a positive compact boundary meridian of D(0).
 In the spherical link complement, the punctured tube homotopy identifies
 this meridian with the positive tube meridian at a prescribed longitude
@@ -18,9 +18,9 @@ order uses the reversed loop.
 
 `SatelliteCapSlopeMarking` transports a cap-based presentation to the
 link region of the satellite torus cover. It evaluates both positive
-overlap generators using the same connector, as the compact meridian
+overlap generators using the same basepoint path, as the compact meridian
 and framing-corrected longitude of the crossing circle. Given their
-inverse presentation words at that connector, it constructs the positive
+inverse presentation words along that path, it constructs the positive
 peripheral marking using the companion slope comparison.
 
 `SatelliteBarMeridianBasing` proves that changing the access path acts by

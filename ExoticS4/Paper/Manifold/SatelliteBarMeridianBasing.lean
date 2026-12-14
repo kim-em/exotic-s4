@@ -21,8 +21,9 @@ variable {p : ℕ} {hp : Odd p} {t : I}
   (γ₀ : Path (MarkedSatellite.exteriorTorusCover p hp).base
     (MarkedSatellite.meridionalAnnulus p hp (1, t)))
 
-/-- Prepending a loop to the attaching-annulus access path conjugates the original image by
-the image of that loop at the torus cover basepoint (X, lines 857–898 and 956–961). -/
+/-- Given a peripheral marking `M` and an attaching-annulus access path `γ₀`, prepending a
+loop `τ` conjugates the original image by the image of `τ` at the torus cover basepoint
+(X, lines 857–898 and 953–961). -/
 theorem exteriorPathEquiv_prepend
     (τ : Path (MarkedSatellite.exteriorTorusCover p hp).base
       (MarkedSatellite.exteriorTorusCover p hp).base)
@@ -35,9 +36,10 @@ theorem exteriorPathEquiv_prepend
     e (pathClass τ) * e (PathGroup.conjPath γ₀ g) * (e (pathClass τ))⁻¹
   rw [PathGroup.conjPath_trans, PathGroup.conjPath_loop_apply, map_mul, map_mul, map_inv]
 
-/-- Given a conjugator from the initial meridian image to the satellite meridian, realize it
-by prepending a loop to the access path (X, lines 860–866 and 955–960). -/
-theorem exists_meridianCalibration_prepend (a : SatelliteKnotGroup p)
+/-- Given a peripheral marking `M`, an initial attaching-annulus access path `γ₀`, and a
+conjugator from the initial meridian image to the satellite meridian, realize it by
+prepending a loop to the access path (X, lines 860–866 and 953–961). -/
+theorem exists_meridianBasing_prepend (a : SatelliteKnotGroup p)
     (ha : a * exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) * a⁻¹ =
       satelliteMeridian p) :
     ∃ τ : Path (MarkedSatellite.exteriorTorusCover p hp).base
@@ -52,10 +54,11 @@ theorem exists_meridianCalibration_prepend (a : SatelliteKnotGroup p)
   rw [exteriorPathEquiv_prepend, he]
   exact ha
 
-/-- The meridian hypothesis of `satelliteBarPresentationEquiv` is attainable by a choice of
+/-- Given a peripheral marking `M` and an initial attaching-annulus access path `γ₀`, the
+meridian hypothesis of `satelliteBarPresentationEquiv` is attainable by a choice of
 attaching-annulus access path exactly when the initial image is conjugate to the presentation
-meridian (X, lines 857–898 and 956–961). -/
-theorem exists_meridianCalibration_iff :
+meridian (X, lines 857–898 and 953–961). -/
+theorem exists_meridianBasing_iff :
     (∃ γ : Path (MarkedSatellite.exteriorTorusCover p hp).base
         (MarkedSatellite.meridionalAnnulus p hp (1, t)),
       exteriorPathEquiv p hp t M γ (MarkedSatellite.compactBarMeridian p hp t) =
@@ -76,7 +79,7 @@ theorem exists_meridianCalibration_iff :
       MulEquiv.symm_apply_apply]
     exact hγ
   · rintro ⟨a, ha⟩
-    obtain ⟨τ, _, hτ⟩ := exists_meridianCalibration_prepend M γ₀ a ha
+    obtain ⟨τ, _, hτ⟩ := exists_meridianBasing_prepend M γ₀ a ha
     exact ⟨τ.trans γ₀, hτ⟩
 
 /-- After peripheral inversion the first top-cap meridian represents the satellite meridian
@@ -109,10 +112,11 @@ theorem satelliteLinkHom_peripheralInversion_lD (p : ℕ) :
     LinkGroup.peripheralInversion_mJ, inv_inv]
   group
 
-/-- Given the inverted first top-cap meridian as the initial image, prepend a loop representing
-the inverse of the image of `c * mJ` to obtain the satellite meridian
-(X, lines 860–866, 955–960, and 1027–1039). -/
-theorem exists_meridianCalibration_of_peripheralInversion_u
+/-- Given a peripheral marking `M`, an initial attaching-annulus access path `γ₀`, and the
+inverted first top-cap meridian as the initial image, prepend a loop representing the inverse
+of the image of `c * mJ` to obtain the satellite meridian
+(X, lines 860–866, 953–961, and 1034–1039). -/
+theorem exists_meridianBasing_of_peripheralInversion_u
     (hword : exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) =
       satelliteLinkHom p (LinkGroup.c * LinkGroup.v * LinkGroup.c⁻¹)) :
     ∃ τ : Path (MarkedSatellite.exteriorTorusCover p hp).base
@@ -121,13 +125,14 @@ theorem exists_meridianCalibration_of_peripheralInversion_u
         (satelliteLinkHom p (LinkGroup.c * LinkGroup.mJ))⁻¹ ∧
       exteriorPathEquiv p hp t M (τ.trans γ₀) (MarkedSatellite.compactBarMeridian p hp t) =
         satelliteMeridian p := by
-  apply exists_meridianCalibration_prepend M γ₀
+  apply exists_meridianBasing_prepend M γ₀
   rw [hword, ← LinkGroup.peripheralInversion_u, satelliteLinkHom_peripheralInversion_u]
   group
 
-/-- Given the inverted meridian and longitude images at one access path, prepend one loop
-to obtain both satellite peripheral words (X, lines 860–878, 952–960, and 1027–1039). -/
-theorem exists_peripheralCalibration_of_peripheralInversion
+/-- Given a peripheral marking `M`, an initial attaching-annulus access path `γ₀`, and the
+inverted meridian and longitude images at `γ₀`, prepend one loop to obtain both satellite
+peripheral words (X, lines 860–878, 953–961, and 1034–1039). -/
+theorem exists_peripheralBasing_of_peripheralInversion
     (longitudeClass : PathGroup (MarkedSatellite.Exterior p hp)
       (MarkedSatellite.meridionalAnnulus p hp (1, t)))
     (hmword : exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) =
@@ -144,7 +149,7 @@ theorem exists_peripheralCalibration_of_peripheralInversion
   have hm : exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) =
       satelliteLinkHom p (LinkGroup.c * LinkGroup.v * LinkGroup.c⁻¹) := by
     simpa only [LinkGroup.mD, LinkGroup.peripheralInversion_u] using hmword
-  obtain ⟨τ, hτ, hmer⟩ := exists_meridianCalibration_of_peripheralInversion_u M γ₀ hm
+  obtain ⟨τ, hτ, hmer⟩ := exists_meridianBasing_of_peripheralInversion_u M γ₀ hm
   refine ⟨τ, hτ, hmer, ?_⟩
   rw [exteriorPathEquiv_prepend, hτ, hlword, satelliteLinkHom_peripheralInversion_lD]
   group

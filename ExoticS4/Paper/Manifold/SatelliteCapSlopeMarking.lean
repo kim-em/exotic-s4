@@ -44,15 +44,17 @@ private abbrev S := exteriorTorusCover p hp
 variable (e : PathGroup FourPlat.LinkComplement FourPlat.capTwistBase ≃* LinkGroup)
   (q : Path FourPlat.capTwistBase (FourPlat.exteriorInComplement (FourPlat.boundaryMap 1 (1, 1))))
 
-/-- Given a cap-based presentation and a path to the compact boundary basepoint, transport
-the presentation to the link region of the torus cover (X, lines 952–960 and 1027–1039). -/
+/-- Given a cap-based presentation `e` and a path `q` to the compact boundary basepoint,
+transport the presentation to the link region of the torus cover
+(X, lines 953–961 and 1028–1039). -/
 def capLinkCoverEquiv :
     FundamentalGroup (S p hp).linkRegion (S p hp).linkBase ≃* LinkGroup :=
   (linkCoverEquiv p hp).symm.trans <| (transportFundamentalGroup linkBoundaryBase_eq).trans <|
     (FourPlat.capExteriorRead q).trans e
 
-/-- A compact boundary-based loop is evaluated at the cap after its exact
-basepoint cast into the covered link region (X, lines 953–961 and 1034–1039). -/
+/-- Given a cap-based presentation `e` and a path `q` to the compact boundary basepoint, a
+compact boundary-based loop is evaluated at the cap after its exact basepoint cast into the
+covered link region (X, lines 953–961 and 1034–1039). -/
 theorem capLinkCoverEquiv_fromPath
     (a : Path (FourPlat.boundaryMap 1 (1, 1)) (FourPlat.boundaryMap 1 (1, 1))) :
     capLinkCoverEquiv p hp e q (linkCoverEquiv p hp
@@ -79,8 +81,8 @@ theorem capLinkBoundaryMeridian_eq :
   apply congrArg (FourPlat.boundaryMap 1)
   simp [FourPlat.crossingCoordinates, torusCurve_apply]
 
-/-- The first positive overlap generator has the compact meridian word transported by the
-chosen connector (X, lines 953–961). -/
+/-- Given a cap-based presentation `e` and a basepoint path `q`, the first positive overlap
+generator has the compact meridian word transported along `q` (X, lines 953–961). -/
 theorem capLinkCoverEquiv_meridian :
     capLinkCoverEquiv p hp e q ((S p hp).intoLink ((S p hp).basis.symm (ofAdd 1, 1))) =
       e (FourPlat.capExteriorRead q (FundamentalGroup.fromPath (.mk capLinkBoundaryMeridian))) := by
@@ -93,8 +95,9 @@ theorem capLinkCoverEquiv_meridian :
   rw [MulEquiv.symm_apply_apply, transportFundamentalGroup_fromPath]
   rfl
 
-/-- The second positive overlap generator has the framing-corrected compact longitude word
-transported by the same connector (X, lines 953–961 and 1034–1039). -/
+/-- Given a cap-based presentation `e` and a basepoint path `q`, the second positive overlap
+generator has the framing-corrected compact longitude word transported along `q`
+(X, lines 953–961 and 1034–1039). -/
 theorem capLinkCoverEquiv_longitude :
     capLinkCoverEquiv p hp e q ((S p hp).intoLink ((S p hp).basis.symm (1, ofAdd 1))) =
       e (FourPlat.capExteriorRead q (FundamentalGroup.fromPath (.mk
@@ -108,8 +111,9 @@ theorem capLinkCoverEquiv_longitude :
   rw [MulEquiv.symm_apply_apply, linkBoundarySlope_longitude,
     transportFundamentalGroup_fromPath_cast]
 
-/-- Given the two inverse crossing-circle slope words at one connector, construct the positive
-peripheral marking using the companion slope comparison (X, lines 955–960). -/
+/-- Given a cap-based presentation `e`, a basepoint path `q`, and the two inverse
+crossing-circle slope words along `q`, construct the positive peripheral marking using the
+companion slope comparison (X, lines 953–961). -/
 def peripheralMarkingOfInverseCapSlopes
     (hm : e (FourPlat.capExteriorRead q (FundamentalGroup.fromPath (.mk capLinkBoundaryMeridian))) =
       LinkGroup.mJ⁻¹)

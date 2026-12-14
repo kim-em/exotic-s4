@@ -85,7 +85,7 @@ def knotTubeMeridian (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1) (z : Circle) :
   Circle.expLoop.map (knotTubeMeridianCircle r hr hr' z).continuous
 
 /-- Given a neighborhood of a point on the surviving component, the positive tube meridian
-at that longitude lies in the neighborhood for a suitable positive radius (X, lines 952–960). -/
+at that longitude lies in the neighborhood for a suitable positive radius (X, lines 953–961). -/
 theorem knotTubeMeridianCircle_range_subset (z : Circle)
     {U : Set AmbientSphere} (hU : U ∈ 𝓝 (link 0 z)) :
     ∃ r : ℝ, ∃ hr : 0 < r, ∃ hr' : r ≤ 1,
@@ -155,14 +155,15 @@ private def tubeMeridianHomotopy {z w : Circle} (q : Path z w)
     exact Prod.ext (Subtype.ext (by norm_num)) rfl
 
 /-- Given a longitude path and a positive tube radius, use the punctured tube homotopy to
-base the tube meridian at the compact meridian basepoint (X, lines 952–960). -/
+base the tube meridian at the compact meridian basepoint (X, lines 953–961). -/
 def knotBoundaryToTubeMeridian {z w : Circle} (q : Path z w) (r : ℝ)
     (hr : 0 < r) (hr' : r ≤ 1) :
     Path (exteriorInComplement (knotMeridianBase z)) (knotTubeMeridianCircle r hr hr' w 1) :=
   (tubeMeridianHomotopy q r hr hr').evalAt 1
 
-/-- The compact boundary meridian and the shrunken tube meridian give the same
-positive class after change of basepoint by the tube homotopy (X l.953–961). -/
+/-- Given a longitude path `q` and a positive tube radius `r ≤ 1`, the compact boundary
+meridian and the radius-`r` tube meridian give the same positive class after change of
+basepoint by the tube homotopy (X, lines 953–961). -/
 theorem knotBoundaryToTubeMeridian_pathClass {z w : Circle} (q : Path z w) (r : ℝ)
     (hr : 0 < r) (hr' : r ≤ 1) :
     PathGroup.conjPath (knotBoundaryToTubeMeridian q r hr hr')
@@ -198,8 +199,8 @@ theorem satelliteAnnulusMeridian_eq_fromLink (t : I) :
   funext u
   rfl
 
-/-- In path order, the compact bar meridian is induced by the native positive
-boundary circle on the surviving component (X l.857–898, l.953–961). -/
+/-- In path order, the compact bar meridian is induced by the positive compact boundary
+circle on the surviving component (X, lines 857–898 and 953–961). -/
 theorem compactBarMeridian_eq_fromLink (t : I) :
     compactBarMeridian p hp t =
       PathGroup.map (fromLink p hp).hom (FourPlat.knotMeridianBase (longitudeArc t))
