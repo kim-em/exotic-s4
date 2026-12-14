@@ -138,6 +138,18 @@ at the actual height, including near every recut (F l.596–605, 692–700). -/
 def trace (S : SurfaceData E3) : SurfaceData (SlabSpace E3) :=
   ⟨{z | (A.spatial z.1).symm z.2 ∈ S.carrier}, fun z => S.f ((A.spatial z.1).symm z.2)⟩
 
+/-- Every spatial section of the lifted planar isotopy has the original set of
+depths (F l.587–601, 1272–1275). -/
+theorem depthImage_section (S : SurfaceData E3) (t : ℝ) :
+    height '' (sectionAt (A.trace S) t).carrier = height '' S.carrier :=
+  have hc : (sectionAt (A.trace S) t).carrier = A.spatial t '' S.carrier :=
+    ((A.spatial t).toEquiv.image_eq_preimage_symm S.carrier).symm
+  calc
+    height '' (sectionAt (A.trace S) t).carrier = height '' (A.spatial t '' S.carrier) :=
+      congrArg (height '' ·) hc
+    _ = height '' S.carrier := by
+      simp only [image_image, A.height_spatial]
+
 /-- Both end collars retain the entire original spatial defining equation
 (F l.587–601). -/
 theorem sectionAt_eq_of_collar (S : SurfaceData E3) {t : ℝ}
