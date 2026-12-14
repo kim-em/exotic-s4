@@ -84,9 +84,8 @@ def knotTubeMeridian (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1) (z : Circle) :
     Path (knotTubeMeridianCircle r hr hr' z 1) (knotTubeMeridianCircle r hr hr' z 1) :=
   Circle.expLoop.map (knotTubeMeridianCircle r hr hr' z).continuous
 
-/-- The selected positive meridian can be placed in any neighborhood of the
-corresponding point of the core (D(0)) by taking a sufficiently small radius
-(X l.953–961). -/
+/-- Given a neighborhood of a point on the surviving component, the positive tube meridian
+at that longitude lies in the neighborhood for a suitable positive radius (X, lines 952–960). -/
 theorem knotTubeMeridianCircle_range_subset (z : Circle)
     {U : Set AmbientSphere} (hU : U ∈ 𝓝 (link 0 z)) :
     ∃ r : ℝ, ∃ hr : 0 < r, ∃ hr' : r ≤ 1,
@@ -155,9 +154,8 @@ private def tubeMeridianHomotopy {z w : Circle} (q : Path z w)
     apply congrArg throughTube
     exact Prod.ext (Subtype.ext (by norm_num)) rfl
 
-/-- Moving longitudinally and changing radius in the punctured selected tube gives
-a specific spherical basing from the compact meridian to the smaller tube meridian
-(X l.953–961). -/
+/-- Given a longitude path and a positive tube radius, use the punctured tube homotopy to
+base the tube meridian at the compact meridian basepoint (X, lines 952–960). -/
 def knotBoundaryToTubeMeridian {z w : Circle} (q : Path z w) (r : ℝ)
     (hr : 0 < r) (hr' : r ≤ 1) :
     Path (exteriorInComplement (knotMeridianBase z)) (knotTubeMeridianCircle r hr hr' w 1) :=

@@ -35,8 +35,8 @@ theorem exteriorPathEquiv_prepend
     e (pathClass τ) * e (PathGroup.conjPath γ₀ g) * (e (pathClass τ))⁻¹
   rw [PathGroup.conjPath_trans, PathGroup.conjPath_loop_apply, map_mul, map_mul, map_inv]
 
-/-- Lift a conjugator to a loop at the torus cover basepoint and prepend that loop to the
-initial access path to obtain the exact attaching-meridian image (X, lines 857–898, 956–961). -/
+/-- Given a conjugator from the initial meridian image to the satellite meridian, realize it
+by prepending a loop to the access path (X, lines 860–866 and 955–960). -/
 theorem exists_meridianCalibration_prepend (a : SatelliteKnotGroup p)
     (ha : a * exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) * a⁻¹ =
       satelliteMeridian p) :
@@ -109,9 +109,9 @@ theorem satelliteLinkHom_peripheralInversion_lD (p : ℕ) :
     LinkGroup.peripheralInversion_mJ, inv_inv]
   group
 
-/-- If the initial meridian image is the link inclusion of the inverted first top-cap
-meridian, the inverse of the image of `c * mJ` gives a loop that calibrates the new
-access path (X, lines 857–898, 956–961, 1034–1039). -/
+/-- Given the inverted first top-cap meridian as the initial image, prepend a loop representing
+the inverse of the image of `c * mJ` to obtain the satellite meridian
+(X, lines 860–866, 955–960, and 1027–1039). -/
 theorem exists_meridianCalibration_of_peripheralInversion_u
     (hword : exteriorPathEquiv p hp t M γ₀ (MarkedSatellite.compactBarMeridian p hp t) =
       satelliteLinkHom p (LinkGroup.c * LinkGroup.v * LinkGroup.c⁻¹)) :
@@ -125,10 +125,8 @@ theorem exists_meridianCalibration_of_peripheralInversion_u
   rw [hword, ← LinkGroup.peripheralInversion_u, satelliteLinkHom_peripheralInversion_u]
   group
 
-/-- One loop prepended to the initial access path restores both peripheral classes
-of the surviving component. With `compactBarLongitude p hp` at height zero this gives
-the two calibrations of `satelliteBarPresentationEquiv_barExternalClass`
-(X, lines 857–898, 954–961 and 1034–1039). -/
+/-- Given the inverted meridian and longitude images at one access path, prepend one loop
+to obtain both satellite peripheral words (X, lines 860–878, 952–960, and 1027–1039). -/
 theorem exists_peripheralCalibration_of_peripheralInversion
     (longitudeClass : PathGroup (MarkedSatellite.Exterior p hp)
       (MarkedSatellite.meridionalAnnulus p hp (1, t)))

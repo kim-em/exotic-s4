@@ -44,8 +44,8 @@ private abbrev S := exteriorTorusCover p hp
 variable (e : PathGroup FourPlat.LinkComplement FourPlat.capTwistBase ≃* LinkGroup)
   (q : Path FourPlat.capTwistBase (FourPlat.exteriorInComplement (FourPlat.boundaryMap 1 (1, 1))))
 
-/-- The spherical cap presentation transported to the native link region
-(X, lines 953–961 and 1034–1039). -/
+/-- Given a cap-based presentation and a path to the compact boundary basepoint, transport
+the presentation to the link region of the torus cover (X, lines 952–960 and 1027–1039). -/
 def capLinkCoverEquiv :
     FundamentalGroup (S p hp).linkRegion (S p hp).linkBase ≃* LinkGroup :=
   (linkCoverEquiv p hp).symm.trans <| (transportFundamentalGroup linkBoundaryBase_eq).trans <|
@@ -108,9 +108,8 @@ theorem capLinkCoverEquiv_longitude :
   rw [MulEquiv.symm_apply_apply, linkBoundarySlope_longitude,
     transportFundamentalGroup_fromPath_cast]
 
-/-- From both inverse compact link slopes at one connector, construct the positive marking
-on the actual satellite torus cover. The companion comparison supplies its two slope images
-(X, lines 953–961 and 1009–1027). -/
+/-- Given the two inverse crossing-circle slope words at one connector, construct the positive
+peripheral marking using the companion slope comparison (X, lines 955–960). -/
 def peripheralMarkingOfInverseCapSlopes
     (hm : e (FourPlat.capExteriorRead q (FundamentalGroup.fromPath (.mk capLinkBoundaryMeridian))) =
       LinkGroup.mJ⁻¹)
