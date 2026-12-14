@@ -274,7 +274,7 @@ theorem reference_equatorial :
 /-- Compare the compact flat complex to the actual selected reference at positive arity.
 At arity one use the prescribed equatorial diagram. At larger arities use the subdivision
 cylinder at the physical seam (F l.1203–1206, 1296–1300). -/
-def reference_roundPositive [CommRing k] [Algebra k R] [Invertible (2 : R)]
+def referenceRoundPositiveEquiv [CommRing k] [Algebra k R] [Invertible (2 : R)]
     {m : ℕ} (a b : Matching (m + 1)) :
     Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
       (reference (k := k) P (roundPositive a b)).2.val.diagram.complex := by
@@ -311,7 +311,7 @@ def referenceRoundComplexEquiv [Field k] [Algebra k R] [Invertible (2 : R)]
   | 0 => by
     rw [round, reference_empty]
     exact Cx.HEquiv.ofIso (Gl2DiskTheory.arcRoundedVacuumIso P a b)
-  | _ + 1 => reference_roundPositive (k := k) P a b
+  | _ + 1 => referenceRoundPositiveEquiv (k := k) P a b
 
 section Bend
 

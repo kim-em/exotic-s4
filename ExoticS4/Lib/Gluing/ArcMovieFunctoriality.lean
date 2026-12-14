@@ -642,7 +642,7 @@ structure ArcDiskGluingInputs {R k : Type} [CommRing R] [Field k] [Algebra k R]
   /-- The one-arc self-closure is the concrete equatorial unknot. -/
   round_oneArc : roundPositive Matching.oneArc Matching.oneArc = equatorialUnknot
   /-- At positive arity the flat matching complex is compared with the chosen spherical complex. -/
-  round_positive_equiv : ∀ {m : ℕ} (a b : Matching (m + 1)),
+  roundPositiveEquiv : ∀ {m : ℕ} (a b : Matching (m + 1)),
     Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
       (spherical.diagram (roundPositive a b)).diagram.complex
   /-- Multi-input (`n ≥ 2`) split-link presentations and exterior spherical cobordisms. -/
@@ -721,7 +721,7 @@ def roundComplexEquiv {m : ℕ} (a b : Matching m) :
   match m with
   | 0 => Cx.HEquiv.ofIso (Gl2DiskTheory.arcRoundedVacuumIso P a b ≪≫
       eqToIso I.presentationLaws.emptyDiagram.symm)
-  | _ + 1 => I.round_positive_equiv a b
+  | _ + 1 => I.roundPositiveEquiv a b
 
 /-- The matching bend on the actual rounded-link homology (F l.1229–1231). -/
 def bend {m : ℕ} (a b : Matching m) :
