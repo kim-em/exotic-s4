@@ -7,7 +7,8 @@ import ExoticS4.Paper.Manifold.SatellitePreferredTransitionActualSideAnnulusPlan
 # Planar regular defining functions for cylinder sublevels
 
 Exponential polar coordinates transport regular defining functions from the
-target cylinder to the plane (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+target cylinder to the plane. This supplies an auxiliary regularity result for
+the annuli used in X, §2.2, lines 649–656, and §2.4, lines 857–875.
 -/
 
 open Function Manifold Metric Set TauCeti Topology
@@ -142,8 +143,9 @@ zero circle and smooth embedded parametrizations of its two outer levels at
 depths `±R`, there is a selected latitude on each side. In signed exponential
 polar coordinates its round disk lies in the bounded complementary component of
 the corresponding outer Jordan curve. The planar annulus between the two curves
-has `C^{2,α}` boundary in orthonormal real coordinates for every `α ≤ 1`
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+has `C^{2,α}` boundary in orthonormal real coordinates for every `α ≤ 1`.
+This regularity result supports the annular constructions in X, §2.2,
+lines 649–656, and §2.4, lines 857–875. -/
 theorem exists_preferredTransition_actualSideAnnuli_planarRegularBoundary
     {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)

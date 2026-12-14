@@ -1,8 +1,7 @@
 # Hölder boundaries of the actual planar side annuli
 
-Claim `I.10.satellite-actual-planar-side-annuli-holder-boundary-publication-prep`,
-based on `eadfcf21`. The side annuli belong to the cuff marking and knot-bar
-boundary in Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
+This auxiliary regularity result supports the cuff marking and knot-bar
+boundary constructions in Paper X, §2.2, lines 649–656, and §2.4, lines 857–875.
 
 Given an open embedding of the cuff buffer that fixes the zero-depth circle
 and smooth embedded parametrizations of its two actual outer levels,
