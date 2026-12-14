@@ -1,6 +1,7 @@
 module
 
-public import ExoticS4.Lib.Annular.ProductShell
+public import ExoticS4.Lib.Annular.MovingPolarExterior
+public import TauCeti.Geometry.Manifold.Diffeomorph.Family
 public import ExoticS4.Lib.Gluing.ExteriorSubstitutionLevels
 public import TauCeti.AlgebraicTopology.Singular.Relative
 
@@ -100,6 +101,32 @@ theorem movingShellHomeomorph_inner (x : (P × Icc a L) × A) (hx : (x.1.2 : ℝ
   change productMoveRadius a c b (d x.1.1) x.1.2 - (d x.1.1 : ℝ) = ↑x.1.2 - a
   rw [productMoveRadius_inner hcb hx]
   ring
+
+/-- Restriction along a parameter map uses the same radial transport and
+angular coordinate, in particular on every face of a parameter simplex
+(F 382–398, 830–839). -/
+theorem movingShellHomeomorph_restrict {Q : Type} [TopologicalSpace Q] (g : C(Q, P))
+    (x : (Q × Icc a L) × A) :
+    (movingShellHomeomorph hac hcb hbL (d.comp g) x).1.val.2 =
+      (movingShellHomeomorph hac hcb hbL d ((g x.1.1, x.1.2), x.2)).1.val.2 := rfl
+
+/-- Compare two remaining walls in the same product collar by identifying
+each with the original wall (F 388–398, 830–839). -/
+def changeShellWall (hac : a < c) (hcb : c < b) (hbL : b ≤ L) (d e : C(P, Icc 0 a)) :
+    MovingShell d L × A ≃ₜ MovingShell e L × A :=
+  (movingShellHomeomorph hac hcb hbL d).symm.trans (movingShellHomeomorph hac hcb hbL e)
+
+/-- Keeping the same wall gives the identity on the entire collar (F 388–398, 830–839). -/
+@[simp] theorem changeShellWall_self (x : MovingShell d L × A) :
+    changeShellWall hac hcb hbL d d x = x := by
+  simp [changeShellWall]
+
+/-- Two successive changes of wall in one collar compose to the direct
+change, also when an intermediate wall is exceptional (F 388–398, 830–839). -/
+theorem changeShellWall_trans (e f : C(P, Icc 0 a)) (x : MovingShell d L × A) :
+    changeShellWall hac hcb hbL e f (changeShellWall hac hcb hbL d e x) =
+      changeShellWall hac hcb hbL d f x := by
+  simp [changeShellWall]
 
 /-- The inverse image of a closed interval between retained cuts is exactly
 the same interval in the original exterior (F 427–435, 830–839). -/
@@ -210,6 +237,142 @@ theorem regularCutOn_transportedHeight_iff (hd : ContDiff ℝ ∞ d₀)
 
 end Strands
 
+open Function Manifold MovingPolarExterior
+open scoped Manifold TauCeti.ManifoldWeakWhitney
+
+section FramedExteriors
+
+local notation "E" => EuclideanSpace ℝ (Fin 3)
+local notation "A" => Metric.sphere (0 : E) 1
+local notation "JS" => 𝓡 2
+local notation "JP" => ModelWithCorners.prod 𝓘(ℝ) JS
+local instance : Fact (Module.finrank ℝ E = 2 + 1) := ⟨by simp⟩
+
+variable {K : Type*} {M : Type} [TopologicalSpace K] [TopologicalSpace M] [ChartedSpace K M]
+  {I : ModelWithCorners ℝ ℝ K} [IsManifold I ∞ M]
+
+local notation "W" => FramedCurveMaps I JP M (ℝ × A)
+
+private def polarShellDiffeomorph (hcb : c < b) (s : ℝ) :
+    (ℝ × A) ≃ₘ⟮JP, JP⟯ (ℝ × A) :=
+  Diffeomorph.prodCongr
+    (productRadius (a := a) (d := a - s ^ 2) (sub_le_self a (sq_nonneg s)) hcb)
+    (Diffeomorph.refl JS A ∞)
+
+private theorem contMDiff_polarShellDiffeomorph (hcb : c < b) :
+    ContMDiff (𝓘(ℝ).prod JP) JP ∞
+      (fun z : ℝ × (ℝ × A) => polarShellDiffeomorph (a := a) hcb z.1 z.2) := by
+  have hs : ContDiff ℝ ∞ (transportedHeight a c b (fun s : ℝ => a - s ^ 2) Prod.snd) :=
+    contDiff_transportedHeight (contDiff_const.sub (contDiff_id.pow 2)) contDiff_snd
+  exact ((hs.contMDiff.comp (contMDiff_fst.prodMk_space contMDiff_snd.fst)).prodMk
+    contMDiff_snd.snd).congr fun z => Prod.ext (productRadius_apply _ hcb _) rfl
+
+private theorem contMDiff_polarShellDiffeomorph_symm (hcb : c < b) :
+    ContMDiff (𝓘(ℝ).prod JP) JP ∞
+      (fun z : ℝ × (ℝ × A) => (polarShellDiffeomorph (a := a) hcb z.1).symm z.2) := by
+  have hs : ContDiff ℝ ∞ (transportedHeight a c b (fun s : ℝ => a - s ^ 2) Prod.snd) :=
+    contDiff_transportedHeight (contDiff_const.sub (contDiff_id.pow 2)) contDiff_snd
+  let f (s : ℝ) := productRadius (a := a) (d := a - s ^ 2) (sub_le_self a (sq_nonneg s)) hcb
+  have hf : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ (fun z : ℝ × ℝ => f z.1 z.2) :=
+    (hs.contMDiff.comp (contMDiff_fst.prodMk_space contMDiff_snd)).congr
+      fun z => (productRadius_apply _ hcb _)
+  exact ((Diffeomorph.contMDiff_symm_family hf (by simp)).comp
+    (contMDiff_fst.prodMk contMDiff_snd.fst)).prodMk contMDiff_snd.snd
+
+private theorem continuous_pushShell (hcb : c < b) :
+    Continuous (fun z : ℝ × W => pushFramedCurve (polarShellDiffeomorph (a := a) hcb z.1) z.2) :=
+  continuous_mapCurve (I := I) (M := M) (IP := 𝓘(ℝ)) (N := ℝ × A) (N' := ℝ × A)
+    (J := JP) (J' := JP) (fun s => (polarShellDiffeomorph (a := a) hcb s).toContMDiffMap)
+    (contMDiff_polarShellDiffeomorph (a := a) hcb)
+
+private theorem continuous_pullShell (hcb : c < b) :
+    Continuous (fun z : ℝ × W =>
+      pushFramedCurve (polarShellDiffeomorph (a := a) hcb z.1).symm z.2) :=
+  continuous_mapCurve (I := I) (M := M) (IP := 𝓘(ℝ)) (N := ℝ × A) (N' := ℝ × A)
+    (J := JP) (J' := JP) (fun s => (polarShellDiffeomorph (a := a) hcb s).symm.toContMDiffMap)
+    (contMDiff_polarShellDiffeomorph_symm (a := a) hcb)
+
+
+/-- The ambient product collar diffeomorphism carrying the wall from `a` to `d`
+and preserving the direction sphere (F 388–398). -/
+def wallDiffeomorph (hcb : c < b) {d : ℝ} (hd : d ≤ a) :
+    (ℝ × A) ≃ₘ⟮JP, JP⟯ (ℝ × A) :=
+  Diffeomorph.prodCongr (productRadius hd hcb) (Diffeomorph.refl JS A ∞)
+
+private theorem wallDiffeomorph_congr (hcb : c < b) {d e : ℝ} (hd : d ≤ a)
+    (he : e ≤ a) (h : d = e) : wallDiffeomorph hcb hd = wallDiffeomorph hcb he := by
+  subst e
+  rfl
+
+private theorem wallDiffeomorph_eq (hcb : c < b) {d : ℝ} (hd : d ≤ a) :
+    polarShellDiffeomorph (a := a) hcb (Real.sqrt (a - d)) = wallDiffeomorph hcb hd :=
+  wallDiffeomorph_congr hcb _ hd (by rw [Real.sq_sqrt (sub_nonneg.mpr hd), sub_sub_cancel])
+
+variable (d : C(P, Icc 0 a))
+
+/-- Product shell transport on parametrized curves and their two tangent
+representatives in the weak Whitney topology (F 388–398). -/
+def wallCurveHomeomorph (hcb : c < b) : P × W ≃ₜ P × W where
+  toFun z := (z.1, pushFramedCurve (wallDiffeomorph hcb (d z.1).property.2) z.2)
+  invFun z := (z.1, pushFramedCurve (wallDiffeomorph hcb (d z.1).property.2).symm z.2)
+  left_inv z := Prod.ext rfl (pushFramedCurve_inverse _ _)
+  right_inv z := Prod.ext rfl
+    (pushFramedCurve_inverse (wallDiffeomorph hcb (d z.1).property.2).symm _)
+  continuous_toFun := by
+    let q : P → ℝ := fun p => Real.sqrt (a - d p)
+    have hq : Continuous q := Real.continuous_sqrt.comp (continuous_const.sub
+      (continuous_subtypeVal.comp d.continuous))
+    refine continuous_fst.prodMk (((continuous_pushShell (I := I) (M := M) (a := a) hcb).comp
+      ((hq.comp continuous_fst).prodMk continuous_snd)).congr fun z => ?_)
+    exact congrArg (fun φ => pushFramedCurve φ z.2) (wallDiffeomorph_eq hcb (d z.1).property.2)
+  continuous_invFun := by
+    let q : P → ℝ := fun p => Real.sqrt (a - d p)
+    have hq : Continuous q := Real.continuous_sqrt.comp (continuous_const.sub
+      (continuous_subtypeVal.comp d.continuous))
+    refine continuous_fst.prodMk (((continuous_pullShell (I := I) (M := M) (a := a) hcb).comp
+      ((hq.comp continuous_fst).prodMk continuous_snd)).congr fun z => ?_)
+    exact congrArg (fun φ => pushFramedCurve φ.symm z.2) (wallDiffeomorph_eq hcb (d z.1).property.2)
+
+variable {ι : Type*} (u : ι → A) (v : ∀ i : ι, Fin 2 → TangentSpace JS (u i))
+  (source : SourceCollars I M ι)
+
+local notation "Fibre" => fun r : ℝ =>
+  FramedExterior source (polarMarkings u v r) (Prod.fst ⁻¹' Ici r) (Prod.fst ⁻¹' Set.singleton r)
+
+/-- The variable-wall exteriors with their core and normal representatives
+measured in the weak Whitney topology of the polar cylinder (F 388–398). -/
+abbrev MovingFramedExterior := {z : P × W // ∃ f : Fibre (d z.1), f.val = z.2}
+
+/-- The fixed positive exterior and all its moving wall extensions are
+homeomorphic over the parameter in the weak Whitney topology, including the
+fibres at radius zero (F 388–398). -/
+def movingFramedExteriorHomeomorph (hac : a < c) (hcb : c < b) :
+    P × Fibre a ≃ₜ MovingFramedExterior d u v source := by
+  let e (p : P) : Fibre a ≃ₜ Fibre (d p) :=
+    parametrizedPolarComparison u v (d p).property.2 hac hcb source
+  let f := wallCurveHomeomorph (I := I) (M := M) d hcb
+  let put (x : P × Fibre a) : MovingFramedExterior d u v source :=
+    ⟨f (x.1, x.2.val), e x.1 x.2, rfl⟩
+  let take (y : MovingFramedExterior d u v source) : Fibre a := (e y.val.1).symm y.property.choose
+  have htake (y : MovingFramedExterior d u v source) : (take y).val = (f.symm y.val).2 :=
+    congrArg (pushFramedCurve (wallDiffeomorph hcb (d y.val.1).property.2).symm)
+      y.property.choose_spec
+  refine
+    { toFun := put
+      invFun := fun y => (y.val.1, take y)
+      left_inv := fun x => Prod.ext rfl ((e x.1).symm_apply_eq.mpr
+        (Subtype.ext (put x).property.choose_spec))
+      right_inv := fun y => Subtype.ext (Prod.ext rfl ((congrArg Subtype.val
+        ((e y.val.1).apply_symm_apply y.property.choose)).trans y.property.choose_spec))
+      continuous_toFun := ?_
+      continuous_invFun := ?_ }
+  · exact (f.continuous.comp (continuous_fst.prodMk
+      (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+  · exact (continuous_fst.comp continuous_subtypeVal).prodMk (continuous_induced_rng.mpr
+      (((continuous_snd.comp f.symm.continuous).comp continuous_subtypeVal).congr
+        fun y => (htake y).symm))
+
+end FramedExteriors
 end ExoticS4.Annular.BlownUpShell
 
 namespace ExoticS4.ExteriorCutLevels
@@ -287,3 +450,83 @@ theorem openedLevelOpen_shellTransport (t : CutTangle cut T)
     (exteriorLevelOpen_congr (P := TopCat.of Q) S.charts height U' U l hU)
 
 end ExoticS4.FaceExteriorSubstitution
+
+namespace ExoticS4.Annular.MovingPolarExterior
+
+open BlownUpShell CategoryTheory Manifold Set TauCeti
+open scoped ContDiff Manifold Topology TauCeti.ManifoldWeakWhitney
+
+local notation "E" => EuclideanSpace ℝ (Fin 3)
+local notation "S" => Metric.sphere (0 : E) 1
+local notation "Polar" => ℝ × S
+local notation "JY" => ModelWithCorners.prod 𝓘(ℝ) (𝓡 2)
+local notation "JX" => ModelWithCorners.prod 𝓘(ℝ, E) (𝓡 2)
+local instance : Fact (Module.finrank ℝ E = 2 + 1) := ⟨by simp⟩
+
+variable {P : Type} [TopologicalSpace P] {K : Type*} [TopologicalSpace K]
+  {M : Type} [TopologicalSpace M] [ChartedSpace K M]
+  {I : ModelWithCorners ℝ ℝ K} [IsManifold I ∞ M]
+  (center : P → E) (frame : P → E ≃L[ℝ] E) {ι : Type*}
+  (u : ι → S) (v : ∀ i : ι, Fin 2 → TangentSpace (𝓡 2) (u i))
+  (source : SourceCollars I M ι) {a c b : ℝ} (d : C(P, Icc 0 a))
+
+/-- The moving exterior in physical incidence coordinates, with the parameter
+and direction labels kept when the input wall reaches radius zero (F 388–398). -/
+abbrev VariableWallExterior :=
+  {z : P × FramedCurveMaps I JX M (E × S) //
+    ∃ f : FramedExterior source (polarMarkings u v (d z.1))
+      {x : Polar | (d z.1 : ℝ) ≤ x.1} {x : Polar | x.1 = (d z.1 : ℝ)},
+      mapCurve (writeMap (center z.1, frame z.1)) f.val = z.2}
+
+/-- The fibrewise inverse-radius map identifies the variable-wall incidence
+space with the weak Whitney space in its moving polar coordinates (F 388–398). -/
+def variableWallExteriorPolar (h : ContinuousFrame center frame) :
+    VariableWallExterior center frame u v source d ≃ₜ MovingFramedExterior d u v source := by
+  let take (z : VariableWallExterior center frame u v source d) :
+      MovingFramedExterior d u v source :=
+    ⟨(z.val.1, z.property.choose.val), z.property.choose, rfl⟩
+  have choose_eq (z : VariableWallExterior center frame u v source d) :
+      z.property.choose.val = mapCurve (readMap (center z.val.1, (frame z.val.1).symm)) z.val.2 :=
+    (read_write z.val.1 z.property.choose.val).symm.trans
+      (congrArg (mapCurve (readMap (center z.val.1, (frame z.val.1).symm))) z.property.choose_spec)
+  let put (z : MovingFramedExterior d u v source) :
+      VariableWallExterior center frame u v source d :=
+    ⟨(z.val.1, mapCurve (writeMap (center z.val.1, frame z.val.1)) z.val.2), z.property.choose,
+      congrArg (mapCurve (writeMap (center z.val.1, frame z.val.1))) z.property.choose_spec⟩
+  exact
+    { toFun := take
+      invFun := put
+      left_inv := fun z => Subtype.ext (Prod.ext rfl z.property.choose_spec)
+      right_inv := fun z => Subtype.ext (Prod.ext rfl ((choose_eq (put z)).trans (read_write _ _)))
+      continuous_toFun := ((continuous_fst.comp continuous_subtypeVal).prodMk
+        (((continuous_read h).comp continuous_subtypeVal).congr fun z =>
+          (choose_eq z).symm)).subtype_mk _
+      continuous_invFun := ((continuous_fst.comp continuous_subtypeVal).prodMk
+        ((continuous_write h).comp continuous_subtypeVal)).subtype_mk _ }
+
+/-- The actual moving framed exteriors in one affine incidence chart compare
+over the moving centre, frame and wall, down to the exceptional sphere. This
+homeomorphism uses the weak Whitney topology of the physical core and the
+two tangent representatives (F 388–398). -/
+def variableWallComparison (h : ContinuousFrame center frame) (hac : a < c) (hcb : c < b) :
+    Exterior center frame source (polarMarkings u v a)
+      {x : Polar | a ≤ x.1} {x : Polar | x.1 = a} ≃ₜ
+      VariableWallExterior center frame u v source d :=
+  (exteriorProduct source (polarMarkings u v a) _ _ h).trans
+    ((movingFramedExteriorHomeomorph d u v source hac hcb).trans
+      (variableWallExteriorPolar center frame u v source d h).symm)
+
+/-- Relative singular chains of the moving framed exterior spaces compare
+against any prescribed parameter faces (F 385–398). -/
+def variableWallRelativeChains (k : Type) [CommRing k]
+    (h : ContinuousFrame center frame) (hac : a < c) (hcb : c < b) (B : Set P) :=
+  let e := variableWallComparison center frame u v source d h hac hcb
+  let X := TopCat.of (Exterior center frame source (polarMarkings u v a)
+    {x : Polar | a ≤ x.1} {x : Polar | x.1 = a})
+  let Z := TopCat.of (VariableWallExterior center frame u v source d)
+  let before : Set X := {x | x.val.1 ∈ B}
+  let after : Set Z := {y | y.val.1 ∈ B}
+  ((TopPair.singularChainComplexFunctor (ModuleCat k)).obj (ModuleCat.of k k)).mapIso
+    (TopPair.ofSubsetIso (X := X) (Y := Z) (B := before) (B' := after) e (fun _ => Iff.rfl))
+
+end ExoticS4.Annular.MovingPolarExterior
