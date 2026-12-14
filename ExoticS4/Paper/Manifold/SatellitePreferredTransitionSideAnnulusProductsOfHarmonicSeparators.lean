@@ -6,7 +6,7 @@ import ExoticS4.Paper.Manifold.SatelliteSideAnnulusSmoothProductOfHarmonicSepara
 # Smooth products of the preferred side annuli given harmonic separators
 
 The products retain the two selected annuli and the boundary parametrizations
-of the same preferred transition (X, §2.2, lines 652–656, and §2.4, lines 864–883).
+of the same preferred transition used to realize the marking in X l.649–656, 857–879.
 -/
 
 open InnerProductSpace Manifold Metric Set TauCeti Topology
@@ -16,10 +16,10 @@ namespace ExoticS4.KnotBar.Satellite
 
 open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTube
 
-/-- In the signed polar plane of each selected annulus, the outer curve and
-the selected latitude have boundary values zero and one for a harmonic
-separator with an ambient `C¹` representative at every point of the closed
-annulus (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the selected side annuli, each signed polar image admits a function that
+is harmonic in its interior, ambiently `C¹` at each point of its closure, and has
+boundary values zero on the outer curve and one on the selected latitude. This is
+the regularity condition used for the smooth marking associated to X l.649–656, 857–879. -/
 def PreferredTransitionSideAnnuli.HasC1HarmonicSeparators
     (S : PreferredTransitionSideAnnuli) : Prop :=
   ∀ side,
@@ -31,9 +31,9 @@ def PreferredTransitionSideAnnuli.HasC1HarmonicSeparators
       EqOn u (fun _ ↦ 0) C ∧ EqOn u (fun _ ↦ 1) (sphere (0 : ℂ) r) ∧
       MapsTo u Ω (Ioo 0 1)
 
-/-- The two harmonic separators yield smooth products with the original
-boundary parametrizations and images of the same two compact side annuli
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the side annuli with their prescribed endpoints and signed depth bound,
+ambient `C¹` harmonic separators yield smooth products with the same annulus images
+and pointwise boundary parametrizations. The markings are those of X l.649–656, 857–879. -/
 theorem ActualPreferredTransitionWitness.hasSmoothProducts_of_c1HarmonicSeparators
     {p : ℕ} {hp : Odd p} (A : ActualPreferredTransitionWitness p hp)
     (S : PreferredTransitionSideAnnuli)
@@ -68,7 +68,7 @@ section and the nonsmooth locus of the rim-corrected comparison between the oute
 Select the two side annuli in that cylinder. Given ambient `C¹` harmonic separators for
 the selected annuli, they admit smooth products with the original pointwise boundary
 parametrizations and smooth isotopies with precisely those annuli as tracks
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+(X l.649–656, 857–879). -/
 theorem exists_actualPreferredTransitionWitness_with_sideAnnulusProducts
     (p : ℕ) (hp : Odd p) {δ : Fin 2 → ℝ} (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1)
     {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε) :
