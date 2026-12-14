@@ -133,7 +133,8 @@ private theorem continuous_inZero {X : Type*} [TopologicalSpace X] {p : X → Pa
     ((continuous_fst.comp hp).prodMk hz))).subtype_mk _
 
 private def circleFamily (i : Fin 4) : C(Circle, C(Params, ZeroSlice)) :=
-  ContinuousMap.curry ⟨fun x => inZero x.2 (circleCoord x.2 i x.1) (circleCoord_not_mem_strandSlice _ _ _),
+  ContinuousMap.curry ⟨fun x =>
+    inZero x.2 (circleCoord x.2 i x.1) (circleCoord_not_mem_strandSlice x.2 i x.1),
     continuous_inZero continuous_snd
       (((continuous_puncture i).comp (continuous_fst.comp continuous_snd)).add
         ((Complex.continuous_ofReal.comp (continuous_radius.comp continuous_snd)).mul
