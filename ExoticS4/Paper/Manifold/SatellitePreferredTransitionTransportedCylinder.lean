@@ -23,17 +23,17 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 variable {p : ℕ} {hp : Odd p}
 
 /-- The compact bar atlas used in the preferred transition comparison
-(X, §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance transportedCylinderBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
 /-- Smoothness for the compact bar with its strand exterior atlas
-(X, §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance transportedCylinderBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
 /-- The induced smooth structure on the boundary of the compact bar
-(X, §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance transportedCylinderBoundaryManifold :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -44,11 +44,10 @@ private abbrev Comparison := MarkedSurface ≃ₜ Boundary (p := p) (hp := hp)
 variable {T T' : Comparison (p := p) (hp := hp)}
 
 set_option maxRecDepth 4096 in
-/-- Postcompose the actual preferred bicollar comparison with the target
-homeomorphism induced by `T` and `T'`. Pointwise agreement on the three
-reference cuffs preserves the positive marking, since the preferred exterior
-parametrization traverses the same physical cuff (X, §2.2, lines 652–656,
-and §2.4, lines 864–883). -/
+/-- Given an actual preferred bicollar comparison `K`, the physical exterior cuff equation
+`hTc` for `T`, and pointwise agreement `hcuff` of `T'` and `T` on all three marked cuffs,
+postcomposing `K.comparison.homeomorph` with `T.symm.trans T'` preserves the positive
+satellite boundary marking (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def ActualPreferredBicollarComparison.postcomposeRimCorrection {R : ℝ}
     (K : ActualPreferredBicollarComparison p hp T R)
     (hTc : ∀ w : Circle, physicalBar p hp (T (markedCuff 2 w)).val =
@@ -87,11 +86,15 @@ def ActualPreferredBicollarComparison.postcomposeRimCorrection {R : ℝ}
     exact hA 2 _
 
 set_option maxRecDepth 4096 in
-/-- In the smooth cylinder chosen for the reference comparison, the transported
-open band has an open embedding in cylinder coordinates with the exact preferred
-zero section. Its image is the open band of the same rim-corrected comparison
-`T'`, and the corresponding closed band is exactly the transported reference
-band (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a reference cylinder `C`, a smooth diffeomorphism `c : Circle × ℝ ≃ₘ C.W` with zero
+section `preferredSmoothCuff p hp`, an actual preferred bicollar comparison `K` with
+`R ≤ C.L`, the physical exterior cuff equation `hTc` for `T`, pointwise agreement `hcuff` of
+`T'` and `T` on all three marked cuffs, and containment `hW` of the transported closed
+reference band in `C.W`, the postcomposed comparison `Q = K.postcomposeRimCorrection hTc hcuff`
+induces an open embedding `E` of the open cuff buffer into `Circle × ℝ` with `E (w, 0) = (w, 0)`,
+whose composite with `c` has range equal to the open band of `T'`, and whose closed band image
+equals both the transported reference band and the closed band of `T'`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_commonSmoothCylinder_of_transportedBand
     (C : PreferredTransitionReferenceCylinder p hp T)
     (c : (Circle × ℝ) ≃ₘ⟮(𝓡 1).prod 𝓘(ℝ), 𝓡 2⟯ C.W)

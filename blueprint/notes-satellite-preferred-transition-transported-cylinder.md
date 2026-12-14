@@ -5,7 +5,7 @@ two attaching pairs of pants. Section 2.4, lines 864–883, describes the
 satellite bar and its separating exterior cuff defined by the preferred
 longitude. [Paper X](https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf)
 
-The port of `8619f8e9` starts with a reference comparison `T` and the
+The construction starts with a reference comparison `T` and the
 cylinder chosen over its closed band of half-width `L`. The theorem takes
 the cylinder parametrization `c`, its preferred zero-section equation,
 and an actual preferred comparison `K` of support half-width `R ≤ L`

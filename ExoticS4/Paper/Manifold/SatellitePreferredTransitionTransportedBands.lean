@@ -48,9 +48,12 @@ private theorem rimCorrection_image_referenceSource (X : Set MarkedSurface) :
   change T' (T.symm (T x)) = T' x
   rw [T.symm_apply_apply]
 
-/-- For any half-width `L ≥ R`, the combined comparison maps the open exterior
-source band onto the transported reference band, which is the open band of the
-rim-corrected comparison (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a half-width `L ≥ R`, an actual preferred bicollar comparison `K` of support
+half-width `R`, and a positive boundary comparison `Q` satisfying
+`Q.homeomorph = K.comparison.homeomorph.trans (T.symm.trans T')`, `Q.homeomorph` maps the
+open exterior source band of half-width `L` onto the transported reference band, which equals
+the open band of the rim-corrected comparison `T'`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem combinedPreferredTransition_transportedOpenBand_of_le
     {L : ℝ} (hRL : R ≤ L)
     (K : ActualPreferredBicollarComparison p hp T R)
@@ -67,9 +70,12 @@ theorem combinedPreferredTransition_transportedOpenBand_of_le
   exact (congrArg (fun B : Comparison ↦ B '' preferredBicollarSupport L) hQ).trans
     (transportedSourceImage K hband)
 
-/-- For any half-width `L ≥ R`, the combined comparison maps the closed exterior
-source band onto the transported reference band, which is the closed band of the
-rim-corrected comparison (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a half-width `L ≥ R`, an actual preferred bicollar comparison `K` of support
+half-width `R`, and a positive boundary comparison `Q` satisfying
+`Q.homeomorph = K.comparison.homeomorph.trans (T.symm.trans T')`, `Q.homeomorph` maps the
+closed exterior source band of half-width `L` onto the transported reference band, which
+equals the closed band of the rim-corrected comparison `T'`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem combinedPreferredTransition_transportedClosedBand_of_le
     {L : ℝ} (hRL : R ≤ L)
     (K : ActualPreferredBicollarComparison p hp T R)
