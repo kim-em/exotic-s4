@@ -10,7 +10,7 @@ The frontier of an embedded compact annulus in the cylinder consists of its
 two boundary circles. If a bicollar meets the frontier exactly along its
 zero section, one closed half-cylinder maps into the annulus. These
 topological facts are used for the marked annuli associated to Paper X §2.2,
-lines 648–655, and the knot-bar marking in §2.4, lines 856–874.
+lines 649–656, and the knot-bar marking in §2.4, lines 857–875.
 -/
 
 open Function Set TauCeti Topology
@@ -26,9 +26,9 @@ private def annulusInclusion (p : Circle × I) : Cylinder := (p.1, p.2.val)
 private theorem annulusInclusion_embedding : IsEmbedding annulusInclusion :=
   (Homeomorph.refl Circle).isEmbedding.prodMap IsEmbedding.subtypeVal
 
-/-- By invariance of domain, the ambient interior of the embedded annulus
-is the image of the circle times the open interval (for the marking in
-X §2.2, lines 648–655, and §2.4, lines 856–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ`, by invariance of domain
+the ambient interior of `K` is the image of `Circle × (0, 1)` (for the marking in Paper X, §2.2,
+lines 649–656, and §2.4, lines 857–875). -/
 theorem mem_interior_sideAnnulus_iff {K : Set Cylinder} (F : (Circle × I) ≃ₜ K)
     (p : Circle × I) :
     (F p).val ∈ interior K ↔ (p.2.val : ℝ) ∈ Ioo 0 1 := by
@@ -66,8 +66,9 @@ theorem mem_interior_sideAnnulus_iff {K : Set Cylinder} (F : (Circle × I) ≃�
     have hsub : range g ⊆ K := fun _ ⟨x, hx⟩ ↦ hx ▸ (F (j x)).property
     exact interior_maximal hsub hgopen ⟨⟨annulusInclusion p, mem_univ _, hp⟩, rfl⟩
 
-/-- The frontier of the embedded annulus is the union of the two boundary
-circles (for the marking in X §2.2, lines 648–655, and §2.4, lines 856–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ`, the frontier of `K` is
+the union of the two boundary circles (for the marking in Paper X, §2.2, lines 649–656, and §2.4,
+lines 857–875). -/
 theorem frontier_sideAnnulus {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) :
     frontier K = range (fun w : Circle ↦ (F (w, 0)).val) ∪
       range (fun w : Circle ↦ (F (w, 1)).val) := by
@@ -93,8 +94,9 @@ theorem frontier_sideAnnulus {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) :
     · exact ⟨(F (w, 1)).property, fun h ↦ (lt_irrefl (1 : ℝ))
         ((mem_interior_sideAnnulus_iff F (w, 1)).1 h).2⟩
 
-/-- The compact annulus is the closure of its ambient interior
-(for the marking in X §2.2, lines 648–655, and §2.4, lines 856–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ`, the compact annulus `K`
+is the closure of its ambient interior (for the marking in Paper X, §2.2, lines 649–656, and §2.4,
+lines 857–875). -/
 theorem closure_interior_sideAnnulus {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) :
     closure (interior K) = K := by
   have hK : IsCompact K := by
@@ -121,10 +123,10 @@ theorem closure_interior_sideAnnulus {K : Set Cylinder} (F : (Circle × I) ≃�
   have hval : f p = x := congrArg Subtype.val hp
   exact hval ▸ hf.closure_preimage_subset _ (closure_mono hS hpc)
 
-/-- If the inverse image of the annulus frontier under an open bicollar
-is its zero section, the inverse image of the annulus is one of the two
-closed half-cylinders (for the marking in X §2.2, lines 648–655, and §2.4,
-lines 856–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ` and an open embedding
+`b` of `Circle × ℝ` whose preimage of `frontier K` is its zero section, the preimage of `K` under
+`b` is one of the two closed half-cylinders (for the marking in Paper X, §2.2, lines 649–656, and
+§2.4, lines 857–875). -/
 theorem sideAnnulus_bicollar_side {K : Set Cylinder} (F : (Circle × I) ≃ₜ K)
     {b : Cylinder → Cylinder} (hb : IsOpenEmbedding b)
     (hfront : ∀ q, b q ∈ frontier K ↔ q.2 = 0) :

@@ -1,10 +1,10 @@
 # Regular boundaries of the two satellite side annuli
 
-Claim `I.10.satellite-side-annuli-regular-boundary-publication-prep` builds on
-the compact annuli of draft #2234 (`103ccf1f`). Paper X §2.2, lines 648–655,
-describes the marking by three annuli and the two attaching pairs of pants.
-Section 2.4, lines 856–874, describes the strand exterior and the external
-circle that separates the two self circles into different punctured tori.
+This note builds on the compact side annuli of #2239. Paper X §2.2, lines
+649–656, describes the marking by three annuli and the two attaching pairs of
+pants. Section 2.4, lines 857–875, describes the strand exterior and the
+external circle that separates the two self circles into different punctured
+tori.
 The line numbers refer to the layout-preserving text extraction of Paper X.
 The lemmas below supply the regular-boundary argument for this geometry.
 

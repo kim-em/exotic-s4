@@ -10,8 +10,8 @@ import TauCeti.Geometry.Manifold.RegularValue
 Inward collars of the two boundary circles of each compact topological annulus
 give a smooth defining function and a smooth depth function on the target
 cylinder. The construction is applied to the two side annuli associated with
-the external circle in the knot bar (Paper X, §2.2, lines 648–655, and §2.4,
-lines 856–874).
+the external circle in the knot bar (Paper X, §2.2, lines 649–656, and §2.4,
+lines 857–875).
 -/
 
 open Function Manifold Set TauCeti Topology
@@ -49,10 +49,10 @@ private theorem exists_inward_sideAnnulus_bicollar
     exists_preferredTransition_inwardBicollar b hs (sideAnnulus_bicollar_side F hb hf')
   exact ⟨c, hcs, hct ▸ ht, fun w ↦ (hc0 w).trans (hzero w), hcK⟩
 
-/-- The two prescribed smooth boundary circles of an embedded topological
-annulus have disjoint smooth bicollars, each with positive coordinate on the
-side lying in the interior of the annulus. This is used for the side annuli
-associated with the external circle (Paper X, §2.4, lines 867–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ` and smooth embeddings
+`f`, `g` agreeing with `F (·, 0)` and `F (·, 1)`, there exist disjoint smooth bicollars of `f`
+and `g` whose normal coordinate is nonnegative on `K` (for the side annuli associated with the
+external circle in Paper X, §2.4, lines 868–875). -/
 theorem exists_sideAnnulus_inwardBicollars
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w) :
@@ -89,14 +89,12 @@ private def latitudeEmbedding (a : ℝ) : CylinderEmbedding := by
     mfderiv_id] at hv
   exact congrArg Prod.fst hv
 
-/-- The given compact topological annulus has a smooth depth function with
-values zero and one on the prescribed circles and strictly intermediate values
-throughout the interior. The annulus is also the nonpositive sublevel of a
-smooth defining function with zero as a regular value and with the frontier
-as its zero level. Both differentials are nonzero on a common open neighborhood
-of the frontier.
-This is used for the side annuli associated with the external circle
-(Paper X, §2.4, lines 867–874). -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ K` onto `K ⊆ Circle × ℝ` and smooth embeddings
+`f`, `g` agreeing with `F (·, 0)` and `F (·, 1)`, there exist a smooth depth function taking values
+`0` on `f`, `1` on `g`, and values in `(0, 1)` on `interior K`, and a smooth defining function `ρ`
+with `K = ρ ⁻¹' Iic 0`, `ρ ⁻¹' {0} = frontier K`, and `0` as a regular value, both with nonzero
+differential on a common open neighborhood of `frontier K` (for the side annuli associated with the
+external circle in Paper X, §2.4, lines 868–875). -/
 theorem exists_sideAnnulus_smoothBoundaryDepth
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w) :
@@ -151,14 +149,13 @@ theorem exists_sideAnnulus_smoothBoundaryDepth
     · exact ⟨(hV false).2.2.2.2.2 x hx, (hW false).2.2.2.2 x hx'⟩
     · exact ⟨(hV true).2.2.2.2.2 x hx, (hW true).2.2.2.2 x hx'⟩
 
-/-- Given smooth parametrizations of the images of the two outer circles under
-the preferred cuff embedding, the compact annulus between each image and the
-corresponding horizontal latitude is the nonpositive sublevel of a smooth
-defining function with regular zero level. On each annulus a smooth depth
-function takes value zero on the outer circle, value one on the latitude, and
-strictly intermediate values in the interior. Both functions have nonzero
-differential near the frontier of that annulus. The cuff marking and external
-circle are described in Paper X, §2.2, lines 648–655, and §2.4, lines 856–874. -/
+/-- Given an open embedding `E` of the cuff buffer fixing the zero-depth circle and smooth
+parametrizations of the images of the two outer circles under `E`, the compact annulus between each
+image and the corresponding horizontal latitude is the nonpositive sublevel of a smooth defining
+function with regular zero level. On each annulus a smooth depth function takes value zero on the
+outer circle, value one on the latitude, and strictly intermediate values in the interior. Both
+functions have nonzero differential near the frontier of that annulus. The cuff marking and external
+circle are described in Paper X, §2.2, lines 649–656, and §2.4, lines 857–875. -/
 theorem exists_preferredTransition_actualSideAnnuli_smoothBoundary
     {L R : ℝ} (hR : 0 < R) (hRL : R < L)
     {E : preferredTransitionCuffBuffer L → Cylinder} (hE : IsOpenEmbedding E)
