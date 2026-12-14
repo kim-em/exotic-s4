@@ -2,10 +2,10 @@ import ExoticS4.Paper.Manifold.PolygonThreeTwoFive
 import ExoticS4.Paper.Manifold.PrintedPolygonThreeInterface
 
 /-!
-# The truncated 2|4 interface in the printed exterior
+# The truncated 2|4 and 2|5 interfaces in the printed exterior
 
 The transverse arcs reach both incident collars at positive native height.
-The seam-4 endpoints leave compact subsets at the inner cap radius
+The interfaces leave compact subsets at the inner cap radius
 (X l.658–669, 692–711, and Figure 3).
 -/
 
@@ -221,10 +221,10 @@ theorem truncatedSlotTwoFive_no_printed_limit (hH : H.space.IsClosedRays)
   apply truncatedOuterSlot_no_printed_limit H J a b c d i j hH f s hs
     (truncatedSlotTwoFivePoint_no_core_limit u s (fun n ↦ t n) hh hs)
   · exact fun n ↦ disjoint_left.mp disjoint_slotTwoFiveChart_seamOne (hf n)
-  · exact fun n _ he ↦ truncatedSlotTwoFivePoint_seamTwo_height _ _ _ (t n).property.2 he
+  · exact fun n _ he ↦ (truncatedSlotTwoFivePoint_seamTwo_height _ _ _ (t n).property.2 he).2
   · exact fun n p he ↦
       (disjoint_left.mp disjoint_slotTwoFiveChart_seamFour (hf n) ⟨p, he.symm⟩).elim
-  · exact fun n _ he ↦ truncatedSlotTwoFivePoint_seamFive_height _ _ _ (t n).property.1 he
+  · exact fun n _ he ↦ (truncatedSlotTwoFivePoint_seamFive_height _ _ _ (t n).property.1 he).2
   · exact fun n ↦ disjoint_left.mp disjoint_slotTwoFiveChart_taperedCable (hf n)
   · exact fun n ↦ disjoint_left.mp disjoint_slotTwoFiveChart_barZeroThree (hf n)
 
@@ -303,6 +303,18 @@ theorem truncatedSlotTwoFivePoint_inj_in_printed {u v : Torus} {s r t w : ℝ}
     (h : k (truncatedSlotTwoFivePoint u s hs t) = k (truncatedSlotTwoFivePoint v r hr w)) :
     u = v ∧ s = r ∧ t = w :=
   truncatedSlotTwoFivePoint_inj hs hr ((truncatedCore_openEmbedding H J a b c d i j).injective h)
+
+/-- The truncated 2|4 and 2|5 interfaces remain disjoint in the actual
+printed quotient (X Figure 3). -/
+theorem truncatedSlotsTwoFourTwoFive_ne (u v : Torus) {s r : ℝ}
+    (hs : 4 < s) (hr : 4 < r) (t w : ℝ) :
+    k (truncatedSlotTwoFourPoint u s hs t) ≠ k (truncatedSlotTwoFivePoint v r hr w) := by
+  intro he
+  have h := (truncatedCore_openEmbedding H J a b c d i j).injective he
+  have h₀ : truncatedSlotTwoFourPoint u s hs t ∈ slotTwoFourChart.source :=
+    slotTwoFourChart.map_target (truncatedPolar_mem_target u hs _)
+  have h₁ := truncatedSlotTwoFivePoint_mem_source v r hr w
+  exact disjoint_left.mp disjoint_slotTwoFourChart_slotTwoFiveChart h₀ (h.symm ▸ h₁)
 
 /-- The truncated 2|5 arc in the printed exterior, oriented from seam 5
 to seam 2 (X Figure 3). -/

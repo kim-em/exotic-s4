@@ -559,7 +559,7 @@ theorem truncatedSlotTwoFourPoint_no_core_limit {ι : Type*} {l : Filter ι} [Ne
   exact filledBase_ne_zero x
     (tendsto_nhds_unique (filledBase.continuous.continuousAt.tendsto.comp hx) hb)
 
-private theorem slotTwoFourChart_filledBase {x : OSpace} (hx : x ∈ slotTwoFourChart.source) :
+theorem slotTwoFourChart_filledBase {x : OSpace} (hx : x ∈ slotTwoFourChart.source) :
     filledBase x = (slotTwoFourChart x).2 := by
   let q := slotTwoFourChart x
   have h := filledBase_stationary_symm _ _ (rawSlotCoords q (slotTwoFourChart.map_source hx))

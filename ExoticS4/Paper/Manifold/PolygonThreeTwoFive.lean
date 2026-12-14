@@ -316,7 +316,7 @@ bar height at least the outward depth (X Figure 3). -/
 theorem truncatedSlotTwoFivePoint_seamFive_height (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : 0 ≤ t) {p : Domain}
     (he : truncatedSlotTwoFivePoint u s hs t = seamFiveCollar p) :
-    s ≤ p.2.2 := by
+    ‖(seamFiveCoord p).1‖ = Real.exp s ∧ s ≤ p.2.2 := by
   let v := logRatio u s hs t
   let q := truncatedPolar u s v
   have hq := polar_mem_five u hs v
@@ -363,7 +363,8 @@ theorem truncatedSlotTwoFivePoint_seamFive_height (u : Torus) (s : ℝ) (hs : 4 
   have hle' : baseSeamRadius p.2.1 s ≤ baseSeamRadius p.2.1 p.2.2 := by
     rw [← hp, ← hr₀, hp, ← hy, hr]
     exact Real.exp_le_exp.mpr (by linarith)
-  apply unitSigmoid_strictMono.le_iff_le.mp
+  refine ⟨by rw [← hfiber, truncationSeamFive_fiber, norm_outerFiber],
+    unitSigmoid_strictMono.le_iff_le.mp ?_⟩
   unfold baseSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
@@ -373,7 +374,7 @@ bar height at least the outward depth (X Figure 3). -/
 theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : t ≤ 1) {p : Domain}
     (he : truncatedSlotTwoFivePoint u s hs t = seamTwoCollar p) :
-    s ≤ p.2.2 := by
+    ‖(p.2.1 : ℂ) - 1‖ = Real.exp (-s) ∧ s ≤ p.2.2 := by
   let v := logRatio u s hs t
   let q := truncatedPolar u s v
   have hq := polar_mem_five u hs v
@@ -416,7 +417,7 @@ theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 <
   have hle' : fiberSeamRadius p.2.1 s ≤ fiberSeamRadius p.2.1 p.2.2 := by
     rw [← hp₀, ← hr₀, hp₀, ← hx, hr]
     exact Real.exp_le_exp.mpr (sub_le_sub_left hle _)
-  apply unitSigmoid_strictMono.le_iff_le.mp
+  refine ⟨by rw [← hp₀, truncationSeamTwoAtOne_norm], unitSigmoid_strictMono.le_iff_le.mp ?_⟩
   unfold fiberSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
@@ -448,6 +449,18 @@ private theorem slotTwoFiveBase_mem {x : OSpace} (hx : x ∈ slotTwoFiveChart.so
   change 0 < ‖(slotTwoFiveChart x).2 - 0‖ ∧ ‖(slotTwoFiveChart x).2 - 0‖ < 1 / 4 at h
   change 0 < ‖filledBase x - 1‖ ∧ ‖filledBase x - 1‖ < 1 / 4
   simpa only [slotTwoFiveChart_filledBase hx, add_sub_cancel_right, sub_zero] using h
+
+/-- The two interfaces of polygon 3 occupy disjoint base annuli
+in the original core (X Figure 3). -/
+theorem disjoint_slotTwoFourChart_slotTwoFiveChart :
+    Disjoint slotTwoFourChart.source slotTwoFiveChart.source := by
+  rw [disjoint_left]
+  intro x h₀ h₁
+  have hb : filledBase x ∈ baseEndAnnulus 0 := by
+    rw [slotTwoFourChart_filledBase h₀]
+    exact (slotTwoFourChart_target ▸ slotTwoFourChart.map_source h₀).2
+  exact (not_lt_of_ge (baseEndAnnulus_one_re (slotTwoFiveBase_mem h₁)).le)
+    (baseEndAnnulus_zero_re hb)
 
 /-- The 2|5 interface misses seam 4, whose base is near 0
 (X l.658–669 and Figure 3). -/
