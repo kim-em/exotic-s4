@@ -129,7 +129,7 @@ theorem sectionAt_place (p : DiskPlacement) (S : Set (DiskPlane × ℝ)) (t : �
 /-- Specified product neighbourhoods of both boundary webs. This is a
 property of the actual subset in the thickened disk (BHPW l.597–620). -/
 def HasProductEnds (S : Set (DiskPlane × ℝ)) (K L : Set DiskPlane) (ε : ℝ) : Prop :=
-  (∀ t ∈ Icc 0 ε, sectionAt S t = K) ∧
+  0 < ε ∧ (∀ t ∈ Icc 0 ε, sectionAt S t = K) ∧
     ∀ t ∈ Icc (1 - ε) 1, sectionAt S t = L
 
 /-- Product collars are preserved with the same width under the actual
@@ -138,14 +138,14 @@ theorem HasProductEnds.place {S : Set (DiskPlane × ℝ)} {K L : Set DiskPlane} 
     (h : HasProductEnds S K L ε) (p : DiskPlacement) :
     HasProductEnds (p.place S) (p '' K) (p '' L) ε := by
   simpa only [HasProductEnds, sectionAt_place] using
-    And.intro (fun t ht => congrArg (Set.image p) (h.1 t ht))
-      (fun t ht => congrArg (Set.image p) (h.2 t ht))
+    And.intro h.1 (And.intro (fun t ht => congrArg (Set.image p) (h.2.1 t ht))
+      (fun t ht => congrArg (Set.image p) (h.2.2 t ht)))
 
 /-- The actual product cylinder has the specified web on both product
-ends for every collar width at most one (BHPW l.597–620). -/
-theorem cylinder_hasProductEnds (K : Set DiskPlane) {ε : ℝ} (hε : ε ≤ 1) :
+ends for every positive collar width at most one (BHPW l.597–620). -/
+theorem cylinder_hasProductEnds (K : Set DiskPlane) {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1) :
     HasProductEnds (cylinder K 0 1) K K ε := by
-  exact ⟨fun t ht => Set.ext (fun _ => and_iff_left ⟨ht.1, ht.2.trans hε⟩),
+  exact ⟨hε0, fun t ht => Set.ext (fun _ => and_iff_left ⟨ht.1, ht.2.trans hε⟩),
     fun t ht => Set.ext (fun _ => and_iff_left
       ⟨(sub_nonneg.mpr hε).trans ht.1, ht.2⟩)⟩
 

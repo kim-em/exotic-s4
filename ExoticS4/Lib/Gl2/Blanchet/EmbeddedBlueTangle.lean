@@ -214,10 +214,10 @@ theorem productTrace_inter_side :
 
 /-- Both product end collars of the entire embedded trace have the
 original web as their spatial section (BHPW l.597–620). -/
-theorem productTrace_hasProductEnds {ε : ℝ} (hε : ε ≤ 1) :
+theorem productTrace_hasProductEnds {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1) :
     DiskPlacement.HasProductEnds (range W.productParametrization) W.carrier W.carrier ε := by
   simpa only [range_productParametrization] using
-    DiskPlacement.cylinder_hasProductEnds W.carrier hε
+    DiskPlacement.cylinder_hasProductEnds W.carrier hε0 hε
 
 /-- An arbitrary smooth planar placement acts on the actual entire
 tangle, including endpoints (BHPW l.597–620). -/
