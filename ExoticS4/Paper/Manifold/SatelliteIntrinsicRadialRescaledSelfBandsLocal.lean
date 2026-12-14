@@ -6,8 +6,8 @@ import ExoticS4.Paper.Manifold.GenusTwoSmooth
 /-!
 # Self-band regularity of the rescaled intrinsic satellite comparison
 
-Paper X describes the three annuli of the handle-bar marking (lines 648–655)
-and the strand annuli of the knot bar (lines 856–860, 867–874). The rescaled radial
+Paper X describes the three annuli of the handle-bar marking (lines 649–656)
+and the strand annuli of the knot bar (lines 857–861, 868–875). The rescaled radial
 comparison fixes the two puncture walls pointwise. Given the exact self-band
 formula, the comparison is a local `C¹` diffeomorphism on each open band and
 fails to be `C²` at the central cuff.
@@ -141,7 +141,7 @@ private theorem continuousAt_normalizedBoundaryEquiv_selfCuff (i : Fin 2) {R : �
 
 /-- The standard boundary comparison retains its exact native self-band
 parametrizations, with the same planar normalizations for the pants and cuffs
-(X, lines 648–655, 856–860, 867–874). -/
+(X, lines 649–656, 857–861, 868–875). -/
 private theorem exists_standardBoundaryHomeomorph_selfBands :
     ∃ (R : Bool → ℝ) (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15)),
       ∃ (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ)), (∀ b, E b 0 = 0 ∧ E b 1 = 1) ∧
@@ -185,7 +185,7 @@ end StandardBoundarySelfBands
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
 /-- The rescaled radial comparison fixes both original puncture walls
-pointwise (X, lines 648–655, 856–860, 867–874). -/
+pointwise (X, lines 649–656, 857–861, 868–875). -/
 theorem radialRescaledPhysicalBoundary_selfCollar (s : I) (b : Bool) (w : Circle)
     (t : InnerHeight) :
     radialRescaledPhysicalBoundary p hp n s (selfCollar p hp n b (w, t)) =
@@ -205,18 +205,18 @@ theorem radialRescaledPhysicalBoundary_selfCollar (s : I) (b : Bool) (w : Circle
 
 private abbrev IntrinsicBoundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 856–866). -/
+/-- The compact bar atlas used by its intrinsic boundary (X, lines 857–867). -/
 local instance radialRescaledSelfBandBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- The smooth structure on the compact knot bar (X, lines 856–866). -/
+/-- The smooth structure on the compact knot bar (X, lines 857–867). -/
 local instance radialRescaledSelfBandBarManifold :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
 /-- The smooth structure induced on the boundary of the knot bar
-(X, lines 856–860). -/
+(X, lines 857–861). -/
 local instance radialRescaledSelfBandBoundaryManifold :
     IsManifold (𝓡 2) ∞ (IntrinsicBoundary p hp) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -224,7 +224,7 @@ local instance radialRescaledSelfBandBoundaryManifold :
 /-- Given the self-band radii `0 < R b < 1 / 15` and a marked-surface
 homeomorphism `H`, this formula specifies its angular and height coordinates
 throughout each closed self band in the original puncture wall coordinates
-(X, lines 648–655, 856–860, 867–874). -/
+(X, lines 649–656, 857–861, 868–875). -/
 abbrev RadialRescaledSelfBandFormula (R : Bool → ℝ)
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) :=
@@ -236,7 +236,7 @@ abbrev RadialRescaledSelfBandFormula (R : Bool → ℝ)
 set_option maxRecDepth 4096 in
 /-- A single rescaled marked comparison has the normalized pants, cuff,
 exterior collar and exact native self-band formulas
-(X, lines 648–655, 856–860, 867–874). -/
+(X, lines 649–656, 857–861, 868–875). -/
 theorem exists_intrinsicRadialRescaledStandardBoundary_selfBands :
     ∃ (R : Bool → ℝ) (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
       (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ)),
@@ -324,7 +324,7 @@ private theorem cuffInclusion_local (j : Fin 3) (q : Circle × ℝ) :
 /-- Given radii `0 < R b < 1 / 15` and a homeomorphism satisfying
 `RadialRescaledSelfBandFormula`, its restriction is a `C¹` local diffeomorphism
 at every point of each open self band, including its central cuff
-(X, lines 648–655, 856–860, 867–874). -/
+(X, lines 649–656, 857–861, 868–875). -/
 theorem intrinsicRadialRescaledSelfBand_local {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : RadialRescaledSelfBandFormula p hp n R hR H)
@@ -351,7 +351,7 @@ private def openBandHeights : Opens ℝ := ⟨Ioo (-1) 1, isOpen_Ioo⟩
 /-- Given radii `0 < R b < 1 / 15` and a homeomorphism satisfying
 `RadialRescaledSelfBandFormula`, the intrinsic wall height shows that the
 homeomorphism fails to be `C²` at every point of either central self cuff
-(X, lines 648–655, 856–860, 867–874). -/
+(X, lines 649–656, 857–861, 868–875). -/
 theorem intrinsicRadialRescaledSelfBand_not_contMDiffAt_two {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : RadialRescaledSelfBandFormula p hp n R hR H)

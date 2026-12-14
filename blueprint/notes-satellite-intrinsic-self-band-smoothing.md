@@ -1,7 +1,7 @@
 # Intrinsic satellite self-band smoothing and wall protection
 
-Paper X, §2.2, lines 648–655, specifies the two self annuli and the external
-annulus in the genus-two boundary marking. Section 2.4, lines 856–874, describes
+Paper X, §2.2, lines 649–656, specifies the two self annuli and the external
+annulus in the genus-two boundary marking. Section 2.4, lines 857–875, describes
 the pants product in the strand tube and the self and external circles of the
 knot bar. The radial interpolation and height regularization below implement
 that marking in the Lean model.

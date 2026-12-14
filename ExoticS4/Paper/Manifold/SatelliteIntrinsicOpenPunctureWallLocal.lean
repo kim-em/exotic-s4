@@ -11,7 +11,7 @@ coordinates, the pants Möbius map, and a plane diffeomorphism fixing `0` and `1
 
 The wall coordinates and corrections implement the genus-two marking and
 the decomposition of the knot-bar boundary into strand annuli and a
-four-holed sphere (Paper X, §2.2, lines 648–655, and §2.4, lines 856–874).
+four-holed sphere (Paper X, §2.2, lines 649–656, and §2.4, lines 857–875).
 -/
 
 open TauCeti Set Filter Topology TopologicalSpace Manifold
@@ -34,8 +34,8 @@ private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev PlaneDiff := ℂ ≃ₘ[ℝ] ℂ
 
 /-- The selected half of the puncture wall, with endpoints and the central
-meridian omitted (X, lines 648–655 and 856–874). -/
-def punctureWallBank (upper : Bool) : Opens (Circle × outsideHeights) :=
+meridian omitted (X, lines 649–656 and 857–875). -/
+def punctureWallHalf (upper : Bool) : Opens (Circle × outsideHeights) :=
   ⟨{q | onBank upper q.2.val}, by
     have hc : Continuous (fun q : Circle × outsideHeights ↦ q.2.val) :=
       continuous_subtypeVal.comp continuous_snd
@@ -43,28 +43,28 @@ def punctureWallBank (upper : Bool) : Opens (Circle × outsideHeights) :=
     · exact isOpen_lt hc continuous_const
     · exact isOpen_lt continuous_const hc⟩
 
-private def wallBankAxial (upper : Bool) (t : ℝ) : ℝ :=
+private def wallHalfAxial (upper : Bool) (t : ℝ) : ℝ :=
   (if upper then 5 / 2 else -3 / 2) - t
 
-private def wallBankAxialDiff (upper : Bool) : ℝ ≃ₘ[ℝ] ℝ where
-  toFun := wallBankAxial upper
-  invFun := wallBankAxial upper
-  left_inv t := by unfold wallBankAxial; ring
-  right_inv t := by unfold wallBankAxial; ring
+private def wallHalfAxialDiff (upper : Bool) : ℝ ≃ₘ[ℝ] ℝ where
+  toFun := wallHalfAxial upper
+  invFun := wallHalfAxial upper
+  left_inv t := by unfold wallHalfAxial; ring
+  right_inv t := by unfold wallHalfAxial; ring
   contMDiff_toFun := (contDiff_const.sub contDiff_id).contMDiff
   contMDiff_invFun := (contDiff_const.sub contDiff_id).contMDiff
 
-private theorem wallBankAxial_range (upper : Bool) (x : punctureWallBank upper) :
-    wallBankAxial upper x.val.2.val ∈ Ioo (-(2 : ℝ)) 2 := by
+private theorem wallHalfAxial_range (upper : Bool) (x : punctureWallHalf upper) :
+    wallHalfAxial upper x.val.2.val ∈ Ioo (-(2 : ℝ)) 2 := by
   have ht := x.val.2.property
   have hx : onBank upper x.val.2.val := x.property
-  cases upper <;> simp [wallBankAxial, onBank] at hx ⊢ <;> constructor <;> linarith [ht.1, ht.2]
+  cases upper <;> simp [wallHalfAxial, onBank] at hx ⊢ <;> constructor <;> linarith [ht.1, ht.2]
 
-private def wallBankLevel (upper : Bool) (x : punctureWallBank upper) : Height :=
-  ⟨wallBankAxial upper x.val.2.val, wallBankAxial_range upper x⟩
+private def wallHalfLevel (upper : Bool) (x : punctureWallHalf upper) : Height :=
+  ⟨wallHalfAxial upper x.val.2.val, wallHalfAxial_range upper x⟩
 
-private def wallBankStrip (b upper : Bool) (x : punctureWallBank upper) : stripSide b :=
-  ⟨(x.val.1, wallBankLevel upper x), by
+private def wallHalfStrip (b upper : Bool) (x : punctureWallHalf upper) : stripSide b :=
+  ⟨(x.val.1, wallHalfLevel upper x), by
     rintro ⟨_, hh⟩
     have h := abs_le.mp hh
     have ht := x.val.2.property
@@ -74,44 +74,44 @@ private def wallBankStrip (b upper : Bool) (x : punctureWallBank upper) : stripS
     · change _ ∧ 5 / 2 - x.val.2.val ≤ 1 / 2 at h
       linarith [ht.2]⟩
 
-private theorem wallBank_rim (upper : Bool) (x : punctureWallBank upper) :
-    (openRimParam (wallBankLevel upper x)).val =
+private theorem wallHalf_rim (upper : Bool) (x : punctureWallHalf upper) :
+    (openRimParam (wallHalfLevel upper x)).val =
       (0, (⟨x.val.2.val, x.val.2.property.1.le, x.val.2.property.2.le⟩ : I)) := by
   have ht := x.val.2.property
   cases upper
-  · have h := openRimParam_lower (wallBankLevel false x) (by
+  · have h := openRimParam_lower (wallHalfLevel false x) (by
       change -3 / 2 - x.val.2.val ≤ -(3 / 2)
       linarith [ht.1])
     refine Prod.ext h.1 (Subtype.ext (h.2.trans ?_))
     change -3 / 2 - (-3 / 2 - x.val.2.val) = x.val.2.val
     ring
-  · have h := openRimParam_upper (wallBankLevel true x) (by
+  · have h := openRimParam_upper (wallHalfLevel true x) (by
       change 3 / 2 ≤ 5 / 2 - x.val.2.val
       linarith [ht.2])
     refine Prod.ext h.1 (Subtype.ext (h.2.trans ?_))
     change 5 / 2 - (5 / 2 - x.val.2.val) = x.val.2.val
     ring
 
-private def wallSectorPoint (b upper : Bool) (x : punctureWallBank upper) : sectorPants :=
-  stripPlane b (wallBankStrip b upper x)
+private def wallSectorPoint (b upper : Bool) (x : punctureWallHalf upper) : sectorPants :=
+  stripPlane b (wallHalfStrip b upper x)
 
-private theorem wallSectorPoint_local (b upper : Bool) (x : punctureWallBank upper) :
+private theorem wallSectorPoint_local (b upper : Bool) (x : punctureWallHalf upper) :
     IsLocalDiffeomorphAt CylinderModel 𝓘(ℝ, ℂ) ∞
       (fun q ↦ (wallSectorPoint b upper q).val) x := by
-  let t := wallBankLevel upper x
+  let t := wallHalfLevel upper x
   have ht := ((isLocalDiffeomorph_subtype_val (U := outsideHeights) x.val.2).comp
-    (hg := (wallBankAxialDiff upper).isLocalDiffeomorph x.val.2.val)).comp
+    (hg := (wallHalfAxialDiff upper).isLocalDiffeomorph x.val.2.val)).comp
       (hg := logTime_local t.property)
   have hc := (isLocalDiffeomorph_subtype_val («I» := CylinderModel) x).comp
     (hg := ((Diffeomorph.refl (𝓡 1) Circle ∞).isLocalDiffeomorph x.val.1).prodMap ht)
   have hp := hc.comp (hg := isLocalDiffeomorph_polar (V := ℂ) _)
   let d : ℂ ≃ₘ[ℝ] ℂ := if b then
     (ContinuousLinearEquiv.neg ℝ : ℂ ≃L[ℝ] ℂ).toDiffeomorph else Diffeomorph.refl _ _ _
-  have he : (fun q : punctureWallBank upper ↦ (wallSectorPoint b upper q).val) =
+  have he : (fun q : punctureWallHalf upper ↦ (wallSectorPoint b upper q).val) =
       d ∘ TauCeti.polar ∘ Prod.map (id : Circle → Circle)
-        (logTime ∘ wallBankAxial upper ∘ (Subtype.val : outsideHeights → ℝ)) ∘ Subtype.val := by
+        (logTime ∘ wallHalfAxial upper ∘ (Subtype.val : outsideHeights → ℝ)) ∘ Subtype.val := by
     funext q
-    let l := wallBankLevel upper q
+    let l := wallHalfLevel upper q
     have hr : 0 < (2 + l.val) / (2 - l.val) :=
       div_pos (by linarith [l.property.1]) (by linarith [l.property.2])
     change (endRadius l : ℂ) * (markedAngle b q.val.1 : ℂ) =
@@ -123,30 +123,30 @@ private theorem wallSectorPoint_local (b upper : Bool) (x : punctureWallBank upp
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
 
-private def roundedWallPoint (b upper : Bool) (x : punctureWallBank upper) : boundaryFaces p hp :=
-  physicalAmbient p hp n s (stripHomeomorph p hp n b (wallBankStrip b upper x)).val
+private def roundedWallPoint (b upper : Bool) (x : punctureWallHalf upper) : boundaryFaces p hp :=
+  physicalAmbient p hp n s (stripHomeomorph p hp n b (wallHalfStrip b upper x)).val
 
-private theorem roundedWallPoint_mem (b upper : Bool) (E : PlaneDiff) (x : punctureWallBank upper) :
+private theorem roundedWallPoint_mem (b upper : Bool) (E : PlaneDiff) (x : punctureWallHalf upper) :
     roundedWallPoint p hp n s b upper x ∈ (normalizedChart p hp n s b E).source := by
   rw [normalizedChart_source]
-  exact (roundCutSide p hp n s b (stripHomeomorph p hp n b (wallBankStrip b upper x))).property
+  exact (roundCutSide p hp n s b (stripHomeomorph p hp n b (wallHalfStrip b upper x))).property
 
-/-- Given a plane diffeomorphism `E` fixing `0` and `1`, take the normalized
+/-- Given a planar diffeomorphism `E` fixing `0` and `1`, take the normalized
 open pants coordinate on either half of a puncture wall
-(X, lines 648–655 and 856–874). -/
+(X, lines 649–656 and 857–875). -/
 def normalizedPunctureWallPoint (b upper : Bool) (E : PlaneDiff)
-    (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallBank upper) : planarPants :=
+    (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallHalf upper) : planarPants :=
   ⟨normalizedChart p hp n s b E (roundedWallPoint p hp n s b upper x), by
     change _ ∈ PantsShear.pants
     rw [← normalizedChart_target p hp n s b E h₀ h₁]
     exact (normalizedChart p hp n s b E).map_source (roundedWallPoint_mem p hp n s b upper E x)⟩
 
 set_option maxRecDepth 4096 in
-/-- Given a plane diffeomorphism `E` fixing `0` and `1`, the normalized coordinate
+/-- Given a planar diffeomorphism `E` fixing `0` and `1`, the normalized coordinate
 on either puncture wall half is a smooth local diffeomorphism into the model
-pants (X, lines 648–655 and 856–874). -/
+pants (X, lines 649–656 and 857–875). -/
 theorem normalizedPunctureWallPoint_local (b upper : Bool) (E : PlaneDiff)
-    (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallBank upper) :
+    (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallHalf upper) :
     IsLocalDiffeomorphAt CylinderModel 𝓘(ℝ, ℂ) ∞
       (normalizedPunctureWallPoint p hp n s b upper E h₀ h₁) x := by
   let Z := normalizedPunctureWallPoint p hp n s b upper E h₀ h₁
@@ -161,7 +161,7 @@ theorem normalizedPunctureWallPoint_local (b upper : Bool) (E : PlaneDiff)
       E ∘ Subtype.val ∘ ProductBar.pantsMobius ∘ sectorPantsDiffeomorph ∘
         wallSectorPoint b upper := by
     funext q
-    let v := wallBankStrip b upper q
+    let v := wallHalfStrip b upper q
     let y := stripHomeomorph p hp n b v
     change E (planarChart p hp n b
         ((physicalAmbient p hp n s).symm (physicalAmbient p hp n s y.val))) = _
@@ -177,17 +177,17 @@ set_option maxRecDepth 4096 in
 set_option maxHeartbeats 800000 in
 -- Comparing native subtypes unfolds the product-boundary placement.
 private theorem radialRescaledPhysicalBoundary_punctureWall (b upper : Bool)
-    (x : punctureWallBank upper) :
+    (x : punctureWallHalf upper) :
     radialRescaledPhysicalBoundary p hp n s (roundedWallPoint p hp n s b upper x) =
       placementHomeomorph p hp n (punctureWallCoordinates b x.val) := by
   let a := punctureWallCoordinates b x.val
   let P := placementHomeomorph p hp n
-  let y := (stripHomeomorph p hp n b (wallBankStrip b upper x)).val
+  let y := (stripHomeomorph p hp n b (wallHalfStrip b upper x)).val
   have ha : (P.symm y).val = a.val := by
-    have h := strip_coordinates p hp n b (wallBankStrip b upper x)
+    have h := strip_coordinates p hp n b (wallHalfStrip b upper x)
     change (P.symm y).val = ((halfAnnulus b (x.val.1, (openRimParam
-      (wallBankLevel upper x)).val.1)).val, (openRimParam (wallBankLevel upper x)).val.2) at h
-    rw [wallBank_rim] at h
+      (wallHalfLevel upper x)).val.1)).val, (openRimParam (wallHalfLevel upper x)).val.2) at h
+    rw [wallHalf_rim] at h
     exact h.trans (punctureWallCoordinates_val b x.val).symm
   have hy : P a = y := P.eq_symm_apply.mp (Subtype.ext ha.symm)
   have hf : radialProductBoundaryWith innerRadialParameterChange a = a := by
@@ -229,11 +229,11 @@ private abbrev StandardPantsFormula (E : Bool → PlaneDiff)
 /-- Given plane diffeomorphisms `E` fixing `0` and `1` and a homeomorphism `H`
 satisfying the normalized radial formula on the open pants, the comparison
 agrees with the original meridian and height parametrization on either half
-of each puncture wall (X, lines 648–655 and 856–874). -/
+of each puncture wall (X, lines 649–656 and 857–875). -/
 theorem intrinsicRadialRescaledPunctureWall_eq
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
-    (i : Fin 2) (upper : Bool) (x : punctureWallBank upper) :
+    (i : Fin 2) (upper : Bool) (x : punctureWallHalf upper) :
     let b := decide (i = 1)
     let z := normalizedPunctureWallPoint p hp n s b upper (E b) (hE b).1 (hE b).2 x
     H (pantsInclusion i z) = (punctureWallDiffeomorph p hp n b x.val).val := by
@@ -270,18 +270,18 @@ private theorem openWallPantsInclusion_local (i : Fin 2) (z : planarPants) :
 /-- Given plane diffeomorphisms `E` fixing `0` and `1` and a homeomorphism `H`
 satisfying the normalized radial formula on the open pants, the comparison is
 a smooth local diffeomorphism at every puncture-wall point away from the end
-circles and central self cuffs (X, lines 648–655 and 856–874). -/
+circles and central self cuffs (X, lines 649–656 and 857–875). -/
 theorem intrinsicRadialRescaledPunctureWall_local
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
-    (i : Fin 2) (upper : Bool) (x : punctureWallBank upper) :
+    (i : Fin 2) (upper : Bool) (x : punctureWallHalf upper) :
     let b := decide (i = 1)
     let z := normalizedPunctureWallPoint p hp n s b upper (E b) (hE b).1 (hE b).2 x
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ H (pantsInclusion i z) := by
   let b := decide (i = 1)
   let Z := normalizedPunctureWallPoint p hp n s b upper (E b) (hE b).1 (hE b).2
   let D := punctureWallDiffeomorph p hp n b
-  let target (q : punctureWallBank upper) : IntrinsicBoundary p hp := (D q.val).val
+  let target (q : punctureWallHalf upper) : IntrinsicBoundary p hp := (D q.val).val
   have he : H ∘ (pantsInclusion i ∘ Z) = target :=
     funext (intrinsicRadialRescaledPunctureWall_eq p hp n s E hE H hH i upper)
   have ht : IsLocalDiffeomorphAt CylinderModel (𝓡 2) ∞ target x :=
@@ -304,7 +304,7 @@ homeomorphism `H` satisfying the radial formula on both self bands, the
 corrected comparison is a smooth local diffeomorphism wherever `H` is.
 On the open bands this follows from the corrected height formula. On the
 complement it follows from agreement on a neighborhood
-(X, lines 648–655 and 856–874). -/
+(X, lines 649–656 and 857–875). -/
 theorem intrinsicRadialRescaledSmoothSelfBand_local_of_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
@@ -335,14 +335,14 @@ theorem intrinsicRadialRescaledSmoothSelfBand_local_of_local {δ : Fin 2 → ℝ
 diffeomorphisms `E` fixing `0` and `1`, and a homeomorphism `H` satisfying
 the radial formulas on the open pants and self bands, the corrected comparison
 is a smooth local diffeomorphism at the normalized pants coordinates on both
-halves of each open puncture wall (X, lines 648–655 and 856–874). -/
+halves of each open puncture wall (X, lines 649–656 and 857–875). -/
 theorem intrinsicRadialRescaledSmoothPunctureWall_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
     (hband : RadialRescaledSelfBandFormula p hp n R hR H)
-    (i : Fin 2) (upper : Bool) (x : punctureWallBank upper) :
+    (i : Fin 2) (upper : Bool) (x : punctureWallHalf upper) :
     let b := decide (i = 1)
     let z := normalizedPunctureWallPoint p hp n s b upper (E b) (hE b).1 (hE b).2 x
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ ((intrinsicSmoothSelfBandCorrection hδ hR).trans H)
@@ -354,7 +354,7 @@ theorem intrinsicRadialRescaledSmoothPunctureWall_local {δ : Fin 2 → ℝ}
 diffeomorphisms `E` fixing `0` and `1`, and a homeomorphism `H` satisfying
 the radial formulas on the open pants and self bands, the corrected comparison
 is a smooth local diffeomorphism at the preimage of every interior wall point,
-including the central meridian (X, lines 648–655 and 856–874). -/
+including the central meridian (X, lines 649–656 and 857–875). -/
 theorem intrinsicRadialRescaledSmoothPunctureWall_preimage_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
@@ -411,7 +411,7 @@ theorem intrinsicRadialRescaledSmoothPunctureWall_preimage_local {δ : Fin 2 →
       · have hh : ¬ 1 / 2 < q.2.val := not_lt_of_ge hl.le
         simpa only [upper, decide_eq_false hh, onBank, Bool.false_eq_true, ite_false] using hl
       · simpa only [upper, decide_eq_true hu, onBank, ite_true] using hu
-    let q' : punctureWallBank upper := ⟨q, hb⟩
+    let q' : punctureWallHalf upper := ⟨q, hb⟩
     let z := normalizedPunctureWallPoint p hp n s b upper (E b) (hE b).1 (hE b).2 q'
     have hz : pantsInclusion i z = x := by
       have he : H (pantsInclusion i z) = y :=

@@ -5,9 +5,9 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 /-!
 # A smooth height profile through the self cuffs
 
-Paper X §2.2, lines 648–655, specifies the self annuli in the genus-two
+Paper X §2.2, lines 649–656, specifies the self annuli in the genus-two
 marking. Its knot-bar construction in §2.4 chooses the strand meridians as
-the self circles (lines 867–874). The smooth height used here regularizes
+the self circles (lines 868–875). The smooth height used here regularizes
 the absolute value in the native self-band height.
 
 Given a positive smoothing width `δ` and a positive radius `R`, the height
@@ -28,7 +28,7 @@ open SmoothRadialModel
 open private transitionTerm from ExoticS4.Paper.Manifold.SatelliteSmoothRadialAffineOuter
 
 /-- The absolute value smoothed at scale `δ` for the self-band height
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 def regularizedAbs (δ t : ℝ) : ℝ := 2 * cutoffMax δ t 0 - t
 
 private theorem regularizedAbs_eq_sqrt (δ t : ℝ) :
@@ -44,7 +44,7 @@ private theorem radicand_pos {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
       (mul_nonneg (sq_nonneg _) (Real.smoothTransition.nonneg _))
 
 /-- Given `0 ≤ δ` and `δ ≤ |t|`, the smoothed absolute value equals `|t|`
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 theorem regularizedAbs_eq_abs {δ t : ℝ} (hδ : 0 ≤ δ) (h : δ ≤ |t|) :
     regularizedAbs δ t = |t| := by
   have hg : δ ≤ |t - (0 : ℝ)| := by simpa using h
@@ -102,7 +102,7 @@ private theorem hasDerivAt_regularizedAbs {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
 
 /-- Given a positive smoothing width, the derivative of the regularized absolute value
 satisfies the inequality used for strict decrease of the height
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 theorem regularizedAbs_sub_mul_deriv_nonneg {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     0 ≤ regularizedAbs δ t - t * deriv (regularizedAbs δ) t := by
   let a := regularizedAbs δ t
@@ -126,12 +126,12 @@ theorem regularizedAbs_sub_mul_deriv_nonneg {δ : ℝ} (hδ : 0 < δ) (t : ℝ) 
       ring
 
 /-- Signed height with the regularized absolute value in the denominator
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 def height (δ R t : ℝ) : ℝ :=
   1 / 2 - 16 * R * (t / (1 + (3 + 4 * R) * regularizedAbs δ t))
 
 /-- Given `0 ≤ δ` and `δ ≤ |t|`, the signed height agrees with the native height formula
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 theorem height_eq_native {δ R t : ℝ} (hδ : 0 ≤ δ) (ht : δ ≤ |t|) :
     height δ R t = 1 / 2 - 16 * R * t / (1 + (3 + 4 * R) * |t|) := by
   rw [height, regularizedAbs_eq_abs hδ ht, mul_div_assoc]
@@ -183,7 +183,7 @@ theorem height_strictAnti {δ R : ℝ} (hδ : 0 < δ) (hR : 0 < R) :
   strictAnti_of_deriv_neg (deriv_height_neg hδ hR)
 
 /-- Given a positive smoothing width and radius, the signed height is a smooth local
-diffeomorphism (X §2.2, 648–655 and §2.4, 867–874). -/
+diffeomorphism (X §2.2, 649–656 and §2.4, 868–875). -/
 theorem height_localDiffeomorph {δ R : ℝ} (hδ : 0 < δ) (hR : 0 < R) :
     IsLocalDiffeomorph 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ (height δ R) := by
   intro t
@@ -199,7 +199,7 @@ theorem height_localDiffeomorph {δ R : ℝ} (hδ : 0 < δ) (hR : 0 < R) :
 
 /-- Given a positive smoothing width and radius, the signed height identifies the closed
 unit band with the interval between the endpoint heights
-(X §2.2, 648–655 and §2.4, 867–874). -/
+(X §2.2, 649–656 and §2.4, 868–875). -/
 def heightHomeomorph {δ R : ℝ} (hδ : 0 < δ) (hR : 0 < R) :
     Icc (-1 : ℝ) 1 ≃ₜ Icc (height δ R 1) (height δ R (-1)) := by
   let f (t : Icc (-1 : ℝ) 1) : Icc (height δ R 1) (height δ R (-1)) :=
