@@ -32,6 +32,15 @@ same entire fixed endpoint set. Hence the prescribed inward radial interval
 subsets agree, and `productTrace_inter_side` proves that every matching
 product has exactly the same fixed vertical side boundary.
 
+`orientedRealization` reparametrizes each arc from its even endpoint to
+its odd endpoint. Interval reversal is a smooth diffeomorphism through
+both endpoints, so the entire compact images and their disjointness are
+preserved. `orientedEndpointEquiv` still identifies all original labels;
+`orientedEndpointIndex_flip` realizes the matching involution.
+`even_orientedEndpointIndex` proves the incoming/outgoing parity, and
+`range_oriented_endpoint_at_eq` proves that the two signed endpoint
+subsets are fixed separately, independently of the matching.
+
 The squared radius on a chord is an explicit quadratic. Its derivative is
 strictly negative at the first endpoint and strictly positive at the second.
 `radius_endpoint_derivatives` therefore proves transversality to the disk
@@ -84,8 +93,8 @@ is warranted.
 
 Baseline full local `nice -n 10 lake build` and `nice -n 10 lake lint`
 passed, with CILint regenerated immediately before each command.
-Final validation is recorded in the PR body. All 49 public declarations
+Final validation is recorded in the PR body. All 64 public declarations
 were checked with `#print axioms`: only `propext`, `Classical.choice` and
 `Quot.sound` occur, with no `sorryAx`. The Lean module has fewer than
-500 lines. Only this worktree's own build output is removed when the
+700 lines. Only this worktree's own build output is removed when the
 work ends.

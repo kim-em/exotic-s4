@@ -4,6 +4,7 @@ public import ExoticS4.Lib.Gl2.Matching
 public import ExoticS4.Lib.Gl2.Blanchet.RadialProductCollar
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.EqLine
 public import TauCeti.Geometry.Manifold.Immersion.ModelChange
+public import TauCeti.Geometry.Manifold.Instances.Icc
 public import TauCeti.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.Convex.StrictConvexSpace
 
@@ -459,6 +460,152 @@ theorem productTrace_inter_side {m : ℕ} (a : Matching m) :
       (Metric.sphere 0 1 ×ˢ Icc 0 1) =
         range (fun i : Fin (2 * m) => point (i.val : ℝ)) ×ˢ Icc 0 1 := by
   rw [(realization a).productTrace_inter_side, range_endpoint]
+
+/-- Reversing the compact interval preserves smoothness at its endpoints
+(BHPW l.597–600; F l.1203–1219). -/
+def intervalReversal : unitInterval ≃ₘ^∞⟮𝓡∂ 1, 𝓡∂ 1⟯ unitInterval where
+  toEquiv := unitInterval.symmHomeomorph.toEquiv
+  contMDiff_toFun := unitInterval.contMDiff_symm
+  contMDiff_invFun := unitInterval.contMDiff_symm
+
+/-- Reverse an arc when its smaller endpoint has the outgoing parity
+(BHPW l.597–600; F l.1203–1219). -/
+def orientedArc {m : ℕ} (a : Matching m) (i : Fin m) :
+    TauCeti.SmoothEmbedding (𝓡∂ 1) 𝓘(ℝ, DiskPlane) ∞ unitInterval DiskPlane :=
+  if Even (lower a i).val.val then arc a i else
+    TauCeti.SmoothEmbedding.ofIsSmoothEmbedding (arc a i ∘ unitInterval.symm)
+      (TauCeti.isSmoothEmbedding_comp_diffeomorph intervalReversal (arc a i).isSmoothEmbedding)
+
+/-- Parametrizing an arc from its even endpoint to its odd endpoint
+(BHPW l.597–600; F l.1203–1219). -/
+theorem orientedArc_apply {m : ℕ} (a : Matching m) (i : Fin m) (t : unitInterval) :
+    orientedArc a i t = arc a i (if Even (lower a i).val.val then t else unitInterval.symm t) := by
+  by_cases h : Even (lower a i).val.val
+  all_goals simp [orientedArc, h, TauCeti.SmoothEmbedding.ofIsSmoothEmbedding_apply]
+
+/-- Reorienting the arcs preserves their whole compact images
+(BHPW l.597–600; F l.1203–1219). -/
+theorem range_orientedArc {m : ℕ} (a : Matching m) (i : Fin m) :
+    range (orientedArc a i) = range (arc a i) := by
+  by_cases h : Even (lower a i).val.val
+  · simp [orientedArc, h]
+  · simpa [orientedArc, h, TauCeti.SmoothEmbedding.coe_ofIsSmoothEmbedding] using
+      unitInterval.symm_bijective.surjective.range_comp (arc a i)
+
+/-- An actual matching tangle whose incoming endpoints have even labels
+and whose outgoing endpoints have odd labels
+(BHPW l.597–600; F l.1203–1219). -/
+def orientedRealization {m : ℕ} (a : Matching m) : EmbeddedBlueTangle m 0 where
+  arc := orientedArc a
+  circles := TauCeti.SmoothLinkEmbedding.empty
+  arc_disjoint := fun i j hij => by
+    simpa only [range_orientedArc, coe_arc] using pairwise_disjoint_chord a
+      (show lower a i ≠ lower a j from ((lowerEquivFin a).symm.injective.ne hij))
+  arc_circle_disjoint := fun _ j => Fin.elim0 j
+  arc_interior := fun i t ht0 ht1 => by
+    rw [orientedArc_apply]
+    split_ifs
+    · simpa only [arc_apply, chord] using norm_segmentPoint_lt (lower_parameter_ne a i) ht0 ht1
+    · simpa only [arc_apply, chord, unitInterval.coe_symm_eq] using
+        norm_segmentPoint_lt (lower_parameter_ne a i) (sub_pos.mpr ht1) (sub_lt_self 1 ht0)
+  arc_boundary := fun i => by
+    by_cases h : Even (lower a i).val.val <;>
+      simp [orientedArc_apply, h, arc_apply, chord, segmentPoint, norm_point]
+  circle_interior := fun j => Fin.elim0 j
+
+/-- The original boundary labels of the reoriented arc ends
+(BHPW l.597–600; F l.1203–1219). -/
+def orientedEndpointIndex {m : ℕ} (a : Matching m) (z : Fin m × Bool) : Fin (2 * m) :=
+  endpointIndex a (z.1, if Even (lower a z.1).val.val then z.2 else !z.2)
+
+/-- Reorientation changes the endpoint labels by exactly their reversal
+(BHPW l.597–600; F l.1203–1219). -/
+theorem oriented_endpoint_realization {m : ℕ} (a : Matching m) (z : Fin m × Bool) :
+    (orientedRealization a).endpoint z = point ((orientedEndpointIndex a z).val : ℝ) := by
+  rcases z with ⟨i, b⟩
+  cases b <;> by_cases h : Even (lower a i).val.val <;>
+    simp [orientedRealization, EmbeddedBlueTangle.endpoint, orientedArc_apply,
+      orientedEndpointIndex, endpointIndex, h, chord, segmentPoint]
+
+/-- The incoming endpoints have even labels and the outgoing endpoints
+have odd labels, independently of the matching
+(BHPW l.597–600; F l.1203–1219). -/
+theorem even_orientedEndpointIndex {m : ℕ} (a : Matching m) (i : Fin m) (b : Bool) :
+    Even (orientedEndpointIndex a (i, b)).val ↔ b = false := by
+  cases b <;> by_cases h : Even (lower a i).val.val <;>
+    simp [orientedEndpointIndex, endpointIndex, a.even_apply_iff, h]
+
+/-- Reorientation retains exactly the given matching involution
+(BHPW l.597–600; F l.1203–1219). -/
+theorem orientedEndpointIndex_flip {m : ℕ} (a : Matching m) (z : Fin m × Bool) :
+    orientedEndpointIndex a (z.1, !z.2) = a.σ (orientedEndpointIndex a z) := by
+  rcases z with ⟨i, b⟩
+  cases b <;> by_cases h : Even (lower a i).val.val <;>
+    simp [orientedEndpointIndex, endpointIndex, h, a.invol]
+
+/-- Reorientation still exhausts the entire fixed boundary label set
+(BHPW l.597–600; F l.1203–1219). -/
+theorem surjective_orientedEndpointIndex {m : ℕ} (a : Matching m) :
+    Surjective (orientedEndpointIndex a) := by
+  intro j
+  obtain ⟨⟨i, b⟩, rfl⟩ := surjective_endpointIndex a j
+  by_cases h : Even (lower a i).val.val
+  · exact ⟨(i, b), by simp [orientedEndpointIndex, h]⟩
+  · exact ⟨(i, !b), by simp [orientedEndpointIndex, h]⟩
+
+/-- The incoming and outgoing labels faithfully describe the actual ends
+(BHPW l.597–600; F l.1203–1219). -/
+theorem injective_orientedEndpointIndex {m : ℕ} (a : Matching m) :
+    Injective (orientedEndpointIndex a) := by
+  intro x y h
+  exact (orientedRealization a).injective_endpoint
+    ((oriented_endpoint_realization a x).trans
+      ((congrArg (fun i : Fin (2 * m) => point (i.val : ℝ)) h).trans
+        (oriented_endpoint_realization a y).symm))
+
+/-- The fixed boundary labels, with their prescribed incoming/outgoing
+parities, identify all arc ends (BHPW l.597–600; F l.1203–1219). -/
+def orientedEndpointEquiv {m : ℕ} (a : Matching m) : (Fin m × Bool) ≃ Fin (2 * m) :=
+  Equiv.ofBijective (orientedEndpointIndex a)
+    ⟨injective_orientedEndpointIndex a, surjective_orientedEndpointIndex a⟩
+
+/-- Every admissibly oriented matching has precisely the same endpoint
+positions as the original chord realization
+(BHPW l.597–600; F l.1203–1219). -/
+theorem range_oriented_endpoint {m : ℕ} (a : Matching m) :
+    range (orientedRealization a).endpoint =
+      range (fun i : Fin (2 * m) => point (i.val : ℝ)) := by
+  rw [show (orientedRealization a).endpoint =
+    (fun i : Fin (2 * m) => point (i.val : ℝ)) ∘ orientedEndpointIndex a from
+      funext (oriented_endpoint_realization a), range_comp,
+    (surjective_orientedEndpointIndex a).range_eq, image_univ]
+
+/-- The incoming and outgoing endpoint subsets are fixed separately,
+with the admissible alternating boundary orientation
+(BHPW l.597–600; F l.1203–1219). -/
+theorem range_oriented_endpoint_at {m : ℕ} (a : Matching m) (b : Bool) :
+    range (fun i : Fin m => (orientedRealization a).endpoint (i, b)) =
+      range (fun j : {j : Fin (2 * m) // Even j.val ↔ b = false} => point (j.val.val : ℝ)) := by
+  apply Set.Subset.antisymm
+  · rintro _ ⟨i, rfl⟩
+    exact ⟨⟨orientedEndpointIndex a (i, b), even_orientedEndpointIndex a i b⟩,
+      (oriented_endpoint_realization a (i, b)).symm⟩
+  · rintro _ ⟨⟨j, hj⟩, rfl⟩
+    obtain ⟨⟨i, c⟩, hc⟩ := surjective_orientedEndpointIndex a j
+    have hp : c = false ↔ b = false :=
+      (show Even j.val ↔ c = false from hc ▸ even_orientedEndpointIndex a i c).symm.trans hj
+    have hcb : c = b := by
+      cases b <;> cases c <;> simp_all only [Bool.true_eq_false, iff_false,
+        iff_true, not_true_eq_false]
+    exact ⟨i, (oriented_endpoint_realization a (i, b)).trans
+      (congrArg (fun k : Fin (2 * m) => point (k.val : ℝ)) (hcb ▸ hc))⟩
+
+/-- Both signed endpoint subsets are independent of the matching
+(BHPW l.597–600; F l.1203–1219). -/
+theorem range_oriented_endpoint_at_eq {m : ℕ} (a a' : Matching m) (b : Bool) :
+    range (fun i : Fin m => (orientedRealization a).endpoint (i, b)) =
+      range (fun i : Fin m => (orientedRealization a').endpoint (i, b)) :=
+  (range_oriented_endpoint_at a b).trans (range_oriented_endpoint_at a' b).symm
 
 end MatchingChord
 end ExoticS4.Gl2.Blanchet
