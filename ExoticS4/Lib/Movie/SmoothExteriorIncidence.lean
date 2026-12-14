@@ -31,7 +31,8 @@ theorem squarePort_mem_closure_exterior {y : ℝ × ℝ} (hy : y ∈ squarePorts
     y ∈ closure (range (projectedPoint L p) \ ⋃ v, K v) :=
   (mem_iUnion.mp hy).elim fun v hv =>
     let U := (⋃ w : {w : projectionVertices L p // w ≠ v}, K w.val)ᶜ
-    have hU : IsOpen U := (isClosed_iUnion_of_finite fun w : {w : projectionVertices L p // w ≠ v} => (hK w.val).isClosed).isOpen_compl
+    have hU : IsOpen U := (isClosed_iUnion_of_finite
+      fun w : {w : projectionVertices L p // w ≠ v} => (hK w.val).isClosed).isOpen_compl
     have hyU : y ∈ U := fun hm => (mem_iUnion.mp hm).elim fun w hw =>
       disjoint_left.mp (hdisj w.property) hw
         ((hK v).isClosed.closure_eq ▸ frontier_subset_closure hv.1)

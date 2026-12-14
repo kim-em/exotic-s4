@@ -133,7 +133,8 @@ theorem portCutAngles_subset : (portCutAngles L p K hK hdisj i : Set ℝ) ⊆
 /-- The original angular cuts and every physical port subdivide each
 positive component circle into consecutive intervals
 (F l.1189–1195, 1272–1275). -/
-def PortCutInterval (i : Fin (SphericalLinkCircles.count L)) := {q : ℝ × ℝ // q.1 ∈ portCutAngles L p K hK hdisj i ∧
+def PortCutInterval (i : Fin (SphericalLinkCircles.count L)) :=
+  {q : ℝ × ℝ // q.1 ∈ portCutAngles L p K hK hdisj i ∧
   q.2 ∈ portCutAngles L p K hK hdisj i ∧ q.1 < q.2 ∧
     ∀ t ∈ portCutAngles L p K hK hdisj i, t ∉ Ioo q.1 q.2}
 
