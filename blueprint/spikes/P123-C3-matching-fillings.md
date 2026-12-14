@@ -93,8 +93,12 @@ is warranted.
 
 Baseline full local `nice -n 10 lake build` and `nice -n 10 lake lint`
 passed, with CILint regenerated immediately before each command.
-Final validation is recorded in the PR body. All 64 public declarations
+After merging current main and the final Lean edit, full local
+`nice -n 10 lake build` passed (35,907 jobs), and full local
+`nice -n 10 lake lint` passed for ExoticS4.CILint. CILint was regenerated
+immediately before each command and includes this module. There were no
+warnings. `git diff --check`, protected-file comparisons and uniqueness
+of the active paper-issue IDs passed. All 64 public declarations
 were checked with `#print axioms`: only `propext`, `Classical.choice` and
-`Quot.sound` occur, with no `sorryAx`. The Lean module has fewer than
-700 lines. Only this worktree's own build output is removed when the
+`Quot.sound` occur, with no `sorryAx`. The Lean module has 611 lines. Only this worktree's own build output is removed when the
 work ends.
