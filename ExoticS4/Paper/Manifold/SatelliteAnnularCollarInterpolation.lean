@@ -68,9 +68,9 @@ theorem hasDerivAt_annularCollarInterpolate {a t dc d : ℝ} {χ u : ℝ → ℝ
   · rfl
   · ring
 
-/-- Positive inward derivative on the lower collar from the lower bounds on
-the prescribed depth and its normal derivative
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a monotone differentiable cutoff `χ` with values in `[0, 1]`, `0 < a < m`, `0 ≤ t`, and
+lower bounds `m * t ≤ u t` and `m ≤ d` on the depth and its normal derivative, the interpolated
+depth has positive derivative at `t` (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem deriv_annularCollarInterpolate_pos {a m t d : ℝ} {χ u : ℝ → ℝ}
     (hχ : χ t ∈ Icc 0 1) (hχm : Monotone χ) (hχd : DifferentiableAt ℝ χ t)
     (ha : 0 < a) (ham : a < m) (ht : 0 ≤ t) (hu : m * t ≤ u t)
@@ -83,8 +83,9 @@ theorem deriv_annularCollarInterpolate_pos {a m t d : ℝ} {χ u : ℝ → ℝ}
   have hsum : a ≤ (1 - χ t) * a + χ t * d := by linarith only [hlin]
   exact ha.trans_le (hsum.trans (le_add_of_nonneg_right hcut))
 
-/-- The upper collar interpolates the inward depth `1 - u`. The resulting
-depth has strictly negative derivative in the inward coordinate
+/-- Given a monotone differentiable cutoff `χ` with values in `[0, 1]`, `0 < a < m`, `0 ≤ t`, and
+lower bounds `m * t ≤ 1 - u t` and `m ≤ -d` on the upper inward depth and its derivative, the
+interpolated upper-collar depth has strictly negative derivative in the inward coordinate
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem deriv_one_sub_annularCollarInterpolate_neg {a m t d : ℝ} {χ u : ℝ → ℝ}
     (hχ : χ t ∈ Icc 0 1) (hχm : Monotone χ) (hχd : DifferentiableAt ℝ χ t)
@@ -95,11 +96,10 @@ theorem deriv_one_sub_annularCollarInterpolate_neg {a m t d : ℝ} {χ u : ℝ �
   rw [(h.const_sub 1).deriv, ← h.deriv, neg_lt_zero]
   exact deriv_annularCollarInterpolate_pos hχ hχm hχd ha ham ht hu (hud.const_sub 1) hd
 
-/-- A positive inward derivative at the compact zero circle admits a uniform
-lower bound on a smaller inward collar. Continuity of the depth at the
-boundary and the mean value theorem give the same lower bound for the depth
-divided by the inward coordinate
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a compact nonempty base `B`, a continuous depth `u` vanishing at `t = 0`, and a
+continuous inward derivative `d` positive on `B × {0}`, there exist a smaller collar width
+`r ∈ (0, R)` and a uniform lower bound `m > 0` such that `m ≤ d (w, t)` and `m * t ≤ u (w, t)` on
+`B × [0, r]` (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_annularCollar_inward_deriv_lower_bound {B : Type*}
     [TopologicalSpace B] [CompactSpace B] [Nonempty B]
     {R : ℝ} (hR : 0 < R) {u d : B × ℝ → ℝ}

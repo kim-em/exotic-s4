@@ -2,7 +2,7 @@
 
 Paper X describes the attaching annuli and pairs of pants in §2.2, lines
 652–656, and the satellite construction in §2.4, lines 864–883. For the side
-annuli, the regular boundary construction in #2246 (`03e0ac11`) supplies the
+annuli, the regular boundary construction in #2254 supplies the
 inward bicollars and identifies the frontier with the two prescribed smooth
 boundary circles.
 

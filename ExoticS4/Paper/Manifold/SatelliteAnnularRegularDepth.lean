@@ -216,11 +216,11 @@ private theorem exists_inwardAnnularDepth_interpolants
   rw [he]
   cases i <;> simp [inwardAnnularDepth]
 
-/-- On the annuli of X, §2.2, lines 652–656, and §2.4, lines 864–883, a regular
-interior depth with a continuous positive inward derivative at each boundary
-circle extends to a regular depth on an open neighborhood after interpolation
-in the two inward collars. The extension is affine on both sides of each
-boundary circle and has the annulus as its exact closed depth band. -/
+/-- Given a closed annulus `K`, two disjoint bicollars, a smooth regular interior depth `u` with
+values in `(0, 1)` and boundary values `0` and `1`, and continuous inward normal derivatives
+positive at each boundary circle, collar interpolation extends `u` to a regular smooth depth on an
+open neighborhood of `K` that is affine across both boundary circles and has `K` as its exact
+closed `[0, 1]` band (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_regularDepth_of_inwardDerivatives
     {K : Set Cylinder} (hK : IsClosed K)
     (b : Bool → Bicollar) (hs : ∀ i, (b i).source = univ)
@@ -262,10 +262,13 @@ theorem exists_sideAnnulus_regularDepth_of_inwardDerivatives
   obtain ⟨hx, hdepth⟩ := hcollar i w t ⟨(neg_lt_neg hr').trans ht.1, ht.2.trans hr'⟩
   exact ⟨hx, by rw [hdepth, hlin i w t ht.2.le]⟩
 
-/-- The two prescribed smooth boundary circles of a compact topological annulus
-give the inward collars for the regular-depth construction. The closed depth
-band on the resulting open manifold is compact and its end levels have the
-prescribed images (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a compact topological annulus `K` parametrized by `F : Circle × I ≃ₜ K` with smooth
+embedded boundary circles `f, g`, a continuous depth `u` that is smooth and regular on `interior K`
+with values in `(0, 1)` and boundary values `0` and `1`, and continuous inward derivatives positive
+at both boundary circles for every pair of inward bicollars, there exists an open neighborhood `O`
+of `K` and a smooth submersion `depth : C^∞(O, ℝ)` whose closed `[0, 1]` band is compact with image
+`K` and whose `0` and `1` levels have images `range f` and `range g`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_regularDepth
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f g : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) (hg : ∀ w, (F (w, 1)).val = g w)
