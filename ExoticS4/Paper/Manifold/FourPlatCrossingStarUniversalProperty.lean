@@ -57,7 +57,8 @@ def crossingChartStarEdgeEquations : Prop :=
     let p : crossingChartStar.OverlapGroup () true := op (insideBasis.symm (FreeGroup.of i))
     f (crossingChartStar.left () true p) = s * g (crossingChartStar.right () true p) * s⁻¹)
 
-/-- The five marked equations are equivalent to compatibility on both full overlap groups
+/-- Given the overlap bases, the vertex maps and the image of the nonpreferred stable letter,
+compatibility on both overlap groups is equivalent to the five equations on their generators
 (X l.947–955 and 1034–1039). -/
 theorem crossingChartStar_compatible_iff :
     crossingChartStar.Compatible f (fun _ ↦ g) (fun _ j ↦ Bool.rec 1 s j) ↔
@@ -81,8 +82,9 @@ theorem crossingChartStar_compatible_iff :
         op_freeBasis_hom_ext insideBasis h.2
       exact DFunLike.congr_fun he p
 
-/-- A map out of the chart complement is determined by the two marked vertex maps and the
-value of the nonpreferred stable letter (X l.947–955 and 1034–1039). -/
+/-- Given two homomorphisms from the chart-complement loop group with the same restrictions
+to both vertex groups and the same value on the nonpreferred stable letter, the homomorphisms
+are equal (X l.947–955 and 1034–1039). -/
 theorem crossingChartStar_lift_unique
     {F L : Loops ChartLinkComplement crossingChartStar.basepoint →* G}
     (hU : F.comp crossingChartStar.fromU = L.comp crossingChartStar.fromU)
@@ -122,8 +124,8 @@ private theorem crossingChartStar_compatible_of_lift
     _ = _ := by
       simp only [MulAut.conj_apply, map_mul, map_inv, hletter, hright]
 
-/-- The five equations suffice for, and are necessary for, a unique homomorphism from the
-actual chart complement with the given two vertex maps and stable letter value
+/-- Given the overlap bases, the vertex maps and the image of the nonpreferred stable letter,
+a unique homomorphism extends these data exactly when the five equations hold
 (X l.947–955 and 1034–1039). -/
 theorem crossingChartStar_mapping_iff :
     (∃! F : Loops ChartLinkComplement crossingChartStar.basepoint →* G,

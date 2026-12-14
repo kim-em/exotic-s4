@@ -14,7 +14,10 @@ and free bases of ranks three and two for the marked outside and inside
 overlap groups, `CrossingChartBases` records these four bases. The vertex
 bases are in traversal order. Each overlap generator is
 supplied in Mathlib's composition-order fundamental group and is taken
-to the same path class in the opposite group by `op`. Let $u_j$ and $l_j$
+to the same path class in the opposite group by `op`. The overlap ranks
+are proved by `insideGroup` and `outsideGroup`. The two crossing regions
+have rank two by `exists_nativeSideGroup`. The presentation takes bases
+at the cover's own marked basepoints. Let $u_j$ and $l_j$
 be the upper and lower words of an overlap generator under the two based
 inclusion maps, with $j$ indexing the chosen basis of its component.
 By `crossingChartStar_mapping_iff`, two vertex homomorphisms and a

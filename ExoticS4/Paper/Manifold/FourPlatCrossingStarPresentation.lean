@@ -4,10 +4,9 @@ import Mathlib.GroupTheory.PresentedGroup
 /-!
 # The presentation of the marked crossing complement
 
-The three retained symbols denote the two chosen upper generators and the
-nonpreferred crossing stable letter. The Boolean symbols denote the two chosen
-lower generators. The three outside and two inside relators use the images of
-the corresponding overlap generators under the based vertex maps.
+The five generators consist of the two upper basis elements, the nonpreferred
+stable letter, and the two lower basis elements. The three outside and two inside
+relators use the images of the corresponding overlap generators under the based vertex maps.
 See X, lines 947–955 and 1034–1039.
 -/
 
@@ -34,12 +33,12 @@ namespace CrossingChartBases
 
 variable (B : CrossingChartBases)
 
-/-- Express an upper vertex loop on the retained alphabet by the chosen basis
+/-- Given the upper vertex basis, express an upper vertex loop as a word in the presentation
 (X l.947–955 and 1034–1039). -/
 def upperWord : crossingChartStar.CenterGroup →* FreeGroup (Fin 3 ⊕ Bool) :=
   (FreeGroup.map (Sum.inl ∘ Fin.castSucc)).comp B.upper.toMonoidHom
 
-/-- Express a lower vertex loop on the Boolean alphabet by the chosen basis
+/-- Given the lower vertex basis, express a lower vertex loop as a word in the presentation
 (X l.947–955 and 1034–1039). -/
 def lowerWord : crossingChartStar.SideGroup () →* FreeGroup (Fin 3 ⊕ Bool) :=
   (FreeGroup.map (fun i ↦ Sum.inr (i == 1))).comp B.lower.toMonoidHom
@@ -123,8 +122,8 @@ private theorem chartToPresentation_stable :
   B.exists_chartToPresentation.choose_spec.2.2
 
 /-- The chart-complement loop corresponding to an alphabet symbol. The upper and lower
-symbols use their chosen vertex bases in traversal order. The third retained symbol denotes the
-nonpreferred stable letter itself (X l.947–955 and 1034–1039). -/
+symbols use their chosen vertex bases in traversal order. The third generator denotes the
+nonpreferred stable letter (X l.947–955 and 1034–1039). -/
 def nativeGenerator : Fin 3 ⊕ Bool → Loops ChartLinkComplement crossingChartStar.basepoint
   | Sum.inl k => Fin.lastCases (crossingChartStar.stableLetter () true)
       (fun i ↦ crossingChartStar.fromU (B.upper.symm (FreeGroup.of i))) k
@@ -233,42 +232,46 @@ private theorem chartToPresentation_rightInverse :
   · cases b <;>
       simp [nativeGenerator, chartToPresentation_lower, lowerWord, PresentedGroup.of]
 
-/-- The actual chart-complement loop group has the presentation from the two marked overlap
-bases and the chosen rank-two vertex bases (X l.947–955 and 1034–1039). -/
+/-- Given the two marked overlap bases and the rank-two vertex bases, the chart-complement
+loop group is isomorphic to the free group on the five generators modulo the overlap relators
+(X l.947–955 and 1034–1039). -/
 def presentationEquiv :
     Loops ChartLinkComplement crossingChartStar.basepoint ≃* PresentedGroup B.relators :=
   MonoidHom.toMulEquiv B.chartToPresentation B.presentationToChart
     B.chartToPresentation_leftInverse B.chartToPresentation_rightInverse
 
-/-- The presentation sends an upper vertex class to its word in the chosen upper basis
-(X l.947–955 and 1034–1039). -/
+/-- Given the crossing cover bases, the presentation sends each upper vertex class to its word
+in the chosen upper basis (X l.947–955 and 1034–1039). -/
 theorem presentationEquiv_upper (p : crossingChartStar.CenterGroup) :
     B.presentationEquiv (crossingChartStar.fromU p) =
       PresentedGroup.mk B.relators (B.upperWord p) :=
   B.chartToPresentation_upper p
 
-/-- The presentation sends a lower vertex class to its word in the chosen lower basis
-(X l.947–955 and 1034–1039). -/
+/-- Given the crossing cover bases, the presentation sends each lower vertex class to its word
+in the chosen lower basis (X l.947–955 and 1034–1039). -/
 theorem presentationEquiv_lower (p : crossingChartStar.SideGroup ()) :
     B.presentationEquiv (crossingChartStar.fromV () p) =
       PresentedGroup.mk B.relators (B.lowerWord p) :=
   B.chartToPresentation_lower p
 
-/-- The presentation sends the nonpreferred crossing letter to the third retained generator
+/-- Given the crossing cover bases, the presentation sends the nonpreferred stable letter to
+the third generator
 (X l.947–955 and 1034–1039). -/
 theorem presentationEquiv_stable :
     B.presentationEquiv (crossingChartStar.stableLetter () true) =
       PresentedGroup.of (Sum.inl 2) :=
   B.chartToPresentation_stable
 
-/-- Every presentation generator maps back to its specified chart loop
+/-- Given the crossing cover bases, every presentation generator maps back to its specified
+chart loop
 (X l.947–955 and 1034–1039). -/
 @[simp]
 theorem presentationEquiv_symm_of (a : Fin 3 ⊕ Bool) :
     B.presentationEquiv.symm (PresentedGroup.of a) = B.nativeGenerator a :=
   B.presentationToChart_of a
 
-/-- Each of the five specified chart loops maps to the corresponding presentation generator
+/-- Given the crossing cover bases, each of the five specified chart loops maps to the
+corresponding presentation generator
 (X l.947–955 and 1034–1039). -/
 @[simp]
 theorem presentationEquiv_nativeGenerator (a : Fin 3 ⊕ Bool) :
