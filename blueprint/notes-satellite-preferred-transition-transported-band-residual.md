@@ -14,9 +14,11 @@ diffeomorphism.
 
 The closed-band identity from #2356 puts both signed annuli in the
 transported band. Their complement there lies in the strict central strip.
-The exact collar formula and disjointness from the closed rim support give
-the smooth preferred germ on that strip. Outside the transported band, the
-preferred transition support is absent, so postcomposition gives the germ
-of `T'`. The theorem takes the exact collar formula and rim-support
-conditions as hypotheses.
+Disjointness of the central collar image from the closed rim support `F`
+implies both the exact collar formula for `Q` and the smooth preferred germ
+on that strip. Outside the transported band, the preferred transition support
+is absent, so postcomposition gives the germ of `T'`. The theorem takes the
+preferred bicollar comparison, the combined comparison identity, the closed
+rim support `F`, and disjointness of the central collar image from `F` as
+hypotheses.
 [Lean theorem](../ExoticS4/Paper/Manifold/SatelliteNestedPreferredTransitionResidual.lean)

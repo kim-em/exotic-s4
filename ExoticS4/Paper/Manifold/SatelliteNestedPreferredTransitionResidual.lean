@@ -21,15 +21,15 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 variable {p : ℕ} {hp : Odd p}
 
 /-- The compact bar atlas used in the preferred boundary comparison
-(X, §2.4, lines 856–859). -/
+(X, §2.4, lines 857–860). -/
 local instance residualBarCharts : ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- The smooth structure of the compact bar (X, §2.4, lines 856–859). -/
+/-- The smooth structure of the compact bar (X, §2.4, lines 857–860). -/
 local instance residualBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
-/-- The induced boundary smooth structure (X, §2.4, lines 856–859). -/
+/-- The induced boundary smooth structure (X, §2.4, lines 857–860). -/
 local instance residualBoundaryManifold :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -37,10 +37,11 @@ local instance residualBoundaryManifold :
 private abbrev Boundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 private abbrev Comparison := MarkedSurface ≃ₜ Boundary (p := p) (hp := hp)
 
-/-- Off the two signed annuli, the nonsmooth locus of the combined comparison is
-exactly the nonsmooth locus of the rim-corrected comparison outside its transported
-closed band. The central strip is smooth by the exact collar formula and its
-disjointness from the rim support
+/-- Given a preferred bicollar comparison `K` relative to `T`, a combined comparison
+`Q` postcomposed with `T.symm.trans T'`, a closed rim support `F` off which `T'`
+agrees with `T`, and a strict central strip `|t| < r` (`0 < r < R`, `r < K.radius`)
+whose collar image avoids `F`, the nonsmooth locus of `Q` off the two signed annuli
+is exactly the nonsmooth locus of `T'` outside its transported closed band
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem combinedPreferredTransition_nonsmooth_diff_of_transportedBand
     {T T' : Comparison (p := p) (hp := hp)} {r R : ℝ}
@@ -49,9 +50,6 @@ theorem combinedPreferredTransition_nonsmooth_diff_of_transportedBand
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
     (hQ : Q.homeomorph = K.comparison.homeomorph.trans (T.symm.trans T'))
     {F : Set Boundary} (hF : IsClosed F) (hfix : EqOn T' T (T ⁻¹' F)ᶜ)
-    (hext : ∀ (w : Circle) (t : ℝ), |t| < r →
-      Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
-        (K.collar (w, -t)).val)
     (hcentral : ∀ (w : Circle) (t : ℝ), |t| < r → (K.collar (w, t)).val ∉ F) :
     let S := preferredTransitionAnnularBand T' (-R) R
     let B := preferredTransitionAnnularBand Q.homeomorph (-R) (-r) ∪
@@ -96,6 +94,19 @@ theorem combinedPreferredTransition_nonsmooth_diff_of_transportedBand
     rw [hT] at hgerm
     rw [hQ]
     exact hgerm
+  have hext (w : Circle) (t : ℝ) (ht : |t| < r) :
+      Q.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
+        (K.collar (w, -t)).val := by
+    have hc : K.comparison.homeomorph (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)) =
+        (K.collar (w, -t)).val :=
+      K.external_collar w t (ht.trans hrK).le
+    have hmiss : (K.collar (w, -t)).val ∉ F := hcentral w (-t) (by rwa [abs_neg])
+    have hTinv : T.symm (K.collar (w, -t)).val ∈ (T ⁻¹' F)ᶜ := by
+      simpa only [mem_compl_iff, mem_preimage, T.apply_symm_apply] using hmiss
+    rw [hQ]
+    change T' (T.symm (K.comparison.homeomorph
+      (positiveSatelliteBoundaryMarking.cuffCollar 2 (w, t)))) = (K.collar (w, -t)).val
+    rw [hc, hfix hTinv, T.apply_symm_apply]
   have hcenter (q : Circle × ℝ) (hq : |q.2| < r) :
       (K.collar (q.1⁻¹, q.2)).val ∉ positiveBoundaryNonsmoothLocus p hp Q.homeomorph := by
     let C := K.comparison.homeomorph
