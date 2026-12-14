@@ -1,6 +1,5 @@
 # Native boundary charts and the outer rim radius of the satellite bar
 
-Claim `I.10.satellite-native-cover-and-rim-radius-followup-full-gate`.
 Paper X, §2.2, lines 652–656, describes the three marking annuli and the
 two attaching pairs of pants. Section 2.4, lines 857–898, describes the
 strand annuli, the product of a pair of pants with an interval, the outer
