@@ -74,10 +74,14 @@ theorem windingNumber_eq_of_annular_chords {x₀ x₁ : ℂ} {p : Path x₀ x₀
           (1 - (s : ℝ)) * 0 + (s : ℝ) * (1 - (δ : ℝ)) at heq
         linarith only [heq, hδ] }
   let H₀ := homotopyWith_of_inner_pos (f := p.toContinuousMap) (g := c₀)
-    (p.source.trans p.target.symm) (by change F (δ, 0) - F (0, 0) = F (δ, 1) - F (0, 1); rw [hF, hF])
+    (p.source.trans p.target.symm) (by
+      change F (δ, 0) - F (0, 0) = F (δ, 1) - F (0, 1)
+      rw [hF, hF])
     hpchord
   let H₁ := homotopyWith_of_inner_pos (f := q.toContinuousMap) (g := c₁)
-    (q.source.trans q.target.symm) (by change F (1, 0) - F (_, 0) = F (1, 1) - F (_, 1); rw [hF, hF])
+    (q.source.trans q.target.symm) (by
+      change F (1, 0) - F (_, 0) = F (1, 1) - F (_, 1)
+      rw [hF, hF])
     hqchord
   let G := (H₀.trans H).trans H₁.symm
   exact TauCeti.Contour.windingNumber_eq_of_homotopy G.toContinuousMap G.map_zero_left

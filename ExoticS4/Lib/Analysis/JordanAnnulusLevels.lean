@@ -27,7 +27,8 @@ namespace ExoticS4
 @[expose] def planarAnnulusLevel {U : Set ℂ} (F : (Circle × I) ≃ₜ closure U) (t : I) : Set ℂ :=
   range fun w : Circle => (F (w, t)).val
 
-private theorem isJordanCurve_planarAnnulusLevel {U : Set ℂ} (F : (Circle × I) ≃ₜ closure U) (t : I) :
+private theorem isJordanCurve_planarAnnulusLevel {U : Set ℂ} (F : (Circle × I) ≃ₜ closure U)
+    (t : I) :
     IsJordanCurve (planarAnnulusLevel F t) := by
   have he := (IsEmbedding.subtypeVal.comp F.isEmbedding).comp (isEmbedding_prodMkLeft t)
   exact (isJordanCurve_sphere (0 : ℂ) one_pos).of_homeomorph
@@ -67,7 +68,8 @@ theorem planarAnnulusLevel_mem_iff {U : Set ℂ} (F : (Circle × I) ≃ₜ closu
         rw [hC₀.isClosed.isOpen_filledHull_sdiff.frontier_sdiff_of_isClosed
           hC₁.isClosed.isClosed_filledHull hsub, hC₀.frontier_filledHull_sdiff,
           hC₁.frontier_filledHull]
-  have hOpen : IsOpen U := hU ▸ hC₀.isClosed.isOpen_filledHull_sdiff.sdiff hC₁.isClosed.isClosed_filledHull
+  have hOpen : IsOpen U :=
+    hU ▸ hC₀.isClosed.isOpen_filledHull_sdiff.sdiff hC₁.isClosed.isClosed_filledHull
   have hcover : closure U \ (planarAnnulusLevel F 0 ∪ planarAnnulusLevel F 1) = U := by
     rw [← hfront, closure_sdiff_frontier, hOpen.interior_eq]
   have hmem {z : ℂ} : z ∈ U ↔ z ∈ closure U ∧ z ∉ planarAnnulusLevel F 0 ∪ planarAnnulusLevel F 1 :=
@@ -75,7 +77,7 @@ theorem planarAnnulusLevel_mem_iff {U : Set ℂ} (F : (Circle × I) ≃ₜ closu
   constructor
   · intro hz
     have hoff := (hmem.mp hz).2
-    refine ⟨lt_of_le_of_ne t.2.1 ?_, lt_of_le_of_ne t.2.2 ?_⟩
+    refine ⟨lt_of_le_of_ne t.property.1 ?_, lt_of_le_of_ne t.property.2 ?_⟩
     · rintro rfl
       exact hoff (Or.inl ⟨w, rfl⟩)
     · rintro rfl
@@ -93,8 +95,10 @@ private theorem planarAnnulusLevel_order {U : Set ℂ} (F : (Circle × I) ≃ₜ
     {t : I} (ht : t ∈ Ioo (0 : I) 1) :
     (∀ w s, s < t → (F (w, s)).val ∉ filledHull (planarAnnulusLevel F t)) ∧
     (∀ w s, t < s → (F (w, s)).val ∈ filledHull (planarAnnulusLevel F t) \ planarAnnulusLevel F t) ∧
-    filledHull (planarAnnulusLevel F t) ⊆ filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0 ∧
-    filledHull (planarAnnulusLevel F 1) ⊆ filledHull (planarAnnulusLevel F t) \ planarAnnulusLevel F t := by
+    filledHull (planarAnnulusLevel F t) ⊆
+      filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0 ∧
+    filledHull (planarAnnulusLevel F 1) ⊆
+      filledHull (planarAnnulusLevel F t) \ planarAnnulusLevel F t := by
   let C := planarAnnulusLevel F
   let f : Circle × I → ℂ := fun p => (F p).val
   have hf : Continuous f := continuous_subtypeVal.comp F.continuous
@@ -109,8 +113,10 @@ private theorem planarAnnulusLevel_order {U : Set ℂ} (F : (Circle × I) ≃ₜ
     hC₀.filledHull_subset_filledHull_sdiff (fun z hz => (Set.ext_iff.mp hU z |>.mp (hCtU hz)).1)
   let A := f '' (univ ×ˢ Iio t)
   let B := f '' (univ ×ˢ Ioi t)
-  have hA : IsPreconnected A := ((isPreconnected_univ (α := Circle)).prod isPreconnected_Iio).image f hf.continuousOn
-  have hB : IsPreconnected B := ((isPreconnected_univ (α := Circle)).prod isPreconnected_Ioi).image f hf.continuousOn
+  have hA : IsPreconnected A :=
+    ((isPreconnected_univ (α := Circle)).prod isPreconnected_Iio).image f hf.continuousOn
+  have hB : IsPreconnected B :=
+    ((isPreconnected_univ (α := Circle)).prod isPreconnected_Ioi).image f hf.continuousOn
   have hAdis : Disjoint A (C t) := by
     refine disjoint_left.mpr ?_
     rintro _ ⟨⟨w, s⟩, hs, rfl⟩ ⟨v, hv⟩

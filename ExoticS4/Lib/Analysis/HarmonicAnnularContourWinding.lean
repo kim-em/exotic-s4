@@ -60,7 +60,8 @@ private theorem exists_pos_of_collar_chord {B D : ℝ × I → ℂ} {L : I → �
     · exact ((L t).continuous.comp (hB.comp (continuous_id.prodMk continuous_const))).continuousOn
     · intro x hx
       rw [interior_Icc] at hx
-      exact ((L t).hasFDerivAt.comp_hasDerivAt x (hderiv t x ⟨hx.1, hx.2.trans_le hρr⟩)).hasDerivWithinAt
+      exact ((L t).hasFDerivAt.comp_hasDerivAt x
+        (hderiv t x ⟨hx.1, hx.2.trans_le hρr⟩)).hasDerivWithinAt
     · intro x hx
       rw [interior_Icc] at hx
       apply hposε x _ t
@@ -106,7 +107,8 @@ theorem harmonicComplexPartial_winding_eq_of_boundary_collars {U : Set ℂ} {u :
   let L₁ := fun t : I => -fderiv ℝ u (F (1, t))
   have hL₀ : Continuous L₀ := hc.comp_continuous (by fun_prop) (fun t => hFcl (0, t))
   have hL₁ : Continuous L₁ :=
-    (hc.comp_continuous (by fun_prop : Continuous (fun t : I => F (1, t))) (fun t => hFcl (1, t))).neg
+    (hc.comp_continuous (by fun_prop : Continuous (fun t : I => F (1, t)))
+      (fun t => hFcl (1, t))).neg
   obtain ⟨ρ₀, hρ₀, hρ₀r, hchord₀⟩ := exists_pos_of_collar_chord hB₀ hD₀ hL₀ hr hderiv₀ hpos₀
   obtain ⟨ρ₁, hρ₁, hρ₁r, hchord₁⟩ := exists_pos_of_collar_chord hB₁ hD₁ hL₁ hr hderiv₁
     (fun t => by simpa only [L₁, neg_apply, neg_pos] using hneg₁ t)
@@ -149,7 +151,8 @@ theorem harmonicComplexPartial_winding_eq_of_boundary_collars {U : Set ℂ} {u :
   let H : C(I × I, ℂ) := ⟨fun p => f (F p), hfcont⟩
   have hH (s : I) : H (s, 0) = H (s, 1) := congrArg f (hF s)
   have hfDiff : ContDiffOn ℝ 1 f U := fun z hz =>
-    (((analyticOnNhd_harmonicComplexPartial hu) z hz).contDiffAt.restrict_scalars ℝ).contDiffWithinAt
+    (((analyticOnNhd_harmonicComplexPartial hu) z hz).contDiffAt.restrict_scalars
+      ℝ).contDiffWithinAt
   have hpw (γ : ℝ → ℂ) (hγ : IsPiecewiseC1On γ 0 1) (hUγ : ∀ t : I, γ t ∈ U) :
       IsPiecewiseC1On (f ∘ γ) 0 1 :=
     hfDiff.comp_isPiecewiseC1On hγ (by
@@ -166,8 +169,8 @@ theorem harmonicComplexPartial_winding_eq_of_boundary_collars {U : Set ℂ} {u :
   have hpC := (hpw γ₀ hγ₀ hU₀).congr (hext s₀ γ₀ heq₀)
   have hqC := (hpw γ₁ hγ₁ hU₁).congr (hext (unitInterval.symm s₁) γ₁ heq₁)
   have hmem {s : I} {ε : ℝ} (hs : (s : ℝ) < ε) : s ∈ ball 0 ε := by
-    simpa only [mem_ball, Subtype.dist_eq, (show ((0 : I) : ℝ) = 0 from rfl), Real.dist_eq, sub_zero,
-      abs_of_nonneg s.2.1] using hs
+    simpa only [mem_ball, Subtype.dist_eq, (show ((0 : I) : ℝ) = 0 from rfl), Real.dist_eq,
+      sub_zero, abs_of_nonneg s.property.1] using hs
   have hw := windingNumber_eq_of_annular_chords G hG hGinj (δ := δ) hdpos hpC hqC
     (fun t => hg₀ε s₀ (hmem (hs₀.trans_le (min_le_left _ _))) t)
     (fun t => hg₁ε s₁ (hmem (hs₁.trans_le (min_le_right _ _))) t)
@@ -208,7 +211,8 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
     (continuous_subtypeVal.comp (F.continuous.comp (continuous_id.prodMk continuous_const)))
   have hC₁ : IsCompact (C 1) := isCompact_range
     (continuous_subtypeVal.comp (F.continuous.comp (continuous_id.prodMk continuous_const)))
-  have hOpen : IsOpen U := hU ▸ hC₀.isClosed.isOpen_filledHull_sdiff.sdiff hC₁.isClosed.isClosed_filledHull
+  have hOpen : IsOpen U :=
+    hU ▸ hC₀.isClosed.isOpen_filledHull_sdiff.sdiff hC₁.isClosed.isClosed_filledHull
   let H : C(I × I, ℂ) := ⟨fun p => (F (α p.2, p.1)).val, by fun_prop⟩
   have hH (s : I) : H (s, 0) = H (s, 1) := congrArg (fun w => (F (w, s)).val) hα
   have hHinj (t : I) : Function.Injective fun s : I => H (s, t) := fun s r h =>
@@ -227,7 +231,7 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
       by_contra hn
       push Not at hn
       have hi := (planarAnnulusLevel_mem_iff F hU hsub (α t) s).mpr
-        ⟨lt_of_le_of_ne s.2.1 hn.1.symm, lt_of_le_of_ne s.2.2 hn.2⟩
+        ⟨lt_of_le_of_ne s.property.1 hn.1.symm, lt_of_le_of_ne s.property.2 hn.2⟩
       exact hz.2 (hOpen.interior_eq.symm ▸ (he ▸ hi))
     rcases hends with rfl | rfl
     · intro h
@@ -239,8 +243,10 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
       rw [he, h, zero_apply] at hn
       exact (lt_irrefl 0) hn
   let K := {z ∈ U | fderiv ℝ u z = 0}
-  have hK : IsCompact K := isCompact_criticalSet_of_fderiv_ne_zero_on_frontier hOpen hcompact hc hneFrontier
-  obtain ⟨η, hη, hstrip⟩ := exists_planarAnnulusLevel_strip_of_isCompact F hU hsub hK (fun _ hz => hz.1)
+  have hK : IsCompact K :=
+    isCompact_criticalSet_of_fderiv_ne_zero_on_frontier hOpen hcompact hc hneFrontier
+  obtain ⟨η, hη, hstrip⟩ :=
+    exists_planarAnnulusLevel_strip_of_isCompact F hU hsub hK (fun _ hz => hz.1)
   let d := min (1 / 4) (min r (min (ε / 2) (η / 2)))
   have hd : 0 < d := lt_min (by norm_num) (lt_min hr (lt_min (by positivity) (by positivity)))
   have hdq : d ≤ 1 / 4 := min_le_left _ _
@@ -270,8 +276,10 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
     (hγU s ⟨hs₀, hst.trans ht₁⟩ heq₀) (hγU t ⟨hs₀.trans hst, ht₁⟩ heq₁) hγ₀ hγ₁
   have hclose (a : I) {γ : ℝ → ℂ} (heq : ∀ v : I, γ v = (F (α v, a)).val) : γ 0 = γ 1 :=
     ((heq 0).trans (congrArg (fun w => (F (w, a)).val) hα)).trans (heq 1).symm
-  let outer := AbsolutelyContinuousClosedCurve.of γ₀ hγ₀.absolutelyContinuousOnInterval (hclose s heq₀)
-  let inner := AbsolutelyContinuousClosedCurve.of γ₁ hγ₁.absolutelyContinuousOnInterval (hclose t heq₁)
+  let outer :=
+    AbsolutelyContinuousClosedCurve.of γ₀ hγ₀.absolutelyContinuousOnInterval (hclose s heq₀)
+  let inner :=
+    AbsolutelyContinuousClosedCurve.of γ₁ hγ₁.absolutelyContinuousOnInterval (hclose t heq₁)
   have himage (a : I) {γ : ℝ → ℂ} (heq : ∀ v : I, γ v = (F (α v, a)).val) :
       γ '' uIcc 0 1 = C a := by
     rw [uIcc_of_le zero_le_one]
@@ -280,7 +288,7 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
       exact ⟨α ⟨v, hv⟩, (heq ⟨v, hv⟩).symm⟩
     · rintro _ ⟨w, rfl⟩
       obtain ⟨v, rfl⟩ := hαsurj w
-      exact ⟨v, v.2, heq v⟩
+      exact ⟨v, v.property, heq v⟩
   have hoa : outer.a = 0 := AbsolutelyContinuousClosedCurve.of_a ..
   have hob : outer.b = 1 := AbsolutelyContinuousClosedCurve.of_b ..
   have hia : inner.a = 0 := AbsolutelyContinuousClosedCurve.of_a ..
@@ -305,13 +313,17 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
   have hiw : jordanSign inner inner.a inner.b = 1 :=
     (congrArg₂ (jordanSign inner) hia hib).trans ((jordanSign_congr hif).trans hsign₁)
   have hnest' : filledHull (inner '' uIcc inner.a inner.b) ⊆
-      filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b) := by rwa [ho, hi]
-  have hclosure' : closure ((filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b)) \
-      filledHull (inner '' uIcc inner.a inner.b)) ⊆ U := by rwa [ho, hi]
-  have hKbetween' : K ⊆ (filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b)) \
-      filledHull (inner '' uIcc inner.a inner.b) := by rwa [ho, hi]
+      filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b) := by
+    rwa [ho, hi]
+  have hclosure' : closure ((filledHull (outer '' uIcc outer.a outer.b) \
+      (outer '' uIcc outer.a outer.b)) \ filledHull (inner '' uIcc inner.a inner.b)) ⊆ U := by
+    rwa [ho, hi]
+  have hKbetween' : K ⊆ (filledHull (outer '' uIcc outer.a outer.b) \
+      (outer '' uIcc outer.a outer.b)) \ filledHull (inner '' uIcc inner.a inner.b) := by
+    rwa [ho, hi]
   let f := harmonicComplexPartial u
-  have hw' : windingNumber (f ∘ outer) outer.a outer.b 0 = windingNumber (f ∘ inner) inner.a inner.b 0 := by
+  have hw' : windingNumber (f ∘ outer) outer.a outer.b 0 =
+      windingNumber (f ∘ inner) inner.a inner.b 0 := by
     have heo : windingNumber (f ∘ outer) 0 1 0 = windingNumber (f ∘ γ₀) 0 1 0 :=
       windingNumber_congr_curve (fun _ hx => congrArg f (hof (uIoo_subset_uIcc_self hx)))
     have hei : windingNumber (f ∘ inner) 0 1 0 = windingNumber (f ∘ γ₁) 0 1 0 :=
@@ -320,8 +332,10 @@ theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : 
       (heo.trans (hwγ.trans (hei.symm.trans
         (congrArg₂ (fun a b => windingNumber (f ∘ inner) a b 0) hia hib).symm)))
   have hn := analytic_ne_zero_of_jordan_annulus_image_winding_eq hOpen hUc
-    (analyticOnNhd_harmonicComplexPartial hu) hK (show outer.a ≠ outer.b by rw [hoa, hob]; exact zero_ne_one)
-    (show inner.a ≠ inner.b by rw [hia, hib]; exact zero_ne_one) hoi hii how hiw hnest' hclosure' hKbetween'
+    (analyticOnNhd_harmonicComplexPartial hu) hK
+    (show outer.a ≠ outer.b by rw [hoa, hob]; exact zero_ne_one)
+    (show inner.a ≠ inner.b by rw [hia, hib]; exact zero_ne_one)
+    hoi hii how hiw hnest' hclosure' hKbetween'
     (fun z hz h => ⟨hz, harmonicComplexPartial_eq_zero_iff.mp h⟩) hw'
   exact fun z hz h => hn z hz (harmonicComplexPartial_eq_zero_iff.mpr h)
 

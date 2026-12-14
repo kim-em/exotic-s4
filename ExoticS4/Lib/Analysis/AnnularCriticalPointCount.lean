@@ -53,7 +53,8 @@ theorem analytic_ne_zero_of_cycle_integral_logDeriv_eq_zero {U : Set ℂ} {f : �
     have hcast := (mul_eq_zero.mp hres.symm).resolve_left two_pi_I_ne_zero
     exact_mod_cast hcast
   intro z hz hzero
-  have hz0 := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp hsum z (hzeros z hz hzero)
+  have hz0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp hsum z (hzeros z hz hzero)
   have hcast := Nat.cast_analyticOrderNatAt (horder z hz)
   rw [hz0, Nat.cast_zero] at hcast
   exact ((hf z hz).analyticOrderAt_ne_zero.mpr hzero) hcast.symm
@@ -64,18 +65,20 @@ The closed intervening region lies inside the open domain of analyticity. -/
 theorem analytic_ne_zero_of_jordan_annulus_image_winding_eq
     {U K : Set ℂ} {f : ℂ → ℂ} (hU : IsOpen U) (hUc : IsPreconnected U)
     (hf : AnalyticOnNhd ℂ f U) (hK : IsCompact K)
-    {outer inner : AbsolutelyContinuousClosedCurve} (hoa : outer.a ≠ outer.b) (hia : inner.a ≠ inner.b)
+    {outer inner : AbsolutelyContinuousClosedCurve}
+    (hoa : outer.a ≠ outer.b) (hia : inner.a ≠ inner.b)
     (hoi : InjOn outer (Ico (min outer.a outer.b) (max outer.a outer.b)))
     (hii : InjOn inner (Ico (min inner.a inner.b) (max inner.a inner.b)))
     (hon : jordanSign outer outer.a outer.b = 1) (hin : jordanSign inner inner.a inner.b = 1)
     (hnested : filledHull (inner '' uIcc inner.a inner.b) ⊆
       filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b))
-    (hclosure : closure ((filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b)) \
-      filledHull (inner '' uIcc inner.a inner.b)) ⊆ U)
-    (hKbetween : K ⊆ (filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b)) \
-      filledHull (inner '' uIcc inner.a inner.b))
+    (hclosure : closure ((filledHull (outer '' uIcc outer.a outer.b) \
+      (outer '' uIcc outer.a outer.b)) \ filledHull (inner '' uIcc inner.a inner.b)) ⊆ U)
+    (hKbetween : K ⊆ (filledHull (outer '' uIcc outer.a outer.b) \
+      (outer '' uIcc outer.a outer.b)) \ filledHull (inner '' uIcc inner.a inner.b))
     (hzeros : ∀ z ∈ U, f z = 0 → z ∈ K)
-    (hw : windingNumber (f ∘ outer) outer.a outer.b 0 = windingNumber (f ∘ inner) inner.a inner.b 0) :
+    (hw : windingNumber (f ∘ outer) outer.a outer.b 0 =
+      windingNumber (f ∘ inner) inner.a inner.b 0) :
     ∀ z ∈ U, f z ≠ 0 := by
   classical
   let s : Finset Unit := {()}
@@ -89,13 +92,16 @@ theorem analytic_ne_zero_of_jordan_annulus_image_winding_eq
   have hi : ∀ i ∈ s, InjOn (hole i) (Ico (min (hole i).a (hole i).b) (max (hole i).a (hole i).b)) :=
     fun _ _ => hii
   have hsub : ∀ i ∈ s, filledHull (hole i '' uIcc (hole i).a (hole i).b) ⊆
-      filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b) := fun _ _ => hnested
-  have hdisj : (s : Set Unit).PairwiseDisjoint (fun i => filledHull (hole i '' uIcc (hole i).a (hole i).b)) :=
+      filledHull (outer '' uIcc outer.a outer.b) \ (outer '' uIcc outer.a outer.b) :=
+    fun _ _ => hnested
+  have hdisj : (s : Set Unit).PairwiseDisjoint
+      (fun i => filledHull (hole i '' uIcc (hole i).a (hole i).b)) :=
     fun _ _ _ _ h => (h (Subsingleton.elim _ _)).elim
   have hCU : Cycle.IsIn C U := Cycle.isIn_jordanBoundaryCycle hoa hoi ha hi hsub hdisj hWa
   have hnull : Cycle.IsNullHomologous C U :=
     Cycle.isNullHomologous_jordanBoundaryCycle hoa hoi ha hi hsub hdisj hWa
-  have htrace : Cycle.trace C = (outer '' uIcc outer.a outer.b) ∪ (inner '' uIcc inner.a inner.b) := by
+  have htrace :
+      Cycle.trace C = (outer '' uIcc outer.a outer.b) ∪ (inner '' uIcc inner.a inner.b) := by
     simpa [C, s, hole, iUnion_const] using Cycle.trace_jordanBoundaryCycle_eq_union hsub
   have hoff {z : ℂ} (hz : z ∈ Cycle.trace C) : f z ≠ 0 := by
     intro hzero
@@ -111,7 +117,8 @@ theorem analytic_ne_zero_of_jordan_annulus_image_winding_eq
     rw [outer.absolutelyContinuousOnInterval.windingNumber_comp_eq_integral_logDeriv
         (fun t ht => hf _ (Cycle.isIn_iff.mp hCU (houter t ht))) (fun t ht => hoff (houter t ht)),
       inner.absolutelyContinuousOnInterval.windingNumber_comp_eq_integral_logDeriv
-        (fun t ht => hf _ (Cycle.isIn_iff.mp hCU (hinner t ht))) (fun t ht => hoff (hinner t ht))] at hw
+        (fun t ht => hf _ (Cycle.isIn_iff.mp hCU (hinner t ht)))
+        (fun t ht => hoff (hinner t ht))] at hw
     have heq := mul_left_cancel₀ (inv_ne_zero two_pi_I_ne_zero) hw
     rw [show C = FreeAddCommGroup.of outer - FreeAddCommGroup.of inner by
       simpa [C, s, hole] using jordanBoundaryCycle_of_jordanSign_eq_one (s := s) (γ := hole)

@@ -79,8 +79,10 @@ theorem analyticOnNhd_harmonicComplexPartial {U : Set ℂ} {u : ℂ → ℝ}
 theorem continuousOn_harmonicComplexPartial {U : Set ℂ} {u : ℂ → ℝ}
     (hu : ContinuousOn (fderiv ℝ u) U) : ContinuousOn (harmonicComplexPartial u) U := by
   unfold harmonicComplexPartial
-  have h₁ := Complex.continuous_ofReal.comp_continuousOn (hu.clm_apply (continuousOn_const (c := (1 : ℂ))))
-  have hᵢ := Complex.continuous_ofReal.comp_continuousOn (hu.clm_apply (continuousOn_const (c := I)))
+  have h₁ :=
+    Complex.continuous_ofReal.comp_continuousOn (hu.clm_apply (continuousOn_const (c := (1 : ℂ))))
+  have hᵢ :=
+    Complex.continuous_ofReal.comp_continuousOn (hu.clm_apply (continuousOn_const (c := I)))
   exact h₁.sub (continuousOn_const.mul hᵢ)
 
 /-- A null-homologous contour with index one at every zero of an analytic function counts all
@@ -136,7 +138,8 @@ theorem fderiv_ne_zero_of_harmonicOnNhd_of_windingNumber_comp_eq_zero
     ∀ z ∈ U, fderiv ℝ u z ≠ 0 := by
   simp_rw [ne_eq, ← harmonicComplexPartial_eq_zero_iff] at hcrit hγoff hγwind ⊢
   exact analytic_ne_zero_of_windingNumber_comp_eq_zero hU hUc
-    (analyticOnNhd_harmonicComplexPartial hu) hK hKU hcrit hγ hγU hγclosed hγoff hγnull hγwind huwind
+    (analyticOnNhd_harmonicComplexPartial hu) hK hKU hcrit hγ hγU hγclosed hγoff hγnull hγwind
+    huwind
 
 /-- At the zero boundary of a harmonic separator, the derivative in the outward radial direction
 of an interior tangent ball is strictly negative. -/
