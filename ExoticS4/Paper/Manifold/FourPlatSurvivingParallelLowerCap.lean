@@ -168,44 +168,54 @@ private theorem lowerCapParallel_chart {inner : Bool} (ε a : ℝ)
       capOrdinate inner (capAbscissa a t) / 2 = _
     simp [normSq_apply, lowerCapParallelHeight, Complex.mul_re, Complex.mul_im, sq]
 
-private theorem lowerCapParallelHeight_sub_bound {inner : Bool} {ε a : ℝ}
-    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) (t : I) :
-    lowerCapParallelHeight inner ε (capAbscissa a t) ≤ lowerCapParallelHeight inner ε a -
-      (a ^ 2 - capAbscissa a t ^ 2) := by
-  have ha' : a ∈ Ioo (1 / 2 : ℝ) 1 := ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩
-  have hx := capAbscissa_sq a ha' t
-  have hroot := Real.sqrt_le_sqrt (show 1 - a ^ 2 ≤ 1 - capAbscissa a t ^ 2 by linarith)
-  rcases inner with _ | _
-  · simp only [lowerCapParallelHeight, capOrdinate, Bool.false_eq_true, ite_false]
-    linarith
-  · have ha2 : a ^ 2 ≤ (3 / 4 : ℝ) ^ 2 :=
-      (sq_le_sq₀ (by linarith [ha.1]) (by norm_num)).mpr ha.2.le
-    let A := √(1 - a ^ 2)
-    let X := √(1 - capAbscissa a t ^ 2)
-    have hA : A ^ 2 = 1 - a ^ 2 := Real.sq_sqrt (by linarith)
-    have hX : X ^ 2 = 1 - capAbscissa a t ^ 2 := Real.sq_sqrt (by linarith)
-    have hA' : 1 / 2 ≤ A := (sq_le_sq₀ (by norm_num) (Real.sqrt_nonneg _)).mp (by
-      rw [hA]
-      linarith)
-    have hXA : A ≤ X := hroot
-    have hp := mul_nonneg (sub_nonneg.mpr hXA) (show 0 ≤ X + A - 1 by linarith)
-    change 2 * (capAbscissa a t ^ 2 + ε ^ 2) - 1 + X / 2 ≤
-      (2 * (a ^ 2 + ε ^ 2) - 1 + A / 2) - (a ^ 2 - capAbscissa a t ^ 2)
-    nlinarith only [hA, hX, hp, hx]
+private theorem lowerCapParallelHeight_increases (inner : Bool) {ε x y : ℝ} (hxy : x ^ 2 ≤ y ^ 2)
+    (hy : y ^ 2 ≤ if inner then 3 / 4 else 1) :
+    lowerCapParallelHeight inner ε x ≤ lowerCapParallelHeight inner ε y - (y ^ 2 - x ^ 2) := by
+  have hr := Real.sqrt_le_sqrt (show 1 - y ^ 2 ≤ 1 - x ^ 2 by linarith only [hxy])
+  cases inner
+  · change 2 * (x ^ 2 + ε ^ 2) - 1 + -√(1 - x ^ 2) / 2 ≤
+      2 * (y ^ 2 + ε ^ 2) - 1 + -√(1 - y ^ 2) / 2 - (y ^ 2 - x ^ 2)
+    linarith only [hxy, hr]
+  · change y ^ 2 ≤ 3 / 4 at hy
+    let X := √(1 - x ^ 2)
+    let Y := √(1 - y ^ 2)
+    have hX : X ^ 2 = 1 - x ^ 2 := Real.sq_sqrt (by linarith only [hxy, hy])
+    have hY : Y ^ 2 = 1 - y ^ 2 := Real.sq_sqrt (by linarith only [hy])
+    have hY' : 1 / 2 ≤ Y := (sq_le_sq₀ (by norm_num) (Real.sqrt_nonneg _)).mp (by
+      rw [hY]
+      linarith only [hy])
+    have hYX : Y ≤ X := hr
+    have hp := mul_nonneg (sub_nonneg.mpr hYX) (show 0 ≤ X + Y - 1 by linarith)
+    change 2 * (x ^ 2 + ε ^ 2) - 1 + X / 2 ≤
+      2 * (y ^ 2 + ε ^ 2) - 1 + Y / 2 - (y ^ 2 - x ^ 2)
+    nlinarith only [hX, hY, hp, hxy]
+
+private theorem lowerCapRadius_sq_bound {inner : Bool} {a : ℝ}
+    (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner)) :
+    a ^ 2 ≤ if inner then 3 / 4 else 1 := by
+  have ha₀ : 0 ≤ a := by linarith [ha.1]
+  cases inner
+  · change a ^ 2 ≤ 1
+    simpa only [one_pow] using (sq_le_sq₀ ha₀ zero_le_one).mpr ha.2.le
+  · change a ^ 2 ≤ 3 / 4
+    have ha₂ : a ≤ 3 / 4 := ha.2.le
+    exact ((sq_le_sq₀ ha₀ (by norm_num)).mpr ha₂).trans (by norm_num)
 
 private theorem lowerCapHeight_le {inner : Bool} {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
     (hz : lowerCapParallelHeight inner ε a = 0) (t : I) :
     lowerCapParallelHeight inner ε (capAbscissa a t) ≤ 0 := by
   have hx := capAbscissa_sq a ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩ t
-  linarith only [lowerCapParallelHeight_sub_bound (ε := ε) ha t, hz, hx]
+  linarith only [lowerCapParallelHeight_increases inner (ε := ε) (x := capAbscissa a t) (y := a)
+    (by linarith only [hx]) (lowerCapRadius_sq_bound ha), hz, hx]
 
 private theorem lowerCapHeight_neg {inner : Bool} {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound inner))
     (hz : lowerCapParallelHeight inner ε a = 0) (t : I) (h0 : t ≠ 0) (h1 : t ≠ 1) :
     lowerCapParallelHeight inner ε (capAbscissa a t) < 0 := by
   have hx := capAbscissa_sq_lt a ⟨ha.1, ha.2.trans_le (lowerCapRadiusBound_le inner)⟩ t h0 h1
-  linarith only [lowerCapParallelHeight_sub_bound (ε := ε) ha t, hz, hx]
+  linarith only [lowerCapParallelHeight_increases inner (ε := ε) (x := capAbscissa a t) (y := a)
+    (by linarith only [hx]) (lowerCapRadius_sq_bound ha), hz, hx]
 
 private def lowerPositiveRegion : Set (ℂ × ℝ) :=
   {q | 0 < q.1.im ∧ q.2 ≤ 0 ∧ (q.2 = 0 → ‖q.1 + 1‖ ≠ 1)}

@@ -637,10 +637,10 @@ private theorem topAccess_in_upperRegion (i : Fin 4) (ε : ℝ) (hε : 0 < ε)
     exact ⟨⟨_, hq⟩, rfl⟩
 
 /-- The outer strand at the chosen upper cap (X, lines 947–950). -/
-def upperOuterStrand (right : Bool) : Fin 4 := if right then 3 else 0
+abbrev upperOuterStrand (right : Bool) : Fin 4 := if right then 3 else 0
 
 /-- The inner strand at the chosen upper cap (X, lines 947–950). -/
-def upperInnerStrand (right : Bool) : Fin 4 := if right then 2 else 1
+abbrev upperInnerStrand (right : Bool) : Fin 4 := if right then 2 else 1
 
 private def upperCapOrdinate (t : I) : ℝ := (t : ℝ) / 4
 

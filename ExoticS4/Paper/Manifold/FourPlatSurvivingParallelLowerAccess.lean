@@ -281,9 +281,6 @@ private theorem referencePlot_target (x y : ℂ × ℝ) (hx : 0 < x.1.im) (hy : 
 private theorem referencePlot_im (x y : ℂ × ℝ) (hx : 0 < x.1.im) (hy : 0 < y.1.im) (t : I) :
     0 < (referencePlot x y hx hy t).1.im := normInterpolatedChord_im hx hy t
 
-private theorem referencePlot_height (x y : ℂ × ℝ) (hx : 0 < x.1.im) (hy : 0 < y.1.im)
-    (t : I) : (referencePlot x y hx hy t).2 = interpolate t x.2 y.2 := rfl
-
 private theorem positive_lowerAccess {x y : ChartLinkComplement} (inner : Bool)
     (P : Path x y) (hx : x.val ∈ aboveCrossing) (hy : y.val ∈ aboveCrossing)
     (hx' : readS x.val ∈ unrotatedInterval inner) (hy' : readS y.val ∈ unrotatedInterval inner)
@@ -328,7 +325,8 @@ open private parameter radius radius_sq radius_pos strandSide side_sq shiftedBox
   shiftedBoxChart_height shiftedBoxChart_mem shiftedCoordinate shiftedCoordinate_im_pos
   incomingAccess incomingAccess_im_pos incomingAtBottom_eq
   from ExoticS4.Paper.Manifold.FourPlatSurvivingParallelTwistBox
-open private capOrdinate capAbscissa capTrack
+open private capOrdinate capAbscissa capTrack lowerCapParallelHeight_increases
+  lowerCapRadius_sq_bound
   from ExoticS4.Paper.Manifold.FourPlatSurvivingParallelLowerCap
 
 private def bottomRadius (i : Fin 4) : ℝ := radius i (twistBoxHeight 1)
@@ -371,28 +369,6 @@ private theorem lowerCapParallelHeight_even (inner : Bool) (ε x : ℝ) :
     lowerCapParallelHeight inner ε (-x) = lowerCapParallelHeight inner ε x := by
   simp [lowerCapParallelHeight, capOrdinate]
 
-private theorem lowerCapParallelHeight_increases (inner : Bool) {ε x y : ℝ} (hxy : x ^ 2 ≤ y ^ 2)
-    (hy : y ^ 2 ≤ if inner then 3 / 4 else 1) :
-    lowerCapParallelHeight inner ε x ≤ lowerCapParallelHeight inner ε y - (y ^ 2 - x ^ 2) := by
-  have hr := Real.sqrt_le_sqrt (show 1 - y ^ 2 ≤ 1 - x ^ 2 by linarith only [hxy])
-  cases inner
-  · change 2 * (x ^ 2 + ε ^ 2) - 1 + -√(1 - x ^ 2) / 2 ≤
-      2 * (y ^ 2 + ε ^ 2) - 1 + -√(1 - y ^ 2) / 2 - (y ^ 2 - x ^ 2)
-    linarith only [hxy, hr]
-  · change y ^ 2 ≤ 3 / 4 at hy
-    let X := √(1 - x ^ 2)
-    let Y := √(1 - y ^ 2)
-    have hX : X ^ 2 = 1 - x ^ 2 := Real.sq_sqrt (by linarith only [hxy, hy])
-    have hY : Y ^ 2 = 1 - y ^ 2 := Real.sq_sqrt (by linarith only [hy])
-    have hY' : 1 / 2 ≤ Y := (sq_le_sq₀ (by norm_num) (Real.sqrt_nonneg _)).mp (by
-      rw [hY]
-      linarith only [hy])
-    have hYX : Y ≤ X := hr
-    have hp := mul_nonneg (sub_nonneg.mpr hYX) (show 0 ≤ X + Y - 1 by linarith)
-    change 2 * (x ^ 2 + ε ^ 2) - 1 + X / 2 ≤
-      2 * (y ^ 2 + ε ^ 2) - 1 + Y / 2 - (y ^ 2 - x ^ 2)
-    nlinarith only [hX, hY, hp, hxy]
-
 private theorem cutRadius_lt_bottomRadius (i : Fin 4) {ε a : ℝ}
     (ha : a ∈ Ioo (1 / 2 : ℝ) (lowerCapRadiusBound (twistBoxIsInner i)))
     (hz : lowerCapParallelHeight (twistBoxIsInner i) ε a = 0) :
@@ -400,15 +376,8 @@ private theorem cutRadius_lt_bottomRadius (i : Fin 4) {ε a : ℝ}
   by_contra! h
   have ha₀ : 0 ≤ a := by linarith [ha.1]
   have hh := (sq_le_sq₀ (bottomRadius_pos i).le ha₀).mpr h
-  have ha' : a ^ 2 ≤ if twistBoxIsInner i then 3 / 4 else 1 := by
-    by_cases hi : twistBoxIsInner i = true
-    · rw [ite_eq_left hi]
-      have ha₂ : a ≤ 3 / 4 := by simpa [lowerCapRadiusBound, hi] using ha.2.le
-      exact ((sq_le_sq₀ ha₀ (by norm_num)).mpr ha₂).trans (by norm_num)
-    · rw [ite_eq_right hi]
-      have ha₂ : a ≤ 1 := by simpa [lowerCapRadiusBound, hi] using ha.2.le
-      simpa only [one_pow] using (sq_le_sq₀ ha₀ zero_le_one).mpr ha₂
-  have hc := lowerCapParallelHeight_increases (twistBoxIsInner i) (ε := ε) hh ha'
+  have hc := lowerCapParallelHeight_increases (twistBoxIsInner i) (ε := ε) hh
+    (lowerCapRadius_sq_bound ha)
   rw [lowerCapParallelHeight_bottom, hz] at hc
   linarith only [hc, hh, sq_nonneg ε]
 
@@ -854,16 +823,8 @@ private theorem bottomCapAccess_homotopic (i : Fin 4) (ε a : ℝ)
 
 /-- The endpoint strand of a lower cap, indexed by the cap and side
 (X, lines 947–950 and 1037–1039). -/
-def lowerCapStrand (inner right : Bool) : Fin 4 :=
+abbrev lowerCapStrand (inner right : Bool) : Fin 4 :=
   if right then (if inner then 2 else 3) else (if inner then 1 else 0)
-
-private theorem lowerCapStrand_inner (inner right : Bool) :
-    twistBoxIsInner (lowerCapStrand inner right) = inner := by
-  cases inner <;> cases right <;> rfl
-
-private theorem lowerCapStrand_endpoint (inner right : Bool) :
-    lowerCapEndpoint (lowerCapStrand inner right) = if right then 1 else 0 := by
-  cases inner <;> cases right <;> rfl
 
 private def capEndAccess (inner right : Bool) (ε a : ℝ)
     (hε : 0 < ε) (hε' : ε ≤ lowerCapDisplacementBound inner)
