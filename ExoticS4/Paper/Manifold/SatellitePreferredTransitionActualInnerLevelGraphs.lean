@@ -6,7 +6,7 @@ import ExoticS4.Paper.Manifold.SatelliteCentralCylinderInnerLevelGraphs
 
 On a sufficiently short strip the same preferred comparison has degree-one
 angular maps on its physical inner levels. Their signed graph depths strictly
-increase through the exact preferred zero section (X, lines 652–656 and 864–883).
+increase through the exact preferred zero section (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -20,7 +20,7 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 
 variable {p : ℕ} {hp : Odd p}
 
-/-- The compact bar atlas of the two-strand exterior (X, §2.4, lines 856–859). -/
+/-- The compact bar atlas of the two-strand exterior (X, §2.4, lines 857–860). -/
 local instance preferredInnerGraphBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
