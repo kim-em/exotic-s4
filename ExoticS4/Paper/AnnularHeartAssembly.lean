@@ -279,28 +279,6 @@ abbrev ordinaryHeart : Annular.RealizedCutHeart p.cut :=
 def canonicalRadialWire (c : kˣ) : Annular.RadialWireComparison p.reconstruction :=
   Annular.radialWireOfScalar p.reconstruction c
 
-/-- Concrete `AnnularTheory k` constructed from `p` and degree-two vanishing
-`p.CharacterLiftsVanish 2` (paper X, lines 4342–4353, 4755–4794, 4923–4929). -/
-def toAnnularTheory [CharZero k] (vanish : p.CharacterLiftsVanish 2) : AnnularTheory k where
-  toAnnularCoreGeometry := p.base
-  heart := p.ordinaryHeart.heart
-  heartLabels := p.ordinaryHeart.labels
-  reconstruction := p.reconstruction
-  radialWire := p.canonicalRadialWire 1
-  realization := p.defect
-  projection := p.projection
-  radialBoundary := p.boundary
-  thm_7_1_invariants :=
-    p.boundary.invariants_of_vacuum_two
-      (Annular.VacuumLiftTests.ofCharacters p.defect 2
-        (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish).vanishes
-
-/-- Concrete `AnnularComparison p.disk.gl2 (p.toAnnularTheory vanish)` assembled from `p.excision`.
--/
-def toAnnularComparison [CharZero k] (vanish : p.CharacterLiftsVanish 2) :
-    AnnularComparison p.disk.gl2 (p.toAnnularTheory vanish) :=
-  SignedPowerExcision.comparisonOn (p.toAnnularTheory vanish) p.excision
-
 end PlacementCore
 
 section PlacementTraceWiring
