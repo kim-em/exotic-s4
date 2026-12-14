@@ -31,7 +31,8 @@ private theorem roundToNative_cutoff (b : Bool) :
   congrArg (heightHalfEquiv b).toFun
     ((heightHalfRound b).symm_apply_apply (cutoffOverlap b insideMarkInOverlap))
 
-/-- The actual inclusion of the inside overlap component into the selected original side. -/
+/-- The actual inclusion of the inside overlap component into the selected original side
+(X, lines 947–955 and 1034–1039). -/
 def insideOverlapIntoSide (b : Bool) : C(Side (ball (-1 : ℂ) 1), coverSide b) :=
   (overlapIntoSide b).comp insideComponentIntoOverlap
 
@@ -55,7 +56,7 @@ def insideNativeOverlapMap (b : Bool)
 
 private theorem bandSliceToZero_zero (w : Slice crossingZeroHeight) :
     bandSliceToZero crossingZeroHeight w = w :=
-  Subtype.ext (bandStraighten_zero_apply crossingZeroHeight rfl w.val)
+  Subtype.ext (bandStraighten_zero_height w.val)
 
 private theorem insideTransportedMark_zero :
     insideTransportedMark crossingZeroHeight = insideSliceMark crossingZeroHeight := by
