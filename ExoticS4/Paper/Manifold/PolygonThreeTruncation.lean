@@ -96,7 +96,7 @@ of the outer interfaces (X l.658–669 and Figure 3). -/
 def logarithmicShift (v : ℝ) : ℝ :=
   v * Real.smoothTransition v
 
-private theorem contDiff_logarithmicShift : ContDiff ℝ ∞ logarithmicShift :=
+theorem contDiff_logarithmicShift : ContDiff ℝ ∞ logarithmicShift :=
   contDiff_id.mul Real.smoothTransition.contDiff
 
 theorem logarithmicShift_of_nonpos {v : ℝ} (hv : v ≤ 0) :
@@ -153,11 +153,10 @@ theorem truncatedCapRadius_polar (u : Torus) (s v : ℝ) :
     truncatedCapRadius (truncatedPolar u s v) = (1 + Real.exp (-s)) / 2 := by
   rw [truncatedCapRadius, truncationDepth_polar]
 
-/-- The radial coordinate of the truncation is smooth on the slot, including
-where it changes from one logarithmic puncture depth to the other
+/-- The logarithmic depth is smooth throughout the punctured-disk product
 (X l.692–711 and Figure 3). -/
-theorem truncatedCapRadius_smooth :
-    ContDiffOn ℝ ∞ truncatedCapRadius {q | q.1 ≠ 0 ∧ q.2 ≠ 0} := by
+theorem truncationDepth_smooth :
+    ContDiffOn ℝ ∞ truncationDepth {q | q.1 ≠ 0 ∧ q.2 ≠ 0} := by
   intro q hq
   have h₁ : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ Real.log ‖p.1‖) q :=
     (Real.contDiffAt_log.mpr (norm_ne_zero_iff.mpr hq.1)).comp q
@@ -165,10 +164,14 @@ theorem truncatedCapRadius_smooth :
   have h₂ : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ Real.log ‖p.2‖) q :=
     (Real.contDiffAt_log.mpr (norm_ne_zero_iff.mpr hq.2)).comp q
       (contDiff_snd.contDiffAt.norm ℝ hq.2)
-  have hd : ContDiffAt ℝ ∞ truncationDepth q :=
-    h₁.neg.sub (contDiff_logarithmicShift.contDiffAt.comp q (h₂.sub h₁))
-  exact ((contDiffAt_const.add (Real.contDiff_exp.contDiffAt.comp q hd.neg)).div_const
-    2).contDiffWithinAt
+  exact (h₁.neg.sub (contDiff_logarithmicShift.contDiffAt.comp q (h₂.sub h₁))).contDiffWithinAt
+
+/-- The radial coordinate of the truncation is smooth on the slot, including
+where it changes from one logarithmic puncture depth to the other
+(X l.692–711 and Figure 3). -/
+theorem truncatedCapRadius_smooth :
+    ContDiffOn ℝ ∞ truncatedCapRadius {q | q.1 ≠ 0 ∧ q.2 ≠ 0} :=
+  (contDiffOn_const.add (Real.contDiff_exp.comp_contDiffOn truncationDepth_smooth.neg)).div_const 2
 
 theorem truncatedPolar_mem_target (u : Torus) {s : ℝ} (hs : 4 < s) (v : ℝ) :
     truncatedPolar u s v ∈ slotTwoFourChart.target := by
@@ -518,7 +521,8 @@ theorem truncatedSlotTwoFourPoint_seamTwo_coordinates (u : Torus) (s : ℝ) (hs 
     exact Real.exp_le_exp.mpr (sub_le_sub_left hle _)
   have hphase : u.1 = p.1 := by
     apply circle_eq_of_pos_mul_eq (Real.exp_pos _) (fiberSeamRadius_pos p.2.1.property _)
-    simpa only [q, truncatedPolar, outerSlotMap, seamTwoCoord, mul_inv, Circle.coe_inv, inv_inv, mul_comm] using congrArg Prod.fst hc
+    simpa only [q, truncatedPolar, outerSlotMap, seamTwoCoord, mul_inv, Circle.coe_inv,
+      inv_inv, mul_comm] using congrArg Prod.fst hc
   refine ⟨hphase.symm, Subtype.ext hp₀.symm, unitSigmoid_strictMono.le_iff_le.mp ?_, hv⟩
   unfold fiberSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
