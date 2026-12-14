@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.PlanarHandlebodyGapCutPants
+import ExoticS4.Paper.Manifold.KnotBarPantsCuffSides
 import ExoticS4.Paper.Manifold.KnotBarPantsRefinementUniqueness
 
 /-! # Face incidence of the real-gap cut components
@@ -299,6 +300,48 @@ theorem exists_equiv_drawingGapCutComponent_indexedPants (n : ℕ) :
   rw [← hsub]
   exact ((cutTriangle _).incidence e).trans ⟨fun ⟨s, hs⟩ ↦
     ⟨s.val.2, hs ▸ s.property⟩, fun ⟨s, hs⟩ ↦ ⟨⟨(e, s), hs⟩, rfl⟩⟩
+
+/-- The ordered legs of the indexed pants correspond bijectively to the actual
+cut boundary circles, labelled by the cuff and the sign of its collar
+coordinate (X 1491–1496). -/
+theorem exists_equiv_indexedPantsLegs_drawingGapCutSides (n : ℕ) :
+    ∃ E : Fin (2 * Pants.genus n - 2) ≃ ConnectedComponents (drawingGapCut n),
+      ∃ L : (Fin (2 * Pants.genus n - 2) × Fin 3) ≃ (Pants.Edge n × Bool),
+        (∀ p, Pants.edgeEquiv n (L p).1 = Pants.indexedPants n p.1 p.2) ∧
+        ∀ p, drawingGapCutSideComponent (L p).1 (L p).2 = E p.1 :=
+  match exists_equiv_drawingGapCutComponent_indexedPants n with
+  | ⟨E, hE⟩ =>
+    let edge (p : Fin (2 * Pants.genus n - 2) × Fin 3) :=
+      (Pants.edgeEquiv n).symm (Pants.indexedPants n p.1 p.2)
+    let hasSide (p : Fin (2 * Pants.genus n - 2) × Fin 3) :=
+      (hE p.1 (edge p)).mp ⟨p.2, (Equiv.apply_symm_apply _ _).symm⟩
+    let leg (p : Fin (2 * Pants.genus n - 2) × Fin 3) :=
+      (edge p, Classical.choose (hasSide p))
+    have hlabel (p : Fin (2 * Pants.genus n - 2) × Fin 3) :
+        Pants.edgeEquiv n (leg p).1 = Pants.indexedPants n p.1 p.2 :=
+      Equiv.apply_symm_apply _ _
+    have hcomponent (p : Fin (2 * Pants.genus n - 2) × Fin 3) :
+        drawingGapCutSideComponent (leg p).1 (leg p).2 = E p.1 :=
+      Classical.choose_spec (hasSide p)
+    have hinj : Injective leg := fun p q h ↦
+      have hP := E.injective ((hcomponent p).symm.trans
+        ((congrArg (fun s : Pants.Edge n × Bool ↦ drawingGapCutSideComponent s.1 s.2) h).trans
+          (hcomponent q)))
+      have he := (hlabel p).symm.trans
+        ((congrArg (fun s : Pants.Edge n × Bool ↦ Pants.edgeEquiv n s.1) h).trans (hlabel q))
+      Prod.ext hP (Pants.pants_injective ((Pants.faceEquiv n).symm q.1)
+        ((Pants.edgeEquiv n).injective (by simpa only [Pants.indexedPants, hP] using he)))
+    have hsurj : Surjective leg := fun (e, b) ↦
+      match E.surjective (drawingGapCutSideComponent e b) with
+      | ⟨P, hP⟩ =>
+        match (hE P e).mpr ⟨b, hP.symm⟩ with
+        | ⟨i, hi⟩ =>
+          let s : Side (E P) := ⟨leg (P, i), hcomponent (P, i)⟩
+          let t : Side (E P) := ⟨(e, b), hP.symm⟩
+          have he : s.val.1 = t.val.1 :=
+            (Pants.edgeEquiv n).injective ((hlabel (P, i)).trans hi)
+          ⟨(P, i), congrArg Subtype.val ((cutTriangle (E P)).sides_injective he)⟩
+    ⟨E, Equiv.ofBijective leg ⟨hinj, hsurj⟩, hlabel, hcomponent⟩
 
 /-- Assemble the indexed compact pants from the smooth classification of
 the actual genus-zero components with three boundary circles. The given
