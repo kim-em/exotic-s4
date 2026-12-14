@@ -53,16 +53,13 @@ private theorem roundIntoSide_cutoffMark (b : Bool) :
       (heightHalfEquiv b).toFun (cutoffOverlap b outsideCrossingMark) :=
   ContinuousMap.congr_fun (zeroOverlapIntoSide_eq b) outsideCrossingMark
 
-private theorem atCutoff (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
-  cases b <;> norm_num [cutoffHeight, directed]
-
 /-- The point at the top of the cutoff circle in the positive transverse piece. -/
 abbrev cutoffCrossingCircleBase (b : Bool) : roundCover b true :=
-  roundCrossingCircleBase b (cutoffHeight b) (atCutoff b)
+  roundCrossingCircleBase b (cutoffHeight b) (cutoffHeight_le b)
 
 private def outsideOverlapToCutoffCircle (b : Bool) : Path
     (overlapIntoSide b outsideCrossingMark)
-    (roundIntoSide b (roundSliceLevel b (cutoffHeight b) (atCutoff b)
+    (roundIntoSide b (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
       (crossingCircleMap (cutoffHeight b) 1))) :=
   (cutoffMarkTrace b outsideCrossingMark).trans
     (((outsideCircuitCutoffTrace b).map (roundIntoSide b).continuous).cast
@@ -72,7 +69,7 @@ private def outsideOverlapToCutoffCircle (b : Bool) : Path
 trace to the top of the physical cutoff circle (X l.947–955 and 1034–1039). -/
 def outsideMarkToCutoffCircle (b : Bool) : Path
     ((overlapIntoSide b) (outsideIntoOverlap outsideMark))
-    (roundIntoSide b (roundSliceLevel b (cutoffHeight b) (atCutoff b)
+    (roundIntoSide b (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
       (crossingCircleMap (cutoffHeight b) 1))) :=
   (outsideOverlapToCutoffCircle b).cast
     (congrArg (overlapIntoSide b) outsideIntoOverlap_mark) rfl
@@ -194,7 +191,7 @@ theorem outsideMarkCircuit_lower_word
       nativeSideLetter false 0 * (nativeSideLetter false 1)⁻¹ := by
   rw [outsideMarkCircuit_intoSide]
   change nativeSideLoopTransport false
-      (physicalLowerCrossingCircleLoop (cutoffHeight false) (atCutoff false) l) = _
+      (physicalLowerCrossingCircleLoop (cutoffHeight false) (cutoffHeight_le false) l) = _
   rw [physicalLowerCrossingCircleLoop_word, map_mul, map_inv]
   rfl
 

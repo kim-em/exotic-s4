@@ -61,8 +61,9 @@ def outsideZeroCircuit : Path (overlapProjectionZero outsideCrossingMark)
     (overlapProjectionZero outsideCrossingMark) :=
   outsideOverlapCircuit.map overlapProjectionZero.continuous
 
-private theorem straighten_zero (w : ℂ) :
-    (bandStraighten (zeroLevel, w)).2 = w := by
+/-- In the height-zero plane, band straightening fixes every point (X, lines 947–955). -/
+theorem bandStraighten_zero_height (w : ℂ) :
+    (bandStraighten ((⟨0, by norm_num⟩ : Height), w)).2 = w := by
   let s (l r a x : ℝ) := x + (a - a) * max 0 (min ((x - l) / (a - l)) ((r - x) / (r - a)))
   change ((s (7 / 4) 2 (1 + outer zeroLevel) (s 1 (7 / 4) (1 + inner zeroLevel)
     (s (1 / 4) 1 (1 - inner zeroLevel) (s (1 / 10) (1 / 4)
@@ -77,7 +78,7 @@ private theorem straighten_zero (w : ℂ) :
 outside part of the punctured zero plane (X l.947–955 and 1034–1039). -/
 theorem outsideZeroCircuit_coordinates (t : I) :
     (outsideZeroCircuit t).val = crossingCirclePoint (Circle.expLoop t) :=
-  straighten_zero _
+  bandStraighten_zero_height _
 
 theorem outsideZeroCircuit_outside (t : I) : 1 < ‖(outsideZeroCircuit t).val + 1‖ := by
   rw [outsideZeroCircuit_coordinates, norm_crossingCirclePoint_add_one]
@@ -110,26 +111,23 @@ private def circuitSquare (b : Bool) : C(I × I, roundHalf b) := by
       (hh.comp continuous_snd).prodMk (Circle.expLoop.continuous.comp continuous_fst)⟩
   exact (zeroToRoundHalf b).comp (overlapProjectionZero.comp (overlapCircuitFamily.comp f))
 
-private theorem cutoffCircuitHeight_le (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
-  cases b <;> norm_num [cutoffHeight, directed]
-
 /-- The physical crossing circle at the actual cutoff, expressed in the round half
 by angular untwisting (X l.947–955 and 1034–1039). -/
 def cutoffCrossingCircle (b : Bool) :
-    Path (roundSliceLevel b (cutoffHeight b) (cutoffCircuitHeight_le b)
+    Path (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
         (crossingCircleMap (cutoffHeight b) 1))
-      (roundSliceLevel b (cutoffHeight b) (cutoffCircuitHeight_le b)
+      (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
         (crossingCircleMap (cutoffHeight b) 1)) :=
   (crossingCircleUntwisted (cutoffHeight b)).map
-    (roundSliceLevel b (cutoffHeight b) (cutoffCircuitHeight_le b)).continuous
+    (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)).continuous
 
 /-- The terminal circle is the actual native slice inclusion in round coordinates
 (X l.947–955 and 1034–1039). -/
 theorem cutoffCrossingCircle_apply (b : Bool) (t : I) :
     cutoffCrossingCircle b t = heightHalfRound b
-      (nativeSliceInclusion b (cutoffHeight b) (cutoffCircuitHeight_le b)
+      (nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_le b)
         (crossingCircleSlice (cutoffHeight b) t)) :=
-  (heightHalfRound_nativeSliceInclusion b (cutoffHeight b) (cutoffCircuitHeight_le b)
+  (heightHalfRound_nativeSliceInclusion b (cutoffHeight b) (cutoffHeight_le b)
     (crossingCircleSlice (cutoffHeight b) t)).symm
 
 private theorem circuitSquare_cutoff (b : Bool) (s : I) :
@@ -141,7 +139,7 @@ private theorem circuitSquare_cutoff (b : Bool) (s : I) :
       bandSliceToZero (cutoffHeight b) (crossingCircleSlice (cutoffHeight b) s) :=
     Subtype.ext rfl
   rw [he]
-  change roundSliceLevel b (cutoffHeight b) (cutoffCircuitHeight_le b)
+  change roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
     (slicePlanarAuto (cutoffHeight b) ((bandSliceToZero (cutoffHeight b)).symm
       (bandSliceToZero (cutoffHeight b) (crossingCircleSlice (cutoffHeight b) s)))) = _
   rw [Homeomorph.symm_apply_apply]
@@ -152,7 +150,7 @@ height zero to the cutoff, projected through the common plane into the round hal
 (X l.947–955 and 1034–1039). -/
 def outsideCircuitCutoffTrace (b : Bool) : Path
     (zeroToRoundHalf b (overlapProjectionZero outsideCrossingMark))
-    (roundSliceLevel b (cutoffHeight b) (cutoffCircuitHeight_le b)
+    (roundSliceLevel b (cutoffHeight b) (cutoffHeight_le b)
       (crossingCircleMap (cutoffHeight b) 1)) where
   toFun t := circuitSquare b (0, t)
   continuous_toFun := (circuitSquare b).continuous.comp
