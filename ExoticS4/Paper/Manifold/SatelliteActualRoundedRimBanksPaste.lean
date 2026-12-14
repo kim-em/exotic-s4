@@ -12,17 +12,18 @@ namespace ExoticS4.KnotBar.SignedDepth
 
 private abbrev Pt := ℝ × ℝ
 
-/-- Paste the straightened end and wall maps with a common signed-depth parametrization.
-The original and compressed embeddings agree on the rectangle boundary.
-This supports the boundary marking in X, §2.2, lines 652–656 and §2.4, lines 864–883. -/
-theorem exists_rimPatch_pasted_banks {l u A Z d a c : ℝ} (hd : 0 < d)
+/-- Given straightened end and wall maps and a sign-preserving angular compression,
+paste the two half-rectangle embeddings with a common signed-depth parametrization.
+The original and compressed embeddings agree on the rectangle boundary
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
     {η : ℝ → ℝ} {F : Pt → Pt}
-    (hbank : ∀ T ∈ ({F, id} : Set (Pt → Pt)), HasStraightRimBank l u A Z d a c η T)
+    (hstraight : ∀ T ∈ ({F, id} : Set (Pt → Pt)), HasStraightRimBranch l u A Z d a c η T)
     (hs : ∀ v ∈ Icc l u ×ˢ Icc (-d) d, ∀ T ∈ ({F, id} : Set (Pt → Pt)),
       AngularCompressionOn a c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧ (0 < (T v).2 ↔ 0 < v.2)) :
     let Q := ClosedRimRectangle A Z (-d) d
     let N := angularCompressLift c (angularCutoffDepth a η)
-    ∃ (O K : RimRectangleBanks A Z (-d) d) (P : Q → Pt),
+    ∃ (O K : RimHalfRectangleEmbeddings A Z (-d) d) (P : Q → Pt),
       (∀ q, P q ∈ Ioo l u ×ˢ Icc (-d) d ∧ (P q).2 = q.val.2 ∧
         O.paste q = (if q.val.2 ≤ 0 then F (P q) else P q) ∧
         K.paste q = (if q.val.2 ≤ 0 then N F (P q) else N id (P q))) ∧
@@ -33,8 +34,8 @@ theorem exists_rimPatch_pasted_banks {l u A Z d a c : ℝ} (hd : 0 < d)
   intro Q N
   have hF : F ∈ ({F, id} : Set (Pt → Pt)) := by simp
   have hI : id ∈ ({F, id} : Set (Pt → Pt)) := by simp
-  obtain ⟨L, hLm, hLr, hLi, hLe, hLb, hLz⟩ := hbank F hF
-  obtain ⟨W, hWm, hWr, hWi, hWe, hWb, hWz⟩ := hbank id hI
+  obtain ⟨L, hLm, hLr, hLi, hLe, hLb, hLz⟩ := hstraight F hF
+  obtain ⟨W, hWm, hWr, hWi, hWe, hWb, hWz⟩ := hstraight id hI
   have hl : ClosedRimRectangle A Z (-d) 0 ⊆ Q := fun _ h ↦
     ⟨h.1, h.2.1, h.2.2.trans hd.le⟩
   have hu : ClosedRimRectangle A Z 0 d ⊆ Q := fun _ h ↦
@@ -50,7 +51,7 @@ theorem exists_rimPatch_pasted_banks {l u A Z d a c : ℝ} (hd : 0 < d)
       (hsW : ∀ q : Q, 0 < q.val.2 → 0 < (J (W q)).2)
       (hzL : ∀ q : Q, q.val.2 = 0 → T (L q) = q.val)
       (hzW : ∀ q : Q, q.val.2 = 0 → J (W q) = q.val) :=
-    RimRectangleBanks.ofLocalDiffeomorphisms (neg_lt_zero.mpr hd) hd (T ∘ L) (J ∘ W)
+    RimHalfRectangleEmbeddings.ofLocalDiffeomorphisms (neg_lt_zero.mpr hd) hd (T ∘ L) (J ∘ W)
       ((hLe T hT).1.isEmbedding.comp (Topology.IsEmbedding.inclusion hl))
       ((hWe J hJ).1.isEmbedding.comp (Topology.IsEmbedding.inclusion hu))
       (fun q _ ↦ (hLe T hT).2 q.val (hl q.property))
@@ -62,8 +63,8 @@ theorem exists_rimPatch_pasted_banks {l u A Z d a c : ℝ} (hd : 0 < d)
     (fun q h ↦ (hWd q).symm ▸ h)
     (fun q h ↦ (hLz _ q.property h).2.1) (fun q h ↦ (hWz _ q.property h).2.1)
   let K := mk (N F) (N id) (by simp) (by simp)
-    (fun q h ↦ (hs _ (hr (hLm q.property)) F hF).1.bank_neg.mpr ((hLd q).trans_lt h))
-    (fun q h ↦ (hs _ (hr (hWm q.property)) id hI).1.bank_pos.mpr (h.trans_eq (hWd q).symm))
+    (fun q h ↦ (hs _ (hr (hLm q.property)) F hF).1.depth_neg.mpr ((hLd q).trans_lt h))
+    (fun q h ↦ (hs _ (hr (hWm q.property)) id hI).1.depth_pos.mpr (h.trans_eq (hWd q).symm))
     (fun q h ↦ (hLz _ q.property h).2.2) (fun q h ↦ (hWz _ q.property h).2.2)
   let P (q : Q) := if q.val.2 ≤ 0 then L q.val else W q.val
   refine ⟨O, K, P, ?_, ?_, ?_⟩
@@ -99,11 +100,12 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open SignedDepth StandardMarking BarAtlas
 
-/-- For every winding and rounding time, a plane homeomorphism carries the original
-embedding to the compressed one and fixes the complement of the original interior image.
-The original embedding recovers the marked seam replacement. In the common signed-depth
-parametrization the compressed embedding scales depth on the inner strip
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a regular angular interval and a smooth angular cutoff that equals one on the
+core, a plane homeomorphism carries the original embedding to the compressed one and
+fixes the complement of the original interior image. The original embedding recovers
+the marked seam replacement. In the common signed-depth parametrization the compressed
+embedding scales depth on the inner strip (Paper X, §2.2, lines 652–656 and §2.4,
+lines 864–883). -/
 theorem exists_actual_rimPatch_plane_correction (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
@@ -114,7 +116,8 @@ theorem exists_actual_rimPatch_plane_correction (p : ℕ) (hp : Odd p) (e b : Bo
     (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
     ∃ (B : ℝ × ℝ → planarPants) (A Z d c : ℝ), l < A ∧ A < L ∧ U < Z ∧ Z < u ∧
       0 < d ∧ d < R ∧ 0 < c ∧
-      ∃ (O K : RimRectangleBanks A Z (-d) d) (P : ClosedRimRectangle A Z (-d) d → ℝ × ℝ)
+      ∃ (O K : RimHalfRectangleEmbeddings A Z (-d) d)
+        (P : ClosedRimRectangle A Z (-d) d → ℝ × ℝ)
         (H : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)),
         (∀ q, H (O.paste q) = K.paste q) ∧
         (∀ y ∉ O.paste '' RimRectangleInterior A Z (-d) d, H y = y) ∧
@@ -125,16 +128,16 @@ theorem exists_actual_rimPatch_plane_correction (p : ℕ) (hp : Odd p) (e b : Bo
             fullOuterSeamPantsReplacement p hp e b n s E w = B (O.paste q)) ∧
         (∀ x ∈ Icc L U, ∀ t : ℝ, |t| ≤ d / 4 →
           ∃ q, P q = (x, t) ∧ K.paste q = (x, c * t)) := by
-  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hbank, hdata⟩ :=
-    exists_actual_rimPatch_straight_banks p hp e b n s E h₀ h₁ hl hLU hu hreg hη hηv
+  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hstraight, hdata⟩ :=
+    exists_actual_rimPatch_straight_branches p hp e b n s E h₀ h₁ hl hLU hu hreg hη hηv
       hzl hzu hcore hR
   have hF : F ∈ ({F, id} : Set _) := by simp
   have hI : id ∈ ({F, id} : Set _) := by simp
-  obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_banks hd hbank
+  obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_halfRectangles hd hstraight
     (fun v hv T hT ↦ by
       have J := (hdata v hv).2.1 T hT
       exact ⟨J.1, J.2.1, J.2.2.1⟩)
-  obtain ⟨H, hH, _, hfix⟩ := exists_ambient_twoBankRimRectangle_replacement
+  obtain ⟨H, hH, _, hfix⟩ := exists_ambient_pastedRimRectangle_replacement
     (hAL.trans (hLU.trans_lt hUZ)) (neg_lt_zero.mpr hd) hd O K
     (fun q hq ↦ by
       let z : ClosedRimRectangle A Z (-d) d :=

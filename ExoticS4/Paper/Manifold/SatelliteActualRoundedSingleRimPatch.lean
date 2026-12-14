@@ -1,24 +1,25 @@
 import ExoticS4.Paper.Manifold.SatelliteRoundedRimAngularCompression
 import ExoticS4.Paper.Manifold.SatelliteRimRectangleHorizontalStraightening
-import ExoticS4.Paper.Manifold.SatelliteTwoBankRimRectangleGlue
 
 /-!
 # Straightening the end and wall branches along a regular outer rim interval
 
-The boundary marking and the outer-cuff gluing of Paper X, §2.2, lines 652–656
-and §2.4, lines 864–883, give an end branch at nonpositive depth and a wall
-branch at nonnegative depth. A single rectangle has straight sides for both
-branches, with a cutoff that vanishes on the sides and a common linear depth
-rescaling on an inner rectangle.
+For the boundary marking and outer-cuff gluing in Paper X, §2.2, lines 652–656
+and §2.4, lines 864–883, we straighten the end branch at nonpositive depth and
+the wall branch at nonnegative depth on a common rectangle. Given a smooth
+angular cutoff that is zero near the endpoints and one on the supplied inner
+interval, the compressed branches agree with the original branches on the
+rectangle boundary and share a linear signed-depth rescaling near the inner
+interval.
 -/
 
 open Set Filter Topology
 
 namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
-/-- Choose vertical sides strictly between the endpoints and the inner interval,
-with a common positive margin and cutoff zero near each side. This will be used
-for the outer-cuff gluing of X, §2.4, lines 864–883. -/
+/-- Given a cutoff that vanishes near each outer endpoint, choose vertical sides
+strictly between those endpoints and the inner interval. The sides have a common
+positive margin within which the cutoff vanishes (Paper X, §2.4, lines 864–883). -/
 theorem exists_rimPatch_straight_guards {l L U u : ℝ} (hl : l < L)
     (hu : U < u) {η : ℝ → ℝ} (hzl : ∀ᶠ x in 𝓝 l, η x = 0)
     (hzu : ∀ᶠ x in 𝓝 u, η x = 0) :
@@ -45,10 +46,9 @@ theorem exists_rimPatch_straight_guards {l L U u : ℝ} (hl : l < L)
     obtain ⟨_, _⟩ := abs_lt.mp hx
     constructor <;> linarith
 
-/-- On a sufficiently thin strip over a compact set of angles, a map that is
-continuous at depth zero and fixes those points has uniformly small angular
-displacement. This will be used for the outer-cuff gluing of X, §2.4,
-lines 864–883. -/
+/-- Given a compact set of angles and a map that fixes the corresponding points
+at depth zero and is continuous there, the angular displacement is uniformly
+small on a sufficiently thin strip (Paper X, §2.4, lines 864–883). -/
 theorem exists_rimPatch_phase_margin {C : Set ℝ} (hC : IsCompact C)
     {F : ℝ × ℝ → ℝ × ℝ} (hc : ∀ x ∈ C, ContinuousAt F (x, 0))
     (hf : ∀ x ∈ C, F (x, 0) = (x, 0)) {γ : ℝ} (hg : 0 < γ) :
@@ -66,10 +66,11 @@ theorem exists_rimPatch_phase_margin {C : Set ℝ} (hC : IsCompact C)
   refine ⟨r / 2, half_pos hr, fun x hx t ht ↦ interior_subset (hUV ⟨hCU hx, hball ?_⟩)⟩
   simpa [Real.dist_eq] using ht.trans_lt (half_lt_self hr)
 
-/-- On a thin strip, the endpoint images lie strictly outside the two straight
-sides, the cutoff vanishes on both side preimages, and angles in the inner
-interval map strictly between the sides. This will be used for the outer-cuff
-gluing of X, §2.4, lines 864–883. -/
+/-- Given nested angular intervals, a cutoff vanishing near the outer endpoints,
+and a map that is continuous at the points of the outer interval at depth zero
+and fixes them, choose two straight sides of a thin strip. The endpoint images
+lie strictly outside the sides, the cutoff vanishes on their preimages, and the
+inner angles map strictly between them (Paper X, §2.4, lines 864–883). -/
 theorem exists_rimPatch_phase_graphs {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U)
     (hu : U < u) {η : ℝ → ℝ} (hzl : ∀ᶠ x in 𝓝 l, η x = 0)
     (hzu : ∀ᶠ x in 𝓝 u, η x = 0) {F : ℝ × ℝ → ℝ × ℝ}
@@ -107,9 +108,11 @@ namespace ExoticS4.KnotBar.SignedDepth
 open private compression_on_compact from
   ExoticS4.Paper.Manifold.SatelliteRoundedRimAngularCompression
 
-/-- On a common open strip the original and compressed maps have positive
-angular partial derivatives and positive Jacobian determinants. This will be
-used for the outer-cuff gluing of X, §2.4, lines 864–883. -/
+/-- Given a smooth local diffeomorphism fixing the interval at depth zero, a
+positive lower bound for its signed-depth derivative on a compact angular set,
+and a smooth angular cutoff with values in `[0, 1]`, the original and compressed
+maps have positive angular partial derivatives and positive Jacobian determinants
+on a common open strip (Paper X, §2.4, lines 864–883). -/
 theorem exists_rimPatch_common_derivative_bounds {C S : Set ℝ} (hC : IsCompact C)
     (hS : IsOpen S) (hCS : C ⊆ S) {r c : ℝ} (hr : 0 < r) (hc : 0 < c)
     {T : ℝ × ℝ → ℝ × ℝ}
@@ -140,8 +143,8 @@ theorem exists_rimPatch_common_derivative_bounds {C S : Set ℝ} (hC : IsCompact
   · simpa only [angularPartial, he] using h.angular_pos
   · simpa only [he] using h.jacobian_pos
   · simpa only [he] using h.fixed
-  · simpa only [he] using h.bank_neg
-  · simpa only [he] using h.bank_pos
+  · simpa only [he] using h.depth_neg
+  · simpa only [he] using h.depth_pos
 
 end ExoticS4.KnotBar.SignedDepth
 
@@ -149,11 +152,13 @@ namespace ExoticS4.KnotBar.SignedDepth
 
 open private local_of_jacobian from ExoticS4.Paper.Manifold.SatelliteNontriangularRectangleEmbedding
 
-/-- Straighten one branch on the common closed rectangle so that its original
-and compressed embeddings agree on the entire boundary and fix the interval
-at depth zero. This will be used for the outer-cuff gluing of X, §2.4,
-lines 864–883. -/
-theorem exists_rimPatch_straight_bank {l u A B d a c : ℝ} {S : Set (ℝ × ℝ)}
+/-- Given an original branch fixing the interval at depth zero, the derivative
+bounds for it and its angular compression, and side fibers on which the cutoff
+vanishes, straighten both maps with a common horizontal inverse. If the vertical
+extent is at least twice the compression width, the resulting embeddings agree
+on the entire rectangle boundary and fix the interval at depth zero
+(Paper X, §2.4, lines 864–883). -/
+theorem exists_rimPatch_straight_branch {l u A B d a c : ℝ} {S : Set (ℝ × ℝ)}
     {η : ℝ → ℝ} {O : ℝ × ℝ → ℝ × ℝ}
     (hlu : l < u) (hAB : A < B) (hd : 0 < d) (ha : 2 * a ≤ d)
     (hS : IsOpen S) (hR : Icc l u ×ˢ Icc (-d) d ⊆ S)
@@ -211,10 +216,10 @@ end ExoticS4.KnotBar.SignedDepth
 
 namespace ExoticS4.KnotBar.SignedDepth
 
-/-- Existence of a horizontal inverse (preserving signed depth) for one branch,
+/-- Existence of a horizontal inverse preserving signed depth for one branch,
 with the original and compressed embeddings agreeing on all four sides and
-fixing the zero-depth interval (X, §2.4, lines 864–883). -/
-def HasStraightRimBank (l u A B d a c : ℝ) (η : ℝ → ℝ) (O : ℝ × ℝ → ℝ × ℝ) : Prop :=
+fixing the interval at depth zero (Paper X, §2.4, lines 864–883). -/
+def HasStraightRimBranch (l u A B d a c : ℝ) (η : ℝ → ℝ) (O : ℝ × ℝ → ℝ × ℝ) : Prop :=
     let N := angularCompressLift c (angularCutoffDepth a η) O
     let Q := Icc A B ×ˢ Icc (-d) d
     ∃ P : ℝ × ℝ → ℝ × ℝ,
@@ -235,10 +240,11 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open SignedDepth StandardMarking BarAtlas
 
-/-- If the wall parametrization is injective on the zero-depth interval, it
-defines an open partial homeomorphism whose source contains a thin strip and
-its image under the end transition. This will be used for the outer-cuff
-gluing of X, §2.4, lines 864–883. -/
+/-- Given a locally diffeomorphic wall parametrization injective on the angular
+interval at depth zero and an end transition continuous there and fixing that
+interval, there is an open partial homeomorphism agreeing with the wall
+parametrization whose source contains a thin strip and its image under the end
+transition (Paper X, §2.4, lines 864–883). -/
 private theorem rimPatch_common_chart {l u r : ℝ} (hlu : l ≤ u) (hr : 0 < r)
     {S : Set ℝ} (hS : IsOpen S) (hCS : Icc l u ⊆ S)
     {B : ℝ × ℝ → planarPants} {F : ℝ × ℝ → ℝ × ℝ}
@@ -301,12 +307,15 @@ private theorem rimPatch_common_chart {l u r : ℝ} (hlu : l ≤ u) (hr : 0 < r)
     apply interior_subset (hUV ⟨hCV hv.1, hball ?_⟩)
     simpa [Real.dist_eq] using (abs_le.mpr hv.2).trans_lt (half_lt_self hg)
 
-/-- At every rounding time the end face and wall admit straightened embeddings
-of a common rectangle. Both compressed maps agree with the same linear depth
-rescaling on the inner rectangle. When the lifted angle parametrizes the rim
-interval injectively, both original branches factor through a single open
-partial homeomorphism (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem exists_actual_rimPatch_straight_banks_chart (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
+/-- Given nested angular intervals in a regular outer rim arc, a smooth cutoff
+with values in `[0, 1]` that is zero near the outer endpoints and one on the
+inner interval, and a positive depth bound, the end face and wall admit
+straightened embeddings of a common rectangle at the supplied rounding time.
+On the inner rectangle both compressed maps equal the same linear signed-depth
+rescaling. If `Circle.exp` is injective on the outer interval, both original
+branches factor through a single open partial homeomorphism
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_rimPatch_straight_branches_chart (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
     (hreg : ∀ θ ∈ Icc l u,
@@ -320,7 +329,7 @@ theorem exists_actual_rimPatch_straight_banks_chart (p : ℕ) (hp : Odd p) (e b 
         ∃ J : OpenPartialHomeomorph (ℝ × ℝ) planarPants,
           (∀ v ∈ J.source, J v = B v ∧ IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v) ∧
           ∀ v ∈ Icc l u ×ˢ Icc (-d) d, v ∈ J.source ∧ F v ∈ J.source) ∧
-      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBank l u A Z d (d / 4) c η T) ∧
+      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
       ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
         IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
         (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
@@ -405,7 +414,7 @@ theorem exists_actual_rimPatch_straight_banks_chart (p : ℕ) (hp : Odd p) (e b 
     obtain ⟨J, hJ, himg⟩ := hJ hInj
     exact ⟨J, hJ, fun v hv ↦ himg v ⟨hv.1, abs_le.mp ((abs_le.mpr hv.2).trans hdg'.le)⟩⟩
   · intro T hT
-    apply exists_rimPatch_straight_bank (hl.trans (hLU.trans_lt hu)) hAZ hd (by linarith) hX hRX
+    apply exists_rimPatch_straight_branch (hl.trans (hLU.trans_lt hu)) hAZ hd (by linarith) hX hRX
       (fun v hv ↦ ⟨(hb T hT v hv).2.1, (hb T hT v hv).2.2.1,
         (hb T hT v hv).2.2.2.1, (hb T hT v hv).2.2.2.2.1⟩) (fun v hv ↦ (hb T hT v hv).1)
     · intro t ht
@@ -431,11 +440,13 @@ theorem exists_actual_rimPatch_straight_banks_chart (p : ℕ) (hp : Odd p) (e b 
     · obtain rfl : T = F := h; exact (hG _ hv.2).2.2.2 _ hx
     · obtain rfl : T = id := h; exact ⟨hAL.trans_le hx.1, hx.2.trans_lt hUZ⟩
 
-/-- At every rounding time the end face and wall admit straightened embeddings
-of a common rectangle. Both compressed maps agree with the same linear depth
-rescaling on the inner rectangle (X, §2.2, lines 652–656 and §2.4,
-lines 864–883). -/
-theorem exists_actual_rimPatch_straight_banks (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
+/-- Given nested angular intervals in a regular outer rim arc, a smooth cutoff
+with values in `[0, 1]` that is zero near the outer endpoints and one on the
+inner interval, and a positive depth bound, the end face and wall admit
+straightened embeddings of a common rectangle at the supplied rounding time.
+Both compressed maps equal the same linear signed-depth rescaling on the inner
+rectangle (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_rimPatch_straight_branches (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
     (hreg : ∀ θ ∈ Icc l u,
@@ -445,7 +456,7 @@ theorem exists_actual_rimPatch_straight_banks (p : ℕ) (hp : Odd p) (e b : Bool
     (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
     ∃ (B : ℝ × ℝ → planarPants) (F : ℝ × ℝ → ℝ × ℝ) (A Z d c : ℝ),
       l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
-      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBank l u A Z d (d / 4) c η T) ∧
+      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
       ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
         IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
         (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
@@ -458,7 +469,7 @@ theorem exists_actual_rimPatch_straight_banks (p : ℕ) (hp : Odd p) (e b : Bool
           (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
           (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
   obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, _, hb, hr⟩ :=
-    exists_actual_rimPatch_straight_banks_chart p hp e b n s E h₀ h₁
+    exists_actual_rimPatch_straight_branches_chart p hp e b n s E h₀ h₁
       hl hLU hu hreg hη hηv hzl hzu hcore hR
   exact ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hb, hr⟩
 

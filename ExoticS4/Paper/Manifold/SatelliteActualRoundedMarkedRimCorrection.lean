@@ -1,12 +1,12 @@
 import ExoticS4.Paper.Manifold.SatelliteActualRoundedRimBanksPaste
-import ExoticS4.Paper.Manifold.SatelliteRimPatchMarkedChartTransfer
+import ExoticS4.Paper.Manifold.SatelliteRimPatchMarkedTransfer
 
 /-!
 # Supported correction of the marked comparison along a regular rounded rim
 
 Reparametrize one rectangle in a normalized pair of pants to obtain a marked
 boundary homeomorphism that is a local diffeomorphism near a closed rim arc.
-This applies to the marking of X, §2.2, lines 652–656 and §2.4, lines 864–883.
+This applies to the marking of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883.
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -18,25 +18,28 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open SignedDepth StandardMarking BarAtlas DrilledTube
 
-/-- The compact bar atlas used by its intrinsic boundary (X, §2.4, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (Paper X, §2.4, lines 861–867). -/
 local instance actualRoundedMarkedRimChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- Smoothness of the compact bar atlas (X, §2.4, lines 861–867). -/
+/-- Smoothness of the compact bar atlas (Paper X, §2.4, lines 861–867). -/
 local instance actualRoundedMarkedRimManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
 /-- The induced smooth structure on the boundary of the compact bar
-(X, §2.4, lines 861–867). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance actualRoundedMarkedRimBoundary (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- Reparametrize one rectangle of the rescaled marked boundary comparison along a
-regular rim arc, preserving every cuff parametrization. The original rectangle
-has the prescribed outer seam parametrization. Over the central subrectangle the
-new parametrization rescales the signed depth by a positive constant in smooth
-wall coordinates (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given the rescaled boundary formula on the chosen pair of pants, a regular
+angular interval on which the exponential is injective, and a smooth angular
+cutoff equal to one on the core, reparametrize one closed rectangle of the marked
+boundary comparison. The replacement preserves every cuff parametrization. The
+original rectangle has the prescribed outer seam parametrization. Over the central
+subrectangle the new parametrization rescales the signed depth by a positive
+constant in smooth wall coordinates (Paper X, §2.2, lines 652–656 and §2.4,
+lines 864–883). -/
 theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : Bool)
     (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
@@ -61,13 +64,13 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
         (∀ x ∈ Icc L U, ∀ t : ℝ, |t| ≤ d / 4 → ∃ q,
           (native q).val = (Circle.exp x, t) ∧ new q = B (x, c * t) ∧
           IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B (x, c * t)) := by
-  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hchart, hbank, hdata⟩ :=
-    exists_actual_rimPatch_straight_banks_chart p hp e (decide (i = 1)) n s E h₀ h₁
+  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hchart, hstraight, hdata⟩ :=
+    exists_actual_rimPatch_straight_branches_chart p hp e (decide (i = 1)) n s E h₀ h₁
       hl hLU hu hreg hη hηv hzl hzu hcore hR
   obtain ⟨J, hJ, himg⟩ := hchart hinj
   have hF : F ∈ ({F, id} : Set _) := by simp
   have hI : id ∈ ({F, id} : Set _) := by simp
-  obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_banks hd hbank
+  obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_halfRectangles hd hstraight
     (fun v hv T hT ↦ by
       have H := (hdata v hv).2.1 T hT
       exact ⟨H.1, H.2.1, H.2.2.1⟩)
@@ -91,7 +94,8 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
     obtain ⟨v, hv⟩ := heq.symm ▸ (mem_range_self q : K.paste q ∈ range K.paste)
     exact hv ▸ ho v
   choose native hnv hsrc hneg hpos using (fun q : Q ↦ (hdata (P q) (hPv q)).2.2)
-  have hread (q : Q) : fullOuterSeamPantsReplacement p hp e (decide (i = 1)) n s E (native q) =
+  have hreplacement (q : Q) :
+      fullOuterSeamPantsReplacement p hp e (decide (i = 1)) n s E (native q) =
       J (O.paste q) := by
     rw [(hJ _ (ho q)).1, (hP q).2.2.1]
     split_ifs with h
@@ -99,10 +103,10 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
     · exact hpos q ((le_of_not_ge h).trans_eq (hP q).2.1.symm)
   refine ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, J ∘ O.paste, J ∘ K.paste, native, B,
     ?_, ?_, ?_, ?_, ?_⟩
-  · apply nonempty_markedRimPatchComparison_of_twoBanks (hAL.trans (hLU.trans_lt hUZ))
+  · apply nonempty_markedRimPatchComparison_of_halfRectangles (hAL.trans (hLU.trans_lt hUZ))
       (neg_lt_zero.mpr hd) hd O K J ho hn hbd
     intro q
-    rw [← hread q]
+    rw [← hreplacement q]
     exact fullOuterSeamPantsReplacement_marks p hp e n s i E M hM (hsrc q)
   · apply isOpen_markedRimPatch
     rw [Function.comp_def, ← image_image (J : ℝ × ℝ → planarPants) O.paste]
@@ -110,7 +114,7 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
       (by rintro _ ⟨q, _, rfl⟩; exact ho q)
   · intro q
     change M (pantsInclusion i (J (O.paste q))) = _
-    rw [← hread q]
+    rw [← hreplacement q]
     exact fullOuterSeamPantsReplacement_marks p hp e n s i E M hM (hsrc q)
   · intro q
     exact ⟨_, (hP q).1.1, (hnv q).trans (congrArg (fun t ↦ (Circle.exp (P q).1, t)) (hP q).2.1)⟩
@@ -140,11 +144,12 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open SignedDepth StandardMarking BarAtlas DrilledTube
 open private cover cover_local from ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCalibration
 
-/-- The corrected comparison is a local diffeomorphism at the preimage of every
-outer seam point in the open central rectangle, where the source parametrization
-rescales the signed depth by a positive constant
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
-theorem MarkedRimPatchComparison.local_of_affine_readings
+/-- Given a common parametrization of the central rectangle in which the source
+rescales signed depth by a positive constant in smooth wall coordinates, the
+corrected comparison is a local diffeomorphism at the preimage of each outer
+seam point over the open central rectangle (Paper X, §2.2, lines 652–656 and
+§2.4, lines 864–883). -/
+theorem MarkedRimPatchComparison.local_of_affine_depth_scaling
     {p : ℕ} {hp : Odd p} {e : Bool} {i : Fin 2}
     {M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp))}
     {A Z L U d c : ℝ} (hc : 0 < c)
@@ -191,12 +196,16 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 open SignedDepth StandardMarking BarAtlas DrilledTube
 
-/-- Modify the rescaled marked boundary comparison on one open rim patch,
-preserving all cuff parametrizations. The original image of the patch lies in the
-prescribed open angular interval with bounded signed depth. The corrected
-comparison is a local diffeomorphism at the preimages of seam points of sufficiently
-small signed depth over the closed angular interval, including its endpoints
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given the rescaled boundary formula on the chosen pair of pants, a regular
+angular interval on which the exponential is injective, and a smooth angular
+cutoff equal to zero near the interval endpoints and one near the closed core,
+modify the marked boundary comparison on one open rim patch. The comparison
+agrees with the original on the complement and at every phase of all three cuffs.
+The original image of the patch lies in the prescribed open angular interval
+with bounded signed depth. The corrected comparison is a local diffeomorphism
+at the preimages of seam points of sufficiently small signed depth over the
+closed core, including its endpoints (Paper X, §2.2, lines 652–656 and §2.4,
+lines 864–883). -/
 theorem exists_actual_rounded_single_rim_patch (p : ℕ) (hp : Odd p) (e : Bool)
     (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
@@ -241,7 +250,7 @@ theorem exists_actual_rounded_single_rim_patch (p : ℕ) (hp : Odd p) (e : Bool)
       rw [Metric.mem_ball, Real.dist_eq, abs_lt]
       constructor <;> linarith [hx.2]
   obtain ⟨A, Z, d, c, _, _, _, _, hd, hdR, hc, old, new, native, B, ⟨C⟩,
-    hpatch, hread, hguard, hcore'⟩ :=
+    hpatch, hseam, hcoordinates, hcore'⟩ :=
     exists_actual_rounded_marked_rim_correction p hp e i n s E h₀ h₁ M hM
       (show l < L - a by linarith) (show L - a ≤ U + b by linarith) (show U + b < u by linarith)
       hinj hreg hη hηv hzl hzu he hR
@@ -249,10 +258,11 @@ theorem exists_actual_rounded_single_rim_patch (p : ℕ) (hp : Odd p) (e : Bool)
   refine ⟨C.homeomorph, patch, d, ?_, hd, hdR, C.outside, C.cuff, ?_, ?_⟩
   · exact hpatch
   · rintro _ ⟨q, hq, rfl⟩
-    obtain ⟨x, hx, heq⟩ := hguard q
+    obtain ⟨x, hx, heq⟩ := hcoordinates q
     exact ⟨x, native q, hx, by rw [heq]; exact abs_le.mpr q.property.2,
-      congrArg Prod.fst heq, hread q⟩
+      congrArg Prod.fst heq, hseam q⟩
   · intro x hx t w ht hw
-    exact C.local_of_affine_readings hc hcore' ⟨by linarith [hx.1], by linarith [hx.2]⟩ ht w hw
+    exact C.local_of_affine_depth_scaling hc hcore'
+      ⟨by linarith [hx.1], by linarith [hx.2]⟩ ht w hw
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
