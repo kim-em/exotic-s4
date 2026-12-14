@@ -1,3 +1,4 @@
+import ExoticS4.Paper.Manifold.FourPlatCoverPresentation
 import ExoticS4.Paper.Manifold.FourPlatCrossingOutsideMarkUpperWord
 
 /-!
@@ -83,8 +84,9 @@ theorem outsideCircle_edge_relation
   (outsideCircle_words_in_chart lUpper lLower).1.trans
     (outsideCircle_words_in_chart lUpper lLower).2.symm
 
-/-- The two positive outside strand identifications imply the crossing-circle
-identification in any target group (X l.947–955 and 1034–1039). -/
+/-- Given group homomorphisms `upper` and `lower` satisfying the two positive outside strand
+identifications `outer` and `inner`, they satisfy the crossing-circle identification in any
+target group `G` (Paper X, §3.1, lines 947–955 and §3.2, lines 1034–1039). -/
 theorem outsideCircle_eq_of_outsideStrandWords {G : Type*} [Group G]
     (upper : Loops (coverSide true) (nativeSideMark true) →* G)
     (lower : Loops (coverSide false) (nativeSideMark false) →* G)
@@ -94,10 +96,10 @@ theorem outsideCircle_eq_of_outsideStrandWords {G : Type*} [Group G]
     upper (((nativeSideLetter true 1)⁻¹ * nativeSideLetter true 0) ^ (-2 : ℤ) *
         (nativeSideLetter true 0 * (nativeSideLetter true 1)⁻¹) ^ 2) =
       lower (nativeSideLetter false 0 * (nativeSideLetter false 1)⁻¹) := by
-  have hl : lower (nativeSideLetter false 0) = (upper (nativeSideLetter true 1))⁻¹ := by
-    rw [outer, inv_inv]
-  dsimp only at inner
-  simp only [map_mul, map_inv, hl, inner, zpow_neg, zpow_ofNat, pow_two]
+  simp only [map_mul, map_inv, map_zpow, map_pow]
+  apply crossingDisk_eq_of_strandRelations outer
+  simp only [pow_two] at *
+  rw [inner]
   group
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
