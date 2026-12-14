@@ -10,9 +10,9 @@ on path classes between compact exterior points (X, lines 953–961).
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat
 
-/-- A path in the spherical link complement between points of the compact exterior
-is homotopic relative to its endpoints to the inclusion of a compact exterior path
-(X, lines 953–961). -/
+/-- Given a path `γ` in the spherical link complement between images of compact exterior points
+`x` and `y`, `γ` is homotopic relative to its endpoints to the inclusion of a compact exterior path
+(Paper X, §3.1, lines 953–961). -/
 theorem exists_exteriorPath_homotopic {x y : Exterior}
     (γ : Path (exteriorInComplement x) (exteriorInComplement y)) :
     ∃ a : Path x y, (a.map exteriorInComplement.continuous).Homotopic γ := by

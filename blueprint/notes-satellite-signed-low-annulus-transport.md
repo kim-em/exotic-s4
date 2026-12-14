@@ -5,8 +5,8 @@ annulus and uses a preferred longitude for the external circle. In §3.1,
 lines 953–961, the satellite gluing matches the crossing-circle meridian to
 the companion longitude and the crossing-circle longitude to the companion
 meridian. The surviving component retains the peripheral classes of `D(0)`.
-Paper X §3.2, lines 1009–1039, describes the twist filling and fixes the
-top-cap presentation conventions for the link constituent.
+Paper X §3.1, lines 1009–1027, describes the twist filling, and §3.2, lines
+1028–1039, fixes the top-cap presentation conventions for the link constituent.
 
 Fix an odd `p` and write `s = crossingCompactMeridianSign`. The signed
 amalgam `SignedSatelliteKnotGroup p` identifies `m_J ^ s` with the companion
@@ -44,10 +44,3 @@ For a given spherical access `δ` from the cap basepoint to the image of
 compact exterior. Its spherical image gives the same change of basepoint
 as `δ` after prepending `signedCapBasepointPath`, since change of basepoint
 depends only on the relative-endpoint path class.
-
-The path lift occurs in `SatelliteSignedAnnulusCalibration.lean` at
-`357dd4b5`, and the compact link loop comparison is in the same file at
-`0396d0c2`. The port uses the landed `signedCapBasepointPath` for the older
-`signedCapConnector`. The two signed amalgam abbreviations are as in
-`SatelliteCompactBarSignedPresentation.lean` at `357dd4b5`, which made the
-earlier private `signedLink` public as `signedSatelliteLinkHom`.
