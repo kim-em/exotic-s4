@@ -22,16 +22,16 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 variable {p : ℕ} {hp : Odd p}
 
 /-- The compact bar atlas used in the preferred transition comparison
-(X, §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance narrowCenterBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-/-- The smooth structure of the compact bar (X, §2.4, lines 864–883). -/
+/-- The smooth structure of the compact bar (Paper X, §2.4, lines 861–867). -/
 local instance narrowCenterBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
 /-- The induced smooth structure on the boundary of the compact bar
-(X, §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance narrowCenterBoundaryManifold :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -142,10 +142,12 @@ theorem combinedPreferredTransition_exists_exactCenter_of_compact_rimSupport
   exact IsLocalDiffeomorphAt.of_comp_left (f := d)
     (hg.congr_of_eventuallyEq he) hd hE.continuous.continuousAt
 
-/-- The complement of the transported compact transition support is an open
-neighborhood of both rim-corrected outer levels. The combined comparison and
-the rim-corrected reference have the same germ over each point there
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an actual preferred bicollar comparison `K` relative to `T` of half-width `R`
+and a rim-corrected comparison `Q` satisfying
+`Q.homeomorph = K.comparison.homeomorph.trans (T.symm.trans T')`, the complement of the
+transported compact transition support is an open neighborhood of both rim-corrected outer
+levels `|q.2| = R`, and `Q` and `T'` have the same germ over each point there
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem combinedPreferredTransition_exists_correctedOuterGerms
     (K : ActualPreferredBicollarComparison p hp T R)
     (Q : PositiveSatelliteBoundaryComparison p hp (preferredSmoothCuff p hp))
