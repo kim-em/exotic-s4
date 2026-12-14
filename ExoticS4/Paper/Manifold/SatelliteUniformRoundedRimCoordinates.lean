@@ -115,10 +115,11 @@ private theorem totalStrip_local (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h�
     funext fun y ↦ dite_eq_left y.property
   rw [he]; exact normalizedStripPoint_local E h₀ h₁ b x
 
-/-- Given a compact set of native phases strictly on the chosen side of the separating
-chord, the end and wall continuations in cylinder coordinates are `W ∘ K` and `W`.
-They agree with the seam replacement at nearby nonpositive and nonnegative depths,
-respectively (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a supplied planar diffeomorphism `E` fixing `0` and `1` and a compact set of native
+phases strictly on the chosen side of the separating chord, the end and wall continuations in
+cylinder coordinates are `W ∘ K` and `W`. They agree with the seam replacement at nearby
+nonpositive and nonnegative depths, respectively (Paper X, §2.2, lines 652–656, and §2.4,
+lines 864–883). -/
 theorem exists_compact_outerRim_cylinder_branches (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set Circle) (hc : IsCompact C)
     (hreg : ∀ w ∈ C, if b then 1 / 4 < (w : ℂ).re else (w : ℂ).re < 1 / 4) :
@@ -295,7 +296,7 @@ private theorem normalRow_continuousAt {F : ℝ × ℝ → ℝ × ℝ} {v : ℝ 
   ((contDiffAt_snd.comp _ h.contMDiffAt.contDiffAt).continuousAt_fderiv (by simp)).clm_apply
     continuousAt_const
 
-private theorem lift_calibrated {W : Circle × ℝ → planarPants} {K : Circle × ℝ → Circle × ℝ}
+private theorem rimLift_uniform_data {W : Circle × ℝ → planarPants} {K : Circle × ℝ → Circle × ℝ}
     {P : OpenPartialHomeomorph fullOuterSeamDomain planarPants} {θ : ℝ}
     (hW : IsLocalDiffeomorphAt Model 𝓘(ℝ, ℂ) ∞ W (cover (θ, 0)))
     (hK : IsLocalDiffeomorphAt Model Model ∞ K (cover (θ, 0)))
@@ -351,13 +352,13 @@ private theorem cover_shift (x t : ℝ) : cover (x+2*Real.pi,t) = cover (x,t) :=
   change Circle.exp (x+2*Real.pi) = _
   rw [Circle.exp_add,Circle.exp_two_pi,mul_one]; rfl
 
-/-- Given a compact set of regular lifted angles and a positive bound `R`, the end and
-wall continuations agree with the seam replacement on their respective sides in one
-open product neighborhood with depth interval `(-r, r)` and `0 < r < R`. The transition
-lift fixes the zero-depth line there, commutes with translation by `2 * Real.pi`, and
-has a uniform positive lower bound for its signed normal derivative on the product
-neighborhood (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_uniform_roundedRim_calibration (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
+/-- Given a supplied planar diffeomorphism `E` fixing `0` and `1`, a compact set of regular lifted
+angles, and a positive bound `R`, the end and wall continuations agree with the seam replacement on
+their respective sides in one open product neighborhood with depth interval `(-r, r)` and
+`0 < r < R`. The transition lift fixes the zero-depth line there, commutes with translation by
+`2 * Real.pi`, and has a uniform positive lower bound for its signed normal derivative on the
+product neighborhood (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+theorem exists_uniform_roundedRim_coordinates (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set ℝ) (hc : IsCompact C)
     (hreg : ∀ θ ∈ C, if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
     {R : ℝ} (hR : 0 < R) :
@@ -385,7 +386,7 @@ theorem exists_uniform_roundedRim_calibration (p : ℕ) (hp : Odd p) (e b : Bool
       IsLocalDiffeomorphAt FlatModel FlatModel ∞ F (θ, 0) ∧
       0 < normalRow F (θ,0) ∧ ∀ᶠ v in 𝓝 (θ,(0:ℝ)), agrees v := by
     obtain ⟨hW,hK',hf,hr⟩ := hK (Circle.exp θ) ⟨θ,hθ,rfl⟩
-    exact lift_calibrated (P := P) hW hK' hf hr
+    exact rimLift_uniform_data (P := P) hW hK' hf hr
   have hcN : ContinuousOn (fun θ ↦ normalRow F (θ,0)) C := by
     intro θ hθ
     exact ((normalRow_continuousAt (hbase θ hθ).2.1).comp (x := θ) (f := fun t : ℝ ↦ (t,(0:ℝ)))

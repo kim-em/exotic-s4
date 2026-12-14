@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteAngularCutoffJacobian
-import ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCalibration
+import ExoticS4.Paper.Manifold.SatelliteUniformRoundedRimCoordinates
 
 /-!
 # Angularly supported compression of the rounded outer rim continuations
@@ -220,15 +220,14 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open SignedDepth StandardMarking BarAtlas
 
 
-/-- Given a compact set of lifted native angles strictly on the chosen side of the
-separating chord and a smooth angular cutoff with values in `[0, 1]`, the rounded
-end and wall continuations admit compression in common wall coordinates at any
-rounding parameter. The compressed maps fix the zero-depth line and have positive
-angular and signed normal partial derivatives and positive Jacobian determinants
-on one open product neighborhood of the compact set at depth zero. On their
-respective signed-depth sides, they give the original seam replacement where
-the cutoff vanishes or the absolute depth is at least twice the compression
-radius (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a supplied planar diffeomorphism `E` fixing `0` and `1`, a compact set of lifted native
+angles strictly on the chosen side of the separating chord, and a smooth angular cutoff with values
+in `[0, 1]`, the rounded end and wall continuations admit compression in common wall coordinates at
+any rounding parameter. The compressed maps fix the zero-depth line and have positive angular and
+signed normal partial derivatives and positive Jacobian determinants on one open product
+neighborhood of the compact set at depth zero. On their respective signed-depth sides, they give
+the original seam replacement where the cutoff vanishes or the absolute depth is at least twice the
+compression radius (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_roundedRim_angular_compression (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (C : Set ℝ) (hC : IsCompact C)
     (hreg : ∀ θ ∈ C, if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
@@ -249,7 +248,7 @@ theorem exists_roundedRim_angular_compression (p : ℕ) (hp : Odd p) (e b : Bool
             (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (L v)) ∧
             (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B (W v))) := by
   obtain ⟨B,F,S,r,m,hS,hCS,hr,hrR,hm,hdeck,hdata⟩ :=
-    exists_uniform_roundedRim_calibration p hp e b n s E h₀ h₁ C hC hreg hR
+    exists_uniform_roundedRim_coordinates p hp e b n s E h₀ h₁ C hC hreg hR
   let c := min m 1 / 2
   have hc : 0 < c := half_pos (lt_min hm zero_lt_one)
   have hc' : c < min m 1 := half_lt_self (lt_min hm zero_lt_one)
