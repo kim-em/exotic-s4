@@ -82,20 +82,24 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-Updated by [P111](P111-C7-planar-pants-opposite-sides.md), draft
-[#2160](https://github.com/kim-em/exotic-s4/pull/2160), stacked on this
-#2152 tip. This update excludes #2156: P111 does not use its obstruction.
+Updated by [P119](P119-C7-helical-cuffs.md), draft
+[#2174](https://github.com/kim-em/exotic-s4/pull/2174), based on #2160 at
+`ceed829643`. #2167's opposite-face arcs are unused and excluded.
 
 This is the **file-selective dependency set for the current conditional
-assembly, wall classes and the inner-wall complement result**, relative to main at
-`33fed60fbf51044525c0dc0d25fcc11f167a5fd9`. It is not a proposed completed C7 landing. A recursive
-import audit from `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`
-finds 39 required source versions beyond main. An inherited older
-`WebBoundary.lean` is an unrelated additional byte difference; retain main’s
-version, as explained below. The table contains exactly
-these 39 files. The added version is P111’s inner-wall complement module. Each PR gives the latest mathematical code provenance of its
-listed files; use the versions in this stacked tip. This is an import audit,
-not a separate build of a reduced cherry-pick branch.
+assembly and partial wall results**, relative to main at
+`1529c09909aec1f0dc899d3ae3fa460d3d140be5`. It is not a proposed completed C7 landing. A recursive
+import audit from `DetectionPlanarPants`, `PlanarHandlebodyWallComplement`,
+`PlanarHandlebodyWallHelices` and `PlanarHandlebodyCapHeights` visits
+1,200 project modules and finds 41 required source versions beyond main.
+The table contains exactly those 41 files: P111's 39 versions and the two
+new P119 modules. An inherited older `WebBoundary.lean` is the sole additional
+raw byte difference; retain main's version, which includes the unrelated
+`BicoloredWeb.reverse` abbreviation. The helical segments and cap-height
+calculation do not supply full source pants or unconditional items 6–7.
+Each PR below gives the latest mathematical code provenance of its listed
+files; use the versions in this stacked tip. This is an import audit,
+not a separately built selective cherry-pick branch.
 
 | Source draft PR | Files needed beyond that main revision |
 |---|---|
@@ -115,6 +119,7 @@ not a separate build of a reduced cherry-pick branch.
 | [#2149](https://github.com/kim-em/exotic-s4/pull/2149) | [DetectionPlanarPants.lean](../../ExoticS4/Paper/DetectionPlanarPants.lean), [KnotBarStabilizedModelPants.lean](../../ExoticS4/Paper/Manifold/KnotBarStabilizedModelPants.lean) |
 | [#2152](https://github.com/kim-em/exotic-s4/pull/2152) | [PlanarHandlebodyWallLevelWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallLevelWords.lean) |
 | [#2160](https://github.com/kim-em/exotic-s4/pull/2160) | [PlanarHandlebodyWallComplement.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallComplement.lean) |
+| [#2174](https://github.com/kim-em/exotic-s4/pull/2174) | [PlanarHandlebodyWallHelices.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallHelices.lean), [PlanarHandlebodyCapHeights.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapHeights.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -136,7 +141,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of `DetectionPlanarPants` and `PlanarHandlebodyWallComplement`. They remain in the repository. All filenames below
+of all four audited root modules. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
