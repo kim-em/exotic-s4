@@ -12,9 +12,10 @@ import TauCeti.Algebra.Category.ModuleCat.FilteredColimits
 /-!
 # Filtered colimits of finite rational subcomplexes
 
-Given a cochain complex of rational comodules, its subcomplexes with finite-dimensional
-terms in finitely many degrees form a filtered diagram whose colimit is the given
-complex (Paper X 4345–4353).
+Paper X, §7.2, l.4352 uses the exhaustion of a bounded-below complex by finite
+subcomplexes. The finite subrepresentation property at X l.4347 yields a filtered
+colimit presentation for any cochain complex of rational comodules. If the ambient
+terms vanish below a fixed degree, each finite subcomplex has the same lower bound.
 -/
 
 @[expose] public noncomputable section
@@ -30,8 +31,7 @@ variable {k : Type u} [Field k]
 
 attribute [local instance 1100] Module.Free.of_divisionRing Module.Flat.of_free
 
-/-- A subcomplex given by finite-dimensional subcomodules in finitely many degrees
-(X 4345–4353). -/
+/-- A subcomplex with finite-dimensional terms and finite support (X l.4352). -/
 abbrev FiniteRationalSubcomplex (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) :=
   { S : ∀ i, Subcomodule k H (K.X i) //
     (∀ i j, (S i).map (K.d i j) ≤ S j) ∧
@@ -41,12 +41,12 @@ namespace FiniteRationalSubcomplex
 
 variable {K L : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ}
 
-/-- The zero subcomplex (X 4345–4353). -/
+/-- The zero subcomplex. -/
 instance : Bot (FiniteRationalSubcomplex K) where
   bot := ⟨fun _ => ⊥, fun i j => by rw [Subcomodule.map_bot],
     fun i => Module.Finite.bot k (K.X i), by simp⟩
 
-/-- The sum of two finite subcomplexes is a finite subcomplex (X 4345–4353). -/
+/-- The sum of two finite subcomplexes is a finite subcomplex. -/
 instance : SemilatticeSup (FiniteRationalSubcomplex K) where
   sup S T := ⟨fun i => S.val i ⊔ T.val i, by
     intro i j
@@ -69,7 +69,7 @@ instance : SemilatticeSup (FiniteRationalSubcomplex K) where
 instance : OrderBot (FiniteRationalSubcomplex K) where
   bot_le _ _ := bot_le
 
-/-- The restriction of an ambient differential to the subcomodules (X 4345–4353). -/
+/-- The restriction of the ambient differential to the subcomodules. -/
 def differential (S : FiniteRationalSubcomplex K) (i j : ℤ) :
     ComoduleCat.of k H (S.val i) ⟶ ComoduleCat.of k H (S.val j) :=
   ((K.d i j).comp (S.val i).subtype).codRestrict (S.val j)
@@ -84,7 +84,7 @@ theorem differential_apply (S : FiniteRationalSubcomplex K) (i j : ℤ) (x : S.v
   exact (Comodule.Hom.codRestrict_apply _ _ _ _).trans
     (congrArg (K.d i j) (Subcomodule.subtype_apply _ _))
 
-/-- The differential restricted to the indicated subcomodules (X 4345–4353). -/
+/-- The cochain complex of the subcomodules with the restricted differential. -/
 def complex (S : FiniteRationalSubcomplex K) :
     CochainComplex (ComoduleCat.{u, v, w} k H) ℤ where
   X i := ComoduleCat.of k H (S.val i)
@@ -103,7 +103,7 @@ def complex (S : FiniteRationalSubcomplex K) :
     rw [differential_apply, differential_apply, ← ComoduleCat.comp_apply, K.d_comp_d,
       ComoduleCat.zero_apply]
 
-/-- The inclusion into the ambient complex (X 4345–4353). -/
+/-- The inclusion into the ambient complex. -/
 def ι (S : FiniteRationalSubcomplex K) : S.complex ⟶ K where
   f i := (S.val i).subtype
   comm' i j _ := by
@@ -114,7 +114,7 @@ def ι (S : FiniteRationalSubcomplex K) : S.complex ⟶ K where
     rw [Subcomodule.subtype_apply, Subcomodule.subtype_apply]
     exact (S.differential_apply i j x).symm
 
-/-- A containment induces the termwise inclusions of subcomodules (X 4345–4353). -/
+/-- A containment induces the termwise inclusions of subcomodules. -/
 def inclusion {S T : FiniteRationalSubcomplex K} (h : S ≤ T) : S.complex ⟶ T.complex where
   f i := Subcomodule.inclusion (h i)
   comm' i j _ := by
@@ -138,7 +138,8 @@ theorem inclusion_comp_ι {S T : FiniteRationalSubcomplex K} (h : S ≤ T) :
   change (T.val i).subtype (Subcomodule.inclusion (h i) x) = (S.val i).subtype x
   simp only [Subcomodule.subtype_apply, Subcomodule.inclusion_apply, Submodule.coe_inclusion]
 
-/-- The diagram of finite subcomplexes ordered by inclusion (X 4345–4353). -/
+/-- The diagram of finite subcomplexes ordered by inclusion, as used for exhaustion
+in X l.4352. -/
 def diagram (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) :
     FiniteRationalSubcomplex K ⥤ CochainComplex (ComoduleCat.{u, v, w} k H) ℤ where
   obj := complex
@@ -158,7 +159,7 @@ def diagram (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) :
         (Subcomodule.inclusion (leOfHom f i) x) : K.X i)
     simp only [Subcomodule.inclusion_apply, Submodule.coe_inclusion]
 
-/-- The inclusions into the ambient complex form a cocone (X 4345–4353). -/
+/-- The inclusions into the ambient complex form a cocone. -/
 def cocone (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) : Cocone (diagram K) where
   pt := K
   ι :=
@@ -166,7 +167,8 @@ def cocone (K : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ) : Cocone (diagra
       naturality := fun _ _ f => (Category.comp_id _).trans (inclusion_comp_ι (leOfHom f)) }
 
 /-- Given an ambient cochain complex whose terms vanish below degree `b`, the terms of
-every finite subcomplex vanish below `b` (Paper X 4345–4353). -/
+every finite subcomplex vanish below `b`, as needed for the bounded-below exhaustion
+in X l.4352. -/
 theorem isStrictlyGE (S : FiniteRationalSubcomplex K) (b : ℤ) [K.IsStrictlyGE b] :
     S.complex.IsStrictlyGE b := by
   refine (S.complex.isStrictlyGE_iff b).2 fun i hi => ?_
@@ -174,7 +176,7 @@ theorem isStrictlyGE (S : FiniteRationalSubcomplex K) (b : ℤ) [K.IsStrictlyGE 
   let : Mono f := ConcreteCategory.mono_of_injective f (S.val i).subtype_injective
   exact IsZero.of_mono f (K.isZero_of_isStrictlyGE b i hi)
 
-/-- The degreewise image under a cochain map is a finite subcomplex (X 4345–4353). -/
+/-- The degreewise image under a cochain map is a finite subcomplex. -/
 def image (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) : FiniteRationalSubcomplex L :=
   ⟨fun i => (S.val i).map (φ.f i), by
     intro i j
@@ -196,13 +198,11 @@ theorem image_comp {M : CochainComplex (ComoduleCat.{u, v, w} k H) ℤ} (φ : K 
     (ψ : L ⟶ M) (S : FiniteRationalSubcomplex K) : S.image (φ ≫ ψ) = (S.image φ).image ψ :=
   Subtype.ext (funext fun i => (Subcomodule.map_map (S.val i) (φ.f i) (ψ.f i)).symm)
 
-/-- A cochain map sends the inclusion order to the inclusion order by taking images
-(X 4345–4353). -/
+/-- A cochain map induces a monotone map of finite subcomplexes by taking images. -/
 def imageFunctor (φ : K ⟶ L) : FiniteRationalSubcomplex K ⥤ FiniteRationalSubcomplex L :=
   Monotone.functor (f := image φ) (fun _ _ h i => Subcomodule.map_mono _ (h i))
 
-/-- The cochain map corestricted to the degreewise image of a finite subcomplex
-(X 4345–4353). -/
+/-- The cochain map corestricted to the degreewise image of a finite subcomplex. -/
 def mapToImage (φ : K ⟶ L) (S : FiniteRationalSubcomplex K) :
     S.complex ⟶ (S.image φ).complex := by
   let g (n : ℤ) : Comodule.Hom k H (S.val n) ((S.image φ).val n) :=
@@ -240,8 +240,7 @@ instance (S : FiniteRationalSubcomplex K) : Mono S.ι where
     apply (S.val i).subtype_injective
     exact congrArg (fun m => m.f i x) h
 
-/-- Corestrictions to the images commute with the inclusion maps between finite subcomplexes
-(X 4345–4353). -/
+/-- Corestrictions to the images commute with the inclusion maps between finite subcomplexes. -/
 def mapDiagram (φ : K ⟶ L) : diagram K ⟶ imageFunctor φ ⋙ diagram L where
   app S := S.mapToImage φ
   naturality {S T} f := by
@@ -286,8 +285,8 @@ private def isColimitOfUnderlying {J : Type*} [Category* J]
     change U.map (c.ι.app j) ≫ U.map m = U.map (s.ι.app j)
     rw [← U.map_comp, hm j]
 
-/-- Given a vector in one degree of a rational cochain complex, a finite-dimensional
-subcomplex with finite support contains that vector (Paper X 4345–4353). -/
+/-- The finite subrepresentation property (X l.4347) places any vector in one degree
+of a rational cochain complex in a finite subcomplex. -/
 theorem exists_mem (n : ℤ) (x : K.X n) : ∃ S : FiniteRationalSubcomplex K, x ∈ S.val n := by
   classical
   let degrees : Finset ℤ := {n}
@@ -301,8 +300,7 @@ theorem exists_mem (n : ℤ) (x : K.X n) : ∃ S : FiniteRationalSubcomplex K, x
       exact hi (hzero i h)
   · exact hcontains n (Finset.mem_singleton_self n) (by simp [vectors])
 
-/-- Given a degree, the evaluated inclusion cocone is colimiting in comodules
-(Paper X 4345–4353). -/
+/-- In each degree, the inclusions of finite subcomplexes give a colimit cocone in comodules. -/
 @[no_expose]
 def isColimitEval (n : ℤ) :
     IsColimit ((HomologicalComplex.eval _ _ n).mapCocone (cocone K)) := by
@@ -322,14 +320,14 @@ def isColimitEval (n : ℤ) :
   exact map_zero _
 
 /-- Given a rational cochain complex, the canonical inclusion cocone presents it as the
-filtered colimit of its finite-dimensional subcomplexes with finite support
-(Paper X 4345–4353). -/
+filtered colimit of its finite subcomplexes. This gives the exhaustion in X l.4352
+and holds for arbitrary cochain complexes of rational comodules. -/
 @[no_expose]
 def isColimit : IsColimit (cocone K) :=
   HomologicalComplex.isColimitOfEval _ _ isColimitEval
 
 /-- Given a cochain map, the corestrictions to the termwise images induce that map
-on the colimit (Paper X 4345–4353). -/
+on the colimit. -/
 theorem isColimit_desc_mapDiagram (φ : K ⟶ L) :
     (isColimit (K := K)).desc
       ((Cocone.precompose (mapDiagram φ)).obj ((cocone L).whisker (imageFunctor φ))) = φ := by
