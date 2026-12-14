@@ -9,6 +9,8 @@ import TauCeti.Analysis.Holder.MeanValue
 At a regular frontier point, apply the implicit function theorem in a direction
 on which the defining function has nonzero derivative. A cutoff in the tangential
 variables gives the global graph function in `Set.HasC2HolderBoundary`.
+This is used for the planar side-annulus boundaries associated with the cuff marking
+and knot-bar boundary in Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
 -/
 
 open Filter Function InnerProductSpace Metric Set TauCeti Topology
@@ -184,7 +186,8 @@ private theorem exists_regular_sublevel_graph {Ω : Set E} {z : E} {ρ : E → �
 exponent `0 ≤ α ≤ 1`, suppose that at each frontier point `z` there is a real-valued
 function `ρ` smooth at `z` with `ρ z = 0` and nonzero Fréchet derivative at `z`, and that
 `Ω` agrees with the strict negative sublevel of `ρ` near `z`. Then `Ω` has
-`C^{2,α}` boundary. -/
+`C^{2,α}` boundary (used for the planar side-annulus boundaries associated with
+Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem hasC2HolderBoundary_of_locally_regular_sublevel {Ω : Set E} {α : ℝ≥0} (hα : α ≤ 1)
     (h : ∀ z ∈ frontier Ω, ∃ ρ : E → ℝ, ContDiffAt ℝ ∞ ρ z ∧ ρ z = 0 ∧ fderiv ℝ ρ z ≠ 0 ∧
       ∀ᶠ x in 𝓝 z, x ∈ Ω ↔ ρ x < 0) : Ω.HasC2HolderBoundary α := by
