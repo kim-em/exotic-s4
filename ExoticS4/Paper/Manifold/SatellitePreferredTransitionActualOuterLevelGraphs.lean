@@ -3,7 +3,7 @@ import ExoticS4.Paper.Manifold.SatelliteCylinderLevelAngularDegree
 import ExoticS4.Paper.Manifold.SatelliteSmoothAnnulusFromTransverseCollars
 
 /-!
-# Exact outer anchor graphs in the common preferred cylinder
+# Exact outer level graphs in the common preferred cylinder
 
 The transported cylinder gives exact signed-depth graph collars at the two
 rim-corrected outer levels. The construction uses the corrected comparison
@@ -22,15 +22,15 @@ open MarkedSatellite StandardMarking BarAtlas CornerRounding CutPants DrilledTub
 
 variable {p : ℕ} {hp : Odd p}
 
-/-- The compact bar atlas used in the outer anchor comparison
+/-- The compact bar atlas used in the outer level comparison
 (X, lines 861–867). -/
-local instance outerAnchorGraphsBarCharts :
+local instance outerLevelGraphsBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
-local instance outerAnchorGraphsBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
+local instance outerLevelGraphsBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
-local instance outerAnchorGraphsBoundaryManifold :
+local instance outerLevelGraphsBoundaryManifold :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
@@ -42,7 +42,7 @@ open private cuffInclusion_local
 open private transverseCenterDepth_smooth
   from ExoticS4.Paper.Manifold.SatelliteSmoothAnnulusFromTransverseCollars
 
-private def shiftOuterAnchor (t R : ℝ) (hR : 0 < R) :
+private def shiftOuterLevel (t R : ℝ) (hR : 0 < R) :
     (Circle × ℝ) ≃ₘ⟮cuffModel, cuffModel⟯ (Circle × ℝ) :=
   (Diffeomorph.refl (𝓡 1) Circle ∞).prodCongr
     (show ℝ ≃ₘ[ℝ] ℝ from
@@ -91,7 +91,7 @@ the angular maps there, each outer level has an exact smooth signed-depth
 graph collar in the cylinder. The angular diffeomorphism has degree one, and
 the shifted coordinates preserve the comparison germs throughout the collar
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
-theorem exists_preferredTransition_actualOuterAnchorGraphsAtCorrectedAnchors
+theorem exists_preferredTransition_actualOuterLevelGraphs
     (T' : OuterGraphComparison (p := p) (hp := hp))
     {R L : ℝ} (hR : 0 < R) (hRL : R < L)
     {W Uo : Opens (OuterGraphBoundary (p := p) (hp := hp))}
@@ -135,7 +135,7 @@ theorem exists_preferredTransition_actualOuterAnchorGraphsAtCorrectedAnchors
   intro t ht
   classical
   let O := preferredTransitionCuffCoordinates E
-  let j := shiftOuterAnchor t R hR
+  let j := shiftOuterLevel t R hR
   let C := O ∘ j
   let f : Circle × ℝ → OuterGraphBoundary :=
     (Q.homeomorph : MarkedSurface → OuterGraphBoundary) ∘ cuffInclusion 2 ∘ j

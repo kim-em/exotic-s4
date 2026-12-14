@@ -4,7 +4,7 @@ Paper X, §2.2, lines 652–656, specifies the marking annuli. Section 2.4,
 lines 864–883, identifies the separating exterior cuff using the preferred
 longitude.
 
-The [outer graph theorem](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionActualOuterAnchorGraphs.lean)
+The [outer graph theorem](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionActualOuterLevelGraphs.lean)
 uses the open coordinate embedding `E` of the
 [transported cylinder](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionTransportedCylinder.lean)
 and the [outer germs](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionNarrowCenterGerms.lean)
