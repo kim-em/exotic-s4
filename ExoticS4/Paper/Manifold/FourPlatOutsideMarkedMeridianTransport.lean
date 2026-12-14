@@ -130,8 +130,9 @@ private theorem innerAccess_upper (b : Bool) (A : OutsideCutoffInnerAccess b) (t
     simp [Complex.mul_im]
   · exact A.upper _
 
-/-- All marked representatives of the inner positive-strand meridian at either cutoff
-are homotopic at the original outside marking (X, lines 947–955 and 1034–1039). -/
+/-- Given the upper exterior basing data at two cutoffs, the positive meridian
+loops of the inner exterior strand are homotopic at the original outside marking
+(X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedInnerMeridian_homotopic (b c : Bool)
     (A : OutsideCutoffInnerAccess b) (D : OutsideCutoffInnerAccess c) :
     (outsideMarkedInnerMeridian b A).Homotopic (outsideMarkedInnerMeridian c D) := by
@@ -148,8 +149,9 @@ theorem outsideMarkedInnerMeridian_homotopic (b c : Bool)
     (markedAccess_upper _ c _ q _ (innerAccess_upper c D))
   exact L.trans (((H.map inclusion).pathCast mark_eq mark_eq).trans R.symm)
 
-/-- All marked representatives of the outer positive-strand meridian at either cutoff
-are homotopic at the original outside marking (X, lines 947–955 and 1034–1039). -/
+/-- Given the upper exterior basing data at two cutoffs, the positive meridian
+loops of the outer exterior strand are homotopic at the original outside marking
+(X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedOuterMeridian_homotopic (b c : Bool)
     (A : OutsideCutoffOuterAccess b) (D : OutsideCutoffOuterAccess c) :
     (outsideMarkedOuterMeridian b A).Homotopic (outsideMarkedOuterMeridian c D) := by
@@ -240,8 +242,9 @@ private theorem markedLoop_zero_basis {i : Fin 2} (b : Bool)
     outsideMarkGeometricGroup (FundamentalGroup.fromPath γ)) (Path.Homotopic.Quotient.eq.mpr h)
   exact hclasses.trans (hword a' ha')
 
-/-- The actual marked representative of the inner positive-strand meridian is the first
-peripheral generator of the original outside overlap (X, lines 947–955 and 1034–1039). -/
+/-- Given the upper exterior basing data at a cutoff, the positive meridian of the
+inner exterior strand represents `FreeGroup.of 1` in the basis at the original outside
+marking (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedInnerMeridian_basis (b : Bool) (A : OutsideCutoffInnerAccess b) :
     outsideMarkGeometricGroup (FundamentalGroup.fromPath (.mk (outsideMarkedInnerMeridian b A))) =
       FreeGroup.of 1 := by
@@ -249,8 +252,9 @@ theorem outsideMarkedInnerMeridian_basis (b : Bool) (A : OutsideCutoffInnerAcces
     ((outsideAnnularSpoke (cutoffHeight b)).trans A.whisker)
     (innerAccess_outside b A) (innerAccess_upper b A) (outsideCutoffInnerMeridian_outside b A)
 
-/-- The actual marked representative of the outer positive-strand meridian is the second
-peripheral generator of the original outside overlap (X, lines 947–955 and 1034–1039). -/
+/-- Given the upper exterior basing data at a cutoff, the positive meridian of the
+outer exterior strand represents `FreeGroup.of 2` in the basis at the original outside
+marking (X, lines 947–955 and 1034–1039). -/
 theorem outsideMarkedOuterMeridian_basis (b : Bool) (B : OutsideCutoffOuterAccess b) :
     outsideMarkGeometricGroup (FundamentalGroup.fromPath (.mk (outsideMarkedOuterMeridian b B))) =
       FreeGroup.of 2 := by

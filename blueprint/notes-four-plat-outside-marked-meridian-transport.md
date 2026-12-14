@@ -4,8 +4,9 @@ Paper X, §3.1, Figure 4 and lines 947–955 specify the four-plat and the
 crossing circle. Section 3.2, lines 1034–1039 use based strand meridians in
 the cap presentation.
 
-For each positive strand, the marked loops at the two cutoffs are homotopic
-relative to `outsideMark` for any of the specified upper exterior accesses.
+For each exterior strand, the positive meridian loops at the two cutoffs
+are homotopic relative to `outsideMark` for any of the specified upper exterior
+access paths.
 The homotopy combines the annular marking path with the straightened cutoff
 access, including the inward annular spoke for the inner strand. The reverse
 of this composite path closes the positive meridian loop. Exterior height
