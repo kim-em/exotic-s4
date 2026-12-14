@@ -97,6 +97,31 @@ private theorem sphericalFlagDiffeomorph_apply (z : AllRadii × E3) :
 
 namespace SphericalCobordism
 
+/-- The spherical shell in the two planar coordinates, radius and depth, with
+the ordered normal equation transported by the same coordinates (F l.582–605). -/
+@[no_expose] def projectedFlagShell {source target : FramedLink}
+    (S : SphericalCobordism source target)
+    (A : PolePlacement AllRadii) (p : Sphere) : SurfaceData FlagAmbientSpace :=
+  (S.projectedShell A p).map (sphericalFlagDiffeomorph).toEquiv
+
+/-- The coordinate image retains the original ordered normal equation (F l.589–598). -/
+theorem projectedFlagShell_at {source target : FramedLink} (S : SphericalCobordism source target)
+    (A : PolePlacement AllRadii) (p : Sphere) (z : AllRadii × E3) :
+    (sphericalFlagCoordinates z ∈ (S.projectedFlagShell A p).carrier ↔
+      z ∈ (S.projectedShell A p).carrier) ∧
+      (S.projectedFlagShell A p).f (sphericalFlagCoordinates z) = (S.projectedShell A p).f z := by
+  rw [← sphericalFlagDiffeomorph_apply, projectedFlagShell, SurfaceData.mem_map_carrier,
+    SurfaceData.map_f]
+  simp only [← Diffeomorph.coe_toEquiv, Equiv.symm_apply_apply, iff_self, and_self]
+
+/-- The projected carrier is exactly the coordinate image of the shell (F l.582–605). -/
+theorem projectedFlagShell_carrier {source target : FramedLink}
+    (S : SphericalCobordism source target)
+    (A : PolePlacement AllRadii) (p : Sphere) :
+    (S.projectedFlagShell A p).carrier =
+      sphericalFlagCoordinates '' (S.projectedShell A p).carrier :=
+  Set.image_congr fun z _ => sphericalFlagDiffeomorph_apply z
+
 /-- An actual continued spherical shell gives one embedded compact source in
 the projection coordinates. Its height is radius and its depth is the third
 spatial coordinate. The compact source may be chosen on the middle band or
