@@ -53,32 +53,24 @@ structure RegularRimAngularIntervals (b : Bool) (ε : ℝ) where
   transition : ∀ θ ∈ Icc lower upper, θ ∉ Ioo coreLower coreUpper →
     |(Circle.exp θ : ℂ).re - 1 / 4| < ε
 
-/-- Nested angular intervals with the smooth cutoff and exponential injectivity used by the
-rounded rim corrections (X, lines 652–656 and 864–883). -/
-structure RegularRimAngularPatch (b : Bool) (ε : ℝ) extends RegularRimAngularIntervals b ε where
-  /-- The exponential is injective on the whole outer interval. -/
-  angle_inj : InjOn Circle.exp (Icc lower upper)
-  /-- Scalar angular cutoff, defined on all real angles. -/
-  cutoff : ℝ → ℝ
-  /-- The cutoff is smooth in the real angular variable. -/
-  cutoff_smooth : ContDiff ℝ ∞ cutoff
-  /-- Cutoff values are in the closed unit interval. -/
-  cutoff_range : ∀ t, cutoff t ∈ Icc 0 1
-  /-- The cutoff is one throughout a neighborhood of each core angle. -/
-  cutoff_core : ∀ t ∈ Icc coreLower coreUpper, ∀ᶠ θ in 𝓝 t, cutoff θ = 1
-  /-- The cutoff vanishes on an open neighborhood of the left outer endpoint. -/
-  cutoff_left : ∀ᶠ θ in 𝓝 lower, cutoff θ = 0
-  /-- The cutoff vanishes on an open neighborhood of the right outer endpoint. -/
-  cutoff_right : ∀ᶠ θ in 𝓝 upper, cutoff θ = 0
+/-- On the outer interval the circle exponential is injective. The angular cutoff is smooth,
+takes values in `[0, 1]`, equals one near each core angle, and vanishes near each outer endpoint
+(X, lines 652–656 and 864–883). -/
+def IsRegularRimAngularCutoff {b : Bool} {ε : ℝ}
+    (P : RegularRimAngularIntervals b ε) (η : ℝ → ℝ) : Prop :=
+  InjOn Circle.exp (Icc P.lower P.upper) ∧ ContDiff ℝ ∞ η ∧ (∀ t, η t ∈ Icc 0 1) ∧
+    (∀ t ∈ Icc P.coreLower P.coreUpper, ∀ᶠ θ in 𝓝 t, η θ = 1) ∧
+    (∀ᶠ θ in 𝓝 P.lower, η θ = 0) ∧ (∀ᶠ θ in 𝓝 P.upper, η θ = 0)
 
-/-- Given a strict rim side `b` and `0 < ε < 1 / 8`, the nested angular cutoff construction
-supplies a patch for the rounded rim corrections (X, lines 652–656 and 864–883). -/
-theorem nonempty_regularRimAngularPatch (b : Bool) {ε : ℝ} (hε : 0 < ε)
-    (hε' : ε < 1 / 8) : Nonempty (RegularRimAngularPatch b ε) := by
+/-- Given a strict rim side `b` and `0 < ε < 1 / 8`, there are nested angular intervals and
+a smooth angular cutoff on those intervals (X, lines 652–656 and 864–883). -/
+theorem exists_regularRimAngularCutoff (b : Bool) {ε : ℝ} (hε : 0 < ε)
+    (hε' : ε < 1 / 8) :
+    ∃ (P : RegularRimAngularIntervals b ε) (η : ℝ → ℝ), IsRegularRimAngularCutoff P η := by
   obtain ⟨l, l', u', u, η, hl, hmid, hu, _, hi, hdiff, hrange, h₁, h₀l,
     h₀u, hcover, hreg, htrans⟩ := exists_nested_regularRim_angularCutoff b hε hε'
-  exact ⟨⟨⟨l, l', u', u, ⟨hl, hmid, hu⟩, hcover, hreg, htrans⟩,
-    hi, η, hdiff, hrange, h₁, h₀l, h₀u⟩⟩
+  exact ⟨⟨l, l', u', u, ⟨hl, hmid, hu⟩, hcover, hreg, htrans⟩,
+    η, hi, hdiff, hrange, h₁, h₀l, h₀u⟩
 
 private abbrev CoreBoundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (Bar p hp))
 
@@ -87,26 +79,26 @@ private abbrev CoreBoundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (
 cores cover both actual outer rims. At each end, points whose angles lie in an
 outer interval outside the interior of its core lie in the same strict
 collar for all signed depths of absolute value at most `r`. The bound `r`
-may be taken arbitrarily small. The selected patches also supply smooth cutoffs on these same
+may be taken arbitrarily small. The theorem also supplies smooth cutoffs on the selected
 intervals for the rounded rim corrections (X, lines 652–656 and 864–883). -/
 theorem ActualPreferredBicollarComparison.exists_regularRim_core_cover
     {p : ℕ} {hp : Odd p} {T : MarkedSurface ≃ₜ CoreBoundary p hp} {R : ℝ}
     (K : ActualPreferredBicollarComparison p hp T R) {r₀ : ℝ} (hr₀ : 0 < r₀) :
-    ∃ (ε r : ℝ) (P : ∀ b : Bool, RegularRimAngularPatch b ε),
+    ∃ (ε r : ℝ) (P : ∀ b : Bool, RegularRimAngularIntervals b ε),
       0 < ε ∧ ε < 1 / 8 ∧ 0 < r ∧ r < min r₀ (1 / 8) ∧
       (∀ e : Bool, ∀ w : Circle,
         fullOuterSeamRim p hp e w ∈ K.smoothCollarImage ∨
           ∃ (b : Bool) (θ : ℝ), θ ∈ Icc (P b).coreLower (P b).coreUpper ∧
             Circle.exp θ = w) ∧
-      ∀ (e b : Bool) (q : fullOuterSeamDomain) (θ : ℝ),
+      (∀ (e b : Bool) (q : fullOuterSeamDomain) (θ : ℝ),
         θ ∈ Icc (P b).lower (P b).upper → θ ∉ Ioo (P b).coreLower (P b).coreUpper →
         q.val.1 = Circle.exp θ → |q.val.2| ≤ r →
-        fullOuterSeamMap p hp e q ∈ K.smoothCollarImage := by
+        fullOuterSeamMap p hp e q ∈ K.smoothCollarImage) ∧
+      (∀ b : Bool, ∃ η : ℝ → ℝ, IsRegularRimAngularCutoff (P b) η) := by
   obtain ⟨ε, r, hε, hε', hr, hr', hstrip, _⟩ :=
     K.exists_uniform_rim_margin (ε₀ := 1 / 8) (by norm_num) hr₀
-  let patches (b : Bool) : RegularRimAngularPatch b ε :=
-    Classical.choice (nonempty_regularRimAngularPatch b hε hε')
-  have coreCover (P : ∀ b : Bool, RegularRimAngularIntervals b ε) (e : Bool) (w : Circle) :
+  choose P hcutoff using fun b : Bool ↦ exists_regularRimAngularCutoff b hε hε'
+  have coreCover (e : Bool) (w : Circle) :
       fullOuterSeamRim p hp e w ∈ K.smoothCollarImage ∨
         ∃ (b : Bool) (θ : ℝ), θ ∈ Icc (P b).coreLower (P b).coreUpper ∧
           Circle.exp θ = w := by
@@ -130,10 +122,10 @@ theorem ActualPreferredBicollarComparison.exists_regularRim_core_cover
       · apply covered false
         rw [abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge hw₀))]
         simp [rimAngleSide, rimAngleSign]
-  let intervals (b : Bool) := (patches b).toRegularRimAngularIntervals
-  refine ⟨ε, r, patches, hε, hε', hr, hr', coreCover intervals, fun e b q θ hi ho hphase hd ↦ ?_⟩
+  refine ⟨ε, r, P, hε, hε', hr, hr', coreCover, ?_, hcutoff⟩
+  intro e b q θ hi ho hphase hd
   apply hstrip e q _ hd
   rw [hphase]
-  exact ((intervals b).transition θ hi ho).le
+  exact ((P b).transition θ hi ho).le
 
 end ExoticS4.KnotBar.Satellite
