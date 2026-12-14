@@ -96,7 +96,7 @@ of the outer interfaces (X l.658–669 and Figure 3). -/
 def logarithmicShift (v : ℝ) : ℝ :=
   v * Real.smoothTransition v
 
-private theorem contDiff_logarithmicShift : ContDiff ℝ ∞ logarithmicShift :=
+theorem contDiff_logarithmicShift : ContDiff ℝ ∞ logarithmicShift :=
   contDiff_id.mul Real.smoothTransition.contDiff
 
 theorem logarithmicShift_of_nonpos {v : ℝ} (hv : v ≤ 0) :
@@ -153,11 +153,10 @@ theorem truncatedCapRadius_polar (u : Torus) (s v : ℝ) :
     truncatedCapRadius (truncatedPolar u s v) = (1 + Real.exp (-s)) / 2 := by
   rw [truncatedCapRadius, truncationDepth_polar]
 
-/-- The radial coordinate of the truncation is smooth on the slot, including
-where it changes from one logarithmic puncture depth to the other
+/-- The logarithmic depth is smooth throughout the punctured-disk product
 (X l.692–711 and Figure 3). -/
-theorem truncatedCapRadius_smooth :
-    ContDiffOn ℝ ∞ truncatedCapRadius {q | q.1 ≠ 0 ∧ q.2 ≠ 0} := by
+theorem truncationDepth_smooth :
+    ContDiffOn ℝ ∞ truncationDepth {q | q.1 ≠ 0 ∧ q.2 ≠ 0} := by
   intro q hq
   have h₁ : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ Real.log ‖p.1‖) q :=
     (Real.contDiffAt_log.mpr (norm_ne_zero_iff.mpr hq.1)).comp q
@@ -165,10 +164,14 @@ theorem truncatedCapRadius_smooth :
   have h₂ : ContDiffAt ℝ ∞ (fun p : ℂ × ℂ ↦ Real.log ‖p.2‖) q :=
     (Real.contDiffAt_log.mpr (norm_ne_zero_iff.mpr hq.2)).comp q
       (contDiff_snd.contDiffAt.norm ℝ hq.2)
-  have hd : ContDiffAt ℝ ∞ truncationDepth q :=
-    h₁.neg.sub (contDiff_logarithmicShift.contDiffAt.comp q (h₂.sub h₁))
-  exact ((contDiffAt_const.add (Real.contDiff_exp.contDiffAt.comp q hd.neg)).div_const
-    2).contDiffWithinAt
+  exact (h₁.neg.sub (contDiff_logarithmicShift.contDiffAt.comp q (h₂.sub h₁))).contDiffWithinAt
+
+/-- The radial coordinate of the truncation is smooth on the slot, including
+where it changes from one logarithmic puncture depth to the other
+(X l.692–711 and Figure 3). -/
+theorem truncatedCapRadius_smooth :
+    ContDiffOn ℝ ∞ truncatedCapRadius {q | q.1 ≠ 0 ∧ q.2 ≠ 0} :=
+  (contDiffOn_const.add (Real.contDiff_exp.comp_contDiffOn truncationDepth_smooth.neg)).div_const 2
 
 theorem truncatedPolar_mem_target (u : Torus) {s : ℝ} (hs : 4 < s) (v : ℝ) :
     truncatedPolar u s v ∈ slotTwoFourChart.target := by
@@ -268,7 +271,9 @@ theorem truncatedPolar_at_seamTwo (u : Torus) (s : ℝ) (hs : 4 < s) :
   rw [sub_add_cancel, show -s - (-s - Real.log (fiberSeamRadius p.2.1 s)) =
     Real.log (fiberSeamRadius p.2.1 s) by ring, Real.exp_log (fiberSeamRadius_pos p.2.1.property s)]
 
-private def truncationLogRatio (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) : ℝ :=
+/-- The logarithmic modulus ratio along the transverse parametrization of 2|4
+(X Figure 3). -/
+def truncationLogRatio (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) : ℝ :=
   truncationFourLogRatio u s hs + (truncationTwoLogRatio u s hs - truncationFourLogRatio u s hs) * t
 
 /-- The truncated transverse parametrization crosses 2|4 from seam 4 to
@@ -382,12 +387,21 @@ theorem slotCoords_of_raw_eq {d : ℂ} {q p : ℂ × ℂ}
   rw [← h, outerSlotCoordinates_symm_apply]
   simp only [outerSlotMap, inv_inv, sub_neg_eq_add, add_sub_cancel_right, Prod.mk.eta]
 
+/-- Positive real scaling determines the same unit phase on both sides
+of an equality in a punctured-disk coordinate (X Figure 3). -/
+theorem circle_eq_of_pos_mul_eq {r r' : ℝ} (hr : 0 < r) (hr' : 0 < r')
+    {u u' : Circle} (h : (r : ℂ) * ↑u = (r' : ℂ) * ↑u') : u = u' := by
+  apply Circle.ext
+  simpa only [PantsShear.phase_pos_mul hr, PantsShear.phase_pos_mul hr'] using
+    congrArg PantsShear.phase h
+
 /-- A point of the truncated arc in the seam-4 overlap has native bar
 height at least the outward height s (X Figure 3). -/
-theorem truncatedSlotTwoFourPoint_seamFour_height (u : Torus) (s : ℝ) (hs : 4 < s)
+theorem truncatedSlotTwoFourPoint_seamFour_coordinates (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : 0 ≤ t) {p : Domain}
     (he : truncatedSlotTwoFourPoint u s hs t = seamFourCollar p) :
-    ‖(p.2.1 : ℂ)‖ = Real.exp s - 2 ∧ s ≤ p.2.2 := by
+    p.1 = u.2 ∧ p.2.1 = (truncationSeamFour u s hs).2.1 ∧ s ≤ p.2.2 ∧
+      truncationLogRatio u s hs t < 0 := by
   let v := truncationLogRatio u s hs t
   let q := truncatedPolar u s v
   have hq := truncatedPolar_mem_target u hs v
@@ -440,17 +454,31 @@ theorem truncatedSlotTwoFourPoint_seamFour_height (u : Torus) (s : ℝ) (hs : 4 
   have hle' : baseSeamRadius p.2.1 s ≤ baseSeamRadius p.2.1 p.2.2 := by
     rw [← hp, ← hr₀, hp, ← hy, hr]
     exact Real.exp_le_exp.mpr (by linarith)
-  refine ⟨by rw [← hp, truncationSeamFour_norm], unitSigmoid_strictMono.le_iff_le.mp ?_⟩
+  have hphase : u.2 = p.1 := by
+    apply circle_eq_of_pos_mul_eq (Real.exp_pos _) (baseSeamRadius_pos p.2.1.property _)
+    simpa only [q, truncatedPolar, outerSlotMap, seamFourCoord, sub_zero] using
+      (congrArg Prod.snd hc)
+  refine ⟨hphase.symm, Subtype.ext hp.symm, unitSigmoid_strictMono.le_iff_le.mp ?_, hv⟩
   unfold baseSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
 
+/-- The radial and native normal parameters on the seam-4 overlap
+(X Figure 3). -/
+theorem truncatedSlotTwoFourPoint_seamFour_height (u : Torus) (s : ℝ) (hs : 4 < s)
+    {t : ℝ} (ht : 0 ≤ t) {p : Domain}
+    (he : truncatedSlotTwoFourPoint u s hs t = seamFourCollar p) :
+    ‖(p.2.1 : ℂ)‖ = Real.exp s - 2 ∧ s ≤ p.2.2 := by
+  obtain ⟨_, hp, hh, _⟩ := truncatedSlotTwoFourPoint_seamFour_coordinates u s hs ht he
+  exact ⟨hp ▸ truncationSeamFour_norm u s hs, hh⟩
+
 /-- A point of the truncated arc in the seam-2 overlap has native bar
 height at least the outward height s (X Figure 3). -/
-theorem truncatedSlotTwoFourPoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 < s)
+theorem truncatedSlotTwoFourPoint_seamTwo_coordinates (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : t ≤ 1) {p : Domain}
     (he : truncatedSlotTwoFourPoint u s hs t = seamTwoCollar p) :
-    ‖(p.2.1 : ℂ)‖ = Real.exp (-s) ∧ s ≤ p.2.2 := by
+    p.1 = u.1 ∧ p.2.1 = (truncationSeamTwo u s hs).2.1 ∧ s ≤ p.2.2 ∧
+      1 < truncationLogRatio u s hs t := by
   let v := truncationLogRatio u s hs t
   let q := truncatedPolar u s v
   have hq := truncatedPolar_mem_target u hs v
@@ -491,10 +519,23 @@ theorem truncatedSlotTwoFourPoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 <
   have hle' : fiberSeamRadius p.2.1 s ≤ fiberSeamRadius p.2.1 p.2.2 := by
     rw [← hp₀, ← hr₀, hp₀, ← hx, hr]
     exact Real.exp_le_exp.mpr (sub_le_sub_left hle _)
-  refine ⟨by rw [← hp₀, truncationSeamTwo_norm], unitSigmoid_strictMono.le_iff_le.mp ?_⟩
+  have hphase : u.1 = p.1 := by
+    apply circle_eq_of_pos_mul_eq (Real.exp_pos _) (fiberSeamRadius_pos p.2.1.property _)
+    simpa only [q, truncatedPolar, outerSlotMap, seamTwoCoord, mul_inv, Circle.coe_inv,
+      inv_inv, mul_comm] using congrArg Prod.fst hc
+  refine ⟨hphase.symm, Subtype.ext hp₀.symm, unitSigmoid_strictMono.le_iff_le.mp ?_, hv⟩
   unfold fiberSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
+
+/-- The radial and native normal parameters on the seam-2 overlap
+(X Figure 3). -/
+theorem truncatedSlotTwoFourPoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 < s)
+    {t : ℝ} (ht : t ≤ 1) {p : Domain}
+    (he : truncatedSlotTwoFourPoint u s hs t = seamTwoCollar p) :
+    ‖(p.2.1 : ℂ)‖ = Real.exp (-s) ∧ s ≤ p.2.2 := by
+  obtain ⟨_, hp, hh, _⟩ := truncatedSlotTwoFourPoint_seamTwo_coordinates u s hs ht he
+  exact ⟨hp ▸ truncationSeamTwo_norm u s hs, hh⟩
 
 /-- Both outer interfaces use the same polar parametrization, which
 determines the two phases, the outward depth and the transverse coordinate

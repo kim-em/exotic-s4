@@ -453,6 +453,102 @@ theorem rowThreeSelfStrip_isOpenEmbedding :
       ((OpenGlue.isOpenEmbedding_inl (e := e₂)).comp
         ((OpenGlue.isOpenEmbedding_inr (e := e₁)).comp (nativeCuff_isOpenEmbedding H 1))))
 
+/-- The two native strips of row 3 are disjoint in the printed exterior.
+Any common point would lie in both of the disjoint attaching seam pairs
+of bars 12 and 45 (X Figure 3). -/
+theorem rowThreeNativeStrips_disjoint :
+    Disjoint (range fun p : Circle × ((Circle × ℝ) × ℝ) ↦
+      rowThreeSelfStripPoint H J a b c d i j p.1 p.2.1 p.2.2)
+      (range fun p : Circle × ((Circle × ℝ) × ℝ) ↦
+        rowThreeExternalStripPoint H J a b c d i j p.1 p.2.1 p.2.2) := by
+  apply Set.disjoint_range_iff.mpr
+  intro p q he
+  have he' : OpenGlue.inl e₂ (OpenGlue.inr e₁ (selfNativePoint H p.1 p.2.1 p.2.2)) =
+      OpenGlue.inr e₂ (externalNativePoint q.1 q.2.1 q.2.2) :=
+    OpenGlue.inl_injective (e := e₃) (OpenGlue.inl_injective (e := e₄) he)
+  obtain ⟨x, hx, _⟩ := (core_eq_bar_iff S₄₅ K c d _ _).mp he'
+  have hx' : OpenGlue.inl e₁ (barFortyFiveSeamPair.chart x) =
+      OpenGlue.inr e₁ (selfNativePoint H p.1 p.2.1 p.2.2) := hx
+  obtain ⟨z, hz, _⟩ := (core_eq_bar_iff S₁₂ H a b _ _).mp hx'
+  exact (disjoint_left.mp disjoint_barTwelve_barFortyFive)
+    ⟨z, hz⟩ (mem_range_self x)
+
+/-- A core point agrees with a native self-strip point precisely by the
+seam-2 gluing equations, retaining the two circle parameters and native
+normal height (X Figure 3). -/
+theorem core_eq_rowThreeSelfStripPoint_iff (x : OSpace) (u : Circle) (q : Circle × ℝ) (h : ℝ) :
+    coreMap H J a b c d i j x = rowThreeSelfStripPoint H J a b c d i j u q h ↔
+      ∃ p : Domain, x = seamTwoCollar p ∧
+        u = (shear (a 1) (b 1) p).1 ∧
+        H.space.boundary.cuffCollar 1 q = (H.space.boundary.pantsChart 1).symm p.2.1 ∧
+        h = p.2.2 := by
+  change OpenGlue.inl e₄ (OpenGlue.inl e₃ (OpenGlue.inl e₂ (OpenGlue.inl e₁ x))) = _ ↔ _
+  constructor
+  · intro he
+    have he' : OpenGlue.inl e₁ x = OpenGlue.inr e₁ (selfNativePoint H u q h) :=
+      OpenGlue.inl_injective (e := e₂)
+        (OpenGlue.inl_injective (e := e₃) (OpenGlue.inl_injective (e := e₄) he))
+    obtain ⟨p, hp, hu⟩ := (core_eq_bar_iff S₁₂ H a b _ _).mp he'
+    obtain ⟨p, rfl, hq⟩ := selfNativeParameter H a b u q h p hu
+    have hu' := congrArg Prod.fst hu
+    have hh' := congrArg Prod.snd hu
+    change H.space.collar ((H.space.boundary.pantsChart 1).symm p.2.1, p.2.2) =
+      H.space.collar (H.space.boundary.cuffCollar 1 q, h) at hh'
+    have hl := (H.space.isOpenEmbedding_collar).injective hh'
+    exact ⟨p, hp.symm, hu'.symm, hq, (congrArg Prod.snd hl).symm⟩
+  · rintro ⟨p, hp, hu, hq, hh⟩
+    have he : OpenGlue.inl e₁ x = OpenGlue.inr e₁ (selfNativePoint H u q h) := by
+      apply (core_eq_bar_iff S₁₂ H a b _ _).mpr
+      refine ⟨.inr p, hp.symm, Prod.ext hu.symm ?_⟩
+      change H.space.collar ((H.space.boundary.pantsChart 1).symm p.2.1, p.2.2) =
+        H.space.collar (H.space.boundary.cuffCollar 1 q, h)
+      rw [hq, hh]
+    exact congrArg (OpenGlue.inl e₄ ∘ OpenGlue.inl e₃ ∘ OpenGlue.inl e₂) he
+
+/-- A core point agrees with a native external-strip point precisely by the
+appropriate seam-4 or seam-5 gluing equation. Seam 4 takes its indicated
+reversal before the shear (X Figure 3). -/
+theorem core_eq_rowThreeExternalStripPoint_iff (x : OSpace) (u : Circle)
+    (q : Circle × ℝ) (h : ℝ) :
+    coreMap H J a b c d i j x = rowThreeExternalStripPoint H J a b c d i j u q h ↔
+      ∃ (w : Fin 2) (p : Domain),
+        x = (if w = 0 then seamFourCollar (barFortyFiveReverse p) else seamFiveCollar p) ∧
+        u = (shear (c w) (d w) p).1 ∧ (M₄₅).cuffCollar 2 q = ((M₄₅).pantsChart w).symm p.2.1 ∧
+        h = p.2.2 := by
+  change OpenGlue.inl e₄ (OpenGlue.inl e₃ (OpenGlue.inl e₂ (OpenGlue.inl e₁ x))) = _ ↔ _
+  constructor
+  · intro he
+    have he' : OpenGlue.inl e₂ (OpenGlue.inl e₁ x) =
+        OpenGlue.inr e₂ (externalNativePoint u q h) :=
+      OpenGlue.inl_injective (e := e₃) (OpenGlue.inl_injective (e := e₄) he)
+    obtain ⟨p, hp, hu⟩ := (core_eq_bar_iff S₄₅ K c d _ _).mp he'
+    have extract (w : Fin 2) (p : Domain) (hcollar : collar K w (c w) (d w) p =
+        externalNativePoint u q h) :
+        u = (shear (c w) (d w) p).1 ∧ (M₄₅).cuffCollar 2 q = ((M₄₅).pantsChart w).symm p.2.1 ∧
+          h = p.2.2 := by
+      have hh := congrArg Prod.snd hcollar
+      change roundedProductBarPiece.space.collar (((M₄₅).pantsChart w).symm p.2.1, p.2.2) =
+        roundedProductBarPiece.space.collar ((M₄₅).cuffCollar 2 q, h) at hh
+      have hh' := roundedProductBarPiece.space.isOpenEmbedding_collar.injective hh
+      exact ⟨(congrArg Prod.fst hcollar).symm, (congrArg Prod.fst hh').symm,
+        (congrArg Prod.snd hh').symm⟩
+    rcases p with p | p
+    · exact ⟨0, p, (OpenGlue.inl_injective hp).symm, extract 0 p hu⟩
+    · exact ⟨1, p, (OpenGlue.inl_injective hp).symm, extract 1 p hu⟩
+  · rintro ⟨w, p, hp, hu, hq, hh⟩
+    have hcollar : collar K w (c w) (d w) p = externalNativePoint u q h := by
+      refine Prod.ext hu.symm ?_
+      change roundedProductBarPiece.space.collar (((M₄₅).pantsChart w).symm p.2.1, p.2.2) =
+        roundedProductBarPiece.space.collar ((M₄₅).cuffCollar 2 q, h)
+      rw [hq, hh]
+    have he : OpenGlue.inl e₂ (OpenGlue.inl e₁ x) =
+        OpenGlue.inr e₂ (externalNativePoint u q h) := by
+      apply (core_eq_bar_iff S₄₅ K c d _ _).mpr
+      fin_cases w
+      · exact ⟨.inl p, congrArg (OpenGlue.inl e₁) hp.symm, hcollar⟩
+      · exact ⟨.inr p, congrArg (OpenGlue.inl e₁) hp.symm, hcollar⟩
+    exact congrArg (OpenGlue.inl e₄ ∘ OpenGlue.inl e₃) he
+
 private theorem strip_inner_notMem_closure {P W : Type*} [TopologicalSpace W]
     (r : P → ℝ) (f : P → W) (cap : P → Cap)
     (escape : ∀ (l : Filter P), l.NeBot → Tendsto r l (𝓝 0) → ∀ x, ¬ Tendsto f l (𝓝 x))

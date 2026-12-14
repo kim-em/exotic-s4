@@ -150,14 +150,16 @@ private theorem polar_mem_five (u : Torus) {s : ℝ} (hs : 4 < s) (v : ℝ) :
   rw [slotTwoFiveChart_target, ← slotTwoFourChart_target]
   exact truncatedPolar_mem_target u hs v
 
-private def logRatio (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) : ℝ :=
+/-- The logarithmic modulus ratio along the transverse parametrization of 2|5
+(X Figure 3). -/
+def truncationFiveTwoLogRatio (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) : ℝ :=
   truncationFiveLogRatio u s hs +
     (truncationTwoAtOneLogRatio u s hs - truncationFiveLogRatio u s hs) * t
 
 /-- The truncated arc crosses 2|5 from seam 5 to seam 2 at outward height s
 (X l.658–669 and Figure 3). -/
 def truncatedSlotTwoFivePoint (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) : OSpace :=
-  slotTwoFiveChart.symm (truncatedPolar u s (logRatio u s hs t))
+  slotTwoFiveChart.symm (truncatedPolar u s (truncationFiveTwoLogRatio u s hs t))
 
 theorem truncatedSlotTwoFivePoint_radius (u : Torus) (s : ℝ) (hs : 4 < s) (t : ℝ) :
     truncatedCapRadius (slotTwoFiveChart (truncatedSlotTwoFivePoint u s hs t)) =
@@ -199,7 +201,7 @@ theorem truncatedSlotTwoFivePoint_zero (u : Torus) (s : ℝ) (hs : 4 < s) :
     truncatedSlotTwoFivePoint u s hs 0 = seamFiveCollar (truncationSeamFive u s hs) := by
   let q := truncatedPolar u s (truncationFiveLogRatio u s hs)
   have hq := slotTwoFiveChart_target ▸ polar_mem_five u hs (truncationFiveLogRatio u s hs)
-  rw [truncatedSlotTwoFivePoint, logRatio, mul_zero, add_zero]
+  rw [truncatedSlotTwoFivePoint, truncationFiveTwoLogRatio, mul_zero, add_zero]
   change slotTwoFiveChart.symm q = _
   rw [slotTwoFiveChart_symm_eq_seamFive q hq, show q = _ from polar_at_five u s hs]
   change seamFiveChart.symm (outerSlotMap (-1) (outerSlotMap 1 (seamFiveCoord _))) =
@@ -210,7 +212,7 @@ theorem truncatedSlotTwoFivePoint_one (u : Torus) (s : ℝ) (hs : 4 < s) :
     truncatedSlotTwoFivePoint u s hs 1 = seamTwoCollar (truncationSeamTwoAtOne u s hs) := by
   let q := truncatedPolar u s (truncationTwoAtOneLogRatio u s hs)
   have hq := slotTwoFiveChart_target ▸ polar_mem_five u hs (truncationTwoAtOneLogRatio u s hs)
-  rw [truncatedSlotTwoFivePoint, logRatio, mul_one, add_sub_cancel]
+  rw [truncatedSlotTwoFivePoint, truncationFiveTwoLogRatio, mul_one, add_sub_cancel]
   change slotTwoFiveChart.symm q = _
   rw [slotTwoFiveChart_symm_eq_seamTwo q hq, show q = _ from polar_at_two u s hs]
   change seamTwoChart.symm (outerSlotMap (-1) (outerSlotMap 1 (seamTwoCoord _))) =
@@ -221,10 +223,12 @@ attribute [local instance] finrank_real_complex_fact'
 
 theorem truncatedSlotTwoFivePoint_smooth (u : Torus) (s : ℝ) (hs : 4 < s) :
     ContMDiff 𝓘(ℝ) 𝓘(ℝ, ℂ × ℂ) ∞ (truncatedSlotTwoFivePoint u s hs) := by
-  have hf : ContDiff ℝ ∞ (logRatio u s hs) := by unfold logRatio; fun_prop
+  have hf : ContDiff ℝ ∞ (truncationFiveTwoLogRatio u s hs) := by
+    unfold truncationFiveTwoLogRatio
+    fun_prop
   exact slotTwoFiveChart_smooth.2.comp_contMDiff
     ((truncatedPolar_smooth_transverse u s).comp hf).contMDiff
-    (fun t ↦ polar_mem_five u hs (logRatio u s hs t))
+    (fun t ↦ polar_mem_five u hs (truncationFiveTwoLogRatio u s hs t))
 
 /-- The oriented transverse path in the original core from seam 5 to seam 2
 (X l.658–669 and Figure 3). -/
@@ -290,13 +294,13 @@ theorem truncatedSlotTwoFivePoint_no_core_limit {ι : Type*} {l : Filter ι} [Ne
     (u : ι → Torus) (s t : ι → ℝ) (hh : ∀ n, 4 < s n) (hs : Tendsto s l atTop)
     (x : OSpace) : ¬ Tendsto (fun n ↦ truncatedSlotTwoFivePoint (u n) (s n) (hh n) (t n)) l
       (𝓝 x) := by
-  let q (n : ι) := truncatedPolar (u n) (s n) (logRatio (u n) (s n) (hh n) (t n))
+  let q (n : ι) := truncatedPolar (u n) (s n) (truncationFiveTwoLogRatio (u n) (s n) (hh n) (t n))
   have hq : Tendsto (fun n ↦ (q n).2) l (𝓝 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     simp only [q, truncatedPolar_norm_snd]
     refine squeeze_zero (g := fun n ↦ Real.exp (-s n + 1))
       (fun _ ↦ (Real.exp_pos _).le) (fun n ↦ Real.exp_le_exp.mpr ?_) ?_
-    · linarith [sub_logarithmicShift_le_one (logRatio (u n) (s n) (hh n) (t n))]
+    · linarith [sub_logarithmicShift_le_one (truncationFiveTwoLogRatio (u n) (s n) (hh n) (t n))]
     · exact Real.tendsto_exp_atBot.comp
         (tendsto_atBot_add_const_right l 1 (tendsto_neg_atTop_atBot.comp hs))
   have hb : Tendsto (fun n ↦ filledBase (truncatedSlotTwoFivePoint (u n) (s n) (hh n) (t n)))
@@ -313,11 +317,12 @@ theorem truncatedSlotTwoFivePoint_no_core_limit {ι : Type*} {l : Filter ι} [Ne
 
 /-- Every point of the truncated arc in the seam-5 overlap has native
 bar height at least the outward depth (X Figure 3). -/
-theorem truncatedSlotTwoFivePoint_seamFive_height (u : Torus) (s : ℝ) (hs : 4 < s)
+theorem truncatedSlotTwoFivePoint_seamFive_coordinates (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : 0 ≤ t) {p : Domain}
     (he : truncatedSlotTwoFivePoint u s hs t = seamFiveCollar p) :
-    ‖(seamFiveCoord p).1‖ = Real.exp s ∧ s ≤ p.2.2 := by
-  let v := logRatio u s hs t
+    p.1 = u.2 ∧ p.2.1 = (truncationSeamFive u s hs).2.1 ∧ s ≤ p.2.2 ∧
+      truncationFiveTwoLogRatio u s hs t < 0 := by
+  let v := truncationFiveTwoLogRatio u s hs t
   let q := truncatedPolar u s v
   have hq := polar_mem_five u hs v
   have hraw : (outerSlotCoordinates 1).symm q = seamFiveCoord p := by
@@ -363,19 +368,35 @@ theorem truncatedSlotTwoFivePoint_seamFive_height (u : Torus) (s : ℝ) (hs : 4 
   have hle' : baseSeamRadius p.2.1 s ≤ baseSeamRadius p.2.1 p.2.2 := by
     rw [← hp, ← hr₀, hp, ← hy, hr]
     exact Real.exp_le_exp.mpr (by linarith)
-  refine ⟨by rw [← hfiber, truncationSeamFive_fiber, norm_outerFiber],
-    unitSigmoid_strictMono.le_iff_le.mp ?_⟩
+  have hphase : u.2 = p.1 := by
+    apply circle_eq_of_pos_mul_eq (Real.exp_pos _) (baseSeamRadius_pos p.2.1.property _)
+    simpa only [q, truncatedPolar, outerSlotMap, seamFiveCoord, add_sub_cancel_left] using
+      congrArg Prod.snd hc
+  refine ⟨hphase.symm, Subtype.ext hp.symm, unitSigmoid_strictMono.le_iff_le.mp ?_, hv⟩
   unfold baseSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
 
+/-- The radial and native normal parameters on the seam-5 overlap
+(X Figure 3). -/
+theorem truncatedSlotTwoFivePoint_seamFive_height (u : Torus) (s : ℝ) (hs : 4 < s)
+    {t : ℝ} (ht : 0 ≤ t) {p : Domain}
+    (he : truncatedSlotTwoFivePoint u s hs t = seamFiveCollar p) :
+    ‖(seamFiveCoord p).1‖ = Real.exp s ∧ s ≤ p.2.2 := by
+  obtain ⟨_, h₂, hh, _⟩ := truncatedSlotTwoFivePoint_seamFive_coordinates u s hs ht he
+  refine ⟨?_, hh⟩
+  change ‖seamFiveFiberMap p.2.1‖ = Real.exp s
+  rw [h₂]
+  exact (congrArg norm (truncationSeamFive_fiber u s hs)).trans (norm_outerFiber u s)
+
 /-- Every point of the truncated arc in the seam-2 overlap has native
 bar height at least the outward depth (X Figure 3). -/
-theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 < s)
+theorem truncatedSlotTwoFivePoint_seamTwo_coordinates (u : Torus) (s : ℝ) (hs : 4 < s)
     {t : ℝ} (ht : t ≤ 1) {p : Domain}
     (he : truncatedSlotTwoFivePoint u s hs t = seamTwoCollar p) :
-    ‖(p.2.1 : ℂ) - 1‖ = Real.exp (-s) ∧ s ≤ p.2.2 := by
-  let v := logRatio u s hs t
+    p.1 = u.1 ∧ p.2.1 = (truncationSeamTwoAtOne u s hs).2.1 ∧ s ≤ p.2.2 ∧
+      1 < truncationFiveTwoLogRatio u s hs t := by
+  let v := truncationFiveTwoLogRatio u s hs t
   let q := truncatedPolar u s v
   have hq := polar_mem_five u hs v
   have hraw : (outerSlotCoordinates 1).symm q = seamTwoCoord p := by
@@ -406,7 +427,7 @@ theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 <
   have hle : v ≤ truncationTwoAtOneLogRatio u s hs := by
     have hnonneg : 0 ≤ truncationTwoAtOneLogRatio u s hs - truncationFiveLogRatio u s hs :=
       by linarith [truncationFiveLogRatio_neg u s hs, one_lt_truncationTwoAtOneLogRatio u s hs]
-    dsimp only [v, logRatio]
+    dsimp only [v, truncationFiveTwoLogRatio]
     nlinarith [mul_le_mul_of_nonneg_left ht hnonneg]
   have hr₀ : Real.exp (-s - truncationTwoAtOneLogRatio u s hs) = fiberSeamRadius p₀.2.1 s := by
     rw [truncationTwoAtOneLogRatio, show -s - (-s - Real.log (fiberSeamRadius p₀.2.1 s)) =
@@ -417,10 +438,23 @@ theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 <
   have hle' : fiberSeamRadius p.2.1 s ≤ fiberSeamRadius p.2.1 p.2.2 := by
     rw [← hp₀, ← hr₀, hp₀, ← hx, hr]
     exact Real.exp_le_exp.mpr (sub_le_sub_left hle _)
-  refine ⟨by rw [← hp₀, truncationSeamTwoAtOne_norm], unitSigmoid_strictMono.le_iff_le.mp ?_⟩
+  have hphase : u.1 = p.1 := by
+    apply circle_eq_of_pos_mul_eq (Real.exp_pos _) (fiberSeamRadius_pos p.2.1.property _)
+    simpa only [q, truncatedPolar, outerSlotMap, seamTwoCoord, mul_inv, Circle.coe_inv, inv_inv,
+      mul_comm] using congrArg Prod.fst hc
+  refine ⟨hphase.symm, Subtype.ext hp₀.symm, unitSigmoid_strictMono.le_iff_le.mp ?_, hv⟩
   unfold fiberSeamRadius at hle'
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
+
+/-- The radial and native normal parameters on the seam-2 overlap
+of 2|5 (X Figure 3). -/
+theorem truncatedSlotTwoFivePoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 < s)
+    {t : ℝ} (ht : t ≤ 1) {p : Domain}
+    (he : truncatedSlotTwoFivePoint u s hs t = seamTwoCollar p) :
+    ‖(p.2.1 : ℂ) - 1‖ = Real.exp (-s) ∧ s ≤ p.2.2 := by
+  obtain ⟨_, hp, hh, _⟩ := truncatedSlotTwoFivePoint_seamTwo_coordinates u s hs ht he
+  exact ⟨hp ▸ truncationSeamTwoAtOne_norm u s hs, hh⟩
 
 /-- The 2|5 interface misses seam 1, whose fiber coordinate is close to 3
 (X l.658–669 and Figure 3). -/

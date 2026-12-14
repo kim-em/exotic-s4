@@ -34,7 +34,9 @@ local notation "e₂" => BarAttachment.attachment S₄₅ K c d
 local notation "e₃" => CableHandleAttachment.attachment H K a b c d taperedEndCollars
 local notation "e₄" => BarAttachment.attachment S₀₃ J i j
 
-private theorem truncatedCore_openEmbedding : IsOpenEmbedding k :=
+/-- The original core embeds as an open subset of the printed exterior
+(X l.658–669). -/
+theorem printedCore_isOpenEmbedding : IsOpenEmbedding k :=
   ((isOpenEmbedding_core S₀₃ J i j).comp OpenGlue.isOpenEmbedding_inl).comp
     ((isOpenEmbedding_core S₄₅ K c d).comp (isOpenEmbedding_core S₁₂ H a b))
 
@@ -55,7 +57,7 @@ theorem truncatedSlotTwoFourArc_toLoop_eq_one
     (hα : ∀ t, α t ∈ range k) (hβ : ∀ t, β t ∈ range k) :
     toLoop (cl α ▷ cl (truncatedSlotTwoFourArc H J a b c d i j u s hs) ▷ (cl β).symm) = 1 := by
   exact FourBarAttachment.coreConnector_reading_of_map_eq_one k
-    (truncatedCore_openEmbedding H J a b c d i j).isEmbedding oBase
+    (printedCore_isOpenEmbedding H J a b c d i j).isEmbedding oBase
     (map_core_eq_one H J a b c d i j h₁₂ h₄₅ h₀₃) α _ β hα
     (fun t ↦ mem_range_self (PolygonThree.truncatedSlotTwoFourArc u s hs t)) hβ
 
@@ -71,7 +73,9 @@ theorem truncatedSlotTwoFour_seamFour_tendsto_cocompact {ι : Type*} {l : Filter
       tendsto_atTop_add_const_right l (-2) (Real.tendsto_exp_atTop.comp hs)
   · exact hs
 
-private theorem truncation_inner_notMem_closure {P W : Type*} [TopologicalSpace W]
+/-- Divergence of the outward depth excludes every graph limit on the
+inner circle, independently of the cap angle (X Figure 3 and l.692–711). -/
+theorem truncation_inner_notMem_closure {P W : Type*} [TopologicalSpace W]
     (s : P → ℝ) (point : P → W) (cap : P → Cap)
     (escape : ∀ (l : Filter P), l.NeBot → Tendsto s l atTop → ∀ x, ¬ Tendsto point l (𝓝 x))
     (hr : ∀ p, ‖((cap p).2 : ℂ)‖ = (1 + Real.exp (-s p)) / 2)
@@ -122,7 +126,7 @@ theorem truncatedSlotTwoFourPoint_inj_in_printed {u v : Torus} {s r t w : ℝ}
     (hs : 4 < s) (hr : 4 < r)
     (h : k (truncatedSlotTwoFourPoint u s hs t) = k (truncatedSlotTwoFourPoint v r hr w)) :
     u = v ∧ s = r ∧ t = w :=
-  truncatedSlotTwoFourPoint_inj hs hr ((truncatedCore_openEmbedding H J a b c d i j).injective h)
+  truncatedSlotTwoFourPoint_inj hs hr ((printedCore_isOpenEmbedding H J a b c d i j).injective h)
 
 private theorem truncatedOuterSlot_no_printed_limit {ι : Type*} {l : Filter ι} [NeBot l]
     (hH : H.space.IsClosedRays) (f : ι → OSpace) (s : ι → ℝ) (hs : Tendsto s l atTop)
@@ -302,7 +306,7 @@ theorem truncatedSlotTwoFivePoint_inj_in_printed {u v : Torus} {s r t w : ℝ}
     (hs : 4 < s) (hr : 4 < r)
     (h : k (truncatedSlotTwoFivePoint u s hs t) = k (truncatedSlotTwoFivePoint v r hr w)) :
     u = v ∧ s = r ∧ t = w :=
-  truncatedSlotTwoFivePoint_inj hs hr ((truncatedCore_openEmbedding H J a b c d i j).injective h)
+  truncatedSlotTwoFivePoint_inj hs hr ((printedCore_isOpenEmbedding H J a b c d i j).injective h)
 
 /-- The truncated 2|4 and 2|5 interfaces remain disjoint in the actual
 printed quotient (X Figure 3). -/
@@ -310,7 +314,7 @@ theorem truncatedSlotsTwoFourTwoFive_ne (u v : Torus) {s r : ℝ}
     (hs : 4 < s) (hr : 4 < r) (t w : ℝ) :
     k (truncatedSlotTwoFourPoint u s hs t) ≠ k (truncatedSlotTwoFivePoint v r hr w) := by
   intro he
-  have h := (truncatedCore_openEmbedding H J a b c d i j).injective he
+  have h := (printedCore_isOpenEmbedding H J a b c d i j).injective he
   have h₀ : truncatedSlotTwoFourPoint u s hs t ∈ slotTwoFourChart.source :=
     slotTwoFourChart.map_target (truncatedPolar_mem_target u hs _)
   have h₁ := truncatedSlotTwoFivePoint_mem_source v r hr w
@@ -333,7 +337,7 @@ theorem truncatedSlotTwoFiveArc_toLoop_eq_one
     (hα : ∀ t, α t ∈ range k) (hβ : ∀ t, β t ∈ range k) :
     toLoop (cl α ▷ cl (truncatedSlotTwoFiveArc H J a b c d i j u s hs) ▷ (cl β).symm) = 1 := by
   exact FourBarAttachment.coreConnector_reading_of_map_eq_one k
-    (truncatedCore_openEmbedding H J a b c d i j).isEmbedding oBase
+    (printedCore_isOpenEmbedding H J a b c d i j).isEmbedding oBase
     (map_core_eq_one H J a b c d i j h₁₂ h₄₅ h₀₃) α _ β hα
     (fun t ↦ mem_range_self (PolygonThree.truncatedSlotTwoFiveArc u s hs t)) hβ
 
