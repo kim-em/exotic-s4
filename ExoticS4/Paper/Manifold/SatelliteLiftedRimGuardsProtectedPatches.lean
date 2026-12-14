@@ -58,11 +58,16 @@ private theorem mem_separatedOuterRimPhases_of_margin (b : Bool) {ε : ℝ}
     simp only [rimAngleSide, rimAngleSign, ite_true, one_mul] at hw
     linarith
 
-/-- For the chosen compact lifted guard intervals on both sides, a
-single native separation and a single depth width place every guard
-strip in its compact protected physical support. The same patches
-avoid both closed puncture walls and all literal cuff values
-(X, lines 652–656 and 864–883). -/
+/-- Given odd `p`, winding `n`, rounding time `s`, and an angular patch
+`P b` for each strict rim side at the same parameter `ε`, there are common
+positive phase and signed-depth bounds `m` and `r`, with `2 * r < 1 / 8`.
+At each end the points with lifted phase in the closed guard interval and
+absolute signed depth at most `r` lie in the corresponding compact regular
+support. The four open patch closures are pairwise disjoint and lie in the
+respective native outer seam images. Each closure is disjoint from both
+complete closed puncture walls in the intrinsic boundary. Its image under
+the physical boundary comparison contains no values of the three marked cuffs
+(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_protectedRegularRimPatches_for_lifted_guards
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) {ε : ℝ}
     (P : ∀ b : Bool, RegularRimAngularPatch b ε) :

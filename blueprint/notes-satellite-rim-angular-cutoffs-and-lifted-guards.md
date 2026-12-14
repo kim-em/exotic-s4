@@ -1,0 +1,56 @@
+# Angular cutoffs, preferred collar coverage, and lifted rim guards
+
+Claim `I.10.satellite-nested-angular-guards-physical-cover-publication-prep`.
+Paper X, §2.2, lines 652–656, specifies the three marking annuli whose removal
+leaves the two attaching pairs of pants. Section 2.4, lines 864–883, describes
+gluing the pants product to the knot exterior along the outer cuff and
+constructing the separating exterior circle from a spanning arc with
+preferred-longitude winding. The angular and signed-depth bounds below use
+the formalization's native outer seam coordinates.
+[Paper X](https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf)
+
+**Given a rim side `b : Bool` and `0 < ε < 1 / 8`.**
+`CutPants.exists_nested_regularRim_angularCutoff` gives a closed inner
+interval strictly inside a closed outer interval of real angles. The outer
+interval has length less than `2 * π` and the circle exponential is injective
+there. On it, `rimAngleSide b w` is strictly positive, where the signed
+distance is `Re(w) - 1 / 4` for `b = true` and `1 / 4 - Re(w)` for
+`b = false`. Every phase with signed distance at least `ε` lies in the
+exponential image of the inner interval. On the outer interval outside
+the interior of the inner interval, `|Re(w) - 1 / 4| < ε`.
+The smooth cutoff takes values in `[0, 1]` and equals one on a neighborhood
+of each inner angle, and vanishes on a neighborhood of each outer
+endpoint. `nonempty_regularRimAngularPatch` packages these conclusions
+as `RegularRimAngularPatch b ε`.
+
+**Given `p : ℕ`, `hp : Odd p`, a reference homeomorphism `T` from
+`MarkedSurface` to the intrinsic boundary of `Bar p hp`, `R : ℝ`,
+`K : ActualPreferredBicollarComparison p hp T R`, and `r₀ > 0`.**
+`ActualPreferredBicollarComparison.exists_regularRim_core_cover` gives one
+`0 < ε < 1 / 8` and one `0 < r < min r₀ (1 / 8)`, with an angular patch
+for each side. Each point of either zero-depth outer rim belongs to the
+strict preferred bicollar image `K.smoothCollarImage` or has phase in
+one of the two compact inner arcs. On either end and side, a point with
+angle in the outer interval outside the interior of its inner interval
+lies in this same bicollar image for every native signed depth of
+absolute value at most `r`. The theorem takes the bicollar comparison
+as supplied data and uses its [uniform rim margin](notes-satellite-preferred-collar-rim-margin.md).
+
+**Given `p : ℕ`, `hp : Odd p`, winding `n : ℤ`, rounding time
+`s : I`, `ε : ℝ`, and `P : (b : Bool) → RegularRimAngularPatch b ε`.**
+`exists_protectedRegularRimPatches_for_lifted_guards` finds a common
+phase margin `m > 0` and common depth bound `r > 0` with
+`2 * r < 1 / 8`. The guard interval on side `b` is the entire closed
+outer interval of `P b`. Its angular strip of signed depths `|depth| ≤ r`
+maps into the compact support for each end and side. Each support lies in
+its open patch, whose closure lies in the corresponding outer seam
+image. The four patch closures are pairwise disjoint. Every closure
+misses both full ranges `range (closedPunctureWall p hp n b)`, including
+their endpoint circles, and its physical image misses every value of
+`threeCuffs p hp n s j` for every `j : Fin 3`. These cuffs are the two
+marked middle meridians and the rounded exterior cuff. Compactness and
+strict positivity on both outer intervals supply the common margin for the
+[complete puncture-wall support theorem](notes-satellite-rim-patches-and-closed-puncture-walls.md).
+The guard theorem takes the angular patches as given and works at any
+rounding time and winding, including final rounding and preferred-longitude
+winding.
