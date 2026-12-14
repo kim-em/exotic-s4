@@ -2,12 +2,12 @@ import ExoticS4.Paper.Manifold.SatelliteBoundaryRadialRescaledComparison
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialEndPantsLocal
 
 /-!
-# Strict end charts of the rescaled radial boundary comparison
+# Open horizontal ends of the rescaled radial boundary comparison
 
 The inverse interval rescaling preserves strict radial parameters and is smooth
-in both directions. The original source pants charts therefore give local
-diffeomorphisms to the corresponding rounded native open ends of the same
-rescaled boundary comparison (X l.652–656, 864–883).
+in both directions. The marked pants coordinates give local diffeomorphisms
+into the corresponding rounded open ends of the rescaled boundary comparison
+(Paper X, lines 648–655 and 856–874).
 -/
 
 open TauCeti Set Topology Manifold
@@ -27,8 +27,8 @@ private abbrev cylinderModel := (𝓡 1).prod 𝓘(ℝ, ℝ)
 private def strictRadius (x : strictParameters) : I :=
   ⟨x.val.2, x.property.1.le, x.property.2.le⟩
 
-/-- Precompose a strict end parameter by the inverse interval rescaling. Its
-phase is unchanged (X l.652–656, 864–883). -/
+/-- Apply the inverse radial rescaling to a strict end parameter and retain its
+phase (Paper X, lines 648–655 and 856–874). -/
 def rescaledStrictEndParameter (x : strictParameters) : strictParameters := by
   let r := intervalHomeomorph.symm (strictRadius x)
   have he (v : I) (hv : v = 0 ∨ v = 1) (h : r = v) : strictRadius x = v := by
@@ -43,7 +43,7 @@ def rescaledStrictEndParameter (x : strictParameters) : strictParameters := by
   exact ⟨(x.val.1, r.val), lt_of_le_of_ne r.property.1 h₀, lt_of_le_of_ne r.property.2 h₁⟩
 
 /-- The strict parameter change is the ambient smooth real inverse in the
-radial coordinate (X l.652–656, 864–883). -/
+radial coordinate (Paper X, lines 648–655 and 856–874). -/
 theorem rescaledStrictEndParameter_val (x : strictParameters) :
     (rescaledStrictEndParameter x).val = (x.val.1, realHomeomorph.symm x.val.2) :=
   rfl
@@ -54,7 +54,7 @@ private def inverseRadiusDiff : ℝ ≃ₘ[ℝ] ℝ where
   contMDiff_invFun := rescale_contDiff.contMDiff
 
 /-- The inverse radial rescaling restricts to a local diffeomorphism of the
-strict parameter cylinder (X l.652–656, 864–883). -/
+strict parameter cylinder (Paper X, lines 648–655 and 856–874). -/
 theorem rescaledStrictEndParameter_local (x : strictParameters) :
     IsLocalDiffeomorphAt cylinderModel cylinderModel ∞ rescaledStrictEndParameter x := by
   have h : IsLocalDiffeomorphAt cylinderModel cylinderModel ∞
@@ -67,34 +67,35 @@ theorem rescaledStrictEndParameter_local (x : strictParameters) :
     (IsInducing.subtypeVal.continuousAt_iff.mpr h.contMDiffAt.continuousAt)
 
 /-- Rescaling a strict polar end parameter commutes with its inclusion in the
-original cut side (X l.652–656, 864–883). -/
+original cut side (Paper X, lines 648–655 and 856–874). -/
 theorem rescaledPolarPoint_polarEndParameter (e b : Bool) (x : strictParameters) :
     rescaledPolarPoint b (polarEndParameter e b x) =
       polarEndParameter e b (rescaledStrictEndParameter x) :=
   Subtype.ext rfl
 
-/-- The compact bar atlas used in the induced native boundary (X l.861–867). -/
+/-- The compact bar atlas used to induce the boundary atlas (Paper X, lines 861–867). -/
 local instance rescaledEndBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   BarAtlas.barChartedSpace p hp
 
-/-- The compact bar smooth structure for the rescaled end coordinates. -/
+/-- The smooth structure of the compact bar (Paper X, lines 861–867). -/
 local instance rescaledEndBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   BarAtlas.barIsManifold p hp
 
-/-- The induced intrinsic boundary smooth structure for the rescaled end coordinates. -/
+/-- The induced smooth structure on the boundary of the compact bar
+(Paper X, lines 861–867). -/
 local instance rescaledEndBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- The native rounded strict end after precomposition by the inverse radial
-rescaling (X l.652–656, 864–883). -/
+/-- The parametrization of the rounded open end precomposed with the inverse
+radial rescaling (Paper X, lines 648–655 and 856–874). -/
 def roundedRescaledPolarEnd (p : ℕ) (hp : Odd p) (s : I) (e b : Bool) (x : strictParameters) :=
   roundedPolarEnd p hp s e b (rescaledStrictEndParameter x)
 
-/-- Every strict rescaled parameter gives a local diffeomorphism into the
-actual rounded end (X l.652–656, 864–883). -/
+/-- The rescaled end parametrization is a local diffeomorphism at every strict
+parameter (Paper X, lines 648–655 and 856–874). -/
 theorem roundedRescaledPolarEnd_local (p : ℕ) (hp : Odd p) (s : I) (e b : Bool)
     (x : strictParameters) :
     IsLocalDiffeomorphAt cylinderModel (𝓡 2) ∞ (roundedRescaledPolarEnd p hp s e b) x :=
@@ -104,8 +105,8 @@ theorem roundedRescaledPolarEnd_local (p : ℕ) (hp : Odd p) (s : I) (e b : Bool
 open private roundedPolarEnd_place
   from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialEndPantsLocal
 
-/-- The native end chart and the rescaled physical placement give the same
-point of the compact boundary (X l.652–656, 864–883). -/
+/-- The rounded open-end parametrization and the rescaled physical placement map
+agree in the physical compact bar (Paper X, lines 648–655 and 856–874). -/
 theorem roundedRescaledPolarEnd_place (p : ℕ) (hp : Odd p) (n : ℤ)
     (s : I) (e b : Bool) (x : strictParameters) :
     (radialRescaledPhysicalBoundary p hp n s
@@ -117,9 +118,11 @@ theorem roundedRescaledPolarEnd_place (p : ℕ) (hp : Odd p) (n : ℤ)
 attribute [local irreducible]
   radialRescaledPhysicalBoundary roundedRescaledPolarEnd normalizedEndPoint
 
-/-- Any intrinsic comparison with the exact rescaled pants formula has the
-native rescaled end coordinates and is a local diffeomorphism at each such
-strict point (X l.652–656, 864–883). -/
+/-- Given planar diffeomorphisms fixing zero and one and a marked homeomorphism
+with the resulting rescaled physical placement formula on the pants, the
+homeomorphism has the prescribed rounded open-end values and is a local
+diffeomorphism in the pants coordinates at each strict end point
+(Paper X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledStandardBoundary_end_local (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
@@ -149,9 +152,11 @@ theorem intrinsicRadialRescaledStandardBoundary_end_local (p : ℕ) (hp : Odd p)
     (hcomp.symm ▸ roundedRescaledPolarEnd_local p hp s e b x)
     (normalizedEndPoint_local (E b) (hE b).1 (hE b).2 e b x)
 
-/-- One intrinsic marked homeomorphism realizes the exact rescaled pants,
-cuffs and external collar and has both strict horizontal end charts on each
-pants component (X l.652–656, 864–883). -/
+/-- There are planar diffeomorphisms fixing zero and one such that, for every
+rounding parameter, a marked homeomorphism realizes the rescaled pants, cuff,
+and exterior collar placement formulas. The homeomorphism has the prescribed
+values and is a local diffeomorphism at the strict parameters of both horizontal
+ends on each pants component (Paper X, lines 648–655 and 856–874). -/
 theorem exists_intrinsicRadialRescaledStandardBoundary_end_local (p : ℕ) (hp : Odd p) (n : ℤ) :
     ∃ (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1), ∀ s : I,
       ∃ H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp),

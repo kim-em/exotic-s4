@@ -4,10 +4,11 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothHalfAnnulus
 /-!
 # The smoothed half-annulus at the inner satellite edges
 
-Near a puncture, the smoothed radial coordinate is exactly one eighth of the
-distance in the interval parameter. This identifies the new end-pants
-parametrization with the intrinsic smooth strip through that inner circle and
-across to the puncture wall (X, lines 652–656 and 864–883).
+On the inner third of the half-annulus, the smoothed radial distance from the
+inner circle is one eighth of the interval parameter. The resulting signed
+depth identifies the end-pants parametrization with the intrinsic strip and
+extends the parametrization smoothly across the inner circle to the puncture
+wall (Paper X, lines 652–656 and 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -19,25 +20,26 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.BarAtlas
 
 open AnnulusEndpoint EndPantsAnnuli SmoothRadialModel
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (Paper X, lines 861–867). -/
 local instance smoothRadialInnerEdgeBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- Smoothness for the compact bar atlas (X, lines 861–867). -/
+/-- Smoothness for the compact bar atlas (Paper X, lines 861–867). -/
 local instance smoothRadialInnerEdgeBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
-/-- The induced intrinsic boundary manifold (X, lines 861–867). -/
+/-- The induced intrinsic boundary manifold (Paper X, lines 861–867). -/
 local instance smoothRadialInnerEdgeBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
 private abbrev StripModel := (𝓡 1).prod 𝓘(ℝ)
 
-/-- The smoothed half annulus on the actual intrinsic end face, including its
-two boundary circles (X, lines 652–656 and 864–883). -/
+/-- The smoothed half-annulus on the chosen closed end of the pants product,
+including the two boundary circles of the half-annulus
+(Paper X, lines 652–656 and 864–883). -/
 def smoothEndAnnulus (p : ℕ) (hp : Odd p) (b u : Bool) :
     C(Circle × I, ↥((𝓡∂ 3).boundary (Bar p hp))) :=
   ⟨fun q ↦ ⟨fromPants p hp ((smoothHalfAnnulus b q).val, endpointHeight u),
@@ -50,14 +52,14 @@ def smoothEndAnnulus (p : ℕ) (hp : Odd p) (b u : Bool) :
         continuous_const)).subtype_mk _⟩
 
 /-- The placed half annulus has its original pants coordinate and selected
-endpoint height (X, lines 652–656 and 864–883). -/
+endpoint height (Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_apply_coe (p : ℕ) (hp : Odd p) (b u : Bool) (q : Circle × I) :
     (smoothEndAnnulus p hp b u q).val =
       fromPants p hp ((smoothHalfAnnulus b q).val, endpointHeight u) := rfl
 
-/-- In the inner third of the new half annulus, the actual intrinsic strip
-coordinates retain the angle and give signed depth `-t/8`
-(X, lines 652–656 and 864–883). -/
+/-- For a half-annulus parameter `t` at most `1 / 3`, the intrinsic strip
+coordinates preserve the meridian and give signed depth `-t / 8`
+(Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_eq_innerEdgeStrip (p : ℕ) (hp : Odd p) (b u : Bool)
     (w : Circle) (t : I) (ht : (t : ℝ) ≤ 1 / 3) :
     smoothEndAnnulus p hp b u (w, t) =
@@ -86,8 +88,9 @@ theorem smoothEndAnnulus_eq_innerEdgeStrip (p : ℕ) (hp : Odd p) (b u : Bool)
     rw [hh, max_eq_right hd]
     cases u <;> simp [endpointHeight]
 
-/-- In the open part of the linear inner band, the same point belongs to the
-native end face with the original planar value (X, lines 652–656 and 864–883). -/
+/-- For a positive half-annulus parameter at most `1 / 3`, the point lies in
+the open end face with the original planar coordinate
+(Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_endFace (p : ℕ) (hp : Odd p) (b u : Bool)
     (w : Circle) (t : I) (ht₀ : 0 < (t : ℝ)) (ht : (t : ℝ) ≤ 1 / 3) :
     ∃ z : endFace, smoothEndAnnulus p hp b u (w, t) = endFaceMap p hp u z ∧
@@ -101,7 +104,7 @@ theorem smoothEndAnnulus_endFace (p : ℕ) (hp : Odd p) (b u : Bool)
   exact congrArg (fun q : Pants × I ↦ (q.1 : ℂ)) h.symm
 
 /-- At parameter zero the smoothed parametrization gives the native inner
-circle with its original meridian angle (X, lines 652–656 and 864–883). -/
+circle with its original meridian angle (Paper X, lines 652–656 and 864–883). -/
 theorem smoothEndAnnulus_innerCuff (p : ℕ) (hp : Odd p) (b u : Bool) (w : Circle) :
     (smoothEndAnnulus p hp b u (w, 0)).val =
       fromPants p hp (InnerCorner.cuff b w, endpointHeight u) := by
@@ -114,9 +117,11 @@ theorem smoothEndAnnulus_innerCuff (p : ℕ) (hp : Odd p) (b u : Bool) (w : Circ
 
 /-- Open interval of a signed annulus parameter through the inner circle.
 Positive parameter leads into the end pants, and negative parameter leads
-onto the puncture wall (X, lines 652–656 and 864–883). -/
+onto the puncture wall (Paper X, lines 652–656 and 864–883). -/
 def innerAnnulusParameters : Opens ℝ := ⟨Ioo (-1) 1, isOpen_Ioo⟩
 
+/-- Signed intrinsic depth for the annulus coordinate extended across the
+inner circle (Paper X, lines 652–656 and 864–883). -/
 private def innerAnnulusDepth :
     innerAnnulusParameters ≃ₘ⟮𝓘(ℝ), 𝓘(ℝ)⟯ innerEdgeDepths where
   toFun t := ⟨-t.val / 8, by constructor <;> linarith [t.property.1, t.property.2]⟩
@@ -130,14 +135,15 @@ private def innerAnnulusDepth :
 
 /-- The signed annulus parameter and original meridian angle give smooth
 coordinates across the entire intrinsic inner-edge strip
-(X, lines 652–656 and 864–883). -/
+(Paper X, lines 652–656 and 864–883). -/
 def smoothInnerAnnulusDiffeomorph (p : ℕ) (hp : Odd p) (b u : Bool) :
     (Circle × innerAnnulusParameters) ≃ₘ⟮StripModel, 𝓡 2⟯ innerEdgeRegion p hp b u :=
   ((Diffeomorph.refl (𝓡 1) Circle ∞).prodCongr innerAnnulusDepth).trans
     (innerEdgeDiffeomorph p hp b u)
 
-/-- In the end-pants band this smooth chart is exactly the parametrization by
-the new half annulus (X, lines 652–656 and 864–883). -/
+/-- For a half-annulus parameter at most `1 / 3`, the signed annulus chart
+agrees with the smoothed half-annulus parametrization on the end pants
+(Paper X, lines 652–656 and 864–883). -/
 theorem smoothInnerAnnulusDiffeomorph_endFace (p : ℕ) (hp : Odd p) (b u : Bool)
     (w : Circle) (t : I) (ht : (t : ℝ) ≤ 1 / 3) :
     (smoothInnerAnnulusDiffeomorph p hp b u
@@ -145,9 +151,9 @@ theorem smoothInnerAnnulusDiffeomorph_endFace (p : ℕ) (hp : Odd p) (b u : Bool
         smoothEndAnnulus p hp b u (w, t) :=
   (smoothEndAnnulus_eq_innerEdgeStrip p hp b u w t ht).symm
 
-/-- In the wall half this same smooth chart keeps the original angle and moves
-inward by the physical depth `-s/8` from the chosen end
-(X, lines 652–656 and 864–883). -/
+/-- For a nonpositive annulus parameter `s`, the signed annulus chart
+preserves the meridian on the puncture wall and moves inward from the chosen end
+by physical depth `-s / 8` (Paper X, lines 652–656 and 864–883). -/
 theorem smoothInnerAnnulusDiffeomorph_wall (p : ℕ) (hp : Odd p) (b u : Bool)
     (w : Circle) (s : innerAnnulusParameters) (hs : s.val ≤ 0) :
     (smoothInnerAnnulusDiffeomorph p hp b u (w, s)).val.val =

@@ -6,8 +6,10 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothRadialInnerEdge
 
 The opened square uses equal parameter speeds on its two edges at an inner
 corner. The radial reparametrization has physical speed one eighth on the
-end pants, and the original physical height has speed one on the wall
-(X, lines 652–656 and 864–883).
+end pants, and the original physical height has speed one on the puncture
+wall. Given a marked boundary homeomorphism satisfying the radial comparison
+formula on each pair of pants, the local comparison identifies the signed
+intrinsic depth at the inner edge (Paper X, lines 652–656 and 864–883).
 -/
 
 open TauCeti Set Topology
@@ -22,16 +24,18 @@ open AnnulusEndpoint BarAtlas SmoothRadialModel
 
 /-- The signed intrinsic depth in the unmodified standard square coordinate
 near an inner edge. Positive square coordinate enters the end pants
-(X, lines 652–656 and 864–883). -/
+(Paper X, lines 652–656 and 864–883). -/
 def radialStandardInnerDepth (x : ℝ) : ℝ := if 0 ≤ x then -x / 8 else -x
 
 /-- The sector of the opened square containing the inner edge at the chosen end
-(X, lines 652–656 and 864–883). -/
+(Paper X, lines 652–656 and 864–883). -/
 def radialStandardInnerLevel (u : Bool) (x : innerEdgeDepths) : Height :=
   ⟨if u then 3 / 2 - x.val else x.val - 3 / 2, by
     cases u <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;>
       constructor <;> linarith [x.property.1, x.property.2]⟩
 
+/-- The meridian and the signed opened-square coordinate on the chosen strip
+of the cut pair of pants (Paper X, lines 864–883). -/
 private def innerStripParam (b u : Bool) (w : Circle) (x : innerEdgeDepths) : stripSide b :=
   ⟨(w, radialStandardInnerLevel u x), by
     rintro ⟨_, h⟩
@@ -86,7 +90,7 @@ private theorem squareRadius_small (x : innerEdgeDepths) : (squareRadius x : ℝ
   max_le (by linarith [x.property.2]) (by norm_num)
 
 /-- The intrinsic strip parameter corresponding to the signed square coordinate
-(X, lines 652–656 and 864–883). -/
+(Paper X, lines 652–656 and 864–883). -/
 def radialStandardInnerDepthParam (x : innerEdgeDepths) : innerEdgeDepths :=
   ⟨radialStandardInnerDepth x.val, by
     unfold radialStandardInnerDepth
@@ -102,8 +106,9 @@ private theorem roundedInnerEdgePoint_mem (p : ℕ) (hp : Odd p) (n : ℤ)
   rw [normalizedChart_source]
   exact (roundCutSide p hp n s b (stripHomeomorph p hp n b (innerStripParam b u w x))).property
 
-/-- The exact normalized pants point assigned to the given opened-square
-coordinate at the native inner edge (X, lines 652–656 and 864–883). -/
+/-- Given a planar diffeomorphism fixing zero and one, the normalized pants
+point for the opened-square coordinate near the inner edge
+(Paper X, lines 652–656 and 864–883). -/
 def radialStandardInnerPantsPoint (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (b u : Bool) (e : ℂ ≃ₘ[ℝ] ℂ) (e₀ : e 0 = 0) (e₁ : e 1 = 1)
     (w : Circle) (x : innerEdgeDepths) : planarPants :=
@@ -114,8 +119,9 @@ def radialStandardInnerPantsPoint (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
       (roundedInnerEdgePoint_mem p hp n s b u e w x)⟩
 
 set_option maxRecDepth 4096 in
-/-- The normalized pants point at the inner edge uses the original smooth
-Möbius coordinate of the opened square (X, lines 652–656 and 864–883). -/
+/-- Given a planar diffeomorphism fixing zero and one, the normalized pants
+point near the inner edge is its image of the opened square's Möbius
+coordinate (Paper X, lines 652–656 and 864–883). -/
 theorem radialStandardInnerPantsPoint_coe (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (b u : Bool) (e : ℂ ≃ₘ[ℝ] ℂ) (e₀ : e 0 = 0) (e₁ : e 1 = 1)
     (w : Circle) (x : innerEdgeDepths) :
@@ -238,9 +244,11 @@ private theorem strip_rounded_physical (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
   rw [hy, physicalAmbient_fixed_inner p hp n s a' hsmall] at h
   exact (congrArg Subtype.val h).trans (hplaced.trans (congrArg (physicalBar p hp) hpants))
 
-/-- The exact radial standard comparison preserves the original angle and gives the
-piecewise physical signed depth in the intrinsic inner-edge strip
-(X, lines 652–656 and 864–883). -/
+/-- Given planar diffeomorphisms fixing zero and one and a marked boundary
+homeomorphism satisfying the radial comparison formula on each pair of pants,
+the homeomorphism preserves the meridian and gives signed intrinsic depth
+`-x / 8` on the end pants and `-x` on the puncture wall near the inner edge
+(Paper X, lines 652–656 and 864–883). -/
 theorem intrinsicRadialStandardBoundary_innerEdge (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (E : Bool → ℂ ≃ₘ[ℝ] ℂ) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
@@ -265,7 +273,7 @@ theorem intrinsicRadialStandardBoundary_innerEdge (p : ℕ) (hp : Odd p) (n : �
   exact strip_rounded_physical p hp n s b u w x
 
 /-- The two sides of the opened square give different derivatives of physical
-signed depth at the inner edge (X, lines 652–656 and 864–883). -/
+signed depth at the inner edge (Paper X, lines 652–656 and 864–883). -/
 theorem radialStandardInnerDepth_not_differentiable :
     ¬ DifferentiableAt ℝ radialStandardInnerDepth 0 := by
   have hl : HasDerivWithinAt radialStandardInnerDepth (-1) (Iic 0) 0 := by

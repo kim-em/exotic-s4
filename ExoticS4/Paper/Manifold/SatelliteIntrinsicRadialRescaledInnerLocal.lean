@@ -6,10 +6,12 @@ import ExoticS4.Paper.Manifold.GenusTwoSmooth
 /-!
 # Smooth rescaled standard comparison across the inner satellite edges
 
-After rescaling, the signed opened-square coordinate gives one affine
-intrinsic depth through the inner circle, on the puncture wall and the end
-pants. The normalized source is a regular chart on that whole neighborhood
-(X, lines 652–656 and 864–883).
+Given planar diffeomorphisms fixing zero and one and a marked boundary
+homeomorphism satisfying the rescaled radial comparison formula on each pair of
+pants, the signed opened-square coordinate gives one affine intrinsic depth
+across the inner circle, through the puncture wall and the end pants. The
+normalized source parametrization is a local diffeomorphism throughout this
+neighborhood (Paper X, lines 652–656 and 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -28,7 +30,7 @@ private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev PlaneDiff := ℂ ≃ₘ[ℝ] ℂ
 
 /-- An open band in the signed square coordinate centered at an inner edge
-(X, lines 652–656 and 864–883). -/
+(Paper X, lines 652–656 and 864–883). -/
 def rescaledInnerParameters : Opens (Circle × ℝ) :=
   ⟨Prod.snd ⁻¹' Ioo (-(1 / 192)) (1 / 192), isOpen_Ioo.preimage continuous_snd⟩
 
@@ -39,7 +41,7 @@ private def oldParameter (q : rescaledInnerParameters) : innerEdgeDepths :=
     · linarith [q.property.2]⟩
 
 /-- The rescaled signed square coordinate retains the meridian and has
-intrinsic signed depth equal to its negative (X, lines 652–656 and 864–883). -/
+intrinsic signed depth equal to its negative (Paper X, lines 652–656 and 864–883). -/
 def rescaledInnerNativeParam (q : rescaledInnerParameters) : Circle × innerEdgeDepths :=
   (q.val.1, ⟨-q.val.2, by constructor <;> linarith [q.property.1, q.property.2]⟩)
 
@@ -79,15 +81,17 @@ private theorem innerSectorPoint_local (b u : Bool) (x : rescaledInnerParameters
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
 
-/-- The normalized source pants point of an inner-edge band parameter
-(X, lines 652–656 and 864–883). -/
+/-- Given a planar diffeomorphism fixing zero and one, the normalized source
+pants point of an inner-edge band parameter (Paper X, lines 652–656 and
+864–883). -/
 def radialRescaledInnerPoint (b u : Bool) (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (x : rescaledInnerParameters) : planarPants :=
   radialStandardInnerPantsPoint p hp n s b u E h₀ h₁ x.val.1 (oldParameter x)
 
 set_option maxRecDepth 4096 in
-/-- In the normalized source pants, the full band of the signed square
-coordinate is a smooth local diffeomorphism (X, lines 652–656 and 864–883). -/
+/-- Given a planar diffeomorphism fixing zero and one, the signed square
+parametrization is a local diffeomorphism into the normalized source pants on
+the whole band (Paper X, lines 652–656 and 864–883). -/
 theorem radialRescaledInnerPoint_local (b u : Bool)
     (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : rescaledInnerParameters) :
     IsLocalDiffeomorphAt CylinderModel 𝓘(ℝ, ℂ) ∞
@@ -176,29 +180,32 @@ private theorem rescaledInnerPhysical (b u : Bool) (x : rescaledInnerParameters)
 private abbrev IntrinsicBoundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 
 /-- The original compact bar atlas used by its intrinsic boundary
-(X, lines 861–867). -/
+(Paper X, lines 861–867). -/
 local instance radialRescaledInnerBarCharts :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- Smoothness for the compact bar atlas (X, lines 861–867). -/
+/-- Smoothness for the compact bar atlas (Paper X, lines 861–867). -/
 local instance radialRescaledInnerBarManifold :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) :=
   barIsManifold p hp
 
-/-- The induced intrinsic boundary manifold (X, lines 861–867). -/
+/-- The induced intrinsic boundary manifold (Paper X, lines 861–867). -/
 local instance radialRescaledInnerBoundaryManifold : IsManifold (𝓡 2) ∞ (IntrinsicBoundary p hp) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
+/-- The pointwise rescaled radial comparison formula on each of the two source
+pairs of pants (Paper X, lines 652–656 and 864–883). -/
 private abbrev StandardPantsFormula (E : Bool → PlaneDiff)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) :=
   ∀ (i : Fin 2) (z : planarPants), physicalBar p hp (H (pantsInclusion i z)).val =
     (radialRescaledPhysicalBoundary p hp n s
       ((normalizedChart p hp n s (decide (i = 1)) (E (decide (i = 1)))).symm z.val)).val
 
-/-- At every point of the rescaled band the exact standard comparison uses
-the original meridian angle and signed intrinsic depth `-x`
-(X, lines 652–656 and 864–883). -/
+/-- Given planar diffeomorphisms fixing zero and one and a marked boundary
+homeomorphism satisfying the rescaled radial comparison formula on each pair of
+pants, the homeomorphism preserves the meridian and gives signed intrinsic
+depth `-x` throughout the band (Paper X, lines 652–656 and 864–883). -/
 theorem intrinsicRadialRescaledStandardBoundary_inner_eq
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
@@ -254,8 +261,11 @@ private theorem pantsInclusion_local (i : Fin 2) (z : planarPants) :
   exact h.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun w ↦ (markedPantsChart_symm_apply i w).symm)
 
-/-- The rescaled comparison is a smooth local diffeomorphism across either
-native inner circle in either source pants (X, lines 652–656 and 864–883). -/
+/-- Given planar diffeomorphisms fixing zero and one and a marked boundary
+homeomorphism satisfying the rescaled radial comparison formula on each pair of
+pants, the homeomorphism is a local diffeomorphism on the band across either
+inner circle in either source pair of pants (Paper X, lines 652–656 and
+864–883). -/
 theorem intrinsicRadialRescaledStandardBoundary_inner_local
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
@@ -276,9 +286,10 @@ theorem intrinsicRadialRescaledStandardBoundary_inner_local
   exact IsLocalDiffeomorphAt.of_comp_right (e := pantsInclusion i ∘ Z) (f := H) hcomp hsource
 
 set_option maxRecDepth 4096 in
-/-- The exact marked rescaled comparison retains the pants, cuff and external
-annulus formulas, and is smooth locally across the four native inner edges
-(X, lines 652–656 and 864–883). -/
+/-- For each rounding parameter there exists a marked boundary homeomorphism
+satisfying the rescaled comparison formulas on the pants, the three cuffs and
+the external annulus, and it is a local diffeomorphism on the bands across all
+four inner edges (Paper X, lines 652–656 and 864–883). -/
 theorem exists_intrinsicRadialRescaledStandardBoundary_inner_local :
     ∃ (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1),
       ∀ s : I, ∃ H : MarkedSurface ≃ₜ IntrinsicBoundary p hp,

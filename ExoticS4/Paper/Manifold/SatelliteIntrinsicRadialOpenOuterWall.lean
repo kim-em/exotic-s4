@@ -3,11 +3,14 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialExteriorCollar
 import ExoticS4.Paper.Manifold.SatelliteRadialOuterCut
 
 /-!
-# Open strip source charts on the radial standard pants
+# Open exterior wall of the radial standard pants
 
-The standard normalization reads the full opened strip in log-polar
-coordinates. The resulting source coordinates include the native exterior
-wall at strictly intermediate heights (X l.652–656, 864–883).
+Log-polar coordinates give local diffeomorphisms from the opened strips to
+the standard pants. Given plane diffeomorphisms fixing the two punctures and
+a boundary homeomorphism with the prescribed rescaled radial formula on the
+pants, this formula agrees with the physical exterior wall parametrization
+at interior heights on each retained rim arc.
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
 -/
 
 open TauCeti Topology TopologicalSpace Manifold
@@ -25,9 +28,11 @@ private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ, ℝ)
 private abbrev PlaneDiff := ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ
 
 open private stripPlane from ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
-open private logTime logTime_local from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialEndPantsLocal
+open private logTime logTime_local
+  from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialEndPantsLocal
 
-/-- The retained part of the opened cylinder in the product smooth structure. -/
+/-- The retained part of the opened cylinder, with the product smooth structure
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def openStripParameters (b : Bool) : Opens (Circle × ℝ) :=
   ⟨{q | q.2 ∈ Ioo (-(2 : ℝ)) 2 ∧ ¬(1 / 4 ≤ facing b q.1 ∧ |q.2| ≤ 1 / 2)}, by
     have hf : Continuous (fun q : Circle × ℝ ↦ facing b q.1) := by
@@ -36,19 +41,25 @@ def openStripParameters (b : Bool) : Opens (Circle × ℝ) :=
       ((isClosed_le continuous_const hf).inter
         (isClosed_le continuous_snd.abs continuous_const)).isOpen_compl⟩
 
-/-- Interpret open product parameters as the topological strip coordinates. -/
+/-- The inclusion from the open product parameter domain into the topological
+strip (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def toStripSide (b : Bool) (x : openStripParameters b) : stripSide b :=
   ⟨(x.val.1, ⟨x.val.2, x.property.1⟩), x.property.2⟩
 
 private def rawPants (b : Bool) (x : openStripParameters b) : planarPants :=
   ProductBar.pantsMobius (sectorPantsDiffeomorph (stripPlane b (toStripSide b x)))
 
-/-- The standard normalized pants point for the given open strip parameters. -/
+/-- The standard pants point determined by open strip parameters and a plane
+diffeomorphism fixing `0` and `1`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def normalizedStripPoint (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (b : Bool) (x : openStripParameters b) : planarPants :=
   ⟨E (rawPants b x).val, fun h ↦ (rawPants b x).property.1 (E.injective (h.trans h₀.symm)),
     fun h ↦ (rawPants b x).property.2 (E.injective (h.trans h₁.symm))⟩
 
+/-- Given a plane diffeomorphism fixing `0` and `1`, the inverse normalized
+pants coordinates recover the physical placement of each open strip point
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem normalizedChart_strip_symm (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (b : Bool) (x : openStripParameters b) :
     (normalizedChart p hp n s b E).symm (normalizedStripPoint E h₀ h₁ b x).val =
@@ -83,7 +94,9 @@ private theorem stripPlane_local (b : Bool) (x : openStripParameters b) :
   rw [he]
   exact hp.comp (hg := d.isLocalDiffeomorph _)
 
-/-- The full normalized open strip is a smooth local coordinate on the standard pants. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the normalized open strip
+parametrization is a local diffeomorphism to the standard pants
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem normalizedStripPoint_local (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (b : Bool) : IsLocalDiffeomorph CylinderModel 𝓘(ℝ, ℂ) ∞ (normalizedStripPoint E h₀ h₁ b) := by
   intro x
@@ -175,7 +188,9 @@ private theorem rimRadius_smooth (b : Bool) :
     exact (((Real.contDiffAt_sqrt (by positivity : (w : ℂ).re ^ 2 + 3 ≠ 0)).contMDiffAt).comp
       w hinner).sub hre.contMDiffAt
 
-/-- Convert between a ray from a hole and its angle on the physical radius-two rim. -/
+/-- The diffeomorphism from directions about a puncture center to angular
+coordinates on the physical radius-two rim
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def rimDirectionDiffeomorph (b : Bool) : Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle where
   toFun := rimDirection b
   invFun := centerDirection b
@@ -209,19 +224,23 @@ open private trace stripToPolar from ExoticS4.Paper.Manifold.SatelliteCutPantsSt
 open private wallQ from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 open private outsideHeight from ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 
-/-- Interior heights on the retained rim side of the opened square. -/
+/-- Interior heights over the strict rim side of the opened strip
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def openOuterWallParameters (b : Bool) : Opens (Circle × ℝ) :=
   ⟨{x | facing b x.1 < 1 / 4 ∧ x.2 ∈ Ioo (-(1 / 2 : ℝ)) (1 / 2)}, by
     have hf : Continuous (fun x : Circle × ℝ ↦ facing b x.1) := by
       cases b <;> simp only [facing, Bool.false_eq_true, ite_false, ite_true] <;> fun_prop
     exact (isOpen_lt hf continuous_const).inter (isOpen_Ioo.preimage continuous_snd)⟩
 
-/-- The native wall parameters lie in the open standard strip. -/
+/-- The inclusion of the open exterior wall parameters into the open strip
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerWallToStrip (b : Bool) (x : openOuterWallParameters b) : openStripParameters b :=
   ⟨x.val, ⟨by constructor <;> linarith [x.property.2.1, x.property.2.2],
     fun h ↦ x.property.1.not_ge h.1⟩⟩
 
-/-- The open wall uses physical rim angle and height translated by one half. -/
+/-- In physical torus coordinates, the open exterior wall is parametrized by
+the rim angle and height translated by one half
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerWallTorusPoint (b : Bool) (x : openOuterWallParameters b) : Circle × outsideHeights :=
   (rimDirectionDiffeomorph b x.val.1,
     ⟨x.val.2 + 1 / 2, by constructor <;> linarith [x.property.2.1, x.property.2.2]⟩)
@@ -307,22 +326,27 @@ private theorem outerWallTorusPoint_local (b : Bool) (x : openOuterWallParameter
       ((continuous_snd.comp continuous_subtypeVal).add continuous_const |>.subtype_mk _)
   exact IsLocalDiffeomorphAt.of_comp_left (f := g) h (hg _) hc.continuousAt
 
-/-- The native compact bar atlas used in the open exterior wall. -/
+/-- The compact bar atlas for the open exterior wall (Paper X, §2.4, lines 864–883). -/
 local instance openOuterWallBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- The smooth compact bar used in the open exterior wall. -/
+/-- The smooth structure of the compact bar (Paper X, §2.4, lines 864–883). -/
 local instance openOuterWallBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
 
-/-- The induced intrinsic smooth boundary. -/
+/-- The induced smooth structure on the boundary of the compact bar
+(Paper X, §2.4, lines 864–883). -/
 local instance openOuterWallBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
 set_option maxRecDepth 1024 in
-/-- The rescaled marking reads the whole open exterior wall on each retained rim arc. -/
+/-- Given plane diffeomorphisms fixing both punctures and a boundary
+homeomorphism satisfying the rescaled radial formula on the pants, the
+restriction to the standard pants agrees locally with the physical exterior
+wall parametrization and is a local diffeomorphism on each retained rim arc
+at interior heights (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem intrinsicRadialRescaledStandardBoundary_openWall_local
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : Bool → PlaneDiff)
     (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
@@ -407,8 +431,11 @@ private theorem outerWallTorusPoint_exists (x : Circle × outsideHeights)
     change x.2.val - 1 / 2 + 1 / 2 = x.2.val
     ring
 
-/-- Every native exterior wall point off the separating chord has a smooth
-standard pants neighborhood for the rescaled marking. -/
+/-- Given plane diffeomorphisms fixing both punctures and a boundary
+homeomorphism satisfying the rescaled radial formula on the pants, each
+interior-height exterior wall point off the separating chord is the image of
+a standard pants point where the restriction is a local diffeomorphism
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem intrinsicRadialRescaledStandardBoundary_openWall_cover
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I) (E : Bool → PlaneDiff)
     (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
