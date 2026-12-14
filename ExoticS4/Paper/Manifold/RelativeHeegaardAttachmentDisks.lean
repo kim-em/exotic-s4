@@ -83,12 +83,70 @@ private theorem diskTranslation_mem (i : Fin 2) {z : ℂ}
     (norm_add_le z (diskCenter i)).trans ((add_le_add (mem_closedBall_zero_iff.mp hz)
       (norm_diskCenter i).le).trans (by norm_num)))
 
+private theorem diskTranslation_mem_two (i : Fin 2) {z : ℂ}
+    (hz : z ∈ closedBall (0 : ℂ) 2) :
+    diskTranslation i z ∈ closedBall (0 : ℂ) 4 := by
+  exact mem_closedBall_zero_iff.mpr ((diskTranslation_apply i z).symm ▸
+    (norm_add_le z (diskCenter i)).trans ((add_le_add (mem_closedBall_zero_iff.mp hz)
+      (norm_diskCenter i).le).trans (by norm_num)))
+
 /-- Smooth coordinates extending each selected surface disk. The two disks
 lie in one smooth surface coordinate neighborhood, at centers `-2` and `2`
 before rescaling (X l.1445–1451). -/
 def RelativeHeegaardSplitting.surfaceDiskCoordinates (i : Fin 2) :
     PartialDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ℂ S.surface.carrier ∞ :=
   (diskTranslation i).toPartialDiffeomorph.trans S.uncutSurfaceCoordinates
+
+private theorem surfaceDiskCoordinates_source_two (i : Fin 2) :
+    closedBall (0 : ℂ) 2 ⊆ (S.surfaceDiskCoordinates i).source :=
+  fun _ hz ↦ ⟨mem_univ _, S.uncutSurfaceCoordinates_source (diskTranslation_mem_two i hz)⟩
+
+/-- Extend each selected disk to the open disk of radius two in its
+original smooth coordinates, still away from the old negative co-cores
+(X l.1445–1451). -/
+def RelativeHeegaardSplitting.surfaceDiskExtension (i : Fin 2) :
+    C(ball (0 : ℂ) 2, S.surfaceAwayNegativeDisks) where
+  toFun z := ⟨S.surfaceDiskCoordinates i z.val,
+    S.uncutSurfaceCoordinates_image ⟨diskTranslation i z.val,
+      diskTranslation_mem_two i (ball_subset_closedBall z.property), rfl⟩⟩
+  continuous_toFun :=
+    ((S.surfaceDiskCoordinates i).contMDiffOn.continuousOn.comp_continuous
+      continuous_subtypeVal (fun z ↦ surfaceDiskCoordinates_source_two S i
+        (ball_subset_closedBall z.property))).subtype_mk _
+
+/-- The lower-disk coordinates extend to embedded open neighborhoods of
+the entire selected disks; no smoothness of the negative product is used
+(X l.1445–1451). -/
+theorem RelativeHeegaardSplitting.surfaceDiskExtension_embedding (i : Fin 2) :
+    IsEmbedding (S.surfaceDiskExtension i) := by
+  exact IsEmbedding.subtypeVal.of_comp_iff.mp
+    ((S.surfaceDiskCoordinates i).toOpenPartialHomeomorph.isEmbedding_restrict.comp
+      (IsEmbedding.inclusion (fun _ hz ↦ surfaceDiskCoordinates_source_two S i
+        (ball_subset_closedBall hz))))
+
+private theorem diskCenters_distance {i j : Fin 2} (hij : i ≠ j) :
+    2 + 2 ≤ dist (diskCenter i) (diskCenter j) := by
+  fin_cases i <;> fin_cases j <;> norm_num [diskCenter, dist_eq_norm] at *
+
+/-- The enlarged open disk neighborhoods of the two selected disks are
+disjoint, allowing independent supported boundary motions (X l.1445–1451). -/
+theorem RelativeHeegaardSplitting.surfaceDiskExtension_disjoint : Pairwise fun i j ↦
+    Disjoint (range (S.surfaceDiskExtension i)) (range (S.surfaceDiskExtension j)) :=
+  fun i j hij ↦ disjoint_range_iff.mpr fun x y h ↦
+    have he : diskTranslation i x.val = diskTranslation j y.val :=
+      S.uncutSurfaceCoordinates.toPartialEquiv.injOn
+        (S.uncutSurfaceCoordinates_source
+          (diskTranslation_mem_two i (ball_subset_closedBall x.property)))
+        (S.uncutSurfaceCoordinates_source
+          (diskTranslation_mem_two j (ball_subset_closedBall y.property)))
+        (congrArg Subtype.val h)
+    have hx : diskTranslation i x.val ∈ ball (diskCenter i) 2 := by
+      simpa only [diskTranslation_apply, mem_ball, dist_eq_norm, add_sub_cancel_right]
+        using (mem_ball_zero_iff.mp x.property)
+    have hy : diskTranslation j y.val ∈ ball (diskCenter j) 2 := by
+      simpa only [diskTranslation_apply, mem_ball, dist_eq_norm, add_sub_cancel_right]
+        using (mem_ball_zero_iff.mp y.property)
+    disjoint_left.mp (ball_disjoint_ball (diskCenters_distance hij)) hx (he.symm ▸ hy)
 
 /-- Each selected disk has smooth coordinates on a neighborhood of the
 entire closed disk (X l.1445–1451). -/
