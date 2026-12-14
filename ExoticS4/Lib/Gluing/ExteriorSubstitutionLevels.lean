@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Annular.IntermediateStringCuts
 public import ExoticS4.Lib.Gluing.ExteriorSubstitution
+public import ExoticS4.Lib.Gluing.FramedExteriorCutLevels
 
 /-!
 # Shared cut levels on marked exterior substitutions
@@ -252,6 +253,37 @@ theorem quasiIso_relativeOpenedAugmentation (t : CutTangle cut T)
       (S.openedExteriorFlags t) (fun _ _ hx => hx) k) :=
   quasiIso_relativeSharedAugmentation_comap _ _
     (exists_exteriorSharedLevel S.charts height U ho hd hJ hne)
+
+open Annular Manifold
+open scoped ContDiff Manifold
+
+/-- For continuous families of geometric arrow exteriors, the original
+marked opening pulls back the intrinsic transverse-level resolution.
+The same height tests the cores and the physical aperture centers
+(F 354–374, 399–426, 831–854). -/
+theorem quasiIso_relativeOpenedGeometricAugmentation (t : CutTangle cut T)
+    {H M K N V : Type} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
+    {I : ModelWithCorners ℝ ℝ H} [IsManifold I ∞ M] [CompactSpace M]
+    [TopologicalSpace K] [TopologicalSpace N] [ChartedSpace K N]
+    [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {IN : ModelWithCorners ℝ V K} [IsManifold IN ∞ N] {ι : Type} [Finite ι]
+    {source : SourceCollars I M ι} {target : TargetCollars IN N ι} {region ends : Set N}
+    (exterior : S.diagram.exteriors _⦋1⦌ → C(P, GeometricFramedExterior source target region ends))
+    (coordinates : C(P × cut.Face, N)) (height : C^∞⟮IN, N; 𝓘(ℝ), ℝ⟯)
+    {J : Set ℝ} (hJ : IsOpen J) (hne : J.Nonempty) :
+    let centerHeight : C(P × cut.Face, ℝ) :=
+      ⟨height ∘ coordinates, (map_continuous height).comp coordinates.continuous⟩
+    let U := fun a l => Opens.comap (exterior a)
+      (GeometricFramedExterior.transverseOpen (source := source) (target := target)
+        (region := region) (ends := ends) height l)
+    let V := restrictLevels (exteriorLevelOpen S.charts centerHeight U) J
+    QuasiIso (relativeSharedAugmentation (U₀ := S.openedLevelOpen t V) (V₀ := V)
+      (S.openedExteriorFlags t) (fun _ _ hx => hx) k) :=
+  S.quasiIso_relativeOpenedAugmentation t _ _
+    (fun a p => (GeometricFramedExterior.open_dense_transverseLevels (source := source)
+      (target := target) (region := region) (ends := ends) height (exterior a p)).1)
+    (fun a p => (GeometricFramedExterior.open_dense_transverseLevels (source := source)
+      (target := target) (region := region) (ends := ends) height (exterior a p)).2) hJ hne
 
 end FaceExteriorSubstitution
 

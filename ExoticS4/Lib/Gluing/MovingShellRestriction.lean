@@ -333,6 +333,21 @@ def wallCurveHomeomorph (hcb : c < b) : P × W ≃ₜ P × W where
       ((hq.comp continuous_fst).prodMk continuous_snd)).congr fun z => ?_)
     exact congrArg (fun φ => pushFramedCurve φ.symm z.2) (wallDiffeomorph_eq hcb (d z.1).property.2)
 
+/-- The actual core of a weak Whitney family has the same transverse levels
+above the support before and after changing the wall. This also applies when
+the wall reaches the exceptional sphere (F 382–398, 399–401). -/
+theorem wallCurveHomeomorph_isTransverseLevel (hcb : c < b) (z : P × W)
+    {l : ℝ} (hl : b ≤ l) :
+    IsTransverseLevel I (Prod.fst ∘ ((wallCurveHomeomorph d hcb) z).2.1) l ↔
+      IsTransverseLevel I (Prod.fst ∘ z.2.1) l := by
+  let radius := productRadius (d z.1).property.2 hcb
+  have hLevel : radius l = l :=
+    (productRadius_apply (d z.1).property.2 hcb l).trans (productMoveRadius_outer hcb hl)
+  change IsTransverseLevel I (radius ∘ Prod.fst ∘ z.2.1) l ↔
+    IsTransverseLevel I (Prod.fst ∘ z.2.1) l
+  simpa only [hLevel] using
+    (isTransverseLevel_comp_heightDiffeomorph (I := I) radius (Prod.fst ∘ z.2.1) l)
+
 variable {ι : Type*} (u : ι → A) (v : ∀ i : ι, Fin 2 → TangentSpace JS (u i))
   (source : SourceCollars I M ι)
 
