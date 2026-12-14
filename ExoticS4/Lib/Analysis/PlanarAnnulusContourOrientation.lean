@@ -13,7 +13,7 @@ import TauCeti.Analysis.Contour.Winding.Number.Reparam
 
 The standard angular parametrization of the round boundary fixes the
 orientation of all simple, piecewise `C¹` slices of the annulus. This is
-the orientation of the horizontal latitude in the application to X, §2.2,
+the orientation of the horizontal latitude in the application to Paper X, §2.2,
 lines 652–656, and §2.4, lines 864–883.
 -/
 

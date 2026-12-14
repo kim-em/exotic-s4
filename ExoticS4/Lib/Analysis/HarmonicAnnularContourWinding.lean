@@ -15,7 +15,8 @@ A continuous annular parametrization that agrees with smooth collars near the bo
 allows the same short chord to be used in comparing the winding of the complex partial on
 the nearby interior contours. The collars run into the annulus at both ends, with the
 annular coordinate directed from the zero boundary to the one boundary. The intended
-application is Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
+application is to the side annuli in the formalization of Paper X, §2.2, lines 652–656, and §2.4,
+lines 864–883.
 -/
 
 public section
@@ -69,8 +70,7 @@ private theorem exists_pos_of_collar_chord {B D : ℝ × I → ℂ} {L : I → �
     (show L t (B (0, t)) < L t (B (s, t)) from
       hmono (left_mem_Icc.mpr hρ.le) ⟨hs.1.le, hs.2⟩ hs.1)
 
-/-- The extension of a loop on an annular level is the restriction of the parametrization to
-that level on the unit interval. -/
+/-- The loop obtained by restricting the parametrization to one annular level. -/
 private def annularLoop (F : C(I × I, ℂ)) (hF : ∀ s, F (s, 0) = F (s, 1)) (s : I) :
     Path (F (s, 0)) (F (s, 0)) where
   toFun t := F (s, t)

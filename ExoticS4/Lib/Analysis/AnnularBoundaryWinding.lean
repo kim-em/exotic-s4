@@ -7,8 +7,8 @@ public import TauCeti.Analysis.Contour.Winding.Number.Homotopy
 
 A continuous annular parametrization gives a homotopy between the corresponding short chords at
 its two ends. If a pair of boundary fields has positive inner product with these chords, the two
-fields have equal winding. This comparison can be used for the complex partial of a separator on
-the side annuli in Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
+fields have equal winding. The intended application is to the complex partial of a separator on
+the side annuli in the formalization of Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
 -/
 
 public section
@@ -44,9 +44,10 @@ private noncomputable def homotopyWith_of_inner_pos {f g : C(I, ℂ)}
     exact (lt_irrefl 0) hinner
 
 /-- An annular family of oriented chords gives equal endpoint winding numbers. The annular
-parameter is the first coordinate of `F`. Each second-coordinate slice is a closed loop, and
-for each fixed second coordinate the map in the first coordinate is injective. For a common
-positive increment `δ`, both endpoint fields have positive inner product with the corresponding
+parameter is the first coordinate of `F`. For each fixed first coordinate, varying the second
+coordinate gives a closed loop. For each fixed second coordinate, the map in the first coordinate
+is injective. For a common positive increment `δ`, both endpoint fields have positive inner
+product with the corresponding
 oriented chord. This suffices to compare winding numbers even when the intermediate loops of `F`
 are only continuous. -/
 theorem windingNumber_eq_of_annular_chords {x₀ x₁ : ℂ} {p : Path x₀ x₀} {q : Path x₁ x₁}

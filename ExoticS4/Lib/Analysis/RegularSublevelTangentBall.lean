@@ -8,8 +8,8 @@ import Mathlib.Analysis.InnerProductSpace.Convex
 
 A regular `C²` sublevel admits an interior tangent ball whose closed ball meets the
 level set only at the contact point. This is the ball condition for the Hopf
-boundary lemma on the planar annuli used in X, §2.2, lines 652–656, and §2.4,
-lines 864–883.
+boundary lemma used to compare cuff markings in the formalization of Paper X, §2.2,
+lines 652–656, and §2.4, lines 864–883.
 -/
 
 public section

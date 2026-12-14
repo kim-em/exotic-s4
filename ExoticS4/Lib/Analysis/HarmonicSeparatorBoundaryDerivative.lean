@@ -8,8 +8,8 @@ import TauCeti.Analysis.Calculus.Deriv.Slope
 # Transverse derivatives of a harmonic separator
 
 At a regular boundary level, the Hopf sign holds in every strictly inward
-direction. This applies to the smooth inward collars of the planar annuli
-used in X, §2.2, lines 652–656, and §2.4, lines 864–883.
+direction. The intended application is to the inward collars used to compare cuff markings in the
+formalization of Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
 -/
 
 public section

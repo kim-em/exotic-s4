@@ -9,9 +9,9 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.HopfLemma
 # Critical points of a harmonic separator
 
 The interior criterion uses the argument principle for the complex partial derivative. The boundary
-normal derivatives follow from the tangent-ball form of Hopf's lemma. The application to the
-preferred outer anchors and horizontal latitudes is in Paper X, §2.2, lines 652–656, and §2.4,
-lines 864–883.
+normal derivatives follow from the tangent-ball form of Hopf's lemma. The intended application
+is to the comparison of cuff markings in the formalization of Paper X, §2.2, lines 652–656,
+and §2.4, lines 864–883.
 -/
 
 public section

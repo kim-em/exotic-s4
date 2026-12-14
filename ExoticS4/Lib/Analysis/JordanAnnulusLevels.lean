@@ -12,8 +12,8 @@ import Mathlib.Topology.Order.Compact
 The levels of a product parametrization with its zero end on the outer curve are nested
 Jordan curves. Truncating the annulus to two interior levels gives an annular region whose
 closure lies in the original open annulus. Every compact subset of the open annulus lies
-between sufficiently close interior levels. This applies to the planar side annuli in
-Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
+between sufficiently close interior levels. The intended application is to the side annuli in
+the formalization of Paper X, §2.2, lines 652–656, and §2.4, lines 864–883.
 -/
 
 public section
