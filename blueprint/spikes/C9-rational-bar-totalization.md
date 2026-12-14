@@ -46,5 +46,5 @@ rational bar totalizations with the degree-`n` cohomology after taking the
 coefficient colimit. This holds for every integer `n` under the same common
 termwise lower bound. The proof uses exactness of filtered colimits of vector
 spaces and preservation of the coefficient colimit by signed bar totalization.
-The map on each stage is induced by the coefficient colimit inclusion, and the
-comparison is natural in morphisms of coefficient diagrams.
+The map on each stage is induced by the coefficient colimit structure map, and
+the comparison is natural in morphisms of coefficient diagrams.

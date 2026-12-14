@@ -40,10 +40,11 @@ private theorem preservesColimit_barCohomology
       (HomologicalComplex.homologyFunctorIso (ModuleCat.{u} k) (.up ℤ) n).symm
   infer_instance
 
-/-- In every integer degree, the canonical comparison from the filtered colimit of the
-cohomologies of the signed rational bar totalizations to the cohomology of the signed bar
-totalization of the coefficient colimit is an isomorphism when the coefficient complexes
-have a common termwise lower bound (X lines 4345–4353). -/
+/-- Given a small filtered diagram of coefficient complexes with a common termwise lower
+bound `b`, the canonical comparison from the filtered colimit of the degree-`n` cohomologies
+of the signed rational bar totalizations to the degree-`n` cohomology of the signed bar
+totalization of the coefficient colimit is an isomorphism for every integer `n`
+(X lines 4345–4353). -/
 def barCohomologyColimitIso
     {F : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (b : ℤ)
     (hF : ∀ j, (F.obj j).IsStrictlyGE b) (n : ℤ) :
@@ -53,8 +54,10 @@ def barCohomologyColimitIso
   have := preservesColimit_barCohomology k H b hF n
   exact (preservesColimitIso _ F).symm
 
-/-- On each stage the cohomology comparison is induced by the bar totalization
-of the coefficient colimit inclusion (X lines 4345–4353). -/
+/-- Given a stage `j` of a small filtered coefficient diagram with a common termwise lower
+bound `b`, the forward cohomology comparison on that stage is induced by applying signed
+rational bar totalization to the coefficient colimit structure map at `j`
+(X lines 4345–4353). -/
 @[reassoc (attr := simp)]
 theorem ι_barCohomologyColimitIso_hom
     {F : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (b : ℤ)
@@ -65,8 +68,9 @@ theorem ι_barCohomologyColimitIso_hom
   have := preservesColimit_barCohomology k H b hF n
   exact ι_preservesColimitIso_inv _ _ j
 
-/-- The signed rational bar cohomology comparison is natural in morphisms of coefficient
-diagrams with a common termwise lower bound (X lines 4345–4353). -/
+/-- Given a morphism between small filtered coefficient diagrams with a common termwise
+lower bound `b`, the signed rational bar cohomology comparison is natural in the diagram
+in every integer degree (X lines 4345–4353). -/
 @[reassoc]
 theorem barCohomologyColimitIso_naturality
     {F G : J ⥤ CochainComplex (ComoduleCat.{u, u, u} k H) ℤ} (α : F ⟶ G) (b : ℤ)
