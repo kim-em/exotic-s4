@@ -105,7 +105,7 @@ private theorem native_smooth (p : ℕ) (hp : Odd p) (e : Bool) :
   exact ((outer_local p hp (some e) (native_source p hp e q)).comp_contMDiffAt_iff
     hcont.continuousAt).mp ((hc.congr (native_value p hp e)).contMDiffAt)
 
-private theorem read_smooth (p : ℕ) (hp : Odd p) (e : Bool) (q : fullOuterSeamDomain) :
+private theorem coordProj_smooth (p : ℕ) (hp : Odd p) (e : Bool) (q : fullOuterSeamDomain) :
     ContMDiffAt (𝓡 2) cyl ∞
       (fun z : (𝓡∂ 3).boundary (Bar p hp) ↦ (typedChart p hp (some e) z.val).1)
       (fullOuterSeamMap p hp e q) := by
@@ -127,7 +127,7 @@ theorem fullOuterSeamMap_local (p : ℕ) (hp : Odd p) (e : Bool) :
   intro q
   apply isLocalDiffeomorphAt_of_injective_mfderiv hf.contMDiffOn isOpen_univ
     (mem_univ q) BoundarylessManifold.isInteriorPoint (by simp) _ (by simp)
-  have hd := mfderiv_comp q ((read_smooth p hp e q).mdifferentiableAt (by simp))
+  have hd := mfderiv_comp q ((coordProj_smooth p hp e q).mdifferentiableAt (by simp))
     ((hf q).mdifferentiableAt (by simp))
   change mfderiv cyl cyl (g ∘ f) q = _ at hd
   rw [hc] at hd
@@ -194,8 +194,8 @@ theorem mem_fullOuterSeamImage_iff (p : ℕ) (hp : Odd p) (e : Bool)
 def fullOuterSeamPantsPoint (e : Bool) (q : fullOuterSeamDomain) : Pants :=
   pantsPoint (boundaryBlock e q.val.1 (depth q))
 
-/-- The native end-plane radius on the nonpositive side is exactly two plus
-the signed depth, at every meridian angle (X l.652–656, 864–883). -/
+/-- Given a full outer seam point of nonpositive signed depth, its native end-plane radius is
+two plus the signed depth at every meridian angle (X l.652–656, 864–883). -/
 theorem fullOuterSeamPantsPoint_coe (e : Bool) (q : fullOuterSeamDomain)
     (hd : q.val.2 ≤ 0) :
     (fullOuterSeamPantsPoint e q : ℂ) = ((2 + q.val.2 : ℝ) : ℂ) * (q.val.1 : ℂ) := by
@@ -205,28 +205,28 @@ theorem fullOuterSeamPantsPoint_coe (e : Bool) (q : fullOuterSeamDomain)
   rw [pantsPoint_eq_of_nonpos b (he.symm ▸ hd),he]
   rfl
 
-/-- The nonpositive half of the full seam is the original horizontal end,
-in its exact native planar and height coordinates (X l.652–656, 864–883). -/
+/-- Given a full outer seam point of nonpositive signed depth, `fullOuterSeamMap` agrees with the
+original horizontal end in its native planar and height coordinates (X l.652–656, 864–883). -/
 theorem fullOuterSeamMap_end (p : ℕ) (hp : Odd p) (e : Bool)
     (q : fullOuterSeamDomain) (hd : q.val.2 ≤ 0) :
     (fullOuterSeamMap p hp e q).val =
       fromPants p hp (fullOuterSeamPantsPoint e q,endpointHeight e) :=
   pants_end p hp e q.val.1 (depth q) hd
 
-/-- Native complementary longitude height at nonnegative signed depth
-(X l.652–656, 864–883). -/
+/-- Given a full outer seam point of nonnegative signed depth, define its native complementary
+longitude height (X l.652–656, 864–883). -/
 def fullOuterSeamWallHeight (e : Bool) (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) : I :=
   CornerRounding.wallParam e (depth q) hd
 
-/-- The signed native depth determines the exact wall height measured
-from the chosen endpoint (X l.652–656, 864–883). -/
+/-- Given a full outer seam point of nonnegative signed depth, the signed native depth determines
+the wall height measured from the chosen endpoint (X l.652–656, 864–883). -/
 theorem fullOuterSeamWallHeight_val (e : Bool) (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) :
     (fullOuterSeamWallHeight e q hd).val =
       if e then 1 - q.val.2 / (2 * Real.pi - 1) else q.val.2 / (2 * Real.pi - 1) := by
   cases e <;> rfl
 
-/-- The nonnegative half of the full seam is the original exterior annulus
-at its exact native meridian phase and longitude height
+/-- Given a full outer seam point of nonnegative signed depth, `fullOuterSeamMap` agrees with the
+original exterior annulus at its native meridian phase and longitude height
 (X l.652–656, 864–883). -/
 theorem fullOuterSeamMap_wall (p : ℕ) (hp : Odd p) (e : Bool)
     (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) :
@@ -294,8 +294,8 @@ private theorem angular_scale (k : ℝ) (w : ℂ) {r : ℝ} (hr : 0 < r) :
 private theorem endpoint_zero_or_one (e : Bool) :
     endpointHeight e = 0 ∨ endpointHeight e = 1 := by cases e <;> simp [endpointHeight]
 
-/-- The fully specified unrounded end-plane placement, after physical
-rounding, uses the adjusted native meridian phase in the full chart
+/-- Given a full outer seam point of nonpositive signed depth, the unrounded end-plane placement
+after physical rounding uses the adjusted native meridian phase in the full chart
 (X l.652–656, 864–883). -/
 theorem fullOuterSeamMap_end_rounded (p : ℕ) (hp : Odd p) (e : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : q.val.2 ≤ 0) :
@@ -332,9 +332,9 @@ original winding along the complementary annulus (X l.652–656, 864–883). -/
 def fullOuterSeamWallPhase (n : ℤ) (s : I) (w : Circle) (t : I) : Circle :=
   Circle.exp (n * (2 * Real.pi) * (1 - t.val)) * (Circle.exp (turn n s t) * w)
 
-/-- The rounded, wound exterior placement at arbitrary original meridian
-phase equals the full chart at its adjusted native phase and signed depth
-(X l.652–656, 864–883). -/
+/-- Given a full outer seam point of nonnegative signed depth, the rounded, wound exterior
+placement at arbitrary original meridian phase equals the full chart at its adjusted native phase
+and signed depth (X l.652–656, 864–883). -/
 theorem fullOuterSeamMap_wall_rounded (p : ℕ) (hp : Odd p) (e : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) :
     let t := fullOuterSeamWallHeight e q hd

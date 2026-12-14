@@ -22,15 +22,15 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open BarAtlas CornerRounding DrilledTube SeparatingSlit StandardMarking
 open AnnulusEndpoint EndPantsAnnuli
 
-/-- The compact bar atlas used in the full seam source calibration. -/
+/-- The compact bar atlas used for the full seam source coordinates. -/
 local instance fullSeamSourceBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2+1)) (Bar p hp) := barChartedSpace p hp
 
-/-- Smoothness for the compact bar in the full seam source calibration. -/
+/-- Smoothness for the compact bar in the full seam source coordinates. -/
 local instance fullSeamSourceBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2+1)) ∞ (Bar p hp) := barIsManifold p hp
 
-/-- The induced boundary manifold for the full seam source calibration. -/
+/-- The induced boundary manifold for the full seam source coordinates. -/
 local instance fullSeamSourceBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -99,9 +99,9 @@ private theorem endPhase_unrounded (s : I) (q : fullOuterSeamDomain) :
   change angular k (angular k⁻¹ (q.val.1 : ℂ)) = _
   simpa only [inv_inv] using angular_back (inv_pos.mpr (aspect_pos s (2 + q.val.2))) (q.val.1 : ℂ)
 
-/-- On the end side, invert the angular adjustment and then apply the inverse
-radial map on the end pants at the same endpoint height (for Paper X,
-lines 864–883). -/
+/-- Given a full outer seam point of nonpositive signed depth, `fullOuterSeamSourcePoint`
+inverts the angular adjustment and then applies the inverse radial map on the end pants at the
+same endpoint height (for Paper X, lines 864–883). -/
 theorem fullOuterSeamSourcePoint_end (p : ℕ) (hp : Odd p) (e : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : q.val.2 ≤ 0) :
     fullOuterSeamSourcePoint p hp e n s q =
@@ -133,9 +133,9 @@ private theorem wallPhase_unwound (n : ℤ) (s : I) (w : Circle) (t : I) :
     fullOuterSeamWallPhase n s (fullOuterSeamUnwoundPhase n s w t) t = w := by
   simp [fullOuterSeamWallPhase,fullOuterSeamUnwoundPhase]
 
-/-- On the exterior side, the physical source has the prescribed longitude and
-the meridian obtained by inverting winding and rounding. The rescaled radial
-map fixes the resulting wall point (for Paper X, lines 864–883). -/
+/-- Given a full outer seam point of nonnegative signed depth, the physical source has the
+prescribed longitude and the meridian obtained by inverting winding and rounding, and the rescaled
+radial map fixes the resulting wall point (for Paper X, lines 864–883). -/
 theorem fullOuterSeamSourcePoint_wall (p : ℕ) (hp : Odd p) (e : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) :
     let t := fullOuterSeamWallHeight e q hd
@@ -163,8 +163,8 @@ private theorem rim_norm (e : Bool) (q : fullOuterSeamDomain) (h : q.val.2 = 0) 
   rw [fullOuterSeamPantsPoint_coe e q h.le,norm_mul,Complex.norm_real,Circle.norm_coe,h]
   norm_num
 
-/-- At zero depth, the inverse rescaled radial map fixes the end height and
-meridian phase of the outer rim (for Paper X, lines 864–883). -/
+/-- Given a full outer seam point at zero depth (`q.val.2 = 0`), the inverse rescaled radial map
+fixes the end height and meridian phase of the outer rim (for Paper X, lines 864–883). -/
 theorem fullOuterSeamSourcePoint_zero (p : ℕ) (hp : Odd p) (e : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (h : q.val.2 = 0) :
     fullOuterSeamSourcePoint p hp e n s q =
@@ -227,8 +227,8 @@ private theorem end_not_strandMeridian (p : ℕ) (hp : Odd p) (e b : Bool) (n : 
     ((fromPants_closed p hp).injective ((physicalBar p hp).injective he))
   cases e <;> norm_num [mid,endpointHeight] at ht
 
-/-- At zero depth, membership in either normalized pants chart is equivalent
-to the corresponding strict real inequality on the meridian phase
+/-- Given a full outer seam point at zero depth (`q.val.2 = 0`), membership in either normalized
+pants chart is equivalent to the corresponding strict real inequality on the meridian phase
 (for the separating curve of Paper X, lines 864–883). -/
 theorem fullOuterSeamSourcePoint_zero_mem_pants_iff (p : ℕ) (hp : Odd p) (e b : Bool)
     (n : ℤ) (s : I) (E : PlaneDiff) (q : fullOuterSeamDomain) (h : q.val.2 = 0) :
@@ -323,7 +323,7 @@ theorem fullOuterSeamPantsReplacement_source (p : ℕ) (hp : Odd p) (e b : Bool)
   rw [htarget,← normalizedChart_target p hp n s b E h₀ h₁]
   exact C.map_source h
 
-/-- On the replacement domain, the planar coordinate is the normalized
+/-- Given a point in the replacement domain, its planar coordinate is the normalized
 coordinate of the physical source point (for Paper X, lines 652–656 and 864–883). -/
 theorem fullOuterSeamPantsReplacement_val (p : ℕ) (hp : Odd p) (e b : Bool)
     (n : ℤ) (s : I) (E : PlaneDiff) {q : fullOuterSeamDomain}

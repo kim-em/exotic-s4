@@ -22,21 +22,22 @@ namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 open BarAtlas CornerRounding DrilledTube StandardMarking
 
 /-- The compact bar atlas used by its induced boundary charts. -/
-local instance recalibrationBarCharts (p : ℕ) (hp : Odd p) :
+local instance outerStripSourceBarCharts (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2+1)) (Bar p hp) := barChartedSpace p hp
 /-- Smoothness of the compact bar with this atlas. -/
-local instance recalibrationBarManifold (p : ℕ) (hp : Odd p) :
+local instance outerStripSourceBarManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡∂ (2+1)) ∞ (Bar p hp) := barIsManifold p hp
 /-- The induced intrinsic smooth boundary of the compact bar. -/
-local instance recalibrationBoundaryManifold (p : ℕ) (hp : Odd p) :
+local instance outerStripSourceBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
 variable (p : ℕ) (hp : Odd p) (e plus : Bool) (n : ℤ)
 variable (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
 
-/-- Pull back the open outer-rim chart along the marking homeomorphism `H`.
-The inverse gives the chord parameter and signed transverse coordinate. -/
+/-- Given a marking homeomorphism `H`, pull back the open outer-rim chart along `H`.
+The inverse gives the chord parameter and signed transverse coordinate
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def markedOuterStrip :
     outerStrip ≃ₜ (H ⁻¹' (outerStripImage p hp e plus n : Set _)) :=
   (outerStripDiffeomorph p hp e plus n).toHomeomorph.trans
@@ -49,21 +50,25 @@ def markedOuterStrip :
       · intro hz
         exact ⟨H z,hz,H.symm_apply_apply z⟩)))
 
-/-- Placement in this chart gives back the intrinsic smooth strip pointwise. -/
+/-- Given a marking homeomorphism `H`, applying `H` to `markedOuterStrip` recovers the
+intrinsic smooth strip pointwise (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_apply (q : outerStrip) :
     H (markedOuterStrip p hp e plus n H q).val = (outerStripDiffeomorph p hp e plus n q).val :=
   H.apply_symm_apply _
 
-/-- Smoothness across zero depth in the replacement coordinates. -/
+/-- Given a marking homeomorphism `H`, the composition of `H` with `markedOuterStrip` is a
+smooth local diffeomorphism across zero depth
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_local :
     IsLocalDiffeomorph 𝓘(ℝ, ℝ × ℝ) (𝓡 2) ∞
       (fun q ↦ H (markedOuterStrip p hp e plus n H q).val) := by
   simp only [markedOuterStrip_apply]
   exact outerStripMap_local p hp e plus n
 
-/-- For nonpositive depth of absolute value at most `1 / 32`, if the planar
-coordinate of `z` equals `outerEndPlanar plus q.val`, the strip places `z`
-on the end pants at the chosen endpoint height. -/
+/-- Given a marking homeomorphism `H`, a strip point of signed depth in `[-1 / 32, 0]`, and a
+pants point whose planar coordinate equals `outerEndPlanar plus q.val`, the strip places that
+point on the end pants at the chosen endpoint height
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_end (q : outerStrip) (hv : q.val.2 ≤ 0)
     (hnear : |q.val.2| ≤ 1 / 32) (z : Pants) (hz : z.val = outerEndPlanar plus q.val) :
     (H (markedOuterStrip p hp e plus n H q).val).val =
@@ -71,9 +76,10 @@ theorem markedOuterStrip_end (q : outerStrip) (hv : q.val.2 ≤ 0)
   rw [markedOuterStrip_apply]
   exact outerStripDiffeomorph_endPlanar p hp e plus n q hv hnear z hz
 
-/-- For depth between `0` and `1 / 32`, the strip maps into the exterior
-annulus with phase independent of depth. The height is obtained by dividing
-the depth by `2 * Real.pi - 1` and measuring from the chosen endpoint. -/
+/-- Given a marking homeomorphism `H` and a strip point of signed depth in `[0, 1 / 32]`, the
+strip maps into the exterior annulus with phase independent of depth and height obtained by
+dividing the depth by `2 * Real.pi - 1` and measuring from the chosen endpoint
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_wall (q : outerStrip) (hv : 0 ≤ q.val.2)
     (hnear : |q.val.2| ≤ 1 / 32) :
     let v : Band := ⟨q.val.2,q.property.2.1.le,q.property.2.2.le⟩
@@ -99,7 +105,9 @@ def outerStripSourcePoint (s : I) (q : outerStrip) : boundaryFaces p hp :=
 section
 attribute [local irreducible] physicalBoundary radialRescaledPhysicalBoundary
 
-/-- Original physical source coordinates of the recalibrated marked point. -/
+/-- Given a marking homeomorphism `H`, pulling `H (markedOuterStrip ... q)` back along the
+rescaled radial boundary comparison gives `outerStripSourcePoint`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_sourcePoint (s : I) (q : outerStrip) :
     (radialRescaledPhysicalBoundary p hp n s).symm
       (physicalBoundary p hp (H (markedOuterStrip p hp e plus n H q).val)) =
@@ -127,8 +135,9 @@ private theorem fixedWall (s : I) (w : Circle) (t : I) :
   refine Prod.ext ?_ rfl
   exact radialPants_fixedWith _ _ (Or.inr (Or.inr (Or.inl ((mem_outerWall _).mp ⟨(w,t),rfl⟩))))
 
-/-- The inverse wall placement unwinds both the integer meridian twist and
-the rounded angular correction. It includes zero depth. -/
+/-- Given a strip point of signed depth in `[0, 1 / 32]`, the inverse wall placement unwinds
+both the integer meridian twist and the rounded angular correction, including at zero depth
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerStripSourcePoint_wall (s : I) (q : outerStrip) (hv : 0 ≤ q.val.2)
     (hnear : |q.val.2| ≤ 1 / 32) :
     let v : Band := ⟨q.val.2,q.property.2.1.le,q.property.2.2.le⟩
@@ -156,8 +165,10 @@ private theorem endpoint (e : Bool) :
     AnnulusEndpoint.endpointHeight e = 0 ∨ AnnulusEndpoint.endpointHeight e = 1 := by
   cases e <;> simp [AnnulusEndpoint.endpointHeight]
 
-/-- At initial rounding, the end half of the source chart keeps the endpoint
-height and pulls the native planar point back by the inverse radial map. -/
+/-- Given a strip point of signed depth in `[-1 / 32, 0]` and a pants point whose planar
+coordinate equals `outerEndPlanar plus q.val`, at initial rounding (`s = 0`) the source point
+keeps the endpoint height and pulls the planar point back by the inverse radial map
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerStripSourcePoint_end (q : outerStrip) (hv : q.val.2 ≤ 0)
     (hnear : |q.val.2| ≤ 1 / 32) (z : Pants) (hz : z.val = outerEndPlanar plus q.val) :
     outerStripSourcePoint p hp e plus n 0 q =
@@ -181,7 +192,8 @@ theorem outerStripSourcePoint_end (q : outerStrip) (hv : q.val.2 ≤ 0)
   rw [outerStripDiffeomorph_endPlanar p hp e plus n q hv hnear z hz]
   rfl
 
-/-- The actual native planar point on every nonpositive depth of the strip. -/
+/-- Given a strip point of nonpositive signed depth, construct the corresponding native planar
+point in `Pants` (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerStripEndPoint (q : outerStrip) (hv : q.val.2 ≤ 0) : Pants := by
   let z := outerEndPlanar plus q.val
   have hn : ‖z‖ = 2+q.val.2 := by
@@ -195,8 +207,9 @@ def outerStripEndPoint (q : outerStrip) (hv : q.val.2 ≤ 0) : Pants := by
   rw [hn]
   exact ⟨by linarith [q.property.2.1],by linarith [q.property.2.1],by linarith⟩
 
-/-- At every seam chord the source point is exactly the original physical
-end point, for either end, either branch, all windings and all rounding times. -/
+/-- Given a strip point at zero depth (`q.val.2 = 0`), the source point is the original
+physical end point, for either end, either branch, all windings, and all rounding times
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerStripSourcePoint_seam (s : I) (q : outerStrip) (h : q.val.2 = 0) :
     outerStripSourcePoint p hp e plus n s q =
       endPantsOnBoundary p hp _ (endpoint e) (outerStripEndPoint plus q h.le) := by
@@ -216,7 +229,8 @@ theorem outerStripSourcePoint_seam (s : I) (q : outerStrip) (h : q.val.2 = 0) :
 
 /-- Given the rescaled radial placement formula for `H` on pants inclusion
 `i`, the marked point and the strip point coincide precisely when their
-inverse images under the radial boundary homeomorphism coincide. -/
+inverse images under the radial boundary homeomorphism coincide
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem markedOuterStrip_pants_iff (s : I) (i : Fin 2)
     (E : ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ)
     (hH : ∀ z : planarPants, physicalBar p hp (H (pantsInclusion i z)).val =
@@ -233,9 +247,10 @@ theorem markedOuterStrip_pants_iff (s : I) (i : Fin 2)
   rw [hplaced]
   exact (radialRescaledPhysicalBoundary p hp n s).toEquiv.eq_symm_apply.symm
 
-/-- On an end-face ray at initial rounding, the inverse radial map preserves
-the phase and applies the inverse interval homeomorphism to the radial
-parameter of the smoothed half-annulus. -/
+/-- Given a smoothed half-annulus point matching `outerEndPlanar plus q.val` for a strip point
+of signed depth in `[-1 / 32, 0]`, at initial rounding (`s = 0`) the inverse radial map
+preserves the phase and applies the inverse interval homeomorphism to the radial parameter
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerStripSourcePoint_end_ray (b : Bool) (a : Circle × I) (q : outerStrip)
     (hv : q.val.2 ≤ 0) (hnear : |q.val.2| ≤ 1 / 32)
     (ha : (smoothHalfAnnulus b a).val.val = outerEndPlanar plus q.val) :
