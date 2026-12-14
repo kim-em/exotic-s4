@@ -325,7 +325,13 @@ theorem sewn_undotted_coefficient (R : Type) [CommRing R] (b : Fin 2) :
     simp only [sum_sewn, add_zero]
   calc
     _ = _ := (congrArg (fun d => sewn.blueState R d (fun _ => b)) hz.symm).trans h
-    _ = _ := by simpa only [Fin.val_zero, Nat.zero_add, eq_comm] using blueDisk_basis_coefficient R 0 b
+    _ = _ := by
+      simpa only [Fin.val_zero, Nat.zero_add, eq_comm] using blueDisk_basis_coefficient R 0 b
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem blueTrace_e_mul (R : Type) [CommRing R] (j : Fin 2) (y : Blue R) :
+    blueTrace R (e j * y) = MvPolynomial.X j * blueTrace R y := by
+  simp [blueTrace, RankTwo.sphereTrace_apply, e_def]
 
 /-- In the ordinary specialization, the local vertex merge is the
 multiplication table of `R[X]/(X²)` on the two incoming cup bases and the
@@ -349,12 +355,8 @@ theorem sewn_ordinary_coefficient (R : Type) [CommRing R] (a b c : Fin 2) :
     · simp [hdc, mt Fin.ext hdc]
   · have hpow : a.val + b.val = 2 := by omega
     have hne : a.val + b.val ≠ c.val := by omega
-    have hscalar (j : Fin 2) (y : Blue R) :
-        blueTrace R (e j * y) = MvPolynomial.X j * blueTrace R y := by
-      rw [e_def, ← Algebra.smul_def (MvPolynomial.X j : Coeff R) y,
-        (blueTrace R).map_smul, smul_eq_mul]
     rw [ite_eq_right hne, hpow, RankTwo.x_sq, sub_mul, mul_assoc, (blueTrace R).map_sub,
-      hscalar, hscalar]
+      blueTrace_e_mul, blueTrace_e_mul]
     rw [(MvPolynomial.constantCoeff : Coeff R →+* R).map_sub,
       (MvPolynomial.constantCoeff : Coeff R →+* R).map_mul,
       (MvPolynomial.constantCoeff : Coeff R →+* R).map_mul]
