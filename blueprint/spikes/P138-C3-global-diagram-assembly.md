@@ -1,7 +1,7 @@
 # C3 attachment colours and global diagram assembly
 
 Worker `p138-c3-global-diagram-assembly`, PR
-[#2228](https://github.com/kim-em/exotic-s4/pull/2228), continuing open
+[#2228](https://github.com/kim-em/exotic-s4/pull/2228), continuing now-merged
 [#2218](https://github.com/kim-em/exotic-s4/pull/2218) from `2153419e7`.
 The ordered route is the literal C3 route of
 [#2122](https://github.com/kim-em/exotic-s4/pull/2122).
@@ -104,3 +104,24 @@ and changes the bend sign; therefore the snake equations alone do not prove
 this comparison. The present work does not reach it or assume it. The signed
 Lee specialization comparison at F 1302–1306 remains as well. No new paper
 issue is established and no cited input is used to bypass these existing gaps.
+
+## Validation
+
+After the final Lean edits and integration of main through `783054c575`,
+`python3 scripts/generate-lint-imports.py` ran immediately before full local
+`nice -n 10 lake build` (36,067 jobs), which passed without warnings, and again
+immediately before full local `nice -n 10 lake lint`, which passed. All seven
+modules occur in the generated lint imports. The inherited branch also passed
+full build and lint before the claim was opened.
+
+All 66 named new declarations were audited individually with `#print axioms`:
+only `propext`, `Classical.choice` and `Quot.sound` occur; none uses `sorryAx`.
+The new Lean files have 183, 109, 85, 94, 438, 160 and 176 lines. Protected-file
+comparisons against main, paper-issue ID uniqueness, generated import inclusion
+and `git diff --check` passed. Filenames were checked against main, available
+origin branch histories, current open PR files and the complete fork #2065
+head. No source filename collision was found.
+
+Shared packages only; sequential Lake processes within the disk, available-memory
+and load limits. No dependency was compiled from source. No GitHub comments.
+Only this worktree's build output is removed after the final push.
