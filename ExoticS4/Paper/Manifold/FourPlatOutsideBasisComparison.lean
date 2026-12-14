@@ -17,16 +17,19 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
 
-/-- The positive strand meridian in the original outside overlap, with the supplied whisker
-from the original outside mark (X, lines 947–955 and 1034–1039). -/
+/-- Given a local meridian ball `B` around a positive strand (`2 ≤ j.val`) and a basing path `p`
+from `outsideMark` to `outsideStrandMeridian B hj 1`, the based positive strand meridian loop in
+the original outside overlap (X, lines 947–955 and 1034–1039). -/
 def outsideBasedStrandMeridianLoop {h : Height} {j : Fin 4} (B : StrandMeridianBall h j)
     (hj : 2 ≤ j.val) (p : Path outsideMark (outsideStrandMeridian B hj 1)) :
     Path outsideMark outsideMark :=
   p.trans ((Circle.expLoop.map (outsideStrandMeridian B hj).continuous).trans p.symm)
 
-/-- Both physical positive-strand meridians at height zero represent their marked right-factor
-generators for every sufficiently small radius, with any upper whisker. Such whiskers exist
-in the original outside overlap (X, lines 947–955 and 1034–1039). -/
+/-- Given height zero (`h.val = 0`) and a positive-strand index `i : Fin 2`, there exists `δ > 0`
+such that for every local meridian ball `B` with `B.radius < δ` around strand `i.succ.succ`,
+there exists a basing path from `outsideMark` in the closed upper half-plane, and for every such
+path the based physical meridian maps to `FreeGroup.of i.succ` under `outsideMarkGeometricGroup`
+(X, lines 947–955 and 1034–1039). -/
 theorem exists_outsideMarkStrandMeridian_basis_radius (h : Height) (hh : h.val = 0)
     (i : Fin 2) :
     let j := i.succ.succ

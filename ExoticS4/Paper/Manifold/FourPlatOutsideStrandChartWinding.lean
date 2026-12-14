@@ -132,7 +132,7 @@ private theorem outsidePlaneCoordinate_eq_interpolation (x : Side ((closedBall (
   rw [outsidePlaneCoordinate_apply, H, exteriorRadialInterpolation_one]
   rfl
 
-/-- The normalized exterior chart preserves the closed upper half-plane
+/-- The normalized exterior coordinate map preserves the closed upper half-plane
 (X, lines 947–955 and 1034–1039). -/
 theorem outsidePlaneCoordinate_im_nonneg_iff (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
     0 ≤ (outsidePlaneCoordinate x).im ↔ 0 ≤ x.val.val.1.im := by
@@ -153,10 +153,11 @@ the positive outer strand is `exp 1` (X, lines 947–955 and 1034–1039). -/
 def outsideStrandNormalizedPuncture (i : Fin 4) : ℂ :=
   if i = 2 then 1 else (Real.exp 1 : ℝ)
 
-/-- The right chart of the normalized exterior (X, lines 947–955 and 1034–1039). -/
+/-- The right-factor coordinate map on the normalized exterior
+(X, lines 947–955 and 1034–1039). -/
 def outsideRightCoordinate (z : ℂ) : ℂ := ⟨Real.log z.re, z.im⟩
 
-/-- In the right chart the two positive-strand points are `0` and `1`
+/-- In the right-factor coordinate the two positive-strand points are `0` and `1`
 (X, lines 947–955 and 1034–1039). -/
 def outsideStrandRightPuncture (i : Fin 4) : ℂ :=
   if i = 2 then 0 else 1
@@ -218,8 +219,9 @@ private theorem puncture_interpolation_one (h : Height) (i : Fin 4) (hi : 2 ≤ 
       (by simp [punctureExterior, slicePuncture])]
     simp [exteriorRadius, outsideStrandNormalizedPuncture, hd]
 
-/-- At every band height the physical counterclockwise meridian of a positive strand takes
-values in the original outside overlap (X, lines 947–955 and 1034–1039). -/
+/-- Given a local meridian ball `B` around a positive strand (`2 ≤ i.val`) at height `h`,
+the physical counterclockwise meridian takes values in the original outside overlap
+(X, lines 947–955 and 1034–1039). -/
 def outsideStrandMeridian {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
     (hi : 2 ≤ i.val) : C(Circle, Side ((closedBall (-1 : ℂ) 1)ᶜ)) where
   toFun z := by
@@ -446,10 +448,11 @@ private theorem rightMeridian_winding {h : Height} {i : Fin 4} (B : StrandMeridi
     simp [F]
   rw [← Circle.degree_eq_of_homotopy_div_norm _ _ F hne h₀ h₁ hl, normalizedMeridian_winding]
 
-/-- At each band height, every sufficiently small positive physical meridian of a positive
-strand takes values in the right factor of the normalized exterior. Its normalized loop in
-each of the two indicated coordinates lies in the disk of radius `1/2` about the normalized
-puncture and has winding one there (X, lines 947–955 and 1034–1039). -/
+/-- Given a band height `h` and a positive strand index `i` (`2 ≤ i.val`), there exists `δ > 0`
+such that for every local meridian ball `B` with `B.radius < δ`, the positive physical meridian
+takes values in the open right half-plane of the normalized exterior, and its images in both the
+normalized exterior coordinate and the right-factor coordinate stay within distance `1/2` of the
+corresponding puncture and have winding number `1` there (X, lines 947–955 and 1034–1039). -/
 theorem exists_outsideStrandMeridian_winding_radius (h : Height) (i : Fin 4) (hi : 2 ≤ i.val) :
     ∃ δ > 0, ∀ (B : StrandMeridianBall h i), B.radius < δ →
       ∃ (x : ↥((univ : Set ℂ) \ {outsideStrandNormalizedPuncture i})) (p : Path x x)
