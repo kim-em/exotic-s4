@@ -3,10 +3,11 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialRescaledSelfBandsLocal
 /-!
 # Relative height reparametrization of the standard self bands
 
-A height homeomorphism fixing the interval endpoints extends in the cuff
-coordinates and fixes the complement of the closed band. The two extensions
-apply independently on the marked genus-two surface
-(X, lines 652–656 and 864–883).
+Given one height homeomorphism fixing both endpoints of each closed self
+band, the two maps extend in the cuff coordinates and fix the complement
+of the bands in the marked genus-two surface. The treatment uses the annuli
+of the handle-bar marking and the two strand annuli of the knot bar
+(X, lines 648–655, 856–860, 867–874).
 -/
 
 open TauCeti Set Topology Filter
@@ -22,7 +23,7 @@ private def bandInclusion (i : Fin 2) (q : Circle × UnitBandHeight) : MarkedSur
   cuffInclusion i.castSucc (q.1, q.2.val)
 
 /-- The closed band of standard heights from minus one to one around a
-self cuff (X, lines 652–656 and 864–883). -/
+self cuff (X, lines 648–655, 856–860, 867–874). -/
 def closedSelfBand (i : Fin 2) : Set MarkedSurface := range (bandInclusion i)
 
 private theorem cuffIndex_eq {j k : Fin 3} {p q : Circle × ℝ}
@@ -139,8 +140,9 @@ private def singleHeightHomeomorph (i : Fin 2) (φ : UnitBandHeight ≃ₜ UnitB
   continuous_toFun := singleHeightMap_continuous i φ hφ
   continuous_invFun := singleHeightMap_continuous i φ.symm (inverse_height_endpoints φ hφ)
 
-/-- Precomposition changes the standard signed height by a specified interval
-homeomorphism on either self band (X, lines 652–656 and 864–883). -/
+/-- Given one interval homeomorphism on each self band, each fixing the two
+endpoints, extend them to a homeomorphism of the marked surface
+(X, lines 648–655, 856–860, 867–874). -/
 def selfBandHeightHomeomorph (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v) :
     MarkedSurface ≃ₜ MarkedSurface :=
@@ -172,8 +174,9 @@ private theorem selfBandHeightHomeomorph_cylinder (φ : Fin 2 → UnitBandHeight
       (cuffPoint_off_band (i := 0) (j := j) (by decide) _)]
     exact singleHeightMap_cuff 1 (φ 1) (w, v)
 
-/-- In the self band the angle is fixed and the height is changed by the
-prescribed interval map (X, lines 652–656 and 864–883). -/
+/-- Given the two endpoint-fixing interval homeomorphisms, their extension
+preserves the angle and changes the height by the given map on each self band
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightHomeomorph_apply (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v)
     (i : Fin 2) (w : Circle) (v : UnitBandHeight) :
@@ -181,9 +184,10 @@ theorem selfBandHeightHomeomorph_apply (φ : Fin 2 → UnitBandHeight ≃ₜ Uni
       cuffInclusion i.castSucc (w, (φ i v).val) := by
   rw [selfBandHeightHomeomorph_cylinder, extendHeight_inside]
 
-/-- If the interval homeomorphism is the identity near a band height, the
-surface homeomorphism is the identity near the whole corresponding circle
-(X, lines 652–656 and 864–883). -/
+/-- Given endpoint-fixing interval homeomorphisms, with the selected one equal
+to the identity near a prescribed band height, the surface homeomorphism is
+the identity near each point of the circle at that height
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightHomeomorph_eventuallyEq_id
     (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v)
@@ -204,8 +208,9 @@ theorem selfBandHeightHomeomorph_eventuallyEq_id
   change φ i (clip q.2) = clip q.2 at hq
   rw [hq, sub_self, add_zero]
 
-/-- Every point outside the two closed self bands is fixed
-(X, lines 652–656 and 864–883). -/
+/-- Given endpoint-fixing interval homeomorphisms and a point outside both
+closed self bands, the extension fixes that point
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightHomeomorph_of_not_mem (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v)
     {x : MarkedSurface} (hx : ∀ i, x ∉ closedSelfBand i) : selfBandHeightHomeomorph φ hφ x = x := by
@@ -213,8 +218,9 @@ theorem selfBandHeightHomeomorph_of_not_mem (φ : Fin 2 → UnitBandHeight ≃�
   rw [singleHeightMap_outside 0 (φ 0) (hφ 0) (hx 0),
     singleHeightMap_outside 1 (φ 1) (hφ 1) (hx 1)]
 
-/-- The entire external cuff cylinder is fixed pointwise
-(X, lines 652–656 and 864–883). -/
+/-- Given endpoint-fixing interval homeomorphisms on the two self bands,
+their extension fixes the entire external cuff cylinder pointwise
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightHomeomorph_external (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v)
     (q : Circle × ℝ) :
@@ -222,8 +228,9 @@ theorem selfBandHeightHomeomorph_external (φ : Fin 2 → UnitBandHeight ≃ₜ 
   selfBandHeightHomeomorph_of_not_mem φ hφ fun i ↦
     cuffPoint_off_band (Fin.castSucc_ne_last i).symm q
 
-/-- All three marked cuff parametrizations are fixed when both height
-homeomorphisms fix signed height zero (X, lines 652–656 and 864–883). -/
+/-- Given two interval homeomorphisms fixing the endpoints and zero signed
+height, their extension fixes all three marked cuff parametrizations
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightHomeomorph_markedCuff (φ : Fin 2 → UnitBandHeight ≃ₜ UnitBandHeight)
     (hφ : ∀ (i : Fin 2) (v : UnitBandHeight), v.val = -1 ∨ v.val = 1 → φ i v = v)
     (hzero : ∀ i, (φ i ⟨0, by norm_num⟩).val = 0) (j : Fin 3) (w : Circle) :
@@ -235,22 +242,25 @@ theorem selfBandHeightHomeomorph_markedCuff (φ : Fin 2 → UnitBandHeight ≃�
       selfBandHeightHomeomorph_apply, hzero]
     rfl
 
-/-- The signed reparametrization that replaces one height homeomorphism by
-another with the same range (X, lines 652–656 and 864–883). -/
+/-- Given two height homeomorphisms onto the same range on each band,
+compose the new height with the inverse of the original height
+(X, lines 648–655, 856–860, 867–874). -/
 def selfBandHeightChange {Y : Fin 2 → Type*} [∀ i, TopologicalSpace (Y i)]
     (oldHeight newHeight : ∀ i, UnitBandHeight ≃ₜ Y i) (i : Fin 2) :
     UnitBandHeight ≃ₜ UnitBandHeight :=
   (newHeight i).trans (oldHeight i).symm
 
-/-- The original height at the reparametrized argument is the new height
-(X, lines 652–656 and 864–883). -/
+/-- Given two height homeomorphisms onto the same range on each band,
+the original height at the reparametrized argument is the new height
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightChange_eq {Y : Fin 2 → Type*} [∀ i, TopologicalSpace (Y i)]
     (oldHeight newHeight : ∀ i, UnitBandHeight ≃ₜ Y i) (i : Fin 2) (v : UnitBandHeight) :
     oldHeight i (selfBandHeightChange oldHeight newHeight i v) = newHeight i v :=
   (oldHeight i).apply_symm_apply _
 
-/-- Wherever the height maps agree, the signed reparametrization fixes the
-original height parameter (X, lines 652–656 and 864–883). -/
+/-- Given two height homeomorphisms onto the same range and a parameter
+where they agree, the signed reparametrization fixes that parameter
+(X, lines 648–655, 856–860, 867–874). -/
 theorem selfBandHeightChange_fix {Y : Fin 2 → Type*} [∀ i, TopologicalSpace (Y i)]
     (oldHeight newHeight : ∀ i, UnitBandHeight ≃ₜ Y i) {i : Fin 2} {v : UnitBandHeight}
     (hv : newHeight i v = oldHeight i v) : selfBandHeightChange oldHeight newHeight i v = v := by
@@ -259,14 +269,16 @@ theorem selfBandHeightChange_fix {Y : Fin 2 → Type*} [∀ i, TopologicalSpace 
 
 variable (p : ℕ) (hp : Odd p) (n : ℤ)
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (X, lines 856–866). -/
 local instance relativeSelfBandBarChart :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
-/-- The corrected rescaled comparison has the original angular phase and the
-native height evaluated at the new signed parameter
-(X, lines 652–656 and 864–883). -/
+/-- Given radii `0 < R b < 1 / 15`, a comparison satisfying
+`RadialRescaledSelfBandFormula`, and endpoint-fixing height maps, the
+precomposed comparison preserves the angular coordinate and evaluates
+the original wall height at the new signed parameter
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicRadialRescaledSelfBand_heightHomeomorph {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
@@ -280,9 +292,13 @@ theorem intrinsicRadialRescaledSelfBand_heightHomeomorph {R : Bool → ℝ}
   rw [Homeomorph.trans_apply, selfBandHeightHomeomorph_apply]
   exact hH i w (φ i v)
 
-/-- After precomposition by the relative height change, the actual intrinsic
-comparison has the chosen new native height on both self bands
-(X, lines 652–656 and 864–883). -/
+/-- Given radii `0 < R b < 1 / 15` and a comparison satisfying
+`RadialRescaledSelfBandFormula`, supply two height homeomorphisms with common
+range on each band that agree at the endpoints. Assume the original height,
+composed with the map into the puncture wall heights, is the standard height.
+Precomposition by the signed height change then replaces it by the new height
+composed with the same map
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicRadialRescaledSelfBand_heightChange {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))

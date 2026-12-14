@@ -3,9 +3,19 @@ import ExoticS4.Paper.Manifold.SatelliteRadialAngle
 /-!
 # A radial profile with an exact affine outer germ
 
-A smooth maximum cut off at the slope gap preserves the inner linear band
-of the end-pants interpolation and gives an affine normal coordinate near
-each regular outer endpoint (X l.652–656, 864–883).
+Paper X §2.2, lines 648–655, specifies the marking by two pairs of pants and
+three annuli. The knot-bar construction in §2.4 gives the punctured end
+surfaces and the separating exterior circle (lines 856–874). The radial
+interpolation here uses a smoothed maximum that agrees with the maximum
+when the smoothing width is at most the absolute slope gap. It preserves
+the inner affine band and gives an affine normal coordinate at an outer
+endpoint where the rim and chord slopes are unequal.
+
+Given slopes `A` and `B` with `0 < A`, `A ≤ 13 / 6` and `B ≤ 13 / 6`,
+the radial interpolation is strictly increasing on `[0, 1]` and has
+derivative at least `1 / 8` on `(0, 1)`. Joint smoothness at the outer
+endpoint uses `0 < A` and `A ≠ B`. The physical angular profile obtains
+the positivity and upper bounds from its rim and chord slope estimates.
 -/
 
 open Filter Set Topology
@@ -19,14 +29,14 @@ private def transitionTerm (δ d : ℝ) : ℝ :=
   δ ^ 2 * Real.smoothTransition (1 - d ^ 2 / δ ^ 2)
 
 /-- A smoothed maximum that is exact when the slope gap is at least the smoothing width
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 def cutoffMax (δ A B : ℝ) : ℝ := (A + B + √((A - B) ^ 2 + transitionTerm δ (A - B))) / 2
 
 private theorem transitionTerm_nonneg (δ d : ℝ) : 0 ≤ transitionTerm δ d :=
   mul_nonneg (sq_nonneg _) (Real.smoothTransition.nonneg _)
 
 /-- The smoothed maximum lies between the ordinary and quadratic smoothed maxima
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem cutoffMax_bounds (δ A B : ℝ) :
     max A B ≤ cutoffMax δ A B ∧ cutoffMax δ A B ≤ softmax δ A B := by
   have hl := Real.sqrt_le_sqrt (le_add_of_nonneg_right (transitionTerm_nonneg δ (A - B)) :
@@ -43,7 +53,7 @@ theorem cutoffMax_bounds (δ A B : ℝ) :
     linarith
 
 /-- At a width no greater than the absolute slope gap the smoothed maximum is exact
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem cutoffMax_eq_max {δ A B : ℝ} (hδ : 0 ≤ δ) (hgap : δ ≤ |A - B|) :
     cutoffMax δ A B = max A B := by
   have hz : transitionTerm δ (A - B) = 0 := by
@@ -64,7 +74,7 @@ theorem cutoffMax_eq_max {δ A B : ℝ} (hδ : 0 ≤ δ) (hgap : δ ≤ |A - B|)
     ring
 
 /-- The smoothed maximum is nondecreasing in its nonnegative smoothing width
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem cutoffMax_mono {δ δ' : ℝ} (A B : ℝ) (hδ : 0 ≤ δ) (hle : δ ≤ δ') :
     cutoffMax δ A B ≤ cutoffMax δ' A B := by
   rcases hδ.eq_or_lt with rfl | hp
@@ -80,7 +90,7 @@ theorem cutoffMax_mono {δ δ' : ℝ} (A B : ℝ) (hδ : 0 ≤ δ) (hle : δ ≤
   linarith [Real.sqrt_le_sqrt (add_le_add (le_refl ((A - B) ^ 2)) hT)]
 
 /-- Joint smoothness of the maximum at nonzero smoothing widths
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem contDiffAt_cutoffMax {n : ℕ∞} {p : ℝ × ℝ × ℝ} (hδ : p.1 ≠ 0) :
     ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ cutoffMax q.1 q.2.1 q.2.2) p := by
   have h₁ : ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ q.1) p := contDiff_fst.contDiffAt
@@ -99,7 +109,7 @@ theorem contDiffAt_cutoffMax {n : ℕ∞} {p : ℝ × ℝ × ℝ} (hδ : p.1 ≠
   exact ((h₂.add h₃).add ((hd.add hT).sqrt hpos.ne')).div_const 2
 
 /-- The compactly supported smoothing varies continuously including at zero width
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem continuous_cutoffMax :
     Continuous (fun q : ℝ × ℝ × ℝ ↦ cutoffMax q.1 q.2.1 q.2.2) := by
   apply continuous_iff_continuousAt.mpr
@@ -120,7 +130,7 @@ theorem continuous_cutoffMax :
   · exact (contDiffAt_cutoffMax (n := 0) hn).continuousAt
 
 /-- The alternative radial profile. Its smoothing width vanishes quadratically at the outer
-parameter, and the original cutoff retains the inner band (X l.652–656, 864–883). -/
+parameter, and the original cutoff retains the inner band (X §2.2, 648–655 and §2.4, 856–874). -/
 def affineOuterRadial (A B t : ℝ) : ℝ :=
   1 / 4 + t / 8 + cutoff t * (1 / cutoffMax ((1 - t) ^ 2) A B - 3 / 8)
 
@@ -128,8 +138,8 @@ private theorem cutoffMax_pos {A : ℝ} (hA : 0 < A) (δ B : ℝ) :
     0 < cutoffMax δ A B :=
   hA.trans_le ((le_max_left A B).trans (cutoffMax_bounds δ A B).1)
 
-/-- The radial profile is jointly continuous for positive rim slopes, including at the
-outer endpoint when the slopes tie (X l.652–656, 864–883). -/
+/-- Given a positive rim slope, the radial profile is jointly continuous, including at the
+outer endpoint when the slopes tie (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem continuousAt_affineOuterRadial {p : ℝ × ℝ × ℝ} (hA : 0 < p.1) :
     ContinuousAt (fun q : ℝ × ℝ × ℝ ↦ affineOuterRadial q.1 q.2.1 q.2.2) p := by
   have ht : ContinuousAt (fun q : ℝ × ℝ × ℝ ↦ q.2.2) p := by fun_prop
@@ -167,8 +177,8 @@ private theorem affineOuterCorrection_mono {A B : ℝ}
   exact mul_le_mul (monotone_cutoff hst) (sub_le_sub_right hi _)
     (sub_nonneg.mpr (three_eighths_le_cutoffMax_inv hA hA' hB hs)) (cutoff_nonneg _)
 
-/-- The affine-germ radial profile is strictly increasing on the closed interval
-(X l.652–656, 864–883). -/
+/-- Given `0 < A`, `A ≤ 13 / 6` and `B ≤ 13 / 6`, the radial profile is strictly increasing
+on the closed interval (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadial_strictMonoOn {A B : ℝ}
     (hA : 0 < A) (hA' : A ≤ 13 / 6) (hB : B ≤ 13 / 6) :
     StrictMonoOn (affineOuterRadial A B) (Icc 0 1) := by
@@ -178,21 +188,21 @@ theorem affineOuterRadial_strictMonoOn {A B : ℝ}
   linarith
 
 /-- On the fixed inner band the profile is precisely the original affine function
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadial_inner {A B t : ℝ} (ht : t ≤ 1 / 3) :
     affineOuterRadial A B t = 1 / 4 + t / 8 := by
   simp [affineOuterRadial, cutoff_eq_zero ht]
 
 /-- The new profile has the original outer radius, including at a tied direction
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadial_one (A B : ℝ) : affineOuterRadial A B 1 = 1 / max A B := by
   unfold affineOuterRadial
   rw [cutoff_one, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0),
     cutoffMax_eq_max le_rfl (abs_nonneg _)]
   ring
 
-/-- Joint smoothness in the two slopes and radial parameter below the outer endpoint
-(X l.652–656, 864–883). -/
+/-- Given a positive rim slope and a parameter below the outer endpoint, the radial profile
+is jointly smooth in the two slopes and the parameter (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem contDiffAt_affineOuterRadial {n : ℕ∞} {p : ℝ × ℝ × ℝ}
     (hA : 0 < p.1) (ht : p.2.2 < 1) :
     ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ affineOuterRadial q.1 q.2.1 q.2.2) p := by
@@ -209,8 +219,8 @@ theorem contDiffAt_affineOuterRadial {n : ℕ∞} {p : ℝ × ℝ × ℝ}
   exact (contDiffAt_const.add (h₃.div_const 8)).add
     (hC.mul ((contDiffAt_const.div hM (cutoffMax_pos hA _ _).ne').sub contDiffAt_const))
 
-/-- The scalar radial derivative is at least one eighth on the open interval
-(X l.652–656, 864–883). -/
+/-- Given `0 < A`, `A ≤ 13 / 6`, `B ≤ 13 / 6` and `0 < t < 1`, the radial derivative at `t`
+is at least one eighth (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem one_eighth_le_deriv_affineOuterRadial {A B t : ℝ}
     (hA : 0 < A) (hA' : A ≤ 13 / 6) (hB : B ≤ 13 / 6) (ht : t ∈ Ioo 0 1) :
     1 / 8 ≤ deriv (affineOuterRadial A B) t := by
@@ -236,9 +246,9 @@ theorem one_eighth_le_deriv_affineOuterRadial {A B t : ℝ}
   rw [H.deriv]
   linarith
 
-/-- Near any strict outer direction the smoothed profile is exactly the outer
-radius plus the affine normal term, jointly in the two slopes and parameter
-(X l.652–656, 864–883). -/
+/-- Given unequal rim and chord slopes, the smoothed profile near their outer endpoint
+is the outer radius plus the affine normal term, jointly in the two slopes and the
+parameter (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadial_eventuallyEq {A B : ℝ} (hne : A ≠ B) :
     (fun q : ℝ × ℝ × ℝ ↦ affineOuterRadial q.1 q.2.1 q.2.2)
       =ᶠ[𝓝 (A, B, 1)] fun q ↦ 1 / max q.1 q.2.1 + (q.2.2 - 1) / 8 := by
@@ -255,8 +265,8 @@ theorem affineOuterRadial_eventuallyEq {A B : ℝ} (hne : A ≠ B) :
   rw [affineOuterRadial, cutoff_eq_one hqt.le, cutoffMax_eq_max (sq_nonneg _) hq.le]
   ring
 
-/-- The outer germ is jointly smooth at every unequal pair of slopes with positive
-rim slope (X l.652–656, 864–883). -/
+/-- Given a positive rim slope and unequal rim and chord slopes, the radial profile is
+jointly smooth at the outer endpoint (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem contDiffAt_affineOuterRadial_one {n : ℕ∞} {A B : ℝ} (hA : 0 < A) (hne : A ≠ B) :
     ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ affineOuterRadial q.1 q.2.1 q.2.2) (A, B, 1) := by
   let p : ℝ × ℝ × ℝ := (A, B, 1)
@@ -280,7 +290,7 @@ theorem contDiffAt_affineOuterRadial_one {n : ℕ∞} {A B : ℝ} (hA : 0 < A) (
   exact hg.congr_of_eventuallyEq (affineOuterRadial_eventuallyEq hne)
 
 /-- The regular outer normal derivative is exactly one eighth
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem hasDerivAt_affineOuterRadial_one {A B : ℝ} (hne : A ≠ B) :
     HasDerivAt (affineOuterRadial A B) (1 / 8) 1 := by
   have ht : Tendsto (fun t : ℝ ↦ (A, B, t)) (𝓝 1) (𝓝 (A, B, 1)) :=
@@ -298,12 +308,12 @@ namespace EndPantsAnnuli.RadialAngle
 open SmoothRadialModel
 
 /-- The alternative profile for the exact physical rim and chord slopes
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 def affineOuterRadius (b : Bool) (θ t : ℝ) : ℝ :=
   affineOuterRadial (slopeA b θ) (slopeB b θ) t
 
 /-- The angular profile is continuous also on the entire outer circle
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem continuous_affineOuterRadius (b : Bool) :
     Continuous (fun q : ℝ × ℝ ↦ affineOuterRadius b q.1 q.2) := by
   apply continuous_iff_continuousAt.mpr
@@ -313,27 +323,27 @@ theorem continuous_affineOuterRadius (b : Bool) :
   have hf := continuousAt_affineOuterRadial (p := g p) (slopeA_pos b p.1)
   exact hf.comp (hg.continuousAt (x := p))
 
-/-- The physical profile retains the fixed inner affine band (X l.652–656, 864–883). -/
+/-- The physical profile retains the fixed inner affine band (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadius_inner (b : Bool) (θ : ℝ) {t : ℝ} (ht : t ≤ 1 / 3) :
     affineOuterRadius b θ t = 1 / 4 + t / 8 :=
   affineOuterRadial_inner ht
 
 /-- The outer radius is the original physical rim or chord radius
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadius_one (b : Bool) (θ : ℝ) :
     affineOuterRadius b θ 1 = outerRadius b (Circle.exp θ) := by
   rw [affineOuterRadius, affineOuterRadial_one, outerRadius_exp]
   rfl
 
 /-- The actual angular profile has derivative at least one eighth on the open interval
-(X l.652–656, 864–883). -/
+(X §2.2, 648–655 and §2.4, 856–874). -/
 theorem one_eighth_le_deriv_affineOuterRadius (b : Bool) (θ : ℝ) {t : ℝ} (ht : t ∈ Ioo 0 1) :
     1 / 8 ≤ deriv (affineOuterRadius b θ) t :=
   one_eighth_le_deriv_affineOuterRadial (slopeA_pos b θ)
     (by linarith [slopeA_le_two b θ]) (by linarith [slopeB_le_two b θ]) ht
 
 /-- At each regular physical outer point the angular profile is jointly affine
-in the normal parameter near that point (X l.652–656, 864–883). -/
+in the normal parameter near that point (X §2.2, 648–655 and §2.4, 856–874). -/
 theorem affineOuterRadius_eventuallyEq (b : Bool) {θ : ℝ} (hne : slopeA b θ ≠ slopeB b θ) :
     (fun q : ℝ × ℝ ↦ affineOuterRadius b q.1 q.2)
       =ᶠ[𝓝 (θ, 1)] fun q ↦ outerRadius b (Circle.exp q.1) + (q.2 - 1) / 8 := by

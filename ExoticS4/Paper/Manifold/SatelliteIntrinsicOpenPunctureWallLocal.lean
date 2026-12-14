@@ -5,10 +5,13 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicSmoothSelfBandCorrection
 /-!
 # The normalized comparison on the open puncture walls
 
-The two opened-square portions of each wall retain the original meridian
-angle and native height. Their normalized pants coordinates are smooth
-polar coordinates followed by the normalized Möbius map
-(X, lines 652–656 and 864–883).
+The two open halves of each puncture wall retain the original meridian angle
+and height. Their normalized pants coordinates are given by smooth polar
+coordinates, the pants Möbius map, and a plane diffeomorphism fixing `0` and `1`.
+
+The wall coordinates and corrections implement the genus-two marking and
+the decomposition of the knot-bar boundary into strand annuli and a
+four-holed sphere (Paper X, §2.2, lines 648–655, and §2.4, lines 856–874).
 -/
 
 open TauCeti Set Filter Topology TopologicalSpace Manifold
@@ -31,7 +34,7 @@ private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev PlaneDiff := ℂ ≃ₘ[ℝ] ℂ
 
 /-- The selected half of the puncture wall, with endpoints and the central
-meridian omitted (X, lines 652–656 and 864–883). -/
+meridian omitted (X, lines 648–655 and 856–874). -/
 def punctureWallBank (upper : Bool) : Opens (Circle × outsideHeights) :=
   ⟨{q | onBank upper q.2.val}, by
     have hc : Continuous (fun q : Circle × outsideHeights ↦ q.2.val) :=
@@ -128,8 +131,9 @@ private theorem roundedWallPoint_mem (b upper : Bool) (E : PlaneDiff) (x : punct
   rw [normalizedChart_source]
   exact (roundCutSide p hp n s b (stripHomeomorph p hp n b (wallBankStrip b upper x))).property
 
-/-- The actual normalized open pants coordinate on either half of the
-puncture wall (X, lines 652–656 and 864–883). -/
+/-- Given a plane diffeomorphism `E` fixing `0` and `1`, take the normalized
+open pants coordinate on either half of a puncture wall
+(X, lines 648–655 and 856–874). -/
 def normalizedPunctureWallPoint (b upper : Bool) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallBank upper) : planarPants :=
   ⟨normalizedChart p hp n s b E (roundedWallPoint p hp n s b upper x), by
@@ -138,8 +142,9 @@ def normalizedPunctureWallPoint (b upper : Bool) (E : PlaneDiff)
     exact (normalizedChart p hp n s b E).map_source (roundedWallPoint_mem p hp n s b upper E x)⟩
 
 set_option maxRecDepth 4096 in
-/-- The exact normalized coordinate on either puncture wall half is a smooth
-local diffeomorphism into the model pants (X, lines 652–656 and 864–883). -/
+/-- Given a plane diffeomorphism `E` fixing `0` and `1`, the normalized coordinate
+on either puncture wall half is a smooth local diffeomorphism into the model
+pants (X, lines 648–655 and 856–874). -/
 theorem normalizedPunctureWallPoint_local (b upper : Bool) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (x : punctureWallBank upper) :
     IsLocalDiffeomorphAt CylinderModel 𝓘(ℝ, ℂ) ∞
@@ -221,8 +226,10 @@ private abbrev StandardPantsFormula (E : Bool → PlaneDiff)
     (radialRescaledPhysicalBoundary p hp n s
       ((normalizedChart p hp n s (decide (i = 1)) (E (decide (i = 1)))).symm z.val)).val
 
-/-- The exact normalized comparison agrees with the full native wall chart
-on either half of each puncture wall (X, lines 652–656 and 864–883). -/
+/-- Given plane diffeomorphisms `E` fixing `0` and `1` and a homeomorphism `H`
+satisfying the normalized radial formula on the open pants, the comparison
+agrees with the original meridian and height parametrization on either half
+of each puncture wall (X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledPunctureWall_eq
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
@@ -260,9 +267,10 @@ private theorem openWallPantsInclusion_local (i : Fin 2) (z : planarPants) :
   exact h.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun w ↦ (markedPantsChart_symm_apply i w).symm)
 
-/-- The normalized comparison is a smooth local diffeomorphism at every
-puncture-wall point away from the end edges and central self cuffs
-(X, lines 652–656 and 864–883). -/
+/-- Given plane diffeomorphisms `E` fixing `0` and `1` and a homeomorphism `H`
+satisfying the normalized radial formula on the open pants, the comparison is
+a smooth local diffeomorphism at every puncture-wall point away from the end
+circles and central self cuffs (X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledPunctureWall_local
     (E : Bool → PlaneDiff) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : StandardPantsFormula p hp n s E H)
@@ -291,16 +299,19 @@ private theorem selfBandHeightSupport_subset_closedBands {δ : Fin 2 → ℝ}
   have ht : |q.2| ≤ 1 := (show |q.2| < δ i from hq).le.trans (hδ i).2.le
   exact mem_iUnion.mpr ⟨i, ⟨(q.1, ⟨q.2, abs_le.mp ht⟩), rfl⟩⟩
 
-/-- The correction preserves local smoothness at every point where the original
-comparison is already a smooth local diffeomorphism. Inside each open band
-this follows from the corrected wall formula, and at its endpoints from agreement
-on a neighborhood (X, lines 652–656 and 864–883). -/
+/-- Given self-band widths `δ i ∈ (0, 1)`, radii `R b ∈ (0, 1 / 15)`, and a
+homeomorphism `H` satisfying the radial formula on both self bands, the
+corrected comparison is a smooth local diffeomorphism wherever `H` is.
+On the open bands this follows from the corrected height formula. On the
+complement it follows from agreement on a neighborhood
+(X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledSmoothSelfBand_local_of_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : RadialRescaledSelfBandFormula p hp n R hR H)
     {x : MarkedSurface} (hx : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ H x) :
-    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ ((intrinsicSmoothSelfBandCorrection hδ hR).trans H) x := by
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞
+      ((intrinsicSmoothSelfBandCorrection hδ hR).trans H) x := by
   let T := intrinsicSmoothSelfBandCorrection hδ hR
   by_cases hb : x ∈ ⋃ i, closedSelfBand i
   · obtain ⟨i, ⟨⟨w, v⟩, rfl⟩⟩ := mem_iUnion.mp hb
@@ -320,8 +331,11 @@ theorem intrinsicRadialRescaledSmoothSelfBand_local_of_local {δ : Fin 2 → ℝ
       (intrinsicSmoothSelfBandCorrection_of_not_mem hδ hR
         (fun h ↦ hy (selfBandHeightSupport_subset_closedBands hδ h))))
 
-/-- For the same corrected comparison the normalized restriction is smooth
-on both halves of both open puncture walls (X, lines 652–656 and 864–883). -/
+/-- Given self-band widths `δ i ∈ (0, 1)`, radii `R b ∈ (0, 1 / 15)`, plane
+diffeomorphisms `E` fixing `0` and `1`, and a homeomorphism `H` satisfying
+the radial formulas on the open pants and self bands, the corrected comparison
+is a smooth local diffeomorphism at the normalized pants coordinates on both
+halves of each open puncture wall (X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledSmoothPunctureWall_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
@@ -336,9 +350,11 @@ theorem intrinsicRadialRescaledSmoothPunctureWall_local {δ : Fin 2 → ℝ}
   intrinsicRadialRescaledSmoothSelfBand_local_of_local p hp n hδ hR H hband
     (intrinsicRadialRescaledPunctureWall_local p hp n s E hE H hH i upper x)
 
-/-- For either puncture, the corrected comparison is smooth at the preimage
-of every interior wall point, including the central meridian
-(X, lines 652–656 and 864–883). -/
+/-- Given self-band widths `δ i ∈ (0, 1)`, radii `R b ∈ (0, 1 / 15)`, plane
+diffeomorphisms `E` fixing `0` and `1`, and a homeomorphism `H` satisfying
+the radial formulas on the open pants and self bands, the corrected comparison
+is a smooth local diffeomorphism at the preimage of every interior wall point,
+including the central meridian (X, lines 648–655 and 856–874). -/
 theorem intrinsicRadialRescaledSmoothPunctureWall_preimage_local {δ : Fin 2 → ℝ}
     (hδ : ∀ i, δ i ∈ Ioo (0 : ℝ) 1) {R : Bool → ℝ}
     (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))

@@ -2,12 +2,15 @@ import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Deriv
 
 /-!
-# Regularity of the literal standard self-band height
+# Regularity of the native standard self-band height
 
-The retained wall height is a rational function of the signed standard
-parameter and its absolute value. It has a nonzero continuous derivative
-through the middle, where its second derivative has unequal one-sided limits
-(X, lines 652–656 and 864–883).
+Paper X §2.2, lines 648–655, specifies the self annuli of the genus-two
+marking. Its knot-bar construction in §2.4 chooses the strand meridians
+as the self circles (lines 867–874). In the standard self band, the wall
+height is a rational function of the signed parameter and its absolute
+value. Given a positive radius `R`, this function has a continuous, strictly
+negative derivative. At zero that derivative has unequal one-sided
+derivatives, so the height fails to be `C²` there.
 -/
 
 open TauCeti Set Filter Topology
@@ -18,12 +21,12 @@ noncomputable section
 namespace ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 
 /-- The real-valued native height of the standard self band, extended by its
-same formula to all real parameters (X, lines 652–656 and 864–883). -/
+same formula to all real parameters (X §2.2, 648–655 and §2.4, 867–874). -/
 def standardSelfHeightReal (R v : ℝ) : ℝ :=
   1 / 2 - 16 * R * v / (1 + (3 + 4 * R) * |v|)
 
-/-- The literal native middle height is the real height formula
-(X, lines 652–656 and 864–883). -/
+/-- Given `0 < R < 1 / 15`, the standard self-band height has the stated real formula
+(X §2.2, 648–655 and §2.4, 867–874). -/
 theorem standardSelfHeight_coe {R : ℝ} (hR : R ∈ Ioo (0 : ℝ) (1 / 15)) (v : UnitBandHeight) :
     (standardSelfHeight hR v).val = standardSelfHeightReal R v.val := rfl
 
@@ -47,8 +50,8 @@ private theorem heightBranch_nonpos (R : ℝ) {v : ℝ} (hv : v ≤ 0) :
     standardSelfHeightReal R v = heightBranch R (-(3 + 4 * R)) v := by
   rw [standardSelfHeightReal, heightBranch, abs_of_nonpos hv, neg_mul, mul_neg]
 
-/-- The signed native height has the same strictly negative derivative formula
-through the middle of the band (X, lines 652–656 and 864–883). -/
+/-- Given a positive radius, the signed native height has the same strictly negative
+derivative formula through the middle of the band (X §2.2, 648–655 and §2.4, 867–874). -/
 theorem standardSelfHeightReal_hasDerivAt {R : ℝ} (hR : 0 < R) (v : ℝ) :
     HasDerivAt (standardSelfHeightReal R) (-16 * R / (1 + (3 + 4 * R) * |v|) ^ 2) v := by
   rcases lt_trichotomy v 0 with hv | rfl | hv
@@ -74,8 +77,8 @@ theorem standardSelfHeightReal_hasDerivAt {R : ℝ} (hR : 0 < R) (v : ℝ) :
       (by positivity)).congr_of_eventuallyEq
         ((lt_mem_nhds hv).mono fun x hx ↦ heightBranch_nonneg R hx.le)
 
-/-- The literal self-band height is a `C¹` local diffeomorphism of the real
-line (X, lines 652–656 and 864–883). -/
+/-- Given a positive radius, the native self-band height defines a `C¹` local
+diffeomorphism of the real line (X §2.2, 648–655 and §2.4, 867–874). -/
 theorem standardSelfHeightReal_local {R : ℝ} (hR : 0 < R) :
     IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) 1 (standardSelfHeightReal R) := by
   have hd (v : ℝ) := (standardSelfHeightReal_hasDerivAt hR v).deriv
@@ -101,8 +104,8 @@ private theorem slopeBranch_hasDerivAt_zero (R k : ℝ) :
   · norm_num
     ring
 
-/-- At the center the derivative of the native height has different
-one-sided derivatives (X, lines 652–656 and 864–883). -/
+/-- Given a positive radius, the derivative of the native height has unequal
+one-sided derivatives at zero (X §2.2, 648–655 and §2.4, 867–874). -/
 theorem standardSelfHeightReal_deriv_oneSided {R : ℝ} (hR : 0 < R) :
     HasDerivWithinAt (deriv (standardSelfHeightReal R)) (32 * R * (-(3 + 4 * R))) (Iic 0) 0 ∧
     HasDerivWithinAt (deriv (standardSelfHeightReal R)) (32 * R * (3 + 4 * R)) (Ici 0) 0 := by
@@ -116,8 +119,8 @@ theorem standardSelfHeightReal_deriv_oneSided {R : ℝ} (hR : 0 < R) :
       rw [(standardSelfHeightReal_hasDerivAt hR v).deriv, abs_of_nonneg hv]
     · simp
 
-/-- The literal self-band height fails to be `C²` at its middle
-(X, lines 652–656 and 864–883). -/
+/-- Given a positive radius, the native self-band height fails to be `C²` at zero
+(X §2.2, 648–655 and §2.4, 867–874). -/
 theorem standardSelfHeightReal_not_contDiffAt_two {R : ℝ} (hR : 0 < R) :
     ¬ ContDiffAt ℝ 2 (standardSelfHeightReal R) 0 := by
   intro hc

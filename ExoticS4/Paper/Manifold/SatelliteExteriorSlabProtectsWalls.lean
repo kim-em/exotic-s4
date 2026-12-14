@@ -4,9 +4,14 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
 /-!
 # A protected strip for exterior collar changes
 
-The rounded middle chord slab separates the exterior cuff from the two
-closed puncture cylinders. An exterior reparametrization can have uniformly
-thin support inside the slab, preserving the local puncture-wall comparison.
+The real coordinate of the unrounded pants defines an open slab containing
+the rounded exterior cuff whose closure is disjoint from both closed puncture
+cylinders. A sufficiently small closed band in any continuous cylinder
+centered on the cuff lies in this slab. Agreement off the preimage of the
+slab closure preserves the local diffeomorphism property at the puncture walls.
+
+The slab separates the annuli of the knot-bar boundary marking
+(Paper X, §2.2, lines 648–655, and §2.4, lines 856–874).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -37,20 +42,20 @@ open private boundaryTransport slab_zero_range roundedSlabChart
   from ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
 
 /-- The real coordinate in the placed pants after undoing the rounding
-(X, lines 652–656 and 864–883). -/
+(X, lines 648–655 and 856–874). -/
 def protectedSlabCoordinate (p : ℕ) (hp : Odd p) (n : ℤ) :
     C(IntrinsicBoundary p hp, ℝ) :=
   realCoordinate.comp ((placementHomeomorph p hp n).symm.toContinuousMap.comp
     (boundaryTransport p hp n).symm.toContinuousMap)
 
-/-- The open middle strip contains the rounded cuff and leaves space on
-either side before the nearest puncture wall. -/
+/-- The open slab over real coordinates `(3 / 8, 5 / 8)` lies between the two
+puncture cylinders and contains the rounded cuff (X, lines 856–874). -/
 def protectedExteriorSlab (p : ℕ) (hp : Odd p) (n : ℤ) : Opens (IntrinsicBoundary p hp) :=
   ⟨protectedSlabCoordinate p hp n ⁻¹' Ioo (3 / 8) (5 / 8),
     isOpen_Ioo.preimage (protectedSlabCoordinate p hp n).continuous⟩
 
-/-- The closed cylinders over the actual two puncture circles, including
-their end circles, in the unrounded pants model. -/
+/-- The closed cylinders over the two strand meridians, including their end
+circles, in the unrounded pants model (X, lines 856–866). -/
 def closedPunctureWallCoordinates (b : Bool) (w : Circle) (t : I) : pantsProductBoundary := by
   let z := (halfAnnulus b (w, 0)).val
   have hn : ‖z.val - center b‖ = 1 / 4 := by
@@ -83,7 +88,7 @@ private theorem protectedSlabCoordinate_closedWall (p : ℕ) (hp : Odd p) (n : �
   exact congrArg Complex.re ha
 
 /-- The closure of the protected exterior strip avoids the entire closed
-physical puncture cylinder on either side (X l.652–656, 864–883). -/
+physical puncture cylinder on either side (X, lines 856–874). -/
 theorem closedPunctureWall_not_mem_closure_protectedExteriorSlab (p : ℕ) (hp : Odd p) (n : ℤ)
     (b : Bool) (w : Circle) (t : I) :
     (physicalBoundary p hp).symm (placementHomeomorph p hp n
@@ -110,8 +115,8 @@ theorem closedPunctureWall_not_mem_closure_protectedExteriorSlab (p : ℕ) (hp :
   · simp only [EndPantsAnnuli.center, Complex.add_re, Complex.one_re] at ha
     linarith [ha.2]
 
-/-- Every point of either native open puncture-wall chart is outside the
-closed support bound for exterior collar changes. -/
+/-- The closure of the exterior slab is disjoint from the image of either open
+puncture wall parametrization (X, lines 856–866). -/
 theorem punctureWallDiffeomorph_not_mem_closure_protectedExteriorSlab (p : ℕ) (hp : Odd p)
     (n : ℤ) (b : Bool) (q : Circle × outsideHeights) :
     (punctureWallDiffeomorph p hp n b q).val ∉ closure (protectedExteriorSlab p hp n : Set _) := by
@@ -123,7 +128,7 @@ theorem punctureWallDiffeomorph_not_mem_closure_protectedExteriorSlab (p : ℕ) 
     punctureWallDiffeomorph_physical, hwall]
   exact closedPunctureWall_not_mem_closure_protectedExteriorSlab p hp n b q.1 _
 
-/-- The rounded exterior cuff lies inside the narrower protected slab. -/
+/-- The rounded exterior cuff lies in the open slab (X, lines 867–874). -/
 theorem smoothCuffSet_subset_protectedExteriorSlab (p : ℕ) (hp : Odd p) (n : ℤ) :
     smoothCuffSet p hp n ⊆ protectedExteriorSlab p hp n := by
   rw [slab_zero_range]
@@ -138,8 +143,10 @@ theorem smoothCuffSet_subset_protectedExteriorSlab (p : ℕ) (hp : Odd p) (n : �
   rw [Homeomorph.symm_apply_apply, slitCollar_coordinate, slitDepth_zero]
   norm_num
 
-/-- An actual cuff-centered cylinder has one closed depth band wholly in
-the protected slab. The choice can be made below any prescribed radius. -/
+/-- Given a continuous map from the cylinder whose zero section lies on the
+rounded exterior cuff and a positive radius `R`, there is a uniform closed
+band of radius less than `R` mapped into the open exterior slab
+(X, lines 867–874). -/
 theorem exists_protectedExteriorSlab_band (p : ℕ) (hp : Odd p) (n : ℤ)
     {f : Circle × ℝ → IntrinsicBoundary p hp} (hf : Continuous f)
     (hzero : ∀ w, f (w, 0) ∈ smoothCuffSet p hp n) {R : ℝ} (hR : 0 < R) :
@@ -164,8 +171,10 @@ theorem exists_protectedExteriorSlab_band (p : ℕ) (hp : Odd p) (n : ℤ)
   rw [Metric.mem_ball, Real.dist_eq, sub_zero]
   exact hq.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ))
 
-/-- An exterior correction supported inside the protected slab retains
-local smoothness at the preimage of every native open puncture-wall point. -/
+/-- Given homeomorphisms `H` and `K` agreeing off the `H`-preimage of the closure
+of the exterior slab and a point of an open puncture wall at whose preimage
+`H` is a smooth local diffeomorphism, `K` is a smooth local diffeomorphism
+at its preimage of that point (X, lines 856–874). -/
 theorem protectedExteriorSlab_preserves_punctureWall_local (p : ℕ) (hp : Odd p) (n : ℤ)
     (H K : MarkedSurface ≃ₜ IntrinsicBoundary p hp)
     (hK : ∀ x, H x ∉ closure (protectedExteriorSlab p hp n : Set _) → K x = H x)

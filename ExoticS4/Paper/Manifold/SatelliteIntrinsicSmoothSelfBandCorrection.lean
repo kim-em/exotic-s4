@@ -4,9 +4,10 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothSelfHeight
 /-!
 # Smooth comparison through the actual satellite self cuffs
 
-Precomposition replaces the signed height of each marked self band by
-the smooth height, with the original phase and with independently chosen
-supports (X, lines 652–656 and 864–883).
+Given independent support widths `0 < δ i < 1` for the two self bands,
+precomposition replaces the standard height by a smooth height with the
+same angular coordinate. The construction uses the marked annuli and the
+strand annuli of the knot bar (X, lines 648–655, 856–860, 867–874).
 -/
 
 open TauCeti Set Filter Topology TopologicalSpace Manifold
@@ -72,14 +73,16 @@ private def heightRangeInclusion {δ R : ℝ} (hδ : δ ∈ Ioo (0 : ℝ) 1)
   have hu : h.val ≤ hi.val := by rw [standardSelfHeight_coe, ← he.2]; exact h.property.2
   exact ⟨h.val, lo.property.1.trans_le hl, hu.trans_lt hi.property.2⟩
 
-/-- The new height in the original puncture wall interval
-(X, lines 652–656 and 864–883). -/
+/-- Given `0 < δ < 1` and `0 < R < 1 / 15`, the smooth height of a point in
+the closed self band belongs to the original puncture wall interval
+(X, lines 648–655, 856–860, 867–874). -/
 def smoothSelfBandHeight {δ R : ℝ} (hδ : δ ∈ Ioo (0 : ℝ) 1)
     (hR : R ∈ Ioo (0 : ℝ) (1 / 15)) (v : UnitBandHeight) : selfHeights :=
   heightRangeInclusion hδ hR (SmoothSelfHeight.heightHomeomorph hδ.1 hR.1 v)
 
-/-- The native wall coordinate is the exact smooth scalar profile
-(X, lines 652–656 and 864–883). -/
+/-- Given `0 < δ < 1` and `0 < R < 1 / 15`, the underlying real coordinate
+of the new puncture wall height is the smooth scalar profile
+(X, lines 648–655, 856–860, 867–874). -/
 theorem smoothSelfBandHeight_coe {δ R : ℝ} (hδ : δ ∈ Ioo (0 : ℝ) 1)
     (hR : R ∈ Ioo (0 : ℝ) (1 / 15)) (v : UnitBandHeight) :
     (smoothSelfBandHeight hδ hR v).val = SmoothSelfHeight.height δ R v.val := rfl
@@ -107,19 +110,21 @@ private theorem height_endpoints (i : Fin 2) (v : UnitBandHeight)
 private abbrev signedHeightChange (i : Fin 2) : UnitBandHeight ≃ₜ UnitBandHeight :=
   selfBandHeightChange (oldHeight hδ hR) (newHeight hδ hR) i
 
-/-- The relative correction of both signed self-band heights, with a
-separately chosen support on each cuff (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1` and radii `0 < R b < 1 / 15`, construct the
+relative correction of both signed self-band heights (X, lines 648–655, 856–860, 867–874). -/
 def intrinsicSmoothSelfBandCorrection : MarkedSurface ≃ₜ MarkedSurface :=
   selfBandHeightHomeomorph (signedHeightChange hδ hR) (fun i v hv ↦
     selfBandHeightChange_fix (oldHeight hδ hR) (newHeight hδ hR) (height_endpoints hδ hR i v hv))
 
-/-- The open middle region in which the height is allowed to change
-(X, lines 652–656 and 864–883). -/
+/-- Given two widths `δ i`, the region in which the height may change
+consists of the points of the self cuff cylinders with `|v| < δ i`
+(X, lines 648–655, 856–860, 867–874). -/
 def selfBandHeightSupport (δ : Fin 2 → ℝ) : Set MarkedSurface :=
   ⋃ i, cuffInclusion i.castSucc '' (Prod.snd ⁻¹' {v : ℝ | |v| < δ i})
 
-/-- The relative correction fixes the standard marked cuffs pointwise
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1` and radii `0 < R b < 1 / 15`, the relative
+correction fixes the standard marked cuffs pointwise
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicSmoothSelfBandCorrection_markedCuff (j : Fin 3) (w : Circle) :
     intrinsicSmoothSelfBandCorrection hδ hR (markedCuff j w) = markedCuff j w := by
   apply selfBandHeightHomeomorph_markedCuff
@@ -130,14 +135,16 @@ theorem intrinsicSmoothSelfBandCorrection_markedCuff (j : Fin 3) (w : Circle) :
     simp [standardSelfHeightReal]
   exact congrArg Subtype.val (selfBandHeightChange_fix (oldHeight hδ hR) (newHeight hδ hR) he)
 
-/-- The whole external cylinder is fixed by the correction
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1` and radii `0 < R b < 1 / 15`, the correction
+fixes the whole external cuff cylinder
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicSmoothSelfBandCorrection_external (q : Circle × ℝ) :
     intrinsicSmoothSelfBandCorrection hδ hR (cuffInclusion 2 q) = cuffInclusion 2 q :=
   selfBandHeightHomeomorph_external _ _ q
 
-/-- The correction is the identity outside the chosen middle regions
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1` and radii `0 < R b < 1 / 15`, the correction
+is the identity outside the chosen middle regions
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicSmoothSelfBandCorrection_of_not_mem {x : MarkedSurface}
     (hx : x ∉ selfBandHeightSupport δ) : intrinsicSmoothSelfBandCorrection hδ hR x = x := by
   by_cases hb : ∃ i, x ∈ closedSelfBand i
@@ -151,9 +158,10 @@ theorem intrinsicSmoothSelfBandCorrection_of_not_mem {x : MarkedSurface}
         selfBandHeightChange_fix _ _ (newHeight_eq_oldHeight hδ hR i v hv)]
   · exact selfBandHeightHomeomorph_of_not_mem _ _ (fun i hi ↦ hb ⟨i, hi⟩)
 
-/-- The correction is the identity on a neighborhood of each standard
-height strictly beyond the chosen support, including the two band ends
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a band height
+with `δ i < |v|`, the correction is the identity on a neighborhood of
+each point at that height. This includes both band ends
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicSmoothSelfBandCorrection_eventuallyEq_id
     (i : Fin 2) (w : Circle) (v : UnitBandHeight) (hv : δ i < |v.val|) :
     (intrinsicSmoothSelfBandCorrection hδ hR : MarkedSurface → MarkedSurface)
@@ -172,7 +180,7 @@ variable {R : Bool → ℝ} (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
 
 private abbrev IntrinsicBoundary := ↥((𝓡∂ 3).boundary (Bar p hp))
 
-/-- The compact bar atlas used by its intrinsic boundary (X, lines 861–867). -/
+/-- The compact bar atlas used by its intrinsic boundary (X, lines 856–866). -/
 local instance smoothSelfBandBarChart : ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) :=
   barChartedSpace p hp
 
@@ -182,8 +190,10 @@ local instance smoothSelfBandBarManifold : IsManifold (𝓡∂ (2 + 1)) ∞ (Bar
 local instance smoothSelfBandBoundaryManifold : IsManifold (𝓡 2) ∞ (IntrinsicBoundary p hp) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- The corrected actual comparison has the old phase and the exact new
-native height throughout both closed self bands (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a comparison
+satisfying `RadialRescaledSelfBandFormula`, the corrected comparison has the
+original angular coordinate and the smooth height throughout both closed self bands
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicRadialRescaledSmoothSelfBand_eq
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : RadialRescaledSelfBandFormula p hp n R hR H)
     (i : Fin 2) (w : Circle) (v : UnitBandHeight) :
@@ -220,9 +230,10 @@ private theorem smoothWallParam_local {δ R : ℝ} (hδ : δ ∈ Ioo (0 : ℝ) 1
   have hcomp : IsLocalDiffeomorphAt cuffModel cuffModel ∞ (incl ∘ smoothWallParam hδ hR) q := h
   exact IsLocalDiffeomorphAt.of_comp_left (f := incl) hcomp (hIncl _) hc
 
-/-- The corrected comparison is a smooth local diffeomorphism along both
-complete open middle bands, including the marked self cuffs
-(X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, radii `0 < R b < 1 / 15`, and a comparison
+satisfying `RadialRescaledSelfBandFormula`, the corrected comparison is a smooth
+local diffeomorphism on both open self bands, including the marked self cuffs
+(X, lines 648–655, 856–860, 867–874). -/
 theorem intrinsicRadialRescaledSmoothSelfBand_local
     (H : MarkedSurface ≃ₜ IntrinsicBoundary p hp) (hH : RadialRescaledSelfBandFormula p hp n R hR H)
     (i : Fin 2) (w : Circle) (v : ℝ) (hv : v ∈ Ioo (-1) 1) :
@@ -246,10 +257,10 @@ theorem intrinsicRadialRescaledSmoothSelfBand_local
   exact IsLocalDiffeomorphAt.of_comp_right (e := source) (f := T) hcomp hsource
 
 set_option maxRecDepth 4096 in
-/-- One actual rescaled comparison, corrected on the prescribed middle regions,
-is smooth through both self cuffs. It retains all three cuff equations and the
-whole exterior collar equation. The original normalized pants formula applies
-wherever the correction is the identity (X, lines 652–656 and 864–883). -/
+/-- Given widths `0 < δ i < 1`, there is a rescaled comparison whose
+correction is smooth through both self cuffs. It retains all three cuff
+equations and the exterior collar equation. The original normalized pants
+formula applies wherever the correction is the identity (X, lines 648–655, 856–860, 867–874). -/
 theorem exists_intrinsicRadialRescaledStandardBoundary_smooth_selfBands :
     ∃ (R : Bool → ℝ) (hR : ∀ b, R b ∈ Ioo (0 : ℝ) (1 / 15))
       (E : Bool → (ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ)),
