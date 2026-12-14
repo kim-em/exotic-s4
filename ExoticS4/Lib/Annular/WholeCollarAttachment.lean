@@ -1,6 +1,9 @@
 module
 
 public import ExoticS4.Lib.Annular.SimultaneousPolarExterior
+public import ExoticS4.Lib.Annular.MovingPolarAttachment
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
+import TauCeti.Geometry.Manifold.Diffeomorph.Family
 
 /-!
 # Whole-complement attachments inside disjoint doubled input collars
@@ -495,5 +498,293 @@ def geometric :
       (retained U collar R d) (banks U collar K d) :=
   geometricExteriorHomeomorph φ (fun j ↦ (ports j).carries U sep collar hd hac hcb ())
     (retained_iff U sep collar hd hac hcb R inside) (banks_iff U sep collar hd hac hcb K clear)
+
+section Families
+
+local notation "Parameters" => Fin n → ℝ
+
+
+private def inwardWall (a : Parameters) (s : Parameters) (i : Fin n) : ℝ :=
+  a i - s i ^ 2
+
+private theorem inwardWall_le (s : Parameters) (i : Fin n) :
+    inwardWall a s i ≤ a i := sub_le_self _ (sq_nonneg _)
+
+private theorem contDiff_inwardWall (i : Fin n) :
+    ContDiff ℝ ∞ fun s : Parameters ↦ inwardWall a s i := by
+  unfold inwardWall
+  fun_prop
+
+private theorem contMDiff_radiusFamily (i : Fin n) :
+    ContMDiff (𝓘(ℝ, Parameters).prod 𝓘(ℝ)) 𝓘(ℝ) ∞
+      (fun z : Parameters × ℝ ↦ radius (inwardWall_le (a := a) z.1 i) (hcb i) z.2) := by
+  let upper (s : Parameters) := productRadius (inwardWall_le (a := a) s i) (hcb i)
+  let lower (s : Parameters) := productRadius (inwardWall_le (a := a) s i)
+    (c := inwardWall a s i - 2) (b := inwardWall a s i - 1) (by linarith)
+  have wall : ContDiff ℝ ∞ fun z : Parameters × ℝ ↦ inwardWall a z.1 i :=
+    (contDiff_inwardWall i).comp contDiff_fst
+  have upperSmooth : ContMDiff (𝓘(ℝ, Parameters).prod 𝓘(ℝ)) 𝓘(ℝ) ∞
+      (fun z : Parameters × ℝ ↦ upper z.1 z.2) := by
+    apply contMDiff_prod_modelWithCornersSelf_iff.mpr
+    apply contMDiff_iff_contDiff.mpr
+    simp only [upper, productRadius_apply, productMoveRadius, moveRadius]
+    have hden : b i - c i ≠ 0 := sub_ne_zero.mpr (hcb i).ne'
+    fun_prop
+  have lowerSmooth : ContMDiff (𝓘(ℝ, Parameters).prod 𝓘(ℝ)) 𝓘(ℝ) ∞
+      (fun z : Parameters × ℝ ↦ lower z.1 z.2) := by
+    apply contMDiff_prod_modelWithCornersSelf_iff.mpr
+    apply contMDiff_iff_contDiff.mpr
+    simp only [lower, productRadius_apply, productMoveRadius, moveRadius]
+    have den (z : Parameters × ℝ) : inwardWall a z.1 i - 1 - (inwardWall a z.1 i - 2) = 1 := by
+      ring
+    simp_rw [den, div_one]
+    fun_prop
+  exact (Diffeomorph.contMDiff_symm_family lowerSmooth (by simp)).comp
+    (contMDiff_fst.prodMk upperSmooth)
+
+omit [FiniteDimensional ℝ V] [IsManifold J ∞ Z] in
+private theorem contMDiff_gluedFamily (f : Parameters → Z → Z) (ρ : Parameters → Fin n → ℝ → ℝ)
+    (hsmooth : ∀ i, ContMDiff (𝓘(ℝ, Parameters).prod 𝓘(ℝ)) 𝓘(ℝ) ∞
+      (fun z : Parameters × ℝ ↦ ρ z.1 i z.2))
+    (hcollar : ∀ s i (y : Y), f s (collar i y).val = (collar i (ρ s i y.1, y.2)).val)
+    (hfixed : ∀ s z, z ∉ ⋃ i, shellSupport U collar (b := b) (d := inwardWall a s) i →
+      f s z = z) :
+    ContMDiff (𝓘(ℝ, Parameters).prod J) J ∞ (fun z : Parameters × Z ↦ f z.1 z.2) := by
+  classical
+  intro z
+  by_cases hit : ∃ i, z.2 ∈ U i
+  · obtain ⟨i, hi⟩ := hit
+    let O : TopologicalSpace.Opens (Parameters × Z) :=
+      ⟨Set.univ ×ˢ U i, isOpen_univ.prod (U i).isOpen⟩
+    let y : O := ⟨z, mem_univ _, hi⟩
+    let x (p : O) : U i := ⟨p.val.2, p.property.2⟩
+    have hx : ContMDiff (𝓘(ℝ, Parameters).prod J) J ∞ x :=
+      fun p ↦ (ContMDiffAt.subtypeVal_comp_iff (U i) x p).mp
+        (contMDiff_snd.comp contMDiff_subtypeVal).contMDiffAt
+    let coords (p : O) := (collar i).symm (x p)
+    have hcoords : ContMDiff (𝓘(ℝ, Parameters).prod J) JY ∞ coords :=
+      (collar i).symm.contMDiff.comp hx
+    have hs : ContMDiff (𝓘(ℝ, Parameters).prod J) 𝓘(ℝ, Parameters) ∞
+        (fun p : O ↦ p.val.1) := contMDiff_fst.comp contMDiff_subtypeVal
+    apply (contMDiffAt_subtype_iff (x := y)).mp
+    have smooth : ContMDiff (𝓘(ℝ, Parameters).prod J) J ∞
+        (fun p : O ↦ (collar i (ρ p.val.1 i (coords p).1, (coords p).2)).val) :=
+      contMDiff_subtypeVal.comp ((collar i).contMDiff.comp
+        (((hsmooth i).comp (hs.prodMk hcoords.fst)).prodMk hcoords.snd))
+    refine (smooth.congr fun p ↦ ?_).contMDiffAt (x := y)
+    have hp : (collar i (coords p)).val = p.val.2 :=
+      congrArg Subtype.val ((collar i).apply_symm_apply (x p))
+    exact (congrArg (f p.val.1) hp.symm).trans (hcollar _ i (coords p))
+  · let C (i : Fin n) : Set Z := shellSupport U collar (b := b)
+      (d := fun i ↦ inwardWall a z.1 i - 1) i
+    have hclosed (i : Fin n) : IsClosed (C i) :=
+      ((isCompact_Icc.prod (isCompact_univ (X := S))).image
+        (continuous_subtypeVal.comp (collar i).continuous)).isClosed
+    have hout : z.2 ∉ ⋃ i, C i := by
+      intro h
+      obtain ⟨i, y, _, he⟩ := mem_iUnion.mp h
+      exact hit ⟨i, he ▸ (collar i y).property⟩
+    have hs : ∀ᶠ p : Parameters × Z in 𝓝 z,
+        ∀ i, inwardWall a z.1 i - 1 < inwardWall a p.1 i := by
+      rw [Filter.eventually_all]
+      intro i
+      exact ((contDiff_inwardWall i).continuous.comp continuous_fst).continuousAt.eventually
+        (lt_mem_nhds (sub_lt_self _ zero_lt_one))
+    have hz : ∀ᶠ p : Parameters × Z in 𝓝 z, p.2 ∉ ⋃ i, C i :=
+      continuous_snd.continuousAt.eventually
+        ((isClosed_iUnion_of_finite hclosed).isOpen_compl.mem_nhds hout)
+    apply contMDiffAt_snd.congr_of_eventuallyEq
+    filter_upwards [hs, hz] with p hp hq
+    apply hfixed p.1 p.2
+    intro h
+    obtain ⟨i, y, hy, he⟩ := mem_iUnion.mp h
+    exact hq (mem_iUnion.mpr ⟨i, y, ⟨⟨by linarith [hy.1.1, hp i], hy.1.2⟩, hy.2⟩, he⟩)
+
+private def attachmentFamily (s : Parameters) : Z ≃ₘ⟮J, J⟯ Z :=
+  attachment U sep collar (inwardWall_le (a := a) s) hac hcb
+
+omit [FiniteDimensional ℝ V] [IsManifold J ∞ Z] in
+include sep in
+private theorem contMDiff_attachmentFamily :
+    ContMDiff (𝓘(ℝ, Parameters).prod J) J ∞
+      (fun z : Parameters × Z ↦ attachmentFamily U sep collar hac hcb z.1 z.2) :=
+  contMDiff_gluedFamily U collar _ _ (contMDiff_radiusFamily hcb)
+    (fun s i y ↦ attachment_collar U sep collar (inwardWall_le (a := a) s) hac hcb i y)
+    (fun s _ hz ↦
+      (attachment_off_support U sep collar (inwardWall_le (a := a) s) hac hcb hz).eq_of_nhds)
+
+omit [FiniteDimensional ℝ V] [IsManifold J ∞ Z] in
+include sep in
+private theorem contMDiff_attachmentFamily_symm :
+    ContMDiff (𝓘(ℝ, Parameters).prod J) J ∞
+      (fun z : Parameters × Z ↦ (attachmentFamily U sep collar hac hcb z.1).symm z.2) := by
+  let ρ (s : Parameters) (i : Fin n) :=
+    radius (inwardWall_le (a := a) s i) (hcb i)
+  refine contMDiff_gluedFamily U collar (a := a) (b := b)
+    (fun s z ↦ (attachmentFamily U sep collar hac hcb s).symm z) (fun s i ↦ (ρ s i).symm)
+    (fun i ↦ Diffeomorph.contMDiff_symm_family (f := fun s ↦ ρ s i)
+      (contMDiff_radiusFamily hcb i) (by simp : 1 ≤ (∞ : ℕ∞ω))) ?_ ?_
+  · intro s i y
+    apply (attachmentFamily U sep collar hac hcb s).symm_apply_eq.mpr
+    change (collar i y).val = attachment U sep collar (inwardWall_le (a := a) s) hac hcb
+      (collar i ((ρ s i).symm y.1, y.2)).val
+    rw [attachment_collar]
+    exact congrArg (fun r ↦ (collar i (r, y.2)).val) ((ρ s i).apply_symm_apply y.1).symm
+  · intro s z hz
+    exact (attachmentFamily U sep collar hac hcb s).symm_apply_eq.mpr
+      ((attachment_off_support U sep collar (inwardWall_le (a := a) s) hac hcb hz).eq_of_nhds.symm)
+
+variable {P : Type*} [TopologicalSpace P]
+  (wall : ∀ i : Fin n, C(P, Icc 0 (a i)))
+
+private theorem wall_le (p : P) (i : Fin n) : (wall i p : ℝ) ≤ a i :=
+  (wall i p).property.2
+
+private def wallParameter (p : P) (i : Fin n) : ℝ :=
+  Real.sqrt (a i - (wall i p : ℝ))
+
+private theorem continuous_wallParameter : Continuous (wallParameter wall) :=
+  continuous_pi fun i ↦ Real.continuous_sqrt.comp
+    (continuous_const.sub (continuous_subtypeVal.comp (wall i).continuous))
+
+private theorem inwardWall_wallParameter (p : P) :
+    inwardWall a (wallParameter wall p) = fun i ↦ (wall i p : ℝ) := by
+  ext i
+  simp [inwardWall, wallParameter, Real.sq_sqrt (sub_nonneg.mpr (wall_le wall p i))]
+
+local notation "Curves" => FramedCurveMaps I J M Z
+/-- Attach the disjoint shells at a parameter of the prescribed wall motion
+(F 388–398). -/
+def wallAttachment (p : P) : Z ≃ₘ⟮J, J⟯ Z :=
+  attachment U sep collar (fun i ↦ (wall i p).property.2) hac hcb
+
+local notation "motion" => wallAttachment U sep collar hac hcb wall
+
+omit [FiniteDimensional ℝ V] [IsManifold J ∞ Z] in
+private theorem attachmentFamily_wallParameter (p : P) :
+    attachmentFamily U sep collar hac hcb (wallParameter wall p) = motion p := by
+  let F (r : {r : Parameters // ∀ i, r i ≤ a i}) := attachment U sep collar r.property hac hcb
+  have he : (⟨inwardWall a (wallParameter wall p), inwardWall_le (wallParameter wall p)⟩ :
+      {r : Parameters // ∀ i, r i ≤ a i}) = ⟨fun i ↦ (wall i p : ℝ), wall_le wall p⟩ :=
+    Subtype.ext (inwardWall_wallParameter wall p)
+  have hl : attachmentFamily U sep collar hac hcb (wallParameter wall p) = F
+      ⟨inwardWall a (wallParameter wall p), inwardWall_le (wallParameter wall p)⟩ := rfl
+  have hr : motion p = F ⟨fun i ↦ (wall i p : ℝ), wall_le wall p⟩ := rfl
+  exact hl.trans ((congrArg F he).trans hr.symm)
+
+include sep in
+/-- Whole-complement attachment is continuous on the core and both tangent
+representatives in the weak Whitney topology (F 388–398). -/
+theorem continuous_pushAttachment :
+    Continuous (fun z : P × Curves ↦ pushFramedCurve (motion z.1) z.2) := by
+  have hf := MovingPolarExterior.continuous_mapCurve (I := I) (M := M) (IP := 𝓘(ℝ, Parameters))
+    (fun s ↦ (attachmentFamily U sep collar hac hcb s).toContMDiffMap)
+    (contMDiff_attachmentFamily U sep collar hac hcb)
+  exact (hf.comp ((continuous_wallParameter wall).prodMap continuous_id)).congr fun z ↦
+    congrArg (fun e ↦ pushFramedCurve e z.2)
+      (attachmentFamily_wallParameter U sep collar hac hcb wall z.1)
+
+include sep in
+/-- Inverse shell attachment is continuous on the core and both tangent
+representatives (F 388–398). -/
+theorem continuous_pullAttachment :
+    Continuous (fun z : P × Curves ↦ pushFramedCurve (motion z.1).symm z.2) := by
+  have hf := MovingPolarExterior.continuous_mapCurve (I := I) (M := M) (IP := 𝓘(ℝ, Parameters))
+    (fun s ↦ (attachmentFamily U sep collar hac hcb s).symm.toContMDiffMap)
+    (contMDiff_attachmentFamily_symm U sep collar hac hcb)
+  exact (hf.comp ((continuous_wallParameter wall).prodMap continuous_id)).congr fun z ↦
+    congrArg (fun (e : Z ≃ₘ⟮J, J⟯ Z) ↦ pushFramedCurve e.symm z.2)
+      (attachmentFamily_wallParameter U sep collar hac hcb wall z.1)
+
+local notation "Fiber" => fun r ↦ FramedExterior source (markings U collar ports r)
+  (retained U collar R r) (banks U collar K r)
+
+/-- A family of whole exteriors measured in the weak Whitney topology of the actual
+ambient complement, including walls on the direction spheres (F 388–398). -/
+abbrev MovingExterior :=
+  {z : P × Curves // ∃ f : Fiber (fun i ↦ (wall i z.1 : ℝ)), f.val = z.2}
+
+local notation "Moving" => MovingExterior U collar ports source R K wall
+
+/-- Simultaneous shell attachment and its inverse are continuous in the absolute
+weak Whitney topology of the entire complement (F 388–398). -/
+def movingParametrized : P × Fiber a ≃ₜ Moving := by
+  let e (p : P) := parametrized U sep collar (fun i ↦ (wall i p).property.2)
+    hac hcb ports source R K inside clear
+  let fwd (x : P × Fiber a) : Moving := ⟨(x.1, (e x.1 x.2).val), e x.1 x.2, rfl⟩
+  let back (y : Moving) : P × Fiber a := (y.val.1, (e y.val.1).symm y.property.choose)
+  refine ⟨⟨fwd, back, ?_, ?_⟩, ?_, ?_⟩
+  · intro x
+    exact Prod.ext rfl ((e x.1).symm_apply_eq.mpr (Subtype.ext (fwd x).property.choose_spec))
+  · intro y
+    exact Subtype.ext (Prod.ext rfl
+      ((congrArg Subtype.val ((e y.val.1).apply_symm_apply y.property.choose)).trans
+        y.property.choose_spec))
+  · exact (continuous_fst.prodMk ((continuous_pushAttachment U sep collar hac hcb wall).comp
+      (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)))).subtype_mk _
+  · refine (continuous_fst.comp continuous_subtypeVal).prodMk (continuous_induced_rng.mpr ?_)
+    refine ((continuous_pullAttachment U sep collar hac hcb wall).comp
+      continuous_subtypeVal).congr fun y ↦ ?_
+    exact congrArg (pushFramedCurve (motion y.val.1).symm) y.property.choose_spec.symm
+
+/-- Quotient the moving exterior within each parameter fibre by changes of source and
+of tangent representatives (F 319–324, 388–398). -/
+def MovingGeometric := Quot (fun x y : Moving ↦
+  ∃ h : x.val.1 = y.val.1, SameGeometricExterior (h ▸ x.property.choose) y.property.choose)
+
+instance : TopologicalSpace (MovingGeometric U collar ports source R K wall) :=
+  inferInstanceAs (TopologicalSpace (Quot _))
+
+/-- The whole exterior attachment on geometric families, including any point where one
+or more walls reach the exceptional spheres. The quotient topology is that of the moving
+ambient curves (F 319–324, 388–398). -/
+def movingGeometric [LocallyCompactSpace P] :
+    P × GeometricFramedExterior source (markings U collar ports a)
+      (retained U collar R a) (banks U collar K a) ≃ₜ
+    MovingGeometric U collar ports source R K wall := by
+  let e := movingParametrized U sep collar hac hcb ports source R K inside clear wall
+  let rel (x y : P × Fiber a) := x.1 = y.1 ∧ SameGeometricExterior x.2 y.2
+  refine (MovingPolarExterior.quotientProduct SameGeometricExterior).symm.trans
+    (Homeomorph.Quot.congr e (rX := rel) (rY := _) ?_)
+  rintro ⟨p, f⟩ ⟨q, g⟩
+  change (p = q ∧ SameGeometricExterior f g) ↔
+    ∃ h : p = q,
+      SameGeometricExterior (h ▸ (e (p, f)).property.choose) (e (q, g)).property.choose
+  by_cases hp : p = q
+  · subst q
+    let j := parametrized U sep collar (fun i ↦ (wall i p).property.2)
+      hac hcb ports source R K inside clear
+    let eₚ := attachment U sep collar (fun i ↦ (wall i p).property.2) hac hcb
+    have hc : CarriesCollars eₚ (markings U collar ports a)
+        (markings U collar ports (fun i ↦ (wall i p : ℝ))) :=
+      fun i ↦ (ports i).carries U sep collar (fun i ↦ (wall i p).property.2) hac hcb ()
+    have hr : ∀ x, eₚ x ∈ retained U collar R (fun i ↦ (wall i p : ℝ)) ↔
+        x ∈ retained U collar R a :=
+      retained_iff U sep collar (fun i ↦ (wall i p).property.2) hac hcb R inside
+    have hs : ∀ x, eₚ x ∈ banks U collar K (fun i ↦ (wall i p : ℝ)) ↔
+        x ∈ banks U collar K a :=
+      banks_iff U sep collar (fun i ↦ (wall i p).property.2) hac hcb K clear
+    have hf : (e (p, f)).property.choose = j f :=
+      Subtype.ext (e (p, f)).property.choose_spec
+    have hg : (e (p, g)).property.choose = j g :=
+      Subtype.ext (e (p, g)).property.choose_spec
+    constructor
+    · rintro ⟨_, h⟩
+      refine ⟨rfl, ?_⟩
+      change SameGeometricExterior (e (p, f)).property.choose (e (p, g)).property.choose
+      rw [hf, hg]
+      exact h.push eₚ hc hr hs
+    · rintro ⟨hₚ, h⟩
+      cases hₚ
+      change SameGeometricExterior (e (p, f)).property.choose (e (p, g)).property.choose at h
+      rw [hf, hg] at h
+      have hj : SameGeometricExterior (j f) (j g) := h
+      have back : SameGeometricExterior (j.symm (j f)) (j.symm (j g)) := hj.push eₚ.symm
+        (hc.symm eₚ) (fun y ↦ by simpa only [eₚ.apply_symm_apply] using (hr (eₚ.symm y)).symm)
+        (fun y ↦ by simpa only [eₚ.apply_symm_apply] using (hs (eₚ.symm y)).symm)
+      exact ⟨rfl, by simpa only [Homeomorph.symm_apply_apply] using back⟩
+  · simp [hp]
+
+end Families
 
 end ExoticS4.Annular.WholeCollarAttachment
