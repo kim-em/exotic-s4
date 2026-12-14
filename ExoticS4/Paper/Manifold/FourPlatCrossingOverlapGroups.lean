@@ -401,4 +401,21 @@ def outsideGroup (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) :
   (FundamentalGroup.homeomorphMulEquiv outsideProduct.symm x).trans
     ((removeHeight _).trans ((FundamentalGroup.homeomorphMulEquiv outsideModelChart _).trans (outsidePlaneGroup _)))
 
+/-- The interior component of the crossing overlap is path-connected (X l.947–955). -/
+theorem inside_overlap_pathConnected : PathConnectedSpace (Side (ball (-1 : ℂ) 1)) := by
+  let : ContractibleSpace Height :=
+    (convex_Ioo (-1 / 12 : ℝ) (1 / 12)).contractibleSpace ⟨0, by norm_num⟩
+  let : PathConnectedSpace InsideModel :=
+    insideModelChart.symm.surjective.pathConnectedSpace insideModelChart.symm.continuous
+  exact insideProduct.surjective.pathConnectedSpace insideProduct.continuous
+
+/-- The exterior component of the crossing overlap is path-connected (X l.947–955). -/
+theorem outside_overlap_pathConnected : PathConnectedSpace (Side ((closedBall (-1 : ℂ) 1)ᶜ)) := by
+  let : ContractibleSpace Height :=
+    (convex_Ioo (-1 / 12 : ℝ) (1 / 12)).contractibleSpace ⟨0, by norm_num⟩
+  let := threePointPlane_pathConnected
+  let : PathConnectedSpace OutsideModel :=
+    outsideModelChart.symm.surjective.pathConnectedSpace outsideModelChart.symm.continuous
+  exact outsideProduct.surjective.pathConnectedSpace outsideProduct.continuous
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
