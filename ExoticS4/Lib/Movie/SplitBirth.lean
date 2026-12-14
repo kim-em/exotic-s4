@@ -147,18 +147,24 @@ theorem continuation_exterior (b : ℝ) :
   TraceExterior.attach_agrees_exterior _ _ (fun z hz =>
     (lt_asymm (show b + 1 < z.2 0 from hz.1) (show z.2 0 < b + 1 from hz.2)).elim)
 
-/-- In the cup half-plane the full ordered normal equation is that of the
-same elementary graph (F l.1272–1279). -/
-theorem continuation_core (b : ℝ) :
-    AgreeOn (continuation L p b) (core b) (exterior L p b).innerDomain := by
-  have h : AgreeOn (core b) (exterior L p b).exterior
+/-- Pasting a core in the disjoint half-plane retains its whole defining
+map on that side (F l.1272–1279). -/
+theorem attach_agrees_core (b : ℝ) (S : SurfaceData (SlabSpace E3)) :
+    AgreeOn ((exterior L p b).attach S) S (exterior L p b).innerDomain := by
+  have h : AgreeOn S (exterior L p b).exterior
       ((exterior L p b).innerDomain ∩ (exterior L p b).outerDomain : Set (SlabSpace E3)) :=
     fun z hz => (lt_asymm (show b + 1 < z.2 0 from hz.1)
       (show z.2 0 < b + 1 from hz.2)).elim
-  have hmap : (core b).map (exterior L p b).placement.toHomeomorph.toEquiv = core b :=
-    congrArg₂ SurfaceData.mk (show id '' (core b).carrier = (core b).carrier from image_id _) rfl
-  rw [continuation, TraceExterior.attach, hmap]
+  have hmap : S.map (exterior L p b).placement.toHomeomorph.toEquiv = S :=
+    congrArg₂ SurfaceData.mk (show id '' S.carrier = S.carrier from image_id _) rfl
+  rw [TraceExterior.attach, hmap]
   exact pasteSurface_agree_left h
+
+/-- In the cup half-plane the full ordered normal equation is that of the
+same elementary graph (F l.1272–1279). -/
+theorem continuation_core (b : ℝ) :
+    AgreeOn (continuation L p b) (core b) (exterior L p b).innerDomain :=
+  attach_agrees_core L p b (core b)
 
 /-- The standard cup has no incoming circle below the critical height
 (F l.1274–1279). -/

@@ -78,26 +78,63 @@ theorem core_disk (b : ℝ) :
     (he _).symm.trans ((congrArg e ((hg u).trans h)).trans (he z))⟩,
     fun ⟨u, hu, h⟩ => ⟨u, hu, (hg u).symm.trans (congrArg e h)⟩⟩
 
+/-- A half-turn about the first spatial axis reverses the circle orientation
+in the projection plane and reverses the depth coordinate at the same
+time (F l.1272–1279). -/
+def halfTurn (z : SlabSpace E3) : SlabSpace E3 :=
+  (z.1, WithLp.toLp 2 ![z.2 0, -z.2 1, -z.2 2])
+
+/-- The half-turn preserves the cap carrier at all heights
+(F l.1272–1279). -/
+theorem halfTurn_mem_core (b : ℝ) (z : SlabSpace E3) :
+    halfTurn z ∈ (core b).carrier ↔ z ∈ (core b).carrier := by
+  simp [core, halfTurn, MorseModel.normal_eq_zero_iff, SplitBirth.coordinates, MorseModel.height]
+
+/-- The oriented cap uses the transported normal equation for the chosen
+circle orientation (F l.1272–1279). -/
+def orientedCore (reversed : Bool) (b : ℝ) : SurfaceData (SlabSpace E3) :=
+  ⟨(core b).carrier, fun z => (core b).f (if reversed then halfTurn z else z)⟩
+
+/-- For either circle orientation the vertical normal phase is constant,
+so the incoming circle has zero framing correction (F l.1276–1279). -/
+theorem orientedCore_lower_vertical (reversed : Bool) (b : ℝ) (z : E3)
+    (hz : (-1, z) ∈ (core b).carrier) (t : ℝ) :
+    (orientedCore reversed b).f (-1, z + EuclideanSpace.single 2 t) =
+      WithLp.toLp 2 ![0, if reversed then -t else t] := by
+  cases reversed
+  · exact core_lower_vertical b z hz t
+  · obtain ⟨hr, hd⟩ := (core_endpoints b z).1.mp hz
+    simp [orientedCore, halfTurn, core, SplitBirth.coordinates, MorseModel.normal,
+      MorseModel.height, EuclideanSpace.single, hd]
+    linarith
+
 /-- Paste the cap and the physical exterior between the same two height cuts
 (F l.1272–1279). -/
-def continuation (b : ℝ) : SurfaceData (SlabSpace E3) :=
-  (SplitBirth.exterior L p b).attach (core b)
+def continuation (reversed : Bool) (b : ℝ) : SurfaceData (SlabSpace E3) :=
+  (SplitBirth.exterior L p b).attach (orientedCore reversed b)
 
 /-- The full original normal equation is preserved throughout the stationary
 exterior (F l.1272–1279). -/
-theorem continuation_exterior (b : ℝ) :
-    AgreeOn (continuation L p b) (productTrace (SplitBirth.profile L p) univ)
+theorem continuation_exterior (reversed : Bool) (b : ℝ) :
+    AgreeOn (continuation L p reversed b) (productTrace (SplitBirth.profile L p) univ)
       (SplitBirth.exterior L p b).outerDomain :=
   TraceExterior.attach_agrees_exterior _ _ (fun z hz =>
     (lt_asymm (show b + 1 < z.2 0 from hz.1) (show z.2 0 < b + 1 from hz.2)).elim)
 
+/-- The placed cap retains the oriented normal equation on the whole
+open half-plane, including normal offsets (F l.1272–1279). -/
+theorem continuation_core (reversed : Bool) (b : ℝ) :
+    AgreeOn (continuation L p reversed b) (orientedCore reversed b)
+      (SplitBirth.exterior L p b).innerDomain :=
+  SplitBirth.attach_agrees_core L p b (orientedCore reversed b)
+
 /-- The pasted trace has exactly the prescribed slices
 (F l.1272–1279). -/
-theorem continuation_mem_iff (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b)
+theorem continuation_mem_iff (reversed : Bool) (b : ℝ) (hb : ∀ a : Parameter L, point L p a 0 < b)
     (t : ℝ) (z : E3) :
-    (t, z) ∈ (continuation L p b).carrier ↔
+    (t, z) ∈ (continuation L p reversed b).carrier ↔
       z ∈ (SplitBirth.profile L p).carrier ∨ (t, z) ∈ (core b).carrier :=
-  SplitBirth.attach_mem_iff L p b hb (core b) (core_separated b) t z
+  SplitBirth.attach_mem_iff L p b hb (orientedCore reversed b) (core_separated b) t z
 
 section Film
 
@@ -110,8 +147,8 @@ local notation "n₀" => ((0 : ℤ) + (-1))
 as a split cup (F l.1272–1279). -/
 def continuedCap {C C' : Type} {B : DiagramBoundary C} {B' : DiagramBoundary C'}
     {H : FramedContext P k B B'} :
-    SplitBirth.BirthExterior H → SurfaceData (SlabSpace E3)
-  | .split (L := L) (p := p) _ _ b _ => continuation L p b
+    (reversed : Bool) → SplitBirth.BirthExterior H → SurfaceData (SlabSpace E3)
+  | reversed, .split (L := L) (p := p) _ _ b _ => continuation L p reversed b
 
 /-- Store the degree on the empty outgoing leaf of the cap. Its incoming
 circle is unshifted because the two shifts on that leaf sum to zero
@@ -166,8 +203,10 @@ def targetNormalization (D : Diagram P k Empty) :
 (F l.1272–1279). -/
 def normalizedMap (D : FramedDiagram P k B₀)
     (ext : SplitBirth.BirthExterior (SplitBirth.framedContext D)) :
-    ((SplitBirth.context D.diagram).plug (MorseModel.roundDiagram n₀ 1).diagram).complex ⟶
+    ((SplitBirth.context D.diagram).plug (MorseModel.roundDiagram 0 0).diagram).complex ⟶
       (FoamCat.shiftCx (-1)).obj D.diagram.complex :=
+  eqToHom (congrArg (fun E : FramedDiagram P k B₀ =>
+    ((SplitBirth.context D.diagram).plug E.diagram).complex) source_unshifted.symm) ≫
   (film D ext).rawMap (LocalTemplates.SignedEvaluator.eventMap (SplitBirth.evaluator P k)) ≫
     (targetNormalization D.diagram).hom ≫
     (FoamCat.shiftCx (-1)).map (SplitBirth.sourceNormalization D).hom
@@ -176,9 +215,9 @@ def normalizedMap (D : FramedDiagram P k B₀)
 by one in reduced homology (F l.1276–1280). -/
 theorem normalizedMap_mem (D : FramedDiagram P k B₀)
     (ext : SplitBirth.BirthExterior (SplitBirth.framedContext D)) {h q : ℤ}
-    {x : ((SplitBirth.context D.diagram).plug (MorseModel.roundDiagram n₀ 1).diagram).linkComplex.H}
+    {x : ((SplitBirth.context D.diagram).plug (MorseModel.roundDiagram 0 0).diagram).linkComplex.H}
     (hx : x ∈ ((SplitBirth.context D.diagram).plug
-      (MorseModel.roundDiagram n₀ 1).diagram).linkComplex.Hdeg h q) :
+      (MorseModel.roundDiagram 0 0).diagram).linkComplex.Hdeg h q) :
     FoamCat.Reduced.mapFromShift Diagram.vacuum (-1) (normalizedMap D ext) x ∈
       D.diagram.linkComplex.Hdeg h (-1 + q) :=
   FoamCat.Reduced.mapFromShift_mem _ _ hx

@@ -9,6 +9,7 @@ public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
 public import ExoticS4.Lib.Movie.SplitDeath
+public import ExoticS4.Lib.Movie.SplitSaddle
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -377,7 +378,7 @@ namespace SphericalCobordism
 
 open Gl2.Tangle SmoothSphericalCrossings
 
-section SplitBirthBand
+section SplitMorseBands
 
 variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
   (hK : ∀ v, IsVertexSquare L p v (K v))
@@ -385,6 +386,8 @@ variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (
   {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
 
 local notation "c₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+
+section SplitBirthBand
 
 /-- The first split birth band uses a cup to the right of the entire
 projected link and all of its vertex squares (F l.1272–1279). -/
@@ -464,31 +467,26 @@ end SplitBirthBand
 
 section SplitDeathBand
 
-variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
-  (hK : ∀ v, IsVertexSquare L p v (K v))
-  (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
-  {R : Type} [CommRing R] (P : Gl2.Pigments R) (k : Type)
-
-local notation "c₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
+variable (reversed : Bool)
 
 /-- The standard split death in the same half-plane as the split birth
 (F l.1272–1279). -/
 def splitDeathBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
-  traceOn (SplitDeath.continuedCap (splitBirthBandExterior hK hdisj P k)) (Icc (-1) 1)
+  traceOn (SplitDeath.continuedCap reversed (splitBirthBandExterior hK hdisj P k)) (Icc (-1) 1)
 
 /-- The split critical band consists of the actual stationary exterior and
 the embedded cap over the closed unit disk (F l.1272–1279). -/
 theorem splitDeathBandTrace_geometry :
     Manifold.IsSmoothEmbedding 𝓘(ℝ, MorseModel.Domain)
         𝓘(ℝ, SlabSpace (EuclideanSpace ℝ (Fin 3))) ∞ (SplitBirth.translatedGraph .death c₀) ∧
-      (splitDeathBandTrace hK hdisj P k).carrier =
+      (splitDeathBandTrace hK hdisj P k reversed).carrier =
         (Icc (-1 : ℝ) 1 ×ˢ (SplitBirth.profile L p).carrier) ∪
           SplitBirth.translatedGraph .death c₀ '' {u | MorseModel.height .birth u ≤ 1} := by
   refine ⟨SplitBirth.translatedGraph_isSmoothEmbedding .death c₀, ?_⟩
   rw [← SplitDeath.core_disk]
   ext z
-  change (z ∈ (SplitDeath.continuation L p c₀).carrier ∧ z.1 ∈ Icc (-1) 1) ↔ _
-  rw [SplitDeath.continuation_mem_iff L p c₀
+  change (z ∈ (SplitDeath.continuation L p reversed c₀).carrier ∧ z.1 ∈ Icc (-1) 1) ↔ _
+  rw [SplitDeath.continuation_mem_iff L p reversed c₀
     (SplitBirth.exists_exterior_bound L p hK).choose_spec.1]
   change (_ ∨ _) ∧ _ ↔ (_ ∧ _) ∨ (_ ∧ _)
   tauto
@@ -496,15 +494,15 @@ theorem splitDeathBandTrace_geometry :
 /-- The first cut adds the zero-depth circle to the original link.
 The last cut contains just the original link (F l.1272–1279). -/
 theorem splitDeathBandTrace_endpoints (z : EuclideanSpace ℝ (Fin 3)) :
-    ((-1, z) ∈ (splitDeathBandTrace hK hdisj P k).carrier ↔
+    ((-1, z) ∈ (splitDeathBandTrace hK hdisj P k reversed).carrier ↔
       z ∈ (SplitBirth.profile L p).carrier ∨
         (z 0 - (c₀ + 3)) ^ 2 + (z 1) ^ 2 = 1 ∧ z 2 = 0) ∧
-    ((1, z) ∈ (splitDeathBandTrace hK hdisj P k).carrier ↔
+    ((1, z) ∈ (splitDeathBandTrace hK hdisj P k reversed).carrier ↔
       z ∈ (SplitBirth.profile L p).carrier) := by
-  change ((-1, z) ∈ (SplitDeath.continuation L p c₀).carrier ∧
-    (-1 : ℝ) ∈ Icc (-1) 1 ↔ _) ∧ ((1, z) ∈ (SplitDeath.continuation L p c₀).carrier ∧
+  change ((-1, z) ∈ (SplitDeath.continuation L p reversed c₀).carrier ∧
+    (-1 : ℝ) ∈ Icc (-1) 1 ↔ _) ∧ ((1, z) ∈ (SplitDeath.continuation L p reversed c₀).carrier ∧
       (1 : ℝ) ∈ Icc (-1) 1 ↔ _)
-  simp only [SplitDeath.continuation_mem_iff L p c₀
+  simp only [SplitDeath.continuation_mem_iff L p reversed c₀
     (SplitBirth.exists_exterior_bound L p hK).choose_spec.1, (SplitDeath.core_endpoints c₀ z).1,
     (SplitDeath.core_endpoints c₀ z).2, or_false, left_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1),
     right_mem_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1), and_true]
@@ -513,8 +511,8 @@ theorem splitDeathBandTrace_endpoints (z : EuclideanSpace ℝ (Fin 3)) :
 vertex squares (F l.1272–1279). -/
 theorem splitDeathBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
     (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
-    (splitDeathBandTrace hK hdisj P k).f z = normalEquation L p z.2 :=
-  (SplitDeath.continuation_exterior L p c₀ z
+    (splitDeathBandTrace hK hdisj P k reversed).f z = normalEquation L p z.2 :=
+  (SplitDeath.continuation_exterior L p reversed c₀ z
     (((SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz).trans (lt_add_one c₀))).2
 
 variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
@@ -523,7 +521,7 @@ variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
 the outgoing vacuum factor (F l.1272–1283). -/
 def evalSplitDeathBand :
     ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
-      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.H →ₗ[k]
+      (MorseModel.roundDiagram 0 0).diagram).linkComplex.H →ₗ[k]
       (globalFramedDiagram hK hdisj P k).diagram.linkComplex.H :=
   FoamCat.Reduced.mapFromShift Diagram.vacuum (-1)
     (SplitDeath.normalizedMap _ (splitBirthBandExterior hK hdisj P k))
@@ -532,15 +530,84 @@ def evalSplitDeathBand :
 (F l.1276–1280). -/
 theorem evalSplitDeathBand_mem
     {h q : ℤ} {x : ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
-      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.H}
+      (MorseModel.roundDiagram 0 0).diagram).linkComplex.H}
     (hx : x ∈ ((SplitBirth.context (globalFramedDiagram hK hdisj P k).diagram).plug
-      (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).linkComplex.Hdeg h q) :
+      (MorseModel.roundDiagram 0 0).diagram).linkComplex.Hdeg h q) :
     evalSplitDeathBand hK hdisj P k x ∈
       (globalFramedDiagram hK hdisj P k).diagram.linkComplex.Hdeg h (-1 + q) :=
   SplitDeath.normalizedMap_mem _ _ hx
 
 end SplitDeathBand
 
+section SplitSaddleBand
+
+variable (split : Bool)
+
+/-- The saddle exterior uses the same bound as the split birth, while
+the two closing arcs are indexed by the time direction (F l.582–598). -/
+def splitSaddleBandExterior :
+    SplitSaddle.Exterior (SplitSaddle.framedContext split (globalFramedDiagram hK hdisj P k)) :=
+  .split hK hdisj split c₀ (SplitBirth.exists_exterior_bound L p hK).choose_spec.1
+
+/-- The closed saddle with the given projected spectator and the
+four original lateral ports, between the two regular cuts (F l.582–598). -/
+def splitSaddleBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
+  traceOn (splitSaddleBandExterior hK hdisj P k split).continued
+    (Icc (MorseModel.cutHeight false) (MorseModel.cutHeight true))
+
+/-- The two cuts of the assembled saddle band are exactly the cuts of
+the placed template and the stationary spectator (F l.582–598). -/
+theorem splitSaddleBandTrace_slice (upper : Bool) (z : EuclideanSpace ℝ (Fin 3)) :
+    let s := MorseModel.cutHeight upper
+    (s, z) ∈ (splitSaddleBandTrace hK hdisj P k split).carrier ↔
+      z ∈ (SplitBirth.profile L p).carrier ∨
+      (s, z) ∈ MorseModel.PlanarSaddle.orientedPlace split (c₀ + 3) ''
+        (MorseModel.saddleSeam upper).carrier ∨
+      ∃ i : Fin 2, ∃ q : ℝ, |q| ≤ 1 ∧
+        MorseModel.PlanarSaddle.orientedExteriorFrom split (c₀ + 3) i s q 0 0 = (s, z) := by
+  have hs : MorseModel.cutHeight upper ∈ Icc (MorseModel.cutHeight false)
+      (MorseModel.cutHeight true) := by cases upper <;> norm_num [MorseModel.cutHeight]
+  change ((_ ∈ (SplitSaddle.continuation L p split c₀).carrier) ∧ _ ∈ Icc _ _) ↔ _
+  rw [and_iff_left hs]
+  exact SplitSaddle.continuation_slice L p split c₀
+    (SplitBirth.exists_exterior_bound L p hK).choose_spec.1 upper z
+
+/-- The geometric band retains the whole framed projection at each vertex
+of the stationary exterior (F l.1272–1279). -/
+theorem splitSaddleBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
+    (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
+    (splitSaddleBandTrace hK hdisj P k split).f z = normalEquation L p z.2 :=
+  (SplitSaddle.continuation_exterior L p split c₀ z
+    (((SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz).trans (lt_add_one c₀))).2
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+local notation "Dₛ" => globalFramedDiagram hK hdisj P k
+
+/-- The split saddle band is evaluated by its placed signed saddle
+(F l.1272–1283). -/
+def evalSplitSaddleBand :
+    ((SplitSaddle.context split (Dₛ).diagram).plug
+      (MorseModel.saddleDiagram false 0).diagram).linkComplex.H →ₗ[k]
+      ((SplitSaddle.context split (Dₛ).diagram).plug
+      (MorseModel.saddleDiagram true 0).diagram).linkComplex.H :=
+  FoamCat.Reduced.mapFromShift Diagram.vacuum 1
+    (SplitSaddle.normalizedMap split _ (splitSaddleBandExterior hK hdisj P k split))
+
+/-- The signed saddle band has bidegree `(0,1)` (F l.1276–1280). -/
+theorem evalSplitSaddleBand_mem {h q : ℤ}
+    {x : ((SplitSaddle.context split (Dₛ).diagram).plug
+      (MorseModel.saddleDiagram false 0).diagram).linkComplex.H}
+    (hx : x ∈ ((SplitSaddle.context split (Dₛ).diagram).plug
+      (MorseModel.saddleDiagram false 0).diagram).linkComplex.Hdeg h q) :
+    evalSplitSaddleBand hK hdisj P k split x ∈
+      ((SplitSaddle.context split (Dₛ).diagram).plug
+      (MorseModel.saddleDiagram true 0).diagram).linkComplex.Hdeg h (1 + q) :=
+  SplitSaddle.normalizedMap_mem split _ _ hx
+
+end SplitSaddleBand
+
+end SplitMorseBands
 
 end SphericalCobordism
 

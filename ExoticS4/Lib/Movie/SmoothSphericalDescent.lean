@@ -4,6 +4,7 @@ module
 public import ExoticS4.Lib.Movie.SmoothFramedMovies
 public import ExoticS4.Lib.Movie.SphericalEvaluation
 public import ExoticS4.Lib.Movie.SplitDeath
+public import ExoticS4.Lib.Movie.SplitSaddle
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -190,10 +191,44 @@ theorem splitDeath_moveRegularSubdivision (i : Fin (Nat.card (projectionVertices
         (SplitDeath.targetNormalization D).hom ≫
         (FoamCat.shiftCx (-1)).map
           (SplitBirth.recut r (MorseModel.emptyDiagram 0).diagram).iso.hom =
-      (SplitBirth.recut r (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).iso.hom ≫
+      (SplitBirth.recut r
+          (MorseModel.roundDiagram ((0 : ℤ) + (-1)) 1).diagram).iso.hom ≫
         (SplitBirth.context E).map (MorseModel.death ((0 : ℤ) + (-1))).map ≫
           (SplitDeath.targetNormalization E).hom :=
   SplitDeath.recut_naturality _
+
+set_option maxHeartbeats 1000000 in
+-- The dependent contexts expand the original vertex tensor and the four-port closure.
+/-- Moving the subdivision through the physical regular port commutes with
+the signed saddle and its outgoing normalization (F l.1272–1283). -/
+theorem splitSaddle_moveRegularSubdivision (split : Bool)
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let c := VertexPiece.regularLabel hw
+    let X := VertexPiece.regularFoam P k hw
+    let q := normalFramingShift L p
+    let D := (globalVertexContext hK hdisj P k i q).plug (.flat (X.cutStrand c true))
+    let E := (globalVertexContextWithExterior hK hdisj P k i
+      (subdividedExterior hK hdisj P k i c q)).plug ((vertexPiece hK (v₀ i)).diagram P k)
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw q
+    (SplitSaddle.context split D).map (MorseModel.saddle 0).map ≫
+        (SplitSaddle.targetNormalization split D).hom ≫
+        (FoamCat.shiftCx 1).map
+          (SplitSaddle.recut split r (MorseModel.saddleDiagram true 0).diagram).iso.hom =
+      (SplitSaddle.recut split r
+          (MorseModel.saddleDiagram false 0).diagram).iso.hom ≫
+        (SplitSaddle.context split E).map (MorseModel.saddle 0).map ≫
+          (SplitSaddle.targetNormalization split E).hom :=
+  SplitSaddle.recut_naturality split _
 
 end SmoothSphericalCrossings
 
