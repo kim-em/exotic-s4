@@ -147,38 +147,44 @@ private theorem isSmoothEmbedding_depthFlow :
   rw [heq] at hcomp
   exact (isImmersionAt_comp_subtypeVal_iff (U := W)).mp hcomp
 
-/-- Flow the lower circle across the band. Depth distinguishes the times, and backward flow
-recovers the initial point. Both recoveries are smooth, including at the boundary of the
-parameter annulus (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a jointly smooth flow `φ` on a boundaryless Hausdorff smooth surface, a smooth depth
+function `depth`, a smooth circle embedding `f`, and `a < b` such that `depth` increases at
+unit speed along the flow from `a` to `b` on `f`, flowing the lower circle across the band gives
+a smooth embedding of `Circle × unitInterval`. Depth distinguishes the times, and backward flow
+recovers the initial point smoothly, including at the boundary of the parameter annulus
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def smoothAnnularProductOfDepthFlow :
     SmoothEmbedding ((𝓡 1).prod (𝓡∂ 1)) J ∞ (Circle × unitInterval) M :=
   let hemp := isSmoothEmbedding_depthFlow φ hφ depth f hab hdim hdepth
   ⟨⟨_, hemp.contMDiff⟩, hemp⟩
 
-/-- The annular product evaluates by flowing for the specified fraction of the traversal
-time (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the depth-flow hypotheses of `smoothAnnularProductOfDepthFlow`, the annular product
+evaluates by flowing for the specified fraction of the traversal time
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 @[simp]
 theorem smoothAnnularProductOfDepthFlow_apply (p : Circle × unitInterval) :
     smoothAnnularProductOfDepthFlow φ hφ depth f hab hdim hdepth p =
       φ ((b - a) * (p.2 : ℝ)) (f p.1) := by rfl
 
-/-- The lower endpoint has the given lower parametrization
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the depth-flow hypotheses of `smoothAnnularProductOfDepthFlow`, the lower endpoint has
+the given lower parametrization (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem smoothAnnularProductOfDepthFlow_zero (w : Circle) :
     smoothAnnularProductOfDepthFlow φ hφ depth f hab hdim hdepth (w, 0) = f w := by
   change φ ((b - a) * (0 : ℝ)) (f w) = f w
   rw [mul_zero, φ.map_zero_apply]
 
-/-- The upper endpoint is the lower circle flowed for the full traversal time
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the depth-flow hypotheses of `smoothAnnularProductOfDepthFlow`, the upper endpoint is
+the lower circle flowed for the full traversal time
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem smoothAnnularProductOfDepthFlow_one (w : Circle) :
     smoothAnnularProductOfDepthFlow φ hφ depth f hab hdim hdepth (w, 1) = φ (b - a) (f w) := by
   change φ ((b - a) * (1 : ℝ)) (f w) = φ (b - a) (f w)
   rw [mul_one]
 
-/-- The upper endpoint has the image of the supplied upper parametrization if that
-parametrization covers the upper level and its backward flow lies in the lower circle
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the depth-flow hypotheses of `smoothAnnularProductOfDepthFlow`, an upper
+parametrization `g` covering `depth ⁻¹' {b}`, and backward-flow containment
+`φ (-(b - a)) (g w) ∈ range f`, the upper endpoint image equals `range g`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem range_smoothAnnularProductOfDepthFlow_one {g : Circle → M}
     (hg : range g = depth ⁻¹' {b})
     (hback : ∀ w, φ (-(b - a)) (g w) ∈ range f) :
@@ -197,9 +203,10 @@ theorem range_smoothAnnularProductOfDepthFlow_one {g : Circle → M}
     change φ ((b - a) * (1 : ℝ)) (f z) = g w
     rw [mul_one, hz, ← φ.map_add, add_neg_cancel, φ.map_zero_apply]
 
-/-- If the lower circle covers the lower level and each band point flows back to this
-level in the time prescribed by its depth, the annular product covers the entire band
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given the depth-flow hypotheses of `smoothAnnularProductOfDepthFlow`, a lower circle
+covering `depth ⁻¹' {a}`, and backward flow returning each point of `depth ⁻¹' Icc a b` to
+depth `a` in time `a - depth x`, the annular product covers the entire band `depth ⁻¹' Icc a b`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem range_smoothAnnularProductOfDepthFlow
     (hf : range f = depth ⁻¹' {a})
     (hback : ∀ x ∈ depth ⁻¹' Icc a b, depth (φ (a - depth x) x) = a) :
@@ -224,9 +231,9 @@ theorem range_smoothAnnularProductOfDepthFlow
     rw [hw, mul_comm, div_mul_cancel₀ _ (sub_ne_zero.mpr hab.ne'), ← φ.map_add]
     rw [show depth x - a + (a - depth x) = 0 by ring, φ.map_zero_apply]
 
-/-- Integrate a unit depth derivative along a complete flow over any orbit segment contained
-in the region where the vector field is normalized
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a `C^1` complete vector field `v` with unit `depth`-derivative on `K` and an orbit
+segment over `uIcc 0 t` contained in `K`, the depth increases by `t` along the global flow
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem depth_globalFlow_eq_add_of_forall_mem {v : (x : M) → TangentSpace J x}
     (hv : ContMDiff J J.tangent 1 (T% v)) (hc : IsCompleteVectorField v)
     {K : Set M} (hrate : ∀ x ∈ K, mvfderiv J (depth : M → ℝ) x (v x) = 1)

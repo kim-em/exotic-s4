@@ -1,12 +1,10 @@
 # Smooth annular products from a depth flow
 
-Claim `I.10.satellite-annular-products-from-depth-flow-full-gate`, based on
-`92fa2653`. Paper X, §2.2, lines 652–656, describes the attaching pairs of
+Paper X, §2.2, lines 652–656, describes the attaching pairs of
 pants and their identifications. Section 2.4, lines 864–883, describes the
 knot-bar gluing and the choice of the separating exterior cuff. The results
 below give a conditional construction of annular products and parametrized
 isotopies for the preferred exterior cuff comparison.
-[Paper X](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf)
 
 ## Annular embedding and its image
 

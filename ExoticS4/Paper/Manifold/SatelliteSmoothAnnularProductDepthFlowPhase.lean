@@ -29,25 +29,27 @@ section UpperPhase
 variable (P : SmoothEmbedding ((𝓡 1).prod (𝓡∂ 1)) J ∞ (Circle × unitInterval) M)
   (g : SmoothEmbedding (𝓡 1) J ∞ Circle M)
 
-/-- The change of parametrization from the prescribed upper circle to the time-one circle
-of an annular product with the same upper boundary image
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an annular smooth embedding `P`, a circle smooth embedding `g`, and equality of
+`range g` with the time-one boundary of `P`, the induced circle diffeomorphism from `g` to
+the time-one circle of `P` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 def smoothAnnularProductUpperPhase
     (h : range g = range (fun w : Circle ↦ P (w, 1))) : CircleDiff :=
   (g.isSmoothEmbedding.exists_diffeomorph_of_range_eq
     (isSmoothEmbedding_smoothAnnularProductSlice P 1) h).choose
 
-/-- The upper phase identifies the two upper circle parametrizations pointwise
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an annular smooth embedding `P`, a circle smooth embedding `g`, and equality of
+`range g` with the time-one boundary of `P`, the upper phase identifies the two upper circle
+parametrizations pointwise (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem smoothAnnularProductUpperPhase_apply
     (h : range g = range (fun w : Circle ↦ P (w, 1))) (w : Circle) :
     P (smoothAnnularProductUpperPhase P g h w, 1) = g w :=
   (g.isSmoothEmbedding.exists_diffeomorph_of_range_eq
     (isSmoothEmbedding_smoothAnnularProductSlice P 1) h).choose_spec w
 
-/-- If the upper phase has degree one, the annular product gives an isotopy from its
-time-zero parametrization to the prescribed upper parametrization. The track is exactly
-the compact annular image (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given an annular smooth embedding `P` whose time-zero boundary is `f`, a circle smooth
+embedding `g` with the same image as the time-one boundary of `P`, and degree one for the
+induced upper phase diffeomorphism, there is a smooth isotopy from `f` to `g` whose compact
+track is `range P` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_smoothIsotopyOfSmoothAnnularProductWithUpperParametrization
     {f : C^∞⟮𝓡 1, Circle; J, M⟯} (h₀ : ∀ w, P (w, 0) = f w)
     (h : range g = range (fun w : Circle ↦ P (w, 1)))
@@ -67,10 +69,12 @@ variable [T2Space M] (φ : Flow ℝ M)
   (f g : SmoothEmbedding (𝓡 1) J ∞ Circle M) {a b : ℝ} (hab : a < b)
   (hdim : Module.finrank ℝ E = 2)
 
-/-- Flow the lower circle across the band, identify the upper boundary by backward flow,
-and interpolate its degree-one phase. The isotopy has the given parametrizations and its
-compact track is exactly the image swept out by the lower circle
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a jointly smooth flow `φ` on a boundaryless Hausdorff smooth surface advancing
+`depth` at unit speed from `a` to `b` on `f`, a circle smooth embedding `g` covering
+`depth ⁻¹' {b}` whose backward flow lies in `range f`, and degree one for every upper phase
+diffeomorphism induced by `φ (b - a)`, there is a smooth isotopy from `f` to `g` whose compact
+track is the image of `smoothAnnularProductOfDepthFlow`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_smoothIsotopyOfDepthFlow
     (hdepth : ∀ (w : Circle) (t : unitInterval),
       depth (φ ((b - a) * (t : ℝ)) (f w)) = a + (b - a) * (t : ℝ))
@@ -92,9 +96,11 @@ theorem exists_smoothIsotopyOfDepthFlow
     smoothAnnularProductUpperPhase_apply P g hend w
 
 include hφ hab hdim in
-/-- When the circles parametrize the entire bounding levels and the flow advances depth
-at unit speed between levels of the band, the degree-one isotopy has track exactly the
-closed band (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a jointly smooth flow `φ` on a boundaryless Hausdorff smooth surface advancing
+`depth` by signed elapsed time within `Icc a b`, circle smooth embeddings `f` and `g` covering
+`depth ⁻¹' {a}` and `depth ⁻¹' {b}`, and degree one for every upper phase diffeomorphism
+induced by `φ (b - a)`, there is a smooth isotopy from `f` to `g` whose compact track is the
+closed band `depth ⁻¹' Icc a b` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_smoothIsotopyOfDepthFlowOnBand
     (hf : range f = depth ⁻¹' {a}) (hg : range g = depth ⁻¹' {b})
     (hadvance : ∀ x t, depth x ∈ Icc a b → depth x + t ∈ Icc a b →
