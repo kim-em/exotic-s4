@@ -435,16 +435,18 @@ structure MeridianSweep where
   pole_eq : ∀ t : AllTimes,
     disk.placement.pole disk.base.point t = C.lift (meridianPole radius t)
 
-/-- The model uses a round positive disk of sufficiently small radius and
-two joining intervals inside the original link neighbourhood
-(MWW Lemma 4.11 and l.1089–1095). -/
-theorem exists_meridianSweep : Nonempty C.MeridianSweep := by
+/-- The positive transverse disk can have radius at most one sixteenth of
+the support radius. Both joining intervals lie inside the straightened
+link neighbourhood (MWW Lemma 4.11 and l.1089–1095). -/
+theorem exists_meridianSweep_radius_le_sixteenth :
+    ∃ A : C.MeridianSweep, A.radius ≤ A.outer / 16 := by
   let ρ := C.radius / 2
   have hρ : 0 < ρ := half_pos C.radius_pos
   obtain ⟨A⟩ := MeridianCutoff.exists_of_pos hρ
-  let r := min (ρ / 4) (2 * ((A.bound : ℝ) + 1))⁻¹
+  let r := min (ρ / 16) (2 * ((A.bound : ℝ) + 1))⁻¹
   have hr : 0 < r := lt_min (by positivity) (by positivity)
-  have hrρ : r ≤ ρ / 4 := min_le_left _ _
+  have hr₁₆ : r ≤ ρ / 16 := min_le_left _ _
+  have hrρ : r ≤ ρ / 4 := by linarith
   have hρC : ρ < C.radius := half_lt_self C.radius_pos
   have hsmall : A.bound * r.toNNReal < 1 := by
     rw [← NNReal.coe_lt_coe, NNReal.coe_mul, NNReal.coe_one, Real.coe_toNNReal _ hr.le]
@@ -453,7 +455,13 @@ theorem exists_meridianSweep : Nonempty C.MeridianSweep := by
     rw [← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
     linarith
   obtain ⟨M, hM⟩ := C.exists_round_pole hr (hrρ.trans_lt (by linarith))
-  exact ⟨⟨ρ, hρC, A, r, hr, hrρ, hsmall, M, hM⟩⟩
+  exact ⟨⟨ρ, hρC, A, r, hr, hrρ, hsmall, M, hM⟩, hr₁₆⟩
+
+/-- The model uses a round positive disk of sufficiently small radius and
+two joining intervals inside the original link neighbourhood
+(MWW Lemma 4.11 and l.1089–1095). -/
+theorem exists_meridianSweep : Nonempty C.MeridianSweep :=
+  ⟨C.exists_meridianSweep_radius_le_sixteenth.choose⟩
 
 namespace MeridianSweep
 

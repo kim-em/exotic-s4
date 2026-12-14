@@ -2,6 +2,8 @@
 module
 
 public import ExoticS4.Lib.Movie.SphericalMeridianReidemeisterOne
+import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 
 /-!
 # Crossings with the stationary exterior
@@ -15,8 +17,8 @@ the time in the interior of the constant part of the time cutoff.
 
 namespace ExoticS4.Movie.SphericalMeridianChart.MeridianSweep
 
-open Set PolePlacement
-open scoped Real
+open Filter Function Set PolePlacement TauCeti
+open scoped Real ContDiff Topology
 
 local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
@@ -81,6 +83,10 @@ private theorem mem_plateau_of_abs_cos_le {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1
   · have hc := strictAntiOn_cos_height.antitoneOn
       (by norm_num : (5 / 16 : ℝ) ∈ Icc 0 (1 / 2)) ht he
     linarith only [hc, (abs_le.mp h).1, cos_at_plateau_end]
+
+private theorem abs_sub_quarter_le {t : ℝ} (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) :
+    |t - 1 / 4| ≤ 1 / 16 :=
+  abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
 
 private def plateauHorizontal (b t : ℝ) : ℝ :=
   Real.cos (2 * π * t) + b * Real.sin (2 * π * t) ^ 2
@@ -148,8 +154,8 @@ theorem exists_front_crossing_height {u X Y : ℝ} (hu : |u| < A.radius)
       t ∈ Icc (0 : ℝ) (1 / 2) := ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have plateau_iff {t : ℝ} (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) :
       (A.shearedProjection t u).1 = X ↔ plateauHorizontal b t = a := by
-    have ht' : |t - 1 / 4| ≤ 1 / 16 := abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
-    rw [A.normalized_horizontal hu he, A.shearCoefficient_eq_of_abs_le ht', plateauHorizontal]
+    rw [A.normalized_horizontal hu he, A.shearCoefficient_eq_of_abs_le (abs_sub_quarter_le ht),
+      plateauHorizontal]
     rw [show A.shearAmplitude * Real.sin (2 * π * t) * Real.sin (2 * π * t) * Y =
       b * Real.sin (2 * π * t) ^ 2 by dsimp only [b]; ring]
   obtain ⟨t, ht, htEq⟩ := exists_plateau_height hab
@@ -219,5 +225,234 @@ theorem stationary_exterior_crossing {z : E3} (hz : A.outer ≤ ‖z‖) :
   refine ⟨hfront, ?_⟩
   rw [A.shearedProjection_reflect]
   exact hfront
+
+private theorem hasDerivAt_plateauHorizontal (b t : ℝ) :
+    HasDerivAt (plateauHorizontal b)
+      (-(2 * π) * Real.sin (2 * π * t) * (1 - 2 * b * Real.cos (2 * π * t))) t := by
+  have h := (hasDerivAt_id t).const_mul (2 * π)
+  have hs := (Real.hasDerivAt_sin (2 * π * t)).comp t h
+  have hc := (Real.hasDerivAt_cos (2 * π * t)).comp t h
+  convert hc.add ((hs.pow 2).const_mul b) using 1
+  · rfl
+  · simp only [Function.comp_apply]
+    ring
+
+private theorem shearedProjection_plateau (q : ℝ × ℝ)
+    (ht : q.1 ∈ Ioo (3 / 16 : ℝ) (5 / 16)) (hu : |q.2| < A.radius) :
+    A.shearedProjection q.1 q.2 =
+      let d := q.2 ^ 2 + A.radius ^ 2
+      (A.radius * plateauHorizontal (A.shearAmplitude * (q.2 / d)) q.1 / d, q.2 / d) := by
+  have hc : |q.2| ≤ A.outer / 2 := by linarith [A.radius_le, A.outer_pos]
+  rw [A.shearedProjection_core _ hc, A.shearCoefficient_eq_of_abs_le (abs_sub_quarter_le ht),
+    meridianProjection_eq_coords]
+  dsimp only [plateauHorizontal]
+  congr 1
+  ring
+
+private theorem hasDerivAt_shearedProjection_time {t u : ℝ}
+    (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) (hu : |u| < A.radius) :
+    ∃ a < 0, HasDerivAt (fun s => A.shearedProjection s u) (a, 0) t := by
+  let r := A.radius
+  let d := u ^ 2 + r ^ 2
+  let b := A.shearAmplitude * (u / d)
+  have hr := A.radius_pos
+  have hd : 0 < d := by dsimp only [d, r]; positivity
+  have hY : |u / d| ≤ 1 / (2 * r) := by
+    rw [abs_div, abs_of_pos hd, div_le_div_iff₀ hd (by positivity)]
+    nlinarith only [sq_nonneg (|u| - r), sq_abs u]
+  have hb : |b| ≤ 1 / 4 :=
+    calc
+      _ = A.shearAmplitude * |u / d| := by
+        dsimp only [b]
+        rw [abs_mul, abs_of_pos A.shearAmplitude_pos]
+      _ ≤ (r / 2) * (1 / (2 * r)) :=
+        mul_le_mul A.shearAmplitude_le hY (abs_nonneg _) (by positivity)
+      _ = _ := by field_simp [show r ≠ 0 from hr.ne']; ring
+  have hprod : |2 * b * Real.cos (2 * π * t)| ≤ 1 / 2 := calc
+    _ = 2 * |b| * |Real.cos (2 * π * t)| := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    _ ≤ 2 * (1 / 4) * 1 :=
+      mul_le_mul (mul_le_mul_of_nonneg_left hb (by norm_num)) (Real.abs_cos_le_one _)
+        (abs_nonneg _) (by norm_num)
+    _ = _ := by norm_num
+  have hsin : 0 < Real.sin (2 * π * t) :=
+    Real.sin_pos_of_pos_of_lt_pi (by positivity [show 0 < t by linarith [ht.1]])
+      (by nlinarith only [mul_lt_mul_of_pos_left (show t < 1 / 2 by linarith [ht.2]) Real.pi_pos])
+  have hn : -(2 * π) * Real.sin (2 * π * t) * (1 - 2 * b * Real.cos (2 * π * t)) < 0 :=
+    mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) hsin)
+      (by linarith only [(abs_le.mp hprod).2])
+  have hv := (((hasDerivAt_plateauHorizontal b t).const_mul r).div_const d).prodMk
+    (hasDerivAt_const t (u / d))
+  refine ⟨_, div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hr hn) hd, ?_⟩
+  apply hv.congr_of_eventuallyEq
+  have htN : ∀ᶠ s in 𝓝 t, s ∈ Ioo (3 / 16 : ℝ) (5 / 16) := isOpen_Ioo.mem_nhds ht
+  exact htN.mono fun s hs => A.shearedProjection_plateau (s, u) hs hu
+
+private theorem hasDerivAt_shearedProjection_parameter (t : ℝ) {u : ℝ} (hu : |u| < A.radius) :
+    ∃ a : ℝ × ℝ, 0 < a.2 ∧ HasDerivAt (A.shearedProjection t) a u := by
+  have hr := A.radius_pos
+  have hcore : |u| < A.outer / 2 := by linarith [A.radius_le, A.outer_pos]
+  have hm := hasDerivAt_meridianProjection (ε := A.shearCoefficient t) (t := t) (u := u) hr
+  refine ⟨_, div_pos (sub_pos.mpr ?_) (by positivity), hm.congr_of_eventuallyEq ?_⟩
+  · simpa only [sq_abs] using (sq_lt_sq₀ (abs_nonneg _) hr.le).mpr hu
+  · have hU : ∀ᶠ v in 𝓝 u, |v| < A.outer / 2 :=
+      (isOpen_lt continuous_abs continuous_const).mem_nhds hcore
+    exact hU.mono fun v hv => A.shearedProjection_core t hv.le
+
+private theorem contDiffAt_shearedProjection {t u : ℝ}
+    (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) (hu : |u| < A.radius) :
+    ContDiffAt ℝ ∞ (uncurry A.shearedProjection) (t, u) := by
+  let R (q : ℝ × ℝ) :=
+    let d := q.2 ^ 2 + A.radius ^ 2
+    (A.radius * plateauHorizontal (A.shearAmplitude * (q.2 / d)) q.1 / d, q.2 / d)
+  have hR : ContDiff ℝ ∞ R := by
+    have hr := A.radius_pos
+    let D (q : ℝ × ℝ) := q.2 ^ 2 + A.radius ^ 2
+    have hD : ContDiff ℝ ∞ D := by unfold D; fun_prop
+    have hPos (q : ℝ × ℝ) : D q ≠ 0 := by unfold D; positivity
+    have hY := contDiff_snd.div hD hPos
+    have hAngle : ContDiff ℝ ∞ (fun q : ℝ × ℝ => 2 * π * q.1) := by fun_prop
+    exact ((contDiff_const.mul
+      (hAngle.cos.add ((contDiff_const.mul hY).mul (hAngle.sin.pow 2)))).div hD hPos).prodMk hY
+  refine hR.contDiffAt.congr_of_eventuallyEq ?_
+  have htN : ∀ᶠ s in 𝓝 t, s ∈ Ioo (3 / 16 : ℝ) (5 / 16) := isOpen_Ioo.mem_nhds ht
+  have huN : ∀ᶠ v in 𝓝 u, |v| < A.radius :=
+    (isOpen_lt continuous_abs continuous_const).mem_nhds hu
+  rw [nhds_prod_eq]
+  exact (htN.prod_mk huN).mono fun q hq => A.shearedProjection_plateau q hq.1 hq.2
+
+/-- The projection of the central strand gives smooth local coordinates
+in the exterior disk. The first inverse coordinate is the actual time
+when the point is swept. The second is its material parameter in the
+central strand (MWW (3.1), l.433–437). -/
+theorem exists_exterior_crossing_coordinates {t u : ℝ}
+    (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) (hu : |u| < A.radius) :
+    ∃ e : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ),
+      (t, u) ∈ e.source ∧ (∀ q ∈ e.source, e q = A.shearedProjection q.1 q.2) ∧
+      ContDiffAt ℝ ∞ e.symm (A.shearedProjection t u) := by
+  let f := uncurry A.shearedProjection
+  have hs : ContDiffAt ℝ ∞ f (t, u) := A.contDiffAt_shearedProjection ht hu
+  have hf := hs.differentiableAt (by simp)
+  obtain ⟨a, ha, hA⟩ := A.hasDerivAt_shearedProjection_time ht hu
+  obtain ⟨b, hb, hB⟩ := A.hasDerivAt_shearedProjection_parameter t hu
+  have hD (w : ℝ × ℝ) : fderiv ℝ f (t, u) w = w.1 • (a, 0) + w.2 • b := by
+    rw [fderiv_apply_eq_fderiv_slice_left_add_fderiv_slice_right hf, fderiv_eq_smul_deriv,
+      fderiv_eq_smul_deriv]
+    change w.1 • deriv (fun s => A.shearedProjection s u) t +
+      w.2 • deriv (A.shearedProjection t) u = _
+    rw [hA.deriv, hB.deriv]
+  have hker : ∀ w : ℝ × ℝ, fderiv ℝ f (t, u) w = 0 → w = 0 := by
+    intro w hw
+    rw [hD] at hw
+    have h2 : w.2 = 0 := by
+      have h := congrArg Prod.snd hw
+      simpa [hb.ne'] using h
+    have h1 : w.1 = 0 := by
+      have h := congrArg Prod.fst hw
+      simpa [h2, ha.ne] using h
+    exact Prod.ext h1 h2
+  have hinj : Injective (fderiv ℝ f (t, u)) :=
+    (injective_iff_map_eq_zero _).mpr hker
+  let E := ((fderiv ℝ f (t, u)).toLinearMap.linearEquivOfInjective hinj
+    rfl).toContinuousLinearEquiv
+  have hE : HasFDerivAt f (E : _ →L[ℝ] _) (t, u) := hf.hasFDerivAt
+  refine ⟨hs.toOpenPartialHomeomorph f hE (by simp), ?_, fun _ _ => rfl, ?_⟩
+  · exact hs.mem_toOpenPartialHomeomorph_source hE (by simp)
+  · exact hs.to_localInverse hE (by simp)
+
+private theorem cusp_sin_sq_ge {σ t : ℝ} (hσ : |σ| = 1)
+    (ht : t ∈ Icc (0 : ℝ) (1 / 2)) (hc : A.cuspEquation σ t = 0) :
+    3 / 4 ≤ Real.sin (2 * π * t) ^ 2 :=
+  have hcos := A.abs_cos_le_of_cuspEquation hσ ht hc
+  have hcos2 : Real.cos (2 * π * t) ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by
+    simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr hcos
+  by linarith only [hcos2, Real.sin_sq_add_cos_sq (2 * π * t)]
+
+/-- A narrow horizontal placement of the exterior puts all of its
+contacts between the two core curls. This is a sufficient placement
+condition for the entrance and exit order in MWW (3.1), l.433–437.
+It works for both transfers parametrized in the same direction. -/
+theorem exterior_crossing_between_cusps {tNeg tPos s u X Y : ℝ}
+    (htNeg : tNeg ∈ Ioo (3 / 16 : ℝ) (1 / 4)) (htPos : tPos ∈ Ioo (1 / 4 : ℝ) (5 / 16))
+    (hcNeg : A.cuspEquation (-1) tNeg = 0) (hcPos : A.cuspEquation 1 tPos = 0)
+    (hu : |u| < A.radius) (hY : u / (u ^ 2 + A.radius ^ 2) = Y)
+    (hball : X ^ 2 + Y ^ 2 ≤ (1 / A.outer) ^ 2)
+    (hstrip : |X| ≤ A.shearAmplitude / (10 * A.radius ^ 2))
+    (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (hX : (A.shearedProjection s u).1 = X) :
+    s ∈ Ioo tNeg tPos := by
+  let r := A.radius
+  let d := A.shearAmplitude / (4 * r)
+  let b := A.shearAmplitude * Y
+  let a := (u ^ 2 + r ^ 2) / r * X
+  have hr := A.radius_pos
+  have hd : 0 < d := div_pos A.shearAmplitude_pos (by positivity)
+  have hYball := (abs_coordinates_le (by positivity [A.outer_pos]) hball).2
+  have hb : |b| ≤ d := calc
+    _ = A.shearAmplitude * |Y| := by
+      rw [show b = A.shearAmplitude * Y from rfl, abs_mul, abs_of_pos A.shearAmplitude_pos]
+    _ ≤ A.shearAmplitude * (1 / (4 * r)) :=
+      mul_le_mul_of_nonneg_left (hYball.trans (one_div_le_one_div_of_le (by positivity)
+        (by linarith [A.radius_le]))) A.shearAmplitude_pos.le
+    _ = d := by unfold d; ring
+  have ha : |a| ≤ d / 2 := by
+    have hu' := A.central_parameter_bound hu hYball hY
+    have hu2 : u ^ 2 ≤ (r / 2) ^ 2 := by
+      simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) (by positivity)).mpr hu'
+    have hK : (u ^ 2 + r ^ 2) / r ≤ (5 / 4) * r :=
+      (div_le_iff₀ hr).mpr (by nlinarith only [hu2])
+    dsimp only [a]
+    rw [abs_mul, abs_of_pos (by positivity)]
+    exact (mul_le_mul hK hstrip (abs_nonneg _) (by positivity)).trans_eq (by
+      unfold d r
+      field_simp [hr.ne']
+      ring)
+  have htime {t : ℝ} (ht : t ∈ Ioo (3 / 16 : ℝ) (5 / 16)) :
+      t ∈ Icc (0 : ℝ) (1 / 2) := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have htN : tNeg ∈ Ioo (3 / 16 : ℝ) (5 / 16) := ⟨htNeg.1, by linarith [htNeg.2]⟩
+  have htP : tPos ∈ Ioo (3 / 16 : ℝ) (5 / 16) := ⟨by linarith [htPos.1], htPos.2⟩
+  have hNC := A.cusp_sin_sq_ge (by norm_num : |(-1 : ℝ)| = 1) (htime htN) hcNeg
+  have hPC := A.cusp_sin_sq_ge (abs_one (α := ℝ)) (htime htP) hcPos
+  rw [cuspEquation, A.shearCoefficient_eq_of_abs_le (abs_sub_quarter_le htN)] at hcNeg
+  rw [cuspEquation, A.shearCoefficient_eq_of_abs_le (abs_sub_quarter_le htP)] at hcPos
+  have hN : plateauHorizontal b tNeg = (2 * d + b) * Real.sin (2 * π * tNeg) ^ 2 := by
+    unfold plateauHorizontal d r
+    rw [div_eq_mul_inv] at hcNeg
+    rw [div_eq_mul_inv, show (4 * A.radius)⁻¹ = (2 * A.radius)⁻¹ / 2 by
+      field_simp [hr.ne']; ring]
+    linear_combination hcNeg
+  have hP : plateauHorizontal b tPos = (b - 2 * d) * Real.sin (2 * π * tPos) ^ 2 := by
+    unfold plateauHorizontal d r
+    rw [div_eq_mul_inv] at hcPos
+    rw [div_eq_mul_inv, show (4 * A.radius)⁻¹ = (2 * A.radius)⁻¹ / 2 by
+      field_simp [hr.ne']; ring]
+    linear_combination hcPos
+  have hLower : a < plateauHorizontal b tNeg := by
+    have hn := mul_le_mul (show d ≤ 2 * d + b by linarith [(abs_le.mp hb).1]) hNC
+      (by norm_num) (by linarith [(abs_le.mp hb).1, hd])
+    rw [hN]
+    linarith only [hn, hd, (abs_le.mp ha).2]
+  have hUpper : plateauHorizontal b tPos < a := by
+    have hp := mul_le_mul (show d ≤ 2 * d - b by linarith [(abs_le.mp hb).2]) hPC
+      (by norm_num) (by linarith [(abs_le.mp hb).2, hd])
+    rw [hP]
+    linarith only [hp, hd, (abs_le.mp ha).1]
+  obtain ⟨t, ht, hteq⟩ := A.exists_front_crossing_height hu hY hball
+  have hst := (hteq s hs).mp hX
+  have hS : plateauHorizontal b s = a := by
+    have hsp : s ∈ Ioo (3 / 16 : ℝ) (5 / 16) := hst.symm ▸ ht
+    have hnorm := (A.normalized_horizontal hu hY s).mp hX
+    rw [A.shearCoefficient_eq_of_abs_le (abs_sub_quarter_le hsp)] at hnorm
+    unfold plateauHorizontal b a r
+    linear_combination hnorm
+  have hb' : |b| ≤ 3 / 8 := by
+    rw [show |b| = A.shearAmplitude * |Y| by
+      rw [show b = A.shearAmplitude * Y from rfl, abs_mul, abs_of_pos A.shearAmplitude_pos]]
+    exact (le_add_of_nonneg_left (abs_nonneg a)).trans (A.scaled_coordinates_le hu hY hball)
+  have hm := (plateauHorizontal_strictAntiOn hb').antitoneOn
+  constructor <;> by_contra! hh
+  · have hn := hm hs (htime htN) hh
+    linarith only [hn, hS, hLower]
+  · have hp := hm (htime htP) hs hh
+    linarith only [hp, hS, hUpper]
 
 end ExoticS4.Movie.SphericalMeridianChart.MeridianSweep

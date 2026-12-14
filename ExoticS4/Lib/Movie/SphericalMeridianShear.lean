@@ -660,7 +660,9 @@ theorem shearedProjection_snd (t u : ℝ) :
     meridianRead_straight]
   rfl
 
-private theorem axisRadius_lipschitz (u v : ℝ) :
+/-- The normal displacement on the straightened arc is one-Lipschitz
+in its material coordinate (MWW Lemma 4.11). -/
+theorem axisRadius_lipschitz (u v : ℝ) :
     |A.axisRadius u - A.axisRadius v| ≤ |u - v| := by
   let q (w : ℝ) : E3 := WithLp.toLp 2 ![w, 0, 0]
   have hdist := A.cutoff.lipschitz.dist_le_mul (q u) (q v)

@@ -10,6 +10,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 The projected core can lose immersion only at the two extrema of its
 second coordinate. The horizontal shear separates the two critical
 heights, and both lie in the interior of the time cutoff's unit set.
+For a sufficiently small transverse disk the second projection coordinate
+is strictly monotone along each outer branch through its joining arc.
 -/
 
 @[expose] public noncomputable section
@@ -126,7 +128,9 @@ theorem strictAntiOn_cos_height : StrictAntiOn (fun t : ℝ => Real.cos (2 * π 
     ⟨mul_nonneg hp.le hz.1, by nlinarith [mul_le_mul_of_nonneg_left hz.2 hp.le]⟩
   exact Real.strictAntiOn_cos (hmem hs) (hmem ht) (mul_lt_mul_of_pos_left hst hp)
 
-private theorem abs_cos_le_of_cuspEquation {σ t : ℝ} (hσ : |σ| = 1)
+/-- At a core cusp the cosine of the meridian angle has absolute value
+at most one quarter (MWW (3.1), l.433–437). -/
+theorem abs_cos_le_of_cuspEquation {σ t : ℝ} (hσ : |σ| = 1)
     (ht : t ∈ Icc (0 : ℝ) (1 / 2)) (h : A.cuspEquation σ t = 0) :
     |Real.cos (2 * π * t)| ≤ 1 / 4 := by
   have hB := A.shearCoefficient_mul_sin_mem_Icc ht
@@ -777,5 +781,135 @@ theorem existsUnique_central_parameter {y : ℝ} (hy : |y| ≤ 1 / A.outer) :
       exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos hv huAbs.le (abs_nonneg v) hr
     rw [h, abs_of_nonneg (sq_nonneg _)] at hp
     exact (lt_irrefl _ hp).elim
+
+private theorem abs_projection_snd_signed {σ w : ℝ} (hσ : |σ| = 1) (hw : 0 < w) (t : ℝ) :
+    |(A.shearedProjection t (σ * w)).2| =
+      w / (w ^ 2 + A.axisRadius (σ * w) ^ 2) := by
+  have ha : |σ * w| = w := by rw [abs_mul, hσ, one_mul, abs_of_pos hw]
+  have ha₂ : (σ * w) ^ 2 = w ^ 2 := (sq_abs _).symm.trans (congrArg (· ^ 2) ha)
+  rw [A.shearedProjection_snd, abs_div, ha, ha₂, abs_of_pos (by positivity)]
+
+private theorem join_axisRadius_le {σ w : ℝ} (hσ : |σ| = 1) (hlo : A.outer / 2 ≤ w)
+    (hhi : w ≤ A.outer) (hr : A.radius ≤ A.outer / 16) :
+    A.axisRadius (σ * w) ≤ 2 / 5 * w := by
+  have hw : 0 < w := (half_pos A.outer_pos).trans_le hlo
+  have hAbs : |σ * w| = w := by rw [abs_mul, hσ, one_mul, abs_of_pos hw]
+  have hB : |σ * (A.outer / 2)| = A.outer / 2 := by
+    rw [abs_mul, hσ, one_mul, abs_of_pos (half_pos A.outer_pos)]
+  have hlip := A.axisRadius_lipschitz (σ * w) (σ * (A.outer / 2))
+  rw [A.axisRadius_eq_of_abs_le hB.le, ← mul_sub, abs_mul, hσ, one_mul,
+    abs_of_nonneg (sub_nonneg.mpr hlo)] at hlip
+  have h1 := (le_abs_self _).trans hlip
+  have h2 := A.join_cutoff_upper (hAbs.symm ▸ hhi)
+  rw [hAbs] at h2
+  by_cases hw' : w ≤ 5 / 7 * A.outer
+  · linarith only [h1, hw', hr, A.outer_pos]
+  · linarith only [h2, not_le.mp hw']
+
+/-- With the smaller transverse disk, the absolute second coordinate
+strictly decreases along each outer branch from the cusp parameter
+through its joining arc. The bound covers the whole joining interval
+up to its stationary end (MWW (3.1), l.433–437). -/
+theorem strictAntiOn_abs_projection_snd_outer_branch (hr : A.radius ≤ A.outer / 16)
+    {σ : ℝ} (hσ : |σ| = 1) (t : ℝ) :
+    StrictAntiOn (fun w => |(A.shearedProjection t (σ * w)).2|) (Icc A.radius A.outer) := by
+  have hf {w : ℝ} (hw : A.radius ≤ w) := A.abs_projection_snd_signed hσ (A.radius_pos.trans_le hw) t
+  have hCore {u v : ℝ} (hu : A.radius ≤ u) (hv : v ≤ A.outer / 2) (huv : u < v) :
+      |(A.shearedProjection t (σ * v)).2| < |(A.shearedProjection t (σ * u)).2| := by
+    have hu₀ := A.radius_pos.trans_le hu
+    have hv₀ := hu₀.trans huv
+    have ha : |σ * u| ≤ A.outer / 2 := by
+      rw [abs_mul, hσ, one_mul, abs_of_pos hu₀]
+      exact huv.le.trans hv
+    have hb : |σ * v| ≤ A.outer / 2 := by rwa [abs_mul, hσ, one_mul, abs_of_pos hv₀]
+    rw [hf (hu.trans huv.le), hf hu, A.axisRadius_eq_of_abs_le ha, A.axisRadius_eq_of_abs_le hb,
+      div_lt_div_iff₀ (by positivity) (by positivity)]
+    have hprod : A.radius ^ 2 < u * v := by
+      rw [pow_two]
+      exact mul_lt_mul_of_le_of_lt_of_pos_of_nonneg hu (hu.trans_lt huv) A.radius_pos hv₀.le
+    nlinarith only [mul_pos (sub_pos.mpr huv) (sub_pos.mpr hprod)]
+  have hJoin {u v : ℝ} (hu : A.outer / 2 ≤ u) (hv : v ≤ A.outer) (huv : u < v) :
+      |(A.shearedProjection t (σ * v)).2| < |(A.shearedProjection t (σ * u)).2| := by
+    have hu₀ := (half_pos A.outer_pos).trans_le hu
+    have hv₀ := hu₀.trans huv
+    let a := A.axisRadius (σ * u)
+    let b := A.axisRadius (σ * v)
+    have ha : 0 ≤ a := A.axisRadius_nonneg _
+    have hb : 0 ≤ b := A.axisRadius_nonneg _
+    have ha' : a ≤ 2 / 5 * u := A.join_axisRadius_le hσ hu (huv.le.trans hv) hr
+    have hb' : b ≤ 2 / 5 * v := A.join_axisRadius_le hσ (hu.trans huv.le) hv hr
+    have hLip : a - b ≤ v - u := by
+      have h := A.axisRadius_lipschitz (σ * u) (σ * v)
+      rw [← mul_sub, abs_mul, hσ, one_mul, abs_of_neg (sub_neg.mpr huv), neg_sub] at h
+      exact (le_abs_self _).trans h
+    have hc : 0 < u * v - a ^ 2 - u * (a + b) := by
+      nlinarith only [pow_le_pow_left₀ ha ha' 2,
+        mul_le_mul_of_nonneg_left (add_le_add ha' hb') hu₀.le,
+        mul_le_mul_of_nonneg_left huv.le hu₀.le, sq_pos_of_pos hu₀]
+    have hLess := mul_pos (sub_pos.mpr huv) hc
+    have hDiff := mul_le_mul_of_nonneg_left hLip (mul_nonneg hu₀.le (add_nonneg ha hb))
+    rw [hf (by linarith [A.radius_le, A.outer_pos]),
+      hf (by linarith [A.radius_le, A.outer_pos]), div_lt_div_iff₀ (by positivity) (by positivity)]
+    change v * (u ^ 2 + a ^ 2) < u * (v ^ 2 + b ^ 2)
+    nlinarith only [hLess, hDiff]
+  intro u hu v hv huv
+  by_cases hvCore : v ≤ A.outer / 2
+  · exact hCore hu.1 hvCore huv
+  by_cases huJoin : A.outer / 2 ≤ u
+  · exact hJoin huJoin hv.2 huv
+  exact (hJoin le_rfl hv.2 (lt_of_not_ge hvCore)).trans (hCore hu.1 le_rfl (lt_of_not_ge huJoin))
+
+private theorem eq_of_outer_projection_snd_eq (hr : A.radius ≤ A.outer / 16) {t u v : ℝ}
+    (hu : |u| ∈ Icc A.radius A.outer) (hv : |v| ∈ Icc A.radius A.outer)
+    (he : (A.shearedProjection t u).2 = (A.shearedProjection t v).2) : u = v := by
+  have hu₀ := abs_pos.mp (A.radius_pos.trans_le hu.1)
+  have hv₀ := abs_pos.mp (A.radius_pos.trans_le hv.1)
+  have hsign (w : ℝ) (hw : w ≠ 0) : 0 < (A.shearedProjection t w).2 ↔ 0 < w := by
+    rw [A.shearedProjection_snd, div_pos_iff_of_pos_right (by positivity)]
+  have hP : 0 < u ↔ 0 < v := by rw [← hsign u hu₀, he, hsign v hv₀]
+  have compare {σ : ℝ} (hσ : |σ| = 1) (huσ : u = σ * |u|) (hvσ : v = σ * |v|) : u = v := by
+    have hEq := congrArg abs he
+    conv at hEq => lhs; rw [huσ]
+    conv at hEq => rhs; rw [hvσ]
+    have hAbs := (A.strictAntiOn_abs_projection_snd_outer_branch hr hσ t).injOn hu hv hEq
+    exact huσ.trans ((congrArg (σ * ·) hAbs).trans hvσ.symm)
+  rcases lt_or_gt_of_ne hu₀ with hneg | hpos
+  · have hvNeg : v < 0 := lt_of_le_of_ne (le_of_not_gt (hneg.not_gt ∘ hP.mpr)) hv₀
+    exact compare (σ := -1) (by norm_num) (by simp [abs_of_neg hneg]) (by simp [abs_of_neg hvNeg])
+  · exact compare abs_one (by simp [abs_of_pos hpos]) (by simp [abs_of_pos (hP.mp hpos)])
+
+/-- For the smaller meridian, at most two material points of the
+moving strand have any given second coordinate throughout the sweep.
+In particular no triple point can be formed by the moving strand
+and its two joins alone (MWW (3.1), l.433–437). -/
+theorem not_injective_same_projection_snd_moving_triple (hr : A.radius ≤ A.outer / 16)
+    {t : ℝ} {u : Fin 3 → ℝ} (hu : ∀ i, |u i| ≤ A.outer)
+    (he : ∀ i j, (A.shearedProjection t (u i)).2 = (A.shearedProjection t (u j)).2) :
+    ¬ Function.Injective u := by
+  intro hInj
+  let half (i : Fin 3) := decide (|u i| < A.radius)
+  have hHalf : Function.Injective half := by
+    intro i j hij
+    have hcase : |u i| < A.radius ↔ |u j| < A.radius := by
+      simpa only [half, decide_eq_decide] using hij
+    apply hInj
+    by_cases hi : |u i| < A.radius
+    · have hj := hcase.mp hi
+      have hc (k : Fin 3) (hk : |u k| < A.radius) :
+          (A.shearedProjection t (u k)).2 = u k / (u k ^ 2 + A.radius ^ 2) := by
+        rw [A.shearedProjection_core t (by linarith [A.radius_le, A.outer_pos]),
+          meridianProjection_eq_coords]
+      rcases (meridianProjection_snd_eq_iff A.radius_pos).mp
+          ((hc i hi).symm.trans ((he i j).trans (hc j hj))) with h | h
+      · exact h
+      · have hlt : |u i * u j| < A.radius ^ 2 := by
+          rw [abs_mul, pow_two]
+          exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos hi hj.le (abs_nonneg _) A.radius_pos
+        rw [h, abs_of_nonneg (sq_nonneg _)] at hlt
+        exact (lt_irrefl _ hlt).elim
+    · exact A.eq_of_outer_projection_snd_eq hr ⟨le_of_not_gt hi, hu i⟩
+        ⟨le_of_not_gt (hi ∘ hcase.mpr), hu j⟩ (he i j)
+  have hcard := Fintype.card_le_of_injective half hHalf
+  norm_num at hcard
 
 end ExoticS4.Movie.SphericalMeridianChart.MeridianSweep
