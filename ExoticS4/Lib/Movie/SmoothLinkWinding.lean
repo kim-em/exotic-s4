@@ -103,8 +103,9 @@ theorem windingNumber_angularComponent (i : Fin (SphericalLinkCircles.count L))
 interval; this is derived from its smoothness (F l.1189–1195). -/
 theorem absolutelyContinuous_angularComponent (i : Fin (SphericalLinkCircles.count L))
     (a b : ℝ) : AbsolutelyContinuousOnInterval (angularComponent L p i) a b :=
-  (IsPiecewiseC1On.of_contDiffOn
-    (((contDiff_angularComponent L p i).of_le (show (1 : WithTop ℕ∞) ≤ ∞ by simp)).contDiffOn)).absolutelyContinuousOnInterval
+  IsPiecewiseC1On.absolutelyContinuousOnInterval (IsPiecewiseC1On.of_contDiffOn
+    ((contDiff_angularComponent L p i).of_le
+      (show (1 : WithTop ℕ∞) ≤ ∞ by simp)).contDiffOn)
 
 /-- Winding about a point missing one actual component is constant in an
 open ball missing that whole component (F l.1189–1195). -/
@@ -118,9 +119,11 @@ theorem exists_component_winding_neighborhood (i : Fin (SphericalLinkCircles.cou
     (isCompact_range (continuous_complexPoint L p i)).isClosed.isOpen_compl
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp ho z (by simpa using hz)
   refine ⟨r, hr, fun y hy => ⟨fun w heq => hball hy ⟨w, heq⟩, ?_⟩⟩
-  refine (absolutelyContinuous_angularComponent L p i 0 (2 * Real.pi)).windingNumber_eq_of_mem_connectedComponentIn
+  refine AbsolutelyContinuousOnInterval.windingNumber_eq_of_mem_connectedComponentIn
+    (absolutelyContinuous_angularComponent L p i 0 (2 * Real.pi))
     (by simpa using (periodic_angularComponent L p i 0).symm) ?_
-  simpa only [uIcc_of_le (le_of_lt Real.two_pi_pos), show angularComponent L p i '' Icc 0 (2 * Real.pi) =
+  simpa only [uIcc_of_le (le_of_lt Real.two_pi_pos),
+    show angularComponent L p i '' Icc 0 (2 * Real.pi) =
       range (fun w : Circle => complexPoint L p ⟨i, w⟩) from
         by simpa using image_angularComponent_period L p i 0] using
     (convex_ball z r).isPreconnected.subset_connectedComponentIn

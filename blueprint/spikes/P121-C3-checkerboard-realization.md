@@ -97,9 +97,16 @@ PI-013 and PI-015 remain open. No new paper discrepancy is asserted.
 
 ## Validation
 
-All three new modules pass individual Lean checks with zero warnings.
-Baseline full local build (35,821 jobs) and lint passed after regenerating
-`ExoticS4/CILint.lean` immediately before each. Final full validation and
-kernel-axiom checks are recorded in the PR body after integration with main.
-Shared packages only, one Lake process at a time within the disk, memory
-and load limits. No GitHub comments.
+After integrating main through `c0540f1be`, generated
+`ExoticS4/CILint.lean` immediately before full local `nice -n 10 lake build`
+(35,905 jobs), which passed without warnings, and again immediately before
+full local `nice -n 10 lake lint`, which passed. All three new modules occur
+in the generated lint imports. Baseline full build and lint also passed.
+All 42 public declarations were checked individually with `#print axioms`;
+the only axioms are `propext`, `Classical.choice`, and `Quot.sound`, with no
+`sorryAx`. The three Lean files have 132, 232, and 246 lines. Candidate
+filenames were checked against main and the open-PR file list. Protected-file
+comparisons, unique paper-issue IDs after merging main, and
+`git diff --check` passed. Shared packages only, one Lake process at a time
+within the disk, memory and load limits. No GitHub comments. This worktree's
+own build output is removed after the final push.

@@ -80,9 +80,11 @@ theorem eventually_component_winding_jump {x : Parameter L} (hx : IsRegularArcPo
         Contour.windingNumber (angularComponent L p x.1)
           (Complex.arg x.2 - Real.pi) (Complex.arg x.2 - Real.pi + 2 * Real.pi)
           (complexPoint L p x - h • (Complex.I * complexVelocity L p x)) + 1 := by
-  have hj := (absolutelyContinuous_angularComponent L p x.1
-      (Complex.arg x.2 - Real.pi) (Complex.arg x.2 - Real.pi + 2 * Real.pi)).eventually_windingNumber_add_I_mul_eq_add_one_of_forall_eq
+  have hj :=
+    AbsolutelyContinuousOnInterval.eventually_windingNumber_add_I_mul_eq_add_one_of_forall_eq
     (by linarith [Real.pi_pos])
+    (absolutelyContinuous_angularComponent L p x.1
+      (Complex.arg x.2 - Real.pi) (Complex.arg x.2 - Real.pi + 2 * Real.pi))
     (by simpa only [periodic_angularComponent] using
       (periodic_angularComponent L p x.1 (Complex.arg x.2 - Real.pi)).symm)
     (show Complex.arg x.2 ∈ Ioo (Complex.arg x.2 - Real.pi)
@@ -183,8 +185,8 @@ theorem exists_checkerboard_jump {x : Parameter L} (hx : IsRegularArcPoint L p x
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp
     (eventually_regionIndex_jump L p hx)
   refine ⟨ε, hε, fun h hh => ?_⟩
-  obtain ⟨hp, hn, he⟩ := hball ⟨by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hh.1] using hh.2,
-    hh.1⟩
+  obtain ⟨hp, hn, he⟩ := hball
+    ⟨by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hh.1] using hh.2, hh.1⟩
   have hc : regionParity L p ⟨_, hp⟩ = regionParity L p ⟨_, hn⟩ + 1 := by
     simpa only [regionParity, Int.cast_add, Int.cast_one] using
       congrArg (fun n : ℤ => (n : ZMod 2)) he
