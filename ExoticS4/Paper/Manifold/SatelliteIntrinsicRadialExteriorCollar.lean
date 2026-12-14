@@ -160,9 +160,9 @@ theorem not_differentiable_sectorLift {q : ℝ → ℝ × ℝ} (w : Circle) (hq 
   intro hd
   have hc := (sector_smooth.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt 0
     (sectorCollapse_deriv_curve hd hq)
-  have hc' : HasDerivWithinAt (fun t ↦ 1 - ((2*t/(1+3*t) : ℝ) : ℂ)*(w : ℂ)) 0 (Ici 0) 0 :=
-    (by simpa using hc.hasDerivWithinAt.congr_of_eventuallyEq he.symm
-      (he.symm.eq_of_nhdsWithin (by simp)))
+  have hc' : HasDerivWithinAt (fun t ↦ 1 - ((2*t/(1+3*t) : ℝ) : ℂ)*(w : ℂ)) 0 (Ici 0) 0 := by
+    simpa using
+      hc.hasDerivWithinAt.congr_of_eventuallyEq he.symm (he.symm.eq_of_nhdsWithin (by simp))
   have hr : HasDerivAt (fun t : ℝ ↦ 2*t/(1+3*t)) 2 0 := by
     convert (((hasDerivAt_id (0:ℝ)).const_mul 2).div
       (((hasDerivAt_id (0:ℝ)).const_mul 3).const_add 1) (by norm_num)) using 1
