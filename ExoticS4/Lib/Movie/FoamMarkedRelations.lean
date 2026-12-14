@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedSphereRelations
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedNonseparatingNeck
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedRedSeparatingNeck
 public import ExoticS4.Lib.Gl2.Blanchet.MarkedComplementaryCircleClosure
 public import ExoticS4.Lib.Movie.FoamThetaBindingJoin
 public import ExoticS4.Lib.Movie.FoamTubeCircleJoin
@@ -51,6 +52,18 @@ theorem redHandleRelation_classes_eq_zero
   let hs := sewing.contextualRedHandleRelation_mem_radicals compatible R a
   ⟨(Submodule.Quotient.mk_eq_zero _).mpr hs.1, (Submodule.Quotient.mk_eq_zero _).mpr hs.2⟩
 
+/-- The red separating neck relation vanishes in both universal state
+spaces of the proper theta join (BHPW (2.7), l.496–498, l.616–627). -/
+theorem redSeparatingRelation_classes_eq_zero {C : Type} [Fintype C]
+    (v : C) (g : Option C → ℕ)
+    (b : (ThetaPrefoam.foam.corners true).Boundary ThetaPrefoam.foam.BindingCircle → Option C) :
+    (sewn.forget.webRadical R).mkQ
+        (sewing.contextualRedSeparatingRelation compatible R v g b) = 0 ∧
+      (sewn.forget.webClosingRadical R).mkQ
+        (sewing.contextualRedSeparatingRelation compatible R v g b) = 0 :=
+  let hs := sewing.contextualRedSeparatingRelation_mem_radicals compatible R v g b
+  ⟨(Submodule.Quotient.mk_eq_zero _).mpr hs.1, (Submodule.Quotient.mk_eq_zero _).mpr hs.2⟩
+
 /-- Closing the proper theta join retains the ordered facet attachments
 of every binding after moving the exterior to the test
 (BHPW Figure 1, l.478–487, l.616–627, l.728–740). -/
@@ -63,6 +76,21 @@ theorem closedOrderedAttachments (H : WebPrefoam sewing.outputWeb)
         (sewing.complementaryPrefoam_blueCornersCompatible compatible H hH) red).boundary
           (.inl (sewing.complementaryClosedBindingEquiv compatible H hH b, s)) :=
   sewing.complementaryClosedFacet_attachment compatible H red hH s b
+
+/-- The universal pairing on the first marked red piece is computed by
+testing the original theta filling against the complementary prefoam
+(BHPW l.616–627, l.728–747, l.960–977). -/
+theorem webStatePairing_complementary (H : sewn.forget.CompatiblePrefoam) :
+    sewn.forget.webStatePairing R
+      (sewn.forget.webState R ⟨sewn.forget, fun _ _ => rfl⟩)
+      (sewn.forget.webClosingState R H) =
+      (ThetaPrefoam.foam.closedWebComposite
+        (sewing.complementaryPrefoam compatible H.val H.property)
+        (sewing.complementaryPrefoam_blueCornersCompatible
+          compatible H.val H.property)).eval R := by
+  simpa only [WebPrefoam.webState, WebPrefoam.webClosingState, Submodule.mkQ_apply,
+    WebPrefoam.webStatePairing_mk, WebPrefoam.webClosurePairing_single, mul_one, one_mul] using
+    closedEval R H.val H.property
 
 end ThetaBindingJoin
 

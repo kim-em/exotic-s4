@@ -305,14 +305,18 @@ private theorem residualRegular_outputEdge (red : Bool) (e : Edge red) :
   rw [← h, Equiv.symm_apply_apply]
   simp [regularContainingPiece, flagPiece]
 
+/-- The ordered sides at a binding form a finite set (BHPW l.478–487). -/
 local instance thetaSides (red : Bool) : Fintype (FacetSide red) := Fintype.ofFinite _
+/-- The unmarked cut boundary has finitely many corner segments (BHPW l.616–627). -/
 local instance thetaSegments {V : BicoloredWeb} (P : WebPrefoam V) (red : Bool) :
     Fintype (P.intervals.Segment red) := Fintype.ofFinite _
 
+/-- The marked theta boundary has finitely many pieces (BHPW l.616–627). -/
 local instance thetaInputMarkedSegments (red : Bool) :
     Fintype (Segment ThetaPrefoam.foam red (sewing.sewing red).circleLeft
       (sewing.sewing red).marksLeft) := Fintype.ofFinite _
 
+/-- The complementary exterior has finitely many marked pieces (BHPW l.616–627). -/
 local instance thetaComplementaryMarkedSegments (H : WebPrefoam sewing.outputWeb) (red : Bool) :
     Fintype (Segment ThetaPrefoam.foam.reverse.reverse red
       (sewing.complementaryMarkedSewing compatible H red).circleLeft
