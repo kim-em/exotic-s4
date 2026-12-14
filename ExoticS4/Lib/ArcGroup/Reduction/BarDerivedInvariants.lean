@@ -121,15 +121,16 @@ instance : (derivedBarTotalization k H).IsRightDerivedFunctor
   exact isIso_derivedBarTotalizationUnit_app k H _ (fun n => inferInstanceAs
     (Injective ((InjectiveObject.ι C).obj (I.obj.X n))))
 
-/-- The bounded-below right derived functor of fixed vectors is naturally
-isomorphic to derived bar totalization (X lines 4345–4353 and 4923–4926). -/
+/-- Given derived categories of rational comodules and of vector spaces, the
+bounded-below right derived functor of fixed vectors is naturally isomorphic
+to derived bar totalization (X lines 4345–4353 and 4923–4926). -/
 def derivedInvariantsIsoBar :
     (fixedFunctor k H).rightDerivedFunctorPlus ≅ derivedBarTotalization k H :=
   Functor.rightDerivedUnique _ _ (fixedFunctor k H).rightDerivedFunctorPlusUnit
     (derivedBarTotalizationUnit k H) (CochainComplex.Plus.quasiIso C)
 
-/-- On every bounded-below coefficient complex the natural isomorphism
-identifies the derived unit with the original bar-degree-zero inclusion
+/-- Given a bounded-below coefficient complex, the natural isomorphism
+identifies the derived unit with the inclusion into bar degree zero
 (X lines 4345–4353 and 4923–4926). -/
 @[reassoc]
 theorem derivedInvariantsIsoBar_unit (K : CochainComplex.Plus C) :

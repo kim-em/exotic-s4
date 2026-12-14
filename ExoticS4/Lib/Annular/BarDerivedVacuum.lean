@@ -42,8 +42,9 @@ in the coefficient comodule (X lines 4923–4926). -/
 
 variable [HasDerivedCategory (ComoduleCat k H)] [HasDerivedCategory (ModuleCat k)]
 
-/-- The bounded-below right derived functor of linear Hom from the trivial
-comodule is the signed rational bar totalization (X lines 4345–4353 and 4923–4926). -/
+/-- Given derived categories of rational comodules and of vector spaces, the
+bounded-below right derived functor of linear Hom from the trivial comodule
+is the signed rational bar totalization (X lines 4345–4353 and 4923–4926). -/
 def derivedVacuumHomIsoBar :
     (vacuumHomFunctor k H).rightDerivedFunctorPlus ≅ Standard.derivedBarTotalization k H :=
   (show (vacuumHomFunctor k H).rightDerivedFunctorPlus ≅
@@ -55,8 +56,9 @@ def derivedVacuumHomIsoBar :
       inv_hom_id := by rw [← NatTrans.rightDerivedFunctorPlus_comp, Iso.inv_hom_id,
         NatTrans.rightDerivedFunctorPlus_id] }) ≪≫ Standard.derivedInvariantsIsoBar k H
 
-/-- At the level of cochain representatives, the comparison unit is evaluation
-at one followed by the inclusion into bar degree zero (X lines 4923–4926). -/
+/-- Given a bounded-below coefficient complex, the comparison unit is
+evaluation at one followed by the inclusion into bar degree zero
+(X lines 4923–4926). -/
 @[reassoc]
 theorem derivedVacuumHomIsoBar_unit (K : CochainComplex.Plus (ComoduleCat k H)) :
     (vacuumHomFunctor k H).rightDerivedFunctorPlusUnit.app K ≫
