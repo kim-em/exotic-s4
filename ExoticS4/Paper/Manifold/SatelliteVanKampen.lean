@@ -6,11 +6,11 @@ import TauCeti.AlgebraicTopology.UniversalCover.Torus.FundamentalGroup
 /-!
 # Based van Kampen for a marked satellite cover
 
-X l.926–963 glues a link exterior to a torus-knot exterior, interchanging meridian and
-longitude on the crossing-circle torus. From an actual open cover with this collared
-intersection and the two marked constituent identifications, we derive the based fundamental
-group comparison and show that it preserves each constituent map. In particular the
-identification of the entire glued group is a theorem, with the four slope images as inputs.
+Paper X, lines 947–961, glues a link exterior to a torus-knot exterior, interchanging
+meridian and longitude on the crossing-circle torus. Given an open cover with this
+collared intersection, based equivalences for the two constituents, and the four
+peripheral slope images, based van Kampen identifies the exterior fundamental group
+with the amalgamated product and preserves both constituent maps.
 -/
 
 open Set Topology TopologicalSpace Multiplicative
@@ -125,8 +125,9 @@ private theorem into_comm (x : FundamentalGroup _ S.overlapBase) :
 
 end TorusCover
 
-/-- The constituent equivalences and overlap generators for arbitrary link-side slopes,
-with the marked companion slopes in the usual switched order (X, lines 953–961). -/
+/-- Based equivalences for the two constituent groups that send the first overlap
+generator to `m` and the companion longitude, and the second to `l` and the
+companion meridian (X, lines 955–961). -/
 structure PeripheralMarkingOf {X : Type} [TopologicalSpace X] (S : TorusCover X)
     (p : ℕ) (m l : LinkGroup) where
   /-- The marked based presentation of the link exterior. -/
@@ -231,8 +232,9 @@ private noncomputable def fromPresentation :
     M.fromPresentation (M.companionHom g) = S.fromCompanion (M.companionEquiv.symm g) :=
   lift_companion _ _ _ _ _ _ _ _ g
 
-/-- The marked presentation of the glued satellite exterior, by based van Kampen
-(X l.956–961). -/
+/-- Given based equivalences for the two constituents and their slope images on the
+overlap, based van Kampen gives the amalgamated product identifying `m` with the
+companion longitude and `l` with the companion meridian (X, lines 955–961). -/
 noncomputable def groupEquiv :
     FundamentalGroup X S.base ≃* GroupOf m l (companionMeridian p) (companionLongitude p) :=
   MonoidHom.toMulEquiv M.toPresentation M.fromPresentation
@@ -256,13 +258,17 @@ noncomputable def groupEquiv :
             M.companionHom g
           rw [fromPresentation_companion, toPresentation_companion, MulEquiv.apply_symm_apply])
 
-/-- The link-side map agrees with the constituent inclusion, including `m_D` and `l_D`. -/
+/-- Given the constituent equivalences and slope images, the amalgamated product
+comparison restricts to the given link equivalence followed by the link inclusion
+(X, lines 952–961). -/
 @[simp] theorem groupEquiv_link (g : FundamentalGroup _ S.linkBase) :
     M.groupEquiv (S.fromLink g) =
       link m l (companionMeridian p) (companionLongitude p) (M.linkEquiv g) :=
   M.toPresentation_link g
 
-/-- The companion-side map agrees with the constituent inclusion, including its two slopes. -/
+/-- Given the constituent equivalences and slope images, the amalgamated product
+comparison restricts to the given companion equivalence followed by the companion
+inclusion (X, lines 955–961). -/
 @[simp] theorem groupEquiv_companion (g : FundamentalGroup _ S.companionBase) :
     M.groupEquiv (S.fromCompanion g) =
       companion m l (companionMeridian p) (companionLongitude p) (M.companionEquiv g) :=
@@ -270,8 +276,8 @@ noncomputable def groupEquiv :
 
 end PeripheralMarkingOf
 
-/-- The constituent identifications and four peripheral slopes on the same open cover
-(X l.956–961). The ordered link slopes `(m_J,l_J)` go to `(λ_T,μ_T)` on the companion side. -/
+/-- Based equivalences for the two constituent groups that identify the ordered
+link slopes `(m_J, l_J)` with `(λ_T, μ_T)` on the companion side (X, lines 955–961). -/
 structure PeripheralMarking {X : Type} [TopologicalSpace X] (S : TorusCover X) (p : ℕ) where
   /-- The marked based presentation of the link exterior. -/
   linkEquiv : FundamentalGroup _ S.linkBase ≃* LinkGroup
@@ -296,23 +302,25 @@ private def asMarkedSlopes : PeripheralMarkingOf S p LinkGroup.mJ LinkGroup.lJ w
   companion_longitude := M.companion_longitude
   companion_meridian := M.companion_meridian
 
-/-- The marked presentation of the glued satellite exterior, by based van Kampen
-(X l.956–961). -/
+/-- Given based equivalences for the two constituents and the positive peripheral slope
+images, based van Kampen gives the satellite knot group (X, lines 955–961). -/
 noncomputable def groupEquiv : FundamentalGroup X S.base ≃* SatelliteKnotGroup p :=
   M.asMarkedSlopes.groupEquiv
 
-/-- The link-side map agrees with the constituent inclusion, including `m_D` and `l_D`. -/
+/-- Given the positive peripheral marking, the satellite group equivalence restricts
+to the link equivalence followed by the link inclusion (X, lines 952–961). -/
 @[simp] theorem groupEquiv_link (g : FundamentalGroup _ S.linkBase) :
     M.groupEquiv (S.fromLink g) = satelliteLinkHom p (M.linkEquiv g) :=
   M.asMarkedSlopes.groupEquiv_link g
 
-/-- The companion-side map agrees with the constituent inclusion, including its two slopes. -/
+/-- Given the positive peripheral marking, the satellite group equivalence restricts
+to the companion equivalence followed by the companion inclusion (X, lines 955–961). -/
 @[simp] theorem groupEquiv_companion (g : FundamentalGroup _ S.companionBase) :
     M.groupEquiv (S.fromCompanion g) = satelliteCompanionHom p (M.companionEquiv g) :=
   M.asMarkedSlopes.groupEquiv_companion g
 
-/-- The geometric crossing-circle longitude reads the shared gluing meridian `λ_J = μ_T`
-(X l.958, 1015–1027). -/
+/-- Given the positive peripheral marking, the crossing-circle longitude maps to the
+shared gluing meridian `λ_J = μ_T` (X, lines 955–958 and 1014–1026). -/
 theorem groupEquiv_gluingMeridian :
     M.groupEquiv (S.fromLink (S.intoLink (S.basis.symm (1, ofAdd 1)))) =
       satelliteGluingMeridian p := by

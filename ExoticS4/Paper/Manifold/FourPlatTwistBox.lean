@@ -95,14 +95,14 @@ def twistPuncture (h : TwistHeight) : Fin 4 → ℂ :=
   ![-(outerRadius h : ℂ), -(innerRadius h : ℂ) * (innerPhase h : ℂ),
     (innerRadius h : ℂ) * (innerPhase h : ℂ), (outerRadius h : ℂ)]
 
-/-- The physical position of the left inner strand as a function of height,
-extended by the same formula off the twist slab (X l.947–950, l.1034–1035). -/
+/-- The horizontal coordinate of the left inner strand as a function of height,
+extended by the same formula off the twist slab (X, lines 947–950 and 1034–1035). -/
 def leftInnerStrandProfile (h : ℝ) : ℂ :=
   let s := (1 + Real.sqrt (33 - 32 * h)) / 8
   (-(Real.sqrt (1 - s ^ 2) : ℂ)) * (turn s : ℂ)
 
-/-- On the twist slab the physical profile is the actual left-inner puncture
-(X l.947–950, l.1034–1035). -/
+/-- Given a height in the twist slab, the left inner strand profile is the left inner puncture
+(X, lines 947–950 and 1034–1035). -/
 theorem leftInnerStrandProfile_eq (h : TwistHeight) :
     leftInnerStrandProfile h = twistPuncture h 1 := rfl
 
@@ -490,16 +490,16 @@ private theorem interpolateTwistBoxRadial_injective (s : I) (h : TwistHeight) :
     ← hn, smul_smul, smul_smul, ← add_smul, ← add_smul] at huv
   exact smul_right_injective _ hc.ne' huv
 
-/-- Deform the identity of each model plane to its actual motion by first
-turning its angular parameter by the indicated fraction and using the same
-fraction of the radial normalization (X l.947–950, l.1034–1035). -/
+/-- Given a level `t` and an isotopy parameter `s`, apply the fraction `s` of the angle
+and then interpolate by `s` between the identity and the radial map
+(X, lines 947–950 and 1034–1035). -/
 def twistBoxPlaneIsotopy (s t : I) (z : ℂ) : ℂ :=
   interpolateTwistBoxRadial s (twistBoxHeight t) (twistAtRadius ((s : ℝ) * twistBoxAngle t) z)
 
 set_option maxHeartbeats 600000 in
 -- Elaborating continuity of the composite must identify the subtype-valued height map.
-/-- The deformation of the normalized moving plane is continuous in the
-deformation parameter, time, and planar point (X l.947–950, l.1034–1035). -/
+/-- The plane isotopy is continuous in the isotopy parameter, level, and planar point
+(X, lines 947–950 and 1034–1035). -/
 theorem continuous_twistBoxPlaneIsotopy :
     Continuous (fun p : I × I × ℂ ↦ twistBoxPlaneIsotopy p.1 p.2.1 p.2.2) := by
   let W (p : I × I × ℂ) :=
@@ -525,8 +525,8 @@ theorem continuous_twistBoxPlaneIsotopy :
     (1 - (p.1 : ℝ)) • W p + (p.1 : ℝ) • RZ p)
   exact ((continuous_const.sub hs).smul hw).add (hs.smul RZ.continuous)
 
-/-- Distinct points remain distinct in each intermediate horizontal plane
-(X l.947–950, l.1034–1035). -/
+/-- Given an isotopy parameter and a level, the horizontal plane map is injective
+(X, lines 947–950 and 1034–1035). -/
 theorem twistBoxPlaneIsotopy_injective (s t : I) : Function.Injective (twistBoxPlaneIsotopy s t) :=
   (interpolateTwistBoxRadial_injective s (twistBoxHeight t)).comp
     (boxRotation ((s : ℝ) * twistBoxAngle t)).injective

@@ -2,12 +2,14 @@ import ExoticS4.Paper.Manifold.FourPlatCapLocalMeridian
 import TauCeti.Topology.Circle.Normalize
 
 /-!
-# Comparing the selected tube with the upper cap
+# The compact boundary meridian and the first upper cap meridian
 
-A small normal tube about a point of the left inner strand lies within the
-interior twist-box coordinates. Its punctured product is cyclic, and the
-degree of the cap contour in the moving plane detects a generator.
-See X, lines 947–961 and 1034–1035.
+A sufficiently small tube neighborhood of an interior point of the left inner strand
+lies in the interior twist-box coordinates. The fundamental group of the punctured
+tube neighborhood is infinite cyclic. The cap contour has degree one in the
+moving plane, so it represents a generator. The positive compact boundary
+meridian then represents the first upper cap meridian to a signed power after
+change of basepoint (X, lines 947–961 and 1028–1039).
 -/
 
 open TauCeti Manifold Set Topology Metric Filter
@@ -356,8 +358,8 @@ private theorem twistInteriorLinkCoordinates_apply (x : TwistInteriorComplement)
     (twistInteriorPlacement_isOpenEmbedding.isEmbedding.toHomeomorph.apply_symm_apply
       ⟨x.val.val, x.property⟩)
 
-/-- The direction from the left inner puncture in the moving horizontal plane,
-as a function of actual spherical points (X l.947–950, l.1034–1035). -/
+/-- The direction from the left inner puncture in normalized horizontal coordinates
+on the link complement (X, lines 947–950 and 1034–1035). -/
 def twistInteriorLinkDirection : C(TwistInteriorComplement, Circle) :=
   leftPunctureDirection.comp ⟨fun x ↦ ⟨(twistInteriorLinkCoordinates x).val.1,
       (twistInteriorPlacement_mem_complement _).1 (by
@@ -397,8 +399,8 @@ private theorem twistInteriorRelativeFamily_ne (p : I × TwistInteriorComplement
     exact p.2.val.property
   exact (twistInteriorPlacement_mem_complement q).1 hc ⟨1, he'.symm⟩
 
-/-- Subtract the physical left-inner strand position from the actual horizontal
-coordinate in the plotted complement (X l.947–961 and 1034–1035). -/
+/-- The horizontal displacement from the left inner strand in ambient coordinates
+at the same height (X, lines 947–961 and 1034–1035). -/
 def twistInteriorPhysicalNormal : C(TwistInteriorComplement, ℂ) :=
   twistInteriorRelativeFamily.comp ((ContinuousMap.const TwistInteriorComplement (1 : I)).prodMk
     (ContinuousMap.id _))
@@ -407,8 +409,9 @@ private theorem twistInteriorPhysicalNormal_ne (p : TwistInteriorComplement) :
     twistInteriorPhysicalNormal p ≠ 0 :=
   twistInteriorRelativeFamily_ne (1, p)
 
-/-- The horizontal physical difference is the plotted coordinate minus the
-physical left-inner strand at the same height (X l.947–950 and 1034–1035). -/
+/-- Given ambient coordinates `x` of a point in the interior link complement,
+its horizontal displacement from the left inner strand equals the first coordinate
+minus the strand position at the second coordinate (X, lines 947–950 and 1034–1035). -/
 theorem twistInteriorPhysicalNormal_eq_chart (p : TwistInteriorComplement) (x : ℂ × ℝ)
     (hx : chart x = p.val.val) : twistInteriorPhysicalNormal p =
       x.1 - leftInnerStrandProfile x.2 := by
@@ -424,14 +427,14 @@ theorem twistInteriorPhysicalNormal_eq_chart (p : TwistInteriorComplement) (x : 
   rw [twistBoxPlaneIsotopy_one, twistBoxPlaneIsotopy_one, h₁, twistBoxPlane_apply_puncture,
     ← h₂, leftInnerStrandProfile_eq]
 
-/-- The phase of the smooth physical horizontal difference, in the same moving
-complement as the normalized model phase (X l.947–961 and 1034–1035). -/
+/-- The direction of the horizontal displacement from the left inner strand
+in ambient coordinates (X, lines 947–961 and 1034–1035). -/
 def twistInteriorPhysicalDirection : C(TwistInteriorComplement, Circle) :=
   twistInteriorPhysicalNormal.normalizeToCircle twistInteriorPhysicalNormal_ne
 
-/-- The normalized model phase and the normalized physical horizontal difference
-are homotopic through injective horizontal plane maps fixing the distinction
-between a point and the left inner strand (X l.947–961 and 1034–1035). -/
+/-- The plane isotopy induces a homotopy from the direction in normalized coordinates
+to the direction in ambient coordinates. Injectivity keeps the horizontal displacement
+from the left inner strand nonzero (X, lines 947–961 and 1034–1035). -/
 def twistInteriorPhysicalDirectionHomotopy :
     twistInteriorLinkDirection.Homotopy twistInteriorPhysicalDirection where
   toContinuousMap := twistInteriorRelativeFamily.normalizeToCircle twistInteriorRelativeFamily_ne
@@ -453,8 +456,9 @@ def twistInteriorPhysicalDirectionHomotopy :
     rw [he])
   map_one_left p := rfl
 
-/-- The based selected normal meridian in the subspace where the moving
-horizontal coordinates are defined (X l.947–961 and 1034–1035). -/
+/-- Given a longitude and a positive radius whose tube meridian lies in the interior
+twist-box coordinates, regard that positive meridian as a based loop in their
+intersection with the link complement (X, lines 947–961 and 1034–1035). -/
 def knotTubeMeridianInTwistInterior (z : Circle) (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1)
     (h : ∀ t : I, (knotTubeMeridian r hr hr' z t : AmbientSphere) ∈ range twistInteriorPlacement) :
     let a : TwistInteriorComplement := ⟨knotTubeMeridianCircle r hr hr' z 1,
@@ -466,18 +470,18 @@ def knotTubeMeridianInTwistInterior (z : Circle) (r : ℝ) (hr : 0 < r) (hr' : r
     source' := Subtype.ext p.source
     target' := Subtype.ext p.target }
 
-/-- The winding in the moving horizontal plane of the actual positive normal
-circle of the selected tube, provided it lies in these coordinates
-(X l.953–961, l.1034–1035). -/
+/-- Given a positive tube meridian in the interior twist-box coordinates, take
+its winding number about the left inner puncture in the moving plane
+(X, lines 947–961 and 1034–1035). -/
 def knotTubeMeridianDegree (z : Circle) (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1)
     (h : ∀ t : I, (knotTubeMeridian r hr hr' z t : AmbientSphere) ∈ range twistInteriorPlacement) :
     ℤ :=
   Circle.degree ((knotTubeMeridianInTwistInterior z r hr hr' h).map
     twistInteriorLinkDirection.continuous)
 
-/-- The measured meridian degree is equally the winding of the smooth
-physical horizontal difference from the left-inner strand
-(X l.947–961 and 1034–1035). -/
+/-- Given a positive tube meridian in the interior twist-box coordinates, its
+winding number also equals the degree of the normalized horizontal displacement
+from the left inner strand in ambient coordinates (X, lines 947–961 and 1034–1035). -/
 theorem knotTubeMeridianDegree_eq_physicalDirection (z : Circle) (r : ℝ)
     (hr : 0 < r) (hr' : r ≤ 1)
     (h : ∀ t : I, (knotTubeMeridian r hr hr' z t : AmbientSphere) ∈ range twistInteriorPlacement) :
@@ -521,15 +525,16 @@ private theorem tubeMeridianDegree_eq (z : Circle) {ε : ℝ} (hε : ε ≤ 1) (
   apply congrArg twistInteriorLinkDirection
   exact Subtype.ext (tubeBoxLoop_apply_coe z hε hp t)
 
-/-- Every positive normal circle of radius less than ε at longitude z lies in
-the moving-plane complement (X l.947–961, l.1034–1035). -/
+/-- At longitude `z`, every tube meridian circle of positive radius less than `ε`
+lies in the interior twist-box coordinates (X, lines 947–961 and 1034–1035). -/
 def KnotTubeMeridiansInTwist (z : Circle) (ε : ℝ) (hε : ε ≤ 1) : Prop :=
   ∀ (r : Ioo (0 : ℝ) ε) (u : Circle),
     (knotTubeMeridianCircle r.val r.property.1 (r.property.2.le.trans hε) z u : AmbientSphere) ∈
       range twistInteriorPlacement
 
-/-- A selected normal circle as a circle in the domain of the moving-plane
-direction map (X l.947–961, l.1034–1035). -/
+/-- Given a positive radius below the bound for the tube, regard the corresponding
+meridian circle as a map to the link complement in the interior twist-box
+coordinates (X, lines 947–961 and 1034–1035). -/
 def knotTubeMeridianCircleInTwist {z : Circle} {ε : ℝ} {hε : ε ≤ 1}
     (h : KnotTubeMeridiansInTwist z ε hε) (r : Ioo (0 : ℝ) ε) :
     C(Circle, TwistInteriorComplement) :=
@@ -549,9 +554,10 @@ private theorem interpolateTubeRadius_continuous {ε : ℝ} (r s : Ioo (0 : ℝ)
   (show Continuous (fun t : I ↦ (1 - (t : ℝ)) * r.val + (t : ℝ) * s.val)
     by fun_prop).subtype_mk _
 
-/-- Linear interpolation between two positive radii gives a homotopy of the
-actual meridian circles in the moving-plane complement. The longitude and
-the meridian angle are fixed (X l.947–961, l.1034–1035). -/
+/-- Given two positive radii below the bound for the tube, linear interpolation
+gives a homotopy of their meridian circles in the link complement in the interior
+twist-box coordinates. The longitude and meridian angle stay fixed
+(X, lines 947–961 and 1034–1035). -/
 def knotTubeMeridianRadialHomotopyInTwist {z : Circle} {ε : ℝ} {hε : ε ≤ 1}
     (h : KnotTubeMeridiansInTwist z ε hε) (r s : Ioo (0 : ℝ) ε) :
     (knotTubeMeridianCircleInTwist h r).Homotopy (knotTubeMeridianCircleInTwist h s) where
@@ -578,8 +584,8 @@ theorem knotTubeMeridianRadialHomotopyInTwist_apply {z : Circle} {ε : ℝ} {hε
         (interpolateTubeRadius r s t).property.1
         ((interpolateTubeRadius r s t).property.2.le.trans hε) z u := rfl
 
-/-- The selected meridian degree is constant among positive radii in the same
-moving-plane tube neighborhood (X l.947–961, l.1034–1035). -/
+/-- Given two positive radii below the same bound for the tube, the meridians
+have the same winding number in the moving plane (X, lines 947–961 and 1034–1035). -/
 theorem knotTubeMeridianDegree_eq_of_radial {z : Circle} {ε : ℝ} {hε : ε ≤ 1}
     (h : KnotTubeMeridiansInTwist z ε hε) (r s : Ioo (0 : ℝ) ε) :
     knotTubeMeridianDegree z r.val r.property.1 (r.property.2.le.trans hε)
@@ -614,10 +620,10 @@ private theorem knotTubeMeridiansInTwist_of_tubeBox (z : Circle) {ε : ℝ} {hε
     tubes 0 (⟨r.val • (u : ℂ), _⟩, z)
   rw [Circle.exp_zero, one_mul]
 
-/-- At the selected tube longitude of any interior left-inner core point,
-one positive radius bound works for every smaller meridian. The same
-moving-plane degree occurs at each such radius, and it is a unit in the
-integers (X l.947–961, l.1034–1035). -/
+/-- Given an interior level and the tube longitude of its left inner puncture,
+there is a positive radius bound such that every smaller positive tube meridian
+lies in the interior twist-box coordinates and has the same moving-plane degree,
+equal to `1` or `-1` (X, lines 947–961 and 1034–1035). -/
 theorem leftInnerKnotTubeMeridianDegree_stable (a : I) (ha : (a : ℝ) ∈ Ioo (0 : ℝ) 1)
     (z : Circle)
     (hz : link 0 z = twistInteriorPlacement ⟨(boxModelPuncture 1, (a : ℝ)), ha⟩) :
@@ -661,11 +667,13 @@ private theorem mapConjugationPower {X Y : Type} [TopologicalSpace X] [Topologic
   simpa only [Path.cast_rfl_rfl, PathGroup.map_conjPath, PathGroup.map_pathClass, map_zpow] using he
 
 set_option maxHeartbeats 800000 in
--- The neighborhoods and the endpoint casts use both charts.
+-- The endpoint casts compare the tube and twist-box coordinate maps.
 set_option backward.isDefEq.respectTransparency false in
-/-- At the given left-inner core point at height one half, the comparison with the cap
-meridian can use a tube circle below any positive radius bound (X l.857–898, l.953–961,
-l.1034–1035). -/
+/-- Given the tube longitude of the left inner puncture at interior parameter `1 / 2`
+and a positive radius bound, some smaller positive tube meridian has moving-plane
+degree `n = ±1`. A path from the upper cap basepoint identifies the positive compact
+boundary meridian with the `-n` power of the first upper cap meridian in path order
+(X, lines 947–961 and 1028–1039). -/
 theorem knotBoundaryMeridian_capTwistBase_orientation_bounded (w z : Circle)
     (hz : link 0 z = twistInteriorPlacement ⟨(boxModelPuncture 1, 1 / 2), by norm_num⟩)
     {R : ℝ} (hR : 0 < R) :
@@ -747,9 +755,10 @@ theorem knotBoundaryMeridian_capTwistBase_orientation_bounded (w z : Circle)
     rw [hn₀, zpow_neg_one] at hk
     simpa only [hn₁, inv_inv, neg_neg, zpow_one] using congrArg Inv.inv hk
 
-/-- The sign relating the positive compact boundary meridian to the first cap
-meridian is the negative of the winding of a sufficiently small selected tube
-circle in the moving plane (X l.857–898, l.953–961, l.1034–1035). -/
+/-- Given the longitude of the positive compact boundary meridian, a path from the
+upper cap basepoint identifies it in path order with a power of the first upper cap
+meridian. The exponent is the negative of the winding number of a sufficiently small
+positive tube meridian in the moving plane (X, lines 947–961 and 1028–1039). -/
 theorem knotBoundaryMeridian_capTwistBase_orientation (w : Circle) :
     ∃ (z : Circle) (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1)
       (hm : ∀ t : I, (knotTubeMeridian r hr hr' z t : AmbientSphere) ∈
@@ -764,9 +773,10 @@ theorem knotBoundaryMeridian_capTwistBase_orientation (w : Circle) :
     knotBoundaryMeridian_capTwistBase_orientation_bounded w z hz zero_lt_one
   exact ⟨z, r, hr, hr', hm, γ, hn, hγ⟩
 
-/-- The actual positive compact boundary meridian of the surviving component is
-the first cap meridian up to orientation, with spherical basing
-(X l.857–898, l.953–961, l.1034–1035). -/
+/-- Given a longitude on the surviving component, there is a path in the spherical link
+complement from the upper cap basepoint to the positive compact boundary meridian basepoint.
+In path order the former basepoint then gives the first upper cap meridian to exponent
+`1` or `-1` (X, lines 947–961 and 1028–1039). -/
 theorem knotBoundaryMeridian_capTwistBase (w : Circle) :
     ∃ γ : Path capTwistBase (exteriorInComplement (knotMeridianBase w)), ∃ n : ℤ,
       (n = 1 ∨ n = -1) ∧ PathGroup.conjPath γ
@@ -776,9 +786,9 @@ theorem knotBoundaryMeridian_capTwistBase (w : Circle) :
   refine ⟨γ, -knotTubeMeridianDegree z r hr hr' hm, ?_, h⟩
   rcases hn with hp | hp <;> rw [hp] <;> norm_num
 
-/-- In composition order the compact meridian is represented by a signed power
-of the reversed first cap loop
-(X l.857–898, l.953–961, l.1034–1035). -/
+/-- Given a longitude on the surviving component, after change of basepoint to the upper
+cap basepoint the positive compact boundary meridian gives the reversed first upper cap
+loop to exponent `1` or `-1` in composition order (X, lines 947–961 and 1028–1039). -/
 theorem knotBoundaryMeridian_capTwistBase_compOrder (w : Circle) :
     ∃ γ : Path capTwistBase (exteriorInComplement (knotMeridianBase w)), ∃ n : ℤ,
       (n = 1 ∨ n = -1) ∧ pathGroupEquiv (PathGroup.conjPath γ

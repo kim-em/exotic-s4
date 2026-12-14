@@ -1,11 +1,13 @@
-import ExoticS4.Paper.Manifold.SatelliteCompactMeridianCalibration
+import ExoticS4.Paper.Manifold.SatelliteCompactBoundaryMeridian
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 
 /-!
 # Local meridians in the interior of the four-plat twist box
 
 The normalized planar coordinates together with the height parameter give an open
-embedding at every interior height of the twist box (X l.947–950, l.1034–1035).
+embedding at every interior height of the twist box. The left inner cap contour
+has winding number one about the corresponding puncture (X, lines 947–961 and
+1028–1039).
 -/
 
 open TauCeti Manifold Set Topology Metric Filter
@@ -54,9 +56,8 @@ private theorem twistInteriorPlacement_injective : Function.Injective twistInter
   change twistBoxPlane p.time p.val.1 = twistBoxPlane q.time q.val.1 at hz
   simpa only [ht''] using hz
 
-/-- The normalized coordinates at interior times give an open set in the
-spherical link, with the three ambient coordinates varying freely
-(X l.947–950, l.1034–1035). -/
+/-- The normalized coordinates at interior times form an open subset of the
+ambient three-sphere (X, lines 947–950 and 1034–1035). -/
 theorem twistInteriorPlacement_isOpenEmbedding : IsOpenEmbedding twistInteriorPlacement := by
   let U : TopologicalSpace.Opens (ℂ × ℝ) :=
     ⟨{p | p.2 ∈ Ioo (0 : ℝ) 1}, isOpen_Ioo.preimage continuous_snd⟩
@@ -81,8 +82,8 @@ theorem twistInteriorPlacement_mem_complement (p : TwistInterior) :
     exact hn ⟨i, (twistBoxPlane p.time).injective
       ((twistBoxPlane_apply_puncture p.time i).trans hi)⟩
 
-/-- The inner left model puncture at any interior time is on the surviving
-component, with a longitude in the selected normal tube (X l.947–950). -/
+/-- Given an interior time, the left inner model puncture is on the surviving
+component at some longitude of its tube (X, lines 947–961). -/
 theorem twistInteriorPlacement_innerLeft (t : Ioo (0 : ℝ) 1) :
     ∃ z : Circle, link 0 z =
       twistInteriorPlacement ⟨(boxModelPuncture 1, (t : ℝ)), t.property⟩ := by
@@ -213,13 +214,13 @@ private def shrinkLeftCircleFamily (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
   map_one_left _ := rfl
 
 
-/-- The basepoint of the left inner cap loop after shrinking and transporting
-to the specified level (X l.947–950, l.1034–1035). -/
+/-- Given a positive contraction factor `δ` and a level `a`, the basepoint of the
+left inner cap loop after contraction and transport (X, lines 947–950 and 1034–1035). -/
 abbrev shrunkLeftCapBase (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) : LinkComplement :=
   shrinkLeftLoopMap δ hδ a (1, 0)
 
-/-- The left inner cap loop shrunk about its puncture and transported to a
-specified level of the twist box (X l.947–950, l.1034–1035). -/
+/-- Given a positive contraction factor `δ` and a level `a`, contract the left inner cap loop
+about its puncture and transport it to level `a` (X, lines 947–950 and 1034–1035). -/
 def shrunkLeftCapLoop (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
     Path (shrunkLeftCapBase δ hδ a) (shrunkLeftCapBase δ hδ a) where
   toFun t := shrinkLeftLoopMap δ hδ a (1, t)
@@ -231,8 +232,9 @@ def shrunkLeftCapLoop (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
 set_option maxHeartbeats 800000 in
 -- Comparing the dependent path endpoints unfolds the moving-plane placements.
 set_option backward.isDefEq.respectTransparency false in
-/-- The shrunk cap loop has the same based class after transport by the
-moving basepoint of the shrink homotopy (X l.947–950, l.1034–1035). -/
+/-- Given a positive contraction factor `δ` and a level `a`, the cap loop and the contracted
+loop represent the same class after change of basepoint by the homotopy
+(X, lines 947–950 and 1034–1035). -/
 theorem shrunkLeftCapLoop_based (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
     ∃ q : Path (twistBoxLevel 0 twistBoxInnerAnnularBase) (shrunkLeftCapBase δ hδ a),
       PathGroup.conjPath q (pathClass (shrunkLeftCapLoop δ hδ a)) =
@@ -262,8 +264,9 @@ theorem shrunkLeftCapLoop_based (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
   exact conjPath_eq_of_homotopic h'
 
 
-/-- At the original cap base the left inner contour represents the inverse
-of the surviving first meridian (X l.947–950, l.1034–1035). -/
+/-- Given a positive contraction factor `δ` and a level `a`, a path from the upper cap
+basepoint identifies the contracted left contour with the inverse of the first upper cap
+meridian in path order (X, lines 947–950 and 1028–1039). -/
 theorem upperMeridian₁_shrunkLeftCapLoop (δ : I) (hδ : 0 < (δ : ℝ)) (a : I) :
     ∃ q : Path capTwistBase (shrunkLeftCapBase δ hδ a),
       PathGroup.conjPath q (pathClass (shrunkLeftCapLoop δ hδ a)) =
@@ -291,8 +294,8 @@ theorem shrunkLeftCapCoordinate_dist_le (δ t : I) :
   have hp : ‖leftInnerCenter‖ = 1 / 2 := by norm_num
   linarith [norm_sub_le (twistBoxLeftDiskLoop t : ℂ) leftInnerCenter]
 
-/-- At an interior time the shrunken cap path is the image of the corresponding
-horizontal model contour (X l.947–950, l.1034–1035). -/
+/-- Given a positive contraction factor `δ` and an interior level `a`, the contracted cap
+path is the image of its horizontal model contour (X, lines 947–950 and 1034–1035). -/
 theorem shrunkLeftCapLoop_twistInteriorPlacement (δ : I) (hδ : 0 < (δ : ℝ)) (a : I)
     (ha : (a : ℝ) ∈ Ioo (0 : ℝ) 1) (t : I) :
     (shrunkLeftCapLoop δ hδ a t : AmbientSphere) =

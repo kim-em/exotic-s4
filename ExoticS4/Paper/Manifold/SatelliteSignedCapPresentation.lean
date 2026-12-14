@@ -4,9 +4,10 @@ import ExoticS4.Paper.Manifold.SatelliteCapSlopeMarking
 /-!
 # The signed presentation of the compact satellite exterior
 
-The cap presentation and the measured compact meridian sign give a
-based van Kampen comparison preserving both constituent inclusions
-(X, lines 953–961, 1009–1027 and 1034–1039).
+Given a cap-based presentation and its crossing-circle meridian and longitude
+images, the compact boundary comparison identifies the two link-side slopes
+at the same basepoint. Based van Kampen gives the signed amalgamated product
+with both constituent inclusions (X, lines 947–961 and 1009–1039).
 -/
 
 open TauCeti Multiplicative
@@ -17,9 +18,9 @@ open FourPlat
 
 noncomputable section
 
-/-- The path from the spherical cap to the compact marking that simultaneously
-compares its meridian and preferred longitude (X, lines 953–961 and 1034–1039). -/
-def signedCapConnector :
+/-- The path from the spherical cap basepoint to the compact boundary basepoint
+used for both crossing-circle slopes (X, lines 947–958 and 1027–1039). -/
+def signedCapBasepointPath :
     Path capTwistBase (exteriorInComplement (boundaryMap 1 (1, 1))) :=
   twistToCrossingParallel.trans capExteriorRead_common_signed_boundary.choose
 
@@ -32,45 +33,46 @@ variable (e : PathGroup LinkComplement capTwistBase ≃* LinkGroup)
   (hl : e (PathGroup.conjPath twistToCrossingParallel (pathClass crossingDiskParallel)) =
     LinkGroup.lJ)
 
-/-- The cap presentation determines both overlap slopes at one compact connector.
-The meridian keeps its measured sign and the preferred longitude is inverted by
-the change of fundamental group multiplication convention (X, lines 953–961
-and 1034–1039). -/
+/-- Given a cap-based equivalence sending the cap meridian to `m_J⁻¹` and the
+based disk parallel to `l_J`, the first link slope is `m_J` raised to the compact
+meridian sign and the second is `l_J⁻¹`. Both comparisons use the same path to
+the compact boundary basepoint (X, lines 947–961 and 1027–1039). -/
 def signedCapPeripheralMarking :
     PeripheralMarkingOf (S p hp) p (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹ :=
   let hc := exists_companionCover_words p hp
-  { linkEquiv := capLinkCoverEquiv p hp e signedCapConnector
+  { linkEquiv := capLinkCoverEquiv p hp e signedCapBasepointPath
     companionEquiv := hc.choose
     link_meridian := by
       rw [capLinkCoverEquiv_meridian, capLinkBoundaryMeridian_eq]
-      change e (capExteriorRead signedCapConnector exteriorCrossingRawMeridian) = _
-      rw [signedCapConnector, capExteriorRead_common_signed_boundary.choose_spec.1,
+      change e (capExteriorRead signedCapBasepointPath exteriorCrossingRawMeridian) = _
+      rw [signedCapBasepointPath, capExteriorRead_common_signed_boundary.choose_spec.1,
         map_zpow, hm, inv_zpow, zpow_neg, inv_inv]
     link_longitude := by
-      rw [capLinkCoverEquiv_longitude, signedCapConnector,
+      rw [capLinkCoverEquiv_longitude, signedCapBasepointPath,
         capExteriorRead_common_signed_boundary.choose_spec.2, map_inv, ← crossingParallel_word, hl]
     companion_longitude := hc.choose_spec.1
     companion_meridian := hc.choose_spec.2 }
 
-/-- Based van Kampen for the actual compact satellite exterior with the
-cap-calibrated signed slopes (X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence and its two cap slope images, based van
+Kampen identifies the compact satellite exterior group with the amalgamated
+product for the signed link slopes (X, lines 947–961 and 1009–1039). -/
 def signedCapGroupEquiv :
     FundamentalGroup (Exterior p hp) (S p hp).base ≃*
       GroupOf (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
         (companionMeridian p) (companionLongitude p) :=
   (signedCapPeripheralMarking p hp e hm hl).groupEquiv
 
-/-- The signed presentation preserves the based link inclusion
-(X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence and its two cap slope images, the signed
+presentation preserves the based link inclusion (X, lines 955–961 and 1024–1039). -/
 theorem signedCapGroupEquiv_link (g : FundamentalGroup _ (S p hp).linkBase) :
     signedCapGroupEquiv p hp e hm hl ((S p hp).fromLink g) =
       link (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
         (companionMeridian p) (companionLongitude p)
-        (capLinkCoverEquiv p hp e signedCapConnector g) :=
+        (capLinkCoverEquiv p hp e signedCapBasepointPath g) :=
   (signedCapPeripheralMarking p hp e hm hl).groupEquiv_link g
 
-/-- The signed presentation preserves the based companion inclusion
-(X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence and its two cap slope images, the signed
+presentation preserves the based companion inclusion (X, lines 955–961 and 1014–1026). -/
 theorem signedCapGroupEquiv_companion (g : FundamentalGroup _ (S p hp).companionBase) :
     signedCapGroupEquiv p hp e hm hl ((S p hp).fromCompanion g) =
       companion (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
@@ -80,33 +82,35 @@ theorem signedCapGroupEquiv_companion (g : FundamentalGroup _ (S p hp).companion
 
 variable (hs : crossingCompactMeridianSign = -1)
 
-/-- When the compact meridian sign is negative, the inverse-slope marking
-gives the positive satellite peripheral marking on the same cover
-(X, lines 953–961 and 1034–1039). -/
+/-- Given the cap-based equivalence and its two cap slope images, and given
+that the compact meridian sign is negative, the peripheral involution gives the
+positive marking on the same cover (X, lines 947–961 and 1027–1039). -/
 def positiveCapPeripheralMarking : PeripheralMarking (S p hp) p :=
   let M := signedCapPeripheralMarking p hp e hm hl
   PeripheralMarking.ofInverseLinkSlopes M.linkEquiv M.companionEquiv
     (by simpa only [hs, zpow_neg, zpow_one] using M.link_meridian)
     M.link_longitude M.companion_longitude M.companion_meridian
 
-/-- The signed presentation for negative compact meridian sign gives the
-positive satellite presentation by inverting both link slopes
-(X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence, its two cap slope images, and negative
+compact meridian sign, the peripheral involution gives an equivalence from
+the signed to the positive presentation (X, lines 947–961 and 1009–1039). -/
 def signedCapToPositive :
     GroupOf (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
       (companionMeridian p) (companionLongitude p) ≃* SatelliteKnotGroup p :=
   (signedCapGroupEquiv p hp e hm hl).symm.trans
     (positiveCapPeripheralMarking p hp e hm hl hs).groupEquiv
 
-/-- On the exterior the comparison recovers the based equivalence from the
-positive peripheral marking (X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence, its two cap slope images, and negative
+compact meridian sign, the comparison recovers the positive based equivalence
+on the exterior group (X, lines 955–961 and 1009–1039). -/
 theorem signedCapToPositive_groupEquiv (g : FundamentalGroup (Exterior p hp) (S p hp).base) :
     signedCapToPositive p hp e hm hl hs (signedCapGroupEquiv p hp e hm hl g) =
       (positiveCapPeripheralMarking p hp e hm hl hs).groupEquiv g := by
   simp only [signedCapToPositive, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
 
-/-- Passing to the positive presentation acts by the peripheral involution on
-the link constituent (X, lines 953–961 and 1034–1039). -/
+/-- Given the cap-based equivalence, its two cap slope images, and negative
+compact meridian sign, the comparison acts by the peripheral involution on
+the link constituent (X, lines 955–961 and 1027–1039). -/
 theorem signedCapToPositive_link (g : LinkGroup) :
     signedCapToPositive p hp e hm hl hs
       (link (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
@@ -121,8 +125,9 @@ theorem signedCapToPositive_link (g : LinkGroup) :
   change satelliteLinkHom p (LinkGroup.peripheralInversion (M.linkEquiv (M.linkEquiv.symm g))) = _
   rw [MulEquiv.apply_symm_apply]
 
-/-- Passing to the positive presentation preserves the companion constituent
-(X, lines 953–961 and 1009–1027). -/
+/-- Given the cap-based equivalence, its two cap slope images, and negative
+compact meridian sign, the comparison preserves the companion constituent
+(X, lines 955–961 and 1014–1026). -/
 theorem signedCapToPositive_companion (g : TorusKnotGroup p) :
     signedCapToPositive p hp e hm hl hs
       (companion (LinkGroup.mJ ^ crossingCompactMeridianSign) LinkGroup.lJ⁻¹
